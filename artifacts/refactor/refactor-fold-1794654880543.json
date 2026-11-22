@@ -1,0 +1,403 @@
+{
+  "action": "fold",
+  "bodies": {
+    "added": [
+      "clean.hotspot"
+    ],
+    "removed": [
+      "hotspot.scan",
+      "hotspot.score"
+    ]
+  },
+  "equivalence": "折叠/展开外部事件序列等价（I11）",
+  "port_map": {
+    "filter_merge": {
+      "timer.ticks": {
+        "source": {
+          "clock.heartbeat": [
+            "subject"
+          ],
+          "pool.candidate": [
+            "subject"
+          ],
+          "pool.resident": [
+            "subject"
+          ]
+        },
+        "target": {
+          "clean.hotspot": [
+            "subject"
+          ],
+          "clock.heartbeat": [
+            "subject"
+          ],
+          "pool.candidate": [
+            "subject"
+          ],
+          "pool.resident": [
+            "subject"
+          ]
+        }
+      }
+    },
+    "from": {
+      "clock.heartbeat": {
+        "in": [
+          "timer.ticks"
+        ],
+        "out": []
+      },
+      "data.bar_router": {
+        "in": [
+          "demo.delta"
+        ],
+        "out": [
+          "demo.snapshot"
+        ]
+      },
+      "demo.mapper": {
+        "in": [
+          "demo.in"
+        ],
+        "out": [
+          "demo.out"
+        ]
+      },
+      "demo.sink": {
+        "in": [
+          "demo.out"
+        ],
+        "out": []
+      },
+      "hotspot.scan": {
+        "in": [
+          "demo.in"
+        ],
+        "out": [
+          "demo.delta"
+        ]
+      },
+      "hotspot.score": {
+        "in": [
+          "demo.delta"
+        ],
+        "out": []
+      },
+      "pool.candidate": {
+        "in": [
+          "pool.command",
+          "timer.ticks"
+        ],
+        "out": [
+          "pool.alert",
+          "pool.delta",
+          "pool.snapshot",
+          "pool.sorted"
+        ]
+      },
+      "pool.resident": {
+        "in": [
+          "pool.delta",
+          "timer.ticks"
+        ],
+        "out": [
+          "pool.alert",
+          "pool.delta",
+          "pool.snapshot",
+          "pool.sorted"
+        ]
+      },
+      "signal.threshold": {
+        "in": [
+          "demo.delta"
+        ],
+        "out": [
+          "pool.command"
+        ]
+      },
+      "sys.timer.control": {
+        "in": [
+          "ctl"
+        ],
+        "out": []
+      }
+    },
+    "replay_compatibility": {
+      "policy": "生产者集合不变的流可按原流重放；变更流需经版本切换语义评估",
+      "producer_changed": [
+        "demo.delta"
+      ],
+      "stable_producers": [
+        "ctl",
+        "demo.in",
+        "demo.out",
+        "demo.snapshot",
+        "pool.alert",
+        "pool.command",
+        "pool.delta",
+        "pool.snapshot",
+        "pool.sorted",
+        "timer.ticks"
+      ]
+    },
+    "snapshot_boundary": {
+      "note": "折叠态子体快照位于父 state.children；展开态子体为独立 part",
+      "source": {
+        "composite_parts": [],
+        "leaf_parts": [
+          "clock.heartbeat",
+          "data.bar_router",
+          "demo.mapper",
+          "demo.sink",
+          "hotspot.scan",
+          "hotspot.score",
+          "pool.candidate",
+          "pool.resident",
+          "signal.threshold",
+          "sys.timer.control"
+        ]
+      },
+      "target": {
+        "composite_parts": [
+          "clean.hotspot"
+        ],
+        "leaf_parts": [
+          "clock.heartbeat",
+          "data.bar_router",
+          "demo.mapper",
+          "demo.sink",
+          "pool.candidate",
+          "pool.resident",
+          "signal.threshold",
+          "sys.timer.control"
+        ]
+      }
+    },
+    "to": {
+      "clean.hotspot": {
+        "in": [
+          "demo.delta",
+          "demo.in",
+          "timer.ticks"
+        ],
+        "out": [
+          "demo.delta"
+        ]
+      },
+      "clock.heartbeat": {
+        "in": [
+          "timer.ticks"
+        ],
+        "out": []
+      },
+      "data.bar_router": {
+        "in": [
+          "demo.delta"
+        ],
+        "out": [
+          "demo.snapshot"
+        ]
+      },
+      "demo.mapper": {
+        "in": [
+          "demo.in"
+        ],
+        "out": [
+          "demo.out"
+        ]
+      },
+      "demo.sink": {
+        "in": [
+          "demo.out"
+        ],
+        "out": []
+      },
+      "pool.candidate": {
+        "in": [
+          "pool.command",
+          "timer.ticks"
+        ],
+        "out": [
+          "pool.alert",
+          "pool.delta",
+          "pool.snapshot",
+          "pool.sorted"
+        ]
+      },
+      "pool.resident": {
+        "in": [
+          "pool.delta",
+          "timer.ticks"
+        ],
+        "out": [
+          "pool.alert",
+          "pool.delta",
+          "pool.snapshot",
+          "pool.sorted"
+        ]
+      },
+      "signal.threshold": {
+        "in": [
+          "demo.delta"
+        ],
+        "out": [
+          "pool.command"
+        ]
+      },
+      "sys.timer.control": {
+        "in": [
+          "ctl"
+        ],
+        "out": []
+      }
+    },
+    "version_migration": {
+      "demo.delta": {
+        "default_version": "1",
+        "in": {
+          "from": [
+            "data.bar_router",
+            "hotspot.score",
+            "signal.threshold"
+          ],
+          "to": [
+            "clean.hotspot",
+            "data.bar_router",
+            "signal.threshold"
+          ]
+        },
+        "out": {
+          "from": [
+            "hotspot.scan"
+          ],
+          "to": [
+            "clean.hotspot"
+          ]
+        }
+      },
+      "demo.in": {
+        "default_version": "1",
+        "in": {
+          "from": [
+            "demo.mapper",
+            "hotspot.scan"
+          ],
+          "to": [
+            "clean.hotspot",
+            "demo.mapper"
+          ]
+        },
+        "out": {
+          "from": [],
+          "to": []
+        }
+      },
+      "timer.ticks": {
+        "default_version": "1",
+        "in": {
+          "from": [
+            "clock.heartbeat",
+            "pool.candidate",
+            "pool.resident"
+          ],
+          "to": [
+            "clean.hotspot",
+            "clock.heartbeat",
+            "pool.candidate",
+            "pool.resident"
+          ]
+        },
+        "out": {
+          "from": [],
+          "to": []
+        }
+      }
+    }
+  },
+  "semantic_diff": [
+    "内聚↔解耦：折叠态父体 fn 内直接调用子体；展开态子体独立订阅、跨统一体经事件流",
+    "快照边界：折叠态子体状态位于父 state.children；展开态每个子体各自独立 part",
+    "定时：折叠态由父体代理注册 <child>::<kind>；展开态由子体直接注册 <kind>"
+  ],
+  "state_migration": {
+    "bytes": {
+      "clean.hotspot": 97,
+      "clock.heartbeat": 11,
+      "data.bar_router": 99,
+      "demo.mapper": 15,
+      "demo.sink": 19,
+      "pool.candidate": 358,
+      "pool.resident": 358,
+      "signal.threshold": 13,
+      "sys.timer.control": 13
+    },
+    "migrated": [
+      "clean.hotspot",
+      "clock.heartbeat",
+      "data.bar_router",
+      "demo.mapper",
+      "demo.sink",
+      "pool.candidate",
+      "pool.resident",
+      "signal.threshold",
+      "sys.timer.control"
+    ]
+  },
+  "subscription_migration": {
+    "stream": {
+      "demo.delta": {
+        "after": [
+          "clean.hotspot",
+          "data.bar_router",
+          "signal.threshold"
+        ],
+        "before": [
+          "data.bar_router",
+          "hotspot.score",
+          "signal.threshold"
+        ]
+      },
+      "demo.in": {
+        "after": [
+          "clean.hotspot",
+          "demo.mapper"
+        ],
+        "before": [
+          "demo.mapper",
+          "hotspot.scan"
+        ]
+      },
+      "timer.ticks": {
+        "after": [
+          "clean.hotspot",
+          "clock.heartbeat",
+          "pool.candidate",
+          "pool.resident"
+        ],
+        "before": [
+          "clock.heartbeat",
+          "pool.candidate",
+          "pool.resident"
+        ]
+      }
+    }
+  },
+  "timer_migration": {
+    "cancelled": [
+      {
+        "body_id": "hotspot.score",
+        "kind": "score.tick"
+      }
+    ],
+    "registered": [
+      {
+        "body_id": "clean.hotspot",
+        "end_time": null,
+        "interval": 3.6,
+        "kind": "hotspot.score::score.tick"
+      }
+    ]
+  },
+  "ts": 1794654880.542783,
+  "version": "v1-x2"
+}

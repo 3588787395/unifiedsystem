@@ -1,0 +1,213 @@
+{
+  "body_latency_reference": {
+    "bodies": {
+      "clean.bar_validator": {
+        "hotspot_class": "steady-body",
+        "n": 120,
+        "p50": 0.242,
+        "p95": 1.5202
+      },
+      "clean.hotspot": {
+        "hotspot_class": "steady-body",
+        "n": 318,
+        "p50": 0.3461,
+        "p95": 1.8885
+      },
+      "clock.calendar": {
+        "hotspot_class": "steady-body",
+        "n": 119,
+        "p50": 0.0699,
+        "p95": 0.1312
+      },
+      "clock.heartbeat": {
+        "hotspot_class": "steady-body",
+        "n": 240,
+        "p50": 0.0028,
+        "p95": 0.0036
+      },
+      "data.bar_router": {
+        "hotspot_class": "steady-body",
+        "n": 119,
+        "p50": 0.2814,
+        "p95": 0.9545
+      },
+      "data.market_source": {
+        "hotspot_class": "steady-body",
+        "n": 120,
+        "p50": 0.3273,
+        "p95": 2.0078
+      },
+      "exec.fill_handler": {
+        "hotspot_class": "steady-body",
+        "n": 1,
+        "p50": 0.2004,
+        "p95": 0.2004
+      },
+      "exec.matcher": {
+        "hotspot_class": "steady-body",
+        "n": 1,
+        "p50": 0.2235,
+        "p95": 0.2235
+      },
+      "factor.momentum": {
+        "hotspot_class": "key-hotspot",
+        "n": 119,
+        "p50": 0.3767,
+        "p95": 0.9452
+      },
+      "factor.volatility": {
+        "hotspot_class": "key-hotspot",
+        "n": 119,
+        "p50": 0.4087,
+        "p95": 1.2764
+      },
+      "metrics.performance": {
+        "hotspot_class": "steady-body",
+        "n": 217,
+        "p50": 0.2396,
+        "p95": 2.142
+      },
+      "metrics.report": {
+        "hotspot_class": "steady-body",
+        "n": 109,
+        "p50": 0.0129,
+        "p95": 0.0214
+      },
+      "order.intent_gen": {
+        "hotspot_class": "steady-body",
+        "n": 3,
+        "p50": 0.0317,
+        "p95": 0.2077
+      },
+      "order.router": {
+        "hotspot_class": "steady-body",
+        "n": 1,
+        "p50": 0.186,
+        "p95": 0.186
+      },
+      "pool.candidate": {
+        "hotspot_class": "steady-body",
+        "n": 315,
+        "p50": 0.4367,
+        "p95": 7.7403
+      },
+      "pool.resident": {
+        "hotspot_class": "steady-body",
+        "n": 432,
+        "p50": 0.3395,
+        "p95": 7.5335
+      },
+      "portfolio.weights": {
+        "hotspot_class": "key-hotspot",
+        "n": 236,
+        "p50": 0.181,
+        "p95": 1.1312
+      },
+      "position.attribution": {
+        "hotspot_class": "steady-body",
+        "n": 109,
+        "p50": 0.1324,
+        "p95": 0.2434
+      },
+      "position.book": {
+        "hotspot_class": "steady-body",
+        "n": 120,
+        "p50": 0.2076,
+        "p95": 1.0957
+      },
+      "risk.drawdown": {
+        "hotspot_class": "key-hotspot",
+        "n": 1,
+        "p50": 0.0532,
+        "p95": 0.0532
+      },
+      "risk.gate": {
+        "hotspot_class": "key-hotspot",
+        "n": 2,
+        "p50": 0.2441,
+        "p95": 0.3017
+      },
+      "signal.threshold": {
+        "hotspot_class": "key-hotspot",
+        "n": 115,
+        "p50": 0.514,
+        "p95": 5.7347
+      }
+    },
+    "source": "artifacts/bench/bench_baseline.json",
+    "source_generated_at": "2026-11-11T08:04:36+08:00",
+    "spec": "§19.42 基准记录：逐统一体延迟 p50/p95（毫秒，22 体业务图口径）"
+  },
+  "environment": {
+    "cpu": "Intel64 Family 6 Model 58 Stepping 9, GenuineIntel",
+    "machine": "AMD64",
+    "platform": "Windows-10-10.0.22000-SP0",
+    "python_version": "3.11.7"
+  },
+  "generated_at": "2026-11-15T21:54:05+08:00",
+  "hotspots": [
+    {
+      "algorithm": "环形缓冲 O(1)：稳态覆盖写 buf[head]＋head 取模递进，y=(x-最老)/最老",
+      "callers": [
+        "factor.momentum"
+      ],
+      "evidence": "formulas/family_b.py:385-398 稳态路径无 for/while；bodies/business.py:2447 factor.momentum 每事件步进",
+      "family": "B",
+      "function": "formulas.family_b.rolling_roc",
+      "interpreter_loop_free": true,
+      "window": 6
+    },
+    {
+      "algorithm": "Welford 增删 O(1)：满窗先删最老值再加新值，就地维护 (mean, m2)",
+      "callers": [
+        "factor.volatility"
+      ],
+      "evidence": "formulas/family_b.py:158-202 稳态路径无 for/while；bodies/business.py:2535 factor.volatility 每事件步进",
+      "family": "B",
+      "function": "formulas.family_b.rolling_std",
+      "interpreter_loop_free": true,
+      "window": 5
+    },
+    {
+      "algorithm": "环形缓冲＋滚动和 O(1)：稳态 sum += x - 被挤出值，y=sum/window",
+      "callers": [
+        "signal.threshold"
+      ],
+      "evidence": "formulas/family_b.py:123-145 稳态路径无 for/while；bodies/business.py:7810-7811 signal.threshold 双均线每事件步进",
+      "family": "B",
+      "function": "formulas.family_b.rolling_mean",
+      "interpreter_loop_free": true,
+      "window": 5
+    },
+    {
+      "algorithm": "环形缓冲＋滚动和 O(1)：稳态 sum += x - 被挤出值，y=sum/window",
+      "callers": [
+        "signal.threshold"
+      ],
+      "evidence": "formulas/family_b.py:123-145 稳态路径无 for/while；bodies/business.py:7810-7811 signal.threshold 双均线每事件步进",
+      "family": "B",
+      "function": "formulas.family_b.rolling_mean",
+      "interpreter_loop_free": true,
+      "window": 20
+    }
+  ],
+  "schema": "dsh.baselines.selection.v1",
+  "selection": {
+    "candidates_evaluated": [
+      "vectorization",
+      "jit",
+      "native-kernel",
+      "simd",
+      "compile-time-specialization"
+    ],
+    "excluded": {
+      "jit": "需 numba/cython，违反 stdlib-only 纪律",
+      "native-kernel": "需 C/C++ 二进制扩展，违反 stdlib-only 纪律",
+      "simd": "需向量化/二进制内核支撑，违反 stdlib-only 纪律",
+      "vectorization": "需 numpy，违反 stdlib-only 纪律"
+    },
+    "rationale": "编译期特化：窗口宽度在 *_init 固化为状态槽（buf/head/count/sum 或 mean/m2），稳态步进为固化槽位上的 O(1) 直取算术（§13.11.3），无每事件解释器循环、无动态分派、无运行时函数注册表",
+    "technique": "compile-time-specialization"
+  },
+  "spec": "§19.42 生产热点路径无纯解释器循环；已选型向量化/JIT/原生内核/SIMD/编译期特化之一并有基准记录"
+}

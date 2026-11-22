@@ -1,0 +1,2521 @@
+"""统一体量化交易系统 · 工作台启动入口（仅 Python 标准库）。"""
+
+from __future__ import annotations
+
+import argparse
+import copy
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import threading
+import time
+from collections import deque
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, unquote, urlsplit
+
+from backtest.runner import (
+    REAL_DAY_INTERVAL,
+    register_system_timers,
+    run_backtest,
+)
+from bodies.business import load_bar_file
+from config.real_graph import (
+    DEFAULT_END,
+    DEFAULT_START,
+    DEFAULT_SYMBOLS,
+    build_real_dsl,
+    default_tdx_dir,
+)
+from config.business_graph import BUSINESS_DSL
+from config.catalog import CARDS, COLUMNS
+from config.demo_graph import DEMO_DSL
+from config.graph import compile_graph, container_to_dict, dsl_to_dict
+from config.linter import lint_graph
+from config.patterns import pattern_summary
+from config.ports import formula_registry_view, graph_port_view
+from config.slots import six_slot_view
+from config.accel import accel_summary
+from config.field import field_view
+from config.xvalidate import run_xvalidate
+from engine.bus import EventBus
+from engine.core import Engine
+from engine.envelope import event_from_dict, event_to_dict, new_event
+from engine.store import StateStore
+from engine.time_source import BacktestClock, LiveClock
+from engine.trace import TraceRecorder
+from runtime.fault import HealthLedger, guard_body
+from runtime.partition import (
+    PARTITION_OF,
+    PARTITION_TABLE,
+    XPROC_ROUTES,
+    DualProcessSystem,
+    validate_partition_table,
+)
+from sdk.composite import CompositeBody
+from sdk.refactor import migrate_switch, write_record
+from sdk.timer_client import TimerClient, TimerControlBody
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+UI_DIR = os.path.join(ROOT, "ui")
+SUBJECTS = ["600000.SH", "000001.SZ", "300750.SZ"]
+CLOCK_BODY = "clock.heartbeat"
+CLOCK_KIND = "clock.tick"
+CLOCK_INTERVAL = 1.2
+CLOCK_SPAN = 120.0
+REPLAY_MAX_DAYS = 400
+SNAPSHOT_DIR = os.path.join(ROOT, "artifacts", "snapshots")
+
+MIME = {
+    ".html": "text/html; charset=utf-8",
+    ".js": "application/javascript; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".ico": "image/x-icon",
+    ".png": "image/png",
+}
+
+# 任务 17 缺口 3（③ F1-F3/② VU-14/15/16）：fn 调用窗口 formulas.* 采样器常量
+FN_TRACE_RECENT = 5       # 每函数保留最近 N 次调用快照
+FN_TRACE_MAX_VARS = 8     # f_locals 快照最多变量数
+FN_TRACE_VAR_CHARS = 48   # 每变量 repr 截断
+FN_TRACE_RET_CHARS = 64   # 返回值 repr 截断
+FN_TRACE_MAX_FUNCS = 200  # 采样函数记录上限（防无界增长）
+FN_TRACE_MAX_BACK = 12    # 任务 17 缺口 5：调用栈回溯上限帧数（formulas.* 帧→统一体 fn 帧）
+
+
+class _FnSampler:
+    """任务 17 缺口 3：sys.setprofile 采样器——fn 调用窗口内 formulas.* 调用全字段。
+
+    设计停点裁决 (a)（2026-11-19 18:59）：记函数名/族别/形态/计数/最近 N 次
+    参数 f_locals 有界快照/返回值/耗时；由缺口 13 debug-views 开关门控
+    （System.fn_trace_enabled），生产关态零开销（pump 只查一个布尔，回调不装）。
+    CPython 专属性循缺口 12 getallocatedblocks 先例；formulas 包零改动：
+    只读 frame/code 反射，不命中 formulas.* 模块的调用直接返回（最快路径）。
+    """
+
+    def __init__(self):
+        # 任务 17 缺口 5：body_codes＝mount 期绑定（bind_bodies 登记），不随采样 reset 清零
+        # （set_fn_trace(False) 关采样清 body_family 数据后，重开仍可归因——绑定属装配面）。
+        self.body_codes: dict[int, str] = {}
+        self.reset()
+
+    def reset(self) -> None:
+        """重置采样（随 _mount 重挂清零，与 trace/hot_allocs 同生命周期）。"""
+        self.funcs: dict[str, dict] = {}
+        self._starts: dict[int, int] = {}
+        self._keys: dict[int, str] = {}
+        # 任务 18 单元 4（②VU-17/①F8，13.11.7）：每调用分配计数——call 时记
+        # getallocatedblocks 起点，return 时差值入 recent[].alloc（热点路径零分配观测）。
+        self._allocs: dict[int, int] = {}
+        # 任务 17 缺口 5（⑤ 17 代表行/② VU-13）：本卡调用集族形态——
+        # body_family＝body id → {族字母: 调用数}（profile 回调按调用栈归因累计；
+        # 采样数据面，随 reset 清零；body_codes 绑定面在 __init__/bind_bodies）。
+        self.body_family: dict[str, dict[str, int]] = {}
+
+    def bind_bodies(self, bodies) -> None:
+        """任务 17 缺口 5：登记统一体 fn 帧 code → body id（复合体递归子体）。
+
+        只读反射 fn.__code__，引擎/SDK 零改动；守卫包裹体（faults 开启时）登记
+        的是守卫包装 code——与实际执行帧一致。覆盖式重绑（switch_dsl 重挂后
+        _mount 以新体集重建采样器，旧绑定随旧实例丢弃）。
+        """
+        self.body_codes = {}
+        stack = list(bodies)
+        while stack:
+            body = stack.pop()
+            fn = getattr(body, "fn", None)
+            code = getattr(fn, "__code__", None)
+            if code is not None:
+                self.body_codes[id(code)] = body.id
+            for child in getattr(body, "children", ()) or ():
+                stack.append(child)
+
+    @staticmethod
+    def _family_of(module: str) -> str:
+        """族别＝形态＝family_a/b/c/d 模块尾字母；非 family_* 模块诚实记 —。"""
+        for letter in "ABCD":
+            if module == "formulas.family_%s" % letter.lower():
+                return letter
+        return "—"
+
+    def profile(self, frame, event, arg):
+        """sys.setprofile 回调：只处理 formulas.* 的 Python 函数 call/return。"""
+        if event == "call":
+            module = frame.f_globals.get("__name__", "")
+            if not module.startswith("formulas."):
+                return
+            name = frame.f_code.co_name
+            key = "%s.%s" % (module, name)
+            record = self.funcs.get(key)
+            if record is None:
+                if len(self.funcs) >= FN_TRACE_MAX_FUNCS:
+                    return
+                record = {
+                    "key": key,
+                    "module": module,
+                    "name": name,
+                    "family": self._family_of(module),
+                    "form": self._family_of(module),
+                    "count": 0,
+                    "total_ns": 0,
+                    "last_ns": 0,
+                    "recent": [],
+                    "last_ret": "—",
+                    # 任务 18 单元 4（②VU-16/①F6）：形态 D 结构化返回（dret：iterations/converged/status）
+                    "dret": None,
+                    # 任务 17 缺口 5：本函数被哪些统一体调用（body id → 次数，调用栈归因）
+                    "bodies": {},
+                }
+                self.funcs[key] = record
+            record["count"] += 1
+            frame_id = id(frame)
+            self._starts[frame_id] = time.perf_counter_ns()
+            self._keys[frame_id] = key
+            # 任务 17 缺口 5（⑤ 17 代表行/② VU-13）：沿调用栈回溯最近统一体 fn 帧，
+            # 把本次 formulas.* 调用归因到本卡（body id），按体×族累计调用数。
+            owner = self._attribute_body(frame)
+            if owner is not None:
+                fams = self.body_family.setdefault(owner, {})
+                fams[record["family"]] = fams.get(record["family"], 0) + 1
+                record["bodies"][owner] = record["bodies"].get(owner, 0) + 1
+            record["recent"].append(
+                {
+                    "locals": {
+                        var: repr(value)[:FN_TRACE_VAR_CHARS]
+                        for var, value in list(frame.f_locals.items())[:FN_TRACE_MAX_VARS]
+                    },
+                    "ns": 0,
+                    "ret": None,
+                    "alloc": None,
+                    "body": owner,
+                }
+            )
+            if len(record["recent"]) > FN_TRACE_RECENT:
+                del record["recent"][: len(record["recent"]) - FN_TRACE_RECENT]
+            # 任务 18 单元 4（13.11.7）：本调用分配计数起点
+            self._allocs[frame_id] = sys.getallocatedblocks()
+        elif event == "return":
+            frame_id = id(frame)
+            key = self._keys.pop(frame_id, None)
+            t0 = self._starts.pop(frame_id, None)
+            if key is None or t0 is None:
+                return
+            record = self.funcs.get(key)
+            if record is None:
+                return
+            ns = time.perf_counter_ns() - t0
+            record["last_ns"] = ns
+            record["total_ns"] += ns
+            record["last_ret"] = repr(arg)[:FN_TRACE_RET_CHARS]
+            # 任务 18 单元 4（13.11.7）：本调用分配计数终点（差值＝本次调用净分配块数）
+            start_blocks = self._allocs.pop(frame_id, None)
+            if start_blocks is not None and record["recent"]:
+                record["recent"][-1]["alloc"] = max(
+                    0, sys.getallocatedblocks() - start_blocks
+                )
+            # 任务 18 单元 4（②VU-16/①F6）：形态 D 迭代求解函数（risk_parity 等）返回
+            # {"weights","iterations","converged","status"}——结构化捕获 dret（降级/迭代次数观测）。
+            if (
+                record["family"] == "D"
+                and isinstance(arg, dict)
+                and "status" in arg
+            ):
+                record["dret"] = {
+                    "iterations": arg.get("iterations"),
+                    "converged": bool(arg.get("converged", False)),
+                    "status": str(arg.get("status"))[:40],
+                }
+            if record["recent"]:
+                record["recent"][-1]["ns"] = ns
+                record["recent"][-1]["ret"] = record["last_ret"]
+
+    def _attribute_body(self, frame) -> str | None:
+        """任务 17 缺口 5：从 formulas.* 帧向上回溯 FN_TRACE_MAX_BACK 帧找统一体 fn 帧。
+
+        命中 body_codes（含复合子体/守卫包装 code）即返回 body id；
+        超界/未命中诚实返回 None（无本卡归因）。
+        """
+        back = frame.f_back
+        for _ in range(FN_TRACE_MAX_BACK):
+            if back is None:
+                return None
+            owner = self.body_codes.get(id(back.f_code))
+            if owner is not None:
+                return owner
+            back = back.f_back
+        return None
+
+    def view(self) -> list[dict]:
+        """函数记录列表（总耗时降序）；recent 为快照深拷贝（调用方可改）。"""
+        rows = []
+        for record in self.funcs.values():
+            row = dict(record)
+            row["recent"] = [dict(item) for item in record["recent"]]
+            rows.append(row)
+        rows.sort(key=lambda item: (-item["total_ns"], item["key"]))
+        return rows
+
+
+class System:
+    """引擎装配与工作台状态（暂停、速度、注入游标、定时器）。"""
+
+    def __init__(self, interval: float = 0.15, clock=None, advance_step=None,
+                 dsl=None, seed: int = 7, bus_class=None,
+                 faults: dict | None = None):
+        self.lock = threading.RLock()
+        self.trace = TraceRecorder()
+        self.clock = clock if clock is not None else LiveClock()
+        self.advance_step = advance_step
+        self.seed = int(seed)
+        # S23：流实现可替换（默认内存总线）与失败隔离（E1/E3）
+        self.bus_class = bus_class if bus_class is not None else EventBus
+        self.faults = dict(faults) if faults else {}
+
+        # 图 DSL 深拷贝：默认演示图（既有测试依赖），可显式切到业务图
+        self.dsl = copy.deepcopy(dsl if dsl is not None else DEMO_DSL)
+        for node in self.dsl.get("bodies") or []:
+            if node.get("id") == "data.market_source":
+                node.setdefault("params", {})["seed"] = self.seed
+
+        self.dsl_name = "demo"
+        # 任务 17 缺口 3（③ F1-F3/② VU-14/15/16）：formulas.* 采样门控——缺口 13 debug-views 开关（默认关态零开销）
+        self.fn_trace_enabled = False
+        self._mount(self.dsl, self.clock, self.advance_step)
+
+        self.paused = False
+        self.interval = max(0.02, float(interval))
+        self._cursor = 0
+        self._counter = 0
+        self._switch_seq = 0
+        self.refactors: list[dict] = []
+        self.latest_error = ""
+        self.last_backtest: dict = {}
+        self.last_tests: dict = {}
+        self.last_persist: dict = {}
+        self._jobs: dict[str, threading.Thread] = {}
+        self._procs: dict[str, subprocess.Popen] = {}
+        # S23：双进程物理分区（E2，未启动时为 None）
+        self.xproc: DualProcessSystem | None = None
+
+    def _mount(self, dsl, clock, advance_step) -> None:
+        """按给定图 DSL 重新装配总线/存储/追踪/引擎/定时（切换与设计应用共用）。"""
+        self.dsl = copy.deepcopy(dsl)
+        self.clock = clock if clock is not None else LiveClock()
+        self.advance_step = advance_step
+        self.trace = TraceRecorder()
+        self.replay_days: list[dict] = []
+        # 任务 17 缺口 12（③ N4）：热点路径分配计数环形缓冲——随重挂清零，与 trace 同生命周期
+        self.hot_allocs: deque = deque(maxlen=200)
+        # 任务 17 缺口 3（③ F1-F3/② VU-14/15/16）：formulas.* 调用采样器——随重挂清零（门控标志 fn_trace_enabled 不随重挂变）
+        self.fn_sampler = _FnSampler()
+        # 任务 18 单元 1（③ U2/U3/U4、① S2/S21）：槽变更追踪通道——每体每槽最近 10 次变更
+        # 环形记录（旧/新摘要＋来源 fn＋事件 kind＋原语归因）；_slot_prev 为上一帧六槽视图基线
+        self.slotlog: dict[str, dict[str, deque]] = {}
+        self._slot_prev: dict[str, dict] = {}
+        # 事件记录为原位更新（delivered→processed 同 id 改写，trace.events 水位不增）——
+        # 归因只能按「首见 id」集合，不按位置切片；上限防泄漏，超限清空（保守退化一次）
+        self._slot_ev_seen: set[str] = set()
+        self._replay_day = None
+        self._replay_seq = 0
+        self._replay_stream_names: list[str] = []
+        self.expand_pref = False
+        self.compiled = compile_graph(
+            self.dsl, expand=self.expand_pref, eliminate_pure=True
+        )
+        self.lint_cache = None
+        # S23：健康台账按装配重建（重挂即状态重置，R8）；守卫只包叶子统一体
+        self.ledger = HealthLedger()
+        bodies = list(self.compiled.bodies)
+        if self.faults:
+            bodies = [guard_body(body, self.faults, self.ledger) for body in bodies]
+        self.bus = self.bus_class()
+        for spec in self.compiled.streams:
+            self.bus.add_stream(spec)
+
+        self.store = StateStore()
+        self.timer_client = TimerClient()
+        control = TimerControlBody(self.timer_client)
+        self.control_body = control
+        self.engine = Engine(
+            bodies + [control],
+            self.bus,
+            self.store,
+            trace_sink=self.trace,
+            clock=self.clock,
+        )
+        self.timer = self.engine.timer
+        self.timer_client.bind(self.timer)
+        # 任务 17 缺口 5：登记统一体 fn 帧（engine.body_table 含守卫包装体；复合子体递归）
+        self.fn_sampler.bind_bodies(self.engine.body_table.values())
+        span = float(CLOCK_SPAN)
+        if isinstance(self.clock, BacktestClock):
+            span = max(span, 12.0 * 400.0)
+        self._clock_span = span
+        self.register_timers()
+
+    def switch_dsl(self, name: str, params: dict | None = None) -> dict:
+        """运行时切换工作图：business / demo / real / csv，并重建引擎（只换装配）。"""
+        params = dict(params or {})
+        name = str(name or "").lower()
+        if name == "demo":
+            dsl = copy.deepcopy(DEMO_DSL)
+            clock, advance = LiveClock(), None
+        elif name == "business":
+            dsl = copy.deepcopy(BUSINESS_DSL)
+            clock, advance = LiveClock(), None
+        elif name in ("real", "tdx", "csv"):
+            csv_path = params.get("csv_path") or None
+            if name == "csv" and not csv_path:
+                raise ValueError("csv 模式需要 csv_path")
+            dsl = build_real_dsl(
+                tdx_dir=params.get("tdx_dir"),
+                symbols=params.get("symbols"),
+                start=params.get("start"),
+                end=params.get("end"),
+                fast=int(params.get("fast", 5)),
+                slow=int(params.get("slow", 20)),
+                min_spread=float(params.get("min_spread", 0.0)),
+                notional=float(params.get("notional", 1000000.0)),
+                cash=float(params.get("cash", 1000000.0)),
+                csv_path=csv_path,
+                day_interval=float(params.get("day_interval", REAL_DAY_INTERVAL)),
+            )
+            clock, advance = BacktestClock(0.0), 1.2
+        else:
+            raise ValueError("未知工作图: %r" % (name,))
+        with self.lock:
+            self.seed = int(params.get("seed", self.seed))
+            self._mount(dsl, clock, advance)
+            self.dsl_name = name
+            self.paused = False
+        return {"ok": True, "name": name, "bodies": len(self.compiled.bodies)}
+
+    def apply_design(self, dsl: dict) -> dict:
+        """设计视图应用：先编译校验，再整体重建引擎；失败不破坏当前运行。"""
+        if not isinstance(dsl, dict) or not dsl.get("bodies"):
+            raise ValueError("DSL 必须是包含 bodies 的 JSON 对象")
+        try:
+            compile_graph(copy.deepcopy(dsl), expand=False, eliminate_pure=True)
+        except Exception as exc:
+            raise ValueError("图编译失败: %s" % exc) from None
+        with self.lock:
+            self._mount(dsl, LiveClock(), None)
+            self.dsl_name = "custom"
+            self.paused = False
+        return {"ok": True, "name": "custom", "bodies": len(self.compiled.bodies)}
+
+    def start_backtest(self, params: dict | None = None) -> dict:
+        """后台运行真实数据回测（独立子进程，避免回测计算阻塞工作台响应）。"""
+        params = dict(params or {})
+        proc = self._procs.get("backtest")
+        if proc is not None and proc.poll() is None:
+            return {"ok": True, "running": True, "status": self.last_backtest}
+        save_path = params.get("save_path") or os.path.join(
+            ROOT, "artifacts", "real_backtest.json"
+        )
+        os.makedirs(os.path.dirname(save_path), exist_ok=True)
+        cmd = [
+            sys.executable,
+            "-m",
+            "backtest.cli",
+            "--start", str(params.get("start") or DEFAULT_START),
+            "--end", str(params.get("end") or DEFAULT_END),
+            "--fast", str(int(params.get("fast", 5))),
+            "--slow", str(int(params.get("slow", 20))),
+            "--notional", str(float(params.get("notional", 1000000.0))),
+            "--cash", str(float(params.get("cash", 1000000.0))),
+            "--save", save_path,
+        ]
+        if params.get("tdx_dir"):
+            cmd += ["--tdx-dir", str(params["tdx_dir"])]
+        if params.get("symbols"):
+            cmd += ["--symbols", ",".join(str(item) for item in params["symbols"])]
+        self.last_backtest = {"status": "running", "started": time.time(), "params": params}
+
+        def target():
+            try:
+                out, err = proc.communicate(timeout=900)
+                if proc.returncode != 0:
+                    tail = (err or out or "").strip().splitlines()[-8:]
+                    self.last_backtest = {
+                        "status": "error",
+                        "finished": time.time(),
+                        "error": " / ".join(tail) or ("returncode=%s" % proc.returncode),
+                    }
+                    return
+                with open(save_path, "r", encoding="utf-8") as handle:
+                    result = json.load(handle)
+                self.last_backtest = {
+                    "status": "ok",
+                    "finished": time.time(),
+                    "summary": {
+                        "data_source": result.get("data_source"),
+                        "strategy": result.get("strategy"),
+                        "metrics": result.get("metrics"),
+                        "positions": result.get("positions"),
+                        "fills": result.get("fills"),
+                        "bars": result.get("bars"),
+                        "iterations": result.get("iterations"),
+                        "frames_per_day": result.get("frames_per_day"),
+                        "trading_days": result.get("trading_days"),
+                        "digest": result.get("digest"),
+                        "equity_curve": result.get("equity_curve"),
+                        "equity_dates": result.get("equity_dates"),
+                        "path": save_path,
+                    },
+                }
+            except Exception as exc:  # 数据缺失/子进程异常直接回传原因
+                self.last_backtest = {
+                    "status": "error",
+                    "finished": time.time(),
+                    "error": "%s: %s" % (type(exc).__name__, exc),
+                }
+
+        proc = subprocess.Popen(
+            cmd,
+            cwd=ROOT,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        self._procs["backtest"] = proc
+        thread = threading.Thread(target=target, name="real-backtest-watch", daemon=True)
+        self._jobs["backtest"] = thread
+        thread.start()
+        return {"ok": True, "running": True}
+
+    def start_tests(self, params: dict | None = None) -> dict:
+        """后台运行 unittest 套件并把结果回传给界面。"""
+        params = dict(params or {})
+        job = self._jobs.get("tests")
+        if job is not None and job.is_alive():
+            return {"ok": True, "running": True, "status": self.last_tests}
+        module = params.get("module")
+        cmd = [sys.executable, "-m", "unittest"]
+        if module:
+            cmd.append(str(module))
+        else:
+            cmd += ["discover", "-s", "tests", "-p", "test_*.py"]
+        self.last_tests = {"status": "running", "started": time.time(), "cmd": cmd}
+
+        def target():
+            try:
+                proc = subprocess.run(
+                    cmd,
+                    cwd=ROOT,
+                    capture_output=True,
+                    text=True,
+                    timeout=900,
+                )
+                tail = (proc.stderr or proc.stdout or "").strip().splitlines()[-24:]
+                ok = proc.returncode == 0
+                summary = ""
+                for line in reversed(tail):
+                    if line.startswith("Ran ") or line.startswith("OK") or line.startswith("FAILED"):
+                        summary = line.strip()
+                        break
+                self.last_tests = {
+                    "status": "ok" if ok else "failed",
+                    "finished": time.time(),
+                    "returncode": proc.returncode,
+                    "summary": summary,
+                    "tail": tail,
+                }
+            except Exception as exc:
+                self.last_tests = {
+                    "status": "error",
+                    "finished": time.time(),
+                    "summary": "%s: %s" % (type(exc).__name__, exc),
+                    "tail": [],
+                }
+
+        thread = threading.Thread(target=target, name="unittest-run", daemon=True)
+        self._jobs["tests"] = thread
+        thread.start()
+        return {"ok": True, "running": True}
+
+    def probe_data(self) -> dict:
+        """探测本地行情来源可用性（通达信目录 / 文件 / pyarrow）。"""
+        info: dict = {
+            "tdx_dir": default_tdx_dir(),
+            "tdx_ok": False,
+            "symbols": list(DEFAULT_SYMBOLS),
+            "start": DEFAULT_START,
+            "end": DEFAULT_END,
+            "parquet": False,
+            "csv_path": "",
+            "error": "",
+        }
+        try:
+            import pyarrow  # noqa: F401
+
+            info["parquet"] = True
+        except Exception:
+            info["parquet"] = False
+        try:
+            from market.tdx import load_tdx_bars
+
+            probe = load_tdx_bars(
+                info["tdx_dir"], info["symbols"][:2], info["start"], info["end"]
+            )
+            info["tdx_ok"] = not probe["meta"]["missing"]
+            info["probe"] = {
+                "start": probe["meta"]["start"],
+                "end": probe["meta"]["end"],
+                "days": probe["meta"]["days"],
+                "bars": probe["meta"]["bars"],
+            }
+        except Exception as exc:
+            info["error"] = "%s: %s" % (type(exc).__name__, exc)
+        return info
+
+    def register_timers(self) -> int:
+        """把统一体声明的定时与心跳节拍注册到唯一堆（与回测共用同一实现）。"""
+        return register_system_timers(
+            self.timer_client,
+            self.engine.body_table.values(),
+            self.clock,
+            clock_span=float(getattr(self, "_clock_span", CLOCK_SPAN)),
+        )
+
+    @property
+    def time_source(self) -> str:
+        """时间源标签：回测=事件时间，实盘=墙钟。"""
+        return "背测(事件时间)" if isinstance(self.clock, BacktestClock) else "实盘(墙钟)"
+
+    def set_interval(self, value) -> float:
+        """更新推进间隔，最小 20 毫秒。"""
+        self.interval = max(0.02, float(value))
+        return self.interval
+
+    def inject(self, subject=None, n=None) -> bool:
+        """向 demo.in 注入一条行情事件；业务图没有该流时静默跳过。"""
+        with self.lock:
+            if "demo.in" not in self.bus.streams():
+                return False
+            if subject is None:
+                subject = SUBJECTS[self._cursor % len(SUBJECTS)]
+                self._cursor += 1
+            if n is None:
+                n = self._counter
+            self._counter += 1
+            event = new_event(
+                "Evt",
+                "demo.in",
+                subject,
+                {"n": int(n), "subject": subject},
+                {"source": "workbench"},
+                ts=time.time(),
+            )
+            return self.engine.submit("demo.in", event)
+
+    def inject_order(self, symbol: str = "600000.SH") -> dict:
+        """注入一条超限目标权重订单：走真实引擎路径产出风控审计链（T6-R9）。
+
+        构造超过风控上限的 portfolio.target 事件，经 engine.submit 后由
+        风控闸门自然处理（超限→规则命中→拦截→告警）；无风控闸门时拒绝。
+        """
+        with self.lock:
+            gate = self.engine.body_table.get("risk.gate")
+            if gate is None or "portfolio.target" not in self.bus.streams():
+                return {"ok": False, "error": "当前图没有风控闸门或 portfolio.target 流"}
+            limit = float(getattr(gate, "max_weight", 0.3) or 0.3)
+            weight = round(limit * 1.5 + 0.05, 4)
+            entity_id = str(symbol or "600000.SH")
+            ts = time.time()
+            event = new_event(
+                "Evt",
+                "portfolio.target",
+                entity_id,
+                {
+                    "id": entity_id,
+                    "weight": weight,
+                    "price": 10.0,
+                    "phase": "inject",
+                    "ts": ts,
+                },
+                {"body": "workbench.inject", "source": "inject_order"},
+                ts=ts,
+            )
+            submitted = self.engine.submit("portfolio.target", event)
+            return {
+                "ok": bool(submitted),
+                "entity_id": entity_id,
+                "event_id": event.id,
+                "weight": weight,
+                "limit": limit,
+                "ts": ts,
+            }
+
+    def pump(self) -> dict:
+        """推进一帧：必要时先推进事件时间，再注入一条事件后执行一次迭代。"""
+        with self.lock:
+            if self.advance_step:
+                self.clock.advance(self.advance_step)
+            self.inject()
+            # 任务 17 缺口 12（③ N4）：热点路径分配计数——本帧 iterate 净新增内存块数（Python 运行时口径，负净出计 0）
+            before_blocks = sys.getallocatedblocks()
+            # 任务 18 单元 1：槽变更归因基线——本帧前 trace 环形缓冲水位（换行安全）与原语计数快照
+            track = self.fn_trace_enabled
+            ev_base = len(self.trace.events)
+            tm_base = len(self.trace.timer_logs)
+            prim_prev = {k: dict(r["bodies"]) for k, r in self.fn_sampler.funcs.items()} if track else {}
+            # 任务 17 缺口 3（③ F1-F3/② VU-14/15/16）：fn 调用窗口 formulas.* 采样——
+            # debug-views 门控（fn_trace_enabled），生产关态零开销（CPython sys.setprofile，循缺口 12 先例）
+            sampler = self.fn_sampler if track else None
+            if sampler is not None:
+                sys.setprofile(sampler.profile)
+            try:
+                frame = self.engine.iterate()
+            finally:
+                if sampler is not None:
+                    sys.setprofile(None)
+            frame["alloc"] = max(0, sys.getallocatedblocks() - before_blocks)
+            self.hot_allocs.append({"iteration": int(frame.get("iteration", 0)), "alloc": int(frame["alloc"])})
+            if track:
+                self._track_slots(frame, prim_prev, ev_base, tm_base)
+            self._archive_replay(frame)
+            return frame
+
+    def step(self) -> dict:
+        """暂停并只推进一帧。"""
+        with self.lock:
+            self.paused = True
+            return self.pump()
+
+    def set_fn_trace(self, enabled: bool) -> dict:
+        """任务 17 缺口 3：开/关 fn 调用窗口 formulas.* 采样（缺口 13 debug-views 开关的服务端半）。"""
+        with self.lock:
+            self.fn_trace_enabled = bool(enabled)
+            if not self.fn_trace_enabled:
+                self.fn_sampler.reset()
+            return {"ok": True, "enabled": self.fn_trace_enabled}
+
+    # ---- 任务 18 单元 1：槽变更追踪通道（③ U2/U3/U4；① S2/S21 变更来源与最近 10 次变更）----
+
+    @staticmethod
+    def _slot_key_diff(old_slot: dict, new_slot: dict) -> list[dict]:
+        """两帧六槽视图间的键级增/删/改清单（每槽至多 6 条；体量大时截断——字节差仍完整可见）。"""
+        old_entries = {e["key"]: e for e in old_slot.get("entries") or []}
+        new_entries = {e["key"]: e for e in new_slot.get("entries") or []}
+        out: list[dict] = []
+        for key in sorted(set(old_entries) | set(new_entries)):
+            old = old_entries.get(key)
+            new = new_entries.get(key)
+            if old is None:
+                op = "增"
+            elif new is None:
+                op = "删"
+            elif old.get("summary") != new.get("summary") or old.get("bytes") != new.get("bytes"):
+                op = "改"
+            else:
+                continue
+            out.append({
+                "key": key,
+                "op": op,
+                "old": (old or {}).get("summary", ""),
+                "new": (new or {}).get("summary", ""),
+                "old_bytes": int((old or {}).get("bytes", 0)),
+                "new_bytes": int((new or {}).get("bytes", 0)),
+            })
+            if len(out) >= 6:
+                break
+        return out
+
+    def _track_slots(self, frame: dict, prim_prev: dict, ev_base: int, tm_base: int) -> None:
+        """每帧对比各体六槽视图：变化落 per 体 per 槽 10 条环形记录，附来源归因（fn/事件 kind/定时/原语）。"""
+        iteration = int(frame.get("iteration", 0))
+        wall = time.time()
+        # 来源 1：本帧首见事件记录 → 每体收到的 kind 计数（trace.events 原位更新，按首见 id 归因）
+        if len(self._slot_ev_seen) > 4096:
+            self._slot_ev_seen = set()
+        new_events = []
+        for rec in self.trace.events:
+            event_id = str(rec.get("id") or "")
+            if event_id and event_id in self._slot_ev_seen:
+                continue
+            if event_id:
+                self._slot_ev_seen.add(event_id)
+            new_events.append(rec)
+        kinds_by_body: dict[str, dict[str, int]] = {}
+        for rec in new_events:
+            for body_id in rec.get("bodies") or ():
+                bucket = kinds_by_body.setdefault(str(body_id), {})
+                kind = str(rec.get("kind") or "?")
+                bucket[kind] = bucket.get(kind, 0) + 1
+        # 来源 2：本帧定时器发布 → 体级 timer 标记
+        timers = list(self.trace.timer_logs)
+        new_timers = timers[tm_base:] if len(timers) >= tm_base else timers
+        timer_bodies = {str(r.get("body_id")) for r in new_timers
+                        if str(r.get("action") or "").endswith("publish")}
+        # 来源 3：本帧原语（formulas.*）调用增量 → 体级 {原语名: 次数}（③ U3 原语级变更归因）
+        prim_delta: dict[str, dict[str, int]] = {}
+        for key, record in self.fn_sampler.funcs.items():
+            name = key.rsplit(".", 1)[-1]
+            # 只归因具名原语：``<listcomp>``/``<genexpr>`` 等 Python 内部帧非原语（采样器原始计数不动）
+            if name.startswith("<"):
+                continue
+            before = prim_prev.get(key) or {}
+            for body_id, count in record["bodies"].items():
+                delta = int(count) - int(before.get(body_id, 0))
+                if delta > 0:
+                    bucket = prim_delta.setdefault(str(body_id), {})
+                    bucket[name] = bucket.get(name, 0) + delta
+        # 本帧运行过的体（trace.calls 尾条 iteration 匹配——同帧多体各自落账）
+        ran = {
+            str(body_id): q[-1]
+            for body_id, q in self.trace.calls.items()
+            if q and q[-1].get("iteration") == iteration
+        }
+        # 体遍历含复合子体递归：body_table 只含顶层体（复合体 _dispatch_fn 内联跑子体，
+        # 子体不在表）；引擎单线程确定性——子体 state 变化即其 fn 本帧已运行（来源段＝子体 fn）
+        def _walk(body):
+            yield body
+            for child in getattr(body, "children", None) or ():
+                for sub in _walk(child):
+                    yield sub
+
+        bodies_seq = []
+        for top in self.engine.body_table.values():
+            for body in _walk(top):
+                bodies_seq.append(body)
+        for body in bodies_seq:
+            body_id = str(body.id)
+            fresh = six_slot_view(body.state)
+            prev = self._slot_prev.get(body_id)
+            self._slot_prev[body_id] = fresh
+            if prev is None:
+                continue
+            log = self.slotlog.setdefault(body_id, {})
+            call = ran.get(body_id)
+            prims = prim_delta.get(body_id) or {}
+            kinds = kinds_by_body.get(body_id) or {}
+            for slot, old in zip(fresh["slots"], prev["slots"]):
+                if slot["bytes"] == old["bytes"] and slot["summary"] == old["summary"]:
+                    continue
+                record = {
+                    "iter": iteration,
+                    "ts": wall,
+                    "body_id": body_id,
+                    "slot": slot["key"],
+                    # 来源段＝本体 fn（引擎单线程：state 变化即本 fn 已运行；复合子体父 fn＝_dispatch_fn）
+                    "fn": getattr(body.fn, "__name__", ""),
+                    "ran": bool(call),
+                    "timer": body_id in timer_bodies,
+                    "kinds": kinds,
+                    "prims": prims,
+                    "old_bytes": int(old["bytes"]),
+                    "new_bytes": int(slot["bytes"]),
+                    "old_summary": old["summary"],
+                    "new_summary": slot["summary"],
+                    "keys": self._slot_key_diff(old, slot),
+                }
+                log.setdefault(slot["key"], deque(maxlen=10)).append(record)
+
+    def slotlog_view(self, body_id: str) -> dict:
+        """指定体的槽变更环形记录视图（GET /api/slotlog 数据源；graph() 保持轻载不内嵌）。"""
+        with self.lock:
+            log = self.slotlog.get(str(body_id)) or {}
+            slots: dict[str, list] = {}
+            for slot_key, queue in log.items():
+                slots[slot_key] = [copy.deepcopy(r) for r in reversed(queue)]
+            return {
+                "body_id": str(body_id),
+                "version": "v1",
+                "max": 10,
+                "enabled": self.fn_trace_enabled,
+                "slots": slots,
+            }
+
+    def _primcall_row(self, rec: dict, body_id: str, slot_key: str, prim: str) -> dict:
+        """单条原语调用行（S5 L273-278：原语名/参数摘要/影响槽/耗时）。"""
+        keys = rec.get("keys") or []
+        params = "；".join(
+            "%s %s: %s → %s" % (k.get("op"), k.get("key"), k.get("old"), k.get("new"))
+            for k in keys[:6]
+        )
+        # 耗时＝来源 fn 本帧 ms（原语级无独立计时通道，段级口径诚实标注）
+        call_ms = None
+        queue = self.trace.calls.get(body_id)
+        if queue:
+            for item in reversed(queue):
+                if item.get("iteration") == rec.get("iter"):
+                    call_ms = item.get("ms")
+                    break
+        return {
+            "prim": prim,
+            "body_id": str(body_id),
+            "slot": str(slot_key),
+            "iter": int(rec.get("iter") or 0),
+            "ts": float(rec.get("ts") or 0.0),
+            "params": params or str(rec.get("new_summary") or "")[:80],
+            "old_summary": rec.get("old_summary"),
+            "new_summary": rec.get("new_summary"),
+            "ms": call_ms,
+            "timer": bool(rec.get("timer")),
+            "kinds": copy.deepcopy(rec.get("kinds") or {}),
+            "fn": str(rec.get("fn") or ""),
+        }
+
+    def primcalls_view(self) -> dict:
+        """全局最近 10 次原语调用（任务 18 单元 5，S5 F 类「原语调用」标签页数据源）。
+
+        全体全槽槽变更记录摊平按 (iter, ts) 排序取尾 10：每条记录按具名原语增量逐行
+        （无具名原语增量＝纯事件/定时通道，prim 留空一行诚实保留变更来源）；
+        槽变更环形缓冲本身有界（每体每槽 10 条），walk 轻载。
+        """
+        with self.lock:
+            rows: list[dict] = []
+            for body_id, log in self.slotlog.items():
+                for slot_key, queue in log.items():
+                    for rec in queue:
+                        prims = rec.get("prims") or {}
+                        if prims:
+                            for prim in prims:
+                                rows.append(self._primcall_row(rec, body_id, slot_key, str(prim)))
+                        else:
+                            rows.append(self._primcall_row(rec, body_id, slot_key, ""))
+            rows.sort(key=lambda r: (int(r["iter"]), float(r["ts"])))
+            recent = rows[-10:]
+            return {
+                "version": "v1",
+                "max": 10,
+                "enabled": self.fn_trace_enabled,
+                "rows": [copy.deepcopy(r) for r in recent],
+            }
+
+    def _body_recent_prims(self, body_id: str) -> dict:
+        """体最近一帧的原语增量（cards[].five.prims——「算」段原语调用图标序列数据，S5 viz）。"""
+        with self.lock:
+            log = self.slotlog.get(str(body_id)) or {}
+            best_iter = -1
+            merged: dict[str, int] = {}
+            for queue in log.values():
+                for rec in reversed(queue):
+                    if int(rec.get("iter") or 0) >= best_iter and (rec.get("prims") or {}):
+                        if int(rec.get("iter") or 0) > best_iter:
+                            best_iter = int(rec.get("iter") or 0)
+                            merged = {}
+                        for prim, count in (rec.get("prims") or {}).items():
+                            merged[str(prim)] = merged.get(str(prim), 0) + int(count)
+            return merged
+
+    # ---- 任务 20（F-OBS-06）：滞后/跳过只读观测（trace/池台账推导，引擎零改动） ----
+
+    _LAG_GRACE_BY_PHASE = {
+        "Candidate": "admit_grace",
+        "Admitted": "reside_grace",
+        "Resident": "expire_seconds",
+        "Leaving": "leave_grace",
+    }
+
+    @staticmethod
+    def _lag_stats(values):
+        """滞后样本统计（count/max/mean/last；空窗全 None 诚实呈现）。"""
+        if not values:
+            return {"count": 0, "max": None, "mean": None, "last": None}
+        return {
+            "count": len(values),
+            "max": max(values),
+            "mean": sum(values) / len(values),
+            "last": values[-1],
+        }
+
+    def lag_view(self) -> dict:
+        """任务 20（F-OBS-06）：定时器触发延迟／池生命周期转换延迟／订阅过滤跳过计数。
+
+        只读推导（engine/sdk/formulas 零改动），三源：
+        - 定时器触发延迟＝事件 ts−payload.next_ts（触发时刻−到期时刻，事件时间域；
+          trace 事件环 cat=Tmr 记录，TimerEvent 由 engine/core.py _tick 构造）；
+        - 池转换延迟＝逐实体相邻转换 ts 差（dwell）；timer 驱动转换滞后＝所在阶段
+          驻留−宽限（admit/reside/exit 基＝阶段进入时刻 stage_ts，自环不重置非
+          Resident 阶段的 stage_ts；expire 基＝入池 entered_ts，Resident 自环只动
+          stage_ts 不动 entered_ts）；源＝池 recent_transitions 环形台账
+          （sdk/pool.py）＋池宽限配置；
+        - 订阅过滤跳过＝Σ(received−inputs)（trace 调用环，engine/core.py
+          _trace_call received=过滤前/inputs=过滤后，record_call 双计数）。
+        GET /api/lag 数据源；graph()/telemetry() 保持轻载不内嵌。
+        """
+        with self.lock:
+            # (a) 定时器触发延迟
+            timer_lags = []
+            timer_by_kind: dict[str, list] = {}
+            timer_samples = []
+            for record in list(self.trace.events):
+                if record.get("cat") != "Tmr":
+                    continue
+                envelope = record.get("envelope") or {}
+                next_ts = (envelope.get("payload") or {}).get("next_ts")
+                if next_ts is None:
+                    continue
+                lag = float(envelope.get("ts", record.get("ts") or 0.0)) - float(next_ts)
+                kind = str(record.get("kind") or "")
+                timer_lags.append(lag)
+                timer_by_kind.setdefault(kind, []).append(lag)
+                timer_samples.append(
+                    {
+                        "kind": kind,
+                        "subject": str(record.get("subject") or ""),
+                        "ts": float(record.get("ts") or 0.0),
+                        "lag": lag,
+                    }
+                )
+            # (b) 池生命周期转换延迟
+            pool_rows = []
+            for body_id, body in self.engine.body_table.items():
+                if not hasattr(body, "recent_transitions"):
+                    continue
+                graces = {
+                    phase: float(getattr(body, attr))
+                    for phase, attr in self._LAG_GRACE_BY_PHASE.items()
+                    if getattr(body, attr, None) is not None
+                }
+                by_entity: dict[str, list] = {}
+                transitions = 0
+                for item in body.recent_transitions():
+                    transitions += 1
+                    by_entity.setdefault(str(item.get("id")), []).append(item)
+                dwells = []
+                lags = []
+                pairs = []
+                for entity_id, rows in by_entity.items():
+                    rows.sort(key=lambda row: float(row.get("ts") or 0.0))
+                    entered_ts = None  # 入池/重入时刻＝entered_ts（expire 到期基）
+                    stage_entry = None  # 阶段进入时刻＝stage_ts（admit/reside/exit 到期基）
+                    prev_ts = None
+                    for cur in rows:
+                        ts = float(cur.get("ts") or 0.0)
+                        from_phase = str(cur.get("from") or "")
+                        to_phase = str(cur.get("to") or "")
+                        trigger = str(cur.get("trigger") or "")
+                        if from_phase == "":
+                            # 入池/重入/链入：entered_ts 重置（expire 到期基）
+                            entered_ts = ts
+                        lag = None
+                        if (
+                            trigger == "expire"
+                            and from_phase == "Resident"
+                            and entered_ts is not None
+                        ):
+                            # expire 到期基＝入池 entered_ts（非 stage_ts；
+                            # Resident 自环 update/sector 只动 stage_ts 不动 entered_ts）
+                            lag = ts - (entered_ts + graces.get("Resident", 0.0))
+                        elif (
+                            trigger in ("admit", "reside", "exit")
+                            and stage_entry is not None
+                            and from_phase in graces
+                        ):
+                            # admit/reside/exit 到期基＝from 阶段进入时刻（stage_ts）；
+                            # Candidate/Admitted/Leaving 无重置 stage_ts 的自环
+                            lag = ts - (stage_entry + graces[from_phase])
+                        if from_phase != to_phase:
+                            # 本行进入 to 阶段——滞后计算后重置 stage_ts 基点
+                            stage_entry = ts
+                        if lag is not None:
+                            lags.append(lag)
+                        if prev_ts is not None:
+                            dwells.append(ts - prev_ts)
+                            pairs.append(
+                                {
+                                    "id": entity_id,
+                                    "from": from_phase,
+                                    "to": to_phase,
+                                    "trigger": trigger,
+                                    "ts": ts,
+                                    "dwell": ts - prev_ts,
+                                    "lag": lag,
+                                }
+                            )
+                        prev_ts = ts
+                pool_rows.append(
+                    {
+                        "pool": str(body_id),
+                        "window": "最近 20 条转换",
+                        "transitions": transitions,
+                        "graces": graces,
+                        "dwell": self._lag_stats(dwells),
+                        "timer_lag": self._lag_stats(lags),
+                        "pairs": pairs[-8:],
+                    }
+                )
+            # (c) 订阅过滤跳过计数
+            skip_rows = []
+            total_skipped = 0
+            for body_id in sorted(self.trace.calls):
+                rows = list(self.trace.calls.get(body_id) or [])
+                if not rows:
+                    continue
+                received = sum(int(item.get("received") or 0) for item in rows)
+                delivered = sum(int(item.get("inputs") or 0) for item in rows)
+                skipped = received - delivered
+                total_skipped += skipped
+                latest = rows[-1]
+                skip_rows.append(
+                    {
+                        "body": str(body_id),
+                        "window_calls": len(rows),
+                        "received": received,
+                        "delivered": delivered,
+                        "skipped": skipped,
+                        "latest": {
+                            "received": int(latest.get("received") or 0),
+                            "delivered": int(latest.get("inputs") or 0),
+                            "skipped": int(latest.get("received") or 0)
+                            - int(latest.get("inputs") or 0),
+                        },
+                    }
+                )
+            return {
+                "version": "v1",
+                "domain": "事件时间域（跳过为纯计数）；窗口均为只读环形近窗",
+                "windows": {
+                    "timer": "trace 事件环近窗（cat=Tmr）",
+                    "pool": "每池最近 20 条转换",
+                    "skips": "每体最近 10 次调用",
+                },
+                "timer_trigger_lag": {
+                    **self._lag_stats(timer_lags),
+                    "by_kind": {
+                        kind: self._lag_stats(values)
+                        for kind, values in sorted(timer_by_kind.items())
+                    },
+                    "samples": timer_samples[-8:],
+                },
+                "pool_transition_lag": {
+                    "pools": pool_rows,
+                    "total_transitions": sum(int(row["transitions"]) for row in pool_rows),
+                    "total_pairs": sum(int(row["dwell"]["count"]) for row in pool_rows),
+                    "total_lag_count": sum(int(row["timer_lag"]["count"]) for row in pool_rows),
+                },
+                "filter_skips": {
+                    "bodies": skip_rows,
+                    "total_skipped": total_skipped,
+                    "bodies_with_skips": sum(1 for row in skip_rows if row["skipped"] > 0),
+                },
+            }
+
+    # ---- S23 双进程物理分区与失败隔离：编排入口（E2/E3） ----
+    def start_xproc(self) -> dict:
+        """启动双进程物理分区：校验分区表后暂停本进程引擎，交由节奏器推进。
+
+        落盘/恢复/故障注入接口在 xproc 模式下直接拒绝（R5/R8）；
+        图谱与遥测读合并快照，双分区各自持有独立引擎与订阅表。
+        """
+        with self.lock:
+            if self.xproc is not None and self.xproc.active:
+                return {"ok": True, "active": True, "already": True}
+            compiled = compile_graph(self.dsl, expand=False, eliminate_pure=True)
+            validate_partition_table(compiled)
+            self.paused = True
+            system = DualProcessSystem(
+                self.dsl,
+                faults=self.faults,
+                advance_step=self.advance_step or 1.2,
+                interval=self.interval,
+                dsl_name=self.dsl_name,
+            )
+            self.xproc = system
+            system.start()
+            return {"ok": True, "active": True}
+
+    def stop_xproc(self) -> dict:
+        """停用双进程分区：join/terminate 子进程后恢复本进程引擎。"""
+        with self.lock:
+            system = self.xproc
+            if system is None:
+                return {"ok": True, "active": False, "already": True}
+            result = system.stop()
+            self.xproc = None
+            return result
+
+    def inject_fault(self, payload: dict) -> dict:
+        """声明/更新一个叶子统一体的运行中故障（重挂装配，状态重置，R8）。"""
+        body_id = str((payload or {}).get("body_id") or "")
+        with self.lock:
+            if not body_id:
+                raise ValueError("缺少 body_id")
+            if body_id not in self.engine.body_table:
+                raise ValueError("统一体不存在: %s" % body_id)
+            self.faults[body_id] = {
+                "type": str(payload.get("type") or "raise"),
+                "message": str(payload.get("message") or ""),
+                "seconds": float(payload.get("seconds") or 0.05),
+                "deadline_ms": float(payload.get("deadline_ms") or 30.0),
+            }
+            self._mount(self.dsl, self.clock, self.advance_step)
+            return {"ok": True, "body_id": body_id, "fault": dict(self.faults[body_id])}
+
+    def clear_faults(self) -> dict:
+        """清除全部故障声明并重挂装配（隔离态随之复位）。"""
+        with self.lock:
+            if not self.faults:
+                return {"ok": True, "cleared": 0}
+            count = len(self.faults)
+            self.faults = {}
+            self._mount(self.dsl, self.clock, self.advance_step)
+            return {"ok": True, "cleared": count}
+
+    # ---- S22 持久化与监控：快照落盘/恢复 + 四指标遥测（只读写引擎既有公开通道） ----
+    def persist_snapshots(self, directory=None) -> dict:
+        """把当前状态快照按 body_id 落盘，返回落盘记录（路径/大小/耗时）。
+
+        落盘四物：parts/<body_id>.json 状态分片（store 原字节）、
+        inflight.json 各流在途事件、meta.json 引擎进度与时钟、
+        落盘记录本身（写入 self.last_persist 供遥测展示最近一次）。
+        """
+        with self.lock:
+            target = str(directory) if directory else SNAPSHOT_DIR
+            parts_dir = os.path.join(target, "parts")
+            os.makedirs(parts_dir, exist_ok=True)
+            records = []
+            total_bytes = 0
+            started = time.perf_counter()
+            for body_id in self.store.ids():
+                data = self.store.get(body_id) or b""
+                part_path = os.path.join(parts_dir, "%s.json" % body_id)
+                part_started = time.perf_counter()
+                with open(part_path, "wb") as fh:
+                    fh.write(data)
+                records.append(
+                    {
+                        "body_id": body_id,
+                        "path": part_path,
+                        "bytes": len(data),
+                        "ms": round((time.perf_counter() - part_started) * 1000.0, 3),
+                    }
+                )
+                total_bytes += len(data)
+            inflight = {}
+            for name in self.bus.streams():
+                inflight[name] = [
+                    event_to_dict(event) for event in self.bus.peek(name)
+                ]
+            inflight_path = os.path.join(target, "inflight.json")
+            with open(inflight_path, "w", encoding="utf-8") as fh:
+                json.dump(inflight, fh, ensure_ascii=False, sort_keys=True)
+            meta = {
+                "iteration": int(self.engine.iteration),
+                "next_seq": int(self.engine.next_seq),
+                "now": float(self.clock.now()),
+                "dsl_name": self.dsl_name,
+                "advance_step": self.advance_step,
+                "interval": self.interval,
+                "cursor": int(self._cursor),
+                "counter": int(self._counter),
+                "created": time.time(),
+                "bodies": sorted(self.engine.body_table),
+                "parts": [
+                    {"body_id": r["body_id"], "bytes": r["bytes"]} for r in records
+                ],
+            }
+            meta_path = os.path.join(target, "meta.json")
+            with open(meta_path, "w", encoding="utf-8") as fh:
+                json.dump(meta, fh, ensure_ascii=False, sort_keys=True)
+            result = {
+                "dir": target,
+                "created": meta["created"],
+                "records": records,
+                "total_bytes": int(total_bytes),
+                "total_ms": round((time.perf_counter() - started) * 1000.0, 3),
+                "iteration": meta["iteration"],
+            }
+            self.last_persist = result
+            return result
+
+    def restore_snapshots(self, directory) -> dict:
+        """从快照目录恢复：存储原字节回填 + 各体状态重播 + 时钟定位 + 堆快进 + 在途重推。
+
+        恢复五要素（11.8/8.7）：分片字节、引擎进度、时钟时间、定时器堆（不快照，
+        按注册表重建后以 pop_due 快进到恢复时刻）、在途总线事件（下一迭代交付，
+        不恢复会状态发散）。装配约定：恢复目标须是与落盘时同参数新建的 System；
+        /api/timer/* 人工突变不在恢复范围内。
+        """
+        with self.lock:
+            target = str(directory)
+            meta_path = os.path.join(target, "meta.json")
+            if not os.path.isfile(meta_path):
+                raise FileNotFoundError("快照目录缺少 meta.json: %s" % target)
+            with open(meta_path, "r", encoding="utf-8") as fh:
+                meta = json.load(fh)
+            bodies_now = sorted(self.engine.body_table)
+            bodies_saved = sorted(meta.get("bodies") or [])
+            if bodies_now != bodies_saved:
+                raise ValueError(
+                    "统一体集合与快照不符: %s != %s" % (bodies_saved, bodies_now)
+                )
+            parts_dir = os.path.join(target, "parts")
+            restored = 0
+            for item in meta.get("parts") or []:
+                body_id = str(item["body_id"])
+                part_path = os.path.join(parts_dir, "%s.json" % body_id)
+                if not os.path.isfile(part_path):
+                    raise FileNotFoundError("快照分片缺失: %s" % part_path)
+                with open(part_path, "rb") as fh:
+                    self.store.put(body_id, fh.read())
+                restored += 1
+            for body_id, body in self.engine.body_table.items():
+                data = self.store.get(body_id)
+                if data is not None:
+                    body.state = json.loads(data)
+            inflight_path = os.path.join(target, "inflight.json")
+            if not os.path.isfile(inflight_path):
+                raise FileNotFoundError("快照缺少在途事件文件: %s" % inflight_path)
+            with open(inflight_path, "r", encoding="utf-8") as fh:
+                inflight = json.load(fh)
+            self.engine.iteration = int(meta["iteration"])
+            self.engine.next_seq = int(meta["next_seq"])
+            self._cursor = int(meta.get("cursor", 0))
+            self._counter = int(meta.get("counter", 0))
+            now = float(meta["now"])
+            self.clock.set_time(now)
+            # 定时器堆快进：与直跑同一续订链（pop_due 返回前已续订重推），防御上限保护
+            guard = 0
+            while guard < 100000:
+                due, _ = self.timer.pop_due(now)
+                if not due:
+                    break
+                guard += 1
+            for name, events in inflight.items():
+                if name not in self.bus.streams():
+                    continue
+                for item in events:
+                    self.engine.submit(name, event_from_dict(item))
+            return {
+                "iteration": int(self.engine.iteration),
+                "digest": self.store.digest(),
+                "restored_parts": int(restored),
+            }
+
+    def _monitor_metrics(self) -> dict:
+        """S22 四指标：队列水位/定时器堆规模/递归深度/快照树规模（只读既有通道）。"""
+        queue_level = 0
+        for stats in self.bus.watermarks():
+            queue_level += int(stats.get("depth", 0))
+
+        def _body_depth(body) -> int:
+            children = getattr(body, "children", None) or []
+            if not children:
+                return 1
+            return 1 + max(_body_depth(child) for child in children)
+
+        depth = 0
+        for body in self.engine.body_table.values():
+            depth = max(depth, _body_depth(body))
+        heap = self.timer.snapshot_now()
+        return {
+            "queue_level": int(queue_level),
+            "timer_heap": int(heap.get("heap_size", 0)),
+            "recursion_depth": int(depth),
+            "snapshot_tree": len(self.store.ids()),
+            "snapshot_bytes": int(self.store.total_bytes()),
+        }
+
+    # ---- 回放归档：按交易日下采样 + 日内逐帧计数（只读遥测，不复制引擎状态） ----
+    def _archive_replay(self, frame: dict) -> None:
+        """每帧归档一条精简遥测；跨日时另起一日，供回放覆盖全程。"""
+        source = self.engine.body_table.get("data.market_source")
+        if source is None:
+            return
+        index = int(getattr(source, "state", {}).get("index", 0) or 0)
+        if index <= 0 or bool(getattr(source, "state", {}).get("exhausted")):
+            return
+        aggs = self._replay_frame_aggs()
+        if self._replay_day is None or self._replay_day["index"] != index:
+            self._replay_day = {
+                "index": index,
+                "date": self._replay_day_date(source, index),
+                "start_iter": int(frame.get("iteration", 0)),
+                "end_iter": int(frame.get("iteration", 0)),
+                "frames": [],
+            }
+            self.replay_days.append(self._replay_day)
+            if len(self.replay_days) > REPLAY_MAX_DAYS:
+                self.replay_days.pop(0)
+        day = self._replay_day
+        day["end_iter"] = int(frame.get("iteration", 0))
+        item = {
+            key: frame.get(key)
+            for key in ("iteration", "events_in", "deliveries", "fn_ms",
+                        "snapshot_bytes", "backpressure", "timer_fired",
+                        "graph_version")
+        }
+        item["ts"] = time.time()
+        item.update(aggs)
+        day["frames"].append(item)
+
+    def _replay_frame_aggs(self) -> dict:
+        """把本轮新产生的事件压成流计数数组（名字只在 payload 里出现一次）。"""
+        counts: dict[str, int] = {}
+        last = self._replay_seq
+        for record in list(self.trace.events):
+            seq = int(record.get("seq", -1))
+            if seq < self._replay_seq:
+                continue
+            stream = str(record.get("stream") or record.get("kind") or "—")
+            counts[stream] = counts.get(stream, 0) + 1
+            last = max(last, seq)
+        self._replay_seq = last + 1
+        names = self._replay_stream_names
+        for name in counts:
+            if name not in names:
+                names.append(name)
+                for day in self.replay_days:
+                    for frame in day["frames"]:
+                        frame["streams"].append(0)
+        return {"streams": [counts.get(name, 0) for name in names]}
+
+    @staticmethod
+    def _replay_day_date(source, index: int) -> str:
+        """从行情源的日分组取该日日期；合成行情无日期时留空。"""
+        groups = getattr(source, "csv_groups", None) or []
+        if 1 <= index <= len(groups) and groups[index - 1]:
+            return str(groups[index - 1][0].get("date") or "")
+        return ""
+
+    def _metrics_snapshot(self) -> dict:
+        """绩效摘要（去掉逐点曲线，避免按日归档体积膨胀）。"""
+        stats = dict(self._metrics_stats())
+        stats.pop("equity_curve", None)
+        stats.pop("equity_dates", None)
+        return stats
+
+    def replay_days_view(self) -> list[dict]:
+        """按日下采样索引：日期、迭代区间、日内帧数。"""
+        with self.lock:
+            return [
+                {
+                    "index": int(day["index"]),
+                    "date": str(day["date"]),
+                    "start_iter": int(day["start_iter"]),
+                    "end_iter": int(day["end_iter"]),
+                    "frames": len(day["frames"]),
+                }
+                for day in self.replay_days
+            ]
+
+    def replay_payload(self, day_index=None) -> dict:
+        """回放数据：缺省给按日时间轴（每日末帧）；指定交易日给该日细帧。"""
+        with self.lock:
+            days = self.replay_days_view()
+            base = {
+                "mode": "day_downsample",
+                "total_days": len(days),
+                "days": days,
+                "stream_names": list(self._replay_stream_names),
+                "metrics": self._metrics_snapshot(),
+                "digest": self.store.digest(),
+                "data_source": self.data_source(),
+            }
+            if day_index is None:
+                base["frames"] = [
+                    dict(copy.deepcopy(day["frames"][-1]), day_index=int(day["index"]),
+                         date=str(day["date"]))
+                    for day in self.replay_days if day["frames"]
+                ]
+                return base
+            match = next(
+                (day for day in self.replay_days if int(day["index"]) == int(day_index)),
+                None,
+            )
+            if match is None:
+                raise ValueError("回放无此交易日: %s" % day_index)
+            base.update(
+                {
+                    "day": {
+                        "index": int(match["index"]),
+                        "date": str(match["date"]),
+                        "start_iter": int(match["start_iter"]),
+                        "end_iter": int(match["end_iter"]),
+                        "frames": len(match["frames"]),
+                    },
+                    "frames": copy.deepcopy(match["frames"]),
+                }
+            )
+            return base
+
+    # ---- 只读视图 ----
+    def _stream_views(self) -> list[dict]:
+        """流的六元组声明 + 运行时水位/深度/背压。"""
+        rows = []
+        for spec in self.compiled.streams:
+            item = dict(self.bus.stream(spec.name).stats())
+            item["name"] = spec.name
+            item["schema"] = sorted(spec.schema)
+            item["key"] = spec.key
+            rows.append(item)
+        return rows
+
+    def _receive_classify(self, events) -> dict:
+        """任务 17 缺口 6：收段分类——事件环近窗按体×kind/subject 计数（trace 快照一次性构建）。"""
+        out: dict[str, dict] = {}
+        for record in events:
+            for body_id in record.get("bodies") or []:
+                entry = out.setdefault(str(body_id), {"by_kind": {}, "by_subject": {}})
+                kind = str(record.get("kind") or "—")
+                subject = str(record.get("subject") or "—")
+                entry["by_kind"][kind] = entry["by_kind"].get(kind, 0) + 1
+                entry["by_subject"][subject] = entry["by_subject"].get(subject, 0) + 1
+        return out
+
+    def _five_segment_view(self, body, calls, receive) -> dict:
+        """任务 17 缺口 6（S3/②VU-03/①S0·S3）：五段收/路/调/算/发可推导数据。
+
+        裁决（tasks.md:64）：收=输入按 kind/subject 分类（事件环近窗）；路=绑定表命中
+        本层 vs 子体（composite: routed/unmatched＋routes() 计数；叶子: 本层直收）；
+        调=子体调用列表（叶子「无子体」）；算=函数名＋Σ最近 10 次调用耗时（仅此段可测
+        ——fn 调用计时 engine/core.py:211-213；段边界无引擎通道 core.py:146 单 fn 调用）
+        ＋E 槽 transition/S 槽累加（可推导槽变更）；发=产出事件数＋产出流背压（bus stats）。
+        """
+        recent = list(calls or [])[-10:]
+        latest = recent[-1] if recent else {}
+        composite = isinstance(body, CompositeBody)
+        if composite:
+            route = {
+                "kind": "composite",
+                "routed": int(body.state.get("routed", 0)),
+                "unmatched": int(body.state.get("unmatched", 0)),
+                "children": [
+                    {"child": row["child"], "count": int(row["count"])}
+                    for row in body.routes()
+                ],
+            }
+            counts = {row["child"]: row["count"] for row in body.routes()}
+            children = []
+            for row in body.child_view():
+                row["routes"] = counts.get(row["id"], 0)
+                children.append(row)
+        else:
+            route = {"kind": "leaf", "local": True}
+            children = None
+        pool = body.pool_summary() if hasattr(body, "pool_summary") else None
+        s_slot = next(
+            (
+                slot
+                for slot in six_slot_view(body.state)["slots"]
+                if slot["key"] == "S" and not slot.get("empty")
+            ),
+            None,
+        )
+        backpressure = []
+        for name in body.produce:
+            try:
+                stats = self.bus.stream(name).stats()
+            except KeyError:
+                continue
+            backpressure.append({"stream": name, "backpressure": int(stats["backpressure"])})
+        return {
+            "receive": {
+                "iteration": int(latest.get("iteration", 0)) if latest else 0,
+                "latest_received": int(latest["received"]) if latest else None,
+                "latest_inputs": int(latest["inputs"]) if latest else None,
+                "by_kind": dict(receive["by_kind"]) if receive else {},
+                "by_subject": dict(receive["by_subject"]) if receive else {},
+            },
+            "route": route,
+            "dispatch": {"leaf": not composite, "children": children},
+            "compute": {
+                "fn": getattr(body.fn, "__name__", None) or "fn",
+                "recent_calls": len(recent),
+                "compute_ms": round(sum(float(row.get("ms", 0.0)) for row in recent), 4),
+                "e_transitions": int(pool["transitions"]) if pool else None,
+                "s_summary": s_slot["summary"] if s_slot else None,
+                # 任务 18 单元 5（①S5 viz L267-271）：「算」段原语调用图标序列（最近一帧原语增量）
+                "prims": self._body_recent_prims(str(body.id)),
+            },
+            "emit": {
+                "latest_outputs": int(latest["outputs"]) if latest else None,
+                "recent_outputs": sum(int(row.get("outputs", 0)) for row in recent),
+                "produce": list(body.produce),
+                "backpressure": backpressure,
+            },
+        }
+
+    def _body_view(self, body, calls, entry, receive=None) -> dict:
+        """单个体视图：树、分发表、容器标注、实体状态摘要、定时与五段视图。"""
+        dispatch = []
+        folded = None
+        children = []
+        routes = []
+        if isinstance(body, CompositeBody):
+            folded = bool(body.folded)
+            dispatch = [
+                {
+                    "child": rule["child"],
+                    "kinds": None if rule["kinds"] is None else list(rule["kinds"]),
+                    "subjects": None if rule["subjects"] is None else list(rule["subjects"]),
+                }
+                for rule in body.dispatch
+            ]
+            counts = {row["child"]: row["count"] for row in body.routes()}
+            for row in body.child_view():
+                row["routes"] = counts.get(row["id"], 0)
+                children.append(row)
+            routes = body.routes()
+        entity = body.entity_summary() if hasattr(body, "entity_summary") else None
+        pool = body.pool_summary() if hasattr(body, "pool_summary") else None
+        state_schema = []
+        if isinstance(body.state, dict):
+            state_schema = sorted(key for key in body.state.keys() if key != "children")
+        return {
+            "id": body.id,
+            "label": body.label,
+            "type": getattr(body, "dsl_type", "leaf"),
+            "role": getattr(body, "dsl_role", ""),
+            "subscribe": list(body.subscribe),
+            "produce": list(body.produce),
+            "state_bytes": len(body.serialize(body.state)),
+            "calls": calls,
+            "timer": self._timer_info(entry),
+            "folded": folded,
+            "dispatch": dispatch,
+            "children": children,
+            "routes": routes,
+            "container": container_to_dict(getattr(body, "container", None)),
+            "state_schema": state_schema,
+            # 任务 17 缺口 1：六槽视图（U 类；声明 config/slots.py；VU-02 同源唯一产物）
+            "slots": six_slot_view(body.state),
+            "entity": entity,
+            "pool": pool,
+            "stats": body.stats() if hasattr(body, "stats") else None,
+            # 任务 17 缺口 6：五段收/路/调/算/发可推导视图（S3 五小格＋BodyInspector 逐段追踪同源）
+            "five": self._five_segment_view(body, calls, receive),
+            # 任务 17 缺口 5：本卡调用集族形态——算段函数标签 [A]-[D] 数据源
+            # （随缺口 3 通道采样：fn_trace 关态恒 {}，零标签零开销）
+            "families": dict(self.fn_sampler.body_family.get(body.id) or {}),
+        }
+
+    def lint(self) -> dict:
+        """结构 linter 结果（缓存；图切换后重算）。"""
+        with self.lock:
+            if self.lint_cache is None:
+                report = lint_graph(self.compiled, dsl=self.compiled.dsl)
+                report["patterns"] = pattern_summary()
+                self.lint_cache = report
+            return self.lint_cache
+
+    def graph(self) -> dict:
+        """图数据：列 + 卡片 + 运行中统一体树 + 流语义 + DSL 体树 + linter 摘要。"""
+        with self.lock:
+            snap = self.trace.snapshot()
+            calls = snap["calls"]
+            entries = {item["body"]: item for item in self.timer.entries()}
+            # 任务 17 缺口 6：收段分类一次性构建（体×kind/subject），供五段视图复用
+            classify = self._receive_classify(snap["events"])
+            bodies = [
+                self._body_view(
+                    body,
+                    calls.get(body_id, []),
+                    entries.get(body_id),
+                    classify.get(body_id),
+                )
+                for body_id, body in self.engine.body_table.items()
+            ]
+            active = {item["id"]: item for item in bodies}
+            cards = []
+            for card in CARDS:
+                item = dict(card)
+                runtime = active.get(card["id"])
+                item["active"] = runtime is not None
+                item["state_bytes"] = runtime["state_bytes"] if runtime else 0
+                item["calls"] = runtime["calls"] if runtime else []
+                item["timer"] = self._timer_info(entries.get(card["id"]))
+                item["children"] = runtime["children"] if runtime else []
+                item["folded"] = runtime["folded"] if runtime else None
+                item["child_count"] = len(item["children"])
+                item["entity"] = runtime["entity"] if runtime else None
+                item["pool"] = runtime["pool"] if runtime else None
+                item["stats"] = runtime["stats"] if runtime else None
+                item["container"] = runtime["container"] if runtime else None
+                item["state_schema"] = runtime["state_schema"] if runtime else []
+                # 任务 17 缺口 1：卡片六槽摘要区数据＝bodies[].slots 同一 six_slot_view 产物（VU-02 同源）
+                item["slots"] = runtime["slots"] if runtime else None
+                # 任务 17 缺口 6：卡片五段流程区数据＝bodies[].five 同源（VU-03/S0 四区之五段区）
+                item["five"] = runtime["five"] if runtime else None
+                # 任务 17 缺口 5：卡片算段函数族标签数据＝bodies[].families 同源（⑤/VU-13）
+                item["families"] = runtime["families"] if runtime else {}
+                item["kind"] = runtime["type"] if runtime else "catalog"
+                # S23：分区归属（E2/R7）与健康覆盖层（E3）
+                item["partition"] = PARTITION_OF.get(card["id"])
+                item["health"] = self.ledger.entry(card["id"])
+                if runtime:
+                    item["subs"] = runtime["subscribe"]
+                    item["prods"] = runtime["produce"]
+                cards.append(item)
+            return {
+                "graph_version": self.engine.graph_version,
+                "columns": COLUMNS,
+                "cards": cards,
+                "bodies": bodies,
+                "streams": self._stream_views(),
+                "design": dsl_to_dict(self.compiled),
+                "expand": self.expand_pref,
+                "ports": graph_port_view(self.compiled),
+                # 任务 17 缺口 8b（S22/VU-22 F 半）：函数四族注册表（静态声明＋代表函数行号运行时反射）
+                "formulas": formula_registry_view(),
+                # 任务 17 缺口 3（③ F1-F3/② VU-14/15/16）：formulas.* 调用采样视图（debug-views 门控；关态空表零开销）
+                "fntrace": {
+                    "enabled": self.fn_trace_enabled,
+                    "funcs": self.fn_sampler.view(),
+                },
+                "partitions": {"table": PARTITION_TABLE, "routes": XPROC_ROUTES},
+                # 任务 18 单元 4（②VU-17、①F7/F8，13.6/13.11）：四层加速体系＋十项清单；
+                # 13.11.3 运行时结论由 config/xvalidate.py 交叉验证注入（模块级缓存，首次毫秒级）
+                "accel": accel_summary(run_xvalidate()),
+                # 任务 18 单元 5（②VU-05、①S5，L273-278 F 类）：最近 10 次原语调用（有界轻载）
+                "primcalls": self.primcalls_view(),
+                # 任务 19（F-DYN-09/10、V-DYN-01/02/06/07、V-OP-07）：场动态数值层
+                # 配置视图（纯表现层，参数可调/按模式切换；回测确定性不受影响）
+                "field": field_view(),
+                "linter": {
+                    "errors": int(self.lint()["summary"]["errors"]),
+                    "warnings": int(self.lint()["summary"]["warnings"]),
+                },
+            }
+
+    @staticmethod
+    def _timer_info(entry) -> dict | None:
+        """把定时条目裁剪为卡片/统一体展示所需字段。"""
+        if not entry:
+            return None
+        return {
+            "kind": entry["kind"],
+            "next": entry["next"],
+            "interval": entry["interval"],
+            "end_time": entry["end_time"],
+        }
+
+    def telemetry(self) -> dict:
+        """遥测数据：追踪旁路快照 + 引擎、总线、路由与实体状态。"""
+        with self.lock:
+            data = self.trace.snapshot()
+            # 任务 17 缺口 12（③ N4）：把热点路径分配计数叠加进帧快照（trace 本体无此键，引擎零改动）
+            hot_alloc = {int(item["iteration"]): int(item["alloc"]) for item in self.hot_allocs}
+            for frame in data.get("frames", []):
+                alloc = hot_alloc.get(int(frame.get("iteration", -1)))
+                if alloc is not None:
+                    frame["alloc"] = alloc
+            timers = self.timer.snapshot_now()
+            routes = []
+            recent = []
+            entity_stores = {}
+            pools = {}
+            audit_records = []
+            audit_blocked = 0
+            audit_alerts = 0
+            for body_id, body in self.engine.body_table.items():
+                if isinstance(body, CompositeBody):
+                    routes.extend(body.routes())
+                    recent.extend(body.recent_routes())
+                if hasattr(body, "entity_summary"):
+                    entity_stores[body_id] = body.entity_summary()
+                if hasattr(body, "pool_summary"):
+                    summary = body.pool_summary()
+                    summary["recent_transitions"] = body.recent_transitions()
+                    summary["recent_alerts"] = body.recent_alerts()
+                    pools[body_id] = summary
+                if hasattr(body, "audit_records"):
+                    audit_records.extend(body.audit_records())
+                    body_stats = body.stats() if hasattr(body, "stats") else {}
+                    audit_blocked += int(body_stats.get("blocked", 0) or 0)
+                    audit_alerts += int(body_stats.get("alerts", 0) or 0)
+            # 审计记录按时间排序后取最新 200 条（时间升序，最新在末尾）
+            audit_records.sort(
+                key=lambda record: (
+                    float(record.get("ts", 0.0)),
+                    str(record.get("event_id", "")),
+                )
+            )
+            data.update(
+                {
+                    "iteration": self.engine.iteration,
+                    "graph_version": self.engine.graph_version,
+                    "paused": self.paused,
+                    "interval": self.interval,
+                    "backpressure": self.bus.backpressure_total(),
+                    "watermarks": self.bus.watermarks(),
+                    "store_bytes": self.store.total_bytes(),
+                    "digest": self.store.digest(),
+                    "monitor": self._monitor_metrics(),
+                    "health": self.ledger.summary(),
+                    "persist": dict(self.last_persist),
+                    "time_source": self.time_source,
+                    "now": timers["now"],
+                    "timer_entries": len(timers["entries"]),
+                    "timer_log": list(timers["log"]),
+                    "timers": timers,
+                    "routes": routes,
+                    "recent_routes": recent[-20:],
+                    "entity_stores": entity_stores,
+                    "pools": pools,
+                    "audit": {
+                        "records": audit_records[-200:],
+                        "blocked": audit_blocked,
+                        "alerts": audit_alerts,
+                    },
+                    "refactors": list(self.refactors[-10:]),
+                    "expand": self.expand_pref,
+                    "dsl_name": self.dsl_name,
+                    "data_source": self.data_source(),
+                    "jobs": {
+                        "backtest": self.last_backtest,
+                        "tests": self.last_tests,
+                    },
+                    "backtest": {
+                        "metrics": self._metrics_stats(),
+                        "events": {
+                            name: self.bus.stream(name).stats()["pushed"]
+                            for name in self.bus.streams()
+                        },
+                    },
+                    "strategy": self._strategy_summary(),
+                    "replay": {
+                        "mode": "day_downsample",
+                        "total_days": len(self.replay_days),
+                        "frames": sum(len(day["frames"]) for day in self.replay_days),
+                    },
+                }
+            )
+            return data
+
+    def data_source(self) -> dict:
+        """行情源只读摘要：来源、区间、标的、Bar 数与回放进度。"""
+        body = self.engine.body_table.get("data.market_source")
+        if body is None or not hasattr(body, "stats"):
+            return {}
+        info = dict(body.stats())
+        meta = dict(getattr(body, "meta", {}) or {})
+        info["label"] = str(meta.get("label") or "")
+        info["tdx_dir"] = str(meta.get("tdx_dir") or "")
+        info["csv_path"] = str(meta.get("csv_path") or "")
+        info["requested_start"] = str(meta.get("requested_start") or "")
+        info["requested_end"] = str(meta.get("requested_end") or "")
+        return info
+
+    def _metrics_stats(self) -> dict:
+        """绩效统一体的只读摘要（未装载业务图时为空）。"""
+        body = self.engine.body_table.get("metrics.performance")
+        if body is None or not hasattr(body, "stats"):
+            return {}
+        return body.stats()
+
+    def _strategy_summary(self) -> dict:
+        """当前工作图的策略口径：只读 DSL 参数，不触碰引擎状态。"""
+        bodies = {
+            str(node.get("id")): node
+            for node in self.dsl.get("bodies") or []
+            if isinstance(node, dict)
+        }
+        signal = bodies.get("signal.threshold") or {}
+        params = signal.get("params") or {}
+        source = (bodies.get("data.market_source") or {}).get("params") or {}
+        intent = (bodies.get("order.intent_gen") or {}).get("params") or {}
+        book = (bodies.get("position.book") or {}).get("params") or {}
+        return {
+            "name": str(signal.get("type") or ""),
+            "fast": params.get("fast"),
+            "slow": params.get("slow"),
+            "notional": intent.get("notional", params.get("notional")),
+            "cash": book.get("cash", params.get("cash")),
+            "symbols": list(source.get("symbols") or []),
+            "start": source.get("start"),
+            "end": source.get("end"),
+        }
+
+    @staticmethod
+    def _subscription_map(bodies) -> dict:
+        """把统一体列表编译为订阅表（不实例化引擎，仅用于差异预览）。"""
+        subs: dict[str, list] = {}
+        for body in bodies:
+            for name in body.subscribe:
+                subs.setdefault(name, []).append(body.id)
+        return subs
+
+    def expand_config(self, expand: bool) -> dict:
+        """运行中切换折叠/展开：迁移 state 与定时，在批次边界应用新图。"""
+        expand = bool(expand)
+        target = compile_graph(self.dsl, expand=expand)
+        with self.lock:
+            # 1) 补齐目标配置中出现、但总线尚未注册的流
+            for spec in target.streams:
+                try:
+                    self.bus.stream(spec.name)
+                except KeyError:
+                    self.bus.add_stream(spec)
+            # 2) 规划 state 与定时迁移（控制体在切换时同步保留）
+            action = "expand" if expand else "fold"
+            before_ids = [body.id for body in self.compiled.bodies]
+            before_subs = self._subscription_map(self.compiled.bodies)
+            plan = migrate_switch(
+                self.engine.body_table,
+                target.bodies + [self.control_body],
+                self.timer.entries(),
+                action,
+            )
+            # 3) 批次边界切换：先暂存，再应用
+            self._switch_seq += 1
+            version = "v1-x%d" % self._switch_seq
+            self.engine.stage_graph(
+                target.bodies + [self.control_body],
+                version,
+                seed_states=plan["seed_states"],
+            )
+            self.engine.apply_graph_version(version)
+            # 4) 定时迁移：先取消后注册，注册的 end_time None 表示无限
+            for body_id, kind in plan["cancel"]:
+                self.timer_client.cancel(body_id, kind)
+            for reg in plan["register"]:
+                self.timer_client.register(
+                    reg["body_id"], reg["kind"], reg["interval"], None
+                )
+            # 5) 保存新配置与迁移记录
+            self.compiled = target
+            self.expand_pref = expand
+            self.lint_cache = None
+            record = plan["record"]
+            record["version"] = version
+            record["ts"] = time.time()
+            self.refactors.append(record)
+            path = write_record(record)
+            after_ids = [body.id for body in target.bodies]
+        return {
+            "ok": True,
+            "applied": True,
+            "expand": expand,
+            "version": version,
+            "record": record,
+            "record_path": path,
+            "before": {"bodies": before_ids, "subscriptions": before_subs},
+            "after": {
+                "bodies": after_ids,
+                "subscriptions": self._subscription_map(target.bodies),
+            },
+            "diff": {
+                "added_bodies": record["bodies"]["added"],
+                "removed_bodies": record["bodies"]["removed"],
+                "subscriptions": record["subscription_migration"]["stream"],
+            },
+        }
+
+
+def worker(system: System, stop_event: threading.Event) -> None:
+    """后台守护线程：未暂停时按间隔推进引擎。"""
+    while not stop_event.is_set():
+        if system.paused:
+            time.sleep(system.interval)
+            continue
+        try:
+            system.pump()
+        except Exception as exc:  # 引擎异常只记录，不终止工作台
+            system.latest_error = "%s: %s" % (type(exc).__name__, exc)
+        time.sleep(system.interval)
+
+
+class WorkbenchHandler(BaseHTTPRequestHandler):
+    """HTTP 路由：静态资源 + 图/遥测/控制/注入/定时器 JSON 接口。"""
+
+    server_version = "UnifiedBodyWorkbench/0.1"
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, fmt, *args):  # 静默访问日志
+        return None
+
+    @property
+    def system(self) -> System:
+        return self.server.system
+
+    def do_GET(self):
+        self._dispatch("GET")
+
+    def do_POST(self):
+        self._dispatch("POST")
+
+    def _dispatch(self, method: str):
+        path = unquote(urlsplit(self.path).path)
+        try:
+            if path.startswith("/api/"):
+                self._api(method, path)
+            elif method == "GET":
+                self._static(path)
+            else:
+                self._json(404, {"error": "未知路径: %s" % path})
+        except Exception as exc:
+            self._json(500, {"error": "%s: %s" % (type(exc).__name__, exc)})
+
+    def _api(self, method: str, path: str):
+        system = self.system
+        if path == "/api/graph" and method == "GET":
+            self._json(200, system.graph())
+        elif path == "/api/snapshot" and method == "GET":
+            query = parse_qs(urlsplit(self.path).query)
+            body_id = str((query.get("id") or [""])[0])
+            data = system.store.get(body_id)
+            if data is None:
+                self._json(404, {"error": "无快照: %s" % body_id})
+            else:
+                try:
+                    text = data.decode("utf-8")
+                except UnicodeDecodeError:
+                    text = None
+                self._json(
+                    200,
+                    {
+                        "id": body_id,
+                        "bytes": len(data),
+                        "digest": hashlib.sha256(data).hexdigest(),
+                        "text": text,
+                        "hex": data[:2048].hex(),
+                    },
+                )
+        elif path == "/api/telemetry" and method == "GET":
+            if system.xproc is not None and system.xproc.active:
+                self._json(200, system.xproc.telemetry())
+            else:
+                self._json(200, system.telemetry())
+        elif path == "/api/replay" and method == "GET":
+            query = parse_qs(urlsplit(self.path).query)
+            raw_day = str((query.get("day") or [""])[0]).strip()
+            try:
+                payload = system.replay_payload(int(raw_day) if raw_day else None)
+            except ValueError as exc:
+                self._json(404, {"error": str(exc)})
+                return
+            self._json(200, payload)
+        elif path == "/api/linter" and method == "GET":
+            self._json(200, system.lint())
+        elif path == "/api/slotlog" and method == "GET":
+            # 任务 18 单元 1（③ U2/U3/U4）：体级槽变更环形记录——最近 10 次变更/来源原语/旧新摘要
+            query = parse_qs(urlsplit(self.path).query)
+            body_id = str((query.get("body") or [""])[0])
+            if not body_id:
+                self._json(400, {"error": "缺少 body 查询参数"})
+            else:
+                self._json(200, system.slotlog_view(body_id))
+        elif path == "/api/lag" and method == "GET":
+            # 任务 20（F-OBS-06）：三类滞后/跳过只读观测（trace/池台账推导，引擎零改动）
+            self._json(200, system.lag_view())
+        elif path == "/api/graph/expand" and method == "POST":
+            payload = self._read_json()
+            self._json(200, system.expand_config(payload.get("expand", False)))
+        elif path == "/api/fntrace" and method == "POST":
+            payload = self._read_json()
+            # 任务 17 缺口 3（③ F1-F3/② VU-14/15/16）：debug-views 开关联动采样器开关
+            self._json(200, system.set_fn_trace(payload.get("enabled", False)))
+        elif path == "/api/control" and method == "POST":
+            payload = self._read_json()
+            action = payload.get("action")
+            if "interval" in payload:
+                system.set_interval(payload["interval"])
+            if action == "pause":
+                system.paused = True
+                if system.xproc is not None:
+                    system.xproc.paused = True
+            elif action == "resume":
+                system.paused = False
+                if system.xproc is not None:
+                    system.xproc.paused = False
+            elif action == "step":
+                if system.xproc is not None and system.xproc.active:
+                    system.xproc.step_once()
+                else:
+                    system.step()
+            else:
+                self._json(400, {"error": "未知动作: %r" % (action,)})
+                return
+            if system.xproc is not None and system.xproc.active:
+                iteration = int(system.xproc.telemetry().get("iteration") or 0)
+            else:
+                iteration = system.engine.iteration
+            self._json(
+                200,
+                {
+                    "ok": True,
+                    "paused": system.paused,
+                    "interval": system.interval,
+                    "iteration": iteration,
+                },
+            )
+        elif path == "/api/inject" and method == "POST":
+            payload = self._read_json()
+            subject = payload.get("subject")
+            n = int(payload.get("n", 0))
+            accepted = system.inject(subject=subject, n=n)
+            try:
+                depth = system.bus.stream("demo.in").stats()["depth"]
+            except KeyError:
+                depth = 0
+            self._json(
+                200,
+                {
+                    "ok": True,
+                    "accepted": accepted,
+                    "depth": depth,
+                },
+            )
+        elif path == "/api/timer/register" and method == "POST":
+            payload = self._read_json()
+            entry = system.timer_client.register(
+                payload.get("body_id"),
+                payload.get("kind", "clock.tick"),
+                float(payload.get("interval", 1.0)),
+                payload.get("end_time"),
+            )
+            self._json(
+                200,
+                {
+                    "ok": True,
+                    "entry": {
+                        "body": entry.body_id,
+                        "kind": entry.kind,
+                        "next": entry.next_ts,
+                        "interval": entry.interval,
+                        "end_time": entry.end_time,
+                        "seq": entry.seq,
+                    },
+                },
+            )
+        elif path == "/api/timer/cancel" and method == "POST":
+            payload = self._read_json()
+            ok = system.timer_client.cancel(
+                payload.get("body_id"), payload.get("kind", "clock.tick")
+            )
+            self._json(200, {"ok": bool(ok), "cancelled": bool(ok)})
+        elif path == "/api/persist" and method == "POST":
+            if system.xproc is not None and system.xproc.active:
+                self._json(400, {"error": "xproc 模式不支持"})
+                return
+            payload = self._read_json()
+            try:
+                self._json(200, system.persist_snapshots(payload.get("dir")))
+            except Exception as exc:
+                self._json(400, {"error": "%s: %s" % (type(exc).__name__, exc)})
+        elif path == "/api/restore" and method == "POST":
+            if system.xproc is not None and system.xproc.active:
+                self._json(400, {"error": "xproc 模式不支持"})
+                return
+            payload = self._read_json()
+            directory = payload.get("dir")
+            if not directory:
+                self._json(400, {"error": "ValueError: restore 需要 dir 参数"})
+                return
+            try:
+                self._json(200, system.restore_snapshots(directory))
+            except Exception as exc:
+                self._json(400, {"error": "%s: %s" % (type(exc).__name__, exc)})
+        elif path == "/api/data/probe" and method == "GET":
+            self._json(200, system.probe_data())
+        elif path == "/api/data/import" and method == "POST":
+            self._import_data(system, self._read_json())
+        elif path == "/api/dsl" and method == "GET":
+            self._json(200, {"name": system.dsl_name, "dsl": system.dsl})
+        elif path == "/api/dsl" and method == "POST":
+            payload = self._read_json()
+            try:
+                result = system.switch_dsl(payload.get("name"), payload.get("params"))
+                self._json(200, result)
+            except Exception as exc:
+                self._json(400, {"error": "%s: %s" % (type(exc).__name__, exc)})
+        elif path == "/api/design" and method == "GET":
+            self._json(200, {"name": system.dsl_name, "dsl": system.dsl})
+        elif path == "/api/design" and method == "POST":
+            payload = self._read_json()
+            try:
+                self._json(200, system.apply_design(payload.get("dsl") or {}))
+            except Exception as exc:
+                self._json(400, {"error": "%s: %s" % (type(exc).__name__, exc)})
+        elif path == "/api/backtest" and method == "POST":
+            payload = self._read_json()
+            self._json(200, system.start_backtest(payload))
+        elif path == "/api/backtest" and method == "GET":
+            self._json(200, system.last_backtest or {"status": "idle"})
+        elif path == "/api/tests" and method == "POST":
+            payload = self._read_json()
+            self._json(200, system.start_tests(payload))
+        elif path == "/api/tests" and method == "GET":
+            self._json(200, system.last_tests or {"status": "idle"})
+        elif path == "/api/xproc" and method == "GET":
+            active = system.xproc is not None and system.xproc.active
+            self._json(
+                200,
+                {
+                    "active": bool(active),
+                    "processes": ["proc_a", "proc_b"] if active else [],
+                    "error": system.xproc.latest_error if system.xproc else "",
+                },
+            )
+        elif path == "/api/xproc" and method == "POST":
+            payload = self._read_json()
+            action = payload.get("action")
+            try:
+                if action == "start":
+                    self._json(200, system.start_xproc())
+                elif action == "stop":
+                    self._json(200, system.stop_xproc())
+                else:
+                    self._json(400, {"error": "未知动作: %r" % (action,)})
+            except Exception as exc:
+                self._json(400, {"error": "%s: %s" % (type(exc).__name__, exc)})
+        elif path == "/api/fault" and method == "POST":
+            # 故障注入仅单进程模式可用；重挂装配即状态重置（R8）
+            if system.xproc is not None and system.xproc.active:
+                self._json(400, {"error": "xproc 模式不支持"})
+                return
+            payload = self._read_json()
+            action = payload.get("action")
+            try:
+                if action == "inject":
+                    self._json(200, system.inject_fault(payload))
+                elif action == "clear":
+                    self._json(200, system.clear_faults())
+                else:
+                    self._json(400, {"error": "未知动作: %r" % (action,)})
+            except Exception as exc:
+                self._json(400, {"error": "%s: %s" % (type(exc).__name__, exc)})
+        elif path == "/api/inject_order" and method == "POST":
+            # 超限订单注入仅单进程模式可用；走真实引擎路径产出审计链（T6-R9）
+            if system.xproc is not None and system.xproc.active:
+                self._json(400, {"error": "xproc 模式不支持"})
+                return
+            payload = self._read_json()
+            try:
+                result = system.inject_order(str(payload.get("symbol") or "600000.SH"))
+                self._json(200 if result.get("ok") else 400, result)
+            except Exception as exc:
+                self._json(400, {"error": "%s: %s" % (type(exc).__name__, exc)})
+        else:
+            self._json(404, {"error": "未知接口: %s" % path})
+
+    def _import_data(self, system, payload) -> None:
+        """导入行情：通达信目录或 CSV/Parquet 文件；缺数据时明确说明缺什么。"""
+        csv_path = str(payload.get("csv_path") or "").strip()
+        tdx_dir = str(payload.get("tdx_dir") or "").strip()
+        start = str(payload.get("start") or DEFAULT_START)
+        end = str(payload.get("end") or DEFAULT_END)
+        symbols = payload.get("symbols") or list(DEFAULT_SYMBOLS)
+        try:
+            if csv_path:
+                rows, kind = load_bar_file(csv_path)
+                if not rows:
+                    raise ValueError("行情文件为空: %s" % csv_path)
+                dates = sorted({str(row.get("date")) for row in rows if row.get("date")})
+                probe = {
+                    "source": kind,
+                    "path": csv_path,
+                    "bars": len(rows),
+                    "start": dates[0] if dates else "",
+                    "end": dates[-1] if dates else "",
+                }
+                result = system.switch_dsl(
+                    "csv",
+                    {"csv_path": csv_path, "start": start, "end": end, "symbols": symbols},
+                )
+            elif tdx_dir:
+                from market.tdx import load_tdx_bars
+
+                data = load_tdx_bars(tdx_dir, symbols, start, end)
+                meta = data["meta"]
+                if meta["missing"]:
+                    raise ValueError(
+                        "通达信目录 %s 缺少日线文件: %s"
+                        % (tdx_dir, ",".join(meta["missing"]))
+                    )
+                probe = meta
+                result = system.switch_dsl(
+                    "real",
+                    {"tdx_dir": tdx_dir, "start": start, "end": end, "symbols": symbols},
+                )
+            else:
+                raise ValueError("需要提供 tdx_dir 或 csv_path")
+            self._json(200, {"ok": True, "probe": probe, "switch": result})
+        except Exception as exc:
+            self._json(400, {"error": "%s: %s" % (type(exc).__name__, exc)})
+
+    def _read_json(self) -> dict:
+        length = int(self.headers.get("Content-Length") or 0)
+        raw = self.rfile.read(length) if length else b""
+        if not raw:
+            return {}
+        data = json.loads(raw.decode("utf-8"))
+        if not isinstance(data, dict):
+            raise ValueError("请求体必须是 JSON 对象")
+        return data
+
+    def _resolve(self, path: str) -> str | None:
+        """把 URL 路径解析为 ui 目录内的真实文件，拒绝目录穿越。"""
+        rel = path.lstrip("/") or "index.html"
+        full = os.path.normpath(os.path.join(UI_DIR, rel))
+        if not full.startswith(UI_DIR + os.sep):
+            return None
+        if not os.path.isfile(full):
+            return None
+        return full
+
+    def _static(self, path: str):
+        full = self._resolve(path)
+        if full is None:
+            self._json(404, {"error": "文件不存在: %s" % path})
+            return
+        with open(full, "rb") as handle:
+            data = handle.read()
+        ext = os.path.splitext(full)[1].lower()
+        ctype = MIME.get(ext, "application/octet-stream")
+        self._send_bytes(200, data, ctype)
+
+    def _json(self, code: int, obj) -> None:
+        body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self._send_bytes(code, body, "application/json; charset=utf-8")
+
+    def _send_bytes(self, code: int, body: bytes, ctype: str) -> None:
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
+
+def run_once(interval: float, iterations: int = 120, dsl_name: str = "business",
+             seed: int = 7) -> int:
+    """自检模式：业务图默认跑 120 帧，打印订单/成交/持仓/绩效/池摘要与 digest。"""
+    if dsl_name == "demo":
+        return _run_once_demo(interval)
+    result = run_backtest(iterations=iterations, seed=seed, dsl=BUSINESS_DSL)
+    metrics = result["metrics"]
+    pools = result["pools"]
+    print("[自检] 业务图 帧=%d 种子=%d Bar=%d 成交=%d 持仓=%d" % (
+        result["iterations"],
+        int(seed),
+        result["bars"],
+        result["fills"],
+        result["positions"].get("count", 0),
+    ))
+    print("[自检] 净值=%.6f 收益率=%.6f 最大回撤=%.6f 换手=%.6f" % (
+        metrics.get("equity", 0.0),
+        metrics.get("net_return", 0.0),
+        metrics.get("max_drawdown", 0.0),
+        metrics.get("turnover", 0.0),
+    ))
+    for name in ("candidate", "resident"):
+        pool = pools.get(name) or {}
+        print("[自检] 池 %s 实体=%d/%d 阶段=%s" % (
+            name,
+            pool.get("count", 0),
+            pool.get("capacity", 0),
+            json.dumps(pool.get("stage_counts") or {}, sort_keys=True, ensure_ascii=False),
+        ))
+    print("[自检] 事件 kind=%s" % json.dumps(result["events"], sort_keys=True, ensure_ascii=False))
+    print("digest=%s" % result["digest"])
+    return 0
+
+
+def _run_once_demo(interval: float) -> int:
+    """演示图自检：背测时钟跑固定帧数，打印定时器/实体/池/路由摘要与 digest 后退出。
+
+    事件时间取自回测时钟（不使用墙钟），保证两次运行的 digest 逐字节一致。
+    """
+    system = System(interval, clock=BacktestClock(0.0), advance_step=CLOCK_INTERVAL)
+    for index in range(6):
+        subject = SUBJECTS[index % len(SUBJECTS)]
+        system.engine.submit(
+            "demo.in",
+            new_event(
+                "Evt",
+                "demo.in",
+                subject,
+                {"n": index, "subject": subject},
+                {"source": "selfcheck"},
+                ts=system.clock.now(),
+            ),
+        )
+        if index > 0:
+            system.clock.advance(CLOCK_INTERVAL)
+            system.engine.iterate()
+    snap = system.trace.snapshot()
+    total = system.store.total_bytes()
+    fired = sum(int(frame.get("timer_fired", 0)) for frame in snap["frames"])
+    timers = system.timer.snapshot_now()
+    print("[自检] 迭代次数=%d 事件数=%d timer_fired=%d 背压=%d 时间源=%s" % (
+        system.engine.iteration,
+        len(snap["events"]),
+        fired,
+        system.bus.backpressure_total(),
+        system.time_source,
+    ))
+    print("[自检] 定时器条目=%d 堆大小=%d 当前时钟=%.3f" % (
+        len(timers["entries"]),
+        timers["heap_size"],
+        timers["now"],
+    ))
+    for entry in timers["entries"]:
+        print("  条目 body=%s kind=%s next=%.3f interval=%.3f end_time=%.3f seq=%d" % (
+            entry["body"],
+            entry["kind"],
+            entry["next"],
+            entry["interval"],
+            entry["end_time"],
+            entry["seq"],
+        ))
+    print("[自检] 续订/发布日志（续订严格先于发布）:")
+    for item in timers["log"][:12]:
+        print("  %-11s body=%s kind=%s next=%.3f seq=%d" % (
+            item["action"],
+            item["body_id"],
+            item["kind"],
+            item["next_ts"],
+            item["seq"],
+        ))
+    print("[自检] 快照字节=%d 快照体=%s" % (total, ",".join(system.store.ids())))
+    for body_id, body in system.engine.body_table.items():
+        if hasattr(body, "entity_summary"):
+            summary = body.entity_summary()
+            print("[自检] 实体状态 body=%s 版本=%d 实体数=%d 已应用=%d" % (
+                body_id,
+                summary["version"],
+                summary["count"],
+                summary["applied"],
+            ))
+        if isinstance(body, CompositeBody):
+            for row in body.routes():
+                print("[自检] 路由 parent=%s child=%s kind=%s count=%d" % (
+                    row["parent"],
+                    row["child"],
+                    row["kind"],
+                    row["count"],
+                ))
+        if hasattr(body, "pool_summary"):
+            summary = body.pool_summary()
+            print("[自检] 池 body=%s 版本=%d 实体=%d/%d 填充=%.4f 阶段=%s 吞吐=%s" % (
+                body_id,
+                summary["version"],
+                summary["count"],
+                summary["capacity"],
+                summary["fill"],
+                json.dumps(summary["stage_counts"], sort_keys=True, ensure_ascii=False),
+                json.dumps(summary["throughput"], sort_keys=True, ensure_ascii=False),
+            ))
+            for row in body.recent_transitions()[-3:]:
+                print("[自检] 池转换 body=%s id=%s %s→%s trigger=%s ts=%.3f" % (
+                    body_id,
+                    row["id"],
+                    row["from"],
+                    row["to"],
+                    row["trigger"],
+                    row["ts"],
+                ))
+    print("[自检] 迁移记录数=%d 展开偏好=%s" % (
+        len(system.refactors),
+        system.expand_pref,
+    ))
+    lint = system.lint()
+    print("[自检] linter 规则=%d errors=%d warnings=%d promotions=%d" % (
+        lint["summary"]["rules"],
+        lint["summary"]["errors"],
+        lint["summary"]["warnings"],
+        len(lint["promotions"]),
+    ))
+    print("digest=%s" % system.store.digest())
+    return 0
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description="统一体量化交易系统工作台")
+    parser.add_argument("--port", type=int, default=8765, help="HTTP 端口，默认 8765")
+    parser.add_argument("--interval", type=float, default=0.15, help="推进间隔秒，默认 0.15")
+    parser.add_argument("--once", action="store_true", help="只跑固定帧数用于自检")
+    parser.add_argument("--iterations", type=int, default=120, help="--once 帧数，默认 120")
+    parser.add_argument("--seed", type=int, default=7, help="行情种子，默认 7")
+    parser.add_argument(
+        "--dsl",
+        choices=["business", "demo"],
+        default="business",
+        help="工作图：business=业务链路（默认），demo=演示图",
+    )
+    parser.add_argument(
+        "--data",
+        choices=["auto", "tdx", "csv", "business", "demo"],
+        default="auto",
+        help="行情来源：auto=优先通达信本地日线（缺失则退回合成基线）",
+    )
+    parser.add_argument("--tdx-dir", default=None, help="通达信 vipdoc 目录")
+    parser.add_argument("--csv-path", default=None, help="CSV/Parquet 行情文件")
+    parser.add_argument("--start", default=DEFAULT_START, help="回测开始日 YYYY-MM-DD")
+    parser.add_argument("--end", default=DEFAULT_END, help="回测结束日 YYYY-MM-DD")
+    parser.add_argument("--fast", type=int, default=5, help="双均线快线")
+    parser.add_argument("--slow", type=int, default=20, help="双均线慢线")
+    args = parser.parse_args(argv)
+
+    if args.once:
+        return run_once(args.interval, args.iterations, args.dsl, args.seed)
+
+    # 工作台默认接入真实行情：auto 优先通达信目录，缺数据时明确打印并退回基线
+    mode = args.data
+    if mode == "auto" and args.csv_path:
+        mode = "csv"
+    if mode == "auto":
+        try:
+            from market.tdx import load_tdx_bars
+
+            probe = load_tdx_bars(
+                args.tdx_dir or default_tdx_dir(),
+                DEFAULT_SYMBOLS[:2],
+                args.start,
+                args.end,
+            )
+            mode = "tdx" if not probe["meta"]["missing"] else "business"
+            if mode == "business":
+                print(
+                    "[工作台] 通达信目录缺少日线文件，已退回合成基线（可用 --csv-path 导入行情）"
+                )
+        except Exception as exc:
+            mode = "business"
+            print("[工作台] 通达信不可用（%s），已退回合成基线" % exc)
+
+    if mode in ("tdx", "csv"):
+        params = {
+            "tdx_dir": args.tdx_dir,
+            "csv_path": args.csv_path,
+            "start": args.start,
+            "end": args.end,
+            "fast": args.fast,
+            "slow": args.slow,
+        }
+        system = System(
+            args.interval,
+            clock=BacktestClock(0.0),
+            advance_step=1.2,
+            dsl=build_real_dsl(**params),
+            seed=args.seed,
+        )
+        system.dsl_name = mode
+        system.inject()
+    else:
+        dsl = BUSINESS_DSL if args.dsl == "business" else DEMO_DSL
+        system = System(args.interval, dsl=dsl, seed=args.seed)
+        system.dsl_name = args.dsl
+        system.inject()
+
+    stop_event = threading.Event()
+    thread = threading.Thread(
+        target=worker, args=(system, stop_event), name="engine-loop", daemon=True
+    )
+    thread.start()
+
+    server = ThreadingHTTPServer(("127.0.0.1", args.port), WorkbenchHandler)
+    server.system = system
+    print("工作台已启动: http://127.0.0.1:%d/ （Ctrl+C 退出）" % args.port)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\n收到中断，正在退出…")
+    finally:
+        stop_event.set()
+        server.server_close()
+        thread.join(timeout=2.0)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

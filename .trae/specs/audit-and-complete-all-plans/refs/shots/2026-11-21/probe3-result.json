@@ -1,0 +1,104 @@
+{
+ "when": "2026-11-21T14:16:24",
+ "server_up": true,
+ "dom_cards": 91,
+ "columns_children": [
+  {
+   "tag": "DIV",
+   "cls": "column",
+   "cards": 3,
+   "head": "01"
+  },
+  {
+   "tag": "DIV",
+   "cls": "column",
+   "cards": 8,
+   "head": "02"
+  },
+  {
+   "tag": "DIV",
+   "cls": "column",
+   "cards": 10,
+   "head": "03"
+  },
+  {
+   "tag": "DIV",
+   "cls": "column",
+   "cards": 9,
+   "head": "04"
+  },
+  {
+   "tag": "DIV",
+   "cls": "column",
+   "cards": 9,
+   "head": "05"
+  },
+  {
+   "tag": "DIV",
+   "cls": "column",
+   "cards": 8,
+   "head": "06"
+  },
+  {
+   "tag": "DIV",
+   "cls": "column",
+   "cards": 12,
+   "head": "07"
+  },
+  {
+   "tag": "DIV",
+   "cls": "column",
+   "cards": 9,
+   "head": "08"
+  },
+  {
+   "tag": "DIV",
+   "cls": "column",
+   "cards": 10,
+   "head": "09"
+  },
+  {
+   "tag": "DIV",
+   "cls": "column",
+   "cards": 6,
+   "head": "10"
+  },
+  {
+   "tag": "DIV",
+   "cls": "column",
+   "cards": 7,
+   "head": "11"
+  }
+ ],
+ "card_names_count": 91,
+ "cards_after_freeze": 91,
+ "card_shots_ok": 87,
+ "card_shots_fail": [
+  [
+   5,
+   "TimeoutError('Locator.scroll_into_view_if_needed: Timeout 4781ms exceeded.\\nCall log:\\n  - attempting scroll into view action\\n    - waiting for element to be stable\\n')"
+  ],
+  [
+   65,
+   "TimeoutError('Locator.scroll_into_view_if_needed: Timeout 5109ms exceeded.\\nCall log:\\n  - attempting scroll into view action\\n    - waiting for element to be stable\\n')"
+  ],
+  [
+   75,
+   "TimeoutError('Locator.scroll_into_view_if_needed: Timeout 4610ms exceeded.\\nCall log:\\n  - attempting scroll into view action\\n    - waiting for element to be stable\\n')"
+  ],
+  [
+   77,
+   "TimeoutError('Locator.scroll_into_view_if_needed: Timeout 3891ms exceeded.\\nCall log:\\n  - attempting scroll into view action\\n    - waiting for element to be stable\\n')"
+  ]
+ ],
+ "names_file": "34-cards-91-names.txt",
+ "tile_stds_min": 27.29,
+ "tiles_below_std4": 0,
+ "montage": [
+  2021,
+  2582,
+  1779938
+ ],
+ "montage_cells_below_std4": 0,
+ "montage_cell_stds_min": 21.17
+}

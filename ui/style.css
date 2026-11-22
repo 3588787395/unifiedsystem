@@ -1,0 +1,4457 @@
+/* 统一体量化交易系统 · 工作台样式（深色，无外部字体与 CDN） */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #0a0d13;
+  color: #cfd9e6;
+  font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  font-size: 12px;
+}
+
+/* ---- 顶栏 ---- */
+#topbar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 54px;
+  flex: 0 0 54px;
+  padding: 0 16px;
+  background: #0e141d;
+  border-bottom: 1px solid #1b2634;
+}
+
+.brand {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: #e8f1ff;
+  white-space: nowrap;
+}
+
+.stat {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: #7f90a6;
+  white-space: nowrap;
+}
+
+.stat b {
+  color: #e6eeff;
+  font-family: Consolas, "Courier New", monospace;
+  font-weight: 500;
+}
+
+.timesource {
+  color: #8fd0a8 !important;
+  font-family: inherit !important;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+button {
+  padding: 5px 11px;
+  background: #1a2433;
+  color: #d8e5f5;
+  border: 1px solid #2b3b52;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #223046;
+  border-color: #3a5273;
+}
+
+button.on {
+  background: #29405c;
+  border-color: #4d7099;
+  color: #bfe0ff;
+}
+
+.speed {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #7f90a6;
+}
+
+.speed input {
+  width: 110px;
+  accent-color: #4a8fd0;
+}
+
+.speed b {
+  color: #c7d8ec;
+  font-family: Consolas, monospace;
+  font-weight: 400;
+  width: 46px;
+}
+
+/* ---- 主区 ---- */
+#stage {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+#canvas-wrap {
+  position: relative;
+  flex: 1;
+  overflow: auto;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(30, 60, 100, 0.22), transparent 55%),
+    radial-gradient(circle at 85% 100%, rgba(20, 50, 70, 0.18), transparent 60%),
+    /* 任务 19（V-DYN-01）：行情热点背景光晕——app.js applyFieldGlow() 按最强热点卡
+       真实 DOM 位置注入 --field-glow-x/y/–glow（无热点时 0，静默安全） */
+    radial-gradient(circle at var(--field-glow-x, 20%) var(--field-glow-y, 0%),
+      hsl(42 96% 58% / calc(var(--field-glow, 0) * 0.14)), transparent 46%),
+    #0a0d13;
+}
+
+#columns {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 30px;
+  width: max-content;
+  /* 任务 17 缺口 15（S4）：顶部巷道加高，容纳主画布「引擎」抽象框与调用箭头 */
+  padding: 56px 28px 40px;
+}
+
+#links {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.column {
+  width: 232px;
+  flex: 0 0 232px;
+}
+
+.col-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid hsl(var(--hue) 40% 26%);
+  color: hsl(var(--hue) 55% 72%);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.col-index {
+  color: #56697f;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.col-count {
+  margin-left: auto;
+  color: #56697f;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+/* ---- 卡片 ---- */
+.card {
+  position: relative;
+  width: 232px;
+  min-height: 156px;
+  height: auto;
+  margin-bottom: 18px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: #121a25;
+  border: 1px solid #223044;
+  border-left: 3px solid hsl(var(--hue) 65% 58%);
+  cursor: pointer;
+  transition: box-shadow 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+}
+
+.card.expanded {
+  box-shadow: 0 0 0 1px hsl(var(--hue) 45% 34%) inset;
+}
+
+.card.shape-operator {
+  border-radius: 2px;
+}
+
+.card.shape-container {
+  border-radius: 16px;
+}
+
+.card.shape-pool {
+  border-radius: 34px;
+}
+
+.card.shape-entity {
+  border-radius: 88px / 62px;
+}
+
+.card.inactive {
+  border-style: dashed;
+  border-left: 3px dashed #3a4859;
+  background: #0f141c;
+  opacity: 0.66;
+}
+
+.card.inactive .card-name {
+  color: #92a0b2;
+}
+
+.card.active {
+  background: #131d29;
+  border-color: hsl(var(--hue) 45% 34%);
+  border-left: 3px solid hsl(var(--hue) 70% 60%);
+  box-shadow: inset 0 0 18px hsl(var(--hue) 60% 40% / 0.16);
+}
+
+.card.active .card-left-glow {
+  display: block;
+}
+
+.card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+.card.selected {
+  outline: 1px solid hsl(var(--hue) 70% 70%);
+  outline-offset: 1px;
+}
+
+.card-top {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.card-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: hsl(var(--hue) 60% 82%);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-role {
+  margin-left: auto;
+  padding: 1px 6px;
+  border: 1px solid #2c3b4e;
+  border-radius: 9px;
+  color: #8fa3ba;
+  font-size: 10px;
+  letter-spacing: 0.3px;
+}
+
+.card.active .card-role {
+  border-color: hsl(var(--hue) 50% 38%);
+  color: hsl(var(--hue) 60% 74%);
+}
+
+/* ---- 端口标记（§15.6）：卡片顶边=输入 · 底边=输出 · 色=schema ---- */
+.card-ports {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  gap: 3px;
+}
+
+.card-ports-in {
+  top: -5px;
+}
+
+.card-ports-out {
+  bottom: -5px;
+  justify-content: flex-end;
+}
+
+.pmark {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  background: hsl(var(--phue) 70% 62%);
+  box-shadow: 0 0 5px hsl(var(--phue) 70% 55% / 0.65);
+}
+
+.pm-ring {
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  border: 2px solid hsl(var(--phue) 70% 62%);
+  background: transparent;
+  border-radius: 50%;
+}
+
+.pm-converge {
+  clip-path: polygon(50% 100%, 0 0, 100% 0);
+}
+
+.pm-diverge {
+  clip-path: polygon(50% 0, 0 100%, 100% 100%);
+}
+
+.pm-cross {
+  clip-path: polygon(20% 0, 50% 30%, 80% 0, 100% 20%, 70% 50%, 100% 80%, 80% 100%, 50% 70%, 20% 100%, 0 80%, 30% 50%, 0 20%);
+}
+
+/* 任务 17 缺口 7：徽章型端口族标记（FAMILIES visual_mark="badge"；圆角框区别于默认方点与环形） */
+.pm-badge {
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  border: 2px solid hsl(var(--phue) 70% 62%);
+  background: transparent;
+  border-radius: 2px;
+}
+
+/* 任务 17 缺口 10：35 代表族细分标记（VU-10；规范第 5 章 L983-1017 形状语义，④ 六行细分） */
+.pm-funnel {
+  position: relative;
+  border-radius: 50%;
+}
+
+.pm-funnel::after {
+  content: "";
+  position: absolute;
+  left: 1.5px;
+  top: 3px;
+  width: 0;
+  height: 0;
+  border-left: 2.5px solid transparent;
+  border-right: 2.5px solid transparent;
+  border-top: 3px solid #0a0d13;
+}
+
+.pm-ring-arrow {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  border: 2px solid hsl(var(--phue) 70% 62%);
+  background: transparent;
+  border-radius: 50%;
+}
+
+.pm-ring-arrow::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: -3px;
+  width: 0;
+  height: 0;
+  border-top: 3px solid hsl(var(--phue) 70% 62%);
+  border-right: 3px solid hsl(var(--phue) 70% 62%);
+}
+
+.pm-square {
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  border: 2px solid hsl(var(--phue) 70% 62%);
+  background: transparent;
+}
+
+/* PoolAlert 发散红（Alert 映射）：在 .pm-diverge 基形上覆色 */
+.pm-alert {
+  background: #e0564f;
+  box-shadow: 0 0 5px rgba(224, 86, 79, 0.7);
+}
+
+.pm-backpressure {
+  clip-path: polygon(0 50%, 40% 0, 40% 30%, 100% 30%, 100% 70%, 40% 70%, 40% 100%);
+}
+
+/* ProcessBoundary 双线断点：badge 基形（圆角框）内双竖线＝进程边界 */
+.pm-boundary {
+  position: relative;
+}
+
+.pm-boundary::before,
+.pm-boundary::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  width: 0;
+  border-left: 1.5px solid hsl(var(--phue) 70% 62%);
+}
+
+.pm-boundary::before {
+  left: 2px;
+}
+
+.pm-boundary::after {
+  right: 2px;
+}
+
+/* 任务 17 缺口 2：PortInspector 行内端口标记与端口行 */
+.pm-inline {
+  position: static;
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+}
+
+.pport {
+  margin: 0 0 6px;
+  padding: 5px 7px;
+  border: 1px solid rgba(148, 180, 255, 0.14);
+  border-radius: 6px;
+  background: rgba(148, 180, 255, 0.05);
+}
+
+.pport-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pport-head b {
+  font-size: 11.5px;
+}
+
+.pport-role,
+.pport-dir {
+  font-size: 10.5px;
+  color: rgba(190, 210, 245, 0.75);
+}
+
+.pport-meta {
+  margin-top: 3px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: rgba(200, 218, 250, 0.68);
+  word-break: break-all;
+}
+
+.pfam {
+  padding: 0 6px;
+  font-size: 10px;
+  line-height: 16px;
+  height: 16px;
+}
+
+.pfam-block {
+  margin-top: 4px;
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: rgba(127, 167, 255, 0.10);
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: rgba(205, 224, 255, 0.85);
+  word-break: break-all;
+}
+
+.pfam-block em {
+  color: #9fc0ff;
+  font-style: normal;
+}
+
+/* 任务 17 缺口 8：端口族注册表——过滤框与族行（families 全量浏览视图） */
+.psearch {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 6px 0;
+  padding: 4px 8px;
+  background: #0f1720;
+  border: 1px solid #26364a;
+  border-radius: 4px;
+  color: #d7e2ee;
+  font-size: 11px;
+}
+
+.psearch:focus {
+  outline: none;
+  border-color: rgba(148, 180, 255, 0.6);
+}
+
+.pfreg-list {
+  margin-top: 2px;
+}
+
+/* 任务 17 缺口 10：族注册表 A-I 分组头（VU-10） */
+.pfreg-group {
+  margin: 6px 0 2px;
+  padding: 2px 6px;
+  border-left: 3px solid #57ab5a;
+  background: rgba(87, 171, 90, 0.10);
+  color: #8fd694;
+  font-size: 11px;
+  border-radius: 0 4px 4px 0;
+}
+
+.pfreg {
+  padding: 3px 2px;
+  border-bottom: 1px solid rgba(148, 180, 255, 0.10);
+  cursor: pointer;
+}
+
+.pfreg:hover {
+  background: rgba(148, 180, 255, 0.07);
+}
+
+.pfreg-name {
+  margin: 0 6px 0 4px;
+  font-size: 11px;
+}
+
+.pfreg-meta {
+  color: rgba(190, 210, 245, 0.72);
+  font-size: 10px;
+}
+
+.pfreg .pfam-block {
+  margin: 3px 0 4px 16px;
+}
+
+/* 任务 17 缺口 8b：函数族注册表（S22/VU-22 F 半）——族行展开后的代表函数行 */
+.pfreg-fns {
+  margin: 3px 0 4px 16px;
+}
+
+.pfreg-fn {
+  padding: 2px 0;
+  font-size: 11px;
+}
+
+.pfreg-fn b {
+  margin-right: 6px;
+}
+
+.pfreg-fn code {
+  margin-right: 6px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgba(127, 208, 255, 0.08);
+  color: #7fd0ff;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 10px;
+}
+
+.pfreg-fndesc {
+  color: rgba(190, 210, 245, 0.72);
+  font-size: 10px;
+}
+
+/* 任务 17 合并总览收口（S22/VU-22）：P/F 全集总览——FormulaRegistry 顶部端口族 chip 行 */
+.allreg-ports {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 2px 0 4px;
+}
+
+.allreg-chip {
+  padding: 1px 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 180, 255, 0.28);
+  background: rgba(127, 183, 247, 0.10);
+  color: rgba(200, 218, 248, 0.88);
+  font-size: 10px;
+}
+
+/* 图例函数族 [A]-[D] 行签色（与 .cf-tag/.ft-family 同色板——缺口 5/3） */
+.lg-swatch.fam-A {
+  background: #7fb7f7;
+}
+
+.lg-swatch.fam-B {
+  background: #6fd394;
+}
+
+.lg-swatch.fam-C {
+  background: #e8b04b;
+}
+
+.lg-swatch.fam-D {
+  background: #d87ab3;
+}
+
+/* 任务 17 缺口 9：端口匹配矩阵——逐边 S/K/M/V 四维重评＋判定列（通过/错误码） */
+.pmx {
+  margin-top: 2px;
+}
+
+.pmx-row {
+  display: flex;
+  align-items: center;
+  padding: 2px 0;
+  border-bottom: 1px solid rgba(148, 180, 255, 0.10);
+}
+
+.pmx-head {
+  color: rgba(190, 210, 245, 0.72);
+  font-size: 10px;
+  border-bottom-color: rgba(148, 180, 255, 0.25);
+}
+
+.pmx-edge {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+}
+
+.pmx-cell {
+  width: 30px;
+  text-align: center;
+  font-size: 10px;
+  flex: none;
+}
+
+.pmx-verdict {
+  width: 84px;
+  text-align: right;
+}
+
+.pmx-ok {
+  color: #4ade80;
+}
+
+.pmx-bad {
+  color: #e5484d;
+  font-weight: 600;
+}
+
+.pmx-na {
+  color: rgba(190, 210, 245, 0.5);
+}
+
+.pedge {
+  margin: 3px 0;
+  padding: 2px 0 2px 8px;
+  border-left: 2px solid rgba(148, 180, 255, 0.35);
+  font-size: 11px;
+  color: rgba(205, 224, 255, 0.85);
+  word-break: break-all;
+}
+
+.pedge.bad {
+  border-left-color: #e5484d;
+}
+
+.pedge b {
+  color: #ff9d9d;
+}
+
+/* 匹配失败边：红色虚线；tooltip 由 path <title> 携带 E-PORT 错误码 */
+.link-invalid {
+  stroke: #e5484d;
+}
+
+/* 图例中的端口标记样片 */
+.lg-swatch.pm-swatch {
+  width: 10px;
+  background: hsl(205 70% 62%);
+}
+
+.lg-swatch.pm-ring {
+  box-sizing: border-box;
+  border: 2px solid hsl(205 70% 62%);
+  background: transparent;
+  border-radius: 50%;
+}
+
+/* 任务 17 缺口 7：图例徽章型样片 */
+.lg-swatch.pm-badge {
+  box-sizing: border-box;
+  border: 2px solid hsl(205 70% 62%);
+  background: transparent;
+  border-radius: 2px;
+}
+
+.lg-swatch.pm-bad {
+  background: #e5484d;
+}
+
+.card-id {
+  color: #566a80;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.flow {
+  display: flex;
+  gap: 5px;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.flow-k {
+  flex: 0 0 26px;
+  color: #5f7188;
+}
+
+.flow-v {
+  color: #91a6bd;
+  word-break: break-all;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card-foot {
+  margin-top: auto;
+  padding-right: 36px;
+  color: #6c8299;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+}
+
+.card.active .card-foot {
+  color: hsl(var(--hue) 50% 70%);
+}
+
+/* ---- 复合卡片：折叠/子体徽标与卡内子体小块 ---- */
+.card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.badge {
+  padding: 0 5px;
+  border: 1px solid #2c3b4e;
+  border-radius: 8px;
+  font-family: Consolas, monospace;
+  font-size: 9px;
+  line-height: 14px;
+  color: #8fa3ba;
+  white-space: nowrap;
+}
+
+.badge-fold {
+  border-color: #b07f22;
+  color: #ffca62;
+  background: rgba(176, 127, 34, 0.12);
+}
+
+.badge-kids {
+  border-color: #3b5a7d;
+  color: #9fc7ee;
+  background: rgba(59, 90, 125, 0.14);
+}
+
+.badge-entity {
+  border-color: #2f7a5b;
+  color: #7fe0b0;
+  background: rgba(47, 122, 91, 0.14);
+}
+
+.card-kids {
+  margin-top: 2px;
+  padding-top: 4px;
+  border-top: 1px dashed #253347;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.kid {
+  padding: 3px 5px;
+  background: #0e1621;
+  border: 1px solid #1f2c3e;
+  border-left: 2px solid hsl(var(--hue) 45% 42%);
+  border-radius: 3px;
+  font-family: Consolas, monospace;
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.kid-top {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.kid-id {
+  color: #a9c7e8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kid-route {
+  margin-left: auto;
+  color: #ffca62;
+  white-space: nowrap;
+}
+
+.kid-sub {
+  color: #5f748b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kid-state {
+  color: #6f849c;
+}
+
+.ring {
+  position: absolute;
+  right: 9px;
+  bottom: 8px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px solid #2a3a50;
+  background: #16202d;
+  overflow: hidden;
+}
+
+.ring .ring-face {
+  position: absolute;
+  inset: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border-radius: 50%;
+  background: #0f1621;
+  border: 1px solid #223044;
+  overflow: hidden;
+}
+
+.ring.none {
+  border: 1px dashed #3b4c63;
+  background: transparent;
+  width: 42px;
+  height: 42px;
+}
+
+.ring.none .ring-face {
+  inset: 3px;
+  border: none;
+  background: transparent;
+}
+
+.ring-sec {
+  color: #a9c7e8;
+  font-family: Consolas, monospace;
+  font-size: 9px;
+  line-height: 1;
+}
+
+.ring-kind {
+  width: 38px;
+  color: #6f849c;
+  font-family: Consolas, monospace;
+  font-size: 7px;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ring.none .ring-sec {
+  color: #6d7f95;
+  font-size: 8px;
+}
+
+.ring.countdown {
+  border-color: hsl(var(--hue) 55% 46%);
+  background: conic-gradient(
+    hsl(var(--hue) 72% 62%) calc(var(--frac, 0) * 360deg),
+    rgba(36, 52, 74, 0.65) 0
+  );
+}
+
+.ring.flash {
+  animation: ring-flash 0.5s ease-out 1;
+}
+
+@keyframes ring-flash {
+  0% {
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.95);
+    border-color: #ffffff;
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+  }
+}
+
+.card.active .ring.none {
+  border-color: hsl(var(--hue) 55% 55%);
+  color: hsl(var(--hue) 60% 68%);
+}
+
+/* ---- 侧栏 ---- */
+#sidebar {
+  width: 380px;
+  flex: 0 0 380px;
+  overflow-y: auto;
+  background: #0c121a;
+  border-left: 1px solid #1b2634;
+}
+
+/* ⓪ 0.3（任务 17 缺口 13）：生产环境关闭调试视图——no-debug-views 时隐藏开发者侧栏，主画布占满 #stage */
+body.no-debug-views #sidebar {
+  display: none;
+}
+
+.panel {
+  border-bottom: 1px solid #1b2634;
+}
+
+.panel > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #101927;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.panel > summary::-webkit-details-marker {
+  display: none;
+}
+
+.panel > summary::before {
+  content: "▸";
+  color: #4f6a87;
+  font-size: 10px;
+}
+
+.panel[open] > summary::before {
+  content: "▾";
+}
+
+.panel-title {
+  color: #b9cde1;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+}
+
+.tag {
+  margin-left: auto;
+  padding: 1px 6px;
+  border: 1px solid #26364a;
+  border-radius: 8px;
+  color: #6f849c;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+}
+
+.panel-body {
+  max-height: 250px;
+  overflow: auto;
+  padding: 8px 12px 12px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 11px;
+  line-height: 1.55;
+  color: #9fb2c7;
+}
+
+.empty {
+  color: #5a6c81;
+  font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+  font-size: 11px;
+}
+
+/* ---- EventTracer ---- */
+.ev {
+  padding: 4px 2px;
+  border-bottom: 1px dashed #182231;
+  cursor: pointer;
+}
+
+.ev-line {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  white-space: nowrap;
+}
+
+.ev-seq {
+  color: #6f849c;
+}
+
+.ev-ts {
+  color: #4e6178;
+}
+
+.ev-kind {
+  color: #a9c7e8;
+}
+
+.ev-subj {
+  color: #9fbfd6;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 92px;
+}
+
+.ev-status {
+  margin-left: auto;
+  font-size: 10px;
+}
+
+.st-queued {
+  color: #d3b34a;
+}
+
+.st-delivered {
+  color: #5aa7f0;
+}
+
+.st-processed {
+  color: #45c184;
+}
+
+.st-dropped {
+  color: #e46a6a;
+}
+
+.ev-cat-Tmr .ev-kind {
+  color: #ffca62;
+}
+
+.ev-cat-Tmr {
+  border-left: 2px solid #b07f22;
+  background: rgba(176, 127, 34, 0.08);
+}
+
+.ev-cat-Ctrl .ev-kind {
+  color: #d39bff;
+}
+
+.ev-cat-Ctrl {
+  border-left: 2px solid #7b4fa8;
+  background: rgba(123, 79, 168, 0.08);
+}
+
+.ev-json {
+  display: none;
+  margin: 5px 0 2px;
+  padding: 7px;
+  background: #080d14;
+  border: 1px solid #1b2735;
+  border-radius: 4px;
+  color: #8fb0c8;
+  font-size: 10px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.ev.open .ev-json {
+  display: block;
+}
+
+/* ---- EngineLoop ---- */
+.frame {
+  padding: 3px 2px;
+  border-bottom: 1px dashed #182231;
+  color: #9fb2c7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.frame .f-iter {
+  color: #7cc4ff;
+}
+
+/* ---- TimerHeap ---- */
+.timer-head {
+  margin-bottom: 5px;
+  color: #7f93a9;
+}
+
+.timer-head b {
+  color: #ffd78a;
+  font-weight: 500;
+}
+
+.timer-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10px;
+}
+
+.timer-table th {
+  padding: 2px 4px;
+  border-bottom: 1px solid #223044;
+  color: #5f748b;
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.timer-table td {
+  padding: 2px 4px;
+  border-bottom: 1px dashed #182231;
+  color: #9fb2c7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 74px;
+}
+
+.timer-table tr.first td {
+  color: #ffd78a;
+  background: rgba(255, 201, 98, 0.09);
+}
+
+.timer-table tr.first td:first-child {
+  box-shadow: inset 2px 0 0 #ffca62;
+}
+
+.timer-log-head {
+  margin: 8px 0 4px;
+  padding-top: 6px;
+  border-top: 1px solid #1b2634;
+  color: #7f93a9;
+}
+
+.timer-log {
+  max-height: 150px;
+  overflow: auto;
+}
+
+.lg {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  padding: 1px 0;
+  border-bottom: 1px dashed #182231;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.lg-act {
+  flex: 0 0 34px;
+  font-weight: 600;
+}
+
+.lg-renew .lg-act {
+  color: #45c184;
+}
+
+.lg-publish .lg-act {
+  color: #f0a93c;
+}
+
+.lg-other .lg-act {
+  color: #7f93a9;
+}
+
+.lg-kind {
+  color: #8fb0c8;
+}
+
+.lg-seq {
+  margin-left: auto;
+  color: #5f748b;
+}
+
+/* ---- SubscriptionTable ---- */
+.sub-row {
+  padding: 4px 2px;
+  border-bottom: 1px dashed #182231;
+}
+
+.sub-name {
+  color: #a9c7e8;
+  word-break: break-all;
+}
+
+.sub-meta {
+  color: #5f748b;
+  font-size: 10px;
+}
+
+/* 载荷语义徽标：Snapshot 实线、Delta 点线、Command 虚线 */
+.sem {
+  display: inline-block;
+  margin: 0 4px;
+  padding: 0 5px;
+  border: 1px solid #2c3b4e;
+  border-radius: 8px;
+  font-size: 9px;
+  line-height: 14px;
+  color: #8fa3ba;
+  vertical-align: baseline;
+}
+
+.sem-snapshot {
+  border-color: #2f6ea8;
+  color: #9fc7ee;
+  background: rgba(47, 110, 168, 0.14);
+}
+
+.sem-delta {
+  border-color: #2f7a5b;
+  color: #7fe0b0;
+  background: rgba(47, 122, 91, 0.14);
+  border-style: dashed;
+}
+
+.sem-command {
+  border-color: #7b4fa8;
+  color: #d39bff;
+  background: rgba(123, 79, 168, 0.14);
+  border-style: dotted;
+}
+
+/* ---- BodyInspector ---- */
+.ins-title {
+  margin: 2px 0 4px;
+  color: #cfe0f2;
+  font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ins-kv {
+  color: #8ea4bb;
+  word-break: break-all;
+}
+
+.ins-kv em {
+  color: #5f748b;
+  font-style: normal;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 6px 0 8px;
+}
+
+.chip {
+  padding: 2px 7px;
+  background: #131d2a;
+  border: 1px solid #26364a;
+  border-radius: 9px;
+  color: #8ea4bb;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.chip.on {
+  border-color: #4a8fd0;
+  color: #bfe0ff;
+}
+
+.call {
+  color: #8ea4bb;
+  font-size: 10px;
+  padding: 2px 0;
+}
+
+.call .ok {
+  color: #45c184;
+}
+
+.ins-sep {
+  margin: 7px 0 4px;
+  border-top: 1px solid #1b2634;
+}
+
+/* 分发表与子体行 */
+.ins-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10px;
+  margin: 2px 0 4px;
+}
+
+.ins-table th {
+  padding: 2px 4px;
+  border-bottom: 1px solid #223044;
+  color: #5f748b;
+  font-weight: 400;
+  text-align: left;
+}
+
+.ins-table td {
+  padding: 2px 4px;
+  border-bottom: 1px dashed #182231;
+  color: #9fb2c7;
+}
+
+.kid-row {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 2px 0 2px 10px;
+  border-left: 2px solid #253347;
+  font-size: 10px;
+}
+
+.ins-kv .kid-row {
+  padding-left: 0;
+}
+
+/* ---- SnapshotViewer ---- */
+.snap-row {
+  padding: 3px 2px;
+  border-bottom: 1px dashed #182231;
+}
+
+.snap-depth-1 {
+  border-left: 2px solid #253347;
+}
+
+.snap-role {
+  display: inline-block;
+  margin-right: 5px;
+  padding: 0 4px;
+  border: 1px solid #26364a;
+  border-radius: 7px;
+  color: #6f849c;
+  font-size: 9px;
+  line-height: 13px;
+}
+
+.snap-id {
+  color: #a9c7e8;
+}
+
+.snap-meta {
+  color: #5f748b;
+  font-size: 10px;
+}
+
+.hint {
+  margin-top: 6px;
+  color: #5f748b;
+}
+
+/* ---- Linter ---- */
+.rule-list {
+  margin: 8px 0 0;
+  padding-left: 16px;
+  color: #47596d;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+/* M4：Linter 动态渲染（摘要 / 规则命中 / 提升建议 / 消除记录 / 模式库 / 阈值） */
+.lint-sum {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+
+.lint-sum-id {
+  color: #5f748b;
+  font-size: 10px;
+}
+
+.lint-pill {
+  padding: 0 6px;
+  border: 1px solid #26364a;
+  border-radius: 8px;
+  font-size: 10px;
+  line-height: 15px;
+  white-space: nowrap;
+}
+
+.lint-pill.err {
+  border-color: #7a2f2f;
+  color: #ff9b9b;
+  background: rgba(192, 57, 43, 0.12);
+}
+
+.lint-pill.warn {
+  border-color: #8a5b2b;
+  color: #ffcf8a;
+  background: rgba(176, 127, 34, 0.12);
+}
+
+.tag.tag-error {
+  border-color: #7a2f2f;
+  color: #ff9b9b;
+  background: rgba(192, 57, 43, 0.12);
+}
+
+.tag.tag-warn {
+  border-color: #8a5b2b;
+  color: #ffcf8a;
+  background: rgba(176, 127, 34, 0.12);
+}
+
+.lint-unavailable {
+  margin-bottom: 5px;
+  padding: 3px 6px;
+  border: 1px solid #7a2f2f;
+  border-radius: 3px;
+  color: #ff9b9b;
+  background: rgba(192, 57, 43, 0.1);
+  font-size: 10px;
+}
+
+.lint-rule {
+  padding: 3px 2px;
+  border-bottom: 1px dashed #182231;
+  cursor: pointer;
+}
+
+.lint-rule-line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.lint-rule-id {
+  flex: 0 0 24px;
+  color: #a9c7e8;
+}
+
+.lint-rule-title {
+  color: #9fb2c7;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lint-hit {
+  margin-left: auto;
+  min-width: 15px;
+  padding: 0 5px;
+  border: 1px solid #26364a;
+  border-radius: 8px;
+  color: #6f849c;
+  font-size: 10px;
+  line-height: 15px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.lint-hit.hit-error {
+  border-color: #7a2f2f;
+  color: #ff9b9b;
+  background: rgba(192, 57, 43, 0.12);
+}
+
+.lint-hit.hit-warn {
+  border-color: #8a5b2b;
+  color: #ffcf8a;
+  background: rgba(176, 127, 34, 0.12);
+}
+
+.lint-rule-detail {
+  display: none;
+  margin: 4px 0 2px;
+  padding: 5px 6px 5px 8px;
+  border-left: 2px solid #253347;
+  border-radius: 3px;
+  background: #080d14;
+  white-space: normal;
+}
+
+.lint-rule.open .lint-rule-detail {
+  display: block;
+}
+
+.lint-desc {
+  color: #5f748b;
+  font-size: 10px;
+}
+
+.lint-hitrow {
+  color: #8ea4bb;
+  font-size: 10px;
+  word-break: break-all;
+}
+
+.lint-issue {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px dashed #1b2634;
+}
+
+.lint-issue-top {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.lint-issue-no {
+  color: #4f6a87;
+  font-size: 9px;
+}
+
+.lint-issue-target {
+  color: #a9c7e8;
+  word-break: break-all;
+}
+
+.lint-msg {
+  color: #cfd9e6;
+  font-size: 10px;
+  word-break: break-all;
+}
+
+.lint-fix {
+  color: #7fe0b0;
+  font-size: 10px;
+  word-break: break-all;
+}
+
+.lint-fix em {
+  margin-right: 4px;
+  padding: 0 4px;
+  border: 1px solid #2f7a5b;
+  border-radius: 6px;
+  color: #7fe0b0;
+  font-style: normal;
+  font-size: 9px;
+  line-height: 13px;
+}
+
+.lint-sec {
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px solid #1b2634;
+}
+
+.lint-sec-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 3px;
+  color: #cfe0f2;
+  font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.lint-sec-num {
+  color: #6f849c;
+  font-family: Consolas, monospace;
+  font-size: 9px;
+  font-weight: 400;
+}
+
+.lint-promo,
+.lint-elim {
+  margin-bottom: 3px;
+  padding: 2px 0 3px 8px;
+  border-left: 2px solid #8a5b2b;
+}
+
+.lint-elim {
+  border-left-color: #2f7a5b;
+}
+
+.lint-promo-top,
+.lint-elim-top {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  white-space: nowrap;
+}
+
+.lint-target {
+  color: #ffcf8a;
+}
+
+.lint-removed {
+  color: #7fe0b0;
+}
+
+.lint-metrics {
+  margin-left: auto;
+  color: #5f748b;
+  font-size: 9px;
+}
+
+.lint-reason {
+  color: #9fb2c7;
+  font-size: 10px;
+  word-break: break-all;
+}
+
+.lint-reason::before {
+  content: "· ";
+  color: #5f748b;
+}
+
+.lint-flow {
+  color: #8fb0c8;
+  font-size: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lint-eq {
+  margin-left: auto;
+  padding: 0 5px;
+  border: 1px solid #2f7a5b;
+  border-radius: 7px;
+  color: #7fe0b0;
+  font-size: 9px;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+.lint-eq.bad {
+  border-color: #7a2f2f;
+  color: #ff9b9b;
+}
+
+.lint-elim-meta {
+  color: #5f748b;
+  font-size: 9px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* VU-19/V5-7（任务 17 缺口 14）：原始边界开关——消除记录区切换芯片＋画布原始虚线框/原始进出边 */
+.lint-raw-toggle {
+  display: block;
+  margin: 0 0 6px;
+  padding: 1px 8px;
+  font-size: 10px;
+  line-height: 16px;
+  border: 1px solid #2f4256;
+  border-radius: 9px;
+  background: #101b28;
+  color: #9db4cc;
+  cursor: pointer;
+}
+
+.lint-raw-toggle.on {
+  border-color: #57ab5a;
+  color: #8fd694;
+}
+
+.ghost-frame-label {
+  fill: #b8cbe0;
+  font-size: 11px;
+}
+
+.ghost-frame-sub {
+  fill: #7d93ab;
+  font-size: 9px;
+}
+
+.lint-fold {
+  margin: 3px 0;
+  border: 1px solid #1b2634;
+  border-radius: 3px;
+  background: #080d14;
+}
+
+.lint-fold > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 2px 6px;
+  color: #8ea4bb;
+  font-size: 10px;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.lint-fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.lint-fold > summary::before {
+  content: "▸";
+  color: #4f6a87;
+  font-size: 9px;
+}
+
+.lint-fold[open] > summary::before {
+  content: "▾";
+}
+
+.lint-fold-num {
+  margin-left: auto;
+  color: #6f849c;
+}
+
+.lint-fold-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px 6px 6px;
+}
+
+.lint-pat {
+  padding: 0 5px;
+  border: 1px solid #26364a;
+  border-radius: 7px;
+  color: #8fa3ba;
+  font-size: 9px;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+.lint-pat b {
+  color: #9fc7ee;
+  font-weight: 500;
+}
+
+.lint-thr {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lint-thr span {
+  padding: 0 6px;
+  border: 1px dashed #26364a;
+  border-radius: 7px;
+  color: #8ea4bb;
+  font-size: 10px;
+  line-height: 15px;
+}
+
+/* ---- 底部日志条 ---- */
+#logbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 30px;
+  height: 30px;
+  padding: 0 14px;
+  background: #0b111a;
+  border-top: 1px solid #1b2634;
+  font-family: Consolas, monospace;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.log-k {
+  color: #5a6d82;
+}
+
+#log-latest {
+  color: #93b4cd;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#log-error {
+  color: #e46a6a;
+}
+
+/* ---- M3：池卡片可视化 ---- */
+.badge-pool {
+  border-color: #8a5b2b;
+  color: #ffcf8a;
+  background: rgba(176, 110, 34, 0.14);
+}
+
+/* 尺寸/辉光随填充度略增：transform 不参与布局，11 列宽度保持不变 */
+.card.has-pool {
+  transform: scale(var(--pool-scale, 1));
+  box-shadow:
+    inset 0 0 calc(6px + var(--pool-fill, 0) * 14px) hsl(var(--hue) 60% 40% / 0.18),
+    0 0 calc(var(--pool-fill, 0) * 8px) hsl(var(--hue) 70% 52% / 0.18);
+}
+
+.card.has-pool:hover {
+  transform: scale(var(--pool-scale, 1)) translateY(-1px);
+}
+
+/* 告警徽标：右上角红色脉冲（body.paused 时由全局规则冻结） */
+.pool-alert {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  z-index: 3;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #c0392b;
+  color: #ffffff;
+  font-family: Consolas, monospace;
+  font-size: 9px;
+  line-height: 15px;
+  text-align: center;
+  box-shadow: 0 0 7px rgba(220, 60, 60, 0.75);
+  animation: pool-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes pool-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+.pool-block {
+  margin-top: 2px;
+  padding-top: 5px;
+  border-top: 1px dashed #26364a;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* 五段阶段分布条：等宽分段，段内圆点表示实体 */
+.pool-phases {
+  display: flex;
+  gap: 3px;
+}
+
+.pool-phase {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 2px;
+  background: #0e1621;
+  border: 1px solid #1f2c3e;
+  border-radius: 3px;
+}
+
+.pool-phase-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-family: Consolas, monospace;
+  font-size: 8px;
+  line-height: 1.2;
+}
+
+.pool-phase-name {
+  color: #6f849c;
+}
+
+.pool-phase-count {
+  color: #b9cde1;
+}
+
+.pool-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  min-height: 7px;
+  max-height: 24px;
+  overflow: hidden;
+  align-content: flex-start;
+}
+
+.pool-dot {
+  width: 5px;
+  height: 5px;
+  margin-top: 2px;
+  border-radius: 50%;
+  background: #5b6f86;
+}
+
+.pool-dot.seg-hot {
+  background: #f0a93c;
+  box-shadow: 0 0 4px rgba(240, 169, 60, 0.55);
+}
+
+.pool-dot.seg-warm {
+  background: #9fb2c7;
+}
+
+.pool-dot.seg-cold {
+  background: #5aa7f0;
+  box-shadow: 0 0 4px rgba(90, 167, 240, 0.45);
+}
+
+.pool-dot.seg-other {
+  background: #6f849c;
+}
+
+.pool-fill {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: Consolas, monospace;
+  font-size: 9px;
+}
+
+.pool-fill-track {
+  flex: 1;
+  height: 5px;
+  background: #0e1621;
+  border: 1px solid #223044;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.pool-fill-bar {
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    hsl(var(--hue) 70% 45%),
+    hsl(var(--hue) 75% 64%)
+  );
+  transition: width 0.3s ease;
+}
+
+.pool-fill-text {
+  color: #9fb2c7;
+  white-space: nowrap;
+}
+
+.pool-stats {
+  display: flex;
+  gap: 8px;
+  font-family: Consolas, monospace;
+  font-size: 9px;
+  color: #7f93a9;
+}
+
+.pool-stats b {
+  color: #45c184;
+  font-weight: 500;
+}
+
+.pool-stats .pr {
+  color: #e4a06a;
+}
+
+/* ---- M3：TimerHeap 池定时项 ---- */
+.timer-table tr.pool-timer:not(.first) td {
+  color: #ffcf8a;
+  background: rgba(176, 127, 34, 0.07);
+}
+
+.pool-tag {
+  display: inline-block;
+  margin-right: 3px;
+  padding: 0 3px;
+  border: 1px solid #8a5b2b;
+  border-radius: 6px;
+  color: #ffcf8a;
+  font-size: 8px;
+  line-height: 11px;
+  vertical-align: baseline;
+}
+
+/* ---- M3：BodyInspector 池区块 ---- */
+.ins-table.ins-trans {
+  font-size: 9px;
+}
+
+.ins-table.ins-trans th,
+.ins-table.ins-trans td {
+  padding: 2px 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 110px;
+}
+
+.ins-table.ins-trans td:first-child {
+  color: #5f748b;
+}
+
+.pool-alert-row {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  padding: 2px 0 2px 8px;
+  border-left: 2px solid #7a2f2f;
+  font-size: 10px;
+}
+
+.pa-ts {
+  flex: 0 0 40px;
+  color: #5f748b;
+}
+
+.pa-id {
+  flex: 0 0 auto;
+  color: #ffcf8a;
+}
+
+.pa-reason {
+  color: #e46a6a;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- M3：Refactor 面板 ---- */
+.rf-item {
+  padding: 5px 2px 6px;
+  border-bottom: 1px dashed #182231;
+}
+
+.rf-head {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  white-space: nowrap;
+}
+
+.rf-act {
+  padding: 0 5px;
+  border: 1px solid #2c3b4e;
+  border-radius: 7px;
+  font-size: 9px;
+  line-height: 14px;
+  color: #8fa3ba;
+}
+
+.rf-act.expand {
+  border-color: #2f6ea8;
+  color: #9fc7ee;
+  background: rgba(47, 110, 168, 0.14);
+}
+
+.rf-act.fold {
+  border-color: #8a5b2b;
+  color: #ffcf8a;
+  background: rgba(176, 127, 34, 0.14);
+}
+
+.rf-ver {
+  color: #cfe0f2;
+}
+
+.rf-ts {
+  margin-left: auto;
+  color: #5f748b;
+  font-size: 10px;
+}
+
+.rf-kv {
+  color: #8ea4bb;
+  font-size: 10px;
+  word-break: break-all;
+}
+
+.rf-kv em {
+  color: #5f748b;
+  font-style: normal;
+}
+
+.rf-diff {
+  margin: 3px 0 0;
+  padding-left: 14px;
+  color: #7f93a9;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+/* ---- M3：顶栏粒度按钮与日志区重构提示 ---- */
+button.mini {
+  padding: 2px 7px;
+  font-size: 11px;
+}
+
+button.mini:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.log-extra {
+  flex: 0 1 auto;
+  max-width: 36vw;
+  color: #9fc7ee;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 暂停时冻结全部 CSS 动画（池告警脉冲、定时环闪烁等） */
+body.paused *,
+body.paused *::before,
+body.paused *::after {
+  animation-play-state: paused !important;
+}
+
+/* 关闭动效（视觉/状态分界）：只冻结视觉动画，数据刷新与交互保持不变 */
+body.no-motion *,
+body.no-motion *::before,
+body.no-motion *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* ================= M5 业务可视化完备 ================= */
+
+/* 注意力：服务标的数驱动辉光与左侧色条亮度，不改变 11 列布局 */
+.card {
+  --attn: 0;
+}
+
+.card.active {
+  border-left-color: hsl(var(--hue) 72% calc(52% + var(--attn) * 12%));
+  box-shadow:
+    inset 0 0 18px hsl(var(--hue) 60% 40% / calc(0.1 + var(--attn) * 0.22)),
+    inset 3px 0 0 hsl(var(--hue) 70% calc(50% + var(--attn) * 14%) / 0.9),
+    /* 任务 19（F-DYN-04，L885）：引力辉光——强度与当前服务数（attentionFrac）正相关，
+       暖色内晕随 --fd-g（computeFieldLayer 真实计数注入）扩散 */
+    inset 0 0 calc(10px + var(--fd-g, 0) * 24px) hsl(38 92% 56% / calc(var(--fd-g, 0) * 0.2));
+}
+
+.card .card-name {
+  text-shadow: 0 0 calc(var(--attn) * 8px) hsl(var(--hue) 70% 60% / 0.35);
+}
+
+/* ================= 任务 19：场动态数值层 ================= */
+/* F-DYN-04/06/07/08/10、V-DYN-01/02/06/07、V-OP-07、验收 #8。
+   数值全部由 app.js computeFieldLayer() 依真实统计（stats.hot/last、
+   pool.throughput、pool.fill、注意力）与 config/field.py 参数预计算，
+   经卡级 CSS 变量注入；同一卡片语法，不加第二图形语法（V-NO-17）。 */
+
+/* V-OP-07/V-DYN-06/F-DYN-07：位置随场轻微漂移（±振幅），独立 translate 属性——
+   不覆盖 .card.has-pool 的 transform:scale 与 hover translateY；
+   层差速＝周期随列惯性拉长（--fd-dur，data 0.35≈3.8s … exec 0.92≈6.9s）；
+   body.paused/body.no-motion 全局冻结规则（上节）免费生效；
+   振幅=0 时视觉静止（未激活卡/无场值卡静默安全）。 */
+@keyframes field-drift {
+  0%, 100% {
+    translate: calc(var(--fd-ax, 0px) * -1) calc(var(--fd-ay, 0px) * -1);
+  }
+  50% {
+    translate: var(--fd-ax, 0px) var(--fd-ay, 0px);
+  }
+}
+
+.card {
+  animation: field-drift var(--fd-dur, 6s) ease-in-out infinite;
+}
+
+/* V-DYN-01：行情热点光晕——热点分数驱动的卡面暖晕（--fd-hot 已含
+   halo_max_alpha 上限；active 卡 background 简写会重置 background-image，
+   故声明在此处覆盖），画布级背景光晕见 #canvas-wrap */
+.card.active {
+  background-image: radial-gradient(140% 110% at 50% -14%,
+    hsl(42 96% 58% / var(--fd-hot, 0)), transparent 62%);
+}
+
+/* F-DYN-08/验收 #8：折叠涌现——通过率×池容量负反馈压力超阈
+   （config/field.py collapse_threshold，真实吞吐 pool.throughput）时压缩
+   量化区；压力回落自动展开。状态类先例：card-failed */
+.card .card-viz {
+  max-height: 220px;
+  transition: max-height var(--fd-fold-t, 900ms) ease, opacity var(--fd-fold-t, 900ms) ease;
+}
+
+.card.field-fold .card-viz {
+  max-height: 30px;
+  overflow: hidden;
+  opacity: 0.55;
+}
+
+.card .card-five {
+  transition: opacity var(--fd-fold-t, 900ms) ease;
+}
+
+.card.field-fold .card-five {
+  opacity: 0.4;
+}
+
+/* F-DYN-10：场动态策略模式选择器（app.js buildFieldModeSwitch() 注入顶栏 .controls） */
+#field-mode {
+  background: #10161f;
+  color: #c9d4e3;
+  border: 1px solid #2a3648;
+  border-radius: 6px;
+  padding: 3px 6px;
+  font-size: 11px;
+}
+
+#field-mode:focus {
+  outline: 1px solid hsl(42 90% 55% / 0.6);
+}
+
+/* 任务 19：tooltip 场动态数值行（app.js tt-field） */
+.tt-field {
+  padding: 3px 10px 4px;
+  font-size: 10.5px;
+  color: #d8c58a;
+  border-top: 1px solid #2a3648;
+}
+
+/* 任务 19：图例场动态色块（renderLegend 场动态段） */
+.lg-swatch.fd-hot-swatch {
+  height: 10px;
+  border: none;
+  border-radius: 50%;
+  background: radial-gradient(circle, hsl(42 96% 58% / 0.9), transparent 70%);
+}
+
+.lg-swatch.fd-glow-swatch {
+  height: 10px;
+  border: 1px solid hsl(38 92% 56% / 0.8);
+  border-radius: 50%;
+  box-shadow: inset 0 0 4px hsl(38 92% 56% / 0.7);
+}
+
+.lg-swatch.fd-drift-swatch {
+  border-top: 3px double #7fb2d9;
+}
+
+.lg-swatch.fd-fold-swatch {
+  height: 8px;
+  border: 1px solid #8fa3ba;
+  border-top: 3px double #8fa3ba;
+}
+
+.lg-swatch.fd-flow-swatch {
+  border-top: 2px dashed #e0b45c;
+}
+
+/* 点击卡片：上下游聚焦、非相关淡化 */
+.card.dim {
+  opacity: 0.3;
+  filter: saturate(0.55);
+}
+
+.card.related {
+  border-color: hsl(var(--hue) 55% 48%);
+  box-shadow: 0 0 0 1px hsl(var(--hue) 55% 46% / 0.35), 0 0 14px hsl(var(--hue) 60% 50% / 0.18);
+}
+
+.card.focus-card {
+  outline: 2px solid hsl(var(--hue) 80% 70%);
+  outline-offset: 2px;
+  z-index: 2;
+}
+
+.card.stream-hl {
+  outline: 1px dashed #ffca62;
+  outline-offset: 1px;
+}
+
+/* 业务 stats 卡片面板 */
+.card-stats {
+  margin-top: 2px;
+  padding-top: 4px;
+  border-top: 1px dashed #253347;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.cs-row {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  white-space: nowrap;
+}
+
+.cs-k {
+  flex: 0 0 62px;
+  color: #61758c;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cs-v {
+  color: #b7d2ec;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card.active .cs-v {
+  color: hsl(var(--hue) 45% 82%);
+}
+
+/* 容器/消除徽标 */
+.badge-pure {
+  border-color: #7a6a35;
+  color: #d8c174;
+  background: rgba(122, 106, 53, 0.12);
+}
+
+.badge-func {
+  border-color: #35708a;
+  color: #84cae6;
+  background: rgba(53, 112, 138, 0.14);
+}
+
+.badge-elim {
+  border-color: #8a3b3b;
+  color: #ef9a9a;
+  background: rgba(138, 59, 59, 0.14);
+  text-decoration: line-through;
+}
+
+/* 连线聚焦与语义 */
+#links path.link {
+  pointer-events: stroke;
+  transition: opacity 0.18s ease, stroke-width 0.18s ease;
+}
+
+#links path.link.dim {
+  opacity: 0.05 !important;
+}
+
+#links path.link.hl {
+  opacity: 0.95 !important;
+  stroke-width: 1.8;
+}
+
+#links path.link.link-bypass {
+  stroke-dasharray: 2 5;
+}
+
+.particles {
+  pointer-events: none;
+}
+
+.particle {
+  opacity: 0.85;
+  filter: drop-shadow(0 0 3px currentColor);
+  transition: opacity 0.18s ease;
+}
+
+.particle.dim {
+  opacity: 0.07;
+}
+
+/* 定时环聚焦 */
+.ring.hl {
+  box-shadow: 0 0 0 2px #ffd78a, 0 0 12px rgba(255, 201, 98, 0.55);
+  border-color: #ffca62;
+}
+
+.timer-table tr[data-timer-body] {
+  cursor: pointer;
+}
+
+.timer-table tr.focus td {
+  background: rgba(90, 167, 240, 0.12);
+  color: #cfe6ff;
+}
+
+.timer-table tr.focus td:first-child {
+  box-shadow: inset 2px 0 0 #5aa7f0;
+}
+
+/* 池生命周期：新入淡入、离开淡出 */
+.pool-dot.fresh {
+  animation: dot-in 0.4s ease-out;
+}
+
+.pool-dot.ghost {
+  animation: dot-out 2.2s ease-out forwards;
+  background: #ef9a9a !important;
+  box-shadow: 0 0 5px rgba(239, 154, 154, 0.6);
+}
+
+@keyframes dot-in {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes dot-out {
+  to {
+    transform: scale(0);
+    opacity: 0;
+  }
+}
+
+/* 卡片 tooltip */
+.tooltip {
+  position: fixed;
+  z-index: 120;
+  width: 320px;
+  max-height: 60vh;
+  overflow: hidden;
+  padding: 9px 11px;
+  background: #0f1824;
+  border: 1px solid #33506f;
+  border-radius: 5px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.tooltip.hidden,
+.overlay.hidden {
+  display: none;
+}
+
+.tt-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 2px;
+  font-size: 12px;
+}
+
+.tt-head b {
+  color: #d7e9ff;
+}
+
+.tt-head span {
+  margin-left: auto;
+  padding: 0 5px;
+  border: 1px solid #2c3b4e;
+  border-radius: 8px;
+  color: #8fa3ba;
+  font-size: 9px;
+}
+
+.tt-id {
+  color: #61758c;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+}
+
+.tt-flow {
+  color: #8fa6be;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+  word-break: break-all;
+}
+
+.tt-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-top: 5px;
+  padding-top: 4px;
+  border-top: 1px dashed #253347;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+  color: #7f94aa;
+}
+
+.tt-stats b {
+  color: #cfe2f7;
+  font-weight: 500;
+}
+
+.tt-foot {
+  margin-top: 5px;
+  color: #6f849c;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+}
+
+/* 图例/帮助浮层 */
+.overlay {
+  position: fixed;
+  top: 62px;
+  right: 18px;
+  z-index: 90;
+  width: 372px;
+  max-height: calc(100vh - 110px);
+  display: flex;
+  flex-direction: column;
+  background: #0d1520;
+  border: 1px solid #283e58;
+  border-radius: 6px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
+}
+
+.overlay-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #111c2b;
+  border-bottom: 1px solid #223044;
+  color: #b9cde1;
+  font-weight: 600;
+}
+
+.overlay-head button {
+  margin-left: auto;
+  padding: 2px 8px;
+  font-size: 10px;
+}
+
+.overlay-body {
+  padding: 8px 10px 12px;
+  overflow: auto;
+  font-size: 11px;
+  line-height: 1.6;
+  color: #9fb2c7;
+}
+
+.lg-sec {
+  margin: 9px 0 3px;
+  padding-top: 6px;
+  border-top: 1px solid #1b2634;
+  color: #7f93a9;
+  font-size: 10px;
+}
+
+.lg-sec:first-child {
+  margin-top: 0;
+  border-top: none;
+}
+
+.lg-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 2px 0;
+  border-bottom: 1px dashed #182231;
+  white-space: nowrap;
+}
+
+.lg-swatch {
+  flex: 0 0 20px;
+  height: 0;
+  border-top: 2px solid var(--swatch, #8fa3ba);
+}
+
+.lg-swatch.dotted {
+  border-top-style: dotted;
+}
+
+.lg-swatch.dashed {
+  border-top-style: dashed;
+}
+
+.lg-swatch.card-sq {
+  height: 9px;
+  border: 1px solid #8fa3ba;
+  border-radius: 1px;
+}
+
+.lg-swatch.card-round {
+  height: 9px;
+  border: 1px dashed #8fa3ba;
+  border-radius: 5px;
+}
+
+.lg-swatch.card-circle {
+  height: 11px;
+  border: 1px solid #8fa3ba;
+  border-radius: 50%;
+}
+
+.lg-name {
+  color: #c4d8ee;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 150px;
+}
+
+.lg-sem {
+  color: #7f93a9;
+  font-size: 10px;
+}
+
+.lg-depth {
+  margin-left: auto;
+  color: #6f849c;
+  font-family: Consolas, monospace;
+  font-size: 9px;
+}
+
+.hint-row {
+  display: flex;
+  gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px dashed #182231;
+}
+
+.hint-row b {
+  flex: 0 0 96px;
+  color: #ffca62;
+  font-weight: 500;
+}
+
+.hint-row span {
+  color: #9fb2c7;
+}
+
+/* 快照字节预览 */
+.snap-row {
+  cursor: pointer;
+}
+
+.snap-row:hover {
+  background: rgba(90, 167, 240, 0.08);
+}
+
+.snap-preview {
+  margin-top: 6px;
+  border: 1px solid #26364a;
+  border-radius: 4px;
+  background: #0a111a;
+}
+
+.snap-preview-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-bottom: 1px solid #1b2634;
+  color: #a9c7e8;
+  font-size: 10px;
+}
+
+.snap-preview-head span {
+  color: #6f849c;
+  font-family: Consolas, monospace;
+}
+
+.snap-preview-head button {
+  margin-left: auto;
+  padding: 1px 6px;
+  font-size: 10px;
+}
+
+.snap-bytes {
+  margin: 0;
+  padding: 6px;
+  max-height: 220px;
+  overflow: auto;
+  color: #b7d2ec;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.snap-err {
+  padding: 6px;
+  color: #ef9a9a;
+}
+
+/* S22：SnapshotViewer 落盘记录列表（telemetry.persist 最近一次，R2 口径） */
+.persist-block {
+  margin-top: 6px;
+  border: 1px solid #26364a;
+  border-radius: 4px;
+  background: #0a111a;
+}
+
+.persist-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  border-bottom: 1px solid #1b2634;
+  color: #a9c7e8;
+  font-size: 10px;
+}
+
+.persist-dir {
+  color: #6f849c;
+  font-family: Consolas, monospace;
+  word-break: break-all;
+}
+
+.persist-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 1px 6px;
+  font-size: 10px;
+}
+
+.persist-path {
+  color: #b7d2ec;
+  font-family: Consolas, monospace;
+  word-break: break-all;
+}
+
+.persist-meta {
+  flex: 0 0 auto;
+  color: #6f849c;
+  font-family: Consolas, monospace;
+}
+
+.persist-foot {
+  padding: 2px 6px;
+  border-top: 1px solid #1b2634;
+  color: #8fa8c4;
+  font-size: 10px;
+  font-family: Consolas, monospace;
+}
+
+.log-focus {
+  flex: 0 1 auto;
+  max-width: 34vw;
+  color: #ffca62;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ================= M6：运行/调试/展示动画面板 ================= */
+
+#ops-deck {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 7px 10px 5px;
+  background: linear-gradient(180deg, #0c121c, #0a0f17);
+  border-bottom: 1px solid #1b2634;
+}
+
+.ops-grid {
+  display: grid;
+  /* S22：+监控曲线格（queue_level/timer_heap/recursion_depth）→ 5 流体格 + 侧栏 */
+  grid-template-columns: repeat(5, minmax(140px, 1fr)) 272px;
+  gap: 7px;
+}
+
+/* 收起动画 = 压成迷你条：动画与关键数值继续更新，不做整块隐藏 */
+body.deck-off .ops-grid {
+  grid-template-columns: repeat(5, minmax(110px, 1fr));
+}
+
+body.deck-off .ops-cell {
+  min-height: 40px;
+  padding: 1px 4px;
+}
+
+body.deck-off .ops-head {
+  height: 12px;
+}
+
+body.deck-off .ops-head > span {
+  display: none;
+}
+
+body.deck-off .ops-head b {
+  font-size: 9px;
+}
+
+body.deck-off .ops-canvas {
+  height: 26px;
+}
+
+body.deck-off .ops-side {
+  display: none;
+}
+
+.ops-cell {
+  min-width: 0;
+  min-height: 120px;
+  padding: 4px 6px 2px;
+  background: #0f1824;
+  border: 1px solid #1c2a3b;
+  border-radius: 5px;
+}
+
+.ops-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  height: 15px;
+  color: #8fa5bd;
+  font-size: 11px;
+}
+
+.ops-head b {
+  margin-left: auto;
+  color: #cfe0f2;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ops-canvas {
+  display: block;
+  width: 100%;
+  height: 104px;
+  background: #0a121b;
+  border-radius: 3px;
+}
+
+.ops-equity {
+  height: 54px;
+}
+
+.ops-side {
+  overflow: hidden;
+}
+
+.ops-summary {
+  margin-top: 3px;
+  font-size: 10px;
+  line-height: 1.55;
+  color: #93a7bd;
+}
+
+.ops-summary .rs-row {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.ops-summary .rs-row > span {
+  color: #6f849c;
+}
+
+.ops-summary .rs-row > b {
+  color: #dbe9f7;
+  font-family: Consolas, monospace;
+  font-weight: 500;
+}
+
+.ops-summary .pos {
+  color: #7fdcb0 !important;
+}
+
+.ops-summary .neg {
+  color: #ff9c9c !important;
+}
+
+/* 口径行：明确这是「实时未完成」还是「落盘完整回测」，避免看起来像两套结果 */
+.ops-summary .rs-caliber {
+  margin-bottom: 2px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-size: 9px;
+  line-height: 1.5;
+  white-space: normal;
+  word-break: break-all;
+  border: 1px solid #2b3b52;
+}
+
+.ops-summary .rs-caliber.live {
+  color: #ffd08a;
+  background: #2a2110;
+  border-color: #5a4520;
+}
+
+.ops-summary .rs-caliber.done {
+  color: #7fdcb0;
+  background: #0e241c;
+  border-color: #1f5140;
+}
+
+.ops-jobs {
+  margin-top: 2px;
+  font-size: 10px;
+}
+
+.job {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.job > span {
+  color: #6f849c;
+}
+
+.job > b {
+  color: #cfe0f2;
+  font-weight: 500;
+}
+
+.job.ok > b {
+  color: #7fdcb0;
+}
+
+.job.failed > b {
+  color: #ff9c9c;
+}
+
+.job.running > b {
+  color: #ffca62;
+}
+
+.job em {
+  color: #7f93a9;
+  font-style: normal;
+  font-family: Consolas, monospace;
+}
+
+.job em.neg {
+  color: #ff9c9c;
+}
+
+.ops-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.ops-bar button {
+  padding: 3px 9px;
+  font-size: 11px;
+}
+
+.ops-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #7f90a6;
+  font-size: 11px;
+}
+
+.ops-field input,
+.ops-field select,
+.ops-form input,
+#design-json {
+  padding: 2px 5px;
+  background: #131d2a;
+  color: #d8e5f5;
+  border: 1px solid #2b3b52;
+  border-radius: 3px;
+  font-family: Consolas, monospace;
+  font-size: 11px;
+}
+
+.ops-field input[type="number"] {
+  width: 52px;
+}
+
+#opt-start,
+#opt-end {
+  width: 84px;
+}
+
+#dsl-select {
+  min-width: 132px;
+}
+
+/* ---- 导入/设计抽屉 ---- */
+
+.ops-drawer {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  z-index: 40;
+  width: 460px;
+  max-width: calc(100% - 20px);
+  max-height: calc(100vh - 80px);
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px;
+  background: #0d1622;
+  border: 1px solid #2b3b52;
+  border-radius: 6px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+.ops-drawer.hidden {
+  display: none;
+}
+
+.ops-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  color: #cfe0f2;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ops-drawer-head button {
+  padding: 2px 8px;
+  font-size: 11px;
+}
+
+.ops-form {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 5px;
+}
+
+.ops-form label {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  align-items: center;
+  gap: 6px;
+  color: #8fa5bd;
+  font-size: 11px;
+}
+
+.ops-drawer-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.ops-result {
+  flex: 1;
+  color: #9fb6cd;
+  font-size: 11px;
+  white-space: normal;
+  word-break: break-all;
+}
+
+#design-json {
+  min-height: 160px;
+  resize: vertical;
+  line-height: 1.45;
+  font-size: 10px;
+}
+
+/* ---- 设计视图：点击式编排（增删统一体 / 连线） ---- */
+
+.dz-bar {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.dz-bar input,
+.dz-bar select {
+  min-width: 0;
+  flex: 1;
+  padding: 2px 5px;
+  background: #131d2a;
+  color: #d8e5f5;
+  border: 1px solid #2b3b52;
+  border-radius: 3px;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+}
+
+.dz-bar button {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  font-size: 10px;
+}
+
+.dz-tree {
+  max-height: 150px;
+  overflow: auto;
+  margin-bottom: 5px;
+  border: 1px solid #223044;
+  border-radius: 4px;
+  background: #0b131d;
+}
+
+.dz-row {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 1px 5px;
+  font-size: 10px;
+  border-bottom: 1px dashed #1b2634;
+}
+
+.dz-row b {
+  color: #cfe0f2;
+  font-weight: 500;
+  font-family: Consolas, monospace;
+}
+
+.dz-row em {
+  color: #6f849c;
+  font-style: normal;
+}
+
+.dz-row span {
+  flex: 1;
+  min-width: 0;
+  color: #8fa5bd;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dz-row.link {
+  background: #101d2b;
+}
+
+.dz-row .dz-del {
+  flex: 0 0 auto;
+  padding: 0 6px;
+  font-size: 9px;
+  color: #ff9c9c;
+  background: transparent;
+  border: 1px solid #4a2b2b;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.dz-row .dz-del:hover {
+  background: #3a1c1c;
+}
+
+/* ---- 卡片三分布 ---- */
+
+.card-viz {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 2px 0 1px;
+  border-top: 1px dashed #223044;
+  border-bottom: 1px dashed #223044;
+}
+
+.cv {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cv-k {
+  flex: 0 0 22px;
+  color: #6f849c;
+  font-size: 9px;
+}
+
+.cv-c {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  background: #0b131d;
+  border-radius: 2px;
+  cursor: crosshair;
+}
+
+/* ---- 折叠面板：摘要行保留关键数值与微型动效 ---- */
+
+.mini-spark {
+  margin-left: auto;
+  width: 58px;
+  height: 12px;
+  opacity: 0.9;
+}
+
+details.panel[open] > summary .mini-spark {
+  display: none;
+}
+
+details.panel:not([open]) > summary {
+  position: relative;
+}
+
+details.panel:not([open]) > summary .panel-title::after {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 7px;
+  border-radius: 50%;
+  background: hsl(196 85% 62%);
+  box-shadow: 0 0 6px hsl(196 85% 62% / 0.8);
+  animation: panelPulse 1.6s ease-in-out infinite;
+  vertical-align: middle;
+}
+
+@keyframes panelPulse {
+  0%, 100% { transform: scale(0.7); opacity: 0.4; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+
+/* ---- 演示模式：隐藏文字，只留动画 ---- */
+
+body.present #sidebar,
+body.present #logbar,
+body.present .card-id,
+body.present .card-badges,
+body.present .flow,
+body.present .card-foot,
+body.present .card-stats,
+body.present .card-kids,
+body.present .ops-summary,
+body.present .ops-jobs,
+body.present .ops-bar,
+body.present .ops-head {
+  display: none;
+}
+
+body.present .ops-cell {
+  min-height: 112px;
+}
+
+body.present .card {
+  min-height: 96px;
+}
+
+/* ---- 单一界面 · 模式状态机（run/design/debug/replay/simulate/present） ---- */
+
+.modes {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid #22364c;
+  border-radius: 7px;
+  background: #0b1119;
+}
+
+.modes button {
+  padding: 3px 9px;
+  font-size: 11px;
+  color: #8ea2bb;
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.modes button:hover {
+  color: #d7e6f7;
+  background: #142234;
+}
+
+.modes button.on {
+  color: #071018;
+  background: linear-gradient(180deg, #46e0c1, #24b99e);
+  font-weight: 600;
+  box-shadow: 0 0 12px rgba(70, 224, 193, 0.35);
+}
+
+/* 仿真专属控件：切模式才出现，不复制工具栏 */
+.sim-only {
+  display: none;
+}
+
+body.mode-simulate .sim-only {
+  display: inline-flex;
+}
+
+/* 回放时间轴：与运行/仿真共用同一套画布/面板/卡片 */
+.ops-replay {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 5px 8px;
+  border: 1px solid #24384f;
+  border-radius: 7px;
+  background: #0b1220;
+}
+
+.ops-replay.hidden {
+  display: none;
+}
+
+.ops-replay .rp-k {
+  color: #6fd7ff;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+}
+
+#replay-range {
+  flex: 1 1 auto;
+  min-width: 160px;
+  accent-color: #46e0c1;
+  cursor: pointer;
+}
+
+#replay-label {
+  color: #b9cbe0;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+body.mode-replay #ops-deck {
+  border-bottom-color: #2f5f74;
+  box-shadow: inset 0 0 0 1px rgba(111, 215, 255, 0.16);
+}
+
+body.mode-replay .ops-cell,
+body.mode-replay .card {
+  outline: 1px solid rgba(111, 215, 255, 0.18);
+}
+
+body.mode-design .card {
+  outline: 1px dashed rgba(255, 196, 92, 0.45);
+}
+
+body.mode-debug #sidebar .panel {
+  border-color: #2c4c66;
+}
+
+body.present .ops-replay,
+body.present .ops-field,
+body.present .ops-jobs {
+  display: none;
+}
+
+/* 折叠/展示时动画仍然可见：卡片三分布画布禁止被文字隐藏规则波及 */
+body.present .card canvas,
+body.present .card-viz,
+body.present .ops-canvas {
+  display: block;
+}
+
+body.present .cv-k {
+  display: none;
+}
+
+body.present .brand {
+  color: #9fb6cd;
+}
+
+/* ===================== S23 双进程分区 / 失败隔离 ===================== */
+
+/* 跨进程连线：琥珀色点线（CSS 规则覆盖 SVG 描边呈现属性） */
+.link.link-xproc {
+  stroke: #d29922;
+}
+
+/* 跨进程断点标记 ══╳══（SVG 文本，随连线中点定位） */
+.link-xproc-mark {
+  fill: #d29922;
+  font-family: Consolas, "Cascadia Mono", monospace;
+  font-size: 11px;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* 订阅表跨进程流徽标（sem 系列同款轮廓） */
+.sem.sem-xproc {
+  border-color: #7a5c1e;
+  color: #e8b75a;
+  background: rgba(210, 153, 34, 0.14);
+}
+
+/* 事件行跨进程投递徽标 */
+.ev-xproc {
+  display: inline-block;
+  padding: 0 4px;
+  border: 1px solid #7a5c1e;
+  border-radius: 8px;
+  color: #e8b75a;
+  background: rgba(210, 153, 34, 0.14);
+  font-size: 9px;
+  line-height: 13px;
+  white-space: nowrap;
+}
+
+/* 卡片进程分区徽标（graph.cards[].partition：proc_a/proc_b） */
+.card-part {
+  margin-top: 1px;
+  color: #8fa3ba;
+  font-size: 9px;
+  opacity: 0.8;
+}
+
+/* 故障隔离卡：红框脉冲（节奏同池告警，body.paused 时由全局规则冻结） */
+.card.card-failed {
+  border-color: #c0392b;
+  border-left-color: #c0392b;
+  animation: card-failed-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes card-failed-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 6px rgba(192, 57, 43, 0.35);
+  }
+
+  50% {
+    box-shadow: 0 0 14px rgba(192, 57, 43, 0.7);
+  }
+}
+
+/* 失败隔离面板行（telemetry.health：status/failures/last_error/last_ms） */
+.hl-row {
+  padding: 4px 2px;
+  border-bottom: 1px dashed #182231;
+}
+
+.hl-id {
+  color: #a9c7e8;
+  word-break: break-all;
+  font-size: 11px;
+}
+
+.hl-row.hl-bad .hl-id {
+  color: #e88a8a;
+}
+
+.hl-status {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 5px;
+  border: 1px solid #2c3b4e;
+  border-radius: 8px;
+  font-size: 9px;
+  line-height: 14px;
+  color: #8fa3ba;
+  vertical-align: baseline;
+}
+
+.hl-status.hl-healthy {
+  border-color: #2f7a5b;
+  color: #7fe0b0;
+  background: rgba(47, 122, 91, 0.14);
+}
+
+.hl-status.hl-failed {
+  border-color: #b07f22;
+  color: #ffca62;
+  background: rgba(176, 127, 34, 0.14);
+}
+
+.hl-status.hl-quarantined {
+  border-color: #c0392b;
+  color: #ff9d94;
+  background: rgba(192, 57, 43, 0.14);
+}
+
+.hl-fail {
+  display: inline-block;
+  margin-left: 6px;
+  color: #5f748b;
+  font-size: 10px;
+}
+
+.hl-err {
+  margin-top: 2px;
+  color: #e88a8a;
+  font-size: 10px;
+  word-break: break-all;
+}
+
+/* ============================================================
+   S24 风控审计链：列头徽章 / 链节点标签 / 卡片闪红 / 红粒子 / 审计抽屉
+   ============================================================ */
+
+/* 绩效列头拦截徽章：红色胶囊（计数由 renderAudit 每帧刷新，0 隐藏） */
+.col-audit-badge {
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  margin-left: 4px;
+  border-radius: 8px;
+  background: #c0392b;
+  color: #ffffff;
+  font-family: Consolas, monospace;
+  font-size: 9px;
+  line-height: 16px;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 0 7px rgba(220, 60, 60, 0.65);
+  animation: pool-pulse 1.1s ease-in-out infinite;
+}
+
+.col-audit-badge.hidden {
+  display: none;
+}
+
+/* EventTracer 审计链节点标签（①订单/②规则命中/②风控通过/③拦截/④告警） */
+.ev-chain {
+  margin-left: 5px;
+  padding: 0 4px;
+  border: 1px solid #7a2c26;
+  border-radius: 7px;
+  background: rgba(192, 57, 43, 0.16);
+  color: #ff9d94;
+  font-size: 9px;
+  line-height: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ev-chain:hover {
+  border-color: #c0392b;
+  color: #ffc4be;
+}
+
+/* 拦截瞬间风控闸门卡闪红：3 次有限脉冲后由 JS 摘除（不常驻） */
+.card.card-audit-flash {
+  animation: card-audit-flash 0.5s ease-in-out 3;
+}
+
+@keyframes card-audit-flash {
+  0%,
+  100% {
+    box-shadow: 0 0 6px rgba(192, 57, 43, 0.3);
+    border-color: #c0392b;
+  }
+
+  50% {
+    box-shadow: 0 0 16px rgba(192, 57, 43, 0.85);
+    background: rgba(192, 57, 43, 0.18);
+  }
+}
+
+/* 拦截红粒子（风控卡 → 绩效列头徽章；audit-flight 覆盖层由 drawParticles 推进） */
+.audit-flight .audit-particle {
+  fill: #e5534b;
+  stroke: rgba(229, 83, 75, 0.35);
+  stroke-width: 3;
+}
+
+/* 审计抽屉：三维筛选行（订单/规则/时间，客户端过滤缓存遥测） */
+#audit-panel .audit-filters {
+  margin: 2px 0 6px;
+  grid-template-columns: 1fr 1fr;
+}
+
+#audit-panel .audit-filters label:last-child {
+  grid-column: 1 / -1;
+}
+
+#audit-panel .audit-filters input {
+  min-width: 0;
+}
+
+/* 审计记录表：节点①-④ / 时间 / kind / 实体 / 规则 / 产出体（行点击双向定位） */
+.audit-records {
+  flex: 1;
+  overflow: auto;
+  padding: 2px 4px;
+}
+
+.audit-row {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto auto auto;
+  gap: 6px;
+  align-items: baseline;
+  padding: 4px 2px;
+  border-bottom: 1px dashed #182231;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.audit-row:hover {
+  background: rgba(47, 122, 179, 0.12);
+}
+
+.audit-node {
+  padding: 0 4px;
+  border-radius: 7px;
+  font-size: 9px;
+  line-height: 13px;
+  white-space: nowrap;
+}
+
+.audit-node.n1 {
+  border: 1px solid #2c5f8a;
+  color: #7fc0ff;
+  background: rgba(44, 95, 138, 0.18);
+}
+
+.audit-node.n2 {
+  border: 1px solid #7a5c1e;
+  color: #e8b75a;
+  background: rgba(176, 127, 34, 0.16);
+}
+
+.audit-node.n3 {
+  border: 1px solid #7a2c26;
+  color: #ff9d94;
+  background: rgba(192, 57, 43, 0.18);
+}
+
+.audit-node.n4 {
+  border: 1px solid #5b2f7a;
+  color: #d9a8ff;
+  background: rgba(122, 47, 138, 0.16);
+}
+
+.audit-ts {
+  color: #4e6178;
+}
+
+.audit-kind {
+  color: #a9c7e8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.audit-entity {
+  color: #9fbfd6;
+}
+
+.audit-rule {
+  color: #8fa3ba;
+}
+
+.audit-body {
+  color: #5f748b;
+}
+
+/* ---------- 任务 17 缺口 15（S4）：引擎抽象框 / 卡片顶部签名 / 调用箭头闪烁 ---------- */
+
+.card-sig {
+  display: inline-block;
+  margin: 3px 8px 0;
+  padding: 1px 6px;
+  font-size: 10px;
+  line-height: 14px;
+  letter-spacing: 0.02em;
+  color: rgba(150, 190, 255, 0.92);
+  background: rgba(20, 34, 56, 0.55);
+  border: 1px solid rgba(110, 150, 220, 0.35);
+  border-radius: 4px;
+}
+
+#links .ebox {
+  fill: rgba(16, 26, 43, 0.92);
+  stroke: rgba(130, 175, 255, 0.6);
+  stroke-width: 1.2;
+}
+
+#links .ebox-label {
+  fill: rgba(170, 200, 255, 0.95);
+  font-size: 11px;
+}
+
+#links .ebox-sub {
+  fill: rgba(140, 170, 220, 0.85);
+  font-size: 10px;
+}
+
+#links path.ecall {
+  stroke: rgba(130, 175, 255, 0.38);
+  stroke-width: 1.1;
+}
+
+/* 迭代推进闪烁：renderTopbar 检出迭代变化后给 #links 加 flash 类，620ms 后移除 */
+
+#links.flash path.ecall {
+  animation: ecall-pulse 0.6s ease-out;
+}
+
+#links.flash .ebox {
+  animation: ebox-pulse 0.6s ease-out;
+}
+
+@keyframes ecall-pulse {
+  0% {
+    stroke: rgba(180, 215, 255, 0.95);
+    stroke-width: 2.2;
+  }
+
+  100% {
+    stroke: rgba(130, 175, 255, 0.38);
+    stroke-width: 1.1;
+  }
+}
+
+@keyframes ebox-pulse {
+  0% {
+    stroke: rgba(190, 220, 255, 1);
+  }
+
+  100% {
+    stroke: rgba(130, 175, 255, 0.6);
+  }
+}
+
+/* 任务 17 缺口 1：卡片六槽摘要区＋SixSlotViewer 面板（业务 S2 2×3 网格、槽名+摘要+字节；S2/VU-02 同源） */
+.card-slots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  margin: 2px 0 4px;
+  font-size: 9px;
+  line-height: 1.25;
+}
+.cs-cell {
+  display: flex;
+  justify-content: space-between;
+  gap: 3px;
+  padding: 1px 3px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+  color: #9aa4b2;
+}
+.cs-cell b {
+  color: #d5dce4;
+  font-weight: 600;
+}
+.cs-empty {
+  opacity: 0.55;
+}
+.ss-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  margin: 4px 0;
+}
+.ss-cell {
+  padding: 4px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.ss-name {
+  font-size: 10px;
+  color: #d5dce4;
+  font-weight: 600;
+}
+.ss-sum {
+  font-size: 9px;
+  color: #9aa4b2;
+  margin: 2px 0;
+  word-break: break-all;
+}
+.ss-bytes {
+  font-size: 9px;
+  color: #6b7480;
+}
+.ss-empty .ss-sum {
+  font-style: italic;
+}
+.ss-entries {
+  margin-top: 3px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+}
+.ss-entry {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 9px;
+  color: #9aa4b2;
+}
+.ss-entry span {
+  color: #d5dce4;
+}
+.ss-entry b {
+  flex: 1;
+  text-align: left;
+  font-weight: 400;
+  word-break: break-all;
+}
+.ss-entry i {
+  font-style: normal;
+  color: #6b7480;
+}
+.ss-unclassified {
+  margin-top: 4px;
+  font-size: 9px;
+  color: #9aa4b2;
+}
+
+/* 任务 17 缺口 3（F 类/② VU-14/15/16/③ F1-F3）：FunctionTracer——
+   fn 调用窗口内 formulas.* 调用全字段；族别/函数名筛选 */
+.ft-hint {
+  font-size: 9px;
+  color: #9aa4b2;
+  margin-bottom: 4px;
+}
+.ft-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.ft-filters input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 3px 6px;
+  font-size: 10px;
+  color: #d5dce4;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 3px;
+  outline: none;
+}
+.ft-filters input:focus {
+  border-color: #4f9cf9;
+}
+.ft-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ft-row {
+  padding: 5px 6px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 4px;
+}
+.ft-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 10px;
+}
+.ft-family {
+  flex-shrink: 0;
+  min-width: 14px;
+  text-align: center;
+  padding: 1px 4px;
+  font-size: 9px;
+  border-radius: 3px;
+  background: rgba(79, 156, 249, 0.18);
+  color: #7fb7f7;
+}
+.ft-family.fam-A { background: rgba(79, 156, 249, 0.18); color: #7fb7f7; }
+.ft-family.fam-B { background: rgba(96, 211, 148, 0.16); color: #6fd394; }
+.ft-family.fam-C { background: rgba(246, 185, 59, 0.16); color: #e8b04b; }
+.ft-family.fam-D { background: rgba(224, 122, 179, 0.16); color: #d87ab3; }
+.ft-name {
+  flex: 1;
+  min-width: 0;
+  word-break: break-all;
+  font-family: ui-monospace, Consolas, monospace;
+}
+.ft-head b {
+  flex-shrink: 0;
+  font-weight: 600;
+  color: #d5dce4;
+}
+.ft-head i {
+  flex-shrink: 0;
+  font-style: normal;
+  font-size: 9px;
+  color: #6b7480;
+}
+.ft-snap {
+  margin-top: 3px;
+  font-size: 9px;
+  line-height: 1.5;
+  color: #9aa4b2;
+  word-break: break-all;
+}
+.ft-snap span {
+  color: #7fb7f7;
+}
+.ft-snap b {
+  font-weight: 400;
+  color: #d5dce4;
+}
+.ft-snap i {
+  font-style: normal;
+  color: #6b7480;
+}
+.ft-count {
+  margin-top: 5px;
+  font-size: 9px;
+  color: #6b7480;
+}
+
+/* ---------- 任务 17 缺口 6（S3/VU-03）：卡片五段流程区 / BodyInspector 五段逐段追踪 ---------- */
+
+.card-five {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  margin: 3px 6px 0;
+  font-size: 9px;
+  line-height: 13px;
+}
+
+.cf-cell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 4px;
+  border: 1px solid rgba(90, 120, 160, 0.35);
+  border-radius: 3px;
+  background: rgba(14, 22, 37, 0.6);
+  color: #8ba3c2;
+  overflow: hidden;
+}
+
+.cf-cell b {
+  font-weight: 400;
+  color: #b7cadf;
+  max-width: 76px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cf-k,
+.cf-arrow {
+  font-style: normal;
+}
+
+.cf-k {
+  color: #6d86a5;
+}
+
+.cf-arrow {
+  color: rgba(110, 140, 180, 0.7);
+}
+
+.cf-cell.cf-none {
+  opacity: 0.55;
+}
+
+/* 当前段（该体最近调用迭代 % 5）高亮＋粒子流——段边界无引擎通道，高亮随迭代推进作节拍 */
+.cf-cell.cf-on {
+  border-color: rgba(150, 195, 255, 0.8);
+  color: #d6e6ff;
+  background: rgba(28, 48, 80, 0.75);
+}
+
+.cf-cell.cf-on b {
+  color: #eaf3ff;
+}
+
+.cf-flow {
+  position: absolute;
+  left: -6px;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: rgba(190, 220, 255, 0.95);
+  box-shadow: 0 0 4px rgba(160, 200, 255, 0.9);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cf-cell.cf-on .cf-flow {
+  animation: cf-particle 1.2s linear infinite;
+}
+
+@keyframes cf-particle {
+  0% {
+    left: -4px;
+    opacity: 0;
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  85% {
+    opacity: 1;
+  }
+
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+/* 迭代推进→五段区闪烁（renderColumns 检出 five.receive.iteration 变化，复用缺口 15 flash 模式） */
+.card-five.flash .cf-cell.cf-on {
+  animation: cf-pulse 0.62s ease-out;
+}
+
+@keyframes cf-pulse {
+  0% {
+    background: rgba(120, 170, 255, 0.55);
+    box-shadow: 0 0 10px rgba(120, 170, 255, 0.6);
+  }
+
+  100% {
+    background: rgba(28, 48, 80, 0.75);
+    box-shadow: none;
+  }
+}
+
+/* BodyInspector 五段逐段追踪：段名窄列＋数据列换行 */
+.ins-table.ins-five td:first-child {
+  width: 3em;
+  color: #6d86a5;
+}
+
+.ins-table.ins-five td {
+  white-space: normal;
+  word-break: break-word;
+}
+
+/* ---------- 任务 17 缺口 5（⑤ 17 代表行/② VU-13）：算段函数标签 [A]-[D] ---------- */
+/* 本卡调用集族形态着色（fnTagsHTML）：卡片算段格/追踪算段行/族形态行共用；
+   色板与 FunctionTracer 族签 .ft-family.fam-A..D 同源（同色不同衬）。 */
+.cf-tags {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: 4px;
+  vertical-align: 1px;
+}
+
+.cf-tag {
+  display: inline-block;
+  padding: 0 3px;
+  border-radius: 3px;
+  border: 1px solid;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 13px;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+.cf-tag.fam-A {
+  color: #7fb7f7;
+  border-color: rgba(79, 156, 249, 0.55);
+  background: rgba(79, 156, 249, 0.14);
+}
+
+.cf-tag.fam-B {
+  color: #6fd394;
+  border-color: rgba(96, 211, 148, 0.55);
+  background: rgba(96, 211, 148, 0.12);
+}
+
+.cf-tag.fam-C {
+  color: #e8b04b;
+  border-color: rgba(246, 185, 59, 0.55);
+  background: rgba(246, 185, 59, 0.12);
+}
+
+.cf-tag.fam-D {
+  color: #d87ab3;
+  border-color: rgba(224, 122, 179, 0.55);
+  background: rgba(224, 122, 179, 0.12);
+}
+
+/* FunctionTracer 行头体归因标签（缺口 5 调用栈归因：体 N/体 —） */
+.ft-bodies {
+  margin-left: 6px;
+  padding: 0 4px;
+  border-radius: 3px;
+  font-size: 9px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #9aa4b2;
+  white-space: nowrap;
+}
+
+.ft-bodies.none {
+  opacity: 0.55;
+}
+
+/* 任务 18 单元 1（③ U2/U3/U4）：六槽格点击展开＋最近 10 次变更记录 */
+.ss-cell[data-slot] {
+  cursor: pointer;
+}
+.ss-cell[data-slot]:hover {
+  border-color: #4a90d9;
+}
+.ss-cell.ss-open {
+  outline: 2px solid #4a90d9;
+  outline-offset: 1px;
+}
+.ss-expand {
+  margin-top: 8px;
+  padding: 8px;
+  border: 1px dashed #3d4a5c;
+  border-radius: 6px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+.sl-row {
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.sl-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 11px;
+  color: #9fb0c3;
+}
+.sl-head b {
+  color: #dce6f2;
+}
+.sl-ts {
+  font-variant-numeric: tabular-nums;
+}
+.sl-src .sl-prims,
+.sl-prims,
+.sl-kinds {
+  font-size: 11px;
+}
+.sl-diff {
+  margin-top: 3px;
+  font-size: 11px;
+}
+.sl-diff i {
+  color: #8a97a8;
+  font-style: normal;
+  text-decoration: line-through;
+}
+.sl-diff b {
+  color: #b8e6c9;
+}
+.sl-diff em {
+  margin-left: 8px;
+  color: #7d8b9c;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.sl-keys {
+  margin-top: 3px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sl-key {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: rgba(74, 144, 217, 0.14);
+  color: #a9c7e8;
+}
+.sl-key.sl-op-增 {
+  background: rgba(107, 201, 133, 0.18);
+  color: #9fd8b0;
+}
+.sl-key.sl-op-删 {
+  background: rgba(224, 106, 106, 0.16);
+  color: #e8a9a9;
+}
+.sl-key.sl-op-改 {
+  background: rgba(230, 178, 76, 0.16);
+  color: #e6c68c;
+}
+
+/* 任务 18 单元 3（①S14/S15、③U4/业务7）：L 环形缓冲格子＋V 横截面网格＋权重饼图 */
+.ss-ring {
+  margin: 4px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.ss-sq {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: rgba(74, 144, 217, 0.4);
+}
+.ss-sq.last {
+  background: #6bc985;
+  outline: 1px solid rgba(255, 255, 255, 0.4);
+}
+.ss-vhead {
+  margin: 4px 0 2px;
+  font-size: 10px;
+  color: #8fa0b5;
+}
+.ss-vgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+  gap: 4px;
+  margin: 2px 0;
+}
+.ss-vcell {
+  font-size: 10px;
+  padding: 2px 5px;
+  border: 1px solid #2e3a4c;
+  border-radius: 4px;
+  background: rgba(74, 144, 217, 0.08);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ss-vcell em {
+  font-style: normal;
+  margin-right: 4px;
+  color: #7d8b9c;
+}
+.ss-vcell b {
+  color: #b8e6c9;
+  font-variant-numeric: tabular-nums;
+}
+.ss-pie-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 2px;
+}
+.ss-pie {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  flex: none;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+}
+.ss-pie-legend {
+  font-size: 10px;
+  line-height: 1.5;
+}
+.ss-pie-legend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  margin-right: 4px;
+}
+.ss-pie-legend b {
+  color: #b8e6c9;
+  font-variant-numeric: tabular-nums;
+}
+.ss-pie-note {
+  font-size: 10px;
+  color: #8fa0b5;
+}
+
+/* 任务 18 单元 2（①S2/S8、②VU-08）：槽间跳转导航＋B 槽绑定表/预展开跳转表＋路 段命中条目 */
+.ss-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.ss-nav b {
+  font-size: 12px;
+  color: #dce6f2;
+}
+.ss-nav button {
+  font-size: 11px;
+  padding: 2px 8px;
+  background: rgba(74, 144, 217, 0.14);
+  border: 1px solid #2e3a4c;
+  border-radius: 4px;
+  color: #a9c7e8;
+  cursor: pointer;
+}
+.ss-nav button:hover {
+  border-color: #4a90d9;
+}
+.ss-bind {
+  margin: 6px 0;
+  padding: 6px 8px;
+  border: 1px dashed #3d4a5c;
+  border-radius: 6px;
+  font-size: 11px;
+  color: #9fb0c3;
+}
+.ss-bind em {
+  font-style: normal;
+  color: #7fa8d9;
+  display: block;
+  margin-bottom: 4px;
+}
+.ss-jump-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11px;
+  padding: 2px 0;
+  color: #9fb0c3;
+}
+.ss-jump-row b {
+  color: #dce6f2;
+}
+.ss-jump-sub {
+  color: #7d8b9c;
+}
+.ss-jump-route {
+  color: #8fc79f;
+  font-variant-numeric: tabular-nums;
+}
+.rt-entry {
+  color: #7d8b9c;
+  font-size: 11px;
+}
+
+/* 任务 18 单元 4（VU-14/15/16/17、F4/F6/F7/F8）：交叉验证/排名变化/形态 D/加速层 */
+.ft-block {
+  margin: 10px 0 4px;
+  padding: 6px 8px;
+  border: 1px dashed #3d4a5c;
+  border-radius: 6px;
+}
+
+.ft-block-title {
+  color: #dce6f2;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.xv-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: baseline;
+  font-size: 11px;
+  color: #9fb0c3;
+  padding: 2px 0;
+  border-bottom: 1px solid rgba(61, 74, 92, 0.4);
+}
+
+.xv-row b { color: #dce6f2; }
+.xv-row.bad { color: #d98880; }
+.xv-tol { color: #7d8b9c; }
+.xv-pass { color: #8fc79f; }
+.xv-row.bad .xv-pass { color: #d98880; }
+.xv-all.ok { color: #8fc79f; font-weight: 600; }
+.xv-all.bad { color: #d98880; font-weight: 600; }
+.xv-row i { color: #7d8b9c; font-style: normal; }
+
+.rk-row {
+  font-size: 11px;
+  color: #9fb0c3;
+  padding: 2px 0;
+}
+.rk-row b { color: #dce6f2; }
+.rk-keys { margin-left: 6px; }
+.rk-key {
+  display: inline-block;
+  margin-right: 8px;
+  color: #8fc79f;
+  font-variant-numeric: tabular-nums;
+}
+
+.fd-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: baseline;
+  font-size: 11px;
+  color: #9fb0c3;
+  padding: 2px 0;
+  border-bottom: 1px solid rgba(61, 74, 92, 0.4);
+}
+.fd-row b { color: #dce6f2; }
+.fd-ok { color: #8fc79f; }
+.fd-degraded { color: #e0a96d; font-weight: 600; }
+.fd-row i { color: #7d8b9c; font-style: normal; }
+.ft-note { color: #7d8b9c; font-size: 11px; margin-top: 4px; }
+
+.al-layer {
+  font-size: 11px;
+  color: #9fb0c3;
+  padding: 3px 0;
+}
+.al-layer b { color: #dce6f2; }
+.al-layer span { margin-left: 8px; color: #7d8b9c; }
+.al-ev { color: #6f7d8d; font-size: 10.5px; margin: 1px 0 3px 12px; }
+
+.al-check {
+  font-size: 11px;
+  padding: 2px 0 2px 12px;
+  border-left: 2px solid #3d4a5c;
+  margin: 3px 0;
+  color: #9fb0c3;
+}
+.al-check b { color: #dce6f2; }
+.al-check span { margin-left: 6px; }
+.al-check i { display: block; color: #6f7d8d; font-style: normal; font-size: 10.5px; }
+.al-check.ok { border-left-color: #4a7c59; }
+.al-check.half { border-left-color: #b08d57; }
+.al-check.bad { border-left-color: #8a4a4a; }
+
+#accel-badge {
+  position: fixed;
+  right: 10px;
+  bottom: 10px;
+  z-index: 60;
+  background: rgba(22, 28, 36, 0.92);
+  border: 1px solid #2e3a4c;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 11px;
+  color: #a9c7e8;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+#accel-badge:hover { border-color: #4a90d9; }
+
+/* 任务 18 单元 5（①S5/②VU-05）：算段原语图标序列＋原语调用标签页＋槽变更高亮 */
+.prims {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+.prim-chip {
+  font-style: normal;
+  font-size: 9.5px;
+  line-height: 1;
+  padding: 1px 3px;
+  border-radius: 3px;
+  border: 1px solid #3d4a5c;
+  color: #9fb0c3;
+  background: rgba(30, 38, 50, 0.8);
+  font-variant-numeric: tabular-nums;
+}
+.prim-chip.p-state { color: #8fc79f; border-color: #3d5c46; }
+.prim-chip.p-stat { color: #a9c7e8; border-color: #3d5470; }
+.prim-chip.p-timer { color: #e0c96d; border-color: #5c5530; }
+.prim-chip.p-emit { color: #d9a0c8; border-color: #5c3d55; }
+.prim-chip.p-child { color: #c8b48f; border-color: #554a30; }
+
+.pc-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 11px;
+  color: #9fb0c3;
+  padding: 2px 0;
+  border-bottom: 1px solid rgba(61, 74, 92, 0.4);
+}
+.pc-row b { color: #dce6f2; }
+.pc-params { color: #8fc79f; max-width: 34%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pc-slot { color: #7d8b9c; }
+.pc-ms { color: #dce6f2; font-variant-numeric: tabular-nums; }
+.pc-row i { color: #6f7d8d; font-style: normal; }
+
+/* 槽变更高亮（L 槽变更高亮/S 槽累加高亮——S5 viz L267-271） */
+.cs-cell.slot-flash {
+  animation: slotflash 620ms ease-out 1;
+}
+@keyframes slotflash {
+  0% { box-shadow: 0 0 0 0 rgba(168, 216, 185, 0.9); background: rgba(168, 216, 185, 0.35); }
+  60% { background: rgba(168, 216, 185, 0.18); }
+  100% { box-shadow: 0 0 0 6px rgba(168, 216, 185, 0); background: transparent; }
+}
+
+
+

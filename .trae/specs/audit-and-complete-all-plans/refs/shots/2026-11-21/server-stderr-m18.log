@@ -1,0 +1,88 @@
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60000)
+Traceback (most recent call last):
+  File "F:\Downloads\allsystem\unifiedsystem\run.py", line 1741, in _dispatch
+    self._api(method, path)
+  File "F:\Downloads\allsystem\unifiedsystem\run.py", line 1778, in _api
+    self._json(200, system.telemetry())
+  File "F:\Downloads\allsystem\unifiedsystem\run.py", line 2067, in _json
+    self._send_bytes(code, body, "application/json; charset=utf-8")
+  File "F:\Downloads\allsystem\unifiedsystem\run.py", line 2076, in _send_bytes
+    self.wfile.write(body)
+  File "D:\Python\Lib\socketserver.py", line 834, in write
+    self._sock.sendall(b)
+ConnectionAbortedError: [WinError 10053] 你的主机中的软件中止了一个已建立的连接。
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Python\Lib\socketserver.py", line 691, in process_request_thread
+    self.finish_request(request, client_address)
+  File "D:\Python\Lib\socketserver.py", line 361, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "D:\Python\Lib\socketserver.py", line 755, in __init__
+    self.handle()
+  File "D:\Python\Lib\http\server.py", line 438, in handle
+    self.handle_one_request()
+  File "D:\Python\Lib\http\server.py", line 424, in handle_one_request
+    method()
+  File "F:\Downloads\allsystem\unifiedsystem\run.py", line 1732, in do_GET
+    self._dispatch("GET")
+  File "F:\Downloads\allsystem\unifiedsystem\run.py", line 1747, in _dispatch
+    self._json(500, {"error": "%s: %s" % (type(exc).__name__, exc)})
+  File "F:\Downloads\allsystem\unifiedsystem\run.py", line 2067, in _json
+    self._send_bytes(code, body, "application/json; charset=utf-8")
+  File "F:\Downloads\allsystem\unifiedsystem\run.py", line 2074, in _send_bytes
+    self.end_headers()
+  File "D:\Python\Lib\http\server.py", line 538, in end_headers
+    self.flush_headers()
+  File "D:\Python\Lib\http\server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "D:\Python\Lib\socketserver.py", line 834, in write
+    self._sock.sendall(b)
+ConnectionAbortedError: [WinError 10053] 你的主机中的软件中止了一个已建立的连接。
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60001)
+Traceback (most recent call last):
+  File "F:\Downloads\allsystem\unifiedsystem\run.py", line 1741, in _dispatch
+    self._api(method, path)
+  File "F:\Downloads\allsystem\unifiedsystem\run.py", line 1752, in _api
+    self._json(200, system.graph())
+  File "F:\Downloads\allsystem\unifiedsystem\run.py", line 2067, in _json
+    self._send_bytes(code, body, "application/json; charset=utf-8")
+  File "F:\Downloads\allsystem\unifiedsystem\run.py", line 2076, in _send_bytes
+    self.wfile.write(body)
+  File "D:\Python\Lib\socketserver.py", line 834, in write
+    self._sock.sendall(b)
+ConnectionAbortedError: [WinError 10053] 你的主机中的软件中止了一个已建立的连接。
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Python\Lib\socketserver.py", line 691, in process_request_thread
+    self.finish_request(request, client_address)
+  File "D:\Python\Lib\socketserver.py", line 361, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "D:\Python\Lib\socketserver.py", line 755, in __init__
+    self.handle()
+  File "D:\Python\Lib\http\server.py", line 438, in handle
+    self.handle_one_request()
+  File "D:\Python\Lib\http\server.py", line 424, in handle_one_request
+    method()
+  File "F:\Downloads\allsystem\unifiedsystem\run.py", line 1732, in do_GET
+    self._dispatch("GET")
+  File "F:\Downloads\allsystem\unifiedsystem\run.py", line 1747, in _dispatch
+    self._json(500, {"error": "%s: %s" % (type(exc).__name__, exc)})
+  File "F:\Downloads\allsystem\unifiedsystem\run.py", line 2067, in _json
+    self._send_bytes(code, body, "application/json; charset=utf-8")
+  File "F:\Downloads\allsystem\unifiedsystem\run.py", line 2074, in _send_bytes
+    self.end_headers()
+  File "D:\Python\Lib\http\server.py", line 538, in end_headers
+    self.flush_headers()
+  File "D:\Python\Lib\http\server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "D:\Python\Lib\socketserver.py", line 834, in write
+    self._sock.sendall(b)
+ConnectionAbortedError: [WinError 10053] 你的主机中的软件中止了一个已建立的连接。
+----------------------------------------

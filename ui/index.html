@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>统一体量化交易系统 · 工作台</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header id="topbar">
+    <div class="brand">统一体量化交易系统 · 工作台</div>
+    <!-- 单一界面 · 模式状态机：run/design/debug/replay/simulate/present，只切换行为与可见性 -->
+    <nav class="modes" id="mode-bar" aria-label="界面模式">
+      <button type="button" data-mode="run" class="on" title="运行：同一套视图，实盘/合成时间源">运行</button>
+      <button type="button" data-mode="design" title="设计：暂停引擎并编排统一体/流/定时器">设计</button>
+      <button type="button" data-mode="debug" title="调试：暂停引擎，展开 E/N/O/T 面板">调试</button>
+      <button type="button" data-mode="replay" title="回放：拖动时间轴重放已记录事件与帧">回放</button>
+      <button type="button" data-mode="simulate" title="仿真：历史行情驱动，可倍速快进">仿真</button>
+      <button type="button" data-mode="present" title="展示：隐藏文字，只留动画">展示</button>
+    </nav>
+    <div class="stat"><span class="k">迭代</span><b id="stat-iteration">0</b></div>
+    <div class="stat"><span class="k">图版本</span><b id="stat-version">v1</b></div>
+    <div class="stat"><span class="k">时间源</span><b class="timesource" id="stat-timesource">实盘(墙钟)</b></div>
+    <div class="stat"><span class="k">定时器</span><b id="stat-timers">0</b></div>
+    <div class="stat"><span class="k">粒度</span><b id="stat-grain">—</b></div>
+    <div class="stat"><span class="k">now</span><b id="stat-now">0.000</b></div>
+    <div class="stat"><span class="k">背压</span><b id="stat-backpressure">0</b></div>
+    <!-- S22：四监控芯片（telemetry.monitor：队列水位/定时器堆/递归深度/快照树） -->
+    <div class="stat"><span class="k">队列</span><b id="stat-queue">0</b></div>
+    <div class="stat"><span class="k">堆</span><b id="stat-heap">0</b></div>
+    <div class="stat"><span class="k">递归</span><b id="stat-recur">1</b></div>
+    <div class="stat"><span class="k">快照</span><b id="stat-snaptree">0</b></div>
+    <!-- S23：进程数芯片（telemetry.processes：单进程 1 / 双进程分区 2） -->
+    <div class="stat"><span class="k">进程</span><b id="stat-processes">1</b></div>
+    <div class="spacer"></div>
+    <div class="controls">
+      <!-- M3：图配置展开/折叠切换（调用既有 POST /api/graph/expand） -->
+      <button id="btn-grain" class="mini" type="button" title="切换图配置粒度">粒度 —</button>
+      <button id="btn-legend" type="button" title="图例：流语义、线型与域色">图例</button>
+      <button id="btn-help" type="button" title="交互帮助（? 键）">帮助</button>
+      <!-- M5：视觉/状态分界开关，关闭动效后所有动画与粒子冻结，数据仍实时刷新 -->
+      <button id="btn-motion" type="button" class="on" title="切换视觉动效（不改变回测状态）">动效 开</button>
+      <!-- ⓪ 0.3（任务 17 缺口 13）：生产环境关闭调试视图开关——开发者视图默认开、可关；?debug=0/1 链接级设定并记忆 -->
+      <button id="btn-debugviews" type="button" class="on" title="切换调试视图（开发者侧栏；生产可关）">调试视图 开</button>
+      <button id="btn-pause" type="button">暂停</button>
+      <button id="btn-step" type="button">单步</button>
+      <label class="speed"><span>速度</span>
+        <input id="speed" type="range" min="20" max="600" step="10" value="150">
+        <b id="speed-label">150ms</b>
+      </label>
+    </div>
+  </header>
+
+  <!-- M6：运行/调试/展示操作台。动画是主体，文字仅作标注；数据全部来自只读遥测与快照 -->
+  <section id="ops-deck">
+    <div class="ops-grid">
+      <div class="ops-cell">
+        <div class="ops-head"><span>引擎节拍</span><b id="ops-beat">帧 —</b></div>
+        <canvas id="engine-canvas" class="ops-canvas" height="104"></canvas>
+      </div>
+      <div class="ops-cell">
+        <div class="ops-head"><span>事件链路</span><b id="ops-flow">—</b></div>
+        <canvas id="flow-canvas" class="ops-canvas" height="104"></canvas>
+      </div>
+      <div class="ops-cell">
+        <div class="ops-head"><span>定时器堆</span><b id="ops-timer">—</b></div>
+        <canvas id="timer-canvas" class="ops-canvas" height="104"></canvas>
+      </div>
+      <div class="ops-cell">
+        <div class="ops-head"><span>全局统计</span><b id="ops-global">—</b></div>
+        <canvas id="global-canvas" class="ops-canvas" height="104"></canvas>
+      </div>
+      <!-- S22：监控曲线（queue_level/timer_heap/recursion_depth 三曲线，第 6 动画单元） -->
+      <div class="ops-cell">
+        <div class="ops-head"><span>监控曲线</span><b id="ops-monitor">—</b></div>
+        <canvas id="monitor-canvas" class="ops-canvas" height="104"></canvas>
+      </div>
+      <div class="ops-cell ops-side">
+        <div class="ops-head"><span>行情与回测</span><b id="ops-source">—</b></div>
+        <canvas id="equity-canvas" class="ops-canvas ops-equity" height="54"></canvas>
+        <div id="run-summary" class="ops-summary">等待数据…</div>
+        <div id="jobs" class="ops-jobs"></div>
+      </div>
+    </div>
+    <div class="ops-bar">
+      <label class="ops-field"><span>图</span>
+        <select id="dsl-select">
+          <option value="real">real · 通达信日线</option>
+          <option value="csv">csv · 行情文件</option>
+          <option value="business">business · 业务合成基线</option>
+          <option value="demo">demo · 演示图</option>
+        </select>
+      </label>
+      <label class="ops-field"><span>快</span><input id="opt-fast" type="number" min="1" max="120" value="5"></label>
+      <label class="ops-field"><span>慢</span><input id="opt-slow" type="number" min="2" max="250" value="20"></label>
+      <label class="ops-field"><span>起</span><input id="opt-start" type="text" value="2026-01-05"></label>
+      <label class="ops-field"><span>止</span><input id="opt-end" type="text" value="2026-10-30"></label>
+      <label class="ops-field sim-only"><span>快进</span>
+        <select id="opt-mult">
+          <option value="1">×1</option>
+          <option value="2">×2</option>
+          <option value="4">×4</option>
+          <option value="8">×8</option>
+        </select>
+      </label>
+      <button id="btn-apply-dsl" type="button" title="按所选图与参数重建引擎">切换图</button>
+      <button id="btn-import" type="button" title="导入通达信目录或 CSV/Parquet 行情">导入行情</button>
+      <button id="btn-backtest" type="button" title="用真实行情跑完整回测">运行回测</button>
+      <button id="btn-tests" type="button" title="后台运行 unittest 套件">运行测试</button>
+      <!-- S22：按 body_id 把当前 StateStore 快照落盘（POST /api/persist），记录见 SnapshotViewer -->
+      <button id="btn-persist" type="button" title="把当前状态快照按 body_id 落盘（记录入 SnapshotViewer）">落盘快照</button>
+      <!-- S23：双进程分区（POST /api/xproc）与故障注入（POST /api/fault）；运行中互斥：双进程时不可落盘/注入 -->
+      <button id="btn-xproc" type="button" title="启动/停止双进程分区（proc_a/proc_b 锁步推进，跨进程流 market.bar.clean / pool.command）">双进程</button>
+      <button id="btn-fault" type="button" title="对统一体注入故障（连续 3 次失败自动隔离，见「失败隔离」面板）">注入故障</button>
+      <!-- S24：风控审计链（POST /api/inject_order 注入超限单，走真实引擎路径产出 规则命中→拦截→告警 审计链；徽章见「绩效」列头，明细见风控审计抽屉） -->
+      <button id="btn-inject-risk" type="button" title="注入超限目标权重订单：风控闸门产出 规则命中→拦截→告警 审计链（拦截徽章见「绩效」列头，点击展开审计明细）">注入超限单</button>
+      <button id="btn-deck" type="button" title="收起/展开动画面板（折叠后侧栏仍有微型动效）">收起动画</button>
+    </div>
+
+    <!-- 回放模式：同一套卡片/面板/画布，只把数据源换成已记录时间线，禁止另写渲染 -->
+    <div id="replay-bar" class="ops-replay hidden">
+      <span class="rp-k" id="replay-scope">回放时间轴（按日下采样 · 覆盖全程）</span>
+      <input id="replay-range" type="range" min="0" max="0" step="1" value="0" aria-label="回放时间轴">
+      <b id="replay-label">—</b>
+      <button id="btn-replay-grain" type="button" title="在按日全览与该日日内细帧之间切换">日内细帧</button>
+      <button id="btn-replay-play" type="button" title="按序播放已记录帧">播放</button>
+      <button id="btn-replay-live" type="button" title="回到最新帧并继续轮询">回到最新</button>
+      <span id="replay-digest" class="ops-result"></span>
+    </div>
+
+    <div id="import-panel" class="ops-drawer hidden">
+      <div class="ops-drawer-head"><span>导入行情数据</span><button type="button" data-drawer="import-panel">关闭</button></div>
+      <div class="ops-form">
+        <label><span>通达信 vipdoc 目录</span><input id="imp-tdx" type="text" placeholder="H:\GTJA\RichEZ\newVer\vipdoc"></label>
+        <label><span>或 CSV / Parquet 文件</span><input id="imp-csv" type="text" placeholder="D:\data\bars.csv（列：id/date/open/high/low/close/volume）"></label>
+        <label><span>开始日</span><input id="imp-start" type="text" value="2026-01-05"></label>
+        <label><span>结束日</span><input id="imp-end" type="text" value="2026-10-30"></label>
+        <label><span>标的（逗号分隔）</span><input id="imp-symbols" type="text" value="600000.SH,600036.SH,601318.SH,600519.SH,000001.SZ,000858.SZ"></label>
+      </div>
+      <div class="ops-drawer-foot">
+        <button id="btn-do-import" type="button">导入并切换</button>
+        <button id="btn-probe" type="button">探测本地数据</button>
+        <span id="import-result" class="ops-result"></span>
+      </div>
+    </div>
+
+    <div id="design-panel" class="ops-drawer hidden">
+      <div class="ops-drawer-head"><span>设计视图 · 点击编排（也可直改 DSL）</span><button type="button" data-drawer="design-panel">关闭</button></div>
+      <div class="dz-bar">
+        <input id="dz-id" type="text" placeholder="新统一体 id">
+        <input id="dz-label" type="text" placeholder="名称（可选）">
+        <select id="dz-in" aria-label="输入流"></select>
+        <button id="btn-dz-body" type="button">加统一体</button>
+      </div>
+      <div class="dz-bar">
+        <select id="dz-src" aria-label="源统一体"></select>
+        <select id="dz-stream" aria-label="源产出流"></select>
+        <select id="dz-dst" aria-label="目标统一体"></select>
+        <button id="btn-dz-link" type="button">加连线</button>
+      </div>
+      <div id="design-tree" class="dz-tree"></div>
+      <textarea id="design-json" spellcheck="false"></textarea>
+      <div class="ops-drawer-foot">
+        <button id="btn-design-load" type="button">载入当前图</button>
+        <button id="btn-design-apply" type="button">编译并应用</button>
+        <span id="design-result" class="ops-result"></span>
+      </div>
+    </div>
+
+    <!-- S23：故障注入面板：POST /api/fault 提交（注入/清除），健康态见侧栏「失败隔离」面板 -->
+    <div id="fault-panel" class="ops-drawer hidden">
+      <div class="ops-drawer-head"><span>故障注入 · 连续 3 次失败自动隔离</span><button type="button" data-drawer="fault-panel">关闭</button></div>
+      <div class="ops-form">
+        <label><span>统一体</span><select id="fault-body"></select></label>
+        <label><span>类型</span>
+          <select id="fault-type">
+            <option value="raise">异常抛出（立即失败）</option>
+            <option value="sleep">持续超时（超出 deadline）</option>
+          </select>
+        </label>
+        <label><span>消息</span><input id="fault-message" type="text" value="模拟故障"></label>
+        <label><span>sleep 秒</span><input id="fault-seconds" type="number" min="0.01" max="2" step="0.01" value="0.05"></label>
+        <label><span>deadline 毫秒</span><input id="fault-deadline" type="number" min="1" max="1000" step="1" value="30"></label>
+      </div>
+      <div class="ops-drawer-foot">
+        <button id="btn-fault-inject" type="button">注入故障</button>
+        <button id="btn-fault-clear" type="button">清除全部</button>
+        <span id="fault-result" class="ops-result"></span>
+      </div>
+    </div>
+
+    <!-- S24：风控审计抽屉：审计链明细（订单/规则/时间三维筛选；行点击定位卡片与 EventTracer 事件） -->
+    <div id="audit-panel" class="ops-drawer hidden">
+      <div class="ops-drawer-head"><span>风控审计链 · 拦截可回放定位</span><button type="button" data-drawer="audit-panel">关闭</button></div>
+      <div class="ops-form audit-filters">
+        <label><span>订单/实体</span><input id="audit-f-entity" type="text" placeholder="如 600000.SH"></label>
+        <label><span>规则</span><input id="audit-f-rule" type="text" placeholder="max_weight / exposure_limit"></label>
+        <label><span>时间</span><input id="audit-f-time" type="text" placeholder="如 13:"></label>
+      </div>
+      <div id="audit-records" class="audit-records"><div class="empty">暂无审计记录（点「注入超限单」触发）</div></div>
+      <div class="ops-drawer-foot">
+        <span id="audit-summary" class="ops-result"></span>
+      </div>
+    </div>
+  </section>
+
+  <main id="stage">
+    <section id="canvas-wrap">
+      <svg id="links" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div id="columns"></div>
+    </section>
+
+    <aside id="sidebar">
+      <details class="panel" open>
+        <summary><span class="panel-title">EventTracer</span><canvas class="mini-spark" data-mini="events" width="60" height="12"></canvas><span class="tag" id="tag-events">0</span></summary>
+        <div class="panel-body" id="panel-events"><div class="empty">等待事件…</div></div>
+      </details>
+      <details class="panel" open>
+        <summary><span class="panel-title">EngineLoop</span><canvas class="mini-spark" data-mini="frames" width="60" height="12"></canvas><span class="tag" id="tag-frames">0</span></summary>
+        <div class="panel-body" id="panel-frames"><div class="empty">等待迭代…</div></div>
+      </details>
+      <details class="panel" open>
+        <summary><span class="panel-title">TimerHeap</span><canvas class="mini-spark" data-mini="timers" width="60" height="12"></canvas><span class="tag" id="tag-timers">0</span></summary>
+        <div class="panel-body" id="panel-timers"><div class="empty">等待定时器…</div></div>
+      </details>
+      <details class="panel" open>
+        <summary><span class="panel-title">SubscriptionTable</span><canvas class="mini-spark" data-mini="subs" width="60" height="12"></canvas><span class="tag" id="tag-subs">0</span></summary>
+        <div class="panel-body" id="panel-subs"><div class="empty">等待订阅表…</div></div>
+      </details>
+      <!-- 任务 17 缺口 2：PortInspector——逐体/逐边端口检查（/api/graph ports 视图 bodies/edges/families/issues） -->
+      <details class="panel" open>
+        <summary><span class="panel-title">PortInspector</span><span class="tag" id="tag-ports">—</span></summary>
+        <div class="panel-body" id="panel-ports"><div class="empty">等待端口视图…</div></div>
+      </details>
+      <!-- 任务 17 缺口 8b：函数族注册表——formulas 四族全集静态浏览（/api/graph formulas 视图；S22/VU-22 F 半） -->
+      <details class="panel" open>
+        <summary><span class="panel-title">FormulaRegistry</span><span class="tag" id="tag-formulas">—</span></summary>
+        <div class="panel-body" id="panel-formulas"><div class="empty">等待函数族视图…</div></div>
+      </details>
+      <details class="panel" open>
+        <summary><span class="panel-title">BodyInspector</span><canvas class="mini-spark" data-mini="attention" width="60" height="12"></canvas><span class="tag" id="tag-body">—</span></summary>
+        <div class="panel-body" id="panel-inspector"><div class="empty">点击画布卡片或在下方选择运行中的统一体</div></div>
+      </details>
+      <!-- 任务 17 缺口 1：SixSlotViewer——六槽 L/E/C/B/S/V 实时状态（U 类；声明 config/slots.py；点击卡片联动；S2/VU-02） -->
+      <details class="panel" open>
+        <summary><span class="panel-title">SixSlotViewer</span><span class="tag" id="tag-slots">—</span></summary>
+        <div class="panel-body" id="panel-sixslots"><div class="empty">点击画布卡片或在下方选择运行中的统一体</div></div>
+      </details>
+      <!-- 任务 17 缺口 3（F 类/② VU-14/15/16/③ F1-F3）：FunctionTracer——fn 调用窗口内 formulas.* 调用全字段
+           （run.py sys.setprofile 采样器，缺口 13 debug-views 开关门控；按族别/函数名筛选） -->
+      <details class="panel" open>
+        <summary><span class="panel-title">FunctionTracer</span><span class="tag" id="tag-fntrace">—</span></summary>
+        <div class="panel-body" id="panel-fntrace">
+          <div class="ft-hint" id="fntrace-hint">等待图数据…</div>
+          <div class="ft-filters" id="fntrace-filters">
+            <div class="chips" id="fntrace-family-chips"></div>
+            <input id="fntrace-query" type="text" placeholder="筛选函数名/模块" autocomplete="off" />
+          </div>
+          <div class="ft-list" id="fntrace-list"></div>
+          <div class="ft-count" id="fntrace-count"></div>
+        </div>
+      </details>
+      <details class="panel" open>
+        <summary><span class="panel-title">SnapshotViewer</span><canvas class="mini-spark" data-mini="snap" width="60" height="12"></canvas><span class="tag" id="tag-snap">0B</span></summary>
+        <div class="panel-body" id="panel-snapshots"><div class="empty">等待快照…</div></div>
+      </details>
+      <!-- S23：失败隔离面板，数据来自 /api/telemetry 的 health 摘要，不新增数据通道；默认折叠收起 -->
+      <details class="panel" id="panel-health-details">
+        <summary><span class="panel-title">失败隔离</span><canvas class="mini-spark" data-mini="health" width="60" height="12"></canvas><span class="tag" id="tag-health">0</span></summary>
+        <div class="panel-body" id="panel-health"><div class="empty">全部统一体健康</div></div>
+      </details>
+      <!-- M3：重构记录面板，默认折叠收起 -->
+      <details class="panel" id="panel-refactor-details">
+        <summary><span class="panel-title">Refactor</span><canvas class="mini-spark" data-mini="refactor" width="60" height="12"></canvas><span class="tag" id="tag-refactor">0</span></summary>
+        <div class="panel-body" id="panel-refactor"><div class="empty">暂无重构记录</div></div>
+      </details>
+      <!-- M4：Linter 面板，数据来自 GET /api/linter（规则文案在 app.js 内做兜底） -->
+      <details class="panel" id="panel-linter-details">
+        <summary><span class="panel-title">Linter</span><canvas class="mini-spark" data-mini="linter" width="60" height="12"></canvas><span class="tag" id="tag-linter">M4</span></summary>
+        <div class="panel-body" id="panel-linter">
+          <div class="empty">等待 linter 结果…</div>
+        </div>
+      </details>
+    </aside>
+  </main>
+
+  <footer id="logbar">
+    <span class="log-k">最新事件</span>
+    <span id="log-latest">—</span>
+    <span class="spacer"></span>
+    <!-- M5：当前聚焦的流/统一体（来自 EventTracer/TimerHeap/卡片点击） -->
+    <span id="log-focus" class="log-focus"></span>
+    <!-- M3：最近一次图配置切换记录（由 POST /api/graph/expand 返回的 record 派生） -->
+    <span id="log-extra" class="log-extra"></span>
+    <span id="log-error"></span>
+  </footer>
+
+  <!-- M5：图例与帮助浮层，数据来自 /api/graph，不新增数据通道 -->
+  <section id="legend" class="overlay hidden" aria-label="图例"></section>
+  <section id="help" class="overlay hidden" aria-label="交互帮助">
+    <div class="overlay-head"><span>交互帮助</span><button type="button" data-close="help">关闭</button></div>
+    <div class="overlay-body">
+      <div class="hint-row"><b>空格</b><span>暂停 / 继续（暂停时所有动画冻结，单步仍可用）</span></div>
+      <div class="hint-row"><b>Ctrl / Alt + 滚轮</b><span>在画布上调速，不改变布局</span></div>
+      <div class="hint-row"><b>点击卡片</b><span>选中统一体，高亮上下游连线，并在 BodyInspector 显示详情</span></div>
+      <div class="hint-row"><b>悬停卡片</b><span>查看订阅/产出、业务 stats 与定时器摘要 tooltip</span></div>
+      <div class="hint-row"><b>点击事件</b><span>展开信封并追踪该事件的完整链路（顶部事件链路动画）</span></div>
+      <div class="hint-row"><b>点击定时项</b><span>定位到卡片定时器环并高亮</span></div>
+      <div class="hint-row"><b>动效 开/关</b><span>视觉/状态分界：只冻结动画与粒子，遥测与回测状态照常推进</span></div>
+      <div class="hint-row"><b>调试视图 开/关</b><span>顶栏按钮隐藏/显示开发者侧栏（⓪ 0.3 生产可关）；URL 带 ?debug=0 或 ?debug=1 一次性设定并记忆，生产部署可链接级默认关</span></div>
+      <div class="hint-row"><b>原始边界开关</b><span>消除记录区「原始视图/消除视图」芯片（VU-19/V5-7）：原始视图在画布重现被消除容器的原始虚线框与原始进出边</span></div>
+      <div class="hint-row"><b>引擎抽象框</b><span>主画布顶部「⚡ 引擎 Engine.iterate」框（S4）：箭头指向顶层激活卡片（iterate 只调顶层 fn，未激活占位不画），随迭代推进闪烁；卡片顶部显示唯一签名 (S_b×ℰ)→(S_b×ℰ)</span></div>
+      <div class="hint-row"><b>点击快照行</b><span>按 body_id 查看 state 字节（文本或十六进制）</span></div>
+      <div class="hint-row"><b>点击复合卡片</b><span>折叠态父体在卡内展开子体；图配置粒度按钮切换全局折叠/展开</span></div>
+      <div class="hint-row"><b>端口标记</b><span>卡片顶/底边小标记=输入/输出端口（色=schema）：环形=TimerIn、收敛=PoolWrite、发散=PoolRead；红色虚线=端口匹配失败，悬停连线看 E-PORT 错误码</span></div>
+      <div class="hint-row"><b>卡片四区</b><span>VU-01 四区完整：顶部（名/角色/唯一签名）＋中部六槽摘要 L/E/C/B/S/V（与 SixSlotViewer 同源）＋下部五段流程 收/路/调/算/发（当前段随迭代高亮）＋边缘端口（顶入/底出）；悬停各区看注解，图例「卡片四区」有分区说明（任务 17 缺口 4 合并收口）</span></div>
+      <div class="hint-row"><b>操作台按钮</b><span>切换图/导入行情/运行回测/运行测试/落盘快照/设计/演示，全部点击完成</span></div>
+      <div class="hint-row"><b>落盘快照</b><span>按 body_id 落盘当前 StateStore（队列/堆/递归/快照四芯片实时反映 monitor 遥测）</span></div>
+      <div class="hint-row"><b>双进程</b><span>POST /api/xproc 启停双进程分区：proc_a/proc_b 两进程锁步推进，跨进程连线断点标 ══╳══；运行中不可落盘/注入故障</span></div>
+      <div class="hint-row"><b>注入故障</b><span>POST /api/fault 对所选统一体注入异常或超时故障，连续 3 次失败自动隔离（红色脉冲卡），清除后重新挂载恢复</span></div>
+    </div>
+  </section>
+
+  <!-- M5：卡片悬停 tooltip -->
+  <div id="tooltip" class="tooltip hidden"></div>
+
+  <script src="/ops.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

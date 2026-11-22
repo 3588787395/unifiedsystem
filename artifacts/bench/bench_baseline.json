@@ -1,0 +1,147 @@
+{
+  "config": {
+    "advance_step": 1.2,
+    "bodies": 22,
+    "compile": {
+      "eliminate_pure": true,
+      "expand": false
+    },
+    "events_per_iter": 46.8417,
+    "graph": "business",
+    "iterations": 240,
+    "seed": 7,
+    "snapshot_runs": 50,
+    "streams": 26,
+    "warmup": 6
+  },
+  "environment": {
+    "cpu": "Intel64 Family 6 Model 58 Stepping 9, GenuineIntel",
+    "machine": "AMD64",
+    "platform": "Windows-10-10.0.22000-SP0",
+    "python_version": "3.11.7"
+  },
+  "generated_at": "2026-11-11T08:04:36+08:00",
+  "latency": {
+    "clean.bar_validator": {
+      "n": 120,
+      "p50": 0.242,
+      "p95": 1.5202
+    },
+    "clean.hotspot": {
+      "n": 318,
+      "p50": 0.3461,
+      "p95": 1.8885
+    },
+    "clock.calendar": {
+      "n": 119,
+      "p50": 0.0699,
+      "p95": 0.1312
+    },
+    "clock.heartbeat": {
+      "n": 240,
+      "p50": 0.0028,
+      "p95": 0.0036
+    },
+    "data.bar_router": {
+      "n": 119,
+      "p50": 0.2814,
+      "p95": 0.9545
+    },
+    "data.market_source": {
+      "n": 120,
+      "p50": 0.3273,
+      "p95": 2.0078
+    },
+    "exec.fill_handler": {
+      "n": 1,
+      "p50": 0.2004,
+      "p95": 0.2004
+    },
+    "exec.matcher": {
+      "n": 1,
+      "p50": 0.2235,
+      "p95": 0.2235
+    },
+    "factor.momentum": {
+      "n": 119,
+      "p50": 0.3767,
+      "p95": 0.9452
+    },
+    "factor.volatility": {
+      "n": 119,
+      "p50": 0.4087,
+      "p95": 1.2764
+    },
+    "metrics.performance": {
+      "n": 217,
+      "p50": 0.2396,
+      "p95": 2.142
+    },
+    "metrics.report": {
+      "n": 109,
+      "p50": 0.0129,
+      "p95": 0.0214
+    },
+    "order.intent_gen": {
+      "n": 3,
+      "p50": 0.0317,
+      "p95": 0.2077
+    },
+    "order.router": {
+      "n": 1,
+      "p50": 0.186,
+      "p95": 0.186
+    },
+    "pool.candidate": {
+      "n": 315,
+      "p50": 0.4367,
+      "p95": 7.7403
+    },
+    "pool.resident": {
+      "n": 432,
+      "p50": 0.3395,
+      "p95": 7.5335
+    },
+    "portfolio.weights": {
+      "n": 236,
+      "p50": 0.181,
+      "p95": 1.1312
+    },
+    "position.attribution": {
+      "n": 109,
+      "p50": 0.1324,
+      "p95": 0.2434
+    },
+    "position.book": {
+      "n": 120,
+      "p50": 0.2076,
+      "p95": 1.0957
+    },
+    "risk.drawdown": {
+      "n": 1,
+      "p50": 0.0532,
+      "p95": 0.0532
+    },
+    "risk.gate": {
+      "n": 2,
+      "p50": 0.2441,
+      "p95": 0.3017
+    },
+    "signal.threshold": {
+      "n": 115,
+      "p50": 0.514,
+      "p95": 5.7347
+    }
+  },
+  "snapshot": {
+    "mean": 4.647592,
+    "n": 50,
+    "p50": 1.3558,
+    "p95": 26.7752
+  },
+  "throughput": {
+    "events": 11242,
+    "events_per_sec": 2012.555,
+    "seconds": 5.585934
+  }
+}

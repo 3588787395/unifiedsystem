@@ -1,0 +1,131 @@
+{
+  "action": "fold",
+  "bodies": {
+    "added": [
+      "clean.hotspot"
+    ],
+    "removed": [
+      "market.hotspot_scan",
+      "market.hotspot_score"
+    ]
+  },
+  "equivalence": "折叠/展开外部事件序列等价（I11）",
+  "semantic_diff": [
+    "内聚↔解耦：折叠态父体 fn 内直接调用子体；展开态子体独立订阅、跨统一体经事件流",
+    "快照边界：折叠态子体状态位于父 state.children；展开态每个子体各自独立 part",
+    "定时：折叠态由父体代理注册 <child>::<kind>；展开态由子体直接注册 <kind>"
+  ],
+  "state_migration": {
+    "bytes": {
+      "clean.bar_validator": 39,
+      "clean.hotspot": 258,
+      "clock.calendar": 54,
+      "clock.heartbeat": 12,
+      "data.bar_router": 50,
+      "data.market_source": 71,
+      "exec.fill_handler": 54,
+      "exec.matcher": 77,
+      "factor.momentum": 388,
+      "factor.volatility": 387,
+      "metrics.performance": 833,
+      "metrics.report": 132,
+      "order.intent_gen": 116,
+      "order.router": 52,
+      "pool.candidate": 3393,
+      "pool.resident": 3158,
+      "portfolio.weights": 255,
+      "position.attribution": 70,
+      "position.book": 356,
+      "risk.drawdown": 81,
+      "risk.gate": 54,
+      "signal.threshold": 15,
+      "sys.timer.control": 13
+    },
+    "migrated": [
+      "clean.bar_validator",
+      "clean.hotspot",
+      "clock.calendar",
+      "clock.heartbeat",
+      "data.bar_router",
+      "data.market_source",
+      "exec.fill_handler",
+      "exec.matcher",
+      "factor.momentum",
+      "factor.volatility",
+      "metrics.performance",
+      "metrics.report",
+      "order.intent_gen",
+      "order.router",
+      "pool.candidate",
+      "pool.resident",
+      "portfolio.weights",
+      "position.attribution",
+      "position.book",
+      "risk.drawdown",
+      "risk.gate",
+      "signal.threshold",
+      "sys.timer.control"
+    ]
+  },
+  "subscription_migration": {
+    "stream": {
+      "field.update.delta": {
+        "after": [
+          "clean.hotspot"
+        ],
+        "before": [
+          "market.hotspot_score"
+        ]
+      },
+      "market.bar.clean": {
+        "after": [
+          "clean.hotspot",
+          "factor.momentum",
+          "factor.volatility",
+          "portfolio.weights",
+          "position.book"
+        ],
+        "before": [
+          "factor.momentum",
+          "factor.volatility",
+          "market.hotspot_scan",
+          "portfolio.weights",
+          "position.book"
+        ]
+      },
+      "timer.ticks": {
+        "after": [
+          "clean.hotspot",
+          "clock.calendar",
+          "clock.heartbeat",
+          "pool.candidate",
+          "pool.resident"
+        ],
+        "before": [
+          "clock.calendar",
+          "clock.heartbeat",
+          "pool.candidate",
+          "pool.resident"
+        ]
+      }
+    }
+  },
+  "timer_migration": {
+    "cancelled": [
+      {
+        "body_id": "market.hotspot_score",
+        "kind": "score.tick"
+      }
+    ],
+    "registered": [
+      {
+        "body_id": "clean.hotspot",
+        "end_time": null,
+        "interval": 3.6,
+        "kind": "market.hotspot_score::score.tick"
+      }
+    ]
+  },
+  "ts": 1794139859.6969898,
+  "version": "v1-x2"
+}

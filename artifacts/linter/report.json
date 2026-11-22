@@ -1,0 +1,338 @@
+{
+  "demo": {
+    "expanded": {
+      "errors": 0,
+      "hits": {
+        "L7": 3
+      },
+      "promotions": 0,
+      "rules": 32,
+      "warnings": 3
+    },
+    "folded": {
+      "errors": 0,
+      "hits": {
+        "L7": 3
+      },
+      "promotions": 0,
+      "rules": 32,
+      "warnings": 3
+    }
+  },
+  "eliminations": [
+    {
+      "equivalence": {
+        "after": [
+          "demo.mapped"
+        ],
+        "before": [
+          "demo.mapped"
+        ],
+        "equal": true
+      },
+      "equivalent": true,
+      "in_stream": "a.in",
+      "out_stream": "a.mid",
+      "reason": "S=∅ ∧ f=forward",
+      "removed": "a.group",
+      "rewired": [
+        {
+          "body": "a.map",
+          "from": "a.mid",
+          "to": "a.in"
+        }
+      ],
+      "stream_cleared": true
+    }
+  ],
+  "patterns": [
+    {
+      "errors": 0,
+      "hits": {
+        "L7": 1
+      },
+      "key": "A",
+      "kind": "category",
+      "ok": true,
+      "promotions": 0,
+      "ran": true,
+      "rules": 32,
+      "run_note": "events=3",
+      "warnings": 1
+    },
+    {
+      "errors": 0,
+      "hits": {
+        "L7": 1
+      },
+      "key": "B",
+      "kind": "category",
+      "ok": true,
+      "promotions": 0,
+      "ran": true,
+      "rules": 32,
+      "run_note": "events=2",
+      "warnings": 1
+    },
+    {
+      "errors": 0,
+      "hits": {
+        "L7": 1
+      },
+      "key": "C",
+      "kind": "category",
+      "ok": true,
+      "promotions": 0,
+      "ran": true,
+      "rules": 32,
+      "run_note": "events=2",
+      "warnings": 1
+    },
+    {
+      "errors": 0,
+      "hits": {
+        "L7": 1
+      },
+      "key": "D",
+      "kind": "category",
+      "ok": true,
+      "promotions": 0,
+      "ran": true,
+      "rules": 32,
+      "run_note": "events=3",
+      "warnings": 1
+    },
+    {
+      "errors": 0,
+      "hits": {
+        "L7": 2
+      },
+      "key": "E",
+      "kind": "category",
+      "ok": true,
+      "promotions": 0,
+      "ran": true,
+      "rules": 32,
+      "run_note": "events=4",
+      "warnings": 2
+    },
+    {
+      "errors": 0,
+      "hits": {
+        "L7": 2
+      },
+      "key": "F",
+      "kind": "category",
+      "ok": true,
+      "promotions": 0,
+      "ran": true,
+      "rules": 32,
+      "run_note": "events=6",
+      "warnings": 2
+    },
+    {
+      "errors": 0,
+      "hits": {
+        "L7": 1
+      },
+      "key": "G",
+      "kind": "category",
+      "ok": true,
+      "promotions": 0,
+      "ran": true,
+      "rules": 32,
+      "run_note": "events=2",
+      "warnings": 1
+    },
+    {
+      "errors": 0,
+      "hits": {
+        "L7": 1
+      },
+      "key": "H",
+      "kind": "category",
+      "ok": true,
+      "promotions": 0,
+      "ran": true,
+      "rules": 32,
+      "run_note": "events=2",
+      "warnings": 1
+    },
+    {
+      "errors": 0,
+      "hits": {
+        "L7": 1
+      },
+      "key": "I",
+      "kind": "category",
+      "ok": true,
+      "promotions": 0,
+      "ran": true,
+      "rules": 32,
+      "run_note": "events=3",
+      "warnings": 1
+    },
+    {
+      "errors": 0,
+      "hits": {
+        "L7": 2
+      },
+      "key": "clock",
+      "kind": "domain",
+      "ok": true,
+      "promotions": 0,
+      "ran": true,
+      "rules": 32,
+      "run_note": "events=2",
+      "warnings": 2
+    },
+    {
+      "errors": 0,
+      "hits": {
+        "L7": 1
+      },
+      "key": "data",
+      "kind": "domain",
+      "ok": true,
+      "promotions": 0,
+      "ran": true,
+      "rules": 32,
+      "run_note": "events=2",
+      "warnings": 1
+    },
+    {
+      "errors": 0,
+      "hits": {
+        "L7": 1
+      },
+      "key": "clean",
+      "kind": "domain",
+      "ok": true,
+      "promotions": 0,
+      "ran": true,
+      "rules": 32,
+      "run_note": "events=2",
+      "warnings": 1
+    },
+    {
+      "errors": 0,
+      "hits": {
+        "L7": 1
+      },
+      "key": "factor",
+      "kind": "domain",
+      "ok": true,
+      "promotions": 0,
+      "ran": true,
+      "rules": 32,
+      "run_note": "events=2",
+      "warnings": 1
+    },
+    {
+      "errors": 0,
+      "hits": {
+        "L7": 1
+      },
+      "key": "signal",
+      "kind": "domain",
+      "ok": true,
+      "promotions": 0,
+      "ran": true,
+      "rules": 32,
+      "run_note": "events=3",
+      "warnings": 1
+    },
+    {
+      "errors": 0,
+      "hits": {
+        "L7": 1
+      },
+      "key": "portfolio",
+      "kind": "domain",
+      "ok": true,
+      "promotions": 0,
+      "ran": true,
+      "rules": 32,
+      "run_note": "events=2",
+      "warnings": 1
+    },
+    {
+      "errors": 0,
+      "hits": {
+        "L7": 1
+      },
+      "key": "risk",
+      "kind": "domain",
+      "ok": true,
+      "promotions": 0,
+      "ran": true,
+      "rules": 32,
+      "run_note": "events=2",
+      "warnings": 1
+    },
+    {
+      "errors": 0,
+      "hits": {
+        "L7": 1
+      },
+      "key": "order",
+      "kind": "domain",
+      "ok": true,
+      "promotions": 0,
+      "ran": true,
+      "rules": 32,
+      "run_note": "events=2",
+      "warnings": 1
+    },
+    {
+      "errors": 0,
+      "hits": {
+        "L7": 1
+      },
+      "key": "exec",
+      "kind": "domain",
+      "ok": true,
+      "promotions": 0,
+      "ran": true,
+      "rules": 32,
+      "run_note": "events=2",
+      "warnings": 1
+    },
+    {
+      "errors": 0,
+      "hits": {
+        "L7": 2
+      },
+      "key": "position",
+      "kind": "domain",
+      "ok": true,
+      "promotions": 0,
+      "ran": true,
+      "rules": 32,
+      "run_note": "events=6",
+      "warnings": 2
+    },
+    {
+      "errors": 0,
+      "hits": {
+        "L7": 1
+      },
+      "key": "metrics",
+      "kind": "domain",
+      "ok": true,
+      "promotions": 0,
+      "ran": true,
+      "rules": 32,
+      "run_note": "events=2",
+      "warnings": 1
+    }
+  ],
+  "summary": {
+    "demo_errors": 0,
+    "eliminations": 1,
+    "errors": 0,
+    "patterns": 20,
+    "rules": 32,
+    "warnings": 24
+  }
+}

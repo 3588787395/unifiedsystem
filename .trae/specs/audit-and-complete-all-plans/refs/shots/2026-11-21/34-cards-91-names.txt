@@ -1,0 +1,93 @@
+业务图 91 卡名单（DOM 序＝列序；2026-11-21 probe3 冻结采集）
+==============================================================
+01. 心跳时钟 container (S_b×ℰ)→(S_b×ℰ) clock.heartbeat 分区 a 本层 state ticks 订阅 timer.ticks 产出 — L 空
+02. 交易日历 operator (S_b×ℰ)→(S_b×ℰ) clock.calendar 分区 a 本层 state last_ts/sessions/ticks 订阅 timer
+03. 时间源 operator (S_b×ℰ)→(S_b×ℰ) clock.source 分区 a 本层 state last_now/mode/ticks 订阅 timer.ticks
+04. 行情源 entity (S_b×ℰ)→(S_b×ℰ) data.market_source 分区 a 本层 state bars/books/connection… 订阅 mark
+05. 行情路由 operator (S_b×ℰ)→(S_b×ℰ) data.bar_router 分区 a 本层 state partitions/routed 订阅 market.ba
+06. 基本面数据源 source (S_b×ℰ)→(S_b×ℰ) data.fundamental_source 分区 a 本层 state latest_period/missing/
+07. 另类数据源 source (S_b×ℰ)→(S_b×ℰ) data.alt_source 分区 a 本层 state confidence/events/passed… 订阅 ma
+08. 宏观数据源 source (S_b×ℰ)→(S_b×ℰ) data.macro_source 分区 a 本层 state calendar/events/indicators… 订
+09. 公司行为源 source (S_b×ℰ)→(S_b×ℰ) data.corporate_action_source 分区 a 本层 state events/horizon/pas
+10. 指数成分源 source (S_b×ℰ)→(S_b×ℰ) data.index_constituent_source 分区 a 本层 state current/events/hi
+11. 数据快照器 transform (S_b×ℰ)→(S_b×ℰ) data.snapshotter 分区 a 本层 state events/passed/snapshot… 订阅 
+12. 多源时间对齐 operator (S_b×ℰ)→(S_b×ℰ) clean.time_aligner 分区 a 本层 state aligned/batches/buffered…
+13. Bar 校验 operator (S_b×ℰ)→(S_b×ℰ) clean.bar_validator 分区 a 本层 state checked/dropped/valid 订阅
+14. 缺失值处理 operator (S_b×ℰ)→(S_b×ℰ) clean.missing_value 分区 a 本层 state fields/filled/history… 订阅
+15. 异常检测 operator (S_b×ℰ)→(S_b×ℰ) clean.outlier_detector 分区 a 本层 state action/alerts/dropped… 
+16. 字段标准化 operator (S_b×ℰ)→(S_b×ℰ) clean.field_normalizer 分区 a 本层 state currency_map/currency_
+17. 事件去重 operator (S_b×ℰ)→(S_b×ℰ) clean.deduplicator 分区 a 本层 state dropped/max_keys/passed… 订阅
+18. 前视偏差检查 operator (S_b×ℰ)→(S_b×ℰ) clean.lookahead_checker 分区 a 本层 state action/alerts/blocke
+19. 幸存者偏差修正 operator (S_b×ℰ)→(S_b×ℰ) clean.survivorship_adjuster 分区 a 本层 state delisted/passed
+20. 复权处理 operator (S_b×ℰ)→(S_b×ℰ) clean.bar_adjuster 分区 a 本层 state adjusted/passed/seen 订阅 mar
+21. 行情热点 container (S_b×ℰ)→(S_b×ℰ) clean.hotspot 分区 a 折叠 2 子体 本层 state routed/unmatched 订阅 mar
+22. 动量因子 operator (S_b×ℰ)→(S_b×ℰ) factor.momentum 分区 a 本层 state last_batch/roc/values 订阅 marke
+23. 波动率因子 operator (S_b×ℰ)→(S_b×ℰ) factor.volatility 分区 a 本层 state last_batch/prev/std… 订阅 mar
+24. 因子 IC 跟踪 operator (S_b×ℰ)→(S_b×ℰ) factor.ic_tracker 分区 a 本层 state factors/ic/last_computed
+25. 截面归一 operator (S_b×ℰ)→(S_b×ℰ) factor.normalizer 分区 a 本层 state last_batch/method/values 订阅 
+26. 换手率因子 operator (S_b×ℰ)→(S_b×ℰ) factor.turnover 分区 a 本层 state events/float_shares/history… 
+27. 因子合成 operator (S_b×ℰ)→(S_b×ℰ) factor.combiner 分区 a 本层 state events/passed/pending… 订阅 fact
+28. 流动性估计 operator (S_b×ℰ)→(S_b×ℰ) factor.liquidity 分区 a 本层 state amihud/events/float_shares… 
+29. 事件特征 operator (S_b×ℰ)→(S_b×ℰ) feature.event 分区 a 本层 state events/history/history_window… 订
+30. 模型推理 operator (S_b×ℰ)→(S_b×ℰ) feature.ml_inference 分区 a 本层 state bias/events/passed… 订阅 fa
+31. 排序信号 operator (S_b×ℰ)→(S_b×ℰ) signal.ranking 分区 a 本层 state bottom_n/events/passed… 订阅 fact
+32. 择时信号 operator (S_b×ℰ)→(S_b×ℰ) signal.timing 分区 a 本层 state closes/events/latest_pmi… 订阅 dat
+33. 事件驱动信号 operator (S_b×ℰ)→(S_b×ℰ) signal.event_driven 分区 a 本层 state cooldown/events/last_fir
+34. 均值回归信号 operator (S_b×ℰ)→(S_b×ℰ) signal.mean_reversion 分区 a 本层 state closes/entry_z/events…
+35. 信号平滑 operator (S_b×ℰ)→(S_b×ℰ) signal.smoother 分区 a 本层 state events/history/passed… 订阅 sign
+36. 信号冲突消解 operator (S_b×ℰ)→(S_b×ℰ) signal.conflict_resolver 分区 a 本层 state events/passed/weigh
+37. 信号衰减 operator (S_b×ℰ)→(S_b×ℰ) signal.decay 分区 a 本层 state ages/events/half_life… 订阅 signal.
+38. 候选池 pool (S_b×ℰ)→(S_b×ℰ) pool.candidate 分区 b 池 0/6 本层 state applied_keys/capacity/entities
+39. 阈值信号 operator (S_b×ℰ)→(S_b×ℰ) signal.threshold 分区 a 本层 state active/bars/expires… 订阅 marke
+40. 约束处理 operator (S_b×ℰ)→(S_b×ℰ) portfolio.constraint_handler 分区 b 本层 state events/max_weight
+41. 再平衡调度 operator (S_b×ℰ)→(S_b×ℰ) portfolio.rebalance_scheduler 分区 b 本层 state drift_threshold
+42. 现金管理 operator (S_b×ℰ)→(S_b×ℰ) portfolio.cash_manager 分区 b 本层 state cash_ratio/events/inves
+43. 多策略资金分配 operator (S_b×ℰ)→(S_b×ℰ) portfolio.strategy_allocator 分区 a 本层 state allocations/ev
+44. 目标持仓生成 operator (S_b×ℰ)→(S_b×ℰ) portfolio.target_position 分区 b 本层 state board_lot/events/n
+45. 停留池 pool (S_b×ℰ)→(S_b×ℰ) pool.resident 分区 b 池 0/3 本层 state applied_keys/capacity/entities…
+46. 权重计算 operator (S_b×ℰ)→(S_b×ℰ) portfolio.weights 分区 b 本层 state bars/closes/last… 订阅 pool.de
+47. 组合优化 operator (S_b×ℰ)→(S_b×ℰ) portfolio.optimizer 分区 b 本层 state bars/last_status/last_weig
+48. 集中度限制 operator (S_b×ℰ)→(S_b×ℰ) risk.concentration_limit 分区 b 本层 state blocks/checks/events
+49. 行业敞口限制 operator (S_b×ℰ)→(S_b×ℰ) risk.industry_limit 分区 b 本层 state blocks/checks/events… 订阅
+50. 波动率目标 operator (S_b×ℰ)→(S_b×ℰ) risk.volatility_targeting 分区 a 本层 state current_vol/events/
+51. 流动性风控 operator (S_b×ℰ)→(S_b×ℰ) risk.liquidity 分区 b 本层 state checks/events/max_participatio
+52. 相关性风控 operator (S_b×ℰ)→(S_b×ℰ) risk.correlation 分区 b 本层 state alerts/checks/closes… 订阅 mar
+53. 合规检查 operator (S_b×ℰ)→(S_b×ℰ) risk.compliance_check 分区 b 本层 state audit/audit_limit/blocks
+54. 熔断暂停 operator (S_b×ℰ)→(S_b×ℰ) risk.circuit_breaker 分区 a 本层 state cooldown/current/events… 
+55. 压力测试 operator (S_b×ℰ)→(S_b×ℰ) risk.stress_test 分区 b 本层 state evaluations/events/nav… 订阅 po
+56. 风险预算分配 operator (S_b×ℰ)→(S_b×ℰ) risk.budget_allocator 分区 a 本层 state allocations/budgets/ev
+57. 风控闸门 operator (S_b×ℰ)→(S_b×ℰ) risk.gate 分区 b 本层 state approved/blocked/limits 订阅 portfolio
+58. 回撤监控 container (S_b×ℰ)→(S_b×ℰ) risk.drawdown 分区 b 本层 state alerts/breached/exposure… 订阅 po
+59. 净值回撤控制 operator (S_b×ℰ)→(S_b×ℰ) risk.drawdown_ctrl 分区 b 本层 state action/advisories/drawdow
+60. 订单意图生成 operator (S_b×ℰ)→(S_b×ℰ) order.intent_gen 分区 b 本层 state intents/last/positions 订阅 o
+61. 订单路由 operator (S_b×ℰ)→(S_b×ℰ) order.router 分区 b 本层 state last/routed 订阅 order.intent 产出 or
+62. 订单拆分 operator (S_b×ℰ)→(S_b×ℰ) order.splitter 分区 b 本层 state events/max_child_qty/passed… 订阅
+63. 订单状态跟踪 operator (S_b×ℰ)→(S_b×ℰ) order.state_tracker 分区 b 本层 state events/orders/passed… 订阅
+64. 订单重试 operator (S_b×ℰ)→(S_b×ℰ) order.retrier 分区 b 本层 state attempts/backoff_base/events… 订阅
+65. 改单撤单 operator (S_b×ℰ)→(S_b×ℰ) order.amender 分区 b 本层 state amends/cancels/events… 订阅 order.
+66. 订单优先级 operator (S_b×ℰ)→(S_b×ℰ) order.prioritizer 分区 b 本层 state batches/events/passed… 订阅 o
+67. 执行算法选择 operator (S_b×ℰ)→(S_b×ℰ) order.algo_selector 分区 b 本层 state algo_counts/events/marke
+68. 订单审计 operator (S_b×ℰ)→(S_b×ℰ) order.auditor 分区 b 本层 state audit/audit_limit/by_kind… 订阅 or
+69. 模拟撮合 operator (S_b×ℰ)→(S_b×ℰ) exec.matcher 分区 b 本层 state fills/last 订阅 order.routed 产出 fil
+70. 成交处理 operator (S_b×ℰ)→(S_b×ℰ) exec.fill_handler 分区 b 本层 state handled/last 订阅 fill.report 
+71. VWAP 执行 operator (S_b×ℰ)→(S_b×ℰ) exec.vwap 分区 b 本层 state events/passed/profile_window… 订阅 
+72. TWAP 执行 operator (S_b×ℰ)→(S_b×ℰ) exec.twap 分区 b 本层 state events/interval/passed… 订阅 order.
+73. POV 执行 operator (S_b×ℰ)→(S_b×ℰ) exec.pov 分区 b 本层 state active/events/participation… 订阅 ord
+74. 冰山单执行 operator (S_b×ℰ)→(S_b×ℰ) exec.iceberg 分区 b 本层 state display_qty/displayed/events… 订阅
+75. 智能路由 operator (S_b×ℰ)→(S_b×ℰ) exec.smart_router 分区 b 本层 state by_venue/events/impact_coef…
+76. 滑点估计 operator (S_b×ℰ)→(S_b×ℰ) exec.slippage 分区 b 本层 state decision_price/events/passed… 订阅
+77. 执行质量分析 operator (S_b×ℰ)→(S_b×ℰ) exec.analyzer 分区 b 本层 state analyzed/events/fills… 订阅 orde
+78. 交易成本模型 operator (S_b×ℰ)→(S_b×ℰ) exec.cost_model 分区 b 本层 state commission_rate/costed/event
+79. 持仓簿 pool (S_b×ℰ)→(S_b×ℰ) position.book 分区 b 本层 state cash/cost_method/last_date… 订阅 positi
+80. 持仓归因 container (S_b×ℰ)→(S_b×ℰ) position.attribution 分区 b 本层 state last/updates 订阅 position
+81. 保证金计算 operator (S_b×ℰ)→(S_b×ℰ) position.margin 分区 b 本层 state available/events/gross… 订阅 po
+82. 账户对账 operator (S_b×ℰ)→(S_b×ℰ) position.reconciler 分区 b 本层 state alerts/broker_book/events…
+83. 公司行为处理 operator (S_b×ℰ)→(S_b×ℰ) position.corporate_action 分区 b 本层 state dividends/events/p
+84. 多账户管理 operator (S_b×ℰ)→(S_b×ℰ) position.multi_account 分区 b 本层 state account_map/default_ac
+85. 绩效指标 operator (S_b×ℰ)→(S_b×ℰ) metrics.performance 分区 b 本层 state curve_dates/cvar_95/date_i
+86. 绩效报告 container (S_b×ℰ)→(S_b×ℰ) metrics.report 分区 b 本层 state last/reports 订阅 metrics.report
+87. 归因分析 operator (S_b×ℰ)→(S_b×ℰ) perf.attribution 分区 b 本层 state allocation/benchmark/events… 
+88. 交易成本分析 operator (S_b×ℰ)→(S_b×ℰ) perf.tca 分区 b 本层 state cost_bp/cumulative_fees/cumulative_
+89. 实时监控 operator (S_b×ℰ)→(S_b×ℰ) perf.monitor 分区 b 本层 state alerts/events/history… 订阅 metrics
+90. 策略健康度 operator (S_b×ℰ)→(S_b×ℰ) perf.health 分区 b 本层 state events/history/level… 订阅 metrics.
+91. 指标导出 operator (S_b×ℰ)→(S_b×ℰ) perf.exporter 分区 b 本层 state events/exports/passed… 订阅 metric

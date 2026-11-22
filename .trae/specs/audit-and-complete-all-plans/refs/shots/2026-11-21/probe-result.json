@@ -1,0 +1,45 @@
+{
+ "repo": "F:\\Downloads\\allsystem\\unifiedsystem",
+ "port": 8765,
+ "when": "2026-11-21T13:36:41",
+ "port_families": 158,
+ "business_top_bodies": 91,
+ "business_total_bodies": 93,
+ "business_streams": 99,
+ "server_up": true,
+ "api_dsl_name": "tdx",
+ "api_dsl_body_count": 91,
+ "api_graph_keys": [
+  "bodies",
+  "cards",
+  "columns",
+  "design",
+  "expand",
+  "fntrace",
+  "formulas",
+  "graph_version",
+  "linter",
+  "partitions",
+  "ports",
+  "streams"
+ ],
+ "api_graph_columns_len": 11,
+ "api_graph_cards_len": 91,
+ "api_graph_bodies_len": 92,
+ "api_graph_streams_len": 99,
+ "dom_cards": 91,
+ "dom_panels": 13,
+ "dom_dsl_select": "real",
+ "dom_first3_cards": [
+  "心跳时钟 container (S_b×ℰ)→(S_b×ℰ) clock.heartbeat 分区 a 本层 state ticks 订阅 ",
+  "交易日历 operator (S_b×ℰ)→(S_b×ℰ) clock.calendar 分区 a 本层 state last_ts/ses",
+  "时间源 operator (S_b×ℰ)→(S_b×ℰ) clock.source 分区 a 本层 state last_now/mode/"
+ ],
+ "shot_32": [
+  1920,
+  1080,
+  586321
+ ],
+ "shot_33_error": "TimeoutError('Locator.screenshot: Timeout 23032ms exceeded.\\nCall log:\\n  - taking element screenshot\\n  - waiting for fonts to load...\\n  - fonts loaded\\n  - attempting scroll into view action\\n    - waiting for element to be stable\\n')",
+ "server_exit": 1
+}
