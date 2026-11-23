@@ -209,7 +209,7 @@ RULES = [
         "id": "4.4",
         "title": "模块开关与依赖规则",
         "level": "error",
-        "description": "【v4.0】modules 只取 11 键（subscribe/produce/timers/children/snapshot/migration/observe/view/ui/persist/control），值为布尔或 {on: 布尔}；依赖规则：view→produce、ui→view、control→subscribe、observe→produce 同开；children 不可关闭（子体即复合体本身）。",
+        "description": "【v4.0/v3-6】modules 只取 11 键（subscribe/produce/timers/children/snapshot/migration/observe/view/ui/persist/control），值为布尔或 {on: 布尔}。十条依赖规则（显式声明才检查，未声明键默认开）：#1 produce 关→observe/view 可关（无产出体不发布/不渲染）；#2 subscribe 关→control 可关（无订阅体不接受控制）；#3 subscribe+timers 关→children 可关（无源无定时无子体）；#4 children 开须声明子体；#5 view 开须 produce 开；#6 ui 开须 view 开；#7 snapshot 开须声明 state.schema；#8 migration 开须声明 state{version,migration}；#9 observe 开须 produce 开；#10 control 开须 subscribe 开。children=off 合法（编译产无子体叶子体）。",
     },
 ]
 
@@ -798,7 +798,8 @@ def _check_17_43(dsl, issues, hits) -> None:
         )
 
 
-# v4.0 模块依赖规则表：开 key 要求 dep 同开（关闭即违约）
+# v4.0/v3-6 模块依赖规则表（#5/#6/#9/#10）：显式声明时开 key 要求 dep 同开
+# （关闭即违约；#1/#2/#3 为合法化负面规则——仅关产出/订阅/定时/子体时干净）。
 _MODULE_DEPENDS = {"view": "produce", "ui": "view", "control": "subscribe", "observe": "produce"}
 
 
@@ -849,7 +850,15 @@ def _check_4_4(dsl, issues, hits) -> None:
                     )
                 )
         for key, dep in _MODULE_DEPENDS.items():
-            if _module_on(modules, key) and not _module_on(modules, dep):
+            # 显式键依赖语义（v3-6 MF-R3-8）：仅当 key 与 dep 均在 modules 中
+            # 显式声明、key 开而 dep 关时报违约——未声明键默认开，不触发
+            # （缺省合法化：#1/#2/#3 负面规则要求仅关产出/订阅/定时/子体时干净）。
+            if (
+                key in modules
+                and _module_on(modules, key)
+                and dep in modules
+                and not _module_on(modules, dep)
+            ):
                 hits.append(body_id)
                 issues.append(
                     _issue(
@@ -861,15 +870,58 @@ def _check_4_4(dsl, issues, hits) -> None:
                         "同时开启 %s，或关闭 %s" % (dep, key),
                     )
                 )
-        if not _module_on(modules, "children"):
+        # 规则 #4（children 显式开须声明子体）：children=off 合法（编译产无子体
+        # 叶子体，v3-6 M4），children=on 声明了却无 children 声明属违约。
+        if "children" in modules and _module_on(modules, "children") and not node.get("children"):
             hits.append(body_id)
             issues.append(
                 _issue(
                     "4.4",
                     "error",
                     body_id,
-                    "统一体 %s 不支持 children=off（4.4）: 子体即复合体本身" % body_id,
-                    "移除 children=off，或改用无子体节点",
+                    "统一体 %s 声明 children=on 却未声明 children 子体列表（4.4）"
+                    % body_id,
+                    "声明非空 children 列表，或关闭 children 模块",
+                )
+            )
+        # 规则 #7（snapshot 显式开须声明 state.schema）：声明=键存在。
+        if (
+            "snapshot" in modules
+            and _module_on(modules, "snapshot")
+            and not (
+                isinstance(node.get("state"), dict)
+                and "schema" in node["state"]
+            )
+        ):
+            hits.append(body_id)
+            issues.append(
+                _issue(
+                    "4.4",
+                    "error",
+                    body_id,
+                    "统一体 %s 声明 snapshot=on 却未声明 state.schema（4.4）"
+                    % body_id,
+                    "声明 state.schema 槽位结构，或关闭 snapshot 模块",
+                )
+            )
+        # 规则 #8（migration 显式开须声明 state{version,migration}）：声明=键存在。
+        state_decl = node.get("state") if isinstance(node.get("state"), dict) else {}
+        if (
+            "migration" in modules
+            and _module_on(modules, "migration")
+            and not (
+                "version" in state_decl and "migration" in state_decl
+            )
+        ):
+            hits.append(body_id)
+            issues.append(
+                _issue(
+                    "4.4",
+                    "error",
+                    body_id,
+                    "统一体 %s 声明 migration=on 却未声明 state{version,migration}（4.4）"
+                    % body_id,
+                    "声明 state.version 与 state.migration 迁移机件，或关闭 migration 模块",
                 )
             )
 

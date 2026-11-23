@@ -106,6 +106,7 @@ from bodies.demo import (
 )
 from bodies.pool_demo import SignalThresholdBody
 from bodies.view import ViewBody
+from engine.body import Body
 from engine.bus import (
     BUFFER_BOUNDED,
     BUFFER_LATEST,
@@ -116,6 +117,7 @@ from engine.bus import (
     SEM_SNAPSHOT,
     StreamSpec,
 )
+from engine.envelope import new_event
 from sdk.composite import CompositeBody
 from sdk.container import ConfigError, annotate, container_from_dict, validate_container
 from sdk.forwarder import ForwardBody
@@ -167,6 +169,15 @@ MODULE_KEYS = (
     "observe", "view", "ui", "persist", "control",
 )
 
+# ---- v4.0 M7/M11 平台流常量（v3-6 P0-3）：指标/控制流与事件 kind。
+# ---- kind 避开 "ctrl." 前缀（linter 对非 graph.switch 的 ctrl.* 产出报 error）。----
+METRICS_STREAM = "sys.metrics"
+METRICS_KIND = "Mtr"
+CONTROL_STREAM = "sys.control"
+CONTROL_KIND = "sys.control"
+CONTROL_ACTIONS = ("enable", "disable", "hot_update")
+VIEW_KIND = "view.changed"
+
 
 def _module_flag(name: str, body_id: str, raw) -> bool:
     """单键归一：bool 或 {"on": bool} → bool；非法值在配置期报错（v4.0 C13）。"""
@@ -179,12 +190,40 @@ def _module_flag(name: str, body_id: str, raw) -> bool:
     )
 
 
+def _node_module_flags(node) -> dict:
+    """节点 modules 标志归一：顶层节点已归一（值恒布尔），嵌套子节点未经
+    normalize_dsl_modules，须本地按同一规则归一（非法形状配置期报错）。"""
+    modules = node.get("modules") if isinstance(node, dict) else None
+    if not isinstance(modules, dict):
+        return {}
+    body_id = str(node.get("id") or "?")
+    return {
+        str(key): _module_flag(str(key), body_id, value)
+        for key, value in modules.items()
+    }
+
+
+def _declares_migration(node) -> bool:
+    """迁移机件声明探测（M6）：顶层 migration 键或 state.migration 键已声明。
+
+    声明=键存在（空迁移列表也算声明了迁移机件——零步骤的机件仍是机件）。
+    state.version（固定 schema 版本）不算迁移机件——固定版本恰是
+    migration=off 的语义（版本声明了但无迁移键，合法）。
+    """
+    state_decl = node.get("state") if isinstance(node.get("state"), dict) else {}
+    return "migration" in node or "migration" in state_decl
+
+
 def normalize_dsl_modules(dsl):
     """v4.0 模块开关归一化：深拷贝 DSL，modules 归一为 {模块名: 布尔}。
 
-    生效键剔除：timers=off → 删节点定时声明（装配与注册表一致）；children=off →
-    配置期报错（子体即复合体本身）。订阅/产出在 ctx.build 后处理覆盖（工厂可能
-    从 params 派生，须构建后清空）。幂等；调用方 DSL 不被原地改写。
+    生效键剔除（编译期不生成，v4.0 §3.2）：timers=off → 删节点定时声明；
+    children=off → 删子体声明（v3-6 合法化：children=off 的复合体编译为
+    无子体叶子体，子体数 0）；migration=off 且节点声明了迁移机件
+    （migration / state.migration 非空）→ 配置期 ConfigError（M6：声明
+    迁移却关闭迁移模块属自相矛盾配置）。订阅/产出在 ctx.build 后处理
+    覆盖（工厂可能从 params 派生，须构建后清空）。幂等；调用方 DSL
+    不被原地改写。
     """
     out = copy.deepcopy(dsl) if isinstance(dsl, dict) else dsl
     nodes = out.get("bodies") if isinstance(out, dict) else None
@@ -206,23 +245,39 @@ def normalize_dsl_modules(dsl):
                 )
             flags[key] = _module_flag(key, body_id, raw)
         node["modules"] = flags
-        if not flags.get("children", True):
-            raise ConfigError("children 模块不支持关闭（子体即复合体本身，统一体 %s）" % body_id)
+        if not flags.get("children", True) and "children" in node:
+            # M4（v3-6）：children=off 合法——子体声明剔除，编译产无子体叶子体。
+            del node["children"]
         if not flags.get("timers", True) and "timers" in node:
             del node["timers"]
+        if not flags.get("migration", True) and _declares_migration(node):
+            raise ConfigError(
+                "migration=off 与迁移声明互斥（统一体 %s 声明了迁移机件"
+                "却关闭 migration 模块）" % body_id
+            )
     return out
 
 
 def _apply_module_switches(body, node) -> None:
-    """v4.0 模块开关生效半边（工厂构建后执行）：订阅/产出清空与 modules 镜像登记。
+    """v4.0 模块开关生效半边（工厂构建后执行）：编译期消解，运行期无分支。
 
     复合统一体的订阅/产出由子体并集派生，父体关闭属无意义配置，配置期报错。
+    生效半边（v3-6 P0-3）：
+      - subscribe=off → 订阅清空（M1：不占订阅表条目）；
+      - produce=off → 产出/出类清空 + fn 包装丢弃输出事件（M2：下游 0 事件，
+        状态演化保留；包装只消解「2 元组 + 列表」的良构结果，非良构结果
+        原样透传——fn 契约检查仍能捕获违约）；
+      - timers=off → 两条注册路径实例级清空（M3：不占定时器堆）；
+      - snapshot=off → snapshot_parts 编译期置空（M5：引擎 _snapshot 零写入，
+        store.ids 不含该体；持久化落盘与恢复自然跳过）；
+      - view=off → fn 包装滤除 view.changed 输出 + 出类剔除 + ViewBody
+        change_stream 置空并从产出摘除（M8：不产出渲染快照事件）。
     声明键只登记 body.modules（/api/graph bodies[].modules 镜像），无运行期分支。
     """
     modules = node.get("modules")
     if not isinstance(modules, dict):
         return
-    flags = {str(key): bool(value) for key, value in modules.items()}
+    flags = _node_module_flags(node)
     body.modules = dict(flags)
     if isinstance(body, CompositeBody):
         for key in ("subscribe", "produce"):
@@ -236,11 +291,126 @@ def _apply_module_switches(body, node) -> None:
     if not flags.get("produce", True):
         body.produce = []
         body.out_kinds = []
+        inner = body.fn
+
+        def _produce_off(state, events, _fn=inner):
+            result = _fn(state, events)
+            if (
+                isinstance(result, tuple)
+                and len(result) == 2
+                and isinstance(result[1], list)
+            ):
+                return (result[0], [])
+            return result
+
+        body.fn = _produce_off
     if not flags.get("timers", True):
         # 生效键：实例级消解两条注册路径（timer_registrations 方法 / timer_specs 列表），
         # register_system_timers 与 designer._timer_registry 均读到空——关闭即零成本。
         body.timer_specs = []
         body.timer_registrations = lambda: []
+    if not flags.get("snapshot", True):
+        # M5：快照分片编译期置空——引擎 _snapshot 对空分片零写入，store.ids 不含该体。
+        body.snapshot_parts = lambda state: {}
+    if not flags.get("view", True):
+        inner = body.fn
+
+        def _view_off(state, events, _fn=inner):
+            result = _fn(state, events)
+            if (
+                isinstance(result, tuple)
+                and len(result) == 2
+                and isinstance(result[1], list)
+            ):
+                kept = [
+                    event
+                    for event in result[1]
+                    if getattr(event, "kind", None) != VIEW_KIND
+                ]
+                return (result[0], kept)
+            return result
+
+        body.fn = _view_off
+        body.out_kinds = [
+            kind for kind in (getattr(body, "out_kinds", None) or [])
+            if kind != VIEW_KIND
+        ]
+        change_stream = getattr(body, "change_stream", "")
+        if change_stream:
+            body.change_stream = ""
+            if change_stream in body.produce:
+                body.produce = [
+                    name for name in body.produce if name != change_stream
+                ]
+
+
+def _wrap_observe(body) -> None:
+    """M7 observe 接线（编译期包装，v3-6 P0-3）：包装 body.fn，每拍向 sys.metrics
+    追加体级 MetricEvent。
+
+    事件 kind=Mtr、subject=body_id、payload.source=<body_id>（spec §1.2 必带），
+    另带体级可观测字段 state_keys/state_bytes/produced。引擎级字段
+    （iteration/graph_version/now/backpressure/watermarks/store_bytes/digest/
+    timer_entries/stream_pushed）由 Task 6 的 MonitorBody 发布，不在体级包装内。
+    包装只处理「2 元组 + dict 状态」的良构结果，非良构结果原样透传——
+    fn 契约检查仍能捕获违约。
+    """
+    inner = body.fn
+    body_id = str(body.id)
+    serialize = body.serialize
+
+    def _observe(state, events, _fn=inner, _id=body_id, _serialize=serialize):
+        result = _fn(state, events)
+        if (
+            not isinstance(result, tuple)
+            or len(result) != 2
+            or not isinstance(result[0], dict)
+        ):
+            return result
+        state_out, outs = result
+        kept = outs if isinstance(outs, list) else []
+        try:
+            state_bytes = len(_serialize(state_out))
+        except TypeError:
+            state_bytes = 0
+        metric = new_event(
+            "Evt",
+            METRICS_KIND,
+            _id,
+            {
+                "source": _id,
+                "state_keys": len(state_out),
+                "state_bytes": int(state_bytes),
+                "produced": len(kept),
+            },
+            {"module": "observe"},
+        )
+        return (state_out, kept + [metric])
+
+    body.fn = _observe
+    if METRICS_STREAM not in body.produce:
+        body.produce = list(body.produce) + [METRICS_STREAM]
+    kinds = list(getattr(body, "out_kinds", None) or [])
+    if METRICS_KIND not in kinds:
+        kinds.append(METRICS_KIND)
+    body.out_kinds = kinds
+
+
+def _children_off_leaf(node) -> Body:
+    """M4 children=off 叶子体（v3-6 合法化）：无子体、无订阅产出、状态无子体引用，
+    fn 恒空转（状态原样、产出空）。dsl_type 保留 composite 以便设计器镜像来源。"""
+    body = Body(
+        str(node.get("id")),
+        [],
+        [],
+        {},
+        lambda state, events: (state, []),
+        label=str(node.get("label") or ""),
+    )
+    body.dsl_type = "composite"
+    body.dsl_role = str(node.get("role") or "")
+    body.out_kinds = []
+    return body
 
 
 # ---- v3-6 P0-4 单一漏斗六项骨架（doc C §2.1）：role/version/schemaVersion/
@@ -443,6 +613,11 @@ def _factory_materializer(node, ctx):
 
 
 def _factory_composite(node, ctx):
+    flags = _node_module_flags(node)
+    if flags.get("children") is False:
+        # M4（v3-6 合法化）：children=off → 编译产无子体叶子体（子体数 0，
+        # 不可折叠/展开；订阅/产出/定时声明一并不装配——零成本关闭）。
+        return _children_off_leaf(node)
     children_nodes = node.get("children")
     if not children_nodes or not isinstance(children_nodes, list):
         raise ConfigError("复合统一体必须声明 children: %s" % node.get("id"))
@@ -2602,6 +2777,7 @@ class _CompileContext:
         body = factory(node, self)
         _apply_module_switches(body, node)
         ensure_skeleton(body, node)
+        self._wire_platform_modules(body, node)
         self._validate_streams(body)
         self._validate_kinds(body)
         container = node.get("container")
@@ -2610,6 +2786,44 @@ class _CompileContext:
             annotate(body, spec)
             validate_container(spec, body)
         return body
+
+    def _wire_platform_modules(self, body, node) -> None:
+        """M7/M11 平台流接线（编译期，v3-6 P0-3）：observe→sys.metrics、
+        control→sys.control。缺省语义与 ensure_skeleton 镜像一致：modules 未声
+        明的键默认开（body.modules 由 _apply_module_switches / ensure_skeleton 归
+        一后作为单一事实来源）。
+
+        - observe 开（produce 未显式关）且 sys.metrics 已声明且 schema 含 Mtr →
+          _wrap_observe 包装（每拍一条 MetricEvent，source=<body_id>），并把
+          sys.metrics 计入产出、Mtr 计入出类；produce 显式关 → 不接线（依赖
+          违约由 linter 4.4 报告，不向已清空的产出表回填）。
+        - control 关 → 从订阅摘除 sys.control（M11=off：不接受 Control 事件）；
+          control 开且 sys.control 已声明 → 计入订阅（M11=on：Control 事件可
+          投递到该体；未声明时 run.post_control_event 会按同一契约懒注册）。
+        - 平台流未声明 → 优雅跳过（现有 DSL 不声明这两条流，接线零影响）。
+        """
+        flags = getattr(body, "modules", None)
+        if not isinstance(flags, dict):
+            return
+        observe_on = flags.get("observe", True)
+        if (
+            observe_on
+            and flags.get("produce", True)
+            and METRICS_STREAM in self.stream_map
+            and METRICS_KIND in self.stream_map[METRICS_STREAM].schema
+        ):
+            _wrap_observe(body)
+        if flags.get("control", True) is False:
+            if CONTROL_STREAM in body.subscribe:
+                body.subscribe = [
+                    name for name in body.subscribe if name != CONTROL_STREAM
+                ]
+        elif (
+            flags.get("control", True)
+            and CONTROL_STREAM in self.stream_map
+            and CONTROL_STREAM not in body.subscribe
+        ):
+            body.subscribe = list(body.subscribe) + [CONTROL_STREAM]
 
     def _validate_streams(self, body) -> None:
         for name in body.subscribe:

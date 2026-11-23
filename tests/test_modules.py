@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v4.0 模块开关测试：11 键归一化、四生效键、复合体约束、镜像与 lint 4.4。"""
+"""v4.0/v3-6 模块开关测试：11 键归一化、生效键、复合体约束、镜像与 lint 4.4。"""
 
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ def _body(compiled, body_id):
 
 
 class TestNormalizeDslModules(unittest.TestCase):
-    """归一化：深拷贝幂等、调用方不动、非法值/未知键/children 关闭在配置期报错。"""
+    """归一化：深拷贝幂等、调用方不动、非法值/未知键在配置期报错；children=off 合法（v3-6）。"""
 
     def test_module_keys_cover_eleven(self):
         self.assertEqual(11, len(MODULE_KEYS))
@@ -92,12 +92,23 @@ class TestNormalizeDslModules(unittest.TestCase):
         with self.assertRaises(ConfigError):
             compile_graph(dsl)
 
-    def test_children_off_raises(self):
+    def test_children_off_legal_and_strips_children(self):
+        """v3-6 P0-3 M4 合法化：children=off 不再报错——子体声明剔除，
+        复合体编译为无子体叶子体（子体数 0）。"""
         dsl = _base_dsl()
-        dsl["bodies"][0]["modules"] = {"children": False}
-        with self.assertRaises(ConfigError) as ctx:
-            compile_graph(dsl)
-        self.assertIn("children 模块不支持关闭", str(ctx.exception))
+        dsl["bodies"][0] = {
+            "id": "c3",
+            "type": "composite",
+            "modules": {"children": False},
+            "children": [
+                {"id": "c3.src", "type": "demo_mapper", "subscribe": ["s"], "produce": ["t"]},
+            ],
+        }
+        compiled = compile_graph(dsl)
+        composite = _body(compiled, "c3")
+        self.assertEqual([], list(getattr(composite, "children", None) or []))
+        self.assertNotIn("children", compiled.dsl["bodies"][0])
+        self.assertEqual({"children": False}, composite.modules)
 
 
 class TestEffectiveKeys(unittest.TestCase):

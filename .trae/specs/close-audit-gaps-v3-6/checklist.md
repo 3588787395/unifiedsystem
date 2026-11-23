@@ -15,13 +15,13 @@
 - [x] 1.5 `$ python -c "import config.graph as g; print(g._body_dict.__module__)"` → `config.graph`（**`_body_dict` 在 `config/graph.py:2722`，不是 run.py 方法**，R3-B3.1）；断言由 tests.test_skeleton_fn 覆盖（_body_dict 暴露六项）。
 
 ## Task 2｜M1–M11
-- [ ] 2.1-2.5/2.7/2.8 十一键表：`$ python -m unittest tests.test_modules_runtime -v` → 全绿；单项抽查：observe 关→`sys.metrics` 中 `source==<body_id>` 条目 **0**；observe 开→该计数 >0。
-- [ ] 2.3 M5 零引擎改动：`$ git diff HEAD -- engine/ | grep -c "^@@"` → 0；`$ python -m unittest tests.test_no_snapshot_no_persist -v` → 全绿（store.ids 不含、恢复提示、快照 slot 剔除）。
-- [ ] 2.6a ControlEvent：`$ python -m unittest tests.test_control_events -v` → 全绿。AST：`/api/control` 分支无对 `self.paused/self.interval/self.window/…` 的 Assign **或 Read**（MF-R3-2；断言在测试内）。行为：`$ curl -s -X POST http://127.0.0.1:8801/api/control -d '{"action":"disable","target":"<id>"}'; curl -s http://127.0.0.1:8801/api/telemetry | python -m json.tool | grep control_events` → 计数 ≥1。
-- [ ] 2.6b control=off：投 ControlEvent 后 state/订阅不变（测试断言）。
-- [ ] 2.10 十四组合：`$ python -m unittest tests.test_module_combinations -v` → 14 参数化用例全绿（doc B §4:178-193）。
-- [ ] 2.11 linter 十条（P5，tasks 2.11 表逐条）：`$ python -m unittest tests.test_linter_rules -v` → **10 条规则各 1 正例 + 1 反例，20 用例全绿**（判据只看用例结果，不看 `_MODULE_DEPENDS` 键数——#4/#7/#8 走结构断言、#1/#2/#3 为负向规则，均不进 `_MODULE_DEPENDS`，MF-R3-8）。
-- [ ] 2.12 `$ python -m unittest discover -s tests` → 全绿（1503+新增，零失败）。
+- [x] 2.1-2.5/2.7/2.8 十一键表：`$ python -m unittest tests.test_modules_runtime -v` → 全绿；单项抽查：observe 关→`sys.metrics` 中 `source==<body_id>` 条目 **0**；observe 开→该计数 >0。
+- [x] 2.3 M5 零引擎改动：`$ git diff HEAD -- engine/ | grep -c "^@@"` → 0；`$ python -m unittest tests.test_no_snapshot_no_persist -v` → 全绿（store.ids 不含、恢复提示、快照 slot 剔除）。
+- [x] 2.6a ControlEvent：`$ python -m unittest tests.test_control_events -v` → 全绿。AST：`/api/control` 分支无对 `self.paused/self.interval/self.window/…` 的 Assign **或 Read**（MF-R3-2；断言在测试内）。行为：`$ curl -s -X POST http://127.0.0.1:8801/api/control -d '{"action":"disable","target":"<id>"}'; curl -s http://127.0.0.1:8801/api/telemetry | python -m json.tool | grep control_events` → 计数 ≥1。
+- [x] 2.6b control=off：投 ControlEvent 后 state/订阅不变（测试断言）。
+- [x] 2.10 十四组合：`$ python -m unittest tests.test_module_combinations -v` → 14 参数化用例全绿（doc B §4:178-193）。
+- [x] 2.11 linter 十条（P5，tasks 2.11 表逐条）：`$ python -m unittest tests.test_linter_rules -v` → **10 条规则各 1 正例 + 1 反例，20 用例全绿**（判据只看用例结果，不看 `_MODULE_DEPENDS` 键数——#4/#7/#8 走结构断言、#1/#2/#3 为负向规则，均不进 `_MODULE_DEPENDS`，MF-R3-8）。
+- [x] 2.12 `$ python -m unittest discover -s tests` → 全绿（1503+新增，零失败）。
 
 ## Task 3｜七生成目标
 - [ ] 3.1 `$ python -c "from config.generate import TARGETS; print(sorted(TARGETS))"` → 7 目标名集合。

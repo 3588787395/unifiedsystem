@@ -22,6 +22,37 @@ GENERATED_MARK = "GENERATED ARTIFACT — 生成即产物（v5.0 §4）；请勿�
 TARGETS = ("execution-plan", "headless-script")
 
 
+def _module_off(node, key: str) -> bool:
+    """节点模块开关判定：值为 False 或 {"on": False} 视为关（未声明默认开）。
+
+    与 config.graph._module_flag 同一语义的本地实现——generate 对调用方原始
+    DSL 判定（designer.compile_view 内部归一不回写调用方），坏形状已在
+    compile_view 配置期报错，此处只做防御性判定。
+    """
+    modules = node.get("modules") if isinstance(node, dict) else None
+    if not isinstance(modules, dict):
+        return False
+    raw = modules.get(key)
+    return raw is False or (isinstance(raw, dict) and raw.get("on") is False)
+
+
+def _snapshot_off_ids(dsl) -> set:
+    """M5（v3-6 P0-3）：snapshot=off 的体（含嵌套子体）不列入计划快照槽位。"""
+    skip: set = set()
+
+    def _visit(node):
+        if not isinstance(node, dict):
+            return
+        if node.get("id") and _module_off(node, "snapshot"):
+            skip.add(str(node["id"]))
+        for child in node.get("children") or []:
+            _visit(child)
+
+    for node in (dsl.get("bodies") or []) if isinstance(dsl, dict) else []:
+        _visit(node)
+    return skip
+
+
 def _header_lines(target: str, name: str, source_digest: str) -> str:
     """产物头：标记 + 目标 + 源定义摘要 + 再生入口（生成器唯一的头实现）。"""
     return (
@@ -36,8 +67,18 @@ def _header_lines(target: str, name: str, source_digest: str) -> str:
 
 
 def _execution_plan_text(dsl: dict, name: str, source_digest: str) -> str:
-    """编译计划包：六表＋执行计划（v4.0 §5 UI 包目标的计划视图）。"""
+    """编译计划包：六表＋执行计划（v4.0 §5 UI 包目标的计划视图）。
+
+    M5（v3-6 P0-3）：snapshot=off 的体编译期剔除出 snapshot_slots
+    （快照不落位，与 store.ids 不含该体、落盘跳过同一事实源）。
+    """
     view = compile_view(dsl, expand=False, eliminate_pure=True)
+    skip = _snapshot_off_ids(dsl)
+    snapshot_slots = [
+        item
+        for item in view.get("snapshot_slots", [])
+        if str(item.get("id")) not in skip
+    ]
     plan = {
         "kind": "execution-plan",
         "name": name,
@@ -47,7 +88,7 @@ def _execution_plan_text(dsl: dict, name: str, source_digest: str) -> str:
         "subscription_table": view.get("subscription_table", []),
         "timer_registry": view.get("timer_registry", []),
         "stream_contracts": view.get("stream_contracts", []),
-        "snapshot_slots": view.get("snapshot_slots", []),
+        "snapshot_slots": snapshot_slots,
         "execution_plan": view.get("execution_plan", []),
     }
     return _header_lines("execution-plan（v4.0 §5 编译计划包）", name, source_digest) + json.dumps(

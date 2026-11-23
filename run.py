@@ -44,7 +44,14 @@ from config.designer import (
     template_dsl as designer_template_dsl,
     validate_design as designer_validate_design,
 )
-from config.graph import compile_graph, container_to_dict, dsl_to_dict
+from config.graph import (
+    CONTROL_ACTIONS,
+    CONTROL_KIND,
+    CONTROL_STREAM,
+    compile_graph,
+    container_to_dict,
+    dsl_to_dict,
+)
 from config.linter import lint_graph
 from config.patterns import pattern_summary
 from config.ports import formula_registry_view, graph_port_view
@@ -54,7 +61,7 @@ from config.field import field_view
 from config.generate import generate_artifact as designer_generate
 from config.xvalidate import run_xvalidate
 from config.yaml_codec import dsl_to_yaml, yaml_to_dsl
-from engine.bus import EventBus
+from engine.bus import BUFFER_LATEST, SEM_COMMAND, EventBus, StreamSpec
 from engine.core import Engine
 from engine.envelope import event_from_dict, event_to_dict, new_event
 from engine.store import StateStore
@@ -305,6 +312,9 @@ class System:
         self._cursor = 0
         self._counter = 0
         self._switch_seq = 0
+        # v3-6 P0-3 M11：Control 事件计数（过渡期 System 侧计数器，Task 6 迁往
+        # MonitorBody 的 control_events 槽）。放 __init__ 不放 _mount：跨重挂累计。
+        self._control_events = 0
         self.refactors: list[dict] = []
         self.latest_error = ""
         self.last_backtest: dict = {}
@@ -653,6 +663,100 @@ class System:
                 "event_id": event.id,
                 "seq": int(event.seq),
             }
+
+    def post_control_event(self, target, action, payload=None,
+                           expected_version=None) -> dict:
+        """M11（v3-6 P0-3）：构造 ControlEvent 投给 sys.control 流。
+
+        事件信封（v3-6 §1.4）：cat=Ctrl、kind=sys.control、subject=<target>、
+        payload={target, action, payload, expectedVersion}、meta={module:
+        control, source: workbench}。动作合法集 enable/disable/hot_update；
+        非法动作 ValueError（调用方按 400 惯例降级）。sys.control 未声明时
+        懒注册（Latest 缓冲 + Command 语义 + 容量 64）——默认 DSL 未声明该流
+        也能投递：引擎 _deliver 用 subscription_table.get(stream, []) 取订阅
+        者，无订阅者时事件被排空，不报错。过渡期 System 侧 _control_events
+        计数（Task 6 迁 MonitorBody）。
+        """
+        action = str(action or "")
+        if action not in CONTROL_ACTIONS:
+            raise ValueError(
+                "未知 Control 动作 %r（可用: %s）"
+                % (action, ", ".join(CONTROL_ACTIONS))
+            )
+        with self.lock:
+            if CONTROL_STREAM not in self.bus.streams():
+                self.bus.add_stream(
+                    StreamSpec(
+                        CONTROL_STREAM,
+                        schema=frozenset({CONTROL_KIND}),
+                        buffer=BUFFER_LATEST,
+                        semantics=SEM_COMMAND,
+                        capacity=64,
+                    )
+                )
+            event = new_event(
+                "Ctrl",
+                CONTROL_KIND,
+                str(target or ""),
+                {
+                    "target": str(target or ""),
+                    "action": action,
+                    "payload": dict(payload or {}),
+                    "expectedVersion": expected_version,
+                },
+                {"module": "control", "source": "workbench"},
+                ts=time.time(),
+            )
+            self.engine.submit(CONTROL_STREAM, event)
+            self._control_events += 1
+            return {
+                "ok": True,
+                "control_events": int(self._control_events),
+                "stream": CONTROL_STREAM,
+                "kind": CONTROL_KIND,
+                "event_id": event.id,
+                "seq": int(event.seq),
+                "target": str(target or ""),
+                "action": action,
+            }
+
+    def legacy_control(self, payload) -> dict:
+        """旧 /api/control 动作兼容垫片（ui/app.js 既有调用：
+        pause/resume/step/interval）。
+
+        v3-6 P0-3 后 /api/control 首选 ControlEvent（post_control_event），
+        旧动作仍直改暂停/间隔：工作台节拍控制不在 Control 事件域——Control
+        事件面向统一体 enable/disable/hot_update。未知动作 ValueError。
+        """
+        payload = dict(payload or {})
+        action = payload.get("action")
+        if "interval" in payload:
+            self.set_interval(payload["interval"])
+        if action == "pause":
+            self.paused = True
+            if self.xproc is not None:
+                self.xproc.paused = True
+        elif action == "resume":
+            self.paused = False
+            if self.xproc is not None:
+                self.xproc.paused = False
+        elif action == "step":
+            if self.xproc is not None and self.xproc.active:
+                self.xproc.step_once()
+            else:
+                self.step()
+        else:
+            raise ValueError("未知动作: %r" % (action,))
+        if self.xproc is not None and self.xproc.active:
+            iteration = int(self.xproc.telemetry().get("iteration") or 0)
+        else:
+            iteration = self.engine.iteration
+        return {
+            "ok": True,
+            "paused": self.paused,
+            "interval": self.interval,
+            "iteration": int(iteration),
+        }
 
     def inject_order(self, symbol: str = "600000.SH") -> dict:
         """注入一条超限目标权重订单：走真实引擎路径产出风控审计链（T6-R9）。
@@ -1201,21 +1305,54 @@ class System:
             return {"ok": True, "cleared": count}
 
     # ---- S22 持久化与监控：快照落盘/恢复 + 四指标遥测（只读写引擎既有公开通道） ----
+    def _persist_skip_ids(self) -> set:
+        """M10（v3-6 P0-3）：persist=off 剔除集——关闭体（含其复合子树分片）不落盘。
+
+        递归走引擎 body_table（复合子树经 body.children）；modules.persist 显式
+        False 才剔除，未声明（缺省开）与 TimerControlBody（无 modules 属性）照常落盘。
+        """
+        skip: set = set()
+
+        def _collect(node) -> list:
+            out = [node]
+            for child in getattr(node, "children", None) or []:
+                out.extend(_collect(child))
+            return out
+
+        def _visit(body) -> None:
+            modules = getattr(body, "modules", None)
+            if isinstance(modules, dict) and modules.get("persist") is False:
+                for node in _collect(body):
+                    skip.add(str(getattr(node, "id", "") or ""))
+                return
+            for child in getattr(body, "children", None) or []:
+                _visit(child)
+
+        for body in self.engine.body_table.values():
+            _visit(body)
+        skip.discard("")
+        return skip
+
     def persist_snapshots(self, directory=None) -> dict:
         """把当前状态快照按 body_id 落盘，返回落盘记录（路径/大小/耗时）。
 
         落盘四物：parts/<body_id>.json 状态分片（store 原字节）、
         inflight.json 各流在途事件、meta.json 引擎进度与时钟、
         落盘记录本身（写入 self.last_persist 供遥测展示最近一次）。
+        M10（v3-6 P0-3）：persist=off 的体（含复合子树分片）不落盘；
+        M5 snapshot=off 的体本就不进 store（ids 不含），自然跳过。
         """
         with self.lock:
             target = str(directory) if directory else SNAPSHOT_DIR
             parts_dir = os.path.join(target, "parts")
             os.makedirs(parts_dir, exist_ok=True)
+            skip = self._persist_skip_ids()
             records = []
             total_bytes = 0
             started = time.perf_counter()
             for body_id in self.store.ids():
+                if body_id in skip:
+                    continue
                 data = self.store.get(body_id) or b""
                 part_path = os.path.join(parts_dir, "%s.json" % body_id)
                 part_started = time.perf_counter()
@@ -1325,10 +1462,18 @@ class System:
                     continue
                 for item in events:
                     self.engine.submit(name, event_from_dict(item))
+            # v3-6 P0-3 M5/M10：不参与快照的体（snapshot=off 不进 store；
+            # persist=off 未落盘）恢复后保持初值——显式列出，不再静默跳过。
+            not_in_snapshot = [
+                {"id": body_id, "note": "该体不参与快照，恢复后状态为初值"}
+                for body_id in self.engine.body_table
+                if self.store.get(body_id) is None
+            ]
             return {
                 "iteration": int(self.engine.iteration),
                 "digest": self.store.digest(),
                 "restored_parts": int(restored),
+                "not_in_snapshot": not_in_snapshot,
             }
 
     def _monitor_metrics(self) -> dict:
@@ -1831,6 +1976,7 @@ class System:
                 {
                     "iteration": self.engine.iteration,
                     "graph_version": self.engine.graph_version,
+                    "control_events": int(self._control_events),
                     "paused": self.paused,
                     "interval": self.interval,
                     "backpressure": self.bus.backpressure_total(),
@@ -2103,39 +2249,29 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             # 任务 17 缺口 3（③ F1-F3/② VU-14/15/16）：debug-views 开关联动采样器开关
             self._json(200, system.set_fn_trace(payload.get("enabled", False)))
         elif path == "/api/control" and method == "POST":
+            # v3-6 P0-3 M11：/api/control 首选 ControlEvent（post_control_event
+            # → sys.control 流，enable/disable/hot_update）；旧动作（pause/resume/
+            # step/interval，ui/app.js 既有调用）经 System.legacy_control 兼容垫片。
+            # 分支不再直改 system.paused/interval（MF-R3-2 AST 断言保障）。
             payload = self._read_json()
             action = payload.get("action")
-            if "interval" in payload:
-                system.set_interval(payload["interval"])
-            if action == "pause":
-                system.paused = True
-                if system.xproc is not None:
-                    system.xproc.paused = True
-            elif action == "resume":
-                system.paused = False
-                if system.xproc is not None:
-                    system.xproc.paused = False
-            elif action == "step":
-                if system.xproc is not None and system.xproc.active:
-                    system.xproc.step_once()
+            if action in CONTROL_ACTIONS:
+                try:
+                    result = system.post_control_event(
+                        payload.get("target"),
+                        action,
+                        payload.get("payload"),
+                        payload.get("expectedVersion"),
+                    )
+                except ValueError as exc:
+                    self._json(400, {"error": str(exc)})
                 else:
-                    system.step()
+                    self._json(200, result)
             else:
-                self._json(400, {"error": "未知动作: %r" % (action,)})
-                return
-            if system.xproc is not None and system.xproc.active:
-                iteration = int(system.xproc.telemetry().get("iteration") or 0)
-            else:
-                iteration = system.engine.iteration
-            self._json(
-                200,
-                {
-                    "ok": True,
-                    "paused": system.paused,
-                    "interval": system.interval,
-                    "iteration": iteration,
-                },
-            )
+                try:
+                    self._json(200, system.legacy_control(payload))
+                except ValueError as exc:
+                    self._json(400, {"error": str(exc)})
         elif path == "/api/inject" and method == "POST":
             payload = self._read_json()
             subject = payload.get("subject")

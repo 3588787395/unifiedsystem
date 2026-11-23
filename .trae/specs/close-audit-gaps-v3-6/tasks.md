@@ -16,17 +16,17 @@
 - [x] 1.5 `_body_dict` 暴露 role/version/schemaVersion/contract/modules/fn——**`_body_dict` 在 `config/graph.py:2722`**（被 `dsl_to_dict` :2773 用于 `/api/graph.design`，递归子体 :2749），不是 `run.py` 方法（R3-B3.1）。
 
 ## Task 2｜P0-3 M1–M11 真实生效（MF-2/5/6/8）
-- [ ] 2.1 M1 `subscribe=off`：订阅表条目数 0；M2 `produce=off`：编译期清空产出声明（下游收到 0 事件；删运行期 ContractError 路径）。
-- [ ] 2.2 M3 `timers=off`：定时注册空、堆不含该体；M4 `children=off`：子体数 0，**合法**（删 `config/graph.py:208-209` ConfigError 与 `config/linter.py:864-874`）。
-- [ ] 2.3 M5 `snapshot=off`（**零引擎改动**）：编译期置空 `snapshot_parts`（与 `graph.py:238-242` 同构）；`engine/core.py:279-294` 对空 parts 天然零写入；`run.py:1218` persist 按体过滤；`generate.py` execution-plan 快照 slot 按开关剔除；`store.ids()` 不含该体；恢复路径明确提示"该体不参与快照，恢复后状态为初值"（消除 `run.py:1301-1304` 静默副作用）；引擎门 `git diff HEAD -- engine/ | grep -c '^@@'` → 0。
-- [ ] 2.4 M6 `migration=off`：配置期 ConfigError。
-- [ ] 2.5 M10 `persist=off`：不落盘（文件不存在）。
+- [x] 2.1 M1 `subscribe=off`：订阅表条目数 0；M2 `produce=off`：编译期清空产出声明（下游收到 0 事件；删运行期 ContractError 路径）。
+- [x] 2.2 M3 `timers=off`：定时注册空、堆不含该体；M4 `children=off`：子体数 0，**合法**（删 `config/graph.py:208-209` ConfigError 与 `config/linter.py:864-874`）。
+- [x] 2.3 M5 `snapshot=off`（**零引擎改动**）：编译期置空 `snapshot_parts`（与 `graph.py:238-242` 同构）；`engine/core.py:279-294` 对空 parts 天然零写入；`run.py:1218` persist 按体过滤；`generate.py` execution-plan 快照 slot 按开关剔除；`store.ids()` 不含该体；恢复路径明确提示"该体不参与快照，恢复后状态为初值"（消除 `run.py:1301-1304` 静默副作用）；引擎门 `git diff HEAD -- engine/ | grep -c '^@@'` → 0。
+- [x] 2.4 M6 `migration=off`：配置期 ConfigError。
+- [x] 2.5 M10 `persist=off`：不落盘（文件不存在）。
 - [ ] 2.6 M11：**2.6a** 新建 `ControlEvent`（`{target, action: enable|disable|hot_update, payload, expectedVersion}`），DSL 事件类型+流契约，`/api/control`（`run.py:2105-2138`）改投事件、不再直改 System 字段——**AST 断言（MF-R3-2）**：`/api/control` 分支无对 `self.paused/self.interval/self.window/…` 的 Assign **或 Read**；响应中的 `iteration` 改读 MonitorBody（spec §1.4 第 12 行）；**行为断言**：`POST /api/control{"action":"disable"}` 后该体 state/订阅变化可在 MonitorBody `control_events` 计数中观察；**2.6b** `control=off` 既收不到 ControlEvent 也不被禁用/热更新（投事件后 state/订阅不变）。
-- [ ] 2.7 M7 `observe=off`：**`sys.metrics` 中 `source==<body_id>` 条目数 0**；observe=on 时该计数 >0（doc B §3.3:173 正反两面；P2 措辞统一）。
-- [ ] 2.8 M8 `view=off`：不产出 RenderSnapshotEvent、UI 无渲染项；M9 `ui=off`：从 ui-package 产物剔除、headless-script 保留（`config/generate.py:22`）。
-- [ ] 2.9 十一键单键可观测效果表测试（M1 订阅表条目数/M2 下游 0/M3 堆大小/M4 子体数/M5 store.ids/M6 ConfigError/M7 `source==<body_id>` 计数/M8 RenderSnapshot 计数/M9 产物文本/M10 文件不存在/M11 ControlEvent 计数）。
-- [ ] 2.10 十四组合参数化测试（doc B §4:178-193，未列出键按关闭处理）。
-- [ ] 2.11 `config/linter.py` 依赖规则扩为**十行表（P5/R2-M5，逐条枚举）**，每条带反例测试：
+- [x] 2.7 M7 `observe=off`：**`sys.metrics` 中 `source==<body_id>` 条目数 0**；observe=on 时该计数 >0（doc B §3.3:173 正反两面；P2 措辞统一）。
+- [x] 2.8 M8 `view=off`：不产出 RenderSnapshotEvent、UI 无渲染项；M9 `ui=off`：从 ui-package 产物剔除、headless-script 保留（`config/generate.py:22`）。
+- [x] 2.9 十一键单键可观测效果表测试（M1 订阅表条目数/M2 下游 0/M3 堆大小/M4 子体数/M5 store.ids/M6 ConfigError/M7 `source==<body_id>` 计数/M8 RenderSnapshot 计数/M9 产物文本/M10 文件不存在/M11 ControlEvent 计数）。
+- [x] 2.10 十四组合参数化测试（doc B §4:178-193，未列出键按关闭处理）。
+- [x] 2.11 `config/linter.py` 依赖规则扩为**十行表（P5/R2-M5，逐条枚举）**，每条带反例测试：
 
 | # | 规则名 | 判据 | 触发反例 | doc 行号 |
 |---|---|---|---|---|
@@ -42,7 +42,7 @@
 | 10 | control-subscribes | `control=on` → `subscribe=on`（Control 是事件） | control=on,subscribe=off → 报错 | B:174 |
 
 **实现方式备注（MF-R3-8）**：#5/#6/#9/#10 进 `_MODULE_DEPENDS`（`config/linter.py:802` 现有 4 条）；**#4/#7/#8 走结构断言**（children 声明存在性、state schema 存在性、migration 声明存在性），**不进 `_MODULE_DEPENDS`**——实现者不要去找不存在的键；#1/#2/#3 为负向规则（允许项不报错，用反例守护）。
-- [ ] 2.12 回归：全量 `python -m unittest discover -s tests`；新增 `tests/test_modules_runtime.py`。
+- [x] 2.12 回归：全量 `python -m unittest discover -s tests`；新增 `tests/test_modules_runtime.py`。
 
 ## Task 3｜P0-5 七生成目标（MF-9/15/16/23）
 - [ ] 3.1 TARGETS 2→7（`config/generate.py:22`）：sdk-skeleton/library/headless-script/ui-package/execution-plan/test-stub/docs；名称集合断言。
