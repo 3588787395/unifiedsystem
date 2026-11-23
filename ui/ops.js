@@ -1728,11 +1728,12 @@
     const importBtn = document.getElementById("btn-import");
     if (importBtn) importBtn.addEventListener("click", function () {
       document.getElementById("import-panel").classList.toggle("hidden");
-      document.getElementById("design-panel").classList.add("hidden");
     });
 
     const loadBtn = document.getElementById("btn-design-load");
-    if (loadBtn) loadBtn.addEventListener("click", loadDesign);
+    // 任务 11a：DSL 文本页签「载入运行系统」——confirm 后 GET /api/design 仅回填文本框
+    // （不自动应用、不触碰画布/运行系统；应用走「编译并应用」btn-design-apply 既有链）
+    if (loadBtn) loadBtn.addEventListener("click", dsBottomLoadRunDsl);
 
     const designApply = document.getElementById("btn-design-apply");
     if (designApply) designApply.addEventListener("click", async function () {
@@ -1758,6 +1759,65 @@
     });
     const srcSel = document.getElementById("dz-src");
     if (srcSel) srcSel.addEventListener("change", syncDzStreams);
+
+    // v2.0 工作台层（任务 6）：阶段条/页签条只切视觉激活态（职责后续任务扩展）
+    document.querySelectorAll("#designer [data-ds-phase]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.querySelectorAll("#designer [data-ds-phase]").forEach(function (other) {
+          other.classList.toggle("on", other === btn);
+        });
+      });
+    });
+    // 任务 11a：底部十页签接线——dsBottomSetTab（同页签再点＝收起；#ds-dsl-pane 与
+    // #ds-bottom-body 互斥展开，全收起时底部塌缩、画布占满剩余高度；on 类由其内部同步）
+    document.querySelectorAll("#designer [data-ds-tab]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        dsBottomSetTab(String(btn.dataset.dsTab || ""));
+      });
+    });
+
+    // 主操作最小接线：载入当前图回既有 loadDesign；校验走免挂载校验（摘要写状态栏）；
+    // compile 已接线（任务 11a）；apply/publish/rollback/yaml 已接线（任务 12，见下方各自绑定）
+    const dsLoadBtn = document.querySelector("#designer [data-ds-act='load']");
+    if (dsLoadBtn) dsLoadBtn.addEventListener("click", loadDesign);
+    const dsValidateBtn = document.querySelector("#designer [data-ds-act='validate']");
+    if (dsValidateBtn) dsValidateBtn.addEventListener("click", dsValidate);
+    // 任务 8：环横幅「一键插入延迟统一体」（dsFixCycle：首个非延迟环首边断点插 delay 并重接环内订阅）
+    const fixCycleBtn = document.getElementById("ds-fix-cycle-btn");
+    if (fixCycleBtn) fixCycleBtn.addEventListener("click", dsFixCycle);
+    // 任务 10a：顶栏撤销/重做按钮接线（通用快照栈；与 Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z 同源）
+    const dsUndoBtn = document.querySelector("#designer [data-ds-act='undo']");
+    if (dsUndoBtn) dsUndoBtn.addEventListener("click", dsUndoLast);
+    const dsRedoBtn = document.querySelector("#designer [data-ds-act='redo']");
+    if (dsRedoBtn) dsRedoBtn.addEventListener("click", dsRedo);
+    // 任务 10d：命令面板接线——顶栏「命令面板」按钮开关（与 Ctrl/Cmd+K 同源 dsPaletteToggle）
+    // ＋面板事件幂等绑定（搜索/↑↓/Enter/点击；Esc 关面板走模块 keydown 链序）
+    const dsPaletteBtn = document.querySelector("#designer [data-ds-act='palette']");
+    if (dsPaletteBtn) dsPaletteBtn.addEventListener("click", dsPaletteToggle);
+    dsBindPalette();
+    // 任务 11a：顶栏「编译产物」按钮启用——打开底部·编译产物页签（编译请求由页签激活
+    // 触发一次；再点已展开页签＝收起，不重复发编译请求）
+    const dsCompileBtn = document.querySelector("#designer [data-ds-act='compile']");
+    if (dsCompileBtn) dsCompileBtn.addEventListener("click", function () {
+      dsBottomSetTab("compile");
+    });
+    // 任务 12：顶栏「应用」按钮启用——与命令面板「应用设计（挂载运行）」同源 dsPaletteApply
+    const dsApplyBtn = document.querySelector("#designer [data-ds-act='apply']");
+    if (dsApplyBtn) dsApplyBtn.addEventListener("click", dsPaletteApply);
+    // 任务 12：顶栏「发布/回滚」按钮启用——同打开发布/回滚对话框（发布/回滚操作在对话框内；
+    // 与命令面板发布/回滚命令同开）；「YAML」按钮启用——同打开 YAML 双向对话框
+    const dsPublishBtn = document.querySelector("#designer [data-ds-act='publish']");
+    if (dsPublishBtn) dsPublishBtn.addEventListener("click", dsPubOpen);
+    const dsRollbackBtn = document.querySelector("#designer [data-ds-act='rollback']");
+    if (dsRollbackBtn) dsRollbackBtn.addEventListener("click", dsPubOpen);
+    const dsYamlBtn = document.querySelector("#designer [data-ds-act='yaml']");
+    if (dsYamlBtn) dsYamlBtn.addEventListener("click", dsYamlOpen);
+    // v6.0 H11：顶栏「生成产物」按钮启用——同打开发布产物对话框（生成/下载在对话框内；
+    // 与命令面板「生成产物（无 UI 脚本/编译计划）」命令同源）
+    const dsGenBtn = document.querySelector("#designer [data-ds-act='generate']");
+    if (dsGenBtn) dsGenBtn.addEventListener("click", dsGenOpen);
+    dsBindDialogs(); // 任务 12：YAML/发布两对话框事件绑定（幂等：关闭/导出/导入/发布/回滚/刷新＋容器 Esc）
+    dsBindBottom(); // 任务 11a：底部面板事件委托绑定（幂等：问题定位/试算/重新编译/六表折叠/历史回填）
 
     const doImport = document.getElementById("btn-do-import");
     if (doImport) doImport.addEventListener("click", async function () {
@@ -1995,7 +2055,6 @@
     document.querySelectorAll("[data-drawer]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         document.getElementById(btn.dataset.drawer).classList.add("hidden");
-        if (btn.dataset.drawer === "design-panel" && OPS.mode === "design") OPS.setMode("run");
       });
     });
   }
@@ -2044,14 +2103,27 @@
     OPS.mode = name;
     paintMode(name);
 
-    const designPanel = document.getElementById("design-panel");
+    // v2.0 任务 6：design 模式 = 打开 #designer 全屏工作台层；body.ds-on 由 CSS 隐藏
+    // 监控面（ops-deck/stage/sidebar/logbar），JS 不逐个隐藏；其他模式移除层、退出走模式切换
+    const designerLayer = document.getElementById("designer");
+    document.body.classList.toggle("ds-on", name === "design");
+    if (designerLayer) designerLayer.classList.toggle("hidden", name !== "design");
+    // 任务 12：观测轮询生命周期——离开设计层即停表并清画布叠加（徽章/流速）；
+    // 回设计层且观测开关仍开则续表（开关态 DS.observe 不随层切换丢失）
+    if (name === "design") {
+      if (DS.observe) dsObserveStart(); // 任务 12：回设计层且观测开关仍开则续表
+    } else {
+      dsObserveStop(); // 任务 12：离开设计层停表并清画布叠加
+    }
+
     const importPanel = document.getElementById("import-panel");
     const replayBar = document.getElementById("replay-bar");
 
-    if (name !== "design" && designPanel) designPanel.classList.add("hidden");
     if (name === "design") {
       if (importPanel) importPanel.classList.add("hidden");
-      if (designPanel) designPanel.classList.remove("hidden");
+      dsBindCanvas(); // 任务 7：进入设计模式即绑画布（幂等，防重复绑定）
+      dsBindLib(); // 任务 9：资源库交互绑定（幂等；目录拉取由 loadDesign 触发）
+      dsBindInspector(); // 任务 10a：检查器交互绑定（幂等；渲染由 dsRefreshAll/选择变化驱动）
       loadDesign();
     }
     if (name === "debug") {
@@ -2100,17 +2172,106 @@
     OPS.setMode(document.body.classList.contains("present") ? "run" : "present");
   }
 
+  // design 键合并（任务 6）：既有图（demo/business/real/csv）无画布元数据时初始化——
+  // 顶层体列式铺开 design.nodes[id]={x,y}（列宽 260、行高 120、每列 4 体，起坐标 40/40）；
+  // 已有 design.nodes 坐标不覆盖；design 键随 DSL 文本/校验/应用全程保留（compile_graph 忽略未知顶层键）
+  // 任务 7：新增视口缺省 design.view（zoom=1、pan=0/0、grid/snap 开）＋组织容器 design.groups/design.notes
+  function ensureDesignMeta(dsl) {
+    if (!dsl || typeof dsl !== "object") return dsl;
+    if (!dsl.design || typeof dsl.design !== "object") dsl.design = {};
+    if (!dsl.design.nodes || typeof dsl.design.nodes !== "object") dsl.design.nodes = {};
+    if (!dsl.design.view || typeof dsl.design.view !== "object") {
+      dsl.design.view = { zoom: 1, panX: 0, panY: 0, grid: true, snap: true };
+    }
+    if (!Array.isArray(dsl.design.groups)) dsl.design.groups = [];
+    if (!Array.isArray(dsl.design.notes)) dsl.design.notes = [];
+    if (!dsl.design.events || typeof dsl.design.events !== "object") {
+      dsl.design.events = {}; // 任务 9：右键「新建事件」kind 登记处（design 键 compile 忽略，设计侧备忘）
+    }
+    if (!dsl.design.colors || typeof dsl.design.colors !== "object") {
+      dsl.design.colors = {}; // 任务 10a：检查器颜色（卡片标题条着色键 design.colors[id]）
+    }
+    if (!dsl.design.remarks || typeof dsl.design.remarks !== "object") {
+      dsl.design.remarks = {}; // 任务 10a：检查器备注键 design.remarks[id]（画布便签另有 design.notes）
+    }
+    if (!dsl.design.display_fields || typeof dsl.design.display_fields !== "object") {
+      dsl.design.display_fields = {}; // 任务 10b：State 页展示字段键 design.display_fields[id]（卡片 State 行优先读取）
+    }
+    if (!Array.isArray(dsl.design.refactors)) {
+      dsl.design.refactors = []; // 任务 10c：提升/降合强制重构队列（{kind,from_dsl,to_dsl,note}；发布时 publish_with_refactors 入账）
+    }
+    (dsl.bodies || []).forEach(function (body, index) {
+      const id = String(body && body.id);
+      if (!id || dsl.design.nodes[id]) return;
+      dsl.design.nodes[id] = {
+        x: 40 + Math.floor(index / 4) * 260,
+        y: 40 + (index % 4) * 120,
+      };
+    });
+    return dsl;
+  }
+
   async function loadDesign() {
+    dsBindCanvas(); // 任务 7：画布事件绑定（幂等，防重复绑定）
+    dsBindInspector(); // 任务 10a：检查器页签/字段绑定（幂等；进入设计模式即随载入兜底绑定）
     try {
       const data = await getJSON("/api/design");
+      ensureDesignMeta(data.dsl);
+      // 任务 8：首次载入即存手动排布快照（键 1 自由布局/Ctrl+Z 撤销布局的恢复基准）
+      if (!DS.freeLayout && data.dsl.design && data.dsl.design.nodes) {
+        DS.freeLayout = JSON.parse(JSON.stringify(data.dsl.design.nodes));
+      }
+      dsRestoreView(data.dsl); // 任务 7：design.view 视口状态恢复（loadDesign 时）
       const el = document.getElementById("design-json");
       if (el) el.value = JSON.stringify(data.dsl, null, 2);
       renderDesign(data.dsl);
+      // v2.0 顶栏图名/版本（dsl.name 或 dsl_name；dsl.version）
+      const nameEl = document.getElementById("ds-graph-name");
+      if (nameEl) nameEl.textContent = String(
+        (data.dsl && data.dsl.name) || data.name || "—");
+      const versionEl = document.getElementById("ds-graph-version");
+      if (versionEl) versionEl.textContent = String(
+        (data.dsl && data.dsl.version) || "—");
       const result = document.getElementById("design-result");
       if (result) result.textContent = "当前图：" + (data.name || "—");
+      dsFetchCatalog(); // 任务 9：资源目录重拉（events/timer_kinds 随当前图变化；首次载入即首次拉取）
     } catch (err) {
       const result = document.getElementById("design-result");
       if (result) result.textContent = "载入失败：" + err.message;
+    }
+  }
+
+  // 校验最小接线（任务 6）：POST /api/designer/validate（dsl 取编辑器当前 DSL，缺省回落
+  // 已载入的 OPS.designDsl），ok/问题数摘要写入状态栏 #ds-status-check；不挂载、不触碰运行系统
+  async function dsValidate() {
+    const el = document.getElementById("ds-status-check");
+    let dsl = null;
+    if (fieldValue("design-json")) {
+      dsl = designDsl(); // 解析失败返回 null，且已通过 designMsg 报错
+      if (!dsl) {
+        if (el) el.textContent = "校验中止 · DSL 文本解析失败";
+        return;
+      }
+    } else {
+      dsl = OPS.designDsl;
+    }
+    if (!dsl) return designMsg("先载入当前图再校验");
+    if (el) el.textContent = "校验中…";
+    try {
+      const res = await postJSON("/api/designer/validate", { dsl: dsl });
+      DS.issues = dsCountIssues(res); // 任务 7：问题角标按体计数（lint issues 的 body ＋ designer issues 的 body_ids）
+      DS.validate = res; // 任务 8：环高亮数据源（cycles / lint issues 原始结果留存）
+      dsApplyCycleState(res); // 任务 8：环/延迟/lint-error 边分类 ＋ #ds-fix-cycle 横幅开关
+      dsRenderCards();
+      const lintErrors = (res.lint && res.lint.summary && res.lint.summary.errors) || 0;
+      const problems = lintErrors + (res.issues || []).length;
+      if (el) el.textContent = res.ok
+        ? "校验通过 · 问题 0"
+        : "校验未通过 · 问题 " + problems;
+      if (DS_BOTTOM.tab === "issues") dsBottomRender(); // 任务 11a：问题页签展开时随校验联动刷新
+      if (DS_BOTTOM.tab === "events" || DS_BOTTOM.tab === "contracts") dsBottomRender(); // 任务 11b：编辑链校验完成后重建行内表格
+    } catch (err) {
+      if (el) el.textContent = "校验失败：" + err.message;
     }
   }
 
@@ -2163,6 +2324,8 @@
     fillOptions(document.getElementById("dz-src"), ids);
     fillOptions(document.getElementById("dz-dst"), ids);
     syncDzStreams();
+    dsRenderCards(); // 任务 7：OPS.designDsl 为唯一画布数据源，事件驱动重绘（无动画循环）
+    dsStatusDepth(); // 任务 12：#ds-status-depth 随每次渲染刷新（loadDesign/dsRefreshAll/dsAdoptDesign 全路径）
   }
 
   function syncDzStreams() {
@@ -2211,6 +2374,8 @@
     if (!id) return designMsg("统一体 id 必填");
     if ((dsl.bodies || []).some(function (b) { return String(b.id) === id; })) return designMsg("id 已存在: " + id);
     if (!inStream) return designMsg("先选择输入流");
+    OPS.designDsl = dsl; // 任务 10a：文本框解析结果即刻成为画布唯一数据源（撤销快照以之为准）
+    dsPushUndo("加统一体 " + id); // 任务 10a：变更前压撤销栈
     const outStream = "wire." + id;
     const spec = streamSpec(dsl, inStream);
     spec.name = outStream;
@@ -2238,6 +2403,8 @@
     if ((dsl.streams || []).some(function (s) { return s.name === outStream; })) {
       return designMsg("该连线已存在");
     }
+    OPS.designDsl = dsl; // 任务 10a：文本框解析结果即刻成为画布唯一数据源
+    dsPushUndo("加连线 " + src + " → " + dst); // 任务 10a：变更前压撤销栈
     const spec = streamSpec(dsl, stream);
     spec.name = outStream;
     dsl.streams = (dsl.streams || []).concat([spec]);
@@ -2258,6 +2425,8 @@
     const dsl = designDsl();
     if (!dsl) return;
     const body = (dsl.bodies || []).find(function (b) { return String(b.id) === id; });
+    OPS.designDsl = dsl; // 任务 10a：文本框解析结果即刻成为画布唯一数据源
+    dsPushUndo("删统一体 " + id); // 任务 10a：变更前压撤销栈
     dsl.bodies = (dsl.bodies || []).filter(function (b) { return String(b.id) !== id; });
     if (body && String(body.type) === "forwarder") {
       (body.produce || []).forEach(function (name) {
@@ -2303,6 +2472,6133 @@
         status(kind + " 查询失败：" + err.message, "failed");
       }
     }, 1200);
+  }
+
+  /* ---------- v2.0 任务 7：无限画布引擎（视口/网格/框选/卡片/小地图/右键菜单；纯事件驱动，无动画循环） ---------- */
+
+  // 画布状态：DS.view（持久化进 design.view）/ DS.sel 多选 id 集 / DS.issues 问题角标计数 /
+  // DS.drag 拖动单例（pan|box|card|note|mini|link）/ DS.mini 小地图换算缓存；DS.bound 防重复绑定标记
+  // 任务 8 扩展：DS.links 派生连线缓存 / DS.linkSel 选中连线 / DS.edgeMenu 右键连线菜单目标 /
+  // DS.validate 最近校验原始结果（环高亮数据源）/ DS.cycle 环分类状态 / DS.freeLayout 布局前手动排布快照 /
+  // DS.observe 观测叠加开关（任务 12：开=setInterval 1.5s 轮询三接口＋卡片徽章/连线流速叠加）
+  const DS = {
+    view: { zoom: 1, panX: 0, panY: 0, grid: true, snap: true },
+    sel: new Set(),
+    issues: new Map(),
+    space: false,
+    drag: null,
+    rect: null,
+    mini: null,
+    menuAt: null,
+    bound: false,
+    links: [],
+    linkSel: null,
+    edgeMenu: null,
+    validate: null,
+    cycle: null,
+    freeLayout: null,
+    observe: false,
+    obsTimer: 0, // 任务 12：观测轮询句柄（setInterval；0=未启动；与 clearInterval 成对）
+    obsSeq: 0, // 任务 12：轮询过期令牌（停表/竞态作废在途回包）
+    obsBusy: false, // 任务 12：上一轮未归不叠发（慢响应防重入）
+    obsPrev: null, // 任务 12：上轮 telemetry.backtest.events 每流推送计数基线（差分=流速）
+    obsPrevAt: 0, // 任务 12：上轮采样时刻（ms；流速按真实间隔折算）
+    obsErrs: 0, // 任务 12：轮询失败计数（只读，静默重试）
+    obsData: null, // 任务 12：最近一轮三源数据缓存（卡片/连线重建后按缓存重绘叠加）
+    obsRates: null, // 任务 12：最近一轮连线流速缓存（流名→条/秒）
+    dirty: false, // 任务 12：工作台草稿未保存标记（dsPushUndo 置位；保存/应用/发布成功清零）
+    undo: [], // 任务 10a：通用撤销栈（{label, snap} 快照串，≤100，变更前压入）
+    redo: [], // 任务 10a：通用重做栈（dsPushUndo 清空；dsUndoLast/dsRedo 在两栈间移动快照）
+  };
+  window.DS = DS;
+
+  let dsViewTimer = 0;
+
+  function dsCanvas() {
+    return document.querySelector("#designer .ds-canvas");
+  }
+
+  // 屏幕坐标（画布内）→ 世界坐标：world = (screen - pan) / zoom
+  function dsToWorld(px, py) {
+    return {
+      x: (px - DS.view.panX) / DS.view.zoom,
+      y: (py - DS.view.panY) / DS.view.zoom,
+    };
+  }
+
+  // 8px 吸附（design.view.snap 开启时拖动落点取整）
+  function dsSnapValue(value) {
+    return Math.round(value / 8) * 8;
+  }
+
+  function dsStatusText(id, text) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
+
+  function dsStatusZoom() {
+    dsStatusText("ds-status-zoom", Math.round(DS.view.zoom * 100) + "%");
+  }
+
+  function dsStatusPos(world) {
+    dsStatusText("ds-status-pos", world
+      ? "x " + Math.round(world.x) + " · y " + Math.round(world.y)
+      : "x — · y —");
+  }
+
+  function dsStatusSel() {
+    if (DS.linkSel) { // 任务 8：选中连线 → 状态栏显示流名
+      dsStatusText("ds-status-sel", "连线 " + String(DS.linkSel.stream));
+      return;
+    }
+    const n = DS.sel.size;
+    dsStatusText("ds-status-sel", n === 0 ? "未选中" : (n === 1 ? String(Array.from(DS.sel)[0]) : n + " 体"));
+  }
+
+  // 节点/边数（任务 8）：边数 = 派生连线数（dsDerivedLinks——每条流上「产出体 × 订阅体」逐对成边）；
+  // 无 producer 的订阅（timer.ticks 等外部源）只画端口圆点不成边
+  function dsStatusCount() {
+    const dsl = OPS.designDsl || {};
+    const bodies = dsl.bodies || [];
+    dsStatusText("ds-status-count", "节点 " + bodies.length + " · 边 " + dsDerivedLinks().length);
+  }
+
+  // 任务 12：#ds-status-dirty——DS.dirty（每次 dsPushUndo 置位）→「● 未保存」；
+  // 保存/应用/发布成功清零 →「已保存」（置位/清零点逐一同步调用本函数）
+  function dsDirtySync() {
+    const el = document.getElementById("ds-status-dirty");
+    if (!el) return;
+    el.textContent = DS.dirty ? "● 未保存" : "已保存";
+    el.classList.toggle("ds-dirty", !!DS.dirty);
+  }
+
+  // 任务 12：DSL 复合体最大嵌套深度——顶层体=1、子体=父+1、空=0（不递归非对象子项）
+  function dsDesignDepth(dsl) {
+    const bodies = (dsl && Array.isArray(dsl.bodies)) ? dsl.bodies : [];
+    let max = 0;
+    const walk = function (body, depth) {
+      max = Math.max(max, depth);
+      const kids = (body && Array.isArray(body.children)) ? body.children : [];
+      kids.forEach(function (kid) {
+        if (kid && typeof kid === "object") walk(kid, depth + 1); // 子体=父+1
+      });
+    };
+    bodies.forEach(function (body) {
+      if (body && typeof body === "object") walk(body, 1); // 顶层体=1
+    });
+    return max; // 空 DSL=0
+  }
+
+  // 任务 12：#ds-status-depth——嵌套深度实时（renderDesign/dsRefreshAll 更新）
+  function dsStatusDepth() {
+    dsStatusText("ds-status-depth", "深度 " + dsDesignDepth(OPS.designDsl));
+  }
+
+  // 视口应用：.ds-nodes 容器 CSS transform 与 svg.ds-links 内层 g 同参 translate(pan)+scale(zoom)；
+  // 网格背景世界对齐（background-size 随 zoom、background-position 随 pan）；状态栏/小地图联动
+  function dsApplyView() {
+    const canvas = dsCanvas();
+    if (!canvas) return;
+    const nodes = canvas.querySelector(".ds-nodes");
+    if (nodes) {
+      nodes.style.transform = "translate(" + DS.view.panX + "px," + DS.view.panY + "px) scale(" + DS.view.zoom + ")";
+    }
+    const links = canvas.querySelector(".ds-links");
+    if (links) {
+      let g = links.querySelector("g");
+      if (!g) {
+        g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        links.appendChild(g);
+      }
+      g.setAttribute("transform", "translate(" + DS.view.panX + " " + DS.view.panY + ") scale(" + DS.view.zoom + ")");
+    }
+    const step = Math.max(6, 24 * DS.view.zoom);
+    canvas.style.backgroundSize = step + "px " + step + "px";
+    canvas.style.backgroundPosition = DS.view.panX + "px " + DS.view.panY + "px";
+    canvas.classList.toggle("ds-grid-off", !DS.view.grid);
+    canvas.classList.toggle("ds-space", DS.space);
+    dsStatusZoom();
+    dsDrawMinimap();
+  }
+
+  // 视口写回 design.view（仅内存 DSL，不刷文本框；高频交互尾部/防抖调用）
+  function dsCommitView() {
+    const dsl = OPS.designDsl;
+    if (!dsl || typeof dsl !== "object") return;
+    if (!dsl.design || typeof dsl.design !== "object") dsl.design = {};
+    dsl.design.view = {
+      zoom: DS.view.zoom,
+      panX: Math.round(DS.view.panX),
+      panY: Math.round(DS.view.panY),
+      grid: !!DS.view.grid,
+      snap: !!DS.view.snap,
+    };
+  }
+
+  function dsViewCommitSoon() {
+    if (dsViewTimer) return;
+    dsViewTimer = setTimeout(function () {
+      dsViewTimer = 0;
+      dsCommitView();
+    }, 350);
+  }
+
+  // 结构变化提交：内存 DSL 已改 → 双向同步刷新 #design-json 文本（OPS.designDsl 为唯一画布数据源）
+  function dsCommitText() {
+    dsCommitView();
+    const el = document.getElementById("design-json");
+    if (el && OPS.designDsl) el.value = JSON.stringify(OPS.designDsl, null, 2);
+  }
+
+  // 文本框 → 内存：画布操作前以 #design-json 当前文本为基准（用户手改优先），保持单一数据源
+  function dsSyncFromText() {
+    const el = document.getElementById("design-json");
+    if (!el || !el.value.trim()) return;
+    if (OPS.designDsl && el.value === JSON.stringify(OPS.designDsl, null, 2)) return;
+    try {
+      const parsed = JSON.parse(el.value);
+      if (parsed && typeof parsed === "object") {
+        OPS.designDsl = parsed;
+        ensureDesignMeta(parsed);
+      }
+    } catch (err) { /* 文本框手改未完成：保持内存版 */ }
+  }
+
+  // 结构变化后的统一刷新：文本框双向同步 ＋ 树/卡片/小地图全量重绘＋资源库动态区块（任务 9）
+  function dsRefreshAll() {
+    dsCommitText();
+    renderDesign(OPS.designDsl);
+    dsRenderLib(); // 任务 9：流契约/分组等随结构变化区块重绘（事件驱动全量重建；拖拽中不触发）
+    dsRenderInspector(); // 任务 10a：检查器随结构变化重绘（事件驱动；输入聚焦中自动跳过）
+    dsStatusDepth(); // 任务 12：#ds-status-depth 复合体最大嵌套深度随结构变化刷新
+  }
+
+  // 视口恢复：design.view → DS.view（缺省 zoom=1、pan=0/0、grid/snap 开）＋开关组按钮态
+  function dsRestoreView(dsl) {
+    const view = (dsl && dsl.design && dsl.design.view) || {};
+    DS.view = {
+      zoom: clamp(num(view.zoom, 1), 0.05, 4),
+      panX: num(view.panX, 0),
+      panY: num(view.panY, 0),
+      grid: view.grid === undefined ? true : !!view.grid,
+      snap: view.snap === undefined ? true : !!view.snap,
+    };
+    const gridBtn = document.getElementById("ds-grid-t");
+    if (gridBtn) gridBtn.classList.toggle("on", DS.view.grid);
+    const snapBtn = document.getElementById("ds-snap-t");
+    if (snapBtn) snapBtn.classList.toggle("on", DS.view.snap);
+    dsApplyView();
+  }
+
+  // 子体区折叠态：design.nodes[id].fold 优先，缺省回落 DSL body.folded
+  function dsCardFold(body, node) {
+    if (node && node.fold !== undefined) return !!node.fold;
+    return !!(((body && body.children) || []).length && body.folded);
+  }
+
+  // State 摘要行：design.display_fields[id] 优先（任务 10b：State 页展示字段复选写入，
+  // 非空时只列所列字段）→ local_state 键摘要 → params.seed → 「—」
+  function dsStateSummary(body) {
+    const id = String((body && body.id) || "");
+    const listed = id && OPS.designDsl && OPS.designDsl.design &&
+      OPS.designDsl.design.display_fields ? OPS.designDsl.design.display_fields[id] : null;
+    if (Array.isArray(listed) && listed.length) {
+      return "state: " + listed.map(String).join(",");
+    }
+    const local = body && body.local_state;
+    if (local && typeof local === "object" && Object.keys(local).length) {
+      return "state: " + Object.keys(local).slice(0, 3).join(",");
+    }
+    const params = (body && body.params) || {};
+    if (params.seed !== undefined) return "seed " + String(params.seed);
+    return "—";
+  }
+
+  // 问题角标计数：lint issues（body 字段）＋ designer issues（body_ids 字段）；无法映射体的忽略
+  function dsCountIssues(res) {
+    const counts = new Map();
+    (((res && res.lint && res.lint.issues) || [])).forEach(function (item) {
+      const id = String((item && item.body) || "");
+      if (id) counts.set(id, (counts.get(id) || 0) + 1);
+    });
+    (((res && res.issues) || [])).forEach(function (item) {
+      ((((item && item.body_ids) || []))).forEach(function (id) {
+        id = String(id);
+        if (id) counts.set(id, (counts.get(id) || 0) + 1);
+      });
+    });
+    return counts;
+  }
+
+  function dsGroupHtml(shape) {
+    const lane = String(shape.kind) === "lane";
+    return '<div class="' + (lane ? "ds-lane" : "ds-group") +
+      '" style="left:' + num(shape.x, 0) + "px;top:" + num(shape.y, 0) +
+      "px;width:" + num(shape.w, lane ? 1280 : 280) + "px;height:" + num(shape.h, lane ? 160 : 180) +
+      'px"><span>' + esc(shape.name || "") + "</span></div>";
+  }
+
+  function dsNoteHtml(note) {
+    return '<div class="ds-note" data-id="' + esc(note.id) + '" style="left:' +
+      num(note.x, 0) + "px;top:" + num(note.y, 0) + 'px"><b>便签</b><span>' +
+      esc(note.text || "") + "</span></div>";
+  }
+
+  // 卡片：标题条（id/类型徽章/角色标签/问题角标/定时 T）＋端口行（订阅左列、产出入右列）＋
+  // 子体区（折叠「N 子体」摘要行 / 展开子体行，design.nodes[id].fold）＋State 摘要行
+  function dsCardHtml(body, meta) {
+    const id = String(body && body.id || "");
+    if (!id) return "";
+    const node = meta[id] || {};
+    const kids = (body && body.children) || [];
+    const subs = ((body && body.subscribe) || []).map(String);
+    const prods = ((body && body.produce) || []).map(String);
+    const issues = DS.issues.get(id) || 0;
+    const timers = (body && body.timers) || [];
+    let html = '<div class="ds-card' + (DS.sel.has(id) ? " ds-sel" : "") +
+      (DS.cycle && DS.cycle.bodies.has(id) ? " ds-card-cycle" : "") + // 任务 8：非延迟环成员卡描边
+      '" data-id="' + esc(id) + '" style="left:' + num(node.x, 0) + "px;top:" + num(node.y, 0) + 'px">';
+    const cardColor = dsInspHex( // 任务 10a：design.colors[id] 卡片标题条着色（仅 #hex 形状防注入）
+      ((OPS.designDsl && OPS.designDsl.design && OPS.designDsl.design.colors) || {})[id]);
+    html += '<div class="ds-head" title="' + esc(String((body && body.label) || id)) + '"' +
+      (cardColor ? ' style="border-left:3px solid ' + esc(cardColor) + '"' : "") + ">";
+    html += '<b class="ds-id">' + esc(id) + "</b>";
+    html += '<i class="ds-type">' + esc(String((body && body.type) || "")) + "</i>";
+    if (body && body.role) html += '<em class="ds-role">' + esc(String(body.role)) + "</em>";
+    if (issues) html += '<u class="ds-issue" title="问题 ' + issues + ' 个">' + issues + "</u>";
+    if (timers.length) html += '<span class="ds-timer" title="timers ×' + timers.length + '">T</span>';
+    html += "</div>";
+    // 端口行：title=流契约摘要（任务 8）；out 列尾「＋」新流端口（拖到目标卡片建草稿流）
+    html += '<div class="ds-ports"><div class="ds-port-in">' +
+      (subs.length ? subs.map(function (name) {
+        return '<i data-port="in" data-stream="' + esc(name) + '" title="' + esc(dsStreamTitle(name, "in")) +
+          '"><u>●</u><em>' + esc(name) + "</em></i>";
+      }).join("") : "<em>—</em>") +
+      '</div><div class="ds-port-out">' +
+      prods.map(function (name) {
+        return '<i data-port="out" data-stream="' + esc(name) + '" title="' + esc(dsStreamTitle(name, "out")) +
+          '"><u>●</u><em>' + esc(name) + "</em></i>";
+      }).join("") +
+      '<i data-port="new" title="拖到目标卡片：新建草稿流（ds.draft 前缀）并连线"><u>＋</u><em>新流</em></i>' +
+      "</div></div>";
+    if (kids.length) {
+      html += '<div class="ds-kids">';
+      if (dsCardFold(body, node)) {
+        html += '<div class="ds-kids-fold">▸ ' + kids.length + " 子体（双击展开）</div>";
+      } else {
+        html += kids.map(function (kid) {
+          return '<div class="ds-kid"><b>' + esc(String(kid.id || "")) + "</b><i>" +
+            esc(String(kid.type || "")) + "</i></div>";
+        }).join("");
+      }
+      html += "</div>";
+    }
+    html += '<div class="ds-state">' + esc(dsStateSummary(body)) + "</div>";
+    return html + "</div>";
+  }
+
+  function dsPaintSel() {
+    const canvas = dsCanvas();
+    if (!canvas) return;
+    canvas.querySelectorAll(".ds-card").forEach(function (card) {
+      card.classList.toggle("ds-sel", DS.sel.has(String(card.dataset.id)));
+    });
+    dsStatusSel();
+    dsRenderInspector(); // 任务 10a：选择变化联动检查器（点选/框选/清选/Esc 均收口于此）
+  }
+
+  // 卡片全量重建（性能基线 BUSINESS 91 卡可接受；简单优先），分组/层/便签一并渲染
+  function dsRenderCards() {
+    const canvas = dsCanvas();
+    const nodes = canvas && canvas.querySelector(".ds-nodes");
+    if (!nodes) return;
+    const dsl = OPS.designDsl || {};
+    if (dsl && typeof dsl === "object") ensureDesignMeta(dsl);
+    const design = dsl.design || {};
+    const meta = design.nodes || {};
+    const ids = new Set((dsl.bodies || []).map(function (b) { return String(b.id); }));
+    Array.from(DS.sel).forEach(function (id) {
+      if (!ids.has(id)) DS.sel.delete(id); // 已删体清出选择集
+    });
+    let html = "";
+    (design.groups || []).forEach(function (shape) { html += dsGroupHtml(shape); });
+    (design.notes || []).forEach(function (note) { html += dsNoteHtml(note); });
+    (dsl.bodies || []).forEach(function (body) { html += dsCardHtml(body, meta); });
+    nodes.innerHTML = html;
+    const empty = canvas.querySelector(".ds-empty");
+    if (empty) empty.classList.toggle("hidden", (dsl.bodies || []).length > 0);
+    dsPaintSel();
+    dsStatusCount();
+    dsDrawLinks(); // 任务 8：派生连线全量重绘（选中/环/延迟/lint-error 着色与流名标签）
+    dsDrawMinimap();
+    if (DS.observe && DS.obsData) { // 任务 12：观测开着时卡片重建后按缓存重绘徽章（下一轮 tick 刷新数值）
+      dsObserveBadges(DS.obsData.graph, DS.obsData.lag);
+    }
+  }
+
+  // 小地图：design.nodes 坐标（含卡默认尺寸）∪ 分组/便签 ∪ 当前视口 → 160×110 等比缩放；
+  // 体点位 + 当前视口矩形；点击/拖拽视口居中跳转（换算缓存 DS.mini）
+  function dsDrawMinimap() {
+    const mini = document.getElementById("ds-minimap");
+    const svg = mini && mini.querySelector("svg");
+    if (!svg) return;
+    const canvas = dsCanvas();
+    const cw = (canvas && canvas.clientWidth) || 800;
+    const ch = (canvas && canvas.clientHeight) || 480;
+    const dsl = OPS.designDsl || {};
+    const design = dsl.design || {};
+    const meta = design.nodes || {};
+    const PAD = 10;
+    const view = {
+      x: -DS.view.panX / DS.view.zoom,
+      y: -DS.view.panY / DS.view.zoom,
+      w: cw / DS.view.zoom,
+      h: ch / DS.view.zoom,
+    };
+    let minX = view.x;
+    let minY = view.y;
+    let maxX = view.x + view.w;
+    let maxY = view.y + view.h;
+    const grow = function (x0, y0, w, h) {
+      minX = Math.min(minX, x0);
+      minY = Math.min(minY, y0);
+      maxX = Math.max(maxX, x0 + w);
+      maxY = Math.max(maxY, y0 + h);
+    };
+    Object.keys(meta).forEach(function (id) {
+      grow(num(meta[id] && meta[id].x, 0), num(meta[id] && meta[id].y, 0), 170, 70);
+    });
+    (design.groups || []).forEach(function (shape) {
+      grow(num(shape.x, 0), num(shape.y, 0), num(shape.w, 100), num(shape.h, 60));
+    });
+    (design.notes || []).forEach(function (note) {
+      grow(num(note.x, 0), num(note.y, 0), 150, 60);
+    });
+    const scale = Math.min(140 / Math.max(60, maxX - minX), 90 / Math.max(60, maxY - minY));
+    DS.mini = { minX: minX, minY: minY, scale: scale, pad: PAD };
+    const mx = function (x) { return PAD + (x - minX) * scale; };
+    const my = function (y) { return PAD + (y - minY) * scale; };
+    let html = "";
+    Object.keys(meta).forEach(function (id) {
+      html += '<circle class="ds-mini-dot" cx="' + mx(num(meta[id] && meta[id].x, 0)) +
+        '" cy="' + my(num(meta[id] && meta[id].y, 0)) + '" r="2"></circle>';
+    });
+    html += '<rect class="ds-mini-view" x="' + mx(view.x) + '" y="' + my(view.y) +
+      '" width="' + Math.max(2, view.w * scale) + '" height="' + Math.max(2, view.h * scale) +
+      '"></rect>';
+    svg.innerHTML = html;
+  }
+
+  // 小地图点击 → 视口居中跳转（minimap 坐标 → 世界坐标）
+  function dsMiniJump(event) {
+    const mini = DS.mini;
+    const svg = document.querySelector("#ds-minimap svg");
+    if (!mini || !svg) return;
+    const rect = svg.getBoundingClientRect();
+    const px = (event.clientX - rect.left) * (160 / Math.max(1, rect.width));
+    const py = (event.clientY - rect.top) * (110 / Math.max(1, rect.height));
+    const wx = (px - mini.pad) / mini.scale + mini.minX;
+    const wy = (py - mini.pad) / mini.scale + mini.minY;
+    const canvas = dsCanvas();
+    const cw = (canvas && canvas.clientWidth) || 800;
+    const ch = (canvas && canvas.clientHeight) || 480;
+    DS.view.panX = cw / 2 - wx * DS.view.zoom;
+    DS.view.panY = ch / 2 - wy * DS.view.zoom;
+    dsApplyView();
+  }
+
+  // 点选：点卡片单选（Shift 加选/切选）；任务 8：点卡片时清除连线选中（两类选中互斥）
+  function dsSelectAt(id, shift) {
+    DS.linkSel = null;
+    if (shift) {
+      if (DS.sel.has(id)) DS.sel.delete(id);
+      else DS.sel.add(id);
+    } else if (!DS.sel.has(id)) {
+      DS.sel = new Set([id]);
+    }
+    dsPaintSel();
+    dsDrawLinks();
+  }
+
+  // 右键菜单新建：分组/层入 design.groups，便签入 design.notes（落点=右键世界坐标，8px 吸附）
+  function dsAddShape(kind) {
+    const dsl = OPS.designDsl;
+    if (!dsl || typeof dsl !== "object") return designMsg("先载入当前图再新建");
+    ensureDesignMeta(dsl);
+    const at = DS.menuAt || { x: 40, y: 40 };
+    const x = dsSnapValue(num(at.x, 40));
+    const y = dsSnapValue(num(at.y, 40));
+    if (kind === "note") {
+      const notes = dsl.design.notes;
+      notes.push({ id: "note." + (notes.length + 1), text: "便签 " + (notes.length + 1), x: x, y: y });
+    } else {
+      const groups = dsl.design.groups;
+      const lane = kind === "lane";
+      groups.push({
+        id: (lane ? "lane." : "grp.") + (groups.length + 1),
+        name: (lane ? "层 " : "分组 ") + (groups.length + 1),
+        x: x,
+        y: y,
+        w: lane ? 1280 : 280,
+        h: lane ? 160 : 180,
+        kind: lane ? "lane" : "group",
+      });
+    }
+    dsRefreshAll();
+  }
+
+  // 拖动分发：pan 平移 / box 框选 / card·note 拖卡 / mini 小地图（统一 pointermove）
+  function dsDragMove(event) {
+    const drag = DS.drag;
+    const canvas = dsCanvas();
+    if (!drag || !canvas) return;
+    if (drag.mode === "pan") {
+      DS.view.panX = drag.panX + (event.clientX - drag.cx);
+      DS.view.panY = drag.panY + (event.clientY - drag.cy);
+      dsApplyView();
+      return;
+    }
+    if (drag.mode === "mini") {
+      dsMiniJump(event);
+      return;
+    }
+    const rect = DS.rect || canvas.getBoundingClientRect();
+    const px = event.clientX - rect.left;
+    const py = event.clientY - rect.top;
+    const world = dsToWorld(px, py);
+    dsStatusPos(world);
+    if (drag.mode === "box") {
+      const box = canvas.querySelector(".ds-box");
+      if (box) {
+        box.style.left = Math.min(drag.sx, px) + "px";
+        box.style.top = Math.min(drag.sy, py) + "px";
+        box.style.width = Math.abs(px - drag.sx) + "px";
+        box.style.height = Math.abs(py - drag.sy) + "px";
+      }
+      return;
+    }
+    if (drag.mode === "link") { // 任务 8：端口拖线预览（虚线路径跟随指针世界坐标）
+      const preview = canvas.querySelector(".ds-link-preview");
+      if (preview) preview.setAttribute("d", dsLinkPath(drag.from0, world, 0, false));
+      return;
+    }
+    // 卡片/便签拖动：live 更新 left/top；落点 8px 吸附与 design.nodes 写回在 pointerup
+    const dx = world.x - drag.world.x;
+    const dy = world.y - drag.world.y;
+    drag.start.forEach(function (item) {
+      if (item.el) {
+        item.el.style.left = (item.x + dx) + "px";
+        item.el.style.top = (item.y + dy) + "px";
+      }
+    });
+  }
+
+  function dsDragEnd(event) {
+    const drag = DS.drag;
+    DS.drag = null;
+    DS.rect = null;
+    const canvas = dsCanvas();
+    if (!drag || !canvas) return;
+    canvas.classList.remove("ds-grabbing");
+    if (drag.mode === "pan" || drag.mode === "mini") {
+      dsCommitView();
+      return;
+    }
+    const rect = canvas.getBoundingClientRect();
+    const px = event.clientX - rect.left;
+    const py = event.clientY - rect.top;
+    if (drag.mode === "box") {
+      const box = canvas.querySelector(".ds-box");
+      if (box) box.parentNode.removeChild(box);
+      // 微动 ≤4px 视为点空白：清空选择（按住 Shift 保留）
+      if (Math.abs(px - drag.sx) < 4 && Math.abs(py - drag.sy) < 4) {
+        if (!drag.shift) {
+          DS.sel.clear();
+          DS.linkSel = null; // 任务 8：点空白一并清连线选中
+          dsPaintSel();
+          dsDrawLinks();
+        }
+        return;
+      }
+      const a = dsToWorld(Math.min(drag.sx, px), Math.min(drag.sy, py));
+      const b = dsToWorld(Math.max(drag.sx, px), Math.max(drag.sy, py));
+      const hits = [];
+      canvas.querySelectorAll(".ds-card").forEach(function (card) {
+        const x0 = card.offsetLeft;
+        const y0 = card.offsetTop;
+        if (x0 + card.offsetWidth >= a.x && x0 <= b.x &&
+            y0 + card.offsetHeight >= a.y && y0 <= b.y) {
+          hits.push(String(card.dataset.id));
+        }
+      });
+      if (drag.shift) {
+        hits.forEach(function (id) {
+          if (DS.sel.has(id)) DS.sel.delete(id);
+          else DS.sel.add(id);
+        });
+      } else {
+        DS.sel = new Set(hits);
+      }
+      DS.linkSel = null; // 任务 8：框选卡片时清除连线选中
+      dsPaintSel();
+      dsDrawLinks();
+      return;
+    }
+    if (drag.mode === "link") { // 任务 8：拖线落点——命中目标卡片建流（out 既有产出流 / ＋ 草稿流），空白取消
+      const preview = canvas.querySelector(".ds-link-preview");
+      if (preview && preview.parentNode) preview.parentNode.removeChild(preview);
+      const drop = document.elementFromPoint(event.clientX, event.clientY);
+      const card = drop && drop.closest ? drop.closest(".ds-card") : null;
+      if (card) dsConnectLink(String(drag.from), String(card.dataset.id || ""), drag);
+      return;
+    }
+    if (drag.mode === "card" || drag.mode === "note") {
+      const world = dsToWorld(px, py);
+      const moved = Math.abs(world.x - drag.world.x) > 0.5 || Math.abs(world.y - drag.world.y) > 0.5;
+      if (!moved) return; // 点按非拖动：不动 DSL，保留元素供双击
+      const dsl = OPS.designDsl;
+      if (!dsl || !dsl.design) return;
+      const dx = world.x - drag.world.x;
+      const dy = world.y - drag.world.y;
+      const snap = !!DS.view.snap;
+      const uiLedger = drag.mode === "card" ? {} : null; // 界面统一体：落点入引擎账本
+      dsPushUndo("拖动写回"); // 任务 10a：一次拖动结束写回前压一条快照（多卡多便签合并为一条）
+      drag.start.forEach(function (item) {
+        let nx = item.x + dx;
+        let ny = item.y + dy;
+        if (snap) {
+          nx = dsSnapValue(nx);
+          ny = dsSnapValue(ny);
+        }
+        if (drag.mode === "card") {
+          const meta = dsl.design.nodes; // 拖动落点写回 design.nodes[id].x/y
+          if (!meta[item.id]) meta[item.id] = { x: Math.round(nx), y: Math.round(ny) };
+          else {
+            meta[item.id].x = Math.round(nx);
+            meta[item.id].y = Math.round(ny);
+          }
+          uiLedger[item.id] = { x: Math.round(nx), y: Math.round(ny) }; // 界面统一体：同源落点入账
+        } else {
+          const note = (dsl.design.notes || []).find(function (n) { return String(n.id) === item.id; });
+          if (note) {
+            note.x = Math.round(nx);
+            note.y = Math.round(ny);
+          }
+        }
+      });
+      if (uiLedger && Object.keys(uiLedger).length) { // view.layout → ui.command（无该流/无界面体静默）
+        postJSON("/api/event", {
+          stream: "ui.command",
+          kind: "view.layout",
+          payload: { cards: uiLedger },
+        }).catch(function () {});
+      }
+      dsRefreshAll(); // 结构变化 → 刷新 #design-json 文本＋树/卡片/小地图重绘
+    }
+  }
+
+  // 画布事件绑定：集中一处，loadDesign/setMode 后幂等调用（DS.bound 标记防重复绑定）
+  function dsBindCanvas() {
+    if (DS.bound) return;
+    const canvas = dsCanvas();
+    const nodes = canvas && canvas.querySelector(".ds-nodes");
+    if (!canvas || !nodes) return;
+    DS.bound = true;
+
+    // 滚轮缩放：指针为锚、钳制 5%–400%（0.05/4）；pan' = mouse - world × zoom'
+    canvas.addEventListener("wheel", function (event) {
+      if (!event.deltaY) return;
+      event.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const sx = event.clientX - rect.left;
+      const sy = event.clientY - rect.top;
+      const oldZoom = DS.view.zoom;
+      const zoom = clamp(oldZoom * Math.exp(-event.deltaY * 0.0016), 0.05, 4);
+      if (zoom === oldZoom) return;
+      const world = dsToWorld(sx, sy);
+      DS.view.zoom = zoom;
+      DS.view.panX = sx - world.x * zoom;
+      DS.view.panY = sy - world.y * zoom;
+      dsApplyView();
+      dsViewCommitSoon();
+    }, { passive: false });
+
+    // 任务 8：连线层事件——点击 .ds-link-hit 透明命中层选中连线（状态栏显示流名）；
+    // 右键命中层弹 #ds-edge-menu 删除菜单。两处均先于画布 pointerdown/contextmenu 冒泡拦截
+    // （不落入框选/空白菜单）；连线与卡片选中互斥（dsSelectAt 反向清除 DS.linkSel）
+    const linksSvg = canvas.querySelector(".ds-links");
+    if (linksSvg) {
+      linksSvg.addEventListener("pointerdown", function (event) {
+        if (event.button !== 0) return;
+        const hit = event.target.closest ? event.target.closest(".ds-link-hit") : null;
+        if (!hit) return;
+        event.preventDefault();
+        event.stopPropagation();
+        DS.sel.clear();
+        DS.linkSel = {
+          from: String(hit.dataset.from),
+          to: String(hit.dataset.to),
+          stream: String(hit.dataset.stream),
+        };
+        dsPaintSel();
+        dsDrawLinks();
+      });
+      linksSvg.addEventListener("contextmenu", function (event) {
+        const hit = event.target.closest ? event.target.closest(".ds-link-hit") : null;
+        if (!hit) return;
+        event.preventDefault();
+        event.stopPropagation();
+        DS.edgeMenu = {
+          from: String(hit.dataset.from),
+          to: String(hit.dataset.to),
+          stream: String(hit.dataset.stream),
+        };
+        const rect = canvas.getBoundingClientRect();
+        const edgeMenu = document.getElementById("ds-edge-menu");
+        if (!edgeMenu) return;
+        edgeMenu.style.left = Math.max(4, Math.min(event.clientX - rect.left, canvas.clientWidth - 140)) + "px";
+        edgeMenu.style.top = Math.max(4, Math.min(event.clientY - rect.top, canvas.clientHeight - 60)) + "px";
+        edgeMenu.classList.remove("hidden");
+      });
+    }
+
+    // 画布点按：中键或空格平移（优先）、点卡片体单选、空白左键框选
+    canvas.addEventListener("pointerdown", function (event) {
+      if (event.button === 1 || (DS.space && event.button === 0)) {
+        event.preventDefault();
+        canvas.classList.add("ds-grabbing");
+        DS.drag = { mode: "pan", cx: event.clientX, cy: event.clientY, panX: DS.view.panX, panY: DS.view.panY };
+        return;
+      }
+      if (event.button !== 0) return;
+      const target = event.target;
+      const card = target.closest ? target.closest(".ds-card") : null;
+      if (card) {
+        if (!target.closest(".ds-head")) dsSelectAt(String(card.dataset.id), event.shiftKey);
+        return;
+      }
+      if (target.closest && (target.closest(".ds-note") || target.closest(".ds-tools") ||
+          target.closest("#ds-minimap") || target.closest("#ds-menu") ||
+          target.closest("#ds-edge-menu") || target.closest("#ds-lib-menu") ||
+          target.closest(".ds-fix-cycle"))) return; // 任务 8/9：边菜单/类型弹层/环横幅不落入框选
+      DS.rect = canvas.getBoundingClientRect();
+      const sx = event.clientX - DS.rect.left;
+      const sy = event.clientY - DS.rect.top;
+      dsStatusPos(dsToWorld(sx, sy));
+      DS.drag = { mode: "box", sx: sx, sy: sy, shift: event.shiftKey };
+      let box = canvas.querySelector(".ds-box");
+      if (!box) {
+        box = document.createElement("div");
+        box.className = "ds-box";
+        canvas.appendChild(box);
+      }
+      box.style.left = sx + "px";
+      box.style.top = sy + "px";
+      box.style.width = "0px";
+      box.style.height = "0px";
+    });
+
+    // 卡片标题条拖动（多选=整组平移）＋便签拖动；截断冒泡不落入画布框选；空格平移优先放行
+    nodes.addEventListener("pointerdown", function (event) {
+      if (event.button !== 0 || DS.space) return;
+      const target = event.target;
+      // 任务 8：out 既有产出端口/「＋」新流端口按下 → 拖线建流（截断冒泡不落入点选/框选；
+      // in 端口不拦截，保留原点选行为）
+      const port = target.closest ? target.closest("[data-port]") : null;
+      if (port && (port.dataset.port === "out" || port.dataset.port === "new")) {
+        event.stopPropagation();
+        dsStartLink(port, event);
+        return;
+      }
+      const head = target.closest ? target.closest(".ds-head") : null;
+      const note = target.closest ? target.closest(".ds-note") : null;
+      if (!head && !note) return;
+      event.stopPropagation();
+      dsSyncFromText();
+      DS.rect = canvas.getBoundingClientRect();
+      const world = dsToWorld(event.clientX - DS.rect.left, event.clientY - DS.rect.top);
+      if (head) {
+        const card = head.closest(".ds-card");
+        const id = String(card && card.dataset.id || "");
+        if (!id) return;
+        dsSelectAt(id, event.shiftKey);
+        if (!DS.sel.has(id)) return;
+        const meta = (OPS.designDsl && OPS.designDsl.design && OPS.designDsl.design.nodes) || {};
+        DS.drag = {
+          mode: "card",
+          world: world,
+          start: Array.from(DS.sel).map(function (selId) {
+            return {
+              id: selId,
+              el: nodes.querySelector('.ds-card[data-id="' + selId + '"]'),
+              x: num(meta[selId] && meta[selId].x, 0),
+              y: num(meta[selId] && meta[selId].y, 0),
+            };
+          }),
+        };
+        return;
+      }
+      const noteId = String(note.dataset.id || "");
+      const notes = (OPS.designDsl && OPS.designDsl.design && OPS.designDsl.design.notes) || [];
+      const noteItem = notes.find(function (n) { return String(n.id) === noteId; }) || {};
+      DS.drag = {
+        mode: "note",
+        world: world,
+        start: [{ id: noteId, el: note, x: num(noteItem.x, 0), y: num(noteItem.y, 0) }],
+      };
+    });
+
+    // 双击：卡片折叠/展开子体区（design.nodes[id].fold 翻转写回）；便签编辑文本（prompt）
+    canvas.addEventListener("dblclick", function (event) {
+      const target = event.target;
+      const card = target.closest ? target.closest(".ds-card") : null;
+      const note = target.closest ? target.closest(".ds-note") : null;
+      if (!card && !note) return;
+      dsSyncFromText();
+      const dsl = OPS.designDsl;
+      if (!dsl || typeof dsl !== "object") return;
+      if (card) {
+        ensureDesignMeta(dsl);
+        const id = String(card.dataset.id || "");
+        const body = (dsl.bodies || []).find(function (b) { return String(b.id) === id; });
+        const meta = dsl.design.nodes;
+        if (!meta[id]) meta[id] = { x: 0, y: 0 };
+        dsPushUndo("折叠切换 " + id); // 任务 10a：折叠态变更前压撤销栈
+        meta[id].fold = !dsCardFold(body, meta[id]);
+        dsRefreshAll();
+        return;
+      }
+      const id = String(note.dataset.id || "");
+      const item = ((dsl.design && dsl.design.notes) || []).find(function (n) { return String(n.id) === id; });
+      if (!item) return;
+      const text = window.prompt("编辑便签文本", item.text || "");
+      if (text === null) return;
+      dsPushUndo("便签编辑 " + id); // 任务 10a：便签文本变更前压撤销栈
+      item.text = text;
+      dsRefreshAll();
+    });
+
+    // 空白右键菜单（#ds-menu）：新建统一体/事件/流/函数/分组/层/便签
+    canvas.addEventListener("contextmenu", function (event) {
+      const target = event.target;
+      if (target.closest && (target.closest(".ds-card") || target.closest(".ds-note") ||
+          target.closest("#ds-minimap") || target.closest(".ds-tools") ||
+          target.closest("#ds-edge-menu") || target.closest("#ds-lib-menu") ||
+          target.closest(".ds-fix-cycle"))) return; // 任务 8/9：边菜单/类型弹层/环横幅不弹空白菜单
+      event.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const sx = event.clientX - rect.left;
+      const sy = event.clientY - rect.top;
+      DS.menuAt = dsToWorld(sx, sy);
+      const menu = document.getElementById("ds-menu");
+      if (!menu) return;
+      menu.style.left = Math.max(4, Math.min(sx, canvas.clientWidth - 150)) + "px";
+      menu.style.top = Math.max(4, Math.min(sy, canvas.clientHeight - 220)) + "px";
+      menu.classList.remove("hidden");
+    });
+
+    // 悬停状态栏：指针世界坐标实时
+    canvas.addEventListener("pointermove", function (event) {
+      if (DS.drag) return;
+      const rect = canvas.getBoundingClientRect();
+      dsStatusPos(dsToWorld(event.clientX - rect.left, event.clientY - rect.top));
+    });
+    canvas.addEventListener("pointerleave", function () {
+      if (!DS.drag) dsStatusPos(null);
+    });
+
+    // 网格/吸附开关（design.view.grid / design.view.snap）
+    const gridBtn = document.getElementById("ds-grid-t");
+    if (gridBtn) gridBtn.addEventListener("click", function () {
+      dsSyncFromText();
+      DS.view.grid = !DS.view.grid;
+      gridBtn.classList.toggle("on", DS.view.grid);
+      dsApplyView();
+      dsCommitText();
+    });
+    const snapBtn = document.getElementById("ds-snap-t");
+    if (snapBtn) snapBtn.addEventListener("click", function () {
+      dsSyncFromText();
+      DS.view.snap = !DS.view.snap;
+      snapBtn.classList.toggle("on", DS.view.snap);
+      dsCommitText();
+    });
+
+    // 小地图：点击/拖拽移动视口（视口居中跳转）
+    const miniSvg = document.querySelector("#ds-minimap svg");
+    if (miniSvg) miniSvg.addEventListener("pointerdown", function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      DS.drag = { mode: "mini" };
+      dsMiniJump(event);
+    });
+
+    // 右键菜单点击（任务 9 全接线）：分组/层/便签=右键落点新建；统一体=类型选择弹层
+    // （#ds-lib-menu，落点=右键世界坐标）；事件=design.events 登记；流=草稿契约；函数=只读提示
+    const menu = document.getElementById("ds-menu");
+    if (menu) menu.addEventListener("click", function (event) {
+      const btn = event.target.closest ? event.target.closest("[data-ds-new]") : null;
+      if (!btn) return;
+      menu.classList.add("hidden");
+      const kind = String(btn.dataset.dsNew);
+      if (kind === "group" || kind === "lane" || kind === "note") {
+        dsSyncFromText();
+        dsAddShape(kind);
+      } else if (kind === "body") { // 任务 9：类型选择弹层（搜索＋目录列表；选中建体）
+        dsOpenTypePicker();
+      } else if (kind === "event") { // 任务 9：design.events[kind] 登记
+        dsAddEventKind();
+      } else if (kind === "stream") { // 任务 9：流契约草稿（key=subject/FIFO/Bounded/Snapshot/64）
+        dsAddStreamContract();
+      } else if (kind === "fn") { // 任务 9：函数区只读——展开＋提示（formulas/ 封存）
+        dsExpandFormulas();
+      }
+    });
+
+    // 任务 8：连线右键菜单——删除连线（to 体 subscribe 移除该流引用；无订阅草稿连带清契约与产出）
+    const edgeMenuEl = document.getElementById("ds-edge-menu");
+    if (edgeMenuEl) edgeMenuEl.addEventListener("click", function (event) {
+      const btn = event.target.closest ? event.target.closest("[data-ds-edge-del]") : null;
+      if (!btn) return;
+      edgeMenuEl.classList.add("hidden");
+      dsDeleteLink(DS.edgeMenu);
+      DS.edgeMenu = null;
+    });
+
+    // 全局拖动分发（pointermove/up/cancel）＋菜单外点按收起＋视口变化联动
+    document.addEventListener("pointermove", dsDragMove);
+    document.addEventListener("pointerup", dsDragEnd);
+    document.addEventListener("pointercancel", dsDragEnd);
+    document.addEventListener("pointerdown", function (event) {
+      // 任务 8/9：#ds-edge-menu/#ds-menu/#ds-lib-menu 一并外点收起
+      ["ds-menu", "ds-edge-menu", "ds-lib-menu"].forEach(function (menuId) {
+        const menuEl = document.getElementById(menuId);
+        if (menuEl && !menuEl.classList.contains("hidden") &&
+            !(event.target.closest && event.target.closest("#" + menuId))) {
+          menuEl.classList.add("hidden");
+        }
+      });
+    });
+    window.addEventListener("resize", dsDrawMinimap);
+  }
+
+  // 空格平移（按住 → cursor:grab）：本文件先于 app.js 加载，此监听先行注册——
+  // 设计层内拦截空格（stopImmediatePropagation），不再触发 app.js 的空格暂停切换；
+  // 输入框聚焦时不劫持；其他模式照旧放行。中键平移无键盘参与，不受影响。
+  document.addEventListener("keydown", function (event) {
+    if ((event.key !== " " && event.code !== "Space") || !DS.bound) return;
+    if (!document.body.classList.contains("ds-on")) return;
+    const target = event.target;
+    if (target && target.closest && target.closest("input, textarea, select, [contenteditable]")) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    DS.space = true;
+    dsApplyView();
+  });
+  document.addEventListener("keyup", function (event) {
+    if (event.key !== " " && event.code !== "Space") return;
+    DS.space = false;
+    dsApplyView();
+  });
+
+  /* ---------- v2.0 任务 8：连线系统 + 环高亮 + 布局（派生连线渲染/拖线建流/一键插延迟/布局 1–5/快捷键；纯事件驱动） ---------- */
+
+  const DS_SVG = "http://www.w3.org/2000/svg"; // SVG 命名空间（连线 path/text 创建）
+  const DS_DRAFT = "ds.draft."; // 草稿流名前缀（删除连线连带清契约/产出仅限此前缀，保守清理）
+
+  // 派生连线模型（唯一真相 = OPS.designDsl 的 produce/subscribe 声明）：
+  // 每条流 s 上 producers × subscribers 逐对成边 {from,to,stream}（同体自环允许）；
+  // 无 producer 的订阅（timer.ticks 等外部源）只画端口圆点不成边；composite 只按其声明记边
+  function dsDerivedLinks() {
+    const dsl = OPS.designDsl || {};
+    const bodies = (dsl.bodies || []).filter(function (b) { return b && b.id; });
+    const links = [];
+    bodies.forEach(function (from) {
+      ((from.produce) || []).forEach(function (stream) {
+        const name = String(stream);
+        bodies.forEach(function (to) {
+          if (((to.subscribe) || []).indexOf(name) >= 0) {
+            links.push({ from: String(from.id), to: String(to.id), stream: name });
+          }
+        });
+      });
+    });
+    return links;
+  }
+
+  // 流契约查询（streams[] 按名匹配）
+  function dsStreamSpec(name) {
+    const dsl = OPS.designDsl || {};
+    return (((dsl.streams) || []).find(function (s) {
+      return s && String(s.name) === String(name);
+    })) || null;
+  }
+
+  // 流契约摘要（端口 title）：订阅/产出 + 流名 + 契约（order/buffer/semantics/capacity/schema）；
+  // 未声明契约的流提示「未声明流契约」
+  function dsStreamTitle(name, dir) {
+    const spec = dsStreamSpec(name);
+    const head = (dir === "in" ? "订阅 " : "产出 ") + String(name);
+    if (!spec) return head + "（未声明流契约）";
+    return head + " · " + String(spec.order || "FIFO") + " / " + String(spec.buffer || "Bounded") +
+      " · " + String(spec.semantics || "Snapshot") + " · cap " + String(spec.capacity || 64) +
+      " · schema: " + ((((spec.schema) || []).join(", ")) || "—");
+  }
+
+  // 连线默认色板（固定 10 色）；确定性分配：semantics/schema 长度哈希；
+  // design.links[流名] 预留颜色覆盖键位（本批只留键位，可后配）
+  const DS_LINK_PALETTE = ["#4da3ff", "#39c5a3", "#e8b93e", "#c58af9", "#ff8a5c",
+    "#5cd6ff", "#a3e05c", "#ff6b81", "#9aa7ff", "#ffd166"];
+
+  function dsLinkColor(stream) {
+    const dsl = OPS.designDsl || {};
+    const overrides = (dsl.design && dsl.design.links) || {};
+    if (overrides[stream]) return String(overrides[stream]); // design.links 颜色覆盖键位（预留）
+    const spec = dsStreamSpec(stream) || {};
+    const idx = (String(spec.semantics || "Snapshot").length * 3 +
+      ((spec.schema || []).length * 7 + String(stream).length)) % DS_LINK_PALETTE.length;
+    return DS_LINK_PALETTE[idx];
+  }
+
+  // CSS 属性选择器转义（id/流名含引号反斜杠时）
+  function dsCssEsc(value) {
+    return String(value).replace(/(["\\])/g, "\\$1");
+  }
+
+  // 端口圆点世界坐标：卡片右缘（out）/左缘（in）；y 取端口行 DOM offsetTop（相对卡片），
+  // 端口未渲染或隐藏时回落卡片垂直中线
+  function dsPortWorld(id, side, stream) {
+    const dsl = OPS.designDsl || {};
+    const nodes = (dsl.design && dsl.design.nodes) || {};
+    const base = nodes[id] || {};
+    const canvas = dsCanvas();
+    const card = canvas && canvas.querySelector('.ds-nodes .ds-card[data-id="' + dsCssEsc(id) + '"]');
+    let y = num(base.y, 0) + 24;
+    if (card) {
+      const port = card.querySelector((side === "out" ? ".ds-port-out" : ".ds-port-in") +
+        ' i[data-stream="' + dsCssEsc(stream) + '"]');
+      y = num(base.y, 0) + (port ? port.offsetTop + 7 : Math.round(card.offsetHeight / 2));
+    }
+    const x = side === "out"
+      ? num(base.x, 0) + ((card && card.offsetWidth) || 170)
+      : num(base.x, 0);
+    return { x: x, y: y };
+  }
+
+  // 三次贝塞尔连线：起点=from 卡右侧端口、终点=to 卡左侧端口；控制点水平外伸
+  // dx=max(40,|Δx|×0.45)；同对卡片多边控制点垂直错开（stagger ±16/边）；自环边控制点右凸成回环
+  function dsLinkPath(p1, p2, stagger, selfLoop) {
+    const r = function (v) { return Math.round(v); };
+    if (selfLoop) {
+      const bulge = Math.max(90, 40 + stagger);
+      return "M " + r(p1.x) + " " + r(p1.y) + " C " + r(p1.x + bulge) + " " + r(p1.y - 40) +
+        ", " + r(p2.x + bulge) + " " + r(p2.y + 40) + ", " + r(p2.x) + " " + r(p2.y);
+    }
+    const dx = Math.max(40, Math.abs(p2.x - p1.x) * 0.45);
+    return "M " + r(p1.x) + " " + r(p1.y) + " C " + r(p1.x + dx) + " " + r(p1.y + stagger) +
+      ", " + r(p2.x - dx) + " " + r(p2.y + stagger) + ", " + r(p2.x) + " " + r(p2.y);
+  }
+
+  // 贝塞尔 t=0.5 中点（流名标签定位）：B(0.5) = (p1 + 3·c1 + 3·c2 + p2) / 8
+  function dsLinkMid(p1, p2, stagger, selfLoop) {
+    if (selfLoop) {
+      const bulge = Math.max(90, 40 + stagger);
+      return { x: (p1.x + p2.x) / 2 + bulge * 0.75, y: (p1.y + p2.y) / 2 };
+    }
+    const dx = Math.max(40, Math.abs(p2.x - p1.x) * 0.45);
+    const c1x = p1.x + dx;
+    const c1y = p1.y + stagger;
+    const c2x = p2.x - dx;
+    const c2y = p2.y + stagger;
+    return {
+      x: (p1.x + 3 * c1x + 3 * c2x + p2.x) / 8,
+      y: (p1.y + 3 * c1y + 3 * c2y + p2.y) / 8,
+    };
+  }
+
+  // validate 结果 → 环分类状态（DS.cycle）：非延迟环成员边集（.ds-link-cycle 红虚线）＋
+  // 成员体集（.ds-card-cycle 描边）、延迟环成员边集（.ds-link-delayed 琥珀虚线）、
+  // lint error 涉流边（.ds-link-bad 红实线，title=规则原因）；
+  // 非延迟环 N>0 时显示画布顶部 #ds-fix-cycle 横幅（「检测到反馈环（N）」）
+  function dsApplyCycleState(res) {
+    const edgeKey = function (edge) {
+      return String(edge && edge.from) + "|" + String(edge && edge.to) + "|" + String(edge && edge.stream);
+    };
+    const edges = new Set();
+    const delayed = new Set();
+    const bodies = new Set();
+    let pending = 0;
+    ((((res && res.cycles) || []))).forEach(function (cycle) {
+      (((cycle && cycle.edges) || [])).forEach(function (edge) {
+        (cycle && cycle.delayed ? delayed : edges).add(edgeKey(edge));
+      });
+      (((cycle && cycle.bodies) || [])).forEach(function (id) { bodies.add(String(id)); });
+      if (cycle && !cycle.delayed) pending += 1;
+    });
+    const bad = new Map(); // 流 → lint error 原因（首条）
+    ((((res && res.lint && res.lint.issues) || []))).forEach(function (item) {
+      const stream = String((item && item.stream) || "");
+      if (!item || !stream || String(item.level) !== "error" || bad.has(stream)) return;
+      bad.set(stream, String(item.message || item.rule || "lint error"));
+    });
+    DS.cycle = { edges: edges, delayed: delayed, bodies: bodies, bad: bad, pending: pending };
+    const banner = document.getElementById("ds-fix-cycle");
+    if (banner) {
+      banner.classList.toggle("hidden", pending === 0);
+      const n = document.getElementById("ds-cycle-n");
+      if (n) n.textContent = "检测到反馈环（" + pending + "）";
+    }
+  }
+
+  // 连线渲染（全量重建，性能基线 91 卡可接受；简单优先）：svg.ds-links 内层 g 沿用任务 7
+  // translate(pan)+scale(zoom) 变换约定；每边三层——.ds-link-hit 透明宽描边命中层
+  // （pointer-events:stroke，title=连线摘要）＋可见 .ds-link 路径（pointer-events:none，
+  // 环/延迟/lint-error/选中类叠加，CSS 覆盖行内 stroke 着色）＋流名 <text> 标签（贝塞尔中点）
+  function dsDrawLinks() {
+    const canvas = dsCanvas();
+    const svg = canvas && canvas.querySelector(".ds-links");
+    if (!svg) return;
+    let g = svg.querySelector("g");
+    if (!g) {
+      g = document.createElementNS(DS_SVG, "g");
+      svg.appendChild(g);
+    }
+    const links = dsDerivedLinks();
+    DS.links = links;
+    while (g.firstChild) g.removeChild(g.firstChild);
+    const cycle = DS.cycle || { edges: new Set(), delayed: new Set(), bodies: new Set(), bad: new Map(), pending: 0 };
+    const pairTotal = new Map();
+    links.forEach(function (edge) {
+      const pair = edge.from + "→" + edge.to;
+      pairTotal.set(pair, (pairTotal.get(pair) || 0) + 1);
+    });
+    const pairSeen = new Map();
+    links.forEach(function (edge) {
+      const pair = edge.from + "→" + edge.to;
+      const idx = pairSeen.get(pair) || 0;
+      pairSeen.set(pair, idx + 1);
+      const stagger = (idx - ((pairTotal.get(pair) || 1) - 1) / 2) * 16; // 同对卡片多边垂直错开
+      const selfLoop = edge.from === edge.to;
+      const p1 = dsPortWorld(edge.from, "out", edge.stream);
+      const p2 = dsPortWorld(edge.to, "in", edge.stream);
+      const d = dsLinkPath(p1, p2, stagger, selfLoop);
+      const key = edge.from + "|" + edge.to + "|" + edge.stream;
+      const badReason = cycle.bad.get(edge.stream) || "";
+      const selected = !!DS.linkSel && DS.linkSel.from === edge.from &&
+        DS.linkSel.to === edge.to && DS.linkSel.stream === edge.stream;
+      let cls = "ds-link";
+      if (cycle.edges.has(key)) cls += " ds-link-cycle"; // 非延迟环成员边：红虚线
+      if (cycle.delayed.has(key)) cls += " ds-link-delayed"; // 延迟环成员边：琥珀虚线
+      if (badReason) cls += " ds-link-bad"; // 涉流 lint error：红实线加粗
+      if (selected) cls += " ds-link-sel"; // 选中：描边加粗
+      const hit = document.createElementNS(DS_SVG, "path");
+      hit.setAttribute("d", d);
+      hit.setAttribute("class", "ds-link-hit");
+      hit.dataset.from = edge.from;
+      hit.dataset.to = edge.to;
+      hit.dataset.stream = edge.stream;
+      const tip = document.createElementNS(DS_SVG, "title");
+      tip.textContent = (badReason ? "lint error：" + badReason + " · " : "") +
+        "流 " + edge.stream + "：" + edge.from + " → " + edge.to;
+      hit.appendChild(tip);
+      const path = document.createElementNS(DS_SVG, "path");
+      path.setAttribute("d", d);
+      path.setAttribute("class", cls);
+      path.setAttribute("stroke", dsLinkColor(edge.stream)); // 默认色板/design.links 覆盖（环/选中类可覆盖）
+      const mid = dsLinkMid(p1, p2, stagger, selfLoop);
+      const label = document.createElementNS(DS_SVG, "text");
+      label.setAttribute("x", Math.round(mid.x));
+      label.setAttribute("y", Math.round(mid.y));
+      label.setAttribute("class", "ds-link-label");
+      label.textContent = edge.stream;
+      g.appendChild(hit);
+      g.appendChild(path);
+      g.appendChild(label);
+    });
+    if (DS.observe && DS.obsRates) { // 任务 12：观测开着时连线重绘后按缓存流速补画 .ds-link-rate 标签
+      dsObservePaintRates(DS.obsRates);
+    }
+  }
+
+  // 端口拖线启动：同步文本框 → 捕获源端口世界坐标（from0）→ 建虚线预览 .ds-link-preview
+  // （pointer-events:none 不挡落点命中）；kind=out 既有产出流 / new 草稿流；DS.drag.mode="link"
+  function dsStartLink(port) {
+    const card = port.closest(".ds-card");
+    const id = String(card && card.dataset.id || "");
+    const kind = String(port.dataset.port || "");
+    if (!id || (kind !== "out" && kind !== "new")) return;
+    dsSyncFromText();
+    const canvas = dsCanvas();
+    const svg = canvas && canvas.querySelector(".ds-links");
+    if (!svg) return;
+    const nodes = ((OPS.designDsl || {}).design || {}).nodes || {};
+    const base = nodes[id] || {};
+    let from0;
+    if (kind === "out") {
+      from0 = dsPortWorld(id, "out", String(port.dataset.stream || ""));
+    } else { // ＋ 新流端口：卡片右缘、端口行高度
+      from0 = {
+        x: num(base.x, 0) + ((card.offsetWidth) || 170),
+        y: num(base.y, 0) + ((port.offsetTop) || 24) + 7,
+      };
+    }
+    DS.rect = canvas.getBoundingClientRect();
+    DS.drag = {
+      mode: "link",
+      from: id,
+      kind: kind,
+      stream: kind === "out" ? String(port.dataset.stream || "") : null,
+      from0: from0,
+    };
+    let g = svg.querySelector("g");
+    if (!g) {
+      g = document.createElementNS(DS_SVG, "g");
+      svg.appendChild(g);
+    }
+    let preview = g.querySelector(".ds-link-preview");
+    if (!preview) {
+      preview = document.createElementNS(DS_SVG, "path");
+      preview.setAttribute("class", "ds-link-preview");
+      g.appendChild(preview);
+    }
+    preview.setAttribute("d", dsLinkPath(from0, from0, 0, false));
+  }
+
+  // 流名占用检查：streams 契约名 ∪ 各体 produce/subscribe 引用（草稿流名/延迟流名去重）
+  function dsStreamTaken(dsl, name) {
+    if (((dsl.streams) || []).some(function (s) { return s && String(s.name) === String(name); })) return true;
+    return (dsl.bodies || []).some(function (b) {
+      return b && (((b.produce) || []).indexOf(name) >= 0 || ((b.subscribe) || []).indexOf(name) >= 0);
+    });
+  }
+
+  // 拖线落点建流：源=out 既有产出流 → 目标体 subscribe += 该流；源=「＋」新流端口 →
+  // 草稿流名（DS_DRAFT 前缀 + "<from>.out<n>" 去重）＋ from.produce += 流 ＋ to.subscribe += 流 ＋
+  // streams 草稿契约 {schema:[], key:"subject", order:"FIFO", buffer:"Bounded",
+  // semantics:"Snapshot", capacity:64}（字段名照 config/graph.py 流契约解析；schema 并集留待资源库
+  // 任务按两端体推导，本批空 schema 可后改）；建流后 dsRefreshAll ＋ 自动 dsValidate（画布即时反馈）；
+  // 目标已订阅该流则提示不重复添加
+  function dsConnectLink(fromId, toId, drag) {
+    const dsl = OPS.designDsl;
+    if (!dsl || typeof dsl !== "object") return designMsg("先载入当前图再连线");
+    if (String(fromId) === String(toId)) return; // 拖回自身卡片：取消
+    const bodies = dsl.bodies || [];
+    const from = bodies.find(function (b) { return b && String(b.id) === String(fromId); });
+    const to = bodies.find(function (b) { return b && String(b.id) === String(toId); });
+    if (!from || !to) return designMsg("连线目标不是顶层统一体");
+    let stream = drag.kind === "out" ? String(drag.stream || "") : "";
+    let pushed = false; // 任务 10a：草稿流分支先压栈、out 既有流分支后压栈（恰一条快照/次连线）
+    if (!stream) { // ＋ 新流端口：生成草稿流名＋草稿契约（schema 可后改）
+      let n = 1;
+      do {
+        stream = DS_DRAFT + fromId + ".out" + n;
+        n += 1;
+      } while (dsStreamTaken(dsl, stream));
+      dsPushUndo("连线 " + fromId + " → " + toId); // 任务 10a：草稿流契约与产出前压撤销栈
+      pushed = true;
+      from.produce = (from.produce || []).concat([stream]);
+      (dsl.streams = dsl.streams || []).push({
+        name: stream,
+        schema: [],
+        key: "subject",
+        order: "FIFO",
+        buffer: "Bounded",
+        semantics: "Snapshot",
+        capacity: 64,
+      });
+    }
+    if (((to.subscribe) || []).indexOf(stream) >= 0) {
+      designMsg("目标已订阅该流：" + stream + "（" + fromId + " → " + toId + "）");
+      return;
+    }
+    if (!pushed) dsPushUndo("连线 " + fromId + " → " + toId); // 任务 10a：out 既有流连线前压撤销栈
+    to.subscribe = (to.subscribe || []).concat([stream]);
+    designMsg("已建连线：" + fromId + " → " + toId + "（流 " + stream + "）");
+    dsRefreshAll();
+    dsValidate(); // 自动校验：画布即时反馈（连线/环/lint 着色）
+  }
+
+  // 删除连线（#ds-edge-menu 右键菜单）：移除 to 体 subscribe 中该流引用；若该流因此已无任何
+  // 订阅者且为草稿前缀流（保守：仅当流名以 DS_DRAFT 开头，本会话拖线所建），连带删 streams 契约
+  // 与各体产出引用（防悬空 produce 编译失败）；非草稿流只删订阅引用不动契约
+  function dsDeleteLink(edge) {
+    const dsl = OPS.designDsl;
+    if (!dsl || typeof dsl !== "object" || !edge) return;
+    dsSyncFromText();
+    const stream = String(edge.stream || "");
+    dsPushUndo("删除连线 " + edge.from + " → " + edge.to); // 任务 10a：订阅引用/草稿契约清理前压撤销栈
+    const to = (dsl.bodies || []).find(function (b) { return b && String(b.id) === String(edge.to); });
+    if (to && ((to.subscribe) || []).indexOf(stream) >= 0) {
+      to.subscribe = (to.subscribe || []).filter(function (name) { return String(name) !== stream; });
+    }
+    const stillSubscribed = (dsl.bodies || []).some(function (b) {
+      return b && ((b.subscribe) || []).some(function (name) { return String(name) === stream; });
+    });
+    if (!stillSubscribed && stream.indexOf(DS_DRAFT) === 0) { // 草稿流无订阅者：契约与产出引用一并清理
+      dsl.streams = (dsl.streams || []).filter(function (s) { return !(s && String(s.name) === stream); });
+      (dsl.bodies || []).forEach(function (b) {
+        if (b && ((b.produce) || []).indexOf(stream) >= 0) {
+          b.produce = (b.produce || []).filter(function (name) { return String(name) !== stream; });
+        }
+      });
+      designMsg("已删除连线 " + edge.from + " → " + edge.to + "（草稿流 " + stream + " 无订阅者，契约与产出引用一并清理）");
+    } else {
+      designMsg("已删除连线 " + edge.from + " → " + edge.to + "（流 " + stream + "）");
+    }
+    if (DS.linkSel && DS.linkSel.from === String(edge.from) && DS.linkSel.to === String(edge.to) &&
+        DS.linkSel.stream === stream) DS.linkSel = null;
+    dsRefreshAll();
+    dsValidate(); // 自动校验：画布即时反馈
+  }
+
+  // 一键插入延迟统一体（#ds-fix-cycle 横幅按钮）：取首个非延迟环的首条边（确定性——
+  // 环按 bodies 字典序由后端排定，此处再按 from 排边），边 from=A、to=B、stream=s：
+  // 新建 delay 体 {id:"<A>.delay<去重n>", type:"delay", label:"环延迟", subscribe:[s],
+  // produce:[s2], params:{frames:1}}（s2 = "<s>.delay<去重m>" 草稿流名，streams += s2 契约
+  // =抄 s 契约改名）；把环内订阅 s 的体（至少 B）的 subscribe 中 s 替换为 s2——
+  // 只替换环成员，非环订阅者保持 s 不受影响；新卡坐标=AB 中点向下偏移；
+  // dsRefreshAll ＋ 自动 dsValidate 复验（环转延迟=琥珀虚线、横幅消失）
+  function dsFixCycle() {
+    const dsl = OPS.designDsl;
+    if (!dsl || typeof dsl !== "object") return designMsg("先载入当前图再修复");
+    dsSyncFromText();
+    const cycles = (((DS.validate && DS.validate.cycles) || [])).filter(function (c) { return c && !c.delayed; });
+    if (!cycles.length) return designMsg("当前校验结果中没有非延迟反馈环（先校验）");
+    const cycle = cycles[0]; // 首个非延迟环
+    const edges = ((cycle.edges) || []).slice().sort(function (a, b) {
+      return String(a.from) < String(b.from) ? -1 : (String(a.from) > String(b.from) ? 1 :
+        (String(a.to) < String(b.to) ? -1 : 1));
+    });
+    const edge = edges[0]; // 环上首边（确定性）
+    if (!edge) return designMsg("环上无边可断");
+    const A = String(edge.from);
+    const B = String(edge.to);
+    const s = String(edge.stream);
+    dsPushUndo("环插延迟 " + A + " → " + B); // 任务 10a：延迟体/流契约/订阅重接改造前压撤销栈
+    const bodies = dsl.bodies = dsl.bodies || [];
+    let n = 1;
+    while (bodies.some(function (b) { return b && String(b.id) === A + ".delay" + n; })) n += 1;
+    const delayId = A + ".delay" + n;
+    let m = 0;
+    let s2 = s + ".delay";
+    while (dsStreamTaken(dsl, s2)) {
+      m += 1;
+      s2 = s + ".delay" + m;
+    }
+    const spec = dsStreamSpec(s) || {};
+    (dsl.streams = dsl.streams || []).push({ // s2 契约 = 抄 s 契约改名（未声明回落缺省）
+      name: s2,
+      schema: ((spec.schema) || []).slice(),
+      key: spec.key || "subject",
+      order: spec.order || "FIFO",
+      buffer: spec.buffer || "Bounded",
+      semantics: spec.semantics || "Snapshot",
+      capacity: spec.capacity || 64,
+    });
+    bodies.push({
+      id: delayId,
+      type: "delay",
+      label: "环延迟",
+      subscribe: [s],
+      produce: [s2],
+      params: { frames: 1 },
+    });
+    const members = new Set(((cycle.bodies) || []).map(String));
+    bodies.forEach(function (body) { // 只重接环内订阅者；非环订阅者保持 s
+      if (!body || !members.has(String(body.id))) return;
+      if (((body.subscribe) || []).indexOf(s) >= 0) {
+        body.subscribe = (body.subscribe || []).map(function (name) {
+          return String(name) === s ? s2 : name;
+        });
+      }
+    });
+    ensureDesignMeta(dsl);
+    const nodes = dsl.design.nodes;
+    const na = nodes[A] || {};
+    const nb = nodes[B] || {};
+    nodes[delayId] = { // 新卡坐标 = AB 中点向下偏移
+      x: Math.round((num(na.x, 0) + num(nb.x, 0)) / 2),
+      y: Math.round((num(na.y, 0) + num(nb.y, 0)) / 2) + 120,
+    };
+    designMsg("已在 " + A + " → " + B + "（" + s + "）插入延迟统一体 " + delayId +
+      "，环内订阅改接 " + s2 + "（非环订阅者保持 " + s + "）");
+    dsRefreshAll();
+    dsValidate(); // 自动复验：环转延迟（琥珀虚线）、横幅消失
+  }
+
+  // 布局前快照：当前 design.nodes 深拷贝存 DS.freeLayout（键 1 自由/Ctrl+Z 单级撤销的恢复基准；
+  // 首次载入时 loadDesign 亦存）
+  function dsLayoutBackup() {
+    const dsl = OPS.designDsl;
+    const nodes = dsl && dsl.design && dsl.design.nodes;
+    if (!nodes) return null;
+    DS.freeLayout = JSON.parse(JSON.stringify(nodes));
+    return DS.freeLayout;
+  }
+
+  // 自由布局（键 1）＝恢复 DS.freeLayout 手动排布快照；恢复不重拍快照（保持最早手动基准）
+  function dsRestoreFreeLayout() {
+    dsSyncFromText();
+    const dsl = OPS.designDsl;
+    if (!dsl || typeof dsl !== "object") return designMsg("先载入当前图再撤销布局");
+    if (!DS.freeLayout) return designMsg("暂无可恢复的手动排布快照");
+    dsPushUndo("自由布局"); // 任务 10a：恢复手动排布前压撤销栈（键 1 可再 Ctrl+Z 回来）
+    dsl.design.nodes = JSON.parse(JSON.stringify(DS.freeLayout));
+    ensureDesignMeta(dsl); // 快照后新增体补默认坐标
+    DS.linkSel = null;
+    dsRefreshAll();
+    designMsg("已恢复手动排布（布局前快照）");
+  }
+
+  function dsLayoutFree() {
+    dsRestoreFreeLayout();
+  }
+
+  /* ---------- v2.0 任务 10a：通用撤销/重做快照栈——所有用户触发的结构/视图变更在动手前
+       dsPushUndo 压一条快照；快照 = JSON.stringify({dsl, sel, view})（dsl/DS.view 深拷贝、
+       sel 数组化）；上限 100（超出移除最旧）；撤销/重做在 undo/redo 两栈间移动当前态 ---------- */
+
+  // 快照拍摄：一条字符串即一态——dsl: OPS.designDsl 深拷贝 / sel: DS.sel 数组化 / view: DS.view 深拷贝
+  function dsSnapshot() {
+    const dsl = OPS.designDsl;
+    if (!dsl || typeof dsl !== "object") return "";
+    return JSON.stringify({
+      dsl: JSON.parse(JSON.stringify(dsl)),
+      sel: Array.from(DS.sel),
+      view: JSON.parse(JSON.stringify(DS.view)),
+    });
+  }
+
+  // 变更前压撤销栈：{label, snap} 入 undo、清空 redo（新变更作废被撤销分支）、上限 100；
+  // 与栈顶相同的快照不重复压（连续等价操作不膨胀栈）
+  function dsPushUndo(label) {
+    const snap = dsSnapshot();
+    if (!snap) return;
+    DS.dirty = true; // 任务 12：进入变更即未保存（每次 dsPushUndo 置位；保存/应用/发布成功清零）
+    dsDirtySync(); // #ds-status-dirty → 「● 未保存」
+    if (DS.undo.length && DS.undo[DS.undo.length - 1].snap === snap) return;
+    DS.undo.push({ label: String(label || ""), snap: snap });
+    if (DS.undo.length > 100) DS.undo.shift(); // 快照栈上限 100：超出移除最旧
+    DS.redo.length = 0;
+  }
+
+  // 快照应用：反序列化恢复 OPS.designDsl（ensure 补缺省）/ DS.sel / DS.view（开关组按钮态同步）→
+  // 全量刷新＋自动校验（画布/文本框/检查器/小地图/校验态一致回退）
+  function dsApplySnapshot(snap) {
+    let data = null;
+    try {
+      data = JSON.parse(snap);
+    } catch (err) {
+      return designMsg("撤销快照损坏：" + err.message);
+    }
+    if (!data || !data.dsl || typeof data.dsl !== "object") return designMsg("撤销快照缺少 dsl");
+    OPS.designDsl = data.dsl;
+    ensureDesignMeta(data.dsl);
+    DS.sel = new Set((data.sel || []).map(String));
+    const view = data.view || {};
+    DS.view = {
+      zoom: clamp(num(view.zoom, 1), 0.05, 4),
+      panX: num(view.panX, 0),
+      panY: num(view.panY, 0),
+      grid: view.grid === undefined ? true : !!view.grid,
+      snap: view.snap === undefined ? true : !!view.snap,
+    };
+    const gridBtn = document.getElementById("ds-grid-t");
+    if (gridBtn) gridBtn.classList.toggle("on", DS.view.grid);
+    const snapBtn = document.getElementById("ds-snap-t");
+    if (snapBtn) snapBtn.classList.toggle("on", DS.view.snap);
+    DS.linkSel = null;
+    dsApplyView();
+    dsRefreshAll();
+    dsValidate(); // 恢复后自动复验：环/连线/lint/校验态即时回显
+  }
+
+  // 通用撤销（Ctrl/Cmd+Z、顶栏撤销）：弹撤销栈顶 → 当前态压重做栈 → 应用快照；
+  // 函数名沿用任务 8（锚点稳定），内部由「恢复布局单级」扩为「全栈快照回退」
+  function dsUndoLast() {
+    dsSyncFromText();
+    if (!DS.undo.length) return designMsg("撤销栈为空：无更早状态可回退");
+    const current = dsSnapshot();
+    const item = DS.undo.pop();
+    if (current) DS.redo.push({ label: item.label, snap: current });
+    dsApplySnapshot(item.snap);
+    designMsg("已撤销「" + item.label + "」（撤销栈余 " + DS.undo.length + " · Ctrl+Y 重做）");
+  }
+
+  // 通用重做（Ctrl/Cmd+Y、Ctrl/Cmd+Shift+Z、顶栏重做）：弹重做栈顶 → 当前态压回撤销栈 → 应用快照
+  function dsRedo() {
+    dsSyncFromText();
+    if (!DS.redo.length) return designMsg("重做栈为空：无被撤销状态可恢复");
+    const current = dsSnapshot();
+    const item = DS.redo.pop();
+    if (current) DS.undo.push({ label: item.label, snap: current });
+    dsApplySnapshot(item.snap);
+    designMsg("已重做「" + item.label + "」（重做栈余 " + DS.redo.length + "）");
+  }
+
+  // 布局入口守卫：先同步文本框（用户手改优先）→ 校验 DSL 就绪 → 存布局前快照 → 清连线选中；
+  // 布局只重排坐标写回 design.nodes（不改结构/语义）
+  function dsLayoutReady() {
+    dsSyncFromText();
+    const dsl = OPS.designDsl;
+    if (!dsl || typeof dsl !== "object") {
+      designMsg("先载入当前图再布局");
+      return null;
+    }
+    ensureDesignMeta(dsl);
+    dsPushUndo("布局重排"); // 任务 10a：布局 2–5 应用前压撤销栈（布局 1 自由恢复已单独压栈）
+    dsLayoutBackup();
+    DS.linkSel = null;
+    return dsl;
+  }
+
+  // lane 归属判定：design.groups 显式 members 优先；否则体坐标落在 lane 矩形 (x,y,w,h) 内；
+  // 均无 → null（TYPE_META 域前端未知时归默认带/默认簇）
+  function dsLaneOf(body, lanes, nodes) {
+    const id = String(body && body.id || "");
+    for (let i = 0; i < lanes.length; i++) {
+      if (((lanes[i].members) || []).some(function (mem) { return String(mem) === id; })) return lanes[i];
+    }
+    const node = nodes[id] || {};
+    const x = num(node.x, 0);
+    const y = num(node.y, 0);
+    for (let j = 0; j < lanes.length; j++) {
+      const lane = lanes[j];
+      if (x >= num(lane.x, 0) && x <= num(lane.x, 0) + num(lane.w, 0) &&
+          y >= num(lane.y, 0) && y <= num(lane.y, 0) + num(lane.h, 0)) return lane;
+    }
+    return null;
+  }
+
+  // 布局 2 层（按泳道）：lane 成员各占一带（显式 members 优先，其次坐标落在 lane 矩形内），
+  // 带内 x 顺序排开（每 6 体换行、行高 110）；无 lane 归属的体归默认带（TYPE_META 域前端未知时
+  // 归默认带）；每带间距 220（带内多行按行数扩展）；只写 design.nodes，不动 lane 矩形本身
+  function dsLayoutLayer() {
+    const dsl = dsLayoutReady();
+    if (!dsl) return;
+    const nodes = dsl.design.nodes;
+    const lanes = (dsl.design.groups || []).filter(function (g) {
+      return g && String(g.kind) === "lane";
+    }).slice().sort(function (a, b) {
+      return (num(a.y, 0) - num(b.y, 0)) || (num(a.x, 0) - num(b.x, 0));
+    });
+    const bands = lanes.map(function (lane) { return { lane: lane, members: [] }; });
+    const rest = [];
+    (dsl.bodies || []).forEach(function (body) {
+      const lane = dsLaneOf(body, lanes, nodes);
+      if (lane) bands[lanes.indexOf(lane)].members.push(body);
+      else rest.push(body);
+    });
+    if (rest.length) bands.push({ lane: null, members: rest });
+    let y = 40;
+    bands.forEach(function (band) {
+      if (!band.members.length) return;
+      band.members.forEach(function (body, i) {
+        const id = String(body.id);
+        if (!nodes[id]) nodes[id] = { x: 0, y: 0 };
+        nodes[id].x = 40 + (i % 6) * 220; // 带内顺序排开，每 6 体换行
+        nodes[id].y = y + Math.floor(i / 6) * 110;
+      });
+      y += Math.max(220, Math.ceil(band.members.length / 6) * 110 + 110); // 每带间距 220（多行按行高扩展）
+    });
+    dsRefreshAll();
+    designMsg("层布局：按泳道分带排开（lane " + lanes.length + " · 默认带 " + (rest.length ? 1 : 0) + "）");
+  }
+
+  // 布局 3 树（按父子递归）：composite 包含树（bodies[].children 内联子体）——
+  // 根节点（含子体的顶层体）列左侧 x=40、子体向右缩进 280、DFS 序同层纵向堆叠
+  // （每成员一行、行高 110；子体虽无独立卡片也写 design.nodes 占树位）；
+  // 非树成员（无 children 的简单顶层体）按序铺底部（每 8 体换行）
+  function dsLayoutTree() {
+    const dsl = dsLayoutReady();
+    if (!dsl) return;
+    const nodes = dsl.design.nodes;
+    const bodies = (dsl.bodies || []).filter(function (b) { return b && b.id; });
+    const roots = bodies.filter(function (b) { return ((b.children) || []).length; });
+    const rest = bodies.filter(function (b) { return !((b.children) || []).length; });
+    let y = 40;
+    const place = function (body, depth) {
+      const id = String(body && body.id || "");
+      if (!id) return;
+      if (!nodes[id]) nodes[id] = { x: 0, y: 0 };
+      nodes[id].x = 40 + depth * 280; // 子体向右缩进 280
+      nodes[id].y = y; // DFS 序纵向堆叠（每成员一行）
+      y += 110;
+      ((body.children) || []).forEach(function (kid) { place(kid, depth + 1); });
+    };
+    roots.forEach(function (body) { place(body, 0); });
+    if (rest.length) {
+      y += 40; // 非树成员与树区间隔
+      rest.forEach(function (body, i) {
+        const id = String(body.id);
+        if (!nodes[id]) nodes[id] = { x: 0, y: 0 };
+        nodes[id].x = 40 + (i % 8) * 220; // 按序铺底部，每 8 体换行
+        nodes[id].y = y + Math.floor(i / 8) * 110;
+      });
+    }
+    dsRefreshAll();
+    designMsg("树布局：包含树根左列、子体右缩进 280（根 " + roots.length + " · 非树成员 " + rest.length + "）");
+  }
+
+  // 布局 4 力导向（按连线密度）：固定 60 轮迭代——体对间库仑斥力 REP/d²、连线上弹簧
+  // （自然长 260、刚度 0.02），初值取当前坐标、无随机（确定性）；单轮位移限幅 50 防爆；
+  // 迭代后平移回原包围盒左上角；自环边不参与弹簧
+  function dsLayoutForce() {
+    const dsl = dsLayoutReady();
+    if (!dsl) return;
+    const nodes = dsl.design.nodes;
+    const bodies = (dsl.bodies || []).filter(function (b) { return b && b.id; });
+    const ids = bodies.map(function (b) { return String(b.id); });
+    if (!ids.length) return designMsg("当前图没有可排布的统一体");
+    if (ids.length > 1) {
+      const pos = {};
+      ids.forEach(function (id) {
+        pos[id] = { x: num(nodes[id] && nodes[id].x, 40), y: num(nodes[id] && nodes[id].y, 40) };
+      });
+      let minX0 = Infinity;
+      let minY0 = Infinity;
+      ids.forEach(function (id) {
+        minX0 = Math.min(minX0, pos[id].x);
+        minY0 = Math.min(minY0, pos[id].y);
+      });
+      const links = dsDerivedLinks().filter(function (e) { return e.from !== e.to; }); // 自环不参与弹簧
+      const REP = 1200000; // 库仑斥力系数
+      const STIFF = 0.02; // 弹簧刚度
+      const REST = 260; // 弹簧自然长
+      const ITER = 60; // 固定迭代轮数（确定性，无随机）
+      for (let it = 0; it < ITER; it++) {
+        const disp = {};
+        ids.forEach(function (id) { disp[id] = { x: 0, y: 0 }; });
+        for (let i = 0; i < ids.length; i++) {
+          for (let j = i + 1; j < ids.length; j++) {
+            const a = ids[i];
+            const b = ids[j];
+            let dx = pos[a].x - pos[b].x;
+            let dy = pos[a].y - pos[b].y;
+            let d2 = dx * dx + dy * dy;
+            if (d2 < 1) { // 重合防零除：微错位
+              d2 = 1;
+              if (!dx && !dy) dx = 0.5;
+            }
+            const d = Math.sqrt(d2);
+            const f = REP / d2; // 库仑斥力 k/d²
+            const fx = (dx / d) * f;
+            const fy = (dy / d) * f;
+            disp[a].x += fx;
+            disp[a].y += fy;
+            disp[b].x -= fx;
+            disp[b].y -= fy;
+          }
+        }
+        links.forEach(function (e) { // 连线弹簧：拉拢超长、推离过近
+          const a = pos[e.from];
+          const b = pos[e.to];
+          if (!a || !b) return;
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const d = Math.max(1, Math.sqrt(dx * dx + dy * dy));
+          const f = STIFF * (d - REST);
+          const fx = (dx / d) * f;
+          const fy = (dy / d) * f;
+          disp[e.from].x += fx;
+          disp[e.from].y += fy;
+          disp[e.to].x -= fx;
+          disp[e.to].y -= fy;
+        });
+        ids.forEach(function (id) {
+          let dx = disp[id].x * 0.05; // 阻尼步长（固定）
+          let dy = disp[id].y * 0.05;
+          const mag = Math.sqrt(dx * dx + dy * dy);
+          if (mag > 50) { // 单轮位移限幅
+            dx = (dx / mag) * 50;
+            dy = (dy / mag) * 50;
+          }
+          pos[id].x += dx;
+          pos[id].y += dy;
+        });
+      }
+      let minX1 = Infinity;
+      let minY1 = Infinity;
+      ids.forEach(function (id) {
+        minX1 = Math.min(minX1, pos[id].x);
+        minY1 = Math.min(minY1, pos[id].y);
+      });
+      const ox = minX0 - minX1; // 平移回原包围盒左上角
+      const oy = minY0 - minY1;
+      ids.forEach(function (id) {
+        nodes[id] = { x: Math.round(pos[id].x + ox), y: Math.round(pos[id].y + oy) };
+      });
+    }
+    dsRefreshAll();
+    designMsg("力导向布局：60 轮斥力-弹簧迭代（按连线密度聚拢，确定性）");
+  }
+
+  // 布局 5 环形（按分组）：每个 lane 一簇（无 lane 归属的体归默认簇——TYPE_META 域前端未知时
+  // 归默认簇）；簇心按簇序环形分布（半径 = max(400, 簇数×160)，中心固定 700/520）；
+  // 簇内体绕簇心圆形均布（单成员落簇心）；只写 design.nodes
+  function dsLayoutRing() {
+    const dsl = dsLayoutReady();
+    if (!dsl) return;
+    const nodes = dsl.design.nodes;
+    const lanes = (dsl.design.groups || []).filter(function (g) {
+      return g && String(g.kind) === "lane";
+    }).slice().sort(function (a, b) {
+      return (num(a.y, 0) - num(b.y, 0)) || (num(a.x, 0) - num(b.x, 0));
+    });
+    const clusters = lanes.map(function (lane) { return { lane: lane, members: [] }; });
+    const rest = [];
+    (dsl.bodies || []).forEach(function (body) {
+      const lane = dsLaneOf(body, lanes, nodes);
+      if (lane) clusters[lanes.indexOf(lane)].members.push(body);
+      else rest.push(body);
+    });
+    if (rest.length) clusters.push({ lane: null, members: rest });
+    const live = clusters.filter(function (c) { return c.members.length; });
+    if (!live.length) return designMsg("当前图没有可排布的统一体");
+    const K = live.length;
+    const R = Math.max(400, K * 160); // 簇心环半径
+    live.forEach(function (cluster, k) {
+      const angle = (2 * Math.PI * k) / K;
+      const cx = 700 + R * Math.cos(angle);
+      const cy = 520 + R * Math.sin(angle);
+      const n = cluster.members.length;
+      if (n === 1) { // 单成员落簇心
+        const id = String(cluster.members[0].id);
+        if (!nodes[id]) nodes[id] = { x: 0, y: 0 };
+        nodes[id].x = Math.round(cx);
+        nodes[id].y = Math.round(cy);
+        return;
+      }
+      const r = Math.max(140, n * 26); // 簇内圆半径
+      cluster.members.forEach(function (body, i) {
+        const id = String(body.id);
+        const a = (2 * Math.PI * i) / n;
+        if (!nodes[id]) nodes[id] = { x: 0, y: 0 };
+        nodes[id].x = Math.round(cx + r * Math.cos(a));
+        nodes[id].y = Math.round(cy + r * Math.sin(a));
+      });
+    });
+    dsRefreshAll();
+    designMsg("环形布局：lane/默认簇环形分布（簇 " + K + " · 簇心环半径 " + R + "）");
+  }
+
+  // 键 1–5 布局分派表：1 自由（恢复手动排布快照）/ 2 层（泳道带）/ 3 树（包含树递归）/
+  // 4 力导向（连线密度）/ 5 环形（分组簇）
+  const DS_LAYOUTS = {
+    "1": dsLayoutFree,
+    "2": dsLayoutLayer,
+    "3": dsLayoutTree,
+    "4": dsLayoutForce,
+    "5": dsLayoutRing,
+  };
+
+  function dsDispatchLayout(key) {
+    const fn = DS_LAYOUTS[String(key)];
+    if (fn) fn();
+  }
+
+  // 任务 8 快捷键（仅设计模式 DS.bound + body.ds-on 且非输入框；无修饰键）：
+  // 1–5=布局分派（1 自由恢复）、R=观测叠加开关（任务 12：1.5s 轮询＋卡片徽章/连线流速叠加）、
+  // Ctrl/Cmd+Z=dsUndoLast 单级撤销布局、Esc=清选/收菜单——沿用任务 7 空格拦截的先注册惯例
+  // （本文件先于 app.js 加载，stopImmediatePropagation 抢先接管；Esc 无可清时放行 app.js 关浮层）
+  document.addEventListener("keydown", function (event) {
+    if (!DS.bound || !document.body.classList.contains("ds-on")) return;
+    const target = event.target;
+    if (target && target.closest && target.closest("input, textarea, select, [contenteditable]")) return;
+    const key = event.key;
+    const plain = !event.ctrlKey && !event.metaKey && !event.altKey;
+    if (plain && key.length === 1 && key >= "1" && key <= "5") { // 键 1–5：布局分派
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      dsDispatchLayout(key);
+      return;
+    }
+    if (plain && (key === "r" || key === "R")) { // R：观测叠加开关（与命令面板同源 dsObserveToggle）
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      dsObserveToggle();
+      return;
+    }
+    if ((event.ctrlKey || event.metaKey) && !event.altKey &&
+        (key === "z" || key === "Z")) { // Ctrl/Cmd+Z：通用撤销；Ctrl/Cmd+Shift+Z：重做（任务 10a）
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (event.shiftKey) dsRedo(); // Shift+Z = 重做（与 Ctrl+Y 等价）
+      else dsUndoLast();
+      return;
+    }
+    if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey &&
+        (key === "y" || key === "Y")) { // Ctrl/Cmd+Y：通用重做（任务 10a）
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      dsRedo();
+      return;
+    }
+    if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey &&
+        (key === "k" || key === "K")) { // 任务 10d：Ctrl/Cmd+K 命令面板开关（画布焦点路径；
+      // 搜索框聚焦路径在 #ds-palette 容器键处理——本分支之上输入框事件已被守卫放行）
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      dsPaletteToggle();
+      return;
+    }
+    if ((DS_YAML.open || DS_PUB.open || DS_GEN.open) && key === "Escape") { // 对话框 Esc 优先关闭
+      // （链序先于面板 Esc 与既有清选/收菜单链；对话框内输入框聚焦路径由各自容器键处理拦截，
+      // 本分支承接画布/顶栏焦点路径；三对话框不同时开，一并收敛关闭）
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      dsYamlClose();
+      dsPubClose();
+      dsGenClose();
+      return;
+    }
+    if (DS_PALETTE.open && key === "Escape") { // 任务 10d：面板打开时 Esc 优先关面板
+      // （关面板的 Esc 不清选择；面板收起后下次 Esc 再走下方既有清选/收菜单链）
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      dsPaletteClose();
+      return;
+    }
+    if (key === "Escape") { // Esc：清选/收菜单（有可清才拦截，无则放行 app.js 关浮层）
+      const shapeMenu = document.getElementById("ds-menu");
+      const edgeMenu = document.getElementById("ds-edge-menu");
+      const typeMenu = document.getElementById("ds-lib-menu"); // 任务 9：类型选择弹层一并收起
+      const busy = DS.sel.size || DS.linkSel ||
+        (shapeMenu && !shapeMenu.classList.contains("hidden")) ||
+        (edgeMenu && !edgeMenu.classList.contains("hidden")) ||
+        (typeMenu && !typeMenu.classList.contains("hidden"));
+      if (!busy) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      DS.sel.clear();
+      DS.linkSel = null;
+      if (shapeMenu) shapeMenu.classList.add("hidden");
+      if (edgeMenu) edgeMenu.classList.add("hidden");
+      if (typeMenu) typeMenu.classList.add("hidden");
+      dsPaintSel();
+      dsDrawLinks();
+    }
+  });
+
+  /* ---------- v2.0 任务 9：左侧资源库（目录缓存/搜索/最近收藏/我的统一体/事件字典/流契约/函数/
+       定时 kind/模板库/分组管理；拖拽建体·双击插入·类型弹层·模板与空白设计链；纯事件驱动，无新增动画循环 ---------- */
+
+  // 资源库状态（独立于 DS 画布状态；目录缓存一次，loadDesign 后重拉）
+  const DS_LIB = {
+    catalog: null, // /api/designer/catalog 缓存（events/timer_kinds 随当前图变化）
+    typeMap: null, // type → 目录条目扁平索引（label/role/params/订阅产出提示/desc）
+    fetching: false,
+    error: "",
+    query: "", // #ds-lib-search 搜索词（类型/标签/描述/角色；空串恢复全部）
+    sec: { tree: true, recent: true, types: true, events: false, streams: false,
+      formulas: false, timers: false, templates: false, groups: false }, // 区块折叠态（重建保持）
+    dom: {}, // 「我的统一体」域分组折叠态（域 key → bool；默认收起）
+    bound: false, // 事件绑定幂等标记
+    drag: null, // 拖拽建体单例 {type, sx, sy, ghost, overCanvas}
+  };
+
+  // localStorage 最近/收藏（ds.recent ≤8 / ds.fav ≤20；JSON 数组，损坏回落空）
+  function dsLibStore(key, cap) {
+    let list = [];
+    try {
+      const raw = window.localStorage.getItem(key);
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed)) {
+        list = parsed.filter(function (item) { return typeof item === "string"; }).slice(0, cap);
+      }
+    } catch (err) { /* 损坏/不可用：回落空列表 */ }
+    return list;
+  }
+
+  function dsLibSave(key, list) {
+    try {
+      window.localStorage.setItem(key, JSON.stringify(list));
+    } catch (err) { /* 隐私模式等写入失败：仅本次会话内不持久 */ }
+  }
+
+  // 最近使用：去重置顶、≤8（ds.recent）
+  function dsLibPushRecent(type) {
+    const list = dsLibStore("ds.recent", 8).filter(function (item) { return item !== type; });
+    list.unshift(type);
+    dsLibSave("ds.recent", list.slice(0, 8));
+  }
+
+  // ★ 收藏切换：ds.fav ≤20；重复类型不重复添加
+  function dsLibToggleFav(type) {
+    const fav = dsLibStore("ds.fav", 20);
+    const at = fav.indexOf(type);
+    if (at >= 0) fav.splice(at, 1);
+    else {
+      if (fav.length >= 20) return designMsg("收藏已达上限 20：先取消其他类型再收藏");
+      fav.push(type);
+    }
+    dsLibSave("ds.fav", fav);
+    dsRenderLib();
+  }
+
+  // 搜索匹配：类型名/标签/描述/角色/订阅产出提示（小写包含；空词全部命中）
+  function dsLibTypeMatch(meta, query) {
+    if (!query) return true;
+    const q = query.toLowerCase();
+    return [meta.type, meta.label, meta.desc, meta.role,
+      (meta.subscribe_hint || []).join(" "), (meta.produce_hint || []).join(" ")
+    ].some(function (part) {
+      return String(part || "").toLowerCase().indexOf(q) >= 0;
+    });
+  }
+
+  // 目录条目 tooltip：描述＋角色＋订阅/产出提示＋交互说明
+  function dsLibTypeTitle(meta) {
+    return [String(meta.label || meta.type) + "（" + String(meta.type) + "）",
+      String(meta.desc || ""), "角色：" + String(meta.role || "—"),
+      "订阅提示：" + ((meta.subscribe_hint || []).join("、") || "—"),
+      "产出提示：" + ((meta.produce_hint || []).join("、") || "—"),
+      "拖入画布建体 · 双击插入（选中复合体＝子体，否则画布中心）"
+    ].join("\n");
+  }
+
+  // 类型条目 HTML（最近/收藏与「我的统一体」共用；★ 按钮 data-star）
+  function dsLibTypeItem(meta, fav) {
+    const type = String(meta.type);
+    const on = fav.indexOf(type) >= 0;
+    return '<div class="ds-lib-item" data-type="' + esc(type) + '" title="' + esc(dsLibTypeTitle(meta)) + '">' +
+      "<b>" + esc(String(meta.label || type)) + "</b><i>" + esc(type) + "</i>" +
+      '<button type="button" class="ds-lib-star' + (on ? " on" : "") + '" data-star="' + esc(type) +
+      '" title="收藏/取消收藏（≤20）" aria-label="收藏切换">' + (on ? "★" : "☆") + "</button></div>";
+  }
+
+  // 目录拉取：/api/designer/catalog——loadDesign 后必拉（events/timer_kinds 随图变化）；
+  // 失败 → #ds-lib-err 横幅＋重试按钮，不阻塞画布其余交互
+  async function dsFetchCatalog() {
+    const banner = document.getElementById("ds-lib-err");
+    if (DS_LIB.fetching) return;
+    DS_LIB.fetching = true;
+    if (banner) banner.classList.add("hidden");
+    try {
+      const data = await getJSON("/api/designer/catalog");
+      DS_LIB.catalog = data || null;
+      DS_LIB.error = "";
+      const map = {};
+      Object.keys((data && data.types) || {}).forEach(function (domain) {
+        (data.types[domain] || []).forEach(function (meta) {
+          if (meta && meta.type) map[String(meta.type)] = meta;
+        });
+      });
+      DS_LIB.typeMap = map;
+    } catch (err) {
+      DS_LIB.catalog = null;
+      DS_LIB.typeMap = null;
+      DS_LIB.error = (err && err.message) ? err.message : String(err);
+      if (banner) {
+        banner.classList.remove("hidden");
+        const msg = banner.querySelector("span");
+        if (msg) msg.textContent = "资源目录加载失败：" + DS_LIB.error;
+      }
+    }
+    DS_LIB.fetching = false;
+    dsRenderLib();
+  }
+
+  // 区块计数徽标（.ds-lib-n）
+  function dsLibCount(key, text) {
+    const el = document.querySelector('#ds-lib-body [data-lib-count="' + key + '"]');
+    if (el) el.textContent = String(text);
+  }
+
+  // 全量渲染：折叠态套用＋各区块重绘（目录到达/搜索/收藏/结构刷新触发；量级小可全量重建）
+  function dsRenderLib() {
+    const body = document.getElementById("ds-lib-body");
+    if (!body) return;
+    body.querySelectorAll(".ds-lib-sec").forEach(function (sec) {
+      const key = sec.dataset ? String(sec.dataset.libSec) : "";
+      if (key) sec.classList.toggle("open", !!DS_LIB.sec[key]);
+    });
+    const fav = dsLibStore("ds.fav", 20);
+    dsRenderLibRecent(fav);
+    dsRenderLibTypes(fav);
+    dsRenderLibEvents();
+    dsRenderLibStreams();
+    dsRenderLibFormulas();
+    dsRenderLibTimers();
+    dsRenderLibTemplates();
+    dsRenderLibGroups();
+  }
+
+  // 最近/收藏区：两组列表（收藏 ≤20 → 最近 ≤8）；条目同「我的统一体」可拖拽/双击/★
+  function dsRenderLibRecent(fav) {
+    const box = document.getElementById("ds-lib-recent");
+    if (!box) return;
+    const recent = dsLibStore("ds.recent", 8);
+    const map = DS_LIB.typeMap || {};
+    const html = [];
+    if (fav.length) {
+      html.push('<div class="ds-lib-sub">收藏（' + fav.length + "/20）</div>");
+      fav.forEach(function (type) {
+        html.push(dsLibTypeItem(map[type] || { type: type, label: type }, fav));
+      });
+    }
+    if (recent.length) {
+      html.push('<div class="ds-lib-sub">最近（' + recent.length + "/8）</div>");
+      recent.forEach(function (type) {
+        html.push(dsLibTypeItem(map[type] || { type: type, label: type }, fav));
+      });
+    }
+    box.innerHTML = html.length ? html.join("") :
+      '<div class="ds-lib-hint">拖拽/双击「我的统一体」条目建体后在此显示最近；★ 收藏常用类型。</div>';
+    dsLibCount("recent", fav.length + recent.length);
+  }
+
+  // 我的统一体：按 12 域分组（域头＝名称＋计数；默认收起，点击展开；搜索命中强制展开）
+  function dsRenderLibTypes(fav) {
+    const box = document.getElementById("ds-lib-types");
+    if (!box) return;
+    const data = DS_LIB.catalog;
+    if (!data) {
+      box.innerHTML = '<div class="ds-lib-hint">' +
+        (DS_LIB.error ? "目录加载失败：点上方「重试」" : "资源目录加载中…") + "</div>";
+      dsLibCount("types", "—");
+      return;
+    }
+    const titles = {};
+    (data.domains || []).forEach(function (dom) { titles[String(dom.key)] = String(dom.title || dom.key); });
+    const query = DS_LIB.query;
+    const html = [];
+    let matched = 0;
+    (data.domains || []).forEach(function (dom) {
+      const key = String(dom.key);
+      const metas = ((data.types || {})[key] || []).filter(function (meta) {
+        return meta && meta.type && dsLibTypeMatch(meta, query);
+      });
+      matched += metas.length;
+      if (!metas.length) return;
+      const open = query ? true : !!DS_LIB.dom[key]; // 搜索时命中域强制展开
+      html.push('<div class="ds-lib-dom' + (open ? " open" : "") + '">' +
+        '<button type="button" class="ds-lib-dom-head" data-lib-dom="' + esc(key) +
+        '" title="' + esc(titles[key]) + ' 域（点击展开/收起）">' +
+        "<b>" + esc(titles[key]) + "</b><span>" + metas.length + "</span></button>" +
+        '<div class="ds-lib-dom-fold">' +
+        metas.map(function (meta) { return dsLibTypeItem(meta, fav); }).join("") +
+        "</div></div>");
+    });
+    box.innerHTML = html.length ? html.join("") :
+      '<div class="ds-lib-hint">' + (query ? "无匹配类型：清除搜索恢复全部。" : "目录为空。") + "</div>";
+    dsLibCount("types", query ? matched + "/" + (data.type_count || matched) : (data.type_count || matched));
+  }
+
+  // 事件字典（只读）：catalog.events＝当前图流 schema 的 kind 并集（kind/所属流/分类）
+  function dsRenderLibEvents() {
+    const box = document.getElementById("ds-lib-events");
+    if (!box) return;
+    const data = DS_LIB.catalog;
+    if (!data) {
+      box.innerHTML = '<div class="ds-lib-hint">' + (DS_LIB.error ? "目录加载失败" : "加载中…") + "</div>";
+      dsLibCount("events", "—");
+      return;
+    }
+    const html = (data.events || []).map(function (ev) {
+      const streams = ev.streams || [];
+      return '<div class="ds-lib-row" title="事件 kind：' + esc(ev.kind) + " · 分类：" + esc(ev.category || "—") +
+        " · 声明流：" + esc(streams.join("、") || "—") + '">' +
+        "<b>" + esc(ev.kind) + "</b><i>" + esc(ev.category || "—") + "</i><span>" + streams.length + " 流</span></div>";
+    });
+    box.innerHTML = html.length ? html.join("") :
+      '<div class="ds-lib-hint">当前图暂无事件 kind（右键「新建事件」登记）。</div>';
+    dsLibCount("events", (data.events || []).length);
+  }
+
+  // 流契约（只读）：当前设计 dsl.streams；与检查器/任务 8 拖线草稿同源
+  function dsRenderLibStreams() {
+    const box = document.getElementById("ds-lib-streams");
+    if (!box) return;
+    const dsl = OPS.designDsl;
+    const streams = (dsl && Array.isArray(dsl.streams)) ? dsl.streams : [];
+    const html = streams.map(function (spec) {
+      const name = String((spec && spec.name) || "");
+      return '<div class="ds-lib-row" title="' + esc(name) + " · " + esc(String(spec && spec.key || "subject")) +
+        " / " + esc(String(spec && spec.order || "FIFO")) + " / " + esc(String(spec && spec.buffer || "Bounded")) +
+        " / 容量 " + num(spec && spec.capacity, 64) + '">' +
+        "<b>" + esc(name) + "</b><i>" + esc(String(spec && spec.semantics || "Snapshot")) + "</i><span>" +
+        num(spec && spec.capacity, 64) + "</span></div>";
+    });
+    box.innerHTML = html.length ? html.join("") :
+      '<div class="ds-lib-hint">当前设计暂无流契约（右键「新建流」或端口拖线）。</div>';
+    dsLibCount("streams", streams.length);
+  }
+
+  // 函数（只读）：catalog.formulas 函数族注册表；formulas/ 封存，仅可引用，界面不可增删改
+  function dsRenderLibFormulas() {
+    const box = document.getElementById("ds-lib-formulas");
+    if (!box) return;
+    const data = DS_LIB.catalog;
+    if (!data) {
+      box.innerHTML = '<div class="ds-lib-hint">' + (DS_LIB.error ? "目录加载失败" : "加载中…") + "</div>";
+      dsLibCount("formulas", "—");
+      return;
+    }
+    const formulas = data.formulas || {};
+    const html = ['<div class="ds-lib-hint">formulas/ 封存，仅可引用——函数签名见族条目，界面不可增删改。</div>'];
+    (formulas.families || []).forEach(function (fam) {
+      const fns = (fam.functions || []).map(function (fn) { return String(fn.name); });
+      html.push('<div class="ds-lib-row" title="函数族 ' + esc(String(fam.name)) + "（" + esc(String(fam.key)) +
+        "）· 模块 " + esc(String(fam.module)) + "\n" + esc(String(fam.desc || "")) +
+        "\n函数：" + esc(fns.join("、")) + '">' +
+        "<b>" + esc(String(fam.name)) + "</b><i>" + esc(String(fam.key)) + "</i><span>" + fns.length + " 函数</span></div>");
+    });
+    box.innerHTML = html.join("");
+    dsLibCount("formulas", (formulas.summary && formulas.summary.functions) || 0);
+  }
+
+  // 定时 kind（只读）：catalog.timer_kinds＝当前图全部节点 timers 声明并集
+  function dsRenderLibTimers() {
+    const box = document.getElementById("ds-lib-timers");
+    if (!box) return;
+    const data = DS_LIB.catalog;
+    if (!data) {
+      box.innerHTML = '<div class="ds-lib-hint">' + (DS_LIB.error ? "目录加载失败" : "加载中…") + "</div>";
+      dsLibCount("timers", "—");
+      return;
+    }
+    const kinds = data.timer_kinds || [];
+    const html = kinds.map(function (kind) {
+      return '<div class="ds-lib-row" title="定时 kind：' + esc(String(kind)) + '"><b>' +
+        esc(String(kind)) + "</b><i>timer</i></div>";
+    });
+    box.innerHTML = html.length ? html.join("") : '<div class="ds-lib-hint">当前图无定时 kind 声明。</div>';
+    dsLibCount("timers", kinds.length);
+  }
+
+  // 模板库：catalog.templates（点击确认后载入为当前编辑设计）；「新建空白设计」独立按钮
+  function dsRenderLibTemplates() {
+    const list = document.getElementById("ds-lib-tpl-list");
+    if (!list) return;
+    const data = DS_LIB.catalog;
+    if (!data) {
+      list.innerHTML = '<div class="ds-lib-hint">' + (DS_LIB.error ? "目录加载失败" : "加载中…") + "</div>";
+      dsLibCount("templates", "—");
+      return;
+    }
+    const html = (data.templates || []).map(function (tpl) {
+      const requires = (tpl.requires || []).join("；");
+      return '<button type="button" class="ds-lib-tpl" data-lib-tpl="' + esc(String(tpl.name)) + '" title="' +
+        esc(String(tpl.title) + "（" + String(tpl.name) + "）\n" + String(tpl.desc || "") +
+        (requires ? "\n依赖：" + requires : "") + "\n点击确认后载入为当前编辑设计") + '">' +
+        "<b>" + esc(String(tpl.title || tpl.name)) + "</b><span>" + esc(String(tpl.name)) + "</span><i>" +
+        num(tpl.bodies, 0) + " 体 · " + num(tpl.streams, 0) + " 流</i></button>";
+    });
+    list.innerHTML = html.length ? html.join("") : '<div class="ds-lib-hint">目录暂无模板。</div>';
+    dsLibCount("templates", (data.templates || []).length);
+  }
+
+  // 分组/层/泳道（design.groups 管理：成员计数/改名/删除/新建；删除仅删分组框）
+  function dsRenderLibGroups() {
+    const box = document.getElementById("ds-lib-groups");
+    if (!box) return;
+    const dsl = OPS.designDsl;
+    const groups = (dsl && dsl.design && Array.isArray(dsl.design.groups)) ? dsl.design.groups : [];
+    const html = groups.map(function (shape, idx) {
+      const lane = String(shape && shape.kind) === "lane";
+      const members = (shape && shape.members) || [];
+      return '<div class="ds-lib-grp">' +
+        "<b>" + esc(String((shape && shape.name) || "—")) + "</b><i>" + (lane ? "层" : "分组") + "</i>" +
+        "<span>" + members.length + " 成员</span>" +
+        '<span class="ds-lib-grp-ops">' +
+        '<button type="button" data-lib-grp="rename" data-lib-grp-idx="' + idx + '" title="重命名">改名</button>' +
+        '<button type="button" data-lib-grp="del" data-lib-grp-idx="' + idx +
+        '" title="仅删除分组框，统一体保留（回落默认带）">删除</button>' +
+        "</span></div>";
+    });
+    box.innerHTML = html.length ? html.join("") :
+      '<div class="ds-lib-hint">暂无分组/层：画布右键「新建分组/层」或下方新建。</div>';
+    dsLibCount("groups", groups.length);
+  }
+
+  // 分组改名（prompt；取消/空串不动）
+  function dsLibRenameGroup(idx) {
+    dsSyncFromText();
+    const dsl = OPS.designDsl;
+    const shape = dsl && dsl.design && dsl.design.groups && dsl.design.groups[idx];
+    if (!shape) return;
+    const name = window.prompt("分组名称", String(shape.name || ""));
+    if (name === null || !name.trim()) return;
+    dsPushUndo("分组改名 " + String(shape.id || idx)); // 任务 10a：分组改名前压撤销栈
+    shape.name = name.trim();
+    dsRefreshAll();
+  }
+
+  // 分组删除（confirm；仅删 design.groups 条目：bodies 不动，卡片回落默认带）
+  function dsLibDeleteGroup(idx) {
+    dsSyncFromText();
+    const dsl = OPS.designDsl;
+    const groups = dsl && dsl.design && dsl.design.groups;
+    const shape = groups && groups[idx];
+    if (!shape) return;
+    if (!window.confirm("删除分组「" + String(shape.name || "—") + "」？仅删除分组框，统一体保留（回落默认带）。")) return;
+    dsPushUndo("删除分组 " + String(shape.id || idx)); // 任务 10a：删分组前压撤销栈
+    groups.splice(idx, 1);
+    dsRefreshAll();
+  }
+
+  // 新建分组/层（下拉 kind＋prompt 名称）：id grp.N/lane.N 去重；错位落点避免重叠；
+  // 几何 group 280×180 / lane 1280×160（与 dsAddShape 同规格）
+  function dsLibNewGroup() {
+    dsSyncFromText();
+    const dsl = OPS.designDsl;
+    if (!dsl || typeof dsl !== "object") return designMsg("先载入当前图再新建分组");
+    ensureDesignMeta(dsl);
+    const kindSel = document.getElementById("ds-lib-grp-kind");
+    const lane = String(kindSel && kindSel.value) === "lane";
+    const name = window.prompt(lane ? "层名称" : "分组名称", lane ? "新层" : "新分组");
+    if (name === null || !name.trim()) return;
+    const groups = dsl.design.groups;
+    let n = 1;
+    let id = (lane ? "lane." : "grp.") + n;
+    while (groups.some(function (shape) { return String(shape && shape.id) === id; })) {
+      n += 1;
+      id = (lane ? "lane." : "grp.") + n;
+    }
+    const offset = groups.length * 24; // 错位落点避免完全重叠
+    dsPushUndo("新建分组 " + id); // 任务 10a：新建分组/层前压撤销栈
+    groups.push({
+      id: id,
+      name: name.trim(),
+      x: 40 + offset,
+      y: 40 + offset,
+      w: lane ? 1280 : 280,
+      h: lane ? 160 : 180,
+      kind: lane ? "lane" : "group",
+    });
+    dsRefreshAll();
+  }
+
+  // 全部体 id 集（含复合子体递归）——建体/插子体 id 去重公共基准
+  function dsAllBodyIds(dsl) {
+    const taken = new Set();
+    const walk = function (nodes) {
+      (nodes || []).forEach(function (node) {
+        if (node && node.id) taken.add(String(node.id));
+        if (node && node.children) walk(node.children);
+      });
+    };
+    walk(dsl.bodies);
+    return taken;
+  }
+
+  // 订阅/产出预填＝提示 ∩ 当前已声明流（dsl.streams）——只填真实存在的流，悬空引用留给显式接线
+  function dsLibPrefill(hints, dsl) {
+    const names = new Set((dsl.streams || []).map(function (spec) {
+      return String(spec && spec.name);
+    }));
+    return (hints || []).filter(function (name) { return names.has(String(name)); });
+  }
+
+  // 建体核心：目录条目 → DSL body——id=<type>.<n> 从 1 起避开全部现有体 id（含复合子体）；
+  // label/role 取目录；params 深拷贝（与目录默认值互不影响）；subscribe/produce＝提示 ∩ 当前流；
+  // 落点 8px 吸附写 design.nodes[id]；写最近；刷新＋自动校验（不挂载运行系统）
+  function dsCreateBody(type, world) {
+    dsSyncFromText();
+    const dsl = OPS.designDsl;
+    if (!dsl || typeof dsl !== "object") return designMsg("先载入当前图再新建统一体");
+    ensureDesignMeta(dsl);
+    const meta = (DS_LIB.typeMap && DS_LIB.typeMap[String(type)]) || null;
+    if (!meta) return designMsg("资源目录未提供类型 " + type + "（目录未加载或类型不存在）");
+    if (!Array.isArray(dsl.bodies)) dsl.bodies = [];
+    const taken = dsAllBodyIds(dsl);
+    let n = 1;
+    let id = type + "." + n;
+    while (taken.has(id)) { // id 去重：<type>.<n> 从 1 递增避开现有体 id（含复合子体）
+      n += 1;
+      id = type + "." + n;
+    }
+    const x = dsSnapValue(num(world && world.x, 40)); // 落点 8px 吸附
+    const y = dsSnapValue(num(world && world.y, 40));
+    dsPushUndo("新建统一体 " + id); // 任务 10a：建体前压撤销栈（含元数据/最近收藏前的结构态）
+    dsl.bodies.push({
+      id: id,
+      type: String(meta.type),
+      label: String(meta.label || meta.type),
+      role: String(meta.role || ""), // 角色徽章：graph.py _apply_common 读 node.role → dsl_role
+      subscribe: dsLibPrefill(meta.subscribe_hint, dsl),
+      produce: dsLibPrefill(meta.produce_hint, dsl),
+      params: JSON.parse(JSON.stringify(meta.params || {})),
+    });
+    dsl.design.nodes[id] = { x: Math.round(x), y: Math.round(y) };
+    dsLibPushRecent(String(meta.type));
+    dsRefreshAll();
+    dsValidate();
+    designMsg("新建统一体 " + id + "（" + String(meta.label || meta.type) + "）");
+  }
+
+  // 双击目录条目：单选且选中复合体 → 追加为其子体（id=父id.类型.n 去重；子体＝目录条目同结构）；
+  // 否则顶层新建于当前视口中心（同建体规则）
+  function dsInsertType(type) {
+    dsSyncFromText();
+    const dsl = OPS.designDsl;
+    if (!dsl || typeof dsl !== "object") return designMsg("先载入当前图再新建统一体");
+    ensureDesignMeta(dsl);
+    const meta = (DS_LIB.typeMap && DS_LIB.typeMap[String(type)]) || null;
+    if (!meta) return designMsg("资源目录未提供类型 " + type);
+    let parent = null;
+    if (DS.sel.size === 1) { // 单选且复合体 → 插入为子体
+      const selId = Array.from(DS.sel)[0];
+      parent = (dsl.bodies || []).find(function (body) {
+        return body && String(body.id) === selId && String(body.type) === "composite";
+      }) || null;
+    }
+    if (!parent) { // 顶层：当前视口中心世界坐标
+      const canvas = dsCanvas();
+      const rect = canvas && canvas.getBoundingClientRect();
+      const width = rect ? rect.width : 800;
+      const height = rect ? rect.height : 600;
+      dsCreateBody(type, dsToWorld(width / 2, height / 2));
+      return;
+    }
+    if (!Array.isArray(parent.children)) parent.children = [];
+    const taken = dsAllBodyIds(dsl);
+    let n = 1;
+    let id = parent.id + "." + type + "." + n;
+    while (taken.has(id)) { // 子体 id 去重：父id.类型.n 递增
+      n += 1;
+      id = parent.id + "." + type + "." + n;
+    }
+    dsPushUndo("插入子体 " + id); // 任务 10a：复合子体插入前压撤销栈
+    parent.children.push({
+      id: id,
+      type: String(meta.type),
+      label: String(meta.label || meta.type),
+      role: String(meta.role || ""),
+      subscribe: dsLibPrefill(meta.subscribe_hint, dsl),
+      produce: dsLibPrefill(meta.produce_hint, dsl),
+      params: JSON.parse(JSON.stringify(meta.params || {})),
+    });
+    dsLibPushRecent(String(meta.type));
+    dsRefreshAll();
+    dsValidate();
+    designMsg("子体 " + id + " 已插入复合体 " + String(parent.id) + "（双击目录条目）");
+  }
+
+  // 类型拖拽建体：阈值 5px 启动 ghost（半透明类型名）；进入画布切「松开创建」态；
+  // 画布内松手→世界坐标建体；画布外松手＝取消；与画布 DS.drag 互不干扰
+  function dsLibDragMove(event) {
+    const drag = DS_LIB.drag;
+    if (!drag) return;
+    if (!drag.ghost) {
+      if (Math.abs(event.clientX - drag.sx) < 5 && Math.abs(event.clientY - drag.sy) < 5) return;
+      const ghost = document.createElement("div");
+      ghost.className = "ds-lib-ghost";
+      ghost.textContent = drag.type;
+      document.body.appendChild(ghost);
+      drag.ghost = ghost;
+      document.body.classList.add("ds-lib-dragging"); // 拖拽中禁文本选择
+    }
+    drag.ghost.style.left = (event.clientX + 12) + "px";
+    drag.ghost.style.top = (event.clientY + 14) + "px";
+    const canvas = dsCanvas();
+    const rect = canvas && canvas.getBoundingClientRect();
+    const inside = !!rect && event.clientX >= rect.left && event.clientX <= rect.right &&
+      event.clientY >= rect.top && event.clientY <= rect.bottom;
+    if (inside !== drag.overCanvas) { // 进入画布：ghost 切「松开创建」态
+      drag.overCanvas = inside;
+      drag.ghost.classList.toggle("over", inside);
+      drag.ghost.textContent = inside ? "松开创建：" + drag.type : drag.type;
+    }
+  }
+
+  function dsLibDragEnd(event) {
+    const drag = DS_LIB.drag;
+    if (!drag) return;
+    DS_LIB.drag = null;
+    document.body.classList.remove("ds-lib-dragging");
+    if (drag.ghost && drag.ghost.parentNode) drag.ghost.parentNode.removeChild(drag.ghost);
+    if (!drag.ghost) return; // 未过阈值＝普通点按（提示走 click 委托）
+    const canvas = dsCanvas();
+    const rect = canvas && canvas.getBoundingClientRect();
+    if (!rect || event.clientX < rect.left || event.clientX > rect.right ||
+        event.clientY < rect.top || event.clientY > rect.bottom) {
+      return; // 画布外松手＝取消
+    }
+    dsCreateBody(drag.type, dsToWorld(event.clientX - rect.left, event.clientY - rect.top));
+  }
+
+  // 右键「新建统一体」类型选择弹层（#ds-lib-menu：搜索＋类型列表；落点=DS.menuAt 右键世界坐标）
+  function dsOpenTypePicker() {
+    const menu = document.getElementById("ds-lib-menu");
+    if (!menu) return;
+    if (!DS_LIB.catalog) {
+      dsStatusText("ds-status-check", DS_LIB.error ?
+        "资源目录加载失败，无法选择类型（点资源库「重试」）" : "资源目录加载中，稍后再试");
+      return;
+    }
+    const search = document.getElementById("ds-lib-menu-search");
+    if (search) search.value = "";
+    dsRenderTypePicker("");
+    const canvas = dsCanvas();
+    const at = DS.menuAt || { x: 40, y: 40 };
+    menu.style.left = clamp(at.x * DS.view.zoom + DS.view.panX, 4,
+      Math.max(4, (canvas ? canvas.clientWidth : 800) - 230)) + "px";
+    menu.style.top = clamp(at.y * DS.view.zoom + DS.view.panY, 4,
+      Math.max(4, (canvas ? canvas.clientHeight : 600) - 280)) + "px";
+    menu.classList.remove("hidden");
+    if (search) search.focus();
+  }
+
+  // 类型弹层列表（全部目录类型平铺；复用搜索匹配；点选即建体）
+  function dsRenderTypePicker(query) {
+    const list = document.getElementById("ds-lib-menu-list");
+    if (!list) return;
+    const data = DS_LIB.catalog || {};
+    const html = [];
+    (data.domains || []).forEach(function (dom) {
+      (((data.types || {})[dom.key]) || []).forEach(function (meta) {
+        if (!meta || !meta.type || !dsLibTypeMatch(meta, query)) return;
+        html.push('<button type="button" class="ds-lib-menu-item" data-lib-menu-type="' + esc(String(meta.type)) +
+          '" title="' + esc(dsLibTypeTitle(meta)) + '">' + esc(String(meta.label || meta.type)) +
+          "<i>" + esc(String(meta.type)) + "</i></button>");
+      });
+    });
+    list.innerHTML = html.length ? html.join("") :
+      '<div class="ds-lib-hint">无匹配类型：清除搜索恢复全部。</div>';
+  }
+
+  // 右键「新建事件」：kind 登记 design.events[kind]（category/schema/version 骨架；compile 忽略 design 键）
+  function dsAddEventKind() {
+    dsSyncFromText();
+    const dsl = OPS.designDsl;
+    if (!dsl || typeof dsl !== "object") return designMsg("先载入当前图再新建事件");
+    ensureDesignMeta(dsl);
+    const kind = window.prompt("事件 kind（如 trade.tick）", "");
+    if (kind === null || !kind.trim()) return;
+    const key = kind.trim();
+    if (dsl.design.events[key]) return designMsg("事件 kind 已存在：" + key);
+    dsPushUndo("新建事件 " + key); // 任务 10a：事件 kind 登记前压撤销栈
+    dsl.design.events[key] = { category: "", schema: [], version: 1 };
+    dsRefreshAll();
+    designMsg("事件 kind 已登记 design.events：" + key + "（category/schema 待补）");
+  }
+
+  // 右键「新建流」：流契约草稿——与任务 8 拖线草稿同字段（key=subject/FIFO/Bounded/Snapshot/64）
+  function dsAddStreamContract() {
+    dsSyncFromText();
+    const dsl = OPS.designDsl;
+    if (!dsl || typeof dsl !== "object") return designMsg("先载入当前图再新建流");
+    const name = window.prompt("流名称", "");
+    if (name === null || !name.trim()) return;
+    const key = name.trim();
+    if (dsStreamTaken(dsl, key)) return designMsg("流名已占用：" + key);
+    if (!Array.isArray(dsl.streams)) dsl.streams = [];
+    dsPushUndo("新建流 " + key); // 任务 10a：流契约草稿创建前压撤销栈
+    dsl.streams.push({
+      name: key,
+      schema: [],
+      key: "subject",
+      order: "FIFO",
+      buffer: "Bounded",
+      semantics: "Snapshot",
+      capacity: 64,
+    });
+    dsRefreshAll();
+    designMsg("流契约已新建：" + key + "（草稿：subject/FIFO/Bounded/Snapshot/64）");
+  }
+
+  // 右键「新建函数」：函数区只读——展开＋提示（formulas/ 封存，仅可引用）
+  function dsExpandFormulas() {
+    DS_LIB.sec.formulas = true;
+    const sec = document.querySelector('#ds-lib-body [data-lib-sec="formulas"]');
+    if (sec) sec.classList.add("open");
+    dsStatusText("ds-status-check", "函数库只读引用（formulas/ 封存，仅可引用）");
+  }
+
+  // 设计换装公共链（模板/空白共用）：深拷贝 → ensureDesignMeta（坐标/视口/分组/便签缺省）→
+  // 视口恢复 → 文本框/树/卡片/小地图刷新 → 手动排布快照重置 → 自动校验；不动运行系统
+  function dsAdoptDesign(dsl, message) {
+    const next = (dsl && typeof dsl === "object") ? JSON.parse(JSON.stringify(dsl)) : null;
+    if (!next) return designMsg("返回的 DSL 不合法，未载入");
+    ensureDesignMeta(next);
+    dsPushUndo("设计换装"); // 任务 10a：模板/空白换装前压撤销栈（Ctrl+Z 可整体回到旧设计）
+    OPS.designDsl = next; // 唯一画布数据源切换（后续 dsCommitText/renderDesign 均以此为准）
+    DS.sel = new Set();
+    DS.linkSel = null;
+    DS.issues = new Map();
+    DS.freeLayout = JSON.parse(JSON.stringify(next.design.nodes)); // 手动排布快照重置为缺省布局
+    dsRestoreView(next);
+    const el = document.getElementById("design-json");
+    if (el) el.value = JSON.stringify(next, null, 2);
+    renderDesign(next);
+    const nameEl = document.getElementById("ds-graph-name");
+    if (nameEl) nameEl.textContent = String(next.name || "未命名设计");
+    const versionEl = document.getElementById("ds-graph-version");
+    if (versionEl) versionEl.textContent = String(next.version || "—");
+    dsRefreshAll();
+    dsValidate();
+    designMsg(message);
+  }
+
+  // 模板载入链：确认 → GET /api/designer/template?name=（csv 模板先补 csv_path）→ 深拷贝为
+  // OPS.designDsl → ensureDesignMeta → 视口/坐标初始化 → dsRefreshAll＋dsValidate
+  async function dsLoadTemplate(name) {
+    if (!name) return;
+    const meta = ((DS_LIB.catalog && DS_LIB.catalog.templates) || []).find(function (tpl) {
+      return tpl && String(tpl.name) === String(name);
+    });
+    const title = meta ? String(meta.title || name) : name;
+    let query = "name=" + encodeURIComponent(name);
+    if (String(name) === "csv") { // csv 模板必填 csv_path（后端 build_real_dsl）
+      const path = window.prompt("CSV 行情文件路径（csv 模板必填）", "");
+      if (path === null) return;
+      if (!path.trim()) return designMsg("csv 模板需要 csv_path：已取消载入");
+      query += "&csv_path=" + encodeURIComponent(path.trim());
+    }
+    if (!window.confirm("载入模板「" + title + "」将替换当前编辑中的设计（含未保存修改），确认继续？")) return;
+    try {
+      const dsl = await getJSON("/api/designer/template?" + query);
+      dsAdoptDesign(dsl, "模板已载入：" + title + "（未挂载运行系统；校验/编译/应用走检查器）");
+    } catch (err) {
+      designMsg("模板载入失败：" + ((err && err.message) ? err.message : String(err)));
+    }
+  }
+
+  // 新建空白设计：最小 DSL（name=未命名设计、version="1"、streams/bodies 空数组）→ 同换装链；
+  // 空 streams 编译被后端拒绝（图必须声明 streams 列表）——validate 优雅降级为提示
+  function dsBlankDesign() {
+    if (!window.confirm("新建空白设计将替换当前编辑中的设计（含未保存修改），确认继续？")) return;
+    dsAdoptDesign({
+      version: "1",
+      name: "未命名设计",
+      streams: [], // 空 streams：compile 要求非空，校验提示引导先建流
+      bodies: [],
+    }, "空白设计已创建（未命名设计）：拖入统一体、右键新建流后再校验/编译");
+  }
+
+  // 资源库交互绑定（幂等 DS_LIB.bound）：搜索/折叠/★/拖拽/双击/模板/空白/分组/弹层/重试
+  function dsBindLib() {
+    if (DS_LIB.bound) return;
+    const body = document.getElementById("ds-lib-body");
+    if (!body) return;
+    DS_LIB.bound = true;
+
+    // 搜索：过滤「我的统一体」（类型/标签/描述/角色；空串恢复全部）
+    const search = document.getElementById("ds-lib-search");
+    if (search) search.addEventListener("input", function () {
+      DS_LIB.query = String(search.value || "").trim();
+      dsRenderLibTypes(dsLibStore("ds.fav", 20));
+    });
+
+    // 目录加载失败重试
+    const retry = document.getElementById("ds-lib-retry");
+    if (retry) retry.addEventListener("click", function () { dsFetchCatalog(); });
+
+    // 条目事件委托：★ 切换 / 域分组折叠 / 区块折叠 / 分组行操作 / 新建分组 / 空白设计 /
+    // 模板载入 / 条目点按提示
+    body.addEventListener("click", function (event) {
+      const target = event.target;
+      if (!target || !target.closest) return;
+      const star = target.closest(".ds-lib-star");
+      if (star) { // ★ 收藏切换（≤20）
+        event.stopPropagation();
+        dsLibToggleFav(String(star.dataset.star || ""));
+        return;
+      }
+      const domHead = target.closest(".ds-lib-dom-head");
+      if (domHead) { // 「我的统一体」域分组展开/收起
+        const key = String(domHead.dataset.libDom || "");
+        DS_LIB.dom[key] = !DS_LIB.dom[key];
+        dsRenderLibTypes(dsLibStore("ds.fav", 20));
+        return;
+      }
+      const head = target.closest(".ds-lib-head");
+      if (head) { // 区块折叠（DS_LIB.sec 记忆，重建保持）
+        const sec = head.closest(".ds-lib-sec");
+        const key = sec && sec.dataset ? String(sec.dataset.libSec) : "";
+        if (key) {
+          DS_LIB.sec[key] = !DS_LIB.sec[key];
+          sec.classList.toggle("open", DS_LIB.sec[key]);
+        }
+        return;
+      }
+      const grpBtn = target.closest("[data-lib-grp]");
+      if (grpBtn) { // 分组行：改名（prompt）/删除（confirm，仅删分组框）
+        const idx = Number(grpBtn.dataset.libGrpIdx);
+        if (String(grpBtn.dataset.libGrp) === "rename") dsLibRenameGroup(idx);
+        else dsLibDeleteGroup(idx);
+        return;
+      }
+      if (target.closest("#ds-lib-grp-new")) { // 新建分组/层（下拉 kind＋prompt 名称）
+        dsLibNewGroup();
+        return;
+      }
+      if (target.closest("#ds-lib-blank")) { // 新建空白设计（confirm）
+        dsBlankDesign();
+        return;
+      }
+      const tpl = target.closest(".ds-lib-tpl");
+      if (tpl) { // 模板载入（confirm → GET /api/designer/template）
+        dsLoadTemplate(String(tpl.dataset.libTpl || ""));
+        return;
+      }
+      const item = target.closest(".ds-lib-item");
+      if (item && item.dataset.type) { // 点按提示（建体走拖拽/双击/右键弹层）
+        const meta = (DS_LIB.typeMap && DS_LIB.typeMap[String(item.dataset.type)]) || null;
+        dsStatusText("ds-status-check", meta ?
+          "「" + String(meta.label || meta.type) + "」拖入画布建体 · 双击插入（复合体＝子体）" : "");
+      }
+    });
+
+    // 双击条目：插入（选中复合体＝子体；否则顶层画布中心）
+    body.addEventListener("dblclick", function (event) {
+      const item = event.target.closest ? event.target.closest(".ds-lib-item[data-type]") : null;
+      if (!item) return;
+      event.preventDefault();
+      dsInsertType(String(item.dataset.type || ""));
+    });
+
+    // 拖拽建体：pointerdown 记起点（过阈值才建 ghost）；move/up/cancel 全局收口
+    body.addEventListener("pointerdown", function (event) {
+      if (event.button !== 0) return;
+      const target = event.target;
+      const item = target.closest ? target.closest(".ds-lib-item[data-type]") : null;
+      if (!item || !item.dataset.type) return;
+      if (target.closest(".ds-lib-star")) return; // ★ 按钮不启动拖拽
+      DS_LIB.drag = {
+        type: String(item.dataset.type),
+        sx: event.clientX,
+        sy: event.clientY,
+        ghost: null,
+        overCanvas: false,
+      };
+    });
+    document.addEventListener("pointermove", dsLibDragMove);
+    document.addEventListener("pointerup", dsLibDragEnd);
+    document.addEventListener("pointercancel", function () {
+      const drag = DS_LIB.drag;
+      DS_LIB.drag = null;
+      document.body.classList.remove("ds-lib-dragging");
+      if (drag && drag.ghost && drag.ghost.parentNode) drag.ghost.parentNode.removeChild(drag.ghost);
+    });
+
+    // 右键「新建统一体」类型选择弹层：搜索过滤＋点选建体（落点=DS.menuAt）
+    const typeMenu = document.getElementById("ds-lib-menu");
+    if (typeMenu) {
+      const typeSearch = document.getElementById("ds-lib-menu-search");
+      if (typeSearch) {
+        typeSearch.addEventListener("input", function () {
+          dsRenderTypePicker(String(typeSearch.value || "").trim());
+        });
+        typeSearch.addEventListener("keydown", function (event) { // Esc 收弹层（输入框内键盘拦截不冒泡）
+          if (event.key !== "Escape") return;
+          event.stopPropagation();
+          typeMenu.classList.add("hidden");
+        });
+      }
+      typeMenu.addEventListener("click", function (event) {
+        const btn = event.target.closest ? event.target.closest("[data-lib-menu-type]") : null;
+        if (!btn) return;
+        typeMenu.classList.add("hidden");
+        dsCreateBody(String(btn.dataset.libMenuType || ""), DS.menuAt || { x: 40, y: 40 });
+      });
+    }
+  }
+
+  /* ---------- v2.0 任务 10a：检查器——六页签框架（identity/state/io/fn/timer/fold）＋
+       身份/角色页（id 重命名全图引用同步/label/类型角色只读/容器与纯组织徽章/父统一体/
+       折叠/颜色 design.colors/备注 design.remarks/删除统一体）＋函数/参数/表达式页
+       （TYPE_META params 形状逐键表单/表达式键试算/固定签名行/公式四族只读引用）；
+       无选中=项目级设置（图名/版本/视图镜像/统计）、单选=六页签、多选=批量占位、
+       连线选中=信息提示；事件驱动渲染（输入聚焦中跳过整体重绘，编辑提交=change） ---------- */
+
+  // 检查器状态：激活页签键（与 index.html data-ds-insp 六值一一对应）、绑定幂等标记、
+  // 一次性红字错误槽（重名/JSON 解析失败等）、试算回显、next_trigger 拉取序号（过期丢弃）
+  const DS_INSP = {
+    tab: "identity", // identity | state | io | fn | timer | fold
+    bound: false,
+    error: "",
+    trigSeq: 0, // 任务 10b：timer 页 /api/telemetry 拉取令牌（渲染翻页/换体后旧响应作废）
+    batchMsg: "", // 任务 10d：批量面板反馈行（动作计数写入，重绘保留；换选择集清空）
+    batchSig: "", // 任务 10d：批量面板选择集签名（换组清 batchMsg）
+  };
+
+  // 颜色值净化：仅接受 #rgb/#rrggbb/#rrggbbaa 形状（防 style 注入；其余忽略）
+  function dsInspHex(value) {
+    return /^#[0-9a-fA-F]{3,8}$/.test(String(value || "")) ? String(value) : "";
+  }
+
+  // 表达式型参数键判定：键名含 expr/expression/lambda/formula → 表达式文本域＋试算
+  function dsInspExprKey(key) {
+    return /expr|expression|lambda|formula/i.test(String(key || ""));
+  }
+
+  // 页签按钮激活态同步（index.html 六个 data-ds-insp 按钮与 DS_INSP.tab 单一真源）
+  function dsInspTabsSync() {
+    document.querySelectorAll("#designer [data-ds-insp]").forEach(function (btn) {
+      btn.classList.toggle("on", String(btn.dataset.dsInsp) === DS_INSP.tab);
+    });
+  }
+
+  // 选中体解析（含复合子体递归）：返回 {body, parent} 或 null——身份/函数页数据入口
+  function dsInspFindBody(dsl, id) {
+    let found = null;
+    const walk = function (nodes, parent) {
+      (nodes || []).forEach(function (node) {
+        if (found || !node) return;
+        if (String(node.id) === id) {
+          found = { body: node, parent: parent || null };
+          return;
+        }
+        if (node.children) walk(node.children, node);
+      });
+    };
+    walk((dsl || {}).bodies, null);
+    return found;
+  }
+
+  // 定时注册计数（bodies[].timers ＋复合子体递归）——项目级统计行数据
+  function dsInspTimerCount(dsl) {
+    let n = 0;
+    const walk = function (nodes) {
+      (nodes || []).forEach(function (node) {
+        if (node && Array.isArray(node.timers)) n += node.timers.length;
+        if (node && node.children) walk(node.children);
+      });
+    };
+    walk((dsl || {}).bodies);
+    return n;
+  }
+
+  // 检查器渲染总入口：dsRefreshAll/dsPaintSel 事件驱动调用；输入聚焦中跳过整体重绘
+  // （提交走 change/blur 链路局部生效）；渲染规则——无选中=项目级、单选=六页签、
+  // 多选（≥2）=批量占位、连线选中=信息提示（切换目标见各提示行）
+  function dsRenderInspector() {
+    const box = document.getElementById("ds-insp-body");
+    if (!box) return;
+    const active = document.activeElement;
+    if (active && box.contains(active) && active !== box &&
+        active.closest && active.closest("input, textarea, select")) {
+      return; // 输入聚焦中不整体重绘（防打断输入；失焦/提交后自然恢复同步）
+    }
+    dsInspTabsSync();
+    const dsl = OPS.designDsl;
+    let html = "";
+    if (DS.linkSel) {
+      html = '<div class="ds-insp-hint">已选中连线：流 <b>' + esc(String(DS.linkSel.stream)) +
+        "</b>（右键连线可删除；编辑订阅关系走各体检查器）</div>";
+    } else if (DS.sel.size === 0) {
+      html = dsInspProjectHtml(dsl);
+    } else if (DS.sel.size === 1) {
+      const id = Array.from(DS.sel)[0];
+      const hit = dsInspFindBody(dsl, id);
+      if (!hit) {
+        html = '<div class="ds-insp-hint">选中的统一体不在当前图中：' + esc(id) + "</div>";
+      } else if (DS_INSP.tab === "identity") {
+        html = dsInspIdentityHtml(dsl, hit);
+      } else if (DS_INSP.tab === "fn") {
+        html = dsInspFnHtml(dsl, hit);
+      } else if (DS_INSP.tab === "state") {
+        html = dsInspStateHtml(dsl, hit); // 任务 10b：State Schema 页（六槽/local_state/展示字段/快照 slot）
+      } else if (DS_INSP.tab === "io") {
+        html = dsInspIoHtml(dsl, hit); // 任务 10b：订阅/产出页（流引用/过滤注/背压/缺契约草稿）
+      } else if (DS_INSP.tab === "timer") {
+        html = dsInspTimerHtml(dsl, hit); // 任务 10b：定时注册页（timers 编辑/拆分预览/next_trigger）
+      } else {
+        html = dsInspFoldHtml(dsl, hit); // 任务 10c：折叠/版本/快照页（提升降合/版本只读/快照视图/删除检验）
+      }
+    } else {
+      html = dsInspBatchHtml(dsl); // 任务 10d：多选批量面板（仅顶层作用；嵌套子体跳过「仅顶层」）
+    }
+    if (DS_INSP.error) {
+      html += '<div class="ds-insp-err">' + esc(DS_INSP.error) + "</div>";
+      DS_INSP.error = ""; // 一次性红字槽：显示后即清
+    }
+    box.innerHTML = html;
+    if (DS_INSP.tab === "timer" && !DS.linkSel && DS.sel.size === 1) {
+      dsInspNextTrigger(); // 任务 10b：timer 页 next_trigger 只读拉取（/api/telemetry；拿不到回落任务 11 提示，不造运行时数据）
+    }
+  }
+
+  // 一次性红字提示（重命名冲突/参数 JSON 解析失败）：写槽＋强制重绘显示（渲染后自动清槽）
+  function dsInspError(message) {
+    DS_INSP.error = String(message);
+    dsRenderInspector();
+  }
+
+  // 项目级设置（无选中）：图名/版本（dsl.name/version，与顶栏显示同步）＋视图镜像开关
+  // （与画布工具组 #ds-grid-t/#ds-snap-t 同源 DS.view）＋统计行（体/流契约/定时注册）
+  function dsInspProjectHtml(dsl) {
+    if (!dsl || typeof dsl !== "object") {
+      return '<div class="ds-insp-hint">尚未载入设计：进入设计模式自动载入当前图。</div>';
+    }
+    let html = '<div class="ds-insp-field"><label>图名</label>' +
+      '<input data-ds-insp-field="graph-name" value="' + esc(String(dsl.name || "")) + '" spellcheck="false"></div>';
+    html += '<div class="ds-insp-field"><label>版本</label>' +
+      '<input data-ds-insp-field="graph-version" value="' + esc(String(dsl.version || "")) + '" spellcheck="false"></div>';
+    html += '<div class="ds-insp-field"><label>视图</label><span class="ds-insp-ops">' +
+      '<button type="button" data-ds-insp-btn="grid"' + (DS.view.grid ? ' class="on"' : "") + '>网格</button>' +
+      '<button type="button" data-ds-insp-btn="snap"' + (DS.view.snap ? ' class="on"' : "") + '>吸附</button>' +
+      "</span></div>";
+    html += '<div class="ds-insp-stats">统一体 ' + (dsl.bodies || []).length +
+      " · 流契约 " + (dsl.streams || []).length +
+      " · 定时注册 " + dsInspTimerCount(dsl) + "</div>";
+    html += '<div class="ds-insp-hint">未选中统一体＝项目级设置；点选卡片进入六页签详情；' +
+      "Ctrl+Z 撤销 / Ctrl+Y 重做（快照栈上限 100）。</div>";
+    return html;
+  }
+
+  // 身份/角色页：id（重命名全图引用同步＋重名红字拒绝）/label/类型只读（目录 role/desc＋
+  // 容器/纯组织徽章）/父统一体只读（顶层「—」）/折叠开关/颜色/备注/删除统一体
+  function dsInspIdentityHtml(dsl, hit) {
+    const body = hit.body;
+    const id = String(body.id);
+    const type = String(body.type || "");
+    const meta = (DS_LIB.typeMap && DS_LIB.typeMap[type]) || null;
+    const role = String((meta && meta.role) || body.role || "");
+    const desc = String((meta && meta.desc) || "");
+    const kids = (body.children || []).length;
+    const node = ((dsl.design || {}).nodes || {})[id] || {};
+    const color = String((((dsl.design || {}).colors) || {})[id] || "");
+    const remarks = String((((dsl.design || {}).remarks) || {})[id] || "");
+    const folded = dsCardFold(body, node);
+    let html = '<div class="ds-insp-field"><label>id</label>' +
+      '<input data-ds-insp-field="id" value="' + esc(id) + '" spellcheck="false"></div>';
+    html += '<div class="ds-insp-field"><label>名称</label>' +
+      '<input data-ds-insp-field="label" value="' + esc(String(body.label || "")) + '"></div>';
+    html += '<div class="ds-insp-field"><label>类型</label><span class="ds-insp-ro"><b>' + esc(type) + "</b>";
+    if (type === "composite") html += '<em class="ds-insp-badge">容器</em>';
+    if (type === "forwarder") html += '<em class="ds-insp-badge pure">纯组织</em>';
+    html += "</span></div>";
+    if (role) html += '<div class="ds-insp-field"><label>角色</label><span class="ds-insp-ro">' +
+      esc(role) + "</span></div>";
+    if (desc) html += '<div class="ds-insp-desc">' + esc(desc) + "</div>";
+    if (hit.parent) {
+      html += '<div class="ds-insp-field"><label>父统一体</label><span class="ds-insp-ro">' +
+        esc(String(hit.parent.label || hit.parent.id)) + "（" + esc(String(hit.parent.id)) + "）</span></div>";
+    } else {
+      html += '<div class="ds-insp-field"><label>父统一体</label><span class="ds-insp-ro">—</span></div>';
+    }
+    html += '<div class="ds-insp-field"><label>折叠</label><span class="ds-insp-ops">' +
+      (kids
+        ? '<button type="button" data-ds-insp-btn="fold"' + (folded ? ' class="on"' : "") + '>' +
+          (folded ? "已折叠" : "展开中") + "</button>"
+        : '<span class="ds-insp-ro">—（无子体）</span>') +
+      "</span></div>";
+    html += '<div class="ds-insp-field"><label>颜色</label>' +
+      '<input type="color" data-ds-insp-field="color" value="' +
+      (dsInspHex(color) || "#1b2634") + '"><span class="ds-insp-ro">标题条</span></div>';
+    html += '<div class="ds-insp-field"><label>备注</label>' +
+      '<textarea data-ds-insp-field="remarks" rows="2">' + esc(remarks) + "</textarea></div>";
+    html += '<div class="ds-insp-ops"><button type="button" class="ds-insp-danger" data-ds-insp-btn="delete">' +
+      "删除统一体</button></div>";
+    return html;
+  }
+
+  // 函数/参数/表达式页：TYPE_META params 形状逐键表单（布尔=勾选、数字=数字框、
+  // 数组/对象=JSON 文本域、表达式键=表达式文本域＋试算）＋固定签名行＋公式四族只读引用
+  function dsInspFnHtml(dsl, hit) {
+    const body = hit.body;
+    const type = String(body.type || "");
+    const meta = (DS_LIB.typeMap && DS_LIB.typeMap[type]) || null;
+    const params = (body.params && typeof body.params === "object") ? body.params : {};
+    const defaults = (meta && meta.params && typeof meta.params === "object") ? meta.params : {};
+    const keys = Object.keys(defaults); // 目录默认键先列（显示顺序稳定）
+    Object.keys(params).forEach(function (key) {
+      if (keys.indexOf(key) < 0) keys.push(key); // 体上已有而目录没有的键随后列
+    });
+    let html = "";
+    if (meta) {
+      html += '<div class="ds-insp-field"><label>类型参数</label><span class="ds-insp-ro">' +
+        esc(String(meta.label || type)) + "（" + keys.length + " 键）</span></div>";
+    }
+    keys.forEach(function (key) {
+      const has = Object.prototype.hasOwnProperty.call(params, key);
+      const value = has ? params[key] : defaults[key];
+      html += '<div class="ds-insp-field"><label>' + esc(key) + '</label><span class="ds-insp-stack">';
+      if (dsInspExprKey(key)) { // 表达式键：文本域＋语法提示＋试算（POST /api/designer/expression）
+        html += '<textarea data-ds-insp-param="' + esc(key) + '" rows="2" spellcheck="false">' +
+          esc(String(value === undefined || value === null ? "" : value)) + "</textarea>" +
+          '<button type="button" class="ds-insp-eval-btn" data-ds-insp-btn="eval" data-ds-key="' + esc(key) +
+          '">试算</button>' +
+          '<span class="ds-insp-eval-out" data-ds-eval-out="' + esc(key) +
+          '">AST 白名单安全求值（完整控制台见底部·表达式页签）</span>';
+      } else if (typeof value === "boolean") {
+        html += '<input type="checkbox" data-ds-insp-param="' + esc(key) + '"' + (value ? " checked" : "") + ">";
+      } else if (typeof value === "number") {
+        html += '<input type="number" step="any" data-ds-insp-param="' + esc(key) + '" value="' + String(value) + '">';
+      } else if (Array.isArray(value) || (value && typeof value === "object")) {
+        html += '<textarea data-ds-insp-param="' + esc(key) + '" rows="2" spellcheck="false">' +
+          esc(JSON.stringify(value)) + "</textarea>";
+      } else {
+        html += '<input data-ds-insp-param="' + esc(key) + '" value="' +
+          esc(String(value === undefined || value === null ? "" : value)) + '" spellcheck="false">';
+      }
+      html += "</span></div>";
+    });
+    if (!keys.length) {
+      html += '<div class="ds-insp-hint">该类型（' + esc(type) + "）无 params 可编辑。</div>";
+    }
+    html += '<div class="ds-insp-sig">fn(state,events)->(state,events)</div>'; // 固定签名行（函数唯一形状）
+    html += dsInspFormulasHtml();
+    return html;
+  }
+
+  // 公式四族只读引用（catalog.formulas.families）：族名＋函数计数＋title 函数清单；
+  // 目录未加载时提示（进入设计模式自动拉取 /api/designer/catalog）
+  function dsInspFormulasHtml() {
+    const formulas = (DS_LIB.catalog && DS_LIB.catalog.formulas) || null;
+    if (!formulas || !Array.isArray(formulas.families)) {
+      return '<div class="ds-insp-hint">函数目录未加载（formulas/ 封存，仅可引用）。</div>';
+    }
+    let html = '<div class="ds-insp-sub">公式引用（只读 · formulas/ 封存，仅可引用）</div>';
+    formulas.families.forEach(function (fam) {
+      const names = (fam.functions || []).map(function (fn) { return String(fn.name); });
+      html += '<div class="ds-insp-ro ds-insp-fam" title="' + esc(names.join(" · ")) + '">' +
+        esc(String(fam.name || fam.key || "")) + "<i>" + names.length + " 函数 · " +
+        esc(String(fam.key || "")) + "</i></div>";
+    });
+    return html;
+  }
+
+  /* ---------- v2.0 任务 10b：检查器三页签填充——
+       State Schema 页：六槽摘要（composite local_state 键按 L/E/C/B/S/V 分组，键
+       归类镜像 config/slots.py 两阶段（精确→子串）；每键一行键名＋默认值摘要；简单
+       体提示状态由类型定义）；展示字段自定义（design.display_fields[id] 复选，候选＝
+       local_state 键或类型 params 键，卡片 State 行 dsStateSummary 优先读取）；composite
+       local_state 键值编辑（增键/删键/改默认值——值按 JSON 解析、失败回落字符串并提
+       示）；快照 slot 只读（graph.py DSL 体节点无快照槽键——六槽为编译产物，视图见底
+       部面板）。订阅/产出页：流引用两列（行删✕＋datalist 加行允许新名）；订阅过滤只
+       读注（DSL subscribe 为纯字符串列表，无对象订阅形态——过滤由路由体 dispatch
+       kinds/subjects 在图内实现）；背压参数（引用流契约行 semantics/key/order 只读、
+       buffer/capacity 可编辑写 dsl.streams——契约影响全部引用方）；缺契约一键草稿
+       （subject/FIFO/Bounded/Snapshot/64，补齐后按钮组消失）。定时注册页：timers 条
+       目编辑（kind 下拉源＝目录 timer_kinds、interval 引擎时间单位秒、end_time 空＝
+       无限期、child＝children 选项；DSL 仅 composite 工厂消费 timers，叶子只读）；
+       子体拆分预览（只读：折叠态代理 <child>::<kind> 挂父体名下、展开态按 child 拆
+       timer_specs；目标不在 children 标警示——折叠到时路由失败、展开静默跳过）；
+       next_trigger 只读（/api/telemetry timers.entries/log，拿不到提示应用后于底部
+       定时器堆页签查看）。所有编辑统一 dsPushUndo → 写回 → dsRefreshAll → 自动
+       dsValidate ---------- */
+
+  // 六槽键归类（镜像 config/slots.py SLOTS patterns：先精确匹配、再子串匹配，未命中＝未归类）
+  const DS_SLOTS = [
+    ["L", ["buf", "window", "last_weights", "ema", "closes", "history", "returns"]],
+    ["E", ["pool", "positions", "orders", "accounts"]],
+    ["C", ["children"]],
+    ["B", ["bindings"]],
+    ["S", ["count", "acc", "hist", "gauge"]],
+    ["V", ["cov", "ranks", "weights"]],
+  ];
+
+  function dsSlotOf(key) {
+    const text = String(key || "");
+    for (let s = 0; s < DS_SLOTS.length; s += 1) {
+      if (DS_SLOTS[s][1].indexOf(text) >= 0) return DS_SLOTS[s][0]; // 阶段 1：精确命中
+    }
+    for (let s = 0; s < DS_SLOTS.length; s += 1) {
+      for (let p = 0; p < DS_SLOTS[s][1].length; p += 1) {
+        if (text.indexOf(DS_SLOTS[s][1][p]) >= 0) return DS_SLOTS[s][0]; // 阶段 2：子串命中
+      }
+    }
+    return "";
+  }
+
+  // 键默认值摘要（紧凑 JSON；undefined→「—」）：六槽分组行/state_schema 只读展示用
+  function dsInspValueText(value) {
+    if (value === undefined) return "—";
+    try {
+      return JSON.stringify(value);
+    } catch (err) {
+      return String(value);
+    }
+  }
+
+  // State Schema 页：六槽摘要＋composite local_state 键值编辑＋展示字段复选＋快照 slot 只读
+  function dsInspStateHtml(dsl, hit) {
+    const body = hit.body;
+    const id = String(body.id);
+    const type = String(body.type || "");
+    const isComposite = type === "composite";
+    const local = (body.local_state && typeof body.local_state === "object" && !Array.isArray(body.local_state))
+      ? body.local_state : {};
+    const keys = Object.keys(local);
+    let html = '<div class="ds-insp-desc">状态 Schema：' + esc(type) + "（" +
+      (isComposite ? "composite local_state 深拷贝入 state" : "状态由类型定义") + "）</div>";
+    // 六槽摘要（L/E/C/B/S/V）：composite local_state 键分组；简单体状态由类型定义提示
+    html += '<div class="ds-insp-sub">六槽摘要（L/E/C/B/S/V · 键归类镜像 slots.py）</div>';
+    if (!isComposite) {
+      html += '<div class="ds-insp-hint">状态由类型定义，应用后六槽（L/E/C/B/S/V）可见。</div>';
+    } else if (!keys.length) {
+      html += '<div class="ds-insp-hint">local_state 为空（仅 routed/unmatched/children 内建键）。</div>';
+    } else {
+      const buckets = { L: [], E: [], C: [], B: [], S: [], V: [], U: [] };
+      keys.forEach(function (key) {
+        buckets[dsSlotOf(key) || "U"].push(key);
+      });
+      DS_SLOTS.forEach(function (slot) {
+        const rows = buckets[slot[0]];
+        if (!rows.length) return;
+        html += '<div class="ds-insp-slot"><b>' + slot[0] + " 槽</b>";
+        rows.forEach(function (key) {
+          html += '<i>' + esc(key) + " = " + esc(dsInspValueText(local[key])) + "</i>";
+        });
+        html += "</div>";
+      });
+      if (buckets.U.length) { // 未归类键单列（与 slots.py classify_key 未命中一致，不硬塞）
+        html += '<div class="ds-insp-slot"><b>未归类</b>';
+        buckets.U.forEach(function (key) {
+          html += '<i>' + esc(key) + " = " + esc(dsInspValueText(local[key])) + "</i>";
+        });
+        html += "</div>";
+      }
+    }
+    if (body.state_schema !== undefined) { // DSL 体节点既有 state_schema 键：只读展示（T4 纯组织禁声明由校验把关）
+      html += '<div class="ds-insp-ro">state_schema（只读）：<b>' + esc(dsInspValueText(body.state_schema)) + "</b></div>";
+    }
+    if (body.container && typeof body.container === "object" &&
+        body.container.local_state_schema !== undefined) { // 容器注解键（graph.py _container_view 口径）
+      html += '<div class="ds-insp-ro">container.local_state_schema（只读）：<b>' +
+        esc(dsInspValueText(body.container.local_state_schema)) + "</b></div>";
+    }
+    // composite local_state 键值编辑：增键（名称＋默认值）/删键✕/改默认值
+    if (isComposite) {
+      html += '<div class="ds-insp-sub">local_state 编辑（写 body.local_state）</div>';
+      keys.forEach(function (key) {
+        html += '<div class="ds-insp-row"><b title="键名">' + esc(key) + "</b>" +
+          '<input data-ds-insp-ls="' + esc(key) + '" value="' + esc(dsInspValueText(local[key])) +
+          '" spellcheck="false" title="默认值：按 JSON 解析，失败回落字符串">' +
+          '<button type="button" class="ds-insp-x" data-ds-insp-btn="ls-del" data-ds-key="' + esc(key) +
+          '" title="删除键">✕</button></div>';
+      });
+      if (!keys.length) html += '<div class="ds-insp-hint">（尚无键）</div>';
+      html += '<div class="ds-insp-row"><input data-ds-insp-ls="@@new-key" placeholder="新键名" spellcheck="false">' +
+        '<input data-ds-insp-ls="@@new-value" placeholder="默认值（JSON 或字符串）" spellcheck="false">' +
+        '<button type="button" class="ds-insp-x" data-ds-insp-btn="ls-add" title="新增键">＋</button></div>';
+      html += '<div class="ds-insp-hint">值按 JSON 解析、失败回落字符串并提示；改默认值即写 body.local_state。</div>';
+    }
+    // 展示字段自定义（design.display_fields[id] 复选）：候选＝local_state 键或类型 params 键 ∪ 既有勾选
+    ensureDesignMeta(dsl);
+    const fields = Array.isArray(dsl.design.display_fields[id]) ? dsl.design.display_fields[id].map(String) : [];
+    let cand = isComposite ? keys.slice() : [];
+    if (!isComposite) {
+      const meta = (DS_LIB.typeMap && DS_LIB.typeMap[type]) || null;
+      const defaults = (meta && meta.params && typeof meta.params === "object") ? meta.params : {};
+      cand = Object.keys(defaults);
+      Object.keys((body.params && typeof body.params === "object") ? body.params : {}).forEach(function (key) {
+        if (cand.indexOf(key) < 0) cand.push(key);
+      });
+    }
+    fields.forEach(function (key) {
+      if (cand.indexOf(key) < 0) cand.push(key); // 既有勾选键（候选外）也列出，可取消勾选
+    });
+    html += '<div class="ds-insp-sub">展示字段自定义（design.display_fields[' + esc(id) + "]）</div>";
+    if (!cand.length) {
+      html += '<div class="ds-insp-hint">无可选字段（' + (isComposite ? "先给 local_state 增键" : "该类型无 params") + "）。</div>";
+    } else {
+      cand.forEach(function (key) {
+        html += '<label class="ds-insp-row ds-insp-check"><input type="checkbox" data-ds-insp-field="display" data-ds-key="' +
+          esc(key) + '"' + (fields.indexOf(key) >= 0 ? " checked" : "") + "><b>" + esc(key) + "</b></label>";
+      });
+      html += '<div class="ds-insp-hint">勾选字段只影响卡片 State 摘要行（非空时只显示所列字段）；状态结构不变。</div>';
+    }
+    // 快照 slot（只读）：graph.py DSL 体节点无快照槽键——六槽为编译产物（slots.six_slot_view
+    // 在 compile_view.snapshot_slots），设计侧仅指向底部面板
+    html += '<div class="ds-insp-sub">快照 slot（只读）</div>';
+    html += '<div class="ds-insp-ro">—（DSL 体节点无快照槽键；六槽为编译产物，视图见底部面板）</div>';
+    return html;
+  }
+
+  // 订阅/产出页：流引用两列（行删✕＋datalist 加行允许新名——新名无契约进缺契约草稿组）、
+  // 订阅过滤只读注、复合体并集派生注、背压参数（buffer/capacity 写 dsl.streams 契约）、
+  // 缺契约一键草稿（subject/FIFO/Bounded/Snapshot/64，补齐后按钮组消失）
+  function dsInspIoHtml(dsl, hit) {
+    const body = hit.body;
+    const isComposite = String(body.type || "") === "composite";
+    const subs = ((body.subscribe) || []).map(String);
+    const prods = ((body.produce) || []).map(String);
+    const streamList = (Array.isArray(dsl.streams) ? dsl.streams : []).filter(function (spec) {
+      return spec && typeof spec === "object";
+    });
+    const colHtml = function (names, side) { // 单列渲染：既有行（✕ 删）＋加行（datalist＝既有流名）
+      let html = names.map(function (name) {
+        return '<div class="ds-insp-row"><b title="' + esc(name) + '">' + esc(name) + "</b>" +
+          '<button type="button" class="ds-insp-x" data-ds-insp-btn="ref-del" data-ds-side="' + side +
+          '" data-ds-key="' + esc(name) + '" title="移除引用">✕</button></div>';
+      }).join("");
+      if (!names.length) html += '<div class="ds-insp-hint">（空）</div>';
+      html += '<div class="ds-insp-row"><input data-ds-insp-ref="' + side +
+        '" list="ds-insp-streams" placeholder="流名（可新名）" spellcheck="false">' +
+        '<button type="button" class="ds-insp-x" data-ds-insp-btn="ref-add" data-ds-side="' + side +
+        '" title="新增引用">＋</button></div>';
+      return html;
+    };
+    let html = '<datalist id="ds-insp-streams">' + streamList.map(function (spec) {
+      return '<option value="' + esc(String(spec.name)) + '"></option>';
+    }).join("") + "</datalist>";
+    html += '<div class="ds-insp-cols"><div class="ds-insp-col"><div class="ds-insp-sub">订阅</div>' +
+      colHtml(subs, "subscribe") + '</div><div class="ds-insp-col"><div class="ds-insp-sub">产出</div>' +
+      colHtml(prods, "produce") + "</div></div>";
+    if (isComposite) { // graph.py _apply_common 不覆盖复合体端口：编译端口由子体并集派生
+      html += '<div class="ds-insp-hint">复合统一体编译端口由子体并集派生（本层 subscribe/produce 为设计侧声明）。</div>';
+    }
+    // 订阅过滤（只读）：DSL subscribe 为纯字符串列表（typesystem _string_list），无对象过滤形态
+    html += '<div class="ds-insp-sub">订阅过滤（只读）</div>';
+    html += '<div class="ds-insp-hint">DSL 订阅为纯流名列表（无对象订阅/过滤字段）；订阅过滤由路由体（composite dispatch kinds/subjects）在图内实现。</div>';
+    // 背压参数：引用流契约行（semantics/key/order 只读；buffer/capacity 可编辑写 dsl.streams）
+    const refs = [];
+    subs.concat(prods).forEach(function (name) {
+      if (refs.indexOf(name) < 0) refs.push(name);
+    });
+    html += '<div class="ds-insp-sub">背压参数（引用流契约）</div>';
+    const missing = [];
+    refs.forEach(function (name) {
+      const spec = streamList.find(function (item) { return String(item.name) === name; });
+      if (!spec) {
+        missing.push(name); // 无契约引用 → 缺契约草稿组
+        return;
+      }
+      html += '<div class="ds-insp-contract" title="契约影响全部引用方"><b>' + esc(name) + "</b>" +
+        '<span class="ds-insp-ro"><i>' + esc(String(spec.semantics || "—")) + " · " +
+        esc(String(spec.order || "—")) + " · key " + esc(String(spec.key || "—")) + "</i></span>" +
+        '<select data-ds-insp-contract="buffer" data-ds-key="' + esc(name) + '" title="buffer（写 dsl.streams）">' +
+        ["Bounded", "Latest"].map(function (opt) {
+          return '<option value="' + opt + '"' + (String(spec.buffer) === opt ? " selected" : "") + ">" + opt + "</option>";
+        }).join("") + "</select>" +
+        '<input type="number" min="1" step="1" data-ds-insp-contract="capacity" data-ds-key="' + esc(name) +
+        '" value="' + esc(String(num(spec.capacity, 64))) + '" title="capacity（写 dsl.streams）"></div>';
+    });
+    if (refs.length) {
+      html += '<div class="ds-insp-hint">buffer/capacity 写 dsl.streams 契约（契约影响全部引用方）；semantics/key/order 只读。</div>';
+    } else {
+      html += '<div class="ds-insp-hint">（无引用流）</div>';
+    }
+    // 缺流契约：一键草稿（与任务 8 拖线/右键新建流同字段；补齐后本组消失）
+    if (missing.length) {
+      html += '<div class="ds-insp-sub">缺流契约（一键草稿）</div>';
+      missing.forEach(function (name) {
+        html += '<div class="ds-insp-row"><b>' + esc(name) + '</b><i>未声明</i>' +
+          '<button type="button" data-ds-insp-btn="stream-draft" data-ds-key="' + esc(name) +
+          '" title="补契约草稿：subject/FIFO/Bounded/Snapshot/64">生成草稿</button></div>';
+      });
+    }
+    return html;
+  }
+
+  // 定时注册页：timers 条目编辑（composite 专属——DSL 仅 _factory_composite 消费 timers；
+  // 叶子只读展示）＋子体拆分预览（只读）＋next_trigger 只读（异步拉取回落任务 11 提示）
+  function dsInspTimerHtml(dsl, hit) {
+    const body = hit.body;
+    const id = String(body.id);
+    const isComposite = String(body.type || "") === "composite";
+    const timers = Array.isArray(body.timers) ? body.timers : [];
+    const kids = ((body.children) || []).map(function (kid) {
+      return kid ? String(kid.id) : "";
+    }).filter(Boolean);
+    const catalogKinds = (DS_LIB.catalog && Array.isArray(DS_LIB.catalog.timer_kinds))
+      ? DS_LIB.catalog.timer_kinds.map(String) : [];
+    let html = '<datalist id="ds-insp-kinds">' + catalogKinds.map(function (kind) {
+      return '<option value="' + esc(kind) + '"></option>';
+    }).join("") + "</datalist>";
+    html += '<div class="ds-insp-desc">timers 声明（' + timers.length +
+      " 条）——interval 为引擎时间单位（秒）；DSL 仅 composite 编译消费。</div>";
+    if (!isComposite) {
+      timers.forEach(function (spec) { // 叶子体：只读展示（计入注册表视图，不产生运行时注册）
+        spec = (spec && typeof spec === "object") ? spec : {};
+        html += '<div class="ds-insp-ro">kind <b>' + esc(String(spec.kind || "—")) + "</b> · interval " +
+          esc(dsInspValueText(spec.interval === undefined ? 1.0 : spec.interval)) + " · end_time " +
+          esc(dsInspValueText(spec.end_time === undefined ? null : spec.end_time)) + "</div>";
+      });
+      if (!timers.length) html += '<div class="ds-insp-hint">（无定时声明）</div>';
+      html += '<div class="ds-insp-hint">非复合体的 DSL timers 仅计入注册表视图（designer._timer_registry），不产生运行时注册；运行时定时由类型自身实现。</div>';
+    } else {
+      timers.forEach(function (spec, idx) {
+        spec = (spec && typeof spec === "object") ? spec : {};
+        const kind = String(spec.kind || "");
+        const interval = spec.interval === undefined ? 1.0 : spec.interval;
+        const endTime = (spec.end_time === undefined || spec.end_time === null) ? "" : spec.end_time;
+        const child = spec.child !== undefined ? String(spec.child)
+          : (spec.body_id !== undefined ? String(spec.body_id) : ""); // graph.py 派发目标口径
+        const badTarget = kids.indexOf(child) < 0; // 目标不在 children（含空＝派发本体）
+        let childOptions = '<option value="">—派发本体—</option>';
+        kids.forEach(function (kid) {
+          childOptions += '<option value="' + esc(kid) + '"' + (child === kid ? " selected" : "") + ">" + esc(kid) + "</option>";
+        });
+        if (child && badTarget) {
+          childOptions += '<option value="' + esc(child) + '" selected>' + esc(child) + "（不在 children）</option>";
+        }
+        html += '<div class="ds-insp-timer-row' + (badTarget ? " ds-insp-bad" : "") + '">' +
+          '<div class="ds-insp-row"><b>#' + (idx + 1) + "</b>" +
+          '<input data-ds-insp-timer="kind" data-ds-idx="' + idx + '" list="ds-insp-kinds" value="' + esc(kind) +
+          '" spellcheck="false" title="kind（下拉源＝目录 timer_kinds，可自填新 kind）">' +
+          '<button type="button" class="ds-insp-x" data-ds-insp-btn="timer-del" data-ds-idx="' + idx +
+          '" title="删除该条">✕</button></div>' +
+          '<div class="ds-insp-row">' +
+          '<label class="ds-insp-mini">interval<input type="number" step="any" min="0.0001" data-ds-insp-timer="interval" data-ds-idx="' + idx +
+          '" value="' + esc(String(interval)) + '" title="引擎时间单位（秒）"></label>' +
+          '<label class="ds-insp-mini">end_time<input type="number" step="any" data-ds-insp-timer="end_time" data-ds-idx="' + idx +
+          '" value="' + esc(String(endTime)) + '" placeholder="空＝无限期"></label>' +
+          '<label class="ds-insp-mini">child<select data-ds-insp-timer="child" data-ds-idx="' + idx + '">' +
+          childOptions + "</select></label></div>";
+        if (badTarget) {
+          html += '<div class="ds-insp-bad-txt">派发目标「' + esc(child || "（本体）") +
+            "」不在 children：折叠态到时路由失败（child_table 缺）、展开态不注册（_expand_body 静默跳过）。</div>";
+        }
+        html += "</div>";
+      });
+      if (!timers.length) html += '<div class="ds-insp-hint">（无定时声明）</div>';
+      html += '<div class="ds-insp-row"><input data-ds-insp-timer="new-kind" list="ds-insp-kinds" placeholder="新 kind（如 score.tick）" spellcheck="false">' +
+        '<button type="button" class="ds-insp-x" data-ds-insp-btn="timer-add" title="新增定时声明（interval 1.0）">＋</button></div>';
+    }
+    // 子体拆分预览（只读）：折叠态＝父体名下代理 <child>::<kind>；展开态＝按 child 拆 timer_specs
+    if (isComposite && timers.length) {
+      html += '<div class="ds-insp-sub">子体拆分预览（只读）</div>';
+      const node = (dsl.design && dsl.design.nodes && dsl.design.nodes[id]) || null;
+      const folded = dsCardFold(body, node); // 当前设计折叠态（design.nodes[id].fold 优先）
+      timers.forEach(function (spec) {
+        spec = (spec && typeof spec === "object") ? spec : {};
+        const kind = String(spec.kind || "");
+        const childId = String(spec.child || spec.body_id || id); // graph.py/sdk 派发目标口径
+        const inKids = kids.indexOf(childId) >= 0;
+        html += '<div class="ds-insp-ro"><b>' + esc(kind) + "</b> → " + esc(childId) + "：" +
+          "折叠态＝父体名下代理 kind " + esc(childId + "::" + kind) + "；" +
+          (inKids ? "展开态＝拆至子体 timer_specs（" + esc(childId) + "）"
+            : "展开态＝不注册（目标不在 child_table）") +
+          "（当前态：" + (folded ? "折叠" : "展开") + "）</div>";
+      });
+    }
+    // next_trigger 只读（/api/telemetry 异步拉取；拿不到回落任务 11 提示，不造运行时数据）
+    html += '<div class="ds-insp-sub">next_trigger（只读 · /api/telemetry）</div>';
+    html += '<div class="ds-insp-ro" data-ds-insp-nexttrig data-ds-id="' + esc(id) + '">读取中…</div>';
+    return html;
+  }
+
+  // 体后代 id 集（含自身）：next_trigger 匹配 /api/telemetry 注册体（折叠＝父体代理、展开＝子体直挂）
+  function dsInspSelfAndKidsIds(body) {
+    const ids = [String((body && body.id) || "")];
+    const walk = function (nodes) {
+      (nodes || []).forEach(function (node) {
+        if (!node) return;
+        ids.push(String(node.id));
+        if (node.children) walk(node.children);
+      });
+    };
+    walk((body && body.children) || []);
+    return ids;
+  }
+
+  // next_trigger 只读拉取（timer 页）：读 /api/telemetry 既有结构（run.py telemetry 的
+  // timers={now,entries,log}）——按体（自身＋后代）匹配 entries，展示 kind/next/最近
+  // publish 日志时刻；无匹配/请求失败/渲染已翻页 → 过期丢弃或回落「应用后于底部定时器
+  // 堆页签查看（任务 11）」；不轮询、不造运行时数据
+  async function dsInspNextTrigger() {
+    const box = document.getElementById("ds-insp-body");
+    const slot = box && box.querySelector("[data-ds-insp-nexttrig]");
+    if (!slot) return;
+    const dsl = OPS.designDsl;
+    const hit = (dsl && DS.sel.size === 1) ? dsInspFindBody(dsl, Array.from(DS.sel)[0]) : null;
+    if (!hit) return;
+    const ids = dsInspSelfAndKidsIds(hit.body);
+    const token = (DS_INSP.trigSeq = DS_INSP.trigSeq + 1);
+    try {
+      const tel = await getJSON("/api/telemetry");
+      if (token !== DS_INSP.trigSeq || !slot.isConnected) return; // 渲染已翻页/换体：丢弃过期响应
+      const timers = (tel && tel.timers && typeof tel.timers === "object") ? tel.timers : {};
+      const entries = Array.isArray(timers.entries) ? timers.entries : [];
+      const logs = Array.isArray(timers.log) ? timers.log : [];
+      const now = num(timers.now, num(tel && tel.now, 0));
+      const rows = entries.filter(function (entry) {
+        return entry && ids.indexOf(String(entry.body)) >= 0;
+      });
+      if (!rows.length) {
+        slot.textContent = "—（运行态无该体（含子体）定时注册；应用后于底部定时器堆页签查看，任务 11）";
+        return;
+      }
+      slot.innerHTML = rows.map(function (entry) {
+        const bodyId = String(entry.body);
+        const kind = String(entry.kind || "");
+        let last = null;
+        for (let i = logs.length - 1; i >= 0; i -= 1) { // 最近一次 publish（到时触发）日志时刻
+          const item = logs[i];
+          if (item && String(item.action) === "publish" && String(item.body_id) === bodyId &&
+              String(item.kind) === kind) {
+            last = num(item.ts, 0);
+            break;
+          }
+        }
+        return "<i>" + esc(bodyId) + " :: " + esc(kind) + " → next " + num(entry.next, 0).toFixed(3) +
+          "（now " + now.toFixed(3) + "）" + (last === null ? "" : " · 最近触发 " + last.toFixed(3)) + "</i>";
+      }).join("");
+    } catch (err) {
+      if (token === DS_INSP.trigSeq && slot.isConnected) {
+        slot.textContent = "—（telemetry 不可用：" + err.message + "；应用后于底部定时器堆页签查看，任务 11）";
+      }
+    }
+  }
+
+  // State 页 local_state 默认值提交（change）：JSON 解析优先、失败回落字符串并在提示区
+  // 标注（@@ 前缀＝新增行输入，不随 change 提交——「＋」按钮统一提交）
+  function dsInspLsCommit(input, dsl) {
+    const key = String(input.dataset.dsInspLs || "");
+    if (key.indexOf("@@") === 0) return;
+    if (DS.sel.size !== 1) return;
+    const hit = dsInspFindBody(dsl, Array.from(DS.sel)[0]);
+    const body = hit && hit.body;
+    const local = (body && body.local_state && typeof body.local_state === "object" &&
+      !Array.isArray(body.local_state)) ? body.local_state : null;
+    if (!local || !Object.prototype.hasOwnProperty.call(local, key)) return;
+    let value;
+    try {
+      value = JSON.parse(String(input.value));
+    } catch (err) {
+      value = String(input.value); // 解析失败回落字符串（提示区标注）
+      designMsg("local_state." + key + " 值非 JSON，已按字符串写入");
+    }
+    dsPushUndo("local_state 值 " + key); // 任务 10b：local_state 默认值变更前压撤销栈
+    local[key] = value;
+    dsRefreshAll();
+    dsValidate();
+  }
+
+  // State 页 local_state 新增键（「＋」读新增行两输入：键名＋默认值）
+  function dsInspLsAdd(dsl, hit) {
+    const body = hit.body;
+    const box = document.getElementById("ds-insp-body");
+    const nameInput = box && box.querySelector('[data-ds-insp-ls="@@new-key"]');
+    const valueInput = box && box.querySelector('[data-ds-insp-ls="@@new-value"]');
+    const key = nameInput ? String(nameInput.value || "").trim() : "";
+    if (!key) return dsInspError("新键名不能为空");
+    const local = (body.local_state && typeof body.local_state === "object" &&
+      !Array.isArray(body.local_state)) ? body.local_state : {};
+    if (Object.prototype.hasOwnProperty.call(local, key)) return dsInspError("local_state 键已存在：" + key);
+    let value = "";
+    const raw = valueInput ? String(valueInput.value || "") : "";
+    if (raw) {
+      try {
+        value = JSON.parse(raw);
+      } catch (err) {
+        value = raw; // 解析失败回落字符串（提示区标注）
+        designMsg("local_state." + key + " 默认值非 JSON，已按字符串写入");
+      }
+    }
+    dsPushUndo("local_state 增 " + key); // 任务 10b：local_state 增键前压撤销栈
+    body.local_state = local;
+    local[key] = value;
+    dsRefreshAll();
+    dsValidate();
+    designMsg("已增 local_state 键：" + key);
+  }
+
+  // State 页 local_state 删键（行✕）
+  function dsInspLsDel(dsl, hit, btn) {
+    const key = String(btn.dataset.dsKey || "");
+    const body = hit.body;
+    const local = (body.local_state && typeof body.local_state === "object" &&
+      !Array.isArray(body.local_state)) ? body.local_state : null;
+    if (!local || !Object.prototype.hasOwnProperty.call(local, key)) return;
+    dsPushUndo("local_state 删 " + key); // 任务 10b：local_state 删键前压撤销栈
+    delete local[key];
+    dsRefreshAll();
+    dsValidate();
+    designMsg("已删 local_state 键：" + key);
+  }
+
+  // io 页流引用新增（「＋」读同行输入；datalist＝既有流名，允许新名——新名无契约进缺契约草稿组）
+  function dsInspRefAdd(dsl, hit, btn) {
+    const side = String(btn.dataset.dsSide || "") === "produce" ? "produce" : "subscribe";
+    const body = hit.body;
+    const box = document.getElementById("ds-insp-body");
+    const input = box && box.querySelector('[data-ds-insp-ref="' + side + '"]');
+    const name = input ? String(input.value || "").trim() : "";
+    if (!name) return dsInspError("流名不能为空");
+    const list = ((body[side]) || []).map(String);
+    if (list.indexOf(name) >= 0) return dsInspError((side === "produce" ? "产出" : "订阅") + "已引用该流：" + name);
+    dsPushUndo("新增" + (side === "produce" ? "产出" : "订阅") + " " + name); // 任务 10b：流引用新增前压撤销栈
+    body[side] = list.concat([name]);
+    dsRefreshAll();
+    dsValidate();
+    designMsg("已写 " + String(body.id) + "." + side + "：" + name);
+  }
+
+  // io 页流引用删除（行✕）
+  function dsInspRefDel(dsl, hit, btn) {
+    const side = String(btn.dataset.dsSide || "") === "produce" ? "produce" : "subscribe";
+    const name = String(btn.dataset.dsKey || "");
+    const body = hit.body;
+    const list = ((body[side]) || []).map(String);
+    if (list.indexOf(name) < 0) return;
+    dsPushUndo("移除" + (side === "produce" ? "产出" : "订阅") + " " + name); // 任务 10b：流引用删除前压撤销栈
+    body[side] = list.filter(function (item) { return item !== name; });
+    dsRefreshAll();
+    dsValidate();
+    designMsg("已移除 " + String(body.id) + "." + side + "：" + name);
+  }
+
+  // io 页背压参数提交（change）：buffer（Bounded/Latest）/capacity（正整数）写 dsl.streams
+  // 契约（契约影响全部引用方）；解析失败不写回＋红字
+  function dsInspContractCommit(input, dsl) {
+    const field = String(input.dataset.dsInspContract || "");
+    const name = String(input.dataset.dsKey || "");
+    const spec = (Array.isArray(dsl.streams) ? dsl.streams : []).find(function (item) {
+      return item && typeof item === "object" && String(item.name) === name;
+    });
+    if (!spec) return dsInspError("流契约不存在：" + name);
+    if (field === "buffer") {
+      const value = String(input.value) === "Latest" ? "Latest" : "Bounded";
+      if (String(spec.buffer) === value) return;
+      dsPushUndo("缓冲 " + name); // 任务 10b：stream.buffer 变更前压撤销栈
+      spec.buffer = value;
+    } else if (field === "capacity") {
+      const parsed = parseInt(String(input.value), 10);
+      if (!isFinite(parsed) || parsed < 1) {
+        return dsInspError("capacity 必须为正整数（当前 " + String(input.value) + "，未写回）");
+      }
+      if (num(spec.capacity, 64) === parsed) return;
+      dsPushUndo("容量 " + name); // 任务 10b：stream.capacity 变更前压撤销栈
+      spec.capacity = parsed;
+    } else {
+      return;
+    }
+    dsRefreshAll();
+    dsValidate();
+    designMsg("流契约已更新：" + name + "（契约影响全部引用方）");
+  }
+
+  // io 页缺契约一键草稿（subject/FIFO/Bounded/Snapshot/64——与任务 8 拖线/右键新建流同字段）
+  function dsInspStreamDraft(dsl, btn) {
+    const name = String(btn.dataset.dsKey || "");
+    if (!name) return;
+    if ((Array.isArray(dsl.streams) ? dsl.streams : []).some(function (spec) {
+      return spec && String(spec.name) === name;
+    })) {
+      return dsInspError("流契约已存在：" + name);
+    }
+    dsPushUndo("补流契约 " + name); // 任务 10b：缺契约草稿创建前压撤销栈
+    if (!Array.isArray(dsl.streams)) dsl.streams = [];
+    dsl.streams.push({
+      name: name,
+      schema: [],
+      key: "subject",
+      order: "FIFO",
+      buffer: "Bounded",
+      semantics: "Snapshot",
+      capacity: 64,
+    });
+    dsRefreshAll();
+    dsValidate();
+    designMsg("流契约草稿已补：" + name + "（subject/FIFO/Bounded/Snapshot/64）");
+  }
+
+  // timer 页条目字段提交（change）：kind（非空）/interval（正数·引擎时间秒）/end_time
+  // （空＝None 无限期）/child（children 选项，空＝派发本体）；解析失败不写回＋红字
+  function dsInspTimerCommit(input, dsl) {
+    const field = String(input.dataset.dsInspTimer || "");
+    if (field.indexOf("new-") === 0) return; // 新增行输入不随 change 提交（「＋」按钮统一提交）
+    const idx = parseInt(String(input.dataset.dsIdx), 10);
+    if (DS.sel.size !== 1) return;
+    const hit = dsInspFindBody(dsl, Array.from(DS.sel)[0]);
+    const body = hit && hit.body;
+    const timers = (body && Array.isArray(body.timers)) ? body.timers : null;
+    if (!timers || !isFinite(idx) || idx < 0 || idx >= timers.length) return;
+    const spec = timers[idx];
+    if (!spec || typeof spec !== "object") return;
+    if (field === "kind") {
+      const kind = String(input.value || "").trim();
+      if (!kind) return dsInspError("定时 kind 不能为空（未写回）");
+      if (String(spec.kind || "") === kind) return;
+      dsPushUndo("定时 kind " + kind); // 任务 10b：timers.kind 变更前压撤销栈
+      spec.kind = kind;
+    } else if (field === "interval") {
+      const parsed = parseFloat(String(input.value));
+      if (!isFinite(parsed) || parsed <= 0) {
+        return dsInspError("interval 必须为正数（引擎时间单位秒；未写回）");
+      }
+      if (num(spec.interval, 1.0) === parsed) return;
+      dsPushUndo("定时周期 " + String(body.id)); // 任务 10b：timers.interval 变更前压撤销栈
+      spec.interval = parsed;
+    } else if (field === "end_time") {
+      const raw = String(input.value || "").trim();
+      let value = null;
+      if (raw) {
+        const parsed = parseFloat(raw);
+        if (!isFinite(parsed)) return dsInspError("end_time 必须为数字或留空（未写回）");
+        value = parsed;
+      }
+      const current = (spec.end_time === undefined || spec.end_time === null) ? null : num(spec.end_time, 0);
+      if (current === value) return;
+      dsPushUndo("定时 end_time " + String(body.id)); // 任务 10b：timers.end_time 变更前压撤销栈
+      spec.end_time = value;
+    } else if (field === "child") {
+      const value = String(input.value || "");
+      const effective = spec.child !== undefined ? String(spec.child)
+        : (spec.body_id !== undefined ? String(spec.body_id) : "");
+      if (effective === value) return;
+      dsPushUndo("定时派发 " + String(body.id)); // 任务 10b：timers.child 变更前压撤销栈
+      if (value) spec.child = value;
+      else delete spec.child; // 空＝派发本体（graph.py 口径 child||body_id||体id）
+      delete spec.body_id; // 旧别名键归一：以 child 单键为准
+    } else {
+      return;
+    }
+    dsRefreshAll();
+    dsValidate();
+    designMsg("timers 已更新：" + String(body.id));
+  }
+
+  // timer 页新增条目（「＋」读新增行 kind；interval 缺省 1.0＝graph.py 口径、child 缺省第一子体）
+  function dsInspTimerAdd(dsl, hit) {
+    const body = hit.body;
+    const box = document.getElementById("ds-insp-body");
+    const input = box && box.querySelector('[data-ds-insp-timer="new-kind"]');
+    const kind = input ? String(input.value || "").trim() : "";
+    if (!kind) return dsInspError("定时 kind 不能为空（下拉选目录 timer_kinds 或自填）");
+    const timers = Array.isArray(body.timers) ? body.timers : [];
+    const kid = (((body.children) || []).map(function (c) { return c ? String(c.id) : ""; })
+      .filter(Boolean))[0] || "";
+    dsPushUndo("增定时 " + kind); // 任务 10b：timers 增条目前压撤销栈
+    const spec = { kind: kind, interval: 1.0 };
+    if (kid) spec.child = kid;
+    timers.push(spec);
+    body.timers = timers;
+    dsRefreshAll();
+    dsValidate();
+    designMsg("已增定时声明：" + kind + "（interval 1.0" + (kid ? " · child " + kid : "") + "）");
+  }
+
+  // timer 页删除条目（行✕）
+  function dsInspTimerDel(dsl, hit, btn) {
+    const body = hit.body;
+    const idx = parseInt(String(btn.dataset.dsIdx), 10);
+    const timers = Array.isArray(body.timers) ? body.timers : null;
+    if (!timers || !isFinite(idx) || idx < 0 || idx >= timers.length) return;
+    dsPushUndo("删定时 " + String(body.id) + "#" + (idx + 1)); // 任务 10b：timers 删条目前压撤销栈
+    timers.splice(idx, 1);
+    if (!timers.length) delete body.timers; // 空列表不落键（T4 纯组织检查按真值判断）
+    dsRefreshAll();
+    dsValidate();
+    designMsg("已删定时条目 #" + (idx + 1));
+  }
+
+  /* ---------- v2.0 任务 10c：折叠/版本/快照页（fold 页签单选填充）——
+       折叠展开（与画布双击/身份页同键 design.nodes[id].fold、同链 dsInspFoldToggle）；
+       提升复合体（顶层简单体 → 包一层 composite：id=<体id>.grp（dsAllBodyIds 去重）、
+       label 继承原体、role=container、folded=true（折叠容器编译口径，与 clean.hotspot 典范
+       同构；画布展开走视图折叠键）、children=[原体原样（id 不变）]、
+       dispatch 由子体订阅流 schema kinds 自动派生 [{child,kinds}]（未声明流回落流名）、
+       timers 迁为 [{child,kind,
+       interval,end_time?}]、local_state={}；design.nodes 新复合体=原坐标偏移（-20/-40），
+       原体节点保坐标）；降合（composite → 子体逐个升顶层：id/订阅/产出/params 原样、
+       timers 迁回对应子体 timers +=（附叶体编译不注册运行时警示）、dispatch/local_state
+       随复合体移除（前后快照入重构记录留证）、design.nodes 子体=复合体坐标＋级联偏移
+       ＋复合体四键元数据清理、DS.sel 切首个升顶层子体）；双向强制重构记录
+       design.refactors.push({kind,from_dsl,to_dsl,note})（前后快照 JSON 深拷贝；发布时
+       publish_with_refactors 逐条 record_refactor 入账）；版本只读行（发布/回滚操作
+       走顶栏/命令面板打开发布对话框，任务 12）；快照视图（composite=local_state 键值只读清单＋编译产物快照
+       视图见底部面板；简单体=只读提示）；删除检验（复用身份页删除公共函数
+       dsInspDeleteBody 同键分发，删后自动 dsValidate 一行摘要）。提交链统一：确认框 →
+       ensureDesignMeta → from_dsl 深拷贝 → dsPushUndo → 变换 → refactors.push →
+       dsRefreshAll → dsValidate。多选时 dsRenderInspector 走批量占位，不进本页。 ---------- */
+  function dsInspFoldHtml(dsl, hit) {
+    const body = hit.body;
+    const id = String(body.id);
+    const isComposite = String(body.type || "") === "composite";
+    const kids = ((body.children) || []).length;
+    const node = ((((dsl.design || {}).nodes) || {})[id]) || {};
+    const folded = dsCardFold(body, node);
+    let html = '<div class="ds-insp-desc">折叠/版本/快照 · ' + esc(id) +
+      "（" + esc(String(body.type || "—")) + "）</div>";
+    // 折叠展开：与画布双击/身份页同键同链（design.nodes[id].fold；dsCardFold 读体 folded）
+    html += '<div class="ds-insp-field"><label>折叠</label><span class="ds-insp-ops">' +
+      (kids
+        ? '<button type="button" data-ds-insp-btn="fold"' + (folded ? ' class="on"' : "") + ">" +
+          (folded ? "已折叠" : "展开中") + "</button>"
+        : '<span class="ds-insp-ro">—（无子体）</span>') +
+      "</span></div>";
+    // 提升复合体（仅顶层简单体）／降合（仅复合体）：DSL 级 composite 化/子体展开＋强制重构记录
+    if (isComposite) {
+      html += '<div class="ds-insp-field"><label>降合</label><span class="ds-insp-ops">' +
+        '<button type="button" data-ds-insp-btn="demote">降合：子体展开升顶层</button></span></div>';
+      html += '<div class="ds-insp-hint">' + kids + " 个子体展开为顶层统一体（id/订阅/产出/params 原样）；" +
+        "timers 迁回对应子体——叶体 timers 仅计入注册表视图、编译不注册运行时，如需运行时定时请保持复合体；" +
+        "dispatch/local_state 随复合体移除（前后快照入重构记录留证）。</div>";
+    } else if (!hit.parent) {
+      html += '<div class="ds-insp-field"><label>提升</label><span class="ds-insp-ops">' +
+        '<button type="button" data-ds-insp-btn="promote">提升为复合体</button></span></div>';
+      html += '<div class="ds-insp-hint">包一层 composite（' + esc(id) + ".grp）原体降为子体（id 不变）；" +
+        "dispatch 由子体订阅流 schema 自动派生；重构记录入队（发布时入账）。</div>";
+    } else {
+      html += '<div class="ds-insp-field"><label>提升/降合</label>' +
+        '<span class="ds-insp-ro">—（复合子体不支持提升）</span></div>';
+    }
+    // 版本只读行：dsl.version（发布/回滚走顶栏与命令面板打开的发布对话框，任务 12）
+    html += '<div class="ds-insp-field"><label>版本</label><span class="ds-insp-ro">' +
+      esc(String(dsl.version || "—")) + "（只读；发布/回滚走顶栏与命令面板的发布对话框）</span></div>";
+    // 快照视图（只读）：composite=local_state 键值清单；简单体=只读提示
+    html += '<div class="ds-insp-sub">快照视图（只读）</div>';
+    if (isComposite) {
+      const local = (body.local_state && typeof body.local_state === "object" &&
+        !Array.isArray(body.local_state)) ? body.local_state : {};
+      const lsKeys = Object.keys(local);
+      if (!lsKeys.length) {
+        html += '<div class="ds-insp-hint">local_state 为空（内建仅 children/routed/unmatched）。</div>';
+      } else {
+        lsKeys.forEach(function (key) {
+          html += '<div class="ds-insp-ro">' + esc(key) + " = " +
+            esc(dsInspValueText(local[key])) + "</div>";
+        });
+      }
+      html += '<div class="ds-insp-hint">键值只读（编辑走 State Schema 页）；编译产物快照视图见底部面板。</div>';
+    } else {
+      html += '<div class="ds-insp-hint">简单体无 local_state 快照段；编译产物快照视图见底部面板。</div>';
+    }
+    // 删除检验（删后自动 validate）：与身份页删除同键 data-ds-insp-btn="delete"（公共函数 dsInspDeleteBody）
+    html += '<div class="ds-insp-ops"><button type="button" class="ds-insp-danger" ' +
+      'data-ds-insp-btn="delete">删除检验（删后自动校验）</button></div>';
+    return html;
+  }
+
+  // 提升复合体（顶层简单体 → 包一层 composite）：新 composite={id:<体id>.grp（dsAllBodyIds
+  // 去重）、type:"composite"、label 继承原体、role:"container"、folded:true（折叠容器编译
+  // 口径，与 clean.hotspot 典范同构——validate 无 L4 展开警告；画布展开走视图折叠键）、
+  // children:[原体原样（id 不变）]、dispatch:[{child:原体id,kinds:订阅流 schema kinds}]
+  // （由子体 subscribe×dsl.streams schema 自动派生，未声明流回落流名；folded 路由按 kind
+  // 命中，E-PORT-09 可达）、timers:[{child,kind,interval,end_time?}]（原体 timers 迁移，
+  // 迁毕清叶键）、local_state:{}}；design.nodes 新复合体=原坐标偏移（-20/-40）、原体节点
+  // 保坐标；强制重构记录 refactors.push({kind:"promote",from_dsl,to_dsl,note})（前后深拷贝快照）
+  function dsInspPromote(dsl, hit) {
+    const body = hit.body;
+    const id = String(body.id);
+    if (String(body.type || "") === "composite") return dsInspError("复合体不支持二次提升：" + id);
+    if (hit.parent) return dsInspError("提升仅支持顶层简单体（复合子体：" + id + "）");
+    if (!window.confirm("提升统一体「" + String(body.label || id) + "」为复合体？（包一层 composite：" +
+      id + ".grp；原体降为子体；重构记录入队，发布时入账）")) return;
+    ensureDesignMeta(dsl); // 元数据/重构队列缺省补齐（design 可能被手改 JSON 蚕食）
+    const fromDsl = JSON.parse(JSON.stringify(dsl)); // 重构前快照（from_dsl 深拷贝）
+    dsPushUndo("提升 " + id + " 为复合体"); // 任务 10c：变换前压撤销栈（变换整体可回退）
+    const taken = dsAllBodyIds(dsl);
+    let newId = id + ".grp";
+    while (taken.has(newId)) newId += ".grp"; // <体id>.grp 命名去重（撞全体 id 集即追加后缀）
+    const schemaKinds = {}; // 流名 → schema kinds（未声明流回落流名本身）
+    ((dsl.streams) || []).forEach(function (stream) {
+      if (!stream || !stream.name) return;
+      schemaKinds[String(stream.name)] = ((Array.isArray(stream.schema) && stream.schema.length)
+        ? stream.schema : [stream.name]).map(function (kind) { return String(kind); });
+    });
+    const kinds = []; // dispatch kinds＝子体订阅流的 schema kinds（folded 路由按 kind 命中）
+    (((body.subscribe) || []).forEach(function (name) {
+      (schemaKinds[String(name)] || [String(name)]).forEach(function (kind) {
+        if (kinds.indexOf(kind) < 0) kinds.push(kind);
+      });
+    }));
+    const composite = {
+      id: newId,
+      type: "composite",
+      label: String(body.label || id),
+      role: "container",
+      folded: true, // 折叠容器编译口径（与 clean.hotspot 典范同构；画布展开走视图折叠键）
+      children: [body], // 原体节点原样降为子体（id/订阅/产出/params 不变）
+      dispatch: [{ child: id, kinds: kinds }], // 由子体订阅流 schema kinds 自动派生
+      local_state: {},
+    };
+    if (Array.isArray(body.timers) && body.timers.length) {
+      composite.timers = body.timers.map(function (spec) { // 迁为复合体注册：{child,kind,interval,end_time?}
+        const timer = { child: id, kind: String(spec && spec.kind), interval: num(spec && spec.interval, 1.0) };
+        if (spec && spec.end_time !== undefined && spec.end_time !== null) timer.end_time = spec.end_time;
+        return timer;
+      });
+      delete body.timers; // 迁毕清叶键（叶 timers 仅注册表视图，composite 编译才消费）
+    }
+    const at = (dsl.bodies || []).indexOf(body);
+    if (at >= 0) dsl.bodies[at] = composite; // 原位替换（保持 bodies 顺序）
+    else dsl.bodies.push(composite);
+    const node = dsl.design.nodes[id] || { x: 0, y: 0 }; // 原体节点保坐标（ensureDesignMeta 已铺开）
+    dsl.design.nodes[newId] = { x: num(node.x, 0) - 20, y: num(node.y, 0) - 40 }; // 新复合体=原坐标偏移
+    dsl.design.refactors.push({
+      kind: "promote",
+      from_dsl: fromDsl,
+      to_dsl: JSON.parse(JSON.stringify(dsl)), // 重构后快照（to_dsl 深拷贝）
+      note: "提升 " + id + " 为复合体",
+    });
+    DS.sel.delete(id);
+    DS.sel.add(newId); // 选择切至新复合体（检查器/画布跟随）
+    dsRefreshAll();
+    dsValidate(); // 变换后自动校验（一行摘要入状态栏）
+    designMsg("已提升 " + id + " 为复合体：" + newId + "（重构记录入队，发布时入账）");
+  }
+
+  // 降合（composite → 子体逐个升顶层，confirm）：children 原样提升（id/订阅/产出/params 不变）、
+  // timers [{child,kind,interval,end_time?}] 迁回对应子体 timers +=（kind/interval/end_time；
+  // 目标不在 children 的坏目标跳过）、dispatch/local_state 随复合体移除（前后快照入重构记录
+  // 留证）、design.nodes 子体=复合体坐标＋级联偏移（与 ensureDesignMeta 铺开网格同距）、
+  // 复合体 design.nodes/colors/remarks/display_fields 四键清理、嵌套降合外层悬空
+  // dispatch/timers 引用清理、DS.sel 切首个升顶层子体；
+  // 强制重构记录 refactors.push({kind:"demote",from_dsl,to_dsl,note})
+  function dsInspDemote(dsl, hit) {
+    const body = hit.body;
+    const id = String(body.id);
+    if (String(body.type || "") !== "composite") return dsInspError("降合仅支持复合体：" + id);
+    const kids = (body.children) || [];
+    if (!kids.length) return dsInspError("复合体无子体可降合：" + id);
+    const container = (hit.parent && Array.isArray(hit.parent.children))
+      ? hit.parent.children : dsl.bodies; // 顶层 bodies／嵌套复合体 children 同路径原位展开
+    const at = container.indexOf(body);
+    if (at < 0) return dsInspError("降合失败：未在容器内找到复合体 " + id);
+    if (!window.confirm("降合复合体「" + String(body.label || id) + "」？（" + kids.length +
+      " 个子体展开升顶层；timers 迁回子体（叶体仅注册表视图）；dispatch/local_state 移除；重构记录入队）")) return;
+    ensureDesignMeta(dsl); // 元数据/重构队列缺省补齐（design 可能被手改 JSON 蚕食）
+    const fromDsl = JSON.parse(JSON.stringify(dsl)); // 重构前快照（from_dsl 深拷贝）
+    dsPushUndo("降合 " + id + "，展开 " + kids.length + " 子体"); // 任务 10c：变换前压撤销栈
+    const node = dsl.design.nodes[id] || {};
+    const baseX = num(node.x, 0);
+    const baseY = num(node.y, 0);
+    const timers = Array.isArray(body.timers) ? body.timers : [];
+    let migrated = 0;
+    kids.forEach(function (kid) { // timers 迁回对应子体：{child,kind,interval,end_time?} → 子体 timers +=
+      if (!kid || typeof kid !== "object") return;
+      const kidId = String(kid.id || "");
+      if (!kidId) return;
+      timers.forEach(function (spec) {
+        if (!spec || typeof spec !== "object") return;
+        const target = String(spec.child || spec.body_id || ""); // 迁移目标（坏目标＝不在 children：跳过）
+        if (target !== kidId) return;
+        const list = Array.isArray(kid.timers) ? kid.timers : [];
+        const timer = { kind: String(spec.kind), interval: num(spec.interval, 1.0) };
+        if (spec.end_time !== undefined && spec.end_time !== null) timer.end_time = spec.end_time;
+        list.push(timer);
+        kid.timers = list;
+        migrated += 1;
+      });
+    });
+    const promoted = kids.slice(); // 升顶层子体清单（原节点原样：id/订阅/产出/params 不变）
+    container.splice.apply(container, [at, 1].concat(promoted)); // 原位展开（保持顺序）
+    if (hit.parent && Array.isArray(hit.parent.dispatch)) {
+      hit.parent.dispatch = hit.parent.dispatch.filter(function (rule) { // 嵌套降合：外层悬空引用清理
+        return !(rule && String(rule.child) === id);
+      });
+    }
+    if (hit.parent && Array.isArray(hit.parent.timers)) {
+      hit.parent.timers = hit.parent.timers.filter(function (spec) { // 嵌套降合：外层定时悬空引用清理
+        return !(spec && String(spec.child || spec.body_id || "") === id);
+      });
+    }
+    promoted.forEach(function (kid, i) {
+      const kidId = String((kid && kid.id) || "");
+      if (!kidId) return;
+      dsl.design.nodes[kidId] = { // 子体=复合体坐标＋级联偏移（与 ensureDesignMeta 铺开网格同距）
+        x: baseX + Math.floor(i / 4) * 260,
+        y: baseY + (i % 4) * 120,
+      };
+    });
+    ["nodes", "colors", "remarks", "display_fields"].forEach(function (key) { // 复合体四键元数据清理
+      if (dsl.design[key] && typeof dsl.design[key] === "object") delete dsl.design[key][id];
+    });
+    dsl.design.refactors.push({
+      kind: "demote",
+      from_dsl: fromDsl,
+      to_dsl: JSON.parse(JSON.stringify(dsl)), // 重构后快照（to_dsl 深拷贝）
+      note: "降合 " + id + "，展开 " + promoted.length + " 子体",
+    });
+    DS.sel.delete(id);
+    if (promoted.length && promoted[0] && promoted[0].id) {
+      DS.sel.add(String(promoted[0].id)); // 选择切至首个升顶层子体
+    }
+    dsRefreshAll();
+    dsValidate(); // 变换后自动校验（一行摘要入状态栏）
+    const skipped = timers.length - migrated;
+    designMsg("已降合 " + id + "：" + promoted.length + " 子体升顶层" +
+      (timers.length
+        ? "（timers 迁回 " + migrated + " 条" + (skipped ? "、坏目标跳过 " + skipped + " 条" : "") +
+          "；叶体仅注册表视图，编译不注册运行时）"
+        : "") +
+      "（重构记录入队，发布时入账）");
+  }
+
+  // id 重命名：全图引用同步——bodies/children id、composite dispatch[].child、
+  // design.nodes/colors/remarks/display_fields 元数据键、DS.sel 选择集；重名/空白红字拒绝
+  function dsInspRename(dsl, hit, input) {
+    const fromId = String(hit.body.id);
+    const toId = String(input.value || "").trim();
+    if (!toId) return dsInspError("id 不能为空（原名 " + fromId + "）");
+    if (toId === fromId) return;
+    if (/\s/.test(toId)) return dsInspError("id 不能含空白字符：" + toId);
+    if (dsAllBodyIds(dsl).has(toId)) return dsInspError("id 已存在：" + toId);
+    ensureDesignMeta(dsl); // 元数据键同步前补缺省（design 可能被手改 JSON 蚕食）
+    dsPushUndo("重命名 " + fromId + " → " + toId); // 任务 10a：重命名前压撤销栈（引用同步整体可回退）
+    const walkIds = function (nodes) {
+      (nodes || []).forEach(function (node) {
+        if (node && String(node.id) === fromId) node.id = toId; // 顶层与复合子体 id
+        if (node && node.children) walkIds(node.children);
+      });
+    };
+    walkIds(dsl.bodies);
+    const walkDispatch = function (nodes) {
+      (nodes || []).forEach(function (node) {
+        if (node && Array.isArray(node.dispatch)) {
+          node.dispatch.forEach(function (rule) {
+            if (rule && String(rule.child) === fromId) rule.child = toId; // 转发规则引用同步
+          });
+        }
+        if (node && node.children) walkDispatch(node.children);
+      });
+    };
+    walkDispatch(dsl.bodies);
+    ["nodes", "colors", "remarks", "display_fields"].forEach(function (key) { // 元数据键同步
+      const bag = dsl.design[key];
+      if (bag && typeof bag === "object" && Object.prototype.hasOwnProperty.call(bag, fromId)) {
+        bag[toId] = bag[fromId];
+        delete bag[fromId];
+      }
+    });
+    if (DS.sel.has(fromId)) { // 选择集跟随（重命名后检查器保持选中态）
+      DS.sel.delete(fromId);
+      DS.sel.add(toId);
+    }
+    dsRefreshAll();
+    dsValidate();
+    designMsg("已重命名 " + fromId + " → " + toId + "（引用与元数据键已同步）");
+  }
+
+  // 折叠开关（身份页按钮）：design.nodes[id].fold 翻转写回（与画布双击折叠同键）
+  function dsInspFoldToggle(dsl, hit) {
+    const id = String(hit.body.id);
+    ensureDesignMeta(dsl);
+    const node = dsl.design.nodes[id] || (dsl.design.nodes[id] = { x: 0, y: 0 });
+    dsPushUndo("折叠切换 " + id); // 任务 10a：折叠态变更前压撤销栈
+    node.fold = !dsCardFold(hit.body, node);
+    dsRefreshAll();
+  }
+
+  // 删除统一体公共函数（身份页删除/任务 10c 折叠页删除检验共用，confirm）：顶层/复合
+  // children 摘除＋草稿前缀产出流无引用级联清契约（任务 8 保守规则）＋元数据键清理＋
+  // 选择集退出 → 刷新＋自动校验（一行摘要入状态栏）
+  function dsInspDeleteBody(dsl, hit) {
+    const body = hit.body;
+    const id = String(body.id);
+    if (!window.confirm("删除统一体「" + String(body.label || id) + "」？其草稿流契约将按无引用规则级联清理。")) return;
+    ensureDesignMeta(dsl); // 元数据键清理前补缺省（design 可能被手改 JSON 蚕食）
+    dsPushUndo("删除统一体 " + id); // 任务 10a：删除前压撤销栈（含引用清理整体可回退）
+    if (hit.parent && Array.isArray(hit.parent.children)) {
+      hit.parent.children = hit.parent.children.filter(function (kid) {
+        return !(kid && String(kid.id) === id);
+      });
+    } else {
+      dsl.bodies = (dsl.bodies || []).filter(function (node) {
+        return !(node && String(node.id) === id);
+      });
+    }
+    ((body.produce) || []).forEach(function (name) { // 草稿前缀产出流：无订阅/产出引用级联清契约
+      const stream = String(name);
+      if (stream.indexOf(DS_DRAFT) !== 0) return;
+      const stillUsed = (dsl.bodies || []).some(function (node) {
+        return node && ((((node.subscribe) || []).indexOf(stream) >= 0) ||
+          (((node.produce) || []).indexOf(stream) >= 0));
+      });
+      if (stillUsed) return;
+      dsl.streams = (dsl.streams || []).filter(function (spec) {
+        return !(spec && String(spec.name) === stream);
+      });
+    });
+    ["nodes", "colors", "remarks", "display_fields"].forEach(function (key) { // 元数据键清理
+      if (dsl.design[key] && typeof dsl.design[key] === "object") delete dsl.design[key][id];
+    });
+    DS.sel.delete(id);
+    DS.linkSel = null;
+    dsRefreshAll();
+    dsValidate();
+    designMsg("已删除统一体 " + id + "（元数据与草稿流引用已清理）");
+  }
+
+  // 参数提交（change 冒泡委托）：按当前值形状解析——布尔=勾选态、数字=parseFloat、
+  // 数组/对象=JSON.parse、其余=字符串 → dsPushUndo → body.params[key] → 刷新＋自动校验
+  function dsInspParamCommit(input, body) {
+    const key = String(input.dataset.dsInspParam);
+    const current = (body.params || {})[key];
+    let value = input.type === "checkbox" ? input.checked : input.value;
+    if (typeof current === "number" && input.type !== "checkbox") {
+      const parsed = parseFloat(String(value));
+      if (isNaN(parsed)) return dsInspError("参数 " + key + " 需要数字（当前值 " + String(current) + "）");
+      value = parsed;
+    } else if (Array.isArray(current) || (current && typeof current === "object")) {
+      try {
+        value = JSON.parse(String(value));
+      } catch (err) {
+        return dsInspError("参数 " + key + " JSON 解析失败：" + err.message);
+      }
+    } else if (current === undefined) {
+      try {
+        value = JSON.parse(String(value)); // 目录默认形状未知的新键：先按 JSON，失败回落字符串
+      } catch (err) {
+        value = String(value);
+      }
+    } else {
+      value = String(value);
+    }
+    dsPushUndo("参数 " + key); // 任务 10a：参数变更前压撤销栈
+    if (!body.params || typeof body.params !== "object") body.params = {};
+    body.params[key] = value;
+    dsRefreshAll();
+    dsValidate();
+    designMsg("参数已写入 " + String(body.id) + ".params." + key);
+  }
+
+  // 表达式试算（fn 页「试算」）：POST /api/designer/expression {expr, sample:{}}（本页空样本；
+  // 完整控制台见底部·表达式页签）→ 结果/错误内联回显（{ok,value}/{ok,error}）
+  async function dsInspEvalExpr(btn) {
+    const key = String(btn.dataset.dsKey || "");
+    const box = document.getElementById("ds-insp-body");
+    const input = box && box.querySelector('[data-ds-insp-param="' + key + '"]');
+    const out = box && box.querySelector('[data-ds-eval-out="' + key + '"]');
+    if (!input || !out) return;
+    const expr = String(input.value || "").trim();
+    if (!expr) {
+      out.classList.add("bad");
+      out.textContent = "先填写表达式再试算";
+      return;
+    }
+    out.classList.remove("bad");
+    out.textContent = "试算中…";
+    try {
+      const res = await postJSON("/api/designer/expression", { expr: expr, sample: {} });
+      if (res && res.ok) {
+        out.textContent = "= " + JSON.stringify(res.value);
+      } else {
+        out.classList.add("bad");
+        out.textContent = "✕ " + String((res && res.error) || "求值失败");
+      }
+    } catch (err) {
+      out.classList.add("bad");
+      out.textContent = "✕ " + err.message;
+    }
+  }
+
+  // 检查器字段提交（change 冒泡委托）：graph-name/graph-version（项目级，与顶栏显示同步）、
+  // id/label/color/remarks（身份页）——每字段一次 dsPushUndo；id 走 dsInspRename 引用同步链
+  function dsInspFieldCommit(input) {
+    const field = String(input.dataset.dsInspField || "");
+    dsSyncFromText(); // 文本框手改优先（检查器编辑以最新文本为准）
+    const dsl = OPS.designDsl;
+    if (!dsl || typeof dsl !== "object") return;
+    if (field === "graph-name" || field === "graph-version") {
+      const value = String(input.value || "").trim();
+      dsPushUndo(field === "graph-name" ? "图名" : "版本"); // 任务 10a：项目级字段变更前压撤销栈
+      if (field === "graph-name") {
+        dsl.name = value || "未命名设计";
+        const el = document.getElementById("ds-graph-name");
+        if (el) el.textContent = String(dsl.name);
+      } else {
+        dsl.version = value || "1";
+        const el = document.getElementById("ds-graph-version");
+        if (el) el.textContent = String(dsl.version);
+      }
+      dsRefreshAll();
+      return;
+    }
+    if (DS.sel.size !== 1) return;
+    const hit = dsInspFindBody(dsl, Array.from(DS.sel)[0]);
+    if (!hit) return;
+    const body = hit.body;
+    const id = String(body.id);
+    if (field === "id") return dsInspRename(dsl, hit, input);
+    if (field === "display") { // 任务 10b：State 页展示字段复选（design.display_fields[id]）
+      const key = String(input.dataset.dsKey || "");
+      ensureDesignMeta(dsl);
+      const list = Array.isArray(dsl.design.display_fields[id]) ? dsl.design.display_fields[id].map(String) : [];
+      let next = list.slice();
+      if (input.checked) {
+        if (next.indexOf(key) < 0) next.push(key);
+      } else {
+        next = next.filter(function (item) { return item !== key; });
+      }
+      if (next.join("\u0000") === list.join("\u0000")) return; // 勾选态未变不压栈
+      dsPushUndo("展示字段 " + id); // 任务 10b：design.display_fields 变更前压撤销栈
+      if (next.length) dsl.design.display_fields[id] = next;
+      else delete dsl.design.display_fields[id]; // 空列表回落既有 State 摘要逻辑
+      dsRefreshAll();
+      return;
+    }
+    if (field === "label") {
+      dsPushUndo("名称 " + id); // 任务 10a：label 变更前压撤销栈
+      body.label = String(input.value || "").trim();
+      dsRefreshAll();
+      return;
+    }
+    if (field === "color") {
+      ensureDesignMeta(dsl);
+      dsPushUndo("颜色 " + id); // 任务 10a：design.colors[id] 变更前压撤销栈
+      dsl.design.colors[id] = dsInspHex(input.value) || input.value; // color 输入恒 #rrggbb
+      dsRefreshAll();
+      return;
+    }
+    if (field === "remarks") {
+      ensureDesignMeta(dsl);
+      dsPushUndo("备注 " + id); // 任务 10a：design.remarks[id] 变更前压撤销栈
+      dsl.design.remarks[id] = String(input.value || "");
+      dsRefreshAll();
+    }
+  }
+
+  /* ---------- v2.0 任务 10d：多选批量面板＋命令面板（Ctrl/Cmd+K）——纯事件驱动，
+       无新增动画循环（rAF 调用仍恰 2 处） ---------- */
+
+  // 批量作用域：顶层选中体集合（DS.sel 可能含嵌套子体 id——批量操作仅作用顶层，子体跳过）
+  function dsBatchTops(dsl) {
+    if (!dsl || typeof dsl !== "object") return [];
+    const ids = new Set(Array.from(DS.sel).map(String));
+    const tops = [];
+    (dsl.bodies || []).forEach(function (body) {
+      const id = String((body && body.id) || "");
+      if (id && ids.has(id)) tops.push({ id: id, body: body });
+    });
+    return tops;
+  }
+
+  // 多选批量面板（DS.sel ≥2）：标题「已选 N 体」（顶层计数）＋「含 M 子体」（嵌套子体另计）；
+  // 批量操作仅作用顶层选中体（嵌套子体跳过「仅顶层」注记）；动作计数写 DS_INSP.batchMsg
+  // 反馈行（重绘保留：输入值预读回填，换选择集清空）
+  function dsInspBatchHtml(dsl) {
+    const sig = Array.from(DS.sel).sort().join("|"); // 选择集签名：换组清上一条批量反馈
+    if (sig !== DS_INSP.batchSig) {
+      DS_INSP.batchSig = sig;
+      DS_INSP.batchMsg = "";
+    }
+    const tops = dsBatchTops(dsl);
+    const kids = Math.max(0, DS.sel.size - tops.length); // 嵌套子体另计
+    let html = '<div class="ds-insp-desc">批量编辑 · 已选 ' + tops.length + " 体" +
+      (kids ? " · 含 " + kids + " 子体" : "") + "</div>";
+    html += '<div class="ds-insp-hint">仅顶层：批量操作作用于顶层选中体' +
+      (kids ? "，嵌套子体跳过（" + kids + " 个）" : "") + "。</div>";
+    if (DS_INSP.batchMsg) html += '<div class="ds-insp-field"><label>反馈</label>' +
+      '<span class="ds-insp-ro">' + esc(DS_INSP.batchMsg) + "</span></div>";
+    if (!dsl || typeof dsl !== "object") {
+      return html + '<div class="ds-insp-hint">尚未载入设计：进入设计模式自动载入当前图。</div>';
+    }
+    if (!tops.length) return html + '<div class="ds-insp-hint">选中项均非顶层统一体。</div>';
+    const prevKey = document.getElementById("ds-batch-param-key");
+    const keyNow = prevKey ? String(prevKey.value || "") : "";
+    const prevVal = document.getElementById("ds-batch-param-value");
+    const valNow = prevVal ? String(prevVal.value || "") : "";
+    const prevStream = document.getElementById("ds-batch-stream-name");
+    const streamNow = prevStream ? String(prevStream.value || "") : "";
+    // 批量参数：键下拉＝各体（目录默认键 ∪ 体已有键）交集（空交集提示）＋值输入＋应用到 N 体
+    const keySets = tops.map(function (item) {
+      const meta = (DS_LIB.typeMap && DS_LIB.typeMap[String(item.body.type || "")]) || null;
+      const keys = Object.keys((meta && meta.params && typeof meta.params === "object") ? meta.params : {});
+      Object.keys((item.body.params && typeof item.body.params === "object") ? item.body.params : {})
+        .forEach(function (key) {
+          if (keys.indexOf(key) < 0) keys.push(key); // 体上已有而目录没有的键随后列
+        });
+      return keys;
+    });
+    const shared = (keySets[0] || []).filter(function (key) { // 逐体交集
+      return keySets.every(function (keys) { return keys.indexOf(key) >= 0; });
+    });
+    html += '<div class="ds-insp-sub">批量参数</div>';
+    if (shared.length) {
+      html += '<div class="ds-insp-row"><b>参数键</b><select id="ds-batch-param-key">' +
+        shared.map(function (key) {
+          return '<option value="' + esc(key) + '"' + (key === keyNow ? " selected" : "") + ">" +
+            esc(key) + "</option>";
+        }).join("") + "</select></div>";
+      html += '<div class="ds-insp-row"><b>值</b><input id="ds-batch-param-value" value="' +
+        esc(valNow) + '" placeholder="JSON 或字符串" spellcheck="false"></div>';
+      html += '<div class="ds-insp-ops"><button type="button" data-ds-insp-btn="batch-param">' +
+        "应用到 " + tops.length + " 体</button></div>";
+      html += '<div class="ds-insp-hint">只写已含该键的体（缺键跳过）；值按 JSON 解析、失败回落字符串。</div>';
+    } else {
+      html += '<div class="ds-insp-hint">所选体无公共参数键（目录默认键 ∪ 体已有键交集为空）。</div>';
+    }
+    // 批量订阅/产出：流名输入（datalist＝当前图既有流）＋四钮（加＝跳过已含、移除＝跳过未含）
+    html += '<div class="ds-insp-sub">批量订阅/产出</div>';
+    html += '<div class="ds-insp-row"><b>流名</b><input id="ds-batch-stream-name" value="' +
+      esc(streamNow) + '" list="ds-batch-streams" spellcheck="false"></div>';
+    html += '<datalist id="ds-batch-streams">' + ((dsl.streams || []).map(function (s) {
+      return '<option value="' + esc(String(s.name)) + '"></option>';
+    }).join("")) + "</datalist>";
+    html += '<div class="ds-insp-ops">' +
+      '<button type="button" data-ds-insp-btn="batch-sub-add">订阅加到全部</button>' +
+      '<button type="button" data-ds-insp-btn="batch-sub-del">从全部移除订阅</button>' +
+      '<button type="button" data-ds-insp-btn="batch-prod-add">产出加到全部</button>' +
+      '<button type="button" data-ds-insp-btn="batch-prod-del">从全部移除产出</button>' +
+      "</div>";
+    // 批量折叠：design.nodes[id].fold = true/false 两钮（与画布双击/身份页折叠同键）
+    html += '<div class="ds-insp-sub">批量折叠（design.nodes[id].fold）</div>';
+    html += '<div class="ds-insp-ops">' +
+      '<button type="button" data-ds-insp-btn="batch-fold" data-fold="1">批量折叠</button>' +
+      '<button type="button" data-ds-insp-btn="batch-fold" data-fold="0">批量展开</button></div>';
+    // 对齐六钮：按 design.nodes 坐标极值（尺寸取卡片实际 DOM，未渲染回落 170/120）
+    html += '<div class="ds-insp-sub">对齐（design.nodes 坐标极值）</div>';
+    html += '<div class="ds-insp-ops">' +
+      '<button type="button" data-ds-insp-btn="batch-align" data-mode="left">左</button>' +
+      '<button type="button" data-ds-insp-btn="batch-align" data-mode="right">右</button>' +
+      '<button type="button" data-ds-insp-btn="batch-align" data-mode="top">上</button>' +
+      '<button type="button" data-ds-insp-btn="batch-align" data-mode="bottom">下</button>' +
+      '<button type="button" data-ds-insp-btn="batch-align" data-mode="hcenter">水平居中</button>' +
+      '<button type="button" data-ds-insp-btn="batch-align" data-mode="vcenter">垂直居中</button></div>';
+    // 分布两钮：等距线性插值（按 x/y 排序、首尾不动）
+    html += '<div class="ds-insp-sub">分布（等距线性插值）</div>';
+    html += '<div class="ds-insp-ops">' +
+      '<button type="button" data-ds-insp-btn="batch-distribute" data-axis="x">水平分布</button>' +
+      '<button type="button" data-ds-insp-btn="batch-distribute" data-axis="y">垂直分布</button></div>';
+    html += '<div class="ds-insp-hint">分布需 ≥3 顶层体：按 x/y 排序首尾不动、中间等距。</div>';
+    return html;
+  }
+
+  // 批量参数应用：值按 JSON 解析（失败回落字符串并注记）；只写已含该键的体（缺键跳过、计数反馈）
+  function dsInspBatchParamApply(dsl) {
+    const keyEl = document.getElementById("ds-batch-param-key");
+    const valEl = document.getElementById("ds-batch-param-value");
+    const key = keyEl ? String(keyEl.value || "") : "";
+    const raw = valEl ? String(valEl.value || "") : "";
+    if (!key) return dsInspError("批量参数：请选择参数键");
+    if (!raw) return dsInspError("批量参数：请填写值");
+    let value;
+    let asText = false;
+    try {
+      value = JSON.parse(raw);
+    } catch (err) {
+      value = raw; // JSON 解析失败回落字符串
+      asText = true;
+    }
+    const tops = dsBatchTops(dsl);
+    ensureDesignMeta(dsl);
+    dsPushUndo("批量参数 " + key); // 变更前压撤销栈：整组一次快照
+    let done = 0;
+    tops.forEach(function (item) {
+      const params = (item.body.params && typeof item.body.params === "object") ? item.body.params : null;
+      if (!params || !Object.prototype.hasOwnProperty.call(params, key)) return; // 只写已含该键的体
+      params[key] = value;
+      done += 1;
+    });
+    DS_INSP.batchMsg = "批量参数 " + key + "：已应用 " + done + "/" + tops.length + " 体" +
+      (asText ? "（值非 JSON，按字符串写入）" : "") + (done < tops.length ? "（缺键跳过）" : "");
+    dsRefreshAll();
+    dsValidate();
+  }
+
+  // 批量流引用加（subscribe/produce）：加＝跳过已含该流的体（缺数组补建）、计数反馈
+  function dsInspBatchStreamAdd(dsl, dir) {
+    const el = document.getElementById("ds-batch-stream-name");
+    const name = el ? String(el.value || "").trim() : "";
+    if (!name) return dsInspError("批量" + (dir === "subscribe" ? "订阅" : "产出") + "：请填写流名");
+    const tops = dsBatchTops(dsl);
+    dsPushUndo("批量" + (dir === "subscribe" ? "订阅" : "产出") + "加 " + name);
+    let done = 0;
+    tops.forEach(function (item) {
+      if (!Array.isArray(item.body[dir])) item.body[dir] = []; // 缺数组补建
+      if (item.body[dir].map(String).indexOf(name) >= 0) return; // 已含该流的体跳过
+      item.body[dir].push(name);
+      done += 1;
+    });
+    DS_INSP.batchMsg = (dir === "subscribe" ? "订阅" : "产出") + "加 " + name + "：已加 " +
+      done + "/" + tops.length + " 体" + (done < tops.length ? "（已含跳过）" : "");
+    dsRefreshAll();
+    dsValidate();
+  }
+
+  // 批量流引用移除（subscribe/produce）：移除＝跳过未含该流的体、计数反馈
+  function dsInspBatchStreamDel(dsl, dir) {
+    const el = document.getElementById("ds-batch-stream-name");
+    const name = el ? String(el.value || "").trim() : "";
+    if (!name) return dsInspError("批量移除" + (dir === "subscribe" ? "订阅" : "产出") + "：请填写流名");
+    const tops = dsBatchTops(dsl);
+    dsPushUndo("批量移除" + (dir === "subscribe" ? "订阅" : "产出") + " " + name);
+    let done = 0;
+    tops.forEach(function (item) {
+      if (!Array.isArray(item.body[dir])) return; // 未含该流的体跳过
+      const before = item.body[dir].length;
+      item.body[dir] = item.body[dir].filter(function (one) { return String(one) !== name; });
+      if (item.body[dir].length !== before) done += 1;
+    });
+    DS_INSP.batchMsg = (dir === "subscribe" ? "订阅" : "产出") + "减 " + name + "：已移除 " +
+      done + "/" + tops.length + " 体" + (done < tops.length ? "（未含跳过）" : "");
+    dsRefreshAll();
+    dsValidate();
+  }
+
+  // 批量折叠：design.nodes[id].fold = true/false（嵌套子体跳过；每动作恰一次 dsPushUndo）
+  function dsInspBatchFold(dsl, fold) {
+    const tops = dsBatchTops(dsl);
+    ensureDesignMeta(dsl);
+    dsPushUndo(fold ? "批量折叠" : "批量展开");
+    tops.forEach(function (item) {
+      dsl.design.nodes[item.id].fold = !!fold; // 与画布双击/身份页折叠同键
+    });
+    DS_INSP.batchMsg = (fold ? "批量折叠" : "批量展开") + "：已应用 " + tops.length +
+      " 体（design.nodes[id].fold）";
+    dsRefreshAll();
+    dsValidate();
+  }
+
+  // 批量对齐：按 design.nodes 坐标极值（左/右/上/下/水平居中/垂直居中；尺寸取卡片 DOM 回落 170/120）
+  function dsInspBatchAlign(dsl, mode) {
+    const tops = dsBatchTops(dsl);
+    if (tops.length < 2) return dsInspError("对齐需要至少 2 个顶层体");
+    ensureDesignMeta(dsl);
+    const canvas = document.getElementById("ds-canvas");
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    tops.forEach(function (item) { // 先读后压：读坐标/尺寸不触 DSL 变更
+      const node = dsl.design.nodes[item.id] || {};
+      const card = canvas && canvas.querySelector('.ds-nodes .ds-card[data-id="' + dsCssEsc(item.id) + '"]');
+      item.w = (card && card.offsetWidth) || 170;
+      item.h = (card && card.offsetHeight) || 120;
+      item.x = typeof node.x === "number" ? node.x : 0;
+      item.y = typeof node.y === "number" ? node.y : 0;
+      minX = Math.min(minX, item.x);
+      minY = Math.min(minY, item.y);
+      maxX = Math.max(maxX, item.x + item.w);
+      maxY = Math.max(maxY, item.y + item.h);
+    });
+    dsPushUndo("批量对齐 " + mode);
+    tops.forEach(function (item) {
+      let x = item.x;
+      let y = item.y;
+      if (mode === "left") x = minX;
+      else if (mode === "right") x = maxX - item.w;
+      else if (mode === "top") y = minY;
+      else if (mode === "bottom") y = maxY - item.h;
+      else if (mode === "hcenter") x = (minX + maxX) / 2 - item.w / 2;
+      else if (mode === "vcenter") y = (minY + maxY) / 2 - item.h / 2;
+      dsl.design.nodes[item.id].x = Math.round(x);
+      dsl.design.nodes[item.id].y = Math.round(y);
+    });
+    DS_INSP.batchMsg = "对齐（" + mode + "）：已应用 " + tops.length + " 体（design.nodes 坐标极值）";
+    dsRefreshAll();
+    dsValidate();
+  }
+
+  // 批量分布：等距线性插值（按 x/y 排序、首尾不动、中间等距；需 ≥3 顶层体）
+  function dsInspBatchDistribute(dsl, axis) {
+    const tops = dsBatchTops(dsl);
+    if (tops.length < 3) return dsInspError("分布需要至少 3 个顶层体");
+    ensureDesignMeta(dsl);
+    tops.forEach(function (item) { // 先读后压：读坐标不触 DSL 变更
+      const node = dsl.design.nodes[item.id] || {};
+      const pos = axis === "x" ? node.x : node.y;
+      item.pos = typeof pos === "number" ? pos : 0;
+    });
+    tops.sort(function (a, b) { return a.pos - b.pos; }); // 按 x/y 排序
+    const first = tops[0].pos;
+    const last = tops[tops.length - 1].pos;
+    dsPushUndo(axis === "x" ? "水平分布" : "垂直分布");
+    tops.forEach(function (item, idx) {
+      const value = Math.round(first + (last - first) * (idx / (tops.length - 1))); // 等距线性插值
+      if (axis === "x") dsl.design.nodes[item.id].x = value;
+      else dsl.design.nodes[item.id].y = value;
+    });
+    DS_INSP.batchMsg = (axis === "x" ? "水平分布" : "垂直分布") + "：已应用 " + tops.length +
+      " 体（首尾不动、中间等距）";
+    dsRefreshAll();
+    dsValidate();
+  }
+
+  // 命令面板状态：open=开关、bound=事件绑定幂等标记（bindButtons 启动绑定一次）、
+  // hi=过滤结果内高亮序号、items=当前过滤结果（DS_PALETTE_CMDS 子集）
+  const DS_PALETTE = {
+    open: false,
+    bound: false,
+    hi: 0,
+    items: [],
+  };
+
+  // 命令注册表（恰 14 条，清单外无命令）：校验/编译/应用/发布/回滚/生成/YAML/布局×5/观测开关/保存
+  const DS_PALETTE_CMDS = [
+    { id: "validate", name: "校验设计", group: "设计", run: function () { dsValidate(); } },
+    { id: "compile", name: "编译设计（体/流轻摘要）", group: "设计", run: dsPaletteCompile },
+    { id: "apply", name: "应用设计（挂载运行）", group: "设计", run: dsPaletteApply },
+    { id: "publish", name: "发布版本", group: "版本", run: function () { dsPubOpen(); } },
+    { id: "rollback", name: "回滚版本", group: "版本", run: function () { dsPubOpen(); } },
+    { id: "generate", name: "生成产物（无 UI 脚本/编译计划）", group: "版本", run: function () { dsGenOpen(); } },
+    { id: "yaml", name: "YAML 导入导出", group: "版本", run: function () { dsYamlOpen(); } },
+    { id: "layout-free", name: "布局：自由恢复", group: "布局", run: function () { dsDispatchLayout("1"); } },
+    { id: "layout-layer", name: "布局：层", group: "布局", run: function () { dsDispatchLayout("2"); } },
+    { id: "layout-tree", name: "布局：树", group: "布局", run: function () { dsDispatchLayout("3"); } },
+    { id: "layout-force", name: "布局：力导向", group: "布局", run: function () { dsDispatchLayout("4"); } },
+    { id: "layout-ring", name: "布局：环形", group: "布局", run: function () { dsDispatchLayout("5"); } },
+    { id: "observe", name: "观测叠加开关", group: "视图", run: function () {
+      dsObserveToggle(); // 与 R 键同源开关＋同文案（任务 12：轮询/徽章/流速生命周期归一）
+    } },
+    { id: "save", name: "保存工作台", group: "设计", run: dsPaletteSave },
+  ];
+
+  // 编译命令：POST /api/designer/compile（请求键 dsl）→ 成功状态栏轻摘要（counts.bodies/
+  // counts.streams），失败原样错误（不挂载；完整产物视图由底部「编译产物」页签承接）
+  async function dsPaletteCompile() {
+    dsSyncFromText(); // 文本框手改优先
+    const dsl = OPS.designDsl;
+    if (!dsl || typeof dsl !== "object") return designMsg("先载入当前图再编译");
+    dsStatusText("ds-status-check", "编译中…");
+    try {
+      const res = await postJSON("/api/designer/compile", { dsl: dsl });
+      const counts = (res && res.counts) || {};
+      dsStatusText("ds-status-check", "编译通过 · 体 " + (counts.bodies || 0) +
+        " · 流 " + (counts.streams || 0));
+    } catch (err) {
+      dsStatusText("ds-status-check", "编译失败：" + err.message);
+    }
+  }
+
+  // 应用命令（任务 12 起顶栏「应用」按钮同源调用）：confirm「将挂载运行当前设计」→
+  // POST /api/designer/apply（请求键 dsl；后端编译通过后挂载 custom 图）→ 成功状态栏
+  // 结果（name/bodies）＋DS.dirty 清零（草稿已与运行系统一致），失败原样错误
+  async function dsPaletteApply() {
+    dsSyncFromText(); // 文本框手改优先
+    const dsl = OPS.designDsl;
+    if (!dsl || typeof dsl !== "object") return designMsg("先载入当前图再应用");
+    if (!window.confirm("将挂载运行当前设计？（编译通过后以 custom 名挂载运行系统）")) return;
+    dsStatusText("ds-status-check", "应用中…");
+    try {
+      const res = await postJSON("/api/designer/apply", { dsl: dsl });
+      DS.dirty = false; // 任务 12：已挂载运行=草稿与运行系统一致（#ds-status-dirty → 已保存）
+      dsDirtySync();
+      dsStatusText("ds-status-check", "已应用：" + String((res && res.name) || "custom") +
+        " · 体 " + ((res && res.bodies) || 0));
+    } catch (err) {
+      dsStatusText("ds-status-check", "应用失败：" + err.message);
+    }
+  }
+
+  // 保存命令：#design-json 权威文本刷新（内存 DSL → 编辑器文本）＋自动校验＋状态栏确认
+  // （任务 12：保存成功即 DS.dirty 清零——草稿已同步权威文本）
+  async function dsPaletteSave() {
+    dsSyncFromText(); // 文本框手改优先
+    const dsl = OPS.designDsl;
+    if (!dsl || typeof dsl !== "object") return designMsg("先载入当前图再保存");
+    dsCommitText(); // #design-json 权威文本刷新
+    await dsValidate(); // 保存即自动校验（校验摘要先落状态栏）
+    DS.dirty = false; // 任务 12：保存=草稿已同步（#ds-status-dirty → 已保存）
+    dsDirtySync();
+    dsStatusText("ds-status-check", "已同步保存工作台");
+  }
+
+  // 面板打开：清搜索词重渲并聚焦搜索框；关闭仅收起（焦点留在原地）
+  function dsPaletteOpen() {
+    const box = document.getElementById("ds-palette");
+    if (!box) return;
+    DS_PALETTE.open = true;
+    box.classList.remove("hidden");
+    const q = document.getElementById("ds-palette-q");
+    if (q) {
+      q.value = "";
+      q.focus();
+    }
+    dsPaletteRender();
+  }
+
+  function dsPaletteClose() {
+    DS_PALETTE.open = false;
+    const box = document.getElementById("ds-palette");
+    if (box) box.classList.add("hidden");
+  }
+
+  function dsPaletteToggle() {
+    if (DS_PALETTE.open) dsPaletteClose();
+    else dsPaletteOpen();
+  }
+
+  // 面板列表渲染：搜索词过滤命令名/分组（不分大小写 toLowerCase）＋高亮序号钳制＋空结果提示
+  function dsPaletteRender() {
+    const list = document.getElementById("ds-palette-list");
+    if (!list) return;
+    const q = document.getElementById("ds-palette-q");
+    const word = String((q && q.value) || "").trim().toLowerCase(); // 不分大小写过滤
+    DS_PALETTE.items = DS_PALETTE_CMDS.filter(function (cmd) {
+      return !word || String(cmd.name).toLowerCase().indexOf(word) >= 0 ||
+        String(cmd.group).toLowerCase().indexOf(word) >= 0;
+    });
+    if (DS_PALETTE.hi >= DS_PALETTE.items.length) DS_PALETTE.hi = 0;
+    let html = "";
+    DS_PALETTE.items.forEach(function (cmd, idx) {
+      html += '<div class="ds-palette-item' + (idx === DS_PALETTE.hi ? " on" : "") +
+        '" data-ds-cmd="' + esc(cmd.id) + '" role="option">' +
+        "<b>" + esc(cmd.name) + "</b><i>" + esc(cmd.group) + "</i></div>";
+    });
+    if (!DS_PALETTE.items.length) html = '<div class="ds-insp-hint">无匹配命令</div>';
+    list.innerHTML = html;
+  }
+
+  // 面板执行：Enter/点击按当前高亮执行命令，执行后自动关闭面板
+  function dsPaletteRun(idx) {
+    const cmd = DS_PALETTE.items[idx];
+    if (!cmd) return;
+    cmd.run();
+    dsPaletteClose(); // 执行后自动关闭
+  }
+
+  // 面板事件绑定（幂等 DS_PALETTE.bound）：搜索框 input 重渲、容器 keydown（输入框聚焦
+  // 路径：Ctrl/Cmd+K 开关、Esc 关面板不清选择、↑↓ 移动高亮、Enter 执行——画布焦点路径
+  // 的 Ctrl+K/Esc 走模块 keydown 分支）、列表点击执行、顶栏「命令面板」按钮开关
+  function dsBindPalette() {
+    if (DS_PALETTE.bound) return;
+    const box = document.getElementById("ds-palette");
+    const q = document.getElementById("ds-palette-q");
+    const list = document.getElementById("ds-palette-list");
+    if (!box || !q || !list) return;
+    DS_PALETTE.bound = true;
+    q.addEventListener("input", dsPaletteRender); // 搜索词变化即重渲（过滤不分大小写）
+    box.addEventListener("keydown", function (event) {
+      const key = event.key;
+      if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey &&
+          (key === "k" || key === "K")) { // Ctrl/Cmd+K 开关（输入框聚焦路径）
+        event.preventDefault();
+        event.stopPropagation();
+        dsPaletteToggle();
+        return;
+      }
+      if (key === "Escape") { // Esc 优先关面板（不清选择；stopPropagation 不走画布清除链）
+        event.preventDefault();
+        event.stopPropagation();
+        dsPaletteClose();
+        return;
+      }
+      if (key === "ArrowDown" || key === "ArrowUp") { // ↑↓ 移动高亮（循环）
+        event.preventDefault();
+        if (!DS_PALETTE.items.length) return;
+        DS_PALETTE.hi = (DS_PALETTE.hi + (key === "ArrowDown" ? 1 : -1) +
+          DS_PALETTE.items.length) % DS_PALETTE.items.length;
+        dsPaletteRender();
+        return;
+      }
+      if (key === "Enter") { // Enter 执行高亮项（执行后自动关闭）
+        event.preventDefault();
+        dsPaletteRun(DS_PALETTE.hi);
+      }
+    });
+    list.addEventListener("click", function (event) { // 点击条目执行（执行后自动关闭）
+      const item = event.target.closest ? event.target.closest("[data-ds-cmd]") : null;
+      if (!item) return;
+      let idx = -1;
+      DS_PALETTE.items.forEach(function (cmd, i) {
+        if (idx < 0 && String(cmd.id) === String(item.dataset.dsCmd)) idx = i;
+      });
+      if (idx >= 0) dsPaletteRun(idx);
+    });
+    const btn = document.querySelector("#designer [data-ds-act='palette']");
+    if (btn) btn.addEventListener("click", dsPaletteToggle); // 顶栏「命令面板」按钮
+  }
+
+  // 检查器事件绑定（幂等 DS_INSP.bound）：页签条点击切换＋内容容器 change/click 冒泡委托
+  // （#ds-insp-body innerHTML 全量重建下事件不丢）
+  function dsBindInspector() {
+    if (DS_INSP.bound) return;
+    const bar = document.querySelector("#designer .ds-insp-tabs");
+    const box = document.getElementById("ds-insp-body");
+    if (!bar || !box) return;
+    DS_INSP.bound = true;
+    bar.addEventListener("click", function (event) {
+      const btn = event.target.closest ? event.target.closest("[data-ds-insp]") : null;
+      if (!btn) return;
+      DS_INSP.tab = String(btn.dataset.dsInsp);
+      dsInspTabsSync();
+      dsRenderInspector();
+    });
+    box.addEventListener("change", function (event) {
+      const input = event.target.closest ?
+        event.target.closest("[data-ds-insp-field], [data-ds-insp-param], [data-ds-insp-ls], [data-ds-insp-contract], [data-ds-insp-timer]") : null;
+      if (!input) return;
+      dsSyncFromText(); // 文本框手改优先
+      const dsl = OPS.designDsl;
+      if (input.dataset.dsInspLs !== undefined) { // 任务 10b：State 页 local_state 默认值提交
+        if (dsl && typeof dsl === "object") dsInspLsCommit(input, dsl);
+        return;
+      }
+      if (input.dataset.dsInspContract !== undefined) { // 任务 10b：io 页背压参数提交（写 dsl.streams）
+        if (dsl && typeof dsl === "object") dsInspContractCommit(input, dsl);
+        return;
+      }
+      if (input.dataset.dsInspTimer !== undefined) { // 任务 10b：timer 页条目字段提交（kind/interval/end_time/child）
+        if (dsl && typeof dsl === "object") dsInspTimerCommit(input, dsl);
+        return;
+      }
+      if (input.dataset.dsInspParam !== undefined) { // fn 页参数提交
+        const hit = (dsl && DS.sel.size === 1) ? dsInspFindBody(dsl, Array.from(DS.sel)[0]) : null;
+        if (hit) dsInspParamCommit(input, hit.body);
+        return;
+      }
+      dsInspFieldCommit(input); // 项目级/身份页/State 展示字段提交
+    });
+    box.addEventListener("click", function (event) {
+      const btn = event.target.closest ? event.target.closest("[data-ds-insp-btn]") : null;
+      if (!btn) return;
+      const act = String(btn.dataset.dsInspBtn);
+      if (act === "eval") { // fn 页试算（异步不阻塞编辑）
+        dsInspEvalExpr(btn);
+        return;
+      }
+      dsSyncFromText();
+      const dsl = OPS.designDsl;
+      if (act === "grid" || act === "snap") { // 项目级视图镜像开关（与画布工具组同源 DS.view）
+        DS.view[act] = !DS.view[act];
+        const el = document.getElementById(act === "grid" ? "ds-grid-t" : "ds-snap-t");
+        if (el) el.classList.toggle("on", DS.view[act]);
+        btn.classList.toggle("on", DS.view[act]);
+        if (act === "grid") dsApplyView();
+        dsCommitText();
+        return;
+      }
+      if (DS.sel.size > 1 && dsl && typeof dsl === "object") { // 任务 10d：多选批量面板分发（先于单选守卫）
+        if (act === "batch-param") return dsInspBatchParamApply(dsl);
+        if (act === "batch-sub-add" || act === "batch-prod-add") {
+          return dsInspBatchStreamAdd(dsl, act === "batch-sub-add" ? "subscribe" : "produce");
+        }
+        if (act === "batch-sub-del" || act === "batch-prod-del") {
+          return dsInspBatchStreamDel(dsl, act === "batch-sub-del" ? "subscribe" : "produce");
+        }
+        if (act === "batch-fold") return dsInspBatchFold(dsl, btn.dataset.fold !== "0");
+        if (act === "batch-align") return dsInspBatchAlign(dsl, String(btn.dataset.mode || "left"));
+        if (act === "batch-distribute") return dsInspBatchDistribute(dsl, String(btn.dataset.axis || "x"));
+        return;
+      }
+      if (!dsl || typeof dsl !== "object" || DS.sel.size !== 1) return;
+      const hit = dsInspFindBody(dsl, Array.from(DS.sel)[0]);
+      if (!hit) return;
+      if (act === "ref-del") return dsInspRefDel(dsl, hit, btn); // 任务 10b：io 页流引用删除
+      if (act === "ref-add") return dsInspRefAdd(dsl, hit, btn); // 任务 10b：io 页流引用新增
+      if (act === "ls-del") return dsInspLsDel(dsl, hit, btn); // 任务 10b：State 页 local_state 删键
+      if (act === "ls-add") return dsInspLsAdd(dsl, hit); // 任务 10b：State 页 local_state 增键
+      if (act === "stream-draft") return dsInspStreamDraft(dsl, btn); // 任务 10b：io 页缺契约一键草稿
+      if (act === "timer-del") return dsInspTimerDel(dsl, hit, btn); // 任务 10b：timer 页删条目
+      if (act === "timer-add") return dsInspTimerAdd(dsl, hit); // 任务 10b：timer 页增条目
+      if (act === "promote") return dsInspPromote(dsl, hit); // 任务 10c：fold 页提升复合体（DSL 级 composite 化＋重构记录）
+      if (act === "demote") return dsInspDemote(dsl, hit); // 任务 10c：fold 页降合展开子体＋重构记录
+      if (act === "fold") dsInspFoldToggle(dsl, hit);
+      else if (act === "delete") dsInspDeleteBody(dsl, hit); // 身份页/折叠页删除检验共用（删后自动 dsValidate）
+    });
+  }
+
+  /* ---------- v2.0 任务 11a：底部面板——四页签接线（问题/表达式控制台/DSL 文本/编译产物） ----------
+     十页签基座 dsBottomSetTab：同页签再点＝收起；#ds-dsl-pane（DSL 文本常驻容器，#design-json
+     自检查器迁入，收起隐藏不销毁——未应用文本不丢失）与 #ds-bottom-body（innerHTML 渲染容器）
+     互斥展开，全收起时底部塌缩、画布占满剩余高度。问题页签渲染 DS.validate 原始缓存：lint
+     issues（rule/level/body/stream/message/fix）＋designer issues（code/level/body_ids/
+     message）＋编译失败行（compile_error/type_errors），error/warning/info 分级着色，行点击
+     dsFocusBody 画布定位（单选＋连线重绘＋视口居中＋卡片一次性闪烁）；表达式控制台 POST
+     /api/designer/expression 独立试算（样例 JSON 解析失败即拒发请求；历史会话内 ≤12 条点击
+     回填；纯安全求值不进运行态）；编译产物页签 POST /api/designer/compile 渲染 counts 行＋
+     六表折叠（体表/订阅表/定时注册表/流契约表/六槽快照/执行计划；前两表首次默认展开，展开态
+     会话记忆；过期令牌防旧响应覆盖；请求失败红色横幅＋重新编译）。事件字典/流契约/定时器堆/
+     快照差异/重构日志/观测六页签接线（任务 11b 落地——详注见下方 11b 段）。 */
+  /* ---------- v2.0 任务 11b：底部面板后六页签接线 ----------
+     事件字典：dsl.design.events 行内表格（kind/类别/schema 字段/版本/兼容性推导列——版本>1
+     「需兼容性检查」琥珀徽标、v1「初始」）；新增 kind 查重、行内编辑、升版 v+1、删除 confirm；
+     每条编辑链 dsPushUndo→写回→dsRefreshAll→dsValidate。流契约：dsl.streams 每流折叠卡片
+     （schema/key/order/buffer/semantics/capacity 行内编辑；buffer 仅 Bounded/Latest、capacity
+     正整数校验；新建草稿 subject/FIFO/Bounded/Snapshot/64；删除 confirm 提示产/订引用方；
+     DSL 无「过滤」「delta 基线」契约字段——只读注如实标注不臆造）。定时器堆：「只读：不可
+     编辑堆」双段——DSL 注册对照 POST /api/designer/compile timer_registry＋运行堆 GET
+     /api/telemetry timers（now/entries/log），零编辑控件（编辑走检查器「定时注册」页签）。
+     快照差异：草稿（#design-json）↔运行（GET /api/design）体级 diff（新增/移除/变更——
+     params/subscribe/produce/timers/children 逐字段行；空态「草稿与运行系统一致」）＋六槽
+     snapshot_slots 两次编译比对（编译失败红字不阻断体级对比；「刷新对比」；独立过期令牌）。
+     重构日志：GET /api/designer/refactor（ts 降序）渲染 kind 徽标/时间/说明/语义差异/前后
+     摘要前 8 位/回放兼容标记（equivalence 字段存在才渲染）；空态「暂无重构记录」＋刷新。
+     观测：DS.observe 关＝「按 R 开启观测后显示」占位＋当前开关态；开＝单次 GET
+     /api/telemetry＋/api/lag＋/api/graph 只读汇总（迭代/定时注册与日志尾行/滞后统计/图体流
+     计数）＋「画布徽章/流速由观测叠加轮询刷新」注记（任务 12：R/命令面板开关同源
+     dsObserveToggle、1.5s 轮询）；R 键/命令面板开关联动重渲染（本页不轮询，
+     重进页签或重开观测重新拉取；叠加每轮联动本页 dsBottomObserveRefresh）。 */
+
+  const DS_BOTTOM = { // 底部面板会话状态（tab＝当前展开页签；null＝全收起）
+    tab: null,
+    bound: false,
+    exprHistory: [], // 表达式历史（≤12 条，新→旧；点击回填表达式＋样例）
+    compileSeq: 0, // 编译请求过期令牌（旧响应不覆盖新请求）
+    compileOpen: {}, // 编译六表展开态记忆（key→bool）
+    contractOpen: {}, // 任务 11b：流契约卡片展开态记忆（流名→bool）
+    timerSeq: 0, // 任务 11b：定时器堆页拉取令牌（与 compileSeq 独立；旧响应不覆盖新请求）
+    snapSeq: 0, // 任务 11b：快照差异页拉取令牌（旧响应不覆盖新请求）
+    refactorSeq: 0, // 任务 11b：重构日志页拉取令牌（旧响应不覆盖新请求）
+    observeSeq: 0, // 任务 11b：观测页拉取令牌（旧响应不覆盖新请求）
+  };
+
+  function dsBottomTabsSync() { // 页签 on 类＝DS_BOTTOM.tab（HTML 静态 on 为占位；运行时以此为准）
+    document.querySelectorAll("#designer [data-ds-tab]").forEach(function (btn) {
+      btn.classList.toggle("on", String(btn.dataset.dsTab) === DS_BOTTOM.tab);
+    });
+  }
+
+  function dsBottomSetTab(name) {
+    name = String(name || "");
+    DS_BOTTOM.tab = DS_BOTTOM.tab === name ? null : name; // 同页签再点＝收起
+    const pane = document.getElementById("ds-dsl-pane");
+    const body = document.getElementById("ds-bottom-body");
+    if (pane) pane.classList.toggle("hidden", DS_BOTTOM.tab !== "dsl");
+    if (body) body.classList.toggle("hidden", !DS_BOTTOM.tab || DS_BOTTOM.tab === "dsl");
+    dsBottomTabsSync();
+    if (DS_BOTTOM.tab === "compile") dsBottomCompileRun(); // 激活即编译（只读不挂载）
+    else if (DS_BOTTOM.tab === "timers") { // 任务 11b：定时器堆——激活即拉双段只读视图
+      dsBottomRender();
+      dsBottomTimersRun();
+    } else if (DS_BOTTOM.tab === "snapshots") { // 任务 11b：快照差异——激活即对比草稿↔运行
+      dsBottomRender();
+      dsBottomSnapshotsRun();
+    } else if (DS_BOTTOM.tab === "refactor") { // 任务 11b：重构日志——激活即拉列表
+      dsBottomRender();
+      dsBottomRefactorRun();
+    } else if (DS_BOTTOM.tab === "observe") { // 任务 11b：观测——开才拉指标（关＝占位）
+      dsBottomRender();
+      if (DS.observe) dsBottomObserveRun();
+    } else if (DS_BOTTOM.tab && DS_BOTTOM.tab !== "dsl") dsBottomRender();
+  }
+
+  function dsBottomRender() {
+    const body = document.getElementById("ds-bottom-body");
+    if (!body || !DS_BOTTOM.tab || DS_BOTTOM.tab === "dsl") return;
+    if (DS_BOTTOM.tab === "issues") body.innerHTML = dsBottomIssuesHtml();
+    else if (DS_BOTTOM.tab === "expression") body.innerHTML = dsBottomExprHtml();
+    else if (DS_BOTTOM.tab === "events") body.innerHTML = dsBottomEventsHtml(); // 任务 11b：事件字典
+    else if (DS_BOTTOM.tab === "contracts") body.innerHTML = dsBottomContractsHtml(); // 任务 11b：流契约
+    else if (DS_BOTTOM.tab === "timers") body.innerHTML = dsBottomTimersHtml(); // 任务 11b：定时器堆（只读）
+    else if (DS_BOTTOM.tab === "snapshots") body.innerHTML = dsBottomSnapshotsHtml(); // 任务 11b：快照差异
+    else if (DS_BOTTOM.tab === "refactor") body.innerHTML = dsBottomRefactorHtml(); // 任务 11b：重构日志
+    else if (DS_BOTTOM.tab === "observe") body.innerHTML = dsBottomObserveHtml(); // 任务 11b：观测
+  }
+
+  /* ---------- 问题页签：DS.validate 原始缓存渲染（分级着色/规则编号/点击定位/修复建议） ---------- */
+
+  function dsBottomLevelKey(level) { // level 归一（lint 用 warning；designer 兼容 warn/info）
+    if (level === "error") return "error";
+    if (level === "warning" || level === "warn") return "warning";
+    return "info";
+  }
+
+  function dsBottomIssuesHtml() {
+    const res = DS.validate;
+    if (!res) {
+      return '<div class="ds-bottom-head"><b>问题</b><span>尚未校验</span>' +
+        '<button type="button" class="ds-bottom-btn" data-ds-bottom-btn="revalidate">重新校验</button></div>' +
+        '<div class="ds-bottom-note">尚无校验结果（免挂载 POST /api/designer/validate）。点「重新校验」或顶栏「校验」。</div>';
+    }
+    const lint = res.lint || {};
+    const lintIssues = Array.isArray(lint.issues) ? lint.issues : [];
+    const designer = Array.isArray(res.issues) ? res.issues : [];
+    const counts = { error: 0, warning: 0, info: 0 };
+    lintIssues.concat(designer).forEach(function (item) {
+      counts[dsBottomLevelKey(item && item.level)] += 1;
+    });
+    let html = '<div class="ds-bottom-head"><b>问题</b><span>' + counts.error + " 错误 · " +
+      counts.warning + " 警告 · " + counts.info +
+      ' 提示</span><button type="button" class="ds-bottom-btn" data-ds-bottom-btn="revalidate">重新校验</button></div>';
+    let rows = "";
+    if (res.compile_error) { // 编译失败行（validate 失败降级：compile_error＋type_errors）
+      rows += '<div class="ds-issue-row ds-lv-error"><i class="ds-issue-badge">编译失败</i>' +
+        '<div class="ds-issue-main"><b>' + esc(String(res.compile_error)) + "</b>";
+      (Array.isArray(res.type_errors) ? res.type_errors : []).forEach(function (item) {
+        rows += '<div class="ds-issue-sub">' + esc(typeof item === "string" ? item : JSON.stringify(item)) + "</div>";
+      });
+      rows += "</div></div>";
+    }
+    lintIssues.forEach(function (item) { // lint：rule/level/body/stream/message/fix
+      rows += dsBottomIssueRowHtml(item && item.level, item && item.rule, (item && item.body) || "",
+        (item && item.stream) || "", (item && item.message) || "", (item && item.fix) || "");
+    });
+    designer.forEach(function (item) { // designer issues：code/level/body_ids/message
+      rows += dsBottomIssueRowHtml(item && item.level, item && item.code,
+        (Array.isArray(item && item.body_ids) ? item.body_ids : []).join(","), "", (item && item.message) || "", "");
+    });
+    return html + (rows || '<div class="ds-bottom-note">无问题' + (res.ok ? "（校验通过）" : "") + "。</div>");
+  }
+
+  function dsBottomIssueRowHtml(level, code, body, stream, message, fix) {
+    const key = dsBottomLevelKey(level);
+    const text = { error: "错误", warning: "警告", info: "提示" }[key];
+    const first = String(body || "").split(",")[0] || "";
+    const meta = [code, body, stream ? "流 " + stream : ""].filter(Boolean);
+    let html = '<div class="ds-issue-row ds-lv-' + key + '"' +
+      (first ? ' data-ds-issue-body="' + esc(first) + '" title="点击定位画布节点"' : "") + ">" +
+      '<i class="ds-issue-badge">' + text + "</i>" +
+      '<div class="ds-issue-main"><b>' + esc(String(message || "")) + "</b>";
+    if (meta.length) html += '<div class="ds-issue-meta">' + esc(meta.join(" · ")) + "</div>";
+    if (fix) html += '<div class="ds-issue-fix">修复建议：' + esc(String(fix)) + "</div>";
+    return html + "</div></div>";
+  }
+
+  // 问题行点击 → 画布定位：单选该体（选中态/状态栏/检查器联动）＋视口居中（与 dsMiniJump
+  // 同一 pan 数学，卡片半宽高修正）＋视口写回防抖＋卡片一次性高亮闪烁（.ds-flash 900ms 移除）
+  function dsFocusBody(id) {
+    id = String(id || "");
+    if (!id) return;
+    const dsl = OPS.designDsl || {};
+    const node = (dsl.design && dsl.design.nodes && dsl.design.nodes[id]) || null;
+    DS.linkSel = null; // 两类选中互斥（与点选卡片同规则）
+    DS.sel = new Set([id]);
+    dsPaintSel();
+    dsDrawLinks();
+    if (!node) return; // 无坐标元数据（如编译失败行）：仅选中不定位
+    const canvas = dsCanvas();
+    const card = canvas ? canvas.querySelector('.ds-card[data-id="' + dsCssEsc(id) + '"]') : null;
+    const cw = (canvas && canvas.clientWidth) || 800;
+    const ch = (canvas && canvas.clientHeight) || 480;
+    DS.view.panX = cw / 2 - (num(node.x, 0) + (card ? card.offsetWidth / 2 : 0)) * DS.view.zoom;
+    DS.view.panY = ch / 2 - (num(node.y, 0) + (card ? card.offsetHeight / 2 : 0)) * DS.view.zoom;
+    dsApplyView();
+    dsViewCommitSoon(); // 视口写回 design.view（350ms 防抖，与拖动平移同链）
+    if (card) {
+      card.classList.remove("ds-flash");
+      void card.offsetWidth; // 重排触发：重复定位同一卡时重启闪烁动画
+      card.classList.add("ds-flash");
+      setTimeout(function () { card.classList.remove("ds-flash"); }, 900);
+    }
+  }
+
+  /* ---------- 表达式控制台页签：独立试算（纯安全求值，不进运行态） ---------- */
+
+  function dsBottomExprHtml() {
+    let html = '<div class="ds-bottom-head"><b>表达式控制台</b><span>纯安全求值（AST 白名单），不进运行态</span></div>';
+    html += '<div class="ds-expr-grid">' +
+      '<label for="ds-expr-expr">表达式</label>' +
+      '<textarea id="ds-expr-expr" rows="2" spellcheck="false" placeholder="state.close > ema(state.closes, 20)"></textarea>' +
+      '<label for="ds-expr-sample">样例 JSON</label>' +
+      '<textarea id="ds-expr-sample" rows="4" spellcheck="false">{}</textarea></div>';
+    html += '<div class="ds-expr-ops"><button type="button" class="ds-bottom-btn" data-ds-bottom-btn="expr-run">试算</button>' +
+      '<span id="ds-expr-out"></span></div>';
+    html += '<div class="ds-expr-hist">' + dsBottomExprHistHtml() + "</div>";
+    return html;
+  }
+
+  function dsBottomExprHistHtml() { // 历史（新→旧，≤12 条；点击回填表达式＋样例）
+    if (!DS_BOTTOM.exprHistory.length) {
+      return '<div class="ds-bottom-note">暂无历史（会话内保留最近 12 条，点击条目回填表达式与样例）。</div>';
+    }
+    return DS_BOTTOM.exprHistory.map(function (item, index) {
+      const out = item.ok ? "= " + JSON.stringify(item.value) : "✕ " + item.error;
+      return '<div class="ds-expr-hi' + (item.ok ? "" : " bad") + '" data-ds-expr-hi="' + index + '" title="点击回填">' +
+        "<code>" + esc(item.expr) + "</code><span>" + esc(out) + "</span></div>";
+    }).join("");
+  }
+
+  async function dsBottomExprRun() {
+    const box = document.getElementById("ds-bottom-body");
+    const exprEl = box && box.querySelector("#ds-expr-expr");
+    const sampleEl = box && box.querySelector("#ds-expr-sample");
+    const out = box && box.querySelector("#ds-expr-out");
+    if (!exprEl || !sampleEl || !out) return;
+    const expr = String(exprEl.value || "").trim();
+    if (!expr) {
+      out.className = "bad";
+      out.textContent = "先填写表达式再试算";
+      return;
+    }
+    const sampleText = String(sampleEl.value || "").trim() || "{}";
+    let sample = {};
+    try {
+      sample = JSON.parse(sampleText);
+    } catch (err) { // 样例 JSON 解析失败：不发请求
+      out.className = "bad";
+      out.textContent = "样例 JSON 无效：" + err.message;
+      return;
+    }
+    out.className = "";
+    out.textContent = "试算中…";
+    try {
+      const res = await postJSON("/api/designer/expression", { expr: expr, sample: sample });
+      const entry = { expr: expr, sample: sampleText, ts: Date.now(), ok: !!res.ok };
+      if (res.ok) {
+        entry.value = res.value;
+        out.className = "ok";
+        out.textContent = "= " + JSON.stringify(res.value);
+      } else {
+        entry.error = String(res.error || "求值失败");
+        out.className = "bad";
+        out.textContent = "✕ " + entry.error;
+      }
+      DS_BOTTOM.exprHistory.unshift(entry);
+      if (DS_BOTTOM.exprHistory.length > 12) DS_BOTTOM.exprHistory.length = 12; // 会话上限 12 条
+      const hist = box.querySelector(".ds-expr-hist");
+      if (hist) hist.innerHTML = dsBottomExprHistHtml(); // 只刷新历史区：不清空已输入表达式/样例
+    } catch (err) {
+      out.className = "bad";
+      out.textContent = "✕ " + err.message;
+    }
+  }
+
+  /* ---------- DSL 文本页签：常驻 #ds-dsl-pane（载入运行系统仅回填文本，不自动应用） ---------- */
+
+  async function dsBottomLoadRunDsl() {
+    if (!window.confirm("用运行系统当前 DSL 覆盖文本框？（不自动应用；应用走「编译并应用」）")) return;
+    try {
+      const data = await getJSON("/api/design");
+      if (!data || !data.dsl) {
+        designMsg("载入失败：响应缺少 dsl");
+        return;
+      }
+      ensureDesignMeta(data.dsl); // 与 loadDesign 同口径：回填文本含画布元数据缺省键
+      const el = document.getElementById("design-json");
+      if (el) el.value = JSON.stringify(data.dsl, null, 2);
+      designMsg("已载入运行系统 DSL，点击应用更新工作台");
+    } catch (err) {
+      designMsg("载入失败：" + err.message);
+    }
+  }
+
+  /* ---------- 编译产物页签：counts 行＋六表折叠（compile_view 实际返回键；SDK 骨架后端无键位不臆造） ---------- */
+
+  const DS_COMPILE_SECTIONS = [
+    { key: "body_table", title: "体表", cols: ["id", "type", "role", "label", "subscribe", "produce", "params"] },
+    { key: "subscription_table", title: "订阅表",
+      cols: ["stream", "producers", "subscribers", "kinds", "semantics", "capacity", "key", "order", "buffer"] },
+    { key: "timer_registry", title: "定时注册表", cols: ["body", "kind", "interval", "end_time", "child"] },
+    { key: "stream_contracts", title: "流契约表",
+      cols: ["name", "schema", "key", "order", "buffer", "semantics", "capacity"] },
+    { key: "snapshot_slots", title: "六槽快照", cols: ["id", "slots"] },
+    { key: "execution_plan", title: "执行计划", cols: ["order", "timers", "streams", "expanded", "eliminated"] },
+  ];
+
+  async function dsBottomCompileRun() {
+    const box = document.getElementById("ds-bottom-body");
+    if (!box) return;
+    const dsl = designDsl(); // #design-json 当前文本为权威源（解析失败已提示）
+    if (!dsl) {
+      box.innerHTML = '<div class="ds-bottom-err">先载入当前图再编译（文本框无有效 DSL）。</div>';
+      return;
+    }
+    const token = DS_BOTTOM.compileSeq = DS_BOTTOM.compileSeq + 1; // 过期令牌
+    box.innerHTML = '<div class="ds-bottom-note">编译中…（POST /api/designer/compile，只读不挂载）</div>';
+    try {
+      const res = await postJSON("/api/designer/compile", { dsl: dsl });
+      if (token !== DS_BOTTOM.compileSeq || !box.isConnected) return; // 过期响应丢弃
+      if (!Object.keys(DS_BOTTOM.compileOpen).length) {
+        DS_BOTTOM.compileOpen = { body_table: true, subscription_table: true }; // 首次编译前两表默认展开
+      }
+      box.innerHTML = dsBottomCompileHtml(res);
+    } catch (err) { // 400 编译错误经 postJSON 抛 Error(.error)：红色横幅＋重新编译
+      if (token !== DS_BOTTOM.compileSeq || !box.isConnected) return;
+      box.innerHTML = '<div class="ds-bottom-err">编译失败：' + esc(String(err.message || err)) + "</div>" +
+        '<div class="ds-bottom-ops"><button type="button" class="ds-bottom-btn" data-ds-bottom-btn="compile-run">重新编译</button></div>';
+    }
+  }
+
+  function dsBottomCompileHtml(res) {
+    const counts = (res && res.counts) || {};
+    let html = '<div class="ds-bottom-head"><b>编译产物</b><span>体 ' + (Number(counts.bodies) || 0) +
+      " · 流 " + (Number(counts.streams) || 0) + " · 定时 " + (Number(counts.timers) || 0) +
+      '</span><button type="button" class="ds-bottom-btn" data-ds-bottom-btn="compile-run">重新编译</button></div>';
+    DS_COMPILE_SECTIONS.forEach(function (sec) {
+      const value = res ? res[sec.key] : null;
+      const rows = Array.isArray(value) ? value : (value && typeof value === "object" ? [value] : []);
+      html += '<div class="ds-compile-sec' + (DS_BOTTOM.compileOpen[sec.key] ? " open" : "") +
+        '" data-ds-compile-sec="' + sec.key + '">' +
+        '<button type="button" class="ds-compile-head" data-ds-compile-head="' + sec.key + '">' + esc(sec.title) +
+        "<i>" + (Array.isArray(value) ? rows.length + " 行" : "1 组") + "</i></button>" +
+        '<div class="ds-compile-body">' + dsBottomCompileTableHtml(sec, rows) + "</div></div>";
+    });
+    return html;
+  }
+
+  function dsBottomCompileTableHtml(sec, rows) {
+    if (!rows.length) return '<div class="ds-bottom-note">空表。</div>';
+    let html = '<table class="ds-compile-table"><thead><tr>';
+    sec.cols.forEach(function (col) { html += "<th>" + esc(col) + "</th>"; });
+    html += "</tr></thead><tbody>";
+    rows.forEach(function (row) {
+      html += "<tr>";
+      sec.cols.forEach(function (col) {
+        const text = dsBottomCellText(row ? row[col] : null);
+        html += '<td title="' + esc(text) + '">' + esc(text) + "</td>";
+      });
+      html += "</tr>";
+    });
+    return html + "</tbody></table>";
+  }
+
+  function dsBottomCellText(value) { // 数组逗号并接、对象 JSON、空值 —
+    if (value === null || value === undefined) return "—";
+    if (Array.isArray(value)) return value.map(dsBottomCellText).join(",");
+    if (typeof value === "object") return JSON.stringify(value);
+    return String(value);
+  }
+
+  /* ---------- 任务 11b·事件字典页签：dsl.design.events 行内表格（kind/类别/schema 字段/版本/兼容性） ---------- */
+
+  function dsBottomEventsHtml() {
+    const dsl = OPS.designDsl;
+    let html = '<div class="ds-bottom-head"><b>事件字典</b><span>design.events · kind/类别/schema 字段/版本/兼容性</span>' +
+      '<button type="button" class="ds-bottom-btn" data-ds-bottom-btn="event-add">新增 kind</button></div>';
+    const events = (dsl && dsl.design && dsl.design.events && typeof dsl.design.events === "object" &&
+      !Array.isArray(dsl.design.events)) ? dsl.design.events : null;
+    if (!events) return html + '<div class="ds-bottom-note">先载入当前图再编辑事件字典（design.events 缺失）。</div>';
+    html += '<div class="ds-bottom-note">登记 kind 后行内补类别与 schema 字段（逗号分隔）；「升版」＝版本＋1 标记破坏性变更，需做兼容性检查。</div>';
+    const kinds = Object.keys(events).sort();
+    if (!kinds.length) return html + '<div class="ds-bottom-note">暂无登记 kind（design.events 为空）。</div>';
+    html += '<table class="ds-compile-table ds-dic-table"><thead><tr><th>kind</th><th>类别</th>' +
+      "<th>schema 字段</th><th>版本</th><th>兼容性</th><th>操作</th></tr></thead><tbody>";
+    kinds.forEach(function (kind) {
+      const rec = (events[kind] && typeof events[kind] === "object") ? events[kind] : {};
+      const version = Math.max(1, Math.floor(num(rec.version, 1)));
+      const schema = Array.isArray(rec.schema) ? rec.schema : [];
+      html += "<tr><td>" + esc(kind) + "</td>" +
+        '<td><input class="ds-dic-input" data-ds-event="category" data-ds-key="' + esc(kind) +
+        '" value="' + esc(String(rec.category || "")) + '" placeholder="—"></td>' +
+        '<td><input class="ds-dic-input ds-dic-wide" data-ds-event="schema" data-ds-key="' + esc(kind) +
+        '" value="' + esc(schema.join(", ")) + '" placeholder="逗号分隔"></td>' +
+        "<td>v" + version + "</td>" +
+        "<td>" + (version > 1
+          ? '<i class="ds-badge ds-badge-warn">需兼容性检查</i>'
+          : '<i class="ds-badge ds-badge-init">初始</i>') + "</td>" +
+        '<td><button type="button" class="ds-bottom-btn ds-dic-btn" data-ds-bottom-btn="event-bump" data-ds-key="' +
+        esc(kind) + '">升版</button><button type="button" class="ds-bottom-btn ds-dic-btn" data-ds-bottom-btn="event-del" data-ds-key="' +
+        esc(kind) + '">删除</button></td></tr>';
+    });
+    return html + "</tbody></table>";
+  }
+
+  function dsBottomEventAdd(dsl) { // 新增 kind（查重）→ 登记骨架 {category:"",schema:[],version:1}
+    const kind = window.prompt("事件 kind（如 trade.tick）", "");
+    if (kind === null || !kind.trim()) return;
+    const key = kind.trim();
+    if (dsl.design.events[key]) return designMsg("事件 kind 已存在：" + key);
+    dsPushUndo("事件字典新增 " + key); // 任务 11b：登记前压撤销栈
+    dsl.design.events[key] = { category: "", schema: [], version: 1 };
+    dsRefreshAll();
+    dsValidate(); // 编辑链统一校验（结果经 dsValidate 钩子回刷）
+    designMsg("事件 kind 已登记：" + key + "（v1 · 初始）");
+    dsBottomRender();
+  }
+
+  function dsBottomEventCommit(input, dsl) { // 行内编辑提交（change＝失焦/回车）：类别/schema 字段
+    const field = String(input.dataset.dsEvent || "");
+    const kind = String(input.dataset.dsKey || "");
+    const rec = (dsl.design.events[kind] && typeof dsl.design.events[kind] === "object")
+      ? dsl.design.events[kind] : null;
+    if (!rec) return designMsg("事件 kind 不存在：" + kind);
+    if (field === "category") {
+      const value = String(input.value || "").trim();
+      if (String(rec.category || "") === value) return; // 未变不压栈不写回
+      dsPushUndo("事件字典类别 " + kind); // 任务 11b：类别变更前压撤销栈
+      rec.category = value;
+    } else if (field === "schema") {
+      const seen = {};
+      const value = String(input.value || "").split(/[\s,，]+/).map(function (item) {
+        return item.trim();
+      }).filter(Boolean).filter(function (item) { // 保序去重
+        if (seen[item]) return false;
+        seen[item] = true;
+        return true;
+      });
+      if (JSON.stringify(Array.isArray(rec.schema) ? rec.schema : []) === JSON.stringify(value)) return; // 未变
+      dsPushUndo("事件字典 schema " + kind); // 任务 11b：schema 变更前压撤销栈
+      rec.schema = value;
+    } else {
+      return;
+    }
+    dsRefreshAll();
+    dsValidate(); // 编辑链统一校验
+    designMsg("事件字典已更新：" + kind + "（" + field + "）");
+    dsBottomRender();
+  }
+
+  function dsBottomEventBump(dsl, btn) { // 升版：版本＋1（破坏性变更 → 徽标转「需兼容性检查」）
+    const kind = String(btn.dataset.dsKey || "");
+    const rec = (dsl.design.events[kind] && typeof dsl.design.events[kind] === "object")
+      ? dsl.design.events[kind] : null;
+    if (!rec) return designMsg("事件 kind 不存在：" + kind);
+    const from = Math.max(1, Math.floor(num(rec.version, 1)));
+    const to = from + 1;
+    if (!window.confirm("将 " + kind + " 升版 v" + from + " → v" + to + "？（升版视为破坏性变更，标记需兼容性检查）")) return;
+    dsPushUndo("事件升版 " + kind + " v" + from + "→v" + to); // 任务 11b：升版前压撤销栈
+    rec.version = to;
+    dsRefreshAll();
+    dsValidate(); // 编辑链统一校验
+    designMsg("事件已升版：" + kind + " v" + from + " → v" + to + "（需兼容性检查）");
+    dsBottomRender();
+  }
+
+  function dsBottomEventDel(dsl, btn) { // 删除登记（confirm；流 schema 引用不动，悬空由校验页签提示）
+    const kind = String(btn.dataset.dsKey || "");
+    if (!dsl.design.events[kind]) return designMsg("事件 kind 不存在：" + kind);
+    if (!window.confirm("删除事件 kind " + kind + "？（design.events 登记一并移除，流 schema 不动）")) return;
+    dsPushUndo("事件字典删除 " + kind); // 任务 11b：删除前压撤销栈
+    delete dsl.design.events[kind];
+    dsRefreshAll();
+    dsValidate(); // 编辑链统一校验
+    designMsg("事件 kind 已删除：" + kind);
+    dsBottomRender();
+  }
+
+  /* ---------- 任务 11b·流契约页签：dsl.streams 每流折叠卡片（schema/key/order/buffer/semantics/capacity） ---------- */
+
+  function dsBottomStreamRefs(dsl, name) { // 流引用方（produce/subscribe；复合子体递归含入）
+    const refs = { producers: [], subscribers: [] };
+    const walk = function (node) {
+      if (!node || typeof node !== "object") return;
+      (Array.isArray(node.produce) ? node.produce : []).forEach(function (item) {
+        if (String(item) === name) refs.producers.push(String(node.id || ""));
+      });
+      (Array.isArray(node.subscribe) ? node.subscribe : []).forEach(function (item) {
+        if (String(item) === name) refs.subscribers.push(String(node.id || ""));
+      });
+      (Array.isArray(node.children) ? node.children : []).forEach(walk);
+    };
+    (Array.isArray(dsl && dsl.bodies) ? dsl.bodies : []).forEach(walk);
+    return refs;
+  }
+
+  function dsBottomContractsHtml() {
+    const dsl = OPS.designDsl;
+    let html = '<div class="ds-bottom-head"><b>流契约</b><span>dsl.streams · schema/key/order/buffer/semantics/capacity</span>' +
+      '<button type="button" class="ds-bottom-btn" data-ds-bottom-btn="stream-add">新建流草稿</button></div>';
+    const streams = (dsl && Array.isArray(dsl.streams)) ? dsl.streams : null;
+    if (!streams) return html + '<div class="ds-bottom-note">先载入当前图再编辑流契约（dsl.streams 缺失）。</div>';
+    if (!streams.length) html += '<div class="ds-bottom-note">暂无流契约（dsl.streams 为空）。</div>';
+    streams.forEach(function (spec) {
+      if (!spec || typeof spec !== "object" || !spec.name) return; // 坏行跳过（校验页签会报）
+      const name = String(spec.name);
+      const refs = dsBottomStreamRefs(dsl, name);
+      const open = !!DS_BOTTOM.contractOpen[name];
+      html += '<div class="ds-compile-sec' + (open ? " open" : "") + '" data-ds-ctr-sec="' + esc(name) + '">' +
+        '<button type="button" class="ds-compile-head" data-ds-ctr-head="' + esc(name) + '">' + esc(name) +
+        "<i>" + refs.producers.length + " 产 / " + refs.subscribers.length + " 订</i></button>" +
+        '<div class="ds-compile-body">' + dsBottomContractCardHtml(spec, refs) + "</div></div>";
+    });
+    return html + '<div class="ds-bottom-note">DSL 无「过滤」「delta 基线」契约字段——如实标注不臆造：过滤由路由体（composite dispatch 的 kinds/subjects）在图内实现；delta 基线由 materializer 体在图内实现。</div>';
+  }
+
+  function dsBottomContractCardHtml(spec, refs) { // 单流契约卡片（DSL 实有六字段行内编辑＋引用方＋删除）
+    const name = String(spec.name);
+    const schema = Array.isArray(spec.schema) ? spec.schema : [];
+    const order = String(spec.order || "FIFO") === "Causal" ? "Causal" : "FIFO";
+    const buffer = String(spec.buffer || "Bounded") === "Latest" ? "Latest" : "Bounded";
+    const semanticsRaw = String(spec.semantics || "Snapshot");
+    const semantics = ["Snapshot", "Delta", "Command"].indexOf(semanticsRaw) >= 0 ? semanticsRaw : "Snapshot";
+    let html = '<div class="ds-ctr-grid">' +
+      '<label>schema（kind，逗号分隔）<input class="ds-dic-input ds-dic-wide" data-ds-ctr="schema" data-ds-key="' +
+      esc(name) + '" value="' + esc(schema.join(", ")) + '" placeholder="如 order.filled"></label>' +
+      '<label>key（分区键）<input class="ds-dic-input" data-ds-ctr="key" data-ds-key="' + esc(name) +
+      '" value="' + esc(String(spec.key || "subject")) + '"></label>' +
+      '<label>order（顺序）<select class="ds-ctr-select" data-ds-ctr="order" data-ds-key="' + esc(name) + '">' +
+      dsBottomOptions(["FIFO", "Causal"], order) + "</select></label>" +
+      '<label>buffer（背压缓冲）<select class="ds-ctr-select" data-ds-ctr="buffer" data-ds-key="' + esc(name) + '">' +
+      dsBottomOptions(["Bounded", "Latest"], buffer) + "</select></label>" +
+      '<label>semantics（载荷语义）<select class="ds-ctr-select" data-ds-ctr="semantics" data-ds-key="' + esc(name) + '">' +
+      dsBottomOptions(["Snapshot", "Delta", "Command"], semantics) + "</select></label>" +
+      '<label>capacity（背压容量，正整数）<input type="number" min="1" step="1" class="ds-dic-input" data-ds-ctr="capacity" data-ds-key="' +
+      esc(name) + '" value="' + num(spec.capacity, 64) + '"></label></div>';
+    html += '<div class="ds-ctr-refs">引用方：产出 ' + (refs.producers.length ? refs.producers.map(esc).join(", ") : "无") +
+      " · 订阅 " + (refs.subscribers.length ? refs.subscribers.map(esc).join(", ") : "无") +
+      ' <button type="button" class="ds-bottom-btn ds-dic-btn" data-ds-bottom-btn="stream-del" data-ds-key="' +
+      esc(name) + '">删除流契约</button></div>';
+    return html;
+  }
+
+  function dsBottomOptions(values, current) { // select 选项（当前值选中）
+    return values.map(function (value) {
+      return '<option value="' + esc(value) + '"' + (value === current ? " selected" : "") + ">" + esc(value) + "</option>";
+    }).join("");
+  }
+
+  function dsBottomContractCommit(input, dsl) { // 契约字段提交（change）：逐字段校验写回
+    const field = String(input.dataset.dsCtr || "");
+    const name = String(input.dataset.dsKey || "");
+    const spec = (Array.isArray(dsl.streams) ? dsl.streams : []).find(function (item) {
+      return item && typeof item === "object" && String(item.name) === name;
+    });
+    if (!spec) return designMsg("流契约不存在：" + name);
+    if (field === "schema") {
+      const seen = {};
+      const value = String(input.value || "").split(/[\s,，]+/).map(function (item) {
+        return item.trim();
+      }).filter(Boolean).filter(function (item) { // 保序去重
+        if (seen[item]) return false;
+        seen[item] = true;
+        return true;
+      });
+      if (JSON.stringify(Array.isArray(spec.schema) ? spec.schema : []) === JSON.stringify(value)) return; // 未变
+      dsPushUndo("流 schema " + name); // 任务 11b：schema 变更前压撤销栈
+      spec.schema = value;
+    } else if (field === "key") {
+      const value = String(input.value || "").trim() || "subject"; // 空键回退缺省 subject
+      if (String(spec.key || "subject") === value) return;
+      dsPushUndo("流 key " + name); // 任务 11b：分区键变更前压撤销栈
+      spec.key = value;
+    } else if (field === "order") {
+      const value = String(input.value) === "Causal" ? "Causal" : "FIFO";
+      if (String(spec.order || "FIFO") === value) return;
+      dsPushUndo("流 order " + name); // 任务 11b：顺序变更前压撤销栈
+      spec.order = value;
+    } else if (field === "buffer") {
+      const value = String(input.value) === "Latest" ? "Latest" : "Bounded";
+      if (String(spec.buffer || "Bounded") === value) return;
+      dsPushUndo("流 buffer " + name); // 任务 11b：缓冲变更前压撤销栈
+      spec.buffer = value;
+    } else if (field === "semantics") {
+      const raw = String(input.value);
+      const value = ["Snapshot", "Delta", "Command"].indexOf(raw) >= 0 ? raw : "Snapshot";
+      if (String(spec.semantics || "Snapshot") === value) return;
+      dsPushUndo("流 semantics " + name); // 任务 11b：载荷语义变更前压撤销栈
+      spec.semantics = value;
+    } else if (field === "capacity") {
+      const parsed = parseInt(String(input.value), 10);
+      if (!isFinite(parsed) || parsed < 1) {
+        return designMsg("capacity 必须为正整数（当前 " + String(input.value) + "，未写回）");
+      }
+      if (num(spec.capacity, 64) === parsed) return;
+      dsPushUndo("流 capacity " + name); // 任务 11b：容量变更前压撤销栈
+      spec.capacity = parsed;
+    } else {
+      return;
+    }
+    dsRefreshAll();
+    dsValidate(); // 编辑链统一校验
+    designMsg("流契约已更新：" + name + "（" + field + "，契约影响全部引用方）");
+    dsBottomRender();
+  }
+
+  function dsBottomStreamAdd(dsl) { // 新建流草稿（查重；与拖线/右键草稿同字段缺省）
+    const raw = window.prompt("流名称", "");
+    if (raw === null || !raw.trim()) return;
+    const name = raw.trim();
+    if (dsStreamTaken(dsl, name)) return designMsg("流名已占用：" + name);
+    if (!Array.isArray(dsl.streams)) dsl.streams = [];
+    dsPushUndo("流契约新增 " + name); // 任务 11b：草稿创建前压撤销栈
+    dsl.streams.push({
+      name: name,
+      schema: [],
+      key: "subject",
+      order: "FIFO",
+      buffer: "Bounded",
+      semantics: "Snapshot",
+      capacity: 64,
+    });
+    DS_BOTTOM.contractOpen[name] = true; // 新建即展开
+    dsRefreshAll();
+    dsValidate(); // 编辑链统一校验
+    designMsg("流草稿已建：" + name + "（subject/FIFO/Bounded/Snapshot/64）");
+    dsBottomRender();
+  }
+
+  function dsBottomStreamDel(dsl, btn) { // 删流契约（confirm 提示引用方；悬空引用由校验页签提示）
+    const name = String(btn.dataset.dsKey || "");
+    const idx = (Array.isArray(dsl.streams) ? dsl.streams : []).findIndex(function (item) {
+      return item && typeof item === "object" && String(item.name) === name;
+    });
+    if (idx < 0) return designMsg("流契约不存在：" + name);
+    const refs = dsBottomStreamRefs(dsl, name);
+    if (!window.confirm("删除流契约 " + name + "？（引用方：产出 " + refs.producers.length + " · 订阅 " +
+      refs.subscribers.length + "，删除后引用悬空，校验页签会提示）")) return;
+    dsPushUndo("流契约删除 " + name); // 任务 11b：删除前压撤销栈
+    dsl.streams.splice(idx, 1);
+    delete DS_BOTTOM.contractOpen[name];
+    dsRefreshAll();
+    dsValidate(); // 编辑链统一校验
+    designMsg("流契约已删除：" + name);
+    dsBottomRender();
+  }
+
+  /* ---------- 任务 11b·定时器堆页签：只读双段（DSL 注册对照＋运行堆摘要），零编辑控件 ---------- */
+
+  function dsBottomTimersHtml() { // 「只读：不可编辑堆」——编辑走右侧检查器「定时注册」页签
+    return '<div class="ds-bottom-head"><b>定时器堆</b><span>只读：不可编辑堆</span></div>' +
+      '<div class="ds-bottom-note">双段只读：DSL 注册对照＝POST /api/designer/compile 取 timer_registry（只读不挂载）；' +
+      "运行堆摘要＝GET /api/telemetry 的 timers 段（now/entries/log）。编辑定时注册走右侧检查器「定时注册」页签。</div>" +
+      '<div class="ds-ctr-block"><b>DSL 注册对照</b><div data-ds-timer-dsl class="ds-bottom-note">编译中…</div></div>' +
+      '<div class="ds-ctr-block"><b>运行堆摘要</b><div data-ds-timer-run class="ds-bottom-note">读取中…</div></div>';
+  }
+
+  async function dsBottomTimersRun() { // 激活即拉双段（独立过期令牌；无轮询）
+    const box = document.getElementById("ds-bottom-body");
+    if (!box || DS_BOTTOM.tab !== "timers") return;
+    const token = DS_BOTTOM.timerSeq = DS_BOTTOM.timerSeq + 1; // 过期令牌
+    const dsl = designDsl(); // 草稿＝文本框当前内容（解析失败已提示）
+    const dslSlot = box.querySelector("[data-ds-timer-dsl]");
+    if (dslSlot) {
+      if (!dsl) dslSlot.textContent = "DSL 文本解析失败，注册对照不可用。";
+      else {
+        try {
+          const res = await postJSON("/api/designer/compile", { dsl: dsl });
+          if (token !== DS_BOTTOM.timerSeq || !dslSlot.isConnected) return; // 过期响应丢弃
+          dslSlot.innerHTML = dsBottomTimerRegistryHtml(res);
+        } catch (err) {
+          if (token !== DS_BOTTOM.timerSeq || !dslSlot.isConnected) return;
+          dslSlot.innerHTML = '<span class="ds-bottom-err">注册对照编译失败：' + esc(String(err.message || err)) + "</span>";
+        }
+      }
+    }
+    const runSlot = box.querySelector("[data-ds-timer-run]");
+    if (runSlot) {
+      try {
+        const tel = await getJSON("/api/telemetry");
+        if (token !== DS_BOTTOM.timerSeq || !runSlot.isConnected) return; // 过期响应丢弃
+        runSlot.innerHTML = dsBottomTimerRunHtml(tel);
+      } catch (err) {
+        if (token !== DS_BOTTOM.timerSeq || !runSlot.isConnected) return;
+        runSlot.innerHTML = '<span class="ds-bottom-err">运行遥测读取失败：' + esc(String(err.message || err)) + "</span>";
+      }
+    }
+  }
+
+  function dsBottomTimerRegistryHtml(res) { // timer_registry 表（body/kind/interval/end_time/child）
+    const rows = (res && Array.isArray(res.timer_registry)) ? res.timer_registry : [];
+    if (!rows.length) return '<span class="ds-bottom-note">当前 DSL 无定时注册条目。</span>';
+    let html = '<table class="ds-compile-table"><thead><tr><th>body</th><th>kind</th>' +
+      "<th>interval</th><th>end_time</th><th>child</th></tr></thead><tbody>";
+    rows.forEach(function (row) {
+      html += "<tr><td>" + esc(dsBottomCellText(row && row.body)) + "</td><td>" +
+        esc(dsBottomCellText(row && row.kind)) + "</td><td>" + esc(dsBottomCellText(row && row.interval)) +
+        "</td><td>" + esc(dsBottomCellText(row && row.end_time)) + "</td><td>" +
+        esc(dsBottomCellText(row && row.child)) + "</td></tr>";
+    });
+    return html + "</tbody></table>";
+  }
+
+  function dsBottomTimerRunHtml(tel) { // 运行堆：timers.now/entries/log 只读摘要
+    const timers = (tel && tel.timers && typeof tel.timers === "object") ? tel.timers : {};
+    const entries = Array.isArray(timers.entries) ? timers.entries : [];
+    const logs = Array.isArray(timers.log) ? timers.log : [];
+    let html = '<div class="ds-bottom-note">now ' + num(timers.now, num(tel && tel.now, 0)).toFixed(3) +
+      " · 有效注册 " + entries.length + " 条 · 日志 " + logs.length + " 行</div>";
+    if (entries.length) {
+      html += '<table class="ds-compile-table"><thead><tr><th>body</th><th>kind</th><th>next</th>' +
+        "<th>interval</th><th>end_time</th><th>seq</th></tr></thead><tbody>";
+      entries.forEach(function (entry) {
+        html += "<tr><td>" + esc(String(entry && entry.body || "—")) + "</td><td>" +
+          esc(String(entry && entry.kind || "—")) + "</td><td>" + num(entry && entry.next, 0).toFixed(3) +
+          "</td><td>" + esc(dsBottomCellText(entry && entry.interval)) + "</td><td>" +
+          esc(dsBottomCellText(entry && entry.end_time)) + "</td><td>" +
+          esc(String(entry && entry.seq !== undefined ? entry.seq : "—")) + "</td></tr>";
+      });
+      html += "</tbody></table>";
+    } else {
+      html += '<div class="ds-bottom-note">运行堆当前无有效注册（未挂载设计或无定时器）。</div>';
+    }
+    if (logs.length) { // 日志尾行（新→旧，≤8 行）
+      html += '<div class="ds-bottom-note">最近日志（新→旧，≤8 行）：</div>';
+      logs.slice(-8).reverse().forEach(function (item) {
+        html += '<div class="ds-ctr-logline"><i>' + num(item && item.ts, 0).toFixed(3) + "</i> " +
+          esc(String(item && item.action || "")) + " · " + esc(String(item && item.body_id || "")) +
+          " :: " + esc(String(item && item.kind || "")) + " → next " + num(item && item.next_ts, 0).toFixed(3) + "</div>";
+      });
+    }
+    return html;
+  }
+
+  /* ---------- 任务 11b·快照差异页签：草稿↔运行体级 diff＋六槽 snapshot_slots 两次编译比对 ---------- */
+
+  function dsBottomSnapshotsHtml() { // 同步骨架（激活即跑 dsBottomSnapshotsRun 填充）
+    return dsBottomSnapHeadHtml() + '<div class="ds-bottom-note">对比中：草稿（#design-json）↔ 运行系统（GET /api/design）。</div>';
+  }
+
+  function dsBottomSnapHeadHtml() { // 头行（「刷新对比」）
+    return '<div class="ds-bottom-head"><b>快照差异</b><span>草稿 ↔ 运行系统</span>' +
+      '<button type="button" class="ds-bottom-btn" data-ds-bottom-btn="snap-run">刷新对比</button></div>';
+  }
+
+  async function dsBottomSnapshotsRun() { // 草稿＝文本框；运行＝GET /api/design；六槽＝两次编译
+    const box = document.getElementById("ds-bottom-body");
+    if (!box || DS_BOTTOM.tab !== "snapshots") return;
+    const token = DS_BOTTOM.snapSeq = DS_BOTTOM.snapSeq + 1; // 过期令牌
+    box.innerHTML = dsBottomSnapshotsHtml();
+    const draft = designDsl(); // 草稿＝#design-json 当前文本（解析失败已提示）
+    let runErr = "";
+    let run = null;
+    try {
+      const data = await getJSON("/api/design");
+      run = (data && data.dsl && typeof data.dsl === "object") ? data.dsl : null;
+      if (!run) runErr = "响应缺少 dsl 字段";
+    } catch (err) {
+      runErr = String(err.message || err);
+    }
+    if (token !== DS_BOTTOM.snapSeq || !box.isConnected) return; // 过期响应丢弃
+    if (!draft) {
+      box.innerHTML = dsBottomSnapHeadHtml() +
+        '<div class="ds-bottom-err">草稿不可用：DSL 文本解析失败（先修正文本再「刷新对比」）。</div>';
+      return;
+    }
+    if (runErr) {
+      box.innerHTML = dsBottomSnapHeadHtml() +
+        '<div class="ds-bottom-err">运行 DSL 载入失败：' + esc(runErr) + "（体级/六槽对比均不可用；「刷新对比」重试）</div>";
+      return;
+    }
+    const diff = dsBottomBodyDiff(draft, run); // 体级差异（纯前端比对，先渲染不等编译）
+    box.innerHTML = dsBottomSnapHeadHtml() + dsBottomSnapBodyHtml(diff) +
+      '<div class="ds-ctr-block"><b>六槽快照对比（snapshot_slots·两次编译）</b>' +
+      '<div data-ds-snap-slots><div class="ds-bottom-note">编译比对中…（草稿与运行各 POST /api/designer/compile 一次，只读不挂载）</div></div></div>';
+    const slotEl = box.querySelector("[data-ds-snap-slots]");
+    const pair = await Promise.all([dsBottomSnapCompile(draft), dsBottomSnapCompile(run)]);
+    if (token !== DS_BOTTOM.snapSeq || !slotEl || !slotEl.isConnected) return; // 过期响应丢弃
+    slotEl.innerHTML = dsBottomSnapSlotsHtml(pair[0], pair[1]);
+  }
+
+  async function dsBottomSnapCompile(dsl) { // 六槽对比的一次编译（失败不抛错：红字注记，不阻断体级对比）
+    try {
+      return { ok: true, res: await postJSON("/api/designer/compile", { dsl: dsl }) };
+    } catch (err) {
+      return { ok: false, err: String(err.message || err) };
+    }
+  }
+
+  function dsBottomSnapBodyHtml(diff) { // 体级差异三段（新增/移除/变更）；全空＝草稿与运行系统一致
+    if (!diff.added.length && !diff.removed.length && !diff.changed.length) {
+      return '<div class="ds-bottom-note">草稿与运行系统一致（体级对比无差异）。</div>';
+    }
+    let html = "";
+    if (diff.added.length) {
+      html += '<div class="ds-diff-sec"><b>新增（仅草稿）</b>';
+      diff.added.forEach(function (id) {
+        html += '<div class="ds-diff-row ds-diff-add">＋ ' + esc(id) + "</div>";
+      });
+      html += "</div>";
+    }
+    if (diff.removed.length) {
+      html += '<div class="ds-diff-sec"><b>移除（仅运行）</b>';
+      diff.removed.forEach(function (id) {
+        html += '<div class="ds-diff-row ds-diff-del">− ' + esc(id) + "</div>";
+      });
+      html += "</div>";
+    }
+    if (diff.changed.length) {
+      html += '<div class="ds-diff-sec"><b>变更</b>';
+      diff.changed.forEach(function (item) {
+        html += '<div class="ds-diff-row ds-diff-chg"><b>' + esc(item.id) + "</b>";
+        item.fields.forEach(function (line) {
+          html += '<i class="ds-diff-field">' + esc(line) + "</i>";
+        });
+        html += "</div>";
+      });
+      html += "</div>";
+    }
+    return html;
+  }
+
+  function dsBottomSnapSlotsHtml(draftRes, runRes) { // 六槽对比：共有体逐 slot 摘要比对
+    if (!draftRes.ok || !runRes.ok) {
+      return '<div class="ds-bottom-err">六槽对比不可用：' + esc(!draftRes.ok ? draftRes.err : runRes.err) +
+        "（编译失败红字注记；体级对比不受影响）</div>";
+    }
+    const rows = dsBottomSlotDiff(draftRes.res, runRes.res);
+    if (!rows.length) return '<div class="ds-bottom-note">六槽快照一致（共有体 slot 摘要无差异）。</div>';
+    return rows.map(function (row) {
+      return '<div class="ds-diff-row ds-diff-chg">' + esc(row.id) + "：<b>" +
+        row.keys.map(esc).join("、") + "</b> 槽摘要变更</div>";
+    }).join("");
+  }
+
+  function dsBottomBodyMap(dsl) { // 体扁平表（顶层＋复合子体递归）：id → 节点
+    const map = {};
+    const walk = function (node) {
+      if (!node || typeof node !== "object") return;
+      const id = String(node.id || "");
+      if (id && !map[id]) map[id] = node;
+      (Array.isArray(node.children) ? node.children : []).forEach(walk);
+    };
+    (Array.isArray(dsl && dsl.bodies) ? dsl.bodies : []).forEach(walk);
+    return map;
+  }
+
+  function dsBottomBodyDiff(draft, run) { // 体级差异：新增（仅草稿）/移除（仅运行）/变更
+    const a = dsBottomBodyMap(draft);
+    const b = dsBottomBodyMap(run);
+    const diff = { added: [], removed: [], changed: [] };
+    Object.keys(a).sort().forEach(function (id) {
+      if (!b[id]) { diff.added.push(id); return; }
+      const fields = dsBottomBodyFieldDiff(a[id], b[id]);
+      if (fields.length) diff.changed.push({ id: id, fields: fields });
+    });
+    Object.keys(b).sort().forEach(function (id) {
+      if (!a[id]) diff.removed.push(id);
+    });
+    return diff;
+  }
+
+  function dsBottomBodyFieldDiff(draftNode, runNode) { // 变更体逐字段行（type/订阅/产出/params/timers/children）
+    const fields = [];
+    if (String(draftNode.type || "") !== String(runNode.type || "")) {
+      fields.push("type：" + String(runNode.type || "—") + " → " + String(draftNode.type || "—"));
+    }
+    ["subscribe", "produce"].forEach(function (key) { // 订阅/产出增减行
+      const la = dsBottomNameList(draftNode[key]);
+      const lb = dsBottomNameList(runNode[key]);
+      const added = la.filter(function (x) { return lb.indexOf(x) < 0; });
+      const removed = lb.filter(function (x) { return la.indexOf(x) < 0; });
+      const parts = [];
+      if (added.length) parts.push("＋" + added.join(","));
+      if (removed.length) parts.push("−" + removed.join(","));
+      if (parts.length) fields.push(key + "：" + parts.join(" / "));
+    });
+    if (dsBottomJson(draftNode.params) !== dsBottomJson(runNode.params)) {
+      fields.push("params：" + dsBottomParamKeys(draftNode.params, runNode.params));
+    }
+    if (dsBottomJson(draftNode.timers) !== dsBottomJson(runNode.timers)) {
+      fields.push("timers：注册内容变更（条数 " + dsBottomCount(runNode.timers) + " → " + dsBottomCount(draftNode.timers) + "）");
+    }
+    if (dsBottomJson(draftNode.children) !== dsBottomJson(runNode.children)) {
+      fields.push("children：子体变更（" + dsBottomCount(runNode.children) + " → " + dsBottomCount(draftNode.children) + "）");
+    }
+    return fields;
+  }
+
+  function dsBottomSlotMap(res) { // snapshot_slots → {体 id: slots 表}
+    const map = {};
+    ((res && Array.isArray(res.snapshot_slots)) ? res.snapshot_slots : []).forEach(function (row) {
+      if (row && typeof row === "object" && row.id) {
+        map[String(row.id)] = (row.slots && typeof row.slots === "object") ? row.slots : {};
+      }
+    });
+    return map;
+  }
+
+  function dsBottomSlotDiff(draftRes, runRes) { // 共有体逐槽摘要比对（仅单侧的体由体级差异承接）
+    const a = dsBottomSlotMap(draftRes);
+    const b = dsBottomSlotMap(runRes);
+    const rows = [];
+    Object.keys(a).sort().forEach(function (id) {
+      if (!b[id]) return;
+      const sa = a[id];
+      const sb = b[id];
+      const keys = {};
+      Object.keys(sa).forEach(function (key) { keys[key] = true; });
+      Object.keys(sb).forEach(function (key) { keys[key] = true; });
+      const changed = Object.keys(keys).sort().filter(function (key) {
+        return dsBottomJson(sa[key]) !== dsBottomJson(sb[key]);
+      });
+      if (changed.length) rows.push({ id: id, keys: changed });
+    });
+    return rows;
+  }
+
+  function dsBottomJson(value) { // 规范化比对串（undefined→null；键序差异如实呈现）
+    return JSON.stringify(value === undefined ? null : value);
+  }
+
+  function dsBottomNameList(value) { // 引用数组 → 字符串表
+    return (Array.isArray(value) ? value : []).map(String);
+  }
+
+  function dsBottomCount(value) { // 数组条数（非数组 0）
+    return Array.isArray(value) ? value.length : 0;
+  }
+
+  function dsBottomParamKeys(a, b) { // params 变更键清单（全同值＝键序不同）
+    const oa = (a && typeof a === "object" && !Array.isArray(a)) ? a : {};
+    const ob = (b && typeof b === "object" && !Array.isArray(b)) ? b : {};
+    const keys = {};
+    Object.keys(oa).forEach(function (key) { keys[key] = true; });
+    Object.keys(ob).forEach(function (key) { keys[key] = true; });
+    const changed = Object.keys(keys).filter(function (key) {
+      return dsBottomJson(oa[key]) !== dsBottomJson(ob[key]);
+    });
+    return changed.length ? changed.join("、") + " 值变更" : "键序不同";
+  }
+
+  /* ---------- 任务 11b·重构日志页签：GET /api/designer/refactor（ts 降序）只读列表 ---------- */
+
+  function dsBottomRefactorHtml() { // 同步骨架（激活即跑 dsBottomRefactorRun 拉列表）
+    return dsBottomRefactorHeadHtml() + '<div class="ds-bottom-note">读取中…（GET /api/designer/refactor）</div>';
+  }
+
+  function dsBottomRefactorHeadHtml() { // 头行（刷新按钮）
+    return '<div class="ds-bottom-head"><b>重构日志</b><span>GET /api/designer/refactor · 按 ts 降序</span>' +
+      '<button type="button" class="ds-bottom-btn" data-ds-bottom-btn="refactor-run">刷新</button></div>';
+  }
+
+  async function dsBottomRefactorRun() { // 重构日志拉取（独立过期令牌；最新在前）
+    const box = document.getElementById("ds-bottom-body");
+    if (!box || DS_BOTTOM.tab !== "refactor") return;
+    const token = DS_BOTTOM.refactorSeq = DS_BOTTOM.refactorSeq + 1; // 过期令牌
+    box.innerHTML = dsBottomRefactorHtml();
+    try {
+      const records = await getJSON("/api/designer/refactor");
+      if (token !== DS_BOTTOM.refactorSeq || !box.isConnected) return; // 过期响应丢弃
+      box.innerHTML = dsBottomRefactorListHtml(Array.isArray(records) ? records : []);
+    } catch (err) {
+      if (token !== DS_BOTTOM.refactorSeq || !box.isConnected) return;
+      box.innerHTML = dsBottomRefactorHeadHtml() +
+        '<div class="ds-bottom-err">重构日志读取失败：' + esc(String(err.message || err)) + "（刷新重试）</div>";
+    }
+  }
+
+  function dsBottomRefactorListHtml(records) { // 记录卡片：kind/时间/说明/语义差异/摘要/回放兼容标记
+    if (!records.length) {
+      return dsBottomRefactorHeadHtml() + '<div class="ds-bottom-note">暂无重构记录（提升/降合/DSL 级重构入账后显示）。</div>';
+    }
+    let html = dsBottomRefactorHeadHtml() + '<div class="ds-bottom-note">共 ' + records.length + " 条（按 ts 降序）。</div>";
+    records.forEach(function (rec) {
+      const kind = String(rec && rec.kind || "refactor");
+      const note = String(rec && rec.note || "");
+      const semantic = (Array.isArray(rec && rec.semantic_diff) ? rec.semantic_diff : []).map(String);
+      const equiv = (rec && rec.equivalence !== undefined && rec.equivalence !== null && rec.equivalence !== "")
+        ? String(rec.equivalence) : ""; // 回放兼容标记（字段存在才渲染）
+      const summary = (rec && rec.summary && typeof rec.summary === "object") ? rec.summary : null;
+      html += '<div class="ds-rf-row"><div class="ds-rf-head"><i class="ds-rf-kind">' + esc(kind) + "</i>" +
+        '<span class="ds-rf-ts">' + esc(dsBottomTsText(rec && rec.ts)) + "</span>" +
+        (equiv ? '<i class="ds-rf-equiv">回放兼容：' + esc(equiv) + "</i>" : "") + "</div>";
+      if (note) html += '<div class="ds-rf-note">' + esc(note) + "</div>";
+      if (semantic.length) html += '<div class="ds-rf-diff">语义差异：' + semantic.map(esc).join("；") + "</div>";
+      html += '<div class="ds-rf-digest">摘要 ' + esc(dsBottomDigest(rec && rec.from_digest)) + " → " +
+        esc(dsBottomDigest(rec && rec.to_digest)) + "</div>";
+      if (summary) { // 体/流增减计数（bodies/streams 各 added/removed 名单）
+        const bodies = (summary.bodies && typeof summary.bodies === "object") ? summary.bodies : {};
+        const streams = (summary.streams && typeof summary.streams === "object") ? summary.streams : {};
+        html += '<div class="ds-rf-note">体 +' + dsBottomCount(bodies.added) + " −" + dsBottomCount(bodies.removed) +
+          " · 流 +" + dsBottomCount(streams.added) + " −" + dsBottomCount(streams.removed) + "</div>";
+      }
+      html += "</div>";
+    });
+    return html;
+  }
+
+  function dsBottomDigest(value) { // 摘要前 8 位（缺省 —）
+    const text = String(value || "");
+    return text ? text.slice(0, 8) + "…" : "—";
+  }
+
+  function dsBottomTsText(ts) { // epoch 秒 → UTC ISO（可读定位）
+    const date = new Date(num(ts, 0) * 1000);
+    return isNaN(date.getTime()) ? String(ts) : date.toISOString().replace("T", " ").slice(0, 19) + "Z";
+  }
+
+  /* ---------- 任务 11b·观测页签：DS.observe 开＝单次三接口只读汇总；关＝占位 ---------- */
+
+  function dsBottomObserveHtml() { // 关＝占位（含当前开关态）；开＝骨架（run 填充）
+    let html = '<div class="ds-bottom-head"><b>观测</b><span>运行指标只读汇总</span></div>';
+    if (!DS.observe) {
+      return html + '<div class="ds-bottom-note">按 R 开启观测后显示（当前：观测叠加关）。开启后画布叠加 1.5s 轮询徽章/流速；本页签为三接口单次拉取只读汇总。</div>';
+    }
+    return html + '<div class="ds-bottom-note">拉取中…（GET /api/telemetry ＋ /api/lag ＋ /api/graph）</div>';
+  }
+
+  function dsBottomObserveHeadHtml() { // 头行（无按钮——重进页签或按 R 关再开重新拉取）
+    return '<div class="ds-bottom-head"><b>观测</b><span>运行指标只读汇总</span></div>';
+  }
+
+  async function dsBottomObserveRun() { // 单次三接口并发拉取（独立过期令牌；不轮询）
+    const box = document.getElementById("ds-bottom-body");
+    if (!box || DS_BOTTOM.tab !== "observe" || !DS.observe) return;
+    const token = DS_BOTTOM.observeSeq = DS_BOTTOM.observeSeq + 1; // 过期令牌
+    box.innerHTML = dsBottomObserveHtml();
+    try {
+      const fetched = await Promise.all([getJSON("/api/telemetry"), getJSON("/api/lag"), getJSON("/api/graph")]);
+      if (token !== DS_BOTTOM.observeSeq || !box.isConnected) return; // 过期响应丢弃
+      box.innerHTML = dsBottomObserveSummaryHtml(fetched[0], fetched[1], fetched[2]);
+    } catch (err) {
+      if (token !== DS_BOTTOM.observeSeq || !box.isConnected) return;
+      box.innerHTML = dsBottomObserveHeadHtml() +
+        '<div class="ds-bottom-err">观测指标读取失败：' + esc(String(err.message || err)) + "</div>" +
+        '<div class="ds-bottom-note">按 R 关再开可重试；画布叠加轮询独立继续，下轮自动重试。</div>';
+    }
+  }
+
+  function dsBottomObserveSummaryHtml(tel, lag, graph) { // 三源真实字段只读汇总（不轮询）
+    const timers = (tel && tel.timers && typeof tel.timers === "object") ? tel.timers : {};
+    const entries = Array.isArray(timers.entries) ? timers.entries : [];
+    const logs = Array.isArray(timers.log) ? timers.log : [];
+    const bodies = (graph && Array.isArray(graph.bodies)) ? graph.bodies.length : 0;
+    const streams = (graph && Array.isArray(graph.streams)) ? graph.streams.length : 0;
+    const windows = (lag && Array.isArray(lag.windows)) ? lag.windows.length : 0;
+    const tl = (lag && lag.timer_trigger_lag && typeof lag.timer_trigger_lag === "object") ? lag.timer_trigger_lag : {};
+    let html = '<div class="ds-obs-grid">' +
+      '<div class="ds-obs-cell"><b>遥测</b><span>迭代 ' + num(tel && tel.iteration, 0) +
+      " · now " + num(tel && tel.now, 0).toFixed(3) + " · 图版本 " +
+      esc(String(tel && tel.graph_version !== undefined ? tel.graph_version : "—")) +
+      (tel && tel.paused ? " · 已暂停</span></div>" : " · 运行中</span></div>") +
+      '<div class="ds-obs-cell"><b>定时器</b><span>有效注册 ' + entries.length + " 条 · 日志 " + logs.length + " 行</span></div>" +
+      '<div class="ds-obs-cell"><b>图</b><span>体 ' + bodies + " · 流 " + streams + " · 图版本 " +
+      esc(String(graph && graph.graph_version !== undefined ? graph.graph_version : "—")) + "</span></div>" +
+      '<div class="ds-obs-cell"><b>滞后</b><span>窗口 ' + windows + " · 定时触发样本 " + num(tl.count, 0) +
+      (num(tl.count, 0) > 0
+        ? " · 最大 " + num(tl.max, 0).toFixed(3) + " · 均值 " + num(tl.mean, 0).toFixed(3) +
+          " · 最近 " + num(tl.last, 0).toFixed(3)
+        : " · 暂无样本") + "</span></div>" +
+      "</div>";
+    if (logs.length) { // 定时日志尾行（新→旧，≤5 行）
+      html += '<div class="ds-bottom-note">定时日志尾行（新→旧，≤5 行）：</div>';
+      logs.slice(-5).reverse().forEach(function (item) {
+        html += '<div class="ds-ctr-logline"><i>' + num(item && item.ts, 0).toFixed(3) + "</i> " +
+          esc(String(item && item.action || "")) + " · " + esc(String(item && item.body_id || "")) +
+          " :: " + esc(String(item && item.kind || "")) + "</div>";
+      });
+    }
+    return html + '<div class="ds-bottom-note">画布徽章/连线流速由观测叠加轮询刷新（R 开关，1.5s）；本页单次拉取，重进页签或按 R 关再开重新汇总。</div>';
+  }
+
+  function dsBottomObserveRefresh() { // R 键/命令面板开关后联动：观测页展开时重渲染（开→拉取，关→占位）
+    if (DS_BOTTOM.tab !== "observe") return;
+    dsBottomRender();
+    if (DS.observe) dsBottomObserveRun();
+  }
+
+  /* ---------- v2.0 任务 12：观测覆盖层——R 键/命令面板同源开关＋setInterval 1.5s 单点轮询
+       GET /api/telemetry＋/api/lag＋/api/graph 并发（过期令牌＋防重入），卡片徽章按体 id
+       只更新文本不整卡重渲，连线流速=telemetry.backtest.events 每流推送计数差分÷真实间隔；
+       离开设计层停表清叠加、回层开关仍开续表；只读（零写操作，无 postJSON） ---------- */
+
+  // 观测开关（R 键与命令面板同源）：开=启动 1.5s 轮询（立即首轮）；关=停表清画布叠加
+  function dsObserveToggle() {
+    DS.observe = !DS.observe;
+    if (DS.observe) dsObserveStart();
+    else dsObserveStop();
+    dsStatusText("ds-status-check", DS.observe ? "观测叠加开 · 1.5s 轮询" : "观测叠加关");
+    dsBottomObserveRefresh(); // 任务 11b：观测页签展开时随开关联动重渲染（开→拉取，关→占位）
+  }
+
+  // 启动轮询（幂等：句柄在则不重复起表）；重开重置差分基线（停表期间增量不折算流速）
+  function dsObserveStart() {
+    if (DS.obsTimer) return;
+    DS.obsPrev = null; // telemetry.backtest.events 每流推送计数差分基线重置
+    DS.obsPrevAt = 0;
+    dsObserveTick(); // 立即首轮（不等首个 1.5s 周期）
+    DS.obsTimer = setInterval(dsObserveTick, 1500); // 唯一轮询点：setInterval（红线禁 rAF 轮询）
+  }
+
+  // 停表并清画布叠加（观测关/离开设计层共用；幂等；作废在途回包）
+  function dsObserveStop() {
+    DS.obsSeq += 1; // 作废在途回包（停表后旧响应不再入画）
+    if (DS.obsTimer) {
+      clearInterval(DS.obsTimer); // 与 setInterval 成对清表（红线：禁 rAF 轮询）
+      DS.obsTimer = 0;
+    }
+    dsObserveClear();
+  }
+
+  // 单轮拉取：三接口并发＋过期令牌＋防重入（上一轮未归不叠发；慢响应不阻塞下一轮）
+  async function dsObserveTick() {
+    if (!DS.observe || DS.obsBusy) return;
+    DS.obsBusy = true;
+    const token = ++DS.obsSeq; // 过期令牌（停表/竞态丢弃旧响应）
+    try {
+      const fetched = await Promise.all([
+        getJSON("/api/telemetry"),
+        getJSON("/api/lag"),
+        getJSON("/api/graph"),
+      ]);
+      if (token !== DS.obsSeq || !DS.observe) return; // 过期响应丢弃
+      const tel = fetched[0];
+      const lag = fetched[1];
+      const graph = fetched[2];
+      const at = Date.now();
+      const events = (tel && tel.backtest && tel.backtest.events) || {}; // 每流累计推送数
+      const dtMs = DS.obsPrevAt ? at - DS.obsPrevAt : 0; // 与上轮的真实间隔
+      DS.obsData = { tel: tel, lag: lag, graph: graph }; // 缓存（卡片/连线重建后按缓存重绘叠加）
+      dsObserveBadges(graph, lag); // 卡片徽章（按体 id 只更新文本，不整卡重渲）
+      const rates = {}; // 连线流速：graph 无每流计数 → telemetry 每流推送计数差分替代（如实）
+      if (DS.obsPrev && dtMs > 0) {
+        Object.keys(events).forEach(function (name) {
+          const prev = Number(DS.obsPrev[name]);
+          const cur = Number(events[name]);
+          if (!isNaN(prev) && !isNaN(cur) && cur >= prev) {
+            rates[name] = (cur - prev) * 1000 / dtMs; // 条/秒
+          }
+        });
+      }
+      DS.obsRates = rates; // 缓存（dsDrawLinks 重绘后补画）
+      dsObservePaintRates(rates);
+      DS.obsPrev = events;
+      DS.obsPrevAt = at;
+      if (DS_BOTTOM.tab === "observe" && DS.observe) { // 观测页签展开：复用本轮数据刷新（零重拉）
+        DS_BOTTOM.observeSeq += 1; // 作废页签在途单次拉取（tick 数据更新鲜）
+        const box = document.getElementById("ds-bottom-body");
+        if (box) box.innerHTML = dsBottomObserveSummaryHtml(tel, lag, graph);
+      }
+    } catch (err) {
+      if (token === DS.obsSeq) DS.obsErrs += 1; // 只读轮询失败：静默计数下轮重试
+    } finally {
+      DS.obsBusy = false;
+    }
+  }
+
+  // 卡片徽章叠加（数据映射诚实——runtime 图卡按体 id 匹配，三响应真实字段才有徽章）：
+  // 事件计数=graph cards[].calls 逐条 received/outputs 求和；滞后=lag pool_transition_lag.
+  // pools[].timer_lag（池体，pool=体 id 匹配）或 timer_trigger_lag.by_kind[cards[].timer.kind]
+  // （定时体；_lag_stats count/max/mean/last，count>0 才渲染）；健康隔离=cards[].health
+  // （status/failures；仅非 healthy 渲染「健康：状态 ×失败数」）；无数据源的体不渲染徽章
+  function dsObserveBadges(graph, lag) {
+    const canvas = dsCanvas();
+    if (!canvas) return;
+    const cardsById = new Map();
+    ((graph && graph.cards) || []).forEach(function (card) {
+      if (card && card.id !== undefined) cardsById.set(String(card.id), card);
+    });
+    const poolsByBody = new Map();
+    ((lag && lag.pool_transition_lag && Array.isArray(lag.pool_transition_lag.pools))
+      ? lag.pool_transition_lag.pools : []).forEach(function (row) {
+      if (row && row.pool !== undefined) poolsByBody.set(String(row.pool), row);
+    });
+    const timerByKind = (lag && lag.timer_trigger_lag && lag.timer_trigger_lag.by_kind &&
+      typeof lag.timer_trigger_lag.by_kind === "object") ? lag.timer_trigger_lag.by_kind : {};
+    canvas.querySelectorAll(".ds-card[data-id]").forEach(function (cardEl) {
+      const id = String(cardEl.dataset.id || "");
+      const rt = cardsById.get(id);
+      const items = [];
+      if (rt) {
+        const calls = Array.isArray(rt.calls) ? rt.calls : [];
+        if (calls.length) {
+          let received = 0;
+          let outputs = 0;
+          calls.forEach(function (row) {
+            received += Number(row && row.received) || 0; // 收段计数（trace record_call）
+            outputs += Number(row && row.outputs) || 0; // 发段计数（trace record_call）
+          });
+          items.push({ cls: "ds-cbadge-evt", text: "收 " + received + " · 发 " + outputs });
+        }
+        const poolRow = poolsByBody.get(id);
+        const poolLag = poolRow && poolRow.timer_lag;
+        const kindStat = (rt.timer && rt.timer.kind && timerByKind[rt.timer.kind]) || null;
+        const lagStat = (poolLag && Number(poolLag.count) > 0) ? poolLag :
+          ((kindStat && Number(kindStat.count) > 0) ? kindStat : null); // count=0 不渲染滞后徽章
+        if (lagStat) {
+          items.push({ cls: "ds-cbadge-lag", text: "滞后 " + num(lagStat.last, 0).toFixed(3) + "s ×" + num(lagStat.count, 0) });
+        }
+        const health = (rt.health && typeof rt.health === "object") ? rt.health : null;
+        if (health && String(health.status || "healthy") !== "healthy") { // healthy=无徽章（无事可警）
+          items.push({ cls: "ds-cbadge-hp", text: "健康：" + String(health.status) + " ×" + (Number(health.failures) || 0) });
+        }
+      }
+      let strip = cardEl.querySelector(":scope > .ds-badges");
+      if (!items.length) { // 该体无真实数据：不渲染徽章（诚实原则）
+        if (strip) strip.remove();
+        return;
+      }
+      const sig = items.map(function (item) { return item.cls + "|" + item.text; }).join(";");
+      if (!strip) {
+        strip = document.createElement("div");
+        strip.className = "ds-badges";
+        cardEl.appendChild(strip); // 只追加徽章条，不动卡片既有骨架
+      }
+      if (strip.dataset.sig !== sig) { // 文本未变不触碰 DOM（每 1.5s 一轮零扰动）
+        strip.dataset.sig = sig;
+        strip.innerHTML = items.map(function (item) {
+          return '<span class="ds-cbadge ' + item.cls + '">' + esc(item.text) + "</span>";
+        }).join("");
+      }
+    });
+  }
+
+  // 连线流速标签（每边 .ds-link-rate，流名标签下方错开 14px）：rates={流名: 条/秒}；
+  // 无差分数据（首轮/停表后首轮）或该流无推送计数 → 不渲染该边流速（诚实原则）
+  function dsObservePaintRates(rates) {
+    const canvas = dsCanvas();
+    const svg = canvas && canvas.querySelector(".ds-links");
+    const g = svg && svg.querySelector("g");
+    if (!g) return;
+    g.querySelectorAll(".ds-link-rate").forEach(function (node) { node.remove(); });
+    const pairTotal = new Map();
+    (DS.links || []).forEach(function (edge) {
+      const pair = edge.from + "→" + edge.to;
+      pairTotal.set(pair, (pairTotal.get(pair) || 0) + 1);
+    });
+    const pairSeen = new Map();
+    (DS.links || []).forEach(function (edge) {
+      const pair = edge.from + "→" + edge.to;
+      const idx = pairSeen.get(pair) || 0;
+      pairSeen.set(pair, idx + 1);
+      const rate = rates && rates[edge.stream];
+      if (rate === undefined) return; // 该流无每流推送计数：不渲染流速
+      const stagger = (idx - ((pairTotal.get(pair) || 1) - 1) / 2) * 16; // 与 dsDrawLinks 同对错开
+      const selfLoop = edge.from === edge.to;
+      const p1 = dsPortWorld(edge.from, "out", edge.stream);
+      const p2 = dsPortWorld(edge.to, "in", edge.stream);
+      const mid = dsLinkMid(p1, p2, stagger, selfLoop);
+      const label = document.createElementNS(DS_SVG, "text");
+      label.setAttribute("x", Math.round(mid.x));
+      label.setAttribute("y", Math.round(mid.y) + 14); // 流名标签下方错开
+      label.setAttribute("class", "ds-link-rate");
+      label.textContent = rate >= 10 ? Math.round(rate) + "/s" : rate.toFixed(1) + "/s";
+      g.appendChild(label);
+    });
+  }
+
+  // 清画布叠加：徽章条与流速标签全移除（观测关/离开设计层；幂等）
+  function dsObserveClear() {
+    const canvas = dsCanvas();
+    if (!canvas) return;
+    canvas.querySelectorAll(".ds-card .ds-badges").forEach(function (strip) { strip.remove(); });
+    const svg = canvas.querySelector(".ds-links");
+    const g = svg && svg.querySelector("g");
+    if (g) g.querySelectorAll(".ds-link-rate").forEach(function (node) { node.remove(); });
+  }
+
+  /* ---------- v2.0 任务 12：YAML 双向对话框（导出回填文本域 / 导入覆盖草稿可撤销） ---------- */
+
+  const DS_YAML = { open: false, busy: false };
+
+  function dsYamlOpen() {
+    const box = document.getElementById("ds-yaml-dialog");
+    if (!box) return;
+    DS_YAML.open = true;
+    box.classList.remove("hidden");
+    const text = document.getElementById("ds-yaml-text");
+    if (text) text.focus();
+  }
+
+  function dsYamlClose() {
+    DS_YAML.open = false;
+    const box = document.getElementById("ds-yaml-dialog");
+    if (box) box.classList.add("hidden");
+  }
+
+  function dsYamlMsg(text) {
+    dsStatusText("ds-yaml-msg", text);
+  }
+
+  // 导出：POST /api/designer/yaml {direction:"to_yaml", dsl} → res.yaml 回填 #ds-yaml-text
+  async function dsYamlExport() {
+    if (DS_YAML.busy) return;
+    dsSyncFromText(); // 文本框手改优先
+    const dsl = OPS.designDsl;
+    if (!dsl || typeof dsl !== "object") return dsYamlMsg("先载入当前图再导出");
+    DS_YAML.busy = true;
+    dsYamlMsg("导出中…");
+    try {
+      const res = await postJSON("/api/designer/yaml", { direction: "to_yaml", dsl: dsl });
+      const yaml = String((res && res.yaml) || "");
+      const text = document.getElementById("ds-yaml-text");
+      if (text) text.value = yaml;
+      dsYamlMsg("已导出 YAML（" + (yaml ? yaml.split("\n").length : 0) + " 行）");
+    } catch (err) {
+      dsYamlMsg("导出失败：" + String(err.message || err));
+    } finally {
+      DS_YAML.busy = false;
+    }
+  }
+
+  // 导入：confirm「将用 YAML 解析出的 DSL 覆盖当前草稿」→ POST {direction:"from_yaml", yaml}
+  // → 取响应 dsl → dsAdoptDesign（可撤销：压「设计换装」快照）→ 自动 dsValidate
+  async function dsYamlImport() {
+    if (DS_YAML.busy) return;
+    const text = document.getElementById("ds-yaml-text");
+    const yaml = String((text && text.value) || "").trim();
+    if (!yaml) return dsYamlMsg("先粘贴 YAML 再导入");
+    if (!window.confirm("将用 YAML 解析出的 DSL 覆盖当前草稿？（可撤销）")) return;
+    DS_YAML.busy = true;
+    dsYamlMsg("导入中…");
+    try {
+      const res = await postJSON("/api/designer/yaml", { direction: "from_yaml", yaml: yaml });
+      const dsl = res && res.dsl;
+      if (!dsl || typeof dsl !== "object") throw new Error("响应缺少 dsl");
+      dsAdoptDesign(dsl, "已从 YAML 导入"); // 深拷贝换装：压撤销栈→全量刷新→自动校验→designMsg
+      dsYamlMsg("已导入草稿（可撤销）");
+    } catch (err) {
+      dsYamlMsg("导入失败：" + String(err.message || err));
+    } finally {
+      DS_YAML.busy = false;
+    }
+  }
+
+  /* ---------- v2.0 任务 12：发布/回滚对话框（版本库只读列表＋发布入账＋回滚载草稿） ---------- */
+
+  const DS_PUB = { open: false, busy: false };
+
+  function dsPubOpen() {
+    const box = document.getElementById("ds-pub-dialog");
+    if (!box) return;
+    DS_PUB.open = true;
+    box.classList.remove("hidden");
+    const note = document.getElementById("ds-pub-note");
+    if (note) note.focus();
+    dsPubRefreshList(); // 打开即刷新版本列表
+  }
+
+  function dsPubClose() {
+    DS_PUB.open = false;
+    const box = document.getElementById("ds-pub-dialog");
+    if (box) box.classList.add("hidden");
+  }
+
+  function dsPubMsg(text) {
+    dsStatusText("ds-pub-msg", text);
+  }
+
+  // 版本列表：GET /api/designer/designs → manifests（version/created/digest/parent/note/
+  // operator），新版本在前；digest 取前 8 位；每行「回滚」按钮（data-ds-pub-ver=version）
+  async function dsPubRefreshList() {
+    const list = document.getElementById("ds-pub-list");
+    if (!list) return;
+    dsPubMsg("版本列表刷新中…");
+    try {
+      const versions = await getJSON("/api/designer/designs");
+      const rows = (Array.isArray(versions) ? versions : []).slice().reverse(); // 升序存储 → 新→旧展示
+      if (!rows.length) {
+        list.innerHTML = '<div class="ds-bottom-note">暂无已发布版本</div>';
+        dsPubMsg("暂无已发布版本");
+        return;
+      }
+      list.innerHTML = rows.map(function (item) {
+        const version = String(item.version || "");
+        const digest = String(item.digest || "");
+        return '<div class="ds-pub-row">' +
+          "<b>v" + esc(version) + "</b>" +
+          '<span class="ds-pub-meta">' + esc(String(item.created || "—")) + " · " +
+          esc(digest.slice(0, 8) || "—") + "</span>" +
+          '<span class="ds-pub-op">' + esc(String(item.operator || "")) + "</span>" +
+          '<span class="ds-pub-note">' + esc(String(item.note || "")) + "</span>" +
+          '<button type="button" data-ds-pub-ver="' + esc(version) + '">回滚</button>' +
+          "</div>";
+      }).join("");
+      dsPubMsg("共 " + rows.length + " 个版本（新→旧）");
+    } catch (err) {
+      list.innerHTML = "";
+      dsPubMsg("版本列表读取失败：" + String(err.message || err));
+    }
+  }
+
+  // 发布：POST /api/designer/publish {dsl, note, operator} → manifest；成功后清草稿重构
+  // 队列（后端 publish_with_refactors 已把队列入账进该版本——不清理会下次发布重复入账）；
+  // 清理不压撤销栈（发布动作不改设计结构，仅去除已入账账目）→ 刷新列表 → DS.dirty 清零
+  async function dsPubPublish() {
+    if (DS_PUB.busy) return;
+    dsSyncFromText(); // 文本框手改优先
+    const dsl = OPS.designDsl;
+    if (!dsl || typeof dsl !== "object") return dsPubMsg("先载入当前图再发布");
+    const noteEl = document.getElementById("ds-pub-note");
+    const opEl = document.getElementById("ds-pub-operator");
+    DS_PUB.busy = true;
+    dsPubMsg("发布中…");
+    try {
+      const res = await postJSON("/api/designer/publish", {
+        dsl: dsl,
+        note: String((noteEl && noteEl.value) || "").trim(),
+        operator: String((opEl && opEl.value) || "").trim(),
+      });
+      const queue = (dsl.design && Array.isArray(dsl.design.refactors)) ? dsl.design.refactors.length : 0;
+      if (dsl.design) dsl.design.refactors = []; // 已入账队列清空（不入撤销栈：账目清理非设计变更）
+      dsCommitText(); // #design-json 权威文本同步
+      DS.dirty = false; // 发布成功=草稿已归档成版本（#ds-status-dirty → 已保存）
+      dsDirtySync();
+      const version = String((res && res.version) || "");
+      designMsg("已发布 v" + version + " · 重构队列 " + queue + " 条已入账");
+      dsPubMsg("已发布 v" + version + "（点版本行「回滚」可载入为草稿）");
+      if (noteEl) noteEl.value = "";
+      dsPubRefreshList();
+    } catch (err) {
+      dsPubMsg("发布失败：" + String(err.message || err));
+    } finally {
+      DS_PUB.busy = false;
+    }
+  }
+
+  // 回滚：confirm「将回滚到版本 vX 并把该版本 DSL 载入为草稿（不自动挂载运行）」→
+  // POST /api/designer/rollback {version} → 响应 {dsl, manifest}（按实际结构取 dsl）→
+  // dsAdoptDesign（可撤销）→ 自动 dsValidate → designMsg「已回滚到版本 vX」
+  async function dsPubRollback(version) {
+    if (DS_PUB.busy) return;
+    const ver = String(version || "");
+    if (!ver) return;
+    if (!window.confirm("将回滚到版本 v" + ver + " 并把该版本 DSL 载入为草稿（不自动挂载运行）？")) return;
+    DS_PUB.busy = true;
+    dsPubMsg("回滚中…");
+    try {
+      const res = await postJSON("/api/designer/rollback", { version: ver });
+      const dsl = res && res.dsl;
+      if (!dsl || typeof dsl !== "object") throw new Error("响应缺少 dsl");
+      dsAdoptDesign(dsl, "已回滚到版本 v" + ver); // 深拷贝换装：压撤销栈→全量刷新→自动校验
+      dsPubMsg("已回滚到版本 v" + ver + "（草稿已载入，未挂载运行）");
+    } catch (err) {
+      dsPubMsg("回滚失败：" + String(err.message || err));
+    } finally {
+      DS_PUB.busy = false;
+    }
+  }
+
+  /* ---------- v6.0 H11 生成面板：确定性产物对话框（同一定义同哈希；双目标） ---------- */
+
+  const DS_GEN = { open: false, busy: false, artifact: null };
+
+  function dsGenOpen() {
+    const box = document.getElementById("ds-gen-dialog");
+    if (!box) return;
+    DS_GEN.open = true;
+    box.classList.remove("hidden");
+    const sel = document.getElementById("ds-gen-target");
+    if (sel) sel.focus();
+    dsGenMsg(DS_GEN.artifact ? "上次产物仍在（可下载或重新生成）" : "选择目标后点「生成」");
+  }
+
+  function dsGenClose() {
+    DS_GEN.open = false;
+    const box = document.getElementById("ds-gen-dialog");
+    if (box) box.classList.add("hidden");
+  }
+
+  function dsGenMsg(text) {
+    dsStatusText("ds-gen-msg", text);
+  }
+
+  // 生成：POST /api/designer/generate {dsl, target}（目标二选一：headless-script 无 UI
+  // 单文件脚本 / execution-plan 编译计划包）→ 成功记 DS_GEN.artifact、消息行显示
+  // sha256 前 16 位＋字节数、预览只读回填（超长截断，下载取全文）；失败原样错误
+  async function dsGenRun() {
+    if (DS_GEN.busy) return;
+    dsSyncFromText(); // 文本框手改优先
+    const dsl = OPS.designDsl;
+    if (!dsl || typeof dsl !== "object") return dsGenMsg("先载入当前图再生成");
+    const sel = document.getElementById("ds-gen-target");
+    const target = String((sel && sel.value) || "headless-script");
+    DS_GEN.busy = true;
+    dsGenMsg("生成中…");
+    try {
+      const res = await postJSON("/api/designer/generate", { dsl: dsl, target: target });
+      DS_GEN.artifact = res || null;
+      const pre = document.getElementById("ds-gen-pre");
+      const text = String((res && res.text) || "");
+      if (pre) {
+        pre.textContent = text.length > 20000
+          ? text.slice(0, 20000) + "\n…（预览截断，全文以「下载」为准）"
+          : text;
+      }
+      const saveBtn = document.querySelector("#ds-gen-dialog [data-ds-gen-act='save']");
+      if (saveBtn) saveBtn.disabled = !DS_GEN.artifact;
+      dsGenMsg("已生成 · sha256 " + String((res && res.sha256) || "").slice(0, 16) +
+        " · " + ((res && res.bytes) || 0) + " 字节（同一定义同哈希）");
+    } catch (err) {
+      dsGenMsg("生成失败：" + String(err.message || err));
+    } finally {
+      DS_GEN.busy = false;
+    }
+  }
+
+  // 下载：DS_GEN.artifact 全文落 Blob → <name>-<target>.<json|py>（a[download] 点击流）
+  function dsGenSave() {
+    const art = DS_GEN.artifact;
+    if (!art || !art.text) return dsGenMsg("尚未生成产物");
+    const ext = art.target === "execution-plan" ? "json" : "py";
+    const safeName = String(art.name || "design").replace(/[\\/:*?"<>|\s]+/g, "_");
+    const blob = new Blob([art.text], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = safeName + "-" + art.target + "." + ext;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    dsGenMsg("已下载 " + a.download + "（sha256 " + String(art.sha256 || "").slice(0, 16) + "）");
+  }
+
+  // 两对话框事件绑定（幂等）：关闭/导出/导入/发布/回滚/刷新＋容器 Esc（输入框聚焦路径；
+  // 画布/顶栏焦点路径走模块 keydown 的对话框 Esc 分支，链序先于命令面板 Esc）
+  const DS_DIALOGS = { bound: false };
+
+  function dsBindDialogs() {
+    if (DS_DIALOGS.bound) return;
+    const yamlBox = document.getElementById("ds-yaml-dialog");
+    const pubBox = document.getElementById("ds-pub-dialog");
+    const genBox = document.getElementById("ds-gen-dialog");
+    if (!yamlBox || !pubBox) return;
+    DS_DIALOGS.bound = true;
+    yamlBox.addEventListener("click", function (event) {
+      if (event.target.closest("[data-ds-yaml-close]")) {
+        dsYamlClose();
+        return;
+      }
+      const act = event.target.closest("[data-ds-yaml-act]");
+      if (!act) return;
+      const mode = String(act.dataset.dsYamlAct || "");
+      if (mode === "to") dsYamlExport();
+      else if (mode === "from") dsYamlImport();
+    });
+    yamlBox.addEventListener("keydown", function (event) { // 文本域聚焦路径 Esc 关对话框
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      dsYamlClose();
+    });
+    pubBox.addEventListener("click", function (event) {
+      if (event.target.closest("[data-ds-pub-close]")) {
+        dsPubClose();
+        return;
+      }
+      const verBtn = event.target.closest("[data-ds-pub-ver]");
+      if (verBtn) {
+        dsPubRollback(String(verBtn.dataset.dsPubVer || ""));
+        return;
+      }
+      const act = event.target.closest("[data-ds-pub-act]");
+      if (!act) return;
+      const mode = String(act.dataset.dsPubAct || "");
+      if (mode === "publish") dsPubPublish();
+      else if (mode === "refresh") dsPubRefreshList();
+    });
+    pubBox.addEventListener("keydown", function (event) { // 输入框聚焦路径 Esc 关对话框
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      dsPubClose();
+    });
+    if (genBox) { // v6.0 H11：生成对话框（关闭/生成/下载＋容器 Esc）
+      genBox.addEventListener("click", function (event) {
+        if (event.target.closest("[data-ds-gen-close]")) {
+          dsGenClose();
+          return;
+        }
+        const act = event.target.closest("[data-ds-gen-act]");
+        if (!act) return;
+        const mode = String(act.dataset.dsGenAct || "");
+        if (mode === "run") dsGenRun();
+        else if (mode === "save") dsGenSave();
+      });
+      genBox.addEventListener("keydown", function (event) { // 下拉框聚焦路径 Esc 关对话框
+        if (event.key !== "Escape") return;
+        event.preventDefault();
+        event.stopPropagation();
+        dsGenClose();
+      });
+    }
+  }
+
+  /* ---------- 绑定（幂等；#ds-bottom-body 静态容器事件委托，重渲染无需重绑） ---------- */
+
+  function dsBindBottom() {
+    if (DS_BOTTOM.bound) return;
+    DS_BOTTOM.bound = true;
+    const body = document.getElementById("ds-bottom-body");
+    if (body) {
+      body.addEventListener("click", function (event) {
+        const issueRow = event.target.closest("[data-ds-issue-body]");
+        if (issueRow) {
+          dsFocusBody(String(issueRow.dataset.dsIssueBody)); // 问题行点击 → 画布定位
+          return;
+        }
+        const head = event.target.closest("[data-ds-compile-head]");
+        if (head) { // 六表折叠展开：类切换（表 DOM 常驻，不重渲染）
+          const key = String(head.dataset.dsCompileHead);
+          DS_BOTTOM.compileOpen[key] = !DS_BOTTOM.compileOpen[key];
+          const sec = head.closest("[data-ds-compile-sec]");
+          if (sec) sec.classList.toggle("open", !!DS_BOTTOM.compileOpen[key]);
+          return;
+        }
+        const ctrHead = event.target.closest("[data-ds-ctr-head]");
+        if (ctrHead) { // 任务 11b：流契约卡片折叠展开（展开态会话记忆 contractOpen）
+          const name = String(ctrHead.dataset.dsCtrHead);
+          DS_BOTTOM.contractOpen[name] = !DS_BOTTOM.contractOpen[name];
+          const sec = ctrHead.closest("[data-ds-ctr-sec]");
+          if (sec) sec.classList.toggle("open", !!DS_BOTTOM.contractOpen[name]);
+          return;
+        }
+        const hist = event.target.closest("[data-ds-expr-hi]");
+        if (hist) { // 历史点击回填（不自动试算）
+          const item = DS_BOTTOM.exprHistory[Number(hist.dataset.dsExprHi)];
+          if (!item) return;
+          const exprEl = body.querySelector("#ds-expr-expr");
+          const sampleEl = body.querySelector("#ds-expr-sample");
+          if (exprEl) exprEl.value = item.expr;
+          if (sampleEl) sampleEl.value = item.sample;
+          return;
+        }
+        const btn = event.target.closest("[data-ds-bottom-btn]");
+        if (!btn) return;
+        const act = String(btn.dataset.dsBottomBtn);
+        if (act === "revalidate") dsValidate(); // 重新校验（结果经 dsValidate 钩子回刷问题页签）
+        else if (act === "expr-run") dsBottomExprRun();
+        else if (act === "compile-run") dsBottomCompileRun();
+        else if (act === "snap-run") dsBottomSnapshotsRun(); // 任务 11b：快照差异「刷新对比」
+        else if (act === "refactor-run") dsBottomRefactorRun(); // 任务 11b：重构日志「刷新」
+        else { // 任务 11b：事件字典/流契约编辑按钮（文本框手改优先 → 权威 DSL）
+          dsSyncFromText();
+          const dsl = OPS.designDsl;
+          if (!dsl || typeof dsl !== "object") { designMsg("先载入当前图再编辑底部面板内容"); return; }
+          ensureDesignMeta(dsl);
+          if (act === "event-add") dsBottomEventAdd(dsl);
+          else if (act === "event-bump") dsBottomEventBump(dsl, btn);
+          else if (act === "event-del") dsBottomEventDel(dsl, btn);
+          else if (act === "stream-add") dsBottomStreamAdd(dsl);
+          else if (act === "stream-del") dsBottomStreamDel(dsl, btn);
+        }
+      });
+      body.addEventListener("change", function (event) { // 任务 11b：事件字典/流契约行内编辑提交（change＝失焦/回车）
+        const input = event.target.closest ? event.target.closest("[data-ds-event], [data-ds-ctr]") : null;
+        if (!input) return;
+        dsSyncFromText(); // 文本框手改优先 → 权威 DSL
+        const dsl = OPS.designDsl;
+        if (!dsl || typeof dsl !== "object") { designMsg("先载入当前图再编辑底部面板内容"); return; }
+        ensureDesignMeta(dsl);
+        if (input.dataset.dsEvent !== undefined) dsBottomEventCommit(input, dsl);
+        else if (input.dataset.dsCtr !== undefined) dsBottomContractCommit(input, dsl);
+      });
+    }
+    dsBottomTabsSync(); // 初始 on 清理：HTML 静态 on 为占位，运行时以 DS_BOTTOM.tab（初始 null）为准
   }
 
   /* ---------- 启动 ---------- */

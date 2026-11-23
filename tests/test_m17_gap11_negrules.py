@@ -54,12 +54,12 @@ class Gap11CatalogTests(unittest.TestCase):
     """目录五条：id 顺序、级别、文案与 DSL 声明面信号。"""
 
     def test_five_rules_appended_after_eport(self):
-        """目录尾部五条 id 顺序锁定；RULE_IDS 共 32 条。"""
+        """目录尾部六条 id 顺序锁定（v4.0 规则 4.4 追加于 17.43 之后）；RULE_IDS 共 33 条。"""
         ids = [rule["id"] for rule in RULES]
         self.assertEqual(ids[:10], ["L%d" % index for index in range(1, 11)])
         self.assertEqual(ids[10:27], ["E-PORT-%02d" % index for index in range(1, 18)])
-        self.assertEqual(ids[27:], GAP11_RULES)
-        self.assertEqual(len(RULE_IDS), 32)
+        self.assertEqual(ids[27:], GAP11_RULES + ["4.4"])
+        self.assertEqual(len(RULE_IDS), 33)
 
     def test_levels_and_texts(self):
         """17.3/17.6/17.10/17.43 error、13.5.2 warning；描述携带 DSL 信号说明。"""
@@ -171,16 +171,17 @@ class Gap11CleanGraphTests(unittest.TestCase):
     """既有图零新增命中：demo 图五规则全空、errors 0；dsl=None 静默跳过。"""
 
     def test_demo_graph_zero_new_hits(self):
-        """demo 图：五规则 hits 全空、issues 无五规则、errors 0、rules 32。"""
+        """demo 图：五规则＋4.4 hits 全空、errors 0、rules 33。"""
         report = _lint(build_demo_dsl())
         by_id = {rule["id"]: rule for rule in report["rules"]}
         for rule_id in GAP11_RULES:
             self.assertEqual(by_id[rule_id]["hits"], [], rule_id)
+        self.assertEqual(by_id["4.4"]["hits"], [])  # demo 图无模块声明：4.4 零命中
         self.assertEqual(_issues_of(report, "17.3") + _issues_of(report, "13.5.2")
                          + _issues_of(report, "17.6") + _issues_of(report, "17.10")
                          + _issues_of(report, "17.43"), [])
         self.assertEqual(report["summary"]["errors"], 0)
-        self.assertEqual(report["summary"]["rules"], 32)
+        self.assertEqual(report["summary"]["rules"], 33)
 
     def test_dsl_none_silent(self):
         """dsl=None（无声明面）时五检查静默跳过不崩溃。"""

@@ -836,10 +836,10 @@ class FGraphViewTests(unittest.TestCase):
         dsl = build_demo_dsl()
         report = lint_graph(compile_graph(dsl), dsl=dsl)
         ids = [rule["id"] for rule in report["rules"]]
-        self.assertEqual(len(ids), 32)
+        self.assertEqual(len(ids), 33)
         self.assertEqual(ids[:10], ["L%d" % index for index in range(1, 11)])
         self.assertEqual(ids[10:27], ["E-PORT-%02d" % index for index in range(1, 18)])
-        self.assertEqual(ids[27:], ["17.3", "13.5.2", "17.6", "17.10", "17.43"])
+        self.assertEqual(ids[27:], ["17.3", "13.5.2", "17.6", "17.10", "17.43", "4.4"])
         self.assertEqual(report["summary"]["errors"], 0)
 
 

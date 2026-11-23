@@ -1,0 +1,28 @@
+{
+  "graph": {
+    "probe_modules": {
+      "subscribe": false,
+      "produce": false,
+      "timers": false,
+      "snapshot": false,
+      "migration": false,
+      "observe": false,
+      "view": false,
+      "ui": false,
+      "persist": false,
+      "control": false
+    },
+    "probe_sub": [],
+    "probe_prod": [],
+    "view_modules": {
+      "observe": true,
+      "view": true,
+      "ui": true
+    },
+    "bodies": 9,
+    "streams": 12
+  },
+  "msg": "已生成 · sha256 61d6ee691b398fc9 · 8435 字节（同一定义同哈希）",
+  "saveEnabled": true,
+  "preHead": "# -*- coding: utf-8 -*-\n# ============================================================\n# GENERATED ARTIFACT — 生成即产物（v5.0 §4）；请勿手改\n# target   : headless-script（v"
+}

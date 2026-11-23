@@ -145,29 +145,6 @@
       </div>
     </div>
 
-    <div id="design-panel" class="ops-drawer hidden">
-      <div class="ops-drawer-head"><span>设计视图 · 点击编排（也可直改 DSL）</span><button type="button" data-drawer="design-panel">关闭</button></div>
-      <div class="dz-bar">
-        <input id="dz-id" type="text" placeholder="新统一体 id">
-        <input id="dz-label" type="text" placeholder="名称（可选）">
-        <select id="dz-in" aria-label="输入流"></select>
-        <button id="btn-dz-body" type="button">加统一体</button>
-      </div>
-      <div class="dz-bar">
-        <select id="dz-src" aria-label="源统一体"></select>
-        <select id="dz-stream" aria-label="源产出流"></select>
-        <select id="dz-dst" aria-label="目标统一体"></select>
-        <button id="btn-dz-link" type="button">加连线</button>
-      </div>
-      <div id="design-tree" class="dz-tree"></div>
-      <textarea id="design-json" spellcheck="false"></textarea>
-      <div class="ops-drawer-foot">
-        <button id="btn-design-load" type="button">载入当前图</button>
-        <button id="btn-design-apply" type="button">编译并应用</button>
-        <span id="design-result" class="ops-result"></span>
-      </div>
-    </div>
-
     <!-- S23：故障注入面板：POST /api/fault 提交（注入/清除），健康态见侧栏「失败隔离」面板 -->
     <div id="fault-panel" class="ops-drawer hidden">
       <div class="ops-drawer-head"><span>故障注入 · 连续 3 次失败自动隔离</span><button type="button" data-drawer="fault-panel">关闭</button></div>
@@ -295,6 +272,252 @@
     <span id="log-extra" class="log-extra"></span>
     <span id="log-error"></span>
   </footer>
+
+  <!-- v2.0 任务 6：#designer 单页全屏工作台层（吸收原设计抽屉的 dz-* 表单/编排树/DSL 文本框，全部按原 id 迁入）；
+       设计模式经 mode-bar 进入、退出走模式切换；监控面隐藏由 body.ds-on 的 CSS 后代选择器完成 -->
+  <section id="designer" class="hidden" aria-label="自由设计工作台">
+    <header class="ds-top">
+      <div class="ds-phase" aria-label="设计器阶段">
+        <button type="button" data-ds-phase="design" class="on">设计</button>
+        <button type="button" data-ds-phase="validate">校验</button>
+        <button type="button" data-ds-phase="compile">编译</button>
+        <button type="button" data-ds-phase="observe">观测</button>
+      </div>
+      <div class="ds-graph"><b id="ds-graph-name">—</b><span id="ds-graph-version">—</span></div>
+      <div class="ds-actions" aria-label="主操作">
+        <button type="button" data-ds-act="load" title="载入当前运行图 DSL 并补画布元数据">载入当前图</button>
+        <button type="button" data-ds-act="validate" title="免挂载校验（类型/编译/lint/环检测）">校验</button>
+        <button type="button" data-ds-act="compile" title="打开底部·编译产物页签（counts 行＋六表折叠展开；POST /api/designer/compile 只读不挂载）">编译产物</button>
+        <!-- 任务 12：apply/publish/rollback/yaml 四钮启用（与命令面板同源；发布/回滚/YAML 各自对话框承接操作） -->
+        <button type="button" data-ds-act="apply" title="应用：confirm「将挂载运行当前设计」后 POST /api/designer/apply 以 custom 名挂载运行（与命令面板「应用设计（挂载运行）」同源）">应用</button>
+        <button type="button" data-ds-act="publish" title="打开发布/回滚对话框：填 note/operator 发布当前草稿（POST /api/designer/publish 入版本库；成功后草稿重构队列入账清空）">发布</button>
+        <button type="button" data-ds-act="rollback" title="打开发布/回滚对话框：版本列表按版本回滚（confirm 后 POST /api/designer/rollback 取该版本 DSL 载入草稿，不自动挂载运行）">回滚</button>
+        <button type="button" data-ds-act="yaml" title="打开 YAML 双向对话框：导出当前草稿为 YAML / 从 YAML 导入覆盖草稿（POST /api/designer/yaml 双向；导入可撤销）">YAML</button>
+        <!-- v6.0 H11 生成入口：对话框承接双目标（与命令面板「生成产物」同源） -->
+        <button type="button" data-ds-act="generate" title="打开发布产物对话框：选择目标（编译计划包 / 无 UI 单文件脚本）后 POST /api/designer/generate 生成确定性产物（同一定义同哈希；显示 sha256 与字节数、只读预览、可下载）">生成产物</button>
+        <button type="button" data-ds-act="undo" title="撤销：通用快照栈回退（Ctrl/Cmd+Z；栈上限 100）">撤销</button>
+        <button type="button" data-ds-act="redo" title="重做：被撤销状态恢复（Ctrl/Cmd+Y 或 Ctrl/Cmd+Shift+Z）">重做</button>
+        <button type="button" data-ds-act="palette" title="命令面板（Ctrl/Cmd+K 或点击开关；搜索命令名/分组不分大小写，↑↓ 移动高亮，Enter/点击执行，Esc 关闭）">命令面板</button>
+      </div>
+    </header>
+    <div class="ds-main">
+      <aside class="ds-lib">
+        <div class="ds-pane-title">资源库</div>
+        <!-- v2.0 任务 9：资源库搜索（过滤类型/标签/描述/角色；空串恢复全部） -->
+        <input id="ds-lib-search" type="search" placeholder="搜索类型 / 标签 / 描述 / 角色…" autocomplete="off" aria-label="资源库搜索">
+        <!-- v2.0 任务 9：目录加载失败横幅（不阻塞画布；重试=重新拉取 /api/designer/catalog） -->
+        <div id="ds-lib-err" class="ds-lib-err hidden" role="alert">
+          <span>资源目录加载失败</span>
+          <button type="button" id="ds-lib-retry">重试</button>
+        </div>
+        <!-- v2.0 任务 9：资源库九区固定顺序——设计树 / 最近收藏 / 我的统一体 / 事件字典 / 流契约 / 函数 / 定时 kind / 模板库 / 分组层泳道 -->
+        <div id="ds-lib-body" class="ds-lib-body">
+          <section class="ds-lib-sec open" data-lib-sec="tree">
+            <button type="button" class="ds-lib-head">设计树<span class="ds-lib-caret">▾</span></button>
+            <div class="ds-lib-fold"><div id="design-tree" class="dz-tree"></div></div>
+          </section>
+          <section class="ds-lib-sec open" data-lib-sec="recent">
+            <button type="button" class="ds-lib-head">最近 / 收藏<span class="ds-lib-n" data-lib-count="recent">0</span><span class="ds-lib-caret">▾</span></button>
+            <div class="ds-lib-fold" id="ds-lib-recent"></div>
+          </section>
+          <section class="ds-lib-sec open" data-lib-sec="types">
+            <button type="button" class="ds-lib-head">我的统一体<span class="ds-lib-n" data-lib-count="types">—</span><span class="ds-lib-caret">▾</span></button>
+            <div class="ds-lib-fold" id="ds-lib-types"></div>
+          </section>
+          <section class="ds-lib-sec" data-lib-sec="events">
+            <button type="button" class="ds-lib-head">事件字典<span class="ds-lib-n" data-lib-count="events">—</span><span class="ds-lib-caret">▾</span></button>
+            <div class="ds-lib-fold" id="ds-lib-events"></div>
+          </section>
+          <section class="ds-lib-sec" data-lib-sec="streams">
+            <button type="button" class="ds-lib-head">流契约<span class="ds-lib-n" data-lib-count="streams">—</span><span class="ds-lib-caret">▾</span></button>
+            <div class="ds-lib-fold" id="ds-lib-streams"></div>
+          </section>
+          <section class="ds-lib-sec" data-lib-sec="formulas">
+            <button type="button" class="ds-lib-head">函数<span class="ds-lib-n" data-lib-count="formulas">—</span><span class="ds-lib-caret">▾</span></button>
+            <div class="ds-lib-fold" id="ds-lib-formulas"></div>
+          </section>
+          <section class="ds-lib-sec" data-lib-sec="timers">
+            <button type="button" class="ds-lib-head">定时 kind<span class="ds-lib-n" data-lib-count="timers">—</span><span class="ds-lib-caret">▾</span></button>
+            <div class="ds-lib-fold" id="ds-lib-timers"></div>
+          </section>
+          <section class="ds-lib-sec" data-lib-sec="templates">
+            <button type="button" class="ds-lib-head">模板库<span class="ds-lib-n" data-lib-count="templates">—</span><span class="ds-lib-caret">▾</span></button>
+            <div class="ds-lib-fold">
+              <div id="ds-lib-tpl-list"></div>
+              <button type="button" id="ds-lib-blank" class="ds-lib-blank" title="清空为最小空白设计（未命名设计；streams/bodies 为空数组）">新建空白设计</button>
+            </div>
+          </section>
+          <section class="ds-lib-sec" data-lib-sec="groups">
+            <button type="button" class="ds-lib-head">分组 / 层 / 泳道<span class="ds-lib-n" data-lib-count="groups">—</span><span class="ds-lib-caret">▾</span></button>
+            <div class="ds-lib-fold">
+              <div id="ds-lib-groups"></div>
+              <div class="ds-lib-grp-new">
+                <select id="ds-lib-grp-kind" aria-label="新分组类型">
+                  <option value="group">分组</option>
+                  <option value="lane">层</option>
+                </select>
+                <button type="button" id="ds-lib-grp-new" title="在 design.groups 追加一条空分组/层（卡片可拖入）">新建分组</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </aside>
+      <div class="ds-canvas">
+        <svg class="ds-links" xmlns="http://www.w3.org/2000/svg"></svg>
+        <!-- v2.0 任务 8：反馈环横幅——validate 检出非延迟环（N>0）显示；按钮取首个环首边插 delay 统一体并重接环内订阅 -->
+        <div id="ds-fix-cycle" class="ds-fix-cycle hidden" role="alert"><b id="ds-cycle-n">检测到反馈环（0）</b><button type="button" id="ds-fix-cycle-btn" title="取首个非延迟环首边，插入 delay 统一体（订阅原流 → 产出 .delay 草稿流）并重接环内订阅">一键插入延迟统一体</button></div>
+        <div class="ds-nodes"></div>
+        <div class="ds-empty">空白无限画布：左键空白框选 · 滚轮缩放 · 空格/中键平移 · 拖标题条移卡 · 双击折叠/编辑 · 右键新建。</div>
+        <!-- v2.0 任务 7：画布左上角网格/吸附开关组（状态存 design.view.grid / snap） -->
+        <div class="ds-tools">
+          <button id="ds-grid-t" type="button" class="on" title="网格开关（design.view.grid）">网格</button>
+          <button id="ds-snap-t" type="button" class="on" title="8px 吸附开关（design.view.snap）">吸附</button>
+        </div>
+        <!-- v2.0 任务 7：右下角小地图（160×110：体点位 + 当前视口矩形；点击/拖拽移动视口） -->
+        <div id="ds-minimap" class="ds-minimap" aria-label="小地图"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 110" aria-hidden="true"></svg></div>
+        <!-- v2.0 任务 7：画布空白右键菜单；任务 9 接线——统一体＝类型弹层、事件/流＝设计登记、函数＝只读提示 -->
+        <nav id="ds-menu" class="ds-menu hidden" aria-label="画布右键菜单">
+          <button type="button" data-ds-new="body">新建统一体</button>
+          <button type="button" data-ds-new="event">新建事件</button>
+          <button type="button" data-ds-new="stream">新建流</button>
+          <button type="button" data-ds-new="fn">新建函数</button>
+          <button type="button" data-ds-new="group">新建分组</button>
+          <button type="button" data-ds-new="lane">新建层</button>
+          <button type="button" data-ds-new="note">新建便签</button>
+        </nav>
+        <!-- v2.0 任务 8：连线右键小菜单（删除连线 = 目标体 subscribe 移除该流引用；无订阅草稿连带清契约） -->
+        <nav id="ds-edge-menu" class="ds-menu ds-edge-menu hidden" aria-label="连线菜单">
+          <button type="button" data-ds-edge-del="1">删除连线</button>
+        </nav>
+        <!-- v2.0 任务 9：空白右键「新建统一体」类型选择弹层（搜索＋类型列表；落点=右键世界坐标 DS.menuAt） -->
+        <nav id="ds-lib-menu" class="ds-lib-menu hidden" aria-label="统一体类型选择">
+          <input id="ds-lib-menu-search" type="search" placeholder="搜索类型…" autocomplete="off">
+          <div id="ds-lib-menu-list" class="ds-lib-menu-list"></div>
+        </nav>
+      </div>
+      <aside class="ds-inspector">
+        <div class="ds-pane-title">检查器</div>
+        <!-- v2.0 任务 10a：检查器六页签条（identity/state/io/fn/timer/fold；无选中=项目级，
+             单选=六页签详情，多选/连线=占位提示；内容 #ds-insp-body 由 ops.js 事件驱动渲染） -->
+        <div class="ds-insp-tabs" role="tablist" aria-label="检查器页签">
+          <button type="button" data-ds-insp="identity" class="on">身份/角色</button>
+          <button type="button" data-ds-insp="state">State Schema</button>
+          <button type="button" data-ds-insp="io">订阅/产出</button>
+          <button type="button" data-ds-insp="fn">函数/参数/表达式</button>
+          <button type="button" data-ds-insp="timer">定时注册</button>
+          <button type="button" data-ds-insp="fold">折叠/版本/快照</button>
+        </div>
+        <div id="ds-insp-body" class="ds-insp-body" role="tabpanel"></div>
+        <div class="dz-bar">
+          <input id="dz-id" type="text" placeholder="新统一体 id">
+          <input id="dz-label" type="text" placeholder="名称（可选）">
+          <select id="dz-in" aria-label="输入流"></select>
+          <button id="btn-dz-body" type="button">加统一体</button>
+        </div>
+        <div class="dz-bar">
+          <select id="dz-src" aria-label="源统一体"></select>
+          <select id="dz-stream" aria-label="源产出流"></select>
+          <select id="dz-dst" aria-label="目标统一体"></select>
+          <button id="btn-dz-link" type="button">加连线</button>
+        </div>
+      </aside>
+    </div>
+    <nav class="ds-bottom" aria-label="工作台底部面板">
+      <div class="ds-tabs">
+        <button type="button" data-ds-tab="issues" class="on">问题</button>
+        <button type="button" data-ds-tab="expression">表达式控制台</button>
+        <button type="button" data-ds-tab="events">事件字典</button>
+        <button type="button" data-ds-tab="contracts">流契约</button>
+        <button type="button" data-ds-tab="timers">定时器堆</button>
+        <button type="button" data-ds-tab="snapshots">快照差异</button>
+        <button type="button" data-ds-tab="refactor">重构日志</button>
+        <button type="button" data-ds-tab="compile">编译产物</button>
+        <button type="button" data-ds-tab="dsl">DSL 文本</button>
+        <button type="button" data-ds-tab="observe">观测</button>
+      </div>
+      <!-- v2.0 任务 11a：DSL 文本页签常驻容器（#design-json 自检查器迁入；仅 dsl 页签展开时可见，
+           收起时隐藏不销毁——未应用文本不丢失；文本＝编辑权威源，dsCommitText/dsSyncFromText 双向同步） -->
+      <div id="ds-dsl-pane" class="hidden">
+        <textarea id="design-json" spellcheck="false"></textarea>
+        <div class="ops-drawer-foot">
+          <button id="btn-design-apply" type="button">编译并应用</button>
+          <button id="btn-design-load" type="button" title="GET /api/design 仅回填文本框（confirm 确认；不自动应用、不触碰画布/运行系统）">载入运行系统</button>
+          <span id="design-result" class="ops-result"></span>
+        </div>
+      </div>
+      <!-- 九页签内容容器（问题/表达式/事件字典/流契约/定时器堆/快照差异/重构日志/编译产物/观测均由 ops.js 渲染；DSL 文本走 #ds-dsl-pane） -->
+      <div id="ds-bottom-body"></div>
+    </nav>
+    <footer class="ds-status">
+      <span id="ds-status-zoom">100%</span>
+      <span id="ds-status-pos">x — · y —</span>
+      <span id="ds-status-sel">未选中</span>
+      <span id="ds-status-check">未校验</span>
+      <span id="ds-status-count">节点 0 · 边 0</span>
+      <!-- 任务 12：状态栏新增两段——dirty（每次 dsPushUndo 置位「● 未保存」；保存/应用/发布成功清零「已保存」）
+           与 depth（DSL 复合体最大嵌套深度：顶层体=1、子体=父+1、空=0；dsRefreshAll 更新） -->
+      <span id="ds-status-dirty">已保存</span>
+      <span id="ds-status-depth">深度 0</span>
+    </footer>
+    <!-- 任务 12：YAML 双向对话框（#designer 层内、初始收起 hidden；导出=POST /api/designer/yaml
+         {direction:"to_yaml", dsl} 回填文本域；导入=confirm「将用 YAML 解析出的 DSL 覆盖当前草稿」后
+         POST {direction:"from_yaml", yaml} 取响应 dsl → dsAdoptDesign（可撤销）→ 自动 dsValidate；
+         Esc 关闭链序先于命令面板与清选链） -->
+    <div id="ds-yaml-dialog" class="ds-dialog hidden" role="dialog" aria-label="YAML 双向转换">
+      <div class="ds-dialog-head"><b>YAML 双向转换</b>
+        <button type="button" data-ds-yaml-close="1">关闭</button></div>
+      <textarea id="ds-yaml-text" spellcheck="false" placeholder="导出后此处为当前草稿 YAML；粘贴 YAML 后点「从 YAML 导入」"></textarea>
+      <div class="ds-dialog-foot">
+        <button type="button" data-ds-yaml-act="to">导出 YAML</button>
+        <button type="button" data-ds-yaml-act="from">从 YAML 导入</button>
+        <span id="ds-yaml-msg" class="ds-dialog-msg"></span>
+      </div>
+    </div>
+    <!-- 任务 12：发布/回滚对话框（#designer 层内、初始收起 hidden；发布=POST /api/designer/publish
+         {dsl, note, operator} → manifest，成功后清草稿重构队列（发布版本已入账，不压撤销栈）＋
+         刷新列表＋DS.dirty 清零；版本列表=GET /api/designer/designs 渲染 version/created/digest
+         前 8 位/note/operator；回滚=confirm「将回滚到版本 vX 并把该版本 DSL 载入为草稿（不自动
+         挂载运行）」后 POST /api/designer/rollback {version} 取响应 dsl → dsAdoptDesign → 自动
+         dsValidate） -->
+    <div id="ds-pub-dialog" class="ds-dialog hidden" role="dialog" aria-label="发布与回滚">
+      <div class="ds-dialog-head"><b>发布 / 回滚</b>
+        <button type="button" data-ds-pub-close="1">关闭</button></div>
+      <div class="ds-dialog-row">
+        <input id="ds-pub-note" type="text" placeholder="发布说明（note，可空）" autocomplete="off">
+        <input id="ds-pub-operator" type="text" placeholder="操作人（operator，可空）" autocomplete="off">
+        <button type="button" data-ds-pub-act="publish">发布当前草稿</button>
+      </div>
+      <div class="ds-dialog-row">
+        <button type="button" data-ds-pub-act="refresh">刷新列表</button>
+        <span id="ds-pub-msg" class="ds-dialog-msg"></span>
+      </div>
+      <div id="ds-pub-list" class="ds-pub-list"></div>
+    </div>
+    <!-- v6.0 H11 生成面板：确定性产物对话框（#designer 层内、初始收起 hidden；目标二选一
+         execution-plan / headless-script；生成=POST /api/designer/generate {dsl, target}，成功显示
+         sha256＋字节数与只读预览；下载=Blob 落 <name>-<target>.<json|py>；Esc 关闭链序同发布对话框 -->
+    <div id="ds-gen-dialog" class="ds-dialog hidden" role="dialog" aria-label="生成产物">
+      <div class="ds-dialog-head"><b>生成产物（确定性 · 同一定义同哈希）</b>
+        <button type="button" data-ds-gen-close="1">关闭</button></div>
+      <div class="ds-dialog-row">
+        <select id="ds-gen-target" aria-label="生成目标">
+          <option value="headless-script" selected>无 UI 单文件运行脚本（headless-script）</option>
+          <option value="execution-plan">编译计划包（execution-plan）</option>
+        </select>
+        <button type="button" data-ds-gen-act="run">生成</button>
+        <button type="button" data-ds-gen-act="save" disabled>下载</button>
+        <span id="ds-gen-msg" class="ds-dialog-msg"></span>
+      </div>
+      <pre id="ds-gen-pre" class="ds-gen-pre" readonly>尚未生成：选择目标后点「生成」</pre>
+    </div>
+    <!-- 任务 10d：命令面板（#designer 层内、初始收起 hidden；Ctrl/Cmd+K/顶栏按钮开关；
+         搜索过滤命令名/分组（不分大小写），↑↓ 移动高亮，Enter/点击执行后自动关闭，
+         Esc 优先关面板不清选择） -->
+    <div id="ds-palette" class="ds-palette hidden" role="dialog" aria-label="命令面板">
+      <input id="ds-palette-q" type="text" placeholder="搜索命令 / 分组…" autocomplete="off" spellcheck="false" aria-label="搜索命令">
+      <div id="ds-palette-list" class="ds-palette-list" role="listbox"></div>
+    </div>
+  </section>
 
   <!-- M5：图例与帮助浮层，数据来自 /api/graph，不新增数据通道 -->
   <section id="legend" class="overlay hidden" aria-label="图例"></section>

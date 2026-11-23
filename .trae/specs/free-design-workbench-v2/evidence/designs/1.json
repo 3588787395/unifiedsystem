@@ -1,0 +1,381 @@
+{
+  "dsl": {
+    "bodies": [
+      {
+        "id": "clock.source",
+        "label": "时钟源",
+        "params": {
+          "interval": 1.5,
+          "mode": "live"
+        },
+        "role": "source",
+        "type": "clock_source"
+      },
+      {
+        "children": [
+          {
+            "id": "pulse.mapper",
+            "label": "脉冲映射",
+            "produce": [
+              "pulse.mapped"
+            ],
+            "role": "operator",
+            "subscribe": [
+              "clock.time"
+            ],
+            "type": "demo_mapper"
+          },
+          {
+            "id": "pulse.scan",
+            "label": "脉冲扫描",
+            "params": {
+              "out_kind": "demo.delta"
+            },
+            "produce": [
+              "pulse.delta"
+            ],
+            "role": "operator",
+            "subscribe": [
+              "pulse.mapped"
+            ],
+            "type": "hotspot_scan"
+          }
+        ],
+        "dispatch": [
+          {
+            "child": "pulse.mapper",
+            "kinds": [
+              "clock.time"
+            ]
+          },
+          {
+            "child": "pulse.scan",
+            "kinds": [
+              "demo.mapped"
+            ]
+          }
+        ],
+        "folded": true,
+        "id": "pulse.chain",
+        "label": "脉冲处理组",
+        "role": "container",
+        "timers": [
+          {
+            "child": "pulse.scan",
+            "interval": 5.0,
+            "kind": "pulse.scan.tick"
+          }
+        ],
+        "type": "composite"
+      },
+      {
+        "id": "pulse.count",
+        "label": "脉冲计数",
+        "produce": [],
+        "role": "operator",
+        "subscribe": [
+          "pulse.mapped"
+        ],
+        "type": "demo_sink"
+      },
+      {
+        "children": [
+          {
+            "id": "pulse.signal",
+            "label": "阈值信号",
+            "params": {
+              "out_stream": "pool.command",
+              "threshold": 1
+            },
+            "produce": [
+              "pool.command"
+            ],
+            "role": "operator",
+            "subscribe": [
+              "pulse.delta"
+            ],
+            "type": "signal_threshold"
+          }
+        ],
+        "dispatch": [
+          {
+            "child": "pulse.signal",
+            "kinds": [
+              "demo.delta"
+            ]
+          }
+        ],
+        "folded": true,
+        "id": "pulse.signal.grp",
+        "label": "阈值信号（组）",
+        "local_state": {},
+        "role": "container",
+        "timers": [],
+        "type": "composite"
+      },
+      {
+        "id": "pool.candidate",
+        "label": "候选池",
+        "params": {
+          "admit_grace": 1.2,
+          "alert_interval": 3.0,
+          "alert_threshold": 2,
+          "capacity": 5,
+          "expire_interval": 2.0,
+          "expire_seconds": 4.0,
+          "leave_grace": 2.0,
+          "reside_grace": 1.2,
+          "sector_interval": 5.0
+        },
+        "produce": [
+          "pool.snapshot",
+          "pool.delta",
+          "pool.sorted",
+          "pool.alert"
+        ],
+        "role": "pool",
+        "subscribe": [
+          "pool.command",
+          "timer.ticks"
+        ],
+        "type": "pool"
+      },
+      {
+        "id": "pool.sink",
+        "label": "池快照汇",
+        "produce": [],
+        "role": "operator",
+        "subscribe": [
+          "pool.snapshot"
+        ],
+        "type": "demo_sink"
+      }
+    ],
+    "design": {
+      "groups": [
+        {
+          "h": 200,
+          "id": "lane.1",
+          "kind": "lane",
+          "name": "脉冲流水线",
+          "w": 1280,
+          "x": 40,
+          "y": 60
+        }
+      ],
+      "nodes": {
+        "clock.source": {
+          "x": 80,
+          "y": 120
+        },
+        "pool.candidate": {
+          "x": 800,
+          "y": 100
+        },
+        "pool.sink": {
+          "x": 800,
+          "y": 320
+        },
+        "pulse.chain": {
+          "x": 320,
+          "y": 100
+        },
+        "pulse.count": {
+          "x": 320,
+          "y": 320
+        },
+        "pulse.signal.grp": {
+          "x": 540,
+          "y": 70
+        }
+      },
+      "notes": [
+        {
+          "id": "note.1",
+          "text": "运作实例：时钟源 1.5s 自驱 → 映射 → 扫描 → 阈值 → 候选池",
+          "x": 40,
+          "y": 470
+        }
+      ],
+      "refactors": [],
+      "view": {
+        "grid": true,
+        "panX": 0,
+        "panY": 0,
+        "snap": true,
+        "zoom": 1
+      }
+    },
+    "events": {
+      "clock.time": {
+        "category": "时钟",
+        "schema": [
+          "mode",
+          "now",
+          "tick",
+          "ts"
+        ],
+        "version": 1
+      },
+      "demo.delta": {
+        "category": "脉冲",
+        "schema": [
+          "op",
+          "id",
+          "record"
+        ],
+        "version": 1
+      },
+      "demo.mapped": {
+        "category": "脉冲",
+        "schema": [
+          "n",
+          "subject"
+        ],
+        "version": 1
+      },
+      "pool.command": {
+        "category": "池",
+        "schema": [
+          "op",
+          "id",
+          "score",
+          "price",
+          "record"
+        ],
+        "version": 1
+      },
+      "pool.snapshot": {
+        "category": "池",
+        "schema": [
+          "entities",
+          "counts"
+        ],
+        "version": 1
+      }
+    },
+    "streams": [
+      {
+        "buffer": "Bounded",
+        "capacity": 64,
+        "key": "subject",
+        "name": "timer.ticks",
+        "order": "FIFO",
+        "schema": [
+          "timer.tick",
+          "clock_tick"
+        ],
+        "semantics": "Snapshot"
+      },
+      {
+        "buffer": "Bounded",
+        "capacity": 64,
+        "key": "subject",
+        "name": "clock.time",
+        "order": "FIFO",
+        "schema": [
+          "clock.time"
+        ],
+        "semantics": "Snapshot"
+      },
+      {
+        "buffer": "Bounded",
+        "capacity": 64,
+        "key": "subject",
+        "name": "pulse.mapped",
+        "order": "FIFO",
+        "schema": [
+          "demo.mapped"
+        ],
+        "semantics": "Snapshot"
+      },
+      {
+        "buffer": "Bounded",
+        "capacity": 64,
+        "key": "subject",
+        "name": "pulse.delta",
+        "order": "FIFO",
+        "schema": [
+          "demo.delta"
+        ],
+        "semantics": "Delta"
+      },
+      {
+        "buffer": "Bounded",
+        "capacity": 64,
+        "key": "subject",
+        "name": "pool.command",
+        "order": "FIFO",
+        "schema": [
+          "pool.command"
+        ],
+        "semantics": "Command"
+      },
+      {
+        "buffer": "Bounded",
+        "capacity": 32,
+        "key": "subject",
+        "name": "pool.snapshot",
+        "order": "FIFO",
+        "schema": [
+          "pool.snapshot"
+        ],
+        "semantics": "Snapshot"
+      },
+      {
+        "buffer": "Bounded",
+        "capacity": 64,
+        "key": "subject",
+        "name": "pool.delta",
+        "order": "FIFO",
+        "schema": [
+          "pool.delta"
+        ],
+        "semantics": "Delta"
+      },
+      {
+        "buffer": "Bounded",
+        "capacity": 32,
+        "key": "subject",
+        "name": "pool.sorted",
+        "order": "FIFO",
+        "schema": [
+          "pool.sorted"
+        ],
+        "semantics": "Snapshot"
+      },
+      {
+        "buffer": "Bounded",
+        "capacity": 32,
+        "key": "subject",
+        "name": "pool.alert",
+        "order": "FIFO",
+        "schema": [
+          "pool.alert"
+        ],
+        "semantics": "Snapshot"
+      },
+      {
+        "buffer": "Bounded",
+        "capacity": 32,
+        "key": "subject",
+        "name": "ctl",
+        "order": "FIFO",
+        "schema": [
+          "ctrl.timer.register",
+          "ctrl.graph.switch"
+        ],
+        "semantics": "Command"
+      }
+    ],
+    "version": "v1"
+  },
+  "manifest": {
+    "created": "2026-11-23T10:16:17.079364",
+    "digest": "63c70e112c1384f6f0e833bd23d5ef68eee4f8a8b8957379d2816d5bddf6b4e2",
+    "note": "运作实例 v1：时钟脉冲链（含阈值信号提升入账）",
+    "operator": "dsh-agent",
+    "parent": "",
+    "version": "1"
+  }
+}

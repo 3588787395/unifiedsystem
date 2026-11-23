@@ -784,7 +784,222 @@ class TestVisualizationContract(unittest.TestCase):
         self.assertNotIn("m.fills", ops)
 
     def test_frontend_file_and_line_baseline(self):
-        """前端固定 4 文件、总行数 ≤11512（任务 19 场动态数值层上调 +363：
+        """前端固定 4 文件、总行数 ≤20595（v4.0–v6.0 生成面板上调 +140：
+        顶栏「生成产物」钮（data-ds-act=generate）＋#ds-gen-dialog 生成对话框
+        （目标二选一 #ds-gen-target：headless-script 无 UI 单文件脚本 /
+        execution-plan 编译计划包；生成=POST /api/designer/generate {dsl,
+        target} 消息行显示 sha256 前 16 位＋字节数、只读预览 #ds-gen-pre 超
+        20k 截断、下载 Blob <name>-<target>.<json|py>）——index.html +15；
+        DS_GEN 状态＋dsGenOpen/Close/Msg/Run/Save（dsSyncFromText 优先、
+        busy 防重入、失败原样错误）＋dsBindDialogs 三对话框绑定（关闭/生成/
+        下载＋容器 Esc）＋模块 Esc 链三开合一＋命令面板第 14 条「生成产物
+        （无 UI 脚本/编译计划）」＋顶栏接线——ops.js +101；.ds-gen-pre 只读
+        预览样式（等宽深底滚动）——style.css +20；
+        界面统一体上调 +9：画板拖动落点同源入账——
+        dsDragEnd 卡片分支 uiLedger 收集落点、forEach 后 fire-and-forget POST
+        /api/event {stream: ui.command, kind: view.layout, payload.cards}——动态图/
+        画板视图状态入引擎统一体（无该流/无界面体 400 静默）——ops.js +9；
+        任务 12 观测覆盖层与状态栏与发布操作上调 +764：
+        观测叠加三入口同源 dsObserveToggle（R 键/命令面板/观测页签）：开=立即首轮＋
+        setInterval 1.5s 单点轮询 /api/telemetry＋/api/lag＋/api/graph 并发（过期
+        令牌＋防重入），关=clearInterval＋清画布叠加；卡片徽章=graph cards[].calls
+        逐条 received/outputs 求和、lag pool/timer _lag_stats count>0 才渲染、
+        cards[].health 仅非 healthy 渲染「健康：状态 ×失败数」、无数据源的体不渲染
+        徽章；连线流速=telemetry.backtest.events 每流推送计数差分÷真实间隔（graph
+        无每流计数——如实替代）；离开设计层停表清叠加、回层开关仍开续表；卡片/
+        连线重建后按缓存重绘徽章与流速——ops.js +504；顶栏 apply/publish/rollback/
+        yaml 四钮启用接线（apply 同源 dsPaletteApply、余三钮开对话框）＋状态栏新增
+        #ds-status-dirty（● 未保存/已保存，dsPushUndo 置位、保存/应用/发布成功清零）
+        与 #ds-status-depth（复合体最大嵌套深度）两段＋#ds-yaml-dialog（to_yaml 导出
+        回填/from_yaml confirm 覆盖草稿可撤销）与 #ds-pub-dialog（版本列表 digest 前
+        8 位、发布 note/operator＋重构队列入账清空、回滚 confirm 载草稿不自动挂载）
+        两对话框，对话框 Esc 链序先于命令面板 Esc——index.html +39；徽章 .ds-badges/
+        .ds-cbadge-*、流速 .ds-link-rate、dirty/深度状态段、.ds-dialog 对话框族与
+        版本行 .ds-pub-*——style.css +221；
+        任务 11b 底部面板后六页签上调 +1038：
+        事件字典页签（design.events 行内表格 kind/类别/schema 字段/版本/兼容
+        性——新增 kind 查重登记、升版 v＋1 转「需兼容性检查」琥珀徽标、行内
+        编辑 change 提交（类别字符串/schema 逗号切分保序去重）、删除 confirm；
+        编辑链 dsPushUndo→写回→dsRefreshAll→dsValidate→designMsg）＋流契约
+        页签（dsl.streams 每流折叠卡片 schema/key/order/buffer/semantics/
+        capacity 行内编辑、capacity 正整数校验、新建流草稿查重（默认
+        subject/FIFO/Bounded/Snapshot/64）、删除 confirm 带产出/订阅引用计数、
+        DSL 无过滤/delta 基线字段如实注记、contractOpen 展开会话记忆）＋
+        定时器堆页签（「只读：不可编辑堆」：DSL 注册对照 POST
+        /api/designer/compile timer_registry＋运行堆摘要 GET /api/telemetry
+        timers now/entries/log、timerSeq 过期令牌、零编辑控件）＋快照差异页签
+        （草稿=designDsl↔运行=GET /api/design 体级 diff（新增/移除/变更
+        type/subscribe/produce/params/timers/children）＋六槽 snapshot_slots
+        两次编译逐槽摘要比对（编译失败红字注记不阻断体级对比）、snapSeq 过期
+        令牌、「刷新对比」钮、一致态注记）＋重构日志页签（GET
+        /api/designer/refactor ts 降序记录卡：kind 徽标/UTC 时间/说明/语义
+        差异/from→to 摘要前 8 位/回放兼容标记（equivalence 存在才渲染）/
+        体流增减计数、refactorSeq 过期令牌、刷新钮）＋观测页签（DS.observe
+        关=「按 R 开启观测后显示」占位、开=遥测/滞后/图三接口并发单次拉取
+        四格指标汇总＋定时日志尾行 ≤5 行、observeSeq 过期令牌、R 键与命令
+        面板同源开关联动 dsBottomObserveRefresh）＋dsValidate 校验后
+        events/contracts 页签重建钩＋#ds-bottom-body change 事件委托行内
+        编辑提交＋DS_BOTTOM contractOpen/四 Seq 会话态——ops.js +775；
+        底部容器注释改九页签由 ops.js 渲染——index.html ±0；事件字典列宽
+        微调与行内输入 ds-dic-*、兼容性徽章 ds-badge-*、流契约栅格与日志行
+        ds-ctr-*、快照差异三色行 ds-diff-*、重构记录卡 ds-rf-*、观测四格
+        ds-obs-*——style.css +263；
+        任务 11a 底部面板四页签上调 +665：
+        十页签基座 dsBottomSetTab（同页签再点收起、on 类以 DS_BOTTOM.tab 为准）＋
+        顶栏「编译产物」按钮启用开页签＋DSL 文本常驻容器 #ds-dsl-pane
+        （#design-json 自检查器迁入＋编译并应用/载入运行系统/结果行；载入＝
+        confirm 后 GET /api/design 仅回填文本不自动应用）＋底部内容容器
+        #ds-bottom-body——index.html +6；DS_BOTTOM 会话态＋dsBottomRender
+        分发（问题/表达式两页签实现、其余六页签任务 11b 占位）＋问题页签读
+        DS.validate 原始缓存分级渲染（lint rule/level/body/stream/message/fix＋
+        designer code/level/body_ids/message＋编译失败行、重新校验钮＋
+        dsValidate 展开联动钩）＋行点击 dsFocusBody 画布定位（单选＋连线重绘＋
+        视口居中＋.ds-flash 900ms 一次性闪烁）＋表达式控制台页签（表达式/样例
+        双栏、试算 POST /api/designer/expression 纯安全求值、样例 JSON 解析
+        失败拒发请求、历史 ≤12 条点击回填只刷历史区）＋编译产物页签（counts
+        体/流/定时行＋六表折叠 body_table/subscription_table/timer_registry/
+        stream_contracts/snapshot_slots/execution_plan、首次前两表默认展开、
+        compileSeq 过期令牌、失败红色横幅＋重新编译）＋#ds-bottom-body 静态
+        容器事件委托幂等绑定 dsBindBottom＋两处占位文案改写「完整控制台见
+        底部·表达式页签」全文清零——ops.js +360；常驻面板/底容器互斥 hidden＋
+        240px 面板高＋问题行三色徽章/表达式双栏/编译六表/卡片闪烁动画样式
+        ——style.css +299；
+        任务 10d 命令面板与多选批量编辑上调 +565：
+        命令面板 #ds-palette（搜索框 #ds-palette-q＋列表 #ds-palette-list，初始
+        hidden 收起、#designer 层内）＋顶栏 data-ds-act="palette" 按钮启用
+        （disabled 移除、计数不变 10）——index.html +7；模块 keydown 增 Ctrl/Cmd+K
+        开关分支（画布焦点路径）与「面板打开 Esc 优先关面板（不清选择）」链序（先于
+        既有 Esc 清选/收菜单链）＋面板容器键处理（输入框聚焦路径：Ctrl/Cmd+K/Esc
+        拦截＋↑↓ 移动高亮＋Enter 执行，stopPropagation 隔离画布键处理）＋DS_PALETTE
+        注册表 13 命令（校验＝dsValidate；编译 POST /api/designer/compile 请求键
+        dsl→counts.bodies/streams 轻摘要「编译通过 · 体 N · 流 M」；应用 confirm
+        「将挂载运行当前设计」→POST /api/designer/apply→「已应用：custom · 体 N」；
+        发布/回滚/YAML「完整操作由任务 12 接线」（措辞避占位计数）；布局×5 复用
+        dsDispatchLayout 键 1–5；观测开关复用 R 键同文案；保存＝dsCommitText
+        #design-json 权威文本刷新＋await dsValidate＋「已同步保存工作台」）＋搜索
+        过滤命令名/分组（toLowerCase 不分大小写）＋Enter/点击执行后自动关闭＋幂等
+        绑定 dsBindPalette（DS_PALETTE.bound）＋多选批量面板 dsInspBatchHtml
+        （标题「已选 N 体」顶层计数＋「含 M 子体」嵌套另计；仅顶层作用嵌套子体跳过
+        注记；批量参数键下拉＝各体（目录默认键 ∪ 体已有键）交集（空交集提示）＋值
+        JSON 解析失败回落字符串＋只写已含该键的体（hasOwnProperty、应用计数反馈）；
+        订阅/产出四钮（加＝跳过已含/缺数组补建、移除＝跳过未含、流名 datalist＝既有
+        流）；批量折叠两钮 design.nodes[id].fold；对齐六钮（design.nodes 坐标极值、
+        卡片 DOM 尺寸回落 170/120）；分布两钮（按 x/y 排序首尾不动等距线性插值、
+        需 ≥3）；每动作恰一次 dsPushUndo→dsRefreshAll→dsValidate 整组一次快照；
+        反馈行 DS_INSP.batchMsg（batchSig 换选择集清空））＋点击委托批量分发
+        （DS.sel > 1 分支先于单选守卫）——ops.js +470；命令面板浮层/搜索框/列表/
+        条目/分组徽章/高亮样式——style.css +88；
+        更早涨幅：任务 10c 折叠快照与重构入账上调 +240：
+        fold 页签单选填充——折叠展开（与画布双击/身份页同键 design.nodes[id].fold、
+        同链 dsInspFoldToggle）＋提升复合体（顶层简单体包一层 composite：<体id>.grp
+        命名 dsAllBodyIds 去重、label 继承原体、role=container、folded=true（与
+        clean.hotspot 典范同构的折叠容器编译口径；画布展开走视图折叠键）、
+        children=[原体原样 id 不变]、dispatch 由子体订阅流 schema kinds 自动派生
+        [{child,kinds}]（未声明流回落流名）、timers 迁为 [{child,kind,interval,end_time?}] 迁毕清叶键、
+        local_state={}、design.nodes 新复合体=原坐标偏移 -20/-40 原体保坐标）＋
+        降合（composite 子体逐个升顶层：id/订阅/产出/params 原样、timers 迁回对应
+        子体 timers +=（坏目标跳过）＋叶体仅注册表视图警示、dispatch/local_state
+        随体移除、design.nodes 子体=复合体坐标＋级联偏移、复合体四键元数据清理、
+        嵌套降合外层悬空 dispatch/timers 引用清理、DS.sel 切首个升顶层子体）＋双向强制重构记录 design.refactors.push({kind,
+        from_dsl,to_dsl,note})（前后 JSON 深拷贝快照；ensureDesignMeta 增
+        refactors=[] 缺省；发布入账走后端 publish_with_refactors——config/
+        designer.py +39、run.py 发布路由换用 +3，不计本行数）＋版本只读行
+        （发布/回滚操作由任务 12 前端接线）＋快照视图（composite=local_state
+        键值只读清单＋编译产物快照视图见底部面板；简单体=只读提示）＋删除检验
+        （身份页/折叠页共用 dsInspDeleteBody，删后自动 dsValidate 一行摘要）＋
+        点击分发 promote/demote 接线——ops.js +240；
+        更早涨幅：任务 10b 检查器三页签上调 +858：
+        State Schema 页：六槽摘要（composite local_state 键按 L/E/C/B/S/V
+        分组、键归类镜像 slots.py 两阶段（精确→子串）、每键默认值摘要、简单
+        体提示状态由类型定义）＋state_schema/container.local_state_schema
+        只读＋composite local_state 键值编辑（增键/删键/改默认值，值按 JSON
+        解析、失败回落字符串并提示）＋展示字段 design.display_fields[id]
+        复选（卡片 State 行 dsStateSummary 优先读取，空列表回落既有摘要）
+        ＋快照 slot 只读（DSL 体节点无快照槽键——六槽为编译产物，视图见底部
+        面板）；订阅/产出页：流引用两列（行删✕＋datalist 加行允许新名）
+        ＋订阅过滤只读注（DSL subscribe 纯字符串列表——过滤由路由体
+        dispatch kinds/subjects 在图内实现）＋复合体并集派生注＋背压参数
+        （buffer/capacity 写 dsl.streams，契约影响全部引用方；semantics/
+        key/order 只读）＋缺契约一键草稿（subject/FIFO/Bounded/Snapshot/64，
+        补齐后按钮组消失）；定时注册页：timers 条目编辑（kind 下拉源＝目录
+        timer_kinds、interval 引擎时间单位秒、end_time 空＝无限期、child＝
+        children 选项；DSL 仅 composite 编译消费，叶子只读）＋子体拆分预览
+        （折叠态＝父体名下代理 <child>::<kind>、展开态＝拆 child timer_specs；
+        目标不在 children 标警示）＋next_trigger 只读（/api/telemetry 拉取
+        timers.entries/log，无匹配/失败提示应用后于底部定时器堆页签查看）
+        ＋过期令牌（DS_INSP.trigSeq 翻页/换体丢弃旧响应）＋渲染后 timer 页
+        触发拉取＋提交链统一 dsPushUndo→dsRefreshAll→dsValidate（新增行
+        输入不随 change 提交）——ops.js +668；行容器/行钮✕/＋/两列布局/
+        六槽分组块/背压契约行/定时条目块（红边警示）/迷你字段标签/警示
+        文案样式——style.css +190；
+        更早涨幅：任务 10a 检查器与撤销栈上调 +942：
+        检查器六页签条 data-ds-insp（身份/角色、State Schema、订阅/产出、
+        函数/参数/表达式、定时注册、折叠/版本/快照）＋内容容器 #ds-insp-body
+        ＋顶栏撤销/重做按钮启用（data-ds-act 计数不变 10）——index.html +11；
+        通用撤销/重做快照栈（DS.undo/DS.redo 栈上限 100、dsSnapshot=
+        JSON.stringify({dsl,sel,view}) 深拷贝串、dsPushUndo 变更前压栈＋
+        与栈顶去重、dsApplySnapshot 恢复 DSL/选择集/视图并同步开关组、
+        dsUndoLast/dsRedo 双栈互移、Ctrl+Z/Y/Shift+Z 快捷键与顶栏按钮）
+        ＋28 处 dsPushUndo 接线（dz 表单三键/建体/插子体/连线双分支/删连线/
+        环插延迟/布局重排与自由恢复/拖动写回/双击折叠/便签/分组三键/事件/
+        流/设计换装）＋检查器框架（dsRenderInspector 事件驱动渲染＋输入
+        聚焦跳过、项目级设置：图名版本/视图镜像开关/体流定时统计；身份页：
+        id 重命名全图引用同步（bodies/children/dispatch[].child/design 四键
+        /DS.sel）＋重名空白红字拒绝、label、类型角色描述只读、容器/纯组织
+        徽章、父统一体、折叠开关、颜色 design.colors、备注 design.remarks、
+        删除统一体（草稿流无引用级联清契约）；fn 页：TYPE_META params 形状
+        逐键表单（布尔/数字/JSON/表达式键文本域＋试算 POST
+        /api/designer/expression）、固定签名行 fn(state,events)->
+        (state,events)、公式四族只读引用；state/io/timer/fold 页占位；
+        多选批量与连线选中提示——ops.js +641；检查器页签条/内容区/字段行/
+        参数堆叠/只读槽/徽章/按钮组/危险钮/统计行/提示/小标题/签名行/公式
+        族行/红字错误槽/试算按钮与回显样式——style.css +290；
+        更早涨幅：任务 9 左侧资源库上调 +1384：
+        资源库九区结构（搜索 #ds-lib-search＋失败横幅 #ds-lib-err/重试
+        ＋#ds-lib-body：设计树/最近收藏/我的统一体/事件字典/流契约/函数/
+        定时 kind/模板库/分组层泳道）＋画布右键类型选择弹层 #ds-lib-menu
+        ——index.html +61；目录缓存 dsFetchCatalog（loadDesign 后重拉，
+        events/timer_kinds 随当前图）＋最近/收藏 localStorage（ds.recent
+        ≤8/ds.fav ≤20、★ 切换）＋12 域类型分组（域头计数、默认收起、
+        搜索过滤类型/标签/描述/角色）＋拖拽建体（5px 阈值 ghost、画布
+        松开吸附 8 建 <type>.<n> 去重体、订阅产出预填=提示∩当前流、
+        params 深拷贝）＋双击插入（选中复合体=子体 父id.类型.n，否则
+        视口中心）＋右键菜单全接线（统一体=弹层/事件 design.events 登记
+        /流草稿契约 subject·FIFO·Bounded·Snapshot·64/函数只读展开）＋
+        模板库（demo/business/real/csv 确认后深拷贝换装 dsAdoptDesign：
+        dsRefreshAll＋dsValidate）＋新建空白设计＋分组行改名/删除/新建
+        ——ops.js +827；资源库搜索/横幅/九区/域分组/条目/★/只读行/模板
+        行/分组行/拖拽 ghost/类型弹层样式＋左栏 260→280px——style.css
+        +496；更早涨幅：任务 8 连线系统与布局上调 +985：
+        反馈环横幅 #ds-fix-cycle＋连线右键菜单 #ds-edge-menu＋状态栏节点/边
+        计数文案——index.html +6；派生连线模型 dsDerivedLinks（produce×
+        subscribe 逐对成边、自环、无 producer 订阅不成边）＋连线渲染三层
+        （命中层/可见路径/流名标签、同对多边错开、贝塞尔 C 曲线）＋端口契约
+        tooltip＋环分类高亮 dsApplyCycleState（非延迟环红虚线＋成员卡描边/
+        延迟环琥珀/lint error 加粗）＋拖线建流（out 既有流复用、＋新流端口
+        草稿流 ds.draft 前缀、契约 key=subject/FIFO/Bounded/Snapshot/64、
+        自动 dsValidate）＋连线点击选中/右键删除（草稿无订阅连带清契约产出）
+        ＋一键插延迟统一体 dsFixCycle（delay 体型订阅原流→产出 .delay 草稿
+        流、重接环内订阅、非环订阅者不动）＋布局算法 1–5（自由恢复快照/
+        层按泳道带/树按父子递归缩进 280/力导向 60 轮斥力弹簧/环形分组簇）
+        ＋dsUndoLast 单级撤销（Ctrl+Z）＋快捷键 1–5/R 观测占位/Esc 清选——
+        ops.js +853；连线三层与环高亮样式＋环横幅＋边菜单＋.ds-nodes
+        pointer-events 事件穿透＋「＋」新流端口——style.css +126；
+        更早涨幅：任务 7 无限画布引擎上调 +1137：
+        ds-canvas 画布工具组（网格/吸附开关）＋小地图 #ds-minimap＋右键菜单
+        #ds-menu＋交互提示文案——index.html +17；DS 状态对象＋design.view 视口
+        恢复/写回＋dsBindCanvas 集中幂等绑定＋dsRenderCards 卡片全量重建（标题条/
+        端口行/子体折叠 ds-kids/State 摘要/问题角标 ds-issue）＋空白框选 ds-box＋
+        空格·中键平移＋滚轮指针锚缩放（0.05–4）＋拖卡 8px 吸附写回 design.nodes＋
+        小地图点位/视口矩形/点击跳转＋分组/层/便签最小实现＋状态栏 zoom/pos/sel/
+        count 实时——ops.js +770；画布网格背景＋空格 grab/拖动 grabbing 光标＋
+        卡片/端口/子体/State 样式＋分组/层/便签/框选/工具组/小地图/菜单样式——
+        style.css +350；更早涨幅：任务 6 v2.0 自由设计工作台骨架上调 +356：
+        #designer 单页工作台层（ds-top 阶段条/图名版本/主操作、ds-main 三栏、
+        ds-bottom 十页签条、ds-status 五段）吸收 dz-* 表单/design-tree/design-json
+        ——index.html +57；setMode ds-on 开层＋loadDesign design 键合并列式缺省＋
+        validate 最小接线——ops.js +78；body.ds-on 网格布局与层样式——style.css
+        +221；更早涨幅：任务 19 场动态数值层上调 +363：
         state.field 场层记忆＋computeFieldLayer/applyFieldGlow/applyFieldMode 策略
         模式运行时切换＋粒子场梯度×流出速率调制（V-DYN-02/07）＋tooltip 场值行＋
         图例场动态段＋cardHTML 卡级 --fd-* 变量/field-fold 状态类（app.js +251）；
@@ -803,7 +1018,7 @@ class TestVisualizationContract(unittest.TestCase):
         self.assertEqual(["app.js", "index.html", "ops.js", "style.css"], files)
         total = sum(len(path.read_text(encoding="utf-8").splitlines())
                     for path in (ROOT / "ui").iterdir() if path.is_file())
-        self.assertLessEqual(total, 11512, total)
+        self.assertLessEqual(total, 20595, total)
 
     def test_port_markers_cover_15_6(self):
         """§15.6 端口可视化：顶入/底出标记、族形状、失败边红虚线 + 错误码、PortMap 面板。"""

@@ -205,6 +205,12 @@ RULES = [
         "level": "error",
         "description": "【v1.4】禁止把优化器函数（form=D 或 optimizer）放在每事件热点路径；必须按周期调用（只订阅 timer.ticks 或经 timer_specs 周期注册）。",
     },
+    {
+        "id": "4.4",
+        "title": "模块开关与依赖规则",
+        "level": "error",
+        "description": "【v4.0】modules 只取 11 键（subscribe/produce/timers/children/snapshot/migration/observe/view/ui/persist/control），值为布尔或 {on: 布尔}；依赖规则：view→produce、ui→view、control→subscribe、observe→produce 同开；children 不可关闭（子体即复合体本身）。",
+    },
 ]
 
 RULE_IDS = tuple(rule["id"] for rule in RULES)
@@ -792,6 +798,82 @@ def _check_17_43(dsl, issues, hits) -> None:
         )
 
 
+# v4.0 模块依赖规则表：开 key 要求 dep 同开（关闭即违约）
+_MODULE_DEPENDS = {"view": "produce", "ui": "view", "control": "subscribe", "observe": "produce"}
+
+
+def _module_on(modules, key) -> bool:
+    """模块开关取值：布尔 → 布尔；{on} → on；缺省默认开。"""
+    raw = modules.get(key, True)
+    if isinstance(raw, dict):
+        return bool(raw.get("on", True))
+    return bool(raw)
+
+
+def _check_4_4(dsl, issues, hits) -> None:
+    if not isinstance(dsl, dict):
+        return
+    from config.graph import MODULE_KEYS  # 函数内导入：linter → graph 单向依赖
+
+    for node in _dsl_nodes(dsl.get("bodies") or []):
+        modules = node.get("modules")
+        if modules is None:
+            continue
+        body_id = str(node.get("id") or "")
+        if not isinstance(modules, dict):
+            hits.append(body_id)
+            issues.append(
+                _issue(
+                    "4.4",
+                    "error",
+                    body_id,
+                    "统一体 %s 的 modules 必须是 {模块名: 布尔|{on: 布尔}} 对象（4.4）" % body_id,
+                    "modules 只取 11 键，值为布尔或 {on: 布尔}",
+                )
+            )
+            continue
+        for key, raw in modules.items():
+            shape_ok = isinstance(raw, bool) or (
+                isinstance(raw, dict) and isinstance(raw.get("on"), bool)
+            )
+            if not shape_ok or key not in MODULE_KEYS:
+                hits.append(body_id)
+                issues.append(
+                    _issue(
+                        "4.4",
+                        "error",
+                        body_id,
+                        "统一体 %s 的模块开关 %s 非法（4.4）: %r" % (body_id, key, raw),
+                        "键取 11 键之一（subscribe/produce/timers/children/snapshot/"
+                        "migration/observe/view/ui/persist/control），值取布尔或 {on: 布尔}",
+                    )
+                )
+        for key, dep in _MODULE_DEPENDS.items():
+            if _module_on(modules, key) and not _module_on(modules, dep):
+                hits.append(body_id)
+                issues.append(
+                    _issue(
+                        "4.4",
+                        "error",
+                        body_id,
+                        "统一体 %s 模块依赖违约（4.4）: %s 开启要求 %s 同开"
+                        % (body_id, key, dep),
+                        "同时开启 %s，或关闭 %s" % (dep, key),
+                    )
+                )
+        if not _module_on(modules, "children"):
+            hits.append(body_id)
+            issues.append(
+                _issue(
+                    "4.4",
+                    "error",
+                    body_id,
+                    "统一体 %s 不支持 children=off（4.4）: 子体即复合体本身" % body_id,
+                    "移除 children=off，或改用无子体节点",
+                )
+            )
+
+
 def lint_graph(compiled, dsl=None, thresholds=None) -> dict:
     """执行 L1–L10，返回规则清单、命中、摘要、提升建议与消除记录。"""
     thresholds = dict(DEFAULT_THRESHOLDS if thresholds is None else thresholds)
@@ -824,6 +906,7 @@ def lint_graph(compiled, dsl=None, thresholds=None) -> dict:
         ("17.6", _check_17_6),
         ("17.10", _check_17_10),
         ("17.43", _check_17_43),
+        ("4.4", _check_4_4),
     ):
         func(dsl, issues, hits_by_rule[rule_id])
 

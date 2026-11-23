@@ -58,13 +58,13 @@ SLOTS: tuple[dict, ...] = (
     {
         "key": "S",
         "name": "S 计数器/直方图/仪表",
-        "patterns": ("count", "acc", "hist", "gauge"),
+        "patterns": ("count", "acc", "hist", "gauge", "ops", "revisions"),
         "empty_hint": "空",
     },
     {
         "key": "V",
         "name": "V 横截面",
-        "patterns": ("cov", "ranks", "weights"),
+        "patterns": ("cov", "ranks", "weights", "cards", "deck"),
         "empty_hint": "空——横截面视图在此",
     },
 )

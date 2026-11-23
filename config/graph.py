@@ -95,6 +95,7 @@ from bodies.business import (
     VolatilityFactorBody,
     WeightsBody,
 )
+from bodies.delay import DelayBody
 from bodies.demo import (
     DemoClock,
     DemoMapper,
@@ -103,6 +104,7 @@ from bodies.demo import (
     HotspotScore,
 )
 from bodies.pool_demo import SignalThresholdBody
+from bodies.view import ViewBody
 from engine.bus import (
     BUFFER_BOUNDED,
     BUFFER_LATEST,
@@ -154,6 +156,90 @@ def _apply_common(body, node, node_type) -> None:
             body.produce = [str(name) for name in node["produce"]]
     body.dsl_type = node_type
     body.dsl_role = str(node.get("role") or "")
+
+
+# ---- v4.0 完备性骨架·模块开关：11 键；四键编译生效（subscribe/produce/timers/children），
+# ---- 七键声明镜像（snapshot/migration/observe/view/ui/persist/control）；引擎零改动。----
+
+MODULE_KEYS = (
+    "subscribe", "produce", "timers", "children", "snapshot", "migration",
+    "observe", "view", "ui", "persist", "control",
+)
+
+
+def _module_flag(name: str, body_id: str, raw) -> bool:
+    """单键归一：bool 或 {"on": bool} → bool；非法值在配置期报错（v4.0 C13）。"""
+    if isinstance(raw, bool):
+        return raw
+    if isinstance(raw, dict) and isinstance(raw.get("on"), bool):
+        return raw["on"]
+    raise ConfigError(
+        "模块开关 %s 必须是布尔或 {on: 布尔} 对象（统一体 %s）: %r" % (name, body_id, raw)
+    )
+
+
+def normalize_dsl_modules(dsl):
+    """v4.0 模块开关归一化：深拷贝 DSL，modules 归一为 {模块名: 布尔}。
+
+    生效键剔除：timers=off → 删节点定时声明（装配与注册表一致）；children=off →
+    配置期报错（子体即复合体本身）。订阅/产出在 ctx.build 后处理覆盖（工厂可能
+    从 params 派生，须构建后清空）。幂等；调用方 DSL 不被原地改写。
+    """
+    out = copy.deepcopy(dsl) if isinstance(dsl, dict) else dsl
+    nodes = out.get("bodies") if isinstance(out, dict) else None
+    if not isinstance(nodes, list):
+        return out
+    for node in nodes:
+        if not isinstance(node, dict) or "modules" not in node:
+            continue
+        body_id = str(node.get("id") or "?")
+        modules = node.get("modules")
+        if not isinstance(modules, dict):
+            raise ConfigError("modules 必须是 {模块名: 布尔} 对象（统一体 %s）" % body_id)
+        flags = {}
+        for key, raw in modules.items():
+            if key not in MODULE_KEYS:
+                raise ConfigError(
+                    "未知模块开关 %r（统一体 %s；可用: %s）"
+                    % (key, body_id, ", ".join(MODULE_KEYS))
+                )
+            flags[key] = _module_flag(key, body_id, raw)
+        node["modules"] = flags
+        if not flags.get("children", True):
+            raise ConfigError("children 模块不支持关闭（子体即复合体本身，统一体 %s）" % body_id)
+        if not flags.get("timers", True) and "timers" in node:
+            del node["timers"]
+    return out
+
+
+def _apply_module_switches(body, node) -> None:
+    """v4.0 模块开关生效半边（工厂构建后执行）：订阅/产出清空与 modules 镜像登记。
+
+    复合统一体的订阅/产出由子体并集派生，父体关闭属无意义配置，配置期报错。
+    声明键只登记 body.modules（/api/graph bodies[].modules 镜像），无运行期分支。
+    """
+    modules = node.get("modules")
+    if not isinstance(modules, dict):
+        return
+    flags = {str(key): bool(value) for key, value in modules.items()}
+    body.modules = dict(flags)
+    if isinstance(body, CompositeBody):
+        for key in ("subscribe", "produce"):
+            if not flags.get(key, True):
+                raise ConfigError(
+                    "复合统一体 %s 的 %s 由子体并集派生，不支持模块关闭（请在子体上关闭）"
+                    % (body.id, key)
+                )
+    if not flags.get("subscribe", True):
+        body.subscribe = []
+    if not flags.get("produce", True):
+        body.produce = []
+        body.out_kinds = []
+    if not flags.get("timers", True):
+        # 生效键：实例级消解两条注册路径（timer_registrations 方法 / timer_specs 列表），
+        # register_system_timers 与 designer._timer_registry 均读到空——关闭即零成本。
+        body.timer_specs = []
+        body.timer_registrations = lambda: []
 
 
 def _factory_demo_mapper(node, ctx):
@@ -257,6 +343,73 @@ def _factory_forwarder(node, ctx):
     )
     _apply_common(body, node, "forwarder")
     body.out_kinds = []
+    return body
+
+
+def _factory_delay(node, ctx):
+    """帧批延迟体：params 或 subscribe/produce 取输入/输出流；frames/keep_kinds 校验。"""
+    params = node.get("params") or {}
+    subs = node.get("subscribe") or []
+    prods = node.get("produce") or []
+    body_id = str(node["id"])
+    in_stream = str(params.get("in_stream") or (subs[0] if subs else ""))
+    out_stream = str(params.get("out_stream") or (prods[0] if prods else ""))
+    if not in_stream or not out_stream:
+        raise ConfigError("延迟统一体必须声明 in_stream/out_stream: %s" % body_id)
+    raw_frames = params.get("frames", 1)
+    if isinstance(raw_frames, bool) or not isinstance(raw_frames, (int, float, str)):
+        raise ConfigError("延迟统一体 frames 必须是正整数: %s（%r）" % (body_id, raw_frames))
+    try:
+        frames = int(raw_frames)
+    except (TypeError, ValueError):
+        raise ConfigError("延迟统一体 frames 必须是正整数: %s（%r）" % (body_id, raw_frames)) from None
+    if (isinstance(raw_frames, float) and raw_frames != frames) or frames < 1:
+        raise ConfigError("延迟统一体 frames 必须为正整数: %s（%r）" % (body_id, raw_frames))
+    keep_kinds = params.get("keep_kinds")
+    if keep_kinds is not None:
+        if isinstance(keep_kinds, str) or not isinstance(keep_kinds, (list, tuple)):
+            raise ConfigError(
+                "延迟统一体 keep_kinds 必须是 kind 字符串列表: %s（%r）" % (body_id, keep_kinds)
+            )
+        keep_kinds = [str(kind) for kind in keep_kinds]
+    try:
+        body = DelayBody(
+            body_id,
+            in_stream,
+            out_stream,
+            frames=frames,
+            keep_kinds=keep_kinds,
+            label=str(node.get("label") or ""),
+        )
+    except ValueError as exc:
+        raise ConfigError("延迟统一体 %s 配置非法: %s" % (body_id, exc)) from None
+    _apply_common(body, node, "delay")
+    body.out_kinds = []
+    return body
+
+
+def _factory_view(node, ctx):
+    """界面统一体：命令流/产出流取 params 或订阅/产出首项；layout 校验为种子布局。"""
+    params = node.get("params") or {}
+    subs = node.get("subscribe") or []
+    prods = node.get("produce") or []
+    body_id = str(node["id"])
+    command_stream = str(params.get("command_stream") or (subs[0] if subs else ""))
+    change_stream = str(params.get("change_stream") or (prods[0] if prods else ""))
+    if not command_stream:
+        raise ConfigError("界面统一体必须声明 command_stream 或 subscribe: %s" % body_id)
+    try:
+        body = ViewBody(
+            body_id,
+            command_stream=command_stream,
+            change_stream=change_stream,
+            layout=params.get("layout"),
+            label=str(node.get("label") or ""),
+        )
+    except ValueError as exc:
+        raise ConfigError("界面统一体 %s 配置非法: %s" % (body_id, exc)) from None
+    _apply_common(body, node, "view")
+    body.out_kinds = ["view.changed"]
     return body
 
 
@@ -2193,6 +2346,8 @@ TYPE_FACTORIES = {
     "signal_threshold": _factory_signal_threshold,
     "dual_ma": _factory_dual_ma,
     "forwarder": _factory_forwarder,
+    "delay": _factory_delay,
+    "view": _factory_view,
     "calendar": _factory_calendar,
     "clock_source": _factory_clock_source,
     "market_source": _factory_market_source,
@@ -2306,6 +2461,7 @@ class _CompileContext:
         if factory is None:
             raise ConfigError("未知统一体类型: %r（id=%s）" % (node_type, body_id))
         body = factory(node, self)
+        _apply_module_switches(body, node)
         self._validate_streams(body)
         self._validate_kinds(body)
         container = node.get("container")
@@ -2485,10 +2641,15 @@ def eliminate_pure_bodies(bodies):
 
 
 def compile_graph(dsl, expand=False, eliminate_pure=False) -> CompiledGraph:
-    """编译图 DSL；expand=True 递归展开，eliminate_pure=True 消除纯组织转发体。"""
+    """编译图 DSL；expand=True 递归展开，eliminate_pure=True 消除纯组织转发体。
+
+    v4.0 模块开关：入口先经 normalize_dsl_modules 归一化（深拷贝；生效键剔除），
+    调用方 DSL 不被原地改写；订阅/产出关闭在 ctx.build 后处理覆盖。
+    """
     if not isinstance(dsl, dict):
         raise ConfigError("图 DSL 必须是 JSON 对象")
     assert_types(dsl)
+    dsl = normalize_dsl_modules(dsl)
     version = str(dsl.get("version", "v1"))
     streams = _build_streams(dsl.get("streams"))
     stream_map = {spec.name: spec for spec in streams}
@@ -2571,6 +2732,7 @@ def _body_dict(body, state=None) -> dict:
         "produce": list(body.produce),
         "state_bytes": len(body.serialize(current)),
         "container": container_to_dict(getattr(body, "container", None)),
+        "modules": dict(getattr(body, "modules", {}) or {}),
     }
     if isinstance(body, CompositeBody):
         item["folded"] = bool(body.folded)

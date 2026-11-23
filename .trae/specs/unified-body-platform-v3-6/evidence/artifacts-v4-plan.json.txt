@@ -1,0 +1,759 @@
+# ============================================================
+# GENERATED ARTIFACT — 生成即产物（v5.0 §4）；请勿手改
+# target   : execution-plan（v4.0 §5 编译计划包）
+# source   : 统一体脉冲链 v4（定义摘要 sha256: 36c637bacec3caab2e2f64c378cdb68109418453eabce2dbc4bf171f4b11d679）
+# regen    : POST /api/designer/generate {"dsl": <同一份定义>, "target": "execution-plan（v4.0 §5 编译计划包）"}（同一定义同哈希）
+# ============================================================
+{
+  "body_table": [
+    {
+      "id": "clock.source",
+      "label": "时钟源",
+      "params": {
+        "interval": 1.5,
+        "mode": "live"
+      },
+      "produce": [
+        "clock.time"
+      ],
+      "role": "source",
+      "subscribe": [
+        "timer.ticks"
+      ],
+      "type": "clock_source"
+    },
+    {
+      "id": "pulse.chain",
+      "label": "脉冲处理组",
+      "params": {},
+      "produce": [
+        "pulse.mapped",
+        "pulse.delta"
+      ],
+      "role": "container",
+      "subscribe": [
+        "clock.time",
+        "pulse.mapped",
+        "timer.ticks"
+      ],
+      "type": "composite"
+    },
+    {
+      "id": "pulse.count",
+      "label": "脉冲计数",
+      "params": {},
+      "produce": [],
+      "role": "operator",
+      "subscribe": [
+        "pulse.mapped"
+      ],
+      "type": "demo_sink"
+    },
+    {
+      "id": "probe.mute",
+      "label": "静默探针（模块全关）",
+      "params": {},
+      "produce": [],
+      "role": "operator",
+      "subscribe": [],
+      "type": "demo_sink"
+    },
+    {
+      "id": "pulse.signal.grp",
+      "label": "阈值信号（组）",
+      "params": {},
+      "produce": [
+        "pool.command"
+      ],
+      "role": "container",
+      "subscribe": [
+        "pulse.delta"
+      ],
+      "type": "composite"
+    },
+    {
+      "id": "pool.candidate",
+      "label": "候选池",
+      "params": {
+        "admit_grace": 1.2,
+        "alert_interval": 3.0,
+        "alert_threshold": 2,
+        "capacity": 5,
+        "expire_interval": 2.0,
+        "expire_seconds": 4.0,
+        "leave_grace": 2.0,
+        "reside_grace": 1.2,
+        "sector_interval": 5.0
+      },
+      "produce": [
+        "pool.snapshot",
+        "pool.delta",
+        "pool.sorted",
+        "pool.alert"
+      ],
+      "role": "pool",
+      "subscribe": [
+        "pool.command",
+        "timer.ticks"
+      ],
+      "type": "pool"
+    },
+    {
+      "id": "pool.sink",
+      "label": "池快照汇",
+      "params": {},
+      "produce": [],
+      "role": "operator",
+      "subscribe": [
+        "pool.snapshot"
+      ],
+      "type": "demo_sink"
+    },
+    {
+      "id": "ui.view",
+      "label": "界面视图",
+      "params": {
+        "layout": {
+          "clock.source": {
+            "x": 80,
+            "y": 120
+          },
+          "pool.candidate": {
+            "x": 800,
+            "y": 100
+          },
+          "pool.sink": {
+            "x": 800,
+            "y": 320
+          },
+          "probe.mute": {
+            "x": 540,
+            "y": 320
+          },
+          "pulse.chain": {
+            "x": 320,
+            "y": 100
+          },
+          "pulse.count": {
+            "x": 320,
+            "y": 320
+          },
+          "pulse.signal.grp": {
+            "x": 540,
+            "y": 70
+          }
+        }
+      },
+      "produce": [
+        "ui.changed"
+      ],
+      "role": "operator",
+      "subscribe": [
+        "ui.command"
+      ],
+      "type": "view"
+    }
+  ],
+  "counts": {
+    "bodies": 8,
+    "streams": 12,
+    "timers": 1
+  },
+  "execution_plan": {
+    "eliminated": 0,
+    "expanded": false,
+    "order": [
+      "clock.source",
+      "pulse.chain",
+      "pulse.count",
+      "probe.mute",
+      "pulse.signal.grp",
+      "pool.candidate",
+      "pool.sink",
+      "ui.view"
+    ],
+    "streams": 12,
+    "timers": 1
+  },
+  "kind": "execution-plan",
+  "name": "统一体脉冲链 v4",
+  "snapshot_slots": [
+    {
+      "id": "clock.source",
+      "slots": {
+        "B": {
+          "present": false,
+          "summary": "空"
+        },
+        "C": {
+          "present": false,
+          "summary": "空（叶子）"
+        },
+        "E": {
+          "present": false,
+          "summary": "空——池/持仓/订单/账户实体在此"
+        },
+        "L": {
+          "present": false,
+          "summary": "空"
+        },
+        "S": {
+          "present": false,
+          "summary": "空"
+        },
+        "V": {
+          "present": false,
+          "summary": "空——横截面视图在此"
+        }
+      }
+    },
+    {
+      "id": "pulse.chain",
+      "slots": {
+        "B": {
+          "present": false,
+          "summary": "空"
+        },
+        "C": {
+          "present": true,
+          "summary": "dict 2 键"
+        },
+        "E": {
+          "present": false,
+          "summary": "空——池/持仓/订单/账户实体在此"
+        },
+        "L": {
+          "present": false,
+          "summary": "空"
+        },
+        "S": {
+          "present": false,
+          "summary": "空"
+        },
+        "V": {
+          "present": false,
+          "summary": "空——横截面视图在此"
+        }
+      }
+    },
+    {
+      "id": "pulse.count",
+      "slots": {
+        "B": {
+          "present": false,
+          "summary": "空"
+        },
+        "C": {
+          "present": false,
+          "summary": "空（叶子）"
+        },
+        "E": {
+          "present": false,
+          "summary": "空——池/持仓/订单/账户实体在此"
+        },
+        "L": {
+          "present": false,
+          "summary": "空"
+        },
+        "S": {
+          "present": true,
+          "summary": "0"
+        },
+        "V": {
+          "present": false,
+          "summary": "空——横截面视图在此"
+        }
+      }
+    },
+    {
+      "id": "probe.mute",
+      "slots": {
+        "B": {
+          "present": false,
+          "summary": "空"
+        },
+        "C": {
+          "present": false,
+          "summary": "空（叶子）"
+        },
+        "E": {
+          "present": false,
+          "summary": "空——池/持仓/订单/账户实体在此"
+        },
+        "L": {
+          "present": false,
+          "summary": "空"
+        },
+        "S": {
+          "present": true,
+          "summary": "0"
+        },
+        "V": {
+          "present": false,
+          "summary": "空——横截面视图在此"
+        }
+      }
+    },
+    {
+      "id": "pulse.signal.grp",
+      "slots": {
+        "B": {
+          "present": false,
+          "summary": "空"
+        },
+        "C": {
+          "present": true,
+          "summary": "dict 1 键"
+        },
+        "E": {
+          "present": false,
+          "summary": "空——池/持仓/订单/账户实体在此"
+        },
+        "L": {
+          "present": false,
+          "summary": "空"
+        },
+        "S": {
+          "present": false,
+          "summary": "空"
+        },
+        "V": {
+          "present": false,
+          "summary": "空——横截面视图在此"
+        }
+      }
+    },
+    {
+      "id": "pool.candidate",
+      "slots": {
+        "B": {
+          "present": false,
+          "summary": "空"
+        },
+        "C": {
+          "present": false,
+          "summary": "空（叶子）"
+        },
+        "E": {
+          "present": false,
+          "summary": "空——池/持仓/订单/账户实体在此"
+        },
+        "L": {
+          "present": true,
+          "summary": "'pool.v1'"
+        },
+        "S": {
+          "present": true,
+          "summary": "dict 5 键"
+        },
+        "V": {
+          "present": false,
+          "summary": "空——横截面视图在此"
+        }
+      }
+    },
+    {
+      "id": "pool.sink",
+      "slots": {
+        "B": {
+          "present": false,
+          "summary": "空"
+        },
+        "C": {
+          "present": false,
+          "summary": "空（叶子）"
+        },
+        "E": {
+          "present": false,
+          "summary": "空——池/持仓/订单/账户实体在此"
+        },
+        "L": {
+          "present": false,
+          "summary": "空"
+        },
+        "S": {
+          "present": true,
+          "summary": "0"
+        },
+        "V": {
+          "present": false,
+          "summary": "空——横截面视图在此"
+        }
+      }
+    },
+    {
+      "id": "ui.view",
+      "slots": {
+        "B": {
+          "present": false,
+          "summary": "空"
+        },
+        "C": {
+          "present": false,
+          "summary": "空（叶子）"
+        },
+        "E": {
+          "present": false,
+          "summary": "空——池/持仓/订单/账户实体在此"
+        },
+        "L": {
+          "present": false,
+          "summary": "空"
+        },
+        "S": {
+          "present": true,
+          "summary": "0；0"
+        },
+        "V": {
+          "present": true,
+          "summary": "dict 7 键；dict 3 键"
+        }
+      }
+    }
+  ],
+  "source_digest": "36c637bacec3caab2e2f64c378cdb68109418453eabce2dbc4bf171f4b11d679",
+  "stream_contracts": [
+    {
+      "buffer": "Bounded",
+      "capacity": 64,
+      "key": "subject",
+      "name": "timer.ticks",
+      "order": "FIFO",
+      "schema": [
+        "clock_tick",
+        "timer.tick"
+      ],
+      "semantics": "Snapshot"
+    },
+    {
+      "buffer": "Bounded",
+      "capacity": 64,
+      "key": "subject",
+      "name": "clock.time",
+      "order": "FIFO",
+      "schema": [
+        "clock.time"
+      ],
+      "semantics": "Snapshot"
+    },
+    {
+      "buffer": "Bounded",
+      "capacity": 64,
+      "key": "subject",
+      "name": "pulse.mapped",
+      "order": "FIFO",
+      "schema": [
+        "demo.mapped"
+      ],
+      "semantics": "Snapshot"
+    },
+    {
+      "buffer": "Bounded",
+      "capacity": 64,
+      "key": "subject",
+      "name": "pulse.delta",
+      "order": "FIFO",
+      "schema": [
+        "demo.delta"
+      ],
+      "semantics": "Delta"
+    },
+    {
+      "buffer": "Bounded",
+      "capacity": 64,
+      "key": "subject",
+      "name": "pool.command",
+      "order": "FIFO",
+      "schema": [
+        "pool.command"
+      ],
+      "semantics": "Command"
+    },
+    {
+      "buffer": "Bounded",
+      "capacity": 32,
+      "key": "subject",
+      "name": "pool.snapshot",
+      "order": "FIFO",
+      "schema": [
+        "pool.snapshot"
+      ],
+      "semantics": "Snapshot"
+    },
+    {
+      "buffer": "Bounded",
+      "capacity": 64,
+      "key": "subject",
+      "name": "pool.delta",
+      "order": "FIFO",
+      "schema": [
+        "pool.delta"
+      ],
+      "semantics": "Delta"
+    },
+    {
+      "buffer": "Bounded",
+      "capacity": 32,
+      "key": "subject",
+      "name": "pool.sorted",
+      "order": "FIFO",
+      "schema": [
+        "pool.sorted"
+      ],
+      "semantics": "Snapshot"
+    },
+    {
+      "buffer": "Bounded",
+      "capacity": 32,
+      "key": "subject",
+      "name": "pool.alert",
+      "order": "FIFO",
+      "schema": [
+        "pool.alert"
+      ],
+      "semantics": "Snapshot"
+    },
+    {
+      "buffer": "Bounded",
+      "capacity": 32,
+      "key": "subject",
+      "name": "ctl",
+      "order": "FIFO",
+      "schema": [
+        "ctrl.graph.switch",
+        "ctrl.timer.register"
+      ],
+      "semantics": "Command"
+    },
+    {
+      "buffer": "Bounded",
+      "capacity": 64,
+      "key": "subject",
+      "name": "ui.command",
+      "order": "FIFO",
+      "schema": [
+        "view.deck",
+        "view.layout",
+        "view.reset"
+      ],
+      "semantics": "Command"
+    },
+    {
+      "buffer": "Bounded",
+      "capacity": 64,
+      "key": "subject",
+      "name": "ui.changed",
+      "order": "FIFO",
+      "schema": [
+        "view.changed"
+      ],
+      "semantics": "Delta"
+    }
+  ],
+  "subscription_table": [
+    {
+      "buffer": "Bounded",
+      "capacity": 64,
+      "key": "subject",
+      "kinds": [
+        "clock_tick",
+        "timer.tick"
+      ],
+      "order": "FIFO",
+      "producers": [],
+      "semantics": "Snapshot",
+      "stream": "timer.ticks",
+      "subscribers": [
+        "clock.source",
+        "pulse.chain",
+        "pool.candidate"
+      ]
+    },
+    {
+      "buffer": "Bounded",
+      "capacity": 64,
+      "key": "subject",
+      "kinds": [
+        "clock.time"
+      ],
+      "order": "FIFO",
+      "producers": [
+        "clock.source"
+      ],
+      "semantics": "Snapshot",
+      "stream": "clock.time",
+      "subscribers": [
+        "pulse.chain"
+      ]
+    },
+    {
+      "buffer": "Bounded",
+      "capacity": 64,
+      "key": "subject",
+      "kinds": [
+        "demo.mapped"
+      ],
+      "order": "FIFO",
+      "producers": [
+        "pulse.chain"
+      ],
+      "semantics": "Snapshot",
+      "stream": "pulse.mapped",
+      "subscribers": [
+        "pulse.chain",
+        "pulse.count"
+      ]
+    },
+    {
+      "buffer": "Bounded",
+      "capacity": 64,
+      "key": "subject",
+      "kinds": [
+        "demo.delta"
+      ],
+      "order": "FIFO",
+      "producers": [
+        "pulse.chain"
+      ],
+      "semantics": "Delta",
+      "stream": "pulse.delta",
+      "subscribers": [
+        "pulse.signal.grp"
+      ]
+    },
+    {
+      "buffer": "Bounded",
+      "capacity": 64,
+      "key": "subject",
+      "kinds": [
+        "pool.command"
+      ],
+      "order": "FIFO",
+      "producers": [
+        "pulse.signal.grp"
+      ],
+      "semantics": "Command",
+      "stream": "pool.command",
+      "subscribers": [
+        "pool.candidate"
+      ]
+    },
+    {
+      "buffer": "Bounded",
+      "capacity": 32,
+      "key": "subject",
+      "kinds": [
+        "pool.snapshot"
+      ],
+      "order": "FIFO",
+      "producers": [
+        "pool.candidate"
+      ],
+      "semantics": "Snapshot",
+      "stream": "pool.snapshot",
+      "subscribers": [
+        "pool.sink"
+      ]
+    },
+    {
+      "buffer": "Bounded",
+      "capacity": 64,
+      "key": "subject",
+      "kinds": [
+        "pool.delta"
+      ],
+      "order": "FIFO",
+      "producers": [
+        "pool.candidate"
+      ],
+      "semantics": "Delta",
+      "stream": "pool.delta",
+      "subscribers": []
+    },
+    {
+      "buffer": "Bounded",
+      "capacity": 32,
+      "key": "subject",
+      "kinds": [
+        "pool.sorted"
+      ],
+      "order": "FIFO",
+      "producers": [
+        "pool.candidate"
+      ],
+      "semantics": "Snapshot",
+      "stream": "pool.sorted",
+      "subscribers": []
+    },
+    {
+      "buffer": "Bounded",
+      "capacity": 32,
+      "key": "subject",
+      "kinds": [
+        "pool.alert"
+      ],
+      "order": "FIFO",
+      "producers": [
+        "pool.candidate"
+      ],
+      "semantics": "Snapshot",
+      "stream": "pool.alert",
+      "subscribers": []
+    },
+    {
+      "buffer": "Bounded",
+      "capacity": 32,
+      "key": "subject",
+      "kinds": [
+        "ctrl.graph.switch",
+        "ctrl.timer.register"
+      ],
+      "order": "FIFO",
+      "producers": [],
+      "semantics": "Command",
+      "stream": "ctl",
+      "subscribers": []
+    },
+    {
+      "buffer": "Bounded",
+      "capacity": 64,
+      "key": "subject",
+      "kinds": [
+        "view.deck",
+        "view.layout",
+        "view.reset"
+      ],
+      "order": "FIFO",
+      "producers": [],
+      "semantics": "Command",
+      "stream": "ui.command",
+      "subscribers": [
+        "ui.view"
+      ]
+    },
+    {
+      "buffer": "Bounded",
+      "capacity": 64,
+      "key": "subject",
+      "kinds": [
+        "view.changed"
+      ],
+      "order": "FIFO",
+      "producers": [
+        "ui.view"
+      ],
+      "semantics": "Delta",
+      "stream": "ui.changed",
+      "subscribers": []
+    }
+  ],
+  "timer_registry": [
+    {
+      "body": "pulse.chain",
+      "child": "pulse.scan",
+      "end_time": null,
+      "interval": 5.0,
+      "kind": "pulse.scan.tick"
+    }
+  ]
+}

@@ -767,7 +767,7 @@ class IClassTemplateTests(unittest.TestCase):
         report = lint_graph(compile_graph(dsl), dsl=dsl)
         self.assertEqual(report["summary"]["errors"], 0)
         self.assertEqual(report["summary"]["warnings"], 1)
-        self.assertEqual(report["summary"]["rules"], 32)
+        self.assertEqual(report["summary"]["rules"], 33)  # v4.0 规则 4.4 追加
         self.assertEqual([item["rule"] for item in report["issues"]], ["L7"])
         compiled = compile_graph(dsl)
         self.assertEqual(

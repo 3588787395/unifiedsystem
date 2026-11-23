@@ -239,7 +239,7 @@ class TypeSystemTests(unittest.TestCase):
 
 
 class LinterBasicsTests(unittest.TestCase):
-    """规则表恒为 L1–L10 + E-PORT-01..17 + 设计规范负面规则 17.3/13.5.2/17.6/17.10/17.43（任务 17 缺口 11）且摘要计数自洽。"""
+    """规则表恒为 L1–L10 + E-PORT-01..17 + 设计规范负面规则 17.3/13.5.2/17.6/17.10/17.43（任务 17 缺口 11）+ 模块开关 4.4（v4.0）且摘要计数自洽。"""
 
     def test_rules_always_in_order(self):
         compiled = compile_graph(DEMO_DSL)
@@ -247,10 +247,10 @@ class LinterBasicsTests(unittest.TestCase):
         expected = (
             ["L%d" % i for i in range(1, 11)]
             + ["E-PORT-%02d" % i for i in range(1, 18)]
-            + ["17.3", "13.5.2", "17.6", "17.10", "17.43"]
+            + ["17.3", "13.5.2", "17.6", "17.10", "17.43", "4.4"]
         )
         self.assertEqual([rule["id"] for rule in report["rules"]], expected)
-        self.assertEqual(report["summary"]["rules"], 32)
+        self.assertEqual(report["summary"]["rules"], 33)
         for rule in report["rules"]:
             self.assertIn("title", rule)
             self.assertIn("level", rule)
@@ -594,7 +594,7 @@ class SystemViewTests(unittest.TestCase):
         lint = system.lint()
         for key in ("rules", "issues", "summary", "promotions", "eliminations", "patterns", "thresholds"):
             self.assertIn(key, lint)
-        self.assertEqual(len(lint["rules"]), 32)
+        self.assertEqual(len(lint["rules"]), 33)  # v4.0 模块开关规则 4.4 追加（32→33）
         self.assertEqual(lint["summary"]["errors"], 0)
         self.assertEqual(len(lint["patterns"]["categories"]), 9)
         self.assertEqual(len(lint["patterns"]["domains"]), 11)

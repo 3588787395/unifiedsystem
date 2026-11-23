@@ -4453,5 +4453,2569 @@ body.present .brand {
   100% { box-shadow: 0 0 0 6px rgba(168, 216, 185, 0); background: transparent; }
 }
 
+/* ---- v2.0 任务 6：#designer 单页全屏工作台层（吸收原设计抽屉；设计模式经 mode-bar 进入） ---- */
+
+/* 层骨架：初始隐藏；body.ds-on（设计模式）才显示为 fixed 网格——inset:0、z 高于 ops 抽屉/徽标；
+   顶部 54px 让位给页面级 mode-bar（#topbar 保持最顶层可见可切模式） */
+#designer {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: none;
+  padding-top: 54px;
+  background: #0a0d13;
+  grid-template-areas:
+    "top"
+    "main"
+    "bottom"
+    "status";
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+}
+
+body.ds-on #designer:not(.hidden) {
+  display: grid;
+}
+
+/* 监控面隐藏全部交给 CSS（body.ds-on 后代选择器）：JS 只切 body.ds-on，不逐个隐藏 */
+body.ds-on #ops-deck,
+body.ds-on #stage,
+body.ds-on #sidebar,
+body.ds-on #logbar {
+  display: none;
+}
+
+/* mode-bar 置于工作台层之上（退出设计模式的唯一入口） */
+body.ds-on #topbar {
+  position: relative;
+  z-index: 80;
+}
+
+/* 顶栏：左阶段条 / 中图名版本 / 右主操作 */
+.ds-top {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+  background: #0e141d;
+  border-bottom: 1px solid #1b2634;
+}
+
+.ds-phase,
+.ds-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ds-phase button,
+.ds-actions button,
+.ds-tabs button {
+  padding: 3px 10px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.ds-graph {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  color: #8fa5bd;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.ds-graph b {
+  color: #e8f1ff;
+  font-weight: 600;
+}
+
+.ds-graph span {
+  color: #7f90a6;
+  font-family: Consolas, monospace;
+  font-size: 11px;
+}
+
+/* 主区三栏：资源库 280px（任务 9：九区资源库扩栏） / 画布 1fr / 检查器 320px */
+.ds-main {
+  grid-area: main;
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr) 320px;
+  grid-template-areas: "lib canvas inspector";
+  min-height: 0;
+}
+
+.ds-lib,
+.ds-inspector {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 8px 10px;
+  background: #0d1622;
+  overflow: auto;
+}
+
+.ds-lib {
+  grid-area: lib;
+  border-right: 1px solid #1b2634;
+}
+
+.ds-inspector {
+  grid-area: inspector;
+  border-left: 1px solid #1b2634;
+}
+
+.ds-pane-title {
+  margin-bottom: 6px;
+  color: #cfe0f2;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ds-empty {
+  padding: 10px;
+  color: #6f7d8d;
+  font-size: 11px;
+  border: 1px dashed #223044;
+  border-radius: 4px;
+  background: #0b131d;
+}
+
+/* 资源库栏：设计树改为九区资源库之一（任务 9）——固定高度内滚动，不再独占整栏 */
+.ds-lib .dz-tree {
+  flex: none;
+  min-height: 80px;
+  max-height: 240px;
+  margin-bottom: 6px;
+}
+
+/* 画布区：svg 连线层与节点层绝对铺满（卡片/连线编辑后续任务挂载） */
+.ds-canvas {
+  grid-area: canvas;
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ds-canvas .ds-links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* v2.0 任务 7：卡片层不再自身滚动——无限画布平移/缩放由容器 transform 承担，画布 overflow:hidden 负责裁剪 */
+.ds-canvas .ds-nodes {
+  position: absolute;
+  inset: 0;
+  overflow: visible; /* 任务 7 改：auto → visible，世界坐标可越出画布边界 */
+  transform-origin: 0 0;
+}
+
+.ds-canvas > .ds-empty {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  max-width: 320px;
+  pointer-events: none;
+}
+
+/* 检查器栏：dz 表单适配 320px 窄栏（允许换行）；#design-json 已迁底部 #ds-dsl-pane（任务 11a） */
+.ds-inspector .dz-bar {
+  flex-wrap: wrap;
+}
+
+/* 底部页签条：十页签 + 常驻 DSL 面板 + 内容容器（任务 11a 四页签接线；其余六页签任务 11b） */
+.ds-bottom {
+  grid-area: bottom;
+  display: flex;
+  flex-direction: column;
+  background: #0e141d;
+  border-top: 1px solid #1b2634;
+}
+
+.ds-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 5px 12px 0;
+  overflow-x: auto;
+}
+
+#ds-bottom-body {
+  height: 240px; /* 展开页签固定面板高（内滚）；hidden＝收起（底部塌缩，画布占满剩余高度） */
+  padding: 4px 12px;
+  color: #7f90a6;
+  font-size: 11px;
+  overflow: auto;
+}
+
+#ds-bottom-body.hidden {
+  display: none;
+}
+
+/* 状态栏：七段横排（缩放/坐标/选中/校验/计数＝任务 8 实时值；dirty/深度＝任务 12 新增段） */
+.ds-status {
+  grid-area: status;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 3px 12px;
+  background: #0e141d;
+  border-top: 1px solid #1b2634;
+  color: #7f90a6;
+  font-size: 11px;
+}
+
+.ds-status span {
+  white-space: nowrap;
+}
+
+/* ==================== v2.0 任务 7：无限画布引擎样式 ==================== */
+
+/* 画布：世界对齐网格背景（background-size 随 zoom、background-position 随 pan，由 ops.js 内联更新）；
+   空格平移 cursor:grab / 拖动中 grabbing；文本不可选中（拖卡不脏选区） */
+.ds-canvas {
+  background-image:
+    linear-gradient(to right, rgba(127, 144, 166, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(127, 144, 166, 0.08) 1px, transparent 1px);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ds-canvas.ds-grid-off {
+  background-image: none;
+}
+
+.ds-canvas.ds-space {
+  cursor: grab;
+}
+
+.ds-canvas.ds-grabbing {
+  cursor: grabbing;
+}
+
+.ds-canvas > .ds-empty.hidden {
+  display: none;
+}
+
+/* 统一体卡片：标题条（拖动把手）＋端口行＋子体区＋State 摘要行 */
+.ds-card {
+  position: absolute;
+  z-index: 5;
+  width: 170px;
+  min-height: 64px;
+  box-sizing: border-box;
+  background: #101a26;
+  border: 1px solid #22334a;
+  border-radius: 8px;
+  padding: 6px 8px 8px;
+  font-size: 11px;
+  color: #aebfd6;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.ds-card.ds-sel {
+  border-color: #4da3ff;
+  box-shadow: 0 0 0 2px rgba(77, 163, 255, 0.35), 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.ds-card .ds-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: move;
+  overflow: hidden;
+}
+
+.ds-card .ds-id {
+  font-weight: 700;
+  color: #dce8f8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ds-card .ds-type {
+  flex: none;
+  font-style: normal;
+  font-size: 10px;
+  color: #6f83a0;
+}
+
+.ds-card .ds-role {
+  flex: none;
+  font-style: normal;
+  font-size: 10px;
+  color: #4da3ff;
+}
+
+.ds-card .ds-issue {
+  flex: none;
+  text-decoration: none;
+  background: #5b2430;
+  color: #ff8c9c;
+  border-radius: 8px;
+  padding: 0 5px;
+  font-size: 10px;
+}
+
+.ds-card .ds-timer {
+  flex: none;
+  margin-left: auto;
+  color: #ffc857;
+  border: 1px solid #4a3a1a;
+  border-radius: 4px;
+  padding: 0 3px;
+  font-size: 10px;
+  line-height: 14px;
+}
+
+/* 端口行：订阅列在左、产出列在右；流名圆点悬停放大（后续任务连线吸附入口） */
+.ds-card .ds-ports {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.ds-card .ds-port-in,
+.ds-card .ds-port-out {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ds-card .ds-port-in i,
+.ds-card .ds-port-out i {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  white-space: nowrap;
+  cursor: crosshair;
+}
+
+.ds-card .ds-port-in u,
+.ds-card .ds-port-out u {
+  flex: none;
+  text-decoration: none;
+  font-size: 10px;
+  line-height: 1;
+  color: #4da3ff;
+  transition: transform 0.12s ease;
+}
+
+.ds-card .ds-port-out u {
+  color: #35d0a5;
+}
+
+.ds-card .ds-port-in i:hover u,
+.ds-card .ds-port-out i:hover u {
+  transform: scale(1.6);
+}
+
+.ds-card .ds-port-in em,
+.ds-card .ds-port-out em {
+  font-style: normal;
+  font-size: 10px;
+  color: #7f90a6;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 子体区：折叠「N 子体」摘要行 / 展开子体行（design.nodes[id].fold 控制） */
+.ds-card .ds-kids {
+  margin-top: 4px;
+  border-top: 1px dashed #22334a;
+  padding-top: 3px;
+}
+
+.ds-card .ds-kid {
+  display: flex;
+  gap: 6px;
+  font-size: 10px;
+  color: #7f90a6;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.ds-card .ds-kid b {
+  color: #aebfd6;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ds-card .ds-kids-fold {
+  font-size: 10px;
+  color: #6f83a0;
+}
+
+.ds-card .ds-state {
+  margin-top: 3px;
+  font-size: 10px;
+  color: #5b6c85;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 分组/层：半透明组织容器，位于卡片下方且不拦截交互 */
+.ds-group,
+.ds-lane {
+  position: absolute;
+  pointer-events: none;
+  box-sizing: border-box;
+  border: 1px solid rgba(77, 163, 255, 0.35);
+  background: rgba(77, 163, 255, 0.06);
+  border-radius: 10px;
+}
+
+.ds-group {
+  z-index: 1;
+}
+
+.ds-lane {
+  z-index: 0;
+  border-style: dashed;
+  border-color: rgba(255, 200, 87, 0.3);
+  background: rgba(255, 200, 87, 0.05);
+}
+
+.ds-group span,
+.ds-lane span {
+  position: absolute;
+  top: -16px;
+  left: 4px;
+  font-size: 10px;
+  color: #6f83a0;
+  white-space: nowrap;
+}
+
+/* 便签：黄色贴纸，可拖动、双击编辑（prompt） */
+.ds-note {
+  position: absolute;
+  z-index: 2;
+  width: 150px;
+  min-height: 56px;
+  box-sizing: border-box;
+  background: #f4d66e;
+  color: #4a3a1a;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 11px;
+  cursor: move;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  overflow-wrap: break-word;
+}
+
+.ds-note b {
+  display: block;
+  font-size: 10px;
+  opacity: 0.7;
+  margin-bottom: 2px;
+}
+
+/* 框选矩形：半透明虚线框，pointer-events:none 防干扰命中测试 */
+.ds-box {
+  position: absolute;
+  z-index: 15;
+  border: 1px dashed #4da3ff;
+  background: rgba(77, 163, 255, 0.12);
+  pointer-events: none;
+}
+
+/* 画布左上角工具组：网格/吸附开关（.on 高亮） */
+.ds-tools {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 20;
+  display: flex;
+  gap: 6px;
+}
+
+.ds-tools button {
+  background: #101a26;
+  border: 1px solid #22334a;
+  border-radius: 6px;
+  color: #7f90a6;
+  font-size: 11px;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+
+.ds-tools button.on {
+  border-color: #4da3ff;
+  color: #cfe4ff;
+  background: rgba(77, 163, 255, 0.15);
+}
+
+/* 小地图：右下角 160×110；体点位＋当前视口矩形；点击/拖拽视口居中跳转 */
+.ds-minimap {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 20;
+  width: 160px;
+  height: 110px;
+  box-sizing: border-box;
+  background: rgba(14, 20, 29, 0.9);
+  border: 1px solid #22334a;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.ds-minimap svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+.ds-mini-dot {
+  fill: #4da3ff;
+}
+
+.ds-mini-view {
+  fill: rgba(77, 163, 255, 0.08);
+  stroke: #4da3ff;
+  stroke-width: 1;
+}
+
+/* 右键菜单：7 项（统一体/事件/流/函数/分组/层/便签），菜单外点按收起 */
+.ds-menu {
+  position: absolute;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  min-width: 120px;
+  background: #101a26;
+  border: 1px solid #22334a;
+  border-radius: 8px;
+  padding: 4px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.ds-menu.hidden {
+  display: none;
+}
+
+.ds-menu button {
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 5px;
+  color: #aebfd6;
+  font-size: 11px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+.ds-menu button:hover {
+  background: rgba(77, 163, 255, 0.15);
+}
+
+/* ==================== v2.0 任务 8：连线系统 + 环高亮 + 布局样式 ==================== */
+
+/* 连线事件模型：.ds-nodes 容器事件穿透（下层 svg 连线命中层可点），卡片/便签恢复可交互
+   （groups/lanes 本就 pointer-events:none）；连线 svg 溢出可见（贝塞尔可越出画布内沿） */
+.ds-canvas .ds-links {
+  overflow: visible;
+}
+
+.ds-canvas .ds-nodes {
+  pointer-events: none;
+}
+
+.ds-canvas .ds-nodes .ds-card,
+.ds-canvas .ds-nodes .ds-note {
+  pointer-events: auto;
+}
+
+/* 连线三层：可见路径 .ds-link（环/选中类覆盖行内 stroke 着色）＋透明宽描边命中层
+   .ds-link-hit（stroke 14px，pointer-events:stroke）＋流名标签 .ds-link-label（描边防糊底） */
+.ds-links .ds-link {
+  fill: none;
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.ds-links .ds-link-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.ds-links .ds-link-label {
+  font-size: 10px;
+  fill: #c8d4e8;
+  paint-order: stroke;
+  stroke: rgba(10, 13, 19, 0.85);
+  stroke-width: 3px;
+  pointer-events: none;
+}
+
+/* 端口拖线预览：虚线跟随指针（pointer-events:none 不挡落点命中） */
+.ds-links .ds-link-preview {
+  fill: none;
+  stroke: #7aa2ff;
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+  pointer-events: none;
+}
+
+/* 环高亮：非延迟环成员边红虚线＋成员卡描边；延迟环琥珀虚线；涉流 lint error 红实线加粗 */
+.ds-links .ds-link-cycle {
+  stroke: #ff5d5d;
+  stroke-dasharray: 8 5;
+  stroke-width: 2.5;
+}
+
+.ds-links .ds-link-delayed {
+  stroke: #f0a93a;
+  stroke-dasharray: 8 5;
+}
+
+.ds-links .ds-link-bad {
+  stroke: #ff5d5d;
+  stroke-width: 3;
+}
+
+.ds-card.ds-card-cycle {
+  border-color: #ff5d5d;
+  box-shadow: 0 0 0 1px #ff5d5d inset, 0 0 10px rgba(255, 93, 93, 0.35);
+}
+
+/* 选中连线：描边加粗（置于环/lint 着色规则之后叠加生效） */
+.ds-links .ds-link-sel {
+  stroke-width: 4;
+}
+
+/* 反馈环横幅：画布顶部窄条（validate 检出非延迟环 N>0 显示，一键插延迟统一体） */
+.ds-canvas .ds-fix-cycle {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 12px;
+  border: 1px solid #ff5d5d;
+  border-radius: 6px;
+  background: rgba(58, 14, 18, 0.92);
+  color: #ffb3b3;
+  font-size: 12px;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+.ds-canvas .ds-fix-cycle.hidden {
+  display: none;
+}
+
+.ds-canvas .ds-fix-cycle button {
+  padding: 2px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: #ff5d5d;
+  color: #200608;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.ds-canvas .ds-fix-cycle button:hover {
+  background: #ff7b7b;
+}
+
+/* 连线右键小菜单：复用 .ds-menu 容器样式（.ds-menu.hidden 收起），删除项红字 */
+.ds-canvas .ds-edge-menu button {
+  color: #ff9d9d;
+}
+
+/* out 列尾「＋」新流端口：拖到目标卡片生成草稿流（ds.draft 前缀）并连线 */
+.ds-card .ds-port-out i[data-port="new"] u {
+  color: #7aa2ff;
+}
+
+/* ==================== v2.0 任务 9：左侧资源库（搜索/九区/拖拽 ghost/类型弹层） ==================== */
+
+/* 资源库改九区结构：搜索框/错误横幅钉顶，#ds-lib-body 独立滚动（检查器仍走上面的 overflow:auto） */
+.ds-lib {
+  overflow: hidden;
+}
+
+.ds-lib .ds-lib-search {
+  flex: none;
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 5px 8px;
+  border: 1px solid #223044;
+  border-radius: 4px;
+  background: #0b131d;
+  color: #cfe0f2;
+  font-size: 12px;
+}
+
+.ds-lib .ds-lib-search:focus {
+  outline: none;
+  border-color: #2e6f8e;
+}
+
+/* 目录拉取失败横幅（#ds-lib-err.hidden 收起）：红字＋重试按钮，不阻塞其余区块 */
+.ds-lib .ds-lib-err {
+  flex: none;
+  margin-bottom: 6px;
+  padding: 6px 8px;
+  border: 1px solid #58323a;
+  border-radius: 4px;
+  background: #22141a;
+  color: #ff9d9d;
+  font-size: 11px;
+}
+
+.ds-lib .ds-lib-err button {
+  margin-left: 6px;
+  padding: 2px 8px;
+  border: 1px solid #58323a;
+  border-radius: 3px;
+  background: #3a1e26;
+  color: #ffb3b3;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.ds-lib .ds-lib-err button:hover {
+  background: #4d2630;
+}
+
+/* .hidden 收起（本样式表无全局 .hidden 规则，逐元素声明） */
+.ds-lib .ds-lib-err.hidden {
+  display: none;
+}
+
+/* 区块容器：九区各自滚动，底部留出余量 */
+.ds-lib .ds-lib-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-bottom: 10px;
+}
+
+/* 区块（section.ds-lib-sec）：默认收起折叠区；.open 展开内容 */
+.ds-lib .ds-lib-sec {
+  margin-bottom: 4px;
+}
+
+.ds-lib .ds-lib-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 5px 4px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #cfe0f2;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ds-lib .ds-lib-head:hover {
+  background: #13202f;
+}
+
+.ds-lib .ds-lib-n {
+  color: #6f7d8d;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.ds-lib .ds-lib-caret {
+  margin-left: auto;
+  color: #6f7d8d;
+  font-size: 10px;
+  transform: rotate(-90deg);
+  transition: transform 0.12s ease;
+}
+
+.ds-lib .ds-lib-sec.open .ds-lib-caret {
+  transform: rotate(0deg);
+}
+
+.ds-lib .ds-lib-fold {
+  display: none;
+  padding: 2px 0 6px 2px;
+}
+
+.ds-lib .ds-lib-sec.open .ds-lib-fold {
+  display: block;
+}
+
+/* 子组标签（收藏/最近）与空提示 */
+.ds-lib .ds-lib-sub {
+  margin: 4px 0 2px;
+  color: #6f7d8d;
+  font-size: 10px;
+}
+
+.ds-lib .ds-lib-hint {
+  padding: 6px 4px;
+  color: #6f7d8d;
+  font-size: 11px;
+  line-height: 1.5;
+  border: 1px dashed #223044;
+  border-radius: 4px;
+  background: #0b131d;
+}
+
+/* 我的统一体：域分组（域头＝名称＋计数；.open 展开域条目；域默认收起） */
+.ds-lib .ds-lib-dom {
+  margin-bottom: 2px;
+}
+
+.ds-lib .ds-lib-dom-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  padding: 4px 6px;
+  border: none;
+  border-radius: 3px;
+  background: #101a28;
+  color: #9fb8cf;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.ds-lib .ds-lib-dom-head:hover {
+  background: #16222f;
+}
+
+.ds-lib .ds-lib-dom-head span {
+  color: #6f7d8d;
+  font-size: 10px;
+}
+
+.ds-lib .ds-lib-dom-fold {
+  display: none;
+  padding: 2px 0 2px 4px;
+}
+
+.ds-lib .ds-lib-dom.open .ds-lib-dom-fold {
+  display: block;
+}
+
+/* 类型条目：标签＋类型名＋★；拖拽建体源（pointerdown 阈值后 ghost 跟随） */
+.ds-lib .ds-lib-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 3px;
+  color: #cfe0f2;
+  font-size: 11px;
+  cursor: grab;
+  user-select: none;
+}
+
+.ds-lib .ds-lib-item:hover {
+  background: #16222f;
+}
+
+.ds-lib .ds-lib-item b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.ds-lib .ds-lib-item i {
+  color: #6f7d8d;
+  font-size: 10px;
+  font-style: normal;
+}
+
+/* ★ 收藏按钮（≤20；.on 已收藏实星） */
+.ds-lib .ds-lib-star {
+  flex: none;
+  padding: 0 2px;
+  border: none;
+  background: transparent;
+  color: #6f7d8d;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ds-lib .ds-lib-star:hover {
+  color: #ffd479;
+}
+
+.ds-lib .ds-lib-star.on {
+  color: #ffd479;
+}
+
+/* 只读行（事件字典/流契约/函数/定时 kind）：名称＋补充列 */
+.ds-lib .ds-lib-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 3px;
+  color: #9fb8cf;
+  font-size: 11px;
+}
+
+.ds-lib .ds-lib-row:hover {
+  background: #16222f;
+}
+
+.ds-lib .ds-lib-row b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #cfe0f2;
+  font-weight: 500;
+}
+
+.ds-lib .ds-lib-row i {
+  color: #6f7d8d;
+  font-size: 10px;
+  font-style: normal;
+}
+
+.ds-lib .ds-lib-row span {
+  flex: none;
+  color: #6f7d8d;
+  font-size: 10px;
+}
+
+/* 模板行按钮（模板库）：标题＋名称＋体/流计数 */
+.ds-lib .ds-lib-tpl {
+  display: block;
+  width: 100%;
+  margin-bottom: 4px;
+  padding: 5px 8px;
+  border: 1px solid #223044;
+  border-radius: 4px;
+  background: #0f1a29;
+  color: #cfe0f2;
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ds-lib .ds-lib-tpl:hover {
+  border-color: #2e6f8e;
+  background: #13202f;
+}
+
+.ds-lib .ds-lib-tpl b {
+  display: block;
+  font-weight: 600;
+}
+
+.ds-lib .ds-lib-tpl span {
+  color: #6f7d8d;
+  font-size: 10px;
+}
+
+.ds-lib .ds-lib-tpl i {
+  float: right;
+  color: #6f7d8d;
+  font-size: 10px;
+  font-style: normal;
+}
+
+/* 新建空白设计按钮（模板库尾部） */
+.ds-lib .ds-lib-blank {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 5px 8px;
+  border: 1px dashed #2e6f8e;
+  border-radius: 4px;
+  background: transparent;
+  color: #7fb8d4;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.ds-lib .ds-lib-blank:hover {
+  background: #12212e;
+}
+
+/* 分组/层行：名称＋kind＋成员数＋改名/删除 */
+.ds-lib .ds-lib-grp {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 3px;
+  color: #cfe0f2;
+  font-size: 11px;
+}
+
+.ds-lib .ds-lib-grp:hover {
+  background: #16222f;
+}
+
+.ds-lib .ds-lib-grp b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.ds-lib .ds-lib-grp i,
+.ds-lib .ds-lib-grp span {
+  color: #6f7d8d;
+  font-size: 10px;
+  font-style: normal;
+}
+
+.ds-lib .ds-lib-grp-ops {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.ds-lib .ds-lib-grp-ops button {
+  padding: 1px 6px;
+  border: 1px solid #223044;
+  border-radius: 3px;
+  background: #0f1a29;
+  color: #9fb8cf;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.ds-lib .ds-lib-grp-ops button:hover {
+  border-color: #2e6f8e;
+  color: #cfe0f2;
+}
+
+/* 新建分组行：kind 下拉＋按钮 */
+.ds-lib .ds-lib-grp-new {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.ds-lib .ds-lib-grp-new select {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 4px;
+  border: 1px solid #223044;
+  border-radius: 3px;
+  background: #0b131d;
+  color: #cfe0f2;
+  font-size: 11px;
+}
+
+.ds-lib .ds-lib-grp-new button {
+  padding: 3px 8px;
+  border: 1px solid #223044;
+  border-radius: 3px;
+  background: #0f1a29;
+  color: #9fb8cf;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.ds-lib .ds-lib-grp-new button:hover {
+  border-color: #2e6f8e;
+  color: #cfe0f2;
+}
+
+/* 拖拽建体 ghost（document.body 直挂、随指针 fixed 定位）：半透明类型名；
+   .over＝指针进入画布的「松开创建」态 */
+.ds-lib-ghost {
+  position: fixed;
+  z-index: 60;
+  padding: 4px 10px;
+  border: 1px solid #2e6f8e;
+  border-radius: 4px;
+  background: rgba(13, 22, 34, 0.85);
+  color: #7fb8d4;
+  font-size: 11px;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.ds-lib-ghost.over {
+  border-color: #58c98b;
+  background: rgba(18, 33, 24, 0.9);
+  color: #8fe3b0;
+}
+
+/* 拖拽中禁全局文本选择（body.ds-lib-dragging，pointerup 移除） */
+body.ds-lib-dragging {
+  user-select: none;
+}
+
+/* 右键「新建统一体」类型选择弹层（#ds-lib-menu）：搜索＋平铺类型列表；复用 .ds-menu 容器样式 */
+.ds-canvas .ds-lib-menu {
+  position: absolute;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  width: 220px;
+  max-height: 280px;
+  padding: 6px;
+  border: 1px solid #1b2634;
+  border-radius: 6px;
+  background: #0d1622;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+/* .hidden 收起（无全局 .hidden 规则，逐元素声明；选中/Esc/外点均切此类） */
+.ds-canvas .ds-lib-menu.hidden {
+  display: none;
+}
+
+.ds-canvas .ds-lib-menu .ds-lib-menu-search {
+  flex: none;
+  width: 100%;
+  margin-bottom: 4px;
+  padding: 4px 6px;
+  border: 1px solid #223044;
+  border-radius: 3px;
+  background: #0b131d;
+  color: #cfe0f2;
+  font-size: 11px;
+}
+
+.ds-canvas .ds-lib-menu .ds-lib-menu-search:focus {
+  outline: none;
+  border-color: #2e6f8e;
+}
+
+.ds-canvas .ds-lib-menu .ds-lib-menu-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.ds-canvas .ds-lib-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  padding: 4px 6px;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: #cfe0f2;
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ds-canvas .ds-lib-menu-item:hover {
+  background: #16222f;
+}
+
+.ds-canvas .ds-lib-menu-item i {
+  color: #6f7d8d;
+  font-size: 10px;
+  font-style: normal;
+}
+
+/* v2.0 任务 10a：检查器六页签条——紧凑页签按钮（激活 .on 高亮，dsInspTabsSync 同步） */
+.ds-insp-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.ds-insp-tabs button {
+  padding: 3px 7px;
+  border: 1px solid #223044;
+  border-radius: 3px;
+  background: #0f1a29;
+  color: #9fb8cf;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.ds-insp-tabs button:hover {
+  border-color: #2e6f8e;
+  color: #cfe0f2;
+}
+
+.ds-insp-tabs button.on {
+  border-color: #2e6f8e;
+  background: #16283a;
+  color: #e8f1ff;
+}
+
+/* 检查器内容区（#ds-insp-body）：限高内滚（320px 窄栏下长表单不吞整栏） */
+.ds-insp-body {
+  max-height: 42%;
+  margin-bottom: 6px;
+  padding: 6px;
+  border: 1px solid #1b2634;
+  border-radius: 4px;
+  background: #0b131d;
+  overflow-y: auto;
+}
+
+/* 字段行：固定宽右对齐标签＋自适应控件（单行排布） */
+.ds-insp-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+
+.ds-insp-field > label {
+  flex: 0 0 62px;
+  color: #7f90a6;
+  font-size: 11px;
+  text-align: right;
+}
+
+.ds-insp-field > input,
+.ds-insp-field > textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 6px;
+  border: 1px solid #223044;
+  border-radius: 3px;
+  background: #0d1622;
+  color: #cfe0f2;
+  font-family: Consolas, monospace;
+  font-size: 11px;
+}
+
+.ds-insp-field > input:focus,
+.ds-insp-field > textarea:focus {
+  outline: none;
+  border-color: #2e6f8e;
+}
+
+.ds-insp-field > input[type="color"] {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid #223044;
+  border-radius: 3px;
+  background: #0d1622;
+  cursor: pointer;
+}
+
+.ds-insp-field > input[type="checkbox"] {
+  flex: 0 0 auto;
+  accent-color: #2e6f8e;
+}
+
+/* fn 页参数键纵向堆叠（表达式文本域＋试算按钮＋回显纵向成组） */
+.ds-insp-stack {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ds-insp-stack > input,
+.ds-insp-stack > textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 3px 6px;
+  border: 1px solid #223044;
+  border-radius: 3px;
+  background: #0d1622;
+  color: #cfe0f2;
+  font-family: Consolas, monospace;
+  font-size: 11px;
+}
+
+.ds-insp-stack > input:focus,
+.ds-insp-stack > textarea:focus {
+  outline: none;
+  border-color: #2e6f8e;
+}
+
+.ds-insp-stack > input[type="checkbox"] {
+  width: auto;
+  accent-color: #2e6f8e;
+}
+
+/* 只读槽：类型/角色/父统一体等非编辑信息 */
+.ds-insp-ro {
+  flex: 1;
+  min-width: 0;
+  color: #cfe0f2;
+  font-family: Consolas, monospace;
+  font-size: 11px;
+  word-break: break-all;
+}
+
+.ds-insp-ro b {
+  color: #e8f1ff;
+  font-weight: 600;
+}
+
+/* 容器/纯组织徽章（复合体/转发体类型身份小标） */
+.ds-insp-badge {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border: 1px solid #1d4f6b;
+  border-radius: 8px;
+  background: #10222f;
+  color: #7fc7e8;
+  font-size: 10px;
+  font-style: normal;
+}
+
+.ds-insp-badge.pure {
+  border-color: #4a3f7a;
+  background: #1a1830;
+  color: #b3a7f0;
+}
+
+.ds-insp-desc {
+  margin-bottom: 5px;
+  color: #7f90a6;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* 按钮组行（视图镜像开关/折叠/删除） */
+.ds-insp-ops {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ds-insp-ops > button {
+  padding: 3px 8px;
+  border: 1px solid #223044;
+  border-radius: 3px;
+  background: #0f1a29;
+  color: #9fb8cf;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.ds-insp-ops > button:hover {
+  border-color: #2e6f8e;
+  color: #cfe0f2;
+}
+
+.ds-insp-ops > button.on {
+  border-color: #2e6f8e;
+  background: #16283a;
+  color: #e8f1ff;
+}
+
+/* 危险操作（删除统一体）：红字红边强调（仍有 Ctrl+Z 快照回退兜底） */
+.ds-insp-ops > .ds-insp-danger {
+  border-color: #6b2f3a;
+  color: #e58ea0;
+}
+
+.ds-insp-ops > .ds-insp-danger:hover {
+  border-color: #a04255;
+  color: #ffb3c2;
+}
+
+/* 项目级统计行（统一体/流契约/定时注册计数） */
+.ds-insp-stats {
+  margin-bottom: 5px;
+  color: #7f90a6;
+  font-family: Consolas, monospace;
+  font-size: 11px;
+}
+
+.ds-insp-hint {
+  margin-bottom: 4px;
+  color: #7f90a6;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* 只读区块小标题（公式引用） */
+.ds-insp-sub {
+  margin: 8px 0 4px;
+  color: #cfe0f2;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* 固定签名行（函数唯一形状）＋公式族只读行 */
+.ds-insp-sig {
+  margin: 6px 0;
+  padding: 4px 6px;
+  border: 1px dashed #223044;
+  border-radius: 3px;
+  color: #7fb8d4;
+  font-family: Consolas, monospace;
+  font-size: 11px;
+}
+
+.ds-insp-fam {
+  margin-bottom: 3px;
+  padding: 3px 6px;
+  border: 1px solid #1b2634;
+  border-radius: 3px;
+  background: #0f1a29;
+}
+
+.ds-insp-fam i {
+  color: #6f7d8d;
+  font-size: 10px;
+  font-style: normal;
+}
+
+/* 红字错误槽（重命名冲突/JSON 解析失败一次性提示） */
+.ds-insp-err {
+  margin-top: 4px;
+  padding: 4px 6px;
+  border: 1px solid #6b2f3a;
+  border-radius: 3px;
+  background: #22141a;
+  color: #ff9db1;
+  font-size: 11px;
+}
+
+/* 表达式试算：按钮＋内联回显（.bad=失败红字） */
+.ds-insp-eval-btn {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border: 1px solid #223044;
+  border-radius: 3px;
+  background: #0f1a29;
+  color: #9fb8cf;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.ds-insp-eval-btn:hover {
+  border-color: #2e6f8e;
+  color: #cfe0f2;
+}
+
+.ds-insp-eval-out {
+  color: #8fe3b0;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+  word-break: break-all;
+}
+
+.ds-insp-eval-out.bad {
+  color: #ff9db1;
+}
+
+/* v2.0 任务 10b：检查器三页签——行容器（键名＋控件＋行钮✕/＋）、两列布局（订阅/产出）、
+   六槽分组块、背压契约行、定时条目块（.ds-insp-bad＝派发目标警示红边）、迷你字段标签、
+   警示文案；配色沿用检查器既有面板（#0f1a29）/输入（#0d1622）/红字（#ff9db1）三系 */
+.ds-insp-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
+  min-width: 0;
+}
+
+.ds-insp-row > b {
+  flex: 0 0 auto;
+  max-width: 45%;
+  overflow: hidden;
+  color: #cfe0f2;
+  font-size: 11px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-insp-row > i {
+  flex: 0 0 auto;
+  color: #6f7d8d;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+  font-style: normal;
+}
+
+.ds-insp-row > input,
+.ds-insp-row > select {
+  flex: 1;
+  min-width: 0;
+  padding: 2px 5px;
+  border: 1px solid #223044;
+  border-radius: 3px;
+  background: #0d1622;
+  color: #cfe0f2;
+  font-family: Consolas, monospace;
+  font-size: 11px;
+}
+
+.ds-insp-row > input:focus,
+.ds-insp-row > select:focus {
+  outline: none;
+  border-color: #2e6f8e;
+}
+
+.ds-insp-row > input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: auto;
+  accent-color: #2e6f8e;
+}
+
+.ds-insp-row > button,
+.ds-insp-x {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border: 1px solid #223044;
+  border-radius: 3px;
+  background: #0f1a29;
+  color: #9fb8cf;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.ds-insp-row > button:hover,
+.ds-insp-x:hover {
+  border-color: #2e6f8e;
+  color: #cfe0f2;
+}
+
+.ds-insp-cols {
+  display: flex;
+  gap: 8px;
+}
+
+.ds-insp-col {
+  flex: 1;
+  min-width: 0;
+}
+
+.ds-insp-check {
+  cursor: pointer;
+}
+
+.ds-insp-slot {
+  margin-bottom: 4px;
+  padding: 3px 6px;
+  border: 1px solid #1b2634;
+  border-radius: 3px;
+  background: #0f1a29;
+}
+
+.ds-insp-slot > b {
+  margin-right: 6px;
+  color: #7fc7e8;
+  font-size: 10px;
+}
+
+.ds-insp-slot > i {
+  margin-right: 8px;
+  color: #cfe0f2;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+  font-style: normal;
+  word-break: break-all;
+}
+
+.ds-insp-contract {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
+  min-width: 0;
+}
+
+.ds-insp-contract > b {
+  flex: 0 0 auto;
+  max-width: 32%;
+  overflow: hidden;
+  color: #cfe0f2;
+  font-size: 11px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-insp-contract > .ds-insp-ro {
+  flex: 1;
+  min-width: 0;
+  font-size: 10px;
+}
+
+.ds-insp-contract > select,
+.ds-insp-contract > input {
+  flex: 0 0 auto;
+  width: 72px;
+  padding: 2px 4px;
+  border: 1px solid #223044;
+  border-radius: 3px;
+  background: #0d1622;
+  color: #cfe0f2;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+}
+
+.ds-insp-timer-row {
+  margin-bottom: 5px;
+  padding: 4px 6px;
+  border: 1px solid #1b2634;
+  border-radius: 3px;
+  background: #0f1a29;
+}
+
+.ds-insp-timer-row.ds-insp-bad {
+  border-color: #6b2f3a;
+}
+
+.ds-insp-bad-txt {
+  margin-top: 3px;
+  color: #ff9db1;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.ds-insp-mini {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  color: #7f90a6;
+  font-size: 10px;
+}
+
+.ds-insp-mini > input,
+.ds-insp-mini > select {
+  flex: 1;
+  min-width: 0;
+  padding: 2px 4px;
+  border: 1px solid #223044;
+  border-radius: 3px;
+  background: #0d1622;
+  color: #cfe0f2;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+}
+
+/* ---------- 任务 10d：命令面板 #ds-palette（初始 hidden；Ctrl/Cmd+K/顶栏按钮开关） ---------- */
+
+.ds-palette {
+  position: absolute;
+  top: 92px;
+  left: 50%;
+  z-index: 40;
+  display: flex;
+  width: min(460px, 72vw);
+  max-height: 58vh;
+  flex-direction: column;
+  padding: 6px;
+  border: 1px solid #223044;
+  border-radius: 6px;
+  background: #0b141f;
+  box-shadow: 0 14px 42px rgba(0, 0, 0, 0.55);
+  transform: translateX(-50%);
+}
+
+.ds-palette.hidden {
+  display: none;
+}
+
+#ds-palette-q {
+  flex: 0 0 auto;
+  width: 100%;
+  margin-bottom: 5px;
+  padding: 6px 8px;
+  border: 1px solid #223044;
+  border-radius: 4px;
+  background: #0d1622;
+  color: #cfe0f2;
+  font-family: Consolas, monospace;
+  font-size: 12px;
+}
+
+#ds-palette-q:focus {
+  outline: none;
+  border-color: #2e6f8e;
+}
+
+.ds-palette-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.ds-palette-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border-left: 2px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.ds-palette-item > b {
+  overflow: hidden;
+  color: #cfe0f2;
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-palette-item > i {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border: 1px solid #1b2634;
+  border-radius: 8px;
+  color: #6f7d8d;
+  font-size: 10px;
+  font-style: normal;
+}
+
+.ds-palette-item.on,
+.ds-palette-item:hover {
+  border-left-color: #2e6f8e;
+  background: #14243a;
+}
+
+.ds-palette-item.on > i {
+  color: #9fb8cf;
+}
+
+/* ---- v2.0 任务 11a：底部面板——DSL 文本常驻面板＋问题/表达式/编译产物页签样式 ---- */
+
+/* DSL 文本页签常驻面板：仅 dsl 页签展开时可见（hidden＝收起；底部 auto 行塌缩，画布占满剩余高度） */
+#ds-dsl-pane {
+  display: flex;
+  height: 240px;
+  flex-direction: column;
+  padding: 4px 12px 6px;
+}
+
+#ds-dsl-pane.hidden {
+  display: none;
+}
+
+#ds-dsl-pane #design-json {
+  flex: 1;
+  min-height: 0; /* 覆盖 3050 行 #design-json 的 min-height:160px（面板内弹性占满） */
+  margin-bottom: 4px;
+}
+
+/* 面板通用：头行（标题/统计/动作钮，钮靠右）、占位说明、错误横幅 */
+.ds-bottom-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+  color: #9fb8cf;
+}
+
+.ds-bottom-head b {
+  font-size: 12px;
+}
+
+.ds-bottom-head span {
+  color: #7f90a6;
+}
+
+.ds-bottom-btn {
+  flex: none;
+  margin-left: auto;
+  padding: 1px 10px;
+  font-size: 11px;
+}
+
+.ds-bottom-btn:hover {
+  border-color: #2e6f8e;
+}
+
+.ds-bottom-note {
+  padding: 6px 2px;
+  color: #6f7d8d;
+}
+
+.ds-bottom-err {
+  margin: 4px 0;
+  padding: 6px 8px;
+  border: 1px solid #5b2430;
+  border-radius: 4px;
+  background: #2a141a;
+  color: #ff8c9c;
+}
+
+.ds-bottom-ops {
+  margin: 2px 0 4px;
+}
+
+/* 问题页签：分级行（错误/警告/提示三色徽章，配色对齐卡片 ds-issue 徽章与 ds-timer） */
+.ds-issue-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 3px;
+  padding: 4px 8px;
+  border: 1px solid #1b2634;
+  border-radius: 4px;
+  background: #0e141d;
+}
+
+.ds-issue-row[data-ds-issue-body] {
+  cursor: pointer; /* 行点击定位画布节点 */
+}
+
+.ds-issue-row[data-ds-issue-body]:hover {
+  border-color: #2e6f8e;
+  background: #14243a;
+}
+
+.ds-issue-badge {
+  flex: none;
+  margin-top: 1px;
+  padding: 0 5px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-style: normal;
+}
+
+.ds-issue-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.ds-issue-main b {
+  font-weight: 600;
+  color: #9fb8cf;
+}
+
+.ds-issue-meta {
+  margin-top: 1px;
+  color: #6f83a0;
+  font-size: 10px;
+}
+
+.ds-issue-sub {
+  color: #ff8c9c;
+  font-size: 10px;
+}
+
+.ds-issue-fix {
+  margin-top: 1px;
+  color: #6f7d8d;
+  font-size: 10px;
+}
+
+.ds-lv-error .ds-issue-badge {
+  background: #5b2430;
+  color: #ff8c9c;
+}
+
+.ds-lv-warning .ds-issue-badge {
+  background: #4a3a1a;
+  color: #ffc857;
+}
+
+.ds-lv-info .ds-issue-badge {
+  background: #1c3247;
+  color: #9fb8cf;
+}
+
+/* 表达式控制台页签：双栏网格（表达式/样例 JSON）＋试算输出＋历史（新→旧，点击回填） */
+.ds-expr-grid {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 3px 8px;
+  align-items: start;
+  margin-bottom: 4px;
+}
+
+.ds-expr-grid label {
+  padding-top: 3px;
+  color: #6f83a0;
+}
+
+#ds-expr-expr,
+#ds-expr-sample {
+  width: 100%;
+  padding: 2px 5px;
+  background: #131d2a; /* 对齐 #design-json 基础观感（2959 行） */
+  color: #d8e5f5;
+  border: 1px solid #2b3b52;
+  border-radius: 3px;
+  font-family: Consolas, monospace;
+  font-size: 11px;
+  resize: vertical;
+}
+
+.ds-expr-ops {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.ds-expr-ops .ds-bottom-btn {
+  margin-left: 0;
+}
+
+#ds-expr-out.ok {
+  color: #7ec9a8;
+}
+
+#ds-expr-out.bad {
+  color: #ff8c9c;
+}
+
+.ds-expr-hi {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+  padding: 2px 6px;
+  border: 1px solid #1b2634;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.ds-expr-hi:hover {
+  border-color: #2e6f8e;
+}
+
+.ds-expr-hi code {
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #9fb8cf;
+}
+
+.ds-expr-hi span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #6f7d8d;
+}
+
+.ds-expr-hi.bad span {
+  color: #ff8c9c;
+}
+
+/* 编译产物页签：六表折叠（头行计数＋open 展开表体；单元格截断，title 悬停看全文） */
+.ds-compile-sec {
+  margin-bottom: 3px;
+  border: 1px solid #1b2634;
+  border-radius: 4px;
+  background: #0e141d;
+}
+
+.ds-compile-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 3px 8px;
+  border: 0;
+  background: none;
+  color: #9fb8cf;
+  font-size: 11px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.ds-compile-head i {
+  margin-left: auto;
+  color: #6f7d8d;
+  font-size: 10px;
+  font-style: normal;
+}
+
+.ds-compile-body {
+  display: none;
+  padding: 0 8px 4px;
+}
+
+.ds-compile-sec.open .ds-compile-body {
+  display: block;
+}
+
+.ds-compile-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.ds-compile-table th {
+  padding: 1px 6px;
+  border-bottom: 1px solid #1b2634;
+  color: #6f83a0;
+  font-size: 10px;
+  font-weight: 600;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-compile-table td {
+  padding: 1px 6px;
+  color: #7f90a6;
+  font-size: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 问题行点击定位：卡片一次性高亮闪烁（outline＋外发光 900ms；重复定位重启动画） */
+.ds-card.ds-flash {
+  outline: 2px solid #2e6f8e;
+  animation: ds-flash 0.9s ease-out;
+}
+
+@keyframes ds-flash {
+  0% {
+    box-shadow: 0 0 0 4px rgba(46, 111, 142, 0.55);
+  }
+
+  100% {
+    box-shadow: 0 0 0 4px rgba(46, 111, 142, 0);
+  }
+}
+
+/* ---------- 任务 11b：底部面板后六页签（事件字典/流契约/定时器堆/快照差异/重构日志/观测） ---------- */
+
+/* 事件字典：行内表格列宽微调（kind/类别/schema 字段/版本/兼容性/操作） */
+.ds-dic-table th:nth-child(1),
+.ds-dic-table td:nth-child(1) {
+  width: 16%;
+}
+
+.ds-dic-table th:nth-child(3),
+.ds-dic-table td:nth-child(3) {
+  width: 24%;
+}
+
+.ds-dic-input {
+  width: 100%;
+  min-width: 0;
+  padding: 1px 5px;
+  background: #131d2a; /* 对齐 #ds-expr-expr 基础观感（6363 行） */
+  color: #d8e5f5;
+  border: 1px solid #2b3b52;
+  border-radius: 3px;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+}
+
+.ds-dic-input:focus {
+  outline: none;
+  border-color: #2e6f8e;
+}
+
+.ds-dic-btn {
+  margin-left: 0;
+  padding: 0 6px;
+  font-size: 10px;
+}
+
+.ds-dic-btn + .ds-dic-btn {
+  margin-left: 4px;
+}
+
+/* 事件版本兼容性徽标：升版＝需兼容性检查（琥珀）；v1＝初始（蓝灰） */
+.ds-badge {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-style: normal;
+}
+
+.ds-badge-warn {
+  background: #4a3a1a; /* 对齐 ds-lv-warning 徽章配色（6339 行） */
+  color: #ffc857;
+}
+
+.ds-badge-init {
+  background: #1c3247; /* 对齐 ds-lv-info 徽章配色（6344 行） */
+  color: #9fb8cf;
+}
+
+/* 流契约：每流折叠卡片内的六字段标签栅格（DSL 实有字段，无过滤/delta 基线） */
+.ds-ctr-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px 10px;
+  padding: 2px 0 4px;
+}
+
+.ds-ctr-grid label {
+  display: grid;
+  grid-template-columns: auto minmax(40px, 1fr);
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: #6f83a0;
+  font-size: 10px;
+}
+
+.ds-ctr-grid label > input,
+.ds-ctr-grid label > select {
+  min-width: 0;
+}
+
+.ds-ctr-select {
+  padding: 1px 4px;
+  background: #131d2a;
+  color: #d8e5f5;
+  border: 1px solid #2b3b52;
+  border-radius: 3px;
+  font-size: 10px;
+}
+
+.ds-ctr-refs {
+  padding: 2px 0;
+  color: #6f7d8d;
+  font-size: 10px;
+}
+
+/* 定时器堆/快照差异的分组块（DSL 注册对照/运行堆摘要/六槽快照对比） */
+.ds-ctr-block {
+  margin: 4px 0;
+  padding: 4px 8px;
+  border: 1px solid #1b2634;
+  border-radius: 4px;
+  background: #0e141d;
+}
+
+.ds-ctr-block > b {
+  color: #9fb8cf;
+  font-size: 11px;
+}
+
+/* 定时日志尾行（新→旧；单行截断） */
+.ds-ctr-logline {
+  padding: 1px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #7f90a6;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+}
+
+.ds-ctr-logline i {
+  color: #6f7d8d;
+  font-style: normal;
+}
+
+/* 快照差异：体级三段（新增＋绿/移除−红/变更蓝）＋字段行；全空＝一致注记 */
+.ds-diff-sec {
+  margin: 4px 0;
+}
+
+.ds-diff-sec > b {
+  display: block;
+  margin-bottom: 2px;
+  color: #9fb8cf;
+  font-size: 11px;
+}
+
+.ds-diff-row {
+  margin-bottom: 2px;
+  padding: 2px 8px;
+  border: 1px solid #1b2634;
+  border-left-width: 2px;
+  border-radius: 4px;
+  background: #0e141d;
+  color: #9fb8cf;
+  font-size: 10px;
+}
+
+.ds-diff-add {
+  border-left-color: #2f7a5b;
+  color: #7fe0b0;
+}
+
+.ds-diff-del {
+  border-left-color: #7a2f2f;
+  color: #ff9b9b;
+}
+
+.ds-diff-chg {
+  border-left-color: #2f6ea8;
+  color: #9fc7ee;
+}
+
+.ds-diff-field {
+  display: block;
+  margin-top: 1px;
+  padding-left: 8px;
+  color: #6f83a0;
+  font-style: normal;
+}
+
+.ds-diff-same {
+  color: #7ec9a8; /* 对齐 #ds-expr-out.ok 配色（6387 行） */
+}
+
+/* 重构日志：记录卡片（kind 徽标/UTC 时间/说明/语义差异/摘要/回放兼容标记） */
+.ds-rf-row {
+  margin-bottom: 4px;
+  padding: 4px 8px;
+  border: 1px solid #1b2634;
+  border-radius: 4px;
+  background: #0e141d;
+}
+
+.ds-rf-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ds-rf-kind {
+  padding: 0 6px;
+  border-radius: 8px;
+  background: #1c3247;
+  color: #9fb8cf;
+  font-size: 10px;
+  font-style: normal;
+}
+
+.ds-rf-ts {
+  color: #6f7d8d;
+  font-size: 10px;
+}
+
+.ds-rf-equiv {
+  margin-left: auto;
+  padding: 0 6px;
+  border: 1px solid #2f7a5b;
+  border-radius: 8px;
+  color: #7fe0b0;
+  font-size: 10px;
+  font-style: normal;
+}
+
+.ds-rf-note {
+  margin-top: 2px;
+  color: #7f90a6;
+  font-size: 10px;
+}
+
+.ds-rf-diff {
+  margin-top: 2px;
+  color: #ffcf8a;
+  font-size: 10px;
+}
+
+.ds-rf-digest {
+  margin-top: 2px;
+  color: #6f83a0;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+  word-break: break-all;
+}
+
+/* 观测：四格指标（遥测/定时器/图/滞后）只读汇总 */
+.ds-obs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 6px;
+  margin: 4px 0;
+}
+
+.ds-obs-cell {
+  padding: 4px 8px;
+  border: 1px solid #1b2634;
+  border-radius: 4px;
+  background: #0e141d;
+}
+
+.ds-obs-cell b {
+  display: block;
+  color: #9fb8cf;
+  font-size: 11px;
+}
+
+.ds-obs-cell span {
+  display: block;
+  color: #6f83a0;
+  font-size: 10px;
+}
+
+/* ==================== v2.0 任务 12：观测覆盖层＋状态栏新增段＋YAML/发布对话框 ==================== */
+
+/* 状态栏新增两段：dirty（● 未保存=琥珀/已保存=常规灰蓝）与嵌套深度（常规灰蓝） */
+#ds-status-dirty {
+  color: #7f90a6;
+}
+
+#ds-status-dirty.ds-dirty {
+  color: #e2a24a;
+  font-weight: 600;
+}
+
+#ds-status-depth {
+  color: #7f90a6;
+}
+
+/* 卡片观测徽章条：追加在 .ds-card 尾部（每轮只更新文本不整卡重渲；不拦截画布交互） */
+.ds-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 2px 6px 4px;
+  pointer-events: none;
+}
+
+.ds-cbadge {
+  padding: 0 5px;
+  border: 1px solid #1b2634;
+  border-radius: 8px;
+  font-size: 10px;
+  line-height: 15px;
+  white-space: nowrap;
+}
+
+/* 事件计数徽章（graph cards[].calls 逐条 received/outputs 求和） */
+.ds-cbadge-evt {
+  border-color: #24455a;
+  color: #8fc7e8;
+}
+
+/* 滞后徽章（lag timer/pool 的 _lag_stats；count>0 才渲染） */
+.ds-cbadge-lag {
+  border-color: #4a3a1b;
+  color: #e2c48a;
+}
+
+/* 健康隔离徽章（cards[].health；仅非 healthy 渲染——failed/quarantined ×失败数） */
+.ds-cbadge-hp {
+  border-color: #5a2430;
+  color: #ff9f9f;
+}
+
+/* 连线流速标签（telemetry 每流推送计数差分；流名标签下方错开 14px） */
+.ds-link-rate {
+  paint-order: stroke;
+  fill: #9fd6a8;
+  font-size: 10px;
+  pointer-events: none;
+  stroke: #0b141f;
+  stroke-width: 3px;
+}
+
+/* ---- YAML 双向 / 发布回滚对话框（#designer 层内、初始 hidden；Esc 链序先于命令面板） ---- */
+.ds-dialog {
+  position: absolute;
+  top: 92px;
+  left: 50%;
+  z-index: 42;
+  display: flex;
+  width: min(520px, 80vw);
+  max-height: 66vh;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #223044;
+  border-radius: 6px;
+  background: #0b141f;
+  box-shadow: 0 14px 42px rgba(0, 0, 0, 0.55);
+  transform: translateX(-50%);
+}
+
+.ds-dialog.hidden {
+  display: none;
+}
+
+.ds-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ds-dialog-head b {
+  color: #cfe0f2;
+  font-size: 13px;
+}
+
+.ds-dialog textarea {
+  flex: 1;
+  min-height: 120px;
+  resize: vertical;
+  padding: 6px 8px;
+  border: 1px solid #223044;
+  border-radius: 4px;
+  background: #0d1622;
+  color: #cfe0f2;
+  font-family: Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.ds-dialog textarea:focus {
+  outline: none;
+  border-color: #2e6f8e;
+}
+
+.ds-dialog-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ds-dialog-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid #223044;
+  border-radius: 4px;
+  background: #0d1622;
+  color: #cfe0f2;
+  font-size: 12px;
+}
+
+.ds-dialog-row input:focus {
+  outline: none;
+  border-color: #2e6f8e;
+}
+
+.ds-dialog-msg {
+  overflow: hidden;
+  color: #6f83a0;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 发布版本列表：行=版本号 / 创建·摘要 / 操作人 / 回滚按钮，第二行发布说明 */
+.ds-pub-list {
+  flex: 1;
+  min-height: 60px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid #1b2634;
+  border-radius: 4px;
+  background: #0d1622;
+}
+
+.ds-pub-row {
+  display: grid;
+  grid-template-columns: 44px 1fr auto auto;
+  align-items: baseline;
+  gap: 2px 8px;
+  padding: 5px 6px;
+  border-bottom: 1px solid #16202c;
+}
+
+.ds-pub-row:last-child {
+  border-bottom: none;
+}
+
+.ds-pub-row > b {
+  grid-row: 1;
+  grid-column: 1;
+  color: #9fb8cf;
+  font-size: 12px;
+}
+
+.ds-pub-row > .ds-pub-meta {
+  grid-row: 1;
+  grid-column: 2;
+  color: #6f83a0;
+  font-size: 10px;
+  word-break: break-all;
+}
+
+.ds-pub-row > .ds-pub-op {
+  grid-row: 1;
+  grid-column: 3;
+  color: #55677e;
+  font-size: 10px;
+}
+
+.ds-pub-row > .ds-pub-note {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  color: #8fa7bf;
+  font-size: 10px;
+  word-break: break-all;
+}
+
+.ds-pub-row > .ds-pub-note:empty {
+  display: none;
+}
+
+.ds-pub-row > button {
+  grid-row: 1;
+  grid-column: 4;
+  padding: 1px 8px;
+  border: 1px solid #223044;
+  border-radius: 3px;
+  background: #14243a;
+  color: #9fb8cf;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.ds-pub-row > button:hover {
+  border-color: #2e6f8e;
+  color: #cfe0f2;
+}
+
+/* v6.0 H11 生成面板：产物只读预览（等宽、深底、超长滚动；对话框占满主体高度自适应） */
+.ds-gen-pre {
+  flex: 1;
+  min-height: 120px;
+  max-height: 46vh;
+  margin: 0;
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid #1b2634;
+  border-radius: 4px;
+  background: #0d1622;
+  color: #8fa7bf;
+  font-family: ui-monospace, Consolas, "Courier New", monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre;
+  word-break: normal;
+  user-select: text;
+}
+
+
+
+
+
 
 

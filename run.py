@@ -31,6 +31,19 @@ from config.real_graph import (
 from config.business_graph import BUSINESS_DSL
 from config.catalog import CARDS, COLUMNS
 from config.demo_graph import DEMO_DSL
+from config.designer import (
+    TYPE_META,
+    catalog_view as designer_catalog_view,
+    compile_view as designer_compile_view,
+    eval_expression as designer_eval_expression,
+    list_designs as designer_list_designs,
+    list_refactors as designer_list_refactors,
+    publish_design as designer_publish_design,
+    publish_with_refactors as designer_publish_with_refactors,
+    rollback as designer_rollback,
+    template_dsl as designer_template_dsl,
+    validate_design as designer_validate_design,
+)
 from config.graph import compile_graph, container_to_dict, dsl_to_dict
 from config.linter import lint_graph
 from config.patterns import pattern_summary
@@ -38,7 +51,9 @@ from config.ports import formula_registry_view, graph_port_view
 from config.slots import six_slot_view
 from config.accel import accel_summary
 from config.field import field_view
+from config.generate import generate_artifact as designer_generate
 from config.xvalidate import run_xvalidate
+from config.yaml_codec import dsl_to_yaml, yaml_to_dsl
 from engine.bus import EventBus
 from engine.core import Engine
 from engine.envelope import event_from_dict, event_to_dict, new_event
@@ -611,6 +626,33 @@ class System:
                 ts=time.time(),
             )
             return self.engine.submit("demo.in", event)
+
+    def submit_event(self, stream, kind, subject="", payload=None, meta=None,
+                     cat="Evt") -> dict:
+        """通用事件注入：向已声明流提交一条事件（界面/脚本驱动统一体的统一通道）。
+
+        界面统一体（view）的 view.layout/view.deck/view.reset 命令即由此入总线；
+        未声明流报错（禁止隐式开流）。
+        """
+        with self.lock:
+            if stream not in self.bus.streams():
+                raise KeyError("流未注册: %s" % stream)
+            event = new_event(
+                str(cat),
+                str(kind),
+                str(subject),
+                dict(payload or {}),
+                dict(meta or {}),
+                ts=time.time(),
+            )
+            accepted = self.engine.submit(str(stream), event)
+            return {
+                "ok": bool(accepted),
+                "stream": str(stream),
+                "kind": str(kind),
+                "event_id": event.id,
+                "seq": int(event.seq),
+            }
 
     def inject_order(self, symbol: str = "600000.SH") -> dict:
         """注入一条超限目标权重订单：走真实引擎路径产出风控审计链（T6-R9）。
@@ -1566,6 +1608,9 @@ class System:
             "role": getattr(body, "dsl_role", ""),
             "subscribe": list(body.subscribe),
             "produce": list(body.produce),
+            # v4.0 §3：模块开关镜像（编译期 _apply_module_switches 归一后的 11 键；
+            # 未声明恒 {}——默认全开，与 body.modules 同源）
+            "modules": dict(getattr(body, "modules", {}) or {}),
             "state_bytes": len(body.serialize(body.state)),
             "calls": calls,
             "timer": self._timer_info(entry),
@@ -1614,14 +1659,24 @@ class System:
                 for body_id, body in self.engine.body_table.items()
             ]
             active = {item["id"]: item for item in bodies}
-            cards = []
-            for card in CARDS:
-                item = dict(card)
-                runtime = active.get(card["id"])
+
+            # 运行态镜像（v2.0 §8/§11.6 应用闭环）：卡片＝当前挂载图的统一体，
+            # 设计器应用/模板切换后甲板即时跟随。目录内体沿用目录元数据（业务
+            # 甲板序/内容字节级不变）；目录外体（设计器自定义体等）按 TYPE_META
+            # 域·角色派生卡片（域不落 11 列时按 id 前缀开列）；未挂载目录卡不再
+            # 以未激活占位出现——甲板只镜像真实运行的统一体；sys 定时控制体不展。
+            mounted = set(self.engine.body_table)
+            catalog_by_id = {card["id"]: card for card in CARDS}
+            column_keys = {col["key"] for col in COLUMNS}
+            used_columns = []
+
+            def _card_item(base, body_id):
+                item = dict(base)
+                runtime = active.get(body_id)
                 item["active"] = runtime is not None
                 item["state_bytes"] = runtime["state_bytes"] if runtime else 0
                 item["calls"] = runtime["calls"] if runtime else []
-                item["timer"] = self._timer_info(entries.get(card["id"]))
+                item["timer"] = self._timer_info(entries.get(body_id))
                 item["children"] = runtime["children"] if runtime else []
                 item["folded"] = runtime["folded"] if runtime else None
                 item["child_count"] = len(item["children"])
@@ -1638,15 +1693,59 @@ class System:
                 item["families"] = runtime["families"] if runtime else {}
                 item["kind"] = runtime["type"] if runtime else "catalog"
                 # S23：分区归属（E2/R7）与健康覆盖层（E3）
-                item["partition"] = PARTITION_OF.get(card["id"])
-                item["health"] = self.ledger.entry(card["id"])
+                item["partition"] = PARTITION_OF.get(body_id)
+                item["health"] = self.ledger.entry(body_id)
                 if runtime:
                     item["subs"] = runtime["subscribe"]
                     item["prods"] = runtime["produce"]
-                cards.append(item)
+                if item["column"] not in used_columns:
+                    used_columns.append(item["column"])
+                return item
+
+            cards = [
+                _card_item(card, card["id"])
+                for card in CARDS
+                if card["id"] in mounted
+            ]
+            for body_id, body in self.engine.body_table.items():
+                if body_id in catalog_by_id or body_id == "sys.timer.control":
+                    continue
+                runtime = active[body_id]
+                meta = TYPE_META.get(runtime["type"], {})
+                label = runtime["label"]
+                role = runtime["role"] or meta.get("role") or (
+                    "container" if runtime["container"] else
+                    "pool" if runtime["pool"] else
+                    "entity" if runtime["entity"] else
+                    "operator"
+                )
+                shape = role if role in ("container", "pool", "entity") else "operator"
+                domain = meta.get("domain")
+                column = domain if domain in column_keys else (
+                    body_id.split(".", 1)[0] if "." in body_id else "custom"
+                )
+                cards.append(_card_item(
+                    {
+                        "id": body_id,
+                        "name": label if label and label != body_id else (meta.get("label") or body_id),
+                        "column": column,
+                        "role": role,
+                        "shape": shape,
+                        "subs": list(runtime["subscribe"]),
+                        "prods": list(runtime["produce"]),
+                        "desc": meta.get("desc") or "设计器挂载统一体（目录外派生卡）",
+                    },
+                    body_id,
+                ))
+            columns = [col for col in COLUMNS if col["key"] in used_columns]
+            known_columns = {col["key"] for col in columns}
+            for key in used_columns:
+                if key not in known_columns:
+                    columns.append({"key": key, "title": key})
+                    known_columns.add(key)
             return {
                 "graph_version": self.engine.graph_version,
-                "columns": COLUMNS,
+                "columns": columns,
                 "cards": cards,
                 "bodies": bodies,
                 "streams": self._stream_views(),
@@ -2054,6 +2153,21 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                     "depth": depth,
                 },
             )
+        elif path == "/api/event" and method == "POST":
+            payload = self._read_json()
+            try:
+                result = system.submit_event(
+                    str(payload.get("stream") or ""),
+                    str(payload.get("kind") or ""),
+                    subject=str(payload.get("subject") or ""),
+                    payload=payload.get("payload") or {},
+                    meta=payload.get("meta") or {},
+                    cat=str(payload.get("cat") or "Evt"),
+                )
+            except Exception as exc:
+                self._json(400, {"error": "%s: %s" % (type(exc).__name__, exc)})
+            else:
+                self._json(200, result)
         elif path == "/api/timer/register" and method == "POST":
             payload = self._read_json()
             entry = system.timer_client.register(
@@ -2123,6 +2237,125 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             payload = self._read_json()
             try:
                 self._json(200, system.apply_design(payload.get("dsl") or {}))
+            except Exception as exc:
+                self._json(400, {"error": "%s: %s" % (type(exc).__name__, exc)})
+        elif path == "/api/designer/catalog" and method == "GET":
+            # 自由设计工作台（任务 1）：资源库聚合视图（类型/卡片/端口族/公式族/模板/事件字典/定时 kind）
+            self._json(200, designer_catalog_view(system.dsl))
+        elif path == "/api/designer/template" and method == "GET":
+            # 自由设计工作台（任务 1）：模板 DSL 深拷贝（demo/business/real/csv；csv 需 csv_path）
+            query = parse_qs(urlsplit(self.path).query)
+            name = (query.get("name") or [""])[0]
+            params = {
+                key: values[0]
+                for key, values in query.items()
+                if values and key != "name"
+            }
+            symbols = params.get("symbols")
+            if isinstance(symbols, str):
+                # 逗号分隔的标的串 → 列表（build_real_dsl 不接受裸字符串）
+                params["symbols"] = [item for item in symbols.split(",") if item]
+            try:
+                self._json(200, designer_template_dsl(name, params))
+            except Exception as exc:
+                self._json(400, {"error": "%s: %s" % (type(exc).__name__, exc)})
+        elif path == "/api/designer/validate" and method == "POST":
+            # 自由设计工作台（任务 3）：免挂载校验（类型→编译→lint→环检测；不触碰运行系统）
+            payload = self._read_json()
+            self._json(200, designer_validate_design(payload.get("dsl") or {}))
+        elif path == "/api/designer/compile" and method == "POST":
+            # 自由设计工作台（任务 3）：编译产物六表＋执行计划（只读不挂载；异常按既有惯例 400）
+            payload = self._read_json()
+            try:
+                self._json(
+                    200,
+                    designer_compile_view(
+                        payload.get("dsl") or {},
+                        expand=bool(payload.get("expand", False)),
+                        eliminate_pure=bool(payload.get("eliminate_pure", False)),
+                    ),
+                )
+            except Exception as exc:
+                self._json(400, {"error": "%s: %s" % (type(exc).__name__, exc)})
+        elif path == "/api/designer/expression" and method == "POST":
+            # 自由设计工作台（任务 4）：表达式控制台安全求值（AST 白名单；结果结构化、永不抛异常）
+            payload = self._read_json()
+            self._json(
+                200, designer_eval_expression(payload.get("expr"), payload.get("sample"))
+            )
+        elif path == "/api/designer/yaml" and method == "POST":
+            # 自由设计工作台（任务 4）：DSL↔YAML 双向（direction=to_yaml/from_yaml；参数缺失/方向非法 400）
+            payload = self._read_json()
+            direction = payload.get("direction")
+            try:
+                if direction == "to_yaml":
+                    if payload.get("dsl") is None:
+                        self._json(400, {"error": "ValueError: to_yaml 需要 dsl 参数"})
+                        return
+                    self._json(200, {"yaml": dsl_to_yaml(payload["dsl"])})
+                elif direction == "from_yaml":
+                    if payload.get("yaml") is None:
+                        self._json(400, {"error": "ValueError: from_yaml 需要 yaml 参数"})
+                        return
+                    self._json(200, {"dsl": yaml_to_dsl(payload["yaml"])})
+                else:
+                    self._json(
+                        400,
+                        {
+                            "error": "ValueError: 未知方向 %r（须为 to_yaml/from_yaml）"
+                            % (direction,)
+                        },
+                    )
+            except Exception as exc:
+                self._json(400, {"error": "%s: %s" % (type(exc).__name__, exc)})
+        elif path == "/api/designer/designs" and method == "GET":
+            # 自由设计工作台（任务 5）：设计稿版本列表（manifest.json 索引）
+            self._json(200, designer_list_designs())
+        elif path == "/api/designer/publish" and method == "POST":
+            # 自由设计工作台（任务 5）：发布设计稿为新版本（<version>.json＋manifest 审计；异常 400）
+            # 任务 10c 重构入账：发布时处理 design.refactors 队列（publish_with_refactors 逐条
+            # record_refactor 入账后发布清队版本；record_refactor 异常不吞，随本路由包 400）
+            payload = self._read_json()
+            try:
+                self._json(
+                    200,
+                    designer_publish_with_refactors(
+                        payload.get("dsl") or {},
+                        note=payload.get("note") or "",
+                        operator=payload.get("operator") or "",
+                    ),
+                )
+            except Exception as exc:
+                self._json(400, {"error": "%s: %s" % (type(exc).__name__, exc)})
+        elif path == "/api/designer/rollback" and method == "POST":
+            # 自由设计工作台（任务 5）：检出历史版本（digest 校验；失败/不存在 400）
+            payload = self._read_json()
+            try:
+                self._json(200, designer_rollback(payload.get("version")))
+            except Exception as exc:
+                self._json(400, {"error": "%s: %s" % (type(exc).__name__, exc)})
+        elif path == "/api/designer/refactor" and method == "GET":
+            # 自由设计工作台（任务 5）：DSL 级重构日志列表（design-*.json 按 ts 降序）
+            self._json(200, designer_list_refactors())
+        elif path == "/api/designer/apply" and method == "POST":
+            # 自由设计工作台（任务 5）：挂载运行（复用 System.apply_design；编译失败保留运行系统，400 包装）
+            payload = self._read_json()
+            try:
+                self._json(200, system.apply_design(payload.get("dsl") or {}))
+            except Exception as exc:
+                self._json(400, {"error": "%s: %s" % (type(exc).__name__, exc)})
+        elif path == "/api/designer/generate" and method == "POST":
+            # v4.0 §5/v5.0 §6 确定性产物生成：execution-plan / headless-script
+            # 双目标（同一 DSL 同哈希；GENERATED 头＋源定义摘要；未知目标/编译失败 400）
+            payload = self._read_json()
+            try:
+                self._json(
+                    200,
+                    designer_generate(
+                        payload.get("dsl") or {},
+                        target=str(payload.get("target") or "headless-script"),
+                    ),
+                )
             except Exception as exc:
                 self._json(400, {"error": "%s: %s" % (type(exc).__name__, exc)})
         elif path == "/api/backtest" and method == "POST":

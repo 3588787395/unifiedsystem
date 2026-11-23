@@ -1,0 +1,23 @@
+{
+  "equivalence": "折叠/展开外部事件序列等价（I11）",
+  "from_digest": "fb761fe6a7b4841b6bf44eb347c3ad8f5223efd7b201ed7bb3435a74ef517252",
+  "kind": "promote",
+  "note": "阈值信号提升为复合组（设计器提升变换；发布时入账）",
+  "semantic_diff": [
+    "内聚↔解耦：折叠态父体 fn 内直接调用子体；展开态子体独立订阅、跨统一体经事件流",
+    "快照边界：折叠态子体状态位于父 state.children；展开态每个子体各自独立 part",
+    "定时：折叠态由父体代理注册 <child>::<kind>；展开态由子体直接注册 <kind>"
+  ],
+  "summary": {
+    "bodies": {
+      "added": [],
+      "removed": []
+    },
+    "streams": {
+      "added": [],
+      "removed": []
+    }
+  },
+  "to_digest": "8b5a6382988b5a115d2d8207fb7bfabaf06f4af2515fb2a18b2c68797929f39b",
+  "ts": 1795400177.0683544
+}
