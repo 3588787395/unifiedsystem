@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import importlib
 from dataclasses import dataclass, field
 
 from bodies.business import (
@@ -240,6 +241,144 @@ def _apply_module_switches(body, node) -> None:
         # register_system_timers 与 designer._timer_registry 均读到空——关闭即零成本。
         body.timer_specs = []
         body.timer_registrations = lambda: []
+
+
+# ---- v3-6 P0-4 单一漏斗六项骨架（doc C §2.1）：role/version/schemaVersion/
+# ---- contract/modules/fn；仅 _CompileContext.build 构造后补齐，引擎零改动。----
+
+
+def _normalize_fn_decl(node, body_id):
+    """归一 DSL fn 声明为 {"ref": str|None, "expr": str|None}。
+
+    node["fn"] 形如 {"ref": "module:attr"} 或 {"expr": "..."}；两者都给时以 ref 为准
+    （执行走 ref，expr 仅记录）；均缺省 {"ref": None, "expr": None}。
+    非法形状（非对象、ref/expr 非字符串）抛 ConfigError（含体 id）。
+    """
+    raw = node.get("fn")
+    if raw is None:
+        return {"ref": None, "expr": None}
+    if not isinstance(raw, dict):
+        raise ConfigError("fn 声明必须是 {ref|expr} 对象（统一体 %s）: %r" % (body_id, raw))
+    ref = raw.get("ref")
+    expr = raw.get("expr")
+    if ref is not None and not isinstance(ref, str):
+        raise ConfigError("fn.ref 必须是字符串 module:attr（统一体 %s）: %r" % (body_id, ref))
+    if expr is not None and not isinstance(expr, str):
+        raise ConfigError("fn.expr 必须是字符串表达式（统一体 %s）: %r" % (body_id, expr))
+    return {"ref": ref or None, "expr": expr or None}
+
+
+def resolve_body_fn(decl, body_id):
+    """配置期解析 fn 声明（v3-6 1.4）：ref → importlib 导入；expr → compile 表达式。
+
+    返回可调用对象；ref 优先（两者都给时 expr 不解析）；两者皆空返回 None。
+    任何失败抛 ConfigError（含体 id）：
+      - ref 必须形如 module:attr，模块导入失败/属性不存在/目标不可调用均报错；
+      - expr 必须可编译（求值变量：state/events/e）。
+    """
+    ref = (decl or {}).get("ref")
+    expr = (decl or {}).get("expr")
+    if ref:
+        module_name, sep, attr = str(ref).partition(":")
+        if not sep or not module_name or not attr:
+            raise ConfigError(
+                "fn.ref 必须形如 module:attr（统一体 %s）: %r" % (body_id, ref)
+            )
+        try:
+            module = importlib.import_module(module_name)
+        except Exception as exc:  # noqa: BLE001 —— 任何导入失败统一为配置错误
+            raise ConfigError(
+                "fn.ref 模块导入失败（统一体 %s）: %s" % (body_id, exc)
+            ) from None
+        try:
+            target = getattr(module, attr)
+        except AttributeError:
+            raise ConfigError(
+                "fn.ref 属性不存在（统一体 %s）: %s" % (body_id, ref)
+            ) from None
+        if not callable(target):
+            raise ConfigError(
+                "fn.ref 目标不可调用（统一体 %s）: %s" % (body_id, ref)
+            )
+        return target
+    if expr:
+        try:
+            code = compile(str(expr), "<fn.expr:%s>" % body_id, "eval")
+        except SyntaxError as exc:
+            raise ConfigError(
+                "fn.expr 编译失败（统一体 %s）: %s" % (body_id, exc)
+            ) from None
+
+        def _expr_fn(state, events):
+            e = events[-1] if events else None
+            return eval(code, {}, {"state": state, "events": events, "e": e})  # noqa: S307
+
+        return _expr_fn
+    return None
+
+
+def run_body_fn(decl, state, events, body_id=""):
+    """执行助手（v3-6 1.4）：执行 fn 声明（ref/expr 同一入口）并归一结果。
+
+    求值结果为 tuple → (state, out_events)；否则 → (result, [])；
+    空声明（无 ref/expr）返回 (None, [])。
+    """
+    fn = resolve_body_fn(decl, body_id)
+    if fn is None:
+        return None, []
+    result = fn(state, events)
+    if isinstance(result, tuple):
+        return result
+    return result, []
+
+
+def ensure_skeleton(body, node):
+    """v3-6 P0-4 六项骨架单一漏斗（doc C §2.1）：统一体构造后幂等补齐实例属性。
+
+    只在 _CompileContext.build 里 _apply_module_switches 之后调用一次；
+    复合体子体经 ctx.build 递归构造，同样被覆盖。六项（均为 setattr，不建新字段类型）：
+      - role：角色标签，缺省取 body.dsl_role（node.role 由 _apply_common 落入 dsl_role）；
+      - version：定义语义化版本，取 node["version"]，缺省 "1.0.0"
+        （体级状态版本是 state.version，二者不同源；不造 definitionVersion）；
+      - schemaVersion：定义元模型版本，取 node["schemaVersion"]，缺省 "1"；
+      - contract：取 node["contract"] 补全为 {"signature", "lifecycle", "fnRef"}；
+        fnRef 与 fn.ref 同源（fn.ref 为准；无 fn.ref 时保留已声明值）；
+      - modules：body 已有 modules 属性（v4.0 声明镜像）则不动，
+        缺省 {k: True for k in MODULE_KEYS}；
+      - fn：DSL 声明 {"ref": "module:attr"} 或 {"expr": "..."}，归一为
+        {"ref": ..., "expr": ...}；两者都给时以 ref 为准（执行走 ref，expr 仅记录）；
+        均缺省 {"ref": None, "expr": None}。
+        配置期解析校验：ref → importlib 导入、expr → compile（失败抛 ConfigError 含体 id）；
+        注意 body.fn 是引擎派发用可调用对象（engine/core.py），不可覆盖，
+        骨架 fn 声明存放在 body.fn_decl（JSON 安全的字符串对），_body_dict 经其暴露 "fn" 键。
+
+    幂等：对同一 (body, node) 重复调用，六项属性值不变（已有属性不覆盖）。
+    """
+    body_id = str(node.get("id") or getattr(body, "id", "") or "?")
+    decl = _normalize_fn_decl(node, body_id)
+    resolve_body_fn(decl, body_id)
+    if not hasattr(body, "role"):
+        body.role = getattr(body, "dsl_role", "")
+    if not hasattr(body, "version"):
+        body.version = str(node.get("version") or "1.0.0")
+    if not hasattr(body, "schemaVersion"):
+        body.schemaVersion = str(node.get("schemaVersion") or "1")
+    if not hasattr(body, "contract"):
+        raw = node.get("contract")
+        declared = raw if isinstance(raw, dict) else {}
+        fn_ref = decl.get("ref")
+        if fn_ref is None:
+            fn_ref = declared.get("fnRef") or None
+        body.contract = {
+            "signature": declared.get("signature") or {},
+            "lifecycle": declared.get("lifecycle") or {},
+            "fnRef": fn_ref,
+        }
+    if not hasattr(body, "modules"):
+        body.modules = {key: True for key in MODULE_KEYS}
+    if not hasattr(body, "fn_decl"):
+        body.fn_decl = decl
+    return body
 
 
 def _factory_demo_mapper(node, ctx):
@@ -2462,6 +2601,7 @@ class _CompileContext:
             raise ConfigError("未知统一体类型: %r（id=%s）" % (node_type, body_id))
         body = factory(node, self)
         _apply_module_switches(body, node)
+        ensure_skeleton(body, node)
         self._validate_streams(body)
         self._validate_kinds(body)
         container = node.get("container")
@@ -2733,6 +2873,10 @@ def _body_dict(body, state=None) -> dict:
         "state_bytes": len(body.serialize(current)),
         "container": container_to_dict(getattr(body, "container", None)),
         "modules": dict(getattr(body, "modules", {}) or {}),
+        "version": str(getattr(body, "version", "1.0.0")),
+        "schemaVersion": str(getattr(body, "schemaVersion", "1")),
+        "contract": copy.deepcopy(getattr(body, "contract", {}) or {}),
+        "fn": dict(getattr(body, "fn_decl", {}) or {}),
     }
     if isinstance(body, CompositeBody):
         item["folded"] = bool(body.folded)

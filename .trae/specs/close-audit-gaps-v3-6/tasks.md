@@ -3,17 +3,17 @@
 依据 spec.md v6（第五轮放行条件 **P13'–P14'** + 必修 MF-R5-1 落实；P9'、P11' 与 MF-R4-1～7 已经第五轮确认落地（11 项复核 9 项），本版不回退；P10'/P12' 的 v5 版由 P14'/P13' 修正）。每项验收"命令+期望输出"在 checklist.md（全部 Git Bash 实跑）。依赖：0 前置；2←1；3←2；4←3 且 4←2；5←1；6.1–6.8∥1、6.9 在 Task 1/2 验收后；7-14←4/5/6；15-21←14；22←全部。
 
 ## Task 0｜基线提交 + golden 采集（G7/P7）
-- [ ] 0.1 `git add -A && git commit -m "audit baseline"`（Git Bash）；记录提交哈希与 `git status --porcelain` 清空证据。**探测脚本一律放仓库外**；仓库内临时脚本先入 `.gitignore` 再 `git add -A`（MF-R3-6）。**生成物入库声明**：`artifacts/` 随基线入库（可复现）；git diff 判据仅作用于 `engine/` 及声明路径，artifacts diff 永不作判据。
-- [ ] 0.2 记录基线：HEAD 哈希、`def test_` 计数（**缩进方法**，实测命令见 checklist 0.2 → 1503）、`git diff --quiet HEAD -- engine/ sdk/` 退出码 0。
-- [ ] 0.3 **golden 采集（6.4 只对此文件比对）**：基线提交后、动代码前，同一张图采集 `evidence/golden/telemetry-baseline.json`（`/api/telemetry`）与 `evidence/golden/graph-baseline.json`（`/api/graph`）并提交；验证其提交时间早于所有实现提交。
-- [ ] 0.4 **创建后继 spec（P11'/R4-B3）**：新建 `.trae/specs/deferred-h10-h23/spec.md`——抄入 spec §10 七行欠账表（含处置列）+ 与本规格的接口约束（不得回退九体/单一通道/引擎零改动/冻结 `ui/app.js`）+ 条目编号规则（沿用 H 编号递增）；`git add .trae/specs/deferred-h10-h23 && git commit -m "deferred spec h10-h23"`。22.1 的存在性判据以本任务为**唯一生产者**（Task 22 只读复核，无创建动作）。
+- [x] 0.1 `git add -A && git commit -m "audit baseline"`（Git Bash）；记录提交哈希与 `git status --porcelain` 清空证据。**探测脚本一律放仓库外**；仓库内临时脚本先入 `.gitignore` 再 `git add -A`（MF-R3-6）。**生成物入库声明**：`artifacts/` 随基线入库（可复现）；git diff 判据仅作用于 `engine/` 及声明路径，artifacts diff 永不作判据。
+- [x] 0.2 记录基线：HEAD 哈希、`def test_` 计数（**缩进方法**，实测命令见 checklist 0.2 → 1503）、`git diff --quiet HEAD -- engine/ sdk/` 退出码 0。
+- [x] 0.3 **golden 采集（6.4 只对此文件比对）**：基线提交后、动代码前，同一张图采集 `evidence/golden/telemetry-baseline.json`（`/api/telemetry`）与 `evidence/golden/graph-baseline.json`（`/api/graph`）并提交；验证其提交时间早于所有实现提交。
+- [x] 0.4 **创建后继 spec（P11'/R4-B3）**：新建 `.trae/specs/deferred-h10-h23/spec.md`——抄入 spec §10 七行欠账表（含处置列）+ 与本规格的接口约束（不得回退九体/单一通道/引擎零改动/冻结 `ui/app.js`）+ 条目编号规则（沿用 H 编号递增）；`git add .trae/specs/deferred-h10-h23 && git commit -m "deferred spec h10-h23"`。22.1 的存在性判据以本任务为**唯一生产者**（Task 22 只读复核，无创建动作）。
 
 ## Task 1｜P0-4 六项骨架 + fn（MF-20/21）
-- [ ] 1.1 单一漏斗：`ensure_skeleton(body)` 只在 `_CompileContext.build`（`config/graph.py:2450-2472`）构造后调用；幂等默认**六项**：`role`←`dsl_role`、`version`←定义语义化版本（doc C §2.1:47；DSL `version` 值，缺省 `"1.0.0"`）、`schemaVersion`←定义元模型版本（doc C §2.1:48；缺省 `"1"`）、`contract`=`{"signature","lifecycle","fnRef"}`（doc C §2.1:51-54）、`modules`=`{k:True for k in MODULE_KEYS}`、`fn`（`ref/expr`）。**不造 `definitionVersion`**（与 doc C §2.1:47-48 相反，R3-B3.2 作废）；体级状态版本用 `state.version`（doc C:59）。
-- [ ] 1.2 禁 `dataclasses.asdict/replace` 传播骨架（实例属性）；引擎门（P5/R2-M2）：`git diff HEAD -- engine/ | grep -c '^@@'` → **0**（验收时点引擎无 hunk；"零改动"实质=无模块语义分支，非字节不变）。
-- [ ] 1.3 全量断言：仓库内**每一份** DSL（`config/*.json`、designs、测试内联图、`expand=True` 展开图、复合体子体递归）逐个断言六项齐全。
-- [ ] 1.4 DSL `fn.ref`（`module:attr`，importlib，失败→ConfigError 含体 id）/`fn.expr`（compile 表达式，vars `state/events/e`；tuple→(state,out_events) 否则 (result,[])）；`contract.fnRef` 与 `fn.ref` 同源。
-- [ ] 1.5 `_body_dict` 暴露 role/version/schemaVersion/contract/modules/fn——**`_body_dict` 在 `config/graph.py:2722`**（被 `dsl_to_dict` :2773 用于 `/api/graph.design`，递归子体 :2749），不是 `run.py` 方法（R3-B3.1）。
+- [x] 1.1 单一漏斗：`ensure_skeleton(body)` 只在 `_CompileContext.build`（`config/graph.py:2450-2472`）构造后调用；幂等默认**六项**：`role`←`dsl_role`、`version`←定义语义化版本（doc C §2.1:47；DSL `version` 值，缺省 `"1.0.0"`）、`schemaVersion`←定义元模型版本（doc C §2.1:48；缺省 `"1"`）、`contract`=`{"signature","lifecycle","fnRef"}`（doc C §2.1:51-54）、`modules`=`{k:True for k in MODULE_KEYS}`、`fn`（`ref/expr`）。**不造 `definitionVersion`**（与 doc C §2.1:47-48 相反，R3-B3.2 作废）；体级状态版本用 `state.version`（doc C:59）。
+- [x] 1.2 禁 `dataclasses.asdict/replace` 传播骨架（实例属性）；引擎门（P5/R2-M2）：`git diff HEAD -- engine/ | grep -c '^@@'` → **0**（验收时点引擎无 hunk；"零改动"实质=无模块语义分支，非字节不变）。
+- [x] 1.3 全量断言：仓库内**每一份** DSL（`config/*.json`、designs、测试内联图、`expand=True` 展开图、复合体子体递归）逐个断言六项齐全。
+- [x] 1.4 DSL `fn.ref`（`module:attr`，importlib，失败→ConfigError 含体 id）/`fn.expr`（compile 表达式，vars `state/events/e`；tuple→(state,out_events) 否则 (result,[])）；`contract.fnRef` 与 `fn.ref` 同源。
+- [x] 1.5 `_body_dict` 暴露 role/version/schemaVersion/contract/modules/fn——**`_body_dict` 在 `config/graph.py:2722`**（被 `dsl_to_dict` :2773 用于 `/api/graph.design`，递归子体 :2749），不是 `run.py` 方法（R3-B3.1）。
 
 ## Task 2｜P0-3 M1–M11 真实生效（MF-2/5/6/8）
 - [ ] 2.1 M1 `subscribe=off`：订阅表条目数 0；M2 `produce=off`：编译期清空产出声明（下游收到 0 事件；删运行期 ContractError 路径）。

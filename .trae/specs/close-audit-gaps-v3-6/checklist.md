@@ -3,16 +3,16 @@
 每条=命令+期望输出（三档证据：测试断言/HTTP 探针/DOM 断言；截图只作附件）。对照 spec.md v6 / tasks.md v6（P1'–P8' 落实索引 spec §12 + P9'–P12' 落实索引 spec §13 + P13'–P14'/MF-R5-1 落实索引 spec §14）。**全部命令在 Git Bash（仓库根 `F:\Downloads\allsystem\unifiedsystem`）实跑（P8'）**；`$` 为提示符，服务默认 `http://127.0.0.1:8801`。
 
 ## Task 0｜基线 + golden
-- [ ] 0.1 `$ git add -A && git commit -m "audit baseline" && git status --porcelain` → 输出空、有提交哈希。探测脚本在仓库外；仓库内临时脚本先入 `.gitignore`（MF-R3-6）。声明：artifacts/ 随基线入库；git diff 判据仅作用 engine/ 及声明路径。
-- [ ] 0.2 `$ git log -1 --format=%H` → 哈希记录。`$ python -c "import glob,re;print(sum(len(re.findall(r'^\s+def test_',open(f,encoding='utf-8').read(),re.M)) for f in glob.glob('tests/*.py')))"` → **1503**（缩进方法；非 `^def`，R3-B4.1 实测）。`$ git diff --quiet HEAD -- engine/ sdk/ && echo CLEAN` → `CLEAN`（基线时点）。
-- [ ] 0.3 golden 采集（动代码前）：启动服务→`$ curl -s http://127.0.0.1:8801/api/telemetry > evidence/golden/telemetry-baseline.json; curl -s http://127.0.0.1:8801/api/graph > evidence/golden/graph-baseline.json; git add evidence/golden && git commit -m "golden baseline"` → 两文件存在且非空；`$ git log --format=%ad -- evidence/golden/telemetry-baseline.json` 早于所有实现提交。
-- [ ] 0.4 创建后继 spec（P11'/R4-B3）：`$ test -f .trae/specs/deferred-h10-h23/spec.md && echo OK` → `OK`；`$ grep -c "^| H" .trae/specs/deferred-h10-h23/spec.md` → **7**（七行欠账齐全）；已 `git add` + `git commit`（Task 22 只读复核，不创建）。
+- [x] 0.1 `$ git add -A && git commit -m "audit baseline" && git status --porcelain` → 输出空、有提交哈希。探测脚本在仓库外；仓库内临时脚本先入 `.gitignore`（MF-R3-6）。声明：artifacts/ 随基线入库；git diff 判据仅作用 engine/ 及声明路径。
+- [x] 0.2 `$ git log -1 --format=%H` → 哈希记录。`$ python -c "import glob,re;print(sum(len(re.findall(r'^\s+def test_',open(f,encoding='utf-8').read(),re.M)) for f in glob.glob('tests/*.py')))"` → **1503**（缩进方法；非 `^def`，R3-B4.1 实测）。`$ git diff --quiet HEAD -- engine/ sdk/ && echo CLEAN` → `CLEAN`（基线时点）。
+- [x] 0.3 golden 采集（动代码前）：启动服务→`$ curl -s http://127.0.0.1:8801/api/telemetry > evidence/golden/telemetry-baseline.json; curl -s http://127.0.0.1:8801/api/graph > evidence/golden/graph-baseline.json; git add evidence/golden && git commit -m "golden baseline"` → 两文件存在且非空；`$ git log --format=%ad -- evidence/golden/telemetry-baseline.json` 早于所有实现提交。
+- [x] 0.4 创建后继 spec（P11'/R4-B3）：`$ test -f .trae/specs/deferred-h10-h23/spec.md && echo OK` → `OK`；`$ grep -c "^| H" .trae/specs/deferred-h10-h23/spec.md` → **7**（七行欠账齐全）；已 `git add` + `git commit`（Task 22 只读复核，不创建）。
 
 ## Task 1｜六项骨架 + fn
-- [ ] 1.1 `$ python -m unittest tests.test_skeleton_fn -v` → 全绿（每一份 DSL、展开图、子体递归均六项齐全：role/version/schemaVersion/contract/modules/fn；无 definitionVersion）。
+- [x] 1.1 `$ python -m unittest tests.test_skeleton_fn -v` → 全绿（每一份 DSL、展开图、子体递归均六项齐全：role/version/schemaVersion/contract/modules/fn；无 definitionVersion）。
 - [ ] 1.2 `$ grep -rn "dataclasses" config/ engine/ bodies/ | grep -E "asdict|replace"` → 0 命中。`$ git diff HEAD -- engine/ | grep -c "^@@"` → **0**（P5：验收时点引擎无 hunk）。
-- [ ] 1.4 DSL `fn.ref` 缺失：`$ python -m unittest tests.test_skeleton_fn -v` → ConfigError 用例全绿（报错含体 id）。
-- [ ] 1.5 `$ python -c "import config.graph as g; print(g._body_dict.__module__)"` → `config.graph`（**`_body_dict` 在 `config/graph.py:2722`，不是 run.py 方法**，R3-B3.1）；断言由 tests.test_skeleton_fn 覆盖（_body_dict 暴露六项）。
+- [x] 1.4 DSL `fn.ref` 缺失：`$ python -m unittest tests.test_skeleton_fn -v` → ConfigError 用例全绿（报错含体 id）。
+- [x] 1.5 `$ python -c "import config.graph as g; print(g._body_dict.__module__)"` → `config.graph`（**`_body_dict` 在 `config/graph.py:2722`，不是 run.py 方法**，R3-B3.1）；断言由 tests.test_skeleton_fn 覆盖（_body_dict 暴露六项）。
 
 ## Task 2｜M1–M11
 - [ ] 2.1-2.5/2.7/2.8 十一键表：`$ python -m unittest tests.test_modules_runtime -v` → 全绿；单项抽查：observe 关→`sys.metrics` 中 `source==<body_id>` 条目 **0**；observe 开→该计数 >0。

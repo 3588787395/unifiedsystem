@@ -194,11 +194,15 @@ class TestMirrorAndLint44(unittest.TestCase):
         compiled = compile_graph(dsl)
         self.assertEqual({"observe": True}, _body_dict(_body(compiled, "src"))["modules"])
 
-    def test_body_dict_modules_empty_without_declaration(self):
+    def test_body_dict_modules_default_all_on_without_declaration(self):
+        """v3-6 P0-4 后未声明 modules 的体骨架缺省全开（spec.md:98 modules={k:True}）。"""
         from config.graph import _body_dict
 
         compiled = compile_graph(_base_dsl())
-        self.assertEqual({}, _body_dict(_body(compiled, "sink"))["modules"])
+        self.assertEqual(
+            {key: True for key in MODULE_KEYS},
+            _body_dict(_body(compiled, "sink"))["modules"],
+        )
 
     def _hits(self, dsl):
         report = lint_graph(compile_graph(dsl), dsl)
