@@ -295,9 +295,19 @@ class M7ObserveTests(unittest.TestCase):
         src = system.engine.body_table["src"]
         self.assertNotIn("sys.metrics", src.produce, "M7=off 不接线 sys.metrics")
         self.assertNotIn("Mtr", getattr(src, "out_kinds", None) or [])
+        self.assertNotEqual("_observe", src.fn.__name__, "M7=off 编译期不包装")
+        # 任务 6（R1）：引擎级指标（source="engine"）恒发布，sys.metrics 流推送
+        # 计数不再为 0；M7=off 的体级可观测量改为——直调 fn 不产 Mtr 事件。
+        state, outs = src.fn({"processed": 0}, [])
+        self.assertEqual(
+            [], [event for event in outs if event.kind == "Mtr"],
+            "M7=off sys.metrics 中 source==src 的条目计 0",
+        )
         system.pump()
-        self.assertEqual(0, system.bus.stream("sys.metrics").stats()["pushed"],
-                         "M7=off sys.metrics 中 source==src 的条目计 0")
+        self.assertNotIn(
+            "src", system.monitor_body.state.get("bodies") or {},
+            "M7=off 聚合体体级槽无 src 条目",
+        )
 
     def test_observe_on_emits_metric_with_source(self):
         dsl = _base_dsl()

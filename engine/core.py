@@ -36,11 +36,14 @@ class Engine:
         snapshot_every: int = 1,
         clock=None,
         timer=None,
+        metrics_stream=None,
     ):
         self.bus = bus
         self.store = store
         self.trace_sink = trace_sink
         self.snapshot_every = max(1, int(snapshot_every))
+        self.metrics_stream = metrics_stream
+        self._digest_cache = None
 
         self.iteration = 0
         self.graph_version = "v1"
@@ -162,7 +165,70 @@ class Engine:
             "graph_version": self.graph_version,
         }
         self._trace_frame(frame)
+        self._publish_metrics(frame)
+        self._flush_metrics()
         return frame
+
+    def _publish_metrics(self, frame: dict) -> None:
+        """R1 单一数据通道：另向内部指标流发布自身计数（不读业务字段）。
+
+        引擎级 MetricEvent（kind=Mtr）每轮一条：§1.2 十字段 + 本帧五字段；
+        watermarks 先行剔除内部指标流自身；digest 按 snapshot_every 节流缓存。
+        """
+        if not self.metrics_stream:
+            return
+        if self._digest_cache is None or self.iteration % self.snapshot_every == 0:
+            self._digest_cache = self.store.digest()
+        payload = {
+            "source": "engine",
+            "iteration": self.iteration,
+            "graph_version": self.graph_version,
+            "now": self.clock.now(),
+            "backpressure": self.bus.backpressure_total(),
+            "watermarks": [
+                stats
+                for stats in self.bus.watermarks()
+                if stats.get("stream") != self.metrics_stream
+            ],
+            "store_bytes": self.store.total_bytes(),
+            "digest": self._digest_cache,
+            "timer_entries": len(self.timer.entries()),
+            "stream_pushed": {
+                name: self.bus.stream(name).stats()["pushed"]
+                for name in self.bus.streams()
+            },
+            "events_in": frame["events_in"],
+            "deliveries": frame["deliveries"],
+            "fn_ms": frame["fn_ms"],
+            "snapshot_bytes": frame["snapshot_bytes"],
+            "timer_fired": frame["timer_fired"],
+        }
+        self.bus.push(
+            self.metrics_stream, new_event("Evt", "Mtr", "engine", payload)
+        )
+
+    def _flush_metrics(self) -> None:
+        """R1 尾排：内部指标流当帧排空投递（订阅体零在队残留）。
+
+        指标事件（引擎级 + 接线包装直推）发布后立即投递给订阅体：
+        MonitorBody 载荷与总线水位在帧边界一致，telemetry 的 queue_level
+        恒等于总线实际在队深度；业务流「产出下个迭代才投递」语义不变。
+        """
+        if not self.metrics_stream:
+            return
+        try:
+            queue = self.bus.stream(self.metrics_stream)
+        except KeyError:
+            return
+        # XProcBus 回环流：push 落链路不入本地队（_push_loop），需先泵入再排空
+        # （与 XProcBus.next_batch 的先 pump 后 drain 同构）；EventBus 无泵，
+        # getattr 探测为空操作。
+        pump = getattr(queue, "pump", None)
+        if callable(pump):
+            pump()
+        events = queue.drain()
+        if events:
+            self._deliver({self.metrics_stream: events})
 
     def _tick(self) -> int:
         """定时触发阶段：只发 TimerEvent，不调用任何统一体、不等待处理结果。"""

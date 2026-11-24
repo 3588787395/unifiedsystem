@@ -40,7 +40,7 @@ from pathlib import Path
 
 from bodies.business import RiskDrawdownBody
 from config.business_graph import BUSINESS_DSL
-from config.graph import compile_graph
+from config.graph import INTERNAL_STREAMS, compile_graph
 from config.linter import lint_graph
 from config.patterns import build_category
 from engine.bus import (
@@ -770,8 +770,11 @@ class IClassTemplateTests(unittest.TestCase):
         self.assertEqual(report["summary"]["rules"], 33)  # v4.0 规则 4.4 追加
         self.assertEqual([item["rule"] for item in report["issues"]], ["L7"])
         compiled = compile_graph(dsl)
+        # 任务 6（R1）：compile_graph 尾部为未声明 DSL 缺省补注册内部指标流
+        # （sys.metrics），编译流集剔除内部流后与模板声明一致。
         self.assertEqual(
-            {spec.name for spec in compiled.streams}, {"i.in", "i.cross", "i.out"}
+            {spec.name for spec in compiled.streams if spec.name not in INTERNAL_STREAMS},
+            {"i.in", "i.cross", "i.out"},
         )
         bus = EventBus()
         for spec in compiled.streams:

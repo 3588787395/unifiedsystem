@@ -177,6 +177,9 @@ CONTROL_STREAM = "sys.control"
 CONTROL_KIND = "sys.control"
 CONTROL_ACTIONS = ("enable", "disable", "hot_update")
 VIEW_KIND = "view.changed"
+# 装配侧内部指标流（任务 6 R1 单一数据通道）：遥测/回测/图视图输出全链路剔除，
+# 业务图无需声明即可由引擎发布引擎级 MetricEvent。
+INTERNAL_STREAMS = frozenset({METRICS_STREAM})
 
 
 def _module_flag(name: str, body_id: str, raw) -> bool:
@@ -3046,6 +3049,21 @@ def compile_graph(dsl, expand=False, eliminate_pure=False) -> CompiledGraph:
     for node in dsl.get("bodies") or []:
         if isinstance(node, dict) and isinstance(node.get("ports"), dict):
             port_decls[str(node.get("id"))] = copy.deepcopy(node["ports"])
+    # 任务 6（R1 单一数据通道）：内部指标流缺省注册（仅补流，不改任何体）。
+    # 必须置于体构建与 _wire_platform_modules 门控之后——注册早于门控会让
+    # M7 observe 平台开关把所有体包上指标产出（体级洪泛、纯组织容器产出新
+    # kind 触发 L2、跨分区校验把 sys.metrics 误判为跨分区流）。DSL 显式声明
+    # sys.metrics 的图此处为幂等 no-op；未声明的图由 System._mount 挂载
+    # MonitorBody/ReplayBody 后经 Engine(metrics_stream=) 使用本流。
+    if METRICS_STREAM not in stream_map:
+        metrics_spec = StreamSpec(
+            METRICS_STREAM,
+            schema=frozenset({METRICS_KIND}),
+            buffer=BUFFER_LATEST,
+            capacity=64,
+        )
+        streams.append(metrics_spec)
+        stream_map[metrics_spec.name] = metrics_spec
     return CompiledGraph(
         version=version,
         streams=streams,
@@ -3111,7 +3129,10 @@ def _body_dict(body, state=None) -> dict:
 
 
 def dsl_to_dict(compiled: CompiledGraph) -> dict:
-    """给 API 用的图描述：流六元组、体树、dispatch 与容器标注。"""
+    """给 API 用的图描述：流六元组、体树、dispatch 与容器标注。
+
+    任务 6（6.10）：内部指标流是装配侧通道，不进任何编译期视图输出。
+    """
     streams = [
         {
             "name": spec.name,
@@ -3123,6 +3144,7 @@ def dsl_to_dict(compiled: CompiledGraph) -> dict:
             "capacity": spec.capacity,
         }
         for spec in compiled.streams
+        if spec.name not in INTERNAL_STREAMS
     ]
     return {
         "version": compiled.version,

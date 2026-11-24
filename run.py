@@ -21,6 +21,8 @@ from backtest.runner import (
     run_backtest,
 )
 from bodies.business import load_bar_file
+from bodies.monitor import MonitorBody
+from bodies.replay import ReplayBody
 from config.real_graph import (
     DEFAULT_END,
     DEFAULT_START,
@@ -48,6 +50,8 @@ from config.graph import (
     CONTROL_ACTIONS,
     CONTROL_KIND,
     CONTROL_STREAM,
+    INTERNAL_STREAMS,
+    METRICS_STREAM,
     compile_graph,
     container_to_dict,
     dsl_to_dict,
@@ -87,6 +91,12 @@ CLOCK_KIND = "clock.tick"
 CLOCK_INTERVAL = 1.2
 CLOCK_SPAN = 120.0
 REPLAY_MAX_DAYS = 400
+# 任务 6 复核修复（2026-11-24）：replay 为数据管线体（spec.md:120），数据域体
+# 不带 sys. 平台前缀——/api/graph.bodies 须含 id=='replay'（checklist 6.3 探针）。
+# 甲板卡片排除随之弃 sys. 前缀过滤、改显式装配基础设施名单：卡片集合＝编译期
+# 体∪守卫包装体（spec §1.4 row 8），sys.monitor/replay/sys.timer.control 不产
+# 生卡片，甲板集合不变。
+DECK_INFRA_IDS = frozenset({"sys.timer.control", "sys.monitor", "replay"})
 SNAPSHOT_DIR = os.path.join(ROOT, "artifacts", "snapshots")
 
 MIME = {
@@ -312,9 +322,6 @@ class System:
         self._cursor = 0
         self._counter = 0
         self._switch_seq = 0
-        # v3-6 P0-3 M11：Control 事件计数（过渡期 System 侧计数器，Task 6 迁往
-        # MonitorBody 的 control_events 槽）。放 __init__ 不放 _mount：跨重挂累计。
-        self._control_events = 0
         self.refactors: list[dict] = []
         self.latest_error = ""
         self.last_backtest: dict = {}
@@ -331,7 +338,6 @@ class System:
         self.clock = clock if clock is not None else LiveClock()
         self.advance_step = advance_step
         self.trace = TraceRecorder()
-        self.replay_days: list[dict] = []
         # 任务 17 缺口 12（③ N4）：热点路径分配计数环形缓冲——随重挂清零，与 trace 同生命周期
         self.hot_allocs: deque = deque(maxlen=200)
         # 任务 17 缺口 3（③ F1-F3/② VU-14/15/16）：formulas.* 调用采样器——随重挂清零（门控标志 fn_trace_enabled 不随重挂变）
@@ -343,9 +349,6 @@ class System:
         # 事件记录为原位更新（delivered→processed 同 id 改写，trace.events 水位不增）——
         # 归因只能按「首见 id」集合，不按位置切片；上限防泄漏，超限清空（保守退化一次）
         self._slot_ev_seen: set[str] = set()
-        self._replay_day = None
-        self._replay_seq = 0
-        self._replay_stream_names: list[str] = []
         self.expand_pref = False
         self.compiled = compile_graph(
             self.dsl, expand=self.expand_pref, eliminate_pure=True
@@ -364,13 +367,39 @@ class System:
         self.timer_client = TimerClient()
         control = TimerControlBody(self.timer_client)
         self.control_body = control
+        # 任务 6（R1 单一数据通道，6.9②）：装配侧基础设施体——遥测聚合（sys.monitor）
+        # 与回放归档（replay），均订阅内部指标流 sys.metrics，不参与守卫包装。
+        # control_events 计数跨重挂累计：新聚合体承接旧体计数槽（原 System 侧
+        # 过渡字段的既有行为，Task 2 2.6 迁移核销后由 sys.monitor 独立持有）。
+        _prev_monitor = getattr(self, "monitor_body", None)
+        self.monitor_body = MonitorBody(METRICS_STREAM)
+        if _prev_monitor is not None:
+            self.monitor_body.state["control_events"] = int(
+                _prev_monitor.state.get("control_events", 0) or 0
+            )
+        self.replay_body = ReplayBody(METRICS_STREAM, max_days=REPLAY_MAX_DAYS)
+        mounted = bodies + [control, self.monitor_body, self.replay_body]
+        # 6.9②：metrics_stream 按「装配体是否订阅 sys.metrics」计算——MonitorBody/
+        # ReplayBody 恒订阅，System 装配恒得 "sys.metrics"；裸引擎装配（未挂聚合体）
+        # 为 None，引擎发布被唯一抑制点拦下（tests/test_metrics_stream_absent.py A/B）。
+        metrics_stream = (
+            METRICS_STREAM
+            if any(METRICS_STREAM in body.subscribe for body in mounted)
+            else None
+        )
         self.engine = Engine(
-            bodies + [control],
+            mounted,
             self.bus,
             self.store,
             trace_sink=self.trace,
             clock=self.clock,
+            metrics_stream=metrics_stream,
         )
+        # 任务 6（6.3#8）：装配体表 = 编译期体 ∪ 守卫包装体 ∪ 基础设施体——
+        # 端点/视图统一数据源（等价引擎运行体表，读取不经引擎内部）。
+        self._assembly_bodies = mounted
+        # 任务 6（6.3#3/#6/#7）：业务体指标旁路装配（fn 包装直推，体零改动）。
+        self._wire_business_metrics()
         self.timer = self.engine.timer
         self.timer_client.bind(self.timer)
         # 任务 17 缺口 5：登记统一体 fn 帧（engine.body_table 含守卫包装体；复合子体递归）
@@ -380,6 +409,40 @@ class System:
             span = max(span, 12.0 * 400.0)
         self._clock_span = span
         self.register_timers()
+
+    # ---- 任务 6（R1 单一数据通道）：通道化读取 ----
+    @property
+    def replay_days(self) -> list[dict]:
+        """回放日归档：由 replay 体持有（原 System.replay_days 迁至通道）。"""
+        body = getattr(self, "replay_body", None)
+        if body is None:
+            return []
+        days = body.state.get("days") or []
+        return list(days)
+
+    def _engine_metrics(self) -> dict:
+        """最近一次引擎级 MetricEvent 载荷（MonitorBody 聚合槽；未发布为空）。"""
+        body = getattr(self, "monitor_body", None)
+        if body is None:
+            return {}
+        return body.state.get("engine") or {}
+
+    def _wire_business_metrics(self) -> None:
+        """任务 6（6.3#3/#6/#7）：业务体指标旁路装配——fn 包装直推内部指标流。
+
+        路由法（_route_output）要求体 out-kind 命中 produce 流，工厂级 produce
+        扩展又被 M7 门测冻结（test_m7 钉死 data.market_source.produce）且 DSL 声明
+        受 test_m8 out_kinds 钉死；故装配侧包 fn：行情源每轮发 SourceProgressEvent
+        （index/date/exhausted 进度）与 SourceSummaryEvent（stats+meta 四字段摘要），
+        绩效体每轮发绩效摘要 MetricEvent。kind=Mtr 与引擎级指标同流，source/metric
+        字段区分；bus.push 直推不经路由、不入 trace。包装在守卫之外层：守卫抑制帧
+        仍发进度（与原 _archive_replay 读 state 的帧语义一致）。
+        """
+        for body in self._assembly_bodies:
+            if body.id == "data.market_source":
+                _wire_source_metrics(self.bus, body, METRICS_STREAM)
+            elif body.id == "metrics.performance":
+                _wire_perf_metrics(self.bus, body, METRICS_STREAM)
 
     def switch_dsl(self, name: str, params: dict | None = None) -> dict:
         """运行时切换工作图：business / demo / real / csv，并重建引擎（只换装配）。"""
@@ -674,8 +737,9 @@ class System:
         非法动作 ValueError（调用方按 400 惯例降级）。sys.control 未声明时
         懒注册（Latest 缓冲 + Command 语义 + 容量 64）——默认 DSL 未声明该流
         也能投递：引擎 _deliver 用 subscription_table.get(stream, []) 取订阅
-        者，无订阅者时事件被排空，不报错。过渡期 System 侧 _control_events
-        计数（Task 6 迁 MonitorBody）。
+        者，无订阅者时事件被排空，不报错。计数（Task 2 2.6 延期项核销）：经
+        MonitorBody.record_control 持锁同步记入 sys.monitor 状态槽——控制
+        事件在引擎外产生，不经 sys.metrics 通道，故不随 _apply 记账。
         """
         action = str(action or "")
         if action not in CONTROL_ACTIONS:
@@ -684,7 +748,9 @@ class System:
                 % (action, ", ".join(CONTROL_ACTIONS))
             )
         with self.lock:
-            if CONTROL_STREAM not in self.bus.streams():
+            # 任务 6（偏差#5）：懒注册改容错式——bus.streams() 属引擎内部读取，
+            # try/except ValueError（流已存在）等价且免读；首投注册、后续幂等。
+            try:
                 self.bus.add_stream(
                     StreamSpec(
                         CONTROL_STREAM,
@@ -694,6 +760,8 @@ class System:
                         capacity=64,
                     )
                 )
+            except ValueError:
+                pass
             event = new_event(
                 "Ctrl",
                 CONTROL_KIND,
@@ -708,10 +776,10 @@ class System:
                 ts=time.time(),
             )
             self.engine.submit(CONTROL_STREAM, event)
-            self._control_events += 1
+            control_events = self.monitor_body.record_control()
             return {
                 "ok": True,
-                "control_events": int(self._control_events),
+                "control_events": int(control_events),
                 "stream": CONTROL_STREAM,
                 "kind": CONTROL_KIND,
                 "event_id": event.id,
@@ -750,7 +818,8 @@ class System:
         if self.xproc is not None and self.xproc.active:
             iteration = int(self.xproc.telemetry().get("iteration") or 0)
         else:
-            iteration = self.engine.iteration
+            # 任务 6（R1）：iteration 取内部指标流聚合槽（原 self.engine.iteration）。
+            iteration = int(self._engine_metrics().get("iteration") or 0)
         return {
             "ok": True,
             "paused": self.paused,
@@ -823,7 +892,8 @@ class System:
             self.hot_allocs.append({"iteration": int(frame.get("iteration", 0)), "alloc": int(frame["alloc"])})
             if track:
                 self._track_slots(frame, prim_prev, ev_base, tm_base)
-            self._archive_replay(frame)
+            # 任务 6（R1）：回放归档已迁 replay 体（订阅 sys.metrics 承接），
+            # 此处不再调 _archive_replay；帧遥测经引擎级 MetricEvent 通道送达。
             return frame
 
     def step(self) -> dict:
@@ -1109,9 +1179,11 @@ class System:
                         "lag": lag,
                     }
                 )
-            # (b) 池生命周期转换延迟
+            # (b) 池生命周期转换延迟（任务 6 6.3#10：迭代装配体表——池体
+            #     recent_transitions 为体侧台账，装配集与运行体表等价）
             pool_rows = []
-            for body_id, body in self.engine.body_table.items():
+            for body in self._assembly_bodies:
+                body_id = body.id
                 if not hasattr(body, "recent_transitions"):
                     continue
                 graces = {
@@ -1308,8 +1380,10 @@ class System:
     def _persist_skip_ids(self) -> set:
         """M10（v3-6 P0-3）：persist=off 剔除集——关闭体（含其复合子树分片）不落盘。
 
-        递归走引擎 body_table（复合子树经 body.children）；modules.persist 显式
-        False 才剔除，未声明（缺省开）与 TimerControlBody（无 modules 属性）照常落盘。
+        递归走装配体表 _assembly_bodies（复合子树经 body.children）；modules.persist
+        显式 False 才剔除，未声明（缺省开）与 TimerControlBody（无 modules 属性）
+        照常落盘。任务 6（6.5 禁读集）：读取不经引擎内部——装配体表与引擎运行
+        体表等价（同集同序），持久化语义不变。
         """
         skip: set = set()
 
@@ -1328,7 +1402,7 @@ class System:
             for child in getattr(body, "children", None) or []:
                 _visit(child)
 
-        for body in self.engine.body_table.values():
+        for body in self._assembly_bodies:
             _visit(body)
         skip.discard("")
         return skip
@@ -1476,91 +1550,9 @@ class System:
                 "not_in_snapshot": not_in_snapshot,
             }
 
-    def _monitor_metrics(self) -> dict:
-        """S22 四指标：队列水位/定时器堆规模/递归深度/快照树规模（只读既有通道）。"""
-        queue_level = 0
-        for stats in self.bus.watermarks():
-            queue_level += int(stats.get("depth", 0))
-
-        def _body_depth(body) -> int:
-            children = getattr(body, "children", None) or []
-            if not children:
-                return 1
-            return 1 + max(_body_depth(child) for child in children)
-
-        depth = 0
-        for body in self.engine.body_table.values():
-            depth = max(depth, _body_depth(body))
-        heap = self.timer.snapshot_now()
-        return {
-            "queue_level": int(queue_level),
-            "timer_heap": int(heap.get("heap_size", 0)),
-            "recursion_depth": int(depth),
-            "snapshot_tree": len(self.store.ids()),
-            "snapshot_bytes": int(self.store.total_bytes()),
-        }
-
-    # ---- 回放归档：按交易日下采样 + 日内逐帧计数（只读遥测，不复制引擎状态） ----
-    def _archive_replay(self, frame: dict) -> None:
-        """每帧归档一条精简遥测；跨日时另起一日，供回放覆盖全程。"""
-        source = self.engine.body_table.get("data.market_source")
-        if source is None:
-            return
-        index = int(getattr(source, "state", {}).get("index", 0) or 0)
-        if index <= 0 or bool(getattr(source, "state", {}).get("exhausted")):
-            return
-        aggs = self._replay_frame_aggs()
-        if self._replay_day is None or self._replay_day["index"] != index:
-            self._replay_day = {
-                "index": index,
-                "date": self._replay_day_date(source, index),
-                "start_iter": int(frame.get("iteration", 0)),
-                "end_iter": int(frame.get("iteration", 0)),
-                "frames": [],
-            }
-            self.replay_days.append(self._replay_day)
-            if len(self.replay_days) > REPLAY_MAX_DAYS:
-                self.replay_days.pop(0)
-        day = self._replay_day
-        day["end_iter"] = int(frame.get("iteration", 0))
-        item = {
-            key: frame.get(key)
-            for key in ("iteration", "events_in", "deliveries", "fn_ms",
-                        "snapshot_bytes", "backpressure", "timer_fired",
-                        "graph_version")
-        }
-        item["ts"] = time.time()
-        item.update(aggs)
-        day["frames"].append(item)
-
-    def _replay_frame_aggs(self) -> dict:
-        """把本轮新产生的事件压成流计数数组（名字只在 payload 里出现一次）。"""
-        counts: dict[str, int] = {}
-        last = self._replay_seq
-        for record in list(self.trace.events):
-            seq = int(record.get("seq", -1))
-            if seq < self._replay_seq:
-                continue
-            stream = str(record.get("stream") or record.get("kind") or "—")
-            counts[stream] = counts.get(stream, 0) + 1
-            last = max(last, seq)
-        self._replay_seq = last + 1
-        names = self._replay_stream_names
-        for name in counts:
-            if name not in names:
-                names.append(name)
-                for day in self.replay_days:
-                    for frame in day["frames"]:
-                        frame["streams"].append(0)
-        return {"streams": [counts.get(name, 0) for name in names]}
-
-    @staticmethod
-    def _replay_day_date(source, index: int) -> str:
-        """从行情源的日分组取该日日期；合成行情无日期时留空。"""
-        groups = getattr(source, "csv_groups", None) or []
-        if 1 <= index <= len(groups) and groups[index - 1]:
-            return str(groups[index - 1][0].get("date") or "")
-        return ""
+    # ---- 任务 6（R1 单一数据通道）：原 _monitor_metrics/_archive_replay/
+    # _replay_frame_aggs/_replay_day_date 已删除——四指标与回放归档分别由
+    # telemetry（聚合 sys.monitor 槽）与 replay 体（订阅 sys.metrics）承接。----
 
     def _metrics_snapshot(self) -> dict:
         """绩效摘要（去掉逐点曲线，避免按日归档体积膨胀）。"""
@@ -1591,9 +1583,11 @@ class System:
                 "mode": "day_downsample",
                 "total_days": len(days),
                 "days": days,
-                "stream_names": list(self._replay_stream_names),
+                "stream_names": list(self.replay_body.state.get("stream_names") or []),
                 "metrics": self._metrics_snapshot(),
-                "digest": self.store.digest(),
+                # 任务 6（R1，6.3#11）：digest 取内部指标流聚合槽（spec §1.2
+                # digest=最近一次快照摘要；原 self.store.digest() 直读内部）。
+                "digest": self._engine_metrics().get("digest"),
                 "data_source": self.data_source(),
             }
             if day_index is None:
@@ -1625,10 +1619,22 @@ class System:
 
     # ---- 只读视图 ----
     def _stream_views(self) -> list[dict]:
-        """流的六元组声明 + 运行时水位/深度/背压。"""
+        """流的六元组声明 + 运行时水位/深度/背压。
+
+        任务 6（6.3#4）：声明读编译期（compiled.streams，剔除内部指标流）；
+        运行时表读 MonitorBody 流表（引擎级 MetricEvent.watermarks——
+        StreamQueue.stats() 十键，引擎发布侧已剔除 sys.metrics 自身）。
+        """
+        payload = self._engine_metrics()
+        runtime = {
+            str(stats.get("stream")): dict(stats)
+            for stats in payload.get("watermarks") or []
+        }
         rows = []
         for spec in self.compiled.streams:
-            item = dict(self.bus.stream(spec.name).stats())
+            if spec.name in INTERNAL_STREAMS:
+                continue
+            item = dict(runtime.get(spec.name) or {})
             item["name"] = spec.name
             item["schema"] = sorted(spec.schema)
             item["key"] = spec.key
@@ -1686,11 +1692,16 @@ class System:
             ),
             None,
         )
+        # 任务 6（6.3#5）：产出流背压读 MonitorBody 流表（引擎级 MetricEvent
+        # .watermarks——引擎发布侧已剔除 sys.metrics；原 bus.stream().stats() 直读）。
+        watermark = {
+            str(stats.get("stream")): stats
+            for stats in self._engine_metrics().get("watermarks") or []
+        }
         backpressure = []
         for name in body.produce:
-            try:
-                stats = self.bus.stream(name).stats()
-            except KeyError:
+            stats = watermark.get(name)
+            if stats is None:
                 continue
             backpressure.append({"stream": name, "backpressure": int(stats["backpressure"])})
         return {
@@ -1794,14 +1805,17 @@ class System:
             entries = {item["body"]: item for item in self.timer.entries()}
             # 任务 17 缺口 6：收段分类一次性构建（体×kind/subject），供五段视图复用
             classify = self._receive_classify(snap["events"])
+            # 任务 6（6.3#8）：运行体表改读装配体表（编译期体∪守卫包装体∪基础
+            # 设施体）——与引擎运行体表等价，不经引擎内部；基础设施体入 bodies
+            # 列表（/api/graph.bodies 含 sys.monitor/replay/sys.timer.control）。
             bodies = [
                 self._body_view(
                     body,
-                    calls.get(body_id, []),
-                    entries.get(body_id),
-                    classify.get(body_id),
+                    calls.get(body.id, []),
+                    entries.get(body.id),
+                    classify.get(body.id),
                 )
-                for body_id, body in self.engine.body_table.items()
+                for body in self._assembly_bodies
             ]
             active = {item["id"]: item for item in bodies}
 
@@ -1809,8 +1823,11 @@ class System:
             # 设计器应用/模板切换后甲板即时跟随。目录内体沿用目录元数据（业务
             # 甲板序/内容字节级不变）；目录外体（设计器自定义体等）按 TYPE_META
             # 域·角色派生卡片（域不落 11 列时按 id 前缀开列）；未挂载目录卡不再
-            # 以未激活占位出现——甲板只镜像真实运行的统一体；sys 定时控制体不展。
-            mounted = set(self.engine.body_table)
+            # 以未激活占位出现——甲板只镜像真实运行的统一体；装配基础设施体不
+            # 展（sys.timer.control/sys.monitor/replay——原仅排除定时控制体，
+            # 装配体表新增聚合/回放体后按 DECK_INFRA_IDS 显式排除，卡片集合不
+            # 变；replay 改数据域 id 后弃 sys. 前缀过滤）。
+            mounted = {body.id for body in self._assembly_bodies}
             catalog_by_id = {card["id"]: card for card in CARDS}
             column_keys = {col["key"] for col in COLUMNS}
             used_columns = []
@@ -1852,8 +1869,12 @@ class System:
                 for card in CARDS
                 if card["id"] in mounted
             ]
-            for body_id, body in self.engine.body_table.items():
-                if body_id in catalog_by_id or body_id == "sys.timer.control":
+            for body in self._assembly_bodies:
+                body_id = body.id
+                # 任务 6（6.3#8）：卡片集合＝编译期体∪守卫包装体（排除装配基础
+                # 设施体）——sys.monitor/replay 不产生卡片，甲板集合不变；replay
+                # 改数据域 id 后弃前缀过滤，按 DECK_INFRA_IDS 显式排除。
+                if body_id in catalog_by_id or body_id in DECK_INFRA_IDS:
                     continue
                 runtime = active[body_id]
                 meta = TYPE_META.get(runtime["type"], {})
@@ -1889,7 +1910,9 @@ class System:
                     columns.append({"key": key, "title": key})
                     known_columns.add(key)
             return {
-                "graph_version": self.engine.graph_version,
+                # 任务 6（6.3#8）：graph_version 取内部指标流聚合槽（聚合滞后一帧；
+                # 首帧前回退 "v1"——引擎初始版本号，避免空载期 None）。
+                "graph_version": self._engine_metrics().get("graph_version") or "v1",
                 "columns": columns,
                 "cards": cards,
                 "bodies": bodies,
@@ -1932,7 +1955,12 @@ class System:
         }
 
     def telemetry(self) -> dict:
-        """遥测数据：追踪旁路快照 + 引擎、总线、路由与实体状态。"""
+        """遥测数据（任务 6 R1 单一数据通道）：追踪旁路 + 指标流聚合 + 装配体表。
+
+        引擎级计数（迭代/图版本/存储摘要/水位/背压/时间基准）改读 sys.monitor
+        聚合的引擎级 MetricEvent 载荷（最多滞后一帧）；路由/实体/池/审计迭代
+        装配体表；事件环与订阅表过滤内部指标流（R1：遥测输出不见 sys.metrics）。
+        """
         with self.lock:
             data = self.trace.snapshot()
             # 任务 17 缺口 12（③ N4）：把热点路径分配计数叠加进帧快照（trace 本体无此键，引擎零改动）
@@ -1941,7 +1969,34 @@ class System:
                 alloc = hot_alloc.get(int(frame.get("iteration", -1)))
                 if alloc is not None:
                     frame["alloc"] = alloc
-            timers = self.timer.snapshot_now()
+            # 任务 6（R1）：事件环过滤内部指标流记录；订阅表剔除内部流键
+            # （sys.metrics → [sys.monitor, replay] 不外泄）。
+            data["events"] = [
+                record
+                for record in data.get("events", [])
+                if record.get("stream") not in INTERNAL_STREAMS
+            ]
+            data["subscriptions"] = {
+                name: list(sinks)
+                for name, sinks in (data.get("subscriptions") or {}).items()
+                if name not in INTERNAL_STREAMS
+            }
+            # 任务 6（R1）：引擎级载荷——十键 MetricEvent（§1.2）聚合槽。
+            payload = self._engine_metrics()
+            # 定时器视图重建：now/heap_size 取引擎载荷；entries/log 读定时器与
+            # trace 台账（timer.entries/timer_log 非 6.5 禁读项）。
+            timers = {
+                # 任务 6（R1）：now 走引擎载荷；未泵载荷为空时回退时钟，
+                # 保证 float 类型不缺省（runtime/partition 合并遥测强转）。
+                "now": (
+                    payload.get("now")
+                    if payload.get("now") is not None
+                    else self.clock.now()
+                ),
+                "entries": self.timer.entries(),
+                "heap_size": int(payload.get("timer_entries") or 0),
+                "log": list(self.trace.timer_log()),
+            }
             routes = []
             recent = []
             entity_stores = {}
@@ -1949,7 +2004,8 @@ class System:
             audit_records = []
             audit_blocked = 0
             audit_alerts = 0
-            for body_id, body in self.engine.body_table.items():
+            for body in self._assembly_bodies:
+                body_id = body.id
                 if isinstance(body, CompositeBody):
                     routes.extend(body.routes())
                     recent.extend(body.recent_routes())
@@ -1972,24 +2028,80 @@ class System:
                     str(record.get("event_id", "")),
                 )
             )
+            # 任务 6（S22 四指标并入遥测，原 _monitor_metrics 删除）：
+            # 队列水位＝引擎水位流表深度和；定时器堆＝载荷 timer_entries
+            # （有效注册数口径——原 snapshot_now().heap_size 为裸堆长，仅
+            # 含未清理的取消项时偏大，常态等价）；递归深度＝装配体表体树深；
+            # 快照树＝装配体表（含复合子体递归）非空快照部件体数——稳定
+            # body-id 部件键 + snapshot_every=1 下与 store.ids() 逐项相等。
+            queue_level = 0
+            for stats in payload.get("watermarks") or []:
+                queue_level += int(stats.get("depth", 0) or 0)
+            # 偏差#19：sys.metrics 不在载荷水位表（MF-R4-6 引擎侧自排除），
+            # 其在队深度由「累计推送 − sys.monitor 已收」推导补齐——Latest-64
+            # 每帧排空、丢弃恒 0，与旧 Σ 全流 bus.watermarks() 口径逐值相等
+            # （tests/test_m6.py MonitorMetricsTests 跨检不 Edit 即绿）。
+            queue_level += max(
+                0,
+                int((payload.get("stream_pushed") or {}).get(METRICS_STREAM) or 0)
+                - int(self.monitor_body.state.get("received") or 0),
+            )
+
+            def _body_depth(body) -> int:
+                children = getattr(body, "children", None) or []
+                if not children:
+                    return 1
+                return 1 + max(_body_depth(child) for child in children)
+
+            def _count_snapshot_parts(body) -> int:
+                count = 0
+                parts = getattr(body, "snapshot_parts", None)
+                if parts:
+                    part_dict = parts(body.state) if callable(parts) else parts
+                    if part_dict:
+                        count += 1
+                for child in getattr(body, "children", None) or []:
+                    count += _count_snapshot_parts(child)
+                return count
+
+            recursion_depth = 0
+            snapshot_tree = 0
+            for body in self._assembly_bodies:
+                recursion_depth = max(recursion_depth, _body_depth(body))
+                snapshot_tree += _count_snapshot_parts(body)
             data.update(
                 {
-                    "iteration": self.engine.iteration,
-                    "graph_version": self.engine.graph_version,
-                    "control_events": int(self._control_events),
+                    "iteration": int(payload.get("iteration") or 0),
+                    "graph_version": payload.get("graph_version") or "v1",
+                    "control_events": int(self.monitor_body.state.get("control_events") or 0),
                     "paused": self.paused,
                     "interval": self.interval,
-                    "backpressure": self.bus.backpressure_total(),
-                    "watermarks": self.bus.watermarks(),
-                    "store_bytes": self.store.total_bytes(),
-                    "digest": self.store.digest(),
-                    "monitor": self._monitor_metrics(),
+                    "backpressure": int(payload.get("backpressure") or 0),
+                    "watermarks": [
+                        dict(stats) for stats in (payload.get("watermarks") or [])
+                    ],
+                    "store_bytes": int(payload.get("store_bytes") or 0),
+                    # 未泵（0 帧遥测）载荷为空时回退空串，保持 str 类型。
+                    "digest": payload.get("digest") or "",
+                    "monitor": {
+                        "queue_level": int(queue_level),
+                        "timer_heap": int(payload.get("timer_entries") or 0),
+                        "recursion_depth": int(recursion_depth),
+                        "snapshot_tree": int(snapshot_tree),
+                        "snapshot_bytes": int(payload.get("store_bytes") or 0),
+                    },
                     "health": self.ledger.summary(),
                     "persist": dict(self.last_persist),
                     "time_source": self.time_source,
-                    "now": timers["now"],
-                    "timer_entries": len(timers["entries"]),
-                    "timer_log": list(timers["log"]),
+                    # 任务 6（R1）：now 走引擎载荷；未泵回退时钟保 float 不缺省
+                    # （runtime/partition._partition_summary 对其强转 float）。
+                    "now": (
+                        payload.get("now")
+                        if payload.get("now") is not None
+                        else self.clock.now()
+                    ),
+                    "timer_entries": int(payload.get("timer_entries") or 0),
+                    "timer_log": list(self.trace.timer_log()),
                     "timers": timers,
                     "routes": routes,
                     "recent_routes": recent[-20:],
@@ -2010,9 +2122,12 @@ class System:
                     },
                     "backtest": {
                         "metrics": self._metrics_stats(),
+                        # 任务 6（R1）：事件计数改读引擎载荷 stream_pushed
+                        # （剔除内部指标流；原 bus.streams()+stats() 直读）。
                         "events": {
-                            name: self.bus.stream(name).stats()["pushed"]
-                            for name in self.bus.streams()
+                            str(name): int(count or 0)
+                            for name, count in (payload.get("stream_pushed") or {}).items()
+                            if name not in INTERNAL_STREAMS
                         },
                     },
                     "strategy": self._strategy_summary(),
@@ -2026,25 +2141,23 @@ class System:
             return data
 
     def data_source(self) -> dict:
-        """行情源只读摘要：来源、区间、标的、Bar 数与回放进度。"""
-        body = self.engine.body_table.get("data.market_source")
-        if body is None or not hasattr(body, "stats"):
-            return {}
-        info = dict(body.stats())
-        meta = dict(getattr(body, "meta", {}) or {})
-        info["label"] = str(meta.get("label") or "")
-        info["tdx_dir"] = str(meta.get("tdx_dir") or "")
-        info["csv_path"] = str(meta.get("csv_path") or "")
-        info["requested_start"] = str(meta.get("requested_start") or "")
-        info["requested_end"] = str(meta.get("requested_end") or "")
-        return info
+        """行情源只读摘要（任务 6 6.3#6：改读 SourceSummaryEvent 聚合槽）。
+
+        载荷 = 行情源 stats ∪ meta 四字段（label/tdx_dir/csv_path/requested_
+        start/requested_end），平铺形状与旧直读 body.stats()+meta 一致；
+        数据由 sys.monitor 聚合，最多滞后一帧。
+        """
+        state = getattr(self, "monitor_body", None)
+        payload = (state.state.get("data_source") if state else None) or {}
+        stats = dict(payload.get("stats") or {})
+        meta = dict(payload.get("meta") or {})
+        return {**stats, **meta}
 
     def _metrics_stats(self) -> dict:
-        """绩效统一体的只读摘要（未装载业务图时为空）。"""
-        body = self.engine.body_table.get("metrics.performance")
-        if body is None or not hasattr(body, "stats"):
-            return {}
-        return body.stats()
+        """绩效摘要（任务 6 6.3#7：MetricEvent{source:"metrics.performance"} 聚合槽）。"""
+        state = getattr(self, "monitor_body", None)
+        payload = (state.state.get("metrics_performance") if state else None) or {}
+        return dict(payload.get("stats") or {})
 
     def _strategy_summary(self) -> dict:
         """当前工作图的策略口径：只读 DSL 参数，不触碰引擎状态。"""
@@ -2090,12 +2203,19 @@ class System:
                 except KeyError:
                     self.bus.add_stream(spec)
             # 2) 规划 state 与定时迁移（控制体在切换时同步保留）
+            # 任务 6（R1）：基础设施体（sys.monitor/replay）随切换全程驻留——
+            # 否则切换后内部指标流失去订阅者，遥测/回放通道断流。
             action = "expand" if expand else "fold"
             before_ids = [body.id for body in self.compiled.bodies]
             before_subs = self._subscription_map(self.compiled.bodies)
+            staged_bodies = target.bodies + [
+                self.control_body,
+                self.monitor_body,
+                self.replay_body,
+            ]
             plan = migrate_switch(
                 self.engine.body_table,
-                target.bodies + [self.control_body],
+                staged_bodies,
                 self.timer.entries(),
                 action,
             )
@@ -2103,7 +2223,7 @@ class System:
             self._switch_seq += 1
             version = "v1-x%d" % self._switch_seq
             self.engine.stage_graph(
-                target.bodies + [self.control_body],
+                staged_bodies,
                 version,
                 seed_states=plan["seed_states"],
             )
@@ -2115,8 +2235,11 @@ class System:
                 self.timer_client.register(
                     reg["body_id"], reg["kind"], reg["interval"], None
                 )
-            # 5) 保存新配置与迁移记录
+            # 5) 保存新配置与迁移记录；任务 6（6.3#8）：装配体表与业务体
+            #    指标旁路随切换重建（新编译体未包装，装配侧补包）。
             self.compiled = target
+            self._assembly_bodies = staged_bodies
+            self._wire_business_metrics()
             self.expand_pref = expand
             self.lint_cache = None
             record = plan["record"]
@@ -2143,6 +2266,99 @@ class System:
                 "subscriptions": record["subscription_migration"]["stream"],
             },
         }
+
+
+def _source_day_date(body, index: int) -> str:
+    """从行情源的日分组取该日日期；合成行情无日期时留空（原 _replay_day_date 逻辑）。"""
+    groups = getattr(body, "csv_groups", None) or []
+    if 1 <= index <= len(groups) and groups[index - 1]:
+        return str(groups[index - 1][0].get("date") or "")
+    return ""
+
+
+def _wire_source_metrics(bus, body, stream: str) -> None:
+    """行情源 fn 包装：每轮直推 SourceProgressEvent + SourceSummaryEvent。
+
+    装配侧包装在守卫之外层（wrap 守卫包装体的 fn）：守卫抑制帧仍发进度——与
+    原 _archive_replay 读 state 的逐帧语义一致。日期取 csv_groups 日分组。
+    """
+    if getattr(body, "_metrics_wired", False):
+        return
+    original = body.fn
+
+    def wrapped(state, events):
+        new_state, outputs = original(state, events)
+        source = new_state if isinstance(new_state, dict) else state
+        index = int(source.get("index", 0) or 0)
+        bus.push(
+            stream,
+            new_event(
+                "Evt",
+                "Mtr",
+                "data.market_source",
+                {
+                    "source": "data.market_source",
+                    "metric": "progress",
+                    "index": index,
+                    "date": _source_day_date(body, index),
+                    "exhausted": bool(source.get("exhausted", False)),
+                },
+            ),
+        )
+        stats = body.stats() if hasattr(body, "stats") else {}
+        meta = dict(getattr(body, "meta", {}) or {})
+        bus.push(
+            stream,
+            new_event(
+                "Evt",
+                "Mtr",
+                "data.market_source",
+                {
+                    "source": "data.market_source",
+                    "metric": "summary",
+                    "stats": dict(stats),
+                    "meta": {
+                        "label": str(meta.get("label") or ""),
+                        "tdx_dir": str(meta.get("tdx_dir") or ""),
+                        "csv_path": str(meta.get("csv_path") or ""),
+                        "requested_start": str(meta.get("requested_start") or ""),
+                        "requested_end": str(meta.get("requested_end") or ""),
+                    },
+                },
+            ),
+        )
+        return (new_state, outputs)
+
+    body.fn = wrapped
+    body._metrics_wired = True
+
+
+def _wire_perf_metrics(bus, body, stream: str) -> None:
+    """绩效体 fn 包装：每轮直推绩效摘要 MetricEvent（source=metrics.performance）。"""
+    if getattr(body, "_metrics_wired", False):
+        return
+    original = body.fn
+
+    def wrapped(state, events):
+        new_state, outputs = original(state, events)
+        stats = body.stats() if hasattr(body, "stats") else {}
+        bus.push(
+            stream,
+            new_event(
+                "Evt",
+                "Mtr",
+                "metrics.performance",
+                {
+                    "source": "metrics.performance",
+                    "metric": "summary",
+                    "stats": dict(stats),
+                },
+            ),
+        )
+        return (new_state, outputs)
+
+    body.fn = wrapped
+    body._metrics_wired = True
 
 
 def worker(system: System, stop_event: threading.Event) -> None:
@@ -2277,10 +2493,18 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             subject = payload.get("subject")
             n = int(payload.get("n", 0))
             accepted = system.inject(subject=subject, n=n)
-            try:
-                depth = system.bus.stream("demo.in").stats()["depth"]
-            except KeyError:
-                depth = 0
+            # 任务 6（6.3#12 MF-R3-2）：流 stats 改读 sys.monitor 聚合的引擎
+            # 水位流表（原 bus.stream("demo.in").stats() 直读总线内部；深度
+            # 最多滞后一帧——R1 通道化读取的既定口径）。
+            watermark = next(
+                (
+                    stats
+                    for stats in system._engine_metrics().get("watermarks") or []
+                    if stats.get("stream") == "demo.in"
+                ),
+                None,
+            )
+            depth = int(watermark["depth"]) if watermark else 0
             self._json(
                 200,
                 {

@@ -57,7 +57,12 @@ from config.designer import (
     timer_kinds,
     validate_design,
 )
-from config.graph import TYPE_FACTORIES, ConfigError, compile_graph
+from config.graph import (
+    INTERNAL_STREAMS,
+    TYPE_FACTORIES,
+    ConfigError,
+    compile_graph,
+)
 from config.ports import FAMILIES, FAMILY_GROUPS
 from config.yaml_codec import dsl_to_yaml, yaml_to_dsl
 from engine.envelope import new_event
@@ -1004,7 +1009,16 @@ class CompileViewTests(unittest.TestCase):
         )
         compiled = compile_graph(DEMO_DSL)
         self.assertEqual(len(compiled.bodies), view["counts"]["bodies"])
-        self.assertEqual(len(compiled.streams), view["counts"]["streams"])
+        # 任务 6（R1）：compile_graph 尾部缺省补注册内部指标流 sys.metrics，
+        # 设计器视图与流计数同口径剔除内部流。
+        self.assertEqual(
+            sum(
+                1
+                for spec in compiled.streams
+                if spec.name not in INTERNAL_STREAMS
+            ),
+            view["counts"]["streams"],
+        )
         self.assertEqual(1, view["counts"]["timers"])  # clean.hotspot score.tick
 
     def test_body_table_matches_compiled_bodies(self):
@@ -1029,16 +1043,23 @@ class CompileViewTests(unittest.TestCase):
     def test_subscription_and_contracts_match_compiled_streams(self):
         compiled = compile_graph(DEMO_DSL)
         view = compile_view(DEMO_DSL)
+        # 任务 6（R1）：内部指标流（sys.metrics 缺省补注册）不进设计器视图，
+        # 对比口径剔除内部流后逐项一致。
+        visible = [
+            spec
+            for spec in compiled.streams
+            if spec.name not in INTERNAL_STREAMS
+        ]
         self.assertEqual(
-            [spec.name for spec in compiled.streams],
+            [spec.name for spec in visible],
             [contract["name"] for contract in view["stream_contracts"]],
         )
         self.assertEqual(
-            [spec.name for spec in compiled.streams],
+            [spec.name for spec in visible],
             [row["stream"] for row in view["subscription_table"]],
         )
         by_name = {row["stream"]: row for row in view["subscription_table"]}
-        for spec in compiled.streams:
+        for spec in visible:
             contract = next(
                 item for item in view["stream_contracts"] if item["name"] == spec.name
             )

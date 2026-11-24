@@ -29,7 +29,10 @@ from engine.trace import TraceRecorder
 from run import System
 from sdk.container import ConfigError
 
-ENGINE_LINE_BASELINE = 1156
+# 2026-11-24 更新（任务 6 R1 单一数据通道）：engine/core.py 新增 metrics_stream
+# 参数与 _publish_metrics/_flush_metrics 尾排（2 hunk +66 行，spec 6.9④），
+# 引擎行数基线 1156 → 1222。
+ENGINE_LINE_BASELINE = 1222
 # M5 业务链路新基线：run.py --once 默认跑 120 帧业务图（因子横截面 z-score 后更新）
 # 2026-11-08 更新：组合权重按阶段变化去重、持仓盯市、绩效按日收盘采样后重算；
 # 再次更新：绩效统一体计数改名 valuation_updates（原 fills 语义错误），digest 随状态 schema 变化

@@ -214,8 +214,18 @@ class BaselineOnTests(unittest.TestCase):
             self.assertEqual(
                 2, fresh.engine.body_table["sink"].state["count"],
                 "开态体恢复后状态回放")
-            self.assertEqual([], restored["not_in_snapshot"],
-                             "全开图恢复无提示条目")
+            # 任务 6（R1 单一数据通道）：装配侧基础设施体 sys.monitor/replay
+            # 快照部件为空（聚合态不落盘，随 sys.metrics 通道每帧重建），
+            # 恒出现在恢复提示列表；业务体（src/sink）全开，不占提示条目
+            # （replay 为数据管线体，数据域 id 无 sys. 前缀——spec.md:120）。
+            notices = restored["not_in_snapshot"]
+            self.assertEqual(
+                {"sys.monitor", "replay"},
+                {item["id"] for item in notices},
+                "全开图恢复提示仅剩基础设施体")
+            for item in notices:
+                self.assertEqual(
+                    "该体不参与快照，恢复后状态为初值", item["note"])
         slot_ids = _plan_snapshot_slot_ids(dsl)
         self.assertIn("sink", slot_ids)
         self.assertIn("src", slot_ids)

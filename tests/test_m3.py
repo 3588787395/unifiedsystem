@@ -49,7 +49,10 @@ from sdk.refactor import migrate_switch, write_record
 # B15 引擎常数性基线：engine/*.py 的总行数。引擎结构变化时该基线随之更新，
 # 本任务仅在 engine/core.py 增加 seed_states 与 apply_graph_version 两处通用能力；
 # S23 另在 engine/bus.py 增加流/总线 peek（落盘在途事件的只读快照，8 行）。
-ENGINE_LINE_BASELINE = 1156
+# 2026-11-24 更新（任务 6 R1 单一数据通道）：engine/core.py 新增
+# metrics_stream 参数（__init__）与 _publish_metrics/_flush_metrics
+# （iterate 尾排），2 hunk 共 +66 行（spec 6.9④ 钉死），基线 1156 → 1222。
+ENGINE_LINE_BASELINE = 1222
 
 POOL_STREAMS = [
     StreamSpec("timer.ticks", ["timer.tick"], key="subject", semantics="Command", capacity=32),
@@ -671,9 +674,15 @@ class TimerReplayTests(unittest.TestCase):
     def test_heap_is_not_part_of_snapshot(self):
         system = System(clock=BacktestClock(0.0), advance_step=1.2)
         pump_demo(system, 3)
-        # 树形快照只有统一体 part（含折叠态子体），定时器条目不会出现在 store 中
-        tree_ids = set(system.engine.body_table.keys())
+        # 任务 6（R1 单一数据通道）：装配侧基础设施体 sys.monitor/replay 的
+        # 快照部件为空（聚合态不落盘，随 sys.metrics 通道每帧重建），不产生
+        # store 分片；树形快照按「非空部件体 + 折叠态子体」计数，定时器条目
+        # 仍不出现在 store 中。
+        tree_ids = set()
         for body in system.engine.body_table.values():
+            if not body.snapshot_parts(body.state):
+                continue
+            tree_ids.add(body.id)
             tree_ids.update(getattr(body, "child_ids", []) or [])
         self.assertEqual(set(system.store.ids()), tree_ids)
         self.assertGreaterEqual(len(system.timer.entries()), 3)

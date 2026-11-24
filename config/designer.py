@@ -48,7 +48,12 @@ import time
 from config.business_graph import build_business_dsl
 from config.catalog import CARDS, COLUMNS
 from config.demo_graph import build_demo_dsl
-from config.graph import TYPE_FACTORIES, compile_graph, normalize_dsl_modules
+from config.graph import (
+    INTERNAL_STREAMS,
+    TYPE_FACTORIES,
+    compile_graph,
+    normalize_dsl_modules,
+)
 from config.linter import lint_graph
 from config.ports import FAMILIES, FAMILY_GROUPS, formula_registry_view
 from config.real_graph import build_real_dsl
@@ -1593,7 +1598,10 @@ def compile_view(dsl, expand=False, eliminate_pure=False) -> dict:
             "order": spec.order,
             "buffer": spec.buffer,
         }
+        # 任务 6（R1）：内部指标流（compile_graph 尾部缺省补注册）不进设计器
+        # 订阅表视图。
         for spec in compiled.streams
+        if spec.name not in INTERNAL_STREAMS
     ]
     timer_registry, declared_timers = _timer_registry(compiled, dsl_copy, expand)
     stream_contracts = [
@@ -1606,7 +1614,9 @@ def compile_view(dsl, expand=False, eliminate_pure=False) -> dict:
             "semantics": spec.semantics,
             "capacity": spec.capacity,
         }
+        # 任务 6（R1）：流契约表同口径剔除内部指标流。
         for spec in compiled.streams
+        if spec.name not in INTERNAL_STREAMS
     ]
     eliminations = [copy.deepcopy(record) for record in compiled.eliminations]
     snapshot_slots = []
@@ -1632,7 +1642,10 @@ def compile_view(dsl, expand=False, eliminate_pure=False) -> dict:
     execution_plan = {
         "order": [body.id for body in compiled.bodies],
         "timers": declared_timers,
-        "streams": len(compiled.streams),
+        # 任务 6（R1）：执行计划流计数剔除内部指标流（与视图口径一致）。
+        "streams": sum(
+            1 for spec in compiled.streams if spec.name not in INTERNAL_STREAMS
+        ),
         "expanded": bool(compiled.expanded),
         "eliminated": len(eliminations),
     }
@@ -1640,7 +1653,11 @@ def compile_view(dsl, expand=False, eliminate_pure=False) -> dict:
         "ok": True,
         "counts": {
             "bodies": len(compiled.bodies),
-            "streams": len(compiled.streams),
+            "streams": sum(
+                1
+                for spec in compiled.streams
+                if spec.name not in INTERNAL_STREAMS
+            ),
             "timers": declared_timers,
         },
         "body_table": body_table,

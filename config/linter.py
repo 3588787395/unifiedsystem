@@ -518,7 +518,13 @@ def _check_l7(compiled, dsl, issues, hits) -> None:
     for body in compiled.bodies:
         for name in body.produce:
             producers.setdefault(name, []).append(body.id)
+    # 任务 6（6.10）：内部指标流由引擎常量注册（装配侧通道，非 DSL 声明），
+    # 惰性导入避免循环依赖；其生产者是引擎本身，不参与 L7 生产者检查。
+    from config.graph import INTERNAL_STREAMS
+
     for spec in compiled.streams:
+        if spec.name in INTERNAL_STREAMS:
+            continue
         if not producers.get(spec.name):
             hits.append(spec.name)
             issues.append(

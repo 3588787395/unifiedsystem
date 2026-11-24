@@ -83,7 +83,8 @@ class BenchSmokeTest(unittest.TestCase):
         self.assertEqual(config["seed"], DEFAULT_SEED)
         self.assertEqual(config["advance_step"], ADVANCE_STEP)
         self.assertEqual(config["bodies"], 91)
-        self.assertEqual(config["streams"], 99)
+        # 任务 6（R1）：sys.metrics 恒注册（compile_graph Option B），流数 99 → 100。
+        self.assertEqual(config["streams"], 100)
         self.assertEqual(config["compile"], {"expand": False, "eliminate_pure": True})
         self.assertGreater(config["events_per_iter"], 0.0)
 
@@ -93,7 +94,8 @@ class BenchSmokeTest(unittest.TestCase):
         self.assertGreater(throughput["events_per_sec"], 0.0)
 
         latency = result["latency"]
-        self.assertEqual(len(latency), config["bodies"])
+        # 任务 6（R1）：基础设施体 sys.monitor/replay 每帧运行，计入延迟采样。
+        self.assertEqual(len(latency), config["bodies"] + 2)
         for body_id in KEY_BODIES:
             self.assertIn(body_id, latency)
         for stats in latency.values():
@@ -115,7 +117,9 @@ class BenchSmokeTest(unittest.TestCase):
         self.assertEqual(set(first), set(second))
         self.assertEqual(first["config"], second["config"])
         self.assertEqual(set(first["latency"]), set(second["latency"]))
-        self.assertEqual(len(first["latency"]), first["config"]["bodies"])
+        # 任务 6（R1）：装配侧基础设施体（sys.monitor/replay）每帧运行，
+        # 计入延迟采样；config["bodies"] 只计编译图体，故采样数 = 图体 + 2。
+        self.assertEqual(len(first["latency"]), first["config"]["bodies"] + 2)
         # 确定性：两次复跑事件数逐次一致；计时指标自然波动，不钉绝对值。
         self.assertEqual(
             first["throughput"]["events"], second["throughput"]["events"]

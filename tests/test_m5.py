@@ -727,7 +727,10 @@ class CliAndBudgetTests(unittest.TestCase):
             len(path.read_text(encoding="utf-8").splitlines())
             for path in sorted((ROOT / "engine").glob("*.py"))
         )
-        self.assertEqual(1156, total)
+        # 任务 6（R1 单一数据通道，2026-11-24）：engine/core.py 新增
+        # metrics_stream 参数与 _publish_metrics/_flush_metrics 尾排
+        # （2 hunk +66 行，spec 6.9④），基线 1156 → 1222。
+        self.assertEqual(1222, total)
 
 
 if __name__ == "__main__":
