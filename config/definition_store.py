@@ -584,27 +584,55 @@ class DefinitionStore:
         return dict(record)
 
     def validate_definition(self, def_id, operator="") -> dict:
-        """校验定义（validateDefinition(id)）→ 全字段 schema 校验结论回写。
+        """校验定义（validateDefinition(id)）→ schema＋linter 结论回写。
 
         允许 Draft/Validated；通过 → Validated，失败 → 结论回写 + 拒绝
         （HTTP 400，审计留痕）。
+
+        任务 5（任务 4 交接点 (a)）：真校验委托 ValidatorBody.
+        validate_definition_payload（validator=校验角色体；schema 全字段 +
+        图 linter 纯函数）——本方法过渡跑器降为委托（lazy import 规避
+        config.definition_store ⇄ bodies.designer 装配环）。linter error 级
+        阻断（回写 + DefinitionValidationError），warning 记录不阻断；
+        record["validation"] 增写 ``lint`` 键（schema/lint 分相结论）。
         """
         record = self._load(def_id)
         if record["status"] not in ("Draft", "Validated"):
             raise TransitionError(
                 "validate 仅允许 Draft/Validated（当前 %s，任务 4.3 状态机）"
                 % record["status"])
-        errors = validate_body_definition(record.get("definition") or {})
+        # validator 体真校验（纯函数：schema + linter；绝不抛出）
+        from bodies.designer import ValidatorBody  # lazy：规避装配环
+
+        verdict = ValidatorBody.validate_definition_payload(
+            record.get("definition") or {}
+        )
+        errors = list(verdict.get("errors") or [])
         record["validation"] = {
-            "schema": not errors,
+            "schema": bool(verdict.get("schema")),
             "errors": errors,
+            "lint": verdict.get("lint"),
             "validatedAt": time.time(),
         }
+        lint = verdict.get("lint") or {}
+        lint_errors = int((lint.get("summary") or {}).get("errors", 0)) if lint else 0
         if errors:
             record["rev"] = int(record["rev"]) + 1
             record["updatedAt"] = time.time()
             self._save(record, "validate", operator)
             raise DefinitionValidationError("校验失败：%s" % "; ".join(errors[:5]))
+        if lint and not lint.get("ok", True):
+            # linter error 级阻断（warning 不阻断；issues 仅 error 级行）
+            record["rev"] = int(record["rev"]) + 1
+            record["updatedAt"] = time.time()
+            self._save(record, "validate", operator)
+            raise DefinitionValidationError(
+                "校验失败：linter error %d 项（%s）"
+                % (lint_errors, "; ".join(
+                    str(issue.get("message") or issue.get("code") or "")
+                    for issue in (lint.get("issues") or [])[:5]
+                ))
+            )
         record["status"] = "Validated"
         record["rev"] = int(record["rev"]) + 1
         record["updatedAt"] = time.time()

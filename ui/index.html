@@ -435,8 +435,9 @@
         <button type="button" data-ds-tab="dsl">DSL 文本</button>
         <button type="button" data-ds-tab="observe">观测</button>
       </div>
-      <!-- v2.0 任务 11a：DSL 文本页签常驻容器（#design-json 自检查器迁入；仅 dsl 页签展开时可见，
-           收起时隐藏不销毁——未应用文本不丢失；文本＝编辑权威源，dsCommitText/dsSyncFromText 双向同步） -->
+      <!-- v2.0 任务 11a → 5.5：DSL 文本页签常驻容器（#design-json 自检查器迁入；仅 dsl 页签展开时可见，
+           收起时隐藏不销毁——未应用文本不丢失；文本＝编辑输入面，dsSyncFromText 收文本、
+           渲染态拉取（GET /api/designer/render）回填，模型权威在后端 designer 体） -->
       <div id="ds-dsl-pane" class="hidden">
         <textarea id="design-json" spellcheck="false"></textarea>
         <div class="ops-drawer-foot">
@@ -473,9 +474,10 @@
         <span id="ds-yaml-msg" class="ds-dialog-msg"></span>
       </div>
     </div>
-    <!-- 任务 12：发布/回滚对话框（#designer 层内、初始收起 hidden；发布=POST /api/designer/publish
-         {dsl, note, operator} → manifest，成功后清草稿重构队列（发布版本已入账，不压撤销栈）＋
-         刷新列表＋DS.dirty 清零；版本列表=GET /api/designer/designs 渲染 version/created/digest
+    <!-- 任务 12 → 5.5：发布/回滚对话框（#designer 层内、初始收起 hidden；发布=POST
+         /api/designer/publish {dsl, note, operator} → manifest，后端发布收口
+         （designer_publish_finalize：已入账草稿重构队列清账＋saved_rev 对齐，dirty 归
+         False）＋刷新列表；版本列表=GET /api/designer/designs 渲染 version/created/digest
          前 8 位/note/operator；回滚=confirm「将回滚到版本 vX 并把该版本 DSL 载入为草稿（不自动
          挂载运行）」后 POST /api/designer/rollback {version} 取响应 dsl → dsAdoptDesign → 自动
          dsValidate） -->

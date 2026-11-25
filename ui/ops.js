@@ -2211,29 +2211,52 @@
     return dsl;
   }
 
+  // 任务 5.5：设计模式载入——模型真相在后端 designer 体：GET /api/designer/render
+  // 引导；草稿为空（未引导）时以运行图播种（GET /api/design → 一次性 set_model：
+  // ensureDesignMeta ＋补 name），再拉渲染态全量重建画布/检查器/问题面板
   async function loadDesign() {
     dsBindCanvas(); // 任务 7：画布事件绑定（幂等，防重复绑定）
     dsBindInspector(); // 任务 10a：检查器页签/字段绑定（幂等；进入设计模式即随载入兜底绑定）
     try {
-      const data = await getJSON("/api/design");
-      ensureDesignMeta(data.dsl);
-      // 任务 8：首次载入即存手动排布快照（键 1 自由布局/Ctrl+Z 撤销布局的恢复基准）
-      if (!DS.freeLayout && data.dsl.design && data.dsl.design.nodes) {
-        DS.freeLayout = JSON.parse(JSON.stringify(data.dsl.design.nodes));
+      let data = await getJSON("/api/designer/render");
+      if (!data || !data.model || typeof data.model !== "object") {
+        const seed = await getJSON("/api/design"); // 运行中 dsl（demo/business/real/custom）
+        const seeded = (seed && seed.dsl && typeof seed.dsl === "object")
+          ? JSON.parse(JSON.stringify(seed.dsl)) : null;
+        if (seeded) {
+          ensureDesignMeta(seeded);
+          if (!seeded.name && seed.name) seeded.name = String(seed.name); // 顶栏图名随播种保留
+          await postJSON("/api/designer/event", {
+            kind: "set_model",
+            payload: { text: JSON.stringify(seeded), reason: "载入当前图" },
+          });
+          data = await getJSON("/api/designer/render");
+        }
       }
-      dsRestoreView(data.dsl); // 任务 7：design.view 视口状态恢复（loadDesign 时）
+      const model = data && data.model;
+      if (!model || typeof model !== "object") throw new Error("设计器渲染态为空");
+      ensureDesignMeta(model);
+      OPS.designDsl = model; // 后端模型为唯一真相（本地工作副本随拉取覆盖）
+      // 任务 8：首次载入即存手动排布快照（键 1 自由布局/Ctrl+Z 撤销布局的恢复基准）
+      if (!DS.freeLayout && model.design && model.design.nodes) {
+        DS.freeLayout = JSON.parse(JSON.stringify(model.design.nodes));
+      }
+      dsRestoreView(model); // 任务 7：design.view 视口状态恢复（loadDesign 时）
       const el = document.getElementById("design-json");
-      if (el) el.value = JSON.stringify(data.dsl, null, 2);
-      renderDesign(data.dsl);
-      // v2.0 顶栏图名/版本（dsl.name 或 dsl_name；dsl.version）
+      if (el) el.value = JSON.stringify(model, null, 2);
+      renderDesign(model);
+      dsRenderLib(); // 任务 9：流契约/分组等随结构变化区块重绘
+      dsRenderInspector(); // 任务 10a：检查器随渲染态重建
+      dsStatusDepth(); // 任务 12：#ds-status-depth 随载入刷新
+      dsDirtyFlag = !!(data && data.dirty); // rev≠saved_rev 服务端口径
+      dsDirtySync();
+      // v2.0 顶栏图名/版本（播种补 name；dsl.version）
       const nameEl = document.getElementById("ds-graph-name");
-      if (nameEl) nameEl.textContent = String(
-        (data.dsl && data.dsl.name) || data.name || "—");
+      if (nameEl) nameEl.textContent = String(model.name || "—");
       const versionEl = document.getElementById("ds-graph-version");
-      if (versionEl) versionEl.textContent = String(
-        (data.dsl && data.dsl.version) || "—");
+      if (versionEl) versionEl.textContent = String(model.version || "—");
       const result = document.getElementById("design-result");
-      if (result) result.textContent = "当前图：" + (data.name || "—");
+      if (result) result.textContent = "当前图：" + String(model.name || "—");
       dsFetchCatalog(); // 任务 9：资源目录重拉（events/timer_kinds 随当前图变化；首次载入即首次拉取）
     } catch (err) {
       const result = document.getElementById("design-result");
@@ -2506,11 +2529,19 @@
     obsErrs: 0, // 任务 12：轮询失败计数（只读，静默重试）
     obsData: null, // 任务 12：最近一轮三源数据缓存（卡片/连线重建后按缓存重绘叠加）
     obsRates: null, // 任务 12：最近一轮连线流速缓存（流名→条/秒）
-    dirty: false, // 任务 12：工作台草稿未保存标记（dsPushUndo 置位；保存/应用/发布成功清零）
-    undo: [], // 任务 10a：通用撤销栈（{label, snap} 快照串，≤100，变更前压入）
-    redo: [], // 任务 10a：通用重做栈（dsPushUndo 清空；dsUndoLast/dsRedo 在两栈间移动快照）
   };
   window.DS = DS;
+
+  // 任务 5.5（UI 纯渲染化）：模型与撤销栈移驻后端 designer 体
+  // （POST /api/designer/event → GET /api/designer/render）；window.DS 只留
+  // 缩放/平移/网格/吸附/选区/临时层类视图键，提交簿记用这四个闭包变量——
+  // dsEditLabel：最近编辑动作名（dsPushUndo 记录、随下一次 set_model 作 reason 入史）
+  // dsDirtyFlag：草稿未归档标记本地镜像（真相=服务端 rev≠saved_rev，dsPullRender 对齐）
+  // dsCommitBusy/dsCommitQueued：set_model 在途/尾随合并防重入（同屏连击合并一次提交）
+  let dsEditLabel = "";
+  let dsDirtyFlag = false;
+  let dsCommitBusy = false;
+  let dsCommitQueued = false;
 
   let dsViewTimer = 0;
 
@@ -2563,13 +2594,13 @@
     dsStatusText("ds-status-count", "节点 " + bodies.length + " · 边 " + dsDerivedLinks().length);
   }
 
-  // 任务 12：#ds-status-dirty——DS.dirty（每次 dsPushUndo 置位）→「● 未保存」；
-  // 保存/应用/发布成功清零 →「已保存」（置位/清零点逐一同步调用本函数）
+  // 任务 12 → 5.5：#ds-status-dirty——dsDirtyFlag（dsPushUndo 置位；服务端 rev≠saved_rev
+  // 经 dsPullRender 回填；发布收口后归零）→「● 未保存」/「已保存」
   function dsDirtySync() {
     const el = document.getElementById("ds-status-dirty");
     if (!el) return;
-    el.textContent = DS.dirty ? "● 未保存" : "已保存";
-    el.classList.toggle("ds-dirty", !!DS.dirty);
+    el.textContent = dsDirtyFlag ? "● 未保存" : "已保存";
+    el.classList.toggle("ds-dirty", !!dsDirtyFlag);
   }
 
   // 任务 12：DSL 复合体最大嵌套深度——顶层体=1、子体=父+1、空=0（不递归非对象子项）
@@ -2643,11 +2674,71 @@
     }, 350);
   }
 
-  // 结构变化提交：内存 DSL 已改 → 双向同步刷新 #design-json 文本（OPS.designDsl 为唯一画布数据源）
-  function dsCommitText() {
-    dsCommitView();
-    const el = document.getElementById("design-json");
-    if (el && OPS.designDsl) el.value = JSON.stringify(OPS.designDsl, null, 2);
+  // 任务 5.5：结构变化提交——模型权威在后端 designer 体；本地工作副本打包 set_model
+  // 事件 POST /api/designer/event（reason=最近编辑动作名入史）；在途提交尾随合并
+  // （同屏连击合一次提交）；提交成功后 dsPullRender 全量重建（界面只认渲染态，改动
+  // 不先行落 DOM——提交失败即界面无该改动）；提交失败回拉服务端权威态不留幽灵改动
+  async function dsCommitModel(reason) {
+    if (dsCommitBusy) { // 在途提交未归：排队一次尾随提交（提交时取最新 OPS.designDsl）
+      dsCommitQueued = true;
+      return true;
+    }
+    dsCommitBusy = true;
+    try {
+      while (true) {
+        dsCommitQueued = false;
+        const draft = OPS.designDsl;
+        if (!draft || typeof draft !== "object") return true; // 无本地草稿：无结构可提交
+        let text = "{}";
+        try {
+          text = JSON.stringify(draft);
+        } catch (err) {
+          designMsg("提交失败：本地 DSL 序列化失败：" + err.message);
+          return false;
+        }
+        try {
+          await postJSON("/api/designer/event", {
+            kind: "set_model",
+            payload: { text: text, reason: String(reason || dsEditLabel || "") },
+          });
+        } catch (err) {
+          designMsg("提交失败：" + err.message);
+          await dsPullRender(); // 回拉服务端权威态：界面与模型一致，不留幽灵改动
+          return false;
+        }
+        await dsPullRender();
+        if (!dsCommitQueued) {
+          dsValidate(); // 提交落定即复验：#ds-status-check 与渲染态一致（沿用旧刷新链自动校验）
+          return true;
+        }
+      }
+    } finally {
+      dsCommitBusy = false;
+    }
+  }
+
+  // 任务 5.5：渲染态拉取——GET /api/designer/render（designer/renderer 体只读镜像）→
+  // ensureDesignMeta → OPS.designDsl 工作副本/#design-json 文本/树/卡片/检查器/小地图
+  // 全量重建＋深度与未归档标记同步；不恢复视口与选中（本地纯视图态，不随拉取跳变）
+  async function dsPullRender() {
+    try {
+      const data = await getJSON("/api/designer/render");
+      const model = data && data.model;
+      if (model && typeof model === "object") {
+        ensureDesignMeta(model);
+        OPS.designDsl = model; // 后端模型为唯一真相（本地工作副本随拉取覆盖）
+        const el = document.getElementById("design-json");
+        if (el) el.value = JSON.stringify(model, null, 2);
+        renderDesign(model);
+        dsRenderLib(); // 任务 9：流契约/分组等随结构变化区块重绘（事件驱动全量重建）
+        dsRenderInspector(); // 任务 10a：检查器随结构变化重绘（事件驱动；输入聚焦中自动跳过）
+        dsStatusDepth(); // 任务 12：#ds-status-depth 复合体最大嵌套深度随结构变化刷新
+      }
+      dsDirtyFlag = !!(data && data.dirty); // rev≠saved_rev 服务端口径
+      dsDirtySync();
+    } catch (err) {
+      designMsg("渲染态拉取失败：" + err.message);
+    }
   }
 
   // 文本框 → 内存：画布操作前以 #design-json 当前文本为基准（用户手改优先），保持单一数据源
@@ -2664,13 +2755,11 @@
     } catch (err) { /* 文本框手改未完成：保持内存版 */ }
   }
 
-  // 结构变化后的统一刷新：文本框双向同步 ＋ 树/卡片/小地图全量重绘＋资源库动态区块（任务 9）
-  function dsRefreshAll() {
-    dsCommitText();
-    renderDesign(OPS.designDsl);
-    dsRenderLib(); // 任务 9：流契约/分组等随结构变化区块重绘（事件驱动全量重建；拖拽中不触发）
-    dsRenderInspector(); // 任务 10a：检查器随结构变化重绘（事件驱动；输入聚焦中自动跳过）
-    dsStatusDepth(); // 任务 12：#ds-status-depth 复合体最大嵌套深度随结构变化刷新
+  // 任务 5.5：结构变化后的统一刷新——视口写回本地工作副本（随 set_model 一并入后端），
+  // 画布/检查器/问题面板全部由 dsPullRender（GET /api/designer/render）重建，不在本地渲染改动
+  async function dsRefreshAll() {
+    dsCommitView();
+    await dsCommitModel(dsEditLabel);
   }
 
   // 视口恢复：design.view → DS.view（缺省 zoom=1、pan=0/0、grid/snap 开）＋开关组按钮态
@@ -3307,21 +3396,22 @@
       if (!DS.drag) dsStatusPos(null);
     });
 
-    // 网格/吸附开关（design.view.grid / design.view.snap）
+    // 网格/吸附开关（design.view.grid / design.view.snap；任务 5.5：本地纯视图写回，
+    // design.view 随下一次 set_model 提交落账，不单独触发渲染态拉取）
     const gridBtn = document.getElementById("ds-grid-t");
     if (gridBtn) gridBtn.addEventListener("click", function () {
       dsSyncFromText();
       DS.view.grid = !DS.view.grid;
       gridBtn.classList.toggle("on", DS.view.grid);
       dsApplyView();
-      dsCommitText();
+      dsCommitView(); // 任务 5.5：纯视图变更只写本地工作副本（随下次提交持久化）
     });
     const snapBtn = document.getElementById("ds-snap-t");
     if (snapBtn) snapBtn.addEventListener("click", function () {
       dsSyncFromText();
       DS.view.snap = !DS.view.snap;
       snapBtn.classList.toggle("on", DS.view.snap);
-      dsCommitText();
+      dsCommitView(); // 任务 5.5：纯视图变更只写本地工作副本（随下次提交持久化）
     });
 
     // 小地图：点击/拖拽移动视口（视口居中跳转）
@@ -3854,86 +3944,47 @@
     dsRestoreFreeLayout();
   }
 
-  /* ---------- v2.0 任务 10a：通用撤销/重做快照栈——所有用户触发的结构/视图变更在动手前
-       dsPushUndo 压一条快照；快照 = JSON.stringify({dsl, sel, view})（dsl/DS.view 深拷贝、
-       sel 数组化）；上限 100（超出移除最旧）；撤销/重做在 undo/redo 两栈间移动当前态 ---------- */
+  /* ---------- v2.0 任务 10a → 任务 5.5：撤销/重做后端化——模型与历史栈驻后端
+       designer 体（POST /api/designer/event {kind:"undo"|"redo"}；变更自动入史
+       ≤100、rev 递增、空栈服务端报错）；前端 dsPushUndo 只登记动作名（随
+       set_model 作 reason 入史）与未归档标记，不再本地拍快照 ---------- */
 
-  // 快照拍摄：一条字符串即一态——dsl: OPS.designDsl 深拷贝 / sel: DS.sel 数组化 / view: DS.view 深拷贝
-  function dsSnapshot() {
-    const dsl = OPS.designDsl;
-    if (!dsl || typeof dsl !== "object") return "";
-    return JSON.stringify({
-      dsl: JSON.parse(JSON.stringify(dsl)),
-      sel: Array.from(DS.sel),
-      view: JSON.parse(JSON.stringify(DS.view)),
-    });
-  }
-
-  // 变更前压撤销栈：{label, snap} 入 undo、清空 redo（新变更作废被撤销分支）、上限 100；
-  // 与栈顶相同的快照不重复压（连续等价操作不膨胀栈）
+  // 变更前登记：编辑动作名（入史 reason）＋未归档标记（#ds-status-dirty →「● 未保存」）；
+  // 历史去重/上限（≤100）/重做栈作废全部由后端 designer 体维护
   function dsPushUndo(label) {
-    const snap = dsSnapshot();
-    if (!snap) return;
-    DS.dirty = true; // 任务 12：进入变更即未保存（每次 dsPushUndo 置位；保存/应用/发布成功清零）
+    dsEditLabel = String(label || "");
+    dsDirtyFlag = true; // 任务 12 → 5.5：进入变更即未归档（服务端 rev≠saved_rev 镜像）
     dsDirtySync(); // #ds-status-dirty → 「● 未保存」
-    if (DS.undo.length && DS.undo[DS.undo.length - 1].snap === snap) return;
-    DS.undo.push({ label: String(label || ""), snap: snap });
-    if (DS.undo.length > 100) DS.undo.shift(); // 快照栈上限 100：超出移除最旧
-    DS.redo.length = 0;
   }
 
-  // 快照应用：反序列化恢复 OPS.designDsl（ensure 补缺省）/ DS.sel / DS.view（开关组按钮态同步）→
-  // 全量刷新＋自动校验（画布/文本框/检查器/小地图/校验态一致回退）
-  function dsApplySnapshot(snap) {
-    let data = null;
+  // 通用撤销（Ctrl/Cmd+Z、顶栏撤销）：POST undo 事件 → 后端弹史回退（rev 递增、
+  // 当前态入重做栈）→ 渲染态拉取全量重建＋复验；空栈由服务端 last_error 回告
+  async function dsUndoLast() {
+    dsSyncFromText();
     try {
-      data = JSON.parse(snap);
+      const res = await postJSON("/api/designer/event", { kind: "undo", payload: {} });
+      if (res && res.last_error) return designMsg(res.last_error); // 撤销栈为空等服务端口径
+      await dsPullRender();
+      dsValidate(); // 回退后自动复验：环/连线/lint/校验态即时回显
+      designMsg("已撤销（历史余 " + ((res && res.history) || 0) + " · Ctrl+Y 重做）");
     } catch (err) {
-      return designMsg("撤销快照损坏：" + err.message);
+      designMsg("撤销失败：" + err.message);
     }
-    if (!data || !data.dsl || typeof data.dsl !== "object") return designMsg("撤销快照缺少 dsl");
-    OPS.designDsl = data.dsl;
-    ensureDesignMeta(data.dsl);
-    DS.sel = new Set((data.sel || []).map(String));
-    const view = data.view || {};
-    DS.view = {
-      zoom: clamp(num(view.zoom, 1), 0.05, 4),
-      panX: num(view.panX, 0),
-      panY: num(view.panY, 0),
-      grid: view.grid === undefined ? true : !!view.grid,
-      snap: view.snap === undefined ? true : !!view.snap,
-    };
-    const gridBtn = document.getElementById("ds-grid-t");
-    if (gridBtn) gridBtn.classList.toggle("on", DS.view.grid);
-    const snapBtn = document.getElementById("ds-snap-t");
-    if (snapBtn) snapBtn.classList.toggle("on", DS.view.snap);
-    DS.linkSel = null;
-    dsApplyView();
-    dsRefreshAll();
-    dsValidate(); // 恢复后自动复验：环/连线/lint/校验态即时回显
   }
 
-  // 通用撤销（Ctrl/Cmd+Z、顶栏撤销）：弹撤销栈顶 → 当前态压重做栈 → 应用快照；
-  // 函数名沿用任务 8（锚点稳定），内部由「恢复布局单级」扩为「全栈快照回退」
-  function dsUndoLast() {
+  // 通用重做（Ctrl/Cmd+Y、Ctrl/Cmd+Shift+Z、顶栏重做）：POST redo 事件 → 后端
+  // 重做栈恢复 → 渲染态拉取全量重建＋复验；空栈由服务端 last_error 回告
+  async function dsRedo() {
     dsSyncFromText();
-    if (!DS.undo.length) return designMsg("撤销栈为空：无更早状态可回退");
-    const current = dsSnapshot();
-    const item = DS.undo.pop();
-    if (current) DS.redo.push({ label: item.label, snap: current });
-    dsApplySnapshot(item.snap);
-    designMsg("已撤销「" + item.label + "」（撤销栈余 " + DS.undo.length + " · Ctrl+Y 重做）");
-  }
-
-  // 通用重做（Ctrl/Cmd+Y、Ctrl/Cmd+Shift+Z、顶栏重做）：弹重做栈顶 → 当前态压回撤销栈 → 应用快照
-  function dsRedo() {
-    dsSyncFromText();
-    if (!DS.redo.length) return designMsg("重做栈为空：无被撤销状态可恢复");
-    const current = dsSnapshot();
-    const item = DS.redo.pop();
-    if (current) DS.undo.push({ label: item.label, snap: current });
-    dsApplySnapshot(item.snap);
-    designMsg("已重做「" + item.label + "」（重做栈余 " + DS.redo.length + "）");
+    try {
+      const res = await postJSON("/api/designer/event", { kind: "redo", payload: {} });
+      if (res && res.last_error) return designMsg(res.last_error); // 重做栈为空等服务端口径
+      await dsPullRender();
+      dsValidate(); // 恢复后自动复验
+      designMsg("已重做（重做余 " + ((res && res.future) || 0) + "）");
+    } catch (err) {
+      designMsg("重做失败：" + err.message);
+    }
   }
 
   // 布局入口守卫：先同步文本框（用户手改优先）→ 校验 DSL 就绪 → 存布局前快照 → 清连线选中；
@@ -6734,7 +6785,8 @@
 
   // 应用命令（任务 12 起顶栏「应用」按钮同源调用）：confirm「将挂载运行当前设计」→
   // POST /api/designer/apply（请求键 dsl；后端编译通过后挂载 custom 图）→ 成功状态栏
-  // 结果（name/bodies）＋DS.dirty 清零（草稿已与运行系统一致），失败原样错误
+  // 结果（name/bodies），失败原样错误（任务 5.5：未归档标记=服务端 rev≠saved_rev，
+  // 应用不改变归档口径——只有发布收口归零）
   async function dsPaletteApply() {
     dsSyncFromText(); // 文本框手改优先
     const dsl = OPS.designDsl;
@@ -6743,8 +6795,6 @@
     dsStatusText("ds-status-check", "应用中…");
     try {
       const res = await postJSON("/api/designer/apply", { dsl: dsl });
-      DS.dirty = false; // 任务 12：已挂载运行=草稿与运行系统一致（#ds-status-dirty → 已保存）
-      dsDirtySync();
       dsStatusText("ds-status-check", "已应用：" + String((res && res.name) || "custom") +
         " · 体 " + ((res && res.bodies) || 0));
     } catch (err) {
@@ -6752,17 +6802,17 @@
     }
   }
 
-  // 保存命令：#design-json 权威文本刷新（内存 DSL → 编辑器文本）＋自动校验＋状态栏确认
-  // （任务 12：保存成功即 DS.dirty 清零——草稿已同步权威文本）
+  // 保存命令（任务 5.5）：本地工作副本打包 set_model 提交后端 designer 体（保存=权威
+  // 草稿后置；reason 取最近编辑动作名）＋自动校验＋状态栏确认；未归档标记由服务端
+  // rev≠saved_rev 决定（发布收口才归零），不再本地清位
   async function dsPaletteSave() {
     dsSyncFromText(); // 文本框手改优先
     const dsl = OPS.designDsl;
     if (!dsl || typeof dsl !== "object") return designMsg("先载入当前图再保存");
-    dsCommitText(); // #design-json 权威文本刷新
+    const ok = await dsCommitModel(dsEditLabel || "保存"); // 工作副本 → 后端设计器草稿
+    if (!ok) return;
     await dsValidate(); // 保存即自动校验（校验摘要先落状态栏）
-    DS.dirty = false; // 任务 12：保存=草稿已同步（#ds-status-dirty → 已保存）
-    dsDirtySync();
-    dsStatusText("ds-status-check", "已同步保存工作台");
+    dsStatusText("ds-status-check", "已同步保存工作台（后端设计器草稿）");
   }
 
   // 面板打开：清搜索词重渲并聚焦搜索框；关闭仅收起（焦点留在原地）
@@ -6927,7 +6977,7 @@
         if (el) el.classList.toggle("on", DS.view[act]);
         btn.classList.toggle("on", DS.view[act]);
         if (act === "grid") dsApplyView();
-        dsCommitText();
+        dsCommitView(); // 任务 5.5：纯视图变更只写本地工作副本（随下次提交持久化）
         return;
       }
       if (DS.sel.size > 1 && dsl && typeof dsl === "object") { // 任务 10d：多选批量面板分发（先于单选守卫）
@@ -8324,9 +8374,9 @@
     }
   }
 
-  // 发布：POST /api/designer/publish {dsl, note, operator} → manifest；成功后清草稿重构
-  // 队列（后端 publish_with_refactors 已把队列入账进该版本——不清理会下次发布重复入账）；
-  // 清理不压撤销栈（发布动作不改设计结构，仅去除已入账账目）→ 刷新列表 → DS.dirty 清零
+  // 发布：POST /api/designer/publish {dsl, note, operator} → manifest；后端发布成功
+  // 即收口（任务 5.5：designer_publish_finalize——已入账草稿重构队列清账＋saved_rev
+  // 对齐，dirty 归 False），前端只需拉取渲染态同步工作副本与未归档标记 → 刷新列表
   async function dsPubPublish() {
     if (DS_PUB.busy) return;
     dsSyncFromText(); // 文本框手改优先
@@ -8343,10 +8393,7 @@
         operator: String((opEl && opEl.value) || "").trim(),
       });
       const queue = (dsl.design && Array.isArray(dsl.design.refactors)) ? dsl.design.refactors.length : 0;
-      if (dsl.design) dsl.design.refactors = []; // 已入账队列清空（不入撤销栈：账目清理非设计变更）
-      dsCommitText(); // #design-json 权威文本同步
-      DS.dirty = false; // 发布成功=草稿已归档成版本（#ds-status-dirty → 已保存）
-      dsDirtySync();
+      await dsPullRender(); // 任务 5.5：服务端收口（清账＋归档）→ 渲染态/未归档标记同步
       const version = String((res && res.version) || "");
       designMsg("已发布 v" + version + " · 重构队列 " + queue + " 条已入账");
       dsPubMsg("已发布 v" + version + "（点版本行「回滚」可载入为草稿）");

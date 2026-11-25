@@ -192,10 +192,36 @@ LIFECYCLE_KINDS = frozenset({
     # 产出（registry/gate/audit 体）
     "definition.changed", "gate.result", "audit.record",
 })
+# 任务 5（P0-1 平台即统一体）：设计器六体内部流——设计器自身也长在统一体
+# 树上（bodies/designer.py 六体：input_source/designer/validator/compiler/
+# renderer/problem_view）。单一通道 sys.designer.bus（Cmd 请求与 Evt 产物共
+# 流，sys.lifecycle 先例）；kind 全集见 DESIGNER_KINDS。仅注册总线（run.py
+# _mount 装配六体），不进 compile_graph 产物：编译口径/遥测/回放均不感知。
+DESIGNER_BUS_STREAM = "sys.designer.bus"
+TIMER_TICKS_STREAM = "timer.ticks"  # 引擎标准定时流（engine/core.py TIMER_STREAM 同值）
+DESIGNER_KINDS = frozenset({
+    # 请求（HTTP POST /api/designer/event 的 UI 编辑信封；经 input_source 体）
+    "user.input",
+    # 产出（六体链路；doc A §4 事件流：input→designer→validator/compiler→
+    # renderer/problem_view）
+    "model.changed", "selection.changed", "view.state", "compile.request",
+    "problem.report", "compile.result", "execution.plan", "render.snapshot",
+})
+# UI 编辑 kind（信封 payload.kind，12 项）：set_model 为提交主路径（ops.js
+# 纯渲染化后全量草稿文本提交），细粒度 kind 服务 API 契约与探针；未知 kind
+# 路由层 400（与生命周期 kind 命名空间互斥——"validate" 等为 LIFECYCLE_ACTIONS）。
+DESIGNER_UI_KINDS = frozenset({
+    "set_model", "apply_template",
+    "add_node", "move_node", "delete_node",
+    "connect", "disconnect",
+    "set_property", "delete_property",
+    "select", "undo", "redo",
+})
 # 装配侧内部指标流（任务 6 R1 单一数据通道）：遥测/回测/图视图输出全链路剔除，
 # 业务图无需声明即可由引擎发布引擎级 MetricEvent；任务 4 增补 sys.lifecycle
-# （内部平台流同口径：不出现在引擎级指标载荷 watermarks 行/回放帧流增量）。
-INTERNAL_STREAMS = frozenset({METRICS_STREAM, LIFECYCLE_STREAM})
+# （内部平台流同口径：不出现在引擎级指标载荷 watermarks 行/回放帧流增量）；
+# 任务 5 增补 sys.designer.bus（同口径：设计器事件不出现在遥测/回放口径）。
+INTERNAL_STREAMS = frozenset({METRICS_STREAM, LIFECYCLE_STREAM, DESIGNER_BUS_STREAM})
 
 
 def _module_flag(name: str, body_id: str, raw) -> bool:
@@ -2611,6 +2637,90 @@ def _factory_metrics_report(node, ctx):
     return body
 
 
+# ---- 任务 5（P0-1 平台即统一体）：设计器六体工厂。
+# ---- 六体是平台单例体（体 id 与角色字面值逐字固定，doc A §3）：DSL 只能以
+# ---- 规范化 id 声明；流契约（sys.designer.bus / timer.ticks）须在图 streams
+# ---- 声明（与所有体类型同契约）。bodies.designer 惰性导入（规避装配环：
+# ---- bodies.designer 模块级导入 config.graph 常量）。装配侧六体由 run.py
+# ---- _mount 驻留，DSL 声明同名体经 LIFECYCLE_INFRA_IDS 碰撞过滤让位。----
+
+
+def _designer_singleton(node, type_name) -> str:
+    body_id = str(node["id"])
+    if body_id != type_name:
+        raise ConfigError(
+            "设计器六体是平台单例体（任务 5）：type=%s 必须 id=%s（当前 %r）"
+            % (type_name, type_name, body_id)
+        )
+    return body_id
+
+
+def _factory_input_source(node, ctx):
+    from bodies.designer import InputSourceBody
+
+    _designer_singleton(node, "input_source")
+    body = InputSourceBody()
+    _apply_common(body, node, "input_source")
+    body.dsl_role = "源角色"
+    body.out_kinds = ["user.input"]
+    return body
+
+
+def _factory_designer(node, ctx):
+    from bodies.designer import DesignerBody
+
+    _designer_singleton(node, "designer")
+    body = DesignerBody()
+    _apply_common(body, node, "designer")
+    body.dsl_role = "设计角色"
+    body.out_kinds = ["model.changed", "selection.changed", "view.state", "compile.request"]
+    return body
+
+
+def _factory_validator(node, ctx):
+    from bodies.designer import ValidatorBody
+
+    _designer_singleton(node, "validator")
+    body = ValidatorBody()
+    _apply_common(body, node, "validator")
+    body.dsl_role = "校验角色"
+    body.out_kinds = ["problem.report"]
+    return body
+
+
+def _factory_compiler(node, ctx):
+    from bodies.designer import CompilerBody
+
+    _designer_singleton(node, "compiler")
+    body = CompilerBody()
+    _apply_common(body, node, "compiler")
+    body.dsl_role = "编译角色"
+    body.out_kinds = ["compile.result", "execution.plan"]
+    return body
+
+
+def _factory_renderer(node, ctx):
+    from bodies.designer import RendererBody
+
+    _designer_singleton(node, "renderer")
+    body = RendererBody()
+    _apply_common(body, node, "renderer")
+    body.dsl_role = "视图角色(物化)"
+    body.out_kinds = ["render.snapshot"]
+    return body
+
+
+def _factory_problem_view(node, ctx):
+    from bodies.designer import ProblemViewBody
+
+    _designer_singleton(node, "problem_view")
+    body = ProblemViewBody()
+    _apply_common(body, node, "problem_view")
+    body.dsl_role = "视图角色"
+    body.out_kinds = []
+    return body
+
+
 def _factory_pool(node, ctx):
     params = node.get("params") or {}
     try:
@@ -2769,6 +2879,13 @@ TYPE_FACTORIES = {
     "attribution": _factory_attribution,
     "performance": _factory_performance,
     "metrics_report": _factory_metrics_report,
+    # 任务 5（P0-1 平台即统一体）：设计器六体（DSL 可编译；平台单例体）
+    "input_source": _factory_input_source,
+    "designer": _factory_designer,
+    "validator": _factory_validator,
+    "compiler": _factory_compiler,
+    "renderer": _factory_renderer,
+    "problem_view": _factory_problem_view,
 }
 
 

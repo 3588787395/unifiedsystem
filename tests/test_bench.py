@@ -95,7 +95,10 @@ class BenchSmokeTest(unittest.TestCase):
 
         latency = result["latency"]
         # 任务 6（R1）：基础设施体 sys.monitor/replay 每帧运行，计入延迟采样。
-        self.assertEqual(len(latency), config["bodies"] + 2)
+        # 任务 5（P0-1）：设计器六体驻留装配侧——designer 订阅 timer.ticks
+        # （autosave/autovalidate 双节拍，BacktestClock 确定性到点），计量帧内
+        # 必有采样；采样数 = 图体 + 2 基础设施 + 1 designer。
+        self.assertEqual(len(latency), config["bodies"] + 3)
         for body_id in KEY_BODIES:
             self.assertIn(body_id, latency)
         for stats in latency.values():
@@ -119,7 +122,9 @@ class BenchSmokeTest(unittest.TestCase):
         self.assertEqual(set(first["latency"]), set(second["latency"]))
         # 任务 6（R1）：装配侧基础设施体（sys.monitor/replay）每帧运行，
         # 计入延迟采样；config["bodies"] 只计编译图体，故采样数 = 图体 + 2。
-        self.assertEqual(len(first["latency"]), first["config"]["bodies"] + 2)
+        # 任务 5（P0-1）：designer 装配体（timer.ticks 双节拍）计量帧内必有
+        # 采样，采样数 = 图体 + 3（两次复跑确定性一致）。
+        self.assertEqual(len(first["latency"]), first["config"]["bodies"] + 3)
         # 确定性：两次复跑事件数逐次一致；计时指标自然波动，不钉绝对值。
         self.assertEqual(
             first["throughput"]["events"], second["throughput"]["events"]

@@ -784,7 +784,17 @@ class TestVisualizationContract(unittest.TestCase):
         self.assertNotIn("m.fills", ops)
 
     def test_frontend_file_and_line_baseline(self):
-        """前端固定 4 文件、总行数 ≤20595（v4.0–v6.0 生成面板上调 +140：
+        """前端固定 4 文件、总行数 ≤20644（任务 5.5 UI 纯渲染化上调 +49：
+        编辑动作（提交/撤销/重做/建删体/连线/模板/发布确认）全量改 POST
+        /api/designer/event {kind,payload}（模型与撤销/重做栈唯一真相移后端
+        designer.state，history/future 计数回显「已撤销（历史余 N）」）＋
+        dsPullRender/dsRefreshAll 自 GET /api/designer/render 重建画布/检查器/
+        问题面板（载入、每次事件后、撤销/重做后）＋dsCommitText 7 处清零
+        （dsCommitModel 提交合并 busy 队列、失败 dsPullRender 重同步）＋
+        localStorage 仅 ds.recent/ds.fav（不作模型真相）＋window.DS 纯视图键
+        （view/sel/space…无 model/nodes/undo/redo）——ops.js +47（净增）；
+        六体角色与任务注释——index.html +2；
+        更早涨幅：v4.0–v6.0 生成面板上调 +140：
         顶栏「生成产物」钮（data-ds-act=generate）＋#ds-gen-dialog 生成对话框
         （目标二选一 #ds-gen-target：headless-script 无 UI 单文件脚本 /
         execution-plan 编译计划包；生成=POST /api/designer/generate {dsl,
@@ -1018,7 +1028,7 @@ class TestVisualizationContract(unittest.TestCase):
         self.assertEqual(["app.js", "index.html", "ops.js", "style.css"], files)
         total = sum(len(path.read_text(encoding="utf-8").splitlines())
                     for path in (ROOT / "ui").iterdir() if path.is_file())
-        self.assertLessEqual(total, 20595, total)
+        self.assertLessEqual(total, 20644, total)
 
     def test_port_markers_cover_15_6(self):
         """§15.6 端口可视化：顶入/底出标记、族形状、失败边红虚线 + 错误码、PortMap 面板。"""

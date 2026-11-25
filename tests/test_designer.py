@@ -9,16 +9,17 @@ DSL 接入（compile_graph + 引擎装配）与既有图零改动；任务 3：d
 表达式控制台安全求值（算术/嵌套字段访问/白名单函数/危险拒绝清单/友好错误消息/
 结果 JSON 可序列化）与 config/yaml_codec.py 最小 YAML 子集编解码（模板图
 round-trip 幂等、类型保真、特殊字符、tab/歧义缩进/裸词/未闭合引号严格解析）；
-任务 5：publish_design/list_designs/rollback 设计稿版本链（tempdir 隔离、审计字段
-齐全、digest 校验、篡改检测、真实 artifacts 零污染）、System.apply_design 挂载
-语义（好图整体重建生效、坏图保留运行系统）与 record_refactor/list_refactors
-重构日志（design- 前缀、ts 降序、与既有 refactor-expand-* 隔离、kind 文件名净化）。
+任务 5（MF-19 后）：publish_design/list_designs/rollback/publish_with_refactors
+已随任务 5 纯函数化删除（设计稿发布/版本/回滚唯一口径＝定义库
+DefinitionStore，tests/test_definitions_api.py 承接）；本文件保留
+System.apply_design 挂载语义（好图整体重建生效、坏图保留运行系统）与
+record_refactor/list_refactors 重构日志（design- 前缀、ts 降序、与既有
+refactor-expand-* 隔离、kind 文件名净化）。
 """
 
 from __future__ import annotations
 
 import copy
-import datetime
 import hashlib
 import json
 import os
@@ -37,7 +38,6 @@ from config.catalog import CARDS, COLUMNS
 from config.demo_graph import DEMO_DSL, build_demo_dsl
 from config.designer import (
     COMMON_DOMAIN,
-    DEFAULT_DESIGN_DIR,
     DEFAULT_REFACTOR_DIR,
     DOMAIN_TITLES,
     TYPE_META,
@@ -47,12 +47,8 @@ from config.designer import (
     detect_cycles,
     eval_expression,
     events_of,
-    list_designs,
     list_refactors,
-    publish_design,
-    publish_with_refactors,
     record_refactor,
-    rollback,
     template_dsl,
     timer_kinds,
     validate_design,
@@ -1468,111 +1464,6 @@ class YamlTests(unittest.TestCase):
             yaml_to_dsl({"a": 1})
 
 
-class PublishTests(unittest.TestCase):
-    """任务 5：设计稿发布/版本链/回滚/篡改检测（tempdir 隔离；真实 artifacts 零污染）。"""
-
-    def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory(prefix="designer_publish_")
-        self.addCleanup(self._tmp.cleanup)
-        self.directory = self._tmp.name
-        # 真实目录常量：路由与 CLI 均落此目录（测试只用显式 tempdir）
-        self.assertEqual("artifacts/designs", DEFAULT_DESIGN_DIR)
-
-    def test_publish_list_rollback_round_trip(self):
-        manifest = publish_design(
-            DEMO_DSL, note="首版", operator="tester", directory=self.directory
-        )
-        self.assertEqual("1", manifest["version"])
-        self.assertEqual("", manifest["parent"])
-        self.assertEqual([manifest], list_designs(self.directory))
-        rolled = rollback("1", directory=self.directory)
-        self.assertEqual(DEMO_DSL, rolled["dsl"])
-        self.assertEqual(manifest, rolled["manifest"])
-
-    def test_publish_does_not_mutate_input_dsl(self):
-        dsl = _chain_dsl()
-        before = copy.deepcopy(dsl)
-        publish_design(dsl, directory=self.directory)
-        self.assertEqual(before, dsl)
-        # 回滚得到的 dsl 与发布时一致（深拷贝，不与输入共享引用）
-        rolled = rollback("1", directory=self.directory)
-        self.assertEqual(before, rolled["dsl"])
-        self.assertIsNot(rolled["dsl"], dsl)
-
-    def test_manifest_audit_fields_complete(self):
-        manifest = publish_design(
-            BUSINESS_DSL, note="n1", operator="op1", directory=self.directory
-        )
-        self.assertEqual(
-            {"version", "created", "digest", "parent", "note", "operator"},
-            set(manifest),
-        )
-        created = datetime.datetime.fromisoformat(manifest["created"])
-        delta = abs((datetime.datetime.now() - created).total_seconds())
-        self.assertLess(delta, 300)  # created 可解析且为当下本地时间
-        expected = hashlib.sha256(
-            json.dumps(
-                BUSINESS_DSL,
-                sort_keys=True,
-                ensure_ascii=False,
-                separators=(",", ":"),
-            ).encode("utf-8")
-        ).hexdigest()
-        self.assertEqual(expected, manifest["digest"])
-        self.assertEqual("n1", manifest["note"])
-        self.assertEqual("op1", manifest["operator"])
-        # <version>.json 全文结构与 manifest.json 索引
-        with open(os.path.join(self.directory, "1.json"), encoding="utf-8") as handle:
-            payload = json.load(handle)
-        self.assertEqual({"dsl", "manifest"}, set(payload))
-        self.assertEqual(BUSINESS_DSL, payload["dsl"])
-        with open(
-            os.path.join(self.directory, "manifest.json"), encoding="utf-8"
-        ) as handle:
-            index = json.load(handle)
-        self.assertEqual({"versions": [manifest]}, index)
-
-    def test_consecutive_publishes_version_chain(self):
-        first = publish_design(DEMO_DSL, note="一", operator="a", directory=self.directory)
-        second = publish_design(BUSINESS_DSL, note="二", operator="b", directory=self.directory)
-        third = publish_design(DEMO_DSL, note="三", operator="c", directory=self.directory)
-        self.assertEqual(["1", "2", "3"], [m["version"] for m in (first, second, third)])
-        self.assertEqual("", first["parent"])
-        self.assertEqual(first["digest"], second["parent"])
-        self.assertEqual(second["digest"], third["parent"])
-        self.assertEqual([first, second, third], list_designs(self.directory))
-        self.assertEqual(BUSINESS_DSL, rollback("2", directory=self.directory)["dsl"])
-
-    def test_tampered_version_rejected(self):
-        publish_design(DEMO_DSL, directory=self.directory)
-        path = os.path.join(self.directory, "1.json")
-        with open(path, encoding="utf-8") as handle:
-            payload = json.load(handle)
-        payload["dsl"]["version"] = "篡改"  # 篡改全文
-        with open(path, "w", encoding="utf-8") as handle:
-            json.dump(payload, handle, ensure_ascii=False)
-        with self.assertRaises(ValueError) as ctx:
-            rollback("1", directory=self.directory)
-        self.assertIn("校验失败", str(ctx.exception))
-
-    def test_rollback_missing_or_invalid_version(self):
-        publish_design(DEMO_DSL, directory=self.directory)
-        for version in ("99", "../evil", "1.json", None):
-            with self.subTest(version=version):
-                with self.assertRaises(ValueError):
-                    rollback(version, directory=self.directory)
-
-    def test_missing_directory_returns_empty_list(self):
-        self.assertEqual([], list_designs(os.path.join(self.directory, "nope")))
-        os.makedirs(os.path.join(self.directory, "empty"))
-        self.assertEqual([], list_designs(os.path.join(self.directory, "empty")))
-
-    def test_real_artifacts_not_polluted(self):
-        designs_dir = ROOT / "artifacts" / "designs"
-        if designs_dir.exists():
-            self.assertEqual([], sorted(os.listdir(designs_dir)))
-
-
 class ApplyTests(unittest.TestCase):
     """任务 5：System.apply_design 挂载语义（好图整体重建生效；坏图保留运行系统）。"""
 
@@ -1921,7 +1812,7 @@ class CanvasAnchorTests(unittest.TestCase):
             "dsDragMove",  # 统一拖动分发（pan/box/card/note/mini）
             "dsCountIssues",  # 问题角标计数（lint.body ＋ designer.body_ids）
             "dsSelectAt",  # 点选/Shift 加选
-            "dsCommitText",  # 结构变化双向刷新 #design-json
+            "dsCommitModel",  # 任务 5.5：结构变化提交后端 designer 体（POST set_model）
             "design.view",  # 视口持久化键
             "design.nodes",  # 拖卡落点坐标写回
             "design.groups",  # 分组/层容器
@@ -2245,31 +2136,34 @@ class InspectorAnchorTests(unittest.TestCase):
 
     def test_ops_undo_redo_stack(self):
         ops = self._ui("ops.js")
-        # 快照栈核心：DS.undo/DS.redo 双栈、快照拍摄（dsl/sel/view 深拷贝）、上限 100、重做清空
+        # 任务 5.5：撤销/重做后端化——历史栈驻后端 designer 体；前端只登记动作名＋
+        # 未归档标记（dsPushUndo），POST {kind:"undo"|"redo"} 事件，渲染态拉取重建；
+        # 本地快照栈（DS.undo/DS.redo/dsSnapshot/dsApplySnapshot）全部删除
+        for marker in (
+            "function dsPushUndo(label)",
+            "dsEditLabel = String(label || \"\");",
+            "dsDirtyFlag = true;",
+            "function dsUndoLast()",
+            "function dsRedo()",
+            'postJSON("/api/designer/event", { kind: "undo", payload: {} })',
+            'postJSON("/api/designer/event", { kind: "redo", payload: {} })',
+        ):
+            self.assertIn(marker, ops, marker)
         for marker in (
             "undo: [],",
             "redo: [],",
             "function dsSnapshot()",
-            "dsl: JSON.parse(JSON.stringify(dsl))",
-            "sel: Array.from(DS.sel)",
-            "view: JSON.parse(JSON.stringify(DS.view))",
-            "function dsPushUndo(label)",
-            "DS.redo.length = 0",
-            "if (DS.undo.length > 100) DS.undo.shift();",
-            "function dsApplySnapshot(snap)",
-            "function dsUndoLast()",
-            "function dsRedo()",
+            "function dsApplySnapshot(",
+            "DS.undo",
+            "DS.redo",
         ):
-            self.assertIn(marker, ops, marker)
-        # 快照应用恢复三件套：DSL／选择集／视图（网格/吸附开关组按钮态同步）
-        for marker in (
-            "OPS.designDsl = data.dsl;",
-            "DS.sel = new Set((data.sel || []).map(String));",
-            '"ds-grid-t"',
-            '"ds-snap-t"',
-            "dsApplyView();",
-        ):
-            self.assertIn(marker, ops, marker)
+            self.assertNotIn(marker, ops, marker)
+        # 空栈/失败口径：服务端 last_error 回告（撤销栈为空/重做栈为空），失败消息前缀
+        self.assertIn('if (res && res.last_error) return designMsg(res.last_error);', ops)
+        self.assertIn('"撤销失败："', ops)
+        self.assertIn('"重做失败："', ops)
+        # 撤销/重做后渲染态拉取＋自动复验（界面只认 GET /api/designer/render 重建）
+        self.assertGreaterEqual(ops.count("await dsPullRender();"), 4)
         self.assertGreaterEqual(ops.count("dsPushUndo("), 29)  # 定义 1 ＋ 接线 28 处
         # 快捷键：Ctrl/Cmd+Z 撤销、Shift+Z 与 Ctrl/Cmd+Y 重做（z 分支锚点措辞保持原样）
         self.assertIn('key === "z" || key === "Z"', ops)
@@ -2554,7 +2448,8 @@ class FoldRefactorAnchorTests(unittest.TestCase):
     偏移、复合体四键元数据清理、嵌套降合外层悬空 dispatch/timers 引用清理、DS.sel
     切首个升顶层子体）；双向强制重构记录
     design.refactors.push({kind,from_dsl,to_dsl,note})（前后 JSON 深拷贝快照；发布
-    入账走 publish_with_refactors）；ensureDesignMeta 增 refactors 缺省；版本只读行
+    入账走后端 /api/designer/publish 的 designer_record_refactor，任务 5 后）；
+    ensureDesignMeta 增 refactors 缺省；版本只读行
     （发布/回滚走顶栏与命令面板打开的发布对话框，任务 12）；快照视图只读（composite=local_state 键值
     清单、简单体提示）；删除检验（身份页/折叠页共用 dsInspDeleteBody、删后自动
     dsValidate 一行摘要）；提交链 confirm→ensureDesignMeta→深拷贝→dsPushUndo→变换→
@@ -2712,147 +2607,6 @@ class FoldRefactorAnchorTests(unittest.TestCase):
             self.assertIn(marker, ops[start:end], marker)
 
 
-class PublishRefactorQueueTests(unittest.TestCase):
-    """v2.0 任务 10c：发布重构入账——publish_with_refactors 逐条 record_refactor 入账
-    design.refactors 队列（记录字段 kind/note/ts/from_digest/to_digest/semantic_diff/
-    equivalence/summary——record_refactor 实际字段，from_dsl/to_dsl 入摘要摘要列）；
-    队列非空时深拷贝 DSL 置 design.refactors=[] 再发布（发布版本不携带已入账队列、
-    调用方 DSL 不被就地清队）；空队列/无 design 键直接发布不产生新记录；缺 kind 键/
-    非 dict 条目按 item["kind"] 实际行为抛 KeyError/TypeError（发布路由包 400、
-    入账失败即中止不产出版本）；异常 kind 标量按 record_refactor 实际容忍度 str 化
-    入账（记录保留原样、文件名净化回落安全）。"""
-
-    def setUp(self):
-        self._design_tmp = tempfile.TemporaryDirectory(prefix="designer_pubq_d_")
-        self._refactor_tmp = tempfile.TemporaryDirectory(prefix="designer_pubq_r_")
-        self.addCleanup(self._design_tmp.cleanup)
-        self.addCleanup(self._refactor_tmp.cleanup)
-        self.design_dir = self._design_tmp.name
-        self.refactor_dir = self._refactor_tmp.name
-        self.assertEqual("artifacts/designs", DEFAULT_DESIGN_DIR)
-        self.assertEqual("artifacts/refactor", DEFAULT_REFACTOR_DIR)
-
-    @staticmethod
-    def _digest(dsl):
-        return hashlib.sha256(
-            json.dumps(
-                dsl, sort_keys=True, ensure_ascii=False, separators=(",", ":")
-            ).encode("utf-8")
-        ).hexdigest()
-
-    @staticmethod
-    def _dsl():
-        return {
-            "version": "v10c",
-            "name": "demo",
-            "bodies": [{"id": "demo.a"}],
-            "streams": [{"name": "market.tick"}],
-            "design": {"refactors": []},
-        }
-
-    def test_queue_records_and_published_version_cleared(self):
-        dsl = self._dsl()
-        dsl["design"]["refactors"] = [
-            {"kind": "promote", "from_dsl": {"version": "a"},
-             "to_dsl": {"version": "b"}, "note": "提升 demo.a"},
-            {"kind": "demote", "from_dsl": {"version": "b"},
-             "to_dsl": {"version": "c"}, "note": "降合 demo.a.grp"},
-        ]
-        manifest = publish_with_refactors(
-            dsl, note="入账发布", operator="t10c",
-            design_directory=self.design_dir, refactor_directory=self.refactor_dir,
-        )
-        self.assertEqual("1", manifest["version"])
-        self.assertEqual("入账发布", manifest["note"])
-        self.assertEqual("t10c", manifest["operator"])
-        # 逐条入账：2 条记录（不同 kind 避免 design-<毫秒>-<kind> 同名覆写）
-        records = list_refactors(directory=self.refactor_dir)
-        self.assertEqual(2, len(records), records)
-        self.assertEqual({"promote", "demote"}, {record["kind"] for record in records})
-        by_kind = {record["kind"]: record for record in records}
-        for record in records:
-            self.assertEqual(
-                {"kind", "note", "ts", "from_digest", "to_digest",
-                 "semantic_diff", "equivalence", "summary"},
-                set(record),
-            )
-        # from_dsl/to_dsl 经 _design_digest 入 from_digest/to_digest（摘要列可复证前后快照）
-        self.assertEqual(self._digest({"version": "a"}), by_kind["promote"]["from_digest"])
-        self.assertEqual(self._digest({"version": "b"}), by_kind["promote"]["to_digest"])
-        self.assertEqual(self._digest({"version": "c"}), by_kind["demote"]["to_digest"])
-        self.assertEqual("提升 demo.a", by_kind["promote"]["note"])
-        # 发布版本不携带已入账队列（design.refactors==[]）；调用方 DSL 不被就地清队
-        with open(os.path.join(self.design_dir, "1.json"), encoding="utf-8") as handle:
-            published = json.load(handle)
-        self.assertEqual([], published["dsl"]["design"]["refactors"])
-        self.assertEqual(2, len(dsl["design"]["refactors"]))
-        self.assertEqual(["1"], [entry["version"] for entry in list_designs(directory=self.design_dir)])
-
-    def test_empty_queue_publishes_without_new_records(self):
-        dsl = self._dsl()  # design.refactors == []
-        before = json.dumps(dsl, sort_keys=True)
-        manifest = publish_with_refactors(
-            dsl, design_directory=self.design_dir, refactor_directory=self.refactor_dir,
-        )
-        self.assertEqual("1", manifest["version"])
-        self.assertEqual([], list_refactors(directory=self.refactor_dir))
-        with open(os.path.join(self.design_dir, "1.json"), encoding="utf-8") as handle:
-            published = json.load(handle)
-        self.assertEqual([], published["dsl"]["design"]["refactors"])
-        self.assertEqual(before, json.dumps(dsl, sort_keys=True))  # 调用方 DSL 原样透传
-        # 无 design 键的 DSL 也直接发布（队列视为空，不产生重构记录）
-        manifest2 = publish_with_refactors(
-            {"version": "x", "bodies": [], "streams": []},
-            design_directory=self.design_dir, refactor_directory=self.refactor_dir,
-        )
-        self.assertEqual("2", manifest2["version"])
-        self.assertEqual([], list_refactors(directory=self.refactor_dir))
-
-    def test_abnormal_entries_follow_record_refactor_tolerance(self):
-        # 缺 kind 键：item["kind"] 抛 KeyError（发布路由包 400；不入账不发布）
-        dsl = self._dsl()
-        dsl["design"]["refactors"] = [{"from_dsl": {}, "to_dsl": {}, "note": "无 kind"}]
-        with self.assertRaises(KeyError):
-            publish_with_refactors(
-                dsl, design_directory=self.design_dir, refactor_directory=self.refactor_dir,
-            )
-        self.assertEqual([], list_refactors(directory=self.refactor_dir))
-        self.assertEqual([], list_designs(directory=self.design_dir))  # 入账失败即中止，未产出版本
-        # 非 dict 条目：item["kind"] 抛 TypeError（同路由 400 语义；str 下标取值即炸）
-        dsl = self._dsl()
-        dsl["design"]["refactors"] = ["oops"]
-        with self.assertRaises(TypeError):
-            publish_with_refactors(
-                dsl, design_directory=self.design_dir, refactor_directory=self.refactor_dir,
-            )
-        self.assertEqual([], list_refactors(directory=self.refactor_dir))
-        # 异常 kind 标量按 record_refactor 实际容忍度：str(kind) 化入账、记录保留原样、
-        # 文件名 design-<毫秒>-<净化 kind>.json；from_dsl/to_dsl/note 缺省 {}/{}/""
-        dsl = self._dsl()
-        dsl["design"]["refactors"] = [
-            {"kind": 123, "from_dsl": {"version": "a"}},
-            {"kind": "promote/x"},
-        ]
-        publish_with_refactors(
-            dsl, design_directory=self.design_dir, refactor_directory=self.refactor_dir,
-        )
-        records = list_refactors(directory=self.refactor_dir)
-        self.assertEqual(2, len(records), records)
-        by_kind = {record["kind"]: record for record in records}
-        self.assertEqual("123", by_kind["123"]["kind"])  # int kind str 化入账
-        self.assertEqual("", by_kind["123"]["note"])  # note 缺省空串
-        self.assertEqual("promote/x", by_kind["promote/x"]["kind"])  # 记录保留原样
-        self.assertEqual(self._digest({}), by_kind["promote/x"]["from_digest"])  # from/to 缺省 {} 入摘要
-        self.assertEqual(self._digest({}), by_kind["promote/x"]["to_digest"])
-        files = sorted(name for name in os.listdir(self.refactor_dir)
-                       if name.startswith("design-"))
-        self.assertEqual(
-            ["design-%d-123.json" % (by_kind["123"]["ts"] * 1000),
-             "design-%d-promote_x.json" % (by_kind["promote/x"]["ts"] * 1000)],
-            files,
-        )  # 文件名：design-<UTC 毫秒>-<净化 kind>.json——数字 kind 直用、不安全字符净化为下划线
-
-
 class PaletteBatchAnchorTests(unittest.TestCase):
     """任务 10d：命令面板（Ctrl/Cmd+K——#ds-palette 搜索过滤命令名/分组不分大小写、
     ↑↓ 移动高亮、Enter/点击执行后自动关闭、Esc 优先关面板不清选择、顶栏按钮同源开关）
@@ -2955,8 +2709,8 @@ class PaletteBatchAnchorTests(unittest.TestCase):
         self.assertIn("将挂载运行当前设计", ops)
         self.assertIn('postJSON("/api/designer/apply", { dsl: dsl })', ops)
         self.assertIn('"已应用："', ops)
-        # 保存：#design-json 权威文本刷新＋自动校验＋状态栏确认
-        self.assertIn("dsCommitText(); // #design-json 权威文本刷新", ops)
+        # 保存（任务 5.5）：工作副本打包 set_model 提交后端 designer 体＋自动校验＋状态栏确认
+        self.assertIn('const ok = await dsCommitModel(dsEditLabel || "保存");', ops)
         self.assertIn("await dsValidate(); // 保存即自动校验", ops)
         self.assertIn("已同步保存工作台", ops)
 
@@ -3573,14 +3327,16 @@ class Task12AnchorTests(unittest.TestCase):
             self.assertIn('id="%s"' % span_id, page, span_id)
         self.assertIn('<span id="ds-status-dirty">已保存</span>', page)
         self.assertIn('<span id="ds-status-depth">深度 0</span>', page)
-        # dirty：每次 dsPushUndo 置位；保存/应用/发布成功清零；文本/类名同步
-        self.assertIn('DS.dirty = true; // 任务 12：进入变更即未保存（每次 dsPushUndo 置位；保存/应用/发布成功清零）', ops)
-        self.assertIn('el.textContent = DS.dirty ? "● 未保存" : "已保存";', ops)
-        self.assertIn('el.classList.toggle("ds-dirty", !!DS.dirty);', ops)
+        # dirty（任务 5.5：后端 rev≠saved_rev 口径镜像）：每次 dsPushUndo 置位；
+        # dsPullRender 回填；发布收口后归零；文本/类名同步；DS.dirty 键已删
+        self.assertIn("dsDirtyFlag = true; // 任务 12 → 5.5：进入变更即未归档（服务端 rev≠saved_rev 镜像）", ops)
+        self.assertIn('el.textContent = dsDirtyFlag ? "● 未保存" : "已保存";', ops)
+        self.assertIn('el.classList.toggle("ds-dirty", !!dsDirtyFlag);', ops)
         self.assertIn("function dsDirtySync() {", ops)
-        self.assertIn('DS.dirty = false; // 任务 12：已挂载运行=草稿与运行系统一致（#ds-status-dirty → 已保存）', ops)
-        self.assertIn('DS.dirty = false; // 任务 12：保存=草稿已同步（#ds-status-dirty → 已保存）', ops)
-        self.assertIn('DS.dirty = false; // 发布成功=草稿已归档成版本（#ds-status-dirty → 已保存）', ops)
+        self.assertIn("dsDirtyFlag = !!(data && data.dirty); // rev≠saved_rev 服务端口径", ops)
+        self.assertNotIn("DS.dirty", ops)
+        # 发布收口：服务端 designer_publish_finalize（清账＋saved_rev 对齐）→ 渲染态拉取同步
+        self.assertIn("await dsPullRender(); // 任务 5.5：服务端收口（清账＋归档）→ 渲染态/未归档标记同步", ops)
         # 深度：顶层体=1、子体=父+1、空=0；renderDesign/dsRefreshAll 全路径刷新
         self.assertIn("function dsDesignDepth(dsl) {", ops)
         self.assertIn("if (kid && typeof kid === \"object\") walk(kid, depth + 1); // 子体=父+1", ops)
@@ -3647,13 +3403,14 @@ class Task12AnchorTests(unittest.TestCase):
         self.assertIn('esc(digest.slice(0, 8) || "—")', ops)
         self.assertIn('<button type="button" data-ds-pub-ver="', ops)
         self.assertIn("暂无已发布版本", ops)
-        # 发布：POST {dsl, note, operator} → 重构队列入账后清空（不入撤销栈）→ dirty 清零 → 刷新列表
+        # 发布（任务 5.5）：POST {dsl, note, operator} → 后端发布收口（清账＋saved_rev
+        # 对齐）→ 渲染态拉取同步工作副本/未归档标记 → 刷新列表
         self.assertIn("async function dsPubPublish() {", ops)
         self.assertIn("const res = await postJSON(\"/api/designer/publish\", {", ops)
         self.assertIn("dsl: dsl,", ops)
         self.assertIn("note: String((noteEl && noteEl.value) || \"\").trim(),", ops)
         self.assertIn("operator: String((opEl && opEl.value) || \"\").trim(),", ops)
-        self.assertIn("if (dsl.design) dsl.design.refactors = []; // 已入账队列清空（不入撤销栈：账目清理非设计变更）", ops)
+        self.assertIn("await dsPullRender(); // 任务 5.5：服务端收口（清账＋归档）→ 渲染态/未归档标记同步", ops)
         self.assertIn('designMsg("已发布 v" + version + " · 重构队列 " + queue + " 条已入账");', ops)
         # 回滚：confirm → POST {version} → 响应 dsl 载草稿（可撤销；不自动挂载运行）
         self.assertIn("async function dsPubRollback(version) {", ops)
@@ -3743,6 +3500,211 @@ class Task12AnchorTests(unittest.TestCase):
         self.assertIn('postJSON("/api/designer/apply", { dsl: dsl })', ops)
         self.assertIn('"已应用："', ops)
         self.assertIn("已同步保存工作台", ops)
+
+
+class Task55Tests(unittest.TestCase):
+    """任务 5/5.5（P0-1 平台即统一体 + UI 纯渲染化）机器验收探针（checklist 39-45）。
+
+    六体挂载（/api/graph bodies 含六体＋role 逐字）、designer 双定时节拍（timer
+    两元组、无复数 timers 键）、UI 编辑事件链（add_node → 渲染态出现）、撤销/重做
+    后端化、幂等咽喉（等价重放不增修订/不清重做）、未知 kind 400、渲染态持久、
+    ui/ 更名/删除后 import run 正常（try/finally 必达还原）、localStorage 非模型真相。
+    """
+
+    SIX_ROLES = {
+        "designer": "设计角色",
+        "input_source": "源角色",
+        "validator": "校验角色",
+        "compiler": "编译角色",
+        "renderer": "视图角色(物化)",
+        "problem_view": "视图角色",
+    }
+
+    _IMPORT_PROBE = (
+        "import run\n"
+        "system = run.System()\n"
+        "graph = system.graph()\n"
+        "ids = {item['id'] for item in graph['bodies']}\n"
+        "expected = {'designer', 'input_source', 'validator',"
+        " 'compiler', 'renderer', 'problem_view'}\n"
+        "assert expected <= ids, sorted(expected - ids)\n"
+        "print('IMPORT_PROBE_OK')\n"
+    )
+
+    @classmethod
+    def setUpClass(cls):
+        cls.system = System()
+
+    def _ui(self, name):
+        return (ROOT / "ui" / name).read_text(encoding="utf-8")
+
+    def _bodies_by_id(self):
+        graph = self.system.graph()
+        return {item["id"]: item for item in graph["bodies"]}
+
+    def _run_import_probe(self):
+        import subprocess
+
+        env = {key: value for key, value in os.environ.items()
+               if key != "PYTHONIOENCODING"}
+        env["PYTHONUTF8"] = "1"
+        proc = subprocess.run(
+            [sys.executable, "-c", self._IMPORT_PROBE],
+            cwd=str(ROOT), capture_output=True, text=True, timeout=180, env=env,
+        )
+        self.assertEqual(
+            0, proc.returncode,
+            "import run 探针失败:\nstdout: %s\nstderr: %s"
+            % (proc.stdout[-2000:], proc.stderr[-2000:]),
+        )
+        self.assertIn("IMPORT_PROBE_OK", proc.stdout)
+
+    def test_graph_contains_six_designer_bodies(self):
+        bodies = self._bodies_by_id()
+        for body_id, role in self.SIX_ROLES.items():
+            self.assertIn(body_id, bodies, body_id)
+            self.assertEqual(role, bodies[body_id]["role"], body_id)
+
+    def test_designer_timer_two_beats(self):
+        bodies = self._bodies_by_id()
+        timer = bodies["designer"]["timer"]
+        self.assertIsNotNone(timer, "designer 体卡须带定时器字段")
+        self.assertNotIn("timers", timer)  # R3-B4.2：复数字段禁用，过滤用 id
+        self.assertEqual("autosave", timer["kind"])  # 多条目主字段取首行
+        entries = {row["kind"]: row for row in timer["entries"]}
+        self.assertEqual({"autosave", "autovalidate"}, set(entries))
+        self.assertEqual(30.0, entries["autosave"]["interval"])
+        self.assertEqual(2.0, entries["autovalidate"]["interval"])
+        for row in entries.values():
+            self.assertEqual("designer", row["body"])
+            self.assertIn(row["end_time"], (None, 1e18))  # ENDLESS 物化口径
+        # 其余五体无定时节拍（唯一定时器属 designer）
+        for body_id in self.SIX_ROLES:
+            if body_id != "designer":
+                self.assertFalse(bodies[body_id]["timer"], body_id)
+
+    def test_add_node_reaches_render(self):
+        system = self.system
+        seed = build_demo_dsl()
+        res = system.designer_event(
+            "set_model", {"text": json.dumps(seed, ensure_ascii=False), "reason": "载入当前图"})
+        self.assertTrue(res["ok"])
+        res = system.designer_event(
+            "add_node", {"name": "t55.node", "type": "entity", "label": "探针体"})
+        self.assertTrue(res["ok"], res)
+        self.assertEqual("add_node", res["kind"])
+        self.assertGreaterEqual(res["produced"], 1)  # 事件链多跳在 POST 处理器内同步步进
+        self.assertTrue(res["dirty"])  # rev≠saved_rev
+        model = system.designer_render()["model"]
+        ids = {item.get("id") for item in model.get("bodies") or []}
+        self.assertIn("t55.node", ids)
+        coords = (model.get("design") or {}).get("nodes") or {}
+        self.assertIn("t55.node", coords)  # 画布坐标表随建体落位
+
+    def test_undo_redo_backend_chain(self):
+        system = System()
+        r0 = system.designer_event("undo", {})
+        self.assertEqual("撤销栈为空", r0["last_error"])  # 空栈口径由服务端回告
+        r0b = system.designer_event("redo", {})
+        self.assertEqual("重做栈为空", r0b["last_error"])
+        # 先播种（首个 set_model 前态为空不入史——撤销语义只覆盖真实变更）
+        seed = build_demo_dsl()
+        system.designer_event(
+            "set_model", {"text": json.dumps(seed, ensure_ascii=False), "reason": "载入当前图"})
+        system.designer_event("add_node", {"name": "u1", "type": "entity"})
+        model = system.designer_render()["model"]
+        self.assertIn("u1", {item.get("id") for item in model.get("bodies") or []})
+        r1 = system.designer_event("undo", {})
+        self.assertFalse(r1["last_error"], r1)
+        model = system.designer_render()["model"]
+        self.assertNotIn("u1", {item.get("id") for item in model.get("bodies") or []})
+        r2 = system.designer_event("redo", {})
+        self.assertFalse(r2["last_error"], r2)
+        model = system.designer_render()["model"]
+        self.assertIn("u1", {item.get("id") for item in model.get("bodies") or []})
+
+    def test_idempotent_replay_keeps_rev_and_future(self):
+        system = System()
+        seed = build_demo_dsl()
+        text = json.dumps(seed, ensure_ascii=False)
+        r1 = system.designer_event("set_model", {"text": text, "reason": "载入当前图"})
+        r2 = system.designer_event("set_model", {"text": text, "reason": "等价重放"})
+        self.assertEqual(r1["rev"], r2["rev"])  # 幂等咽喉：不增修订号
+        self.assertEqual(0, r2["history"])
+        system.designer_event(
+            "add_node", {"name": "idem", "type": "entity"})
+        system.designer_event("undo", {})
+        r3 = system.designer_event("set_model", {"text": text, "reason": "撤销后重放"})
+        self.assertEqual(1, r3["future"])  # 不清重做栈
+        r4 = system.designer_event("redo", {})
+        self.assertFalse(r4["last_error"], r4)  # 重做仍可用
+
+    def test_unknown_ui_kind_rejected(self):
+        with self.assertRaises(ValueError) as ctx:
+            self.system.designer_event("bogus_kind", {})
+        self.assertIn("未知设计器动作", str(ctx.exception))
+
+    def test_render_persistence(self):
+        # 刷新后模型仍在：模型真相驻服务端 designer 体，重复拉取渲染态不丢
+        system = self.system
+        res = system.designer_event(
+            "add_node", {"name": "persist.node", "type": "entity"})
+        self.assertTrue(res["ok"], res)
+        first = system.designer_render()["model"]
+        second = system.designer_render()["model"]
+        ids = {item.get("id") for item in second.get("bodies") or []}
+        self.assertIn("persist.node", ids)
+        self.assertEqual(
+            {item.get("id") for item in first.get("bodies") or []}, ids)
+
+    def test_ops_ui_pure_render_anchors(self):
+        ops = self._ui("ops.js")
+        # grep "dsCommitText(" ui/ops.js → 0（本地权威文本刷新函数已删）
+        self.assertEqual(0, ops.count("dsCommitText("))
+        # 提交/拉取链：set_model 事件 + 渲染态重建
+        self.assertIn("async function dsCommitModel(reason) {", ops)
+        self.assertIn("async function dsPullRender() {", ops)
+        self.assertIn('postJSON("/api/designer/event", {', ops)
+        self.assertIn('getJSON("/api/designer/render")', ops)
+        # localStorage 非模型真相：仅最近/收藏列表（ds.recent/ds.fav），不落模型
+        self.assertEqual(3, ops.count("localStorage"))
+        self.assertIn(
+            "window.localStorage.setItem(key, JSON.stringify(list));", ops)
+        for marker in (
+            "localStorage.setItem(key, JSON.stringify(model",
+            "localStorage.setItem(key, JSON.stringify(OPS.designDsl",
+            "localStorage.setItem(\"designDsl\"",
+        ):
+            self.assertNotIn(marker, ops)
+
+    def test_ui_rename_import_run_ok(self):
+        # checklist 5.1：ui/ 更名 ui.bak → 子进程 import run + graph() 正常 → finally 还原
+        ui = ROOT / "ui"
+        bak = ROOT / "ui.bak"
+        self.assertFalse(bak.exists(), "ui.bak 残留：先清理再跑")
+        os.rename(str(ui), str(bak))
+        try:
+            self._run_import_probe()
+        finally:
+            if not ui.exists() and bak.exists():
+                os.rename(str(bak), str(ui))
+
+    def test_ui_delete_import_run_ok(self):
+        # checklist 5.5.3-④：删除 ui/ → 子进程 import run + graph() 正常 → finally 自备份还原
+        import shutil
+
+        ui = ROOT / "ui"
+        self.assertTrue(ui.is_dir())
+        backup = Path(tempfile.mkdtemp(prefix="t55_ui_bak_"))
+        saved = backup / "ui"
+        shutil.copytree(str(ui), str(saved))
+        shutil.rmtree(str(ui))
+        try:
+            self._run_import_probe()
+        finally:
+            if not ui.exists():
+                shutil.copytree(str(saved), str(ui))
+            shutil.rmtree(str(backup), ignore_errors=True)
 
 
 if __name__ == "__main__":

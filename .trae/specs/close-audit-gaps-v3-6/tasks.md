@@ -76,15 +76,15 @@
 - [x] 4.7 回归：生命周期相关全量测试。
 
 ## Task 5｜P0-1 平台交互体（六体；MF-19；依赖 T1）
-- [ ] 5.1 designer/input_source/validator/compiler/renderer/problem_view 六体（`/api/graph` 可见 designer；删 `ui/` 后系统仍可运行——python 脚本 rename 两次、try/finally 还原）。
-- [ ] 5.2 designer 体契约写死两条 timer：`(designer, autosave, 30s, end_time)`、`(designer, autovalidate, 2s, end_time)`（doc A §3.1:108-110）；唯一堆（§9.12:306）。
-- [ ] 5.3 `config/designer.py` 保留纯函数（`validate_design`/`compile_view`/`eval_expression`）供体调用，不再承载发布逻辑。
+- [x] 5.1 designer/input_source/validator/compiler/renderer/problem_view 六体（`/api/graph` 可见 designer；删 `ui/` 后系统仍可运行——python 脚本 rename 两次、try/finally 还原）。
+- [x] 5.2 designer 体契约写死两条 timer：`(designer, autosave, 30s, end_time)`、`(designer, autovalidate, 2s, end_time)`（doc A §3.1:108-110）；唯一堆（§9.12:306）。
+- [x] 5.3 `config/designer.py` 保留纯函数（`validate_design`/`compile_view`/`eval_expression`）供体调用，不再承载发布逻辑。
 
 ## Task 5.5｜UI 纯渲染化（MF-3/B2）
-- [ ] 5.5.1 ops.js 一切编辑动作改 `POST /api/designer/event`（UserInputEvent 信封 `{kind,target,payload,seq}`）；本地只留纯视图（缩放/框选/临时拖影）；模型+撤销栈移入 designer 体 state（state = model+view+history，doc A §3.1:98-100）。
-- [ ] 5.5.2 画布/检查器/问题面板**只由** `GET /api/designer/render` 的 RenderSnapshotEvent 重建。
-- [ ] 5.5.3 四条机器验收：①curl 注入"新增体"事件→render 出现该体；②**500 负例（P6/R2-M4）**：`/api/designer/event` 桩返回 500 时界面不得出现该改动 + 无头浏览器 `Object.keys(window.DS)` 不含 `model/nodes/edges/undo/redo`（仅允许缩放/平移/网格/吸附/选区/临时层类键；`grep -n "dsCommitText(" ui/ops.js` 降为辅助）；③刷新后模型仍在（后端 state，非 localStorage）；④删 `ui/` 后 `python -c "import run"` 与 `/api/graph` 正常。
-- [ ] 5.5.4 localStorage 不得作模型真相（仅 designer 体 state 落盘副本的额外保险）。
+- [x] 5.5.1 ops.js 一切编辑动作改 `POST /api/designer/event`（UserInputEvent 信封 `{kind,target,payload,seq}`）；本地只留纯视图（缩放/框选/临时拖影）；模型+撤销栈移入 designer 体 state（state = model+view+history，doc A §3.1:98-100）。
+- [x] 5.5.2 画布/检查器/问题面板**只由** `GET /api/designer/render` 的 RenderSnapshotEvent 重建。
+- [x] 5.5.3 四条机器验收：①curl 注入"新增体"事件→render 出现该体；②**500 负例（P6/R2-M4）**：`/api/designer/event` 桩返回 500 时界面不得出现该改动 + 无头浏览器 `Object.keys(window.DS)` 不含 `model/nodes/edges/undo/redo`（仅允许缩放/平移/网格/吸附/选区/临时层类键；`grep -n "dsCommitText(" ui/ops.js` 降为辅助）；③刷新后模型仍在（后端 state，非 localStorage）；④删 `ui/` 后 `python -c "import run"` 与 `/api/graph` 正常。
+- [x] 5.5.4 localStorage 不得作模型真相（仅 designer 体 state 落盘副本的额外保险）。
 
 ## Task 6｜P0-2 单一数据通道（R1；6.1–6.8 ∥ Task 1；6.9 在 Task 1/2 验收后）
 **触碰面（R3-B5 + R4-B2 + P14'）**：spec §1.4 表 12 个端点/视图方法体 + `pump` 一处删除（`run.py:722`）+ `config/graph.py` 的 `INTERNAL_STREAMS` 定义与 `dsl_to_dict` 过滤 + `config/linter.py::_check_l7` + `config/designer.py::compile_view`（四处过滤）+ `tests/test_m6.py` 三断言（6.10③）+ `tests/test_designer.py` 四处断言改写（6.10④，:1007/:1032-1039/:1040-1048/:1164-1166——P14'）+ 新增文件；**禁改**：装配白名单 10 方法（spec §1.5）、`_run_once_demo`、`_body_dict`（`config/graph.py:2722`）。

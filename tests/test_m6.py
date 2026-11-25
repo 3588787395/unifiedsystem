@@ -57,7 +57,7 @@ from engine.envelope import new_event
 from engine.store import StateStore
 from engine.time_source import BacktestClock
 from engine.trace import TraceRecorder
-from run import System, WorkbenchHandler
+from run import DESIGNER_BODY_IDS, System, WorkbenchHandler
 from runtime.partition import PARTITION_OF, DualProcessSystem, validate_partition_table
 from runtime.streams import MemoryLink, TransportStream, XProcBus
 from sdk.container import ConfigError
@@ -124,11 +124,14 @@ class PersistSnapshotTests(unittest.TestCase):
                 # 任务 4（4.4）适配：meta.bodies 口径 = 可互通体集——生命周期三
                 # 装配体（registry/gate/audit）不进统一体集合（headless 生成模板
                 # 不装配三体且 restore 严格校验体集合相等），其余体表逐 id 相等。
+                # 任务 5（P0-1）适配：设计器六体同理不入集合（六体只驻工作台
+                # 装配；状态分片仍随 parts 透传）。
                 sorted(meta["bodies"]),
                 sorted(
                     body_id
                     for body_id in system.engine.body_table
                     if body_id not in system._lifecycle_body_ids
+                    and body_id not in DESIGNER_BODY_IDS
                 ),
             )
             self.assertTrue(os.path.isfile(os.path.join(snap, "inflight.json")))

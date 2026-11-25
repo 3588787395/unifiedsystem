@@ -37,12 +37,12 @@
 - [x] 4.6 `$ python -m unittest tests.test_seven_layers -v` → 七层路径全绿；旧 designs 迁移后 `artifacts/designs/*.json` 双写者 0。
 
 ## Task 5 / 5.5｜平台体 + UI 纯渲染化
-- [ ] 5.1 `$ python -c "import os; os.rename('ui','ui.bak'); ...` **写成一段 try/finally 脚本**：rename `ui→ui.bak` → `import run` → finally rename 还原（禁止裸 `mv`+`/tmp`——失败会把 `ui/` 留在外，R3-B4.5）→ import 成功；`$ curl -s http://127.0.0.1:8801/api/graph | python -c "import json,sys; g=json.load(sys.stdin); print(any(x.get('id','')=='designer' for x in g['bodies']))"` → `True`。
-- [ ] 5.2 `$ curl -s http://127.0.0.1:8801/api/graph | python -c "import json,sys; g=json.load(sys.stdin); b=[x for x in g['bodies'] if x.get('id','')=='designer']; print(len(b), b[0].get('timer') if b else None)"` → `1` + timer 信息含 `(designer, autosave, 30s, end_time)` 与 `(designer, autovalidate, 2s, end_time)`（R3-B4.2：`bodies` 元素无 `timers` 字段、过滤用 `id`，体卡片的 timer 字段来自 `_timer_info`）。
-- [ ] 5.5.3-① `$ curl -s -X POST http://127.0.0.1:8801/api/designer/event -d '{"kind":"add_node","payload":{"type":"compute","name":"x1"}}'; sleep 0.5; curl -s http://127.0.0.1:8801/api/designer/render | grep x1` → render 出现 x1。
-- [ ] 5.5.3-②（P6 行为判据，取代 grep）：桩 `/api/designer/event` 返回 500（实现前用测试桩注入）→ 无头浏览器截图/DOM 断言界面**无**该改动；`Object.keys(window.DS)` 不含 `model/nodes/edges/undo/redo`。辅助：`$ grep -n "dsCommitText(" ui/ops.js` → 0 命中（辅助证据，不作主判据）。
-- [ ] 5.5.3-③ 刷新后模型仍在：`$ curl -s http://127.0.0.1:8801/api/designer/render | grep x1` → 刷新后仍在（后端 state）。
-- [ ] 5.5.3-④ 删 `ui/` 后 `python -c "import run"` 与 `/api/graph` 正常（复用 5.1 脚本，服务级）。
+- [x] 5.1 `$ python -c "import os; os.rename('ui','ui.bak'); ...` **写成一段 try/finally 脚本**：rename `ui→ui.bak` → `import run` → finally rename 还原（禁止裸 `mv`+`/tmp`——失败会把 `ui/` 留在外，R3-B4.5）→ import 成功；`$ curl -s http://127.0.0.1:8801/api/graph | python -c "import json,sys; g=json.load(sys.stdin); print(any(x.get('id','')=='designer' for x in g['bodies']))"` → `True`。
+- [x] 5.2 `$ curl -s http://127.0.0.1:8801/api/graph | python -c "import json,sys; g=json.load(sys.stdin); b=[x for x in g['bodies'] if x.get('id','')=='designer']; print(len(b), b[0].get('timer') if b else None)"` → `1` + timer 信息含 `(designer, autosave, 30s, end_time)` 与 `(designer, autovalidate, 2s, end_time)`（R3-B4.2：`bodies` 元素无 `timers` 字段、过滤用 `id`，体卡片的 timer 字段来自 `_timer_info`）。
+- [x] 5.5.3-① `$ curl -s -X POST http://127.0.0.1:8801/api/designer/event -d '{"kind":"add_node","payload":{"type":"compute","name":"x1"}}'; sleep 0.5; curl -s http://127.0.0.1:8801/api/designer/render | grep x1` → render 出现 x1。
+- [x] 5.5.3-②（P6 行为判据，取代 grep）：桩 `/api/designer/event` 返回 500（实现前用测试桩注入）→ 无头浏览器截图/DOM 断言界面**无**该改动；`Object.keys(window.DS)` 不含 `model/nodes/edges/undo/redo`。辅助：`$ grep -n "dsCommitText(" ui/ops.js` → 0 命中（辅助证据，不作主判据）。
+- [x] 5.5.3-③ 刷新后模型仍在：`$ curl -s http://127.0.0.1:8801/api/designer/render | grep x1` → 刷新后仍在（后端 state）。
+- [x] 5.5.3-④ 删 `ui/` 后 `python -c "import run"` 与 `/api/graph` 正常（复用 5.1 脚本，服务级）。
 
 ## Task 6｜单一数据通道（R1）
 - [x] 6.1/6.2 `$ python -m unittest tests.test_telemetry_channel -v` → 全绿（MonitorBody 收指标→state 有指标）。

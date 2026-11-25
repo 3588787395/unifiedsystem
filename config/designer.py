@@ -14,11 +14,9 @@
   abs/min/max/round/floor/ceil/len/sum/any/all/sorted 白名单函数；
   危险输入（eval/exec/open/双下划线/方法调用/lambda/推导式/切片/裸名/超长）
   一律结构化 {ok: False, error}，绝不抛异常；value 保证 JSON 可序列化；
-- publish_design(dsl, note, operator, directory)/list_designs(directory)/
-  rollback(version, directory)：设计稿发布/版本列表/回滚（<version>.json 全文
-  ＋manifest 审计{version, created, digest, parent, note, operator}＋manifest.json
-  索引；digest=规范化 JSON 的 sha256；parent=上一最新版本 digest；显式 directory
-  参数供测试隔离，默认 artifacts/designs）；
+- publish_design/list_designs/rollback/publish_with_refactors 已删（任务 5
+  MF-19 纯函数化：设计稿发布/版本/回滚唯一口径＝定义库 DefinitionStore，
+  sys.lifecycle 唯一写者；本模块只保留纯函数）；
 - record_refactor(kind, from_dsl, to_dsl, note, directory)/list_refactors(directory)：
   DSL 级重构日志（design-<UTC毫秒>-<kind>.json；semantic_diff/equivalence 只读引用
   sdk.refactor 常量；summary 对比前后顶层 bodies[id] 与 streams[name] 增删；
@@ -36,7 +34,6 @@ from __future__ import annotations
 
 import ast
 import copy
-import datetime
 import hashlib
 import json
 import math
@@ -1068,6 +1065,70 @@ TYPE_META = {
         "produce_hint": [],
         "desc": "指标上报终态（观察面）。",
     },
+    # 任务 5（P0-1 平台即统一体）：设计器六体元数据——TYPE_FACTORIES 全类型
+    # 口径补齐（metrics_report 平台基础设施同先例入目录）；六体为平台单例体
+    # （id 固定等于 type），DSL 编译入装配不改变六体挂载驻留语义。
+    "input_source": {
+        "label": "设计器输入源",
+        "domain": "common",
+        "role": "source",
+        "params": {},
+        "subscribe_hint": [],
+        "produce_hint": ["sys.designer.bus"],
+        "desc": "设计器输入源体（平台单例，源角色）：Cmd user.input 信封化入链"
+                 "（{kind,target,payload,seq}），UI 编辑动作的唯一入口面。",
+    },
+    "designer": {
+        "label": "设计器",
+        "domain": "common",
+        "role": "operator",
+        "params": {},
+        "subscribe_hint": ["sys.designer.bus", "timer.ticks"],
+        "produce_hint": ["sys.designer.bus"],
+        "desc": "设计器体（平台单例，设计角色）：state=model+view+history——"
+                 "模型/撤销栈/选区唯一真相；订阅 user.input 与定时节拍"
+                 "（autosave 30s/autovalidate 2s，唯一定时器注册）。",
+    },
+    "validator": {
+        "label": "设计器校验",
+        "domain": "common",
+        "role": "operator",
+        "params": {},
+        "subscribe_hint": ["sys.designer.bus"],
+        "produce_hint": ["sys.designer.bus"],
+        "desc": "设计器校验体（平台单例，校验角色）：model.changed→纯函数校验"
+                 "（schema+linter）→problem.report；无自有状态。",
+    },
+    "compiler": {
+        "label": "设计器编译",
+        "domain": "common",
+        "role": "operator",
+        "params": {},
+        "subscribe_hint": ["sys.designer.bus"],
+        "produce_hint": ["sys.designer.bus"],
+        "desc": "设计器编译体（平台单例，编译角色）：compile.request→复用 compile"
+                 " 机器→compile.result/execution.plan；无自有状态。",
+    },
+    "renderer": {
+        "label": "设计器渲染",
+        "domain": "common",
+        "role": "view",
+        "params": {},
+        "subscribe_hint": ["sys.designer.bus"],
+        "produce_hint": ["sys.designer.bus"],
+        "desc": "设计器渲染体（平台单例，视图角色（物化））：物化模型/选区/视图/"
+                 "问题/编译产物镜像（GET /api/designer/render 只读出口）→render.snapshot。",
+    },
+    "problem_view": {
+        "label": "设计器问题面板",
+        "domain": "common",
+        "role": "view",
+        "params": {},
+        "subscribe_hint": ["sys.designer.bus"],
+        "produce_hint": [],
+        "desc": "设计器问题面板体（平台单例，视图角色）：problem.report→计数与"
+                 "最近问题清单；无产出。",
+    },
 }
 
 # ---- 模板声明（demo/business/real/csv 四图） ----
@@ -1910,12 +1971,10 @@ def eval_expression(expr, sample):
     return {"ok": True, "value": value}
 
 
-# ==================== 任务 5：设计稿发布/版本/回滚与重构日志 ====================
+# ==================== 任务 5：重构日志（发布/版本/回滚已收口定义库，MF-19） ====================
 
-DEFAULT_DESIGN_DIR = "artifacts/designs"
 DEFAULT_REFACTOR_DIR = "artifacts/refactor"
 
-_DESIGN_VERSION_RE = re.compile(r"\d+\Z")
 _REFACTOR_KIND_UNSAFE_RE = re.compile(r"[^0-9A-Za-z_.\-]+")
 
 
@@ -1939,111 +1998,6 @@ def _write_json(path: str, payload) -> None:
     with open(tmp_path, "w", encoding="utf-8") as handle:
         handle.write(text)
     os.replace(tmp_path, path)
-
-
-def _scan_design_versions(directory: str) -> dict:
-    """扫描目录内 <N>.json 版本文件 → {N: 路径}（缺目录返回 {}；忽略其它文件）。"""
-    versions: dict = {}
-    if not os.path.isdir(directory):
-        return versions
-    for name in os.listdir(directory):
-        if not name.endswith(".json"):
-            continue
-        stem = name[: -len(".json")]
-        if not _DESIGN_VERSION_RE.match(stem):
-            continue
-        versions[int(stem)] = os.path.join(directory, name)
-    return versions
-
-
-def _read_version_payload(path: str):
-    """读版本文件 → {dsl, manifest}；不可读/结构不符返回 None。"""
-    try:
-        with open(path, encoding="utf-8") as handle:
-            payload = json.load(handle)
-    except (OSError, ValueError):
-        return None
-    if (
-        isinstance(payload, dict)
-        and "dsl" in payload
-        and isinstance(payload.get("manifest"), dict)
-    ):
-        return payload
-    return None
-
-
-def publish_design(dsl, note="", operator="", directory=DEFAULT_DESIGN_DIR):
-    """发布设计稿为新版本（<version>.json 全文＋manifest.json 索引）→ 返回 manifest。
-
-    manifest 审计字段：version（目录内自增整数字符串）/ created（ISO8601 本地时间）/
-    digest（规范化 JSON sha256）/ parent（上一最新版本 digest，首版空串）/ note /
-    operator。原子顺序：先写 <version>.json 成功，再按全部版本文件重建 manifest.json
-    （键 versions 按版本升序；索引损坏/缺失随之自愈）。
-    """
-    dsl = copy.deepcopy(dsl)
-    os.makedirs(directory, exist_ok=True)
-    versions = _scan_design_versions(directory)
-    next_version = (max(versions) if versions else 0) + 1
-    parent = ""
-    if versions:
-        latest = _read_version_payload(versions[max(versions)])
-        if latest is not None:
-            parent = str(latest["manifest"].get("digest") or "")
-    manifest = {
-        "version": str(next_version),
-        "created": datetime.datetime.now().isoformat(),
-        "digest": _design_digest(dsl),
-        "parent": parent,
-        "note": str(note or ""),
-        "operator": str(operator or ""),
-    }
-    version_path = os.path.join(directory, "%d.json" % next_version)
-    _write_json(version_path, {"dsl": dsl, "manifest": manifest})
-    # manifest.json 索引：以版本文件为准重建（版本升序）
-    index = []
-    for number in sorted(set(versions) | {next_version}):
-        payload = _read_version_payload(versions.get(number) or version_path)
-        if payload is not None:
-            index.append(payload["manifest"])
-    _write_json(os.path.join(directory, "manifest.json"), {"versions": index})
-    return manifest
-
-
-def list_designs(directory=DEFAULT_DESIGN_DIR):
-    """设计稿版本列表 = manifest.json 的 versions（缺文件/索引损坏返回 []）。"""
-    path = os.path.join(directory, "manifest.json")
-    if not os.path.isfile(path):
-        return []
-    try:
-        with open(path, encoding="utf-8") as handle:
-            payload = json.load(handle)
-    except (OSError, ValueError):
-        return []
-    if not isinstance(payload, dict) or not isinstance(payload.get("versions"), list):
-        return []
-    return list(payload["versions"])
-
-
-def rollback(version, directory=DEFAULT_DESIGN_DIR):
-    """检出历史设计稿 → {dsl, manifest}；版本不存在/digest 校验失败抛 ValueError。"""
-    version = str(version)
-    if not _DESIGN_VERSION_RE.match(version):
-        raise ValueError("版本号非法: %r" % (version,))
-    path = os.path.join(directory, "%s.json" % version)
-    payload = _read_version_payload(path)
-    if payload is None:
-        if not os.path.isfile(path):
-            raise ValueError("版本不存在: %s（目录 %s）" % (version, directory))
-        raise ValueError("设计稿文件损坏或结构非法（版本 %s）" % version)
-    manifest = payload["manifest"]
-    actual = _design_digest(payload["dsl"])
-    recorded = str(manifest.get("digest") or "")
-    if actual != recorded:
-        raise ValueError(
-            "设计稿校验失败: 版本 %s digest 不匹配（重算 %s，登记 %s，文件可能被篡改）"
-            % (version, actual, recorded)
-        )
-    return {"dsl": payload["dsl"], "manifest": manifest}
 
 
 def _top_names(dsl, key: str) -> set:
@@ -2124,42 +2078,3 @@ def list_refactors(directory=DEFAULT_REFACTOR_DIR):
             records.append(payload)
     records.sort(key=lambda item: -(float(item.get("ts") or 0.0)))
     return records
-
-
-# ==================== 任务 10c：发布重构入账（publish_with_refactors） ====================
-
-
-def publish_with_refactors(
-    dsl,
-    note="",
-    operator="",
-    design_directory=DEFAULT_DESIGN_DIR,
-    refactor_directory=DEFAULT_REFACTOR_DIR,
-):
-    """发布版本并先行入账 design.refactors 重构队列 → 返回 publish_design 结果。
-
-    队列逐条调用 record_refactor(item["kind"], item.get("from_dsl") or {},
-    item.get("to_dsl") or {}, note=item.get("note") or "", directory=…)：kind 按实际
-    容忍度入账（record_refactor 内 str(kind) 化；记录保留原样、文件名净化回落
-    refactor），from_dsl/to_dsl/note 缺省容错为 {}/{}/""；缺 kind 键或条目非 dict
-    直接抛错（KeyError/TypeError）——异常不吞，由调用方（发布路由）包装 400。
-    队列非空时深拷贝 DSL 后置 design.refactors=[] 再发布（发布版本不携带已入账
-    队列；调用方 DSL 不被就地修改）；空队列/无 design 键直接透传发布。
-    """
-    queue = []
-    if isinstance(dsl, dict):
-        design = dsl.get("design")
-        if isinstance(design, dict) and isinstance(design.get("refactors"), list):
-            queue = list(design["refactors"])
-    for item in queue:
-        record_refactor(
-            item["kind"],
-            item.get("from_dsl") or {},
-            item.get("to_dsl") or {},
-            note=item.get("note") or "",
-            directory=refactor_directory,
-        )
-    if queue:
-        dsl = copy.deepcopy(dsl)
-        dsl.setdefault("design", {})["refactors"] = []
-    return publish_design(dsl, note=note, operator=operator, directory=design_directory)

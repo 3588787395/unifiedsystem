@@ -22,6 +22,14 @@ from backtest.runner import (
 )
 from bodies.audit import AuditBody
 from bodies.business import load_bar_file
+from bodies.designer import (
+    CompilerBody,
+    DesignerBody,
+    InputSourceBody,
+    ProblemViewBody,
+    RendererBody,
+    ValidatorBody,
+)
 from bodies.gate import GateBody
 from bodies.monitor import MonitorBody
 from bodies.registry import RegistryBody
@@ -58,10 +66,14 @@ from config.graph import (
     CONTROL_ACTIONS,
     CONTROL_KIND,
     CONTROL_STREAM,
+    DESIGNER_BUS_STREAM,
+    DESIGNER_KINDS,
+    DESIGNER_UI_KINDS,
     INTERNAL_STREAMS,
     LIFECYCLE_KINDS,
     LIFECYCLE_STREAM,
     METRICS_STREAM,
+    TIMER_TICKS_STREAM,
     compile_graph,
     container_to_dict,
     dsl_to_dict,
@@ -114,7 +126,22 @@ REPLAY_MAX_DAYS = 400
 # 体∪守卫包装体（spec §1.4 row 8），sys.monitor/replay/sys.timer.control 不产
 # 生卡片，甲板集合不变。
 DECK_INFRA_IDS = frozenset(
-    {"sys.timer.control", "sys.monitor", "replay", "registry", "gate", "audit"}
+    {
+        "sys.timer.control",
+        "sys.monitor",
+        "replay",
+        "registry",
+        "gate",
+        "audit",
+        # 任务 5（P0-1）：设计器六体——平台基础设施，不产生甲板卡片
+        # （designer 体卡 timer 字段仍见 /api/graph bodies，非甲板卡）。
+        "input_source",
+        "designer",
+        "validator",
+        "compiler",
+        "renderer",
+        "problem_view",
+    }
 )
 SNAPSHOT_DIR = os.path.join(ROOT, "artifacts", "snapshots")
 # 任务 4（P0-6 生命周期）：定义库生命周期请求 kind 清单（sys.lifecycle 流）。
@@ -134,8 +161,37 @@ LIFECYCLE_ACTIONS = (
     "rollback_design",
 )
 LIFECYCLE_MAX_ROUNDS = 64  # 单次排空上限（防御级联失控；正常一轮即完）
-# 装配基础设施体 id（用户图体撞名让位清单；任务 12.7 前的保守防御）
-LIFECYCLE_INFRA_IDS = frozenset({"registry", "gate", "audit"})
+# 任务 5（P0-1 平台即统一体）：设计器六体排空上限（事件链 user.input→designer
+# →validator/compiler→renderer/problem_view 五轮内静止；32 为防御冗余）。
+DESIGNER_MAX_ROUNDS = 32
+# 任务 5（P0-1）：设计器六体角色字面值（doc A §3:95-146 逐字；装配体与
+# TYPE_FACTORIES 工厂同源——/api/graph bodies 的 role 字段即此）。
+DESIGNER_ROLES = {
+    "input_source": "源角色",
+    "designer": "设计角色",
+    "validator": "校验角色",
+    "compiler": "编译角色",
+    "renderer": "视图角色(物化)",
+    "problem_view": "视图角色",
+}
+# 装配基础设施体 id（用户图体撞名让位清单；任务 12.7 前的保守防御）。
+# 任务 5 增补设计器六体：DSL 编译同名体（TYPE_FACTORIES 单例契约）让位装配六体。
+LIFECYCLE_INFRA_IDS = frozenset({
+    "registry",
+    "gate",
+    "audit",
+    "input_source",
+    "designer",
+    "validator",
+    "compiler",
+    "renderer",
+    "problem_view",
+})
+# 任务 5（P0-1）：设计器六体 id 集——快照统一体集合口径过滤用（对称于
+# _lifecycle_body_ids 的 Task 4 先例：headless 生成模板不装配设计器六体且
+# restore 严格校验体集合相等；六体状态分片仍随 parts 惰性透传，模板对
+# parts 无体集校验）。
+DESIGNER_BODY_IDS = frozenset(DESIGNER_ROLES)
 # 域错 → HTTP 状态映射（409 乐观锁冲突/非法跳转/发布门禁，404 不存在，
 # 400 校验失败；任务 4.3/4.5）。
 _LIFECYCLE_STATUS = {
@@ -485,6 +541,58 @@ class System:
             body.id
             for body in (self.registry_body, self.gate_body, self.audit_body)
         )
+        # 任务 5（P0-1 平台即统一体）：设计器六体驻留装配——设计器自身也长在
+        # 统一体树上（bodies/designer.py：input_source/designer/validator/
+        # compiler/renderer/problem_view，doc A §3 六体契约逐字）。单一内部流
+        # sys.designer.bus（Cmd 请求与 Evt 产物共流，sys.lifecycle 先例；kind
+        # 全集 config.graph.DESIGNER_KINDS）；timer.ticks 为引擎标准定时流
+        # （designer 双定时节拍 autosave 30s/autovalidate 2s 经唯一堆注册——
+        # register_timers 读 body_table，六体在 mounted 内），DSL 未声明时兜底
+        # 注册（engine._compile 校验订阅流必须注册）。UI 编辑经 designer_event
+        # 持锁 _designer_drain 同步排空（与 _drain_lifecycle 同机制）：正常泵帧
+        # 期间队列恒空，engine.iterate 不见设计器事件（pump 安全）。草稿随重挂
+        # 承接（_designer_states 深拷贝回填——切图/应用设计不丢设计器草稿）。
+        self.bus.add_stream(StreamSpec(
+            DESIGNER_BUS_STREAM,
+            schema=set(DESIGNER_KINDS),
+            key="id",
+            buffer=BUFFER_BOUNDED,
+            semantics=SEM_SNAPSHOT,
+            capacity=512,
+        ))
+        try:
+            self.bus.add_stream(StreamSpec(
+                TIMER_TICKS_STREAM,
+                schema={"timer.tick"},
+                key="subject",
+                buffer=BUFFER_BOUNDED,
+                semantics=SEM_SNAPSHOT,
+                capacity=64,
+            ))
+        except ValueError:
+            pass  # DSL 已声明 timer.ticks（demo/business 图）——不重复注册
+        # 草稿随重挂承接：上一装配六体的活状态深拷贝回填（切图/应用设计
+        # 不丢设计器草稿；drain 重绑 body.state，故承接读体表而非缓存快照）。
+        # 注意先存旧列表再重建——self._designer_bodies 随重挂整表重建。
+        prev_designer_bodies = getattr(self, "_designer_bodies", None)
+        self._designer_bodies = [
+            InputSourceBody(),
+            DesignerBody(),
+            ValidatorBody(),
+            CompilerBody(),
+            RendererBody(),
+            ProblemViewBody(),
+        ]
+        for body in self._designer_bodies:
+            body.dsl_type = body.id
+            body.dsl_role = DESIGNER_ROLES[body.id]
+        if prev_designer_bodies:
+            prev_states = {body.id: body.state for body in prev_designer_bodies}
+            for body in self._designer_bodies:
+                prev = prev_states.get(body.id)
+                if isinstance(prev, dict):
+                    body.state = copy.deepcopy(prev)
+        self._designer_body_ids = frozenset(body.id for body in self._designer_bodies)
         # 任务 4（4.4）：MonitorBody/ReplayBody 构造时已注入 INTERNAL_STREAMS——
         # 引擎级指标载荷/回放帧剔除内部平台流水位行/流增量（sys.lifecycle 同
         # sys.metrics 口径；golden 基线 watermarks 行数/流名单与
@@ -496,7 +604,7 @@ class System:
             self.registry_body,
             self.gate_body,
             self.audit_body,
-        ]
+        ] + self._designer_bodies
         # 6.9②：metrics_stream 按「装配体是否订阅 sys.metrics」计算——MonitorBody/
         # ReplayBody 恒订阅，System 装配恒得 "sys.metrics"；裸引擎装配（未挂聚合体）
         # 为 None，引擎发布被唯一抑制点拦下（tests/test_metrics_stream_absent.py A/B）。
@@ -1079,6 +1187,177 @@ class System:
                 str(response.get("error") or "设计回滚失败")
             )
         return dict(response.get("result") or {})
+
+    # ---- 任务 5（P0-1 平台即统一体）：设计器六体事件链（sys.designer.bus 通道） ----
+
+    def designer_event(self, kind, payload, operator="workbench") -> dict:
+        """设计器 UI 编辑请求唯一入口（任务 5.5.3）：kind＋payload →
+        Cmd user.input → _designer_drain 同步排空 → 应答。
+
+        与 lifecycle_action 同构：持 self.lock 构造 Cmd user.input 信封
+        （{kind, payload}）投 sys.designer.bus（input_source 源体转发），
+        随后 _designer_drain 同步排空——六体批处理＋产出事件回投，事件链
+        多跳传播在 POST 处理器内同步步进到静默。与 pump 同持 self.lock：
+        正常泵帧期间队列恒空，engine.iterate 永不见设计器事件（pump 安全）。
+        未知 kind ValueError（HTTP 层 400）；模型真相在后端 designer 体，
+        界面只在应答成功后拉取渲染快照（GET /api/designer/render）。
+        """
+        kind = str(kind or "")
+        if kind not in DESIGNER_UI_KINDS:
+            raise ValueError(
+                "未知设计器动作 %r（可用: %s）"
+                % (kind, ", ".join(sorted(DESIGNER_UI_KINDS)))
+            )
+        payload = dict(payload or {})
+        with self.lock:
+            request = new_event(
+                "Cmd",
+                "user.input",
+                "designer",
+                {"kind": kind, "payload": payload},
+                {"source": "workbench", "operator": str(operator or "workbench")},
+                ts=time.time(),
+            )
+            self.engine.submit(DESIGNER_BUS_STREAM, request)
+            produced = self._designer_drain()
+            designer = self._designer_body_state("designer") or {}
+            return {
+                "ok": True,
+                "kind": kind,
+                "request": kind,
+                "event_id": request.id,
+                "produced": len(produced),
+                "seq": int(designer.get("seq", 0)),
+                "rev": int(designer.get("rev", 0)),
+                "dirty": int(designer.get("rev", 0))
+                != int(designer.get("saved_rev", 0)),
+                "history": len(designer.get("history") or []),
+                "future": len(designer.get("future") or []),
+                "last_error": designer.get("last_error"),
+            }
+
+    def _designer_body_state(self, body_id):
+        """设计器六体活状态（drain 重绑 body.state 后仍读最新引用）。"""
+        for body in getattr(self, "_designer_bodies", []) or []:
+            if body.id == body_id:
+                return body.state
+        return None
+
+    def _designer_drain(self) -> list:
+        """同步排空 sys.designer.bus：六体批处理＋产出事件回投
+        （_drain_lifecycle 同机制）。
+
+        每轮 queue.drain() 取批，按链路固定顺序（input_source→designer→
+        validator→compiler→renderer→problem_view）调体 fn（engine._deliver
+        同契约：fn(state, events) → (new_state, out_events)；out.kind 必须
+        命中流 schema——_route_output 同口径检查），产出事件回投队列进入
+        下一轮；轮空即收，超过 DESIGNER_MAX_ROUNDS 轮抛 RuntimeError
+        （防御级联失控）。返回排空期间产出的全部事件（可观察计数/测试）。
+        """
+        queue = self.bus.stream(DESIGNER_BUS_STREAM)
+        schema = queue.spec.schema
+        produced = []
+        for _ in range(DESIGNER_MAX_ROUNDS):
+            batch = queue.drain()
+            if not batch:
+                return produced
+            for body in self._designer_bodies:
+                new_state, out_events = body.fn(body.state, batch)
+                body.state = new_state
+                for out in out_events:
+                    if out.kind not in schema:
+                        raise ValueError(
+                            "设计器产出事件 kind %r 不在 %s schema（路由契约）"
+                            % (out.kind, DESIGNER_BUS_STREAM)
+                        )
+                    self.engine.submit(DESIGNER_BUS_STREAM, out)
+                    produced.append(out)
+        if queue.drain():
+            raise RuntimeError(
+                "设计器排空超过 %d 轮（级联失控防护）" % DESIGNER_MAX_ROUNDS
+            )
+        return produced
+
+    def designer_render(self) -> dict:
+        """设计器渲染快照（GET /api/designer/render）：renderer 物化镜像＋
+        designer 节拍/序号（只读，持锁深拷贝）。
+
+        模型真相在 designer 体（history/future 撤销栈同驻），视图物化在
+        renderer 体；问题面板读 problem.report 物化槽，编译/执行计划读
+        compile.result/execution.plan 物化槽。dirty = rev≠saved_rev
+        （发布收口对齐 saved_rev；完整草稿落盘属任务 13，本端点只报状态）。
+        """
+        with self.lock:
+            designer = self._designer_body_state("designer") or {}
+            renderer = self._designer_body_state("renderer") or {}
+            beats = designer.get("beats") or {}
+            return {
+                "ok": True,
+                "model": copy.deepcopy(renderer.get("model")),
+                "text": str(designer.get("text") or ""),
+                "selection": copy.deepcopy(renderer.get("selection")) or [],
+                "view": copy.deepcopy(renderer.get("view"))
+                or {"zoom": 1.0, "pan_x": 0.0, "pan_y": 0.0, "grid": True,
+                    "snap": True},
+                "beats": {
+                    "autosave": int(beats.get("autosave", 0)),
+                    "autovalidate": int(beats.get("autovalidate", 0)),
+                },
+                "seq": int(designer.get("seq", 0)),
+                "rev": int(designer.get("rev", 0)),
+                "dirty": int(designer.get("rev", 0))
+                != int(designer.get("saved_rev", 0)),
+                "problems": copy.deepcopy(renderer.get("problems")),
+                "compile": copy.deepcopy(renderer.get("compile")),
+                "plan": copy.deepcopy(renderer.get("plan")),
+                "render": {
+                    "version": int(renderer.get("version", 0)),
+                    "rev": int(renderer.get("rev", 0)),
+                },
+                "history": len(designer.get("history") or []),
+                "future": len(designer.get("future") or []),
+                "last_error": designer.get("last_error"),
+            }
+
+    def designer_mark_saved(self) -> dict:
+        """发布收口对齐已保存修订（任务 5）：saved_rev=rev → render 的 dirty 归 False。
+
+        界面 DS.dirty 语义（发布后清脏）与后端 rev/saved_rev 口径对齐；完整
+        草稿落盘属任务 13，此处只对齐状态口径。
+        """
+        with self.lock:
+            designer = self._designer_body_state("designer") or {}
+            designer["saved_rev"] = int(designer.get("rev", 0))
+            return {"ok": True, "saved_rev": int(designer["saved_rev"])}
+
+    def designer_publish_finalize(self) -> dict:
+        """发布收口（任务 5.5）：已入账草稿重构队列清账＋saved_rev 对齐。
+
+        发布路由成功后调用：草稿 design.refactors 队列已由发布路由入账
+        （designer_record_refactor），不清账会导致下次发布重复入账。清账走
+        正规事件链（set_model → 六体批处理：validator/compiler/renderer 全链
+        刷新），随后 designer_mark_saved 对齐修订（dirty 归 False）；撤销栈
+        保留清账前文本（undo 可回到带队列态——与前端旧口径一致）。幂等咽喉
+        （bodies/designer.py _mutate）保证无队列可清时不增修订。
+        """
+        with self.lock:
+            text = str((self._designer_body_state("designer") or {}).get("text") or "")
+        if text:
+            try:
+                model = json.loads(text)
+            except ValueError:
+                model = None
+            if isinstance(model, dict):
+                design = model.get("design")
+                if isinstance(design, dict) and design.get("refactors"):
+                    design["refactors"] = []
+                    self.designer_event(
+                        "set_model",
+                        {"text": json.dumps(model, ensure_ascii=False),
+                         "reason": "发布收口清账"},
+                        operator="publish",
+                    )
+        return self.designer_mark_saved()
 
     def legacy_control(self, payload) -> dict:
         """旧 /api/control 动作兼容垫片（ui/app.js 既有调用：
@@ -1751,14 +2030,16 @@ class System:
                 "cursor": int(self._cursor),
                 "counter": int(self._counter),
                 "created": time.time(),
-                # 任务 4（4.4）：生命周期三装配体（registry/gate/audit）不进统一体
-                # 集合口径——headless 生成模板（任务 3 冻结）不装配生命周期体且
-                # restore 严格校验体集合相等；三体持久层在 definitions//audit.jsonl，
+                # 任务 4（4.4）＋任务 5（P0-1）：生命周期三装配体与设计器六体
+                # 不进统一体集合口径——headless 生成模板（任务 3 冻结）不装配
+                # 生命周期体/设计器六体且 restore 严格校验体集合相等；三体持久层
+                # 在 definitions//audit.jsonl、六体草稿在后端 designer.state，
                 # 状态分片仍随 parts 惰性透传（模板对 parts 无体集校验）。
                 "bodies": sorted(
                     body_id
                     for body_id in self.engine.body_table
                     if body_id not in self._lifecycle_body_ids
+                    and body_id not in DESIGNER_BODY_IDS
                 ),
                 "parts": [
                     {"body_id": r["body_id"], "bytes": r["bytes"]} for r in records
@@ -1793,12 +2074,14 @@ class System:
                 raise FileNotFoundError("快照目录缺少 meta.json: %s" % target)
             with open(meta_path, "r", encoding="utf-8") as fh:
                 meta = json.load(fh)
-            # 任务 4（4.4）：对账口径与 persist_snapshots 对称——生命周期三装配体
-            # 不进统一体集合比较（headless 模板体集可互通；三体状态走 parts 回填）。
+            # 任务 4（4.4）＋任务 5（P0-1）：对账口径与 persist_snapshots 对称——
+            # 生命周期三装配体与设计器六体不进统一体集合比较（headless 模板体集
+            # 可互通；状态分片走 parts 回填）。
             bodies_now = sorted(
                 body_id
                 for body_id in self.engine.body_table
                 if body_id not in self._lifecycle_body_ids
+                and body_id not in DESIGNER_BODY_IDS
             )
             bodies_saved = sorted(meta.get("bodies") or [])
             if bodies_now != bodies_saved:
@@ -2000,6 +2283,8 @@ class System:
         )
         # 任务 6（6.3#5）：产出流背压读 MonitorBody 流表（引擎级 MetricEvent
         # .watermarks——引擎发布侧已剔除 sys.metrics；原 bus.stream().stats() 直读）。
+        # 任务 5（5.5）：装配侧体（设计器六体）的产出流 sys.designer.bus 不入引擎
+        # 水位表——「每条产出流一项」契约不缺行：查不到水位按背压 0 补齐。
         watermark = {
             str(stats.get("stream")): stats
             for stats in self._engine_metrics().get("watermarks") or []
@@ -2007,9 +2292,10 @@ class System:
         backpressure = []
         for name in body.produce:
             stats = watermark.get(name)
-            if stats is None:
-                continue
-            backpressure.append({"stream": name, "backpressure": int(stats["backpressure"])})
+            backpressure.append({
+                "stream": name,
+                "backpressure": int(stats["backpressure"]) if stats else 0,
+            })
         return {
             "receive": {
                 "iteration": int(latest.get("iteration", 0)) if latest else 0,
@@ -2108,7 +2394,12 @@ class System:
         with self.lock:
             snap = self.trace.snapshot()
             calls = snap["calls"]
-            entries = {item["body"]: item for item in self.timer.entries()}
+            # 任务 5（R3-B4.2）：按体收集定时条目为列表——designer 双定时节拍
+            # （autosave/autovalidate）不再被 dict 折叠掉；_timer_info 单条/多条
+            # 兼容（单定时体形状逐字节不变）。
+            entries: dict = {}
+            for item in self.timer.entries():
+                entries.setdefault(item["body"], []).append(item)
             # 任务 17 缺口 6：收段分类一次性构建（体×kind/subject），供五段视图复用
             classify = self._receive_classify(snap["events"])
             # 任务 6（6.3#8）：运行体表改读装配体表（编译期体∪守卫包装体∪基础
@@ -2250,14 +2541,43 @@ class System:
 
     @staticmethod
     def _timer_info(entry) -> dict | None:
-        """把定时条目裁剪为卡片/统一体展示所需字段。"""
+        """把定时条目裁剪为卡片/统一体展示所需字段。
+
+        任务 5（R3-B4.2）：单条目 → {kind, next, interval, end_time}（单定时体
+        逐字节不变）；多条目（designer 双定时节拍）→ 主字段取首条 + ``entries``
+        全量行（每行含 body/kind/next/interval/end_time）——bodies 元素无
+        ``timers`` 复数字段，过滤用 ``id``。
+        """
         if not entry:
             return None
+        items = entry if isinstance(entry, list) else [entry]
+        rows = sorted(
+            (
+                {
+                    "body": item["body"],
+                    "kind": item["kind"],
+                    "next": item["next"],
+                    "interval": item["interval"],
+                    "end_time": item["end_time"],
+                }
+                for item in items
+            ),
+            key=lambda row: str(row["kind"]),
+        )
+        primary = rows[0]
+        if len(rows) == 1:
+            return {
+                "kind": primary["kind"],
+                "next": primary["next"],
+                "interval": primary["interval"],
+                "end_time": primary["end_time"],
+            }
         return {
-            "kind": entry["kind"],
-            "next": entry["next"],
-            "interval": entry["interval"],
-            "end_time": entry["end_time"],
+            "kind": primary["kind"],
+            "next": primary["next"],
+            "interval": primary["interval"],
+            "end_time": primary["end_time"],
+            "entries": rows,
         }
 
     def telemetry(self) -> dict:
@@ -2517,6 +2837,9 @@ class System:
             # 任务 4（4.4）：生命周期三装配体与基础设施体同口径——切换全程驻留
             # （RegistryBody/GateBody/AuditBody 卸载即断定义库唯一写者/发布门禁/
             # 审计链，且 lifecycle 排空会因事件无消费者失控）。
+            # 任务 5（P0-1）：设计器六体同口径驻留（默认 demo 服务 /api/graph
+            # 必见 designer；六体 id 对称于 LIFECYCLE_INFRA_IDS 让位清单，
+            # target.bodies 不含六体——DSL 单例契约防重复）。
             staged_bodies = target.bodies + [
                 self.control_body,
                 self.monitor_body,
@@ -2524,7 +2847,7 @@ class System:
                 self.registry_body,
                 self.gate_body,
                 self.audit_body,
-            ]
+            ] + self._designer_bodies
             plan = migrate_switch(
                 self.engine.body_table,
                 staged_bodies,
@@ -2744,14 +3067,44 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             # /api/definitions/{id}[/{validate|test|generate|publish|restore}]（任务 4.5）
             self._definitions_api(method, path)
         elif path == "/api/designer/event" and method == "POST":
-            # 任务 4.5：生命周期事件路由（统一入口；未知 kind 400）
+            # 任务 4.5＋任务 5（P0-1）统一入口分类：生命周期 kind →
+            # definition_http（sys.lifecycle 链，任务 4 行为不变）；UI 编辑 kind
+            # → designer_event（sys.designer.bus 链，六体事件链）；未知 kind 400。
             payload = self._read_json()
-            status, body = system.definition_http(
-                str(payload.get("kind") or ""),
-                dict(payload.get("payload") or {}),
-                operator=str(payload.get("operator") or "workbench"),
-            )
+            kind = str(payload.get("kind") or "")
+            if kind in LIFECYCLE_ACTIONS:
+                status, body = system.definition_http(
+                    kind,
+                    dict(payload.get("payload") or {}),
+                    operator=str(payload.get("operator") or "workbench"),
+                )
+            elif kind in DESIGNER_UI_KINDS:
+                try:
+                    body = system.designer_event(
+                        kind,
+                        dict(payload.get("payload") or {}),
+                        operator=str(payload.get("operator") or "workbench"),
+                    )
+                    status = 200
+                except ValueError as exc:
+                    status, body = 400, {
+                        "ok": False,
+                        "kind": kind,
+                        "error": str(exc),
+                        "error_kind": "validation",
+                    }
+            else:
+                status, body = 400, {
+                    "ok": False,
+                    "kind": kind,
+                    "error": "未知设计器动作 %r（生命周期: %s；UI 编辑: %s）"
+                    % (kind, ", ".join(LIFECYCLE_ACTIONS), ", ".join(sorted(DESIGNER_UI_KINDS))),
+                    "error_kind": "validation",
+                }
             self._json(status, body)
+        elif path == "/api/designer/render" and method == "GET":
+            # 任务 5（5.5.3）：设计器渲染快照（renderer 物化镜像；只读）
+            self._json(200, system.designer_render())
         elif path == "/api/graph" and method == "GET":
             self._json(200, system.graph())
         elif path == "/api/snapshot" and method == "GET":
@@ -3043,14 +3396,14 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                 if queue:
                     dsl = copy.deepcopy(dsl)
                     dsl.setdefault("design", {})["refactors"] = []
-                self._json(
-                    200,
-                    system.publish_design_library(
-                        dsl,
-                        note=payload.get("note") or "",
-                        operator=payload.get("operator") or "",
-                    ),
+                manifest = system.publish_design_library(
+                    dsl,
+                    note=payload.get("note") or "",
+                    operator=payload.get("operator") or "",
                 )
+                # 任务 5.5：发布收口（草稿重构队列清账＋saved_rev 对齐，dirty 归 False）
+                system.designer_publish_finalize()
+                self._json(200, manifest)
             except Exception as exc:
                 self._json(400, {"error": "%s: %s" % (type(exc).__name__, exc)})
         elif path == "/api/designer/rollback" and method == "POST":
