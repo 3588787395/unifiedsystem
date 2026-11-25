@@ -13,8 +13,15 @@ from engine.body import Body
 class MonitorBody(Body):
     """sys.metrics 的唯一聚合点：每个 source 只保留最新一份载荷。"""
 
-    def __init__(self, metrics_stream: str = "sys.metrics"):
+    def __init__(self, metrics_stream: str = "sys.metrics", internal_streams=()):
         self.metrics_stream = str(metrics_stream)
+        # 任务 4（P0-6 生命周期）：装配注入的内部平台流全集（含 sys.metrics）——
+        # 引擎级指标载荷的水位行剔除口径（含 sys.lifecycle）。体模块不反向
+        # import config.graph（规避装配环与模块重量），口径由 run.py 以
+        # INTERNAL_STREAMS 注入；缺省仅 metrics_stream，原有行为不变。
+        self.internal_streams = frozenset({self.metrics_stream}) | frozenset(
+            internal_streams
+        )
         super().__init__(
             id="sys.monitor",
             subscribe=[self.metrics_stream],
@@ -48,7 +55,11 @@ class MonitorBody(Body):
                 continue
             received += 1
             if source == "engine":
-                new_state["engine"] = dict(payload)
+                # 任务 4（P0-6 生命周期）：引擎仅自排除 sys.metrics（MF-R4-6），
+                # 其余内部平台流（sys.lifecycle）的水位行在此统一剔除——
+                # golden 基线 watermarks 行数/流名单不漂移
+                # （tests/test_telemetry_golden.py）。
+                new_state["engine"] = self._filter_engine_payload(payload)
             elif source == "data.market_source":
                 metric = payload.get("metric")
                 if metric == "progress":
@@ -69,6 +80,19 @@ class MonitorBody(Body):
         bodies = dict(state.get("bodies") or {})
         bodies[source] = dict(payload)
         state["bodies"] = bodies
+
+    def _filter_engine_payload(self, payload):
+        """引擎级载荷浅拷贝并剔除内部平台流水位行（任务 4，全口径见 __init__）。"""
+        payload = dict(payload)
+        watermarks = payload.get("watermarks")
+        if isinstance(watermarks, list):
+            payload["watermarks"] = [
+                dict(item)
+                for item in watermarks
+                if str((item or {}).get("stream") or "")
+                not in self.internal_streams
+            ]
+        return payload
 
     def record_control(self) -> int:
         """记账一条 Control 事件并返回累计数（Task 2 2.6 延期项核销）。

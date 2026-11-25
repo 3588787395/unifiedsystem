@@ -31,10 +31,10 @@
 - [x] 3.8 `$ sed -n '2348,2349p' run.py` → 空或无"生成入口"谎言注释。
 
 ## Task 4｜生命周期
-- [ ] 4.2/4.3 `$ python -m unittest tests.test_lifecycle -v` → 全绿（六态进入门禁、非法跳转拒绝+审计、Archived 恢复、semver/破坏性变更）。
-- [ ] 4.4 `$ curl -s http://127.0.0.1:8801/api/graph | python -c "import json,sys; g=json.load(sys.stdin); ids=[x.get('id','') for x in g['bodies']]; print([i for i in ids if i in ('registry','audit','gate')])"` → 含 `registry/audit/gate` 三 id（R3-B4.4：grep 类名恒假，改 grep 体 id）；`$ ls artifacts/audit.jsonl` 或等价路径存在。
-- [ ] 4.5 无旁路：`$ grep -rn "open(.*definitions/" --include="*.py" . | grep -v test | grep -v definition_store` → 0 命中；链路表（tasks 4.5 七行）各动作 curl 探针→返回 200 且 audit.jsonl 有对应记录；`PATCH /api/definitions/{id}` 与 `POST /api/designer/event{kind:patch_definition}` 产生同一条定义版本+同一条审计（测试断言两路径等价）。
-- [ ] 4.6 `$ python -m unittest tests.test_seven_layers -v` → 七层路径全绿；旧 designs 迁移后 `artifacts/designs/*.json` 双写者 0。
+- [x] 4.2/4.3 `$ python -m unittest tests.test_lifecycle -v` → 全绿（六态进入门禁、非法跳转拒绝+审计、Archived 恢复、semver/破坏性变更）。
+- [x] 4.4 `$ curl -s http://127.0.0.1:8801/api/graph | python -c "import json,sys; g=json.load(sys.stdin); ids=[x.get('id','') for x in g['bodies']]; print([i for i in ids if i in ('registry','audit','gate')])"` → 含 `registry/audit/gate` 三 id（R3-B4.4：grep 类名恒假，改 grep 体 id）；`$ ls artifacts/audit.jsonl` 或等价路径存在。
+- [x] 4.5 无旁路：`$ grep -rn "open(.*definitions/" --include="*.py" . | grep -v test | grep -v definition_store` → 0 命中；链路表（tasks 4.5 七行）各动作 curl 探针→返回 200 且 audit.jsonl 有对应记录；`PATCH /api/definitions/{id}` 与 `POST /api/designer/event{kind:patch_definition}` 产生同一条定义版本+同一条审计（测试断言两路径等价）。
+- [x] 4.6 `$ python -m unittest tests.test_seven_layers -v` → 七层路径全绿；旧 designs 迁移后 `artifacts/designs/*.json` 双写者 0。
 
 ## Task 5 / 5.5｜平台体 + UI 纯渲染化
 - [ ] 5.1 `$ python -c "import os; os.rename('ui','ui.bak'); ...` **写成一段 try/finally 脚本**：rename `ui→ui.bak` → `import run` → finally rename 还原（禁止裸 `mv`+`/tmp`——失败会把 `ui/` 留在外，R3-B4.5）→ import 成功；`$ curl -s http://127.0.0.1:8801/api/graph | python -c "import json,sys; g=json.load(sys.stdin); print(any(x.get('id','')=='designer' for x in g['bodies']))"` → `True`。

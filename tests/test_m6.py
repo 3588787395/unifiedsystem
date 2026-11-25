@@ -121,7 +121,15 @@ class PersistSnapshotTests(unittest.TestCase):
             self.assertEqual(meta["next_seq"], system.engine.next_seq)
             self.assertEqual(meta["now"], system.clock.now())
             self.assertEqual(
-                sorted(meta["bodies"]), sorted(system.engine.body_table)
+                # 任务 4（4.4）适配：meta.bodies 口径 = 可互通体集——生命周期三
+                # 装配体（registry/gate/audit）不进统一体集合（headless 生成模板
+                # 不装配三体且 restore 严格校验体集合相等），其余体表逐 id 相等。
+                sorted(meta["bodies"]),
+                sorted(
+                    body_id
+                    for body_id in system.engine.body_table
+                    if body_id not in system._lifecycle_body_ids
+                ),
             )
             self.assertTrue(os.path.isfile(os.path.join(snap, "inflight.json")))
             with open(os.path.join(snap, "inflight.json"), encoding="utf-8") as fh:

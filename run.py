@@ -20,8 +20,11 @@ from backtest.runner import (
     register_system_timers,
     run_backtest,
 )
+from bodies.audit import AuditBody
 from bodies.business import load_bar_file
+from bodies.gate import GateBody
 from bodies.monitor import MonitorBody
+from bodies.registry import RegistryBody
 from bodies.replay import ReplayBody
 from config.real_graph import (
     DEFAULT_END,
@@ -33,16 +36,21 @@ from config.real_graph import (
 from config.business_graph import BUSINESS_DSL
 from config.catalog import CARDS, COLUMNS
 from config.demo_graph import DEMO_DSL
+from config.definition_store import (
+    DefinitionConflict,
+    DefinitionError,
+    DefinitionNotFound,
+    DefinitionStore,
+    DefinitionValidationError,
+    TransitionError,
+)
 from config.designer import (
     TYPE_META,
     catalog_view as designer_catalog_view,
     compile_view as designer_compile_view,
     eval_expression as designer_eval_expression,
-    list_designs as designer_list_designs,
     list_refactors as designer_list_refactors,
-    publish_design as designer_publish_design,
-    publish_with_refactors as designer_publish_with_refactors,
-    rollback as designer_rollback,
+    record_refactor as designer_record_refactor,
     template_dsl as designer_template_dsl,
     validate_design as designer_validate_design,
 )
@@ -51,6 +59,8 @@ from config.graph import (
     CONTROL_KIND,
     CONTROL_STREAM,
     INTERNAL_STREAMS,
+    LIFECYCLE_KINDS,
+    LIFECYCLE_STREAM,
     METRICS_STREAM,
     compile_graph,
     container_to_dict,
@@ -65,7 +75,14 @@ from config.field import field_view
 from config.generate import generate_artifact as designer_generate
 from config.xvalidate import run_xvalidate
 from config.yaml_codec import dsl_to_yaml, yaml_to_dsl
-from engine.bus import BUFFER_LATEST, SEM_COMMAND, EventBus, StreamSpec
+from engine.bus import (
+    BUFFER_BOUNDED,
+    BUFFER_LATEST,
+    SEM_COMMAND,
+    SEM_SNAPSHOT,
+    EventBus,
+    StreamSpec,
+)
 from engine.core import Engine
 from engine.envelope import event_from_dict, event_to_dict, new_event
 from engine.store import StateStore
@@ -96,8 +113,39 @@ REPLAY_MAX_DAYS = 400
 # 甲板卡片排除随之弃 sys. 前缀过滤、改显式装配基础设施名单：卡片集合＝编译期
 # 体∪守卫包装体（spec §1.4 row 8），sys.monitor/replay/sys.timer.control 不产
 # 生卡片，甲板集合不变。
-DECK_INFRA_IDS = frozenset({"sys.timer.control", "sys.monitor", "replay"})
+DECK_INFRA_IDS = frozenset(
+    {"sys.timer.control", "sys.monitor", "replay", "registry", "gate", "audit"}
+)
 SNAPSHOT_DIR = os.path.join(ROOT, "artifacts", "snapshots")
+# 任务 4（P0-6 生命周期）：定义库生命周期请求 kind 清单（sys.lifecycle 流）。
+# registry/gate/audit 三装配体承接（bodies/），经 System.lifecycle_action 持锁
+# 同步排空（HTTP 线程调用即查即答，pump 期间不交叉——两路同持 self.lock）。
+LIFECYCLE_ACTIONS = (
+    "create_definition",
+    "patch_definition",
+    "archive_definition",
+    "restore_definition",
+    "validate",
+    "run_tests",
+    "generate",
+    "publish",
+    "migrate_designs",
+    "publish_design",
+    "rollback_design",
+)
+LIFECYCLE_MAX_ROUNDS = 64  # 单次排空上限（防御级联失控；正常一轮即完）
+# 装配基础设施体 id（用户图体撞名让位清单；任务 12.7 前的保守防御）
+LIFECYCLE_INFRA_IDS = frozenset({"registry", "gate", "audit"})
+# 域错 → HTTP 状态映射（409 乐观锁冲突/非法跳转/发布门禁，404 不存在，
+# 400 校验失败；任务 4.3/4.5）。
+_LIFECYCLE_STATUS = {
+    "conflict": 409,
+    "transition": 409,
+    "gate": 409,
+    "not_found": 404,
+    "validation": 400,
+    "error": 400,
+}
 
 MIME = {
     ".html": "text/html; charset=utf-8",
@@ -296,7 +344,10 @@ class System:
 
     def __init__(self, interval: float = 0.15, clock=None, advance_step=None,
                  dsl=None, seed: int = 7, bus_class=None,
-                 faults: dict | None = None):
+                 faults: dict | None = None,
+                 definitions_root: str | None = None,
+                 audit_path: str | None = None,
+                 artifacts_dir: str | None = None):
         self.lock = threading.RLock()
         self.trace = TraceRecorder()
         self.clock = clock if clock is not None else LiveClock()
@@ -313,6 +364,22 @@ class System:
                 node.setdefault("params", {})["seed"] = self.seed
 
         self.dsl_name = "demo"
+        # 任务 4（P0-6 生命周期）：定义库/审计层锚点（七层路径表 4.6）。可注入
+        # 临时目录（测试隔离——generate 产物树/审计层不落仓库）；缺省仓库根
+        # 锚定（不随 CWD 漂移）。装配零 I/O——目录文件由首次生命周期请求 /
+        # 服务器启动迁移惰性落地。
+        self.artifacts_dir = (
+            artifacts_dir if artifacts_dir is not None
+            else os.path.join(ROOT, "artifacts")
+        )
+        self.definitions_root = (
+            definitions_root if definitions_root is not None
+            else os.path.join(ROOT, "definitions")
+        )
+        self.audit_path = (
+            audit_path if audit_path is not None
+            else os.path.join(self.artifacts_dir, "audit.jsonl")
+        )
         # 任务 17 缺口 3（③ F1-F3/② VU-14/15/16）：formulas.* 采样门控——缺口 13 debug-views 开关（默认关态零开销）
         self.fn_trace_enabled = False
         self._mount(self.dsl, self.clock, self.advance_step)
@@ -357,6 +424,10 @@ class System:
         # S23：健康台账按装配重建（重挂即状态重置，R8）；守卫只包叶子统一体
         self.ledger = HealthLedger()
         bodies = list(self.compiled.bodies)
+        # 任务 4（P0-6 生命周期，4.5/12.7 前置）：用户图体与装配基础设施体
+        # id 撞名防御——编译体携带 registry/gate/audit id 时让位装配体
+        # （引擎 body_table 唯一性；正式规范化属任务 12.7，此处保守让位）。
+        bodies = [body for body in bodies if body.id not in LIFECYCLE_INFRA_IDS]
         if self.faults:
             bodies = [guard_body(body, self.faults, self.ledger) for body in bodies]
         self.bus = self.bus_class()
@@ -372,13 +443,60 @@ class System:
         # control_events 计数跨重挂累计：新聚合体承接旧体计数槽（原 System 侧
         # 过渡字段的既有行为，Task 2 2.6 迁移核销后由 sys.monitor 独立持有）。
         _prev_monitor = getattr(self, "monitor_body", None)
-        self.monitor_body = MonitorBody(METRICS_STREAM)
+        self.monitor_body = MonitorBody(
+            METRICS_STREAM,
+            internal_streams=INTERNAL_STREAMS,
+        )
         if _prev_monitor is not None:
             self.monitor_body.state["control_events"] = int(
                 _prev_monitor.state.get("control_events", 0) or 0
             )
-        self.replay_body = ReplayBody(METRICS_STREAM, max_days=REPLAY_MAX_DAYS)
-        mounted = bodies + [control, self.monitor_body, self.replay_body]
+        self.replay_body = ReplayBody(
+            METRICS_STREAM,
+            max_days=REPLAY_MAX_DAYS,
+            internal_streams=INTERNAL_STREAMS,
+        )
+        # 任务 4（P0-6 生命周期）：内部生命周期流 sys.lifecycle——仅注册总线，
+        # 不进 compile_graph 产物（编译口径/设计器视图/linter 零感知）。请求/
+        # 结果 kind 全集 config.graph.LIFECYCLE_KINDS；HTTP 线程经
+        # lifecycle_action 持锁同步排空（与 pump 同持 self.lock，正常泵帧期间
+        # 队列恒空——pump 安全，engine.iterate 不见生命周期事件）。
+        self.bus.add_stream(StreamSpec(
+            LIFECYCLE_STREAM,
+            schema=set(LIFECYCLE_KINDS),
+            key="id",
+            buffer=BUFFER_BOUNDED,
+            semantics=SEM_SNAPSHOT,
+            capacity=512,
+        ))
+        # 任务 4（4.4）：定义库三装配体——registry（definitions/ 唯一写者体）、
+        # gate（发布四门禁体）、audit（audit.jsonl 唯一写者体）。构造零 I/O、
+        # 初始状态恒零（快照确定性，tests/test_m6.py 恢复逐字节一致）。
+        self.definition_store = DefinitionStore(
+            root=self.definitions_root,
+            artifacts_dir=self.artifacts_dir,
+        )
+        self.registry_body = RegistryBody(self.definition_store)
+        self.gate_body = GateBody(self.definition_store)
+        self.audit_body = AuditBody(self.audit_path)
+        # 任务 4（4.4）：生命周期三装配体 id 集——快照统一体集合口径过滤用
+        # （persist/restore 对账，见 persist_snapshots/restore_snapshots）。
+        self._lifecycle_body_ids = frozenset(
+            body.id
+            for body in (self.registry_body, self.gate_body, self.audit_body)
+        )
+        # 任务 4（4.4）：MonitorBody/ReplayBody 构造时已注入 INTERNAL_STREAMS——
+        # 引擎级指标载荷/回放帧剔除内部平台流水位行/流增量（sys.lifecycle 同
+        # sys.metrics 口径；golden 基线 watermarks 行数/流名单与
+        # backtest.events 名单不漂移，tests/test_telemetry_golden.py）。
+        mounted = bodies + [
+            control,
+            self.monitor_body,
+            self.replay_body,
+            self.registry_body,
+            self.gate_body,
+            self.audit_body,
+        ]
         # 6.9②：metrics_stream 按「装配体是否订阅 sys.metrics」计算——MonitorBody/
         # ReplayBody 恒订阅，System 装配恒得 "sys.metrics"；裸引擎装配（未挂聚合体）
         # 为 None，引擎发布被唯一抑制点拦下（tests/test_metrics_stream_absent.py A/B）。
@@ -787,6 +905,180 @@ class System:
                 "target": str(target or ""),
                 "action": action,
             }
+
+    # ---- 任务 4（P0-6 生命周期）：定义库生命周期（sys.lifecycle 通道） ----
+
+    def lifecycle_action(self, kind, payload, operator="workbench") -> dict:
+        """生命周期请求唯一入口（任务 4.5）：kind＋payload → Cmd 事件 → 同步排空 → 应答。
+
+        与 post_control_event 同构：持 self.lock 构造 Cmd 事件投 sys.lifecycle
+        （写路径唯一通道，禁旁路——HTTP 层不直通 DefinitionStore 写方法，
+        definitions/ 唯一写者为 RegistryBody/GateBody），随后
+        _drain_lifecycle 同步排空（registry/gate/audit 三装配体批处理＋
+        结果事件回投），应答从结果事件提取（_lifecycle_response）。
+        与 pump 同持 self.lock：正常泵帧期间队列恒空，engine.iterate 永不
+        见生命周期事件（pump 安全，tests/test_m6.py 恢复逐字节一致）。
+        未知 kind ValueError（HTTP 层 400）。
+        """
+        kind = str(kind or "")
+        if kind not in LIFECYCLE_ACTIONS:
+            raise ValueError(
+                "未知生命周期动作 %r（可用: %s）"
+                % (kind, ", ".join(LIFECYCLE_ACTIONS))
+            )
+        payload = dict(payload or {})
+        with self.lock:
+            request = new_event(
+                "Cmd",
+                kind,
+                str(payload.get("id") or ""),
+                payload,
+                {"source": "workbench", "operator": str(operator or "workbench")},
+                ts=time.time(),
+            )
+            self.engine.submit(LIFECYCLE_STREAM, request)
+            results = self._drain_lifecycle()
+            return self._lifecycle_response(request, results)
+
+    def _drain_lifecycle(self) -> list:
+        """同步排空 sys.lifecycle：registry→gate→audit 批处理＋结果事件回投。
+
+        每轮 queue.drain() 取批，按装配顺序调体 fn（engine._deliver 同契约：
+        fn(state, events) → (new_state, out_events)；out.kind 必须命中流
+        schema——_route_output 同口径检查），产出事件回投队列进入下一轮；
+        轮空即收，超过 LIFECYCLE_MAX_ROUNDS 轮抛 RuntimeError（防御级联失控）。
+        返回本次排空产出的结果事件（definition.changed/gate.result，供
+        _lifecycle_response 提取应答）。
+        """
+        queue = self.bus.stream(LIFECYCLE_STREAM)
+        schema = queue.spec.schema
+        results = []
+        for _ in range(LIFECYCLE_MAX_ROUNDS):
+            batch = queue.drain()
+            if not batch:
+                return results
+            for body in (
+                self.registry_body, self.gate_body, self.audit_body,
+            ):
+                new_state, out_events = body.fn(body.state, batch)
+                body.state = new_state
+                for out in out_events:
+                    if out.kind not in schema:
+                        raise ValueError(
+                            "生命周期产出事件 kind %r 不在 %s schema（路由契约）"
+                            % (out.kind, LIFECYCLE_STREAM)
+                        )
+                    self.engine.submit(LIFECYCLE_STREAM, out)
+                    if out.kind in ("definition.changed", "gate.result"):
+                        results.append(out)
+        if queue.drain():
+            raise RuntimeError(
+                "生命周期排空超过 %d 轮（级联失控防护）" % LIFECYCLE_MAX_ROUNDS
+            )
+        return results
+
+    def _lifecycle_response(self, request, results) -> dict:
+        """结果事件 → 应答体：请求-结果经 meta.request 关联（任务 4.5）。"""
+        event = None
+        for out in results:
+            if str((out.meta or {}).get("request") or "") == request.id:
+                event = out
+                break
+        if event is None:
+            raise RuntimeError(
+                "生命周期请求 %r 无结果事件（排空异常）" % (request.kind,)
+            )
+        payload = dict(event.payload or {})
+        payload["ok"] = bool(payload.get("ok"))
+        payload["kind"] = event.kind      # definition.changed / gate.result
+        payload["request"] = request.kind  # 原请求 kind
+        payload["event_id"] = event.id
+        return payload
+
+    def definition_http(self, kind, payload, operator="workbench") -> tuple:
+        """HTTP 层生命周期应答（状态码映射，任务 4.3/4.5）。
+
+        拒绝按 error_kind 映射（_LIFECYCLE_STATUS：乐观锁冲突/非法跳转/门禁
+        409、不存在 404、校验失败 400）；未知 kind 400。
+        """
+        try:
+            response = self.lifecycle_action(kind, payload, operator=operator)
+        except ValueError as exc:
+            return (
+                400,
+                {
+                    "ok": False,
+                    "kind": str(kind),
+                    "error": str(exc),
+                    "error_kind": "validation",
+                },
+            )
+        if response.get("ok"):
+            return (200, response)
+        status = _LIFECYCLE_STATUS.get(
+            str(response.get("error_kind") or "error"), 400
+        )
+        return (status, response)
+
+    def bootstrap_lifecycle(self, legacy_dir=None, operator="system") -> dict:
+        """服务器启动生命周期引导（任务 4.6）：旧 artifacts/designs/*.json 迁入定义库。
+
+        经 migrate_designs 请求通道（唯一写者＋审计留痕）；幂等（已迁入版本
+        跳过）；legacy_dir 缺省 ROOT/artifacts/designs。服务器启动即调用
+        （main() serve 路径；--once 模式不引导）。
+        """
+        if legacy_dir is None:
+            legacy_dir = os.path.join(self.artifacts_dir, "designs")
+        return self.lifecycle_action(
+            "migrate_designs", {"legacyDir": legacy_dir}, operator=operator
+        )
+
+    # ---- 任务 4（4.5/4.6）：只读与设计收口读取（读不经总线——唯一写者约束限写路径） ----
+
+    def definition_index(self) -> dict:
+        """定义库索引（GET /api/definitions）——registry 状态镜像的落盘口径。"""
+        return self.definition_store.read_index()
+
+    def definition_get(self, def_id) -> dict:
+        """单定义记录（GET /api/definitions/{id}）——不存在抛 DefinitionNotFound（HTTP 404）。"""
+        return self.definition_store.get(str(def_id or ""))
+
+    def list_designs_library(self) -> list:
+        """设计稿版本清单（GET /api/designer/designs 收口）——manifest 升序（ui/ops.js 口径不变）。"""
+        return self.definition_store.list_designs()
+
+    # ---- 任务 4（4.6 设计收口）：写路径同经 sys.lifecycle（registry 唯一写者） ----
+
+    def publish_design_library(self, dsl, note="", operator="workbench") -> dict:
+        """设计发布（4.6 收口）→ manifest 应答（version/id；ui/ops.js 读 version）。
+
+        重构队列入账由路由先行处理（record_refactor 写 artifacts/refactors/，
+        非定义库域）；设计版本落盘经 sys.lifecycle → DefinitionStore。
+        失败抛 DefinitionError（路由包 400，与遗留口径一致）。
+        """
+        response = self.lifecycle_action(
+            "publish_design",
+            {"dsl": dsl, "note": str(note or "")},
+            operator=operator,
+        )
+        if not response.get("ok"):
+            raise DefinitionError(
+                str(response.get("error") or "设计发布失败")
+            )
+        return dict(response.get("result") or {})
+
+    def rollback_design_library(self, version, operator="workbench") -> dict:
+        """设计回滚（4.6 收口）→ {"dsl", "manifest"}（digest 校验；ui/ops.js 读 dsl）。"""
+        response = self.lifecycle_action(
+            "rollback_design",
+            {"version": str(version)},
+            operator=operator,
+        )
+        if not response.get("ok"):
+            raise DefinitionError(
+                str(response.get("error") or "设计回滚失败")
+            )
+        return dict(response.get("result") or {})
 
     def legacy_control(self, payload) -> dict:
         """旧 /api/control 动作兼容垫片（ui/app.js 既有调用：
@@ -1459,7 +1751,15 @@ class System:
                 "cursor": int(self._cursor),
                 "counter": int(self._counter),
                 "created": time.time(),
-                "bodies": sorted(self.engine.body_table),
+                # 任务 4（4.4）：生命周期三装配体（registry/gate/audit）不进统一体
+                # 集合口径——headless 生成模板（任务 3 冻结）不装配生命周期体且
+                # restore 严格校验体集合相等；三体持久层在 definitions//audit.jsonl，
+                # 状态分片仍随 parts 惰性透传（模板对 parts 无体集校验）。
+                "bodies": sorted(
+                    body_id
+                    for body_id in self.engine.body_table
+                    if body_id not in self._lifecycle_body_ids
+                ),
                 "parts": [
                     {"body_id": r["body_id"], "bytes": r["bytes"]} for r in records
                 ],
@@ -1493,7 +1793,13 @@ class System:
                 raise FileNotFoundError("快照目录缺少 meta.json: %s" % target)
             with open(meta_path, "r", encoding="utf-8") as fh:
                 meta = json.load(fh)
-            bodies_now = sorted(self.engine.body_table)
+            # 任务 4（4.4）：对账口径与 persist_snapshots 对称——生命周期三装配体
+            # 不进统一体集合比较（headless 模板体集可互通；三体状态走 parts 回填）。
+            bodies_now = sorted(
+                body_id
+                for body_id in self.engine.body_table
+                if body_id not in self._lifecycle_body_ids
+            )
             bodies_saved = sorted(meta.get("bodies") or [])
             if bodies_now != bodies_saved:
                 raise ValueError(
@@ -2208,10 +2514,16 @@ class System:
             action = "expand" if expand else "fold"
             before_ids = [body.id for body in self.compiled.bodies]
             before_subs = self._subscription_map(self.compiled.bodies)
+            # 任务 4（4.4）：生命周期三装配体与基础设施体同口径——切换全程驻留
+            # （RegistryBody/GateBody/AuditBody 卸载即断定义库唯一写者/发布门禁/
+            # 审计链，且 lifecycle 排空会因事件无消费者失控）。
             staged_bodies = target.bodies + [
                 self.control_body,
                 self.monitor_body,
                 self.replay_body,
+                self.registry_body,
+                self.gate_body,
+                self.audit_body,
             ]
             plan = migrate_switch(
                 self.engine.body_table,
@@ -2393,6 +2705,14 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         self._dispatch("POST")
 
+    def do_PATCH(self):
+        self._dispatch("PATCH")
+
+    def do_DELETE(self):
+        # 任务 4（4.5）：REST DELETE /api/definitions/{id}（≡ archive_definition）
+        # 派发方法缺失则 BaseHTTPRequestHandler 对真实 HTTP DELETE 应 501。
+        self._dispatch("DELETE")
+
     def _dispatch(self, method: str):
         path = unquote(urlsplit(self.path).path)
         try:
@@ -2407,7 +2727,32 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
 
     def _api(self, method: str, path: str):
         system = self.system
-        if path == "/api/graph" and method == "GET":
+        # ---- 任务 4（P0-6 生命周期）：定义库 REST（写路径唯一经 sys.lifecycle） ----
+        if path == "/api/definitions" and method == "GET":
+            # 定义索引（registry 镜像落盘口径；任务 4.5）
+            self._json(200, system.definition_index())
+        elif path == "/api/definitions" and method == "POST":
+            # 新建定义（create_definition → createDefinition；任务 4.5 链路）
+            payload = self._read_json()
+            status, body = system.definition_http(
+                "create_definition",
+                {"definition": payload.get("definition") or {}},
+                operator=str(payload.get("operator") or "workbench"),
+            )
+            self._json(status, body)
+        elif path.startswith("/api/definitions/"):
+            # /api/definitions/{id}[/{validate|test|generate|publish|restore}]（任务 4.5）
+            self._definitions_api(method, path)
+        elif path == "/api/designer/event" and method == "POST":
+            # 任务 4.5：生命周期事件路由（统一入口；未知 kind 400）
+            payload = self._read_json()
+            status, body = system.definition_http(
+                str(payload.get("kind") or ""),
+                dict(payload.get("payload") or {}),
+                operator=str(payload.get("operator") or "workbench"),
+            )
+            self._json(status, body)
+        elif path == "/api/graph" and method == "GET":
             self._json(200, system.graph())
         elif path == "/api/snapshot" and method == "GET":
             query = parse_qs(urlsplit(self.path).query)
@@ -2669,18 +3014,39 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             except Exception as exc:
                 self._json(400, {"error": "%s: %s" % (type(exc).__name__, exc)})
         elif path == "/api/designer/designs" and method == "GET":
-            # 自由设计工作台（任务 5）：设计稿版本列表（manifest.json 索引）
-            self._json(200, designer_list_designs())
+            # 任务 4（4.6 收口）：设计稿版本列表改读定义库（definitions/ 唯一数据
+            # 源，无第二写者）；manifest 形不变（version/created/digest/parent/
+            # note/operator），ui/ops.js 口径不变。
+            self._json(200, system.list_designs_library())
         elif path == "/api/designer/publish" and method == "POST":
-            # 自由设计工作台（任务 5）：发布设计稿为新版本（<version>.json＋manifest 审计；异常 400）
-            # 任务 10c 重构入账：发布时处理 design.refactors 队列（publish_with_refactors 逐条
-            # record_refactor 入账后发布清队版本；record_refactor 异常不吞，随本路由包 400）
+            # 任务 4（4.6 收口）：发布写定义库（sys.lifecycle → DefinitionStore，
+            # registry 唯一写者＋审计留痕）；重构队列入账保留（record_refactor →
+            # artifacts/refactors/，非定义库域；异常不吞随本路由包 400）。
             payload = self._read_json()
             try:
+                dsl = payload.get("dsl") or {}
+                queue = []
+                if isinstance(dsl, dict):
+                    design = dsl.get("design")
+                    if (
+                        isinstance(design, dict)
+                        and isinstance(design.get("refactors"), list)
+                    ):
+                        queue = list(design["refactors"])
+                for item in queue:
+                    designer_record_refactor(
+                        item["kind"],
+                        item.get("from_dsl") or {},
+                        item.get("to_dsl") or {},
+                        note=item.get("note") or "",
+                    )
+                if queue:
+                    dsl = copy.deepcopy(dsl)
+                    dsl.setdefault("design", {})["refactors"] = []
                 self._json(
                     200,
-                    designer_publish_with_refactors(
-                        payload.get("dsl") or {},
+                    system.publish_design_library(
+                        dsl,
                         note=payload.get("note") or "",
                         operator=payload.get("operator") or "",
                     ),
@@ -2688,10 +3054,13 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             except Exception as exc:
                 self._json(400, {"error": "%s: %s" % (type(exc).__name__, exc)})
         elif path == "/api/designer/rollback" and method == "POST":
-            # 自由设计工作台（任务 5）：检出历史版本（digest 校验；失败/不存在 400）
+            # 任务 4（4.6 收口）：回滚读定义库发布层（digest 校验；失败/不存在 400）
             payload = self._read_json()
             try:
-                self._json(200, designer_rollback(payload.get("version")))
+                self._json(
+                    200,
+                    system.rollback_design_library(payload.get("version")),
+                )
             except Exception as exc:
                 self._json(400, {"error": "%s: %s" % (type(exc).__name__, exc)})
         elif path == "/api/designer/refactor" and method == "GET":
@@ -2777,6 +3146,114 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                 self._json(400, {"error": "%s: %s" % (type(exc).__name__, exc)})
         else:
             self._json(404, {"error": "未知接口: %s" % path})
+
+    def _definitions_api(self, method: str, path: str) -> None:
+        """任务 4.5：/api/definitions/{id}[/{action}] REST → 生命周期请求映射。
+
+        GET    /{id}                                → 记录直读（不存在 404）
+        PATCH  /{id}      {patch, expectedVersion}  ≡ kind=patch_definition
+                                                     （同版本乐观锁＋审计，与
+                                                     POST kind 等价同管道）
+        DELETE /{id}      {expectedVersion}         ≡ kind=archive_definition
+                                                     （软删除→Archived）
+        POST   /{id}/validate                       → validate（→Validated）
+        POST   /{id}/test      {suites}             → run_tests（→Tested/回落）
+        POST   /{id}/generate   {targets}           → generate（→Generated＋锁产物）
+        POST   /{id}/publish    {version, releaseMeta} → publish（四门禁→Published）
+        POST   /{id}/restore    {expectedVersion}   → restore_definition（←Archived）
+        """
+        system = self.system
+        parts = [part for part in path.split("/") if part]
+        def_id = parts[2] if len(parts) > 2 else ""
+        action = parts[3] if len(parts) > 3 else ""
+        if not def_id or len(parts) > 4:
+            self._json(404, {"error": "未知接口: %s" % path})
+            return
+        if not action:
+            if method == "GET":
+                try:
+                    self._json(200, system.definition_get(def_id))
+                except DefinitionNotFound as exc:
+                    self._json(
+                        404,
+                        {
+                            "ok": False,
+                            "error": "%s: %s" % (type(exc).__name__, exc),
+                            "error_kind": "not_found",
+                        },
+                    )
+                return
+            payload = self._read_json()
+            operator = str(payload.get("operator") or "workbench")
+            if method == "PATCH":
+                status, body = system.definition_http(
+                    "patch_definition",
+                    {
+                        "id": def_id,
+                        "patch": payload.get("patch") or {},
+                        "expectedVersion": payload.get("expectedVersion"),
+                    },
+                    operator=operator,
+                )
+                self._json(status, body)
+                return
+            if method == "DELETE":
+                status, body = system.definition_http(
+                    "archive_definition",
+                    {
+                        "id": def_id,
+                        "expectedVersion": payload.get("expectedVersion"),
+                    },
+                    operator=operator,
+                )
+                self._json(status, body)
+                return
+            self._json(404, {"error": "未知接口: %s" % path})
+            return
+        if method != "POST":
+            self._json(404, {"error": "未知接口: %s" % path})
+            return
+        payload = self._read_json()
+        operator = str(payload.get("operator") or "workbench")
+        if action == "validate":
+            status, body = system.definition_http(
+                "validate", {"id": def_id}, operator=operator
+            )
+        elif action == "test":
+            status, body = system.definition_http(
+                "run_tests",
+                {"id": def_id, "suites": payload.get("suites")},
+                operator=operator,
+            )
+        elif action == "generate":
+            status, body = system.definition_http(
+                "generate",
+                {"id": def_id, "targets": payload.get("targets")},
+                operator=operator,
+            )
+        elif action == "publish":
+            status, body = system.definition_http(
+                "publish",
+                {
+                    "id": def_id,
+                    "version": str(payload.get("version") or ""),
+                    "releaseMeta": payload.get("releaseMeta") or {},
+                },
+                operator=operator,
+            )
+        elif action == "restore":
+            status, body = system.definition_http(
+                "restore_definition",
+                {
+                    "id": def_id,
+                    "expectedVersion": payload.get("expectedVersion"),
+                },
+                operator=operator,
+            )
+        else:
+            self._json(404, {"error": "未知接口: %s" % path})
+            return
+        self._json(status, body)
 
     def _import_data(self, system, payload) -> None:
         """导入行情：通达信目录或 CSV/Parquet 文件；缺数据时明确说明缺什么。"""
@@ -3093,6 +3570,15 @@ def main(argv=None) -> int:
         target=worker, args=(system, stop_event), name="engine-loop", daemon=True
     )
     thread.start()
+
+    # 任务 4（4.6）：服务器启动生命周期引导——旧 artifacts/designs/*.json
+    # 迁入定义库（幂等；经 migrate_designs 请求通道，审计留痕）。引导在
+    # 引擎线程启动后、HTTP 服务前执行；失败打印告警不阻塞启动（迁移
+    # 可经 POST /api/designer/event {kind:"migrate_designs"} 重试）。
+    try:
+        system.bootstrap_lifecycle()
+    except Exception as exc:
+        print("[工作台] 生命周期引导失败（%s: %s），可经 migrate_designs 重试" % (type(exc).__name__, exc))
 
     server = ThreadingHTTPServer(("127.0.0.1", args.port), WorkbenchHandler)
     server.system = system

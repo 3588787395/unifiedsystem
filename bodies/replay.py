@@ -22,9 +22,17 @@ class ReplayBody(Body):
         self,
         metrics_stream: str = "sys.metrics",
         max_days: int = REPLAY_MAX_DAYS,
+        internal_streams=(),
     ):
         self.metrics_stream = str(metrics_stream)
         self.max_days = int(max_days)
+        # 任务 4（P0-6 生命周期）：装配注入的内部平台流全集（含 sys.metrics）——
+        # 回放帧流增量剔除口径（含 sys.lifecycle）。体模块不反向 import
+        # config.graph（规避装配环与模块重量），由 run.py 以 INTERNAL_STREAMS
+        # 注入；缺省仅 metrics_stream，原有行为不变。
+        self.internal_streams = frozenset({self.metrics_stream}) | frozenset(
+            internal_streams
+        )
         super().__init__(
             id="replay",
             subscribe=[self.metrics_stream],
@@ -89,7 +97,12 @@ class ReplayBody(Body):
     def _frame(self, state, payload):
         """精简帧：引擎帧计数 + 各流推送增量（内部指标流不计入）。"""
         pushed = dict(payload.get("stream_pushed") or {})
-        pushed.pop(self.metrics_stream, None)
+        # 任务 4（P0-6 生命周期）：内部平台流全集剔除（sys.metrics 由引擎
+        # 载荷自排除/此处兜底，sys.lifecycle 同口径）——回放帧流增量不出现
+        # 内部平台流（tests/test_telemetry_golden.py backtest.events 名单）。
+        for name in list(pushed):
+            if name in self.internal_streams:
+                pushed.pop(name, None)
         prev = state.get("last_pushed")
         if prev is None:
             counts = dict(pushed)

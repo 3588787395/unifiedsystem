@@ -177,9 +177,25 @@ CONTROL_STREAM = "sys.control"
 CONTROL_KIND = "sys.control"
 CONTROL_ACTIONS = ("enable", "disable", "hot_update")
 VIEW_KIND = "view.changed"
+# 任务 4（P0-6 生命周期）：内部生命周期流——定义库七函数请求/产出事件唯一
+# 通道（kind 全集见 LIFECYCLE_KINDS）。仅注册总线（run.py _mount），不进
+# compile_graph 产物：编译口径/设计器视图/linter 均不感知（tests/test_bench
+# 配置流数、test_m5_visual、test_designer 编译视图全不动）。
+LIFECYCLE_STREAM = "sys.lifecycle"
+LIFECYCLE_KINDS = frozenset({
+    # 请求（doc C §4.1 链路表 / 任务 4.5；migrate_designs 为 4.6 迁移入口，
+    # publish_design/rollback_design 为 4.6 设计收口——定义库唯一写者口径下
+    # 设计版本写入同样经 sys.lifecycle）
+    "create_definition", "patch_definition", "archive_definition",
+    "restore_definition", "validate", "run_tests", "generate", "publish",
+    "migrate_designs", "publish_design", "rollback_design",
+    # 产出（registry/gate/audit 体）
+    "definition.changed", "gate.result", "audit.record",
+})
 # 装配侧内部指标流（任务 6 R1 单一数据通道）：遥测/回测/图视图输出全链路剔除，
-# 业务图无需声明即可由引擎发布引擎级 MetricEvent。
-INTERNAL_STREAMS = frozenset({METRICS_STREAM})
+# 业务图无需声明即可由引擎发布引擎级 MetricEvent；任务 4 增补 sys.lifecycle
+# （内部平台流同口径：不出现在引擎级指标载荷 watermarks 行/回放帧流增量）。
+INTERNAL_STREAMS = frozenset({METRICS_STREAM, LIFECYCLE_STREAM})
 
 
 def _module_flag(name: str, body_id: str, raw) -> bool:

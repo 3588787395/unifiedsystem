@@ -55,11 +55,11 @@
 - [x] 3.8 删 `run.py:2348-2349` 注释谎言（生成入口唯一化）。
 
 ## Task 4｜P0-6 生命周期（载体=体；MF-10/11/12/19/24；依赖 T3、T2）
-- [ ] 4.1 定义库全字段+目录树（doc C §2.1:43-90 / §2.3:101-109；JSON 等价+偏离声明 spec §9）。**字段语义按 doc C §2.1:47-48**：`version`=定义语义化版本、`schemaVersion`=定义元模型版本。
-- [ ] 4.2 四门禁以 **GateBody** 实现（subscribe: GateRequestEvent / produce: GateResultEvent）；semver 校验+破坏性变更检测（流契约/state schema/定时变更→强制主版本+存在迁移脚本，否则阻断）。
-- [ ] 4.3 六态状态机（doc C §8:325-334）：进入条件逐一门禁；非法跳转（Draft→Published、Validated→Tested）拒绝且审计留痕；Archived 软删除可恢复（doc C §4.1:156）。
-- [ ] 4.4 **RegistryBody**（定义库唯一写者；测试结果回写 doc C §5.2:206）+ **AuditBody**（订阅全部变更事件，produce: AuditRecordEvent，audit.jsonl 落盘）。
-- [ ] 4.5 expectedVersion 乐观锁；禁止旁路（源码扫描：除 DefinitionStore 外无第二处写 `definitions/`；无 CLI-only 入口 doc D H2:291）。**链路表（P6/R2-M3；doc C §4.1:153-160 七函数、§4.2:170-179 四入口同一管线——标题号更正 R3 §6）**：
+- [x] 4.1 定义库全字段+目录树（doc C §2.1:43-90 / §2.3:101-109；JSON 等价+偏离声明 spec §9）。**字段语义按 doc C §2.1:47-48**：`version`=定义语义化版本、`schemaVersion`=定义元模型版本。
+- [x] 4.2 四门禁以 **GateBody** 实现（subscribe: GateRequestEvent / produce: GateResultEvent）；semver 校验+破坏性变更检测（流契约/state schema/定时变更→强制主版本+存在迁移脚本，否则阻断）。
+- [x] 4.3 六态状态机（doc C §8:325-334）：进入条件逐一门禁；非法跳转（Draft→Published、Validated→Tested）拒绝且审计留痕；Archived 软删除可恢复（doc C §4.1:156）。
+- [x] 4.4 **RegistryBody**（定义库唯一写者；测试结果回写 doc C §5.2:206）+ **AuditBody**（订阅全部变更事件，produce: AuditRecordEvent，audit.jsonl 落盘）。
+- [x] 4.5 expectedVersion 乐观锁；禁止旁路（源码扫描：除 DefinitionStore 外无第二处写 `definitions/`；无 CLI-only 入口 doc D H2:291）。**链路表（P6/R2-M3；doc C §4.1:153-160 七函数、§4.2:170-179 四入口同一管线——标题号更正 R3 §6）**：
 
 | UI 动作 | 事件 kind | 处理体 | doc C §4.1 函数 |
 |---|---|---|---|
@@ -72,8 +72,8 @@
 | 发布请求 | publish | GateBody | `publishDefinition(id, releaseMeta)` |
 
 （`PATCH /api/definitions/{id}` ≡ `kind=patch_definition` 的传输别名：同 expectedVersion、同审计；HTTP 层不得直通 store。CLI/AI/API-外部一律走七函数，无旁路。）
-- [ ] 4.6 七层存储路径表（doc C §3.3:139-147）+ 旧 `artifacts/designs/*.json` 迁移入 `definitions/` + 禁止双写者。
-- [ ] 4.7 回归：生命周期相关全量测试。
+- [x] 4.6 七层存储路径表（doc C §3.3:139-147）+ 旧 `artifacts/designs/*.json` 迁移入 `definitions/` + 禁止双写者。
+- [x] 4.7 回归：生命周期相关全量测试。
 
 ## Task 5｜P0-1 平台交互体（六体；MF-19；依赖 T1）
 - [ ] 5.1 designer/input_source/validator/compiler/renderer/problem_view 六体（`/api/graph` 可见 designer；删 `ui/` 后系统仍可运行——python 脚本 rename 两次、try/finally 还原）。
