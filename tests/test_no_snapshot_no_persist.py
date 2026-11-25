@@ -82,7 +82,7 @@ def make_system(dsl):
 def _plan_snapshot_slot_ids(dsl):
     artifact = generate_artifact(dsl, "execution-plan")
     text = "\n".join(
-        line for line in artifact["text"].splitlines() if not line.startswith("#")
+        line for line in artifact["text"].splitlines() if not line.startswith(("#", "//"))
     )
     plan = json.loads(text)
     return {str(item["id"]) for item in plan.get("snapshot_slots", [])}

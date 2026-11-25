@@ -45,14 +45,14 @@
 - [x] 2.12 回归：全量 `python -m unittest discover -s tests`；新增 `tests/test_modules_runtime.py`。
 
 ## Task 3｜P0-5 七生成目标（MF-9/15/16/23）
-- [ ] 3.1 TARGETS 2→7（`config/generate.py:22`）：sdk-skeleton/library/headless-script/ui-package/execution-plan/test-stub/docs；名称集合断言。
-- [ ] 3.2 产物头四行原文（doc C §6.4:253-257）：`// GENERATED - DO NOT EDIT` / `// source: <definition-id>@<version>` / `// generator: <name> vX` / `// hash: <sha256>`。
-- [ ] 3.3 逐目标内容断言（MF-15 全表）：sdk-skeleton（六项骨架/fn 存根/模块声明/state 类型）；library（可 import、`__all__`、体函数可调用）；ui-package（index.html+JS 入口+RenderSnapshotEvent 契约说明）；execution-plan（四段：扁平体表/订阅表/定时注册/快照 slot）；test-stub（unittest 可发现并 skip）；docs（定义文档+schema 文档两节）；headless-script（**空目录运行**+内联断言 `load_config`/`restore_snapshot_if_any`/`class Engine`/`TimerRegistry`/事件字典字面量/流契约字面量+反向断言 `from run import System` 0/`_find_root` 0/无绝对路径/无 `os.getcwd`）。
-- [ ] 3.4 产物落盘 `artifacts/<id>/<version>/<target>/` + manifest（与 4.6 一致，禁止双写者）。
-- [ ] 3.5 `tests/test_generate.py` 改写（MF-23）：`:57`→`assertEqual(7, len(TARGETS))`+名称集合；`:119-124` `assertIn("from run import System")`→`assertNotIn(...)`+`assertIn("// GENERATED - DO NOT EDIT", …)`；`:126-144` standalone→`TemporaryDirectory`+`cwd=tmp`+无 PYTHONPATH；现"仓库内跑"测试重命名 `test_headless_script_runs_inside_repo`（保留）。
-- [ ] 3.6 GeneratorBody 落地（ArtifactEvent 含哈希，doc C §6.3:244-249）。
-- [ ] 3.7 两目标互操作（doc B §5.4:241-242）：①ui-package 快照→headless 恢复 digest 一致（双向）②headless 事件被 ui-package 看板体消费（同一流契约/同一 kind），断言看板 state 计数。
-- [ ] 3.8 删 `run.py:2348-2349` 注释谎言（生成入口唯一化）。
+- [x] 3.1 TARGETS 2→7（`config/generate.py:22`）：sdk-skeleton/library/headless-script/ui-package/execution-plan/test-stub/docs；名称集合断言。
+- [x] 3.2 产物头四行原文（doc C §6.4:253-257）：`// GENERATED - DO NOT EDIT` / `// source: <definition-id>@<version>` / `// generator: <name> vX` / `// hash: <sha256>`。
+- [x] 3.3 逐目标内容断言（MF-15 全表）：sdk-skeleton（六项骨架/fn 存根/模块声明/state 类型）；library（可 import、`__all__`、体函数可调用）；ui-package（index.html+JS 入口+RenderSnapshotEvent 契约说明）；execution-plan（四段：扁平体表/订阅表/定时注册/快照 slot）；test-stub（unittest 可发现并 skip）；docs（定义文档+schema 文档两节）；headless-script（**空目录运行**+内联断言 `load_config`/`restore_snapshot_if_any`/`class Engine`/`TimerRegistry`/事件字典字面量/流契约字面量+反向断言 `from run import System` 0/`_find_root` 0/无绝对路径/无 `os.getcwd`）。
+- [x] 3.4 产物落盘 `artifacts/<id>/<version>/<target>/` + manifest（与 4.6 一致，禁止双写者）。
+- [x] 3.5 `tests/test_generate.py` 改写（MF-23）：`:57`→`assertEqual(7, len(TARGETS))`+名称集合；`:119-124` `assertIn("from run import System")`→`assertNotIn(...)`+`assertIn("// GENERATED - DO NOT EDIT", …)`；`:126-144` standalone→`TemporaryDirectory`+`cwd=tmp`+无 PYTHONPATH；现"仓库内跑"测试重命名 `test_headless_script_runs_inside_repo`（保留）。
+- [x] 3.6 GeneratorBody 落地（ArtifactEvent 含哈希，doc C §6.3:244-249）。
+- [x] 3.7 两目标互操作（doc B §5.4:241-242）：①ui-package 快照→headless 恢复 digest 一致（双向）②headless 事件被 ui-package 看板体消费（同一流契约/同一 kind），断言看板 state 计数。
+- [x] 3.8 删 `run.py:2348-2349` 注释谎言（生成入口唯一化）。
 
 ## Task 4｜P0-6 生命周期（载体=体；MF-10/11/12/19/24；依赖 T3、T2）
 - [ ] 4.1 定义库全字段+目录树（doc C §2.1:43-90 / §2.3:101-109；JSON 等价+偏离声明 spec §9）。**字段语义按 doc C §2.1:47-48**：`version`=定义语义化版本、`schemaVersion`=定义元模型版本。

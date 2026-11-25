@@ -2705,8 +2705,6 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             except Exception as exc:
                 self._json(400, {"error": "%s: %s" % (type(exc).__name__, exc)})
         elif path == "/api/designer/generate" and method == "POST":
-            # v4.0 §5/v5.0 §6 确定性产物生成：execution-plan / headless-script
-            # 双目标（同一 DSL 同哈希；GENERATED 头＋源定义摘要；未知目标/编译失败 400）
             payload = self._read_json()
             try:
                 self._json(

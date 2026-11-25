@@ -24,11 +24,11 @@
 - [x] 2.12 `$ python -m unittest discover -s tests` → 全绿（1503+新增，零失败）。
 
 ## Task 3｜七生成目标
-- [ ] 3.1 `$ python -c "from config.generate import TARGETS; print(sorted(TARGETS))"` → 7 目标名集合。
-- [ ] 3.2/3.3 `$ python -m unittest tests.test_generate -v` → 全绿（产物头四行、逐目标内容断言、headless 反向断言全过）。
-- [ ] 3.5 `$ grep -n "assertIn(\"from run import System\"" tests/test_generate.py` → **0 命中**（已改 assertNotIn）；`$ grep -n "test_headless_script_runs_inside_repo" tests/test_generate.py` → 1 命中。
-- [ ] 3.7 `$ python -m unittest tests.test_interop_two_targets -v` → 双向 digest 一致 + 看板计数用例全绿。
-- [ ] 3.8 `$ sed -n '2348,2349p' run.py` → 空或无"生成入口"谎言注释。
+- [x] 3.1 `$ python -c "from config.generate import TARGETS; print(sorted(TARGETS))"` → 7 目标名集合。
+- [x] 3.2/3.3 `$ python -m unittest tests.test_generate -v` → 全绿（产物头四行、逐目标内容断言、headless 反向断言全过）。
+- [x] 3.5 `$ grep -n "assertIn(\"from run import System\"" tests/test_generate.py` → **0 命中**（已改 assertNotIn）；`$ grep -n "test_headless_script_runs_inside_repo" tests/test_generate.py` → 1 命中。
+- [x] 3.7 `$ python -m unittest tests.test_interop_two_targets -v` → 双向 digest 一致 + 看板计数用例全绿。
+- [x] 3.8 `$ sed -n '2348,2349p' run.py` → 空或无"生成入口"谎言注释。
 
 ## Task 4｜生命周期
 - [ ] 4.2/4.3 `$ python -m unittest tests.test_lifecycle -v` → 全绿（六态进入门禁、非法跳转拒绝+审计、Archived 恢复、semver/破坏性变更）。

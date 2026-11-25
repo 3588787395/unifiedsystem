@@ -216,7 +216,7 @@ def _plan_slot_ids(dsl):
     artifact = generate_artifact(dsl, "execution-plan")
     text = "\n".join(
         line for line in artifact["text"].splitlines()
-        if not line.startswith("#")
+        if not line.startswith(("#", "//"))
     )
     return {str(item["id"]) for item in json.loads(text)["snapshot_slots"]}
 
