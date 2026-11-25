@@ -784,7 +784,16 @@ class TestVisualizationContract(unittest.TestCase):
         self.assertNotIn("m.fills", ops)
 
     def test_frontend_file_and_line_baseline(self):
-        """前端固定 4 文件、总行数 ≤20644（任务 5.5 UI 纯渲染化上调 +49：
+        """前端固定 4 文件、总行数 ≤20689（任务 7 P1-7 顶栏/状态栏上调 +45：
+        顶栏模式条七段（doc D :58 逐字——设计 校验 测试 生成 审查 发布
+        观测；compile 段撤除，编译产物主按钮保留 data-ds-act="compile"）＋
+        状态栏绑定四项 #ds-status-validation/tests/genhash/publish（doc D
+        H20:309 校验/测试/生成哈希/发布状态；初始占位「—」，dsStatusRefresh
+        取 GET /api/status 回填 text）——index.html +12；dsStatusRefresh 异步
+        取数（事件驱动：进设计层/dsPullRender 每次提交后/dsGenRun 成功/阶段
+        条「测试」点击）＋阶段条点击落工具（生成→dsGenOpen、发布→dsPubOpen、
+        观测→dsObserveToggle R 键同源、测试→dsStatusRefresh）——ops.js +33；
+        任务 5.5 UI 纯渲染化上调 +49：
         编辑动作（提交/撤销/重做/建删体/连线/模板/发布确认）全量改 POST
         /api/designer/event {kind,payload}（模型与撤销/重做栈唯一真相移后端
         designer.state，history/future 计数回显「已撤销（历史余 N）」）＋
@@ -1028,7 +1037,7 @@ class TestVisualizationContract(unittest.TestCase):
         self.assertEqual(["app.js", "index.html", "ops.js", "style.css"], files)
         total = sum(len(path.read_text(encoding="utf-8").splitlines())
                     for path in (ROOT / "ui").iterdir() if path.is_file())
-        self.assertLessEqual(total, 20644, total)
+        self.assertLessEqual(total, 20689, total)
 
     def test_port_markers_cover_15_6(self):
         """§15.6 端口可视化：顶入/底出标记、族形状、失败边红虚线 + 错误码、PortMap 面板。"""

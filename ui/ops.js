@@ -1760,12 +1760,22 @@
     const srcSel = document.getElementById("dz-src");
     if (srcSel) srcSel.addEventListener("change", syncDzStreams);
 
-    // v2.0 工作台层（任务 6）：阶段条/页签条只切视觉激活态（职责后续任务扩展）
+    // 任务 7（P1-7）：阶段条＝「工作阶段」（doc D :58 七段逐字——设计 校验 测试
+    // 生成 审查 发布 观测；GET /api/status modes 同源）；点击切视觉激活态，
+    // 已有工具的阶段直接落工具：生成→生成产物对话框（dsGenOpen）、发布→
+    // 发布/回滚对话框（dsPubOpen）、观测→观测叠加开关（dsObserveToggle，
+    // R 键同源）、测试→/api/status 状态栏四项取数（dsStatusRefresh）；
+    // 设计/校验/审查为视觉激活态（校验/载入走主按钮；审查工具归任务 11）
     document.querySelectorAll("#designer [data-ds-phase]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         document.querySelectorAll("#designer [data-ds-phase]").forEach(function (other) {
           other.classList.toggle("on", other === btn);
         });
+        const phase = String(btn.dataset.dsPhase || "");
+        if (phase === "generate") dsGenOpen();
+        else if (phase === "publish") dsPubOpen();
+        else if (phase === "observe") dsObserveToggle();
+        else if (phase === "test") dsStatusRefresh();
       });
     });
     // 任务 11a：底部十页签接线——dsBottomSetTab（同页签再点＝收起；#ds-dsl-pane 与
@@ -2125,6 +2135,7 @@
       dsBindLib(); // 任务 9：资源库交互绑定（幂等；目录拉取由 loadDesign 触发）
       dsBindInspector(); // 任务 10a：检查器交互绑定（幂等；渲染由 dsRefreshAll/选择变化驱动）
       loadDesign();
+      dsStatusRefresh(); // 任务 7（P1-7）：状态栏绑定四项进入设计层即取数（GET /api/status）
     }
     if (name === "debug") {
       document.querySelectorAll("#sidebar details.panel").forEach(function (panel) {
@@ -2625,6 +2636,26 @@
     dsStatusText("ds-status-depth", "深度 " + dsDesignDepth(OPS.designDsl));
   }
 
+  // 任务 7（P1-7）：状态栏绑定四项刷新（doc D H20:309——校验/测试/生成哈希/发布
+  // 状态）——GET /api/status（四项各读后端唯一真实源）→ 渲染每项 text 字段；
+  // 事件驱动：进入设计层（setMode）/dsPullRender（每次提交后校验链落定）/
+  // dsGenRun 成功（生成哈希落定）/阶段条「测试」点击时调用；拉取失败保留
+  // 上次文本不打断编辑链（与 dsStatusText/dsDirtySync 同风格，纯渲染无本地态）
+  async function dsStatusRefresh() {
+    try {
+      const res = await getJSON("/api/status");
+      [
+        ["ds-status-validation", res && res.validation],
+        ["ds-status-tests", res && res.tests],
+        ["ds-status-genhash", res && res.genhash],
+        ["ds-status-publish", res && res.publish],
+      ].forEach(function (pair) {
+        const item = pair[1];
+        dsStatusText(pair[0], item && item.text ? String(item.text) : "—");
+      });
+    } catch (err) { /* /api/status 拉取失败：保留上次文本，不打断编辑链 */ }
+  }
+
   // 视口应用：.ds-nodes 容器 CSS transform 与 svg.ds-links 内层 g 同参 translate(pan)+scale(zoom)；
   // 网格背景世界对齐（background-size 随 zoom、background-position 随 pan）；状态栏/小地图联动
   function dsApplyView() {
@@ -2736,6 +2767,7 @@
       }
       dsDirtyFlag = !!(data && data.dirty); // rev≠saved_rev 服务端口径
       dsDirtySync();
+      dsStatusRefresh(); // 任务 7（P1-7）：每次提交后校验链落定——状态栏四项随渲染态取数
     } catch (err) {
       designMsg("渲染态拉取失败：" + err.message);
     }
@@ -8479,6 +8511,7 @@
       if (saveBtn) saveBtn.disabled = !DS_GEN.artifact;
       dsGenMsg("已生成 · sha256 " + String((res && res.sha256) || "").slice(0, 16) +
         " · " + ((res && res.bytes) || 0) + " 字节（同一定义同哈希）");
+      dsStatusRefresh(); // 任务 7（P1-7）：生成哈希项随产物落定即取数（GET /api/status）
     } catch (err) {
       dsGenMsg("生成失败：" + String(err.message || err));
     } finally {

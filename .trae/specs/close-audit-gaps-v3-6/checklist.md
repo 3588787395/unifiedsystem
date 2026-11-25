@@ -60,7 +60,7 @@
 - [x] 6.10 恒定注册副作用（P10'/R4-B2 + P14'/R5-B6 + MF-R5-1）：`$ curl -s http://127.0.0.1:8801/api/linter | python -c "import json,sys; print('sys.metrics' in json.dumps(json.load(sys.stdin)))"` → **False**；`POST /api/designer/compile`（**请求体钉死为不含 MonitorBody 的 DSL（如 `DEMO_DSL`）——MF-R5-1**）响应 `json.dumps` 内 0 次 `sys.metrics` → **False**；`$ python -m unittest tests.test_m6 -v` → 全绿（:769 `warnings==1`、:771 `["L7"]` 不变——linter 跳过内部流；:774 剔除 `INTERNAL_STREAMS` 后比较 `{"i.in","i.cross","i.out"}`）；`$ python -m unittest tests.test_designer -v` → 全绿（五处既有断言保绿：:1007/:1032-1035/:1036-1039 左侧剔除 `INTERNAL_STREAMS`、:1040-1048 迭代源剔除、:1164-1166 两侧均过滤后自然相等——P14' 方案 a；体契约 subscribe/produce 与端口视图如实显示 MonitorBody 内部流订阅、22.2 MonitorBody 不入九体清点——MF-R5-1）。
 
 ## Task 7｜状态栏
-- [ ] 7.1 `$ curl -s http://127.0.0.1:8801/api/status | python -m json.tool` → 字段清单（模式 7 段/状态栏四项）；DOM 断言全绿。
+- [x] 7.1 `$ curl -s http://127.0.0.1:8801/api/status | python -m json.tool` → 字段清单（模式 7 段/状态栏四项）；DOM 断言全绿。
 
 ## Task 8｜检查器 +3 页
 - [ ] 8.1-8.3 DOM 断言：三页存在且字段绑定。

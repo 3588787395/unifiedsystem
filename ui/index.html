@@ -277,10 +277,16 @@
        设计模式经 mode-bar 进入、退出走模式切换；监控面隐藏由 body.ds-on 的 CSS 后代选择器完成 -->
   <section id="designer" class="hidden" aria-label="自由设计工作台">
     <header class="ds-top">
+      <!-- 任务 7（P1-7）：顶栏模式条＝「工作阶段」七段（doc D :58 逐字——设计 校验 测试 生成
+           审查 发布 观测；顺序不得偏；GET /api/status modes 同源）。compile 段撤除——编译产物
+           主按钮保留不动（data-ds-act 属性仍为 compile；偏差已申报）；审查段视觉激活态（工具归任务 11） -->
       <div class="ds-phase" aria-label="设计器阶段">
         <button type="button" data-ds-phase="design" class="on">设计</button>
         <button type="button" data-ds-phase="validate">校验</button>
-        <button type="button" data-ds-phase="compile">编译</button>
+        <button type="button" data-ds-phase="test">测试</button>
+        <button type="button" data-ds-phase="generate">生成</button>
+        <button type="button" data-ds-phase="review">审查</button>
+        <button type="button" data-ds-phase="publish">发布</button>
         <button type="button" data-ds-phase="observe">观测</button>
       </div>
       <div class="ds-graph"><b id="ds-graph-name">—</b><span id="ds-graph-version">—</span></div>
@@ -459,6 +465,12 @@
            与 depth（DSL 复合体最大嵌套深度：顶层体=1、子体=父+1、空=0；dsRefreshAll 更新） -->
       <span id="ds-status-dirty">已保存</span>
       <span id="ds-status-depth">深度 0</span>
+      <!-- 任务 7（P1-7）：状态栏绑定四项（doc D H20:309——校验/测试/生成哈希/发布状态；
+           GET /api/status 各读唯一真实源，dsStatusRefresh 刷新 text 字段；占位「—」待首拉） -->
+      <span id="ds-status-validation">校验 —</span>
+      <span id="ds-status-tests">测试 —</span>
+      <span id="ds-status-genhash">生成 —</span>
+      <span id="ds-status-publish">发布 —</span>
     </footer>
     <!-- 任务 12：YAML 双向对话框（#designer 层内、初始收起 hidden；导出=POST /api/designer/yaml
          {direction:"to_yaml", dsl} 回填文本域；导入=confirm「将用 YAML 解析出的 DSL 覆盖当前草稿」后

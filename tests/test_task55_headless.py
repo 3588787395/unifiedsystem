@@ -1,10 +1,14 @@
-"""任务 5.5 无头浏览器验收（checklist 5.5.3-②/③）。
+"""任务 5.5 无头浏览器验收（checklist 5.5.3-②/③）＋任务 7（P1-7）DOM 断言。
 
 真实工作台服务（子进程 run.py）＋ Playwright Chromium：
 ① 桩 /api/designer/event 返 500 → 触发真实 UI 编辑动作（Ctrl+Z 撤销）→
    DOM 断言界面无该改动（#design-json/未归档标记不变）且失败显性可见；
 ② page.evaluate Object.keys(window.DS) → 无 model/nodes/edges/undo/redo（纯视图态）；
-③ 刷新后模型仍在（模型真相驻后端 designer 体，重进设计层即回填）。
+③ 刷新后模型仍在（模型真相驻后端 designer 体，重进设计层即回填）；
+④ 任务 7（P1-7 checklist 7.1-②）：顶栏模式条七段（doc D :58 逐字——设计
+   校验 测试 生成 审查 发布 观测；顺序不得偏）＋状态栏绑定四项（doc D
+   H20:309——校验/测试/生成哈希/发布状态）DOM 存在、初始占位非空、经
+   dsStatusRefresh（GET /api/status）回填真实文本。
 
 浏览器二进制缺失时明确失败（提示 python -m playwright install chromium），
 不许静默 skip。
@@ -231,6 +235,45 @@ class Task55HeadlessTests(unittest.TestCase):
             self.assertIn(
                 "headless.node",
                 page.eval_on_selector("#design-json", "el => el.value"))
+        finally:
+            page.close()
+
+    def test_task7_status_bar_dom(self):
+        # 任务 7（P1-7 checklist 7.1-②）：顶栏模式条七段（doc D :58 逐字——设计
+        # 校验 测试 生成 审查 发布 观测；顺序不得偏）＋状态栏绑定四项（H20:309）
+        # DOM 存在、初始占位非空、经 dsStatusRefresh（GET /api/status）回填真实文本
+        self._seed_server_model()
+        page = self.browser.new_page()
+        try:
+            page.goto(self.base + "/")
+            # 四项先证存在＋初始占位非空（读点在进设计层前——避回填竞态）
+            placeholders = {
+                "ds-status-validation": "校验 —",
+                "ds-status-tests": "测试 —",
+                "ds-status-genhash": "生成 —",
+                "ds-status-publish": "发布 —",
+            }
+            for span_id, placeholder in placeholders.items():
+                initial = page.eval_on_selector(
+                    "#" + span_id, "el => el.textContent.trim()")
+                self.assertEqual(placeholder, initial, "%s 初始占位" % span_id)
+            self._enter_design(page)
+            labels = page.eval_on_selector_all(
+                "#designer [data-ds-phase]",
+                "els => els.map(el => el.textContent.trim())")
+            self.assertEqual(
+                ["设计", "校验", "测试", "生成", "审查", "发布", "观测"],
+                labels, "模式条七段须 doc D :58 逐字且顺序不得偏")
+            for span_id, placeholder in placeholders.items():
+                # 等 dsStatusRefresh（GET /api/status）以真实文本替换占位
+                page.wait_for_function(
+                    "(arg) => { const el = document.getElementById(arg[0]);"
+                    " return !!el && el.textContent.trim() !== arg[1]; }",
+                    arg=[span_id, placeholder], timeout=15000)
+                text = page.eval_on_selector(
+                    "#" + span_id, "el => el.textContent.trim()")
+                self.assertTrue(text, "%s 回填文本非空" % span_id)
+                self.assertNotEqual(placeholder, text, "%s 已回填" % span_id)
         finally:
             page.close()
 

@@ -1717,12 +1717,19 @@ class WorkbenchAnchorTests(unittest.TestCase):
             'id="ds-status-sel"',
             'id="ds-status-check"',
             'id="ds-status-count"',
+            'id="ds-status-validation"',
+            'id="ds-status-tests"',
+            'id="ds-status-genhash"',
+            'id="ds-status-publish"',
         ):
             self.assertIn(marker, page, marker)
         self.assertEqual(10, page.count("data-ds-tab="))
-        self.assertEqual(4, page.count("data-ds-phase="))
+        # 任务 7（P1-7）：模式条 4→7 段（doc D :58 逐字——compile 段撤除，编译产物走主按钮）
+        self.assertEqual(7, page.count("data-ds-phase="))
         self.assertEqual(11, page.count("data-ds-act="))
-        for phase in ("design", "validate", "compile", "observe"):
+        for phase in (
+            "design", "validate", "test", "generate", "review", "publish", "observe",
+        ):
             self.assertIn('data-ds-phase="%s"' % phase, page)
         for act in (
             "load", "validate", "compile", "apply", "publish",
@@ -2829,7 +2836,7 @@ class BottomPanelAnchorTests(unittest.TestCase):
         self.assertEqual(10, page.count("data-ds-tab="))
         self.assertEqual(11, page.count("data-ds-act="))
         self.assertEqual(6, page.count("data-ds-insp="))
-        self.assertEqual(4, page.count("data-ds-phase="))
+        self.assertEqual(7, page.count("data-ds-phase="))  # 任务 7（P1-7）：模式条 4→7 段（doc D :58）
         for tab in (
             "issues", "expression", "events", "contracts", "timers",
             "snapshots", "refactor", "compile", "dsl", "observe",
@@ -3489,11 +3496,12 @@ class Task12AnchorTests(unittest.TestCase):
         self.assertEqual(0, page.count("由后续任务接线"))
         self.assertEqual(0, css.count("由后续任务接线"))
         self.assertEqual(0, page.count('title="后续任务启用"'))
-        # 不变量保持：data-ds-act 11（v6.0 生成产物钮）、页签 10、检查器 6、阶段 4、面板命令 14
+        # 不变量保持：data-ds-act 11（v6.0 生成产物钮）、页签 10、检查器 6、
+        # 阶段 7（任务 7 P1-7 模式条 4→7 段）、面板命令 14
         self.assertEqual(11, page.count("data-ds-act="))
         self.assertEqual(10, page.count("data-ds-tab="))
         self.assertEqual(6, page.count("data-ds-insp="))
-        self.assertEqual(4, page.count("data-ds-phase="))
+        self.assertEqual(7, page.count("data-ds-phase="))
         palette = ops[ops.index("const DS_PALETTE_CMDS = ["):ops.index("function dsPaletteOpen()")]
         self.assertEqual(14, palette.count('id: "'), palette.count('id: "'))
         # apply/save 既有请求键与文案原样（任务 12 只加 dirty 清零，不改请求）

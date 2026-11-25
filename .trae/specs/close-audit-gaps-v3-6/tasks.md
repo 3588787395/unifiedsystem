@@ -105,7 +105,7 @@
 - [x] 6.10 **恒定注册副作用治理（P10'/R4-B2 + P14'/R5-B6 + MF-R5-1，方案 A/a）**：① `config/linter.py::_check_l7`（:521-533）跳过 `INTERNAL_STREAMS`（函数内惰性 `from config.graph import INTERNAL_STREAMS`；linter 现仅 import `sdk.composite`/`sdk.container`，无环）——消除内部流恒发 L7 warning 与 `hits` 噪音；② `config/designer.py::compile_view`（:1545）**四处过滤（P14' 方案 a）**：`subscription_table`（:1596）/`stream_contracts`（:1609）/`execution_plan.streams`（:1635）/`counts.streams`（:1643）——四处数字一致，外向输出与基线不可区分；③ `tests/test_m6.py` 三断言新期望写清：`:769` `warnings==1`、`:771` `["L7"]` **不变**（linter 跳过内部流后无新增），`:774` 改为**剔除 `INTERNAL_STREAMS` 后比较** `{"i.in","i.cross","i.out"}`（原精确集合含 `sys.metrics` 必红）；④ `tests/test_designer.py` 四处断言改写（**入触碰面，P14'/R5-B6**）：`:1007` 左侧剔除 `INTERNAL_STREAMS`；`:1032-1035`/`:1036-1039` 左侧剔除；`:1040-1048` 迭代源（`for spec in compiled.streams:`）与 `next(...)` 查找源剔除；`:1164-1166` 两侧均过滤后自然相等——五处既有断言全保绿（21.1 discover 全绿不再互斥）；⑤ checklist 6.10 探针：`/api/linter` 与 `POST /api/designer/compile`（**请求体钉死为不含 MonitorBody 的 DSL（如 `DEMO_DSL`）——MF-R5-1**）响应 0 次 `sys.metrics`；体契约 `subscribe/produce`（`_body_view` :1609、`compile_view` body_table :1574）与端口视图（`derive_in_ports`，`config/ports.py:2082-2114`）**如实显示** MonitorBody 内部流订阅（与 `TimerControlBody` 同一透明度，不过滤——MF-R5-1(a)）；22.2 补「MonitorBody 为基础设施体，不入九体清点」。
 
 ## Task 7｜P1-7 顶栏/状态栏
-- [ ] 7.1 `/api/status` 字段清单 + DOM 断言（模式条 7 段、状态栏 doc D H20:309 四项）。
+- [x] 7.1 `/api/status` 字段清单 + DOM 断言（模式条 7 段、状态栏 doc D H20:309 四项）。
 
 ## Task 8｜P1-8 检查器 +3 页（MF-14）
 - [ ] 8.1 身份页（id 只读/role/version/schemaVersion/contract.signature/contract.lifecycle 可编辑）；8.2 函数页（`fn.ref` 下拉取 fixtures、`fn.expr` 输入+语法即时校验+试跑）；8.3 模块页（M1–M11 开关表单）。

@@ -192,6 +192,27 @@ LIFECYCLE_INFRA_IDS = frozenset({
 # restore 严格校验体集合相等；六体状态分片仍随 parts 惰性透传，模板对
 # parts 无体集校验）。
 DESIGNER_BODY_IDS = frozenset(DESIGNER_ROLES)
+# 任务 7（P1-7 顶栏/状态栏）：顶栏模式条七段（doc D :58 逐字——「模式：设计
+# 校验 测试 生成 审查 发布 观测」；顺序不得偏）。顶部模式切换即「工作阶段」
+# （doc D :78）——每段是阶段名而非工具按钮；ui/index.html .ds-phase 按钮标签
+# 与此逐字对应（GET /api/status modes 字段为唯一下发口径）。
+WORKBENCH_MODES = ("设计", "校验", "测试", "生成", "审查", "发布", "观测")
+# 任务 7：状态栏三不变量段（doc D :74 前三段）——引擎不变/定时器唯一/无第二
+# 通道为架构不变量，事实常真输出（非绑定项；绑定四项＝H20:309，见 status_view）。
+WORKBENCH_INVARIANTS = {
+    "engine_unchanged": True,  # 引擎不变
+    "single_timer": True,      # 定时器唯一
+    "no_second_channel": True, # 无第二通道
+}
+# 任务 7：测试状态→状态栏渲染文本（state 机器口径透传 start_tests 的 status
+# 字段；未知状态原样透传不粉饰）。
+TESTS_STATE_TEXT = {
+    "idle": "未运行",
+    "running": "运行中",
+    "ok": "通过",
+    "failed": "失败",
+    "error": "出错",
+}
 # 域错 → HTTP 状态映射（409 乐观锁冲突/非法跳转/发布门禁，404 不存在，
 # 400 校验失败；任务 4.3/4.5）。
 _LIFECYCLE_STATUS = {
@@ -450,6 +471,9 @@ class System:
         self.last_backtest: dict = {}
         self.last_tests: dict = {}
         self.last_persist: dict = {}
+        # 任务 7（P1-7）：最近一次 /api/designer/generate 产物摘要（status_view
+        # 生成哈希项唯一数据源；record_generate 为唯一写点——只存摘要不存全文）。
+        self.last_generate: dict = {}
         self._jobs: dict[str, threading.Thread] = {}
         self._procs: dict[str, subprocess.Popen] = {}
         # S23：双进程物理分区（E2，未启动时为 None）
@@ -1154,6 +1178,117 @@ class System:
     def list_designs_library(self) -> list:
         """设计稿版本清单（GET /api/designer/designs 收口）——manifest 升序（ui/ops.js 口径不变）。"""
         return self.definition_store.list_designs()
+
+    # ---- 任务 7（P1-7 顶栏/状态栏）：GET /api/status 聚合（四项读真实源，禁硬编码） ----
+
+    def status_view(self) -> dict:
+        """工作台顶栏/状态栏聚合视图（GET /api/status；任务 7 P1-7）。
+
+        顶栏模式条七段（doc D :58 逐字）；状态栏绑定四项（doc D H20:309）各读
+        唯一真实源：校验状态←设计器六体校验链（validator.last 最近校验摘要＋
+        designer rev/validated_rev/last_error——模型校验态以校验链报告为准，
+        动作级拒绝经 last_error 字段透传，无校验记录时才以拒绝原因回告）；
+        测试状态←system.last_tests（与 GET /api/tests 同源）；生成哈希←最近
+        一次 /api/designer/generate 摘要（record_generate 落 last_generate）；
+        发布状态←设计版本链最新 manifest（list_designs 升序末位）。另附 :74
+        全条三不变量段（架构不变量，事实常真）。只读聚合：六体态持 self.lock，
+        定义库清单读盘在锁外；每项 state＝机器口径、text＝状态栏渲染文本。
+        """
+        with self.lock:
+            designer = dict(self._designer_body_state("designer") or {})
+            validator = dict(self._designer_body_state("validator") or {})
+        last_report = dict(validator.get("last") or {})
+        report = dict(last_report.get("report") or {})
+        rev = int(designer.get("rev") or 0)
+        validated_rev = int(designer.get("validated_rev") or 0)
+        last_error = str(designer.get("last_error") or "")
+        if not last_report:
+            # 校验链尚无报告：动作级拒绝（last_error）是唯一状态信号
+            validation_state = "error" if last_error else "idle"
+            validation_text = ("校验失败 · " + last_error)[:44] if last_error else "未校验"
+        elif not report.get("ok"):
+            issues = report.get("issues") or []
+            lint = dict(report.get("lint") or {})
+            errors = int(((lint.get("summary") or {}).get("errors")) or 0)
+            detail = str(report.get("compile_error") or "") or (
+                "问题 %d" % len(issues) if issues
+                else "lint 错误 %d" % errors if errors
+                else "校验未通过"
+            )
+            validation_state = "error"
+            validation_text = ("校验失败 · " + detail)[:44]
+        elif rev > validated_rev:
+            validation_state = "stale"
+            validation_text = "待校验"
+        else:
+            validation_state = "ok"
+            validation_text = "校验通过"
+        validation = {
+            "state": validation_state,
+            "text": validation_text,
+            "rev": rev,
+            "validated_rev": validated_rev,
+            "issues": len(report.get("issues") or []),
+            "last_error": last_error or None,
+            "ts": last_report.get("ts"),
+        }
+        last_tests = dict(self.last_tests or {})
+        tests_state = str(last_tests.get("status") or "idle")
+        tests = {
+            "state": tests_state,
+            "text": "测试 " + TESTS_STATE_TEXT.get(tests_state, tests_state),
+            "summary": str(last_tests.get("summary") or ""),
+            "started": last_tests.get("started"),
+            "finished": last_tests.get("finished"),
+        }
+        gen = dict(self.last_generate or {})
+        genhash = {
+            "state": "ok" if gen else "idle",
+            "text": ("生成 %s · %s · %s 字节"
+                     % (gen.get("target") or "—",
+                        str(gen.get("sha256") or "")[:8] or "—",
+                        gen.get("bytes") or 0)) if gen else "未生成",
+            "target": str(gen.get("target") or ""),
+            "sha256": str(gen.get("sha256") or ""),
+            "bytes": int(gen.get("bytes") or 0),
+            "ts": gen.get("ts"),
+        }
+        manifests = self.list_designs_library()
+        latest = manifests[-1] if manifests else None  # 升序清单：末位＝最新版本
+        if not isinstance(latest, dict):
+            latest = None
+        publish = {
+            "state": "ok" if latest else "idle",
+            "text": ("发布 v%s · %s"
+                     % (str(latest.get("version") or ""),
+                        str(latest.get("created") or "")[:19])) if latest else "未发布",
+            "version": str((latest or {}).get("version") or ""),
+            "created": str((latest or {}).get("created") or ""),
+        }
+        return {
+            "ok": True,
+            "modes": list(WORKBENCH_MODES),
+            "invariants": dict(WORKBENCH_INVARIANTS),
+            "validation": validation,
+            "tests": tests,
+            "genhash": genhash,
+            "publish": publish,
+        }
+
+    def record_generate(self, result) -> None:
+        """记录最近一次生成产物摘要（任务 7：status_view 生成哈希项唯一写点）。
+
+        只存摘要（target/name/sha256/bytes/ts），不存产物全文；契约外结构
+        字段回落空值（状态栏不因产物结构漂移而炸）。
+        """
+        result = result if isinstance(result, dict) else {}
+        self.last_generate = {
+            "target": str(result.get("target") or ""),
+            "name": str(result.get("name") or ""),
+            "sha256": str(result.get("sha256") or ""),
+            "bytes": int(result.get("bytes") or 0),
+            "ts": time.time(),
+        }
 
     # ---- 任务 4（4.6 设计收口）：写路径同经 sys.lifecycle（registry 唯一写者） ----
 
@@ -3429,13 +3564,12 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
         elif path == "/api/designer/generate" and method == "POST":
             payload = self._read_json()
             try:
-                self._json(
-                    200,
-                    designer_generate(
-                        payload.get("dsl") or {},
-                        target=str(payload.get("target") or "headless-script"),
-                    ),
+                artifact = designer_generate(
+                    payload.get("dsl") or {},
+                    target=str(payload.get("target") or "headless-script"),
                 )
+                system.record_generate(artifact)  # 任务 7：生成哈希项数据源（GET /api/status）
+                self._json(200, artifact)
             except Exception as exc:
                 self._json(400, {"error": "%s: %s" % (type(exc).__name__, exc)})
         elif path == "/api/backtest" and method == "POST":
@@ -3448,6 +3582,11 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             self._json(200, system.start_tests(payload))
         elif path == "/api/tests" and method == "GET":
             self._json(200, system.last_tests or {"status": "idle"})
+        elif path == "/api/status" and method == "GET":
+            # 任务 7（P1-7 顶栏/状态栏）：顶栏模式条七段（doc D :58 逐字）＋状态栏
+            # 绑定四项（H20:309——校验/测试/生成哈希/发布状态，各读唯一真实源）
+            # ＋ :74 三不变量段；聚合口径见 System.status_view。
+            self._json(200, system.status_view())
         elif path == "/api/xproc" and method == "GET":
             active = system.xproc is not None and system.xproc.active
             self._json(
