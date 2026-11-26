@@ -5546,6 +5546,60 @@ body.ds-on #topbar {
   color: #cfe0f2;
 }
 
+/* 任务 8（P1-8）：定义库区（第十区）——定义记录行（点开=检查器记录模式，H2 表单
+   入口）＋新建定义按钮（最小骨架 Draft）；行样式沿用模板/分组行系（暗面板＋悬停高亮） */
+.ds-lib .ds-lib-def {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+  padding: 5px 8px;
+  border: 1px solid #223044;
+  border-radius: 4px;
+  background: #0f1a29;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.ds-lib .ds-lib-def:hover {
+  border-color: #2e6f8e;
+  background: #13202f;
+}
+
+.ds-lib .ds-lib-def b {
+  overflow: hidden;
+  color: #cfe0f2;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-lib .ds-lib-def i {
+  flex: none;
+  color: #6f7d8d;
+  font-size: 10px;
+  font-style: normal;
+}
+
+.ds-lib .ds-lib-def-new {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 5px 8px;
+  border: 1px dashed #2e6f8e;
+  border-radius: 4px;
+  background: #0b131d;
+  color: #9fd3e8;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.ds-lib .ds-lib-def-new:hover {
+  border-color: #47a2c4;
+  background: #0f1a29;
+}
+
 /* 拖拽建体 ghost（document.body 直挂、随指针 fixed 定位）：半透明类型名；
    .over＝指针进入画布的「松开创建」态 */
 .ds-lib-ghost {
@@ -6119,6 +6173,103 @@ body.ds-lib-dragging {
   color: #cfe0f2;
   font-family: Consolas, monospace;
   font-size: 10px;
+}
+
+/* 任务 8（P1-8）：检查器+3 页——定义记录模式横幅（id·状态·rev＋✕ 关闭）、fn.ref 下拉、
+   fn.expr 语法即时校验徽标三态（busy/ok/bad）、模块开关 M1-M11 勾选网格；
+   配色沿用检查器面板（#0f1a29）/输入（#0d1622）/成功（#8fe3b0）/失败（#ff9db1）系 */
+.ds-insp-recbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  padding: 5px 8px;
+  border: 1px solid #2e6f8e;
+  border-radius: 4px;
+  background: #10202f;
+  color: #cfe0f2;
+  font-size: 11px;
+}
+
+.ds-insp-recbar .ds-insp-badge {
+  flex: none;
+}
+
+.ds-insp-recbar-x {
+  margin-left: auto;
+  padding: 0 5px;
+  border: 1px solid #223044;
+  border-radius: 3px;
+  background: #0f1a29;
+  color: #9fb8cf;
+  font-size: 11px;
+  line-height: 16px;
+  cursor: pointer;
+}
+
+.ds-insp-recbar-x:hover {
+  border-color: #6b2f3a;
+  color: #ff9db1;
+}
+
+.ds-insp-stack > select.ds-insp-fnref {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 4px;
+  border: 1px solid #223044;
+  border-radius: 3px;
+  background: #0d1622;
+  color: #cfe0f2;
+  font-family: Consolas, monospace;
+  font-size: 11px;
+}
+
+.ds-insp-stack > select.ds-insp-fnref:focus {
+  outline: none;
+  border-color: #2e6f8e;
+}
+
+.ds-insp-fn-check {
+  color: #8fe3b0;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+  word-break: break-all;
+}
+
+.ds-insp-fn-check.busy {
+  color: #6f7d8d;
+}
+
+.ds-insp-fn-check.ok {
+  color: #8fe3b0;
+}
+
+.ds-insp-fn-check.bad {
+  color: #ff9db1;
+}
+
+.ds-insp-mods {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 10px;
+  margin: 4px 0;
+}
+
+.ds-insp-mod {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #9fb8cf;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.ds-insp-mod:hover {
+  color: #cfe0f2;
+}
+
+.ds-insp-mod > input[type="checkbox"] {
+  margin: 0;
 }
 
 /* ---------- 任务 10d：命令面板 #ds-palette（初始 hidden；Ctrl/Cmd+K/顶栏按钮开关） ---------- */

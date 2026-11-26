@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 import copy
 import hashlib
+import importlib
+import inspect
 import json
 import os
 import subprocess
@@ -213,6 +215,68 @@ TESTS_STATE_TEXT = {
     "failed": "失败",
     "error": "出错",
 }
+# 任务 8（P1-8 函数页）：fixtures 演示库模块名（root/fixtures.py；函数页
+# fn.ref 下拉数据源，GET /api/designer/fixtures → System.designer_fixtures）。
+FIXTURES_MODULE = "fixtures"
+# 任务 8（P1-8）：fn.expr 表单试跑上限（与表达式控制台 _EXPRESSION_MAX_CHARS
+# 同量级；试跑域只做单次预演，不承接超长声明）。
+FN_EXPR_MAX_CHARS = 2000
+
+
+def fn_expr_trial(expr, state, events):
+    """fn.expr 表单试跑（任务 8 P1-8）：语法即检（compile）＋单次求值预演。
+
+    与表达式控制台（/api/designer/expression，AST 白名单安全域、只绑 sample）
+    分域：fn.expr 是运行体声明，编译与求值口径与挂载执行完全同源
+    （config/graph.py resolve_body_fn——compile(..., "eval")＋eval 绑
+    state/events/e，e＝events[-1]，空 events 为 None）；试跑只是把「应用后
+    才会发生的求值」提前到表单里做一次预演，非沙箱化降级。
+
+    返回 {ok: True, value}（二元组结果展开为 [state, out_events] 两元列表
+    并注明；不可 JSON 序列化转 repr 字符串并注明）或
+    {ok: False, stage, error}（stage="syntax" 编译失败 / "runtime" 求值抛异常）。
+    """
+    if not isinstance(expr, str):
+        return {"ok": False, "stage": "syntax",
+                "error": "fn.expr 必须是字符串（got %s）" % type(expr).__name__}
+    if not expr.strip():
+        return {"ok": False, "stage": "syntax", "error": "fn.expr 不能为空"}
+    if len(expr) > FN_EXPR_MAX_CHARS:
+        return {"ok": False, "stage": "syntax",
+                "error": "fn.expr 过长（%d 字符，上限 %d）"
+                         % (len(expr), FN_EXPR_MAX_CHARS)}
+    try:
+        code = compile(expr, "<fn.expr:trial>", "eval")
+    except SyntaxError as exc:
+        return {"ok": False, "stage": "syntax",
+                "error": "fn.expr 语法错误: %s" % (exc.msg or exc)}
+    except (ValueError, MemoryError, RecursionError) as exc:
+        # ValueError：源含 NUL 等；MemoryError/RecursionError：超深括号
+        return {"ok": False, "stage": "syntax", "error": "fn.expr 解析失败: %s" % exc}
+    events_list = events if isinstance(events, list) else []
+    e = events_list[-1] if events_list else None
+    try:
+        value = eval(code, {}, {"state": state, "events": events_list, "e": e})  # noqa: S307
+    except RecursionError:
+        return {"ok": False, "stage": "runtime", "error": "fn.expr 嵌套过深"}
+    except Exception as exc:  # noqa: BLE001 —— 试跑域任何求值异常结构化回报
+        return {"ok": False, "stage": "runtime",
+                "error": "%s: %s" % (type(exc).__name__, exc)}
+    notes = []
+    if isinstance(value, tuple) and len(value) == 2:
+        value = [value[0], value[1]]
+        notes.append("二元组结果：(state, out_events)")
+    try:
+        json.dumps(value, ensure_ascii=False, allow_nan=False)
+    except (TypeError, ValueError):
+        value = repr(value)
+        notes.append("结果不可 JSON 序列化，已转为 repr 字符串")
+    result = {"ok": True, "value": value}
+    if notes:
+        result["note"] = "；".join(notes)
+    return result
+
+
 # 域错 → HTTP 状态映射（409 乐观锁冲突/非法跳转/发布门禁，404 不存在，
 # 400 校验失败；任务 4.3/4.5）。
 _LIFECYCLE_STATUS = {
@@ -1178,6 +1242,38 @@ class System:
     def list_designs_library(self) -> list:
         """设计稿版本清单（GET /api/designer/designs 收口）——manifest 升序（ui/ops.js 口径不变）。"""
         return self.definition_store.list_designs()
+
+    # ---- 任务 8（P1-8 函数页）：fixtures 演示库枚举（GET /api/designer/fixtures） ----
+
+    def designer_fixtures(self) -> dict:
+        """fixtures 模块公开可调用枚举——函数页 fn.ref 下拉数据源（任务 8 P1-8）。
+
+        importlib 动态导入 FIXTURES_MODULE（root/fixtures.py）；跳过下划线开头/
+        模块/类，只收公开可调用，name 升序稳定输出；doc 取首行。导入失败
+        结构化回报（refs 空＋error 原因）——路由层仍 200，下拉显示空态与
+        原因，不阻塞函数页其余控件。
+        """
+        try:
+            module = importlib.import_module(FIXTURES_MODULE)
+        except Exception as exc:  # noqa: BLE001 —— 导入失败＝空目录＋原因
+            return {"module": FIXTURES_MODULE, "refs": [],
+                    "error": "%s: %s" % (type(exc).__name__, exc)}
+        refs = []
+        for name in sorted(dir(module)):
+            if name.startswith("_"):
+                continue
+            target = getattr(module, name)
+            if inspect.ismodule(target) or inspect.isclass(target):
+                continue
+            if not callable(target):
+                continue
+            doc_lines = (inspect.getdoc(target) or "").strip().splitlines()
+            refs.append({
+                "ref": "%s:%s" % (FIXTURES_MODULE, name),
+                "name": name,
+                "doc": doc_lines[0] if doc_lines else "",
+            })
+        return {"module": FIXTURES_MODULE, "refs": refs}
 
     # ---- 任务 7（P1-7 顶栏/状态栏）：GET /api/status 聚合（四项读真实源，禁硬编码） ----
 
@@ -3435,6 +3531,10 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
         elif path == "/api/designer/catalog" and method == "GET":
             # 自由设计工作台（任务 1）：资源库聚合视图（类型/卡片/端口族/公式族/模板/事件字典/定时 kind）
             self._json(200, designer_catalog_view(system.dsl))
+        elif path == "/api/designer/fixtures" and method == "GET":
+            # 任务 8（P1-8 函数页）：fixtures 演示库枚举——fn.ref 下拉数据源
+            # （root/fixtures.py 公开可调用；导入失败仍 200，refs 空＋原因）。
+            self._json(200, system.designer_fixtures())
         elif path == "/api/designer/template" and method == "GET":
             # 自由设计工作台（任务 1）：模板 DSL 深拷贝（demo/business/real/csv；csv 需 csv_path）
             query = parse_qs(urlsplit(self.path).query)
@@ -3476,6 +3576,13 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             self._json(
                 200, designer_eval_expression(payload.get("expr"), payload.get("sample"))
             )
+        elif path == "/api/designer/fn-expr" and method == "POST":
+            # 任务 8（P1-8 函数页）：fn.expr 语法即时校验＋试跑——与控制台分域
+            # （fn.expr 为运行体声明：compile＋eval 绑 state/events/e，与
+            # resolve_body_fn 挂载口径同源；结构化应答永不抛异常）。
+            payload = self._read_json()
+            self._json(200, fn_expr_trial(
+                payload.get("expr"), payload.get("state"), payload.get("events")))
         elif path == "/api/designer/yaml" and method == "POST":
             # 自由设计工作台（任务 4）：DSL↔YAML 双向（direction=to_yaml/from_yaml；参数缺失/方向非法 400）
             payload = self._read_json()

@@ -784,7 +784,26 @@ class TestVisualizationContract(unittest.TestCase):
         self.assertNotIn("m.fills", ops)
 
     def test_frontend_file_and_line_baseline(self):
-        """前端固定 4 文件、总行数 ≤20689（任务 7 P1-7 顶栏/状态栏上调 +45：
+        """前端固定 4 文件、总行数 ≤21470（任务 8 P1-8 检查器+3 页上调 +781：
+        检查器七页签（+modules 模块开关 M1-M11；data-ds-insp 计数 6→7）＋
+        资源库第十区定义库（data-lib-sec 9→10：定义记录索引行（点开=检查器
+        切定义记录模式，H2 定义记录表单入口）＋「新建定义」最小骨架 Draft
+        def.N 去重）——index.html +12；检查器双绑定管线——fn 节（fn.ref 下拉
+        取 GET /api/designer/fixtures 缓存、fn.expr 语法即时校验 POST
+        /api/designer/fn-expr 防抖 400ms 徽标三态＋试跑按钮＋试跑样本 state
+        会话记忆；画布 body.fn=set_model 管线/记录 definition.fn=PATCH）＋
+        模块开关页（M1-M11 勾选网格＋复合体 M1/M2 拒关提示；记录=全量
+        modules PATCH/画布=body.modules → set_model）＋定义记录模式（横幅
+        id·状态·rev·✕ 关闭；身份页 id 只读/role/version/schemaVersion/
+        contract.signature 端口列表 JSON/contract.lifecycle（空=不改防误清）；
+        PATCH /api/definitions/{id} 传输别名≡kind=patch_definition 同
+        expectedVersion 乐观锁，409 冲突内联红字＋重同步不静默覆盖；画布
+        点选/框选/点空白三路径退出记录模式）＋画布身份页 version/
+        schemaVersion 输入与提交（清空回落编译期缺省）＋change/input/click
+        委托扩展（fn/rec/mod 三组控件、rec-close/fn-try 两动作）——
+        ops.js +618；定义库行/新建钮虚线钮、记录横幅＋✕、fn.ref 下拉、
+        校验徽标 busy/ok/bad 三态、模块两列勾选网格——style.css +151；
+        任务 7 P1-7 顶栏/状态栏上调 +45：
         顶栏模式条七段（doc D :58 逐字——设计 校验 测试 生成 审查 发布
         观测；compile 段撤除，编译产物主按钮保留 data-ds-act="compile"）＋
         状态栏绑定四项 #ds-status-validation/tests/genhash/publish（doc D
@@ -1037,7 +1056,7 @@ class TestVisualizationContract(unittest.TestCase):
         self.assertEqual(["app.js", "index.html", "ops.js", "style.css"], files)
         total = sum(len(path.read_text(encoding="utf-8").splitlines())
                     for path in (ROOT / "ui").iterdir() if path.is_file())
-        self.assertLessEqual(total, 20689, total)
+        self.assertLessEqual(total, 21470, total)
 
     def test_port_markers_cover_15_6(self):
         """§15.6 端口可视化：顶入/底出标记、族形状、失败边红虚线 + 错误码、PortMap 面板。"""

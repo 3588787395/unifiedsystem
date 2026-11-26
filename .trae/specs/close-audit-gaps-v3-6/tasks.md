@@ -108,8 +108,8 @@
 - [x] 7.1 `/api/status` 字段清单 + DOM 断言（模式条 7 段、状态栏 doc D H20:309 四项）。
 
 ## Task 8｜P1-8 检查器 +3 页（MF-14）
-- [ ] 8.1 身份页（id 只读/role/version/schemaVersion/contract.signature/contract.lifecycle 可编辑）；8.2 函数页（`fn.ref` 下拉取 fixtures、`fn.expr` 输入+语法即时校验+试跑）；8.3 模块页（M1–M11 开关表单）。
-- [ ] 8.4 提交走 `PATCH /api/definitions/{id}`（**传输别名**，tasks 4.5：≡ `kind=patch_definition`，同 expectedVersion/同审计，HTTP 层不直通 store）；验收：**不打开 DSL 文本框**新建 `fn.ref` 体并跑通。
+- [x] 8.1 身份页（id 只读/role/version/schemaVersion/contract.signature/contract.lifecycle 可编辑）；8.2 函数页（`fn.ref` 下拉取 fixtures、`fn.expr` 输入+语法即时校验+试跑）；8.3 模块页（M1–M11 开关表单）。
+- [x] 8.4 提交走 `PATCH /api/definitions/{id}`（**传输别名**，tasks 4.5：≡ `kind=patch_definition`，同 expectedVersion/同审计，HTTP 层不直通 store）；验收：**不打开 DSL 文本框**新建 `fn.ref` 体并跑通。
 
 ## Task 9｜P1-9 Schema 编辑器 + 迁移向导（MF-11）
 - [ ] 9.1 三栏：旧 schema → 迁移脚本 → 新 schema。9.2 回放测试按钮：快照重放验证迁移幂等。

@@ -63,8 +63,8 @@
 - [x] 7.1 `$ curl -s http://127.0.0.1:8801/api/status | python -m json.tool` → 字段清单（模式 7 段/状态栏四项）；DOM 断言全绿。
 
 ## Task 8｜检查器 +3 页
-- [ ] 8.1-8.3 DOM 断言：三页存在且字段绑定。
-- [ ] 8.4 `PATCH /api/definitions/{id}` 传输别名：`$ curl -s -X PATCH http://127.0.0.1:8801/api/definitions/<id> -d '{"fn":{"ref":"fixtures:fx1"}}'` → 200；随后 `POST /api/designer/event{kind:patch_definition,同内容}` 与之产生同版本+同审计（等价断言在测试）。不开 DSL 文本框新建 `fn.ref` 体并跑通（DOM 断言）。
+- [x] 8.1-8.3 DOM 断言：三页存在且字段绑定。
+- [x] 8.4 `PATCH /api/definitions/{id}` 传输别名：`$ curl -s -X PATCH http://127.0.0.1:8801/api/definitions/<id> -d '{"fn":{"ref":"fixtures:fx1"}}'` → 200；随后 `POST /api/designer/event{kind:patch_definition,同内容}` 与之产生同版本+同审计（等价断言在测试）。不开 DSL 文本框新建 `fn.ref` 体并跑通（DOM 断言）。
 
 ## Task 9｜Schema 编辑器
 - [ ] 9.1/9.2 DOM 断言：三栏渲染；回放按钮触发快照重放且迁移幂等（测试断言）。

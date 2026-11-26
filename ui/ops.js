@@ -3028,9 +3028,11 @@
     dsApplyView();
   }
 
-  // 点选：点卡片单选（Shift 加选/切选）；任务 8：点卡片时清除连线选中（两类选中互斥）
+  // 点选：点卡片单选（Shift 加选/切选）；任务 8：点卡片时清除连线选中（两类选中互斥）；
+  // 任务 8（P1-8）：任何画布点选退出定义记录模式（两域入口互斥）
   function dsSelectAt(id, shift) {
     DS.linkSel = null;
+    dsInspRecordLeave();
     if (shift) {
       if (DS.sel.has(id)) DS.sel.delete(id);
       else DS.sel.add(id);
@@ -3136,6 +3138,7 @@
         if (!drag.shift) {
           DS.sel.clear();
           DS.linkSel = null; // 任务 8：点空白一并清连线选中
+          dsInspRecordLeave(); // 任务 8（P1-8）：点空白退出记录模式
           dsPaintSel();
           dsDrawLinks();
         }
@@ -3161,6 +3164,7 @@
         DS.sel = new Set(hits);
       }
       DS.linkSel = null; // 任务 8：框选卡片时清除连线选中
+      dsInspRecordLeave(); // 任务 8（P1-8）：框选退出记录模式
       dsPaintSel();
       dsDrawLinks();
       return;
@@ -4374,7 +4378,9 @@
     error: "",
     query: "", // #ds-lib-search 搜索词（类型/标签/描述/角色；空串恢复全部）
     sec: { tree: true, recent: true, types: true, events: false, streams: false,
-      formulas: false, timers: false, templates: false, groups: false }, // 区块折叠态（重建保持）
+      formulas: false, timers: false, templates: false, groups: false, defs: true }, // 区块折叠态（重建保持）
+    defs: null, // 任务 8（P1-8）：GET /api/definitions 索引缓存（定义库区数据源；null=未加载）
+    defsBusy: false, // 定义库索引拉取在途标记（防重入）
     dom: {}, // 「我的统一体」域分组折叠态（域 key → bool；默认收起）
     bound: false, // 事件绑定幂等标记
     drag: null, // 拖拽建体单例 {type, sx, sy, ghost, overCanvas}
@@ -4505,6 +4511,92 @@
     dsRenderLibTimers();
     dsRenderLibTemplates();
     dsRenderLibGroups();
+    dsRenderLibDefs();
+  }
+
+  /* ---------- 任务 8（P1-8）：定义库区（第十区，H2 定义记录表单入口）——
+       GET /api/definitions 索引渲染＋点行打开检查器记录模式＋新建定义 ---------- */
+
+  // 定义库索引拉取（在途防重入；失败缓存错误信息——区渲染红字提示，不阻塞其他区）
+  async function dsLibDefsFetch() {
+    if (DS_LIB.defsBusy) return;
+    DS_LIB.defsBusy = true;
+    try {
+      DS_LIB.defs = await getJSON("/api/definitions");
+    } catch (err) {
+      DS_LIB.defs = { count: 0, records: [], error: String((err && err.message) || err) };
+    }
+    DS_LIB.defsBusy = false;
+    dsRenderLibDefs();
+  }
+
+  // 定义库索引失效重拉（记录新建/PATCH 成功后调用——rev/状态随行刷新）
+  function dsLibDefsRefresh() {
+    DS_LIB.defs = null;
+    dsLibDefsFetch();
+  }
+
+  // 定义库区渲染：索引行（id·状态·rev·版本）＋错误/空态提示＋计数徽标；
+  // 未加载首拉（到达后重绘），加载中占位
+  function dsRenderLibDefs() {
+    const box = document.getElementById("ds-lib-defs");
+    if (!box) return;
+    if (!DS_LIB.defs) {
+      dsLibDefsFetch();
+      box.innerHTML = '<div class="ds-lib-hint">定义库索引加载中…</div>';
+      dsLibCount("defs", "—");
+      return;
+    }
+    const rows = Array.isArray(DS_LIB.defs.records) ? DS_LIB.defs.records : [];
+    let html = "";
+    if (DS_LIB.defs.error) {
+      html = '<div class="ds-lib-hint">定义库加载失败：' + esc(String(DS_LIB.defs.error)) + "</div>";
+    } else if (!rows.length) {
+      html = '<div class="ds-lib-hint">定义库为空：点下方「新建定义」建首条记录（Draft rev 1）。</div>';
+    } else {
+      rows.forEach(function (row) {
+        html += '<div class="ds-lib-def" data-def-id="' + esc(String(row.id || "")) +
+          '" title="点开定义记录（检查器切记录模式，表单编辑走 PATCH）">' +
+          "<b>" + esc(String(row.id || "")) + "</b><i>" + esc(String(row.status || "")) +
+          " · rev " + num(row.rev, 0) + " · v" + esc(String(row.version || "")) + "</i></div>";
+      });
+    }
+    box.innerHTML = html;
+    dsLibCount("defs", rows.length);
+  }
+
+  // 新建定义 id：def.N 去重（对索引既有 id 顺次避让；索引未载时先拉一次防撞名）
+  function dsLibDefNextId() {
+    const rows = (DS_LIB.defs && Array.isArray(DS_LIB.defs.records)) ? DS_LIB.defs.records : [];
+    const taken = {};
+    rows.forEach(function (row) { taken[String(row.id || "")] = true; });
+    let n = 1;
+    while (taken["def." + n]) n += 1;
+    return "def." + n;
+  }
+
+  // 新建定义（#ds-lib-def-new）：最小骨架（id/role=source/version=0.1.0 满足必填＋
+  // 语义版本缺省）POST /api/definitions → Draft rev 1 → 检查器直接切定义记录模式；
+  // 全程表单链，无弹层输入
+  async function dsLibDefNew() {
+    if (!DS_LIB.defs) await dsLibDefsFetch(); // 首拉索引（防 id 撞名）
+    const id = dsLibDefNextId();
+    try {
+      const data = await postJSON("/api/definitions", {
+        definition: { id: id, role: "source", version: "0.1.0", name: id },
+        operator: "inspector",
+      });
+      const record = data && data.record ? data.record : data;
+      if (!record || !record.id) throw new Error("应答缺 record.id");
+      dsInspSetRecord(record);
+      DS_INSP.recErr = "";
+      DS_INSP.tab = "identity";
+      dsRenderInspector();
+      dsLibDefsRefresh();
+      designMsg("已新建定义：" + id + "（Draft rev 1）——检查器已切定义记录模式");
+    } catch (err) {
+      designMsg("新建定义失败：" + String((err && err.message) || err));
+    }
   }
 
   // 最近/收藏区：两组列表（收藏 ≤20 → 最近 ≤8）；条目同「我的统一体」可拖拽/双击/★
@@ -5112,6 +5204,15 @@
         dsBlankDesign();
         return;
       }
+      if (target.closest("#ds-lib-def-new")) { // 任务 8（P1-8）：新建定义（最小骨架 Draft → 记录模式）
+        dsLibDefNew();
+        return;
+      }
+      const defRow = target.closest(".ds-lib-def");
+      if (defRow && defRow.dataset.defId) { // 任务 8（P1-8）：定义记录行 → 检查器记录模式（H2 表单入口）
+        dsInspOpenRecord(String(defRow.dataset.defId));
+        return;
+      }
       const tpl = target.closest(".ds-lib-tpl");
       if (tpl) { // 模板载入（confirm → GET /api/designer/template）
         dsLoadTemplate(String(tpl.dataset.libTpl || ""));
@@ -5190,12 +5291,17 @@
   // 检查器状态：激活页签键（与 index.html data-ds-insp 六值一一对应）、绑定幂等标记、
   // 一次性红字错误槽（重名/JSON 解析失败等）、试算回显、next_trigger 拉取序号（过期丢弃）
   const DS_INSP = {
-    tab: "identity", // identity | state | io | fn | timer | fold
+    tab: "identity", // identity | state | io | modules | fn | timer | fold
     bound: false,
     error: "",
     trigSeq: 0, // 任务 10b：timer 页 /api/telemetry 拉取令牌（渲染翻页/换体后旧响应作废）
     batchMsg: "", // 任务 10d：批量面板反馈行（动作计数写入，重绘保留；换选择集清空）
     batchSig: "", // 任务 10d：批量面板选择集签名（换组清 batchMsg）
+    record: null, // 任务 8（P1-8）：定义记录模式快照（{id,status,rev,version,definition,…}；null=画布模式）
+    recErr: "", // 任务 8：记录模式内联红字（409 冲突/校验失败；成功提交后清）
+    fixtures: null, // 任务 8：GET /api/designer/fixtures 缓存（fn.ref 下拉数据源）
+    fnSample: "{}", // 任务 8：fn.expr 试跑样本 state（会话记忆，不进模型/记录）
+    fnCheckTimer: 0, // 任务 8：fn.expr 语法即时校验防抖句柄（400ms）
   };
 
   // 颜色值净化：仅接受 #rgb/#rrggbb/#rrggbbaa 形状（防 style 注入；其余忽略）
@@ -5259,7 +5365,14 @@
     dsInspTabsSync();
     const dsl = OPS.designDsl;
     let html = "";
-    if (DS.linkSel) {
+    if (DS_INSP.record) { // 任务 8（P1-8）：定义记录模式——三页绑定记录，其余页签提示
+      const rec = DS_INSP.record;
+      if (DS_INSP.tab === "identity") html = dsInspRecIdentityHtml(rec);
+      else if (DS_INSP.tab === "fn") html = dsInspRecFnHtml(rec);
+      else if (DS_INSP.tab === "modules") html = dsInspRecModulesHtml(rec);
+      else html = dsInspRecHintHtml();
+      html = dsInspRecBarHtml(rec) + html;
+    } else if (DS.linkSel) {
       html = '<div class="ds-insp-hint">已选中连线：流 <b>' + esc(String(DS.linkSel.stream)) +
         "</b>（右键连线可删除；编辑订阅关系走各体检查器）</div>";
     } else if (DS.sel.size === 0) {
@@ -5277,6 +5390,8 @@
         html = dsInspStateHtml(dsl, hit); // 任务 10b：State Schema 页（六槽/local_state/展示字段/快照 slot）
       } else if (DS_INSP.tab === "io") {
         html = dsInspIoHtml(dsl, hit); // 任务 10b：订阅/产出页（流引用/过滤注/背压/缺契约草稿）
+      } else if (DS_INSP.tab === "modules") {
+        html = dsInspModulesHtml(hit.body, String(hit.body.type || "") === "composite"); // 任务 8（P1-8）：模块开关页
       } else if (DS_INSP.tab === "timer") {
         html = dsInspTimerHtml(dsl, hit); // 任务 10b：定时注册页（timers 编辑/拆分预览/next_trigger）
       } else {
@@ -5290,7 +5405,7 @@
       DS_INSP.error = ""; // 一次性红字槽：显示后即清
     }
     box.innerHTML = html;
-    if (DS_INSP.tab === "timer" && !DS.linkSel && DS.sel.size === 1) {
+    if (DS_INSP.tab === "timer" && !DS.linkSel && DS.sel.size === 1 && !DS_INSP.record) {
       dsInspNextTrigger(); // 任务 10b：timer 页 next_trigger 只读拉取（/api/telemetry；拿不到回落任务 11 提示，不造运行时数据）
     }
   }
@@ -5347,6 +5462,12 @@
     html += "</span></div>";
     if (role) html += '<div class="ds-insp-field"><label>角色</label><span class="ds-insp-ro">' +
       esc(role) + "</span></div>";
+    html += '<div class="ds-insp-field"><label>version</label>' + // 任务 8（P1-8）：语义版本（缺省=编译期 ensure_skeleton 0.1.0）
+      '<input data-ds-insp-field="version" value="' + esc(String(body.version || "")) +
+      '" spellcheck="false" placeholder="0.1.0"></div>';
+    html += '<div class="ds-insp-field"><label>schemaVersion</label>' + // 任务 8（P1-8）：元模型版本（缺省=store SCHEMA_VERSION）
+      '<input data-ds-insp-field="schemaVersion" value="' + esc(String(body.schemaVersion || "")) +
+      '" spellcheck="false" placeholder="按定义库口径"></div>';
     if (desc) html += '<div class="ds-insp-desc">' + esc(desc) + "</div>";
     if (hit.parent) {
       html += '<div class="ds-insp-field"><label>父统一体</label><span class="ds-insp-ro">' +
@@ -5370,8 +5491,9 @@
     return html;
   }
 
-  // 函数/参数/表达式页：TYPE_META params 形状逐键表单（布尔=勾选、数字=数字框、
-  // 数组/对象=JSON 文本域、表达式键=表达式文本域＋试算）＋固定签名行＋公式四族只读引用
+  // 函数/参数/表达式页：fn 节置顶（任务 8：fn.ref 下拉/fn.expr 试跑）＋TYPE_META params
+  // 形状逐键表单（布尔=勾选、数字=数字框、数组/对象=JSON 文本域、表达式键=表达式文本
+  // 域＋试算）＋固定签名行＋公式四族只读引用
   function dsInspFnHtml(dsl, hit) {
     const body = hit.body;
     const type = String(body.type || "");
@@ -5382,7 +5504,7 @@
     Object.keys(params).forEach(function (key) {
       if (keys.indexOf(key) < 0) keys.push(key); // 体上已有而目录没有的键随后列
     });
-    let html = "";
+    let html = dsInspFnSectionHtml(body); // 任务 8（P1-8）：fn 节（ref 下拉取 fixtures＋expr 即时校验＋试跑）
     if (meta) {
       html += '<div class="ds-insp-field"><label>类型参数</label><span class="ds-insp-ro">' +
         esc(String(meta.label || type)) + "（" + keys.length + " 键）</span></div>";
@@ -5414,8 +5536,7 @@
     if (!keys.length) {
       html += '<div class="ds-insp-hint">该类型（' + esc(type) + "）无 params 可编辑。</div>";
     }
-    html += '<div class="ds-insp-sig">fn(state,events)->(state,events)</div>'; // 固定签名行（函数唯一形状）
-    html += dsInspFormulasHtml();
+    html += dsInspFormulasHtml(); // 固定签名行已随上方 fn 节（任务 8）渲染，此处不再重复
     return html;
   }
 
@@ -6497,6 +6618,15 @@
       dsRefreshAll();
       return;
     }
+    if (field === "version" || field === "schemaVersion") { // 任务 8（P1-8）：语义版本/元模型版本（清空回落编译期缺省）
+      const value = String(input.value || "").trim();
+      if (value === String(body[field] || "")) return; // 未变不压栈
+      dsPushUndo((field === "version" ? "版本 " : "元模型版本 ") + id);
+      if (value) body[field] = value;
+      else delete body[field]; // 清空=回落 ensure_skeleton/SCHEMA_VERSION 缺省
+      dsRefreshAll();
+      return;
+    }
     if (field === "color") {
       ensureDesignMeta(dsl);
       dsPushUndo("颜色 " + id); // 任务 10a：design.colors[id] 变更前压撤销栈
@@ -6509,6 +6639,470 @@
       dsPushUndo("备注 " + id); // 任务 10a：design.remarks[id] 变更前压撤销栈
       dsl.design.remarks[id] = String(input.value || "");
       dsRefreshAll();
+    }
+  }
+
+  /* ---------- 任务 8（P1-8）：检查器+3 页——身份/函数/模块三页双绑定＋模块开关页
+       （M1-M11）＋定义记录模式（H2 定义记录表单入口）。双绑定分流：画布模式=既有
+       set_model 管线（一切模型写路径都是 designer 事件——本地变更 → dsPushUndo →
+       dsRefreshAll → POST kind=set_model → dsPullRender）；记录模式=PATCH
+       /api/definitions/{id}（传输别名 ≡ kind=patch_definition，同 expectedVersion
+       乐观锁/同审计）；两域写路径不互窜（记录模式不触碰画布 DSL，画布提交不动记录） ---------- */
+
+  // fn.ref 下拉数据源：GET /api/designer/fixtures（root/fixtures.py 公开可调用枚举）；
+  // 会话缓存一次；失败回落空目录＋原因文本（下拉仍可渲染，fn.ref 提交仍可用）
+  async function dsInspEnsureFixtures() {
+    if (DS_INSP.fixtures) return DS_INSP.fixtures;
+    try {
+      DS_INSP.fixtures = await getJSON("/api/designer/fixtures");
+    } catch (err) {
+      DS_INSP.fixtures = { module: "fixtures", refs: [], error: String((err && err.message) || err) };
+    }
+    return DS_INSP.fixtures;
+  }
+
+  // fn 声明读取：{ref, expr} 形态（DSL body.fn / 记录 definition.fn 同源；
+  // 非对象形态＝无声明）
+  function dsInspFnDecl(source) {
+    const fn = (source && source.fn && typeof source.fn === "object" &&
+      !Array.isArray(source.fn)) ? source.fn : null;
+    if (!fn) return { ref: "", expr: "" };
+    return {
+      ref: typeof fn.ref === "string" ? fn.ref : "",
+      expr: typeof fn.expr === "string" ? fn.expr : "",
+    };
+  }
+
+  // fn 节（画布 fn 页与记录 fn 页共用）：fn.ref 下拉（fixtures 数据源，空项=不声明）
+  // ＋fn.expr 文本域（选 ref 时禁用——编译期 ref 优先）＋语法即时校验徽标＋试跑按钮
+  // ＋试跑样本 state 文本域＋固定签名行；提交按 DS_INSP.record 分流（data-ds-insp-fn）
+  function dsInspFnSectionHtml(source) {
+    if (!DS_INSP.fixtures) { // 首渲染异步拉取（到达后重绘补全下拉）
+      dsInspEnsureFixtures().then(function () { dsRenderInspector(); });
+    }
+    const decl = dsInspFnDecl(source);
+    const fixtures = DS_INSP.fixtures;
+    const refs = (fixtures && Array.isArray(fixtures.refs)) ? fixtures.refs : [];
+    let html = '<div class="ds-insp-sub">运行函数 fn（编译期解析：ref 优先于 expr）</div>';
+    html += '<div class="ds-insp-field"><label>fn.ref</label><span class="ds-insp-stack">';
+    if (!fixtures) {
+      html += '<span class="ds-insp-ro">fixtures 加载中…</span>';
+    } else {
+      html += '<select data-ds-insp-fn="ref" class="ds-insp-fnref">' +
+        '<option value="">—（不声明 fn.ref）</option>';
+      refs.forEach(function (item) {
+        const ref = String((item && item.ref) || "");
+        if (!ref) return;
+        html += '<option value="' + esc(ref) + '"' + (ref === decl.ref ? " selected" : "") +
+          ">" + esc(ref) + (item && item.doc ? " · " + esc(String(item.doc)) : "") + "</option>";
+      });
+      html += "</select>";
+      if (fixtures.error) {
+        html += '<span class="ds-insp-ro">fixtures 加载失败：' + esc(String(fixtures.error)) + "</span>";
+      } else if (!refs.length) {
+        html += '<span class="ds-insp-ro">fixtures 目录为空</span>';
+      }
+    }
+    html += "</span></div>";
+    html += '<div class="ds-insp-field"><label>fn.expr</label><span class="ds-insp-stack">' +
+      '<textarea data-ds-insp-fn="expr" rows="3" spellcheck="false"' +
+      ' placeholder="例如：dict(state, count=len(events))"' +
+      (decl.ref ? " disabled" : "") + ">" + esc(decl.expr) + "</textarea>";
+    if (decl.ref) {
+      html += '<span class="ds-insp-ro">已声明 fn.ref（编译期 ref 优先，expr 暂存不生效——选「不声明 fn.ref」可编辑）</span>';
+    }
+    html += '<span class="ds-insp-fn-check" data-ds-fn-check></span>' +
+      '<button type="button" class="ds-insp-eval-btn" data-ds-insp-btn="fn-try">试跑</button>' +
+      '<span class="ds-insp-eval-out" data-ds-fn-out></span>';
+    html += "</span></div>";
+    html += '<div class="ds-insp-field"><label>试跑样本 state</label>' +
+      '<textarea data-ds-insp-fn="sample" rows="2" spellcheck="false">' +
+      esc(String(DS_INSP.fnSample || "{}")) + "</textarea></div>";
+    html += '<div class="ds-insp-sig">fn(state,events)->(state,events)</div>';
+    return html;
+  }
+
+  // fn.expr 语法即时校验：input 防抖 400ms → POST /api/designer/fn-expr；
+  // 徽标写入 data-ds-fn-check（聚焦守卫下局部更新，不整体重绘）
+  function dsInspFnCheckDebounced() {
+    if (DS_INSP.fnCheckTimer) window.clearTimeout(DS_INSP.fnCheckTimer);
+    DS_INSP.fnCheckTimer = window.setTimeout(dsInspFnCheck, 400);
+  }
+
+  async function dsInspFnCheck() {
+    DS_INSP.fnCheckTimer = 0;
+    const box = document.querySelector("#ds-insp-body [data-ds-fn-check]");
+    const area = document.querySelector("#ds-insp-body [data-ds-insp-fn='expr']");
+    if (!box || !area) return;
+    const expr = String(area.value || "");
+    if (!expr.trim()) { // 空=清徽标（无声明时编译期回落缺省行为）
+      box.textContent = "";
+      box.className = "ds-insp-fn-check";
+      return;
+    }
+    const note = await dsInspFnTrialRequest(expr, box);
+    if (note) box.textContent = "语法 OK · 试跑 " + note;
+  }
+
+  // 试跑请求（POST /api/designer/fn-expr；样本 state=DS_INSP.fnSample JSON 解析、
+  // 失败按 {}，events=[]）——徽标三态（busy/ok/bad）；返回结果摘要或 null
+  async function dsInspFnTrialRequest(expr, box) {
+    box.textContent = "校验中…";
+    box.className = "ds-insp-fn-check busy";
+    let state = {};
+    try {
+      state = JSON.parse(String(DS_INSP.fnSample || "{}"));
+      if (!state || typeof state !== "object" || Array.isArray(state)) state = {};
+    } catch (err) {
+      state = {};
+    }
+    try {
+      const data = await postJSON("/api/designer/fn-expr", { expr: expr, state: state, events: [] });
+      if (data && data.ok) {
+        box.className = "ds-insp-fn-check ok";
+        const raw = JSON.stringify(data.value);
+        return (raw === undefined ? "undefined" : raw) +
+          (data.note ? "（" + String(data.note) + "）" : "");
+      }
+      box.className = "ds-insp-fn-check bad";
+      box.textContent = String((data && data.error) || "校验失败");
+      return null;
+    } catch (err) {
+      box.className = "ds-insp-fn-check bad";
+      box.textContent = "请求失败：" + String((err && err.message) || err);
+      return null;
+    }
+  }
+
+  // 试跑按钮（fn-try）：显式跑一次并写结果行 data-ds-fn-out（同步徽标三态）
+  async function dsInspFnTry(btn) {
+    const area = document.querySelector("#ds-insp-body [data-ds-insp-fn='expr']");
+    const box = document.querySelector("#ds-insp-body [data-ds-fn-check]");
+    const out = document.querySelector("#ds-insp-body [data-ds-fn-out]");
+    if (!area || !out) return;
+    const expr = String(area.value || "");
+    if (!expr.trim()) {
+      out.textContent = "fn.expr 为空：无可试跑。";
+      return;
+    }
+    out.textContent = "试跑中…";
+    const note = box ? await dsInspFnTrialRequest(expr, box) : null;
+    out.textContent = note ? "→ " + note : "✗ 试跑失败（见上方校验徽标）";
+  }
+
+  // fn 节提交（change 链，data-ds-insp-fn=ref|expr|sample）：样本仅会话记忆；
+  // ref/expr 按 DS_INSP.record 分流——记录=PATCH {patch:{fn:…}}；画布=DSL body.fn
+  // 变更 → set_model 管线（ref/expr 同存 body.fn，编译期 ref 优先）
+  async function dsInspFnCommit(input) {
+    const key = String(input.dataset.dsInspFn || "");
+    if (key === "sample") { // 试跑样本：仅本地记忆（不进模型/记录）
+      DS_INSP.fnSample = String(input.value || "{}");
+      return;
+    }
+    const value = String(input.value || "");
+    if (DS_INSP.record) { // 记录模式：definition.fn 全量补丁（PATCH 顶层键 fn 整体覆盖）
+      const defn = DS_INSP.record.definition = (DS_INSP.record.definition && typeof DS_INSP.record.definition === "object") ? DS_INSP.record.definition : {};
+      const decl = dsInspFnDecl({ fn: defn.fn });
+      if (key === "ref") decl.ref = value.trim();
+      else decl.expr = value;
+      const fn = {};
+      if (decl.ref) fn.ref = decl.ref;
+      if (decl.expr) fn.expr = decl.expr;
+      await dsInspRecPatch({ fn: fn }, "fn." + key);
+      dsInspFnCheck();
+      return;
+    }
+    dsSyncFromText(); // 文本框手改优先（画布模式与既有检查器链一致）
+    const dsl = OPS.designDsl;
+    if (!dsl || typeof dsl !== "object" || DS.sel.size !== 1) return;
+    const hit = dsInspFindBody(dsl, Array.from(DS.sel)[0]);
+    if (!hit) return;
+    const body = hit.body;
+    const decl = dsInspFnDecl(body);
+    if (key === "ref") decl.ref = value.trim();
+    else decl.expr = value;
+    const fn = {};
+    if (decl.ref) fn.ref = decl.ref;
+    if (decl.expr) fn.expr = decl.expr;
+    const before = JSON.stringify(dsInspFnDecl(body));
+    if (!decl.ref && !decl.expr) delete body.fn;
+    else body.fn = fn;
+    if (JSON.stringify(dsInspFnDecl(body)) === before) return; // 态未变不压栈
+    dsPushUndo("fn." + key + " " + String(body.id));
+    dsRefreshAll();
+    dsValidate();
+    dsInspFnCheck();
+  }
+
+  // 模块开关键序（MODULE_KEYS M1-M11：config/graph.py 同源；编译生效五项
+  // subscribe/produce/timers/snapshot/view，余为声明面；复合体拒绝 subscribe/produce 关）
+  const DS_MODULE_KEYS = ["subscribe", "produce", "timers", "children", "snapshot",
+    "migration", "observe", "view", "ui", "persist", "control"];
+  const DS_MODULE_LABELS = {
+    subscribe: "M1 订阅", produce: "M2 产出", timers: "M3 定时", children: "M4 子体",
+    snapshot: "M5 快照", migration: "M6 迁移", observe: "M7 观测", view: "M8 视图",
+    ui: "M9 UI", persist: "M10 持久化", control: "M11 控制",
+  };
+
+  // 模块开关现行值：modules[key] 缺省=True（_node_module_flags/ensure_skeleton 缺省全开）
+  function dsInspModCurrent(source, key) {
+    const mods = (source && source.modules && typeof source.modules === "object" &&
+      !Array.isArray(source.modules)) ? source.modules : null;
+    if (mods && Object.prototype.hasOwnProperty.call(mods, key)) return !!mods[key];
+    return true;
+  }
+
+  // 模块开关页（8.3）：M1-M11 勾选网格（data-ds-insp-mod=<key>）＋复合体约束提示
+  function dsInspModulesHtml(source, isComposite) {
+    let html = '<div class="ds-insp-sub">模块开关 M1-M11（编译生效：订阅/产出/定时/快照/视图；余为声明面）</div>';
+    html += '<div class="ds-insp-mods">';
+    DS_MODULE_KEYS.forEach(function (key) {
+      html += '<label class="ds-insp-mod"><input type="checkbox" data-ds-insp-mod="' + esc(key) +
+        '"' + (dsInspModCurrent(source, key) ? " checked" : "") + ">" +
+        esc(DS_MODULE_LABELS[key] || key) + "</label>";
+    });
+    html += "</div>";
+    if (isComposite) {
+      html += '<div class="ds-insp-hint">复合体（composite）编译期拒绝关闭 M1 订阅 / M2 产出（ConfigError）：关掉将无法通过校验/应用。</div>';
+    }
+    return html;
+  }
+
+  // 模块开关提交（change 链，data-ds-insp-mod=<key>）：记录=PATCH 全量 modules（顶层
+  // 键整体覆盖——客户端先合成全 11 键快照）；画布=DSL body.modules[key] → set_model 管线
+  async function dsInspModCommit(input) {
+    const key = String(input.dataset.dsInspMod || "");
+    if (DS_MODULE_KEYS.indexOf(key) < 0) return;
+    const checked = !!input.checked;
+    if (DS_INSP.record) { // 记录模式：全量 modules 快照补丁
+      const defn = DS_INSP.record.definition;
+      const mods = {};
+      DS_MODULE_KEYS.forEach(function (item) { mods[item] = dsInspModCurrent(defn, item); });
+      if (mods[key] === checked) return; // 态未变不提交
+      mods[key] = checked;
+      await dsInspRecPatch({ modules: mods }, "modules." + key);
+      return;
+    }
+    dsSyncFromText(); // 文本框手改优先（画布模式与既有检查器链一致）
+    const dsl = OPS.designDsl;
+    if (!dsl || typeof dsl !== "object" || DS.sel.size !== 1) return;
+    const hit = dsInspFindBody(dsl, Array.from(DS.sel)[0]);
+    if (!hit) return;
+    const body = hit.body;
+    if (dsInspModCurrent(body, key) === checked) return; // 态未变不压栈
+    body.modules = (body.modules && typeof body.modules === "object" &&
+      !Array.isArray(body.modules)) ? body.modules : {};
+    body.modules[key] = checked;
+    dsPushUndo("模块 " + key + " " + String(body.id));
+    dsRefreshAll();
+    dsValidate();
+  }
+
+  // 记录模式快照写入（应答 record 为扁平全字段：id/namespace/name/role/version/
+  // schemaVersion/definition/status/rev/updatedAt/…）
+  function dsInspSetRecord(record) {
+    DS_INSP.record = {
+      id: String(record.id || ""),
+      status: String(record.status || ""),
+      rev: num(record.rev, 0),
+      version: String(record.version || ""),
+      schemaVersion: String(record.schemaVersion || ""),
+      updatedAt: num(record.updatedAt, 0),
+      definition: (record.definition && typeof record.definition === "object" &&
+        !Array.isArray(record.definition)) ? record.definition : {},
+    };
+  }
+
+  // 打开定义记录（GET /api/definitions/{id}）→ 检查器切记录模式；三页外页签保持但
+  // 渲染提示；keepTab=重同步（409 冲突后）保持现行页
+  async function dsInspOpenRecord(id, keepTab) {
+    try {
+      const record = await getJSON("/api/definitions/" + encodeURIComponent(id));
+      if (!record || !record.id) throw new Error("应答缺 id");
+      dsInspSetRecord(record);
+      if (!keepTab || ["identity", "fn", "modules"].indexOf(DS_INSP.tab) < 0) {
+        DS_INSP.tab = "identity";
+      }
+      dsInspTabsSync();
+      dsRenderInspector();
+    } catch (err) {
+      designMsg("打开定义记录失败：" + String((err && err.message) || err));
+    }
+  }
+
+  // 关闭记录模式（banner ✕）回画布检查
+  function dsInspRecClose() {
+    DS_INSP.record = null;
+    DS_INSP.recErr = "";
+    dsRenderInspector();
+  }
+
+  // 画布任意点选退出记录模式（点卡片/框选/点空白——两域互斥入口）
+  function dsInspRecordLeave() {
+    if (!DS_INSP.record) return;
+    DS_INSP.record = null;
+    DS_INSP.recErr = "";
+    dsRenderInspector();
+  }
+
+  // 记录模式横幅（id·状态·rev·✕ 关闭）＋内联红字（409/校验失败）＋管线注记
+  function dsInspRecBarHtml(rec) {
+    let html = '<div class="ds-insp-recbar"><b>定义记录</b> ' + esc(rec.id) +
+      ' <em class="ds-insp-badge">' + esc(rec.status) + "</em> rev " + num(rec.rev, 0) +
+      ' <button type="button" class="ds-insp-recbar-x" data-ds-insp-btn="rec-close"' +
+      ' title="关闭记录模式，回到画布检查">✕</button></div>';
+    if (DS_INSP.recErr) html += '<div class="ds-insp-err">' + esc(DS_INSP.recErr) + "</div>";
+    html += '<div class="ds-insp-hint">记录模式：提交走 PATCH /api/definitions/{id}（≡ designer 事件 kind=patch_definition，同 expectedVersion/同审计）；画布编辑域互不干涉。</div>';
+    return html;
+  }
+
+  // 记录模式其余页签提示（state/io/timer/fold）
+  function dsInspRecHintHtml() {
+    return '<div class="ds-insp-hint">定义记录模式：本页签仅画布模式可用——请切「身份/角色」「函数/参数/表达式」或「模块开关」页编辑定义记录。</div>';
+  }
+
+  // 记录 contract 现行值浅拷贝（PATCH 顶层键 contract 整体覆盖——先取现行再改，防误删兄弟键）
+  function dsInspRecContract(defn) {
+    const src = (defn && defn.contract && typeof defn.contract === "object" &&
+      !Array.isArray(defn.contract)) ? defn.contract : {};
+    const out = {};
+    Object.keys(src).forEach(function (key) { out[key] = src[key]; });
+    return out;
+  }
+
+  // 记录身份页（8.1）：id 只读（store 强约束不可 patch）/role/version/schemaVersion/
+  // contract.signature（inputs/outputs 端口列表 JSON）/contract.lifecycle 可编辑；
+  // 签名空输入=不改（防误清；显式清签名走 API 域）
+  function dsInspRecIdentityHtml(rec) {
+    const defn = rec.definition || {};
+    const contract = dsInspRecContract(defn);
+    const signature = (contract.signature && typeof contract.signature === "object" &&
+      !Array.isArray(contract.signature)) ? contract.signature : {};
+    const sigIn = Array.isArray(signature.inputs) ? JSON.stringify(signature.inputs) : "";
+    const sigOut = Array.isArray(signature.outputs) ? JSON.stringify(signature.outputs) : "";
+    const lifecycle = typeof contract.lifecycle === "string" ? contract.lifecycle : "";
+    let html = '<div class="ds-insp-field"><label>id</label><span class="ds-insp-ro"><b>' +
+      esc(rec.id) + "</b>（记录 id 只读：定义库强约束不可改）</span></div>";
+    html += '<div class="ds-insp-field"><label>role</label>' +
+      '<input data-ds-insp-rec="role" value="' + esc(String(defn.role || "")) + '" spellcheck="false"></div>';
+    html += '<div class="ds-insp-field"><label>version</label>' +
+      '<input data-ds-insp-rec="version" value="' + esc(String(defn.version || rec.version || "")) +
+      '" spellcheck="false" placeholder="0.1.0"></div>';
+    html += '<div class="ds-insp-field"><label>schemaVersion</label>' +
+      '<input data-ds-insp-rec="schemaVersion" value="' + esc(String(defn.schemaVersion || rec.schemaVersion || "")) +
+      '" spellcheck="false"></div>';
+    html += '<div class="ds-insp-field"><label>签名 inputs</label>' +
+      '<textarea data-ds-insp-rec="sig-in" rows="2" spellcheck="false" placeholder="端口列表 JSON 数组">' +
+      esc(sigIn) + "</textarea></div>";
+    html += '<div class="ds-insp-field"><label>签名 outputs</label>' +
+      '<textarea data-ds-insp-rec="sig-out" rows="2" spellcheck="false" placeholder="端口列表 JSON 数组">' +
+      esc(sigOut) + "</textarea></div>";
+    html += '<div class="ds-insp-field"><label>contract.lifecycle</label>' +
+      '<input data-ds-insp-rec="lifecycle" value="' + esc(lifecycle) + '" spellcheck="false"></div>';
+    html += '<div class="ds-insp-stats">状态 ' + esc(rec.status) + " · rev " + num(rec.rev, 0) +
+      " · 定义语义版本 " + esc(rec.version) + "</div>";
+    return html;
+  }
+
+  // 记录函数页（8.2）：fn 节（ref 下拉/expr 校验＋试跑）绑定 definition.fn
+  function dsInspRecFnHtml(rec) {
+    return dsInspFnSectionHtml(rec.definition || {});
+  }
+
+  // 记录模块页（8.3）：M1-M11 开关绑定 definition.modules
+  function dsInspRecModulesHtml(rec) {
+    return dsInspModulesHtml(rec.definition || {}, false);
+  }
+
+  // 记录字段提交（change 链，data-ds-insp-rec）：role/version/schemaVersion/lifecycle
+  // /sig-in/sig-out → PATCH {patch:{…}}（contract 整键覆盖前现行合并；签名 JSON 数组校验）
+  async function dsInspRecFieldCommit(input) {
+    const rec = DS_INSP.record;
+    if (!rec) return;
+    const field = String(input.dataset.dsInspRec || "");
+    const defn = rec.definition || {};
+    if (field === "role" || field === "version" || field === "schemaVersion") {
+      const value = String(input.value || "").trim();
+      if (value === String(defn[field] || "")) return; // 未变不提交
+      const patch = {};
+      patch[field] = value;
+      await dsInspRecPatch(patch, field);
+      return;
+    }
+    if (field === "lifecycle") {
+      const contract = dsInspRecContract(defn);
+      const value = String(input.value || "");
+      if (value === String(contract.lifecycle || "")) return; // 未变不提交
+      contract.lifecycle = value;
+      await dsInspRecPatch({ contract: contract }, "contract.lifecycle");
+      return;
+    }
+    if (field === "sig-in" || field === "sig-out") {
+      const raw = String(input.value || "").trim();
+      if (!raw) return; // 签名空输入=不改（防误清）
+      let ports = null;
+      try {
+        ports = JSON.parse(raw);
+      } catch (err) {
+        DS_INSP.recErr = "签名 " + (field === "sig-in" ? "inputs" : "outputs") +
+          " 非合法 JSON：" + String((err && err.message) || err);
+        dsRenderInspector();
+        return;
+      }
+      if (!Array.isArray(ports)) {
+        DS_INSP.recErr = "签名 " + (field === "sig-in" ? "inputs" : "outputs") +
+          " 必须是端口列表（JSON 数组）";
+        dsRenderInspector();
+        return;
+      }
+      const contract = dsInspRecContract(defn);
+      const signature = (contract.signature && typeof contract.signature === "object" &&
+        !Array.isArray(contract.signature)) ? contract.signature : {};
+      if (field === "sig-in") signature.inputs = ports;
+      else signature.outputs = ports;
+      contract.signature = signature;
+      await dsInspRecPatch({ contract: contract }, "contract.signature");
+      return;
+    }
+  }
+
+  // 记录模式统一提交：PATCH /api/definitions/{id}（传输别名 ≡ kind=patch_definition）
+  // {patch, expectedVersion=rev, operator=inspector}；200→快照随应答 record 更新＋
+  // 定义库索引刷新；409→内联红字＋GET 重同步（不静默覆盖他端改动）；400/其他→内联红字
+  async function dsInspRecPatch(patch, label) {
+    const rec = DS_INSP.record;
+    if (!rec) return false;
+    try {
+      const res = await fetch("/api/definitions/" + encodeURIComponent(rec.id), {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          patch: patch,
+          expectedVersion: rec.rev,
+          operator: "inspector",
+        }),
+      });
+      const data = await res.json().catch(function () { return null; });
+      if (res.status === 200 && data && data.ok && data.record) {
+        dsInspSetRecord(data.record);
+        DS_INSP.recErr = "";
+        dsRenderInspector();
+        dsLibDefsRefresh();
+        designMsg("已提交 " + (label || "定义修改") + "：" + rec.id + " → rev " + num(data.rev, 0));
+        return true;
+      }
+      if (res.status === 409) { // 乐观锁冲突：重同步最新记录（保留现行页），改动不静默覆盖
+        DS_INSP.recErr = "版本冲突（他端已并发修改）：" + String((data && data.error) || "") + "——已重同步最新记录，请基于新 rev 重试";
+        await dsInspOpenRecord(rec.id, true);
+        return false;
+      }
+      DS_INSP.recErr = String((data && data.error) || ("HTTP " + res.status));
+      dsRenderInspector();
+      return false;
+    } catch (err) {
+      DS_INSP.recErr = "请求失败：" + String((err && err.message) || err);
+      dsRenderInspector();
+      return false;
     }
   }
 
@@ -6970,8 +7564,20 @@
     });
     box.addEventListener("change", function (event) {
       const input = event.target.closest ?
-        event.target.closest("[data-ds-insp-field], [data-ds-insp-param], [data-ds-insp-ls], [data-ds-insp-contract], [data-ds-insp-timer]") : null;
+        event.target.closest("[data-ds-insp-field], [data-ds-insp-param], [data-ds-insp-ls], [data-ds-insp-contract], [data-ds-insp-timer], [data-ds-insp-fn], [data-ds-insp-rec], [data-ds-insp-mod]") : null;
       if (!input) return;
+      if (input.dataset.dsInspFn !== undefined) { // 任务 8（P1-8）：fn 节（ref/expr/样本）——记录/画布分流提交
+        dsInspFnCommit(input);
+        return;
+      }
+      if (input.dataset.dsInspRec !== undefined) { // 任务 8（P1-8）：记录身份页字段 → PATCH（不触碰画布 DSL）
+        dsInspRecFieldCommit(input);
+        return;
+      }
+      if (input.dataset.dsInspMod !== undefined) { // 任务 8（P1-8）：模块开关（画布 set_model / 记录 PATCH）
+        dsInspModCommit(input);
+        return;
+      }
       dsSyncFromText(); // 文本框手改优先
       const dsl = OPS.designDsl;
       if (input.dataset.dsInspLs !== undefined) { // 任务 10b：State 页 local_state 默认值提交
@@ -6997,6 +7603,14 @@
       const btn = event.target.closest ? event.target.closest("[data-ds-insp-btn]") : null;
       if (!btn) return;
       const act = String(btn.dataset.dsInspBtn);
+      if (act === "rec-close") { // 任务 8（P1-8）：记录模式横幅 ✕ 关闭（回画布检查）
+        dsInspRecClose();
+        return;
+      }
+      if (act === "fn-try") { // 任务 8（P1-8）：fn.expr 试跑（记录/画布同入口；不依赖画布选中）
+        dsInspFnTry(btn);
+        return;
+      }
       if (act === "eval") { // fn 页试算（异步不阻塞编辑）
         dsInspEvalExpr(btn);
         return;
@@ -7039,6 +7653,10 @@
       if (act === "demote") return dsInspDemote(dsl, hit); // 任务 10c：fold 页降合展开子体＋重构记录
       if (act === "fold") dsInspFoldToggle(dsl, hit);
       else if (act === "delete") dsInspDeleteBody(dsl, hit); // 身份页/折叠页删除检验共用（删后自动 dsValidate）
+    });
+    box.addEventListener("input", function (event) { // 任务 8（P1-8）：fn.expr 语法即时校验（防抖 400ms）
+      const area = event.target.closest ? event.target.closest('[data-ds-insp-fn="expr"]') : null;
+      if (area) dsInspFnCheckDebounced();
     });
   }
 

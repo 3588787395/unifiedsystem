@@ -316,7 +316,7 @@
           <span>资源目录加载失败</span>
           <button type="button" id="ds-lib-retry">重试</button>
         </div>
-        <!-- v2.0 任务 9：资源库九区固定顺序——设计树 / 最近收藏 / 我的统一体 / 事件字典 / 流契约 / 函数 / 定时 kind / 模板库 / 分组层泳道 -->
+        <!-- v2.0 任务 9：资源库十区固定顺序——设计树 / 最近收藏 / 我的统一体 / 事件字典 / 流契约 / 函数 / 定时 kind / 模板库 / 分组层泳道 / 定义库（任务 8 P1-8：定义记录表单入口，H2） -->
         <div id="ds-lib-body" class="ds-lib-body">
           <section class="ds-lib-sec open" data-lib-sec="tree">
             <button type="button" class="ds-lib-head">设计树<span class="ds-lib-caret">▾</span></button>
@@ -366,6 +366,15 @@
               </div>
             </div>
           </section>
+          <!-- 任务 8（P1-8）：定义库——定义记录列表＋新建入口；点击记录＝检查器切
+               定义记录模式（身份/函数/模块三页绑定记录，提交走 PATCH /api/definitions/{id}） -->
+          <section class="ds-lib-sec" data-lib-sec="defs">
+            <button type="button" class="ds-lib-head">定义库<span class="ds-lib-n" data-lib-count="defs">—</span><span class="ds-lib-caret">▾</span></button>
+            <div class="ds-lib-fold">
+              <div id="ds-lib-defs"></div>
+              <button type="button" id="ds-lib-def-new" class="ds-lib-def-new" title="新建定义（最小骨架入定义库 Draft；随后检查器打开为定义记录模式）">新建定义</button>
+            </div>
+          </section>
         </div>
       </aside>
       <div class="ds-canvas">
@@ -403,12 +412,15 @@
       </div>
       <aside class="ds-inspector">
         <div class="ds-pane-title">检查器</div>
-        <!-- v2.0 任务 10a：检查器六页签条（identity/state/io/fn/timer/fold；无选中=项目级，
-             单选=六页签详情，多选/连线=占位提示；内容 #ds-insp-body 由 ops.js 事件驱动渲染） -->
+        <!-- v2.0 任务 10a ＋ 任务 8（P1-8）：检查器七页签条（identity/state/io/modules/
+             fn/timer/fold，doc D :63-70 顺序——modules＝M1-M11 模块开关；无选中=项目级，
+             单选=七页签详情，多选/连线=占位提示，定义记录模式=身份/函数/模块三页绑定记录；
+             内容 #ds-insp-body 由 ops.js 事件驱动渲染） -->
         <div class="ds-insp-tabs" role="tablist" aria-label="检查器页签">
           <button type="button" data-ds-insp="identity" class="on">身份/角色</button>
           <button type="button" data-ds-insp="state">State Schema</button>
           <button type="button" data-ds-insp="io">订阅/产出</button>
+          <button type="button" data-ds-insp="modules">模块开关</button>
           <button type="button" data-ds-insp="fn">函数/参数/表达式</button>
           <button type="button" data-ds-insp="timer">定时注册</button>
           <button type="button" data-ds-insp="fold">折叠/版本/快照</button>

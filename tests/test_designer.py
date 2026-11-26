@@ -1996,9 +1996,9 @@ class LibraryAnchorTests(unittest.TestCase):
         ):
             self.assertGreater(page.index(marker), layer, marker)
         for key in ("tree", "recent", "types", "events", "streams",
-                    "formulas", "timers", "templates", "groups"):
+                    "formulas", "timers", "templates", "groups", "defs"):
             self.assertIn('data-lib-sec="%s"' % key, page, key)
-        self.assertEqual(9, page.count("data-lib-sec="))  # 九区固定顺序
+        self.assertEqual(10, page.count("data-lib-sec="))  # 十区固定顺序（任务 8：+定义库 defs）
         self.assertEqual(7, page.count("data-ds-new="))  # 右键菜单 7 项不变
         self.assertNotIn("由资源库任务接线", page)  # 占位注释已随接线移除
 
@@ -2115,12 +2115,13 @@ class InspectorAnchorTests(unittest.TestCase):
     def test_inspector_tabs_inside_designer_layer(self):
         page = self._ui("index.html")
         layer = page.index('id="designer"')
-        # 六页签条（identity/state/io/fn/timer/fold）与内容容器落在检查器栏（#designer 层内）
+        # 七页签条（identity/state/io/modules/fn/timer/fold；任务 8：+模块开关）与内容容器落在检查器栏（#designer 层内）
         for marker in (
             'class="ds-insp-tabs"',
             'data-ds-insp="identity"',
             'data-ds-insp="state"',
             'data-ds-insp="io"',
+            'data-ds-insp="modules"',
             'data-ds-insp="fn"',
             'data-ds-insp="timer"',
             'data-ds-insp="fold"',
@@ -2128,12 +2129,13 @@ class InspectorAnchorTests(unittest.TestCase):
             "身份/角色",
             "State Schema",
             "订阅/产出",
+            "模块开关",
             "函数/参数/表达式",
             "定时注册",
             "折叠/版本/快照",
         ):
             self.assertGreater(page.index(marker), layer, marker)
-        self.assertEqual(6, page.count("data-ds-insp="))  # 六页签固定
+        self.assertEqual(7, page.count("data-ds-insp="))  # 七页签固定（任务 8：+modules）
         # dz 表单与 DSL 文本框仍在检查器栏（页签条之下、层内）
         self.assertGreater(page.index('id="dz-id"'), page.index('id="ds-insp-body"'))
         self.assertGreater(page.index('id="design-json"'), page.index('id="ds-insp-body"'))
@@ -2407,17 +2409,21 @@ class StateIoTimerAnchorTests(unittest.TestCase):
         end = ops.index("\n    }", start)
         self.assertIn("dsPushUndo(", ops[start:end])
         self.assertIn("dsRefreshAll()", ops[start:end])
-        # 绑定委托扩展：change 选择器含三页签控件、click 分发行钮七动作
+        # 绑定委托扩展：change 选择器含三页签控件＋任务 8 三组控件（fn/rec/mod）、click 分发行钮七动作＋任务 8 两动作
         self.assertIn(
             "[data-ds-insp-field], [data-ds-insp-param], [data-ds-insp-ls], "
-            "[data-ds-insp-contract], [data-ds-insp-timer]", ops)
+            "[data-ds-insp-contract], [data-ds-insp-timer], [data-ds-insp-fn], "
+            "[data-ds-insp-rec], [data-ds-insp-mod]", ops)
         for act in ("ref-del", "ref-add", "ls-del", "ls-add", "stream-draft", "timer-del", "timer-add"):
             self.assertIn('act === "' + act + '"', ops, act)
-        # 渲染入口三页签接线＋渲染后 timer 页 next_trigger 拉取钩
+        for act in ("rec-close", "fn-try"):  # 任务 8（P1-8）：记录模式关闭＋fn 试跑
+            self.assertIn('act === "' + act + '"', ops, act)
+        # 渲染入口三页签接线＋渲染后 timer 页 next_trigger 拉取钩（任务 8：记录模式不再触发）
         self.assertIn("html = dsInspStateHtml(dsl, hit);", ops)
         self.assertIn("html = dsInspIoHtml(dsl, hit);", ops)
         self.assertIn("html = dsInspTimerHtml(dsl, hit);", ops)
-        self.assertIn("if (DS_INSP.tab === \"timer\" && !DS.linkSel && DS.sel.size === 1)", ops)
+        self.assertIn("html = dsInspModulesHtml(hit.body, String(hit.body.type || \"\") === \"composite\");", ops)
+        self.assertIn("if (DS_INSP.tab === \"timer\" && !DS.linkSel && DS.sel.size === 1 && !DS_INSP.record)", ops)
         # 红线不变量复证：动画循环仍恰 2 处、app.js 零改动 4398 行、占位收口清零
         # （任务 10d 已接多选批量面板——多选占位删除；任务 11a 表达式控制台占位改写清零）
         self.assertEqual(2, ops.count("requestAnimationFrame(frame)"))
@@ -2835,7 +2841,7 @@ class BottomPanelAnchorTests(unittest.TestCase):
         # 十页签基座与既有计数不变量
         self.assertEqual(10, page.count("data-ds-tab="))
         self.assertEqual(11, page.count("data-ds-act="))
-        self.assertEqual(6, page.count("data-ds-insp="))
+        self.assertEqual(7, page.count("data-ds-insp="))  # 任务 8（P1-8）：检查器六→七页签（+modules）
         self.assertEqual(7, page.count("data-ds-phase="))  # 任务 7（P1-7）：模式条 4→7 段（doc D :58）
         for tab in (
             "issues", "expression", "events", "contracts", "timers",
@@ -3496,11 +3502,11 @@ class Task12AnchorTests(unittest.TestCase):
         self.assertEqual(0, page.count("由后续任务接线"))
         self.assertEqual(0, css.count("由后续任务接线"))
         self.assertEqual(0, page.count('title="后续任务启用"'))
-        # 不变量保持：data-ds-act 11（v6.0 生成产物钮）、页签 10、检查器 6、
+        # 不变量保持：data-ds-act 11（v6.0 生成产物钮）、页签 10、检查器 7（任务 8 +modules）、
         # 阶段 7（任务 7 P1-7 模式条 4→7 段）、面板命令 14
         self.assertEqual(11, page.count("data-ds-act="))
         self.assertEqual(10, page.count("data-ds-tab="))
-        self.assertEqual(6, page.count("data-ds-insp="))
+        self.assertEqual(7, page.count("data-ds-insp="))
         self.assertEqual(7, page.count("data-ds-phase="))
         palette = ops[ops.index("const DS_PALETTE_CMDS = ["):ops.index("function dsPaletteOpen()")]
         self.assertEqual(14, palette.count('id: "'), palette.count('id: "'))
