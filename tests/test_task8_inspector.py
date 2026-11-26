@@ -525,18 +525,29 @@ class Task8HeadlessTests(unittest.TestCase):
             time.sleep(0.25)
         self.fail("定义 %s 未推进到 rev %s（末次：%s）" % (def_id, want_rev, last))
 
-    def _poll_render_body(self, body_id, timeout=20.0):
+    def _poll_render_body(self, body_id, expected_fn=None, timeout=20.0):
+        """强轮询（同 _poll_definition 范式）：目标体存在且 fn 达期望形状才返回该体。
+
+        体在 fn 提交前已由创建步骤存在——若仅按「id 出现」轮询，会采信 fn 提交前
+        的陈旧快照（审核阻塞的竞态实证），故轮询条件必须携带期望 fn 形状。
+        """
         deadline = time.time() + timeout
         snap = {}
+        body = None
         while time.time() < deadline:
             snap = _http_json(self.base + "/api/designer/render")
-            for body in ((snap.get("model") or {}).get("bodies") or []):
-                if body.get("id") == body_id:
-                    return snap
+            body = self._render_body_of(snap, body_id)
+            if body is not None and (expected_fn is None or body.get("fn") == expected_fn):
+                return body
             time.sleep(0.25)
-        self.fail("渲染快照未见统一体 %s（model.bodies：%s）" % (
-            body_id,
-            json.dumps(((snap.get("model") or {}).get("bodies")) or [], ensure_ascii=False)[:200]))
+        if body is None:
+            self.fail("渲染快照未见统一体 %s（model.bodies：%s）" % (
+                body_id,
+                json.dumps(((snap.get("model") or {}).get("bodies")) or [],
+                           ensure_ascii=False)[:200]))
+        self.fail("渲染快照统一体 %s 未达期望形状 fn=%s（末次体：%s）" % (
+            body_id, json.dumps(expected_fn, ensure_ascii=False),
+            json.dumps(body, ensure_ascii=False)[:300]))
 
     @staticmethod
     def _render_body_of(snap, body_id):
@@ -559,6 +570,14 @@ class Task8HeadlessTests(unittest.TestCase):
             page.goto(self.base + "/")
             self._enter_design(page, expect="demo.in")
 
+            # 资源目录就绪门：类型选择弹层在目录未载入时静默不开（dsOpenTypePicker
+            # 的 catalog 守卫），启动期目录拉取在负载下可拖慢——先等目录渲染出目标
+            # 类型再右键，选型器才可预期出现
+            page.wait_for_function(
+                """() => !!document.querySelector(
+                    '#ds-lib-types .ds-lib-item[data-type="demo_mapper"]')""",
+                timeout=30000)
+
             # 画布右键 → 新建统一体 → 类型选择器 demo_mapper（不打开 DSL 文本框）
             canvas = page.locator("#designer .ds-canvas")
             canvas.click(button="right", position={"x": 350, "y": 240})
@@ -567,6 +586,16 @@ class Task8HeadlessTests(unittest.TestCase):
                                    timeout=15000)
             page.click('#ds-lib-menu [data-lib-menu-type="demo_mapper"]')
             page.wait_for_selector('.ds-card[data-id="demo_mapper.1"]', timeout=15000)
+            # 创建提交落定：卡片可早于创建提交的 dsPullRender 归位出现（dsValidate 的
+            # dsRenderCards 从内存态渲染，文本框仍为旧设计）。fn 提交首步
+            # dsSyncFromText 会把与内存不一致的文本框当手改覆盖内存模型——若此刻文本
+            # 框仍缺该体，体会被从内存抹掉、dsInspFindBody 未命中而静默丢弃提交。
+            # 先等文本框出现该体（此后 box===designDsl，dsSyncFromText 必为 no-op）
+            page.wait_for_function(
+                """() => {
+                    const el = document.getElementById("design-json");
+                    return !!el && el.value.indexOf('"demo_mapper.1"') >= 0;
+                }""", timeout=20000)
 
             # 选中体 → 函数页（8.2）：fn.ref=fixtures:fx1
             page.click('.ds-card[data-id="demo_mapper.1"]')
@@ -580,12 +609,22 @@ class Task8HeadlessTests(unittest.TestCase):
                 }""", timeout=20000)
             page.select_option('select[data-ds-insp-fn="ref"]', "fixtures:fx1")
 
-            # 提交落库：渲染快照 model.bodies 携带 fn.ref，预填订阅/产出对齐目录提示
-            snap = self._poll_render_body("demo_mapper.1", timeout=20.0)
-            body = self._render_body_of(snap, "demo_mapper.1")
+            # 提交落库：强轮询至 fn 达期望形状——体创建后即已存在，仅按 id 轮询会
+            # 采信 fn 提交前的陈旧快照（审核阻塞竞态），故带期望形状强轮询
+            body = self._poll_render_body(
+                "demo_mapper.1", expected_fn={"ref": "fixtures:fx1"}, timeout=20.0)
             self.assertEqual({"ref": "fixtures:fx1"}, body.get("fn"))
             self.assertEqual(["demo.in"], body.get("subscribe"))
             self.assertEqual(["demo.out"], body.get("produce"))
+
+            # fn 提交落定（客户端侧）：校验/应用均解析 #design-json 当前文本——服务
+            # 端已含 fn 后仍需等 dsPullRender 把 fn 回填文本框，两个入口才作用于含
+            # fn 的设计；否则 apply 会挂载无 fn 的旧文本快照
+            page.wait_for_function(
+                """() => {
+                    const el = document.getElementById("design-json");
+                    return !!el && el.value.indexOf("fixtures:fx1") >= 0;
+                }""", timeout=20000)
 
             # 校验（显式按钮 → #ds-status-check）
             page.click('[data-ds-act="validate"]')
