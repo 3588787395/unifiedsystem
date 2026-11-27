@@ -36,6 +36,7 @@ from bodies.gate import GateBody
 from bodies.monitor import MonitorBody
 from bodies.registry import RegistryBody
 from bodies.replay import ReplayBody
+from bodies.tester import TesterBody
 from config.real_graph import (
     DEFAULT_END,
     DEFAULT_START,
@@ -85,6 +86,10 @@ from config.migration import migration_trial  # 任务 9（P1-9）：迁移回�
 from config.patterns import pattern_summary
 from config.ports import formula_registry_view, graph_port_view
 from config.slots import six_slot_view
+from config.testing import (
+    TEST_SUITES,        # 任务 10（P1-10 测试面板）：可执行七套件词汇表（唯一源）
+    test_layer_view,    # 任务 10：八层测试分类表（删除检验＝任务 20 并集注明）
+)
 from config.accel import accel_summary
 from config.field import field_view
 from config.generate import generate_artifact as designer_generate
@@ -144,6 +149,9 @@ DECK_INFRA_IDS = frozenset(
         "compiler",
         "renderer",
         "problem_view",
+        # 任务 10（P1-10 测试面板）：测试器体——平台基础设施（doc C §5.3；
+        # registry→tester→gate→audit 生命周期链），不产生甲板卡片。
+        "tester",
     }
 )
 SNAPSHOT_DIR = os.path.join(ROOT, "artifacts", "snapshots")
@@ -193,6 +201,9 @@ LIFECYCLE_INFRA_IDS = frozenset({
     "compiler",
     "renderer",
     "problem_view",
+    # 任务 10（P1-10 测试面板）：测试器体（DSL 编译同名体让位装配体，
+    # bodies/tester.py；spec 九体表）。
+    "tester",
 })
 # 任务 5（P0-1）：设计器六体 id 集——快照统一体集合口径过滤用（对称于
 # _lifecycle_body_ids 的 Task 4 先例：headless 生成模板不装配设计器六体且
@@ -628,11 +639,20 @@ class System:
         self.registry_body = RegistryBody(self.definition_store)
         self.gate_body = GateBody(self.definition_store)
         self.audit_body = AuditBody(self.audit_path)
-        # 任务 4（4.4）：生命周期三装配体 id 集——快照统一体集合口径过滤用
+        # 任务 10（P1-10 测试面板）：测试器体（doc C §5.3:211-216；bodies/
+        # tester.py）。装配实例绑定定义库（只读跑八层套件：run_test_suites），
+        # 产出 test.result 由 registry 体承接写回（10.2 两段式）；构造零 I/O、
+        # 初始状态恒零（快照确定性同三装配体先例）。
+        self.tester_body = TesterBody(self.definition_store)
+        # 任务 4（4.4）：生命周期装配体 id 集——快照统一体集合口径过滤用
         # （persist/restore 对账，见 persist_snapshots/restore_snapshots）。
+        # 任务 10 增补测试器体（registry→tester→gate→audit 生命周期链）。
         self._lifecycle_body_ids = frozenset(
             body.id
-            for body in (self.registry_body, self.gate_body, self.audit_body)
+            for body in (
+                self.registry_body, self.tester_body,
+                self.gate_body, self.audit_body,
+            )
         )
         # 任务 5（P0-1 平台即统一体）：设计器六体驻留装配——设计器自身也长在
         # 统一体树上（bodies/designer.py：input_source/designer/validator/
@@ -695,6 +715,7 @@ class System:
             self.monitor_body,
             self.replay_body,
             self.registry_body,
+            self.tester_body,  # 任务 10（P1-10 测试面板）：registry 后位（链序）
             self.gate_body,
             self.audit_body,
         ] + self._designer_bodies
@@ -1159,7 +1180,8 @@ class System:
             if not batch:
                 return results
             for body in (
-                self.registry_body, self.gate_body, self.audit_body,
+                self.registry_body, self.tester_body,
+                self.gate_body, self.audit_body,
             ):
                 new_state, out_events = body.fn(body.state, batch)
                 body.state = new_state
@@ -1243,6 +1265,37 @@ class System:
     def definition_get(self, def_id) -> dict:
         """单定义记录（GET /api/definitions/{id}）——不存在抛 DefinitionNotFound（HTTP 404）。"""
         return self.definition_store.get(str(def_id or ""))
+
+    # ---- 任务 10（P1-10 测试面板）：GET /api/test/panel 聚合（10.1 八层表） ----
+
+    def test_panel(self, def_id=None) -> dict:
+        """测试面板聚合视图（GET /api/test/panel；任务 10 P1-10 / 10.1）。
+
+        layers＝八层测试分类表（config.testing.test_layer_view 唯一源：契约/
+        快照/属性/模块/集成/回放/生成一致性/删除检验；删除检验为任务 20 并集
+        不执行，runnable=False 且机器可见 union_task=20）；suites＝可执行七
+        套件词汇表（TEST_SUITES）。带 def_id 时附带该定义测试态投影（status/
+        version/rev/testResults——10.2 写回口径直读）；定义不存在不阻塞面板
+        （表照常返回，results 缺省——面板选择器与层表解耦）。
+        """
+        panel = {
+            "layers": test_layer_view(),
+            "suites": list(TEST_SUITES),
+        }
+        if def_id:
+            panel["id"] = str(def_id)
+            try:
+                record = self.definition_store.get(str(def_id))
+            except DefinitionNotFound:
+                record = None
+            if record is not None:
+                panel["results"] = {
+                    "status": record.get("status"),
+                    "version": record.get("version"),
+                    "rev": record.get("rev"),
+                    "testResults": record.get("testResults"),
+                }
+        return panel
 
     def list_designs_library(self) -> list:
         """设计稿版本清单（GET /api/designer/designs 收口）——manifest 升序（ui/ops.js 口径不变）。"""
@@ -3701,6 +3754,13 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             self._json(200, system.start_tests(payload))
         elif path == "/api/tests" and method == "GET":
             self._json(200, system.last_tests or {"status": "idle"})
+        elif path == "/api/test/panel" and method == "GET":
+            # 任务 10（P1-10 测试面板，10.1）：八层测试分类表＋七套件词汇表＋
+            # 可选定义测试态投影（?id=…；H10 面板数据源——失败详情四项见
+            # 各套件 failures 列表，config.testing.FAILURE_FIELDS）。
+            query = parse_qs(urlsplit(self.path).query)
+            def_id = (query.get("id") or [""])[0]
+            self._json(200, system.test_panel(def_id or None))
         elif path == "/api/status" and method == "GET":
             # 任务 7（P1-7 顶栏/状态栏）：顶栏模式条七段（doc D :58 逐字）＋状态栏
             # 绑定四项（H20:309——校验/测试/生成哈希/发布状态，各读唯一真实源）

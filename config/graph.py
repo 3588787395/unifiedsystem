@@ -192,6 +192,10 @@ LIFECYCLE_KINDS = frozenset({
     # 任务 9（P1-9 迁移向导）：迁移脚本写入走生命周期（A19 审计留痕；
     # registry 体派发 → DefinitionStore.write_migration，definitions/ 唯一写者）
     "write_migration",
+    # 任务 10（P1-10 测试面板）：测试结果事件（doc C §5.3 TestResultEvent；
+    # 测试器体 TesterBody 产出，registry 体承接写回——请求-结果关联
+    # meta.request 同 definition.changed 先例）
+    "test.result",
     # 产出（registry/gate/audit 体）
     "definition.changed", "gate.result", "audit.record",
 })
@@ -2724,6 +2728,24 @@ def _factory_problem_view(node, ctx):
     return body
 
 
+# ---- 任务 10（P1-10 测试面板）：测试器体工厂（doc C §5.3 平台体；spec 九体表）。
+# ---- 平台单例体口径同设计器六体：DSL 只能以规范化 id=tester 声明；
+# ---- bodies.tester 惰性导入（规避装配环）。装配侧测试器由 run.py _mount
+# ---- 驻留（绑定定义库；DSL 声明同名体经 LIFECYCLE_INFRA_IDS 碰撞过滤让位；
+# ---- 编译实例 store=None 为结构占位：十类注册/骨架/角色可见，行为在装配侧）。----
+
+
+def _factory_tester(node, ctx):
+    from bodies.tester import TesterBody
+
+    _designer_singleton(node, "tester")
+    body = TesterBody()
+    _apply_common(body, node, "tester")
+    body.dsl_role = "测试角色"
+    body.out_kinds = ["test.result"]
+    return body
+
+
 def _factory_pool(node, ctx):
     params = node.get("params") or {}
     try:
@@ -2889,6 +2911,8 @@ TYPE_FACTORIES = {
     "compiler": _factory_compiler,
     "renderer": _factory_renderer,
     "problem_view": _factory_problem_view,
+    # 任务 10（P1-10 测试面板）：测试器体（DSL 可编译；平台单例体）
+    "tester": _factory_tester,
 }
 
 

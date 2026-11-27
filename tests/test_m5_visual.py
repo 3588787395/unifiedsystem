@@ -784,7 +784,22 @@ class TestVisualizationContract(unittest.TestCase):
         self.assertNotIn("m.fills", ops)
 
     def test_frontend_file_and_line_baseline(self):
-        """前端固定 4 文件、总行数 ≤21954（任务 9 P1-9 迁移向导三栏+回放测试上调 +484：
+        """前端固定 4 文件、总行数 ≤22304（任务 10 P1-10 测试面板 H10 上调 +350：
+        测试面板对话框 #ds-test-dialog（ds-dialog-wide、aria-label 测试面板：
+        八层表 #ds-test-layers（doc C §5.1 八层——契约/快照/属性/模块/集成/
+        回放/生成一致性/删除检验；删除检验行 runnable=false＋任务 20 并集
+        union_task=20 机器可读注记）、定义下拉 #ds-test-defs＋一键跑
+        data-ds-test-run＋消息行 #ds-test-msg＋结果区 #ds-test-results）＋
+        阶段条「测试」点击开面板——index.html +18；DS_TEST 状态块（open/
+        busy/panel/defs/defId）＋dsTestLoad/RenderLayers/RenderDefs/Run/
+        RenderResults（面板 GET /api/test/panel、定义库缓存复用；一键跑
+        POST /api/definitions/{id}/test {operator:tester} 两段式 run_tests：
+        tester 只读跑→registry 写回 results.json；结果汇总 ✓/✗＋套件行
+        ok/bad＋失败详情四项 输入/期望/实际/diff 逐格渲染——doc D H10:299；
+        Esc 链前独立关闭分支＋对话框容器 Esc）——ops.js +200（净）；.ds-test-*
+        家族（层表滚动区/待跑层置灰/层徽章/空态提示/结果滚动区/摘要行/套件
+        ok-bad 双色/套件错误斜体/失败行序号＋四列网格）——style.css +132；
+        任务 9 P1-9 迁移向导三栏+回放测试上调 +484：
         迁移向导对话框 #ds-mig-dialog（ds-dialog-wide：版本行 from 只读/to 输入；
         三栏 旧 schema 只读 #ds-mig-old → 迁移脚本 #ds-mig-steps → 新 schema 起编
         #ds-mig-new；快照样本行 #ds-mig-snap；错误行 data-ds-mig-err；回放测试/
@@ -1071,7 +1086,7 @@ class TestVisualizationContract(unittest.TestCase):
         self.assertEqual(["app.js", "index.html", "ops.js", "style.css"], files)
         total = sum(len(path.read_text(encoding="utf-8").splitlines())
                     for path in (ROOT / "ui").iterdir() if path.is_file())
-        self.assertLessEqual(total, 21954, total)
+        self.assertLessEqual(total, 22304, total)
 
     def test_port_markers_cover_15_6(self):
         """§15.6 端口可视化：顶入/底出标记、族形状、失败边红虚线 + 错误码、PortMap 面板。"""

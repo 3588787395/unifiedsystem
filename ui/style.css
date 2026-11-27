@@ -7305,6 +7305,138 @@ body.ds-lib-dragging {
   color: #cfe0f2;
 }
 
+/* 任务 10（P1-10）测试面板 H10：八层表＋定义选择/一键跑＋失败详情四项
+   （doc D :299 输入/期望/实际/diff；层表行徽标含任务 20 并集注明） */
+.ds-test-layers { /* 八层表容器（层行紧凑排列，超长滚动） */
+  max-height: 22vh;
+  overflow: auto;
+  margin: 0 0 8px;
+  padding: 6px;
+  border: 1px solid #1b2634;
+  border-radius: 4px;
+  background: #0d1622;
+}
+
+.ds-test-layer { /* 层行：层名＋内容＋徽标（flex 一行） */
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 4px;
+  border-bottom: 1px solid #14202e;
+  font-size: 11px;
+  color: #8fa7bf;
+}
+
+.ds-test-layer:last-child {
+  border-bottom: none;
+}
+
+.ds-test-layer > b { /* 层名（固定宽，内容对齐） */
+  flex: 0 0 72px;
+  color: #cfe0f2;
+  font-size: 11px;
+}
+
+.ds-test-layer-desc { /* 层内容一句话 */
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-test-layer-stamp { /* 徽标：可执行层「可跑」/删除检验层「任务 20」 */
+  flex: 0 0 auto;
+  padding: 0 6px;
+  border: 1px solid #223044;
+  border-radius: 3px;
+  color: #6f8aa5;
+  font-size: 10px;
+}
+
+.ds-test-layer-pending { /* 删除检验层（任务 20 并集）：弱化行 */
+  opacity: 0.72;
+}
+
+.ds-test-layer-pending > .ds-test-layer-stamp {
+  border-color: #3a3325;
+  color: #a8924f;
+}
+
+.ds-test-hint { /* 结果区/层表空态提示 */
+  padding: 6px 8px;
+  color: #6f8aa5;
+  font-size: 11px;
+}
+
+.ds-test-results { /* 结果区：总括＋逐套件＋失败详情（超长滚动） */
+  max-height: 30vh;
+  overflow: auto;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid #1b2634;
+  border-radius: 4px;
+  background: #0d1622;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.ds-test-summary { /* 总括行：✓/✗＋套件通过数 */
+  margin-bottom: 4px;
+  color: #cfe0f2;
+  font-weight: bold;
+}
+
+.ds-test-suite { /* 套件行：✓/✗＋套件名（＋失败行套件级 error） */
+  color: #8fa7bf;
+}
+
+.ds-test-suite.ok {
+  color: #57a773;
+}
+
+.ds-test-suite.bad {
+  color: #d1666c;
+}
+
+.ds-test-suite-err { /* 失败套件的套件级错误（斜体弱化） */
+  color: #a8924f;
+  font-style: italic;
+}
+
+.ds-test-failure { /* 失败详情行：序号＋四格（输入/期望/实际/diff，grid 四列） */
+  display: grid;
+  grid-template-columns: 34px 1fr 1fr 1fr 1fr;
+  gap: 6px;
+  margin: 2px 0 4px;
+  padding: 4px;
+  border: 1px solid #2a2330;
+  border-radius: 3px;
+  background: #131a28;
+}
+
+.ds-test-failure-no { /* 序号 */
+  color: #6f8aa5;
+  font-size: 10px;
+}
+
+.ds-test-failure-item { /* 四格之一：标签＋文本（超长截断悬停见全文） */
+  overflow: hidden;
+  color: #8fa7bf;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: text;
+}
+
+.ds-test-failure-item > i { /* 格标签：输入/期望/实际/diff */
+  display: block;
+  margin-bottom: 1px;
+  color: #6f8aa5;
+  font-size: 10px;
+  font-style: normal;
+}
+
+
 
 
 

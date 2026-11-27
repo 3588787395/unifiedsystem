@@ -227,7 +227,10 @@ class SoleWriterSourceScanTests(unittest.TestCase):
 
     _STORE_WRITES = (
         "create_definition", "update_definition", "delete_definition",
-        "restore_definition", "validate_definition", "test_definition",
+        "restore_definition", "validate_definition",
+        # 任务 10（P1-10 测试面板）：run_tests 两段式（10.2）——tester 体只读
+        # 跑套件、registry 体写回；run.py 两方法均不得直呼。
+        "run_test_suites", "apply_test_results",
         "generate_artifacts", "publish_definition", "publish_design",
         "rollback_design", "migrate_legacy_designs", "write_migration",
     )

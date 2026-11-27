@@ -1129,6 +1129,20 @@ TYPE_META = {
         "desc": "设计器问题面板体（平台单例，视图角色）：problem.report→计数与"
                  "最近问题清单；无产出。",
     },
+    # 任务 10（P1-10 测试面板）：测试器体元数据——TYPE_FACTORIES 全类型口径
+    # 补齐（doc C §5.3:211-216；spec 九体表：测试角色）；平台单例体
+    # （id 固定等于 type），装配实例由 run.py _mount 绑定定义库驻留。
+    "tester": {
+        "label": "测试器",
+        "domain": "common",
+        "role": "operator",
+        "params": {},
+        "subscribe_hint": ["sys.lifecycle"],
+        "produce_hint": ["sys.lifecycle"],
+        "desc": "测试器体（平台单例，测试角色）：run_tests 请求→只读跑八层测试"
+                 "套件（DefinitionStore.run_test_suites）→test.result 事件；"
+                 "结果写回归注册体（apply_test_results）作发布门禁输入。",
+    },
 }
 
 # ---- 模板声明（demo/business/real/csv 四图） ----

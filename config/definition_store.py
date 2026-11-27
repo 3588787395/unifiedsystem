@@ -29,7 +29,9 @@ HTTP 409），拒绝事件经 sys.lifecycle 审计留痕。
   画布/检查器修改 patch_definition    updateDefinition(id, patch, expectedVersion)
   删除/归档      archive_definition  deleteDefinition(id, expectedVersion)（软删除先归档）
   校验请求       validate            validateDefinition(id)
-  测试请求       run_tests           testDefinition(id, suites)
+  测试请求       run_tests           runTestSuites(id, suites) 只读跑八层套件＋
+                                      applyTestResults(id, results) 结果写回
+                                      （任务 10 两段式：tester 体跑 → registry 体写回）
   生成请求       generate            generateArtifacts(id, targets)
   发布请求       publish             publishDefinition(id, releaseMeta)（GateBody 过门禁后）
   恢复（扩展）   restore_definition  restoreDefinition(id, expectedVersion)（Archived 恢复）
@@ -50,8 +52,14 @@ import datetime
 import hashlib
 import json
 import os
+import random
 import re
 import time
+
+from config.testing import (
+    FAILURE_FIELDS,   # H10 失败详情四项（doc D H10:299：输入/期望/实际/diff）
+    TEST_SUITES,      # 任务 10 八层测试分类学（可执行七套件词汇表，config/testing.py 唯一源）
+)
 
 # 定义元模型版本（任务 4.1：schemaVersion 缺省值；元模型即本文件钉定的记录/定义结构）
 SCHEMA_VERSION = "1.0.0"
@@ -63,9 +71,6 @@ DEFAULT_VERSION = "0.1.0"
 STATES = (
     "Draft", "Validated", "Generated", "Tested", "Published", "Archived",
 )
-
-# 测试套件（任务 4.5 链路表 run_tests；过渡实现见 test_definition 文档）
-TEST_SUITES = ("schema", "state", "snapshot", "contract", "integration")
 
 
 # ==================== 域异常（HTTP 状态映射见 run.py _LIFECYCLE_STATUS） ====================
@@ -141,6 +146,21 @@ def _append_line(path, line) -> None:
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "a", encoding="utf-8") as handle:
         handle.write(line + "\n")
+
+
+def _shuffle_keys(obj, rng):
+    """键序随机化（属性层不变式样本，任务 10）：dict 键随机重排，值递归。
+
+    配合 _canonical(sort_keys=True) 断言规范化与键序无关（不变式：同一
+    定义的规范化序列化唯一）。
+    """
+    if isinstance(obj, dict):
+        items = list(obj.items())
+        rng.shuffle(items)
+        return {key: _shuffle_keys(value, rng) for key, value in items}
+    if isinstance(obj, list):
+        return [_shuffle_keys(item, rng) for item in obj]
+    return obj
 
 
 # ==================== 全字段校验（任务 4.1） ====================
@@ -639,24 +659,45 @@ class DefinitionStore:
         self._save(record, "validate", operator)
         return dict(record)
 
-    def test_definition(self, def_id, suites=None, operator="") -> dict:
-        """测试定义（testDefinition(id, suites)）——测试结果回写（doc C §5.2:206）。
+    def run_test_suites(self, def_id, suites=None, operator="") -> dict:
+        """跑八层测试套件（runTestSuites(id, suites)）——只读（任务 10 两段式第一段）。
 
-        过渡实现（任务 4.5 声明）：TesterBody 属任务 10；此处跑 schema/state/
-        snapshot/contract/integration 五套件（真实校验，非空壳），结果写
-        tests/results-*.json（测试层）并回写记录 testResults；全过 → Tested，
-        否则留 Generated。
+        doc C §5.1:190-201 八层表的可执行七层（删除检验为任务 20 并集不执行；
+        词汇表唯一源 config/testing.py TEST_SUITES）：契约/快照/属性/模块/
+        集成/回放/生成一致性。逐套件记录失败详情四项（H10：输入/期望/实际/
+        diff——config.testing.FAILURE_FIELDS 同源）。本方法零写（结果不落盘、
+        不回写记录）——写回归 apply_test_results（registry 体承接 tester 的
+        test.result 事件时调用；10.2 results.json 写回 RegistryBody 并作
+        发布门禁输入）。TesterBody（bodies/tester.py）为调用方。
         """
         record = self._load(def_id)
         if record["status"] not in ("Generated", "Tested"):
             raise TransitionError(
                 "run_tests 仅允许 Generated/Tested（当前 %s；须先 generate，任务 4.3）"
                 % record["status"])
-        results = self._run_suites(record, suites)
+        return self._run_suites(record, suites)
+
+    def apply_test_results(self, def_id, results, operator="") -> dict:
+        """测试结果写回（applyTestResults(id, results)）——两段式第二段（10.2）。
+
+        doc C §5.2:203-207 测试层落盘＋结果写回：tests/results-<ms>.json（时间戳
+        存档）＋tests/results.json（稳定名，面板/门禁读取口径）双写；记录
+        testResults 深拷贝回写；全过 → Tested，否则留 Generated（失败阻断发布
+        ——GateBody 测试门禁读 testResults.passed，4.2）；rev+1 一次 _save。
+        状态再守卫（tester 与 registry 两段之间记录可能已变，拒绝同口径）。
+        """
+        record = self._load(def_id)
+        if record["status"] not in ("Generated", "Tested"):
+            raise TransitionError(
+                "run_tests 仅允许 Generated/Tested（当前 %s；须先 generate，任务 4.3）"
+                % record["status"])
+        results = copy.deepcopy(results if isinstance(results, dict) else {})
         rdir = self._record_dir(record["namespace"], record["name"])
         tests_dir = os.path.join(rdir, "tests")
         os.makedirs(tests_dir, exist_ok=True)
-        _write_json(os.path.join(tests_dir, "results-%d.json" % int(time.time() * 1000)), results)
+        stamp = int(time.time() * 1000)
+        _write_json(os.path.join(tests_dir, "results-%d.json" % stamp), results)
+        _write_json(os.path.join(tests_dir, "results.json"), results)  # 稳定名（10.2）
         record["testResults"] = copy.deepcopy(results)
         record["status"] = "Tested" if results.get("passed") else "Generated"
         record["rev"] = int(record["rev"]) + 1
@@ -670,21 +711,23 @@ class DefinitionStore:
         if unknown:
             raise DefinitionValidationError(
                 "未知测试套件：%r（可用：%s）" % (unknown, "/".join(TEST_SUITES)))
-        definition = record.get("definition") or {}
         suite_results = {}
         for suite in wanted:
             started = time.time()
             error = ""
+            failures = []
             try:
-                error = self._run_one_suite(suite, definition)
+                error, failures = self._run_one_suite(suite, record)
             except DefinitionError as exc:
                 error = str(exc)
             except Exception as exc:  # 单套件异常不吞：记为该套件失败
                 error = "%s: %s" % (type(exc).__name__, exc)
             suite_results[suite] = {
-                "passed": error == "",
+                "passed": error == "" and not failures,
                 "error": error,
                 "ms": round(time.time() - started, 6),
+                # H10 失败详情四项列表（input/expected/actual/diff）
+                "failures": failures,
             }
         passed = all(item["passed"] for item in suite_results.values())
         return {
@@ -698,61 +741,270 @@ class DefinitionStore:
             "ranAt": time.time(),
         }
 
-    def _run_one_suite(self, suite, definition) -> str:
-        """单套件执行（返回 "" 即通过，否则错误文案）。"""
-        if suite == "schema":
-            errors = validate_body_definition(definition)
-            return "; ".join(errors[:5])
-        if suite == "state":
-            state = definition.get("state") or {}
-            if state:
-                schema = state.get("schema")
-                if isinstance(schema, str):
-                    try:
-                        json.loads(schema)
-                    except ValueError as exc:
-                        return "state.schema 不是合法 JSON 文本：%s" % exc
-                default = state.get("default")
-                if default is not None:
-                    try:
-                        json.loads(_canonical(default))
-                    except (TypeError, ValueError) as exc:
-                        return "state.default 不可 JSON 序列化：%s" % exc
-            return ""
-        if suite == "snapshot":
-            try:
-                once = _canonical(definition)
-                again = _canonical(json.loads(once))
-                return "" if once == again else "定义非字节稳定（序列化两次不一致）"
-            except (TypeError, ValueError) as exc:
-                return "定义不可规范化序列化：%s" % exc
+    def _run_one_suite(self, suite, record):
+        """单层执行（返回 (错误文案, 失败详情列表)；两者皆空即通过）。
+
+        八层对应（doc C §5.1:190-201；删除检验为任务 20 并集不在此执行）。
+        深度声明（任务 10 过渡实现）：契约/快照/属性/模块/集成/回放/生成一致
+        七层为定义级真实校验（编译/重生成/哈希比对为全深度）；属性/模块的
+        运行级执行面（事件序列注入/组合运行行为）随任务 20+ 收口。
+        """
         if suite == "contract":
-            contract = definition.get("contract")
-            if not isinstance(contract, dict):
-                return "缺少 contract（doc C §2.1 流契约）"
+            return self._suite_contract(record)
+        if suite == "snapshot":
+            return self._suite_snapshot(record)
+        if suite == "property":
+            return self._suite_property(record)
+        if suite == "modules":
+            return self._suite_modules(record)
+        if suite == "integration":
+            return self._suite_integration(record)
+        if suite == "replay":
+            return self._suite_replay(record)
+        if suite == "generation":
+            return self._suite_generation(record)
+        return "未知套件：%r" % (suite,), []
+
+    def _failure(self, failure_input, expected, actual, diff):
+        """H10 失败详情四项构造（config.testing.FAILURE_FIELDS 同源字段名：
+        input/expected/actual/diff——doc D H10:299）。"""
+        return {
+            "input": failure_input,
+            "expected": expected,
+            "actual": actual,
+            "diff": diff,
+        }
+
+    def _suite_contract(self, record):
+        """契约层：签名/输入输出 schema/生命周期三查（doc C §5.1:194）。"""
+        definition = record.get("definition") or {}
+        failures = []
+        # ① 输入输出 schema（BodyDefinition 全字段校验——doc C §2.1）
+        errors = validate_body_definition(definition)
+        if errors:
+            failures.append(self._failure(
+                "definition 全字段校验（doc C §2.1）", "校验错误清单为空",
+                "; ".join(errors[:5]), "违反 %d 项（列首 5 项）" % len(errors)))
+            return "", failures
+        # ② 签名（contract.signature 流契约端口表）
+        contract = definition.get("contract")
+        if not isinstance(contract, dict):
+            failures.append(self._failure(
+                "contract", "JSON 对象（doc C §2.1 流契约）",
+                "缺省/非对象", "契约层三查②：缺 contract"))
+        else:
             signature = contract.get("signature")
             if not isinstance(signature, dict):
-                return "缺少 contract.signature（doc C §2.1 流契约）"
-            for side in ("inputs", "outputs"):
-                ports = signature.get(side)
-                if not isinstance(ports, list) or not ports:
-                    return "contract.signature.%s 必须是非空端口列表" % side
-            kinds = [str(port.get("kind")) if isinstance(port, dict) else str(port)
-                     for port in signature.get("outputs") or []]
-            if len(set(kinds)) != len(kinds):
-                return "contract.signature.outputs 事件 kind 重复：%s" % kinds
-            return ""
-        if suite == "integration":
-            graph = definition.get("graph")
-            if isinstance(graph, dict) and graph:
-                from config.graph import compile_graph  # 惰性导入（避免装配期权重）
-                try:
-                    compile_graph(graph)
-                except Exception as exc:
-                    return "graph 编译失败：%s: %s" % (type(exc).__name__, exc)
-                return ""
-            return "定义未携带 graph（integration 需图 DSL；生成类定义须含 graph）"
-        return "未知套件：%r" % (suite,)
+                failures.append(self._failure(
+                    "contract.signature", "JSON 对象（端口表）",
+                    "缺省/非对象", "契约层三查②：缺 contract.signature"))
+            else:
+                for side in ("inputs", "outputs"):
+                    ports = signature.get(side)
+                    if not isinstance(ports, list) or not ports:
+                        failures.append(self._failure(
+                            "contract.signature.%s" % side, "非空端口列表",
+                            "缺省/空/非列表", "契约层三查②：端口表缺失"))
+                kinds = [str(port.get("kind")) if isinstance(port, dict) else str(port)
+                         for port in signature.get("outputs") or []]
+                if len(set(kinds)) != len(kinds):
+                    failures.append(self._failure(
+                        "contract.signature.outputs kinds", "事件 kind 无重复",
+                        "重复：%s" % kinds, "契约层三查②：outputs kind 重复"))
+        # ③ 生命周期（版本语义——状态合法性由 run_test_suites 守卫）
+        version = definition.get("version", DEFAULT_VERSION)
+        if version is not None and (
+            not isinstance(version, str) or not SEMVER_RE.match(version)
+        ):
+            failures.append(self._failure(
+                "definition.version=%r" % (version,),
+                "语义化版本 ^\\d+\\.\\d+\\.\\d+$", "不匹配",
+                "契约层三查③：版本不合法"))
+        return "", failures
+
+    def _suite_snapshot(self, record):
+        """快照层：给定 state+事件→确定性输出——过渡实现＝序列化确定性（字节稳定）。"""
+        definition = record.get("definition") or {}
+        try:
+            once = _canonical(definition)
+            again = _canonical(json.loads(once))
+        except (TypeError, ValueError) as exc:
+            return "定义不可规范化序列化：%s" % exc, [self._failure(
+                "definition 规范化序列化", "JSON 可序列化",
+                "异常：%s" % exc, "快照层：序列化失败")]
+        if once != again:
+            return "", [self._failure(
+                "definition 两次规范化序列化", "字节稳定（两次一致）",
+                "首/次 %d/%d 字节" % (len(once), len(again)),
+                "快照层：序列化非确定性")]
+        return "", []
+
+    def _suite_property(self, record):
+        """属性层：随机事件序列下不变式——过渡实现＝键序随机化不变式族。
+
+        以定义摘要为种子的键序随机重排（8 样本）下规范化序列化不变＋JSON
+        往返等价（不变式：规范化与键序无关）；运行级事件序列属性随任务 20+
+        收口。
+        """
+        definition = record.get("definition") or {}
+        try:
+            base = _canonical(definition)
+            digest = hashlib.sha256(base.encode("utf-8")).hexdigest()
+            rng = random.Random(int(digest[:16], 16))
+            for index in range(8):
+                shuffled = _shuffle_keys(copy.deepcopy(definition), rng)
+                variant = _canonical(shuffled)
+                if variant != base:
+                    return "", [self._failure(
+                        "键序随机化样本 #%d（种子=定义摘要）" % index,
+                        "规范化序列化与基线一致",
+                        "漂移（%d 字节）" % len(variant),
+                        "属性层：规范化依赖键序")]
+            if _canonical(json.loads(base)) != base:
+                return "", [self._failure(
+                    "definition JSON 往返", "往返字节等价", "漂移",
+                    "属性层：往返不稳定")]
+        except (TypeError, ValueError) as exc:
+            return "属性层序列化异常：%s" % exc, [self._failure(
+                "属性样本序列化", "正常", "异常：%s" % exc, "属性层：异常路径")]
+        return "", []
+
+    def _suite_modules(self, record):
+        """模块层：每个模块开关组合下行为正确——过渡实现＝组合矩阵结构不变式。
+
+        组合矩阵（全开/全关/单开每个已声明模块键）×检查（组合定义仍过
+        BodyDefinition 校验＋规范化序列化稳定）；运行级组合行为随任务 20+ 收口。
+        """
+        definition = record.get("definition") or {}
+        from config.graph import MODULE_KEYS  # 惰性导入（11 键词汇表单一源）
+        modules = definition.get("modules")
+        if modules is None:
+            modules = {key: True for key in MODULE_KEYS}
+        if not isinstance(modules, dict) or not modules:
+            return "", [self._failure(
+                "modules", "非空 JSON 对象（M1-M11 开关）",
+                "缺省/空/非对象", "模块层：无组合可测")]
+        keys = sorted(modules)
+        combos = [{"__all__": True}]
+        combos.append({key: False for key in keys})  # 全关
+        for key in keys:  # 单开
+            combo = {other: False for other in keys}
+            combo[key] = True
+            combos.append(combo)
+        failures = []
+        for combo in combos:
+            label = "全开" if "__all__" in combo else (
+                ",".join(key for key in keys if combo.get(key)) or "全关")
+            probe = copy.deepcopy(definition)
+            probe["modules"] = {key: True for key in keys} if "__all__" in combo else combo
+            errors = validate_body_definition(probe)
+            if errors:
+                failures.append(self._failure(
+                    "modules 组合「%s」" % label, "组合定义校验通过",
+                    "; ".join(errors[:3]), "模块层：组合违反校验"))
+                continue
+            try:
+                once = _canonical(probe)
+                again = _canonical(json.loads(once))
+            except (TypeError, ValueError) as exc:
+                failures.append(self._failure(
+                    "modules 组合「%s」" % label, "序列化稳定",
+                    "异常：%s" % exc, "模块层：组合序列化失败"))
+                continue
+            if once != again:
+                failures.append(self._failure(
+                    "modules 组合「%s」" % label, "字节稳定",
+                    "两次序列化不一致", "模块层：组合序列化非确定"))
+        return "", failures
+
+    def _suite_integration(self, record):
+        """集成层：与其他统一体经事件流协作正确——过渡实现＝graph DSL 全图编译。"""
+        definition = record.get("definition") or {}
+        graph = definition.get("graph")
+        if isinstance(graph, dict) and graph:
+            from config.graph import compile_graph  # 惰性导入（避免装配期权重）
+            try:
+                compile_graph(graph)
+            except Exception as exc:
+                return "", [self._failure(
+                    "graph DSL 编译", "编译通过",
+                    "异常：%s: %s" % (type(exc).__name__, exc),
+                    "集成层：编译失败")]
+            return "", []
+        return "", [self._failure(
+            "definition.graph", "图 DSL 在位（生成类定义须含 graph）",
+            "缺省/空", "集成层：无图可编译")]
+
+    def _suite_replay(self, record):
+        """回放层：定义版本+快照+事件重放→一致——过渡实现＝盘上重读一致＋版本链在位。"""
+        definition = record.get("definition") or {}
+        failures = []
+        disk_record = self._load(str(record.get("id") or ""))
+        once = _canonical(definition)
+        again = _canonical(disk_record.get("definition") or {})
+        if once != again:
+            failures.append(self._failure(
+                "definition.json 盘上重读", "与内存记录规范化一致",
+                "漂移（内存 %d/盘 %d 字节）" % (len(once), len(again)),
+                "回放层：落盘漂移"))
+        version = disk_record.get("version")
+        if not isinstance(version, str) or not SEMVER_RE.match(version):
+            failures.append(self._failure(
+                "记录 version=%r" % (version,), "语义化版本在位",
+                "缺省/不合法", "回放层：版本链断"))
+        try:
+            if _canonical(json.loads(once)) != once:
+                failures.append(self._failure(
+                    "记录 JSON 往返", "等价", "漂移",
+                    "回放层：往返不稳定"))
+        except (TypeError, ValueError) as exc:
+            failures.append(self._failure(
+                "记录 JSON 往返", "等价", "异常：%s" % exc,
+                "回放层：序列化异常"))
+        return "", failures
+
+    def _suite_generation(self, record):
+        """生成一致性层：产物哈希==重新生成哈希（doc C §5.1:200；4.2 门禁③同源）。"""
+        definition = record.get("definition") or {}
+        artifacts = record.get("artifacts")
+        if not isinstance(artifacts, dict):
+            return "", [self._failure(
+                "record.artifacts", "生成产物锁在位（须先 generate）",
+                "缺省/非对象", "生成一致性层：无产物可比")]
+        targets = artifacts.get("targets") or {}
+        if not targets:
+            return "", [self._failure(
+                "record.artifacts.targets", "非空产物表",
+                "空", "生成一致性层：无目标可比")]
+        from config.generate import generate_artifact  # 惰性导入（纯函数）
+        graph = definition.get("graph")
+        failures = []
+        for target, locked in sorted(targets.items()):
+            if not isinstance(locked, dict) or not locked.get("sha256"):
+                failures.append(self._failure(
+                    "artifacts.targets[%s]" % target, "锁定 sha256 在位",
+                    "缺省", "生成一致性层：锁缺失"))
+                continue
+            if not isinstance(graph, dict) or not graph:
+                failures.append(self._failure(
+                    "artifacts.targets[%s] 重生成" % target, "graph DSL 在位",
+                    "缺省", "生成一致性层：无图可重生成"))
+                continue
+            try:
+                artifact = generate_artifact(graph, str(target))
+                digest = str(artifact.get("sha256") or "")
+            except Exception as exc:
+                failures.append(self._failure(
+                    "artifacts.targets[%s] 重生成" % target, "哈希一致",
+                    "异常：%s: %s" % (type(exc).__name__, exc),
+                    "生成一致性层：重生成失败"))
+                continue
+            if digest != str(locked.get("sha256") or ""):
+                failures.append(self._failure(
+                    "artifacts.targets[%s] 重生成哈希" % target,
+                    "sha256=%s" % str(locked.get("sha256"))[:16],
+                    "sha256=%s" % digest[:16], "生成一致性层：产物哈希漂移"))
+        return "", failures
 
     def generate_artifacts(self, def_id, targets=None, operator="") -> dict:
         """生成定义产物（generateArtifacts(id, targets)）→ Generated + 产物锁。

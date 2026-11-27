@@ -70,9 +70,9 @@
 - [x] 9.1/9.2 DOM 断言：三栏渲染；回放按钮触发快照重放且迁移幂等（测试断言）。
 
 ## Task 10｜测试面板
-- [ ] 10.1 `$ curl -s http://127.0.0.1:8801/api/test/panel | python -c "import json,sys; print(len(json.load(sys.stdin)['layers']))"` → 8。
-- [ ] 10.2 `$ python -m unittest tests.test_results_writeback -v` → results.json 写回 RegistryBody 且作门禁输入。
-- [ ] 10.4 H10：失败详情四项——DOM/JSON 断言含 输入/期望/实际/diff 四字段（doc D H10:299）。
+- [x] 10.1 `$ curl -s http://127.0.0.1:8801/api/test/panel | python -c "import json,sys; print(len(json.load(sys.stdin)['layers']))"` → 8。
+- [x] 10.2 `$ python -m unittest tests.test_results_writeback -v` → results.json 写回 RegistryBody 且作门禁输入。
+- [x] 10.4 H10：失败详情四项——DOM/JSON 断言含 输入/期望/实际/diff 四字段（doc D H10:299）。
 
 ## Task 11｜审查 + 审计 + 协作
 - [ ] 11.1 `$ curl -s http://127.0.0.1:8801/api/graph | python -c "import json,sys; g=json.load(sys.stdin); ids=[x.get('id','') for x in g['bodies']]; print([i for i in ids if i in ('definition_browser','audit')])"` → 含 `definition_browser/audit` 两 id（R3-B4.4）。

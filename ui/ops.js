@@ -1764,7 +1764,8 @@
     // 生成 审查 发布 观测；GET /api/status modes 同源）；点击切视觉激活态，
     // 已有工具的阶段直接落工具：生成→生成产物对话框（dsGenOpen）、发布→
     // 发布/回滚对话框（dsPubOpen）、观测→观测叠加开关（dsObserveToggle，
-    // R 键同源）、测试→/api/status 状态栏四项取数（dsStatusRefresh）；
+    // R 键同源）、测试→/api/status 状态栏四项取数（dsStatusRefresh）＋
+    // 测试面板 H10（dsTestOpen，任务 10：八层表/一键跑/失败详情四项）；
     // 设计/校验/审查为视觉激活态（校验/载入走主按钮；审查工具归任务 11）
     document.querySelectorAll("#designer [data-ds-phase]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -1775,7 +1776,7 @@
         if (phase === "generate") dsGenOpen();
         else if (phase === "publish") dsPubOpen();
         else if (phase === "observe") dsObserveToggle();
-        else if (phase === "test") dsStatusRefresh();
+        else if (phase === "test") { dsStatusRefresh(); dsTestOpen(); }
       });
     });
     // 任务 11a：底部十页签接线——dsBottomSetTab（同页签再点＝收起；#ds-dsl-pane 与
@@ -4327,6 +4328,14 @@
       event.preventDefault();
       event.stopImmediatePropagation();
       dsPaletteToggle();
+      return;
+    }
+    if (DS_TEST.open && key === "Escape") { // 任务 10 H10：测试面板 Esc 优先关闭
+      // （独立分支置于四对话框链之前——链串行序与链内条件串不动（t9/t12 探锚）；
+      // 面板内控件聚焦路径由 #ds-test-dialog 容器键处理拦截，本分支承接画布/顶栏焦点）
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      dsTestClose();
       return;
     }
     if ((DS_YAML.open || DS_PUB.open || DS_GEN.open || DS_MIG.open) && key === "Escape") { // 对话框 Esc 优先关闭
@@ -9427,6 +9436,175 @@
     }
   }
 
+  /* ---------- 任务 10（P1-10）测试面板 H10：doc D :299「测试分层显示；一键跑；
+       失败详情含输入/期望/实际/diff」。八层表（GET /api/test/panel layers——契约/
+       快照/属性/模块/集成/回放/生成一致性/删除检验，删除检验＝任务 20 并集且
+       union_task=20 机器可读、不可执行）＋定义选择（GET /api/definitions records，
+       优先复用资源库缓存）＋一键跑（POST /api/definitions/{id}/test——sys.lifecycle
+       两段式：tester 体只读跑八层套件→registry 体写回 results.json；HTTP 200 即
+       写回成功，套件失败照实列 failures 不算请求失败）＋失败详情四项
+       （suites[].failures[] 逐行 输入/期望/实际/diff，config.testing.FAILURE_FIELDS
+       同源）；Esc 独立分支先于四对话框链（链序探锚不破） ---------- */
+
+  const DS_TEST = { open: false, busy: false, panel: null, defs: null, defId: "" };
+
+  function dsTestMsg(text) {
+    dsStatusText("ds-test-msg", text);
+  }
+
+  function dsTestOpen() {
+    const box = document.getElementById("ds-test-dialog");
+    if (!box) return;
+    DS_TEST.open = true;
+    box.classList.remove("hidden");
+    dsTestLoad();
+  }
+
+  function dsTestClose() {
+    DS_TEST.open = false;
+    DS_TEST.busy = false;
+    const box = document.getElementById("ds-test-dialog");
+    if (box) box.classList.add("hidden");
+  }
+
+  // 面板取数：八层表＋套件词汇表（/api/test/panel）＋定义下拉（/api/definitions；
+  // 资源库缓存非空即复用免二次拉取——下拉仅列 id，测试态以跑测回包为准）
+  async function dsTestLoad() {
+    try {
+      DS_TEST.panel = await getJSON("/api/test/panel");
+    } catch (err) {
+      DS_TEST.panel = null;
+      dsTestMsg("面板取数失败：" + String((err && err.message) || err));
+      return;
+    }
+    dsTestRenderLayers();
+    if (DS_LIB.defs && Array.isArray(DS_LIB.defs.records)) {
+      DS_TEST.defs = DS_LIB.defs;
+      dsTestRenderDefs();
+    } else {
+      try {
+        DS_TEST.defs = await getJSON("/api/definitions");
+      } catch (err) {
+        DS_TEST.defs = { count: 0, records: [] };
+      }
+      dsTestRenderDefs();
+    }
+    dsTestMsg("选定义后点「一键跑」（run_tests 两段式：tester 跑→registry 写回）");
+  }
+
+  // 八层表渲染：层名＋内容＋徽标（可执行层「可跑」，删除检验层「任务 20」——
+  // union_task 20 机器可见，面板列出不执行）
+  function dsTestRenderLayers() {
+    const box = document.getElementById("ds-test-layers");
+    if (!box) return;
+    const layers = (DS_TEST.panel && Array.isArray(DS_TEST.panel.layers)) ? DS_TEST.panel.layers : [];
+    let html = "";
+    layers.forEach(function (layer) {
+      const item = (layer && typeof layer === "object") ? layer : {};
+      const runnable = item.runnable === true;
+      const stamp = runnable ? "可跑" : "任务 " + num(item.union_task, 0);
+      html += '<div class="ds-test-layer' + (runnable ? "" : " ds-test-layer-pending") + '">' +
+        "<b>" + esc(String(item.name || item.id || "")) + "</b>" +
+        '<span class="ds-test-layer-desc">' + esc(String(item.content || "")) + "</span>" +
+        '<span class="ds-test-layer-stamp">' + esc(stamp) + "</span></div>";
+    });
+    box.innerHTML = html || '<div class="ds-test-hint">八层表为空（面板取数异常）</div>';
+  }
+
+  // 定义下拉渲染：records → option（id · status · rev）；保留已选 id
+  function dsTestRenderDefs() {
+    const sel = document.getElementById("ds-test-defs");
+    if (!sel) return;
+    const rows = (DS_TEST.defs && Array.isArray(DS_TEST.defs.records)) ? DS_TEST.defs.records : [];
+    const current = DS_TEST.defId || String(sel.value || "");
+    let html = "";
+    rows.forEach(function (row) {
+      const id = String((row && row.id) || "");
+      html += '<option value="' + esc(id) + '">' + esc(id + " · " + String((row && row.status) || "") +
+        " · rev " + num(row && row.rev, 0)) + "</option>";
+    });
+    sel.innerHTML = html || '<option value="">（定义库为空：先在库面板新建定义）</option>';
+    if (current && rows.some(function (row) { return String((row && row.id) || "") === current; })) {
+      sel.value = current;
+    }
+    DS_TEST.defId = String(sel.value || "");
+  }
+
+  // 一键跑：POST /api/definitions/{id}/test（≡ kind=run_tests；两段式写回）。
+  // 成功（HTTP 200）即写回成功——testResults.passed False 时如实提示门禁拦截
+  async function dsTestRun() {
+    if (DS_TEST.busy) return;
+    const sel = document.getElementById("ds-test-defs");
+    const id = String((sel && sel.value) || "");
+    if (!id) { dsTestMsg("先选择定义（定义库为空时先在库面板新建）"); return; }
+    DS_TEST.busy = true;
+    DS_TEST.defId = id;
+    dsTestMsg("测试运行中……");
+    try {
+      const res = await postJSON("/api/definitions/" + encodeURIComponent(id) + "/test",
+        { operator: "tester" });
+      const record = (res && res.record) ? res.record : null;
+      dsTestRenderResults(record ? record.testResults : null);
+      if (record && record.testResults && record.testResults.passed) {
+        dsTestMsg("八层通过（状态 " + String(record.status || "") + "，发布门禁输入已更新）");
+      } else {
+        dsTestMsg("有失败层（详见下方失败详情；状态 " + String((record && record.status) || "") +
+          "，发布被门禁拦截）");
+      }
+      dsStatusRefresh(); // 状态栏测试项取数（GET /api/status）
+      dsLibDefsRefresh(); // 定义库索引失效重拉（status/rev 随写回刷新）
+    } catch (err) {
+      dsTestMsg("测试请求失败：" + String((err && err.message) || err));
+    } finally {
+      DS_TEST.busy = false;
+    }
+  }
+
+  // 结果区渲染：总括行＋逐套件 ✓/✗ 行（失败行带套件级 error）；失败套件展开
+  // failures 逐行四项（输入/期望/实际/diff——H10:299；缺项如实留 —）
+  function dsTestRenderResults(results) {
+    const box = document.getElementById("ds-test-results");
+    if (!box) return;
+    if (!results || typeof results !== "object") {
+      box.innerHTML = '<div class="ds-test-hint">尚无结果：选定义后点「一键跑」</div>';
+      return;
+    }
+    const suites = (results.suites && typeof results.suites === "object") ? results.suites : {};
+    const counts = (results.counts && typeof results.counts === "object") ? results.counts : {};
+    const total = num(counts.passed, 0) + num(counts.failed, 0);
+    let html = '<div class="ds-test-summary">' +
+      (results.passed ? "✓ 全部通过" : "✗ 存在失败") +
+      " · 套件 " + num(counts.passed, 0) + "/" + total + " 通过</div>";
+    Object.keys(suites).forEach(function (name) {
+      const suite = suites[name] || {};
+      const failures = Array.isArray(suite.failures) ? suite.failures : [];
+      html += '<div class="ds-test-suite' + (suite.passed ? " ok" : " bad") + '">' +
+        (suite.passed ? "✓ " : "✗ ") + esc(String(name)) +
+        (suite.passed ? "" : ' <span class="ds-test-suite-err">' + esc(String(suite.error || "")) + "</span>") +
+        "</div>";
+      failures.forEach(function (failure, index) {
+        const item = (failure && typeof failure === "object") ? failure : {};
+        html += '<div class="ds-test-failure">' +
+          '<span class="ds-test-failure-no">#' + (index + 1) + "</span>" +
+          '<span class="ds-test-failure-item"><i>输入</i>' + esc(dsTestText(item.input)) + "</span>" +
+          '<span class="ds-test-failure-item"><i>期望</i>' + esc(dsTestText(item.expected)) + "</span>" +
+          '<span class="ds-test-failure-item"><i>实际</i>' + esc(dsTestText(item.actual)) + "</span>" +
+          '<span class="ds-test-failure-item"><i>diff</i>' + esc(dsTestText(item.diff)) + "</span>" +
+          "</div>";
+      });
+    });
+    box.innerHTML = html;
+  }
+
+  // 失败详情字段文本化：对象/数组 → 紧凑 JSON，空值 → —（四格恒渲染）
+  function dsTestText(value) {
+    if (value === null || value === undefined || value === "") return "—";
+    if (typeof value === "object") {
+      try { return JSON.stringify(value); } catch (err) { return String(value); }
+    }
+    return String(value);
+  }
+
   // 两对话框事件绑定（幂等）：关闭/导出/导入/发布/回滚/刷新＋容器 Esc（输入框聚焦路径；
   // 画布/顶栏焦点路径走模块 keydown 的对话框 Esc 分支，链序先于命令面板 Esc）
   const DS_DIALOGS = { bound: false };
@@ -9517,6 +9695,28 @@
         event.preventDefault();
         event.stopPropagation();
         dsMigClose();
+      });
+    }
+    const testBox = document.getElementById("ds-test-dialog");
+    if (testBox) { // 任务 10 H10：测试面板（关闭/一键跑/切定义＋容器 Esc）
+      testBox.addEventListener("click", function (event) {
+        if (event.target.closest("[data-ds-test-close]")) {
+          dsTestClose();
+          return;
+        }
+        if (event.target.closest("[data-ds-test-run]")) dsTestRun();
+      });
+      testBox.addEventListener("change", function (event) { // 切定义即清结果区（旧结果与新选不匹配）
+        if (event.target && event.target.id === "ds-test-defs") {
+          DS_TEST.defId = String(event.target.value || "");
+          dsTestRenderResults(null);
+        }
+      });
+      testBox.addEventListener("keydown", function (event) { // 下拉聚焦路径 Esc 关面板
+        if (event.key !== "Escape") return;
+        event.preventDefault();
+        event.stopPropagation();
+        dsTestClose();
       });
     }
   }

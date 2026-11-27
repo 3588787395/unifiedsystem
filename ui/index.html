@@ -584,6 +584,24 @@
       </div>
       <pre id="ds-mig-result" class="ds-mig-result">尚未回放：编写迁移脚本后点「回放测试」（快照重放验证迁移幂等）</pre>
     </div>
+    <!-- 任务 10（P1-10 测试面板 H10：doc D :299「测试分层显示；一键跑；失败详情含
+         输入/期望/实际/diff」）：八层表（GET /api/test/panel layers——契约/快照/属性/
+         模块/集成/回放/生成一致性/删除检验；删除检验为任务 20 并集，注明不执行）＋
+         定义选择（GET /api/definitions records）＋一键跑（POST /api/definitions/{id}/test，
+         sys.lifecycle 两段式：tester 跑→registry 写回 results.json）＋失败详情四项
+         （suites[].failures[]：input/expected/actual/diff）；测试相位按钮开面板；
+         Esc 独立分支关闭（先于四对话框链，链序不破） -->
+    <div id="ds-test-dialog" class="ds-dialog ds-dialog-wide hidden" role="dialog" aria-label="测试面板">
+      <div class="ds-dialog-head"><b>测试面板（八层）</b>
+        <button type="button" data-ds-test-close="1">关闭</button></div>
+      <div id="ds-test-layers" class="ds-test-layers"></div>
+      <div class="ds-dialog-row">
+        <select id="ds-test-defs" aria-label="选择定义"></select>
+        <button type="button" data-ds-test-run="1">一键跑</button>
+        <span id="ds-test-msg" class="ds-dialog-msg"></span>
+      </div>
+      <div id="ds-test-results" class="ds-test-results"></div>
+    </div>
     <!-- 任务 10d：命令面板（#designer 层内、初始收起 hidden；Ctrl/Cmd+K/顶栏按钮开关；
          搜索过滤命令名/分组（不分大小写），↑↓ 移动高亮，Enter/点击执行后自动关闭，
          Esc 优先关面板不清选择） -->

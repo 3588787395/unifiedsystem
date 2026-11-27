@@ -76,6 +76,35 @@ class RegistryBody(Body):
         new_state = dict(state)
         out = []
         for event in events:
+            if event.cat == "Evt" and event.kind == "test.result":
+                # 任务 10（P1-10 测试面板）：测试器结果事件承接写回（10.2）。
+                # tester 体跑完只读套件产出 test.result（meta.request 同源请求
+                # id）；registry 唯一经手 definitions/ 写回（apply_test_results
+                # ＋tests/results-*.json 双写），产出 definition.changed（请求-
+                # 结果经 meta.request 关联，同 Cmd 分支口径）。
+                payload = dict(event.payload or {})
+                meta = dict(event.meta or {})
+                operator = str(meta.get("operator") or "")
+                request_id = str(meta.get("request") or "")
+                change = self._apply_test_result(payload, operator)
+                out.append(new_event(
+                    "Evt",
+                    "definition.changed",
+                    str(change.get("id") or ""),
+                    change,
+                    {"source": "registry", "operator": operator, "request": request_id},
+                    ts=event.ts,
+                ))
+                if change.get("ok"):
+                    new_state["mutations"] = int(new_state.get("mutations") or 0) + 1
+                    new_state["index"] = self.store.read_index()
+                    new_state["last_change"] = {
+                        "id": change.get("id") or "",
+                        "change": change.get("change") or "",
+                        "version": change.get("version") or "",
+                        "ts": float(event.ts or 0.0),
+                    }
+                continue
             if event.cat != "Cmd":
                 continue
             handler = self._HANDLERS.get(event.kind)
@@ -144,12 +173,29 @@ class RegistryBody(Body):
                 str(payload.get("id") or ""), operator=operator),
         )
 
-    def _test(self, payload, operator):
+    def _apply_test_result(self, payload, operator):
+        """任务 10（P1-10 测试面板）：测试结果写回（10.2，_apply Evt 分支）。
+
+        tester 体 test.result 载荷 {ok, id, results?, error?, error_kind?}：
+        ok=False（测试器拒绝：状态守卫/未知套件/未装配定义库）→ 不触碰定义库，
+        错误经 definition.changed(ok=False) 留痕（409/400 口径不变）；
+        ok=True → apply_test_results（tests/results-*.json＋results.json 双写＋
+        记录 testResults 回写＋状态推进）。套件失败不改 ok——写回成功即
+        change.ok=True，testResults.passed 承载发布门禁（GateBody 4.2）。
+        """
+        def_id = str(payload.get("id") or "")
+        if not payload.get("ok"):
+            return {
+                "change": "run_tests",
+                "ok": False,
+                "id": def_id,
+                "error": str(payload.get("error") or "测试器拒绝 run_tests"),
+                "error_kind": str(payload.get("error_kind") or "validation"),
+            }
         return self._attempt(
-            "run_tests", payload.get("id"),
-            lambda: self.store.test_definition(
-                str(payload.get("id") or ""), payload.get("suites"),
-                operator=operator),
+            "run_tests", def_id,
+            lambda: self.store.apply_test_results(
+                def_id, payload.get("results") or {}, operator=operator),
         )
 
     def _generate(self, payload, operator):
@@ -293,7 +339,8 @@ class RegistryBody(Body):
         "archive_definition": _delete,
         "restore_definition": _restore,
         "validate": _validate,
-        "run_tests": _test,
+        # run_tests 不在 Cmd 处理器表：任务 10 两段式——Cmd 由 tester 体承接
+        # （只读跑八层套件 → test.result Evt），本体 Evt 分支写回（10.2）。
         "generate": _generate,
         "migrate_designs": _migrate,
         "publish_design": _publish_design,

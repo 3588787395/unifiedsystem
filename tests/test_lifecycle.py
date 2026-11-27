@@ -148,7 +148,7 @@ class SixStateHappyPathTests(LifecycleCase):
         self.assertEqual("Tested", self.record()["status"])
         self.assertEqual(4, self.rev())
         self.assertTrue(self.record()["testResults"]["passed"])
-        self.assertEqual(5, self.record()["testResults"]["counts"]["passed"])
+        self.assertEqual(7, self.record()["testResults"]["counts"]["passed"])
 
     def test_validate_failure_keeps_status_and_returns_400(self):
         # graph 破坏 → integration 套件失败 → test 留 Generated、run_tests 200
