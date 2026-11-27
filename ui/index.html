@@ -536,6 +536,54 @@
       </div>
       <pre id="ds-gen-pre" class="ds-gen-pre" readonly>尚未生成：选择目标后点「生成」</pre>
     </div>
+    <!-- 任务 9（P1-9 迁移向导）：三栏迁移向导对话框（#designer 层内、初始收起
+         hidden；记录模式横幅「迁移向导」入口，绑 DS_INSP.record 真实定义记录：
+         载入 version/state.schema/state.sample）。三栏＝旧 schema（现行
+         state.schema 只读）→ 迁移脚本（steps JSON 数组，词汇表
+         add_field/remove_field/rename_field/set_default，每操作幂等安全）→ 新
+         schema（目标 state.schema，实时校验非法即标红 doc D :133）；回放测试＝
+         POST /api/designer/migration-trial {steps, snapshot} 快照重放实测两次应
+         用比对验幂等（A19，纯试算不落盘）；应用迁移＝迁移脚本走
+         POST /api/definitions/{id}/migrations（sys.lifecycle 管线，A19 审计）＋
+         PATCH 记录新 version/state.schema（乐观锁）；Esc 关闭链序同生成对话框 -->
+    <div id="ds-mig-dialog" class="ds-dialog ds-dialog-wide hidden" role="dialog" aria-label="迁移向导">
+      <div class="ds-dialog-head"><b>迁移向导 <span id="ds-mig-id" class="ds-mig-id">—</span></b>
+        <button type="button" data-ds-mig-close="1">关闭</button></div>
+      <div class="ds-mig-ver">
+        <label>版本</label>
+        <span id="ds-mig-from" class="ds-mig-ro">—</span>
+        <span class="ds-mig-arrow" aria-hidden="true">→</span>
+        <input id="ds-mig-to" type="text" placeholder="2.0.0（语义化 X.Y.Z）" autocomplete="off" spellcheck="false" aria-label="目标版本">
+        <span class="ds-mig-err" data-ds-mig-err="to"></span>
+      </div>
+      <div class="ds-mig-cols">
+        <div class="ds-mig-col">
+          <label for="ds-mig-old">旧 schema（现行 state.schema · 只读）</label>
+          <textarea id="ds-mig-old" readonly spellcheck="false"></textarea>
+        </div>
+        <div class="ds-mig-col">
+          <label for="ds-mig-steps">迁移脚本（steps JSON 数组）</label>
+          <textarea id="ds-mig-steps" spellcheck="false" data-ds-mig-json="steps" aria-label="迁移脚本"></textarea>
+          <span class="ds-mig-err" data-ds-mig-err="steps"></span>
+        </div>
+        <div class="ds-mig-col">
+          <label for="ds-mig-new">新 schema（目标 state.schema · 可编辑）</label>
+          <textarea id="ds-mig-new" spellcheck="false" data-ds-mig-json="schema" aria-label="新 schema"></textarea>
+          <span class="ds-mig-err" data-ds-mig-err="schema"></span>
+        </div>
+      </div>
+      <div class="ds-mig-snaprow">
+        <label for="ds-mig-snap">快照样本（回放用状态快照 · 可编辑 JSON · 默认取 state.sample，缺省 {}）</label>
+        <textarea id="ds-mig-snap" class="ds-mig-snap" spellcheck="false" data-ds-mig-json="snap" aria-label="快照样本"></textarea>
+        <span class="ds-mig-err" data-ds-mig-err="snap"></span>
+      </div>
+      <div class="ds-dialog-row">
+        <button type="button" data-ds-mig-act="replay">回放测试</button>
+        <button type="button" data-ds-mig-act="apply">应用迁移</button>
+        <span id="ds-mig-msg" class="ds-dialog-msg"></span>
+      </div>
+      <pre id="ds-mig-result" class="ds-mig-result">尚未回放：编写迁移脚本后点「回放测试」（快照重放验证迁移幂等）</pre>
+    </div>
     <!-- 任务 10d：命令面板（#designer 层内、初始收起 hidden；Ctrl/Cmd+K/顶栏按钮开关；
          搜索过滤命令名/分组（不分大小写），↑↓ 移动高亮，Enter/点击执行后自动关闭，
          Esc 优先关面板不清选择） -->

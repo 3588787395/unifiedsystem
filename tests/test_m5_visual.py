@@ -784,7 +784,22 @@ class TestVisualizationContract(unittest.TestCase):
         self.assertNotIn("m.fills", ops)
 
     def test_frontend_file_and_line_baseline(self):
-        """前端固定 4 文件、总行数 ≤21470（任务 8 P1-8 检查器+3 页上调 +781：
+        """前端固定 4 文件、总行数 ≤21954（任务 9 P1-9 迁移向导三栏+回放测试上调 +484：
+        迁移向导对话框 #ds-mig-dialog（ds-dialog-wide：版本行 from 只读/to 输入；
+        三栏 旧 schema 只读 #ds-mig-old → 迁移脚本 #ds-mig-steps → 新 schema 起编
+        #ds-mig-new；快照样本行 #ds-mig-snap；错误行 data-ds-mig-err；回放测试/
+        应用迁移钮与结果区 #ds-mig-result）——index.html +48；DS_MIG 状态块
+        （dsMigOpen 绑检查器现行记录预填：旧 schema=state.schema 只读、新 schema
+        =旧起编、to=升主版本建议、快照=state.sample；实时校验标红 .ds-mig-bad
+        （doc D :133 非法 schema 立即标红）；回放测试=POST /api/designer/
+        migration-trial {steps,snapshot} 快照重放验证迁移幂等（回放通过·幂等 ✓/
+        ⚠ 幂等失败＋前后对照回显）；应用=迁移脚本先经生命周期管线落库 POST
+        /api/definitions/{id}/migrations（kind=write_migration）→记录推进 PATCH
+        （两步申报次序）→重开记录重同步＋定义库刷新；记录横幅「迁移向导」入口＋
+        检查器委托 mig-open＋Esc 链开合＋三 JSON 框实时校验/容器 Esc）——
+        ops.js +295；向导宽对话框/三栏栅格/版本行/快照行/错误行空态隐藏/实时
+        标红红边/结果区样式——style.css +141；
+        任务 8 P1-8 检查器+3 页上调 +781：
         检查器七页签（+modules 模块开关 M1-M11；data-ds-insp 计数 6→7）＋
         资源库第十区定义库（data-lib-sec 9→10：定义记录索引行（点开=检查器
         切定义记录模式，H2 定义记录表单入口）＋「新建定义」最小骨架 Draft
@@ -1056,7 +1071,7 @@ class TestVisualizationContract(unittest.TestCase):
         self.assertEqual(["app.js", "index.html", "ops.js", "style.css"], files)
         total = sum(len(path.read_text(encoding="utf-8").splitlines())
                     for path in (ROOT / "ui").iterdir() if path.is_file())
-        self.assertLessEqual(total, 21470, total)
+        self.assertLessEqual(total, 21954, total)
 
     def test_port_markers_cover_15_6(self):
         """§15.6 端口可视化：顶入/底出标记、族形状、失败边红虚线 + 错误码、PortMap 面板。"""

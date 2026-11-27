@@ -112,7 +112,7 @@
 - [x] 8.4 提交走 `PATCH /api/definitions/{id}`（**传输别名**，tasks 4.5：≡ `kind=patch_definition`，同 expectedVersion/同审计，HTTP 层不直通 store）；验收：**不打开 DSL 文本框**新建 `fn.ref` 体并跑通。
 
 ## Task 9｜P1-9 Schema 编辑器 + 迁移向导（MF-11）
-- [ ] 9.1 三栏：旧 schema → 迁移脚本 → 新 schema。9.2 回放测试按钮：快照重放验证迁移幂等。
+- [x] 9.1 三栏：旧 schema → 迁移脚本 → 新 schema。9.2 回放测试按钮：快照重放验证迁移幂等。
 
 ## Task 10｜P1-10 测试面板（MF-13；+H10）
 - [ ] 10.1 **8 层**（doc C §5.1:192-201：契约/快照/属性/模块/集成/回放/生成一致性/删除检验；含 Task 20 并集注明）。

@@ -373,11 +373,11 @@ class InspectorDomTests(unittest.TestCase):
         self.assertEqual(1, self.ops.count('data-ds-insp-mod="'))
 
     def test_ops_record_patch_anchors(self):
-        self.assertEqual(1, self.ops.count('method: "PATCH"'), "记录模式统一提交")
-        self.assertEqual(2, self.ops.count('operator: "inspector"'), "新建定义＋记录提交")
+        self.assertEqual(2, self.ops.count('method: "PATCH"'), "记录模式统一提交＋任务 9 迁移推进（同 PATCH 通道）")
+        self.assertEqual(4, self.ops.count('operator: "inspector"'), "新建定义＋记录提交＋任务 9 迁移提交/推进")
         self.assertEqual(3, self.ops.count("kind=patch_definition"), "传输别名注释×2＋横幅提示")
         self.assertEqual(1, self.ops.count("（记录 id 只读：定义库强约束不可改）"), "8.1 身份页 id 只读")
-        self.assertEqual(1, self.ops.count("版本冲突（他端已并发修改）"), "409 冲突文案")
+        self.assertEqual(2, self.ops.count("版本冲突（他端已并发修改）"), "409 冲突文案（记录提交＋任务 9 迁移推进重同步）")
         self.assertEqual(6, self.ops.count("data-ds-insp-rec="), "身份页六字段绑定链")
         self.assertEqual(2, self.ops.count("rec-close"), "横幅 ✕ 关闭（标记＋分发）")
         self.assertEqual(1, self.ops.count("已新建定义："))

@@ -16,6 +16,8 @@
   设计迁移（4.6）    migrate_designs       migrate_legacy_designs(legacyDir)
   设计发布（4.6）    publish_design        publish_design(dsl, note, operator)
   设计回滚（4.6）    rollback_design       rollback_design(version)
+  迁移脚本写入（9）  write_migration       write_migration(id, from, to, steps,
+                                                operator)（任务 9 P1-9 迁移向导）
 
 契约：engine.Body 批处理（fn(state, events) -> (new_state, out_events)），
 pump 安全（正常泵帧期间 sys.lifecycle 恒空，请求由 System.lifecycle_action
@@ -29,8 +31,13 @@ DefinitionStore；HTTP 层不经本类直通 store 写方法。
 
 from __future__ import annotations
 
-from config.definition_store import DefinitionError
+from config.definition_store import (
+    DefinitionError,
+    DefinitionValidationError,
+    SEMVER_RE,
+)
 from config.graph import LIFECYCLE_STREAM
+from config.migration import validate_steps  # 任务 9（P1-9）：steps 词汇表校验（纯函数）
 from engine.body import Body
 from engine.envelope import new_event
 
@@ -222,6 +229,64 @@ class RegistryBody(Body):
             "result": checkout,
         }
 
+    def _write_migration(self, payload, operator):
+        """任务 9（P1-9 迁移向导）：迁移脚本写入（A19 可回放可测试可审计）。
+
+        载荷 {id, from, to, steps}：from 须等于记录现行 version（向导绑定现行
+        记录，防漂移脚本）、to 语义化且 ≠ from、steps 过词汇表校验
+        （config/migration.validate_steps，UI 实时标红同源）；落盘经
+        DefinitionStore.write_migration（definitions/ 唯一写者口径不破）。
+        """
+        def_id = str(payload.get("id") or "")
+        from_version = str(payload.get("from") or "")
+        to_version = str(payload.get("to") or "")
+        steps = payload.get("steps")
+        current = ""  # 记录现行版本（错误回显用；读入后填充）
+        change = "write_migration"
+        try:
+            record = self.store.get(def_id)  # DefinitionNotFound → not_found(404)
+            current = str(record.get("version") or "")
+            if not from_version:
+                raise DefinitionValidationError("write_migration 需要 from（记录现行版本）")
+            if from_version != current:
+                raise DefinitionValidationError(
+                    "from 版本 %r 与记录现行版本 %r 不符（向导绑定现行记录，防漂移脚本）"
+                    % (from_version, current))
+            if not SEMVER_RE.match(to_version):
+                raise DefinitionValidationError(
+                    "to 必须语义化（^\\d+\\.\\d+\\.\\d+$）：%r" % (to_version,))
+            if to_version == from_version:
+                raise DefinitionValidationError("to 与 from 相同：%r" % (to_version,))
+            errors = validate_steps(steps)
+            if errors:
+                raise DefinitionValidationError(
+                    "迁移脚本未过词汇表校验：%s" % errors[0])
+            script = self.store.write_migration(
+                def_id, from_version, to_version, steps=steps, operator=operator)
+        except DefinitionError as exc:
+            return {
+                "change": change,
+                "ok": False,
+                "id": def_id,
+                "version": current,
+                "error": "%s: %s" % (type(exc).__name__, exc),
+                "error_kind": self._ERROR_KINDS.get(type(exc).__name__, "error"),
+            }
+        return {
+            "change": change,
+            "ok": True,
+            "id": def_id,
+            "version": to_version,
+            "result": {
+                "from": from_version,
+                "to": to_version,
+                "steps": len(steps),
+                "migration": "%s__%s.json" % (from_version, to_version),
+                "writtenAt": script.get("writtenAt"),
+                "operator": script.get("operator", operator),
+            },
+        }
+
     _HANDLERS = {
         "create_definition": _create,
         "patch_definition": _update,
@@ -233,6 +298,7 @@ class RegistryBody(Body):
         "migrate_designs": _migrate,
         "publish_design": _publish_design,
         "rollback_design": _rollback_design,
+        "write_migration": _write_migration,
     }
 
     # ---- 结果/拒绝封装（拒绝留痕进审计流，任务 4.3） ----

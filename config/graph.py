@@ -189,6 +189,9 @@ LIFECYCLE_KINDS = frozenset({
     "create_definition", "patch_definition", "archive_definition",
     "restore_definition", "validate", "run_tests", "generate", "publish",
     "migrate_designs", "publish_design", "rollback_design",
+    # 任务 9（P1-9 迁移向导）：迁移脚本写入走生命周期（A19 审计留痕；
+    # registry 体派发 → DefinitionStore.write_migration，definitions/ 唯一写者）
+    "write_migration",
     # 产出（registry/gate/audit 体）
     "definition.changed", "gate.result", "audit.record",
 })

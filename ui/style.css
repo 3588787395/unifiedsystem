@@ -7164,6 +7164,147 @@ body.ds-lib-dragging {
   user-select: text;
 }
 
+/* ---- 任务 9（P1-9）迁移向导：宽体三栏对话框（#ds-mig-dialog，初始 hidden） ---- */
+.ds-dialog-wide { /* 三栏需要横向宽度（.ds-dialog 默认 520px 放不下三栏） */
+  width: min(1080px, 96vw);
+  max-height: 82vh;
+}
+
+.ds-mig-id {
+  color: #6f83a0;
+  font-weight: normal;
+}
+
+.ds-mig-ver {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.ds-mig-ver > label {
+  color: #8fa7bf;
+}
+
+.ds-mig-ro { /* from 版本只读（向导绑定现行记录版本） */
+  padding: 3px 8px;
+  border: 1px solid #1b2634;
+  border-radius: 4px;
+  background: #101a27;
+  color: #9fb8cf;
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.ds-mig-ver > input { /* to 目标版本（语义化） */
+  width: 170px;
+  flex: none;
+  padding: 4px 8px;
+  border: 1px solid #223044;
+  border-radius: 4px;
+  background: #0d1622;
+  color: #cfe0f2;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+}
+
+.ds-mig-ver > input:focus {
+  outline: none;
+  border-color: #2e6f8e;
+}
+
+.ds-mig-arrow {
+  color: #6f83a0;
+}
+
+.ds-mig-cols { /* 三栏：旧 schema → 迁移脚本 → 新 schema（MF-11） */
+  display: grid;
+  grid-template-columns: 1fr 1.1fr 1fr;
+  gap: 8px;
+}
+
+.ds-mig-col {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ds-mig-col > label,
+.ds-mig-snaprow > label {
+  color: #8fa7bf;
+  font-size: 11px;
+}
+
+.ds-mig-cols textarea {
+  min-height: 170px;
+}
+
+.ds-mig-snaprow {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ds-mig-snap { /* 快照样本（回放用）：三栏下方窄条 */
+  min-height: 52px;
+  max-height: 110px;
+  resize: vertical;
+}
+
+.ds-mig-err { /* 实时校验错误行（非法 schema 立即标红 doc D :133；空=隐藏） */
+  overflow: hidden;
+  color: #e06a6a;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-mig-err:empty {
+  display: none;
+}
+
+.ds-mig-cols textarea.ds-mig-bad, /* 非法 JSON/版本标红（实时校验） */
+.ds-mig-snap.ds-mig-bad,
+.ds-mig-ver > input.ds-mig-bad {
+  border-color: #a03040;
+  background: #180d12;
+}
+
+.ds-mig-result { /* 回放结果区：通过/幂等/前后对照（等宽深底，超长滚动） */
+  min-height: 64px;
+  max-height: 24vh;
+  margin: 0;
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid #1b2634;
+  border-radius: 4px;
+  background: #0d1622;
+  color: #8fa7bf;
+  font-family: ui-monospace, Consolas, "Courier New", monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre;
+  word-break: normal;
+  user-select: text;
+}
+
+/* 记录模式横幅「迁移向导」入口按钮（三页常显；绑 DS_INSP.record 才可开） */
+.ds-insp-recbar-mig {
+  padding: 2px 8px;
+  border: 1px solid #223044;
+  border-radius: 4px;
+  background: #101a27;
+  color: #9fb8cf;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.ds-insp-recbar-mig:hover {
+  border-color: #2e6f8e;
+  color: #cfe0f2;
+}
+
 
 
 

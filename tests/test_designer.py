@@ -3434,13 +3434,13 @@ class Task12AnchorTests(unittest.TestCase):
     def test_dialog_esc_and_bindings(self):
         ops = self._ui("ops.js")
         # 对话框 Esc 链序：先于命令面板 Esc（两者都开时对话框优先；随后才轮到面板/清选链）
-        # （v6.0 H11：三对话框合一链——YAML/发布/生成一并收敛关闭）
+        # （v6.0 H11：四对话框（任务 9 迁移向导加入 Esc 链）合一链——YAML/发布/生成/迁移一并收敛关闭）
         self.assertIn(
-            'if ((DS_YAML.open || DS_PUB.open || DS_GEN.open) && key === "Escape")',
+            'if ((DS_YAML.open || DS_PUB.open || DS_GEN.open || DS_MIG.open) && key === "Escape")',
             ops,
         )
         self.assertLess(
-            ops.index('if ((DS_YAML.open || DS_PUB.open || DS_GEN.open) && key === "Escape")'),
+            ops.index('if ((DS_YAML.open || DS_PUB.open || DS_GEN.open || DS_MIG.open) && key === "Escape")'),
             ops.index('if (DS_PALETTE.open && key === "Escape")'),
         )
         # 对话框容器键处理（输入框聚焦路径）：容器 Esc 关闭＋事件委托（点击关闭/导出/导入/发布/回滚/刷新/生成/下载）

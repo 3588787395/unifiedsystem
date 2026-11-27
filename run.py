@@ -81,6 +81,7 @@ from config.graph import (
     dsl_to_dict,
 )
 from config.linter import lint_graph
+from config.migration import migration_trial  # 任务 9（P1-9）：迁移回放试算（纯函数零落盘）
 from config.patterns import pattern_summary
 from config.ports import formula_registry_view, graph_port_view
 from config.slots import six_slot_view
@@ -161,6 +162,10 @@ LIFECYCLE_ACTIONS = (
     "migrate_designs",
     "publish_design",
     "rollback_design",
+    # 任务 9（P1-9 迁移向导）：迁移脚本写入（registry 体派发 →
+    # DefinitionStore.write_migration；回放试算走 /api/designer/migration-trial
+    # 纯试算不落盘，fn_expr_trial 先例）
+    "write_migration",
 )
 LIFECYCLE_MAX_ROUNDS = 64  # 单次排空上限（防御级联失控；正常一轮即完）
 # 任务 5（P0-1 平台即统一体）：设计器六体排空上限（事件链 user.input→designer
@@ -3583,6 +3588,13 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             payload = self._read_json()
             self._json(200, fn_expr_trial(
                 payload.get("expr"), payload.get("state"), payload.get("events")))
+        elif path == "/api/designer/migration-trial" and method == "POST":
+            # 任务 9（P1-9 迁移向导）：迁移回放试算——steps×快照重放，实测两次
+            # 应用比对验幂等（A19 可回放可测试）；纯试算不落盘（fn-expr 先例，
+            # 迁移脚本落盘走 /api/definitions/{id}/migrations → sys.lifecycle）。
+            payload = self._read_json()
+            self._json(200, migration_trial(
+                payload.get("steps"), payload.get("snapshot")))
         elif path == "/api/designer/yaml" and method == "POST":
             # 自由设计工作台（任务 4）：DSL↔YAML 双向（direction=to_yaml/from_yaml；参数缺失/方向非法 400）
             payload = self._read_json()
@@ -3760,6 +3772,9 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
         POST   /{id}/generate   {targets}           → generate（→Generated＋锁产物）
         POST   /{id}/publish    {version, releaseMeta} → publish（四门禁→Published）
         POST   /{id}/restore    {expectedVersion}   → restore_definition（←Archived）
+        POST   /{id}/migrations {from, to, steps}   → write_migration（任务 9
+                                                     P1-9：迁移脚本落盘走
+                                                     sys.lifecycle 管线，A19 审计）
         """
         system = self.system
         parts = [part for part in path.split("/") if part]
@@ -3846,6 +3861,20 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                 {
                     "id": def_id,
                     "expectedVersion": payload.get("expectedVersion"),
+                },
+                operator=operator,
+            )
+        elif action == "migrations":
+            # 任务 9（P1-9 迁移向导）：迁移脚本写入——传输别名等价
+            # kind=write_migration（sys.lifecycle → registry 体 →
+            # DefinitionStore.write_migration；from/to/steps 经管线校验＋审计）
+            status, body = system.definition_http(
+                "write_migration",
+                {
+                    "id": def_id,
+                    "from": str(payload.get("from") or ""),
+                    "to": str(payload.get("to") or ""),
+                    "steps": payload.get("steps"),
                 },
                 operator=operator,
             )

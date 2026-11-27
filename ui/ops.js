@@ -4329,14 +4329,15 @@
       dsPaletteToggle();
       return;
     }
-    if ((DS_YAML.open || DS_PUB.open || DS_GEN.open) && key === "Escape") { // 对话框 Esc 优先关闭
+    if ((DS_YAML.open || DS_PUB.open || DS_GEN.open || DS_MIG.open) && key === "Escape") { // 对话框 Esc 优先关闭
       // （链序先于面板 Esc 与既有清选/收菜单链；对话框内输入框聚焦路径由各自容器键处理拦截，
-      // 本分支承接画布/顶栏焦点路径；三对话框不同时开，一并收敛关闭）
+      // 本分支承接画布/顶栏焦点路径；四对话框不同时开，一并收敛关闭；任务 9 增迁移向导）
       event.preventDefault();
       event.stopImmediatePropagation();
       dsYamlClose();
       dsPubClose();
       dsGenClose();
+      dsMigClose();
       return;
     }
     if (DS_PALETTE.open && key === "Escape") { // 任务 10d：面板打开时 Esc 优先关面板
@@ -6949,6 +6950,8 @@
   function dsInspRecBarHtml(rec) {
     let html = '<div class="ds-insp-recbar"><b>定义记录</b> ' + esc(rec.id) +
       ' <em class="ds-insp-badge">' + esc(rec.status) + "</em> rev " + num(rec.rev, 0) +
+      ' <button type="button" class="ds-insp-recbar-mig" data-ds-insp-btn="mig-open"' +
+      ' title="迁移向导（任务 9）：三栏 旧 schema → 迁移脚本 → 新 schema；回放测试用快照重放验证迁移幂等；迁移脚本经生命周期管线落库">迁移向导</button>' +
       ' <button type="button" class="ds-insp-recbar-x" data-ds-insp-btn="rec-close"' +
       ' title="关闭记录模式，回到画布检查">✕</button></div>';
     if (DS_INSP.recErr) html += '<div class="ds-insp-err">' + esc(DS_INSP.recErr) + "</div>";
@@ -7605,6 +7608,10 @@
       const act = String(btn.dataset.dsInspBtn);
       if (act === "rec-close") { // 任务 8（P1-8）：记录模式横幅 ✕ 关闭（回画布检查）
         dsInspRecClose();
+        return;
+      }
+      if (act === "mig-open") { // 任务 9（P1-9）：记录横幅「迁移向导」开三栏向导（绑 DS_INSP.record，无画布 DSL 依赖）
+        dsMigOpen();
         return;
       }
       if (act === "fn-try") { // 任务 8（P1-8）：fn.expr 试跑（记录/画布同入口；不依赖画布选中）
@@ -9155,6 +9162,271 @@
     dsGenMsg("已下载 " + a.download + "（sha256 " + String(art.sha256 || "").slice(0, 16) + "）");
   }
 
+  /* ---------- 任务 9（P1-9）迁移向导：三栏 旧 schema → 迁移脚本 → 新 schema（MF-11）
+       ＋ 回放测试（POST /api/designer/migration-trial 快照重放实测两次应用验幂等，A19；
+       纯试算不落盘，fn-expr 先例）＋ 应用迁移（迁移脚本走 POST /api/definitions/{id}/
+       migrations 生命周期管线落库＋A19 审计；PATCH 推进记录 version/state.schema）。
+       入口＝记录模式横幅「迁移向导」（绑 DS_INSP.record 真实定义记录：version/
+       state.schema/state.sample 预填——编辑真实记录非装饰）；非法 JSON/版本实时标红
+       （doc D :133），Esc 链序同生成对话框 ---------- */
+
+  const DS_MIG = { open: false, busy: false };
+
+  // 三 JSON 框 kind → 元素 id（steps 脚本 / schema 新 schema / snap 快照样本）
+  const DS_MIG_FIELDS = { steps: "ds-mig-steps", schema: "ds-mig-new", snap: "ds-mig-snap" };
+
+  function dsMigMsg(text) {
+    dsStatusText("ds-mig-msg", text);
+  }
+
+  function dsMigErrSpan(kind) {
+    return document.querySelector('#ds-mig-dialog [data-ds-mig-err="' + kind + '"]');
+  }
+
+  // state.schema 规范化：缺省→null；字符串→JSON.parse（失败原样文本）；对象→原样
+  function dsMigSchemaValue(state) {
+    const raw = state ? state.schema : null;
+    if (raw === null || raw === undefined || raw === "") return null;
+    if (typeof raw === "string") {
+      try {
+        return JSON.parse(raw);
+      } catch (err) {
+        return raw; // 非 JSON 自由文本：原样展示（validate_body_definition 允许）
+      }
+    }
+    return raw;
+  }
+
+  function dsMigPretty(value) {
+    try {
+      return JSON.stringify(value, null, 2);
+    } catch (err) {
+      return String(value);
+    }
+  }
+
+  // 目标版本建议：现行 X.Y.Z → (X+1).0.0（破坏性变更升主版本口径，doc A11）
+  function dsMigSuggestTo(version) {
+    const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(String(version || "").trim());
+    return m ? (Number(m[1]) + 1) + ".0.0" : "";
+  }
+
+  // 实时校验（doc D :133 非法立即标红）：data-ds-mig-json 三框 JSON.parse 失败→
+  // .ds-mig-bad＋错误行；#ds-mig-to 非空且非语义化（^\d+.\d+.\d+$）→标红（空＝未填不标）
+  function dsMigCheckField(el) {
+    if (!el) return;
+    const kind = String(el.dataset.dsMigJson || "");
+    if (kind) {
+      let errText = "";
+      try {
+        JSON.parse(String(el.value || ""));
+      } catch (err) {
+        errText = "JSON 语法错误：" + String(err.message || err);
+      }
+      el.classList.toggle("ds-mig-bad", Boolean(errText));
+      const span = dsMigErrSpan(kind);
+      if (span) span.textContent = errText;
+      return;
+    }
+    if (el.id === "ds-mig-to") {
+      const value = String(el.value || "").trim();
+      const bad = Boolean(value) && !/^\d+\.\d+\.\d+$/.test(value);
+      el.classList.toggle("ds-mig-bad", bad);
+      const span = dsMigErrSpan("to");
+      if (span) span.textContent = bad ? "版本须语义化 X.Y.Z（数字.数字.数字）" : "";
+    }
+  }
+
+  // 读取并校验一框 → {ok, value}（非法→红标补标后 ok:false——粘贴/程序填值未经
+  // input 事件的兜底）
+  function dsMigReadJson(kind) {
+    const el = document.getElementById(DS_MIG_FIELDS[kind] || "");
+    if (!el) return { ok: false, value: null };
+    dsMigCheckField(el);
+    try {
+      return { ok: true, value: JSON.parse(String(el.value || "")) };
+    } catch (err) {
+      return { ok: false, value: null };
+    }
+  }
+
+  function dsMigClearMarks() {
+    ["steps", "schema", "snap", "to"].forEach(function (kind) {
+      const span = dsMigErrSpan(kind);
+      if (span) span.textContent = "";
+    });
+    ["ds-mig-steps", "ds-mig-new", "ds-mig-snap", "ds-mig-to"].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove("ds-mig-bad");
+    });
+    dsMigMsg("");
+  }
+
+  // 开向导：预填现行记录（from=version；旧 schema=state.schema 只读；新 schema＝
+  // 旧 schema 起编；steps 空；快照样本=state.sample 缺省 {}；to=升主版本建议）
+  function dsMigOpen() {
+    const rec = DS_INSP.record;
+    if (!rec) {
+      designMsg("迁移向导需先打开定义记录（库面板点定义行进入记录模式）");
+      return;
+    }
+    const box = document.getElementById("ds-mig-dialog");
+    if (!box) return;
+    const defn = rec.definition || {};
+    const state = (defn.state && typeof defn.state === "object" &&
+      !Array.isArray(defn.state)) ? defn.state : {};
+    const schemaText = dsMigPretty(dsMigSchemaValue(state));
+    const set = function (id, text) {
+      const el = document.getElementById(id);
+      if (el) el.value = text;
+    };
+    const text = function (id, value) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    };
+    text("ds-mig-id", rec.id);
+    text("ds-mig-from", rec.version || "—");
+    set("ds-mig-old", schemaText);
+    set("ds-mig-steps", "[]");
+    set("ds-mig-new", schemaText);
+    set("ds-mig-snap", dsMigPretty(state.sample !== undefined ? state.sample : {}));
+    set("ds-mig-to", dsMigSuggestTo(rec.version));
+    const resultEl = document.getElementById("ds-mig-result");
+    if (resultEl) {
+      resultEl.textContent =
+        "尚未回放：编写迁移脚本后点「回放测试」（快照重放验证迁移幂等）";
+    }
+    dsMigClearMarks();
+    DS_MIG.open = true;
+    box.classList.remove("hidden");
+    const stepsEl = document.getElementById("ds-mig-steps");
+    if (stepsEl) stepsEl.focus();
+  }
+
+  function dsMigClose() {
+    DS_MIG.open = false;
+    DS_MIG.busy = false;
+    const box = document.getElementById("ds-mig-dialog");
+    if (box) box.classList.add("hidden");
+  }
+
+  // 回放测试：POST /api/designer/migration-trial {steps, snapshot}——快照重放实测
+  // 两次应用比对验幂等（服务端 config/migration.migration_trial 纯试算，不落盘）；
+  // 结果区渲染 通过/幂等/前后对照（失败含 validation/apply 阶段与步序，如实回显）
+  async function dsMigReplay() {
+    if (DS_MIG.busy) return;
+    const steps = dsMigReadJson("steps");
+    const snap = dsMigReadJson("snap");
+    if (!steps.ok) { dsMigMsg("迁移脚本 JSON 非法，先修正红标"); return; }
+    if (!snap.ok) { dsMigMsg("快照样本 JSON 非法，先修正红标"); return; }
+    DS_MIG.busy = true;
+    dsMigMsg("回放中…");
+    try {
+      const res = await postJSON("/api/designer/migration-trial", {
+        steps: steps.value,
+        snapshot: snap.value,
+      });
+      const resultEl = document.getElementById("ds-mig-result");
+      if (!res || res.ok !== true) {
+        const stage = res && res.stage ? "（" + res.stage + " 阶段）" : "";
+        const step = (res && typeof res.step === "number") ? "步骤 " + res.step + "：" : "";
+        if (resultEl) {
+          resultEl.textContent = "回放失败" + stage + "：" + step +
+            String((res && res.error) || "未知错误");
+        }
+        dsMigMsg("回放失败（详见结果区）");
+        return;
+      }
+      if (resultEl) {
+        resultEl.textContent =
+          "回放通过 · " + (res.idempotent ? "幂等 ✓（两次应用结果一致）"
+            : "⚠ 幂等失败（两次应用结果不一致）") + "\n" +
+          "步数 " + res.steps + " · 变更字段 " + JSON.stringify(res.changed || []) + "\n" +
+          "── 前后对照 ──\n" +
+          "前（快照）：\n" + dsMigPretty(res.before) + "\n" +
+          "后（第一轮应用）：\n" + dsMigPretty(res.after) + "\n" +
+          "第二轮应用：\n" + dsMigPretty(res.after_twice);
+      }
+      dsMigMsg(res.idempotent ? "回放通过：迁移幂等" : "⚠ 幂等失败：请检查迁移脚本");
+    } catch (err) {
+      dsMigMsg("回放请求失败：" + String(err.message || err));
+    } finally {
+      DS_MIG.busy = false;
+    }
+  }
+
+  // 应用迁移（两步非原子，申报）：①迁移脚本走生命周期管线落库（from 绑现行记录
+  // 版本，防漂移脚本）；②PATCH 记录 version=to/state.schema=新 schema（乐观锁）。
+  // 正序失败残留＝孤儿脚本（无害：has_migration 按 to 后缀查询，重试覆盖写）；
+  // 反序失败残留＝记录已推进而迁移脚本缺（门禁②可拒发布）——重于前者，故正序。
+  async function dsMigApply() {
+    if (DS_MIG.busy) return;
+    const rec = DS_INSP.record;
+    if (!rec) { dsMigMsg("记录已关闭，请重新打开定义记录"); return; }
+    const steps = dsMigReadJson("steps");
+    const schema = dsMigReadJson("schema");
+    if (!steps.ok) { dsMigMsg("迁移脚本 JSON 非法，先修正红标"); return; }
+    if (!schema.ok) { dsMigMsg("新 schema JSON 非法，先修正红标"); return; }
+    const toEl = document.getElementById("ds-mig-to");
+    dsMigCheckField(toEl);
+    const to = String((toEl && toEl.value) || "").trim();
+    if (!to) {
+      dsMigMsg("目标版本未填（语义化 X.Y.Z；升主版本建议 " + dsMigSuggestTo(rec.version) + "）");
+      return;
+    }
+    if (to === rec.version) { dsMigMsg("目标版本与现行版本相同：" + to); return; }
+    if (!window.confirm("将写入迁移脚本 " + rec.version + " → " + to +
+      "（生命周期管线落库＋审计）并把记录推进到新版本/新 schema？")) return;
+    DS_MIG.busy = true;
+    dsMigMsg("应用中（写入迁移脚本…）");
+    try {
+      // ① 迁移脚本落库：POST /api/definitions/{id}/migrations ≡ kind=write_migration
+      await postJSON("/api/definitions/" + encodeURIComponent(rec.id) + "/migrations", {
+        from: rec.version,
+        to: to,
+        steps: steps.value,
+        operator: "inspector",
+      });
+      // ② 记录推进：state 顶层键整键覆盖前现行合并（保留 sample 等兄弟键），
+      //    schema 置为新 schema（registry update_definition 顶层键替换语义）
+      const defn = rec.definition || {};
+      const state = (defn.state && typeof defn.state === "object" &&
+        !Array.isArray(defn.state)) ? defn.state : {};
+      const newState = {};
+      Object.keys(state).forEach(function (key) { newState[key] = state[key]; });
+      newState.schema = schema.value;
+      dsMigMsg("迁移脚本已落库，推进记录版本…");
+      const res = await fetch("/api/definitions/" + encodeURIComponent(rec.id), {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          patch: { version: to, state: newState },
+          expectedVersion: rec.rev,
+          operator: "inspector",
+        }),
+      });
+      const data = await res.json().catch(function () { return null; });
+      if (res.status === 200 && data && data.ok) {
+        dsMigClose();
+        await dsInspOpenRecord(rec.id, true); // 重同步记录（新 rev/新版本）
+        dsLibDefsRefresh();
+        designMsg("已应用迁移 " + rec.version + " → " + to + "（迁移脚本＋新 schema 已落库）");
+        return;
+      }
+      if (res.status === 409) { // 乐观锁冲突：重同步最新记录，向导保留供重试
+        dsMigMsg("版本冲突（他端已并发修改）——已重同步记录，请基于新版本重试（迁移脚本已落库，重试覆盖写）");
+        await dsInspOpenRecord(rec.id, true);
+        return;
+      }
+      dsMigMsg("记录推进失败：" + String((data && data.error) || ("HTTP " + res.status)) +
+        "（迁移脚本已落库，可重试）");
+    } catch (err) {
+      dsMigMsg("应用迁移失败：" + String(err.message || err));
+    } finally {
+      DS_MIG.busy = false;
+    }
+  }
+
   // 两对话框事件绑定（幂等）：关闭/导出/导入/发布/回滚/刷新＋容器 Esc（输入框聚焦路径；
   // 画布/顶栏焦点路径走模块 keydown 的对话框 Esc 分支，链序先于命令面板 Esc）
   const DS_DIALOGS = { bound: false };
@@ -9164,6 +9436,7 @@
     const yamlBox = document.getElementById("ds-yaml-dialog");
     const pubBox = document.getElementById("ds-pub-dialog");
     const genBox = document.getElementById("ds-gen-dialog");
+    const migBox = document.getElementById("ds-mig-dialog");
     if (!yamlBox || !pubBox) return;
     DS_DIALOGS.bound = true;
     yamlBox.addEventListener("click", function (event) {
@@ -9222,6 +9495,28 @@
         event.preventDefault();
         event.stopPropagation();
         dsGenClose();
+      });
+    }
+    if (migBox) { // 任务 9（P1-9）：迁移向导（关闭/回放/应用＋容器 Esc＋实时标红）
+      migBox.addEventListener("click", function (event) {
+        if (event.target.closest("[data-ds-mig-close]")) {
+          dsMigClose();
+          return;
+        }
+        const act = event.target.closest("[data-ds-mig-act]");
+        if (!act) return;
+        const mode = String(act.dataset.dsMigAct || "");
+        if (mode === "replay") dsMigReplay();
+        else if (mode === "apply") dsMigApply();
+      });
+      migBox.addEventListener("input", function (event) { // 实时校验（doc D :133 非法立即标红）
+        dsMigCheckField(event.target);
+      });
+      migBox.addEventListener("keydown", function (event) { // 文本域/输入框聚焦路径 Esc 关对话框
+        if (event.key !== "Escape") return;
+        event.preventDefault();
+        event.stopPropagation();
+        dsMigClose();
       });
     }
   }
