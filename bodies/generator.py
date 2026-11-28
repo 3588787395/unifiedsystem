@@ -9,8 +9,9 @@
 §6.4:253-257。未知目标/坏定义按异常计入 failed 并产出 artifact.error
 （不吞错、不崩引擎）。
 
-System._mount 的平台装配（任务 12.7）负责把本体挂入引擎并注册流契约；
-本模块只定义体——不进 TYPE_FACTORIES、不改动装配白名单。
+System._mount 的平台装配（任务 12.7：体 id=generator）负责把本体挂入引擎
+并注册流契约；DSL 工厂（config/graph.py _factory_generator）同构装配。
+本模块只定义体——平台流契约/白名单归装配侧。
 """
 
 from __future__ import annotations
@@ -35,9 +36,10 @@ class GeneratorBody(Body):
     sys.artifacts[artifact.generated, artifact.error]。
     """
 
-    def __init__(self, control_stream=GENERATOR_CONTROL_STREAM, produce=GENERATOR_STREAM):
+    def __init__(self, control_stream=GENERATOR_CONTROL_STREAM, produce=GENERATOR_STREAM,
+                 body_id=GENERATOR_BODY_ID):
         super().__init__(
-            id=GENERATOR_BODY_ID,
+            id=str(body_id),
             subscribe=[str(control_stream)],
             produce=[str(produce)],
             state={"generated": 0, "failed": 0},
@@ -45,6 +47,7 @@ class GeneratorBody(Body):
             label="生成器体（生成角色）",
         )
         self.role = "生成角色"
+        self.dsl_role = "生成角色"  # 任务 12.7（③a）：DSL role 字面值（doc C §9:343）
         self.modules = {"subscribe": True, "produce": True, "snapshot": True}
 
     def _generate(self, state, events):
@@ -63,7 +66,7 @@ class GeneratorBody(Body):
                     new_event(
                         "Evt",
                         ARTIFACT_ERROR_KIND,
-                        event.subject or GENERATOR_BODY_ID,
+                        event.subject or self.id,
                         {
                             "target": target,
                             "error": "生成请求缺少定义（payload.definition 必须是 JSON 对象）",
@@ -84,7 +87,7 @@ class GeneratorBody(Body):
                     new_event(
                         "Evt",
                         ARTIFACT_ERROR_KIND,
-                        event.subject or GENERATOR_BODY_ID,
+                        event.subject or self.id,
                         {"target": target, "error": str(exc), "request_id": event.id},
                         {"source": "generator"},
                         ts=event.ts,

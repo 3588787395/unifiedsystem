@@ -1831,6 +1831,8 @@
     if (dsGenBtn) dsGenBtn.addEventListener("click", dsGenOpen);
     dsBindDialogs(); // 任务 12：YAML/发布两对话框事件绑定（幂等：关闭/导出/导入/发布/回滚/刷新＋容器 Esc）
     dsBindBottom(); // 任务 11a：底部面板事件委托绑定（幂等：问题定位/试算/重新编译/六表折叠/历史回填）
+    dsAiBind(); // 任务 12（P1-12 AI 面板）：绑定（幂等——chips 委托/表单/折叠/建议卡片采纳拒绝详情）
+    dsAiLoad(); // 任务 12（12.1）：白名单枚举（GET /api/ai/tools；count 恒 11＋调用计数）
 
     const doImport = document.getElementById("btn-do-import");
     if (doImport) doImport.addEventListener("click", async function () {
@@ -10245,6 +10247,357 @@
       dsReviewMsg("审查失败：" + String((err && err.message) || err) + "（指派须填对象）");
     } finally {
       DS_REVIEW.busy = false;
+    }
+  }
+
+  /* ---------- 任务 12（P1-12 AI 面板，doc D §3.14:213-223 / H17:306）：DS_AI——
+       左栏常驻可折叠（折叠仅收窄；面板常驻不卸载）。诚实口径：本系统无 LLM——
+       无自由文本自然语言输入框（不伪造理解；面板为确定性结构化工具面，任务报告
+       披露）。白名单 11 工具（doc C §7.1:267-278；GET /api/ai/tools 枚举＋调用
+       计数）chips＋下拉同源；工具参数模板预填（表单驱动）；运行＝POST
+       /api/ai/tools/{name}（raw fetch——404/409/400 错误体如实呈现：白名单外
+       名字 404＝五禁①无第 12 工具）。提案回执 → 建议卡片浮层（#ds-ai-suggest：
+       理由 rationale/影响范围 definitionDiff 摘要/风险标记；一键采纳/拒绝/
+       查看详情）：采纳＝人经 PATCH /api/definitions/{id}（adopt.body——
+       expectedVersion=baseRev 乐观锁 §7.3③；operator=ai_gateway 审计留痕
+       §7.3⑨）→成功后审查视图联动 dsReviewOpen（人只审 diff 与结果）；
+       拒绝＝弃案（清卡零写）。 ---------- */
+
+  const DS_AI = { bound: false, busy: false, tools: [], view: null, proposal: null, folded: false };
+
+  // 十一工具参数模板（选中即预填；键名与 doc C §7.1:267-278 签名逐字一致）
+  const DS_AI_TEMPLATES = {
+    readDefinition: { id: "" },
+    searchDefinitions: { query: "" },
+    proposeDefinition: { action: "update", id: "", patch: {}, rationale: "理由（必填，随提案留痕）" },
+    validateDefinition: { id: "" },
+    testDefinition: { id: "", suites: null },
+    generatePreview: { id: "", targets: [] },
+    diffDefinitions: { a: "", b: "" },
+    explainProblem: { problemId: "" },
+    suggestFix: { problemId: "" },
+    createTestCase: { id: "", case: { name: "", input: {}, expected: {} } },
+    proposeMigration: { id: "", from: "", to: "" },
+  };
+
+  function dsAiMsg(text) {
+    const span = document.getElementById("ds-ai-msg");
+    if (span) span.textContent = String(text || "");
+  }
+
+  // 白名单枚举（GET /api/ai/tools：count 恒 11＋调用计数）——chips/下拉/计数同源
+  async function dsAiLoad() {
+    let view;
+    try {
+      view = await getJSON("/api/ai/tools");
+    } catch (err) {
+      dsAiMsg("白名单拉取失败：" + String((err && err.message) || err));
+      return;
+    }
+    DS_AI.view = view;
+    DS_AI.tools = Array.isArray(view.tools) ? view.tools.map(String) : [];
+    const countEl = document.getElementById("ds-ai-count");
+    if (countEl) {
+      countEl.textContent = num(view.count, 0) + " 工具 · 调用 " +
+        num(view.calls && view.calls.tool_calls, 0) + " · 提案 " +
+        num(view.calls && view.calls.proposals, 0);
+    }
+    const chips = document.getElementById("ds-ai-tools");
+    if (chips) {
+      chips.innerHTML = DS_AI.tools.map(function (tool) {
+        return '<button type="button" class="ds-ai-chip" data-ds-ai-tool="' + esc(tool) +
+          '" title="选中工具并预填参数模板（doc C §7.1 白名单）">' + esc(tool) + "</button>";
+      }).join("");
+    }
+    const sel = document.getElementById("ds-ai-tool");
+    if (sel) {
+      const keep = String(sel.value || "");
+      sel.innerHTML = DS_AI.tools.map(function (tool) {
+        return '<option value="' + esc(tool) + '">' + esc(tool) + "</option>";
+      }).join("");
+      if (DS_AI.tools.indexOf(keep) >= 0) sel.value = keep;
+      dsAiSyncTemplate();
+    }
+  }
+
+  // 工具切换 → 参数模板预填（结构化表单口径；白名单签名逐字）
+  function dsAiSyncTemplate() {
+    const sel = document.getElementById("ds-ai-tool");
+    const box = document.getElementById("ds-ai-payload");
+    if (!sel || !box) return;
+    const chips = document.getElementById("ds-ai-tools");
+    if (chips) {
+      Array.prototype.forEach.call(chips.children, function (chip) {
+        chip.classList.toggle("on", chip.getAttribute("data-ds-ai-tool") === sel.value);
+      });
+    }
+    const template = DS_AI_TEMPLATES[sel.value];
+    if (template === undefined) return;
+    box.value = JSON.stringify(template, null, 2);
+    dsAiMsg("");
+  }
+
+  // 运行工具：POST /api/ai/tools/{name}（白名单外名字后端 404——前端不拦截，
+  // 错误体如实呈现；调用计数随之刷新）
+  async function dsAiRun() {
+    if (DS_AI.busy) return;
+    const sel = document.getElementById("ds-ai-tool");
+    const box = document.getElementById("ds-ai-payload");
+    const name = String((sel && sel.value) || "");
+    if (!name) { dsAiMsg("先选择工具"); return; }
+    let payload = {};
+    const raw = String((box && box.value) || "").trim();
+    if (raw) {
+      try {
+        payload = JSON.parse(raw);
+      } catch (err) {
+        dsAiMsg("参数不是合法 JSON：" + String((err && err.message) || err));
+        return;
+      }
+      if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+        dsAiMsg("参数必须是 JSON 对象 {}");
+        return;
+      }
+    }
+    DS_AI.busy = true;
+    dsAiMsg("运行中…（" + name + "）");
+    try {
+      const res = await fetch("/api/ai/tools/" + encodeURIComponent(name), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ payload: payload, operator: "ai_gateway" }),
+      });
+      const data = await res.json().catch(function () { return null; });
+      if (res.status === 200 && data && data.ok) {
+        DS_AI.proposal = null;
+        dsAiRenderResult(data);
+        dsAiMsg("已回执（" + name + "）");
+        dsAiLoad(); // 调用计数刷新（chips 不重建选择）
+        return;
+      }
+      const message = String((data && data.error) || ("HTTP " + res.status));
+      dsAiMsg("工具失败：" + message +
+        (res.status === 404 ? "（白名单外即无第 12 工具——五禁①）" : ""));
+    } catch (err) {
+      dsAiMsg("请求失败：" + String((err && err.message) || err));
+    } finally {
+      DS_AI.busy = false;
+    }
+  }
+
+  // 工具回执渲染：proposeDefinition → 修改报告四项（§7.2:293）＋建议卡片浮层；
+  // 其余工具 → 结果 JSON 只读回显（结构化，非自由文本）
+  function dsAiRenderResult(data) {
+    const box = document.getElementById("ds-ai-report");
+    if (!box) return;
+    const result = (data && typeof data.result === "object" && data.result) ? data.result : {};
+    if (data.tool === "proposeDefinition") {
+      DS_AI.proposal = result;
+      box.innerHTML = dsAiReportHtml(result);
+      dsAiSuggestShow(result);
+      return;
+    }
+    DS_AI.proposal = null;
+    dsAiSuggestHide();
+    box.innerHTML = '<div class="ds-ai-empty">回执（' + esc(String(data.tool || "")) +
+      "；operator " + esc(String(data.operator || "ai_gateway")) + "）：</div>" +
+      '<pre style="margin:4px 0 0;white-space:pre-wrap;">' +
+      esc(JSON.stringify(result, null, 2)) + "</pre>";
+  }
+
+  // 修改报告四项（doc C §7.2:293）：定义 diff＋生成 diff＋测试结果＋风险标记
+  function dsAiReportHtml(proposal) {
+    const report = (proposal && proposal.report && typeof proposal.report === "object") ? proposal.report : {};
+    const fields = Array.isArray(report.definitionDiff) ? report.definitionDiff : [];
+    const generation = Array.isArray(report.generationDiff) ? report.generationDiff : [];
+    const risks = Array.isArray(report.risks) ? report.risks : [];
+    const tests = (report.testResults && typeof report.testResults === "object") ? report.testResults : null;
+    const schemaErrors = Array.isArray(proposal.schemaErrors) ? proposal.schemaErrors : [];
+    let html = '<b>修改报告（doc C §7.2:293 四项）</b>' +
+      '<div class="ds-ai-row"><span>提案 ' + esc(String(proposal.action || "")) + " · " +
+      esc(String(proposal.id || "")) + " · baseRev " + num(proposal.baseRev, 0) +
+      " · applied " + esc(String(proposal.applied)) + "（不落盘）</span></div>";
+    html += '<div class="ds-ai-row"><b>① 定义 diff</b><span>（' + fields.length + " 项）</span></div>";
+    if (!fields.length) html += '<div class="ds-ai-empty">（无字段变更）</div>';
+    fields.forEach(function (item) {
+      const entry = (item && typeof item === "object") ? item : {};
+      html += '<div class="ds-ai-row"><span>' + esc(String(entry.kind || "")) + "</span><b>" +
+        esc(String(entry.field || "")) + "</b>" +
+        (entry.kind === "added" ? "" : '<span class="ds-ai-old">' + esc(JSON.stringify(entry.base)) + "</span>") +
+        (entry.kind === "removed" ? "" : '<span class="ds-ai-new">' + esc(JSON.stringify(entry.head)) + "</span>") +
+        "</div>";
+    });
+    html += '<div class="ds-ai-row"><b>② 生成 diff</b><span>（' + generation.length +
+      " 项，纯算零落盘）</span></div>";
+    if (!generation.length) {
+      html += '<div class="ds-ai-empty">（' + esc(String(proposal.generationNote || "无生成比对")) + "）</div>";
+    }
+    generation.forEach(function (item) {
+      const entry = (item && typeof item === "object") ? item : {};
+      const head = (entry.head && typeof entry.head === "object") ? entry.head : {};
+      html += '<div class="ds-ai-row"><b>' + esc(String(entry.target || entry.kind || "")) + "</b>" +
+        '<span class="ds-ai-new">sha256 ' + esc(String(head.sha256 || "").slice(0, 12)) + "…</span>" +
+        "<span>" + num(head.bytes, 0) + " B</span></div>";
+    });
+    html += '<div class="ds-ai-row"><b>③ 测试结果</b><span>（提案不重跑——§7.3⑥ 门禁仍走 testDefinition）</span></div>';
+    if (tests && typeof tests === "object" && (tests.counts || tests.suites)) {
+      const counts = (tests.counts && typeof tests.counts === "object") ? tests.counts : {};
+      html += '<div class="ds-ai-row"><b>' + (tests.passed ? "✓ 基线通过" : "✗ 基线存在失败") +
+        "</b><span>套件 " + num(counts.passed, 0) + "/" +
+        (num(counts.passed, 0) + num(counts.failed, 0)) + "</span></div>";
+    } else {
+      html += '<div class="ds-ai-empty">（尚无基线测试结果）</div>';
+    }
+    html += '<div class="ds-ai-row"><b>④ 风险标记</b><span>（' + risks.length + " 项，§7.3⑦）</span></div>";
+    if (!risks.length) html += '<div class="ds-ai-empty">（无风险标记——纯非破坏变更）</div>';
+    risks.forEach(function (risk) {
+      const entry = (risk && typeof risk === "object") ? risk : {};
+      html += '<div class="ds-ai-risk">⚠ ' + esc(String(entry.kind || entry.reason || "")) +
+        (entry.detail ? " · " + esc(String(entry.detail)) : "") + "</div>";
+    });
+    if (schemaErrors.length) {
+      html += '<div class="ds-ai-row"><b>schema 预检</b><span>（' + schemaErrors.length + " 项未过，采纳前须修正）</span></div>";
+      schemaErrors.forEach(function (err) {
+        html += '<div class="ds-ai-risk">✗ ' + esc(String(err)) + "</div>";
+      });
+    }
+    return html;
+  }
+
+  // 建议卡片浮层（H17:306 画布浮层）：理由/影响范围/风险标记＋采纳/拒绝/查看详情
+  function dsAiSuggestShow(proposal) {
+    const card = document.getElementById("ds-ai-suggest");
+    if (!card) return;
+    const fields = (proposal.report && Array.isArray(proposal.report.definitionDiff))
+      ? proposal.report.definitionDiff : [];
+    const risks = (proposal.report && Array.isArray(proposal.report.risks))
+      ? proposal.report.risks : [];
+    const schemaErrors = Array.isArray(proposal.schemaErrors) ? proposal.schemaErrors : [];
+    let html = '<div class="ds-ai-sug-head">AI 建议：proposeDefinition ' +
+      esc(String(proposal.action || "")) + " · " + esc(String(proposal.id || "")) + "</div>";
+    html += '<div class="ds-ai-sug-meta">baseRev ' + num(proposal.baseRev, 0) +
+      " · applied " + esc(String(proposal.applied)) + "（提案不落盘）</div>";
+    html += '<div class="ds-ai-sug-row"><b>理由：</b>' + esc(String(proposal.rationale || "")) + "</div>";
+    html += '<div class="ds-ai-sug-row"><b>影响范围：</b>定义 diff ' + fields.length + " 项</div>";
+    if (!risks.length) html += '<div class="ds-ai-sug-row">风险标记：无</div>';
+    risks.forEach(function (risk) {
+      const entry = (risk && typeof risk === "object") ? risk : {};
+      html += '<div class="ds-ai-sug-risk">⚠ ' + esc(String(entry.kind || entry.reason || "")) +
+        (entry.detail ? " · " + esc(String(entry.detail)) : "") + "</div>";
+    });
+    if (schemaErrors.length) {
+      html += '<div class="ds-ai-sug-risk">✗ schema 预检未过 ' + schemaErrors.length +
+        " 项（修正后方可采纳）</div>";
+    }
+    const adoptable = proposal.adopt && typeof proposal.adopt === "object" && !schemaErrors.length;
+    html += '<div class="ds-ai-sug-btns">' +
+      (adoptable
+        ? '<button type="button" class="ds-ai-sug-adopt" data-ds-ai-adopt="1" title="PATCH /api/definitions/{id}（expectedVersion=baseRev 乐观锁；operator=ai_gateway 审计留痕）→审查视图联动">采纳</button>'
+        : "") +
+      '<button type="button" class="ds-ai-sug-reject" data-ds-ai-reject="1">拒绝</button>' +
+      '<button type="button" class="ds-ai-sug-detail" data-ds-ai-detail="1" title="审查视图：人只审 diff 与结果（doc D §3.14 审查联动）">查看详情</button>' +
+      "</div>";
+    card.innerHTML = html;
+    card.classList.remove("hidden");
+  }
+
+  function dsAiSuggestHide() {
+    const card = document.getElementById("ds-ai-suggest");
+    if (card) {
+      card.classList.add("hidden");
+      card.innerHTML = "";
+    }
+  }
+
+  // 采纳：人经唯一写路径 PATCH /api/definitions/{id}（adopt.body；乐观锁＋审计
+  // operator=ai_gateway）→成功后审查视图联动（人只审 diff 与结果）；拒绝：弃案零写
+  async function dsAiAdopt() {
+    const proposal = DS_AI.proposal;
+    if (!proposal || !proposal.adopt || DS_AI.busy) return;
+    const adopt = proposal.adopt;
+    const id = String(proposal.id || "");
+    if (!id) return;
+    DS_AI.busy = true;
+    dsAiMsg("采纳提交中…（PATCH " + id + "）");
+    try {
+      const res = await fetch("/api/definitions/" + encodeURIComponent(id), {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(adopt.body),
+      });
+      const data = await res.json().catch(function () { return null; });
+      if (res.status === 200 && data && data.ok && data.record) {
+        dsAiMsg("已采纳：rev " + num(data.rev, 0) + "（operator=ai_gateway 审计留痕；批准≠发布）");
+        dsAiSuggestHide();
+        DS_AI.proposal = null;
+        dsLibDefsRefresh(); // 定义库索引失效重拉（rev 随采纳递增）
+        dsReviewOpen(); // 审查联动：人只审 diff 与结果（doc D §3.14）
+        return;
+      }
+      const message = String((data && data.error) || ("HTTP " + res.status));
+      dsAiMsg("采纳失败：" + message +
+        (res.status === 409 ? "（版本冲突：他端已并发修改，重跑提案取新 baseRev）" : ""));
+    } catch (err) {
+      dsAiMsg("请求失败：" + String((err && err.message) || err));
+    } finally {
+      DS_AI.busy = false;
+    }
+  }
+
+  function dsAiReject() {
+    if (!DS_AI.proposal) return;
+    DS_AI.proposal = null;
+    dsAiSuggestHide();
+    dsAiMsg("已拒绝（弃案零写——原记录不动）");
+  }
+
+  function dsAiDetail() {
+    const proposal = DS_AI.proposal;
+    dsReviewOpen(); // 审查视图（diff 三栏＋测试＋留痕）；有提案时先选同一定义
+    if (proposal && proposal.id && DS_REVIEW) {
+      DS_REVIEW.defId = String(proposal.id);
+      const sel = document.getElementById("ds-review-defs");
+      if (sel) sel.value = DS_REVIEW.defId;
+      dsReviewLoadDef();
+    }
+  }
+
+  // 折叠：.ds-main.ds-ai-folded（24px 竖轨；面板常驻不卸载，仅收窄——H22 口径）
+  function dsAiFold() {
+    DS_AI.folded = !DS_AI.folded;
+    const main = document.querySelector(".ds-main");
+    const btn = document.getElementById("ds-ai-fold");
+    if (main) main.classList.toggle("ds-ai-folded", DS_AI.folded);
+    if (btn) btn.textContent = DS_AI.folded ? "展开" : "折叠";
+  }
+
+  // 绑定（幂等）：chips 委托＋下拉/运行/折叠＋建议卡片采纳/拒绝/详情委托
+  function dsAiBind() {
+    if (DS_AI.bound) return;
+    DS_AI.bound = true;
+    const chips = document.getElementById("ds-ai-tools");
+    if (chips) {
+      chips.addEventListener("click", function (event) {
+        const chip = event.target.closest("[data-ds-ai-tool]");
+        if (!chip) return;
+        const sel = document.getElementById("ds-ai-tool");
+        if (sel) sel.value = String(chip.getAttribute("data-ds-ai-tool") || "");
+        dsAiSyncTemplate();
+      });
+    }
+    const sel = document.getElementById("ds-ai-tool");
+    if (sel) sel.addEventListener("change", dsAiSyncTemplate);
+    const run = document.getElementById("ds-ai-run");
+    if (run) run.addEventListener("click", dsAiRun);
+    const fold = document.getElementById("ds-ai-fold");
+    if (fold) fold.addEventListener("click", dsAiFold);
+    const card = document.getElementById("ds-ai-suggest");
+    if (card) {
+      card.addEventListener("click", function (event) {
+        if (event.target.closest("[data-ds-ai-adopt]")) dsAiAdopt();
+        else if (event.target.closest("[data-ds-ai-reject]")) dsAiReject();
+        else if (event.target.closest("[data-ds-ai-detail]")) dsAiDetail();
+      });
     }
   }
 

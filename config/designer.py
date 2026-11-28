@@ -1158,6 +1158,72 @@ TYPE_META = {
                  "（definition.changed）→维护定义索引镜像→index.updated 事件；"
                  "审查视图的定义列表数据面（零写；任务 12.7 ⑤ 端到端链终点体）。",
     },
+    # 任务 12（P1-12＋12.7 平台九体统一验收）：平台体五行＋回放体元数据——
+    # TYPE_FACTORIES 全类型口径补齐（set(TYPE_FACTORIES)==set(TYPE_META) 等式
+    # 测试口径）；平台单例体（id 固定等于 type），装配实例由 run.py _mount 驻留。
+    "registry": {
+        "label": "注册表",
+        "domain": "common",
+        "role": "operator",
+        "params": {},
+        "subscribe_hint": ["sys.lifecycle"],
+        "produce_hint": ["sys.lifecycle"],
+        "desc": "定义库注册表体（平台单例，注册角色）：生命周期请求→"
+                 "DefinitionStore 七函数→definition.changed 事件；definitions/ "
+                 "唯一写者（经注册体，旁路禁令）。",
+    },
+    "gate": {
+        "label": "发布门禁",
+        "domain": "common",
+        "role": "operator",
+        "params": {},
+        "subscribe_hint": ["sys.lifecycle"],
+        "produce_hint": ["sys.lifecycle"],
+        "desc": "发布门禁体（平台单例，控制角色）：publish 请求→四门禁裁定"
+                 "（schema/测试/风险迁移/回放）→gate.result 事件；批准≠发布。",
+    },
+    "audit": {
+        "label": "审计",
+        "domain": "common",
+        "role": "view",
+        "params": {},
+        "subscribe_hint": ["sys.lifecycle"],
+        "produce_hint": ["sys.lifecycle"],
+        "desc": "审计体（平台单例，视图角色，订阅所有变更事件）：生命周期事件"
+                 "→audit.jsonl 落盘（唯一写者）＋audit.record 事件＋状态尾部摘要。",
+    },
+    "generator": {
+        "label": "生成器",
+        "domain": "common",
+        "role": "operator",
+        "params": {},
+        "subscribe_hint": ["ctl"],
+        "produce_hint": ["sys.artifacts"],
+        "desc": "生成器体（平台单例，生成角色）：generate.request/definition."
+                 "changed→确定性产物生成（config.generate 同一管线）→"
+                 "artifact.generated/artifact.error 事件（含哈希）。",
+    },
+    "ai_gateway": {
+        "label": "AI 工具网关",
+        "domain": "common",
+        "role": "operator",
+        "params": {},
+        "subscribe_hint": ["sys.lifecycle"],
+        "produce_hint": [],
+        "desc": "AI 工具网关体（平台单例，控制角色，白名单工具）：doc C §7.1 "
+                 "十一工具白名单（readDefinition…proposeMigration）；全只读/"
+                 "提案，采纳走既有 PATCH 定义 API（operator=ai_gateway）。",
+    },
+    "replay": {
+        "label": "回放归档",
+        "domain": "common",
+        "role": "view",
+        "params": {},
+        "subscribe_hint": ["sys.metrics"],
+        "produce_hint": [],
+        "desc": "回放归档体（数据管线体，spec.md:120；另册注册非 doc C §9 九体"
+                 "表行）：只消费引擎级指标事件，按日归档精简帧遥测。",
+    },
 }
 
 # ---- 模板声明（demo/business/real/csv 四图） ----

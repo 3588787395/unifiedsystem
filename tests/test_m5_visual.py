@@ -784,7 +784,32 @@ class TestVisualizationContract(unittest.TestCase):
         self.assertNotIn("m.fills", ops)
 
     def test_frontend_file_and_line_baseline(self):
-        """前端固定 4 文件、总行数 ≤23289（任务 11 P1-11 审查＋diff＋审计＋协作 H19:308 上调 +985：
+        """前端固定 4 文件、总行数 ≤23976（任务 12 P1-12 AI 面板 H17:306 上调 +687：
+        左栏常驻可折叠 AI 面板 aside.ds-ai（doc D §3.14:213-223——诚实口径：本系统
+        无 LLM，无自由文本自然语言输入框；面板为确定性结构化工具面）——index.html
+        +29 净（AI 栏：头行/白名单计数 #ds-ai-count/折叠钮 #ds-ai-fold/确定性注记
+        /工具 chips 容器 #ds-ai-tools/工具下拉 #ds-ai-tool/参数 JSON #ds-ai-payload/
+        运行行 #ds-ai-run＋#ds-ai-msg/报告区 #ds-ai-report；画布建议卡片浮层
+        #ds-ai-suggest——H17:306 一键采纳/拒绝/查看详情）；DS_AI 状态块＋
+        DS_AI_TEMPLATES 十一工具参数模板（键名与 doc C §7.1:267-278 签名逐字
+        一致）＋dsAiLoad（GET /api/ai/tools 白名单枚举＋调用计数；chips/下拉/
+        计数同源）＋dsAiSyncTemplate（切换预填）＋dsAiRun（POST
+        /api/ai/tools/{name} raw fetch——404/409/400 错误体如实呈现：白名单外
+        名字 404＝五禁①无第 12 工具）＋dsAiRenderResult/dsAiReportHtml（修改
+        报告四项 doc C §7.2:293：定义 diff/生成 diff/测试结果/风险标记＋schema
+        预检行）＋dsAiSuggestShow/Hide（建议卡片：理由/影响范围/风险）＋
+        dsAiAdopt（采纳＝人经 PATCH /api/definitions/{id} adopt.body——
+        expectedVersion=baseRev 乐观锁 §7.3③；operator=ai_gateway 审计留痕
+        §7.3⑨；成功审查视图联动 dsReviewOpen＋定义库索引刷新）＋dsAiReject
+        （拒绝＝弃案清卡零写）＋dsAiDetail（查看详情＝审查视图）＋dsAiFold
+        （.ds-main.ds-ai-folded 24px 竖轨；面板常驻不卸载仅收窄）＋dsAiBind
+        幂等绑定＋bindButtons 尾 dsAiBind/dsAiLoad 接线——ops.js +353 净；
+        .ds-main 三栏→四栏（AI 面板 236px 常驻左栏/资源库 280px/画布 1fr/
+        检查器 320px；.ds-main.ds-ai-folded 折叠态 24px 竖轨——标题竖排/
+        body 隐藏）＋.ds-ai 家族（头行/计数/折叠钮/确定性注记/chips 圆角/
+        标签/表单/运行行/消息/报告区/空态/风险行）＋.ds-ai-suggest 画布浮层
+        家族（卡片/头/元行/行/风险/采纳拒绝详情三钮）——style.css +305 净；
+        更早涨幅：任务 11 P1-11 审查＋diff＋审计＋协作 H19:308 上调 +985：
         底部面板十→十五页签（+测试/定义diff/生成产物/审计/协作——doc D H19:308
         八类齐全：问题/测试/定义diff/生成产物/定时器堆/快照差异/审计/协作，
         标签逐字）——index.html +39 净（页签五钮＋审查视图对话框 #ds-review-dialog）；
@@ -1121,7 +1146,7 @@ class TestVisualizationContract(unittest.TestCase):
         self.assertEqual(["app.js", "index.html", "ops.js", "style.css"], files)
         total = sum(len(path.read_text(encoding="utf-8").splitlines())
                     for path in (ROOT / "ui").iterdir() if path.is_file())
-        self.assertLessEqual(total, 23289, total)
+        self.assertLessEqual(total, 23976, total)
 
     def test_port_markers_cover_15_6(self):
         """§15.6 端口可视化：顶入/底出标记、族形状、失败边红虚线 + 错误码、PortMap 面板。"""

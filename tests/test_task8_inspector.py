@@ -376,7 +376,11 @@ class InspectorDomTests(unittest.TestCase):
         self.assertEqual(1, self.ops.count('data-ds-insp-mod="'))
 
     def test_ops_record_patch_anchors(self):
-        self.assertEqual(2, self.ops.count('method: "PATCH"'), "记录模式统一提交＋任务 9 迁移推进（同 PATCH 通道）")
+        # 任务 12（P1-12 AI 面板）增第三处：采纳提案 PATCH /api/definitions/{id}
+        # （adopt.body；operator=ai_gateway 审计留痕）——与记录提交/迁移推进同
+        # PATCH 通道（定义写路径唯一）；锚点计数 1（任务 8）→2（任务 9）→3（任务 12）。
+        self.assertEqual(3, self.ops.count('method: "PATCH"'),
+                         "记录模式统一提交＋任务 9 迁移推进＋任务 12 AI 面板采纳（同 PATCH 通道）")
         self.assertEqual(4, self.ops.count('operator: "inspector"'), "新建定义＋记录提交＋任务 9 迁移提交/推进")
         self.assertEqual(3, self.ops.count("kind=patch_definition"), "传输别名注释×2＋横幅提示")
         self.assertEqual(1, self.ops.count("（记录 id 只读：定义库强约束不可改）"), "8.1 身份页 id 只读")
@@ -583,7 +587,24 @@ class Task8HeadlessTests(unittest.TestCase):
 
             # 画布右键 → 新建统一体 → 类型选择器 demo_mapper（不打开 DSL 文本框）
             canvas = page.locator("#designer .ds-canvas")
-            canvas.click(button="right", position={"x": 350, "y": 240})
+            # 右键落点＝小地图左上方空白区（按其实时矩形取点，不绑死布局）：
+            # 任务 12 四栏主区（AI 236px＋资源库 280px＋画布＋检查器 320px）后
+            # 1280 视口画布仅 ~444px 宽，旧常量 (350,240) 已落入右下角小地图
+            # （右 10/底 10/160×110）——空白菜单按设计排除 #ds-minimap（右键守卫），
+            # 不再弹出；改为避开小地图与左上工具组（.ds-tools ~170×34）取点。
+            point = page.evaluate(
+                """() => {
+                    const cv = document.querySelector('#designer .ds-canvas');
+                    const mini = document.getElementById('ds-minimap');
+                    const cr = cv.getBoundingClientRect();
+                    if (!mini) return {x: 60, y: Math.round(cr.height / 2)};
+                    const mr = mini.getBoundingClientRect();
+                    return {
+                        x: Math.max(60, Math.round(mr.left - cr.left) - 30),
+                        y: Math.max(60, Math.round(mr.top - cr.top) - 30),
+                    };
+                }""")
+            canvas.click(button="right", position=point)
             page.click('#ds-menu [data-ds-new="body"]')
             page.wait_for_selector('#ds-lib-menu [data-lib-menu-type="demo_mapper"]',
                                    timeout=15000)
@@ -600,8 +621,11 @@ class Task8HeadlessTests(unittest.TestCase):
                     return !!el && el.value.indexOf('"demo_mapper.1"') >= 0;
                 }""", timeout=20000)
 
-            # 选中体 → 函数页（8.2）：fn.ref=fixtures:fx1
-            page.click('.ds-card[data-id="demo_mapper.1"]')
+            # 选中体 → 函数页（8.2）：fn.ref=fixtures:fx1。选卡点取卡片左上角
+            # （＝右键建体落点＋(8,8)，该点已按小地图实时矩形避开遮挡）：任务 12
+            # 四栏后卡片自落点向右下延展，卡身中段可没入右下角小地图（z-index 20
+            # 居上截获指针），默认中心点点击会被拦，故显式指定角点
+            page.click('.ds-card[data-id="demo_mapper.1"]', position={"x": 8, "y": 8})
             page.click('[data-ds-insp="fn"]')
             page.wait_for_selector('select[data-ds-insp-fn="ref"]', timeout=15000)
             page.wait_for_function(

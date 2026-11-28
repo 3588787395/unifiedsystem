@@ -49,6 +49,8 @@ class AuditBody(Body):
             fn=self._apply,
             label="审计体",
         )
+        # 任务 12.7（③a）：DSL role 字面值（doc C §9:345「视图角色，订阅所有变更事件」）
+        self.dsl_role = "视图角色，订阅所有变更事件"
 
     # ---- 批处理（engine 契约：返回 (new_state, out_events)） ----
 

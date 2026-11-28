@@ -128,7 +128,7 @@
 - P1-9（Task 9）Schema 编辑器 + 迁移向导三栏 + 回放测试（快照重放验证迁移幂等）。
 - P1-10（Task 10）测试面板 8 层（doc C §5.1:192-201）；`results.json` 写回 RegistryBody（doc C §5.2:206）；TesterBody；**+ H10：测试失败详情四项（输入/期望/实际/diff，doc D H10:299）**（P7/R2-M7）。
 - P1-11（Task 11）审查+diff+审计+协作：DefinitionBrowserBody/AuditBody；风险标记/生成 diff（doc D H12:301）；审批四动作与指派（doc D §3.10）；**+ H19：底部面板 8 类（doc D H19:308）**（P7/R2-M7）。
-- P1-12（Task 12）AI 面板 + AiGatewayBody：11 工具白名单枚举（doc C §7.1:267-278）；修改报告四项+§7.3 五机制；**12.7 平台九体统一验收（P4'）**。
+- P1-12（Task 12）AI 面板 + AiGatewayBody：11 工具白名单枚举（doc C §7.1:267-278）＋§7.1:281-285 五禁负向边界断言（无第 12 工具、不写生成物、不改快照库、不绕校验发布、不碰引擎与注册表内部——仅经 API 面）；修改报告四项＋§7.3 九机制全数（doc C §7.3:301-309；读法 C——审核工程师 2026-11-28 书面裁定：「五」为计数笔误）；**12.7 平台九体统一验收（P4'）**。
 - P1-13（Task 13）草稿持久化：TimerEvent autosave 30s/autovalidate 2s（doc A §3.1:108-110；唯一堆 §9.12:306）；localStorage 仅额外保险。
 - P1-14（Task 14）CI+钩子+负例（doc C §7.4:315）。
 - P2-16（Task 15）表面入口兑现 + 删 `run.py:2348-2349` 注释谎言 + MF-22（面板哈希只取 `/api/generate` 响应；篡改末字节→比对变红）。

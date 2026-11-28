@@ -63,6 +63,7 @@ class GateBody(Body):
             fn=self._apply,
             label="发布门禁体",
         )
+        self.dsl_role = "控制角色"  # 任务 12.7（③a）：DSL role 字面值（doc C §9:344）
 
     # ---- 批处理（engine 契约：返回 (new_state, out_events)） ----
 

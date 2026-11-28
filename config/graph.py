@@ -231,8 +231,12 @@ DESIGNER_UI_KINDS = frozenset({
 # 装配侧内部指标流（任务 6 R1 单一数据通道）：遥测/回测/图视图输出全链路剔除，
 # 业务图无需声明即可由引擎发布引擎级 MetricEvent；任务 4 增补 sys.lifecycle
 # （内部平台流同口径：不出现在引擎级指标载荷 watermarks 行/回放帧流增量）；
-# 任务 5 增补 sys.designer.bus（同口径：设计器事件不出现在遥测/回放口径）。
-INTERNAL_STREAMS = frozenset({METRICS_STREAM, LIFECYCLE_STREAM, DESIGNER_BUS_STREAM})
+# 任务 5 增补 sys.designer.bus（同口径：设计器事件不出现在遥测/回放口径）；
+# 任务 12（P1-12＋12.7 平台九体）增补 sys.artifacts（同口径：装配侧注册的
+# 平台生成流——生成器体产出，不出现在遥测/回放口径，golden 基线不漂移）。
+INTERNAL_STREAMS = frozenset({
+    METRICS_STREAM, LIFECYCLE_STREAM, DESIGNER_BUS_STREAM, "sys.artifacts",
+})
 
 
 def _module_flag(name: str, body_id: str, raw) -> bool:
@@ -2768,6 +2772,81 @@ def _factory_definition_browser(node, ctx):
     return body
 
 
+# ---- 任务 12（P1-12 AI 面板＋12.7 平台九体统一验收）：平台体工厂六件
+# ---- （doc C §9:340-348 九体表 registry/gate/audit/generator/ai_gateway 五行
+# ---- ＋spec.md:120 回放体 replay；spec §3 九体表）。平台单例体口径同设计器
+# ---- 六体/测试器体/定义浏览器体：DSL 只能以规范化 id 声明；bodies.* 惰性导入
+# ---- （规避装配环）。装配侧由 run.py _mount 驻留（绑定定义库/审计路径）；
+# ---- DSL 声明同名体经 LIFECYCLE_INFRA_IDS 碰撞过滤让位；编译实例 store=None
+# ---- 为结构占位（十类注册/骨架/角色可见，行为在装配侧——五禁⑤仅经 API 面）。----
+
+
+def _factory_registry(node, ctx):
+    from bodies.registry import RegistryBody
+
+    _designer_singleton(node, "registry")
+    body = RegistryBody(None)
+    _apply_common(body, node, "registry")
+    body.dsl_role = "注册角色"
+    body.out_kinds = ["definition.changed"]
+    return body
+
+
+def _factory_gate(node, ctx):
+    from bodies.gate import GateBody
+
+    _designer_singleton(node, "gate")
+    body = GateBody(None)
+    _apply_common(body, node, "gate")
+    body.dsl_role = "控制角色"
+    body.out_kinds = ["gate.result"]
+    return body
+
+
+def _factory_audit(node, ctx):
+    from bodies.audit import AuditBody
+
+    _designer_singleton(node, "audit")
+    body = AuditBody("")
+    _apply_common(body, node, "audit")
+    body.dsl_role = "视图角色，订阅所有变更事件"
+    body.out_kinds = ["audit.record"]
+    return body
+
+
+def _factory_generator(node, ctx):
+    from bodies.generator import GeneratorBody
+
+    _designer_singleton(node, "generator")
+    body = GeneratorBody(body_id="generator")
+    _apply_common(body, node, "generator")
+    body.dsl_role = "生成角色"
+    body.out_kinds = ["artifact.generated", "artifact.error"]
+    return body
+
+
+def _factory_ai_gateway(node, ctx):
+    from bodies.ai_gateway import AiGatewayBody
+
+    _designer_singleton(node, "ai_gateway")
+    body = AiGatewayBody(None)
+    _apply_common(body, node, "ai_gateway")
+    body.dsl_role = "控制角色，白名单工具"
+    body.out_kinds = []
+    return body
+
+
+def _factory_replay(node, ctx):
+    from bodies.replay import ReplayBody
+
+    _designer_singleton(node, "replay")
+    body = ReplayBody()
+    _apply_common(body, node, "replay")
+    body.dsl_role = "数据管线体"  # spec.md:120（非 doc C §9 九体表行——报告披露）
+    body.out_kinds = []
+    return body
+
+
 def _factory_pool(node, ctx):
     params = node.get("params") or {}
     try:
@@ -2937,6 +3016,15 @@ TYPE_FACTORIES = {
     "tester": _factory_tester,
     # 任务 11（P1-11 审查+diff+审计+协作）：定义浏览器体（DSL 可编译；平台单例体）
     "definition_browser": _factory_definition_browser,
+    # 任务 12（P1-12＋12.7 平台九体统一验收）：平台体五行（doc C §9:340-348
+    # registry/gate/audit/generator/ai_gateway——DSL 可编译；平台单例体）＋
+    # 回放体（spec.md:120，另册注册——非 doc C §9 九体表行）
+    "registry": _factory_registry,
+    "gate": _factory_gate,
+    "audit": _factory_audit,
+    "generator": _factory_generator,
+    "ai_gateway": _factory_ai_gateway,
+    "replay": _factory_replay,
 }
 
 

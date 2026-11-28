@@ -4539,14 +4539,319 @@ body.ds-on #topbar {
   font-size: 11px;
 }
 
-/* 主区三栏：资源库 280px（任务 9：九区资源库扩栏） / 画布 1fr / 检查器 320px */
+/* 主区四栏（任务 12 P1-12：AI 面板常驻左栏插入——doc D §3.14/H17:306）：
+   AI 面板 236px / 资源库 280px（任务 9：九区资源库扩栏） / 画布 1fr / 检查器 320px；
+   折叠态（.ds-main.ds-ai-folded）AI 栏收窄为 24px 竖轨（面板常驻不卸载，仅收窄） */
 .ds-main {
   grid-area: main;
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr) 320px;
-  grid-template-areas: "lib canvas inspector";
+  grid-template-columns: 236px 280px minmax(0, 1fr) 320px;
+  grid-template-areas: "ai lib canvas inspector";
   min-height: 0;
 }
+
+.ds-main.ds-ai-folded {
+  grid-template-columns: 24px 280px minmax(0, 1fr) 320px;
+}
+
+/* 任务 12（P1-12 AI 面板，doc D §3.14:213-223）：左栏常驻栏——白名单工具 chips
+   ＋结构化表单（select/textarea）＋修改报告四项＋调用回执；与 .ds-lib/.ds-inspector
+   同色系（#0d1622 底/深蓝分隔） */
+.ds-ai {
+  grid-area: ai;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 8px 10px;
+  background: #0d1622;
+  border-right: 1px solid #1b2634;
+  overflow: auto;
+}
+
+.ds-ai-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.ds-ai-title {
+  color: #cfe0f2;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ds-ai-count {
+  color: #7f90a6;
+  font-size: 11px;
+  font-family: Consolas, monospace;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-ai-fold {
+  padding: 2px 8px;
+  color: #9fb3c8;
+  font-size: 11px;
+  border: 1px solid #26374d;
+  border-radius: 4px;
+  background: #101c2b;
+  cursor: pointer;
+}
+
+.ds-ai-fold:hover {
+  color: #e8f1ff;
+  border-color: #3a5273;
+}
+
+.ds-ai-note {
+  margin-bottom: 6px;
+  padding: 5px 7px;
+  color: #8a9cb1;
+  font-size: 11px;
+  line-height: 1.5;
+  border: 1px dashed #223044;
+  border-radius: 4px;
+  background: #0b131d;
+}
+
+.ds-ai-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.ds-ai-chip {
+  padding: 2px 7px;
+  color: #9fb3c8;
+  font-size: 11px;
+  font-family: Consolas, monospace;
+  border: 1px solid #26374d;
+  border-radius: 10px;
+  background: #101c2b;
+  cursor: pointer;
+}
+
+.ds-ai-chip:hover,
+.ds-ai-chip.on {
+  color: #e8f1ff;
+  border-color: #3a8fd8;
+  background: #12283c;
+}
+
+.ds-ai-lab {
+  display: block;
+  margin: 6px 0 3px;
+  color: #7f90a6;
+  font-size: 11px;
+}
+
+.ds-ai-tool,
+.ds-ai-payload {
+  width: 100%;
+  box-sizing: border-box;
+  color: #cfe0f2;
+  font-size: 11px;
+  font-family: Consolas, monospace;
+  border: 1px solid #26374d;
+  border-radius: 4px;
+  background: #0b131d;
+}
+
+.ds-ai-tool {
+  padding: 3px 5px;
+}
+
+.ds-ai-payload {
+  min-height: 96px;
+  max-height: 180px;
+  padding: 5px;
+  resize: vertical;
+  white-space: pre;
+  overflow: auto;
+}
+
+.ds-ai-runrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 8px;
+}
+
+.ds-ai-run {
+  padding: 3px 12px;
+  color: #e8f1ff;
+  font-size: 11px;
+  border: 1px solid #2f6fa8;
+  border-radius: 4px;
+  background: #16405f;
+  cursor: pointer;
+}
+
+.ds-ai-run:hover {
+  background: #1d547f;
+}
+
+.ds-ai-msg {
+  color: #d0aa5a;
+  font-size: 11px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-ai-report {
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.ds-ai-report .ds-ai-empty {
+  padding: 8px;
+  color: #6f7d8d;
+  border: 1px dashed #223044;
+  border-radius: 4px;
+  background: #0b131d;
+}
+
+.ds-ai-report b,
+.ds-ai-suggest b {
+  color: #cfe0f2;
+  font-weight: 600;
+}
+
+.ds-ai-report .ds-ai-row {
+  display: flex;
+  gap: 5px;
+  align-items: baseline;
+  padding: 2px 0;
+  color: #9fb3c8;
+  border-bottom: 1px solid #141f2e;
+}
+
+.ds-ai-report .ds-ai-old {
+  color: #b0685d;
+  text-decoration: line-through;
+}
+
+.ds-ai-report .ds-ai-new {
+  color: #6da87e;
+}
+
+.ds-ai-report .ds-ai-risk {
+  margin: 3px 0;
+  padding: 4px 6px;
+  color: #d0aa5a;
+  background: #1c1712;
+  border-left: 2px solid #8a6d3b;
+}
+
+/* 任务 12（P1-12 H17:306 画布浮层）：AI 建议卡片浮层——提案回执后右上角出现
+   （理由/影响范围/风险标记），一键采纳/拒绝/查看详情 */
+.ds-ai-suggest {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 30;
+  max-width: 300px;
+  padding: 10px 12px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #cfe0f2;
+  background: #101c2b;
+  border: 1px solid #2f6fa8;
+  border-radius: 6px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+}
+
+.ds-ai-suggest .ds-ai-sug-head {
+  margin-bottom: 4px;
+  color: #e8f1ff;
+  font-weight: 600;
+}
+
+.ds-ai-suggest .ds-ai-sug-meta {
+  margin-bottom: 6px;
+  color: #7f90a6;
+  font-family: Consolas, monospace;
+}
+
+.ds-ai-suggest .ds-ai-sug-row {
+  margin: 2px 0;
+  color: #9fb3c8;
+}
+
+.ds-ai-suggest .ds-ai-sug-risk {
+  margin: 3px 0;
+  padding: 3px 6px;
+  color: #d0aa5a;
+  background: #1c1712;
+  border-left: 2px solid #8a6d3b;
+}
+
+.ds-ai-suggest .ds-ai-sug-btns {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.ds-ai-suggest button {
+  padding: 3px 10px;
+  font-size: 11px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.ds-ai-suggest .ds-ai-sug-adopt {
+  color: #e8f1ff;
+  border: 1px solid #2f6fa8;
+  background: #16405f;
+}
+
+.ds-ai-suggest .ds-ai-sug-detail {
+  color: #9fb3c8;
+  border: 1px solid #26374d;
+  background: #101c2b;
+}
+
+.ds-ai-suggest .ds-ai-sug-reject {
+  color: #d0aa5a;
+  border: 1px solid #6d5b36;
+  background: #191410;
+}
+
+/* 折叠态：AI 栏 24px 竖轨（标题竖排；表单/报告/chips 隐藏——DOM 常驻仅视觉收起） */
+.ds-main.ds-ai-folded .ds-ai {
+  padding: 8px 4px;
+  overflow: hidden;
+}
+
+.ds-main.ds-ai-folded .ds-ai-head {
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ds-main.ds-ai-folded .ds-ai-title {
+  writing-mode: vertical-rl;
+  letter-spacing: 2px;
+}
+
+.ds-main.ds-ai-folded .ds-ai-count,
+.ds-main.ds-ai-folded .ds-ai-body {
+  display: none;
+}
+
+.ds-main.ds-ai-folded .ds-ai-fold {
+  padding: 2px 3px;
+  font-size: 10px;
+}
+
 
 .ds-lib,
 .ds-inspector {

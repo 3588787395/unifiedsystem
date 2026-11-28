@@ -307,6 +307,32 @@
       </div>
     </header>
     <div class="ds-main">
+      <!-- 任务 12（P1-12 AI 面板，doc D §3.14:213-223 / H17:306）：左栏常驻可折叠
+           （aside.ds-ai；折叠仅收窄，面板常驻不卸载）。诚实口径：本系统无 LLM——
+           无自由文本自然语言输入框（不伪造理解，任务报告披露）；面板为确定性
+           结构化工具面：白名单 11 工具（GET /api/ai/tools；doc C §7.1:267-278）
+           ＋修改报告四项（§7.2:293）＋建议卡片（采纳=人经 PATCH /api/definitions/{id}
+           （operator=ai_gateway 审计留痕）→审查视图联动；拒绝=弃案零写）。 -->
+      <aside class="ds-ai" id="ds-ai" aria-label="AI 协作面板">
+        <div class="ds-ai-head">
+          <b class="ds-ai-title">AI 面板</b>
+          <span id="ds-ai-count" class="ds-ai-count">—</span>
+          <button type="button" id="ds-ai-fold" class="ds-ai-fold" title="折叠/展开（H22 折叠口径；面板常驻不卸载，仅收窄为竖轨）">折叠</button>
+        </div>
+        <div id="ds-ai-body" class="ds-ai-body">
+          <div class="ds-ai-note">确定性工具面（无 LLM）：白名单 11 工具，只读/提案；采纳由人操作。</div>
+          <div id="ds-ai-tools" class="ds-ai-tools"></div>
+          <label class="ds-ai-lab" for="ds-ai-tool">工具</label>
+          <select id="ds-ai-tool" class="ds-ai-tool"></select>
+          <label class="ds-ai-lab" for="ds-ai-payload">参数（JSON 对象）</label>
+          <textarea id="ds-ai-payload" class="ds-ai-payload" spellcheck="false" aria-label="工具参数 JSON"></textarea>
+          <div class="ds-ai-runrow">
+            <button type="button" id="ds-ai-run" class="ds-ai-run" title="POST /api/ai/tools/{name}（白名单外名字后端 404——五禁①无第 12 工具）">运行工具</button>
+            <span id="ds-ai-msg" class="ds-ai-msg"></span>
+          </div>
+          <div id="ds-ai-report" class="ds-ai-report"></div>
+        </div>
+      </aside>
       <aside class="ds-lib">
         <div class="ds-pane-title">资源库</div>
         <!-- v2.0 任务 9：资源库搜索（过滤类型/标签/描述/角色；空串恢复全部） -->
@@ -381,6 +407,9 @@
         <svg class="ds-links" xmlns="http://www.w3.org/2000/svg"></svg>
         <!-- v2.0 任务 8：反馈环横幅——validate 检出非延迟环（N>0）显示；按钮取首个环首边插 delay 统一体并重接环内订阅 -->
         <div id="ds-fix-cycle" class="ds-fix-cycle hidden" role="alert"><b id="ds-cycle-n">检测到反馈环（0）</b><button type="button" id="ds-fix-cycle-btn" title="取首个非延迟环首边，插入 delay 统一体（订阅原流 → 产出 .delay 草稿流）并重接环内订阅">一键插入延迟统一体</button></div>
+        <!-- 任务 12（P1-12 H17:306 画布浮层）：AI 建议卡片浮层——提案工具回执后
+             出现（理由/影响范围/风险标记），一键采纳/拒绝/查看详情（审查联动）。 -->
+        <div id="ds-ai-suggest" class="ds-ai-suggest hidden" role="region" aria-label="AI 建议卡片"></div>
         <div class="ds-nodes"></div>
         <div class="ds-empty">空白无限画布：左键空白框选 · 滚轮缩放 · 空格/中键平移 · 拖标题条移卡 · 双击折叠/编辑 · 右键新建。</div>
         <!-- v2.0 任务 7：画布左上角网格/吸附开关组（状态存 design.view.grid / snap） -->

@@ -218,9 +218,11 @@ class BaselineOnTests(unittest.TestCase):
             # 快照部件为空（聚合态不落盘，随 sys.metrics 通道每帧重建），
             # 恒出现在恢复提示列表；业务体（src/sink）全开，不占提示条目
             # （replay 为数据管线体，数据域 id 无 sys. 前缀——spec.md:120）。
+            # 任务 12（P1-12 AI 面板）增补 ai_gateway：AI 工具网关体快照部件
+            # 同空投递（state 含墙钟 last_at，MonitorBody 先例），入提示列表。
             notices = restored["not_in_snapshot"]
             self.assertEqual(
-                {"sys.monitor", "replay"},
+                {"sys.monitor", "replay", "ai_gateway"},
                 {item["id"] for item in notices},
                 "全开图恢复提示仅剩基础设施体")
             for item in notices:

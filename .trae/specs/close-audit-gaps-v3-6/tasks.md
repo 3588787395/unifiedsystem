@@ -126,8 +126,8 @@
 - [x] 11.3 **H19**：底部面板 8 类（doc D H19:308）。
 
 ## Task 12｜P1-12 AI 面板 + AiGatewayBody
-- [ ] 12.1 11 工具白名单枚举（doc C §7.1:267-278）。12.2 修改报告四项 + doc C §7.3 五机制。
-- [ ] 12.7 **平台九体统一验收（P4'/R3-B3.3）**：`tests/test_platform_bodies.py` 五断言——①**十类注册**：九体类（doc C §9 平台组件）+ ReplayBody 全部在 `config/graph.py` `TYPE_FACTORIES` 注册（DSL 可编译）；②平台 DSL 编译后 `/api/graph` 含九 id（spec §3 表 id 列：`registry/validator/gate/audit/tester/generator/definition_browser/ai_gateway/problem_view`；`replay` 另注册）；③**③a** 九体 DSL `role` 字面值与 doc C §9:340-348 括号内原文逐字一致（九行可比；**只比角色文本，不比组件名**——doc C:346「问题面板」vs spec 表「问题视图」；role 字面值清单 = spec §3 表「DSL `role` 字面值」列，MF-R4-5）；**③b** 各体 `subscribe/produce` 与 spec §3 九体表自洽（doc C §9 无 subscribe/produce；`GateRequestEvent/GateResultEvent` 等标注"本规格定义"）；④六项骨架齐全（复用 tests/test_skeleton_fn.py 断言函数）；⑤端到端链 `DefinitionChanged→Registry→IndexUpdated→DefinitionBrowser`（state 计数断言）。`grep -rn "class X" bodies/` 降为辅助。
+- [x] 12.1 11 工具白名单枚举（doc C §7.1:267-278）＋§7.1:281-285 五禁负向边界断言（无第 12 工具、不写生成物、不改快照库、不绕校验发布、不碰引擎与注册表内部——仅经 API 面）。12.2 修改报告四项 + doc C §7.3 九机制全数（:301-309；读法 C 书面裁定——「五」为计数笔误）。
+- [x] 12.7 **平台九体统一验收（P4'/R3-B3.3）**：`tests/test_platform_bodies.py` 五断言——①**十类注册**：九体类（doc C §9 平台组件）+ ReplayBody 全部在 `config/graph.py` `TYPE_FACTORIES` 注册（DSL 可编译）；②平台 DSL 编译后 `/api/graph` 含九 id（spec §3 表 id 列：`registry/validator/gate/audit/tester/generator/definition_browser/ai_gateway/problem_view`；`replay` 另注册）；③**③a** 九体 DSL `role` 字面值与 doc C §9:340-348 括号内原文逐字一致（九行可比；**只比角色文本，不比组件名**——doc C:346「问题面板」vs spec 表「问题视图」；role 字面值清单 = spec §3 表「DSL `role` 字面值」列，MF-R4-5）；**③b** 各体 `subscribe/produce` 与 spec §3 九体表自洽（doc C §9 无 subscribe/produce；`GateRequestEvent/GateResultEvent` 等标注"本规格定义"）；④六项骨架齐全（复用 tests/test_skeleton_fn.py 断言函数）；⑤端到端链 `DefinitionChanged→Registry→IndexUpdated→DefinitionBrowser`（state 计数断言）。`grep -rn "class X" bodies/` 降为辅助。
 
 ## Task 13｜P1-13 草稿持久化（MF-7）
 - [ ] 13.1 TimerEvent autosave 30s / autovalidate 2s（doc A §3.1:108-110）；唯一堆（§9.12:306）。13.2 验收：断开后 ≤30s 自动落草稿；timer_log 出现 `designer.autosave` 且堆唯一；localStorage 仅额外保险。

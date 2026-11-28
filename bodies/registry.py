@@ -74,6 +74,7 @@ class RegistryBody(Body):
             fn=self._apply,
             label="定义注册体",
         )
+        self.dsl_role = "注册角色"  # 任务 12.7（③a）：DSL role 字面值（doc C §9:340）
 
     # ---- 批处理（engine 契约：返回 (new_state, out_events)） ----
 

@@ -22,6 +22,7 @@ from backtest.runner import (
     register_system_timers,
     run_backtest,
 )
+from bodies.ai_gateway import AiGatewayBody, UnknownAiToolError
 from bodies.audit import AuditBody
 from bodies.business import load_bar_file
 from bodies.definition_browser import DefinitionBrowserBody
@@ -34,6 +35,12 @@ from bodies.designer import (
     ValidatorBody,
 )
 from bodies.gate import GateBody
+from bodies.generator import (
+    ARTIFACT_ERROR_KIND,
+    ARTIFACT_KIND,
+    GENERATOR_STREAM,
+    GeneratorBody,
+)
 from bodies.monitor import MonitorBody
 from bodies.registry import RegistryBody
 from bodies.replay import ReplayBody
@@ -156,6 +163,11 @@ DECK_INFRA_IDS = frozenset(
         # 任务 11（P1-11 审查+diff+审计+协作）：定义浏览器体——平台基础设施
         # （doc C §9:347 视图角色；audit 后位视图链尾），不产生甲板卡片。
         "definition_browser",
+        # 任务 12（P1-12 AI 面板＋12.7 平台九体）：生成器体＋AI 工具网关体——
+        # 平台基础设施（doc C §9:343/348；spec §3 九体表 generator/ai_gateway），
+        # 不产生甲板卡片。
+        "generator",
+        "ai_gateway",
     }
 )
 SNAPSHOT_DIR = os.path.join(ROOT, "artifacts", "snapshots")
@@ -214,12 +226,25 @@ LIFECYCLE_INFRA_IDS = frozenset({
     # 任务 11（P1-11 审查+diff+审计+协作）：定义浏览器体（DSL 编译同名体让位
     # 装配体，bodies/definition_browser.py；doc C §9:347 视图角色）。
     "definition_browser",
+    # 任务 12（P1-12＋12.7 平台九体统一验收）：生成器体＋AI 工具网关体
+    # （DSL 编译同名体让位装配体，bodies/generator.py / bodies/ai_gateway.py；
+    # doc C §9:343/348；spec §3 九体表 generator/ai_gateway 行）。
+    "generator",
+    "ai_gateway",
 })
 # 任务 5（P0-1）：设计器六体 id 集——快照统一体集合口径过滤用（对称于
 # _lifecycle_body_ids 的 Task 4 先例：headless 生成模板不装配设计器六体且
 # restore 严格校验体集合相等；六体状态分片仍随 parts 惰性透传，模板对
 # parts 无体集校验）。
 DESIGNER_BODY_IDS = frozenset(DESIGNER_ROLES)
+# 任务 12（P1-12＋12.7 平台九体）：装配挂载的平台引擎体 id 集——快照统一体
+# 集合口径过滤用（generator：引擎驱动批处理体，订阅 ctl 非 sys.lifecycle
+# 排空链——/api/graph 九体在册，doc C §9:343）。排除口径对称于任务 4/5 先例：
+# headless 生成模板（任务 3 冻结）不装配该体且模板 restore 严格校验体集合
+# 相等；状态分片仍随 parts 惰性透传（模板与 System.restore_snapshots 对
+# parts 无体集校验，store digest 口径含分片——System↔headless 双向 digest
+# 一致，tests/test_interop_two_targets.py）。
+PLATFORM_MOUNT_BODY_IDS = frozenset({"generator"})
 # 任务 7（P1-7 顶栏/状态栏）：顶栏模式条七段（doc D :58 逐字——「模式：设计
 # 校验 测试 生成 审查 发布 观测」；顺序不得偏）。顶部模式切换即「工作阶段」
 # （doc D :78）——每段是阶段名而非工具按钮；ui/index.html .ds-phase 按钮标签
@@ -639,6 +664,19 @@ class System:
             semantics=SEM_SNAPSHOT,
             capacity=512,
         ))
+        # 任务 12（P1-12＋12.7 平台九体）：平台生成流 sys.artifacts——仅注册
+        # 总线，不进 compile_graph 产物（sys.lifecycle 同口径）；生成器体
+        # （装配实例 id=generator）产出 artifact.generated/artifact.error。
+        # 生成控制流 ctl 由 TimerControlBody 订阅契约保障必已注册（demo/
+        # business/real 图均声明；TimerControlBody 先例），不在此重复注册。
+        self.bus.add_stream(StreamSpec(
+            GENERATOR_STREAM,
+            schema={ARTIFACT_KIND, ARTIFACT_ERROR_KIND},
+            key="target",
+            buffer=BUFFER_BOUNDED,
+            semantics=SEM_SNAPSHOT,
+            capacity=256,
+        ))
         # 任务 4（4.4）：定义库三装配体——registry（definitions/ 唯一写者体）、
         # gate（发布四门禁体）、audit（audit.jsonl 唯一写者体）。构造零 I/O、
         # 初始状态恒零（快照确定性，tests/test_m6.py 恢复逐字节一致）。
@@ -658,17 +696,33 @@ class System:
         # 视图角色，订阅注册表事件）——纯事件镜像零 I/O 构造（bodies/
         # definition_browser.py）；初始状态恒零（快照确定性同先例）。
         self.definition_browser_body = DefinitionBrowserBody()
+        # 任务 12（P1-12 AI 面板＋12.7 平台九体）：生成器体（doc C §9:343；
+        # id=generator——spec §3 九体表；bodies/generator.py）。装配实例订阅
+        # ctl 产出 sys.artifacts（流契约上方注册）；kind 过滤仅响应
+        # generate.request/definition.changed（ctl 上 ctrl.* 定时命令不触发）。
+        # 定义驱动的生成另有 lifecycle generate 动作（DefinitionStore.
+        # generate_artifacts）——两路并存不冲突；构造零 I/O、状态恒零起步。
+        self.generator_body = GeneratorBody(body_id="generator")
+        # 任务 12（P1-12 AI 面板）：AI 工具网关体（doc C §9:348 十一工具
+        # 白名单；bodies/ai_gateway.py）。装配实例绑定定义库（白名单工具只读
+        # 侧），订阅 sys.lifecycle 仅计数（排空链第六体，_drain_lifecycle）；
+        # 写路径唯一——采纳走既有 PATCH /api/definitions/{id}
+        # （operator=ai_gateway），网关自身零写（五禁 ②③）。
+        self.ai_gateway_body = AiGatewayBody(self.definition_store)
         # 任务 4（4.4）：生命周期装配体 id 集——快照统一体集合口径过滤用
         # （persist/restore 对账，见 persist_snapshots/restore_snapshots）。
         # 任务 10 增补测试器体（registry→tester→gate→audit 生命周期链）；
         # 任务 11 增补定义浏览器体（audit 后位视图链尾——11.1 /api/graph 含
-        # definition_browser，checklist 11.1）。
+        # definition_browser，checklist 11.1）；任务 12 增补 AI 工具网关体
+        # （lifecycle 排空链第六体——状态含墙钟 last_at，快照分片空投递
+        # ＋集合口径双保险同 MonitorBody 先例）。
         self._lifecycle_body_ids = frozenset(
             body.id
             for body in (
                 self.registry_body, self.tester_body,
                 self.gate_body, self.audit_body,
                 self.definition_browser_body,
+                self.ai_gateway_body,
             )
         )
         # 任务 5（P0-1 平台即统一体）：设计器六体驻留装配——设计器自身也长在
@@ -739,6 +793,11 @@ class System:
             # （视图链尾：definition.changed 镜像→index.updated；checklist 11.1
             # /api/graph bodies 含 definition_browser；不进甲板卡片）。
             self.definition_browser_body,
+            # 任务 12（P1-12＋12.7 平台九体）：生成器体＋AI 工具网关体——
+            # definition_browser 后位（九体齐装：/api/graph 含 generator/
+            # ai_gateway，12.7 ②；不进甲板卡片）。
+            self.generator_body,
+            self.ai_gateway_body,
         ] + self._designer_bodies
         # 6.9②：metrics_stream 按「装配体是否订阅 sys.metrics」计算——MonitorBody/
         # ReplayBody 恒订阅，System 装配恒得 "sys.metrics"；裸引擎装配（未挂聚合体）
@@ -1183,6 +1242,26 @@ class System:
             results = self._drain_lifecycle()
             return self._lifecycle_response(request, results)
 
+    def ai_tool(self, name, payload=None, operator="ai_gateway") -> dict:
+        """AI 工具唯一入口（任务 12.1：白名单十一工具，doc C §7.1:267-278）。
+
+        与 lifecycle_action 同构持 self.lock——网关体调用计数（tool_calls/
+        proposals/last_tool/last_at）与泵帧互斥；工具实现全部只读或提案
+        （五禁②③④：不写生成物、不写定义库、不绕校验发布），写路径唯一：
+        提案采纳由人经 PATCH /api/definitions/{id}（RegistryBody.
+        update_definition，operator=ai_gateway 审计留痕）。白名单外工具名
+        UnknownAiToolError（HTTP 层 404，五禁①——无第 12 工具）；payload
+        非 None/JSON 对象 ValueError（HTTP 层 400）。
+        """
+        body = getattr(self, "ai_gateway_body", None)
+        if body is None:
+            raise RuntimeError("AI 工具网关未装配（ai_gateway_body 缺失）")
+        name = str(name or "")
+        if payload is not None and not isinstance(payload, dict):
+            raise ValueError("AI 工具 payload 必须是 JSON 对象或 null")
+        with self.lock:
+            return body.call_tool(name, dict(payload or {}), operator=operator)
+
     def _drain_lifecycle(self) -> list:
         """同步排空 sys.lifecycle：registry→tester→gate→audit→浏览器批处理＋结果事件回投。
 
@@ -1193,6 +1272,8 @@ class System:
         返回本次排空产出的结果事件（definition.changed/gate.result，供
         _lifecycle_response 提取应答）。任务 11 增补定义浏览器体于链尾：
         definition.changed → 镜像 → index.updated（audit 后位；12.7⑤ 链）。
+        任务 12（P1-12）增补 AI 工具网关体于链尾（第六体：仅计数承接
+        sys.lifecycle 事件——received 槽；零产出，不影响请求-结果关联）。
         """
         queue = self.bus.stream(LIFECYCLE_STREAM)
         schema = queue.spec.schema
@@ -1205,6 +1286,7 @@ class System:
                 self.registry_body, self.tester_body,
                 self.gate_body, self.audit_body,
                 self.definition_browser_body,
+                self.ai_gateway_body,
             ):
                 new_state, out_events = body.fn(body.state, batch)
                 body.state = new_state
@@ -1265,6 +1347,67 @@ class System:
             str(response.get("error_kind") or "error"), 400
         )
         return (status, response)
+
+    # ---- 任务 12（P1-12 AI 面板）：AI 工具面只读出口与 HTTP 映射（12.1/12.2） ----
+
+    def ai_gateway_view(self) -> dict:
+        """AI 面板白名单视图（GET /api/ai/tools；doc C §7.1:267-278 / doc D §3.14）。
+
+        网关体只读投影：tools_view（count 恒 11——白名单枚举序/角色字面值）
+        ＋调用计数（tool_calls/proposals/last_tool——体状态镜像，只读）。
+        """
+        body = getattr(self, "ai_gateway_body", None)
+        if body is None:
+            raise RuntimeError("AI 工具网关未装配（ai_gateway_body 缺失）")
+        view = body.tools_view()
+        view["calls"] = {
+            "tool_calls": int(body.state.get("tool_calls") or 0),
+            "proposals": int(body.state.get("proposals") or 0),
+            "last_tool": str(body.state.get("last_tool") or ""),
+        }
+        return view
+
+    def ai_tool_http(self, name, payload=None, operator="ai_gateway") -> tuple:
+        """AI 工具 HTTP 层应答（状态码映射，任务 12.1）。
+
+        白名单外工具名 404（UnknownAiToolError，五禁①——无第 12 工具）；
+        域错沿用生命周期映射口径（任务 4.3）：DefinitionNotFound 404、
+        DefinitionConflict/TransitionError 409（乐观锁/状态守卫）、
+        DefinitionValidationError 400、其余 ValueError（payload 非法）400。
+        """
+        try:
+            response = self.ai_tool(name, payload, operator=operator)
+        except UnknownAiToolError as exc:
+            return (
+                404,
+                {"ok": False, "tool": str(name), "error": str(exc),
+                 "error_kind": "not_found"},
+            )
+        except DefinitionNotFound as exc:
+            return (
+                404,
+                {"ok": False, "tool": str(name), "error": str(exc),
+                 "error_kind": "not_found"},
+            )
+        except (DefinitionConflict, TransitionError) as exc:
+            return (
+                409,
+                {"ok": False, "tool": str(name), "error": str(exc),
+                 "error_kind": "conflict"},
+            )
+        except DefinitionValidationError as exc:
+            return (
+                400,
+                {"ok": False, "tool": str(name), "error": str(exc),
+                 "error_kind": "validation"},
+            )
+        except ValueError as exc:
+            return (
+                400,
+                {"ok": False, "tool": str(name), "error": str(exc),
+                 "error_kind": "validation"},
+            )
+        return (200, response)
 
     def bootstrap_lifecycle(self, legacy_dir=None, operator="system") -> dict:
         """服务器启动生命周期引导（任务 4.6）：旧 artifacts/designs/*.json 迁入定义库。
@@ -2373,11 +2516,14 @@ class System:
                 # 生命周期体/设计器六体且 restore 严格校验体集合相等；三体持久层
                 # 在 definitions//audit.jsonl、六体草稿在后端 designer.state，
                 # 状态分片仍随 parts 惰性透传（模板对 parts 无体集校验）。
+                # 任务 12（P1-12＋12.7）：装配挂载的平台引擎体（generator）同
+                # 口径排除——模板体集不含；分片仍随 parts 透传（digest 含分片）。
                 "bodies": sorted(
                     body_id
                     for body_id in self.engine.body_table
                     if body_id not in self._lifecycle_body_ids
                     and body_id not in DESIGNER_BODY_IDS
+                    and body_id not in PLATFORM_MOUNT_BODY_IDS
                 ),
                 "parts": [
                     {"body_id": r["body_id"], "bytes": r["bytes"]} for r in records
@@ -2415,11 +2561,14 @@ class System:
             # 任务 4（4.4）＋任务 5（P0-1）：对账口径与 persist_snapshots 对称——
             # 生命周期三装配体与设计器六体不进统一体集合比较（headless 模板体集
             # 可互通；状态分片走 parts 回填）。
+            # 任务 12（P1-12＋12.7）：装配挂载的平台引擎体（generator）同口径
+            # 排除（PLATFORM_MOUNT_BODY_IDS——与 persist 对称）。
             bodies_now = sorted(
                 body_id
                 for body_id in self.engine.body_table
                 if body_id not in self._lifecycle_body_ids
                 and body_id not in DESIGNER_BODY_IDS
+                and body_id not in PLATFORM_MOUNT_BODY_IDS
             )
             bodies_saved = sorted(meta.get("bodies") or [])
             if bodies_now != bodies_saved:
@@ -3404,6 +3553,24 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
         elif path.startswith("/api/definitions/"):
             # /api/definitions/{id}[/{validate|test|generate|publish|restore}]（任务 4.5）
             self._definitions_api(method, path)
+        elif path == "/api/ai/tools" and method == "GET":
+            # 任务 12（12.1 工具面）：AI 白名单枚举（十一工具；count 恒 11，
+            # doc C §7.1:267-278）＋网关调用计数（只读投影）。
+            self._json(200, system.ai_gateway_view())
+        elif path.startswith("/api/ai/tools/") and method == "POST":
+            # 任务 12（12.1/12.2 工具面）：白名单工具调用（结构化表单→JSON
+            # payload；只读/提案四类）。写路径唯一——提案采纳走既有
+            # PATCH /api/definitions/{id}（operator=ai_gateway 审计留痕）。
+            name = path[len("/api/ai/tools/"):]
+            payload = self._read_json()
+            status, body = system.ai_tool_http(
+                name,
+                payload.get("payload") if isinstance(payload, dict) else None,
+                operator=str(
+                    (payload or {}).get("operator") or "ai_gateway"
+                ),
+            )
+            self._json(status, body)
         elif path == "/api/designer/event" and method == "POST":
             # 任务 4.5＋任务 5（P0-1）统一入口分类：生命周期 kind →
             # definition_http（sys.lifecycle 链，任务 4 行为不变）；UI 编辑 kind

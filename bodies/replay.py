@@ -50,6 +50,9 @@ class ReplayBody(Body):
         # 归档是可再生缓存（由指标流重建）：不参与引擎快照（M5 同机制），
         # 恢复后保持现值；进程重启后按新流重建。
         self.snapshot_parts = lambda state: {}
+        # 任务 12.7（③a）：DSL role 字面值（spec.md:120 数据管线体——非 doc C
+        # §9 九体表行，回放另册注册，报告披露口径）
+        self.dsl_role = "数据管线体"
 
     def _apply(self, state, events):
         new_state = dict(state)
