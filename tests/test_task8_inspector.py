@@ -271,11 +271,14 @@ class PatchEnvelopeEquivalenceTests(_ApiCase):
         self.assertEqual({"ref": "fixtures:fx2"}, record["definition"]["fn"])
 
         # 两条入口同一 kind 审计留痕：每变更 Cmd+definition.changed 各一条
+        # （任务 11 P1-11 定义浏览器体上线后，每次 ok 变更加一条视图角色
+        # index.updated 镜像事件且同样进审计——总数 6→9，等价性结论不变）
         kinds = self.audit_kinds()
-        self.assertEqual(6, len(kinds), kinds)
+        self.assertEqual(9, len(kinds), kinds)
         self.assertEqual(1, kinds.count("create_definition"))
         self.assertEqual(2, kinds.count("patch_definition"), "两种入口同 kind 审计")
         self.assertEqual(3, kinds.count("definition.changed"), "注册表结果事件各一条")
+        self.assertEqual(3, kinds.count("index.updated"), "定义浏览器镜像事件各一条（任务 11）")
 
     def test_patch_fn_envelope_stale_expected_version_409(self):
         self._create_alpha()

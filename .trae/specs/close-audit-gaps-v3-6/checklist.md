@@ -75,8 +75,8 @@
 - [x] 10.4 H10：失败详情四项——DOM/JSON 断言含 输入/期望/实际/diff 四字段（doc D H10:299）。
 
 ## Task 11｜审查 + 审计 + 协作
-- [ ] 11.1 `$ curl -s http://127.0.0.1:8801/api/graph | python -c "import json,sys; g=json.load(sys.stdin); ids=[x.get('id','') for x in g['bodies']]; print([i for i in ids if i in ('definition_browser','audit')])"` → 含 `definition_browser/audit` 两 id（R3-B4.4）。
-- [ ] 11.3 H19：底部面板 8 类——DOM 断言 8 个页签/类目（doc D H19:308）。
+- [x] 11.1 `$ curl -s http://127.0.0.1:8801/api/graph | python -c "import json,sys; g=json.load(sys.stdin); ids=[x.get('id','') for x in g['bodies']]; print([i for i in ids if i in ('definition_browser','audit')])"` → 含 `definition_browser/audit` 两 id（R3-B4.4）。
+- [x] 11.3 H19：底部面板 8 类——DOM 断言 8 个页签/类目（doc D H19:308）。
 
 ## Task 12｜AI 面板 + 九体统一验收
 - [ ] 12.1 `$ python -m unittest tests.test_ai_gateway -v` → 11 工具白名单断言全绿。

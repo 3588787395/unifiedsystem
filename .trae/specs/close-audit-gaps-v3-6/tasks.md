@@ -121,9 +121,9 @@
 - [x] 10.4 **H10**：测试失败详情四项（输入/期望/实际/diff，doc D H10:299）。
 
 ## Task 11｜P1-11 审查 + diff + 审计 + 协作（+H19）
-- [ ] 11.1 DefinitionBrowserBody（订阅注册表事件）+ AuditBody 落地（audit.jsonl）。
-- [ ] 11.2 风险标记/生成 diff（doc D H12:301）；审批四动作与指派（doc D §3.10）。
-- [ ] 11.3 **H19**：底部面板 8 类（doc D H19:308）。
+- [x] 11.1 DefinitionBrowserBody（订阅注册表事件）+ AuditBody 落地（audit.jsonl）。
+- [x] 11.2 风险标记/生成 diff（doc D H12:301）；审批四动作与指派（doc D §3.10）。
+- [x] 11.3 **H19**：底部面板 8 类（doc D H19:308）。
 
 ## Task 12｜P1-12 AI 面板 + AiGatewayBody
 - [ ] 12.1 11 工具白名单枚举（doc C §7.1:267-278）。12.2 修改报告四项 + doc C §7.3 五机制。

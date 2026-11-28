@@ -198,6 +198,10 @@ LIFECYCLE_KINDS = frozenset({
     "test.result",
     # 产出（registry/gate/audit 体）
     "definition.changed", "gate.result", "audit.record",
+    # 任务 11（P1-11 审查+diff+审计+协作）：定义浏览器体产出——索引更新事件
+    # （视图角色订阅注册表事件后的镜像广播；任务 12.7 ⑤ 端到端链
+    # DefinitionChanged→Registry→IndexUpdated→DefinitionBrowser 的中继事件）
+    "index.updated",
 })
 # 任务 5（P0-1 平台即统一体）：设计器六体内部流——设计器自身也长在统一体
 # 树上（bodies/designer.py 六体：input_source/designer/validator/compiler/
@@ -2746,6 +2750,24 @@ def _factory_tester(node, ctx):
     return body
 
 
+# ---- 任务 11（P1-11 审查+diff+审计+协作）：定义浏览器体工厂（doc C §9:347
+# ---- 平台体；spec 九体表 definition_browser 行）。平台单例体口径同测试器体：
+# ---- DSL 只能以规范化 id=definition_browser 声明；bodies.definition_browser
+# ---- 惰性导入（规避装配环）。装配侧定义浏览器由 run.py _mount 驻留（audit 后
+# ---- 位）；纯事件镜像无 store 注入面——DSL 工厂实例与装配实例行为一致。----
+
+
+def _factory_definition_browser(node, ctx):
+    from bodies.definition_browser import DefinitionBrowserBody
+
+    _designer_singleton(node, "definition_browser")
+    body = DefinitionBrowserBody()
+    _apply_common(body, node, "definition_browser")
+    body.dsl_role = "视图角色"
+    body.out_kinds = ["index.updated"]
+    return body
+
+
 def _factory_pool(node, ctx):
     params = node.get("params") or {}
     try:
@@ -2913,6 +2935,8 @@ TYPE_FACTORIES = {
     "problem_view": _factory_problem_view,
     # 任务 10（P1-10 测试面板）：测试器体（DSL 可编译；平台单例体）
     "tester": _factory_tester,
+    # 任务 11（P1-11 审查+diff+审计+协作）：定义浏览器体（DSL 可编译；平台单例体）
+    "definition_browser": _factory_definition_browser,
 }
 
 

@@ -24,6 +24,7 @@ from backtest.runner import (
 )
 from bodies.audit import AuditBody
 from bodies.business import load_bar_file
+from bodies.definition_browser import DefinitionBrowserBody
 from bodies.designer import (
     CompilerBody,
     DesignerBody,
@@ -152,6 +153,9 @@ DECK_INFRA_IDS = frozenset(
         # 任务 10（P1-10 测试面板）：测试器体——平台基础设施（doc C §5.3；
         # registry→tester→gate→audit 生命周期链），不产生甲板卡片。
         "tester",
+        # 任务 11（P1-11 审查+diff+审计+协作）：定义浏览器体——平台基础设施
+        # （doc C §9:347 视图角色；audit 后位视图链尾），不产生甲板卡片。
+        "definition_browser",
     }
 )
 SNAPSHOT_DIR = os.path.join(ROOT, "artifacts", "snapshots")
@@ -174,6 +178,9 @@ LIFECYCLE_ACTIONS = (
     # DefinitionStore.write_migration；回放试算走 /api/designer/migration-trial
     # 纯试算不落盘，fn_expr_trial 先例）
     "write_migration",
+    # 任务 11（P1-11 审查 11.2）：审查动作四决策（doc D §3.10:185——批准/
+    # 拒绝/要求修改/指派；registry 体派发 → review_definition 落记录留痕）
+    "review",
 )
 LIFECYCLE_MAX_ROUNDS = 64  # 单次排空上限（防御级联失控；正常一轮即完）
 # 任务 5（P0-1 平台即统一体）：设计器六体排空上限（事件链 user.input→designer
@@ -204,6 +211,9 @@ LIFECYCLE_INFRA_IDS = frozenset({
     # 任务 10（P1-10 测试面板）：测试器体（DSL 编译同名体让位装配体，
     # bodies/tester.py；spec 九体表）。
     "tester",
+    # 任务 11（P1-11 审查+diff+审计+协作）：定义浏览器体（DSL 编译同名体让位
+    # 装配体，bodies/definition_browser.py；doc C §9:347 视图角色）。
+    "definition_browser",
 })
 # 任务 5（P0-1）：设计器六体 id 集——快照统一体集合口径过滤用（对称于
 # _lifecycle_body_ids 的 Task 4 先例：headless 生成模板不装配设计器六体且
@@ -644,14 +654,21 @@ class System:
         # 产出 test.result 由 registry 体承接写回（10.2 两段式）；构造零 I/O、
         # 初始状态恒零（快照确定性同三装配体先例）。
         self.tester_body = TesterBody(self.definition_store)
+        # 任务 11（P1-11 审查+diff+审计+协作）：定义浏览器体（doc C §9:347
+        # 视图角色，订阅注册表事件）——纯事件镜像零 I/O 构造（bodies/
+        # definition_browser.py）；初始状态恒零（快照确定性同先例）。
+        self.definition_browser_body = DefinitionBrowserBody()
         # 任务 4（4.4）：生命周期装配体 id 集——快照统一体集合口径过滤用
         # （persist/restore 对账，见 persist_snapshots/restore_snapshots）。
-        # 任务 10 增补测试器体（registry→tester→gate→audit 生命周期链）。
+        # 任务 10 增补测试器体（registry→tester→gate→audit 生命周期链）；
+        # 任务 11 增补定义浏览器体（audit 后位视图链尾——11.1 /api/graph 含
+        # definition_browser，checklist 11.1）。
         self._lifecycle_body_ids = frozenset(
             body.id
             for body in (
                 self.registry_body, self.tester_body,
                 self.gate_body, self.audit_body,
+                self.definition_browser_body,
             )
         )
         # 任务 5（P0-1 平台即统一体）：设计器六体驻留装配——设计器自身也长在
@@ -718,6 +735,10 @@ class System:
             self.tester_body,  # 任务 10（P1-10 测试面板）：registry 后位（链序）
             self.gate_body,
             self.audit_body,
+            # 任务 11（P1-11 审查+diff+审计+协作）：定义浏览器体——audit 后位
+            # （视图链尾：definition.changed 镜像→index.updated；checklist 11.1
+            # /api/graph bodies 含 definition_browser；不进甲板卡片）。
+            self.definition_browser_body,
         ] + self._designer_bodies
         # 6.9②：metrics_stream 按「装配体是否订阅 sys.metrics」计算——MonitorBody/
         # ReplayBody 恒订阅，System 装配恒得 "sys.metrics"；裸引擎装配（未挂聚合体）
@@ -1163,14 +1184,15 @@ class System:
             return self._lifecycle_response(request, results)
 
     def _drain_lifecycle(self) -> list:
-        """同步排空 sys.lifecycle：registry→gate→audit 批处理＋结果事件回投。
+        """同步排空 sys.lifecycle：registry→tester→gate→audit→浏览器批处理＋结果事件回投。
 
         每轮 queue.drain() 取批，按装配顺序调体 fn（engine._deliver 同契约：
         fn(state, events) → (new_state, out_events)；out.kind 必须命中流
         schema——_route_output 同口径检查），产出事件回投队列进入下一轮；
         轮空即收，超过 LIFECYCLE_MAX_ROUNDS 轮抛 RuntimeError（防御级联失控）。
         返回本次排空产出的结果事件（definition.changed/gate.result，供
-        _lifecycle_response 提取应答）。
+        _lifecycle_response 提取应答）。任务 11 增补定义浏览器体于链尾：
+        definition.changed → 镜像 → index.updated（audit 后位；12.7⑤ 链）。
         """
         queue = self.bus.stream(LIFECYCLE_STREAM)
         schema = queue.spec.schema
@@ -1182,6 +1204,7 @@ class System:
             for body in (
                 self.registry_body, self.tester_body,
                 self.gate_body, self.audit_body,
+                self.definition_browser_body,
             ):
                 new_state, out_events = body.fn(body.state, batch)
                 body.state = new_state
@@ -1265,6 +1288,32 @@ class System:
     def definition_get(self, def_id) -> dict:
         """单定义记录（GET /api/definitions/{id}）——不存在抛 DefinitionNotFound（HTTP 404）。"""
         return self.definition_store.get(str(def_id or ""))
+
+    # ---- 任务 11（P1-11 审查+diff+审计+协作）：审查只读聚合（11.2 三栏＋H19 数据面） ----
+
+    def definition_diff(self, def_id, base_rev=None, head_rev=None) -> dict:
+        """审查 diff 聚合（GET /api/definitions/{id}/diff；任务 11 11.2）。
+
+        版本层双快照比对（DefinitionStore.definition_diff 唯一实现，只读）：
+        定义 diff（字段级）/生成 diff（产物哈希）/风险标记四类/测试结果/
+        审查态——doc D §3.10:179-185 审查三栏＋H12:301 测试结果同屏的数据面。
+        """
+        return self.definition_store.definition_diff(
+            str(def_id or ""), base_rev=base_rev, head_rev=head_rev)
+
+    def audit_view(self, limit=50) -> dict:
+        """审计时间线只读视图（GET /api/audit；任务 11 11.2/11.3 H19 审计类目）。
+
+        count＝audit.jsonl 行数（AuditBody.line_count）；records＝最近 limit
+        条审计信封（AuditBody.recent——recordedAt/operator/event 三段）。audit.jsonl
+        唯一写者仍为 AuditBody（bodies/audit.py）；本出口零写零读盘（体尾缓存）。
+        """
+        limit = max(1, min(int(limit or 50), 500))
+        return {
+            "count": int(self.audit_body.line_count() or 0),
+            "limit": limit,
+            "records": self.audit_body.recent(limit=limit),
+        }
 
     # ---- 任务 10（P1-10 测试面板）：GET /api/test/panel 聚合（10.1 八层表） ----
 
@@ -3396,6 +3445,16 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             self._json(200, system.designer_render())
         elif path == "/api/graph" and method == "GET":
             self._json(200, system.graph())
+        elif path == "/api/audit" and method == "GET":
+            # 任务 11（P1-11 审查+diff+审计+协作）：审计时间线只读出口（doc D
+            # §3.12:199；H19 底部面板审计类目数据面）。audit.jsonl 唯一写者
+            # 仍为 AuditBody（bodies/audit.py）——本端点零写零读盘（体尾缓存）。
+            query = parse_qs(urlsplit(self.path).query)
+            try:
+                limit = int(str((query.get("limit") or ["50"])[0]).strip())
+            except ValueError:
+                limit = 50
+            self._json(200, system.audit_view(limit))
         elif path == "/api/snapshot" and method == "GET":
             query = parse_qs(urlsplit(self.path).query)
             body_id = str((query.get("id") or [""])[0])
@@ -3835,6 +3894,17 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
         POST   /{id}/migrations {from, to, steps}   → write_migration（任务 9
                                                      P1-9：迁移脚本落盘走
                                                      sys.lifecycle 管线，A19 审计）
+        GET    /{id}/diff[?base=&head=]            → 审查 diff 聚合（任务 11
+                                                     11.2 P1-11 审查只读：定义
+                                                     diff 字段级/生成 diff 产物
+                                                     哈希/风险标记四类/测试结果
+                                                     /审查态——doc D §3.10 三栏）
+        POST   /{id}/review {decision, comment,    → review（任务 11 11.2 审查
+                     assignee}                       四决策：批准/拒绝/要求修改/
+                                                     指派；经 sys.lifecycle →
+                                                     registry → review_definition
+                                                     落记录留痕＋definition.changed
+                                                     → 定义浏览器镜像＋审计留痕）
         """
         system = self.system
         parts = [part for part in path.split("/") if part]
@@ -3883,6 +3953,25 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                 self._json(status, body)
                 return
             self._json(404, {"error": "未知接口: %s" % path})
+            return
+        if method == "GET" and action == "diff":
+            # 任务 11（P1-11 审查 11.2）：审查 diff 聚合（只读，零落盘）——doc D
+            # §3.10:179-185 三栏数据面（定义 diff 字段级/生成 diff 产物哈希/风险
+            # 标记四类）＋H12:301 测试结果同屏；版本层双快照比对
+            # （DefinitionStore.definition_diff 唯一实现）。
+            query = parse_qs(urlsplit(self.path).query)
+            try:
+                self._json(200, system.definition_diff(
+                    def_id,
+                    base_rev=(query.get("base") or [None])[0],
+                    head_rev=(query.get("head") or [None])[0],
+                ))
+            except DefinitionNotFound as exc:
+                self._json(404, {
+                    "ok": False,
+                    "error": "%s: %s" % (type(exc).__name__, exc),
+                    "error_kind": "not_found",
+                })
             return
         if method != "POST":
             self._json(404, {"error": "未知接口: %s" % path})
@@ -3935,6 +4024,21 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                     "from": str(payload.get("from") or ""),
                     "to": str(payload.get("to") or ""),
                     "steps": payload.get("steps"),
+                },
+                operator=operator,
+            )
+        elif action == "review":
+            # 任务 11（P1-11 审查 11.2）：审查四决策——传输别名等价 kind=review
+            # （sys.lifecycle → registry 体 → DefinitionStore.review_definition；
+            # doc D §3.10:185 批准/拒绝/要求修改/指派——留痕落盘经管线＋审计，
+            # definition.changed → 定义浏览器体镜像 → index.updated）
+            status, body = system.definition_http(
+                "review",
+                {
+                    "id": def_id,
+                    "decision": str(payload.get("decision") or ""),
+                    "comment": str(payload.get("comment") or ""),
+                    "assignee": payload.get("assignee"),
                 },
                 operator=operator,
             )

@@ -18,6 +18,11 @@
   设计回滚（4.6）    rollback_design       rollback_design(version)
   迁移脚本写入（9）  write_migration       write_migration(id, from, to, steps,
                                                 operator)（任务 9 P1-9 迁移向导）
+  审查动作（11）     review                review_definition(id, decision,
+                                                comment, assignee, operator)
+                                                （任务 11 11.2 P1-11 审查：
+                                                批准/拒绝/要求修改/指派四决策
+                                                落记录留痕，doc D §3.10:185）
 
 契约：engine.Body 批处理（fn(state, events) -> (new_state, out_events)），
 pump 安全（正常泵帧期间 sys.lifecycle 恒空，请求由 System.lifecycle_action
@@ -171,6 +176,22 @@ class RegistryBody(Body):
             "validate", payload.get("id"),
             lambda: self.store.validate_definition(
                 str(payload.get("id") or ""), operator=operator),
+        )
+
+    def _review(self, payload, operator):
+        """审查动作（任务 11 11.2 / doc D §3.10:185）：四决策经生命周期落记录。
+
+        批准/拒绝/要求修改/指派（REVIEW_DECISIONS；assign 必带 assignee）→
+        DefinitionStore.review_definition（definitions/ 唯一写者口径不破）：
+        review/reviews 留痕＋rev+1＋CHANGELOG/版本层全量快照；产出事件
+        definition.changed（同源先例）→ 定义浏览器体镜像（11.1）＋审计体留痕。
+        """
+        return self._attempt(
+            "review", payload.get("id"),
+            lambda: self.store.review_definition(
+                str(payload.get("id") or ""), payload.get("decision"),
+                comment=str(payload.get("comment") or ""),
+                assignee=payload.get("assignee"), operator=operator),
         )
 
     def _apply_test_result(self, payload, operator):
@@ -346,6 +367,9 @@ class RegistryBody(Body):
         "publish_design": _publish_design,
         "rollback_design": _rollback_design,
         "write_migration": _write_migration,
+        # 任务 11（P1-11 审查）：审查动作四决策（doc D §3.10:185）——
+        # 批准/拒绝/要求修改/指派；落记录留痕不改六态（批准≠发布）。
+        "review": _review,
     }
 
     # ---- 结果/拒绝封装（拒绝留痕进审计流，任务 4.3） ----

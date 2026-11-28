@@ -443,11 +443,19 @@
     <nav class="ds-bottom" aria-label="工作台底部面板">
       <div class="ds-tabs">
         <button type="button" data-ds-tab="issues" class="on">问题</button>
+        <!-- 任务 11（P1-11 H19:308）：审查链五页签——测试/定义diff/生成产物（H12:301 审查同屏）与
+             审计/协作（§3.10 审查视图数据面；标签逐字 H19:308「问题/测试/定义diff/生成产物/定时器堆/
+             快照差异/审计/协作齐全」） -->
+        <button type="button" data-ds-tab="tests">测试</button>
+        <button type="button" data-ds-tab="defdiff">定义diff</button>
+        <button type="button" data-ds-tab="artifacts">生成产物</button>
         <button type="button" data-ds-tab="expression">表达式控制台</button>
         <button type="button" data-ds-tab="events">事件字典</button>
         <button type="button" data-ds-tab="contracts">流契约</button>
         <button type="button" data-ds-tab="timers">定时器堆</button>
         <button type="button" data-ds-tab="snapshots">快照差异</button>
+        <button type="button" data-ds-tab="audit">审计</button>
+        <button type="button" data-ds-tab="collab">协作</button>
         <button type="button" data-ds-tab="refactor">重构日志</button>
         <button type="button" data-ds-tab="compile">编译产物</button>
         <button type="button" data-ds-tab="dsl">DSL 文本</button>
@@ -464,7 +472,8 @@
           <span id="design-result" class="ops-result"></span>
         </div>
       </div>
-      <!-- 九页签内容容器（问题/表达式/事件字典/流契约/定时器堆/快照差异/重构日志/编译产物/观测均由 ops.js 渲染；DSL 文本走 #ds-dsl-pane） -->
+      <!-- 十五页签内容容器（问题/测试/定义diff/生成产物/表达式/事件字典/流契约/定时器堆/快照差异/审计/协作/
+            重构日志/编译产物/观测均由 ops.js 渲染；DSL 文本走 #ds-dsl-pane） -->
       <div id="ds-bottom-body"></div>
     </nav>
     <footer class="ds-status">
@@ -601,6 +610,36 @@
         <span id="ds-test-msg" class="ds-dialog-msg"></span>
       </div>
       <div id="ds-test-results" class="ds-test-results"></div>
+    </div>
+    <!-- 任务 11（P1-11 审查 H12:301 / §3.10:179-187）：审查视图（宽对话框；相位「审查」开）。
+         三栏数据面（GET /api/definitions/{id}/diff——定义 diff 字段级可评论 / 生成 diff 产物哈希只读 /
+         风险标记四类高亮：state 迁移/流契约变更/定时变更/模块开关变更）＋测试结果同屏
+         （record.testResults）＋操作行四决策（doc D §3.10:185 批准/拒绝/要求修改/指派；
+         POST /api/definitions/{id}/review——sys.lifecycle→registry 唯一写者落记录留痕）；
+         协作页签（collab）与审计页签（audit）取同源数据；Esc 独立分支关闭（先于测试面板分支） -->
+    <div id="ds-review-dialog" class="ds-dialog ds-dialog-wide hidden" role="dialog" aria-label="审查视图">
+      <div class="ds-dialog-head"><b>审查视图</b>
+        <button type="button" data-ds-review-close="1">关闭</button></div>
+      <div class="ds-dialog-row">
+        <select id="ds-review-defs" aria-label="选择定义"></select>
+        <span id="ds-review-head" class="ds-dialog-msg"></span>
+      </div>
+      <div class="ds-review-cols">
+        <div id="ds-review-defdiff" class="ds-review-col" aria-label="定义 diff"></div>
+        <div id="ds-review-artifacts" class="ds-review-col" aria-label="生成 diff"></div>
+        <div id="ds-review-risks" class="ds-review-col" aria-label="风险标记"></div>
+      </div>
+      <div id="ds-review-tests" class="ds-review-tests"></div>
+      <div class="ds-dialog-row ds-review-actions">
+        <button type="button" data-ds-review-act="approve">批准</button>
+        <button type="button" data-ds-review-act="reject">拒绝</button>
+        <button type="button" data-ds-review-act="request_changes">要求修改</button>
+        <button type="button" data-ds-review-act="assign">指派</button>
+        <input id="ds-review-assignee" type="text" placeholder="指派给…" aria-label="指派对象">
+        <input id="ds-review-comment" type="text" placeholder="批注（可空）" aria-label="审查批注">
+        <span id="ds-review-msg" class="ds-dialog-msg"></span>
+      </div>
+      <div id="ds-review-history" class="ds-review-history"></div>
     </div>
     <!-- 任务 10d：命令面板（#designer 层内、初始收起 hidden；Ctrl/Cmd+K/顶栏按钮开关；
          搜索过滤命令名/分组（不分大小写），↑↓ 移动高亮，Enter/点击执行后自动关闭，

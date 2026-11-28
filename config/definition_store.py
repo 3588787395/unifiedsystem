@@ -72,6 +72,10 @@ STATES = (
     "Draft", "Validated", "Generated", "Tested", "Published", "Archived",
 )
 
+# 审查动作四决策（任务 11 11.2 / doc D §3.10:185「操作：批准/拒绝/要求修改/指派」；
+# assign 必带 assignee。审查正交于六态机：批准≠发布，发布仍走 publish 四门禁）
+REVIEW_DECISIONS = ("approve", "reject", "request_changes", "assign")
+
 
 # ==================== 域异常（HTTP 状态映射见 run.py _LIFECYCLE_STATUS） ====================
 
@@ -522,6 +526,10 @@ class DefinitionStore:
             "testResults": None,
             "breaking": [],
             "publish": None,
+            # 任务 11（P1-11 审查+协作）：审查态（review=最新；reviews=全量史；
+            # doc D §3.10:185 四决策留痕——审查正交于六态机，不改 status）
+            "review": None,
+            "reviews": [],
             "preArchiveStatus": None,
             "archivedAt": None,
         }
@@ -658,6 +666,241 @@ class DefinitionStore:
         record["updatedAt"] = time.time()
         self._save(record, "validate", operator)
         return dict(record)
+
+    def review_definition(self, def_id, decision, comment="", assignee=None, operator="") -> dict:
+        """审查动作落记录（任务 11 11.2 / doc D §3.10:185）→ 四决策留痕 / rev+1。
+
+        批准/拒绝/要求修改/指派（REVIEW_DECISIONS；assign 必带 assignee）：
+        record["review"]=最新审查态、record["reviews"]=全量审查史（协作留痕）；
+        rev+1 落盘（CHANGELOG action=review；versions/ 层全量快照→审查 diff 可
+        回溯）。不改 status（审查正交于六态机：批准≠发布，发布仍走 publish 四
+        门禁）；Archived 禁审查（软删除态先 restore）。无 expectedVersion（审查
+        是批注不是编辑，不占编辑乐观锁位——并发编辑冲突由各自写路径把关）。
+        """
+        record = self._load(def_id)
+        decision = str(decision or "")
+        if decision not in REVIEW_DECISIONS:
+            raise DefinitionValidationError(
+                "审查动作必须是 %s 之一（doc D §3.10:185）：%r"
+                % ("/".join(REVIEW_DECISIONS), decision))
+        if record["status"] == "Archived":
+            raise TransitionError(
+                "定义已归档（Archived 禁审查）：须先 restore_definition 恢复")
+        comment = str(comment or "")
+        assignee = str(assignee or "").strip()
+        if decision == "assign" and not assignee:
+            raise DefinitionValidationError(
+                "指派（assign）必须携带 assignee（doc D §3.10:185 指派）")
+        now = time.time()
+        entry = {
+            "decision": decision,
+            "comment": comment,
+            "assignee": assignee or None,
+            "operator": str(operator or ""),
+            "reviewedAt": now,
+            "rev": int(record["rev"]),
+        }
+        history = list(record.get("reviews") or [])
+        history.append(entry)
+        record["reviews"] = history
+        record["review"] = dict(entry)
+        record["rev"] = int(record["rev"]) + 1
+        record["updatedAt"] = now
+        self._save(record, "review", operator)
+        return dict(record)
+
+    def _version_revs(self, def_id) -> list:
+        """版本层修订号列表（升序；任务 11 审查 diff 源）。
+
+        versions/<rev>-<version>.json 每次落盘全量快照（_save 唯一写者）；
+        文件名前缀即修订号。同 rev 多版本取字典序最后（仅理论并发态）。
+        """
+        record = self._load(def_id)
+        versions_dir = os.path.join(
+            self._record_dir(record["namespace"], record["name"]), "versions")
+        revs = {}
+        if os.path.isdir(versions_dir):
+            for fname in os.listdir(versions_dir):
+                if not fname.endswith(".json"):
+                    continue
+                head = fname.split("-", 1)[0]
+                try:
+                    rev = int(head)
+                except ValueError:
+                    continue
+                revs[rev] = fname  # 同 rev 后读覆盖（稳定排序下取最后）
+        return sorted(revs)
+
+    def _load_version(self, def_id, rev) -> dict:
+        """读取版本层快照记录（rev 未落盘 → DefinitionNotFound）。"""
+        record = self._load(def_id)
+        versions_dir = os.path.join(
+            self._record_dir(record["namespace"], record["name"]), "versions")
+        if os.path.isdir(versions_dir):
+            for fname in sorted(os.listdir(versions_dir)):
+                if not fname.endswith(".json"):
+                    continue
+                try:
+                    file_rev = int(fname.split("-", 1)[0])
+                except ValueError:
+                    continue
+                if file_rev == int(rev):
+                    with open(os.path.join(versions_dir, fname), encoding="utf-8") as handle:
+                        return json.load(handle)
+        raise DefinitionNotFound("版本层快照不存在：%s rev=%s" % (def_id, rev))
+
+    @staticmethod
+    def _modules_flags(definition) -> dict:
+        """模块开关口径（任务 11 审查风险·模块开关变更）：modules.* 的 bool 归一
+        （timers 单列口径同 _timers_flag；开关形如 bool 或 {"on": bool}）。"""
+        modules = (definition.get("modules") or {}) if isinstance(definition, dict) else {}
+        flags = {}
+        if isinstance(modules, dict):
+            for key, value in modules.items():
+                flag = value
+                if isinstance(flag, dict):
+                    flag = flag.get("on")
+                flags[str(key)] = bool(flag)
+        return flags
+
+    def definition_diff(self, def_id, base_rev=None, head_rev=None) -> dict:
+        """审查 diff 聚合（任务 11 11.2 / doc D §3.10:179-185＋H12:301，只读）。
+
+        版本层双快照比对（versions/<rev>-<version>.json 全量记录；_save 唯一
+        写者）：head 缺省=现行 rev（以 definition.json 现行记录为准）。base 缺省
+        ＝head 之下最近一个在审查维度（definition/artifacts/testResults——不含
+        review 批注自身）与 head 有异的快照（纯生命周期动作 validate/review 不
+        改定义字段，逐相邻 rev 比对会让三栏恒空；回溯到真正发生变更的快照，
+        审查者看到的是「本次受审变更」本身；无任何有异快照 → base=None：
+        对空基线 diff——fields＝全字段 added（标准 /dev/null diff 语义，首版
+        受审即全量呈现），artifacts/risks 诚实为空）。返回：
+          fields     定义 diff（字段级：added/removed/changed，base/head 值原样）
+          artifacts  生成 diff（产物哈希/字节数，只读；targets 逐目标）
+          risks      风险标记四类（doc D §3.10:181 state 迁移/流契约变更/定时
+                     变更/模块开关变更——stream_contract/state_schema/timers 复用
+                     §7.3 同源口径 + modules 开关差集）
+          testResults 测试结果（head 记录全量——审查屏同屏 H12:301）
+        """
+        record = self._load(def_id)
+        current_rev = int(record["rev"])
+        revs = self._version_revs(def_id)
+        head = int(head_rev) if head_rev is not None else current_rev
+        if head != current_rev:
+            head_record = self._load_version(def_id, head)
+        else:
+            head_record = record
+        if head not in revs and head == current_rev:
+            revs = sorted(set(revs) | {head})  # 现行记录即最高快照（未落盘理论态兜底）
+        if base_rev is not None:
+            base = int(base_rev)
+            base_record = self._load_version(def_id, base)
+        else:
+            # base 缺省＝head 之下最近一个审查维度有异的快照（见 docstring；
+            # review 批注自身不参与差异判定——审查动作不改变受审内容）
+            def _differs(candidate, head_rec):
+                for key in ("definition", "artifacts", "testResults"):
+                    if _canonical(candidate.get(key)) != _canonical(head_rec.get(key)):
+                        return True
+                return False
+
+            base = None
+            base_record = None
+            for rev in [rev for rev in revs if rev < head][::-1]:
+                candidate = self._load_version(def_id, rev)
+                if _differs(candidate, head_record):
+                    base = rev
+                    base_record = candidate
+                    break
+
+        def _summary(rec):
+            if rec is None:
+                return None
+            return {
+                "rev": int(rec.get("rev") or 0),
+                "version": str(rec.get("version") or ""),
+                "status": str(rec.get("status") or ""),
+                "updatedAt": float(rec.get("updatedAt") or 0.0),
+            }
+
+        base_definition = (base_record or {}).get("definition") or {}
+        head_definition = head_record.get("definition") or {}
+        # 定义 diff（字段级）：顶层键并集逐键比对（值原样保留；UI 截断展示）
+        fields = []
+        for key in sorted(set(base_definition) | set(head_definition)):
+            in_base = key in base_definition
+            in_head = key in head_definition
+            if in_base and not in_head:
+                fields.append({"field": key, "kind": "removed",
+                               "base": copy.deepcopy(base_definition[key])})
+            elif in_head and not in_base:
+                fields.append({"field": key, "kind": "added",
+                               "head": copy.deepcopy(head_definition[key])})
+            elif _canonical(base_definition[key]) != _canonical(head_definition[key]):
+                fields.append({"field": key, "kind": "changed",
+                               "base": copy.deepcopy(base_definition[key]),
+                               "head": copy.deepcopy(head_definition[key])})
+        # 生成 diff（产物哈希/内容变化，只读）：targets 逐目标 base/head 摘要
+        base_targets = ((base_record or {}).get("artifacts") or {}).get("targets") or {}
+        head_targets = (head_record.get("artifacts") or {}).get("targets") or {}
+
+        def _target_digest(target):
+            if not isinstance(target, dict):
+                return {"raw": copy.deepcopy(target)}
+            return {
+                "sha256": str(target.get("sha256") or ""),
+                "bytes": int(target.get("bytes") or 0),
+                "generatedAt": target.get("generatedAt"),
+            }
+
+        artifacts = []
+        for key in sorted(set(base_targets) | set(head_targets)):
+            in_base = key in base_targets
+            in_head = key in head_targets
+            if in_base and not in_head:
+                artifacts.append({"target": key, "kind": "removed",
+                                  "base": _target_digest(base_targets[key])})
+            elif in_head and not in_base:
+                artifacts.append({"target": key, "kind": "added",
+                                  "head": _target_digest(head_targets[key])})
+            elif _canonical(base_targets[key]) != _canonical(head_targets[key]):
+                artifacts.append({"target": key, "kind": "changed",
+                                  "base": _target_digest(base_targets[key]),
+                                  "head": _target_digest(head_targets[key])})
+        # 风险标记四类（doc D §3.10:181）：无基线（首修订）不标（诚实空）
+        risks = []
+        if base_record is not None:
+            risks = [
+                {"kind": flag["kind"], "detail": flag["detail"]}
+                for flag in diff_breaking(base_definition, head_definition)
+            ]
+            base_flags = self._modules_flags(base_definition)
+            head_flags = self._modules_flags(head_definition)
+            changed_modules = sorted(
+                key for key in set(base_flags) | set(head_flags)
+                if base_flags.get(key) != head_flags.get(key) and key != "timers"
+            )
+            if changed_modules:
+                risks.append({
+                    "kind": "modules",
+                    "detail": "模块开关变更（doc D §3.10:181）：%s（%s）"
+                    % ("、".join(changed_modules),
+                       "；".join(
+                           "%s %s→%s" % (key,
+                                         "开" if base_flags.get(key) else "关",
+                                         "开" if head_flags.get(key) else "关")
+                           for key in changed_modules)),
+                })
+        return {
+            "id": str(def_id),
+            "base": _summary(base_record),
+            "head": _summary(head_record),
+            "fields": fields,
+            "artifacts": artifacts,
+            "risks": risks,
+            "testResults": copy.deepcopy(head_record.get("testResults")),
+            "review": copy.deepcopy(head_record.get("review")),
+            "breaking": copy.deepcopy(head_record.get("breaking") or []),
+        }
 
     def run_test_suites(self, def_id, suites=None, operator="") -> dict:
         """跑八层测试套件（runTestSuites(id, suites)）——只读（任务 10 两段式第一段）。

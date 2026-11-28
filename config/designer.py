@@ -1143,6 +1143,21 @@ TYPE_META = {
                  "套件（DefinitionStore.run_test_suites）→test.result 事件；"
                  "结果写回归注册体（apply_test_results）作发布门禁输入。",
     },
+    # 任务 11（P1-11 审查+diff+审计+协作）：定义浏览器体元数据——TYPE_FACTORIES
+    # 全类型口径补齐（doc C §9:347「定义浏览器 DefinitionBrowserBody（视图角色）」；
+    # spec.md:114 definition_browser 行）；平台单例体（id 固定等于 type），
+    # 装配实例由 run.py _mount 驻留（audit 后位；订阅注册表事件）。
+    "definition_browser": {
+        "label": "定义浏览器",
+        "domain": "common",
+        "role": "view",
+        "params": {},
+        "subscribe_hint": ["sys.lifecycle"],
+        "produce_hint": ["sys.lifecycle"],
+        "desc": "定义浏览器体（平台单例，视图角色）：订阅注册表事件"
+                 "（definition.changed）→维护定义索引镜像→index.updated 事件；"
+                 "审查视图的定义列表数据面（零写；任务 12.7 ⑤ 端到端链终点体）。",
+    },
 }
 
 # ---- 模板声明（demo/business/real/csv 四图） ----

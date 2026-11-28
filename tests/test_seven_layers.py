@@ -233,6 +233,10 @@ class SoleWriterSourceScanTests(unittest.TestCase):
         "run_test_suites", "apply_test_results",
         "generate_artifacts", "publish_definition", "publish_design",
         "rollback_design", "migrate_legacy_designs", "write_migration",
+        # 任务 11（P1-11 审查 11.2）：审查四决策落记录（review_definition）——
+        # 唯一写者仍 DefinitionStore 经 registry 体（run.py System 包装只读聚合
+        # definition_diff/audit_view 零写）。
+        "review_definition",
     )
 
     def test_run_py_never_calls_store_write_methods(self):

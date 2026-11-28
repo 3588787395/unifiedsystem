@@ -784,7 +784,42 @@ class TestVisualizationContract(unittest.TestCase):
         self.assertNotIn("m.fills", ops)
 
     def test_frontend_file_and_line_baseline(self):
-        """前端固定 4 文件、总行数 ≤22304（任务 10 P1-10 测试面板 H10 上调 +350：
+        """前端固定 4 文件、总行数 ≤23289（任务 11 P1-11 审查＋diff＋审计＋协作 H19:308 上调 +985：
+        底部面板十→十五页签（+测试/定义diff/生成产物/审计/协作——doc D H19:308
+        八类齐全：问题/测试/定义diff/生成产物/定时器堆/快照差异/审计/协作，
+        标签逐字）——index.html +39 净（页签五钮＋审查视图对话框 #ds-review-dialog）；
+        五新页签实现（测试=GET /api/test/panel 八层表＋定义下拉含 testResults
+        回显＋一键跑 POST /api/definitions/{id}/test；定义diff=GET
+        /api/definitions/{id}/diff 三块——字段级 ds-diff-badge 新增/删除/变更
+        三色＋产物哈希行＋风险标记行（首修订对空基线全字段 added／无风险诚实空
+        注记）；生成产物=记录 artifacts.targets sha256 前 16 位＋字节数；
+        审计=GET /api/audit?limit=100（count=audit.jsonl 行数、records=最近
+        信封 id/kind/operator/ts——AuditBody 唯一写者）；协作=记录 review/
+        reviews 留痕史）＋dsBottomDefselHtml 定义下拉共构（库空「（定义库为
+        空：先在库面板新建定义）」）＋每页 Run 拉取令牌（testsSeq/defdiffSeq/
+        artifactsSeq/auditSeq/collabSeq 过期丢弃旧响应）＋页签激活分支与
+        [data-ds-bottom-defsel] change 委托（tests→回读测试结果；defdiff/
+        artifacts/collab→直发对应 Run）＋dsBottomSetTab/Render 分发扩展——
+        ops.js +681 净；.ds-review-* 家族（三栏栅格/滚动列/风险底色/badge 三
+        色/测试汇总/操作行输入/留痕史）＋底部 .ds-bottom-defsel 下拉/
+        .ds-diff-row 四栅格/.ds-diff-badge 新增删除变更三色/.ds-diff-old|new/
+        .ds-diff-risk/.ds-audit-row 审计时间线行——style.css +265 净；
+        审查视图对话框 #ds-review-dialog（H12:301 审查同屏三栏：定义 diff
+        字段级＋可评论、生成 diff 产物哈希只读、风险标记高亮——§3.10:179-181；
+        测试结果 #ds-review-tests 同屏（H12:301）＋审查留痕史 #ds-review-
+        history；操作行四决策 data-ds-review-act=approve/reject/request_
+        changes/assign＋指派对象 #ds-review-assignee＋批注 #ds-review-
+        comment＋消息行 #ds-review-msg＋定义下拉 #ds-review-defs——
+        §3.10:185 批准/拒绝/要求修改/指派；批准≠发布——六态不动，发布仍走
+        阶段条·发布）＋DS_REVIEW 状态块（open/busy/defId/diff/record）＋
+        dsReviewOpen/Close/Load/LoadDef/Render/Run（POST /api/definitions/
+        {id}/review {decision,comment,assignee,operator:reviewer}；成功
+        「已落记录（rev N，留痕 rev+1…）」＋定义库刷新）＋阶段条「审查」点击
+        dsReviewOpen＋Esc 链独立关闭分支（先于测试面板 Esc 分支）＋关闭钮/
+        四动作/下拉 change 容器绑定——index.html 审查对话框计入上述 +39、
+        ops.js 计入上述 +681；审计出口 GET /api/audit（run.py audit_view：
+        count=行数、limit 夹取 1..500、非法回落 50——不计 ui 行数）；
+        更早涨幅：任务 10 P1-10 测试面板 H10 上调 +350：
         测试面板对话框 #ds-test-dialog（ds-dialog-wide、aria-label 测试面板：
         八层表 #ds-test-layers（doc C §5.1 八层——契约/快照/属性/模块/集成/
         回放/生成一致性/删除检验；删除检验行 runnable=false＋任务 20 并集
@@ -1086,7 +1121,7 @@ class TestVisualizationContract(unittest.TestCase):
         self.assertEqual(["app.js", "index.html", "ops.js", "style.css"], files)
         total = sum(len(path.read_text(encoding="utf-8").splitlines())
                     for path in (ROOT / "ui").iterdir() if path.is_file())
-        self.assertLessEqual(total, 22304, total)
+        self.assertLessEqual(total, 23289, total)
 
     def test_port_markers_cover_15_6(self):
         """§15.6 端口可视化：顶入/底出标记、族形状、失败边红虚线 + 错误码、PortMap 面板。"""

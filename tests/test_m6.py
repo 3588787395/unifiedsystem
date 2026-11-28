@@ -747,7 +747,18 @@ class AuditChainTests(unittest.TestCase):
             "audit-particle",
         ):
             self.assertIn(marker, style_text)
-        self.assertNotIn("audit", ops_text)
+        # 任务 11（P1-11 H19:308）后 ops.js 增审计页签（GET /api/audit 时间线），
+        # 原「ops.js 全文无 audit」禁令按意图收窄：m6 审计动画族仍只归 app.js。
+        for marker in (
+            "renderAudit",
+            "triggerAuditMotion",
+            "CHAIN_KIND_LABELS",
+            "audit-flight",
+            "btn-inject-risk",
+        ):
+            self.assertNotIn(marker, ops_text)
+        # H19 审计类目数据面（任务 11）：底部审计页签拉 /api/audit（体尾缓存出口）
+        self.assertIn('"/api/audit?limit=100"', ops_text)
 
 
 class IClassTemplateTests(unittest.TestCase):

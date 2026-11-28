@@ -1765,8 +1765,9 @@
     // 已有工具的阶段直接落工具：生成→生成产物对话框（dsGenOpen）、发布→
     // 发布/回滚对话框（dsPubOpen）、观测→观测叠加开关（dsObserveToggle，
     // R 键同源）、测试→/api/status 状态栏四项取数（dsStatusRefresh）＋
-    // 测试面板 H10（dsTestOpen，任务 10：八层表/一键跑/失败详情四项）；
-    // 设计/校验/审查为视觉激活态（校验/载入走主按钮；审查工具归任务 11）
+    // 测试面板 H10（dsTestOpen，任务 10：八层表/一键跑/失败详情四项）、
+    // 审查→审查视图 H12/§3.10（dsReviewOpen，任务 11：三栏 diff＋四决策；
+    // 审查相位原视觉占位至此落工具）；设计/校验为视觉激活态（校验/载入走主按钮）
     document.querySelectorAll("#designer [data-ds-phase]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         document.querySelectorAll("#designer [data-ds-phase]").forEach(function (other) {
@@ -1777,9 +1778,10 @@
         else if (phase === "publish") dsPubOpen();
         else if (phase === "observe") dsObserveToggle();
         else if (phase === "test") { dsStatusRefresh(); dsTestOpen(); }
+        else if (phase === "review") dsReviewOpen();
       });
     });
-    // 任务 11a：底部十页签接线——dsBottomSetTab（同页签再点＝收起；#ds-dsl-pane 与
+    // 任务 11a：底部十五页签接线——dsBottomSetTab（同页签再点＝收起；#ds-dsl-pane 与
     // #ds-bottom-body 互斥展开，全收起时底部塌缩、画布占满剩余高度；on 类由其内部同步）
     document.querySelectorAll("#designer [data-ds-tab]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -4328,6 +4330,13 @@
       event.preventDefault();
       event.stopImmediatePropagation();
       dsPaletteToggle();
+      return;
+    }
+    if (DS_REVIEW.open && key === "Escape") { // 任务 11 H12/§3.10：审查视图 Esc 优先关闭
+      // （独立分支置于测试面板分支之前——审查视图常叠开测试结果引用；链内条件串不动（t9 探锚））
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      dsReviewClose();
       return;
     }
     if (DS_TEST.open && key === "Escape") { // 任务 10 H10：测试面板 Esc 优先关闭
@@ -7719,6 +7728,11 @@
     snapSeq: 0, // 任务 11b：快照差异页拉取令牌（旧响应不覆盖新请求）
     refactorSeq: 0, // 任务 11b：重构日志页拉取令牌（旧响应不覆盖新请求）
     observeSeq: 0, // 任务 11b：观测页拉取令牌（旧响应不覆盖新请求）
+    testsSeq: 0, // 任务 11（P1-11 H19）：测试页拉取令牌（旧响应不覆盖新请求）
+    defdiffSeq: 0, // 任务 11（P1-11 H19）：定义diff页拉取令牌（旧响应不覆盖新请求）
+    artifactsSeq: 0, // 任务 11（P1-11 H19）：生成产物页拉取令牌（旧响应不覆盖新请求）
+    auditSeq: 0, // 任务 11（P1-11 H19）：审计页拉取令牌（旧响应不覆盖新请求）
+    collabSeq: 0, // 任务 11（P1-11 H19）：协作页拉取令牌（旧响应不覆盖新请求）
   };
 
   function dsBottomTabsSync() { // 页签 on 类＝DS_BOTTOM.tab（HTML 静态 on 为占位；运行时以此为准）
@@ -7736,7 +7750,22 @@
     if (body) body.classList.toggle("hidden", !DS_BOTTOM.tab || DS_BOTTOM.tab === "dsl");
     dsBottomTabsSync();
     if (DS_BOTTOM.tab === "compile") dsBottomCompileRun(); // 激活即编译（只读不挂载）
-    else if (DS_BOTTOM.tab === "timers") { // 任务 11b：定时器堆——激活即拉双段只读视图
+    else if (DS_BOTTOM.tab === "tests") { // 任务 11（P1-11 H19）：测试——激活即拉面板＋结果
+      dsBottomRender();
+      dsBottomTestsRun();
+    } else if (DS_BOTTOM.tab === "defdiff") { // 任务 11（P1-11 H19）：定义diff——激活即拉审查 diff
+      dsBottomRender();
+      dsBottomDefdiffRun();
+    } else if (DS_BOTTOM.tab === "artifacts") { // 任务 11（P1-11 H19）：生成产物——激活即拉产物表
+      dsBottomRender();
+      dsBottomArtifactsRun();
+    } else if (DS_BOTTOM.tab === "audit") { // 任务 11（P1-11 H19）：审计——激活即拉审计时间线
+      dsBottomRender();
+      dsBottomAuditRun();
+    } else if (DS_BOTTOM.tab === "collab") { // 任务 11（P1-11 H19）：协作——激活即拉审查态
+      dsBottomRender();
+      dsBottomCollabRun();
+    } else if (DS_BOTTOM.tab === "timers") { // 任务 11b：定时器堆——激活即拉双段只读视图
       dsBottomRender();
       dsBottomTimersRun();
     } else if (DS_BOTTOM.tab === "snapshots") { // 任务 11b：快照差异——激活即对比草稿↔运行
@@ -7755,11 +7784,16 @@
     const body = document.getElementById("ds-bottom-body");
     if (!body || !DS_BOTTOM.tab || DS_BOTTOM.tab === "dsl") return;
     if (DS_BOTTOM.tab === "issues") body.innerHTML = dsBottomIssuesHtml();
+    else if (DS_BOTTOM.tab === "tests") body.innerHTML = dsBottomTestsHtml(); // 任务 11（P1-11 H19）：测试
+    else if (DS_BOTTOM.tab === "defdiff") body.innerHTML = dsBottomDefdiffHtml(); // 任务 11（P1-11 H19）：定义diff
+    else if (DS_BOTTOM.tab === "artifacts") body.innerHTML = dsBottomArtifactsHtml(); // 任务 11（P1-11 H19）：生成产物
     else if (DS_BOTTOM.tab === "expression") body.innerHTML = dsBottomExprHtml();
     else if (DS_BOTTOM.tab === "events") body.innerHTML = dsBottomEventsHtml(); // 任务 11b：事件字典
     else if (DS_BOTTOM.tab === "contracts") body.innerHTML = dsBottomContractsHtml(); // 任务 11b：流契约
     else if (DS_BOTTOM.tab === "timers") body.innerHTML = dsBottomTimersHtml(); // 任务 11b：定时器堆（只读）
     else if (DS_BOTTOM.tab === "snapshots") body.innerHTML = dsBottomSnapshotsHtml(); // 任务 11b：快照差异
+    else if (DS_BOTTOM.tab === "audit") body.innerHTML = dsBottomAuditHtml(); // 任务 11（P1-11 H19）：审计
+    else if (DS_BOTTOM.tab === "collab") body.innerHTML = dsBottomCollabHtml(); // 任务 11（P1-11 H19）：协作
     else if (DS_BOTTOM.tab === "refactor") body.innerHTML = dsBottomRefactorHtml(); // 任务 11b：重构日志
     else if (DS_BOTTOM.tab === "observe") body.innerHTML = dsBottomObserveHtml(); // 任务 11b：观测
   }
@@ -8726,6 +8760,376 @@
     if (DS.observe) dsBottomObserveRun();
   }
 
+  /* ---------- 任务 11（P1-11 H19:308）·五新页签：测试/定义diff/生成产物/审计/协作 ----------
+     数据面（全部真实取数零摆设）：测试＝/api/test/panel 八层表＋所选定义 testResults
+     （GET /api/definitions/{id}）；定义diff＝GET /api/definitions/{id}/diff（字段级
+     added/removed/changed＋风险标记）；生成产物＝record.artifacts.targets（哈希/字节数）；
+     审计＝GET /api/audit（count＋records 时间线）；协作＝record.review/reviews（四决策
+     批注/指派留痕）。页签激活即拉（token 防过期），下拉切换重拉（change 委托），刷新
+     按钮走 data-ds-bottom-btn 既有委托。 */
+
+  function dsBottomDefselHtml(key, records) { // 定义下拉（五页签共用；空库占位与测试面板同文案）
+    const rows = Array.isArray(records) ? records : [];
+    let html = '<select class="ds-bottom-defsel" data-ds-bottom-defsel="' + esc(key) + '" aria-label="选择定义">';
+    rows.forEach(function (row) {
+      const id = String((row && row.id) || "");
+      html += '<option value="' + esc(id) + '">' + esc(id + " · " + String((row && row.status) || "") +
+        " · rev " + num(row && row.rev, 0)) + "</option>";
+    });
+    if (!rows.length) html += '<option value="">（定义库为空：先在库面板新建定义）</option>';
+    return html + "</select>";
+  }
+
+  function dsBottomDiffValueText(value) { // diff 值紧凑呈现（对象→JSON 截断 96 字符；深对象不整屏）
+    let text;
+    if (value === null || value === undefined) text = "null";
+    else if (typeof value === "string") text = value;
+    else { try { text = JSON.stringify(value); } catch (err) { text = String(value); } }
+    if (text.length > 96) text = text.slice(0, 96) + "…";
+    return text;
+  }
+
+  function dsBottomAuditTime(ts) { // 审计/留痕时间戳呈现（秒→UTC 秒精度；异常原样）
+    const value = num(ts, 0);
+    if (!value) return "—";
+    const date = new Date(value * 1000);
+    return isNaN(date.getTime()) ? String(ts) : date.toISOString().replace("T", " ").slice(0, 19) + "Z";
+  }
+
+  /* ----- 测试页签：八层表＋所选定义测试态（H19:308「测试」；面板深操作走阶段条·测试 H10） ----- */
+
+  function dsBottomTestsHtml() {
+    return '<div class="ds-bottom-head"><b>测试</b><span>八层表＋定义测试态（只读）</span></div>' +
+      '<div class="ds-bottom-note">拉取中…（GET /api/test/panel ＋ /api/definitions）</div>';
+  }
+
+  async function dsBottomTestsRun() {
+    const box = document.getElementById("ds-bottom-body");
+    if (!box || DS_BOTTOM.tab !== "tests") return;
+    const token = DS_BOTTOM.testsSeq = DS_BOTTOM.testsSeq + 1;
+    box.innerHTML = dsBottomTestsHtml();
+    let panel, defs;
+    try {
+      const fetched = await Promise.all([getJSON("/api/test/panel"), getJSON("/api/definitions")]);
+      panel = fetched[0];
+      defs = fetched[1];
+    } catch (err) {
+      if (token !== DS_BOTTOM.testsSeq || !box.isConnected) return;
+      box.innerHTML = '<div class="ds-bottom-head"><b>测试</b><span>八层表＋定义测试态（只读）</span></div>' +
+        '<div class="ds-bottom-err">取数失败：' + esc(String((err && err.message) || err)) + "</div>";
+      return;
+    }
+    const rows = (defs && Array.isArray(defs.records)) ? defs.records : [];
+    if (!DS_BOTTOM.testsDef || !rows.some(function (row) { return String((row && row.id) || "") === DS_BOTTOM.testsDef; })) {
+      DS_BOTTOM.testsDef = rows.length ? String(rows[0].id || "") : "";
+    }
+    let html = '<div class="ds-bottom-head"><b>测试</b><span>八层表（/api/test/panel）</span>' +
+      '<button type="button" class="ds-bottom-btn" data-ds-bottom-btn="tests-run">刷新</button></div>';
+    (Array.isArray(panel && panel.layers) ? panel.layers : []).forEach(function (layer) {
+      const item = (layer && typeof layer === "object") ? layer : {};
+      const runnable = item.runnable === true;
+      html += '<div class="ds-test-layer' + (runnable ? "" : " ds-test-layer-pending") + '" style="margin:2px 0;">' +
+        "<b>" + esc(String(item.name || item.id || "")) + "</b>" +
+        '<span class="ds-test-layer-desc">' + esc(String(item.content || "")) + "</span>" +
+        '<span class="ds-test-layer-stamp">' + esc(runnable ? "可跑" : "任务 " + num(item.union_task, 0)) + "</span></div>";
+    });
+    html += '<div class="ds-bottom-note">定义测试态（record.testResults；一键跑走阶段条·测试 H10 面板）：</div>' +
+      '<div class="ds-bottom-note">' + dsBottomDefselHtml("tests", rows) + "</div>" +
+      '<div id="ds-bottom-tests-result"></div>';
+    if (token !== DS_BOTTOM.testsSeq || !box.isConnected) return;
+    box.innerHTML = html;
+    dsBottomTestsLoadResult(token);
+  }
+
+  async function dsBottomTestsLoadResult(token) { // 所选定义测试态（下拉切换重拉；空库即空态）
+    const box = document.getElementById("ds-bottom-tests-result");
+    if (!box) return;
+    if (!DS_BOTTOM.testsDef) { box.innerHTML = '<div class="ds-bottom-note">（定义库为空）</div>'; return; }
+    box.innerHTML = '<div class="ds-bottom-note">读取中…</div>';
+    try {
+      const record = await getJSON("/api/definitions/" + encodeURIComponent(DS_BOTTOM.testsDef));
+      if (token !== DS_BOTTOM.testsSeq || !box.isConnected) return;
+      box.innerHTML = dsBottomTestResultsHtml(record && record.testResults,
+        record && record.status, record && record.rev);
+    } catch (err) {
+      if (token !== DS_BOTTOM.testsSeq || !box.isConnected) return;
+      box.innerHTML = '<div class="ds-bottom-err">读取失败：' + esc(String((err && err.message) || err)) + "</div>";
+    }
+  }
+
+  function dsBottomTestResultsHtml(results, status, rev) { // 测试态呈现（总括＋逐套件；与 H10 面板同源字段）
+    if (!results || typeof results !== "object") {
+      return '<div class="ds-bottom-note">尚无测试结果（状态 ' + esc(String(status || "")) + " · rev " +
+        num(rev, 0) + "；跑测后回填）</div>";
+    }
+    const suites = (results.suites && typeof results.suites === "object") ? results.suites : {};
+    const counts = (results.counts && typeof results.counts === "object") ? results.counts : {};
+    const total = num(counts.passed, 0) + num(counts.failed, 0);
+    let html = '<div class="ds-bottom-note"><b>' + (results.passed ? "✓ 全部通过" : "✗ 存在失败") +
+      "</b> · 套件 " + num(counts.passed, 0) + "/" + total + " 通过 · 状态 " + esc(String(status || "")) +
+      " · rev " + num(rev, 0) + "</div>";
+    Object.keys(suites).forEach(function (name) {
+      const suite = suites[name] || {};
+      html += '<div class="ds-test-suite' + (suite.passed ? " ok" : " bad") + '" style="margin:2px 0;">' +
+        (suite.passed ? "✓ " : "✗ ") + esc(String(name)) +
+        (suite.passed ? "" : ' <span class="ds-test-suite-err">' + esc(String(suite.error || "")) + "</span>") +
+        "</div>";
+    });
+    return html;
+  }
+
+  /* ----- 定义diff页签：字段级 diff＋风险标记（H19:308「定义diff」；审查深操作走阶段条·审查 H12） ----- */
+
+  function dsBottomDefdiffHtml() {
+    return '<div class="ds-bottom-head"><b>定义diff</b><span>字段级变更＋风险标记（只读）</span></div>' +
+      '<div class="ds-bottom-note">拉取中…（GET /api/definitions/{id}/diff）</div>';
+  }
+
+  async function dsBottomDefdiffRun() {
+    const box = document.getElementById("ds-bottom-body");
+    if (!box || DS_BOTTOM.tab !== "defdiff") return;
+    const token = DS_BOTTOM.defdiffSeq = DS_BOTTOM.defdiffSeq + 1;
+    box.innerHTML = dsBottomDefdiffHtml();
+    let defs;
+    try {
+      defs = await getJSON("/api/definitions");
+    } catch (err) {
+      if (token !== DS_BOTTOM.defdiffSeq || !box.isConnected) return;
+      box.innerHTML = '<div class="ds-bottom-head"><b>定义diff</b><span>字段级变更＋风险标记（只读）</span></div>' +
+        '<div class="ds-bottom-err">取数失败：' + esc(String((err && err.message) || err)) + "</div>";
+      return;
+    }
+    const rows = (defs && Array.isArray(defs.records)) ? defs.records : [];
+    if (!DS_BOTTOM.defdiffDef || !rows.some(function (row) { return String((row && row.id) || "") === DS_BOTTOM.defdiffDef; })) {
+      DS_BOTTOM.defdiffDef = rows.length ? String(rows[0].id || "") : "";
+    }
+    if (!DS_BOTTOM.defdiffDef) {
+      if (token !== DS_BOTTOM.defdiffSeq || !box.isConnected) return;
+      box.innerHTML = '<div class="ds-bottom-head"><b>定义diff</b><span>字段级变更＋风险标记（只读）</span></div>' +
+        '<div class="ds-bottom-note">（定义库为空）</div>';
+      return;
+    }
+    try {
+      const diff = await getJSON("/api/definitions/" + encodeURIComponent(DS_BOTTOM.defdiffDef) + "/diff");
+      if (token !== DS_BOTTOM.defdiffSeq || !box.isConnected) return;
+      box.innerHTML = dsBottomDefdiffSummaryHtml(diff, rows);
+    } catch (err) {
+      if (token !== DS_BOTTOM.defdiffSeq || !box.isConnected) return;
+      box.innerHTML = '<div class="ds-bottom-head"><b>定义diff</b><span>字段级变更＋风险标记（只读）</span></div>' +
+        '<div class="ds-bottom-err">diff 读取失败：' + esc(String((err && err.message) || err)) + "</div>";
+    }
+  }
+
+  function dsBottomDefdiffSummaryHtml(diff, rows) { // base/head 摘要行＋字段级行＋风险标记行（H12:301 同屏口径）
+    const item = (diff && typeof diff === "object") ? diff : {};
+    const base = (item.base && typeof item.base === "object") ? item.base : null;
+    const head = (item.head && typeof item.head === "object") ? item.head : null;
+    const fields = Array.isArray(item.fields) ? item.fields : [];
+    const risks = Array.isArray(item.risks) ? item.risks : [];
+    let html = '<div class="ds-bottom-head"><b>定义diff</b><span>字段级变更＋风险标记（只读）</span>' +
+      '<button type="button" class="ds-bottom-btn" data-ds-bottom-btn="defdiff-run">刷新</button></div>' +
+      '<div class="ds-bottom-note">定义 ' + dsBottomDefselHtml("defdiff", rows) +
+      " · base " + (base ? ("rev " + num(base.rev, 0) + " · " + esc(String(base.version || ""))) : "—（首修订，对空基线）") +
+      " → head rev " + num(head && head.rev, 0) + " · " + esc(String((head && head.version) || "")) + "</div>";
+    html += '<div class="ds-bottom-note">定义 diff（字段级，' + fields.length + " 项）：</div>";
+    if (!fields.length) html += '<div class="ds-bottom-note">（无字段变更）</div>';
+    fields.forEach(function (field) {
+      const entry = (field && typeof field === "object") ? field : {};
+      const kind = String(entry.kind || "");
+      const badge = kind === "added" ? "新增" : kind === "removed" ? "删除" : "变更";
+      html += '<div class="ds-diff-row"><span class="ds-diff-badge ' + esc(kind) + '">' + badge + "</span>" +
+        "<b>" + esc(String(entry.field || "")) + "</b>" +
+        (kind === "added" ? "" : '<span class="ds-diff-old">' + esc(dsBottomDiffValueText(entry.base)) + "</span>") +
+        (kind === "removed" ? "" : '<span class="ds-diff-new">' + esc(dsBottomDiffValueText(entry.head)) + "</span>") +
+        "</div>";
+    });
+    html += '<div class="ds-bottom-note">风险标记（' + risks.length + " 项，四类：state 迁移/流契约/定时/模块开关）：</div>";
+    if (!risks.length) html += '<div class="ds-bottom-note">（无风险标记）</div>';
+    risks.forEach(function (risk) {
+      const entry = (risk && typeof risk === "object") ? risk : {};
+      html += '<div class="ds-diff-risk"><b>⚠ ' + esc(String(entry.kind || "")) + "</b>" +
+        esc(String(entry.detail || entry.reason || "")) +
+        (entry.path ? " · " + esc(String(entry.path)) : "") + "</div>";
+    });
+    return html;
+  }
+
+  /* ----- 生成产物页签：产物哈希表（H19:308「生成产物」；生成深操作走阶段条·生成） ----- */
+
+  function dsBottomArtifactsHtml() {
+    return '<div class="ds-bottom-head"><b>生成产物</b><span>产物哈希与字节数（只读）</span></div>' +
+      '<div class="ds-bottom-note">拉取中…（GET /api/definitions/{id}）</div>';
+  }
+
+  async function dsBottomArtifactsRun() {
+    const box = document.getElementById("ds-bottom-body");
+    if (!box || DS_BOTTOM.tab !== "artifacts") return;
+    const token = DS_BOTTOM.artifactsSeq = DS_BOTTOM.artifactsSeq + 1;
+    box.innerHTML = dsBottomArtifactsHtml();
+    let defs;
+    try {
+      defs = await getJSON("/api/definitions");
+    } catch (err) {
+      if (token !== DS_BOTTOM.artifactsSeq || !box.isConnected) return;
+      box.innerHTML = '<div class="ds-bottom-head"><b>生成产物</b><span>产物哈希与字节数（只读）</span></div>' +
+        '<div class="ds-bottom-err">取数失败：' + esc(String((err && err.message) || err)) + "</div>";
+      return;
+    }
+    const rows = (defs && Array.isArray(defs.records)) ? defs.records : [];
+    if (!DS_BOTTOM.artifactsDef || !rows.some(function (row) { return String((row && row.id) || "") === DS_BOTTOM.artifactsDef; })) {
+      DS_BOTTOM.artifactsDef = rows.length ? String(rows[0].id || "") : "";
+    }
+    if (!DS_BOTTOM.artifactsDef) {
+      if (token !== DS_BOTTOM.artifactsSeq || !box.isConnected) return;
+      box.innerHTML = '<div class="ds-bottom-head"><b>生成产物</b><span>产物哈希与字节数（只读）</span></div>' +
+        '<div class="ds-bottom-note">（定义库为空）</div>';
+      return;
+    }
+    try {
+      const record = await getJSON("/api/definitions/" + encodeURIComponent(DS_BOTTOM.artifactsDef));
+      if (token !== DS_BOTTOM.artifactsSeq || !box.isConnected) return;
+      box.innerHTML = dsBottomArtifactsSummaryHtml(record, rows);
+    } catch (err) {
+      if (token !== DS_BOTTOM.artifactsSeq || !box.isConnected) return;
+      box.innerHTML = '<div class="ds-bottom-head"><b>生成产物</b><span>产物哈希与字节数（只读）</span></div>' +
+        '<div class="ds-bottom-err">读取失败：' + esc(String((err && err.message) || err)) + "</div>";
+    }
+  }
+
+  function dsBottomArtifactsSummaryHtml(record, rows) { // 产物表（targets 哈希/字节数/生成时间；空态指路）
+    const item = (record && typeof record === "object") ? record : {};
+    const artifacts = (item.artifacts && typeof item.artifacts === "object") ? item.artifacts : {};
+    const targets = (artifacts.targets && typeof artifacts.targets === "object") ? artifacts.targets : {};
+    const names = Object.keys(targets);
+    let html = '<div class="ds-bottom-head"><b>生成产物</b><span>产物哈希与字节数（只读）</span>' +
+      '<button type="button" class="ds-bottom-btn" data-ds-bottom-btn="artifacts-run">刷新</button></div>' +
+      '<div class="ds-bottom-note">定义 ' + dsBottomDefselHtml("artifacts", rows) + "</div>";
+    if (!names.length) {
+      return html + '<div class="ds-bottom-note">（尚未生成产物——阶段条·生成 或 POST /api/definitions/{id}/generate）</div>';
+    }
+    html += '<div class="ds-bottom-note">产物 ' + names.length + " 项（record.artifacts.targets）：</div>";
+    names.forEach(function (name) {
+      const entry = (targets[name] && typeof targets[name] === "object") ? targets[name] : {};
+      html += '<div class="ds-diff-row"><b>' + esc(String(name)) + "</b>" +
+        '<span class="ds-diff-new">sha256 ' + esc(String(entry.sha256 || "").slice(0, 16)) + "…</span>" +
+        '<span class="ds-diff-old">' + num(entry.bytes, 0) + " B · " + esc(dsBottomAuditTime(entry.generatedAt)) + "</span></div>";
+    });
+    return html;
+  }
+
+  /* ----- 审计页签：审计时间线（H19:308「审计」；GET /api/audit——count＋records） ----- */
+
+  function dsBottomAuditHtml() {
+    return '<div class="ds-bottom-head"><b>审计</b><span>审计时间线（只读）</span></div>' +
+      '<div class="ds-bottom-note">拉取中…（GET /api/audit）</div>';
+  }
+
+  async function dsBottomAuditRun() {
+    const box = document.getElementById("ds-bottom-body");
+    if (!box || DS_BOTTOM.tab !== "audit") return;
+    const token = DS_BOTTOM.auditSeq = DS_BOTTOM.auditSeq + 1;
+    box.innerHTML = dsBottomAuditHtml();
+    let audit;
+    try {
+      audit = await getJSON("/api/audit?limit=100");
+    } catch (err) {
+      if (token !== DS_BOTTOM.auditSeq || !box.isConnected) return;
+      box.innerHTML = '<div class="ds-bottom-head"><b>审计</b><span>审计时间线（只读）</span></div>' +
+        '<div class="ds-bottom-err">取数失败：' + esc(String((err && err.message) || err)) + "</div>";
+      return;
+    }
+    if (token !== DS_BOTTOM.auditSeq || !box.isConnected) return;
+    box.innerHTML = dsBottomAuditSummaryHtml(audit);
+  }
+
+  function dsBottomAuditSummaryHtml(audit) { // count 总行＋records 时间线（新→旧尾部 ≤limit）
+    const item = (audit && typeof audit === "object") ? audit : {};
+    const records = Array.isArray(item.records) ? item.records : [];
+    let html = '<div class="ds-bottom-head"><b>审计</b><span>审计时间线（只读）</span>' +
+      '<button type="button" class="ds-bottom-btn" data-ds-bottom-btn="audit-run">刷新</button></div>' +
+      '<div class="ds-bottom-note">audit.jsonl 共 ' + num(item.count, 0) + " 条（AuditBody 唯一写者）；" +
+      "下方最近 " + records.length + " 条（GET /api/audit）：</div>";
+    if (!records.length) html += '<div class="ds-bottom-note">（尚无审计记录）</div>';
+    records.slice().reverse().forEach(function (rec) {
+      const entry = (rec && typeof rec === "object") ? rec : {};
+      html += '<div class="ds-audit-row"><i>' + esc(dsBottomAuditTime(entry.ts)) + "</i>" +
+        "<b>" + esc(String(entry.kind || "")) + "</b>" +
+        "<span>" + esc(String(entry.subject || "")) + "</span>" +
+        "<span>操作者 " + esc(String(entry.operator || "—")) + "</span></div>";
+    });
+    return html;
+  }
+
+  /* ----- 协作页签：审查留痕（H19:308「协作」；review/reviews 四决策批注与指派） ----- */
+
+  function dsBottomCollabHtml() {
+    return '<div class="ds-bottom-head"><b>协作</b><span>审查留痕（决策/批注/指派）</span></div>' +
+      '<div class="ds-bottom-note">拉取中…（GET /api/definitions/{id}）</div>';
+  }
+
+  async function dsBottomCollabRun() {
+    const box = document.getElementById("ds-bottom-body");
+    if (!box || DS_BOTTOM.tab !== "collab") return;
+    const token = DS_BOTTOM.collabSeq = DS_BOTTOM.collabSeq + 1;
+    box.innerHTML = dsBottomCollabHtml();
+    let defs;
+    try {
+      defs = await getJSON("/api/definitions");
+    } catch (err) {
+      if (token !== DS_BOTTOM.collabSeq || !box.isConnected) return;
+      box.innerHTML = '<div class="ds-bottom-head"><b>协作</b><span>审查留痕（决策/批注/指派）</span></div>' +
+        '<div class="ds-bottom-err">取数失败：' + esc(String((err && err.message) || err)) + "</div>";
+      return;
+    }
+    const rows = (defs && Array.isArray(defs.records)) ? defs.records : [];
+    if (!DS_BOTTOM.collabDef || !rows.some(function (row) { return String((row && row.id) || "") === DS_BOTTOM.collabDef; })) {
+      DS_BOTTOM.collabDef = rows.length ? String(rows[0].id || "") : "";
+    }
+    if (!DS_BOTTOM.collabDef) {
+      if (token !== DS_BOTTOM.collabSeq || !box.isConnected) return;
+      box.innerHTML = '<div class="ds-bottom-head"><b>协作</b><span>审查留痕（决策/批注/指派）</span></div>' +
+        '<div class="ds-bottom-note">（定义库为空）</div>';
+      return;
+    }
+    try {
+      const record = await getJSON("/api/definitions/" + encodeURIComponent(DS_BOTTOM.collabDef));
+      if (token !== DS_BOTTOM.collabSeq || !box.isConnected) return;
+      box.innerHTML = dsBottomCollabSummaryHtml(record, rows);
+    } catch (err) {
+      if (token !== DS_BOTTOM.collabSeq || !box.isConnected) return;
+      box.innerHTML = '<div class="ds-bottom-head"><b>协作</b><span>审查留痕（决策/批注/指派）</span></div>' +
+        '<div class="ds-bottom-err">读取失败：' + esc(String((err && err.message) || err)) + "</div>";
+    }
+  }
+
+  function dsBottomCollabSummaryHtml(record, rows) { // 最新审查态＋历史留痕（决策/操作者/批注/指派对象）
+    const item = (record && typeof record === "object") ? record : {};
+    const review = (item.review && typeof item.review === "object") ? item.review : null;
+    const reviews = Array.isArray(item.reviews) ? item.reviews : [];
+    let html = '<div class="ds-bottom-head"><b>协作</b><span>审查留痕（决策/批注/指派）</span>' +
+      '<button type="button" class="ds-bottom-btn" data-ds-bottom-btn="collab-run">刷新</button></div>' +
+      '<div class="ds-bottom-note">定义 ' + dsBottomDefselHtml("collab", rows) + "</div>";
+    html += '<div class="ds-bottom-note">最新审查：' +
+      (review
+        ? "<b>" + esc(String(review.decision || "")) + "</b> · 操作者 " + esc(String(review.operator || "—")) +
+          (review.assignee ? " · 指派 " + esc(String(review.assignee)) : "") +
+          " · " + esc(dsBottomAuditTime(review.reviewedAt)) +
+          (review.comment ? " · 批注 " + esc(String(review.comment)) : "")
+        : "（尚未审查——阶段条·审查 发起四决策）") + "</div>";
+    html += '<div class="ds-bottom-note">历史留痕 ' + reviews.length + " 条（record.reviews）：</div>";
+    if (!reviews.length) html += '<div class="ds-bottom-note">（无历史记录）</div>';
+    reviews.slice().reverse().forEach(function (rec) {
+      const entry = (rec && typeof rec === "object") ? rec : {};
+      html += '<div class="ds-audit-row"><i>' + esc(dsBottomAuditTime(entry.reviewedAt)) + "</i>" +
+        "<b>" + esc(String(entry.decision || "")) + "</b>" +
+        "<span>操作者 " + esc(String(entry.operator || "—")) + "</span>" +
+        (entry.assignee ? "<span>指派 " + esc(String(entry.assignee)) + "</span>" : "") +
+        (entry.comment ? "<span>批注 " + esc(String(entry.comment)) + "</span>" : "") +
+        "<span>rev " + num(entry.rev, 0) + "</span></div>";
+    });
+    return html;
+  }
+
   /* ---------- v2.0 任务 12：观测覆盖层——R 键/命令面板同源开关＋setInterval 1.5s 单点轮询
        GET /api/telemetry＋/api/lag＋/api/graph 并发（过期令牌＋防重入），卡片徽章按体 id
        只更新文本不整卡重渲，连线流速=telemetry.backtest.events 每流推送计数差分÷真实间隔；
@@ -9605,6 +10009,245 @@
     return String(value);
   }
 
+  /* ---------- 任务 11（P1-11）审查视图 H12:301 / §3.10:179-187：三栏数据面（定义 diff
+       字段级可评论 / 生成 diff 产物哈希只读 / 风险标记四类高亮——state 迁移/流契约变更/
+       定时变更/模块开关变更）＋测试结果同屏（H12:301「测试分层显示」）＋操作行四决策
+       （§3.10:185 批准/拒绝/要求修改/指派）。写路径唯一：POST /api/definitions/{id}/review
+       →sys.lifecycle→registry→store.review_definition（落记录留痕 rev+1；批准≠发布，
+       不改六态）；operator 固定 reviewer（单机审查口径）；@通知/变更集/锁定不在本任务；
+       阶段条·审查 / Esc（画布与容器两路径）关闭 ---------- */
+  const DS_REVIEW = { open: false, busy: false, defId: "", diff: null, record: null };
+
+  function dsReviewOpen() {
+    const box = document.getElementById("ds-review-dialog");
+    if (!box) return;
+    box.classList.remove("hidden");
+    DS_REVIEW.open = true;
+    dsReviewLoad();
+  }
+
+  function dsReviewClose() {
+    const box = document.getElementById("ds-review-dialog");
+    if (box) box.classList.add("hidden");
+    DS_REVIEW.open = false;
+  }
+
+  function dsReviewMsg(text) {
+    const span = document.getElementById("ds-review-msg");
+    if (span) span.textContent = String(text || "");
+  }
+
+  // 取数：定义下拉（/api/definitions；DS_LIB 缓存复用同 dsTestLoad）→ 选中定义 diff＋记录
+  async function dsReviewLoad() {
+    let defs;
+    if (DS_LIB.defs && Array.isArray(DS_LIB.defs.records)) {
+      defs = DS_LIB.defs;
+    } else {
+      try {
+        defs = await getJSON("/api/definitions");
+      } catch (err) {
+        defs = { count: 0, records: [] };
+      }
+    }
+    const rows = (defs && Array.isArray(defs.records)) ? defs.records : [];
+    const sel = document.getElementById("ds-review-defs");
+    if (sel) {
+      let html = "";
+      rows.forEach(function (row) {
+        const id = String((row && row.id) || "");
+        html += '<option value="' + esc(id) + '">' + esc(id + " · " + String((row && row.status) || "") +
+          " · rev " + num(row && row.rev, 0)) + "</option>";
+      });
+      sel.innerHTML = html || '<option value="">（定义库为空：先在库面板新建定义）</option>';
+      if (DS_REVIEW.defId && rows.some(function (row) { return String((row && row.id) || "") === DS_REVIEW.defId; })) {
+        sel.value = DS_REVIEW.defId;
+      }
+      DS_REVIEW.defId = String(sel.value || "");
+    }
+    if (!DS_REVIEW.defId) {
+      dsReviewMsg("定义库为空：先在库面板新建定义");
+      return;
+    }
+    dsReviewLoadDef();
+  }
+
+  // 选中定义取数：diff（GET /api/definitions/{id}/diff）＋现行记录（GET /api/definitions/{id}）
+  async function dsReviewLoadDef() {
+    if (!DS_REVIEW.defId) return;
+    dsReviewMsg("取数中…（diff ＋现行记录）");
+    let diff, record;
+    try {
+      const fetched = await Promise.all([
+        getJSON("/api/definitions/" + encodeURIComponent(DS_REVIEW.defId) + "/diff"),
+        getJSON("/api/definitions/" + encodeURIComponent(DS_REVIEW.defId)),
+      ]);
+      diff = fetched[0];
+      record = fetched[1];
+    } catch (err) {
+      dsReviewMsg("取数失败：" + String((err && err.message) || err));
+      return;
+    }
+    DS_REVIEW.diff = diff;
+    DS_REVIEW.record = record;
+    dsReviewRender();
+  }
+
+  function dsReviewKindBadge(kind) { // diff 徽标（三栏同色语义：added/removed/changed）
+    const key = String(kind || "");
+    const text = key === "added" ? "新增" : key === "removed" ? "删除" : "变更";
+    return '<span class="ds-review-badge ' + esc(key) + '">' + text + "</span>";
+  }
+
+  function dsReviewRender() { // 三栏＋测试＋历史（数据缺失如实空态，不摆设）
+    const diff = (DS_REVIEW.diff && typeof DS_REVIEW.diff === "object") ? DS_REVIEW.diff : {};
+    const record = (DS_REVIEW.record && typeof DS_REVIEW.record === "object") ? DS_REVIEW.record : {};
+    const base = (diff.base && typeof diff.base === "object") ? diff.base : null;
+    const head = (diff.head && typeof diff.head === "object") ? diff.head : {};
+    const headSpan = document.getElementById("ds-review-head");
+    if (headSpan) {
+      headSpan.textContent = "rev " + num(head.rev, 0) + " · " + String(head.version || "") +
+        " · " + String(head.status || "") +
+        (base ? " · base rev " + num(base.rev, 0) : " · base —（首修订，对空基线）");
+    }
+    const defdiffBox = document.getElementById("ds-review-defdiff");
+    if (defdiffBox) defdiffBox.innerHTML = dsReviewDefdiffHtml(diff);
+    const artifactsBox = document.getElementById("ds-review-artifacts");
+    if (artifactsBox) artifactsBox.innerHTML = dsReviewArtifactsHtml(diff);
+    const risksBox = document.getElementById("ds-review-risks");
+    if (risksBox) risksBox.innerHTML = dsReviewRisksHtml(diff);
+    const testsBox = document.getElementById("ds-review-tests");
+    if (testsBox) testsBox.innerHTML = dsReviewTestsHtml(record);
+    const historyBox = document.getElementById("ds-review-history");
+    if (historyBox) historyBox.innerHTML = dsReviewHistoryHtml(record);
+    dsReviewMsg("");
+  }
+
+  // 第一栏·定义 diff（字段级，可评论——批注走操作行 §3.10:185）
+  function dsReviewDefdiffHtml(diff) {
+    const fields = Array.isArray(diff.fields) ? diff.fields : [];
+    let html = "<b>定义 diff</b><span>字段级（" + fields.length + " 项）</span>";
+    if (!fields.length) html += '<div class="ds-review-empty">（无字段变更）</div>';
+    fields.forEach(function (field) {
+      const item = (field && typeof field === "object") ? field : {};
+      html += '<div class="ds-review-row">' + dsReviewKindBadge(item.kind) +
+        "<b>" + esc(String(item.field || "")) + "</b>" +
+        (item.kind === "added" ? "" : '<span class="ds-review-old">' + esc(dsBottomDiffValueText(item.base)) + "</span>") +
+        (item.kind === "removed" ? "" : '<span class="ds-review-new">' + esc(dsBottomDiffValueText(item.head)) + "</span>") +
+        "</div>";
+    });
+    return html;
+  }
+
+  // 第二栏·生成 diff（产物哈希/字节数，只读）
+  function dsReviewArtifactsHtml(diff) {
+    const artifacts = Array.isArray(diff.artifacts) ? diff.artifacts : [];
+    let html = "<b>生成 diff</b><span>产物哈希（" + artifacts.length + " 项，只读）</span>";
+    if (!artifacts.length) html += '<div class="ds-review-empty">（无产物变更——首修订或未生成）</div>';
+    artifacts.forEach(function (entry) {
+      const item = (entry && typeof entry === "object") ? entry : {};
+      const digest = (item.head && typeof item.head === "object") ? item.head : (item.base || {});
+      html += '<div class="ds-review-row">' + dsReviewKindBadge(item.kind) +
+        "<b>" + esc(String(item.target || "")) + "</b>" +
+        '<span class="ds-review-new">sha256 ' + esc(String(digest.sha256 || "").slice(0, 16)) + "…</span>" +
+        '<span class="ds-review-old">' + num(digest.bytes, 0) + " B</span></div>";
+    });
+    return html;
+  }
+
+  // 第三栏·风险标记（四类高亮：§3.10:181 state 迁移/流契约变更/定时变更/模块开关变更）
+  function dsReviewRisksHtml(diff) {
+    const risks = Array.isArray(diff.risks) ? diff.risks : [];
+    const breaking = Array.isArray(diff.breaking) ? diff.breaking : [];
+    let html = "<b>风险标记</b><span>四类（" + risks.length + " 项）</span>";
+    if (!risks.length && !breaking.length) {
+      html += '<div class="ds-review-empty">（无风险标记——首修订或纯非破坏变更）</div>';
+    }
+    risks.forEach(function (risk) {
+      const item = (risk && typeof risk === "object") ? risk : {};
+      html += '<div class="ds-review-risk"><b>⚠ ' + esc(String(item.kind || "")) + "</b>" +
+        '<span>' + esc(String(item.detail || "")) + "</span></div>";
+    });
+    breaking.forEach(function (item) {
+      const entry = (item && typeof item === "object") ? item : {};
+      html += '<div class="ds-review-risk"><b>⚠ 破坏性</b><span>' +
+        esc(String(entry.kind || entry.reason || "")) +
+        (entry.detail ? " · " + esc(String(entry.detail)) : "") + "</span></div>";
+    });
+    return html;
+  }
+
+  // 测试结果同屏（H12:301「测试分层显示」；复用底部测试页渲染字段口径）
+  function dsReviewTestsHtml(record) {
+    const results = record && record.testResults;
+    if (!results || typeof results !== "object") {
+      return '<b>测试结果</b><span>同屏（H12:301）</span><div class="ds-review-empty">尚无测试结果（跑测走阶段条·测试）</div>';
+    }
+    const suites = (results.suites && typeof results.suites === "object") ? results.suites : {};
+    const counts = (results.counts && typeof results.counts === "object") ? results.counts : {};
+    const total = num(counts.passed, 0) + num(counts.failed, 0);
+    let html = "<b>测试结果</b><span>同屏（H12:301）· <b>" + (results.passed ? "✓ 全部通过" : "✗ 存在失败") +
+      "</b> · 套件 " + num(counts.passed, 0) + "/" + total + "</span>";
+    Object.keys(suites).forEach(function (name) {
+      const suite = suites[name] || {};
+      html += '<div class="ds-review-row"><b>' + (suite.passed ? "✓" : "✗") + " " + esc(String(name)) + "</b>" +
+        (suite.passed ? "" : '<span class="ds-review-old">' + esc(String(suite.error || "")) + "</span>") + "</div>";
+    });
+    return html;
+  }
+
+  // 审查留痕（record.review 最新＋reviews 历史——落记录只读回显）
+  function dsReviewHistoryHtml(record) {
+    const review = (record && record.review && typeof record.review === "object") ? record.review : null;
+    const reviews = Array.isArray(record && record.reviews) ? record.reviews : [];
+    let html = "<b>审查留痕</b><span>最新：" +
+      (review
+        ? esc(String(review.decision || "")) + " · 操作者 " + esc(String(review.operator || "—")) +
+          (review.assignee ? " · 指派 " + esc(String(review.assignee)) : "") +
+          " · rev " + num(review.rev, 0)
+        : "尚未审查") + "（历史 " + reviews.length + " 条）</span>";
+    reviews.slice().reverse().forEach(function (rec) {
+      const entry = (rec && typeof rec === "object") ? rec : {};
+      html += '<div class="ds-review-row"><b>' + esc(String(entry.decision || "")) + "</b>" +
+        "<span>操作者 " + esc(String(entry.operator || "—")) + "</span>" +
+        (entry.assignee ? "<span>指派 " + esc(String(entry.assignee)) + "</span>" : "") +
+        (entry.comment ? "<span>批注 " + esc(String(entry.comment)) + "</span>" : "") +
+        "<span>rev " + num(entry.rev, 0) + "</span></div>";
+    });
+    return html;
+  }
+
+  // 四决策（§3.10:185）：POST /api/definitions/{id}/review——批准/拒绝/要求修改/指派；
+  // 指派须填对象（后端 DefinitionValidationError→400 如实提示）；成功后刷新三栏与留痕
+  async function dsReviewRun(decision) {
+    if (DS_REVIEW.busy) return;
+    decision = String(decision || "");
+    const id = DS_REVIEW.defId;
+    if (!id) { dsReviewMsg("先选择定义（定义库为空时先在库面板新建）"); return; }
+    const commentEl = document.getElementById("ds-review-comment");
+    const assigneeEl = document.getElementById("ds-review-assignee");
+    const payload = {
+      decision: decision,
+      comment: String((commentEl && commentEl.value) || ""),
+      operator: "reviewer", // 单机审查口径：操作者固定（§3.10:185 留痕字段）
+    };
+    const assignee = String((assigneeEl && assigneeEl.value) || "").trim();
+    if (decision === "assign") payload.assignee = assignee;
+    DS_REVIEW.busy = true;
+    dsReviewMsg("审查提交中…（" + decision + "）");
+    try {
+      const res = await postJSON("/api/definitions/" + encodeURIComponent(id) + "/review", payload);
+      dsReviewMsg("已落记录（rev " + num(res && res.rev, 0) + "，留痕 rev+1；批准≠发布——发布走阶段条·发布）");
+      if (commentEl) commentEl.value = "";
+      if (assigneeEl) assigneeEl.value = "";
+      dsLibDefsRefresh(); // 定义库索引失效重拉（rev 随审查递增）
+      await dsReviewLoadDef(); // 三栏＋留痕刷新（diff base 指针随 rev 前移）
+    } catch (err) {
+      dsReviewMsg("审查失败：" + String((err && err.message) || err) + "（指派须填对象）");
+    } finally {
+      DS_REVIEW.busy = false;
+    }
+  }
+
   // 两对话框事件绑定（幂等）：关闭/导出/导入/发布/回滚/刷新＋容器 Esc（输入框聚焦路径；
   // 画布/顶栏焦点路径走模块 keydown 的对话框 Esc 分支，链序先于命令面板 Esc）
   const DS_DIALOGS = { bound: false };
@@ -9719,6 +10362,29 @@
         dsTestClose();
       });
     }
+    const reviewBox = document.getElementById("ds-review-dialog");
+    if (reviewBox) { // 任务 11 H12/§3.10：审查视图（关闭/四决策/切定义＋容器 Esc）
+      reviewBox.addEventListener("click", function (event) {
+        if (event.target.closest("[data-ds-review-close]")) {
+          dsReviewClose();
+          return;
+        }
+        const act = event.target.closest("[data-ds-review-act]");
+        if (act) dsReviewRun(String(act.dataset.dsReviewAct || ""));
+      });
+      reviewBox.addEventListener("change", function (event) { // 切定义即重拉三栏＋留痕
+        if (event.target && event.target.id === "ds-review-defs") {
+          DS_REVIEW.defId = String(event.target.value || "");
+          dsReviewLoadDef();
+        }
+      });
+      reviewBox.addEventListener("keydown", function (event) { // 输入框聚焦路径 Esc 关视图
+        if (event.key !== "Escape") return;
+        event.preventDefault();
+        event.stopPropagation();
+        dsReviewClose();
+      });
+    }
   }
 
   /* ---------- 绑定（幂等；#ds-bottom-body 静态容器事件委托，重渲染无需重绑） ---------- */
@@ -9768,6 +10434,11 @@
         else if (act === "compile-run") dsBottomCompileRun();
         else if (act === "snap-run") dsBottomSnapshotsRun(); // 任务 11b：快照差异「刷新对比」
         else if (act === "refactor-run") dsBottomRefactorRun(); // 任务 11b：重构日志「刷新」
+        else if (act === "tests-run") dsBottomTestsRun(); // 任务 11（P1-11 H19）：测试页「刷新」
+        else if (act === "defdiff-run") dsBottomDefdiffRun(); // 任务 11（P1-11 H19）：定义diff页「刷新」
+        else if (act === "artifacts-run") dsBottomArtifactsRun(); // 任务 11（P1-11 H19）：生成产物页「刷新」
+        else if (act === "audit-run") dsBottomAuditRun(); // 任务 11（P1-11 H19）：审计页「刷新」
+        else if (act === "collab-run") dsBottomCollabRun(); // 任务 11（P1-11 H19）：协作页「刷新」
         else { // 任务 11b：事件字典/流契约编辑按钮（文本框手改优先 → 权威 DSL）
           dsSyncFromText();
           const dsl = OPS.designDsl;
@@ -9781,6 +10452,16 @@
         }
       });
       body.addEventListener("change", function (event) { // 任务 11b：事件字典/流契约行内编辑提交（change＝失焦/回车）
+        const defsel = event.target.closest ? event.target.closest("[data-ds-bottom-defsel]") : null;
+        if (defsel) { // 任务 11（P1-11 H19）：五新页签定义下拉切换 → 记忆选择并重拉该页数据
+          const key = String(defsel.dataset.dsBottomDefsel || "");
+          const val = String(defsel.value || "");
+          if (key === "tests") { DS_BOTTOM.testsDef = val; dsBottomTestsLoadResult(DS_BOTTOM.testsSeq); }
+          else if (key === "defdiff") { DS_BOTTOM.defdiffDef = val; dsBottomDefdiffRun(); }
+          else if (key === "artifacts") { DS_BOTTOM.artifactsDef = val; dsBottomArtifactsRun(); }
+          else if (key === "collab") { DS_BOTTOM.collabDef = val; dsBottomCollabRun(); }
+          return;
+        }
         const input = event.target.closest ? event.target.closest("[data-ds-event], [data-ds-ctr]") : null;
         if (!input) return;
         dsSyncFromText(); // 文本框手改优先 → 权威 DSL
