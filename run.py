@@ -198,6 +198,15 @@ LIFECYCLE_MAX_ROUNDS = 64  # 单次排空上限（防御级联失控；正常一
 # 任务 5（P0-1 平台即统一体）：设计器六体排空上限（事件链 user.input→designer
 # →validator/compiler→renderer/problem_view 五轮内静止；32 为防御冗余）。
 DESIGNER_MAX_ROUNDS = 32
+# 任务 13（P1-13 草稿持久化 MF-7）：设计器草稿信封 schema 版本号——autosave
+# 拍落盘（_autosave_draft_tick）与启动恢复（designer_draft_bootstrap）共用；
+# 恢复端不识别即跳过（向后兼容锚点）。
+DESIGNER_DRAFT_SCHEMA = 1
+# 任务 13（MF-7 断开兜底）：客户端断开判定宽限——最近 /api 请求 4s 内视为
+# 在线（浏览器遥测轮询 0.6s/2s 档）；超过即「已断开」，暂停中且草稿未收口
+# 时复泵补 autosave 拍（auto_resume_for_pending_draft，worker 既有唤醒内
+# 检查——不新增定时机制/线程/堆）。
+DRAFT_RESUME_GRACE = 4.0
 # 任务 5（P0-1）：设计器六体角色字面值（doc A §3:95-146 逐字；装配体与
 # TYPE_FACTORIES 工厂同源——/api/graph bodies 的 role 字段即此）。
 DESIGNER_ROLES = {
@@ -572,6 +581,11 @@ class System:
             audit_path if audit_path is not None
             else os.path.join(self.artifacts_dir, "audit.jsonl")
         )
+        # 任务 13（P1-13 草稿持久化 MF-7）：设计器草稿落盘路径——autosave 拍
+        # 驱动（TimerEvent，doc A §9.12:306 唯一定时器例外不新增机制）、变更即
+        # 写、原子 temp+rename。随 artifacts_dir 注入隔离（测试落临时目录不染
+        # 仓库）；运行时副产物不入版本库（artifacts/audit.jsonl 同口径）。
+        self.draft_path = os.path.join(self.artifacts_dir, "drafts", "designer.json")
         # 任务 17 缺口 3（③ F1-F3/② VU-14/15/16）：formulas.* 采样门控——缺口 13 debug-views 开关（默认关态零开销）
         self.fn_trace_enabled = False
         self._mount(self.dsl, self.clock, self.advance_step)
@@ -589,6 +603,17 @@ class System:
         # 任务 7（P1-7）：最近一次 /api/designer/generate 产物摘要（status_view
         # 生成哈希项唯一数据源；record_generate 为唯一写点——只存摘要不存全文）。
         self.last_generate: dict = {}
+        # 任务 13（P1-13 草稿持久化 MF-7）：autosave 拍观察基线——pump 泵帧后
+        # 比对 beats.autosave 增量（_autosave_draft_tick）；_draft_last_payload＝
+        # 上次落盘本质载荷，「仅变更时写」的比对基准；draft_error＝最近一次
+        # 草稿写盘失败原因（保险层不阻塞泵帧，可观察不抛出）。
+        self._draft_last_beat = 0
+        self._draft_last_payload: dict | None = None
+        self.draft_error = ""
+        # 任务 13（MF-7 断开兜底）：客户端活跃戳——/api 入口刷新
+        # （WorkbenchHandler._api→note_client_seen）；worker 暂停分支比对
+        # DRAFT_RESUME_GRACE 判「已断开」。
+        self._client_seen_at = time.time()
         self._jobs: dict[str, threading.Thread] = {}
         self._procs: dict[str, subprocess.Popen] = {}
         # S23：双进程物理分区（E2，未启动时为 None）
@@ -1766,7 +1791,8 @@ class System:
         模型真相在 designer 体（history/future 撤销栈同驻），视图物化在
         renderer 体；问题面板读 problem.report 物化槽，编译/执行计划读
         compile.result/execution.plan 物化槽。dirty = rev≠saved_rev
-        （发布收口对齐 saved_rev；完整草稿落盘属任务 13，本端点只报状态）。
+        （发布收口对齐 saved_rev；草稿落盘由任务 13 泵后挂钩承担且不对齐
+        saved_rev，本端点只报状态）。
         """
         with self.lock:
             designer = self._designer_body_state("designer") or {}
@@ -1803,8 +1829,9 @@ class System:
     def designer_mark_saved(self) -> dict:
         """发布收口对齐已保存修订（任务 5）：saved_rev=rev → render 的 dirty 归 False。
 
-        界面 DS.dirty 语义（发布后清脏）与后端 rev/saved_rev 口径对齐；完整
-        草稿落盘属任务 13，此处只对齐状态口径。
+        界面 DS.dirty 语义（发布后清脏）与后端 rev/saved_rev 口径对齐；草稿
+        落盘（任务 13 _autosave_draft_tick）不在此对齐——写盘不等于保存，
+        dirty 语义仍以发布收口为准。
         """
         with self.lock:
             designer = self._designer_body_state("designer") or {}
@@ -1839,6 +1866,171 @@ class System:
                         operator="publish",
                     )
         return self.designer_mark_saved()
+
+    # ---- 任务 13（P1-13 草稿持久化 MF-7）----
+    # autosave 拍驱动的设计器草稿落盘＋启动恢复。唯一定时器例外（doc A
+    # §9.12:306）：不新建线程级定时器/独立调度器/第二堆——节拍由 Tmr
+    # timer.tick 事件推进（engine._tick 弹唯一堆发布），本侧只在泵帧后观察
+    # beats.autosave 增量落盘；恢复走 set_model 正规六体链不旁路模型真相。
+
+    def _draft_essence(self, designer: dict) -> dict:
+        """草稿本质载荷（变更比对与落盘共用体；ts 由写盘时另附）。"""
+        return {
+            "schema": DESIGNER_DRAFT_SCHEMA,
+            "text": str(designer.get("text") or ""),
+            "rev": int(designer.get("rev", 0)),
+            "saved_rev": int(designer.get("saved_rev", 0)),
+            "seq": int(designer.get("seq", 0)),
+            "view": copy.deepcopy(designer.get("view") or {}),
+            "selection": [str(item) for item in (designer.get("selection") or [])],
+        }
+
+    def _autosave_draft_tick(self) -> dict:
+        """autosave 拍观察（任务 13）：beats.autosave 增量即写设计器草稿。
+
+        写盘条件＝仅变更时（二选一口径之一，已披露）：拍内本质载荷（text/
+        rev/saved_rev/seq/view/selection）与上次落盘不同才写——空闲拍不空转
+        写盘，改动后至多一个 autosave 周期内落定（30s 引擎秒；快进钟按
+        advance_step 比例折算实秒，LiveClock 即 30 实秒）。空设计（text 空、
+        首次 set_model 前）不写——UI 由运行图播种，无可落内容。saved_rev
+        原样入盘不对齐（dirty 语义＝发布收口）。原子写 temp+rename（半文件
+        不可见）；失败记 self.draft_error 不阻塞泵帧（保险层不拖垮引擎）。
+        """
+        designer = self._designer_body_state("designer") or {}
+        beat = int((designer.get("beats") or {}).get("autosave", 0))
+        if beat <= self._draft_last_beat:
+            return {"ok": True, "written": False, "reason": "no-beat"}
+        self._draft_last_beat = beat
+        essence = self._draft_essence(designer)
+        if not essence["text"]:
+            return {"ok": True, "written": False, "reason": "empty-design"}
+        if essence == self._draft_last_payload:
+            return {"ok": True, "written": False, "reason": "unchanged"}
+        payload = dict(essence)
+        payload["ts"] = time.time()
+        try:
+            directory = os.path.dirname(self.draft_path)
+            if directory:
+                os.makedirs(directory, exist_ok=True)
+            tmp_path = self.draft_path + ".tmp"
+            with open(tmp_path, "w", encoding="utf-8") as handle:
+                json.dump(payload, handle, ensure_ascii=False)
+            os.replace(tmp_path, self.draft_path)
+        except OSError as exc:
+            self.draft_error = "%s: %s" % (type(exc).__name__, exc)
+            return {"ok": False, "written": False, "error": self.draft_error}
+        self.draft_error = ""
+        self._draft_last_payload = essence
+        return {"ok": True, "written": True, "beat": beat}
+
+    def designer_draft_bootstrap(self) -> dict:
+        """启动草稿恢复（任务 13）：上会话 autosave 草稿经正规事件链回填。
+
+        服务器启动引导（bootstrap_lifecycle 同区先例，main() 于 HTTP 服务
+        前调用）：草稿在则 set_model 走正规六体链（validator/compiler/
+        renderer 全链刷新——designer_publish_finalize 同链不旁路模型真相），
+        随后回填 rev/validated_rev/saved_rev（designer_mark_saved 直写先例；
+        saved_rev 原样恢复不对齐——dirty 语义跨重启保留）与 view；selection
+        经 select 正规链回填（渲染镜像随链同步）。幂等：无草稿零副作用；
+        schema 不识别/文本不合法打印告警跳过（不阻塞启动——下个 autosave
+        拍会以当前态重写覆盖）。恢复后 /api/designer/render 即返草稿设计
+        （UI loadDesign 拉 render 全量重建，localStorage 非模型真相）。
+        """
+        try:
+            with open(self.draft_path, "r", encoding="utf-8") as handle:
+                draft = json.load(handle)
+        except FileNotFoundError:
+            return {"ok": True, "recovered": False, "reason": "no-draft"}
+        except (OSError, ValueError) as exc:
+            print("[工作台] 设计器草稿读取失败（%s: %s），跳过恢复"
+                  % (type(exc).__name__, exc))
+            return {"ok": False, "recovered": False, "reason": "unreadable"}
+        if not isinstance(draft, dict):
+            print("[工作台] 设计器草稿结构异常（%s），跳过恢复"
+                  % type(draft).__name__)
+            return {"ok": False, "recovered": False, "reason": "shape"}
+        if int(draft.get("schema") or 0) != DESIGNER_DRAFT_SCHEMA:
+            print("[工作台] 设计器草稿 schema 不识别（%r），跳过恢复"
+                  % (draft.get("schema"),))
+            return {"ok": False, "recovered": False, "reason": "schema"}
+        text = str(draft.get("text") or "")
+        try:
+            model = json.loads(text)
+        except ValueError:
+            model = None
+        if not text or not isinstance(model, dict):
+            print("[工作台] 设计器草稿文本不是合法 JSON 对象，跳过恢复")
+            return {"ok": False, "recovered": False, "reason": "text"}
+        rev = max(1, int(draft.get("rev") or 0))
+        saved_rev = max(0, min(int(draft.get("saved_rev") or 0), rev))
+        with self.lock:
+            self.designer_event(
+                "set_model", {"text": text, "reason": "草稿恢复"},
+                operator="draft",
+            )
+            designer = self._designer_body_state("designer") or {}
+            designer["rev"] = rev
+            designer["validated_rev"] = rev
+            designer["saved_rev"] = saved_rev
+            view = draft.get("view")
+            if isinstance(view, dict) and view:
+                merged = dict(designer.get("view") or {})
+                merged.update(copy.deepcopy(view))
+                designer["view"] = merged
+            selection = draft.get("selection")
+            if isinstance(selection, list) and selection:
+                self.designer_event(
+                    "select",
+                    {"ids": [str(item) for item in selection]},
+                    operator="draft",
+                )
+            designer = self._designer_body_state("designer") or {}
+            # 恢复即同步比对基准：下个拍仅在再有变更时重写（仅变更时写口径）
+            self._draft_last_beat = int(
+                (designer.get("beats") or {}).get("autosave", 0))
+            self._draft_last_payload = self._draft_essence(designer)
+        return {
+            "ok": True,
+            "recovered": True,
+            "rev": rev,
+            "saved_rev": saved_rev,
+        }
+
+    def note_client_seen(self) -> None:
+        """任务 13（MF-7 断开兜底）：客户端活跃戳——/api 入口每次调用刷新。"""
+        self._client_seen_at = time.time()
+
+    def _draft_pending(self) -> bool:
+        """任务 13：设计器有未落盘内容（autosave 拍待补——数据安全未收口）。"""
+        designer = self._designer_body_state("designer") or {}
+        if not str(designer.get("text") or ""):
+            return False
+        return self._draft_essence(designer) != self._draft_last_payload
+
+    def auto_resume_for_pending_draft(self) -> bool:
+        """任务 13（MF-7 断开兜底）：暂停中客户端已断开且草稿未收口——复泵。
+
+        设计模式进入即暂停引擎（ui/ops.js MODES.design.pause=true），断开后
+        autosave 拍随之停摆——「断开 ≤30s 自动落草稿」无法成立。仅当（暂停中
+        ∧ 设计器有未落盘内容 ∧ 客户端 DRAFT_RESUME_GRACE 秒无 /api 请求）
+        解除暂停：已连接客户端（浏览器遥测轮询 0.6s/2s 档）不自动复泵；显式
+        暂停（设计器无未落盘内容）不受影响。复泵后落盘仍由 TimerEvent 拍驱动
+        ——本检查挂在 worker 循环既有暂停唤醒里，不新增定时机制/线程/堆
+        （doc A §9.12:306 唯一定时器例外不破）；xproc 同步复泵沿
+        legacy_control resume 口径。
+        """
+        if not self.paused:
+            return False
+        if time.time() - self._client_seen_at < DRAFT_RESUME_GRACE:
+            return False
+        with self.lock:
+            if not self._draft_pending():
+                return False
+            self.paused = False
+            if self.xproc is not None:
+                self.xproc.paused = False
+        print("[工作台] 设计客户端已断开且草稿未收口：复泵补 autosave 拍（任务 13）")
+        return True
 
     def legacy_control(self, payload) -> dict:
         """旧 /api/control 动作兼容垫片（ui/app.js 既有调用：
@@ -1944,6 +2136,11 @@ class System:
             self.hot_allocs.append({"iteration": int(frame.get("iteration", 0)), "alloc": int(frame["alloc"])})
             if track:
                 self._track_slots(frame, prim_prev, ev_base, tm_base)
+            # 任务 13（P1-13 MF-7 草稿持久化）：autosave 拍观察——designer
+            # beats.autosave 增量即落设计器草稿（TimerEvent 驱动、唯一定时器
+            # 堆不新增机制；变更即写、原子落盘；saved_rev 不因写盘对齐——
+            # dirty 语义仍＝发布收口 designer_mark_saved）。
+            self._autosave_draft_tick()
             # 任务 6（R1）：回放归档已迁 replay 体（订阅 sys.metrics 承接），
             # 此处不再调 _archive_replay；帧遥测经引擎级 MetricEvent 通道送达。
             return frame
@@ -3487,6 +3684,13 @@ def worker(system: System, stop_event: threading.Event) -> None:
     """后台守护线程：未暂停时按间隔推进引擎。"""
     while not stop_event.is_set():
         if system.paused:
+            # 任务 13（MF-7 断开兜底）：暂停唤醒内检查——客户端断开且草稿
+            # 未收口则复泵（autosave 拍由 TimerEvent 驱动补写）；幂等，已
+            # 连接/无待补均静默跳过。
+            try:
+                system.auto_resume_for_pending_draft()
+            except Exception as exc:  # 兜底失败不终止工作台
+                system.latest_error = "%s: %s" % (type(exc).__name__, exc)
             time.sleep(system.interval)
             continue
         try:
@@ -3537,6 +3741,9 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
 
     def _api(self, method: str, path: str):
         system = self.system
+        # 任务 13（MF-7 断开兜底）：客户端活跃戳——所有 /api 请求刷新；
+        # worker 暂停分支据此判「已断开」（DRAFT_RESUME_GRACE 宽限）。
+        system.note_client_seen()
         # ---- 任务 4（P0-6 生命周期）：定义库 REST（写路径唯一经 sys.lifecycle） ----
         if path == "/api/definitions" and method == "GET":
             # 定义索引（registry 镜像落盘口径；任务 4.5）
@@ -4538,6 +4745,18 @@ def main(argv=None) -> int:
         system.bootstrap_lifecycle()
     except Exception as exc:
         print("[工作台] 生命周期引导失败（%s: %s），可经 migrate_designs 重试" % (type(exc).__name__, exc))
+
+    # 任务 13（P1-13 草稿持久化 MF-7）：启动草稿恢复——上会话 autosave 草稿
+    # 经正规事件链回填（set_model → 六体批处理）；无草稿零副作用、损坏告警
+    # 跳过，失败打印不阻塞启动（下个 autosave 拍以当前态重写）。HTTP 服务前
+    # 执行——恢复后首个 /api/designer/render 即返草稿设计（UI 重载即见）。
+    try:
+        draft_state = system.designer_draft_bootstrap()
+        if draft_state.get("recovered"):
+            print("[工作台] 已恢复设计器草稿（rev=%s，saved_rev=%s）"
+                  % (draft_state.get("rev"), draft_state.get("saved_rev")))
+    except Exception as exc:
+        print("[工作台] 设计器草稿恢复失败（%s: %s），忽略" % (type(exc).__name__, exc))
 
     server = ThreadingHTTPServer(("127.0.0.1", args.port), WorkbenchHandler)
     server.system = system

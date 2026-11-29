@@ -84,7 +84,7 @@
 - [x] 12.7（P4'）`$ python -m unittest tests.test_platform_bodies -v` → **五断言全绿**：①**十类注册**（九体+ReplayBody 全在 TYPE_FACTORIES，DSL 可编译）②`/api/graph` 含九 id（`registry/validator/gate/audit/tester/generator/definition_browser/ai_gateway/problem_view`；`replay` 另注册）③**③a** 九体 DSL `role` 字面值与 doc C §9:340-348 括号内原文逐字一致（只比角色文本不比组件名——doc C:346「问题面板」vs spec 表「问题视图」，MF-R4-5；role 字面值清单 = spec §3 表「DSL `role` 字面值」列）；**③b** 各体 subscribe/produce 与 spec §3 表自洽（GateRequestEvent 等标注"本规格定义"）④六项骨架复用 test_skeleton_fn 断言 ⑤`DefinitionChanged→Registry→IndexUpdated→DefinitionBrowser` 端到端链。辅助：`$ grep -rln "class RegistryBody" bodies/` → ≥1。
 
 ## Task 13｜草稿持久化
-- [ ] 13.1/13.2 `$ curl -s http://127.0.0.1:8801/api/graph | python -c "import json,sys; g=json.load(sys.stdin); b=[x for x in g['bodies'] if x.get('id','')=='designer']; print(b[0].get('timer') if b else None)"` → 含 `designer.autosave` 30s / `designer.autovalidate` 2s 且堆唯一（timer_log 核对）；断开→≤30s 落草稿（DOM 断言）；localStorage 仅副本。
+- [x] 13.1/13.2 `$ curl -s http://127.0.0.1:8801/api/graph | python -c "import json,sys; g=json.load(sys.stdin); b=[x for x in g['bodies'] if x.get('id','')=='designer']; print(b[0].get('timer') if b else None)"` → 含 `designer.autosave` 30s / `designer.autovalidate` 2s 且堆唯一（timer_log 核对）；断开→≤30s 落草稿（DOM 断言）；localStorage 仅副本。
 
 ## Task 14｜钩子负例
 - [ ] 14.1 手改产物→`$ git commit` 触发钩子 → 拒绝并提示（负例测试）。

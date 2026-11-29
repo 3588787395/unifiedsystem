@@ -272,8 +272,10 @@ class DesignerBody(Body):
             if rev > int(state.get("validated_rev", 0)):
                 state["validated_rev"] = rev
                 return [self._model_event(state, "autovalidate")]
-        # autosave：本任务最小行为＝节拍存在且可观察（beats 计数经 render 端点
-        # 带出）；完整草稿落盘属任务 13，声明边界。
+        # autosave：节拍存在且可观察（beats 计数经 render 端点带出）。草稿
+        # 落盘由任务 13 完成——System.pump 泵帧后观察 beats.autosave 增量写
+        # 盘（run.py _autosave_draft_tick，TimerEvent 驱动、唯一定时器堆不
+        # 新增机制）；体保持纯函数，文件 I/O 不进体。
         return []
 
     # ---- 用户输入分派（DESIGNER_UI_KINDS 12 项） ----
