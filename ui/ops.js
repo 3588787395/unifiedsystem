@@ -9503,7 +9503,7 @@
 
   /* ---------- v6.0 H11 生成面板：确定性产物对话框（同一定义同哈希；双目标） ---------- */
 
-  const DS_GEN = { open: false, busy: false, artifact: null };
+  const DS_GEN = { open: false, busy: false, artifact: null, bad: "" };
 
   function dsGenOpen() {
     const box = document.getElementById("ds-gen-dialog");
@@ -9512,7 +9512,8 @@
     box.classList.remove("hidden");
     const sel = document.getElementById("ds-gen-target");
     if (sel) sel.focus();
-    dsGenMsg(DS_GEN.artifact ? "上次产物仍在（可下载或重新生成）" : "选择目标后点「生成」");
+    dsGenMsg(DS_GEN.bad ? "上次比对未过（可重新生成或换目标）：" + DS_GEN.bad
+      : (DS_GEN.artifact ? "上次产物仍在（可下载或重新生成）" : "选择目标后点「生成」"));
   }
 
   function dsGenClose() {
@@ -9525,9 +9526,21 @@
     dsStatusText("ds-gen-msg", text);
   }
 
+  // // hash: 行值解析（任务 15 P2-16 MF-22：生成面板展示的哈希只能取
+  // /api/designer/generate 响应文本中该行之值——后端计算、含 // hash: 行；
+  // 前端禁自算任何摘要，这里只做纯字符串行提取）
+  function dsGenHashLine(text) {
+    const lines = String(text || "").split("\n");
+    for (let i = 0; i < lines.length; i++) {
+      if (lines[i].indexOf("// hash: ") === 0) return lines[i].slice(9).trim();
+    }
+    return "";
+  }
+
   // 生成：POST /api/designer/generate {dsl, target}（目标二选一：headless-script 无 UI
   // 单文件脚本 / execution-plan 编译计划包）→ 成功记 DS_GEN.artifact、消息行显示
-  // sha256 前 16 位＋字节数、预览只读回填（超长截断，下载取全文）；失败原样错误
+  // // hash: 行值前 16 位＋字节数（任务 15 MF-22：哈希只取响应，前端禁自算）、
+  // 预览只读回填（超长截断，下载取全文）；失败原样错误
   async function dsGenRun() {
     if (DS_GEN.busy) return;
     dsSyncFromText(); // 文本框手改优先
@@ -9540,6 +9553,9 @@
     try {
       const res = await postJSON("/api/designer/generate", { dsl: dsl, target: target });
       DS_GEN.artifact = res || null;
+      DS_GEN.bad = ""; // 新产物重置比对红态（旧比对结论不跨产物）
+      const genMsgEl = document.getElementById("ds-gen-msg");
+      if (genMsgEl) genMsgEl.classList.remove("ds-msg-bad");
       const pre = document.getElementById("ds-gen-pre");
       const text = String((res && res.text) || "");
       if (pre) {
@@ -9548,14 +9564,42 @@
           : text;
       }
       const saveBtn = document.querySelector("#ds-gen-dialog [data-ds-gen-act='save']");
+      const verifyBtn = document.querySelector("#ds-gen-dialog [data-ds-gen-act='verify']");
       if (saveBtn) saveBtn.disabled = !DS_GEN.artifact;
-      dsGenMsg("已生成 · sha256 " + String((res && res.sha256) || "").slice(0, 16) +
+      if (verifyBtn) verifyBtn.disabled = !DS_GEN.artifact;
+      dsGenMsg("已生成 · hash " + dsGenHashLine(text).slice(0, 16) +
         " · " + ((res && res.bytes) || 0) + " 字节（同一定义同哈希）");
       dsStatusRefresh(); // 任务 7（P1-7）：生成哈希项随产物落定即取数（GET /api/status）
     } catch (err) {
       dsGenMsg("生成失败：" + String(err.message || err));
     } finally {
       DS_GEN.busy = false;
+    }
+  }
+
+  // 比对（任务 15 P2-16 MF-22）：产物文本整文交后端核验（POST
+  // /api/designer/verify-artifact——config.generate.verify_artifact 同一语义），前端零
+  // 自算；不一致消息行标红（篡改末字节即红），红态随开面板提示与重新生成持续/重置
+  async function dsGenVerify() {
+    const art = DS_GEN.artifact;
+    if (!art || !art.text) return dsGenMsg("尚未生成产物");
+    const msgEl = document.getElementById("ds-gen-msg");
+    dsGenMsg("比对中…");
+    try {
+      const res = await postJSON("/api/designer/verify-artifact", { text: art.text });
+      if (res && res.ok) {
+        DS_GEN.bad = "";
+        if (msgEl) msgEl.classList.remove("ds-msg-bad");
+        dsGenMsg("比对一致 · 头四行齐整且 // hash: 行与内容摘要相符");
+      } else {
+        DS_GEN.bad = String((res && res.reason) || "未知原因");
+        if (msgEl) msgEl.classList.add("ds-msg-bad");
+        dsGenMsg("比对不一致：" + DS_GEN.bad);
+      }
+    } catch (err) {
+      DS_GEN.bad = String(err.message || err);
+      if (msgEl) msgEl.classList.add("ds-msg-bad");
+      dsGenMsg("比对失败：" + DS_GEN.bad);
     }
   }
 
@@ -9574,7 +9618,7 @@
     a.click();
     document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-    dsGenMsg("已下载 " + a.download + "（sha256 " + String(art.sha256 || "").slice(0, 16) + "）");
+    dsGenMsg("已下载 " + a.download + "（hash " + dsGenHashLine(art.text).slice(0, 16) + "）");
   }
 
   /* ---------- 任务 9（P1-9）迁移向导：三栏 旧 schema → 迁移脚本 → 新 schema（MF-11）
@@ -10663,6 +10707,7 @@
         const mode = String(act.dataset.dsGenAct || "");
         if (mode === "run") dsGenRun();
         else if (mode === "save") dsGenSave();
+        else if (mode === "verify") dsGenVerify(); // 任务 15（P2-16 MF-22）：比对核验
       });
       genBox.addEventListener("keydown", function (event) { // 下拉框聚焦路径 Esc 关对话框
         if (event.key !== "Escape") return;

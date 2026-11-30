@@ -300,7 +300,7 @@
         <button type="button" data-ds-act="rollback" title="打开发布/回滚对话框：版本列表按版本回滚（confirm 后 POST /api/designer/rollback 取该版本 DSL 载入草稿，不自动挂载运行）">回滚</button>
         <button type="button" data-ds-act="yaml" title="打开 YAML 双向对话框：导出当前草稿为 YAML / 从 YAML 导入覆盖草稿（POST /api/designer/yaml 双向；导入可撤销）">YAML</button>
         <!-- v6.0 H11 生成入口：对话框承接双目标（与命令面板「生成产物」同源） -->
-        <button type="button" data-ds-act="generate" title="打开发布产物对话框：选择目标（编译计划包 / 无 UI 单文件脚本）后 POST /api/designer/generate 生成确定性产物（同一定义同哈希；显示 sha256 与字节数、只读预览、可下载）">生成产物</button>
+        <button type="button" data-ds-act="generate" title="打开生成产物对话框：选择目标（编译计划包 / 无 UI 单文件脚本）后 POST /api/designer/generate 生成确定性产物（同一定义同哈希；显示 // hash: 行值与字节数、只读预览、可下载；「比对」核验文本，不一致标红）">生成产物</button>
         <button type="button" data-ds-act="undo" title="撤销：通用快照栈回退（Ctrl/Cmd+Z；栈上限 100）">撤销</button>
         <button type="button" data-ds-act="redo" title="重做：被撤销状态恢复（Ctrl/Cmd+Y 或 Ctrl/Cmd+Shift+Z）">重做</button>
         <button type="button" data-ds-act="palette" title="命令面板（Ctrl/Cmd+K 或点击开关；搜索命令名/分组不分大小写，↑↓ 移动高亮，Enter/点击执行，Esc 关闭）">命令面板</button>
@@ -558,8 +558,10 @@
       <div id="ds-pub-list" class="ds-pub-list"></div>
     </div>
     <!-- v6.0 H11 生成面板：确定性产物对话框（#designer 层内、初始收起 hidden；目标二选一
-         execution-plan / headless-script；生成=POST /api/designer/generate {dsl, target}，成功显示
-         sha256＋字节数与只读预览；下载=Blob 落 <name>-<target>.<json|py>；Esc 关闭链序同发布对话框 -->
+         execution-plan / headless-script；生成=POST /api/designer/generate {dsl, target}，成功
+         消息行显示 // hash: 行值（前 16 位）＋字节数——哈希只取响应、前端禁自算（任务 15
+         P2-16 MF-22）；比对=POST /api/designer/verify-artifact，不一致消息行标红；
+         下载=Blob 落 <name>-<target>.<json|py>；Esc 关闭链序同发布对话框 -->
     <div id="ds-gen-dialog" class="ds-dialog hidden" role="dialog" aria-label="生成产物">
       <div class="ds-dialog-head"><b>生成产物（确定性 · 同一定义同哈希）</b>
         <button type="button" data-ds-gen-close="1">关闭</button></div>
@@ -569,6 +571,7 @@
           <option value="execution-plan">编译计划包（execution-plan）</option>
         </select>
         <button type="button" data-ds-gen-act="run">生成</button>
+        <button type="button" data-ds-gen-act="verify" disabled>比对</button>
         <button type="button" data-ds-gen-act="save" disabled>下载</button>
         <span id="ds-gen-msg" class="ds-dialog-msg"></span>
       </div>

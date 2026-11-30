@@ -7374,6 +7374,13 @@ body.ds-lib-dragging {
   white-space: nowrap;
 }
 
+/* 任务 15（P2-16 MF-22）：对话框消息行红态——生成面板「比对」不一致即标红
+   （原因整行可见不省略；红取值同 .lint-pill.err） */
+.ds-dialog-msg.ds-msg-bad {
+  white-space: normal;
+  color: #ff9b9b;
+}
+
 /* 发布版本列表：行=版本号 / 创建·摘要 / 操作人 / 回滚按钮，第二行发布说明 */
 .ds-pub-list {
   flex: 1;

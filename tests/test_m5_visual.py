@@ -784,7 +784,16 @@ class TestVisualizationContract(unittest.TestCase):
         self.assertNotIn("m.fills", ops)
 
     def test_frontend_file_and_line_baseline(self):
-        """前端固定 4 文件、总行数 ≤23976（任务 12 P1-12 AI 面板 H17:306 上调 +687：
+        """前端固定 4 文件、总行数 ≤24031（任务 15 P2-16 MF-22 表面入口上调 +55：
+        生成产物对话框「比对」钮（data-ds-gen-act=verify——POST
+        /api/designer/verify-artifact，config.generate.verify_artifact 同一语义
+        零重复；篡改产物末字节→比对不一致消息行 ds-msg-bad 标红）＋面板哈希口径
+        只取 /api/designer/generate 响应 // hash: 行值（dsGenHashLine 纯行解析、
+        前端禁自算——生成/下载消息行由 sha256 字段切 16 改 hash 行值切 16）＋
+        红态随新产物重置、开面板持续提示（DS_GEN.bad）——index.html +3（比对钮
+        ＋注释改写）；ops.js +45（dsGenVerify/dsGenHashLine/红态管理/点击分发
+        接线）；style.css +7（.ds-dialog-msg.ds-msg-bad 红态——取值同
+        .lint-pill.err）；更早涨幅：任务 12 P1-12 AI 面板 H17:306 上调 +687：
         左栏常驻可折叠 AI 面板 aside.ds-ai（doc D §3.14:213-223——诚实口径：本系统
         无 LLM，无自由文本自然语言输入框；面板为确定性结构化工具面）——index.html
         +29 净（AI 栏：头行/白名单计数 #ds-ai-count/折叠钮 #ds-ai-fold/确定性注记
@@ -1146,7 +1155,7 @@ class TestVisualizationContract(unittest.TestCase):
         self.assertEqual(["app.js", "index.html", "ops.js", "style.css"], files)
         total = sum(len(path.read_text(encoding="utf-8").splitlines())
                     for path in (ROOT / "ui").iterdir() if path.is_file())
-        self.assertLessEqual(total, 23976, total)
+        self.assertLessEqual(total, 24031, total)
 
     def test_port_markers_cover_15_6(self):
         """§15.6 端口可视化：顶入/底出标记、族形状、失败边红虚线 + 错误码、PortMap 面板。"""

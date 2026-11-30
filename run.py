@@ -100,7 +100,7 @@ from config.testing import (
 )
 from config.accel import accel_summary
 from config.field import field_view
-from config.generate import generate_artifact as designer_generate
+from config.generate import generate_artifact as designer_generate, verify_artifact
 from config.xvalidate import run_xvalidate
 from config.yaml_codec import dsl_to_yaml, yaml_to_dsl
 from engine.bus import (
@@ -4177,6 +4177,12 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                 self._json(200, artifact)
             except Exception as exc:
                 self._json(400, {"error": "%s: %s" % (type(exc).__name__, exc)})
+        elif path == "/api/designer/verify-artifact" and method == "POST":
+            # 任务 15（P2-16 MF-22）：产物文本级核验入口——verify_artifact 同一语义
+            # （头四行齐整＋// hash: 行与头后内容摘要一致）；生成面板「比对」按钮唯一
+            # 数据源（面板哈希口径：只取 /api/designer/generate 响应，前端禁自算）。
+            payload = self._read_json()
+            self._json(200, verify_artifact(str(payload.get("text") or "")))
         elif path == "/api/backtest" and method == "POST":
             payload = self._read_json()
             self._json(200, system.start_backtest(payload))
