@@ -87,7 +87,7 @@
 - [x] 13.1/13.2 `$ curl -s http://127.0.0.1:8801/api/graph | python -c "import json,sys; g=json.load(sys.stdin); b=[x for x in g['bodies'] if x.get('id','')=='designer']; print(b[0].get('timer') if b else None)"` → 含 `designer.autosave` 30s / `designer.autovalidate` 2s 且堆唯一（timer_log 核对）；断开→≤30s 落草稿（DOM 断言）；localStorage 仅副本。
 
 ## Task 14｜钩子负例
-- [ ] 14.1 手改产物→`$ git commit` 触发钩子 → 拒绝并提示（负例测试）。
+- [x] 14.1 手改产物→`$ git commit` 触发钩子 → 拒绝并提示（负例测试）。
 
 ## Task 15｜表面入口
 - [ ] 15.1 `$ sed -n '2348,2349p' run.py` → 无谎言注释。15.2 篡改产物末字节 → 面板比对变红（DOM 断言）；哈希只取 `/api/generate` 响应。

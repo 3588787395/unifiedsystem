@@ -1,0 +1,29 @@
+#!/bin/sh
+# 任务 14（P1-14，doc C §7.4:315）：预提交钩子——检测生成物手改。
+# 本文件与 verify_staged.py 由 hooks/install.py 一同二进制拷贝至 .git/hooks/
+# （LF 行尾由 .gitattributes 钉死）。本包装只做三件事：定位核验器、寻找
+# python、fail-closed；核心逻辑全在 verify_staged.py。
+#
+# git 调用本钩子时 $0 形如 ".git/hooks/pre-commit"（相对仓库根，cwd 即仓库根），
+# 故 dirname "$0" 即核验器所在目录。
+
+dir=$(dirname -- "$0")
+verifier="$dir/verify_staged.py"
+if [ ! -f "$verifier" ]; then
+    root=$(git rev-parse --show-toplevel 2>/dev/null)
+    if [ -n "$root" ]; then
+        verifier="$root/hooks/verify_staged.py"
+    fi
+fi
+if [ ! -f "$verifier" ]; then
+    echo "[钩子] 找不到 verify_staged.py（应在钩子同目录或仓库 hooks/ 下），拒绝提交（fail-closed）。" >&2
+    exit 1
+fi
+
+for py in python python3 py; do
+    if command -v "$py" >/dev/null 2>&1; then
+        exec "$py" "$verifier"
+    fi
+done
+echo "[钩子] 未找到 python（依次尝试 python/python3/py），无法核验生成物，拒绝提交（fail-closed）。" >&2
+exit 1
