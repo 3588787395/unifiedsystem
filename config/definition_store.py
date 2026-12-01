@@ -67,6 +67,13 @@ SCHEMA_VERSION = "1.0.0"
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
 DEFAULT_VERSION = "0.1.0"
 
+# 运行级执行面参数（任务 21 P2-22：属性/模块套件共用的图执行探针；确定性派生，
+# 套件时间预算口径——单定义属性＋模块运行级面 <2s，tests/test_task21 实测）
+RUNTIME_EVENT_COUNT = 6    # 每随机事件列长度（短列：随机序列覆盖×预算）
+RUNTIME_SAMPLES = 8        # 属性层随机事件序列样本数
+RUNTIME_FRAME_CAP = 24     # 排空帧上限（超限＝未静止，如实失败）
+RUNTIME_IDLE_FRAMES = 2    # 连续零输入帧数＝排空静止判据
+
 # 六态（doc C §8 / 任务 4.3）
 STATES = (
     "Draft", "Validated", "Generated", "Tested", "Published", "Archived",
@@ -1101,9 +1108,12 @@ class DefinitionStore:
         """单层执行（返回 (错误文案, 失败详情列表)；两者皆空即通过）。
 
         八层对应（doc C §5.1:190-201；删除检验为任务 20 并集不在此执行）。
-        深度声明（任务 10 过渡实现）：契约/快照/属性/模块/集成/回放/生成一致
+        深度声明（任务 21 收口）：契约/快照/属性/模块/集成/回放/生成一致
         七层为定义级真实校验（编译/重生成/哈希比对为全深度）；属性/模块的
-        运行级执行面（事件序列注入/组合运行行为）随任务 20+ 收口。
+        运行级执行面在位——属性＝以定义为源独立装配引擎＋种子化随机事件
+        序列注入排空的三不变式（确定性/无契约违反/有界缓冲不越界）；模块
+        ＝组合镜像钉死＋节点级 M1/M2 生效运行级观测（任务 21 P2-22，
+        doc C §5.1:196-197）。
         """
         if suite == "contract":
             return self._suite_contract(record)
@@ -1129,6 +1139,131 @@ class DefinitionStore:
             "expected": expected,
             "actual": actual,
             "diff": diff,
+        }
+
+    def _run_graph_once(self, definition, seed, event_count=None):
+        """运行级单次执行（任务 21 P2-22）：以定义为源独立装配引擎，种子化
+        随机事件列注入＋排空，返回确定性观测（属性/模块套件共用探针）。
+
+        装配口径（tests/test_m2.py build_from_dsl 同模式，与平台装配零共享）：
+        compile_graph（normalize_dsl_modules 深拷贝——入参不被改写）→
+        EventBus（编译产物流全注册；compile_graph 自动补 sys.metrics）→
+        StateStore → TraceRecorder → Engine(clock=BacktestClock(0.0))——
+        回测时钟不推进，定时不触发（BacktestClock.now 恒 0.0，确定性）。
+        注入口径：输入流＝编译图内无产出者的流（排除引擎定时流 timer.ticks
+        与内部平台流 sys.*）；事件列＝event_count 个随机（流, kind∈流 schema,
+        subject, {n, subject} 载荷）Evt 事件，随机源＝random.Random(seed)
+        （种子由调用方从定义摘要派生；不读全局随机态——tests 实证）。载荷
+        形状＝demo 族最小良构事件（统一体实现均 .get 取缺省，bodies/demo.py
+        口径——定义族恰为 demo 族图，tests/test_lifecycle.make_definition）。
+        排空口径：迭代至连续 RUNTIME_IDLE_FRAMES 帧零输入（帧上限
+        RUNTIME_FRAME_CAP，超限如实报「未静止」）。
+
+        返回观测 dict（全部为确定性派生量，无墙钟）：
+          digest        sha256——规范化 trace 事件行（保留 cat/kind/subject/
+                        status/stream/bodies/payload/meta；剔除事件 uuid id/
+                        引擎序号/事件时戳/迭代号等随机或索引字段）＋各统一体
+                        终态序列化字节；同定义同种子必逐字节一致；
+          inputs        输入流名列表（注入面；空＝全产出图零注入，如实返回）；
+          frames        排空帧数；quiesced 是否静止（未触帧上限）；
+          backpressure  排空后总线累计背压拒绝数（有界缓冲越界观测）；
+          delivered     {body_id: 投递/处理 trace 行数}（M1 订阅面运行级观测；
+                        trace record_event 同一事件原地更新，终态 delivered/
+                        processed 行携带 body_id）；
+          compiled      {body_id: {subscribe, produce, out_kinds}}（节点级模块
+                        开关 M1/M2 的编译面证据，_apply_module_switches 生效）。
+        无图定义（graph 缺失/空/非对象）＝ValueError（调用方守卫：属性/模块
+        套件对无图定义诚实跳过运行级面——集成层另有「无图可编译」显式失败面）。
+        """
+        graph = (definition or {}).get("graph")
+        if not (isinstance(graph, dict) and graph):
+            raise ValueError("定义无图（运行级执行面不可执行）")
+        from config.graph import compile_graph  # 惰性导入（_suite_integration 同口径）
+        from engine.bus import EventBus
+        from engine.core import Engine, TIMER_STREAM
+        from engine.envelope import new_event
+        from engine.store import StateStore
+        from engine.time_source import BacktestClock
+        from engine.trace import TraceRecorder
+
+        compiled = compile_graph(graph)
+        bus = EventBus()
+        for spec in compiled.streams:
+            bus.add_stream(spec)
+        trace = TraceRecorder(max_events=2000, max_frames=300)
+        engine = Engine(
+            compiled.bodies, bus, StateStore(),
+            trace_sink=trace, clock=BacktestClock(0.0),
+        )
+        produced = set()
+        for body in compiled.bodies:
+            produced.update(body.produce)
+        inputs = [
+            spec for spec in compiled.streams
+            if spec.name != TIMER_STREAM
+            and not spec.name.startswith("sys.")
+            and spec.name not in produced
+        ]
+        rng = random.Random(int(seed))
+        count = RUNTIME_EVENT_COUNT if event_count is None else int(event_count)
+        for index in range(count):
+            if not inputs:
+                break
+            spec = inputs[rng.randrange(len(inputs))]
+            kinds = sorted(spec.schema)
+            kind = kinds[rng.randrange(len(kinds))]
+            subject = "prop-%d" % rng.randrange(8)
+            payload = {"n": rng.randrange(1000), "subject": subject}
+            engine.submit(
+                spec.name,
+                new_event("Evt", kind, subject, payload, {}, ts=float(index)),
+            )
+        idle = 0
+        frames = 0
+        while idle < RUNTIME_IDLE_FRAMES and frames < RUNTIME_FRAME_CAP:
+            frame = engine.iterate()
+            frames += 1
+            if frame["events_in"] == 0 and not frame["timer_fired"]:
+                idle += 1
+            else:
+                idle = 0
+        quiesced = idle >= RUNTIME_IDLE_FRAMES
+        rows = []
+        delivered = {}
+        for item in trace.snapshot()["events"]:
+            row_bodies = sorted(item["bodies"])
+            rows.append([
+                item["cat"], item["kind"], item["subject"],
+                item["status"], item["stream"], row_bodies,
+                _canonical(item["envelope"]["payload"]),
+                _canonical(item["envelope"]["meta"]),
+            ])
+            if item["status"] in ("delivered", "processed"):
+                for body_id in row_bodies:
+                    delivered[body_id] = delivered.get(body_id, 0) + 1
+        states = {
+            body.id: body.serialize(body.state).decode("utf-8")
+            for body in compiled.bodies
+        }
+        digest = hashlib.sha256(_canonical({
+            "events": rows, "states": states,
+        }).encode("utf-8")).hexdigest()
+        compiled_view = {
+            body.id: {
+                "subscribe": list(body.subscribe),
+                "produce": list(body.produce),
+                "out_kinds": list(getattr(body, "out_kinds", None) or []),
+            }
+            for body in compiled.bodies
+        }
+        return {
+            "digest": digest,
+            "inputs": [spec.name for spec in inputs],
+            "frames": frames,
+            "quiesced": quiesced,
+            "backpressure": bus.backpressure_total(),
+            "delivered": delivered,
+            "compiled": compiled_view,
         }
 
     def _suite_contract(self, record):
@@ -1196,11 +1331,22 @@ class DefinitionStore:
         return "", []
 
     def _suite_property(self, record):
-        """属性层：随机事件序列下不变式——过渡实现＝键序随机化不变式族。
+        """属性层：随机事件序列下不变式成立（doc C §5.1:196；任务 21 收口）。
 
-        以定义摘要为种子的键序随机重排（8 样本）下规范化序列化不变＋JSON
-        往返等价（不变式：规范化与键序无关）；运行级事件序列属性随任务 20+
-        收口。
+        不变式族（种子＝定义摘要 sha256，确定性可复现）：
+        ① 结构面（任务 10 原面保留）：以定义摘要为种子的键序随机重排
+           （8 样本）下规范化序列化不变＋JSON 往返等价（不变式：规范化与
+           键序无关）；
+        ② 运行级执行面（任务 21 收口）：以定义为源独立装配引擎
+           （compile_graph→EventBus/StateStore/BacktestClock，test_m2 装配
+           模式），向图输入流注入 8 条种子化随机事件序列（每列 6 事件，
+           种子＝定义摘要＋样本序）并排空，逐序列断言三不变式：
+           (i) 同定义同种子→执行结果摘要逐字节一致（随机事件序列下确定性）；
+           (ii) 装配/注入/排空无契约违反（ContractError）与未捕获异常；
+           (iii) 有界缓冲不越界：背压零拒绝＋排空在帧上限内静止。
+        结构面失败即套件失败（快失败，运行级面不再执行）；无图定义：结构面
+        照跑，运行级面诚实跳过（非失败不隐瞒——集成层另有「无图可编译」
+        显式失败面，记因见任务 21 披露）。
         """
         definition = record.get("definition") or {}
         try:
@@ -1223,13 +1369,67 @@ class DefinitionStore:
         except (TypeError, ValueError) as exc:
             return "属性层序列化异常：%s" % exc, [self._failure(
                 "属性样本序列化", "正常", "异常：%s" % exc, "属性层：异常路径")]
-        return "", []
+        # ② 运行级执行面（任务 21 收口：随机事件序列下不变式——doc C §5.1:196）
+        graph = definition.get("graph")
+        if not (isinstance(graph, dict) and graph):
+            return "", []  # 无图定义：运行级面诚实跳过（非失败；docstring 记因）
+        failures = []
+        base_seed = int(digest[:16], 16)
+        for index in range(RUNTIME_SAMPLES):
+            seed = base_seed + index
+            label = "运行级事件序列样本 #%d（种子=定义摘要+%d）" % (index, index)
+            try:
+                first = self._run_graph_once(definition, seed)
+                second = self._run_graph_once(definition, seed)
+            except Exception as exc:
+                return "", failures + [self._failure(
+                    label, "装配/注入/排空无异常",
+                    "异常：%s: %s" % (type(exc).__name__, exc),
+                    "属性层：运行级执行异常")]
+            if first["digest"] != second["digest"]:
+                failures.append(self._failure(
+                    label + " 同种子确定性", "执行结果摘要逐字节一致",
+                    "两次执行摘要不一致", "属性层：随机事件序列非确定"))
+            if first["backpressure"] or second["backpressure"]:
+                failures.append(self._failure(
+                    label + " 有界缓冲", "背压零拒绝",
+                    "背压 %d/%d 次" % (
+                        first["backpressure"], second["backpressure"]),
+                    "属性层：有界缓冲拒绝事件"))
+            if not first["quiesced"] or not second["quiesced"]:
+                failures.append(self._failure(
+                    label + " 排空静止", "帧上限内静止",
+                    "未静止（帧 %d/%d）" % (
+                        first["frames"], second["frames"]),
+                    "属性层：排空未达静"))
+        return "", failures
 
     def _suite_modules(self, record):
-        """模块层：每个模块开关组合下行为正确——过渡实现＝组合矩阵结构不变式。
+        """模块层：每个模块开关组合下行为正确（doc C §5.1:197；任务 21 收口）。
 
-        组合矩阵（全开/全关/单开每个已声明模块键）×检查（组合定义仍过
-        BodyDefinition 校验＋规范化序列化稳定）；运行级组合行为随任务 20+ 收口。
+        实证语义（任务 21 先实证后落测——源证 config/graph.py＋engine/core.py）：
+        - 定义级 modules（definition["modules"]）：BodyDefinition 声明位——仅
+          经 validate_body_definition 形状校验，不进 compile_graph（编译只吃
+          graph），引擎无 modules 分支（_filter_events 只认 body.filters）
+          ＝声明镜像；
+        - 节点级 modules（graph.bodies[].modules）：编译期生效面
+          （normalize_dsl_modules/_apply_module_switches：subscribe/produce/
+          timers/children/snapshot/migration/observe/view/control 编译生效，
+          ui/persist 声明镜像）——引擎零改动。
+        面构成：
+        ① 结构面（任务 10 原面保留）：组合矩阵（全开/全关/单开每个已声明
+           模块键）×检查（组合定义仍过 BodyDefinition 校验＋规范化序列化稳定）；
+        ② 运行级执行面（任务 21 收口，固定种子＝定义摘要，确定性可复现）：
+           (a) 组合镜像钉死——逐组合（全矩阵）以定义为源装配引擎注入排空，
+               全部组合执行摘要全等（定义级 modules 不进编译；未来若把定义
+               级 modules 接线进编译/执行，本钉即翻红）；
+           (b) 节点级 M1/M2 生效——首个订阅输入流的非复合节点 subscribe=off
+               → 该体投递/处理 trace 行恒零（编译面 subscribe=[] 双证；复合体
+               父体关闭属配置期 ConfigError，选取时跳过）；首个产出非复合节点
+               produce=off → 编译面 produce=[]/out_kinds=[]（fn 包装丢弃良构
+               输出、状态演化保留），执行良构；
+           (c) 每次执行良构且确定（无异常＋同种子复跑摘要一致）。
+        无图定义：结构面照跑，运行级面诚实跳过（非失败不隐瞒，记因见披露）。
         """
         definition = record.get("definition") or {}
         from config.graph import MODULE_KEYS  # 惰性导入（11 键词汇表单一源）
@@ -1271,6 +1471,140 @@ class DefinitionStore:
                 failures.append(self._failure(
                     "modules 组合「%s」" % label, "字节稳定",
                     "两次序列化不一致", "模块层：组合序列化非确定"))
+        # ② 运行级执行面（任务 21 收口：每个模块开关组合下行为正确——doc C §5.1:197）
+        graph = definition.get("graph")
+        if not (isinstance(graph, dict) and graph):
+            return "", failures  # 无图定义：运行级面诚实跳过（非失败；记因见披露）
+        base_seed = int(hashlib.sha256(
+            _canonical(definition).encode("utf-8")).hexdigest()[:16], 16)
+        # (a) 组合镜像钉死：逐组合全定义运行（镜像＝全部摘要全等）
+        digests = []
+        baseline = None
+        for combo in combos:
+            label = "全开" if "__all__" in combo else (
+                ",".join(key for key in keys if combo.get(key)) or "全关")
+            probe = copy.deepcopy(definition)
+            probe["modules"] = {key: True for key in keys} if "__all__" in combo else combo
+            try:
+                combo_run = self._run_graph_once(probe, base_seed)
+            except Exception as exc:
+                return "", failures + [self._failure(
+                    "modules 组合「%s」运行级执行" % label,
+                    "编译/装配/注入/排空无异常",
+                    "异常：%s: %s" % (type(exc).__name__, exc),
+                    "模块层：组合运行异常")]
+            digests.append(combo_run["digest"])
+            baseline = combo_run  # 镜像下任一组合运行均同——M1/M2 基线
+        if len(set(digests)) != 1:
+            failures.append(self._failure(
+                "modules 组合运行级执行摘要（声明镜像）",
+                "全部 %d 组合摘要全等（定义级 modules 不进编译）" % len(digests),
+                "%d 组合 %d 种摘要" % (len(digests), len(set(digests))),
+                "模块层：组合改运行行为（声明镜像被打破）"))
+        # (c) 同种子复跑确定性（全开组合抽检）
+        probe_all = copy.deepcopy(definition)
+        probe_all["modules"] = {key: True for key in keys}
+        try:
+            repeat = self._run_graph_once(probe_all, base_seed)
+        except Exception as exc:
+            return "", failures + [self._failure(
+                "modules 全开组合复跑", "编译/装配/注入/排空无异常",
+                "异常：%s: %s" % (type(exc).__name__, exc),
+                "模块层：复跑异常")]
+        if repeat["digest"] != digests[0]:
+            failures.append(self._failure(
+                "modules 全开组合复跑确定性", "同种子执行摘要一致",
+                "摘要漂移", "模块层：组合执行非确定"))
+        # (b) 节点级 M1/M2 生效（非复合节点；复合体父体关闭＝配置期 ConfigError，跳过）
+        input_names = set(baseline["inputs"])
+        m1_node = None
+        m1_variant = copy.deepcopy(graph)
+        for node in m1_variant.get("bodies") or []:
+            if not isinstance(node, dict) or "children" in node:
+                continue
+            subs = node.get("subscribe") or []
+            if subs and set(subs) & input_names:
+                m1_node = node
+                break
+        if m1_node is None:
+            for node in m1_variant.get("bodies") or []:
+                if isinstance(node, dict) and "children" not in node and node.get("subscribe"):
+                    m1_node = node
+                    break
+        if m1_node is not None:
+            m1_node["modules"] = dict(m1_node.get("modules") or {})
+            m1_node["modules"]["subscribe"] = False
+            m1_id = str(m1_node.get("id"))
+            m1_definition = {
+                "graph": m1_variant, **{
+                    key: value for key, value in definition.items()
+                    if key != "graph"}}
+            try:
+                m1 = self._run_graph_once(m1_definition, base_seed)
+                m1b = self._run_graph_once(m1_definition, base_seed)
+            except Exception as exc:
+                return "", failures + [self._failure(
+                    "节点级 M1（%s subscribe=off）运行级执行" % m1_id,
+                    "编译/装配/注入/排空无异常",
+                    "异常：%s: %s" % (type(exc).__name__, exc),
+                    "模块层：M1 组合运行异常")]
+            if m1["delivered"].get(m1_id, 0) != 0:
+                failures.append(self._failure(
+                    "节点级 M1（%s）投递面" % m1_id,
+                    "subscribe=off 投递/处理 trace 行恒零",
+                    "投递/处理 %d 行" % m1["delivered"].get(m1_id, 0),
+                    "模块层：M1 关断后仍有投递"))
+            if m1["compiled"].get(m1_id, {}).get("subscribe") != []:
+                failures.append(self._failure(
+                    "节点级 M1（%s）编译面" % m1_id,
+                    "compiled subscribe=[]（_apply_module_switches M1）",
+                    "subscribe=%r" % (
+                        m1["compiled"].get(m1_id, {}).get("subscribe"),),
+                    "模块层：M1 编译面未清空"))
+            if m1["digest"] != m1b["digest"]:
+                failures.append(self._failure(
+                    "节点级 M1（%s）确定性" % m1_id,
+                    "同种子执行摘要一致", "摘要漂移",
+                    "模块层：M1 执行非确定"))
+        m2_node = None
+        m2_variant = copy.deepcopy(graph)
+        for node in m2_variant.get("bodies") or []:
+            if not isinstance(node, dict) or "children" in node:
+                continue
+            if node.get("produce"):
+                m2_node = node
+                break
+        if m2_node is not None:
+            m2_node["modules"] = dict(m2_node.get("modules") or {})
+            m2_node["modules"]["produce"] = False
+            m2_id = str(m2_node.get("id"))
+            m2_definition = {
+                "graph": m2_variant, **{
+                    key: value for key, value in definition.items()
+                    if key != "graph"}}
+            try:
+                m2 = self._run_graph_once(m2_definition, base_seed)
+                m2b = self._run_graph_once(m2_definition, base_seed)
+            except Exception as exc:
+                return "", failures + [self._failure(
+                    "节点级 M2（%s produce=off）运行级执行" % m2_id,
+                    "编译/装配/注入/排空无异常",
+                    "异常：%s: %s" % (type(exc).__name__, exc),
+                    "模块层：M2 组合运行异常")]
+            compiled_view = m2["compiled"].get(m2_id, {})
+            if compiled_view.get("produce") != [] or compiled_view.get("out_kinds") != []:
+                failures.append(self._failure(
+                    "节点级 M2（%s）编译面" % m2_id,
+                    "compiled produce=[]/out_kinds=[]（_apply_module_switches M2）",
+                    "produce=%r out_kinds=%r" % (
+                        compiled_view.get("produce"),
+                        compiled_view.get("out_kinds")),
+                    "模块层：M2 编译面未清空"))
+            if m2["digest"] != m2b["digest"]:
+                failures.append(self._failure(
+                    "节点级 M2（%s）确定性" % m2_id,
+                    "同种子执行摘要一致", "摘要漂移",
+                    "模块层：M2 执行非确定"))
         return "", failures
 
     def _suite_integration(self, record):
