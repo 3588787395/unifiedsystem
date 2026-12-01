@@ -174,10 +174,11 @@ class CanvasPerfStructureTests(unittest.TestCase):
         self.assertIn('"id": "load.body%05d" % i, "type": "demo_sink"', tool)
 
     def test_tasks_and_audit_annotation(self):
-        # tasks.md 18.1 保持未勾选（勾选由 lead 核验后进行）——绑定路径：
+        # tasks.md 18.1 已勾 [x]（lead 核验全绿后翻转——守卫使命已毕：原钉未勾态
+        # 防实现方自勾，翻转后转为钉已勾态防回退）——绑定路径：
         # .trae/specs/close-audit-gaps-v3-6/tasks.md:147-148
         tasks = _read(SPEC_DIR / "tasks.md")
-        self.assertIn('- [ ] 18.1 压测目标保留，标注"自定性能目标，不作为文档'
+        self.assertIn('- [x] 18.1 压测目标保留，标注"自定性能目标，不作为文档'
                       "达标判据\"（D-47 更正）。", tasks)
         # 审核表 D-47 行：原文逐字保留＋行末追加更正注记（含「不适用/自定」）
         audit = _read(ROOT / ".trae" / "specs" / "unified-body-platform-v3-6" /
