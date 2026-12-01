@@ -203,6 +203,13 @@ button.on {
   box-shadow: 0 0 0 1px hsl(var(--hue) 45% 34%) inset;
 }
 
+/* 任务 18（P2-19 画布性能·自定工程指标，D-47 更正）：视口裁剪剔除段占位块——
+   只占高不渲染（剔除卡不挂载，列高/滚动条稳定）；高由渲染侧按估高内联，
+   非卡片表面（无 .card 卡片语法、无 .card-cull 进入任何卡片断言） */
+.card-cull {
+  width: 100%;
+}
+
 .card.shape-operator {
   border-radius: 2px;
 }

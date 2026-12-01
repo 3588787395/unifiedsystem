@@ -1689,6 +1689,7 @@ class RefactorLogTests(unittest.TestCase):
 class WorkbenchAnchorTests(unittest.TestCase):
     """任务 6：#designer 单页全屏工作台层锚点——层结构标记、被吸收 dz-*/design-tree/
     design-json 位于层内、design-panel 移除、六模式条/动画帧数/app.js 4398 行零改动
+    （app.js 基数后随任务 18 P2-19 画布性能·视口裁剪/rAF 合帧上调至 4534）
     不变量、ops 的 ds-on 开层与 design 键合并（ensureDesignMeta 列式缺省）标记、
     style.css 的 body.ds-on 网格布局与 .dz-tree/.rs-caliber 存续。"""
 
@@ -1756,7 +1757,7 @@ class WorkbenchAnchorTests(unittest.TestCase):
         app = self._ui("app.js")
         self.assertEqual(2, ops.count("requestAnimationFrame(frame)"))
         self.assertNotIn("requestAnimationFrame(frame)", app)
-        self.assertEqual(4398, len(app.splitlines()))  # app.js 零改动证明
+        self.assertEqual(4534, len(app.splitlines()))  # app.js 基数 4534（任务 18 P2-19 画布性能上调；本测试当时零改动 4398）
 
     def test_ops_designer_wiring_and_css_layout(self):
         ops = self._ui("ops.js")
@@ -1807,7 +1808,7 @@ class CanvasAnchorTests(unittest.TestCase):
     def test_ops_canvas_engine_markers(self):
         ops = self._ui("ops.js")
         self.assertEqual(2, ops.count("requestAnimationFrame(frame)"))  # 画布引擎不引入第三个动画循环
-        self.assertEqual(4398, len(self._ui("app.js").splitlines()))  # app.js 零改动证明
+        self.assertEqual(4534, len(self._ui("app.js").splitlines()))  # app.js 基数 4534（任务 18 P2-19 画布性能上调；本测试当时零改动 4398）
         for marker in (
             "dsBindCanvas",  # 集中幂等绑定（DS.bound 防重复）
             "dsRenderCards",  # 卡片全量重建（事件驱动，无动画循环）
@@ -1880,7 +1881,7 @@ class LinkLayoutAnchorTests(unittest.TestCase):
         ops = self._ui("ops.js")
         # 红线不变量复证：动画循环仍恰 2 处、app.js 零改动
         self.assertEqual(2, ops.count("requestAnimationFrame(frame)"))
-        self.assertEqual(4398, len(self._ui("app.js").splitlines()))
+        self.assertEqual(4534, len(self._ui("app.js").splitlines()))
         for marker in (
             "dsDerivedLinks",  # 派生连线模型：produce×subscribe 逐对成边（自环允许、无 producer 订阅不成边）
             "dsDrawLinks",  # 连线全量重绘（命中层/可见路径/流名标签三层）
@@ -2007,7 +2008,7 @@ class LibraryAnchorTests(unittest.TestCase):
         ops = self._ui("ops.js")
         # 红线不变量复证：动画循环仍恰 2 处、app.js 零改动
         self.assertEqual(2, ops.count("requestAnimationFrame(frame)"))
-        self.assertEqual(4398, len(self._ui("app.js").splitlines()))
+        self.assertEqual(4534, len(self._ui("app.js").splitlines()))
         for marker in (
             "DS_LIB",  # 资源库状态（目录缓存/搜索/折叠/拖拽单例）
             "dsBindLib",  # 幂等绑定（DS_LIB.bound 防重复）
@@ -2256,9 +2257,9 @@ class InspectorAnchorTests(unittest.TestCase):
         # （任务 10b 填充 state/io/timer 三页签；任务 10c 填充 fold 页签；任务 10d 多选批量面板：占位删除）
         self.assertEqual(2, ops.count("完整控制台见底部·表达式页签"))
         self.assertEqual(0, ops.count("由后续任务接线"))
-        # 红线不变量复证：动画循环仍恰 2 处、app.js 零改动 4398 行
+        # 红线不变量复证：动画循环仍恰 2 处、app.js 基数 4534（任务 18 P2-19 画布性能上调；当时零改动 4398 行）
         self.assertEqual(2, ops.count("requestAnimationFrame(frame)"))
-        self.assertEqual(4398, len(self._ui("app.js").splitlines()))
+        self.assertEqual(4534, len(self._ui("app.js").splitlines()))
 
     def test_css_inspector_rules(self):
         css = self._ui("style.css")
@@ -2425,10 +2426,10 @@ class StateIoTimerAnchorTests(unittest.TestCase):
         self.assertIn("html = dsInspTimerHtml(dsl, hit);", ops)
         self.assertIn("html = dsInspModulesHtml(hit.body, String(hit.body.type || \"\") === \"composite\");", ops)
         self.assertIn("if (DS_INSP.tab === \"timer\" && !DS.linkSel && DS.sel.size === 1 && !DS_INSP.record)", ops)
-        # 红线不变量复证：动画循环仍恰 2 处、app.js 零改动 4398 行、占位收口清零
+        # 红线不变量复证：动画循环仍恰 2 处、app.js 基数 4534（任务 18 P2-19 画布性能上调；当时零改动 4398 行）、占位收口清零
         # （任务 10d 已接多选批量面板——多选占位删除；任务 11a 表达式控制台占位改写清零）
         self.assertEqual(2, ops.count("requestAnimationFrame(frame)"))
-        self.assertEqual(4398, len(self._ui("app.js").splitlines()))
+        self.assertEqual(4534, len(self._ui("app.js").splitlines()))
         self.assertEqual(0, ops.count("由后续任务接线"))
 
     def test_css_state_io_timer_rules(self):
@@ -2786,9 +2787,9 @@ class PaletteBatchAnchorTests(unittest.TestCase):
             self.assertEqual(1, body.count("dsPushUndo("), name)
             self.assertEqual(1, body.count("dsRefreshAll();"), name)
             self.assertEqual(1, body.count("dsValidate();"), name)
-        # 红线不变量复证：动画循环仍恰 2 处、app.js 零改动 4398 行、占位收口清零（任务 11a）
+        # 红线不变量复证：动画循环仍恰 2 处、app.js 基数 4534（任务 18 P2-19 画布性能上调；当时零改动 4398 行）、占位收口清零（任务 11a）
         self.assertEqual(2, ops.count("requestAnimationFrame(frame)"))
-        self.assertEqual(4398, len(self._ui("app.js").splitlines()))
+        self.assertEqual(4534, len(self._ui("app.js").splitlines()))
         self.assertEqual(0, ops.count("由后续任务接线"))
 
     def test_css_palette_rules(self):
@@ -3028,9 +3029,9 @@ class BottomPanelAnchorTests(unittest.TestCase):
             self.assertIn(marker, css, marker)
         # 旧检查器内文本框尺寸规则已随迁移移除
         self.assertNotIn(".ds-inspector #design-json {", css)
-        # 红线不变量复证：动画循环恰 2、app.js 零改动 4398 行、占位收口清零、任务 12 已接线
+        # 红线不变量复证：动画循环恰 2、app.js 基数 4534（任务 18 P2-19 画布性能上调；当时零改动 4398 行）、占位收口清零、任务 12 已接线
         self.assertEqual(2, ops.count("requestAnimationFrame(frame)"))
-        self.assertEqual(4398, len(self._ui("app.js").splitlines()))
+        self.assertEqual(4534, len(self._ui("app.js").splitlines()))
         self.assertEqual(0, ops.count("由后续任务接线"))
         self.assertEqual(0, ops.count("任务 12 接线"))
         self.assertEqual(0, ops.count("任务 12 前端接线"))

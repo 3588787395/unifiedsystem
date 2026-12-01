@@ -784,7 +784,21 @@ class TestVisualizationContract(unittest.TestCase):
         self.assertNotIn("m.fills", ops)
 
     def test_frontend_file_and_line_baseline(self):
-        """前端固定 4 文件、总行数 ≤24145（任务 17 P2-18 快照树上调 +114：
+        """前端固定 4 文件、总行数 ≤24288（任务 18 P2-19 画布性能·自定工程指标，D-47 更正 上调 +143：
+        视口裁剪/虚拟化——画布只渲染可视区卡片＋边：视口外卡片不挂载（列内纵向
+        裁剪；剔除段等高占位块 .card-cull 保列高/滚动条稳定；缓冲 CULL_BUFFER
+        260 防滚动闪现；估高——已实测卡用实测高（state.cardH 缓存）、未实测卡
+        用本列已实测卡均值（同质列即精确——深滚估位零漂移）＋未实测卡在
+        [视口, 视口底+3 屏前瞻] 区域内首见先挂载实测（区域实测——DOM 恒有界）；
+        卡片语法不变——cardHTML 原样复用；drawLinks elements 表仅含挂载卡→
+        只画可视卡之间的边）＋rAF 合帧批量重绘——滚动/resize/数据同步/场模式
+        切换多触发源经 requestCanvasRender 合为每帧一次重绘（脏位＋单飞 rAF；
+        排空计数 window.__DS_RAF_BATCHED 可断言）＋scrollToCard 剔除卡路径
+        （按列内估算纵位 state.cardPos 直滚目标区——审计/定时器/事件链路跳转
+        不再对剔除卡静默失跳）——app.js +136；style.css +7（.card-cull 占位块
+        规则）；index.html +0、ops.js +0；本帽为自定工程指标（不作为文档达标
+        判据，D-47 更正），5000 体压测 FPS 记录见 tools/canvas_stress.py；
+        任务 17 P2-18 快照树上调 +114：
         快照差异页签体级 diff 升级按父子路径子树对比（路径表
         dsBottomBodyPathMap——「/」连接父子路径、顶层即 id；差异行带
         data-ds-path 承载全路径，子行嵌套父行 .ds-diff-kids 容器——DOM 结构
@@ -1168,7 +1182,7 @@ class TestVisualizationContract(unittest.TestCase):
         self.assertEqual(["app.js", "index.html", "ops.js", "style.css"], files)
         total = sum(len(path.read_text(encoding="utf-8").splitlines())
                     for path in (ROOT / "ui").iterdir() if path.is_file())
-        self.assertLessEqual(total, 24145, total)  # 任务 17 帽：24031→24145（ops.js +69、style.css +45、index/app +0）
+        self.assertLessEqual(total, 24288, total)  # 任务 18 帽：24145→24288（app.js +136、style.css +7、index/ops +0）——自定工程指标（不作为文档达标判据，D-47 更正）
 
     def test_port_markers_cover_15_6(self):
         """§15.6 端口可视化：顶入/底出标记、族形状、失败边红虚线 + 错误码、PortMap 面板。"""

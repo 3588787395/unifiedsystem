@@ -61,6 +61,11 @@ const state = {
   // S24：风控审计（拦截记录基线记忆 / 在飞红粒子覆盖层）
   auditSeen: null,
   auditFlight: null,
+  // 任务 18（P2-19 画布性能·自定工程指标，D-47 更正）：视口裁剪/虚拟化数据面——
+  // cardH：挂载卡实测高缓存（裁剪估算数据源，measureCardHeights 每次渲染后刷新）；
+  // cardPos：卡列内估算纵位表（scrollToCard 裁剪路径——目标卡被剔除未挂载时用）
+  cardH: {},
+  cardPos: {},
   // 任务 19：场动态数值层（graph.field 单源消费，无 JS 侧参数兜底——配置缺失即动态关闭）
   field: {
     mode: null,          // 当前生效策略模式（F-DYN-10）
@@ -742,8 +747,9 @@ function applyFieldMode(mode) {
   if (!field || !field.mode_params || !field.mode_params[mode]) return;
   state.field.modeOverride = mode;
   computeFieldLayer();
-  renderColumns(state.graph);
-  applyFieldGlow();
+  // 任务 18（P2-19 自定工程指标，D-47）：场模式切换触发源并入 rAF 合帧重绘
+  // （每帧一次）；场光晕随排空回调在渲染后应用（原直调序保持）
+  requestCanvasRender();
   if (!$("legend").classList.contains("hidden")) renderLegend();
 }
 
@@ -859,11 +865,78 @@ function cardHTML(card, hue, portView) {
   );
 }
 
+// ===== 任务 18（P2-19 画布性能）自定工程指标，D-47 更正 =====
+// 自定性能目标（不作为文档达标判据，D-47 更正）：
+// ① 视口裁剪/虚拟化——画布只渲染可视区卡片＋边：视口外卡片不挂载（剔除段
+//    以等高占位块 .card-cull 保持列高），缓冲边距 CULL_BUFFER 防滚动闪现；
+//    可视集以滚动视口（#canvas-wrap）为准；卡片语法不变（cardHTML 原样复用）；
+//    drawLinks 的 elements 表仅含挂载卡 → 只画可视卡之间的边（可视边）；
+//    估高——已实测卡用实测高（精确）；未实测卡用本列已实测卡的均值（同质
+//    列——如压测 N 体同型卡——均值即精确，深滚估位零漂移；尚无实测时兜底
+//    CULL_FALLBACK_H），并在 [视口顶, 视口底+前瞻] 区域内首见先挂载实测
+//    （区域实测：滚动接近时即时实测，DOM 恒有界；实测高变化（展开/折叠）
+//    下帧重测收敛）；
+// ② rAF 合帧批量重绘——滚动/resize/数据同步等多触发源经 requestCanvasRender
+//    合并为每帧一次重绘（脏位＋单飞 rAF）；window.__DS_RAF_BATCHED 为合帧
+//    排空计数（测试可断言）。
+const CULL_BUFFER = 260;      // 视口四周缓冲（px）：缓冲圈内卡片仍挂载，防滚动闪现
+const CULL_AHEAD = 3;         // 未实测卡区域前瞻屏数：视口底下约 3 屏内的未实测卡
+                               // 先挂载实测（滚动接近前完成实测，DOM 恒有界）
+const CULL_FALLBACK_H = 156;  // 本列尚无任何实测高时的兜底估高＝.card min-height
+                               // （首帧即被实测高取代，不进入稳态路径）
+let canvasRenderQueued = false;
+window.__DS_RAF_BATCHED = 0;  // 任务 18：rAF 合帧排空计数（测试可断言）
+
+function cardEstHeight(id, avgH) {
+  // 裁剪估算高：上次实测（measureCardHeights 缓存，精确值）优先；
+  // 未实测卡用本列已实测卡的均值 avgH（同质列即精确值），无实测兜底
+  const cached = state.cardH[id];
+  if (cached && cached > 0) return cached;
+  return avgH && avgH > 0 ? avgH : CULL_FALLBACK_H;
+}
+
+function measureCardHeights() {
+  // 挂载卡实测高入缓存（裁剪估算数据源）；剔除卡无 DOM——保守低估兜底
+  $("columns").querySelectorAll(".card[data-card]").forEach(function (el) {
+    const h = el.getBoundingClientRect().height;
+    if (h > 0) state.cardH[el.dataset.card] = h;
+  });
+}
+
+function requestCanvasRender() {
+  // 任务 18（P2-19 自定工程指标，D-47）：rAF 合帧——多触发源（滚动/resize/
+  // 数据同步/场模式切换）合并为每帧一次重绘；排空回调内渲染后应用场光晕
+  // （原 pollGraph/applyFieldMode 直调序保持——applyFieldGlow 仍在
+  // renderColumns 之后）
+  if (canvasRenderQueued) return;
+  canvasRenderQueued = true;
+  requestAnimationFrame(function () {
+    canvasRenderQueued = false;
+    if (!state.graph) return;
+    window.__DS_RAF_BATCHED += 1;
+    renderColumns(state.graph);
+    applyFieldGlow();
+  });
+}
+
 function renderColumns(graph) {
   const wrap = $("canvas-wrap");
   const cols = $("columns");
   const left = wrap.scrollLeft;
   const top = wrap.scrollTop;
+  // 任务 18（P2-19 画布性能·自定工程指标，D-47 更正）：视口裁剪/虚拟化——
+  // 只挂载可视区（含 CULL_BUFFER 缓冲圈）卡片，视口外卡片不挂载；剔除段以
+  // 等高占位块 .card-cull 保持列高与滚动条稳定（剔除卡用其实测高——精确
+  // 等高，滚动条零跳动）；估算纵位：已实测卡用实测高，未实测卡用本列已实测
+  // 卡的均值（同质列即精确——深滚估位零漂移；无实测兜底 CULL_FALLBACK_H）；
+  // 未实测卡在 [视口顶, 视口底+前瞻] 区域内首见先挂载实测（区域实测——滚动
+  // 接近前完成实测，DOM 恒有界）；卡片语法不变（cardHTML 原样复用——剔除的
+  // 是挂载不是卡片模板）；drawLinks 的 elements 表仅含挂载卡 → 只画可视卡
+  // 之间的边（可视边）。
+  const viewTop = top - CULL_BUFFER;
+  const viewBottom = top + wrap.clientHeight + CULL_BUFFER;
+  const aheadBottom = viewBottom + CULL_AHEAD * wrap.clientHeight; // 未实测卡前瞻挂载下界
+  state.cardPos = {};
   cols.innerHTML = graph.columns
     .map(function (col, index) {
       const hue = HUES[index % HUES.length];
@@ -874,20 +947,57 @@ function renderColumns(graph) {
       const auditSlot = col.key === "metrics"
         ? '<span class="col-audit-badge hidden" id="col-audit-badge">0</span>'
         : "";
-      return (
+      let html =
         '<div class="column" style="--hue:' + hue + '">' +
         '<div class="col-head"><span class="col-index">' +
         String(index + 1).padStart(2, "0") + "</span><span>" + esc(col.title) +
-        "</span>" + auditSlot + '<span class="col-count">' + cards.length + "</span></div>" +
-        cards.map(function (card) {
-          return cardHTML(card, hue, graph.ports);
-        }).join("") +
-        "</div>"
-      );
+        "</span>" + auditSlot + '<span class="col-count">' + cards.length + "</span></div>";
+      // 任务 18：本列已实测卡的均值——未实测卡的估高（同质列即精确值）
+      let sumH = 0;
+      let cntH = 0;
+      cards.forEach(function (card) {
+        const measured = state.cardH[card.id];
+        if (measured && measured > 0) { sumH += measured; cntH += 1; }
+      });
+      const avgH = cntH > 0 ? sumH / cntH : 0;
+      let culledH = 0;        // 连续剔除段累计估高（含 18px 卡间距）
+      let culledCount = 0;    // 连续剔除段卡数
+      let y = 0;              // 列内估算纵位
+      const flushCulled = function () {
+        if (culledCount > 0) {
+          html += '<div class="card-cull" data-cull="' + culledCount +
+            '" style="height:' + Math.round(culledH) + 'px"></div>';
+          culledH = 0;
+          culledCount = 0;
+        }
+      };
+      cards.forEach(function (card) {
+        const h = cardEstHeight(card.id, avgH);
+        // 所有卡（含剔除卡）记列内估算纵位——scrollToCard 剔除卡路径的估位源
+        state.cardPos[card.id] = { top: y, h: h };
+        // 任务 18：未实测卡首见先挂载实测（零漏挂保证：区域实测——视口内＋
+        // 前瞻区内先实测；已实测卡按可视窗口裁剪）
+        const unknown = !state.cardH[card.id];
+        const visible = y + h >= viewTop &&
+          y <= (unknown ? aheadBottom : viewBottom);
+        if (visible) {
+          flushCulled();
+          html += cardHTML(card, hue, graph.ports);
+        } else {
+          culledH += h + 18;
+          culledCount += 1;
+        }
+        y += h + 18;
+      });
+      flushCulled();
+      return html + "</div>";
     })
     .join("");
   wrap.scrollLeft = left;
   wrap.scrollTop = top;
+  // 任务 18（P2-19 自定工程指标，D-47）：挂载卡实测高入缓存——下一次裁剪
+  // 估算的数据源（卡高随展开/池/统计变化，逐渲染收敛）
+  measureCardHeights();
   // 任务 17 缺口 6（S3）：五段区随该体迭代推进闪一次（复用缺口 15 flash 模式：remove→reflow→add）
   graph.cards.forEach(function (card) {
     if (!card.five) return;
@@ -3541,7 +3651,8 @@ async function pollLinter() {
     );
     state.linterError = "";
     safeRender(renderLinter, data);
-    if (state.graph) renderColumns(state.graph);
+    // 任务 18（P2-19 自定工程指标，D-47）：数据同步触发源并入 rAF 合帧重绘
+    if (state.graph) requestCanvasRender();
   } catch (err) {
     state.linterError = err.message;
     safeRender(renderLinter, null);
@@ -3587,9 +3698,10 @@ async function pollGraph() {
     computeFieldLayer();
     buildFieldModeSwitch();
     renderGrain(state.graph.expand);
-    renderColumns(state.graph);
-    // 任务 19：画布背景光晕跟随最强热点卡的 DOM 位置（须在渲染后）
-    applyFieldGlow();
+    // 任务 18（P2-19 自定工程指标，D-47）：数据同步触发源并入 rAF 合帧批量
+    // 重绘（每帧一次）；任务 19 画布背景光晕移入合帧排空回调——仍在渲染后
+    // （renderColumns 之后同一回调内），跟随最强热点卡 DOM 位置的序不变
+    requestCanvasRender();
     renderInspector();
     renderPortInspector();
     renderFormulaRegistry();
@@ -3967,7 +4079,20 @@ function toggleOverlay(id, force) {
 function scrollToCard(cardId) {
   const el = $("columns").querySelector('.card[data-card="' +
     String(cardId).replace(/"/g, '\\"') + '"]');
-  if (el) el.scrollIntoView({ block: "center", inline: "center", behavior: "smooth" });
+  if (el) {
+    el.scrollIntoView({ block: "center", inline: "center", behavior: "smooth" });
+    return;
+  }
+  // 任务 18（P2-19 自定工程指标，D-47）：目标卡被视口裁剪剔除（未挂载）——
+  // 按列内估算纵位（state.cardPos——上次渲染的裁剪估算）直接滚到目标区，
+  // rAF 合帧重挂后缓冲圈覆盖目标；重挂后如仍偏移，后续 scrollToCard
+  // 走已挂载路径自然接管（审计/定时器/事件链路跳转不再对剔除卡静默失跳）
+  const pos = state.cardPos && state.cardPos[cardId];
+  if (pos) {
+    const wrap = $("canvas-wrap");
+    wrap.scrollTop = Math.max(0, Math.round(pos.top - wrap.clientHeight / 2));
+    requestCanvasRender();
+  }
 }
 
 /* ---------- 交互 ---------- */
@@ -3991,7 +4116,9 @@ $("columns").addEventListener("click", function (event) {
     // 点击复合卡片切换卡内子体展示（不新增卡片）
     if (state.expandedCards.has(id)) state.expandedCards.delete(id);
     else state.expandedCards.add(id);
-    renderColumns(state.graph);
+    // 任务 18（P2-19 自定工程指标，D-47）：交互触发源并入 rAF 合帧重绘——
+    // 展开态变化经 CULL 缓冲内的重挂载即时呈现（每帧一次，16ms 内）
+    requestCanvasRender();
   }
   if (state.graph && state.graph.bodies.some(function (b) { return b.id === id; })) {
     state.selectedBody = id;
@@ -4385,8 +4512,17 @@ $("canvas-wrap").addEventListener("wheel", function (event) {
   scheduleSpeed(next);
 }, { passive: false });
 
+// 任务 18（P2-19 自定工程指标，D-47）：滚动触发源——可视集以滚动视口为准，
+// 滚动重裁剪经 rAF 合帧到每帧一次重绘（缓冲圈内仍挂载，滚动闪现为零）
+$("canvas-wrap").addEventListener("scroll", function () {
+  requestCanvasRender();
+});
+
+// 任务 18（P2-19 自定工程指标，D-47）：resize 触发源并入 rAF 合帧——视口
+// 尺寸变化经重渲染（重裁剪）后由 graphDirty 链路统一重排连线（原 drawLinks
+// 直调改合帧；侧栏隐藏/恢复路径的 drawLinks 直调注释保留不变）
 window.addEventListener("resize", function () {
-  drawLinks();
+  requestCanvasRender();
 });
 
 /* ---------- 启动 ---------- */
