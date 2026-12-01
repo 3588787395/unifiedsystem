@@ -540,6 +540,22 @@ class _FnSampler:
         return rows
 
 
+def _snapshot_digest(part_hashes) -> str:
+    """任务 16（P2-17 快照哈希）：快照总 digest——十六进制小写 sha256。
+
+    公式：digest = sha256("\\n".join(["<body_id>:<sha256>" 按 body_id 升序]))——
+    覆盖全部分片（body_id＋该分片原字节的 sha256），确定性、与写入顺序无关；
+    空分片集即 sha256("")（e3b0c442…b855）。只覆盖分片，不含 inflight/meta
+    其余字段（inflight 未纳入哈希——审核项 17 只要求分片与总 digest）。
+    persist_snapshots 落盘与 restore_snapshots 复核共用同一公式。
+    """
+    lines = [
+        "%s:%s" % (str(body_id), str(part_hash))
+        for body_id, part_hash in sorted(part_hashes)
+    ]
+    return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
+
+
 class System:
     """引擎装配与工作台状态（暂停、速度、注入游标、定时器）。"""
 
@@ -2664,6 +2680,11 @@ class System:
         落盘记录本身（写入 self.last_persist 供遥测展示最近一次）。
         M10（v3-6 P0-3）：persist=off 的体（含复合子树分片）不落盘；
         M5 snapshot=off 的体本就不进 store（ids 不含），自然跳过。
+        任务 16（P2-17 快照哈希）：meta["parts"] 每分片增 "sha256"（该分片
+        原字节的十六进制小写 sha256）；meta 增总 "digest"（_snapshot_digest
+        公式：按 body_id 排序的 "body_id:sha256" 行以 \\n 连接后整体 sha256，
+        覆盖全部分片；空分片集即 sha256("")）——restore_snapshots 恢复前
+        逐片校验＋总 digest 复核（缺字段的宽松口径见 restore docstring）。
         """
         with self.lock:
             target = str(directory) if directory else SNAPSHOT_DIR
@@ -2671,6 +2692,7 @@ class System:
             os.makedirs(parts_dir, exist_ok=True)
             skip = self._persist_skip_ids()
             records = []
+            part_hashes = []
             total_bytes = 0
             started = time.perf_counter()
             for body_id in self.store.ids():
@@ -2688,6 +2710,9 @@ class System:
                         "bytes": len(data),
                         "ms": round((time.perf_counter() - part_started) * 1000.0, 3),
                     }
+                )
+                part_hashes.append(
+                    (body_id, hashlib.sha256(data).hexdigest())
                 )
                 total_bytes += len(data)
             inflight = {}
@@ -2723,8 +2748,18 @@ class System:
                     and body_id not in PLATFORM_MOUNT_BODY_IDS
                 ),
                 "parts": [
-                    {"body_id": r["body_id"], "bytes": r["bytes"]} for r in records
+                    {
+                        "body_id": r["body_id"],
+                        "bytes": r["bytes"],
+                        # 任务 16（P2-17）：分片原字节 sha256（十六进制小写），
+                        # restore 逐片校验依据；既有键只增不删
+                        "sha256": dict(part_hashes)[r["body_id"]],
+                    }
+                    for r in records
                 ],
+                # 任务 16（P2-17）：总 digest——_snapshot_digest（按 body_id
+                # 排序的 "body_id:sha256" 行以 \n 连接后整体 sha256）
+                "digest": _snapshot_digest(part_hashes),
             }
             meta_path = os.path.join(target, "meta.json")
             with open(meta_path, "w", encoding="utf-8") as fh:
@@ -2747,6 +2782,14 @@ class System:
         按注册表重建后以 pop_due 快进到恢复时刻）、在途总线事件（下一迭代交付，
         不恢复会状态发散）。装配约定：恢复目标须是与落盘时同参数新建的 System；
         /api/timer/* 人工突变不在恢复范围内。
+        任务 16（P2-17 快照哈希）：恢复前逐片校验——分片 item 含 "sha256" 即逐片
+        比对（不符 ValueError 点名 body_id＋期望/实际）；全部分片过后 meta 含
+        "digest" 再比对总 digest（_snapshot_digest 同公式，不符 ValueError）。
+        两遍原子性：第一遍只读只校验，任一不符即抛错且 System 零状态突变
+        （store.put/体状态/进度/时钟/堆/在途回填全部在校验通过后才进行）。
+        宽松口径（互通保持）：分片 item 缺 "sha256" 跳过该片哈希校验、meta 缺
+        "digest" 跳过总校验（headless 模板快照即此无哈希形态），其余校验照旧；
+        返回增 "verified_parts"（实校验通过的分片数，无哈希字段不计入）。
         """
         with self.lock:
             target = str(directory)
@@ -2773,24 +2816,55 @@ class System:
                     "统一体集合与快照不符: %s != %s" % (bodies_saved, bodies_now)
                 )
             parts_dir = os.path.join(target, "parts")
-            restored = 0
+            # 任务 16（P2-17）：第一遍只读只校验——逐片哈希（item 含 "sha256"
+            # 时比对原字节，不符点名 body_id）＋总 digest（meta 含 "digest" 时
+            # 按同公式复核）；宽松口径：缺字段即跳过该项校验（headless 模板
+            # 快照形态，互通保持）。任一不符在此抛错，System 零状态突变。
+            restored_parts = []
+            verified_parts = 0
             for item in meta.get("parts") or []:
                 body_id = str(item["body_id"])
                 part_path = os.path.join(parts_dir, "%s.json" % body_id)
                 if not os.path.isfile(part_path):
                     raise FileNotFoundError("快照分片缺失: %s" % part_path)
                 with open(part_path, "rb") as fh:
-                    self.store.put(body_id, fh.read())
-                restored += 1
-            for body_id, body in self.engine.body_table.items():
-                data = self.store.get(body_id)
-                if data is not None:
-                    body.state = json.loads(data)
+                    data = fh.read()
+                expected = str(item.get("sha256") or "").strip().lower()
+                if expected:
+                    actual = hashlib.sha256(data).hexdigest()
+                    if actual != expected:
+                        raise ValueError(
+                            "快照分片哈希不符: %s 期望 sha256 %s 实际 %s"
+                            % (body_id, expected, actual)
+                        )
+                    verified_parts += 1
+                restored_parts.append((body_id, data))
+            expected_digest = str(meta.get("digest") or "").strip().lower()
+            if expected_digest:
+                actual_digest = _snapshot_digest(
+                    (body_id, hashlib.sha256(data).hexdigest())
+                    for body_id, data in restored_parts
+                )
+                if actual_digest != expected_digest:
+                    raise ValueError(
+                        "快照总 digest 不符: 期望 %s 实际 %s"
+                        % (expected_digest, actual_digest)
+                    )
+            # 在途事件文件存在即读（存在性与解析属校验面——任何读校验失败都
+            # 先于回填发生，原子性闭环；JSON 损坏同样零突变）
             inflight_path = os.path.join(target, "inflight.json")
             if not os.path.isfile(inflight_path):
                 raise FileNotFoundError("快照缺少在途事件文件: %s" % inflight_path)
             with open(inflight_path, "r", encoding="utf-8") as fh:
                 inflight = json.load(fh)
+            # 第二遍：全部校验通过才回填（put/体状态/进度/时钟/堆/在途原子推进）
+            for body_id, data in restored_parts:
+                self.store.put(body_id, data)
+            restored = len(restored_parts)
+            for body_id, body in self.engine.body_table.items():
+                data = self.store.get(body_id)
+                if data is not None:
+                    body.state = json.loads(data)
             self.engine.iteration = int(meta["iteration"])
             self.engine.next_seq = int(meta["next_seq"])
             self._cursor = int(meta.get("cursor", 0))
@@ -2820,6 +2894,9 @@ class System:
                 "iteration": int(self.engine.iteration),
                 "digest": self.store.digest(),
                 "restored_parts": int(restored),
+                # 任务 16（P2-17）：实校验通过的分片数（逐片 sha256 比对过的）；
+                # 无哈希字段（headless 模板快照）不计入——宽松口径如实计数
+                "verified_parts": int(verified_parts),
                 "not_in_snapshot": not_in_snapshot,
             }
 
