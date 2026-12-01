@@ -355,6 +355,51 @@ class RegistryBody(Body):
             },
         }
 
+    def _deletion_check(self, payload, operator):
+        """任务 20（P2-21 删除检验，doc C §5.1:201/§7.4:320）：删 X→其余
+        仍生成/测试→恢复——无回归门。
+
+        载荷 {id}：DefinitionStore.run_deletion_check 真删真恢复（store 级
+        直调 delete_definition/restore_definition，CHANGELOG/版本层审计；
+        管道级零伪事件——本 Cmd 即唯一请求，产出 definition.changed 承报告）。
+        状态约定镜像 /test（run_tests 两段式）：检验完成（删+恢复闭合）即
+        ok=True 200，回归与否在报告 result.passed 体内；X 缺失/已归档沿
+        delete 口径 404/409；恢复失败（检验未闭合）ok=False error 详因。
+        """
+        def_id = str(payload.get("id") or "")
+        try:
+            report = self.store.run_deletion_check(def_id, operator=operator)
+        except DefinitionError as exc:
+            return {
+                "change": "deletion_check",
+                "ok": False,
+                "id": def_id,
+                "error": "%s: %s" % (type(exc).__name__, exc),
+                "error_kind": self._ERROR_KINDS.get(type(exc).__name__, "error"),
+            }
+        except Exception as exc:  # 基础层异常（非域错）同样拒绝留痕（finally 已恢复 X）
+            return {
+                "change": "deletion_check",
+                "ok": False,
+                "id": def_id,
+                "error": "%s: %s" % (type(exc).__name__, exc),
+                "error_kind": "error",
+            }
+        response = {
+            "change": "deletion_check",
+            "ok": bool(report.get("deleted") and report.get("restored")),
+            "id": str(report.get("id") or def_id),
+            "version": str(report.get("version") or ""),
+            "status": str(report.get("status") or ""),
+            "rev": int(report.get("rev") or 0),
+            "result": report,
+        }
+        if not response["ok"]:
+            response["error"] = str(
+                report.get("error") or "删除检验未闭合（删除或恢复未成功）")
+            response["error_kind"] = "error"
+        return response
+
     _HANDLERS = {
         "create_definition": _create,
         "patch_definition": _update,
@@ -371,6 +416,8 @@ class RegistryBody(Body):
         # 任务 11（P1-11 审查）：审查动作四决策（doc D §3.10:185）——
         # 批准/拒绝/要求修改/指派；落记录留痕不改六态（批准≠发布）。
         "review": _review,
+        # 任务 20（P2-21 删除检验）：真删真恢复无回归门（doc C §5.1:201）。
+        "deletion_check": _deletion_check,
     }
 
     # ---- 结果/拒绝封装（拒绝留痕进审计流，任务 4.3） ----

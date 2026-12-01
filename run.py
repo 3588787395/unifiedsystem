@@ -193,6 +193,10 @@ LIFECYCLE_ACTIONS = (
     # 任务 11（P1-11 审查 11.2）：审查动作四决策（doc D §3.10:185——批准/
     # 拒绝/要求修改/指派；registry 体派发 → review_definition 落记录留痕）
     "review",
+    # 任务 20（P2-21 删除检验，doc C §5.1:201/§7.4:320）：删 X→其余仍
+    # 生成/测试→恢复（registry 体派发 → run_deletion_check 真删真恢复
+    # 无回归门；报告承载 passed，镜像 /test 状态约定）
+    "deletion_check",
 )
 LIFECYCLE_MAX_ROUNDS = 64  # 单次排空上限（防御级联失控；正常一轮即完）
 # 任务 5（P0-1 平台即统一体）：设计器六体排空上限（事件链 user.input→designer
@@ -1522,9 +1526,10 @@ class System:
         """测试面板聚合视图（GET /api/test/panel；任务 10 P1-10 / 10.1）。
 
         layers＝八层测试分类表（config.testing.test_layer_view 唯一源：契约/
-        快照/属性/模块/集成/回放/生成一致性/删除检验；删除检验为任务 20 并集
-        不执行，runnable=False 且机器可见 union_task=20）；suites＝可执行七
-        套件词汇表（TEST_SUITES）。带 def_id 时附带该定义测试态投影（status/
+        快照/属性/模块/集成/回放/生成一致性/删除检验；删除检验已由任务 20
+        交付执行面——runnable=True（union_task=20 交付出处保留机器可读），
+        执行走 POST /api/definitions/{id}/deletion-check）；suites＝可执行
+        七套件词汇表（TEST_SUITES）。带 def_id 时附带该定义测试态投影（status/
         version/rev/testResults——10.2 写回口径直读）；定义不存在不阻塞面板
         （表照常返回，results 缺省——面板选择器与层表解耦）。
         """
@@ -4524,6 +4529,14 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                                                      registry → review_definition
                                                      落记录留痕＋definition.changed
                                                      → 定义浏览器镜像＋审计留痕）
+        POST   /{id}/deletion-check                 → deletion_check（任务 20
+                                                     P2-21 删除检验 doc C
+                                                     §5.1:201：真删 X→其余仍
+                                                     生成/测试→恢复——零回归门；
+                                                     检验完成即 200 报告承
+                                                     passed（镜像 /test 状态
+                                                     约定），X 缺失 404/已
+                                                     归档 409 沿 delete 口径）
         """
         system = self.system
         parts = [part for part in path.split("/") if part]
@@ -4659,6 +4672,16 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                     "comment": str(payload.get("comment") or ""),
                     "assignee": payload.get("assignee"),
                 },
+                operator=operator,
+            )
+        elif action == "deletion-check":
+            # 任务 20（P2-21 删除检验，doc C §5.1:201）：真删 X→其余仍生成/
+            # 测试→恢复——零回归门（kind=deletion_check 经 sys.lifecycle →
+            # registry 体 → run_deletion_check；状态约定镜像 /test：检验完成
+            # 即 200 报告承 passed，回归与否不入 HTTP 状态）
+            status, body = system.definition_http(
+                "deletion_check",
+                {"id": def_id},
                 operator=operator,
             )
         else:

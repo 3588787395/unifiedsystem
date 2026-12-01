@@ -20,8 +20,9 @@ tests/test_task14_hooks.py 钉死）。
 5. fail-closed：git 或 config.generate 不可用时拒绝提交并说明原因。
 
 检测边界（防错不防蓄意）：标记行被整体删除的文件不再被视为生成物，
-蓄意改写头行者不受此钩子约束；删除任一定义的检验（doc C §7.4:320）
-属任务 20，不在本钩子职责内。
+蓄意改写头行者不受此钩子约束；删除检验已由任务 20 交付（
+DefinitionStore.run_deletion_check——真删真恢复无回归门，doc C §7.4:320），
+本钩子仍不做删除检验（预提交仅核验暂存生成物完整性）。
 """
 
 from __future__ import annotations
@@ -120,11 +121,14 @@ def main() -> int:
     except RuntimeError as exc:
         print("[钩子] %s 拒绝提交（fail-closed）。" % exc, file=sys.stderr)
         return 1
-    # 廉价预扫：不含标记的暂存内容不触发生成器 import。
+    # 廉价预扫：不含标记独立行的暂存内容不触发生成器 import。
+    # 独立行判定（任务 20 收紧）：any(line == FALLBACK_MARK for line in
+    # text.splitlines())——与 verify_artifact 头行语义对齐（首行全行相等），
+    # 含标记字面量但非独立行的文件（如引用常量的源码）不再误触核验。
     texts = []
     for path in paths:
         text = _staged_text(path)
-        if text is not None and FALLBACK_MARK in text:
+        if text is not None and any(line == FALLBACK_MARK for line in text.splitlines()):
             texts.append((path, text))
     if not texts:
         print("[钩子] 生成物核验通过：本次暂存不含生成物标记（pre-commit）。")

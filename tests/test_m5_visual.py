@@ -784,7 +784,16 @@ class TestVisualizationContract(unittest.TestCase):
         self.assertNotIn("m.fills", ops)
 
     def test_frontend_file_and_line_baseline(self):
-        """前端固定 4 文件、总行数 ≤24769（任务 19 P2-20 面板布局（doc D H22:311）上调 +481：
+        """前端固定 4 文件、总行数 ≤24796（任务 20 P2-21 删除检验（doc C
+        §5.1:201/§7.4:320）上调 +27：测试面板一键跑同场第 8 行「删除检验」——
+        POST /api/definitions/{id}/deletion-check（真删 X→其余仍生成/测试→
+        恢复——零回归门；检验完成即 200 报告承 passed，镜像 /test 状态约定；
+        失败行 error 或「回归 M/N 项」如实呈现）；八层表删除检验层 runnable
+        翻 true（「可跑」徽标自动翻转；union_task=20 交付出处保留机器可读）；
+        dsTestRenderResults 扩 deletion 参——套件行后第 8 行沿 ✓/✗ 渲染口径；
+        ops.js +27；style.css +0、app.js +0、index.html +0（H25 骨架零改动，
+        DOM 全运行时注入）；
+        任务 19 P2-20 面板布局（doc D H22:311）上调 +481：
         面板布局控制器（审核项 20——H22 所有面板可折叠/拖拽/停靠；布局按用户
         保存；与既有 5 条「布局：…」图布局命令严格区分命名——「面板」前缀）：
         DOM 运行时注入（骨架 index.html 零改动）——三根「面板分隔条」
@@ -1209,7 +1218,7 @@ class TestVisualizationContract(unittest.TestCase):
         self.assertEqual(["app.js", "index.html", "ops.js", "style.css"], files)
         total = sum(len(path.read_text(encoding="utf-8").splitlines())
                     for path in (ROOT / "ui").iterdir() if path.is_file())
-        self.assertLessEqual(total, 24769, total)  # 任务 19 帽：24288→24769（ops.js +355、style.css +126、app/index +0）——自定工程指标（不作为文档达标判据，D-47 更正）
+        self.assertLessEqual(total, 24796, total)  # 任务 20 帽：24769→24796（ops.js +27、style/app/index +0）——自定工程指标（不作为文档达标判据，D-47 更正）
 
     def test_port_markers_cover_15_6(self):
         """§15.6 端口可视化：顶入/底出标记、族形状、失败边红虚线 + 错误码、PortMap 面板。"""

@@ -948,6 +948,119 @@ class DefinitionStore:
         self._save(record, "run_tests", operator)
         return dict(record)
 
+    def run_deletion_check(self, def_id, operator="") -> dict:
+        """删除检验（runDeletionCheck(id)，任务 20 P2-21，doc C §5.1:201/§7.4:320）。
+
+        删除该定义，其他定义仍生成与测试——无回归门（真删真恢复，非模拟）：
+        1. 前置：X 缺失 → DefinitionNotFound（404）；X 已归档 → TransitionError
+           沿 delete_definition 同口径（重复删除拒绝）；
+        2. 基线：其余未归档定义（不含 X）逐个只读全套件 _run_suites（契约/
+           快照/属性/模块/集成/回放/生成一致性——含产物哈希纯重算比对，
+           H10 失败四项沿 FAILURE_FIELDS）＋锁产物 sha256 清单快照；
+        3. 真软删 X：delete_definition（→Archived、preArchiveStatus 保存、
+           rev+1——与 HTTP DELETE /{id} 同一实现同语义、同 store 级审计
+           CHANGELOG/版本层；执行器直调不经管线、不造伪事件）；
+        4. 删后复测：其余定义再跑一次只读全套件＋锁哈希清单；
+        5. 比对：逐 Y 回归判定＝套件通过谱 {suite: passed} 前后不一致，或
+           锁产物 sha256 清单漂移，或删后 Y 不可读——零回归即通过；
+        6. finally 恢复 X：restore_definition（Archived→preArchiveStatus、
+           rev+1）——任何异常都不得把库留在 X 已归档态（基线段异常抛出时
+           X 未动；删后段异常也走 finally 恢复）；恢复失败如实入报告
+           （restored=False、passed=False、error 记因，不抛出）。
+        语义披露：X 净 rev+2、CHANGELOG/版本层多两条真实记录（archive/
+        restore）——删与恢复是真实生命周期动作；其余定义 Y 全程严格只读
+        （零 rev/status/审计/落盘写）；无其余定义时 checked 空、passed=True
+        （空真：无其他定义即无回归）。报告 {id, deleted, restored, checked:
+        {Y: {baseline, after, regression}}, passed(=删+恢复成功且零回归),
+        counts: {checked, regressed}, error}；不新增模块级状态。
+        """
+        record = self._load(def_id)
+        if record["status"] == "Archived":
+            raise TransitionError(
+                "定义已归档（重复删除）：可 restore_definition 恢复（任务 4.3 软删除可恢复）")
+        expected = int(record["rev"])
+        # 基线段（X 未动；异常直接抛出不触发恢复）：
+        others = []
+        for other_id in sorted(self._scan_ids()):
+            if other_id == def_id:
+                continue
+            try:
+                other = self._load(other_id)
+            except DefinitionNotFound:
+                continue  # 扫描窗口内消失：不误报（删后段另有不可读回归判定）
+            if other["status"] == "Archived":
+                continue  # 已归档定义不参与「其余定义」
+            others.append(other)
+        baseline = {}
+        for other in others:
+            baseline[other["id"]] = self._run_suites(other, None)
+        # 删→复测→比对（finally 保证 X 恢复）：
+        checked = {}
+        regressed = []
+        deleted = False
+        restored = False
+        error = ""
+        try:
+            self.delete_definition(def_id, expected, operator=operator)
+            deleted = True
+            for other in others:
+                other_id = other["id"]
+                after = None
+                hashes_after = {}
+                try:
+                    after_record = self._load(other_id)
+                    after = self._run_suites(after_record, None)
+                    hashes_after = self._locked_hashes(after_record)
+                except DefinitionNotFound:
+                    pass  # 删后不可读：after=None → 如实记回归
+                before = baseline[other_id]
+                spectrum_before = {
+                    suite: item["passed"] for suite, item in before["suites"].items()}
+                spectrum_after = (
+                    {suite: item["passed"] for suite, item in after["suites"].items()}
+                    if after is not None else None)
+                regression = bool(
+                    after is None
+                    or spectrum_before != spectrum_after
+                    or self._locked_hashes(other) != hashes_after
+                )
+                checked[other_id] = {
+                    "baseline": before,
+                    "after": after,
+                    "regression": regression,
+                }
+                if regression:
+                    regressed.append(other_id)
+        finally:
+            if deleted:
+                try:
+                    self.restore_definition(def_id, expected + 1, operator=operator)
+                    restored = True
+                except Exception as exc:  # 防御：恢复失败如实披露（库留归档态）
+                    error = "恢复失败（X 已归档未恢复）：%s: %s" % (type(exc).__name__, exc)
+        current = self._load(def_id)
+        return {
+            "id": def_id,
+            "deleted": deleted,
+            "restored": restored,
+            "checked": checked,
+            "passed": bool(deleted and restored and not regressed),
+            "counts": {"checked": len(checked), "regressed": len(regressed)},
+            "error": error,
+            "version": str(current.get("version") or ""),
+            "status": str(current.get("status") or ""),
+            "rev": int(current.get("rev") or 0),
+        }
+
+    @staticmethod
+    def _locked_hashes(record) -> dict:
+        """锁产物 sha256 清单（target → sha256）——删除检验前后零漂移比对基线。"""
+        targets = ((record or {}).get("artifacts") or {}).get("targets") or {}
+        return {
+            str(name): str((lock or {}).get("sha256") or "")
+            for name, lock in targets.items()
+        }
+
     def _run_suites(self, record, suites) -> dict:
         wanted = tuple(suites) if suites else TEST_SUITES
         unknown = [name for name in wanted if name not in TEST_SUITES]

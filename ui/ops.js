@@ -9958,13 +9958,15 @@
 
   /* ---------- 任务 10（P1-10）测试面板 H10：doc D :299「测试分层显示；一键跑；
        失败详情含输入/期望/实际/diff」。八层表（GET /api/test/panel layers——契约/
-       快照/属性/模块/集成/回放/生成一致性/删除检验，删除检验＝任务 20 并集且
-       union_task=20 机器可读、不可执行）＋定义选择（GET /api/definitions records，
-       优先复用资源库缓存）＋一键跑（POST /api/definitions/{id}/test——sys.lifecycle
-       两段式：tester 体只读跑八层套件→registry 体写回 results.json；HTTP 200 即
-       写回成功，套件失败照实列 failures 不算请求失败）＋失败详情四项
-       （suites[].failures[] 逐行 输入/期望/实际/diff，config.testing.FAILURE_FIELDS
-       同源）；Esc 独立分支先于四对话框链（链序探锚不破） ---------- */
+       快照/属性/模块/集成/回放/生成一致性/删除检验，任务 20 交付删除检验执行面
+       ——runnable=true，union_task=20 交付出处保留机器可读）＋定义选择（GET
+       /api/definitions records，优先复用资源库缓存）＋一键跑（POST
+       /api/definitions/{id}/test——sys.lifecycle 两段式：tester 体只读跑八层套件
+       →registry 体写回 results.json；HTTP 200 即写回成功，套件失败照实列 failures
+       不算请求失败）＋任务 20 同场第 8 行（POST /api/definitions/{id}/
+       deletion-check——真删真恢复零回归门，报告入「删除检验」行）＋失败详情
+       四项（suites[].failures[] 逐行 输入/期望/实际/diff，config.testing.
+       FAILURE_FIELDS 同源）；Esc 独立分支先于四对话框链（链序探锚不破） ---------- */
 
   const DS_TEST = { open: false, busy: false, panel: null, defs: null, defId: "" };
 
@@ -10012,8 +10014,8 @@
     dsTestMsg("选定义后点「一键跑」（run_tests 两段式：tester 跑→registry 写回）");
   }
 
-  // 八层表渲染：层名＋内容＋徽标（可执行层「可跑」，删除检验层「任务 20」——
-  // union_task 20 机器可见，面板列出不执行）
+  // 八层表渲染：层名＋内容＋徽标（runnable=true →「可跑」，含删除检验层——
+  // 任务 20 交付执行面；非可跑层回落「任务 N」徽标，union_task 保留出处）
   function dsTestRenderLayers() {
     const box = document.getElementById("ds-test-layers");
     if (!box) return;
@@ -10051,7 +10053,10 @@
   }
 
   // 一键跑：POST /api/definitions/{id}/test（≡ kind=run_tests；两段式写回）。
-  // 成功（HTTP 200）即写回成功——testResults.passed False 时如实提示门禁拦截
+  // 成功（HTTP 200）即写回成功——testResults.passed False 时如实提示门禁拦截。
+  // 任务 20（P2-21 删除检验）同场第 8 行：POST /{id}/deletion-check（真删
+  // X→其余仍生成/测试→恢复——零回归门；检验完成即 200，passed 在报告体内，
+  // 镜像 /test 状态约定；X 已归档等拒绝→postJSON 抛错入错误行如实呈现）
   async function dsTestRun() {
     if (DS_TEST.busy) return;
     const sel = document.getElementById("ds-test-defs");
@@ -10064,8 +10069,17 @@
       const res = await postJSON("/api/definitions/" + encodeURIComponent(id) + "/test",
         { operator: "tester" });
       const record = (res && res.record) ? res.record : null;
-      dsTestRenderResults(record ? record.testResults : null);
-      if (record && record.testResults && record.testResults.passed) {
+      let deletion = null;
+      try {
+        const del = await postJSON("/api/definitions/" + encodeURIComponent(id) +
+          "/deletion-check", { operator: "tester" });
+        deletion = (del && del.result) ? del.result : null;
+      } catch (delErr) {
+        deletion = { passed: false, error: String((delErr && delErr.message) || delErr) };
+      }
+      dsTestRenderResults(record ? record.testResults : null, deletion);
+      const delOk = !!(deletion && deletion.passed);
+      if (record && record.testResults && record.testResults.passed && delOk) {
         dsTestMsg("八层通过（状态 " + String(record.status || "") + "，发布门禁输入已更新）");
       } else {
         dsTestMsg("有失败层（详见下方失败详情；状态 " + String((record && record.status) || "") +
@@ -10081,8 +10095,9 @@
   }
 
   // 结果区渲染：总括行＋逐套件 ✓/✗ 行（失败行带套件级 error）；失败套件展开
-  // failures 逐行四项（输入/期望/实际/diff——H10:299；缺项如实留 —）
-  function dsTestRenderResults(results) {
+  // failures 逐行四项（输入/期望/实际/diff——H10:299；缺项如实留 —）；任务 20
+  // 套件行后第 8 行「删除检验」（真删 X→其余仍生成/测试→恢复，沿 ✓/✗ 渲染）
+  function dsTestRenderResults(results, deletion) {
     const box = document.getElementById("ds-test-results");
     if (!box) return;
     if (!results || typeof results !== "object") {
@@ -10113,6 +10128,18 @@
           "</div>";
       });
     });
+    // 任务 20 第 8 行：删除检验报告（run_deletion_check——检验完成即报告，
+    // passed 在体内；失败文案＝error 或「回归 M/N 项」；deletion 缺省跳行——
+    // 旧调用点与空库如实不渲染，不造占位假数据）
+    if (deletion && typeof deletion === "object") {
+      const delCounts = (deletion.counts && typeof deletion.counts === "object") ? deletion.counts : {};
+      const delErr = String(deletion.error ||
+        ("回归 " + num(delCounts.regressed, 0) + "/" + num(delCounts.checked, 0) + " 项"));
+      html += '<div class="ds-test-suite' + (deletion.passed ? " ok" : " bad") + '">' +
+        (deletion.passed ? "✓ " : "✗ ") + "删除检验" +
+        (deletion.passed ? "" : ' <span class="ds-test-suite-err">' + esc(delErr) + "</span>") +
+        "</div>";
+    }
     box.innerHTML = html;
   }
 

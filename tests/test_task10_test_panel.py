@@ -62,11 +62,12 @@ class PanelTaxonomyTests(unittest.TestCase):
             self.assertTrue(layer["runnable"], layer["id"])
             self.assertIn("content", layer)
             self.assertIn("trigger", layer)
-        # 删除检验：任务 20 并集——面板列出但不可执行，union_task=20 机器可读
+        # 删除检验：任务 20 交付执行面（runnable=True 翻转）——union_task=20
+        # 交付出处保留机器可读，执行走 /deletion-check（run_deletion_check）
         deletion = TEST_LAYERS[7]
         self.assertEqual("deletion", deletion["id"])
         self.assertEqual("删除检验", deletion["name"])
-        self.assertFalse(deletion["runnable"])
+        self.assertTrue(deletion["runnable"])
         self.assertEqual(20, deletion["union_task"])
 
     def test_suites_vocab_matches_runnable_layers(self):
@@ -119,7 +120,7 @@ class PanelRouteTests(LifecycleCase):
              "integration", "replay", "generation", "deletion"],
             [layer["id"] for layer in body["layers"]],
         )
-        self.assertFalse(body["layers"][7]["runnable"])
+        self.assertTrue(body["layers"][7]["runnable"])  # 任务 20 交付执行面翻转
         self.assertEqual(20, body["layers"][7]["union_task"])
         self.assertEqual(list(TEST_SUITES), body["suites"])
         # 纯面板：无 id 查询不带定义结果投影

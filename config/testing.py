@@ -4,10 +4,12 @@
 MF-13 测试面板的唯一分类学源（纯数据模块，零依赖零 I/O）：
 
   - TEST_LAYERS：八层表（层/内容/触发逐字 doc C §5.1:190-201）——契约/快照/
-    属性/模块/集成/回放/生成一致性/删除检验；顺序即表序。删除检验为任务 20
-    并集（面板列出、不可执行、union_task=20 机器可读注明），可执行七层与
-    DefinitionStore.TEST_SUITES 同词汇表（词汇表源在此，store 导入同源——
-    契约层并 doc C §5.1:194 的签名/输入输出 schema/生命周期三查）。
+    属性/模块/集成/回放/生成一致性/删除检验；顺序即表序。删除检验执行面
+    已由任务 20 交付（runnable=True；union_task=20 保留交付出处机器可读），
+    执行走 POST /api/definitions/{id}/deletion-check（run_deletion_check
+    真删真恢复无回归门）；可执行七层与 DefinitionStore.TEST_SUITES 同
+    词汇表（词汇表源在此，store 导入同源——契约层并 doc C §5.1:194 的
+    签名/输入输出 schema/生命周期三查）。
   - FAILURE_FIELDS：失败详情四项（doc D H10:299——输入/期望/实际/diff），
     DefinitionStore 套件失败记录与 ui/ops.js H10 渲染同源字段名。
   - test_layer_view()：GET /api/test/panel 的 layers 字段视图（深拷贝防污染）。
@@ -18,7 +20,8 @@ from __future__ import annotations
 # 失败详情四项（doc D H10:299：失败详情含输入/期望/实际/diff）
 FAILURE_FIELDS = ("input", "expected", "actual", "diff")
 
-# 可执行套件词汇表（八层中的七层；删除检验为任务 20 并集不可执行）。
+# 可执行套件词汇表（八层中的七层；删除检验不是套件——执行面为
+# run_deletion_check 无回归门，不入套件词汇表，任务 20 口径）。
 # 契约层并签名/输入输出 schema/生命周期三查（doc C §5.1:194）。
 TEST_SUITES = (
     "contract",     # 契约：签名/输入输出 schema/生命周期
@@ -30,7 +33,7 @@ TEST_SUITES = (
     "generation",   # 生成一致性：产物哈希==重新生成哈希
 )
 
-# 八层表（doc C §5.1:190-201 逐字；8=7 可执行+任务 20 删除检验并集）
+# 八层表（doc C §5.1:190-201 逐字；8=七套件层＋删除检验层——任务 20 交付执行面）
 TEST_LAYERS = (
     {"id": "contract", "name": "契约", "runnable": True,
      "content": "签名/输入输出 schema/生命周期", "trigger": "定义变更"},
@@ -46,9 +49,10 @@ TEST_LAYERS = (
      "content": "定义版本+快照+事件重放→一致", "trigger": "发布前"},
     {"id": "generation", "name": "生成一致性", "runnable": True,
      "content": "产物哈希==重新生成哈希", "trigger": "每次提交"},
-    # 删除检验（任务 20 并集：删除该定义，其他定义仍生成与测试）——面板列出
-    # 且 union_task=20 机器可读；执行面归任务 20（本任务不实现删除试跑）
-    {"id": "deletion", "name": "删除检验", "runnable": False, "union_task": 20,
+    # 删除检验（任务 20 交付执行面：删除该定义，其他定义仍生成与测试）——
+    # runnable=True 翻转（执行走 run_deletion_check）；union_task=20 保留
+    # 交付出处机器可读（任务 10 并集时代的出处标记，历史契约不删）
+    {"id": "deletion", "name": "删除检验", "runnable": True, "union_task": 20,
      "content": "删除该定义，其他定义仍生成与测试", "trigger": "发布前"},
 )
 
