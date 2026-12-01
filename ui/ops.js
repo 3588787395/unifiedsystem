@@ -1833,6 +1833,7 @@
     dsBindBottom(); // 任务 11a：底部面板事件委托绑定（幂等：问题定位/试算/重新编译/六表折叠/历史回填）
     dsAiBind(); // 任务 12（P1-12 AI 面板）：绑定（幂等——chips 委托/表单/折叠/建议卡片采纳拒绝详情）
     dsAiLoad(); // 任务 12（12.1）：白名单枚举（GET /api/ai/tools；count 恒 11＋调用计数）
+    dsPanelLayoutInit(); // 任务 19（P2-20 面板布局，doc D H22:311）：面板分隔条/折叠/停靠/布局持久化（幂等）
 
     const doImport = document.getElementById("btn-do-import");
     if (doImport) doImport.addEventListener("click", async function () {
@@ -10940,6 +10941,360 @@
       });
     }
     dsBottomTabsSync(); // 初始 on 清理：HTML 静态 on 为占位，运行时以 DS_BOTTOM.tab（初始 null）为准
+  }
+
+  /* ---------- 任务 19（P2-20 面板布局，doc D H22:311）：分隔条拖拽＋折叠竖轨＋左右停靠＋布局持久化 ---------- */
+
+  // 命名口径（审核项 20）：一切新控件以「面板」前缀命名——面板分隔条/面板折叠/
+  // 面板停靠/重置面板布局，与命令注册表既有 5 条「布局：…」图布局命令
+  // （layout-free/layer/tree/force/ring，键 1-5，dsDispatchLayout）严格区分；
+  // 注册表 14 条闭集零改动。H25：只增视图层（本文件注入 DOM＋style.css 样式
+  // ＋run.py 只读/持久化路由），不改引擎、不改骨架（index.html 零改动）、不改契约。
+  const DS_PANEL_LAYOUT = {
+    bound: false,   // 注入＋绑定幂等标记（bindButtons 启动调一次）
+    ready: false,   // 载入链（GET /api/layout → localStorage → 缺省）完成
+    layout: null,   // 当前布局（八键：三尺寸＋三折叠＋两停靠）
+    timer: 0,       // 防抖句柄（变更后 400ms 双写 localStorage＋服务端）
+    drag: null,     // 拖拽单例 {side, target, startX, startY, origin}
+  };
+
+  // 缺省布局＝既有 CSS 真值（.ds-main 列宽 280/320、#ds-bottom-body 高 240、
+  // lib 左停靠/insp 右停靠、全展开）——全新状态零视觉变化（H25 只增不改）。
+  const DS_PANEL_DEFAULTS = {
+    libW: 280, inspW: 320, bottomH: 240,
+    libCollapsed: false, inspCollapsed: false, bottomCollapsed: false,
+    libDock: "left", inspDock: "right",
+  };
+
+  // 数值夹紧界（与服务端 PANEL_LAYOUT_BOUNDS 同口径；客户端镜像防拖出界）
+  const DS_PANEL_BOUNDS = { libW: [180, 520], inspW: [200, 560], bottomH: [100, 520] };
+  const DS_PANEL_RAIL = 24; // 折叠竖轨宽（ds-ai-folded 24px 竖轨同口径；面板常驻不卸载）
+
+  // 布局净化：缺省打底，识别键按类合并（数值夹紧/布尔严格/停靠枚举）；
+  // 未知键宽松跳过（T16 口径，与服务端 save/load 同规则）。
+  function dsPanelSanitize(raw) {
+    const layout = {};
+    Object.keys(DS_PANEL_DEFAULTS).forEach(function (key) { layout[key] = DS_PANEL_DEFAULTS[key]; });
+    if (!raw || typeof raw !== "object") return layout;
+    ["libW", "inspW", "bottomH"].forEach(function (key) {
+      const value = raw[key];
+      if (typeof value === "number" && isFinite(value)) {
+        const bounds = DS_PANEL_BOUNDS[key];
+        layout[key] = Math.min(bounds[1], Math.max(bounds[0], Math.round(value)));
+      }
+    });
+    ["libCollapsed", "inspCollapsed", "bottomCollapsed"].forEach(function (key) {
+      if (typeof raw[key] === "boolean") layout[key] = raw[key];
+    });
+    ["libDock", "inspDock"].forEach(function (key) {
+      if (raw[key] === "left" || raw[key] === "right") layout[key] = raw[key];
+    });
+    return layout;
+  }
+
+  // DOM 注入（幂等；骨架 index.html 零改动——H22 面板控件全部运行时注入）：
+  // 三根「面板分隔条」＋资源库/检查器面板头（折叠/停靠钮）＋底栏页签尾（折叠/重置钮）。
+  function dsPanelEnsureDom() {
+    const main = document.querySelector(".ds-main");
+    const designer = document.getElementById("designer");
+    const bottom = document.querySelector(".ds-bottom");
+    if (!main || !designer || !bottom) return false;
+    if (document.getElementById("ds-panel-split-lib")) return true; // 已注入
+    const canvas = main.querySelector(".ds-canvas");
+    const lib = main.querySelector(".ds-lib");
+    const insp = main.querySelector(".ds-inspector");
+    if (!canvas || !lib || !insp) return false;
+
+    const mkSplit = function (id, orientation, label, title) { // 面板分隔条（可拖＋键盘微调）
+      const el = document.createElement("div");
+      el.id = id;
+      el.className = "ds-split" + (orientation === "vertical" ? " ds-split-v" : " ds-split-h");
+      el.setAttribute("role", "separator");
+      el.setAttribute("aria-orientation", orientation);
+      el.setAttribute("aria-label", label);
+      el.title = title;
+      el.tabIndex = 0;
+      return el;
+    };
+    const splitLib = mkSplit("ds-panel-split-lib", "vertical", "面板分隔条：左栏",
+      "拖动调整左栏面板宽（面板布局 H22；←/→ 键盘微调 16px）");
+    const splitInsp = mkSplit("ds-panel-split-insp", "vertical", "面板分隔条：右栏",
+      "拖动调整右栏面板宽（面板布局 H22；←/→ 键盘微调 16px）");
+    const splitBottom = mkSplit("ds-panel-split-bottom", "horizontal", "面板分隔条：底栏",
+      "拖动调整底栏面板高（面板布局 H22；↑/↓ 键盘微调 16px）");
+    main.insertBefore(splitLib, canvas);          // 左栏｜画布（纵向）
+    main.insertBefore(splitInsp, insp);           // 画布｜右栏（纵向）
+    designer.insertBefore(splitBottom, bottom);   // 主区｜底栏（横向；#designer 直辖）
+    designer.classList.add("ds-panel-on");        // CSS 激活标记（splitB 行＋变量接管）
+
+    const mkBtn = function (id, text, label, title) { // 面板按钮（「面板」前缀命名）
+      const el = document.createElement("button");
+      el.type = "button";
+      el.id = id;
+      el.textContent = text;
+      el.setAttribute("aria-label", label);
+      el.title = title;
+      return el;
+    };
+    const wrapHead = function (pane, foldId, dockId, name) { // 面板头：标题＋折叠＋停靠钮
+      const title = pane.querySelector(".ds-pane-title");
+      const head = document.createElement("div");
+      head.className = "ds-pane-head";
+      const fold = mkBtn(foldId, "折叠", "面板折叠：" + name,
+        "面板折叠：" + name + "（H22 折叠口径；面板常驻不卸载，仅收窄为竖轨）");
+      const dock = mkBtn(dockId, "停靠右", "面板停靠：" + name,
+        "面板停靠：" + name + "（H22 停靠口径；左/右两停靠区切换）");
+      if (title) head.appendChild(title);
+      head.appendChild(fold);
+      head.appendChild(dock);
+      pane.insertBefore(head, pane.firstChild);
+    };
+    wrapHead(lib, "ds-panel-fold-lib", "ds-panel-dock-lib", "资源库");
+    wrapHead(insp, "ds-panel-fold-insp", "ds-panel-dock-insp", "检查器");
+
+    const tabs = bottom.querySelector(".ds-tabs");
+    if (tabs) { // 底栏页签尾：折叠（收薄为页签条常驻）＋重置面板布局（恢复缺省并持久化）
+      const foldBottom = mkBtn("ds-panel-fold-bottom", "折叠", "面板折叠：底栏",
+        "面板折叠：底栏（H22 折叠口径；收薄为页签条常驻，内容区卸给主区）");
+      const reset = mkBtn("ds-panel-reset", "重置面板布局", "重置面板布局",
+        "重置面板布局：恢复缺省（280/320/240、全展开、左/右停靠）并持久化（localStorage＋服务端 layout.json）");
+      tabs.appendChild(foldBottom);
+      tabs.appendChild(reset);
+    }
+    return true;
+  }
+
+  // 尺寸写入（拖动/键盘共用）：夹紧取整 → 状态 → CSS 变量上屏；commit 才排持久化。
+  function dsPanelSetSize(target, value, commit) {
+    const sizeKey = target === "bottom" ? "bottomH" : target + "W";
+    const bounds = DS_PANEL_BOUNDS[sizeKey];
+    DS_PANEL_LAYOUT.layout[sizeKey] = Math.min(bounds[1], Math.max(bounds[0], Math.round(value)));
+    dsPanelApplyVars();
+    if (commit) dsPanelScheduleSave();
+  }
+
+  // CSS 变量上屏（三尺寸；折叠态收窄为竖轨 24px／底栏 0——用户宽保留在状态不丢）
+  function dsPanelApplyVars() {
+    const designer = document.getElementById("designer");
+    const layout = DS_PANEL_LAYOUT.layout;
+    if (!designer || !layout) return;
+    designer.style.setProperty("--ds-lib-w", (layout.libCollapsed ? DS_PANEL_RAIL : layout.libW) + "px");
+    designer.style.setProperty("--ds-insp-w", (layout.inspCollapsed ? DS_PANEL_RAIL : layout.inspW) + "px");
+    designer.style.setProperty("--ds-bottom-h", (layout.bottomCollapsed ? 0 : layout.bottomH) + "px");
+  }
+
+  // 停靠重排（H22 面板可停靠）：按 libDock/inspDock 重组 .ds-main 内联网格——
+  // 列序「ai｜左停靠面板… splitL canvas splitR｜…右停靠面板」，分隔条随区走（区名
+  // 逐字沿用基础 CSS 的 grid-area 名 ai/lib/canvas/inspector；基础 CSS 零改动）。
+  function dsPanelApplyGrid() {
+    const main = document.querySelector(".ds-main");
+    const layout = DS_PANEL_LAYOUT.layout;
+    if (!main || !layout) return;
+    const widths = {
+      ai: "var(--ds-ai-col, 236px)",
+      lib: "var(--ds-lib-w, 280px)",
+      inspector: "var(--ds-insp-w, 320px)",
+      splitL: "var(--ds-split-w, 6px)",
+      splitR: "var(--ds-split-w, 6px)",
+      canvas: "minmax(0, 1fr)",
+    };
+    const left = [], right = [];
+    (layout.libDock === "left" ? left : right).push("lib");
+    (layout.inspDock === "left" ? left : right).push("inspector");
+    const areas = ["ai"].concat(left, ["splitL", "canvas", "splitR"], right);
+    main.style.gridTemplateColumns = areas.map(function (name) { return widths[name]; }).join(" ");
+    main.style.gridTemplateAreas = '"' + areas.join(" ") + '"';
+  }
+
+  // 分隔条拖拽目标解析：该侧停靠区中最近画布的面板（两栏同侧取内侧）；
+  // 底栏分隔条恒拖底栏。空侧返回 null（分隔条隐藏，无死区假拖）。
+  function dsPanelDragTarget(side) {
+    const layout = DS_PANEL_LAYOUT.layout;
+    if (!layout) return null;
+    if (side === "bottom") return "bottom";
+    if (side === "left") {
+      if (layout.inspDock === "left") return "insp";
+      if (layout.libDock === "left") return "lib";
+      return null;
+    }
+    if (layout.libDock === "right") return "lib";
+    if (layout.inspDock === "right") return "insp";
+    return null;
+  }
+
+  // 按钮文案/可见性同步（折叠↔展开、停靠目标侧、空侧分隔条隐藏）
+  function dsPanelSyncButtons() {
+    const layout = DS_PANEL_LAYOUT.layout;
+    const byId = function (id) { return document.getElementById(id); };
+    const set = function (id, text) { const el = byId(id); if (el) el.textContent = text; };
+    set("ds-panel-fold-lib", layout.libCollapsed ? "展开" : "折叠");
+    set("ds-panel-fold-insp", layout.inspCollapsed ? "展开" : "折叠");
+    set("ds-panel-fold-bottom", layout.bottomCollapsed ? "展开" : "折叠");
+    set("ds-panel-dock-lib", layout.libDock === "left" ? "停靠右" : "停靠左");
+    set("ds-panel-dock-insp", layout.inspDock === "left" ? "停靠右" : "停靠左");
+    const splitL = byId("ds-panel-split-lib");
+    if (splitL) splitL.style.display = dsPanelDragTarget("left") ? "" : "none";
+    const splitR = byId("ds-panel-split-insp");
+    if (splitR) splitR.style.display = dsPanelDragTarget("right") ? "" : "none";
+  }
+
+  // 全量上屏：CSS 变量＋data-dock/data-collapsed＋网格重排＋按钮同步
+  function dsPanelApply() {
+    const layout = DS_PANEL_LAYOUT.layout;
+    const main = document.querySelector(".ds-main");
+    const designer = document.getElementById("designer");
+    const lib = main ? main.querySelector(".ds-lib") : null;
+    const insp = main ? main.querySelector(".ds-inspector") : null;
+    const bottom = document.querySelector(".ds-bottom");
+    if (!layout || !main || !designer || !lib || !insp || !bottom) return;
+    dsPanelApplyVars();
+    lib.setAttribute("data-dock", layout.libDock);
+    lib.setAttribute("data-collapsed", layout.libCollapsed ? "1" : "0");
+    insp.setAttribute("data-dock", layout.inspDock);
+    insp.setAttribute("data-collapsed", layout.inspCollapsed ? "1" : "0");
+    bottom.setAttribute("data-collapsed", layout.bottomCollapsed ? "1" : "0");
+    dsPanelApplyGrid();
+    dsPanelSyncButtons();
+  }
+
+  // 分隔条拖拽＋键盘微调绑定（pointer 事件＋捕获；拖动中禁文本选择）
+  function dsPanelBindDrag(el, side) {
+    el.addEventListener("pointerdown", function (event) {
+      if (event.button !== 0) return;
+      const target = dsPanelDragTarget(side);
+      if (!target) return;
+      event.preventDefault();
+      el.setPointerCapture(event.pointerId);
+      document.body.classList.add("ds-panel-dragging");
+      DS_PANEL_LAYOUT.drag = {
+        side: side, target: target,
+        startX: event.clientX, startY: event.clientY,
+        origin: DS_PANEL_LAYOUT.layout[target === "bottom" ? "bottomH" : target + "W"],
+      };
+    });
+    el.addEventListener("pointermove", function (event) {
+      const drag = DS_PANEL_LAYOUT.drag;
+      if (!drag || drag.side !== side) return;
+      const delta = side === "bottom"
+        ? (drag.startY - event.clientY)
+        : (side === "left" ? (event.clientX - drag.startX) : (drag.startX - event.clientX));
+      dsPanelSetSize(drag.target, drag.origin + delta, false); // 拖动中只上屏，pointerup 落盘
+    });
+    const finish = function () {
+      const drag = DS_PANEL_LAYOUT.drag;
+      if (!drag || drag.side !== side) return;
+      DS_PANEL_LAYOUT.drag = null;
+      document.body.classList.remove("ds-panel-dragging");
+      dsPanelScheduleSave(); // 拖完防抖落盘（400ms 双写）
+    };
+    el.addEventListener("pointerup", finish);
+    el.addEventListener("pointercancel", finish);
+    el.addEventListener("keydown", function (event) { // 键盘微调 ±16px（无修饰键）
+      const target = dsPanelDragTarget(side);
+      if (!target) return;
+      let delta = 0;
+      if (side === "bottom") {
+        if (event.key === "ArrowUp") delta = 16;
+        else if (event.key === "ArrowDown") delta = -16;
+      } else if (side === "left") {
+        if (event.key === "ArrowRight") delta = 16;
+        else if (event.key === "ArrowLeft") delta = -16;
+      } else {
+        if (event.key === "ArrowLeft") delta = 16;
+        else if (event.key === "ArrowRight") delta = -16;
+      }
+      if (!delta) return;
+      event.preventDefault();
+      const sizeKey = target === "bottom" ? "bottomH" : target + "W";
+      dsPanelSetSize(target, DS_PANEL_LAYOUT.layout[sizeKey] + delta, true);
+    });
+  }
+
+  // 折叠切换（H22 折叠口径：收窄为竖轨常驻不卸载；用户宽保留在状态）
+  function dsPanelFold(key) {
+    DS_PANEL_LAYOUT.layout[key + "Collapsed"] = !DS_PANEL_LAYOUT.layout[key + "Collapsed"];
+    dsPanelApply();
+    dsPanelScheduleSave();
+  }
+
+  // 停靠切换（H22 面板可停靠：左/右两区；data-dock 数据属性驱动网格重排）
+  function dsPanelDock(key) {
+    const prop = key + "Dock";
+    DS_PANEL_LAYOUT.layout[prop] = DS_PANEL_LAYOUT.layout[prop] === "left" ? "right" : "left";
+    dsPanelApply();
+    dsPanelScheduleSave();
+  }
+
+  // 持久化双写：localStorage（键 ds.panelLayout）＋POST /api/layout（服务端
+  // artifacts/layout.json）；变更防抖 400ms（拖动/连续点击不逐拍写盘）。
+  function dsPanelScheduleSave() {
+    if (DS_PANEL_LAYOUT.timer) clearTimeout(DS_PANEL_LAYOUT.timer);
+    DS_PANEL_LAYOUT.timer = setTimeout(dsPanelSaveNow, 400);
+  }
+
+  function dsPanelSaveNow() {
+    DS_PANEL_LAYOUT.timer = 0;
+    const layout = DS_PANEL_LAYOUT.layout;
+    if (!layout) return;
+    try { // localStorage 层（损坏/隐私模式容错——ds.recent 先例；JSON 对象）
+      window.localStorage.setItem("ds.panelLayout", JSON.stringify(layout));
+    } catch (err) { /* 写失败：本次会话内不持久 */ }
+    postJSON("/api/layout", { layout: layout }).catch(function () {
+      // 服务端不可达/拒绝：localStorage 兜底已写；下次变更再试
+    });
+  }
+
+  // 重置面板布局：恢复缺省（＝既有 CSS 真值）并立即持久化双写
+  function dsPanelReset() {
+    DS_PANEL_LAYOUT.layout = dsPanelSanitize(null);
+    dsPanelApply();
+    dsPanelSaveNow();
+  }
+
+  // 载入链（审核项 20/H22「布局按用户保存」）：GET /api/layout 优先 →
+  // localStorage（键 ds.panelLayout，损坏回落缺省）→ 缺省（启动时已上屏）。
+  async function dsPanelLoadLayout() {
+    try {
+      const data = await getJSON("/api/layout");
+      if (data && data.layout && typeof data.layout === "object") {
+        DS_PANEL_LAYOUT.layout = dsPanelSanitize(data.layout);
+        dsPanelApply();
+        DS_PANEL_LAYOUT.ready = true;
+        return;
+      }
+    } catch (err) { /* 无存档/不可达：回落 localStorage */ }
+    try {
+      const raw = window.localStorage.getItem("ds.panelLayout");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          DS_PANEL_LAYOUT.layout = dsPanelSanitize(parsed);
+          dsPanelApply();
+        }
+      }
+    } catch (err) { /* 损坏回落缺省（启动时已上屏） */ }
+    DS_PANEL_LAYOUT.ready = true;
+  }
+
+  // 面板布局初始化（bindButtons 启动调用一次；幂等）：注入＋绑定＋缺省上屏
+  // ＋异步载入链。设计器 DOM 静态常驻（隐藏态注入结构可用；拖拽仅可视时可达）。
+  function dsPanelLayoutInit() {
+    if (DS_PANEL_LAYOUT.bound) return;
+    if (!dsPanelEnsureDom()) return;
+    DS_PANEL_LAYOUT.bound = true;
+    const byId = function (id) { return document.getElementById(id); };
+    dsPanelBindDrag(byId("ds-panel-split-lib"), "left");
+    dsPanelBindDrag(byId("ds-panel-split-insp"), "right");
+    dsPanelBindDrag(byId("ds-panel-split-bottom"), "bottom");
+    byId("ds-panel-fold-lib").addEventListener("click", function () { dsPanelFold("lib"); });
+    byId("ds-panel-fold-insp").addEventListener("click", function () { dsPanelFold("insp"); });
+    byId("ds-panel-fold-bottom").addEventListener("click", function () { dsPanelFold("bottom"); });
+    byId("ds-panel-dock-lib").addEventListener("click", function () { dsPanelDock("lib"); });
+    byId("ds-panel-dock-insp").addEventListener("click", function () { dsPanelDock("insp"); });
+    byId("ds-panel-reset").addEventListener("click", dsPanelReset);
+    DS_PANEL_LAYOUT.layout = dsPanelSanitize(null); // 先缺省上屏（分隔条即刻可拖）
+    dsPanelApply();
+    dsPanelLoadLayout(); // 异步载入链（server → localStorage → 缺省已置）
   }
 
   /* ---------- 启动 ---------- */

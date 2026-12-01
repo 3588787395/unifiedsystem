@@ -784,7 +784,34 @@ class TestVisualizationContract(unittest.TestCase):
         self.assertNotIn("m.fills", ops)
 
     def test_frontend_file_and_line_baseline(self):
-        """前端固定 4 文件、总行数 ≤24288（任务 18 P2-19 画布性能·自定工程指标，D-47 更正 上调 +143：
+        """前端固定 4 文件、总行数 ≤24769（任务 19 P2-20 面板布局（doc D H22:311）上调 +481：
+        面板布局控制器（审核项 20——H22 所有面板可折叠/拖拽/停靠；布局按用户
+        保存；与既有 5 条「布局：…」图布局命令严格区分命名——「面板」前缀）：
+        DOM 运行时注入（骨架 index.html 零改动）——三根「面板分隔条」
+        #ds-panel-split-lib/insp/bottom（role=separator＋aria-orientation＋
+        aria-label「面板分隔条：左/右/底栏」；pointer 拖拽＋setPointerCapture
+        ＋↑↓←→ 键盘微调 16px；拖动中 body.ds-panel-dragging 禁文本选择）＋
+        资源库/检查器面板头 .ds-pane-head 运行时包裹 .ds-pane-title（折叠钮
+        #ds-panel-fold-lib/insp——H22 折叠口径收窄 24px 竖轨常驻不卸载、用户宽
+        保留状态；停靠钮 #ds-panel-dock-lib/insp——data-dock 属性驱动）＋底栏
+        .ds-tabs 尾折叠钮 #ds-panel-fold-bottom 与「重置面板布局」钮
+        #ds-panel-reset（恢复缺省并立即双写持久化）＋激活标记
+        #designer.ds-panel-on；尺寸写 CSS 变量 --ds-lib-w/--ds-insp-w/
+        --ds-bottom-h（#designer 上）＋停靠重排 .ds-main 内联网格（列序
+        ai｜左停靠面板 splitL canvas splitR｜右停靠面板——按 libDock/inspDock
+        四组合重排，data-dock 边框跟随；.ds-main.ds-ai-folded 经 --ds-ai-col
+        变量沿用既有 24px 折叠列）＋布局状态八键（三尺寸＋三折叠＋两停靠；
+        缺省＝既有 CSS 真值 280/320/240 全展开左/右停靠——全新状态零视觉变化）
+        ＋载入链 GET /api/layout → localStorage（键 ds.panelLayout，损坏回落
+        缺省）→ 缺省＋变更防抖 400ms 双写（localStorage＋POST /api/layout——
+        服务端 artifacts/layout.json 原子持久化，run.py 侧）＋服务端路由
+        GET/POST /api/layout（数值夹紧 180-520/200-560/100-520、dock 枚举
+        校验非法 400 整单不落盘、未知键宽松跳过 T16 口径、布尔严格；读侧
+        损坏 {"layout": null} 客户端回落）——ops.js +355；面板分隔条/面板头/
+        折叠竖轨（内容隐藏标题纵排钮竖叠停靠钮隐藏/竖轨内边距收窄覆盖）/
+        停靠边框/底栏高变量/splitB 行样式——style.css +126；app.js +0、
+        index.html +0（H25 骨架零改动，DOM 全运行时注入）；
+        任务 18 P2-19 画布性能·自定工程指标，D-47 更正 上调 +143：
         视口裁剪/虚拟化——画布只渲染可视区卡片＋边：视口外卡片不挂载（列内纵向
         裁剪；剔除段等高占位块 .card-cull 保列高/滚动条稳定；缓冲 CULL_BUFFER
         260 防滚动闪现；估高——已实测卡用实测高（state.cardH 缓存）、未实测卡
@@ -1182,7 +1209,7 @@ class TestVisualizationContract(unittest.TestCase):
         self.assertEqual(["app.js", "index.html", "ops.js", "style.css"], files)
         total = sum(len(path.read_text(encoding="utf-8").splitlines())
                     for path in (ROOT / "ui").iterdir() if path.is_file())
-        self.assertLessEqual(total, 24288, total)  # 任务 18 帽：24145→24288（app.js +136、style.css +7、index/ops +0）——自定工程指标（不作为文档达标判据，D-47 更正）
+        self.assertLessEqual(total, 24769, total)  # 任务 19 帽：24288→24769（ops.js +355、style.css +126、app/index +0）——自定工程指标（不作为文档达标判据，D-47 更正）
 
     def test_port_markers_cover_15_6(self):
         """§15.6 端口可视化：顶入/底出标记、族形状、失败边红虚线 + 错误码、PortMap 面板。"""

@@ -207,6 +207,17 @@ DESIGNER_DRAFT_SCHEMA = 1
 # 时复泵补 autosave 拍（auto_resume_for_pending_draft，worker 既有唤醒内
 # 检查——不新增定时机制/线程/堆）。
 DRAFT_RESUME_GRACE = 4.0
+# 任务 19（P2-20 面板布局，doc D H22:311）：设计器面板布局持久化常量——
+# 键集（三尺寸＋三折叠＋两停靠）、数值夹紧界（审核项 20「数值夹紧合理界」；
+# 界内原样落盘、越界夹紧到界）、停靠枚举（审核项 20「dock 枚举校验」——
+# POST 侧非法即 400 拒绝；GET 侧宽松回落缺省键）。未知键宽松跳过（T16 口径）。
+PANEL_LAYOUT_BOUNDS = {
+    "libW": (180, 520),     # 资源库栏宽（缺省 280＝.ds-main 既有列宽）
+    "inspW": (200, 560),    # 检查器栏宽（缺省 320＝.ds-main 既有列宽）
+    "bottomH": (100, 520),  # 底栏内容高（缺省 240＝#ds-bottom-body 既有高）
+}
+PANEL_LAYOUT_BOOLEANS = ("libCollapsed", "inspCollapsed", "bottomCollapsed")
+PANEL_LAYOUT_DOCKS = ("left", "right")
 # 任务 5（P0-1）：设计器六体角色字面值（doc A §3:95-146 逐字；装配体与
 # TYPE_FACTORIES 工厂同源——/api/graph bodies 的 role 字段即此）。
 DESIGNER_ROLES = {
@@ -602,6 +613,12 @@ class System:
         # 写、原子 temp+rename。随 artifacts_dir 注入隔离（测试落临时目录不染
         # 仓库）；运行时副产物不入版本库（artifacts/audit.jsonl 同口径）。
         self.draft_path = os.path.join(self.artifacts_dir, "drafts", "designer.json")
+        # 任务 19（P2-20 面板布局，doc D H22:311）：设计器面板布局持久化路径——
+        # POST /api/layout 落盘（原子 temp+rename，_autosave_draft_tick 先例）；
+        # GET /api/layout 读取（UI 载入链第一环：服务端 → localStorage → 缺省）。
+        # 随 artifacts_dir 注入隔离（测试落临时目录不染仓库）；运行时副产物
+        # 不入版本库（drafts/audit.jsonl 同口径，git clean -fd 清理）。
+        self.layout_path = os.path.join(self.artifacts_dir, "layout.json")
         # 任务 17 缺口 3（③ F1-F3/② VU-14/15/16）：formulas.* 采样门控——缺口 13 debug-views 开关（默认关态零开销）
         self.fn_trace_enabled = False
         self._mount(self.dsl, self.clock, self.advance_step)
@@ -2941,6 +2958,92 @@ class System:
             roots = [_node(body, "") for body in self._assembly_bodies]
             return {"roots": roots, "total": sum(_count(root) for root in roots)}
 
+    def load_panel_layout(self) -> dict | None:
+        """任务 19（P2-20 面板布局，doc D H22:311）：读取服务端面板布局存档。
+
+        GET /api/layout 数据源（UI 载入链第一环；无存档/损坏/不可读返回
+        None——{"layout": null} 客户端回落 localStorage，永不 500）。宽松
+        读取（T16 口径）：未知键忽略、数值越界夹紧（PANEL_LAYOUT_BOUNDS）、
+        类型不符跳过、dock 非法回落缺省（POST 侧才拒绝——服务端写点只有
+        save_panel_layout 经校验的布局；本读侧面向历史/手改文件容错）。
+        仅返回识别的键（客户端按缺省补全缺项）。
+        """
+        try:
+            with open(self.layout_path, "r", encoding="utf-8") as handle:
+                payload = json.load(handle)
+        except FileNotFoundError:
+            return None
+        except (OSError, ValueError):
+            return None  # 损坏/不可读：无存档口径（客户端回落 localStorage→缺省）
+        if not isinstance(payload, dict):
+            return None
+        layout: dict = {}
+        for key, (low, high) in PANEL_LAYOUT_BOUNDS.items():
+            value = payload.get(key)
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                layout[key] = min(high, max(low, value))
+        for key in PANEL_LAYOUT_BOOLEANS:
+            if isinstance(payload.get(key), bool):
+                layout[key] = payload[key]
+        for key in ("libDock", "inspDock"):
+            if payload.get(key) in PANEL_LAYOUT_DOCKS:
+                layout[key] = payload[key]
+        return layout
+
+    def save_panel_layout(self, layout) -> dict:
+        """任务 19（P2-20 面板布局，doc D H22:311）：保存面板布局（POST /api/layout）。
+
+        校验口径（审核项 20）：非 JSON 对象拒绝（400）；dock 枚举非法拒绝
+        （400，整单不落盘——校验即拒绝非静默改写）；数值越界夹紧到
+        PANEL_LAYOUT_BOUNDS（200，clamped 明示夹紧键）；布尔类型不符跳过；
+        未知键宽松跳过（T16 口径）。落盘原子 temp+rename（半文件不可见；
+        _autosave_draft_tick 先例）；OSError 记错误返回 ok=False（调用方
+        400；localStorage 兜底已写不阻塞 UI）。返回 {"ok", "saved", "clamped",
+        "skipped"}；saved 为落盘后的布局（仅识别键）。
+        """
+        if not isinstance(layout, dict):
+            return {"ok": False, "error": "ValueError: layout 需为 JSON 对象"}
+        saved: dict = {}
+        clamped: list[str] = []
+        skipped: list[str] = []
+        for key, (low, high) in PANEL_LAYOUT_BOUNDS.items():
+            if key not in layout:
+                continue
+            value = layout[key]
+            if not isinstance(value, (int, float)) or isinstance(value, bool):
+                skipped.append(key)  # 类型不符：宽松跳过（保留现值/缺省）
+                continue
+            fixed = min(high, max(low, value))
+            if fixed != value:
+                clamped.append(key)
+            saved[key] = int(fixed) if float(fixed).is_integer() else fixed
+        for key in PANEL_LAYOUT_BOOLEANS:
+            if key not in layout:
+                continue
+            if not isinstance(layout[key], bool):
+                skipped.append(key)
+                continue
+            saved[key] = layout[key]
+        for key in ("libDock", "inspDock"):
+            if key not in layout:
+                continue
+            if layout[key] not in PANEL_LAYOUT_DOCKS:
+                return {"ok": False, "error": "ValueError: %s 需为 left/right（当前 %r）" % (key, layout[key])}
+            saved[key] = layout[key]
+        if not saved:
+            return {"ok": False, "error": "ValueError: layout 无可识别键（libW/inspW/bottomH/libCollapsed/inspCollapsed/bottomCollapsed/libDock/inspDock）"}
+        payload = dict(saved)
+        payload["ts"] = time.time()
+        try:
+            os.makedirs(self.artifacts_dir, exist_ok=True)
+            tmp_path = self.layout_path + ".tmp"
+            with open(tmp_path, "w", encoding="utf-8") as handle:
+                json.dump(payload, handle, ensure_ascii=False)
+            os.replace(tmp_path, self.layout_path)
+        except OSError as exc:
+            return {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc)}
+        return {"ok": True, "saved": saved, "clamped": clamped, "skipped": skipped}
+
     # ---- 任务 6（R1 单一数据通道）：原 _monitor_metrics/_archive_replay/
     # _replay_frame_aggs/_replay_day_date 已删除——四指标与回放归档分别由
     # telemetry（聚合 sys.monitor 槽）与 replay 体（订阅 sys.metrics）承接。----
@@ -4135,6 +4238,20 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             # 任务 17（P2-18 快照树）：运行快照树（父子路径＋分片 sha256）——
             # 快照差异页「运行快照树」区块数据源（只读视图；平铺存储零改动）。
             self._json(200, system.snapshot_tree())
+        elif path == "/api/layout" and method == "GET":
+            # 任务 19（P2-20 面板布局，doc D H22:311）：面板布局读取——UI 载入
+            # 链第一环（服务端 artifacts/layout.json → localStorage → 缺省）；
+            # 无存档/损坏 {"layout": null}（客户端回落，永不 500）。
+            self._json(200, {"layout": system.load_panel_layout()})
+        elif path == "/api/layout" and method == "POST":
+            # 任务 19（P2-20 面板布局，doc D H22:311）：面板布局保存——数值夹紧
+            # ＋dock 枚举校验（非法 400 整单不落盘）＋未知键宽松跳过（T16 口径）；
+            # 成功 200 {"saved"/"clamped"/"skipped"}，失败 400（localStorage 兜底）。
+            payload = self._read_json()
+            result = system.save_panel_layout(
+                payload.get("layout") if isinstance(payload, dict) else None
+            )
+            self._json(200 if result.get("ok") else 400, result)
         elif path == "/api/design" and method == "POST":
             payload = self._read_json()
             try:
@@ -4807,6 +4924,12 @@ def main(argv=None) -> int:
     parser.add_argument("--end", default=DEFAULT_END, help="回测结束日 YYYY-MM-DD")
     parser.add_argument("--fast", type=int, default=5, help="双均线快线")
     parser.add_argument("--slow", type=int, default=20, help="双均线慢线")
+    parser.add_argument(
+        "--artifacts",
+        default=None,
+        help="artifacts 目录注入（测试隔离：布局/草稿/审计落临时目录不染仓库；"
+             "缺省仓库根 artifacts/ 不变）",
+    )
     args = parser.parse_args(argv)
 
     if args.once:
@@ -4850,12 +4973,18 @@ def main(argv=None) -> int:
             advance_step=1.2,
             dsl=build_real_dsl(**params),
             seed=args.seed,
+            artifacts_dir=os.path.abspath(args.artifacts) if args.artifacts else None,
         )
         system.dsl_name = mode
         system.inject()
     else:
         dsl = BUSINESS_DSL if args.dsl == "business" else DEMO_DSL
-        system = System(args.interval, dsl=dsl, seed=args.seed)
+        system = System(
+            args.interval,
+            dsl=dsl,
+            seed=args.seed,
+            artifacts_dir=os.path.abspath(args.artifacts) if args.artifacts else None,
+        )
         system.dsl_name = args.dsl
         system.inject()
 

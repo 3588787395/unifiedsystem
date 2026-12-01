@@ -8064,6 +8064,132 @@ body.ds-lib-dragging {
   user-select: text;
 }
 
+/* ---- 任务 19（P2-20 面板布局，doc D H22:311）：面板分隔条/折叠竖轨/停靠重排/布局变量 ---- */
+/* 全部为新增规则（H25 只增不改）：既有 #designer/.ds-main/.ds-lib/.ds-inspector/
+   .ds-bottom/#ds-bottom-body 规则一字不动；未激活 ds-panel-on（注入失败/JS 未跑）
+   时渲染与旧完全一致。 */
+
+/* 面板布局激活标记（ops.js 注入 DOM 时加）：底部分隔条占 #designer 第 splitB 行
+   （基础四行网格零改动）；行高/栏宽统一走 --ds-split-w 变量（6px 命中区）。 */
+#designer.ds-panel-on {
+  grid-template-areas: "top" "main" "splitB" "bottom" "status";
+  grid-template-rows: auto minmax(0, 1fr) var(--ds-split-w, 6px) auto auto;
+}
+
+/* AI 栏折叠列宽变量化（.ds-main 网格模板由 ops.js 内联重排时仍沿用既有
+   .ds-ai-folded 折叠行为：24px 竖轨同口径）。 */
+.ds-main.ds-ai-folded {
+  --ds-ai-col: 24px;
+}
+
+/* 面板分隔条（H22 可拖拽）：6px 命中区＋悬停加亮＋焦点可见；拖拽命中区即
+   元素本体（无子元素/无 ::before 陷阱）；拖动中全局禁文本选择。 */
+.ds-split {
+  background: #0d1420;
+  touch-action: none;
+  user-select: none;
+}
+.ds-split:focus-visible {
+  outline: 1px solid #3a5273;
+  outline-offset: -1px;
+}
+.ds-split-v { cursor: col-resize; }
+.ds-split-h { cursor: row-resize; }
+.ds-split:hover { background: #1d2c42; }
+#ds-panel-split-lib { grid-area: splitL; }
+#ds-panel-split-insp { grid-area: splitR; }
+#ds-panel-split-bottom { grid-area: splitB; }
+body.ds-panel-dragging { user-select: none; }
+
+/* 面板头（ops.js 运行时包裹 .ds-pane-title 而来）：标题左、折叠/停靠钮右。 */
+.ds-pane-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  min-width: 0;
+}
+.ds-pane-head .ds-pane-title {
+  margin-bottom: 0;
+  flex: 1;
+  min-width: 0;
+}
+.ds-pane-head button {
+  padding: 2px 8px;
+  font-size: 11px;
+  color: #9fb3c8;
+  background: #101c2b;
+  border: 1px solid #26374d;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ds-pane-head button:hover {
+  color: #e8f1ff;
+  border-color: #3a5273;
+}
+
+/* 折叠竖轨（H22 折叠口径：面板常驻不卸载，仅收窄——内容隐藏、标题纵排、
+   钮竖叠；宽度由 --ds-lib-w/--ds-insp-w 折叠态写 24px 驱动；竖轨内边距收窄
+   覆盖面板常规 8px 10px，停靠钮折叠时隐藏（展开后可再停靠）。 */
+aside[data-collapsed="1"] {
+  overflow: hidden;
+  padding: 6px 2px;
+}
+aside[data-collapsed="1"] .ds-pane-head {
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 0;
+  padding-top: 6px;
+}
+aside[data-collapsed="1"] .ds-pane-head .ds-pane-title {
+  writing-mode: vertical-rl;
+  letter-spacing: 2px;
+  flex: none;
+}
+aside.ds-lib[data-collapsed="1"] > input,
+aside.ds-lib[data-collapsed="1"] > .ds-lib-err,
+aside.ds-lib[data-collapsed="1"] > .ds-lib-body { display: none; }
+aside.ds-inspector[data-collapsed="1"] > .ds-insp-tabs,
+aside.ds-inspector[data-collapsed="1"] > .ds-insp-body,
+aside.ds-inspector[data-collapsed="1"] > .dz-bar { display: none; }
+aside[data-collapsed="1"] .ds-pane-head button {
+  padding: 6px 1px;
+  font-size: 10px;
+  writing-mode: vertical-rl;
+  letter-spacing: 1px;
+  border-radius: 3px;
+}
+aside[data-collapsed="1"] .ds-pane-head button[id^="ds-panel-dock-"] {
+  display: none; /* 折叠竖轨只留纵排标题＋展开钮；停靠钮展开后可见 */
+}
+
+/* 停靠边框跟随（H22 面板可停靠：lib 右停靠翻右边框、insp 左停靠翻左边框；
+   重排本身由 ops.js 内联网格模板按 data-dock 驱动）。 */
+aside.ds-lib[data-dock="right"] {
+  border-right: 1px solid #1b2634;
+  border-left: 0;
+}
+aside.ds-inspector[data-dock="left"] {
+  border-left: 1px solid #1b2634;
+  border-right: 0;
+}
+
+/* 底栏面板（H22）：内容高走 --ds-bottom-h 变量（拖拽/折叠驱动；缺省 240＝
+   既有 #ds-bottom-body 高）；折叠态内容区与 DSL 窄条整隐藏（收薄为页签条常驻）。 */
+#designer.ds-panel-on #ds-bottom-body {
+  height: var(--ds-bottom-h, 240px);
+}
+.ds-bottom[data-collapsed="1"] #ds-bottom-body,
+.ds-bottom[data-collapsed="1"] #ds-dsl-pane { display: none; }
+
+/* 底栏页签尾两钮：折叠钮随页签排；重置面板布局钮推到页签条右端。 */
+.ds-tabs #ds-panel-reset {
+  margin-left: auto;
+}
+
+
 
 
 

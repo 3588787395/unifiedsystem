@@ -3683,8 +3683,9 @@ class Task55Tests(unittest.TestCase):
         self.assertIn("async function dsPullRender() {", ops)
         self.assertIn('postJSON("/api/designer/event", {', ops)
         self.assertIn('getJSON("/api/designer/render")', ops)
-        # localStorage 非模型真相：仅最近/收藏列表（ds.recent/ds.fav），不落模型
-        self.assertEqual(3, ops.count("localStorage"))
+        # localStorage 非模型真相：最近/收藏列表（ds.recent/ds.fav）＋任务 19
+        # 面板布局偏好（键 ds.panelLayout——布局是 UI 偏好非模型，H22），不落模型
+        self.assertEqual(14, ops.count("localStorage"))
         self.assertIn(
             "window.localStorage.setItem(key, JSON.stringify(list));", ops)
         for marker in (
