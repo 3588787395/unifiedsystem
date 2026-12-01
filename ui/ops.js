@@ -8417,7 +8417,7 @@
     return html;
   }
 
-  /* ---------- 任务 11b·快照差异页签：草稿↔运行体级 diff＋六槽 snapshot_slots 两次编译比对 ---------- */
+  /* ---------- 任务 11b·快照差异页签＋任务 17（P2-18 快照树）：草稿↔运行按父子路径子树 diff＋运行快照树（GET /api/snapshot/tree）＋六槽 snapshot_slots 两次编译比对 ---------- */
 
   function dsBottomSnapshotsHtml() { // 同步骨架（激活即跑 dsBottomSnapshotsRun 填充）
     return dsBottomSnapHeadHtml() + '<div class="ds-bottom-note">对比中：草稿（#design-json）↔ 运行系统（GET /api/design）。</div>';
@@ -8455,9 +8455,14 @@
       return;
     }
     const diff = dsBottomBodyDiff(draft, run); // 体级差异（纯前端比对，先渲染不等编译）
+    // 任务 17（P2-18）：体级差异按父子路径子树对比＋运行快照树区块（GET /api/snapshot/tree）
     box.innerHTML = dsBottomSnapHeadHtml() + dsBottomSnapBodyHtml(diff) +
+      '<div class="ds-ctr-block"><b>运行快照树（GET /api/snapshot/tree）</b>' +
+      '<div data-ds-snap-tree><div class="ds-bottom-note">快照树载入中…（GET /api/snapshot/tree 只读；父子路径＋分片 sha256 均取后端值，前端零自算）</div></div></div>' +
       '<div class="ds-ctr-block"><b>六槽快照对比（snapshot_slots·两次编译）</b>' +
       '<div data-ds-snap-slots><div class="ds-bottom-note">编译比对中…（草稿与运行各 POST /api/designer/compile 一次，只读不挂载）</div></div></div>';
+    const treeEl = box.querySelector("[data-ds-snap-tree]");
+    dsBottomSnapTreeLoad(treeEl, token); // 运行快照树（独立拉取；过期令牌同 snapSeq）
     const slotEl = box.querySelector("[data-ds-snap-slots]");
     const pair = await Promise.all([dsBottomSnapCompile(draft), dsBottomSnapCompile(run)]);
     if (token !== DS_BOTTOM.snapSeq || !slotEl || !slotEl.isConnected) return; // 过期响应丢弃
@@ -8472,37 +8477,96 @@
     }
   }
 
+  async function dsBottomSnapTreeLoad(el, token) { // 任务 17：运行快照树拉取（GET /api/snapshot/tree；失败红字不阻断体级/六槽对比）
+    if (!el) return;
+    try {
+      const data = await getJSON("/api/snapshot/tree");
+      if (token !== DS_BOTTOM.snapSeq || !el.isConnected) return; // 过期响应丢弃
+      el.innerHTML = dsBottomSnapTreeHtml(data);
+    } catch (err) {
+      if (token !== DS_BOTTOM.snapSeq || !el.isConnected) return; // 过期响应丢弃
+      el.innerHTML = '<div class="ds-bottom-err">快照树载入失败：' +
+        esc(String(err.message || err)) + "（「刷新对比」重试）</div>";
+    }
+  }
+
+  function dsBottomSnapTreeHtml(data) { // roots→节点行（父子路径＋分片 sha256 前 8 位——均取后端值）
+    if (!data || !Array.isArray(data.roots)) {
+      return '<div class="ds-bottom-err">快照树响应缺 roots 字段。</div>';
+    }
+    if (!data.total) return '<div class="ds-bottom-note">运行系统暂无快照树节点。</div>';
+    return '<div class="ds-bottom-note">共 ' + num(data.total) +
+      ' 节点（含内置体——快照全景）；行带父子路径 data-ds-path；分片 sha256 显前 8 位（后端值，前端零自算）。</div>' +
+      data.roots.map(dsBottomSnapTreeNodeHtml).join("");
+  }
+
+  function dsBottomSnapTreeNodeHtml(node) { // 单节点行＋子节点递归（子行嵌套父行 .ds-tree-kids 容器——DOM 结构可断言非扁平）
+    const sha = node && node.part_sha256 ? String(node.part_sha256) : "";
+    let html = '<div class="ds-tree-row" data-ds-path="' + esc(node.path) + '"><b>' +
+      esc(node.id) + '</b><span class="ds-tree-path">' + esc(node.path) + '</span>' +
+      (sha ? '<i class="ds-tree-sha">' + esc(sha.slice(0, 8)) + '</i>'
+           : '<i class="ds-tree-sha ds-tree-noshard">无分片</i>') +
+      '<span class="ds-tree-bytes">' + num(node.bytes) + ' B</span>';
+    const kids = Array.isArray(node.children) ? node.children : [];
+    if (kids.length) {
+      html += '<div class="ds-tree-kids">' + kids.map(dsBottomSnapTreeNodeHtml).join("") + "</div>";
+    }
+    return html + "</div>";
+  }
+
   function dsBottomSnapBodyHtml(diff) { // 体级差异三段（新增/移除/变更）；全空＝草稿与运行系统一致
     if (!diff.added.length && !diff.removed.length && !diff.changed.length) {
       return '<div class="ds-bottom-note">草稿与运行系统一致（体级对比无差异）。</div>';
     }
     let html = "";
     if (diff.added.length) {
-      html += '<div class="ds-diff-sec"><b>新增（仅草稿）</b>';
-      diff.added.forEach(function (id) {
-        html += '<div class="ds-diff-row ds-diff-add">＋ ' + esc(id) + "</div>";
-      });
-      html += "</div>";
+      html += '<div class="ds-diff-sec"><b>新增（仅草稿）</b>' +
+        dsBottomDiffSectionHtml(diff.added.map(function (path) {
+          return { path: path };
+        }), "ds-diff-add", "＋", null) + "</div>";
     }
     if (diff.removed.length) {
-      html += '<div class="ds-diff-sec"><b>移除（仅运行）</b>';
-      diff.removed.forEach(function (id) {
-        html += '<div class="ds-diff-row ds-diff-del">− ' + esc(id) + "</div>";
-      });
-      html += "</div>";
+      html += '<div class="ds-diff-sec"><b>移除（仅运行）</b>' +
+        dsBottomDiffSectionHtml(diff.removed.map(function (path) {
+          return { path: path };
+        }), "ds-diff-del", "−", null) + "</div>";
     }
     if (diff.changed.length) {
-      html += '<div class="ds-diff-sec"><b>变更</b>';
-      diff.changed.forEach(function (item) {
-        html += '<div class="ds-diff-row ds-diff-chg"><b>' + esc(item.id) + "</b>";
-        item.fields.forEach(function (line) {
-          html += '<i class="ds-diff-field">' + esc(line) + "</i>";
-        });
-        html += "</div>";
-      });
-      html += "</div>";
+      html += '<div class="ds-diff-sec"><b>变更</b>' +
+        dsBottomDiffSectionHtml(diff.changed, "ds-diff-chg", "", function (item) {
+          return item.fields;
+        }) + "</div>";
     }
     return html;
+  }
+
+  function dsBottomDiffSectionHtml(entries, cls, marker, fieldsOf) { // 任务 17：差异行按父子路径子树分组——行带 data-ds-path；子行嵌套父行 .ds-diff-kids 容器内（DOM 可断言非扁平）
+    const byPath = {};
+    entries.forEach(function (entry) { byPath[entry.path] = entry; });
+    const kidsOf = {};
+    const roots = [];
+    entries.forEach(function (entry) {
+      const slash = String(entry.path).lastIndexOf("/");
+      const parent = slash < 0 ? "" : String(entry.path).slice(0, slash);
+      if (parent && byPath[parent]) (kidsOf[parent] = kidsOf[parent] || []).push(entry);
+      else roots.push(entry);
+    });
+    const render = function (entry) {
+      let html = '<div class="ds-diff-row ' + cls + '" data-ds-path="' + esc(entry.path) + '">' +
+        (marker ? marker + " " : "") +
+        (fieldsOf ? "<b>" + esc(entry.path) + "</b>" : esc(entry.path));
+      if (fieldsOf) {
+        fieldsOf(entry).forEach(function (line) {
+          html += '<i class="ds-diff-field">' + esc(line) + "</i>";
+        });
+      }
+      const kids = kidsOf[entry.path] || [];
+      if (kids.length) {
+        html += '<div class="ds-diff-kids">' + kids.map(render).join("") + "</div>";
+      }
+      return html + "</div>";
+    };
+    return roots.map(render).join("");
   }
 
   function dsBottomSnapSlotsHtml(draftRes, runRes) { // 六槽对比：共有体逐 slot 摘要比对
@@ -8518,29 +8582,34 @@
     }).join("");
   }
 
-  function dsBottomBodyMap(dsl) { // 体扁平表（顶层＋复合子体递归）：id → 节点
+  function dsBottomBodyPathMap(dsl) { // 任务 17：体路径表（顶层＋复合子体递归）——父子路径 → 节点（"/" 连接；顶层即 id）
     const map = {};
-    const walk = function (node) {
+    const walk = function (node, parentPath) {
       if (!node || typeof node !== "object") return;
       const id = String(node.id || "");
-      if (id && !map[id]) map[id] = node;
-      (Array.isArray(node.children) ? node.children : []).forEach(walk);
+      const path = id ? (parentPath ? parentPath + "/" + id : id) : "";
+      if (path && !map[path]) map[path] = node;
+      (Array.isArray(node.children) ? node.children : []).forEach(function (child) {
+        walk(child, path);
+      });
     };
-    (Array.isArray(dsl && dsl.bodies) ? dsl.bodies : []).forEach(walk);
+    (Array.isArray(dsl && dsl.bodies) ? dsl.bodies : []).forEach(function (body) {
+      walk(body, "");
+    });
     return map;
   }
 
-  function dsBottomBodyDiff(draft, run) { // 体级差异：新增（仅草稿）/移除（仅运行）/变更
-    const a = dsBottomBodyMap(draft);
-    const b = dsBottomBodyMap(run);
+  function dsBottomBodyDiff(draft, run) { // 任务 17：子树差异（按父子路径键）——新增（仅草稿）/移除（仅运行）/变更
+    const a = dsBottomBodyPathMap(draft);
+    const b = dsBottomBodyPathMap(run);
     const diff = { added: [], removed: [], changed: [] };
-    Object.keys(a).sort().forEach(function (id) {
-      if (!b[id]) { diff.added.push(id); return; }
-      const fields = dsBottomBodyFieldDiff(a[id], b[id]);
-      if (fields.length) diff.changed.push({ id: id, fields: fields });
+    Object.keys(a).sort().forEach(function (path) {
+      if (!b[path]) { diff.added.push(path); return; }
+      const fields = dsBottomBodyFieldDiff(a[path], b[path]);
+      if (fields.length) diff.changed.push({ path: path, fields: fields });
     });
-    Object.keys(b).sort().forEach(function (id) {
-      if (!a[id]) diff.removed.push(id);
+    Object.keys(b).sort().forEach(function (path) {
+      if (!a[path]) diff.removed.push(path);
     });
     return diff;
   }

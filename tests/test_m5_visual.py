@@ -784,7 +784,20 @@ class TestVisualizationContract(unittest.TestCase):
         self.assertNotIn("m.fills", ops)
 
     def test_frontend_file_and_line_baseline(self):
-        """前端固定 4 文件、总行数 ≤24031（任务 15 P2-16 MF-22 表面入口上调 +55：
+        """前端固定 4 文件、总行数 ≤24145（任务 17 P2-18 快照树上调 +114：
+        快照差异页签体级 diff 升级按父子路径子树对比（路径表
+        dsBottomBodyPathMap——「/」连接父子路径、顶层即 id；差异行带
+        data-ds-path 承载全路径，子行嵌套父行 .ds-diff-kids 容器——DOM 结构
+        可断言非扁平；新增/移除/变更三段语义与 ds-diff-* 三色行保留）＋运行
+        快照树区块（GET /api/snapshot/tree——System.snapshot_tree 装配体表
+        ＋body.children 递归建树、内置体如实入树全景；节点行 .ds-tree-row 带
+        父子路径 data-ds-path＋分片 sha256 前 8 位——后端值，前端零自算——
+        ＋字节数，子节点嵌套 .ds-tree-kids 容器；dsBottomSnapTreeLoad 独立
+        拉取、失败红字不阻断体级/六槽对比、过期令牌同 snapSeq）——
+        ops.js +69（树拉取/渲染三函数＋diff 分组渲染器＋路径表/diff 重写）；
+        style.css +45（.ds-diff-kids 嵌套容器 grid 跨全宽＋.ds-tree-* 行/
+        路径/哈希/字节/子容器家族）；index.html +0、app.js +0；
+        更早涨幅：任务 15 P2-16 MF-22 表面入口上调 +55：
         生成产物对话框「比对」钮（data-ds-gen-act=verify——POST
         /api/designer/verify-artifact，config.generate.verify_artifact 同一语义
         零重复；篡改产物末字节→比对不一致消息行 ds-msg-bad 标红）＋面板哈希口径
@@ -1155,7 +1168,7 @@ class TestVisualizationContract(unittest.TestCase):
         self.assertEqual(["app.js", "index.html", "ops.js", "style.css"], files)
         total = sum(len(path.read_text(encoding="utf-8").splitlines())
                     for path in (ROOT / "ui").iterdir() if path.is_file())
-        self.assertLessEqual(total, 24031, total)
+        self.assertLessEqual(total, 24145, total)  # 任务 17 帽：24031→24145（ops.js +69、style.css +45、index/app +0）
 
     def test_port_markers_cover_15_6(self):
         """§15.6 端口可视化：顶入/底出标记、族形状、失败边红虚线 + 错误码、PortMap 面板。"""

@@ -7142,6 +7142,51 @@ body.ds-lib-dragging {
   color: #7ec9a8; /* 对齐 #ds-expr-out.ok 配色（6387 行） */
 }
 
+/* 任务 17（P2-18 快照树）：差异子树嵌套容器（父行内、grid 跨全宽缩进）＋运行快照树行 */
+.ds-diff-kids { /* 子树子行容器：嵌在父 .ds-diff-row 内（DOM 可断言非扁平） */
+  grid-column: 1 / -1;
+  margin-left: 16px;
+}
+
+.ds-tree-row { /* 运行快照树节点行（id＋父子路径＋sha256 前 8 位＋字节数） */
+  margin-bottom: 2px;
+  padding: 2px 8px;
+  border: 1px solid #1b2634;
+  border-left-width: 2px;
+  border-radius: 4px;
+  background: #0e141d;
+  color: #9fb8cf;
+  font-size: 10px;
+}
+
+.ds-tree-row > b {
+  color: #cfe0f2;
+}
+
+.ds-tree-path {
+  color: #6f83a0;
+  margin-left: 8px;
+}
+
+.ds-tree-sha {
+  margin-left: 8px;
+  font-style: normal;
+  color: #7fe0b0;
+}
+
+.ds-tree-sha.ds-tree-noshard {
+  color: #6f83a0;
+}
+
+.ds-tree-bytes {
+  margin-left: 8px;
+  color: #6f83a0;
+}
+
+.ds-tree-kids { /* 子节点行容器：嵌在父 .ds-tree-row 内（父子路径层级） */
+  margin: 2px 0 2px 16px;
+}
+
 /* 重构日志：记录卡片（kind 徽标/UTC 时间/说明/语义差异/摘要/回放兼容标记） */
 .ds-rf-row {
   margin-bottom: 4px;

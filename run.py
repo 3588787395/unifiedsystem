@@ -2900,6 +2900,47 @@ class System:
                 "not_in_snapshot": not_in_snapshot,
             }
 
+    def snapshot_tree(self) -> dict:
+        """任务 17（P2-18 快照树）：当前快照状态的按父子路径节点树。
+
+        原审核项 18（快照树形化）建议落 engine/store.py——StateStore 仅平铺
+        body_id→bytes 无体图，树所需父子结构不在 store；System 持装配体表
+        _assembly_bodies（任务 6 口径：与引擎运行体表等价、读取不经引擎内部），
+        故树视图落 System。遍历顶层体——内置体（生命周期/设计器/平台装配）
+        如实入树（快照全景视图）；复合体递归 body.children（与 sdk/composite.py
+        snapshot_parts 拍平的是同一子图：树即该平铺面的按路径展开）。
+        平铺存储零改动（任务 16 闭合面）：StateStore/composite.snapshot_parts/
+        persist_snapshots/restore_snapshots 一律不动——树是视图非存储改写。
+        节点 part_sha256 与任务 16 persist 哈希同源（store 分片原字节的
+        sha256 十六进制小写）；不在 store 为 null（M5 snapshot=off 体不进
+        store），bytes 同口径计 0。返回 {"roots": [节点], "total": 节点数}；
+        节点 {"id", "path"（"/" 连接父子路径，顶层即 id）, "part_sha256",
+        "bytes", "children"}。
+        """
+        def _node(body, parent_path: str) -> dict:
+            body_id = str(getattr(body, "id", "") or "")
+            path = body_id if not parent_path else "%s/%s" % (parent_path, body_id)
+            part = self.store.get(body_id)
+            return {
+                "id": body_id,
+                "path": path,
+                "part_sha256": (
+                    hashlib.sha256(part).hexdigest() if part is not None else None
+                ),
+                "bytes": len(part) if part is not None else 0,
+                "children": [
+                    _node(child, path)
+                    for child in getattr(body, "children", None) or []
+                ],
+            }
+
+        def _count(node: dict) -> int:
+            return 1 + sum(_count(child) for child in node["children"])
+
+        with self.lock:
+            roots = [_node(body, "") for body in self._assembly_bodies]
+            return {"roots": roots, "total": sum(_count(root) for root in roots)}
+
     # ---- 任务 6（R1 单一数据通道）：原 _monitor_metrics/_archive_replay/
     # _replay_frame_aggs/_replay_day_date 已删除——四指标与回放归档分别由
     # telemetry（聚合 sys.monitor 槽）与 replay 体（订阅 sys.metrics）承接。----
@@ -4090,6 +4131,10 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                 self._json(400, {"error": "%s: %s" % (type(exc).__name__, exc)})
         elif path == "/api/design" and method == "GET":
             self._json(200, {"name": system.dsl_name, "dsl": system.dsl})
+        elif path == "/api/snapshot/tree" and method == "GET":
+            # 任务 17（P2-18 快照树）：运行快照树（父子路径＋分片 sha256）——
+            # 快照差异页「运行快照树」区块数据源（只读视图；平铺存储零改动）。
+            self._json(200, system.snapshot_tree())
         elif path == "/api/design" and method == "POST":
             payload = self._read_json()
             try:
