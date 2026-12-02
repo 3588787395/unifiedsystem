@@ -202,6 +202,10 @@ LIFECYCLE_KINDS = frozenset({
     # （视图角色订阅注册表事件后的镜像广播；任务 12.7 ⑤ 端到端链
     # DefinitionChanged→Registry→IndexUpdated→DefinitionBrowser 的中继事件）
     "index.updated",
+    # 任务 3（v3-7 P3/H33 协作）：协作体中继事件（sys.collab 单一通道产出，由
+    # _drain_collab 直投 sys.lifecycle——审计体每操作一行留痕）与锁冲突事件
+    # （definition_http patch/publish 前置检查直投——请求即审计留痕）。
+    "collab.changed", "lock_conflict",
 })
 # 任务 5（P0-1 平台即统一体）：设计器六体内部流——设计器自身也长在统一体
 # 树上（bodies/designer.py 六体：input_source/designer/validator/compiler/
@@ -228,14 +232,29 @@ DESIGNER_UI_KINDS = frozenset({
     "set_property", "delete_property",
     "select", "undo", "redo",
 })
+# 任务 3（v3-7 P3/H33 协作）：内部协作流——任务/变更集/锁定/批注唯一请求通道
+# （kind 全集见 COLLAB_KINDS；协作体 bodies/collab.py 网关面）。仅注册总线
+# （run.py _mount），不进 compile_graph 产物（sys.lifecycle 同口径：编译口径/
+# 设计器视图/linter 零感知）。协作体产出 collab.changed 由 _drain_collab 直投
+# sys.lifecycle 供审计留痕，不回投本流；HTTP 线程经 collab_action 持锁同步排空。
+COLLAB_STREAM = "sys.collab"
+COLLAB_KINDS = frozenset({
+    # 请求（HTTP /api/collab/* REST → collab_action → 协作体单一通道）
+    "lock", "unlock", "comment_add",
+    "task_create", "task_assign", "task_transition",
+    "changeset_register", "changeset_review", "changeset_merge",
+})
 # 装配侧内部指标流（任务 6 R1 单一数据通道）：遥测/回测/图视图输出全链路剔除，
 # 业务图无需声明即可由引擎发布引擎级 MetricEvent；任务 4 增补 sys.lifecycle
 # （内部平台流同口径：不出现在引擎级指标载荷 watermarks 行/回放帧流增量）；
 # 任务 5 增补 sys.designer.bus（同口径：设计器事件不出现在遥测/回放口径）；
 # 任务 12（P1-12＋12.7 平台九体）增补 sys.artifacts（同口径：装配侧注册的
-# 平台生成流——生成器体产出，不出现在遥测/回放口径，golden 基线不漂移）。
+# 平台生成流——生成器体产出，不出现在遥测/回放口径，golden 基线不漂移）；
+# 任务 3（v3-7 P3/H33 协作）增补 sys.collab（同口径：协作请求/产出不出现在
+# 遥测/回放口径，golden 基线不漂移）。
 INTERNAL_STREAMS = frozenset({
     METRICS_STREAM, LIFECYCLE_STREAM, DESIGNER_BUS_STREAM, "sys.artifacts",
+    COLLAB_STREAM,
 })
 
 

@@ -9132,11 +9132,11 @@
     return html;
   }
 
-  /* ----- 协作页签：审查留痕（H19:308「协作」；review/reviews 四决策批注与指派） ----- */
+  /* ----- 协作页签：任务/变更集/锁定＋审查留痕（H19:308「协作」→ H33 扩三节；GET /api/collab/state 镜像） ----- */
 
   function dsBottomCollabHtml() {
-    return '<div class="ds-bottom-head"><b>协作</b><span>审查留痕（决策/批注/指派）</span></div>' +
-      '<div class="ds-bottom-note">拉取中…（GET /api/definitions/{id}）</div>';
+    return '<div class="ds-bottom-head"><b>协作</b><span>任务/变更集/锁定 · 审查留痕（H33）</span></div>' +
+      '<div class="ds-bottom-note">拉取中…（GET /api/definitions ＋ /api/collab/state）</div>';
   }
 
   async function dsBottomCollabRun() {
@@ -9144,12 +9144,14 @@
     if (!box || DS_BOTTOM.tab !== "collab") return;
     const token = DS_BOTTOM.collabSeq = DS_BOTTOM.collabSeq + 1;
     box.innerHTML = dsBottomCollabHtml();
-    let defs;
-    try {
-      defs = await getJSON("/api/definitions");
+    let defs, view;
+    try { // 任务 3（H33）：协作体只读投影＋定义索引并行拉取
+      const fetched = await Promise.all([getJSON("/api/definitions"), getJSON("/api/collab/state")]);
+      defs = fetched[0];
+      view = fetched[1];
     } catch (err) {
       if (token !== DS_BOTTOM.collabSeq || !box.isConnected) return;
-      box.innerHTML = '<div class="ds-bottom-head"><b>协作</b><span>审查留痕（决策/批注/指派）</span></div>' +
+      box.innerHTML = '<div class="ds-bottom-head"><b>协作</b><span>任务/变更集/锁定 · 审查留痕（H33）</span></div>' +
         '<div class="ds-bottom-err">取数失败：' + esc(String((err && err.message) || err)) + "</div>";
       return;
     }
@@ -9157,38 +9159,101 @@
     if (!DS_BOTTOM.collabDef || !rows.some(function (row) { return String((row && row.id) || "") === DS_BOTTOM.collabDef; })) {
       DS_BOTTOM.collabDef = rows.length ? String(rows[0].id || "") : "";
     }
-    if (!DS_BOTTOM.collabDef) {
-      if (token !== DS_BOTTOM.collabSeq || !box.isConnected) return;
-      box.innerHTML = '<div class="ds-bottom-head"><b>协作</b><span>审查留痕（决策/批注/指派）</span></div>' +
-        '<div class="ds-bottom-note">（定义库为空）</div>';
-      return;
+    let record = null;
+    if (DS_BOTTOM.collabDef) { // 审查留痕仍取定义记录（review/reviews 四决策）
+      try {
+        record = await getJSON("/api/definitions/" + encodeURIComponent(DS_BOTTOM.collabDef));
+      } catch (err) { record = null; }
     }
-    try {
-      const record = await getJSON("/api/definitions/" + encodeURIComponent(DS_BOTTOM.collabDef));
-      if (token !== DS_BOTTOM.collabSeq || !box.isConnected) return;
-      box.innerHTML = dsBottomCollabSummaryHtml(record, rows);
-    } catch (err) {
-      if (token !== DS_BOTTOM.collabSeq || !box.isConnected) return;
-      box.innerHTML = '<div class="ds-bottom-head"><b>协作</b><span>审查留痕（决策/批注/指派）</span></div>' +
-        '<div class="ds-bottom-err">读取失败：' + esc(String((err && err.message) || err)) + "</div>";
-    }
+    if (token !== DS_BOTTOM.collabSeq || !box.isConnected) return;
+    box.innerHTML = dsBottomCollabViewHtml(view, rows, record);
   }
 
-  function dsBottomCollabSummaryHtml(record, rows) { // 最新审查态＋历史留痕（决策/操作者/批注/指派对象）
+  function dsBottomCollabViewHtml(view, rows, record) { // 三节（任务/变更集/锁定）＋审查留痕；操作经 data-ds-bottom-btn="collab-*" 委托
+    const item = (view && typeof view === "object") ? view : {};
+    const tasks = (item.tasks && typeof item.tasks === "object") ? item.tasks : {};
+    const changesets = (item.changesets && typeof item.changesets === "object") ? item.changesets : {};
+    const locks = (item.locks && typeof item.locks === "object") ? item.locks : {};
+    const taskIds = Object.keys(tasks).sort();
+    const csIds = Object.keys(changesets).sort();
+    const lockIds = Object.keys(locks).sort();
+    let html = '<div class="ds-bottom-head"><b>协作</b><span>任务/变更集/锁定 · 审查留痕（H33）</span>' +
+      '<button type="button" class="ds-bottom-btn" data-ds-bottom-btn="collab-run">刷新</button></div>';
+    html += '<div class="ds-bottom-note">操作者 <input id="ds-collab-operator" style="width:110px" value="workbench" aria-label="协作操作者">' +
+      ' · 定义 ' + dsBottomDefselHtml("collab", rows) + ' · <span id="ds-collab-msg"></span></div>';
+    // 任务节（POST /api/collab/tasks → assign → transition）
+    html += '<div class="ds-bottom-note"><b>任务 ' + taskIds.length + '</b>（POST /api/collab/tasks；审查视图「转任务」亦入列，source=review）</div>';
+    html += '<div class="ds-bottom-note">标题 <input id="ds-collab-task-title" style="width:200px" placeholder="新任务标题" aria-label="任务标题">' +
+      '<button type="button" class="ds-bottom-btn" data-ds-bottom-btn="collab-task-create">建任务</button>' +
+      ' · 指派对象 <input id="ds-collab-assignee" style="width:110px" placeholder="bob" aria-label="指派对象"></div>';
+    if (!taskIds.length) html += '<div class="ds-bottom-note">（无任务——建任务或审查视图「转任务」）</div>';
+    taskIds.forEach(function (tid) {
+      const task = (tasks[tid] && typeof tasks[tid] === "object") ? tasks[tid] : {};
+      html += '<div class="ds-audit-row"><i>' + esc(String(tid)) + "</i>" +
+        "<b>" + esc(String(task.status || "")) + "</b>" +
+        "<span>" + esc(String(task.def_id || "")) + " · " + esc(String(task.title || "")) + "</span>" +
+        (task.assignee ? "<span>指派 " + esc(String(task.assignee)) + "</span>" : "") +
+        "<span>来源 " + esc(String(task.source || "workbench")) + " · 操作者 " + esc(String(task.created_by || "—")) + "</span>" +
+        (task.status === "open"
+          ? '<button type="button" class="ds-bottom-btn" data-ds-bottom-btn="collab-task-assign" data-ds-key="' + esc(tid) + '">指派</button>'
+          : "") +
+        (task.status === "assigned"
+          ? '<button type="button" class="ds-bottom-btn" data-ds-bottom-btn="collab-task-transition" data-ds-key="' + esc(tid) + '">推进完成</button>'
+          : "") +
+        "</div>";
+    });
+    // 变更集节（register → review approve/reject → merge 经 Definition API 管道）
+    html += '<div class="ds-bottom-note"><b>变更集 ' + csIds.length + '</b>（POST /api/collab/changesets；合并逐项走 PATCH 管道＋审计）</div>';
+    html += '<div class="ds-bottom-note">rev <input id="ds-collab-from" style="width:60px" placeholder="from" aria-label="起始 rev">' +
+      ' → <input id="ds-collab-to" style="width:60px" placeholder="to" aria-label="目标 rev">' +
+      '<button type="button" class="ds-bottom-btn" data-ds-bottom-btn="collab-cs-register">注册变更集</button>（对上方所选定义）</div>';
+    if (!csIds.length) html += '<div class="ds-bottom-note">（无变更集）</div>';
+    csIds.forEach(function (cid) {
+      const cs = (changesets[cid] && typeof changesets[cid] === "object") ? changesets[cid] : {};
+      const items = Array.isArray(cs.items) ? cs.items : [];
+      html += '<div class="ds-audit-row"><i>' + esc(String(cid)) + "</i>" +
+        "<b>" + esc(String(cs.status || "")) + "</b>" +
+        "<span>" + items.length + " 项（" + items.map(function (it) {
+          return esc(String((it && it.def_id) || "")) + " r" + num(it && it.from_rev, 0) + "→r" + num(it && it.to_rev, 0);
+        }).join("；") + "）</span>" +
+        (cs.reviewer ? "<span>审查 " + esc(String(cs.reviewer)) + "</span>" : "") +
+        (String(cs.status || "") === "registered"
+          ? '<button type="button" class="ds-bottom-btn" data-ds-bottom-btn="collab-cs-approve" data-ds-key="' + esc(cid) + '">批准</button>' +
+            '<button type="button" class="ds-bottom-btn" data-ds-bottom-btn="collab-cs-reject" data-ds-key="' + esc(cid) + '">拒绝</button>'
+          : "") +
+        (String(cs.status || "") === "approved"
+          ? '<button type="button" class="ds-bottom-btn" data-ds-bottom-btn="collab-cs-merge" data-ds-key="' + esc(cid) + '">合并</button>'
+          : "") +
+        "</div>";
+    });
+    // 锁定节（编辑锁：他人持锁 PATCH/publish 409＋lock_conflict 审计一行）
+    html += '<div class="ds-bottom-note"><b>锁定 ' + lockIds.length + '</b>（POST /api/collab/locks——patch/publish 前置编辑锁，H33）</div>';
+    html += '<div class="ds-bottom-note"><button type="button" class="ds-bottom-btn" data-ds-bottom-btn="collab-lock">锁定所选</button>' +
+      '<button type="button" class="ds-bottom-btn" data-ds-bottom-btn="collab-unlock">解锁所选</button>（按上方所选定义；持锁人可改，他人 409）</div>';
+    if (!lockIds.length) html += '<div class="ds-bottom-note">（无锁——未持锁写走既有乐观锁 expectedVersion）</div>';
+    lockIds.forEach(function (id) {
+      const lk = (locks[id] && typeof locks[id] === "object") ? locks[id] : {};
+      html += '<div class="ds-audit-row"><i>' + esc(String(id)) + "</i>" +
+        "<b>" + esc(String(lk.holder || "")) + "</b>" +
+        "<span>获锁 " + esc(dsBottomAuditTime(lk.acquired_at)) + "</span></div>";
+    });
+    // 审查留痕节（既有保留：最新审查态＋历史）
+    html += dsCollabReviewHtml(record);
+    return html;
+  }
+
+  function dsCollabReviewHtml(record) { // 审查留痕（决策/操作者/批注/指派；review/reviews）
     const item = (record && typeof record === "object") ? record : {};
     const review = (item.review && typeof item.review === "object") ? item.review : null;
     const reviews = Array.isArray(item.reviews) ? item.reviews : [];
-    let html = '<div class="ds-bottom-head"><b>协作</b><span>审查留痕（决策/批注/指派）</span>' +
-      '<button type="button" class="ds-bottom-btn" data-ds-bottom-btn="collab-run">刷新</button></div>' +
-      '<div class="ds-bottom-note">定义 ' + dsBottomDefselHtml("collab", rows) + "</div>";
+    let html = '<div class="ds-bottom-note"><b>审查留痕 ' + reviews.length + '</b>（record.reviews；阶段条·审查 发起四决策）</div>';
     html += '<div class="ds-bottom-note">最新审查：' +
       (review
         ? "<b>" + esc(String(review.decision || "")) + "</b> · 操作者 " + esc(String(review.operator || "—")) +
           (review.assignee ? " · 指派 " + esc(String(review.assignee)) : "") +
           " · " + esc(dsBottomAuditTime(review.reviewedAt)) +
           (review.comment ? " · 批注 " + esc(String(review.comment)) : "")
-        : "（尚未审查——阶段条·审查 发起四决策）") + "</div>";
-    html += '<div class="ds-bottom-note">历史留痕 ' + reviews.length + " 条（record.reviews）：</div>";
+        : "（尚未审查）") + "</div>";
     if (!reviews.length) html += '<div class="ds-bottom-note">（无历史记录）</div>';
     reviews.slice().reverse().forEach(function (rec) {
       const entry = (rec && typeof rec === "object") ? rec : {};
@@ -9200,6 +9265,66 @@
         "<span>rev " + num(entry.rev, 0) + "</span></div>";
     });
     return html;
+  }
+
+  async function dsCollabAct(act, btn) { // 协作操作分发（collab-* 按钮 → POST /api/collab/*；成功后整页签重拉）
+    const box = document.getElementById("ds-bottom-body");
+    const msgEl = box ? box.querySelector("#ds-collab-msg") : null;
+    const say = function (text) { if (msgEl) msgEl.textContent = text; };
+    const value = function (id) {
+      const el = box ? box.querySelector("#" + id) : null;
+      return el ? String(el.value || "").trim() : "";
+    };
+    const operatorEl = box ? box.querySelector("#ds-collab-operator") : null;
+    const operator = operatorEl ? String(operatorEl.value || "").trim() || "workbench" : "workbench";
+    const key = String(btn.dataset.dsKey || "");
+    const defId = String(DS_BOTTOM.collabDef || "");
+    try {
+      if (act === "collab-lock") {
+        if (!defId) { say("先选择定义"); return; }
+        await postJSON("/api/collab/locks", { id: defId, action: "lock", operator: operator });
+        say("已锁定 " + defId);
+      } else if (act === "collab-unlock") {
+        if (!defId) { say("先选择定义"); return; }
+        await postJSON("/api/collab/locks", { id: defId, action: "unlock", operator: operator });
+        say("已解锁 " + defId);
+      } else if (act === "collab-task-create") {
+        if (!defId) { say("先选择定义"); return; }
+        const title = value("ds-collab-task-title");
+        if (!title) { say("任务标题不能为空"); return; }
+        const res = await postJSON("/api/collab/tasks", { def_id: defId, title: title, operator: operator });
+        say("已建任务 " + esc(String(res && res.task_id || "")));
+      } else if (act === "collab-task-assign") {
+        const assignee = value("ds-collab-assignee");
+        if (!assignee) { say("指派对象不能为空"); return; }
+        await postJSON("/api/collab/tasks/" + encodeURIComponent(key) + "/assign", { assignee: assignee, operator: operator });
+        say("已指派 " + key + " → " + assignee);
+      } else if (act === "collab-task-transition") {
+        await postJSON("/api/collab/tasks/" + encodeURIComponent(key) + "/transition", { operator: operator });
+        say("已推进 " + key);
+      } else if (act === "collab-cs-register") {
+        if (!defId) { say("先选择定义"); return; }
+        const fromRev = Number(value("ds-collab-from"));
+        const toRev = Number(value("ds-collab-to"));
+        if (!isFinite(fromRev) || !isFinite(toRev) || fromRev < 0 || toRev <= fromRev) { say("rev 须 0 ≤ from < to"); return; }
+        const res = await postJSON("/api/collab/changesets", {
+          items: [{ def_id: defId, from_rev: fromRev, to_rev: toRev }], operator: operator,
+        });
+        say("已注册 " + esc(String(res && res.changeset_id || "")));
+      } else if (act === "collab-cs-approve" || act === "collab-cs-reject") {
+        const approve = act === "collab-cs-approve";
+        await postJSON("/api/collab/changesets/" + encodeURIComponent(key) + "/review", {
+          decision: approve ? "approve" : "reject", operator: operator,
+        });
+        say((approve ? "已批准 " : "已拒绝 ") + key);
+      } else if (act === "collab-cs-merge") {
+        const res = await postJSON("/api/collab/changesets/" + encodeURIComponent(key) + "/merge", { operator: operator });
+        say("已合并 " + key + "（" + (res && Array.isArray(res.applied) ? res.applied.length : 0) + " 项走 PATCH 管道）");
+      } else return;
+      dsBottomCollabRun(); // 成功→整页签重拉（三节＋留痕同步）
+    } catch (err) {
+      say("操作失败：" + String((err && err.message) || err));
+    }
   }
 
   /* ---------- v2.0 任务 12：观测覆盖层——R 键/命令面板同源开关＋setInterval 1.5s 单点轮询
@@ -10391,6 +10516,41 @@
     }
   }
 
+  // 任务 3（v3-7 P3/H33）：审查「转任务」——批注非空先入协作批注池
+  // （source_comment_id 关联），再建协作任务（source=review）；操作者固定
+  // reviewer（单机审查口径，§3.10:185 同源）；协作页签开着即刷新。
+  async function dsReviewToTask() {
+    if (DS_REVIEW.busy) return;
+    const id = DS_REVIEW.defId;
+    if (!id) { dsReviewMsg("先选择定义（定义库为空时先在库面板新建）"); return; }
+    const commentEl = document.getElementById("ds-review-comment");
+    const comment = String((commentEl && commentEl.value) || "").trim();
+    DS_REVIEW.busy = true;
+    dsReviewMsg("转任务提交中…（POST /api/collab/tasks）");
+    try {
+      let sourceCommentId = "";
+      if (comment) { // 批注先落协作批注，任务经 source_comment_id 关联（评论→任务溯源）
+        const res = await postJSON("/api/collab/comments", { id: id, text: comment, operator: "reviewer" });
+        sourceCommentId = String((res && res.comment_id) || "");
+      }
+      const payload = {
+        def_id: id,
+        title: comment || "跟进定义 " + id, // 无批注兜底标题
+        source: "review",
+        operator: "reviewer",
+      };
+      if (sourceCommentId) payload.source_comment_id = sourceCommentId;
+      const res = await postJSON("/api/collab/tasks", payload);
+      dsReviewMsg("已转任务 " + String((res && res.task_id) || "") + "（协作页签跟踪：指派→推进）");
+      if (commentEl) commentEl.value = "";
+      if (DS_BOTTOM.tab === "collab") dsBottomCollabRun();
+    } catch (err) {
+      dsReviewMsg("转任务失败：" + String((err && err.message) || err));
+    } finally {
+      DS_REVIEW.busy = false;
+    }
+  }
+
   /* ---------- 任务 12（P1-12 AI 面板，doc D §3.14:213-223 / H17:306）：DS_AI——
        左栏常驻可折叠（折叠仅收窄；面板常驻不卸载）。诚实口径：本系统无 LLM——
        无自由文本自然语言输入框（不伪造理解；面板为确定性结构化工具面，任务报告
@@ -10866,6 +11026,8 @@
         }
         const act = event.target.closest("[data-ds-review-act]");
         if (act) dsReviewRun(String(act.dataset.dsReviewAct || ""));
+        const toTask = event.target.closest("[data-ds-review-task]"); // 任务 3（H33）：审查批注→协作任务
+        if (toTask) dsReviewToTask();
       });
       reviewBox.addEventListener("change", function (event) { // 切定义即重拉三栏＋留痕
         if (event.target && event.target.id === "ds-review-defs") {
@@ -10934,6 +11096,7 @@
         else if (act === "artifacts-run") dsBottomArtifactsRun(); // 任务 11（P1-11 H19）：生成产物页「刷新」
         else if (act === "audit-run") dsBottomAuditRun(); // 任务 11（P1-11 H19）：审计页「刷新」
         else if (act === "collab-run") dsBottomCollabRun(); // 任务 11（P1-11 H19）：协作页「刷新」
+        else if (act.indexOf("collab-") === 0 && act !== "collab-run") dsCollabAct(act, btn); // 任务 3（H33）：协作操作族（锁/解锁/任务/变更集）
         else { // 任务 11b：事件字典/流契约编辑按钮（文本框手改优先 → 权威 DSL）
           dsSyncFromText();
           const dsl = OPS.designDsl;

@@ -25,6 +25,7 @@ from backtest.runner import (
 from bodies.ai_gateway import AiGatewayBody, UnknownAiToolError
 from bodies.audit import AuditBody
 from bodies.business import load_bar_file
+from bodies.collab import CollaborationBody
 from bodies.definition_browser import DefinitionBrowserBody
 from bodies.designer import (
     CompilerBody,
@@ -74,6 +75,8 @@ from config.designer import (
     validate_design as designer_validate_design,
 )
 from config.graph import (
+    COLLAB_KINDS,
+    COLLAB_STREAM,
     CONTROL_ACTIONS,
     CONTROL_KIND,
     CONTROL_STREAM,
@@ -168,6 +171,10 @@ DECK_INFRA_IDS = frozenset(
         # 不产生甲板卡片。
         "generator",
         "ai_gateway",
+        # 任务 3（v3-7 P3/H33 协作）：协作体——平台基础设施（网关面体，参照
+        # bodies/designer.py 手工装配口径；doc D:206-211 任务/变更集/锁定），
+        # 不产生甲板卡片（体态经 /api/collab/* 与协作页签视图）。
+        "collab",
     }
 )
 SNAPSHOT_DIR = os.path.join(ROOT, "artifacts", "snapshots")
@@ -199,6 +206,21 @@ LIFECYCLE_ACTIONS = (
     "deletion_check",
 )
 LIFECYCLE_MAX_ROUNDS = 64  # 单次排空上限（防御级联失控；正常一轮即完）
+# 任务 3（v3-7 P3/H33 协作）：协作请求 kind 清单（sys.collab 流）——与
+# config.graph.COLLAB_KINDS 同集（HTTP /api/collab/* REST → collab_action
+# 持锁同步排空，lifecycle_action 同口径；未知 kind ValueError → 400）。
+COLLAB_ACTIONS = (
+    "lock",
+    "unlock",
+    "comment_add",
+    "task_create",
+    "task_assign",
+    "task_transition",
+    "changeset_register",
+    "changeset_review",
+    "changeset_merge",
+)
+COLLAB_MAX_ROUNDS = 64  # 单次排空上限（防御级联失控；协作每请求恰产一事件）
 # 任务 5（P0-1 平台即统一体）：设计器六体排空上限（事件链 user.input→designer
 # →validator/compiler→renderer/problem_view 五轮内静止；32 为防御冗余）。
 DESIGNER_MAX_ROUNDS = 32
@@ -268,7 +290,11 @@ DESIGNER_BODY_IDS = frozenset(DESIGNER_ROLES)
 # 相等；状态分片仍随 parts 惰性透传（模板与 System.restore_snapshots 对
 # parts 无体集校验，store digest 口径含分片——System↔headless 双向 digest
 # 一致，tests/test_interop_two_targets.py）。
-PLATFORM_MOUNT_BODY_IDS = frozenset({"generator"})
+# 任务 3（v3-7 P3/H33 协作）增补 collab：协作体同为装配挂载的引擎驱动体
+# （订阅 sys.collab 非 sys.lifecycle 排空链，HTTP 线程经 collab_action 持锁
+# 同步排空），同口径排除——headless 模板体集不含；分片仍随 parts 透传
+# （digest 含分片）。
+PLATFORM_MOUNT_BODY_IDS = frozenset({"generator", "collab"})
 # 任务 7（P1-7 顶栏/状态栏）：顶栏模式条七段（doc D :58 逐字——「模式：设计
 # 校验 测试 生成 审查 发布 观测」；顺序不得偏）。顶部模式切换即「工作阶段」
 # （doc D :78）——每段是阶段名而非工具按钮；ui/index.html .ds-phase 按钮标签
@@ -739,6 +765,18 @@ class System:
             semantics=SEM_SNAPSHOT,
             capacity=256,
         ))
+        # 任务 3（v3-7 P3/H33 协作）：内部协作流 sys.collab——任务/变更集/
+        # 锁定/批注唯一请求通道（kind 全集 COLLAB_KINDS）。仅注册总线，不进
+        # compile_graph 产物（sys.lifecycle 同口径）；协作体产出 collab.changed
+        # 由 _drain_collab 直投 sys.lifecycle（审计留痕），不回投本流。
+        self.bus.add_stream(StreamSpec(
+            COLLAB_STREAM,
+            schema=set(COLLAB_KINDS),
+            key="id",
+            buffer=BUFFER_BOUNDED,
+            semantics=SEM_SNAPSHOT,
+            capacity=256,
+        ))
         # 任务 4（4.4）：定义库三装配体——registry（definitions/ 唯一写者体）、
         # gate（发布四门禁体）、audit（audit.jsonl 唯一写者体）。构造零 I/O、
         # 初始状态恒零（快照确定性，tests/test_m6.py 恢复逐字节一致）。
@@ -771,6 +809,13 @@ class System:
         # 写路径唯一——采纳走既有 PATCH /api/definitions/{id}
         # （operator=ai_gateway），网关自身零写（五禁 ②③）。
         self.ai_gateway_body = AiGatewayBody(self.definition_store)
+        # 任务 3（v3-7 P3/H33 协作）：协作体（bodies/collab.py 网关面）——
+        # 任务/变更集/锁定/批注唯一状态源，订阅 sys.collab 产出
+        # collab.changed（_drain_collab 直投 sys.lifecycle，审计每操作一行）。
+        # 构造零 I/O、初始体态恒零（快照确定性同先例）；不入
+        # _lifecycle_body_ids（快照体集合走 PLATFORM_MOUNT_BODY_IDS 排除口径
+        # ——engine 驱动非 lifecycle 排空链，generator 先例）。
+        self.collab_body = CollaborationBody()
         # 任务 4（4.4）：生命周期装配体 id 集——快照统一体集合口径过滤用
         # （persist/restore 对账，见 persist_snapshots/restore_snapshots）。
         # 任务 10 增补测试器体（registry→tester→gate→audit 生命周期链）；
@@ -860,6 +905,10 @@ class System:
             # ai_gateway，12.7 ②；不进甲板卡片）。
             self.generator_body,
             self.ai_gateway_body,
+            # 任务 3（v3-7 P3/H33 协作）：协作体——engine 驱动（sys.collab
+            # 提交由 HTTP 线程经 collab_action 持锁排空），九体表不动、不进
+            # 甲板卡片；快照体集合走 PLATFORM_MOUNT_BODY_IDS 排除口径。
+            self.collab_body,
         ] + self._designer_bodies
         # 6.9②：metrics_stream 按「装配体是否订阅 sys.metrics」计算——MonitorBody/
         # ReplayBody 恒订阅，System 装配恒得 "sys.metrics"；裸引擎装配（未挂聚合体）
@@ -1390,7 +1439,18 @@ class System:
 
         拒绝按 error_kind 映射（_LIFECYCLE_STATUS：乐观锁冲突/非法跳转/门禁
         409、不存在 404、校验失败 400）；未知 kind 400。
+        任务 3（v3-7 P3/H33 协作判据 1）：patch/publish 前置编辑锁检查——
+        他人持锁即 409（lock_conflict 审计一行），同持锁人/无锁放行（编辑锁
+        与乐观锁两层正交，判据 5 兜底不变）。
         """
+        kind = str(kind or "")
+        payload = dict(payload or {})
+        if kind in ("patch_definition", "publish"):
+            lock_status, lock_body = self._collab_edit_guard(
+                kind, str(payload.get("id") or ""), str(operator or "workbench")
+            )
+            if lock_status is not None:
+                return (lock_status, lock_body)
         try:
             response = self.lifecycle_action(kind, payload, operator=operator)
         except ValueError as exc:
@@ -1408,6 +1468,287 @@ class System:
         status = _LIFECYCLE_STATUS.get(
             str(response.get("error_kind") or "error"), 400
         )
+        return (status, response)
+
+    # ---- 任务 3（v3-7 P3/H33 协作）：任务/变更集/锁定（sys.collab 通道） ----
+
+    def collab_action(self, kind, payload, operator="workbench") -> dict:
+        """协作请求唯一入口（H33）：kind＋payload → Cmd 事件 → 同步排空 → 应答。
+
+        与 lifecycle_action 同构：持 self.lock 构造 Cmd 事件投 sys.collab
+        （协作唯一请求通道——HTTP 层不直访协作体状态写），随后 _drain_collab
+        同步排空（协作体每请求恰产一事件 collab.changed，直投 sys.lifecycle
+        供审计体留痕）＋ _drain_lifecycle 排空审计，应答从结果事件提取
+        （_collab_response）。未知 kind ValueError（HTTP 层 400）。
+        """
+        kind = str(kind or "")
+        if kind not in COLLAB_ACTIONS:
+            raise ValueError(
+                "未知协作动作 %r（可用: %s）"
+                % (kind, ", ".join(COLLAB_ACTIONS))
+            )
+        payload = dict(payload or {})
+        with self.lock:
+            request = new_event(
+                "Cmd",
+                kind,
+                str(payload.get("id") or payload.get("def_id") or ""),
+                payload,
+                {"source": "workbench", "operator": str(operator or "workbench")},
+                ts=time.time(),
+            )
+            self.engine.submit(COLLAB_STREAM, request)
+            results = self._drain_collab()
+            self._drain_lifecycle()
+            return self._collab_response(request, results)
+
+    def _drain_collab(self) -> list:
+        """同步排空 sys.collab：协作体批处理，产出 collab.changed 直投 sys.lifecycle。
+
+        与 _drain_lifecycle 同构排空环：每轮 queue.drain() 取批调体 fn
+        （engine._deliver 同契约），产出事件不回投本流——直投 sys.lifecycle
+        （审计留痕；collab.changed 已入 LIFECYCLE_KINDS，schema 检查前置），
+        排空即收，超过 COLLAB_MAX_ROUNDS 轮抛 RuntimeError（防御级联失控）。
+        """
+        queue = self.bus.stream(COLLAB_STREAM)
+        lifecycle_schema = self.bus.stream(LIFECYCLE_STREAM).spec.schema
+        results = []
+        for _ in range(COLLAB_MAX_ROUNDS):
+            batch = queue.drain()
+            if not batch:
+                return results
+            body = self.collab_body
+            new_state, out_events = body.fn(body.state, batch)
+            body.state = new_state
+            for out in out_events:
+                if out.kind not in lifecycle_schema:
+                    raise ValueError(
+                        "协作产出事件 kind %r 不在 %s schema（路由契约）"
+                        % (out.kind, LIFECYCLE_STREAM)
+                    )
+                self.engine.submit(LIFECYCLE_STREAM, out)
+                results.append(out)
+        if queue.drain():
+            raise RuntimeError(
+                "协作排空超过 %d 轮（级联失控防护）" % COLLAB_MAX_ROUNDS
+            )
+        return results
+
+    def _collab_response(self, request, results) -> dict:
+        """结果事件 → 应答体：请求-结果经 meta.request 关联（lifecycle 4.5 同构）。"""
+        event = None
+        for out in results:
+            if str((out.meta or {}).get("request") or "") == request.id:
+                event = out
+                break
+        if event is None:
+            raise RuntimeError(
+                "协作请求 %r 无结果事件（排空异常）" % (request.kind,)
+            )
+        payload = dict(event.payload or {})
+        payload["ok"] = bool(payload.get("ok"))
+        payload["kind"] = event.kind      # collab.changed
+        payload["request"] = request.kind  # 原请求 kind
+        payload["event_id"] = event.id
+        return payload
+
+    def _collab_edit_guard(self, kind, def_id, operator):
+        """编辑锁前置检查（H33 判据 1）：patch/publish 他人持锁即 409。
+
+        协作体 locks 只读快照 → 持锁人非本操作者即构造 lock_conflict Cmd 投
+        sys.lifecycle（审计一行留痕——attempt/operator/locked_by 全入
+        payload），返回 (409, 应答体)；无锁或同持锁人放行 (None, None)
+        （幂等续锁走 /api/collab/locks 显式操作，本守卫不动锁状态；乐观锁
+        判据 5 兜底不变——两层正交）。
+        """
+        body = getattr(self, "collab_body", None)
+        if body is None or not def_id:
+            return (None, None)
+        locks = body.state.get("locks") or {}
+        holder = str((locks.get(def_id) or {}).get("holder") or "").strip()
+        if not holder or holder == operator:
+            return (None, None)
+        with self.lock:
+            request = new_event(
+                "Cmd",
+                "lock_conflict",
+                def_id,
+                {
+                    "id": def_id,
+                    "attempt": kind,
+                    "operator": operator,
+                    "locked_by": holder,
+                },
+                {"source": "workbench", "operator": operator},
+                ts=time.time(),
+            )
+            self.engine.submit(LIFECYCLE_STREAM, request)
+            self._drain_lifecycle()
+        return (
+            409,
+            {
+                "ok": False,
+                "kind": kind,
+                "request": kind,
+                "error": "定义 %s 已被 %s 锁定（编辑锁，H33）"
+                % (def_id, holder),
+                "error_kind": "conflict",
+                "locked_by": holder,
+                "event_id": request.id,
+            },
+        )
+
+    def collab_view(self) -> dict:
+        """协作面板只读投影（GET /api/collab/state；doc D 协作页签）。
+
+        协作体态镜像（seq/comments/tasks/changesets/locks/history 六键浅拷贝
+        出口）——读路径不经引擎（读出口口径，audit_view 先例）。
+        """
+        body = getattr(self, "collab_body", None)
+        if body is None:
+            raise RuntimeError("协作体未装配（collab_body 缺失）")
+        state = body.state
+        return {
+            "seq": int(state.get("seq") or 0),
+            "comments": {k: list(v) for k, v in (state.get("comments") or {}).items()},
+            "tasks": {k: dict(v) for k, v in (state.get("tasks") or {}).items()},
+            "changesets": {
+                k: dict(v) for k, v in (state.get("changesets") or {}).items()
+            },
+            "locks": {k: dict(v) for k, v in (state.get("locks") or {}).items()},
+            "history": list(state.get("history") or []),
+        }
+
+    def collab_http(self, kind, payload, operator="workbench") -> tuple:
+        """协作 HTTP 层应答（状态码映射，definition_http 同口径）。
+
+        拒绝按 error_kind 映射（协作体错误词汇与生命周期同集：
+        conflict/transition 409、not_found 404、validation 400）；未知 kind 400。
+        """
+        try:
+            response = self.collab_action(kind, payload, operator=operator)
+        except ValueError as exc:
+            return (
+                400,
+                {
+                    "ok": False,
+                    "kind": str(kind),
+                    "error": str(exc),
+                    "error_kind": "validation",
+                },
+            )
+        if response.get("ok"):
+            return (200, response)
+        status = _LIFECYCLE_STATUS.get(
+            str(response.get("error_kind") or "error"), 400
+        )
+        return (status, response)
+
+    def collab_merge(self, changeset_id, operator="workbench") -> tuple:
+        """变更集合并编排（H33 判据 3）：逐项经 Definition API 管道落盘。
+
+        逐项 {def_id, to_rev}：版本层快照（_load_version 只读——store 文件零
+        改）取目标全量定义 → 现行 rev 读取 → definition_http(
+        "patch_definition", {id, patch, expectedVersion})——每项走生命周期
+        单一写路径（registry 体审计一行，update_definition 顶层键合并/回
+        Draft/rev+1），不直通 store 写方法；全部成功 → 协作体
+        changeset_merge 终迁（collab.changed 审计一行）。任一项失败 → 带已
+        应用 applied 前缀原样返回（变更集保持 approved 可重试，失败状态码
+        透传）。
+        """
+        body = getattr(self, "collab_body", None)
+        if body is None:
+            raise RuntimeError("协作体未装配（collab_body 缺失）")
+        cs_id = str(changeset_id or "").strip()
+        with self.lock:
+            changeset = dict((body.state.get("changesets") or {}).get(cs_id) or {})
+        if not changeset:
+            return (
+                404,
+                {
+                    "ok": False,
+                    "kind": "changeset_merge",
+                    "changeset_id": cs_id,
+                    "error": "变更集 %s 不存在" % cs_id,
+                    "error_kind": "not_found",
+                },
+            )
+        if str(changeset.get("status")) != "approved":
+            return (
+                409,
+                {
+                    "ok": False,
+                    "kind": "changeset_merge",
+                    "changeset_id": cs_id,
+                    "error": "变更集 %s 状态 %s 不可合并（须 approved）"
+                    % (cs_id, changeset.get("status")),
+                    "error_kind": "transition",
+                },
+            )
+        applied = []
+        for item in changeset.get("items") or []:
+            def_id = str((item or {}).get("def_id") or "")
+            to_rev = int((item or {}).get("to_rev") or 0)
+            try:
+                record = self.definition_store._load_version(def_id, to_rev)
+            except DefinitionNotFound:
+                record = None
+            if not record:
+                return (
+                    404,
+                    {
+                        "ok": False,
+                        "kind": "changeset_merge",
+                        "changeset_id": cs_id,
+                        "def_id": def_id,
+                        "to_rev": to_rev,
+                        "error": "变更集条目版本快照缺失：%s rev=%s"
+                        % (def_id, to_rev),
+                        "error_kind": "not_found",
+                        "applied": applied,
+                    },
+                )
+            try:
+                current = self.definition_get(def_id)
+                current_rev = int(current.get("rev") or 0)
+            except DefinitionNotFound as exc:
+                return (
+                    404,
+                    {
+                        "ok": False,
+                        "kind": "changeset_merge",
+                        "changeset_id": cs_id,
+                        "def_id": def_id,
+                        "error": str(exc),
+                        "error_kind": "not_found",
+                        "applied": applied,
+                    },
+                )
+            status, response = self.definition_http(
+                "patch_definition",
+                {
+                    "id": def_id,
+                    "patch": record.get("definition") or {},
+                    "expectedVersion": current_rev,
+                },
+                operator=operator,
+            )
+            if status != 200:
+                merged = dict(response or {})
+                merged["changeset_id"] = cs_id
+                merged["applied"] = applied
+                return (status, merged)
+            applied.append(
+                {"def_id": def_id, "rev": int((response or {}).get("rev") or 0)}
+            )
+        status, response = self.collab_http(
+            "changeset_merge", {"id": cs_id, "applied": applied}, operator=operator
+        )
+        if status == 200:
+            merged = dict(response or {})
+            merged["changeset_id"] = cs_id
+            merged["applied"] = applied
+            return (status, merged)
         return (status, response)
 
     # ---- 任务 12（P1-12 AI 面板）：AI 工具面只读出口与 HTTP 映射（12.1/12.2） ----
@@ -3986,6 +4327,10 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
         elif path.startswith("/api/definitions/"):
             # /api/definitions/{id}[/{validate|test|generate|publish|restore}]（任务 4.5）
             self._definitions_api(method, path)
+        elif path.startswith("/api/collab/"):
+            # 任务 3（v3-7 P3/H33 协作）：任务/变更集/锁定/批注 REST（写路径
+            # 唯一经 sys.collab——collab_action 持锁排空）。
+            self._collab_api(method, path)
         elif path == "/api/ai/tools" and method == "GET":
             # 任务 12（12.1 工具面）：AI 白名单枚举（十一工具；count 恒 11，
             # doc C §7.1:267-278）＋网关调用计数（只读投影）。
@@ -4500,6 +4845,130 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                 self._json(400, {"error": "%s: %s" % (type(exc).__name__, exc)})
         else:
             self._json(404, {"error": "未知接口: %s" % path})
+
+    def _collab_api(self, method: str, path: str) -> None:
+        """任务 3（v3-7 P3/H33 协作）：/api/collab/* REST → 协作请求映射。
+
+        GET  /collab/state                            → 协作面板只读投影
+                                                          （六键镜像）
+        POST /collab/locks     {id, action, operator} → lock/unlock（action
+                                                          缺省 lock；幂等续锁/
+                                                          仅持锁人解锁）
+        POST /collab/comments  {id, text, operator}   → comment_add
+        POST /collab/tasks     {def_id, title, source?, source_comment_id?,
+                                operator}             → task_create（审查
+                                                          「转任务」source=
+                                                          review）
+        POST /collab/tasks/{task_id}/assign {assignee, operator}
+                                                        → task_assign
+        POST /collab/tasks/{task_id}/transition {operator}
+                                                        → task_transition
+        POST /collab/changesets {items: [{def_id, from_rev, to_rev}],
+                                 operator}             → changeset_register
+        POST /collab/changesets/{cs_id}/review {decision, operator}
+                                                        → changeset_review
+        POST /collab/changesets/{cs_id}/merge {operator}
+                                                        → collab_merge（逐项
+                                                          Definition API 管道，
+                                                          H33 判据 3）
+        写路径唯一经 sys.collab（collab_action 持锁排空）；operator 身份取
+        payload.operator（缺省 workbench）。
+        """
+        system = self.system
+        parts = [part for part in path.split("/") if part]
+        section = parts[2] if len(parts) > 2 else ""
+        if not section:
+            self._json(404, {"error": "未知接口: %s" % path})
+            return
+        if section == "state" and method == "GET" and len(parts) == 3:
+            self._json(200, system.collab_view())
+            return
+        if len(parts) > 5:
+            self._json(404, {"error": "未知接口: %s" % path})
+            return
+        payload = self._read_json()
+        operator = str(payload.get("operator") or "workbench")
+        if section == "locks" and method == "POST" and len(parts) == 3:
+            action = str(payload.get("action") or "lock").strip() or "lock"
+            if action not in ("lock", "unlock"):
+                self._json(
+                    400,
+                    {
+                        "ok": False,
+                        "kind": action,
+                        "error": "锁定动作须为 lock/unlock",
+                        "error_kind": "validation",
+                    },
+                )
+                return
+            status, body = system.collab_http(
+                action, {"id": payload.get("id")}, operator=operator
+            )
+        elif section == "comments" and method == "POST" and len(parts) == 3:
+            status, body = system.collab_http(
+                "comment_add",
+                {"id": payload.get("id"), "text": payload.get("text")},
+                operator=operator,
+            )
+        elif section == "tasks" and method == "POST" and len(parts) == 3:
+            status, body = system.collab_http(
+                "task_create",
+                {
+                    "def_id": payload.get("def_id"),
+                    "title": payload.get("title"),
+                    "source": payload.get("source"),
+                    "source_comment_id": payload.get("source_comment_id"),
+                },
+                operator=operator,
+            )
+        elif (
+            section == "tasks"
+            and method == "POST"
+            and len(parts) == 5
+            and parts[4] == "assign"
+        ):
+            status, body = system.collab_http(
+                "task_assign",
+                {"id": parts[3], "assignee": payload.get("assignee")},
+                operator=operator,
+            )
+        elif (
+            section == "tasks"
+            and method == "POST"
+            and len(parts) == 5
+            and parts[4] == "transition"
+        ):
+            status, body = system.collab_http(
+                "task_transition", {"id": parts[3]}, operator=operator
+            )
+        elif section == "changesets" and method == "POST" and len(parts) == 3:
+            status, body = system.collab_http(
+                "changeset_register",
+                {"items": payload.get("items")},
+                operator=operator,
+            )
+        elif (
+            section == "changesets"
+            and method == "POST"
+            and len(parts) == 5
+            and parts[4] == "review"
+        ):
+            status, body = system.collab_http(
+                "changeset_review",
+                {"id": parts[3], "decision": payload.get("decision")},
+                operator=operator,
+            )
+        elif (
+            section == "changesets"
+            and method == "POST"
+            and len(parts) == 5
+            and parts[4] == "merge"
+        ):
+            status, body = system.collab_merge(parts[3], operator=operator)
+        else:
+            self._json(404, {"error": "未知接口: %s" % path})
+            return
+        self._json(status, body)
 
     def _definitions_api(self, method: str, path: str) -> None:
         """任务 4.5：/api/definitions/{id}[/{action}] REST → 生命周期请求映射。

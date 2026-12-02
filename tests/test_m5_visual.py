@@ -1218,7 +1218,7 @@ class TestVisualizationContract(unittest.TestCase):
         self.assertEqual(["app.js", "index.html", "ops.js", "style.css"], files)
         total = sum(len(path.read_text(encoding="utf-8").splitlines())
                     for path in (ROOT / "ui").iterdir() if path.is_file())
-        self.assertLessEqual(total, 24796, total)  # 任务 20 帽：24769→24796（ops.js +27、style/app/index +0）——自定工程指标（不作为文档达标判据，D-47 更正）
+        self.assertLessEqual(total, 24960, total)  # 任务 3（v3-7 H33 协作）帽：24796→24960（ops.js +163、index.html +1、style/app +0）——自定工程指标（不作为文档达标判据，D-47 更正）
 
     def test_port_markers_cover_15_6(self):
         """§15.6 端口可视化：顶入/底出标记、族形状、失败边红虚线 + 错误码、PortMap 面板。"""
