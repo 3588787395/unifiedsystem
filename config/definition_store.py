@@ -647,6 +647,9 @@ class DefinitionStore:
             "schema": bool(verdict.get("schema")),
             "errors": errors,
             "lint": verdict.get("lint"),
+            # v3-7 任务 4（P4-H32）：安全修复候选（白名单五码命中清单——validate
+            # (before) 含码 X → apply → validate(after) 不含 X，判据 1 证据面）
+            "safefix": verdict.get("safefix") or [],
             "validatedAt": time.time(),
         }
         lint = verdict.get("lint") or {}

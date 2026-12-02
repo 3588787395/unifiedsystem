@@ -63,6 +63,7 @@ from config.definition_store import (
     DefinitionStore,
     DefinitionValidationError,
     TransitionError,
+    definition_digest,
 )
 from config.designer import (
     TYPE_META,
@@ -93,6 +94,11 @@ from config.graph import (
     dsl_to_dict,
 )
 from config.linter import lint_graph
+from config.safefixes import (  # v3-7 任务 4（P4-H32）：安全修复注册表（白名单五码）
+    SAFE_FIXES,
+    apply_safefixes,
+    scan_safefixes,
+)
 from config.migration import migration_trial  # 任务 9（P1-9）：迁移回放试算（纯函数零落盘）
 from config.patterns import pattern_summary
 from config.ports import formula_registry_view, graph_port_view
@@ -1433,6 +1439,124 @@ class System:
         payload["request"] = request.kind  # 原请求 kind
         payload["event_id"] = event.id
         return payload
+
+    def safefix_http(self, def_id, payload, operator="workbench") -> tuple:
+        """v3-7 任务 4（P4/H32）一键安全修复唯一写入口（判据 2/3）。
+
+        POST /api/definitions/{id}/safefix {codes[], preview, expectedVersion}：
+
+        - preview＝True：纯算修复 diff（before/after 定义摘要＋改动顶层键），
+          **零落盘零审计、rev 不动、expectedVersion 不消耗**（判据 2）；
+        - preview＝False（apply）：经 definition_http("patch_definition")
+          PATCH 管线——schema 校验＋编辑锁守卫＋expectedVersion 乐观锁＋
+          definition.changed 审计＋索引刷新，**无直写 store**；成功后即时
+          重扫 remaining（判据 1 闭合证据面）；
+        - 白名单外（语义类 L*/E-PORT*/DS-COMPILE-01 及未知码）一律 400
+          「无安全修复」（判据 3——语义类问题一律不出修复按钮）。
+        """
+        payload = dict(payload or {})
+        codes = payload.get("codes")
+        if (
+            not isinstance(codes, list)
+            or not codes
+            or not all(isinstance(code, str) and code for code in codes)
+        ):
+            return (
+                400,
+                {"ok": False, "error_kind": "validation",
+                 "error": "codes 必须是非空字符串列表"},
+            )
+        unknown = [code for code in codes if code not in SAFE_FIXES]
+        if unknown:
+            return (
+                400,
+                {
+                    "ok": False,
+                    "error_kind": "no_safe_fix",
+                    "error": "无安全修复：%s（白名单仅纯机械修复：%s；"
+                    "语义类问题一律不出修复按钮）"
+                    % (", ".join(unknown), ", ".join(sorted(SAFE_FIXES))),
+                },
+            )
+        try:
+            record = self.definition_get(def_id)
+        except DefinitionNotFound as exc:
+            return (
+                404,
+                {"ok": False, "error": "%s: %s" % (type(exc).__name__, exc),
+                 "error_kind": "not_found"},
+            )
+        definition = record.get("definition") or {}
+        hits = scan_safefixes(definition)
+        hit_codes = {hit.get("code") for hit in hits}
+        applicable = [code for code in codes if code in hit_codes]
+        before_digest = definition_digest(definition)
+        patch: dict = {}
+        applied: list = []
+        if applicable:
+            result = apply_safefixes(definition, applicable)
+            after_definition = result["definition"]
+            after_digest = definition_digest(after_definition)
+            patch = result["patch"]
+            applied = result["applied"]
+        else:
+            after_digest = before_digest  # 请求码全非命中态：幂等空应答
+        diff = {
+            "before": before_digest,
+            "after": after_digest,
+            "changed": sorted(patch.keys()),
+        }
+        if payload.get("preview"):
+            return (
+                200,
+                {
+                    "ok": True,
+                    "kind": "safefix",
+                    "preview": True,
+                    "id": def_id,
+                    "diff": diff,
+                    "applied": applied,
+                    "patch": patch,
+                    "hits": hits,
+                    "rev": int(record.get("rev") or 0),
+                },
+            )
+        if not applicable:
+            return (
+                200,
+                {
+                    "ok": True,
+                    "kind": "safefix",
+                    "preview": False,
+                    "id": def_id,
+                    "diff": diff,
+                    "applied": [],
+                    "remaining": scan_safefixes(definition),
+                },
+            )
+        if payload.get("expectedVersion") is None:
+            return (
+                400,
+                {"ok": False, "error_kind": "validation",
+                 "error": "apply 需要 expectedVersion（乐观锁）"},
+            )
+        status, body = self.definition_http(
+            "patch_definition",
+            {
+                "id": def_id,
+                "patch": patch,
+                "expectedVersion": payload.get("expectedVersion"),
+            },
+            operator=operator,
+        )
+        if status != 200:
+            return (status, body)
+        fresh = self.definition_get(def_id)
+        remaining = scan_safefixes(fresh.get("definition") or {})
+        body = dict(body)
+        body["safefix"] = {"applied": applied, "remaining": remaining}
+        body["diff"] = diff
+        return (status, body)
 
     def definition_http(self, kind, payload, operator="workbench") -> tuple:
         """HTTP 层生命周期应答（状态码映射，任务 4.3/4.5）。
@@ -5074,6 +5198,32 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                     "error_kind": "not_found",
                 })
             return
+        if method == "GET" and action == "safefix":
+            # v3-7 任务 4（P4/H32）：只读扫描——当前定义安全修复候选（问题面板
+            # 数据源；零落盘零审计，与 GET /{id} 同读口径，字段级 path 判据 5）
+            try:
+                record = system.definition_get(def_id)
+            except DefinitionNotFound as exc:
+                self._json(
+                    404,
+                    {
+                        "ok": False,
+                        "error": "%s: %s" % (type(exc).__name__, exc),
+                        "error_kind": "not_found",
+                    },
+                )
+                return
+            hits = scan_safefixes(record.get("definition") or {})
+            self._json(
+                200,
+                {
+                    "ok": True,
+                    "id": def_id,
+                    "hits": hits,
+                    "categories": sorted({hit.get("category") for hit in hits}),
+                },
+            )
+            return
         if method != "POST":
             self._json(404, {"error": "未知接口: %s" % path})
             return
@@ -5143,6 +5293,21 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                 },
                 operator=operator,
             )
+        elif action == "safefix":
+            # v3-7 任务 4（P4/H32）：一键安全修复——preview 纯算 diff 不落盘
+            # （rev 不动、expectedVersion 不消耗）；apply 经 PATCH 管线＋乐观锁
+            # ＋审计；语义类/未知码 400「无安全修复」（safefix_http 单点收口）
+            status, body = system.safefix_http(
+                def_id,
+                {
+                    "codes": payload.get("codes"),
+                    "preview": payload.get("preview"),
+                    "expectedVersion": payload.get("expectedVersion"),
+                },
+                operator=operator,
+            )
+            self._json(status, body)
+            return
         elif action == "deletion-check":
             # 任务 20（P2-21 删除检验，doc C §5.1:201）：真删 X→其余仍生成/
             # 测试→恢复——零回归门（kind=deletion_check 经 sys.lifecycle →

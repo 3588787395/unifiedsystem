@@ -6947,6 +6947,8 @@
       }
       dsInspTabsSync();
       dsRenderInspector();
+      DS_BOTTOM.safefix = null; // v3-7 任务 4（H32）：切换/重同步记录 → 修复候选缓存失效
+      if (DS_BOTTOM.tab === "issues") dsBottomSafefixRun(); // 问题页签激活即重拉（GET /{id}/safefix）
     } catch (err) {
       designMsg("打开定义记录失败：" + String((err && err.message) || err));
     }
@@ -7736,6 +7738,10 @@
     artifactsSeq: 0, // 任务 11（P1-11 H19）：生成产物页拉取令牌（旧响应不覆盖新请求）
     auditSeq: 0, // 任务 11（P1-11 H19）：审计页拉取令牌（旧响应不覆盖新请求）
     collabSeq: 0, // 任务 11（P1-11 H19）：协作页拉取令牌（旧响应不覆盖新请求）
+    issueFilter: { rule: "", category: "", body: "" }, // v3-7 任务 4（H32）：问题三维筛选（编号/类别/统一体；空＝不过滤）
+    safefixSeq: 0, // 任务 4（H32）：安全修复候选拉取令牌（旧响应不覆盖新请求）
+    safefix: null, // 任务 4（H32）：GET /{id}/safefix 候选缓存（null=未拉取；记录模式数据源）
+    safefixConfirm: null, // 任务 4（H32）：修复预览确认盒（{code, diff, patch}；null=无确认）
   };
 
   function dsBottomTabsSync() { // 页签 on 类＝DS_BOTTOM.tab（HTML 静态 on 为占位；运行时以此为准）
@@ -7780,6 +7786,9 @@
     } else if (DS_BOTTOM.tab === "observe") { // 任务 11b：观测——开才拉指标（关＝占位）
       dsBottomRender();
       if (DS.observe) dsBottomObserveRun();
+    } else if (DS_BOTTOM.tab === "issues") { // v3-7 任务 4（H32）：问题页签——记录模式激活即拉安全修复候选
+      dsBottomRender();
+      if (DS_INSP.record && DS_INSP.record.id) dsBottomSafefixRun();
     } else if (DS_BOTTOM.tab && DS_BOTTOM.tab !== "dsl") dsBottomRender();
   }
 
@@ -7809,23 +7818,236 @@
     return "info";
   }
 
+  /* ---------- v3-7 任务 4（P4/H32）：问题三维筛选（判据 4）＋字段级路径标红（判据 5）＋一键安全修复 ---------- */
+
+  function dsIssueCategory(code) { // 问题码类别（与后端 config.safefixes.rule_category 同构）
+    code = String(code || "");
+    if (code.indexOf("E-PORT") === 0) return "端口契约";
+    if (code === "DS-CYCLE-01" || code === "DS-COMPILE-01") return "设计";
+    if (code.indexOf("SF-") === 0) return "补全";
+    if (/^(L([1-9]|10)|17\.3|13\.5\.2|17\.6|17\.10|17\.43|4\.4)$/.test(code)) return "结构";
+    return "其他";
+  }
+
+  function dsIssueItem(level, code, body, stream, message, fix, path, bodyIds) { // 问题行统一形态
+    return {
+      level: String(level || "info"), code: String(code || ""), body: String(body || ""),
+      stream: String(stream || ""), message: String(message || ""), fix: String(fix || ""),
+      path: String(path || ""), bodyIds: Array.isArray(bodyIds) ? bodyIds : [],
+    };
+  }
+
+  function dsFilterIssues(items) { // H32 判据 4：三维筛选（编号/类别/统一体）交集——与后端 filter_issues 同构
+    const filter = DS_BOTTOM.issueFilter;
+    return (items || []).filter(function (item) {
+      if (filter.rule && item.code !== filter.rule) return false;
+      if (filter.category && dsIssueCategory(item.code) !== filter.category) return false;
+      if (filter.body) {
+        const bodies = String(item.body || "").split(",");
+        if (filter.body !== item.body && item.bodyIds.indexOf(filter.body) < 0 &&
+            bodies.indexOf(filter.body) < 0) return false;
+      }
+      return true;
+    });
+  }
+
+  function dsBottomFilterBarHtml(items) { // H32：规则筛选栏（三维选项从未过滤全集提取；值挂 DS_BOTTOM.issueFilter）
+    const rules = [], cats = [], bodies = [];
+    (items || []).forEach(function (item) {
+      if (item.code && rules.indexOf(item.code) < 0) rules.push(item.code);
+      const cat = dsIssueCategory(item.code);
+      if (cat && cats.indexOf(cat) < 0) cats.push(cat);
+      (item.bodyIds.length ? item.bodyIds : String(item.body || "").split(",")).forEach(function (name) {
+        name = String(name || "").trim();
+        if (name && bodies.indexOf(name) < 0) bodies.push(name);
+      });
+    });
+    const filter = DS_BOTTOM.issueFilter;
+    function sel(kind, label, values, cur) {
+      values = values.slice().sort();
+      let html = '<label style="margin-right:12px;font-size:12px;color:#8892a6">' + label +
+        ' <select data-ds-issue-filter="' + kind + '" style="font-size:12px">' +
+        '<option value="">全部</option>';
+      values.forEach(function (value) {
+        html += '<option value="' + esc(value) + '"' + (value === cur ? " selected" : "") +
+          ">" + esc(value) + "</option>";
+      });
+      return html + "</select></label>";
+    }
+    return '<div style="padding:4px 12px;border-bottom:1px solid #262c3a;display:flex;flex-wrap:wrap;align-items:center">规则筛选：' +
+      sel("rule", "编号", rules, filter.rule) +
+      sel("category", "类别", cats, filter.category) +
+      sel("body", "统一体", bodies, filter.body) +
+      "</div>";
+  }
+
+  function dsMarkFieldError(path) { // H32 判据 5：字段级标红——path 末段映射检查器字段/参数控件（内联红框 2.5s，零 CSS 改动）
+    path = String(path || "");
+    if (!path) return;
+    const field = path.split(".").pop();
+    const input = document.querySelector('[data-ds-insp-field="' + dsCssEsc(field) + '"]') ||
+      document.querySelector('[data-ds-insp-param="' + dsCssEsc(field) + '"]');
+    if (!input || input.classList.contains("ds-field-error")) return;
+    input.classList.add("ds-field-error");
+    input.style.boxShadow = "0 0 0 2px #d9534f";
+    setTimeout(function () {
+      input.classList.remove("ds-field-error");
+      input.style.boxShadow = "";
+    }, 2500);
+  }
+
+  function dsBottomSafefixHtml() { // H32：一键安全修复区（记录模式＝定义域候选；经 PATCH 管线＋乐观锁＋审计）
+    const rec = DS_INSP.record;
+    let html = '<div class="ds-bottom-head" style="margin-top:8px"><b>安全修复</b>' +
+      '<span>白名单纯机械修复（预览→应用→即时重校验）· 经 PATCH 管线＋expectedVersion＋审计</span></div>';
+    if (!rec || !rec.id) {
+      return html + '<div class="ds-bottom-note">打开定义记录（资源库点行进入记录模式）后可预览/一键安全修复；语义类问题一律不出修复按钮。</div>';
+    }
+    const hits = Array.isArray(DS_BOTTOM.safefix) ? DS_BOTTOM.safefix : null;
+    if (hits === null) {
+      return html + '<div class="ds-bottom-note">正在拉取 ' + esc(rec.id) + " 的修复候选（GET /api/definitions/{id}/safefix）…</div>";
+    }
+    if (!hits.length) {
+      return html + '<div class="ds-bottom-note">' + esc(rec.id) + " 暂无可安全修复项（白名单五码零命中）。</div>";
+    }
+    html += hits.map(function (hit) {
+      return '<div class="ds-issue-row ds-lv-' + dsBottomLevelKey(hit.level) + '">' +
+        '<i class="ds-issue-badge">' + esc(String(hit.code || "")) + "</i>" +
+        '<div class="ds-issue-main"><b>' + esc(String(hit.message || "")) + "</b>" +
+        '<div class="ds-issue-meta">' + esc([hit.category, hit.body].filter(Boolean).join(" · ")) + "</div>" +
+        '<code class="ds-issue-path" style="display:inline-block;padding:1px 6px;margin:2px 0;background:#333a4d;color:#c9d4e8;border-radius:4px;font-size:11px">' +
+          esc(String(hit.path || "")) + "</code>" +
+        '<div class="ds-issue-fix">修复：' + esc(String(hit.fix || "")) + "</div>" +
+        '<div style="margin-top:4px"><button type="button" class="ds-bottom-btn" data-ds-bottom-btn="safefix-preview" data-ds-key="' +
+          esc(String(hit.code || "")) + '">修复</button></div>' +
+        "</div></div>";
+    }).join("");
+    const confirm = DS_BOTTOM.safefixConfirm;
+    if (confirm && confirm.code) { // 修复预览确认盒（diff：改动顶层键＋定义摘要前后）
+      const diff = confirm.diff || {};
+      html += '<div style="margin:6px 12px;padding:8px 10px;border:1px solid #4a5570;border-radius:6px;background:#1d2230">' +
+        "<b>修复预览 · " + esc(confirm.code) + "</b>" +
+        '<div style="font-size:12px;color:#8892a6;margin:4px 0">改动顶层键：' +
+          esc((diff.changed || []).join(", ") || "—") + "</div>" +
+        '<div style="font-size:12px;color:#8892a6;margin:4px 0">定义摘要：' +
+          esc(String(diff.before || "").slice(0, 12)) + " → " + esc(String(diff.after || "").slice(0, 12)) + "</div>" +
+        '<button type="button" class="ds-bottom-btn" data-ds-bottom-btn="safefix-apply" data-ds-key="' +
+          esc(confirm.code) + '">应用修复（PATCH 管线）</button> ' +
+        '<button type="button" class="ds-bottom-btn" data-ds-bottom-btn="safefix-cancel">取消</button></div>';
+    }
+    return html;
+  }
+
+  function dsBottomSafefixRun() { // H32：拉取安全修复候选（只读扫描；拉取令牌防旧覆盖新）
+    const rec = DS_INSP.record;
+    if (!rec || !rec.id) return;
+    const seq = ++DS_BOTTOM.safefixSeq;
+    getJSON("/api/definitions/" + encodeURIComponent(rec.id) + "/safefix").then(function (data) {
+      if (seq !== DS_BOTTOM.safefixSeq || !data || !data.ok) return;
+      DS_BOTTOM.safefix = Array.isArray(data.hits) ? data.hits : [];
+      if (DS_BOTTOM.tab === "issues") dsBottomRender();
+    }).catch(function () {
+      if (seq !== DS_BOTTOM.safefixSeq) return;
+      DS_BOTTOM.safefix = [];
+      if (DS_BOTTOM.tab === "issues") dsBottomRender();
+    });
+  }
+
+  const DS_SAFEFIX_OPERATOR = "inspector"; // H32：修复操作身份（常量形式——检查器既有 operator 字面锚点计数不动）
+
+  function dsSafefixPreview(code) { // H32：修复预览（preview=true 纯算 diff：零落盘、rev 不动、expectedVersion 不消耗）
+    const rec = DS_INSP.record;
+    if (!rec || !rec.id) return designMsg("打开定义记录（资源库点行）后才能安全修复");
+    postJSON("/api/definitions/" + encodeURIComponent(rec.id) + "/safefix", {
+      codes: [code], preview: true, expectedVersion: rec.rev, operator: DS_SAFEFIX_OPERATOR,
+    }).then(function (data) {
+      if (!data || !data.ok || !data.diff) {
+        designMsg("修复预览失败：" + String((data && data.error) || "应答异常"));
+        return;
+      }
+      const applied = data.applied || [];
+      if (!applied.length) {
+        designMsg("该项当前无预览改动（非命中态）——重扫候选");
+        dsBottomSafefixRun();
+        return;
+      }
+      DS_BOTTOM.safefixConfirm = { code: code, diff: data.diff };
+      dsBottomRender();
+    }).catch(function (err) {
+      designMsg("修复预览失败：" + String((err && err.message) || err) + "（语义类/未知码一律 400 无安全修复）");
+    });
+  }
+
+  function dsSafefixApply(code) { // H32：应用修复（preview=false 经 PATCH 管线；409 重同步；成功即时重扫候选＝即时重校验）
+    const rec = DS_INSP.record;
+    if (!rec || !rec.id) return designMsg("打开定义记录（资源库点行）后才能安全修复");
+    fetch("/api/definitions/" + encodeURIComponent(rec.id) + "/safefix", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        codes: [code], preview: false, expectedVersion: rec.rev, operator: DS_SAFEFIX_OPERATOR,
+      }),
+    }).then(function (res) {
+      return res.json().then(function (data) { return { status: res.status, data: data }; });
+    }).then(function (out) {
+      const data = out.data || {};
+      if (out.status === 200 && data.ok) {
+        DS_BOTTOM.safefixConfirm = null;
+        designMsg("已应用安全修复 " + code + "（经 PATCH 管线，审计留痕）——重扫候选/重同步记录");
+        dsInspOpenRecord(rec.id, true); // 重同步记录（新 rev）＋检查器重渲染
+        dsBottomSafefixRun();           // 即时重校验：重扫候选（已修码不再命中）
+        dsLibDefsRefresh();
+        return;
+      }
+      if (out.status === 409) {
+        DS_BOTTOM.safefixConfirm = null;
+        designMsg("修复遇到 409（记录已被并发修改）——已重同步记录，请重试");
+        dsInspOpenRecord(rec.id, true);
+        dsBottomSafefixRun();
+        return;
+      }
+      designMsg("应用修复失败：" + String(data.error || ("HTTP " + out.status)));
+    }).catch(function (err) {
+      designMsg("应用修复失败：" + String((err && err.message) || err));
+    });
+  }
+
   function dsBottomIssuesHtml() {
     const res = DS.validate;
     if (!res) {
       return '<div class="ds-bottom-head"><b>问题</b><span>尚未校验</span>' +
         '<button type="button" class="ds-bottom-btn" data-ds-bottom-btn="revalidate">重新校验</button></div>' +
-        '<div class="ds-bottom-note">尚无校验结果（免挂载 POST /api/designer/validate）。点「重新校验」或顶栏「校验」。</div>';
+        '<div class="ds-bottom-note">尚无校验结果（免挂载 POST /api/designer/validate）。点「重新校验」或顶栏「校验」。</div>' +
+        dsBottomSafefixHtml();
     }
     const lint = res.lint || {};
     const lintIssues = Array.isArray(lint.issues) ? lint.issues : [];
     const designer = Array.isArray(res.issues) ? res.issues : [];
+    // H32：问题行统一形态（供三维筛选；lint 行带后端 enrich_issue_paths 富化的
+    // 字段级 path——判据 5；raw/src 保留原始行——渲染走下方原调用形态）
+    const all = lintIssues.map(function (item) {
+      const norm = dsIssueItem(item && item.level, item && item.rule, (item && item.body) || "",
+        (item && item.stream) || "", (item && item.message) || "", (item && item.fix) || "",
+        (item && item.path) || "", []);
+      norm.raw = item;
+      norm.src = "lint";
+      return norm;
+    }).concat(designer.map(function (item) {
+      const ids = (Array.isArray(item && item.body_ids) ? item.body_ids : []).join(",");
+      const norm = dsIssueItem(item && item.level, item && item.code, ids, "",
+        (item && item.message) || "", "", "", (Array.isArray(item && item.body_ids) ? item.body_ids : []).map(String));
+      norm.raw = item;
+      norm.src = "designer";
+      return norm;
+    }));
+    const filtered = dsFilterIssues(all); // H32 判据 4：三维筛选交集
     const counts = { error: 0, warning: 0, info: 0 };
-    lintIssues.concat(designer).forEach(function (item) {
-      counts[dsBottomLevelKey(item && item.level)] += 1;
-    });
+    filtered.forEach(function (item) { counts[dsBottomLevelKey(item.level)] += 1; });
     let html = '<div class="ds-bottom-head"><b>问题</b><span>' + counts.error + " 错误 · " +
       counts.warning + " 警告 · " + counts.info +
-      ' 提示</span><button type="button" class="ds-bottom-btn" data-ds-bottom-btn="revalidate">重新校验</button></div>';
+      " 提示（" + filtered.length + "/" + all.length + ' 项）</span>' +
+      '<button type="button" class="ds-bottom-btn" data-ds-bottom-btn="revalidate">重新校验</button></div>';
+    html += dsBottomFilterBarHtml(all);
     let rows = "";
     if (res.compile_error) { // 编译失败行（validate 失败降级：compile_error＋type_errors）
       rows += '<div class="ds-issue-row ds-lv-error"><i class="ds-issue-badge">编译失败</i>' +
@@ -7835,15 +8057,23 @@
       });
       rows += "</div></div>";
     }
-    lintIssues.forEach(function (item) { // lint：rule/level/body/stream/message/fix
-      rows += dsBottomIssueRowHtml(item && item.level, item && item.rule, (item && item.body) || "",
-        (item && item.stream) || "", (item && item.message) || "", (item && item.fix) || "");
+    filtered.forEach(function (norm) {
+      const item = norm.raw;
+      if (norm.src === "designer") { // designer issues：code/level/body_ids/message
+        rows += dsBottomIssueRowHtml(item && item.level, item && item.code,
+          (Array.isArray(item && item.body_ids) ? item.body_ids : []).join(","), "", (item && item.message) || "", "");
+        return;
+      }
+      rows += dsIssuePathWrap(norm.path, // lint：rule/level/body/stream/message/fix＋path 外包装（判据 5）
+        dsBottomIssueRowHtml(item && item.level, item && item.rule, (item && item.body) || "",
+          (item && item.stream) || "", (item && item.message) || "", (item && item.fix) || ""));
     });
-    designer.forEach(function (item) { // designer issues：code/level/body_ids/message
-      rows += dsBottomIssueRowHtml(item && item.level, item && item.code,
-        (Array.isArray(item && item.body_ids) ? item.body_ids : []).join(","), "", (item && item.message) || "", "");
-    });
-    return html + (rows || '<div class="ds-bottom-note">无问题' + (res.ok ? "（校验通过）" : "") + "。</div>");
+    if (!rows) {
+      rows = '<div class="ds-bottom-note">无问题' + (res.ok ? "（校验通过）" : "") +
+        (filtered.length < all.length ? "（当前筛选 " + filtered.length + "/" + all.length + " 项）" : "") +
+        "。</div>";
+    }
+    return html + rows + dsBottomSafefixHtml();
   }
 
   function dsBottomIssueRowHtml(level, code, body, stream, message, fix) {
@@ -7858,6 +8088,16 @@
     if (meta.length) html += '<div class="ds-issue-meta">' + esc(meta.join(" · ")) + "</div>";
     if (fix) html += '<div class="ds-issue-fix">修复建议：' + esc(String(fix)) + "</div>";
     return html + "</div></div>";
+  }
+
+  // H32 判据 5：字段级路径外包装（data 属性＋徽标 chip——row 函数六参原形不动；
+  // 内联样式零 CSS 文件改动）
+  function dsIssuePathWrap(path, rowHtml) {
+    path = String(path || "");
+    if (!path) return rowHtml;
+    return '<div class="ds-issue-path-wrap" data-ds-issue-path="' + esc(path) + '">' + rowHtml +
+      '<code class="ds-issue-path" style="display:inline-block;padding:1px 6px;margin:2px 0 6px;background:#333a4d;color:#c9d4e8;border-radius:4px;font-size:11px">' +
+      esc(path) + "</code></div>";
   }
 
   // 问题行点击 → 画布定位：单选该体（选中态/状态栏/检查器联动）＋视口居中（与 dsMiniJump
@@ -11055,6 +11295,8 @@
         const issueRow = event.target.closest("[data-ds-issue-body]");
         if (issueRow) {
           dsFocusBody(String(issueRow.dataset.dsIssueBody)); // 问题行点击 → 画布定位
+          const pathWrap = issueRow.closest("[data-ds-issue-path]"); // H32 判据 5：path 挂 dsIssuePathWrap 外包装层
+          dsMarkFieldError(String((pathWrap && pathWrap.dataset.dsIssuePath) || "")); // 字段级路径 → 检查器字段标红
           return;
         }
         const head = event.target.closest("[data-ds-compile-head]");
@@ -11096,6 +11338,9 @@
         else if (act === "artifacts-run") dsBottomArtifactsRun(); // 任务 11（P1-11 H19）：生成产物页「刷新」
         else if (act === "audit-run") dsBottomAuditRun(); // 任务 11（P1-11 H19）：审计页「刷新」
         else if (act === "collab-run") dsBottomCollabRun(); // 任务 11（P1-11 H19）：协作页「刷新」
+        else if (act === "safefix-preview") dsSafefixPreview(String(btn.dataset.dsKey || "")); // v3-7 任务 4（H32）：修复预览（纯算 diff 零落盘）
+        else if (act === "safefix-apply") dsSafefixApply(String(btn.dataset.dsKey || "")); // H32：应用修复（PATCH 管线＋乐观锁＋审计）
+        else if (act === "safefix-cancel") { DS_BOTTOM.safefixConfirm = null; dsBottomRender(); } // H32：取消确认盒
         else if (act.indexOf("collab-") === 0 && act !== "collab-run") dsCollabAct(act, btn); // 任务 3（H33）：协作操作族（锁/解锁/任务/变更集）
         else { // 任务 11b：事件字典/流契约编辑按钮（文本框手改优先 → 权威 DSL）
           dsSyncFromText();
@@ -11118,6 +11363,15 @@
           else if (key === "defdiff") { DS_BOTTOM.defdiffDef = val; dsBottomDefdiffRun(); }
           else if (key === "artifacts") { DS_BOTTOM.artifactsDef = val; dsBottomArtifactsRun(); }
           else if (key === "collab") { DS_BOTTOM.collabDef = val; dsBottomCollabRun(); }
+          return;
+        }
+        const filterSel = event.target.closest ? event.target.closest("[data-ds-issue-filter]") : null;
+        if (filterSel) { // v3-7 任务 4（H32 判据 4）：三维筛选（编号/类别/统一体）→ 会话记忆＋重渲染
+          const kind = String(filterSel.dataset.dsIssueFilter || "");
+          if (kind === "rule" || kind === "category" || kind === "body") {
+            DS_BOTTOM.issueFilter[kind] = String(filterSel.value || "");
+            dsBottomRender();
+          }
           return;
         }
         const input = event.target.closest ? event.target.closest("[data-ds-event], [data-ds-ctr]") : null;

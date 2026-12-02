@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import inspect
 
 from sdk.composite import CompositeBody
@@ -995,3 +996,83 @@ def lint_graph(compiled, dsl=None, thresholds=None) -> dict:
         "eliminations": list(getattr(compiled, "eliminations", []) or []),
         "thresholds": thresholds,
     }
+
+
+# ==================== 字段级路径（v3-7 任务 4 / P4-H32） ====================
+
+
+# 规则 → 体级字段（图 DSL 相对路径；表外规则按体/流兜底推导）
+_ISSUE_PATH_FIELDS = {
+    "L1": "state",
+    "L2": "produce",
+    "L3": "timers",
+    "L4": "timers",
+    "L5": "subscribe",
+    "L6": "",
+    "L7": "",
+    "L8": "subscribe",
+    "L9": "params.capacity",
+    "L10": "produce",
+    "17.3": "",
+    "13.5.2": "",
+    "17.6": "timers",
+    "17.10": "",
+    "17.43": "",
+    "4.4": "modules",
+}
+
+
+def issue_path(issue) -> str:
+    """单条 issue 的字段级路径推导（纯函数；判据 5）。
+
+    图 DSL 相对路径口径：``bodies.<id>.<field>``（体级字段，如
+    ``bodies.pool.params.capacity``）/ ``streams.<name>``（流级，L7 悬空流）/
+    ``bodies.<id>.ports.<stream>``（E-PORT 端口契约）。E-PORT-01..17 落端口
+    域；L1-L10/17.x/13.5.2/4.4 按 _ISSUE_PATH_FIELDS 映射体级字段；兜底：
+    有 body → ``bodies.<body>``，有 stream → ``streams.<stream>``，否则空串。
+    空串仅当 issue 无体无流（无定位信息的全局提示）。
+    """
+    if not isinstance(issue, dict):
+        return ""
+    rule = str(issue.get("rule") or "")
+    body = str(issue.get("body") or "")
+    stream = str(issue.get("stream") or "")
+    if rule.startswith("E-PORT"):
+        if body and stream:
+            return "bodies.%s.ports.%s" % (body, stream)
+        if body:
+            return "bodies.%s.ports" % body
+        return "streams.%s" % stream if stream else ""
+    if rule == "L7":
+        if stream:
+            return "streams.%s" % stream
+        return "bodies.%s.subscribe" % body if body else ""
+    if rule in _ISSUE_PATH_FIELDS:
+        field = _ISSUE_PATH_FIELDS[rule]
+        if not body:
+            return "streams.%s" % stream if stream else ""
+        return "bodies.%s" % body if not field else "bodies.%s.%s" % (body, field)
+    if body:
+        return "bodies.%s" % body
+    return "streams.%s" % stream if stream else ""
+
+
+def enrich_issue_paths(lint_report):
+    """lint 报告副本富化：每条 issue 增 ``path``（判据 5；纯函数）。
+
+    入参深拷贝后逐条补 ``issue_path``——**绝不改动入参**，也不触碰
+    ``lint_graph``/``_issue`` 的 6 键原始输出（三处既有形状断言
+    test_m17_gap11_negrules / test_ports / test_designer 钉死 6 键/4 键，
+    富化收口在本函数＝外层校验出口）。调用点：``validate_design``
+    （config/designer.py）与 ``validate_definition_payload``
+    （bodies/designer.py）。非 dict 入参原样返回（编译失败降级 {}）。
+    """
+    if not isinstance(lint_report, dict):
+        return lint_report
+    report = copy.deepcopy(lint_report)
+    issues = report.get("issues")
+    if isinstance(issues, list):
+        for issue in issues:
+            if isinstance(issue, dict):
+                issue["path"] = issue_path(issue)
+    return report

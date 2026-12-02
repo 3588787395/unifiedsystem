@@ -59,7 +59,8 @@ from config.graph import (
     DESIGNER_UI_KINDS,
     TIMER_TICKS_STREAM,
 )
-from config.linter import lint_graph
+from config.linter import enrich_issue_paths, lint_graph
+from config.safefixes import scan_safefixes
 from config.graph import compile_graph
 from engine.body import Body
 from engine.envelope import new_event
@@ -682,21 +683,35 @@ class ValidatorBody(Body):
     def validate_definition_payload(definition) -> dict:
         """生命周期 validate 真校验：schema 全字段 + linter 纯函数。
 
-        返回 ``{schema, errors, lint}``——errors 非空即 schema 阶段拒绝；
+        返回 ``{schema, errors, lint, safefix}``——errors 非空即 schema 阶段拒绝；
         ``lint`` 为 None（schema 失败或 definition 无图 DSL）或
-        ``{ok, error, summary, issues}``（error 级阻断、warning 记录）。
-        纯函数：深拷贝、不挂载、不落盘、绝不抛出。
+        ``{ok, error, summary, issues}``（error 级阻断、warning 记录）；
+        ``safefix`` 为安全修复候选（v3-7 任务 4 / P4-H32：config.safefixes.
+        scan_safefixes 白名单五码命中清单，各分支都给——schema 失败态的
+        version/modules 补全正是修复候选）。纯函数：深拷贝、不挂载、不落盘、
+        绝不抛出。lint issues 含字段级 ``path``（enrich_issue_paths 富化，
+        判据 5——lint_graph 原始 6 键输出不动）。
         """
         definition = definition if isinstance(definition, dict) else {}
         errors = validate_body_definition(definition)
         if errors:
-            return {"schema": False, "errors": list(errors), "lint": None}
+            return {
+                "schema": False,
+                "errors": list(errors),
+                "lint": None,
+                "safefix": scan_safefixes(definition),
+            }
         graph = definition.get("graph")
         if not isinstance(graph, dict) or not graph:
-            return {"schema": True, "errors": [], "lint": None}
+            return {
+                "schema": True,
+                "errors": [],
+                "lint": None,
+                "safefix": scan_safefixes(definition),
+            }
         try:
             compiled = compile_graph(copy.deepcopy(graph))
-            lint = lint_graph(compiled, dsl=graph)
+            lint = enrich_issue_paths(lint_graph(compiled, dsl=graph))
         except Exception as exc:  # ConfigError 及意外内部错误一律降级
             message = "%s: %s" % (type(exc).__name__, exc)
             return {
@@ -708,6 +723,7 @@ class ValidatorBody(Body):
                     "summary": {"errors": 1, "warnings": 0, "rules": 0},
                     "issues": [],
                 },
+                "safefix": scan_safefixes(definition),
             }
         summary = lint.get("summary") or {}
         error_count = int(summary.get("errors", 0))
@@ -728,6 +744,7 @@ class ValidatorBody(Body):
                     if isinstance(issue, dict) and issue.get("level") == "error"
                 ],
             },
+            "safefix": scan_safefixes(definition),
         }
 
 

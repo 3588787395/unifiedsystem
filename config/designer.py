@@ -51,7 +51,7 @@ from config.graph import (
     compile_graph,
     normalize_dsl_modules,
 )
-from config.linter import lint_graph
+from config.linter import enrich_issue_paths, lint_graph
 from config.ports import FAMILIES, FAMILY_GROUPS, formula_registry_view
 from config.real_graph import build_real_dsl
 from config.slots import six_slot_view
@@ -1631,7 +1631,9 @@ def validate_design(dsl) -> dict:
                 _designer_issue("DS-COMPILE-01", "error", [], "编译失败: %s" % message)
             ],
         }
-    lint = lint_graph(compiled, dsl_copy)
+    # v3-7 任务 4（P4-H32）：lint 富化字段级 path（判据 5）——enrich_issue_paths
+    # 副本收口（lint_graph 原始 6 键输出不动；三处既有形状断言保持绿）
+    lint = enrich_issue_paths(lint_graph(compiled, dsl_copy))
     cycles = detect_cycles(dsl_copy)
     issues: list = []
     for cycle in cycles:
