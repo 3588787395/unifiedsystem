@@ -1,0 +1,34 @@
+# CI（任务 2 / v3-7 H29；spec §4 裁定点 5 终局）：本工作流使「CI 机制在库」
+# 闭合 doc C:258「CI 校验」条款；实际 CI 触发为业主推送后的托管环境事项
+# （22+ 提交未推送在案），不改变条款闭合判定。
+#
+# 测试步与本地验收同源：unittest discover 协议（PYTHONUTF8=1 + -X utf8，
+# tests/__init__.py 入口守卫同口径），不引入 pytest（spec §8：仓库测试
+# 协议为零 conftest/零 pytest 专属机制）。
+#
+# 哈希校验步（doc C:258-259）：python -X utf8 tools/verify_artifacts.py
+# --all——对每定义 载入→校验→测试→生成→再生成→字节级比对；对已发布版本
+# 记录哈希 vs 重生成哈希；任何不一致 → 退出码 ≠ 0（步骤失败，CI 红）。
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 配置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 全量测试（unittest discover，UTF-8 模式）
+        run: PYTHONUTF8=1 python -X utf8 -m unittest discover -s tests -v
+
+      - name: 产物哈希校验（verify_artifacts --all）
+        run: python -X utf8 tools/verify_artifacts.py --all
