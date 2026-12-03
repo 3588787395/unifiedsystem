@@ -210,6 +210,12 @@ LIFECYCLE_ACTIONS = (
     # 生成/测试→恢复（registry 体派发 → run_deletion_check 真删真恢复
     # 无回归门；报告承载 passed，镜像 /test 状态约定）
     "deletion_check",
+    # 任务 5（v3-7 P5/H13 发布向导）：定义回滚＋自动重新生成（doc D:196-197
+    # 选目标版本→回滚→自动重新生成→审计；registry 体派发 →
+    # DefinitionStore.rollback_definition/generate_artifacts——REST
+    # POST /{id}/rollback 成功即自动接续 regenerate，审计恰两条留痕）
+    "rollback",
+    "regenerate",
 )
 LIFECYCLE_MAX_ROUNDS = 64  # 单次排空上限（防御级联失控；正常一轮即完）
 # 任务 3（v3-7 P3/H33 协作）：协作请求 kind 清单（sys.collab 流）——与
@@ -1593,6 +1599,130 @@ class System:
             str(response.get("error_kind") or "error"), 400
         )
         return (status, response)
+
+    def gate_check(self, def_id) -> dict:
+        """v3-7 任务 5（P5/H13）发布门禁 dry-run：四门逐项 pass/block＋原因＋定位。
+
+        doc D:192-194 四门（校验/测试/生成一致性/删除检验）逐门评估现有
+        状态（:194「门禁未过：红色阻断，逐项定位」——location＝可操作
+        路径，如缺测试 → testResults.passed）：
+        ① 校验：schema 全字段＋图 linter 纯函数重校验（validate 管线同源
+           ValidatorBody.validate_definition_payload——只读零写，绝不抛出）；
+        ② 测试：status==Tested 且 testResults.passed（未 Tested → block＋
+           定位 testResults.passed，判据 1 主场景）；
+        ③ 生成一致性：锁定产物逐目标重生成 sha256 比对（GateBody 门③只读
+           同口径；artifacts 空 → block 定位 artifacts）；
+        ④ 删除检验：其余未归档定义只读基线健康（DefinitionStore.
+           deletion_baseline——零回归门就绪性；真删真恢复的
+           run_deletion_check 是独立运维动作，不在 dry-run 执行）。
+        只读零写零审计（dry-run 语义）：publish 既有 GateBody 门禁独立
+        成立（双保险——本预检不是放行条件，判据 1）；定义缺失沿 GET
+        /{id} 同口径 DefinitionNotFound（HTTP 层 404）。
+        """
+        record = self.definition_store.get(def_id)  # DefinitionNotFound → 404
+        definition = record.get("definition") or {}
+        gates = []
+        # ---- 门① 校验（schema 全字段＋图 linter——纯函数只读零写） ----
+        from bodies.designer import ValidatorBody  # lazy：规避装配环（validate_definition 同口径）
+        verdict = ValidatorBody.validate_definition_payload(definition)
+        schema_errors = [str(err) for err in (verdict.get("errors") or [])]
+        lint = verdict.get("lint") or {}
+        lint_errors = [
+            issue for issue in (lint.get("issues") or [])
+            if str((issue or {}).get("level") or "") == "error"
+        ]
+        if schema_errors:
+            gates.append({
+                "gate": "validation", "label": "校验", "passed": False,
+                "reason": "schema 全字段校验未过：%s" % schema_errors[0],
+                "location": "definition",
+            })
+        elif lint_errors:
+            first = lint_errors[0] or {}
+            gates.append({
+                "gate": "validation", "label": "校验", "passed": False,
+                "reason": "图 linter error %d 项（首项）：%s"
+                % (len(lint_errors), str(first.get("message") or first.get("rule") or "")),
+                "location": str(first.get("path") or "definition.graph"),
+            })
+        else:
+            gates.append({
+                "gate": "validation", "label": "校验", "passed": True,
+                "reason": "schema 全字段校验与图 linter 零 error（doc D:192 门①）",
+                "location": "",
+            })
+        # ---- 门② 测试（未 Tested → block＋定位 testResults.passed） ----
+        test_results = record.get("testResults") or {}
+        if record.get("status") == "Tested" and test_results.get("passed"):
+            gates.append({
+                "gate": "test", "label": "测试", "passed": True,
+                "reason": "测试通过（status=Tested，testResults.passed=true）",
+                "location": "testResults.passed",
+            })
+        else:
+            gates.append({
+                "gate": "test", "label": "测试", "passed": False,
+                "reason": "测试门未过：status=%s（须 Tested 且套件全过）"
+                % (record.get("status") or ""),
+                "location": "testResults.passed",
+            })
+        # ---- 门③ 生成一致性（锁定产物重生成 sha256 比对——GateBody 门③只读同口径） ----
+        targets = ((record.get("artifacts") or {}).get("targets") or {})
+        if not targets:
+            gates.append({
+                "gate": "generation", "label": "生成一致性", "passed": False,
+                "reason": "未生成产物（artifacts 空——须先 generate 锁定产物哈希）",
+                "location": "artifacts",
+            })
+        else:
+            from config.generate import generate_artifact  # lazy：生成器纯函数
+            graph = definition.get("graph") or {}
+            gen_passed = True
+            gen_reason = "锁定产物逐目标重生成 sha256 一致（%d 目标）" % len(targets)
+            gen_location = ""
+            for target, locked in sorted(targets.items()):
+                try:
+                    artifact = generate_artifact(graph, str(target))
+                except (ValueError, KeyError) as exc:
+                    gen_passed = False
+                    gen_reason = "目标 %s 重生成失败（定义漂移或缺目标）：%s" % (target, exc)
+                    gen_location = "artifacts.targets.%s" % target
+                    break
+                if str(artifact.get("sha256") or "") != str((locked or {}).get("sha256") or ""):
+                    gen_passed = False
+                    gen_reason = "目标 %s 摘要不一致（锁定 ≠ 重生成——定义已漂移，须重新 generate）" % target
+                    gen_location = "artifacts.targets.%s.sha256" % target
+                    break
+            gates.append({
+                "gate": "generation", "label": "生成一致性", "passed": gen_passed,
+                "reason": gen_reason, "location": gen_location,
+            })
+        # ---- 门④ 删除检验（其余未归档定义只读基线健康——零回归门就绪性） ----
+        baseline = self.definition_store.deletion_baseline(def_id)
+        counts = baseline.get("counts") or {}
+        if baseline.get("passed"):
+            gates.append({
+                "gate": "deletion", "label": "删除检验", "passed": True,
+                "reason": "其余定义基线健康（%d 定义零失败——删除检验可判）"
+                % int(counts.get("checked") or 0),
+                "location": "",
+            })
+        else:
+            failed = [str(item) for item in (baseline.get("failed") or [])]
+            gates.append({
+                "gate": "deletion", "label": "删除检验", "passed": False,
+                "reason": "其余定义基线失败 %d 项（删除检验回归判定不可信，须先修复）：%s"
+                % (len(failed), "、".join(failed[:3])),
+                "location": "definitions/%s" % (failed[0] if failed else ""),
+            })
+        return {
+            "ok": True,
+            "id": str(def_id),
+            "version": str(record.get("version") or ""),
+            "status": str(record.get("status") or ""),
+            "passed": all(gate["passed"] for gate in gates),
+            "gates": gates,
+        }
 
     # ---- 任务 3（v3-7 P3/H33 协作）：任务/变更集/锁定（sys.collab 通道） ----
 
@@ -5130,6 +5260,23 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                                                      passed（镜像 /test 状态
                                                      约定），X 缺失 404/已
                                                      归档 409 沿 delete 口径）
+        GET    /{id}/releases                        → 发布层版本清单（v3-7 任务 5
+                                                      P5/H13 发布向导步④回滚点数据
+                                                      源：semver 新→旧，只读零写）
+        POST   /{id}/gate-check                     → 发布门禁 dry-run（v3-7
+                                                     任务 5 P5/H13 发布向导
+                                                     doc D:192-194：四门＝校验/
+                                                     测试/生成一致性/删除检验
+                                                     逐项 pass/block＋原因＋
+                                                     定位；只读零写零审计，
+                                                     publish 既有 GateBody 门禁
+                                                     独立成立＝双保险，判据 1）
+        POST   /{id}/rollback {version}             → 回滚＋自动重新生成（v3-7
+                                                     任务 5 P5/H13 doc D:196-197
+                                                     选目标版本→回滚→自动重新
+                                                     生成→审计：kind=rollback＋
+                                                     kind=regenerate 恰两条审计，
+                                                     判据 3；回滚点缺失 404）
         """
         system = self.system
         parts = [part for part in path.split("/") if part]
@@ -5223,6 +5370,21 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                     "categories": sorted({hit.get("category") for hit in hits}),
                 },
             )
+            return
+        if method == "GET" and action == "releases":
+            # v3-7 任务 5（P5/H13）发布向导步④「回滚点」数据源：发布层版本
+            # 清单（DefinitionStore.list_releases 只读零写零审计；semver 新→旧；
+            # 每项即回滚点 releases/<version>.json）
+            try:
+                releases = system.definition_store.list_releases(def_id)
+            except DefinitionNotFound as exc:
+                self._json(404, {
+                    "ok": False,
+                    "error": "%s: %s" % (type(exc).__name__, exc),
+                    "error_kind": "not_found",
+                })
+                return
+            self._json(200, {"ok": True, "id": def_id, "releases": releases})
             return
         if method != "POST":
             self._json(404, {"error": "未知接口: %s" % path})
@@ -5318,6 +5480,49 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                 {"id": def_id},
                 operator=operator,
             )
+        elif action == "gate-check":
+            # v3-7 任务 5（P5/H13）发布门禁 dry-run（doc D:192-194 四门：校验/
+            # 测试/生成一致性/删除检验逐项 pass/block＋原因＋定位；:194 门禁
+            # 未过红色阻断）——只读零写零审计（预检不放行：publish 既有
+            # GateBody 门禁独立成立＝双保险，判据 1）
+            try:
+                self._json(200, system.gate_check(def_id))
+            except DefinitionNotFound as exc:
+                self._json(404, {
+                    "ok": False,
+                    "error": "%s: %s" % (type(exc).__name__, exc),
+                    "error_kind": "not_found",
+                })
+            return
+        elif action == "rollback":
+            # v3-7 任务 5（P5/H13）定义回滚（doc D:196-197 选目标版本→回滚→
+            # 自动重新生成→审计）：rollback 经 sys.lifecycle 管线（审计恰
+            # kind=rollback 一行）；成功即自动接续 regenerate（既有生成管线
+            # 重锁产物哈希——审计恰 kind=regenerate 一行，共两条，判据 3）；
+            # regenerate 失败如实回显（rollback 已生效，产物待重试，不吞错）
+            status, body = system.definition_http(
+                "rollback",
+                {"id": def_id, "version": str(payload.get("version") or "")},
+                operator=operator,
+            )
+            if status == 200 and body.get("ok"):
+                reg_status, reg_body = system.definition_http(
+                    "regenerate", {"id": def_id}, operator=operator
+                )
+                body = dict(body)
+                if reg_status == 200 and reg_body.get("ok"):
+                    body["regenerate"] = {
+                        "ok": True,
+                        "record": reg_body.get("record") or {},
+                    }
+                else:
+                    body["regenerate"] = {
+                        "ok": False,
+                        "error": str(reg_body.get("error") or "自动重新生成失败"),
+                        "error_kind": str(reg_body.get("error_kind") or "error"),
+                    }
+            self._json(status, body)
+            return
         else:
             self._json(404, {"error": "未知接口: %s" % path})
             return

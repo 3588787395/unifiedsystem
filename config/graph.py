@@ -206,6 +206,11 @@ LIFECYCLE_KINDS = frozenset({
     # _drain_collab 直投 sys.lifecycle——审计体每操作一行留痕）与锁冲突事件
     # （definition_http patch/publish 前置检查直投——请求即审计留痕）。
     "collab.changed", "lock_conflict",
+    # 任务 5（v3-7 P5/H13 发布向导）：定义回滚＋自动重新生成请求（doc
+    # D:196-197 选目标版本→回滚→自动重新生成→审计；registry 体派发 →
+    # DefinitionStore.rollback_definition/generate_artifacts——审计体逐
+    # 事件一行，恰 rollback＋regenerate 两条留痕，判据 3）
+    "rollback", "regenerate",
 })
 # 任务 5（P0-1 平台即统一体）：设计器六体内部流——设计器自身也长在统一体
 # 树上（bodies/designer.py 六体：input_source/designer/validator/compiler/

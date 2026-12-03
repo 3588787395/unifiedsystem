@@ -1791,6 +1791,22 @@ class DefinitionStore:
         definition = release.get("definition")
         return definition if isinstance(definition, dict) else None
 
+    def list_releases(self, def_id) -> list:
+        """v3-7 任务 5（P5/H13）发布层版本清单（releases/ 语义化文件名新→旧）。
+
+        发布向导步④「回滚点」数据源（只读零写零审计）：返回已发布版本号
+        列表（semver 降序＝新→旧；每项即回滚点 releases/<version>.json）。
+        """
+        record = self._load(def_id)
+        releases_dir = self._releases_dir(record)
+        versions = []
+        if os.path.isdir(releases_dir):
+            for name in os.listdir(releases_dir):
+                base = name[:-5] if name.endswith(".json") else ""
+                if SEMVER_RE.match(base):
+                    versions.append(base)
+        return sorted(versions, key=_semver_key, reverse=True)
+
     def migration_names(self, def_id) -> list:
         """迁移层文件名清单（migrations/*.json）。"""
         record = self._load(def_id)
@@ -1889,6 +1905,104 @@ class DefinitionStore:
         record["updatedAt"] = now
         self._save(record, "publish", operator)
         return dict(record)
+
+    def rollback_definition(self, def_id, version, operator="") -> dict:
+        """v3-7 任务 5（P5/H13）定义回滚（doc D:196-197 选目标版本→回滚）。
+
+        回滚点＝发布层快照 releases/<version>.json（仅可回滚到已发布版本；
+        同 doc D:196「选目标版本」）：定义/版本回退到目标版本发布快照，
+        status 归 Generated（回滚即回到生成态——须重新 validate→test→
+        publish 才能再发布，六态机口径不破）；validation/testResults/
+        publish/artifacts 随内容回退作废（旧校验/测试/产物哈希对应旧内容，
+        产物由管线层 regenerate 事件接续自动重锁——「自动重新生成」，
+        判据 3）；breaking 清空（定义已回退到目标版本基线）。rev+1 一次
+        _save（CHANGELOG action=rollback＋版本层全量快照——审计链可回溯）。
+        回滚后 version 即目标版本：再发布须提升版本号（publish_definition
+        同版本 409 既有口径把关）。
+        """
+        record = self._load(def_id)
+        version = str(version or "")
+        if not SEMVER_RE.match(version):
+            raise DefinitionValidationError(
+                "回滚目标版本必须语义化（^\\d+\\.\\d+\\.\\d+$）：%r" % (version,))
+        release_path = os.path.join(self._releases_dir(record), "%s.json" % version)
+        if not os.path.isfile(release_path):
+            raise DefinitionNotFound(
+                "回滚点不存在：releases/%s.json（仅可回滚到已发布版本）" % version)
+        try:
+            with open(release_path, encoding="utf-8") as handle:
+                release = json.load(handle)
+        except (OSError, ValueError) as exc:
+            raise DefinitionValidationError(
+                "回滚点不可读（releases/%s.json）：%s: %s"
+                % (version, type(exc).__name__, exc))
+        definition = release.get("definition")
+        if not isinstance(definition, dict) or not definition:
+            raise DefinitionValidationError(
+                "发布快照未携带 definition（releases/%s.json）" % version)
+        record["definition"] = copy.deepcopy(definition)
+        record["version"] = str(release.get("version") or version)
+        record["schemaVersion"] = str(
+            definition.get("schemaVersion") or record.get("schemaVersion") or SCHEMA_VERSION)
+        record["role"] = str(definition.get("role") or record.get("role") or "")
+        record["status"] = "Generated"  # 回滚即回到生成态（六态机：须重新走 validate→test→publish）
+        record["validation"] = None     # 旧校验结论对应旧内容：随回退作废
+        record["testResults"] = None    # 旧测试结论同上
+        record["publish"] = None        # 回滚即离开已发布态（再发布重走门禁）
+        record["artifacts"] = None      # 旧产物哈希对应旧内容：待 regenerate 重锁（判据 3）
+        record["breaking"] = []         # 定义已回退到目标版本基线
+        record["rev"] = int(record["rev"]) + 1
+        record["updatedAt"] = time.time()
+        self._save(record, "rollback", operator)
+        return dict(record)
+
+    def deletion_baseline(self, def_id) -> dict:
+        """v3-7 任务 5（P5/H13）删除检验基线健康（只读零写）——gate-check 门 4。
+
+        doc D:192 四门之「删除检验」在发布预检（dry-run）里不真删（真删真
+        恢复的 run_deletion_check 是独立运维动作，净 rev+2）；本方法评估其
+        判定前提（零回归门就绪性）：其余未归档定义逐个只读全套件
+        （_run_suites 纯读——同 run_deletion_check 基线段口径）——基线全过
+        → 删除检验可判（就绪）；任一失败 → 回归判定不可信（须先修复基线）。
+        无其余定义 → 空真 pass（无其他定义即无回归，run_deletion_check 同
+        口径）。全程零写（不动 rev/status/审计/落盘——dry-run 语义）。
+        """
+        target = self._load(def_id)
+        if target["status"] == "Archived":
+            raise TransitionError(
+                "定义已归档（Archived 不可发布预检）：须先 restore_definition 恢复")
+        checked = {}
+        failed = []
+        for other_id in sorted(self._scan_ids()):
+            if other_id == def_id:
+                continue
+            try:
+                other = self._load(other_id)
+            except DefinitionNotFound:
+                continue  # 扫描窗口内消失：不计入基线（run_deletion_check 同口径）
+            if other["status"] == "Archived":
+                continue  # 已归档定义不参与「其余定义」
+            report = self._run_suites(other, None)
+            passed = bool(report.get("passed"))
+            checked[other_id] = {
+                "passed": passed,
+                "counts": {
+                    "passed": int(((report.get("counts") or {}).get("passed")) or 0),
+                    "failed": int(((report.get("counts") or {}).get("failed")) or 0),
+                },
+            }
+            if not passed:
+                failed.append(other_id)
+        return {
+            "id": def_id,
+            "checked": checked,
+            "failed": failed,
+            "passed": not failed,  # 空真：无其余定义 → True（无回归可判）
+            "counts": {
+                "checked": len(checked),
+                "failed": len(failed),
+            },
+        }
 
     # ---- 设计稿（任务 4.6 收口：designs.<slug> 记录沿用定义库） ----
 

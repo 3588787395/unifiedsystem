@@ -557,6 +557,46 @@
       </div>
       <div id="ds-pub-list" class="ds-pub-list"></div>
     </div>
+    <!-- v3-7 任务 5（P5/H13）发布向导样式：红色阻断 ds-pubwiz-blocked（doc D:194
+         门禁未过红色阻断＋逐项定位）／通过 ds-pubwiz-pass／六步条 on 态；
+         本块内联（style.css 不动——向导自包含） -->
+    <style>
+      #ds-pub-wizard .ds-pubwiz-blocked { color: #b91c1c; background: #fee2e2; border-left: 3px solid #b91c1c; padding: 4px 8px; margin: 4px 0; }
+      #ds-pub-wizard .ds-pubwiz-pass { color: #166534; background: #dcfce7; padding: 4px 8px; margin: 4px 0; }
+      #ds-pub-wizard .ds-pubwiz-steps { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 6px 0; }
+      #ds-pub-wizard .ds-pubwiz-step { padding: 2px 8px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 12px; color: #6b7280; }
+      #ds-pub-wizard .ds-pubwiz-step.on { background: #1f2937; color: #fff; border-color: #1f2937; }
+      #ds-pub-wizard .ds-pubwiz-body { max-height: 260px; overflow: auto; }
+      #ds-pub-wizard .ds-pubwiz-row { padding: 3px 0; }
+      #ds-pub-wizard .ds-pubwiz-foot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+    </style>
+    <!-- v3-7 任务 5（P5/H13）发布向导（六步）：#ds-pub-wizard 对话框（#designer 层内、
+         初始收起 hidden；记录模式横幅「发布向导」入口，绑 DS_INSP.record 真实定义记录）。
+         六步序＝版本号→迁移检查→门禁→回滚点→发布说明→确认发布（doc D:192-193）：
+         步③门禁＝POST /api/definitions/{id}/gate-check 四门逐项（校验/测试/生成一致
+         性/删除检验；任一 block 红色阻断不可下一步，doc D:194 逐项定位）；步④回
+         滚点＝releases/ 版本清单（POST /{id}/rollback 回滚＋自动重新生成）；步⑥
+         确认发布＝POST /{id}/publish {releaseMeta:{note}} → 成功页三件：版本标签/
+         回滚点 releases/<version>.json/审计入口（切底部审计页签）；
+         状态机 DS_PUBWIZ（ops.js）线性 ±1 不可跳步；Esc 关闭同发布对话框链序 -->
+    <div id="ds-pub-wizard" class="ds-dialog ds-pubwiz hidden" role="dialog" aria-label="发布向导（六步）">
+      <div class="ds-dialog-head"><b>发布向导（六步）</b>
+        <button type="button" data-ds-pubwiz-close="1">关闭</button></div>
+      <ol id="ds-pubwiz-steps" class="ds-pubwiz-steps">
+        <li class="ds-pubwiz-step" data-ds-pubwiz-step="0">① 版本号</li>
+        <li class="ds-pubwiz-step" data-ds-pubwiz-step="1">② 迁移检查</li>
+        <li class="ds-pubwiz-step" data-ds-pubwiz-step="2">③ 门禁</li>
+        <li class="ds-pubwiz-step" data-ds-pubwiz-step="3">④ 回滚点</li>
+        <li class="ds-pubwiz-step" data-ds-pubwiz-step="4">⑤ 发布说明</li>
+        <li class="ds-pubwiz-step" data-ds-pubwiz-step="5">⑥ 确认发布</li>
+      </ol>
+      <div id="ds-pubwiz-body" class="ds-pubwiz-body"></div>
+      <div id="ds-pubwiz-msg" class="ds-dialog-msg"></div>
+      <div class="ds-pubwiz-foot">
+        <button type="button" data-ds-pubwiz-act="prev">上一步</button>
+        <button type="button" data-ds-pubwiz-act="next">下一步</button>
+      </div>
+    </div>
     <!-- v6.0 H11 生成面板：确定性产物对话框（#designer 层内、初始收起 hidden；目标二选一
          execution-plan / headless-script；生成=POST /api/designer/generate {dsl, target}，成功
          消息行显示 // hash: 行值（前 16 位）＋字节数——哈希只取响应、前端禁自算（任务 15

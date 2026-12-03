@@ -1218,7 +1218,7 @@ class TestVisualizationContract(unittest.TestCase):
         self.assertEqual(["app.js", "index.html", "ops.js", "style.css"], files)
         total = sum(len(path.read_text(encoding="utf-8").splitlines())
                     for path in (ROOT / "ui").iterdir() if path.is_file())
-        self.assertLessEqual(total, 25214, total)  # 任务 4（v3-7 H32 安全修复＋规则筛选＋字段级定位）帽：24960→25214（ops.js +254、index.html/style/app +0）——自定工程指标（不作为文档达标判据，D-47 更正）
+        self.assertLessEqual(total, 25626, total)  # 任务 5（v3-7 P5/H13 发布向导＋门禁逐项阻断＋回滚自动重生成）帽：25214→25626（ops.js +372＝六步状态机 DS_PUBWIZ 函数族/独立 Esc 分支/记录横幅入口/对话框绑定；index.html +40＝#ds-pub-wizard 六步对话框＋内联红阻断样式块；style.css/app.js +0）——自定工程指标（不作为文档达标判据，D-47 更正）
 
     def test_port_markers_cover_15_6(self):
         """§15.6 端口可视化：顶入/底出标记、族形状、失败边红虚线 + 错误码、PortMap 面板。"""

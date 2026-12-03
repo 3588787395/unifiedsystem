@@ -4350,6 +4350,14 @@
       dsTestClose();
       return;
     }
+    if (DS_PUBWIZ.open && key === "Escape") { // v3-7 任务 5（P5/H13）：发布向导 Esc 优先关闭
+      // （独立分支置于四对话框链之前——链序表达式与链内条件串锚定不动（t9/t12 探锚）；
+      // 向导内 textarea/按钮聚焦路径由 #ds-pub-wizard 容器键处理拦截，本分支承接画布/顶栏焦点）
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      dsPubWizClose();
+      return;
+    }
     if ((DS_YAML.open || DS_PUB.open || DS_GEN.open || DS_MIG.open) && key === "Escape") { // 对话框 Esc 优先关闭
       // （链序先于面板 Esc 与既有清选/收菜单链；对话框内输入框聚焦路径由各自容器键处理拦截，
       // 本分支承接画布/顶栏焦点路径；四对话框不同时开，一并收敛关闭；任务 9 增迁移向导）
@@ -6975,6 +6983,8 @@
       ' <em class="ds-insp-badge">' + esc(rec.status) + "</em> rev " + num(rec.rev, 0) +
       ' <button type="button" class="ds-insp-recbar-mig" data-ds-insp-btn="mig-open"' +
       ' title="迁移向导（任务 9）：三栏 旧 schema → 迁移脚本 → 新 schema；回放测试用快照重放验证迁移幂等；迁移脚本经生命周期管线落库">迁移向导</button>' +
+      ' <button type="button" class="ds-insp-recbar-mig" data-ds-insp-btn="pubwiz-open"' +
+      ' title="发布向导（v3-7 任务 5）：六步＝版本号→迁移检查→门禁（四门逐项，红色阻断不可下一步）→回滚点→发布说明→确认发布；成功页含版本标签/回滚点/审计入口">发布向导</button>' +
       ' <button type="button" class="ds-insp-recbar-x" data-ds-insp-btn="rec-close"' +
       ' title="关闭记录模式，回到画布检查">✕</button></div>';
     if (DS_INSP.recErr) html += '<div class="ds-insp-err">' + esc(DS_INSP.recErr) + "</div>";
@@ -7635,6 +7645,10 @@
       }
       if (act === "mig-open") { // 任务 9（P1-9）：记录横幅「迁移向导」开三栏向导（绑 DS_INSP.record，无画布 DSL 依赖）
         dsMigOpen();
+        return;
+      }
+      if (act === "pubwiz-open") { // v3-7 任务 5（P5/H13）：记录横幅「发布向导」开六步向导（绑 DS_INSP.record 真实定义记录）
+        dsPubWizOpen();
         return;
       }
       if (act === "fn-try") { // 任务 8（P1-8）：fn.expr 试跑（记录/画布同入口；不依赖画布选中）
@@ -9936,6 +9950,331 @@
     }
   }
 
+  /* ---------- v3-7 任务 5（P5/H13）发布向导：六步状态机 DS_PUBWIZ（记录模式入口） ----------
+     doc D:189-197：① 版本号 → ② 迁移检查 → ③ 门禁（四门逐项：校验/测试/生成
+     一致性/删除检验——POST /{id}/gate-check dry-run；任一 block 红色阻断不可下
+     一步，doc D:194 逐项定位）→ ④ 回滚点（GET /{id}/releases 清单；POST /{id}/
+     rollback 回滚＋自动重新生成）→ ⑤ 发布说明（releaseMeta.note 草稿）→
+     ⑥ 确认发布（POST /{id}/publish {releaseMeta:{note}}）→ 成功页三件：
+     版本标签 v<version>／回滚点 releases/<version>.json／审计入口（切底部审计
+     页签刷新时间线）；状态机线性 ±1 不可跳步（next/prev 唯一推进面）；
+     publish 既有 GateBody 四门禁独立成立＝双保险（判据 1）。 */
+  const DS_PUBWIZ = {
+    open: false,
+    step: 0, // 0-5 六步（doc D:192-193 序；线性 ±1 不可跳步）
+    busy: false,
+    record: null, // GET /{id} 全量记录缓存（含 breaking/status——步①②数据源）
+    releases: null, // GET /{id}/releases 清单缓存（null=未拉取）
+    gate: null, // 步③门禁报告（gate-check 应答；null=未跑；.passed 全过才可下一步）
+    note: "", // 步⑤发布说明草稿（releaseMeta.note——推进前自 #ds-pubwiz-note 抢救）
+    operator: "wizard", // 管线操作者（审计留痕；与 inspector/workbench 域可区分）
+    published: null, // 步⑥成功页数据（{version}——null=未发布；发布后「下一步→完成」收口）
+  };
+
+  function dsPubWizMsg(text) {
+    dsStatusText("ds-pubwiz-msg", text);
+  }
+
+  // 推进/重渲前抢救发布说明输入（textarea 销毁前——步⑤→⑥/回退不丢草稿）
+  function dsPubWizNoteHarvest() {
+    const noteEl = document.getElementById("ds-pubwiz-note");
+    if (noteEl) DS_PUBWIZ.note = String(noteEl.value || "");
+  }
+
+  // 向导打开（记录横幅「发布向导」入口）：重置状态机 → 拉全量记录＋回滚点清单
+  // （GET /{id} / GET /{id}/releases 只读）→ 步①；无记录（非记录模式）明确提示
+  async function dsPubWizOpen() {
+    const rec = DS_INSP.record;
+    if (!rec || !rec.id) {
+      designMsg("发布向导需先打开定义记录（记录模式：检查器 GET /api/definitions/{id}）");
+      return;
+    }
+    DS_PUBWIZ.open = true;
+    DS_PUBWIZ.step = 0;
+    DS_PUBWIZ.busy = false;
+    DS_PUBWIZ.record = null;
+    DS_PUBWIZ.releases = null;
+    DS_PUBWIZ.gate = null;
+    DS_PUBWIZ.note = "";
+    DS_PUBWIZ.published = null;
+    const box = document.getElementById("ds-pub-wizard");
+    if (box) box.classList.remove("hidden");
+    dsPubWizRender();
+    try {
+      DS_PUBWIZ.record = await getJSON("/api/definitions/" + encodeURIComponent(rec.id));
+      DS_PUBWIZ.releases = await getJSON("/api/definitions/" + encodeURIComponent(rec.id) + "/releases");
+    } catch (err) {
+      dsPubWizMsg("记录/回滚点读取失败：" + String((err && err.message) || err));
+    }
+    dsPubWizRender();
+  }
+
+  function dsPubWizClose() {
+    DS_PUBWIZ.open = false;
+    const box = document.getElementById("ds-pub-wizard");
+    if (box) box.classList.add("hidden");
+  }
+
+  // 状态机推进唯一面：线性 ±1（|目标-当前|=1——跳步拒绝）＋门禁步全过才可向前
+  // （gate.passed≠true 时 next 不可用——红色阻断不放行，doc D:194）；进步③自动
+  // 首跑 gate-check（未跑过时）
+  function dsPubWizGoto(step) {
+    dsPubWizNoteHarvest();
+    const target = num(step, -1);
+    if (Math.abs(target - DS_PUBWIZ.step) !== 1) return; // 线性 ±1：不可跳步
+    if (target > DS_PUBWIZ.step && DS_PUBWIZ.step === 2 &&
+        (!DS_PUBWIZ.gate || !DS_PUBWIZ.gate.passed)) return; // 门禁未过不可下一步
+    if (target < DS_PUBWIZ.step) DS_PUBWIZ.published = null; // 回退清成功页（重走须重新发布）
+    DS_PUBWIZ.step = target;
+    dsPubWizRender();
+    if (DS_PUBWIZ.step === 2 && !DS_PUBWIZ.gate && !DS_PUBWIZ.busy) dsPubWizGateCheck();
+  }
+
+  // 步③门禁：POST /{id}/gate-check（四门逐项 dry-run——只读零写零审计预检；
+  // 与 publish 既有 GateBody 四门禁独立成立＝双保险，判据 1）
+  async function dsPubWizGateCheck() {
+    const rec = DS_PUBWIZ.record || DS_INSP.record;
+    if (!rec || !rec.id) return;
+    if (DS_PUBWIZ.busy) return;
+    DS_PUBWIZ.busy = true;
+    dsPubWizMsg("门禁预检中…（四门 dry-run：校验/测试/生成一致性/删除检验）");
+    try {
+      const gate = await postJSON(
+        "/api/definitions/" + encodeURIComponent(rec.id) + "/gate-check",
+        { operator: DS_PUBWIZ.operator }
+      );
+      DS_PUBWIZ.gate = gate;
+      dsPubWizMsg(gate.passed
+        ? "四门全过：可下一步"
+        : "门禁未过（红色阻断）：逐项定位见下——不可下一步");
+    } catch (err) {
+      dsPubWizMsg("门禁预检失败：" + String((err && err.message) || err));
+    } finally {
+      DS_PUBWIZ.busy = false;
+      dsPubWizRender();
+    }
+  }
+
+  // 步④回滚：POST /{id}/rollback {version}（后端成功即自动 regenerate——应答
+  // regenerate.ok；失败如实回显）；完成即刷新全量记录＋清单＋记录模式横幅
+  async function dsPubWizRollback(version) {
+    const rec = DS_PUBWIZ.record || DS_INSP.record;
+    if (!rec || !rec.id) return;
+    const ver = String(version || "");
+    if (!ver) return;
+    if (!window.confirm("回滚到 v" + ver + "？（定义回退并自动重新生成——审计 rollback＋regenerate 两条；状态回 Generated 须重新测试后才可再发布）")) return;
+    if (DS_PUBWIZ.busy) return;
+    DS_PUBWIZ.busy = true;
+    dsPubWizMsg("回滚中…");
+    try {
+      const res = await postJSON(
+        "/api/definitions/" + encodeURIComponent(rec.id) + "/rollback",
+        { version: ver, operator: DS_PUBWIZ.operator }
+      );
+      const regen = (res && res.regenerate) || {};
+      if (!regen.ok) throw new Error("自动重新生成失败：" + String(regen.error || "—"));
+      DS_PUBWIZ.gate = null; // 回滚后门禁报告失效（须重跑——测试门必 block 到重测）
+      await dsPubWizRefreshData();
+      dsPubWizMsg("已回滚到 v" + ver + "（自动重新生成完成）——回步③重跑门禁预检");
+    } catch (err) {
+      dsPubWizMsg("回滚失败：" + String((err && err.message) || err));
+    } finally {
+      DS_PUBWIZ.busy = false;
+      dsPubWizRender();
+    }
+  }
+
+  // 步⑥发布：POST /{id}/publish {releaseMeta:{note}}（既有 GateBody 四门禁独立
+  // 拦截＝双保险；成功 → 成功页：版本标签/回滚点 releases/<version>.json/审计入口）
+  async function dsPubWizPublish() {
+    const rec = DS_PUBWIZ.record || DS_INSP.record;
+    if (!rec || !rec.id) return;
+    dsPubWizNoteHarvest();
+    if (DS_PUBWIZ.busy) return;
+    DS_PUBWIZ.busy = true;
+    dsPubWizMsg("发布中…（既有 GateBody 四门禁独立校验）");
+    try {
+      const res = await postJSON(
+        "/api/definitions/" + encodeURIComponent(rec.id) + "/publish",
+        {
+          operator: DS_PUBWIZ.operator,
+          releaseMeta: { note: String(DS_PUBWIZ.note || "").trim() },
+        }
+      );
+      const version = String((res && res.version) || (rec.version || ""));
+      DS_PUBWIZ.published = { version: version };
+      await dsPubWizRefreshData();
+      dsPubWizMsg("已发布 v" + version + "（回滚点 releases/" + version + ".json）");
+    } catch (err) {
+      dsPubWizMsg("发布失败：" + String((err && err.message) || err));
+    } finally {
+      DS_PUBWIZ.busy = false;
+      dsPubWizRender();
+    }
+  }
+
+  // 发布/回滚后同步：全量记录＋回滚点清单＋记录模式横幅（dsInspOpenRecord
+  // keepTab 重同步口径——横幅 status/rev 与向导一致）
+  async function dsPubWizRefreshData() {
+    const rec = DS_PUBWIZ.record || DS_INSP.record;
+    if (!rec || !rec.id) return;
+    DS_PUBWIZ.record = await getJSON("/api/definitions/" + encodeURIComponent(rec.id));
+    DS_PUBWIZ.releases = await getJSON(
+      "/api/definitions/" + encodeURIComponent(rec.id) + "/releases");
+    await dsInspOpenRecord(rec.id, true);
+  }
+
+  // 成功页审计入口：关向导＋切底部审计页签刷新时间线（dsBottomSetTab 是 toggle
+  // 语义——已激活时不重复切换防收起，直接重拉）
+  function dsPubWizAuditOpen() {
+    dsPubWizClose();
+    if (DS_BOTTOM.tab !== "audit") dsBottomSetTab("audit");
+    else dsBottomAuditRun();
+    designMsg("审计时间线已刷新（发布留痕：publish/definition.changed）");
+  }
+
+  // 步骤条＋步骤体＋foot 按钮态重渲（门禁未过 next 禁用＝红色阻断不可推进）
+  function dsPubWizRender() {
+    const box = document.getElementById("ds-pub-wizard");
+    if (!box || !DS_PUBWIZ.open) return;
+    const rec = DS_PUBWIZ.record || DS_INSP.record || { id: "", status: "", version: "" };
+    box.querySelectorAll("[data-ds-pubwiz-step]").forEach(function (node) {
+      node.classList.toggle("on", num(node.dataset.dsPubwizStep, -1) === DS_PUBWIZ.step);
+    });
+    const body = document.getElementById("ds-pubwiz-body");
+    if (body) body.innerHTML = dsPubWizBodyHtml(rec);
+    const prevBtn = box.querySelector('[data-ds-pubwiz-act="prev"]');
+    const nextBtn = box.querySelector('[data-ds-pubwiz-act="next"]');
+    if (prevBtn) prevBtn.disabled = DS_PUBWIZ.step === 0 || DS_PUBWIZ.busy;
+    if (nextBtn) { // 步⑥「下一步→完成」：发布成功前禁用（须先「确认发布」）
+      nextBtn.textContent = DS_PUBWIZ.step === 5 ? "完成" : "下一步";
+      if (DS_PUBWIZ.step === 5) nextBtn.disabled = !DS_PUBWIZ.published;
+      else if (DS_PUBWIZ.step === 2) nextBtn.disabled = !DS_PUBWIZ.gate || !DS_PUBWIZ.gate.passed || DS_PUBWIZ.busy; // 门禁未过红色阻断（判据 4）
+      else nextBtn.disabled = DS_PUBWIZ.busy;
+    }
+  }
+
+  function dsPubWizBodyHtml(rec) {
+    if (DS_PUBWIZ.step === 0) return dsPubWizStepVersionHtml(rec);
+    if (DS_PUBWIZ.step === 1) return dsPubWizStepMigrationHtml(rec);
+    if (DS_PUBWIZ.step === 2) return dsPubWizStepGateHtml(rec);
+    if (DS_PUBWIZ.step === 3) return dsPubWizStepRollbackHtml(rec);
+    if (DS_PUBWIZ.step === 4) return dsPubWizStepNoteHtml(rec);
+    return dsPubWizStepConfirmHtml(rec);
+  }
+
+  // 步① 版本号：record.version 语义化确认（^\d+\.\d+\.\d+$）＋已发布同版本 409 预警
+  function dsPubWizStepVersionHtml(rec) {
+    const version = String(rec.version || "");
+    const semverOk = /^\d+\.\d+\.\d+$/.test(version);
+    const releases = Array.isArray(DS_PUBWIZ.releases) ? DS_PUBWIZ.releases : [];
+    let html = '<div class="ds-pubwiz-row"><b>定义</b> ' + esc(rec.id || "") + "</div>" +
+      '<div class="ds-pubwiz-row"><b>当前版本</b> <em class="ds-insp-badge">v' + esc(version) +
+      '</em> <em class="ds-insp-badge">' + esc(rec.status || "") + "</em></div>";
+    if (!semverOk) {
+      html += '<div class="ds-pubwiz-blocked">版本号非语义化（^\d+\.\d+\.\d+$）：v' +
+        esc(version) + "（发布将 400 拒绝——先在「身份页」修正 version）</div>";
+    } else if (releases.indexOf(version) >= 0) {
+      html += '<div class="ds-pubwiz-blocked">v' + esc(version) +
+        " 已发布过（同版本再发布将 409 冲突）：先提升版本号（patch→minor→major）</div>";
+    } else {
+      html += '<div class="ds-bottom-note">版本号 v' + esc(version) +
+        " 语义化合法且未发布过——可下一步。</div>";
+    }
+    return html;
+  }
+
+  // 步② 迁移检查：破坏性变更清单（record.breaking）＋迁移脚本建议（风险如实
+  // 展示不锁步——破坏性变更应先经「迁移向导」写 write_migration 留痕）
+  function dsPubWizStepMigrationHtml(rec) {
+    const breaking = (rec && Array.isArray(rec.breaking)) ? rec.breaking : [];
+    let html = '<div class="ds-pubwiz-row"><b>破坏性变更</b> ' + String(breaking.length) + " 项</div>";
+    if (breaking.length) {
+      html += breaking.slice(0, 5).map(function (item) {
+        return '<div class="ds-pubwiz-blocked">⚠ ' + esc(String(item || "")) + "</div>";
+      }).join("");
+      html += '<div class="ds-bottom-note">破坏性变更非空：建议先经「迁移向导」写迁移脚本（write_migration 管线留痕）再发布。</div>';
+    } else {
+      html += '<div class="ds-bottom-note">零破坏性变更（对比已发布基线）——迁移检查通过。</div>';
+    }
+    return html;
+  }
+
+  // 步③ 门禁：四门逐项（校验/测试/生成一致性/删除检验）——pass 绿 ds-pubwiz-pass
+  // ／block 红色阻断 ds-pubwiz-blocked＋原因＋定位（doc D:194 逐项定位）
+  function dsPubWizStepGateHtml(rec) {
+    const gate = DS_PUBWIZ.gate;
+    let html = '<div class="ds-pubwiz-row"><b>四门预检</b>（dry-run 只读零审计）' +
+      (gate ? (gate.passed
+        ? '<em class="ds-insp-badge">全过</em>'
+        : '<em class="ds-insp-badge">未过</em>') : "") + "</div>";
+    if (!gate) {
+      return html + '<div class="ds-bottom-note">门禁预检未跑——点「重跑预检」。</div>' +
+        '<button type="button" data-ds-pubwiz-act="gate">重跑预检</button>';
+    }
+    html += (Array.isArray(gate.gates) ? gate.gates : []).map(function (item) {
+      const passed = !!item.passed;
+      const loc = String(item.location || "");
+      return '<div class="' + (passed ? "ds-pubwiz-pass" : "ds-pubwiz-blocked") + '">' +
+        (passed ? "✔" : "✖") + " " + esc(String(item.label || item.gate || "")) + "：" +
+        esc(String(item.reason || "")) +
+        (loc ? "（定位：<code>" + esc(loc) + "</code>）" : "") + "</div>";
+    }).join("");
+    if (!gate.passed) {
+      html += '<div class="ds-pubwiz-blocked">门禁未过：红色阻断，逐项定位如上——不可下一步（doc D:194；publish 既有 GateBody 四门禁独立拦截＝双保险）。</div>';
+    }
+    return html + '<button type="button" data-ds-pubwiz-act="gate">重跑预检</button>';
+  }
+
+  // 步④ 回滚点：GET /{id}/releases 清单（新→旧；每行 releases/<version>.json＋
+  // 「回滚」→ POST /{id}/rollback 成功自动重新生成）
+  function dsPubWizStepRollbackHtml(rec) {
+    const releases = DS_PUBWIZ.releases;
+    if (releases === null) return '<div class="ds-bottom-note">回滚点清单读取中…</div>';
+    if (!releases.length) {
+      return '<div class="ds-bottom-note">暂无已发布版本（releases/ 空）——首次发布后此步可回滚。</div>';
+    }
+    return '<div class="ds-pubwiz-row"><b>回滚点</b> ' + String(releases.length) + " 个（新→旧）</div>" +
+      releases.map(function (version) {
+        return '<div class="ds-pubwiz-row"><em class="ds-insp-badge">v' + esc(version) +
+          '</em> <code>releases/' + esc(version) + '.json</code>' +
+          '<button type="button" data-ds-pubwiz-ver="' + esc(version) + '">回滚</button></div>';
+      }).join("") +
+      '<div class="ds-bottom-note">回滚＝定义回退到该版本并自动重新生成（审计 rollback＋regenerate 两条）；状态回 Generated 须重新测试后才可再发布。</div>';
+  }
+
+  // 步⑤ 发布说明：releaseMeta.note 草稿（textarea——推进前抢救不丢；随
+  // releaseMeta 落 releases/<version>.json）
+  function dsPubWizStepNoteHtml(rec) {
+    return '<div class="ds-pubwiz-row"><b>发布说明</b>（releaseMeta.note，可空）</div>' +
+      '<textarea id="ds-pubwiz-note" rows="3">' + esc(String(DS_PUBWIZ.note || "")) + "</textarea>" +
+      '<div class="ds-bottom-note">操作者（审计留痕）：<code>' + esc(DS_PUBWIZ.operator) +
+      "</code>；说明随 releaseMeta 落 releases/&lt;version&gt;.json。</div>";
+  }
+
+  // 步⑥ 确认发布：汇总（定义/版本/说明）→「确认发布」POST /{id}/publish；成功页
+  // 三件：版本标签 v<version>／回滚点 releases/<version>.json／审计入口
+  function dsPubWizStepConfirmHtml(rec) {
+    if (DS_PUBWIZ.published) { // 成功页（doc D:196：版本标签/回滚点/审计入口）
+      const pub = DS_PUBWIZ.published;
+      return '<div class="ds-pubwiz-pass">✔ 已发布</div>' +
+        '<div class="ds-pubwiz-row"><b>版本标签</b> <em class="ds-insp-badge">v' + esc(pub.version) + "</em></div>" +
+        '<div class="ds-pubwiz-row"><b>回滚点</b> <code>releases/' + esc(pub.version) + '.json</code></div>' +
+        '<button type="button" data-ds-pubwiz-act="audit">查看审计（发布留痕）</button>' +
+        '<div class="ds-bottom-note">「完成」关闭向导；记录模式横幅已同步（status=Published）。</div>';
+    }
+    if (!(DS_PUBWIZ.gate && DS_PUBWIZ.gate.passed)) {
+      return '<div class="ds-pubwiz-blocked">门禁未过（回步③重跑预检）——不可发布。</div>';
+    }
+    return '<div class="ds-pubwiz-row"><b>定义</b> ' + esc(rec.id || "") + "</div>" +
+      '<div class="ds-pubwiz-row"><b>版本</b> <em class="ds-insp-badge">v' +
+      esc(String(rec.version || "")) + '</em>（<em class="ds-insp-badge">' + esc(rec.status || "") + "</em>）</div>" +
+      '<div class="ds-pubwiz-row"><b>发布说明</b> ' +
+      esc(String(DS_PUBWIZ.note || "").trim() || "—") + "</div>" +
+      '<button type="button" data-ds-pubwiz-act="publish">确认发布</button>' +
+      '<div class="ds-bottom-note">发布走既有 GateBody 四门禁（Tested-only／semver／生成一致性／测试）＝双保险；成功即落 releases/&lt;version&gt;.json＋审计留痕。</div>';
+  }
+
   /* ---------- v6.0 H11 生成面板：确定性产物对话框（同一定义同哈希；双目标） ---------- */
 
   const DS_GEN = { open: false, busy: false, artifact: null, bad: "" };
@@ -11193,6 +11532,39 @@
       event.stopPropagation();
       dsPubClose();
     });
+    const pubwizBox = document.getElementById("ds-pub-wizard");
+    if (pubwizBox) { // v3-7 任务 5（P5/H13）：发布向导（六步；关闭/上一步/下一步/门禁重跑/发布/审计/回滚行）
+      pubwizBox.addEventListener("click", function (event) {
+        if (event.target.closest("[data-ds-pubwiz-close]")) {
+          dsPubWizClose();
+          return;
+        }
+        const verBtn = event.target.closest("[data-ds-pubwiz-ver]");
+        if (verBtn) {
+          dsPubWizRollback(String(verBtn.dataset.dsPubwizVer || ""));
+          return;
+        }
+        const act = event.target.closest("[data-ds-pubwiz-act]");
+        if (!act) return;
+        const mode = String(act.dataset.dsPubwizAct || "");
+        if (mode === "prev") dsPubWizGoto(DS_PUBWIZ.step - 1);
+        else if (mode === "next") {
+          if (DS_PUBWIZ.step === 5) { // 步⑥「下一步→完成」：发布成功后收口（成功前禁用）
+            if (DS_PUBWIZ.published) dsPubWizClose();
+            return;
+          }
+          dsPubWizGoto(DS_PUBWIZ.step + 1);
+        } else if (mode === "gate") dsPubWizGateCheck();
+        else if (mode === "publish") dsPubWizPublish();
+        else if (mode === "audit") dsPubWizAuditOpen();
+      });
+      pubwizBox.addEventListener("keydown", function (event) { // textarea 聚焦路径 Esc 关向导
+        if (event.key !== "Escape") return;
+        event.preventDefault();
+        event.stopPropagation();
+        dsPubWizClose();
+      });
+    }
     if (genBox) { // v6.0 H11：生成对话框（关闭/生成/下载＋容器 Esc）
       genBox.addEventListener("click", function (event) {
         if (event.target.closest("[data-ds-gen-close]")) {

@@ -400,6 +400,37 @@ class RegistryBody(Body):
             response["error_kind"] = "error"
         return response
 
+    def _rollback(self, payload, operator):
+        """v3-7 任务 5（P5/H13）定义回滚（doc D:196-196 选目标版本→回滚）。
+
+        载荷 {id, version}：DefinitionStore.rollback_definition（发布层快照
+        releases/<version>.json 回退——定义/版本回退、归 Generated、产物待
+        regenerate 重锁）。落盘经 definitions/ 唯一写者；本 Cmd 即审计
+        kind=rollback 一行（判据 3 恰两条之一；REST 层成功即自动接续
+        regenerate）。
+        """
+        return self._attempt(
+            "rollback", payload.get("id"),
+            lambda: self.store.rollback_definition(
+                str(payload.get("id") or ""), str(payload.get("version") or ""),
+                operator=operator),
+        )
+
+    def _regenerate(self, payload, operator):
+        """v3-7 任务 5（P5/H13）回滚末尾自动重新生成（doc D:197）。
+
+        载荷 {id, targets?}：DefinitionStore.generate_artifacts（既有生成
+        管线——逐目标确定性摘要重锁 artifacts，产物哈希更新＝判据 3 断言）。
+        回滚后 status=Generated（generate 守卫允许），本 Cmd 即审计
+        kind=regenerate 一行（与 rollback 恰两条，判据 3）。
+        """
+        return self._attempt(
+            "regenerate", payload.get("id"),
+            lambda: self.store.generate_artifacts(
+                str(payload.get("id") or ""), payload.get("targets"),
+                operator=operator),
+        )
+
     _HANDLERS = {
         "create_definition": _create,
         "patch_definition": _update,
@@ -418,6 +449,10 @@ class RegistryBody(Body):
         "review": _review,
         # 任务 20（P2-21 删除检验）：真删真恢复无回归门（doc C §5.1:201）。
         "deletion_check": _deletion_check,
+        # 任务 5（v3-7 P5/H13 发布向导）：定义回滚＋自动重新生成（doc
+        # D:196-197；审计恰 rollback＋regenerate 两条留痕，判据 3）。
+        "rollback": _rollback,
+        "regenerate": _regenerate,
     }
 
     # ---- 结果/拒绝封装（拒绝留痕进审计流，任务 4.3） ----
