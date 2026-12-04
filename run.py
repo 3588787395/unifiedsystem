@@ -14,6 +14,7 @@ import sys
 import threading
 import time
 from collections import deque
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
@@ -400,6 +401,37 @@ _LIFECYCLE_STATUS = {
     "validation": 400,
     "error": 400,
 }
+
+
+def _audit_ts(value):
+    """v3-7 任务 6（P6/H15）审计时间过滤参数归一（doc D:202 按时间筛选）。
+
+    口径（docstring 契约）：unix 秒（int/float/数字字符串）或 ISO 8601
+    （datetime.fromisoformat，Z 后缀兼容；naive 视为 UTC——审计行 recordedAt
+    为 time.time() unix 秒，比较在 unix 秒域）。None/空串 → None（不过滤）；
+    非法值 ValueError（REST 层 400 validation）。
+    """
+    if value is None:
+        return None
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return float(value)
+    text = str(value).strip()
+    if not text:
+        return None
+    try:
+        return float(text)
+    except ValueError:
+        pass
+    iso = text[:-1] + "+00:00" if text.endswith("Z") else text
+    try:
+        parsed = datetime.fromisoformat(iso)
+    except ValueError as exc:
+        raise ValueError(
+            "时间参数须是 unix 秒或 ISO 8601：%r" % (value,)
+        ) from exc
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.timestamp()
 
 MIME = {
     ".html": "text/html; charset=utf-8",
@@ -2113,6 +2145,182 @@ class System:
             "count": int(self.audit_body.line_count() or 0),
             "limit": limit,
             "records": self.audit_body.recent(limit=limit),
+        }
+
+    # ---- v3-7 任务 6（P6/H15）审计时间线六参流式过滤（doc D:199-204） ----
+
+    _AUDIT_AI_PREFIX = "ai_"  # AI 来源口径：operator 以 ai_ 开头（既有唯一 AI 写路径 operator=ai_gateway，tests/test_ai_gateway.py:422 断言同口径）
+
+    @staticmethod
+    def _audit_row_definition(row) -> str:
+        """行关联定义 id（多源提取：event.subject → payload.id → payload.record.id）。"""
+        event = row.get("event") or {}
+        payload = event.get("payload") or {}
+        record = payload.get("record") or {}
+        return str(
+            event.get("subject") or payload.get("id") or record.get("id") or ""
+        )
+
+    @classmethod
+    def _audit_row_project(cls, row) -> dict:
+        """审计行 → 时间线条目投影（doc D:203 六要素＋D:204 三类跳转目标）。
+
+        六要素键恒在（who/when/what/why/test/publish——缺失显式空标记 null，
+        不省略行，判据 3）；jump 三类目标存在时非空、无关联载荷如实 null
+        （判据 4）。只摘不改行、零写。
+        """
+        event = row.get("event") or {}
+        payload = event.get("payload") or {}
+        record = payload.get("record") or {}
+        operator = str(row.get("operator") or "")
+        try:
+            when = float(row.get("recordedAt") or 0.0)
+        except (TypeError, ValueError):
+            when = 0.0
+        test_results = record.get("testResults")
+        publish = record.get("publish")
+        release_meta = payload.get("releaseMeta") or {}
+        why = str(
+            release_meta.get("note") or payload.get("note")
+            or payload.get("reason") or ""
+        ) or None
+        if not why:  # 发布镜像行（gate.result）「为什么」＝发布说明（record.publish.releaseMeta）
+            pub_meta = (publish or {}).get("releaseMeta") or {}
+            why = str(pub_meta.get("note") or "") or None
+        artifacts = record.get("artifacts") or None
+        snapshot_id = str(
+            payload.get("snapshot") or payload.get("snapshotId") or ""
+        ) or None
+        rev = payload.get("rev")
+        if rev is None:
+            rev = record.get("rev")
+        def_id = cls._audit_row_definition(row)
+        targets = {}
+        if isinstance(artifacts, dict):
+            for name, entry in (artifacts.get("targets") or {}).items():
+                targets[str(name)] = str((entry or {}).get("path") or "")
+        return {
+            # 六要素（doc D:203：谁/何时/改了什么/为什么/测试结果/发布状态）
+            "who": operator,
+            "when": when,
+            "what": str(event.get("kind") or ""),
+            "why": why,
+            "test": (
+                {"passed": bool(test_results.get("passed"))}
+                if isinstance(test_results, dict) else None
+            ),
+            "publish": (
+                {"version": str(publish.get("version") or "")}
+                if isinstance(publish, dict) else None
+            ),
+            # 原始定位字段（行序/对象/版本关联；渲染与跳转数据源）
+            "subject": str(event.get("subject") or ""),
+            "rev": rev,
+            "ts": float(event.get("ts") or 0.0),
+            "operator_is_ai": operator.startswith(cls._AUDIT_AI_PREFIX),
+            # 三类跳转目标（doc D:204；存在时非空，判据 4）
+            "jump": {
+                "definition": ({"id": def_id, "rev": rev} if def_id else None),
+                "artifact": (
+                    {"baseDir": str(artifacts.get("baseDir") or ""),
+                     "targets": targets}
+                    if isinstance(artifacts, dict) else None
+                ),
+                "snapshot": snapshot_id,
+            },
+        }
+
+    @classmethod
+    def _audit_row_matches(cls, row, filters) -> bool:
+        """行 vs 已归一过滤条件（六维交集；未设维度恒过）。"""
+        operator = str(row.get("operator") or "")
+        try:
+            when = float(row.get("recordedAt") or 0.0)
+        except (TypeError, ValueError):
+            when = 0.0
+        event = row.get("event") or {}
+        if filters["since"] is not None and when < filters["since"]:
+            return False
+        if filters["until"] is not None and when > filters["until"]:
+            return False
+        if filters["actor"] is not None and operator != filters["actor"]:
+            return False
+        if filters["ai"] is not None and (
+            operator.startswith(cls._AUDIT_AI_PREFIX) != filters["ai"]
+        ):
+            return False
+        if filters["definition_id"] is not None and (
+            cls._audit_row_definition(row) != filters["definition_id"]
+        ):
+            return False
+        if filters["op"] is not None and (
+            str(event.get("kind") or "") != filters["op"]
+        ):
+            return False
+        return True
+
+    def audit_timeline(self, since=None, until=None, actor=None, ai=None,
+                       definition_id=None, op=None, limit=100) -> dict:
+        """v3-7 任务 6（P6/H15）审计时间线六参流式过滤（doc D:202-204）。
+
+        GET /api/audit?since=&until=&actor=&ai=&definition_id=&op=——六参全可
+        选，多维组合为交集（判据 1）；流式逐行读 artifacts/audit.jsonl
+        （self.audit_path，不整载内存；损坏/空行跳过），命中按文件序保序
+        收集（deque(maxlen=limit)——返回最近 limit 条命中，序仍为写入序，
+        判据 1「子集保序」）。
+
+        参数口径（REST 层透传字符串，本方法归一）：
+        - since/until：行时间窗（recordedAt；闭区间）。unix 秒或 ISO 8601
+          （_audit_ts 归一；非法 ValueError → REST 400）；
+        - actor：人/AI 操作者名——行 operator 精确匹配；
+        - ai：True 仅 AI 来源（operator 以 ai_ 开头——既有唯一 AI 写路径
+          operator=ai_gateway，tests/test_ai_gateway.py:422 同口径）；False
+          仅人工来源；None 不过滤（判据 2）；
+        - definition_id：统一体——行关联定义（subject → payload.id →
+          payload.record.id 多源）精确匹配；
+        - op：操作类型——行 event.kind 精确匹配。
+
+        应答 {count（命中总数）, total（文件总行数）, limit, filters（归一
+        后回显）, records（条目投影——_audit_row_project：六要素＋jump 三类
+        跳转目标）}。只读零写（audit.jsonl 唯一写者仍为 AuditBody）。
+        """
+        limit = max(1, min(int(limit or 100), 500))
+        filters = {
+            "since": _audit_ts(since),
+            "until": _audit_ts(until),
+            "actor": (str(actor).strip() or None) if actor is not None else None,
+            "ai": (bool(ai) if ai is not None else None),
+            "definition_id": (
+                str(definition_id).strip() or None
+                if definition_id is not None else None
+            ),
+            "op": (str(op).strip() or None) if op is not None else None,
+        }
+        total = 0
+        count = 0
+        hits = deque(maxlen=limit)
+        with open(self.audit_path, encoding="utf-8") as fh:
+            for line in fh:  # 流式逐行：大文件不整载内存
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    row = json.loads(line)
+                except ValueError:
+                    continue  # 损坏行跳过（只读容错，不中断时间线）
+                if not isinstance(row, dict):
+                    continue
+                total += 1
+                if not self._audit_row_matches(row, filters):
+                    continue
+                count += 1
+                hits.append(self._audit_row_project(row))
+        return {
+            "count": count,
+            "total": total,
+            "limit": limit,
+            "filters": dict(filters),
+            "records": list(hits),
         }
 
     # ---- 任务 10（P1-10 测试面板）：GET /api/test/panel 聚合（10.1 八层表） ----
@@ -4648,12 +4856,57 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             # 任务 11（P1-11 审查+diff+审计+协作）：审计时间线只读出口（doc D
             # §3.12:199；H19 底部面板审计类目数据面）。audit.jsonl 唯一写者
             # 仍为 AuditBody（bodies/audit.py）——本端点零写零读盘（体尾缓存）。
+            # v3-7 任务 6（P6/H15）：六参流式过滤（doc D:202-204）——
+            # since/until/actor/ai/definition_id/op 任一出现即走 audit_timeline
+            # （流式读 audit.jsonl，保序过滤＋六要素投影＋三类跳转目标）；
+            # 无过滤参数保持既有 audit_view 应答（向后兼容，UI 旧调用不断）。
             query = parse_qs(urlsplit(self.path).query)
             try:
                 limit = int(str((query.get("limit") or ["50"])[0]).strip())
             except ValueError:
                 limit = 50
-            self._json(200, system.audit_view(limit))
+
+            def _audit_param(name):
+                return str((query.get(name) or [""])[0]).strip()
+
+            since_s = _audit_param("since")
+            until_s = _audit_param("until")
+            actor_s = _audit_param("actor")
+            ai_s = _audit_param("ai")
+            defid_s = _audit_param("definition_id")
+            op_s = _audit_param("op")
+            if any([since_s, until_s, actor_s, ai_s, defid_s, op_s]):
+                ai_value = None
+                if ai_s:
+                    norm = ai_s.lower()
+                    if norm not in ("true", "1", "false", "0"):
+                        self._json(400, {
+                            "ok": False,
+                            "error_kind": "validation",
+                            "error": "ai 必须是 true/false（1/0 同义）",
+                        })
+                        return
+                    ai_value = norm in ("true", "1")
+                try:
+                    body = system.audit_timeline(
+                        since=since_s or None,
+                        until=until_s or None,
+                        actor=actor_s or None,
+                        ai=ai_value,
+                        definition_id=defid_s or None,
+                        op=op_s or None,
+                        limit=limit,
+                    )
+                except ValueError as exc:  # since/until 归一失败
+                    self._json(400, {
+                        "ok": False,
+                        "error_kind": "validation",
+                        "error": str(exc),
+                    })
+                    return
+                self._json(200, body)
+            else:
+                self._json(200, system.audit_view(limit))
         elif path == "/api/snapshot" and method == "GET":
             query = parse_qs(urlsplit(self.path).query)
             body_id = str((query.get("id") or [""])[0])

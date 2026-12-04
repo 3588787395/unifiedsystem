@@ -7756,6 +7756,8 @@
     safefixSeq: 0, // 任务 4（H32）：安全修复候选拉取令牌（旧响应不覆盖新请求）
     safefix: null, // 任务 4（H32）：GET /{id}/safefix 候选缓存（null=未拉取；记录模式数据源）
     safefixConfirm: null, // 任务 4（H32）：修复预览确认盒（{code, diff, patch}；null=无确认）
+    auditFilter: { since: "", until: "", actor: "", ai: false, definition_id: "", op: "" }, // v3-7 任务 6（H15）：审计五维筛选（时间窗两字段＋人＋AI 开关＋统一体＋操作类型；空＝不过滤）
+    snapTarget: "", // v3-7 任务 6（H15）：审计跳转快照目标 id（dsAuditJumpSnapshot 记；快照差异页签注记行数据源）
   };
 
   function dsBottomTabsSync() { // 页签 on 类＝DS_BOTTOM.tab（HTML 静态 on 为占位；运行时以此为准）
@@ -8678,9 +8680,12 @@
     return dsBottomSnapHeadHtml() + '<div class="ds-bottom-note">对比中：草稿（#design-json）↔ 运行系统（GET /api/design）。</div>';
   }
 
-  function dsBottomSnapHeadHtml() { // 头行（「刷新对比」）
+  function dsBottomSnapHeadHtml() { // 头行（「刷新对比」；v3-7 任务 6 H15：审计跳转目标快照 id 注记行）
     return '<div class="ds-bottom-head"><b>快照差异</b><span>草稿 ↔ 运行系统</span>' +
-      '<button type="button" class="ds-bottom-btn" data-ds-bottom-btn="snap-run">刷新对比</button></div>';
+      '<button type="button" class="ds-bottom-btn" data-ds-bottom-btn="snap-run">刷新对比</button></div>' +
+      (DS_BOTTOM.snapTarget
+        ? '<div class="ds-bottom-note">审计跳转目标快照：' + esc(DS_BOTTOM.snapTarget) + '</div>'
+        : "");
   }
 
   async function dsBottomSnapshotsRun() { // 草稿＝文本框；运行＝GET /api/design；六槽＝两次编译
@@ -9355,9 +9360,17 @@
     if (!box || DS_BOTTOM.tab !== "audit") return;
     const token = DS_BOTTOM.auditSeq = DS_BOTTOM.auditSeq + 1;
     box.innerHTML = dsBottomAuditHtml();
+    const f = DS_BOTTOM.auditFilter; // v3-7 任务 6（H15）：五维筛选参数（非空才拼——无参＝既有 audit_view 全量应答）
+    let qs = "/api/audit?limit=100";
+    if (f.since) qs += "&since=" + encodeURIComponent(f.since);
+    if (f.until) qs += "&until=" + encodeURIComponent(f.until);
+    if (f.actor) qs += "&actor=" + encodeURIComponent(f.actor);
+    if (f.ai) qs += "&ai=true";
+    if (f.definition_id) qs += "&definition_id=" + encodeURIComponent(f.definition_id);
+    if (f.op) qs += "&op=" + encodeURIComponent(f.op);
     let audit;
     try {
-      audit = await getJSON("/api/audit?limit=100");
+      audit = await getJSON(qs);
     } catch (err) {
       if (token !== DS_BOTTOM.auditSeq || !box.isConnected) return;
       box.innerHTML = '<div class="ds-bottom-head"><b>审计</b><span>审计时间线（只读）</span></div>' +
@@ -9368,22 +9381,88 @@
     box.innerHTML = dsBottomAuditSummaryHtml(audit);
   }
 
-  function dsBottomAuditSummaryHtml(audit) { // count 总行＋records 时间线（新→旧尾部 ≤limit）
+  function dsBottomAuditSummaryHtml(audit) {
+    // v3-7 任务 6（H15）：count 总行＋五维筛选栏（doc D:202 时间/人/AI/统一体/操作类型）
+    // ＋records 时间线（doc D:203 六要素：谁/何时/改了什么/为什么/测试结果/发布状态）
+    // ＋三类跳转按钮（doc D:204 定义版本/生成产物/快照——jump 目标非空才出）。
     const item = (audit && typeof audit === "object") ? audit : {};
     const records = Array.isArray(item.records) ? item.records : [];
+    const filters = (item.filters && typeof item.filters === "object") ? item.filters : null;
+    const f = DS_BOTTOM.auditFilter;
     let html = '<div class="ds-bottom-head"><b>审计</b><span>审计时间线（只读）</span>' +
-      '<button type="button" class="ds-bottom-btn" data-ds-bottom-btn="audit-run">刷新</button></div>' +
-      '<div class="ds-bottom-note">audit.jsonl 共 ' + num(item.count, 0) + " 条（AuditBody 唯一写者）；" +
-      "下方最近 " + records.length + " 条（GET /api/audit）：</div>";
+      '<button type="button" class="ds-bottom-btn" data-ds-bottom-btn="audit-run">刷新</button></div>';
+    html += '<div class="ds-bottom-note ds-audit-filter">' +
+      '时间窗 <input type="text" class="ds-bottom-input" data-ds-audit-filter="since" placeholder="起始 unix 秒/ISO" value="' + esc(f.since) + '">～' +
+      '<input type="text" class="ds-bottom-input" data-ds-audit-filter="until" placeholder="截止" value="' + esc(f.until) + '">' +
+      ' 人 <input type="text" class="ds-bottom-input" data-ds-audit-filter="actor" placeholder="操作者" value="' + esc(f.actor) + '">' +
+      ' <label><input type="checkbox" data-ds-audit-filter="ai"' + (f.ai ? " checked" : "") + '>仅 AI</label>' +
+      ' 统一体 <input type="text" class="ds-bottom-input" data-ds-audit-filter="definition_id" placeholder="如 strategies.alpha" value="' + esc(f.definition_id) + '">' +
+      ' 操作 <input type="text" class="ds-bottom-input" data-ds-audit-filter="op" placeholder="如 publish" value="' + esc(f.op) + '">' +
+      ' <button type="button" class="ds-bottom-btn" data-ds-bottom-btn="audit-filter-apply">筛选</button>' +
+      ' <button type="button" class="ds-bottom-btn" data-ds-bottom-btn="audit-filter-clear">清除</button></div>';
+    if (filters) { // 过滤应答（六参流式路径）：命中 X / 共 Y 行
+      html += '<div class="ds-bottom-note">命中 ' + num(item.count, 0) + " / 共 " + num(item.total, 0) +
+        " 行（GET /api/audit 流式过滤；下方最近 " + records.length + " 条按写入序）：</div>";
+    } else {
+      html += '<div class="ds-bottom-note">audit.jsonl 共 ' + num(item.count, 0) + " 条（AuditBody 唯一写者）；" +
+        "下方最近 " + records.length + " 条（GET /api/audit）：</div>";
+    }
     if (!records.length) html += '<div class="ds-bottom-note">（尚无审计记录）</div>';
-    records.slice().reverse().forEach(function (rec) {
+    records.slice().reverse().forEach(function (rec) { // 新→旧展示（应答序仍写入序）
       const entry = (rec && typeof rec === "object") ? rec : {};
-      html += '<div class="ds-audit-row"><i>' + esc(dsBottomAuditTime(entry.ts)) + "</i>" +
-        "<b>" + esc(String(entry.kind || "")) + "</b>" +
+      const jump = (entry.jump && typeof entry.jump === "object") ? entry.jump : {};
+      html += '<div class="ds-audit-row"><i>' + esc(dsBottomAuditTime(entry.when || entry.ts)) + "</i>" +
+        "<b>" + esc(String(entry.what || entry.kind || "")) + "</b>" +
         "<span>" + esc(String(entry.subject || "")) + "</span>" +
-        "<span>操作者 " + esc(String(entry.operator || "—")) + "</span></div>";
+        "<span>谁 " + esc(String(entry.who || entry.operator || "—")) + "</span>" +
+        "<span>为什么 " + esc(String(entry.why || "—")) + "</span>" +
+        "<span>测试结果 " + esc((entry.test && typeof entry.test === "object")
+          ? (entry.test.passed ? "通过" : "未过") : "—") + "</span>" +
+        "<span>发布状态 " + esc((entry.publish && typeof entry.publish === "object")
+          ? String(entry.publish.version || "—") : "—") + "</span>";
+      const defId = ((jump.definition && typeof jump.definition === "object")
+        ? String(jump.definition.id || "") : "");
+      if (defId) html += '<button type="button" class="ds-bottom-btn" data-ds-audit-jump="definition" data-ds-def-id="' + esc(defId) + '">定义版本</button>';
+      if (defId) html += '<button type="button" class="ds-bottom-btn" data-ds-audit-jump="artifact" data-ds-def-id="' + esc(defId) + '">生成产物</button>';
+      if (jump.snapshot) html += '<button type="button" class="ds-bottom-btn" data-ds-audit-jump="snapshot" data-ds-snap="' + esc(String(jump.snapshot)) + '">快照</button>';
+      html += "</div>";
     });
     return html;
+  }
+
+  function dsAuditFilterHarvest() { // 渲染销毁前抢救筛选栏控件值（v3-7 任务 6 H15；重渲染后回填）
+    ["since", "until", "actor", "definition_id", "op"].forEach(function (key) {
+      const el = document.querySelector('#ds-bottom-body [data-ds-audit-filter="' + key + '"]');
+      if (el) DS_BOTTOM.auditFilter[key] = String(el.value || "").trim();
+    });
+    const aiEl = document.querySelector('#ds-bottom-body [data-ds-audit-filter="ai"]');
+    if (aiEl) DS_BOTTOM.auditFilter.ai = !!aiEl.checked;
+  }
+
+  function dsAuditFilterApply() { dsAuditFilterHarvest(); dsBottomAuditRun(); }
+
+  function dsAuditFilterClear() {
+    DS_BOTTOM.auditFilter = { since: "", until: "", actor: "", ai: false, definition_id: "", op: "" };
+    dsBottomAuditRun();
+  }
+
+  // 三类跳转（doc D:204 可跳转到对应定义版本/生成产物/快照——目标存在才出按钮）
+  function dsAuditJumpDefinition(defId) { // 定义版本 → 检查器记录模式版本页（identity：version/rev）
+    if (!defId) return;
+    dsInspOpenRecord(defId);
+  }
+
+  function dsAuditJumpArtifact(defId) { // 生成产物 → 生成产物页签（生成预览；预设定义选择器）
+    if (!defId) return;
+    DS_BOTTOM.artifactsDef = defId;
+    if (DS_BOTTOM.tab !== "artifacts") dsBottomSetTab("artifacts");
+    else dsBottomArtifactsRun();
+  }
+
+  function dsAuditJumpSnapshot(snapId) { // 快照 → 快照差异页签（目标 id 记会话供页签注记）
+    DS_BOTTOM.snapTarget = String(snapId || "");
+    if (DS_BOTTOM.tab !== "snapshots") dsBottomSetTab("snapshots");
+    else dsBottomSnapshotsRun();
   }
 
   /* ----- 协作页签：任务/变更集/锁定＋审查留痕（H19:308「协作」→ H33 扩三节；GET /api/collab/state 镜像） ----- */
@@ -11664,6 +11743,14 @@
     const body = document.getElementById("ds-bottom-body");
     if (body) {
       body.addEventListener("click", function (event) {
+        const auditJump = event.target.closest("[data-ds-audit-jump]");
+        if (auditJump) { // v3-7 任务 6（H15）：审计条目三类跳转（doc D:204 定义版本/生成产物/快照）
+          const jact = String(auditJump.dataset.dsAuditJump);
+          if (jact === "definition") dsAuditJumpDefinition(String(auditJump.dataset.dsDefId || ""));
+          else if (jact === "artifact") dsAuditJumpArtifact(String(auditJump.dataset.dsDefId || ""));
+          else if (jact === "snapshot") dsAuditJumpSnapshot(String(auditJump.dataset.dsSnap || ""));
+          return;
+        }
         const issueRow = event.target.closest("[data-ds-issue-body]");
         if (issueRow) {
           dsFocusBody(String(issueRow.dataset.dsIssueBody)); // 问题行点击 → 画布定位
@@ -11709,6 +11796,8 @@
         else if (act === "defdiff-run") dsBottomDefdiffRun(); // 任务 11（P1-11 H19）：定义diff页「刷新」
         else if (act === "artifacts-run") dsBottomArtifactsRun(); // 任务 11（P1-11 H19）：生成产物页「刷新」
         else if (act === "audit-run") dsBottomAuditRun(); // 任务 11（P1-11 H19）：审计页「刷新」
+        else if (act === "audit-filter-apply") dsAuditFilterApply(); // v3-7 任务 6（H15）：五维筛选（先抢救控件值再拉取）
+        else if (act === "audit-filter-clear") dsAuditFilterClear(); // v3-7 任务 6（H15）：清除筛选（重置五维后全量拉取）
         else if (act === "collab-run") dsBottomCollabRun(); // 任务 11（P1-11 H19）：协作页「刷新」
         else if (act === "safefix-preview") dsSafefixPreview(String(btn.dataset.dsKey || "")); // v3-7 任务 4（H32）：修复预览（纯算 diff 零落盘）
         else if (act === "safefix-apply") dsSafefixApply(String(btn.dataset.dsKey || "")); // H32：应用修复（PATCH 管线＋乐观锁＋审计）
