@@ -1,6 +1,10 @@
 # -*- coding: utf-8 -*-
 """任务 5（P0-1 平台即统一体）：设计器六体——平台自身也长在统一体树上。
 
+任务 9（P9/H25 doc A §4 树 :172-175）追加设计面四视图体（timer_view/
+snapshot_diff_view/refactor_log_view/console_view）——§4 树六枚视图类统一体
+（:171-175）凑齐；四体卡片同构（:236 逐字）、手工装配面体不进平台注册表。
+
 六体契约（doc A §3:95-146；doc C §9:338-349；tasks.md 5.1）：
 
   体 id          角色            订阅                产出
@@ -11,6 +15,14 @@
   compiler       编译角色        bus                 compile.result/execution.plan
   renderer       视图角色（物化） bus                 render.snapshot
   problem_view   视图角色        bus                 —（末梢，无产出）
+
+四视图体契约（任务 9；doc A §4:172-175——同订阅总线、卡片同构 :236）：
+
+  体 id               角色      源事件            产出
+  timer_view          视图角色  model.changed     view.timer（草稿定时注册物化）
+  snapshot_diff_view  视图角色  model.changed     view.snapshot（草稿逐版差异）
+  refactor_log_view   视图角色  model.changed     view.refactor（待入账重构镜像）
+  console_view        视图角色  console.eval      view.console（求值历史 ≤12）
 
 流命名（任务 5 声明）：单一内部流 ``sys.designer.bus``（常量
 ``DESIGNER_BUS_STREAM``）——请求与产物同流（生命周期 sys.lifecycle 先例：
@@ -948,3 +960,314 @@ class ProblemViewBody(Body):
             new_state["issues"] = len(issues)
             new_state["last"] = copy.deepcopy(payload)
         return new_state, []
+
+
+# ---------------- 任务 9（P9/H25 doc A §4 树 :172-175）：设计面四视图体 ----------------
+# §4 树六枚视图类统一体（:171-175）——problem_view＋四视图体（本段）＋renderer
+# （物化）。四体与 problem_view 同范式（单一订阅设计器总线、卡片同构：角色
+# 「视图角色」＋state 摘要，doc A:236 逐字），只是角色描述和 state 摘要不同；
+# 各体订阅设计器既有内部流、产视图事件（view.timer/snapshot/refactor/console
+# ——DESIGNER_KINDS 收录，回投总线后无人消费、同轮排空静止），UI 对应页签改
+# 消费体输出（GET /api/designer/view/<id> 只读路由）。手工装配面体（run.py
+# _designer_bodies），不进平台注册表——TYPE_FACTORIES/九体口径不动。
+
+
+# 控制台历史上限（任务 9：前端 DS_BOTTOM.exprHistory 会话 12 条口径后端化）
+CONSOLE_HISTORY_LIMIT = 12
+
+
+def _iter_designer_nodes(model):
+    """草稿体节点递归迭代（顶层 bodies＋复合子体 children——config.designer
+    _timer_registry/_walk_nodes 同口径）；产出 (路径, 节点)。"""
+    def _walk(node, parent_path):
+        if not isinstance(node, dict):
+            return
+        node_id = node.get("id")
+        path = ""
+        if isinstance(node_id, str) and node_id:
+            path = parent_path + node_id if not parent_path else parent_path + "/" + node_id
+        if path:
+            yield path, node
+        for child in node.get("children") or []:
+            yield from _walk(child, path)
+
+    for node in (model or {}).get("bodies") or []:
+        yield from _walk(node, "")
+
+
+class TimerViewBody(Body):
+    """视图角色（任务 9 §4:172 定时器堆视图统一体）：model.changed → 草稿
+    定时注册物化（体节点 timers 声明扫描——_timer_registry DSL 段同口径）。
+
+    页签「定时器堆」DSL 注册对照段数据源（POST /api/designer/compile 即时
+    编译对照退役——视图体显示设计器状态）；运行堆摘要仍走 /api/telemetry。
+    """
+
+    def __init__(self):
+        super().__init__(
+            id="timer_view",
+            subscribe=[DESIGNER_BUS_STREAM],
+            produce=[DESIGNER_BUS_STREAM],
+            state={
+                "updates": 0,        # 物化次数
+                "registrations": [], # 草稿定时注册（body/kind/interval/end_time/child）
+                "last_rev": 0,
+                "updated": 0.0,
+            },
+            fn=self._apply,
+            label="定时器堆视图体",
+        )
+
+    def _apply(self, state, events):
+        new_state = dict(state)
+        materialized = False
+        for event in events:
+            if event.cat != "Evt" or event.kind != "model.changed":
+                continue
+            payload = event.payload or {}
+            model = payload.get("model") or {}
+            registrations = []
+            for path, node in _iter_designer_nodes(model):
+                for spec in node.get("timers") or []:
+                    if not isinstance(spec, dict):
+                        continue
+                    registrations.append(
+                        {
+                            "body": path,
+                            "kind": str(spec.get("kind") or ""),
+                            "interval": spec.get("interval", 1.0),
+                            "end_time": spec.get("end_time"),
+                            "child": str(spec.get("child") or spec.get("body_id") or ""),
+                        }
+                    )
+            new_state["registrations"] = registrations
+            new_state["last_rev"] = int(payload.get("rev", 0))
+            new_state["updated"] = float(event.ts)
+            materialized = True
+        if not materialized:
+            return new_state, []
+        new_state["updates"] = int(new_state.get("updates", 0)) + 1
+        return new_state, [
+            new_event(
+                "Evt",
+                "view.timer",
+                "designer",
+                {
+                    "rev": int(new_state["last_rev"]),
+                    "timers": len(new_state["registrations"]),
+                    "updates": int(new_state["updates"]),
+                },
+                {"body": self.id},
+                ts=time.time(),
+            )
+        ]
+
+
+class SnapshotDiffViewBody(Body):
+    """视图角色（任务 9 §4:173 快照差异视图统一体）：model.changed → 草稿
+    逐版体级差异物化（added/removed/changed——子树路径键，ops.js
+    dsBottomBodyDiff 后端同构）。
+
+    页签「快照差异」草稿快照差异区块数据源；既有草稿↔运行对比/快照树/
+    六槽比对全保留（体差异＝草稿自身逐版，非草稿↔运行对比）。
+    """
+
+    def __init__(self):
+        super().__init__(
+            id="snapshot_diff_view",
+            subscribe=[DESIGNER_BUS_STREAM],
+            produce=[DESIGNER_BUS_STREAM],
+            state={
+                "updates": 0,      # 快照差异次数（文本实质变更）
+                "last_diff": None, # 最近差异 {added/removed/changed/same}
+                "last_rev": 0,
+                "prev_text": "",   # 上一版草稿规范化文本（幂等提交不重算）
+                "updated": 0.0,
+            },
+            fn=self._apply,
+            label="快照差异视图体",
+        )
+
+    def _apply(self, state, events):
+        new_state = dict(state)
+        for event in events:
+            if event.cat != "Evt" or event.kind != "model.changed":
+                continue
+            payload = event.payload or {}
+            model = payload.get("model") or {}
+            text = canonical_model_text(model)
+            if text == str(new_state.get("prev_text") or ""):
+                continue  # 幂等提交（文本同）不重算、不产事件
+            diff = self._diff(str(new_state.get("prev_text") or ""), model)
+            new_state["prev_text"] = text
+            new_state["last_diff"] = diff
+            new_state["last_rev"] = int(payload.get("rev", 0))
+            new_state["updated"] = float(event.ts)
+            new_state["updates"] = int(new_state.get("updates", 0)) + 1
+            return new_state, [
+                new_event(
+                    "Evt",
+                    "view.snapshot",
+                    "designer",
+                    {
+                        "rev": int(new_state["last_rev"]),
+                        "added": len(diff["added"]),
+                        "removed": len(diff["removed"]),
+                        "changed": len(diff["changed"]),
+                        "updates": int(new_state["updates"]),
+                    },
+                    {"body": self.id},
+                    ts=time.time(),
+                )
+            ]
+        return new_state, []
+
+    @staticmethod
+    def _diff(prev_text, model) -> dict:
+        """体级差异：上一版 vs 新版（路径集合差＋共有节点内容变更）。"""
+        prev_nodes = {}
+        prev_model = parse_model_text(prev_text) if prev_text else None
+        if isinstance(prev_model, dict):
+            prev_nodes = dict(_iter_designer_nodes(prev_model))
+        next_nodes = dict(_iter_designer_nodes(model))
+        added = sorted(set(next_nodes) - set(prev_nodes))
+        removed = sorted(set(prev_nodes) - set(next_nodes))
+        changed = sorted(
+            path
+            for path in set(prev_nodes) & set(next_nodes)
+            if canonical_model_text(prev_nodes[path])
+            != canonical_model_text(next_nodes[path])
+        )
+        return {
+            "added": added,
+            "removed": removed,
+            "changed": changed,
+            "same": len(set(prev_nodes) & set(next_nodes)) - len(changed),
+        }
+
+
+class RefactorLogViewBody(Body):
+    """视图角色（任务 9 §4:174 重构日志视图统一体）：model.changed → 草稿
+    待入账重构队列镜像（design.refactors——发布路由入账清单的体面镜像）。
+
+    页签「重构日志」草稿待入账区块数据源；既有 GET /api/designer/refactor
+    已入账列表（ts 降序）保留——体输出为待入账（草稿内），端点为已入账
+    （artifacts/refactor 落盘），两口径互补。
+    """
+
+    def __init__(self):
+        super().__init__(
+            id="refactor_log_view",
+            subscribe=[DESIGNER_BUS_STREAM],
+            produce=[DESIGNER_BUS_STREAM],
+            state={
+                "updates": 0,     # 物化次数
+                "pending": [],    # 草稿待入账重构（kind/from_dsl/to_dsl/note）
+                "pending_count": 0,
+                "last_rev": 0,
+                "updated": 0.0,
+            },
+            fn=self._apply,
+            label="重构日志视图体",
+        )
+
+    def _apply(self, state, events):
+        new_state = dict(state)
+        materialized = False
+        for event in events:
+            if event.cat != "Evt" or event.kind != "model.changed":
+                continue
+            payload = event.payload or {}
+            design = (payload.get("model") or {}).get("design")
+            pending = (
+                list(design.get("refactors"))
+                if isinstance(design, dict)
+                and isinstance(design.get("refactors"), list)
+                else []
+            )
+            new_state["pending"] = copy.deepcopy(pending)
+            new_state["pending_count"] = len(pending)
+            new_state["last_rev"] = int(payload.get("rev", 0))
+            new_state["updated"] = float(event.ts)
+            materialized = True
+        if not materialized:
+            return new_state, []
+        new_state["updates"] = int(new_state.get("updates", 0)) + 1
+        return new_state, [
+            new_event(
+                "Evt",
+                "view.refactor",
+                "designer",
+                {
+                    "rev": int(new_state["last_rev"]),
+                    "pending_count": int(new_state["pending_count"]),
+                    "updates": int(new_state["updates"]),
+                },
+                {"body": self.id},
+                ts=time.time(),
+            )
+        ]
+
+
+class ConsoleViewBody(Body):
+    """视图角色（任务 9 §4:175 表达式控制台视图统一体）：console.eval →
+    求值历史物化（≤CONSOLE_HISTORY_LIMIT 条，跨会话持久）。
+
+    源事件由 POST /api/designer/expression 求值成功后投递（System
+    .console_eval_record 持锁同 _designer_drain——求值本身仍为 AST 白名单
+    纯函数不进运行系统，历史物化进设计器树）。页签「表达式控制台」历史区
+    数据源（前端会话级 exprHistory 本地历史退役）。
+    """
+
+    def __init__(self):
+        super().__init__(
+            id="console_view",
+            subscribe=[DESIGNER_BUS_STREAM],
+            produce=[DESIGNER_BUS_STREAM],
+            state={
+                "updates": 0,  # 求值物化次数
+                "history": [], # 求值历史 [{expr/ok/value/error/ts}]（最新在前）
+                "updated": 0.0,
+            },
+            fn=self._apply,
+            label="表达式控制台视图体",
+        )
+
+    def _apply(self, state, events):
+        new_state = dict(state)
+        materialized = False
+        for event in events:
+            if event.cat != "Evt" or event.kind != "console.eval":
+                continue
+            payload = event.payload or {}
+            entry = {
+                "expr": str(payload.get("expr") or ""),
+                "sample": str(payload.get("sample") or ""),
+                "ok": bool(payload.get("ok")),
+                "value": copy.deepcopy(payload.get("value")),
+                "error": str(payload.get("error") or ""),
+                "ts": float(payload.get("ts") or event.ts),
+            }
+            history = [entry] + [
+                item for item in new_state.get("history") or []
+                if isinstance(item, dict) and item.get("expr") != entry["expr"]
+            ]
+            new_state["history"] = history[:CONSOLE_HISTORY_LIMIT]
+            new_state["updated"] = float(event.ts)
+            materialized = True
+        if not materialized:
+            return new_state, []
+        new_state["updates"] = int(new_state.get("updates", 0)) + 1
+        return new_state, [
+            new_event(
+                "Evt",
+                "view.console",
+                "designer",
+                {
+                    "count": len(new_state["history"]),
+                    "updates": int(new_state["updates"]),
+                },
+                {"body": self.id},
+                ts=time.time(),
+            )
+        ]

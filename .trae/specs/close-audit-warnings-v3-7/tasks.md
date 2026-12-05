@@ -125,9 +125,9 @@
   3. 触发对应源事件（定时器注册/快照 diff/重构操作/控制台求值）→ 各体产视图事件且页签渲染自体输出（string-level）；
   4. 快照/恢复往返后四体状态一致；
   5. `tests/test_platform_bodies.py` 文件级不改一字仍全绿（6 测试类 9 方法，含链测试；注册表未动的证明）。
-- [ ] 9.1 实现＋测试落地（含上述五判据断言）
-- [ ] 9.2 lead 一手验证（判据＋§3 约束复核＋受影响测试绿）
-- [ ] 9.3 发审通过（裁决在案）
+- [x] 9.1 实现＋测试落地（含上述五判据断言；新文件 537 行 LF 实计 22 测；DESIGNER_KINDS 9→14 恰 +5——console.eval＋view.timer/snapshot/refactor/console；四体连排 problem_view 后；页签数据源 GET /api/designer/view/<id> 白名单只读路由）
+- [x] 9.2 lead 一手验证（判据＋§3 约束复核＋受影响测试绿：电池 2162 in 848.114s OK；TYPE_FACTORIES 115/台账 94 体·100 流·CARDS 94 不动；行帽 25998 恰等＝25931＋ops.js 67）
+- [x] 9.3 发审通过（裁决在案：2026-12-06 PASS 零勘误；三方电池 2162×3 全绿；审计方加做真服务器 HTTP 实测（四白名单路由 200/renderer 404 分域/求值入史最新在前）；申报①–⑥ 全采纳）
 
 ## Task 10（P10/H26）：字面 RenderSnapshotEvent 事件 kind（硬序在 Task 8/9 后）
 

@@ -226,6 +226,12 @@ DESIGNER_KINDS = frozenset({
     # renderer/problem_view）
     "model.changed", "selection.changed", "view.state", "compile.request",
     "problem.report", "compile.result", "execution.plan", "render.snapshot",
+    # 任务 9（P9/H25 doc A §4:172-175 设计面四视图体）：求值源事件（POST
+    # /api/designer/expression 求值成功后 System.console_eval_record 投递——
+    # console_view 历史物化）＋四视图体产出（回投总线后无人消费、同轮排空
+    # 静止，render.snapshot 先例）。
+    "console.eval",
+    "view.timer", "view.snapshot", "view.refactor", "view.console",
 })
 # UI 编辑 kind（信封 payload.kind，12 项）：set_model 为提交主路径（ops.js
 # 纯渲染化后全量草稿文本提交），细粒度 kind 服务 API 契约与探针；未知 kind

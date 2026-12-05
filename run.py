@@ -30,10 +30,14 @@ from bodies.collab import CollaborationBody
 from bodies.definition_browser import DefinitionBrowserBody
 from bodies.designer import (
     CompilerBody,
+    ConsoleViewBody,
     DesignerBody,
     InputSourceBody,
     ProblemViewBody,
+    RefactorLogViewBody,
     RendererBody,
+    SnapshotDiffViewBody,
+    TimerViewBody,
     ValidatorBody,
 )
 from bodies.gate import GateBody
@@ -167,6 +171,13 @@ DECK_INFRA_IDS = frozenset(
         "compiler",
         "renderer",
         "problem_view",
+        # 任务 9（P9/H25 doc A §4:172-175）：设计面四视图体——平台基础设施
+        # （§4 树六枚视图类统一体凑齐；手工装配面体，参照六体先例），
+        # 不产生甲板卡片。
+        "timer_view",
+        "snapshot_diff_view",
+        "refactor_log_view",
+        "console_view",
         # 任务 10（P1-10 测试面板）：测试器体——平台基础设施（doc C §5.3；
         # registry→tester→gate→audit 生命周期链），不产生甲板卡片。
         "tester",
@@ -236,6 +247,8 @@ COLLAB_ACTIONS = (
 COLLAB_MAX_ROUNDS = 64  # 单次排空上限（防御级联失控；协作每请求恰产一事件）
 # 任务 5（P0-1 平台即统一体）：设计器六体排空上限（事件链 user.input→designer
 # →validator/compiler→renderer/problem_view 五轮内静止；32 为防御冗余）。
+# 任务 9（P9/H25 §4:172-175）：四视图体连排 problem_view 后——model.changed
+# 同轮消费产 view.*（无人消费、同轮排空静止），链静止轮数不变（五轮）。
 DESIGNER_MAX_ROUNDS = 32
 # 任务 13（P1-13 草稿持久化 MF-7）：设计器草稿信封 schema 版本号——autosave
 # 拍落盘（_autosave_draft_tick）与启动恢复（designer_draft_bootstrap）共用；
@@ -259,6 +272,8 @@ PANEL_LAYOUT_BOOLEANS = ("libCollapsed", "inspCollapsed", "bottomCollapsed")
 PANEL_LAYOUT_DOCKS = ("left", "right")
 # 任务 5（P0-1）：设计器六体角色字面值（doc A §3:95-146 逐字；装配体与
 # TYPE_FACTORIES 工厂同源——/api/graph bodies 的 role 字段即此）。
+# 任务 9（P9/H25 doc A §4:172-175）增补设计面四视图体（视图角色——与
+# problem_view 同字面，doc A:236 卡片同构：只是角色描述和 state 摘要不同）。
 DESIGNER_ROLES = {
     "input_source": "源角色",
     "designer": "设计角色",
@@ -266,7 +281,19 @@ DESIGNER_ROLES = {
     "compiler": "编译角色",
     "renderer": "视图角色(物化)",
     "problem_view": "视图角色",
+    "timer_view": "视图角色",
+    "snapshot_diff_view": "视图角色",
+    "refactor_log_view": "视图角色",
+    "console_view": "视图角色",
 }
+# 任务 9（P9/H25 doc A §4:172-175）：设计面四视图体 id——GET /api/designer/view/
+# <id> 只读路由白名单（页签数据源；四体外 404——与业务面 view 体端点分域）。
+DESIGNER_VIEW_IDS = frozenset({
+    "timer_view",
+    "snapshot_diff_view",
+    "refactor_log_view",
+    "console_view",
+})
 # 装配基础设施体 id（用户图体撞名让位清单；任务 12.7 前的保守防御）。
 # 任务 5 增补设计器六体：DSL 编译同名体（TYPE_FACTORIES 单例契约）让位装配六体。
 LIFECYCLE_INFRA_IDS = frozenset({
@@ -279,6 +306,12 @@ LIFECYCLE_INFRA_IDS = frozenset({
     "compiler",
     "renderer",
     "problem_view",
+    # 任务 9（P9/H25 doc A §4:172-175）：设计面四视图体（DSL 编译同名体让位
+    # 装配体，bodies/designer.py 四视图体段）。
+    "timer_view",
+    "snapshot_diff_view",
+    "refactor_log_view",
+    "console_view",
     # 任务 10（P1-10 测试面板）：测试器体（DSL 编译同名体让位装配体，
     # bodies/tester.py；spec 九体表）。
     "tester",
@@ -917,6 +950,12 @@ class System:
             CompilerBody(),
             RendererBody(),
             ProblemViewBody(),
+            # 任务 9（P9/H25 doc A §4:172-175）：设计面四视图体——problem_view
+            # 后连排（drain 定序表扩展仅追加行；§4 树六枚视图类统一体凑齐）。
+            TimerViewBody(),
+            SnapshotDiffViewBody(),
+            RefactorLogViewBody(),
+            ConsoleViewBody(),
         ]
         for body in self._designer_bodies:
             body.dsl_type = body.id
@@ -2863,6 +2902,41 @@ class System:
                         operator="publish",
                     )
         return self.designer_mark_saved()
+
+    def console_eval_record(self, expr, sample, result) -> dict:
+        """任务 9（P9/H25 doc A §4:175 表达式控制台视图统一体）：求值历史入树。
+
+        POST /api/designer/expression 求值后调用（成功/失败都入史——前端
+        exprHistory 先例）：Evt console.eval 投 sys.designer.bus 并
+        _designer_drain 同步排空（designer_event 同机制持 self.lock——pump
+        帧期该流恒空，engine.iterate 不见设计器事件，bodies/designer.py
+        不变量不动）。求值本身不进运行系统（AST 白名单纯函数，
+        designer_eval_expression）；本调用只把求值结果物化进设计器树
+        （console_view 历史状态 ≤12 条，跨会话持久），不触碰业务图。
+        """
+        with self.lock:
+            event = new_event(
+                "Evt",
+                "console.eval",
+                "designer",
+                {
+                    "expr": str(expr or ""),
+                    "sample": str(sample or ""),
+                    "ok": bool((result or {}).get("ok")),
+                    "value": (result or {}).get("value"),
+                    "error": str((result or {}).get("error") or ""),
+                    "ts": time.time(),
+                },
+                {"source": "workbench"},
+                ts=time.time(),
+            )
+            self.engine.submit(DESIGNER_BUS_STREAM, event)
+            self._designer_drain()
+            console = self._designer_body_state("console_view") or {}
+            return {
+                "ok": True,
+                "count": len(console.get("history") or []),
+            }
 
     # ---- 任务 13（P1-13 草稿持久化 MF-7）----
     # autosave 拍驱动的设计器草稿落盘＋启动恢复。唯一定时器例外（doc A
@@ -5337,11 +5411,21 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             except Exception as exc:
                 self._json(400, {"error": "%s: %s" % (type(exc).__name__, exc)})
         elif path == "/api/designer/expression" and method == "POST":
-            # 自由设计工作台（任务 4）：表达式控制台安全求值（AST 白名单；结果结构化、永不抛异常）
+            # 自由设计工作台（任务 4）：表达式控制台安全求值（AST 白名单；结果
+            # 结构化、永不抛异常）。任务 9（P9/H25 §4:175）：求值不进运行系统，
+            # 但结果物化进设计器树（console_view 视图体历史 ≤12 条，跨会话持久
+            # ——页签历史区改读体输出；求值域仍为 AST 白名单纯安全求值）。
             payload = self._read_json()
-            self._json(
-                200, designer_eval_expression(payload.get("expr"), payload.get("sample"))
-            )
+            result = designer_eval_expression(payload.get("expr"), payload.get("sample"))
+            try:
+                system.console_eval_record(
+                    payload.get("expr"),
+                    json.dumps(payload.get("sample") or {}, ensure_ascii=False),
+                    result,
+                )
+            except Exception as exc:  # 历史物化失败不阻断求值应答（求值已结构化）
+                print("[工作台] console_eval_record 失败: %s: %s" % (type(exc).__name__, exc))
+            self._json(200, result)
         elif path == "/api/designer/fn-expr" and method == "POST":
             # 任务 8（P1-8 函数页）：fn.expr 语法即时校验＋试跑——与控制台分域
             # （fn.expr 为运行体声明：compile＋eval 绑 state/events/e，与
@@ -5434,6 +5518,15 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
         elif path == "/api/designer/refactor" and method == "GET":
             # 自由设计工作台（任务 5）：DSL 级重构日志列表（design-*.json 按 ts 降序）
             self._json(200, designer_list_refactors())
+        elif (path.startswith("/api/designer/view/") and method == "GET"
+                and path[len("/api/designer/view/"):] in DESIGNER_VIEW_IDS):
+            # 任务 9（P9/H25 doc A §4:172-175 设计面四视图体）：页签数据源只读
+            # 路由（禁写动词；白名单四体，state 深拷贝应答——活体状态不经
+            # 引擎内部读取）。/api/designer/render 同先例（只读镜像）。
+            body_id = path[len("/api/designer/view/"):]
+            with system.lock:
+                state = copy.deepcopy(system._designer_body_state(body_id) or {})
+            self._json(200, {"ok": True, "body": body_id, "state": state})
         elif path == "/api/designer/apply" and method == "POST":
             # 自由设计工作台（任务 5）：挂载运行（复用 System.apply_design；编译失败保留运行系统，400 包装）
             payload = self._read_json()

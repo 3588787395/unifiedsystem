@@ -7924,7 +7924,8 @@
   const DS_BOTTOM = { // 底部面板会话状态（tab＝当前展开页签；null＝全收起）
     tab: null,
     bound: false,
-    exprHistory: [], // 表达式历史（≤12 条，新→旧；点击回填表达式＋样例）
+    exprView: null, // 任务 9（H25）：表达式控制台体输出缓存（console_view state——GET /api/designer/view/console_view；历史 ≤12 条后端化，跨会话持久）
+    exprSeq: 0, // 任务 9（H25）：表达式控制台体输出拉取令牌（旧响应不覆盖新请求）
     compileSeq: 0, // 编译请求过期令牌（旧响应不覆盖新请求）
     compileOpen: {}, // 编译六表展开态记忆（key→bool）
     contractOpen: {}, // 任务 11b：流契约卡片展开态记忆（流名→bool）
@@ -7984,6 +7985,9 @@
     } else if (DS_BOTTOM.tab === "refactor") { // 任务 11b：重构日志——激活即拉列表
       dsBottomRender();
       dsBottomRefactorRun();
+    } else if (DS_BOTTOM.tab === "expression") { // 任务 9（H25）：表达式控制台——激活即拉体输出历史（console_view）
+      dsBottomRender();
+      dsBottomExprViewRun();
     } else if (DS_BOTTOM.tab === "observe") { // 任务 11b：观测——开才拉指标（关＝占位）
       dsBottomRender();
       if (DS.observe) dsBottomObserveRun();
@@ -8344,15 +8348,29 @@
     return html;
   }
 
-  function dsBottomExprHistHtml() { // 历史（新→旧，≤12 条；点击回填表达式＋样例）
-    if (!DS_BOTTOM.exprHistory.length) {
-      return '<div class="ds-bottom-note">暂无历史（会话内保留最近 12 条，点击条目回填表达式与样例）。</div>';
+  function dsBottomExprHistHtml() { // 历史（新→旧，≤12 条；console_view 体输出——点击回填表达式＋样例）
+    const history = (DS_BOTTOM.exprView && DS_BOTTOM.exprView.history) || [];
+    if (!history.length) {
+      return '<div class="ds-bottom-note">暂无历史（console_view 体输出最近 12 条，点击条目回填表达式与样例）。</div>';
     }
-    return DS_BOTTOM.exprHistory.map(function (item, index) {
+    return history.map(function (item, index) {
       const out = item.ok ? "= " + JSON.stringify(item.value) : "✕ " + item.error;
       return '<div class="ds-expr-hi' + (item.ok ? "" : " bad") + '" data-ds-expr-hi="' + index + '" title="点击回填">' +
         "<code>" + esc(item.expr) + "</code><span>" + esc(out) + "</span></div>";
     }).join("");
+  }
+
+  async function dsBottomExprViewRun() { // 任务 9（H25）：拉表达式控制台体输出（console_view 历史区数据源）
+    const box = document.getElementById("ds-bottom-body");
+    if (!box || DS_BOTTOM.tab !== "expression") return;
+    const token = DS_BOTTOM.exprSeq = DS_BOTTOM.exprSeq + 1; // 过期令牌
+    try {
+      const res = await getJSON("/api/designer/view/console_view");
+      if (token !== DS_BOTTOM.exprSeq || !box.isConnected) return; // 过期响应丢弃
+      DS_BOTTOM.exprView = res && res.state ? res.state : { history: [] }; // 体输出缓存（历史 ≤12 条后端化）
+      const hist = box.querySelector(".ds-expr-hist");
+      if (hist) hist.innerHTML = dsBottomExprHistHtml(); // 只刷新历史区：不清空已输入表达式/样例
+    } catch (err) { /* 历史拉取失败：保留现缓存（求值应答不受影响） */ }
   }
 
   async function dsBottomExprRun() {
@@ -8380,20 +8398,14 @@
     out.textContent = "试算中…";
     try {
       const res = await postJSON("/api/designer/expression", { expr: expr, sample: sample });
-      const entry = { expr: expr, sample: sampleText, ts: Date.now(), ok: !!res.ok };
       if (res.ok) {
-        entry.value = res.value;
         out.className = "ok";
         out.textContent = "= " + JSON.stringify(res.value);
       } else {
-        entry.error = String(res.error || "求值失败");
         out.className = "bad";
-        out.textContent = "✕ " + entry.error;
+        out.textContent = "✕ " + String(res.error || "求值失败");
       }
-      DS_BOTTOM.exprHistory.unshift(entry);
-      if (DS_BOTTOM.exprHistory.length > 12) DS_BOTTOM.exprHistory.length = 12; // 会话上限 12 条
-      const hist = box.querySelector(".ds-expr-hist");
-      if (hist) hist.innerHTML = dsBottomExprHistHtml(); // 只刷新历史区：不清空已输入表达式/样例
+      await dsBottomExprViewRun(); // 任务 9（H25）：历史入体（后端 console_eval_record 物化 console_view）——拉体输出刷新历史区
     } catch (err) {
       out.className = "bad";
       out.textContent = "✕ " + err.message;
@@ -8776,9 +8788,9 @@
 
   function dsBottomTimersHtml() { // 「只读：不可编辑堆」——编辑走右侧检查器「定时注册」页签
     return '<div class="ds-bottom-head"><b>定时器堆</b><span>只读：不可编辑堆</span></div>' +
-      '<div class="ds-bottom-note">双段只读：DSL 注册对照＝POST /api/designer/compile 取 timer_registry（只读不挂载）；' +
+      '<div class="ds-bottom-note">双段只读：草稿定时注册＝timer_view 体输出（GET /api/designer/view/timer_view，设计器状态物化）；' +
       "运行堆摘要＝GET /api/telemetry 的 timers 段（now/entries/log）。编辑定时注册走右侧检查器「定时注册」页签。</div>" +
-      '<div class="ds-ctr-block"><b>DSL 注册对照</b><div data-ds-timer-dsl class="ds-bottom-note">编译中…</div></div>' +
+      '<div class="ds-ctr-block"><b>草稿定时注册</b><div data-ds-timer-dsl class="ds-bottom-note">读取中…</div></div>' +
       '<div class="ds-ctr-block"><b>运行堆摘要</b><div data-ds-timer-run class="ds-bottom-note">读取中…</div></div>';
   }
 
@@ -8786,19 +8798,15 @@
     const box = document.getElementById("ds-bottom-body");
     if (!box || DS_BOTTOM.tab !== "timers") return;
     const token = DS_BOTTOM.timerSeq = DS_BOTTOM.timerSeq + 1; // 过期令牌
-    const dsl = designDsl(); // 草稿＝文本框当前内容（解析失败已提示）
     const dslSlot = box.querySelector("[data-ds-timer-dsl]");
     if (dslSlot) {
-      if (!dsl) dslSlot.textContent = "DSL 文本解析失败，注册对照不可用。";
-      else {
-        try {
-          const res = await postJSON("/api/designer/compile", { dsl: dsl });
-          if (token !== DS_BOTTOM.timerSeq || !dslSlot.isConnected) return; // 过期响应丢弃
-          dslSlot.innerHTML = dsBottomTimerRegistryHtml(res);
-        } catch (err) {
-          if (token !== DS_BOTTOM.timerSeq || !dslSlot.isConnected) return;
-          dslSlot.innerHTML = '<span class="ds-bottom-err">注册对照编译失败：' + esc(String(err.message || err)) + "</span>";
-        }
+      try {
+        const res = await getJSON("/api/designer/view/timer_view"); // 任务 9（H25）：timer_view 体输出（草稿定时注册物化）
+        if (token !== DS_BOTTOM.timerSeq || !dslSlot.isConnected) return; // 过期响应丢弃
+        dslSlot.innerHTML = dsBottomTimerRegistryHtml(res && res.state ? res.state : {});
+      } catch (err) {
+        if (token !== DS_BOTTOM.timerSeq || !dslSlot.isConnected) return;
+        dslSlot.innerHTML = '<span class="ds-bottom-err">草稿定时注册读取失败：' + esc(String(err.message || err)) + "</span>";
       }
     }
     const runSlot = box.querySelector("[data-ds-timer-run]");
@@ -8814,9 +8822,9 @@
     }
   }
 
-  function dsBottomTimerRegistryHtml(res) { // timer_registry 表（body/kind/interval/end_time/child）
-    const rows = (res && Array.isArray(res.timer_registry)) ? res.timer_registry : [];
-    if (!rows.length) return '<span class="ds-bottom-note">当前 DSL 无定时注册条目。</span>';
+  function dsBottomTimerRegistryHtml(res) { // timer_view registrations 表（body/kind/interval/end_time/child）
+    const rows = (res && Array.isArray(res.registrations)) ? res.registrations : [];
+    if (!rows.length) return '<span class="ds-bottom-note">当前草稿无定时注册条目。</span>';
     let html = '<table class="ds-compile-table"><thead><tr><th>body</th><th>kind</th>' +
       "<th>interval</th><th>end_time</th><th>child</th></tr></thead><tbody>";
     rows.forEach(function (row) {
@@ -8901,17 +8909,49 @@
     }
     const diff = dsBottomBodyDiff(draft, run); // 体级差异（纯前端比对，先渲染不等编译）
     // 任务 17（P2-18）：体级差异按父子路径子树对比＋运行快照树区块（GET /api/snapshot/tree）
+    // 任务 9（H25）：草稿快照差异区块（snapshot_diff_view 体输出——草稿逐版差异，非草稿↔运行对比）
     box.innerHTML = dsBottomSnapHeadHtml() + dsBottomSnapBodyHtml(diff) +
+      '<div class="ds-ctr-block"><b>草稿快照差异（snapshot_diff_view）</b>' +
+      '<div data-ds-snap-diff><div class="ds-bottom-note">读取中…（GET /api/designer/view/snapshot_diff_view，草稿逐版差异物化）</div></div></div>' +
       '<div class="ds-ctr-block"><b>运行快照树（GET /api/snapshot/tree）</b>' +
       '<div data-ds-snap-tree><div class="ds-bottom-note">快照树载入中…（GET /api/snapshot/tree 只读；父子路径＋分片 sha256 均取后端值，前端零自算）</div></div></div>' +
       '<div class="ds-ctr-block"><b>六槽快照对比（snapshot_slots·两次编译）</b>' +
       '<div data-ds-snap-slots><div class="ds-bottom-note">编译比对中…（草稿与运行各 POST /api/designer/compile 一次，只读不挂载）</div></div></div>';
+    const diffEl = box.querySelector("[data-ds-snap-diff]");
+    dsBottomSnapDiffLoad(diffEl, token); // 草稿逐版差异（独立拉取；过期令牌同 snapSeq）
     const treeEl = box.querySelector("[data-ds-snap-tree]");
     dsBottomSnapTreeLoad(treeEl, token); // 运行快照树（独立拉取；过期令牌同 snapSeq）
     const slotEl = box.querySelector("[data-ds-snap-slots]");
     const pair = await Promise.all([dsBottomSnapCompile(draft), dsBottomSnapCompile(run)]);
     if (token !== DS_BOTTOM.snapSeq || !slotEl || !slotEl.isConnected) return; // 过期响应丢弃
     slotEl.innerHTML = dsBottomSnapSlotsHtml(pair[0], pair[1]);
+  }
+
+  async function dsBottomSnapDiffLoad(el, token) { // 任务 9（H25）：草稿逐版差异（snapshot_diff_view 体输出）
+    if (!el) return;
+    try {
+      const res = await getJSON("/api/designer/view/snapshot_diff_view");
+      if (token !== DS_BOTTOM.snapSeq || !el.isConnected) return; // 过期响应丢弃
+      el.innerHTML = dsBottomSnapDiffSectionHtml(res && res.state ? res.state : {});
+    } catch (err) {
+      if (token !== DS_BOTTOM.snapSeq || !el.isConnected) return;
+      el.innerHTML = '<span class="ds-bottom-err">草稿逐版差异读取失败：' + esc(String(err.message || err)) + "</span>";
+    }
+  }
+
+  function dsBottomSnapDiffSectionHtml(state) { // 草稿逐版差异摘要（体输出：updates/last_diff）
+    const diff = (state && state.last_diff) ? state.last_diff : null;
+    if (!diff) return '<div class="ds-bottom-note">尚无草稿版本差异（首次提交后逐版记录）。</div>';
+    const rows = function (title, list) {
+      return (list && list.length)
+        ? '<div class="ds-bottom-note">' + title + " " + list.length + "：" + esc(list.join(", ")) + "</div>"
+        : "";
+    };
+    let html = '<div class="ds-bottom-note">逐版物化 ' + num(state.updates, 0) + " 次 · 最近差异 " +
+      "新增 " + (diff.added || []).length + " · 删除 " + (diff.removed || []).length +
+      " · 变更 " + (diff.changed || []).length + " · 未变 " + num(diff.same, 0) + "</div>";
+    html += rows("新增", diff.added) + rows("删除", diff.removed) + rows("变更", diff.changed);
+    return html;
   }
 
   async function dsBottomSnapCompile(dsl) { // 六槽对比的一次编译（失败不抛错：红字注记，不阻断体级对比）
@@ -9141,8 +9181,10 @@
 
   /* ---------- 任务 11b·重构日志页签：GET /api/designer/refactor（ts 降序）只读列表 ---------- */
 
-  function dsBottomRefactorHtml() { // 同步骨架（激活即跑 dsBottomRefactorRun 拉列表）
-    return dsBottomRefactorHeadHtml() + '<div class="ds-bottom-note">读取中…（GET /api/designer/refactor）</div>';
+  function dsBottomRefactorHtml() { // 同步骨架（激活即跑 dsBottomRefactorRun 拉双段）
+    return dsBottomRefactorHeadHtml() +
+      '<div class="ds-ctr-block"><b>草稿待入账（refactor_log_view）</b><div data-ds-rf-pending class="ds-bottom-note">读取中…（GET /api/designer/view/refactor_log_view）</div></div>' +
+      '<div data-ds-rf-list class="ds-bottom-note">读取中…（GET /api/designer/refactor）</div>';
   }
 
   function dsBottomRefactorHeadHtml() { // 头行（刷新按钮）
@@ -9150,27 +9192,52 @@
       '<button type="button" class="ds-bottom-btn" data-ds-bottom-btn="refactor-run">刷新</button></div>';
   }
 
-  async function dsBottomRefactorRun() { // 重构日志拉取（独立过期令牌；最新在前）
+  async function dsBottomRefactorRun() { // 重构日志拉取（独立过期令牌；最新在前；任务 9 增草稿待入账段）
     const box = document.getElementById("ds-bottom-body");
     if (!box || DS_BOTTOM.tab !== "refactor") return;
     const token = DS_BOTTOM.refactorSeq = DS_BOTTOM.refactorSeq + 1; // 过期令牌
     box.innerHTML = dsBottomRefactorHtml();
+    const pendEl = box.querySelector("[data-ds-rf-pending]");
+    if (pendEl) { // 任务 9（H25）：草稿待入账（refactor_log_view 体输出）
+      try {
+        const res = await getJSON("/api/designer/view/refactor_log_view");
+        if (token !== DS_BOTTOM.refactorSeq || !pendEl.isConnected) return; // 过期响应丢弃
+        pendEl.innerHTML = dsBottomRefactorPendingHtml(res && res.state ? res.state : {});
+      } catch (err) {
+        if (token !== DS_BOTTOM.refactorSeq || !pendEl.isConnected) return;
+        pendEl.innerHTML = '<span class="ds-bottom-err">草稿待入账读取失败：' + esc(String(err.message || err)) + "</span>";
+      }
+    }
+    const listEl = box.querySelector("[data-ds-rf-list]");
+    if (!listEl) return;
     try {
       const records = await getJSON("/api/designer/refactor");
-      if (token !== DS_BOTTOM.refactorSeq || !box.isConnected) return; // 过期响应丢弃
-      box.innerHTML = dsBottomRefactorListHtml(Array.isArray(records) ? records : []);
+      if (token !== DS_BOTTOM.refactorSeq || !listEl.isConnected) return; // 过期响应丢弃
+      listEl.innerHTML = dsBottomRefactorListHtml(Array.isArray(records) ? records : []);
     } catch (err) {
-      if (token !== DS_BOTTOM.refactorSeq || !box.isConnected) return;
-      box.innerHTML = dsBottomRefactorHeadHtml() +
-        '<div class="ds-bottom-err">重构日志读取失败：' + esc(String(err.message || err)) + "（刷新重试）</div>";
+      if (token !== DS_BOTTOM.refactorSeq || !listEl.isConnected) return;
+      listEl.innerHTML = '<div class="ds-bottom-err">重构日志读取失败：' + esc(String(err.message || err)) + "（刷新重试）</div>";
     }
+  }
+
+  function dsBottomRefactorPendingHtml(state) { // 任务 9（H25）：草稿待入账（refactor_log_view 体输出）
+    const pending = (state && Array.isArray(state.pending)) ? state.pending : [];
+    if (!pending.length) {
+      return '<div class="ds-bottom-note">草稿无待入账重构（发布时经 /api/designer/publish 入账）。</div>';
+    }
+    let html = '<div class="ds-bottom-note">待入账 ' + pending.length + " 条（发布入账后清账）：</div>";
+    pending.forEach(function (item) {
+      html += '<div class="ds-rf-note">' + esc(String(item && item.kind || "refactor")) +
+        (item && item.note ? " · " + esc(String(item.note)) : "") + "</div>";
+    });
+    return html;
   }
 
   function dsBottomRefactorListHtml(records) { // 记录卡片：kind/时间/说明/语义差异/摘要/回放兼容标记
     if (!records.length) {
-      return dsBottomRefactorHeadHtml() + '<div class="ds-bottom-note">暂无重构记录（提升/降合/DSL 级重构入账后显示）。</div>';
+      return '<div class="ds-bottom-note">暂无重构记录（提升/降合/DSL 级重构入账后显示）。</div>';
     }
-    let html = dsBottomRefactorHeadHtml() + '<div class="ds-bottom-note">共 ' + records.length + " 条（按 ts 降序）。</div>";
+    let html = '<div class="ds-bottom-note">共 ' + records.length + " 条（按 ts 降序）。</div>";
     records.forEach(function (rec) {
       const kind = String(rec && rec.kind || "refactor");
       const note = String(rec && rec.note || "");
@@ -11991,8 +12058,8 @@
           return;
         }
         const hist = event.target.closest("[data-ds-expr-hi]");
-        if (hist) { // 历史点击回填（不自动试算）
-          const item = DS_BOTTOM.exprHistory[Number(hist.dataset.dsExprHi)];
+        if (hist) { // 历史点击回填（不自动试算；任务 9 体输出缓存）
+          const item = ((DS_BOTTOM.exprView && DS_BOTTOM.exprView.history) || [])[Number(hist.dataset.dsExprHi)];
           if (!item) return;
           const exprEl = body.querySelector("#ds-expr-expr");
           const sampleEl = body.querySelector("#ds-expr-sample");

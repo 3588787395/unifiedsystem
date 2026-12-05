@@ -2937,11 +2937,14 @@ class BottomPanelAnchorTests(unittest.TestCase):
         # 请求键与检查器试算同源；结果/错误内联回显
         self.assertIn('postJSON("/api/designer/expression", { expr: expr, sample: sample })', ops)
         self.assertIn('out.textContent = "= " + JSON.stringify(res.value);', ops)
-        # 历史：会话内 ≤12 条（新→旧）；只刷新历史区不清输入；点击回填不自动试算
+        # 历史：console_view 体输出 ≤12 条（新→旧，后端化——跨会话持久）；
+        # 只刷新历史区不清输入；点击回填不自动试算（任务 9：前端会话级历史退役，历史入体）
         self.assertIn("function dsBottomExprHistHtml() {", ops)
-        self.assertIn("DS_BOTTOM.exprHistory.unshift(entry);", ops)
+        self.assertIn("async function dsBottomExprViewRun() {", ops)
+        self.assertIn('const res = await getJSON("/api/designer/view/console_view");', ops)
         self.assertIn(
-            "if (DS_BOTTOM.exprHistory.length > 12) DS_BOTTOM.exprHistory.length = 12; // 会话上限 12 条", ops)
+            "DS_BOTTOM.exprView = res && res.state ? res.state : { history: [] }; // 体输出缓存（历史 ≤12 条后端化）",
+            ops)
         self.assertIn(
             "if (hist) hist.innerHTML = dsBottomExprHistHtml(); // 只刷新历史区：不清空已输入表达式/样例", ops)
         self.assertIn('const hist = event.target.closest("[data-ds-expr-hi]");', ops)
@@ -3107,12 +3110,16 @@ class BottomSixTabsAnchorTests(unittest.TestCase):
 
     def test_timers_tab(self):
         ops = self._ui("ops.js")
-        # 「只读：不可编辑堆」双段：DSL 注册对照（timer_registry）＋运行堆摘要（timers）
+        # 「只读：不可编辑堆」双段：草稿定时注册（timer_view 体输出）＋运行堆摘要（timers）
         self.assertIn("function dsBottomTimersHtml() {", ops)
         self.assertIn("<span>只读：不可编辑堆</span>", ops)
         self.assertIn("async function dsBottomTimersRun() {", ops)
         self.assertIn("const token = DS_BOTTOM.timerSeq = DS_BOTTOM.timerSeq + 1; // 过期令牌", ops)
-        self.assertIn('const res = await postJSON("/api/designer/compile", { dsl: dsl });', ops)
+        # 任务 9（H25）：草稿定时注册改读 timer_view 体输出（设计器状态物化；
+        # POST /api/designer/compile 即时编译对照退役）
+        self.assertIn(
+            'const res = await getJSON("/api/designer/view/timer_view"); // 任务 9（H25）：timer_view 体输出（草稿定时注册物化）',
+            ops)
         self.assertIn("function dsBottomTimerRegistryHtml(res) {", ops)
         self.assertIn("function dsBottomTimerRunHtml(tel) {", ops)
         self.assertIn('const tel = await getJSON("/api/telemetry");', ops)
