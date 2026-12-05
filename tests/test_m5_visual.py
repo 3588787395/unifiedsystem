@@ -42,7 +42,8 @@ class TestVisualizationContract(unittest.TestCase):
     def test_cards_expose_container_annotation(self):
         graph = self.system.graph()
         active = [card for card in graph["cards"] if card["active"]]
-        self.assertEqual(91, len(active))
+        # 任务 8（P8-H24）：三视图体入册（91→94）
+        self.assertEqual(94, len(active))
         for card in active:
             self.assertIn("container", card)
             self.assertIn("state_schema", card)
@@ -1218,7 +1219,7 @@ class TestVisualizationContract(unittest.TestCase):
         self.assertEqual(["app.js", "index.html", "ops.js", "style.css"], files)
         total = sum(len(path.read_text(encoding="utf-8").splitlines())
                     for path in (ROOT / "ui").iterdir() if path.is_file())
-        self.assertLessEqual(total, 25896, total)  # 任务 7（v3-7 P7/H18 命令面板全覆盖＋全局搜索）帽：25715→25896（ops.js +181＝DS_PALETTE_CMDS 注册表扩容 14→22（原 14 组名「视图」改「观测」＋新 8 条：test-tab/gen-tab/review-open/pubwiz-open/audit-tab/audit-filter-apply/audit-filter-clear/collab-tab，补齐测试/生成/审查/发布向导/审计/协作后六组）＋防回退条款注释块＋DS_SEARCH 状态/dsSearchOpen/dsSearchClose/全局搜索浮层动态注入 document.body（常态 display:none 零布局影响——修复顶栏注入撑宽致检查器右移出视口；/ 键开关＋防抖 300ms＋请求令牌＋五类分组渲染 dsSearchRender＋跳转委托 dsSearchJump 复用 dsInspOpenRecord/dsAuditJumpArtifact）＋keydown 两分支（/ 开关＋DS_SEARCH.open Esc 优先关闭）＋bindButtons 接线；index.html/style.css/app.js +0）——自定工程指标（不作为文档达标判据，D-47 更正）
+        self.assertLessEqual(total, 25931, total)  # 任务 8（P8-H24 三视图体观测面改线）帽：25896→25931（ops.js +35＝观测面三面板数据源改体的视图事件输出通道——dsObserveTick 丢 telemetry 拼装改 lag＋graph 两接口、流速＝graph.streams[].pushed 每流推送计数差分；dsBottomObserveRun 两接口；dsBottomObserveSummaryHtml(lag, graph) 签名丢 tel——视图事件格（三视图体 M8 逐体 produce 含 view.render 检测＋事件产出计数）替代遥测/定时器格、删定时日志尾行；新增 dsObserveViewBodies 三视图体检测；:5 头注释/块注释/页签注释同步；index.html/style.css/app.js +0）——自定工程指标（不作为文档达标判据，D-47 更正）
 
     def test_port_markers_cover_15_6(self):
         """§15.6 端口可视化：顶入/底出标记、族形状、失败边红虚线 + 错误码、PortMap 面板。"""

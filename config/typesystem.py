@@ -12,6 +12,11 @@ SEMANTICS = ("Snapshot", "Delta", "Command")
 ORDERS = ("FIFO", "Causal")
 BUFFERS = ("Bounded", "Latest")
 
+# 内置恒定注册流（与 graph.METRICS_STREAM 字面一致；此处不 import graph 以免
+# 循环依赖）：compile_graph 尾部对未声明图恒补注册——T2 校验 DSL 声明面时把
+# 该流视为已声明（任务 8/P8-H24：看板统一体订阅 MetricEvent 即订阅本流）。
+BUILTIN_STREAMS = frozenset({"sys.metrics"})
+
 FIX_STREAM = "补齐流的 name/schema/semantics/order/buffer/capacity 六元组"
 FIX_BODY = "补齐统一体的 id/type/subscribe/produce 声明"
 FIX_POOL = "池容量必须为正整数、到期时长为正、segments 非空、phases 为五元组"
@@ -137,18 +142,19 @@ def _string_list(node, key, body_id, issues) -> list:
 
 
 def _check_refs(names, stream_map, body_id, issues) -> None:
-    """T2：订阅/产出必须引用已声明的流。"""
+    """T2：订阅/产出必须引用已声明的流（内置恒定注册流视为已声明）。"""
     for name in names:
-        if name not in stream_map:
-            issues.append(
-                _issue(
-                    "T2",
-                    "统一体 %s 引用了未声明的流 %s" % (body_id, name),
-                    "在 streams 中声明该流，或修正统一体的订阅/产出",
-                    body=body_id,
-                    stream=name,
-                )
+        if name in stream_map or name in BUILTIN_STREAMS:
+            continue
+        issues.append(
+            _issue(
+                "T2",
+                "统一体 %s 引用了未声明的流 %s" % (body_id, name),
+                "在 streams 中声明该流，或修正统一体的订阅/产出",
+                body=body_id,
+                stream=name,
             )
+        )
 
 
 def _check_materializer(node, params, subs, prods, stream_map, body_id, issues) -> None:

@@ -120,6 +120,11 @@ PARTITION_TABLE: dict[str, list[str]] = {
         "position.attribution",
         "metrics.performance",
         "metrics.report",
+        # 任务 8（P8-H24）：doc A §7.1-§7.3 三视图体归下游分区（pool/exec/order
+        # 数据源就近；view.render 三体同产流无消费者，同分区避免跨分区声明）。
+        "view.dashboard",
+        "view.log",
+        "view.dynamic_graph",
     ],
 }
 
@@ -132,6 +137,18 @@ XPROC_ROUTES: list[dict] = [
     },
     {
         "stream": "data.corporate_action",
+        "from": "proc_a",
+        "to": "proc_b",
+        "mode": "tee",
+    },
+    {
+        "stream": "signal.ranking",
+        "from": "proc_a",
+        "to": "proc_b",
+        "mode": "tee",
+    },
+    {
+        "stream": "field.update",
         "from": "proc_a",
         "to": "proc_b",
         "mode": "tee",

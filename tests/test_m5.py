@@ -416,6 +416,7 @@ class BusinessGraphTests(unittest.TestCase):
             "position.snapshot",
             "metrics.update",
             "metrics.report",
+            "view.render",
         }
         self.assertEqual(required, names)
         for spec in BUSINESS_DSL["streams"]:
@@ -425,7 +426,8 @@ class BusinessGraphTests(unittest.TestCase):
         ids = {node["id"] for node in BUSINESS_DSL["bodies"]}
         catalog_ids = {card["id"] for card in CARDS}
         self.assertEqual(catalog_ids, ids - {"market.hotspot_scan", "market.hotspot_score"})
-        self.assertEqual(91, len(catalog_ids))
+        # 任务 8（P8-H24）：三视图体（view.dashboard/log/dynamic_graph）入册 91→94
+        self.assertEqual(94, len(catalog_ids))
 
     def test_clean_hotspot_business_composite(self):
         node = next(item for item in BUSINESS_DSL["bodies"] if item["id"] == "clean.hotspot")

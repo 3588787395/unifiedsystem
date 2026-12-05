@@ -281,9 +281,19 @@ class MonitorMetricsTests(unittest.TestCase):
             self.assertIn(key, monitor)
             self.assertIsInstance(monitor[key], int)
             self.assertGreaterEqual(monitor[key], 0)
+        # 口径（任务 8/P8-H24 修订）：queue_level 为 Mtr 载荷水位表深度和＋
+        # sys.metrics 推导项（S22 帧快照口径）。三视图体消费 sys.metrics 的
+        # 投递发生在帧尾 _flush_metrics——晚于同帧 Mtr 载荷水位表发布时点，
+        # 其 view.render（Latest 渲染快照流）产出构成帧尾滞后批次；bus 帧末
+        # 全流深度和比载荷口径恰多出该批。跨检：总量差==view.render 两面
+        # 深度差（其余任何流深度不一致都会破坏等式，逐值强度不变）。
+        bus_rows = {item["stream"]: item for item in system.bus.watermarks()}
+        pay_rows = {item["stream"]: item for item in telemetry["watermarks"]}
         self.assertEqual(
-            monitor["queue_level"],
-            sum(int(item["depth"]) for item in system.bus.watermarks()),
+            sum(int(item["depth"]) for item in bus_rows.values())
+            - monitor["queue_level"],
+            int(bus_rows["view.render"]["depth"])
+            - int(pay_rows["view.render"]["depth"]),
         )
         self.assertEqual(
             monitor["timer_heap"], system.timer.snapshot_now()["heap_size"]
@@ -446,7 +456,8 @@ class DualProcessPartitionTests(unittest.TestCase):
         self.assertEqual(telemetry["processes"], 2)
         self.assertEqual(
             telemetry["xproc"]["cross_streams"],
-            ["data.corporate_action", "market.bar.clean", "pool.command"],
+            ["data.corporate_action", "field.update", "market.bar.clean",
+             "pool.command", "signal.ranking"],
         )
         # 跨进程流：A 出站 pushed>0，B 入站 received>0（R2 两端裁决）
         self.assertGreater(part_a["cross"]["market.bar.clean"]["pushed"], 0)
@@ -534,7 +545,7 @@ class FaultIsolationTests(unittest.TestCase):
         self.assertEqual(
             sorted(graph["partitions"]["table"]), ["proc_a", "proc_b"]
         )
-        self.assertEqual(len(graph["partitions"]["routes"]), 3)
+        self.assertEqual(len(graph["partitions"]["routes"]), 5)
         by_id = {card["id"]: card for card in graph["cards"]}
         self.assertEqual(by_id["factor.momentum"]["partition"], "proc_a")
         self.assertEqual(by_id["exec.matcher"]["partition"], "proc_b")
@@ -923,7 +934,7 @@ class XProcAssemblyRegressionTests(unittest.TestCase):
         tick_consumers = {b.id for b in compiled.bodies if "timer.ticks" in (b.subscribe or [])}
         self.assertEqual(
             {"clock.heartbeat", "clock.calendar", "clock.source", "clean.hotspot",
-             "pool.candidate", "pool.resident"},
+             "pool.candidate", "pool.resident", "view.dynamic_graph"},
             tick_consumers,
         )
         self.assertEqual(
@@ -963,7 +974,8 @@ class XProcAssemblyRegressionTests(unittest.TestCase):
         self.assertGreaterEqual(telemetry.get("iteration", 0), 1)
         self.assertEqual(2, telemetry["processes"])
         self.assertEqual(
-            ["data.corporate_action", "market.bar.clean", "pool.command"],
+            ["data.corporate_action", "field.update", "market.bar.clean",
+             "pool.command", "signal.ranking"],
             telemetry["xproc"]["cross_streams"],
         )
         part_a = telemetry["xproc"]["processes"]["proc_a"]

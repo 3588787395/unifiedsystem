@@ -35,7 +35,10 @@ GOLDEN_PATH = os.path.join(
 PUMP_COUNT = 33
 
 # 事前登记的新增键（P12'）：基线之后新增的 telemetry 顶层键。
-REGISTERED_NEW_KEYS = frozenset({"control_events"})
+# 任务 8（P8/H24）基线再生（91→94 体，watermarks 99→100 行、backtest.events 增
+# view.render）：control_events 随再生吸收进基线快照，登记清单归零——下次基线
+# 之后再新增键须先登记再更新基线。
+REGISTERED_NEW_KEYS = frozenset()
 
 # 十键 = StreamQueue.stats()（engine/bus.py:84-97）。
 WATERMARK_TEN_KEYS = frozenset(

@@ -1,4 +1,4 @@
-"""工作台目录：11 列与 91 张卡片，是 UI 与后续业务统一体的唯一目录来源。"""
+"""工作台目录：11 列与 94 张卡片，是 UI 与后续业务统一体的唯一目录来源。"""
 
 COLUMNS = [
     {"key": "clock", "title": "时钟"},
@@ -943,5 +943,36 @@ CARDS = [
         "subs": ["metrics.report"],
         "prods": ["perf.export"],
         "desc": "绩效指标转 Prometheus 外部监控格式（F-PERF-8）。",
+    },
+    # 视图（任务 8/P8-H24：doc A §7.1-§7.3 三视图体，列归 metrics）
+    {
+        "id": "view.dashboard",
+        "name": "指标看板",
+        "column": "metrics",
+        "role": "view",
+        "shape": "operator",
+        "subs": ["sys.metrics", "pool.snapshot", "fill.report"],
+        "prods": ["view.render"],
+        "desc": "看板统一体：订阅指标/池快照/成交报告，记指标快照并产渲染快照（doc A §7.1）。",
+    },
+    {
+        "id": "view.log",
+        "name": "审计日志",
+        "column": "metrics",
+        "role": "view",
+        "shape": "operator",
+        "subs": ["order.audit"],
+        "prods": ["view.render"],
+        "desc": "日志统一体：订阅审计流，记日志缓冲（轮转）并产日志记录事件（doc A §7.2）。",
+    },
+    {
+        "id": "view.dynamic_graph",
+        "name": "行情动态图",
+        "column": "metrics",
+        "role": "view",
+        "shape": "operator",
+        "subs": ["field.update", "signal.ranking", "pool.snapshot", "timer.ticks"],
+        "prods": ["view.render"],
+        "desc": "动态图统一体：订阅字段/排序/池快照/定时器，记视觉状态并产渲染快照（doc A §7.3）。",
     },
 ]

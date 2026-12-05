@@ -42,7 +42,9 @@ ENGINE_LINE_BASELINE = 1222
 # 2026-11-15 更新：任务 11 段 3 落地 F-POS/F-PERF 九算子（position.margin/reconciler/
 # corporate_action/multi_account＋perf.attribution/tca/monitor/health/exporter），
 # 图新增九体九流，状态 schema 变化 → digest 更新
-DIGEST_BASELINE = "89a410a4c8364f9e46ff3b8ee7ee95b643dbc6e125cf984511ae374c74adc714"
+# 2026-12-05 更新（任务 8 P8/H24 三视图体入册）：view.dashboard/log/dynamic_graph
+# 三体入 store（指标看板/审计日志/行情动态图状态），状态 schema 变化 → digest 更新
+DIGEST_BASELINE = "ccd579a682718f4026ff2982638a9e4deaabe7e54e69dcd1a4765cd5bb097d4f"
 
 
 def _stream(name, schema, semantics="Snapshot", capacity=64):

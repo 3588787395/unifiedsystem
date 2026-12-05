@@ -105,7 +105,7 @@ from bodies.demo import (
     HotspotScore,
 )
 from bodies.pool_demo import SignalThresholdBody
-from bodies.view import ViewBody
+from bodies.view import VIEW_ROLE_KINDS, ViewBody
 from engine.body import Body
 from engine.bus import (
     BUFFER_BOUNDED,
@@ -419,6 +419,12 @@ def _apply_module_switches(body, node) -> None:
             kind for kind in (getattr(body, "out_kinds", None) or [])
             if kind != VIEW_KIND
         ]
+        # 任务 8（P8-H24）：视图角色体（ViewBody view_role 实例参数）的产出 kind
+        # （RenderSnapshotEvent/LogRecordEvent）与 view.changed 同属视图输出——
+        # M8=off 一并剔除出类：change_stream 已置空、产出流已从 produce 摘除，
+        # 残留出类会被装配校验拒绝（「事件 kind 不在任何产出流 schema」）。
+        if getattr(body, "view_role", ""):
+            body.out_kinds = []
         change_stream = getattr(body, "change_stream", "")
         if change_stream:
             body.change_stream = ""
@@ -787,13 +793,19 @@ def _factory_delay(node, ctx):
 
 
 def _factory_view(node, ctx):
-    """界面统一体：命令流/产出流取 params 或订阅/产出首项；layout 校验为种子布局。"""
+    """界面统一体：命令流/产出流取 params 或订阅/产出首项；layout 校验为种子布局。
+
+    视图角色模式（任务 8/P8-H24）：params.view_role 透传 ViewBody——三视图体
+    （dashboard/log/dynamic_graph）实例化，产出 kind 落体层字面；缺省空串＝画板
+    命令模式，行为逐字节不变。
+    """
     params = node.get("params") or {}
     subs = node.get("subscribe") or []
     prods = node.get("produce") or []
     body_id = str(node["id"])
     command_stream = str(params.get("command_stream") or (subs[0] if subs else ""))
     change_stream = str(params.get("change_stream") or (prods[0] if prods else ""))
+    view_role = str(params.get("view_role") or "")
     if not command_stream:
         raise ConfigError("界面统一体必须声明 command_stream 或 subscribe: %s" % body_id)
     try:
@@ -803,11 +815,15 @@ def _factory_view(node, ctx):
             change_stream=change_stream,
             layout=params.get("layout"),
             label=str(node.get("label") or ""),
+            view_role=view_role,
+            rotation=params.get("rotation", 200),
         )
     except ValueError as exc:
         raise ConfigError("界面统一体 %s 配置非法: %s" % (body_id, exc)) from None
     _apply_common(body, node, "view")
-    body.out_kinds = ["view.changed"]
+    body.out_kinds = (
+        [VIEW_ROLE_KINDS[view_role]] if view_role else ["view.changed"]
+    )
     return body
 
 
@@ -3125,8 +3141,10 @@ class _CompileContext:
             body.subscribe = list(body.subscribe) + [CONTROL_STREAM]
 
     def _validate_streams(self, body) -> None:
+        # METRICS_STREAM：compile_graph 尾部恒定注册（任务 8/P8-H24 看板订阅口径），
+        # 编译期体构建先于该注册——订阅校验对内置恒定流放行。
         for name in body.subscribe:
-            if name not in self.stream_map:
+            if name not in self.stream_map and name != METRICS_STREAM:
                 raise ConfigError("统一体 %s 订阅了未注册的流 %s" % (body.id, name))
         for name in body.produce:
             if name not in self.stream_map:

@@ -526,7 +526,8 @@ class DelayBodyTests(unittest.TestCase):
 
     def test_stock_graphs_unmodified(self):
         self.assertEqual(8, len(DEMO_DSL["bodies"]))
-        self.assertEqual(91, len(BUSINESS_DSL["bodies"]))
+        # 任务 8（P8-H24）：三视图体（view.dashboard/log/dynamic_graph）入册 91→94
+        self.assertEqual(94, len(BUSINESS_DSL["bodies"]))
         for dsl in (DEMO_DSL, BUSINESS_DSL):
             compiled = compile_graph(dsl, eliminate_pure=True)
             self.assertNotIn(
@@ -3155,13 +3156,17 @@ class BottomSixTabsAnchorTests(unittest.TestCase):
 
     def test_observe_tab(self):
         ops = self._ui("ops.js")
-        # 关＝「按 R 开启观测后显示」占位（含当前开关态）；开＝三接口单次并发拉取四格汇总
+        # 关＝「按 R 开启观测后显示」占位（含当前开关态）；开＝两接口单次并发拉取汇总
+        # （任务 8/P8-H24：观测面三面板数据源改体的视图事件输出通道——lag＋graph，
+        # 不再拼装 /api/telemetry；三视图体 M8 开关 bodies[].produce 逐体检测）
         self.assertIn("function dsBottomObserveHtml() {", ops)
-        self.assertIn("按 R 开启观测后显示（当前：观测叠加关）。开启后画布叠加 1.5s 轮询徽章/流速；本页签为三接口单次拉取只读汇总。", ops)
+        self.assertIn("按 R 开启观测后显示（当前：观测叠加关）。开启后画布叠加 1.5s 轮询徽章/流速；本页签为两接口单次拉取只读汇总。", ops)
         self.assertIn("async function dsBottomObserveRun() {", ops)
         self.assertIn("const token = DS_BOTTOM.observeSeq = DS_BOTTOM.observeSeq + 1; // 过期令牌", ops)
-        self.assertIn('await Promise.all([getJSON("/api/telemetry"), getJSON("/api/lag"), getJSON("/api/graph")])', ops)
-        self.assertIn("function dsBottomObserveSummaryHtml(tel, lag, graph) {", ops)
+        self.assertIn('await Promise.all([getJSON("/api/lag"), getJSON("/api/graph")])', ops)
+        self.assertIn("function dsBottomObserveSummaryHtml(lag, graph) {", ops)
+        self.assertIn("function dsObserveViewBodies(graph) {", ops)
+        self.assertIn('const on = produce.indexOf("view.render") >= 0; // M8 开关逐体检测（编译期归一）', ops)
         self.assertIn("画布徽章/连线流速由观测叠加轮询刷新（R 开关，1.5s）；本页单次拉取，重进页签或按 R 关再开重新汇总。", ops)
         # R 键与命令面板同源开关联动：观测页签展开时重渲染（开→拉取，关→占位）；
         # 任务 12 起 R 键改走 dsObserveToggle（开关生命周期归一，页签联动收在开关内部）
@@ -3223,11 +3228,13 @@ class BottomSixTabsAnchorTests(unittest.TestCase):
 class Task12AnchorTests(unittest.TestCase):
     """v2.0 任务 12：观测覆盖层＋状态栏新增段＋YAML/发布/回滚对话框锚点——
     观测叠加（R 键/命令面板/观测页签三入口同源 dsObserveToggle；开=立即首轮＋
-    setInterval 1.5s 单点轮询 /api/telemetry＋/api/lag＋/api/graph 并发（过期令牌
+    setInterval 1.5s 单点轮询 /api/lag＋/api/graph 并发（任务 8/P8-H24：体的
+    视图事件输出通道——bodies[].produce 含 view.render 逐体检测 M8 开关、
+    streams[].pushed 每流推送计数；过期令牌
     ＋防重入），关=clearInterval＋清画布叠加；离开设计层停表清叠加、回层开关
     仍开续表；卡片/连线重建后按缓存重绘）；徽章/流速数据映射诚实（calls 收/发
     求和、_lag_stats count>0、health 非 healthy 才渲染、无数据不渲染；连线流速=
-    telemetry.backtest.events 每流推送计数差分÷真实间隔，观测块只读零写）；
+    graph.streams[].pushed 每流推送计数差分÷真实间隔，观测块只读零写）；
     状态栏新增 #ds-status-dirty（dsPushUndo 置位；保存/应用/发布成功清零）与
     #ds-status-depth（复合体最大嵌套深度：顶层 1、子体父+1、空 0）；YAML 对话框
     （to_yaml 导出回填/from_yaml confirm 覆盖草稿可撤销）；发布/回滚对话框
@@ -3248,7 +3255,7 @@ class Task12AnchorTests(unittest.TestCase):
         # 启动：幂等＋差分基线重置＋立即首轮＋唯一轮询点 setInterval（禁 rAF）
         self.assertIn("function dsObserveStart() {", ops)
         self.assertIn("if (DS.obsTimer) return;", ops)
-        self.assertIn("DS.obsPrev = null; // telemetry.backtest.events 每流推送计数差分基线重置", ops)
+        self.assertIn("DS.obsPrev = null; // graph.streams[].pushed 每流推送计数差分基线重置", ops)
         self.assertIn("dsObserveTick(); // 立即首轮（不等首个 1.5s 周期）", ops)
         self.assertIn("DS.obsTimer = setInterval(dsObserveTick, 1500);", ops)
         # 停止：作废在途回包＋clearInterval＋清画布叠加（幂等）
@@ -3257,15 +3264,15 @@ class Task12AnchorTests(unittest.TestCase):
         self.assertIn("clearInterval(DS.obsTimer);", ops)
         self.assertIn("DS.obsTimer = 0;", ops)
         self.assertIn("function dsObserveClear() {", ops)
-        # 单轮：防重入＋三接口并发＋过期令牌丢弃＋缓存（卡片/连线重建后重绘数据源）
+        # 单轮：防重入＋两接口并发（任务 8/P8-H24：lag＋graph 体的视图事件输出通道，
+        # 不再拼装 /api/telemetry）＋过期令牌丢弃＋缓存（卡片/连线重建后重绘数据源）
         self.assertIn("async function dsObserveTick() {", ops)
         self.assertIn("if (!DS.observe || DS.obsBusy) return;", ops)
         self.assertIn("const token = ++DS.obsSeq; // 过期令牌（停表/竞态丢弃旧响应）", ops)
-        self.assertIn('getJSON("/api/telemetry"),', ops)
         self.assertIn('getJSON("/api/lag"),', ops)
         self.assertIn('getJSON("/api/graph"),', ops)
         self.assertIn("if (token !== DS.obsSeq || !DS.observe) return; // 过期响应丢弃", ops)
-        self.assertIn("DS.obsData = { tel: tel, lag: lag, graph: graph };", ops)
+        self.assertIn("DS.obsData = { lag: lag, graph: graph }; // 缓存（卡片/连线重建后按缓存重绘叠加）", ops)
         self.assertIn("DS.obsRates = rates; // 缓存（dsDrawLinks 重绘后补画）", ops)
         self.assertIn("DS.obsErrs += 1; // 只读轮询失败：静默计数下轮重试", ops)
         self.assertIn("DS.obsBusy = false;", ops)
@@ -3311,8 +3318,10 @@ class Task12AnchorTests(unittest.TestCase):
         self.assertIn("if (!items.length) { // 该体无真实数据：不渲染徽章（诚实原则）", ops)
         self.assertIn('strip.className = "ds-badges";', ops)
         self.assertIn('if (strip.dataset.sig !== sig) { // 文本未变不触碰 DOM（每 1.5s 一轮零扰动）', ops)
-        # 连线流速：graph 无每流计数 → telemetry.backtest.events 差分÷真实间隔（如实替代）
-        self.assertIn("const events = (tel && tel.backtest && tel.backtest.events) || {}; // 每流累计推送数", ops)
+        # 连线流速：graph.streams[].pushed 每流推送计数差分÷真实间隔（任务 8/P8-H24：
+        # 体的视图事件输出通道单一数据面；每流计数入 events，键=流名）
+        self.assertIn("const events = {}; // graph.streams 每流累计推送数（体→流→观测面单一通道）", ops)
+        self.assertIn("if (row && row.name !== undefined) events[String(row.name)] = Number(row.pushed) || 0;", ops)
         self.assertIn("const dtMs = DS.obsPrevAt ? at - DS.obsPrevAt : 0; // 与上轮的真实间隔", ops)
         self.assertIn("rates[name] = (cur - prev) * 1000 / dtMs; // 条/秒", ops)
         self.assertIn('label.setAttribute("class", "ds-link-rate");', ops)

@@ -82,9 +82,11 @@ class BenchSmokeTest(unittest.TestCase):
         self.assertEqual(config["snapshot_runs"], SMOKE_SNAPSHOT_RUNS)
         self.assertEqual(config["seed"], DEFAULT_SEED)
         self.assertEqual(config["advance_step"], ADVANCE_STEP)
-        self.assertEqual(config["bodies"], 91)
-        # 任务 6（R1）：sys.metrics 恒注册（compile_graph Option B），流数 99 → 100。
-        self.assertEqual(config["streams"], 100)
+        # 任务 8（P8/H24）：三视图体（view.dashboard/log/dynamic_graph）入册 91→94。
+        self.assertEqual(config["bodies"], 94)
+        # 任务 6（R1）：sys.metrics 恒注册（compile_graph Option B），流数 100 → 101
+        # （任务 8 增 view.render 声明流）。
+        self.assertEqual(config["streams"], 101)
         self.assertEqual(config["compile"], {"expand": False, "eliminate_pure": True})
         self.assertGreater(config["events_per_iter"], 0.0)
 

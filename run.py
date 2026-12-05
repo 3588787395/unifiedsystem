@@ -3672,6 +3672,17 @@ class System:
             parts_dir = os.path.join(target, "parts")
             os.makedirs(parts_dir, exist_ok=True)
             skip = self._persist_skip_ids()
+            # 任务 8（P8-H24）：落盘前按体实时状态刷新既有部件——帧尾消费型体
+            # （view.dashboard 订阅 sys.metrics，Mtr 在引擎帧尾 _flush_metrics
+            # 投递，晚于帧中 _snapshot 拍部件）部件滞后一拍，恢复将丢该拍的
+            # 累计修订计数，恢复重放逐字节一致被破坏；其余体 _deliver 内完成
+            # 状态更新，刷新幂等（部件字节不变）。只刷新 store 既有部件
+            # （不新增），不产生 trace 快照记录（不经 engine._snapshot）。
+            _existing_parts = set(self.store.ids())
+            for _body in self.engine.body_table.values():
+                for _part_id, _data in _body.snapshot_parts(_body.state).items():
+                    if _part_id in _existing_parts:
+                        self.store.put(_part_id, _data)
             records = []
             part_hashes = []
             total_bytes = 0

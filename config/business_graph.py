@@ -902,6 +902,15 @@ BUSINESS_DSL = {
             "semantics": "Snapshot",
             "capacity": 32,
         },
+        {
+            "name": "view.render",
+            "schema": ["RenderSnapshotEvent", "LogRecordEvent"],
+            "key": "subject",
+            "order": "FIFO",
+            "buffer": "Latest",
+            "semantics": "Snapshot",
+            "capacity": 64,
+        },
     ],
     "bodies": [
         {
@@ -1898,6 +1907,43 @@ BUSINESS_DSL = {
             "role": "container",
             "subscribe": ["metrics.report"],
             "produce": [],
+        },
+        {
+            "id": "view.dashboard",
+            "type": "view",
+            "label": "指标看板",
+            "role": "view",
+            "subscribe": ["sys.metrics", "pool.snapshot", "fill.report"],
+            "produce": ["view.render"],
+            "params": {"view_role": "dashboard"},
+        },
+        {
+            "id": "view.log",
+            "type": "view",
+            "label": "审计日志",
+            "role": "view",
+            "subscribe": ["order.audit"],
+            "produce": ["view.render"],
+            "params": {"view_role": "log", "rotation": 200},
+        },
+        {
+            "id": "view.dynamic_graph",
+            "type": "view",
+            "label": "行情动态图",
+            "role": "view",
+            "subscribe": [
+                "field.update",
+                "signal.ranking",
+                "pool.snapshot",
+                "timer.ticks",
+            ],
+            "produce": ["view.render"],
+            "params": {"view_role": "dynamic_graph"},
+            "ports": {
+                "in": {
+                    "timer.ticks": {"subjects": ["view.dynamic_graph"]},
+                },
+            },
         },
     ],
 }
