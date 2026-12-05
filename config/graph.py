@@ -625,6 +625,13 @@ def ensure_skeleton(body, node):
         骨架 fn 声明存放在 body.fn_decl（JSON 安全的字符串对），_body_dict 经其暴露 "fn" 键。
 
     幂等：对同一 (body, node) 重复调用，六项属性值不变（已有属性不覆盖）。
+
+    任务 11（P11/H27/B-2，doc B:73）：六项落定后装配期触发 lifecycle 钩子
+    （方案 b——装配层调用，引擎零涉）：lifecycle.init 真值 → 零参调
+    body.init() 恰一次（实例哨兵 _lifecycle_init_done，重复装配不双触发）；
+    lifecycle.destroy 真值 → 装配期仅校验体有可调用 destroy（关闭期调用见
+    run.py System.shutdown）；声明真值而体缺可调用属性 → ConfigError 含体
+    id（镜像 fn 错误族）。其余 lifecycle 键（draft 等）惰性透传零行为。
     """
     body_id = str(node.get("id") or getattr(body, "id", "") or "?")
     decl = _normalize_fn_decl(node, body_id)
@@ -650,7 +657,58 @@ def ensure_skeleton(body, node):
         body.modules = {key: True for key in MODULE_KEYS}
     if not hasattr(body, "fn_decl"):
         body.fn_decl = decl
+    # 任务 11（P11/H27/B-2，doc B:73）生命周期钩子（方案 b）：六项骨架落定后
+    # 装配期触发——声明见 contract.lifecycle（init/destroy 真值键），钩子本体
+    # 是体对象可调用属性（同 fn 先例）；引擎零涉（调用点在装配/关闭层）。
+    _run_lifecycle_init(body)
+    _check_lifecycle_destroy(body)
     return body
+
+
+def _run_lifecycle_init(body):
+    """任务 11（P11/H27/B-2，doc B:73）lifecycle.init 钩子：装配期恰一次。
+
+    方案 b：只在 ensure_skeleton 六项落定后触发（本函数被其尾部调用），
+    引擎零涉。contract.lifecycle.init 真值且体有可调用 init 属性 → 零参
+    调用，返回值忽略（体自持 state 就地初始化，无 None 回写歧义）；体实例
+    哨兵 _lifecycle_init_done 防 ensure_skeleton 重复调用双触发（幂等契约
+    兼容）；声明真值而体缺可调用 init 属性 → ConfigError 含体 id（镜像
+    fn 错误族）。其余 lifecycle 键（draft 等）惰性透传零行为。恰一次按体
+    实例计：重编译/切换产生新实例各自装配各自 init；restore_snapshots 不
+    重建实例故不重触发。
+    """
+    lifecycle = ((getattr(body, "contract", None) or {}).get("lifecycle") or {})
+    if not lifecycle.get("init"):
+        return
+    if getattr(body, "_lifecycle_init_done", False):
+        return
+    body_id = str(getattr(body, "id", "") or "?")
+    init = getattr(body, "init", None)
+    if not callable(init):
+        raise ConfigError(
+            "统一体 %s 声明 lifecycle.init 钩子但缺可调用 init 属性" % body_id
+        )
+    init()
+    body._lifecycle_init_done = True
+
+
+def _check_lifecycle_destroy(body):
+    """任务 11（P11/H27/B-2，doc B:73）lifecycle.destroy 装配期对称检查。
+
+    关闭期调用在 run.py System.shutdown()（方案 b 关闭层）；装配期仅校验
+    声明真值的体有可调用 destroy 属性（关闭时才炸是最坏时机）。纯验证，
+    幂等可重入；声明真值而体缺可调用属性 → ConfigError 含体 id（镜像
+    fn 错误族）。
+    """
+    lifecycle = ((getattr(body, "contract", None) or {}).get("lifecycle") or {})
+    if not lifecycle.get("destroy"):
+        return
+    body_id = str(getattr(body, "id", "") or "?")
+    if not callable(getattr(body, "destroy", None)):
+        raise ConfigError(
+            "统一体 %s 声明 lifecycle.destroy 钩子但缺可调用 destroy 属性"
+            % body_id
+        )
 
 
 def _factory_demo_mapper(node, ctx):

@@ -40,6 +40,11 @@ class DemoMapper(Body):
 class DemoSink(Body):
     """示例汇：只累计计数与求和，不再产出事件。"""
 
+    # 任务 11（P11/H27/B-2，doc B:73）生命周期钩子正例载具：可选 init/destroy
+    # 体方法，声明门控见 contract.lifecycle（config/graph.py _run_lifecycle_init
+    # 与 run.py System.shutdown）。计数与记录序均为实例属性、非 state 键——
+    # 不进快照/序列化；未声明时两方法零触发，构造与 fn 行为零变更。
+
     def __init__(self):
         super().__init__(
             id="demo.sink",
@@ -49,6 +54,17 @@ class DemoSink(Body):
             fn=self._sink,
             label="示例汇",
         )
+
+    def init(self):
+        """B-2 装配期钩子（恰一次）：计数并记记录序首项。"""
+        self.init_calls = int(getattr(self, "init_calls", 0)) + 1
+        if not hasattr(self, "lifecycle_order"):
+            self.lifecycle_order = []
+        self.lifecycle_order.append("init")
+
+    def destroy(self):
+        """B-2 关闭期钩子（恰一次）：计数。"""
+        self.destroy_calls = int(getattr(self, "destroy_calls", 0)) + 1
 
     def _sink(self, state, events):
         new_state = dict(state)

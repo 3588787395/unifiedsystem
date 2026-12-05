@@ -3870,6 +3870,41 @@ class System:
             self.last_persist = result
             return result
 
+    def shutdown(self) -> list:
+        """任务 11（P11/H27/B-2，doc B:73）destroy 钩子：关闭路径逐体恰一次。
+
+        方案 b 关闭层：持 self.lock（RLock，防御性——main() 路径 join 超时后
+        worker 理论可能仍在最后一拍；可重入无死锁风险）遍历引擎体表
+        （调度权威）；contract.lifecycle.destroy 真值者零参调用 body.destroy()
+        （装配期 _check_lifecycle_destroy 已保证可调用）；体实例哨兵
+        _lifecycle_destroy_done 防双调（成功才置位，失败体可经再次 shutdown
+        重试）。per-body 异常收集不中断遍历（关闭尽力而为），本方法不抛
+        （finally 路径不掩盖既有异常），错误经 stderr 打印并返回
+        [(body_id, repr(exc)), …]。调用方须先停泵（main() 于 stop_event.set()
+        ＋server.server_close()＋thread.join() 后调用；run_once --once 非关闭
+        路径不接）。手装驻留体无 contract 属性 → 跳过，天然安全。
+        """
+        errors = []
+        with self.lock:
+            table = dict(getattr(self.engine, "body_table", None) or {})
+            for body in table.values():
+                lifecycle = ((getattr(body, "contract", None) or {})
+                             .get("lifecycle") or {})
+                if not lifecycle.get("destroy"):
+                    continue
+                if getattr(body, "_lifecycle_destroy_done", False):
+                    continue
+                body_id = str(getattr(body, "id", "") or "?")
+                try:
+                    body.destroy()
+                    body._lifecycle_destroy_done = True
+                except Exception as exc:  # 关闭尽力而为：单体失败不阻断其余体
+                    errors.append((body_id, repr(exc)))
+        for body_id, message in errors:
+            print("[shutdown] 统一体 %s destroy 失败: %s" % (body_id, message),
+                  file=sys.stderr)
+        return errors
+
     def restore_snapshots(self, directory) -> dict:
         """从快照目录恢复：存储原字节回填 + 各体状态重播 + 时钟定位 + 堆快进 + 在途重推。
 
@@ -6442,6 +6477,7 @@ def main(argv=None) -> int:
         stop_event.set()
         server.server_close()
         thread.join(timeout=2.0)
+        system.shutdown()  # 任务 11（P11/H27/B-2）：destroy 钩子（worker 已停后逐体恰一次）
     return 0
 
 
