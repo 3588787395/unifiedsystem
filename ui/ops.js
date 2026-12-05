@@ -9273,21 +9273,24 @@
     return isNaN(date.getTime()) ? String(ts) : date.toISOString().replace("T", " ").slice(0, 19) + "Z";
   }
 
-  /* ---------- 任务 11b·观测页签：DS.observe 开＝单次三接口只读汇总；关＝占位 ---------- */
+  /* ---------- 任务 11b·观测页签：DS.observe 开＝单次三接口只读汇总；关＝占位 ----------
+     任务 10（P10/H26/A-18）：第三接口 GET /api/status——渲染快照（RenderSnapshot
+     字面 kind 的外露面，status.render 八键摘要，doc A:187/:288 观测语义）并入
+     观测汇总；无新通道（spec §4-2 终局裁定）。 */
 
   function dsBottomObserveHtml() { // 关＝占位（含当前开关态）；开＝骨架（run 填充）
     let html = '<div class="ds-bottom-head"><b>观测</b><span>运行指标只读汇总</span></div>';
     if (!DS.observe) {
-      return html + '<div class="ds-bottom-note">按 R 开启观测后显示（当前：观测叠加关）。开启后画布叠加 1.5s 轮询徽章/流速；本页签为两接口单次拉取只读汇总。</div>';
+      return html + '<div class="ds-bottom-note">按 R 开启观测后显示（当前：观测叠加关）。开启后画布叠加 1.5s 轮询徽章/流速；本页签为三接口单次拉取只读汇总。</div>';
     }
-    return html + '<div class="ds-bottom-note">拉取中…（GET /api/lag ＋ /api/graph）</div>';
+    return html + '<div class="ds-bottom-note">拉取中…（GET /api/lag ＋ /api/graph ＋ /api/status）</div>';
   }
 
   function dsBottomObserveHeadHtml() { // 头行（无按钮——重进页签或按 R 关再开重新拉取）
     return '<div class="ds-bottom-head"><b>观测</b><span>运行指标只读汇总</span></div>';
   }
 
-  async function dsBottomObserveRun() { // 单次两接口并发拉取（独立过期令牌；不轮询）
+  async function dsBottomObserveRun() { // 单次三接口并发拉取（独立过期令牌；不轮询）
     const box = document.getElementById("ds-bottom-body");
     if (!box || DS_BOTTOM.tab !== "observe" || !DS.observe) return;
     const token = DS_BOTTOM.observeSeq = DS_BOTTOM.observeSeq + 1; // 过期令牌
@@ -9295,9 +9298,11 @@
     try {
       // 任务 8（P8-H24）：数据源改体的视图事件输出通道（/api/lag＋/api/graph），
       // 不再拉取/拼装 /api/telemetry。
-      const fetched = await Promise.all([getJSON("/api/lag"), getJSON("/api/graph")]);
+      // 任务 10（P10/H26/A-18）：第三接口 /api/status——渲染快照（RenderSnapshot）
+      // 外露面并入观测汇总（status.render 八键；无新通道）。
+      const fetched = await Promise.all([getJSON("/api/lag"), getJSON("/api/graph"), getJSON("/api/status")]);
       if (token !== DS_BOTTOM.observeSeq || !box.isConnected) return; // 过期响应丢弃
-      box.innerHTML = dsBottomObserveSummaryHtml(fetched[0], fetched[1]);
+      box.innerHTML = dsBottomObserveSummaryHtml(fetched[0], fetched[1], fetched[2]);
     } catch (err) {
       if (token !== DS_BOTTOM.observeSeq || !box.isConnected) return;
       box.innerHTML = dsBottomObserveHeadHtml() +
@@ -9324,7 +9329,7 @@
     return rows;
   }
 
-  function dsBottomObserveSummaryHtml(lag, graph) { // 两源真实字段只读汇总（不轮询）
+  function dsBottomObserveSummaryHtml(lag, graph, status) { // 三源真实字段只读汇总（不轮询）
     const bodies = (graph && Array.isArray(graph.bodies)) ? graph.bodies.length : 0;
     const streams = (graph && Array.isArray(graph.streams)) ? graph.streams.length : 0;
     const windows = (lag && Array.isArray(lag.windows)) ? lag.windows.length : 0;
@@ -9337,6 +9342,9 @@
       if (row && row.name === "view.render") { renderRow.pushed = Number(row.pushed) || 0; renderRow.depth = Number(row.depth) || 0; return true; }
       return false;
     });
+    // 任务 10（P10/H26/A-18）：渲染快照（RenderSnapshot 外露面——status.render
+    // 八键全字段：v/rev/体/流/选区/问题/编译/计划流；doc A:288 观测语义）。
+    const rs = (status && status.render && typeof status.render === "object") ? status.render : {};
     let html = '<div class="ds-obs-grid">' +
       '<div class="ds-obs-cell"><b>视图事件</b><span>视图体 ' + viewBodies.length + " · 开 " +
       viewBodies.filter(function (row) { return row.on; }).length + " · 事件产出 " + viewOutputs +
@@ -9349,6 +9357,11 @@
         ? " · 最大 " + num(tl.max, 0).toFixed(3) + " · 均值 " + num(tl.mean, 0).toFixed(3) +
           " · 最近 " + num(tl.last, 0).toFixed(3)
         : " · 暂无样本") + "</span></div>" +
+      '<div class="ds-obs-cell"><b>渲染快照</b><span>RenderSnapshot v' + num(rs.version, 0) +
+      " · rev " + num(rs.rev, 0) + " · 体 " + num(rs.bodies, 0) + " · 流 " + num(rs.streams, 0) +
+      " · 选区 " + num(rs.selection, 0) + " · 问题 " + num(rs.issues, 0) +
+      (rs.compiled ? " · 已编译" : " · 未编译") + " · 计划流 " + num(rs.planned_streams, 0) +
+      "</span></div>" +
       "</div>";
     if (viewBodies.length) { // 三视图体明细（M8 开关逐体；体的视图事件输出计数）
       html += '<div class="ds-bottom-note">视图体明细（体 → view.render 事件输出，M8 逐体）：</div>';
@@ -9980,21 +9993,25 @@
     try {
       // 任务 8（P8-H24）：观测面数据源改体的视图事件输出通道——
       // /api/lag（滞后）＋/api/graph（bodies[].produce 含 view.render 逐体
-      // 检测 M8 开关；streams[].pushed 每流累计推送），不再拼装 /api/telemetry。
+      // 检测 M8 开关；streams[].pushed 每流累计推送）＋/api/status（任务 10
+      // P10/H26：status.render 渲染快照八键——RenderSnapshot 外露面），不再
+      // 拼装 /api/telemetry。
       const fetched = await Promise.all([
         getJSON("/api/lag"),
         getJSON("/api/graph"),
+        getJSON("/api/status"), // 任务 10：渲染快照（观测页签复用本轮数据）
       ]);
       if (token !== DS.obsSeq || !DS.observe) return; // 过期响应丢弃
       const lag = fetched[0];
       const graph = fetched[1];
+      const status = fetched[2]; // 任务 10：status.render 八键摘要
       const at = Date.now();
       const events = {}; // graph.streams 每流累计推送数（体→流→观测面单一通道）
       ((graph && Array.isArray(graph.streams)) ? graph.streams : []).forEach(function (row) {
         if (row && row.name !== undefined) events[String(row.name)] = Number(row.pushed) || 0;
       });
       const dtMs = DS.obsPrevAt ? at - DS.obsPrevAt : 0; // 与上轮的真实间隔
-      DS.obsData = { lag: lag, graph: graph }; // 缓存（卡片/连线重建后按缓存重绘叠加）
+      DS.obsData = { lag: lag, graph: graph, status: status }; // 缓存（卡片/连线重建后按缓存重绘叠加）
       dsObserveBadges(graph, lag); // 卡片徽章（按体 id 只更新文本，不整卡重渲）
       const rates = {}; // 连线流速：graph.streams[].pushed 每流推送计数差分÷真实间隔
       if (DS.obsPrev && dtMs > 0) {
@@ -10013,7 +10030,7 @@
       if (DS_BOTTOM.tab === "observe" && DS.observe) { // 观测页签展开：复用本轮数据刷新（零重拉）
         DS_BOTTOM.observeSeq += 1; // 作废页签在途单次拉取（tick 数据更新鲜）
         const box = document.getElementById("ds-bottom-body");
-        if (box) box.innerHTML = dsBottomObserveSummaryHtml(lag, graph);
+        if (box) box.innerHTML = dsBottomObserveSummaryHtml(lag, graph, status);
       }
     } catch (err) {
       if (token === DS.obsSeq) DS.obsErrs += 1; // 只读轮询失败：静默计数下轮重试

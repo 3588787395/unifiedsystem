@@ -13,7 +13,7 @@ doc A:236 逐字：「独立视图。它们都是统一体卡片，只是角色�
 不同」——四体与 problem_view 同范式（单一订阅设计器内部流 sys.designer.bus、
 卡片同构、手工装配面体不进平台注册表）；产视图事件 view.timer/view.snapshot/
 view.refactor/view.console（DESIGNER_KINDS 9→14 收录，回投总线无人消费、
-同轮排空静止——render.snapshot 先例）；ui/ops.js 对应页签改消费体输出
+同轮排空静止——RenderSnapshot 先例，任务 10 落字面）；ui/ops.js 对应页签改消费体输出
 （GET /api/designer/view/<id> 只读路由白名单 DESIGNER_VIEW_IDS）。
 
 判据 1-5（.trae/specs/close-audit-warnings-v3-7/tasks.md:118-130）：
@@ -246,10 +246,10 @@ class DesignerChainSettleTests(unittest.TestCase):
 
     实测口径（wrap queue.drain 捕获每轮 (cat, kind)）：demo 模板（编译成功）
     set_model 链批次 [1,1,2,7,1,0]＝5 轮静止——round3 批 7＝六体链 4
-    （problem.report/compile.result/execution.plan/render.snapshot）＋四体
-    中三体 view.* 3；renderer 双物化（round3 model.changed＋round4 编译终态，
-    version 2）；console.eval 链 [1,1,0]＝2 轮。四体连排不加轮数（六体链
-    5 轮不变），远小于 DESIGNER_MAX_ROUNDS=32 上限。
+    （problem.report/compile.result/execution.plan/RenderSnapshot——任务 10
+    落字面）＋四体中三体 view.* 3；renderer 双物化（round3 model.changed＋
+    round4 编译终态，version 2）；console.eval 链 [1,1,0]＝2 轮。四体连排
+    不加轮数（六体链 5 轮不变），远小于 DESIGNER_MAX_ROUNDS=32 上限。
     """
 
     def _system(self):
@@ -289,7 +289,7 @@ class DesignerChainSettleTests(unittest.TestCase):
         # round3 批：六体 4 枚＋四体中三体 view.*（console_view 无源事件缺席）
         self.assertEqual(
             {"problem.report", "compile.result", "execution.plan",
-             "render.snapshot", "view.timer", "view.snapshot", "view.refactor"},
+             "RenderSnapshot", "view.timer", "view.snapshot", "view.refactor"},
             {kind for _, kind in rounds[3]},
         )
         # renderer 双物化：round3 消费 model.changed、round4 消费编译终态

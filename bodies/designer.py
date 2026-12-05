@@ -13,7 +13,7 @@ snapshot_diff_view/refactor_log_view/console_view）——§4 树六枚视图类
                                                      view.state/compile.request
   validator      校验角色        bus                 problem.report
   compiler       编译角色        bus                 compile.result/execution.plan
-  renderer       视图角色（物化） bus                 render.snapshot
+  renderer       视图角色（物化） bus                 RenderSnapshot（字面 kind，任务 10）
   problem_view   视图角色        bus                 —（末梢，无产出）
 
 四视图体契约（任务 9；doc A §4:172-175——同订阅总线、卡片同构 :236）：
@@ -38,7 +38,7 @@ Cmd 请求与 Evt 产物共流，靠 cat/kind 区分），schema ＝ ``DESIGNER_
     → Evt model.changed → validator（validate_design/lint 纯函数）→ problem.report
                         → compiler（compile_graph 纯函数）→ compile.result
                                                              + execution.plan
-    → renderer（物化）→ render.snapshot → problem_view（问题面板末梢）
+    → renderer（物化）→ RenderSnapshot → problem_view（问题面板末梢）
 
 事件链在 POST 处理器内同步步进到静默（System.designer_event 持锁
 ``_drain_designer``，与 _drain_lifecycle 同机制——pump 安全：正常泵帧期间
@@ -850,7 +850,15 @@ class RendererBody(Body):
     """视图角色（物化）：设计快照唯一物化点——GET /api/designer/render 读此（只读）。
 
     只读镜像最近一次链路产物（模型/问题/编译/计划/选择/视口）；版本号随每次
-    物化递增（render.snapshot）。不发 Cmd、不落盘、不回写设计器状态。
+    物化递增（RenderSnapshot）。不发 Cmd、不落盘、不回写设计器状态。
+
+    任务 10（P10/H26/A-18 doc A:187「renderer ──RenderSnapshot───▶ 界面层」）：
+    产出事件 kind 落字面 ``RenderSnapshot``（体层产出，引擎零涉——kind 是流载荷
+    数据）；载荷＝快照摘要八键（doc A:119「渲染快照（卡片、连线、面板、覆盖
+    层）」对齐：卡片=bodies、连线=streams 计数并载；面板/覆盖层＝issues/
+    compiled/planned_streams/selection），全部由 state 派生——同输入重放两次
+    逐字段一致（无墙钟；事件信封 ts 不属载荷）。外露并入 /api/status 既有
+    status_view 聚合（spec §4-2 终局裁定；无新通道）。
     """
 
     _INPUT_KINDS = (
@@ -907,14 +915,28 @@ class RendererBody(Body):
         if not materialized:
             return new_state, []
         new_state["version"] = int(new_state.get("version", 0)) + 1
+        # 快照摘要（任务 10）：state 派生八键——卡片（bodies）/连线（streams）/
+        # 面板（issues/compiled/planned_streams）/覆盖层（selection）；确定性：
+        # 无墙钟，同输入重放两次逐字段一致。
+        model = new_state.get("model") or {}
+        problems = new_state.get("problems") or {}
+        compile_result = new_state.get("compile") or {}
+        plan = new_state.get("plan") or {}
         return new_state, [
             new_event(
                 "Evt",
-                "render.snapshot",
+                "RenderSnapshot",
                 "designer",
                 {
                     "version": int(new_state["version"]),
                     "rev": int(new_state.get("rev", 0)),
+                    "bodies": len(model.get("bodies") or []),
+                    "streams": len(model.get("streams") or []),
+                    "selection": len(new_state.get("selection") or []),
+                    "issues": len(problems.get("issues") or []),
+                    "compiled": bool(compile_result.get("ok"))
+                    if isinstance(compile_result, dict) else False,
+                    "planned_streams": len(plan.get("streams") or []),
                 },
                 {"body": self.id},
                 ts=time.time(),

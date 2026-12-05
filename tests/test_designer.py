@@ -3163,15 +3163,16 @@ class BottomSixTabsAnchorTests(unittest.TestCase):
 
     def test_observe_tab(self):
         ops = self._ui("ops.js")
-        # 关＝「按 R 开启观测后显示」占位（含当前开关态）；开＝两接口单次并发拉取汇总
+        # 关＝「按 R 开启观测后显示」占位（含当前开关态）；开＝三接口单次并发拉取汇总
         # （任务 8/P8-H24：观测面三面板数据源改体的视图事件输出通道——lag＋graph，
-        # 不再拼装 /api/telemetry；三视图体 M8 开关 bodies[].produce 逐体检测）
+        # 不再拼装 /api/telemetry；三视图体 M8 开关 bodies[].produce 逐体检测；
+        # 任务 10/P10-H26：第三接口 /api/status——status.render 渲染快照外露面）
         self.assertIn("function dsBottomObserveHtml() {", ops)
-        self.assertIn("按 R 开启观测后显示（当前：观测叠加关）。开启后画布叠加 1.5s 轮询徽章/流速；本页签为两接口单次拉取只读汇总。", ops)
+        self.assertIn("按 R 开启观测后显示（当前：观测叠加关）。开启后画布叠加 1.5s 轮询徽章/流速；本页签为三接口单次拉取只读汇总。", ops)
         self.assertIn("async function dsBottomObserveRun() {", ops)
         self.assertIn("const token = DS_BOTTOM.observeSeq = DS_BOTTOM.observeSeq + 1; // 过期令牌", ops)
-        self.assertIn('await Promise.all([getJSON("/api/lag"), getJSON("/api/graph")])', ops)
-        self.assertIn("function dsBottomObserveSummaryHtml(lag, graph) {", ops)
+        self.assertIn('const fetched = await Promise.all([getJSON("/api/lag"), getJSON("/api/graph"), getJSON("/api/status")]);', ops)
+        self.assertIn("function dsBottomObserveSummaryHtml(lag, graph, status) {", ops)
         self.assertIn("function dsObserveViewBodies(graph) {", ops)
         self.assertIn('const on = produce.indexOf("view.render") >= 0; // M8 开关逐体检测（编译期归一）', ops)
         self.assertIn("画布徽章/连线流速由观测叠加轮询刷新（R 开关，1.5s）；本页单次拉取，重进页签或按 R 关再开重新汇总。", ops)
@@ -3271,15 +3272,17 @@ class Task12AnchorTests(unittest.TestCase):
         self.assertIn("clearInterval(DS.obsTimer);", ops)
         self.assertIn("DS.obsTimer = 0;", ops)
         self.assertIn("function dsObserveClear() {", ops)
-        # 单轮：防重入＋两接口并发（任务 8/P8-H24：lag＋graph 体的视图事件输出通道，
-        # 不再拼装 /api/telemetry）＋过期令牌丢弃＋缓存（卡片/连线重建后重绘数据源）
+        # 单轮：防重入＋三接口并发（任务 8/P8-H24：lag＋graph 体的视图事件输出通道，
+        # 不再拼装 /api/telemetry；任务 10/P10/H26：＋/api/status——status.render
+        # 渲染快照外露面，观测页签展开时复用本轮数据传三参）＋过期令牌丢弃＋缓存（卡片/连线重建后重绘数据源）
         self.assertIn("async function dsObserveTick() {", ops)
         self.assertIn("if (!DS.observe || DS.obsBusy) return;", ops)
         self.assertIn("const token = ++DS.obsSeq; // 过期令牌（停表/竞态丢弃旧响应）", ops)
         self.assertIn('getJSON("/api/lag"),', ops)
         self.assertIn('getJSON("/api/graph"),', ops)
+        self.assertIn('getJSON("/api/status"), // 任务 10：渲染快照（观测页签复用本轮数据）', ops)
         self.assertIn("if (token !== DS.obsSeq || !DS.observe) return; // 过期响应丢弃", ops)
-        self.assertIn("DS.obsData = { lag: lag, graph: graph }; // 缓存（卡片/连线重建后按缓存重绘叠加）", ops)
+        self.assertIn("DS.obsData = { lag: lag, graph: graph, status: status }; // 缓存（卡片/连线重建后按缓存重绘叠加）", ops)
         self.assertIn("DS.obsRates = rates; // 缓存（dsDrawLinks 重绘后补画）", ops)
         self.assertIn("DS.obsErrs += 1; // 只读轮询失败：静默计数下轮重试", ops)
         self.assertIn("DS.obsBusy = false;", ops)

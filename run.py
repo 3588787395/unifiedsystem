@@ -2600,10 +2600,17 @@ class System:
         发布状态←设计版本链最新 manifest（list_designs 升序末位）。另附 :74
         全条三不变量段（架构不变量，事实常真）。只读聚合：六体态持 self.lock，
         定义库清单读盘在锁外；每项 state＝机器口径、text＝状态栏渲染文本。
+
+        任务 10（P10/H26/A-18）：render 段＝renderer 体态快照摘要（RenderSnapshot
+        字面 kind 的外露面，doc A:187/:119；八键与事件载荷同源同构）——观测页签
+        经 GET /api/status 消费（无新通道，spec §4-2 终局裁定）。
         """
         with self.lock:
             designer = dict(self._designer_body_state("designer") or {})
             validator = dict(self._designer_body_state("validator") or {})
+            # 任务 10（P10/H26/A-18）：renderer 体态——RenderSnapshot 字面 kind 的
+            # 快照摘要外露（并入既有聚合，spec §4-2 终局裁定；无新通道/新路由）。
+            renderer = dict(self._designer_body_state("renderer") or {})
         last_report = dict(validator.get("last") or {})
         report = dict(last_report.get("report") or {})
         rev = int(designer.get("rev") or 0)
@@ -2672,6 +2679,27 @@ class System:
             "version": str((latest or {}).get("version") or ""),
             "created": str((latest or {}).get("created") or ""),
         }
+        # 任务 10（P10/H26/A-18）：渲染快照段——renderer 体态派生八键摘要（doc
+        # A:119 对齐：卡片=bodies、连线=streams、面板=issues/compiled/
+        # planned_streams、覆盖层=selection）；与 RenderSnapshot 事件载荷同源同构
+        # （GET /api/status 唯一下发通道；观测页签消费，状态栏绑定四项不扩）。
+        render_model = renderer.get("model") or {}
+        render = {
+            "state": "ok" if renderer.get("version") else "idle",
+            "text": ("渲染 v%d · rev %d"
+                     % (int(renderer.get("version") or 0),
+                        int(renderer.get("rev") or 0)))
+            if renderer.get("version") else "未渲染",
+            "version": int(renderer.get("version") or 0),
+            "rev": int(renderer.get("rev") or 0),
+            "bodies": len(render_model.get("bodies") or []),
+            "streams": len(render_model.get("streams") or []),
+            "selection": len(renderer.get("selection") or []),
+            "issues": len((renderer.get("problems") or {}).get("issues") or []),
+            "compiled": bool((renderer.get("compile") or {}).get("ok"))
+            if isinstance(renderer.get("compile"), dict) else False,
+            "planned_streams": len((renderer.get("plan") or {}).get("streams") or []),
+        }
         return {
             "ok": True,
             "modes": list(WORKBENCH_MODES),
@@ -2680,6 +2708,7 @@ class System:
             "tests": tests,
             "genhash": genhash,
             "publish": publish,
+            "render": render,
         }
 
     def record_generate(self, result) -> None:

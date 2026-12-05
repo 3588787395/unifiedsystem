@@ -225,11 +225,17 @@ DESIGNER_KINDS = frozenset({
     # 产出（六体链路；doc A §4 事件流：input→designer→validator/compiler→
     # renderer/problem_view）
     "model.changed", "selection.changed", "view.state", "compile.request",
-    "problem.report", "compile.result", "execution.plan", "render.snapshot",
+    "problem.report", "compile.result", "execution.plan",
+    # 任务 10（P10/H26/A-18 doc A:187「renderer ──RenderSnapshot───▶ 界面层」）：
+    # renderer 产出 kind 落字面 RenderSnapshot（体层产出，引擎零涉——kind 是流
+    # 载荷数据；替换成员 render.snapshot，不并存死成员）；载荷＝快照摘要八键
+    # （doc A:119 对齐）。外露并入 /api/status 既有 status_view 聚合（spec §4-2
+    # 终局裁定；无新通道）。
+    "RenderSnapshot",
     # 任务 9（P9/H25 doc A §4:172-175 设计面四视图体）：求值源事件（POST
     # /api/designer/expression 求值成功后 System.console_eval_record 投递——
     # console_view 历史物化）＋四视图体产出（回投总线后无人消费、同轮排空
-    # 静止，render.snapshot 先例）。
+    # 静止，RenderSnapshot 先例）。
     "console.eval",
     "view.timer", "view.snapshot", "view.refactor", "view.console",
 })
@@ -2767,7 +2773,7 @@ def _factory_renderer(node, ctx):
     body = RendererBody()
     _apply_common(body, node, "renderer")
     body.dsl_role = "视图角色(物化)"
-    body.out_kinds = ["render.snapshot"]
+    body.out_kinds = ["RenderSnapshot"]
     return body
 
 

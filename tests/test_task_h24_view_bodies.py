@@ -349,23 +349,26 @@ class DeletionAndUiSourceTests(unittest.TestCase):
 
         tick = fn_body("async function dsObserveTick() {")
         run = fn_body("async function dsBottomObserveRun() {")
-        summary = fn_body("function dsBottomObserveSummaryHtml(lag, graph) {")
+        summary = fn_body("function dsBottomObserveSummaryHtml(lag, graph, status) {")
         views = fn_body("function dsObserveViewBodies(graph) {")
-        # 三面板数据源改体的视图事件输出通道：lag＋graph 两接口，不再拼装 telemetry
+        # 三面板数据源改体的视图事件输出通道：lag＋graph＋status 三接口（任务 10
+        # P10/H26：第三接口 /api/status——status.render 渲染快照外露面），不再拼装 telemetry
         for face in (tick, run, summary):
             self.assertNotIn('getJSON("/api/telemetry")', face)
         self.assertIn('getJSON("/api/lag")', tick)
         self.assertIn('getJSON("/api/graph")', tick)
+        self.assertIn('getJSON("/api/status")', tick)  # 任务 10：渲染快照源
         self.assertIn('getJSON("/api/lag")', run)
         self.assertIn('getJSON("/api/graph")', run)
+        self.assertIn('getJSON("/api/status")', run)  # 任务 10：渲染快照源
         # 流速=graph.streams[].pushed 每流推送计数差分（体输出计数单一通道）
         self.assertIn("graph.streams", tick)
         self.assertIn("pushed", tick)
         # M8 开关逐体检测：bodies[].produce 含 view.render
         self.assertIn('"view.render"', views)
         self.assertIn("dsObserveViewBodies(graph)", summary)
-        # 底部观测汇总签名：两源（lag, graph）；tick 联动同签名
-        self.assertIn("dsBottomObserveSummaryHtml(lag, graph)", tick)
+        # 底部观测汇总签名：三源（lag, graph, status）；tick 联动同签名（任务 10）
+        self.assertIn("dsBottomObserveSummaryHtml(lag, graph, status)", tick)
         # timer 页等只读旁路保留（观测面之外不受影响）
         self.assertIn("/api/telemetry", text)
 

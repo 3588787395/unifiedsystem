@@ -1117,7 +1117,8 @@ TYPE_META = {
         "subscribe_hint": ["sys.designer.bus"],
         "produce_hint": ["sys.designer.bus"],
         "desc": "设计器渲染体（平台单例，视图角色（物化））：物化模型/选区/视图/"
-                 "问题/编译产物镜像（GET /api/designer/render 只读出口）→render.snapshot。",
+                 "问题/编译产物镜像（GET /api/designer/render 只读出口）→RenderSnapshot"
+                 "（字面 kind，任务 10：快照摘要八键载荷）。",
     },
     "problem_view": {
         "label": "设计器问题面板",
