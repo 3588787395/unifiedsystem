@@ -360,12 +360,15 @@ class WizardUiAnchorTests(unittest.TestCase):
         self.assertIn('data-ds-pubwiz-act="audit"', self.ops, "审计入口按钮")
 
     def test_palette_closed_set_intact(self):
-        """保护性断言：向导入口不进命令面板（DS_PALETTE_CMDS 恒 14 闭集）。"""
+        """保护性断言：命令注册表闭集防未申报增删——任务 7（P7/H18）后
+        恒 22（原 14＋新 8：测试/生成/审查/发布向导/审计/协作后六组补齐；
+        旧「向导不进面板（14）」语义被 H18 判据 1 覆盖性变更取代——
+        pubwiz-open 已注册为「发布向导」组命令）。"""
         palette_start = self.ops.index("DS_PALETTE_CMDS")
         palette_end = self.ops.index("];", palette_start)
         palette = self.ops[palette_start:palette_end]
-        self.assertEqual(14, palette.count('id: "'),
-                         "命令面板闭集 14 不变（test_designer:2703 锚）")
+        self.assertEqual(22, palette.count('id: "'),
+                         "命令注册表闭集 22（H18 全覆盖；test_task_h18_search 锚）")
 
     def test_existing_esc_chain_untouched(self):
         """既有四对话框 Esc 链表达式不动（test_designer:3442 精确串锚）；向导独立分支。"""

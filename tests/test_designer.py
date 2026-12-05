@@ -2691,7 +2691,8 @@ class PaletteBatchAnchorTests(unittest.TestCase):
 
     def test_palette_commands_registry(self):
         ops = self._ui("ops.js")
-        # 命令注册表：恰 14 条（清单外无命令）——校验/编译/应用/发布/回滚/生成/YAML/布局×5/观测开关/保存
+        # 命令注册表：恰 22 条（清单外无命令——任务 7 P7/H18 全覆盖后 14→22，
+        # 新增测试/生成/审查/发布向导/审计/协作后六组）——原 14 条设计/版本/布局/观测/保存零丢失
         self.assertIn("const DS_PALETTE_CMDS = [", ops)
         palette = ops[ops.index("const DS_PALETTE_CMDS = ["):ops.index("function dsPaletteOpen()")]
         for cmd_id in (
@@ -2700,7 +2701,7 @@ class PaletteBatchAnchorTests(unittest.TestCase):
             "observe", "save",
         ):
             self.assertIn('id: "' + cmd_id + '"', palette, cmd_id)
-        self.assertEqual(14, palette.count('id: "'), palette.count('id: "'))
+        self.assertEqual(22, palette.count('id: "'), palette.count('id: "'))
         # 发布/回滚/YAML/生成 已接线（任务 12＋v6.0：命令面板与顶栏按钮同源打开发布/YAML/生成对话框）
         self.assertEqual(0, ops.count("完整操作由任务 12 接线"))
         self.assertIn('run: function () { dsPubOpen(); } },', palette)
@@ -3506,13 +3507,13 @@ class Task12AnchorTests(unittest.TestCase):
         self.assertEqual(0, css.count("由后续任务接线"))
         self.assertEqual(0, page.count('title="后续任务启用"'))
         # 不变量保持：data-ds-act 11（v6.0 生成产物钮）、页签 15（任务 11 H19:308）、检查器 7（任务 8 +modules）、
-        # 阶段 7（任务 7 P1-7 模式条 4→7 段）、面板命令 14
+        # 阶段 7（任务 7 P1-7 模式条 4→7 段）、面板命令 22（任务 7 P7/H18 全覆盖 14→22）
         self.assertEqual(11, page.count("data-ds-act="))
         self.assertEqual(15, page.count("data-ds-tab="))
         self.assertEqual(7, page.count("data-ds-insp="))
         self.assertEqual(7, page.count("data-ds-phase="))
         palette = ops[ops.index("const DS_PALETTE_CMDS = ["):ops.index("function dsPaletteOpen()")]
-        self.assertEqual(14, palette.count('id: "'), palette.count('id: "'))
+        self.assertEqual(22, palette.count('id: "'), palette.count('id: "'))
         # apply/save 既有请求键与文案原样（任务 12 只加 dirty 清零，不改请求）
         self.assertIn('postJSON("/api/designer/apply", { dsl: dsl })', ops)
         self.assertIn('"已应用："', ops)

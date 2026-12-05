@@ -2323,6 +2323,162 @@ class System:
             "records": list(hits),
         }
 
+    # ---- v3-7 任务 7（P7/H18）全局搜索五类聚合（doc D:307） ----
+
+    _SEARCH_GROUPS = ("definitions", "streams", "events", "issues", "artifacts")
+
+    def search_all(self, q, limit=20) -> dict:
+        """全局搜索五类聚合（GET /api/search?q=；v3-7 任务 7 P7/H18 doc D:307）。
+
+        五类（组键恒在，空查询/无命中返空列表不报错——判据 3）：
+        - definitions：统一体（定义）——id/命名空间/名/角色匹配；
+        - streams：流（契约）——definition.graph.streams[].name/schema/semantics；
+        - events：事件（字典）——graph.streams[].schema[] 事件 kind（跨流去重）；
+        - issues：问题（当前校验）——record.validation.errors[]＋
+          validation.lint.issues[]（message/code 匹配）；
+        - artifacts：产物（生成索引）——record.artifacts.targets 名＋所属定义 id。
+
+        每条命中带 label/sub/id 与 jump 跳转目标（口径同任务 6：definition=
+        {id, rev}；artifact 另带 baseDir/targets——判据 2「跳转目标可解析」）。
+        只读零写零审计：经 definition_store 索引与记录直读，不动任何文件。
+        """
+        q_raw = str(q or "")
+        word = q_raw.strip().lower()
+        limit = max(1, min(int(limit or 20), 50))
+        groups = {name: [] for name in self._SEARCH_GROUPS}
+        if not word:
+            return {
+                "query": q_raw,
+                "limit": limit,
+                "groups": groups,
+                "counts": {name: 0 for name in self._SEARCH_GROUPS},
+            }
+        for row in self.definition_store.read_index().get("records") or []:
+            def_id = str(row.get("id") or "")
+            if not def_id:
+                continue
+            try:
+                record = self.definition_store.get(def_id)
+            except Exception:
+                continue  # 索引与记录不一致（并发删档）容错跳过：搜索只读不阻塞
+            rev = int(record.get("rev") or 0)
+            definition = record.get("definition") or {}
+            graph = definition.get("graph") or {}
+            jump_def = {"definition": {"id": def_id, "rev": rev}}
+            sub_head = "%s · %s · rev %d" % (
+                str(record.get("status") or ""), str(record.get("version") or ""), rev)
+            # 1) 统一体（定义）：id/命名空间/名/角色
+            hay_def = " ".join([
+                def_id, str(record.get("namespace") or ""),
+                str(record.get("name") or ""), str(record.get("role") or ""),
+                str(definition.get("name") or ""),
+            ]).lower()
+            if word in hay_def:
+                groups["definitions"].append({
+                    "label": def_id,
+                    "sub": "%s · %s" % (str(record.get("role") or ""), sub_head),
+                    "id": def_id,
+                    "jump": jump_def,
+                })
+            # 2) 流（契约）：流名/事件 schema/语义匹配
+            for stream in graph.get("streams") or []:
+                if not isinstance(stream, dict):
+                    continue
+                sname = str(stream.get("name") or "")
+                hay_stream = " ".join(
+                    [sname, str(stream.get("semantics") or "")]
+                    + [str(item) for item in (stream.get("schema") or [])]
+                ).lower()
+                if word in hay_stream:
+                    groups["streams"].append({
+                        "label": sname,
+                        "sub": "%s · %s" % (
+                            str(stream.get("semantics") or "—"), sub_head),
+                        "id": def_id,
+                        "jump": jump_def,
+                    })
+            # 3) 事件（字典）：流 schema 事件 kind（跨流去重，保序）
+            seen_kinds = set()
+            for stream in graph.get("streams") or []:
+                if not isinstance(stream, dict):
+                    continue
+                for kind in stream.get("schema") or []:
+                    kind = str(kind)
+                    if kind in seen_kinds:
+                        continue
+                    seen_kinds.add(kind)
+                    if word in kind.lower():
+                        groups["events"].append({
+                            "label": kind,
+                            "sub": sub_head,
+                            "id": def_id,
+                            "jump": jump_def,
+                        })
+            # 4) 问题（当前校验）：schema errors＋linter issues（message/code）＋
+            #    lint.error（编译失败降级消息——ValidatorBody 口径 issues 空但
+            #    error 载 ConfigError 全文，bodies/designer.py validate_definition_payload）
+            validation = record.get("validation") or None
+            if isinstance(validation, dict):
+                for err in validation.get("errors") or []:
+                    text = str(err or "")
+                    if text and word in text.lower():
+                        groups["issues"].append({
+                            "label": text,
+                            "sub": "schema error · " + sub_head,
+                            "id": def_id,
+                            "jump": jump_def,
+                        })
+                lint = validation.get("lint") or {}
+                if isinstance(lint, dict):
+                    lint_error = str(lint.get("error") or "")
+                    if lint_error and word in lint_error.lower():
+                        groups["issues"].append({
+                            "label": lint_error,
+                            "sub": "lint error · " + sub_head,
+                            "id": def_id,
+                            "jump": jump_def,
+                        })
+                    for issue in lint.get("issues") or []:
+                        if not isinstance(issue, dict):
+                            continue
+                        text = str(issue.get("message") or issue.get("code") or "")
+                        if text and word in text.lower():
+                            groups["issues"].append({
+                                "label": text,
+                                "sub": "lint · " + sub_head,
+                                "id": def_id,
+                                "jump": jump_def,
+                            })
+            # 5) 产物（生成索引）：生成目标名＋所属定义 id
+            artifacts = record.get("artifacts") or None
+            if isinstance(artifacts, dict):
+                for tname, entry in (artifacts.get("targets") or {}).items():
+                    tname = str(tname)
+                    if word not in (tname + " " + def_id).lower():
+                        continue
+                    groups["artifacts"].append({
+                        "label": "%s · %s" % (def_id, tname),
+                        "sub": "target · " + sub_head,
+                        "id": def_id,
+                        "jump": {
+                            "definition": {"id": def_id, "rev": rev},
+                            "artifact": {
+                                "baseDir": str(artifacts.get("baseDir") or ""),
+                                "targets": {
+                                    str(name): str((item or {}).get("path") or "")
+                                    for name, item
+                                    in (artifacts.get("targets") or {}).items()
+                                },
+                            },
+                        },
+                    })
+        return {
+            "query": q_raw,
+            "limit": limit,
+            "groups": {name: rows[:limit] for name, rows in groups.items()},
+            "counts": {name: len(rows) for name, rows in groups.items()},
+        }
+
     # ---- 任务 10（P1-10 测试面板）：GET /api/test/panel 聚合（10.1 八层表） ----
 
     def test_panel(self, def_id=None) -> dict:
@@ -4907,6 +5063,18 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                 self._json(200, body)
             else:
                 self._json(200, system.audit_view(limit))
+        elif path == "/api/search" and method == "GET":
+            # v3-7 任务 7（P7/H18）全局搜索（doc D:307「全局搜索可定位统一体/
+            # 流/事件/问题/产物」）：GET /api/search?q=<词>——五类聚合只读出口，
+            # 组键恒在（空查询/无命中返空列表不报错）；每条命中带跳转目标（口径
+            # 同任务 6）。零写零审计（search_all 纯读 definition_store）。
+            query = parse_qs(urlsplit(self.path).query)
+            q_value = str((query.get("q") or [""])[0])
+            try:
+                search_limit = int(str((query.get("limit") or ["20"])[0]).strip())
+            except ValueError:
+                search_limit = 20
+            self._json(200, system.search_all(q_value, limit=search_limit))
         elif path == "/api/snapshot" and method == "GET":
             query = parse_qs(urlsplit(self.path).query)
             body_id = str((query.get("id") or [""])[0])

@@ -1808,6 +1808,9 @@
     const dsPaletteBtn = document.querySelector("#designer [data-ds-act='palette']");
     if (dsPaletteBtn) dsPaletteBtn.addEventListener("click", dsPaletteToggle);
     dsBindPalette();
+    // 任务 7（P7/H18）：全局搜索接线——搜索框＋结果浮层动态注入（幂等 dsSearchInit；
+    // 顶栏注入点 .ds-actions 之后，index.html/style.css 零改动）
+    dsSearchInit();
     // 任务 11a：顶栏「编译产物」按钮启用——打开底部·编译产物页签（编译请求由页签激活
     // 触发一次；再点已展开页签＝收起，不重复发编译请求）
     const dsCompileBtn = document.querySelector("#designer [data-ds-act='compile']");
@@ -4333,6 +4336,23 @@
       event.preventDefault();
       event.stopImmediatePropagation();
       dsPaletteToggle();
+      return;
+    }
+    if (plain && key === "/") { // 任务 7（P7/H18）：/ 全局搜索浮层开关（doc D:307 右半句
+      // 「全局搜索可定位统一体/流/事件/问题/产物」；浮层常态 display:none 动态注入
+      // document.body，零布局影响；搜索输入框聚焦路径已被上方守卫放行不误触发）
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (DS_SEARCH.open) dsSearchClose();
+      else dsSearchOpen();
+      return;
+    }
+    if (DS_SEARCH.open && key === "Escape") { // 任务 7（P7/H18）：搜索浮层 Esc 优先关闭
+      // （独立分支置于审查/测试面板分支之前——浮层内输入框聚焦路径由 #ds-top-search
+      // 键处理拦截，本分支承接画布/顶栏焦点路径）
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      dsSearchClose();
       return;
     }
     if (DS_REVIEW.open && key === "Escape") { // 任务 11 H12/§3.10：审查视图 Esc 优先关闭
@@ -7408,7 +7428,13 @@
     items: [],
   };
 
-  // 命令注册表（恰 14 条，清单外无命令）：校验/编译/应用/发布/回滚/生成/YAML/布局×5/观测开关/保存
+  // 命令注册表（任务 7 P7/H18 全覆盖，恰 22 条，清单外无命令）：设计/版本/布局/观测/
+  // 测试/生成/审查/发布向导/审计/协作十组——palette 渲染遍历本表（无第二份命令清单；
+  // H18 判据 5：注册表条数＝面板登记数）。
+  // 防回退条款（任务 7 起）：任何新增操作落地必须同步登记本注册表命令一条
+  // （id/名称/分组/run 唯一引用既有处理器——不另写第二入口），palette 随遍历自动
+  // 覆盖；行级带参操作（审计三类跳转、协作行内操作、修复逐项预览/应用）不属全局
+  // 无参命令面，不入本表（其入口在所属页签/行内，H18 覆盖口径＝全局操作面）。
   const DS_PALETTE_CMDS = [
     { id: "validate", name: "校验设计", group: "设计", run: function () { dsValidate(); } },
     { id: "compile", name: "编译设计（体/流轻摘要）", group: "设计", run: dsPaletteCompile },
@@ -7422,10 +7448,20 @@
     { id: "layout-tree", name: "布局：树", group: "布局", run: function () { dsDispatchLayout("3"); } },
     { id: "layout-force", name: "布局：力导向", group: "布局", run: function () { dsDispatchLayout("4"); } },
     { id: "layout-ring", name: "布局：环形", group: "布局", run: function () { dsDispatchLayout("5"); } },
-    { id: "observe", name: "观测叠加开关", group: "视图", run: function () {
+    { id: "observe", name: "观测叠加开关", group: "观测", run: function () {
       dsObserveToggle(); // 与 R 键同源开关＋同文案（任务 12：轮询/徽章/流速生命周期归一）
     } },
     { id: "save", name: "保存工作台", group: "设计", run: dsPaletteSave },
+    // 任务 7（P7/H18）补齐六组：测试/生成/审查/发布向导/审计/协作——run 唯一引用既有
+    // 处理器（页签切换走 dsBottomSetTab 同页签收起语义；筛选/向导/审查走同源函数）
+    { id: "test-tab", name: "测试结果页签", group: "测试", run: function () { dsBottomSetTab("tests"); } },
+    { id: "gen-tab", name: "生成产物页签", group: "生成", run: function () { dsBottomSetTab("artifacts"); } },
+    { id: "review-open", name: "打开审查视图", group: "审查", run: function () { dsReviewOpen(); } },
+    { id: "pubwiz-open", name: "发布向导（四门禁＋回滚点）", group: "发布向导", run: function () { dsPubWizOpen(); } },
+    { id: "audit-tab", name: "审计时间线页签", group: "审计", run: function () { dsBottomSetTab("audit"); } },
+    { id: "audit-filter-apply", name: "审计筛选：应用", group: "审计", run: function () { dsAuditFilterApply(); } },
+    { id: "audit-filter-clear", name: "审计筛选：清除", group: "审计", run: function () { dsAuditFilterClear(); } },
+    { id: "collab-tab", name: "协作页签（任务/变更集/锁定）", group: "协作", run: function () { dsBottomSetTab("collab"); } },
   ];
 
   // 编译命令：POST /api/designer/compile（请求键 dsl）→ 成功状态栏轻摘要（counts.bodies/
@@ -7581,6 +7617,151 @@
     });
     const btn = document.querySelector("#designer [data-ds-act='palette']");
     if (btn) btn.addEventListener("click", dsPaletteToggle); // 顶栏「命令面板」按钮
+  }
+
+  /* ----- 任务 7（P7/H18）全局搜索：五类聚合＋跳转（doc D:307「全局搜索可定位
+  统一体/流/事件/问题/产物」）。GET /api/search?q= 只读零写；搜索浮层动态注入
+  document.body（index.html/style.css 零改动——样式全行内；常态 display:none
+  不参与布局流——顶栏/检查器几何零影响，/ 键开关；结果复用 ds-palette-item/
+  ds-insp-hint 既有类）；跳转复用检查器记录页签与生成产物页签既有函数（与审计
+  跳转同源）。 ----- */
+
+  const DS_SEARCH = { // 状态：bound=注入绑定幂等、open=浮层开关、timer=防抖句柄、seq=请求令牌防旧覆盖新
+    bound: false,
+    open: false,
+    timer: 0,
+    seq: 0,
+  };
+
+  // 全局搜索浮层动态注入（document.body 末尾——常态 display:none 零布局影响）；
+  // input 防抖 300ms 拉取、Esc（输入框路径）/点幕布收浮层、结果点击经
+  // data-ds-search-jump 委托跳转（mousedown 拦截防夺焦点令点击先于收起）
+  function dsSearchInit() {
+    if (DS_SEARCH.bound) return;
+    if (document.getElementById("ds-search-layer")) return;
+    DS_SEARCH.bound = true;
+    const layer = document.createElement("div");
+    layer.id = "ds-search-layer";
+    layer.style.display = "none"; // 常态隐藏：不参与任何布局（修复顶栏注入撑宽致检查器右移出视口）
+    layer.style.position = "fixed";
+    layer.style.inset = "0";
+    layer.style.zIndex = "70";
+    layer.style.background = "rgba(8,14,22,.46)";
+    layer.innerHTML =
+      '<div role="dialog" aria-label="全局搜索" style="position:absolute;top:12vh;left:50%;' +
+      'transform:translateX(-50%);width:540px;max-width:92vw;background:#fff;' +
+      'border-radius:8px;box-shadow:0 10px 32px rgba(15,35,70,.28);overflow:hidden">' +
+      '<input id="ds-top-search" type="text" autocomplete="off" spellcheck="false" ' +
+      'placeholder="全局搜索：统一体/流/事件/问题/产物" aria-label="全局搜索（统一体/流/事件/问题/产物）" ' +
+      'style="display:block;width:100%;box-sizing:border-box;padding:10px 14px;font-size:13px;' +
+      'border:0;border-bottom:1px solid #b9c4d0;outline:none">' +
+      '<div id="ds-search-drop" style="max-height:56vh;overflow:auto;background:#fff"></div></div>';
+    document.body.appendChild(layer);
+    const input = document.getElementById("ds-top-search");
+    const drop = document.getElementById("ds-search-drop");
+    if (!input || !drop) return;
+    input.addEventListener("input", function () {
+      if (DS_SEARCH.timer) clearTimeout(DS_SEARCH.timer);
+      DS_SEARCH.timer = setTimeout(dsSearchRun, 300); // 防抖 300ms（连续输入只发末次）
+    });
+    input.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") dsSearchClose(); // Esc 收浮层（不清词；输入框聚焦路径）
+    });
+    layer.addEventListener("mousedown", function (event) { // 点幕布收浮层
+      if (event.target === layer) dsSearchClose();
+    });
+    drop.addEventListener("mousedown", function (event) { event.preventDefault(); });
+    drop.addEventListener("click", function (event) { // 跳转委托（kind=definition|artifact）
+      const hit = event.target.closest ? event.target.closest("[data-ds-search-jump]") : null;
+      if (hit) dsSearchJump(String(hit.dataset.dsSearchJump || ""), String(hit.dataset.dsSearchKey || ""));
+    });
+  }
+
+  // / 键开：显示浮层＋聚焦输入框（已有词即跑一次搜索）
+  function dsSearchOpen() {
+    const layer = document.getElementById("ds-search-layer");
+    const input = document.getElementById("ds-top-search");
+    if (!layer || !input) return;
+    layer.style.display = "block";
+    DS_SEARCH.open = true;
+    input.focus();
+    if (String(input.value || "").trim()) dsSearchRun();
+  }
+
+  // 关：隐藏浮层＋收结果（DS_SEARCH.open 复位于层显隐之后）
+  function dsSearchClose() {
+    const layer = document.getElementById("ds-search-layer");
+    if (layer) layer.style.display = "none";
+    DS_SEARCH.open = false;
+    dsSearchHide();
+  }
+
+  function dsSearchHide(drop) {
+    const box = drop || document.getElementById("ds-search-drop");
+    if (box) box.innerHTML = "";
+  }
+
+  // 拉取：空词收浮层不请求（判据 3）；非空 GET /api/search?q=（encodeURIComponent 编码）
+  async function dsSearchRun() {
+    const input = document.getElementById("ds-top-search");
+    const drop = document.getElementById("ds-search-drop");
+    if (!input || !drop) return;
+    const q = String(input.value || "").trim();
+    if (!q) { dsSearchHide(drop); return; }
+    const token = DS_SEARCH.seq = DS_SEARCH.seq + 1;
+    drop.classList.remove("hidden");
+    drop.innerHTML = '<div class="ds-insp-hint">搜索中…（' + esc(q) + "）</div>";
+    let data;
+    try {
+      data = await getJSON("/api/search?q=" + encodeURIComponent(q));
+    } catch (err) {
+      if (token !== DS_SEARCH.seq) return;
+      drop.innerHTML = '<div class="ds-insp-hint">搜索失败：' +
+        esc(String((err && err.message) || err)) + "</div>";
+      return;
+    }
+    if (token !== DS_SEARCH.seq) return;
+    dsSearchRender(drop, (data && data.groups) || {}, q);
+  }
+
+  // 五组渲染（统命中>0 恒显五类组标题＋计数；全空显「无匹配」；条目 data-ds-search-jump）
+  function dsSearchRender(drop, groups, q) {
+    const cats = [ // 五类：键 / 展示名 / 跳转类别（definition=定义记录；artifact=产物页签）
+      ["definitions", "统一体（定义）", "definition"],
+      ["streams", "流（契约）", "definition"],
+      ["events", "事件（字典）", "definition"],
+      ["issues", "问题（当前校验）", "definition"],
+      ["artifacts", "产物（生成索引）", "artifact"],
+    ];
+    let total = 0;
+    cats.forEach(function (cat) {
+      total += Array.isArray(groups[cat[0]]) ? groups[cat[0]].length : 0;
+    });
+    if (!total) {
+      drop.innerHTML = '<div class="ds-insp-hint">无匹配（' + esc(q) + "）</div>";
+      return;
+    }
+    let html = "";
+    cats.forEach(function (cat) {
+      const rows = Array.isArray(groups[cat[0]]) ? groups[cat[0]] : [];
+      html += '<div class="ds-insp-hint"><b>' + cat[1] + "</b> · " + rows.length + "</div>";
+      rows.forEach(function (row) {
+        html += '<div class="ds-palette-item" data-ds-search-jump="' + esc(cat[2]) +
+          '" data-ds-search-key="' + esc(String((row && row.id) || "")) + '" role="link" tabindex="0">' +
+          "<b>" + esc(String((row && row.label) || "")) + "</b><i>" +
+          esc(String((row && row.sub) || "")) + "</i></div>";
+      });
+    });
+    drop.innerHTML = html;
+  }
+
+  // 跳转委托：artifact → 生成产物页签（dsAuditJumpArtifact 同源）；其余四类 →
+  // 检查器记录页签（dsInspOpenRecord 同源——定义/流/事件/问题均落所属定义记录）
+  function dsSearchJump(kind, key) {
+    if (!key) return;
+    if (kind === "artifact") dsAuditJumpArtifact(key);
+    else dsInspOpenRecord(key);
+    dsSearchClose(); // 跳转即关浮层（浮层为 fixed 全屏薄幕，不关会盖住跳转目标）
   }
 
   // 检查器事件绑定（幂等 DS_INSP.bound）：页签条点击切换＋内容容器 change/click 冒泡委托

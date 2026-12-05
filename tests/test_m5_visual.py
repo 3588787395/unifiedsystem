@@ -1218,7 +1218,7 @@ class TestVisualizationContract(unittest.TestCase):
         self.assertEqual(["app.js", "index.html", "ops.js", "style.css"], files)
         total = sum(len(path.read_text(encoding="utf-8").splitlines())
                     for path in (ROOT / "ui").iterdir() if path.is_file())
-        self.assertLessEqual(total, 25715, total)  # 任务 6（v3-7 P6/H15 审计时间线筛选＋跳转）帽：25626→25715（ops.js +89＝审计页五维筛选栏（data-ds-audit-filter 六控件＋筛选/清除）＋dsAuditFilterHarvest/Apply/Clear＋条目六要素渲染＋三类跳转函数族 dsAuditJumpDefinition/Artifact/Snapshot＋data-ds-audit-jump 点击委托＋btn 链两动作＋快照差异页签 snapTarget 注记行＋DS_BOTTOM 两状态字段；index.html/style.css/app.js +0）——自定工程指标（不作为文档达标判据，D-47 更正）
+        self.assertLessEqual(total, 25896, total)  # 任务 7（v3-7 P7/H18 命令面板全覆盖＋全局搜索）帽：25715→25896（ops.js +181＝DS_PALETTE_CMDS 注册表扩容 14→22（原 14 组名「视图」改「观测」＋新 8 条：test-tab/gen-tab/review-open/pubwiz-open/audit-tab/audit-filter-apply/audit-filter-clear/collab-tab，补齐测试/生成/审查/发布向导/审计/协作后六组）＋防回退条款注释块＋DS_SEARCH 状态/dsSearchOpen/dsSearchClose/全局搜索浮层动态注入 document.body（常态 display:none 零布局影响——修复顶栏注入撑宽致检查器右移出视口；/ 键开关＋防抖 300ms＋请求令牌＋五类分组渲染 dsSearchRender＋跳转委托 dsSearchJump 复用 dsInspOpenRecord/dsAuditJumpArtifact）＋keydown 两分支（/ 开关＋DS_SEARCH.open Esc 优先关闭）＋bindButtons 接线；index.html/style.css/app.js +0）——自定工程指标（不作为文档达标判据，D-47 更正）
 
     def test_port_markers_cover_15_6(self):
         """§15.6 端口可视化：顶入/底出标记、族形状、失败边红虚线 + 错误码、PortMap 面板。"""

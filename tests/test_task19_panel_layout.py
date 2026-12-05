@@ -40,8 +40,9 @@
   .ds-pane-head、折叠竖轨、data-dock 边框、--ds-lib-w/--ds-insp-w/
   --ds-bottom-h/--ds-ai-col 变量接线；
 ④ 命名纪律（审核项 20 收尾）：新控件一律「面板」前缀；命令注册表
-  DS_PALETTE_CMDS 恰 14 条闭集零改动——5 条「布局：…」图布局命令
-  （dsDispatchLayout 键 1-5）与面板布局零混淆、零新增注册项；
+  DS_PALETTE_CMDS 恰 22 条闭集（任务 7 P7/H18 后 14→22，本任务交付时
+  14）——5 条「布局：…」图布局命令（dsDispatchLayout 键 1-5）与面板
+  布局零混淆、面板布局零新增注册项；
   rAF 合帧闭合面（T18 pin test_designer.py:1758）仍恰 2 处；
 ⑤ DOM 断言（checklist 19.1）：真服务子进程（run.py --dsl demo --data demo）
   ＋Playwright Chromium（口径同 tests/test_task17_snapshot_tree.py）：
@@ -425,8 +426,9 @@ class Task19StaticSurfaceTests(unittest.TestCase):
         start = ops.index("const DS_PALETTE_CMDS = [")
         end = ops.index("];", start)
         registry = ops[start:end]
-        self.assertEqual(14, registry.count('{ id: "'),
-                         "命令注册表恰 14 条闭集（任务 19 零新增）")
+        self.assertEqual(22, registry.count('{ id: "'),
+                         "命令注册表恰 22 条闭集（任务 7 P7/H18 全覆盖后 14→22；"
+                         "面板布局零新增注册项不变）")
         self.assertNotIn("panel", registry.lower(),
                          "面板布局不进命令注册表（与图布局命令区分命名——审核项 20）")
         self.assertEqual(5, registry.count("dsDispatchLayout("),
