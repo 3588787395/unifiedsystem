@@ -1725,8 +1725,9 @@ class WorkbenchAnchorTests(unittest.TestCase):
             'id="ds-status-publish"',
         ):
             self.assertIn(marker, page, marker)
-        # 任务 11（P1-11 H19:308）：底部面板十→十五页签（+tests/defdiff/artifacts/audit/collab）
-        self.assertEqual(15, page.count("data-ds-tab="))
+        # 任务 11（P1-11 H19:308）：底部面板十→十五页签（+tests/defdiff/artifacts/audit/collab）；
+        # 任务 14（P14/H34）：十五→二十（+testpanel/review/gen/publish/pubwiz 五流程页签）
+        self.assertEqual(20, page.count("data-ds-tab="))
         # 任务 7（P1-7）：模式条 4→7 段（doc D :58 逐字——compile 段撤除，编译产物走主按钮）
         self.assertEqual(7, page.count("data-ds-phase="))
         self.assertEqual(11, page.count("data-ds-act="))
@@ -2842,8 +2843,9 @@ class BottomPanelAnchorTests(unittest.TestCase):
         self.assertEqual(1, page.count('id="design-json"'))
         self.assertGreater(page.index('id="design-json"'), page.index('id="ds-insp-body"'))
         self.assertGreater(page.index('id="dz-id"'), page.index('id="ds-insp-body"'))
-        # 十五页签基座（任务 11 H19:308 八类齐全）与既有计数不变量
-        self.assertEqual(15, page.count("data-ds-tab="))
+        # 二十页签基座（任务 11 H19:308 八类齐全；任务 14（P14/H34）五对话框转内嵌面板
+        # 增 testpanel/review/gen/publish/pubwiz——计数 15→20 修订，旧十五键仍全在）
+        self.assertEqual(20, page.count("data-ds-tab="))
         self.assertEqual(11, page.count("data-ds-act="))
         self.assertEqual(7, page.count("data-ds-insp="))  # 任务 8（P1-8）：检查器六→七页签（+modules）
         self.assertEqual(7, page.count("data-ds-phase="))  # 任务 7（P1-7）：模式条 4→7 段（doc D :58）
@@ -3204,8 +3206,9 @@ class BottomSixTabsAnchorTests(unittest.TestCase):
         )
         self.assertIn("if (input.dataset.dsEvent !== undefined) dsBottomEventCommit(input, dsl);", ops)
         self.assertIn("else if (input.dataset.dsCtr !== undefined) dsBottomContractCommit(input, dsl);", ops)
-        # 底部容器注释：十五页签均由 ops.js 渲染（DSL 文本走 #ds-dsl-pane；任务 11 H19 后六类目＋）
-        self.assertIn("十五页签内容容器", page)
+        # 底部容器注释：二十页签均由 ops.js 渲染（DSL 文本走 #ds-dsl-pane；任务 11 H19 后六类目＋
+        # 任务 14 五流程页签；注释随计数更新——修订史：旧「十五页签内容容器」）
+        self.assertIn("二十页签内容容器", page)
         # 样式族：行内输入/徽章/流契约栅格与日志行/快照差异三色行/重构记录卡/观测四格
         for marker in (
             ".ds-dic-table th:nth-child(1),",
@@ -3525,10 +3528,11 @@ class Task12AnchorTests(unittest.TestCase):
         self.assertEqual(0, page.count("由后续任务接线"))
         self.assertEqual(0, css.count("由后续任务接线"))
         self.assertEqual(0, page.count('title="后续任务启用"'))
-        # 不变量保持：data-ds-act 11（v6.0 生成产物钮）、页签 15（任务 11 H19:308）、检查器 7（任务 8 +modules）、
+        # 不变量保持：data-ds-act 11（v6.0 生成产物钮）、页签 20（任务 11 H19:308 十五＋任务 14
+        # （P14/H34）五流程页签）、检查器 7（任务 8 +modules）、
         # 阶段 7（任务 7 P1-7 模式条 4→7 段）、面板命令 22（任务 7 P7/H18 全覆盖 14→22）
         self.assertEqual(11, page.count("data-ds-act="))
-        self.assertEqual(15, page.count("data-ds-tab="))
+        self.assertEqual(20, page.count("data-ds-tab="))
         self.assertEqual(7, page.count("data-ds-insp="))
         self.assertEqual(7, page.count("data-ds-phase="))
         palette = ops[ops.index("const DS_PALETTE_CMDS = ["):ops.index("function dsPaletteOpen()")]

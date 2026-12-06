@@ -476,8 +476,15 @@
              审计/协作（§3.10 审查视图数据面；标签逐字 H19:308「问题/测试/定义diff/生成产物/定时器堆/
              快照差异/审计/协作齐全」） -->
         <button type="button" data-ds-tab="tests">测试</button>
+        <!-- 任务 14（P14/H34/D-53）：五流程对话框转底部常驻内嵌面板（页签化；doc D:238
+             「一屏可见（标签切换）」认可机制）——测试面板/审查/设计生成/发布/发布向导五页签
+             （data-ds-tab 与既有页签同机制；容器迁 nav.ds-bottom 内常驻 hidden 切换不销毁，
+             形制同 #ds-dsl-pane 先例）；零弹窗零跳转（doc D §4.1-4.7；.ds-dialog 记账域 7→2） -->
+        <button type="button" data-ds-tab="testpanel">测试面板</button>
         <button type="button" data-ds-tab="defdiff">定义diff</button>
+        <button type="button" data-ds-tab="review">审查</button>
         <button type="button" data-ds-tab="artifacts">生成产物</button>
+        <button type="button" data-ds-tab="gen">设计生成</button>
         <button type="button" data-ds-tab="expression">表达式控制台</button>
         <button type="button" data-ds-tab="events">事件字典</button>
         <button type="button" data-ds-tab="contracts">流契约</button>
@@ -486,6 +493,8 @@
         <button type="button" data-ds-tab="audit">审计</button>
         <button type="button" data-ds-tab="collab">协作</button>
         <button type="button" data-ds-tab="refactor">重构日志</button>
+        <button type="button" data-ds-tab="publish">发布</button>
+        <button type="button" data-ds-tab="pubwiz">发布向导</button>
         <button type="button" data-ds-tab="compile">编译产物</button>
         <button type="button" data-ds-tab="dsl">DSL 文本</button>
         <button type="button" data-ds-tab="observe">观测</button>
@@ -501,8 +510,150 @@
           <span id="design-result" class="ops-result"></span>
         </div>
       </div>
-      <!-- 十五页签内容容器（问题/测试/定义diff/生成产物/表达式/事件字典/流契约/定时器堆/快照差异/审计/协作/
-            重构日志/编译产物/观测均由 ops.js 渲染；DSL 文本走 #ds-dsl-pane） -->
+      <!-- 二十页签内容容器（问题/测试面板/测试/审查/定义diff/生成产物/设计生成/表达式/事件字典/流契约/
+            定时器堆/快照差异/审计/协作/重构日志/发布/发布向导/编译产物/观测均由 ops.js 渲染；
+            DSL 文本走 #ds-dsl-pane；任务 14 五流程（发布/发布向导/设计生成/测试面板/审查）走
+            上方 .ds-pane 常驻面板——hidden 切换不销毁） -->
+      <!-- 任务 14（P14/H34/D-53）style：内嵌面板形制（.ds-pane——底部常驻容器，
+           同 #ds-dsl-pane 先例：hidden 切换不销毁、无浮动无模态遮罩；本块内联
+           （style.css 不动）；.ds-dialog-head/-row/-msg 为全局独立类直接复用，
+           textarea/宽度规则随 .ds-pane 域内补齐（原 .ds-dialog 级联版不入此域）） -->
+      <style>
+        /* 任务 14（P14/H34/D-53）：五流程对话框→nav.ds-bottom 内嵌面板（.ds-pane）。
+           形制对齐 #ds-dsl-pane 先例（style.css:6677-6692）：hidden 切换不销毁＝状态
+           保留；.ds-pane 高度对齐 #ds-bottom-body 展开高（240px 内滚）。
+           页签行补 flex-wrap：二十页签在窄窗下换行全可见（doc D:238「一屏可见
+           （标签切换）」）——15 页签单行不受影响（仅溢出时换行）；不换行时
+           二十按钮 min-content 会撑宽 grid 底区把检查器挤出视口（任务 9 无头
+           click 超时实证 1412>1280），wrap 为任务 14 新增页签的必要适配。 */
+        .ds-tabs { flex-wrap: wrap; }
+        .ds-pane { display: flex; height: 240px; flex-direction: column; gap: 8px; padding: 10px 12px; overflow: auto; }
+        .ds-pane.hidden { display: none; }
+        .ds-pane textarea { flex: 1; min-height: 120px; resize: vertical; padding: 6px 8px; border: 1px solid #223044; border-radius: 4px; background: #0d1622; color: #cfe0f2; font-family: Consolas, monospace; font-size: 12px; line-height: 1.45; }
+        .ds-pane textarea:focus { outline: none; border-color: #2e6f8e; }
+      </style>
+      <!-- 任务 14 迁移块（v2.0 任务 12/任务 10/任务 11/v3-7 任务 5 → 内嵌面板）：以下五容器
+           原为 #designer 层浮动 .ds-dialog 对话框，任务 14（D-53 极简性收敛）整体迁入
+           nav.ds-bottom 常驻区（.ds-pane 内嵌面板；id 原样保留——绑定/测试选择器零断）；
+           doc D:238「一屏可见（标签切换）」认可机制；.ds-dialog 记账域 7→2（余 #ds-yaml-dialog
+           与 #ds-mig-dialog——doc D:250-253 YAML 可选高级视图明文允许＋迁移向导步骤流保留） -->
+      <!-- 任务 12 → 5.5：发布/回滚面板（任务 14 迁内嵌面板；发布=POST
+           /api/designer/publish {dsl, note, operator} → manifest，后端发布收口
+           （designer_publish_finalize：已入账草稿重构队列清账＋saved_rev 对齐，dirty 归
+           False）＋刷新列表；版本列表=GET /api/designer/designs 渲染 version/created/digest
+           前 8 位/note/operator；回滚=confirm「将回滚到版本 vX 并把该版本 DSL 载入为草稿（不自动
+           挂载运行）」后 POST /api/designer/rollback {version} 取响应 dsl → dsAdoptDesign → 自动
+           dsValidate） -->
+      <div id="ds-pub-dialog" class="ds-pane hidden" role="region" aria-label="发布与回滚">
+        <div class="ds-dialog-head"><b>发布 / 回滚</b>
+          <button type="button" data-ds-pub-close="1">关闭</button></div>
+        <div class="ds-dialog-row">
+          <input id="ds-pub-note" type="text" placeholder="发布说明（note，可空）" autocomplete="off">
+          <input id="ds-pub-operator" type="text" placeholder="操作人（operator，可空）" autocomplete="off">
+          <button type="button" data-ds-pub-act="publish">发布当前草稿</button>
+        </div>
+        <div class="ds-dialog-row">
+          <button type="button" data-ds-pub-act="refresh">刷新列表</button>
+          <span id="ds-pub-msg" class="ds-dialog-msg"></span>
+        </div>
+        <div id="ds-pub-list" class="ds-pub-list"></div>
+      </div>
+      <!-- v3-7 任务 5（P5/H13）发布向导（六步；任务 14 迁内嵌面板；记录模式横幅「发布向导」入口，
+           绑 DS_INSP.record 真实定义记录）。
+           六步序＝版本号→迁移检查→门禁→回滚点→发布说明→确认发布（doc D:192-193）：
+           步③门禁＝POST /api/definitions/{id}/gate-check 四门逐项（校验/测试/生成一致
+           性/删除检验；任一 block 红色阻断不可下一步，doc D:194 逐项定位）；步④回
+           滚点＝releases/ 版本清单（POST /{id}/rollback 回滚＋自动重新生成）；步⑥
+           确认发布＝POST /{id}/publish {releaseMeta:{note}} → 成功页三件：版本标签/
+           回滚点 releases/<version>.json/审计入口（切底部审计页签）；
+           状态机 DS_PUBWIZ（ops.js）线性 ±1 不可跳步；Esc 收起同发布面板链序 -->
+      <div id="ds-pub-wizard" class="ds-pane ds-pubwiz hidden" role="region" aria-label="发布向导（六步）">
+        <div class="ds-dialog-head"><b>发布向导（六步）</b>
+          <button type="button" data-ds-pubwiz-close="1">关闭</button></div>
+        <ol id="ds-pubwiz-steps" class="ds-pubwiz-steps">
+          <li class="ds-pubwiz-step" data-ds-pubwiz-step="0">① 版本号</li>
+          <li class="ds-pubwiz-step" data-ds-pubwiz-step="1">② 迁移检查</li>
+          <li class="ds-pubwiz-step" data-ds-pubwiz-step="2">③ 门禁</li>
+          <li class="ds-pubwiz-step" data-ds-pubwiz-step="3">④ 回滚点</li>
+          <li class="ds-pubwiz-step" data-ds-pubwiz-step="4">⑤ 发布说明</li>
+          <li class="ds-pubwiz-step" data-ds-pubwiz-step="5">⑥ 确认发布</li>
+        </ol>
+        <div id="ds-pubwiz-body" class="ds-pubwiz-body"></div>
+        <div id="ds-pubwiz-msg" class="ds-dialog-msg"></div>
+        <div class="ds-pubwiz-foot">
+          <button type="button" data-ds-pubwiz-act="prev">上一步</button>
+          <button type="button" data-ds-pubwiz-act="next">下一步</button>
+        </div>
+      </div>
+      <!-- v6.0 H11 生成面板：确定性产物内嵌面板（任务 14 迁；目标二选一
+           execution-plan / headless-script；生成=POST /api/designer/generate {dsl, target}，成功
+           消息行显示 // hash: 行值（前 16 位）＋字节数——哈希只取响应、前端禁自算（任务 15
+           P2-16 MF-22）；比对=POST /api/designer/verify-artifact，不一致消息行标红；
+           下载=Blob 落 <name>-<target>.<json|py>；Esc 收起链序同发布面板 -->
+      <div id="ds-gen-dialog" class="ds-pane hidden" role="region" aria-label="生成产物">
+        <div class="ds-dialog-head"><b>生成产物（确定性 · 同一定义同哈希）</b>
+          <button type="button" data-ds-gen-close="1">关闭</button></div>
+        <div class="ds-dialog-row">
+          <select id="ds-gen-target" aria-label="生成目标">
+            <option value="headless-script" selected>无 UI 单文件运行脚本（headless-script）</option>
+            <option value="execution-plan">编译计划包（execution-plan）</option>
+          </select>
+          <button type="button" data-ds-gen-act="run">生成</button>
+          <button type="button" data-ds-gen-act="verify" disabled>比对</button>
+          <button type="button" data-ds-gen-act="save" disabled>下载</button>
+          <span id="ds-gen-msg" class="ds-dialog-msg"></span>
+        </div>
+        <pre id="ds-gen-pre" class="ds-gen-pre" readonly>尚未生成：选择目标后点「生成」</pre>
+      </div>
+      <!-- 任务 10（P1-10 测试面板 H10：doc D :299「测试分层显示；一键跑；失败详情含
+           输入/期望/实际/diff」；任务 14 迁内嵌面板）：八层表（GET /api/test/panel layers——契约/快照/属性/
+           模块/集成/回放/生成一致性/删除检验；删除检验为任务 20 并集，注明不执行）＋
+           定义选择（GET /api/definitions records）＋一键跑（POST /api/definitions/{id}/test，
+           sys.lifecycle 两段式：tester 跑→registry 写回 results.json）＋失败详情四项
+           （suites[].failures[]：input/expected/actual/diff）；测试相位按钮开面板；
+           Esc 独立分支收起（先于四对话框链，链序不破） -->
+      <div id="ds-test-dialog" class="ds-pane hidden" role="region" aria-label="测试面板">
+        <div class="ds-dialog-head"><b>测试面板（八层）</b>
+          <button type="button" data-ds-test-close="1">关闭</button></div>
+        <div id="ds-test-layers" class="ds-test-layers"></div>
+        <div class="ds-dialog-row">
+          <select id="ds-test-defs" aria-label="选择定义"></select>
+          <button type="button" data-ds-test-run="1">一键跑</button>
+          <span id="ds-test-msg" class="ds-dialog-msg"></span>
+        </div>
+        <div id="ds-test-results" class="ds-test-results"></div>
+      </div>
+      <!-- 任务 11（P1-11 审查 H12:301 / §3.10:179-187；任务 14 迁内嵌面板）：审查视图。
+           三栏数据面（GET /api/definitions/{id}/diff——定义 diff 字段级可评论 / 生成 diff 产物哈希只读 /
+           风险标记四类高亮：state 迁移/流契约变更/定时变更/模块开关变更）＋测试结果同屏
+           （record.testResults）＋操作行四决策（doc D §3.10:185 批准/拒绝/要求修改/指派；
+           POST /api/definitions/{id}/review——sys.lifecycle→registry 唯一写者落记录留痕）；
+           协作页签（collab）与审计页签（audit）取同源数据；Esc 独立分支收起（先于测试面板分支） -->
+      <div id="ds-review-dialog" class="ds-pane hidden" role="region" aria-label="审查视图">
+        <div class="ds-dialog-head"><b>审查视图</b>
+          <button type="button" data-ds-review-close="1">关闭</button></div>
+        <div class="ds-dialog-row">
+          <select id="ds-review-defs" aria-label="选择定义"></select>
+          <span id="ds-review-head" class="ds-dialog-msg"></span>
+        </div>
+        <div class="ds-review-cols">
+          <div id="ds-review-defdiff" class="ds-review-col" aria-label="定义 diff"></div>
+          <div id="ds-review-artifacts" class="ds-review-col" aria-label="生成 diff"></div>
+          <div id="ds-review-risks" class="ds-review-col" aria-label="风险标记"></div>
+        </div>
+        <div id="ds-review-tests" class="ds-review-tests"></div>
+        <div class="ds-dialog-row ds-review-actions">
+          <button type="button" data-ds-review-act="approve">批准</button>
+          <button type="button" data-ds-review-act="reject">拒绝</button>
+          <button type="button" data-ds-review-act="request_changes">要求修改</button>
+          <button type="button" data-ds-review-act="assign">指派</button>
+          <button type="button" data-ds-review-task>转任务</button><!-- 任务 3 H33：审查批注→协作任务（/api/collab/tasks） -->
+          <input id="ds-review-assignee" type="text" placeholder="指派给…" aria-label="指派对象">
+          <input id="ds-review-comment" type="text" placeholder="批注（可空）" aria-label="审查批注">
+          <span id="ds-review-msg" class="ds-dialog-msg"></span>
+        </div>
+        <div id="ds-review-history" class="ds-review-history"></div>
+      </div>
       <div id="ds-bottom-body"></div>
     </nav>
     <footer class="ds-status">
@@ -543,27 +694,9 @@
         <span id="ds-yaml-msg" class="ds-dialog-msg"></span>
       </div>
     </div>
-    <!-- 任务 12 → 5.5：发布/回滚对话框（#designer 层内、初始收起 hidden；发布=POST
-         /api/designer/publish {dsl, note, operator} → manifest，后端发布收口
-         （designer_publish_finalize：已入账草稿重构队列清账＋saved_rev 对齐，dirty 归
-         False）＋刷新列表；版本列表=GET /api/designer/designs 渲染 version/created/digest
-         前 8 位/note/operator；回滚=confirm「将回滚到版本 vX 并把该版本 DSL 载入为草稿（不自动
-         挂载运行）」后 POST /api/designer/rollback {version} 取响应 dsl → dsAdoptDesign → 自动
-         dsValidate） -->
-    <div id="ds-pub-dialog" class="ds-dialog hidden" role="dialog" aria-label="发布与回滚">
-      <div class="ds-dialog-head"><b>发布 / 回滚</b>
-        <button type="button" data-ds-pub-close="1">关闭</button></div>
-      <div class="ds-dialog-row">
-        <input id="ds-pub-note" type="text" placeholder="发布说明（note，可空）" autocomplete="off">
-        <input id="ds-pub-operator" type="text" placeholder="操作人（operator，可空）" autocomplete="off">
-        <button type="button" data-ds-pub-act="publish">发布当前草稿</button>
-      </div>
-      <div class="ds-dialog-row">
-        <button type="button" data-ds-pub-act="refresh">刷新列表</button>
-        <span id="ds-pub-msg" class="ds-dialog-msg"></span>
-      </div>
-      <div id="ds-pub-list" class="ds-pub-list"></div>
-    </div>
+    <!-- 任务 14（P14/H34/D-53）：发布/回滚、发布向导、生成、测试面板、审查视图五容器已迁
+         nav.ds-bottom 内嵌面板区（.ds-pane 常驻、页签切换；本区原浮动 .ds-dialog 形制移除——
+         零弹窗零跳转，doc D §4.1-4.7；.ds-dialog 记账域余 #ds-yaml-dialog＋#ds-mig-dialog） -->
     <!-- v3-7 任务 5（P5/H13）发布向导样式：红色阻断 ds-pubwiz-blocked（doc D:194
          门禁未过红色阻断＋逐项定位）／通过 ds-pubwiz-pass／六步条 on 态；
          本块内联（style.css 不动——向导自包含） -->
@@ -577,53 +710,9 @@
       #ds-pub-wizard .ds-pubwiz-row { padding: 3px 0; }
       #ds-pub-wizard .ds-pubwiz-foot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
     </style>
-    <!-- v3-7 任务 5（P5/H13）发布向导（六步）：#ds-pub-wizard 对话框（#designer 层内、
-         初始收起 hidden；记录模式横幅「发布向导」入口，绑 DS_INSP.record 真实定义记录）。
-         六步序＝版本号→迁移检查→门禁→回滚点→发布说明→确认发布（doc D:192-193）：
-         步③门禁＝POST /api/definitions/{id}/gate-check 四门逐项（校验/测试/生成一致
-         性/删除检验；任一 block 红色阻断不可下一步，doc D:194 逐项定位）；步④回
-         滚点＝releases/ 版本清单（POST /{id}/rollback 回滚＋自动重新生成）；步⑥
-         确认发布＝POST /{id}/publish {releaseMeta:{note}} → 成功页三件：版本标签/
-         回滚点 releases/<version>.json/审计入口（切底部审计页签）；
-         状态机 DS_PUBWIZ（ops.js）线性 ±1 不可跳步；Esc 关闭同发布对话框链序 -->
-    <div id="ds-pub-wizard" class="ds-dialog ds-pubwiz hidden" role="dialog" aria-label="发布向导（六步）">
-      <div class="ds-dialog-head"><b>发布向导（六步）</b>
-        <button type="button" data-ds-pubwiz-close="1">关闭</button></div>
-      <ol id="ds-pubwiz-steps" class="ds-pubwiz-steps">
-        <li class="ds-pubwiz-step" data-ds-pubwiz-step="0">① 版本号</li>
-        <li class="ds-pubwiz-step" data-ds-pubwiz-step="1">② 迁移检查</li>
-        <li class="ds-pubwiz-step" data-ds-pubwiz-step="2">③ 门禁</li>
-        <li class="ds-pubwiz-step" data-ds-pubwiz-step="3">④ 回滚点</li>
-        <li class="ds-pubwiz-step" data-ds-pubwiz-step="4">⑤ 发布说明</li>
-        <li class="ds-pubwiz-step" data-ds-pubwiz-step="5">⑥ 确认发布</li>
-      </ol>
-      <div id="ds-pubwiz-body" class="ds-pubwiz-body"></div>
-      <div id="ds-pubwiz-msg" class="ds-dialog-msg"></div>
-      <div class="ds-pubwiz-foot">
-        <button type="button" data-ds-pubwiz-act="prev">上一步</button>
-        <button type="button" data-ds-pubwiz-act="next">下一步</button>
-      </div>
-    </div>
-    <!-- v6.0 H11 生成面板：确定性产物对话框（#designer 层内、初始收起 hidden；目标二选一
-         execution-plan / headless-script；生成=POST /api/designer/generate {dsl, target}，成功
-         消息行显示 // hash: 行值（前 16 位）＋字节数——哈希只取响应、前端禁自算（任务 15
-         P2-16 MF-22）；比对=POST /api/designer/verify-artifact，不一致消息行标红；
-         下载=Blob 落 <name>-<target>.<json|py>；Esc 关闭链序同发布对话框 -->
-    <div id="ds-gen-dialog" class="ds-dialog hidden" role="dialog" aria-label="生成产物">
-      <div class="ds-dialog-head"><b>生成产物（确定性 · 同一定义同哈希）</b>
-        <button type="button" data-ds-gen-close="1">关闭</button></div>
-      <div class="ds-dialog-row">
-        <select id="ds-gen-target" aria-label="生成目标">
-          <option value="headless-script" selected>无 UI 单文件运行脚本（headless-script）</option>
-          <option value="execution-plan">编译计划包（execution-plan）</option>
-        </select>
-        <button type="button" data-ds-gen-act="run">生成</button>
-        <button type="button" data-ds-gen-act="verify" disabled>比对</button>
-        <button type="button" data-ds-gen-act="save" disabled>下载</button>
-        <span id="ds-gen-msg" class="ds-dialog-msg"></span>
-      </div>
-      <pre id="ds-gen-pre" class="ds-gen-pre" readonly>尚未生成：选择目标后点「生成」</pre>
-    </div>
+    <!-- v3-7 任务 5（P5/H13）发布向导（六步）：容器已迁 nav.ds-bottom 内嵌面板区（任务 14；
+         上方样式块为向导专属内联样式（id 选择器全局，位置无关，留此——style.css 零改动）） -->
+    <!-- v6.0 H11 生成面板：容器已迁 nav.ds-bottom 内嵌面板区（任务 14） -->
     <!-- 任务 9（P1-9 迁移向导）：三栏迁移向导对话框（#designer 层内、初始收起
          hidden；记录模式横幅「迁移向导」入口，绑 DS_INSP.record 真实定义记录：
          载入 version/state.schema/state.sample）。三栏＝旧 schema（现行
@@ -672,55 +761,9 @@
       </div>
       <pre id="ds-mig-result" class="ds-mig-result">尚未回放：编写迁移脚本后点「回放测试」（快照重放验证迁移幂等）</pre>
     </div>
-    <!-- 任务 10（P1-10 测试面板 H10：doc D :299「测试分层显示；一键跑；失败详情含
-         输入/期望/实际/diff」）：八层表（GET /api/test/panel layers——契约/快照/属性/
-         模块/集成/回放/生成一致性/删除检验；删除检验为任务 20 并集，注明不执行）＋
-         定义选择（GET /api/definitions records）＋一键跑（POST /api/definitions/{id}/test，
-         sys.lifecycle 两段式：tester 跑→registry 写回 results.json）＋失败详情四项
-         （suites[].failures[]：input/expected/actual/diff）；测试相位按钮开面板；
-         Esc 独立分支关闭（先于四对话框链，链序不破） -->
-    <div id="ds-test-dialog" class="ds-dialog ds-dialog-wide hidden" role="dialog" aria-label="测试面板">
-      <div class="ds-dialog-head"><b>测试面板（八层）</b>
-        <button type="button" data-ds-test-close="1">关闭</button></div>
-      <div id="ds-test-layers" class="ds-test-layers"></div>
-      <div class="ds-dialog-row">
-        <select id="ds-test-defs" aria-label="选择定义"></select>
-        <button type="button" data-ds-test-run="1">一键跑</button>
-        <span id="ds-test-msg" class="ds-dialog-msg"></span>
-      </div>
-      <div id="ds-test-results" class="ds-test-results"></div>
-    </div>
-    <!-- 任务 11（P1-11 审查 H12:301 / §3.10:179-187）：审查视图（宽对话框；相位「审查」开）。
-         三栏数据面（GET /api/definitions/{id}/diff——定义 diff 字段级可评论 / 生成 diff 产物哈希只读 /
-         风险标记四类高亮：state 迁移/流契约变更/定时变更/模块开关变更）＋测试结果同屏
-         （record.testResults）＋操作行四决策（doc D §3.10:185 批准/拒绝/要求修改/指派；
-         POST /api/definitions/{id}/review——sys.lifecycle→registry 唯一写者落记录留痕）；
-         协作页签（collab）与审计页签（audit）取同源数据；Esc 独立分支关闭（先于测试面板分支） -->
-    <div id="ds-review-dialog" class="ds-dialog ds-dialog-wide hidden" role="dialog" aria-label="审查视图">
-      <div class="ds-dialog-head"><b>审查视图</b>
-        <button type="button" data-ds-review-close="1">关闭</button></div>
-      <div class="ds-dialog-row">
-        <select id="ds-review-defs" aria-label="选择定义"></select>
-        <span id="ds-review-head" class="ds-dialog-msg"></span>
-      </div>
-      <div class="ds-review-cols">
-        <div id="ds-review-defdiff" class="ds-review-col" aria-label="定义 diff"></div>
-        <div id="ds-review-artifacts" class="ds-review-col" aria-label="生成 diff"></div>
-        <div id="ds-review-risks" class="ds-review-col" aria-label="风险标记"></div>
-      </div>
-      <div id="ds-review-tests" class="ds-review-tests"></div>
-      <div class="ds-dialog-row ds-review-actions">
-        <button type="button" data-ds-review-act="approve">批准</button>
-        <button type="button" data-ds-review-act="reject">拒绝</button>
-        <button type="button" data-ds-review-act="request_changes">要求修改</button>
-        <button type="button" data-ds-review-act="assign">指派</button>
-        <button type="button" data-ds-review-task>转任务</button><!-- 任务 3 H33：审查批注→协作任务（/api/collab/tasks） -->
-        <input id="ds-review-assignee" type="text" placeholder="指派给…" aria-label="指派对象">
-        <input id="ds-review-comment" type="text" placeholder="批注（可空）" aria-label="审查批注">
-        <span id="ds-review-msg" class="ds-dialog-msg"></span>
-      </div>
-      <div id="ds-review-history" class="ds-review-history"></div>
-    </div>
+    <!-- 任务 10（P1-10 测试面板 H10）：容器已迁 nav.ds-bottom 内嵌面板区（任务 14） -->
+    <!-- 任务 11（P1-11 审查 H12:301 / §3.10:179-187）：审查视图容器已迁 nav.ds-bottom
+         内嵌面板区（任务 14）；相位「审查」开（dsReviewOpen→审查页签） -->
     <!-- 任务 10d：命令面板（#designer 层内、初始收起 hidden；Ctrl/Cmd+K/顶栏按钮开关；
          搜索过滤命令名/分组（不分大小写），↑↓ 移动高亮，Enter/点击执行后自动关闭，
          Esc 优先关面板不清选择） -->

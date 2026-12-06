@@ -444,7 +444,9 @@ class Task19StaticSurfaceTests(unittest.TestCase):
         # 骨架零改动（H25）：面板 DOM 全运行时注入——index.html 零注入痕迹
         for marker in ("ds-panel", "ds-pane-head", "ds-split"):
             self.assertNotIn(marker, index, marker)
-        self.assertEqual(15, index.count("data-ds-tab="), "底部页签 15 条不变")
+        # 任务 14（P14/H34/D-53）修订史：底部页签十五→二十（+testpanel/review/
+        # gen/publish/pubwiz 五流程页签——五对话框转 nav.ds-bottom 内嵌面板）
+        self.assertEqual(20, index.count("data-ds-tab="), "底部页签 20 条（任务 14 五流程页签）")
         # app.js 零触碰（面板控制器全在 ops.js；复用既有 getJSON/postJSON 全局）
         for marker in ("dsPanel", "ds.panelLayout", "/api/layout"):
             self.assertNotIn(marker, app, marker)
@@ -562,8 +564,10 @@ class Task19PanelDomTests(unittest.TestCase):
                              page.get_attribute("#ds-panel-dock-insp", "aria-label"))
             self.assertEqual("重置面板布局",
                              page.text_content("#ds-panel-reset").strip())
-            self.assertEqual(15, page.locator(".ds-tabs [data-ds-tab]").count(),
-                             "底部页签 15 条闭合面不受注入影响")
+            # 任务 14（P14/H34/D-53）修订史：页签计数十五→二十（五流程页签）；
+            # 注入不破坏不变量断言语义不变（面板注入与页签面正交）
+            self.assertEqual(20, page.locator(".ds-tabs [data-ds-tab]").count(),
+                             "底部页签 20 条闭合面不受注入影响（任务 14 五流程页签）")
 
             # ② 拖动左分隔条 +100 → --ds-lib-w 与实宽同步变化（H22 拖拽）
             self._drag(page, "#ds-panel-split-lib", 100, 0)

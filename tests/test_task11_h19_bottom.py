@@ -2,9 +2,11 @@
 """任务 11（P1-11）11.3 H19：底部面板八类（doc D H19:308）DOM 断言。
 
 H19:308「底部面板：问题/测试/定义diff/生成产物/定时器堆/快照差异/审计/协作
-齐全。」——本文件断言：①十五页签容器（data-ds-tab 计数与键序——任务 11 增
-测试/定义diff/生成产物/审计/协作五页签）；②H19 八类标签逐字且相对顺序不偏；
-③五新页签渲染/拉取函数与页签激活接线、定义下拉切换、拉取令牌（旧响应不覆
+齐全。」——本文件断言：①二十页签容器（data-ds-tab 计数与键序——任务 11 增
+测试/定义diff/生成产物/审计/协作五页签；任务 14（P14/H34）五对话框转内嵌面板
+再增 publish/pubwiz/gen/testpanel/review 五页签，计数 15→20 修订史见各测试
+注）；②H19 八类标签逐字且相对顺序不偏；③五新页签渲染/拉取函数与页签激活
+接线、定义下拉切换、拉取令牌（旧响应不覆
 盖新请求）；④审查视图对话框（H12:301 三栏＋§3.10:185 四决策操作行）DOM 与
 ops.js 接线（阶段条·审查、Esc 优先级、POST /review operator 固定）；
 ⑤style.css .ds-review-*/.ds-diff-*/.ds-audit-row 家族；⑥run.py /api/audit
@@ -29,10 +31,11 @@ H19_TAB_LABELS = {  # H19:308 标签逐字
     "artifacts": "生成产物", "timers": "定时器堆", "snapshots": "快照差异",
     "audit": "审计", "collab": "协作",
 }
-ALL_TAB_KEYS = [  # 十五页签键序（任务 11 后全集）
-    "issues", "tests", "defdiff", "artifacts", "expression", "events",
-    "contracts", "timers", "snapshots", "audit", "collab", "refactor",
-    "compile", "dsl", "observe",
+ALL_TAB_KEYS = [  # 二十页签键序（任务 11 后全集；任务 14（P14/H34）增 testpanel/review/
+    # gen/publish/pubwiz 五流程页签——五对话框转 nav.ds-bottom 内嵌面板，doc D:238 认可机制）
+    "issues", "tests", "testpanel", "defdiff", "review", "artifacts", "gen",
+    "expression", "events", "contracts", "timers", "snapshots", "audit",
+    "collab", "refactor", "publish", "pubwiz", "compile", "dsl", "observe",
 ]
 
 
@@ -42,13 +45,19 @@ def _read(rel):
 
 
 class H19BottomTabsTests(unittest.TestCase):
-    """11.3：十五页签容器＋H19 八类标签逐字＋相对顺序。"""
+    """11.3：二十页签容器（任务 14 增五流程页签）＋H19 八类标签逐字＋相对顺序。"""
 
-    def test_tab_buttons_count_fifteen(self):
+    def test_tab_buttons_count_twenty(self):
+        # 修订史（任务 14/H34）：旧断言 15（assertEqual(15, ...)）→ 新 20——任务 14 五
+        # 对话框转内嵌面板增 publish/pubwiz/gen/testpanel/review 五页签按钮；不弱化：
+        # 计数唯一真值随页签全集更新（20>15 含全部旧面）
         page = _read("index.html")
-        self.assertEqual(15, page.count("data-ds-tab="))
+        self.assertEqual(20, page.count("data-ds-tab="))
 
-    def test_tab_keys_ordered_fifteen(self):
+    def test_tab_keys_ordered_twenty(self):
+        # 修订史（任务 14/H34）：旧 15 键序 → 新 20 键序（五新键插入位＝语义相邻：
+        # testpanel 随 tests、review 随 defdiff、gen 随 artifacts、publish/pubwiz 随
+        # refactor；H19 八类相对顺序仍不偏——test_h19_eight_labels 独立断言）
         page = _read("index.html")
         keys = re.findall(r'data-ds-tab="([a-z]+)"', page)
         self.assertEqual(ALL_TAB_KEYS, keys)
@@ -70,8 +79,10 @@ class H19BottomTabsTests(unittest.TestCase):
 
     def test_new_tabs_content_containers(self):
         page = _read("index.html")
-        self.assertIn('id="ds-bottom-body"', page)  # 十五页签内容容器
-        self.assertIn("十五页签内容容器", page)
+        self.assertIn('id="ds-bottom-body"', page)  # 二十页签内容容器
+        # 修订史（任务 14/H34）：旧断言「十五页签内容容器」→「二十页签」（五流程页签并入；
+        # 注释随 index.html 计数更新，容器本体不变——不弱化）
+        self.assertIn("二十页签内容容器", page)
 
 
 class BottomTabWiringTests(unittest.TestCase):

@@ -7959,6 +7959,43 @@
     snapTarget: "", // v3-7 任务 6（H15）：审计跳转快照目标 id（dsAuditJumpSnapshot 记；快照差异页签注记行数据源）
   };
 
+  // 任务 14（P14/H34/D-53 极简性收敛）：五流程页签名→常驻面板 id 映射——发布/发布向导/
+  // 设计生成/测试面板/审查（原 #designer 层浮动 .ds-dialog 对话框整体迁 nav.ds-bottom
+  // 内嵌面板；doc D:238「一屏可见（标签切换）」认可机制；hidden 切换不销毁＝状态保留，
+  // 形制同 #ds-dsl-pane 先例；.ds-dialog 记账域余 #ds-yaml-dialog＋#ds-mig-dialog）
+  const DS_PANES = {
+    publish: "ds-pub-dialog",
+    pubwiz: "ds-pub-wizard",
+    gen: "ds-gen-dialog",
+    testpanel: "ds-test-dialog",
+    review: "ds-review-dialog",
+  };
+
+  function dsBottomApplyTab() { // 任务 14：DS_BOTTOM.tab 权威派生——五常驻面板/DSL 面板/body 互斥显隐
+    const tab = DS_BOTTOM.tab;
+    const isPaneTab = Object.prototype.hasOwnProperty.call(DS_PANES, String(tab || ""));
+    const pane = document.getElementById("ds-dsl-pane");
+    const body = document.getElementById("ds-bottom-body");
+    if (pane) pane.classList.toggle("hidden", tab !== "dsl");
+    if (body) body.classList.toggle("hidden", !tab || tab === "dsl" || isPaneTab);
+    Object.keys(DS_PANES).forEach(function (name) {
+      const box = document.getElementById(DS_PANES[name]);
+      if (box) box.classList.toggle("hidden", tab !== name);
+    });
+  }
+
+  function dsBottomShowTab(name) { // 任务 14：页签直开（非 toggle——相位/顶栏/记录横幅入口用）
+    DS_BOTTOM.tab = String(name || "") || null;
+    dsBottomApplyTab();
+  }
+
+  function dsBottomHideTab(name) { // 任务 14：条件收起（当前页签＝name 才收——关闭钮/Esc 用）
+    if (DS_BOTTOM.tab === String(name || "")) {
+      DS_BOTTOM.tab = null;
+      dsBottomApplyTab();
+    }
+  }
+
   function dsBottomTabsSync() { // 页签 on 类＝DS_BOTTOM.tab（HTML 静态 on 为占位；运行时以此为准）
     document.querySelectorAll("#designer [data-ds-tab]").forEach(function (btn) {
       btn.classList.toggle("on", String(btn.dataset.dsTab) === DS_BOTTOM.tab);
@@ -7972,6 +8009,7 @@
     const body = document.getElementById("ds-bottom-body");
     if (pane) pane.classList.toggle("hidden", DS_BOTTOM.tab !== "dsl");
     if (body) body.classList.toggle("hidden", !DS_BOTTOM.tab || DS_BOTTOM.tab === "dsl");
+    dsBottomApplyTab(); // 任务 14：五常驻面板互斥派生（body/dsl-pane 同步收敛于此）
     dsBottomTabsSync();
     if (DS_BOTTOM.tab === "compile") dsBottomCompileRun(); // 激活即编译（只读不挂载）
     else if (DS_BOTTOM.tab === "tests") { // 任务 11（P1-11 H19）：测试——激活即拉面板＋结果
@@ -8004,6 +8042,20 @@
     } else if (DS_BOTTOM.tab === "observe") { // 任务 11b：观测——开才拉指标（关＝占位）
       dsBottomRender();
       if (DS.observe) dsBottomObserveRun();
+    } else if (DS_BOTTOM.tab === "publish") { // 任务 14（H34）：发布页签——首次开走完整入口
+      // （版本列表刷新）；已开再切回＝显示常驻面板保留态（hidden 切换不销毁）
+      if (!DS_PUB.open) dsPubOpen();
+    } else if (DS_BOTTOM.tab === "pubwiz") { // 任务 14（H34）：发布向导页签——首次开走完整
+      // 入口（记录检查＋状态机重置＋取数）；已开再切回＝保留向导态
+      if (!DS_PUBWIZ.open) dsPubWizOpen();
+    } else if (DS_BOTTOM.tab === "gen") { // 任务 14（H34）：设计生成页签——首次开走完整入口
+      if (!DS_GEN.open) dsGenOpen();
+    } else if (DS_BOTTOM.tab === "testpanel") { // 任务 14（H34）：测试面板页签——首次开走完整
+      // 入口（八层表取数）；已开再切回＝保留面板态
+      if (!DS_TEST.open) dsTestOpen();
+    } else if (DS_BOTTOM.tab === "review") { // 任务 14（H34）：审查页签——首次开走完整入口
+      // （定义下拉＋diff 取数）；已开再切回＝保留审查态
+      if (!DS_REVIEW.open) dsReviewOpen();
     } else if (DS_BOTTOM.tab === "issues") { // v3-7 任务 4（H32）：问题页签——记录模式激活即拉安全修复候选
       dsBottomRender();
       if (DS_INSP.record && DS_INSP.record.id) dsBottomSafefixRun();
@@ -10238,7 +10290,7 @@
     const box = document.getElementById("ds-pub-dialog");
     if (!box) return;
     DS_PUB.open = true;
-    box.classList.remove("hidden");
+    dsBottomShowTab("publish"); // 任务 14（H34）：发布内嵌面板页签直开（nav.ds-bottom 常驻、零弹窗）
     const note = document.getElementById("ds-pub-note");
     if (note) note.focus();
     dsPubRefreshList(); // 打开即刷新版本列表
@@ -10246,8 +10298,7 @@
 
   function dsPubClose() {
     DS_PUB.open = false;
-    const box = document.getElementById("ds-pub-dialog");
-    if (box) box.classList.add("hidden");
+    dsBottomHideTab("publish"); // 任务 14：收起发布页签（面板常驻 DOM 保留，不销毁）
   }
 
   function dsPubMsg(text) {
@@ -10389,8 +10440,7 @@
     DS_PUBWIZ.gate = null;
     DS_PUBWIZ.note = "";
     DS_PUBWIZ.published = null;
-    const box = document.getElementById("ds-pub-wizard");
-    if (box) box.classList.remove("hidden");
+    dsBottomShowTab("pubwiz"); // 任务 14（H34）：发布向导内嵌面板页签直开（六步流保留）
     dsPubWizRender();
     try {
       DS_PUBWIZ.record = await getJSON("/api/definitions/" + encodeURIComponent(rec.id));
@@ -10403,8 +10453,7 @@
 
   function dsPubWizClose() {
     DS_PUBWIZ.open = false;
-    const box = document.getElementById("ds-pub-wizard");
-    if (box) box.classList.add("hidden");
+    dsBottomHideTab("pubwiz"); // 任务 14：收起发布向导页签（向导态保留，重开走状态机重置）
   }
 
   // 状态机推进唯一面：线性 ±1（|目标-当前|=1——跳步拒绝）＋门禁步全过才可向前
@@ -10675,7 +10724,7 @@
     const box = document.getElementById("ds-gen-dialog");
     if (!box) return;
     DS_GEN.open = true;
-    box.classList.remove("hidden");
+    dsBottomShowTab("gen"); // 任务 14（H34）：设计生成内嵌面板页签直开（零弹窗）
     const sel = document.getElementById("ds-gen-target");
     if (sel) sel.focus();
     dsGenMsg(DS_GEN.bad ? "上次比对未过（可重新生成或换目标）：" + DS_GEN.bad
@@ -10684,8 +10733,7 @@
 
   function dsGenClose() {
     DS_GEN.open = false;
-    const box = document.getElementById("ds-gen-dialog");
-    if (box) box.classList.add("hidden");
+    dsBottomHideTab("gen"); // 任务 14：收起设计生成页签（产物态保留）
   }
 
   function dsGenMsg(text) {
@@ -11074,15 +11122,14 @@
     const box = document.getElementById("ds-test-dialog");
     if (!box) return;
     DS_TEST.open = true;
-    box.classList.remove("hidden");
+    dsBottomShowTab("testpanel"); // 任务 14（H34）：测试面板内嵌页签直开（八层表零弹窗）
     dsTestLoad();
   }
 
   function dsTestClose() {
     DS_TEST.open = false;
     DS_TEST.busy = false;
-    const box = document.getElementById("ds-test-dialog");
-    if (box) box.classList.add("hidden");
+    dsBottomHideTab("testpanel"); // 任务 14：收起测试面板页签（面板态保留）
   }
 
   // 面板取数：八层表＋套件词汇表（/api/test/panel）＋定义下拉（/api/definitions；
@@ -11260,14 +11307,13 @@
   function dsReviewOpen() {
     const box = document.getElementById("ds-review-dialog");
     if (!box) return;
-    box.classList.remove("hidden");
+    dsBottomShowTab("review"); // 任务 14（H34）：审查视图内嵌页签直开（三栏数据面零弹窗）
     DS_REVIEW.open = true;
     dsReviewLoad();
   }
 
   function dsReviewClose() {
-    const box = document.getElementById("ds-review-dialog");
-    if (box) box.classList.add("hidden");
+    dsBottomHideTab("review"); // 任务 14：收起审查页签（审查态保留）
     DS_REVIEW.open = false;
   }
 
