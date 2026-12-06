@@ -162,14 +162,14 @@
 - 审核行：D-12（audit :136）。doc 锚点：D:74（「状态栏：引擎不变 | 定时器唯一 | 无第二通道 | 校验状态 | 测试状态 | 生成哈希 | 发布状态」——前三项即本欠账，后四项已交付）、A:297、A:300、A:306。
 - 实现面：新增 `tools/engine_baseline.json`（**`engine/*.py` 全 9 文件逐文件 sha256 清单**：body.py/bus.py/core.py/envelope.py/store.py/timer.py/time_source.py/trace.py/__init__.py；基线 c65e4d6 时点；维护＝spec 修订制）；`run.py` `/api/status` 增三字段**真算**：`engine_integrity`（逐文件现算 sha256 vs 基线清单）、`timer_heap_count`（活系统定时器堆数）、`telemetry_single_channel`（遥测源自 MonitorBody 状态＋`INTERNAL_STREAMS` 白名单完好性自检）；`ui/index.html` :518–523 区增三徽标。测试 `tests/test_task_h30_indicators.py`。
 - 验收判据：
-  1. 干净仓库 `/api/status` 三字段为 true/1/true；
+  1. 干净仓库 `/api/status` 三字段为 true/12/true（「1」原系预勘误断——恰一复合体 timers 声明被误作堆条目计数、漏 body-class `timer_registrations()`＋固定心跳＋designer 双拍三注册源；审计预清一手复核钉 12：BUSINESS_DSL 装配 `TimerHeap.size` 恒 12，构造参数无关性双证，「正整数」弱锁否决）；
   2. 测试内篡改 engine/core.py 与 engine/store.py 副本各一 → integrity 计算均为 false（真算＋全 9 文件清单生效证明）；
-  3. 定时器堆数取自活 System 实例（非字面量）；
+  3. 定时器堆数取自活 System 实例（非字面量；负证：再注册一 timer → 12→13；测试构造须显式 `dsl=BUSINESS_DSL` 镜像工作台缺省——`System.__init__` dsl 缺省为 DEMO_DSL 陷阱在案）；
   4. 三徽标 DOM 存在并绑定同名字段（string-level）；
   5. 基线文件进 Task 2 CI 哈希校验清单（异常变更 → CI 失败）。
-- [ ] 12.1 实现＋测试落地（含上述五判据断言）
-- [ ] 12.2 lead 一手验证（判据＋§3 约束复核＋受影响测试绿）
-- [ ] 12.3 发审通过（裁决在案）
+- [x] 12.1 实现＋测试落地（含上述五判据断言；h30 新文件 273 行 15 测 6 组＋h29 纯加链 C 5 测；共享单一语义源 tools/engine_baseline.py（147 行仅 stdlib，run.py status_view 与 verify_artifacts 链 C 同 import 零旁路）＋基线 json 九文件 sha256；status_view 三顶键——timer_heap_count 锁内活读（:2625-2636）＋基线盘 I/O 锁外（:2732）；UI footer 三徽标＋ops.js 三绑定（D:74 序居任务 7 四项之前）；帽 26015→26035）
+- [x] 12.2 lead 一手验证（判据＋§3 约束复核＋受影响测试绿（电池 2203 in 785.727s OK；九哈希独立复算全等 YES×9＋check_integrity True；三字段 True/12/True 活测＋12 条活堆分解＋12→13 负证；telemetry 聚合点＋漂移负证；链 C --all exit 0；HEAD/工作树行数双口径对账闭合（run 6485+40=6525 等）；引擎/冻结面零 hunk；台账 115/94-100-94/14 不动）
+- [x] 12.3 发审通过（裁决在案：2026-12-06 PASS 五判据全 PASS；三方电池 2203×3 全绿（实现方 973.8s／lead 785.727s／审计 1561.382s）＋审计焦点组 164 绿＋两墙钟显式复绿；flaky 判定＝test_task19 高负载非本任务回归（五点论定在案，域内备忘）；勘误脚注①帽注记 ops.js 分解「五行注释」实四行注释＋9 行代码（总数不失实）、②h30 两 open() 未 with 块 ResourceWarning——均记录不阻，后继触碰时改；卡面判据 1/3 修订（审计预清钉 12）随本提交；提交信息 `task 12: 状态栏前三指示`）
 
 ## Task 13（P13/H31）：簿记卡（勘误已裁定采纳；分支乙不启用）
 

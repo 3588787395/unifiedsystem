@@ -37,9 +37,11 @@ import copy
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
 
 import run
@@ -362,6 +364,99 @@ class CliSurfaceTests(unittest.TestCase):
                 verify_artifacts.main([])
         self.assertEqual(ctx.exception.code, 2)
         self.assertIn("--all", err.getvalue())
+
+
+class ChainCEngineBaselineTests(unittest.TestCase):
+    """任务 12（P12/H30/D-12）链 C：verify_artifacts 增引擎基线完整性核。
+
+    判据 5：基线文件 tools/engine_baseline.json 进 CI 哈希校验清单——
+    engine/*.py 异常变更 → 「[不一致]」失败项（退出码 1）；基线缺失
+    fail-closed 非静默。共享单一语义源 tools/engine_baseline.py（与
+    run.py status_view 引擎不变指示同 import，零旁路）。篡改均在临时
+    副本/临时仓库骨架上做，测试顺序无关，零工作树污染（审计隔离令）。
+    """
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory(prefix="h29_chainc_")
+        self.addCleanup(cleanup_tmp, self._tmp)
+        self.engine_root = os.path.join(ROOT, "engine")
+        self.baseline_path = os.path.join(
+            ROOT, "tools", "engine_baseline.json")
+
+    def test_chain_c_healthy_repo_ok_note(self):
+        """链 C 集成正例：空定义库 verify() 全链——注记含引擎基线通过、零失败。"""
+        definitions_root = os.path.join(self._tmp.name, "definitions")
+        os.makedirs(definitions_root)
+        findings, notes, _stats = verify_artifacts.verify(
+            types.SimpleNamespace(
+                definitions_root=definitions_root,
+                artifacts_dir=os.path.join(self._tmp.name, "artifacts")))
+        self.assertEqual([], findings)
+        self.assertTrue(
+            any("引擎基线" in line and line.startswith("[verify]")
+                for line in notes), notes)
+
+    def test_chain_c_tampered_engine_copy_detected(self):
+        """链 C 负例一（副本注入）：engine 副本追加一行篡改 core.py →
+        check_integrity False＋定位到文件＋哈希差异口径。"""
+        copy_root = os.path.join(self._tmp.name, "engine")
+        shutil.copytree(self.engine_root, copy_root)
+        with open(os.path.join(copy_root, "core.py"), "a",
+                  encoding="utf-8") as handle:
+            handle.write("# tamper\n")
+        ok, detail = verify_artifacts.check_integrity(
+            copy_root, self.baseline_path)
+        self.assertFalse(ok)
+        self.assertIn("core.py", detail)
+        self.assertIn("哈希与基线不一致", detail)
+
+    def test_chain_c_missing_engine_file_set_mismatch(self):
+        """链 C 负例二（副本注入）：删副本 store.py → 文件集不一致定位。"""
+        copy_root = os.path.join(self._tmp.name, "engine")
+        shutil.copytree(self.engine_root, copy_root)
+        os.remove(os.path.join(copy_root, "store.py"))
+        ok, detail = verify_artifacts.check_integrity(
+            copy_root, self.baseline_path)
+        self.assertFalse(ok)
+        self.assertIn("文件集与基线不一致", detail)
+        self.assertIn("store.py", detail)
+
+    def test_chain_c_missing_baseline_fail_closed(self):
+        """链 C 负例三：基线文件缺失 → fail-closed（非静默通过）。"""
+        copy_root = os.path.join(self._tmp.name, "engine")
+        shutil.copytree(self.engine_root, copy_root)
+        ok, detail = verify_artifacts.check_integrity(
+            copy_root, os.path.join(self._tmp.name, "absent.json"))
+        self.assertFalse(ok)
+        self.assertIn("fail-closed", detail)
+
+    def test_chain_c_verify_detects_tampered_copy_via_main(self):
+        """链 C 集成负例（临时仓库骨架注入）：main --all 对篡改引擎骨架
+        → 退出码 1＋输出定位「引擎基线/core.py」——链 C 在 verify() 全链
+        内、退出码口径 findings→1 不变（工作树零污染）。"""
+        fake_root = self._tmp.name
+        os.makedirs(os.path.join(fake_root, "tools"))
+        os.makedirs(os.path.join(fake_root, "definitions"))
+        shutil.copytree(self.engine_root, os.path.join(fake_root, "engine"))
+        shutil.copy(self.baseline_path, os.path.join(
+            fake_root, "tools", "engine_baseline.json"))
+        with open(os.path.join(fake_root, "engine", "core.py"), "a",
+                  encoding="utf-8") as handle:
+            handle.write("# tamper\n")
+        original_root = verify_artifacts.ROOT
+        verify_artifacts.ROOT = fake_root  # monkey-patch：链 C 骨架定位
+        try:
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc = verify_artifacts.main([
+                    "--all",
+                    "--definitions-root",
+                    os.path.join(fake_root, "definitions")])
+        finally:
+            verify_artifacts.ROOT = original_root
+        self.assertEqual(1, rc)
+        self.assertIn("引擎基线", out.getvalue())
+        self.assertIn("core.py", out.getvalue())
 
 
 if __name__ == "__main__":

@@ -31,6 +31,13 @@ A6 生成标记哈希头＋CI 校验）：
             记失败项（已发布版本无产物记录即不可校验）；发布快照无图 DSL
             时跳过并计数（设计轨发布无产物可校验）。
 
+链 C（任务 12 / P12-H30 判据 5）：引擎基线完整性——tools/engine_baseline.json
+  九文件 sha256 清单对 engine/*.py 活算比对（doc A:297 引擎常数；共享单一
+  语义源 tools/engine_baseline.py——与 run.py status_view 引擎不变指示
+  同 import，零旁路）；基线缺失/文件集异/哈希异任一 → 「[不一致]」定位
+  失败项（fail-closed 非静默）；通过则记注。CI 步既有 --all 全量模式
+  自动覆盖（.github/workflows/ci.yml 零改动）。
+
 退出码：全部通过或无可校验项 → 0（干净仓库非错误，判据 1）；任一失败项
 → 1（doc C:258「不一致即失败」）；用法错误 → 2（argparse 口径）。
 
@@ -65,6 +72,9 @@ if str(ROOT) not in sys.path:
 from bodies.designer import ValidatorBody  # noqa: E402（ROOT 引导后导入）
 from config.definition_store import DefinitionStore  # noqa: E402
 from config.generate import _path_safe, write_artifact_tree  # noqa: E402
+# 链 C（任务 12 / P12-H30 判据 5）：引擎基线活算——共享单一语义源
+# （与 run.py status_view 同 import；仅 stdlib）。
+from tools.engine_baseline import check_integrity  # noqa: E402
 
 PROG = "tools/verify_artifacts.py"
 FINDING_PREFIX = "[不一致]"
@@ -356,6 +366,17 @@ def verify(options):
                                 artifacts_dir, workdir, notes, findings, stats)
         finally:
             shutil.rmtree(workdir, ignore_errors=True)
+    # 链 C（任务 12 / P12-H30 判据 5）：引擎基线完整性——基线文件
+    # tools/engine_baseline.json 九文件 sha256 清单对 engine/*.py 活算
+    # 比对（A:297；共享语义源 tools/engine_baseline.py）；基线缺失/
+    # 文件集异/哈希异 → 「[不一致]」定位失败项（fail-closed）；退出码
+    # 口径不变（findings→1）；CI --all 全量步自动覆盖，workflow 零改动。
+    engine_ok, engine_detail = check_integrity(
+        Path(ROOT) / "engine", Path(ROOT) / "tools" / "engine_baseline.json")
+    if engine_ok:
+        notes.append("%s 引擎基线：%s" % (NOTE_PREFIX, engine_detail))
+    else:
+        findings.append("%s 引擎基线：%s" % (FINDING_PREFIX, engine_detail))
     return findings, notes, stats
 
 

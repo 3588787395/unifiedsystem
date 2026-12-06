@@ -141,9 +141,18 @@ from runtime.partition import (
 from sdk.composite import CompositeBody
 from sdk.refactor import migrate_switch, write_record
 from sdk.timer_client import TimerClient, TimerControlBody
+# 任务 12（P12/H30/D-12，doc A:297）：引擎基线活算——共享单一语义源
+# tools/engine_baseline.py（status_view 引擎不变指示与 verify_artifacts
+# 链 C 同 import，零旁路；仅 stdlib）。
+from tools.engine_baseline import check_integrity as _check_engine_integrity
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 UI_DIR = os.path.join(ROOT, "ui")
+# 任务 12（P12/H30/D-12，doc D:74 前三指示）：引擎基线对照面——engine/
+# 活算 sha256 vs tools/engine_baseline.json 九文件清单（基线锚 c65e4d6；
+# 维护＝spec 修订制，见基线文件注记）。
+ENGINE_ROOT = os.path.join(ROOT, "engine")
+ENGINE_BASELINE_PATH = os.path.join(ROOT, "tools", "engine_baseline.json")
 SUBJECTS = ["600000.SH", "000001.SZ", "300750.SZ"]
 CLOCK_BODY = "clock.heartbeat"
 CLOCK_KIND = "clock.tick"
@@ -2604,6 +2613,14 @@ class System:
         任务 10（P10/H26/A-18）：render 段＝renderer 体态快照摘要（RenderSnapshot
         字面 kind 的外露面，doc A:187/:119；八键与事件载荷同源同构）——观测页签
         经 GET /api/status 消费（无新通道，spec §4-2 终局裁定）。
+
+        任务 12（P12/H30/D-12，doc D:74）：状态栏前三指示三顶键——
+        engine_integrity（引擎不变←基线活算 engine/*.py vs
+        tools/engine_baseline.json，A:297）、timer_heap_count（定时器唯一←
+        活 System 定时器堆数 TimerHeap.size，A:306）、
+        telemetry_single_channel（无第二通道←遥测自检：sys.monitor 聚合点
+        ＋INTERNAL_STREAMS 白名单无漂移，A:300）；序遵 D:74 居任务 7
+        四项之前。
         """
         with self.lock:
             designer = dict(self._designer_body_state("designer") or {})
@@ -2611,6 +2628,12 @@ class System:
             # 任务 10（P10/H26/A-18）：renderer 体态——RenderSnapshot 字面 kind 的
             # 快照摘要外露（并入既有聚合，spec §4-2 终局裁定；无新通道/新路由）。
             renderer = dict(self._designer_body_state("renderer") or {})
+            # 任务 12（P12/H30/D-12）：定时器堆数活读（worker 经 system.pump()
+            # 同持 self.lock tick——锁内读无竞态；与 timer 既有读取同口径，
+            # TimerHeap.size 自持内部锁；BUSINESS_DSL 干净新装 12 条＝body
+            # 类 timer_registrations＋固定心跳＋designer 双拍三注册源，DSL
+            # 级恰一复合体 timers 声明（business_graph :1177））。
+            timer_heap_count = int(self.timer.size)
         last_report = dict(validator.get("last") or {})
         report = dict(last_report.get("report") or {})
         rev = int(designer.get("rev") or 0)
@@ -2700,10 +2723,27 @@ class System:
             if isinstance(renderer.get("compile"), dict) else False,
             "planned_streams": len((renderer.get("plan") or {}).get("streams") or []),
         }
+        # 任务 12（P12/H30/D-12，doc D:74 前三指示）：引擎不变←基线活算
+        # （引擎源文件集与基线集全等＋逐文件 sha256 全等；fail-closed——
+        # 基线缺失/文件集不匹配/哈希异任一即 False，A:297 引擎常数）；
+        # 无第二通道←遥测自检真算（sys.monitor 为 sys.metrics 唯一聚合点
+        # ＋构造注入的内部流白名单与现行 config.graph.INTERNAL_STREAMS
+        # 一致无漂移，A:300 单一数据通道）。只读盘 I/O 在锁外。
+        engine_integrity, _engine_detail = _check_engine_integrity(
+            ENGINE_ROOT, ENGINE_BASELINE_PATH)
+        telemetry_single_channel = (
+            self.monitor_body.metrics_stream == METRICS_STREAM
+            and METRICS_STREAM in (self.monitor_body.subscribe or ())
+            and self.monitor_body.internal_streams
+            == frozenset({METRICS_STREAM}) | frozenset(INTERNAL_STREAMS)
+        )
         return {
             "ok": True,
             "modes": list(WORKBENCH_MODES),
             "invariants": dict(WORKBENCH_INVARIANTS),
+            "engine_integrity": engine_integrity,
+            "timer_heap_count": timer_heap_count,
+            "telemetry_single_channel": telemetry_single_channel,
             "validation": validation,
             "tests": tests,
             "genhash": genhash,

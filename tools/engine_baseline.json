@@ -1,0 +1,16 @@
+{
+  "anchor": "c65e4d6（引擎基线锚；lead 已证 c65e4d6..HEAD 引擎零改动——0 commits touching engine/、diff 空，基线从 HEAD 现文件生成即合规）",
+  "files": {
+    "__init__.py": "1c01b1b18d74bf0284c3433476cd19894e98e52f7f0aabd041ca3113f00875fa",
+    "body.py": "144b604f7081bece9a590f41d4963e36881edaba1ab258afa329f3ccefc12a66",
+    "bus.py": "72725eb028bea6eccec4c6247c46aac334dfccc0ccf5ae3aa2a18ab0478df896",
+    "core.py": "17e60567bad8546039216bfed6cdc9a754c404d440b5a5ea6ed85be3529ea1a5",
+    "envelope.py": "9fced490c28e20cf0fb34c3e04525654302751dc88691bd2a8526bb58879755b",
+    "store.py": "e3d5a313bc391ad91849d73b5932c332dc8a9e688121b803ed2b15b3984612be",
+    "time_source.py": "f96a7281c9c5e0844867849f8fdc9eeb0eb2754b4920c9160d81a2c7b05eade3",
+    "timer.py": "a2fc53a62bba68b8a2d5c960c6d1d3bea18bc9156ad491834466f526caafdbe7",
+    "trace.py": "9ebfc2b5c5a21092c3c1eea851cb2dda22173a3c5945cb8dfef3a53e3ef49a59"
+  },
+  "maintenance": "spec 修订制：引擎源任何合法修订（经审计的 spec 修订）须同步重生成本文件（python tools/engine_baseline.py）；未同步时check_integrity 恒 false（fail-closed 非静默），CI 链 C 即失败",
+  "schema": "dsh.engine_baseline.v1"
+}

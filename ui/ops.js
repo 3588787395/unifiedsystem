@@ -2656,6 +2656,19 @@
   async function dsStatusRefresh() {
     try {
       const res = await getJSON("/api/status");
+      // 任务 12（P12/H30/D-12，doc D:74）：状态栏前三指示——引擎不变（engine_integrity
+      // 基线活算 sha256 九文件对照）/定时器唯一（timer_heap_count 活定时器堆数，唯一定时器
+      // 机制口径 A:306）/无第二通道（telemetry_single_channel 遥测自检，A:300）；序遵
+      // D:74 居任务 7 四项之前；标量直映射（非 text 字段，三顶键为标量），警示文案显式。
+      dsStatusText("ds-status-engine",
+        res && res.engine_integrity === true ? "引擎一致"
+          : res && res.engine_integrity === false ? "引擎改动！" : "引擎 —");
+      dsStatusText("ds-status-timer",
+        res && Number.isInteger(res.timer_heap_count)
+          ? "定时器 ×" + res.timer_heap_count : "定时器 —");
+      dsStatusText("ds-status-channel",
+        res && res.telemetry_single_channel === true ? "单通道"
+          : res && res.telemetry_single_channel === false ? "通道异常！" : "通道 —");
       [
         ["ds-status-validation", res && res.validation],
         ["ds-status-tests", res && res.tests],

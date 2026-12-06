@@ -515,6 +515,13 @@
            与 depth（DSL 复合体最大嵌套深度：顶层体=1、子体=父+1、空=0；dsRefreshAll 更新） -->
       <span id="ds-status-dirty">已保存</span>
       <span id="ds-status-depth">深度 0</span>
+      <!-- 任务 12（P12/H30/D-12，doc D:74）：状态栏前三指示——引擎不变/定时器唯一/无第二通道
+           （GET /api/status engine_integrity/timer_heap_count/telemetry_single_channel 三字段；
+           序遵 D:74 居任务 7 四项之前；A:297 引擎行数常数·基线活算、A:306 唯一定时器机制、
+           A:300 无第二通道·遥测自检；dsStatusRefresh 渲染，占位「—」待首拉） -->
+      <span id="ds-status-engine">引擎 —</span>
+      <span id="ds-status-timer">定时器 —</span>
+      <span id="ds-status-channel">通道 —</span>
       <!-- 任务 7（P1-7）：状态栏绑定四项（doc D H20:309——校验/测试/生成哈希/发布状态；
            GET /api/status 各读唯一真实源，dsStatusRefresh 刷新 text 字段；占位「—」待首拉） -->
       <span id="ds-status-validation">校验 —</span>
