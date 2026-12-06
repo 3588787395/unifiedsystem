@@ -80,28 +80,28 @@
 - [x] 14.3 发审通过（裁决在案：2026-12-06 PASS；三轮电池全绿；审计轮 2225 OK 1867.5s；勘误注记随 tasks.md 判据 1）
 
 ### Task 15 收口：141 条全 ✅ 重评＋约束复核＋登记册收口＋终局发审
-- [ ] 15.1 终局独立复审启动（只读、证据仓库外）
-- [ ] 15.2 D-1 二十行矩阵逐行重评＋141 条全 ✅ 判定（含 D-18 按裁定）
-- [ ] 15.3 deferred spec 处置列收口＋四约束复核在案
-- [ ] 15.4 终局发审通过（结项判定按 spec §9 全项）
+- [x] 15.1 终局独立复审启动（只读、证据仓库外）
+- [x] 15.2 D-1 二十行矩阵逐行重评＋141 条全 ✅ 判定（含 D-18 按裁定）
+- [x] 15.3 deferred spec 处置列收口＋四约束复核在案
+- [x] 15.4 终局发审通过（结项判定按 spec §9 全项）
 
 ## 2 全程约束（每任务复核；收口总复核）
 
-- [ ] 引擎零改动：`git diff HEAD -- engine/ | grep -c '^@@'` → 0（`sys.metrics` 既有唯一例外；§4-1 已裁定方案 b：装配层/关闭层调用，engine/ 零改动）
-- [ ] `ui/app.js` 冻结：diff＝0（golden：`t.<key>` 22 键＋`frames[].*`＋`OPS.ingest`；stats 块/热度层依赖禁删）
-- [ ] 单一数据通道：`/api/telemetry` 只读 MonitorBody；`sys.metrics` 恒定注册 `INTERNAL_STREAMS`；白名单不外泄
-- [ ] 九体口径 9/9 不回退；TYPE_FACTORIES 115 不变（§4-3 已裁定：`tests/test_platform_bodies.py` 文件级不改一字，含链测试）
-- [ ] ✅118 行不重开：任务不得重定义/降标/重开；触及 ✅ 行区域 → 全电池回归兜底
-- [ ] `ui/ops.js` 单写者全程串行；evidence 仓库外 `_evidence/`；每任务提交前 `git clean -fd artifacts definitions`；**禁止推送**
-- [ ] string-level 断言修订逐任务发审（条目＋理由；无理由修订＝驳回；不得降低断言强度）
+- [x] 引擎零改动：`git diff HEAD -- engine/ | grep -c '^@@'` → 0（`sys.metrics` 既有唯一例外；§4-1 已裁定方案 b：装配层/关闭层调用，engine/ 零改动）
+- [x] `ui/app.js` 冻结：diff＝0（golden：`t.<key>` 22 键＋`frames[].*`＋`OPS.ingest`；stats 块/热度层依赖禁删）
+- [x] 单一数据通道：`/api/telemetry` 只读 MonitorBody；`sys.metrics` 恒定注册 `INTERNAL_STREAMS`；白名单不外泄
+- [x] 九体口径 9/9 不回退；TYPE_FACTORIES 115 不变（§4-3 已裁定：`tests/test_platform_bodies.py` 文件级不改一字，含链测试）
+- [x] ✅118 行不重开：任务不得重定义/降标/重开；触及 ✅ 行区域 → 全电池回归兜底
+- [x] `ui/ops.js` 单写者全程串行；evidence 仓库外 `_evidence/`；每任务提交前 `git clean -fd artifacts definitions`；**禁止推送**
+- [x] string-level 断言修订逐任务发审（条目＋理由；无理由修订＝驳回；不得降低断言强度）
 
 ## 3 收口门（spec §9 全项满足方可按「141 条全 ✅」判定结项）
 
-- [ ] 3.1 Task 1–15 验收判据全过（裁决逐项在案）
-- [ ] 3.2 141 条全 ✅ 重评（独立复审；D-1 二十行逐行；D-18 按裁定）
-- [ ] 3.3 无新增 🎭（t22 复审报告 §5 十六项核销清单全绿）
-- [ ] 3.4 全量测试 `PYTHONUTF8=1` 全绿（基线 1964 只增不减）
-- [ ] 3.5 deferred spec §2 四约束逐条复核通过
-- [ ] 3.6 deferred spec 处置列收口（H13/H15/H18、H24–H34 → 已交付；H31 按裁定）
-- [ ] 3.7 终审裁决通过（结项）
-- [ ] 3.8 纪律：终局通过前，不以任何口径宣称验收合格
+- [x] 3.1 Task 1–15 验收判据全过（裁决逐项在案）
+- [x] 3.2 141 条全 ✅ 重评（独立复审；D-1 二十行逐行；D-18 按裁定）
+- [x] 3.3 无新增 🎭（t22 复审报告 §5 十六项核销清单全绿）
+- [x] 3.4 全量测试 `PYTHONUTF8=1` 全绿（基线 1964 只增不减）
+- [x] 3.5 deferred spec §2 四约束逐条复核通过
+- [x] 3.6 deferred spec 处置列收口（H13/H15/H18、H24–H34 → 已交付；H31 按裁定）
+- [x] 3.7 终审裁决通过（结项）
+- [x] 3.8 纪律：终局通过前，不以任何口径宣称验收合格
