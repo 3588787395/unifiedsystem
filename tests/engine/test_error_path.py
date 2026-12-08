@@ -114,7 +114,7 @@ def test_m7_a1_undeclared_fault_propagates(make_bare):
 
 
 def test_m7_a2_timeout_measured_after_completion(make_workbench):
-    """【错误路径｜M7-A2｜正｜R-F01-261、R-F02-271】超时计量：deadline 在体完成后计量并标记超时（不杀死执行）。
+    """【错误路径｜M7-A2｜反｜R-F01-261、R-F02-271】超时计量：deadline 在体完成后计量并标记超时（不杀死执行）。
 
     判定注记：设计文本「状态仍按已产出提交」与 R-F01-261/R4 溯源冲突——实现按 R 锚：超时后状态不变、
     输出丢弃（fault.py R4 语义）。本测试按 R 锚断言，冲突记入判定表。
