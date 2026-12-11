@@ -15,7 +15,7 @@ L92 十二类型之一），溯源走 r_general 泛化池：GR-DOMAIN-metrics
     L1903-1910：role container、subscribe [metrics.report]、produce []、
     无 params）经 TYPE_FACTORIES 实例化 MetricsReportBody（bodies/
     business.py L9334-9371）。
-§2 全系统上下文：full_graph（94 体，seed=7，真实 Engine/Bus/Trace/
+§2 全系统上下文：full_graph（95 体，seed=7，真实 Engine/Bus/Trace/
     StateStore/Clock）40 帧自然流：绩效体 11 报告（10 processed＋1
     queued）→ 5 消费者共享；本体内 reports=10、last=末份报告
     （R10，as_of 38.4）。

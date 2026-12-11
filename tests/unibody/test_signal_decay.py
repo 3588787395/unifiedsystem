@@ -9,7 +9,7 @@ r_specific：R-F04-151（F-SIG-9 信号衰减：信号+持有时间 → 衰减�
 §1 真实配置：BUSINESS_DSL 实例节点 signal.decay（params
     {half_life 10.0, min_strength 0.1}，subscribe signal.smoothed，
     produce signal.decayed）。
-§2 全系统上下文：真实 94 体图全量运行；signal.smoothed 唯一上游
+§2 全系统上下文：真实 95 体图全量运行；signal.smoothed 唯一上游
     signal.smoother；signal.decayed 唯一下游 portfolio.strategy_allocator。
 §3 功能面：DSL 实例与初态、40 帧自然流第二源复算（13 事件/
     ages 残留三标的）、注入逐事件衰减/退出阈值（age 33 放行→34
@@ -89,7 +89,7 @@ def _recompute_decay(graph, half_life, min_strength):
 # ---- §1/§2 DSL 实例与接线 ----
 
 def test_dsl_instance_and_wiring(make_graph):
-    """【signal.decay｜用例｜合｜R-F04-151】DSL 实例＋94 体图接线真实构造。
+    """【signal.decay｜用例｜合｜R-F04-151】DSL 实例＋95 体图接线真实构造。
 
     节点 params/订阅/产出、体初态/统计、上下游 subscription_table
     逐流核对（signal.smoothed 消费者仅本体、signal.decayed 消费

@@ -10,7 +10,7 @@ round(metric))、幂等键 signal:<id>:<factor>:<score>；demo.delta
 §1 真实配置：BUSINESS_DSL 实例节点 signal.threshold（params
     {threshold 1, extra_streams [factor.value], out_stream
     pool.command}，subscribe factor.value，produce pool.command）。
-§2 全系统上下文：真实 94 体图全量运行；factor.value 7 消费者
+§2 全系统上下文：真实 95 体图全量运行；factor.value 7 消费者
     （本体末位）；pool.command 2 消费者（pool.candidate/pool.resident）；
     40 帧 96 因子事件 → 94 命令（2 条 |value|*100<1 被滤）。
 §3 功能面：DSL 实例与初态、40 帧因子分支第二源复算（94 命令
@@ -96,7 +96,7 @@ def _commands(graph):
 # ---- §1/§2 DSL 实例与接线 ----
 
 def test_dsl_instance_and_wiring(make_graph):
-    """【signal.threshold｜用例｜合｜R-F04-143】DSL 实例＋94 体图接线真实构造。
+    """【signal.threshold｜用例｜合｜R-F04-143】DSL 实例＋95 体图接线真实构造。
 
     节点 params/订阅/产出、体初态/统计（streams 即去重后订阅）、
     上下游 subscription_table 逐流核对（因子流 7 消费者共享、

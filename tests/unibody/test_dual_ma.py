@@ -9,7 +9,7 @@ death_cross、键 :down）；|spread|<min_spread 门槛静默跳过；
 
 工厂缺省构造：BUSINESS_DSL 无 signal.dual_ma 实例节点——参照
 B01 materializer／B02 hotspot 工厂直构做法，模块内追加节点
-（_dsl_with_dual_ma）在整图上真实实例化，全图 94 体照跑，
+（_dsl_with_dual_ma）在整图上真实实例化，全图 95 体照跑，
 双均线为第 95 个 DSL 体。
 
 §1 真实配置：BUSINESS_DSL 无实例节点；追加节点 type dual_ma

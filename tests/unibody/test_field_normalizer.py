@@ -9,7 +9,7 @@ r_specific：R-F04-125（F-CLEAN-5 字段标准化：统一代码格式、货币
     {symbol_rule: suffix, symbol_map: {}, currency_map: {},
     unit_map: {}}）；订阅 market.bar、产出 data.field.normalized
     （无下游订阅——E3 悬空流）。
-§2 全系统上下文：真实 94 体图全量运行；活行情代码已带交易所后缀
+§2 全系统上下文：真实 95 体图全量运行；活行情代码已带交易所后缀
     （000001.SZ 等），suffix 规则零替换；10 帧共 16 条 bar。
 §3 功能面：裸 6 位代码自动补后缀（6→.SH、0/3→.SZ）、显式映射
     优先、none 规则关闭补缀、货币映射、单位换算（volume×scale）、

@@ -13,7 +13,7 @@ r_specific（task1/test-plan/type-coverage-map.json；docs/design-spec.md 唯一
     L1887-1894：role container 仅注记、无 params、subscribe
     [position.snapshot]、produce [metrics.update]）经 TYPE_FACTORIES 实例化
     AttributionBody（bodies/business.py L9111-9172）。
-§2 全系统上下文：full_graph（94 体，seed=7，真实 Engine/Bus/Trace/StateStore/
+§2 全系统上下文：full_graph（95 体，seed=7，真实 Engine/Bus/Trace/StateStore/
     Clock）40 帧自然流：position.book→position.snapshot（9 消费者共享）→
     本体→metrics.update（唯一消费者 metrics.performance）。
 §3 功能面：DSL 实例与初态（updates 0/last {}）、40 帧自然流 7 更新全量

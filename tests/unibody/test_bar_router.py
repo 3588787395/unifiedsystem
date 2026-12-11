@@ -9,7 +9,7 @@ r_specific（16 条）：体上适用者逐用例标注；引擎/总线/观测�
 
 §1 真实配置：BUSINESS_DSL 实例节点 data.bar_router（无 params，工厂
     _factory_bar_router 不读参数）。
-§2 全系统上下文：真实 94 体图全量运行，链路
+§2 全系统上下文：真实 95 体图全量运行，链路
     market.bar → data.bar_router → market.bar.routed → 下游清洗链。
 §3 功能面：分区公式 sum(ord)%3、字段原样保留、subject 兜底、
     状态 routed/partitions、流统计 pushed。

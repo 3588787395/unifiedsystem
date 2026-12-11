@@ -8,7 +8,7 @@ r_specific：R-F04-119（F-DATA-8 聚合五条数据流为权威快照）；快�
 §1 真实配置：BUSINESS_DSL 实例节点 data.snapshotter（无 params；
     订阅五流 data.fundamental/alt/macro/corporate_action/
     index_membership，产出 data.snapshot）。
-§2 全系统上下文：真实 94 体图全量运行，链路五数据源→快照器→
+§2 全系统上下文：真实 95 体图全量运行，链路五数据源→快照器→
     data.snapshot 终端流（无订阅方，事件驻留 queued 即审计证据）。
 §3 功能面：逐批版本化快照、空批守卫（无数据事件不产空快照）、
     帧滞后边界（数据下帧才达）、last_subject 可从 trace 复算、

@@ -8,7 +8,7 @@ r_specific：R-F04-122（F-CLEAN-2 缺失值处理：缺失值不能静默忽略
     {strategy: ffill, fields: [open,high,low,close,volume], window: 20,
     max_pending: 8, strict_date: false}）；订阅 market.bar.aligned、
     产出 market.bar.filled（无下游订阅——E3 悬空流）。
-§2 全系统上下文：真实 94 体图全量运行；活行情五字段齐全，正常逐条
+§2 全系统上下文：真实 95 体图全量运行；活行情五字段齐全，正常逐条
     透传不填充；历史（有效值）按标的×字段滚动窗口记录。
 §3 功能面：四策略（ffill/mean/interp/mark）与降级链（mean 样本不足
     降 ffill、ffill 无历史降标记、interp 超上限降标记）、filled/missing

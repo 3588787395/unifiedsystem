@@ -11,8 +11,8 @@
 - test-plan/type-coverage-map.json：各类型 streams_in/out 与 r_specific。
 
 Harness 形态（真实机制、零 mock）：backtest.runner.build_system——真实
-Engine（四步循环：定时触发→事件分派→字节级快照→图版本切换）＋94 体
-BUSINESS_DSL 默认图全量编译（engine 内 95 体＝94 DSL＋sys.timer.control）
+Engine（四步循环：定时触发→事件分派→字节级快照→图版本切换）＋95 体
+BUSINESS_DSL 默认图全量编译（engine 内 96 体＝95 DSL＋sys.timer.control）
 ＋101 条真实流＋TraceRecorder＋StateStore＋BacktestClock＋TimerHeap。
 每测试聚焦 1 类型但全图真实运行；变体测试同样以整图为底，仅改动被聚焦
 类型的 DSL 节点；materializer 无 DSL 实例，按模板 §1 以整图＋新增流与
@@ -197,7 +197,7 @@ def dsl_plus_materializer(node_id="data.materializer",
 
     materializer 在默认图无 DSL 实例（domain-batch-plan B01：工厂缺省
     构造）；按模板 §1 以真实工厂＋TYPE_META 参数在整图上实例化，全图
-    94 体照跑，物化器为第 95 个 DSL 体。
+    95 体照跑，物化器为第 96 个 DSL 体。
     """
     dsl = copy.deepcopy(BUSINESS_DSL)
     dsl["streams"].extend([
@@ -261,7 +261,7 @@ def make_graph():
 
 @pytest.fixture
 def full_graph(make_graph):
-    """默认 94 体业务图（BUSINESS_DSL，seed=7）——每测试独立装配。"""
+    """默认 95 体业务图（BUSINESS_DSL，seed=7）——每测试独立装配。"""
     return make_graph()
 
 

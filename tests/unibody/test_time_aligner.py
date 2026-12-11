@@ -9,7 +9,7 @@ r_specific：R-F04-121（F-CLEAN-1 时间对齐：对齐键 date 优先/ts 兜�
 §1 真实配置：BUSINESS_DSL 实例节点 clean.time_aligner（type
     time_aligner、无 params——工厂 _factory_time_aligner 不读参数）；
     订阅 market.bar.routed、产出 market.bar.aligned。
-§2 全系统上下文：真实 94 体图全量运行，链路
+§2 全系统上下文：真实 95 体图全量运行，链路
     market.bar.routed → clean.time_aligner → market.bar.aligned
     → 9 个真实下游（校验/缺失/异常/前视/幸存者＋4 因子信号体）。
 §3 功能面：对齐键、键内标的级最新胜出、批末按键升序·键内标的升序

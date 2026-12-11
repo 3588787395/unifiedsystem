@@ -8,7 +8,7 @@ r_specific：R-F04-117（交易日历节拍：interval 2.4 定时发布 market.s
 
 §1 真实配置：BUSINESS_DSL 实例节点 clock.calendar（params 空，工厂缺省
     interval 2.4）。
-§2 全系统上下文：真实 94 体图全量运行，链路
+§2 全系统上下文：真实 95 体图全量运行，链路
     timer.ticks(clock.calendar) → clock.calendar → market.session
     → 6 个数据源 → 全图流水线。
 §3 功能面：会话节拍（step=1.2 下每 2 帧一会话）、前四会话 ts 精确、

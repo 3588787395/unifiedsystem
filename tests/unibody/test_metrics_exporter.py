@@ -11,7 +11,7 @@ r_specific（task1/test-plan/type-coverage-map.json；docs/design-spec.md 唯一
     L1721-1729：operator、subscribe [metrics.report]、produce
     [perf.export]、params {}）经 TYPE_FACTORIES 实例化
     MetricsExporterBody（bodies/business.py L7676-7744）。
-§2 全系统上下文：full_graph（94 体，seed=7，真实 Engine/Bus/Trace/
+§2 全系统上下文：full_graph（95 体，seed=7，真实 Engine/Bus/Trace/
     StateStore/Clock）40 帧自然流：绩效体 11 报告（10 processed＋1
     queued）→ 5 消费者旁路共享（该流零改动）→ 10 份 21 行 gauge 文本
     块；perf.export 无消费者——10 件全 queued。

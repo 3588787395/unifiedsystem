@@ -12,7 +12,7 @@ E3 悬空语境：signal.event_driven 流当前无订阅体
 §1 真实配置：BUSINESS_DSL 实例节点 signal.event_driven（params
     {sentiment_threshold 0.3, surprise_threshold 1.0, cooldown 3.0}，
     subscribe feature.event，produce signal.event_driven）。
-§2 全系统上下文：真实 94 体图全量运行；feature.event 2 消费者
+§2 全系统上下文：真实 95 体图全量运行；feature.event 2 消费者
     （feature.ml_inference/signal.event_driven）；
     产出流悬空（零订阅，bus.pushed 与 trace 仍全量可观测）。
 §3 功能面：DSL 实例与初态、悬空流投递观测、40 帧自然流第二源复算
@@ -99,7 +99,7 @@ def _recompute_event_driven(graph, s_gate, u_gate, cooldown):
 # ---- §1/§2 DSL 实例与接线 ----
 
 def test_dsl_instance_and_wiring(make_graph):
-    """【signal.event_driven｜用例｜合｜R-F04-146】DSL 实例＋94 体图接线真实构造。
+    """【signal.event_driven｜用例｜合｜R-F04-146】DSL 实例＋95 体图接线真实构造。
 
     节点 params/订阅/产出、体初态/统计（tracked=0）、上下游
     subscription_table 逐流核对；E3 悬空：产出流零订阅。

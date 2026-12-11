@@ -21,7 +21,7 @@
 - [x] engine 侧 fail 呈业主裁定，无裁定零改动（A3）（零 fail；调试期 31 个测试侧失败全部测试错修复；设计如此 0/引擎缺陷 0；engine/ sdk/ docs/ 零改动；verdict 表 task3/engine-verdicts.md 62 行）
 
 ## 统一体完整测试（Task 4）
-- [x] 115 统一体全系统上下文详测 verdict 表在档（禁孤立单元测试；全功能面含自由功能逐个；正反合）——12 批 115 文件 1284 例全绿提交（最新 1d3524f；全图 94 体真实 harness conftest，禁 mock 核机制，每类型五要素：wiring/正例镜像重算第二源/双层反例/自然 40 帧合例/determinism_replay）；verdict 表 task4/b01…b12-verdicts.md 十二份全档
+- [x] 115 统一体全系统上下文详测 verdict 表在档（禁孤立单元测试；全功能面含自由功能逐个；正反合）——12 批 115 文件 1284 例全绿提交（最新 1d3524f；全图 94 体真实 harness conftest，禁 mock 核机制，每类型五要素：wiring/正例镜像重算第二源/反例面（有拒绝门的类型含双层反例；无门体类型边界以正/合覆盖＋graph 级负例——Task 9 收口 P3-3 措辞收窄））；verdict 表 task4/b01…b12-verdicts.md 十二份全档
 - [x] 期望值全部溯源设计要求编号（无溯源断言即废弃）——1284/1284 docstring 溯源标签【类型｜用例｜正/反/合｜R-FXX-NNN】；每批 r-digest 逐 R 对账（b12-r-digest 203R 全录；GR-DOMAIN/GR-CONTAINER 泛化池逐批泛化面入测）
 - [x] 设计要求↔测试覆盖矩阵无孤儿要求——type-coverage-map.json 2465 全归类孤儿 0＋per-type-template 五要素对照；R 标签串位自纠先例（B09 7 文件 docstring 依 F04 原文矫正）
 - [x] fail 项全部按三分法处置（A3；无静默遗漏）——十二批 fails-adjudication 全档（B11 6 案/B09 冒烟 4＋基础设施 4 轮透明/B12 19 案 32 实例全测试错；零静默跳过零断言降级；呈报项设计如实逐批留痕带行号）
@@ -37,7 +37,7 @@
 - [x] 7 阶段段切换/20 页签/检查器编辑回路逐项可达可执行——模式 6/6＋阶段 7/7＋页签 20/20＋运维面板 13/13＋检查器编辑回路 3/3；判定 87 项：可达可执行 68/复原干净 1/设计如此 3/测试错 5/不触发 8/缺陷呈报 2；缺陷 #1 顶栏 z:80 遮挡工具条＋#2 插入后 1.8-3.6s 编辑竞态静默丢弃（diag6/7/8 根因链）已呈报不改；证据 task6/verdicts/＋run-output/
 
 ## 空壳清理（Task 7）
-- [x] 空壳清单逐项处置记录（补全/移除＋理由）——22 行终账（disposition-record.md）：执行 5〔exec 环延迟体 94→95 体（DS-CYCLE-01 豁免降 info）／定义库播种 business.default（Validated rev=2，6 文件）／A5 操作定义文档（选型待业主）／artifacts/ 移除 2233 文件（全量清单固存＋可逆）／F-DELAY-1 修复（delay.py 六字段缓冲，lead 批准）〕＋待裁 14＋结案 3；A2 重锚台账 17 条（零断言删除、净增断言、digest 3 锚事实更新）
+- [x] 空壳清单逐项处置记录（补全/移除＋理由）——22 行终账（disposition-record.md）：编号行分账＝执行 4＋待裁 15＋结案 3＝22（F-DELAY-1 计外共执行 5 项；Task 9 收口 P3-4 订正——原注「执行 5＋待裁 14」以 F-DELAY-1 充抵一行待裁致差 1）〔exec 环延迟体 94→95 体（DS-CYCLE-01 豁免降 info）／定义库播种 business.default（Validated rev=2，6 文件）／A5 操作定义文档（选型待业主）／artifacts/ 移除 2233 文件（全量清单固存＋可逆）／F-DELAY-1 修复（delay.py 六字段缓冲，lead 批准）〕；A2 重锚台账 17 条（零断言删除、净增断言、digest 3 锚事实更新）
 - [ ] 默认态：校验 0 问题（A6）；定义库含可跑定义；实时运行完成路径可达（A5 操作定义随任务发审）——**部分完成**：定义库✓（business.default 可跑）；校验剩 1 error＝pool.resident 自环（R1 待业主三选一，落地后 ok=True→顶栏「校验通过」）；A5 完成判定事件 v1 已定义（a5-operation-definition.md），数据集有界化选型（R2）待业主，代码零改动
 - [x] 简洁化后新测试全绿——1577 passed＋2 skipped（engine 60/2skip＋unibody 1284＋streams 233；差量＝streams 新流判例+1）；lead 独立分块复跑逐块一致（lead-verify-t7.txt）
 

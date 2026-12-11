@@ -17,7 +17,7 @@ r_specific（task1/test-plan/type-coverage-map.json；docs/design-spec.md 唯一
     StrategyHealthMonitorBody（bodies/business.py L7590-7673；工厂
     config/graph.py L2403-2411：无参数无校验——拒绝面不存在，仅正确
     装配）。
-§2 全系统上下文：full_graph（94 体，seed=7，真实 Engine/Bus/Trace/
+§2 全系统上下文：full_graph（95 体，seed=7，真实 Engine/Bus/Trace/
     StateStore/Clock）40 帧自然流：绩效体 11 报告（10 processed＋1
     queued）→ 5 消费者共享；自然健康度全 healthy（评分 99.64-100）。
 §3 功能面：DSL 实例与 7 键初态、40 帧自然流 10 份健康报告全量第二源

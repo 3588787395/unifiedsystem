@@ -15,7 +15,7 @@ r_specific（task1/test-plan/type-coverage-map.json；docs/design-spec.md 唯一
     var_threshold −0.03}）经 TYPE_FACTORIES 实例化
     RealtimeMonitorBody（bodies/business.py L7489-7587；工厂
     config/graph.py L2378-2400：数值类型检查＋负阈值校验包装）。
-§2 全系统上下文：full_graph（94 体，seed=7，真实 Engine/Bus/Trace/
+§2 全系统上下文：full_graph（95 体，seed=7，真实 Engine/Bus/Trace/
     StateStore/Clock）40 帧自然流：绩效体 11 报告（10 processed＋1
     queued）→ 5 消费者共享；自然回撤 −0.00071318 远高于阈值——
     零告警（perf.alert 空流）。

@@ -8,7 +8,7 @@ GR-STREAM（流向正确：factor.value 下游投递）。
 
 §1 真实配置：BUSINESS_DSL 实例节点 factor.momentum（params
     {roc_period 6}，subscribe market.bar.clean，produce factor.value）。
-§2 全系统上下文：真实 94 体图全量运行，链路
+§2 全系统上下文：真实 95 体图全量运行，链路
     market.source → bar_router → clean.bar_validator
     → market.bar.clean → factor.momentum → factor.value（7 消费者）。
 §3 功能面：DSL 实例与初态、窗口未满静默期、首批独立第二源复算

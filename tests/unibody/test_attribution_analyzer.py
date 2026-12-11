@@ -13,7 +13,7 @@ r_specific（task1/test-plan/type-coverage-map.json；docs/design-spec.md 唯一
     produce [perf.attribution]、params portfolio/benchmark 双板块表）
     经 TYPE_FACTORIES 实例化 AttributionAnalyzerBody（bodies/
     business.py L7258-7378）。
-§2 全系统上下文：full_graph（94 体，seed=7，真实 Engine/Bus/Trace/
+§2 全系统上下文：full_graph（95 体，seed=7，真实 Engine/Bus/Trace/
     StateStore/Clock）40 帧自然流：绩效体 11 报告→本体重配三效应
     （metrics.report 5 消费者共享）；perf.attribution 无消费者——
     10 件全 queued。

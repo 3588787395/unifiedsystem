@@ -8,7 +8,7 @@ r_specific：R-F04-126（F-CLEAN-6 去重：幂等键集合带 TTL，重复事�
 §1 真实配置：BUSINESS_DSL 实例节点 clean.deduplicator（params
     {ttl: 300.0, max_keys: 4096}）；订阅 market.bar.routed、产出
     market.bar.dedup（无下游订阅——E3 悬空流，禁止虚构消费者）。
-§2 全系统上下文：真实 94 体图全量运行，与 clean.time_aligner 并联
+§2 全系统上下文：真实 95 体图全量运行，与 clean.time_aligner 并联
     消费 market.bar.routed；活链路经 time_aligner，去重分支旁路挂
     观测（对齐流语义由 test_time_aligner 覆盖）。
 §3 功能面：幂等键（显式 dedup_key 优先，否则 (id,date,close,volume)

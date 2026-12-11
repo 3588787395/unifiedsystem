@@ -10,7 +10,7 @@ r_specific：无专属条款——r_general 池（GR-UNIBODY/GR-ENGINE/GR-STREAM
     bar_validator、无 params——工厂 _factory_bar_validator 不读参数）；
     订阅 market.bar.aligned（DSL 覆盖类缺省 market.bar.routed）、
     产出 market.bar.clean。
-§2 全系统上下文：真实 94 体图全量运行，链路
+§2 全系统上下文：真实 95 体图全量运行，链路
     market.bar.aligned → clean.bar_validator → market.bar.clean
     → 12 个真实下游（复权/热点复合体＋因子/风险/组合/执行/持仓）。
 §3 功能面：非法 Bar 丢弃并计数（high<low、非正 high/low/close/volume、

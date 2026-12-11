@@ -9,7 +9,7 @@ harness 级断言承载（真实装配/事件溯源/流统计/确定性复跑）
     （params={"seed": 7, "channels": ["bar"]}；seed 由 runner._clone_dsl
     注入 build_system 的 seed 参数——工程事实，正例经 make_graph(seed=…)，
     反例经 config.graph.compile_graph 直装配）。
-§2 全系统上下文：真实 94 体图全量运行，链路
+§2 全系统上下文：真实 95 体图全量运行，链路
     market.session → data.market_source → market.bar
     → {data.bar_router, clean.field_normalizer}。
 §3 功能面：确定性合成 Bar（bar_payload 第二源）、tick/orderbook 通道、

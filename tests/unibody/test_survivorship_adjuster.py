@@ -8,7 +8,7 @@ r_specific：R-F04-128（F-CLEAN-8 幸存者偏差修正：历史视图包含已
 §1 真实配置：BUSINESS_DSL 实例节点 clean.survivorship_adjuster
     （params {delisted: []}）；订阅 market.bar.aligned、产出
     data.survivorship.view（无下游订阅——E3 悬空流）。
-§2 全系统上下文：真实 94 体图全量运行；活行情四标的全部存续，
+§2 全系统上下文：真实 95 体图全量运行；活行情四标的全部存续，
     逐条进历史视图；universe 逐标的记最后出现时间。
 §3 功能面：delisted 标记不拦截、universe 最后出现时间取最大、
     事件全量透传、工厂校验反例、状态遥测。

@@ -7,7 +7,7 @@ r_specific：R-F04-149（F-SIG-7 信号平滑：原始信号 → 平滑后信号
 
 §1 真实配置：BUSINESS_DSL 实例节点 signal.smoother（params
     {window 3}，subscribe signal.ranking，produce signal.smoothed）。
-§2 全系统上下文：真实 94 体图全量运行；signal.ranking 3 消费者
+§2 全系统上下文：真实 95 体图全量运行；signal.ranking 3 消费者
     （signal.smoother/signal.conflict_resolver/view.dynamic_graph）；
     signal.smoothed 唯一下游 signal.decay。
 §3 功能面：DSL 实例与初态、40 帧自然流第二源复算（15 事件/
@@ -94,7 +94,7 @@ def _recompute_smoother(graph, window):
 # ---- §1/§2 DSL 实例与接线 ----
 
 def test_dsl_instance_and_wiring(make_graph):
-    """【signal.smoother｜用例｜合｜R-F04-149】DSL 实例＋94 体图接线真实构造。
+    """【signal.smoother｜用例｜合｜R-F04-149】DSL 实例＋95 体图接线真实构造。
 
     节点 params/订阅/产出、体初态/统计、上下游 subscription_table
     逐流核对（上游 3 消费者共享流，下游唯一 decay）。

@@ -7,7 +7,7 @@ r_specific：R-F04-116（公司行为接入：公告/生效两阶段）、R-F04-
 
 §1 真实配置：BUSINESS_DSL 实例节点 data.corporate_action_source
     （params={"period": 8, "horizon": 2}）。
-§2 全系统上下文：真实 94 体图全量运行，链路
+§2 全系统上下文：真实 95 体图全量运行，链路
     market.session → data.corporate_action_source → data.corporate_action
     → {data.snapshotter, feature.event, position.corporate_action}。
 §3 功能面：公告日历（slot 哈希 × period）、action 轮换（dividend/

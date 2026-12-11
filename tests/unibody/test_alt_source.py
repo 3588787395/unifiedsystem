@@ -9,7 +9,7 @@ test_downstream_propagation_and_determinism）。
 
 §1 真实配置：BUSINESS_DSL 实例节点 data.alt_source
     （params={"version": "alt-v1", "confidence": 0.8}）。
-§2 全系统上下文：真实 94 体图全量运行，链路
+§2 全系统上下文：真实 95 体图全量运行，链路
     market.session → data.alt_source → data.alt → 下游订阅者。
 §3 功能面：params(symbols/version/confidence)、输入 market.session、
     输出 data.alt、自由功能 _score/_label_of、状态 events/passed。

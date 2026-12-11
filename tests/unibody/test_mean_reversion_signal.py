@@ -12,7 +12,7 @@ E3 悬空语境：signal.mean_reversion 流当前无订阅体
 §1 真实配置：BUSINESS_DSL 实例节点 signal.mean_reversion（params
     {window 10, entry_z 1.5}，subscribe market.bar.aligned，
     produce signal.mean_reversion）。
-§2 全系统上下文：真实 94 体图全量运行；market.bar.aligned 9 消费者
+§2 全系统上下文：真实 95 体图全量运行；market.bar.aligned 9 消费者
     （signal.mean_reversion 末位）；产出流悬空零订阅。
 §3 功能面：DSL 实例与初态、悬空流投递观测、40 帧自然流第二源复算
     （8 事件/4 标的/每标的 10 根满窗）、注入平价窗口零方差不触发、
@@ -101,7 +101,7 @@ def _recompute_mean_reversion(graph, window, entry_z):
 # ---- §1/§2 DSL 实例与接线 ----
 
 def test_dsl_instance_and_wiring(make_graph):
-    """【signal.mean_reversion｜用例｜合｜R-F04-147】DSL 实例＋94 体图接线真实构造。
+    """【signal.mean_reversion｜用例｜合｜R-F04-147】DSL 实例＋95 体图接线真实构造。
 
     节点 params/订阅/产出、体初态/统计、上下游 subscription_table
     逐流核对；E3 悬空：产出流零订阅。

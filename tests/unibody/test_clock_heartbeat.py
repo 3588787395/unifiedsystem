@@ -7,7 +7,7 @@ GR-DOMAIN-clock/GR-LIFECYCLE/GR-STREAM 覆盖——harness 级断言承载真实
 
 §1 真实配置：BUSINESS_DSL 实例节点 clock.heartbeat（type clock_heartbeat，
     role container，params 空）；类体 bodies.demo.DemoClock。
-§2 全系统上下文：真实 94 体图全量运行；心跳定时不由统一体自身注册
+§2 全系统上下文：真实 95 体图全量运行；心跳定时不由统一体自身注册
     （DemoClock 无 timer_registrations），由 backtest.runner
     register_system_timers 的 CLOCK_BODY 分支注入（kind clock.tick、
     interval 1.2、end_time CLOCK_SPAN=120.0）。

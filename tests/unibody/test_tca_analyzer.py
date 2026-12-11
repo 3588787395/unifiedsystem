@@ -10,7 +10,7 @@ r_specific（task1/test-plan/type-coverage-map.json；docs/design-spec.md 唯一
     L1694-1702：operator、subscribe [order.intent, fill.report]、
     produce [perf.tca]、params {}）经 TYPE_FACTORIES 实例化
     TCAAnalyzerBody（bodies/business.py L7381-7486）。
-§2 全系统上下文：full_graph（94 体，seed=7，真实 Engine/Bus/Trace/
+§2 全系统上下文：full_graph（95 体，seed=7，真实 Engine/Bus/Trace/
     StateStore/Clock）40 帧自然流：信号→order.intent（15 消费者共享）→
     路由/撮合→fill.report（8 消费者共享）→ 本体双订阅配对 → perf.tca
     （无消费者——记录永 queued）。

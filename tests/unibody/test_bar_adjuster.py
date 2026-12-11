@@ -7,7 +7,7 @@ r_specific：R-F04-124（F-CLEAN-4 复权处理：前复权/后复权/不复权�
 §1 真实配置：BUSINESS_DSL 实例节点 clean.bar_adjuster（params
     {mode: none}）；订阅 market.bar.clean、产出 market.bar.adjusted
     （无下游订阅——E3 悬空流）。
-§2 全系统上下文：真实 94 体图全量运行；clean 流 12 订阅者在列，
+§2 全系统上下文：真实 95 体图全量运行；clean 流 12 订阅者在列，
     复权体帧 7 起收到首批（体产出下一帧投递），10 帧共 8 条。
 §3 功能面：none 原样转发仍打标、forward 价格×因子且量÷因子、
     backward 反向、缺省因子 1.0、非数值字段跳过、工厂校验反例、

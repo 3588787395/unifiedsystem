@@ -6,7 +6,7 @@ GR-DOMAIN-data 由 harness 级断言承载（真实装配/事件溯源/流统计
 
 §1 真实配置：BUSINESS_DSL 实例节点 data.macro_source（params 空，工厂
     缺省 INDICATORS 四指标）。
-§2 全系统上下文：真实 94 体图全量运行，链路
+§2 全系统上下文：真实 95 体图全量运行，链路
     market.session → data.macro_source → data.macro
     → {data.snapshotter, feature.event, signal.timing}。
 §3 功能面：发布日历轮换（index%4 槽位）、数值确定性合成与取值域、

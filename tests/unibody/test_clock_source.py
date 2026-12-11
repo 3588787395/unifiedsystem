@@ -9,7 +9,7 @@ mode/now/tick/ts）；R-F01-092（下游真实投递）；R-F01-094（节拍/模
 
 §1 真实配置：BUSINESS_DSL 实例节点 clock.source（params {mode backtest,
     interval 1.2}，ports 声明 TimeSource）。
-§2 全系统上下文：真实 94 体图全量运行，链路
+§2 全系统上下文：真实 95 体图全量运行，链路
     timer.ticks(clock.source) → clock.source → clock.time
     → clean.lookahead_checker。
 §3 功能面：每帧一拍、now=_round(ts,6) 口径、backtest/live 双模式、

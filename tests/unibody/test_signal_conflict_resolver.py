@@ -9,7 +9,7 @@ flat=0），每投递批一产出；批内无有效票只计数；未知 kind �
 §1 真实配置：BUSINESS_DSL 实例节点 signal.conflict_resolver（params
     {weights {signal.ranking 1.0, signal.timing 2.0}}，
     subscribe [signal.ranking, signal.timing]，produce signal.resolved）。
-§2 全系统上下文：真实 94 体图全量运行；signal.ranking 3 消费者
+§2 全系统上下文：真实 95 体图全量运行；signal.ranking 3 消费者
     （signal.smoother/本体/view.dynamic_graph）、signal.timing 唯一
     下游本体；signal.resolved 唯一下游 portfolio.strategy_allocator。
 §3 功能面：DSL 实例与初态、40 帧双流合并第二源复算（28 事件/28 批）、
@@ -109,7 +109,7 @@ def _recompute_resolver(graph, weights):
 # ---- §1/§2 DSL 实例与接线 ----
 
 def test_dsl_instance_and_wiring(make_graph):
-    """【signal.conflict_resolver｜用例｜合｜R-F04-150】DSL 实例＋94 体图接线真实构造。
+    """【signal.conflict_resolver｜用例｜合｜R-F04-150】DSL 实例＋95 体图接线真实构造。
 
     节点 params/订阅/产出、体初态/统计（sources=2）、上下游
     subscription_table 逐流核对（双上游、唯一下游 allocator）。

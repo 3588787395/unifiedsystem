@@ -8,7 +8,7 @@ r_specific：R-F04-123（F-CLEAN-3 异常值检测：滚动 z-score 标记或
     {fields: [close], window: 20, k: 3.0, min_points: 5, action: mark}）；
     订阅 market.bar.aligned、产出 market.bar.scored 与
     clean.outlier.alert（均无下游订阅——E3 悬空流）。
-§2 全系统上下文：真实 94 体图全量运行；活行情每标的 3 个样本
+§2 全系统上下文：真实 95 体图全量运行；活行情每标的 3 个样本
     （10 帧）不足 min_points=5，z 检查不触发、透传不打标。
 §3 功能面：滚动统计（均值/总体标准差/中位数）、|z|>k 判异常、
     mark/drop 两动作、告警事件（fields/action/zscores/rolling）、

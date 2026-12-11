@@ -6,7 +6,7 @@ GR-DOMAIN-data 由 harness 级断言承载（真实装配/事件溯源/流统计
 
 §1 真实配置：BUSINESS_DSL 实例节点 data.fundamental_source（params 空，
     工厂缺省 SYMBOLS 四标的）。
-§2 全系统上下文：真实 94 体图全量运行，链路
+§2 全系统上下文：真实 95 体图全量运行，链路
     market.session → data.fundamental_source → data.fundamental
     → {data.snapshotter, factor.turnover, factor.liquidity}。
 §3 功能面：as_of point-in-time、report_period 滚动、float_shares/eps/pe

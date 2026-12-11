@@ -8,7 +8,7 @@ r_specific：R-F04-127（F-CLEAN-7 前视偏差检查：事件时间戳不得晚
     {tolerance: 0.0, action: flag}）；订阅 clock.time 与
     market.bar.aligned、产出 market.bar.checked 与
     clean.lookahead.alert（均无下游订阅——E3 悬空流）。
-§2 全系统上下文：真实 94 体图全量运行；clock.time 由系统时钟体逐帧
+§2 全系统上下文：真实 95 体图全量运行；clock.time 由系统时钟体逐帧
     产出（体产出事件下一帧投递），10 帧后 now=10.8（第 9 帧时钟）；
     活行情 ts 均不超前，零违规。
 §3 功能面：两趟处理（先更新 now 再检查，同拍混排不误报）、now 单调

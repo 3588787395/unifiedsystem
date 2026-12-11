@@ -7,7 +7,7 @@ SMA 定市场偏向、两者合计定 action；pmi 恰为 50 时宏观中性）�
 
 §1 真实配置：BUSINESS_DSL 实例节点 signal.timing（params {window 5}，
     subscribe [data.macro, market.bar.aligned]，produce signal.timing）。
-§2 全系统上下文：真实 94 体图全量运行；data.macro 3 消费者
+§2 全系统上下文：真实 95 体图全量运行；data.macro 3 消费者
     （data.snapshotter/feature.event/signal.timing）、
     market.bar.aligned 9 消费者（含 signal.timing）；
     signal.timing 唯一下游 signal.conflict_resolver。
@@ -123,7 +123,7 @@ def _recompute_timing(graph, window):
 # ---- §1/§2 DSL 实例与接线 ----
 
 def test_dsl_instance_and_wiring(make_graph):
-    """【signal.timing｜用例｜合｜R-F04-145】DSL 实例＋94 体图接线真实构造。
+    """【signal.timing｜用例｜合｜R-F04-145】DSL 实例＋95 体图接线真实构造。
 
     节点 params/订阅/产出、体初态/统计、上下游 subscription_table
     逐流核对（data.macro 3 消费者、market.bar.aligned 9 消费者、
