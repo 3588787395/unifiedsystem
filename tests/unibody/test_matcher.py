@@ -46,7 +46,8 @@ FILL_CONSUMERS = [
     "exec.fill_handler",
     "view.dashboard",
 ]
-POSITION_UPDATE_CONSUMERS = ["risk.drawdown", "order.intent_gen", "position.book"]
+# position.update 消费者（交付序；任务 7 §②#1 改线后实测——数量仍 3）
+POSITION_UPDATE_CONSUMERS = ["risk.drawdown", "position.book", "exec.fill_handler.delay1"]
 
 INITIAL_STATE = {"fills": 0, "last": {}}
 

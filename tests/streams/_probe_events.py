@@ -9,6 +9,8 @@
   到达/容量探针使用。
 timer.ticks 的到达判定走专用活定时路径（test_anomaly_adjudication），本配方仅用于
 其压入/容量探针。
+Task 7 追加 position.update.delay（exec 环延迟配套，不在冻结矩阵内）：origin=
+crafted——与 position.update 同形（延迟体逐事件透传），见文件尾注。
 """
 
 PROBE_EVENTS = {
@@ -112,4 +114,8 @@ PROBE_EVENTS = {
     'metrics.update': {'origin': 'harvest', 'cat': 'Evt', 'kind': 'metrics.update', 'subject': 'position.attribution', 'payload': {'equity': 999999.681827, 'cash': 998939.106283, 'exposure': 1060.575544, 'realized': 0.0, 'turnover': 1060.575544, 'date': '', 'ts': 26.39999999999999}},
     'metrics.report': {'origin': 'harvest', 'cat': 'Evt', 'kind': 'metrics.report', 'subject': 'metrics.performance', 'payload': {'equity': 999999.681827, 'net_return': -3.2e-07, 'max_drawdown': -3.2e-07, 'sharpe': 0.0, 'sortino': 0.0, 'var_95': 0.0, 'cvar_95': 0.0, 'turnover': 1060.575544, 'points': 2}},
     'view.render': {'origin': 'harvest', 'cat': 'Evt', 'kind': 'RenderSnapshotEvent', 'subject': 'view.dynamic_graph', 'payload': {'revisions': 1, 'ops': 2, 'graph_layout': {}, 'particle_positions': {'clock.source': {'kind': 'timer.tick', 'ts': 1.2, 'event': {'body_id': 'clock.source', 'kind': 'clock_tick', 'next_ts': 1.2, 'interval': 1.2, 'end_time': 1e+18}}, 'clock.heartbeat': {'kind': 'timer.tick', 'ts': 1.2, 'event': {'body_id': 'clock.heartbeat', 'kind': 'clock.tick', 'next_ts': 1.2, 'interval': 1.2, 'end_time': 120.0}}}, 'animation_state': {'frames': 1, 'last_kind': 'timer.tick', 'last_ts': 1.2}}},
+    # Task 7 追加（exec 环延迟配套流，不在冻结矩阵内）：与 position.update 同形
+    # （延迟体逐事件透传，kind/payload 原样），origin=crafted（构造自所承载事件
+    # 形状，采集文件无此流）。
+    'position.update.delay': {'origin': 'crafted', 'cat': 'Evt', 'kind': 'position.update', 'subject': '000001.SZ', 'payload': {'id': '000001.SZ', 'side': 'buy', 'qty': 4, 'close_all': False, 'price': 82.173965, 'fee': 0.098609, 'ts': 26.39999999999999, 'signed_qty': 4}},
 }

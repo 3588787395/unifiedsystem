@@ -33,7 +33,8 @@ F-POS-8 持仓快照）。
   三笔买入同批投递（exec.fill_handler，iter29）→ 1 件快照，其后
   16 批盯市（每批 3 行）→ 共 17 件、marks=48。
 - position.update 同流消费者：risk.drawdown（只累计 qty*price）、
-  order.intent_gen（只做差额计数）——数值注入不影响本账本断言；
+  exec.fill_handler.delay1（环延迟体：缓冲透传不入账；任务 7 §②#1
+  后意图生成改订 position.update.delay）——数值注入不影响本账本断言；
   market.bar.clean 字符串 close 会先击穿兄弟体（business.py L2308
   无 try/except），反例只用数值非法值（0.0/-5.0）。
 

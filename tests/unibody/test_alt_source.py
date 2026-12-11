@@ -244,7 +244,8 @@ def test_downstream_propagation_and_determinism(full_graph, make_graph):
     snapshotter = graph.body("data.snapshotter")
     assert snapshotter.state["sources"]["data.alt"]["count"] == 16
     assert snapshotter.state["version"] == 16
-    # 确定性复跑等价（观测点③）＋探针标定基线（B01 批锚点）
-    baseline = "05e104bf0c793cea50bba2360229b92e4eb8d9a508aacd7a3f67bfde99a4776b"
+    # 确定性复跑等价（观测点③）＋探针标定基线（B01 批锚点；任务 7 重锚
+    # ——§②#1 环延迟体入默认图＋F-DELAY-1 修复后实测，旧值见 A2 台账）
+    baseline = "f1aa2e57ba2e2e0f046d8eb802f91e5902e539019a2e08cd99d7f66574d4d472"
     assert replay_digest(make_graph, BUSINESS_DSL, 10) == graph.digest()
     assert graph.digest() == baseline

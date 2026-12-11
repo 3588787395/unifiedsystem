@@ -28,7 +28,8 @@ EXPECTED_SOURCES_10F = {"data.fundamental": 16, "data.alt": 16, "data.macro": 4,
 EXPECTED_VERSION_40F = 73
 EXPECTED_SOURCES_40F = {"data.fundamental": 76, "data.alt": 76, "data.macro": 19,
                         "data.corporate_action": 18, "data.index_membership": 5}
-ANCHOR_DIGEST_40F = "1f8f93347bbeecec8033444a232235a8e5de2748f68e1bd5636c34bf431e5ac8"
+# 任务 7 重锚（§②#1 环延迟体入默认图 95 体＋F-DELAY-1 修复后实测；旧值见 A2 台账）
+ANCHOR_DIGEST_40F = "45b64105b00aa225ae6dd4ee849faed7f44fac893c0ab1b1d5faaac27a23d550"
 
 
 def _source_counts(state):

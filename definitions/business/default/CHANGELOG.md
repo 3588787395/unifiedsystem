@@ -1,0 +1,2 @@
+- rev=1 action=create_definition operator=task7-exec version=1.0.0 status=Draft
+- rev=2 action=validate operator=task7-exec version=1.0.0 status=Validated

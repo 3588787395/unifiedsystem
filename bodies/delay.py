@@ -6,6 +6,10 @@
 不合并不丢弃。无自建定时、不返回 next_trigger、纯事件驱动；透传沿
 ForwardBody 惯例重建信封（新 id、seq 由引擎分配），产出 kind 由 DSL 流
 schema 约束，不在体上静态声明（out_kinds=[]）。
+
+缓冲状态仅含上述六个业务字段——引擎分配的 id/seq 在透传重建时被替换，
+属死数据不入状态，保证字节级状态快照确定性（R-F01-071 复放等价：同输入
+两次全新构建 StateStore.digest 逐字节相等）。
 """
 
 from __future__ import annotations
@@ -13,7 +17,7 @@ from __future__ import annotations
 from collections import deque
 
 from engine.body import Body
-from engine.envelope import event_to_dict, new_event
+from engine.envelope import new_event
 
 
 class DelayBody(Body):
@@ -49,13 +53,25 @@ class DelayBody(Body):
         self.out_kinds = []
 
     def _delay(self, state, events):
-        """收：本帧批次并入缓冲；算：keep_kinds 过滤；发：弹超龄帧批透传。"""
+        """收：本帧批次并入缓冲；算：keep_kinds 过滤；发：弹超龄帧批透传。
+
+        缓冲条目仅存透传所需的六个业务字段（cat/kind/subject/payload/
+        meta/ts）——引擎分配的 id/seq 在 _passthrough 重建时被替换，属
+        死数据不入状态（字节级快照确定性，R-F01-071 复放等价）。
+        """
         buf = deque(state.get("buf") or [])
         batch = []
         for event in events:
             if self.keep_kinds is not None and event.kind not in self.keep_kinds:
                 continue
-            batch.append(event_to_dict(event))
+            batch.append({
+                "cat": event.cat,
+                "kind": event.kind,
+                "subject": event.subject,
+                "payload": dict(event.payload),
+                "meta": dict(event.meta),
+                "ts": event.ts,
+            })
         buf.append(batch)
         out = []
         while len(buf) > self.frames:

@@ -6,7 +6,9 @@
 （bodies/business.py docstring 行号、R id、机制行号）见任务 5 裁决文档
 anomalies-adjudication.md，与本模块同源（同一分类集、同一证据规则）。
 
-三分法裁决总表（100 流：矩阵异常 66 处＋market.bar.clean 宿漏记；clean 34 流）：
+三分法裁决总表（原矩阵 100 流：矩阵异常 66 处＋market.bar.clean 宿漏记；
+clean 34 流；任务 7 新增 exec 环延迟配套流 position.update.delay——clean 第 35 条，
+不在原矩阵内）：
 
 一、测试错（矩阵注记/清单错误，4 处，本模块逐处活证）：
   1. field.update.delta：矩阵 E1「无端点」注记错误——真实为复合体自环流
@@ -109,8 +111,8 @@ def _has_advisory_evidence(harness, stream_id: str) -> bool:
 # ======================= 三分法分类守卫 =======================
 
 def test_three_way_classification_sets():
-    """【流｜三分法守卫】分类集完整、互斥、与矩阵一致（100 流 / 66 处异常）。"""
-    assert len(EXPECTED_STREAMS) == 100
+    """【流｜三分法守卫】分类集完整、互斥、与矩阵一致（101 流 / 66 处异常）。"""
+    assert len(EXPECTED_STREAMS) == 101
     assert _MATRIX_E1 == E1_DEAD_STREAMS | {"field.update.delta"}, (
         "矩阵 E1 集不符：field.update.delta 的 E1 注记为测试错（自环流），"
         "真实死声明流仅 ctl/market.tick/order.book"
@@ -132,19 +134,19 @@ def test_three_way_classification_sets():
         if value["anomaly_class"] or value["matrix_correction"]
     }
     assert len(flagged) == 66, "矩阵异常行数应为 66（E1×4/E2×2/E3×59＋market.bar.clean 宿漏记）"
-    assert len(EXPECTED_STREAMS) - len(flagged) == 34
+    assert len(EXPECTED_STREAMS) - len(flagged) == 35
 
 
 # ======================= 图形态与断链/错接扫描 =======================
 
 def test_graph_shape_guards(harness):
-    """【流｜图形态守卫】94 体/101 流/零 issue；运行时流集＝矩阵 100＋自动 sys.metrics。"""
+    """【流｜图形态守卫】95 体/102 流/零 issue；运行时流集＝期望 101＋自动 sys.metrics。"""
     from config.business_graph import build_business_dsl
 
-    assert len(harness.compiled.bodies) == 94
+    assert len(harness.compiled.bodies) == 95
     assert not harness.compiled.issues
     runtime = set(harness.stream_names())
-    assert len(runtime) == 101
+    assert len(runtime) == 102
     assert runtime - set(EXPECTED_STREAMS) == {"sys.metrics"}
     assert set(EXPECTED_STREAMS) <= runtime
     declared = {node["name"] for node in build_business_dsl()["streams"]}

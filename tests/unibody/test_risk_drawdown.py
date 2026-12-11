@@ -35,9 +35,10 @@ from conftest import dsl_variant, replay_digest
 BODY_ID = "risk.drawdown"
 NODE_TYPE = "risk_drawdown"
 
-# position.update 共享流全量消费者（探针 3 subscription_table 实测 3 项）
-POSITION_UPDATE_CONSUMERS = {"order.intent_gen", "position.book",
-                             "risk.drawdown"}
+# position.update 共享流全量消费者（subscription_table 实测 3 项；任务 7
+# §②#1 改线后：意图生成改订 position.update.delay，环延迟体补位——数量仍 3）
+POSITION_UPDATE_CONSUMERS = {"position.book", "risk.drawdown",
+                             "exec.fill_handler.delay1"}
 
 INITIAL_STATE = {
     "updates": 0,
@@ -81,9 +82,17 @@ def _stream_decl(name):
 
 
 def _update_records(graph):
+    """risk.drawdown 输入流（position.update）的 processed 记录。
+
+    按 stream 过滤而非仅按 kind：任务 7 §②#1 后 position.update.delay
+    流同载 position.update kind 的延迟透传副本（kind 过滤会误纳入），
+    risk.drawdown 仅订阅 position.update，第二源须精确镜像其输入流。
+    """
     return [
         record
-        for record in graph.trace_events(kind="position.update")
+        for record in graph.trace_events(
+            kind="position.update", stream="position.update"
+        )
         if record["status"] == "processed"
     ]
 

@@ -37,9 +37,9 @@
 - [x] 7 阶段段切换/20 页签/检查器编辑回路逐项可达可执行——模式 6/6＋阶段 7/7＋页签 20/20＋运维面板 13/13＋检查器编辑回路 3/3；判定 87 项：可达可执行 68/复原干净 1/设计如此 3/测试错 5/不触发 8/缺陷呈报 2；缺陷 #1 顶栏 z:80 遮挡工具条＋#2 插入后 1.8-3.6s 编辑竞态静默丢弃（diag6/7/8 根因链）已呈报不改；证据 task6/verdicts/＋run-output/
 
 ## 空壳清理（Task 7）
-- [ ] 空壳清单逐项处置记录（补全/移除＋理由）
-- [ ] 默认态：校验 0 问题（A6）；定义库含可跑定义；实时运行完成路径可达（A5 操作定义随任务发审）
-- [ ] 简洁化后新测试全绿
+- [x] 空壳清单逐项处置记录（补全/移除＋理由）——22 行终账（disposition-record.md）：执行 5〔exec 环延迟体 94→95 体（DS-CYCLE-01 豁免降 info）／定义库播种 business.default（Validated rev=2，6 文件）／A5 操作定义文档（选型待业主）／artifacts/ 移除 2233 文件（全量清单固存＋可逆）／F-DELAY-1 修复（delay.py 六字段缓冲，lead 批准）〕＋待裁 14＋结案 3；A2 重锚台账 17 条（零断言删除、净增断言、digest 3 锚事实更新）
+- [ ] 默认态：校验 0 问题（A6）；定义库含可跑定义；实时运行完成路径可达（A5 操作定义随任务发审）——**部分完成**：定义库✓（business.default 可跑）；校验剩 1 error＝pool.resident 自环（R1 待业主三选一，落地后 ok=True→顶栏「校验通过」）；A5 完成判定事件 v1 已定义（a5-operation-definition.md），数据集有界化选型（R2）待业主，代码零改动
+- [x] 简洁化后新测试全绿——1577 passed＋2 skipped（engine 60/2skip＋unibody 1284＋streams 233；差量＝streams 新流判例+1）；lead 独立分块复跑逐块一致（lead-verify-t7.txt）
 
 ## 档案（Task 8）
 - [ ] `.trae/specs/deep-unibody-completeness-v1/统一体完成度档案.md`：每统一体四维评分（Task 2 过审量规；证据出自 Task 3-5 新套件）＋证据链＋截图

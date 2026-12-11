@@ -9,7 +9,7 @@ Delta→Snapshot 语义桥，逐用例标注适用者；引擎/观测口径者�
 §1 真实配置：materializer 在默认图无 DSL 实例（batch-plan B01：工厂
     缺省构造）——按模板 §1 以 dsl_plus_materializer 在整图上新增
     demo.delta（Delta）/demo.snapshot（Snapshot）两流与节点实例化，
-    全图 94 体照跑，物化器为第 95 个 DSL 体（引擎 96 体含
+    全图 95 体照跑，物化器为第 96 个 DSL 体（引擎 97 体含
     sys.timer.control）。
 §2 全系统上下文：真实引擎全量运行，注入走 engine.submit 真实入队
     路径；引擎 _deliver 无兜底——物化器抛错即真实穿透（反例证据）。
@@ -38,12 +38,12 @@ def _inject(graph, payload, subject="E1"):
 def test_factory_wiring_and_streams(make_graph):
     """【materializer｜整图实例化与流装配｜正｜R-F02-196/R-F03-050】
 
-    dsl_plus_materializer 整图构造：引擎 96 体（95 DSL＋sys.timer.
+    dsl_plus_materializer 整图构造：引擎 97 体（96 DSL＋sys.timer.
     control）；demo.delta=Delta 语义、demo.snapshot=Snapshot 语义；
     物化器初始状态空库零应用；订阅表指向唯一订阅方。
     """
     graph = make_graph(dsl=dsl_plus_materializer())
-    assert len(graph.engine.body_table) == 96
+    assert len(graph.engine.body_table) == 97  # 任务 7 重锚：§②#1 延迟体 94→95（旧值见 A2 台账）
     body = graph.body("data.materializer")
     assert isinstance(body, MaterializerBody)
     assert body.subscribe == ["demo.delta"] and body.produce == ["demo.snapshot"]
@@ -53,7 +53,7 @@ def test_factory_wiring_and_streams(make_graph):
     assert graph.bus.stream("demo.snapshot").spec.semantics == "Snapshot"
     assert graph.engine.subscription_table["demo.delta"] == ["data.materializer"]
     assert graph.engine.subscription_table["demo.snapshot"] == []
-    assert graph.body("data.snapshotter") is not None  # 其余 94 体照常在图
+    assert graph.body("data.snapshotter") is not None  # 其余 95 体照常在图
 
 
 def test_delta_cycle_versions(make_graph):
@@ -192,7 +192,7 @@ def test_factory_semantics_validation_rejected(mutate, pattern):
 def test_full_graph_no_interference(make_graph):
     """【materializer｜整图无干扰｜合｜R-F10-020/R-F10-021】
 
-    物化器入图后其余 94 体行为与默认图标定一致：10 帧＝4 会话交付——
+    物化器入图后其余 95 体行为与默认图标定一致：10 帧＝4 会话交付——
     快照器 version=16、基本面流累计 16、行情源 bars=16；物化器自身
     零应用零产出（未注入 delta）。
     """

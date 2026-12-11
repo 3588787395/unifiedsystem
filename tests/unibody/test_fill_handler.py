@@ -11,7 +11,8 @@ r_specific：R-F04-192（成交回报处理：交易所成交回报→标准化
     produce [position.update]）。
 §2 全系统上下文：真实全量图运行（build_system，seed=7）：
     fill.report（8 消费者）→ exec.fill_handler → position.update
-    （3 消费者：回撤、意图生成、持仓簿——成交落地持仓的咽喉）。
+    （3 消费者：回撤、持仓簿、环延迟体——成交落地持仓的咽喉；意图
+    生成经 position.update.delay 订购，任务 7 §②#1 改线）。
 §3 功能面：DSL 实例与初态；买/卖带符号持仓变化（探针 S2：+4/−7）；
     缺 side 默认 buy、附加键透传、subject 回退 id；计数与 last 尾
     单；position.update 交付 3 消费者；40 帧自然流 3 笔 signed
@@ -41,7 +42,9 @@ FILL_CONSUMERS = [
     "exec.fill_handler",
     "view.dashboard",
 ]
-POSITION_UPDATE_CONSUMERS = ["risk.drawdown", "order.intent_gen", "position.book"]
+# position.update 消费者（注册序；任务 7 §②#1 改线后实测：意图生成改订
+# position.update.delay，环延迟体补位——数量仍 3）
+POSITION_UPDATE_CONSUMERS = ["risk.drawdown", "position.book", "exec.fill_handler.delay1"]
 
 INITIAL_STATE = {"handled": 0, "last": {}}
 
@@ -167,7 +170,7 @@ def test_subject_fallback_and_zero_qty(make_graph):
 
 def test_position_update_delivered(make_graph):
     """【fill_handler｜用例｜合｜R-F04-192】position.update 交付 3
-    消费者（回撤/意图生成/持仓簿）——下游传播核验。"""
+    消费者（回撤/持仓簿/环延迟体）——下游传播核验。"""
     g = make_graph()
     g.submit("fill.report", "Evt", "fill.report", "D2",
              {"id": "D2", "side": "buy", "qty": 5, "price": 10.0}, ts=0.0)

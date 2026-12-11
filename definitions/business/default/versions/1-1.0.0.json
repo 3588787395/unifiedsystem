@@ -1,0 +1,2940 @@
+{
+  "archivedAt": null,
+  "artifacts": null,
+  "breaking": [],
+  "createdAt": 1796941858.0106516,
+  "definition": {
+    "contract": {
+      "signature": {
+        "inputs": [],
+        "outputs": []
+      }
+    },
+    "graph": {
+      "bodies": [
+        {
+          "id": "clock.heartbeat",
+          "label": "心跳时钟体",
+          "produce": [],
+          "role": "container",
+          "subscribe": [
+            "timer.ticks"
+          ],
+          "type": "clock_heartbeat"
+        },
+        {
+          "id": "clock.calendar",
+          "label": "交易日历",
+          "produce": [
+            "market.session"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "timer.ticks"
+          ],
+          "type": "calendar"
+        },
+        {
+          "id": "clock.source",
+          "label": "时间源",
+          "params": {
+            "interval": 1.2,
+            "mode": "backtest"
+          },
+          "ports": {
+            "out": {
+              "clock.time": {
+                "family": "TimeSource"
+              }
+            }
+          },
+          "produce": [
+            "clock.time"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "timer.ticks"
+          ],
+          "type": "clock_source"
+        },
+        {
+          "id": "data.market_source",
+          "label": "行情源",
+          "params": {
+            "channels": [
+              "bar"
+            ],
+            "seed": 7
+          },
+          "produce": [
+            "market.bar"
+          ],
+          "role": "entity",
+          "subscribe": [
+            "market.session"
+          ],
+          "type": "market_source"
+        },
+        {
+          "id": "data.bar_router",
+          "label": "行情路由",
+          "produce": [
+            "market.bar.routed"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "market.bar"
+          ],
+          "type": "bar_router"
+        },
+        {
+          "id": "clean.deduplicator",
+          "label": "事件去重",
+          "params": {
+            "max_keys": 4096,
+            "ttl": 300.0
+          },
+          "ports": {
+            "in": {
+              "market.bar.routed": {
+                "family": "Bar"
+              }
+            },
+            "out": {
+              "market.bar.dedup": {
+                "family": "Bar"
+              }
+            }
+          },
+          "produce": [
+            "market.bar.dedup"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "market.bar.routed"
+          ],
+          "type": "deduplicator"
+        },
+        {
+          "id": "clean.time_aligner",
+          "label": "多源时间对齐",
+          "ports": {
+            "in": {
+              "market.bar.routed": {
+                "family": "Bar"
+              }
+            },
+            "out": {
+              "market.bar.aligned": {
+                "family": "Bar"
+              }
+            }
+          },
+          "produce": [
+            "market.bar.aligned"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "market.bar.routed"
+          ],
+          "type": "time_aligner"
+        },
+        {
+          "id": "clean.bar_validator",
+          "label": "Bar 校验",
+          "produce": [
+            "market.bar.clean"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "market.bar.aligned"
+          ],
+          "type": "bar_validator"
+        },
+        {
+          "id": "clean.missing_value",
+          "label": "缺失值处理",
+          "params": {
+            "fields": [
+              "open",
+              "high",
+              "low",
+              "close",
+              "volume"
+            ],
+            "max_pending": 8,
+            "strategy": "ffill",
+            "strict_date": false,
+            "window": 20
+          },
+          "ports": {
+            "in": {
+              "market.bar.aligned": {
+                "family": "Bar"
+              }
+            },
+            "out": {
+              "market.bar.filled": {
+                "family": "Bar"
+              }
+            }
+          },
+          "produce": [
+            "market.bar.filled"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "market.bar.aligned"
+          ],
+          "type": "missing_value"
+        },
+        {
+          "id": "clean.outlier_detector",
+          "label": "异常检测",
+          "params": {
+            "action": "mark",
+            "fields": [
+              "close"
+            ],
+            "k": 3.0,
+            "min_points": 5,
+            "window": 20
+          },
+          "ports": {
+            "in": {
+              "market.bar.aligned": {
+                "family": "Bar"
+              }
+            },
+            "out": {
+              "market.bar.scored": {
+                "family": "Bar"
+              }
+            }
+          },
+          "produce": [
+            "market.bar.scored",
+            "clean.outlier.alert"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "market.bar.aligned"
+          ],
+          "type": "outlier_detector"
+        },
+        {
+          "id": "clean.lookahead_checker",
+          "label": "前视偏差检查",
+          "params": {
+            "action": "flag",
+            "tolerance": 0.0
+          },
+          "ports": {
+            "in": {
+              "market.bar.aligned": {
+                "family": "Bar"
+              }
+            },
+            "out": {
+              "market.bar.checked": {
+                "family": "Bar"
+              }
+            }
+          },
+          "produce": [
+            "market.bar.checked",
+            "clean.lookahead.alert"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "clock.time",
+            "market.bar.aligned"
+          ],
+          "type": "lookahead_checker"
+        },
+        {
+          "id": "clean.survivorship_adjuster",
+          "label": "幸存者偏差修正",
+          "params": {
+            "delisted": []
+          },
+          "ports": {
+            "in": {
+              "market.bar.aligned": {
+                "family": "Bar"
+              }
+            },
+            "out": {
+              "data.survivorship.view": {
+                "family": "Bar"
+              }
+            }
+          },
+          "produce": [
+            "data.survivorship.view"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "market.bar.aligned"
+          ],
+          "type": "survivorship_adjuster"
+        },
+        {
+          "id": "data.fundamental_source",
+          "label": "基本面数据源",
+          "params": {},
+          "produce": [
+            "data.fundamental"
+          ],
+          "role": "source",
+          "subscribe": [
+            "market.session"
+          ],
+          "type": "fundamental_source"
+        },
+        {
+          "id": "data.alt_source",
+          "label": "另类数据源",
+          "params": {
+            "confidence": 0.8,
+            "version": "alt-v1"
+          },
+          "produce": [
+            "data.alt"
+          ],
+          "role": "source",
+          "subscribe": [
+            "market.session"
+          ],
+          "type": "alt_source"
+        },
+        {
+          "id": "data.macro_source",
+          "label": "宏观数据源",
+          "params": {},
+          "produce": [
+            "data.macro"
+          ],
+          "role": "source",
+          "subscribe": [
+            "market.session"
+          ],
+          "type": "macro_source"
+        },
+        {
+          "id": "data.corporate_action_source",
+          "label": "公司行为源",
+          "params": {
+            "horizon": 2,
+            "period": 8
+          },
+          "produce": [
+            "data.corporate_action"
+          ],
+          "role": "source",
+          "subscribe": [
+            "market.session"
+          ],
+          "type": "corporate_action_source"
+        },
+        {
+          "id": "data.index_constituent_source",
+          "label": "指数成分源",
+          "params": {
+            "period": 16
+          },
+          "produce": [
+            "data.index_membership"
+          ],
+          "role": "source",
+          "subscribe": [
+            "market.session"
+          ],
+          "type": "index_constituent_source"
+        },
+        {
+          "id": "data.snapshotter",
+          "label": "数据快照器",
+          "params": {},
+          "produce": [
+            "data.snapshot"
+          ],
+          "role": "transform",
+          "subscribe": [
+            "data.fundamental",
+            "data.alt",
+            "data.macro",
+            "data.corporate_action",
+            "data.index_membership"
+          ],
+          "type": "snapshotter"
+        },
+        {
+          "id": "clean.field_normalizer",
+          "label": "字段标准化",
+          "params": {
+            "currency_map": {},
+            "symbol_map": {},
+            "symbol_rule": "suffix",
+            "unit_map": {}
+          },
+          "ports": {
+            "in": {
+              "market.bar": {
+                "family": "Bar"
+              }
+            },
+            "out": {
+              "data.field.normalized": {
+                "family": "Bar"
+              }
+            }
+          },
+          "produce": [
+            "data.field.normalized"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "market.bar"
+          ],
+          "type": "field_normalizer"
+        },
+        {
+          "id": "clean.bar_adjuster",
+          "label": "复权处理",
+          "params": {
+            "mode": "none"
+          },
+          "ports": {
+            "in": {
+              "market.bar.clean": {
+                "family": "Bar"
+              }
+            },
+            "out": {
+              "market.bar.adjusted": {
+                "family": "Bar"
+              }
+            }
+          },
+          "produce": [
+            "market.bar.adjusted"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "market.bar.clean"
+          ],
+          "type": "bar_adjuster"
+        },
+        {
+          "children": [
+            {
+              "id": "market.hotspot_scan",
+              "label": "热点扫描",
+              "produce": [
+                "field.update.delta"
+              ],
+              "role": "operator",
+              "subscribe": [
+                "market.bar.clean"
+              ],
+              "type": "business_hotspot_scan"
+            },
+            {
+              "id": "market.hotspot_score",
+              "label": "热点打分",
+              "produce": [
+                "field.update"
+              ],
+              "role": "operator",
+              "subscribe": [
+                "field.update.delta"
+              ],
+              "type": "business_hotspot_score"
+            }
+          ],
+          "dispatch": [
+            {
+              "child": "market.hotspot_scan",
+              "kinds": [
+                "market.bar.clean"
+              ]
+            },
+            {
+              "child": "market.hotspot_score",
+              "kinds": [
+                "field.update.delta"
+              ]
+            }
+          ],
+          "folded": true,
+          "id": "clean.hotspot",
+          "label": "行情热点",
+          "local_state": {},
+          "role": "container",
+          "timers": [
+            {
+              "child": "market.hotspot_score",
+              "interval": 3.6,
+              "kind": "score.tick"
+            }
+          ],
+          "type": "composite"
+        },
+        {
+          "id": "factor.momentum",
+          "label": "动量因子",
+          "params": {
+            "roc_period": 6
+          },
+          "produce": [
+            "factor.value"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "market.bar.clean"
+          ],
+          "type": "momentum"
+        },
+        {
+          "id": "factor.volatility",
+          "label": "波动率因子",
+          "params": {
+            "std_period": 5
+          },
+          "produce": [
+            "factor.value"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "market.bar.clean"
+          ],
+          "type": "volatility"
+        },
+        {
+          "id": "factor.ic_tracker",
+          "label": "因子 IC 跟踪",
+          "params": {
+            "factor": "momentum",
+            "lags": [
+              1,
+              2,
+              3
+            ]
+          },
+          "ports": {
+            "in": {
+              "factor.value": {
+                "family": "Factor"
+              },
+              "market.bar.clean": {
+                "family": "Bar"
+              }
+            },
+            "out": {
+              "factor.ic": {
+                "family": "Factor"
+              }
+            }
+          },
+          "produce": [
+            "factor.ic"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "factor.value",
+            "market.bar.clean"
+          ],
+          "type": "ic_tracker"
+        },
+        {
+          "id": "factor.normalizer",
+          "label": "截面归一",
+          "params": {
+            "method": "zscore"
+          },
+          "ports": {
+            "in": {
+              "factor.value": {
+                "family": "Factor"
+              }
+            },
+            "out": {
+              "factor.normalized": {
+                "family": "Factor"
+              }
+            }
+          },
+          "produce": [
+            "factor.normalized"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "factor.value"
+          ],
+          "type": "cross_section_normalizer"
+        },
+        {
+          "id": "factor.turnover",
+          "label": "换手率因子",
+          "params": {
+            "window": 5
+          },
+          "produce": [
+            "factor.turnover"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "market.bar.aligned",
+            "data.fundamental",
+            "data.index_membership"
+          ],
+          "type": "turnover_factor"
+        },
+        {
+          "id": "factor.combiner",
+          "label": "因子合成",
+          "params": {
+            "weights": {
+              "momentum": 0.5,
+              "volatility": 0.5
+            }
+          },
+          "produce": [
+            "factor.composite"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "factor.value"
+          ],
+          "type": "factor_combiner"
+        },
+        {
+          "id": "factor.liquidity",
+          "label": "流动性估计",
+          "params": {
+            "window": 5
+          },
+          "produce": [
+            "factor.liquidity"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "market.bar.aligned",
+            "data.fundamental"
+          ],
+          "type": "liquidity_estimator"
+        },
+        {
+          "id": "feature.event",
+          "label": "事件特征",
+          "params": {
+            "history_window": 12
+          },
+          "produce": [
+            "feature.event"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "data.corporate_action",
+            "data.alt",
+            "data.macro"
+          ],
+          "type": "event_feature"
+        },
+        {
+          "id": "feature.ml_inference",
+          "label": "模型推理",
+          "params": {
+            "bias": 0.0,
+            "version": "linear-v1",
+            "weights": {
+              "composite": 0.6,
+              "sentiment": 0.2,
+              "surprise": 0.2
+            }
+          },
+          "produce": [
+            "feature.prediction"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "factor.composite",
+            "feature.event"
+          ],
+          "type": "ml_inference"
+        },
+        {
+          "id": "signal.ranking",
+          "label": "排序信号",
+          "params": {
+            "bottom_n": 1,
+            "top_n": 1
+          },
+          "produce": [
+            "signal.ranking"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "factor.composite"
+          ],
+          "type": "ranking_signal"
+        },
+        {
+          "id": "signal.timing",
+          "label": "择时信号",
+          "params": {
+            "window": 5
+          },
+          "produce": [
+            "signal.timing"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "data.macro",
+            "market.bar.aligned"
+          ],
+          "type": "timing_signal"
+        },
+        {
+          "id": "signal.event_driven",
+          "label": "事件驱动信号",
+          "params": {
+            "cooldown": 3.0,
+            "sentiment_threshold": 0.3,
+            "surprise_threshold": 1.0
+          },
+          "produce": [
+            "signal.event_driven"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "feature.event"
+          ],
+          "type": "event_driven_signal"
+        },
+        {
+          "id": "signal.mean_reversion",
+          "label": "均值回归信号",
+          "params": {
+            "entry_z": 1.5,
+            "window": 10
+          },
+          "produce": [
+            "signal.mean_reversion"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "market.bar.aligned"
+          ],
+          "type": "mean_reversion_signal"
+        },
+        {
+          "id": "signal.smoother",
+          "label": "信号平滑",
+          "params": {
+            "window": 3
+          },
+          "produce": [
+            "signal.smoothed"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "signal.ranking"
+          ],
+          "type": "signal_smoother"
+        },
+        {
+          "id": "signal.conflict_resolver",
+          "label": "信号冲突消解",
+          "params": {
+            "weights": {
+              "signal.ranking": 1.0,
+              "signal.timing": 2.0
+            }
+          },
+          "produce": [
+            "signal.resolved"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "signal.ranking",
+            "signal.timing"
+          ],
+          "type": "signal_conflict_resolver"
+        },
+        {
+          "id": "signal.decay",
+          "label": "信号衰减",
+          "params": {
+            "half_life": 10.0,
+            "min_strength": 0.1
+          },
+          "produce": [
+            "signal.decayed"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "signal.smoothed"
+          ],
+          "type": "signal_decay"
+        },
+        {
+          "id": "portfolio.constraint_handler",
+          "label": "约束处理",
+          "params": {
+            "max_weight": 0.15
+          },
+          "produce": [
+            "portfolio.constrained"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "portfolio.target"
+          ],
+          "type": "constraint_handler"
+        },
+        {
+          "id": "portfolio.rebalance_scheduler",
+          "label": "再平衡调度",
+          "params": {
+            "drift_threshold": 0.05,
+            "interval": 20.0
+          },
+          "produce": [
+            "portfolio.rebalance"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "portfolio.target"
+          ],
+          "type": "rebalance_scheduler"
+        },
+        {
+          "id": "portfolio.cash_manager",
+          "label": "现金管理",
+          "params": {
+            "cash_ratio": 0.05
+          },
+          "produce": [
+            "portfolio.cash_adjusted"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "portfolio.target"
+          ],
+          "type": "cash_manager"
+        },
+        {
+          "id": "portfolio.strategy_allocator",
+          "label": "多策略资金分配",
+          "params": {
+            "method": "risk_parity",
+            "warmup": 3,
+            "window": 12
+          },
+          "produce": [
+            "portfolio.strategy_alloc"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "signal.resolved",
+            "signal.decayed"
+          ],
+          "type": "strategy_allocator"
+        },
+        {
+          "id": "portfolio.target_position",
+          "label": "目标持仓生成",
+          "params": {
+            "board_lot": 100
+          },
+          "produce": [
+            "portfolio.target_position"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "portfolio.target",
+            "position.snapshot"
+          ],
+          "type": "target_position_generator"
+        },
+        {
+          "id": "risk.concentration_limit",
+          "label": "集中度限制",
+          "params": {
+            "hhi_limit": 0.3,
+            "top_limit": 0.6,
+            "top_n": 2
+          },
+          "produce": [
+            "risk.concentration_check"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "portfolio.target"
+          ],
+          "type": "concentration_limit"
+        },
+        {
+          "id": "risk.industry_limit",
+          "label": "行业敞口限制",
+          "params": {
+            "industry_map": {
+              "000001.SZ": "金融",
+              "000858.SZ": "消费",
+              "600000.SH": "金融",
+              "600519.SH": "消费"
+            },
+            "limit": 0.6
+          },
+          "produce": [
+            "risk.industry_check"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "portfolio.target"
+          ],
+          "type": "industry_limit"
+        },
+        {
+          "id": "risk.volatility_targeting",
+          "label": "波动率目标",
+          "params": {
+            "max_scale": 2.0,
+            "min_scale": 0.1,
+            "target_vol": 0.15
+          },
+          "produce": [
+            "risk.vol_target"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "factor.value"
+          ],
+          "type": "volatility_targeting"
+        },
+        {
+          "id": "risk.liquidity",
+          "label": "流动性风控",
+          "params": {
+            "max_participation": 0.1
+          },
+          "produce": [
+            "risk.liquidity_check"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "portfolio.target_position",
+            "market.bar.clean"
+          ],
+          "type": "liquidity_risk"
+        },
+        {
+          "id": "risk.correlation",
+          "label": "相关性风控",
+          "params": {
+            "threshold": 0.85,
+            "window": 20
+          },
+          "produce": [
+            "risk.correlation_check"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "market.bar.clean"
+          ],
+          "type": "correlation_risk"
+        },
+        {
+          "id": "risk.compliance_check",
+          "label": "合规检查",
+          "params": {
+            "disclosure_qty": 300,
+            "max_qty": 500,
+            "restricted_list": [
+              "600519.SH"
+            ]
+          },
+          "produce": [
+            "risk.compliance"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "order.intent"
+          ],
+          "type": "compliance_check"
+        },
+        {
+          "id": "risk.circuit_breaker",
+          "label": "熔断暂停",
+          "params": {
+            "cooldown": 60.0,
+            "vol_spike": 0.05
+          },
+          "produce": [
+            "risk.circuit_breaker"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "factor.value"
+          ],
+          "type": "circuit_breaker"
+        },
+        {
+          "id": "risk.stress_test",
+          "label": "压力测试",
+          "params": {
+            "scenarios": [
+              {
+                "name": "2008危机",
+                "shock": -0.35
+              },
+              {
+                "name": "2015股灾",
+                "shock": -0.3
+              },
+              {
+                "name": "2020疫情",
+                "shock": -0.25
+              }
+            ]
+          },
+          "produce": [
+            "risk.stress_report"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "portfolio.target",
+            "position.snapshot"
+          ],
+          "type": "stress_tester"
+        },
+        {
+          "id": "risk.budget_allocator",
+          "label": "风险预算分配",
+          "params": {
+            "risk_budget": 0.1
+          },
+          "produce": [
+            "risk.risk_budget"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "factor.value"
+          ],
+          "type": "risk_budget_allocator"
+        },
+        {
+          "id": "order.splitter",
+          "label": "订单拆分",
+          "params": {
+            "max_child_qty": 200
+          },
+          "produce": [
+            "order.child"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "order.intent"
+          ],
+          "type": "order_splitter"
+        },
+        {
+          "id": "order.state_tracker",
+          "label": "订单状态跟踪",
+          "params": {},
+          "produce": [
+            "order.state"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "order.routed",
+            "fill.report"
+          ],
+          "type": "order_state_tracker"
+        },
+        {
+          "id": "order.retrier",
+          "label": "订单重试",
+          "params": {
+            "backoff_base": 1.0,
+            "max_retries": 3
+          },
+          "produce": [
+            "order.retry"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "order.state"
+          ],
+          "type": "order_retrier"
+        },
+        {
+          "id": "order.amender",
+          "label": "改单撤单",
+          "params": {},
+          "produce": [
+            "order.amend"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "order.state",
+            "order.intent"
+          ],
+          "type": "order_amender"
+        },
+        {
+          "id": "order.prioritizer",
+          "label": "订单优先级",
+          "params": {},
+          "produce": [
+            "order.prioritized"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "order.intent"
+          ],
+          "type": "order_prioritizer"
+        },
+        {
+          "id": "order.algo_selector",
+          "label": "执行算法选择",
+          "params": {
+            "market_max_qty": 100,
+            "vwap_min_qty": 500
+          },
+          "produce": [
+            "order.algo"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "order.intent"
+          ],
+          "type": "execution_algo_selector"
+        },
+        {
+          "id": "order.auditor",
+          "label": "订单审计",
+          "params": {
+            "audit_limit": 200
+          },
+          "produce": [
+            "order.audit"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "order.intent",
+            "order.child",
+            "order.routed",
+            "order.state",
+            "fill.report"
+          ],
+          "type": "order_auditor"
+        },
+        {
+          "id": "exec.vwap",
+          "label": "VWAP 执行",
+          "params": {
+            "profile_window": 20,
+            "slices": 6
+          },
+          "produce": [
+            "exec.vwap_slice"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "order.intent",
+            "market.bar.clean"
+          ],
+          "type": "vwap_executor"
+        },
+        {
+          "id": "exec.twap",
+          "label": "TWAP 执行",
+          "params": {
+            "interval": 1.2,
+            "time_slices": 5
+          },
+          "produce": [
+            "exec.twap_slice"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "order.intent"
+          ],
+          "type": "twap_executor"
+        },
+        {
+          "id": "exec.pov",
+          "label": "POV 执行",
+          "params": {
+            "participation": 0.1
+          },
+          "produce": [
+            "exec.pov_slice"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "order.intent",
+            "market.bar.clean"
+          ],
+          "type": "pov_executor"
+        },
+        {
+          "id": "exec.iceberg",
+          "label": "冰山单执行",
+          "params": {
+            "display_qty": 100
+          },
+          "produce": [
+            "exec.iceberg_slice"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "order.intent"
+          ],
+          "type": "iceberg_executor"
+        },
+        {
+          "id": "exec.smart_router",
+          "label": "智能路由",
+          "params": {
+            "impact_coef": 0.5,
+            "venues": [
+              {
+                "fee": 0.0003,
+                "id": "SIM",
+                "liquidity": 5000
+              },
+              {
+                "fee": 0.0002,
+                "id": "XSHG",
+                "liquidity": 3000
+              },
+              {
+                "fee": 0.00025,
+                "id": "XSHE",
+                "liquidity": 4000
+              }
+            ]
+          },
+          "produce": [
+            "exec.route_decision"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "order.intent"
+          ],
+          "type": "smart_order_router"
+        },
+        {
+          "id": "exec.slippage",
+          "label": "滑点估计",
+          "params": {
+            "window": 20
+          },
+          "produce": [
+            "exec.slippage"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "order.intent",
+            "fill.report"
+          ],
+          "type": "slippage_estimator"
+        },
+        {
+          "id": "exec.analyzer",
+          "label": "执行质量分析",
+          "params": {},
+          "produce": [
+            "exec.analysis"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "order.intent",
+            "fill.report"
+          ],
+          "type": "execution_analyzer"
+        },
+        {
+          "id": "exec.cost_model",
+          "label": "交易成本模型",
+          "params": {
+            "commission_rate": 0.0002,
+            "impact_coef": 0.0001,
+            "impact_ref_qty": 1000,
+            "spread_bp": 2.0
+          },
+          "produce": [
+            "exec.cost"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "fill.report"
+          ],
+          "type": "transaction_cost_model"
+        },
+        {
+          "id": "position.margin",
+          "label": "保证金计算",
+          "params": {
+            "margin_rate": 0.5
+          },
+          "produce": [
+            "position.margin"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "position.snapshot"
+          ],
+          "type": "margin_calculator"
+        },
+        {
+          "id": "position.reconciler",
+          "label": "账户对账",
+          "params": {
+            "broker_book": {}
+          },
+          "produce": [
+            "position.reconcile"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "position.snapshot"
+          ],
+          "type": "account_reconciler"
+        },
+        {
+          "id": "position.corporate_action",
+          "label": "公司行为处理",
+          "params": {},
+          "produce": [
+            "position.adjustment"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "data.corporate_action",
+            "position.snapshot"
+          ],
+          "type": "corporate_action_processor"
+        },
+        {
+          "id": "position.multi_account",
+          "label": "多账户管理",
+          "params": {
+            "account_map": {},
+            "default_account": "main"
+          },
+          "produce": [
+            "position.account_view"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "position.snapshot"
+          ],
+          "type": "multi_account_manager"
+        },
+        {
+          "id": "perf.attribution",
+          "label": "归因分析",
+          "params": {
+            "benchmark": {
+              "finance": {
+                "return": 0.006,
+                "weight": 0.5
+              },
+              "tech": {
+                "return": 0.008,
+                "weight": 0.5
+              }
+            },
+            "portfolio": {
+              "finance": {
+                "return": 0.004,
+                "weight": 0.4
+              },
+              "tech": {
+                "return": 0.012,
+                "weight": 0.6
+              }
+            }
+          },
+          "produce": [
+            "perf.attribution"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "metrics.report"
+          ],
+          "type": "attribution_analyzer"
+        },
+        {
+          "id": "perf.tca",
+          "label": "交易成本分析",
+          "params": {},
+          "produce": [
+            "perf.tca"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "order.intent",
+            "fill.report"
+          ],
+          "type": "tca_analyzer"
+        },
+        {
+          "id": "perf.monitor",
+          "label": "实时监控",
+          "params": {
+            "max_drawdown_threshold": -0.05,
+            "var_threshold": -0.03
+          },
+          "produce": [
+            "perf.alert"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "metrics.report"
+          ],
+          "type": "realtime_monitor"
+        },
+        {
+          "id": "perf.health",
+          "label": "策略健康度",
+          "params": {},
+          "produce": [
+            "perf.health_report"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "metrics.report"
+          ],
+          "type": "strategy_health_monitor"
+        },
+        {
+          "id": "perf.exporter",
+          "label": "指标导出",
+          "params": {},
+          "produce": [
+            "perf.export"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "metrics.report"
+          ],
+          "type": "metrics_exporter"
+        },
+        {
+          "id": "signal.threshold",
+          "label": "阈值信号",
+          "params": {
+            "extra_streams": [
+              "factor.value"
+            ],
+            "out_stream": "pool.command",
+            "threshold": 1
+          },
+          "produce": [
+            "pool.command"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "factor.value"
+          ],
+          "type": "signal_threshold"
+        },
+        {
+          "id": "pool.candidate",
+          "label": "候选池",
+          "params": {
+            "admit_grace": 1.2,
+            "alert_interval": 3.0,
+            "alert_threshold": 1,
+            "capacity": 5,
+            "expire_interval": 2.0,
+            "expire_seconds": 6.0,
+            "leave_grace": 2.0,
+            "reside_grace": 1.2,
+            "sector_interval": 5.0
+          },
+          "produce": [
+            "pool.snapshot",
+            "pool.delta",
+            "pool.sorted",
+            "pool.alert"
+          ],
+          "role": "pool",
+          "subscribe": [
+            "pool.command",
+            "timer.ticks"
+          ],
+          "type": "pool"
+        },
+        {
+          "id": "pool.resident",
+          "label": "停留池",
+          "params": {
+            "admit_grace": 1.2,
+            "alert_interval": 3.0,
+            "alert_threshold": 2,
+            "capacity": 3,
+            "chain_from_delta": true,
+            "expire_interval": 2.0,
+            "expire_seconds": 12.0,
+            "leave_grace": 2.0,
+            "reside_grace": 1.2,
+            "sector_interval": 5.0
+          },
+          "produce": [
+            "pool.snapshot",
+            "pool.delta",
+            "pool.sorted",
+            "pool.alert"
+          ],
+          "role": "pool",
+          "subscribe": [
+            "pool.command",
+            "pool.delta",
+            "timer.ticks"
+          ],
+          "type": "pool"
+        },
+        {
+          "id": "portfolio.weights",
+          "label": "权重计算",
+          "params": {
+            "source": "pool.resident",
+            "weight": 0.2
+          },
+          "produce": [
+            "portfolio.target"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "pool.delta",
+            "market.bar.clean"
+          ],
+          "type": "weights"
+        },
+        {
+          "id": "portfolio.optimizer",
+          "label": "组合优化",
+          "params": {
+            "method": "risk_parity",
+            "optimize_period": 20,
+            "optimize_window": 30
+          },
+          "produce": [
+            "portfolio.optimized"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "market.bar.clean"
+          ],
+          "type": "portfolio_optimizer"
+        },
+        {
+          "id": "risk.gate",
+          "label": "风控闸门",
+          "params": {
+            "max_net_exposure": 1.0,
+            "max_total_weight": 1.0,
+            "max_weight": 0.3
+          },
+          "produce": [
+            "order.risk_ok",
+            "risk.rule_hit",
+            "risk.block",
+            "risk.alert"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "portfolio.target"
+          ],
+          "type": "risk_gate"
+        },
+        {
+          "id": "risk.drawdown",
+          "label": "回撤监控",
+          "params": {
+            "limit": 200000.0
+          },
+          "produce": [
+            "risk.rule_hit",
+            "risk.alert"
+          ],
+          "role": "container",
+          "subscribe": [
+            "position.update"
+          ],
+          "type": "risk_drawdown"
+        },
+        {
+          "id": "risk.drawdown_ctrl",
+          "label": "净值回撤控制",
+          "params": {
+            "clear_threshold": 0.1,
+            "reduce_scale": 0.5,
+            "reduce_threshold": 0.05
+          },
+          "ports": {
+            "in": {
+              "position.snapshot": {
+                "family": "Position"
+              }
+            },
+            "out": {
+              "risk.alert": {
+                "family": "Alert"
+              },
+              "risk.drawdown_ctrl": {
+                "family": "Drawdown"
+              }
+            }
+          },
+          "produce": [
+            "risk.drawdown_ctrl",
+            "risk.alert"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "position.snapshot"
+          ],
+          "type": "drawdown_ctrl"
+        },
+        {
+          "id": "order.intent_gen",
+          "label": "订单意图生成",
+          "produce": [
+            "order.intent"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "order.risk_ok",
+            "position.update.delay"
+          ],
+          "type": "order_intent"
+        },
+        {
+          "id": "order.router",
+          "label": "订单路由",
+          "produce": [
+            "order.routed"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "order.intent"
+          ],
+          "type": "order_router"
+        },
+        {
+          "id": "exec.matcher",
+          "label": "模拟撮合",
+          "produce": [
+            "fill.report"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "order.routed"
+          ],
+          "type": "matcher"
+        },
+        {
+          "id": "exec.fill_handler",
+          "label": "成交处理",
+          "produce": [
+            "position.update"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "fill.report"
+          ],
+          "type": "fill_handler"
+        },
+        {
+          "id": "position.book",
+          "label": "持仓簿",
+          "params": {
+            "cost_method": "avg"
+          },
+          "produce": [
+            "position.snapshot"
+          ],
+          "role": "pool",
+          "subscribe": [
+            "position.update",
+            "market.bar.clean"
+          ],
+          "type": "position_ledger"
+        },
+        {
+          "id": "position.attribution",
+          "label": "持仓归因",
+          "produce": [
+            "metrics.update"
+          ],
+          "role": "container",
+          "subscribe": [
+            "position.snapshot"
+          ],
+          "type": "attribution"
+        },
+        {
+          "id": "metrics.performance",
+          "label": "绩效指标",
+          "produce": [
+            "metrics.report"
+          ],
+          "role": "operator",
+          "subscribe": [
+            "metrics.update",
+            "position.snapshot"
+          ],
+          "type": "performance"
+        },
+        {
+          "id": "metrics.report",
+          "label": "绩效报告",
+          "produce": [],
+          "role": "container",
+          "subscribe": [
+            "metrics.report"
+          ],
+          "type": "metrics_report"
+        },
+        {
+          "id": "view.dashboard",
+          "label": "指标看板",
+          "params": {
+            "view_role": "dashboard"
+          },
+          "produce": [
+            "view.render"
+          ],
+          "role": "view",
+          "subscribe": [
+            "sys.metrics",
+            "pool.snapshot",
+            "fill.report"
+          ],
+          "type": "view"
+        },
+        {
+          "id": "view.log",
+          "label": "审计日志",
+          "params": {
+            "rotation": 200,
+            "view_role": "log"
+          },
+          "produce": [
+            "view.render"
+          ],
+          "role": "view",
+          "subscribe": [
+            "order.audit"
+          ],
+          "type": "view"
+        },
+        {
+          "id": "view.dynamic_graph",
+          "label": "行情动态图",
+          "params": {
+            "view_role": "dynamic_graph"
+          },
+          "ports": {
+            "in": {
+              "timer.ticks": {
+                "subjects": [
+                  "view.dynamic_graph"
+                ]
+              }
+            }
+          },
+          "produce": [
+            "view.render"
+          ],
+          "role": "view",
+          "subscribe": [
+            "field.update",
+            "signal.ranking",
+            "pool.snapshot",
+            "timer.ticks"
+          ],
+          "type": "view"
+        },
+        {
+          "id": "exec.fill_handler.delay1",
+          "label": "环延迟",
+          "params": {
+            "frames": 1
+          },
+          "produce": [
+            "position.update.delay"
+          ],
+          "subscribe": [
+            "position.update"
+          ],
+          "type": "delay"
+        }
+      ],
+      "name": "business.default",
+      "streams": [
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "timer.ticks",
+          "order": "FIFO",
+          "schema": [
+            "timer.tick"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "ctl",
+          "order": "FIFO",
+          "schema": [
+            "ctrl.timer.register",
+            "ctrl.graph.switch"
+          ],
+          "semantics": "Command"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "clock.time",
+          "order": "FIFO",
+          "schema": [
+            "clock.time"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "market.session",
+          "order": "FIFO",
+          "schema": [
+            "market.session"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "market.bar",
+          "order": "FIFO",
+          "schema": [
+            "market.bar"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 128,
+          "key": "subject",
+          "name": "market.tick",
+          "order": "FIFO",
+          "schema": [
+            "market.tick"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 128,
+          "key": "subject",
+          "name": "order.book",
+          "order": "FIFO",
+          "schema": [
+            "order.book"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "market.bar.routed",
+          "order": "FIFO",
+          "schema": [
+            "market.bar.routed"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "market.bar.aligned",
+          "order": "FIFO",
+          "schema": [
+            "market.bar.aligned"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "market.bar.filled",
+          "order": "FIFO",
+          "schema": [
+            "market.bar.filled"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "market.bar.scored",
+          "order": "FIFO",
+          "schema": [
+            "market.bar.scored"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "clean.outlier.alert",
+          "order": "FIFO",
+          "schema": [
+            "clean.outlier.alert"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "data.field.normalized",
+          "order": "FIFO",
+          "schema": [
+            "data.field.normalized"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "data.survivorship.view",
+          "order": "FIFO",
+          "schema": [
+            "data.survivorship.view"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "data.fundamental",
+          "order": "FIFO",
+          "schema": [
+            "data.fundamental"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "data.alt",
+          "order": "FIFO",
+          "schema": [
+            "data.alt"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "data.macro",
+          "order": "FIFO",
+          "schema": [
+            "data.macro"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "data.corporate_action",
+          "order": "FIFO",
+          "schema": [
+            "data.corporate_action"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "data.index_membership",
+          "order": "FIFO",
+          "schema": [
+            "data.index_membership"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "data.snapshot",
+          "order": "FIFO",
+          "schema": [
+            "data.snapshot"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "factor.turnover",
+          "order": "FIFO",
+          "schema": [
+            "factor.turnover"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "factor.composite",
+          "order": "FIFO",
+          "schema": [
+            "factor.composite"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "factor.liquidity",
+          "order": "FIFO",
+          "schema": [
+            "factor.liquidity"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 128,
+          "key": "subject",
+          "name": "feature.event",
+          "order": "FIFO",
+          "schema": [
+            "feature.event"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 128,
+          "key": "subject",
+          "name": "feature.prediction",
+          "order": "FIFO",
+          "schema": [
+            "feature.prediction"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "signal.ranking",
+          "order": "FIFO",
+          "schema": [
+            "signal.ranking"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "signal.timing",
+          "order": "FIFO",
+          "schema": [
+            "signal.timing"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "signal.event_driven",
+          "order": "FIFO",
+          "schema": [
+            "signal.event_driven"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "signal.mean_reversion",
+          "order": "FIFO",
+          "schema": [
+            "signal.mean_reversion"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "signal.smoothed",
+          "order": "FIFO",
+          "schema": [
+            "signal.smoothed"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "signal.resolved",
+          "order": "FIFO",
+          "schema": [
+            "signal.resolved"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "signal.decayed",
+          "order": "FIFO",
+          "schema": [
+            "signal.decayed"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "portfolio.constrained",
+          "order": "FIFO",
+          "schema": [
+            "portfolio.constrained"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "portfolio.rebalance",
+          "order": "FIFO",
+          "schema": [
+            "portfolio.rebalance"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "portfolio.cash_adjusted",
+          "order": "FIFO",
+          "schema": [
+            "portfolio.cash_adjusted"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "portfolio.strategy_alloc",
+          "order": "FIFO",
+          "schema": [
+            "portfolio.strategy_alloc"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "portfolio.target_position",
+          "order": "FIFO",
+          "schema": [
+            "portfolio.target_position"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "risk.concentration_check",
+          "order": "FIFO",
+          "schema": [
+            "risk.concentration_check"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "risk.industry_check",
+          "order": "FIFO",
+          "schema": [
+            "risk.industry_check"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "risk.vol_target",
+          "order": "FIFO",
+          "schema": [
+            "risk.vol_target"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "risk.liquidity_check",
+          "order": "FIFO",
+          "schema": [
+            "risk.liquidity_check"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "risk.correlation_check",
+          "order": "FIFO",
+          "schema": [
+            "risk.correlation_check"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "risk.compliance",
+          "order": "FIFO",
+          "schema": [
+            "risk.compliance"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "risk.circuit_breaker",
+          "order": "FIFO",
+          "schema": [
+            "risk.circuit_breaker"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "risk.stress_report",
+          "order": "FIFO",
+          "schema": [
+            "risk.stress_report"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "risk.risk_budget",
+          "order": "FIFO",
+          "schema": [
+            "risk.risk_budget"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "order.child",
+          "order": "FIFO",
+          "schema": [
+            "order.child"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "order.state",
+          "order": "FIFO",
+          "schema": [
+            "order.state"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "order.retry",
+          "order": "FIFO",
+          "schema": [
+            "order.retry"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "order.amend",
+          "order": "FIFO",
+          "schema": [
+            "order.amend"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "order.prioritized",
+          "order": "FIFO",
+          "schema": [
+            "order.prioritized"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "order.algo",
+          "order": "FIFO",
+          "schema": [
+            "order.algo"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "order.audit",
+          "order": "FIFO",
+          "schema": [
+            "order.audit"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "exec.vwap_slice",
+          "order": "FIFO",
+          "schema": [
+            "exec.vwap_slice"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "exec.twap_slice",
+          "order": "FIFO",
+          "schema": [
+            "exec.twap_slice"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "exec.pov_slice",
+          "order": "FIFO",
+          "schema": [
+            "exec.pov_slice"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "exec.iceberg_slice",
+          "order": "FIFO",
+          "schema": [
+            "exec.iceberg_slice"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "exec.route_decision",
+          "order": "FIFO",
+          "schema": [
+            "exec.route_decision"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "exec.slippage",
+          "order": "FIFO",
+          "schema": [
+            "exec.slippage"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "exec.analysis",
+          "order": "FIFO",
+          "schema": [
+            "exec.analysis"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "exec.cost",
+          "order": "FIFO",
+          "schema": [
+            "exec.cost"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "position.margin",
+          "order": "FIFO",
+          "schema": [
+            "position.margin"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "position.reconcile",
+          "order": "FIFO",
+          "schema": [
+            "position.reconcile"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "position.adjustment",
+          "order": "FIFO",
+          "schema": [
+            "position.adjustment"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "position.account_view",
+          "order": "FIFO",
+          "schema": [
+            "position.account_view"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "perf.attribution",
+          "order": "FIFO",
+          "schema": [
+            "perf.attribution"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "perf.tca",
+          "order": "FIFO",
+          "schema": [
+            "perf.tca"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "perf.alert",
+          "order": "FIFO",
+          "schema": [
+            "perf.alert"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "perf.health_report",
+          "order": "FIFO",
+          "schema": [
+            "perf.health_report"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "perf.export",
+          "order": "FIFO",
+          "schema": [
+            "perf.export"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "market.bar.dedup",
+          "order": "FIFO",
+          "schema": [
+            "market.bar.dedup"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "market.bar.checked",
+          "order": "FIFO",
+          "schema": [
+            "market.bar.checked"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "clean.lookahead.alert",
+          "order": "FIFO",
+          "schema": [
+            "clean.lookahead.alert"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "market.bar.clean",
+          "order": "FIFO",
+          "schema": [
+            "market.bar.clean"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "market.bar.adjusted",
+          "order": "FIFO",
+          "schema": [
+            "market.bar.adjusted"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "field.update.delta",
+          "order": "FIFO",
+          "schema": [
+            "field.update.delta"
+          ],
+          "semantics": "Delta"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "field.update",
+          "order": "FIFO",
+          "schema": [
+            "field.update"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 128,
+          "key": "subject",
+          "name": "factor.value",
+          "order": "FIFO",
+          "schema": [
+            "factor.value"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "factor.ic",
+          "order": "FIFO",
+          "schema": [
+            "factor.ic"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 128,
+          "key": "subject",
+          "name": "factor.normalized",
+          "order": "FIFO",
+          "schema": [
+            "factor.normalized"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "pool.command",
+          "order": "FIFO",
+          "schema": [
+            "pool.command"
+          ],
+          "semantics": "Command"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "pool.snapshot",
+          "order": "FIFO",
+          "schema": [
+            "pool.snapshot"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "pool.delta",
+          "order": "FIFO",
+          "schema": [
+            "pool.delta"
+          ],
+          "semantics": "Delta"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "pool.sorted",
+          "order": "FIFO",
+          "schema": [
+            "pool.sorted"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "pool.alert",
+          "order": "FIFO",
+          "schema": [
+            "pool.alert"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "portfolio.target",
+          "order": "FIFO",
+          "schema": [
+            "portfolio.target"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 128,
+          "key": "subject",
+          "name": "portfolio.optimized",
+          "order": "FIFO",
+          "schema": [
+            "portfolio.optimized"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "order.risk_ok",
+          "order": "FIFO",
+          "schema": [
+            "order.risk_ok"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "risk.alert",
+          "order": "FIFO",
+          "schema": [
+            "risk.alert"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "risk.rule_hit",
+          "order": "FIFO",
+          "schema": [
+            "risk.rule_hit"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "risk.block",
+          "order": "FIFO",
+          "schema": [
+            "risk.block"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "risk.drawdown_ctrl",
+          "order": "FIFO",
+          "schema": [
+            "risk.drawdown_ctrl"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "order.intent",
+          "order": "FIFO",
+          "schema": [
+            "order.intent"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "order.routed",
+          "order": "FIFO",
+          "schema": [
+            "order.routed"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "fill.report",
+          "order": "FIFO",
+          "schema": [
+            "fill.report"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "position.update",
+          "order": "FIFO",
+          "schema": [
+            "position.update"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "position.snapshot",
+          "order": "FIFO",
+          "schema": [
+            "position.snapshot"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "metrics.update",
+          "order": "FIFO",
+          "schema": [
+            "metrics.update"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 32,
+          "key": "subject",
+          "name": "metrics.report",
+          "order": "FIFO",
+          "schema": [
+            "metrics.report"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Latest",
+          "capacity": 64,
+          "key": "subject",
+          "name": "view.render",
+          "order": "FIFO",
+          "schema": [
+            "RenderSnapshotEvent",
+            "LogRecordEvent"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "position.update.delay",
+          "order": "FIFO",
+          "schema": [
+            "position.update"
+          ],
+          "semantics": "Snapshot"
+        }
+      ],
+      "version": "b1"
+    },
+    "id": "business.default",
+    "modules": {
+      "children": "on",
+      "control": "on",
+      "migration": "on",
+      "observe": "on",
+      "persist": "on",
+      "produce": "on",
+      "snapshot": "on",
+      "subscribe": "on",
+      "timers": "on",
+      "ui": "on",
+      "view": "on"
+    },
+    "role": "业务全链图（行情→清洗→因子→信号→池→组合→风控→订单→执行→持仓→绩效）",
+    "schemaVersion": "1.0.0",
+    "tags": [
+      "business",
+      "task7-seed"
+    ],
+    "targets": [
+      "execution-plan"
+    ],
+    "version": "1.0.0"
+  },
+  "id": "business.default",
+  "name": "default",
+  "namespace": "business",
+  "preArchiveStatus": null,
+  "publish": null,
+  "rev": 1,
+  "review": null,
+  "reviews": [],
+  "role": "业务全链图（行情→清洗→因子→信号→池→组合→风控→订单→执行→持仓→绩效）",
+  "schemaVersion": "1.0.0",
+  "status": "Draft",
+  "testResults": null,
+  "updatedAt": 1796941858.0106516,
+  "validation": null,
+  "version": "1.0.0"
+}

@@ -911,6 +911,18 @@ BUSINESS_DSL = {
             "semantics": "Snapshot",
             "capacity": 64,
         },
+        # DS-CYCLE-01 机械延迟体配套流（exec 四体环排序首边
+        # exec.fill_handler→order.intent_gen，契约＝抄 position.update 改名；
+        # safefixes._insert_delay 同一注册语义）
+        {
+            "name": "position.update.delay",
+            "schema": ["position.update"],
+            "key": "subject",
+            "order": "FIFO",
+            "buffer": "Bounded",
+            "semantics": "Snapshot",
+            "capacity": 64,
+        },
     ],
     "bodies": [
         {
@@ -1848,7 +1860,7 @@ BUSINESS_DSL = {
             "type": "order_intent",
             "label": "订单意图生成",
             "role": "operator",
-            "subscribe": ["order.risk_ok", "position.update"],
+            "subscribe": ["order.risk_ok", "position.update.delay"],
             "produce": ["order.intent"],
         },
         {
@@ -1944,6 +1956,18 @@ BUSINESS_DSL = {
                     "timer.ticks": {"subjects": ["view.dynamic_graph"]},
                 },
             },
+        },
+        # DS-CYCLE-01 机械延迟体（exec 四体环：fill_handler→intent_gen→
+        # router→matcher→fill_handler；帧批延迟 1——环内信息延迟一帧切断。
+        # safefixes._insert_delay 同一注册语义：仅环成员重接，
+        # risk.drawdown/position.book 保持直订 position.update）
+        {
+            "id": "exec.fill_handler.delay1",
+            "type": "delay",
+            "label": "环延迟",
+            "subscribe": ["position.update"],
+            "produce": ["position.update.delay"],
+            "params": {"frames": 1},
         },
     ],
 }

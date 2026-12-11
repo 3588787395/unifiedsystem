@@ -8,7 +8,7 @@ r_specific：R-F04-144（F-SIG-2 排序信号：横截面因子 → SignalEvent�
 §1 真实配置：BUSINESS_DSL 实例节点 signal.ranking（params
     {top_n 1, bottom_n 1}，subscribe factor.composite，
     produce signal.ranking）。
-§2 全系统上下文：真实 94 体图全量运行，链路
+§2 全系统上下文：真实 95 体图全量运行，链路
     factor.combiner → factor.composite（2 消费者）
     → signal.ranking → signal.ranking（3 消费者：smoother/
     conflict_resolver/view.dynamic_graph）。
@@ -117,10 +117,10 @@ def _recompute_ranking(graph, top_n, bottom_n):
 # ---- §1/§2 DSL 实例与接线 ----
 
 def test_dsl_instance_and_wiring(make_graph):
-    """【signal.ranking｜用例｜合｜R-F04-144】DSL 实例＋94 体图接线真实构造。
+    """【signal.ranking｜用例｜合｜R-F04-144】DSL 实例＋95 体图接线真实构造。
 
     节点 params/订阅/产出、体初态/统计、上下游 subscription_table
-    逐流核对；95 体（94 DSL＋sys.timer.control）真实装配。
+    逐流核对；96 体（95 DSL＋sys.timer.control）真实装配。
     """
     node = _node()
     assert node["type"] == "ranking_signal"
@@ -139,7 +139,7 @@ def test_dsl_instance_and_wiring(make_graph):
     assert table["factor.composite"] == ["feature.ml_inference", BODY_ID]
     assert table["signal.ranking"] == ["signal.smoother", "signal.conflict_resolver",
                                        "view.dynamic_graph"]
-    assert len(graph.engine.body_table) == 95
+    assert len(graph.engine.body_table) == 96  # 任务 7 重锚：§②#1 延迟体 94→95（旧值见 A2 台账）
 
 
 # ---- §3 功能面 ----

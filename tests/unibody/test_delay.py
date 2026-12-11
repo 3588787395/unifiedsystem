@@ -359,7 +359,8 @@ def test_determinism_double_drive(make_graph):
     second = _drive()
     left = first.body("d1")
     right = second.body("d1")
-    # L 槽缓冲（event_to_dict 含定值 id/ts）跨构建逐字段一致
+    # L 槽缓冲（仅六业务字段；引擎 id/seq 死数据不入状态——快照确定性
+    # R-F01-071，任务 7 修复）跨构建逐字段一致
     assert left.state == right.state
     assert len(left.state["buf"]) == 1
     # 透传事件：业务字段全等（id/seq 引擎重建，不比）

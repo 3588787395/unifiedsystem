@@ -25,8 +25,8 @@ from conftest import dsl_variant, replay_digest
 
 # 探针标定锚点（seed=7，会话 1，600000.SH）
 ANCHOR_FIRST_BAR = (31.844786, 31.949191, 31.779848, 31.884173, 7108)
-# 探针标定：40 帧（19 会话交付）全状态摘要
-ANCHOR_DIGEST_40F = "1f8f93347bbeecec8033444a232235a8e5de2748f68e1bd5636c34bf431e5ac8"
+# 任务 7 重锚（§②#1 环延迟体入默认图 95 体＋F-DELAY-1 修复后实测；旧值见 A2 台账）
+ANCHOR_DIGEST_40F = "45b64105b00aa225ae6dd4ee849faed7f44fac893c0ab1b1d5faaac27a23d550"
 
 
 def _node():
