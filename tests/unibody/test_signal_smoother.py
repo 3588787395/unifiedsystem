@@ -10,8 +10,8 @@ r_specific：R-F04-149（F-SIG-7 信号平滑：原始信号 → 平滑后信号
 §2 全系统上下文：真实 95 体图全量运行；signal.ranking 3 消费者
     （signal.smoother/signal.conflict_resolver/view.dynamic_graph）；
     signal.smoothed 唯一下游 signal.decay。
-§3 功能面：DSL 实例与初态、40 帧自然流第二源复算（15 事件/
-    4 标的/窗口残留历史）、注入 hold 不进历史、注入同标的连续
+§3 功能面：DSL 实例与初态、40 帧自然流第二源复算（46 事件/
+    8 标的/窗口残留历史）、注入 hold 不进历史、注入同标的连续
     五侧滑动窗（buy,buy,sell,sell,buy → buy,sell,sell 三产出，
     平票抑制）、window=2 平票全抑制、window=2 自然流变体、
     工厂窗口校验（0/负/浮点/字符串/bool）、显式 None 回退缺省、
@@ -133,20 +133,23 @@ def test_natural_flow_second_source_40f(make_graph):
     actual = [r["envelope"]["payload"]
               for r in graph.events_of_body(BODY_ID, "signal.smoothed")]
     assert outs == actual
-    assert len(actual) == 15
+    assert len(actual) == 46
     assert body.state["history"] == state["history"] == {
-        "000858.SZ": ["sell", "sell", "buy"], "600519.SH": ["buy", "buy", "buy"],
-        "000001.SZ": ["buy"], "600000.SH": ["buy", "sell", "sell"]}
-    assert body.stats() == {"window": 3, "tracked": 4, "events": 15, "passed": 11}
-    assert graph.pushed("signal.smoothed") == 15
-    assert graph.pushed("signal.ranking") == 22
+        "000001.SZ": ["buy", "buy", "buy"], "600519.SH": ["buy", "buy", "sell"],
+        "000858.SZ": ["sell", "sell", "buy"], "inflation": ["buy", "sell"],
+        "600000.SH": ["sell", "sell", "sell"], "fx": ["sell", "buy"],
+        "pmi": ["sell"], "rate": ["sell"]}
+    assert body.stats() == {"window": 3, "tracked": 8, "events": 46, "passed": 27}
+    assert graph.pushed("signal.smoothed") == 46
+    assert graph.pushed("signal.ranking") == 62
 
 
 def test_injection_hold_not_tracked(make_graph):
     """【signal.smoother｜用例｜正｜R-F04-149】注入 hold：不进历史、不产出、批仍计数。
 
-    帧 11 注入 H1 side=hold：history 无键、events=0；批处理照常
-    passed=1。
+    帧 11 注入 H1 side=hold：与同帧自然批（000001.SZ 第三票满窗＋
+    000858.SZ 首票）合批处理；H1 不进历史、不产出；自然产出照常
+    （000001.SZ buy(3,0)），H1 键不存在。
     """
     graph = make_graph()
     graph.run(10)
@@ -154,10 +157,17 @@ def test_injection_hold_not_tracked(make_graph):
                  {"id": "H1", "side": "hold", "score": 1.0}, ts=12.0)
     graph.run(1)
     body = graph.body(BODY_ID)
-    assert body.state["history"] == {}
-    assert body.state["events"] == 0
-    assert body.state["passed"] == 1
-    assert graph.events_of_body(BODY_ID, "signal.smoothed") == []
+    assert body.state["history"] == {
+        "000001.SZ": ["buy", "buy", "buy"], "600519.SH": ["sell", "sell"],
+        "000858.SZ": ["sell"]}
+    assert "H1" not in body.state["history"]
+    assert body.state["events"] == 1
+    assert body.state["passed"] == 3
+    outs = [r["envelope"]["payload"]
+            for r in graph.events_of_body(BODY_ID, "signal.smoothed")]
+    assert outs == [{"id": "000001.SZ", "side": "buy", "window": 3,
+                     "votes": {"buy": 3, "sell": 0},
+                     "score": 0.1068, "as_of": 7.2}]
 
 
 def test_injection_sliding_window_votes(make_graph):
@@ -186,14 +196,15 @@ def test_injection_sliding_window_votes(make_graph):
          "score": 2.0, "as_of": 13.0},
     ]
     assert body.state["history"]["S1"] == ["sell", "sell", "buy"]
-    assert body.state["events"] == 3
+    assert body.state["events"] == 6
 
 
 def test_injection_window2_double_tie_suppressed(make_graph):
     """【signal.smoother｜用例｜正｜R-F04-149】window=2 平票（buy,sell / sell,buy）全抑制。
 
     变体仅改本节点 DSL；W1 buy→sell（平票）→ buy（再平票）：
-    零产出，历史照常滑动 ['sell','buy']。
+    W1 零产出，历史照常滑动 ['sell','buy']；同窗自然流照常产出
+    （W1 之外三事件），互不干扰。
     """
     graph = make_graph(dsl=dsl_variant(BODY_ID, {"window": 2}))
     graph.run(10)
@@ -206,15 +217,28 @@ def test_injection_window2_double_tie_suppressed(make_graph):
                  {"id": "W1", "side": "buy"}, ts=13.0)
     graph.run(1)
     body = graph.body(BODY_ID)
-    assert graph.events_of_body(BODY_ID, "signal.smoothed") == []
-    assert body.state["history"]["W1"] == ["sell", "buy"]
-    assert body.state["events"] == 0
+    outs = [r["envelope"]["payload"]
+            for r in graph.events_of_body(BODY_ID, "signal.smoothed")]
+    assert outs == [
+        {"id": "000001.SZ", "side": "buy", "window": 2,
+         "votes": {"buy": 2, "sell": 0}, "score": 0.1, "as_of": 4.8},
+        {"id": "600519.SH", "side": "sell", "window": 2,
+         "votes": {"buy": 0, "sell": 2}, "score": -0.1406, "as_of": 4.8},
+        {"id": "000001.SZ", "side": "buy", "window": 2,
+         "votes": {"buy": 2, "sell": 0}, "score": 0.1068, "as_of": 7.2},
+    ]
+    assert [o for o in outs if o.get("id") == "W1"] == []
+    assert body.state["history"] == {
+        "000001.SZ": ["buy", "buy"], "600519.SH": ["sell", "sell"],
+        "000858.SZ": ["sell"], "W1": ["sell", "buy"]}
+    assert body.state["events"] == 3
+    assert body.state["passed"] == 4
 
 
 def test_variant_window2_natural_40f(make_graph):
     """【signal.smoother｜用例｜合｜R-F04-149】变体 window=2 自然流重算一致＋锚点。
 
-    变体仅改本节点 DSL；短窗 15→13 事件，第二源逐位一致；
+    变体仅改本节点 DSL；短窗 46→37 事件，第二源逐位一致；
     首末事件探针锚点（满票 buy(2,0)/sell(0,2)）。
     """
     graph = make_graph(dsl=dsl_variant(BODY_ID, {"window": 2}))
@@ -224,11 +248,11 @@ def test_variant_window2_natural_40f(make_graph):
     actual = [r["envelope"]["payload"]
               for r in graph.events_of_body(BODY_ID, "signal.smoothed")]
     assert outs == actual
-    assert len(actual) == 13
+    assert len(actual) == 37
     assert body.state["history"] == state["history"]
-    assert body.stats() == {"window": 2, "tracked": 4, "events": 13, "passed": 11}
-    assert actual[0] == {"id": "000858.SZ", "side": "buy", "window": 2,
-                         "votes": {"buy": 2, "sell": 0}, "score": 1.63862, "as_of": 18.0}
+    assert body.stats() == {"window": 2, "tracked": 8, "events": 37, "passed": 27}
+    assert actual[0] == {"id": "000001.SZ", "side": "buy", "window": 2,
+                         "votes": {"buy": 2, "sell": 0}, "score": 0.1, "as_of": 4.8}
     assert actual[-1] == {"id": "600000.SH", "side": "sell", "window": 2,
                           "votes": {"buy": 0, "sell": 2}, "score": -1.255857,
                           "as_of": 38.4}

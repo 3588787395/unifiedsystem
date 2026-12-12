@@ -2022,10 +2022,12 @@ class IndexConstituentSourceBody(Body):
 class DataSnapshotterBody(Body):
     """数据快照器（F-DATA-8）：聚合各数据流为权威快照。
 
-    订阅五条数据流（基本面/另类/宏观/公司行为/指数成分），每
-    批输入聚合成一条 DataSnapshotEvent（全量数据视图：各流
-    累计计数、最新标的、版本号）。state 保存最新全量快照，
-    为回放与审计提供权威版本。
+    订阅九条流（五条数据流：基本面/另类/宏观/公司行为/指数成
+    分；四条清洗观测流：去重/补全/规范化/复权，任务 10 G8 主
+    径串联被 ==94 门否决后按计划接入观测面），每批输入聚合成
+    一条 DataSnapshotEvent（全量数据视图：各流累计计数、最新
+    标的、版本号）。state 保存最新全量快照，为回放与审计提供
+    权威版本。
     """
 
     SOURCES = (
@@ -2034,6 +2036,10 @@ class DataSnapshotterBody(Body):
         "data.macro",
         "data.corporate_action",
         "data.index_membership",
+        "market.bar.dedup",
+        "market.bar.filled",
+        "data.field.normalized",
+        "market.bar.adjusted",
     )
 
     def __init__(self, body_id="data.snapshotter", label="数据快照器"):
@@ -3242,6 +3248,10 @@ class RankingSignalBody(Body):
     cross_rank 计算（升序 0 基平均并列），rank 最高者为前 N 名
     （buy）、最低者为后 N 名（sell）。state 保存当前排名表；
     输出 SignalEvent（signal.ranking 旁路流）。
+    feature.prediction（任务 10 G8 接入）：模型预测值＝横截面
+    评分（R-F04-142「输入横截面因子值」），同标的后到覆盖
+    composite 截面分；无 composite 仅有 prediction 的标的同样
+    入截面，排序信号按分排序。
     """
 
     def __init__(self, body_id="signal.ranking", label="排序信号",
@@ -3252,7 +3262,7 @@ class RankingSignalBody(Body):
             raise ValueError("前/后 N 必须为正整数: %r/%r" % (top_n, bottom_n))
         super().__init__(
             id=body_id,
-            subscribe=["factor.composite"],
+            subscribe=["factor.composite", "feature.prediction"],
             produce=["signal.ranking"],
             state={
                 "top_n": self.top_n,
@@ -3273,11 +3283,15 @@ class RankingSignalBody(Body):
         cross = {}
         ts = None
         for event in events:
-            if event.kind != "factor.composite":
+            if event.kind == "factor.composite":
+                score_field = "composite"
+            elif event.kind == "feature.prediction":
+                score_field = "prediction"
+            else:
                 continue
             payload = event.payload or {}
             symbol = str(payload.get("id") or event.subject)
-            cross[symbol] = float(payload.get("composite", 0.0) or 0.0)
+            cross[symbol] = float(payload.get(score_field, 0.0) or 0.0)
             ts = float(event.ts)
         if len(cross) < top_n + bottom_n:
             new_state["passed"] = int(new_state.get("passed", 0)) + 1
@@ -3708,16 +3722,18 @@ class SignalSmootherBody(Body):
 class SignalConflictResolverBody(Body):
     """信号冲突消解（F-SIG-8）：多信号源加权投票出统一信号。
 
-    订阅 signal.ranking（选股）与 signal.timing（择时）两源，
-    方向折分：buy/add→+1、sell/reduce→-1、flat→0。批内加权求
-    和（择时权重更高——管仓位的优先于管选股的），正出 buy、
+    订阅 signal.ranking（选股）、signal.timing（择时）、
+    signal.event_driven（事件驱动）与 signal.mean_reversion（均值
+    回归）四源，方向折分：buy/add→+1、sell/reduce→-1、flat→0。批内
+    加权求和（择时权重更高——管仓位的优先于管选股的），正出 buy、
     负出 sell、恰抵消出 flat；批内无信号不输出。state 保存
     优先级（权重）配置与投票规则。
     """
 
     DIRECTION = {"buy": 1.0, "add": 1.0, "sell": -1.0, "reduce": -1.0, "flat": 0.0}
 
-    DEFAULT_WEIGHTS = {"signal.ranking": 1.0, "signal.timing": 2.0}
+    DEFAULT_WEIGHTS = {"signal.ranking": 1.0, "signal.timing": 2.0,
+                       "signal.event_driven": 1.0, "signal.mean_reversion": 1.0}
 
     def __init__(self, body_id="signal.conflict_resolver", label="信号冲突消解",
                  weights=None):
@@ -3735,7 +3751,8 @@ class SignalConflictResolverBody(Body):
             self.weights[str(source)] = value
         super().__init__(
             id=body_id,
-            subscribe=["signal.ranking", "signal.timing"],
+            subscribe=["signal.ranking", "signal.timing",
+                       "signal.event_driven", "signal.mean_reversion"],
             produce=["signal.resolved"],
             state={
                 "weights": dict(self.weights),
@@ -6896,7 +6913,7 @@ class MarginCalculatorBody(Body):
         super().__init__(
             id=body_id,
             subscribe=["position.snapshot"],
-            produce=["position.margin"],
+            produce=["position.margin", "position.margin.alert"],
             state={
                 "margin_rate": self.margin_rate,
                 "gross": 0.0,
@@ -6905,11 +6922,12 @@ class MarginCalculatorBody(Body):
                 "snapshots": 0,
                 "events": 0,
                 "passed": 0,
+                "alerts": 0,
             },
             fn=self._run,
             label=label,
         )
-        self.out_kinds = ["position.margin"]
+        self.out_kinds = ["position.margin", "position.margin.alert"]
 
     def _run(self, state, events):
         new_state = copy.deepcopy(state)
@@ -6950,6 +6968,27 @@ class MarginCalculatorBody(Body):
                 )
             )
             new_state["passed"] = int(new_state.get("passed", 0)) + 1
+            if available < 0.0:
+                # 保证金不足告警（F-POS-5）：只报不砍，强平属风控域
+                new_state["alerts"] = int(new_state.get("alerts", 0)) + 1
+                out.append(
+                    new_event(
+                        "Evt",
+                        "position.margin.alert",
+                        self.id,
+                        {
+                            "rule": "margin_call",
+                            "available": available,
+                            "shortfall": _round(-available, 6),
+                            "margin_used": margin_used,
+                            "gross": _round(gross),
+                            "equity": _round(equity),
+                            "as_of": _round(float(event.ts)),
+                        },
+                        {"body": self.id},
+                        ts=float(event.ts),
+                    )
+                )
         return new_state, out
 
     def stats(self) -> dict:
@@ -6961,6 +7000,7 @@ class MarginCalculatorBody(Body):
             "available": self.state.get("available", 0.0),
             "events": int(self.state.get("events", 0)),
             "passed": int(self.state.get("passed", 0)),
+            "alerts": int(self.state.get("alerts", 0)),
         }
 
 
@@ -6983,7 +7023,7 @@ class AccountReconcilerBody(Body):
         super().__init__(
             id=body_id,
             subscribe=["position.snapshot"],
-            produce=["position.reconcile"],
+            produce=["position.reconcile", "position.reconcile.alert"],
             state={
                 "broker_book": dict(book),
                 "matched": 0,
@@ -6996,7 +7036,7 @@ class AccountReconcilerBody(Body):
             fn=self._run,
             label=label,
         )
-        self.out_kinds = ["position.reconcile"]
+        self.out_kinds = ["position.reconcile", "position.reconcile.alert"]
 
     def _run(self, state, events):
         new_state = copy.deepcopy(state)
@@ -7048,6 +7088,23 @@ class AccountReconcilerBody(Body):
                 )
             )
             new_state["passed"] = int(new_state.get("passed", 0)) + 1
+            if mismatches:
+                # 对账差异即时告警（F-POS-6）：含差异批次立即发 1 条
+                out.append(
+                    new_event(
+                        "Evt",
+                        "position.reconcile.alert",
+                        self.id,
+                        {
+                            "rule": "reconcile_mismatch",
+                            "mismatches": len(mismatches),
+                            "symbols": [item["symbol"] for item in mismatches],
+                            "as_of": _round(float(event.ts)),
+                        },
+                        {"body": self.id},
+                        ts=float(event.ts),
+                    )
+                )
         return new_state, out
 
     def stats(self) -> dict:
@@ -7933,17 +7990,30 @@ class WeightsBody(Body):
     - 只在阶段真正变化时产出目标（Resident→买、Resident→Leaving→卖），
       避免同一次 submit 的多次 delta 重复下单；
     - 价格取最近一根 ``market.bar.clean`` 收盘价，避免用提交时的陈旧价格成交；
+    - ``mode`` 决定进入权重（F-PORT-1 三模式）：
+      ``equal`` 等权（``self.weight`` 原样）、``market_value`` 市值权
+      （自身收盘价 / Resident 收盘价合计）、``signal_strength`` 信号强度权
+      （源 delta 携带的最新 score / Resident score 合计）；两比例模式分母
+      ≤0 时回退 ``self.weight``，结果 ``_round(w, 6)``；Leaving/Terminated
+      三模式一致清零；
     - 每 optimize_period 根收盘 Bar 在周期路径上运行一次 formulas.family_d 的
       LW2004 协方差收缩 + Spinu 风险平价，结果只作为载荷里的 advisory 字段
-      ``risk_weight``，不改变实际发出的 0.2/0.0 目标权重（§13.5 形态 D 仅走
+      ``risk_weight``，不改变实际发出的目标权重（§13.5 形态 D 仅走
       周期路径，绝不进入逐事件热路径）。
     """
 
+    MODES = ("equal", "market_value", "signal_strength")
+
     def __init__(self, body_id="portfolio.weights", label="权重计算",
-                 source="pool.resident", weight=0.2,
+                 source="pool.resident", weight=0.2, mode="equal",
                  optimize_period=20, optimize_window=30):
+        mode = str(mode or "equal")
+        if mode not in self.MODES:
+            raise ValueError(
+                "权重模式必须是 equal/market_value/signal_strength: %r" % (mode,))
         self.source = str(source)
         self.weight = float(weight)
+        self.mode = mode
         self.optimize_period = max(1, int(optimize_period))
         self.optimize_window = max(2, int(optimize_window))
         super().__init__(
@@ -7953,8 +8023,10 @@ class WeightsBody(Body):
             produce=["portfolio.target"],
             state={
                 "targets": 0,
+                "mode": self.mode,
                 "last": {},
                 "phases": {},
+                "scores": {},
                 "closes": {},
                 "prev": {},
                 "returns": {},
@@ -8004,6 +8076,7 @@ class WeightsBody(Body):
     def _run(self, state, events):
         new_state = copy.deepcopy(state)
         phases = dict(new_state.get("phases") or {})
+        scores = dict(new_state.get("scores") or {})
         closes = dict(new_state.get("closes") or {})
         prev = dict(new_state.get("prev") or {})
         returns = dict(new_state.get("returns") or {})
@@ -8042,10 +8115,35 @@ class WeightsBody(Body):
             record = payload.get("record") or {}
             phase = str(record.get("phase") or "")
             entity_id = str(payload.get("id") or event.subject)
+            if self.mode == "signal_strength":
+                # 信号强度权：每条源 delta 累积最新 score（源过滤后、阶段闸门前）
+                try:
+                    scores[entity_id] = float(record.get("score", 0) or 0)
+                except (TypeError, ValueError):
+                    scores[entity_id] = 0.0
             previous = str(phases.get(entity_id) or "")
             phases[entity_id] = phase
             if phase == "Resident" and previous != "Resident":
-                weight = self.weight
+                if self.mode == "market_value":
+                    # 市值权：进入权重＝自身收盘价 / Resident 收盘价合计
+                    total = sum(
+                        float(closes.get(symbol) or 0.0)
+                        for symbol, current in phases.items()
+                        if current == "Resident"
+                    )
+                    weight = self.weight if total <= 0.0 else _round(
+                        float(closes.get(entity_id) or 0.0) / total, 6)
+                elif self.mode == "signal_strength":
+                    # 信号强度权：进入权重＝自身 score / Resident score 合计
+                    total = sum(
+                        float(scores.get(symbol) or 0.0)
+                        for symbol, current in phases.items()
+                        if current == "Resident"
+                    )
+                    weight = self.weight if total <= 0.0 else _round(
+                        float(scores.get(entity_id) or 0.0) / total, 6)
+                else:
+                    weight = self.weight
             elif phase in ("Leaving", "Terminated") and previous == "Resident":
                 weight = 0.0
             else:
@@ -8084,6 +8182,7 @@ class WeightsBody(Body):
                 )
             )
         new_state["phases"] = phases
+        new_state["scores"] = scores
         new_state["closes"] = closes
         new_state["prev"] = prev
         new_state["returns"] = returns
@@ -8912,6 +9011,10 @@ class PositionLedgerBody(Body):
     - lifo：后进先出按批量逐层结转。
     批量簿记存 state["lots"]（每符号 [{qty, price}] 开口批量），
     快照载荷仍只含持仓行；部分平仓后 avg_cost 按剩余批量重算。
+    公司行为调整落地（F-POS-7）：拆股/分红/退市公告经
+    position.corporate_action 产 position.adjustment、帧延迟 1 后
+    由本账本落账（拆股改数量与成本并同步批量、分红只加现金、
+    退市清零持仓），调整量计入 state["adjustments"]/["dividends"]。
     """
 
     COST_METHODS = ("avg", "fifo", "lifo")
@@ -8924,8 +9027,12 @@ class PositionLedgerBody(Body):
         self.cost_method = method
         super().__init__(
             id=body_id,
-            # 收盘 Bar 用于逐日盯市，保证净值曲线由真实收盘价驱动
-            subscribe=["position.update", "market.bar.clean"],
+            # 收盘 Bar 用于逐日盯市，保证净值曲线由真实收盘价驱动；
+            # 调整事件经 delay1 帧延迟落账（环内信息延迟一帧切断）
+            subscribe=[
+                "position.update", "market.bar.clean",
+                "position.adjustment.delay",
+            ],
             produce=["position.snapshot"],
             state={
                 "cash": float(cash),
@@ -8937,6 +9044,8 @@ class PositionLedgerBody(Body):
                 "updates": 0,
                 "marks": 0,
                 "last_date": "",
+                "dividends": 0.0,
+                "adjustments": 0,
             },
             fn=self._run,
             label=label,
@@ -8991,6 +9100,48 @@ class PositionLedgerBody(Body):
                     positions[entity_id] = row
                     new_state["marks"] = int(new_state.get("marks", 0)) + 1
                     changed = True
+                continue
+            if event.kind == "position.adjustment":
+                # 公司行为调整落地（F-POS-7）：经 delay1 帧延迟到达
+                payload = event.payload or {}
+                action = str(payload.get("action") or "")
+                sym = str(event.subject)
+                row = positions.setdefault(sym, {
+                    "qty": 0, "avg_cost": 0.0, "last_price": 0.0})
+                if action == "dividend":
+                    cash_delta = float(payload.get("cash_delta", 0.0) or 0.0)
+                    new_state["cash"] = _round(
+                        float(new_state.get("cash", 0.0)) + cash_delta)
+                    new_state["dividends"] = _round(
+                        float(new_state.get("dividends", 0.0)) + cash_delta)
+                elif action == "split":
+                    old_qty = int(row.get("qty", 0) or 0)
+                    new_qty = int(payload.get("new_qty", old_qty) or 0)
+                    new_cost = float(
+                        payload.get("new_cost", row.get("avg_cost", 0.0)) or 0.0)
+                    if old_qty > 0 and new_qty > 0:
+                        ratio = new_qty / old_qty
+                        for lot in lots_map.get(sym, []):
+                            lot["qty"] = int(round(
+                                float(lot.get("qty", 0) or 0) * ratio))
+                            lot["price"] = _round(
+                                float(lot.get("price", 0.0) or 0.0) / ratio)
+                        # 拆股同比例缩放盯市价：调整瞬间权益不变
+                        #（盘面未复权的偏差由后续 bar 盯市覆盖）
+                        row["last_price"] = _round(
+                            float(row.get("last_price", 0.0) or 0.0) / ratio)
+                    row["qty"] = new_qty
+                    row["avg_cost"] = _round(new_cost)
+                elif action == "delisting":
+                    row["qty"] = 0
+                    row["avg_cost"] = 0.0
+                    row["last_price"] = 0.0
+                    lots_map.pop(sym, None)  # 该标的批量清空
+                else:
+                    continue  # 未知调整动作不入账
+                new_state["adjustments"] = int(
+                    new_state.get("adjustments", 0) or 0) + 1
+                changed = True  # 走既有快照发布路径
                 continue
             signed = int(payload.get("signed_qty", 0) or 0)
             price = float(payload.get("price", 0.0) or 0.0)
@@ -9105,6 +9256,8 @@ class PositionLedgerBody(Body):
             "equity": _round(equity),
             "realized": _round(self.state.get("realized", 0.0)),
             "turnover": _round(self.state.get("turnover", 0.0)),
+            "dividends": _round(self.state.get("dividends", 0.0)),
+            "adjustments": int(self.state.get("adjustments", 0)),
         }
 
 
@@ -9178,13 +9331,20 @@ class PerformanceBody(Body):
     风险指标（F-PERF-2）由净值曲线逐期收益（r_t = curve[t]/curve[t-1]-1）
     接线 family_a：夏普 sharpe、索提诺 sortino、历史 VaR/CVaR（95%）；
     不足两个逐期收益时全部为 0（与零波动返 0 同约）。
+    旁路告警徽章（F-PERF-5）与健康度评分（F-PERF-6）：perf.monitor
+    的 perf.alert、perf.health 的 perf.health_report 各经帧延迟 1
+    回流本卡——告警只累徽章计数（不触发指标重算），健康度随卡
+    记录评分/等级并留痕（history 封顶 50）。
     """
 
     def __init__(self, body_id="metrics.performance", label="绩效指标", initial_equity=1000000.0):
         self.initial_equity = float(initial_equity)
         super().__init__(
             id=body_id,
-            subscribe=["metrics.update", "position.snapshot"],
+            subscribe=[
+                "metrics.update", "position.snapshot",
+                "perf.alert.delay", "perf.health_report.delay",
+            ],
             produce=["metrics.report"],
             state={
                 # 首点即初始权益（后续按交易日收盘净值覆盖/追加）
@@ -9203,6 +9363,12 @@ class PerformanceBody(Body):
                 # 注意这不是成交笔数，成交笔数见 MatcherBody.stats()["fills"]
                 "valuation_updates": 0,
                 "last_ts": 0.0,
+                # 旁路徽章与健康度（F-PERF-5/6，经延迟流回流）
+                "alert_badge": 0,
+                "last_alert": {},
+                "health_score": 100.0,
+                "health_level": "healthy",
+                "health_history": [],
             },
             fn=self._run,
             label=label,
@@ -9239,6 +9405,27 @@ class PerformanceBody(Body):
         out = []
         for event in events:
             payload = event.payload or {}
+            if event.kind == "perf.alert":
+                # 旁路告警徽章（F-PERF-5）：经延迟流回流，只累徽章，
+                # 不触发指标重算
+                new_state["alert_badge"] = int(
+                    new_state.get("alert_badge", 0)) + 1
+                new_state["last_alert"] = dict(payload)
+                continue
+            if event.kind == "perf.health_report":
+                # 健康度评分随卡记录（F-PERF-6）：经延迟流回流
+                new_state["health_score"] = float(
+                    payload.get("score", 100.0) or 100.0)
+                new_state["health_level"] = str(
+                    payload.get("level") or "healthy")
+                history = list(new_state.get("health_history") or [])
+                history.append({
+                    "score": _round(payload.get("score", 100.0)),
+                    "level": str(payload.get("level") or "healthy"),
+                    "as_of": _round(float(event.ts)),
+                })
+                new_state["health_history"] = history[-50:]
+                continue
             if "equity" not in payload:
                 continue
             equity = _round(payload.get("equity", 0.0))
@@ -9326,6 +9513,9 @@ class PerformanceBody(Body):
             "cvar_95": _round(self.state.get("cvar_95", 0.0), 6),
             "turnover": _round(self.state.get("turnover", 0.0)),
             "valuation_updates": int(self.state.get("valuation_updates", 0)),
+            "alert_badge": int(self.state.get("alert_badge", 0)),
+            "health_score": _round(self.state.get("health_score", 100.0)),
+            "health_level": str(self.state.get("health_level") or "healthy"),
             "equity_curve": [float(value) for value in curve],
             "equity_dates": list(self.state.get("curve_dates") or []),
         }

@@ -3,16 +3,18 @@
 
 R-F01-177：「池：候选/入池/停留/离开。持仓簿：开仓/减仓/平仓。」
 R-F04-195：「成交后更新持仓、计算盈亏、管理资金。」
+R-F04-202：「拆股后持仓数量要变，分红后现金要增加。」
 R-F10-018：「持仓簿                统一体              池角色」
 
-覆盖 R-ID：R-F01-177、R-F04-159/173/195/196/197/198/203/250、R-F10-018
-（F-POS-1 持仓跟踪、F-POS-2 成本基础 avg/fifo/lifo、F-POS-3 盈亏、
-F-POS-8 持仓快照）。
+覆盖 R-ID：R-F01-177、R-F04-159/173/195/196/197/198/202/203/250、
+R-F10-018（F-POS-1 持仓跟踪、F-POS-2 成本基础 avg/fifo/lifo、
+F-POS-3 盈亏、F-POS-7 公司行为落账、F-POS-8 持仓快照）。
 
 §1 真实配置
 - DSL 节点（config/business_graph.py）：id=position.book，
   type=position_ledger，label=持仓簿，role=pool，
-  subscribe=[position.update, market.bar.clean]，
+  subscribe=[position.update, market.bar.clean,
+  position.adjustment.delay]（G4 闭环第三订阅），
   produce=[position.snapshot]，params={cost_method: "avg"}（无 cash
   → 工厂默认 1000000.0）。
 - 工厂（config/graph.py _factory_position_ledger L2711-2728）：
@@ -21,17 +23,27 @@ F-POS-8 持仓快照）。
   %s」；cost_method=str(params.get("cost_method") or "avg")（空串静
   默回默认 avg）；ctor ValueError → ConfigError「持仓簿 %s 配置非
   法: %s」。
-- 类（bodies/business.py L8906-9108）：COST_METHODS=("avg","fifo",
+- 类（bodies/business.py L8988-9310）：COST_METHODS=("avg","fifo",
   "lifo")；坏方法 → ValueError「成本方法必须是 avg/fifo/lifo: %r」；
-  state 9 键 {cash, cost_method, positions, lots, realized,
-  turnover, updates, marks, last_date}。
+  state 11 键 {cash, cost_method, positions, lots, realized,
+  turnover, updates, marks, last_date, dividends, adjustments}；
+  _run 调整分支 L9087-9128（market.bar.clean 之后、fill 之前）。
 
 §2 全系统上下文
 - 引擎每流每迭代一次 fn 调用；一次调用 changed 才产至多一件快照；
   产出下一迭代投递（60f 首件投递迭代 30，末件 60）。
 - 自然流：26f 全惰性（40 根 bar 已达簿但零持仓零盯市零快照）；60f
   三笔买入同批投递（exec.fill_handler，iter29）→ 1 件快照，其后
-  16 批盯市（每批 3 行）→ 共 17 件、marks=48。
+  16 批盯市（每批 3 行）→ 17 件；G4 闭环后另有 6 件公司行为调整
+  落账（corp → delay1 → position.adjustment.delay，每件触发一次
+  再快照）→ 共 21 件、marks=48、adjustments=6、dividends=0.0
+  （自然 60f 无分红事件，末态三行全退市归零）。
+- G4 调整环：position.book → position.snapshot →
+  position.corporate_action → position.adjustment → delay1 →
+  position.book（2 跳环以帧批延迟体破，DS-CYCLE-01）；尾批滞留怪
+  癖：delay1 是事件驱动帧批释放（bodies/delay.py：入缓冲后须等
+  下一批到达才弹最旧批），自然 60f corp 产 7 件只落 6 件（末件
+  @57.6 滞留缓冲，T7「40 帧内尾批滞留不入账」同构）。
 - position.update 同流消费者：risk.drawdown（只累计 qty*price）、
   exec.fill_handler.delay1（环延迟体：缓冲透传不入账；任务 7 §②#1
   后意图生成改订 position.update.delay）——数值注入不影响本账本断言；
@@ -44,6 +56,9 @@ F-POS-8 持仓快照）。
 - 成本方法（F-POS-2）：avg 加权平均（lots 不随部分平仓消减）、
   fifo/lifo 分层结转、平后余批重算 avg_cost；
 - 已实现盈亏/现金/换手（F-POS-3）：cash 每步 _round(6)；
+- 公司行为落账（F-POS-7）：dividend 只加现金+dividends 累计、
+  split qty/成本/lots/盯市价同比例缩放（调整瞬间权益不变）、
+  delisting 归零+lots 清、未知动作不入账、尾批滞留怪癖；
 - bar 盯市（F-POS-8）：已知行 marks++、未知符号忽略、close<=0 跳
   过、date[:10] 截断进快照 date；
 - 超卖钳制：close_qty=min(|signed|, old_qty) 只平到持仓量，但
@@ -51,9 +66,10 @@ F-POS-8 持仓快照）。
   turnover 80=20+60 而现金只 +24）——按实际行为断言并记 verdicts。
 
 第二源纪律：自然 60f 以独立重放（_replay 按 (iteration, 流序,
-seq) 分组镜像 _run 全语义）比对全部 17 件快照载荷与末态；注入场
-景同样以重放比对；常量锚点取自 b06_probe10_out.json（真实引擎一
-次校准，2026-12-10）。
+seq) 分组镜像 _run 全语义，含 G4 调整分支）比对全部 21 件快照载荷
+与末态；注入场景同样以重放比对；常量锚点取自 g4-probe-out.json
+（真实引擎一次校准，2026-12-12；早期 b06_probe10_out.json 锚点因
+G4 闭环整体迁移）。
 """
 import copy
 
@@ -70,7 +86,8 @@ _NODE = {
     "type": "position_ledger",
     "label": "持仓簿",
     "role": "pool",
-    "subscribe": ["position.update", "market.bar.clean"],
+    "subscribe": ["position.update", "market.bar.clean",
+                  "position.adjustment.delay"],
     "produce": ["position.snapshot"],
     "params": {"cost_method": "avg"},
 }
@@ -93,17 +110,20 @@ _NATURAL60_STATS = {
     "marks": 48,
     "positions": 3,
     "cash": 998939.106283,
-    "equity": 999495.734395,
+    "equity": 998939.106283,
     "realized": 0.0,
     "turnover": 1060.575544,
+    "dividends": 0.0,
+    "adjustments": 6,
 }
-_NATURAL60_LOTS = {
-    "000001.SZ": [{"qty": 4, "price": 82.173965}],
-    "000858.SZ": [{"qty": 4, "price": 94.820521}],
-    "600000.SH": [{"qty": 4, "price": 88.1494}],
-}
+# G4 闭环：末态三行全退市归零、lots 全清（g4-probe-out.json）
+_NATURAL60_LOTS = {}
 
-_STREAM_ORDER = {"market.bar.clean": 0, "position.update": 1}
+_STREAM_ORDER = {
+    "market.bar.clean": 0,
+    "position.update": 1,
+    "position.adjustment": 2,
+}
 
 
 def _r(value):
@@ -145,6 +165,30 @@ def _bar(graph, sym, close, date=None):
     return graph.submit("market.bar.clean", "Evt", "market.bar.clean", sym, payload)
 
 
+def _corp_action(graph, sym, payload):
+    """注入公司行为公告（形状对齐自然日历 data.corporate_action 产出）。"""
+    return graph.submit(
+        "data.corporate_action", "Evt", "data.corporate_action", sym, payload)
+
+
+def _release_trigger(graph):
+    """注入一件未知动作调整直达 delay1 输入流。
+
+    delay1 是事件驱动帧批释放（bodies/delay.py：入缓冲后须等下一
+    批到达才弹最旧批），单件调整会滞留缓冲；此触发批使真实调整批
+    出缓冲落账。触发批本身滞留缓冲且即便落账也是未知动作不入账。
+    """
+    return graph.submit(
+        "position.adjustment",
+        "Evt",
+        "position.adjustment",
+        "REL.SZ",
+        {"action": "release", "old_qty": 0, "new_qty": 0,
+         "old_cost": 0.0, "new_cost": 0.0, "cash_delta": 0.0,
+         "as_of": 0.0},
+    )
+
+
 def _snaps(graph):
     return [
         dict(record["envelope"]["payload"])
@@ -153,7 +197,7 @@ def _snaps(graph):
 
 
 def _delivered(graph):
-    """账本实际收到的 bar/update 记录，按 (iteration, 流序, seq) 排序。"""
+    """账本实际收到的 bar/update/adjustment 记录，按 (iteration, 流序, seq) 排序。"""
     records = []
     for kind in _STREAM_ORDER:
         for record in graph.trace_events(kind=kind, status="processed"):
@@ -192,7 +236,8 @@ def _close_lots(lots, close_qty, price, fallback_cost, method):
 
 
 def _replay(records, cost_method="avg", initial_cash=1000000.0):
-    """独立第二源：按 (iteration, 流) 分组镜像 _run（L8972-9092）全语义。"""
+    """独立第二源：按 (iteration, 流) 分组镜像 _run（L9064-9227）全语义
+    （含 G4 调整分支 L9087-9128：dividend/split/delisting/未知跳过）。"""
     state = {
         "cash": float(initial_cash),
         "cost_method": cost_method,
@@ -203,6 +248,8 @@ def _replay(records, cost_method="avg", initial_cash=1000000.0):
         "updates": 0,
         "marks": 0,
         "last_date": "",
+        "dividends": 0.0,
+        "adjustments": 0,
     }
     positions = state["positions"]
     lots_map = state["lots"]
@@ -231,6 +278,41 @@ def _replay(records, cost_method="avg", initial_cash=1000000.0):
                     positions[entity_id] = row
                     state["marks"] += 1
                     changed = True
+                continue
+            if env["kind"] == "position.adjustment":
+                action = str(payload.get("action") or "")
+                sym = str(env["subject"])
+                row = positions.setdefault(
+                    sym, {"qty": 0, "avg_cost": 0.0, "last_price": 0.0})
+                if action == "dividend":
+                    cash_delta = float(payload.get("cash_delta", 0.0) or 0.0)
+                    state["cash"] = _r(state["cash"] + cash_delta)
+                    state["dividends"] = _r(state["dividends"] + cash_delta)
+                elif action == "split":
+                    old_qty = int(row.get("qty", 0) or 0)
+                    new_qty = int(payload.get("new_qty", old_qty) or 0)
+                    new_cost = float(
+                        payload.get("new_cost", row.get("avg_cost", 0.0)) or 0.0)
+                    if old_qty > 0 and new_qty > 0:
+                        ratio = new_qty / old_qty
+                        for lot in lots_map.get(sym, []):
+                            lot["qty"] = int(round(
+                                float(lot.get("qty", 0) or 0) * ratio))
+                            lot["price"] = _r(
+                                float(lot.get("price", 0.0) or 0.0) / ratio)
+                        row["last_price"] = _r(
+                            float(row.get("last_price", 0.0) or 0.0) / ratio)
+                    row["qty"] = new_qty
+                    row["avg_cost"] = _r(new_cost)
+                elif action == "delisting":
+                    row["qty"] = 0
+                    row["avg_cost"] = 0.0
+                    row["last_price"] = 0.0
+                    lots_map.pop(sym, None)
+                else:
+                    continue  # 未知调整动作不入账
+                state["adjustments"] += 1
+                changed = True
                 continue
             signed = int(payload.get("signed_qty", 0) or 0)
             price = float(payload.get("price", 0.0) or 0.0)
@@ -316,10 +398,10 @@ def _replay(records, cost_method="avg", initial_cash=1000000.0):
 
 
 def test_wiring():
-    """【position.book｜DSL 实例与接线｜合｜R-F01-177/R-F04-196/197/198/203/250/R-F10-018】
+    """【position.book｜DSL 实例与接线｜合｜R-F01-177/R-F04-196/197/198/202/203/250/R-F10-018】
 
-    节点/类/工厂三层接线：节点 dict 逐字段、state 9 键初值、
-    initial_cash/out_kinds、stats 初值。
+    节点/类/工厂三层接线：节点 dict 逐字段、state 11 键初值、
+    initial_cash/out_kinds、stats 初值（含 G4 dividends/adjustments）。
     """
     node = _node()
     assert node == _NODE
@@ -339,15 +421,18 @@ def test_wiring():
     ledger = graph.body(BODY_ID)
     assert ledger.id == BODY_ID
     assert ledger.label == "持仓簿"
-    assert ledger.subscribe == ["position.update", "market.bar.clean"]
+    assert ledger.subscribe == [
+        "position.update", "market.bar.clean", "position.adjustment.delay"]
     assert ledger.produce == ["position.snapshot"]
     assert ledger.out_kinds == ["position.snapshot"]
     assert ledger.cost_method == "avg"
     assert ledger.initial_cash == 1000000.0
     state = ledger.state
     assert sorted(state) == [
+        "adjustments",
         "cash",
         "cost_method",
+        "dividends",
         "last_date",
         "lots",
         "marks",
@@ -365,6 +450,8 @@ def test_wiring():
     assert state["updates"] == 0
     assert state["marks"] == 0
     assert state["last_date"] == ""
+    assert state["dividends"] == 0.0
+    assert state["adjustments"] == 0
     assert ledger.stats() == {
         "updates": 0,
         "marks": 0,
@@ -373,9 +460,13 @@ def test_wiring():
         "equity": 1000000.0,
         "realized": 0.0,
         "turnover": 0.0,
+        "dividends": 0.0,
+        "adjustments": 0,
     }
     assert BODY_ID in graph.engine.subscription_table.get("position.update", ())
     assert BODY_ID in graph.engine.subscription_table.get("market.bar.clean", ())
+    assert BODY_ID in graph.engine.subscription_table.get(
+        "position.adjustment.delay", ())
 
 
 def test_natural_inert_26f(make_graph):
@@ -399,6 +490,8 @@ def test_natural_inert_26f(make_graph):
         "equity": 1000000.0,
         "realized": 0.0,
         "turnover": 0.0,
+        "dividends": 0.0,
+        "adjustments": 0,
     }
     state = ledger.state
     assert state["positions"] == {}
@@ -406,25 +499,33 @@ def test_natural_inert_26f(make_graph):
     assert state["updates"] == 0
     assert state["marks"] == 0
     assert state["last_date"] == ""
+    assert state["dividends"] == 0.0
+    assert state["adjustments"] == 0
 
 
 def test_natural_events_second_source_60f(make_graph):
-    """【position.book｜用例｜正｜R-F01-177/R-F04-195/196/198/203】
+    """【position.book｜用例｜正｜R-F01-177/R-F04-195/196/198/202/203】
 
-    自然 60f 第二源：重放 108 根 bar + 3 笔买入 → 17 件快照逐件比
-    对；首件 verbatim（三行持仓、equity 999999.681827）；末
-    stats/lots 锚点；marks=48=16 批×3 行。
+    自然 60f 第二源：重放 108 根 bar + 3 笔买入 + 6 件调整 → 21 件
+    快照逐件比对；首件 verbatim（三行持仓、equity 999999.681827）；
+    末 stats/lots 锚点（adjustments=6、dividends=0.0、lots 全清）；
+    marks=48=16 批×3 行。
     """
     graph = make_graph(dsl=BUSINESS_DSL)
     graph.run(60)
     delivered = _delivered(graph)
     bars = [r for r in delivered if r["envelope"]["kind"] == "market.bar.clean"]
     updates = [r for r in delivered if r["envelope"]["kind"] == "position.update"]
+    adjustments = [
+        r for r in delivered if r["envelope"]["kind"] == "position.adjustment"]
     assert len(bars) == 108
     assert len(updates) == 3
+    # G4 闭环：60f 内 6 件公司行为调整落账（corp 产 7 件，末件滞留
+    # delay1 缓冲——尾批滞留怪癖）
+    assert len(adjustments) == 6
     replay = _replay(delivered)
     snaps = _snaps(graph)
-    assert len(snaps) == 17
+    assert len(snaps) == 21
     assert snaps == replay["snapshots"]
     assert snaps[0] == _NATURAL60_FIRST
     ledger = graph.body(BODY_ID)
@@ -434,6 +535,8 @@ def test_natural_events_second_source_60f(make_graph):
     assert ledger.state["marks"] == 48
     assert ledger.state["positions"] == replay["state"]["positions"]
     assert ledger.state["cash"] == replay["state"]["cash"]
+    assert ledger.state["dividends"] == 0.0
+    assert ledger.state["adjustments"] == 6
     assert ledger.state["last_date"] == ""
 
 
@@ -643,6 +746,143 @@ def test_injected_bar_marking_and_date(make_graph):
     assert snaps[1]["date"] == "2024-01-05"
     assert snaps[1]["equity"] == 1000009.9
     assert snaps == _replay(_delivered(graph))["snapshots"]
+
+
+def test_g4_chain_dividend_lands(make_graph):
+    """【position.book｜用例｜合｜R-F04-202】
+
+    G4 全链（dividend）：买 1000@10 → 注入分红公告（每股 0.2）→
+    corp 产 position.adjustment（cash_delta 200.0）→ delay1 帧批缓
+    冲（先滞留：adjustments 0、buf 1 批）→ 触发批释放 → 账本落
+    账：cash 990200.0、dividends 200.0、adjustments 1、快照 equity
+    1000200.0；第二源重放逐件比对。
+    """
+    graph = make_graph(dsl=BUSINESS_DSL)
+    _update(graph, "NEWA.SZ", 1000, 10.0)
+    graph.run(2)  # 快照达 corp，缓存持仓
+    _corp_action(graph, "NEWA.SZ", {"action": "dividend", "cash": 0.2})
+    graph.run(2)  # corp 产调整、delay1 入缓冲
+    # 尾批滞留怪癖：无后续批不释放（T7 同构）
+    delay = graph.body("position.corporate_action.delay1")
+    assert graph.body(BODY_ID).state["adjustments"] == 0
+    assert len(delay.state["buf"]) == 1
+    _release_trigger(graph)
+    graph.run(2)  # delay1 弹最旧批 → 账本落账
+    ledger = graph.body(BODY_ID)
+    state = ledger.state
+    assert state["cash"] == 990200.0
+    assert state["dividends"] == 200.0
+    assert state["adjustments"] == 1
+    assert state["positions"]["NEWA.SZ"] == {
+        "qty": 1000, "avg_cost": 10.0, "last_price": 10.0, "realized": 0.0}
+    assert len(delay.state["buf"]) == 1  # 释放触发批滞留缓冲
+    snaps = _snaps(graph)
+    assert len(snaps) == 2
+    assert snaps[1]["equity"] == 1000200.0
+    assert snaps == _replay(_delivered(graph))["snapshots"]
+    corp = graph.body("position.corporate_action")
+    assert corp.state["processed"] == 1
+    assert corp.state["dividends"] == 200.0
+
+
+def test_g4_chain_split_equity_invariant(make_graph):
+    """【position.book｜用例｜正｜R-F04-202】
+
+    G4 全链（split）：买 1000@10 → 拆股 ratio 2 → qty 2000、
+    avg_cost 5.0、lots 同比缩放 [{2000, 5.0}]、盯市价 10.0→5.0 →
+    调整瞬间权益不变（前后快照 equity 1000000.0 逐字相等）。
+    """
+    graph = make_graph(dsl=BUSINESS_DSL)
+    _update(graph, "NEWA.SZ", 1000, 10.0)
+    graph.run(2)
+    _corp_action(graph, "NEWA.SZ", {"action": "split", "ratio": 2})
+    graph.run(2)
+    _release_trigger(graph)
+    graph.run(2)
+    state = graph.body(BODY_ID).state
+    assert state["positions"]["NEWA.SZ"] == {
+        "qty": 2000, "avg_cost": 5.0, "last_price": 5.0, "realized": 0.0}
+    assert state["lots"] == {"NEWA.SZ": [{"qty": 2000, "price": 5.0}]}
+    assert state["cash"] == 990000.0
+    assert state["adjustments"] == 1
+    assert state["dividends"] == 0.0
+    snaps = _snaps(graph)
+    assert len(snaps) == 2
+    assert snaps[0]["equity"] == 1000000.0
+    assert snaps[1]["equity"] == 1000000.0
+    assert snaps == _replay(_delivered(graph))["snapshots"]
+
+
+def test_g4_chain_delisting_lands(make_graph):
+    """【position.book｜用例｜正｜R-F04-202】
+
+    G4 全链（delisting）：买 100@8 → 退市 → qty/avg_cost/盯市价
+    归零、lots 清空（键删除）、equity=cash=999200.0、adjustments 1。
+    """
+    graph = make_graph(dsl=BUSINESS_DSL)
+    _update(graph, "NEWA.SZ", 100, 8.0)
+    graph.run(2)
+    _corp_action(graph, "NEWA.SZ", {"action": "delisting"})
+    graph.run(2)
+    _release_trigger(graph)
+    graph.run(2)
+    state = graph.body(BODY_ID).state
+    assert state["positions"]["NEWA.SZ"] == {
+        "qty": 0, "avg_cost": 0.0, "last_price": 0.0, "realized": 0.0}
+    assert state["lots"] == {}
+    assert state["cash"] == 999200.0
+    assert state["adjustments"] == 1
+    snaps = _snaps(graph)
+    assert len(snaps) == 2
+    assert snaps[1]["equity"] == 999200.0
+    assert snaps == _replay(_delivered(graph))["snapshots"]
+
+
+def test_g4_unknown_action_via_corp_skipped(make_graph):
+    """【position.book｜用例｜反｜R-F04-202】
+
+    G4 反例（经 corp）：未知动作 "reverse_split" → corp else 分支
+    跳过（processed 0、零 position.adjustment 事件）→ 账本零调整
+    零新快照。
+    """
+    graph = make_graph(dsl=BUSINESS_DSL)
+    _update(graph, "NEWA.SZ", 10, 10.0)
+    graph.run(2)
+    _corp_action(graph, "NEWA.SZ", {"action": "reverse_split"})
+    graph.run(3)
+    corp = graph.body("position.corporate_action")
+    assert corp.state["processed"] == 0
+    assert graph.trace_events(kind="position.adjustment") == []
+    ledger = graph.body(BODY_ID)
+    assert ledger.state["adjustments"] == 0
+    assert len(_snaps(graph)) == 1
+
+
+def test_g4_unknown_action_direct_skipped(make_graph):
+    """【position.book｜用例｜反｜R-F04-202】
+
+    G4 反例（直达 delay 流）：未知动作调整事件直注
+    position.adjustment.delay → 账本 _run else 分支 continue →
+    adjustments 不增、持仓不动、无新快照。
+    """
+    graph = make_graph(dsl=BUSINESS_DSL)
+    _update(graph, "NEWA.SZ", 10, 10.0)
+    graph.run(1)
+    graph.submit(
+        "position.adjustment.delay",
+        "Evt",
+        "position.adjustment",
+        "NEWA.SZ",
+        {"action": "weird", "old_qty": 10, "new_qty": 999,
+         "old_cost": 10.0, "new_cost": 1.0, "cash_delta": 0.0,
+         "as_of": 1.2},
+    )
+    graph.run(1)
+    ledger = graph.body(BODY_ID)
+    assert ledger.state["adjustments"] == 0
+    assert ledger.state["positions"]["NEWA.SZ"] == {
+        "qty": 10, "avg_cost": 10.0, "last_price": 10.0, "realized": 0.0}
+    assert len(_snaps(graph)) == 1
 
 
 def test_cost_method_fifo_variant(make_graph):

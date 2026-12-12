@@ -49,9 +49,19 @@
   - [ ] 9.3 测试质量审＋**公理抽验**（业主禁模糊测试之守门）：审核抽样 ≥20 个新测试（跨引擎/统一体两层）读代码判定——全系统上下文/全功能面/正反合/具体断言/期望溯源；**公理抽验：套件全绿下抽查设计要求 ≥30 条实跑验证符合设计，发现不符→判定测试不正确不完整→退回修测试**；孤立点模糊测试或无溯源许愿断言退回重写
   - [ ] 9.4 闭卷：提交链落账＋提交后复验
 
+- [ ] Task 10: 七缺口闭合（业主裁定 2026-12-11「不合要求当然要完善」：实现补齐；禁立新需求文档、禁改既有规格文本、docs/ 禁侵入）
+  - [ ] 10.1 F-PORT-1（R-F04-153）weights 补等权/市值权/信号强度权三模式（equal 默认＝现行固定 0.2 逐位不变；market_value 按最新收盘价市值占比；signal_strength 按 pool.delta record.score 强度占比）；工厂 mode 参数＋正反合测试
+  - [ ] 10.2 F-POS-5（R-F04-200）margin_calculator 补保证金不足告警事件（available<0 → position.margin.alert 流追加保证金/强平预警事件＋state alerts）；F-POS-6（R-F04-201）account_reconciler 补对账差异即时告警事件流（position.reconcile.alert，差异即发）；正反合测试
+  - [ ] 10.3 F-POS-7（R-F04-202）position.adjustment 落地持仓簿：新流 position.adjustment.delay＋延迟体 position.corporate_action.delay1（破 book→corp→book 环），PositionLedgerBody 订阅并应用（拆股数量变/分红现金增/退市清零，lots 随缩）；正反合测试
+  - [ ] 10.4 F-PERF-5/6（R-F04-210/211）perf.alert/perf.health_report 补订阅者：新流 perf.alert.delay/perf.health_report.delay＋延迟体 perf.monitor.delay1/perf.health.delay1（破监控↔绩效卡环），metrics.performance 订阅两延迟流（设计：旁路告警→绩效卡 RiskMetrics 告警徽章；健康度评分随卡记录）；正反合测试
+  - [ ] 10.5 图级 E1×3：data.market_source params channels ["bar"]→["bar","tick","orderbook"]（market.tick/order.book 得生产者；ctl＝装配控制通道注记结案不动）；E3×7 加消费者：market.bar.dedup→time_aligner、market.bar.filled→bar_validator、data.field.normalized→router、market.bar.adjusted→factor.momentum（主径串联，直通语义下事件逐位不变）、signal.event_driven/signal.mean_reversion→signal.conflict_resolver（多信号源加权投票）、feature.prediction→signal.ranking（横截面评分排序）
+  - [ ] 10.6 A2 断言修订纪律（零删除断言、精确等值保留、锚点变更逐条留痕）；七处 ==94 场景计数保持（test_dual_ma L277/296/371、test_signal_threshold L143/148）
+  - [ ] 10.7 全套件串行复跑（engine/unibody/streams）＋designer/lint 探针留痕；11 卡 5 缺卡面补齐（005/028/031/087/110→115/115）；档案行经 task8/gen-archive.py 再生更新；独立审计（A4 式）＋提交链落账（不推送）
+
 # Task Dependencies
 - Task 3/4/5 依赖 Task 1（基线＋设计要求清单与测试计划）；Task 2 独立可并行
 - Task 6 依赖 Task 1；可与 Task 3-5 并行
 - Task 7 依赖 Task 4/5/6 的 fail/缺项/空壳清单
 - Task 8 依赖 Task 2（量规过审）＋Task 3-7 证据
 - Task 9 依赖全部
+- Task 10 依赖 Task 9（闭卷后按业主裁定执行；行升级证据出自 Task 10 新测试）

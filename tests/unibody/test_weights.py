@@ -10,12 +10,15 @@ r_specific（R-F04-153）：「F-PORT-1 权重分配 WeightAllocator
 §1 真实配置：BUSINESS_DSL 节点 portfolio.weights（type=weights，label=
     权重计算，role=operator，subscribe=["pool.delta","market.bar.clean"]，
     produce=["portfolio.target"]，params={"source":"pool.resident",
-    "weight":0.2}）；工厂 _factory_weights（config/graph.py L2555：
-    weight=_require_float（L926，数值字符串/bool 静默强转，NaN 比较为
-    False 而放行），weight<=0 → ConfigError「权重必须为正: %s」）构造
-    WeightsBody（bodies/business.py L7930：source="pool.resident"、
-    weight=0.2、optimize_period=20、optimize_window=30，state 九键，
-    订阅 pool.delta＋market.bar.clean，产出 portfolio.target）。
+    "weight":0.2,"mode":"equal"}）；工厂 _factory_weights（config/graph.py
+    L2555：weight=_require_float（L926，数值字符串/bool 静默强转，NaN
+    比较为 False 而放行），weight<=0 → ConfigError「权重必须为正: %s」，
+    mode 透传）构造 WeightsBody（bodies/business.py L7930：
+    source="pool.resident"、weight=0.2、mode="equal"、optimize_period=20、
+    optimize_window=30，state 十一键（mode/scores 为 F-PORT-1 三模式
+    新增），订阅 pool.delta＋market.bar.clean，产出 portfolio.target；
+    非法 mode → 体 __init__ ValueError「权重模式必须是
+    equal/market_value/signal_strength: %r」，工厂不预检）。
 
 §2 全系统上下文：引擎投递序（engine/core.py _deliver L265-296）——统一体
     每流每迭代各调一次，批次内按流注册序处理（market.bar.clean idx73
@@ -30,24 +33,29 @@ r_specific（R-F04-153）：「F-PORT-1 权重分配 WeightAllocator
     根收盘 Bar 跑一次 formulas.family_d（LW2004 协方差收缩＋Spinu 风险
     平价：bars 20/40 → runs=2，risk_weights 由 {0.283298, 0.173693,
     0.266086, 0.276923} 更新为 4×0.25），结果只作载荷 advisory 字段
-    risk_weight，不改 0.2/0.0 实发权重。
+    risk_weight，不改 equal 模式 0.2/0.0 实发权重。
 
 §3 功能面：阶段机（Resident 进入→weight、Resident→Leaving/Terminated→
-    0.0、同阶段重复→不重复下单）；价格链 closes→payload.price→
-    record.price→10.0 兜底（<=0 再回退 10.0）；bar 过滤（close<=0/
-    缺失跳过且 bars 不计数）；returns 窗口 optimize_window=30 截断；
-    周期触发 bars%20==0、insufficient_history/非收敛降级保持旧权重；
-    source=pool.candidate 与 weight=0.3 变体；注入合例（新标的停留链→
-    无 bar 时 10.0 兜底价目标；两根新 bar→closes/returns 就位）；配置
-    反例（weight<=0、非数值拒绝）；weight 数值字符串 "0.3"/bool/NaN
-    静默强转记录。
+    0.0、同阶段重复→不重复下单）；三模式（F-PORT-1，mode 参数：equal
+    固定 self.weight；market_value＝自身收盘价/Resident 收盘价合计；
+    signal_strength＝自身 score/Resident score 合计，record.score 由
+    pool.delta 每条累积，两比例模式均 _round(w,6) 且分母<=0 回退
+    self.weight，Leaving/Terminated 清零三模式一致；非法 mode ValueError）；
+    价格链 closes→payload.price→record.price→10.0 兜底（<=0 再回退
+    10.0）；bar 过滤（close<=0/缺失跳过且 bars 不计数）；returns 窗口
+    optimize_window=30 截断；周期触发 bars%20==0、insufficient_history/
+    非收敛降级保持旧权重；source=pool.candidate 与 weight=0.3 变体；
+    注入合例（新标的停留链→无 bar 时 10.0 兜底价目标；两根新 bar→
+    closes/returns 就位）；配置反例（weight<=0、非数值拒绝）；weight
+    数值字符串 "0.3"/bool/NaN 静默强转记录。
 
 第二源纪律：期望值由独立第二源重算——按引擎真实投递序（iteration,
     流注册序, seq）回放交付本体的 market.bar.clean/pool.delta 记录，
-    独立重实现阶段机/价格链/returns 窗口/周期优化触发，数值核共享
-    formulas.family_d，逐字段对照真实 portfolio.target 载荷与 state
-    终值；6 条自然目标载荷与优化权重另以探针校准常数
-    （task4/b06_probe3_out.txt / b06_probe7_out.json，seed=7）断言。
+    独立重实现阶段机/三模式权重/价格链/returns 窗口/周期优化触发，数值
+    核共享 formulas.family_d，逐字段对照真实 portfolio.target 载荷与
+    state 终值；6 条自然目标载荷与三模式目标权重另以探针校准常数
+    （task4/b06_probe3_out.txt / b06_probe7_out.json 与 task10/
+    g1-probe-out.json，seed=7）断言。
 """
 
 import math
@@ -73,6 +81,41 @@ _NATURAL_TARGETS = [
      "risk_weight": 0.173693, "ts": 26.39999999999999, "weight": 0.2},
     {"id": "600000.SH", "phase": "Resident", "price": 88.105347,
      "risk_weight": 0.266086, "ts": 26.39999999999999, "weight": 0.2},
+    {"id": "000001.SZ", "phase": "Leaving", "price": 50.526613,
+     "risk_weight": 0.283298, "ts": 28.79999999999999, "weight": 0.0},
+    {"id": "000858.SZ", "phase": "Leaving", "price": 122.923368,
+     "risk_weight": 0.173693, "ts": 28.79999999999999, "weight": 0.0},
+    {"id": "600000.SH", "phase": "Leaving", "price": 75.529628,
+     "risk_weight": 0.266086, "ts": 28.79999999999999, "weight": 0.0},
+]
+
+# 26 帧自然波三模式校准（task10/g1-probe-out.json，seed=7）：仅权重腿
+# 与 _NATURAL_TARGETS 不同，price/risk_weight/ts/phase/id 逐字段相同。
+# market_value：进入权重＝自身收盘价/当刻 Resident 收盘价合计（同批
+# 顺次进入：82.132899→+94.773134→+88.105347）。
+_NATURAL_TARGETS_MV = [
+    {"id": "000001.SZ", "phase": "Resident", "price": 82.132899,
+     "risk_weight": 0.283298, "ts": 26.39999999999999, "weight": 1.0},
+    {"id": "000858.SZ", "phase": "Resident", "price": 94.773134,
+     "risk_weight": 0.173693, "ts": 26.39999999999999, "weight": 0.535726},
+    {"id": "600000.SH", "phase": "Resident", "price": 88.105347,
+     "risk_weight": 0.266086, "ts": 26.39999999999999, "weight": 0.332459},
+    {"id": "000001.SZ", "phase": "Leaving", "price": 50.526613,
+     "risk_weight": 0.283298, "ts": 28.79999999999999, "weight": 0.0},
+    {"id": "000858.SZ", "phase": "Leaving", "price": 122.923368,
+     "risk_weight": 0.173693, "ts": 28.79999999999999, "weight": 0.0},
+    {"id": "600000.SH", "phase": "Leaving", "price": 75.529628,
+     "risk_weight": 0.266086, "ts": 28.79999999999999, "weight": 0.0},
+]
+# signal_strength：进入权重＝自身 score/当刻 Resident score 合计
+# （pool.delta record.score，探针校准）。
+_NATURAL_TARGETS_SS = [
+    {"id": "000001.SZ", "phase": "Resident", "price": 82.132899,
+     "risk_weight": 0.283298, "ts": 26.39999999999999, "weight": 1.0},
+    {"id": "000858.SZ", "phase": "Resident", "price": 94.773134,
+     "risk_weight": 0.173693, "ts": 26.39999999999999, "weight": 0.929825},
+    {"id": "600000.SH", "phase": "Resident", "price": 88.105347,
+     "risk_weight": 0.266086, "ts": 26.39999999999999, "weight": 0.344828},
     {"id": "000001.SZ", "phase": "Leaving", "price": 50.526613,
      "risk_weight": 0.283298, "ts": 28.79999999999999, "weight": 0.0},
     {"id": "000858.SZ", "phase": "Leaving", "price": 122.923368,
@@ -164,11 +207,12 @@ def _replay_optimize(returns, risk_weights, optimize):
     return risk_weights, optimize
 
 
-def _replay(records, source="pool.resident", weight=0.2,
+def _replay(records, source="pool.resident", weight=0.2, mode="equal",
             optimize_period=20, optimize_window=30):
-    """第二源独立重放：按投递序重实现 WeightsBody 语义（L8004-8093）。"""
+    """第二源独立重放：按投递序重实现 WeightsBody 语义（含三模式，
+    bodies/business.py L8019-8135）。"""
     closes, prev, returns = {}, {}, {}
-    phases, risk_weights = {}, {}
+    phases, risk_weights, scores = {}, {}, {}
     optimize = {"runs": 0, "last_status": "", "iterations": 0}
     targets, last = [], {}
     bars = 0
@@ -205,10 +249,33 @@ def _replay(records, source="pool.resident", weight=0.2,
         inner = payload.get("record") or {}
         phase = str(inner.get("phase") or "")
         entity_id = str(payload.get("id") or envelope.get("subject"))
+        if mode == "signal_strength":
+            # 源过滤后、阶段闸门前累积最新 score（与体实现同位）
+            try:
+                scores[entity_id] = float(inner.get("score", 0) or 0)
+            except (TypeError, ValueError):
+                scores[entity_id] = 0.0
         previous = str(phases.get(entity_id) or "")
         phases[entity_id] = phase
         if phase == "Resident" and previous != "Resident":
-            target_weight = weight
+            if mode == "market_value":
+                total = sum(
+                    float(closes.get(symbol) or 0.0)
+                    for symbol, current in phases.items()
+                    if current == "Resident"
+                )
+                target_weight = weight if total <= 0.0 else _r(
+                    float(closes.get(entity_id) or 0.0) / total)
+            elif mode == "signal_strength":
+                total = sum(
+                    float(scores.get(symbol) or 0.0)
+                    for symbol, current in phases.items()
+                    if current == "Resident"
+                )
+                target_weight = weight if total <= 0.0 else _r(
+                    float(scores.get(entity_id) or 0.0) / total)
+            else:
+                target_weight = weight
         elif phase in ("Leaving", "Terminated") and previous == "Resident":
             target_weight = 0.0
         else:
@@ -234,6 +301,7 @@ def _replay(records, source="pool.resident", weight=0.2,
         "targets": targets,
         "last": last,
         "phases": phases,
+        "scores": scores,
         "closes": closes,
         "prev": prev,
         "returns": returns,
@@ -262,13 +330,15 @@ def test_wiring(make_graph):
     assert node["role"] == "operator"
     assert node["subscribe"] == ["pool.delta", "market.bar.clean"]
     assert node["produce"] == ["portfolio.target"]
-    assert node["params"] == {"source": "pool.resident", "weight": 0.2}
+    assert node["params"] == {
+        "source": "pool.resident", "weight": 0.2, "mode": "equal"}
 
     graph = make_graph()
     body = graph.body(BODY_ID)
     assert body.id == BODY_ID
     assert body.source == "pool.resident"
     assert body.weight == 0.2
+    assert body.mode == "equal"
     assert body.optimize_period == 20
     assert body.optimize_window == 30
     assert body.subscribe == ["pool.delta", "market.bar.clean"]
@@ -276,8 +346,10 @@ def test_wiring(make_graph):
     assert body.out_kinds == ["portfolio.target"]
     assert body.state == {
         "targets": 0,
+        "mode": "equal",
         "last": {},
         "phases": {},
+        "scores": {},
         "closes": {},
         "prev": {},
         "returns": {},
@@ -698,3 +770,191 @@ def test_determinism_replay(make_graph):
     graph = make_graph()
     graph.run(26)
     assert replay_digest(make_graph, BUSINESS_DSL, 26) == graph.digest()
+
+
+# ---- 九、三模式（F-PORT-1）----
+
+def test_mode_market_value_natural(make_graph):
+    """【portfolio.weights｜用例｜正｜R-F04-153】
+
+    market_value 模式自然波：26 帧 3 条进入权重＝自身收盘价/当刻
+    Resident 收盘价合计（同批顺次进入：1.0、0.535726、0.332459，
+    探针校准 g1-probe-out.json），3 条清零 0.0 三模式一致；
+    price/risk_weight/ts/id/phase 与 equal 波逐字段相同（仅权重腿
+    变化）；与第二源回放（mode=market_value）逐字段一致。
+    """
+    dsl = dsl_variant(BODY_ID, params={"mode": "market_value"})
+    graph = make_graph(dsl=dsl)
+    graph.run(26)
+    records = _delivered(graph)
+    replay = _replay(records, mode="market_value")
+    actual = _actual_targets(graph)
+
+    assert actual == replay["targets"] == _NATURAL_TARGETS_MV
+    assert [item["weight"] for item in actual] == [
+        1.0, 0.535726, 0.332459, 0.0, 0.0, 0.0]
+    for got, baseline in zip(actual, _NATURAL_TARGETS):
+        assert got["price"] == baseline["price"]
+        assert got["risk_weight"] == baseline["risk_weight"]
+        assert got["ts"] == baseline["ts"]
+        assert got["id"] == baseline["id"]
+        assert got["phase"] == baseline["phase"]
+
+
+def test_mode_market_value_denominator_zero_fallback(make_graph):
+    """【portfolio.weights｜用例｜反｜R-F04-153】
+
+    market_value 分母<=0 回退：注入 999999.SZ 停留链（帧 1/2/3 处理，
+    尚无任何收盘 Bar，closes 空）→ Resident 收盘价合计 0 → 回退
+    self.weight=0.2；载荷与 equal 模式注入例逐字段一致
+    （weight 0.2、price 10.0 兜底、ts 2.4）。
+    """
+    dsl = dsl_variant(BODY_ID, params={"mode": "market_value"})
+    graph = make_graph(dsl=dsl)
+    _cmd(graph, "999999.SZ", "submit", score=5)
+    graph.run(1)
+    _cmd(graph, "999999.SZ", "admit")
+    graph.run(1)
+    _cmd(graph, "999999.SZ", "reside")
+    graph.run(3)
+
+    assert _actual_targets(graph) == [{
+        "id": "999999.SZ", "weight": 0.2, "price": 10.0,
+        "phase": "Resident", "risk_weight": 0.0, "ts": 2.4,
+    }]
+
+
+def test_mode_market_value_two_symbols(make_graph):
+    """【portfolio.weights｜用例｜正｜R-F04-153】
+
+    market_value 精确占比：注入两根 bar（AAA.SZ 30.0 / BBB.SZ 10.0）
+    与两条停留链，进入权重 1.0（30/30）与 0.25（10/40）精确成立，
+    price 就位 30.0/10.0（探针校准 g1-probe-out.json）；与第二源
+    回放（mode=market_value）逐字段一致。
+    """
+    dsl = dsl_variant(BODY_ID, params={"mode": "market_value"})
+    graph = make_graph(dsl=dsl)
+    graph.submit("market.bar.clean", "Evt", "market.bar.clean", "AAA.SZ",
+                 {"id": "AAA.SZ", "close": 30.0})
+    graph.run(1)
+    graph.submit("market.bar.clean", "Evt", "market.bar.clean", "BBB.SZ",
+                 {"id": "BBB.SZ", "close": 10.0})
+    graph.run(1)
+    _cmd(graph, "AAA.SZ", "submit", score=1)
+    graph.run(1)
+    _cmd(graph, "AAA.SZ", "admit")
+    graph.run(1)
+    _cmd(graph, "AAA.SZ", "reside")
+    graph.run(3)
+    _cmd(graph, "BBB.SZ", "submit", score=1)
+    graph.run(1)
+    _cmd(graph, "BBB.SZ", "admit")
+    graph.run(1)
+    _cmd(graph, "BBB.SZ", "reside")
+    graph.run(3)
+
+    actual = _actual_targets(graph)
+    assert actual == [
+        {"id": "AAA.SZ", "weight": 1.0, "price": 30.0,
+         "phase": "Resident", "risk_weight": 0.0, "ts": 6.0},
+        {"id": "BBB.SZ", "weight": 0.25, "price": 10.0,
+         "phase": "Resident", "risk_weight": 0.0,
+         "ts": 10.799999999999999},
+    ]
+    assert actual == _replay(
+        _delivered(graph), mode="market_value")["targets"]
+
+
+def test_mode_signal_strength_natural(make_graph):
+    """【portfolio.weights｜用例｜正｜R-F04-153】
+
+    signal_strength 模式自然波：26 帧 3 条进入权重＝自身 score/当刻
+    Resident score 合计（pool.delta record.score 每条累积，1.0、
+    0.929825、0.344828，探针校准 g1-probe-out.json），清零 0.0 不变；
+    与第二源回放（mode=signal_strength）逐字段一致；state scores
+    与回放 scores 一致。
+    """
+    dsl = dsl_variant(BODY_ID, params={"mode": "signal_strength"})
+    graph = make_graph(dsl=dsl)
+    graph.run(26)
+    records = _delivered(graph)
+    replay = _replay(records, mode="signal_strength")
+    actual = _actual_targets(graph)
+
+    assert actual == replay["targets"] == _NATURAL_TARGETS_SS
+    assert [item["weight"] for item in actual] == [
+        1.0, 0.929825, 0.344828, 0.0, 0.0, 0.0]
+    state = graph.body(BODY_ID).state
+    assert state["scores"] == replay["scores"]
+
+
+def test_mode_signal_strength_two_symbols(make_graph):
+    """【portfolio.weights｜用例｜正｜R-F04-153】
+
+    signal_strength 精确占比：注入两条停留链（SSA.SZ score 5 /
+    SSB.SZ score 15，record.score 由 pool 证实全链携带），进入权重
+    1.0（5/5）与 0.75（15/20）精确成立（探针校准）；无 bar → 价格
+    10.0 兜底；与第二源回放（mode=signal_strength）逐字段一致。
+    """
+    dsl = dsl_variant(BODY_ID, params={"mode": "signal_strength"})
+    graph = make_graph(dsl=dsl)
+    _cmd(graph, "SSA.SZ", "submit", score=5)
+    graph.run(1)
+    _cmd(graph, "SSA.SZ", "admit")
+    graph.run(1)
+    _cmd(graph, "SSA.SZ", "reside")
+    graph.run(3)
+    _cmd(graph, "SSB.SZ", "submit", score=15)
+    graph.run(1)
+    _cmd(graph, "SSB.SZ", "admit")
+    graph.run(1)
+    _cmd(graph, "SSB.SZ", "reside")
+    graph.run(3)
+
+    actual = _actual_targets(graph)
+    assert actual == [
+        {"id": "SSA.SZ", "weight": 1.0, "price": 10.0,
+         "phase": "Resident", "risk_weight": 0.0, "ts": 2.4},
+        {"id": "SSB.SZ", "weight": 0.75, "price": 10.0,
+         "phase": "Resident", "risk_weight": 0.0, "ts": 8.4},
+    ]
+    assert actual == _replay(
+        _delivered(graph), mode="signal_strength")["targets"]
+
+
+def test_mode_signal_strength_score_zero_fallback(make_graph):
+    """【portfolio.weights｜用例｜反｜R-F04-153】
+
+    signal_strength score 全 0 回退：注入 ZZZ.SZ 停留链带 score=0
+    （record.score=0）→ Resident score 合计 0 → 回退 self.weight=0.2；
+    价格 10.0 兜底、ts 2.4。
+    """
+    dsl = dsl_variant(BODY_ID, params={"mode": "signal_strength"})
+    graph = make_graph(dsl=dsl)
+    _cmd(graph, "ZZZ.SZ", "submit", score=0)
+    graph.run(1)
+    _cmd(graph, "ZZZ.SZ", "admit")
+    graph.run(1)
+    _cmd(graph, "ZZZ.SZ", "reside")
+    graph.run(3)
+
+    assert _actual_targets(graph) == [{
+        "id": "ZZZ.SZ", "weight": 0.2, "price": 10.0,
+        "phase": "Resident", "risk_weight": 0.0, "ts": 2.4,
+    }]
+
+
+def test_mode_invalid_value_error(make_graph):
+    """【portfolio.weights｜配置反例｜反｜R-F04-153】
+
+    非法 mode（真实工厂路径：工厂透传、体 __init__ 校验）→ ValueError
+    「权重模式必须是 equal/market_value/signal_strength: 'moo'」
+    （bodies/business.py L7954-7956）。
+    """
+    dsl = dsl_variant(BODY_ID, params={"mode": "moo"})
+    with pytest.raises(
+        ValueError,
+        match=re.escape(
+            "权重模式必须是 equal/market_value/signal_strength: 'moo'"),
+    ):
+        make_graph(dsl=dsl)

@@ -6,32 +6,36 @@ r_specific（task1/test-plan/type-coverage-map.json；docs/design-spec.md 唯一
   加分=clamp(net_return×100,−20,+20)、评分=clamp(100−罚分+加分,0,100)
   四舍五入 2 位、70/40 分界 healthy/warning/critical；非 runtime/fault
   HealthLedger——彼为组件故障健康账本，域互斥，bodies/business.py
-  L7591-7596 注释）。
+  L7635-7636 注释）。
 - §7 泛化池：GR-DOMAIN-metrics（14 R：R-F01-255、R-F02-170/266/271/
   273/274、R-F04-131/207、R-F06-007/022/196/263、R-F07-112、
   R-F08-044）。
 
 §1 真实配置：BUSINESS_DSL 节点 perf.health（config/business_graph.py
-    L1712-1720：operator、subscribe [metrics.report]、produce
+    L1769-1777：operator、subscribe [metrics.report]、produce
     [perf.health_report]、params {}）经 TYPE_FACTORIES 实例化
-    StrategyHealthMonitorBody（bodies/business.py L7590-7673；工厂
+    StrategyHealthMonitorBody（bodies/business.py L7630-7713；工厂
     config/graph.py L2403-2411：无参数无校验——拒绝面不存在，仅正确
     装配）。
-§2 全系统上下文：full_graph（95 体，seed=7，真实 Engine/Bus/Trace/
+§2 全系统上下文：full_graph（98 体，seed=7，真实 Engine/Bus/Trace/
     StateStore/Clock）40 帧自然流：绩效体 11 报告（10 processed＋1
     queued）→ 5 消费者共享；自然健康度全 healthy（评分 99.64-100）。
 §3 功能面：DSL 实例与 7 键初态、40 帧自然流 10 份健康报告全量第二源
     （状态＝内联镜像＝探针独立标定；载荷 10 件逐位）、注入评分公式
     全分档（罚分 60 封顶、加分 ±20 钳制、评分 0/100 钳制、70/40 分界
     等值边界、dd_penalty/return_bonus 4dp、net_return/max_drawdown
-    原样透传）、history 封顶 20（末 20 条留痕）、stats() 口径（6 键）、
+    原样透传）、history 封顶 20（末 20 条留痕）、stats() 口径（6 键）、G6 破环
+    接线与复排落地（perf.health_report→perf.health.delay1→
+    perf.health_report.delay→metrics.performance 健康度随卡记录）、
     确定性复跑。
 
 第二源纪律：期望值由本文件内联重实现（StrategyHealthMonitorBody._run
     镜像）独立复算；镜像喂入取自 trace 的 10 件 processed
     metrics.report 载荷（被测输入流的忠实提取，非实现内值）；探针 2
     （task4/b11_probe2.py；输出 b11-probe2-out.txt L74-84 十记录逐位
-    ＋L121 状态逐位）独立标定双方吻合；绝不 import 被测实现求期望。
+    ＋L121 状态逐位）＋任务 10 探针（g5g6_probe.py，输出
+    g5g6-probe-out.json natural40.health_report_trace=19 复排时序
+    逐位）独立标定双方吻合；绝不 import 被测实现求期望。
 """
 
 import pytest
@@ -105,7 +109,7 @@ def _r(value, digits=6):
 
 def _mirror_health(reports):
     """第二源：逐位镜像 StrategyHealthMonitorBody._run
-    （bodies/business.py L7617-7662）。reports: [(payload, ts)] 输入序。"""
+    （bodies/business.py L7657-7703）。reports: [(payload, ts)] 输入序。"""
     state = {"score": 100.0, "level": "healthy", "history": [],
              "reports": 0, "events": 0, "passed": 0}
     out = []
@@ -150,9 +154,22 @@ def _processed_reports(graph):
     ]
 
 
+def _health_emitted_payloads(graph):
+    """被测输出流忠实提取：健康体原发 perf.health_report（生产者＝本体
+    且 stream=perf.health_report；剔除 G6 复排件 stream=
+    perf.health_report.delay——复排新事件 id 同 kind 同载荷同生产者）。"""
+    return [
+        dict(record["envelope"]["payload"])
+        for record in graph.events_of_body(BODY_ID, "perf.health_report")
+        if record["stream"] == "perf.health_report"
+    ]
+
+
 def test_dsl_instance_and_wiring(full_graph):
     """【strategy_health_monitor｜用例｜合｜R-F04-211】DSL 实例与装配
-    （工厂无参数无校验——拒绝面不存在）；7 键初态与 stats() 6 键口径。"""
+    （工厂无参数无校验——拒绝面不存在）；7 键初态与 stats() 6 键口径；G6 破环接线（perf.health_report
+    唯一消费者 perf.health.delay1，复排流回环
+    metrics.performance）。"""
     node = _node()
     assert node == {
         "id": "perf.health",
@@ -194,12 +211,46 @@ def test_dsl_instance_and_wiring(full_graph):
         "semantics": "Snapshot",
         "capacity": 32,
     }
+    # G6 破环接线（任务 10）：perf.health_report 唯一消费者为延迟体；
+    # 复排流回环 performance
+    assert full_graph.engine.subscription_table["perf.health_report"] == [
+        "perf.health.delay1"
+    ]
+    assert full_graph.engine.subscription_table["perf.health_report.delay"] == [
+        "metrics.performance"
+    ]
+    delay_node = next(
+        node for node in BUSINESS_DSL["bodies"]
+        if node.get("id") == "perf.health.delay1"
+    )
+    assert delay_node == {
+        "id": "perf.health.delay1",
+        "type": "delay",
+        "label": "环延迟",
+        "subscribe": ["perf.health_report"],
+        "produce": ["perf.health_report.delay"],
+        "params": {"frames": 1},
+    }
+    delay_decl = next(
+        item for item in BUSINESS_DSL["streams"]
+        if item["name"] == "perf.health_report.delay"
+    )
+    assert delay_decl == {
+        "name": "perf.health_report.delay",
+        "schema": ["perf.health_report"],
+        "key": "subject",
+        "order": "FIFO",
+        "buffer": "Bounded",
+        "semantics": "Snapshot",
+        "capacity": 32,
+    }
 
 
 def test_natural_flow_scores_full_audit(full_graph):
     """【strategy_health_monitor｜用例｜合｜R-F04-211】40 帧自然流 10 份
     健康报告：状态＝内联镜像＝探针独立标定逐位（评分全 healthy
-    99.64-100）；载荷 10 件逐位；history 10 分全量。"""
+    99.64-100）；载荷 10 件逐位；history 10 分全量；G6 链 trace 19 条（10 原发
+    ＋9 复排）、健康度落地 8 条（99.68 healthy）。"""
     full_graph.run(40)
     body = full_graph.body(BODY_ID)
     reports = _processed_reports(full_graph)
@@ -225,26 +276,54 @@ def test_natural_flow_scores_full_audit(full_graph):
         "events": 10,
         "passed": 10,
     }
-    payloads = full_graph.payloads("perf.health_report")
+    payloads = _health_emitted_payloads(full_graph)
     assert payloads == mirror_out
     assert payloads == PROBE_NATURAL_RECORDS  # 探针十记录逐位
     assert full_graph.pushed("perf.health_report") == 10
-    # 零订阅者：每帧 next_batch 排空全部流（engine/core.py L153；
-    # engine/bus.py L140-146 逐流 drain）——已出队但从未投递：depth 0
-    # 且 trace 十件停留 queued（与探针 status=queued 一致），无背压
+    # G6 破环后 perf.health_report 有消费者（perf.health.delay1）：
+    # 原发 10 件全数投递延迟体（processed），无滞留无背压
     stats = full_graph.stream_stats("perf.health_report")
     assert stats["depth"] == 0
     assert stats["backpressure"] == 0
+    # kind 全量 trace 19 条（任务 10 探针 health_report_trace=19）＝
+    # 健康体原发 10 ＋延迟体复排 9（新事件 id 同载荷同生产者，stream=
+    # perf.health_report.delay）
     records = full_graph.trace_events("perf.health_report")
-    assert len(records) == 10
-    assert all(r["status"] == "queued" for r in records)
-    assert all(r["bodies"] == [] for r in records)
+    assert len(records) == 19
+    emitted = [r for r in records if r["stream"] == "perf.health_report"]
+    assert len(emitted) == 10
+    assert all(r["status"] == "processed" for r in emitted)
+    assert all(r["bodies"] == ["perf.health.delay1"] for r in emitted)
+    # G6 复排件：8 件落回 performance（止于 hr8）、hr9 f41 途中
+    # queued、hr10 滞留延迟缓冲（未复排）
+    rere = [
+        r for r in records if r["stream"] == "perf.health_report.delay"
+    ]
+    assert len(rere) == 9
+    landed = [r for r in rere if r["status"] == "processed"]
+    assert len(landed) == 8
+    assert all(r["bodies"] == ["metrics.performance"] for r in landed)
+    in_flight = [r for r in rere if r["status"] == "queued"]
+    assert len(in_flight) == 1
+    assert in_flight[0]["bodies"] == []
+    # 落地序列＝performance.health_history 的 8 条（跨体交叉验证；
+    # 探针 natural40.chain 逐位）
+    assert [r["envelope"]["payload"]["score"] for r in landed] == [
+        100.0, 99.64, 99.71, 99.64, 99.73, 99.68, 99.73, 99.68,
+    ]
+    perf_body = full_graph.body("metrics.performance")
+    assert perf_body.state["health_score"] == 99.68
+    assert perf_body.state["health_level"] == "healthy"
+    assert [entry["score"] for entry in perf_body.state["health_history"]] == [
+        100.0, 99.64, 99.71, 99.64, 99.73, 99.68, 99.73, 99.68,
+    ]
 
 
 def test_injected_score_formula_all_levels(full_graph):
     """【strategy_health_monitor｜用例｜正｜R-F04-211】注入评分公式全分档：
     罚分 60 封顶（|mdd|×400）、加分 ±20 钳制、评分 100 钳制、70/40 分界
-    等值边界（critical→warning→healthy）；4dp 舍入与原样透传。"""
+    等值边界（critical→warning→healthy）；4dp 舍入与原样透传；G6 复排落地跨体交叉验证（hr1/hr2 经延迟
+    环落回 performance）。"""
     full_graph.run(8)
     body = full_graph.body(BODY_ID)
 
@@ -295,7 +374,7 @@ def test_injected_score_formula_all_levels(full_graph):
     ]
     mirror_state, mirror_out = _mirror_health(reports)
     assert body.state == mirror_state
-    assert full_graph.payloads("perf.health_report") == mirror_out
+    assert _health_emitted_payloads(full_graph) == mirror_out
     # 分档载荷抽查：4dp 舍入与原样透传
     assert mirror_out[0] == {
         "score": 20.0, "level": "critical", "dd_penalty": 60.0,
@@ -309,6 +388,15 @@ def test_injected_score_formula_all_levels(full_graph):
     }
     assert body.state["reports"] == 5
     assert body.stats()["history"] == [20.0, 65.0, 70.0, 40.0, 100.0]
+    # G6 复排落地跨体交叉验证（任务 10）：hr1/hr2 经延迟环落回
+    # performance——健康度随卡记录（hr3 f14 越窗未及）
+    perf_body = full_graph.body("metrics.performance")
+    assert perf_body.state["health_history"] == [
+        {"score": 20.0, "level": "critical", "as_of": 9.6},
+        {"score": 65.0, "level": "warning", "as_of": 10.8},
+    ]
+    assert perf_body.state["health_score"] == 65.0
+    assert perf_body.state["health_level"] == "warning"
 
 
 def test_history_cap_20(full_graph):

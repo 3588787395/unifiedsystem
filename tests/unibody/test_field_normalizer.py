@@ -51,8 +51,8 @@ def _normalized(graph):
 def test_dsl_instance_and_wiring(full_graph):
     """【field_normalizer｜DSL 实例与装配｜合｜R-F04-125/R-F10-010】
 
-    真实配置实例：suffix 规则空映射表；初始状态零计数；产出流无
-    订阅者（E3 悬空）；market.bar 两订阅者在列。
+    真实配置实例：suffix 规则空映射表；初始状态零计数；产出流下游
+    data.snapshotter（G8 观测回退接线）；market.bar 两订阅者在列。
     """
     node = _node()
     assert node["type"] == "field_normalizer"
@@ -75,7 +75,8 @@ def test_dsl_instance_and_wiring(full_graph):
         "unit_map": 0, "symbols_mapped": 0, "currency_mapped": 0,
         "units_scaled": 0, "passed": 0,
     }
-    assert graph.engine.subscription_table["data.field.normalized"] == []  # 悬空
+    assert graph.engine.subscription_table["data.field.normalized"] == [
+        "data.snapshotter"]
     assert set(graph.engine.subscription_table["market.bar"]) == {
         "data.bar_router", "clean.field_normalizer"}
 

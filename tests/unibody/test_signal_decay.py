@@ -11,8 +11,8 @@ r_specific：R-F04-151（F-SIG-9 信号衰减：信号+持有时间 → 衰减�
     produce signal.decayed）。
 §2 全系统上下文：真实 95 体图全量运行；signal.smoothed 唯一上游
     signal.smoother；signal.decayed 唯一下游 portfolio.strategy_allocator。
-§3 功能面：DSL 实例与初态、40 帧自然流第二源复算（13 事件/
-    ages 残留三标的）、注入逐事件衰减/退出阈值（age 33 放行→34
+§3 功能面：DSL 实例与初态、40 帧自然流第二源复算（44 事件/
+    ages 残留四标的）、注入逐事件衰减/退出阈值（age 33 放行→34
     exit，批内 age 即时累计）、注入 side 翻转 age 归零、注入 hold
     透传（任意字符串 side 均跟踪）、half_life=1/min=0.5 参数化
     变体、工厂非数值前置校验、类门限校验（半衰期非正/失效阈值
@@ -130,16 +130,17 @@ def test_natural_flow_second_source_40f(make_graph):
     actual = [r["envelope"]["payload"]
               for r in graph.events_of_body(BODY_ID, "signal.decayed")]
     assert outs == actual
-    assert len(actual) == 13
+    assert len(actual) == 44
     assert body.state["ages"] == state["ages"] == {
-        "000858.SZ": {"side": "sell", "since": 27.59999999999999},
+        "000001.SZ": {"side": "buy", "since": 7.200000000000003},
         "600519.SH": {"side": "buy", "since": 25.199999999999992},
+        "000858.SZ": {"side": "sell", "since": 27.59999999999999},
         "600000.SH": {"side": "sell", "since": 27.59999999999999}}
-    assert body.stats() == {"half_life": 10.0, "min_strength": 0.1, "tracked": 3,
-                            "events": 13, "passed": 8}
-    assert graph.pushed("signal.decayed") == 13
-    assert actual[0] == {"id": "000858.SZ", "side": "buy", "strength": 1.0,
-                         "age": 0.0, "half_life": 10.0, "as_of": 20.4}
+    assert body.stats() == {"half_life": 10.0, "min_strength": 0.1, "tracked": 4,
+                            "events": 44, "passed": 24}
+    assert graph.pushed("signal.decayed") == 44
+    assert actual[0] == {"id": "000001.SZ", "side": "buy", "strength": 1.0,
+                         "age": 0.0, "half_life": 10.0, "as_of": 7.2}
 
 
 def test_injection_decay_age_and_exit_threshold(make_graph):
@@ -188,8 +189,9 @@ def test_injection_decay_age_and_exit_threshold(make_graph):
 def test_injection_hold_passthrough(make_graph):
     """【signal.decay｜用例｜正｜R-F04-151】注入 hold：任意字符串 side 原样透传跟踪。
 
-    帧 14 注入 H1 side=hold：age 0、strength 1.0 → side 原样输出
-    hold（非 exit 分支）；ages 记 hold/since。
+    帧 14 注入 H1 side=hold：与同帧自然批（000001.SZ 重述＋
+    600519.SH 新标的）合批处理；H1 age 0、strength 1.0 → side
+    原样输出 hold（非 exit 分支）；ages 记 hold/since。
     """
     graph = make_graph()
     graph.run(13)
@@ -199,17 +201,28 @@ def test_injection_hold_passthrough(make_graph):
     body = graph.body(BODY_ID)
     outs = [r["envelope"]["payload"]
             for r in graph.events_of_body(BODY_ID, "signal.decayed")]
-    assert outs == [{"id": "H1", "side": "hold", "strength": 1.0, "age": 0.0,
-                     "half_life": 10.0, "as_of": 15.6}]
-    assert body.state["ages"] == {"H1": {"side": "hold", "since": 15.6}}
-    assert body.state["events"] == 1 and body.state["passed"] == 1
+    assert outs == [
+        {"id": "000001.SZ", "side": "buy", "strength": 1.0, "age": 0.0,
+         "half_life": 10.0, "as_of": 7.2},
+        {"id": "000001.SZ", "side": "buy", "strength": 0.846745, "age": 2.4,
+         "half_life": 10.0, "as_of": 9.6},
+        {"id": "600519.SH", "side": "sell", "strength": 1.0, "age": 0.0,
+         "half_life": 10.0, "as_of": 9.6},
+        {"id": "H1", "side": "hold", "strength": 1.0, "age": 0.0,
+         "half_life": 10.0, "as_of": 15.6},
+    ]
+    assert body.state["ages"] == {
+        "000001.SZ": {"side": "buy", "since": 7.2},
+        "600519.SH": {"side": "sell", "since": 9.6},
+        "H1": {"side": "hold", "since": 15.6}}
+    assert body.state["events"] == 4 and body.state["passed"] == 2
 
 
 def test_variant_half1_min05_40f(make_graph):
     """【signal.decay｜用例｜合｜R-F04-151】变体 half_life=1/min=0.5 全图重算一致＋锚点。
 
-    变体仅改本节点 DSL；快衰减高阈值下 13 事件第二源逐位一致；
-    首末事件探针锚点（首 strength 1.0；末 age 8.4 → 0.00296 exit）。
+    变体仅改本节点 DSL；快衰减高阈值下 44 事件第二源逐位一致；
+    首末事件探针锚点（首 strength 1.0；末 age 15.6 → 2e-05 exit）。
     """
     graph = make_graph(dsl=dsl_variant(BODY_ID, {"half_life": 1.0, "min_strength": 0.5}))
     graph.run(40)
@@ -218,14 +231,14 @@ def test_variant_half1_min05_40f(make_graph):
     actual = [r["envelope"]["payload"]
               for r in graph.events_of_body(BODY_ID, "signal.decayed")]
     assert outs == actual
-    assert len(actual) == 13
+    assert len(actual) == 44
     assert body.state["ages"] == state["ages"]
-    assert body.stats() == {"half_life": 1.0, "min_strength": 0.5, "tracked": 3,
-                            "events": 13, "passed": 8}
-    assert actual[0] == {"id": "000858.SZ", "side": "buy", "strength": 1.0,
-                         "age": 0.0, "half_life": 1.0, "as_of": 20.4}
-    assert actual[-1] == {"id": "000858.SZ", "side": "exit", "strength": 0.00296,
-                          "age": 8.4, "half_life": 1.0, "as_of": 36.0}
+    assert body.stats() == {"half_life": 1.0, "min_strength": 0.5, "tracked": 4,
+                            "events": 44, "passed": 24}
+    assert actual[0] == {"id": "000001.SZ", "side": "buy", "strength": 1.0,
+                         "age": 0.0, "half_life": 1.0, "as_of": 7.2}
+    assert actual[-1] == {"id": "600519.SH", "side": "exit", "strength": 2e-05,
+                          "age": 15.6, "half_life": 1.0, "as_of": 40.8}
 
 
 # ---- 工厂校验（反/静默） ----

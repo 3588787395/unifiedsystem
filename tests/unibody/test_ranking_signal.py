@@ -6,23 +6,27 @@ r_specific：R-F04-144（F-SIG-2 排序信号：横截面因子 → SignalEvent�
 部分排序/列式标签，平手取均值——排名条）。
 
 §1 真实配置：BUSINESS_DSL 实例节点 signal.ranking（params
-    {top_n 1, bottom_n 1}，subscribe factor.composite，
-    produce signal.ranking）。
-§2 全系统上下文：真实 95 体图全量运行，链路
-    factor.combiner → factor.composite（2 消费者）
-    → signal.ranking → signal.ranking（3 消费者：smoother/
-    conflict_resolver/view.dynamic_graph）。
+    {top_n 1, bottom_n 1}，subscribe factor.composite＋feature.
+    prediction（任务 10 G8 步 6 接入），produce signal.ranking）。
+§2 全系统上下文：真实 98 体图全量运行，链路
+    factor.combiner → factor.composite（2 消费者：feature.ml_
+    inference/signal.ranking）→ signal.ranking（3 消费者：
+    smoother/conflict_resolver/view.dynamic_graph）；
+    feature.ml_inference → feature.prediction（1 消费者：
+    signal.ranking）→ signal.ranking。
 §3 功能面：DSL 实例与初态、40 帧自然流全量第二源复算（探针标定
-    22 事件/11 批）、净空帧注入平手并列（cross_rank 均值）、
-    cross_rank 槽函数对照独立预言机、top_n/bottom_n 参数化变体、
-    横截面不足整批跳过、工厂 N 校验（0/负/浮点/字符串/bool）、
-    显式 None 回退缺省、确定性复跑等价。
+    62 事件/31 批——引擎按流逐批投递，composite 批先于 prediction
+    批）、净空帧注入平手并列（cross_rank 均值）、cross_rank 槽函
+    数对照独立预言机、top_n/bottom_n 参数化变体、横截面不足整批
+    跳过、工厂 N 校验（0/负/浮点/字符串/bool）、显式 None 回退缺
+    省、确定性复跑等价。
 
 第二源纪律：期望值由本文件内联重实现（_cross_rank 升序 0 基平手
 均值排名；投递批由 trace 记录重建——投递帧不规则，禁算术推算），
-从 factor.composite 记录（bodies 含 signal.ranking）独立复算，
-绝不调用 formulas.family_c 求期望（仅在槽函数对照测试中直测
-family_c.cross_rank 本身）。
+从 factor.composite＋feature.prediction 记录（bodies 含 signal.
+ranking）独立复算，批＝（投递帧×流）：引擎按流逐批投递同一帧内
+composite 批先于 prediction 批，绝不调用 formulas.family_c 求期
+望（仅在槽函数对照测试中直测 family_c.cross_rank 本身）。
 """
 import copy
 
@@ -50,23 +54,27 @@ def _node(node_id=BODY_ID, dsl=None):
     raise AssertionError("默认图缺少 %s 节点" % node_id)
 
 
-def _batches(graph, stream, consumer, kind=None):
-    """按投递帧重建 consumer 真实处理的批（trace 记录 bodies 含 consumer）。
+def _batches(graph, streams, consumer):
+    """按（投递帧×流）重建 consumer 真实处理的批（trace 记录 bodies 含 consumer）。
 
     trace record_event 原地更新：iteration＝最近一次（投递）帧，
-    bodies 去重追加全部消费者；同帧批内按 seq 排序即入队顺序。
+    bodies 去重追加全部消费者；引擎按流逐批投递——同一帧内
+    factor.composite 批先于 feature.prediction 批（订阅序），
+    同批内按 seq 排序即入队顺序。
     """
+    streams = tuple(streams)
     groups = {}
     for record in graph.trace_events():
-        if record.get("stream") != stream:
-            continue
-        if kind is not None and record.get("kind") != kind:
+        if record.get("stream") not in streams:
             continue
         if consumer not in (record.get("bodies") or []):
             continue
-        groups.setdefault(int(record.get("iteration") or 0), []).append(record)
-    return [(frame, sorted(groups[frame], key=lambda r: int(r.get("seq") or 0)))
-            for frame in sorted(groups)]
+        frame = int(record.get("iteration") or 0)
+        groups.setdefault((frame, record["stream"]), []).append(record)
+    order = {stream: index for index, stream in enumerate(streams)}
+    return [(key, sorted(records, key=lambda r: int(r.get("seq") or 0)))
+            for key, records in sorted(
+                groups.items(), key=lambda item: (item[0][0], order[item[0][1]]))]
 
 
 def _cross_rank(values):
@@ -86,16 +94,22 @@ def _cross_rank(values):
 
 
 def _recompute_ranking(graph, top_n, bottom_n):
-    """第二源重算：横截面 composite → 排名 → 前 N buy/后 N sell（胜者先发）。"""
+    """第二源重算：双流横截面（composite/prediction 按流分批）→ 排名 → 前 N buy/后 N sell。"""
     state = {"top_n": top_n, "bottom_n": bottom_n, "ranks": {}, "events": 0, "passed": 0}
     outs = []
-    for _, records in _batches(graph, "factor.composite", BODY_ID, "factor.composite"):
+    for _, records in _batches(graph, ("factor.composite", "feature.prediction"), BODY_ID):
         cross = {}
         ts = None
         for record in records:
+            if record.get("kind") == "factor.composite":
+                field = "composite"
+            elif record.get("kind") == "feature.prediction":
+                field = "prediction"
+            else:
+                continue
             payload = record["envelope"]["payload"]
             symbol = str(payload.get("id") or record["subject"])
-            cross[symbol] = float(payload.get("composite", 0.0) or 0.0)
+            cross[symbol] = float(payload.get(field, 0.0) or 0.0)
             ts = float(record["envelope"]["ts"])
         if len(cross) < top_n + bottom_n:
             state["passed"] += 1
@@ -117,39 +131,41 @@ def _recompute_ranking(graph, top_n, bottom_n):
 # ---- §1/§2 DSL 实例与接线 ----
 
 def test_dsl_instance_and_wiring(make_graph):
-    """【signal.ranking｜用例｜合｜R-F04-144】DSL 实例＋95 体图接线真实构造。
+    """【signal.ranking｜用例｜合｜R-F04-144】DSL 实例＋98 体图接线真实构造。
 
     节点 params/订阅/产出、体初态/统计、上下游 subscription_table
-    逐流核对；96 体（95 DSL＋sys.timer.control）真实装配。
+    逐流核对；99 体（98 DSL＋sys.timer.control）真实装配。
     """
     node = _node()
     assert node["type"] == "ranking_signal"
     assert node["params"] == {"top_n": 1, "bottom_n": 1}
-    assert node["subscribe"] == ["factor.composite"]
+    assert node["subscribe"] == ["factor.composite", "feature.prediction"]
     assert node["produce"] == ["signal.ranking"]
 
     graph = make_graph()
     body = graph.body(BODY_ID)
-    assert body.subscribe == ["factor.composite"]
+    assert body.subscribe == ["factor.composite", "feature.prediction"]
     assert body.produce == ["signal.ranking"]
     assert body.state == {"top_n": 1, "bottom_n": 1, "ranks": {}, "events": 0, "passed": 0}
     assert body.stats() == {"top_n": 1, "bottom_n": 1, "ranked": 0, "events": 0, "passed": 0}
 
     table = graph.engine.subscription_table
     assert table["factor.composite"] == ["feature.ml_inference", BODY_ID]
+    assert table["feature.prediction"] == [BODY_ID]
     assert table["signal.ranking"] == ["signal.smoother", "signal.conflict_resolver",
                                        "view.dynamic_graph"]
-    assert len(graph.engine.body_table) == 96  # 任务 7 重锚：§②#1 延迟体 94→95（旧值见 A2 台账）
+    assert len(graph.engine.body_table) == 99  # 任务 10 重锚：G4/G5/G6 三延迟体 95→98 DSL 体（旧值见 A2 台账）
 
 
 # ---- §3 功能面 ----
 
 def test_natural_flow_second_source_40f(make_graph):
-    """【signal.ranking｜用例｜正｜R-F04-144】40 帧自然流第二源逐位一致＋锚点。
+    """【signal.ranking｜用例｜正｜R-F04-144】40 帧自然流双流第二源逐位一致＋锚点。
 
     每投递批横截面独立复算（升序排名/加权和），与引擎实际产出
     payload/state/stats、流计数（bus.pushed）四点核对；首批买卖
-    两侧探针锚点（000858.SZ buy / 600519.SH sell，as_of 15.6）。
+    两侧探针锚点（000001.SZ buy rank 4.0 / 600519.SH sell，
+    as_of 2.4——feature.prediction 预测批先于 composite 批）。
     """
     graph = make_graph()
     graph.run(40)
@@ -158,18 +174,19 @@ def test_natural_flow_second_source_40f(make_graph):
 
     actual = [r["envelope"]["payload"] for r in graph.events_of_body(BODY_ID, "signal.ranking")]
     assert outs == actual
-    assert len(actual) == 22
+    assert len(actual) == 62
     assert body.state["ranks"] == state["ranks"] == {
-        "000001.SZ": 2.0, "000858.SZ": 3.0, "600000.SH": 0.0, "600519.SH": 1.0}
-    assert body.state["events"] == 22 and body.state["passed"] == 11
-    assert body.stats() == {"top_n": 1, "bottom_n": 1, "ranked": 4, "events": 22, "passed": 11}
-    assert graph.pushed("signal.ranking") == 22
+        "000001.SZ": 0.5, "000858.SZ": 0.5, "600000.SH": 3.0, "600519.SH": 2.0, "pmi": 4.0}
+    assert body.state["events"] == 62 and body.state["passed"] == 31
+    assert body.stats() == {"top_n": 1, "bottom_n": 1, "ranked": 5, "events": 62, "passed": 31}
+    assert graph.pushed("signal.ranking") == 62
     assert graph.pushed("factor.composite") == 48
+    assert graph.pushed("feature.prediction") == 151
 
-    assert actual[0] == {"id": "000858.SZ", "side": "buy", "rank": 3.0, "score": 0.937182,
-                         "top_n": 1, "bottom_n": 1, "as_of": 15.6}
-    assert actual[1] == {"id": "600519.SH", "side": "sell", "rank": 0.0, "score": -0.940106,
-                         "top_n": 1, "bottom_n": 1, "as_of": 15.6}
+    assert actual[0] == {"id": "000001.SZ", "side": "buy", "rank": 4.0, "score": 0.1068,
+                         "top_n": 1, "bottom_n": 1, "as_of": 2.4}
+    assert actual[1] == {"id": "600519.SH", "side": "sell", "rank": 0.0, "score": -0.1406,
+                         "top_n": 1, "bottom_n": 1, "as_of": 2.4}
     assert [payload["side"] for payload in actual[:2]] == ["buy", "sell"]
 
 
@@ -179,6 +196,9 @@ def test_injection_tie_ranks_averaged(make_graph):
     净空帧 14 注入 P1/P2 平手 1.0、P3 0.5：排名 [1.5,1.5,0.0]；
     top_n=1/bottom_n=1 → P2(buy, rank 1.5) 先于 P3(sell, rank 0.0)，
     批内胜者先于败者；ranks 状态整体替换为横截面并列结果。
+    任务 10 G8 后注入批为第 5 个投递批（前 4 批为 feature.
+    prediction 自然预测批，已先产出 8 事件），stats 以双流
+    累计计（events 10/passed 5），P 批截面纯净不受污染。
     """
     graph = make_graph()
     graph.run(13)
@@ -196,7 +216,7 @@ def test_injection_tie_ranks_averaged(make_graph):
          "as_of": 15.6},
     ]
     assert body.state["ranks"] == {"P1": 1.5, "P2": 1.5, "P3": 0.0}
-    assert body.stats() == {"top_n": 1, "bottom_n": 1, "ranked": 3, "events": 2, "passed": 1}
+    assert body.stats() == {"top_n": 1, "bottom_n": 1, "ranked": 3, "events": 10, "passed": 5}  # 任务 10 重锚：G8 预测批先行（旧值见 A2 台账）
     # 第二源独立复核（不 import 公式族）
     assert _cross_rank([1.0, 1.0, 0.5]) == [1.5, 1.5, 0.0]
 
@@ -223,8 +243,9 @@ def test_cross_rank_slot_against_oracle():
 def test_variant_top2_bottom1_40f(make_graph):
     """【signal.ranking｜用例｜合｜R-F04-144】变体 top_n=2/bottom_n=1 全图重算一致。
 
-    变体仅改本节点 DSL；33 事件第二源逐位一致；首末事件探针锚点
-    （首 600000.SH buy rank 2.0；末 600000.SH sell rank 0.0）。
+    变体仅改本节点 DSL；93 事件双流第二源逐位一致；首末事件探针
+    锚点（首 inflation buy rank 3.0——预测批截面；末 000001.SZ
+    sell rank 0.5，as_of 43.2）。
     """
     graph = make_graph(dsl=dsl_variant(BODY_ID, {"top_n": 2, "bottom_n": 1}))
     graph.run(40)
@@ -232,25 +253,26 @@ def test_variant_top2_bottom1_40f(make_graph):
     state, outs = _recompute_ranking(graph, 2, 1)
     actual = [r["envelope"]["payload"] for r in graph.events_of_body(BODY_ID, "signal.ranking")]
     assert outs == actual
-    assert len(actual) == 33
+    assert len(actual) == 93
     assert body.state["ranks"] == state["ranks"]
-    assert body.stats() == {"top_n": 2, "bottom_n": 1, "ranked": 4, "events": 33, "passed": 11}
-    assert actual[0] == {"id": "600000.SH", "side": "buy", "rank": 2.0, "score": 0.303037,
-                         "top_n": 2, "bottom_n": 1, "as_of": 15.6}
-    assert actual[-1] == {"id": "600000.SH", "side": "sell", "rank": 0.0, "score": -1.255857,
-                          "top_n": 2, "bottom_n": 1, "as_of": 38.4}
+    assert body.stats() == {"top_n": 2, "bottom_n": 1, "ranked": 5, "events": 93, "passed": 31}
+    assert actual[0] == {"id": "inflation", "side": "buy", "rank": 3.0, "score": 0.0,
+                         "top_n": 2, "bottom_n": 1, "as_of": 2.4}
+    assert actual[-1] == {"id": "000001.SZ", "side": "sell", "rank": 0.5, "score": -0.2,
+                          "top_n": 2, "bottom_n": 1, "as_of": 43.2}
 
 
 def test_variant_cross_too_small_skips(make_graph):
     """【signal.ranking｜用例｜正｜R-F04-144】横截面数量 < top_n+bottom_n 整批跳过。
 
-    40 帧内每批仅 4 只标的 < 3+3：11 批全部 passed 计数、零产出，
-    ranks 状态保持空（不写半截面排名）。
+    40 帧内每批至多 5 只标的（4 标的＋至多 1 个预测符号）
+    < 3+3：31 批全部 passed 计数、零产出，ranks 状态保持空
+    （不写半截面排名）。
     """
     graph = make_graph(dsl=dsl_variant(BODY_ID, {"top_n": 3, "bottom_n": 3}))
     graph.run(40)
     body = graph.body(BODY_ID)
-    assert body.stats() == {"top_n": 3, "bottom_n": 3, "ranked": 0, "events": 0, "passed": 11}
+    assert body.stats() == {"top_n": 3, "bottom_n": 3, "ranked": 0, "events": 0, "passed": 31}  # 任务 10 重锚：G8 双流 11→31 批（旧值见 A2 台账）
     assert body.state["ranks"] == {}
     assert graph.events_of_body(BODY_ID, "signal.ranking") == []
 

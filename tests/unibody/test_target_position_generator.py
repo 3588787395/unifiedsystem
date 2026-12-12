@@ -17,7 +17,8 @@ _factory_target_position_generator（config/graph.py L1766）以 isinstance
 （bodies/business.py L4322）。
 
 §2 全系统上下文：上游 portfolio.target 由 portfolio.weights 产出（26 帧 6 条）、
-position.snapshot 由 position.book 产出（60 帧起 17 条）；订阅表
+position.snapshot 由 position.book 产出（60 帧起 21 条，G4 落账环后
+book 随调整落地增发快照）；订阅表
 portfolio.target → […, portfolio.target_position, …]、position.snapshot →
 [portfolio.target_position, risk.stress_test, position.margin,
 position.reconciler, position.corporate_action, position.multi_account,
@@ -96,8 +97,9 @@ def test_natural_nav_and_skip_second_source(make_graph):
     """【target_position_generator｜自然流第二源重算｜正｜R-F04-159】
 
     60 帧自然流：6 条 target 全部落在首个 position.snapshot（f30）之前，
-    nav 未就绪全部静默跳过；第二源从 trace 回放 17 条快照独立重算 nav 终值
-    与 passed 批次数，必须与真实 state 一致。
+    nav 未就绪全部静默跳过；第二源从 trace 回放 21 条快照独立重算 nav 终值
+    （G4 落账环退市清仓后 equity 收敛 998939.106283）与 passed 批次数，
+    必须与真实 state 一致。
     """
     graph = make_graph()
     graph.run(60)
@@ -112,7 +114,7 @@ def test_natural_nav_and_skip_second_source(make_graph):
             kind="portfolio.target", status="processed")
         if BODY_ID in (record.get("bodies") or [])
     ]
-    assert len(snapshots) == 17
+    assert len(snapshots) == 21
     assert len(targets) == 6
 
     # 第二源：nav 只被 equity>0 的快照更新，取最后一个
@@ -124,7 +126,7 @@ def test_natural_nav_and_skip_second_source(make_graph):
     events = graph.events_of_body(BODY_ID, "portfolio.target_position")
     # 所有 target 在 nav 就绪前到达 → 无换算事件
     assert events == []
-    assert nav == 999495.734395
+    assert nav == 998939.106283
 
     body = graph.body(BODY_ID)
     assert body.state["board_lot"] == 100
@@ -134,12 +136,12 @@ def test_natural_nav_and_skip_second_source(make_graph):
         int(r.get("iteration") or 0)
         for r in snapshots + targets
     }
-    assert body.state["passed"] == len(batches) == 19
+    assert body.state["passed"] == len(batches) == 23
     assert body.stats() == {
         "board_lot": 100,
-        "nav": 999495.734395,
+        "nav": 998939.106283,
         "events": 0,
-        "passed": 19,
+        "passed": 23,
     }
 
 

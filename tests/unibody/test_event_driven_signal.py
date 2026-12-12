@@ -5,17 +5,18 @@ r_specific：R-F04-146（F-SIG-4 事件驱动信号：事件特征 → SignalEve
 情绪/超预期双门限、冷却期防同事件重复触发——冷却边界
 ts-previous < cooldown 抑制、== cooldown 放行）。
 
-E3 悬空语境：signal.event_driven 流当前无订阅体
-（engine.subscription_table["signal.event_driven"] == []）——
-只测生产行为＋悬空投递观测，禁臆造消费者。
+下游语境：signal.event_driven 流唯一订阅体 signal.conflict_resolver
+（engine.subscription_table["signal.event_driven"] ==
+["signal.conflict_resolver"]）——生产行为＋投递观测。
 
 §1 真实配置：BUSINESS_DSL 实例节点 signal.event_driven（params
     {sentiment_threshold 0.3, surprise_threshold 1.0, cooldown 3.0}，
     subscribe feature.event，produce signal.event_driven）。
 §2 全系统上下文：真实 95 体图全量运行；feature.event 2 消费者
     （feature.ml_inference/signal.event_driven）；
-    产出流悬空（零订阅，bus.pushed 与 trace 仍全量可观测）。
-§3 功能面：DSL 实例与初态、悬空流投递观测、40 帧自然流第二源复算
+    产出流下游 signal.conflict_resolver（G8 主路径接线，
+    bus.pushed 与 trace 仍全量可观测）。
+§3 功能面：DSL 实例与初态、下游接线后投递观测、40 帧自然流第二源复算
     （27 事件/8 跟踪标的/last_fired 逐键一致）、净空帧注入触发矩阵
     （情绪门/超预期门/双双不足）＋冷却期边界（14.9 抑制、15.0 放行）、
     cooldown=10 参数化变体、工厂非数值前置校验、类门限校验
@@ -102,7 +103,8 @@ def test_dsl_instance_and_wiring(make_graph):
     """【signal.event_driven｜用例｜合｜R-F04-146】DSL 实例＋95 体图接线真实构造。
 
     节点 params/订阅/产出、体初态/统计（tracked=0）、上下游
-    subscription_table 逐流核对；E3 悬空：产出流零订阅。
+    subscription_table 逐流核对；产出流下游 signal.conflict_resolver
+    （G8 主路径接线）。
     """
     node = _node()
     assert node["type"] == "event_driven_signal"
@@ -122,20 +124,21 @@ def test_dsl_instance_and_wiring(make_graph):
 
     table = graph.engine.subscription_table
     assert table["feature.event"] == ["feature.ml_inference", BODY_ID]
-    assert table["signal.event_driven"] == []
+    assert table["signal.event_driven"] == ["signal.conflict_resolver"]
 
 
-# ---- E3 悬空投递观测 ----
+# ---- 下游投递观测 ----
 
-def test_dangling_stream_delivery_observed(make_graph):
-    """【signal.event_driven｜用例｜合｜R-F04-146】E3 悬空流：零订阅仍全量产出可观测。
+def test_stream_delivery_observed(make_graph):
+    """【signal.event_driven｜用例｜合｜R-F04-146】下游接线：订阅者在列仍全量产出可观测。
 
     40 帧 27 事件照常生产（events_of_body 全量＝体 state.events）、
-    流计数 pushed=27（bus 统计）；观测仅凭 trace/bus，不臆造消费者。
+    流计数 pushed=27（bus 统计）；观测仅凭 trace/bus。
     """
     graph = make_graph()
     graph.run(40)
-    assert graph.engine.subscription_table["signal.event_driven"] == []
+    assert graph.engine.subscription_table["signal.event_driven"] == [
+        "signal.conflict_resolver"]
     records = graph.events_of_body(BODY_ID, "signal.event_driven")
     assert len(records) == 27
     assert graph.pushed("signal.event_driven") == 27

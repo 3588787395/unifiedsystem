@@ -16,31 +16,36 @@ R-F04-202 / F-POS-7：「F-POS-7 公司行为处理 CorporateActionProcessor
   position.snapshot]，produce=[position.adjustment]，params={}
   （工厂 L2312-2320 不读任何参数——无配置面，反例只能走运行
   时）。
-- 类（bodies/business.py L7065-7165）：state 5 键 {positions,
+- 类（bodies/business.py L7119-7219）：state 5 键 {positions,
   processed, dividends, events, passed}；快照只作持仓缓存
-  （L7096-7100）；公告按 action 分派：dividend→cash_delta=
+  （L7150-7154）；公告按 action 分派：dividend→cash_delta=
   _round(qty×cash)、split→new_qty=int(qty×ratio)/new_cost=
   _round(cost/ratio)、delisting→清零；无持仓（old_qty<=0）/
   未知 action 跳过。
 - 怪癖（探针 b06_probe13 证实，记 verdicts）：ratio=0 被
   `float(payload.get("ratio", 1.0) or 1.0)` 的 or 短路回 1.0
-  → 产 1:1 空转拆股调整（L7124 的 ratio<=0 跳过分支对 0 不可
-  达，仅负 ratio 触发）；调整不回写缓存（下次分红仍按旧 qty
-  计）；自然公告流 announced/effective 两种 status 均被处理
-  （不按 status/effective_index 去重）。
+  → 产 1:1 空转拆股调整（L7178 的 ratio<=0 跳过分支对 0 不可
+  达，仅负 ratio 触发）；调整不回写本体缓存——缓存仅由快照整
+  替（G4 落账后经 book 回写闭环更新）；自然公告流
+  announced/effective 两种 status 均被处理（不按 status/
+  effective_index 去重）。
 
 §2 全系统上下文
 - 双输入流：data.corporate_action（流序 17）先于
-  position.snapshot（流序 96）——同迭代公告先于快照处理（公告
-  看到的是上一批缓存）；自然 26f 10 公告 0 快照全跳过；自然
-  60f 28 公告＋17 快照 → 11 件调整（600519.SH 无持仓公告、首
-  快照前公告全跳过）。
-- position.adjustment 流无任何消费者（探针 B 节
-  subscription_table 为空）——调整量为咨询流：自然系统不将拆
-  股/分红落回持仓簿（F-POS-7「拆股后持仓数量要变」与实现的
-  缺口，记 verdicts）。
+  position.snapshot——同迭代公告先于快照处理（公告看到的是
+  上一批缓存）；自然 26f 10 公告 0 快照全跳过；自然 60f
+  28 公告＋21 快照 → 7 件调整（600519.SH 无持仓公告、首快
+  照前公告全跳过；拆股/退市经 G4 环落地后按更新持仓计）。
+- G4（F-POS-7）落账环：position.adjustment →
+  position.corporate_action.delay1（帧批延迟 1）→
+  position.adjustment.delay → position.book——调整延迟一帧
+  落回持仓簿（拆股改数量成本、退市清零、分红加现金），环内
+  信息延迟一帧切断（DS-CYCLE-01 同 T7）；透传沿 ForwardBody
+  惯例重建信封（新 id/seq、保 meta.body），透传件 meta 仍指
+  向本体——原发件与透传件按流（position.adjustment vs
+  position.adjustment.delay）区分。
 - 按 kind 分派（非按流）：kind=position.snapshot 的事件无论从
-  哪条流到都按快照处理（L7096）。
+  哪条流到都按快照处理（L7150）。
 
 §3 功能面
 - 生命周期：分红（cash_delta 0.2=4×0.05、dividends 累计）/
@@ -55,9 +60,10 @@ R-F04-202 / F-POS-7：「F-POS-7 公司行为处理 CorporateActionProcessor
 - kind 分派合例：公告流上注入快照 kind → 缓存更新。
 
 第二源纪律：自然 60f 以独立重放（_replay 按迭代×流序镜像
-_run L7092-7156 全语义）比对 11 件调整与末态；注入场景逐件
+_run L7146-7210 全语义）比对 7 件原发调整与末态（G4 落账环
+透传件按流区分、另断言，不混入原发比对）；注入场景逐件
 verbatim；常量锚点取自 b06_probe13_out.json（真实引擎一次校
-准，2026-12-10）。
+准，2026-12-10）＋任务10 G4 后重校（corp_detail 探针）。
 """
 import copy
 
@@ -78,7 +84,7 @@ _NODE = {
     "params": {},
 }
 
-# 自然 60f 锚点（b06_probe13_out.json，真实引擎校准）
+# 自然 60f 锚点（b06_probe13_out.json 校准；任务10 G4 落账后重校）
 _NATURAL60_FIRST_ADJ = {
     "action": "split",
     "old_qty": 4,
@@ -89,20 +95,20 @@ _NATURAL60_FIRST_ADJ = {
     "as_of": 38.4,
 }
 _NATURAL60_LAST_ADJ = {
-    "action": "dividend",
-    "old_qty": 4,
-    "new_qty": 4,
-    "old_cost": 82.173965,
-    "new_cost": 82.173965,
-    "cash_delta": 0.2,
-    "as_of": 67.2,
+    "action": "delisting",
+    "old_qty": 8,
+    "new_qty": 0,
+    "old_cost": 44.0747,
+    "new_cost": 0.0,
+    "cash_delta": 0.0,
+    "as_of": 57.6,
 }
 _NATURAL60_STATS = {
-    "processed": 11,
-    "dividends": 0.8,
+    "processed": 7,
+    "dividends": 0.0,
     "symbols": 3,
-    "events": 45,
-    "passed": 11,
+    "events": 49,
+    "passed": 7,
 }
 
 
@@ -119,9 +125,26 @@ def _node():
 
 
 def _adjustments(graph):
+    """原发调整载荷：position.adjustment 流上 meta 指向本体的记录。
+
+    G4 落账环透传件走 position.adjustment.delay 流（新 id/seq、
+    保 meta.body），不混入原发比对——另见 _landed。
+    """
     return [
         dict(record["envelope"]["payload"])
-        for record in graph.events_of_body(BODY_ID, "position.adjustment")
+        for record in graph.trace_events(
+            kind="position.adjustment", stream="position.adjustment")
+        if (record["envelope"].get("meta") or {}).get("body") == BODY_ID
+    ]
+
+
+def _landed(graph):
+    """G4 落账环透传件载荷（position.adjustment.delay 流，meta 同本体）。"""
+    return [
+        dict(record["envelope"]["payload"])
+        for record in graph.trace_events(
+            kind="position.adjustment", stream="position.adjustment.delay")
+        if (record["envelope"].get("meta") or {}).get("body") == BODY_ID
     ]
 
 
@@ -278,24 +301,26 @@ def test_natural_inert_26f(make_graph):
 def test_natural_events_second_source_60f(make_graph):
     """【position.corporate_action｜用例｜正｜R-F04-202】
 
-    自然 60f 第二源：28 公告＋17 快照 → 11 件调整（600519.SH
-    无持仓、首快照前公告全跳过）；重放逐件比对；首件 split
-    600000.SH 4→8 成本对半 verbatim；末件 dividend 000001.SZ
-    cash_delta 0.2 verbatim；stats verbatim（dividends 0.8、
-    events 45=17+28）。
+    自然 60f 第二源：28 公告＋21 快照 → 7 件原发调整（600519.SH
+    无持仓、首快照前公告全跳过；拆股/退市经 G4 环落地后按更新
+    持仓计）；重放逐件比对；首件 split 600000.SH 4→8 成本对半
+    verbatim；末件 delisting 8→0 verbatim；G4 落账环透传 6 件
+    ＝原发前 6 件（末批仍在延迟缓冲）；stats verbatim（dividends
+    0.0、events 49=21+28）。
     """
     graph = make_graph(dsl=BUSINESS_DSL)
     graph.run(60)
     delivered = _delivered(graph)
     kinds = [r["envelope"]["kind"] for r in delivered]
     assert kinds.count("data.corporate_action") == 28
-    assert kinds.count("position.snapshot") == 17
+    assert kinds.count("position.snapshot") == 21
     replay = _replay(delivered)
     adjustments = _adjustments(graph)
-    assert len(adjustments) == 11
+    assert len(adjustments) == 7
     assert adjustments == replay["adjustments"]
     assert adjustments[0] == _NATURAL60_FIRST_ADJ
     assert adjustments[-1] == _NATURAL60_LAST_ADJ
+    assert _landed(graph) == adjustments[:6]
     body = graph.body(BODY_ID)
     assert body.stats() == _NATURAL60_STATS
     assert body.state["processed"] == replay["state"]["processed"]
@@ -601,16 +626,23 @@ def test_injected_dispatch_by_kind(make_graph):
     }
 
 
-def test_adjustment_stream_has_no_consumers(make_graph):
+def test_adjustment_stream_landing_wiring(make_graph):
     """【position.corporate_action｜用例｜合｜R-F04-202】
 
-    position.adjustment 流已注册但订阅者为空列表（探针 B 节）：
-    调整量为咨询流——自然系统不将拆股/分红落回持仓簿，
-    F-POS-7「拆股后持仓数量要变、分红后现金要增加」与实现的
-    落地缺口记 verdicts。
+    G4（F-POS-7）落账环接线：position.adjustment 流订阅者＝
+    [position.corporate_action.delay1]（帧批延迟 1）→
+    position.adjustment.delay 流订阅者＝[position.book]——拆股/
+    退市调整延迟一帧落回持仓簿，环内信息延迟一帧切断
+    （DS-CYCLE-01 同 T7）；透传沿 ForwardBody 惯例重建信封
+    （新 id/seq、保业务六字段含 meta.body）。
     """
     graph = make_graph(dsl=BUSINESS_DSL)
-    assert graph.engine.subscription_table.get("position.adjustment") == []
+    assert graph.engine.subscription_table.get("position.adjustment") == [
+        "position.corporate_action.delay1"
+    ]
+    assert graph.engine.subscription_table.get("position.adjustment.delay") == [
+        "position.book"
+    ]
     assert graph.body(BODY_ID).out_kinds == ["position.adjustment"]
 
 

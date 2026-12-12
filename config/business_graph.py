@@ -570,8 +570,26 @@ BUSINESS_DSL = {
             "capacity": 32,
         },
         {
+            "name": "position.margin.alert",
+            "schema": ["position.margin.alert"],
+            "key": "subject",
+            "order": "FIFO",
+            "buffer": "Bounded",
+            "semantics": "Snapshot",
+            "capacity": 32,
+        },
+        {
             "name": "position.reconcile",
             "schema": ["position.reconcile"],
+            "key": "subject",
+            "order": "FIFO",
+            "buffer": "Bounded",
+            "semantics": "Snapshot",
+            "capacity": 32,
+        },
+        {
+            "name": "position.reconcile.alert",
+            "schema": ["position.reconcile.alert"],
             "key": "subject",
             "order": "FIFO",
             "buffer": "Bounded",
@@ -586,6 +604,15 @@ BUSINESS_DSL = {
             "buffer": "Bounded",
             "semantics": "Snapshot",
             "capacity": 32,
+        },
+        {
+            "name": "position.adjustment.delay",
+            "schema": ["position.adjustment"],
+            "key": "subject",
+            "order": "FIFO",
+            "buffer": "Bounded",
+            "semantics": "Snapshot",
+            "capacity": 64,
         },
         {
             "name": "position.account_view",
@@ -625,6 +652,24 @@ BUSINESS_DSL = {
         },
         {
             "name": "perf.health_report",
+            "schema": ["perf.health_report"],
+            "key": "subject",
+            "order": "FIFO",
+            "buffer": "Bounded",
+            "semantics": "Snapshot",
+            "capacity": 32,
+        },
+        {
+            "name": "perf.alert.delay",
+            "schema": ["perf.alert"],
+            "key": "subject",
+            "order": "FIFO",
+            "buffer": "Bounded",
+            "semantics": "Snapshot",
+            "capacity": 32,
+        },
+        {
+            "name": "perf.health_report.delay",
             "schema": ["perf.health_report"],
             "key": "subject",
             "order": "FIFO",
@@ -959,8 +1004,8 @@ BUSINESS_DSL = {
             "label": "行情源",
             "role": "entity",
             "subscribe": ["market.session"],
-            "produce": ["market.bar"],
-            "params": {"seed": 7, "channels": ["bar"]},
+            "produce": ["market.bar", "market.tick", "order.book"],
+            "params": {"seed": 7, "channels": ["bar", "tick", "orderbook"]},
         },
         {
             "id": "data.bar_router",
@@ -1123,6 +1168,10 @@ BUSINESS_DSL = {
                 "data.macro",
                 "data.corporate_action",
                 "data.index_membership",
+                "market.bar.dedup",
+                "market.bar.filled",
+                "data.field.normalized",
+                "market.bar.adjusted",
             ],
             "produce": ["data.snapshot"],
             "params": {},
@@ -1300,7 +1349,7 @@ BUSINESS_DSL = {
             "type": "ranking_signal",
             "label": "排序信号",
             "role": "operator",
-            "subscribe": ["factor.composite"],
+            "subscribe": ["factor.composite", "feature.prediction"],
             "produce": ["signal.ranking"],
             "params": {"top_n": 1, "bottom_n": 1},
         },
@@ -1345,9 +1394,21 @@ BUSINESS_DSL = {
             "type": "signal_conflict_resolver",
             "label": "信号冲突消解",
             "role": "operator",
-            "subscribe": ["signal.ranking", "signal.timing"],
+            "subscribe": [
+                "signal.ranking",
+                "signal.timing",
+                "signal.event_driven",
+                "signal.mean_reversion",
+            ],
             "produce": ["signal.resolved"],
-            "params": {"weights": {"signal.ranking": 1.0, "signal.timing": 2.0}},
+            "params": {
+                "weights": {
+                    "signal.ranking": 1.0,
+                    "signal.timing": 2.0,
+                    "signal.event_driven": 1.0,
+                    "signal.mean_reversion": 1.0,
+                }
+            },
         },
         {
             "id": "signal.decay",
@@ -1655,7 +1716,7 @@ BUSINESS_DSL = {
             "label": "保证金计算",
             "role": "operator",
             "subscribe": ["position.snapshot"],
-            "produce": ["position.margin"],
+            "produce": ["position.margin", "position.margin.alert"],
             "params": {"margin_rate": 0.5},
         },
         {
@@ -1664,7 +1725,7 @@ BUSINESS_DSL = {
             "label": "账户对账",
             "role": "operator",
             "subscribe": ["position.snapshot"],
-            "produce": ["position.reconcile"],
+            "produce": ["position.reconcile", "position.reconcile.alert"],
             "params": {"broker_book": {}},
         },
         {
@@ -1798,7 +1859,7 @@ BUSINESS_DSL = {
             "role": "operator",
             "subscribe": ["pool.delta", "market.bar.clean"],
             "produce": ["portfolio.target"],
-            "params": {"source": "pool.resident", "weight": 0.2},
+            "params": {"source": "pool.resident", "weight": 0.2, "mode": "equal"},
         },
         {
             "id": "portfolio.optimizer",
@@ -1892,7 +1953,10 @@ BUSINESS_DSL = {
             "type": "position_ledger",
             "label": "持仓簿",
             "role": "pool",
-            "subscribe": ["position.update", "market.bar.clean"],
+            "subscribe": [
+                "position.update", "market.bar.clean",
+                "position.adjustment.delay",
+            ],
             "produce": ["position.snapshot"],
             "params": {"cost_method": "avg"},
         },
@@ -1909,7 +1973,10 @@ BUSINESS_DSL = {
             "type": "performance",
             "label": "绩效指标",
             "role": "operator",
-            "subscribe": ["metrics.update", "position.snapshot"],
+            "subscribe": [
+                "metrics.update", "position.snapshot",
+                "perf.alert.delay", "perf.health_report.delay",
+            ],
             "produce": ["metrics.report"],
         },
         {
@@ -1967,6 +2034,37 @@ BUSINESS_DSL = {
             "label": "环延迟",
             "subscribe": ["position.update"],
             "produce": ["position.update.delay"],
+            "params": {"frames": 1},
+        },
+        # G4（F-POS-7）corp 落账环延迟体：position.book→position.snapshot
+        # →position.corporate_action→position.adjustment→book；调整事件
+        # 帧延迟 1 后落账，2 跳环内信息延迟一帧切断（DS-CYCLE-01 同 T7）。
+        {
+            "id": "position.corporate_action.delay1",
+            "type": "delay",
+            "label": "环延迟",
+            "subscribe": ["position.adjustment"],
+            "produce": ["position.adjustment.delay"],
+            "params": {"frames": 1},
+        },
+        # G5（F-PERF-5）告警旁路延迟体：performance→metrics.report
+        # →perf.monitor→perf.alert→performance；徽章更新延迟一帧。
+        {
+            "id": "perf.monitor.delay1",
+            "type": "delay",
+            "label": "环延迟",
+            "subscribe": ["perf.alert"],
+            "produce": ["perf.alert.delay"],
+            "params": {"frames": 1},
+        },
+        # G6（F-PERF-6）健康报告延迟体：performance→metrics.report
+        # →perf.health→perf.health_report→performance；评分随卡延迟一帧。
+        {
+            "id": "perf.health.delay1",
+            "type": "delay",
+            "label": "环延迟",
+            "subscribe": ["perf.health_report"],
+            "produce": ["perf.health_report.delay"],
             "params": {"frames": 1},
         },
     ],

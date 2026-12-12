@@ -26,9 +26,11 @@ r_specific（R-F04-158）：「F-PORT-6 多策略资金分配
     （注入只到达本体），输入序=按（投递迭代, 流序, seq）回放两流
     交付记录；passed=体被调批次数=（迭代×流）非空批组数，events=
     处理的信号事件数——批量注入时两者分离（探针实证 6 事件 2 批）。
-    26 帧自然波 12 件 strategy_alloc（13 resolved+1 decayed 已发、
-    2 在途，全部 resolved 交付，单源 → {signal.resolved: 1.0}）；
-    60 帧 79 件、双源 → {decayed 0.627638, resolved 0.372362}。
+    26 帧自然波 43 件 strategy_alloc（28 resolved＋15 decayed 交付，
+    双源 → 末件 {decayed 0.368688, resolved 0.631312}）；
+    60 帧 187 件（107 resolved＋80 decayed）→ 末件
+    {decayed 0.667849, resolved 0.332151}（G8 步 5/6 落地后
+    resolver/decay 全量交付）。
 
 §3 功能面：_score（resolved 取 score；decayed 取强度×方向，buy=+/
     sell=−/exit=0；异常回 0.0）；_allocate（无源空；任一源样本
@@ -56,7 +58,7 @@ BODY_ID = "portfolio.strategy_allocator"
 
 _STREAM_ORDER = {"signal.resolved": 0, "signal.decayed": 1}
 
-# 26 帧自然波：12 件事件（首件 as_of 2.4、末件 as_of 20.4，单源 1.0）
+# 26 帧自然波：43 件（首件 as_of 2.4、单源 resolved；末件 as_of 22.8、双源）
 _NATURAL26_FIRST = {
     "id": "signal.resolved",
     "allocations": {"signal.resolved": 1.0},
@@ -65,28 +67,31 @@ _NATURAL26_FIRST = {
     "as_of": 2.4,
 }
 _NATURAL26_LAST = {
-    "id": "signal.resolved",
-    "allocations": {"signal.resolved": 1.0},
+    "id": "signal.decayed",
+    "allocations": {"signal.decayed": 0.368688, "signal.resolved": 0.631312},
     "method": "risk_parity",
-    "samples": {"signal.resolved": 12},
-    "as_of": 20.4,
+    "samples": {"signal.decayed": 12, "signal.resolved": 12},
+    "as_of": 22.8,
 }
 _NATURAL26_HISTORY = {
-    "signal.resolved": [0.0, 2.0, 2.0, 2.0, 2.0, 2.0,
-                        0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+    "signal.resolved": [0.0, 0.0, 0.0, 0.0, 1.0, 0.0,
+                        0.0, 0.0, 1.0, 0.0, 0.0, 0.0],
+    "signal.decayed": [0.659754, 0.558644, -0.659754, 0.473029,
+                       -0.558644, -1.0, -0.659754, 0.400535,
+                       -0.473029, 1.0, -0.558644, -0.400535],
 }
 
-# 60 帧自然波：79 件、双源（探针校准）
+# 60 帧自然波：187 件、双源（探针校准）
 _NATURAL60_HISTORY = {
-    "signal.decayed": [1.0, -0.243164, 0.174343, 0.716978,
-                       -0.174343, -1.0, 1.0, -1.0, 0.846745,
-                       -0.846745, 0.716978, -0.607097],
-    "signal.resolved": [0.0, 2.0, 0.0, 0.0, 0.0, 2.0,
-                        0.0, 2.0, 0.0, -2.0, 0.0, -2.0],
+    "signal.decayed": [0.514057, -1.0, 1.0, -1.0,
+                       -0.716978, 0.716978, 0.846745, -0.846745,
+                       0.368567, 0.514057, 0.716978, -0.607097],
+    "signal.resolved": [-2.0, 0.0, 2.0, 0.0, -3.0, 0.0,
+                        -2.0, 1.0, 0.0, -3.0, 0.0, -2.0],
 }
 _NATURAL60_ALLOCATIONS = {
-    "signal.decayed": 0.627638,
-    "signal.resolved": 0.372362,
+    "signal.decayed": 0.667849,
+    "signal.resolved": 0.332151,
 }
 
 
@@ -280,76 +285,81 @@ def test_wiring(make_graph):
 def test_natural_events_second_source_26f(make_graph):
     """【portfolio.strategy_allocator｜用例｜正｜R-F04-158】
 
-    26 帧自然波：13 件 signal.resolved＋1 件 signal.decayed 上游已发、
-    12 件 resolved 交付（2 件在途）→ 12 件 strategy_alloc，一事件
-    一 alloc；独立第二源回放重算全部载荷逐字段一致；首件（as_of
-    2.4、单源 1.0、samples 1）与末件（as_of 20.4、samples 12）与
-    探针校准常数吻合；state history 12 样本 [0,2,2,2,2,2,0,0,0,0,0,0]；
-    passed=events=12（自然波每件一批）。
+    26 帧自然波：43 件信号事件交付（28 件 resolved＋15 件 decayed，
+    G8 步 5/6 落地后 resolver/decay 全量投递）→ 43 件 strategy_alloc，
+    一事件一 alloc；独立第二源回放重算全部载荷逐字段一致；首件
+    （as_of 2.4、resolved 单源 1.0、samples 1）与末件（as_of 22.8、
+    双源 {decayed 0.368688, resolved 0.631312}、samples 12/12）与
+    探针校准常数吻合；state history 双源各 12 样本窗口截断；
+    passed=26（批组数）≠events=43。
     """
     graph = make_graph()
     graph.run(26)
     records = _delivered(graph)
-    assert len(records) == 12
-    assert all(r["envelope"]["kind"] == "signal.resolved" for r in records)
+    assert len(records) == 43
+    kinds = [r["envelope"]["kind"] for r in records]
+    assert kinds.count("signal.resolved") == 28
+    assert kinds.count("signal.decayed") == 15
 
     replay = _replay(records)
     actual = _actual_events(graph)
     assert actual == replay["events"]
-    assert len(actual) == 12
+    assert len(actual) == 43
     assert actual[0] == _NATURAL26_FIRST
     assert actual[-1] == _NATURAL26_LAST
 
     state = graph.body(BODY_ID).state
     assert state["history"] == replay["history"] == _NATURAL26_HISTORY
     assert state["allocations"] == replay["allocations"] == {
-        "signal.resolved": 1.0,
+        "signal.decayed": 0.368688,
+        "signal.resolved": 0.631312,
     }
-    assert state["events"] == replay["events_count"] == 12
-    assert state["passed"] == replay["passed"] == 12
+    assert state["events"] == replay["events_count"] == 43
+    assert state["passed"] == replay["passed"] == 26
     assert graph.body(BODY_ID).stats() == {
         "method": "risk_parity",
         "window": 12,
         "warmup": 3,
-        "sources": 1,
-        "allocations": {"signal.resolved": 1.0},
-        "events": 12,
-        "passed": 12,
+        "sources": 2,
+        "allocations": {"signal.decayed": 0.368688,
+                        "signal.resolved": 0.631312},
+        "events": 43,
+        "passed": 26,
     }
 
 
 def test_natural_events_60f(make_graph):
     """【portfolio.strategy_allocator｜用例｜正｜R-F04-158】
 
-    60 帧自然波：79 件信号事件交付（48 resolved＋32 decayed 上游
-    已发、1 件在途）→ 79 件 strategy_alloc，双源窗口 12 截断；末件
-    {decayed 0.627638, resolved 0.372362} 与探针校准常数吻合；
-    独立第二源回放全部载荷逐字段一致；passed=63（批组数）≠events=79。
+    60 帧自然波：187 件信号事件交付（107 件 resolved＋80 件 decayed）
+    → 187 件 strategy_alloc，双源窗口 12 截断；末件
+    {decayed 0.667849, resolved 0.332151} 与探针校准常数吻合；
+    独立第二源回放全部载荷逐字段一致；passed=94（批组数）≠events=187。
     """
     graph = make_graph()
     graph.run(60)
     records = _delivered(graph)
-    assert len(records) == 79
+    assert len(records) == 187
 
     replay = _replay(records)
     actual = _actual_events(graph)
     assert actual == replay["events"]
-    assert len(actual) == 79
+    assert len(actual) == 187
 
     state = graph.body(BODY_ID).state
     assert state["history"] == replay["history"] == _NATURAL60_HISTORY
     assert state["allocations"] == replay["allocations"]
     assert replay["allocations"] == _NATURAL60_ALLOCATIONS
-    assert state["events"] == replay["events_count"] == 79
-    assert state["passed"] == replay["passed"] == 63
+    assert state["events"] == replay["events_count"] == 187
+    assert state["passed"] == replay["passed"] == 94
     assert graph.body(BODY_ID).stats() == {
         "method": "risk_parity",
         "window": 12,
         "warmup": 3,
         "sources": 2,
         "allocations": _NATURAL60_ALLOCATIONS,
-        "events": 79,
-        "passed": 63,
+        "events": 187,
+        "passed": 94,
     }
 
 

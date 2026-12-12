@@ -52,7 +52,7 @@ def test_dsl_instance_and_wiring(full_graph):
     """【missing_value｜DSL 实例与装配｜合｜R-F04-122/R-F10-010】
 
     真实配置实例：五参数 ffill 策略；初始状态零计数空历史空缓冲；
-    产出流无订阅者（E3 悬空）。
+    产出流下游 data.snapshotter（G8 观测回退接线）。
     """
     node = _node()
     assert node["type"] == "missing_value"
@@ -76,7 +76,8 @@ def test_dsl_instance_and_wiring(full_graph):
     }
     assert body.stats() == {"strategy": "ffill", "passed": 0, "filled": 0,
                             "marked": 0, "pending": 0}
-    assert graph.engine.subscription_table["market.bar.filled"] == []  # 悬空
+    assert graph.engine.subscription_table["market.bar.filled"] == [
+        "data.snapshotter"]
 
 
 def test_quiet_before_first_aligned(full_graph):

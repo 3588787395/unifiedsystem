@@ -2286,7 +2286,7 @@ def _factory_margin_calculator(node, ctx):
     except ValueError as exc:
         raise ConfigError("保证金计算 %s 配置非法: %s" % (body_id, exc)) from None
     _apply_common(body, node, "margin_calculator")
-    body.out_kinds = ["position.margin"]
+    body.out_kinds = ["position.margin", "position.margin.alert"]
     return body
 
 
@@ -2305,7 +2305,7 @@ def _factory_account_reconciler(node, ctx):
     except ValueError as exc:
         raise ConfigError("账户对账 %s 配置非法: %s" % (body_id, exc)) from None
     _apply_common(body, node, "account_reconciler")
-    body.out_kinds = ["position.reconcile"]
+    body.out_kinds = ["position.reconcile", "position.reconcile.alert"]
     return body
 
 
@@ -2563,6 +2563,7 @@ def _factory_weights(node, ctx):
         label=str(node.get("label") or "权重计算"),
         source=str(params.get("source") or "pool.resident"),
         weight=weight,
+        mode=str(params.get("mode") or "equal"),
     )
     _apply_common(body, node, "weights")
     body.out_kinds = ["portfolio.target"]

@@ -5,16 +5,17 @@ r_specific：R-F04-147（F-SIG-5 均值回归信号：价格序列 → SignalEve
 滚动窗口均值/标准差（总体口径）、z 偏离度超阈值反向交易；
 零方差（std<=1e-12）不触发；|z|>=entry_z 严格比较）。
 
-E3 悬空语境：signal.mean_reversion 流当前无订阅体
-（engine.subscription_table["signal.mean_reversion"] == []）——
-只测生产行为＋悬空投递观测，禁臆造消费者。
+下游语境：signal.mean_reversion 流唯一订阅体 signal.conflict_resolver
+（engine.subscription_table["signal.mean_reversion"] ==
+["signal.conflict_resolver"]）——生产行为＋投递观测。
 
 §1 真实配置：BUSINESS_DSL 实例节点 signal.mean_reversion（params
     {window 10, entry_z 1.5}，subscribe market.bar.aligned，
     produce signal.mean_reversion）。
 §2 全系统上下文：真实 95 体图全量运行；market.bar.aligned 9 消费者
-    （signal.mean_reversion 末位）；产出流悬空零订阅。
-§3 功能面：DSL 实例与初态、悬空流投递观测、40 帧自然流第二源复算
+    （signal.mean_reversion 末位）；产出流下游 signal.conflict_resolver
+    （G8 主路径接线）。
+§3 功能面：DSL 实例与初态、下游接线后投递观测、40 帧自然流第二源复算
     （8 事件/4 标的/每标的 10 根满窗）、注入平价窗口零方差不触发、
     注入极端收盘（+30→sell z=3.0；-30→buy z=-3.0，总体口径
     独立手算复核）、window=5/entry_z=0.5 参数化变体、工厂窗口校验、
@@ -104,7 +105,7 @@ def test_dsl_instance_and_wiring(make_graph):
     """【signal.mean_reversion｜用例｜合｜R-F04-147】DSL 实例＋95 体图接线真实构造。
 
     节点 params/订阅/产出、体初态/统计、上下游 subscription_table
-    逐流核对；E3 悬空：产出流零订阅。
+    逐流核对；产出流下游 signal.conflict_resolver（G8 主路径接线）。
     """
     node = _node()
     assert node["type"] == "mean_reversion_signal"
@@ -124,20 +125,21 @@ def test_dsl_instance_and_wiring(make_graph):
         "clean.bar_validator", "clean.missing_value", "clean.outlier_detector",
         "clean.lookahead_checker", "clean.survivorship_adjuster", "factor.turnover",
         "factor.liquidity", "signal.timing", BODY_ID]
-    assert table["signal.mean_reversion"] == []
+    assert table["signal.mean_reversion"] == ["signal.conflict_resolver"]
 
 
-# ---- E3 悬空投递观测 ----
+# ---- 下游投递观测 ----
 
-def test_dangling_stream_delivery_observed(make_graph):
-    """【signal.mean_reversion｜用例｜合｜R-F04-147】E3 悬空流：零订阅仍全量产出可观测。
+def test_stream_delivery_observed(make_graph):
+    """【signal.mean_reversion｜用例｜合｜R-F04-147】下游接线：订阅者在列仍全量产出可观测。
 
     40 帧 8 事件照常生产（events_of_body 全量＝体 state.events）、
-    流计数 pushed=8；观测仅凭 trace/bus，不臆造消费者。
+    流计数 pushed=8；观测仅凭 trace/bus。
     """
     graph = make_graph()
     graph.run(40)
-    assert graph.engine.subscription_table["signal.mean_reversion"] == []
+    assert graph.engine.subscription_table["signal.mean_reversion"] == [
+        "signal.conflict_resolver"]
     records = graph.events_of_body(BODY_ID, "signal.mean_reversion")
     assert len(records) == 8
     assert graph.pushed("signal.mean_reversion") == 8

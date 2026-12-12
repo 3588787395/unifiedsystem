@@ -7,7 +7,7 @@ r_specific：空（通用池类型，tag 用 GR-UNIBODY/GR-STREAM/GR-TELEMETRY/
 §1 真实配置：demo 域子体不在 BUSINESS_DSL——装配取 BUSINESS_DSL 深拷贝
     增补 demo.in/demo.delta 两条流与 hotspot.scan/hotspot.score 两体
     （body_table 96→98），热点扫描子体 demo.in→demo.delta。
-§2 全系统上下文：真实引擎全图（业务 95 体 + demo 两体）合跑；活跑
+§2 全系统上下文：真实引擎全图（业务 98 体 + demo 两体）合跑；活跑
     业务侧零扰动；demo.in 无业务生产者，仅测试注入。
 §3 功能面：逐事件扫描计数、n→record.score 映射、subject 兜底与载荷
     覆盖、信封默认（meta 空、ts 0.0）、下游 demo.delta→hotspot.score
@@ -50,7 +50,7 @@ def test_dsl_instance_and_wiring(make_graph):
     demo.delta；两流各归其订阅者。
     """
     graph = make_graph(dsl=_demo_dsl())
-    assert len(graph.engine.body_table) == 98  # 任务 7 重锚：§②#1 延迟体 94→95（旧值见 A2 台账）
+    assert len(graph.engine.body_table) == 101  # 任务 10 重锚：G4/G5/G6 三延迟体 95→98 DSL 体（旧值见 A2 台账）
     body = graph.body("hotspot.scan")
     assert isinstance(body, HotspotScan)
     assert body.subscribe == ["demo.in"]

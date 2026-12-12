@@ -240,12 +240,13 @@ def test_downstream_propagation_and_determinism(full_graph, make_graph):
     for record in events:
         assert set(record["bodies"]) == subscribers
         assert record["status"] == "processed"
-    # 下游状态推进：快照器累计另类流计数 16、版本 16
+    # 下游状态推进：快照器累计另类流计数 16；版本 26（G8 清洗
+    # 观测批并入快照器，任务 10 重锚）
     snapshotter = graph.body("data.snapshotter")
     assert snapshotter.state["sources"]["data.alt"]["count"] == 16
-    assert snapshotter.state["version"] == 16
-    # 确定性复跑等价（观测点③）＋探针标定基线（B01 批锚点；任务 7 重锚
-    # ——§②#1 环延迟体入默认图＋F-DELAY-1 修复后实测，旧值见 A2 台账）
-    baseline = "f1aa2e57ba2e2e0f046d8eb802f91e5902e539019a2e08cd99d7f66574d4d472"
+    assert snapshotter.state["version"] == 26
+    # 确定性复跑等价（观测点③）＋探针标定基线（B01 批锚点；任务 10
+    # 重锚——G8 清洗观测流入快照器后实测，旧值见 A2 台账）
+    baseline = "4ebbcbc390481e5add5f84d0cb667d0fed0d12516ae52057a9dd7a0fd09bda88"
     assert replay_digest(make_graph, BUSINESS_DSL, 10) == graph.digest()
     assert graph.digest() == baseline

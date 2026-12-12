@@ -7,12 +7,15 @@ flat=0），每投递批一产出；批内无有效票只计数；未知 kind �
 缺省 0.0 但仍计票）。
 
 §1 真实配置：BUSINESS_DSL 实例节点 signal.conflict_resolver（params
-    {weights {signal.ranking 1.0, signal.timing 2.0}}，
-    subscribe [signal.ranking, signal.timing]，produce signal.resolved）。
+    {weights {signal.ranking 1.0, signal.timing 2.0,
+              signal.event_driven 1.0, signal.mean_reversion 1.0}}，
+    subscribe [signal.ranking, signal.timing, signal.event_driven,
+               signal.mean_reversion]，produce signal.resolved）。
 §2 全系统上下文：真实 95 体图全量运行；signal.ranking 3 消费者
-    （signal.smoother/本体/view.dynamic_graph）、signal.timing 唯一
-    下游本体；signal.resolved 唯一下游 portfolio.strategy_allocator。
-§3 功能面：DSL 实例与初态、40 帧双流合并第二源复算（28 事件/28 批）、
+    （signal.smoother/本体/view.dynamic_graph）、signal.timing/
+    signal.event_driven/signal.mean_reversion 唯一下游本体；
+    signal.resolved 唯一下游 portfolio.strategy_allocator。
+§3 功能面：DSL 实例与初态、40 帧四流合并第二源复算（63 事件/63 批）、
     注入 hold 整批无票只计数、注入未知 kind（权重 0.0 仍计票）、
     注入逐流权重（ranking +1.0 / timing +2.0 同帧两批序）、
     权重表交换变体、工厂权重表校验（空/非映射/不可转 float/
@@ -21,7 +24,7 @@ flat=0），每投递批一产出；批内无有效票只计数；未知 kind �
 
 第二源纪律：期望值由本文件内联重实现（方向映射按 side 或
 action、权重按 kind、每批一产出），从 trace 记录独立复算
-（同帧按流注册序：signal.ranking 先于 signal.timing）。
+（同帧按流注册序：ranking→timing→event_driven→mean_reversion）。
 投递帧不规则，禁算术推算。
 """
 import pytest
@@ -31,7 +34,8 @@ from config.graph import ConfigError
 from conftest import dsl_variant, replay_digest
 
 BODY_ID = "signal.conflict_resolver"
-DEFAULT_WEIGHTS = {"signal.ranking": 1.0, "signal.timing": 2.0}
+DEFAULT_WEIGHTS = {"signal.ranking": 1.0, "signal.timing": 2.0,
+                   "signal.event_driven": 1.0, "signal.mean_reversion": 1.0}
 
 
 # ---- 模块局部第二源助手 ----
@@ -79,7 +83,9 @@ def _recompute_resolver(graph, weights):
     direction_map = {"buy": 1.0, "add": 1.0, "sell": -1.0, "reduce": -1.0, "flat": 0.0}
     outs = []
     spec = [("signal.ranking", BODY_ID, "signal.ranking"),
-            ("signal.timing", BODY_ID, "signal.timing")]
+            ("signal.timing", BODY_ID, "signal.timing"),
+            ("signal.event_driven", BODY_ID, "signal.event_driven"),
+            ("signal.mean_reversion", BODY_ID, "signal.mean_reversion")]
     for _, stream, records in _merged_batches(graph, spec):
         votes = {}
         total = 0.0
@@ -111,36 +117,42 @@ def _recompute_resolver(graph, weights):
 def test_dsl_instance_and_wiring(make_graph):
     """【signal.conflict_resolver｜用例｜合｜R-F04-150】DSL 实例＋95 体图接线真实构造。
 
-    节点 params/订阅/产出、体初态/统计（sources=2）、上下游
-    subscription_table 逐流核对（双上游、唯一下游 allocator）。
+    节点 params/订阅/产出、体初态/统计（sources=4）、上下游
+    subscription_table 逐流核对（四上游、唯一下游 allocator）。
     """
     node = _node()
     assert node["type"] == "signal_conflict_resolver"
-    assert node["params"] == {"weights": {"signal.ranking": 1.0, "signal.timing": 2.0}}
-    assert node["subscribe"] == ["signal.ranking", "signal.timing"]
+    assert node["params"] == {"weights": {
+        "signal.ranking": 1.0, "signal.timing": 2.0,
+        "signal.event_driven": 1.0, "signal.mean_reversion": 1.0}}
+    assert node["subscribe"] == ["signal.ranking", "signal.timing",
+                                 "signal.event_driven", "signal.mean_reversion"]
     assert node["produce"] == ["signal.resolved"]
 
     graph = make_graph()
     body = graph.body(BODY_ID)
-    assert body.subscribe == ["signal.ranking", "signal.timing"]
+    assert body.subscribe == ["signal.ranking", "signal.timing",
+                              "signal.event_driven", "signal.mean_reversion"]
     assert body.produce == ["signal.resolved"]
     assert body.state == {"weights": dict(DEFAULT_WEIGHTS), "events": 0, "passed": 0}
-    assert body.stats() == {"sources": 2, "events": 0, "passed": 0}
+    assert body.stats() == {"sources": 4, "events": 0, "passed": 0}
 
     table = graph.engine.subscription_table
     assert table["signal.ranking"] == ["signal.smoother", BODY_ID, "view.dynamic_graph"]
     assert table["signal.timing"] == [BODY_ID]
+    assert table["signal.event_driven"] == [BODY_ID]
+    assert table["signal.mean_reversion"] == [BODY_ID]
     assert table["signal.resolved"] == ["portfolio.strategy_allocator"]
 
 
 # ---- §3 功能面 ----
 
 def test_natural_flow_second_source_40f(make_graph):
-    """【signal.conflict_resolver｜用例｜正｜R-F04-150】40 帧双流合并第二源逐位一致＋锚点。
+    """【signal.conflict_resolver｜用例｜正｜R-F04-150】40 帧四流合并第二源逐位一致＋锚点。
 
-    ranking（weight 1.0）与 timing（weight 2.0）按投递帧合并独立
-    复算，与引擎实际产出/stats、流计数四点核对；首事件锚点
-    （帧 7 timing flat：score 0.0）。
+    ranking（1.0）/timing（2.0）/event_driven（1.0）/mean_reversion
+    （1.0）按投递帧合并独立复算，与引擎实际产出/stats、流计数四
+    点核对；首事件锚点（帧 2 event_driven flat：score 0.0）。
     """
     graph = make_graph()
     graph.run(40)
@@ -149,28 +161,28 @@ def test_natural_flow_second_source_40f(make_graph):
     actual = [r["envelope"]["payload"]
               for r in graph.events_of_body(BODY_ID, "signal.resolved")]
     assert outs == actual
-    assert len(actual) == 28
+    assert len(actual) == 63
     assert body.state["weights"] == DEFAULT_WEIGHTS
-    assert body.stats() == {"sources": 2, "events": 28, "passed": 28}
-    assert graph.pushed("signal.resolved") == 28
+    assert body.stats() == {"sources": 4, "events": 63, "passed": 63}
+    assert graph.pushed("signal.resolved") == 63
     assert actual[0] == {"id": "resolved", "side": "flat", "score": 0.0,
-                         "sources": {"signal.timing": 0.0}, "as_of": 2.4}
+                         "sources": {"signal.event_driven": 0.0}, "as_of": 2.4}
 
 
 def test_injection_hold_skips_vote(make_graph):
     """【signal.conflict_resolver｜用例｜正｜R-F04-150】注入 hold：无有效票，整批只计数。
 
     帧 14 注入 R1 side=hold：hold 不在方向映射 → 批内零票 →
-    passed 4→5、events 保持 4。
+    passed 10→11、events 保持 10。
     """
     graph = make_graph()
     graph.run(13)
     body = graph.body(BODY_ID)
-    assert body.state["events"] == 4 and body.state["passed"] == 4
+    assert body.state["events"] == 10 and body.state["passed"] == 10
     graph.submit("signal.ranking", "Evt", "signal.ranking", "R1",
                  {"id": "R1", "side": "hold", "score": 1.0}, ts=15.6)
     graph.run(1)
-    assert body.state["events"] == 4 and body.state["passed"] == 5
+    assert body.state["events"] == 10 and body.state["passed"] == 11
 
 
 def test_injection_unknown_kind_zero_weight(make_graph):
@@ -185,7 +197,7 @@ def test_injection_unknown_kind_zero_weight(make_graph):
                  {"id": "X1", "side": "buy"}, ts=15.6)
     graph.run(1)
     body = graph.body(BODY_ID)
-    assert body.state["events"] == 5 and body.state["passed"] == 5
+    assert body.state["events"] == 11 and body.state["passed"] == 11
     records = [r["envelope"]["payload"]
                for r in graph.events_of_body(BODY_ID, "signal.resolved")]
     assert records[-1] == {"id": "resolved", "side": "flat", "score": 0.0,
@@ -223,8 +235,9 @@ def test_injection_per_stream_weights(make_graph):
 def test_variant_weights_swap_40f(make_graph):
     """【signal.conflict_resolver｜用例｜合｜R-F04-150】变体权重交换全图重算一致＋锚点。
 
-    变体仅改本节点 DSL（ranking 2.0/timing 1.0）；28 事件第二源
-    逐位一致；首末事件探针锚点（首末均 flat 0.0）。
+    变体仅改本节点 DSL（ranking 2.0/timing 1.0，表外流权重
+    0.0）；63 事件第二源逐位一致；首末事件探针锚点（首末均
+    flat 0.0——event_driven 票被 0.0 权重压平）。
     """
     swapped = {"signal.ranking": 2.0, "signal.timing": 1.0}
     graph = make_graph(dsl=dsl_variant(BODY_ID, {"weights": swapped}))
@@ -234,13 +247,13 @@ def test_variant_weights_swap_40f(make_graph):
     actual = [r["envelope"]["payload"]
               for r in graph.events_of_body(BODY_ID, "signal.resolved")]
     assert outs == actual
-    assert len(actual) == 28
+    assert len(actual) == 63
     assert body.state["weights"] == swapped
-    assert body.stats() == {"sources": 2, "events": 28, "passed": 28}
+    assert body.stats() == {"sources": 2, "events": 63, "passed": 63}
     assert actual[0] == {"id": "resolved", "side": "flat", "score": 0.0,
-                         "sources": {"signal.timing": 0.0}, "as_of": 2.4}
+                         "sources": {"signal.event_driven": 0.0}, "as_of": 2.4}
     assert actual[-1] == {"id": "resolved", "side": "flat", "score": 0.0,
-                          "sources": {"signal.ranking": 0.0}, "as_of": 38.4}
+                          "sources": {"signal.event_driven": -1.0}, "as_of": 43.2}
 
 
 # ---- 工厂校验（反/静默） ----

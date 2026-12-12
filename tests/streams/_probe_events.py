@@ -11,6 +11,10 @@ timer.ticks 的到达判定走专用活定时路径（test_anomaly_adjudication�
 其压入/容量探针。
 Task 7 追加 position.update.delay（exec 环延迟配套，不在冻结矩阵内）：origin=
 crafted——与 position.update 同形（延迟体逐事件透传），见文件尾注。
+Task 10 追加 5 条（七缺口闭合新流）：position.margin.alert/
+position.reconcile.alert（G2/G3 告警旁路，按生产体 new_event 出参构造）＋
+position.adjustment.delay/perf.alert.delay/perf.health_report.delay（G4/G5/G6
+延迟配套，与源流同形——延迟体逐事件透传）。
 """
 
 PROBE_EVENTS = {
@@ -118,4 +122,10 @@ PROBE_EVENTS = {
     # （延迟体逐事件透传，kind/payload 原样），origin=crafted（构造自所承载事件
     # 形状，采集文件无此流）。
     'position.update.delay': {'origin': 'crafted', 'cat': 'Evt', 'kind': 'position.update', 'subject': '000001.SZ', 'payload': {'id': '000001.SZ', 'side': 'buy', 'qty': 4, 'close_all': False, 'price': 82.173965, 'fee': 0.098609, 'ts': 26.39999999999999, 'signed_qty': 4}},
+    # Task 10 追加（七缺口闭合新流，不在冻结矩阵内）。
+    'position.margin.alert': {'origin': 'crafted', 'cat': 'Evt', 'kind': 'position.margin.alert', 'subject': 'position.margin', 'payload': {'rule': 'margin_call', 'available': -2847.6, 'shortfall': 2847.6, 'margin_used': 100000.0, 'gross': 200000.0, 'equity': 97152.4, 'as_of': 38.4}},
+    'position.reconcile.alert': {'origin': 'crafted', 'cat': 'Evt', 'kind': 'position.reconcile.alert', 'subject': 'position.reconciler', 'payload': {'rule': 'reconcile_mismatch', 'mismatches': 1, 'symbols': ['600000.SH'], 'as_of': 38.4}},
+    'position.adjustment.delay': {'origin': 'crafted', 'cat': 'Evt', 'kind': 'position.adjustment', 'subject': '600000.SH', 'payload': {'action': 'split', 'old_qty': 4, 'new_qty': 8, 'old_cost': 88.1494, 'new_cost': 44.0747, 'cash_delta': 0.0, 'as_of': 38.4}},
+    'perf.alert.delay': {'origin': 'crafted', 'cat': 'Evt', 'kind': 'perf.alert', 'subject': 'perf.monitor', 'payload': {'kind': 'drawdown', 'equity': 950000.0, 'drawdown': -0.05, 'as_of': 26.4}},
+    'perf.health_report.delay': {'origin': 'crafted', 'cat': 'Evt', 'kind': 'perf.health_report', 'subject': 'perf.health', 'payload': {'score': 100.0, 'level': 'healthy', 'dd_penalty': 0.0001, 'return_bonus': -0.0, 'net_return': -3.2e-07, 'max_drawdown': -3.2e-07, 'as_of': 26.4}},
 }

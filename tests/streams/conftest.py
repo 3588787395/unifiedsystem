@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""任务 5「连线正确性」逐流测试 harness：真实引擎＋95 体默认图（源注入→宿观测）。
+"""任务 5「连线正确性」逐流测试 harness：真实引擎＋98 体默认图（源注入→宿观测）。
 
 【harness｜真实装配】EventBus / Engine / StateStore / TraceRecorder / TimerHeap 与全部
-95 个真实统一体（compile_graph 真实物化）零 mock、零打桩：探针事件走
-engine.submit（真实全局 seq 分配）→ 真实总线队列 → engine.iterate
+98 个真实统一体（任务 10 重锚：＋3 延迟体，旧值 95；compile_graph 真实物化）零 mock、
+零打桩：探针事件走 engine.submit（真实全局 seq 分配）→ 真实总线队列 → engine.iterate
 （_tick → next_batch → _deliver → _snapshot → _switch_version）→
 TraceRecorder 真实观测（queued → delivered → processed）。
 
@@ -40,7 +40,7 @@ AUTO_METRICS_STREAM = "sys.metrics"
 
 
 class StreamProbeHarness:
-    """单图探针台：95 体默认图＋102 流真实总线＋真实引擎（每测试全新装配）。"""
+    """单图探针台：98 体默认图＋107 流真实总线＋真实引擎（每测试全新装配）。"""
 
     def __init__(self):
         self.compiled = compile_graph(build_business_dsl())

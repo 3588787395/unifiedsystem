@@ -197,7 +197,7 @@ def dsl_plus_materializer(node_id="data.materializer",
 
     materializer 在默认图无 DSL 实例（domain-batch-plan B01：工厂缺省
     构造）；按模板 §1 以真实工厂＋TYPE_META 参数在整图上实例化，全图
-    95 体照跑，物化器为第 96 个 DSL 体。
+    98 体照跑，物化器为第 99 个 DSL 体。
     """
     dsl = copy.deepcopy(BUSINESS_DSL)
     dsl["streams"].extend([

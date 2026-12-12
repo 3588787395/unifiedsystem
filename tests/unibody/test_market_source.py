@@ -6,12 +6,14 @@ r_specific：R-F04-112（行情接入：合成/CSV/TDX 回放）、R-F06-268
 harness 级断言承载（真实装配/事件溯源/流统计/确定性复跑）。
 
 §1 真实配置：BUSINESS_DSL 实例节点 data.market_source
-    （params={"seed": 7, "channels": ["bar"]}；seed 由 runner._clone_dsl
-    注入 build_system 的 seed 参数——工程事实，正例经 make_graph(seed=…)，
+    （params={"seed": 7, "channels": ["bar", "tick", "orderbook"]}；seed
+    由 runner._clone_dsl 注入 build_system 的 seed 参数——工程事实，正例
+    经 make_graph(seed=…)，
     反例经 config.graph.compile_graph 直装配）。
-§2 全系统上下文：真实 95 体图全量运行，链路
-    market.session → data.market_source → market.bar
-    → {data.bar_router, clean.field_normalizer}。
+§2 全系统上下文：真实 98 体图全量运行，链路
+    market.session → data.market_source → {market.bar,
+    market.tick, order.book}（G7 三通道，tick/book 得生产者）→
+    market.bar 走 {data.bar_router, clean.field_normalizer}。
 §3 功能面：确定性合成 Bar（bar_payload 第二源）、tick/orderbook 通道、
     连接状态机 connecting→connected、CSV 回放与耗尽（loop_groups=False）、
     seed/channels 校验、长程确定性。
@@ -25,8 +27,9 @@ from conftest import dsl_variant, replay_digest
 
 # 探针标定锚点（seed=7，会话 1，600000.SH）
 ANCHOR_FIRST_BAR = (31.844786, 31.949191, 31.779848, 31.884173, 7108)
-# 任务 7 重锚（§②#1 环延迟体入默认图 95 体＋F-DELAY-1 修复后实测；旧值见 A2 台账）
-ANCHOR_DIGEST_40F = "45b64105b00aa225ae6dd4ee849faed7f44fac893c0ab1b1d5faaac27a23d550"
+# 任务 10 重锚（G8：清洗观测流入快照器后实测；G7 时旧值
+# d4532dee…、更旧 45b64105…见 A2 台账）
+ANCHOR_DIGEST_40F = "c368ea077c165f587a31d3f3383c844beefaa2294e3c17e50f9e455b39c6060d"
 
 
 def _node():
@@ -37,15 +40,19 @@ def _node():
 
 
 def test_dsl_instance_and_wiring(full_graph):
-    """【market_source｜DSL 实例与装配｜正｜R-F04-112】
+    """【market_source｜DSL 实例与装配｜正｜R-F04-112/R-F06-268】
 
-    真实配置实例：params seed=7/channels=["bar"]；订阅 market.session、
-    产出 market.bar；初始状态 synthetic/connecting/零计数。
+    真实配置实例（G7 三通道）：params seed=7/channels=
+    ["bar","tick","orderbook"]；订阅 market.session、产出 market.bar/
+    market.tick/order.book 三流；初始状态 synthetic/connecting/零计数；
+    tick/book 流已注册但默认图零消费者（订阅表空——E1 消除、L7 消除）。
     """
     node = _node()
-    assert node["params"] == {"seed": 7, "channels": ["bar"]}
+    assert node["params"] == {
+        "seed": 7, "channels": ["bar", "tick", "orderbook"],
+    }
     assert node["subscribe"] == ["market.session"]
-    assert node["produce"] == ["market.bar"]
+    assert node["produce"] == ["market.bar", "market.tick", "order.book"]
     graph = full_graph
     body = graph.body("data.market_source")
     assert isinstance(body, MarketSourceBody)
@@ -54,9 +61,11 @@ def test_dsl_instance_and_wiring(full_graph):
         "exhausted": False, "connection": "connecting", "ticks": 0, "books": 0,
     }
     assert "data.market_source" in graph.engine.subscription_table["market.session"]
+    assert graph.engine.subscription_table["market.tick"] == []
+    assert graph.engine.subscription_table["order.book"] == []
     stats = body.stats()
     assert stats["source"] == "synthetic"
-    assert stats["channels"] == ["bar"]
+    assert stats["channels"] == ["bar", "tick", "orderbook"]
     assert stats["label"] == "确定性合成行情（测试基线）"
 
 

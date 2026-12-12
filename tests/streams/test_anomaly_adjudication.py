@@ -21,23 +21,32 @@ clean 34 流；任务 7 新增 exec 环延迟配套流 position.update.delay—�
   4. market.bar.clean：矩阵宿清单漏记 clean.hotspot（scan 子体订阅，
      bodies/business.py:2292）。两处见 test_matrix_error_sink_lists_missed_hotspot。
 
-二、设计如此（53 流）：
+二、设计如此（E3×53，含任务 10 变更后新增 4 条）：
   - timer.ticks（E2）：无统一体生产者，唯一供给是引擎 _tick（engine/core.py:233-258）
     把 TimerHeap 到期项构造为 Tmr/timer.tick 事件注入；实测 29 枚全 processed、
     7 宿全覆盖、过滤宿只收自身 subject（见 test_e2_timer_ticks_by_design_live_supply）。
-  - E3×52（BY_DESIGN_E3_STREAMS）：每条有正证据——生产体 docstring 显式
+  - market.tick/order.book（任务 10 G7 由 E1 迁入）：data.market_source 行情通道
+    旁路——主产出 market.bar 被 2 宿消费（结构性旁路面），tick/order.book
+    分流无下游（见 test_e3_by_design_evidence）。
+  - position.margin.alert/position.reconcile.alert（任务 10 G2/G3 新增）：只报
+    不砍/只读对账的告警旁路，生产体 docstring 显式告警声明。
+  - 其余 E3×49（BY_DESIGN_E3_STREAMS）：每条有正证据——生产体 docstring 显式
     advisory 旁路/估计/审计/观测/遥测声明（如 portfolio.optimizer L8117「产出
     portfolio.optimized（advisory，默认链无消费者）」、risk.gate L8256「超限产出
     审计链四节点事件」、exec.* L6056-6782「advisory 旁路」），或主产出被消费的
     结构性旁路面（pool.alert/pool.sorted：pool.delta/pool.snapshot 被 2+ 宿消费）。
+  - 任务 10 迁出（E3 解除，不再悬空）：perf.alert/perf.health_report/
+    position.adjustment（G4/G5/G6 延迟体接入）。
 
-三、呈报不改（10 流，处置归业主；config 只读，测试零改动）：
-  - E1×3 死声明流（ctl/market.tick/order.book）：默认图无生产体、无订阅体、
-    探针可入永不投递（见 test_e1_dead_streams_reported_unchanged）。
-  - E3×7 无正证据流（REPORT_E3_STREAMS）：生产体 docstring 无任何 advisory/
-    观测类声明，输出属转换/决策/信号面却未接入主径——主径 BarValidator
-    （bodies/business.py:715-727）仅校验价格成交量，不去重、不填充、不复权、
-    不标准化；ML 预测与两类信号亦无下游。
+三、呈报不改（1 流，处置归业主；config 只读，测试零改动）：
+  - E1×1 死声明流（ctl）：默认图无生产体、无订阅体、探针可入永不投递
+    （见 test_e1_dead_streams_reported_unchanged）。market.tick/order.book
+    原属本类，任务 10 G7 行情通道落地后获生产者迁入「设计如此」。
+  - E3 呈报清零（任务 10 七缺口闭合）：原 E3×7 无正证据流
+    （REPORT_E3_STREAMS——dedup/filled/normalized/adjusted 四数据面、
+    event_driven/mean_reversion 两信号面、feature.prediction）已全部接入
+    下游（data.snapshotter 观测兜底 / signal.conflict_resolver / signal.ranking），
+    REPORT_E3_STREAMS 置空存档；原断言处置见 git 历史。
 """
 from __future__ import annotations
 
@@ -67,21 +76,17 @@ _MATRIX_CORRECTIONS = frozenset(
 # ---- 三分法裁决集（本模块为权威实现；anomalies-adjudication.md 同源） ----
 
 #: 呈报不改（一）：E1 死声明流——接线或移除归业主决策，测试与文档零改动。
-E1_DEAD_STREAMS = frozenset({"ctl", "market.tick", "order.book"})
+#: 任务 10 G7 行情通道落地后 market.tick/order.book 获得生产者 data.market_source
+#: 迁入 E3「设计如此」（结构性旁路：主产出 market.bar 被消费），本集只剩 ctl。
+E1_DEAD_STREAMS = frozenset({"ctl"})
 
-#: 呈报不改（二）：E3 无正证据流——转换/决策/信号面未接入主径，且生产体
-#: docstring 无 advisory/旁路/观测类声明（证据规则见 _has_advisory_evidence）。
-REPORT_E3_STREAMS = frozenset({
-    "data.field.normalized",   # 字段标准化输出未接入主径（BarValidator 不标准化）
-    "feature.prediction",      # ML 预测（F-FEAT-12）未接入信号链
-    "market.bar.adjusted",     # 复权数据（F-CLEAN-4）未接入主径（BarValidator 仅校验）
-    "market.bar.dedup",        # 去重数据（F-CLEAN-6）未接入主径（BarValidator 仅校验）
-    "market.bar.filled",       # 填充数据（F-CLEAN-2）未接入主径（BarValidator 仅校验）
-    "signal.event_driven",     # 事件驱动信号（F-SIG-4）未接入排序/组合链
-    "signal.mean_reversion",   # 均值回归信号（F-SIG-5）未接入排序/组合链
-})
+#: 呈报不改（二）：E3 无正证据流——任务 10 七缺口闭合后全部接入下游
+#: （数据面 4 条→data.snapshotter 观测兜底；信号面 2 条→signal.conflict_resolver；
+#: feature.prediction→signal.ranking），本集清空存档（原 7 条见模块 docstring
+#: 三、呈报不改；原断言处置见 git 历史）。
+REPORT_E3_STREAMS = frozenset()
 
-#: 设计如此（E3×52）＝E3 − 呈报：docstring 正证据或结构性旁路面。
+#: 设计如此（E3×53）＝E3 − 呈报：docstring 正证据或结构性旁路面。
 BY_DESIGN_E3_STREAMS = _MATRIX_E3 - REPORT_E3_STREAMS
 
 #: 设计如此（E2×1）：timer.ticks 活定时供给（引擎 _tick，core.py:233-258）。
@@ -111,11 +116,11 @@ def _has_advisory_evidence(harness, stream_id: str) -> bool:
 # ======================= 三分法分类守卫 =======================
 
 def test_three_way_classification_sets():
-    """【流｜三分法守卫】分类集完整、互斥、与矩阵一致（101 流 / 66 处异常）。"""
-    assert len(EXPECTED_STREAMS) == 101
+    """【流｜三分法守卫】分类集完整、互斥、与矩阵一致（106 流 / 58 处异常）。"""
+    assert len(EXPECTED_STREAMS) == 106  # 任务 10 重锚：＋5 新流（旧值 101，见 A2 台账）
     assert _MATRIX_E1 == E1_DEAD_STREAMS | {"field.update.delta"}, (
         "矩阵 E1 集不符：field.update.delta 的 E1 注记为测试错（自环流），"
-        "真实死声明流仅 ctl/market.tick/order.book"
+        "真实死声明流仅 ctl（market.tick/order.book 任务 10 G7 迁入 E3）"
     )
     assert _MATRIX_E2 == {"field.update", "timer.ticks"}, (
         "矩阵 E2 集不符：field.update 的 E2 注记为测试错（真实生产者 clean.hotspot）"
@@ -123,8 +128,8 @@ def test_three_way_classification_sets():
     assert _MATRIX_CORRECTIONS == {
         "field.update", "field.update.delta", "market.bar.clean", "timer.ticks",
     }, "矩阵更正集不符"
-    assert len(REPORT_E3_STREAMS) == 7
-    assert len(BY_DESIGN_E3_STREAMS) == 52
+    assert len(REPORT_E3_STREAMS) == 0  # 任务 10 重锚：七缺口闭合清空（旧值 7，见 A2 台账）
+    assert len(BY_DESIGN_E3_STREAMS) == 53  # 任务 10 重锚：49 旧＋G7×2＋G2/G3×2（旧值 52）
     assert REPORT_E3_STREAMS | BY_DESIGN_E3_STREAMS == _MATRIX_E3
     assert not (REPORT_E3_STREAMS & BY_DESIGN_E3_STREAMS)
     assert not (REPORT_E3_STREAMS & E1_DEAD_STREAMS)
@@ -133,20 +138,23 @@ def test_three_way_classification_sets():
         for stream_id, value in EXPECTED_STREAMS.items()
         if value["anomaly_class"] or value["matrix_correction"]
     }
-    assert len(flagged) == 66, "矩阵异常行数应为 66（E1×4/E2×2/E3×59＋market.bar.clean 宿漏记）"
-    assert len(EXPECTED_STREAMS) - len(flagged) == 35
+    assert len(flagged) == 58, (
+        "异常行数应为 58（E1×2/E2×2/E3×53＋market.bar.clean 宿漏记；"
+        "任务 10 重锚：10 流 E3 解除、4 流迁入/新增）"
+    )
+    assert len(EXPECTED_STREAMS) - len(flagged) == 48  # 任务 10 重锚（旧值 35）
 
 
 # ======================= 图形态与断链/错接扫描 =======================
 
 def test_graph_shape_guards(harness):
-    """【流｜图形态守卫】95 体/102 流/零 issue；运行时流集＝期望 101＋自动 sys.metrics。"""
+    """【流｜图形态守卫】98 体/107 流/零 issue；运行时流集＝期望 106＋自动 sys.metrics。"""
     from config.business_graph import build_business_dsl
 
-    assert len(harness.compiled.bodies) == 95
+    assert len(harness.compiled.bodies) == 98  # 任务 10 重锚：＋3 延迟体（旧值 95，见 A2 台账）
     assert not harness.compiled.issues
     runtime = set(harness.stream_names())
-    assert len(runtime) == 102
+    assert len(runtime) == 107  # 任务 10 重锚：＋5 任务 10 新流（旧值 102）
     assert runtime - set(EXPECTED_STREAMS) == {"sys.metrics"}
     assert set(EXPECTED_STREAMS) <= runtime
     declared = {node["name"] for node in build_business_dsl()["streams"]}

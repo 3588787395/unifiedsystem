@@ -58,7 +58,8 @@ def test_dsl_instance_and_wiring(full_graph):
     """【deduplicator｜DSL 实例与装配｜合｜R-F04-126/R-F10-010】
 
     真实配置实例：params {ttl 300, max_keys 4096}、订阅 routed、产出
-    market.bar.dedup；初始状态空键集；产出流无订阅者（E3 悬空）。
+    market.bar.dedup；初始状态空键集；产出流下游 data.snapshotter
+    （G8 观测回退接线）。
     """
     node = _node()
     assert node["type"] == "deduplicator"
@@ -74,7 +75,8 @@ def test_dsl_instance_and_wiring(full_graph):
                             "passed": 0, "dropped": 0}
     assert set(graph.engine.subscription_table["market.bar.routed"]) == {
         "clean.deduplicator", "clean.time_aligner"}
-    assert graph.engine.subscription_table["market.bar.dedup"] == []  # 悬空
+    assert graph.engine.subscription_table["market.bar.dedup"] == [
+        "data.snapshotter"]
 
 
 def test_quiet_before_first_routed(full_graph):

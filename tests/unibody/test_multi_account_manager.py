@@ -21,17 +21,17 @@ R-F04-204 / F-POS-9：「F-POS-9 多账户管理 MultiAccountManager
   转（数值键/None 目标静默入册——记 verdicts）；映射目标空 →
   ctor ValueError「账户映射目标不能为空: %r=%r」被包装为
   「多账户管理 %s 配置非法: %s」。
-- 类（bodies/business.py L7168-7255）：state 7 键 {account_map,
+- 类（bodies/business.py L7222-7299）：state 7 键 {account_map,
   default_account, per_account, total_exposure, views, events,
   passed}；快照聚合：逐 sorted 标的 account=映射 or 默认，
   exposure=abs(int(qty))×last_price，分账户桶 {symbols,
   gross_exposure}（qty=0 行仍计 symbols 敞口 0——怪癖记
-  verdicts）；kind 守卫（L7211）。
+  verdicts）；kind 守卫（L7265）。
 
 §2 全系统上下文
-- 唯一输入流 position.snapshot：自然 26f 全零；自然 60f 17 件
-  快照 → 17 份账户视图（首视图 main 总敞口 1060.575544、末视
-  图 556.628112）。
+- 唯一输入流 position.snapshot：自然 26f 全零；自然 60f 21 件
+  快照 → 21 份账户视图（首视图 main 总敞口 1060.575544；G4
+  落账环退市清仓后末视图敞口 0.0、标的仍计数）。
 - 账户视图为咨询流：position.account_view 无任何消费者（探针
   A 节 subscription_table 空）——汇总/分账户视图不回写持仓簿。
 - 注入快照同时到达 margin/reconciler 等 9 订阅体——数值载荷
@@ -51,9 +51,10 @@ R-F04-204 / F-POS-9：「F-POS-9 多账户管理 MultiAccountManager
   account_map {123: 456}→{"123": "456"}、{S.SZ: None}→目标
   "None"。
 
-第二源纪律：自然 60f 以独立重放（_replay 镜像 _run L7205-7246
-全语义）比对 17 份视图与末态；变体同批投递记录重放；常量锚点
-取自 b06_probe14_out.json（真实引擎一次校准，2026-12-10）。
+第二源纪律：自然 60f 以独立重放（_replay 镜像 _run L7259-7297
+全语义）比对 21 份视图与末态；变体同批投递记录重放；常量锚点
+取自 b06_probe14_out.json（真实引擎一次校准，2026-12-10）＋
+任务10 G4 后重校（探针）。
 """
 import pytest
 
@@ -73,7 +74,7 @@ _NODE = {
     "params": {"account_map": {}, "default_account": "main"},
 }
 
-# 自然 60f 锚点（b06_probe14_out.json，真实引擎校准）
+# 自然 60f 锚点（b06_probe14_out.json 校准；任务10 G4 后重校）
 _NATURAL60_FIRST = {
     "per_account": {"main": {"symbols": 3, "gross_exposure": 1060.575544}},
     "accounts": 1,
@@ -81,26 +82,26 @@ _NATURAL60_FIRST = {
     "as_of": 26.4,
 }
 _NATURAL60_LAST = {
-    "per_account": {"main": {"symbols": 3, "gross_exposure": 556.628112}},
+    "per_account": {"main": {"symbols": 3, "gross_exposure": 0.0}},
     "accounts": 1,
-    "total_exposure": 556.628112,
+    "total_exposure": 0.0,
     "as_of": 64.8,
 }
 _NATURAL60_STATS = {
     "accounts": 1,
-    "total_exposure": 556.628112,
-    "views": 17,
-    "events": 17,
-    "passed": 17,
+    "total_exposure": 0.0,
+    "views": 21,
+    "events": 21,
+    "passed": 21,
 }
 _ROUTE60_LAST = {
     "per_account": {
-        "acc_a": {"symbols": 1, "gross_exposure": 378.50162},
-        "acc_b": {"symbols": 1, "gross_exposure": 76.509824},
-        "main": {"symbols": 1, "gross_exposure": 101.616668},
+        "acc_a": {"symbols": 1, "gross_exposure": 0.0},
+        "acc_b": {"symbols": 1, "gross_exposure": 0.0},
+        "main": {"symbols": 1, "gross_exposure": 0.0},
     },
     "accounts": 3,
-    "total_exposure": 556.628112,
+    "total_exposure": 0.0,
     "as_of": 64.8,
 }
 
@@ -247,17 +248,18 @@ def test_natural_inert_26f(make_graph):
 def test_natural_events_second_source_60f(make_graph):
     """【position.multi_account｜用例｜正｜R-F04-204】
 
-    自然 60f 第二源：17 份视图独立重放逐件比对；首视图 verbatim
+    自然 60f 第二源：21 份视图独立重放逐件比对；首视图 verbatim
     （main 单账户 3 标的总敞口 1060.575544）；末视图 verbatim
-    （556.628112）；stats verbatim。
+    （G4 落账环退市清仓 → 敞口 0.0、3 标的仍计数）；stats
+    verbatim（views 21）。
     """
     graph = make_graph(dsl=BUSINESS_DSL)
     graph.run(60)
     delivered = _delivered(graph)
-    assert len(delivered) == 17
+    assert len(delivered) == 21
     replay = _replay(delivered)
     views = _views(graph)
-    assert len(views) == 17
+    assert len(views) == 21
     assert views == replay["views"]
     assert views[0] == _NATURAL60_FIRST
     assert views[-1] == _NATURAL60_LAST
@@ -271,26 +273,26 @@ def test_account_map_routing_60f(make_graph):
 
     account_map 路由（探针 B 节）：{000001.SZ: acc_a, 000858.SZ:
     acc_b} → 3 账户，600000.SH 入默认 main；末视图逐账户
-    verbatim（acc_a 378.50162 / acc_b 76.509824 / main
-    101.616668，合计=总敞口 556.628112）；重放逐件比对。
+    verbatim（G4 落账退市清仓后 acc_a/acc_b/main 各 1 标的敞口
+    0.0，合计=总敞口 0.0）；重放逐件比对。
     """
     account_map = {"000001.SZ": "acc_a", "000858.SZ": "acc_b"}
     graph = make_graph(dsl=dsl_variant(BODY_ID, params={"account_map": account_map}))
     graph.run(60)
     delivered = _delivered(graph)
-    assert len(delivered) == 17
+    assert len(delivered) == 21
     replay = _replay(delivered, account_map=account_map)
     views = _views(graph)
-    assert len(views) == 17
+    assert len(views) == 21
     assert views == replay["views"]
     assert views[-1] == _ROUTE60_LAST
     assert views[-1]["accounts"] == 3
     assert graph.body(BODY_ID).stats() == {
         "accounts": 3,
-        "total_exposure": 556.628112,
-        "views": 17,
-        "events": 17,
-        "passed": 17,
+        "total_exposure": 0.0,
+        "views": 21,
+        "events": 21,
+        "passed": 21,
     }
 
 
