@@ -11,8 +11,10 @@ r_specific（R-F04-153）：「F-PORT-1 权重分配 WeightAllocator
     权重计算，role=operator，subscribe=["pool.delta","market.bar.clean"]，
     produce=["portfolio.target"]，params={"source":"pool.resident",
     "weight":0.2,"mode":"equal"}）；工厂 _factory_weights（config/graph.py
-    L2555：weight=_require_float（L926，数值字符串/bool 静默强转，NaN
-    比较为 False 而放行），weight<=0 → ConfigError「权重必须为正: %s」，
+    L2555：weight=_require_float（L926，数值字符串/bool 静默强转；NaN
+    于任务11（裁定 R5 ②，2026-12-12）起显式拒绝：weight != weight →
+    ConfigError「统一体 %s 的 weight 不能为 NaN」），weight<=0 →
+    ConfigError「权重必须为正: %s」，
     mode 透传）构造 WeightsBody（bodies/business.py L7930：
     source="pool.resident"、weight=0.2、mode="equal"、optimize_period=20、
     optimize_window=30，state 十一键（mode/scores 为 F-PORT-1 三模式
@@ -47,7 +49,7 @@ r_specific（R-F04-153）：「F-PORT-1 权重分配 WeightAllocator
     非收敛降级保持旧权重；source=pool.candidate 与 weight=0.3 变体；
     注入合例（新标的停留链→无 bar 时 10.0 兜底价目标；两根新 bar→
     closes/returns 就位）；配置反例（weight<=0、非数值拒绝）；weight
-    数值字符串 "0.3"/bool/NaN 静默强转记录。
+    数值字符串 "0.3"/bool 静默强转记录；NaN 拒绝（任务11 裁定 R5 ②）。
 
 第二源纪律：期望值由独立第二源重算——按引擎真实投递序（iteration,
     流注册序, seq）回放交付本体的 market.bar.clean/pool.delta 记录，
@@ -58,7 +60,6 @@ r_specific（R-F04-153）：「F-PORT-1 权重分配 WeightAllocator
     g1-probe-out.json，seed=7）断言。
 """
 
-import math
 import re
 
 import pytest
@@ -378,7 +379,7 @@ def test_wiring(make_graph):
 def test_natural_targets_second_source(make_graph):
     """【portfolio.weights｜用例｜正｜R-F04-153】
 
-    26 帧自然波：独立第二源按真实投递序回放 40 根收盘 Bar＋71 条池
+    26 帧自然波：独立第二源按真实投递序回放 40 根收盘 Bar＋62 条池
     delta，重算 6 条目标载荷，与真实 portfolio.target 逐字段一致，
     并与探针校准常数（3 条 Resident 0.2＋3 条 Leaving 0.0）吻合；
     目标投递迭代 {24, 26}。
@@ -387,7 +388,10 @@ def test_natural_targets_second_source(make_graph):
     graph.run(26)
     records = _delivered(graph)
     assert sum(1 for r in records if r["kind"] == "market.bar.clean") == 40
-    assert sum(1 for r in records if r["kind"] == "pool.delta") == 71
+    # R1（任务11 工作1）：原值 71；pool.resident 链吸收经 pool.resident.delay1
+    # 延迟 1 帧后，9 条链吸收更新型 resident delta（改前 f24 送达）移出
+    # 26 帧窗（f30 追平探针：总数 106=106，其余 62 条逐键不变），稳定新锚 62。
+    assert sum(1 for r in records if r["kind"] == "pool.delta") == 62
 
     replay = _replay(records)
     actual = _actual_targets(graph)
@@ -458,7 +462,7 @@ def test_natural_stats(make_graph):
 def test_repeated_phase_deltas_no_duplicates(make_graph):
     """【portfolio.weights｜用例｜反｜R-F04-153】
 
-    同阶段重复 delta 不重复下单：26 帧自然波 18 条停留池 Resident
+    同阶段重复 delta 不重复下单：26 帧自然波 9 条停留池 Resident
     delta、9 条 Leaving delta 实际送达本体，但只产出 3 条进入目标＋
     3 条清零目标——阶段真变化才下单，重复投递全部被状态机吞掉。
     """
@@ -475,7 +479,10 @@ def test_repeated_phase_deltas_no_duplicates(make_graph):
         (record["envelope"]["payload"].get("record") or {}).get("phase")
         for record in resident
     ]
-    assert phases.count("Resident") == 18
+    # R1（任务11 工作1）：原值 18；resident 的 9 条链吸收更新型 delta
+    # （候选池 Resident 相位记录回写，改前 f24 送达）经 delay1 延迟后
+    # 移出 26 帧窗，窗内仅剩 9 条命令驱动首驻 delta。
+    assert phases.count("Resident") == 9
     assert phases.count("Leaving") == 9
 
     actual = _actual_targets(graph)
@@ -731,8 +738,9 @@ def test_config_silent_coercions(make_graph):
 
     静默强转记录：weight="0.3"（数值字符串）经 _require_float 静默
     float() 为 0.3 并真实流入行为（注入停留链目标权重 0.3）；bool
-    True → 1.0；NaN 比较为 False 而越过 weight<=0 预检过工厂——
-    记录该边界，不误报为反例。
+    True → 1.0；NaN 曾因比较为 False 越过 weight<=0 预检过工厂
+    （旧记录项）——任务11 工作5（B06 §2 ②）修复后工厂显式拒绝
+    NaN（weight != weight → ConfigError），见尾部 A2 重锚。
     """
     dsl = dsl_variant(BODY_ID, params={"weight": "0.3"})
     assert _node(dsl=dsl)["params"]["weight"] == "0.3"
@@ -755,9 +763,16 @@ def test_config_silent_coercions(make_graph):
     graph_bool = make_graph(dsl=dsl_bool)
     assert graph_bool.body(BODY_ID).weight == 1.0
 
-    dsl_nan = dsl_variant(BODY_ID, params={"weight": float("nan")})
-    graph_nan = make_graph(dsl=dsl_nan)
-    assert math.isnan(graph_nan.body(BODY_ID).weight)
+    # A2 重锚（任务11 工作5，B06 §2 ② 裁定）：旧断言 NaN 静默过
+    # 工厂——dsl_nan 变体经 make_graph 成功且
+    # assert math.isnan(graph_nan.body(BODY_ID).weight)（NaN 比较
+    # 为 False 越过 weight<=0 预检，静默缺口记 verdicts）；修复后
+    # _factory_weights 显式 NaN 拒绝。
+    with pytest.raises(ConfigError) as excinfo:
+        make_graph(dsl_variant(BODY_ID, params={"weight": float("nan")}))
+    assert str(excinfo.value) == (
+        "统一体 portfolio.weights 的 weight 不能为 NaN: nan"
+    )
 
 
 # ---- 八、复跑等价 ----

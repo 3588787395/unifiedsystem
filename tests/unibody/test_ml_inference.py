@@ -497,7 +497,7 @@ def test_long_run_second_source_60f(full_graph):
         per_iter[record["iteration"]] = per_iter.get(record["iteration"], 0) + 1
     assert per_iter == PER_ITER_60
     last = events[-1]
-    assert last["seq"] == 6038
+    assert last["seq"] == 6333  # 任务 11 重锚（R1）：pool.delta 经 delay1 转发产 pool.delta.delay 新事件，60 帧内全局 store seq 位移 +295（旧值 6038＝任务 10 时值；6038+295=6333；见 task11/pool-and-259.md）
     assert last["envelope"]["payload"] == {
         "id": "000001.SZ", "features": {"sentiment": 0.5, "surprise": 0.0},
         "prediction": 0.1, "version": "linear-v1", "as_of": 67.2,

@@ -65,6 +65,7 @@ import pytest
 from config.business_graph import BUSINESS_DSL
 from config.graph import ConfigError
 from conftest import dsl_variant, replay_digest
+from engine.envelope import new_event
 
 BODY_ID = "position.margin"
 
@@ -462,6 +463,51 @@ def test_injected_cross_kind_skipped(make_graph):
         "passed": 0,
         "alerts": 0,
     }
+
+
+def test_injected_nonnumeric_equity_skipped(make_graph):
+    """【position.margin｜用例｜反｜R-F04-200】
+
+    E-1 连带修复回归（任务11 R4 批准，同流防护对称）：equity 非数值
+    （"x"）快照经引擎调用形态 body.fn(body.state, [evt])
+    （engine/core.py L278）直调——修复前 float() 抛 ValueError 崩整帧；
+    修复后跳过该事件：不抛异常、零状态增量（snapshots/events/passed
+    不动）、不产 position.margin 事件；正常数值 equity 快照路径回归
+    逐位不变（含第二源）。
+    """
+    graph = make_graph(dsl=BUSINESS_DSL)
+    body = graph.body(BODY_ID)
+    bad = new_event(
+        "Evt", "position.snapshot", "position.book",
+        {"positions": {}, "equity": "x"},
+        {"body": "test.inject"},
+        ts=1.2,
+    )
+    new_state, out_events = body.fn(body.state, [bad])  # 修复前此处 ValueError
+    assert new_state["snapshots"] == 0  # 跳过：零状态增量
+    assert new_state["events"] == 0
+    assert new_state["passed"] == 0
+    assert out_events == []  # 不产 margin 事件
+    assert body.state["snapshots"] == 0  # 直调不回写真图状态（deepcopy 语义）
+    # 正常路径回归：数值 equity 快照照常逐件重算产出（逐位＋第二源）
+    _inject(graph, {"positions": {}, "equity": 1000000.0})
+    graph.run(1)
+    events = _events(graph)
+    assert events == [
+        {
+            "gross_exposure": 0.0,
+            "margin_rate": 0.5,
+            "margin_used": 0.0,
+            "available_margin": 1000000.0,
+            "equity": 1000000.0,
+            "as_of": 0.0,
+        }
+    ]
+    assert events == _replay(_delivered(graph))["events"]
+    state = graph.body(BODY_ID).state
+    assert state["snapshots"] == 1
+    assert state["events"] == 1
+    assert state["passed"] == 1
 
 
 @pytest.mark.parametrize(

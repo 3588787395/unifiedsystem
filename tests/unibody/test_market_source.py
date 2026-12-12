@@ -29,7 +29,9 @@ from conftest import dsl_variant, replay_digest
 ANCHOR_FIRST_BAR = (31.844786, 31.949191, 31.779848, 31.884173, 7108)
 # 任务 10 重锚（G8：清洗观测流入快照器后实测；G7 时旧值
 # d4532dee…、更旧 45b64105…见 A2 台账）
-ANCHOR_DIGEST_40F = "c368ea077c165f587a31d3f3383c844beefaa2294e3c17e50f9e455b39c6060d"
+# 任务 11 重锚（R1）：pool.resident.delay1 环延迟体＋pool.delta.delay
+# 流入图后实测；旧值 c368ea077c165f587a31d3f3383c844beefaa2294e3c17e50f9e455b39c6060d
+ANCHOR_DIGEST_40F = "572fed4609fba10ea39f459fbd7281d556837991cba2a9676f0ea52001c3704e"
 
 
 def _node():

@@ -390,16 +390,20 @@ def _check_l5(compiled, issues, hits) -> None:
                     )
                 )
         if dsl_type == "pool" and getattr(body, "chain_from_delta", False):
-            if "pool.delta" not in body.subscribe:
+            # R1（任务11 工作1）：链吸收流可配置（PoolBody.chain_stream，默认
+            # pool.delta；停留池经 pool.resident.delay1 延迟闭环订
+            # pool.delta.delay）。订阅校验对准链流本身，而非硬编码流名。
+            chain_stream = str(getattr(body, "chain_stream", "") or "pool.delta")
+            if chain_stream not in body.subscribe:
                 hits.append(body.id)
                 issues.append(
                     _issue(
                         "L5",
                         "error",
                         body.id,
-                        "池 %s 声明 chain_from_delta 但未订阅 pool.delta" % body.id,
-                        "在 subscribe 中加入 pool.delta，或关闭 chain_from_delta",
-                        stream="pool.delta",
+                        "池 %s 声明 chain_from_delta 但未订阅 %s" % (body.id, chain_stream),
+                        "在 subscribe 中加入 %s，或关闭 chain_from_delta" % chain_stream,
+                        stream=chain_stream,
                     )
                 )
         if dsl_type == "signal_threshold":

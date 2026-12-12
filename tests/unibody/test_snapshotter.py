@@ -41,7 +41,10 @@ EXPECTED_SOURCES_40F = {"data.fundamental": 76, "data.alt": 76, "data.macro": 19
                         "data.field.normalized": 72, "market.bar.adjusted": 68}
 # 任务 10 重锚（G8 清洗观测流入快照器；旧值 d4532dee…
 # 见 A2 台账）
-ANCHOR_DIGEST_40F = "c368ea077c165f587a31d3f3383c844beefaa2294e3c17e50f9e455b39c6060d"
+# 任务 11 重锚（R1）：pool.resident.delay1 环延迟体＋pool.delta.delay
+# 流入图后实测（与 test_market_source.py 40F 锚逐字节一致）；旧值
+# c368ea077c165f587a31d3f3383c844beefaa2294e3c17e50f9e455b39c6060d
+ANCHOR_DIGEST_40F = "572fed4609fba10ea39f459fbd7281d556837991cba2a9676f0ea52001c3704e"
 
 
 def _source_counts(state):

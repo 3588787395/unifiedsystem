@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""任务 5 逐流 verdict 测试：参数化 106 流（任务 10 重锚：＋5 新流，旧值 100），每流三项 verdict。
+"""任务 5 逐流 verdict 测试：参数化 107 流（任务 11 重锚：＋1 新流，旧值 106；任务 10 曾＋5，旧值 100），每流三项 verdict。
 
 【流｜verdict 项｜R-FXX-NNN】标注模式：逐流 R 溯源引用存于
 _expected_streams.EXPECTED_STREAMS[<stream>]["headline_rs"]（r_candidates 头三条；

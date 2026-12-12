@@ -804,6 +804,17 @@ BUSINESS_DSL = {
             "capacity": 64,
         },
         {
+            # R1（任务11 工作1）：停留池链吸收经延迟体闭环——链流 schema
+            # 仍为 pool.delta（延迟统一体保留原 kind，路由按 kind∈schema）。
+            "name": "pool.delta.delay",
+            "schema": ["pool.delta"],
+            "key": "subject",
+            "order": "FIFO",
+            "buffer": "Bounded",
+            "semantics": "Delta",
+            "capacity": 64,
+        },
+        {
             "name": "pool.sorted",
             "schema": ["pool.sorted"],
             "key": "subject",
@@ -1837,7 +1848,9 @@ BUSINESS_DSL = {
             "type": "pool",
             "label": "停留池",
             "role": "pool",
-            "subscribe": ["pool.command", "pool.delta", "timer.ticks"],
+            # R1（任务11 工作1）：链吸收改经 pool.resident.delay1 延迟闭环，
+            # 停留池产订 pool.delta 的自环由延迟体切断（DS-CYCLE-01）。
+            "subscribe": ["pool.command", "pool.delta.delay", "timer.ticks"],
             "produce": ["pool.snapshot", "pool.delta", "pool.sorted", "pool.alert"],
             "params": {
                 "capacity": 3,
@@ -1850,7 +1863,20 @@ BUSINESS_DSL = {
                 "alert_interval": 3.0,
                 "sector_interval": 5.0,
                 "chain_from_delta": True,
+                "chain_stream": "pool.delta.delay",
             },
+        },
+        # R1（任务11 工作1，DS-CYCLE-01 同 exec/pos/perf 环）停留池链吸收
+        # 延迟体：pool.resident 产 pool.delta→delay1→pool.delta.delay→
+        # pool.resident；链事件 kind 恒为 pool.delta（延迟体保留 kind），
+        # 帧批延迟 1，环内信息延迟切断。
+        {
+            "id": "pool.resident.delay1",
+            "type": "delay",
+            "label": "环延迟",
+            "subscribe": ["pool.delta"],
+            "produce": ["pool.delta.delay"],
+            "params": {"frames": 1},
         },
         {
             "id": "portfolio.weights",

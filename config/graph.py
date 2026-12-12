@@ -1906,7 +1906,16 @@ def _factory_compliance_check(node, ctx):
         raise ConfigError("禁入名单必须是列表: %s（%r）" % (body_id, restricted_list))
     max_qty = params.get("max_qty")
     disclosure_qty = params.get("disclosure_qty")
-    for name, value in (("限购数量", max_qty), ("披露线", disclosure_qty)):
+    # E-6 修复（b07 E-6）：audit_limit 工厂接线——原先本工厂不读
+    # audit_limit（工厂造的体恒为 ctor 缺省 50，DSL 配置面被静默丢弃）；
+    # 现仿 max_qty 消息风格校验并透传：None→缺省 50；非 int→ConfigError；
+    # 非正 int 由 ctor ValueError 经下方统一包装拒绝。
+    audit_limit = params.get("audit_limit")
+    for name, value in (
+        ("限购数量", max_qty),
+        ("披露线", disclosure_qty),
+        ("审计环容量", audit_limit),
+    ):
         if value is not None and not isinstance(value, int):
             raise ConfigError("%s必须是整数: %s（%r）" % (name, body_id, value))
     try:
@@ -1916,6 +1925,7 @@ def _factory_compliance_check(node, ctx):
             restricted_list=restricted_list,
             max_qty=500 if max_qty is None else int(max_qty),
             disclosure_qty=300 if disclosure_qty is None else int(disclosure_qty),
+            audit_limit=50 if audit_limit is None else int(audit_limit),
         )
     except ValueError as exc:
         raise ConfigError("合规检查 %s 配置非法: %s" % (body_id, exc)) from None
@@ -2556,6 +2566,14 @@ def _factory_weights(node, ctx):
     params = node.get("params") or {}
     body_id = str(node["id"])
     weight = _require_float(params, "weight", body_id, 0.2)
+    # B06 §2 ② 修复（任务11 工作5，裁定仅本工厂加固、①③④⑤不动）：
+    # float("nan") 经 _require_float 放行，且 `NaN <= 0` 判 False——NaN
+    # 权重曾静默落入 WeightsBody 向下游传播 NaN。_require_float 为多工厂
+    # 共用校验层（test_performance/test_risk_gate/test_risk_drawdown 另有
+    # NaN 合法断言），不得在该层拒绝；故仅在本工厂以自不等
+    # （value != value）判定并拒绝 NaN。
+    if weight != weight:
+        raise ConfigError("统一体 %s 的 weight 不能为 NaN: %r" % (body_id, weight))
     if weight <= 0.0:
         raise ConfigError("权重必须为正: %s" % body_id)
     body = WeightsBody(
@@ -2988,6 +3006,11 @@ def _factory_pool(node, ctx):
         phases = tuple(phases)
         if len(phases) != 5:
             raise ConfigError("池阶段必须是五元组: %s" % node.get("id"))
+    chain_stream = params.get("chain_stream")
+    if chain_stream is None:
+        chain_stream = "pool.delta"
+    elif not isinstance(chain_stream, str) or not chain_stream:
+        raise ConfigError("池链流名称必须是非空字符串: %s" % node.get("id"))
     try:
         body = PoolBody(
             str(node["id"]),
@@ -3005,6 +3028,7 @@ def _factory_pool(node, ctx):
             phases=phases,
             label=str(node.get("label") or ""),
             chain_from_delta=bool(params.get("chain_from_delta", False)),
+            chain_stream=chain_stream,
             allow_reenter=bool(params.get("allow_reenter", False)),
         )
     except ValueError as exc:

@@ -47,7 +47,7 @@ def test_dsl_instance_and_wiring(make_graph):
     out_kinds 均空——纯终端计数体）；流订阅表单点收口。
     """
     graph = make_graph(dsl=_demo_dsl())
-    assert len(graph.engine.body_table) == 101  # 任务 10 重锚：G4/G5/G6 三延迟体 95→98 DSL 体（旧值见 A2 台账）
+    assert len(graph.engine.body_table) == 102  # 任务 11 重锚（R1）：pool.resident.delay1 环延迟体并入 101→102（旧值 101＝任务 10 时值，G4/G5/G6 三延迟体 95→98 DSL 体；见 task11/pool-and-259.md）
     body = graph.body("hotspot.score")
     assert isinstance(body, HotspotScore)
     assert body.subscribe == ["demo.delta"]

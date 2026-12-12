@@ -34,7 +34,9 @@ r_specific（task1/test-plan/type-coverage-map.json；docs/design-spec.md 唯一
     曲线、11 报告、双订阅同源去重 2 处、末件悬空 queued、G6 链 trace
     19 条、健康度落地 8 条 99.68/healthy）、带日期快照 DATED 分支槽覆盖
     （dates/index 不动不去重）、无日期同权益同 ts 去重、无 equity 键/
-    非正 equity 跳过、initial_equity 参数变体（500000.0 基准换轨）、
+    非正 equity 跳过、E-1 连带修复回归（equity 非数值 "x" 防护跳过：
+    引擎调用形态 body.fn 直调，见 test_nonnumeric_equity_skipped）、
+    initial_equity 参数变体（500000.0 基准换轨）、
     G5 越限告警链（mdd≤-0.05 临界告警逐级落地 badge 0→0→1→2＋last_alert
     逐级覆盖、var_95≤-0.03 var_breach 强升曲线双期分位两次告警、浅回撤
     反例零告警、延迟流直注徽章分支）、G6 健康度直注落地（score/level
@@ -66,6 +68,7 @@ from bodies.business import PerformanceBody
 from config.business_graph import BUSINESS_DSL
 from config.graph import ConfigError
 from conftest import dsl_variant, replay_digest
+from engine.envelope import new_event
 
 BODY_ID = "metrics.performance"
 NODE_TYPE = "performance"
@@ -793,6 +796,39 @@ def test_skips_events_without_equity_or_nonpositive(full_graph):
     assert full_graph.payloads("metrics.report") == []
     assert full_graph.pushed("metrics.report") == 0
     assert full_graph.trace_events("metrics.report") == []
+
+
+def test_nonnumeric_equity_skipped(full_graph):
+    """【performance｜用例｜反｜R-F04-235】E-1 连带修复回归（任务11 R4
+    批准，同流防护对称）：equity 非数值（"x"）快照经引擎调用形态
+    body.fn(body.state, [evt])（engine/core.py L278）直调——修复前
+    _round→float 抛 ValueError 崩整帧（探针实证 business.py L32）；
+    修复后跳过该事件：不抛异常、18 键全初值零增量、不产报告；正常
+    数值快照路径回归逐位不变。
+
+    语义边界对照（跳过契约）：无 equity 键/数值 ≤0 照旧跳过（默认
+    语义），仅不可解析（"x"）新增防护跳过。
+    """
+    full_graph.run(8)
+    body = full_graph.body(BODY_ID)
+    assert body.state == dict(INITIAL_STATE)
+    bad = new_event(
+        "Evt", "position.snapshot", "position.book",
+        _snap("x"), {"body": "test.inject"}, ts=9.6,
+    )
+    new_state, out_events = body.fn(body.state, [bad])  # 修复前此处 ValueError
+    assert new_state == dict(INITIAL_STATE)  # 跳过：18 键全初值零增量
+    assert out_events == []  # 不产 metrics.report
+    assert body.state == dict(INITIAL_STATE)  # 直调不回写真图状态（deepcopy 语义）
+    # 正常路径回归：数值快照照常加点产报告（attribution 派生件去重）
+    full_graph.submit("position.snapshot", "Evt", "position.snapshot",
+                      "position.book", _snap(1100000.0), ts=10.8)
+    full_graph.run(2)  # f10 s_a 加点；f11 mu_a 同权益同 ts 去重
+    body = full_graph.body(BODY_ID)
+    assert body.state["equity_curve"] == [1000000.0, 1100000.0]
+    assert body.state["valuation_updates"] == 1
+    assert body.state["last_ts"] == 10.8
+    assert len(full_graph.payloads("metrics.report")) == 1
 
 
 def test_initial_equity_variant_rebased_returns(full_graph, make_graph):

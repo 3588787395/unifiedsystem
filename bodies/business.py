@@ -5277,7 +5277,16 @@ class StressTesterBody(Body):
                 weights[symbol] = weight
                 new_state["weights"] = weights
             elif event.kind == "position.snapshot":
-                nav = float(payload.get("equity", 0.0) or 0.0)
+                # E-1 修复（b07 E-1，防护对称）：equity 非数值（如注入 "x"）
+                # 曾令 float() 抛 ValueError 崩整帧——共享 position.snapshot 流上
+                # 的坏值会连带压测体一起炸；同流 DrawdownControllerBody 的
+                # equity 解析已有 try/except 跳过防护（L8684-8687），此处补齐
+                # 对称防护：不可解析 equity 跳过该事件（continue——不计数、
+                # 不产压力报告、帧存活）。
+                try:
+                    nav = float(payload.get("equity", 0.0) or 0.0)
+                except (TypeError, ValueError):
+                    continue
                 if nav > 0.0:
                     new_state["nav"] = _round(nav)
             else:
@@ -5363,8 +5372,10 @@ class RiskBudgetAllocatorBody(Body):
                 "risk_budget": self.risk_budget,
                 "vols": {},
                 "budgets": {},
+                # E-5 修复（b07 E-5）：移除冗余 events 计数——原与 allocations
+                # 在同一点自增、恒等双计数（ctor/_run/stats 三处对称），裁定只保
+                # allocations 单计数；旧快照残留 events 键不读不写不崩（兼容）。
                 "allocations": 0,
-                "events": 0,
                 "passed": 0,
             },
             fn=self._run,
@@ -5390,7 +5401,8 @@ class RiskBudgetAllocatorBody(Body):
                 continue
             vols[symbol] = current
             new_state["vols"] = vols
-            new_state["events"] = int(new_state.get("events", 0)) + 1
+            # E-5 修复（b07 E-5）：此处原冗余 events 自增（与下方 allocations
+            # 同点双计数）已移除——只保 allocations 单计数。
             # 逆波动率权重：w ∝ 1/vol；vol<=0 不参与；全缺则等权兜底
             inverse = {s: (1.0 / v if v > 0.0 else 0.0) for s, v in vols.items()}
             total = sum(inverse.values())
@@ -5429,7 +5441,8 @@ class RiskBudgetAllocatorBody(Body):
             "symbols": len(self.state.get("vols") or {}),
             "budgets": dict(self.state.get("budgets") or {}),
             "allocations": int(self.state.get("allocations", 0)),
-            "events": int(self.state.get("events", 0)),
+            # E-5 修复（b07 E-5）：stats 不再上报冗余 events（原与 allocations
+            # 恒等双计数，已随 E-5 移除）。
             "passed": int(self.state.get("passed", 0)),
         }
 
@@ -6938,7 +6951,16 @@ class MarginCalculatorBody(Body):
                 continue
             payload = event.payload or {}
             positions = dict(payload.get("positions") or {})
-            equity = float(payload.get("equity", 0.0) or 0.0)
+            # E-1 连带修复（任务11 R4 批准，同流防护对称）：equity 非数值
+            # （如注入 "x"）曾令 float() 抛 ValueError 崩整帧——同流
+            # TargetPositionGeneratorBody/DrawdownControllerBody/
+            # StressTesterBody 的 equity 解析均有 try/except 跳过防护，
+            # 此处补齐对称防护：不可解析 equity 跳过该事件（不更新快照
+            # 状态、不产 position.margin 事件）。
+            try:
+                equity = float(payload.get("equity", 0.0) or 0.0)
+            except (TypeError, ValueError):
+                continue
             gross = sum(
                 abs(int(row.get("qty", 0) or 0)) * float(row.get("last_price", 0.0) or 0.0)
                 for row in positions.values()
@@ -7177,7 +7199,19 @@ class CorporateActionProcessorBody(Body):
                     float(new_state.get("dividends", 0.0)) + cash_delta
                 )
             elif action == "split":
-                ratio = float(payload.get("ratio", 1.0) or 1.0)
+                # 任务11 工作4 修复（b10 §1.4 裁定）：ratio 显式解析——旧式
+                # `float(payload.get("ratio", 1.0) or 1.0)` 中 0 为假值被 or
+                # 短路回退 1.0，产 1:1 空转拆股调整，且下方 ratio<=0 守卫对 0
+                # 不可达（死分支）；非数值（如 "x"）则 float() 直接抛异常崩帧。
+                # 现改为：解析失败→跳过（events 照旧 +1 后 continue，仿未知
+                # action 分支）；ratio<=0（含 0）→跳过（守卫由死转活）；负
+                # ratio 行为不变；正常 ratio 路径逐位不变。
+                raw_ratio = payload.get("ratio", 1.0)
+                try:
+                    ratio = float(raw_ratio)
+                except (TypeError, ValueError):
+                    new_state["events"] = int(new_state.get("events", 0)) + 1
+                    continue
                 if ratio <= 0.0:
                     new_state["events"] = int(new_state.get("events", 0)) + 1
                     continue
@@ -9286,7 +9320,16 @@ class AttributionBody(Body):
                 for row in positions.values()
             )
             cash = float(payload.get("cash", 0.0) or 0.0)
-            equity = float(payload.get("equity", 0.0) or 0.0)
+            # E-1 连带修复（任务11 R4 批准，同流防护对称）：equity 非数值
+            # （如注入 "x"）曾令 float() 抛 ValueError 崩整帧——同流
+            # TargetPositionGeneratorBody/DrawdownControllerBody/
+            # StressTesterBody 的 equity 解析均有 try/except 跳过防护，
+            # 此处补齐对称防护：不可解析 equity 跳过该事件（不更新
+            # updates/last、不产 metrics.update 事件）。
+            try:
+                equity = float(payload.get("equity", 0.0) or 0.0)
+            except (TypeError, ValueError):
+                continue
             realized = float(payload.get("realized", 0.0) or 0.0)
             turnover = float(payload.get("turnover", 0.0) or 0.0)
             new_state["updates"] = int(new_state.get("updates", 0)) + 1
@@ -9428,7 +9471,16 @@ class PerformanceBody(Body):
                 continue
             if "equity" not in payload:
                 continue
-            equity = _round(payload.get("equity", 0.0))
+            # E-1 连带修复（任务11 R4 批准，同流防护对称）：equity 非数值
+            # （如注入 "x"）经 _round→float 抛 ValueError 崩整帧（探针实
+            # 证 business.py L32）——同流 TargetPositionGeneratorBody/
+            # DrawdownControllerBody/StressTesterBody 的 equity 解析均有
+            # try/except 跳过防护，此处补齐对称防护：不可解析 equity 跳过
+            # 该事件（不进净值曲线、不产 metrics.report）。
+            try:
+                equity = _round(payload.get("equity", 0.0))
+            except (TypeError, ValueError):
+                continue
             if equity <= 0.0:
                 continue
             date = str(payload.get("date") or "")

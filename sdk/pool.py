@@ -133,6 +133,7 @@ class PoolBody(Body):
         subscribe=None,
         produce=None,
         chain_from_delta=False,
+        chain_stream="pool.delta",
         allow_reenter=False,
     ):
         phases = tuple(PHASES if phases is None else phases)
@@ -160,14 +161,17 @@ class PoolBody(Body):
         self.schema_name = str(schema_name)
         self.phases = phases
         self.chain_from_delta = bool(chain_from_delta)
+        self.chain_stream = str(chain_stream)
+        if not self.chain_stream:
+            raise ValueError("chain_stream 不得为空: %s" % body_id)
         self.allow_reenter = bool(allow_reenter)
         self.transitions = cycle_transitions(phases)
         validate_lifecycle(phases, self.transitions)
 
         sub = list(subscribe) if subscribe is not None else [WRITE_STREAM, "timer.ticks"]
         prod = list(produce) if produce is not None else list(READ_STREAMS)
-        if self.chain_from_delta and "pool.delta" not in sub:
-            sub.append("pool.delta")
+        if self.chain_from_delta and self.chain_stream not in sub:
+            sub.append(self.chain_stream)
 
         # 路由记录与告警只存放实例上，不进入 state（避免污染快照字节）
         self._lock = threading.Lock()
@@ -203,6 +207,9 @@ class PoolBody(Body):
             elif event.kind == WRITE_KIND and event.cat in WRITE_CATS:
                 self._on_command(new_state, event, out, now)
             elif self.chain_from_delta and event.kind == "pool.delta":
+                # 链吸收按 kind 分派而非流名：链流（默认 pool.delta，或经
+                # 延迟体转发的 pool.delta.delay）schema 恒为 pool.delta，
+                # 延迟/转发统一体保留原 kind，路由按 kind∈schema 归流。
                 self._on_chain(new_state, event, out, now)
             if ts > 0.0:
                 new_state["last_ts"] = ts

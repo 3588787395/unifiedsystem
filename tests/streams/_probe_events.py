@@ -15,6 +15,8 @@ Task 10 追加 5 条（七缺口闭合新流）：position.margin.alert/
 position.reconcile.alert（G2/G3 告警旁路，按生产体 new_event 出参构造）＋
 position.adjustment.delay/perf.alert.delay/perf.health_report.delay（G4/G5/G6
 延迟配套，与源流同形——延迟体逐事件透传）。
+Task 11 追加 pool.delta.delay（R1 池链吸收延迟配套，不在冻结矩阵内）：
+与 pool.delta 同形（pool.resident.delay1 逐事件透传），见文件尾注。
 """
 
 PROBE_EVENTS = {
@@ -128,4 +130,7 @@ PROBE_EVENTS = {
     'position.adjustment.delay': {'origin': 'crafted', 'cat': 'Evt', 'kind': 'position.adjustment', 'subject': '600000.SH', 'payload': {'action': 'split', 'old_qty': 4, 'new_qty': 8, 'old_cost': 88.1494, 'new_cost': 44.0747, 'cash_delta': 0.0, 'as_of': 38.4}},
     'perf.alert.delay': {'origin': 'crafted', 'cat': 'Evt', 'kind': 'perf.alert', 'subject': 'perf.monitor', 'payload': {'kind': 'drawdown', 'equity': 950000.0, 'drawdown': -0.05, 'as_of': 26.4}},
     'perf.health_report.delay': {'origin': 'crafted', 'cat': 'Evt', 'kind': 'perf.health_report', 'subject': 'perf.health', 'payload': {'score': 100.0, 'level': 'healthy', 'dd_penalty': 0.0001, 'return_bonus': -0.0, 'net_return': -3.2e-07, 'max_drawdown': -3.2e-07, 'as_of': 26.4}},
+    # Task 11 追加（R1 池链吸收延迟配套流，不在冻结矩阵内）：与 pool.delta
+    # 同形（pool.resident.delay1 逐事件透传，kind/payload 原样），origin=crafted。
+    'pool.delta.delay': {'origin': 'crafted', 'cat': 'Evt', 'kind': 'pool.delta', 'subject': '000001.SZ', 'payload': {'op': 'put', 'id': '000001.SZ', 'record': {'phase': 'Candidate', 'score': 72.0, 'segment': 'hot', 'entered_ts': 15.599999999999996, 'updated_ts': 15.599999999999996}, 'price': 101.523706}},
 }

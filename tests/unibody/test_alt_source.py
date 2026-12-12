@@ -246,7 +246,9 @@ def test_downstream_propagation_and_determinism(full_graph, make_graph):
     assert snapshotter.state["sources"]["data.alt"]["count"] == 16
     assert snapshotter.state["version"] == 26
     # 确定性复跑等价（观测点③）＋探针标定基线（B01 批锚点；任务 10
-    # 重锚——G8 清洗观测流入快照器后实测，旧值见 A2 台账）
-    baseline = "4ebbcbc390481e5add5f84d0cb667d0fed0d12516ae52057a9dd7a0fd09bda88"
+    # 重锚——G8 清洗观测流入快照器后实测；任务 11 重锚 R1——
+    # pool.resident.delay1 环延迟体＋pool.delta.delay 流入图后实测；
+    # 旧值 4ebbcbc390481e5add5f84d0cb667d0fed0d12516ae52057a9dd7a0fd09bda88）
+    baseline = "1adc0e54ecdd7b8e1f70fd3fded7fe6e8c410828a929779372d13d717d9cae7b"
     assert replay_digest(make_graph, BUSINESS_DSL, 10) == graph.digest()
     assert graph.digest() == baseline

@@ -16,9 +16,12 @@ loss_ratio=Σw×shock、loss_value=nav×loss_ratio，最差场景 worst 追
 §3 功能面：DSL 实例与初态、前 5 帧静默期、注入 target（nav=0 不评
     估）→snapshot 1e6（评估；payload 探针 S9 逐字；二次源逐位复
     算）、equity<=0 快照以最近已知 nav 重评估（源码 L5262-5271 无
-    跳过分支）、40 帧自然流全量第二源（evaluations 7、events 13、
-    nav 999863.037759、清仓后 reports 全 0）、直构校验（反）、工
-    厂校验（反）、确定性复跑等价。
+    跳过分支）、E-1 修复回归（equity 非数值 "x" 防护跳过：引擎调用
+    形态 body.fn 直调，不崩、不计数、不产报告；正常路径全图回归；
+    见 test_injection_nonnumeric_equity_skipped）、40 帧自然流全量第
+    二源（evaluations 7、events 13、nav 999863.037759、清仓后
+    reports 全 0）、直构校验（反）、工厂校验（反）、确定性复跑等
+    价。
 
 第二源纪律：期望值由本文件内联重实现（权重更新/nav 更新/逐场景
     Σw×shock/_round(·,8)/worst 严格 < 逐位镜像 bodies.business.
@@ -33,6 +36,7 @@ from bodies.business import StressTesterBody
 from config.business_graph import BUSINESS_DSL
 from config.graph import ConfigError
 from conftest import dsl_variant, replay_digest
+from engine.envelope import new_event
 
 BODY_ID = "risk.stress_test"
 NODE_TYPE = "stress_tester"
@@ -349,6 +353,95 @@ def test_injection_nonpositive_equity_reevaluates(full_graph):
     # 第二源：equity<=0 快照的重评估分支镜像
     records = _merged_records(full_graph)
     assert len(records) == 3
+    state2, expected = _stress_second(records, _node()["params"])
+    assert state2 == state
+    assert expected == payloads
+
+
+def test_injection_nonnumeric_equity_skipped(full_graph):
+    """【stress_tester｜用例｜反｜R-F04-171】E-1 修复回归：equity 非数值
+    （"x"）快照不再令 float() 抛 ValueError 崩帧。
+
+    实证（任务11 e1_equity_probe）：全图注入 equity="x" 时本体的无防护
+    float 修复前先抛 ValueError 崩整帧；修复后 stress_test 防护跳过，但
+    同流后序消费者 position.margin（L6954）仍以无防护 float 解析 equity
+    崩帧（其防护不属本文件范围）。故坏值用例按引擎真实调用形态
+    body.fn(body.state, kept)（engine/core.py L278）直调真体验证守护分
+    支：不抛异常、跳过不计数（events 不增）、不落 nav、不产压力报告；
+    直调返回值不回写 body.state（引擎外观测，deepcopy 语义保证真图状态
+    不动），正常 equity 路径经真实全图回归逐位不变（含第二源）。
+    """
+    full_graph.submit(
+        "portfolio.target", "Evt", "portfolio.target", "000001.SZ",
+        _pt("000001.SZ", 0.3, 1.2), ts=1.2,
+    )
+    full_graph.run(1)
+    body = full_graph.body(BODY_ID)
+    assert body.state["events"] == 1
+    assert body.state["weights"] == {"000001.SZ": 0.3}
+    # E-1：非数值 equity——引擎同款调用；修复前此处 ValueError 崩帧
+    bad = new_event(
+        "Evt", "position.snapshot", "position.book",
+        {
+            "cash": 1000000.0,
+            "positions": {},
+            "equity": "x",
+            "realized": 0.0,
+            "turnover": 0.0,
+            "date": "",
+        },
+        {"body": "test.inject"},
+        ts=2.4,
+    )
+    result = body.fn(body.state, [bad])
+    assert isinstance(result, tuple) and len(result) == 2
+    new_state, out_events = result
+    assert new_state["events"] == 1  # 跳过：不计数（对照正常快照 events+1）
+    assert new_state["nav"] == 0.0
+    assert new_state["evaluations"] == 0
+    assert new_state["passed"] == 2  # 批后单增（每调用+1），证明调用完整返回
+    assert out_events == []  # 不产压力报告
+    # 直调不回写真图状态（deepcopy）：真图仍停在 target 后
+    assert body.state["events"] == 1
+    assert body.state["passed"] == 1
+    # 正常路径回归：真实全图注入 1e6 快照，防护不改变正常语义（逐位）
+    full_graph.submit(
+        "position.snapshot", "Evt", "position.snapshot", "position.book",
+        _ps(1000000, 3.6), ts=3.6,
+    )
+    full_graph.run(1)
+    state = full_graph.body(BODY_ID).state
+    assert state["nav"] == 1000000.0
+    assert state["evaluations"] == 1
+    assert state["events"] == 2
+    assert state["passed"] == 2
+    assert state["worst"] == {
+        "name": "2008危机",
+        "loss_ratio": -0.105,
+        "loss_value": -105000.0,
+    }
+    payloads = full_graph.payloads("risk.stress_report")
+    assert payloads == [
+        {
+            "id": "position.book",
+            "nav": 1000000.0,
+            "symbols": 1,
+            "scenarios": {
+                "2008危机": {"loss_ratio": -0.105, "loss_value": -105000.0},
+                "2015股灾": {"loss_ratio": -0.09, "loss_value": -90000.0},
+                "2020疫情": {"loss_ratio": -0.075, "loss_value": -75000.0},
+            },
+            "worst": {
+                "name": "2008危机",
+                "loss_ratio": -0.105,
+                "loss_value": -105000.0,
+            },
+            "as_of": 3.6,
+        }
+    ]
+    # 第二源：target＋1e6 快照两记录逐位复算（直调不入 trace，故精确）
+    records = _merged_records(full_graph)
+    assert len(records) == 2
     state2, expected = _stress_second(records, _node()["params"])
     assert state2 == state
     assert expected == payloads

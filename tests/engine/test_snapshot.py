@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""M4 快照差异：字节级快照 / 双实例一致 / 快照周期 / 时钟可换 / 状态形态 + 篡改·错配反例族。"""
+"""M4 快照差异：字节级快照 / 双实例一致 / 快照周期 / 时钟可换 / 状态形态 / 中途快照续放等价 + 篡改·错配反例族。"""
 import json
 import time
 
@@ -183,7 +183,99 @@ def test_m4_a2_restore_into_mismatched_assembly(make_workbench, tmp_path):
     assert matched.store.digest() == donor.store.digest(), "同构恢复后 digest 与快照源一致"
 
 
-@pytest.mark.skip(reason="待业主裁定 R-F02-259")
-def test_m4_a3_midflight_snapshot_replay_equivalence():
-    """【快照差异｜M4-A3｜待裁定｜R-F02-259】中途快照恢复续放与直放等价（待业主裁定后可测）。"""
-    raise AssertionError("待业主裁定 R-F02-259 后实现")
+def test_m4_a3_midflight_snapshot_replay_equivalence(make_workbench, tmp_path):
+    """【快照差异｜M4-A3｜正｜R-F02-259、F-BT-12】中途快照恢复续放与直放等价：到点流/全事件流/堆形态/digest 全等。
+
+    裁定后实现：快照产物不含定时器堆（R-F02-259 前提，F-BT-12 采纳——meta 键集断言钉死）。
+    堆在恢复侧按注册表重建后以 pop_due 快进到恢复时刻（restore_snapshots 堆快进环），
+    即实现乙 register(now=next_ts−interval) 的 System 级形态；恢复点取帧边界：该拍到点
+    已发布，堆上余项 next_ts 均大于当前时刻——快进零发布零丢弃，续放零丢拍零加拍。
+    直放 12 帧 vs「6 帧 → persist → 同参新建 System → restore → 续放 6 帧」：
+    - Tmr 到点流（timer.ticks 流内有序）四字段全等；
+    - 全事件流按流分组全等（流内 FIFO 有序；流间免序——恢复侧在途按流名字典序重提，
+      跨流创建序与直放不同）；直放尾段切片取「iteration>恢复帧 ∪ persist 在途序号集」
+      （无订阅流记录停创建帧，单按 iteration 切会漏恢复侧重提的对位记录）；
+      Mtr 载荷剔除 fn_ms（墙钟耗时）与 watermarks/stream_pushed（总线累计统计不随
+      快照恢复，恢复侧新建总线从零累计）；
+    - 恢复点堆形态（不含生命周期 seq）与直放同点一致；终态 digest/迭代/时钟全等。
+    驱动注记：工作台注入（inject/submit_event）盖墙钟戳，改用 ts=时钟值的 engine.submit
+    直注入——全部事件时间戳随 BacktestClock 确定，四字段对比口径成立。
+    """
+    from run import SUBJECTS
+
+    step, cut, total = 1.2, 6, 12
+
+    def drive(system, frames, n0):
+        """确定性驱动：时钟 +step、注入一条 demo.in（payload/ts 随时钟确定）、iterate。"""
+        for i in range(frames):
+            system.clock.advance(step)
+            n = n0 + i
+            subject = SUBJECTS[n % len(SUBJECTS)]
+            system.engine.submit("demo.in", new_event(
+                "Evt", "demo.in", subject, {"n": n, "subject": subject},
+                {"source": "workbench"}, ts=system.clock.now()))
+            system.engine.iterate()
+
+    def sig_one(r):
+        """事件记录四字段签名 + 终态；Mtr 载荷剔除非回放口径键（见 docstring）。"""
+        payload = dict(r["envelope"]["payload"] or {})
+        if r["kind"] == "Mtr":
+            for key in ("fn_ms", "watermarks", "stream_pushed"):
+                payload.pop(key, None)
+        return (r["kind"], r["subject"], payload, r["ts"], r["status"])
+
+    def by_stream(records):
+        """按流分组：流间免序（恢复侧重提交流序与直放创建序不同），流内有序（FIFO 保序）。"""
+        groups = {}
+        for r in records:
+            groups.setdefault(r["stream"], []).append(sig_one(r))
+        return groups
+
+    def heap_shape(system):
+        """堆形态：注册五字段（生命周期 seq 不含——乙重建后重新计数，非回放口径）。"""
+        return sorted((e["body"], e["kind"], e["next"], e["interval"], e["end_time"])
+                      for e in system.timer.entries())
+
+    # 直放（参照）：12 帧
+    direct = make_workbench()
+    drive(direct, total, 0)
+
+    # 分段：6 帧 → persist → 同参新建 System → restore（注册堆重建＋堆快进）→ 续放 6 帧
+    split = make_workbench()
+    drive(split, cut, 0)
+    # 在途序号集：persist 点总线在队事件（恢复侧按原 seq 重提同一批）
+    inflight_seqs = {event.seq for name in split.bus.streams() for event in split.bus.peek(name)}
+    snap_dir = tmp_path / "snap_a3"
+    split.persist_snapshots(str(snap_dir))
+    tail_direct = [r for r in direct.trace.events
+                   if (r["iteration"] or 0) > cut or r["seq"] in inflight_seqs]
+
+    # ① 快照产物不含定时器堆（R-F02-259 前提）：产物三物；meta 键集即落盘 schema，无堆字段
+    assert sorted(p.name for p in snap_dir.iterdir()) == ["inflight.json", "meta.json", "parts"]
+    meta = json.loads((snap_dir / "meta.json").read_text(encoding="utf-8"))
+    assert set(meta) == {"iteration", "next_seq", "now", "dsl_name", "advance_step",
+                         "interval", "cursor", "counter", "created", "bodies", "parts", "digest"}, \
+        "meta 键集即落盘 schema——无定时器堆字段"
+    assert len(split.timer.entries()) > 0, "落盘时堆上确有活注册（不入快照）"
+    assert meta["iteration"] == cut, "落盘点即第 %d 帧边界" % cut
+
+    resume = make_workbench()
+    result = resume.restore_snapshots(str(snap_dir))
+    assert result["iteration"] == cut, "恢复点回到第 6 帧边界"
+    assert heap_shape(resume) == heap_shape(split), \
+        "堆快进后与落盘同点堆形态一致（实现乙 System 级；生命周期 seq 不在口径内）"
+    drive(resume, total - cut, cut)
+
+    # ② Tmr 到点流全等（timer.ticks 流内有序——两堆注册序/续订序同源，pop 序一致）
+    tmr_direct = [sig_one(r) for r in tail_direct if r["cat"] == "Tmr"]
+    tmr_resume = [sig_one(r) for r in resume.trace.events if r["cat"] == "Tmr"]
+    assert tmr_resume == tmr_direct, "续放 Tmr 到点流与直放尾段全等（kind/subject/payload/ts）"
+
+    # ③ 全事件流按流分组全等（含在途重提的跨帧事件与 Mtr 遥测）
+    assert by_stream(resume.trace.events) == by_stream(tail_direct), \
+        "续放全事件流与直放尾段按流全等（kind/subject/payload/ts）"
+
+    # ④ 终态等价：分片 digest、迭代计数、时钟
+    assert resume.store.digest() == direct.store.digest(), "续放终态分片 digest 与直放全等"
+    assert resume.engine.iteration == direct.engine.iteration == total
+    assert resume.clock.now() == direct.clock.now()

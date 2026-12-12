@@ -38,12 +38,12 @@ def _inject(graph, payload, subject="E1"):
 def test_factory_wiring_and_streams(make_graph):
     """【materializer｜整图实例化与流装配｜正｜R-F02-196/R-F03-050】
 
-    dsl_plus_materializer 整图构造：引擎 100 体（99 DSL＋sys.timer.
+    dsl_plus_materializer 整图构造：引擎 101 体（100 DSL＋sys.timer.
     control）；demo.delta=Delta 语义、demo.snapshot=Snapshot 语义；
     物化器初始状态空库零应用；订阅表指向唯一订阅方。
     """
     graph = make_graph(dsl=dsl_plus_materializer())
-    assert len(graph.engine.body_table) == 100  # 任务 10 重锚：G4/G5/G6 三延迟体 95→98 DSL 体（旧值见 A2 台账）
+    assert len(graph.engine.body_table) == 101  # 任务 11 重锚（R1）：pool.resident.delay1 环延迟体并入 100→101（旧值 100＝任务 10 时值，G4/G5/G6 三延迟体 95→98 DSL 体；见 task11/pool-and-259.md）
     body = graph.body("data.materializer")
     assert isinstance(body, MaterializerBody)
     assert body.subscribe == ["demo.delta"] and body.produce == ["demo.snapshot"]
@@ -53,7 +53,7 @@ def test_factory_wiring_and_streams(make_graph):
     assert graph.bus.stream("demo.snapshot").spec.semantics == "Snapshot"
     assert graph.engine.subscription_table["demo.delta"] == ["data.materializer"]
     assert graph.engine.subscription_table["demo.snapshot"] == []
-    assert graph.body("data.snapshotter") is not None  # 其余 98 体照常在图
+    assert graph.body("data.snapshotter") is not None  # 其余 99 体照常在图（任务 11 重锚 R1：98→99）
 
 
 def test_delta_cycle_versions(make_graph):

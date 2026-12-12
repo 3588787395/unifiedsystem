@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
-"""M2 定时器堆：到点顺序 / 先续订再发布 / 覆盖注册 / 惰性取消 / ENDLESS 单发 / 触发计数 + 反例族。"""
+"""M2 定时器堆：到点顺序 / 先续订再发布 / 覆盖注册 / 惰性取消 / ENDLESS 单发 / 触发计数 / 堆不入快照两回放等价 + 反例族。"""
 import pytest
 
 from conftest import CounterBody, std_streams
 
+from engine.envelope import new_event
 from engine.trace import TraceRecorder
 from engine.timer import ENDLESS, TimerHeap
 
@@ -178,10 +179,104 @@ def test_m2_a2_timer_never_calls_fn(make_bare):
     assert len(publishes) == 1, "publish 计数与 calls 计数分离（各为 1，口径不同）"
 
 
-@pytest.mark.skip(reason="待业主裁定 R-F02-259")
-def test_m2_a3_heap_not_in_snapshot_replay_equivalence():
-    """【定时器堆｜M2-A3｜待裁定｜R-F02-259】堆不入快照的两回放等价（待业主裁定后可测）。"""
-    raise AssertionError("待业主裁定 R-F02-259 后实现")
+def test_m2_a3_heap_not_in_snapshot_replay_equivalence(make_bare):
+    """【定时器堆｜M2-A3｜正｜R-F02-259、F-BT-12】堆不入快照的两回放等价（周期+单发）。
+
+    裁定后实现：快照产物不含定时器堆（R-F02-259 前提，F-BT-12 采纳）。恢复点取帧边界
+    （该拍到点已发布，堆上余项 next_ts 均大于当前时刻），两种恢复实现都不丢拍不加拍：
+    - 实现甲（录制重发）：直放录制的到点 TimerEvent 按原 ts 重发 timer.ticks，堆不参与续放；
+    - 实现乙（注册堆重建）：按注册表 register(now=next_ts−interval) 重建堆，首次到点回落
+      原 next_ts；已消费的单发（end_time==首次到点，M2-E5 语义）不重注册。
+    对比口径 (kind, subject, payload, ts)——meta.timer_seq 为堆生命周期内部序号（乙重建后
+    重新计数），不属回放等价口径。负例断言单发重注册将二次发布、破坏等价。
+    """
+    def fresh(n, iteration, next_seq, now):
+        """恢复点重建：分片（state）+ 引擎计数（iteration/next_seq）+ 时钟——快照可复原的全部输入，无堆。"""
+        rig = make_bare([CounterBody(subscribe=("timer.ticks",), produce=("demo.out",))],
+                        streams=std_streams(metrics=False, timer=True))
+        engine, clock = rig["engine"], rig["clock"]
+        engine.body_table["demo.echo"].state = {"n": n}
+        engine.iteration = iteration
+        engine.next_seq = next_seq
+        clock.set_time(now)
+        return rig
+
+    def tmr_fires(trace):
+        """Tmr 到点流四字段签名 (kind, subject, payload, ts)。"""
+        return [(r["kind"], r["subject"], r["envelope"]["payload"], r["ts"])
+                for r in trace.events if r["cat"] == "Tmr"]
+
+    # 直放（参照）：周期 tick（ENDLESS）+ 单发 shot（end_time==首次到点），6 帧每帧 +1.0
+    direct = make_bare([CounterBody(subscribe=("timer.ticks",), produce=("demo.out",))],
+                       streams=std_streams(metrics=False, timer=True))
+    engine, clock, trace = direct["engine"], direct["clock"], direct["trace"]
+    engine.timer.register("demo.echo", "tick", 1.0, now=0.0)
+    engine.timer.register("demo.echo", "shot", 2.0, end_time=2.0, now=0.0)
+    cut = {}
+    for i in range(1, 7):
+        clock.advance(1.0)
+        engine.iterate()
+        if i == 3:  # 恢复点：第 3 帧后帧边界 T=3.0
+            cut = {
+                "n": engine.body_table["demo.echo"].state["n"],
+                "iteration": engine.iteration,
+                "next_seq": engine.next_seq,
+                "now": clock.now(),
+                "heap_next": engine.timer.entries()[0]["next"],
+                "heap_size": len(engine.timer.entries()),
+            }
+    fires = tmr_fires(trace)
+    assert sorted(f[3] for f in fires if f[2]["kind"] == "tick") == [1.0, 2.0, 3.0, 4.0, 5.0, 6.0], "周期 6 拍"
+    assert [f[3] for f in fires if f[2]["kind"] == "shot"] == [2.0], "单发恰 2.0 一拍"
+    assert cut["heap_size"] == 1 and cut["heap_next"] == 4.0, "恢复点堆上仅余周期项 next=4.0（单发已消费）"
+    tail = [f for f in fires if f[3] > cut["now"]]
+    assert [(f[2]["kind"], f[3]) for f in tail] == [("tick", 4.0), ("tick", 5.0), ("tick", 6.0)]
+
+    # 实现甲（录制重发）：按直放录制的 TimerEvent 原时间戳重发，堆不参与续放
+    rig_a = fresh(cut["n"], cut["iteration"], cut["next_seq"], cut["now"])
+    engine_a, clock_a, trace_a = rig_a["engine"], rig_a["clock"], rig_a["trace"]
+    recorded = [r for r in trace.events if r["cat"] == "Tmr" and r["ts"] > cut["now"]]
+    for _ in range(3):
+        clock_a.advance(1.0)
+        for rec in recorded:
+            if rec["ts"] == clock_a.now():
+                engine_a.submit("timer.ticks", new_event(
+                    "Tmr", rec["kind"], rec["subject"], rec["envelope"]["payload"],
+                    rec["envelope"]["meta"], ts=rec["ts"]))
+        engine_a.iterate()
+    assert tmr_fires(trace_a) == tail, "实现甲（录制重发）续放 Tmr 流与直放尾段全等"
+
+    # 实现乙（注册堆重建）：register(now=next_ts−interval) 令首次到点回落原 next_ts；
+    # 已消费单发不重注册（重注册即二次发布——下方负例钉死该边界）
+    rig_b = fresh(cut["n"], cut["iteration"], cut["next_seq"], cut["now"])
+    engine_b, clock_b, trace_b = rig_b["engine"], rig_b["clock"], rig_b["trace"]
+    engine_b.timer.register("demo.echo", "tick", 1.0, now=cut["heap_next"] - 1.0)
+    assert engine_b.timer.entries()[0]["next"] == 4.0, "注册堆重建：首次到点回落在原 next_ts"
+    for _ in range(3):
+        clock_b.advance(1.0)
+        engine_b.iterate()
+    assert tmr_fires(trace_b) == tail, "实现乙（注册堆重建）续放 Tmr 流与直放尾段全等"
+    assert tmr_fires(trace_b) == tmr_fires(trace_a), "两实现互相全等"
+
+    # 终态等价：状态分片与 store digest
+    n_direct = engine.body_table["demo.echo"].state["n"]
+    assert n_direct == 7, "直放 7 拍全数投递"
+    assert engine_a.body_table["demo.echo"].state["n"] == n_direct
+    assert engine_b.body_table["demo.echo"].state["n"] == n_direct
+    assert engine_a.store.digest() == engine.store.digest(), "实现甲续放终态分片 digest 与直放全等"
+    assert engine_b.store.digest() == engine.store.digest(), "实现乙续放终态分片 digest 与直放全等"
+
+    # 负例：已消费单发在恢复点重注册 → 5.0 二次发布，偏离直放
+    rig_c = fresh(cut["n"], cut["iteration"], cut["next_seq"], cut["now"])
+    engine_c, clock_c, trace_c = rig_c["engine"], rig_c["clock"], rig_c["trace"]
+    engine_c.timer.register("demo.echo", "tick", 1.0, now=3.0)
+    engine_c.timer.register("demo.echo", "shot", 2.0, end_time=2.0, now=3.0)
+    for _ in range(3):
+        clock_c.advance(1.0)
+        engine_c.iterate()
+    fires_c = tmr_fires(trace_c)
+    assert [f[3] for f in fires_c if f[2]["kind"] == "shot"] == [5.0], "重注册单发二次发布（5.0）"
+    assert fires_c != tail, "二次发布破坏与直放的等价"
 
 
 def test_m2_a4_cancel_after_pop_benign():

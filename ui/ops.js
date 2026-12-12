@@ -2737,6 +2737,15 @@
   async function dsCommitModel(reason) {
     if (dsCommitBusy) { // 在途提交未归：排队一次尾随提交（提交时取最新 OPS.designDsl）
       dsCommitQueued = true;
+      // P10-2b 修复（任务11）：排队即同步对齐 #design-json——调用方变异（如参数
+      // 提交 body.params[key]=value）此刻已先落 OPS.designDsl。探针实证：窗口内
+      // 编辑恰落在本轮提交 busy 期，旧实现排队后文本框仍为旧 pretty，后续窗口内
+      // 再编辑时 dsSyncFromText 守卫失守，旧文本整包回灌吞掉已排队变异。
+      const qDraft = OPS.designDsl;
+      if (qDraft && typeof qDraft === "object") {
+        const qEl = document.getElementById("design-json");
+        if (qEl) qEl.value = JSON.stringify(qDraft, null, 2);
+      }
       return true;
     }
     dsCommitBusy = true;
@@ -2752,6 +2761,15 @@
           designMsg("提交失败：本地 DSL 序列化失败：" + err.message);
           return false;
         }
+        // P10-2 修复（任务11，b06 缺陷#2 竞态）：序列化后、POST 前同步把
+        // pretty 文本写回 #design-json。缺陷机制：新卡片经 dsValidate→渲染
+        // 内存先于提交链回拉出现（#design-json 更新晚 ~1.8s）——窗口内的编辑
+        // 先经 change 处理器 dsSyncFromText，其早退守卫
+        // （el.value===JSON.stringify(OPS.designDsl,null,2)）因旧文本≠内存
+        // pretty 而失守，旧文本整包回灌 OPS.designDsl 覆盖内存，窗口内编辑
+        // 连同新体一并丢失。此处同步对齐后守卫即刻成立，竞态窗口 1.8s→~0。
+        const djEl = document.getElementById("design-json");
+        if (djEl) djEl.value = JSON.stringify(draft, null, 2);
         try {
           await postJSON("/api/designer/event", {
             kind: "set_model",
@@ -2762,7 +2780,7 @@
           await dsPullRender(); // 回拉服务端权威态：界面与模型一致，不留幽灵改动
           return false;
         }
-        await dsPullRender();
+        await dsPullRender(true); // P10-2b：尾随提交在队时保留本地已变异副本，由尾随轮落定
         if (!dsCommitQueued) {
           dsValidate(); // 提交落定即复验：#ds-status-check 与渲染态一致（沿用旧刷新链自动校验）
           return true;
@@ -2776,16 +2794,28 @@
   // 任务 5.5：渲染态拉取——GET /api/designer/render（designer/renderer 体只读镜像）→
   // ensureDesignMeta → OPS.designDsl 工作副本/#design-json 文本/树/卡片/检查器/小地图
   // 全量重建＋深度与未归档标记同步；不恢复视口与选中（本地纯视图态，不随拉取跳变）
-  async function dsPullRender() {
+  // P10-2b 修复（任务11）：skipIfQueued——尾随提交在队时跳过内存整包替换。旧实现
+  // 无条件 OPS.designDsl=model，而服务端模型不含已排队的窗口内变异（其 POST 尚未
+  // 发出），探针实证窗口内 frames 1→3 的变异经此替换被丢弃、尾随提交序列化替换后
+  // 对象回写 frames=1，违反 L2734 设计注释「提交时取最新 OPS.designDsl」。跳过后
+  // 尾随提交按设计序列化内存（含变异）→POST→自身回拉落定，最终轮仍整包替换服务
+  // 端真相；独立调用方不传参，行为不变。
+  async function dsPullRender(skipIfQueued) {
     try {
       const data = await getJSON("/api/designer/render");
       const model = data && data.model;
       if (model && typeof model === "object") {
-        ensureDesignMeta(model);
-        OPS.designDsl = model; // 后端模型为唯一真相（本地工作副本随拉取覆盖）
-        const el = document.getElementById("design-json");
-        if (el) el.value = JSON.stringify(model, null, 2);
-        renderDesign(model);
+        const keepLocal = skipIfQueued && dsCommitQueued;
+        if (keepLocal) {
+          renderDesign(OPS.designDsl && typeof OPS.designDsl === "object"
+            ? OPS.designDsl : model); // 保本地已变异副本：尾随提交将以其为准提交
+        } else {
+          ensureDesignMeta(model);
+          OPS.designDsl = model; // 后端模型为唯一真相（本地工作副本随拉取覆盖）
+          const el = document.getElementById("design-json");
+          if (el) el.value = JSON.stringify(model, null, 2);
+          renderDesign(model);
+        }
         dsRenderLib(); // 任务 9：流契约/分组等随结构变化区块重绘（事件驱动全量重建）
         dsRenderInspector(); // 任务 10a：检查器随结构变化重绘（事件驱动；输入聚焦中自动跳过）
         dsStatusDepth(); // 任务 12：#ds-status-depth 复合体最大嵌套深度随结构变化刷新

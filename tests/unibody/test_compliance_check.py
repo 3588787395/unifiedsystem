@@ -14,8 +14,9 @@ r_specific：R-F04-169（合规检查：禁入名单禁买、单笔限购 max_qt
 §3 功能面：DSL 实例与初态、前 5 帧静默期、四例注入矩阵（restricted
     优先于 exceeds_limit；卖不受禁入限；披露线 >= 含边界；二次源逐位
     复算含审计环）、审计环 55 例裁剪到 50（首 seq=6）、40 帧自然流
-    全量第二源、直构校验（反）、工厂校验（反，含 audit_limit 工厂
-    透传缺口）、确定性复跑等价。
+    全量第二源、直构校验（反）、工厂校验（反）、audit_limit 工厂透传
+    三态（25 透传/0 非正拒绝/"x" 非整数拒绝——E-6 修复回归，b07）、
+    确定性复跑等价。
 
 第二源纪律：期望值由本文件内联重实现（规则优先级/披露判定/审计环
     裁剪逐位镜像 bodies.business.ComplianceCheckBody L5015-5084）从
@@ -397,7 +398,8 @@ def test_validation_direct_body():
 
 def test_validation_factory(make_graph):
     """【compliance_check｜用例｜反｜R-F04-169】DSL 工厂校验（ConfigError，
-    消息与探针 2 S12 矩阵逐字一致；audit_limit 工厂透传缺口单列）。"""
+    消息与探针 2 S12 矩阵逐字一致；audit_limit 工厂透传单列（E-6
+    修复后三态，见 test_validation_factory_audit_limit_passthrough）。"""
     with pytest.raises(ConfigError) as excinfo:
         make_graph(dsl=dsl_variant(BODY_ID, params={"restricted_list": "x"}))
     assert str(excinfo.value) == "禁入名单必须是列表: risk.compliance_check（'x'）"
@@ -420,12 +422,30 @@ def test_validation_factory(make_graph):
 
 
 def test_validation_factory_audit_limit_passthrough(make_graph):
-    """【compliance_check｜用例｜反｜R-F04-169】工厂透传缺口：audit_limit
-    不经工厂参数（_factory_compliance_check L1901-1924 不读该键，直构
-    校验仅 bodies.business L4992-4993 生效）；变体携带非法 audit_limit
-    编译不报错且保持缺省 50（呈报项，见 b07-verdicts.md）。"""
-    graph = make_graph(dsl=dsl_variant(BODY_ID, params={"audit_limit": 0}))
-    assert graph.body(BODY_ID).state["audit_limit"] == 50
+    """【compliance_check｜用例｜合+反｜R-F04-169】E-6 修复回归（b07 E-6，
+    任务11）：audit_limit 现经工厂参数（_factory_compliance_check 读
+    params["audit_limit"]，缺省 None→50；非整数 → ConfigError「审计环
+    容量必须是整数」；非正 → ctor ValueError 由工厂包装「配置非法」）。
+    三态：25 透传（body 属性与 state 同值）、0 非正拒绝、"x" 非整数
+    拒绝。
+
+    A2 重锚：旧断言 assert graph.body(BODY_ID).state["audit_limit"]
+    == 50——变体携带 audit_limit=0 编译不报错且保持缺省 50（工厂透传
+    缺口呈报项，见 b07-verdicts.md）；E-6 修复后缺口闭合，改验透传
+    正例＋双拒绝反例。
+    """
+    graph = make_graph(dsl=dsl_variant(BODY_ID, params={"audit_limit": 25}))
+    body = graph.body(BODY_ID)
+    assert body.audit_limit == 25
+    assert body.state["audit_limit"] == 25
+    with pytest.raises(ConfigError) as excinfo:
+        make_graph(dsl=dsl_variant(BODY_ID, params={"audit_limit": 0}))
+    assert str(excinfo.value) == (
+        "合规检查 risk.compliance_check 配置非法: 审计环容量必须为正: 0"
+    )
+    with pytest.raises(ConfigError) as excinfo:
+        make_graph(dsl=dsl_variant(BODY_ID, params={"audit_limit": "x"}))
+    assert str(excinfo.value) == "审计环容量必须是整数: risk.compliance_check（'x'）"
 
 
 def test_determinism_replay(full_graph, make_graph):

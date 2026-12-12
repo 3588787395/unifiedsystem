@@ -154,7 +154,7 @@ def test_dsl_instance_and_wiring(make_graph):
     assert table["feature.prediction"] == [BODY_ID]
     assert table["signal.ranking"] == ["signal.smoother", "signal.conflict_resolver",
                                        "view.dynamic_graph"]
-    assert len(graph.engine.body_table) == 99  # 任务 10 重锚：G4/G5/G6 三延迟体 95→98 DSL 体（旧值见 A2 台账）
+    assert len(graph.engine.body_table) == 100  # 任务 11 重锚（R1）：pool.resident.delay1 环延迟体并入 99→100（旧值 99＝任务 10 时值，G4/G5/G6 三延迟体 95→98 DSL 体；见 task11/pool-and-259.md）
 
 
 # ---- §3 功能面 ----

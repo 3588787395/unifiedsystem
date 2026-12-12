@@ -19,8 +19,9 @@ r_specific（task1/test-plan/type-coverage-map.json；docs/design-spec.md 唯一
 §3 功能面：DSL 实例与初态（updates 0/last {}）、40 帧自然流 7 更新全量
     第二源（敞口=Σ int(qty)×float(last_price) 内联复算、7 键
     metrics.update 载荷、6 processed+1 queued）、空持仓/缺键全默认 0
-    （反；无跳过条件——每事件必 updates+1）、行级缺键默认、stats() 口径、
-    确定性复跑。
+    （反；无跳过条件——每事件必 updates+1）、行级缺键默认、E-1 连带
+    修复回归（equity 非数值 "x" 防护跳过：引擎调用形态 body.fn 直调，
+    见 test_nonnumeric_equity_skipped）、stats() 口径、确定性复跑。
 
 第二源纪律：期望值由本文件内联重实现（AttributionBody._run 镜像：
     positions 默认 {}、敞口行级 int(qty,0)×float(last_price,0.0)、
@@ -36,6 +37,7 @@ import pytest
 from bodies.business import AttributionBody
 from config.business_graph import BUSINESS_DSL
 from conftest import replay_digest
+from engine.envelope import new_event
 
 BODY_ID = "position.attribution"
 NODE_TYPE = "attribution"
@@ -235,6 +237,48 @@ def test_position_rows_default_qty_and_price(full_graph):
     assert body.state["last"] == {"equity": 30.0, "exposure": 30.0}
     updates = full_graph.payloads("metrics.update")
     assert updates[-1]["exposure"] == 30.0
+
+
+def test_nonnumeric_equity_skipped(full_graph):
+    """【attribution｜用例｜反｜R-F04-208】E-1 连带修复回归（任务11 R4
+    批准，同流防护对称）：equity 非数值（"x"）快照经引擎调用形态
+    body.fn(body.state, [evt])（engine/core.py L278）直调——修复前
+    float() 抛 ValueError 崩整帧；修复后跳过该事件：不抛异常、
+    updates/last 零增量、不产 metrics.update；正常快照路径回归逐位
+    不变。
+
+    对照 L9128-9139 的语义边界：缺 equity 键/数值 0 照常 updates+1
+    （默认 0 语义，无跳过），仅不可解析（"x"）跳过。
+    """
+    full_graph.run(8)
+    body = full_graph.body(BODY_ID)
+    assert body.state["updates"] == 0
+    assert body.state["last"] == {}
+    bad = new_event(
+        "Evt", "position.snapshot", "position.book",
+        {"cash": 100.0, "positions": {}, "equity": "x",
+         "realized": 0.0, "turnover": 0.0, "date": ""},
+        {"body": "test.inject"},
+        ts=9.6,
+    )
+    new_state, out_events = body.fn(body.state, [bad])  # 修复前此处 ValueError
+    assert new_state["updates"] == 0  # 跳过：零状态增量
+    assert new_state["last"] == {}
+    assert out_events == []  # 不产 metrics.update
+    assert body.state["updates"] == 0  # 直调不回写真图状态（deepcopy 语义）
+    # 正常路径回归：数值 equity 快照照常 updates+1＋7 键载荷逐位
+    full_graph.submit("position.snapshot", "Evt", "position.snapshot",
+                      "position.book",
+                      {"cash": 100.0, "positions": {}, "equity": 100.0,
+                       "realized": 0.0, "turnover": 0.0, "date": ""}, ts=10.8)
+    full_graph.run(1)
+    assert body.state["updates"] == 1
+    assert body.state["last"] == {"equity": 100.0, "exposure": 0.0}
+    updates = full_graph.payloads("metrics.update")
+    assert updates[-1] == {
+        "equity": 100.0, "cash": 100.0, "exposure": 0.0, "realized": 0.0,
+        "turnover": 0.0, "date": "", "ts": 10.8,
+    }
 
 
 def test_determinism_replay(full_graph, make_graph):

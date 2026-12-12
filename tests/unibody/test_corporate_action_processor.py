@@ -22,11 +22,13 @@ R-F04-202 / F-POS-7：「F-POS-7 公司行为处理 CorporateActionProcessor
   _round(qty×cash)、split→new_qty=int(qty×ratio)/new_cost=
   _round(cost/ratio)、delisting→清零；无持仓（old_qty<=0）/
   未知 action 跳过。
-- 怪癖（探针 b06_probe13 证实，记 verdicts）：ratio=0 被
-  `float(payload.get("ratio", 1.0) or 1.0)` 的 or 短路回 1.0
-  → 产 1:1 空转拆股调整（L7178 的 ratio<=0 跳过分支对 0 不可
-  达，仅负 ratio 触发）；调整不回写本体缓存——缓存仅由快照整
-  替（G4 落账后经 book 回写闭环更新）；自然公告流
+- ratio 解析（任务11 工作4 修复，b10 §1.4 裁定）：ratio 显式
+  解析——解析失败（如 "x"）与 ≤0（含 0）均跳过（events 照旧
+  +1）；旧版 ratio=0 被 `float(payload.get("ratio", 1.0) or
+  1.0)` 的 or 短路回 1.0 → 产 1:1 空转拆股调整、ratio<=0 守卫
+  对 0 不可达（旧怪癖探针 b06_probe13 证实，记 verdicts；已
+  修复）；调整不回写本体缓存——缓存仅由快照整替（G4 落账
+  后经 book 回写闭环更新）；自然公告流
   announced/effective 两种 status 均被处理（不按 status/
   effective_index 去重）。
 
@@ -52,7 +54,9 @@ R-F04-202 / F-POS-7：「F-POS-7 公司行为处理 CorporateActionProcessor
   拆股（6→12、成本 20→10 对半）/退市（5→0、成本清零）；
 - 跳过族：无持仓公告、qty=0 行、未知 action、ratio 负、未知
   符号（缓存缺行）——全部零产出零计数（events 仍 +1）；
-- ratio=0 → or 回 1.0 产 1:1 空转调整（对照负 ratio 跳过）；
+- ratio 非法三态跳过（任务11 工作4 修复回归）：ratio=0（不再
+  被 or 短路回 1.0 产 1:1 空转）、ratio="x" 非数值、ratio 负
+  ——见 test_injected_ratio_invalid_skipped；
 - 缓存不刷新：拆股调整后紧接分红仍按旧 qty（cash_delta 4.0
   而非 8.0）；
 - int 截断：5×1.5→7；1×0.5→0 → new_cost 0.0；
@@ -215,7 +219,16 @@ def _replay(records):
             cash_delta = _r(old_qty * float(payload.get("cash", 0.0) or 0.0))
             state["dividends"] = _r(state["dividends"] + cash_delta)
         elif action == "split":
-            ratio = float(payload.get("ratio", 1.0) or 1.0)
+            # 任务11 工作4 修复镜像（b10 §1.4 裁定）：ratio 显式解析——
+            # 旧式 `float(payload.get("ratio", 1.0) or 1.0)` 把 0 短路回
+            # 1.0 产 1:1 空转、ratio<=0 守卫对 0 不可达；现解析失败
+            # （"x" 等）/≤0（含 0）均跳过（events 照旧 +1）。
+            raw_ratio = payload.get("ratio", 1.0)
+            try:
+                ratio = float(raw_ratio)
+            except (TypeError, ValueError):
+                state["events"] += 1
+                continue
             if ratio <= 0.0:
                 state["events"] += 1
                 continue
@@ -332,11 +345,13 @@ def test_natural_events_second_source_60f(make_graph):
 def test_injected_lifecycle(make_graph):
     """【position.corporate_action｜用例｜正｜R-F04-202】
 
-    注入生命周期（探针 C 节 verbatim）：分红 DIV 0.2/拆股 SPL
-    6→12 成本对半/退市 DEL 5→0/ratio=0 空转拆股（or 回 1.0）
-    四件调整；无持仓 ZERO 分红、bogus action、ZERO 退市、负
-    ratio 全跳过；stats {processed 4, dividends 0.2, events
-    9=1+8, passed 4}。
+    注入生命周期（探针 C 节 verbatim；任务11 工作4 修复后 A2 重锚）：
+    分红 DIV 0.2/拆股 SPL 6→12 成本对半/退市 DEL 5→0 三件调整；
+    ratio=0 拆股现跳过（旧版被 or 短路回 1.0 产 1:1 空转第四件
+    调整 {old_qty 6, new_qty 6, new_cost 20.0, as_of 1.2}——已
+    修复移除，b10 §1.4 裁定）；无持仓 ZERO 分红、bogus action、
+    ZERO 退市、负 ratio 全跳过；stats {processed 3, dividends
+    0.2, events 9=1+8, passed 3}（events 不变——跳过仍 +1）。
     """
     graph = make_graph(dsl=BUSINESS_DSL)
     _inject_snapshot(
@@ -390,32 +405,33 @@ def test_injected_lifecycle(make_graph):
             "cash_delta": 0.0,
             "as_of": 1.2,
         },
-        {
-            "action": "split",
-            "old_qty": 6,
-            "new_qty": 6,
-            "old_cost": 20.0,
-            "new_cost": 20.0,
-            "cash_delta": 0.0,
-            "as_of": 1.2,
-        },
     ]
+    # A2 重锚（任务11 工作4，b10 §1.4 裁定）：旧断言第四件 ratio=0
+    # 1:1 空转拆股调整 {old_qty 6, new_qty 6, old_cost 20.0,
+    # new_cost 20.0, cash_delta 0.0, as_of 1.2}——或短路怪癖已修，
+    # ratio=0 现走跳过分支，仅前三件。
     assert adjustments == _replay(_delivered(graph))["adjustments"]
     assert graph.body(BODY_ID).stats() == {
-        "processed": 4,
+        "processed": 3,  # A2 旧值 4（ratio=0 空转曾计入）
         "dividends": 0.2,
         "symbols": 4,
         "events": 9,
-        "passed": 4,
+        "passed": 3,  # A2 旧值 4（同 processed）
     }
 
 
-def test_injected_ratio_zero_fallback(make_graph):
-    """【position.corporate_action｜用例｜反｜R-F04-202】
+def test_injected_ratio_invalid_skipped(make_graph):
+    """【position.corporate_action｜用例｜反｜R-F04-202】ratio 非法
+    三态跳过（任务11 工作4 修复回归，b10 §1.4 裁定）：ratio=0 →
+    跳过；ratio="x" 非数值 → 跳过；ratio=-2.0 负值 → 跳过（行为
+    不变）；正常 ratio=2.0 → 6→12 成本对半（修复不伤正常路径）。
 
-    ratio=0 被 `float(... or 1.0)` 短路回 1.0 → 产 1:1 空转拆
-    股调整（L7124 的 ratio<=0 跳过对 0 不可达——怪癖记
-    verdicts）；对照 ratio=-2.0（真值）触发跳过：无新增调整。
+    A2 重锚：本用例原名 test_injected_ratio_zero_fallback，旧期望
+    ratio=0 被 `float(... or 1.0)` 短路回 1.0 产 1:1 空转拆股调整
+    {old_qty 6, new_qty 6, old_cost 20.0, new_cost 20.0,
+    cash_delta 0.0, as_of 1.2}、stats {processed 1, dividends
+    0.0, symbols 1, events 3, passed 1}（对照 ratio=-2.0 跳过）
+    ——或短路怪癖记 verdicts 后裁定修复，现 0 与非数值均跳过。
     """
     graph = make_graph(dsl=BUSINESS_DSL)
     _inject_snapshot(
@@ -425,25 +441,41 @@ def test_injected_ratio_zero_fallback(make_graph):
     graph.run(1)
     _announce(graph, "SPL.SZ", {"action": "split", "ratio": 0})
     graph.run(1)
+    # A2 旧断言：此处曾期望 1 件 1:1 空转调整——修复后零产出
+    assert _adjustments(graph) == []
+    _announce(graph, "SPL.SZ", {"action": "split", "ratio": "x"})
+    graph.run(1)
+    assert _adjustments(graph) == []
+    _announce(graph, "SPL.SZ", {"action": "split", "ratio": -2.0})
+    graph.run(1)
+    assert _adjustments(graph) == []
+    assert _adjustments(graph) == _replay(_delivered(graph))["adjustments"]
+    assert graph.body(BODY_ID).stats() == {
+        "processed": 0,
+        "dividends": 0.0,
+        "symbols": 1,
+        "events": 4,  # 快照 1＋三跳过各 1（跳过仍计 events）
+        "passed": 0,
+    }
+    # 正常路径回归：ratio=2.0 → 6→12、成本对半
+    _announce(graph, "SPL.SZ", {"action": "split", "ratio": 2.0})
+    graph.run(1)
     assert _adjustments(graph) == [
         {
             "action": "split",
             "old_qty": 6,
-            "new_qty": 6,
+            "new_qty": 12,
             "old_cost": 20.0,
-            "new_cost": 20.0,
+            "new_cost": 10.0,
             "cash_delta": 0.0,
-            "as_of": 1.2,
+            "as_of": 4.8,
         }
     ]
-    _announce(graph, "SPL.SZ", {"action": "split", "ratio": -2.0})
-    graph.run(1)
-    assert len(_adjustments(graph)) == 1
     assert graph.body(BODY_ID).stats() == {
         "processed": 1,
         "dividends": 0.0,
         "symbols": 1,
-        "events": 3,
+        "events": 5,
         "passed": 1,
     }
 

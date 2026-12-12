@@ -4497,6 +4497,15 @@ body.ds-on #topbar {
   z-index: 80;
 }
 
+/* P10-1 修复（任务11，b06 缺陷#1）：设计模式下 #topbar（body.ds-on 时
+   relative＋z:80）整条压过 #designer（fixed inset:0 z:70）——顶栏右组
+   .controls（粒度/图例/帮助/动效/调试视图/暂停/单步/速度）溢出遮挡
+   designer 工具条按钮（含 YAML/命令面板）不可点。设计模式隐藏该运行
+   控件组（设计态本不可用），工具条恢复可点；运行态（非 ds-on）零影响。 */
+body.ds-on #topbar .controls {
+  display: none;
+}
+
 /* 顶栏：左阶段条 / 中图名版本 / 右主操作 */
 .ds-top {
   grid-area: top;

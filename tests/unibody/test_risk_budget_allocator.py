@@ -14,9 +14,12 @@ r_specific：R-F04-172（风险预算分配：按 1/vol 逆波动率归一化分
 §3 功能面：DSL 实例与初态、前 5 帧静默期、批量 4 例逐事件滚动归一
     化（逆权快照逐位复算，payload 探针 S1 校准；二次源逐位复算）、
     raw=0 等权兜底（share=_round(budget/n,8)）、raw<0 跳过、非
-    volatility 因子跳过、40 帧自然流全量第二源（allocations 48、
-    events 48、budgets 终值精确）、直构校验（反）、工厂校验（反）、
-    确定性复跑等价。
+    volatility 因子跳过、E-5 修复回归（events 双计撤销：仅 allocations
+    单计；旧态残留 events 键兼容透传，见
+    test_old_state_residual_events_key_harmless）、40 帧自然流全量第二源
+    （A2 重锚：旧「allocations 48、events 48」双计表述随 E-5 撤销
+    events，仅 allocations 48；budgets 终值精确）、直构校验（反）、
+    工厂校验（反）、确定性复跑等价。
 
 第二源纪律：期望值由本文件内联重实现（vols 滚动/inverse={1/v if
     v>0 else 0}/total>0 → budgets[s]=_round(budget×inv/total)（6
@@ -51,8 +54,10 @@ INITIAL_STATE = {
     "risk_budget": 0.1,
     "vols": {},
     "budgets": {},
+    # A2 重锚（E-5，b07 裁定）：旧此处有 "events": 0——events 与
+    # allocations 在 _run 同点双计恒等，裁定撤销冗余 events 键
+    # （ctor/_run/stats 三处对称移除），仅保 allocations 单计数。
     "allocations": 0,
-    "events": 0,
     "passed": 0,
 }
 
@@ -92,12 +97,15 @@ def _stream_decl(name):
 def _budget_second(records, params):
     """第二源：逐位镜像 RiskBudgetAllocatorBody._run 的逆波动率分配算术。
 
-    返回 (vols, budgets, allocations, events, payloads)。
+    返回 (vols, budgets, allocations, payloads)。
+    A2 重锚（E-5，b07 裁定）：旧镜像返回 (vols, budgets, allocations,
+    events, payloads) 并自增 events——与 allocations 同点双计恒等，
+    随实现撤销冗余 events 计数，镜像对称只保 allocations。
     """
     risk_budget = float(params["risk_budget"])
     vols = {}
     budgets = {}
-    allocations = events = 0
+    allocations = 0
     payloads = []
     for record in records:
         payload = record["envelope"]["payload"]
@@ -111,7 +119,6 @@ def _budget_second(records, params):
         if current < 0.0:
             continue
         vols[symbol] = current
-        events += 1
         inverse = {s: (1.0 / v if v > 0.0 else 0.0) for s, v in vols.items()}
         total = sum(inverse.values())
         if total > 0.0:
@@ -130,7 +137,7 @@ def _budget_second(records, params):
                 "as_of": _r(record["envelope"]["ts"]),
             }
         )
-    return vols, budgets, allocations, events, payloads
+    return vols, budgets, allocations, payloads
 
 
 def test_dsl_instance_and_wiring(full_graph):
@@ -204,7 +211,9 @@ def test_injection_batch_running_normalization(full_graph):
         "000858.SZ": 0.001408,
     }
     assert state["allocations"] == 4
-    assert state["events"] == 4
+    # A2 重锚（E-5，b07 裁定）：旧断言 assert state["events"] == 4——
+    # events 与 allocations 同点双计恒等，裁定撤销 events 键，
+    # 仅 allocations 单计。
     assert state["passed"] == 1
     payloads = full_graph.payloads("risk.risk_budget")
     expected = [
@@ -228,12 +237,15 @@ def test_injection_batch_running_normalization(full_graph):
         if record["status"] == "processed"
     ]
     assert len(records) == 4
-    vols, budgets, allocations, events, expected2 = _budget_second(
+    vols, budgets, allocations, expected2 = _budget_second(
         records, _node()["params"]
     )
     assert vols == state["vols"]
     assert budgets == state["budgets"]
-    assert (allocations, events) == (4, 4)
+    # A2 重锚（E-5，b07 裁定）：旧断言 assert (allocations, events) ==
+    # (4, 4)——events 与 allocations 同点双计恒等，裁定撤销冗余
+    # events 计数，镜像对称只保 allocations。
+    assert allocations == 4
     assert expected2 == payloads
 
 
@@ -249,7 +261,9 @@ def test_injection_zero_vol_equal_split(full_graph):
     assert state["vols"] == {"000001.SZ": 0.0}
     assert state["budgets"] == {"000001.SZ": 0.1}
     assert state["allocations"] == 1
-    assert state["events"] == 1
+    # A2 重锚（E-5，b07 裁定）：旧断言 assert state["events"] == 1——
+    # events 与 allocations 同点双计恒等，裁定撤销 events 键，
+    # 仅 allocations 单计。
     assert full_graph.payloads("risk.risk_budget") == [
         {"id": "000001.SZ", "risk_budget": 0.1, "vol": 0.0, "budget": 0.1,
          "budgets": {"000001.SZ": 0.1}, "as_of": 1.2}
@@ -290,7 +304,9 @@ def test_natural_flow_40f_second_source(full_graph):
         "600519.SH": 0.02131,
     }
     assert state["allocations"] == 48
-    assert state["events"] == 48
+    # A2 重锚（E-5，b07 裁定）：旧断言 assert state["events"] == 48——
+    # events 与 allocations 同点双计恒等，裁定撤销 events 键，
+    # 仅 allocations 单计。
     assert state["passed"] == 12
     payloads = full_graph.payloads("risk.risk_budget")
     assert len(payloads) == 48
@@ -309,13 +325,43 @@ def test_natural_flow_40f_second_source(full_graph):
         if str(record["envelope"]["payload"].get("factor") or "")
         == "volatility"
     ) == 48
-    vols, budgets, allocations, events, expected = _budget_second(
+    vols, budgets, allocations, expected = _budget_second(
         records, _node()["params"]
     )
     assert vols == state["vols"]
     assert budgets == state["budgets"]
-    assert (allocations, events) == (48, 48)
+    # A2 重锚（E-5，b07 裁定）：旧断言 assert (allocations, events) ==
+    # (48, 48)——events 与 allocations 同点双计恒等，裁定撤销冗余
+    # events 计数，镜像对称只保 allocations。
+    assert allocations == 48
     assert expected == payloads
+
+
+def test_old_state_residual_events_key_harmless(full_graph):
+    """【risk_budget_allocator｜用例｜合｜R-F04-172】E-5 旧态兼容：历史
+    状态残留 events 键（旧实现与 allocations 同点双计遗留）经
+    deepcopy 透传无害——新实现不读不写该键，逐事件分配照常，残键
+    原样保留。"""
+    full_graph.submit(
+        "factor.value", "Evt", "factor.value", "000001.SZ",
+        _fv("000001.SZ", 0.2, 1.2), ts=1.2,
+    )
+    full_graph.run(1)
+    body = full_graph.body(BODY_ID)
+    assert body.state["allocations"] == 1
+    # 模拟旧实现遗留残键（E-5 后 ctor/_run 不再有 events）
+    body.state["events"] = 99
+    full_graph.submit(
+        "factor.value", "Evt", "factor.value", "000858.SZ",
+        _fv("000858.SZ", 0.4, 2.4), ts=2.4,
+    )
+    full_graph.run(1)  # 不抛异常即兼容；残键 deepcopy 透传
+    state = body.state
+    assert state["events"] == 99  # 残键原样保留（新实现不读不写）
+    assert state["allocations"] == 2  # 分配计数照常
+    assert state["vols"] == {"000001.SZ": 0.2, "000858.SZ": 0.4}
+    assert state["budgets"] == {"000001.SZ": 0.066667, "000858.SZ": 0.033333}
+    assert len(full_graph.payloads("risk.risk_budget")) == 2
 
 
 def test_validation_direct_body():

@@ -8,18 +8,22 @@ r_specific（R-F01-158）：「池生命周期由唯一定时器驱动」
 §1 真实配置：BUSINESS_DSL 节点 pool.candidate（候选池，capacity 5、
     expire_seconds 6.0、alert_threshold 1，subscribe pool.command＋
     timer.ticks）与 pool.resident（停留池，capacity 3、expire_seconds 12.0、
-    alert_threshold 2、chain_from_delta True，另订 pool.delta 链式吸收）
-    （config/business_graph.py L1744/L1763）；produce 四读接口
-    pool.snapshot/delta/sorted/alert；工厂 _factory_pool（config/graph.py
-    L2960）int/float 强转＋ValueError 包装构造 PoolBody（sdk/pool.py L114）；
+    alert_threshold 2、chain_from_delta True、chain_stream
+    "pool.delta.delay"——R1（任务11 工作1）链吸收经 pool.resident.delay1
+    延迟体闭环：resident 产 pool.delta→delay1（帧延迟 1）→
+    pool.delta.delay→resident 链吸收，直订自环由延迟切断（DS-CYCLE-01））
+    （config/business_graph.py）；produce 四读接口
+    pool.snapshot/delta/sorted/alert；工厂 _factory_pool（config/graph.py）
+    int/float 强转＋ValueError 包装构造 PoolBody（sdk/pool.py L114）；
     T3 先行检查 _check_pool（config/typesystem.py L201）遮蔽 capacity/
     expire_seconds/segments/phases 的多数工厂参数错。
 
 §2 全系统上下文：命令源 signal.threshold（bodies/pool_demo.py，因子值过
     阈值→op submit、幂等键 signal:<symbol>:<factor>:<score>、envelope
     meta 携带）；订阅表 pool.command → [pool.candidate, pool.resident]
-    （全量命令、无过滤），pool.delta → [pool.resident, portfolio.weights]；
-    自然命令波按处理帧 {20:8, 22:8, 24:7, 26:8, 28:8, 30:7}，首波 ts 全为
+    （全量命令、无过滤），pool.delta → [pool.resident.delay1,
+    portfolio.weights]（R1 后链吸收走 pool.delta.delay →
+    [pool.resident]）；自然命令波按处理帧 {20:8, 22:8, 24:7, 26:8, 28:8, 30:7}，首波 ts 全为
     15.599999999999996（因子事件 ts，非处理帧时钟）。BacktestClock 步长
     1.2 有浮点累积误差（clock(20)=23.999999999999993），Tmr fire 帧即
     处理帧（iteration 内 _tick 先入队 timer.ticks，流注册序 timer.ticks=0
@@ -80,6 +84,12 @@ TS_EXIT = 31.19999999999999
 PHASES = ("Candidate", "Admitted", "Resident", "Leaving", "Terminated")
 _EPS = 1e-9
 _STREAM_IDX = {"timer.ticks": 0, "pool.command": 1, "pool.delta": 2}
+# 池体产出流集合（自产事件归属面）。R1（任务11 工作1）后
+# pool.resident.delay1 在 pool.delta.delay 流上透传延迟副本：副本
+# kind 与 meta.body 均保留原生产者（engine/core.py submit 首记
+# record.stream＝push 流），按 meta.body 归属须叠加产出流过滤
+# （先例 test_risk_drawdown._update_records 按 stream 精确过滤）。
+_POOL_PRODUCE = ("pool.snapshot", "pool.delta", "pool.sorted", "pool.alert")
 
 EXPECTED_TRANSITIONS = {
     ("Candidate", "admit"): "Admitted",
@@ -482,6 +492,19 @@ def _pool_inputs(graph, pool_id):
     return [item[3] for item in inputs]
 
 
+def _own_deltas(graph, pool_id):
+    """某池自产 pool.delta 事件记录（meta.body＋产出流双归属过滤）。
+
+    R1（任务11 工作1）：pool.delta.delay 流载有 delay1 透传副本
+    （kind＝pool.delta、meta.body 保留原生产者）——仅按
+    events_of_body 的 meta.body 归属会把副本计入原生产者。
+    """
+    return [
+        rec for rec in graph.events_of_body(pool_id, "pool.delta")
+        if rec.get("stream") == "pool.delta"
+    ]
+
+
 def _replay(graph, pool_id, dsl=None, machine=None):
     """第二源对账：独立机器重放 trace 输入后与真实体逐位比较。"""
     machine = machine if machine is not None else _machine_of(pool_id, dsl)
@@ -509,7 +532,10 @@ def _replay(graph, pool_id, dsl=None, machine=None):
     real = []
     for rec in graph.trace.snapshot()["events"]:
         env = rec.get("envelope") or {}
-        if (env.get("meta") or {}).get("body") == pool_id:
+        # R1（任务11 工作1）：meta.body 保留的延迟透传副本不在池产出流上，
+        # 按产出流归属排除（副本归 delay1 产出，非池自产）。
+        if ((env.get("meta") or {}).get("body") == pool_id
+                and rec.get("stream") in _POOL_PRODUCE):
             real.append({"kind": env.get("kind"), "subject": env.get("subject"),
                          "ts": env.get("ts"), "payload": env.get("payload")})
     if len(real) != len(machine.emitted):
@@ -577,12 +603,21 @@ def test_dsl_nodes_and_engine_wiring(make_graph):
     resident = _node(RESIDENT_ID)
     assert resident["type"] == "pool" and resident["role"] == "pool"
     assert resident["label"] == "停留池"
-    assert resident["subscribe"] == ["pool.command", "pool.delta", "timer.ticks"]
+    # R1（任务11 工作1）：原值 ["pool.command", "pool.delta", "timer.ticks"]；
+    # 链吸收改经 pool.resident.delay1 延迟闭环后订 pool.delta.delay。
+    assert resident["subscribe"] == ["pool.command", "pool.delta.delay", "timer.ticks"]
     assert resident["produce"] == ["pool.snapshot", "pool.delta", "pool.sorted", "pool.alert"]
     assert resident["params"]["capacity"] == 3
     assert resident["params"]["expire_seconds"] == 12.0
     assert resident["params"]["alert_threshold"] == 2
     assert resident["params"]["chain_from_delta"] is True
+    assert resident["params"]["chain_stream"] == "pool.delta.delay"  # R1 新增
+    # R1（任务11 工作1）：链吸收延迟统一体（DS-CYCLE-01 同 exec/perf 环）
+    delay1 = _node("pool.resident.delay1")
+    assert delay1["type"] == "delay"
+    assert delay1["subscribe"] == ["pool.delta"]
+    assert delay1["produce"] == ["pool.delta.delay"]
+    assert delay1["params"] == {"frames": 1}
     graph = make_graph()
     for pool_id in (CANDIDATE_ID, RESIDENT_ID):
         body = graph.body(pool_id)
@@ -598,9 +633,13 @@ def test_dsl_nodes_and_engine_wiring(make_graph):
     assert WRITE_OPS == ("submit", "admit", "reside", "reject", "expire",
                          "exit", "reset", "update")
     assert graph.engine.subscription_table["pool.command"] == [CANDIDATE_ID, RESIDENT_ID]
-    assert graph.engine.subscription_table["pool.delta"] == [RESIDENT_ID, "portfolio.weights"]
+    # R1（任务11 工作1）：原值 [RESIDENT_ID, "portfolio.weights"]；停留池改订
+    # pool.delta.delay（链吸收经 delay1 延迟一帧），pool.delta 由 delay1 承接。
+    assert graph.engine.subscription_table["pool.delta"] == ["pool.resident.delay1", "portfolio.weights"]
+    assert graph.engine.subscription_table["pool.delta.delay"] == [RESIDENT_ID]  # R1 新增
     assert CANDIDATE_ID in graph.engine.body_table
     assert RESIDENT_ID in graph.engine.body_table
+    assert "pool.resident.delay1" in graph.engine.body_table  # R1 新增
 
 
 def test_state_machine_schema_and_transitions(make_graph):
@@ -707,7 +746,7 @@ def test_natural_candidate_second_source_replay(make_graph):
     assert all(row["segment"] == "hot" for row in state["entities"].values())
     assert all(row["phase"] == "Terminated" for row in state["entities"].values())
     assert body.recent_alerts() == []
-    assert len(graph.events_of_body(CANDIDATE_ID, "pool.delta")) == 62
+    assert len(_own_deltas(graph, CANDIDATE_ID)) == 62  # R1：改 _own_deltas 排除 delay1 透传副本（值不变）
     assert len(graph.events_of_body(CANDIDATE_ID, "pool.snapshot")) == 18
     assert len(graph.events_of_body(CANDIDATE_ID, "pool.sorted")) == 18
 
@@ -728,7 +767,7 @@ def test_natural_resident_second_source_replay(make_graph):
     for alert in body.recent_alerts():
         reasons[alert["reason"]] = reasons.get(alert["reason"], 0) + 1
     assert reasons == {"capacity": 14, "near_capacity": 5}
-    assert len(graph.events_of_body(RESIDENT_ID, "pool.delta")) == 56
+    assert len(_own_deltas(graph, RESIDENT_ID)) == 56  # R1（任务11 工作1）：原值 56；链吸收经 delay1 延迟 1 帧后按实际重锚
 
 
 def test_natural_lifecycle_timeline(make_graph):
@@ -1019,7 +1058,7 @@ def test_write_full_lifecycle_via_commands(make_graph):
         ("expire", "Resident", "Leaving"),
         ("exit", "Leaving", "Terminated"),
     ]
-    assert len(graph.events_of_body(CANDIDATE_ID, "pool.delta")) == 5
+    assert len(_own_deltas(graph, CANDIDATE_ID)) == 5  # R1：改 _own_deltas 排除 delay1 透传副本（值不变）
     _replay(graph, CANDIDATE_ID, machine=_machine_of(CANDIDATE_ID, variant))
 
 
@@ -1168,7 +1207,7 @@ def test_version_delta_invariant(make_graph):
     graph.run(30)
     for pool_id in (CANDIDATE_ID, RESIDENT_ID):
         body = graph.body(pool_id)
-        deltas = graph.events_of_body(pool_id, "pool.delta")
+        deltas = _own_deltas(graph, pool_id)  # R1：自产 delta 归属叠加产出流过滤
         assert body.state["version"] == len(deltas), pool_id
     assert graph.body(CANDIDATE_ID).state["version"] == 62
     assert graph.body(RESIDENT_ID).state["version"] == 56
@@ -1218,7 +1257,7 @@ def test_chain_isolation_variant(make_graph):
     assert len(chain_events) == 3
     assert all(t["from"] == "" and t["to"] == "Resident" for t in chain_events)
     assert {t["id"] for t in chain_events} <= set(SYMBOLS)
-    assert state["version"] == len(graph.events_of_body(RESIDENT_ID, "pool.delta"))
+    assert state["version"] == len(_own_deltas(graph, RESIDENT_ID))  # R1：自产 delta 归属叠加产出流过滤
 
 
 def test_admit_grace_boundary_variant(make_graph):
@@ -1304,7 +1343,7 @@ def test_custom_phases_lifecycle_optional(make_graph):
     assert transitions
     assert all(t["trigger"] in ("submit", "update", "sector_change")
                for t in transitions)
-    assert state["version"] == len(graph.events_of_body(CANDIDATE_ID, "pool.delta"))
+    assert state["version"] == len(_own_deltas(graph, CANDIDATE_ID))  # R1：自产 delta 归属叠加产出流过滤
 
 
 # ---- 六、配置反例与静默强转 ----

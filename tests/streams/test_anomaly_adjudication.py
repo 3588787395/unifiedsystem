@@ -8,7 +8,8 @@ anomalies-adjudication.md，与本模块同源（同一分类集、同一证据�
 
 三分法裁决总表（原矩阵 100 流：矩阵异常 66 处＋market.bar.clean 宿漏记；
 clean 34 流；任务 7 新增 exec 环延迟配套流 position.update.delay——clean 第 35 条，
-不在原矩阵内）：
+不在原矩阵内；任务 11 新增池链吸收延迟配套流 pool.delta.delay——clean 第
+36 条，不在原矩阵内）：
 
 一、测试错（矩阵注记/清单错误，4 处，本模块逐处活证）：
   1. field.update.delta：矩阵 E1「无端点」注记错误——真实为复合体自环流
@@ -116,8 +117,8 @@ def _has_advisory_evidence(harness, stream_id: str) -> bool:
 # ======================= 三分法分类守卫 =======================
 
 def test_three_way_classification_sets():
-    """【流｜三分法守卫】分类集完整、互斥、与矩阵一致（106 流 / 58 处异常）。"""
-    assert len(EXPECTED_STREAMS) == 106  # 任务 10 重锚：＋5 新流（旧值 101，见 A2 台账）
+    """【流｜三分法守卫】分类集完整、互斥、与矩阵一致（107 流 / 58 处异常）。"""
+    assert len(EXPECTED_STREAMS) == 107  # 任务 11 重锚：＋1 新流 pool.delta.delay（旧值 106，见 A2 台账）
     assert _MATRIX_E1 == E1_DEAD_STREAMS | {"field.update.delta"}, (
         "矩阵 E1 集不符：field.update.delta 的 E1 注记为测试错（自环流），"
         "真实死声明流仅 ctl（market.tick/order.book 任务 10 G7 迁入 E3）"
@@ -142,19 +143,20 @@ def test_three_way_classification_sets():
         "异常行数应为 58（E1×2/E2×2/E3×53＋market.bar.clean 宿漏记；"
         "任务 10 重锚：10 流 E3 解除、4 流迁入/新增）"
     )
-    assert len(EXPECTED_STREAMS) - len(flagged) == 48  # 任务 10 重锚（旧值 35）
+    # 任务 11 重锚：＋1 新流 pool.delta.delay（clean，不入 flagged；旧值 48）
+    assert len(EXPECTED_STREAMS) - len(flagged) == 49
 
 
 # ======================= 图形态与断链/错接扫描 =======================
 
 def test_graph_shape_guards(harness):
-    """【流｜图形态守卫】98 体/107 流/零 issue；运行时流集＝期望 106＋自动 sys.metrics。"""
+    """【流｜图形态守卫】99 体/108 流/零 issue；运行时流集＝期望 107＋自动 sys.metrics。"""
     from config.business_graph import build_business_dsl
 
-    assert len(harness.compiled.bodies) == 98  # 任务 10 重锚：＋3 延迟体（旧值 95，见 A2 台账）
+    assert len(harness.compiled.bodies) == 99  # 任务 11 重锚：＋1 链吸收延迟体 pool.resident.delay1（旧值 98，见 A2 台账）
     assert not harness.compiled.issues
     runtime = set(harness.stream_names())
-    assert len(runtime) == 107  # 任务 10 重锚：＋5 任务 10 新流（旧值 102）
+    assert len(runtime) == 108  # 任务 11 重锚：＋1 新流 pool.delta.delay（旧值 107）
     assert runtime - set(EXPECTED_STREAMS) == {"sys.metrics"}
     assert set(EXPECTED_STREAMS) <= runtime
     declared = {node["name"] for node in build_business_dsl()["streams"]}
@@ -309,15 +311,20 @@ def test_e1_dead_streams_reported_unchanged(stream_id, harness):
     assert harness.queue(stream_id).stats()["depth"] == 0
 
 
-@pytest.mark.parametrize("stream_id", sorted(REPORT_E3_STREAMS))
-def test_e3_reported_no_positive_evidence(stream_id, harness):
-    """【流｜E3 呈报不改｜headline_rs】无正证据流：生产体 docstring 无 advisory/
-    观测声明、无被消费主产出——转换/决策/信号面未接入主径，按呈报处理。"""
-    assert not _has_advisory_evidence(harness, stream_id), (
-        "【%s｜E3 呈报】出现正证据，应改判设计如此" % stream_id
+def test_e3_reported_no_positive_evidence():
+    """【流｜E3 呈报不改｜R11】呈报集永久为空的冻结守卫（R11 空参数化测试永久化）。
+
+    机制：任务 10 七缺口闭合后 REPORT_E3_STREAMS 置空存档——空集经
+    @pytest.mark.parametrize("stream_id", sorted(REPORT_E3_STREAMS)) 生成零
+    参数化实例，pytest 记 1 skipped（旧 tests\\streams 基线 222 passed＋
+    1 skipped 的唯一 skip 来源）。R11 裁决：去除空参数化、测试永久化，
+    直接断言呈报集为空集（呈报集非空即违背任务 10 闭合存档事实）。
+    L131 金丝雀 assert len(REPORT_E3_STREAMS) == 0 原样保留；原逐流呈报
+    断言（无正证据/接线复核）处置见 git 历史；本守卫不需 harness。
+    """
+    assert REPORT_E3_STREAMS == frozenset(), (
+        "呈报集应永久为空（任务 10 七缺口闭合存档；R11 永久化裁决）"
     )
-    assert harness.producers_of(stream_id) == EXPECTED_STREAMS[stream_id]["source"]
-    assert harness.subscribers_of(stream_id) == []
 
 
 # ======================= 悬空检出（E1＋E3 全量复核） =======================
