@@ -160,6 +160,22 @@ def test_no_op_passes():
 
 
 # ---------------------------------------------------------------- 治理层存在性
+def test_verify_fails_closed_without_baseline(tmp_path, monkeypatch):
+    """R24 对照：本文件里用 verify() 的测试族依赖注入基线——
+
+    必须有一条「显式清空基线 → EXIT=1」的对照，防止夹具默认注入
+    系统性掩盖「生产缺基线时 fail-closed」。
+    """
+    monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+    monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING.json")
+    monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+    lock.DECISIONS.mkdir()
+    lock.LOCK.write_text(json.dumps(lock.scan()), encoding="utf-8")
+    monkeypatch.delenv("V2_BASELINE_LOCK", raising=False)
+    code, problems = lock.verify()
+    assert code == 1 and any("缺少可信基线" in p for p in problems), problems
+
+
 def test_ci_workflow_exists_and_runs_lock():
     ci = REPO_ROOT / ".github" / "workflows" / "v2-seal.yml"
     assert ci.exists(), "缺少 v2-seal.yml"
