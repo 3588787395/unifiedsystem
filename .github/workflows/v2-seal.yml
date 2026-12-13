@@ -1,0 +1,54 @@
+# v2 结界 CI：使 v2 的结界门禁从“本地自觉”变为“外部强制”。
+#
+# 为什么单独一个工作流而不改 ci.yml：ci.yml 是旧体系（run.py）条款闭合的凭证，
+# 其文件头写明“不引入 pytest”；v2 使用 pytest。两者测试协议不同，混写会纠缠。
+#
+# 触发：仅当 v2/** 或本文件变化时。
+#
+# 三个步骤，任一失败即 CI 红：
+#   1. 结界锁   python v2/tools/lock.py
+#               退出码 1 = 锁不一致；退出码 2 = 锁一致但有待审批项。
+#               二者都让本步失败 —— “锁通过”不再等于“已批准”。
+#   2. 行数常数 python v2/tools/loc.py
+#   3. 测试     python -m pytest v2/tests -q
+#
+# 依据：v23.0 §5.1（结界代码进 CI 白名单）；v14.0 §2.6（R1–R12 CI 规则）；
+#       v12.0 §4（CI R6 引擎核心 diff 为空 / R7 元统一体行数不因业务增长）。
+name: v2-seal
+
+on:
+  push:
+    paths:
+      - "v2/**"
+      - ".github/workflows/v2-seal.yml"
+  pull_request:
+    paths:
+      - "v2/**"
+      - ".github/workflows/v2-seal.yml"
+
+jobs:
+  seal:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 配置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 安装依赖
+        run: python -m pip install -r v2/requirements.txt
+
+      - name: 结界锁校验（含待审批检查）
+        run: python v2/tools/lock.py
+
+      - name: 行数常数校验
+        run: python v2/tools/loc.py
+
+      - name: 测试
+        run: python -X utf8 -m pytest v2/tests -q

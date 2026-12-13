@@ -1,0 +1,29 @@
+#!/bin/sh
+# v2 预提交钩子包装：结界文件被改而无审批单则拒绝提交（v23.0 §5.2）。
+#
+# 与旧 hooks/pre-commit 并存、互不替代：旧钩子核验旧体系生成物，本钩子核验 v2 结界。
+# 本包装只做三件事：定位仓库根、寻找 python、fail-closed。
+# 核心逻辑全在 v2/tools/verify_staged.py。
+#
+# 由 v2/hooks/install.py 安装到 .git/hooks/pre-commit（与旧钩子串联，见 install.py）。
+
+root=$(git rev-parse --show-toplevel 2>/dev/null)
+if [ -z "$root" ]; then
+  echo "[v2 钩子] 找不到仓库根，拒绝提交（fail-closed）。" >&2
+  exit 1
+fi
+
+verifier="$root/v2/tools/verify_staged.py"
+if [ ! -f "$verifier" ]; then
+  echo "[v2 钩子] 找不到 v2/tools/verify_staged.py，拒绝提交（fail-closed）。" >&2
+  exit 1
+fi
+
+for py in python python3 py; do
+  if command -v "$py" >/dev/null 2>&1; then
+    exec "$py" "$verifier"
+  fi
+done
+
+echo "[v2 钩子] 未找到 python（依次尝试 python/python3/py），拒绝提交（fail-closed）。" >&2
+exit 1
