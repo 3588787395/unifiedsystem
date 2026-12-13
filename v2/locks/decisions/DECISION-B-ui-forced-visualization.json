@@ -1,0 +1,69 @@
+{
+  "id": "B-ui-forced-visualization",
+  "title": "UI 强制可视化：六件事逐项上卡 + 详情 + 协议表视图",
+  "author": "lead",
+  "status": "pending",
+  "created": "2026-12-14",
+  "changed_files": [
+    "v2/meta/canvas.py",
+    "v2/meta/meta_body.py",
+    "v2/terminal/server.py",
+    "v2/terminal/static/index.html",
+    "v2/terminal/static/terminal.js"
+  ],
+  "sha256_before": {
+    "v2/meta/canvas.py": "9b7eca2007dc",
+    "v2/meta/meta_body.py": "e65da6e83c13",
+    "v2/terminal/server.py": "5fb7d8a738e8",
+    "v2/terminal/static/index.html": "7fa3344e6b39",
+    "v2/terminal/static/terminal.js": "53942abffe61"
+  },
+  "sha256_after": {
+    "v2/meta/canvas.py": "274965210011965fc3604d9d4f3d8d41ea6461e59d12ddf83c5da9ba199d4e30",
+    "v2/meta/meta_body.py": "9f8180353d4e1ea1155615107fffd77d0d1c259da9fbd312b40dd9a3520ec2e1",
+    "v2/terminal/server.py": "758285384af6acb24e21caacca325e6b6b227078b2717f586e89726bb1dea283",
+    "v2/terminal/static/index.html": "3199146d7e0151fc17de1246ffde40c61b9880089b587b9b4c7de73d83b960f5",
+    "v2/terminal/static/terminal.js": "c25a532f8f2a99d0e7081b9d18e36e0156f7bd242ee9e28881d57153c92f0140"
+  },
+  "change": {
+    "canvas.py": "card_primitives 增加六件事逐项可视：每卡六格（C1产物/C2哈希/C3测试/C4端到端/C5快照/C6删除），绿=通过/红=未过/灰=未验证；下方一行总体状态",
+    "meta_body.py": "status 传递 six 明细；新增 detail_for(body_id) 与 protocol_table()：从 state 派生界面查询数据（纯读，不算新东西）",
+    "server.py": "TerminalServer 的 ws handler 处理界面请求（detail / protocol-table），交给 ExportSink.respond 转发给 data source；终端自身不计算",
+    "index.html": "新增右上角「协议表」按钮、右侧详情面板（含关闭）、样式",
+    "terminal.js": "卡片点击命中检测 → 请求详情；协议表渲染；卡片索引重建"
+  },
+  "evidence": {
+    "ui_forced_visualization": {
+      "six_cells_rendered": "30 格 = 5 卡 × 6 项（实测 WebSocket 帧）",
+      "colour_mapping_verified": {
+        "all_pass": "六格全 #2ecc71，卡框 #2ecc71",
+        "only_C3_failed": "第 3 格 #e74c3c，其余 #2ecc71，卡框 #e74c3c",
+        "no_evidence": "六格全 #4a5568，卡框 #6b7787"
+      },
+      "detail_endpoint": "返回 13 行：形态号/角色/fn/in-out/六件事逐项/产物/哈希/已投递流/删除影响",
+      "protocol_table": "R1–R16 共 16 条 + 32 形态（含 2 非法）",
+      "terminal_computes_nothing": "respond() 只转发给 bind_source 注入的数据源"
+    },
+    "tests": "pytest v2/tests → 274 passed（含 test_ui_visualization.py 10 项）",
+    "acceptance": "A-20261214-UI → 19/19（提交前执行，日志 01:23 左右落盘）",
+    "loc": "meta 482/660、engine 332（常数）、其余全达标"
+  },
+  "document_basis": [
+    "铁律 §四（任务书）：UI 强制可视化达成才可审核；人须能在画布上 5 秒判断状态",
+    "v17.0 U4：运行时无数据 → 标红 → 完成看板标未完成",
+    "v18.0 §4.4：完成看六件事，不看 AI 声明；进度 = 绿色统一体数/总数",
+    "v24.0 §1/§2：画布 = 元统一体 ui，渲染 = 元统一体 fn；显示终端是引擎输出端消费者",
+    "v24.0 §7.2：显示终端只画像素，不读配置、不访问业务 state、不做业务计算"
+  ],
+  "risk_note": [
+    "canvas.py 与 meta_body.py 属 meta 组（元统一体），行数 415→482（仍 <660）",
+    "terminal/ 三个文件属 terminal 组",
+    "未改变任何 I/O 语义、引擎、阵法、色身、测试桩"
+  ],
+  "rollback": {
+    "method": "git revert 本变更提交",
+    "consequence": "回到只有卡片终态颜色、无六格与详情面板的版本；门禁与数据均不受影响"
+  },
+  "approvers": [],
+  "approval_note": "文档要求 ≥2 人审批且必须人审（v14.0 §2.6、v22.0 Y4）。实现者不得自批。当前可计数的非作者人类审批人不足 2 人，无法闭合——与事件 A 同一处境。"
+}

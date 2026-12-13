@@ -131,26 +131,41 @@ class Acceptance:
         return sb, copied, removed
 
     def clean_governance(self, sb: Path) -> None:
-        """每个场景从干净治理状态开始（R19 c）。
+        """每个场景从干净治理状态开始（R19 c）：清空 PENDING、移走真实 DECISION-A。
 
-        并且：把验收树里**其他**结界文件的未提交改动回滚到 HEAD——
-        每个场景只应测自己那一处改动，否则工作区里别的待提交改动会被
-        范围检查（R5）正确拒绝，掩盖了场景本身要测的东西。
-        这是验收器的隔离职责，不是放宽门禁。
+        **不做任何结界文件回滚**（U4，审核 VERDICT-11）：
+        曾经在这里 `git checkout HEAD -- v2/meta v2/terminal`，把被测代码一起还原成旧版本，
+        导致「六格循环删空」这种破坏仍能 19/19 —— 验收器整段失明。
+        被测代码必须原样保留；场景只允许制造它自己要测的那一处改动，
+        由 _revert_sealed_except() 显式声明例外。
         """
         pending = sb / "v2" / "locks" / "PENDING-APPROVALS.json"
         pending.parent.mkdir(parents=True, exist_ok=True)
         pending.write_text('{"items": []}', encoding="utf-8")
         for real in (sb / "v2" / "locks" / "decisions").glob("DECISION-A-*.json"):
             real.unlink()
-        # 回滚结界文件到 HEAD（保留场景后续自行制造的改动）
-        for group, entry in _SEALED_ENTRIES.items():
-            self.git(sb, "checkout", "-q", "HEAD", "--", entry)
 
-    def isolate_sealed(self, sb: Path) -> None:
-        """场景开始前调用：把已有工作区改动全部回滚，使场景从 HEAD 的结界状态出发。"""
+    def _revert_sealed_except(self, sb: Path, keep: set[str]) -> None:
+        """把结界文件回滚到 HEAD，**但保留 keep 里的路径**（场景显式声明的被测改动）。
+
+        U4/U5（审核 VERDICT-11）：曾经对整个结界目录 `git checkout HEAD -- v2/meta`，
+        把被测代码一起还原成旧版本 —— 于是「六格循环删空」也能 19/19，验收器整段失明。
+        现在：先记下 keep 的内容，回滚，再把 keep 写回。
+        """
+        # 1) 暂存 keep 的当前内容（来自工作区待提交树）
+        saved: dict[str, bytes] = {}
+        for rel in sorted(keep):
+            path = sb / rel
+            if path.is_file():
+                saved[rel] = path.read_bytes()
+        # 2) 回滚整组到 HEAD
         for entry in _SEALED_ENTRIES.values():
             self.git(sb, "checkout", "-q", "HEAD", "--", entry)
+        # 3) 把 keep 写回（这些是场景要测的真实改动）
+        for rel, data in saved.items():
+            dst = sb / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(data)
 
     def destroy_all(self) -> None:
         for sb in self.worktrees:
@@ -208,6 +223,7 @@ class Acceptance:
         sb, _, _ = self.build_tree()
         try:
             self.clean_governance(sb)
+            self._revert_sealed_except(sb, {PROTO})  # 被测：仅 PROTO 的改动
             with (sb / PROTO).open("a", encoding="utf-8") as h:
                 h.write("\n# probe\n")
             tampered = hashlib.sha256((sb / PROTO).read_bytes()).hexdigest()
@@ -226,6 +242,7 @@ class Acceptance:
         sb, _, _ = self.build_tree()
         try:
             self.clean_governance(sb)
+            self._revert_sealed_except(sb, {ENGINE})  # 被测：仅 ENGINE 的改动
             clean_scan = self.current_scan(sb)  # 篡改前的锁状态 = 可信基线
             env = self.write_baseline(sb, clean_scan)
             with (sb / ENGINE).open("a", encoding="utf-8") as h:
@@ -252,6 +269,7 @@ class Acceptance:
         sb, _, _ = self.build_tree()
         try:
             self.clean_governance(sb)
+            self._revert_sealed_except(sb, {ENGINE})  # 被测：仅 ENGINE 的改动
             base_scan = self.current_scan(sb)  # base sha 处的锁（可信基线）
             with (sb / ENGINE).open("a", encoding="utf-8") as h:
                 h.write("\n# tamper\n")
@@ -294,6 +312,7 @@ class Acceptance:
         sb, _, _ = self.build_tree()
         try:
             self.clean_governance(sb)
+            self._revert_sealed_except(sb, set())  # 被测：无（探针文件稍后新建）
             victim_rel = "v2/terminal/static/临时探针.txt"
             victim = sb / victim_rel
             victim.write_text("probe\n", encoding="utf-8")
@@ -323,6 +342,7 @@ class Acceptance:
         sb, _, _ = self.build_tree()
         try:
             self.clean_governance(sb)
+            self._revert_sealed_except(sb, {PROTO})  # 被测：仅 PROTO 的改动
             v1, v2 = "1" * 64, "2" * 64
             self.write_decision(sb, "D1", changed_files=[PROTO], sha256_after={PROTO: v1})
             self.write_decision(sb, "D2", changed_files=[PROTO], sha256_after={PROTO: v2})
@@ -348,6 +368,7 @@ class Acceptance:
         sb, _, _ = self.build_tree()
         try:
             self.clean_governance(sb)
+            self._revert_sealed_except(sb, set())  # 被测：无
             self.write_decision(sb, "E", changed_files=[], sha256_after={})
             # R21 之后 verify 需要显式基线：锁未变 → 以当前 scan 为基线，差量为零，
             # 这样失败只能来自「E 单 changed_files 为空」本身。
@@ -359,6 +380,58 @@ class Acceptance:
             )
             out = self.py(sb, "-c", code).stdout.strip()
             return self.check("[本地脏工作区] R17  changed_files=[] 的 approved 单 → verify EXIT=1", out.startswith("1") and "changed_files 为空" in out, out)
+        finally:
+            self.destroy_all()
+
+    def ui_case(self) -> bool:
+        """UI 强制可视化验收（U5，审核 VERDICT-11）：验收树里的 UI 真的能画出六件事。
+
+        验收器此前只测门禁（R8/R17/R19/R20/R21），不覆盖 UI——
+        于是「六格循环删空」也能 19/19。本条把 UI 纳入验收：
+        在**验收树**（即工作区待提交代码）里构造渲染帧，断言六格与进度真实存在且着色正确。
+        """
+        sb, _, _ = self.build_tree()
+        try:
+            code = (
+                "import sys,json;sys.path.insert(0,'.');"
+                "from v2.meta.canvas import card_primitives;"
+                "from v2.seal.body_form import derive;"
+                "from v2.runtime.spawn import spawn;"
+                "from v2.meta.config_loader import load_config;"
+                "from pathlib import Path;"
+                "b={'id':'p','role':'r','fn':'f','subscribe':[{'stream':'a'}],'produce':[{'stream':'b'}],"
+                "'state':{'schema':'s','version':'1'},'ui':{'title':'t','fn':'f','state':{'field':'state'},"
+                "'in_port':{'field':'subscribe'},'out_port':{'field':'produce'}}};"
+                "six={k:True for k,_ in __import__('v2.meta.canvas',fromlist=['SIX_LABELS']).SIX_LABELS};"
+                "pr=card_primitives(b,derive(b),(0,0),{'green':True,'red':False,'six':six});"
+                "cells=[p for p in pr if '.six.' in p['id'] and p['id'].rsplit('.',1)[-1].isdigit()];"
+                "cells=[p for p in pr if p['id'].count('.six.')==1 and p['id'].endswith(tuple('0123456789'))];"
+                "print(json.dumps({'cells':len(cells),'colors':[p.get('color') for p in cells]}))"
+            )
+            proc = self.py(sb, "-c", code)
+            out = (proc.stdout or "").strip().splitlines()
+            payload = json.loads(out[-1]) if out else {"cells": 0, "colors": []}
+            ok = self.check("[UI] 六件事六格真实渲染", payload["cells"] == 6, f"cells={payload['cells']}")
+            ok &= self.check("[UI] 六格颜色与真值一致（全过→全绿）", payload["colors"] == ["#2ecc71"] * 6, str(payload["colors"])[:80])
+
+            # 进度图元（U3）：绿色数/总数必须由元统一体算出
+            code2 = (
+                "import sys,json;sys.path.insert(0,'.');"
+                "from v2.runtime.spawn import spawn;"
+                "from v2.meta.config_loader import load_config;"
+                "from pathlib import Path;"
+                "rt=spawn(clock=lambda:1.0);m=rt['meta'];c=load_config(Path('v2/config'));m.state['配置库']=c;"
+                "ids=[b['id'] for b in c['bodies']];"
+                "ap={k:True for k,_ in __import__('v2.meta.canvas',fromlist=['SIX_LABELS']).SIX_LABELS};"
+                "m.state['证据']={i:{'six':dict(ap)} for i in ids[:3]};"
+                "pr=[p for p in m._primitives() if p['id']=='progress.board'];"
+                "print(json.dumps({'found':len(pr),'text':pr[0]['text'] if pr else ''}))"
+            )
+            proc2 = self.py(sb, "-c", code2)
+            out2 = (proc2.stdout or "").strip().splitlines()
+            payload2 = json.loads(out2[-1]) if out2 else {"found": 0, "text": ""}
+            ok &= self.check("[UI] 进度=绿色数/总数由元统一体算出", payload2["found"] == 1 and "3 / " in payload2["text"], payload2["text"])
+            return ok
         finally:
             self.destroy_all()
 
@@ -382,6 +455,7 @@ class Acceptance:
             self.two_legitimate_changes()
             self.empty_changed_files()
             self.deletion_case()
+            self.ui_case()
         finally:
             self.destroy_all()
         passed = sum(self.results)

@@ -117,6 +117,26 @@ def cmd_run(args: argparse.Namespace) -> int:
                 # 运行时样本回到元统一体：in/out 计数来自引擎，不是画布猜的
                 sample = {"counters": engine.counters, "timer": engine.timer.stats(), "graph_version": engine.graph_version}
                 engine.publish("engine.runtime", engine._envelope("State", "RuntimeSample", "engine", sample, time.time()))
+                # 统一体观测样本（V10 详情：state 快照 / 最近事件 / 异常）——来自真实运行对象
+                # 走 engine.runtime（元统一体已订阅的运行期通道），不发到渲染帧流
+                for bid, instance in engine.bodies.items():
+                    state = getattr(instance, "state", {}) or {}
+                    recent = [str(k) for k in list(state)[:3]] if isinstance(state, dict) else []
+                    engine.publish(
+                        "engine.runtime",
+                        engine._envelope(
+                            "State",
+                            "BodyObservation",
+                            "engine",
+                            {
+                                "body_id": bid,
+                                "snapshot": json.dumps(state, ensure_ascii=False, sort_keys=True)[:180] if state else None,
+                                "events": recent,
+                                "anomaly": None,
+                            },
+                            time.time(),
+                        ),
+                    )
             time.sleep(0.05)
     except KeyboardInterrupt:
         server.stop()

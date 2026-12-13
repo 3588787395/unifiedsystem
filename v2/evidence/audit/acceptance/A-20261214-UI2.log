@@ -1,0 +1,63 @@
+acceptance: A-20261214-UI2
+repo HEAD : 0e03ddb
+待提交改动 : 13 项
+     M v2/cli.py
+     M v2/evidence/audit/acceptance/run_acceptance.py
+     M v2/evidence/stage0/canvas.png
+     M v2/locks/PENDING-APPROVALS.json
+     M v2/meta/canvas.py
+     M v2/meta/meta_body.py
+     M v2/terminal/server.py
+     M v2/terminal/static/index.html
+     M v2/terminal/static/terminal.js
+    ?? v2/evidence/audit/VERDICT-11-ui-forced-visualization.md
+    ?? v2/evidence/stage1/canvas-ui.png
+    ?? v2/evidence/ui-forced-visualization.md
+    ?? v2/locks/decisions/DECISION-B-ui-forced-visualization.json
+[PASS] R8-a  sha256_after={} → 拒绝 · 钩子识别到暂存的结界文件
+        | {"core": ["v2/core/protocol.py"]}
+[PASS] [暂存区] R8-a  sha256_after={} → 拒绝
+        | [v2 钩子] 拒绝提交：审批单 'T' 不满足： / core/protocol.py: 审批单未声明有效目标哈希（须为 64 位十六进制）
+[PASS] R8-b  中文占位 → 拒绝 · 钩子识别到暂存的结界文件
+        | {"core": ["v2/core/protocol.py"]}
+[PASS] [暂存区] R8-b  中文占位 → 拒绝
+        | [v2 钩子] 拒绝提交：审批单 'T' 不满足： / core/protocol.py: 审批单未声明有效目标哈希（须为 64 位十六进制）
+[PASS] R8-c  声明的是别的内容 → 拒绝 · 钩子识别到暂存的结界文件
+        | {"core": ["v2/core/protocol.py"]}
+[PASS] [暂存区] R8-c  声明的是别的内容 → 拒绝
+        | [v2 钩子] 拒绝提交：审批单 'T' 不满足： / core/protocol.py: 内容哈希与审批单不符（批准后又被改动）
+[PASS] R8-d  合规单 → 放行 · 钩子识别到暂存的结界文件
+        | {"core": ["v2/core/protocol.py"]}
+[PASS] [暂存区] R8-d  合规单 → 放行
+        | [v2 钩子] 通过 （依据审批单 T）
+        [场景] 基线 = BASELINE.json（23 条）
+[PASS] [本地脏工作区] R20  零审批 + 手写锁 → lock.py EXIT=1
+        |   - engine/envelope.py: 锁的变化未经批准（外部基线 BASELINE.json）
+[PASS] [本地脏工作区] R20  消息点名 engine/envelope.py 未经批准
+        [场景] 基线 = BASELINE.json（23 条）
+[PASS] [CI 已提交检出] R21-a  攻击 δ 已提交（伪造锁+零单）→ verify 拦截
+        |   - engine/envelope.py: 锁的变化未经批准（外部基线 BASELINE.json）
+[PASS] [CI 已提交检出] R21-a  攻击 δ 已提交（伪造锁+零单）→ verify 拦截 · 消息点名 engine/envelope.py 未经批准
+[PASS] [CI 已提交检出] R21-b  合规改动已提交 → verify 放行 · seal EXIT=0（合规单已批准）
+        | 已上锁: D:\temp\v2-acc-3t1uaqb2\v2\locks\seal.lock.json（依据审批单 T）
+        [场景] 基线 = BASELINE.json（23 条）
+[PASS] [CI 已提交检出] R21-b  合规改动已提交 → verify 放行
+        | 结界校验通过：7 组结界文件与锁文件一致，且无待审批项
+[PASS] [本地脏工作区] R17  两次合法改动后 verify EXIT=0（旧单不报红）
+        | 0 []
+[PASS] [本地脏工作区] R17  对照：移走批准 v2 的单后 → EXIT=1
+        | 1 ["core/protocol.py: 当前内容未被任何一张已批准的审批单批准（批准后又被改动）"]
+[PASS] [本地脏工作区] R17  changed_files=[] 的 approved 单 → verify EXIT=1
+        | 1 ["审批单 E 无效: ['changed_files 为空：一张什么都没批准的「已批准」单无效']"]
+[PASS] R19  前置：探针文件已在锁中
+        | sha256=afe95856f764
+[PASS] [本地脏工作区] R19  删除已入锁的结界文件 → lock.py EXIT=1 且报「删除」
+        |   - terminal/terminal/static/临时探针.txt (删除)
+[PASS] [UI] 六件事六格真实渲染
+        | cells=6
+[PASS] [UI] 六格颜色与真值一致（全过→全绿）
+        | ['#2ecc71', '#2ecc71', '#2ecc71', '#2ecc71', '#2ecc71', '#2ecc71']
+[PASS] [UI] 进度=绿色数/总数由元统一体算出
+        | 进度  3 / 5 绿卡   （绿=六件事全过，红=未过或无数据）
+
+验收: 22/22
