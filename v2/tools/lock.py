@@ -13,6 +13,13 @@
   v22.0 Y4     演化必须人审
 
 退出码：0 = 锁一致且无待审批；1 = 锁不一致；2 = 锁一致但存在待审批项。
+退出码（**设计约束，不得合并**，审核 VERDICT-08 建议固定）：
+    0 = 锁一致、所有审批单有效、无待审批项 —— 唯一可以宣布「通过」的状态
+    1 = 锁不一致，或审批单无效，或锁的变化未经批准 —— 事实错误
+    2 = 锁一致且单有效，但存在待审批项 —— 流程状态，不是错误
+
+    三者不可合并：2 与 1 混淆会让「待审批」看起来像「锁坏了」，
+    从而在排障时被误改成修改实现（VERDICT-08 §1.3 的验收错误正是靠这个分层纠正的）。
 """
 from __future__ import annotations
 
@@ -23,6 +30,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 ROOT = Path(__file__).resolve().parent.parent
+REPO = ROOT.parent
 LOCK = ROOT / "locks" / "seal.lock.json"
 DECISIONS = ROOT / "locks" / "decisions"
 PENDING = ROOT / "locks" / "PENDING-APPROVALS.json"
@@ -186,6 +194,21 @@ def decision_files(decision: dict[str, Any]) -> set[str]:
     return {str(p).removeprefix("v2/") for p in (decision.get("changed_files") or [])}
 
 
+def _declares_deletion(decision: dict[str, Any], rel: str) -> bool:
+    """审批单是否**显式声明**删除该文件（sha256_after 里键存在且值为 null）。
+
+    与 `_declared_hash(...) is None` 的区别：后者在「键不存在」时也返回 None，
+    那表示“没声明”，不能当作批准删除。
+    """
+    declared = decision.get("sha256_after") or {}
+    if not isinstance(declared, dict):
+        return False
+    for key in (rel, "v2/" + rel):
+        if key in declared and declared[key] is None:
+            return True
+    return False
+
+
 def _declared_hash(decision: dict[str, Any], rel: str) -> Any:
     declared = decision.get("sha256_after") or {}
     if not isinstance(declared, dict):
@@ -267,16 +290,98 @@ def verify() -> tuple[int, list[str]]:
     for rel in sorted({f for d in approved for f in decision_files(d)}):
         disk = disk_hash(rel)
         if disk is None:
+            # R20：单里对该文件显式声明 sha256_after=null，表示**批准删除**，不再报红。
+            # 未声明删除的单遇到文件消失 → 仍然报红（R17 边界 a）。
+            # 注意：必须用 _declared_hash 取（它兼容带/不带 v2/ 前缀），
+            # 且要区分「键不存在」与「值为 null」——前者是没声明，后者才是批准删除。
+            if any(rel in decision_files(d) and _declares_deletion(d, rel) for d in approved):
+                continue
             problems.append(f"{rel}: 已被批准过的文件不在磁盘上（被删除）")
             continue
         if not any(_is_sha256(h) and h == disk for h in (_declared_hash(d, rel) for d in approved)):
             problems.append(f"{rel}: 当前内容未被任何一张已批准的审批单批准（批准后又被改动）")
     if problems:
         return 1, problems
+
+    # R20（审核 VERDICT-08）：**锁文件的变化必须被批准。**
+    #
+    # R13/R17 都以「单」为主语（每张单是否与磁盘相符），于是「没有单」不在范围内：
+    # 零审批 + 手写锁（用别的工具重算哈希、以为自己在“重新上锁”）能让 CI 全绿。
+    # 这里改以「锁的变化」为主语：取 HEAD 里的锁作基线，逐条比对当前锁，
+    # 每个变化的文件都要求 ∃ 一张 approved 单批准**变化后的内容**。
+    problems.extend(check_lock_delta(approved))
+    if problems:
+        return 1, problems
+
     pending = _load_pending()
     if pending:
         return 2, [f"待审批: {i.get('id')} — {i.get('title', '')}" for i in pending]
     return 0, []
+
+
+def baseline_lock() -> tuple[dict[str, dict[str, str]] | None, str]:
+    """取 git HEAD 里的锁作为基线。返回 (基线, 说明)。基线为 None 表示按空处理。
+
+    测试通过 monkeypatch 本函数注入基线，从而不依赖真实 git 历史。
+    """
+    import subprocess
+
+    try:
+        proc = subprocess.run(
+            ["git", "show", "HEAD:v2/locks/seal.lock.json"],
+            cwd=REPO,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+    except (OSError, ValueError) as exc:
+        return None, f"git 不可用（{type(exc).__name__}），按 fail-closed 处理"
+    if proc.returncode != 0:
+        # 首次提交（HEAD 里没有锁）→ 以空基线处理，全部文件视为新增
+        return {}, "HEAD 中无锁文件，按空基线处理（全部视为新增）"
+    try:
+        return json.loads(proc.stdout), "HEAD 锁"
+    except ValueError as exc:
+        return None, f"HEAD 锁无法解析（{exc}），按 fail-closed 处理"
+
+
+def check_lock_delta(approved: list[dict[str, Any]]) -> list[str]:
+    """锁的每个变化都必须被某张 approved 单批准（R20）。
+
+    - 新增/修改：∃ 单 d，d.changed_files 含 f，且 declared_hash(d, f) == 新哈希
+    - 删除：∃ 单 d，d.changed_files 含 f，且 sha256_after[f] 显式为 null（声明了删除）
+    """
+    baseline, note = baseline_lock()
+    if baseline is None:
+        return [f"锁差量检查无法进行：{note}（fail-closed）"]
+    current = json.loads(LOCK.read_text(encoding="utf-8")) if LOCK.exists() else {}
+
+    changed: dict[str, tuple[str | None, str | None]] = {}
+    for group, files in current.items():
+        for rel, digest in files.items():
+            old = (baseline.get(group) or {}).get(rel)
+            if old != digest:
+                changed[rel] = (old, digest)
+    for group, files in baseline.items():
+        for rel in files:
+            if rel not in (current.get(group) or {}):
+                changed.setdefault(rel, (files[rel], None))
+
+    problems: list[str] = []
+    for rel, (old, new) in sorted(changed.items()):
+        if new is None:
+            if not any(rel in decision_files(d) and _declares_deletion(d, rel) for d in approved):
+                problems.append(f"{rel}: 锁中删除该文件未经批准")
+            continue
+        ok = any(
+            rel in decision_files(d) and _is_sha256(_declared_hash(d, rel)) and _declared_hash(d, rel) == new
+            for d in approved
+        )
+        if not ok:
+            verb = "新增" if old is None else "变化"
+            problems.append(f"{rel}: 锁的{verb}未经批准（{note}）")
+    return problems
 
 
 # ---------------------------------------------------------------- seal

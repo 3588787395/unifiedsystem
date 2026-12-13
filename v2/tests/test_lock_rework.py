@@ -478,6 +478,92 @@ def test_r17_unchanged_files_are_not_subject_to_hash_check(sandbox):
     assert code == 0, problems
 
 
+# ================================================================ R20（VERDICT-08：锁的变化必须被批准）
+def _baseline(monkeypatch, data: dict) -> None:
+    """注入基线锁，使差量检查不依赖真实 git 历史。"""
+    monkeypatch.setattr(lock, "baseline_lock", lambda: (json.loads(json.dumps(data)), "test 基线"))
+
+
+def test_r20_zero_approval_plus_handwritten_lock_is_caught(sandbox, monkeypatch):
+    """**攻击 δ**（VERDICT-08 §1.4）：篡改引擎 + 手写锁（锁与篡改一致）+ **零审批单** + 已 add。
+
+    R17 的聚合校验以「单」为主语，零单时无文件进入校验范围 → 此前 CI 全绿。
+    R20 以「锁的变化」为主语：锁里 engine/envelope.py 变了却没有任何单批准 → 报红。
+    """
+    baseline = json.loads(json.dumps(_real_scan()))
+    data = json.loads(json.dumps(baseline))
+    data["engine"]["engine/envelope.py"] = "e" * 64  # 篡改 + 手写锁
+    _baseline(monkeypatch, baseline)
+    lock.LOCK.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    monkeypatch.setattr(lock, "scan", lambda: data)
+    lock._save_pending([])  # 零审批
+    assert not any(v for v in lock.diff_against_lock().values()), "前置：锁与磁盘一致"
+    assert lock._decisions() == [] or all(d["status"] != "approved" for d in lock._decisions())
+    code, problems = lock.verify()
+    assert code == 1
+    assert any("engine/envelope.py" in p and "未经批准" in p for p in problems), problems
+
+
+def test_r20_approved_lock_change_passes(sandbox, monkeypatch):
+    """锁的变化被一张 approved 单批准 → 通过（事件 A 签署后的正常路径）。"""
+    baseline = json.loads(json.dumps(_real_scan()))
+    data = json.loads(json.dumps(baseline))
+    data["core"][HASH_REL] = "a" * 64
+    _baseline(monkeypatch, baseline)
+    lock.LOCK.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    monkeypatch.setattr(lock, "scan", lambda: data)
+    _write_decision("A", changed_files=[f"v2/{HASH_REL}"], sha256_after={f"v2/{HASH_REL}": "a" * 64})
+    assert lock.verify() == (0, [])
+
+
+def test_r20_lock_addition_without_approval_is_caught(sandbox, monkeypatch):
+    baseline = json.loads(json.dumps(_real_scan()))
+    data = json.loads(json.dumps(baseline))
+    data["core"]["core/new_file.py"] = "b" * 64
+    _baseline(monkeypatch, baseline)
+    lock.LOCK.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    monkeypatch.setattr(lock, "scan", lambda: data)
+    code, problems = lock.verify()
+    assert code == 1 and any("new_file.py" in p and "新增" in p for p in problems), problems
+
+
+def test_r20_lock_deletion_without_approval_is_caught(sandbox, monkeypatch):
+    baseline = json.loads(json.dumps(_real_scan()))
+    data = json.loads(json.dumps(baseline))
+    del data["core"][HASH_REL]
+    _baseline(monkeypatch, baseline)
+    lock.LOCK.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    monkeypatch.setattr(lock, "scan", lambda: data)
+    code, problems = lock.verify()
+    assert code == 1 and any(HASH_REL in p and "删除" in p for p in problems), problems
+
+
+def test_r20_declared_deletion_is_allowed(sandbox, monkeypatch):
+    """单里对某文件声明 sha256_after=null，表示批准删除。"""
+    baseline = json.loads(json.dumps(_real_scan()))
+    data = json.loads(json.dumps(baseline))
+    del data["core"][HASH_REL]
+    _baseline(monkeypatch, baseline)
+    lock.LOCK.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    monkeypatch.setattr(lock, "scan", lambda: data)
+    _write_decision("D", changed_files=[f"v2/{HASH_REL}"], sha256_after={f"v2/{HASH_REL}": None})
+    assert lock.verify() == (0, [])
+
+
+def test_r20_missing_git_is_fail_closed(sandbox, monkeypatch):
+    """无 git / 基线不可读 → 返回 1（fail-closed），不静默放行。"""
+    monkeypatch.setattr(lock, "baseline_lock", lambda: (None, "git 不可用"))
+    code, problems = lock.verify()
+    assert code == 1 and any("fail-closed" in p for p in problems), problems
+
+
+def test_r20_first_commit_treats_all_as_new(sandbox, monkeypatch):
+    """首次提交（HEAD 无锁）→ 空基线，全部视为新增；无单则报红。"""
+    _baseline(monkeypatch, {})
+    code, problems = lock.verify()
+    assert code == 1 and any("新增" in p for p in problems), problems
+
+
 # ================================================================ R6-6
 def test_r6_6_verify_exit_2_whenever_pending_exists(sandbox, monkeypatch):
     """无条件：只要有待审批项，退出码就是 2（不再依赖仓库当前状态）。"""
