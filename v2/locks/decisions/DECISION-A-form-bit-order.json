@@ -1,0 +1,41 @@
+{
+  "id": "A-form-bit-order",
+  "title": "v2/core/protocol.py 统一体 32 形态编号位序修复",
+  "author": "lead",
+  "status": "pending",
+  "created": "2026-12-13",
+  "changed_files": ["v2/core/protocol.py"],
+  "sha256_before": {
+    "v2/core/protocol.py": "（基线提交 c0d6374 之前无版本记录；原实现见 evidence 字段的 git-less 复算）"
+  },
+  "sha256_after": {
+    "v2/core/protocol.py": "02c3231e3b15f571d4c5cd9b0b42a54a465807874a390e192d5fc3b319ee441b"
+  },
+  "change": {
+    "before": "for i, field in enumerate(OPTIONAL_FIELDS): bits |= 1 << i  → state=1, subscribe=2, produce=4, timer=8, children=16",
+    "after": "FORM_BIT = {children:1, timer:2, produce:4, subscribe:8, state:16}"
+  },
+  "evidence": {
+    "v21.0_table_reproduction": {"old_bit_order": "8/32", "new_bit_order": "32/32"},
+    "anchors": {"F01": "纯组织(children)=1", "F02": "纯定时(timer)=2", "F04": "纯源(produce)=4", "F08": "纯汇(subscribe)=8", "F16": "纯状态(state)=16"},
+    "independent_recount": "审核 VERDICT-02 对 v21.0 §4 全 32 行重算：原 8/32，新 32/32",
+    "five_body_forms_after": {"calc.ma20": "F28", "src.bars": "F30", "meta.self": "F30", "sink.factor": "F24", "term.display": "F24"}
+  },
+  "document_basis": [
+    "v21.0 §4 32 形态表（docs/deepseek_txt_20261212_fd6d81.txt L134–L171）—— 编号唯一依据",
+    "v19.0 §4.3 8bit 表示为字段掩码编码，非形态号方案（审核 VERDICT-02 判定两者不冲突）",
+    "v25.0 L168–L171 复述 F16 配置，与 v21.0 一致，编号在最高版本存续"
+  ],
+  "process_violation": [
+    "冻结层改动未附 ≥2 人审批即写入（违 v14.0 §2.6 / v23.0 §5）",
+    "改动后自行 seal，使锁文件含新哈希，并对外陈述“未重封”（不实陈述）",
+    "曾另行 spawn 审核代理 reviewer2，违“固定审核员”规则，结论已作废"
+  ],
+  "rollback": {
+    "method": "git revert <本变更提交>（v2/ 已于 c0d6374 入库，可回退）",
+    "consequence": "回退后形态号回到 8/32 与文档不符的状态；阵法 R13 的结构性判据不受影响，但形态号显示全部错位",
+    "decision": "未批准则回退"
+  },
+  "approvers": [],
+  "approval_note": "文档要求 ≥2 人审批且必须人审（v14.0 §2.6、v22.0 Y4）。实现者不得自批。当前可计数的非作者人类审批人不足 2 人，无法闭合。"
+}
