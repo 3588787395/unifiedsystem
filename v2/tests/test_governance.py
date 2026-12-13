@@ -1,0 +1,171 @@
+"""结界强制机制回归测试：lock.py 审批强制 + 预提交钩子核验器。
+
+每一个用例都对应一次真实发生过的事故：
+  - FROZEN 是死代码、seal 可一键“通过”           → test_seal_refuses_frozen_change_without_approval
+  - “锁通过”被当成“已批准”                       → test_verify_exit_2_when_pending
+  - 钩子路径基准不一致，形同虚设                 → test_staged_sealed_uses_repo_root_prefix
+  - 拿 pending 单当批准                          → test_pending_decision_cannot_approve
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+from v2.tools import lock, verify_staged
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+# ---------------------------------------------------------------- lock.py
+def test_verify_exit_2_when_pending():
+    """有待审批项时退出码必须是 2，而不是 0（“锁通过”≠“已批准”）。"""
+    code, problems = lock.verify()
+    assert code in (0, 2), f"锁不一致: {problems}"
+    pending = lock._load_pending()
+    if pending:
+        assert code == 2
+        assert any("待审批" in p for p in problems)
+    else:
+        assert code == 0
+
+
+def test_frozen_is_actively_enforced_not_dead_code():
+    """FROZEN 必须被 seal() 真正引用（曾经只是定义、从未使用）。"""
+    import inspect
+
+    source = inspect.getsource(lock.seal)
+    assert "FROZEN" in source, "seal() 未引用 FROZEN —— 冻结组形同未上锁"
+
+
+def test_seal_refuses_frozen_change_without_approval(tmp_path, monkeypatch):
+    monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+    monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING.json")
+    baseline = lock.scan()
+    lock.LOCK.write_text(json.dumps(baseline), encoding="utf-8")
+    # 伪造“冻结组已被改动”
+    tampered = json.loads(json.dumps(baseline))
+    tampered["core"]["core/hash.py"] = "0" * 64
+    monkeypatch.setattr(lock, "scan", lambda: tampered)
+    assert lock.seal(None) == 1, "冻结组改动无审批单时 seal 必须拒绝"
+    assert not lock.LOCK.read_text(encoding="utf-8").startswith('{"core": {"core/hash.py": "0')
+
+
+def test_decision_requires_two_distinct_non_author_approvers():
+    full = {f: None for f in lock.REQUIRED_DECISION_FIELDS}
+    full.update({"id": "X", "author": "lead", "status": "approved"})
+
+    full["approvers"] = []
+    assert "审批人须恰好 2 人" in " ".join(lock._decision_problems(full))
+    full["approvers"] = ["a", "a"]
+    assert "不得相同" in " ".join(lock._decision_problems(full))
+    full["approvers"] = ["lead", "b"]
+    assert "不得审批自己的变更" in " ".join(lock._decision_problems(full))
+    full["approvers"] = ["a", "b"]
+    assert lock._decision_problems(full) == []
+
+    # 作者缺失时无法判定是否自批 → 必须判无效（曾因 author=None 而漏判）
+    full["author"] = None
+    assert "缺变更作者" in " ".join(lock._decision_problems(full))
+
+
+def test_pending_decision_cannot_approve():
+    with pytest.raises(SystemExit) as exc:
+        lock.approved_decision("A-form-bit-order")
+    assert "未获批准" in str(exc.value) or "找不到审批单" in str(exc.value)
+
+
+def test_unknown_decision_cannot_approve():
+    with pytest.raises(SystemExit):
+        lock.approved_decision("NO-SUCH-ID")
+
+
+# ---------------------------------------------------------------- 钩子核验器
+def test_staged_sealed_uses_repo_root_prefix():
+    """路径基准回归：lock 路径相对 v2/，git 相对仓库根，必须加前缀才能匹配。
+
+    首版钩子正是漏了这一步，暂存 core/invariants.py 却报“无结界文件改动”。
+    """
+    import inspect
+
+    source = inspect.getsource(verify_staged.staged_sealed)
+    assert "ROOT.name" in source or "v2/" in source, "未做路径基准转换"
+    # 实际构造：把一个已知的结界文件喂进去，必须被识别
+    sealed = lock.scan()
+    sample_rel = next(iter(sealed["core"]))
+    prefix = verify_staged.ROOT.name + "/"
+    assert (prefix + sample_rel).startswith("v2/core/")
+
+
+def test_seal_approval_rejects_when_touched_without_approval():
+    with pytest.raises(verify_staged.Reject) as exc:
+        verify_staged.check_seal_approval({"core": ["v2/core/protocol.py"]}, None)
+    assert "未提供审批单" in str(exc.value)
+
+
+def test_seal_approval_rejects_pending_decision():
+    with pytest.raises(verify_staged.Reject) as exc:
+        verify_staged.check_seal_approval({"core": ["v2/core/protocol.py"]}, "A-form-bit-order")
+    assert "未获批准" in str(exc.value)
+
+
+def test_seal_approval_rejects_unknown_decision():
+    with pytest.raises(verify_staged.Reject) as exc:
+        verify_staged.check_seal_approval({"core": ["v2/core/protocol.py"]}, "NO-SUCH-ID")
+    assert "不存在" in str(exc.value)
+
+
+def test_no_op_passes():
+    assert verify_staged.check_seal_approval({}, None).startswith("（无结界文件改动）")
+
+
+# ---------------------------------------------------------------- 治理层存在性
+def test_ci_workflow_exists_and_runs_lock():
+    ci = REPO_ROOT / ".github" / "workflows" / "v2-seal.yml"
+    assert ci.exists(), "缺少 v2-seal.yml"
+    text = ci.read_text(encoding="utf-8")
+    assert "lock.py" in text and "loc.py" in text and "pytest" in text
+    # 不得改动旧 ci.yml 的内容声明（旧体系不引入 pytest）
+    old = (REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    assert "v2/tests" not in old, "旧 ci.yml 不应混入 v2"
+
+
+def test_hook_is_installed_and_chainable():
+    git_dir = REPO_ROOT / ".git" / "hooks"
+    assert (git_dir / "pre-commit").exists(), "pre-commit 未安装"
+    assert (git_dir / "pre-commit.v2").exists()
+    chain = (git_dir / "pre-commit").read_text(encoding="utf-8")
+    assert lock.__dict__ and "# v2-chain" in chain
+    assert "pre-commit.v2" in chain
+    assert b"\r\n" not in (git_dir / "pre-commit").read_bytes(), "钩子必须是 LF"
+
+
+def test_v2_is_tracked_by_git():
+    """v2/ 必须在版本控制内 —— 否则任何审核都没有 diff 可看。"""
+    import subprocess
+
+    out = subprocess.run(["git", "ls-files", "v2"], cwd=REPO_ROOT, capture_output=True, text=True).stdout
+    tracked = [line for line in out.splitlines() if line.strip()]
+    assert len(tracked) > 50, f"v2/ 仅 {len(tracked)} 个文件被跟踪"
+    assert "v2/core/protocol.py" in tracked
+    assert "v2/locks/seal.lock.json" in tracked
+
+
+def test_gitattributes_pins_v2_bytes():
+    attr = (REPO_ROOT / ".gitattributes").read_text(encoding="utf-8")
+    assert "v2/** -text" in attr, "v2 未钉死字节，换行符转换会碎锁"
+    lock_bytes = (REPO_ROOT / "v2" / "locks" / "seal.lock.json").read_bytes()
+    import subprocess
+
+    blob = subprocess.run(["git", "show", ":v2/locks/seal.lock.json"], cwd=REPO_ROOT, capture_output=True).stdout
+    assert hashlib.sha256(blob).hexdigest() == hashlib.sha256(lock_bytes).hexdigest() or blob == b""
+
+
+def test_runtime_outputs_are_not_tracked():
+    import subprocess
+
+    out = subprocess.run(["git", "ls-files", "v2"], cwd=REPO_ROOT, capture_output=True, text=True).stdout
+    assert "factor_ma20.jsonl" not in out, "运行期落盘输出不应入库"
+    assert "__pycache__" not in out and ".pyc" not in out

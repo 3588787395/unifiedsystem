@@ -95,8 +95,11 @@ def _decision_problems(decision: dict[str, Any]) -> list[str]:
         return problems
     approvers = decision.get("approvers") or []
     author = decision.get("author")
-    if len(approvers) != 2:
-        problems.append(f"审批人须恰好 2 人，实为 {len(approvers)}")
+    if not isinstance(author, str) or not author.strip():
+        problems.append("缺变更作者（author 为空，无法判定是否自批）")
+    if not isinstance(approvers, list) or len(approvers) != 2:
+        problems.append(f"审批人须恰好 2 人，实为 {len(approvers) if isinstance(approvers, list) else type(approvers).__name__}")
+        return problems
     if len(set(approvers)) != len(approvers):
         problems.append("两位审批人不得相同")
     if author in approvers:
