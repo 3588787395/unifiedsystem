@@ -28,18 +28,56 @@ FIELDS = ("state", "subscribe", "produce", "timer", "children")
 LEGAL = sorted(LEGAL_FORMS_BY_NUMBER)
 ILLEGAL = [0, 16]
 
+# v21.0 §4「组合表：所有可能的统一体形态」全 32 行，**逐字转录**自
+# docs/deepseek_txt_20261212_fd6d81.txt L138–L169。
+# 这是验收的独立依据：实现必须复现每一行，而不是把实现里的常量重抄一遍。
+# 列顺序与文档表头一致：state, subscribe, produce, timer, children
+V21_FORM_TABLE: dict[int, str] = {
+    0: "无 无 无 无 无", 1: "无 无 无 无 有", 2: "无 无 无 有 无", 3: "无 无 无 有 有",
+    4: "无 无 有 无 无", 5: "无 无 有 无 有", 6: "无 无 有 有 无", 7: "无 无 有 有 有",
+    8: "无 有 无 无 无", 9: "无 有 无 无 有", 10: "无 有 无 有 无", 11: "无 有 无 有 有",
+    12: "无 有 有 无 无", 13: "无 有 有 无 有", 14: "无 有 有 有 无", 15: "无 有 有 有 有",
+    16: "有 无 无 无 无", 17: "有 无 无 无 有", 18: "有 无 无 有 无", 19: "有 无 无 有 有",
+    20: "有 无 有 无 无", 21: "有 无 有 无 有", 22: "有 无 有 有 无", 23: "有 无 有 有 有",
+    24: "有 有 无 无 无", 25: "有 有 无 无 有", 26: "有 有 无 有 无", 27: "有 有 无 有 有",
+    28: "有 有 有 无 无", 29: "有 有 有 无 有", 30: "有 有 有 有 无", 31: "有 有 有 有 有",
+}
 
-# ------------------------------------------------------------------ 位序
-def test_bit_weights_match_documented_single_field_forms():
-    """F01=children, F02=timer, F04=produce, F08=subscribe, F16=state（文档表格反解）。"""
-    assert FORM_BIT == {"children": 1, "timer": 2, "produce": 4, "subscribe": 8, "state": 16}
+
+def _table_body(n: int) -> dict:
+    """按文档第 n 行构造统一体：列为“有”的字段填值，其余留空。"""
+    row = dict(zip(FIELDS, V21_FORM_TABLE[n].split()))
+    return {f: ({"v": 1} if row[f] == "有" else None) for f in FIELDS}
 
 
-@pytest.mark.parametrize("field,expected", [("children", 1), ("timer", 2), ("produce", 4), ("subscribe", 8), ("state", 16)])
-def test_single_field_form_number(field, expected):
-    body = {f: ({"x": 1} if f == field else None) for f in FIELDS}
-    assert form_number(body) == expected
-    assert form_label(expected) == form_label(form_number(body))
+# ------------------------------------------------------------------ 位序（反解式验收）
+def test_bit_weights_reproduce_all_32_documented_rows():
+    """实现算出的形态号必须等于文档行号，32 行全部复现。
+
+    本测试不引用实现里的 FORM_BIT —— 若把位序换回“按列标题顺序”
+    （state=1…children=16），此处只剩 8/32，必然失败。
+    """
+    mismatches = [(n, form_number(_table_body(n))) for n in range(32)]
+    bad = [(n, got) for n, got in mismatches if got != n]
+    assert not bad, f"与 v21.0 §4 不符的行（行号, 实现算出）: {bad}"
+
+
+def test_documented_single_field_anchors():
+    """五个单字段形态是位序的锚点：F01=children, F02=timer, F04=produce, F08=subscribe, F16=state。"""
+    anchors = {1: "children", 2: "timer", 4: "produce", 8: "subscribe", 16: "state"}
+    for n, field in anchors.items():
+        body = _table_body(n)
+        present = [f for f in FIELDS if body[f]]
+        assert present == [field], (n, present)
+        assert form_number(body) == n
+        assert form_label(n) == {"children": "纯组织", "timer": "纯定时", "produce": "纯源", "subscribe": "纯汇", "state": "无能力且无 children"}[field]
+
+
+def test_original_wrong_bit_order_would_fail():
+    """元验收：按列标题顺序取位（原实现）只能复现 8/32 —— 证明上面的测试有鉴别力。"""
+    wrong = {"state": 1, "subscribe": 2, "produce": 4, "timer": 8, "children": 16}
+    reproduced = sum(1 for n in range(32) if sum(wrong[f] for f in FIELDS if _table_body(n)[f]) == n)
+    assert reproduced == 8, reproduced
 
 
 # ------------------------------------------------------------------ 32 形态
