@@ -234,11 +234,24 @@ def verify() -> tuple[int, list[str]]:
             problems.append(f"{group}/{rel}")
     if problems:
         return 1, problems
+
+    # R13（审核 VERDICT-06 §1.5）：对每张 approved 单，校验「批准的内容」==「磁盘内容」。
+    # seal 与钩子已共用 check_decision_covers，但 verify() 是 CI 唯一不可本地绕过的检查点，
+    # 此前它不校验内容哈希 —— 手写锁文件即可让「批准的内容 ≠ 磁盘内容」的状态过 CI。
+    current = scan()
+
+    def disk_hash(rel: str) -> str | None:
+        return next((current[g].get(rel) for g in current if rel in current[g]), None)
+
     for decision in _decisions():
         if decision.get("status") == "approved":
             issues = _decision_problems(decision)
             if issues:
                 problems.append(f"审批单 {decision.get('id')} 无效: {issues}")
+            # 批准过的文件须仍在磁盘、且内容与批准时一致；被删除时 disk_hash 返回 None → 报不符（期望行为）
+            issues = check_decision_covers(decision, decision_files(decision), disk_hash)
+            if issues:
+                problems.append(f"审批单 {decision.get('id')} 批准的内容与磁盘不符: {issues}")
         if decision.get("status") not in ("approved", "pending", "rejected"):
             problems.append(f"审批单 {decision.get('id')} 状态非法: {decision.get('status')!r}")
     if problems:

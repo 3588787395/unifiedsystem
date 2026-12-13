@@ -81,10 +81,35 @@ def test_decision_requires_two_distinct_non_author_approvers():
     assert "缺变更作者" in " ".join(lock._decision_problems(full))
 
 
-def test_pending_decision_cannot_approve():
+def _decision_fixture(tmp_path, monkeypatch, status="pending"):
+    """在隔离目录里造一张审批单。
+
+    R15（审核 VERDICT-06）：原版本直接读真实审批单 `A-form-bit-order` 并断言它 pending ——
+    这等于把「事件 A 永远 pending」硬编码进测试，用户签署的那一刻测试就会变红。
+    """
+    monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+    monkeypatch.setattr(verify_staged.lock, "DECISIONS", tmp_path / "decisions")
+    lock.DECISIONS.mkdir()
+    decision = {f: None for f in lock.REQUIRED_DECISION_FIELDS}
+    decision.update(
+        {
+            "id": "FIXTURE-PENDING",
+            "author": "lead",
+            "status": status,
+            "changed_files": ["v2/core/hash.py"],
+            "sha256_after": {},
+            "approvers": [],
+        }
+    )
+    (lock.DECISIONS / "DECISION-FIXTURE-PENDING.json").write_text(json.dumps(decision), encoding="utf-8")
+    return decision
+
+
+def test_pending_decision_cannot_approve(tmp_path, monkeypatch):
+    _decision_fixture(tmp_path, monkeypatch, status="pending")
     with pytest.raises(SystemExit) as exc:
-        lock.approved_decision("A-form-bit-order")
-    assert "未获批准" in str(exc.value) or "找不到审批单" in str(exc.value)
+        lock.approved_decision("FIXTURE-PENDING")
+    assert "未获批准" in str(exc.value)
 
 
 def test_unknown_decision_cannot_approve():
@@ -115,9 +140,10 @@ def test_seal_approval_rejects_when_touched_without_approval():
     assert "未提供审批单" in str(exc.value)
 
 
-def test_seal_approval_rejects_pending_decision():
+def test_seal_approval_rejects_pending_decision(tmp_path, monkeypatch):
+    _decision_fixture(tmp_path, monkeypatch, status="pending")
     with pytest.raises(verify_staged.Reject) as exc:
-        verify_staged.check_seal_approval({"core": ["v2/core/protocol.py"]}, "A-form-bit-order")
+        verify_staged.check_seal_approval({"core": ["v2/core/protocol.py"]}, "FIXTURE-PENDING")
     assert "未获批准" in str(exc.value)
 
 

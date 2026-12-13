@@ -370,6 +370,61 @@ def test_hook_rejects_empty_hash_with_real_staged_blob(git_repo):
     assert "目标哈希" in str(exc.value)
 
 
+# ================================================================ R13（VERDICT-06 §1.5）
+def test_r13_verify_rejects_approved_hash_that_differs_from_disk(sandbox):
+    """R13 验收补测：锁一致 + approved 单的哈希 ≠ 磁盘 → verify 返回 1。
+
+    此前 verify() 不校验内容哈希：锁一致时无论审批单哈希对不对都 EXIT=0。
+    """
+    _write_decision("X", sha256_after={"v2/core/hash.py": "0" * 64})
+    assert lock.diff_against_lock() in ({}, {"__nolock__": []}) or not any(
+        v for v in lock.diff_against_lock().values()
+    ), "前置：锁须一致"
+    code, problems = lock.verify()
+    assert code == 1
+    assert any("内容哈希与审批单不符" in p for p in problems)
+
+
+def test_r13_verify_accepts_approved_hash_matching_disk(sandbox):
+    _write_decision("X")  # sha256_after 取真实磁盘哈希
+    assert lock.verify() == (0, [])
+
+
+def test_r13_verify_rejects_when_approved_file_was_deleted(sandbox):
+    """批准过的文件被删 → disk_hash 返回 None → 报不符（期望行为）。"""
+    _write_decision("X", changed_files=["v2/core/gone.py"], sha256_after={"v2/core/gone.py": "a" * 64})
+    code, problems = lock.verify()
+    assert code == 1 and any("gone.py" in p for p in problems)
+
+
+def test_r13_verify_rejects_empty_hash_on_approved_decision(sandbox):
+    _write_decision("X", sha256_after={})
+    code, problems = lock.verify()
+    assert code == 1 and any("目标哈希" in p for p in problems)
+
+
+def test_r13_handwritten_lock_attack_is_caught(sandbox, monkeypatch):
+    """VERDICT-06 §1.5 路径 β：篡改引擎 + 手写锁（让锁与篡改一致）+ 一张批准了
+    **另一个内容**的单 + 清空 pending。期望 verify 返回 1，消息点名 engine/engine.py。"""
+    real = hashlib.sha256((V2 / "core" / "hash.py").read_bytes()).hexdigest()
+    data = json.loads(json.dumps(_real_scan()))
+    data["engine"]["engine/engine.py"] = "e" * 64  # 篡改后的哈希
+    _write_decision(
+        "X",
+        changed_files=["v2/engine/engine.py"],
+        sha256_after={"v2/engine/engine.py": "f" * 64},  # 批准的是别的内容
+    )
+    # 手写锁：让锁与篡改后的状态一致（绕过 seal）
+    lock.LOCK.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    monkeypatch.setattr(lock, "scan", lambda: data)
+    lock._save_pending([])
+    assert not any(v for v in lock.diff_against_lock().values()), "前置：锁与磁盘一致（手写成功）"
+    code, problems = lock.verify()
+    assert code == 1
+    assert any("engine/engine.py" in p and "内容哈希与审批单不符" in p for p in problems), problems
+    _ = real
+
+
 # ================================================================ R6-6
 def test_r6_6_verify_exit_2_whenever_pending_exists(sandbox, monkeypatch):
     """无条件：只要有待审批项，退出码就是 2（不再依赖仓库当前状态）。"""
