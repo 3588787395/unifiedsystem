@@ -21,7 +21,24 @@
 | VERDICT-07 | `VERDICT-07-r12-r13-r15.md` | **审核原件** 22,610 字节 | 有效。判 **`6ab31f3` 接受**；R15 闭合；R13 达成但带出新缺陷（责任在审核员给的规格）；R12(a) 手法三处测不到；新增 R16、R17 |
 | VERDICT-08 | `VERDICT-08-r16-r17.md` | **审核原件** 22,934 字节 | 有效。判 **`08901ce` 接受**；R17、R12 闭合；R16 3/4（删除处理遇非 ASCII 静默跳过）；新增 R19、R20 |
 | VERDICT-09 | `VERDICT-09-r19-r20.md` | **审核原件** 16,999 字节 | 有效。判 **R19 闭合、R20 不闭合**——基线可污染（HEAD 被伪造提交污染后差量恒为零，CI 场景放行；责任在审核规格，审核员自纠）；`c35bfeb` 不接受；R21/R22 待执行；攻击 δ 升级为阶段 2 阻断 |
-| VERDICT-10 | `VERDICT-10-r21-r22.md` | 审核原件 | **审核中**（`a39fd0a`） |
+| VERDICT-10 | `VERDICT-10-r21-r22.md` | **审核原件** 14,448 字节 | 有效。判 **`a39fd0a` 接受**；R21 闭合（基线实测移出被审对象）；R22 基本闭合；fetch-depth:0 与本地 HEAD 基线区分均判可接受；R24 建议（对照测试，已执行 `079cd57`）；R14 推迟到事件 A 获批后 |
+
+## 当前阻断（2026-12-13 19:40）
+
+**阶段 1 与通过之间只剩两件用户必须做的事：**
+
+1. **事件 A 审批**：用户本人是合规的第一审批人（人类、非作者），再找一名第二人类审批者共同签署
+   `v2/locks/decisions/DECISION-A-form-bit-order.json`：
+   - `status: "approved"`
+   - `approvers: ["<用户GitHub名>", "<第二人名>"]`（两人互异、都不是 lead）
+   - `sha256_after["v2/core/protocol.py"] = "02c3231e3b15f571d4c5cd9b0b42a54a465807874a390e192d5fc3b319ee441b"`
+   - 签署后本地（须 `set V2_BASELINE_LOCK=<HEAD锁导出文件>`）执行
+     `python v2/tools/lock.py pending --resolve A-form-bit-order` → `lock.py` EXIT=0
+2. **GitHub 令牌吊销**：曾内嵌于 origin URL 并进入工具输出，应视为泄露。
+   本地已清除（origin 干净、0 命中），**吊销只能在 GitHub 操作**；吊销前不推送
+   （main 领先 origin 多个未推送提交）。
+
+完成后：重出阶段 1 凭证 → 审核 `reviewer` 复核 → 阶段 1 通过 → 阶段 2 解锁。
 
 ## 提交与裁决对应
 
@@ -38,7 +55,8 @@
 | `6ab31f3` | R13（verify 接入哈希校验）+ R15（测试不硬编码事件 A） | VERDICT-07 **接受** |
 | `08901ce` | R16（验收规程化）+ R17（verify 按文件聚合批准） | VERDICT-08 **接受** |
 | `c35bfeb` | R19（验收器 fail-closed）+ R20（锁差量须被批准） | VERDICT-09 **不接受**（R20 基线可污染）→ R21/R22 |
-| `a39fd0a` | R21（基线移出被审对象）+ R22（场景标签） | VERDICT-10 待审 |
+| `a39fd0a` | R21（基线移出被审对象）+ R22（场景标签） | VERDICT-10 **接受** |
+| `079cd57` | R24（governance 测试族无基线对照） | 随下次阶段门审一并提交 |
 
 ## 流程规则（R12，选 (a)，固定；R16 补齐四点）
 
