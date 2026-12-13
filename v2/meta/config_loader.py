@@ -1,0 +1,81 @@
+"""配置线加载：YAML 目录 → 归一配置（元驱动表示）+ 流声明集合。
+
+目录（v9.0 §4.1）：
+    project.yaml           项目元信息
+    events/*.yaml          事件字典
+    streams/*.yaml         流契约
+    bodies/<ns.key>/body.yaml  参数组（BodySpec）
+本模块只读配置，不做任何校验判断（校验归阵法）。
+"""
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from ..core.protocol import OPTIONAL_FIELDS, REQUIRED_FIELDS
+
+
+def _load(path: Path) -> dict[str, Any]:
+    with path.open("r", encoding="utf-8") as handle:
+        data = yaml.safe_load(handle) or {}
+    if not isinstance(data, dict):
+        raise ValueError(f"配置文件必须是映射: {path}")
+    return data
+
+
+def load_config(root: Path) -> dict[str, Any]:
+    root = Path(root)
+    project = _load(root / "project.yaml") if (root / "project.yaml").exists() else {}
+    events = [_load(p) for p in sorted((root / "events").glob("*.yaml"))] if (root / "events").exists() else []
+    streams = [_load(p) for p in sorted((root / "streams").glob("*.yaml"))] if (root / "streams").exists() else []
+    bodies: list[dict[str, Any]] = []
+    for path in sorted((root / "bodies").glob("*/body.yaml")):
+        body = _load(path)
+        body.setdefault("source", str(path.relative_to(root)))
+        bodies.append(_normalise(body, path))
+    return {
+        "project": project,
+        "events": events,
+        "streams": streams,
+        "bodies": bodies,
+        "external_producers": external_producers(events),
+    }
+
+
+def external_producers(events: list[dict[str, Any]]) -> dict[str, str]:
+    """引擎自身向流里发布会话事件（定时器 → engine.to_bus、运行时样本、配置变更）。
+
+    这是配置里显式登记的上游生产者，不是隐式通道：阵法 R14 照样检查，
+    没有登记就报“无上游产出者”。
+    """
+    out: dict[str, str] = {}
+    for event in events:
+        if event.get("producer") == "engine":
+            for stream in event.get("streams") or []:
+                out[stream] = str(event.get("kind", "engine"))
+    return out
+
+
+def _normalise(body: dict[str, Any], path: Path) -> dict[str, Any]:
+    """补默认值 + 记录“声明字段集合”，供装配时检测第 9 字段。"""
+    declared = set(body)
+    body.setdefault("id", path.parent.name)
+    body.setdefault("version", "1.0.0")
+    body["_declared_fields"] = sorted(declared & (set(REQUIRED_FIELDS) | set(OPTIONAL_FIELDS)))
+    if isinstance(body.get("children"), list):
+        body["children"] = [_normalise(child, path) for child in body["children"]]
+    return body
+
+
+def declared_streams(config: dict[str, Any]) -> set[str]:
+    return {s.get("name") for s in config.get("streams", []) if s.get("name")}
+
+
+def stream_contracts(config: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    return {s["name"]: s for s in config.get("streams", []) if s.get("name")}
+
+
+def event_kinds(config: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    return {e["kind"]: e for e in config.get("events", []) if e.get("kind")}

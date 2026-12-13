@@ -11,3 +11,8 @@ __pycache__/
 # 系统文件
 Thumbs.db
 .DS_Store
+# v2 运行期输出（每次运行清空重写，不是产物；产物 .generated.txt 必须入库供 CI 比对）
+v2/artifacts/*.jsonl
+v2/evidence/audit/tmp/
+v2/evidence/*.log
+v2/evidence/*.err

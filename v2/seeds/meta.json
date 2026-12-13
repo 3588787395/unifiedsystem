@@ -1,0 +1,45 @@
+{
+  "seed_version": "0.1.0",
+  "engine": { "loop": "single", "timer": "unique-heap", "snapshot": "bytes-per-body" },
+  "resources": [
+    { "key": "meta.generator", "kind": "operator", "version": "1.0.0", "provides": { "outputs": ["meta.render.frames", "meta.bodies.generated"] } },
+    { "key": "terminal.display", "kind": "operator", "version": "1.0.0", "provides": { "outputs": [] } }
+  ],
+  "streams": [
+    { "name": "meta.config.changes", "schema": "body[8]", "payloadSemantics": "command", "backpressure": "block" },
+    { "name": "meta.render.frames", "schema": "RenderFrame", "payloadSemantics": "snapshot", "backpressure": "drop" },
+    { "name": "meta.bodies.generated", "schema": "Definition", "payloadSemantics": "snapshot", "backpressure": "block" },
+    { "name": "meta.problems", "schema": "Problem", "payloadSemantics": "command", "backpressure": "block" },
+    { "name": "engine.runtime", "schema": "RuntimeSample", "payloadSemantics": "snapshot", "backpressure": "drop" },
+    { "name": "engine.to_bus", "schema": "Envelope", "payloadSemantics": "command", "backpressure": "block" }
+  ],
+  "bodies": [
+    {
+      "id": "meta.self",
+      "role": "生成角色",
+      "version": "1.0.0",
+      "form": "F15",
+      "fn": "meta.generator",
+      "effects": ["StateUpdate", "EventProduce"],
+      "subscribe": [{ "stream": "meta.config.changes" }, { "stream": "engine.runtime" }],
+      "produce": [
+        { "stream": "meta.render.frames", "payload": "snapshot" },
+        { "stream": "meta.bodies.generated", "payload": "snapshot" },
+        { "stream": "meta.problems", "payload": "command" }
+      ],
+      "timer": [
+        { "kind": "autovalidate", "interval": 2, "end_time": "inf" },
+        { "kind": "autosave", "interval": 30, "end_time": "inf" }
+      ],
+      "state": { "schema": "meta.state", "version": "1.0.0" },
+      "ui": {
+        "画布": { "size": "infinite", "coordinate": "world", "layers": ["背景", "连线", "卡片", "浮层"] },
+        "卡片": { "title": true, "in_port": true, "out_port": true, "state": true, "fn": true, "timer": true },
+        "连线": { "贝塞尔曲线": true, "粒子": true }
+      }
+    }
+  ],
+  "graphs": [
+    { "name": "L0-seed", "note": "种子只生成 L1 元统一体；B1–B4 在阶段 4" }
+  ]
+}

@@ -1,0 +1,7 @@
+// GENERATED - DO NOT EDIT
+// body: term.display@1.0.0
+// source: bodies\term.display\body.yaml
+// generator: meta.self v1.0.0
+
+{"children":[],"definition":{"contract":{"effects":["StateUpdate"],"fnRef":"terminal.display"},"id":"term.display","produce":null,"role":"显示角色","selftest":{"suite":["contract","snapshot","property"]},"state":{"migration":null,"schema":"terminal.state","version":"1.0.0"},"subscribe":{"streams":[{"backpressure":"drop","stream":"meta.render.frames"},{"backpressure":"drop","stream":"engine.runtime"}]},"timer":null,"ui":{"paramSchema":{},"ui":{"fn":true,"in_port":{"field":"subscribe"},"out_port":{"field":"produce"},"role":true,"state":{"field":"state"},"title":true}},"version":"1.0.0"},"source":"bodies\\term.display\\body.yaml"}
+hash: sha256:32146f79c9096ff0d4b2b91749be43752489ebbb96957279325d546285fddd50

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>统一体系统 v2 · 显示终端</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #070b12; overflow: hidden; }
+    canvas { display: block; cursor: grab; }
+    #hud {
+      position: fixed; left: 12px; bottom: 10px; color: #7f8ea8;
+      font: 12px/1.4 Consolas, "Microsoft YaHei", monospace; pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="hud">连接中…</div>
+  <script src="terminal.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+{
+  "tests": {
+    "args": [
+      "-m",
+      "pytest",
+      "v2/tests",
+      "-q"
+    ],
+    "code": 0,
+    "stdout": "........................................................................ [ 74%]\n.........................                                                [100%]\n97 passed in 1.35s\n",
+    "stderr": ""
+  },
+  "loc": {
+    "args": [
+      "v2/tools/loc.py"
+    ],
+    "code": 0,
+    "stdout": "  OK  engine       332 行  常数(无死数)      引擎：行数为常数（不设死数，只要求不随业务增长）\n  OK  meta         429 行  ≤660         元统一体 ≤660 行\n  OK  seed         156 行  ≤800         种子核心 ≤800 行\n  OK  formation    210 行  ≤300         阵法校验器 ≤300 行\n  OK  body_form    104 行  ≤200         色身派生器 ≤200 行\n  OK  stub          27 行  ≤100         最小元测试桩 ≤100 行\n",
+    "stderr": ""
+  },
+  "lock": {
+    "args": [
+      "v2/tools/lock.py"
+    ],
+    "code": 0,
+    "stdout": "结界校验通过：六类结界文件与锁文件一致\n",
+    "stderr": ""
+  },
+  "check": {
+    "args": [
+      "v2/cli.py",
+      "check"
+    ],
+    "code": 0,
+    "stdout": "{\n  \"ok\": true,\n  \"rules\": [],\n  \"forms\": {\n    \"meta.self\": \"F15\",\n    \"term.display\": \"F03\"\n  },\n  \"problems\": []\n}\n",
+    "stderr": ""
+  },
+  "verify": {
+    "args": [
+      "v2/cli.py",
+      "verify"
+    ],
+    "code": 0,
+    "stdout": "{\"ok\": true, \"mismatches\": []}\n",
+    "stderr": ""
+  },
+  "evidence": {
+    "args": [
+      "v2/tools/evidence.py"
+    ],
+    "code": 0,
+    "stdout": "meta.self      done=True  C1_产物存在=✓ C2_哈希一致=✓ C3_测试通过=✓ C4_端到端数据=✓ C5_快照恢复=✓ C6_删除检验=✓\nterm.display   done=True  C1_产物存在=✓ C2_哈希一致=✓ C3_测试通过=✓ C4_端到端数据=✓ C5_快照恢复=✓ C6_删除检验=✓\n进度（绿卡/总数）= 2/2\n",
+    "stderr": ""
+  }
+}

@@ -1,0 +1,7 @@
+# 流契约 · MA20 因子（算子产出）
+name: factor.ma20
+schema: Factor
+payloadSemantics: snapshot
+partitionKey: symbol
+backpressure: block
+capacity: 4096

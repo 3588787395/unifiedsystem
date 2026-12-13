@@ -1,0 +1,146 @@
+"""引擎 · 唯一循环。
+
+五件事，全部在此，行数为常数：
+    1. 唯一定时器触发（先续订、再发布 TimerEvent）
+    2. 事件投递（订阅表是数据，无类型分支；统一体递归在 fn 内）
+    3. 背压传导（只传信号）
+    4. 字节级树形快照存取（不解析内容）
+    5. 图版本切换（唯一变更点）
+
+引擎不认识算子/池/画布/日志；任何需要引擎改代码的需求都是抽象错误。
+"""
+from __future__ import annotations
+
+import json
+from typing import Any, Callable
+
+from .bus import Bus
+from .envelope import EnvelopeFactory
+from .snapshot import SnapshotStore
+from .timer import TimerHeap
+
+RENDER_STREAM = "meta.render.frames"
+TO_BUS_STREAM = "engine.to_bus"
+
+
+class Engine:
+    def __init__(
+        self,
+        bus: Bus,
+        timer: TimerHeap,
+        snapshots: SnapshotStore,
+        clock: Callable[[], float],
+    ) -> None:
+        self.bus = bus
+        self.timer = timer
+        self.snapshots = snapshots
+        self.clock = clock
+        self.envelopes = EnvelopeFactory()
+        self.bodies: dict[str, Any] = {}
+        self.graph_version = 1
+        self.loop_count = 0
+        self.counters: dict[str, dict[str, int]] = {}
+        self.trace: list[dict[str, Any]] = []
+        self.deliveries: list[dict[str, Any]] = []
+        self._pending: list[tuple[str, dict[str, Any]]] = []
+
+    # ================================================= 1. 唯一定时器
+    def tick(self) -> int:
+        now = self.clock()
+        fired = 0
+        while True:
+            event = self.timer.step(now)
+            if event is None:
+                break
+            self.publish(TO_BUS_STREAM, self._envelope("Timer", "TimerEvent", event["body_id"], event, now))
+            fired += 1
+        return fired
+
+    # ================================================= 2. 事件投递
+    def deliver(self) -> int:
+        batch = self.bus.next_batch()
+        routed = 0
+        for stream_name, event in batch:
+            for body_id in self.bus.subscribers(stream_name):
+                body = self.bodies[body_id]
+                count = self.counters.setdefault(body_id, {"in": 0, "out": 0})
+                count["in"] += 1
+                state, out = body.fn(body, event, self)
+                body.state = state
+                for out_item in out:
+                    out_stream = out_item.get("stream", "")
+                    if not out_stream:
+                        raise ValueError(f"{body_id} 产出事件缺 stream")
+                    self.publish(
+                        out_stream,
+                        self._envelope(out_item.get("category", "Event"), out_item.get("kind", "Event"), body_id, out_item.get("payload", {}), self.clock(), out_item.get("meta", {})),
+                    )
+                    count["out"] += 1
+                    self.deliveries.append({"from": body_id, "stream": out_stream, "kind": out_item.get("kind", "Event")})
+                routed += 1
+        return routed
+
+    # ================================================= 3. 背压传导（无判断，只登记）
+    def publish(self, stream_name: str, envelope: dict[str, Any]) -> str:
+        signal = self.bus.publish(stream_name, envelope)
+        if signal != "ok":
+            self.trace.append({"seq": envelope["seq"], "kind": "backpressure", "stream": stream_name, "signal": signal})
+        return signal
+
+    # ================================================= 4. 字节级树形快照
+    def snapshot(self) -> list[dict[str, Any]]:
+        out: list[dict[str, Any]] = []
+        for body_id, body in self.bodies.items():
+            payload = json.dumps(body.state, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+            out.append(self.snapshots.put(body_id, payload.encode("utf-8"), str(body.version)))
+        return out
+
+    def restore(self) -> dict[str, Any]:
+        restored: dict[str, Any] = {}
+        for body_id, body in self.bodies.items():
+            raw = self.snapshots.get(body_id)
+            body.state = json.loads(raw.decode("utf-8"))
+            restored[body_id] = body.state
+        return restored
+
+    # ================================================= 5. 图版本切换（唯一变更点）
+    def switch_graph_version(self, reason: str) -> int:
+        self.graph_version += 1
+        self.trace.append({"seq": 0, "kind": "graph_version", "version": self.graph_version, "reason": reason})
+        return self.graph_version
+
+    # ================================================= 循环
+    def step(self) -> None:
+        self.loop_count += 1
+        self.tick()
+        self.deliver()
+
+    def run(self, steps: int = 1) -> None:
+        for _ in range(steps):
+            self.step()
+
+    # ================================================= 登记（扩展点一）
+    def add_body(self, body: Any) -> None:
+        self.bodies[body.id] = body
+
+    # ================================================= 信封
+    def _envelope(self, category: str, kind: str, subject: str, payload: dict[str, Any], ts: float, meta: dict[str, Any] | None = None) -> dict[str, Any]:
+        env = self.envelopes.make(category, kind, subject, payload, ts, meta)
+        return env.as_dict()
+
+    # ================================================= 观测
+    def render_frames(self) -> list[dict[str, Any]]:
+        frames: list[dict[str, Any]] = []
+        self.bus.walk(lambda name, event: frames.append(event["payload"]) if name == RENDER_STREAM else None)
+        return frames
+
+    def stats(self) -> dict[str, Any]:
+        return {
+            "loop": self.loop_count,
+            "graph_version": self.graph_version,
+            "delivered": self.bus.delivered,
+            "bodies": sorted(self.bodies),
+            "counters": self.counters,
+            "timer": self.timer.stats(),
+            "streams": self.bus.stats(),
+        }

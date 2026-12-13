@@ -1,0 +1,122 @@
+{
+  "stage": 0,
+  "config_digest": "8c86b6b5342fc2d045704baee3cfc5f450210c03365be39e5307ecdf9db2455d",
+  "progress": {
+    "green": 2,
+    "total": 2
+  },
+  "bodies": {
+    "meta.self": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端数据": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "test_ok": true,
+      "detail": {
+        "artifact": "artifacts\\meta.self.generated.txt",
+        "hash": "ca25635248f4abaf25d9257800c87aad4406c37a77d270d2b4928270aa1e7e31",
+        "counters": {
+          "in": 1,
+          "out": 2
+        },
+        "streams_delivered": [
+          "meta.self->meta.bodies.generated",
+          "meta.self->meta.render.frames"
+        ],
+        "deletion_orphans": []
+      }
+    },
+    "term.display": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端数据": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "test_ok": true,
+      "detail": {
+        "artifact": "artifacts\\term.display.generated.txt",
+        "hash": "2f5e44964bf59abd7246282bd4a202893b5383f93b1f645f956c14a275d559c3",
+        "counters": {
+          "in": 1,
+          "out": 0
+        },
+        "streams_delivered": [],
+        "deletion_orphans": []
+      }
+    }
+  },
+  "engine": {
+    "loop": 3,
+    "graph_version": 1,
+    "delivered": 3,
+    "bodies": [
+      "meta.self",
+      "term.display"
+    ],
+    "counters": {
+      "meta.self": {
+        "in": 1,
+        "out": 2
+      },
+      "term.display": {
+        "in": 1,
+        "out": 0
+      }
+    },
+    "timer": {
+      "size": 2,
+      "earliest": 3.0,
+      "renewals": 0,
+      "fired": 0,
+      "rejected": []
+    },
+    "streams": {
+      "meta.config.changes": {
+        "sent": 1,
+        "dropped": 0,
+        "backpressure": 0,
+        "queued": 0
+      },
+      "meta.render.frames": {
+        "sent": 1,
+        "dropped": 0,
+        "backpressure": 0,
+        "queued": 0
+      },
+      "meta.bodies.generated": {
+        "sent": 1,
+        "dropped": 0,
+        "backpressure": 0,
+        "queued": 0
+      },
+      "meta.problems": {
+        "sent": 0,
+        "dropped": 0,
+        "backpressure": 0,
+        "queued": 0
+      },
+      "engine.runtime": {
+        "sent": 0,
+        "dropped": 0,
+        "backpressure": 0,
+        "queued": 0
+      },
+      "engine.to_bus": {
+        "sent": 0,
+        "dropped": 0,
+        "backpressure": 0,
+        "queued": 0
+      }
+    }
+  },
+  "frames": 1
+}

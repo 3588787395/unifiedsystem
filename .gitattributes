@@ -1,2 +1,5 @@
 # 钩子脚本必须保持 LF：git-bash 解释器对 CRLF 敏感（shebang 行）。
 hooks/pre-commit text eol=lf
+# v2 统一体系统：结界锁按字节 sha256 校验，任何行尾转换都会碎锁。
+v2/** -text
+v2/locks/seal.lock.json -text

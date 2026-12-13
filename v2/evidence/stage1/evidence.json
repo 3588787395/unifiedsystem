@@ -1,0 +1,219 @@
+{
+  "stage": 0,
+  "config_digest": "33f4594aab645f4e96d595287a99a77510642c5990e9303a174d31200bb225b1",
+  "progress": {
+    "green": 5,
+    "total": 5
+  },
+  "bodies": {
+    "calc.ma20": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端数据": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "test_ok": true,
+      "detail": {
+        "artifact": "artifacts\\calc.ma20.generated.txt",
+        "hash": "7cb3e5f8992255b37b9085eeec902ad5a4be7d3d3a68bf07b5dca708a13ee32e",
+        "counters": {
+          "in": 40,
+          "out": 21
+        },
+        "streams_delivered": [
+          "calc.ma20->factor.ma20"
+        ],
+        "deletion_orphans": []
+      }
+    },
+    "meta.self": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端数据": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "test_ok": true,
+      "detail": {
+        "artifact": "artifacts\\meta.self.generated.txt",
+        "hash": "ca25635248f4abaf25d9257800c87aad4406c37a77d270d2b4928270aa1e7e31",
+        "counters": {
+          "in": 1,
+          "out": 2
+        },
+        "streams_delivered": [
+          "meta.self->meta.bodies.generated",
+          "meta.self->meta.render.frames"
+        ],
+        "deletion_orphans": []
+      }
+    },
+    "sink.factor": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端数据": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "test_ok": true,
+      "detail": {
+        "artifact": "artifacts\\sink.factor.generated.txt",
+        "hash": "fb93e123236d9063d1658adae46db92f64b9cba3f10dfc0005e1e403a14c0863",
+        "counters": {
+          "in": 21,
+          "out": 0
+        },
+        "streams_delivered": [],
+        "deletion_orphans": []
+      }
+    },
+    "src.bars": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端数据": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "test_ok": true,
+      "detail": {
+        "artifact": "artifacts\\src.bars.generated.txt",
+        "hash": "be5b42f3e64f8265a773bb5a392fcb743f8da3be23ccf36251a60c88fcc5ab41",
+        "counters": {
+          "in": 61,
+          "out": 40
+        },
+        "streams_delivered": [
+          "src.bars->market.bars"
+        ],
+        "deletion_orphans": []
+      }
+    },
+    "term.display": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端数据": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "test_ok": true,
+      "detail": {
+        "artifact": "artifacts\\term.display.generated.txt",
+        "hash": "2f5e44964bf59abd7246282bd4a202893b5383f93b1f645f956c14a275d559c3",
+        "counters": {
+          "in": 1,
+          "out": 0
+        },
+        "streams_delivered": [],
+        "deletion_orphans": []
+      }
+    }
+  },
+  "engine": {
+    "loop": 160,
+    "graph_version": 1,
+    "delivered": 125,
+    "bodies": [
+      "calc.ma20",
+      "meta.self",
+      "sink.factor",
+      "src.bars",
+      "term.display"
+    ],
+    "counters": {
+      "meta.self": {
+        "in": 1,
+        "out": 2
+      },
+      "src.bars": {
+        "in": 61,
+        "out": 40
+      },
+      "term.display": {
+        "in": 1,
+        "out": 0
+      },
+      "calc.ma20": {
+        "in": 40,
+        "out": 21
+      },
+      "sink.factor": {
+        "in": 21,
+        "out": 0
+      }
+    },
+    "timer": {
+      "size": 3,
+      "earliest": 41.0,
+      "renewals": 61,
+      "fired": 61,
+      "rejected": []
+    },
+    "streams": {
+      "meta.config.changes": {
+        "sent": 1,
+        "dropped": 0,
+        "backpressure": 0,
+        "queued": 0
+      },
+      "meta.render.frames": {
+        "sent": 1,
+        "dropped": 0,
+        "backpressure": 0,
+        "queued": 0
+      },
+      "meta.bodies.generated": {
+        "sent": 1,
+        "dropped": 0,
+        "backpressure": 0,
+        "queued": 0
+      },
+      "meta.problems": {
+        "sent": 0,
+        "dropped": 0,
+        "backpressure": 0,
+        "queued": 0
+      },
+      "engine.runtime": {
+        "sent": 0,
+        "dropped": 0,
+        "backpressure": 0,
+        "queued": 0
+      },
+      "engine.to_bus": {
+        "sent": 61,
+        "dropped": 0,
+        "backpressure": 0,
+        "queued": 0
+      },
+      "factor.ma20": {
+        "sent": 21,
+        "dropped": 0,
+        "backpressure": 0,
+        "queued": 0
+      },
+      "market.bars": {
+        "sent": 40,
+        "dropped": 0,
+        "backpressure": 0,
+        "queued": 0
+      }
+    }
+  },
+  "frames": 1
+}

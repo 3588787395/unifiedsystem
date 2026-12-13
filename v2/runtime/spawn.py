@@ -1,0 +1,136 @@
+"""运行时编排（结界外）：把配置线装配成运行期统一体，并强制先过三层结界。
+
+归属依据：
+  - 装配/编排不属于元统一体（v10.0 §4.3 装配只有 8 个读槽，无“扫描配置/批量实例化”）
+  - 业务统一体必须先过 阵法→色身 才允许实例化（v23.0 §4 / v25.0 §1：逐层必经、无旁路）
+  - 本模块不在结界锁内，但它的产出必须由结界把关
+
+顺序不可颠倒：check() 通过 → assemble() → 实例化。
+"""
+from __future__ import annotations
+
+import time
+from pathlib import Path
+from typing import Any, Callable
+
+from ..core.hash import digest
+from ..engine.bus import Bus
+from ..engine.engine import Engine
+from ..engine.snapshot import SnapshotStore
+from ..engine.timer import TimerHeap
+from ..seeds.seed_core import load_seed, meta_seed_body, plan
+from ..seal.formation import validate
+from ..terminal.server import ExportSink, TerminalBody
+from ..meta.assemble import assemble, flatten
+from ..meta.config_loader import declared_streams, load_config
+from ..meta.meta_body import MetaBody
+from ..meta.resolver import Resolver
+from ..resources.loader import ResourceLoader
+
+CONFIG_DIR = Path(__file__).resolve().parent.parent / "config"
+CONSTANT_BODIES = frozenset({"meta.self", "term.display"})
+
+
+class BoundaryViolation(RuntimeError):
+    """配置未通过结界：系统里不存在。"""
+
+
+def merged_streams(seed_streams: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """流契约唯一来源是配置线；种子只补引擎自身的会话流（配置线覆盖同名项）。"""
+    by_name = {c["name"]: c for c in seed_streams}
+    for contract in load_config(CONFIG_DIR).get("streams", []):
+        by_name[contract["name"]] = contract
+    return list(by_name.values())
+
+
+def build_engine(contracts: list[dict[str, Any]], clock: Callable[[], float] | None = None) -> Engine:
+    bus = Bus()
+    for contract in contracts:
+        bus.declare(contract)
+    return Engine(bus=bus, timer=TimerHeap(), snapshots=SnapshotStore(), clock=clock or (lambda: 0.0))
+
+
+def gate(config: dict[str, Any], now: float) -> None:
+    """结界闸门：阵法 + 色身，任一不过就拒绝实例化。"""
+    report = validate(config, declared_streams(config), None, now)
+    if not report["ok"]:
+        rules = ",".join(report["rules"])
+        detail = "; ".join(f"{p['rule']}@{p['where']}: {p['detail']}" for p in report["problems"][:5])
+        raise BoundaryViolation(f"配置未过阵法（{rules}）：{detail}")
+    from ..seal.body_form import check_derivation, derive
+
+    for body in config.get("bodies", []):
+        for problem in check_derivation(body, derive(body)):
+            raise BoundaryViolation(f"配置未过色身：{body.get('id')} {problem}")
+
+
+def spawn(clock: Callable[[], float] | None = None) -> dict[str, Any]:
+    """装配常驻两体 + 业务体（业务体先过结界）。"""
+    seed = load_seed()
+    planned = plan(seed)
+    contracts = merged_streams(planned["streams"])
+    engine = build_engine(contracts, clock)
+    sink = ExportSink()
+    meta = MetaBody(resolver=None, declared_streams={c["name"] for c in contracts})
+    terminal = TerminalBody(sink)
+    loader = ResourceLoader({"meta": meta, "terminal": terminal})
+    resolver = Resolver(loader)
+    meta.resolver = resolver
+
+    config = load_config(CONFIG_DIR)
+    gate(config, engine.clock() or time.time())
+
+    instances: list[Any] = []
+    meta_definition = assemble(meta_seed_body(seed), resolver)
+    for row in flatten(meta_definition):
+        from ..meta.assemble import BodyInstance
+
+        instances.append(BodyInstance(definition=row, fn=meta.fn, state=meta.state))
+
+    term_cfg = next(b for b in config.get("bodies", []) if b.get("id") == "term.display")
+    for row in flatten(assemble(term_cfg, resolver)):
+        from ..meta.assemble import BodyInstance
+
+        instances.append(BodyInstance(definition=row, fn=terminal.fn, state=terminal.state))
+
+    loader.bind_params({
+        b["fn"]: dict(b.get("params") or {})
+        for b in config.get("bodies", [])
+        if b.get("fn") and b.get("id") not in CONSTANT_BODIES
+    })
+    for body in config.get("bodies", []):
+        if body.get("id") in CONSTANT_BODIES:
+            continue
+        instances.append(BusinessInstance(assemble(body, resolver)))
+
+    for instance in instances:
+        engine.add_body(instance)
+        for item in (instance.definition.get("subscribe") or {}).get("streams") or []:
+            engine.bus.subscribe(instance.id, item["stream"])
+        for spec in (instance.definition.get("timer") or {}).get("specs") or []:
+            end = float("inf") if spec.get("end_time") == "inf" else float(spec["end_time"])
+            engine.timer.register(instance.id, spec["kind"], float(spec["interval"]), end, engine.clock())
+
+    return {
+        "seed": planned,
+        "engine": engine,
+        "meta": meta,
+        "terminal": terminal,
+        "sink": sink,
+        "instances": instances,
+        "seed_digest": digest(seed),
+        "config": config,
+    }
+
+
+class BusinessInstance:
+    """业务统一体运行期实例：只持有 8 槽定义、state 与 fn。"""
+
+    __slots__ = ("definition", "fn", "state", "id", "version")
+
+    def __init__(self, definition: dict[str, Any]) -> None:
+        self.definition = definition
+        self.fn = definition["fn"]
+        self.state: dict[str, Any] = {}
+        self.id = definition["id"]
+        self.version = definition["version"]
