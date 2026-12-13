@@ -384,53 +384,44 @@ class Acceptance:
             self.destroy_all()
 
     def ui_case(self) -> bool:
-        """UI 强制可视化验收（U5，审核 VERDICT-11）：验收树里的 UI 真的能画出六件事。
+        """UI 强制可视化验收（U5/U7，审核 VERDICT-11/12）：走**完整链路**。
 
-        验收器此前只测门禁（R8/R17/R19/R20/R21），不覆盖 UI——
-        于是「六格循环删空」也能 19/19。本条把 UI 纳入验收：
-        在**验收树**（即工作区待提交代码）里构造渲染帧，断言六格与进度真实存在且着色正确。
+        U7-B：此前手工把 six 常量喂给 card_primitives，不经过 MetaBody 的证据推导，
+        于是「六格全灭但进度用例仍 PASS」，两条用例互不相干。
+        现在：写证据 → 元统一体 _primitives() → 从渲染帧里取六格，断言颜色。
         """
         sb, _, _ = self.build_tree()
         try:
             code = (
-                "import sys,json;sys.path.insert(0,'.');"
-                "from v2.meta.canvas import card_primitives;"
-                "from v2.seal.body_form import derive;"
-                "from v2.runtime.spawn import spawn;"
-                "from v2.meta.config_loader import load_config;"
-                "from pathlib import Path;"
-                "b={'id':'p','role':'r','fn':'f','subscribe':[{'stream':'a'}],'produce':[{'stream':'b'}],"
-                "'state':{'schema':'s','version':'1'},'ui':{'title':'t','fn':'f','state':{'field':'state'},"
-                "'in_port':{'field':'subscribe'},'out_port':{'field':'produce'}}};"
-                "six={k:True for k,_ in __import__('v2.meta.canvas',fromlist=['SIX_LABELS']).SIX_LABELS};"
-                "pr=card_primitives(b,derive(b),(0,0),{'green':True,'red':False,'six':six});"
-                "cells=[p for p in pr if '.six.' in p['id'] and p['id'].rsplit('.',1)[-1].isdigit()];"
-                "cells=[p for p in pr if p['id'].count('.six.')==1 and p['id'].endswith(tuple('0123456789'))];"
-                "print(json.dumps({'cells':len(cells),'colors':[p.get('color') for p in cells]}))"
-            )
-            proc = self.py(sb, "-c", code)
-            out = (proc.stdout or "").strip().splitlines()
-            payload = json.loads(out[-1]) if out else {"cells": 0, "colors": []}
-            ok = self.check("[UI] 六件事六格真实渲染", payload["cells"] == 6, f"cells={payload['cells']}")
-            ok &= self.check("[UI] 六格颜色与真值一致（全过→全绿）", payload["colors"] == ["#2ecc71"] * 6, str(payload["colors"])[:80])
-
-            # 进度图元（U3）：绿色数/总数必须由元统一体算出
-            code2 = (
                 "import sys,json;sys.path.insert(0,'.');"
                 "from v2.runtime.spawn import spawn;"
                 "from v2.meta.config_loader import load_config;"
                 "from pathlib import Path;"
                 "rt=spawn(clock=lambda:1.0);m=rt['meta'];c=load_config(Path('v2/config'));m.state['配置库']=c;"
                 "ids=[b['id'] for b in c['bodies']];"
-                "ap={k:True for k,_ in __import__('v2.meta.canvas',fromlist=['SIX_LABELS']).SIX_LABELS};"
-                "m.state['证据']={i:{'six':dict(ap)} for i in ids[:3]};"
-                "pr=[p for p in m._primitives() if p['id']=='progress.board'];"
-                "print(json.dumps({'found':len(pr),'text':pr[0]['text'] if pr else ''}))"
+                "SIX=[k for k,_ in __import__('v2.meta.canvas',fromlist=['SIX_LABELS']).SIX_LABELS];"
+                "ap={k:True for k in SIX};"
+                "bad=dict(ap);bad[SIX[2]]=False;"
+                "m.state['证据']={ids[0]:{'six':dict(ap)},ids[1]:{'six':dict(bad)}};"
+                "pr=m._primitives();"
+                "pick=lambda bid:[p for p in pr if p['id'].startswith('card.'+bid+'.six.') and p['id'].rsplit('.',1)[-1].isdigit()];"
+                "c0=pick(ids[0]);c1=pick(ids[1]);c2=pick(ids[2]);"
+                "prog=[p for p in pr if p['id']=='progress.board'];"
+                "print(json.dumps({'n0':len(c0),'col0':[p.get('color') for p in c0],"
+                "'col1':[p.get('color') for p in c1],'n2':len(c2),'col2':[p.get('color') for p in c2],"
+                "'prog':prog[0]['text'] if prog else ''}))"
             )
-            proc2 = self.py(sb, "-c", code2)
-            out2 = (proc2.stdout or "").strip().splitlines()
-            payload2 = json.loads(out2[-1]) if out2 else {"found": 0, "text": ""}
-            ok &= self.check("[UI] 进度=绿色数/总数由元统一体算出", payload2["found"] == 1 and "3 / " in payload2["text"], payload2["text"])
+            proc = self.py(sb, "-c", code)
+            lines = (proc.stdout or "").strip().splitlines()
+            if not lines:
+                return self.check("[UI] 端到端链路可运行", False, (proc.stderr or "")[-200:])
+            payload = json.loads(lines[-1])
+            green, red, grey = "#2ecc71", "#e74c3c", "#4a5568"
+            ok = self.check("[UI] 六件事六格由元统一体派生", payload["n0"] == 6 and payload["n2"] == 6, f"n0={payload['n0']} n2={payload['n2']}")
+            ok &= self.check("[UI] 全过 → 六格全绿", payload["col0"] == [green] * 6, str(payload["col0"])[:60])
+            ok &= self.check("[UI] 仅 C3 未过 → 恰第 3 格红", payload["col1"][2] == red and sum(c == red for c in payload["col1"]) == 1, str(payload["col1"])[:60])
+            ok &= self.check("[UI] 无证据 → 六格全灰", payload["col2"] == [grey] * 6, str(payload["col2"])[:60])
+            ok &= self.check("[UI] 进度=绿色数/总数由元统一体算出", "1 / " in payload["prog"], payload["prog"])
             return ok
         finally:
             self.destroy_all()

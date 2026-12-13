@@ -19,8 +19,8 @@
     "v2/terminal/static/terminal.js": "53942abffe61"
   },
   "sha256_after": {
-    "v2/meta/canvas.py": "274965210011965fc3604d9d4f3d8d41ea6461e59d12ddf83c5da9ba199d4e30",
-    "v2/meta/meta_body.py": "9f8180353d4e1ea1155615107fffd77d0d1c259da9fbd312b40dd9a3520ec2e1",
+    "v2/meta/canvas.py": "cf0c5ee992e02d787668b337016cd170b81862feeae8ebf5b34360496dc3bdf0",
+    "v2/meta/meta_body.py": "738c6df3ec348b269f9428c02a117cea0ad3cd7bb271fe0ef2eca57d185d0366",
     "v2/terminal/server.py": "758285384af6acb24e21caacca325e6b6b227078b2717f586e89726bb1dea283",
     "v2/terminal/static/index.html": "3199146d7e0151fc17de1246ffde40c61b9880089b587b9b4c7de73d83b960f5",
     "v2/terminal/static/terminal.js": "c25a532f8f2a99d0e7081b9d18e36e0156f7bd242ee9e28881d57153c92f0140"
@@ -46,7 +46,8 @@
     },
     "tests": "pytest v2/tests → 274 passed（含 test_ui_visualization.py 10 项）",
     "acceptance": "A-20261214-UI → 19/19（提交前执行，日志 01:23 左右落盘）",
-    "loc": "meta 482/660、engine 332（常数）、其余全达标"
+    "loc": "meta 482/660、engine 332（常数）、其余全达标",
+    "u1_u7_rework": "U1 无数据→红；U3 进度图元；U6 真实异常源（三条运行时判据）；U7 端到端 UI 用例"
   },
   "document_basis": [
     "铁律 §四（任务书）：UI 强制可视化达成才可审核；人须能在画布上 5 秒判断状态",

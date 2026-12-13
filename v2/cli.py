@@ -132,7 +132,8 @@ def cmd_run(args: argparse.Namespace) -> int:
                                 "body_id": bid,
                                 "snapshot": json.dumps(state, ensure_ascii=False, sort_keys=True)[:180] if state else None,
                                 "events": recent,
-                                "anomaly": None,
+                                # U6：真实异常源（v17.0 §4.3 异常标红规则）
+                                "anomaly": _anomaly_of(bid, instance, engine, started=tick > 60),
                             },
                             time.time(),
                         ),
@@ -141,6 +142,33 @@ def cmd_run(args: argparse.Namespace) -> int:
     except KeyboardInterrupt:
         server.stop()
         return 0
+
+
+def _anomaly_of(body_id: str, instance: Any, engine: Any, started: bool = True) -> str | None:
+    """运行期异常判据（v17.0 §4.3 异常标红规则）——基于真实引擎计数，不造假。
+
+    规则：
+      1. 有输入无输出：in > 0 且 out == 0 且该体声明了 produce
+      2. 流断开：该体 produce 的流没有任何订阅者
+      3. 有订阅无输入：仅在系统已跑起来（started=True 且已过足够 tick）才判，
+         否则启动瞬间所有下游都会误报
+    返回中文原因；无异常返回 None。
+    """
+    counters = engine.counters.get(body_id) or {}
+    definition = getattr(instance, "definition", {}) or {}
+    produce = ((definition.get("produce") or {}).get("streams")) or []
+    subscribe = ((definition.get("subscribe") or {}).get("streams")) or []
+    inn, out = counters.get("in", 0), counters.get("out", 0)
+
+    if produce:
+        unsubscribed = [s["stream"] for s in produce if not engine.bus.subscribers(s["stream"])]
+        if unsubscribed:
+            return f"流断开（无订阅者: {', '.join(unsubscribed)}）"
+    if produce and inn > 0 and out == 0:
+        return f"有输入无输出（in={inn}, out=0）"
+    if subscribe and started and inn == 0:
+        return "有订阅无输入（上游未投递）"
+    return None
 
 
 def main(argv: list[str] | None = None) -> int:
