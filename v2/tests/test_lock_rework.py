@@ -370,59 +370,112 @@ def test_hook_rejects_empty_hash_with_real_staged_blob(git_repo):
     assert "目标哈希" in str(exc.value)
 
 
-# ================================================================ R13（VERDICT-06 §1.5）
-def test_r13_verify_rejects_approved_hash_that_differs_from_disk(sandbox):
-    """R13 验收补测：锁一致 + approved 单的哈希 ≠ 磁盘 → verify 返回 1。
+# ================================================================ R13 / R17（VERDICT-06 §1.5、VERDICT-07 R17）
+# R17 修正了 R13 的规格：校验「每个文件的当前内容被**某一张** approved 单批准过」，
+# 而不是「每张 approved 单都匹配当前内容」。后者会让已履行的历史审批单永远报红，
+# 唯一的出路是删除或篡改旧单 —— 等于逼人伪造审批历史。
+HASH_REL = "core/hash.py"
 
-    此前 verify() 不校验内容哈希：锁一致时无论审批单哈希对不对都 EXIT=0。
-    """
-    _write_decision("X", sha256_after={"v2/core/hash.py": "0" * 64})
-    assert lock.diff_against_lock() in ({}, {"__nolock__": []}) or not any(
-        v for v in lock.diff_against_lock().values()
-    ), "前置：锁须一致"
+
+def _disk_hash() -> str:
+    return hashlib.sha256((V2 / "core" / "hash.py").read_bytes()).hexdigest()
+
+
+def test_r13_verify_rejects_content_no_decision_approved(sandbox):
+    """锁一致，但文件当前内容没有任何一张单批准过 → verify 返回 1。"""
+    _write_decision("X", sha256_after={f"v2/{HASH_REL}": "0" * 64})
     code, problems = lock.verify()
     assert code == 1
-    assert any("内容哈希与审批单不符" in p for p in problems)
+    assert any(HASH_REL in p and "未被任何一张已批准的审批单批准" in p for p in problems), problems
 
 
-def test_r13_verify_accepts_approved_hash_matching_disk(sandbox):
-    _write_decision("X")  # sha256_after 取真实磁盘哈希
+def test_r13_verify_accepts_content_approved_by_matching_decision(sandbox):
+    _write_decision("X", sha256_after={f"v2/{HASH_REL}": _disk_hash()})
     assert lock.verify() == (0, [])
 
 
 def test_r13_verify_rejects_when_approved_file_was_deleted(sandbox):
-    """批准过的文件被删 → disk_hash 返回 None → 报不符（期望行为）。"""
+    """边界 (a)：被批准过的文件已不在磁盘 → 没有任何单能匹配 → 报红。"""
     _write_decision("X", changed_files=["v2/core/gone.py"], sha256_after={"v2/core/gone.py": "a" * 64})
     code, problems = lock.verify()
-    assert code == 1 and any("gone.py" in p for p in problems)
+    assert code == 1 and any("gone.py" in p and "被删除" in p for p in problems), problems
 
 
-def test_r13_verify_rejects_empty_hash_on_approved_decision(sandbox):
+def test_r13_verify_rejects_empty_hash_when_it_is_the_only_decision(sandbox):
     _write_decision("X", sha256_after={})
     code, problems = lock.verify()
-    assert code == 1 and any("目标哈希" in p for p in problems)
+    assert code == 1 and any(HASH_REL in p for p in problems), problems
 
 
-def test_r13_handwritten_lock_attack_is_caught(sandbox, monkeypatch):
-    """VERDICT-06 §1.5 路径 β：篡改引擎 + 手写锁（让锁与篡改一致）+ 一张批准了
-    **另一个内容**的单 + 清空 pending。期望 verify 返回 1，消息点名 engine/engine.py。"""
-    real = hashlib.sha256((V2 / "core" / "hash.py").read_bytes()).hexdigest()
+def test_r17_second_legitimate_change_does_not_red_on_old_decision(sandbox, monkeypatch):
+    """**R17 核心验收**：同一文件两次合法改动，各自合规获批。
+
+    R13 原实现下第 2 次 verify 会拿第 1 次的旧单报「与磁盘不符」。
+    R17 下：只要有一张单批准了当前内容，旧单就不再报红。两次 verify 都必须是 0。
+    """
+    v1, v2 = "1" * 64, "2" * 64
     data = json.loads(json.dumps(_real_scan()))
-    data["engine"]["engine/engine.py"] = "e" * 64  # 篡改后的哈希
-    _write_decision(
-        "X",
-        changed_files=["v2/engine/engine.py"],
-        sha256_after={"v2/engine/engine.py": "f" * 64},  # 批准的是别的内容
-    )
-    # 手写锁：让锁与篡改后的状态一致（绕过 seal）
+
+    def sync_lock() -> None:
+        """合法改动会先 seal：锁与磁盘同步。verify 要走到内容校验那一步。"""
+        lock.LOCK.write_text(json.dumps(data, indent=2), encoding="utf-8")
+
+    monkeypatch.setattr(lock, "scan", lambda: data)
+    data["core"][HASH_REL] = v1
+    sync_lock()
+    _write_decision("D1", sha256_after={f"v2/{HASH_REL}": v1})
+    assert lock.verify() == (0, []), "第 1 次：内容被 D1 批准，应通过"
+    data["core"][HASH_REL] = v2
+    sync_lock()
+    _write_decision("D2", sha256_after={f"v2/{HASH_REL}": v2})
+    assert [d["id"] for d in lock._decisions() if d["status"] == "approved"] == ["D1", "D2"]
+    assert lock.verify() == (0, []), "第 2 次：内容被 D2 批准，旧单 D1 不应报红"
+    # 对照：把 D2 拿掉（内容 v2 只被 D2 批准过）→ 必须报红。证明上面的 0 不是夹具造成的假通过。
+    data["core"][HASH_REL] = v2
+    sync_lock()
+    (lock.DECISIONS / "DECISION-D2.json").unlink()
+    assert lock.verify()[0] == 1, "没有单批准 v2 时必须报红"
+
+
+def test_r17_reverting_to_old_content_is_still_approved(sandbox, monkeypatch):
+    """回滚到 v1：内容又与旧单 D1 一致 → 仍有一张单批准它 → 通过。"""
+    v1, v2 = "1" * 64, "2" * 64
+    data = json.loads(json.dumps(_real_scan()))
+    data["core"][HASH_REL] = v1
+    monkeypatch.setattr(lock, "scan", lambda: data)
+    lock.LOCK.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    _write_decision("D1", sha256_after={f"v2/{HASH_REL}": v1})
+    _write_decision("D2", sha256_after={f"v2/{HASH_REL}": v2})
+    assert lock.verify() == (0, [])
+
+
+def test_r17_handwritten_lock_attack_is_caught(sandbox, monkeypatch):
+    """VERDICT-06 §1.5 路径 β：篡改引擎 + 手写锁（锁与篡改一致）+ 清空 pending
+    + 一张批准了**另一个内容**的单。期望 verify 返回 1，消息点名 engine/engine.py。"""
+    data = json.loads(json.dumps(_real_scan()))
+    data["engine"]["engine/engine.py"] = "e" * 64
+    _write_decision("X", changed_files=["v2/engine/engine.py"], sha256_after={"v2/engine/engine.py": "f" * 64})
     lock.LOCK.write_text(json.dumps(data, indent=2), encoding="utf-8")
     monkeypatch.setattr(lock, "scan", lambda: data)
     lock._save_pending([])
     assert not any(v for v in lock.diff_against_lock().values()), "前置：锁与磁盘一致（手写成功）"
     code, problems = lock.verify()
     assert code == 1
-    assert any("engine/engine.py" in p and "内容哈希与审批单不符" in p for p in problems), problems
-    _ = real
+    assert any("engine/engine.py" in p and "未被任何一张已批准的审批单批准" in p for p in problems), problems
+
+
+def test_r17_approved_decision_with_empty_changed_files_is_invalid(sandbox):
+    """一张什么都没批准的「已批准」单无效（VERDICT-07 §1.3 场景 5：此前 EXIT=0）。"""
+    _write_decision("X", changed_files=[], sha256_after={})
+    code, problems = lock.verify()
+    assert code == 1 and any("changed_files 为空" in p for p in problems), problems
+
+
+def test_r17_unchanged_files_are_not_subject_to_hash_check(sandbox):
+    """只校验出现在 approved 单里的文件；没被任何单提及的文件不参与（否则仓库无法启动）。"""
+    _write_decision("X", sha256_after={f"v2/{HASH_REL}": _disk_hash()})
+    code, problems = lock.verify()
+    assert code == 0, problems
 
 
 # ================================================================ R6-6

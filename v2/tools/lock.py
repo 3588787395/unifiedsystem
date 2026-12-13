@@ -235,25 +235,42 @@ def verify() -> tuple[int, list[str]]:
     if problems:
         return 1, problems
 
-    # R13（审核 VERDICT-06 §1.5）：对每张 approved 单，校验「批准的内容」==「磁盘内容」。
-    # seal 与钩子已共用 check_decision_covers，但 verify() 是 CI 唯一不可本地绕过的检查点，
-    # 此前它不校验内容哈希 —— 手写锁文件即可让「批准的内容 ≠ 磁盘内容」的状态过 CI。
+    # R13/R17（审核 VERDICT-06 §1.5、VERDICT-07 R17）：校验「每个文件的当前内容被某一张
+    # approved 单批准过」。
+    #
+    # R13 的原始规格写成「每张 approved 单都必须匹配当前内容」，那是错的：
+    # 审批单是**累积的历史记录**，同一文件的第二次合法改动会让第一次的旧单永远不符，
+    # 而唯一的出路是删除或篡改旧单 —— 等于逼人伪造审批历史。
+    #
+    # 现在的判据：对每个出现在任一 approved 单 changed_files 里的文件 f，
+    #   ∃ approved 单 d：declared_hash(d, f) 是合法 sha256 且 == disk_hash(f)
     current = scan()
 
     def disk_hash(rel: str) -> str | None:
         return next((current[g].get(rel) for g in current if rel in current[g]), None)
 
+    approved: list[dict[str, Any]] = []
     for decision in _decisions():
         if decision.get("status") == "approved":
             issues = _decision_problems(decision)
+            if not decision_files(decision):
+                issues = issues + ["changed_files 为空：一张什么都没批准的「已批准」单无效"]
             if issues:
                 problems.append(f"审批单 {decision.get('id')} 无效: {issues}")
-            # 批准过的文件须仍在磁盘、且内容与批准时一致；被删除时 disk_hash 返回 None → 报不符（期望行为）
-            issues = check_decision_covers(decision, decision_files(decision), disk_hash)
-            if issues:
-                problems.append(f"审批单 {decision.get('id')} 批准的内容与磁盘不符: {issues}")
+            else:
+                approved.append(decision)
         if decision.get("status") not in ("approved", "pending", "rejected"):
             problems.append(f"审批单 {decision.get('id')} 状态非法: {decision.get('status')!r}")
+    if problems:
+        return 1, problems
+
+    for rel in sorted({f for d in approved for f in decision_files(d)}):
+        disk = disk_hash(rel)
+        if disk is None:
+            problems.append(f"{rel}: 已被批准过的文件不在磁盘上（被删除）")
+            continue
+        if not any(_is_sha256(h) and h == disk for h in (_declared_hash(d, rel) for d in approved)):
+            problems.append(f"{rel}: 当前内容未被任何一张已批准的审批单批准（批准后又被改动）")
     if problems:
         return 1, problems
     pending = _load_pending()

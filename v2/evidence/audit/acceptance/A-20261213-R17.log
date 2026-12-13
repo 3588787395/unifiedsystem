@@ -1,0 +1,35 @@
+acceptance: A-20261213-R17
+repo HEAD : 6ab31f3
+待提交改动 : 5 项（覆盖 4，删除 0）
+     M v2/evidence/audit/README.md
+     M v2/tests/test_lock_rework.py
+     M v2/tools/lock.py
+    ?? v2/evidence/audit/VERDICT-07-r12-r13-r15.md
+    ?? v2/evidence/audit/acceptance/
+[PASS] R8-a  sha256_after={{}} → 拒绝 · 钩子识别到暂存的结界文件
+        | {"core": ["v2/core/protocol.py"]}
+[PASS] R8-a  sha256_after={{}} → 拒绝
+        | [v2 钩子] 拒绝提交：审批单 'T' 不满足： / core/protocol.py: 审批单未声明有效目标哈希（须为 64 位十六进制）
+[PASS] R8-b  中文占位 → 拒绝 · 钩子识别到暂存的结界文件
+        | {"core": ["v2/core/protocol.py"]}
+[PASS] R8-b  中文占位 → 拒绝
+        | [v2 钩子] 拒绝提交：审批单 'T' 不满足： / core/protocol.py: 审批单未声明有效目标哈希（须为 64 位十六进制）
+[PASS] R8-c  声明的是别的内容 → 拒绝 · 钩子识别到暂存的结界文件
+        | {"core": ["v2/core/protocol.py"]}
+[PASS] R8-c  声明的是别的内容 → 拒绝
+        | [v2 钩子] 拒绝提交：审批单 'T' 不满足： / core/protocol.py: 内容哈希与审批单不符（批准后又被改动）
+[PASS] R8-d  合规单 → 放行 · 钩子识别到暂存的结界文件
+        | {"core": ["v2/core/protocol.py"]}
+[PASS] R8-d  合规单 → 放行
+        | [v2 钩子] 通过 （依据审批单 T）
+[PASS] R13/R17  手写锁攻击 → lock.py EXIT=1
+        |   - engine/envelope.py: 当前内容未被任何一张已批准的审批单批准（批准后又被改动）
+[PASS] R13/R17  消息点名 engine/envelope.py
+[PASS] R17  两次合法改动后 verify EXIT=0（旧单不报红）
+        | 0 []
+[PASS] R17  对照：移走批准 v2 的单后 → verify EXIT=1
+        | 1 ["core/protocol.py: 当前内容未被任何一张已批准的审批单批准（批准后又被改动）"]
+[PASS] R17  changed_files=[] 的 approved 单 → verify EXIT=1
+        | 1 ["审批单 E 无效: ['changed_files 为空：一张什么都没批准的「已批准」单无效']"]
+
+验收: 13/13
