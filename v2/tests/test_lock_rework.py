@@ -23,12 +23,18 @@ V2 = Path(__file__).resolve().parents[1]
 # ---------------------------------------------------------------- 隔离夹具
 @pytest.fixture()
 def sandbox(tmp_path, monkeypatch):
-    """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。"""
+    """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+
+    R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+    使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+    """
     monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
     monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
     monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
     lock.DECISIONS.mkdir()
-    lock.LOCK.write_text(json.dumps(lock.scan(), indent=2), encoding="utf-8")
+    baseline = lock.scan()
+    lock.LOCK.write_text(json.dumps(baseline, indent=2), encoding="utf-8")
+    monkeypatch.setattr(lock, "baseline_lock", lambda: (json.loads(json.dumps(baseline)), "sandbox 基线"))
     return tmp_path
 
 
@@ -482,6 +488,42 @@ def test_r17_unchanged_files_are_not_subject_to_hash_check(sandbox):
 def _baseline(monkeypatch, data: dict) -> None:
     """注入基线锁，使差量检查不依赖真实 git 历史。"""
     monkeypatch.setattr(lock, "baseline_lock", lambda: (json.loads(json.dumps(data)), "test 基线"))
+
+
+# ================================================================ R21（VERDICT-09：基线必须来自被审对象之外）
+def test_r21_verify_fails_closed_without_baseline(tmp_path, monkeypatch):
+    """R21 验收：无 V2_BASELINE_LOCK → verify 返回 1 并明示缺少可信基线（不再默默取 HEAD）。
+
+    不用 sandbox 夹具（它会注入基线）——本条测的正是「没有基线」这一状态。
+    """
+    monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+    monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING.json")
+    monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+    lock.DECISIONS.mkdir()
+    # 锁文件须存在且与磁盘一致——否则 verify 在一致性检查就返回，走不到基线检查
+    lock.LOCK.write_text(json.dumps(lock.scan(), indent=2), encoding="utf-8")
+    monkeypatch.delenv("V2_BASELINE_LOCK", raising=False)
+    code, problems = lock.verify()
+    assert code == 1
+    assert any("缺少可信基线" in p for p in problems), problems
+
+
+def test_r21_baseline_from_env_file_enables_delta_check(sandbox, tmp_path, monkeypatch):
+    """R21 验收：外部基线文件（base 锁）→ 差量检查生效，手写锁被拦。"""
+    real = hashlib.sha256((V2 / "core" / "hash.py").read_bytes()).hexdigest()
+    base = json.loads(lock.LOCK.read_text(encoding="utf-8"))
+    base_file = tmp_path / "base-lock.json"
+    base_file.write_text(json.dumps(base), encoding="utf-8")
+    monkeypatch.setenv("V2_BASELINE_LOCK", str(base_file))
+    # 篡改 + 手写锁（锁与篡改一致）+ 零审批单
+    data = json.loads(json.dumps(base))
+    data["core"][HASH_REL] = "e" * 64
+    lock.LOCK.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    monkeypatch.setattr(lock, "scan", lambda: data)
+    lock._save_pending([])
+    code, problems = lock.verify()
+    assert code == 1
+    assert any(HASH_REL in p and "未经批准" in p for p in problems), problems
 
 
 def test_r20_zero_approval_plus_handwritten_lock_is_caught(sandbox, monkeypatch):

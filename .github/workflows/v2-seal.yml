@@ -5,15 +5,24 @@
 #
 # 触发：仅当 v2/** 或本文件变化时。
 #
-# 三个步骤，任一失败即 CI 红：
+# 步骤，任一失败即 CI 红：
+#   0. 导出可信基线锁（R21，审核 VERDICT-09）——
+#      基线必须来自被审对象之外：base sha（PR 的 base / push 的事件前提交）处的锁。
+#      base sha 由 GitHub 事件提供，攻击者无法通过修改自己提交的内容来篡改。
+#      绝不用 HEAD/HEAD~1（可被伪造提交污染；浅克隆下 HEAD~1 也不可用）。
 #   1. 结界锁   python v2/tools/lock.py
-#               退出码 1 = 锁不一致；退出码 2 = 锁一致但有待审批项。
-#               二者都让本步失败 —— “锁通过”不再等于“已批准”。
+#               读取 V2_BASELINE_LOCK 做锁差量校验：
+#               退出码 1 = 锁不一致 / 审批单无效 / 锁的变化未经批准 / 缺少基线（fail-closed）
+#               退出码 2 = 校验通过但有待审批项。二者都让本步失败。
 #   2. 行数常数 python v2/tools/loc.py
 #   3. 测试     python -m pytest v2/tests -q
 #
+# fetch-depth 选择（审核 VERDICT-09 R21 注：fetch-depth: 2 对 force-push 不充分）：
+#   本仓库体量小，取 fetch-depth: 0（完整历史），base sha 恒可解析；
+#   抗 force-push 的完整方案是分支保护（由仓库所有者在 GitHub 配置）——工具层不替代它。
+#
 # 依据：v23.0 §5.1（结界代码进 CI 白名单）；v14.0 §2.6（R1–R12 CI 规则）；
-#       v12.0 §4（CI R6 引擎核心 diff 为空 / R7 元统一体行数不因业务增长）。
+#       v12.0 §4（CI R6 / R7）；审核 VERDICT-09 R21（基线移出被审对象）。
 name: v2-seal
 
 on:
@@ -33,8 +42,10 @@ jobs:
       run:
         working-directory: .
     steps:
-      - name: 检出仓库
+      - name: 检出仓库（完整历史，供 base sha 解析）
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: 配置 Python
         uses: actions/setup-python@v5
@@ -44,7 +55,34 @@ jobs:
       - name: 安装依赖
         run: python -m pip install -r v2/requirements.txt
 
-      - name: 结界锁校验（含待审批检查）
+      - name: 导出可信基线锁（R21：base sha 处的锁，绝不取 HEAD）
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+          else
+            BASE="${{ github.event.before }}"
+          fi
+          # 新分支首推时 before 为全零：无先前状态，按空基线处理（全部视为新增）
+          if [ "$BASE" = "0000000000000000000000000000000000000000" ] || [ -z "$BASE" ]; then
+            echo '{ }' > /tmp/base-lock.json
+            echo "BASE=$BASE（无先前状态）→ 空基线"
+          elif git cat-file -e "$BASE:v2/locks/seal.lock.json" 2>/dev/null; then
+            git show "$BASE:v2/locks/seal.lock.json" > /tmp/base-lock.json
+            echo "BASE=$BASE → base 锁已导出"
+          elif git cat-file -e "$BASE" 2>/dev/null; then
+            # base 提交存在但当时还没有锁（v2 早期）：按空基线处理
+            echo '{ }' > /tmp/base-lock.json
+            echo "BASE=$BASE（该提交尚无锁文件）→ 空基线"
+          else
+            # base sha 不可解析（历史重写等）→ fail-closed，不猜
+            echo "::error::BASE=$BASE 不可解析，无法取得可信基线（fail-closed）"
+            exit 1
+          fi
+          echo "V2_BASELINE_LOCK=/tmp/base-lock.json" >> "$GITHUB_ENV"
+
+      - name: 结界锁校验（含待审批检查 + 锁差量须被批准）
         run: python v2/tools/lock.py
 
       - name: 行数常数校验

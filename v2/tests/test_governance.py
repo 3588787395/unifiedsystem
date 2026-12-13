@@ -29,7 +29,9 @@ def test_verify_exit_2_when_pending(tmp_path, monkeypatch):
     monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
     monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING.json")
     monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
-    lock.LOCK.write_text(json.dumps(lock.scan()), encoding="utf-8")
+    baseline = lock.scan()  # R21：基线须显式声明（这里以夹具建立时的磁盘状态为可信基线）
+    lock.LOCK.write_text(json.dumps(baseline), encoding="utf-8")
+    monkeypatch.setattr(lock, "baseline_lock", lambda: (json.loads(json.dumps(baseline)), "test 基线"))
     assert lock.verify() == (0, []), "无待审批且锁一致时应为 0"
     lock.register_pending({"id": "FIXED-PENDING", "decision": "D", "title": "固定构造的待审批项"})
     code, problems = lock.verify()

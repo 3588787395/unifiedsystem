@@ -26,6 +26,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sys
+import os
 from pathlib import Path
 from typing import Any, Callable
 
@@ -320,30 +321,36 @@ def verify() -> tuple[int, list[str]]:
 
 
 def baseline_lock() -> tuple[dict[str, dict[str, str]] | None, str]:
-    """取 git HEAD 里的锁作为基线。返回 (基线, 说明)。基线为 None 表示按空处理。
+    """取**可信基线**锁。返回 (基线, 说明)；基线为 None 表示无法校验差量（fail-closed）。
 
-    测试通过 monkeypatch 本函数注入基线，从而不依赖真实 git 历史。
+    R21（审核 VERDICT-09）：基线必须来自**被审对象之外**。
+    此前用 `git show HEAD:…`——攻击者把伪造的锁一起提交后，HEAD 即伪造后的锁，
+    差量恒为零，CI 全绿（实测：`verify_r21_finding.py` 复现 EXIT=0）。
+
+    现在只认环境变量 `V2_BASELINE_LOCK`（指向基线锁文件）：
+    - CI：checkout 用 fetch-depth: 0，由 base sha（PR base / push 前提交）导出 base 锁写入该文件。
+      base sha 由 GitHub 事件提供，攻击者无法通过修改自己提交的内容来篡改。
+    - 本地：不设该变量 → fail-closed。需要本地校验时，调用方显式导出并声明其信任的基线
+      （如 `git show HEAD:… > base.json` 并 `set V2_BASELINE_LOCK=base.json`）——
+      这是调用方**可见的选择**，不是工具默默采用。
+    - 不可从当前提交树取任何文件当基线（含 HEAD~1：浅克隆不可用且可重写）。
+
+    首次提交（base sha 处还没有锁）：CI 写入 `{}`，按空基线处理，全部文件视为新增。
     """
-    import subprocess
-
+    path = os.environ.get("V2_BASELINE_LOCK", "").strip()
+    if not path:
+        return None, "缺少可信基线，无法校验锁差量（fail-closed）：请设置 V2_BASELINE_LOCK（CI 由 base sha 导出）"
     try:
-        proc = subprocess.run(
-            ["git", "show", "HEAD:v2/locks/seal.lock.json"],
-            cwd=REPO,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-        )
-    except (OSError, ValueError) as exc:
-        return None, f"git 不可用（{type(exc).__name__}），按 fail-closed 处理"
-    if proc.returncode != 0:
-        # 首次提交（HEAD 里没有锁）→ 以空基线处理，全部文件视为新增
-        return {}, "HEAD 中无锁文件，按空基线处理（全部视为新增）"
+        raw = Path(path).read_text(encoding="utf-8")
+    except OSError as exc:
+        return None, f"基线文件不可读（{exc}），fail-closed"
     try:
-        return json.loads(proc.stdout), "HEAD 锁"
+        data = json.loads(raw)
     except ValueError as exc:
-        return None, f"HEAD 锁无法解析（{exc}），按 fail-closed 处理"
+        return None, f"基线文件无法解析（{exc}），fail-closed"
+    if not isinstance(data, dict):
+        return None, "基线文件格式非法（须为对象），fail-closed"
+    return data, f"外部基线 {Path(path).name}"
 
 
 def check_lock_delta(approved: list[dict[str, Any]]) -> list[str]:
