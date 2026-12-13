@@ -46,6 +46,17 @@ SCOPE = ("v2", ".gitattributes", ".gitignore", ".github")
 PROTO = "v2/core/protocol.py"
 ENGINE = "v2/engine/envelope.py"
 
+# 结界组 → 路径（用于场景隔离：把非本场景的结界改动回滚到 HEAD）
+_SEALED_ENTRIES: dict[str, str] = {
+    "engine": "v2/engine",
+    "core": "v2/core",
+    "meta": "v2/meta",
+    "formation": "v2/seal/formation.py",
+    "body_form": "v2/seal/body_form.py",
+    "test_stub": "v2/tests/stub.py",
+    "terminal": "v2/terminal",
+}
+
 
 class AcceptanceError(RuntimeError):
     """验收器自身出错：一律终止，不静默继续（fail-closed）。"""
@@ -120,12 +131,26 @@ class Acceptance:
         return sb, copied, removed
 
     def clean_governance(self, sb: Path) -> None:
-        """R19(c)：每个场景从干净治理状态开始，不靠单个场景自己隔离。"""
+        """每个场景从干净治理状态开始（R19 c）。
+
+        并且：把验收树里**其他**结界文件的未提交改动回滚到 HEAD——
+        每个场景只应测自己那一处改动，否则工作区里别的待提交改动会被
+        范围检查（R5）正确拒绝，掩盖了场景本身要测的东西。
+        这是验收器的隔离职责，不是放宽门禁。
+        """
         pending = sb / "v2" / "locks" / "PENDING-APPROVALS.json"
         pending.parent.mkdir(parents=True, exist_ok=True)
         pending.write_text('{"items": []}', encoding="utf-8")
         for real in (sb / "v2" / "locks" / "decisions").glob("DECISION-A-*.json"):
             real.unlink()
+        # 回滚结界文件到 HEAD（保留场景后续自行制造的改动）
+        for group, entry in _SEALED_ENTRIES.items():
+            self.git(sb, "checkout", "-q", "HEAD", "--", entry)
+
+    def isolate_sealed(self, sb: Path) -> None:
+        """场景开始前调用：把已有工作区改动全部回滚，使场景从 HEAD 的结界状态出发。"""
+        for entry in _SEALED_ENTRIES.values():
+            self.git(sb, "checkout", "-q", "HEAD", "--", entry)
 
     def destroy_all(self) -> None:
         for sb in self.worktrees:

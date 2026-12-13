@@ -104,6 +104,7 @@ def cmd_run(args: argparse.Namespace) -> int:
             break
 
     server = TerminalServer(sink, port=args.port).start()
+    sink.bind_source(meta)  # 界面查询（详情/协议表）的数据源是元统一体，终端只转发
     print(f"显示终端: {server.url()}  (页面 :{args.port} / WebSocket :{server.ws_port})", flush=True)
     engine.publish("meta.config.changes", engine._envelope("Command", "ConfigChange", "meta.self", config, time.time()))
     tick = 0
