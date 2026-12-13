@@ -32,9 +32,14 @@
 
 ## 待用户执行（我无权限）
 
-- [ ] **吊销并轮换 GitHub 令牌**。它曾内嵌于 `.git/config` 的 origin URL 并进入工具输出。
-      我已剥离 URL 并设 `credential.helper manager`，但**令牌本身仍有效**。
-- [ ] 事件 A 的审批：需 **2 名非作者人类审批人**。当前无法闭合 → 阶段 1/2 阻塞。
+- [ ] **【未解决】吊销并轮换 GitHub 个人访问令牌。**
+      它曾内嵌于 `.git/config` 的 origin URL，并在审核员执行 `git remote -v` 时被打印进工具输出 → **应视为已泄露**。
+      我已做的（仅本地清除，不能替代吊销）：
+        - `git remote set-url` 剥离 URL 中的令牌；`credential.helper = manager`
+        - 复核：origin 干净、被跟踪文件 `git grep` 0 命中、`.git/config` 干净
+      **用户必须到 GitHub → Settings → Developer settings → Personal access tokens 吊销该令牌。**
+      **吊销前不得推送任何提交**（`main` 领先 `origin/main` 多个未推送提交）。
+- [ ] 事件 A 的审批：需 **2 名非作者人类审批人**。用户本人是合规的第 1 审批人（人类、非作者），只差 1 名。
 
 ## 当前门禁状态（机器输出，非声明）
 

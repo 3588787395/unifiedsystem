@@ -37,7 +37,7 @@ SEALED: dict[str, str] = {
     "terminal": "terminal",
 }
 
-# 需要审批的组：七组**全部**（R1，审核 VERDICT-04 §1.5）。
+# 需要审批的组：七组**全部**（R1，审核 VERDICT-04 §1.5）。seal() 直接读它 —— 唯一事实源。
 # 此前只有 core/ —— 改引擎、阵法、元统一体后不带审批单 seal 照样 EXIT=0，
 # 正是上轮出事的同一入口。
 # 依据：v23.0 §5.1 阵法/色身/生活环境「手写常数核心，改动需 ≥2 人审批」；
@@ -176,6 +176,11 @@ def diff_against_lock(current: dict[str, dict[str, str]] | None = None) -> dict[
     return changed
 
 
+def _is_sha256(value: Any) -> bool:
+    """64 位小写十六进制。"""
+    return isinstance(value, str) and len(value) == 64 and all(c in "0123456789abcdef" for c in value)
+
+
 def decision_files(decision: dict[str, Any]) -> set[str]:
     """审批单授权改动的文件集合（路径基准：相对 v2/，与 scan() 一致）。"""
     return {str(p).removeprefix("v2/") for p in (decision.get("changed_files") or [])}
@@ -212,13 +217,15 @@ def verify() -> tuple[int, list[str]]:
 def seal(decision_id: str | None) -> int:
     changed = diff_against_lock()
     changed.pop("__nolock__", None)
-    touched = {rel.split(" (")[0] for files in changed.values() for rel in files}
+    # 只看 FROZEN 内的组 —— FROZEN 是“哪些组需要审批”的唯一事实源，不在这里另写条件
+    guarded = {g: f for g, f in changed.items() if g in FROZEN}
+    touched = {rel.split(" (")[0] for files in guarded.values() for rel in files}
     current: dict[str, dict[str, str]] = {}
 
     if touched and not decision_id:
-        # R1：七组全部需要审批，不只是 core/
+        # R1：FROZEN 覆盖全部七组
         print("拒绝上锁：结界文件发生改动，必须附审批单")
-        for group, files in changed.items():
+        for group, files in guarded.items():
             for rel in files:
                 print(f"  - {group}/{rel}")
         print("用法: python v2/tools/lock.py seal --decision <审批单ID>")
@@ -238,9 +245,17 @@ def seal(decision_id: str | None) -> int:
         # 审批单声明的目标哈希必须等于**本次要写进锁的哈希**（取自 scan 结果，而非另读磁盘）。
         current = scan()
         for rel in sorted(touched):
-            expected = (decision.get("sha256_after") or {}).get(rel) or (decision.get("sha256_after") or {}).get("v2/" + rel)
+            declared = decision.get("sha256_after") or {}
+            expected = declared.get(rel)
             if expected is None:
-                continue  # 审批单未声明该文件的目标哈希，由范围检查负责
+                expected = declared.get("v2/" + rel)
+            # R8（审核 VERDICT-05 §1.9）：每个被改文件都必须声明目标哈希。
+            # 留空即跳过 = 范围检查只管“哪个文件”、不管“改成什么” ——
+            # 审批人签署的应当是内容，不只是文件名。
+            if not _is_sha256(expected):
+                print(f"拒绝上锁：审批单 {decision_id} 未声明 {rel} 的有效目标哈希（须为 64 位十六进制）")
+                return 1
+            assert expected is not None
             actual = next((current[g][rel] for g in current if rel in current[g]), None)
             if actual != expected:
                 print(f"拒绝上锁：{rel} 当前哈希与审批单不符（批准后又被改动）")

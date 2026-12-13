@@ -92,6 +92,57 @@ def test_r1_frozen_covers_all_seven_groups():
     assert set(lock.FROZEN) == set(lock.SEALED) and len(lock.FROZEN) == 7
 
 
+def test_r1_seal_reads_frozen_as_single_source_of_truth(sandbox, monkeypatch):
+    """FROZEN 是唯一事实源：把 engine 移出 FROZEN，engine 的改动就不再被拦。"""
+    monkeypatch.setattr(lock, "FROZEN", frozenset(set(lock.SEALED) - {"engine"}))
+    data = json.loads(json.dumps(_real_scan()))
+    data["engine"]["engine/engine.py"] = "0" * 64
+    monkeypatch.setattr(lock, "scan", lambda: data)
+    assert lock.seal(None) == 0, "seal 未读 FROZEN —— 常量成了摆设"
+
+
+# ================================================================ R8（VERDICT-05 §1.9）
+def _tamper_core_hash_to(monkeypatch, value: str) -> None:
+    data = json.loads(json.dumps(_real_scan()))
+    data["core"]["core/hash.py"] = value
+    monkeypatch.setattr(lock, "scan", lambda: data)
+
+
+def test_r8_empty_sha256_after_is_rejected(sandbox, monkeypatch):
+    """R8 验收：审批单 sha256_after={} 且 protocol.py 被改成任意内容 → seal 拒绝。
+
+    此前 `if expected is None: continue` 让留空等于跳过保护：
+    范围检查只管“哪个文件”，不管“改成什么”。
+    """
+    _write_decision("X", sha256_after={})
+    _tamper_core_hash_to(monkeypatch, "f" * 64)
+    assert lock.seal("X") == 1
+
+
+def test_r8_malformed_hash_is_rejected(sandbox, monkeypatch):
+    for bad in ("0" * 63, "z" * 64, "ABCDEF" + "0" * 58, 12345, None, ""):
+        _write_decision("X", sha256_after={"v2/core/hash.py": bad})
+        _tamper_core_hash_to(monkeypatch, "f" * 64)
+        assert lock.seal("X") == 1, f"非法哈希 {bad!r} 未被拒绝"
+
+
+def test_r8_chinese_placeholder_is_rejected(sandbox, monkeypatch):
+    """事件 A 审批单的真实形态：sha256_before 是中文说明串而非哈希。"""
+    _write_decision("X", sha256_after={"v2/core/hash.py": "（基线提交之前无版本记录）"})
+    _tamper_core_hash_to(monkeypatch, "f" * 64)
+    assert lock.seal("X") == 1
+
+
+def test_r8_missing_entry_for_one_of_several_files_is_rejected(sandbox, monkeypatch):
+    """改两个文件，审批单只声明其中一个的目标哈希 → 拒绝。"""
+    real = hashlib.sha256((V2 / "core" / "hash.py").read_bytes()).hexdigest()
+    _write_decision("X", changed_files=["v2/core/hash.py", "v2/engine/engine.py"], sha256_after={"v2/core/hash.py": real})
+    data = json.loads(json.dumps(_real_scan()))
+    data["engine"]["engine/engine.py"] = "f" * 64
+    monkeypatch.setattr(lock, "scan", lambda: data)
+    assert lock.seal("X") == 1
+
+
 # ================================================================ R2
 def test_r2_verify_rejects_one_person_approval_even_when_no_pending(sandbox):
     """R2 验收：approvers 只有 1 人 + status=approved + PENDING 为空 → verify 返回 1。"""
