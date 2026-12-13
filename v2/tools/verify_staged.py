@@ -89,17 +89,21 @@ def check_seal_approval(touched: dict[str, list[str]], approval: str | None) -> 
     problems = lock._decision_problems(decision)
     if problems:
         raise Reject(f"审批单 {approval!r} 无效: {problems}")
-    # R5（审核 VERDICT-04 §1.11）：审批单必须覆盖全部被改文件 —— “改了什么”是审批的对象。
-    # 一张只批 protocol.py 的单，不得用来提交对引擎、阵法、终端的改动。
+    # 范围 + 内容哈希：与 lock.seal() 共用同一条规则（lock.check_decision_covers）。
+    # 此前这里另写了一份、只查范围不查内容哈希：审批单批“改这个文件”后可提交任意内容。
+    # 哈希取**暂存区**的 blob —— 这才是即将被固化进历史的内容，不是工作区磁盘。
     prefix = ROOT.name + "/"
-    allowed = {str(p).removeprefix(prefix) for p in (decision.get("changed_files") or [])}
-    staged = {r.removeprefix(prefix) for files in touched.values() for r in files}
-    unauthorized = sorted(staged - allowed)
-    if unauthorized:
-        raise Reject(
-            f"审批单 {approval!r} 未授权以下文件的改动：\n  " + "\n  ".join(unauthorized)
-            + "\n依据 v23.0 §5.3：每次结界代码改动须记录“改了什么”，审批范围必须覆盖它。"
-        )
+    touched_rel = {r.removeprefix(prefix) for files in touched.values() for r in files}
+
+    def staged_hash(rel: str) -> str | None:
+        try:
+            return hashlib.sha256(staged_blob(prefix + rel)).hexdigest()
+        except Reject:
+            return None
+
+    cover_problems = lock.check_decision_covers(decision, touched_rel, staged_hash)
+    if cover_problems:
+        raise Reject(f"审批单 {approval!r} 不满足：\n  " + "\n  ".join(cover_problems))
     return f"（依据审批单 {approval}）"
 
 

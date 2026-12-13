@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 from pathlib import Path
 
 import pytest
@@ -264,25 +265,109 @@ def test_seal_refuses_file_outside_decision_scope(sandbox, monkeypatch):
 
 # ================================================================ R5（钩子）
 def test_r5_hook_rejects_files_outside_decision_scope(sandbox):
-    """R5 验收：用只批 protocol.py 的单，暂存 engine/engine.py → 拒绝。"""
+    """R5 验收：用只批 protocol.py 的单，暂存 engine/engine.py → 拒绝（范围不符先于哈希）。"""
     _write_decision("X", changed_files=["v2/core/protocol.py"])
     with pytest.raises(verify_staged.Reject) as exc:
         verify_staged.check_seal_approval({"engine": ["v2/engine/engine.py"]}, "X")
     assert "未授权" in str(exc.value)
 
 
-def test_r5_hook_accepts_files_within_scope(sandbox):
-    _write_decision("X", changed_files=["v2/engine/engine.py", "v2/core/protocol.py"])
-    note = verify_staged.check_seal_approval(
-        {"engine": ["v2/engine/engine.py"], "core": ["v2/core/protocol.py"]}, "X"
+def test_r5_hook_rejects_missing_hash_even_in_scope(sandbox):
+    """范围内但未声明内容哈希 → 拒绝。旧用例期望放行，那正是被堵上的洞。"""
+    _write_decision("X", changed_files=["v2/engine/engine.py"], sha256_after={})
+    with pytest.raises(verify_staged.Reject) as exc:
+        verify_staged.check_seal_approval({"engine": ["v2/engine/engine.py"]}, "X")
+    assert "目标哈希" in str(exc.value)
+
+
+def test_r5_hook_rejects_hash_mismatch(sandbox):
+    """范围内、声明了哈希，但暂存内容与声明不符 → 拒绝（批准后又被改）。"""
+    _write_decision(
+        "X",
+        changed_files=["v2/engine/engine.py"],
+        sha256_after={"v2/engine/engine.py": "0" * 64},
     )
-    assert "依据审批单 X" in note
+    with pytest.raises(verify_staged.Reject) as exc:
+        verify_staged.check_seal_approval({"engine": ["v2/engine/engine.py"]}, "X")
+    assert "不符" in str(exc.value) or "目标哈希" in str(exc.value)
 
 
-def test_r5_hook_normalises_path_prefix(sandbox):
-    """审批单写相对 v2/ 的路径，钩子拿到相对仓库根的暂存名，必须能对上。"""
-    _write_decision("X", changed_files=["engine/engine.py"])
-    assert "依据审批单" in verify_staged.check_seal_approval({"engine": ["v2/engine/engine.py"]}, "X")
+# ---------------------------------------------------------------- 钩子正向路径（真实 git）
+@pytest.fixture()
+def git_repo(tmp_path, monkeypatch):
+    """一个最小 git 仓库：含 v2/tools 与一个受锁保护的假结界文件，索引里真的有 blob。"""
+    import subprocess
+
+    repo = tmp_path / "repo"
+    (repo / "v2" / "tools").mkdir(parents=True)
+    (repo / "v2" / "core").mkdir(parents=True)
+    subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+    subprocess.run(["git", "config", "user.name", "t"], cwd=repo, check=True)
+    subprocess.run(["git", "config", "user.email", "t@t"], cwd=repo, check=True)
+    # 把真实的 verify_staged.py / lock.py 复制进去，让钩子在仓库内可定位
+    for name in ("verify_staged.py", "lock.py"):
+        shutil.copy(V2 / "tools" / name, repo / "v2" / "tools" / name)
+    (repo / "v2" / "core" / "x.py").write_text("VALUE = 1\n", encoding="utf-8")
+    subprocess.run(["git", "add", "."], cwd=repo, check=True)
+    subprocess.run(["git", "commit", "-q", "-m", "init"], cwd=repo, check=True)
+
+    monkeypatch.setattr(verify_staged, "ROOT", repo / "v2")
+    monkeypatch.setattr(verify_staged, "REPO", repo)
+    monkeypatch.setattr(lock, "ROOT", repo / "v2")
+    monkeypatch.setattr(lock, "LOCK", repo / "v2" / "locks" / "seal.lock.json")
+    monkeypatch.setattr(lock, "PENDING", repo / "v2" / "locks" / "P.json")
+    monkeypatch.setattr(lock, "DECISIONS", repo / "v2" / "locks" / "decisions")
+    monkeypatch.setattr(lock, "SEALED", {"core": "core"})
+    monkeypatch.setattr(lock, "FROZEN", frozenset({"core"}))
+    (repo / "v2" / "locks" / "decisions").mkdir(parents=True)
+    yield repo
+
+
+def _stage(repo, rel, content):
+    import subprocess
+
+    (repo / rel).write_text(content, encoding="utf-8")
+    subprocess.run(["git", "add", rel], cwd=repo, check=True)
+    return hashlib.sha256(content.encode("utf-8")).hexdigest()
+
+
+def test_hook_legitimate_path_commits_successfully(git_repo):
+    """**钩子的合法路径必须真的走通**：合规单 + 暂存内容与声明哈希一致 → 通过。
+
+    此前整套审批机制在钩子路径上从未成功走通过一次，也从未被拒绝过错误内容 ——
+    两条路都没被测过。
+    """
+    new_content = "VALUE = 2\n"
+    target = hashlib.sha256(new_content.encode("utf-8")).hexdigest()
+    _write_decision("OK", changed_files=["v2/core/x.py"], sha256_after={"v2/core/x.py": target})
+    staged_hash = _stage(git_repo, "v2/core/x.py", new_content)
+    assert staged_hash == target
+    touched = verify_staged.staged_sealed()
+    assert touched == {"core": ["v2/core/x.py"]}, touched
+    assert "依据审批单 OK" in verify_staged.check_seal_approval(touched, "OK")
+
+
+def test_hook_rejects_tampered_content_with_valid_looking_decision(git_repo):
+    """审批单声明的是 VALUE = 2，实际暂存的是 VALUE = 3 → 拒绝。"""
+    approved = "VALUE = 2\n"
+    _write_decision(
+        "OK",
+        changed_files=["v2/core/x.py"],
+        sha256_after={"v2/core/x.py": hashlib.sha256(approved.encode("utf-8")).hexdigest()},
+    )
+    _stage(git_repo, "v2/core/x.py", "VALUE = 3\n")
+    with pytest.raises(verify_staged.Reject) as exc:
+        verify_staged.check_seal_approval(verify_staged.staged_sealed(), "OK")
+    assert "不符" in str(exc.value)
+
+
+def test_hook_rejects_empty_hash_with_real_staged_blob(git_repo):
+    """VERDICT-05 §1.9 端到端等价：sha256_after={} + 文件被改成任意内容 → 拒绝。"""
+    _write_decision("OK", changed_files=["v2/core/x.py"], sha256_after={})
+    _stage(git_repo, "v2/core/x.py", "VALUE = 999\n")
+    with pytest.raises(verify_staged.Reject) as exc:
+        verify_staged.check_seal_approval(verify_staged.staged_sealed(), "OK")
+    assert "目标哈希" in str(exc.value)
 
 
 # ================================================================ R6-6

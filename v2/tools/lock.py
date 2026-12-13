@@ -20,7 +20,7 @@ import hashlib
 import json
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 ROOT = Path(__file__).resolve().parent.parent
 LOCK = ROOT / "locks" / "seal.lock.json"
@@ -186,6 +186,42 @@ def decision_files(decision: dict[str, Any]) -> set[str]:
     return {str(p).removeprefix("v2/") for p in (decision.get("changed_files") or [])}
 
 
+def _declared_hash(decision: dict[str, Any], rel: str) -> Any:
+    declared = decision.get("sha256_after") or {}
+    if not isinstance(declared, dict):
+        return None
+    return declared.get(rel, declared.get("v2/" + rel))
+
+
+def check_decision_covers(
+    decision: dict[str, Any],
+    touched: set[str],
+    hash_of: Callable[[str], str | None],
+) -> list[str]:
+    """一条规则、两条路径共用：审批单必须**覆盖范围**且**声明内容哈希**。
+
+    `touched` 里的路径相对 v2/（与 scan() 一致）；`hash_of(rel)` 给出该文件
+    **即将被固化**的内容哈希（seal 路径取 scan 结果，钩子路径取暂存区 blob）。
+
+    返回问题列表（空 = 通过）。此前这套校验只写在 seal() 里，钩子另写了一份
+    且漏掉内容哈希 —— 于是 R4/R8 在单元测试里全绿，端到端却一律放行。
+    """
+    problems: list[str] = []
+    unauthorized = sorted(touched - decision_files(decision))
+    if unauthorized:
+        problems.append("审批单未授权以下文件: " + ", ".join(unauthorized))
+        return problems
+    for rel in sorted(touched):
+        expected = _declared_hash(decision, rel)
+        if not _is_sha256(expected):
+            problems.append(f"{rel}: 审批单未声明有效目标哈希（须为 64 位十六进制）")
+            continue
+        actual = hash_of(rel)
+        if actual != expected:
+            problems.append(f"{rel}: 内容哈希与审批单不符（批准后又被改动）")
+    return problems
+
+
 def verify() -> tuple[int, list[str]]:
     """退出码：0 = 锁一致、审批单全部有效、无待审批；1 = 锁不一致或审批单无效；2 = 有待审批项。
 
@@ -234,34 +270,19 @@ def seal(decision_id: str | None) -> int:
     if decision_id:
         decision = approved_decision(decision_id)  # 状态 + 2 人 + 互异 + 非作者；失败即 SystemExit
         assert decision is not None
-        # R5 同源规则：审批单授权范围必须覆盖全部被改文件（“改了什么”是审批的对象）
-        allowed = decision_files(decision)
-        unauthorized = sorted(touched - allowed)
-        if unauthorized:
-            print(f"拒绝上锁：审批单 {decision_id} 未授权以下文件的改动：")
-            for rel in unauthorized:
-                print(f"  - {rel}")
-            return 1
-        # 审批单声明的目标哈希必须等于**本次要写进锁的哈希**（取自 scan 结果，而非另读磁盘）。
+        # 范围 + 内容哈希：与钩子共用同一条规则（check_decision_covers）。
+        # 此前 seal 里一份、钩子里另一份且漏了内容哈希 —— 单测全绿、端到端放行。
         current = scan()
-        for rel in sorted(touched):
-            declared = decision.get("sha256_after") or {}
-            expected = declared.get(rel)
-            if expected is None:
-                expected = declared.get("v2/" + rel)
-            # R8（审核 VERDICT-05 §1.9）：每个被改文件都必须声明目标哈希。
-            # 留空即跳过 = 范围检查只管“哪个文件”、不管“改成什么” ——
-            # 审批人签署的应当是内容，不只是文件名。
-            if not _is_sha256(expected):
-                print(f"拒绝上锁：审批单 {decision_id} 未声明 {rel} 的有效目标哈希（须为 64 位十六进制）")
-                return 1
-            assert expected is not None
-            actual = next((current[g][rel] for g in current if rel in current[g]), None)
-            if actual != expected:
-                print(f"拒绝上锁：{rel} 当前哈希与审批单不符（批准后又被改动）")
-                print(f"  审批单: {expected}")
-                print(f"  实  际: {actual}")
-                return 1
+
+        def hash_of(rel: str) -> str | None:
+            return next((current[g].get(rel) for g in current if rel in current[g]), None)
+
+        problems = check_decision_covers(decision, touched, hash_of)
+        if problems:
+            print(f"拒绝上锁：审批单 {decision_id} 不满足：")
+            for item in problems:
+                print(f"  - {item}")
+            return 1
     current = current or scan()  # 无改动且无审批单：按现状刷新锁
     LOCK.parent.mkdir(parents=True, exist_ok=True)
     LOCK.write_text(json.dumps(current, indent=2, ensure_ascii=False), encoding="utf-8")
