@@ -37,8 +37,12 @@ SEALED: dict[str, str] = {
     "terminal": "terminal",
 }
 
-# 冻结组：改动必须附带已批准的决策单（R-lock-1）
-FROZEN: frozenset[str] = frozenset({"core"})
+# 需要审批的组：七组**全部**（R1，审核 VERDICT-04 §1.5）。
+# 此前只有 core/ —— 改引擎、阵法、元统一体后不带审批单 seal 照样 EXIT=0，
+# 正是上轮出事的同一入口。
+# 依据：v23.0 §5.1 阵法/色身/生活环境「手写常数核心，改动需 ≥2 人审批」；
+#       v14.0 §2.6 引擎高风险、元统一体中风险，均需人审。
+FROZEN: frozenset[str] = frozenset(SEALED)
 
 REQUIRED_DECISION_FIELDS: tuple[str, ...] = (
     "id",
@@ -138,6 +142,12 @@ def register_pending(item: dict[str, Any]) -> None:
 
 
 def resolve_pending(decision_id: str) -> int:
+    """解除待审批项。R3：必须先有**已批准**的审批单（复用同一套校验），否则拒绝。
+
+    没有这条校验时，任何人都能用 `pending --resolve` 清空清单，
+    再让被篡改的状态拿到 EXIT=0（审核 VERDICT-04 §1.6）。
+    """
+    approved_decision(decision_id)  # 未批准/无效/不存在 → SystemExit
     items = _load_pending()
     kept = [i for i in items if i.get("decision") != decision_id]
     _save_pending(kept)
@@ -166,11 +176,30 @@ def diff_against_lock(current: dict[str, dict[str, str]] | None = None) -> dict[
     return changed
 
 
+def decision_files(decision: dict[str, Any]) -> set[str]:
+    """审批单授权改动的文件集合（路径基准：相对 v2/，与 scan() 一致）。"""
+    return {str(p).removeprefix("v2/") for p in (decision.get("changed_files") or [])}
+
+
 def verify() -> tuple[int, list[str]]:
+    """退出码：0 = 锁一致、审批单全部有效、无待审批；1 = 锁不一致或审批单无效；2 = 有待审批项。
+
+    R2：CI 实际跑的是这条路径，所以审批单规则（2 人 / 互异 / 非作者）
+    必须在这里执行——只放在 `seal --decision` 里等于没执行。
+    """
     problems: list[str] = []
     for group, files in diff_against_lock().items():
         for rel in files:
             problems.append(f"{group}/{rel}")
+    if problems:
+        return 1, problems
+    for decision in _decisions():
+        if decision.get("status") == "approved":
+            issues = _decision_problems(decision)
+            if issues:
+                problems.append(f"审批单 {decision.get('id')} 无效: {issues}")
+        if decision.get("status") not in ("approved", "pending", "rejected"):
+            problems.append(f"审批单 {decision.get('id')} 状态非法: {decision.get('status')!r}")
     if problems:
         return 1, problems
     pending = _load_pending()
@@ -183,25 +212,44 @@ def verify() -> tuple[int, list[str]]:
 def seal(decision_id: str | None) -> int:
     changed = diff_against_lock()
     changed.pop("__nolock__", None)
-    frozen_touched = {g: f for g, f in changed.items() if g in FROZEN}
-    if frozen_touched and not decision_id:
-        print("拒绝上锁：冻结组发生改动，必须附审批单")
-        for group, files in frozen_touched.items():
+    touched = {rel.split(" (")[0] for files in changed.values() for rel in files}
+    current: dict[str, dict[str, str]] = {}
+
+    if touched and not decision_id:
+        # R1：七组全部需要审批，不只是 core/
+        print("拒绝上锁：结界文件发生改动，必须附审批单")
+        for group, files in changed.items():
             for rel in files:
-                print(f"  - {rel}")
+                print(f"  - {group}/{rel}")
         print("用法: python v2/tools/lock.py seal --decision <审批单ID>")
         return 1
+
     if decision_id:
-        decision = approved_decision(decision_id)
+        decision = approved_decision(decision_id)  # 状态 + 2 人 + 互异 + 非作者；失败即 SystemExit
         assert decision is not None
-        # 审批单声明的目标哈希必须与磁盘一致（防止批准后又被改）
-        for rel, expected in (decision.get("sha256_after") or {}).items():
-            disk = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
-            if disk != expected:
+        # R5 同源规则：审批单授权范围必须覆盖全部被改文件（“改了什么”是审批的对象）
+        allowed = decision_files(decision)
+        unauthorized = sorted(touched - allowed)
+        if unauthorized:
+            print(f"拒绝上锁：审批单 {decision_id} 未授权以下文件的改动：")
+            for rel in unauthorized:
+                print(f"  - {rel}")
+            return 1
+        # 审批单声明的目标哈希必须等于**本次要写进锁的哈希**（取自 scan 结果，而非另读磁盘）。
+        current = scan()
+        for rel in sorted(touched):
+            expected = (decision.get("sha256_after") or {}).get(rel) or (decision.get("sha256_after") or {}).get("v2/" + rel)
+            if expected is None:
+                continue  # 审批单未声明该文件的目标哈希，由范围检查负责
+            actual = next((current[g][rel] for g in current if rel in current[g]), None)
+            if actual != expected:
                 print(f"拒绝上锁：{rel} 当前哈希与审批单不符（批准后又被改动）")
+                print(f"  审批单: {expected}")
+                print(f"  实  际: {actual}")
                 return 1
+    current = current or scan()  # 无改动且无审批单：按现状刷新锁
     LOCK.parent.mkdir(parents=True, exist_ok=True)
-    LOCK.write_text(json.dumps(scan(), indent=2, ensure_ascii=False), encoding="utf-8")
+    LOCK.write_text(json.dumps(current, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"已上锁: {LOCK}" + (f"（依据审批单 {decision_id}）" if decision_id else ""))
     return 0
 

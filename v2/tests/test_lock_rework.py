@@ -1,0 +1,250 @@
+"""R1–R6 返工验收。对应审核 VERDICT-04 §四返工清单，每条一组用例。
+
+与 test_governance.py 的区别：那边是原则性回归，这边是对 VERDICT-04 逐条缺陷的
+**可复现验收**，并且**必须包含走通合法审批路径的用例**（R6-4）——
+审核指出此前 16 条治理测试里零条正向用例，整套审批机制从未成功走通过一次。
+
+全部在 tmp_path 隔离环境里运行，不读写仓库真实的锁与审批单。
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+from v2.tools import lock, verify_staged
+
+V2 = Path(__file__).resolve().parents[1]
+
+
+# ---------------------------------------------------------------- 隔离夹具
+@pytest.fixture()
+def sandbox(tmp_path, monkeypatch):
+    """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。"""
+    monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+    monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+    monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+    lock.DECISIONS.mkdir()
+    lock.LOCK.write_text(json.dumps(lock.scan(), indent=2), encoding="utf-8")
+    return tmp_path
+
+
+def _real_scan() -> dict:
+    return json.loads(lock.LOCK.read_text(encoding="utf-8"))  # 夹具里等于 scan()
+
+
+def _write_decision(decision_id: str, **overrides) -> dict:
+    decision = {f: None for f in lock.REQUIRED_DECISION_FIELDS}
+    decision.update(
+        {
+            "id": decision_id,
+            "title": "测试用审批单",
+            "author": "lead",
+            "status": "approved",
+            "changed_files": ["v2/core/hash.py"],
+            "sha256_before": {},
+            "sha256_after": {"v2/core/hash.py": hashlib.sha256((V2 / "core" / "hash.py").read_bytes()).hexdigest()},
+            "evidence": "test",
+            "document_basis": "test",
+            "rollback": "test",
+            "approvers": ["alice", "bob"],
+        }
+    )
+    decision.update(overrides)
+    (lock.DECISIONS / f"DECISION-{decision_id}.json").write_text(json.dumps(decision, ensure_ascii=False, indent=2), encoding="utf-8")
+    return decision
+
+
+def _tamper(group: str, rel: str, monkeypatch) -> None:
+    """让 scan() 报告某个文件被改（不动真实文件）。可叠加多次。"""
+    if not hasattr(monkeypatch, "_tampered"):
+        base = json.loads(json.dumps(_real_scan()))
+    else:
+        base = getattr(monkeypatch, "_tampered")
+    base[group][rel] = "0" * 64
+    setattr(monkeypatch, "_tampered", base)
+    monkeypatch.setattr(lock, "scan", lambda: base)
+
+
+def _tampers(monkeypatch) -> dict:
+    """七组各改一个文件后的 scan() 结果。"""
+    data = json.loads(json.dumps(_real_scan()))
+    for group, files in data.items():
+        first = sorted(files)[0]
+        files[first] = "0" * 64
+    return data
+
+
+# ================================================================ R1
+@pytest.mark.parametrize("group", sorted(lock.SEALED))
+def test_r1_every_group_requires_approval_to_seal(group, sandbox, monkeypatch):
+    """R1 验收：改 engine/core/meta/seal/terminal/stub 任一后，无 --decision 的 seal → 返回 1。"""
+    rel = sorted(_real_scan()[group])[0]
+    _tamper(group, rel, monkeypatch)
+    assert lock.seal(None) == 1, f"{group} 改动后无审批单仍可 seal"
+    # 锁文件不得被改写
+    assert json.loads(lock.LOCK.read_text(encoding="utf-8")) == _real_scan()
+
+
+def test_r1_frozen_covers_all_seven_groups():
+    assert set(lock.FROZEN) == set(lock.SEALED) and len(lock.FROZEN) == 7
+
+
+# ================================================================ R2
+def test_r2_verify_rejects_one_person_approval_even_when_no_pending(sandbox):
+    """R2 验收：approvers 只有 1 人 + status=approved + PENDING 为空 → verify 返回 1。"""
+    _write_decision("X", approvers=["user"])
+    assert lock._load_pending() == []
+    code, problems = lock.verify()
+    assert code == 1, problems
+    assert any("审批人须恰好 2 人" in p for p in problems)
+
+
+def test_r2_verify_rejects_self_approval(sandbox):
+    _write_decision("X", approvers=["lead", "bob"])
+    code, problems = lock.verify()
+    assert code == 1 and any("不得审批自己的变更" in p for p in problems)
+
+
+def test_r2_verify_rejects_same_person_twice(sandbox):
+    _write_decision("X", approvers=["alice", "alice"])
+    assert lock.verify()[0] == 1
+
+
+def test_r2_verify_accepts_valid_approval(sandbox):
+    _write_decision("X")
+    assert lock.verify() == (0, [])
+
+
+def test_r2_verify_ignores_pending_decision_rules(sandbox):
+    """pending 单不受“2 人”约束（尚未批准，不该因此判锁坏），但会让退出码为 2。"""
+    _write_decision("X", status="pending", approvers=[])
+    code, _ = lock.verify()
+    assert code == 0  # 无待审批登记 → 0；规则只对 approved 生效
+
+
+# ================================================================ R3
+def test_r3_resolve_refuses_when_decision_is_pending(sandbox):
+    """R3 验收：审批单 pending 时 pending --resolve → 拒绝，且清单不变。"""
+    lock.register_pending({"id": "X", "decision": "X", "title": "t"})
+    _write_decision("X", status="pending", approvers=[])
+    with pytest.raises(SystemExit):
+        lock.resolve_pending("X")
+    assert [i["id"] for i in lock._load_pending()] == ["X"]
+
+
+def test_r3_resolve_refuses_unknown_decision(sandbox):
+    lock.register_pending({"id": "X", "decision": "X", "title": "t"})
+    with pytest.raises(SystemExit):
+        lock.resolve_pending("X")
+    assert len(lock._load_pending()) == 1
+
+
+def test_r3_resolve_refuses_invalid_approved_decision(sandbox):
+    """即使 status=approved，人数不足也不允许解除。"""
+    lock.register_pending({"id": "X", "decision": "X", "title": "t"})
+    _write_decision("X", approvers=["only-one"])
+    with pytest.raises(SystemExit):
+        lock.resolve_pending("X")
+    assert len(lock._load_pending()) == 1
+
+
+def test_r3_tamper_then_resolve_cannot_reach_green(sandbox, monkeypatch):
+    """审核 §1.6 的攻击：篡改引擎+阵法 → seal → resolve 清空 → 期望全绿。必须失败在 resolve。"""
+    _tamper("engine", "engine/engine.py", monkeypatch)
+    _tamper("formation", "seal/formation.py", monkeypatch)
+    lock.register_pending({"id": "A", "decision": "A", "title": "t"})
+    # 无审批单 seal 被拒
+    assert lock.seal(None) == 1
+    # 伪造一张 pending 审批单也解除不了
+    _write_decision("A", status="pending", approvers=[])
+    with pytest.raises(SystemExit):
+        lock.resolve_pending("A")
+    # 篡改仍然在：锁不一致优先于待审批 → 1（比 2 更严格）。攻击者拿不到 0。
+    assert lock.verify()[0] == 1
+    # 即使把待审批清掉（直接写文件绕过 CLI），锁不一致仍是 1 —— CI 不会报绿
+    lock._save_pending([])
+    assert lock.verify()[0] == 1
+
+
+# ================================================================ R4 + R6-4（正向）
+def test_r4_r6_4_legitimate_approval_path_succeeds(sandbox, monkeypatch):
+    """**合法路径必须走通**：2 人、互异、非作者、范围与哈希都对 → seal --decision → 0。
+
+    此前该路径在 lock.py 里因 v2/v2/ 路径拼接而 FileNotFoundError（R4）。
+    """
+    real_hash = hashlib.sha256((V2 / "core" / "hash.py").read_bytes()).hexdigest()
+    _write_decision("OK", changed_files=["v2/core/hash.py"], sha256_after={"v2/core/hash.py": real_hash})
+    # 构造“core/hash.py 被改、其新哈希恰好等于审批单声明值”的 scan 结果
+    data = json.loads(json.dumps(_real_scan()))
+    lock.LOCK.write_text(json.dumps(data, indent=2), encoding="utf-8")  # 先建立旧锁
+    old = dict(data["core"])
+    data["core"]["core/hash.py"] = real_hash + "0"  # 与旧锁不同 → 算“被改”
+    monkeypatch.setattr(lock, "scan", lambda: data)
+    assert lock.seal("OK") == 1, "哈希与审批单不符时必须拒绝（防批准后又被改）"
+    # 让磁盘“内容”的哈希等于审批单声明值：scan 返回 real_hash，旧锁里是别的值
+    data["core"]["core/hash.py"] = real_hash
+    baseline = json.loads(json.dumps(_real_scan()))
+    baseline["core"]["core/hash.py"] = "1" * 64
+    lock.LOCK.write_text(json.dumps(baseline, indent=2), encoding="utf-8")
+    assert lock.seal("OK") == 0, "合法审批路径必须成功"
+    assert json.loads(lock.LOCK.read_text(encoding="utf-8"))["core"]["core/hash.py"] == real_hash
+
+
+def test_r4_decision_path_is_relative_to_v2_not_doubled(sandbox):
+    """审批单写 v2/core/hash.py 或 core/hash.py 都能定位到同一个真实文件。"""
+    d = _write_decision("X")
+    assert lock.decision_files(d) == {"core/hash.py"}
+    d2 = _write_decision("Y", changed_files=["core/hash.py"])
+    assert lock.decision_files(d2) == {"core/hash.py"}
+
+
+def test_seal_refuses_file_outside_decision_scope(sandbox, monkeypatch):
+    """R5 同源：审批单只批 core/hash.py，却要 seal 一个 engine 也被改的状态 → 拒绝。"""
+    _write_decision("X")
+    data = json.loads(json.dumps(_real_scan()))
+    data["engine"]["engine/engine.py"] = "0" * 64
+    data["core"]["core/hash.py"] = hashlib.sha256((V2 / "core" / "hash.py").read_bytes()).hexdigest()
+    monkeypatch.setattr(lock, "scan", lambda: data)
+    assert lock.seal("X") == 1
+
+
+# ================================================================ R5（钩子）
+def test_r5_hook_rejects_files_outside_decision_scope(sandbox):
+    """R5 验收：用只批 protocol.py 的单，暂存 engine/engine.py → 拒绝。"""
+    _write_decision("X", changed_files=["v2/core/protocol.py"])
+    with pytest.raises(verify_staged.Reject) as exc:
+        verify_staged.check_seal_approval({"engine": ["v2/engine/engine.py"]}, "X")
+    assert "未授权" in str(exc.value)
+
+
+def test_r5_hook_accepts_files_within_scope(sandbox):
+    _write_decision("X", changed_files=["v2/engine/engine.py", "v2/core/protocol.py"])
+    note = verify_staged.check_seal_approval(
+        {"engine": ["v2/engine/engine.py"], "core": ["v2/core/protocol.py"]}, "X"
+    )
+    assert "依据审批单 X" in note
+
+
+def test_r5_hook_normalises_path_prefix(sandbox):
+    """审批单写相对 v2/ 的路径，钩子拿到相对仓库根的暂存名，必须能对上。"""
+    _write_decision("X", changed_files=["engine/engine.py"])
+    assert "依据审批单" in verify_staged.check_seal_approval({"engine": ["v2/engine/engine.py"]}, "X")
+
+
+# ================================================================ R6-6
+def test_r6_6_verify_exit_2_whenever_pending_exists(sandbox, monkeypatch):
+    """无条件：只要有待审批项，退出码就是 2（不再依赖仓库当前状态）。"""
+    monkeypatch.setattr(lock, "scan", lambda: _real_scan())  # 锁一致
+    assert lock.verify() == (0, [])
+    lock.register_pending({"id": "P", "decision": "D", "title": "任意待审批"})
+    code, problems = lock.verify()
+    assert code == 2 and any("待审批" in p for p in problems)
+
+
+def test_lock_tamper_takes_precedence_over_pending(sandbox, monkeypatch):
+    _tamper("engine", "engine/engine.py", monkeypatch)
+    lock.register_pending({"id": "P", "decision": "D", "title": "t"})
+    assert lock.verify()[0] == 1

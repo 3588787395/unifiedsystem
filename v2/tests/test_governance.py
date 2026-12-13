@@ -20,37 +20,47 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 # ---------------------------------------------------------------- lock.py
-def test_verify_exit_2_when_pending():
-    """有待审批项时退出码必须是 2，而不是 0（“锁通过”≠“已批准”）。"""
+def test_verify_exit_2_when_pending(tmp_path, monkeypatch):
+    """R6-6：无条件断言。在隔离环境里固定造一个待审批项，退出码必须是 2。
+
+    原版本写成 `if pending: ... else: ...`，依赖仓库当时的状态 ——
+    待审批清空后这条测试就不再验证任何东西（审核 VERDICT-04 §1.14）。
+    """
+    monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+    monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING.json")
+    monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+    lock.LOCK.write_text(json.dumps(lock.scan()), encoding="utf-8")
+    assert lock.verify() == (0, []), "无待审批且锁一致时应为 0"
+    lock.register_pending({"id": "FIXED-PENDING", "decision": "D", "title": "固定构造的待审批项"})
     code, problems = lock.verify()
-    assert code in (0, 2), f"锁不一致: {problems}"
-    pending = lock._load_pending()
-    if pending:
-        assert code == 2
-        assert any("待审批" in p for p in problems)
-    else:
-        assert code == 0
+    assert code == 2
+    assert any("FIXED-PENDING" in p for p in problems)
 
 
 def test_frozen_is_actively_enforced_not_dead_code():
-    """FROZEN 必须被 seal() 真正引用（曾经只是定义、从未使用）。"""
-    import inspect
+    """FROZEN 必须真正生效（曾经只是定义、从未使用）。
 
-    source = inspect.getsource(lock.seal)
-    assert "FROZEN" in source, "seal() 未引用 FROZEN —— 冻结组形同未上锁"
+    不再检查源码里是否出现 "FROZEN" 字样 —— 行为验证比文本匹配可靠：
+    七组全部需要审批，且 seal() 在无审批时确实拒绝（见 test_lock_rework.py R1）。
+    """
+    assert set(lock.FROZEN) == set(lock.SEALED), "FROZEN 未覆盖全部结界组"
+    assert len(lock.FROZEN) == 7
 
 
-def test_seal_refuses_frozen_change_without_approval(tmp_path, monkeypatch):
+@pytest.mark.parametrize("group", sorted(lock.SEALED))
+def test_seal_refuses_any_sealed_change_without_approval(tmp_path, monkeypatch, group):
+    """七组逐个：改动后无审批单 seal 必须拒绝。原版本只测 core/（R1 缺陷的测试镜像）。"""
     monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
     monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING.json")
     baseline = lock.scan()
     lock.LOCK.write_text(json.dumps(baseline), encoding="utf-8")
-    # 伪造“冻结组已被改动”
     tampered = json.loads(json.dumps(baseline))
-    tampered["core"]["core/hash.py"] = "0" * 64
+    rel = sorted(tampered[group])[0]
+    tampered[group][rel] = "0" * 64
     monkeypatch.setattr(lock, "scan", lambda: tampered)
-    assert lock.seal(None) == 1, "冻结组改动无审批单时 seal 必须拒绝"
-    assert not lock.LOCK.read_text(encoding="utf-8").startswith('{"core": {"core/hash.py": "0')
+    assert lock.seal(None) == 1, f"{group}/{rel} 改动后无审批单 seal 仍放行"
+    after = json.loads(lock.LOCK.read_text(encoding="utf-8"))
+    assert after[group][rel] == baseline[group][rel], "被拒绝的 seal 不得改写锁文件"
 
 
 def test_decision_requires_two_distinct_non_author_approvers():
