@@ -1,0 +1,67 @@
+{
+  "schema": "v2.r33.manifest.v1",
+  "head": "f07afcb",
+  "candidate_tag": "stable-candidate-r33",
+  "candidate_commit": "9543048",
+  "candidate_runs": {
+    "CI": 50550717740,
+    "v2-seal": 50550717722
+  },
+  "files": [
+    {
+      "file": "v2/evidence/r33/README.md",
+      "bytes": 2081,
+      "sha256": "2c21496bf9809aa0fbf6bb645e1f9c19bb49bd822ecd833e9cfde4cf97a183c0"
+    },
+    {
+      "file": "v2/evidence/r33/hosted/CI-job-155979012894.log",
+      "bytes": 13720,
+      "sha256": "57ea505075737c05f7a4850d8c9973de1da30ba7e8a19320a90cd1ee8eaea2a1"
+    },
+    {
+      "file": "v2/evidence/r33/hosted/CI-jobs.json",
+      "bytes": 3178,
+      "sha256": "325ff24858e3bb88af03d43f811c62f867efc4abeefe9f99523557fec03e527e"
+    },
+    {
+      "file": "v2/evidence/r33/hosted/CI-run-50550717740-selected-logs.zip",
+      "bytes": 10907,
+      "sha256": "eba9ac850856a224c767f45f2014fc25a4861e5df8cf8a872684091e2353fc6a"
+    },
+    {
+      "file": "v2/evidence/r33/hosted/CI-run.json",
+      "bytes": 13864,
+      "sha256": "ed4b9430a51ffc716595a7ae09a1eddc7d7d32c08913cba8bd72f9a0f87109dd"
+    },
+    {
+      "file": "v2/evidence/r33/hosted/hosted-evidence-meta.json",
+      "bytes": 5065,
+      "sha256": "5bc369ee8525dd6717b07c727b2eaf0b0a42a52a36114e62db1337bb664a6f51"
+    },
+    {
+      "file": "v2/evidence/r33/hosted/v2-seal-job-155979012764.log",
+      "bytes": 58102,
+      "sha256": "a6a070207439173cb35c0e64693c9619fd990f1e125638941c83fc84d14c983d"
+    },
+    {
+      "file": "v2/evidence/r33/hosted/v2-seal-jobs.json",
+      "bytes": 5581,
+      "sha256": "0c73ce95d4b318b5cc5b584278b0bd8ea63ea293b6cfd11fbcfa906a8f88878f"
+    },
+    {
+      "file": "v2/evidence/r33/hosted/v2-seal-run-50550717722-selected-logs.zip",
+      "bytes": 33177,
+      "sha256": "8aa600a161bc873c9181f848b88faf8f835cff47062257d75e463d9085439a26"
+    },
+    {
+      "file": "v2/evidence/r33/hosted/v2-seal-run.json",
+      "bytes": 13874,
+      "sha256": "afb698ff7d4adccc9de39d8bce60381e1e9268441dda5daa264169b993756b61"
+    },
+    {
+      "file": "v2/evidence/r33/independence-check.json",
+      "bytes": 4730,
+      "sha256": "11e8cbe39ae59c245fb2ad92853dada304c6d03cb3b21e6e8d87f823c6649b35"
+    }
+  ]
+}

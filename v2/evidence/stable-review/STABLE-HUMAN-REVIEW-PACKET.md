@@ -68,7 +68,7 @@
 - 提交链：`4945098`（VERDICT-68 审核包）← `a38d3ed`（r32 hosted）← `cd62290`（R32 V10 修复）← `6d72f79`（VERDICT-67）← `b651731`（r31 hosted）← `a9eea2a`（R31）。R33 交接包提交见 git log 与 `MANIFEST.json`。
 - 验收基线：`v2/evidence/r24/base-lock-before-r24.json`；`seal.lock.json` 保持 DECISION-L 后值（sha256 `c0cc178a…ad6542`）；`lock.py verify` 带基线 `LOCK_OK`、PENDING items=0；冻结层自 DECISION-L 后 0 改动。
 - R32 托管原始件：`v2/evidence/r32/hosted/`（CI run 50519821057 / v2-seal run 50519821060，head `cd62290`，原始件哈希见 `hosted-evidence-meta.json`）。
-- **R33 P0-D 托管复跑（已回填）**：head `2b3bf1e`（含 external-ref manifest 修复；首跑 50548932552 因本地 `__pycache__` 误入 manifest 在干净检出失败，已修复并记录）；CI run `50549189626`（job 155974187654，8/8 success）、v2-seal run `50549189615`（job 155974187632，16/16 success；step9 pytest 608 passed、unittest Ran 11）；原始件 9 文件 + meta 落 `v2/evidence/r33/hosted/`，sha/bytes 见 `hosted-evidence-meta.json` 与 `v2/evidence/r33/MANIFEST.json`；无凭据泄露。候选指针见 `CANDIDATE-POINTER.json` / tag `stable-candidate-r33`（范围外任何后续提交使终审失效、需重签）。
+- **R33 P0-D 托管复跑（最终候选已回填）**：候选 tag `stable-candidate-r33` = commit `9543048`；main 推送 CI run `50550717740`（8/8 success）、v2-seal run `50550717722`（16/16 success；step9 pytest 608 passed、unittest Ran 11）；原始件 9 文件 + meta 落 `v2/evidence/r33/hosted/`，sha/bytes 见 `hosted-evidence-meta.json` 与 `v2/evidence/r33/MANIFEST.json`；无凭据泄露。历史：R33 首轮 `f4b587c` 首跑 v2-seal 50548932552 因 external-ref manifest 误含 pycache 失败；修复 `2b3bf1e` 后 run 50549189626/50549189615 成功，已被最终候选 run 取代仅作历史；tag 推送触发 run 50550725381 在 new-tag zero-base 上 fail-closed 属预期。候选指针见 `CANDIDATE-POINTER.json` / tag `stable-candidate-r33`（范围外任何后续提交使终审失效、需重签）。
 - 审核裁决：`v2/evidence/audit/VERDICT-68-r32-strict-final-audit.md` 与 `reviewer-20261219-r32/`（sha 见其 MANIFEST-r32.json）。
 
 ## ⑥ 稳定版人类终审签署区（空白 · 必须由人类填写）
