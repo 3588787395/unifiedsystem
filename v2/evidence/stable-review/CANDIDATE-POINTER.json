@@ -4,8 +4,9 @@
   "resolve_commit": "git rev-parse stable-candidate-r33^{commit}",
   "scope": "R33 handoff/packet docs + hosted archive (non-frozen); any later commit invalidates this stable review target and requires re-sign",
   "seal_lock_sha256": "c0cc178a1c15b62c808304829ed95ebca91e4f02acbdade5c4532961f6ad6542",
-  "manifest_sha256": "4c276882a1ac1b29d5e1e308de4f925fccf5284bdaeef4d96cba1eeff290efdf",
+  "manifest_sha256": "f9ecb3d7f2cdd1c66793ae791cf772ed2e3092e3ad09773a49d4cfc601dea6a5",
   "manifest_file": "v2/evidence/stable-review/MANIFEST.json",
+  "reproduce_expected_sha256": "870e2a173b7b8842c8592082e309c8ec1093964ebe2f57ff0a2ea2dd2358bc43",
   "hosted_archive": "v2/evidence/r33/hosted/hosted-evidence-meta.json",
   "invalidated_by": [
     "any commit not reachable from candidate tag",

@@ -21,6 +21,11 @@ def test_stable_review_packet_is_draft_and_unsigned():
     assert "签名：____________________" in (PKG / "HUMAN-SIGN-OFF-TEMPLATE.md").read_text(encoding="utf-8")
     assert (PKG / "KNOWN-RESIDUALS.md").exists() and (PKG / "REPRODUCE.md").exists()
     assert (PKG / "reproduce.sh").exists() and (PKG / "reproduce-expected.json").exists()
+    exp = json.loads((PKG / "reproduce-expected.json").read_text(encoding="utf-8"))
+    assert exp["status"] == "captured" and exp["expected_invariants"]["pytest_passed"] == 608
+    import hashlib as _h
+    nb = (PKG / "reproduce-baseline-normalized.txt").read_bytes()
+    assert len(nb) == exp["expected_normalized_bytes"] and _h.sha256(nb).hexdigest() == exp["expected_normalized_sha256"]
     for f in ("RISK-REGISTER.md", "EXTERNAL-INPUT-SOP.md", "RECEIPT-TEMPLATE.md",
               "RELEASE-AND-ROLLBACK.md", "EVIDENCE-ARCHIVE.md", "ENVIRONMENT.md"):
         assert (PKG / f).exists(), f
