@@ -1,0 +1,38 @@
+{
+  "round": "R24",
+  "head": "79c1988",
+  "generated_at": 1797680865.9589028,
+  "governance": {
+    "I_decision": "approved: mentor-agent:o_000bLRTX9Lw + independent-auditor:o_000bBfP5VeO",
+    "J_decision": "approved: same two distinct non-author approvers",
+    "lock_seal": "I then J sealed",
+    "pending_items": 0,
+    "baseline_verify": "LOCK_OK exit 0",
+    "intentional_violation_tests": "82 passed (test_lock_rework/test_lock_outside_files/test_governance)"
+  },
+  "p2_c_hosted": {
+    "CI": {
+      "id": 50483202625,
+      "sha": "79c1988",
+      "conclusion": "success"
+    },
+    "v2-seal": {
+      "id": 50483202584,
+      "sha": "79c1988",
+      "conclusion": "success",
+      "all_steps_success": true
+    }
+  },
+  "p2_e": {
+    "tool": "v2/tools/independent_oracle.py",
+    "golden": "v2/evidence/p2-e/golden-vectors.json",
+    "evidence": "v2/evidence/p2-e/independent-oracle.json",
+    "independent_of_v2_imports": true
+  },
+  "ci_fixes": [
+    "install v2 hooks in clean checkout",
+    "discover preinstalled Chrome for UI E2E",
+    "test-first gate uses recorded order when hashes unchanged after checkout",
+    "remove accidental runtime output from git index"
+  ]
+}
