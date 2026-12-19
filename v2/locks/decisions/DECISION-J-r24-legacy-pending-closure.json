@@ -2,7 +2,7 @@
   "id": "J-r24-legacy-pending-closure",
   "title": "R24 遗留待审批项 A/B/C 治理清单闭环（以当前冻结字节为准，测试版）",
   "author": "lead",
-  "status": "pending",
+  "status": "approved",
   "created": "2026-12-19",
   "changed_files": [
     "v2/core/protocol.py",
@@ -101,6 +101,9 @@
     "method": "若拒绝则保持 pending 清单与 lock 现状，不 seal 本单",
     "decision": "未批准则维持待审批"
   },
-  "approvers": [],
-  "approval_note": "等待导师子代理与独立审核子代理分别审阅当前字节并签署；作者 lead 不自批。"
+  "approvers": [
+    "mentor-agent:o_000bLRTX9Lw",
+    "independent-auditor:o_000bBfP5VeO"
+  ],
+  "approval_note": "导师子代理 mentor-agent:o_000bLRTX9Lw 与独立审核子代理 independent-auditor:o_000bBfP5VeO 分别明确同意签署 J 单（互异非作者 lead）；仅解除 A/B/C 历史 pending 通知项，仅测试版治理闭环，不等于稳定版放行。"
 }
