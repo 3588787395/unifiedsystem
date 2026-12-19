@@ -1,0 +1,18 @@
+$ /opt/python3.12/bin/python3 -m unittest discover -s v2/tests -v
+test_bootstrap_probe_runtime_loads_all_without_engine (test_unittest_protocol_bridge.V2PytestProtocolBridge.test_bootstrap_probe_runtime_loads_all_without_engine) ... ok
+test_ci_r1_r7_gate_passes (test_unittest_protocol_bridge.V2PytestProtocolBridge.test_ci_r1_r7_gate_passes) ... ok
+test_loc_budgets_ok (test_unittest_protocol_bridge.V2PytestProtocolBridge.test_loc_budgets_ok) ... ok
+test_pytest_collects_full_v2_suite (test_unittest_protocol_bridge.V2PytestProtocolBridge.test_pytest_collects_full_v2_suite) ... ok
+test_r21_static_suite_is_classified_under_l4 (test_unittest_protocol_bridge.V2PytestProtocolBridge.test_r21_static_suite_is_classified_under_l4) ... ok
+test_stage3_every_template_downstream_or_sink_effect (test_unittest_protocol_bridge.V2PytestProtocolBridge.test_stage3_every_template_downstream_or_sink_effect) ... ok
+test_stage3_stage4_evidence_ok (test_unittest_protocol_bridge.V2PytestProtocolBridge.test_stage3_stage4_evidence_ok) ... ok
+test_stage4_four_entries_and_ci_workflow_steps (test_unittest_protocol_bridge.V2PytestProtocolBridge.test_stage4_four_entries_and_ci_workflow_steps) ... ok
+test_t28_behavior_comparator_self_test_and_oracle (test_unittest_protocol_bridge.V2PytestProtocolBridge.test_t28_behavior_comparator_self_test_and_oracle) ... ok
+test_test_first_gate_manifest_ok (test_unittest_protocol_bridge.V2PytestProtocolBridge.test_test_first_gate_manifest_ok) ... ok
+test_v10_latency_evidence_under_25ms (test_unittest_protocol_bridge.V2PytestProtocolBridge.test_v10_latency_evidence_under_25ms) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 3.192s
+
+OK
+EXIT=0

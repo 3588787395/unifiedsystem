@@ -1,0 +1,6 @@
+$ /opt/python3.12/bin/python3 -m pytest v2/tests/test_governance.py v2/tests/test_r20_governance_gates.py v2/tests/test_lock_outside_files.py v2/tests/test_lock_rework.py v2/tests/test_lock_trust_root.py v2/tests/test_constraint_static_r18.py v2/tests/test_constraint_table_count.py v2/tests/test_gate_operator_layer.py v2/tests/test_gate_switch_viz.py v2/tests/test_env_rules.py v2/tests/test_r22_role_bodies.py v2/tests/test_r21_remaining_static.py v2/tests/test_r24_static_gates.py v2/tests/test_layers_report.py v2/tests/test_pure_config_workbench.py v2/tests/test_r23_t1_test_body.py v2/tests/test_resource_protocol.py v2/tests/test_terminal_contract.py v2/tests/test_unittest_protocol_bridge.py v2/tests/test_r16_strict_gaps.py v2/tests/test_h2_cli_exhaustive.py v2/tests/test_p2e_numeric_golden.py -q
+........................................................................ [ 40%]
+........................................................................ [ 81%]
+.................................                                        [100%]
+177 passed in 49.20s
+EXIT=0

@@ -1,0 +1,12 @@
+$ /opt/python3.12/bin/python3 -m pytest v2/tests/test_r16_strict_gaps.py v2/tests/test_h2_cli_exhaustive.py v2/tests/test_p2e_numeric_golden.py -q
+........                                                                 [100%]
+8 passed in 4.44s
+EXIT=0
+$ /opt/python3.12/bin/python3 -m pytest v2/tests/test_r16_strict_gaps.py -q --count=3 (repeat stability)
+--- repeat 1 ---
+6 passed in 1.70s
+--- repeat 2 ---
+6 passed in 1.67s
+--- repeat 3 ---
+6 passed in 1.65s
+EXIT=0

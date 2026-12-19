@@ -1,0 +1,3 @@
+$ env -i PATH=/usr/local/bin:/usr/bin:/bin PYTHONHASHSEED=123 HOME=/tmp LANG=C /opt/python3.12/bin/python3 v2/evidence/p2-e/second-oracle/subject_runner.py --tag run2 --out v2/evidence/audit/reviewer-20261219-r32/raw/second-oracle-rerun/actual_run2.json --sink-dir v2/evidence/audit/reviewer-20261219-r32/raw/second-oracle-rerun/sink2
+{"tag": "run2", "bodies": 13, "sink_sha256": "1e9302fecbacac7dd0c5a680c6ec78333cc542017e46577a11eddfbb0f07439f"}
+EXIT=0

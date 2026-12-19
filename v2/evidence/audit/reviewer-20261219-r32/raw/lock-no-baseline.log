@@ -1,0 +1,4 @@
+$ env -u V2_BASELINE_LOCK /opt/python3.12/bin/python3 v2/tools/lock.py status
+  - 锁差量检查无法进行：缺少可信基线，无法校验锁差量（fail-closed）：请设置 V2_BASELINE_LOCK（CI 由 base sha 导出）（fail-closed）
+LOCK_MISMATCH
+exit=1

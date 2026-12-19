@@ -1,0 +1,51 @@
+### HEAD
+a38d3ed0a11ab848e22b75934567516f4213dbe6
+### log
+a38d3ed 添加 R32 托管 CI/v2-seal 原始证据（run 50519821057 / 50519821060）
+cd62290 R32 修复 V10 时延探针并发抖动（GC 隔离 + 瞬时超限透明重试留档）
+6d72f79 提交 R31 严格独立审核终稿与审核包（VERDICT-67）
+b651731 添加 R31 托管 CI/v2-seal 原始证据（run 50516245180 / 50516245203）
+a9eea2a R31 收口 H2 CLI-only 逐项穷举与 P2-e G3 八类行为体黄金数值向量
+5b28af7 提交 R30 严格独立审核终稿与审核包（VERDICT-66）
+2c340f8 添加 R30 托管 CI/v2-seal 原始证据（run 50502928030 / 50502927970）
+### status porcelain
+?? v2/evidence/audit/reviewer-20261219-r32/
+### diff 6d72f79..cd62290 --stat
+ v2/evidence/h-wb/V10-latency.json           | 119 +++++++++++++++++++---------
+ v2/evidence/test-layers/report.json         |  16 ++--
+ v2/evidence/test-layers/report.md           |   2 +-
+ v2/evidence/test-layers/test-first.json     |   4 +-
+ v2/evidence/ui-e2e-r18/ui-e2e-evidence.json |  12 +--
+ v2/tests/test-first-manifest.json           |  18 ++---
+ v2/tests/test_r16_strict_gaps.py            |   3 +
+ v2/tools/v10_latency_probe.py               |  80 +++++++++++++------
+ 8 files changed, 168 insertions(+), 86 deletions(-)
+### diff cd62290..a38d3ed --stat
+ v2/evidence/r32/hosted/CI-job-155882439834.log     | 171 +++++
+ v2/evidence/r32/hosted/CI-jobs.json                |  97 +++
+ .../hosted/CI-run-50519821057-selected-logs.zip    | Bin 0 -> 10927 bytes
+ v2/evidence/r32/hosted/CI-run.json                 | 228 +++++++
+ v2/evidence/r32/hosted/hosted-evidence-meta.json   | 191 ++++++
+ .../r32/hosted/v2-seal-job-155882439526.log        | 704 +++++++++++++++++++++
+ v2/evidence/r32/hosted/v2-seal-jobs.json           | 161 +++++
+ .../v2-seal-run-50519821060-selected-logs.zip      | Bin 0 -> 32047 bytes
+ v2/evidence/r32/hosted/v2-seal-run.json            | 228 +++++++
+ 9 files changed, 1780 insertions(+)
+### frozen 6d72f79..HEAD
+0
+### show --stat cd62290
+commit cd6229041b15c6b115ec9f3aa05bf98adca01811
+Author: Agent <agent@local>
+Date:   Sun Dec 20 01:51:37 2026 +0800
+
+    R32 修复 V10 时延探针并发抖动（GC 隔离 + 瞬时超限透明重试留档）
+
+ v2/evidence/h-wb/V10-latency.json           | 119 +++++++++++++++++++---------
+ v2/evidence/test-layers/report.json         |  16 ++--
+ v2/evidence/test-layers/report.md           |   2 +-
+ v2/evidence/test-layers/test-first.json     |   4 +-
+ v2/evidence/ui-e2e-r18/ui-e2e-evidence.json |  12 +--
+ v2/tests/test-first-manifest.json           |  18 ++---
+ v2/tests/test_r16_strict_gaps.py            |   3 +
+ v2/tools/v10_latency_probe.py               |  80 +++++++++++++------
+ 8 files changed, 168 insertions(+), 86 deletions(-)

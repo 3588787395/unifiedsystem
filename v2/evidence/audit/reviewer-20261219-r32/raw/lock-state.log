@@ -1,0 +1,47 @@
+### seal.lock sha256
+c0cc178a1c15b62c808304829ed95ebca91e4f02acbdade5c4532961f6ad6542  v2/locks/seal.lock.json
+### PENDING sha256
+3a42d346c00ddcf61ff8b82dfe2cd58419f7fdddc203eaec775dd5582468d937  v2/locks/PENDING-APPROVALS.json
+### pending content
+{
+  "items": []
+}### decisions
+DECISION-A-form-bit-order.json
+DECISION-B-ui-forced-visualization.json
+DECISION-C-module-switch-syncviz.json
+DECISION-D-s9-backpressure.json
+DECISION-E-lock-tooling-t28-naming.json
+DECISION-F-restated-hashes-for-b-c-outside-files.json
+DECISION-G-terminal-server-carveout.json
+DECISION-H-stage2-current-consolidated.json
+DECISION-I-r23-test-version-consolidated.json
+DECISION-J-r24-legacy-pending-closure.json
+DECISION-K-r29-ui-completeness.json
+DECISION-L-r30-residual-facets.json
+DECISION-U15-gate-operator-layer.md
+-- v2/locks/decisions/DECISION-A-form-bit-order.json
+A-form-bit-order pending []
+-- v2/locks/decisions/DECISION-B-ui-forced-visualization.json
+B-ui-forced-visualization pending []
+-- v2/locks/decisions/DECISION-C-module-switch-syncviz.json
+C-module-switch-compile-elimination-syncviz pending []
+-- v2/locks/decisions/DECISION-D-s9-backpressure.json
+D-s9-backpressure pending []
+-- v2/locks/decisions/DECISION-E-lock-tooling-t28-naming.json
+E-lock-tooling-t28-naming pending []
+-- v2/locks/decisions/DECISION-F-restated-hashes-for-b-c-outside-files.json
+F-restated-hashes-for-b-c-outside-files pending []
+-- v2/locks/decisions/DECISION-G-terminal-server-carveout.json
+G-terminal-server-carveout pending []
+-- v2/locks/decisions/DECISION-H-stage2-current-consolidated.json
+H-stage2-current-consolidated pending []
+-- v2/locks/decisions/DECISION-I-r23-test-version-consolidated.json
+I-r23-test-version-consolidated approved ['mentor-agent:o_000bLRTX9Lw', 'independent-auditor:o_000bBfP5VeO']
+-- v2/locks/decisions/DECISION-J-r24-legacy-pending-closure.json
+J-r24-legacy-pending-closure approved ['mentor-agent:o_000bLRTX9Lw', 'independent-auditor:o_000bBfP5VeO']
+-- v2/locks/decisions/DECISION-K-r29-ui-completeness.json
+K-r29-ui-completeness approved ['mentor-agent:o_000bLRTX9Lw', 'independent-auditor:o_000bBfP5VeO']
+-- v2/locks/decisions/DECISION-L-r30-residual-facets.json
+L-r30-residual-facets approved ['mentor-agent:o_000bLRTX9Lw', 'independent-auditor:o_000bBfP5VeO']
+### baseline lock sha256
+6c42de22903decd865757e51bd5399b1967b1f6865d4c57d7d0962cd5ac22890  v2/evidence/r24/base-lock-before-r24.json
