@@ -1,0 +1,21 @@
+{
+  "round": "R33 增量独立审核（VERDICT-69）",
+  "reviewed_at": "2026-12-20",
+  "verdict": "VERDICT-69",
+  "head": "4f529d5fe9cfd5a66cbdd1cdbf581f4aba4ec3f1",
+  "candidate_tag": "stable-candidate-r33",
+  "candidate_tag_commit": "954304846b4107322037f13c7371a5b2441692ed",
+  "production_head": "a3eaddfd384b266110bede948bb7bfa805982c18",
+  "final_acceptance": "不通过",
+  "verified_requirements": "13/17",
+  "green_bodies": "15 常驻+生成业务体；stage3 活部署 100/100、legacy_factory_calls=0；stage4 B3 n=20 all_ok；8 类行为体内部黄金数值向量 31 断言；V10 探针 30/30 <25ms。",
+  "open_items": [
+    "P2-e：第二 oracle 与数值黄金均为同仓库/同会话内部来源，外部第三方实现/外部黄金向量仍缺（G1）；参照方与审批方身份分离仅落机器规则，完全独立待外部入场（G2）。",
+    "REQ-01/11/13/15 保留缺口；NC-01/02 完整度收口须稳定版人类终审。",
+    "稳定版人类终审未完成（≥2 名互异非作者人类，AI/代理不得代签）；托管 run head 为 9543048，tag 后文档/证据修复提交 f07afcb/4f529d5 本身未在托管重跑。",
+    "R33b 复核：P0-C 三项一致性缺陷（MANIFEST 交叉引用陈旧、prose 引用首轮 run、失效指针）已在 4f529d5 修复并复验转绿（test_r33_delivery_packets 3 passed，全量 608 passed/0 failed）。"
+  ],
+  "p2c_verdict": "已关闭（R33b 复核 r33 本地原始托管件：CI 50550717740 8/8、seal 50550717722 16/16，head 9543048；局限：仅本地下载件核验，未联网回拉服务端，tag 后修复提交 f07afcb/4f529d5 未重跑）。",
+  "p2e_verdict": "未关闭（保留）：第二 oracle 文档/config 推导、子进程隔离、13/13 复现；G3 内部数值向量维持关闭；G4/G5/G6 已关闭；G1 外部性/G2 身份冲突仍在，未达规范外部第三方或外部黄金向量门槛。",
+  "r32_reference": "VERDICT-68 / R32 台账仅作只读引用，本轮独立核验不沿用其结论。"
+}

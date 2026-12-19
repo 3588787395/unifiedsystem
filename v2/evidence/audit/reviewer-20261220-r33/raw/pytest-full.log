@@ -1,0 +1,28 @@
+........................................................................ [ 11%]
+........................................................................ [ 23%]
+........................................................................ [ 35%]
+........................................................................ [ 47%]
+........................................................................ [ 59%]
+.......................F................................................ [ 71%]
+........................................................................ [ 82%]
+........................................................................ [ 94%]
+................................                                         [100%]
+=================================== FAILURES ===================================
+_____________ test_stable_review_manifest_hashes_and_unsigned_flag _____________
+
+    def test_stable_review_manifest_hashes_and_unsigned_flag():
+        man = json.loads((PKG / "MANIFEST.json").read_text(encoding="utf-8"))
+        assert man["status"] == "DRAFT" and man["signed"] is False
+        for group in ("files", "key_evidence"):
+            assert man[group]
+            for row in man[group]:
+                b = (ROOT / row["file"]).read_bytes()
+>               assert len(b) == row["bytes"] and hashlib.sha256(b).hexdigest() == row["sha256"], row["file"]
+E               AssertionError: v2/evidence/r33/hosted/hosted-evidence-meta.json
+E               assert (5065 == 4779)
+E                +  where 5065 = len(b'{\n  "head": "9543048",\n  "candidate_tag": "stable-candidate-r33",\n  "fetched_at": 1797721277.5408082,\n  "source"...          "success"\n        ]\n      ],\n      "all_steps_success": true,\n      "skipped_steps": []\n    }\n  }\n}\n')
+
+v2/tests/test_r33_delivery_packets.py:46: AssertionError
+=========================== short test summary info ============================
+FAILED v2/tests/test_r33_delivery_packets.py::test_stable_review_manifest_hashes_and_unsigned_flag
+1 failed, 607 passed in 194.03s (0:03:14)

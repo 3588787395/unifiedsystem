@@ -1,0 +1,88 @@
+{
+  "stages": [
+    {
+      "stage": "STAGE-0",
+      "verdict": "pass",
+      "gates": [
+        "P0-1 手写核心行数",
+        "P0-2 违规被拦",
+        "P0-3 色身",
+        "P0-4 环境",
+        "P0-5 32 形态",
+        "P0-6 结界上锁",
+        "P0-7 真实运行两卡片",
+        "P0-8 无伪造"
+      ],
+      "sub": [
+        "P0-1 通过（loc：engine 332/meta 607/seed 157/formation 286/body_form 104/stub 27 全达标，raw/loc.log）。",
+        "P0-2/P0-3/P0-4/P0-5 由全量 pytest 支撑；R33b HEAD 4f529d5 全量 608 passed 0 failed（exit 0），定向 test_r33_delivery_packets 3 passed。",
+        "P0-8 代码审计未见伪造；本轮未重跑 45 步浏览器 E2E（R32 提交件截图与证据保留只读引用）。",
+        "P0-6：基线锁 6c42de22…ac22890，V2_BASELINE_LOCK 指向它时 LOCK_OK exit 0；PENDING items=0；DECISION-I/J/K/L approved；边界：稳定版人类终审仍开放。"
+      ],
+      "gaps": []
+    },
+    {
+      "stage": "STAGE-1",
+      "verdict": "pass",
+      "gates": [
+        "纵向打通 3 体",
+        "六件事证据",
+        "删除检验"
+      ],
+      "sub": [
+        "source→calc→sink 纵向打通；bootstrap_probe runtime_load 15/15 all_ok、body_count=15、stream_count=20、l1_regen_equal=true。删除检验见 STAGE-2/STAGE-3（six_6=100/100）。"
+      ],
+      "gaps": []
+    },
+    {
+      "stage": "STAGE-2",
+      "verdict": "pass",
+      "gates": [
+        "15 语义/10 场景",
+        "6 体由元生成",
+        "删除检验",
+        "纯配置延伸门禁",
+        "T2-8 字节一致"
+      ],
+      "sub": [
+        "协议覆盖/生成/模块开关/同源用例本轮全绿；字节一致 15/15；行为等价 T2-8 13/13、discrimination true、spec_oracle true；loader 偏好生成、codegen 不回落手写注册表；E2E 生成应用新体；删除检验 six_6=100/100。",
+        "R31 新增 8 类行为体内部黄金数值向量 31 断言；第二 oracle 干净环境两遍复现 13/13、0 语义偏差。"
+      ],
+      "gaps": [
+        "残差（非阻断记录）：signal_pool 子体 delay/drain 内联未单独注册进引擎（P1-E，已列 KNOWN-RESIDUALS.md）；外部独立实现/外部黄金向量未取得（P2-e G1/G2 保留）。"
+      ]
+    },
+    {
+      "stage": "STAGE-3",
+      "verdict": "pass",
+      "gates": [
+        "100 模板编译",
+        "linter≥30",
+        "R1–R7",
+        "活部署 100/100",
+        "删除检验"
+      ],
+      "sub": [
+        "活部署 live_effect_observed 100/100（zero_unexpected=[]）；linter≥30 用例通过；R1–R7 true；100 模板从生成模块加载；templates_done_six=100、all_done=true。"
+      ],
+      "gaps": []
+    },
+    {
+      "stage": "STAGE-4",
+      "verdict": "fail",
+      "gates": [
+        "B1–B4",
+        "N≥20 等价",
+        "回滚 B6",
+        "引擎不参与"
+      ],
+      "sub": [
+        "bootstrap_probe 证据达成；stage4 20 子进程独立自举+真回滚、哈希全等、rollback_ok=true、rollback_tree_identical=true、engine_participates=false、all_ok=true。"
+      ],
+      "gaps": [
+        "T2-8 外部独立参照/外部黄金向量未取得（P2-e G1/G2 保留；G3 内部数值向量已补）；内部等价不等同于外部独立语义复核。稳定版人类终审未完成；阶段四件汇报未在稳定治理下封存。",
+        "R33 托管：main CI 50550717740 8/8、v2-seal 50550717722 16/16 success，head 9543048；tag-push run 50550725381 在 new-tag zero-base fail-closed 属预期，非候选 main run。"
+      ]
+    }
+  ]
+}

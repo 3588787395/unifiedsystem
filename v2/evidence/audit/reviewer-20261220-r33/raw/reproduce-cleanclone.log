@@ -1,0 +1,35 @@
+== git HEAD ==
+9543048 R33: capture clean-room reproduce baseline and finalize stable-review candidate pointer
+== lock verify ==
+结界校验通过：7 组结界文件与锁文件一致，且无待审批项
+lock_rc=0
+== unittest ==
+----------------------------------------------------------------------
+Ran 11 tests in 2.546s
+
+OK
+unittest_rc=0
+== layers ==
+{"ok": true, "layers": {"L1": 12, "L2": 3, "L3": 6, "L4": 36, "L5": 3}, "unclassified": []}
+layers_rc=0
+== independence check ==
+{"ok": true, "decisions_checked": 12, "issues": []}
+independence_rc=0
+== external ref verifier (expected WAITING_EXTERNAL_INPUT) ==
+{"status": "WAITING_EXTERNAL_INPUT", "ok": false, "checks_total": null, "passed": null, "failed": null}
+external_ref_rc=0
+== V10 probe ==
+{"limit_ms": 25.0, "median_ms": 5.4678, "p95_ms": 6.1558, "max_ms": 6.2233, "all_under_limit": true, "rounds": 30, "attempts_used": 1, "transient_spikes_recovered": false}
+v10_rc=0
+== full pytest (about 3 min) ==
+........................................................................ [ 11%]
+........................................................................ [ 23%]
+........................................................................ [ 35%]
+........................................................................ [ 47%]
+........................................................................ [ 59%]
+........................................................................ [ 71%]
+........................................................................ [ 82%]
+........................................................................ [ 94%]
+................................                                         [100%]
+608 passed in 80.03s (0:01:20)
+pytest_rc=0
