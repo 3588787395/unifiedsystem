@@ -152,12 +152,48 @@ def main() -> int:
             ai = ri.value.json(); responses["ai_propose"] = ai; page.wait_for_timeout(150)
             page.click("#ai-reject"); page.wait_for_timeout(150)
             rec("18_ai_propose_and_reject", ai.get("ok") is True and "已拒绝" in page.locator("#ai-proposal").inner_text(), {"ok": ai.get("ok"), "text": page.locator("#ai-proposal").inner_text()[:80]})
+            # 19 一键修复/校验建议（H9）
+            with page.expect_response(lambda r: "/api/workbench/autofix" in r.url) as ri: page.click("#wb-autofix")
+            af = ri.value.json(); responses["autofix"] = af; page.wait_for_timeout(120)
+            rec("19_autofix", af.get("ok") is True, {k: af.get(k) for k in ("ok", "fixed_streams", "problems")})
+            # 20 生成物预览/哈希/只读标记（H11）
+            with page.expect_response(lambda r: "/api/workbench/artifact" in r.url) as ri: page.click("#wb-preview")
+            pv = ri.value.json(); responses["artifact_preview"] = pv; page.wait_for_timeout(120)
+            rec("20_artifact_preview_hash", pv.get("ok") is True and bool(pv.get("hash") or pv.get("code_hash") or pv.get("artifact")), {"ok": pv.get("ok"), "hash": pv.get("hash"), "keys": sorted(pv.keys())[:12]})
+            # 21 只读观测叠加默认关闭并可切换（WB12）
+            obs_before = page.locator("#observe-overlay").is_visible()
+            page.check("#observe-toggle"); page.wait_for_timeout(150)
+            obs_after = page.locator("#observe-overlay").is_visible()
+            page.uncheck("#observe-toggle"); page.wait_for_timeout(100)
+            rec("21_observe_overlay_readonly_toggle", (not obs_before) and obs_after, {"before": obs_before, "after": obs_after})
+            # 22 底部面板八个页签与状态栏（H19/H20）
+            page.evaluate("document.getElementById('bottom-panel').style.display='block'")
+            tab_texts = {}
+            for tab in ("issues", "tests", "diff", "artifacts", "timers", "snapshot", "audit", "collab"):
+                page.click(f"#bottom-panel button[data-tab='{tab}']"); page.wait_for_timeout(120)
+                tab_texts[tab] = page.locator("#bottom-content").inner_text()[:120]
+            sb = page.locator("#status-bar").inner_text()
+            rec("22_bottom_tabs_and_status_bar", all(bool(v) for v in tab_texts.values()) and ("校验:" in sb and "测试:" in sb and "生成哈希:" in sb), {"tabs": list(tab_texts), "status": sb[:160]})
+            # 23 侧栏/底栏面板折叠与恢复（H22）
+            page.click("#btn-collapse-side"); page.wait_for_timeout(100); hidden_side = not page.locator("#wb-side").is_visible()
+            page.click("#btn-collapse-side"); page.wait_for_timeout(100); shown_side = page.locator("#wb-side").is_visible()
+            rec("23_panel_collapse_restore", hidden_side and shown_side, {"hidden": hidden_side, "shown": shown_side})
+            shot(page, "05-extended-controls.png")
             # 关闭工作台，检查运行期引擎与画布帧
             page.click("#wb-head-close"); page.wait_for_timeout(700)
             alive = "probe.ui_r18" in engine.bodies
             frames = len(sink.frames)
             rec("10_engine_consumes_new_body", alive and frames > 0, {"in_engine": alive, "sink_frames": frames, "config_digest": runtime.get("config_digest") if isinstance(runtime, dict) else None})
             shot(page, "04-canvas-after-apply.png")
+            # 24 删除统一体：真实 UI 按钮 → 引擎热同步移除 → 画布/卡片消失
+            page.click("#btn-workbench"); page.wait_for_selector("#wb-overlay", state="visible", timeout=8000); page.wait_for_timeout(400)
+            sel_id = page.locator("#f-id").input_value()
+            with page.expect_response(lambda r: "/api/workbench/definitions" in r.url) as ri: page.click("#wb-delete")
+            dl = ri.value.json(); responses["delete"] = dl; page.wait_for_timeout(900)
+            gone = "probe.ui_r18" not in engine.bodies
+            rec("24_delete_removes_from_engine", sel_id == "probe.ui_r18" and dl.get("ok") is True and gone, {"selected": sel_id, "ok": dl.get("ok"), "gone": gone, "apply_requested": dl.get("apply_requested")})
+            page.click("#wb-head-close"); page.wait_for_timeout(600)
+            shot(page, "06-canvas-after-delete.png")
             browser.close()
     except Exception as e:
         rec("exception", False, f"{type(e).__name__}: {e}")

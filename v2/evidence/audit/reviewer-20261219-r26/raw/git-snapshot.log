@@ -1,0 +1,176 @@
+## git rev-parse HEAD
+4a095d8f3f26066689f3e7f6a744c87ed65b8ce4
+## git log --oneline -6
+4a095d8 R25: record dashboard_view fix, 13/13 second-oracle result and hosted CI raw evidence
+b4f4899 R25: fix dashboard_view pad source attribution per second semantic oracle; 13/13 semantic consistency; record VERDICT-61
+67414f9 R24: record VERDICT-60 audit artifacts and raw hosted CI/v2-seal evidence
+7dd77b2 R24: record hosted CI/v2-seal success, G6 closure and P2-e evidence
+79c1988 R24: drop accidental runtime output from index; preserve mtime diagnostic in test-first gate
+6516fa4 R24: rely on preinstalled Chrome for CI browser E2E (Playwright lacks ubuntu26.04 build)
+## git status --porcelain
+?? v2/evidence/audit/reviewer-20261219-r26/
+## git show --stat 67414f9
+67414f9 R24: record VERDICT-60 audit artifacts and raw hosted CI/v2-seal evidence
+ .../audit/VERDICT-60-r24-strict-final-audit.md     |  524 ++++++++
+ .../audit/reviewer-20261219-r24/MANIFEST-r24.json  |  606 +++++++++
+ .../audit/reviewer-20261219-r24/audit-pack.html    |  249 ++++
+ .../reviewer-20261219-r24/constraints-ledger.json  | 1381 ++++++++++++++++++++
+ .../audit/reviewer-20261219-r24/hwb-ledger.json    |  863 ++++++++++++
+ .../audit/reviewer-20261219-r24/nc-ledger.json     |  135 ++
+ .../audit/reviewer-20261219-r24/progress.json      |   17 +
+ .../reviewer-20261219-r24/raw/bootstrap-probe.log  |    1 +
+ .../audit/reviewer-20261219-r24/raw/boundary.log   |   14 +
+ .../reviewer-20261219-r24/raw/build_html_r24.py    |  148 +++
+ .../raw/build_manifest_r24.py                      |   87 ++
+ .../reviewer-20261219-r24/raw/build_md_r24.py      |  145 ++
+ .../audit/reviewer-20261219-r24/raw/build_r24.py   |  130 ++
+ .../reviewer-20261219-r24/raw/build_verdict_r24.py |  112 ++
+ .../audit/reviewer-20261219-r24/raw/ci-r1-r7.log   |   12 +
+ .../audit/reviewer-20261219-r24/raw/cli-verify.log |    1 +
+ .../audit/reviewer-20261219-r24/raw/governance.log |    3 +
+ .../audit/reviewer-20261219-r24/raw/layers.log     |    1 +
+ .../audit/reviewer-20261219-r24/raw/loc.log        |    6 +
+ .../reviewer-20261219-r24/raw/lock-baseline.log    |    3 +
+ .../reviewer-20261219-r24/raw/lock-no-baseline.log |    4 +
+ .../audit/reviewer-20261219-r24/raw/oracle.log     |    1 +
+ .../reviewer-20261219-r24/raw/pytest-full.log      |   10 +
+ .../raw/stage3-live-deploy.log                     |   31 +
+ .../raw/stage4-independent.log                     |   16 +
+ .../raw/static-r24-targeted.log                    |    2 +
+ .../reviewer-20261219-r24/raw/t28-compare.log      |    2 +
+ .../reviewer-20261219-r24/raw/test-first-gate.log  |  250 ++++
+ .../reviewer-20261219-r24/raw/ui-e2e-browser.log   |    1 +
+ .../raw/unittest-discover.log                      |    4 +
+ .../audit/reviewer-20261219-r24/raw/v10-probe.log  |    1 +
+ .../reviewer-20261219-r24/raw/verify-artifacts.log |    4 +
+ .../reviewer-20261219-r24/requirements-ledger.json |  371 ++++++
+ .../audit/reviewer-20261219-r24/stage-ledger.json  |   86 ++
+ .../audit/reviewer-20261219-r24/verdict.json       |   99 ++
+ v2/evidence/h-wb/V10-latency.json                  |   72 +-
+ v2/evidence/r24/hosted/CI-job-155770711291.log     |  171 +++
+ v2/evidence/r24/hosted/CI-jobs.json                |   97 ++
+ .../hosted/CI-run-50483580649-selected-logs.zip    |  Bin 0 -> 10928 bytes
+ v2/evidence/r24/hosted/CI-run.json                 |  224 ++++
+ v2/evidence/r24/hosted/hosted-evidence-meta.json   |  203 +++
+ .../r24/hosted/v2-seal-job-155770711386.log        |  686 ++++++++++
+ v2/evidence/r24/hosted/v2-seal-jobs.json           |  161 +++
+ .../v2-seal-run-50483580629-selected-logs.zip      |  Bin 0 -> 31225 bytes
+ v2/evidence/r24/hosted/v2-seal-run.json            |  224 ++++
+ .../stage3/live-deploy/live-deploy-evidence.json   |   36 +-
+ .../stage4/independent-bootstrap-rollback.json     |    2 +-
+ v2/evidence/ui-e2e-r18/02-validated.png            |  Bin 203006 -> 202797 bytes
+ v2/evidence/ui-e2e-r18/03-applied.png              |  Bin 203835 -> 204404 bytes
+ v2/evidence/ui-e2e-r18/ui-e2e-evidence.json        |    6 +-
+ 50 files changed, 7144 insertions(+), 58 deletions(-)
+## git show --stat b4f4899
+b4f4899 R25: fix dashboard_view pad source attribution per second semantic oracle; 13/13 semantic consistency; record VERDICT-61
+ v2/artifacts/dashboard_view.generated.py           |     4 +-
+ .../audit/T2-8-handwritten-vs-generated.json       |     4 +-
+ .../audit/VERDICT-61-r25-strict-final-audit.md     |   525 +
+ .../audit/reviewer-20261219-r25/MANIFEST-r25.json  |   596 +
+ .../audit/reviewer-20261219-r25/audit-pack.html    |   246 +
+ .../reviewer-20261219-r25/constraints-ledger.json  |  1381 +
+ .../audit/reviewer-20261219-r25/hwb-ledger.json    |   863 +
+ .../audit/reviewer-20261219-r25/nc-ledger.json     |   135 +
+ .../audit/reviewer-20261219-r25/progress.json      |    18 +
+ .../reviewer-20261219-r25/raw/build_html_r25.py    |   150 +
+ .../raw/build_manifest_r25.py                      |    98 +
+ .../reviewer-20261219-r25/raw/build_md_r25.py      |   146 +
+ .../audit/reviewer-20261219-r25/raw/build_r25.py   |    79 +
+ .../reviewer-20261219-r25/raw/build_verdict_r25.py |   137 +
+ .../reviewer-20261219-r25/raw/hosted-verify.log    |    87 +
+ .../reviewer-20261219-r25/raw/verify_hosted_r25.py |   149 +
+ .../reviewer-20261219-r25/requirements-ledger.json |   371 +
+ .../audit/reviewer-20261219-r25/stage-ledger.json  |    86 +
+ .../audit/reviewer-20261219-r25/verdict.json       |    95 +
+ v2/evidence/p2-e/golden-vectors.json               |     4 +-
+ v2/evidence/p2-e/independent-oracle.json           |     2 +-
+ v2/evidence/p2-e/second-oracle/R25-FIX.md          |     6 +
+ v2/evidence/p2-e/second-oracle/README.md           |   114 +
+ v2/evidence/p2-e/second-oracle/actual_run1.json    | 25733 +++++++++++++++++++
+ v2/evidence/p2-e/second-oracle/actual_run2.json    | 25733 +++++++++++++++++++
+ v2/evidence/p2-e/second-oracle/compare.py          |   656 +
+ v2/evidence/p2-e/second-oracle/expected.json       | 19248 ++++++++++++++
+ v2/evidence/p2-e/second-oracle/report.json         |  8349 ++++++
+ v2/evidence/p2-e/second-oracle/second_oracle.py    |   691 +
+ .../p2-e/second-oracle/sink/sink_run1.jsonl        |    30 +
+ .../p2-e/second-oracle/sink/sink_run2.jsonl        |    30 +
+ v2/evidence/p2-e/second-oracle/subject_runner.py   |   147 +
+ v2/evidence/p2-e/second-oracle/t28_sequence.py     |   118 +
+ .../live-deploy/generated-tests/tpl.pos.02_test.py |     4 +-
+ v2/evidence/test-layers/report.json                |    16 +-
+ v2/evidence/test-layers/report.md                  |     2 +-
+ v2/evidence/test-layers/test-first.json            |     4 +-
+ v2/resources/codegen_templates.py                  |     2 +-
+ v2/resources/operators.py                          |     3 +
+ v2/tests/test-first-manifest.json                  |    22 +-
+ v2/tests/test_constraint_static_r18.py             |     2 +
+ 41 files changed, 86056 insertions(+), 30 deletions(-)
+## git show --stat 4a095d8
+4a095d8 R25: record dashboard_view fix, 13/13 second-oracle result and hosted CI raw evidence
+ v2/evidence/r25/hosted/CI-job-155782789762.log     | 171 +++++
+ v2/evidence/r25/hosted/CI-jobs.json                |  97 +++
+ .../hosted/CI-run-50487544143-selected-logs.zip    | Bin 0 -> 10917 bytes
+ v2/evidence/r25/hosted/CI-run.json                 | 224 +++++++
+ v2/evidence/r25/hosted/hosted-evidence-meta.json   | 195 ++++++
+ .../r25/hosted/v2-seal-job-155782789778.log        | 686 +++++++++++++++++++++
+ v2/evidence/r25/hosted/v2-seal-jobs.json           | 161 +++++
+ .../v2-seal-run-50487544188-selected-logs.zip      | Bin 0 -> 31168 bytes
+ v2/evidence/r25/hosted/v2-seal-run.json            | 224 +++++++
+ v2/evidence/r25/r25-summary.json                   |  29 +
+ 10 files changed, 1787 insertions(+)
+## engine diff 9c1531c..HEAD
+0
+## diff 67414f9..b4f4899 names
+v2/artifacts/dashboard_view.generated.py
+v2/evidence/audit/T2-8-handwritten-vs-generated.json
+v2/evidence/audit/VERDICT-61-r25-strict-final-audit.md
+v2/evidence/audit/reviewer-20261219-r25/MANIFEST-r25.json
+v2/evidence/audit/reviewer-20261219-r25/audit-pack.html
+v2/evidence/audit/reviewer-20261219-r25/constraints-ledger.json
+v2/evidence/audit/reviewer-20261219-r25/hwb-ledger.json
+v2/evidence/audit/reviewer-20261219-r25/nc-ledger.json
+v2/evidence/audit/reviewer-20261219-r25/progress.json
+v2/evidence/audit/reviewer-20261219-r25/raw/build_html_r25.py
+v2/evidence/audit/reviewer-20261219-r25/raw/build_manifest_r25.py
+v2/evidence/audit/reviewer-20261219-r25/raw/build_md_r25.py
+v2/evidence/audit/reviewer-20261219-r25/raw/build_r25.py
+v2/evidence/audit/reviewer-20261219-r25/raw/build_verdict_r25.py
+v2/evidence/audit/reviewer-20261219-r25/raw/hosted-verify.log
+v2/evidence/audit/reviewer-20261219-r25/raw/verify_hosted_r25.py
+v2/evidence/audit/reviewer-20261219-r25/requirements-ledger.json
+v2/evidence/audit/reviewer-20261219-r25/stage-ledger.json
+v2/evidence/audit/reviewer-20261219-r25/verdict.json
+v2/evidence/p2-e/golden-vectors.json
+v2/evidence/p2-e/independent-oracle.json
+v2/evidence/p2-e/second-oracle/R25-FIX.md
+v2/evidence/p2-e/second-oracle/README.md
+v2/evidence/p2-e/second-oracle/actual_run1.json
+v2/evidence/p2-e/second-oracle/actual_run2.json
+v2/evidence/p2-e/second-oracle/compare.py
+v2/evidence/p2-e/second-oracle/expected.json
+v2/evidence/p2-e/second-oracle/report.json
+v2/evidence/p2-e/second-oracle/second_oracle.py
+v2/evidence/p2-e/second-oracle/sink/sink_run1.jsonl
+v2/evidence/p2-e/second-oracle/sink/sink_run2.jsonl
+v2/evidence/p2-e/second-oracle/subject_runner.py
+v2/evidence/p2-e/second-oracle/t28_sequence.py
+v2/evidence/stage3/live-deploy/generated-tests/tpl.pos.02_test.py
+v2/evidence/test-layers/report.json
+v2/evidence/test-layers/report.md
+v2/evidence/test-layers/test-first.json
+v2/resources/codegen_templates.py
+v2/resources/operators.py
+v2/tests/test-first-manifest.json
+v2/tests/test_constraint_static_r18.py
+## diff b4f4899..4a095d8 names
+v2/evidence/r25/hosted/CI-job-155782789762.log
+v2/evidence/r25/hosted/CI-jobs.json
+v2/evidence/r25/hosted/CI-run-50487544143-selected-logs.zip
+v2/evidence/r25/hosted/CI-run.json
+v2/evidence/r25/hosted/hosted-evidence-meta.json
+v2/evidence/r25/hosted/v2-seal-job-155782789778.log
+v2/evidence/r25/hosted/v2-seal-jobs.json
+v2/evidence/r25/hosted/v2-seal-run-50487544188-selected-logs.zip
+v2/evidence/r25/hosted/v2-seal-run.json
+v2/evidence/r25/r25-summary.json

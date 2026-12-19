@@ -1,0 +1,33 @@
+### stage3_live_deploy.py
+{
+  "stage": "STAGE-3",
+  "templates_total": 100,
+  "live_business_bodies": 115,
+  "legacy_factory_blocked": true,
+  "legacy_factory_calls": 0,
+  "templates_event_output": 85,
+  "templates_sink_side_effect": 15,
+  "templates_live_effect_observed": 100,
+  "templates_zero_unexpected_output": [],
+  "tick_steps": 12,
+  "templates_live_loaded": 100,
+  "templates_loaded_from_generated_module": 100,
+  "templates_done_six": 100,
+  "six_totals": {
+    "six_1_artifact_exists": 100,
+    "six_2_regen_hash_equal": 100,
+    "six_3_test_ok": 100,
+    "six_4_live_e2e": 100,
+    "six_5_snapshot_roundtrip": 100,
+    "six_6_delete_keeps_others_run": 100
+  },
+  "pre_gate_ok": true,
+  "pre_gate_rules": [],
+  "pre_gate_problems": [],
+  "regen_mismatch": [],
+  "restore_hot_ok": true,
+  "restored_all_templates": true,
+  "snapshot_bodies": 116,
+  "all_done": true
+}
+EXIT=0

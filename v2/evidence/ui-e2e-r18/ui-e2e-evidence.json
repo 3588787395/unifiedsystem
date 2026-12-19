@@ -1,6 +1,6 @@
 {
   "evidence": "UI-BROWSER-E2E-R18",
-  "url": "http://127.0.0.1:58343/?ws=58344",
+  "url": "http://127.0.0.1:55701/?ws=55702",
   "headless_chromium": "/usr/local/bin/chromium",
   "all_ok": true,
   "steps": [
@@ -58,7 +58,7 @@
       "ok": true,
       "detail": {
         "ok": true,
-        "generated_py": "/tmp/ui-e2e-r18-e3fnr4mq/artifacts/probe.ui_r18.generated.py",
+        "generated_py": "/tmp/ui-e2e-r18-9z__3bep/artifacts/probe.ui_r18.generated.py",
         "exists": true
       }
     },
@@ -147,6 +147,64 @@
       }
     },
     {
+      "step": "19_autofix",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "fixed_streams": [],
+        "problems": []
+      }
+    },
+    {
+      "step": "20_artifact_preview_hash",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "hash": "750043c9530e3e44db4ae26161959f12f856f5f1ea38613e404c3c012cc129e4",
+        "keys": [
+          "code",
+          "hash",
+          "head",
+          "id",
+          "ok",
+          "readonly"
+        ]
+      }
+    },
+    {
+      "step": "21_observe_overlay_readonly_toggle",
+      "ok": true,
+      "detail": {
+        "before": false,
+        "after": true
+      }
+    },
+    {
+      "step": "22_bottom_tabs_and_status_bar",
+      "ok": true,
+      "detail": {
+        "tabs": [
+          "issues",
+          "tests",
+          "diff",
+          "artifacts",
+          "timers",
+          "snapshot",
+          "audit",
+          "collab"
+        ],
+        "status": "体:16 | 校验:通过 | 测试:通过 | 生成哈希:750043c9530e | 发布:Published"
+      }
+    },
+    {
+      "step": "23_panel_collapse_restore",
+      "ok": true,
+      "detail": {
+        "hidden": true,
+        "shown": true
+      }
+    },
+    {
       "step": "10_engine_consumes_new_body",
       "ok": true,
       "detail": {
@@ -154,13 +212,25 @@
         "sink_frames": 3,
         "config_digest": null
       }
+    },
+    {
+      "step": "24_delete_removes_from_engine",
+      "ok": true,
+      "detail": {
+        "selected": "probe.ui_r18",
+        "ok": true,
+        "gone": true,
+        "apply_requested": true
+      }
     }
   ],
   "screenshots": [
     "v2/evidence/ui-e2e-r18/01-canvas.png",
     "v2/evidence/ui-e2e-r18/02-validated.png",
     "v2/evidence/ui-e2e-r18/03-applied.png",
-    "v2/evidence/ui-e2e-r18/04-canvas-after-apply.png"
+    "v2/evidence/ui-e2e-r18/05-extended-controls.png",
+    "v2/evidence/ui-e2e-r18/04-canvas-after-apply.png",
+    "v2/evidence/ui-e2e-r18/06-canvas-after-delete.png"
   ],
   "responses_summary": {
     "validate": {
@@ -197,8 +267,19 @@
     },
     "ai_propose": {
       "ok": true
+    },
+    "autofix": {
+      "ok": true,
+      "problems": []
+    },
+    "artifact_preview": {
+      "ok": true,
+      "hash": "750043c9530e3e44db4ae26161959f12f856f5f1ea38613e404c3c012cc129e4"
+    },
+    "delete": {
+      "ok": true
     }
   },
   "engine_errors": [],
-  "summary_sha256": "19a9ed1196dd05fd063e79d9d846203b1f280d1f51cbdffd79a9a4c9a51d9905"
+  "summary_sha256": "61940568d9eff59b4ba7ddf53aa1eb83fe853add26e905e794a448b577af5bf4"
 }

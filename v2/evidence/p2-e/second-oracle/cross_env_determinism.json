@@ -1,0 +1,18 @@
+{
+  "env_a": {
+    "PYTHONHASHSEED": "1"
+  },
+  "env_b": {
+    "env": "clean env -i PATH HOME=/tmp LANG=C",
+    "PYTHONHASHSEED": "123"
+  },
+  "normalized_excludes": [
+    "tag",
+    "hashseed_env",
+    "python",
+    "sink path"
+  ],
+  "run1_sha256": "e25d820c60d0ce0e5d7e1ec7b2865ab9918079445c3bb40ebe21babbb7e7de33",
+  "envc_sha256": "e25d820c60d0ce0e5d7e1ec7b2865ab9918079445c3bb40ebe21babbb7e7de33",
+  "equal": true
+}

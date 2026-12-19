@@ -14,7 +14,7 @@
 - `v2/evidence/audit/T2-8-handwritten-vs-generated.json`
 - `v2/evidence/p2-e/golden-vectors.json`、`v2/evidence/p2-e/independent-oracle.json`（R24 旧 oracle 产物）
 
-`second_oracle.py` 实际只 import：`json / math / pathlib / yaml` 与同目录 `t28_sequence.py`（输入序列）。
+`second_oracle.py` 实际只 import：`json / math / pathlib` 与同目录 `t28_sequence.py`（输入序列）；`t28_sequence.py` 额外只 import `copy / pathlib / yaml`。
 只读来源：`v2/config/bodies/*/body.yaml`（behavior 规格与注释）、`v2/config/streams/*.yaml` 注释、`docs/` 设计文档（经 v12.0 `deepseek_txt_20261211_dccfef.txt` 语义）、`v2/tools/t28_behavior_compare.py::_event` 的**输入**序列。
 
 受试体（system under test）由 `subject_runner.py` 在**独立子进程**（`PYTHONHASHSEED=1` 与 `7` 两次）加载 `v2/artifacts/<id>.generated.py` 执行；它只记录实际 state/outputs，不参与期望推导与判分。
@@ -59,17 +59,17 @@ python3 compare.py
 | signal_pool | invariant_only | **一致** | 159/159 | 0 | 12 拍空池零入池；30 条 BarEvent 只登记候选（items 恒空、candidates 1..30、tick=12）；输出只在三条声明流上。**补充场景 B**：5 bar → 第 1 拍入池 4（容量 4，候选余 1）→ 停留（stay=3）→ 到期离开 → 最后 1 条候补入池；全程 items≤4，与 SC3 生命周期一致 |
 | materializer | exact | **一致** | 152/152 | 0 | 30 条 upsert EntityDelta：每拍 1 条 EntitySnapshot；`store.seq/applied/emitted/skipped/last_seq` 与实体 A 的 `balance=i、qty=2i、last_tag="t"` 逐拍精确一致（快照载荷与 state 双通道核对） |
 | materializer.record | partial | **一致（结构观察）** | 61/92* | 0 | 30 条 EntitySnapshot：零产出（汇）；`frames` 为长度 30 的规范 JSON 字节串列表、`written=30`，与「落点就是重新收到的载荷串」一致；仅 `skipped` 未物化 |
-| dashboard_view | partial | **偏差（语义）** | 62/93 | 0 | 30 条 FactorEvent → 30 帧 RenderFrame；`frames/seen/skipped=30/30/0`、`ledger["factor.ma20"].count=30`、`pads.ma20.payload`（seq=30,value=130）与 `last_frame` 均一致；**唯一偏差：`pads.*.source` 运行时为空串 `""`，而 body.yaml 注释明确写「每格带 source（产出者 id）」（应为 `factor_calc`）** |
+| dashboard_view | partial | **一致（R25 修复后）** | 93/93 | 0 | R24 初跑唯一偏差为 `pads.*.source` 恒空串；R25 在生成模板与 legacy 基线按订阅流回填产出者 id（`factor.ma20→factor_calc` 等）并重生成，独立重跑后 30 帧/计数/ledger/payload/source 全一致；见 `R25-FIX.md` |
 | sink.factor | partial | **一致** | 61/61 | 0 | 零产出；`written=30`；JSONL 文件 30 行、第 i 行含 seq=i 与 value=100+i；两次独立进程字节一致（sha256 `1e9302fe…`） |
 | test.runner | exact | **一致** | 121/121 | 29 | 30 条 TestRequest → 30 条 TestResultEvent；逐拍 passed/failed 与累计（requests=30、passed=45、failed=15、last_all_ok=true）与独立手算一致；`results` 存「最近一次请求的检查明细」（非累计），文档未规定 → soft 观察 |
 
 \* hard 数字含「结构观察」的原始失败数（声明字段未物化），已从语义失败中剥离，见 `report.json` 的 `structural_findings`。
 
-**汇总（`report.json.summary`）**：语义一致 12/13（6 个零偏差、6 个一致但带文档歧义/结构观察），语义偏差 1/13（`dashboard_view`）；补充场景 2/2 一致；两次独立进程（`PYTHONHASHSEED=1` vs `7`）13 体 trace 与 sink 文件字节**确定性一致**。
+**汇总（`report.json.summary`，R25 修复后）**：语义一致 **13/13**（7 个零偏差、6 个一致但带文档歧义/结构观察），语义偏差 0/13；补充场景 2/2 一致；两次独立进程（`PYTHONHASHSEED=1` vs `7`）13 体 trace 与 sink 文件字节**确定性一致**。
 
-## 5. 偏差（真实偏差，1 项）
+## 5. 历史偏差（R24 初跑 1 项；R25 已修复关闭）
 
-- **`dashboard_view` pads.source 未填**：`pads.<格>.source` 恒为 `""`。config 注释要求「每格带 source（产出者 id）」。实际值/seq/ledger/计数都正确，仅来源标识缺失 → 建议在生成体里按订阅流回填 producer id（`factor.ma20 → factor_calc` 等，可在 config 资源里声明映射，不改冻结层）。不影响五个计数与帧内容正确性，但违反已写明的行为规格。
+- **`dashboard_view` pads.source 未填（已修复）**：R24 初跑 `pads.<格>.source` 恒为 `""`；`R25-FIX.md` 记录按订阅流回填 producer id（`factor.ma20 → factor_calc` 等）并重跑，R25 `report.json` 为 13/13 一致、`semantic_deviating=[]`。
 
 ## 6. 文档歧义（不回填期望，不改写实现，交由规范补齐）
 
@@ -107,7 +107,7 @@ python3 compare.py
 
 ## 10. 结论
 
-- **独立第二 oracle 对 13 个生成体的语义核对：12/13 一致、1 项真实偏差（dashboard_view pads.source 为空串）、若干文档歧义与 state 形状结构观察；补充场景 2/2 一致；两次独立进程字节确定性一致。**
+- **独立第二 oracle 对 13 个生成体的语义核对（R25 修复后）：13/13 一致、0 项语义偏差、若干文档歧义与 state 形状结构观察；补充场景 2/2 一致；两次独立进程字节确定性一致。**
 - 本次核对**证实**：factor_calc（MA20 手算全等）、materializer（delta→snapshot 逐拍精确）、test.runner（TestRequest→TestResultEvent 计数）、sink.factor（JSONL 30 行确定性）、signal_pool（候选→入池→停留→到期→离开）、delay_feedback（第 delay 个边界出队）、delta.gen（delta_at 公式）的语义不像旧 oracle 那样只由实现输出自证，而是与文档推导值吻合。
 - 留下的问题分两类：**实现偏差** 1 项（dashboard_view source）→ 需整改；**文档欠规定**（tick_source 价格、exec.order/factor.perf 公式、tick/n 基准、闭环反馈权重、state 形状）→ 需在 config 注释或设计文档中补齐，而不是继续靠比对实现输出自证。
 

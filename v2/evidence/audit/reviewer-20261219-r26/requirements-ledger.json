@@ -1,0 +1,371 @@
+{
+  "total": 17,
+  "requirements": [
+    {
+      "id": "REQ-01",
+      "goal": "活系统最终验收（任务书 §〇）",
+      "source": "任务书 §〇 你的角色与本轮目标",
+      "verdict": "fail",
+      "label": "不通过",
+      "evidence": [
+        {
+          "kind": "probe",
+          "ref": "raw/pytest-full.log",
+          "excerpt": "574 passed / 0 failed（195.28s）；治理测试 23 passed；unittest discover 10 OK。",
+          "evidence_file": "raw/pytest-full.log",
+          "gap": null
+        }
+      ],
+      "gaps": [
+        "最终验收未在稳定版治理闭环下达成：稳定版人类终审未完成；P2-e 外部独立参照/黄金向量仍缺（托管门禁原始证据 R26 已复核：seal 50487544188 head b4f4899 16/16 success）。"
+      ],
+      "note": "活系统技术闭环有测试证据（R26 本地全量 597 passed、托管 seal 50487544188 16/16 success 已复核）。最终放行仍须稳定版人类终审与治理封存；P2-e 外部独立参照/黄金向量仍未取得，本轮不判通过。"
+    },
+    {
+      "id": "REQ-02",
+      "goal": "唯一实体架构（任务书 §〇/§二；v7.0）",
+      "source": "任务书 §〇/§二；docs v7.0/v10.0/v17.0",
+      "verdict": "pass",
+      "label": "通过",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "v2/tests/test_pure_config_workbench.py::test_generated_executable_artifacts_present_and_loader_reads_them",
+          "excerpt": "14 个 *.generated.py 均含 def build(params=None) 与内层 def fn(body,event,engine) 及 # hash: sha256:；可 compile；loader.lookup 返回 callable。bootstrap_probe runtime_load 14/14 all_ok、engine_participates=false（bootstrap-probe.log，本轮实跑 exit 0）。",
+          "evidence_file": "raw/pytest-full.log",
+          "gap": null
+        },
+        {
+          "kind": "test",
+          "ref": "v2/tests/test_r16_strict_gaps.py::test_loader_prefers_generated_and_never_calls_legacy_factory_for_14_configured",
+          "excerpt": "把 operators.factory 替换为必抛异常、loader.invalidate_generated() 后，14 个常驻体 fnRef 全部落在 _generated_refs() 或 builtin，lookup 全 callable，engine.tick/deliver 正常；codegen 源不含 factory import。",
+          "evidence_file": "raw/pytest-full.log",
+          "gap": null
+        },
+        {
+          "kind": "source",
+          "ref": "v2/meta/codegen.py",
+          "excerpt": "codegen 已删除 from v2.resources.operators import factory 回落分支；无 behavior 声明的探针生成不可执行占位（抛 RuntimeError，禁止回落手写注册表）。",
+          "evidence_file": "v2/meta/codegen.py",
+          "gap": null
+        }
+      ],
+      "gaps": [],
+      "note": "14 个常驻体经生成产物加载、生成器不再回落手写注册表；残差已单列，不构成本条运行期阻断。"
+    },
+    {
+      "id": "REQ-03",
+      "goal": "手写核心常数与不写产物代码（任务书 §二/§三/§五）",
+      "source": "任务书 §二.1/§三 速查表/§五.1",
+      "verdict": "pass",
+      "label": "不通过",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "raw/static-r22.log",
+          "excerpt": "14 个常驻体经生成产物加载；legacy operators.factory 替换为必抛异常后 lookup 全 callable；codegen 源无 factory import；stage3 legacy_factory_calls=0。残差：loader 源对未注册 ref 仍保留 fallback 分支；signal_pool 子体内联。",
+          "evidence_file": "v2/tests/test_r16_strict_gaps.py"
+        }
+      ],
+      "gaps": [],
+      "note": "常驻体纯配置链在 R22 复跑成立；内联子体与外部参照为残余缺口，不单独阻断本需求。"
+    },
+    {
+      "id": "REQ-04",
+      "goal": "三结界与结界锁定（任务书 §二.2/§三/§四/§五.2）",
+      "source": "任务书 §二.2/§三/§四阶段0/§五.2",
+      "verdict": "pass",
+      "label": "通过",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "v2/tests/test_formation_block.py::test_depth_over_4",
+          "excerpt": "阵法/色身/环境违规用例在 574 全绿；故意违规 ≥7 全拦。",
+          "evidence_file": "raw/pytest-full.log",
+          "gap": null
+        }
+      ],
+      "gaps": [
+        "无（测试版上锁治理已收口：I/J approved、基线 LOCK_OK exit0、pending 0）。稳定版审批仍交人类。"
+      ],
+      "note": "R24 上锁治理在测试版口径下收口：I/J 两单 approved、LOCK_OK exit0、pending 0；稳定版仍交人类决策。"
+    },
+    {
+      "id": "REQ-05",
+      "goal": "8 字段、R1–R16 协议与生成流（任务书 §三；v10.0/v17.0）",
+      "source": "任务书 §三 速查表；docs v10.0/v11.0/v17.0/v21.0",
+      "verdict": "pass",
+      "label": "通过",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "v2/tests/test_stage2_fullspace.py::test_bit_weights_reproduce_all_32_documented_rows",
+          "excerpt": "32 形态表/30 合法往返/2 非法 F00+F16 被拒/三表示一致；formation 违规全部拦截；8 字段由 schema_S 白名单与 body_form 用例佐证。",
+          "evidence_file": "raw/pytest-full.log",
+          "gap": null
+        }
+      ],
+      "gaps": [],
+      "note": "8 字段与 R1–R16 协议覆盖由直接测试证据支撑。"
+    },
+    {
+      "id": "REQ-06",
+      "goal": "事件/状态/快照/延迟/定时确定性（任务书 §三；v11.0/v19.0/v22.0）",
+      "source": "任务书 §三；docs v11.0/v19.0/v22.0",
+      "verdict": "pass",
+      "label": "通过",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "v2/tests/test_materializer.py::test_s8_snapshot_plus_replay_is_byte_identical",
+          "excerpt": "快照恢复继续跑、回放字节一致、定时序列两次一致；S9 背压 13 项、延迟反馈 34 项、全空间快照/回放/定时用例通过。",
+          "evidence_file": "raw/pytest-full.log",
+          "gap": null
+        }
+      ],
+      "gaps": [],
+      "note": "事件通信与确定性语义由直接测试证据支撑。"
+    },
+    {
+      "id": "REQ-07",
+      "goal": "可视化即开发（任务书 §三/§五.3/§五.7；v24.0）",
+      "source": "任务书 §三/§五.3/§五.7；docs v17.0/v24.0",
+      "verdict": "pass",
+      "label": "通过",
+      "evidence": [
+        {
+          "kind": "probe",
+          "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+          "excerpt": "真实 Chromium headless E2E：打开画布→打开配置工作台→表单转 JSON→校验 ok→测试 outputs_count=26→保存生成应用 probe.ui_r18.generated.py（含 def build）→发布 ok→审计时间线 5 条→撤销/重做→关闭工作台后运行期引擎含 probe.ui_r18 且 sink 收到帧；all_ok=true、engine_errors=[]。",
+          "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+          "gap": null
+        },
+        {
+          "kind": "probe",
+          "ref": "v2/evidence/h-wb/V10-latency.json",
+          "excerpt": "服务端链路 30 轮 max<25ms（不含浏览器绘制/网络）；终端为引擎消费者。",
+          "evidence_file": "v2/evidence/h-wb/V10-latency.json",
+          "gap": null
+        }
+      ],
+      "gaps": [],
+      "note": "可视化即开发的界面写回闭环由真实浏览器 E2E 直接证据支撑。"
+    },
+    {
+      "id": "REQ-08",
+      "goal": "完成六件事判据（任务书 §二.3/§三）",
+      "source": "任务书 §二.3/§三 快查表",
+      "verdict": "pass",
+      "label": "通过",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "v2/tests/test_r16_strict_gaps.py::test_stage3_every_template_has_observed_downstream_or_sink_effect",
+          "excerpt": "stage3 100 模板 six 全 true、下游/汇副作用全部观测；删除检验 13 项、快照往返/哈希一致用例通过。",
+          "evidence_file": "raw/pytest-full.log",
+          "gap": null
+        }
+      ],
+      "gaps": [],
+      "note": "六件事判据有直接测试证据，边界风险已标注。"
+    },
+    {
+      "id": "REQ-09",
+      "goal": "测试统一体与先测后开发（任务书 §五.5/§三）",
+      "source": "任务书 §三/§五.5；docs v20.0/v22.0",
+      "verdict": "pass",
+      "label": "通过",
+      "evidence": [
+        {
+          "kind": "probe",
+          "ref": "raw/layers.log",
+          "excerpt": "分层 L1 7/L2 3/L3 6/L4 30/L5 3，unclassified=[]；test-first-gate.log 21 对 ok。",
+          "evidence_file": "raw/layers.log",
+          "gap": null
+        }
+      ],
+      "gaps": [
+        "无（五层报告与先测后开发门禁均有 R24 直接证据）。"
+      ],
+      "note": "R24 五层测试派生报告 L1 7/L2 3/L3 6/L4 36/L5 3、无未分类；先测后开发门禁 checked 27 无违规；测试体统一体维度已闭环。"
+    },
+    {
+      "id": "REQ-10",
+      "goal": "配置干预事务与 AI 协作防错（任务书 §五.6；v15.0/v25.0）",
+      "source": "任务书 §五.6；docs v15.0/v21.0/v25.0",
+      "verdict": "pass",
+      "label": "通过",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "v2/tests/test_h_wb_backend_depth.py::test_ai_assist_reject_and_adopt_only_change_definition",
+          "excerpt": "ConfigChange 事务原子应用；AI 采纳/拒绝只改定义；无第 9 字段、无第二数据通道由协议用例约束。",
+          "evidence_file": "raw/pytest-full.log",
+          "gap": null
+        }
+      ],
+      "gaps": [],
+      "note": "配置事务与 AI 防错核心口径有直接测试证据。"
+    },
+    {
+      "id": "REQ-11",
+      "goal": "四入口同配置同哈希（任务书 §四阶段4；v7.0）",
+      "source": "任务书 §四阶段4；docs v7.0 §6.2",
+      "verdict": "fail",
+      "label": "不通过",
+      "evidence": [
+        {
+          "kind": "probe",
+          "ref": "v2/evidence/stage4/T4-5-8-four-entry.json",
+          "excerpt": "four_entries.all_ok=true；cli/api/ai/ui 四入口独立子进程、unique_pids=4；unique_digests=1、unique_artifact_digests=1；same_digest=true，四 returncode=0。",
+          "evidence_file": "v2/evidence/stage4/T4-5-8-four-entry.json",
+          "gap": null
+        },
+        {
+          "kind": "test",
+          "ref": "v2/tests/test_stage3_live_and_stage4_independent.py::test_four_entry_isolated_processes_same_digests",
+          "excerpt": "四入口在独立临时工作树同 payload 计算、哈希一致。",
+          "evidence_file": "raw/pytest-full.log",
+          "gap": null
+        }
+      ],
+      "gaps": [
+        "四入口同哈希为内部证据；缺外部独立参照实现/黄金向量，入口一致性未经第三方独立来源复核。"
+      ],
+      "note": "四入口同配置同哈希为仓库内部证据，无外部独立对照实现或黄金向量；入口一致性未经第三方独立来源复核（同 P2-e）。"
+    },
+    {
+      "id": "REQ-12",
+      "goal": "自举 B1–B4 与收口回滚（任务书 §四阶段4；v8.0/v22.0）",
+      "source": "任务书 §四阶段4；docs v8.0/v22.0",
+      "verdict": "pass",
+      "label": "通过",
+      "evidence": [
+        {
+          "kind": "probe",
+          "ref": "raw/bootstrap-probe.log",
+          "excerpt": "l1_regen_equal=true、runtime_load 14/14 all_ok、engine_participates=false、validates_self=true；stage4 20 独立子进程自举+真回滚用例通过。",
+          "evidence_file": "raw/bootstrap-probe.log",
+          "gap": null
+        }
+      ],
+      "gaps": [],
+      "note": "自举环机制与回滚证据达成；独立性边界单列保留。"
+    },
+    {
+      "id": "REQ-13",
+      "goal": "五阶段硬门禁与每阶段四件汇报（任务书 §四/§六）",
+      "source": "任务书 §四/§六",
+      "verdict": "fail",
+      "label": "不通过",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "v2/tests/test_stage1_vertical.py::test_chain_delivers_through_three_bodies",
+          "excerpt": "阶段 1 纵向打通、阶段 2 协议覆盖、阶段 3/4 用例在 574 全绿。",
+          "evidence_file": "raw/pytest-full.log",
+          "gap": null
+        }
+      ],
+      "gaps": [
+        "阶段四件汇报尚未在稳定版治理下封存；P2-e 外部独立参照/黄金向量未取得。（托管门禁原始证据 R26 已取得并独立核验：seal 50487544188 head b4f4899 16/16 success。）"
+      ],
+      "note": "阶段 3/4 机器门禁绿，托管 v2-seal 原始证据 R26 已复核（seal 50487544188 16/16 success，head b4f4899）；阶段四件汇报尚未在稳定版治理下封存。"
+    },
+    {
+      "id": "REQ-14",
+      "goal": "铁律 7 条与禁造假（任务书 §五）",
+      "source": "任务书 §五 铁律1–7",
+      "verdict": "pass",
+      "label": "通过",
+      "evidence": [
+        {
+          "kind": "probe",
+          "ref": "raw/governance.log",
+          "excerpt": "治理测试 23 passed；代码审计未见伪造运行数据；托管 r17 日志凭据被 GitHub 掩码 ***，无明文 token/authorization。",
+          "evidence_file": "raw/governance.log",
+          "gap": null
+        }
+      ],
+      "gaps": [],
+      "note": "未见静态截图/假动画/伪造运行数据/第二通道。"
+    },
+    {
+      "id": "REQ-15",
+      "goal": "背景业务语义：量化交易域（任务书 §一；v0.7/v0.5）",
+      "source": "任务书 §一.1/§四阶段3；docs v0.7/v0.5",
+      "verdict": "fail",
+      "label": "不通过",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "v2/tests/test_stage3_stage4_growth.py::test_t3_10_linter_has_30_rules_and_detects_issue",
+          "excerpt": "linter≥30 规则用例通过；100 模板活部署六件事归档。",
+          "evidence_file": "raw/pytest-full.log",
+          "gap": null
+        }
+      ],
+      "gaps": [
+        "模板在合成/临时引擎运行；量化业务语义未全量闭环；signal_pool 子体内联；无外部第三方独立对照/黄金向量。"
+      ],
+      "note": "量化业务铺开的真实运行证据未全量闭环；signal_pool 子体 delay/drain 在父体生成代码内联、未单独注册进引擎；无外部第三方独立对照/黄金向量。"
+    },
+    {
+      "id": "REQ-16",
+      "goal": "后续设计文档目标：人工界面完整规格 H1–H25 与自由设计工作台 v2.0 验收 1–14（v6.0/v2.0/v5.0）",
+      "source": "docs v6.0（H1–H25）、v2.0（验收1–14）、v5.0 全生命周期；spec §11.3 要求覆盖",
+      "verdict": "pass",
+      "label": "通过",
+      "evidence": [
+        {
+          "kind": "probe",
+          "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+          "excerpt": "真实浏览器 E2E 走通工作台主流程：打开工作台、表单→JSON、校验、测试、保存+生成+应用、审查+发布、审计时间线、撤销/重做、引擎消费新体；10 步全 true、4 张真实截图。",
+          "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+          "gap": null
+        },
+        {
+          "kind": "test",
+          "ref": "v2/tests/test_h_wb_backend_depth.py::test_h24_ui_components_on_same_engine",
+          "excerpt": "H/WB 后端 Definition API/工作台方法映射用例在全量 574/0 套件内通过（hwb 深度 8 项 + r9 3 项）。",
+          "evidence_file": "raw/pytest-full.log",
+          "gap": null
+        }
+      ],
+      "gaps": [],
+      "note": "人工主入口与自由工作台主链路有真实浏览器 E2E 直接证据；未走查项单列精确缺口。"
+    },
+    {
+      "id": "REQ-17",
+      "goal": "纯配置可延伸门禁（阶段2→3 硬门禁；用户 2026-12-19 指示）",
+      "source": "用户 2026-12-19 指示「完全不合格…后就只能配置，不再手写代码。现在的界面和功能根本无法完成后面的纯配置」+ 任务书 §二.1/§二.2/§三/§四阶段3",
+      "verdict": "pass",
+      "label": "通过",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "v2/tests/test_pure_config_workbench.py::test_workbench_validate_test_generate_rsi14_pure_config",
+          "excerpt": "纯配置工作台 validate/test/generate 探针体 rsi14：tested outputs_count=17、生成 probe.rsi14.generated.py 含 build/def fn 与 hash；verify_artifacts 0 不一致。",
+          "evidence_file": "raw/pytest-full.log",
+          "gap": null
+        },
+        {
+          "kind": "probe",
+          "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+          "excerpt": "浏览器 E2E 经界面为新统一体 probe.ui_r18 走通校验→测试→生成应用→发布；生成产物含 def build；未写入 RESOURCE_SCHEMAS（operators.py 无 ui_r18）。",
+          "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+          "gap": null
+        },
+        {
+          "kind": "test",
+          "ref": "v2/tests/test_r16_strict_gaps.py::test_loader_prefers_generated_and_never_calls_legacy_factory_for_14_configured",
+          "excerpt": "14 常驻体经生成产物加载、factory 被替换为必抛异常后 lookup 全 callable；codegen 无 factory import。",
+          "evidence_file": "raw/pytest-full.log",
+          "gap": null
+        }
+      ],
+      "gaps": [],
+      "note": "纯配置可延伸门禁在工作台探针体与浏览器 E2E 层面达成；残差已单列。"
+    }
+  ]
+}
