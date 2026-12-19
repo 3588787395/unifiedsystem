@@ -13,7 +13,9 @@ def test_real_chromium_workbench_end_to_end():
     assert ev["all_ok"] is True and ev["engine_errors"] == []
     by = {s["step"]: s for s in ev["steps"]}
     for name in ("01_page_load_canvas", "02_open_workbench", "03_form_to_json", "04_validate", "05_test",
-                 "06_apply_generate", "07_publish", "08_audit_timeline", "10_engine_consumes_new_body"):
+                 "06_apply_generate", "07_publish", "08_audit_timeline", "10_engine_consumes_new_body",
+                 "11_collab_comment", "12_expr_eval", "13_dsl_export", "14_command_palette_search",
+                 "15_command_palette_locate", "16_layout_add_layer", "17_refactor_record", "18_ai_propose_and_reject"):
         assert by[name]["ok"] is True, by[name]
     assert len(ev["screenshots"]) >= 4
     for rel in ev["screenshots"]:

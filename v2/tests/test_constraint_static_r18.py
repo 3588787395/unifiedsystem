@@ -66,3 +66,61 @@ def test_m3_meta_codegen_has_no_concrete_behavior_template_names():
     assert "from v2.resources.codegen_templates import render_code as _template_render" in meta_src
     tpl = (ROOT / "v2/resources/codegen_templates.py").read_text(encoding="utf-8")
     assert "def render_code(" in tpl and all(n in tpl for n in ("rolling_indicator", "tick_source", "signal_pool"))
+
+
+def test_g2_boundary_layers_outer_to_inner_order_structure():
+    """G2/v25：最外 无穷画布 → 协议汽泡 → 色身 → 生活环境，逐层嵌套且标题顺序固定。"""
+    from v2.meta.config_loader import load_config
+    from v2.seal.formation import validate
+    from v2.ui import boundary
+    cfg = load_config(ROOT / "v2/config")
+    rep = validate(cfg, __import__("v2.meta.config_loader", fromlist=["declared_streams"]).declared_streams(cfg), None, 0.0)
+    m = boundary.build_model(cfg, rep, {}, [])
+    prims = {p["id"]: p for p in boundary.boundary_primitives({"x": 14, "y": 66, "w": 1700, "h": 650}, m)}
+    proto, body, life = prims["bubble.protocol"], prims["bubble.body"], prims["bubble.life"]
+    # 最外画布标题在外层；三层由外到内严格包含
+    assert prims["canvas.title"]["layer"] == "背景"
+    assert proto["x"] < body["x"] < life["x"] and proto["y"] < body["y"] < life["y"]
+    assert proto["x"] + proto["w"] > body["x"] + body["w"] > life["x"] + life["w"]
+    assert proto["y"] + proto["h"] > body["y"] + body["h"] > life["y"] + life["h"]
+    assert prims["bubble.protocol.title"]["text"].startswith("第一层")
+    assert prims["bubble.body.title"]["text"].startswith("第二层")
+    assert prims["bubble.life.title"]["text"].startswith("第三层")
+
+
+def test_t2_five_layer_test_capability_report_has_real_cases_each_layer():
+    import json
+    d = json.loads((ROOT / "v2/evidence/test-layers/five-layer-capability.json").read_text(encoding="utf-8"))
+    assert d["all_ok"] is True and set(d["levels"]) == {"L1", "L2", "L3", "L4", "L5"}
+    for k, v in d["levels"].items():
+        assert v["ok"] and v["total_test_functions"] >= 2, (k, v["total_test_functions"])
+        assert all(f["exists"] and f["count"] > 0 for f in v["files"]), k
+    assert set(d["levels"]["L1"]["name"] for _ in [0]) == {"黑盒"}
+    assert d["levels"]["L5"]["name"] == "时间旅行"
+
+
+def test_a3_ai_can_only_propose_definitions_and_cannot_bypass_validation_or_write_artifacts(tmp_path):
+    import shutil
+    from v2.workbench import Workbench
+    from v2.pipeline import config_digest
+    from v2.meta.config_loader import load_config
+    cfg, art = tmp_path / "config", tmp_path / "artifacts"
+    shutil.copytree(ROOT / "v2/config", cfg); art.mkdir()
+    wb = Workbench(cfg, art)
+    before = config_digest(load_config(cfg))
+    # 合法提案只作为建议，未采纳不改任何文件
+    prop = wb.ai_propose("sma")["proposal"]
+    after_prop = config_digest(load_config(cfg))
+    assert before == after_prop and not list(art.glob("*.generated.py"))
+    # 拒绝：不改配置/不写产物
+    rj = wb.ai_decide("reject", prop, actor="ai", reason="test")
+    assert rj["ok"] and rj["mutates_config"] is False and config_digest(load_config(cfg)) == before
+    # 恶意采纳：缺 8 槽/非法形态/AI 试图写产物或越权改核心路径 → 校验拒绝，配置不变、零产物
+    evil = {"body": {"id": "evil.ai", "fn": "sdk.evil", "behavior": {"kind": "rolling_indicator"}, "artifact_path": "v2/meta/meta_body.py"}, "streams": []}
+    bad = wb.ai_decide("adopt", evil, actor="ai", reason="bypass attempt")
+    assert bad.get("ok") is False and config_digest(load_config(cfg)) == before and not list(art.glob("*.generated.py"))
+    # ai_decide 实现只经 Definition API，不直接写产物/元/引擎
+    src = (ROOT / "v2/workbench.py").read_text(encoding="utf-8")
+    block = src.split("def ai_decide", 1)[1].split("def runtime_views", 1)[0]
+    for forbidden in ("write_text", "open(", "v2/meta", "v2/engine", "artifacts_dir /", "factory("):
+        assert forbidden not in block, forbidden

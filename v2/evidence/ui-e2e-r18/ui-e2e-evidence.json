@@ -1,6 +1,6 @@
 {
   "evidence": "UI-BROWSER-E2E-R18",
-  "url": "http://127.0.0.1:33183/?ws=33184",
+  "url": "http://127.0.0.1:40507/?ws=40508",
   "headless_chromium": "/usr/local/bin/chromium",
   "all_ok": true,
   "steps": [
@@ -58,7 +58,7 @@
       "ok": true,
       "detail": {
         "ok": true,
-        "generated_py": "/tmp/ui-e2e-r18-dyjpch9p/artifacts/probe.ui_r18.generated.py",
+        "generated_py": "/tmp/ui-e2e-r18-2bm3fmo0/artifacts/probe.ui_r18.generated.py",
         "exists": true
       }
     },
@@ -86,11 +86,72 @@
       }
     },
     {
+      "step": "11_collab_comment",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "problems": null
+      }
+    },
+    {
+      "step": "12_expr_eval",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "result": null,
+        "ui": "{\"ok\":true,\"value\":16}"
+      }
+    },
+    {
+      "step": "13_dsl_export",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "chars": 16616
+      }
+    },
+    {
+      "step": "14_command_palette_search",
+      "ok": true,
+      "detail": {
+        "hits": 1
+      }
+    },
+    {
+      "step": "15_command_palette_locate",
+      "ok": true,
+      "detail": "已定位 probe.ui_r18"
+    },
+    {
+      "step": "16_layout_add_layer",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "problems": null
+      }
+    },
+    {
+      "step": "17_refactor_record",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "problems": null
+      }
+    },
+    {
+      "step": "18_ai_propose_and_reject",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "text": "已拒绝"
+      }
+    },
+    {
       "step": "10_engine_consumes_new_body",
       "ok": true,
       "detail": {
         "in_engine": true,
-        "sink_frames": 2,
+        "sink_frames": 3,
         "config_digest": null
       }
     }
@@ -118,8 +179,26 @@
     },
     "audit": {
       "ok": true
+    },
+    "collab": {
+      "ok": true
+    },
+    "expr": {
+      "ok": true
+    },
+    "dsl": {
+      "ok": true
+    },
+    "layout": {
+      "ok": true
+    },
+    "refactor": {
+      "ok": true
+    },
+    "ai_propose": {
+      "ok": true
     }
   },
   "engine_errors": [],
-  "summary_sha256": "eea9dd62bd91ec73f88490ad8d601721c49414dace73ad9cfa2a64f2367fadf6"
+  "summary_sha256": "fa996abaa2178670b2b89f07f9b42910e18e524ce33c5418dc74a8f38c2ad6d8"
 }

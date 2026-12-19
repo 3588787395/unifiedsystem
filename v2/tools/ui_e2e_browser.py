@@ -109,6 +109,48 @@ def main() -> int:
             rec("08_audit_timeline", au.get("ok") is True, {"ok": au.get("ok"), "entries": len(au.get("entries", au.get("timeline", [])) or [])})
             page.click("#wb-undo"); page.wait_for_timeout(200); page.click("#wb-redo"); page.wait_for_timeout(200)
             rec("09_undo_redo_ui", True, {"note": "UI 按钮可点击且无未捕获异常"})
+            # 隐藏底部面板（审计打开后会遮挡下方控件）继续专项交互
+            page.evaluate("document.getElementById('bottom-panel').style.display='none'")
+            # 协作评论
+            page.fill("#f-collab-text", "R19 browser E2E comment")
+            with page.expect_response(lambda r: "/api/workbench/collab" in r.url) as ri: page.click("#wb-collab")
+            cr = ri.value.json(); responses["collab"] = cr; page.wait_for_timeout(150)
+            rec("11_collab_comment", cr.get("ok") is True, {k: cr.get(k) for k in ("ok", "problems")})
+            # 表达式试算
+            page.fill("#expr-input", "(3+5)*2")
+            with page.expect_response(lambda r: "/api/workbench/expr" in r.url) as ri: page.click("#expr-run")
+            er = ri.value.json(); responses["expr"] = er; page.wait_for_timeout(150)
+            expr_text = page.locator("#expr-result").inner_text()
+            rec("12_expr_eval", er.get("ok") is True and "16" in expr_text, {"ok": er.get("ok"), "result": er.get("result"), "ui": expr_text[:80]})
+            # DSL 导出
+            with page.expect_response(lambda r: "/api/workbench/dsl" in r.url) as ri: page.click("#dsl-export")
+            dr = ri.value.json(); responses["dsl"] = dr; page.wait_for_timeout(150)
+            dsl_text = page.locator("#dsl-text").input_value()
+            rec("13_dsl_export", dr.get("ok") is True and "probe.ui_r18" in dsl_text, {"ok": dr.get("ok"), "chars": len(dsl_text)})
+            # 命令面板全局搜索并定位刚建的体
+            page.click("#cmd-palette-btn"); page.wait_for_selector("#cmd-overlay", state="visible", timeout=3000)
+            page.fill("#cmd-input", "probe.ui_r18"); page.wait_for_timeout(200)
+            hits = page.locator(".cmd-hit")
+            rec("14_command_palette_search", hits.count() >= 1, {"hits": hits.count()})
+            if hits.count() >= 1:
+                hits.first.click(); page.wait_for_timeout(250)
+            rec("15_command_palette_locate", "已定位 probe.ui_r18" in page.locator("#wb-out").inner_text(), page.locator("#wb-out").inner_text()[:100])
+            # 层/布局
+            page.fill("#layer-name", "E2E层")
+            with page.expect_response(lambda r: "/api/workbench/layout" in r.url) as ri: page.click("#layer-add")
+            lr = ri.value.json(); responses["layout"] = lr; page.wait_for_timeout(150)
+            rec("16_layout_add_layer", lr.get("ok") is True, {k: lr.get(k) for k in ("ok", "problems")})
+            # 重构记录
+            page.fill("#f-ref-reason", "R19 E2E refactor record")
+            with page.expect_response(lambda r: "/api/workbench/refactor" in r.url) as ri: page.click("#wb-refactor")
+            rr = ri.value.json(); responses["refactor"] = rr; page.wait_for_timeout(150)
+            rec("17_refactor_record", rr.get("ok") is True, {k: rr.get(k) for k in ("ok", "problems")})
+            # AI 提案后拒绝：AI 只能提案，不能绕过校验直接写产物
+            page.fill("#ai-prompt", "sma")
+            with page.expect_response(lambda r: "/api/workbench/ai_propose" in r.url) as ri: page.click("#ai-propose")
+            ai = ri.value.json(); responses["ai_propose"] = ai; page.wait_for_timeout(150)
+            page.click("#ai-reject"); page.wait_for_timeout(150)
+            rec("18_ai_propose_and_reject", ai.get("ok") is True and "已拒绝" in page.locator("#ai-proposal").inner_text(), {"ok": ai.get("ok"), "text": page.locator("#ai-proposal").inner_text()[:80]})
             # 关闭工作台，检查运行期引擎与画布帧
             page.click("#wb-head-close"); page.wait_for_timeout(700)
             alive = "probe.ui_r18" in engine.bodies

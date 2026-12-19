@@ -1,0 +1,367 @@
+{
+  "schema": "five.layer.test.capability.v1",
+  "levels": {
+    "L1": {
+      "name": "黑盒",
+      "desc": "只通过公共入口/真实浏览器/真实引擎黑盒验证行为，不依赖内部实现断言",
+      "tests": [
+        "test_pipeline_e2e.py",
+        "test_ui_e2e_browser.py",
+        "test_pure_config_workbench.py"
+      ],
+      "files": [
+        {
+          "test_file": "v2/tests/test_pipeline_e2e.py",
+          "exists": true,
+          "test_functions": [
+            "test_full_pipeline_ok",
+            "test_generation_is_deterministic",
+            "test_tampered_artifact_is_detected",
+            "test_artifacts_have_generated_header",
+            "test_engine_runs_and_emits_real_render_frames",
+            "test_render_frame_is_pure_function_of_config",
+            "test_terminal_receives_frames_from_engine",
+            "test_config_change_updates_canvas_within_budget",
+            "test_deletion_of_terminal_keeps_engine_running"
+          ],
+          "count": 9
+        },
+        {
+          "test_file": "v2/tests/test_ui_e2e_browser.py",
+          "exists": true,
+          "test_functions": [
+            "test_real_chromium_workbench_end_to_end"
+          ],
+          "count": 1
+        },
+        {
+          "test_file": "v2/tests/test_pure_config_workbench.py",
+          "exists": true,
+          "test_functions": [
+            "test_generated_executable_artifacts_present_and_loader_reads_them",
+            "test_workbench_validate_test_generate_rsi14_pure_config",
+            "test_workbench_validation_rejects_bad_behavior_without_writing",
+            "test_workbench_delete_body_tmp",
+            "test_hot_sync_adds_body_and_engine_computes_rsi",
+            "test_workbench_http_api_and_apply_callback",
+            "test_cli_config_write_commands",
+            "test_pure_config_canvas_frame_contains_new_card"
+          ],
+          "count": 8
+        }
+      ],
+      "total_test_functions": 18,
+      "ok": true
+    },
+    "L2": {
+      "name": "镜像",
+      "desc": "以手写基线/参考生成作镜像对照，验证生成物与基线行为/字节等价",
+      "tests": [
+        "test_t28_bytes.py",
+        "test_meta_generation.py",
+        "test_constraint_static_r18.py"
+      ],
+      "files": [
+        {
+          "test_file": "v2/tests/test_t28_bytes.py",
+          "exists": true,
+          "test_functions": [
+            "test_all_artifacts_byte_identical_to_regeneration",
+            "test_handwritten_reference_encoder_has_resolution",
+            "test_comparator_detects_six_mutation_cases",
+            "test_first_diff_reports_first_byte_offset",
+            "test_handwritten_legacy_vs_generated_behavior_equivalence",
+            "test_t28_behavior_discrimination_and_spec_oracle"
+          ],
+          "count": 6
+        },
+        {
+          "test_file": "v2/tests/test_meta_generation.py",
+          "exists": true,
+          "test_functions": [
+            "test_pipeline_no_longer_formats_artifact_header",
+            "test_generator_identity_comes_from_meta_self_instance",
+            "test_meta_self_config_change_emits_all_artifact_bytes"
+          ],
+          "count": 3
+        },
+        {
+          "test_file": "v2/tests/test_constraint_static_r18.py",
+          "exists": true,
+          "test_functions": [
+            "test_s5_engine_has_no_business_identifiers_new_needs_never_edit_engine",
+            "test_v6_canvas_is_meta_ui_field_with_world_infinite_layers_primitives",
+            "test_v7_render_frame_is_incremental_diff_not_full_replay",
+            "test_v11_terminal_reads_only_frames_and_has_no_second_channel",
+            "test_m3_meta_codegen_has_no_concrete_behavior_template_names"
+          ],
+          "count": 5
+        }
+      ],
+      "total_test_functions": 14,
+      "ok": true
+    },
+    "L3": {
+      "name": "注入",
+      "desc": "注入违规形态/非法配置/故障事件验证门禁与拒绝路径",
+      "tests": [
+        "test_formation_block.py",
+        "test_env_rules.py",
+        "test_body_form.py",
+        "test_backpressure_s9.py"
+      ],
+      "files": [
+        {
+          "test_file": "v2/tests/test_formation_block.py",
+          "exists": true,
+          "test_functions": [
+            "test_legal_config_passes",
+            "test_missing_id",
+            "test_duplicate_id",
+            "test_child_duplicate_of_parent_id",
+            "test_missing_fn",
+            "test_missing_ui",
+            "test_empty_ui",
+            "test_ui_missing_field_coverage",
+            "test_undeclared_stream",
+            "test_timer_interval_zero",
+            "test_timer_end_time_past",
+            "test_children_over_capacity",
+            "test_form_f00",
+            "test_form_f16",
+            "test_boolean_as_field_is_illegal",
+            "test_depth_over_4",
+            "test_bonding_no_upstream",
+            "test_child_duplicate_id",
+            "test_hund_slot_overlap",
+            "test_state_without_schema",
+            "test_ninth_field_is_impossible",
+            "test_all_sixteen_rules_registered"
+          ],
+          "count": 22
+        },
+        {
+          "test_file": "v2/tests/test_env_rules.py",
+          "exists": true,
+          "test_functions": [
+            "test_l1_correct_subject_passes_everything",
+            "test_l2_fn_raises_fails_contract",
+            "test_l3_nondeterministic_state_detected",
+            "test_l4_input_without_output_fails_property",
+            "test_l5_upstream_missing_fails_integration",
+            "test_l6_deletion_keeps_others_running",
+            "test_l7_replay_mismatch_is_detected",
+            "test_l7_replay_restores_original_state",
+            "test_l8_timer_sequence_mismatch_detected",
+            "test_l9_claiming_done_with_failing_test_is_not_done",
+            "test_l10_minimal_stub_metatest_passes",
+            "test_environment_rules_have_a_case"
+          ],
+          "count": 12
+        },
+        {
+          "test_file": "v2/tests/test_body_form.py",
+          "exists": true,
+          "test_functions": [
+            "test_c1_subscribe_derives_in_port",
+            "test_c2_produce_derives_out_port",
+            "test_c3_fn_derives_fn_label",
+            "test_c4_state_derives_state_region",
+            "test_c5_timer_derives_badge",
+            "test_c6_children_derive_control",
+            "test_c7_absent_field_shows_dash_and_grey",
+            "test_c8_inheritance_keeps_template_elements",
+            "test_c9_ui_extension_is_allowed",
+            "test_c10_missing_element_fails_generation",
+            "test_c10b_configured_field_requires_element_coverage",
+            "test_c10b_field_without_declared_element_still_derives_but_is_marked",
+            "test_extension_pointing_to_missing_field_fails",
+            "test_every_function_field_has_an_element"
+          ],
+          "count": 14
+        },
+        {
+          "test_file": "v2/tests/test_backpressure_s9.py",
+          "exists": true,
+          "test_functions": [
+            "test_block_never_silently_drops",
+            "test_congestion_signal_reaches_upstream",
+            "test_drop_counts_exactly_and_out_does_not_grow",
+            "test_out_equals_real_deliveries_not_attempts",
+            "test_block_and_drop_are_distinguishable",
+            "test_subscription_backpressure_must_match_stream_contract",
+            "test_pending_block_survives_engine_snapshot_and_restore",
+            "test_legacy_snapshot_without_bus_key_is_skipped_silently",
+            "test_e6_reference_identity_does_not_survive_snapshot_boundary",
+            "test_fanout_shares_the_same_event_object",
+            "test_accounting_identity_holds_across_drain",
+            "test_pending_block_is_bounded",
+            "test_subscriptions_survive_snapshot_restore"
+          ],
+          "count": 13
+        }
+      ],
+      "total_test_functions": 61,
+      "ok": true
+    },
+    "L4": {
+      "name": "白盒",
+      "desc": "白盒验证内部结构/不变量/后端深度/审计与并发",
+      "tests": [
+        "test_engine.py",
+        "test_h_wb_backend_depth.py",
+        "test_audit_concurrency_persistence.py",
+        "test_determinism_strong_assertions.py"
+      ],
+      "files": [
+        {
+          "test_file": "v2/tests/test_engine.py",
+          "exists": true,
+          "test_functions": [
+            "test_delivery_follows_subscription_table",
+            "test_fanout_and_chain",
+            "test_backpressure_signal_is_transmitted_not_judged",
+            "test_backpressure_drop_policy",
+            "test_snapshot_is_byte_level_and_hash_checked",
+            "test_snapshot_tamper_is_rejected",
+            "test_timer_renew_before_publish",
+            "test_timer_rejects_illegal_registration",
+            "test_timer_heap_is_not_snapshotted",
+            "test_timer_sequence_deterministic_across_runs",
+            "test_graph_version_switch_is_single_change_point",
+            "test_engine_has_no_kind_branching"
+          ],
+          "count": 12
+        },
+        {
+          "test_file": "v2/tests/test_h_wb_backend_depth.py",
+          "exists": true,
+          "test_functions": [
+            "test_backend_undo_redo_persists_across_sessions",
+            "test_backend_collaboration_multirole_persisted",
+            "test_ai_assist_reject_and_adopt_only_change_definition",
+            "test_command_palette_and_global_search_backend",
+            "test_compile_time_compiler_vs_runtime_readonly_mirror",
+            "test_h25_wb14_semantics_mapping_table_complete",
+            "test_audit_diff_backend",
+            "test_h24_ui_components_on_same_engine"
+          ],
+          "count": 8
+        },
+        {
+          "test_file": "v2/tests/test_audit_concurrency_persistence.py",
+          "exists": true,
+          "test_functions": [
+            "test_multirole_history_persists_across_instances",
+            "test_concurrent_thread_append_no_corruption",
+            "test_concurrent_multiprocess_append_no_corruption",
+            "test_tamper_and_broken_chain_detected"
+          ],
+          "count": 4
+        },
+        {
+          "test_file": "v2/tests/test_determinism_strong_assertions.py",
+          "exists": true,
+          "test_functions": [
+            "test_s9_pending_overflow_bounded_exact_accounting",
+            "test_timer_sequence_two_runs_exact_values_and_deterministic",
+            "test_replay_two_fresh_engines_bytes_and_frames_identical"
+          ],
+          "count": 3
+        }
+      ],
+      "total_test_functions": 27,
+      "ok": true
+    },
+    "L5": {
+      "name": "时间旅行",
+      "desc": "快照/回放/延迟/定时序列的时间旅行等价性",
+      "tests": [
+        "test_materializer.py",
+        "test_stage2_delay_feedback.py",
+        "test_pipeline_e2e.py"
+      ],
+      "files": [
+        {
+          "test_file": "v2/tests/test_materializer.py",
+          "exists": true,
+          "test_functions": [
+            "test_delta_accumulation_matches_hand_computed_store_and_snapshot",
+            "test_snapshot_content_equals_recomputation_from_store_only",
+            "test_s8_snapshot_plus_replay_is_byte_identical",
+            "test_s8_replay_through_the_engine_delivers_identical_store_bytes",
+            "test_runs_with_engine_none_and_no_ui_state",
+            "test_body_has_no_timer_and_no_children_so_it_needs_no_clock",
+            "test_same_input_twice_gives_same_store_sha256",
+            "test_delta_math_is_pure_integer_and_clock_free",
+            "test_config_passes_formation_and_body_form",
+            "test_delta_stream_is_declared_as_delta_payload_with_baseline",
+            "test_artifacts_exist_and_verify"
+          ],
+          "count": 11
+        },
+        {
+          "test_file": "v2/tests/test_stage2_delay_feedback.py",
+          "exists": true,
+          "test_functions": [
+            "test_body_file_exists_and_is_loaded",
+            "test_delay_body_declares_exactly_the_8_protocol_fields",
+            "test_form_number_is_f30_by_derivation",
+            "test_whole_config_passes_formation_including_r9",
+            "test_r9_fires_when_the_delay_edge_is_short_circuited",
+            "test_timer_is_legal_and_renews_forever",
+            "test_delay_fn_never_returns_next_trigger_and_never_touches_timer_heap",
+            "test_delay_fn_effects_only_state_and_events",
+            "test_s2_no_event_before_due",
+            "test_s2_dequeue_happens_exactly_on_due_tick",
+            "test_s2_empty_queue_timer_idles_with_zero_output",
+            "test_s2_timer_fires_every_tick_for_delay_body",
+            "test_unit_level_due_boundary",
+            "test_unit_level_ignores_foreign_timer_events",
+            "test_s5_loop_has_all_four_stages_and_closes",
+            "test_s5_closed_loop_signal_is_driven_by_feedback",
+            "test_s5_closed_signal_carries_feedback_ids",
+            "test_s5_no_deadlock_bounded_delivery",
+            "test_s5_no_residue_after_each_step",
+            "test_s5_loop_converges_not_diverges",
+            "test_sc4_replay_byte_identical",
+            "test_sc4_snapshot_carries_inflight_delay",
+            "test_delay_registered_in_engine_with_its_timer_running",
+            "test_timer_renew_before_publish_keeps_delay_beat_alive",
+            "test_delay_queue_capacity_is_bounded",
+            "test_s1_envelope_has_exactly_eight_fields_and_matches_event_contract",
+            "test_s1_subscription_filters_declared_and_enforced_in_the_operator",
+            "test_s3_delay_queue_is_bounded_fifo_window_in_state",
+            "test_s3_state_schema_declared_and_carried_by_assemble",
+            "test_s4_activation_without_computation_on_foreign_timer",
+            "test_sc1_five_minute_timer_source_activates_compute_only_when_producing",
+            "test_sc2_ma20_window_matches_hand_computation",
+            "test_sc5_snapshot_at_arbitrary_tick_replays_byte_identical",
+            "test_sc6_timer_event_time_equals_wall_clock_and_replay_matches"
+          ],
+          "count": 34
+        },
+        {
+          "test_file": "v2/tests/test_pipeline_e2e.py",
+          "exists": true,
+          "test_functions": [
+            "test_full_pipeline_ok",
+            "test_generation_is_deterministic",
+            "test_tampered_artifact_is_detected",
+            "test_artifacts_have_generated_header",
+            "test_engine_runs_and_emits_real_render_frames",
+            "test_render_frame_is_pure_function_of_config",
+            "test_terminal_receives_frames_from_engine",
+            "test_config_change_updates_canvas_within_budget",
+            "test_deletion_of_terminal_keeps_engine_running"
+          ],
+          "count": 9
+        }
+      ],
+      "total_test_functions": 54,
+      "ok": true
+    }
+  },
+  "all_ok": true,
+  "note": "L1–L5 为测试能力层（黑盒/镜像/注入/白盒/时间旅行），不是代码目录分层"
+}
