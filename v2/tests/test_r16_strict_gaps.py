@@ -74,3 +74,33 @@ def test_a6_restore_snapshot_refuses_without_migration_and_allows_with_major_mig
     assert downgrade["ok"] is False and any("主版本" in p for p in downgrade["problems"])
     allowed = restore_snapshot(old, new, migration="m1")
     assert allowed["ok"] is True and allowed["migrated"] == "m1"
+
+
+def test_loader_prefers_generated_and_never_calls_legacy_factory_for_14_configured(monkeypatch):
+    """纯配置运行期：14 个引擎常驻体必须走生成产物；把 legacy operators.factory 替换为必抛异常后逐一重查仍全可调用。"""
+    from v2.runtime.spawn import spawn
+    from v2.resources import operators
+    rt = spawn(clock=lambda: 1.0, config_dir=str(ROOT / "v2/config"), artifacts_dir=str(ROOT / "v2/artifacts"))
+    loader = rt["loader"]
+    def _boom(*a, **k):
+        raise AssertionError("legacy operators.factory 不应被调用")
+    monkeypatch.setattr(operators, "factory", _boom)
+    loader.invalidate_generated()  # 清缓存强制从生成产物重新加载
+    gen_refs = loader._generated_refs()
+    builtin = {"meta.generator", "terminal.display"}
+    cfg_bodies = load_cfg_bodies()
+    assert len(cfg_bodies) == 14
+    for b in cfg_bodies:
+        ref = b.get("fn") or ((b.get("contract") or {}).get("fnRef"))
+        assert ref in builtin or ref in gen_refs, (b.get("id"), ref)
+        assert callable(loader.lookup(ref)), ref
+    rt["engine"].tick(); rt["engine"].deliver()
+    assert sorted(rt["engine"].bodies) == sorted(b["id"] for b in cfg_bodies)
+    # 生成器不得再生成回落手写注册表的 build()
+    src = (ROOT / "v2/meta/codegen.py").read_text(encoding="utf-8")
+    assert "from v2.resources.operators import factory" not in src
+
+
+def load_cfg_bodies():
+    from v2.meta.config_loader import load_config
+    return load_config(ROOT / "v2/config")["bodies"]

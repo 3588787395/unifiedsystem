@@ -17,7 +17,7 @@ OUT = ROOT / "evidence/test-layers"
 
 LAYER_RULES: dict[str, dict[str, Any]] = {
     "L1": {"name": "黑盒", "files": ["test_pipeline_e2e.py", "test_stage1_vertical.py", "test_stage2_delete.py",
-                                     "test_pure_config_workbench.py", "test_gate_operator_layer.py", "test_gate_switch_viz.py"]},
+                                     "test_pure_config_workbench.py", "test_gate_operator_layer.py", "test_gate_switch_viz.py", "test_ui_e2e_browser.py"]},
     "L2": {"name": "镜像", "files": ["test_t28_bytes.py", "test_meta_generation.py", "test_compile_elimination.py"]},
     "L3": {"name": "注入", "files": ["test_formation_block.py", "test_env_rules.py", "test_body_form.py",
                                      "test_anomaly_rules.py", "test_backpressure_s9.py", "test_module_switch.py"]},
@@ -26,7 +26,7 @@ LAYER_RULES: dict[str, dict[str, Any]] = {
                                      "test_protocol_visual.py", "test_ui_visualization.py", "test_terminal_contract.py",
                                      "test_st2_six_names.py", "test_governance.py", "test_lock_rework.py",
                                      "test_lock_outside_files.py", "test_lock_trust_root.py", "test_resource_protocol.py",
-                                     "test_k5_soft_warning.py", "test_constraint_table_count.py", "test_layers_report.py", "test_evolution_lifecycle.py", "test_designer_api.py", "test_stage3_stage4_growth.py", "test_r9_ui_backend.py", "test_boundary_visual_sync.py", "test_unittest_protocol_bridge.py", "test_audit_concurrency_persistence.py", "test_h_wb_backend_depth.py", "test_stage3_live_and_stage4_independent.py", "test_determinism_strong_assertions.py", "test_r16_strict_gaps.py"]},
+                                     "test_k5_soft_warning.py", "test_constraint_table_count.py", "test_layers_report.py", "test_evolution_lifecycle.py", "test_designer_api.py", "test_stage3_stage4_growth.py", "test_r9_ui_backend.py", "test_boundary_visual_sync.py", "test_unittest_protocol_bridge.py", "test_audit_concurrency_persistence.py", "test_h_wb_backend_depth.py", "test_stage3_live_and_stage4_independent.py", "test_determinism_strong_assertions.py", "test_r16_strict_gaps.py", "test_constraint_static_r18.py"]},
     "L5": {"name": "时间旅行", "files": ["test_materializer.py", "test_stage2_delay_feedback.py", "test_pipeline_e2e.py"]},
 }
 

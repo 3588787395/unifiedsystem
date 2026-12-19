@@ -51,7 +51,8 @@ def render_code(body: dict[str, Any], definition: dict[str, Any], gen_id: str, g
     elif fn_ref in ("meta.generator", "terminal.display"):
         lines += [f"FN_REF = {q(fn_ref)}", "RESIDENT_KERNEL = True", "", "def build(params=None):", "    def fn(body, event, engine):", "        raise RuntimeError('常驻内核由运行期绑定，不经生成业务算子执行')", "    return fn"]
     else:
-        lines += [f"FN_REF = {q(fn_ref)}", "", "def build(params=None):", "    from v2.resources.operators import factory", f"    return factory({q(fn_ref)}, dict(params or {{}}))"]
+        # 无 behavior 声明的测试探针/非业务体：生成不可执行占位，绝不回落手写业务注册表
+        lines += [f"FN_REF = {q(fn_ref)}", "", "def build(params=None):", "    def fn(body, event, engine):", f"        raise RuntimeError('未声明 behavior，禁止回落手写业务注册表: ' + {q(fn_ref)})", "    return fn"]
     out_lit = q(_out())
     lines = [line.replace("__OUT__", out_lit) for line in lines]
     code_body = "\n".join(lines) + "\n"

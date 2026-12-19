@@ -1,0 +1,125 @@
+{
+  "evidence": "UI-BROWSER-E2E-R18",
+  "url": "http://127.0.0.1:47305/?ws=47306",
+  "headless_chromium": "/usr/local/bin/chromium",
+  "all_ok": true,
+  "steps": [
+    {
+      "step": "01_page_load_canvas",
+      "ok": true,
+      "detail": "图元 541 · 相机 (405, 159) ×0.55 · 帧"
+    },
+    {
+      "step": "02_open_workbench",
+      "ok": true,
+      "detail": "缺少可执行产物 · 14 体 · 0 个 .py\n资源库\n统一体流契约模板\n+ 新指标统一体（模板）+ 空白统一体\ndashboard_viewbehavior\nsdk.dashboard.view\ndelay_feedbackbehavior\nsdk.delay.feedback\ndelta.genbehavior\n"
+    },
+    {
+      "step": "03_form_to_json",
+      "ok": true,
+      "detail": {
+        "behavior": {
+          "kind": "rolling_indicator",
+          "trigger_kind": "BarEvent",
+          "input_field": "price",
+          "output_kind": "FactorEvent",
+          "indicator": "sma",
+          "window": 5,
+          "output_stream": "factor.ui_r18",
+          "output_field": "ui_r18"
+        },
+        "produce": [
+          {
+            "stream": "factor.ui_r18",
+            "payload": "snapshot"
+          }
+        ]
+      }
+    },
+    {
+      "step": "04_validate",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "problems": []
+      }
+    },
+    {
+      "step": "05_test",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "outputs_count": 26,
+        "problems": null
+      }
+    },
+    {
+      "step": "06_apply_generate",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "generated_py": "/tmp/ui-e2e-r18-zxvs47fy/artifacts/probe.ui_r18.generated.py",
+        "exists": true
+      }
+    },
+    {
+      "step": "07_publish",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "problems": null
+      }
+    },
+    {
+      "step": "08_audit_timeline",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "entries": 5
+      }
+    },
+    {
+      "step": "09_undo_redo_ui",
+      "ok": true,
+      "detail": {
+        "note": "UI 按钮可点击且无未捕获异常"
+      }
+    },
+    {
+      "step": "10_engine_consumes_new_body",
+      "ok": true,
+      "detail": {
+        "in_engine": true,
+        "sink_frames": 2,
+        "config_digest": null
+      }
+    }
+  ],
+  "screenshots": [
+    "v2/evidence/ui-e2e-r18/01-canvas.png",
+    "v2/evidence/ui-e2e-r18/02-validated.png",
+    "v2/evidence/ui-e2e-r18/03-applied.png",
+    "v2/evidence/ui-e2e-r18/04-canvas-after-apply.png"
+  ],
+  "responses_summary": {
+    "validate": {
+      "ok": true,
+      "problems": []
+    },
+    "test": {
+      "ok": true,
+      "outputs_count": 26
+    },
+    "apply": {
+      "ok": true
+    },
+    "publish": {
+      "ok": true
+    },
+    "audit": {
+      "ok": true
+    }
+  },
+  "engine_errors": [],
+  "summary_sha256": "8138a0600bf21c2b57802c5a8f9ee0b85833f757c481efe605938780b7f3513d"
+}
