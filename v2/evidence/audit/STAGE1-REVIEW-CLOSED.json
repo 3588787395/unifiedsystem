@@ -1,0 +1,17 @@
+{
+  "head_at_review": "84d8786",
+  "verdict": "VERDICT-14 —— U10/U11/U12/U13/CRLF修复/截图证据/单B哈希 全部通过；技术上无待决问题",
+  "recheck": {
+    "pytest": "293 passed",
+    "acceptance": "33/33 EXIT=0",
+    "gate": "门禁全绿 GATE=0",
+    "loc": "engine 332 / meta 597≤660 / seed 157≤800 / formation 210≤300 / body_form 104≤200 / stub 27≤100",
+    "cli_check": "problems: [] CHECK=0",
+    "lock": "EXIT=1（治理拦截，6 个结界文件待批）"
+  },
+  "decision_b_hash_mismatch": 0,
+  "unstaged_count": 4,
+  "signing_blocker": "approvers: []。lead 不自批、不以技术审核冒充审批。需 ≥2 名非作者人类审批人，或所有者显式签署治理偏离。",
+  "reviewer_directive_u14": "维持 open_items[5] 记录，不单开 DECISION-C；进入新阶段时把 governance 分组补进 seal.lock.json 作为该次 DECISION 的一部分。",
+  "reviewer_standing_warning": "在 seal.lock.json 补上治理分组之前，verify_staged.py 不受保护——当前这把锁锁不住自己。"
+}

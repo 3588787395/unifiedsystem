@@ -1,0 +1,268 @@
+[
+  {
+    "id": "REQ-01",
+    "requirement": "活系统最终验收（任务书 §〇）",
+    "source": "任务书 §〇 你的角色与本轮目标",
+    "status": "部分",
+    "blocking": true,
+    "evidence": [
+      "CLI run 可起真实引擎；demo 证据 evidence.json progress.green=15/total=15，gate_passed=true，verify_mismatches=[]",
+      "e2e-result.json ok=true，console_errors=[]，page_errors=[]；final_state probe_present=true / generated_py_count=15",
+      "collect_six.py 真实 spawn 引擎、60 ticks、snapshot/restore 前后状态比对（C5）",
+      "全量 pytest 493 passed（reviewer 复跑 raw/pytest-full.log，101.15s）"
+    ],
+    "gaps": [
+      "阶段3 业务 0/15、阶段4 未开始（tasks.md T3/T4 全部 unchecked）",
+      "纯配置门禁 G4 未完整满足（见 REQ-17 / NC-12），尚不能称可延伸活系统",
+      "最终验收条件（全阶段交付）未达成"
+    ],
+    "rationale": "可跑的演示与真实数据存在，但最终验收要求阶段0–4全部收口；当前阶段3/4 未开始、纯配置门禁部分未过，故最终验收未达成，记部分（阻断性）。"
+  },
+  {
+    "id": "REQ-02",
+    "requirement": "唯一实体架构 / 元统一体按配置生成产物代码（GENERATED 头+哈希，手改无效）",
+    "source": "任务书 §〇/§二；docs v7.0/v10.0/v17.0",
+    "status": "部分",
+    "blocking": true,
+    "evidence": [
+      "生产 v2/artifacts 14 个 .generated.py 全部 compile 通过；内部 sha256 自校验 14/14 一致",
+      "loader.py 生成产物优先加载、校验哈希、缓存/失效；factor_calc 已脱离 operators.factory 独立生成",
+      "meta_body.render_artifact() 同时产出可执行 code 与冻结描述符"
+    ],
+    "gaps": [
+      "12 个业务体中仅 factor_calc(1/12) 由生成产物实现；其余 11 个运行期仍回落手写 operators.factory",
+      "operators.py 仍 1277 行、RESOURCE_SCHEMAS 仍 15 项，未新增手写业务条目，但运行期业务实现主要仍来自手写注册表"
+    ],
+    "rationale": "“只写配置→元统一体生成产物代码”链路已部分打通，但运行期生成化覆盖率 1/12，未达到 REQ-02 完整口径，记部分（阻断）。"
+  },
+  {
+    "id": "REQ-03",
+    "requirement": "手写核心常数达标 / 不写产物代码 / 不绕校验器",
+    "source": "任务书 §二.1/§三 速查表/§五.1",
+    "status": "部分",
+    "blocking": false,
+    "evidence": [
+      "loc 实测：engine 332 / meta 607≤660 / seed 157≤800 / formation 286≤300 / body_form 104≤200 / stub 27≤100（raw/loc.log）",
+      "新增产物由 meta 按 behavior DSL 生成；未发现手写业务算子冒充纯配置"
+    ],
+    "gaps": [
+      "新增算子仍依赖手写 factory 回落路径，违反“不写代码只写配置”的延伸口径",
+      "派生约束 L9 最小自锁基线 ≤200 行信任根与测试未落地（NC-03）"
+    ],
+    "rationale": "六项手写核心行数达标，但纯配置延伸与信任根派生约束未闭环，记部分。"
+  },
+  {
+    "id": "REQ-04",
+    "requirement": "三结界（阵法/色身/测试统一体）与结界锁定",
+    "source": "任务书 §二.2/§三/§四阶段0/§五.2",
+    "status": "部分",
+    "blocking": false,
+    "evidence": [
+      "故意违规 37 项、色身 17 项、环境 18 项测试全过；cli check rules=[]、problems=[]、operator_layer ok checked=14",
+      "校验管线先于写入；workbench 临时副本校验后才提交"
+    ],
+    "gaps": [
+      "lock.py status exit=1 / LOCK_MISMATCH，11 项差异（raw/lock-status.log）；阶段0“上锁/重封”未闭环",
+      "A–H 审批 pending、approvers/signer 为空；未执行 seal"
+    ],
+    "rationale": "结界可拦/可测成立，但锁治理未收口，记部分（边界开放项 NC-08）。"
+  },
+  {
+    "id": "REQ-05",
+    "requirement": "8 字段、R1–R16 协议与生成流（30 合法往返 / 2 非法被拒 / 哈希一致）",
+    "source": "任务书 §三；docs v10.0/v11.0/v17.0/v21.0",
+    "status": "已验证",
+    "blocking": false,
+    "evidence": [
+      "test_stage2_fullspace 75 passed（focused 复跑 108 passed 含全空间）；32 形态表/30 合法往返/F00+F16 被拒/三表示一致",
+      "formation 违规全部拦截；cli check 14 体表单 F24–F31"
+    ],
+    "gaps": [],
+    "rationale": "协议全空间与生成流在当前工作树测试通过，记已验证。"
+  },
+  {
+    "id": "REQ-06",
+    "requirement": "事件/状态/快照/延迟/定时确定性（投递/背压/树形快照/图版本/唯一定时器/回放字节一致）",
+    "source": "任务书 §三；docs v11.0/v19.0/v22.0",
+    "status": "部分",
+    "blocking": false,
+    "evidence": [
+      "快照/恢复、回放、定时序列、背压账目（block/drop/pending_block）测试通过；backpressure_s9 13 passed",
+      "collect_six snapshot()/restore() 前后状态一致（C5）"
+    ],
+    "gaps": [
+      "语义矩阵 S9 背压“下游拥塞反压上游、上游降速”强=0/弱=0，未命中；链式反压上游语义无断言",
+      "S11 删除检验、S12 容器编译期消除、S15 UI/无UI 同源 仅弱断言命中（矩阵 r27-semantic-matrix.txt）"
+    ],
+    "rationale": "事务/快照/定时有测试，但规范场景“背压沿订阅链反压上游”未验证，记部分。"
+  },
+  {
+    "id": "REQ-07",
+    "requirement": "可视化即开发（画布=元统一体 ui；配置变更→画布更新；红绿状态与进度系统计算）",
+    "source": "任务书 §三/§五.3/§五.7；docs v17.0/v24.0",
+    "status": "部分",
+    "blocking": false,
+    "evidence": [
+      "R7 新增配置工作台：创建/编辑 body/stream JSON→校验→测试→保存生成→应用到运行期；HTTP API 接通",
+      "真实 Chromium E2E：01–04 截图，console/page error 0；after 画布出现 probe.rsi14 卡片"
+    ],
+    "gaps": [
+      "完整 H1–H25 自由设计器未实现：无自由拓扑拖拽连线、无 state schema 向导/定时表单、无撤销重做/自动保存、无 diff 审查/发布向导/回滚审计时间线/评论协作/AI 面板/命令面板/状态栏",
+      "REQ-16 完整设计目标未达成"
+    ],
+    "rationale": "最小配置闭环骨架已可用，但完整可视化开发能力未落地，记部分。"
+  },
+  {
+    "id": "REQ-08",
+    "requirement": "完成六件事判据（产物存在/哈希一致/测试通过/端到端真实数据/快照恢复/删除可跑）",
+    "source": "任务书 §二.3/§三 快查表",
+    "status": "已验证",
+    "blocking": false,
+    "evidence": [
+      "阶段2 14/14 绿卡；test_stage2_delete 13 passed；demo probe.rsi14 C1–C6 全 true",
+      "verify_artifacts 14/14 无 mismatch；evidence.json verify_mismatches=[]"
+    ],
+    "gaps": [],
+    "rationale": "六件事证据链在既有体与 demo 新算子上均成立，记已验证。"
+  },
+  {
+    "id": "REQ-09",
+    "requirement": "测试统一体与先测后开发（先测后造；测试是统一体；故意违规≥7 全拦；测试桩≤100）",
+    "source": "任务书 §三/§五.5；docs v20.0/v22.0",
+    "status": "部分",
+    "blocking": false,
+    "evidence": [
+      "pytest 493 项；故意违规/环境测试全过；测试桩 stub 27≤100",
+      "测试经引擎统一体承载"
+    ],
+    "gaps": [
+      "L1–L5 五层测试分层报告工具（test_layers_report.py）与证据目录 v2/evidence/test-layers/ 均不存在（NC-07）",
+      "“先测后开发”文件头/时间戳留档未落地（NC-07）"
+    ],
+    "rationale": "测试存在且通过，但五层报告与先测后开发流程证据缺失，记部分。"
+  },
+  {
+    "id": "REQ-10",
+    "requirement": "配置干预事务与 AI 协作防错（下一事务生效；AI 只改配置/资源；无第二通道/第9字段）",
+    "source": "任务书 §五.6；docs v15.0/v21.0/v25.0",
+    "status": "部分",
+    "blocking": false,
+    "evidence": [
+      "ConfigChange 下一事务 hot_sync 应用；workbench 事务写入口带备份与异常回滚",
+      "协议与测试约束第二数据通道/第9字段；未见侧门"
+    ],
+    "gaps": [
+      "A1–A6 生命周期状态机/变更记录/回滚演练/schema migration/全链路审计未实现（NC-05）",
+      "AI 面板与审计链属后续，当前不存在"
+    ],
+    "rationale": "事务与防错骨架成立，演化/审计链未闭环，记部分。"
+  },
+  {
+    "id": "REQ-11",
+    "requirement": "四入口（UI/CLI/AI/API）同配置同 schema 同哈希、不绕校验器",
+    "source": "任务书 §四阶段4；docs v7.0 §6.2",
+    "status": "后续阶段",
+    "blocking": false,
+    "evidence": [
+      "tasks.md T4-7 四入口一致性 unchecked；无四入口同哈希证据文件"
+    ],
+    "gaps": [
+      "AI/API 入口未实现；四入口生成同一哈希的比对未做"
+    ],
+    "rationale": "阶段4 任务，当前未开始；保留在最终收口计划，不计阶段2门禁。"
+  },
+  {
+    "id": "REQ-12",
+    "requirement": "自举 B1–B4 与收口回滚（种子生成→自再生→N≥20 等价→自描述；B6 回滚）",
+    "source": "任务书 §四阶段4；docs v8.0/v22.0",
+    "status": "后续阶段",
+    "blocking": false,
+    "evidence": [
+      "tasks.md T4-1..T4-4、T4-9 全部 unchecked；无 B1–B4/回滚演练证据"
+    ],
+    "gaps": [
+      "自举环未闭合；回滚脚本未实施"
+    ],
+    "rationale": "阶段4 任务，未开始；方案 PLAN-B 属未来阶段，当前不虚报。"
+  },
+  {
+    "id": "REQ-13",
+    "requirement": "五阶段硬门禁与每阶段四件汇报（不过不进下一阶段；六件事证据/画布截图/测试输出/下阶段计划）",
+    "source": "任务书 §四/§六",
+    "status": "不合格（阻断）",
+    "blocking": true,
+    "evidence": [
+      "tasks.md 阶段3 T3-1..15、阶段4 T4-1..9 全部 unchecked",
+      "阶段2 纯配置门禁未通过（G4 部分）；阶段0 锁未闭环",
+      "阶段3/4 四件汇报（六件事/截图/测试/计划）基本缺失"
+    ],
+    "gaps": [
+      "阶段2 未满足进入阶段3 的门禁；阶段3 禁止启动；阶段4 不可达",
+      "各阶段四件汇报未按规范齐备"
+    ],
+    "rationale": "顺序门禁当前卡在阶段2：纯配置门禁部分未过、阶段3/4 未启动，记不合格（阻断）。"
+  },
+  {
+    "id": "REQ-14",
+    "requirement": "铁律 7 条与禁造假（不写产物代码/不改 GENERATED/不绕校验；禁静态截图/假动画/伪造数据/第二通道/第9字段/跳过测试/口头完成）",
+    "source": "任务书 §五 铁律1–7",
+    "status": "已验证",
+    "blocking": false,
+    "evidence": [
+      "复核所引画布/测试均来自真实引擎事件与 pytest 输出；demo 计数器/投递流可追溯",
+      "未见伪造运行数据、假动画或静态截图交差；GENERATED 头+哈希由 meta 生成"
+    ],
+    "gaps": [],
+    "rationale": "本轮复核未发现造假行为；锁治理按边界单列，不影响本铁律判定。"
+  },
+  {
+    "id": "REQ-15",
+    "requirement": "阶段3 量化交易域业务语义铺开（100 算子/容器 A–I/池与流契约/linter≥30/CI R1–R7）",
+    "source": "任务书 §一.1/§四阶段3；docs v0.7/v0.5",
+    "status": "后续阶段",
+    "blocking": false,
+    "evidence": [
+      "生产配置仅 14 个通用统一体（含 meta.self/term.display）；无 100 算子/容器模板/池生命周期模板/流契约模板",
+      "tasks.md T3-1..15 全 unchecked；无 linter≥30 规则库、无 CI R1–R7 全过证据"
+    ],
+    "gaps": [
+      "阶段3 业务 0/15，尚未开始收编与横向扩展"
+    ],
+    "rationale": "阶段3 任务，当前未完成；不得以阶段2 演示宣称业务铺开完成。"
+  },
+  {
+    "id": "REQ-16",
+    "requirement": "后续设计文档目标：H1–H25 人工界面完整规格 + 自由设计工作台 v2.0 验收 1–14（不写代码/不读 YAML/不开终端完成创建/配置/测试/生成/审查/发布/回滚/审计/协作）",
+    "source": "docs v6.0（H1–H25）、v2.0（验收1–14）、v5.0；spec §11.3",
+    "status": "不合格（阻断）",
+    "blocking": true,
+    "evidence": [
+      "现有工作台为固定 15 体列表 + 单一 rolling_indicator 模板，仅骨架表单/校验/测试/生成/应用",
+      "无 H1–H25 Playwright 25/25 走查证据；无 WB v2.0 §11 14 条逐条跑通与录屏"
+    ],
+    "gaps": [
+      "自由拓扑编辑（拖入/移动/连线/8 槽表单/state schema/延时环检测）未实现",
+      "diff 审查/发布向导/回滚审计时间线/评论协作/AI 面板/命令面板/底部面板/状态栏未实现",
+      "不得以监控面板/协议视图冒充完整设计器"
+    ],
+    "rationale": "用户明确“后就只能配置，不再手写代码”，完整配置工作台是阶段3 前置；当前仅骨架，记不合格（阻断）。"
+  },
+  {
+    "id": "REQ-17",
+    "requirement": "纯配置可延伸门禁（新增业务体/算子/池/回测只能经配置与界面；meta 生成可执行代码并被运行期加载；界面完成编辑→校验→测试→生成→应用；新算子端到端跑通、核心零改动、重生成一致）",
+    "source": "用户 2026-12-19 指示 + 任务书 §二.1/§二.2/§三/§四阶段3",
+    "status": "不合格（阻断）",
+    "blocking": true,
+    "evidence": [
+      "G1 CLI 写入口、G2 界面闭环、G3 可执行产物、G5 端到端新算子、G6 重生成一致/下一事务生效：reviewer 独立复跑确认成立",
+      "demo probe.rsi14：validate→测试17输出→生成 .py→hot_sync→20 根 BarEvent→factor.rsi14→画布卡片；evidence 15/15、C1–C6 全 true",
+      "engine git status/diff 空；6 引擎源文件哈希与 lead 日志一致"
+    ],
+    "gaps": [
+      "G4 运行期加载生成产物未完整满足：12 业务体仅 factor_calc(1/12) 由生成代码实现，11 体仍回落手写 operators.factory；operators.py 1277 行/15 schemas 未变",
+      "探针 blocker 仅判定 all_business_depend_on_handwritten==false，未校验生成化覆盖率与运行期实际加载生成产物，口径弱于 §13.2 判据4",
+      "§13.2 要求六项必须同时满足、缺一即阻断；判据4 部分未过 → 门禁未通过，NC-12 不能关闭"
+    ],
+    "rationale": "R7 消除了 R6 五项阻断中的 G1/G2/G3/G5/G6；但 G4 生成化覆盖不足、探针判定偏弱，纯配置门禁尚未成立，记不合格（阻断）。"
+  }
+]

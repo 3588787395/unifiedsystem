@@ -1,0 +1,43 @@
+{
+  "reviewed_at": "2026-12-20 (Asia/Shanghai)",
+  "reviewer": "固定审核工程师（AI，非人类审批人；不代签、不填审批人）",
+  "stage2_recovery": "no",
+  "stage3_start": "no",
+  "final_acceptance": "no",
+  "verdict": "阶段 2 仍不合格 / 未满足恢复条件；阶段 3 禁止启动；最终验收未达成。R6 五项阻断中 G1/G2/G3/G5/G6 已由真实实现消除并经 reviewer 独立复跑确认；G4 运行期生成化仅 1/12，11 体仍回落手写 operators.factory，§13.2 判据4 未完整满足；探针 blocker 口径弱于规范，不足以关闭 NC-12。阶段3 业务 0/15、阶段4 未开始；NC-03/04/05/06/07/08/10 及 OPEN-01/02/LIMIT-01 未闭合。",
+  "blocking_items": [
+    "REQ-17 / NC-12：纯配置门禁 G4 生成化覆盖不足，运行期业务实现未主要来自生成产物",
+    "REQ-16：H1–H25 / 自由工作台 v2.0 完整配置设计器未实现（阶段3 前置）",
+    "REQ-13：五阶段顺序门禁卡在阶段2，阶段3/4 未启动",
+    "REQ-15：阶段3 量化业务 0/15 未铺开"
+  ],
+  "open_items": [
+    "NC-03 L9 ≤200 行信任根与测试未落地",
+    "NC-04 K5 软约束告警 / M8 ResourceProtocol 八字段测试未落地",
+    "NC-05 A1–A6 生命周期/版本/审计链未实现",
+    "NC-06 B1–B6 自举与回滚（阶段4）未开始",
+    "NC-07 L1–L5 测试分层报告工具/目录与先测后开发留档未落地",
+    "NC-08 锁治理待人类终审：exit1/MISMATCH 11 项，审批 pending、approvers=[]，未 seal",
+    "NC-10 约束总表 128 vs 108 差额未修清",
+    "OPEN-01 NC-03/04/07 验收测试与工具未落地（同 NC-03/04/07）",
+    "OPEN-02 阶段3 0/15、阶段4 未开始",
+    "LIMIT-01 任务书全文不在工作树，判定以工作树 spec/4-审核规范/历史裁决口径为准"
+  ],
+  "key_sha256": {
+    "seal.lock.json": "6c42de22903decd865757e51bd5399b1967b1f6865d4c57d7d0962cd5ac22890",
+    "PENDING-APPROVALS.json": "3acc7e6bca297b3ad6f6848d345a70ab9323d6c52f1184398c6995c3550deaf5",
+    "VERDICT-51": "d999e242b794c41fb185ca458559311e60052920c11ad84283c62339722008cd",
+    "probe-result-r7.json": "09694496c331dea52cca460eedfb1d503c1f911d10157a5c61d19ad7a7472a7d"
+  },
+  "reproduced": {
+    "probe": "exit=0, pure_config_ready=true, blockers=[]（复生产物与 lead 原件逐字节一致后已还原）",
+    "pytest": "493 passed in 101.15s",
+    "loc": "engine 332 / meta 607≤660 / seed 157 / formation 286 / body_form 104 / stub 27",
+    "cli_check": "ok=true, rules=[], problems=[], operator_layer ok checked=14",
+    "cli_verify": "ok=true, mismatches=[]",
+    "lock_status": "exit=1 / LOCK_MISMATCH 11 项",
+    "engine_git": "status 空 / diff --stat HEAD 空",
+    "operators": "1277 行 / RESOURCE_SCHEMAS 15 项；生产 .generated.py 14 个全部 compile、内部哈希 14/14 一致",
+    "demo": "evidence 15/15、gate_passed=true、verify_mismatches=[]；e2e ok、console/page=[]；demo artifacts 15 个 .py"
+  }
+}

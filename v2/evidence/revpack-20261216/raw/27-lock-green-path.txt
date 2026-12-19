@@ -1,0 +1,253 @@
+# command   : D:\Python\python.exe -X utf8 v2/evidence/revpack-20261216/probes/p16_lock_green_path.py
+# cwd       : F:\Downloads\allsystem\unifiedsystem
+# start     : 2026-12-17T08:10:27+08:00
+# end       : 2026-12-17T08:10:27+08:00
+# exit_code : 0
+# ---- stdout ----
+V2 = F:\Downloads\allsystem\unifiedsystem\v2
+locks/seal.lock.json exists = True
+
+================================================================================================
+1) 现状：diff_against_lock()（锁值 vs 磁盘扫描）——只读
+================================================================================================
+group engine: 1 项
+  engine/engine/timer.py
+      lock = 8fdc706aec1a    disk = 86ea90e31522    same = False
+group formation: 1 项
+  formation/seal/formation.py
+      lock = 19ecfc8b0f25    disk = 069722481b6f    same = False
+group meta: 3 项
+  meta/meta/assemble.py
+      lock = 5a04f3ce5c72    disk = 6810843a9952    same = False
+  meta/meta/canvas.py
+      lock = 9b7eca2007dc    disk = e5cb2da08906    same = False
+  meta/meta/meta_body.py
+      lock = e65da6e83c13    disk = 5c3a876c239d    same = False
+group terminal: 3 项
+  terminal/terminal/server.py
+      lock = 5fb7d8a738e8    disk = 938b72bb17ee    same = False
+  terminal/terminal/static/index.html
+      lock = 7fa3344e6b39    disk = 9fac866abc49    same = False
+  terminal/terminal/static/terminal.js
+      lock = 53942abffe61    disk = 111d7f9b1eb5    same = False
+touched = 8 文件；锁文件共 23 文件（['body_form', 'core', 'engine', 'formation', 'meta', 'terminal', 'test_stub']）
+
+================================================================================================
+2) 8 个 MISMATCH 逐文件 × A/B/C 归属与声明 after 哈希（只读加载 DECISION JSON）
+================================================================================================
+DECISION-A: status='pending' author='lead' approvers=[] changed_files=1
+DECISION-B: status='pending' author='lead' approvers=[] changed_files=9
+DECISION-C: status='pending' author='lead' approvers=[] changed_files=12
+
+engine/engine/timer.py
+    lock=8fdc706aec1a disk=86ea90e31522
+      A: cover=F
+      B: cover=T decl=86ea90e31522 MATCH
+      C: cover=F
+meta/meta/assemble.py
+    lock=5a04f3ce5c72 disk=6810843a9952
+      A: cover=F
+      B: cover=F
+      C: cover=T decl=6810843a9952 MATCH
+meta/meta/canvas.py
+    lock=9b7eca2007dc disk=e5cb2da08906
+      A: cover=F
+      B: cover=T decl=66ac06592063 MISMATCH
+      C: cover=T decl=e5cb2da08906 MATCH
+meta/meta/meta_body.py
+    lock=e65da6e83c13 disk=5c3a876c239d
+      A: cover=F
+      B: cover=T decl=72c7cb3e4e28 MISMATCH
+      C: cover=T decl=5c3a876c239d MATCH
+formation/seal/formation.py
+    lock=19ecfc8b0f25 disk=069722481b6f
+      A: cover=F
+      B: cover=F
+      C: cover=T decl=069722481b6f MATCH
+terminal/terminal/server.py
+    lock=5fb7d8a738e8 disk=938b72bb17ee
+      A: cover=F
+      B: cover=T decl=938b72bb17ee MATCH
+      C: cover=F
+terminal/terminal/static/index.html
+    lock=7fa3344e6b39 disk=9fac866abc49
+      A: cover=F
+      B: cover=T decl=3199146d7e01 MISMATCH
+      C: cover=T decl=9fac866abc49 MATCH
+terminal/terminal/static/terminal.js
+    lock=53942abffe61 disk=111d7f9b1eb5
+      A: cover=F
+      B: cover=T decl=5cfd5af1a948 MISMATCH
+      C: cover=T decl=111d7f9b1eb5 MATCH
+
+DECISION-A 覆盖 8 个 MISMATCH 中的 0 个；缺: ['engine/timer.py', 'meta/assemble.py', 'meta/canvas.py', 'meta/meta_body.py', 'seal/formation.py', 'terminal/server.py', 'terminal/static/index.html', 'terminal/static/terminal.js']
+DECISION-B 覆盖 8 个 MISMATCH 中的 6 个；缺: ['meta/assemble.py', 'seal/formation.py']
+DECISION-C 覆盖 8 个 MISMATCH 中的 6 个；缺: ['engine/timer.py', 'terminal/server.py']
+B∪C 覆盖 = 8/8；B∩C = 4；B∪C 缺失 = []
+
+================================================================================================
+3) 单 DECISION 封存判据：check_decision_covers(单, touched=8, hash_of=磁盘) —— 星函数只读调用
+================================================================================================
+check_decision_covers(DECISION-A) → 1 条:
+   - 审批单未授权以下文件: engine/timer.py, meta/assemble.py, meta/canvas.py, meta/meta_body.py, seal/formation.py, terminal/server.py, terminal/static/index.html, terminal/static/terminal.js
+check_decision_covers(DECISION-B) → 1 条:
+   - 审批单未授权以下文件: meta/assemble.py, seal/formation.py
+check_decision_covers(DECISION-C) → 1 条:
+   - 审批单未授权以下文件: engine/timer.py, terminal/server.py
+假设合并单 D（changed_files=8 文件, sha256_after=磁盘哈希） → 0 条
+
+================================================================================================
+4) 环境与现状 verify()（未打任何补丁）
+================================================================================================
+V2_BASELINE_LOCK = None
+baseline_lock() → 缺少可信基线，无法校验锁差量（fail-closed）：请设置 V2_BASELINE_LOCK（CI 由 base sha 导出）
+check_lock_delta([]) 真基线未设时（只读）:
+   - 锁差量检查无法进行：缺少可信基线，无法校验锁差量（fail-closed）：请设置 V2_BASELINE_LOCK（CI 由 base sha 导出）（fail-closed）
+verify() → exit=1, 问题 8 条:
+   - engine/engine/timer.py
+   - meta/meta/assemble.py
+   - meta/meta/canvas.py
+   - meta/meta/meta_body.py
+   - formation/seal/formation.py
+   - terminal/terminal/server.py
+   - terminal/terminal/static/index.html
+   - terminal/terminal/static/terminal.js
+
+pending 实测 3 项: ['A-form-bit-order', 'B-ui-forced-visualization', 'C-module-switch-compile-elimination-syncviz']
+
+================================================================================================
+5) 内存模拟（只打内存补丁，不写任何文件、不改任何审批单/锁）
+   注：approved = 仅在内存副本里把 status 置 approved 并把 approvers 填两名非作者人类；
+       baselin_set = 把 check_lock_delta 的 LOCK 换成『重封后锁=当前盘扫描』并把外部基线
+       设为现锁旧值（模拟『外部基线已提供』）；fixed_covers = 仅对演示口径把 decision_files
+       滤成 scan() 内的冻结文件（假设性口径修正，不是已实现/已批准方案）。
+================================================================================================
+
+check_lock_delta[无批准单]（重封后锁=盘扫描, 外部基线=现锁旧值） → 8 条:
+   - engine/timer.py: 锁的变化未经批准（内存基线=现锁(旧值)）
+   - meta/assemble.py: 锁的变化未经批准（内存基线=现锁(旧值)）
+   - meta/canvas.py: 锁的变化未经批准（内存基线=现锁(旧值)）
+   - meta/meta_body.py: 锁的变化未经批准（内存基线=现锁(旧值)）
+   - seal/formation.py: 锁的变化未经批准（内存基线=现锁(旧值)）
+   - terminal/server.py: 锁的变化未经批准（内存基线=现锁(旧值)）
+   - terminal/static/index.html: 锁的变化未经批准（内存基线=现锁(旧值)）
+   - terminal/static/terminal.js: 锁的变化未经批准（内存基线=现锁(旧值)）
+check_lock_delta[只批 B]（重封后锁=盘扫描, 外部基线=现锁旧值） → 6 条:
+   - meta/assemble.py: 锁的变化未经批准（内存基线=现锁(旧值)）
+   - meta/canvas.py: 锁的变化未经批准（内存基线=现锁(旧值)）
+   - meta/meta_body.py: 锁的变化未经批准（内存基线=现锁(旧值)）
+   - seal/formation.py: 锁的变化未经批准（内存基线=现锁(旧值)）
+   - terminal/static/index.html: 锁的变化未经批准（内存基线=现锁(旧值)）
+   - terminal/static/terminal.js: 锁的变化未经批准（内存基线=现锁(旧值)）
+check_lock_delta[只批 C]（重封后锁=盘扫描, 外部基线=现锁旧值） → 2 条:
+   - engine/timer.py: 锁的变化未经批准（内存基线=现锁(旧值)）
+   - terminal/server.py: 锁的变化未经批准（内存基线=现锁(旧值)）
+check_lock_delta[批 B+C]（重封后锁=盘扫描, 外部基线=现锁旧值） → 0 条:
+check_lock_delta[批 A+B+C]（重封后锁=盘扫描, 外部基线=现锁旧值） → 0 条:
+
+------------------------------------------------------------------------------------------------
+[S0 现状（真 diff / 真 pending / 真基线未设 / 真审批单全 pending）]
+    diff_clear=False approved=(无) pending=['A-form-bit-order', 'B-ui-forced-visualization', 'C-module-switch-compile-elimination-syncviz'] baselin_set=False fixed_covers=False
+    → verify exit=1, 问题 8 条
+       - engine/engine/timer.py
+       - meta/meta/assemble.py
+       - meta/meta/canvas.py
+       - meta/meta/meta_body.py
+       - formation/seal/formation.py
+       - terminal/terminal/server.py
+       - terminal/terminal/static/index.html
+       - terminal/terminal/static/terminal.js
+------------------------------------------------------------------------------------------------
+[S1 8 已清 + pending3 + 基线未设 + 无 approved]
+    diff_clear=True approved=(无) pending=['A-form-bit-order', 'B-ui-forced-visualization', 'C-module-switch-compile-elimination-syncviz'] baselin_set=False fixed_covers=False
+    → verify exit=1, 问题 1 条
+       - 锁差量检查无法进行：缺少可信基线，无法校验锁差量（fail-closed）：请设置 V2_BASELINE_LOCK（CI 由 base sha 导出）（fail-closed）
+------------------------------------------------------------------------------------------------
+[S2 8 已清 + 重封/基线 + 无 approved + pending3]
+    diff_clear=True approved=(无) pending=['A-form-bit-order', 'B-ui-forced-visualization', 'C-module-switch-compile-elimination-syncviz'] baselin_set=True fixed_covers=False
+    → verify exit=1, 问题 8 条
+       - engine/timer.py: 锁的变化未经批准（内存基线=现锁(旧值)）
+       - meta/assemble.py: 锁的变化未经批准（内存基线=现锁(旧值)）
+       - meta/canvas.py: 锁的变化未经批准（内存基线=现锁(旧值)）
+       - meta/meta_body.py: 锁的变化未经批准（内存基线=现锁(旧值)）
+       - seal/formation.py: 锁的变化未经批准（内存基线=现锁(旧值)）
+       - terminal/server.py: 锁的变化未经批准（内存基线=现锁(旧值)）
+       - terminal/static/index.html: 锁的变化未经批准（内存基线=现锁(旧值)）
+       - terminal/static/terminal.js: 锁的变化未经批准（内存基线=现锁(旧值)）
+------------------------------------------------------------------------------------------------
+[S3 8 已清 + 重封/基线 + 只批 B + pending {A,C}]
+    diff_clear=True approved=('B',) pending=['A-form-bit-order', 'C-module-switch-compile-elimination-syncviz'] baselin_set=True fixed_covers=False
+    → verify exit=1, 问题 7 条
+       - cli.py: 已被批准过的文件不在磁盘上（被删除）
+       - config/bodies/term.display/body.yaml: 已被批准过的文件不在磁盘上（被删除）
+       - meta/canvas.py: 当前内容未被任何一张已批准的审批单批准（批准后又被改动）
+       - meta/meta_body.py: 当前内容未被任何一张已批准的审批单批准（批准后又被改动）
+       - runtime/spawn.py: 已被批准过的文件不在磁盘上（被删除）
+       - terminal/static/index.html: 当前内容未被任何一张已批准的审批单批准（批准后又被改动）
+       - terminal/static/terminal.js: 当前内容未被任何一张已批准的审批单批准（批准后又被改动）
+------------------------------------------------------------------------------------------------
+[S4 8 已清 + 重封/基线 + 只批 C + pending {A,B}]
+    diff_clear=True approved=('C',) pending=['A-form-bit-order', 'B-ui-forced-visualization'] baselin_set=True fixed_covers=False
+    → verify exit=1, 问题 6 条
+       - config/bodies/*/body.yaml (14 份，各增 modules 块): 已被批准过的文件不在磁盘上（被删除）
+       - evidence/stage2/GATE-STATUS.md: 已被批准过的文件不在磁盘上（被删除）
+       - tests/test_compile_elimination.py: 已被批准过的文件不在磁盘上（被删除）
+       - tests/test_gate_switch_viz.py: 已被批准过的文件不在磁盘上（被删除）
+       - tests/test_module_switch.py: 已被批准过的文件不在磁盘上（被删除）
+       - tests/test_stage2_delay_feedback.py (meta_keys 增 modules): 已被批准过的文件不在磁盘上（被删除）
+------------------------------------------------------------------------------------------------
+[S5 8 已清 + 重封/基线 + 批 B+C + pending {A}]
+    diff_clear=True approved=('B', 'C') pending=['A-form-bit-order'] baselin_set=True fixed_covers=False
+    → verify exit=1, 问题 9 条
+       - cli.py: 已被批准过的文件不在磁盘上（被删除）
+       - config/bodies/*/body.yaml (14 份，各增 modules 块): 已被批准过的文件不在磁盘上（被删除）
+       - config/bodies/term.display/body.yaml: 已被批准过的文件不在磁盘上（被删除）
+       - evidence/stage2/GATE-STATUS.md: 已被批准过的文件不在磁盘上（被删除）
+       - runtime/spawn.py: 已被批准过的文件不在磁盘上（被删除）
+       - tests/test_compile_elimination.py: 已被批准过的文件不在磁盘上（被删除）
+       - tests/test_gate_switch_viz.py: 已被批准过的文件不在磁盘上（被删除）
+       - tests/test_module_switch.py: 已被批准过的文件不在磁盘上（被删除）
+       - tests/test_stage2_delay_feedback.py (meta_keys 增 modules): 已被批准过的文件不在磁盘上（被删除）
+------------------------------------------------------------------------------------------------
+[S6 8 已清 + 重封/基线 + 批 A+B+C + pending 空（原口径）]
+    diff_clear=True approved=('A', 'B', 'C') pending=[] baselin_set=True fixed_covers=False
+    → verify exit=1, 问题 9 条
+       - cli.py: 已被批准过的文件不在磁盘上（被删除）
+       - config/bodies/*/body.yaml (14 份，各增 modules 块): 已被批准过的文件不在磁盘上（被删除）
+       - config/bodies/term.display/body.yaml: 已被批准过的文件不在磁盘上（被删除）
+       - evidence/stage2/GATE-STATUS.md: 已被批准过的文件不在磁盘上（被删除）
+       - runtime/spawn.py: 已被批准过的文件不在磁盘上（被删除）
+       - tests/test_compile_elimination.py: 已被批准过的文件不在磁盘上（被删除）
+       - tests/test_gate_switch_viz.py: 已被批准过的文件不在磁盘上（被删除）
+       - tests/test_module_switch.py: 已被批准过的文件不在磁盘上（被删除）
+       - tests/test_stage2_delay_feedback.py (meta_keys 增 modules): 已被批准过的文件不在磁盘上（被删除）
+
+------------------------------------------------------------------------------------------------
+[S7 8 已清 + 重封/基线 + 只批 B + pending 空 + 假设口径修正]
+    diff_clear=True approved=('B',) pending=[] baselin_set=True fixed_covers=True
+    → verify exit=1, 问题 4 条
+       - meta/canvas.py: 当前内容未被任何一张已批准的审批单批准（批准后又被改动）
+       - meta/meta_body.py: 当前内容未被任何一张已批准的审批单批准（批准后又被改动）
+       - terminal/static/index.html: 当前内容未被任何一张已批准的审批单批准（批准后又被改动）
+       - terminal/static/terminal.js: 当前内容未被任何一张已批准的审批单批准（批准后又被改动）
+------------------------------------------------------------------------------------------------
+[S8 8 已清 + 重封/基线 + 只批 C + pending 空 + 假设口径修正]
+    diff_clear=True approved=('C',) pending=[] baselin_set=True fixed_covers=True
+    → verify exit=1, 问题 2 条
+       - engine/timer.py: 锁的变化未经批准（内存基线=现锁(旧值)）
+       - terminal/server.py: 锁的变化未经批准（内存基线=现锁(旧值)）
+------------------------------------------------------------------------------------------------
+[S9 8 已清 + 重封/基线 + 批 B+C + pending 空 + 假设口径修正]
+    diff_clear=True approved=('B', 'C') pending=[] baselin_set=True fixed_covers=True
+    → verify exit=0, 问题 0 条
+------------------------------------------------------------------------------------------------
+[S10 8 已清 + 重封/基线 + 批 A+B+C + pending 空 + 假设口径修正]
+    diff_clear=True approved=('A', 'B', 'C') pending=[] baselin_set=True fixed_covers=True
+    → verify exit=0, 问题 0 条
+------------------------------------------------------------------------------------------------
+[S11 8 已清 + 重封/基线 + 批 A+B+C + pending {A} + 假设口径修正]
+    diff_clear=True approved=('A', 'B', 'C') pending=['A-form-bit-order'] baselin_set=True fixed_covers=True
+    → verify exit=2, 问题 1 条
+       - 待审批: A-form-bit-order — a
+
+（模拟结束：所有补丁已在 finally 恢复；未写任何文件。）

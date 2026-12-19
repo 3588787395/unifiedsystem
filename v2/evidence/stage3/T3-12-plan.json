@@ -1,0 +1,413 @@
+{
+  "generated_at": 1797644561.8560567,
+  "ok": true,
+  "elided_containers": [],
+  "flat_bodies": [
+    {
+      "id": "dashboard_view",
+      "fn": "sdk.dashboard.view",
+      "version": "1.0.0"
+    },
+    {
+      "id": "delay_feedback",
+      "fn": "sdk.delay.feedback",
+      "version": "1.0.0"
+    },
+    {
+      "id": "delta.gen",
+      "fn": "sdk.delta.gen",
+      "version": "1.0.0"
+    },
+    {
+      "id": "exec.order",
+      "fn": "sdk.exec.order",
+      "version": "1.0.0"
+    },
+    {
+      "id": "factor.perf",
+      "fn": "sdk.factor.perf",
+      "version": "1.0.0"
+    },
+    {
+      "id": "factor_calc",
+      "fn": "sdk.factor.ma20",
+      "version": "1.0.0"
+    },
+    {
+      "id": "materializer",
+      "fn": "sdk.materializer.store",
+      "version": "1.0.0"
+    },
+    {
+      "id": "materializer.record",
+      "fn": "sdk.recorder.snapshots",
+      "version": "1.0.0"
+    },
+    {
+      "id": "meta.self",
+      "fn": "meta.generator",
+      "version": "1.0.0"
+    },
+    {
+      "id": "signal_pool",
+      "fn": "sdk.pool.signal",
+      "version": "1.0.0"
+    },
+    {
+      "id": "sink.factor",
+      "fn": "sdk.sink.factor_file",
+      "version": "1.0.0"
+    },
+    {
+      "id": "src.signal",
+      "fn": "sdk.factor.signal",
+      "version": "1.0.0"
+    },
+    {
+      "id": "term.display",
+      "fn": "terminal.display",
+      "version": "1.0.0"
+    },
+    {
+      "id": "tick_source",
+      "fn": "sdk.source.tick_bars",
+      "version": "1.0.0"
+    }
+  ],
+  "subscriptions": [
+    {
+      "body": "dashboard_view",
+      "stream": "factor.ma20"
+    },
+    {
+      "body": "dashboard_view",
+      "stream": "pool.signals.drain"
+    },
+    {
+      "body": "dashboard_view",
+      "stream": "entity.snapshots"
+    },
+    {
+      "body": "dashboard_view",
+      "stream": "factor.signal"
+    },
+    {
+      "body": "dashboard_view",
+      "stream": "exec.order"
+    },
+    {
+      "body": "dashboard_view",
+      "stream": "factor.perf"
+    },
+    {
+      "body": "dashboard_view",
+      "stream": "feedback.signal"
+    },
+    {
+      "body": "delay_feedback",
+      "stream": "factor.perf"
+    },
+    {
+      "body": "delay_feedback",
+      "stream": "engine.to_bus"
+    },
+    {
+      "body": "delta.gen",
+      "stream": "engine.to_bus"
+    },
+    {
+      "body": "exec.order",
+      "stream": "factor.signal"
+    },
+    {
+      "body": "factor.perf",
+      "stream": "exec.order"
+    },
+    {
+      "body": "factor_calc",
+      "stream": "market.bars"
+    },
+    {
+      "body": "materializer",
+      "stream": "entity.deltas"
+    },
+    {
+      "body": "materializer.record",
+      "stream": "entity.snapshots"
+    },
+    {
+      "body": "meta.self",
+      "stream": "meta.config.changes"
+    },
+    {
+      "body": "meta.self",
+      "stream": "engine.runtime"
+    },
+    {
+      "body": "signal_pool",
+      "stream": "market.bars"
+    },
+    {
+      "body": "signal_pool",
+      "stream": "engine.to_bus"
+    },
+    {
+      "body": "signal_pool",
+      "stream": "pool.signals.commands"
+    },
+    {
+      "body": "sink.factor",
+      "stream": "factor.ma20"
+    },
+    {
+      "body": "src.signal",
+      "stream": "engine.to_bus"
+    },
+    {
+      "body": "src.signal",
+      "stream": "feedback.signal"
+    },
+    {
+      "body": "term.display",
+      "stream": "meta.render.frames"
+    },
+    {
+      "body": "term.display",
+      "stream": "engine.runtime"
+    },
+    {
+      "body": "term.display",
+      "stream": "meta.bodies.generated"
+    },
+    {
+      "body": "term.display",
+      "stream": "meta.problems"
+    },
+    {
+      "body": "tick_source",
+      "stream": "engine.to_bus"
+    }
+  ],
+  "timers": [
+    {
+      "body": "delay_feedback",
+      "kind": "flush_delay",
+      "interval": 1,
+      "end_time": "inf"
+    },
+    {
+      "body": "delta.gen",
+      "kind": "gen_delta",
+      "interval": 1,
+      "end_time": "inf"
+    },
+    {
+      "body": "meta.self",
+      "kind": "autovalidate",
+      "interval": 2,
+      "end_time": "inf"
+    },
+    {
+      "body": "meta.self",
+      "kind": "autosave",
+      "interval": 30,
+      "end_time": "inf"
+    },
+    {
+      "body": "signal_pool",
+      "kind": "expire_scan",
+      "interval": 1,
+      "end_time": "inf"
+    },
+    {
+      "body": "src.signal",
+      "kind": "emit_signal",
+      "interval": 1,
+      "end_time": "inf"
+    },
+    {
+      "body": "tick_source",
+      "kind": "pull_bars",
+      "interval": 1,
+      "end_time": "inf"
+    }
+  ],
+  "stream_contracts": [
+    {
+      "name": "dashboard.frames",
+      "schema": "RenderFrame",
+      "payloadSemantics": "snapshot",
+      "partitionKey": "none",
+      "backpressure": "drop",
+      "capacity": 1024
+    },
+    {
+      "name": "engine.runtime",
+      "schema": "RuntimeSample",
+      "payloadSemantics": "snapshot",
+      "partitionKey": "none",
+      "backpressure": "drop",
+      "capacity": 16
+    },
+    {
+      "name": "engine.to_bus",
+      "schema": "Envelope",
+      "payloadSemantics": "command",
+      "partitionKey": "bodyId",
+      "backpressure": "block",
+      "capacity": 8192
+    },
+    {
+      "name": "entity.deltas",
+      "schema": "EntityDelta",
+      "payloadSemantics": "delta",
+      "partitionKey": "entity",
+      "backpressure": "block",
+      "capacity": 4096
+    },
+    {
+      "name": "entity.snapshots",
+      "schema": "EntitySnapshot",
+      "payloadSemantics": "snapshot",
+      "partitionKey": "snapshot",
+      "backpressure": "block",
+      "capacity": 4096
+    },
+    {
+      "name": "exec.order",
+      "schema": "Order",
+      "payloadSemantics": "snapshot",
+      "partitionKey": "symbol",
+      "backpressure": "block",
+      "capacity": 4096
+    },
+    {
+      "name": "factor.ma20",
+      "schema": "Factor",
+      "payloadSemantics": "snapshot",
+      "partitionKey": "symbol",
+      "backpressure": "block",
+      "capacity": 4096
+    },
+    {
+      "name": "factor.perf",
+      "schema": "Performance",
+      "payloadSemantics": "snapshot",
+      "partitionKey": "symbol",
+      "backpressure": "block",
+      "capacity": 4096
+    },
+    {
+      "name": "factor.signal",
+      "schema": "Signal",
+      "payloadSemantics": "snapshot",
+      "partitionKey": "symbol",
+      "backpressure": "block",
+      "capacity": 4096
+    },
+    {
+      "name": "feedback.signal",
+      "schema": "Feedback",
+      "payloadSemantics": "snapshot",
+      "partitionKey": "symbol",
+      "backpressure": "block",
+      "capacity": 256
+    },
+    {
+      "name": "market.bars",
+      "schema": "Bar",
+      "payloadSemantics": "snapshot",
+      "partitionKey": "symbol",
+      "backpressure": "block",
+      "capacity": 4096
+    },
+    {
+      "name": "meta.bodies.generated",
+      "schema": "Definition",
+      "payloadSemantics": "snapshot",
+      "partitionKey": "bodyId",
+      "backpressure": "block",
+      "capacity": 256
+    },
+    {
+      "name": "meta.config.changes",
+      "schema": "body[8]",
+      "payloadSemantics": "command",
+      "partitionKey": "bodyId",
+      "backpressure": "block",
+      "capacity": 4096
+    },
+    {
+      "name": "meta.problems",
+      "schema": "Problem",
+      "payloadSemantics": "command",
+      "partitionKey": "bodyId",
+      "backpressure": "block",
+      "capacity": 256
+    },
+    {
+      "name": "meta.render.frames",
+      "schema": "RenderFrame",
+      "payloadSemantics": "snapshot",
+      "partitionKey": "none",
+      "backpressure": "drop",
+      "capacity": 64
+    },
+    {
+      "name": "pool.signals.commands",
+      "schema": "PoolCommand",
+      "payloadSemantics": "command",
+      "partitionKey": "poolId",
+      "backpressure": "block",
+      "capacity": 1024
+    },
+    {
+      "name": "pool.signals.drain",
+      "schema": "PoolEvent",
+      "payloadSemantics": "snapshot",
+      "partitionKey": "poolId",
+      "backpressure": "block",
+      "capacity": 2048
+    },
+    {
+      "name": "pool.signals",
+      "schema": "PoolEvent",
+      "payloadSemantics": "command",
+      "partitionKey": "poolId",
+      "backpressure": "block",
+      "capacity": 2048
+    }
+  ],
+  "snapshot_slots": [
+    "dashboard_view",
+    "delay_feedback",
+    "delta.gen",
+    "exec.order",
+    "factor.perf",
+    "factor_calc",
+    "materializer",
+    "materializer.record",
+    "meta.self",
+    "signal_pool",
+    "sink.factor",
+    "src.signal",
+    "term.display",
+    "tick_source"
+  ],
+  "execution_plan": [
+    "dashboard_view",
+    "delay_feedback",
+    "delta.gen",
+    "exec.order",
+    "factor.perf",
+    "factor_calc",
+    "materializer",
+    "materializer.record",
+    "meta.self",
+    "signal_pool",
+    "sink.factor",
+    "src.signal",
+    "term.display",
+    "tick_source"
+  ]
+}

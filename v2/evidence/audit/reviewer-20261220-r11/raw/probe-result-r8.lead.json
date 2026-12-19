@@ -1,0 +1,292 @@
+{
+  "g1_cli": {
+    "commands": {
+      "config-list": true,
+      "config-put": true,
+      "config-delete": true,
+      "config-test": true,
+      "config-apply": true
+    },
+    "config_list_ok": true,
+    "pure_config_ready": true
+  },
+  "g2_ui": {
+    "button": true,
+    "overlay": true,
+    "ui_calls": [
+      "/api/workbench/ai",
+      "/api/workbench/artifact",
+      "/api/workbench/audit",
+      "/api/workbench/autofix",
+      "/api/workbench/body",
+      "/api/workbench/collab",
+      "/api/workbench/definitions",
+      "/api/workbench/designer",
+      "/api/workbench/dsl",
+      "/api/workbench/edge",
+      "/api/workbench/expr",
+      "/api/workbench/layout",
+      "/api/workbench/publish",
+      "/api/workbench/refactor",
+      "/api/workbench/rollback",
+      "/api/workbench/state",
+      "/api/workbench/test",
+      "/api/workbench/validate"
+    ],
+    "server_routes": [
+      "/api/workbench/ai",
+      "/api/workbench/apply",
+      "/api/workbench/artifact",
+      "/api/workbench/audit",
+      "/api/workbench/autofix",
+      "/api/workbench/body",
+      "/api/workbench/collab",
+      "/api/workbench/config",
+      "/api/workbench/definitions",
+      "/api/workbench/delete",
+      "/api/workbench/designer",
+      "/api/workbench/dsl",
+      "/api/workbench/edge",
+      "/api/workbench/expr",
+      "/api/workbench/layout",
+      "/api/workbench/publish",
+      "/api/workbench/refactor",
+      "/api/workbench/rollback",
+      "/api/workbench/state",
+      "/api/workbench/test",
+      "/api/workbench/validate",
+      "/api/workbench/views"
+    ],
+    "browser_e2e_ok": true,
+    "console_errors": [],
+    "page_errors": [],
+    "screenshots": {
+      "01-canvas-before.png": true,
+      "02-workbench-generated.png": true,
+      "03-workbench-applied.png": true,
+      "04-canvas-after.png": true
+    }
+  },
+  "g3_generated": {
+    "py_artifacts": 14,
+    "compile_ok": 14,
+    "header_hash_ok": 14,
+    "has_build_and_fn": 12,
+    "standalone_has_fn": 12,
+    "txt_descriptor_count": 14,
+    "per_body_source": {
+      "dashboard_view": {
+        "source": "generated_standalone"
+      },
+      "delay_feedback": {
+        "source": "generated_standalone"
+      },
+      "delta.gen": {
+        "source": "generated_standalone"
+      },
+      "exec.order": {
+        "source": "generated_standalone"
+      },
+      "factor.perf": {
+        "source": "generated_standalone"
+      },
+      "factor_calc": {
+        "source": "generated_standalone"
+      },
+      "materializer": {
+        "source": "generated_standalone"
+      },
+      "materializer.record": {
+        "source": "generated_standalone"
+      },
+      "meta.self": {
+        "source": "legacy_factory_wrapper"
+      },
+      "signal_pool": {
+        "source": "generated_standalone"
+      },
+      "sink.factor": {
+        "source": "generated_standalone"
+      },
+      "src.signal": {
+        "source": "generated_standalone"
+      },
+      "term.display": {
+        "source": "legacy_factory_wrapper"
+      },
+      "tick_source": {
+        "source": "generated_standalone"
+      }
+    }
+  },
+  "g4_runtime": {
+    "business_total": 12,
+    "standalone_count": 12,
+    "standalone": [
+      "dashboard_view",
+      "delay_feedback",
+      "delta.gen",
+      "exec.order",
+      "factor.perf",
+      "factor_calc",
+      "materializer",
+      "materializer.record",
+      "signal_pool",
+      "sink.factor",
+      "src.signal",
+      "tick_source"
+    ],
+    "legacy_fallback_count": 0,
+    "legacy_fallback": [],
+    "generation_coverage": "12/12",
+    "all_business_depend_on_handwritten": false,
+    "runtime_actual": {
+      "dashboard_view": {
+        "fn_ref": "sdk.dashboard.view",
+        "callable": true,
+        "impl_module": "v2gen_dashboard_view_generated",
+        "impl_qualname": "build.<locals>.fn",
+        "loaded_from_generated_module": true,
+        "engine_body_present": true
+      },
+      "delay_feedback": {
+        "fn_ref": "sdk.delay.feedback",
+        "callable": true,
+        "impl_module": "v2gen_delay_feedback_generated",
+        "impl_qualname": "build.<locals>.fn",
+        "loaded_from_generated_module": true,
+        "engine_body_present": true
+      },
+      "delta.gen": {
+        "fn_ref": "sdk.delta.gen",
+        "callable": true,
+        "impl_module": "v2gen_delta_gen_generated",
+        "impl_qualname": "build.<locals>.fn",
+        "loaded_from_generated_module": true,
+        "engine_body_present": true
+      },
+      "exec.order": {
+        "fn_ref": "sdk.exec.order",
+        "callable": true,
+        "impl_module": "v2gen_exec_order_generated",
+        "impl_qualname": "build.<locals>.fn",
+        "loaded_from_generated_module": true,
+        "engine_body_present": true
+      },
+      "factor.perf": {
+        "fn_ref": "sdk.factor.perf",
+        "callable": true,
+        "impl_module": "v2gen_factor_perf_generated",
+        "impl_qualname": "build.<locals>.fn",
+        "loaded_from_generated_module": true,
+        "engine_body_present": true
+      },
+      "factor_calc": {
+        "fn_ref": "sdk.factor.ma20",
+        "callable": true,
+        "impl_module": "v2gen_factor_calc_generated",
+        "impl_qualname": "build.<locals>.fn",
+        "loaded_from_generated_module": true,
+        "engine_body_present": true
+      },
+      "materializer": {
+        "fn_ref": "sdk.materializer.store",
+        "callable": true,
+        "impl_module": "v2gen_materializer_generated",
+        "impl_qualname": "build.<locals>.fn",
+        "loaded_from_generated_module": true,
+        "engine_body_present": true
+      },
+      "materializer.record": {
+        "fn_ref": "sdk.recorder.snapshots",
+        "callable": true,
+        "impl_module": "v2gen_materializer_record_generated",
+        "impl_qualname": "build.<locals>.fn",
+        "loaded_from_generated_module": true,
+        "engine_body_present": true
+      },
+      "signal_pool": {
+        "fn_ref": "sdk.pool.signal",
+        "callable": true,
+        "impl_module": "v2gen_signal_pool_generated",
+        "impl_qualname": "build.<locals>.fn",
+        "loaded_from_generated_module": true,
+        "engine_body_present": true
+      },
+      "sink.factor": {
+        "fn_ref": "sdk.sink.factor_file",
+        "callable": true,
+        "impl_module": "v2gen_sink_factor_generated",
+        "impl_qualname": "build.<locals>.fn",
+        "loaded_from_generated_module": true,
+        "engine_body_present": true
+      },
+      "src.signal": {
+        "fn_ref": "sdk.factor.signal",
+        "callable": true,
+        "impl_module": "v2gen_src_signal_generated",
+        "impl_qualname": "build.<locals>.fn",
+        "loaded_from_generated_module": true,
+        "engine_body_present": true
+      },
+      "tick_source": {
+        "fn_ref": "sdk.source.tick_bars",
+        "callable": true,
+        "impl_module": "v2gen_tick_source_generated",
+        "impl_qualname": "build.<locals>.fn",
+        "loaded_from_generated_module": true,
+        "engine_body_present": true
+      }
+    },
+    "generated_hash_tamper_rejected": true,
+    "operators_schemas_count": 15,
+    "operators_lines": 1277
+  },
+  "g5_pure_config_e2e": {
+    "validate_ok": true,
+    "validate_rules_empty": true,
+    "synthetic_test_ok": true,
+    "synthetic_outputs": 17,
+    "put_ok": true,
+    "generated_py_exists": true,
+    "hot_sync_ok": true,
+    "engine_has_probe": true,
+    "probe_output_stream": "factor.rsi14",
+    "canvas_card_visible": true,
+    "state_nonempty": true,
+    "six_1_artifact_exists": true,
+    "six_2_regen_identical": true,
+    "six_3_test_ok": true,
+    "six_4_real_data": true,
+    "six_5_snapshot_restore": true,
+    "six_6_delete_others_run": true,
+    "source_files_unchanged_during_probe": true
+  },
+  "g6_regen_and_next_tx": {
+    "regenerate_byte_identical": true,
+    "next_tx_hot_sync_changed": true
+  },
+  "demo": {
+    "six_green": {
+      "green": 15,
+      "total": 15
+    },
+    "probe_six": {
+      "C1_产物存在": true,
+      "C2_哈希一致": true,
+      "C3_测试通过": true,
+      "C4_端到端数据": true,
+      "C5_快照恢复": true,
+      "C6_删除检验": true
+    },
+    "probe_done": true,
+    "browser_e2e_ok": true,
+    "canvas": "v2/evidence/stage2/pure-config-rsi14-20261219/04-canvas-after.png"
+  },
+  "core_diff": {
+    "engine_git_status": "",
+    "core_files_unchanged_during_probe": true
+  },
+  "blockers": [],
+  "pure_config_ready": true
+}

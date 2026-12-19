@@ -1,0 +1,115 @@
+{
+  "id": "C-module-switch-compile-elimination-syncviz",
+  "title": "模块开关 M1–M11 编译期消除 + 纯组织容器 S12 编译期消除 + 闸门/开关同步可视化",
+  "author": "lead",
+  "status": "pending",
+  "created": "2026-12-16",
+  "updated": "2026-12-16",
+  "changed_files": [
+    "v2/meta/assemble.py",
+    "v2/meta/meta_body.py",
+    "v2/meta/canvas.py",
+    "v2/seal/formation.py",
+    "v2/terminal/static/index.html",
+    "v2/terminal/static/terminal.js",
+    "v2/config/bodies/*/body.yaml (14 份，各增 modules 块)",
+    "v2/tests/test_module_switch.py",
+    "v2/tests/test_compile_elimination.py",
+    "v2/tests/test_gate_switch_viz.py",
+    "v2/tests/test_stage2_delay_feedback.py (meta_keys 增 modules)",
+    "v2/evidence/stage2/GATE-STATUS.md"
+  ],
+  "sha256_before": {
+    "v2/meta/assemble.py": "5a04f3ce5c72790e756b83c7ff662516b5d6c8613c7fe12c048f30c5ac7ea039",
+    "v2/meta/meta_body.py": "72c7cb3e4e28127710931810622207dfe9ec2376c61644ec26d27e047dbefa9e",
+    "v2/meta/canvas.py": "66ac0659206301cf7c1653e6f391379ac2f2dd3d8e291004ffb926a77b86a6d8",
+    "v2/seal/formation.py": "19ecfc8b0f25b4a72a854131a8e697ace71238997d83a6a8a9b6963557e238a5",
+    "v2/terminal/static/index.html": "3199146d7e0151fc17de1246ffde40c61b9880089b587b9b4c7de73d83b960f5",
+    "v2/terminal/static/terminal.js": "5cfd5af1a948e0482b2ef194504630cba12722e72f75790668b5ab04d3b79c6c"
+  },
+  "sha256_after": {
+    "v2/meta/assemble.py": "6810843a9952dbc1bf2edc4a302148cb4291bdb5ce43e48a012d1bb63148a1f9",
+    "v2/meta/meta_body.py": "5c3a876c239d49a1cbfaa18aa0ff2bcfaab9f0f18cc3fa376bef20c2b14483c0",
+    "v2/meta/canvas.py": "e5cb2da0890670e11e079e76298a338922ba6edad9ed4cf25eff8d9a0ba20238",
+    "v2/seal/formation.py": "069722481b6f051ed222017b241daa022e675364e221525623ae8ca7d7039e3e",
+    "v2/terminal/static/index.html": "9fac866abc492e08c4840f99763f9cda262485634e0ee58bc9b2a11e0df2524b",
+    "v2/terminal/static/terminal.js": "111d7f9b1eb569d616304b6b2343152b9000ae36b0b466d79c2327ffddb37824",
+    "v2/tests/test_gate_switch_viz.py": "ef95f24f49d306d5e9c7a58f5fa23e9748f562a7b2ffc2e80f4d515d24afb067"
+  },
+  "change": {
+    "formation.py": "① MODULE_KEYS/MODULE_CODES/MODULE_DEP/MODULE_REQ/MODULE_EFFECTS/OFF_MARKERS 常量表（M1–M11 词键 + M 码）；② normalize_modules(mods, id)：缺省 11 键全开，接受 dict / list（仅列出的为开）/ M 码 / 词键，timers 为 timer 别名；③ compile_eliminate(definition, modules)：订阅/产出/定时/ui → None，children → []，state.migration → None，snapshot/view/persist → markers:false，observe/control 从 contract.effects 剔除对应 token（若存在）；④ validate 内新增 R17（非法开关键/形状）与 R18（七条硬依赖：view→produce、ui→view、observe→produce、control→subscribe、snapshot→schema、migration→version、children→子体声明），且仅对显式声明的开关键判定，避免缺省全开对既有体的误报",
+    "assemble.py": "① _META_KEYS 增 modules / container（modules 是配置面元数据，非第 9 运行时字段）；② 装配期调用 normalize_modules + compile_eliminate，ValueError 转 AssemblyError；③ S12 纯组织容器：_pure_marker / _is_pure_container（forward_only ∧ 无 state/timer/produce ∧ 有子体）/ _ports_equivalent（E-PORT-10：容器订阅流 ⊆ 提升后子体产出流）/ _flatten_live（提升子体、重写 _forwarded_from、记录 _eliminated/equivalent/reason）/ compile_eliminate（列表输入）",
+    "canvas.py": "MODULE_LABELS（M1–M11 ↔ 英文词键）；gate_panel_primitives(rows)：闸门浮层框 + 逐体行（id、形态号 Fxx、闸门过/不过、M1–M11 ●开/○关 chip）；chip 按**词键**取值（row['modules'].get(word)），避免 M 码 / 词键错配",
+    "meta_body.py": "_primitives() 每帧追加 gate_panel_primitives(_gate_rows(config, declared_streams))；_gate_rows 调 formation.validate 得形态号与通过态；_modules_on 经 normalize_modules 把 modules 块归一化为**词键**（缺项视为开，兼容 dict/list/M 码），返回键为词键，M 码仅作显示标签",
+    "index.html": "工具栏增闸门/开关切换按钮 id=btn-gate",
+    "terminal.js": "showGate 状态；draw() 在 showGate 关闭时跳过 id 以 gate. 开头的图元；按钮切换并重绘",
+    "body.yaml (14)": "各统一体增 modules 块（M1–M11 英文键，全开为缺省兼容）；dashboard_view 补背压语义注释；signal_pool 显式 children:true",
+    "test_stage2_delay_feedback.py": "meta_keys 增 modules，适配新配置字段"
+  },
+  "evidence": {
+    "module_switch_zero_cost": {
+      "ui_off_artifact_ui_null": "lead 独立探针 lead_switch_probe3.py：dashboard_view 关 ui → 产物 payload.definition.ui=None；产物文本不含 markers / modules 键（SC9/T2-6）",
+      "produce_off_preserves_subscribe": "calc.ma20 关 produce → 产物 produce=None 而 subscribe 保留（允许组合）",
+      "view_off_marker": "calc.ma20 关 view → markers={'view': False}，produce 保留（依赖项不违约）",
+      "children_off_with_children_raises": "signal_pool 关 children（声明了 2 子体）→ AssemblyError『children=off 但声明了子体 @ signal_pool』",
+      "all_on_no_false_positive": "lead_switch_probe.py：真实配置 validate ok=True、14 体关闭项总数=0、14 体装配错误数=0、_gate_rows 14 行全过"
+    },
+    "compile_elimination_s12": "test_compile_elimination.py 9 项：识别需显式 forward_only、非纯容器/有 state/定时者保留、消除并提升子体、端口重写并入订阅、E-PORT-10 不等价则不消除、装配端到端（container.pure → flatten 仅剩子体且 _forwarded_from=org）、列表输入",
+    "dependency_linter_r18": "test_module_switch.py：7 条硬依赖各报 R18；两条允许组合（produce 关无下游、subscribe+timer 关仅父 fn 调用）不报；R17 非法键报；缺省全开与归一化（M 码/词/列表/timers 别名）各 1 项",
+    "synchronous_visualization": {
+      "per_frame": "lead_viz_probe5.py：ConfigChange 首帧 gate 图元 15 个（全 add）；EvidenceUpdate / RuntimeSample 帧无 gate 变更 op 但画布上 15 个 gate 图元持续存在（增量帧语义，非静态截图）",
+      "sync_update_on_change": "破损配置（ui=None）→ 14 个 gate update ops，逐体『闸门不过』；恢复配置 → 14 个 update，逐体『闸门过』",
+      "chips": "calc.ma20 行含 M1–M11 共 11 个 ●/○ chip，并带形态号 F28；chip 按词键取值（修复后），关 ui 的体对应 M9 显示 ○",
+      "terminal_path": "test_gate_switch_viz.py：ExportSink 数据路径、index.html 存在 btn-gate、terminal.js 以 startsWith('gate.') 过滤，5 项通过"
+    },
+    "fix_revision": {
+      "reviewer_verdict": "VERDICT-19（v2/evidence/audit/VERDICT-19-module-switch-s12-syncviz.md）：机制 1–3、5、6 坐实；第 4 项同步可视化部分不成立——M1–M11 chip 恒为全开（_modules_on 用 M 码查词键块），须修后复验",
+      "root_cause": "_modules_on 遍历 MODULE_LABELS 取到 M 码 m，却以 mods.get(m,True) 查词键配置块；canvas.gate_panel_primitives 同样用 M 码查 row['modules']。配置块与设计文档均用词键，M 码恒查不到 → 全开",
+      "test_masking": "test_gate_switch_viz 主用例用 M 码键构造 modules，恰好匹配错配实现，缺陷未暴露",
+      "fix": "① meta_body._modules_on 改经 normalize_modules 归一化为词键返回（防御式 try/except 回退全开）；② canvas.gate_panel_primitives 按词键 row['modules'].get(word) 取值，M 码仅作显示标签；③ test_gate_switch_viz 主用例改词键构造并新增渲染层断言 M2○ 必须出现、M2● 不得出现（错配实现必然失败）",
+      "re_verify": "lead_viz_chip_fix.py（真实配置）：calc.ma20 关 ui → 渲染文本含 M9○、不含 M9●；行内键集为词键、无 M 码键；其余 13 体仍全开；受影响测试 35 passed；loc meta 657/660 未超预算"
+    },
+    "tests": "pytest v2/tests -q → 443 passed（lead 修复后独立全量复现，94.14s，exit 0）；新增 test_module_switch.py 21 项、test_compile_elimination.py 9 项、test_gate_switch_viz.py 5 项（主用例改词键并加渲染层回归断言）",
+    "loc": "python v2/tools/loc.py：engine 332（常数，零改动）、meta 657/660、seed 157/800、formation 286/300、body_form 104/200、stub 27/100（lead 独立复测）",
+    "lock_state": "python v2/tools/lock.py status → LOCK_MISMATCH exit=1，列出的改动文件为 assemble.py / canvas.py / meta_body.py / formation.py / terminal 两文件（冻结组，预期转红）"
+  },
+  "document_basis": [
+    "约束总表 L98：M10 模块开关零成本——关闭 = 编译期不生成、运行时无字段、引擎侧无条目",
+    "约束总表 L99：M11 纯组织容器编译期消除为零成本转发，行为等价",
+    "C7 L186：11 模块开关 = 8 字段填充程度，不新增字段",
+    "v4.0 §3.1（docs/deepseek_txt_20261123_100f4f.txt L130–199）：关闭模块的运行时表现与 E18 零成本语义",
+    "v4.0 §3.2：关闭 = 编译期不生成（配置面不出现、产物不含该模块代码、运行时无字段/订阅/定时/快照位、引擎侧无条目）",
+    "v4.0 §3.3：七条硬依赖（R17/R18）与两条允许组合",
+    "v4.0 §4：典型开关组合；v4.0 §5：同源两种编译目标（UI 包 / 无 UI 单文件）",
+    "E19：纯组织容器编译期消除；有功能容器独立快照",
+    "v11.0 ST2 退出条件（docs/deepseek_txt_20261211_dccfef.txt L205）：15 语义 + 10 场景全过、6 统一体由元统一体生成、删除检验通过、引擎零改动、元统一体 diff=0",
+    "v24.0 §1/§2：画布 = 元统一体 ui，渲染 = 元统一体 fn step 2",
+    "任务铁律 §四：人类只有 UI 强制可视化达成才可审核；Turn-51 指令：开关必须实现、闸门与协议状态必须同步可见"
+  ],
+  "deviations_disclosed": [
+    "observe/persist/control 三开关在 v2 的 FN_EFFECTS 中无对应 effect token（仅 StateUpdate / EventProduce），故对既有统一体，关闭这三者的消除为 no-op；仅当契约显式写出对应 token 时才从 contract.effects 剔除。此为解释性实现，非文档逐字行为，特此留痕。",
+    "R17/R18 未写入 v2/core/protocol.py 的 RULES 常量表：core/ 属已封存锁组，改动须另立 DECISION。开关校验放在 seal/formation.py 的 validate 内，规则号沿用 R17/R18 以与 R1–R16 连续。",
+    "normalize_modules 接受 timers 作为 timer 的别名：v2 规范键是 timer，而根 graph.py 使用 timers，为兼容两种写法而加，已测试覆盖。",
+    "S12 的 forward_only 标记读取 container.pure / container.pure_organizer / advanced.forward_only 三处任一，兼容不同配置写法。",
+    "闸门面板是元统一体渲染的同步可视化数据，不是独立静态图片；增量帧只发变更 op，未变项靠画布持久，已由 lead_viz_probe5.py 坐实。"
+  ],
+  "open_items": [
+    "approvers 为空（0 人审批）。lead 不自批；需 ≥2 名非作者人类审批人，或所有者显式签署治理偏离。",
+    "本 DECISION 闭合前，冻结组锁保持红色（LOCK_MISMATCH），不得提交/合并，不得重封。",
+    "DECISION-B（UI 强制可视化）仍需 ≥2 名非作者人类审批人，是阶段 1 锁的唯一真实阻塞，与本 DECISION 独立。",
+    "阶段 2 交付物仍暂扣（VERDICT-18 §三）：须待阶段 1 锁转绿后方可提交，不得描述为『阶段 2 已验收』。",
+    "DECISION-U15（cli.check 操作层盲区）仍为提案，未实现。"
+  ],
+  "risk_note": [
+    "assemble.py / meta_body.py / canvas.py 属 meta 组（元统一体），行数 655/660（v2/tools/loc.py 非空非注释口径），未超预算",
+    "seal/formation.py 属 formation 组，行数 286/300，未超预算",
+    "index.html / terminal.js 属 terminal 组，仅增按钮与过滤逻辑，不改渲染语义",
+    "未改 engine/（引擎行数 332 常数，零改动）；未改 core/protocol.py；未改测试桩"
+  ],
+  "rollback": {
+    "method": "git revert 本变更提交；对 6 个冻结组文件按 sha256_before 还原，并移除 14 份 body.yaml 的 modules 块与 3 份新增测试",
+    "consequence": "回到无模块开关、无编译期消除、无闸门/开关同步面板的版本；模块开关相关语义（S12/S14/SC9/T2-6）重新成为功能缺口，需另行实现"
+  },
+  "approvers": [],
+  "approval_note": "文档要求 ≥2 人审批且必须人审（v14.0 §2.6、v22.0 Y4）。实现者不得自批。当前可计数的非作者人类审批人不足 2 人，无法闭合——与事件 A、B 同一处境。"
+}

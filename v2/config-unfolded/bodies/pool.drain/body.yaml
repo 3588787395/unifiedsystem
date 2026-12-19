@@ -1,0 +1,43 @@
+# 解开版 · 汇提升为顶层统一体（ST2 S10 提升语义）
+#
+# 内聚版里它是 signal_pool 的 children['pool.drain']，由父体直接调用（S6）。
+# 提升后它订阅 PoolEvent，产出展开态快照到 pool.signals.drain。
+#
+# 两条路径用的是同一个内核（operators._DrainKernel）。
+# 形态号：state16 + subscribe8 + produce4 = F28
+id: pool.drain
+role: 汇
+version: 1.0.0
+category: pool
+fn: sdk.pool.drain
+effects: [StateUpdate, EventProduce]
+params:
+  capacity: 4
+
+state:
+  schema: pool.drain
+  version: 1.0.0
+  fields: [snapshots, items, stage_ct]
+
+subscribe:
+  - stream: pool.signals
+    filter: {kind: PoolEvent}
+    backpressure: block
+
+produce:
+  - stream: pool.signals.drain
+    payload: snapshot
+
+timer: []
+
+children: []
+
+pos: { x: 380, y: 300, slot: 5 }
+
+ui:
+  title: title
+  role: role
+  fn: fn
+  state: { field: state }
+  in_port: { field: subscribe }
+  out_port: { field: produce }

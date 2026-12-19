@@ -1,0 +1,26 @@
+﻿========================================================================
+U15 算子层门禁负向测试  2026-12-16  cwd=F:\Downloads\allsystem\unifiedsystem\v2
+========================================================================
+[结构] pipeline.check 源码中 'operators' 命中 = 0
+[结构] pipeline.check 源码中 'factory'  命中 = 0
+[结构] pipeline.py 中 'import ast' 命中 = 0
+
+[基线] 真实 14 体配置 pipeline.check -> ok = True
+
+[断言b] calc.ma20.fn 改为 sdk.definitely.not.registered
+[断言b] pipeline.check -> ok = True   (U15 已实现时应为 False)
+[断言b] 判定 = FAIL(门禁放行·失明复现)
+
+[断言a] 隔离副本 d:\Temp\u15audit_rcijg0tr\v2 中 operators.py 追加缩进错误（整文件不可导入）
+[断言a] 副本 ast.parse -> SyntaxError（前置成立：模块确实死了）
+[断言a] 副本 cli.py check -> exit=0 ok=True  (U15 已实现时应为 exit=1/False)
+[断言a] 判定 = FAIL(门禁放行·失明复现)
+
+[断言c] factory(未注册名) -> KeyError: '未注册的业务资源: sdk.definitely.not.registered'
+[断言c] 判定 = PASS(fail-closed)
+[注册表] RESOURCE_SCHEMAS 条目数 = 15
+
+========================================================================
+汇总：断言b=FAIL  断言a=FAIL  断言c=PASS(fail-closed)
+结论：U15 三条断言由 pipeline.check 落实的情况见上；若 b/a 为 FAIL，即门禁对算子层失明。
+========================================================================

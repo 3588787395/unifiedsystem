@@ -1,0 +1,26 @@
+# label : pytest forms-filtered re-run, documented command/timestamp
+# start : 2026-12-16T11:11:03+08:00
+# cwd   : repo root F:\Downloads\allsystem\unifiedsystem
+# env   : PYTHONPATH=. ; python -m pytest v2/tests -q <expr>
+
+# ---- expr1 : python -m pytest v2/tests -q -k form or bit ----
+# start : 2026-12-16T11:11:03+08:00
+# end   : 2026-12-16T11:11:14+08:00
+# exit_code : 0
+# stdout tail :
+  ........................................................................ [ 52%]
+  ................................................................         [100%]
+  136 passed, 307 deselected in 9.36s
+
+# ---- expr2 : python -m pytest v2/tests -q -k not snapshot and not replay and not timer and not document ----
+# start : 2026-12-16T11:11:14+08:00
+# end   : 2026-12-16T11:12:34+08:00
+# exit_code : 0
+# stdout tail :
+  ........................................................................ [ 37%]
+  ........................................................................ [ 55%]
+  ........................................................................ [ 74%]
+  ........................................................................ [ 92%]
+  ............................                                             [100%]
+  388 passed, 55 deselected in 77.48s (0:01:17)
+# end : 2026-12-16T11:12:34+08:00

@@ -1,0 +1,127 @@
+{
+  "cli_commands": [
+    "cmd_apply",
+    "cmd_check",
+    "cmd_render",
+    "cmd_run",
+    "cmd_verify"
+  ],
+  "cli_can_write_config": false,
+  "ui_toolbar_buttons": [
+    [
+      "btn-protocol",
+      "协议可视化 · R1–R16 / 32 形态"
+    ],
+    [
+      "btn-gate",
+      "闸门 / 开关"
+    ]
+  ],
+  "ui_ws_send_types": [
+    "detail",
+    "hello",
+    "protocol-table"
+  ],
+  "server_respond_types": [
+    "BodiesGenerated",
+    "RuntimeSample",
+    "detail",
+    "hello",
+    "protocol-table"
+  ],
+  "server_has_post_put_delete": false,
+  "meta_render_artifact_writes": "generated.txt",
+  "artifact_sample": {
+    "file": "v2/artifacts/tick_source.generated.txt",
+    "bytes": 1032,
+    "first_lines": [
+      "// GENERATED - DO NOT EDIT",
+      "// body: tick_source@1.0.0",
+      "// source: bodies/tick_source/body.yaml",
+      "// generator: meta.self v1.0.0",
+      "",
+      "{\"children\":[],\"definition\":{\"contract\":{\"effects\":[\"StateUpdate\",\"EventProduce\"],\"fnRef\":\"sdk.source.tick_bars\"},\"id\":\"tick_source\",\"produce\":{\"streams\":[{\"payload\":\"snapshot\",\"stream\":\"market.bars\"}]},\"role\":\"行情源\",\"selftest\":{\"suite\":[\"contract\",\"snapshot\",\"property\"]},\"state\":{\"migration\":null,\"schema\":\"source.cursor\",\"version\":\"1.0.0\"},\"subscribe\":{\"streams\":[{\"backpressure\":\"block\",\"filter\":{\"kind\":\"TimerEvent\"},\"stream\":\"engine.to_bus\"}]},\"timer\":{\"specs\":[{\"end_time\":\"inf\",\"interval\":1,\"kind\":\"pull_bars\"}]},\"ui\":{\"paramSchema\":{\"base\":100.0,\"drift\":0.35,\"symbol\":\"SH000001\",\"wave\":2.4},\"ui\":{\"fn\":\"fn\",\"in_port\":{\"field\":\"subscribe\"},\"out_port\":{\"field\":\"produce\"},\"role\":\"role\",\"state\":{\"field\":\"state\"},\"timer\":{\"field\":\"timer\"},\"title\":\"title\"}},\"version\":\"1.0.0\"},\"source\":\"bodies/tick_source/body.yaml\"}"
+    ],
+    "is_python_source": false,
+    "has_def_or_class": false
+  },
+  "resource_schemas": 15,
+  "resource_factory_handwritten": "v2/resources/operators.py",
+  "operators_py_lines": 1277,
+  "probe_new_config_only_operator": {
+    "ok": false,
+    "error": "KeyError: '未注册的业务资源: sdk.factor.rsi14'"
+  },
+  "ui_has_generate_endpoint": false,
+  "configured_business_bodies": [
+    {
+      "id": "dashboard_view",
+      "fn": "sdk.dashboard.view",
+      "registered_in_operator_schemas": true
+    },
+    {
+      "id": "delay_feedback",
+      "fn": "sdk.delay.feedback",
+      "registered_in_operator_schemas": true
+    },
+    {
+      "id": "delta.gen",
+      "fn": "sdk.delta.gen",
+      "registered_in_operator_schemas": true
+    },
+    {
+      "id": "exec.order",
+      "fn": "sdk.exec.order",
+      "registered_in_operator_schemas": true
+    },
+    {
+      "id": "factor.perf",
+      "fn": "sdk.factor.perf",
+      "registered_in_operator_schemas": true
+    },
+    {
+      "id": "factor_calc",
+      "fn": "sdk.factor.ma20",
+      "registered_in_operator_schemas": true
+    },
+    {
+      "id": "materializer",
+      "fn": "sdk.materializer.store",
+      "registered_in_operator_schemas": true
+    },
+    {
+      "id": "materializer.record",
+      "fn": "sdk.recorder.snapshots",
+      "registered_in_operator_schemas": true
+    },
+    {
+      "id": "signal_pool",
+      "fn": "sdk.pool.signal",
+      "registered_in_operator_schemas": true
+    },
+    {
+      "id": "sink.factor",
+      "fn": "sdk.sink.factor_file",
+      "registered_in_operator_schemas": true
+    },
+    {
+      "id": "src.signal",
+      "fn": "sdk.factor.signal",
+      "registered_in_operator_schemas": true
+    },
+    {
+      "id": "tick_source",
+      "fn": "sdk.source.tick_bars",
+      "registered_in_operator_schemas": true
+    }
+  ],
+  "all_business_bodies_depend_on_handwritten_registry": true,
+  "blockers": [
+    "CLI 无配置写入/编辑命令，只有只读 check/apply/verify/render/run",
+    "显示终端无配置写入/生成/测试/发布接口，仅 process/respond 只读展示",
+    "meta.self 生成的 .generated.txt 只是 JSON 描述符，不是可执行统一体代码",
+    "纯配置新增业务算子 sdk.factor.rsi14 失败：未注册实现需手写 v2/resources/operators.py",
+    "运行期业务实现全部依赖手写 operators.factory，而非生成产物/配置"
+  ],
+  "pure_config_ready": false
+}

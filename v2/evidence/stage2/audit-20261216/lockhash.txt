@@ -1,0 +1,25 @@
+﻿engine    engine/__init__.py                       MATCH
+engine    engine/bus.py                            MATCH
+engine    engine/engine.py                         MATCH
+engine    engine/envelope.py                       MATCH
+engine    engine/snapshot.py                       MATCH
+engine    engine/timer.py                          MISMATCH(got=86ea90e31522cf1dde0dc2a415de47f27f2fb799e154814e8538bcad58990b12)
+core      core/hash.py                             MATCH
+core      core/invariants.py                       MATCH
+core      core/protocol.py                         MATCH
+meta      meta/__init__.py                         MATCH
+meta      meta/assemble.py                         MISMATCH(got=6810843a9952dbc1bf2edc4a302148cb4291bdb5ce43e48a012d1bb63148a1f9)
+meta      meta/canvas.py                           MISMATCH(got=e5cb2da0890670e11e079e76298a338922ba6edad9ed4cf25eff8d9a0ba20238)
+meta      meta/config_loader.py                    MATCH
+meta      meta/meta_body.py                        MISMATCH(got=5c3a876c239d49a1cbfaa18aa0ff2bcfaab9f0f18cc3fa376bef20c2b14483c0)
+meta      meta/resolver.py                         MATCH
+meta      meta/runtime.py                          MATCH
+formation seal/formation.py                        MISMATCH(got=069722481b6f051ed222017b241daa022e675364e221525623ae8ca7d7039e3e)
+body_form seal/body_form.py                        MATCH
+test_stub tests/stub.py                            MATCH
+terminal  terminal/__init__.py                     MATCH
+terminal  terminal/server.py                       MISMATCH(got=938b72bb17eef4f818d6c8c9fef6c1a2088f1fc9680067e3f9748e756664f348)
+terminal  terminal/static/index.html               MISMATCH(got=9fac866abc492e08c4840f99763f9cda262485634e0ee58bc9b2a11e0df2524b)
+terminal  terminal/static/terminal.js              MISMATCH(got=111d7f9b1eb569d616304b6b2343152b9000ae36b0b466d79c2327ffddb37824)
+
+总计 23 条，MISMATCH 8 条

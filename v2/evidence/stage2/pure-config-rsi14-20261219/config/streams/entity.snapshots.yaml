@@ -1,0 +1,7 @@
+# 流契约 · 实体快照（物化器的输出侧：全量状态，不依赖任何基线）
+name: entity.snapshots
+schema: EntitySnapshot
+payloadSemantics: snapshot
+partitionKey: snapshot
+backpressure: block
+capacity: 4096

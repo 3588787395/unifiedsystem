@@ -132,7 +132,9 @@ def check_artifacts() -> list[str]:
         if body_id not in definitions:
             raise Reject(f"生成物 {rel} 没有对应的统一体配置")
         expected = pipeline.artifact_source(next(b for b in config["bodies"] if b["id"] == body_id), definitions[body_id])
-        staged = staged_blob(rel).decode("utf-8")
+        # 与 pipeline.verify_artifacts 同一口径：先规范化换行再比字节内容，
+        # 否则 Windows 上默认 CRLF 写盘的产物会被误判成手改（R12）。
+        staged = staged_blob(rel).decode("utf-8").replace("\r\n", "\n")
         if not staged.startswith(expected):
             raise Reject(f"生成物 {rel} 与重生成结果不一致（疑似手改，违 R12）")
         checked.append(rel)

@@ -1,0 +1,6 @@
+name: meta.problems
+schema: Problem
+payloadSemantics: command
+partitionKey: bodyId
+backpressure: block
+capacity: 256

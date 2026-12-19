@@ -1,0 +1,40 @@
+# GENERATED - DO NOT EDIT
+# body: tpl.feat.06@1.0.0
+# source: 
+# generator: meta.self v1.0.0
+# fnRef: sdk.tpl.feat.06
+FN_REF = "sdk.tpl.feat.06"
+BEHAVIOR = "rolling_indicator"
+
+def build(params=None):
+    _p = dict(params or {})
+    window_n = int(_p.get('window', 14))
+    def fn(body, event, engine):
+        state = getattr(body, 'state', None)
+        if not isinstance(state, dict) or 'window' not in state: state = {'window': [], 'last': None, 'count': 0}
+        if event.get('kind') != "BarEvent": return state, []
+        payload = event.get('payload', {}) or {}
+        try: value = float(payload.get("price", 0.0))
+        except Exception: value = 0.0
+        queue = list(state.get('window', [])) + [value]
+        if len(queue) > window_n: queue = queue[-window_n:]
+        state['window'] = queue; state['count'] = int(state.get('count', 0)) + 1
+        if len(queue) < max(2, window_n): return state, []
+        indicator = "rsi"
+        if indicator == 'rsi':
+            gains = 0.0; losses = 0.0
+            for i in range(1, len(queue)):
+                d = queue[i] - queue[i - 1]
+                if d > 0: gains += d
+                else: losses -= d
+            ag = gains / (len(queue) - 1); al = losses / (len(queue) - 1)
+            result = 100.0 if al == 0 else round(100.0 - 100.0 / (1.0 + ag / al), 6)
+        elif indicator == 'ema':
+            k = 2.0 / (window_n + 1.0); ema = queue[0]
+            for v in queue[1:]: ema = v * k + ema * (1.0 - k)
+            result = round(ema, 6)
+        else: result = round(sum(queue) / len(queue), 6)
+        state['last'] = result
+        return state, [{'stream': "result.feat.026", 'kind': "FactorEvent", 'payload': {'symbol': payload.get('symbol'), 'seq': payload.get('seq'), "v026": result, 'fill': len(queue)}}]
+    return fn
+# hash: sha256:264f314aaa237bcb737a7949fe73fb7b05386adb2a9ee9d187aa60faf1c5418b

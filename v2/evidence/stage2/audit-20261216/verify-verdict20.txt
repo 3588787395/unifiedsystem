@@ -1,0 +1,43 @@
+﻿== run: 2026-12-16T11:10:16+08:00 cmd: python v2/evidence/audit/audit2-verify-verdict20.py ==
+== (1) block policy, out-stream capacity=1, 5 in-events ==
+publish signals (all streams, in order): ['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'block', 'block', 'block', 'block']
+in.stream backpressure hits: None
+counters: {'producer': {'in': 5, 'out': 5}}
+routed: 5
+out_count=5 queued=1 dropped=0  delta(out - (queued+dropped))=4
+
+== (2) comment lines claiming S9 / backpressure-upstream ==
+OK  v2/resources/operators.py:675  contains '拥塞时只反压'
+       3. 队列容量有上界（背压 block），拥塞时只反压、不丢弃、不等待。
+OK  v2/resources/operators.py:692  contains '反压上游（S9）'
+       # 容量上界：不丢弃、不阻塞引擎 —— 记录溢出，由背压信号在流层反压上游（S9）
+OK  v2/resources/operators.py:859  contains 'backpressure: block`（S9）'
+       背压：流契约 capacity 上界 + `backpressure: block`（S9），fn 内不做丢弃。
+OK  v2/config/bodies/delay_feedback/body.yaml:35  contains '反压上游（S9）'
+       # 延迟队列上界：满则不再入队并记 overflow；流层背压 block 反压上游（S9），不丢弃、不死等
+OK  v2/config/bodies/dashboard_view/body.yaml:104  contains '等价地不丢件'
+       #   等价地不丢件（push 只在超容量时才 block），且不引入这个副作用。
+
+== (3) trace & _pending access (non-test, non-evidence) ==
+trace hits:
+    v2/engine/engine.py:43:        self.trace: list[dict[str, Any]] = []
+    v2/engine/engine.py:87:            self.trace.append({"seq": envelope["seq"], "kind": "backpressure", "stream": stream_name, "signal": signal})
+    v2/engine/engine.py:109:        self.trace.append({"seq": 0, "kind": "graph_version", "version": self.graph_version, "reason": reason})
+_pending hits:
+    v2/engine/engine.py:45:        self._pending: list[tuple[str, dict[str, Any]]] = []
+    v2/tools/lock.py:136:def _load_pending() -> list[dict[str, Any]]:
+    v2/tools/lock.py:142:def _save_pending(items: list[dict[str, Any]]) -> None:
+    v2/tools/lock.py:147:def register_pending(item: dict[str, Any]) -> None:
+    v2/tools/lock.py:148:    items = [i for i in _load_pending() if i.get("id") != item.get("id")]
+    v2/tools/lock.py:150:    _save_pending(items)
+    v2/tools/lock.py:153:def resolve_pending(decision_id: str) -> int:
+    v2/tools/lock.py:160:    items = _load_pending()
+    v2/tools/lock.py:162:    _save_pending(kept)
+    v2/tools/lock.py:317:    pending = _load_pending()
+    v2/tools/lock.py:455:            print(f"已解除待审批: {resolve_pending(decision_id)} 项")
+    v2/tools/lock.py:457:        for item in _load_pending():
+trace read patterns (trace used outside append):
+    v2/engine/engine.py:43:        self.trace: list[dict[str, Any]] = []
+    v2/engine/engine.py:87:            self.trace.append({"seq": envelope["seq"], "kind": "backpressure", "stream": stream_name, "signal": signal})
+    v2/engine/engine.py:109:        self.trace.append({"seq": 0, "kind": "graph_version", "version": self.graph_version, "reason": reason})
+exit=0

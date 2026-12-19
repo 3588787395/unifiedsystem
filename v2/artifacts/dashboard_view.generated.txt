@@ -1,0 +1,7 @@
+// GENERATED - DO NOT EDIT
+// body: dashboard_view@1.0.0
+// source: bodies/dashboard_view/body.yaml
+// generator: meta.self v1.0.0
+
+{"children":[],"definition":{"contract":{"effects":["StateUpdate","EventProduce"],"fnRef":"sdk.dashboard.view"},"id":"dashboard_view","produce":{"streams":[{"payload":"snapshot","stream":"dashboard.frames"}]},"role":"视图","selftest":{"suite":["contract","snapshot","property"]},"state":{"migration":null,"schema":"dashboard.view","version":"1.0.0"},"subscribe":{"streams":[{"backpressure":"block","filter":{"kind":"FactorEvent"},"stream":"factor.ma20"},{"backpressure":"block","filter":{"kind":"PoolEvent"},"stream":"pool.signals.drain"},{"backpressure":"block","filter":{"kind":"EntitySnapshot"},"stream":"entity.snapshots"},{"backpressure":"block","filter":{"kind":"SignalEvent"},"stream":"factor.signal"},{"backpressure":"block","filter":{"kind":"OrderEvent"},"stream":"exec.order"},{"backpressure":"block","filter":{"kind":"PerformanceEvent"},"stream":"factor.perf"},{"backpressure":"block","filter":{"kind":"FeedbackEvent"},"stream":"feedback.signal"}]},"timer":null,"ui":{"paramSchema":{"capacity":4,"ma_window":20},"ui":{"fn":"fn","in_port":{"field":"subscribe"},"out_port":{"field":"produce"},"role":"role","state":{"field":"state"},"title":"title"}},"version":"1.0.0"},"source":"bodies/dashboard_view/body.yaml"}
+hash: sha256:527780a37dc9ebefaab2b9122e8fdb9d6c6ec843f2ea79434aad8a0c32a60051

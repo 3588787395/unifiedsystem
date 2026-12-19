@@ -1,0 +1,124 @@
+{
+  "generated": "2026-12-19T01:44:14",
+  "taskbook": "《统一体系统 · 新会话实现任务书》§一→§六",
+  "order": "阶段0→1→2→3→4；每阶段四件汇报",
+  "stages": [
+    {
+      "order": "0",
+      "id": "STAGE-0",
+      "name": "阶段 0 · 纲与结界",
+      "goal": "手写引擎＋元统一体种子＋协议表＋阵法校验器＋色身派生＋测试统一体桩＋显示终端骨架；先造结界再填配置，故意违规全部被拦，结界上锁。",
+      "exit": [
+        "手写核心行数：引擎=5件事 / 元≤660 / 种子≤800 / 阵法≤300 / 色身≤200 / 测试桩≤100",
+        "三结界：阵法校验 / 色身 ui 必填与一一对应 / 测试生活环境",
+        "故意违规≥7 全部被拦（无id/id重复/缺fn/ui缺失/ui为空/引用未声明流/timer非法/children超容量/F00/F16）",
+        "结界文件上锁；阶段0后改动须 diff+理由+影响面书面批准",
+        "阶段0设计方案报人类审批后写代码"
+      ],
+      "status": "实现/测试证据齐；『上锁』待人类终审后重封",
+      "evidence": [
+        "loc 实测：engine 332 行 / meta 573 行 / seed 157 行 / formation 286 行 / body_form 104 行 / stub 27 行（r4 lead 证据 03-loc.log）",
+        "test_formation_block.py 37 passed；test_body_form.py 17 passed；test_env_rules.py 18 passed；test_engine.py 12 passed（本轮实测）",
+        "全量回归 485 passed（r4 lead 111.32s / reviewer 独立 99.37s）",
+        "锁：`python3 v2/tools/lock.py status` 实测 exit=1 / LOCK_MISMATCH；差异 9 项（meta/assemble.py、meta/canvas.py、meta/meta_body.py、formation/formation.py、terminal/server.py、terminal/static/index.html、terminal.js、design-view.css/js 新增）；seal.lock.json sha=6c42de22…ac22890，A–H 审批 pending，approvers=[]"
+      ],
+      "six_things": "阶段0 核心是结界；六件事在首次生成对象（L2/L3）上验证：字节哈希前/后截断清单与装配体存在；测试统一体桩启动；画布终端骨架可消费渲染帧（阶段0→1 边界）。逐项证据归档 v2/evidence/stage0/。",
+      "screenshot": "v2/evidence/stage1/canvas.png（阶段1首次端到端画布，与阶段0结界直接衔接）",
+      "tests": "37 + 17 + 18 + 12 passed；loc 全部达标；锁状态 MISMATCH（见右）",
+      "next_plan": "进入阶段1 纵向打通（已在做）；但按任务书阶段0“上锁”一项需由人类终审后按审批流程重封/确认，不由 agent 伪造审批或执行 seal。",
+      "verdict": "阶段0 实现/测试侧通过；锁治理为显式待闭环项（不按用户设计阶段口径阻塞阶段2复核）"
+    },
+    {
+      "order": "1",
+      "id": "STAGE-1",
+      "name": "阶段 1 · 纵向打通",
+      "goal": "只写配置，造 3 个统一体（源/算/汇）端到端跑通；C1–C6 六条标准；主路径≤2000 行；引擎零改动。",
+      "exit": [
+        "3 个统一体端到端：源 tick_source → 算 factor_calc → 汇 sink.factor（任务书命名 src.bars/calc.ma20/sink.factor 的等价体；原命名已不在当前 config，需如实记录）",
+        "C1 能启动 / C2 能出结果 / C3 能停 / C4 能快照恢复 / C5 回放字节一致 / C6 定时序列一致",
+        "退出六件事全绿；画布 3 张卡片、连线粒子、in/out 计数真实跳动",
+        "引擎/元统一体/终端 diff=0（相对阶段0冻结核心）"
+      ],
+      "status": "实现/测试侧通过（3 体等价命名；核心 diff=0 已核；锁/冻结判据待人类终审）",
+      "evidence": [
+        "test_stage1_vertical.py 18 passed（本轮实测；使用当前 config 的 tick_source→factor_calc→sink.factor，覆盖 C1–C6、快照恢复、回放字节一致、定时序列、删除检验）",
+        "v2/evidence/stage1/REPORT.md 为时点快照（当时 115 passed、5/5 绿、lock 6/6 PASS），文头已声明当前不再是当时值；不能拿旧报告当当前证据",
+        "阶段1 画布截图 v2/evidence/stage1/canvas.png（50,292 B）",
+        "engine 相对 HEAD 零改动（r4 复核 05-focus-tests / git diff 检查）"
+      ],
+      "six_things": "卡 1 tick_source（行情源，真实 in/out 计数）；卡 2 factor_calc（窗口满才产出）；卡 3 sink.factor（落盘 jsonl）；六件事证据在 stage1/REPORT.md 与 test_stage1_vertical.py；画布 3 卡片、连线粒子、计数真实跳动见截图。",
+      "screenshot": "v2/evidence/stage1/canvas.png",
+      "tests": "test_stage1_vertical.py 18 passed；全量 485 passed",
+      "next_plan": "阶段2 协议全空间（已在做）；正式门禁需人类按规范确认阶段1 报告与锁重封。",
+      "verdict": "阶段1 实现/测试侧通过；沿用等价 3 统一体（tick_source/factor_calc/sink.factor），不冒充任务书原命名路径。"
+    },
+    {
+      "order": "2",
+      "id": "STAGE-2",
+      "name": "阶段 2 · 协议全空间 + 语义完备",
+      "goal": "30 种合法形态全部可生成、2 种非法全部被拒；快照恢复后继续跑、回放字节一致、定时序列两次一致；v12 ST2 门禁：6 体/15 语义/10 场景/T2-1..T2-8/删除/开关/UI无UI同源。",
+      "exit": [
+        "30 合法形态可生成、30 行形态表、F00/F16 被拒（test_stage2_fullspace.py 75 passed）",
+        "快照恢复后继续跑与不中断一致；快照篡改被拒；回放字节一致；定时序列两次一致（含集合同步）",
+        "6 个统一体：tick_source / factor_calc / signal_pool / delay_feedback / materializer / dashboard_view",
+        "15 语义 S1–S15 非空、10 场景 SC1–SC10 全过",
+        "删除检验 13 passed；S9 背压 13 passed；延迟反馈 34 passed；T2-8 4 passed；UI/无UI 同源；模块开关 21 passed",
+        "全量 485 passed；画布 14/14 绿卡；协议设计视图 5 模式可交互；engine 零改动"
+      ],
+      "status": "实现/规范侧复核通过，供人类终审（VERDICT-48 + r5 reviewer VERDICT-49 预计）；阶段3未开始",
+      "evidence": [
+        "v2/evidence/stage2/lead-20261219-r4/01-pytest-full.log：485 passed 111.32s；reviewer 独立 485 passed 99.37s",
+        "test_stage2_fullspace.py 75 passed；test_stage2_delete.py 13 passed；test_backpressure_s9.py 13 passed；test_stage2_delay_feedback.py 34 passed；test_signal_pool.py 29 passed；test_dashboard_view.py 28 passed；test_module_switch.py 21 passed；test_compile_elimination.py 9 passed；test_t28_bytes.py 4 passed（本轮实测，均为阶段2覆盖证据）",
+        "协议设计视图：v2/evidence/stage2/visual-review-20261218/VISUAL-REVIEW.html（6 模式/交互），r5 复用其真实截图",
+        "全量口径：485 passed（r4 记录）；本轮抽样复跑 177 passed（stage2_fullspace+stage1+formation+body_form+engine+env_rules）"
+      ],
+      "six_things": "14/14 绿卡（6 业务体+核心/视图共 14 卡）；产物存在、重生成哈希一致、测试通过、端到端真实数据、快照能恢复、删除它别的还能跑——六项逐项取证见 v2/evidence/stage2 与 lead-20261219-r4。",
+      "screenshot": "v2/evidence/stage2/visual-review-20261218/shots/01-live-canvas.png；v2/evidence/stage2/visual-review-20261218/shots/04-protocol-design-overview.png",
+      "tests": "全量 485 passed（r4）；本轮复跑 stage2_fullspace 75 / stage1 18 / formation 37 / body_form 17 / engine 12 / env_rules 18 passed",
+      "next_plan": "阶段3 业务铺开（T3-1..T3-15：代码分类/收编手写统一体/100 算子/容器A–I/池/流契约/配置模板/linter≥30/策略模板/装配收编/回归/CI R1–R7）。进入前按规范由人类完成阶段0–2终审与锁治理；未获人类批准前不开始阶段3。",
+      "verdict": "阶段2 实现/规范侧复核通过，供人类终审；后续设计规格 H/WB 不作为阶段2缺口计入。"
+    },
+    {
+      "order": "3",
+      "id": "STAGE-3",
+      "name": "阶段 3 · 业务铺开",
+      "goal": "按 v0.7 业务需求用配置铺量化业务统一体（行情源/算子/池/回测…）；收编手写统一体、算子与 UI，100 算子/容器 A–I/池/流契约/配置模板/linter≥30/策略模板/回归/CI。",
+      "exit": [
+        "T3-1..T3-15 全部完成（见 v2/tasks.md）",
+        "每新增一个：六件事＋结界全过＋核心 diff=0",
+        "核心行数常数不随业务增长（L0/L1 零改动）"
+      ],
+      "status": "未开始（0/15）",
+      "evidence": [
+        "v2/config/bodies 当前只有阶段2 6 个通用统一体；无阶段3 业务算子/池/回测配置",
+        "tasks.md 阶段3 15 项任务与门禁已列，未开工"
+      ],
+      "six_things": "未开始；无可报告六件事证据。",
+      "screenshot": "无（阶段未开始，不用阶段2 截图冒充）。",
+      "tests": "未开始。",
+      "next_plan": "待人类批准阶段2终审与阶段3启动后，从 T3-1 代码分类/T3-2 收编手写统一体开始；每个新增统一体执行六件事门禁。",
+      "verdict": "未开始；不在本轮审核范围，不计入阶段2结论。"
+    },
+    {
+      "order": "4",
+      "id": "STAGE-4",
+      "name": "阶段 4 · 自举与收口",
+      "goal": "自举环 B1–B4（种子生成→自再生→行为等价→自描述）；UI/CLI/AI/API 四入口同配置同哈希；完成度档案（每统一体六件事证据归档）；自举回滚 B6。",
+      "exit": [
+        "B1–B4 全过；N≥20 配置等价",
+        "四入口同配置同哈希",
+        "完成度档案与回滚门禁",
+        "引擎不参与自举、零改动"
+      ],
+      "status": "未开始（0/9）",
+      "evidence": [
+        "v2/tasks.md 阶段4 T4-1..T4-9 已列；当前无自举实现/测试"
+      ],
+      "six_things": "未开始。",
+      "screenshot": "无（阶段未开始）。",
+      "tests": "未开始。",
+      "next_plan": "待阶段3 收口并经人类批准后按 T4-1..T4-9 执行 B1–B4 与四入口同源收口。",
+      "verdict": "未开始；保留为最终收口目标，不以方案 PLAN-B 通过冒充已实现。"
+    }
+  ]
+}

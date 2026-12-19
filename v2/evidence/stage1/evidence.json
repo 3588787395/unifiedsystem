@@ -1,9 +1,9 @@
 {
   "stage": 0,
-  "config_digest": "33f4594aab645f4e96d595287a99a77510642c5990e9303a174d31200bb225b1",
+  "config_digest": "9b5794bd8cd1b4c2c488f7f2681ae2950f1926cac69952d6e7818f7b6c68009a",
   "progress": {
-    "green": 5,
-    "total": 5
+    "green": 14,
+    "total": 14
   },
   "bodies": {
     "calc.ma20": {
@@ -19,7 +19,7 @@
       "test_ok": true,
       "detail": {
         "artifact": "artifacts\\calc.ma20.generated.txt",
-        "hash": "7cb3e5f8992255b37b9085eeec902ad5a4be7d3d3a68bf07b5dca708a13ee32e",
+        "hash": "a18668216604568cba2eb89aea7c0d8c27b02e6c3f4d7da101f2795be36ba32c",
         "counters": {
           "in": 40,
           "out": 21
@@ -27,6 +27,172 @@
         "streams_delivered": [
           "calc.ma20->factor.ma20"
         ],
+        "deletion_orphans": []
+      }
+    },
+    "dashboard_view": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端数据": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "test_ok": true,
+      "detail": {
+        "artifact": "artifacts\\dashboard_view.generated.txt",
+        "hash": "e8d93aadd9261c87517501952679bd347e64d7ea4a966eeff6470425775c0401",
+        "counters": {
+          "in": 290,
+          "out": 290
+        },
+        "streams_delivered": [
+          "dashboard_view->dashboard.frames"
+        ],
+        "deletion_orphans": []
+      }
+    },
+    "delay_feedback": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端数据": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "test_ok": true,
+      "detail": {
+        "artifact": "artifacts\\delay_feedback.generated.txt",
+        "hash": "638d195b74ec0a2e934e31a58df2d2b5bf531a694ddde3bca6e619be153f61ff",
+        "counters": {
+          "in": 259,
+          "out": 36
+        },
+        "streams_delivered": [
+          "delay_feedback->feedback.signal"
+        ],
+        "deletion_orphans": []
+      }
+    },
+    "delta.gen": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端数据": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "test_ok": true,
+      "detail": {
+        "artifact": "artifacts\\delta.gen.generated.txt",
+        "hash": "82c1fcff2dd909a16d315a044cabbb3f16eaa7d32cac8e660e0415f82b595868",
+        "counters": {
+          "in": 221,
+          "out": 40
+        },
+        "streams_delivered": [
+          "delta.gen->entity.deltas"
+        ],
+        "deletion_orphans": []
+      }
+    },
+    "exec.order": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端数据": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "test_ok": true,
+      "detail": {
+        "artifact": "artifacts\\exec.order.generated.txt",
+        "hash": "c35a95baf0b7f92127a5cccb33c219e57eabfc4c6e81746cc14a69fbf51a556f",
+        "counters": {
+          "in": 38,
+          "out": 38
+        },
+        "streams_delivered": [
+          "exec.order->exec.order"
+        ],
+        "deletion_orphans": []
+      }
+    },
+    "factor.perf": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端数据": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "test_ok": true,
+      "detail": {
+        "artifact": "artifacts\\factor.perf.generated.txt",
+        "hash": "e206ba591aa0457cd6f13d4615dee6d9a91dba7712349e4d8488a24bd123318c",
+        "counters": {
+          "in": 38,
+          "out": 38
+        },
+        "streams_delivered": [
+          "factor.perf->factor.perf"
+        ],
+        "deletion_orphans": []
+      }
+    },
+    "materializer": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端数据": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "test_ok": true,
+      "detail": {
+        "artifact": "artifacts\\materializer.generated.txt",
+        "hash": "519d621267638c0f95709bb2c45e0b60290d6c69d4780b9738b6a5184d3b1074",
+        "counters": {
+          "in": 40,
+          "out": 40
+        },
+        "streams_delivered": [
+          "materializer->entity.snapshots"
+        ],
+        "deletion_orphans": []
+      }
+    },
+    "materializer.record": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端数据": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "test_ok": true,
+      "detail": {
+        "artifact": "artifacts\\materializer.record.generated.txt",
+        "hash": "4d95b81116aa4cf86d023468c039267a15a2c43bf8b103c2b84b791336ef0b48",
+        "counters": {
+          "in": 40,
+          "out": 0
+        },
+        "streams_delivered": [],
         "deletion_orphans": []
       }
     },
@@ -43,7 +209,7 @@
       "test_ok": true,
       "detail": {
         "artifact": "artifacts\\meta.self.generated.txt",
-        "hash": "ca25635248f4abaf25d9257800c87aad4406c37a77d270d2b4928270aa1e7e31",
+        "hash": "4f89757c48c056abf1a7e0c1c8f173c1f3a9b140d6066dad579df25c41ad0548",
         "counters": {
           "in": 1,
           "out": 2
@@ -51,6 +217,31 @@
         "streams_delivered": [
           "meta.self->meta.bodies.generated",
           "meta.self->meta.render.frames"
+        ],
+        "deletion_orphans": []
+      }
+    },
+    "signal_pool": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端数据": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "test_ok": true,
+      "detail": {
+        "artifact": "artifacts\\signal_pool.generated.txt",
+        "hash": "e1f5616b75f1ed5eaca2de162c008e1ca89516ae9900e9bd1e5c58c5350006ea",
+        "counters": {
+          "in": 261,
+          "out": 268
+        },
+        "streams_delivered": [
+          "signal_pool->pool.signals",
+          "signal_pool->pool.signals.drain"
         ],
         "deletion_orphans": []
       }
@@ -68,7 +259,7 @@
       "test_ok": true,
       "detail": {
         "artifact": "artifacts\\sink.factor.generated.txt",
-        "hash": "fb93e123236d9063d1658adae46db92f64b9cba3f10dfc0005e1e403a14c0863",
+        "hash": "59de445bbd50b4c7d8298710c6f592a52f0787ee92ea667839c6dec9554d1372",
         "counters": {
           "in": 21,
           "out": 0
@@ -90,13 +281,37 @@
       "test_ok": true,
       "detail": {
         "artifact": "artifacts\\src.bars.generated.txt",
-        "hash": "be5b42f3e64f8265a773bb5a392fcb743f8da3be23ccf36251a60c88fcc5ab41",
+        "hash": "41be3aaf26431c89354929cc96a77e15e7cbce32df0e0267610c041d8329b220",
         "counters": {
-          "in": 61,
+          "in": 221,
           "out": 40
         },
         "streams_delivered": [
           "src.bars->market.bars"
+        ],
+        "deletion_orphans": []
+      }
+    },
+    "src.signal": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端数据": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "test_ok": true,
+      "detail": {
+        "artifact": "artifacts\\src.signal.generated.txt",
+        "hash": "ae855228de8dc297d1653b8a6c0d38850c6e0d5ef1d08c73abfe29b329f96695",
+        "counters": {
+          "in": 257,
+          "out": 38
+        },
+        "streams_delivered": [
+          "src.signal->factor.signal"
         ],
         "deletion_orphans": []
       }
@@ -114,9 +329,9 @@
       "test_ok": true,
       "detail": {
         "artifact": "artifacts\\term.display.generated.txt",
-        "hash": "2f5e44964bf59abd7246282bd4a202893b5383f93b1f645f956c14a275d559c3",
+        "hash": "9e8803e4d7c8d40f0a06714975330f14c73df7946d4e3c7a3ba3137011f37012",
         "counters": {
-          "in": 1,
+          "in": 2,
           "out": 0
         },
         "streams_delivered": [],
@@ -127,12 +342,21 @@
   "engine": {
     "loop": 160,
     "graph_version": 1,
-    "delivered": 125,
+    "delivered": 1072,
     "bodies": [
       "calc.ma20",
+      "dashboard_view",
+      "delay_feedback",
+      "delta.gen",
+      "exec.order",
+      "factor.perf",
+      "materializer",
+      "materializer.record",
       "meta.self",
+      "signal_pool",
       "sink.factor",
       "src.bars",
+      "src.signal",
       "term.display"
     ],
     "counters": {
@@ -140,17 +364,53 @@
         "in": 1,
         "out": 2
       },
-      "src.bars": {
-        "in": 61,
+      "delay_feedback": {
+        "in": 259,
+        "out": 36
+      },
+      "delta.gen": {
+        "in": 221,
         "out": 40
       },
+      "signal_pool": {
+        "in": 261,
+        "out": 268
+      },
+      "src.bars": {
+        "in": 221,
+        "out": 40
+      },
+      "src.signal": {
+        "in": 257,
+        "out": 38
+      },
       "term.display": {
-        "in": 1,
+        "in": 2,
         "out": 0
+      },
+      "materializer": {
+        "in": 40,
+        "out": 40
       },
       "calc.ma20": {
         "in": 40,
         "out": 21
+      },
+      "dashboard_view": {
+        "in": 290,
+        "out": 290
+      },
+      "materializer.record": {
+        "in": 40,
+        "out": 0
+      },
+      "exec.order": {
+        "in": 38,
+        "out": 38
+      },
+      "factor.perf": {
+        "in": 38,
+        "out": 38
       },
       "sink.factor": {
         "in": 21,
@@ -158,11 +418,48 @@
       }
     },
     "timer": {
-      "size": 3,
+      "size": 7,
       "earliest": 41.0,
-      "renewals": 61,
-      "fired": 61,
-      "rejected": []
+      "renewals": 221,
+      "fired": 221,
+      "rejected": [],
+      "running": [
+        [
+          "delay_feedback",
+          "flush_delay",
+          41.0
+        ],
+        [
+          "signal_pool",
+          "expire_scan",
+          41.0
+        ],
+        [
+          "delta.gen",
+          "gen_delta",
+          41.0
+        ],
+        [
+          "meta.self",
+          "autovalidate",
+          42.0
+        ],
+        [
+          "meta.self",
+          "autosave",
+          60.0
+        ],
+        [
+          "src.bars",
+          "pull_bars",
+          41.0
+        ],
+        [
+          "src.signal",
+          "emit_signal",
+          41.0
+        ]
+      ]
     },
     "streams": {
       "meta.config.changes": {
@@ -196,7 +493,31 @@
         "queued": 0
       },
       "engine.to_bus": {
-        "sent": 61,
+        "sent": 221,
+        "dropped": 0,
+        "backpressure": 0,
+        "queued": 0
+      },
+      "dashboard.frames": {
+        "sent": 290,
+        "dropped": 0,
+        "backpressure": 0,
+        "queued": 1
+      },
+      "entity.deltas": {
+        "sent": 40,
+        "dropped": 0,
+        "backpressure": 0,
+        "queued": 0
+      },
+      "entity.snapshots": {
+        "sent": 40,
+        "dropped": 0,
+        "backpressure": 0,
+        "queued": 0
+      },
+      "exec.order": {
+        "sent": 38,
         "dropped": 0,
         "backpressure": 0,
         "queued": 0
@@ -207,8 +528,44 @@
         "backpressure": 0,
         "queued": 0
       },
+      "factor.perf": {
+        "sent": 38,
+        "dropped": 0,
+        "backpressure": 0,
+        "queued": 0
+      },
+      "factor.signal": {
+        "sent": 38,
+        "dropped": 0,
+        "backpressure": 0,
+        "queued": 0
+      },
+      "feedback.signal": {
+        "sent": 36,
+        "dropped": 0,
+        "backpressure": 0,
+        "queued": 0
+      },
       "market.bars": {
         "sent": 40,
+        "dropped": 0,
+        "backpressure": 0,
+        "queued": 0
+      },
+      "pool.signals.commands": {
+        "sent": 0,
+        "dropped": 0,
+        "backpressure": 0,
+        "queued": 0
+      },
+      "pool.signals.drain": {
+        "sent": 79,
+        "dropped": 0,
+        "backpressure": 0,
+        "queued": 0
+      },
+      "pool.signals": {
+        "sent": 189,
         "dropped": 0,
         "backpressure": 0,
         "queued": 0

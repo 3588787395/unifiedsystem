@@ -1,0 +1,89 @@
+﻿================================================================================
+证据：DECISION-A/B/C 的 changed_files 逐条分类（真实路径/七组内外/是否声明哈希）
+command : python v2/evidence/audit/r27b-decision-files-classify.py
+cwd     : F:\Downloads\allsystem\unifiedsystem
+start   : 2026-12-16T15:39:15+08:00
+================================================================================
+seal.lock.json 覆盖的组 = ['body_form', 'core', 'engine', 'formation', 'meta', 'terminal', 'test_stub']
+seal.lock.json 覆盖的文件数 = 23
+
+====================================================================================================
+DECISION-A-form-bit-order.json  status=pending  approvers=[]
+  changed_files 共 1 条
+  A 类 真实路径 + 七组内  : 1
+      core/protocol.py
+  B 类 真实路径 + 七组外  : 0
+  C 类 不是真实路径（描述串）: 0
+  D 类 审批单未声明哈希    : 0
+
+  组内文件哈希状态：
+      core/protocol.py                               MATCH
+
+====================================================================================================
+DECISION-B-ui-forced-visualization.json  status=pending  approvers=[]
+  changed_files 共 9 条
+  A 类 真实路径 + 七组内  : 6
+      meta/canvas.py
+      meta/meta_body.py
+      terminal/server.py
+      terminal/static/index.html
+      terminal/static/terminal.js
+      engine/timer.py
+  B 类 真实路径 + 七组外  : 3
+      cli.py   ← lock.py disk_hash() 恒 None → 判「被删除」
+      runtime/spawn.py   ← lock.py disk_hash() 恒 None → 判「被删除」
+      config/bodies/term.display/body.yaml   ← lock.py disk_hash() 恒 None → 判「被删除」
+  C 类 不是真实路径（描述串）: 0
+  D 类 审批单未声明哈希    : 0
+
+  组内文件哈希状态：
+      meta/canvas.py                                 MISMATCH declared=66ac06592063 disk=e5cb2da08906
+      meta/meta_body.py                              MISMATCH declared=72c7cb3e4e28 disk=5c3a876c239d
+      terminal/server.py                             MATCH
+      terminal/static/index.html                     MISMATCH declared=3199146d7e01 disk=9fac866abc49
+      terminal/static/terminal.js                    MISMATCH declared=5cfd5af1a948 disk=111d7f9b1eb5
+      engine/timer.py                                MATCH
+
+====================================================================================================
+DECISION-C-module-switch-syncviz.json  status=pending  approvers=[]
+  changed_files 共 12 条
+  A 类 真实路径 + 七组内  : 6
+      meta/assemble.py
+      meta/meta_body.py
+      meta/canvas.py
+      seal/formation.py
+      terminal/static/index.html
+      terminal/static/terminal.js
+  B 类 真实路径 + 七组外  : 4
+      tests/test_module_switch.py   ← lock.py disk_hash() 恒 None → 判「被删除」
+      tests/test_compile_elimination.py   ← lock.py disk_hash() 恒 None → 判「被删除」
+      tests/test_gate_switch_viz.py   ← lock.py disk_hash() 恒 None → 判「被删除」
+      evidence/stage2/GATE-STATUS.md   ← lock.py disk_hash() 恒 None → 判「被删除」
+  C 类 不是真实路径（描述串）: 2
+      'v2/config/bodies/*/body.yaml (14 份，各增 modules 块)'   ← 永远查不到 → 必判「被删除」
+      'v2/tests/test_stage2_delay_feedback.py (meta_keys 增 modules)'   ← 永远查不到 → 必判「被删除」
+  D 类 审批单未声明哈希    : 5
+      v2/config/bodies/*/body.yaml (14 份，各增 modules 块)   ← check_decision_covers 会报「未声明有效目标哈希」
+      v2/tests/test_module_switch.py   ← check_decision_covers 会报「未声明有效目标哈希」
+      v2/tests/test_compile_elimination.py   ← check_decision_covers 会报「未声明有效目标哈希」
+      v2/tests/test_stage2_delay_feedback.py (meta_keys 增 modules)   ← check_decision_covers 会报「未声明有效目标哈希」
+      v2/evidence/stage2/GATE-STATUS.md   ← check_decision_covers 会报「未声明有效目标哈希」
+
+  组内文件哈希状态：
+      meta/assemble.py                               MATCH
+      meta/meta_body.py                              MATCH
+      meta/canvas.py                                 MATCH
+      seal/formation.py                              MATCH
+      terminal/static/index.html                     MATCH
+      terminal/static/terminal.js                    MATCH
+
+====================================================================================================
+结论（只陈述实测）
+  1) lock.py verify() 的 L291–303 循环遍历 approved 单的 changed_files；
+     非真实路径与七组外路径都会让 disk_hash() 返回 None → 命中 L300「被删除」分支。
+  2) 若 B/C 获批，必红条数 = B 类（七组外）+ C 类（非真实路径）；逐单数字见上表。
+  3) C 的 sha256_after 只声明 7 键、changed_files 12 条 → 5 条未声明哈希，
+     check_decision_covers 会对其中真实路径报「未声明有效目标哈希」。
+
+exit_code : 0
+end       : 2026-12-16T15:39:15+08:00

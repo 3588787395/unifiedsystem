@@ -1,0 +1,83 @@
+{
+ "business_total": 12,
+ "loaded_generated": 12,
+ "legacy_runtime": [],
+ "factory_import_in_py": [
+  "v2/artifacts/meta.self.generated.py",
+  "v2/artifacts/term.display.generated.py"
+ ],
+ "rows": {
+  "dashboard_view": {
+   "fn_ref": "sdk.dashboard.view",
+   "callable": true,
+   "module": "v2gen_dashboard_view_generated",
+   "from_generated": true
+  },
+  "delay_feedback": {
+   "fn_ref": "sdk.delay.feedback",
+   "callable": true,
+   "module": "v2gen_delay_feedback_generated",
+   "from_generated": true
+  },
+  "delta.gen": {
+   "fn_ref": "sdk.delta.gen",
+   "callable": true,
+   "module": "v2gen_delta_gen_generated",
+   "from_generated": true
+  },
+  "exec.order": {
+   "fn_ref": "sdk.exec.order",
+   "callable": true,
+   "module": "v2gen_exec_order_generated",
+   "from_generated": true
+  },
+  "factor.perf": {
+   "fn_ref": "sdk.factor.perf",
+   "callable": true,
+   "module": "v2gen_factor_perf_generated",
+   "from_generated": true
+  },
+  "factor_calc": {
+   "fn_ref": "sdk.factor.ma20",
+   "callable": true,
+   "module": "v2gen_factor_calc_generated",
+   "from_generated": true
+  },
+  "materializer": {
+   "fn_ref": "sdk.materializer.store",
+   "callable": true,
+   "module": "v2gen_materializer_generated",
+   "from_generated": true
+  },
+  "materializer.record": {
+   "fn_ref": "sdk.recorder.snapshots",
+   "callable": true,
+   "module": "v2gen_materializer_record_generated",
+   "from_generated": true
+  },
+  "signal_pool": {
+   "fn_ref": "sdk.pool.signal",
+   "callable": true,
+   "module": "v2gen_signal_pool_generated",
+   "from_generated": true
+  },
+  "sink.factor": {
+   "fn_ref": "sdk.sink.factor_file",
+   "callable": true,
+   "module": "v2gen_sink_factor_generated",
+   "from_generated": true
+  },
+  "src.signal": {
+   "fn_ref": "sdk.factor.signal",
+   "callable": true,
+   "module": "v2gen_src_signal_generated",
+   "from_generated": true
+  },
+  "tick_source": {
+   "fn_ref": "sdk.source.tick_bars",
+   "callable": true,
+   "module": "v2gen_tick_source_generated",
+   "from_generated": true
+  }
+ }
+}

@@ -1,0 +1,8 @@
+# 流契约 · 延迟回吐（反馈环第四段，ST2 SC4「…→延迟→信号」；S5 显式延迟打断）
+# 唯一生产者是延迟统一体 delay_feedback，唯一消费者是信号源；出队只发生在定时边界
+name: feedback.signal
+schema: Feedback
+payloadSemantics: snapshot
+partitionKey: symbol
+backpressure: block
+capacity: 256

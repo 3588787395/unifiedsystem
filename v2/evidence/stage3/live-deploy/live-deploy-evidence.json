@@ -1,0 +1,5250 @@
+{
+  "summary": {
+    "stage": "STAGE-3",
+    "templates_total": 100,
+    "live_business_bodies": 114,
+    "templates_event_output": 85,
+    "templates_sink_side_effect": 15,
+    "templates_live_effect_observed": 100,
+    "templates_zero_unexpected_output": [],
+    "tick_steps": 12,
+    "templates_live_loaded": 100,
+    "templates_loaded_from_generated_module": 100,
+    "templates_done_six": 100,
+    "six_totals": {
+      "six_1_artifact_exists": 100,
+      "six_2_regen_hash_equal": 100,
+      "six_3_test_ok": 100,
+      "six_4_live_e2e": 100,
+      "six_5_snapshot_roundtrip": 100,
+      "six_6_delete_keeps_others_run": 100
+    },
+    "pre_gate_ok": true,
+    "pre_gate_rules": [],
+    "pre_gate_problems": [],
+    "regen_mismatch": [],
+    "restore_hot_ok": true,
+    "restored_all_templates": true,
+    "snapshot_bodies": 115,
+    "all_done": true
+  },
+  "templates": {
+    "tpl.data.00": {
+      "id": "tpl.data.00",
+      "domain": "DATA",
+      "kind": "tick_source",
+      "artifact_sha256": "3cfe0587cc147b878bdc8810cd2821b9b880d6ac23b5f614339cb9e76f694f37",
+      "code_hash": "abfaf5b6f69d9b3a3597453f07140f0dfec3e3c6b874bd9279a56d7ec73d5b49",
+      "artifact_text_hash": "a5ceae549afb159883f7fbbf976362e4b53cefe2b826aec7aaecd1dbcc29b0b7",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_data_00_generated",
+      "live_counters": {
+        "in": 325,
+        "out": 12
+      },
+      "live_outputs": 12,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.data.001"
+      ],
+      "state_keys": [
+        "cursor",
+        "emitted",
+        "skipped"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 12,
+        "outputs": 12,
+        "output_streams": [
+          "result.data.001"
+        ],
+        "state_sha256": "6218eec400cd2ce701f1a2db6dee33655f70b4b30889e4eb46d04a776ebb7a17"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.data.01": {
+      "id": "tpl.data.01",
+      "domain": "DATA",
+      "kind": "delta_source",
+      "artifact_sha256": "8f8f37d4f252ce08c675665de04dbf2df24b0a11365620e4641a0cb5f8fe25fa",
+      "code_hash": "c00e56bb16313b170ffe467da951b744910451d7a504b9048bb56d3616838664",
+      "artifact_text_hash": "65352ebc78d83f6eb97cd6b50b95d4fe49516c47554987f6d497781bccc052ef",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_data_01_generated",
+      "live_counters": {
+        "in": 325,
+        "out": 4
+      },
+      "live_outputs": 4,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.data.002"
+      ],
+      "state_keys": [
+        "cursor",
+        "emitted",
+        "skipped"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 12,
+        "outputs": 12,
+        "output_streams": [
+          "result.data.002"
+        ],
+        "state_sha256": "6218eec400cd2ce701f1a2db6dee33655f70b4b30889e4eb46d04a776ebb7a17"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.data.02": {
+      "id": "tpl.data.02",
+      "domain": "DATA",
+      "kind": "rolling_indicator",
+      "artifact_sha256": "b13135768e59de196002ee5d7e16757e2fe27568d4a1ced93547272873e584c5",
+      "code_hash": "5e7fc43bce537341dcc554c8bb84885db808c1f1643daa8832753d1c6f4f76b0",
+      "artifact_text_hash": "d7bf898bb68d16d9bb3d68a64feb5f26eb163a719801ec3e9e7c5e90f6206069",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_data_02_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 26
+      },
+      "live_outputs": 26,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.data.003"
+      ],
+      "state_keys": [
+        "count",
+        "last",
+        "window"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 26,
+        "output_streams": [
+          "result.data.003"
+        ],
+        "state_sha256": "4ffb8a8a82f4c760f0add4961f0fea7306fb6ac4118d9aadfc4bdc95405a3e19"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.data.03": {
+      "id": "tpl.data.03",
+      "domain": "DATA",
+      "kind": "tick_source",
+      "artifact_sha256": "c835846338a4746d77534cbb74c5d361afadd6280bddb17ba53976889d1d2333",
+      "code_hash": "48f897f5571aa4b56e5b1f5b971cb349a1156756a077d9ef8a9bebd6cfca13e5",
+      "artifact_text_hash": "f599b8801246aeb70dbb4a9f120b94d6a31c23121e00c7e52c5b2d39e8f6cd7a",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_data_03_generated",
+      "live_counters": {
+        "in": 325,
+        "out": 12
+      },
+      "live_outputs": 12,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.data.004"
+      ],
+      "state_keys": [
+        "cursor",
+        "emitted",
+        "skipped"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 12,
+        "outputs": 12,
+        "output_streams": [
+          "result.data.004"
+        ],
+        "state_sha256": "6218eec400cd2ce701f1a2db6dee33655f70b4b30889e4eb46d04a776ebb7a17"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.data.04": {
+      "id": "tpl.data.04",
+      "domain": "DATA",
+      "kind": "delta_source",
+      "artifact_sha256": "5e0b6076c4aa67dd17873e37537056590ff4f9faf46a3eb6218f27e4a45958eb",
+      "code_hash": "fa6ac42b91444e278a8423dd8ee88ff5f0291ef8b7b5f6a5789c5461e98af7a2",
+      "artifact_text_hash": "d2d6d3ad403b1e356065676b9c2a594cca76815b2d607d9b6e51a2808a449c18",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_data_04_generated",
+      "live_counters": {
+        "in": 325,
+        "out": 4
+      },
+      "live_outputs": 4,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.data.005"
+      ],
+      "state_keys": [
+        "cursor",
+        "emitted",
+        "skipped"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 12,
+        "outputs": 12,
+        "output_streams": [
+          "result.data.005"
+        ],
+        "state_sha256": "6218eec400cd2ce701f1a2db6dee33655f70b4b30889e4eb46d04a776ebb7a17"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.data.05": {
+      "id": "tpl.data.05",
+      "domain": "DATA",
+      "kind": "rolling_indicator",
+      "artifact_sha256": "607252859c196940737f7adabd3c151c36382612999824d44249f126bfbc8ddc",
+      "code_hash": "ebefc4b064578ee394f04f243a1a7934317c4efa2332e1543832730ff3d8bb17",
+      "artifact_text_hash": "82881b1d24dce976b98e226be0ca0cc4178529a063e43cc343394c6da438b5a4",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_data_05_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 19
+      },
+      "live_outputs": 19,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.data.006"
+      ],
+      "state_keys": [
+        "count",
+        "last",
+        "window"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 19,
+        "output_streams": [
+          "result.data.006"
+        ],
+        "state_sha256": "5f6216f501c9115eb5423670d377d66c053e3a485a40befaaf889a43d3a79275"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.data.06": {
+      "id": "tpl.data.06",
+      "domain": "DATA",
+      "kind": "tick_source",
+      "artifact_sha256": "b5e7feb533a1ce3b5e5001af14f62397f32b0f5fa272c8677d70ea8097992feb",
+      "code_hash": "2a1a59425c7572b12b0b23d0dffe43193f61dff94613528bb4311f4e9ba91b5a",
+      "artifact_text_hash": "5a268c87f8de19bf907dc30e366cdb4eba70685b71b68ceac716b51bd94f436c",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_data_06_generated",
+      "live_counters": {
+        "in": 325,
+        "out": 12
+      },
+      "live_outputs": 12,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.data.007"
+      ],
+      "state_keys": [
+        "cursor",
+        "emitted",
+        "skipped"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 12,
+        "outputs": 12,
+        "output_streams": [
+          "result.data.007"
+        ],
+        "state_sha256": "6218eec400cd2ce701f1a2db6dee33655f70b4b30889e4eb46d04a776ebb7a17"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.data.07": {
+      "id": "tpl.data.07",
+      "domain": "DATA",
+      "kind": "delta_source",
+      "artifact_sha256": "56cafdc0a153ab2b3f4821dd871f16bea89495afc0927ed1b4a43030181ca303",
+      "code_hash": "fd01fdce39683a32aab0bcb4d1f9d593721141610dbcd47e071aae3ec316b4fe",
+      "artifact_text_hash": "fd4e33bdc6698be2ffa75b9895fadca2331236668d712f713e59417d2e29ee68",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_data_07_generated",
+      "live_counters": {
+        "in": 325,
+        "out": 4
+      },
+      "live_outputs": 4,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.data.008"
+      ],
+      "state_keys": [
+        "cursor",
+        "emitted",
+        "skipped"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 12,
+        "outputs": 12,
+        "output_streams": [
+          "result.data.008"
+        ],
+        "state_sha256": "6218eec400cd2ce701f1a2db6dee33655f70b4b30889e4eb46d04a776ebb7a17"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.data.08": {
+      "id": "tpl.data.08",
+      "domain": "DATA",
+      "kind": "rolling_indicator",
+      "artifact_sha256": "ae95843fe429d3cd07435a376356b6a72f3201aacae5b88f155a4160495161b0",
+      "code_hash": "b815253a5b20d6c7ae51652d263121d54da12049a4eafd1940f2de5a3d2f9f76",
+      "artifact_text_hash": "99c933b82e248d213065879ea1568cc75694458be5b3412fffc2b0195f579518",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_data_08_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 10
+      },
+      "live_outputs": 10,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.data.009"
+      ],
+      "state_keys": [
+        "count",
+        "last",
+        "window"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 10,
+        "output_streams": [
+          "result.data.009"
+        ],
+        "state_sha256": "178cbb2c9650ed7e70ac24f9802bce06a4681055c6d507daa6e9bec4f8d71d81"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.data.09": {
+      "id": "tpl.data.09",
+      "domain": "DATA",
+      "kind": "tick_source",
+      "artifact_sha256": "cd96ef2ff2326ec97e7dcdb7151424c5eade9b1c06a6ae558628ed84af5128ac",
+      "code_hash": "20179e7ef3746792ef9449e2b43a149a71908adfc9a1bd8206f55d429473692f",
+      "artifact_text_hash": "6b07081715e8776ac7c1d7c70c2e3fdaf26257743b8f76172f5eb67b975bfcb3",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_data_09_generated",
+      "live_counters": {
+        "in": 325,
+        "out": 12
+      },
+      "live_outputs": 12,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.data.010"
+      ],
+      "state_keys": [
+        "cursor",
+        "emitted",
+        "skipped"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 12,
+        "outputs": 12,
+        "output_streams": [
+          "result.data.010"
+        ],
+        "state_sha256": "6218eec400cd2ce701f1a2db6dee33655f70b4b30889e4eb46d04a776ebb7a17"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.clean.00": {
+      "id": "tpl.clean.00",
+      "domain": "CLEAN",
+      "kind": "rolling_indicator",
+      "artifact_sha256": "dbed4e1f6bf3d6c456f452eef17ebfebaf82dad78304d3b43525267eb2f98252",
+      "code_hash": "59ad6b6d2571b7754fb3c95becc43628c928d6e4797fd30c8ba377f0cafe1a8e",
+      "artifact_text_hash": "89ece6f0f59de261d622e5bf29b7c35f9fea7be2f3971eac84f71f73ac780d36",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_clean_00_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 29
+      },
+      "live_outputs": 29,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.clean.011"
+      ],
+      "state_keys": [
+        "count",
+        "last",
+        "window"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 29,
+        "output_streams": [
+          "result.clean.011"
+        ],
+        "state_sha256": "ffaf93571a6945e25b2ed226353e943f6510b0a7ec622a57452318ee03a313e5"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.clean.01": {
+      "id": "tpl.clean.01",
+      "domain": "CLEAN",
+      "kind": "recorder",
+      "artifact_sha256": "0d759b6281460203c0f68f68cdc13305978fd1826d7273381f0d70dc07867d3c",
+      "code_hash": "ec5feca504a7351aa0f2daae36537168d2075c2281959d187c04c36714a8bff6",
+      "artifact_text_hash": "12678f8b3a8f99335e39acadd5e20c78798f9a986bdcd0271769bb66201de3b9",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_clean_01_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 0
+      },
+      "live_outputs": 0,
+      "output_mode": "sink_side_effect",
+      "live_effect_observed": true,
+      "sink_effect_observed": true,
+      "output_streams": [],
+      "state_keys": [
+        "frames",
+        "written"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 0,
+        "output_streams": [],
+        "state_sha256": "f4b54ef620b93de3c20e8458fab5dd21a5f456597d665f6243ace001d0c67766"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.clean.02": {
+      "id": "tpl.clean.02",
+      "domain": "CLEAN",
+      "kind": "materializer",
+      "artifact_sha256": "2c3a8a1a23a0f1660cd375b6f1791cb90c97df32a7920695f71f512a6f221f92",
+      "code_hash": "d085f8147f058852d115ae37246f5c04eb128b824898a9244ca641b013fdd28d",
+      "artifact_text_hash": "1b286ab4c1a8e33077946da0e5dae5dee48a0e0c70a4f04ade98adf6b6c79fa5",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_clean_02_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 10
+      },
+      "live_outputs": 10,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.clean.013"
+      ],
+      "state_keys": [
+        "applied",
+        "emitted",
+        "last_seq",
+        "skipped",
+        "store"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 10,
+        "output_streams": [
+          "result.clean.013"
+        ],
+        "state_sha256": "f55f82849211694870496b44fdb7d06b83924efae5e888208290185569e9d967"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.clean.03": {
+      "id": "tpl.clean.03",
+      "domain": "CLEAN",
+      "kind": "rolling_indicator",
+      "artifact_sha256": "2d342ba81a02d0b2504ac240df1617842687d0075c5a0caf1e06b0bc37ed00b2",
+      "code_hash": "d3fb1cbfa943fad555571424a35e91894a45a2c47b9cea5a239d446ec1659ae7",
+      "artifact_text_hash": "c6a50419b4650d1ff4d3d8f13c7798605a89c7600a8b4deccabfd2c51a2e7e7c",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_clean_03_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 23
+      },
+      "live_outputs": 23,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.clean.014"
+      ],
+      "state_keys": [
+        "count",
+        "last",
+        "window"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 23,
+        "output_streams": [
+          "result.clean.014"
+        ],
+        "state_sha256": "9cde72790b3ad4e49e9f560ebdaef452071e7c0be6edcf948829d65bb0410e52"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.clean.04": {
+      "id": "tpl.clean.04",
+      "domain": "CLEAN",
+      "kind": "recorder",
+      "artifact_sha256": "8d9b57b8982d6cb48198e3e8a63cdd819bdeaf767d4b49845966e7ed1cb1e0a0",
+      "code_hash": "8867b3178118f81082b8305ab8f2d1e911f5d9b3dde7a681fc96c3ade954d38f",
+      "artifact_text_hash": "3638b3629a3e36c3179ce5e2ba93baea88b6db570dd67dcf360fbd6240841cfa",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_clean_04_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 0
+      },
+      "live_outputs": 0,
+      "output_mode": "sink_side_effect",
+      "live_effect_observed": true,
+      "sink_effect_observed": true,
+      "output_streams": [],
+      "state_keys": [
+        "frames",
+        "written"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 0,
+        "output_streams": [],
+        "state_sha256": "8899bde07bd817301a510b993721954f813557cee453a5422b3677428ce021c2"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.clean.05": {
+      "id": "tpl.clean.05",
+      "domain": "CLEAN",
+      "kind": "materializer",
+      "artifact_sha256": "59d1bf71d970d91516aba296c92acefa7dbec1707a9ed82d23a926fb38c0bad4",
+      "code_hash": "67d256df30f42f125814a9a2bcf8872ea951e16a80102016566ec5535de95f2c",
+      "artifact_text_hash": "ada201a82267a0b43303cedbbe6550b5e475149c33a2a661e76b25a8433dd383",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_clean_05_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 10
+      },
+      "live_outputs": 10,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.clean.016"
+      ],
+      "state_keys": [
+        "applied",
+        "emitted",
+        "last_seq",
+        "skipped",
+        "store"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 10,
+        "output_streams": [
+          "result.clean.016"
+        ],
+        "state_sha256": "f55f82849211694870496b44fdb7d06b83924efae5e888208290185569e9d967"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.clean.06": {
+      "id": "tpl.clean.06",
+      "domain": "CLEAN",
+      "kind": "rolling_indicator",
+      "artifact_sha256": "b9e310b2febcb3c87fb3d8d49b4167d9e4d9fc124ebfa12aee8c258bfd375095",
+      "code_hash": "8bc07cfe867b4e974ce19867dd47e09c6d1a0f14dcfc3073086ee1f10cfc3d9d",
+      "artifact_text_hash": "187a7ab90a61918a200a948bdbc9e1e3c32e7e0b420cd7ec824669b5a61469a8",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_clean_06_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 17
+      },
+      "live_outputs": 17,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.clean.017"
+      ],
+      "state_keys": [
+        "count",
+        "last",
+        "window"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 17,
+        "output_streams": [
+          "result.clean.017"
+        ],
+        "state_sha256": "c5c5e8b507160f9ddbe95c754b043d58686fd6ae4266bc02aa3ae7fcdd423809"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.clean.07": {
+      "id": "tpl.clean.07",
+      "domain": "CLEAN",
+      "kind": "recorder",
+      "artifact_sha256": "466804d6a6b76a7aa3cc180b429e777e0ecb32e1663d4abbb4531cfa6fede8b8",
+      "code_hash": "fecf06e86b6fd3aed1ba33ee622aac51173543ae007adc6ac9a26f4ebb160413",
+      "artifact_text_hash": "313242169ba091da5404f01bff582d70f12dc62c7054b327c6b17e54ac76aa91",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_clean_07_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 0
+      },
+      "live_outputs": 0,
+      "output_mode": "sink_side_effect",
+      "live_effect_observed": true,
+      "sink_effect_observed": true,
+      "output_streams": [],
+      "state_keys": [
+        "frames",
+        "written"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 0,
+        "output_streams": [],
+        "state_sha256": "f4b54ef620b93de3c20e8458fab5dd21a5f456597d665f6243ace001d0c67766"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.clean.08": {
+      "id": "tpl.clean.08",
+      "domain": "CLEAN",
+      "kind": "materializer",
+      "artifact_sha256": "3731adb9a4ac6bc322ceb47e68f6f772c66514a3f017345013629b4eeb762cb3",
+      "code_hash": "e41d33691c981aee0b828904e4cd495a423911358739fa91aa59007fd34e267f",
+      "artifact_text_hash": "c0731f718de167a5e1c89c8aba62231034f73de91192bc484a16b47c11517eaa",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_clean_08_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 10
+      },
+      "live_outputs": 10,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.clean.019"
+      ],
+      "state_keys": [
+        "applied",
+        "emitted",
+        "last_seq",
+        "skipped",
+        "store"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 10,
+        "output_streams": [
+          "result.clean.019"
+        ],
+        "state_sha256": "f55f82849211694870496b44fdb7d06b83924efae5e888208290185569e9d967"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.feat.00": {
+      "id": "tpl.feat.00",
+      "domain": "FEAT",
+      "kind": "rolling_indicator",
+      "artifact_sha256": "3c2de10696c6a12e39e2a0e2fa04478d9513fb2b883e693ded923fb8802122f1",
+      "code_hash": "bbe5ff5d78025e784f04ce6ad71442017a51bf92eb688745951b3c732a8c8602",
+      "artifact_text_hash": "7c9180655ef755d73b1fbc87beb9a2bbfabb6ffb024c7b80df683f1ab768a02a",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_feat_00_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 29
+      },
+      "live_outputs": 29,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.feat.020"
+      ],
+      "state_keys": [
+        "count",
+        "last",
+        "window"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 29,
+        "output_streams": [
+          "result.feat.020"
+        ],
+        "state_sha256": "65037288585e931b89668416679b3979bc852cba86e9f61b462f42751a0045ca"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.feat.01": {
+      "id": "tpl.feat.01",
+      "domain": "FEAT",
+      "kind": "factor_perf",
+      "artifact_sha256": "22c2c4d400ec8e28fbba16a32ae3218079ca703966fb9d43e2e078473ab223c1",
+      "code_hash": "2bc1c98c54f0c20a5c6ca9594e97b3e4a8a858f60fa7cad6b7c2a918bd7ceed0",
+      "artifact_text_hash": "3b1f94f8e6f6a3dfbc9288b07ec367413822b24f7efab2045986eea5dc3ddde0",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_feat_01_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 30
+      },
+      "live_outputs": 30,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.feat.021"
+      ],
+      "state_keys": [
+        "cum",
+        "last",
+        "perf_id"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 30,
+        "output_streams": [
+          "result.feat.021"
+        ],
+        "state_sha256": "0bbf843ba3ffc6f8e969202ad0163f819cd2a0a0d32e0de64d0cf34a48911a60"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.feat.02": {
+      "id": "tpl.feat.02",
+      "domain": "FEAT",
+      "kind": "signal_source",
+      "artifact_sha256": "4b38342a2610a8132d56195b3f8b7dadae83f8920e0d152db66d9bd1a71dc7e5",
+      "code_hash": "e5633313d7121bef142308d37e4551531f1ed05ba0e1e2d7b551fd25fb1bf7c4",
+      "artifact_text_hash": "4fd098bbc70123977f62ed49574571470e8d0e5f65adce24e8dc4c228e3ae081",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_feat_02_generated",
+      "live_counters": {
+        "in": 355,
+        "out": 9
+      },
+      "live_outputs": 9,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.feat.022"
+      ],
+      "state_keys": [
+        "closed",
+        "emitted",
+        "last_base",
+        "last_signal",
+        "pending_feedback",
+        "skipped",
+        "tick"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 42,
+        "outputs": 9,
+        "output_streams": [
+          "result.feat.022"
+        ],
+        "state_sha256": "38689fe1b6e91dd5954894118038229f512fb32c6f071e8be4da8eeaf5907d7e"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.feat.03": {
+      "id": "tpl.feat.03",
+      "domain": "FEAT",
+      "kind": "rolling_indicator",
+      "artifact_sha256": "bb5f4fc39a7a711e1082450f80d8b63bccfd3bd2060407338c94a1ac79f6922c",
+      "code_hash": "2f9791627787c2c3d0fe44ea12e5b647508d5bb972a9a43290403d1386382cf3",
+      "artifact_text_hash": "67069cc5d7bc28485a78640a4957280f7858c5af9196ca3c22698e39188eeb60",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_feat_03_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 23
+      },
+      "live_outputs": 23,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.feat.023"
+      ],
+      "state_keys": [
+        "count",
+        "last",
+        "window"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 23,
+        "output_streams": [
+          "result.feat.023"
+        ],
+        "state_sha256": "6ca03c0bc262980f145847456d8c7e03852827027fcdcb9c65587a4574a12dbe"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.feat.04": {
+      "id": "tpl.feat.04",
+      "domain": "FEAT",
+      "kind": "factor_perf",
+      "artifact_sha256": "4227188810c8c9991f9f72bebbf026954ad247865d1b84801f7e34307a10d1cf",
+      "code_hash": "0d630c133c1376e32a8e19ccca209be1a956a4e77f242bf3e7eed8c6c37297d2",
+      "artifact_text_hash": "505520fa70d3ab55c1e029a28f3625b28f2b0cd42acf5d52c67db51f5825905e",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_feat_04_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 30
+      },
+      "live_outputs": 30,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.feat.024"
+      ],
+      "state_keys": [
+        "cum",
+        "last",
+        "perf_id"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 30,
+        "output_streams": [
+          "result.feat.024"
+        ],
+        "state_sha256": "0bbf843ba3ffc6f8e969202ad0163f819cd2a0a0d32e0de64d0cf34a48911a60"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.feat.05": {
+      "id": "tpl.feat.05",
+      "domain": "FEAT",
+      "kind": "signal_source",
+      "artifact_sha256": "847ee6eba872aa199a8f8fd841f9e997103806a19ec2885fa016babd71af69fb",
+      "code_hash": "3c3dbdaa3c16ef17d80eb5c88f3e22631afa8afdc33b48c82c8eb1ac149c0745",
+      "artifact_text_hash": "c5bb3f46774aa98adb1e29930f72aba7147acdfe6f5c9effcbbef577c0e6f52d",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_feat_05_generated",
+      "live_counters": {
+        "in": 355,
+        "out": 3
+      },
+      "live_outputs": 3,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.feat.025"
+      ],
+      "state_keys": [
+        "closed",
+        "emitted",
+        "last_base",
+        "last_signal",
+        "pending_feedback",
+        "skipped",
+        "tick"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 42,
+        "outputs": 9,
+        "output_streams": [
+          "result.feat.025"
+        ],
+        "state_sha256": "07765bfa6a8c82697c8317f3710454cf5e24e321943d31a7fb20264e62569c93"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.feat.06": {
+      "id": "tpl.feat.06",
+      "domain": "FEAT",
+      "kind": "rolling_indicator",
+      "artifact_sha256": "e7489e74d0b89a7973b0616c5f3e2446249b0a60c8d8c72f0b0f267c3383a149",
+      "code_hash": "efb390c20c8c6342c89de43d4f1fd13b42452aab0503e31d5470d70c5113dd8f",
+      "artifact_text_hash": "e6ccfc5915c6cdc9ba99b7533e3eb95925be7f74f59a67112173277e672bcc27",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_feat_06_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 17
+      },
+      "live_outputs": 17,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.feat.026"
+      ],
+      "state_keys": [
+        "count",
+        "last",
+        "window"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 17,
+        "output_streams": [
+          "result.feat.026"
+        ],
+        "state_sha256": "2bc3041cc82f0852a0b61b1d876f2f854866fc1ac62428fc60e978a8feb15150"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.feat.07": {
+      "id": "tpl.feat.07",
+      "domain": "FEAT",
+      "kind": "factor_perf",
+      "artifact_sha256": "f4939b468d3c745478c9626aab436f672c631caf2a8c30af538319dfacb9c190",
+      "code_hash": "487bca6a8cf0fd5942f95604fe793669355aece818b791846c4cf1259af47d72",
+      "artifact_text_hash": "729b8504df69e9fd229fe5aa5d3330c297d1ecf5ab49254ac6cd5303a39e0e1e",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_feat_07_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 30
+      },
+      "live_outputs": 30,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.feat.027"
+      ],
+      "state_keys": [
+        "cum",
+        "last",
+        "perf_id"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 30,
+        "output_streams": [
+          "result.feat.027"
+        ],
+        "state_sha256": "0bbf843ba3ffc6f8e969202ad0163f819cd2a0a0d32e0de64d0cf34a48911a60"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.feat.08": {
+      "id": "tpl.feat.08",
+      "domain": "FEAT",
+      "kind": "signal_source",
+      "artifact_sha256": "726f7bacd847b9a0571a5cd881ea41acdbd27ce111d147715ba3680aa525ecf4",
+      "code_hash": "ccc7619ba3dc3a3bc9f53202b35c145e378d95339ebf4803d5be0e285152d6a0",
+      "artifact_text_hash": "c7e23521733049cb2528ff21a9fe7d345df0484dbcea59cee15ac6cccbbf0e38",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_feat_08_generated",
+      "live_counters": {
+        "in": 355,
+        "out": 9
+      },
+      "live_outputs": 9,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.feat.028"
+      ],
+      "state_keys": [
+        "closed",
+        "emitted",
+        "last_base",
+        "last_signal",
+        "pending_feedback",
+        "skipped",
+        "tick"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 42,
+        "outputs": 9,
+        "output_streams": [
+          "result.feat.028"
+        ],
+        "state_sha256": "d811b575752e02bc4a309ccc0e88f990d3fc1362c88fb969822f921268c14912"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.sig.00": {
+      "id": "tpl.sig.00",
+      "domain": "SIG",
+      "kind": "signal_source",
+      "artifact_sha256": "f14b46c68c47a6e10347dd6766c8e0df013ec9ac7ce8cd22959ed5389645937a",
+      "code_hash": "2ba57d8e79d24872c54150a189d205e8e900f13e481969c7c1eeea7ccbffd660",
+      "artifact_text_hash": "da330b842b12da77cf68bf6bda133b3e27be7708df4aee5ffcacf63596c2eb95",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_sig_00_generated",
+      "live_counters": {
+        "in": 355,
+        "out": 11
+      },
+      "live_outputs": 11,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.sig.029"
+      ],
+      "state_keys": [
+        "closed",
+        "emitted",
+        "last_base",
+        "last_signal",
+        "pending_feedback",
+        "skipped",
+        "tick"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 42,
+        "outputs": 11,
+        "output_streams": [
+          "result.sig.029"
+        ],
+        "state_sha256": "c94946c399b9fc1b29b67dfac88ed092bcf8e44e5585190c17b5ba5d0e978aed"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.sig.01": {
+      "id": "tpl.sig.01",
+      "domain": "SIG",
+      "kind": "signal_pool",
+      "artifact_sha256": "11b23c8fe6ad1365445517d68409525e23292c3759a919b23c2594479ec2a927",
+      "code_hash": "298be86d5065556034d4586bd6885a4f0215f310b414e7b43ca73a98c74584cb",
+      "artifact_text_hash": "638b10a864fa0ce742e170a8ffb1315623bdf7727ed805bcad1a091c8e5cfc31",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_sig_01_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 60
+      },
+      "live_outputs": 60,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "pool.signals",
+        "pool.signals.drain"
+      ],
+      "state_keys": [
+        "candidates",
+        "children",
+        "commands",
+        "events",
+        "items",
+        "pending",
+        "raise_queue",
+        "relayed",
+        "settles",
+        "skipped",
+        "stage_ct",
+        "tick"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 42,
+        "outputs": 60,
+        "output_streams": [
+          "pool.signals",
+          "pool.signals.drain"
+        ],
+        "state_sha256": "29a4c5a6405af1cc07e3a92b11a95bd98e1ec005d6b677988721aa80f8645578"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.sig.02": {
+      "id": "tpl.sig.02",
+      "domain": "SIG",
+      "kind": "rolling_indicator",
+      "artifact_sha256": "027c1ae420b901c3127c25903965233bb7b3c2e83e1fa6dfa30cf9c564153bf6",
+      "code_hash": "962ab98569d41d5b6eac0497ea924c4c4da54cf38d69c45daf45e5a4b98aeb27",
+      "artifact_text_hash": "623a75a73d3c6c9242aac85f2927ff99e3aabc95e6297499ef9fc39dc53606f0",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_sig_02_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 26
+      },
+      "live_outputs": 26,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.sig.031"
+      ],
+      "state_keys": [
+        "count",
+        "last",
+        "window"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 26,
+        "output_streams": [
+          "result.sig.031"
+        ],
+        "state_sha256": "4ffb8a8a82f4c760f0add4961f0fea7306fb6ac4118d9aadfc4bdc95405a3e19"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.sig.03": {
+      "id": "tpl.sig.03",
+      "domain": "SIG",
+      "kind": "signal_source",
+      "artifact_sha256": "6c22351dc682ae19fd42e1fbbc685b71057d3d45ac01010488b47d47a49df41a",
+      "code_hash": "c8e9a66ac5e939835a2a5fc42161d09a94234e8783bec7bb69e3d4a9cf9f47d7",
+      "artifact_text_hash": "7b5f1d184d1967cacaac435c9e06aab8dff1a06a83ed08e4f48025d57a89cdcd",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_sig_03_generated",
+      "live_counters": {
+        "in": 355,
+        "out": 5
+      },
+      "live_outputs": 5,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.sig.032"
+      ],
+      "state_keys": [
+        "closed",
+        "emitted",
+        "last_base",
+        "last_signal",
+        "pending_feedback",
+        "skipped",
+        "tick"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 42,
+        "outputs": 11,
+        "output_streams": [
+          "result.sig.032"
+        ],
+        "state_sha256": "69c3495b00982b72855af7ccb0f060ae8bedf3adda089e40ac7e3985edbea7a8"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.sig.04": {
+      "id": "tpl.sig.04",
+      "domain": "SIG",
+      "kind": "signal_pool",
+      "artifact_sha256": "16df6dd1812448dc54d0d103825f8f6163b1630593326734cc87434fd982aed6",
+      "code_hash": "eadcd1277df499a8fa0c14bcb267b06f03a331a441a721869efd4dd58bb828c9",
+      "artifact_text_hash": "9f62aff7dc6754fe9dc6291125f61f6f155d658267b3e9bd118ef3c97fda4bb1",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_sig_04_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 60
+      },
+      "live_outputs": 60,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "pool.signals",
+        "pool.signals.drain"
+      ],
+      "state_keys": [
+        "candidates",
+        "children",
+        "commands",
+        "events",
+        "items",
+        "pending",
+        "raise_queue",
+        "relayed",
+        "settles",
+        "skipped",
+        "stage_ct",
+        "tick"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 42,
+        "outputs": 60,
+        "output_streams": [
+          "pool.signals",
+          "pool.signals.drain"
+        ],
+        "state_sha256": "29a4c5a6405af1cc07e3a92b11a95bd98e1ec005d6b677988721aa80f8645578"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.sig.05": {
+      "id": "tpl.sig.05",
+      "domain": "SIG",
+      "kind": "rolling_indicator",
+      "artifact_sha256": "17df1c551e706b7192dfa6dfff2315ca7d14599f64b5ca736de455243f955ed7",
+      "code_hash": "8c7f831f009fe18cc87183c7b728c476998d732ad664f612b91962225dc389bb",
+      "artifact_text_hash": "3c1fe5d1cb47f92557f5693d02ebb310b97b26c053bfa585d207afb49fba77c1",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_sig_05_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 19
+      },
+      "live_outputs": 19,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.sig.034"
+      ],
+      "state_keys": [
+        "count",
+        "last",
+        "window"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 19,
+        "output_streams": [
+          "result.sig.034"
+        ],
+        "state_sha256": "5f6216f501c9115eb5423670d377d66c053e3a485a40befaaf889a43d3a79275"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.sig.06": {
+      "id": "tpl.sig.06",
+      "domain": "SIG",
+      "kind": "signal_source",
+      "artifact_sha256": "98b0a278a228aefde95e620a9d804ac4799ab41823a606c64589d8c8890818e9",
+      "code_hash": "be673b138f5a998e6fd76163f51fde1b7ed9650afe49a7251bfa9eb5aaa837ef",
+      "artifact_text_hash": "aaab210579fcd65ea3b54e3069331611f626c553e64ed60fb3a0f5e32a80b7a9",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_sig_06_generated",
+      "live_counters": {
+        "in": 355,
+        "out": 11
+      },
+      "live_outputs": 11,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.sig.035"
+      ],
+      "state_keys": [
+        "closed",
+        "emitted",
+        "last_base",
+        "last_signal",
+        "pending_feedback",
+        "skipped",
+        "tick"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 42,
+        "outputs": 11,
+        "output_streams": [
+          "result.sig.035"
+        ],
+        "state_sha256": "f3b8c919ae6af16573d8a290d0213ffce0b14272738bc5b6013fb9cc511408ac"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.sig.07": {
+      "id": "tpl.sig.07",
+      "domain": "SIG",
+      "kind": "signal_pool",
+      "artifact_sha256": "1c74396ab40ec5af95e4f59aa30927fc2ca89bf9e6b826d05c10bf7a78d70d52",
+      "code_hash": "3a3e81f89beab088e7da73cf5e475843ac67fa0ef3bfee254d55760da5ebed06",
+      "artifact_text_hash": "62e509bf2661e9f073ea20965a2bfad06688a015c3b200155c1fe3a5276d13de",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_sig_07_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 60
+      },
+      "live_outputs": 60,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "pool.signals",
+        "pool.signals.drain"
+      ],
+      "state_keys": [
+        "candidates",
+        "children",
+        "commands",
+        "events",
+        "items",
+        "pending",
+        "raise_queue",
+        "relayed",
+        "settles",
+        "skipped",
+        "stage_ct",
+        "tick"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 42,
+        "outputs": 60,
+        "output_streams": [
+          "pool.signals",
+          "pool.signals.drain"
+        ],
+        "state_sha256": "29a4c5a6405af1cc07e3a92b11a95bd98e1ec005d6b677988721aa80f8645578"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.sig.08": {
+      "id": "tpl.sig.08",
+      "domain": "SIG",
+      "kind": "rolling_indicator",
+      "artifact_sha256": "8c6392fc45e9a5f06b361967699dd552d80fd3281339e3a7219e0bb508f26215",
+      "code_hash": "ec2a5c99f990b2e6e1b91ff2e80ee9bce44c4f5b7ccaebf0598668be5472a966",
+      "artifact_text_hash": "8978326b67ea5b02a1cbf80dab372a05b6d3d8342cf982fc5b7bce4ed38d7891",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_sig_08_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 10
+      },
+      "live_outputs": 10,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.sig.037"
+      ],
+      "state_keys": [
+        "count",
+        "last",
+        "window"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 10,
+        "output_streams": [
+          "result.sig.037"
+        ],
+        "state_sha256": "178cbb2c9650ed7e70ac24f9802bce06a4681055c6d507daa6e9bec4f8d71d81"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.port.00": {
+      "id": "tpl.port.00",
+      "domain": "PORT",
+      "kind": "exec_order",
+      "artifact_sha256": "0cf2e766bce96c650597517a7c33442bdef341475bec722f5d27b4ad17117ca8",
+      "code_hash": "db69350108646f3e36e2dc889214ac5189d4a67f025c022059e7a45abe60d770",
+      "artifact_text_hash": "5a6cd9c600d5d0f1fef72b109d02be3502ea73fdc17467791bbe3f262160f626",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_port_00_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 30
+      },
+      "live_outputs": 30,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.port.038"
+      ],
+      "state_keys": [
+        "orders",
+        "position"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 30,
+        "output_streams": [
+          "result.port.038"
+        ],
+        "state_sha256": "fa35baa855374ae19ad628fbf21085e95a78fe2caaa06b67d5bd6920868b622c"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.port.01": {
+      "id": "tpl.port.01",
+      "domain": "PORT",
+      "kind": "factor_perf",
+      "artifact_sha256": "1beabeda3234f0700cfb543ebf5c32292312ee21bdb72d7475f381b43beef067",
+      "code_hash": "bae5f7c25475c8d8b7261c2d6c4779d81a2a5509cbb89897a9dc3d9246d63a79",
+      "artifact_text_hash": "71cd69db4bd24d58fd692fb9916b760130fa87682ed29d206d9ca3ae01ff491a",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_port_01_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 30
+      },
+      "live_outputs": 30,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.port.039"
+      ],
+      "state_keys": [
+        "cum",
+        "last",
+        "perf_id"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 30,
+        "output_streams": [
+          "result.port.039"
+        ],
+        "state_sha256": "0bbf843ba3ffc6f8e969202ad0163f819cd2a0a0d32e0de64d0cf34a48911a60"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.port.02": {
+      "id": "tpl.port.02",
+      "domain": "PORT",
+      "kind": "rolling_indicator",
+      "artifact_sha256": "af7cd87099927a1f17e5291fb55f76c718fbc780620f84f02ffc1fd5b41a8541",
+      "code_hash": "f107a099c56d6d20e4a19d9d0ad16b1b01c8627de9242b24f06241a5a8794e50",
+      "artifact_text_hash": "502aeaf1d1acb004f5036fe8e2c18523eeb7215609f95ffe83a7f4cc4854560e",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_port_02_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 26
+      },
+      "live_outputs": 26,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.port.040"
+      ],
+      "state_keys": [
+        "count",
+        "last",
+        "window"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 26,
+        "output_streams": [
+          "result.port.040"
+        ],
+        "state_sha256": "d61d14f59dba2e09bc150459629530ae29ca12b09efde32302296ec246af652b"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.port.03": {
+      "id": "tpl.port.03",
+      "domain": "PORT",
+      "kind": "exec_order",
+      "artifact_sha256": "2031e079ddec791a848a4869cf5bb9618b4701bdbbc84321fef2f7e4023db7c5",
+      "code_hash": "f9e73227c873407edee4b471e16938117f8a6402cf0a92c6a09318bad08d54e6",
+      "artifact_text_hash": "b6e5f65f112472592c10bbe483aa4714d4a42a8c221eb26a4edee46ca943b48f",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_port_03_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 30
+      },
+      "live_outputs": 30,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.port.041"
+      ],
+      "state_keys": [
+        "orders",
+        "position"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 30,
+        "output_streams": [
+          "result.port.041"
+        ],
+        "state_sha256": "fa35baa855374ae19ad628fbf21085e95a78fe2caaa06b67d5bd6920868b622c"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.port.04": {
+      "id": "tpl.port.04",
+      "domain": "PORT",
+      "kind": "factor_perf",
+      "artifact_sha256": "07c0243ed5c3ac382f9c2e1c36d3da91f594fd157c2f2ada320e79762917a4e9",
+      "code_hash": "7bea9e98358e3064134a8bcaec764e3399e6e0484230188463c543abc79e6627",
+      "artifact_text_hash": "26e03a5f5eb28fd94f24565dca97985c244e37f6e096f96e4a0daff4788f76a3",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_port_04_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 30
+      },
+      "live_outputs": 30,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.port.042"
+      ],
+      "state_keys": [
+        "cum",
+        "last",
+        "perf_id"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 30,
+        "output_streams": [
+          "result.port.042"
+        ],
+        "state_sha256": "0bbf843ba3ffc6f8e969202ad0163f819cd2a0a0d32e0de64d0cf34a48911a60"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.port.05": {
+      "id": "tpl.port.05",
+      "domain": "PORT",
+      "kind": "rolling_indicator",
+      "artifact_sha256": "78b0478d66e8f1fe8ea5c84ea46cfb79c561feffaf4c9c62b66ccf0c81ec1110",
+      "code_hash": "1c284a126fafabc13e7e5986305070fd77883ab54ba5881cf605f8f212240d2b",
+      "artifact_text_hash": "12e7410626fd987aad0c0ebd8cf4c802746740e6384f49b443aaf861dbcdfc9a",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_port_05_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 19
+      },
+      "live_outputs": 19,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.port.043"
+      ],
+      "state_keys": [
+        "count",
+        "last",
+        "window"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 19,
+        "output_streams": [
+          "result.port.043"
+        ],
+        "state_sha256": "5902db9ad51000581b2e7809fea35c841350d0ca4567b725e9db3698ceeddb6a"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.port.06": {
+      "id": "tpl.port.06",
+      "domain": "PORT",
+      "kind": "exec_order",
+      "artifact_sha256": "e41935ef6fb35fb9405c52b00acdea1dbb73bc694ce1a5a28be8752695df6f78",
+      "code_hash": "30010eea2549eb83d246b282f99a12e362026fad08cb928b529ed8a7eeb22311",
+      "artifact_text_hash": "847cda2582d82c354fc2cd3b1dc59e335cd58da4243b1529b4cc9382600ebfd7",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_port_06_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 30
+      },
+      "live_outputs": 30,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.port.044"
+      ],
+      "state_keys": [
+        "orders",
+        "position"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 30,
+        "output_streams": [
+          "result.port.044"
+        ],
+        "state_sha256": "fa35baa855374ae19ad628fbf21085e95a78fe2caaa06b67d5bd6920868b622c"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.port.07": {
+      "id": "tpl.port.07",
+      "domain": "PORT",
+      "kind": "factor_perf",
+      "artifact_sha256": "3407f1a5e721dca58301ffeb9f96ba8b251859f16633ac80baf645723984f69f",
+      "code_hash": "d4b338fb3a4e8972cb2a6155178e90a33123bef63af1d172dcf90b4047590911",
+      "artifact_text_hash": "c811f93d4f23ca0011997e96cdcb0230581e218716d5cb6a2b8b6ea46f51f219",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_port_07_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 30
+      },
+      "live_outputs": 30,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.port.045"
+      ],
+      "state_keys": [
+        "cum",
+        "last",
+        "perf_id"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 30,
+        "output_streams": [
+          "result.port.045"
+        ],
+        "state_sha256": "0bbf843ba3ffc6f8e969202ad0163f819cd2a0a0d32e0de64d0cf34a48911a60"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.port.08": {
+      "id": "tpl.port.08",
+      "domain": "PORT",
+      "kind": "rolling_indicator",
+      "artifact_sha256": "64608623cca864af91b2537728f32a9c5f016ef3c75759cc8c4c6b372936adc4",
+      "code_hash": "0bf4960a343a07252df5fb37e9a5efa1de67765cf9e2f7b307d5c191ca8edafc",
+      "artifact_text_hash": "0bcfd6aff4da247a83449841d580a3fb70419ec3e9ae040dce6de87c61bf75d3",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_port_08_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 10
+      },
+      "live_outputs": 10,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.port.046"
+      ],
+      "state_keys": [
+        "count",
+        "last",
+        "window"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 10,
+        "output_streams": [
+          "result.port.046"
+        ],
+        "state_sha256": "601f5b1c049a55b68e467c01023e95553d6ff6417624f24da0dc6f19ae7f45db"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.risk.00": {
+      "id": "tpl.risk.00",
+      "domain": "RISK",
+      "kind": "rolling_indicator",
+      "artifact_sha256": "7645a35dd87874f8cdf97cb98b5869e27c61738838d11aac5f446a231c885c61",
+      "code_hash": "a6f558051d247bb47e35bbd65fd450edab518cc1004d9569ecdb61ee69089441",
+      "artifact_text_hash": "e98c037aa2951b54ddbb4e52cb7c9a74f46167866d0bc1f1f1f9634593ddc3ae",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_risk_00_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 29
+      },
+      "live_outputs": 29,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.risk.047"
+      ],
+      "state_keys": [
+        "count",
+        "last",
+        "window"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 29,
+        "output_streams": [
+          "result.risk.047"
+        ],
+        "state_sha256": "65037288585e931b89668416679b3979bc852cba86e9f61b462f42751a0045ca"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.risk.01": {
+      "id": "tpl.risk.01",
+      "domain": "RISK",
+      "kind": "delay_feedback",
+      "artifact_sha256": "50bf4ad4049cdddae1a623a9f6b62c5bcbbcf94d4e2c9ec91835943391e902ab",
+      "code_hash": "a4bff8b2f7e96e7f817f1d6ebcd71310d746fcd991ceda6a0ea5e5e8c0118740",
+      "artifact_text_hash": "c9991329a537f442aab4fce3ff53927ef14d36ad2c435bfead6237477c1c6f43",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_risk_01_generated",
+      "live_counters": {
+        "in": 355,
+        "out": 5
+      },
+      "live_outputs": 5,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.risk.048"
+      ],
+      "state_keys": [
+        "delay_queue",
+        "dequeued",
+        "enqueued",
+        "max_depth",
+        "overflow",
+        "skipped",
+        "tick"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 42,
+        "outputs": 0,
+        "output_streams": [],
+        "state_sha256": "ef0260defa132efcd227e3df6ce49bdcc6e04bd69ef2aad5e7513a6e4ddb28a9"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.risk.02": {
+      "id": "tpl.risk.02",
+      "domain": "RISK",
+      "kind": "factor_sink",
+      "artifact_sha256": "98a903067a0424280c18267b7091c42d14c5bab6e94f97889504fac1ba712c2a",
+      "code_hash": "4f9fd257f7d550ab069087ed2117ebd24e03b55aebb256da5de1af0e0b723c56",
+      "artifact_text_hash": "906a0957a8a14a7cd0c6d4dd2a5a02262334e532623f64b5b1df1362a5dedaf0",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_risk_02_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 0
+      },
+      "live_outputs": 0,
+      "output_mode": "sink_side_effect",
+      "live_effect_observed": true,
+      "sink_effect_observed": true,
+      "output_streams": [],
+      "state_keys": [
+        "last",
+        "written"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 0,
+        "output_streams": [],
+        "state_sha256": "55fcd310a23f423ddd56c8228ff9ba82c250c440c2e8d35ff116f8d2653c64a1"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.risk.03": {
+      "id": "tpl.risk.03",
+      "domain": "RISK",
+      "kind": "rolling_indicator",
+      "artifact_sha256": "14c7ae5b0513a0a80c6becb8ecb75610e1055dffde8e9f4e46ea2fc8d23ad6f2",
+      "code_hash": "34225d55af2ac45a80c1b8730e1a62e79c061c1c599b624e866ea39f050aa16f",
+      "artifact_text_hash": "a84c5cf95efc582caa58d9e9a167efea373757900a121c9a2fa50e9f03769fad",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_risk_03_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 23
+      },
+      "live_outputs": 23,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.risk.050"
+      ],
+      "state_keys": [
+        "count",
+        "last",
+        "window"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 23,
+        "output_streams": [
+          "result.risk.050"
+        ],
+        "state_sha256": "6ca03c0bc262980f145847456d8c7e03852827027fcdcb9c65587a4574a12dbe"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.risk.04": {
+      "id": "tpl.risk.04",
+      "domain": "RISK",
+      "kind": "delay_feedback",
+      "artifact_sha256": "1e42ecd34f1ee11c85b2973827a74ca1e70532918eb898a04d4a3d6f6f8ecebe",
+      "code_hash": "e8a277c57dd8d3f76fc5db83ed7d3c3b0fa1090e041abfaf180c744cf6a658d3",
+      "artifact_text_hash": "520af372a96b451593eb5e2969a88f6cb0ab4b626c7907324a1a1af7f6d36c02",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_risk_04_generated",
+      "live_counters": {
+        "in": 355,
+        "out": 8
+      },
+      "live_outputs": 8,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.risk.051"
+      ],
+      "state_keys": [
+        "delay_queue",
+        "dequeued",
+        "enqueued",
+        "max_depth",
+        "overflow",
+        "skipped",
+        "tick"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 42,
+        "outputs": 0,
+        "output_streams": [],
+        "state_sha256": "298217ff8618f230900a446750068932ce71c57709aa8dc5026d8d262cf89387"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.risk.05": {
+      "id": "tpl.risk.05",
+      "domain": "RISK",
+      "kind": "factor_sink",
+      "artifact_sha256": "d97a8a36806c4b81d47c1a97ee05c45889fe565bb58bbdf655a73bcae70d52ce",
+      "code_hash": "5d6496dc8bde553457151eef8443b16b0e10f3b7b903a83a1c41dbcdb16e5626",
+      "artifact_text_hash": "963d12f6e0f8735a31027e50e8367f948669d150c0dc5305d614d123cb684fcc",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_risk_05_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 0
+      },
+      "live_outputs": 0,
+      "output_mode": "sink_side_effect",
+      "live_effect_observed": true,
+      "sink_effect_observed": true,
+      "output_streams": [],
+      "state_keys": [
+        "last",
+        "written"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 0,
+        "output_streams": [],
+        "state_sha256": "55fcd310a23f423ddd56c8228ff9ba82c250c440c2e8d35ff116f8d2653c64a1"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.risk.06": {
+      "id": "tpl.risk.06",
+      "domain": "RISK",
+      "kind": "rolling_indicator",
+      "artifact_sha256": "0677a64ccad61279290e8a3c6a4801647726c019e776cdbd5d6d9a6d2389e6b6",
+      "code_hash": "b26ffde561cb9652268bb981ebf11ddb92e65461f99350d87ea34fe169eaa80c",
+      "artifact_text_hash": "41766f33c57a6c82d1fb6c4c796b8ec03f43528c1b019b971c251f916c25fb36",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_risk_06_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 17
+      },
+      "live_outputs": 17,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.risk.053"
+      ],
+      "state_keys": [
+        "count",
+        "last",
+        "window"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 17,
+        "output_streams": [
+          "result.risk.053"
+        ],
+        "state_sha256": "2bc3041cc82f0852a0b61b1d876f2f854866fc1ac62428fc60e978a8feb15150"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.risk.07": {
+      "id": "tpl.risk.07",
+      "domain": "RISK",
+      "kind": "delay_feedback",
+      "artifact_sha256": "240b71a8a1699571f0ce4a394a427d158fdd19b9133b066fec559f1b496cb896",
+      "code_hash": "2273f40f67174127f5781badadcf4c4ada816140cc5011d5f598bc6e454d0337",
+      "artifact_text_hash": "d4c9a6e521bb6b9c84e97d2d975b6661f65c0c618938a000581c75b94eab00ba",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_risk_07_generated",
+      "live_counters": {
+        "in": 355,
+        "out": 11
+      },
+      "live_outputs": 11,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.risk.054"
+      ],
+      "state_keys": [
+        "delay_queue",
+        "dequeued",
+        "enqueued",
+        "max_depth",
+        "overflow",
+        "skipped",
+        "tick"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 42,
+        "outputs": 0,
+        "output_streams": [],
+        "state_sha256": "4babb7809ddc77cda0f1ecf85c74318992c081ed7d4abc9766a45eb9944df13e"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.risk.08": {
+      "id": "tpl.risk.08",
+      "domain": "RISK",
+      "kind": "factor_sink",
+      "artifact_sha256": "2547d94e82e59148d142da451933a9f87c231b3fbab66dbb40bcc56a29e08f6f",
+      "code_hash": "4a3e4836fc985b41e3a61f1bf25079370e1e79709a9c5a85fd8195f352bce39a",
+      "artifact_text_hash": "ad53789298ef10bcbbe22fe24779fa4dbaa5bd89b56482e58aaf2e3911d18103",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_risk_08_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 0
+      },
+      "live_outputs": 0,
+      "output_mode": "sink_side_effect",
+      "live_effect_observed": true,
+      "sink_effect_observed": true,
+      "output_streams": [],
+      "state_keys": [
+        "last",
+        "written"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 0,
+        "output_streams": [],
+        "state_sha256": "55fcd310a23f423ddd56c8228ff9ba82c250c440c2e8d35ff116f8d2653c64a1"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.ord.00": {
+      "id": "tpl.ord.00",
+      "domain": "ORD",
+      "kind": "exec_order",
+      "artifact_sha256": "72d94e99c6de9037c6fcefa4bbc3d11b70d4364639c6b8be8a233186ec311551",
+      "code_hash": "c7e52d89a3ab20b8fed50f035f1afaf82dd436ce954db91b9d3f7dde6e311167",
+      "artifact_text_hash": "dca37261a30be6dd7eb418cb7d5f7fbefc0ae8a499c837c3f5f38360c72b7c37",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_ord_00_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 30
+      },
+      "live_outputs": 30,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.ord.056"
+      ],
+      "state_keys": [
+        "orders",
+        "position"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 30,
+        "output_streams": [
+          "result.ord.056"
+        ],
+        "state_sha256": "fa35baa855374ae19ad628fbf21085e95a78fe2caaa06b67d5bd6920868b622c"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.ord.01": {
+      "id": "tpl.ord.01",
+      "domain": "ORD",
+      "kind": "factor_perf",
+      "artifact_sha256": "16d9a2d0904f911338a383d5873ea35fb24d349c0cba7ed12877c1ffd74142f3",
+      "code_hash": "116c1aece92b11e5f8546fd4bb3c1549b7dac3640d50d8e1f50ab37fae5f8b5b",
+      "artifact_text_hash": "e14b20e606a89153bb18948981d3e7db8b04b33bacd171d3239b77ef39f4329a",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_ord_01_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 30
+      },
+      "live_outputs": 30,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.ord.057"
+      ],
+      "state_keys": [
+        "cum",
+        "last",
+        "perf_id"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 30,
+        "output_streams": [
+          "result.ord.057"
+        ],
+        "state_sha256": "0bbf843ba3ffc6f8e969202ad0163f819cd2a0a0d32e0de64d0cf34a48911a60"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.ord.02": {
+      "id": "tpl.ord.02",
+      "domain": "ORD",
+      "kind": "recorder",
+      "artifact_sha256": "e1faa2b0146370e7a04922fe4807426d7f0e3161f8663fdbdc92dffe0ec8a54c",
+      "code_hash": "dc0bc60145722bd62223f0a4e58f8121d40240a6a9a9408c2d3f3278fdb5c256",
+      "artifact_text_hash": "aaedb6fb8d55509b8df49b142af156a621b012c9431b922c5611f73b698d0ebe",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_ord_02_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 0
+      },
+      "live_outputs": 0,
+      "output_mode": "sink_side_effect",
+      "live_effect_observed": true,
+      "sink_effect_observed": true,
+      "output_streams": [],
+      "state_keys": [
+        "frames",
+        "written"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 0,
+        "output_streams": [],
+        "state_sha256": "8899bde07bd817301a510b993721954f813557cee453a5422b3677428ce021c2"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.ord.03": {
+      "id": "tpl.ord.03",
+      "domain": "ORD",
+      "kind": "exec_order",
+      "artifact_sha256": "178562c1cf585ea17ed97ebd42601e1eb5ebfe4c7c47af07f41faf9fed8b79b6",
+      "code_hash": "bc142313b6c2b5608c035715e42170606fd7d97492395a8bfeb3f9ac12f0a21b",
+      "artifact_text_hash": "60509a3ba8a710d492b6ab42ae4eca298870906c7a0436e07f5ace39c053e6c7",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_ord_03_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 30
+      },
+      "live_outputs": 30,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.ord.059"
+      ],
+      "state_keys": [
+        "orders",
+        "position"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 30,
+        "output_streams": [
+          "result.ord.059"
+        ],
+        "state_sha256": "fa35baa855374ae19ad628fbf21085e95a78fe2caaa06b67d5bd6920868b622c"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.ord.04": {
+      "id": "tpl.ord.04",
+      "domain": "ORD",
+      "kind": "factor_perf",
+      "artifact_sha256": "1f7bf0f2403646214e97baa584d2afa82c20a56a65de2f5e91ec41d058e4368d",
+      "code_hash": "79ac23ba2780a13ff83a530f7677b1e9842731d78e9900f945ca6c2814cc00ab",
+      "artifact_text_hash": "057ad8bd32ed8f6665cba873d1d77e46120d549777fce562a4cf7cc6a1f6ebf6",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_ord_04_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 30
+      },
+      "live_outputs": 30,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.ord.060"
+      ],
+      "state_keys": [
+        "cum",
+        "last",
+        "perf_id"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 30,
+        "output_streams": [
+          "result.ord.060"
+        ],
+        "state_sha256": "0bbf843ba3ffc6f8e969202ad0163f819cd2a0a0d32e0de64d0cf34a48911a60"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.ord.05": {
+      "id": "tpl.ord.05",
+      "domain": "ORD",
+      "kind": "recorder",
+      "artifact_sha256": "1524a50f1f9a3d89b93b6996d41cbaad48deb6dd823d08558fba75fed07e956f",
+      "code_hash": "67acc7b5732777004a7bbb2ba52ff6a5cc8a9317b218791b8f1b0e0ad7d8a8cf",
+      "artifact_text_hash": "d28263ee73359fa9ce7739e867e4785b160db1d53026a17af48a68fa030a9b71",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_ord_05_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 0
+      },
+      "live_outputs": 0,
+      "output_mode": "sink_side_effect",
+      "live_effect_observed": true,
+      "sink_effect_observed": true,
+      "output_streams": [],
+      "state_keys": [
+        "frames",
+        "written"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 0,
+        "output_streams": [],
+        "state_sha256": "f4b54ef620b93de3c20e8458fab5dd21a5f456597d665f6243ace001d0c67766"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.ord.06": {
+      "id": "tpl.ord.06",
+      "domain": "ORD",
+      "kind": "exec_order",
+      "artifact_sha256": "7ba821c84ec54a09f1ad3fe70debde2f88a1473d8aba0bfdf4b2622dac447674",
+      "code_hash": "d83eb2dd570aea5903d0dbec9a0d089b90295b8764a4aecfb05eb37a17b5fbff",
+      "artifact_text_hash": "2113a7b4f877953580ec38e22b92c0964d8f51b4fdaadcbc016adcdb33237b32",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_ord_06_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 30
+      },
+      "live_outputs": 30,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.ord.062"
+      ],
+      "state_keys": [
+        "orders",
+        "position"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 30,
+        "output_streams": [
+          "result.ord.062"
+        ],
+        "state_sha256": "fa35baa855374ae19ad628fbf21085e95a78fe2caaa06b67d5bd6920868b622c"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.ord.07": {
+      "id": "tpl.ord.07",
+      "domain": "ORD",
+      "kind": "factor_perf",
+      "artifact_sha256": "56b84b96287e51c52151f340ef3909e3949cdf1ffbd9fdbca06226ecc7fea0e4",
+      "code_hash": "c099a6adae2abd680c98e396040671f4b65975e308271467dae7e8db0b86e0cc",
+      "artifact_text_hash": "16e83e67d68ba7b0ba183bba6501820d0fd4104f88bb4b04159f16902c6d3133",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_ord_07_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 30
+      },
+      "live_outputs": 30,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.ord.063"
+      ],
+      "state_keys": [
+        "cum",
+        "last",
+        "perf_id"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 30,
+        "output_streams": [
+          "result.ord.063"
+        ],
+        "state_sha256": "0bbf843ba3ffc6f8e969202ad0163f819cd2a0a0d32e0de64d0cf34a48911a60"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.ord.08": {
+      "id": "tpl.ord.08",
+      "domain": "ORD",
+      "kind": "recorder",
+      "artifact_sha256": "692bfb58e2d3fa35dcb6809f7d10bd52a6d525152cdbb7e257081cb78390434c",
+      "code_hash": "74b009f2809caf347f116fd8ff8edfd7faabd352c17845982105b582604784d7",
+      "artifact_text_hash": "62ea5abd320722c828b35c1b41bcfcc92a26bedd5e64d8f5f9815c2ef35b5d10",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_ord_08_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 0
+      },
+      "live_outputs": 0,
+      "output_mode": "sink_side_effect",
+      "live_effect_observed": true,
+      "sink_effect_observed": true,
+      "output_streams": [],
+      "state_keys": [
+        "frames",
+        "written"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 0,
+        "output_streams": [],
+        "state_sha256": "8899bde07bd817301a510b993721954f813557cee453a5422b3677428ce021c2"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.exec.00": {
+      "id": "tpl.exec.00",
+      "domain": "EXEC",
+      "kind": "exec_order",
+      "artifact_sha256": "96e9cfd445199815a77f04dddb2fe53eeac3d34a35bfe4d414716757e4515676",
+      "code_hash": "cd62530c2c1a99c51992d0dd68cc88a1b9cd3c51c1925a4e7519fd2450c2c414",
+      "artifact_text_hash": "463ccb2c06eaa75585af4a6d3618654e4a9c3e615a69b59497b9d4ff4bc81b27",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_exec_00_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 30
+      },
+      "live_outputs": 30,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.exec.065"
+      ],
+      "state_keys": [
+        "orders",
+        "position"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 30,
+        "output_streams": [
+          "result.exec.065"
+        ],
+        "state_sha256": "fa35baa855374ae19ad628fbf21085e95a78fe2caaa06b67d5bd6920868b622c"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.exec.01": {
+      "id": "tpl.exec.01",
+      "domain": "EXEC",
+      "kind": "delta_source",
+      "artifact_sha256": "2942e999e24a73973c0cc6bbdada18b5d3fab3e5977ad9f9c5446e8b65f2052e",
+      "code_hash": "1b6a7feae28ab02f2121230f1f71176f30f7e38b04992673eb5b5bf07b7af7f5",
+      "artifact_text_hash": "873582779875a5c1d6bfab8bc67863dc97d98f577e630579e931f902c0e9a944",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_exec_01_generated",
+      "live_counters": {
+        "in": 325,
+        "out": 4
+      },
+      "live_outputs": 4,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.exec.066"
+      ],
+      "state_keys": [
+        "cursor",
+        "emitted",
+        "skipped"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 12,
+        "outputs": 12,
+        "output_streams": [
+          "result.exec.066"
+        ],
+        "state_sha256": "6218eec400cd2ce701f1a2db6dee33655f70b4b30889e4eb46d04a776ebb7a17"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.exec.02": {
+      "id": "tpl.exec.02",
+      "domain": "EXEC",
+      "kind": "materializer",
+      "artifact_sha256": "c394373c210a248f97a7f623ddc08e5f4821764b36d8216d5d21a5033c00c827",
+      "code_hash": "39a98b8232ada823716e8347a4cd8ab0835290d21e0c361d5b80809f85288621",
+      "artifact_text_hash": "c6761c9d43aab8bbc2980c7ad3989a50a8c17b31c10b7cae1c87692fdfe7c408",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_exec_02_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 10
+      },
+      "live_outputs": 10,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.exec.067"
+      ],
+      "state_keys": [
+        "applied",
+        "emitted",
+        "last_seq",
+        "skipped",
+        "store"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 10,
+        "output_streams": [
+          "result.exec.067"
+        ],
+        "state_sha256": "f55f82849211694870496b44fdb7d06b83924efae5e888208290185569e9d967"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.exec.03": {
+      "id": "tpl.exec.03",
+      "domain": "EXEC",
+      "kind": "exec_order",
+      "artifact_sha256": "8223c4a4122061205f72c1135c22817e101c1829d3586812f3421fc84b82bd08",
+      "code_hash": "35bdd72855f6f7a112a2124e21fc476362763e3f499bad0a86f4f0d506aee7ed",
+      "artifact_text_hash": "b9688a0be0625e911c1e37fe67ec92c8f9598f4f04dd4f4dbe01a3898a758c85",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_exec_03_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 30
+      },
+      "live_outputs": 30,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.exec.068"
+      ],
+      "state_keys": [
+        "orders",
+        "position"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 30,
+        "output_streams": [
+          "result.exec.068"
+        ],
+        "state_sha256": "fa35baa855374ae19ad628fbf21085e95a78fe2caaa06b67d5bd6920868b622c"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.exec.04": {
+      "id": "tpl.exec.04",
+      "domain": "EXEC",
+      "kind": "delta_source",
+      "artifact_sha256": "5310f3bf9fc5815933f82f74278dbe1dad3a0c709dea56679a824e64759e9b19",
+      "code_hash": "f2742849153d835e108b5496c0568a889282cbdd891c9b8a239e691754abca57",
+      "artifact_text_hash": "d5685107a11b2a00171111f281552149b33a7a0dbe5c97bc3f1e9c5281033706",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_exec_04_generated",
+      "live_counters": {
+        "in": 325,
+        "out": 4
+      },
+      "live_outputs": 4,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.exec.069"
+      ],
+      "state_keys": [
+        "cursor",
+        "emitted",
+        "skipped"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 12,
+        "outputs": 12,
+        "output_streams": [
+          "result.exec.069"
+        ],
+        "state_sha256": "6218eec400cd2ce701f1a2db6dee33655f70b4b30889e4eb46d04a776ebb7a17"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.exec.05": {
+      "id": "tpl.exec.05",
+      "domain": "EXEC",
+      "kind": "materializer",
+      "artifact_sha256": "e67aec960d45a427ef5c46cf3d022eaa74242e89374a993cce7cd38e0c1da45f",
+      "code_hash": "927defa8f4b7f39330733a2f6a43f33c327cc2cf489a8959396f7cc83a696cf9",
+      "artifact_text_hash": "2dd7b26573bf01ec80e709e208f6e61e40719b517011a1956a4bac4ea5baaa71",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_exec_05_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 10
+      },
+      "live_outputs": 10,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.exec.070"
+      ],
+      "state_keys": [
+        "applied",
+        "emitted",
+        "last_seq",
+        "skipped",
+        "store"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 10,
+        "output_streams": [
+          "result.exec.070"
+        ],
+        "state_sha256": "f55f82849211694870496b44fdb7d06b83924efae5e888208290185569e9d967"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.exec.06": {
+      "id": "tpl.exec.06",
+      "domain": "EXEC",
+      "kind": "exec_order",
+      "artifact_sha256": "8137e700aa689ad3d8d5488b84ac0fe6b5447a9a0e6d3c1876efe9c8b3a25c58",
+      "code_hash": "35ecb5071dfdfef5422318945e58304b222f348632826d26abf7bf714cf9c73a",
+      "artifact_text_hash": "359b8bd20e136afae8c082e23a69394b4389866c84acf3669ae4c7dccec2dd07",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_exec_06_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 30
+      },
+      "live_outputs": 30,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.exec.071"
+      ],
+      "state_keys": [
+        "orders",
+        "position"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 30,
+        "output_streams": [
+          "result.exec.071"
+        ],
+        "state_sha256": "fa35baa855374ae19ad628fbf21085e95a78fe2caaa06b67d5bd6920868b622c"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.exec.07": {
+      "id": "tpl.exec.07",
+      "domain": "EXEC",
+      "kind": "delta_source",
+      "artifact_sha256": "42854897fb7f203068fa553ee074f74f248d0f6f56ed4b587c0c63ef46fe4461",
+      "code_hash": "07146565d126edff236101a410752a1446f4224ff2f419e34c6c20e5b9eb1eca",
+      "artifact_text_hash": "71d1bf4ae9bc5ca62ee2c51edc9dd9eab39597062123191b323dd25a2ff85d71",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_exec_07_generated",
+      "live_counters": {
+        "in": 325,
+        "out": 4
+      },
+      "live_outputs": 4,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.exec.072"
+      ],
+      "state_keys": [
+        "cursor",
+        "emitted",
+        "skipped"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 12,
+        "outputs": 12,
+        "output_streams": [
+          "result.exec.072"
+        ],
+        "state_sha256": "6218eec400cd2ce701f1a2db6dee33655f70b4b30889e4eb46d04a776ebb7a17"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.exec.08": {
+      "id": "tpl.exec.08",
+      "domain": "EXEC",
+      "kind": "materializer",
+      "artifact_sha256": "093a0616fb4cd30f25517faebefc6ec91d650c7193d87018af6c85da85e74195",
+      "code_hash": "19cdbc7ac7c94ca539f8c740102ded763dc4bbc0ff68a63cb77fa11659d4ee01",
+      "artifact_text_hash": "c4bb0e4d77caa1f52a9ddf183bf8d55d38d12438f36d974c8b03c665eebdf8d8",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_exec_08_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 10
+      },
+      "live_outputs": 10,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.exec.073"
+      ],
+      "state_keys": [
+        "applied",
+        "emitted",
+        "last_seq",
+        "skipped",
+        "store"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 10,
+        "output_streams": [
+          "result.exec.073"
+        ],
+        "state_sha256": "f55f82849211694870496b44fdb7d06b83924efae5e888208290185569e9d967"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.pos.00": {
+      "id": "tpl.pos.00",
+      "domain": "POS",
+      "kind": "materializer",
+      "artifact_sha256": "868ea3109e7df0b505f9b97b3af7e0a99cf0060be00291a46009b102035bd0ba",
+      "code_hash": "66d059504ac4ba17a87aee204cb40809405eba288a14f8930412ef15adfa3c2e",
+      "artifact_text_hash": "93332d2160e55493df5b5c428bbe33dfe5430fbf3b7945e1da08ac86fd08172c",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_pos_00_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 30
+      },
+      "live_outputs": 30,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.pos.074"
+      ],
+      "state_keys": [
+        "applied",
+        "emitted",
+        "last_seq",
+        "skipped",
+        "store"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 30,
+        "output_streams": [
+          "result.pos.074"
+        ],
+        "state_sha256": "34953df4bc2ca316ca75824a34094dbd16405dcf84cd13831120bd625a9dca60"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.pos.01": {
+      "id": "tpl.pos.01",
+      "domain": "POS",
+      "kind": "recorder",
+      "artifact_sha256": "dbd78250b496b5138cffd4f94dc30c6084348fa02a7f18e0d5190ec6efbeb9da",
+      "code_hash": "550c9f0dacc9e4892d0263bf3731fc2c46a0a768e86a421498134c0235952f1e",
+      "artifact_text_hash": "e263f995ec2ee172eef920cef140b7cc5ed8b72452c3363ed83b65dcd6303651",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_pos_01_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 0
+      },
+      "live_outputs": 0,
+      "output_mode": "sink_side_effect",
+      "live_effect_observed": true,
+      "sink_effect_observed": true,
+      "output_streams": [],
+      "state_keys": [
+        "frames",
+        "written"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 0,
+        "output_streams": [],
+        "state_sha256": "f4b54ef620b93de3c20e8458fab5dd21a5f456597d665f6243ace001d0c67766"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.pos.02": {
+      "id": "tpl.pos.02",
+      "domain": "POS",
+      "kind": "dashboard_view",
+      "artifact_sha256": "78d84546e8cf1191c487ebf30b6262bb97eac857b980373f4f19c003d49f4233",
+      "code_hash": "2c7d198f655f800f98c8f3e5a571eacdad0b040fde2ff553add856917864bba0",
+      "artifact_text_hash": "75eb73ddec7a59abfc885e4cae8f1de1eee14f6030981e2e846533eb64ece35b",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_pos_02_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 30
+      },
+      "live_outputs": 30,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.pos.076"
+      ],
+      "state_keys": [
+        "frames",
+        "last_frame",
+        "ledger",
+        "pads",
+        "seen",
+        "skipped"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 30,
+        "output_streams": [
+          "result.pos.076"
+        ],
+        "state_sha256": "593fc92eab0428434b65753fa75f270bd96e57753a944ab3fd5491401bacddfe"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.pos.03": {
+      "id": "tpl.pos.03",
+      "domain": "POS",
+      "kind": "materializer",
+      "artifact_sha256": "a34de595ed439423647426c71ba2bdee1f7f9d445f34abc871eb72f8295f4d95",
+      "code_hash": "5f0dd648d93411d12492c5dcd74116e912c2076d50660594bf75cb183ab98ab7",
+      "artifact_text_hash": "a154af029fe0151c17b42e6131f4785de6bcaf01114dd12897039ee3f0564528",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_pos_03_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 30
+      },
+      "live_outputs": 30,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.pos.077"
+      ],
+      "state_keys": [
+        "applied",
+        "emitted",
+        "last_seq",
+        "skipped",
+        "store"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 30,
+        "output_streams": [
+          "result.pos.077"
+        ],
+        "state_sha256": "34953df4bc2ca316ca75824a34094dbd16405dcf84cd13831120bd625a9dca60"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.pos.04": {
+      "id": "tpl.pos.04",
+      "domain": "POS",
+      "kind": "recorder",
+      "artifact_sha256": "246cf85317b54e12c6de0e05db790332130c87bab5384908bdbd02a8f3cf787c",
+      "code_hash": "eee9e821ee8cb3e267708cdb8b65f21cc5a5145786d8f448cf1b7f48c4102353",
+      "artifact_text_hash": "1e5a335788891bffd34458b9e165bd68a789932e318adcbd08b46d0abe6adfaf",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_pos_04_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 0
+      },
+      "live_outputs": 0,
+      "output_mode": "sink_side_effect",
+      "live_effect_observed": true,
+      "sink_effect_observed": true,
+      "output_streams": [],
+      "state_keys": [
+        "frames",
+        "written"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 0,
+        "output_streams": [],
+        "state_sha256": "8899bde07bd817301a510b993721954f813557cee453a5422b3677428ce021c2"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.pos.05": {
+      "id": "tpl.pos.05",
+      "domain": "POS",
+      "kind": "dashboard_view",
+      "artifact_sha256": "679af232dcecadc4953d7ac7427436bac1d0421a04657bb2413cf08745b33292",
+      "code_hash": "c5e6a3c1da0afb47927afa9bbca50b85bfecd902797b3feb21e1dc80c044b673",
+      "artifact_text_hash": "ec0cbd59ae9e3cb7f2269defb3244380b07a1149ffb69b0d8cddd4b0c0c0e0fa",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_pos_05_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 30
+      },
+      "live_outputs": 30,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.pos.079"
+      ],
+      "state_keys": [
+        "frames",
+        "last_frame",
+        "ledger",
+        "pads",
+        "seen",
+        "skipped"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 30,
+        "output_streams": [
+          "result.pos.079"
+        ],
+        "state_sha256": "593fc92eab0428434b65753fa75f270bd96e57753a944ab3fd5491401bacddfe"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.pos.06": {
+      "id": "tpl.pos.06",
+      "domain": "POS",
+      "kind": "materializer",
+      "artifact_sha256": "02041913e0d8fb1f902d8459335d083a108db0a36ad9779d78a1568a88a9f35f",
+      "code_hash": "86832b3c73e7eb5ca62505db05ca9621f48be36d202309b81d4eedb64d1d3fda",
+      "artifact_text_hash": "2f4676fd4cd53fdc46349571e8cb26d0a4fe996ba23f0f404297bda467e7d313",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_pos_06_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 30
+      },
+      "live_outputs": 30,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.pos.080"
+      ],
+      "state_keys": [
+        "applied",
+        "emitted",
+        "last_seq",
+        "skipped",
+        "store"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 30,
+        "output_streams": [
+          "result.pos.080"
+        ],
+        "state_sha256": "34953df4bc2ca316ca75824a34094dbd16405dcf84cd13831120bd625a9dca60"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.pos.07": {
+      "id": "tpl.pos.07",
+      "domain": "POS",
+      "kind": "recorder",
+      "artifact_sha256": "08299a75752fe4af765d4e24fe9aebaa82356908aef302490f7faef819d35e13",
+      "code_hash": "2a7d3fd2505c69e738cbbe2df7bddb4d1cce168b8c4d89349fc2322af77fbc2d",
+      "artifact_text_hash": "398cf9f5d873e66e0c996c5b4410e8d25cb980a84914b3985263481519ffa653",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_pos_07_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 0
+      },
+      "live_outputs": 0,
+      "output_mode": "sink_side_effect",
+      "live_effect_observed": true,
+      "sink_effect_observed": true,
+      "output_streams": [],
+      "state_keys": [
+        "frames",
+        "written"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 0,
+        "output_streams": [],
+        "state_sha256": "f4b54ef620b93de3c20e8458fab5dd21a5f456597d665f6243ace001d0c67766"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.pos.08": {
+      "id": "tpl.pos.08",
+      "domain": "POS",
+      "kind": "dashboard_view",
+      "artifact_sha256": "1bd42fe931ac542dfa22675e47dade82f2d291761a3a356b0e1b3064241f4610",
+      "code_hash": "224b2cd36da97d8bb207df8e74064018c82c4da1f5b7d93b3d6cb17a41043932",
+      "artifact_text_hash": "be9c1506aeee7eff1d50e616bef1d373336d571c0dd912687fd6fb774d2fba57",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_pos_08_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 30
+      },
+      "live_outputs": 30,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.pos.082"
+      ],
+      "state_keys": [
+        "frames",
+        "last_frame",
+        "ledger",
+        "pads",
+        "seen",
+        "skipped"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 30,
+        "output_streams": [
+          "result.pos.082"
+        ],
+        "state_sha256": "593fc92eab0428434b65753fa75f270bd96e57753a944ab3fd5491401bacddfe"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.perf.00": {
+      "id": "tpl.perf.00",
+      "domain": "PERF",
+      "kind": "factor_perf",
+      "artifact_sha256": "80b65f1e22de040aecef01ac4aec34b57bf85050cef67a29aed3dc017ec1f7e1",
+      "code_hash": "c2e0c20cfe53a4c5d5a8e132e30dc5468ae340b696656e5e986832a3de006f6c",
+      "artifact_text_hash": "778ab113e531cc534d6c29cf95cd909c192e39cd5ab41990dacee93253f0dd0c",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_perf_00_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 30
+      },
+      "live_outputs": 30,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.perf.083"
+      ],
+      "state_keys": [
+        "cum",
+        "last",
+        "perf_id"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 30,
+        "output_streams": [
+          "result.perf.083"
+        ],
+        "state_sha256": "0bbf843ba3ffc6f8e969202ad0163f819cd2a0a0d32e0de64d0cf34a48911a60"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.perf.01": {
+      "id": "tpl.perf.01",
+      "domain": "PERF",
+      "kind": "factor_sink",
+      "artifact_sha256": "8f9082d8edd35edeff6b6fa5a57c90714a7ccecd9e7bc3b66c71adb3db965efb",
+      "code_hash": "27eaa3d33276aa147e3265e4fb3192ce9ef17d25c2811778a462ceb64fce68f4",
+      "artifact_text_hash": "5792a22cd58c66990bbb0fed01d480060480ecdd37a3821fa09e9a7345d448d8",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_perf_01_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 0
+      },
+      "live_outputs": 0,
+      "output_mode": "sink_side_effect",
+      "live_effect_observed": true,
+      "sink_effect_observed": true,
+      "output_streams": [],
+      "state_keys": [
+        "last",
+        "written"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 0,
+        "output_streams": [],
+        "state_sha256": "55fcd310a23f423ddd56c8228ff9ba82c250c440c2e8d35ff116f8d2653c64a1"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.perf.02": {
+      "id": "tpl.perf.02",
+      "domain": "PERF",
+      "kind": "dashboard_view",
+      "artifact_sha256": "d90611fa2194059d3a0091c3a3dc8c46d66b42e8bc3a9d1398bbfc6074eb7cfa",
+      "code_hash": "c251b041426999975cdd89cb6f80c88e77cb1a6c7988a3e1a79b68366170f48c",
+      "artifact_text_hash": "61fd0ebdabcf0c238d5e467c76433e6d20b313ff86dbafe8dbeb6dda61d3c245",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_perf_02_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 30
+      },
+      "live_outputs": 30,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.perf.085"
+      ],
+      "state_keys": [
+        "frames",
+        "last_frame",
+        "ledger",
+        "pads",
+        "seen",
+        "skipped"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 30,
+        "output_streams": [
+          "result.perf.085"
+        ],
+        "state_sha256": "593fc92eab0428434b65753fa75f270bd96e57753a944ab3fd5491401bacddfe"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.perf.03": {
+      "id": "tpl.perf.03",
+      "domain": "PERF",
+      "kind": "factor_perf",
+      "artifact_sha256": "d438d29516118cf04a7464a205915b62fdc6c25937629d5bace2d679efd9ba3f",
+      "code_hash": "2fb66492d8cc2423fe448990005c94ccf526b7336a4b93d9c029c3699c802e3e",
+      "artifact_text_hash": "1fb15be28a19e4e50063285f5bede484714f3396741554267a87c8f8a18b5b55",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_perf_03_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 30
+      },
+      "live_outputs": 30,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.perf.086"
+      ],
+      "state_keys": [
+        "cum",
+        "last",
+        "perf_id"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 30,
+        "output_streams": [
+          "result.perf.086"
+        ],
+        "state_sha256": "0bbf843ba3ffc6f8e969202ad0163f819cd2a0a0d32e0de64d0cf34a48911a60"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.perf.04": {
+      "id": "tpl.perf.04",
+      "domain": "PERF",
+      "kind": "factor_sink",
+      "artifact_sha256": "520c9de99d94e07a2ac8ee6cbc27b2508f36122ddaca47134d28b66a777e2457",
+      "code_hash": "34418a3a9e4d3ecac6768faca55d7be43e4c334ff2ad3cf40eaf5a3574768c3e",
+      "artifact_text_hash": "a268a909030cd387ba64b064bc31bd300205170baa2279ff009419690bde84ce",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_perf_04_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 0
+      },
+      "live_outputs": 0,
+      "output_mode": "sink_side_effect",
+      "live_effect_observed": true,
+      "sink_effect_observed": true,
+      "output_streams": [],
+      "state_keys": [
+        "last",
+        "written"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 0,
+        "output_streams": [],
+        "state_sha256": "55fcd310a23f423ddd56c8228ff9ba82c250c440c2e8d35ff116f8d2653c64a1"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.perf.05": {
+      "id": "tpl.perf.05",
+      "domain": "PERF",
+      "kind": "dashboard_view",
+      "artifact_sha256": "cb46ce13538f23161332adafe5d257dfb604ccc83a2669f349ef486a90bd6fb6",
+      "code_hash": "05cc7c46f90c7b2cb72ea1faab1e1af29d67ce5aefce980a99e2df83869129dc",
+      "artifact_text_hash": "c9f0ad1c9880812b6741e9e949c0538d904304a4a12de1ef2fe74baa84d372ee",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_perf_05_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 30
+      },
+      "live_outputs": 30,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.perf.088"
+      ],
+      "state_keys": [
+        "frames",
+        "last_frame",
+        "ledger",
+        "pads",
+        "seen",
+        "skipped"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 30,
+        "output_streams": [
+          "result.perf.088"
+        ],
+        "state_sha256": "593fc92eab0428434b65753fa75f270bd96e57753a944ab3fd5491401bacddfe"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.perf.06": {
+      "id": "tpl.perf.06",
+      "domain": "PERF",
+      "kind": "factor_perf",
+      "artifact_sha256": "9cae302ea1193e80b1a45e6bbf8ef63b19f4ddbaf57ac747e297f482465a9c21",
+      "code_hash": "d845d1c055dc2896937ba5dc2a93a34ac930268cfe1bfb8176983cc8522ffec8",
+      "artifact_text_hash": "433df0b4e56239accdb355f89019b5cbe2c10be8c3cea57cdcd92ca0e3050ffb",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_perf_06_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 30
+      },
+      "live_outputs": 30,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.perf.089"
+      ],
+      "state_keys": [
+        "cum",
+        "last",
+        "perf_id"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 30,
+        "output_streams": [
+          "result.perf.089"
+        ],
+        "state_sha256": "0bbf843ba3ffc6f8e969202ad0163f819cd2a0a0d32e0de64d0cf34a48911a60"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.perf.07": {
+      "id": "tpl.perf.07",
+      "domain": "PERF",
+      "kind": "factor_sink",
+      "artifact_sha256": "d72f5f6033e84c653da406c5c5df99e600868f9dadeee6b024a22c1dd7612c83",
+      "code_hash": "dc6c3fedad5f9a32506adf80ef62ee251f7e2bc11d44655aea2e35802fc71d99",
+      "artifact_text_hash": "0bdb91dd416aa4cdaaee76b48b80f5a1ebddd96c0b8108dbe91260c1bbb0cd1c",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_perf_07_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 0
+      },
+      "live_outputs": 0,
+      "output_mode": "sink_side_effect",
+      "live_effect_observed": true,
+      "sink_effect_observed": true,
+      "output_streams": [],
+      "state_keys": [
+        "last",
+        "written"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 0,
+        "output_streams": [],
+        "state_sha256": "55fcd310a23f423ddd56c8228ff9ba82c250c440c2e8d35ff116f8d2653c64a1"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.perf.08": {
+      "id": "tpl.perf.08",
+      "domain": "PERF",
+      "kind": "dashboard_view",
+      "artifact_sha256": "9b9589f035521d350a86d63fcefbea9dee8bdbd2e2681660ff830f83c273326f",
+      "code_hash": "a13b275a8ce55f5a90cf37c59bb0e3b556f70b7a45ade70f23175c4ca1a7ad66",
+      "artifact_text_hash": "2aa5929df738b43a82054642caeda0698edcbe91e602a1ffc612a7772fddbf3d",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_perf_08_generated",
+      "live_counters": {
+        "in": 30,
+        "out": 30
+      },
+      "live_outputs": 30,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.perf.091"
+      ],
+      "state_keys": [
+        "frames",
+        "last_frame",
+        "ledger",
+        "pads",
+        "seen",
+        "skipped"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 30,
+        "outputs": 30,
+        "output_streams": [
+          "result.perf.091"
+        ],
+        "state_sha256": "593fc92eab0428434b65753fa75f270bd96e57753a944ab3fd5491401bacddfe"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.clk.00": {
+      "id": "tpl.clk.00",
+      "domain": "CLK",
+      "kind": "tick_source",
+      "artifact_sha256": "66302ca4f9496314e6d883e0c91f88313f02060da05a6cfa42c047140079729d",
+      "code_hash": "736acf014aade21a0f02b7be3ae36de2c55c71a7a02d1ed50a91a40f1b09b223",
+      "artifact_text_hash": "a8f7d70db3b1976962ce7a2133ad94a54de912bddc49688cf55b872e6562e59d",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_clk_00_generated",
+      "live_counters": {
+        "in": 325,
+        "out": 12
+      },
+      "live_outputs": 12,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.clk.092"
+      ],
+      "state_keys": [
+        "cursor",
+        "emitted",
+        "skipped"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 12,
+        "outputs": 12,
+        "output_streams": [
+          "result.clk.092"
+        ],
+        "state_sha256": "6218eec400cd2ce701f1a2db6dee33655f70b4b30889e4eb46d04a776ebb7a17"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.clk.01": {
+      "id": "tpl.clk.01",
+      "domain": "CLK",
+      "kind": "delta_source",
+      "artifact_sha256": "336862ba813dfc1c63e12a5cf307342f23ed828ea2f8e2613991a4dd821a809d",
+      "code_hash": "981d24688ad5a221432b356251c58355b2a862dee68d6797797e3e71bf1459b0",
+      "artifact_text_hash": "4e94a65ee55f76ed173b00592009f3d03c7d0b59dd4d6c572296ba7e12ee8d25",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_clk_01_generated",
+      "live_counters": {
+        "in": 325,
+        "out": 4
+      },
+      "live_outputs": 4,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.clk.093"
+      ],
+      "state_keys": [
+        "cursor",
+        "emitted",
+        "skipped"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 12,
+        "outputs": 12,
+        "output_streams": [
+          "result.clk.093"
+        ],
+        "state_sha256": "6218eec400cd2ce701f1a2db6dee33655f70b4b30889e4eb46d04a776ebb7a17"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.clk.02": {
+      "id": "tpl.clk.02",
+      "domain": "CLK",
+      "kind": "tick_source",
+      "artifact_sha256": "7ea45d9fab8718d10638c0e79aaa15d23d2463543333372aa8ae61489a97441c",
+      "code_hash": "0221f8f6b6d80faa6b6618baca9148a35e5fc8d9a89c3be6259e0870bf016ac1",
+      "artifact_text_hash": "b2e955e3362da17e6070b454216fe706e8034e70a4cb6810e2b50b22de1fc997",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_clk_02_generated",
+      "live_counters": {
+        "in": 325,
+        "out": 4
+      },
+      "live_outputs": 4,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.clk.094"
+      ],
+      "state_keys": [
+        "cursor",
+        "emitted",
+        "skipped"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 12,
+        "outputs": 12,
+        "output_streams": [
+          "result.clk.094"
+        ],
+        "state_sha256": "6218eec400cd2ce701f1a2db6dee33655f70b4b30889e4eb46d04a776ebb7a17"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.clk.03": {
+      "id": "tpl.clk.03",
+      "domain": "CLK",
+      "kind": "delta_source",
+      "artifact_sha256": "537fb73bfe2ae5a64dc181cc99bba423825a7085c215aa77bac845fef44d9986",
+      "code_hash": "0cc44aaa752955ef1ea918212f9c549561272e691d015e2e071e5697310faf74",
+      "artifact_text_hash": "bf759c3403ef2835117089983e9703457becdc5b08c868670f8152a3dc7f6906",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_clk_03_generated",
+      "live_counters": {
+        "in": 325,
+        "out": 6
+      },
+      "live_outputs": 6,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.clk.095"
+      ],
+      "state_keys": [
+        "cursor",
+        "emitted",
+        "skipped"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 12,
+        "outputs": 12,
+        "output_streams": [
+          "result.clk.095"
+        ],
+        "state_sha256": "6218eec400cd2ce701f1a2db6dee33655f70b4b30889e4eb46d04a776ebb7a17"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.clk.04": {
+      "id": "tpl.clk.04",
+      "domain": "CLK",
+      "kind": "tick_source",
+      "artifact_sha256": "1379452ae552f94e965b558ee3f6d9e74be9cd1a1f3876d392f9eee2720dd550",
+      "code_hash": "f708c85ba6b10b36088b0687c26badb9b116702d43c74ccb1ee2fe2bfe88b975",
+      "artifact_text_hash": "206143e7fbe47ff6ac4fddc9ae1d238e7a5afb940227d4770f44b81a6479cbd6",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_clk_04_generated",
+      "live_counters": {
+        "in": 325,
+        "out": 6
+      },
+      "live_outputs": 6,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.clk.096"
+      ],
+      "state_keys": [
+        "cursor",
+        "emitted",
+        "skipped"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 12,
+        "outputs": 12,
+        "output_streams": [
+          "result.clk.096"
+        ],
+        "state_sha256": "6218eec400cd2ce701f1a2db6dee33655f70b4b30889e4eb46d04a776ebb7a17"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.clk.05": {
+      "id": "tpl.clk.05",
+      "domain": "CLK",
+      "kind": "delta_source",
+      "artifact_sha256": "2023086645bff401feb670ffd9c3a781b91b0e440090c5014fd11347ddc8a52b",
+      "code_hash": "d051296849e77522ecb6d61097073037456cdab9b429877c1d4c4c76467ccf76",
+      "artifact_text_hash": "db8197b08a1a994e8410078f4855ff4ddf691e6254395bf6c3fa49770738e31b",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_clk_05_generated",
+      "live_counters": {
+        "in": 325,
+        "out": 3
+      },
+      "live_outputs": 3,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.clk.097"
+      ],
+      "state_keys": [
+        "cursor",
+        "emitted",
+        "skipped"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 12,
+        "outputs": 12,
+        "output_streams": [
+          "result.clk.097"
+        ],
+        "state_sha256": "6218eec400cd2ce701f1a2db6dee33655f70b4b30889e4eb46d04a776ebb7a17"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.clk.06": {
+      "id": "tpl.clk.06",
+      "domain": "CLK",
+      "kind": "tick_source",
+      "artifact_sha256": "d4abb0a1c80ce4368f945745d4351691fed7ba3b202b32837916d3198844ffe6",
+      "code_hash": "6642c7baf752fffea9f73b14560410abca75db853b88552c1f095e5c2f2fe829",
+      "artifact_text_hash": "62ccb961ba4a6d74a5c4ae55a864b192d2b5bb1ebd5b5af7d52077d6bbbbc809",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_clk_06_generated",
+      "live_counters": {
+        "in": 325,
+        "out": 12
+      },
+      "live_outputs": 12,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.clk.098"
+      ],
+      "state_keys": [
+        "cursor",
+        "emitted",
+        "skipped"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 12,
+        "outputs": 12,
+        "output_streams": [
+          "result.clk.098"
+        ],
+        "state_sha256": "6218eec400cd2ce701f1a2db6dee33655f70b4b30889e4eb46d04a776ebb7a17"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.clk.07": {
+      "id": "tpl.clk.07",
+      "domain": "CLK",
+      "kind": "delta_source",
+      "artifact_sha256": "1f4a438560c6a35bab7045be1349fcb9e9528e13820a0477a99f4085bdf7864c",
+      "code_hash": "9e85a17ddd61fea5a5c2aec30885ea688b51e5a1bf19af16f047a75192c00421",
+      "artifact_text_hash": "1f3d43f44c646f3314bcc287b7a00c3d42bd5ee1963606b1971cf2be0008e877",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_clk_07_generated",
+      "live_counters": {
+        "in": 325,
+        "out": 4
+      },
+      "live_outputs": 4,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.clk.099"
+      ],
+      "state_keys": [
+        "cursor",
+        "emitted",
+        "skipped"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 12,
+        "outputs": 12,
+        "output_streams": [
+          "result.clk.099"
+        ],
+        "state_sha256": "6218eec400cd2ce701f1a2db6dee33655f70b4b30889e4eb46d04a776ebb7a17"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    },
+    "tpl.clk.08": {
+      "id": "tpl.clk.08",
+      "domain": "CLK",
+      "kind": "tick_source",
+      "artifact_sha256": "89ed90ea049788b355bb59a26a5d5d0345ebfe013bc8478da2df16700d197d0c",
+      "code_hash": "ad033543276599ed0476903bb1eae3421ca792496cda21c529ea9fd097731159",
+      "artifact_text_hash": "3d7fd43dafdb6855a539f3745dee23b89d536cd2b7e5236b06f61a631647a792",
+      "loaded_from_generated": true,
+      "impl_module": "v2gen_tpl_clk_08_generated",
+      "live_counters": {
+        "in": 325,
+        "out": 4
+      },
+      "live_outputs": 4,
+      "output_mode": "event",
+      "live_effect_observed": true,
+      "sink_effect_observed": null,
+      "output_streams": [
+        "result.clk.100"
+      ],
+      "state_keys": [
+        "cursor",
+        "emitted",
+        "skipped"
+      ],
+      "synthetic_test": {
+        "ok": true,
+        "inputs": 12,
+        "outputs": 12,
+        "output_streams": [
+          "result.clk.100"
+        ],
+        "state_sha256": "6218eec400cd2ce701f1a2db6dee33655f70b4b30889e4eb46d04a776ebb7a17"
+      },
+      "six": {
+        "six_1_artifact_exists": true,
+        "six_2_regen_hash_equal": true,
+        "six_3_test_ok": true,
+        "six_4_live_e2e": true,
+        "six_5_snapshot_roundtrip": true,
+        "six_6_delete_keeps_others_run": true
+      },
+      "done": true
+    }
+  },
+  "delete_sweep": {
+    "tpl.data.00": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.data.01": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.data.02": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.data.03": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.data.04": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.data.05": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.data.06": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.data.07": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.data.08": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.data.09": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.clean.00": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.clean.01": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.clean.02": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.clean.03": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.clean.04": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.clean.05": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.clean.06": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.clean.07": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.clean.08": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.feat.00": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.feat.01": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.feat.02": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.feat.03": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.feat.04": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.feat.05": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.feat.06": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.feat.07": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.feat.08": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.sig.00": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.sig.01": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.sig.02": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.sig.03": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.sig.04": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.sig.05": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.sig.06": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.sig.07": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.sig.08": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.port.00": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.port.01": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.port.02": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.port.03": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.port.04": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.port.05": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.port.06": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.port.07": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.port.08": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.risk.00": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.risk.01": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.risk.02": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.risk.03": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.risk.04": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.risk.05": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.risk.06": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.risk.07": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.risk.08": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.ord.00": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.ord.01": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.ord.02": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.ord.03": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.ord.04": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.ord.05": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.ord.06": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.ord.07": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.ord.08": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.exec.00": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.exec.01": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.exec.02": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.exec.03": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.exec.04": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.exec.05": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.exec.06": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.exec.07": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.exec.08": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.pos.00": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.pos.01": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.pos.02": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.pos.03": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.pos.04": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.pos.05": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.pos.06": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.pos.07": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.pos.08": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.perf.00": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.perf.01": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.perf.02": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.perf.03": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.perf.04": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.perf.05": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.perf.06": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.perf.07": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.perf.08": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.clk.00": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.clk.01": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.clk.02": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.clk.03": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.clk.04": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.clk.05": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.clk.06": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.clk.07": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    },
+    "tpl.clk.08": {
+      "formation_delete_ok": true,
+      "hot_sync_ok": true,
+      "removed_from_engine": true,
+      "others_still_registered": true,
+      "others_still_receive": true,
+      "ok": true
+    }
+  }
+}

@@ -1,0 +1,106 @@
+测试函数总数（test_*.py）= 378
+
+================================================================================================
+§A 语义 S1–S15：有多少测试函数在其 docstring/注释里声称覆盖
+================================================================================================
+S1    事件信封+schema+订阅过滤                             强=2   弱=60 
+        · test_stage2_delay_feedback.py::test_s1_envelope_has_exactly_eight_fields_and_matches_event_contract  (L409-425)
+        · test_stage2_delay_feedback.py::test_s1_subscription_filters_declared_and_enforced_in_the_operator  (L428-454)
+S2    定时源：TimerEvent 驱动产出，不到时无事件                   强=5   弱=29 
+        · test_stage2_delay_feedback.py::test_s2_no_event_before_due  (L198-205)
+        · test_stage2_delay_feedback.py::test_s2_dequeue_happens_exactly_on_due_tick  (L208-214)
+        · test_stage2_delay_feedback.py::test_s2_empty_queue_timer_idles_with_zero_output  (L217-223)
+        · test_stage2_delay_feedback.py::test_s2_timer_fires_every_tick_for_delay_body  (L226-230)
+S3    state 视图：订阅 delta，维护窗口/EntityStore           强=2   弱=32 
+        · test_stage2_delay_feedback.py::test_s3_delay_queue_is_bounded_fifo_window_in_state  (L458-477)
+        · test_stage2_delay_feedback.py::test_s3_state_schema_declared_and_carried_by_assemble  (L480-487)
+S4    激活与计算分离                                      强=2   弱=33 
+        · test_dashboard_view.py::test_view_fn_is_pure_wrt_upstream  (L875-898)
+        · test_stage2_delay_feedback.py::test_s4_activation_without_computation_on_foreign_timer  (L491-519)
+S5    反馈环：显式延迟统一体打断                                强=1   弱=33 
+        · test_stage2_delay_feedback.py::test_s5_loop_has_all_four_stages_and_closes  (L267-282)
+S6    内聚子体：复合统一体内部直接访问                             强=4   弱=47 
+        · test_signal_pool.py::test_s6_children_are_directly_accessed_not_event_driven  (L244-254)
+        · test_signal_pool.py::test_s6_children_never_receive_their_own_dispatch  (L257-269)
+        · test_signal_pool.py::test_s6_children_state_is_real_not_decorative  (L272-282)
+        · test_signal_pool.py::test_s6_cohesive_children_survive_snapshot_roundtrip  (L285-295)
+S7    池角色：生命周期+PoolCommand+PoolEvent+定时            强=7   弱=18 
+        · test_signal_pool.py::test_s7_lifecycle_five_stages_in_documented_order  (L87-107)
+        · test_signal_pool.py::test_s7_stage_transitions_emit_pool_events  (L110-121)
+        · test_signal_pool.py::test_s7_pool_command_does_not_change_pool_immediately  (L153-171)
+        · test_signal_pool.py::test_s7_pool_command_evict_goes_through_lifecycle  (L174-188)
+S8    快照+事件重放=字节一致                                 强=5   弱=8  
+        · test_materializer.py::test_s8_snapshot_plus_replay_is_byte_identical  (L171-200)
+        · test_materializer.py::test_s8_replay_through_the_engine_delivers_identical_store_bytes  (L203-267)
+        · test_materializer.py::test_runs_with_engine_none_and_no_ui_state  (L271-289)
+        · test_signal_pool.py::test_s6_cohesive_children_survive_snapshot_roundtrip  (L285-295)
+S9    背压：下游拥塞反压上游                                  强=14  弱=0  
+        · test_backpressure_s9.py::test_block_never_silently_drops  (L77-122)
+        · test_backpressure_s9.py::test_congestion_signal_reaches_upstream  (L126-160)
+        · test_backpressure_s9.py::test_drop_counts_exactly_and_out_does_not_grow  (L164-187)
+        · test_backpressure_s9.py::test_out_equals_real_deliveries_not_attempts  (L191-210)
+S10   折叠/展开/提升/降合：内聚↔解耦语义等价                        强=3   弱=0  
+        · test_signal_pool.py::test_s10_raise_reenters_items_through_the_same_lifecycle  (L316-340)
+        · test_signal_pool.py::test_s10_folded_and_unfolded_are_byte_identical  (L526-538)
+        · test_signal_pool.py::test_s10_delay_ledger_matches_across_topologies  (L541-553)
+S11   跨统一体只能事件流：删除检验                               强=5   弱=10 
+        · test_stage1_vertical.py::test_delete_sink_others_still_run  (L166-172)
+        · test_stage1_vertical.py::test_delete_calc_others_still_run  (L175-181)
+        · test_stage2_delete.py::test_d1_sc8_delete_view__term_display_removed_rest_still_runs  (L375-390)
+        · test_stage2_delete.py::test_d2_sc8_delete_delay__delay_feedback_removed_rest_still_runs  (L393-416)
+S12   纯组织容器编译期消除，行为等价                              强=2   弱=7  
+        · test_compile_elimination.py::test_pure_container_eliminated_and_children_promoted  (L67-75)
+        · test_compile_elimination.py::test_assemble_pure_container_end_to_end  (L110-126)
+S13   唯一定时器：先续订再发布，不返回 next_trigger                强=7   弱=30 
+        · test_signal_pool.py::test_s7_only_own_timer_advances_pool  (L204-215)
+        · test_signal_pool.py::test_s7_timer_kind_settle_still_needs_a_lifecycle_boundary  (L218-228)
+        · test_signal_pool.py::test_s7_pool_fn_never_returns_next_trigger  (L231-240)
+        · test_stage2_delay_feedback.py::test_delay_fn_never_returns_next_trigger_and_never_touches_timer_heap  (L177-188)
+S14   模块开关零成本：关闭即不生成                               强=4   弱=11 
+        · test_module_switch.py::test_s14_all_off_removes_module_data_at_compile_time  (L61-67)
+        · test_module_switch.py::test_s14_snapshot_view_persist_off_record_markers  (L70-75)
+        · test_module_switch.py::test_s14_migration_off_pins_state_migration_none  (L78-84)
+        · test_module_switch.py::test_s14_observe_control_off_strip_effect_tokens  (L87-93)
+S15   UI/无UI 同源：同一执行计划两种产物                         强=2   弱=26 
+        · test_dashboard_view.py::test_ui_and_no_ui_event_sequences_are_byte_identical  (L539-550)
+        · test_dashboard_view.py::test_ui_and_no_ui_upstream_state_identical  (L553-598)
+
+================================================================================================
+§B 场景 SC1–SC10
+================================================================================================
+SC1   定时源 5 分钟产出，计算算子只在产出时激活                         强=1   弱=33 
+        · test_stage2_delay_feedback.py::test_sc1_five_minute_timer_source_activates_compute_only_when_producing  (L523-571)
+SC2   因子窗口正确性（MA20 与手算一致）                            强=1   弱=33 
+        · test_stage2_delay_feedback.py::test_sc2_ma20_window_matches_hand_computation  (L575-600)
+SC3   池生命周期：候选→入池→停留→到期→离开                           强=4   弱=21 
+        · test_signal_pool.py::test_s7_lifecycle_five_stages_in_documented_order  (L87-107)
+        · test_signal_pool.py::test_s7_stay_parameter_controls_dwell_time  (L124-134)
+        · test_signal_pool.py::test_sc3_capacity_parameter_is_enforced  (L137-149)
+SC4   反馈环：信号→执行→绩效→延迟→信号，无死锁                         强=3   弱=31 
+        · test_stage2_delay_feedback.py::test_s5_loop_has_all_four_stages_and_closes  (L267-282)
+        · test_stage2_delay_feedback.py::test_sc4_replay_byte_identical  (L349-354)
+        · test_stage2_delay_feedback.py::test_sc4_snapshot_carries_inflight_delay  (L357-364)
+SC5   快照+重放：任意时点快照，重放字节一致                            强=1   弱=33 
+        · test_stage2_delay_feedback.py::test_sc5_snapshot_at_arbitrary_tick_replays_byte_identical  (L611-643)
+SC6   定时序列：回测事件时间 vs 实盘 wall clock 一致                强=1   弱=33 
+        · test_stage2_delay_feedback.py::test_sc6_timer_event_time_equals_wall_clock_and_replay_matches  (L647-676)
+SC7   折叠/展开：池复合统一体两种粒度行为等价                           强=1   弱=0  
+        · test_signal_pool.py::test_s10_folded_and_unfolded_are_byte_identical  (L526-538)
+SC8   删除检验：删视图/删延迟/删池，其余仍编译运行                        强=4   弱=37 
+        · test_dashboard_view.py::test_no_ui_arm_deletes_view_and_still_runs  (L513-523)
+        · test_stage2_delete.py::test_d1_sc8_delete_view__term_display_removed_rest_still_runs  (L375-390)
+        · test_stage2_delete.py::test_d2_sc8_delete_delay__delay_feedback_removed_rest_still_runs  (L393-416)
+SC9   模块开关：关 observe/view，产物无该模块代码                   强=3   弱=12 
+        · test_module_switch.py::test_s14_observe_control_off_strip_effect_tokens  (L87-93)
+        · test_module_switch.py::test_t2_6_zero_cost_off_module_leaves_no_trace_in_flat_table  (L96-101)
+        · test_module_switch.py::test_sc9_view_off_marker_absent_from_artifact_payload  (L105-112)
+SC10  UI/无UI 同源：同一执行计划；快照互通                          强=1   弱=27 
+        · test_dashboard_view.py::test_view_state_shape_identical_across_modes  (L601-606)
+
+================================================================================================
+§C 结论（只陈述实测，不做验收判定）
+================================================================================================
+0 命中的语义 = (无)
+0 命中的场景 = (无)
+注意：本矩阵只证明「测试里有没有人声称覆盖它」，不证明「覆盖得对不对」。
+      docstring 命中 ≠ 断言成立；强/弱之分只表示该 id 出现在函数 docstring 还是只在模块头。

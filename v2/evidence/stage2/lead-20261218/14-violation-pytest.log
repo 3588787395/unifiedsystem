@@ -1,0 +1,8 @@
+command : python3 -m pytest v2/tests/test_formation_block.py v2/tests/test_body_form.py v2/tests/test_gate_operator_layer.py v2/tests/test_lock_rework.py v2/tests/test_lock_outside_files.py -q
+cwd     : /home/user/Doubao/chats/38461119290187010/unifiedsystem
+start   : 2026-12-18T22:37:40+08:00
+........................................................................ [ 61%]
+.............................................                            [100%]
+117 passed in 22.06s
+exit_code: 0
+end     : 2026-12-18T22:38:04+08:00

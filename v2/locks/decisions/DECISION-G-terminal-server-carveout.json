@@ -1,0 +1,21 @@
+{
+  "id": "G-terminal-server-carveout",
+  "title": "terminal/server.py 独立审批单（B 单因 engine/timer.py 回退锁基线而 stale，B 不批准；仅就 server.py 当前哈希单列）",
+  "author": "lead",
+  "status": "pending",
+  "created": "2026-12-18",
+  "changed_files": [
+    "v2/terminal/server.py"
+  ],
+  "sha256_before": {},
+  "sha256_after": {
+    "v2/terminal/server.py": "938b72bb17eef4f818d6c8c9fef6c1a2088f1fc9680067e3f9748e756664f348"
+  },
+  "why": "为满足引擎零改动，engine/timer.py 已回退到冻结锁基线（8fdc706a…），B 单的 timer.py 声明（86ea90e3…）因此 stale；B 不宜再批准。当前 7 个差异中仅 terminal/server.py 未被 C/D/E/F 覆盖，另立本单只授权该文件当前字节。",
+  "document_basis": [
+    "v2/spec.md §10 判定规则 2/6",
+    "lead-20261218/01-lock-status.log"
+  ],
+  "approvers": [],
+  "approval_note": "≥2 名非作者人类审批人；approvers 留空。"
+}

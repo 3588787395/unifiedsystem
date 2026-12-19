@@ -1,0 +1,154 @@
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const overlay = $('wb-overlay'); if (!overlay) return;
+  const side = $('wb-side'), bodyEdit = $('wb-body-json'), streamEdit = $('wb-stream-json'), out = $('wb-out');
+  let state = null, designer = null; const undoStack = [], redoStack = [];
+  let lastTest = null, lastValidate = null, lastArtifact = null;
+  const print = (obj, ok) => { const text = typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2); out.innerHTML = `<div class="${ok === false ? 'bad' : ok ? 'ok' : ''}">${text.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</div>`; };
+  async function api(path, data) {
+    const res = await fetch(path, data === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+    try { return await res.json(); } catch (e) { return { ok: false, detail: 'bad json' }; }
+  }
+  function status(extra) { const s = $('status-bar'); if (s) s.textContent = extra || `体:${state ? state.bodies.length : 0} | 校验:${lastValidate ? (lastValidate.ok ? '通过' : '失败') : '待机'} | 测试:${lastTest ? (lastTest.ok ? '通过' : '失败') : '待机'} | 生成哈希:${lastArtifact && lastArtifact.hash ? lastArtifact.hash.slice(0, 12) : '-'} | 发布:${designer && designer.lifecycle && $('f-id').value ? (designer.lifecycle[$('f-id').value] || 'Draft') : 'Draft'}`; }
+  function fillForm(body, stream) {
+    bodyEdit.value = body ? JSON.stringify(body, null, 2) : '';
+    streamEdit.value = stream ? JSON.stringify(stream, null, 2) : '';
+    const b = body || {}, beh = b.behavior || {};
+    $('f-id').value = b.id || ''; $('f-fn').value = b.fn || ''; $('f-role').value = b.role || '';
+    $('f-window').value = (b.params && b.params.window) || beh.window || 14;
+    $('f-ind').value = beh.indicator || 'rsi';
+    $('f-out').value = beh.output_stream || ((b.produce || [])[0] || {}).stream || '';
+    $('f-outf').value = beh.output_field || 'value';
+    $('f-state-schema').value = (b.state || {}).schema || '';
+    $('f-state-version').value = (b.state || {}).version || '1.0.0';
+    $('f-state-fields').value = ((b.state || {}).fields || []).join(',');
+    $('f-subscribe').value = (b.subscribe || []).map(x => x.stream || x).join(',');
+    $('f-produce').value = (b.produce || []).map(x => x.stream || x).join(',');
+    $('f-timer').value = (b.timer || []).map(x => `${x.interval || ''},${x.kind || ''},${x.end_time || 'inf'}`).join(';');
+    $('f-children').value = (b.children || []).map(x => x.id || x).join(',');
+    document.querySelectorAll('#wb-form input[data-mod]').forEach(cb => { cb.checked = !b.modules || b.modules[cb.dataset.mod] !== false; });
+  }
+  function syncFromFields() {
+    let b, s = null;
+    try { b = JSON.parse(bodyEdit.value || '{}'); } catch (e) { print('JSON 无法解析: ' + e.message, false); return; }
+    try { s = streamEdit.value.trim() ? JSON.parse(streamEdit.value) : null; } catch (e) { print('stream JSON 无法解析: ' + e.message, false); return; }
+    const id = $('f-id').value.trim(), fn = $('f-fn').value.trim();
+    const win = parseInt($('f-window').value || '14', 10), ind = $('f-ind').value;
+    const outStream = $('f-out').value.trim(), outField = $('f-outf').value.trim();
+    b.id = id; b.fn = fn; b.params = Object.assign({}, b.params || {}, { window: win });
+    const sf = $('f-state-fields').value.split(',').map(x => x.trim()).filter(Boolean);
+    b.state = Object.assign({}, b.state || {}, { schema: $('f-state-schema').value.trim() || ('factor.' + id.replace(/\./g, '_')), version: $('f-state-version').value.trim() || '1.0.0', fields: sf.length ? sf : ['window', 'last', 'count'] });
+    b.modules = {}; document.querySelectorAll('#wb-form input[data-mod]').forEach(cb => { b.modules[cb.dataset.mod] = cb.checked; });
+    const sub = $('f-subscribe').value.split(',').map(x => x.trim()).filter(Boolean);
+    if (sub.length) b.subscribe = sub.map(x => ({ stream: x, filter: null, backpressure: 'block' }));
+    const pro = $('f-produce').value.split(',').map(x => x.trim()).filter(Boolean);
+    if (pro.length) b.produce = pro.map(x => ({ stream: x, payload: 'snapshot' }));
+    const tim = $('f-timer').value.trim();
+    if (tim) b.timer = tim.split(';').map(x => { const a = x.split(','); return { interval: parseFloat(a[0] || '1'), kind: a[1] || 'tick', end_time: a[2] || 'inf' }; });
+    const kids = $('f-children').value.split(',').map(x => x.trim()).filter(Boolean);
+    if (kids.length) b.children = kids.map(x => ({ id: x }));
+    if (outStream) {
+      b.behavior = Object.assign({ kind: 'rolling_indicator', trigger_kind: 'BarEvent', input_field: 'price', output_kind: 'FactorEvent' }, b.behavior || {}, { indicator: ind, window: win, output_stream: outStream, output_field: outField });
+      if (!(b.produce || []).some(x => x.stream === outStream)) b.produce = (b.produce || []).concat([{ stream: outStream, payload: 'snapshot' }]);
+    }
+    const role = $('f-role').value.trim(); if (role) b.role = role;
+    if (s) s.name = s.name || outStream;
+    bodyEdit.value = JSON.stringify(b, null, 2); streamEdit.value = s ? JSON.stringify(s, null, 2) : '';
+    return { body: b, streams: s && s.name ? [s] : [] };
+  }
+  function payload() {
+    let b = null, s = null;
+    try { b = JSON.parse(bodyEdit.value || '{}'); } catch (e) { print('body JSON 非法: ' + e.message, false); return null; }
+    try { s = streamEdit.value.trim() ? JSON.parse(streamEdit.value) : null; } catch (e) { print('stream JSON 非法: ' + e.message, false); return null; }
+    return { body: b, streams: s && s.name ? [s] : [] };
+  }
+  function renderSide() {
+    if (!state) return;
+    const rows = state.bodies.map(b => `<div class="item" data-id="${b.id}">${b.id}${b.behavior ? '<span class="tag">behavior</span>' : ''}<br><span style="color:#7f8ea8">${b.fn || ''}</span></div>`).join('');
+    side.innerHTML = `<div style="color:${state.pure_config_ready ? '#2ecc71' : '#e74c3c'}">${state.pure_config_ready ? '可执行产物齐全' : '缺少可执行产物'} · ${state.bodies.length} 体 · ${state.artifacts.filter(a => a.executable).length} 个 .py</div>
+      <h4>资源库</h4><div id="res-tabs"><button data-res="bodies">统一体</button><button data-res="streams">流契约</button><button data-res="templates">模板</button></div>
+      <button id="wb-new">+ 新指标统一体（模板）</button><button id="wb-new-blank">+ 空白统一体</button>
+      <div id="res-list">${rows}</div>`;
+    const bindItems = () => side.querySelectorAll('.item').forEach(el => el.onclick = () => {
+      side.querySelectorAll('.item').forEach(x => x.classList.remove('active')); el.classList.add('active');
+      const b = state.bodies.find(x => x.id === el.dataset.id); if (!b) return;
+      const st = (state.streams || []).find(s => ((b.produce || [])[0] || {}).stream === s.name) || null;
+      fillForm(JSON.parse(JSON.stringify(b.raw)), st ? JSON.parse(JSON.stringify(st)) : null); status();
+    });
+    bindItems();
+    side.querySelectorAll('#res-tabs button').forEach(btn => btn.onclick = () => {
+      const list = $('res-list'); const k = btn.dataset.res;
+      if (k === 'streams') list.innerHTML = (state.streams || []).map(s => `<div class="res-row">${s.name}</div>`).join('');
+      else if (k === 'templates') list.innerHTML = Object.keys(state.templates || {}).map(n => `<div class="res-row">${n}</div>`).join('');
+      else { list.innerHTML = rows; bindItems(); }
+    });
+    side.querySelector('#wb-new').onclick = () => { const t = state.templates.rolling_indicator; fillForm(JSON.parse(JSON.stringify(t.body)), JSON.parse(JSON.stringify(t.stream))); print('已载入纯配置模板', true); };
+    side.querySelector('#wb-new-blank').onclick = () => { fillForm({ id: 'blank.op', role: '自定义统一体', fn: 'sdk.user.op', params: { window: 3 }, state: { schema: 'blank.op', version: '1.0.0', fields: ['window', 'last'] }, subscribe: [{ stream: 'market.bars', filter: null, backpressure: 'block' }], produce: [{ stream: 'factor.blank', payload: 'snapshot' }], behavior: { kind: 'rolling_indicator', indicator: 'sma', window: 3, trigger_kind: 'BarEvent', input_field: 'price', output_stream: 'factor.blank', output_kind: 'FactorEvent', output_field: 'v' } }, { name: 'factor.blank' }); print('空白统一体已载入（可任意改拓扑/槽位）', true); };
+    if (!bodyEdit.value && state.templates && state.templates.rolling_indicator) { const t = state.templates.rolling_indicator; fillForm(JSON.parse(JSON.stringify(t.body)), JSON.parse(JSON.stringify(t.stream))); }
+  }
+  async function refresh() {
+    state = await api('/api/workbench/state'); designer = await api('/api/workbench/designer');
+    if (state && state.ok) { renderSide(); status(); if (designer.ok) renderDesigner(); } else print(state, false);
+  }
+  function renderDesigner() {
+    $('next-trigger').textContent = JSON.stringify((designer.next_triggers || []).slice(0, 3));
+    $('edge-list').textContent = JSON.stringify((designer.topology.edges || []).slice(-6));
+    const layers = (designer.layout && designer.layout.layers) || [];
+    $('layer-list').innerHTML = layers.map(l => `<span class="layer-chip">${l.name}<button data-del-layer="${l.name}">✕</button></span>`).join('');
+    $('layer-list').querySelectorAll('button').forEach(b => b.onclick = async () => { await api('/api/workbench/layout', { action: 'delete_layer', name: b.dataset.delLayer }); await refresh(); });
+  }
+  $('wb-refresh').onclick = refresh;
+  $('wb-head-close').onclick = () => { overlay.style.display = 'none'; };
+  $('wb-build').onclick = () => { undoStack.push(bodyEdit.value); redoStack.length = 0; const r = syncFromFields(); if (r) { localStorage.setItem('wb-autosave', bodyEdit.value); print({ ok: true, synced: r.body.id }, true); } };
+  $('wb-undo').onclick = () => { if (!undoStack.length) return; redoStack.push(bodyEdit.value); bodyEdit.value = undoStack.pop(); print('已撤销', true); };
+  $('wb-redo').onclick = () => { if (!redoStack.length) return; undoStack.push(bodyEdit.value); bodyEdit.value = redoStack.pop(); print('已重做', true); };
+  $('wb-refactor').onclick = async () => { const p = payload(); const op = $('f-ref-op').value, reason = $('f-ref-reason').value; const r = await api('/api/workbench/refactor', { id: p.body.id, op, reason }); print(r, r.ok); };
+  $('wb-collab').onclick = async () => { const p = payload(); const text = $('f-collab-text').value; const r = await api('/api/workbench/collab', { action: 'add_comment', payload: { body_id: p.body.id, text } }); print(r, r.ok); };
+  $('wb-validate').onclick = async () => { const p = payload(); if (!p) return; const r = await api('/api/workbench/validate', p); lastValidate = r; print(r, r.ok); status(); };
+  $('wb-test').onclick = async () => { const p = payload(); if (!p) return; const r = await api('/api/workbench/test', p); lastTest = r; print(r, r.ok); status(); };
+  $('wb-save').onclick = async () => { const p = payload(); if (!p) return; const r = await api('/api/workbench/body', p); print(r, r.ok); if (r.ok) { lastArtifact = await api('/api/workbench/artifact', { id: r.id }); await refresh(); } status(); };
+  $('wb-apply').onclick = async () => { const p = payload(); if (!p) return; p.apply = true; const r = await api('/api/workbench/body', p); print(r, r.ok); if (r.ok) { lastArtifact = await api('/api/workbench/artifact', { id: r.id }); await refresh(); } status(); };
+  $('wb-publish').onclick = async () => { const p = payload(); if (!p) return; const r = await api('/api/workbench/publish', { id: p.body.id, reason: 'workbench publish' }); print(r, r.ok); await refresh(); };
+  $('wb-rollback').onclick = async () => { const p = payload(); if (!p) return; const r = await api('/api/workbench/rollback', { id: p.body.id, reason: 'workbench rollback' }); print(r, r.ok); await refresh(); };
+  $('wb-audit').onclick = async () => { const r = await api('/api/workbench/audit'); renderBottom('audit', r); print(r, r.ok); };
+  $('wb-delete').onclick = async () => { const p = payload(); if (!p) return; const r = await api('/api/workbench/definitions', { action: 'deleteDefinition', payload: { id: p.body.id } }); print(r, r.ok); await refresh(); };
+  $('wb-autofix').onclick = async () => { const p = payload(); if (!p) return; const r = await api('/api/workbench/autofix', p); if (r.ok) { bodyEdit.value = JSON.stringify(r.body, null, 2); const want = ((r.body || {}).produce || [])[0] && r.body.produce[0].stream; const st = (r.streams || []).find(x => x.name === want) || (r.streams || [])[0] || {}; streamEdit.value = JSON.stringify(st, null, 2); } lastValidate = r; print({ ok: r.ok, fixed_streams: r.fixed_streams, problems: r.problems, streams_count: (r.streams || []).length }, r.ok); };
+  $('wb-preview').onclick = async () => { const p = payload(); if (!p) return; const r = await api('/api/workbench/artifact', { id: p.body.id }); lastArtifact = r; print(r, r.ok); renderBottom('artifacts', r); status(); };
+  $('edge-add').onclick = async () => { const r = await api('/api/workbench/edge', { from: $('edge-from').value, to: $('edge-to').value, stream: $('edge-stream').value || undefined }); print(r, r.ok); await refresh(); };
+  $('layer-add').onclick = async () => { const r = await api('/api/workbench/layout', { action: 'add_layer', name: $('layer-name').value || '层' }); print(r, r.ok); await refresh(); };
+  $('observe-toggle').onchange = async () => { const on = $('observe-toggle').checked; $('observe-overlay').style.display = on ? 'block' : 'none'; await api('/api/workbench/layout', { observe_overlay: on }); };
+  $('expr-run').onclick = async () => { const r = await api('/api/workbench/expr', { expression: $('expr-input').value }); $('expr-result').textContent = JSON.stringify(r); };
+  $('dsl-export').onclick = async () => { const r = await api('/api/workbench/dsl'); if (r.ok) $('dsl-text').value = r.yaml; };
+  $('dsl-import').onclick = async () => { const r = await api('/api/workbench/dsl', { action: 'import', payload: { yaml: $('dsl-text').value } }); print(r, r.ok); if (r.ok) await refresh(); };
+  $('batch-apply').onclick = async () => { let rows; try { rows = JSON.parse($('batch-text').value); } catch (e) { print('批量 JSON 非法', false); return; } const results = []; for (const row of rows) results.push(await api('/api/workbench/definitions', { action: 'updateDefinition', payload: row })); print({ ok: results.every(x => x.ok), results: results.map(x => ({ id: x.id, ok: x.ok })) }, results.every(x => x.ok)); await refresh(); };
+  $('ai-propose').onclick = async () => { const r = await api('/api/workbench/ai_propose', { prompt: $('ai-prompt').value }); window._aiProposal = r; $('ai-proposal').textContent = r.ok ? r.proposal.body.id : JSON.stringify(r); };
+  $('ai-adopt').onclick = async () => { const r = window._aiProposal || await api('/api/workbench/ai_propose', { prompt: $('ai-prompt').value || 'sma' }); if (!r.ok) return print(r, false); const res = await api('/api/workbench/definitions', { action: 'validateDefinition', payload: r.proposal }); if (!res.ok) return print(res, false); const saved = await api('/api/workbench/definitions', { action: 'createDefinition', payload: { body: r.proposal.body, streams: [r.proposal.stream] } }); print(saved, saved.ok); if (saved.ok) await refresh(); };
+  $('ai-reject').onclick = () => { window._aiProposal = null; $('ai-proposal').textContent = '已拒绝'; print({ ok: true, ai_rejected: true }, true); };
+  const cmdOverlay = $('cmd-overlay'), cmdInput = $('cmd-input'), cmdResults = $('cmd-results');
+  $('cmd-palette-btn').onclick = () => { cmdOverlay.style.display = 'block'; cmdInput.focus(); };
+  $('cmd-close').onclick = () => { cmdOverlay.style.display = 'none'; };
+  cmdInput.oninput = () => { const q = cmdInput.value.toLowerCase(); const items = (state ? state.bodies.concat(state.streams || []) : []).filter(x => JSON.stringify(x).toLowerCase().includes(q)).slice(0, 12); cmdResults.innerHTML = items.map(x => `<div class="cmd-hit" data-id="${x.id || x.name}">${x.id || x.name}</div>`).join(''); cmdResults.querySelectorAll('.cmd-hit').forEach(el => el.onclick = () => { cmdOverlay.style.display = 'none'; const body = state.bodies.find(b => b.id === el.dataset.id); if (body) { fillForm(JSON.parse(JSON.stringify(body.raw)), null); print('已定位 ' + body.id, true); } }); };
+  document.querySelectorAll('#mode-bar button[data-mode]').forEach(btn => btn.onclick = () => { status('模式:' + btn.textContent + ' | 体:' + (state ? state.bodies.length : 0)); });
+  $('btn-collapse-side').onclick = () => { side.style.display = side.style.display === 'none' ? 'block' : 'none'; };
+  $('btn-collapse-bottom').onclick = () => { $('bottom-panel').style.display = $('bottom-panel').style.display === 'none' ? 'block' : 'none'; };
+  function renderBottom(tab, data) {
+    const el = $('bottom-content');
+    if (tab === 'issues') el.textContent = JSON.stringify(lastValidate ? lastValidate.problems : []);
+    else if (tab === 'tests') el.textContent = JSON.stringify(lastTest || {});
+    else if (tab === 'artifacts') el.textContent = data ? JSON.stringify({ head: data.head, hash: data.hash, readonly: data.readonly }) : JSON.stringify((state ? state.artifacts : []).slice(0, 5));
+    else if (tab === 'timers') el.textContent = JSON.stringify(designer ? designer.next_triggers : []);
+    else if (tab === 'audit') el.textContent = JSON.stringify((data && data.timeline || []).slice(-5));
+    else el.textContent = '面板:' + tab + ' | ' + JSON.stringify(data || { bodies: state ? state.bodies.length : 0 });
+  }
+  document.querySelectorAll('#bottom-panel button[data-tab]').forEach(btn => btn.onclick = async () => {
+    const tab = btn.dataset.tab; let data = null;
+    if (tab === 'audit') data = await api('/api/workbench/audit');
+    else if (tab === 'collab') data = await api('/api/workbench/collab');
+    else if (tab === 'diff') data = await api('/api/workbench/audit');
+    else if (tab === 'snapshot') data = await api('/api/workbench/layout');
+    else if (tab === 'artifacts' && lastArtifact) data = lastArtifact;
+    renderBottom(tab, data);
+  });
+  const saved = localStorage.getItem('wb-autosave'); if (saved && !bodyEdit.value) bodyEdit.value = saved;
+  window.openWorkbench = async function () { overlay.style.display = 'flex'; await refresh(); };
+})();

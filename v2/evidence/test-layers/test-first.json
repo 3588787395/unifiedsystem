@@ -1,0 +1,220 @@
+{
+  "rule": "先测后开发：每个需求/缺陷先落地测试文件并记录 sha256 + mtime_ns，再修改实现；提交前用本清单复核测试 mtime <= 实现 mtime。",
+  "entries": [
+    {
+      "test": "test_anomaly_rules.py",
+      "sha256": "7c84aebd64b5fb82eb4447125284c298acf9242a886ed33052b41692f612bcbd",
+      "mtime_ns": 1797599962662324000
+    },
+    {
+      "test": "test_audit_concurrency_persistence.py",
+      "sha256": "32690896b884eaf553dc01f9c0c6e63db816e5137fbd28623c57bc6d79d909c7",
+      "mtime_ns": 1797641261491920000
+    },
+    {
+      "test": "test_backpressure_s9.py",
+      "sha256": "cac1f6d05649ffb8333e0263dd44795c953f9894bfeebfc354337fb6c9bbd2c2",
+      "mtime_ns": 1797604360359101000
+    },
+    {
+      "test": "test_body_form.py",
+      "sha256": "3032eee74cb58442cf05d1ab2d3ed95d9e2ba12c364ef38c9d980a35fc3da476",
+      "mtime_ns": 1797599962665937000
+    },
+    {
+      "test": "test_boundary_visual_sync.py",
+      "sha256": "7d71254d0d2200614110f5157df1895477d38eec3f2fde5e0c4da5af010bc03c",
+      "mtime_ns": 1797637244626647000
+    },
+    {
+      "test": "test_compile_elimination.py",
+      "sha256": "3ffa46b037902cc166a083d12ae7aa5084d168b815654d98a42d5d30e44d1ca3",
+      "mtime_ns": 1797601526592366000
+    },
+    {
+      "test": "test_constraint_table_count.py",
+      "sha256": "540975108fa118d0a77315eef89413783a2c3fe08c60ae488ebed32223ffa53c",
+      "mtime_ns": 1797628380583195000
+    },
+    {
+      "test": "test_dashboard_view.py",
+      "sha256": "2700689432f57dd7ebbe59ab5e9b9ac60e4889d35a9283ba86f38f7599f1393f",
+      "mtime_ns": 1797604496695451000
+    },
+    {
+      "test": "test_designer_api.py",
+      "sha256": "84015dd107063ac91fa00048a6681d5bb4b29d566abf07493826a203117e187a",
+      "mtime_ns": 1797629285218099000
+    },
+    {
+      "test": "test_determinism_strong_assertions.py",
+      "sha256": "ae48a5951f04ad5ebdbed726563e7656662d8ef905ccb4322f772093aaf71223",
+      "mtime_ns": 1797641370914397000
+    },
+    {
+      "test": "test_engine.py",
+      "sha256": "859de97fd242fc3fcd2a60cfeba9191e4ed1c065013752cae5a2d52b8e3fcd1e",
+      "mtime_ns": 1797599962677743000
+    },
+    {
+      "test": "test_env_rules.py",
+      "sha256": "b3c46260d6c6eee765042fb882b10c01275420ee1a7619385a4e85708be56a77",
+      "mtime_ns": 1797599962681043000
+    },
+    {
+      "test": "test_evolution_lifecycle.py",
+      "sha256": "b59d4cde1bb1956530477bf98e95755ddd0ac78c27afc2f09d8ef6cbd52aab33",
+      "mtime_ns": 1797628992539462000
+    },
+    {
+      "test": "test_formation_block.py",
+      "sha256": "4d143429eebf29bb117be818502474fbb3c888914389ba71b2ee15bd3e2460ab",
+      "mtime_ns": 1797599962684389000
+    },
+    {
+      "test": "test_gate_operator_layer.py",
+      "sha256": "3ef4e6cd5bbd3cdd2adb5b3b756946d8ef22dd26a97b9b18a000ce1180b4b041",
+      "mtime_ns": 1797599962688190000
+    },
+    {
+      "test": "test_gate_switch_viz.py",
+      "sha256": "ef95f24f49d306d5e9c7a58f5fa23e9748f562a7b2ffc2e80f4d515d24afb067",
+      "mtime_ns": 1797599962691646000
+    },
+    {
+      "test": "test_governance.py",
+      "sha256": "d5a174836c736c4de5f2697304f8948f6745f06ebb6f44b67c36bdf5a3d4299a",
+      "mtime_ns": 1797599962695023000
+    },
+    {
+      "test": "test_h_wb_backend_depth.py",
+      "sha256": "ba39551fa757b0923b9f83acb4df8c75456a37526ce4c758318a1ecba71ca871",
+      "mtime_ns": 1797641283660243000
+    },
+    {
+      "test": "test_k5_soft_warning.py",
+      "sha256": "8f17f7c85266372d3f36c48a049ed03feec7bde2d11d26b70f43f0b6b1a5918e",
+      "mtime_ns": 1797628407271057000
+    },
+    {
+      "test": "test_layers_report.py",
+      "sha256": "e3ddacb6384dade853240b5b63a13f6de6becd326ef56723b684cc18d7154bde",
+      "mtime_ns": 1797628421813771000
+    },
+    {
+      "test": "test_lock_outside_files.py",
+      "sha256": "d5c007094b6765dd5b0fab82f99c72323131c055ffe63f6a378b739d81ca0d86",
+      "mtime_ns": 1797601359381531000
+    },
+    {
+      "test": "test_lock_rework.py",
+      "sha256": "30c73488ef9aebd98261522835fcd4f122aebfb1a0bbd783232230087a9d8c25",
+      "mtime_ns": 1797599962698797000
+    },
+    {
+      "test": "test_lock_trust_root.py",
+      "sha256": "526acf5959c50da368bfa9605c07447e1b4180ff92b34f7e845c1b03de8a87b5",
+      "mtime_ns": 1797628374571129000
+    },
+    {
+      "test": "test_materializer.py",
+      "sha256": "deee7c85550d09299ed0f3fe260213fbc413004176ec9f52e5b321938b486a99",
+      "mtime_ns": 1797599962702374000
+    },
+    {
+      "test": "test_meta_generation.py",
+      "sha256": "304c58b4c2514475d336b4d57388b04b750c78731c76530830f468e94e30e700",
+      "mtime_ns": 1797605112659478000
+    },
+    {
+      "test": "test_module_switch.py",
+      "sha256": "59e33963d3359cb1e06bfee0aad055959b61eda2dbf8331b4fac50750838e69c",
+      "mtime_ns": 1797599962706162000
+    },
+    {
+      "test": "test_pipeline_e2e.py",
+      "sha256": "bad041b88f241265b7901e90a17639bfd54a1a8bb64254223018054ca530abd0",
+      "mtime_ns": 1797599962709790000
+    },
+    {
+      "test": "test_protocol_visual.py",
+      "sha256": "9f9d3e06b7f143f139019ec3b669e67f8d5223aa115d8fb473061c669595bef9",
+      "mtime_ns": 1797609923268676000
+    },
+    {
+      "test": "test_pure_config_workbench.py",
+      "sha256": "bf7d665eb6054558190034380172616c26c4f297a06be3be824c3433aac6c3cd",
+      "mtime_ns": 1797618500966565000
+    },
+    {
+      "test": "test_r9_ui_backend.py",
+      "sha256": "771716df6997dc4dbb3708eb3ab8cc8bf81ea317fb938ee837c5a74fe46b02c2",
+      "mtime_ns": 1797630894793556000
+    },
+    {
+      "test": "test_resource_protocol.py",
+      "sha256": "8a631cac0f63793f9e8986726923c1adb84268da795afad1f3336d3b47ba30eb",
+      "mtime_ns": 1797628403106153000
+    },
+    {
+      "test": "test_signal_pool.py",
+      "sha256": "5bc1a72ca3c431f55f3b853fb5db0e2873ca9da334343ad7079c325e224e693e",
+      "mtime_ns": 1797601359385699000
+    },
+    {
+      "test": "test_st2_six_names.py",
+      "sha256": "64841106989fb46ad673d82bd6d95239f2bf6fdeb79b05101d9e8d433e5c448a",
+      "mtime_ns": 1797601538768885000
+    },
+    {
+      "test": "test_stage1_vertical.py",
+      "sha256": "c514786813d97def743e30e44bdffe9da5ca7fbb60b03ee8ef2ab7c927fd90a3",
+      "mtime_ns": 1797601526587425000
+    },
+    {
+      "test": "test_stage2_delay_feedback.py",
+      "sha256": "bf0332d4d0b14d34d484091880ceb84ce3e292ec99c0565f055397c619f5107a",
+      "mtime_ns": 1797628665492774000
+    },
+    {
+      "test": "test_stage2_delete.py",
+      "sha256": "77a7fbbaaba9ffa3ccd655bda26023bf8ee222ddeda595613bd3c76c08c855b7",
+      "mtime_ns": 1797601526581586000
+    },
+    {
+      "test": "test_stage2_fullspace.py",
+      "sha256": "7b4cc0cb227f9ca48039cd5e53260607432c30b95886274645ded3b0ac6879f5",
+      "mtime_ns": 1797601359405581000
+    },
+    {
+      "test": "test_stage3_live_and_stage4_independent.py",
+      "sha256": "24c433a20cabfdd40d8ed308defd3c639a47253836da82bb02e6fbf3735f6d19",
+      "mtime_ns": 1797644468426855000
+    },
+    {
+      "test": "test_stage3_stage4_growth.py",
+      "sha256": "dced4ec7544c645e5a9200ed0335e70cdc423542c9a798e25adce7432d09a0e4",
+      "mtime_ns": 1797630894776002000
+    },
+    {
+      "test": "test_t28_bytes.py",
+      "sha256": "c7a0e27672bc0d16ef37771d492cc7ff7b06191d362789d77e9110c9fe49bf63",
+      "mtime_ns": 1797605112748870000
+    },
+    {
+      "test": "test_terminal_contract.py",
+      "sha256": "c0dc493605126956b8fb77a0c3195ab43430894fa600438b58aeee15d2972244",
+      "mtime_ns": 1797599962731564000
+    },
+    {
+      "test": "test_ui_visualization.py",
+      "sha256": "e271f3c00ca68be5dea3ca32a1b06399869a4ea5d9a993aad1f1b9560d199520",
+      "mtime_ns": 1797599962734984000
+    },
+    {
+      "test": "test_unittest_protocol_bridge.py",
+      "sha256": "8eb2f8b1856bf14e82af741fd4bae0994a6bcd8adc0ab7614b4a6c5c6ad00abe",
+      "mtime_ns": 1797643019152459000
+    }
+  ]
+}

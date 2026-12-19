@@ -1,0 +1,38 @@
+# command   : python -X utf8 v2/evidence/revpack-20261216/probes/p7_s9_counter.py
+# cwd       : F:\Downloads\allsystem\unifiedsystem
+# start     : 2026-12-16T22:29:35+08:00
+# end       : 2026-12-16T22:29:36+08:00
+# exit_code : 0
+# ---- stdout ----
+== (1) Bus.subscribe interface ==
+Bus.subscribe params = ['self', 'body_id', 'stream_name']
+2-arg subscribe ok; subscribers = ['bodyA']
+3-arg subscribe raises TypeError: Bus.subscribe() takes 3 positional arguments but 4 were given
+
+== (2) block policy: silent dis-card ==
+pushed=3 signals=['ok', 'block', 'block']
+stream.sent=3 stream.dropped=0 buffer=1 backpressure_hits=2
+bus.stats() = {'s': {'sent': 3, 'dropped': 0, 'backpressure': 2, 'queued': 1}}
+bus.backpressure = {'s': 2}
+inteke = buffered+dropped = 1 (pushed=3) -> silent loss = 2
+
+== (2b) drop policy for comparison ==
+signals=['ok', 'drop', 'drop'] sent=3 dropped=2 buffer=1
+
+== (3) Engine.deliver: counters['out'] increments even when publish is blocked ==
+engine.counters['prod'] = {'in': 3, 'out': 3}
+out stream: sent=3 dropped=0 buffered=1 backpressure_hits=2
+engine.deliveries count = 3; trace backpressure entries = [{'seq': 2, 'kind': 'backpressure', 'stream': 'out', 'signal': 'block'}, {'seq': 3, 'kind': 'backpressure', 'stream': 'out', 'signal': 'block'}]
+-> counters['out'] counts publish attempts (3), not successes (1); publish() return value unused by deliver.
+
+== (4) Engine source hook check (text grep) ==
+engine.py contains 'snapshot_state': False
+engine.py contains 'restore_state': False
+engine.py contains 'bus.snapshot': False
+engine.py contains 'bus.restore': False
+bus.py docstring '流的业务缓冲不属于快照' present: True
+bus.restore_state empty (return None) present: True
+
+== (5) production config reachability (8 steps x 4 rounds) ==
+streams=18 streams that ever hit backpressure=0 total_backpressure=0 dropped_total=0
+min capacity=16; elapse=0.39s

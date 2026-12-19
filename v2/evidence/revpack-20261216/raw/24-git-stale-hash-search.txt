@@ -1,0 +1,31 @@
+# command   : python -X utf8 v2/evidence/revpack-20261216/probes/p13_git_stale_hashes.py
+# cwd       : F:\Downloads\allsystem\unifiedsystem
+# start     : 2026-12-17T00:45:53+08:00
+# end       : 2026-12-17T00:47:12+08:00
+# exit_code : 0
+# ---- stdout ----
+commits_in_history = 86
+objects_listed = 4002
+catfile_exit = 0 bytes = 100703147
+blobs_hashed = 3352 missing = 0 odd_headers = 0
+
+[NOT-IN-HISTORY] B_after canvas.py (stale)
+        sha256 = 66ac0659206301cf7c1653e6f391379ac2f2dd3d8e291004ffb926a77b86a6d8
+[NOT-IN-HISTORY] B_after meta_body.py (stale)
+        sha256 = 72c7cb3e4e28127710931810622207dfe9ec2376c61644ec26d27e047dbefa9e
+[NOT-IN-HISTORY] B_after index.html (stale)
+        sha256 = 3199146d7e0151fc17de1246ffde40c61b9880089b587b9b4c7de73d83b960f5
+[NOT-IN-HISTORY] B_after terminal.js (stale)
+        sha256 = 5cfd5af1a948e0482b2ef194504630cba12722e72f75790668b5ab04d3b79c6c
+[NOT-IN-HISTORY] B_after term.display body.yaml (stale)
+        sha256 = 2c4419b142962b063af6b473ca67b48bc509e1c92e28169cff29ac13b657d8af
+[NOT-IN-HISTORY-PREFIX] B_before engine/timer.py (decl, 12-hex) prefix=7a597ec8b6c1
+
+== summary ==
+B_after canvas.py (stale)                    NOT-IN-HISTORY
+B_after meta_body.py (stale)                 NOT-IN-HISTORY
+B_after index.html (stale)                   NOT-IN-HISTORY
+B_after terminal.js (stale)                  NOT-IN-HISTORY
+B_after term.display body.yaml (stale)       NOT-IN-HISTORY
+B_before engine/timer.py (decl, 12-hex)      NOT-IN-HISTORY
+P13-DONE

@@ -1,0 +1,45 @@
+{
+ "reviewed_at": "2026-12-20",
+ "reviewer": "fixed-reviewer-agent (AI, 非人类审批人)",
+ "stage2_recovery": "no",
+ "stage3_start": "no",
+ "stage4_acceptance": "no",
+ "final_acceptance": "no",
+ "verdict": "不合格 / 未完成：阶段2 不满足正式恢复条件；阶段3 禁止作为已完成阶段启动；阶段4 未达成；最终验收未达成。",
+ "sealed": false,
+ "blocking_items": [
+  "P0-1 治理锁未闭环：lock status exit1 / 12 MISMATCH；审批 pending、approvers=[]；seal 未执行（NC-08/REQ-04）",
+  "P0-2 definitions/business.default 在 verify_artifacts --all 下 exit 1：position.margin.alert 流契约缺失、sys.metrics 悬空流；CI 产物哈希门禁报红",
+  "P0-3 阶段3 100 模板仅编译/计划层，活运行业务 0/100；CI R1–R7 未托管跑绿；committed CI unittest discover 实际 0 用例",
+  "P0-4 阶段4 B3 等价为同配置复读稳定性，非独立再生行为等价；回滚未对真实产物树演练；自举环未端到端（REQ-12/NC-06）"
+ ],
+ "open_items": [
+  "NC-01/02 H/WB 后端深度与设计文档语义映射待补",
+  "NC-05 审计链持久化/并发待补",
+  "NC-07 先测后开发未纳入 CI 强制；测试协议口径待统一",
+  "REQ-06 S9 背压/回放字节强断言待补强",
+  "REQ-10 审计历史持久化待补",
+  "LIMIT-01 任务书全文不在工作树，判定以工作树 spec/审核规范/历史裁决口径为准"
+ ],
+ "measured": {
+  "pytest": "528 passed (exit 0, raw/pytest-full.log)",
+  "loc": "engine 332 / meta 637≤660 / seed 157 / formation 286 / body_form 104 / stub 27",
+  "probe_r8": "exit 0, pure_config_ready=true, blockers=[]",
+  "g4_runtime": "12/12 business bodies loaded from v2gen_ generated module; legacy_runtime=[]",
+  "cli_check": "ok=true, rules=[], problems=[]",
+  "cli_verify": "mismatches=[]",
+  "lock_status": "exit 1, LOCK_MISMATCH 12",
+  "engine_diff": "git status/diff v2/engine 为空",
+  "layers": "L1 6 / L2 3 / L3 6 / L4 23 / L5 3, unclassified=[]",
+  "stage3_templates": "100/100 compiled, 100 distinct code sha256",
+  "stage4_bootstrap": "B1 14 bodies, B3 unique digests=1, engine_participates=false",
+  "walkthrough": "H 25/25, WB 14/14, VIZ 4/4, console/page error=[]"
+ },
+ "boundary_hashes": {
+  "seal.lock.json": "6c42de22903decd865757e51bd5399b1967b1f6865d4c57d7d0962cd5ac22890",
+  "PENDING-APPROVALS.json": "3acc7e6bca297b3ad6f6848d345a70ab9323d6c52f1184398c6995c3550deaf5",
+  "VERDICT-52": "7dde7ba806a38e583ab1f9d34e6effbbf4949b41311d1c9e79fabd02197c43fe",
+  "r7_probe-result": "09694496c331dea52cca460eedfb1d503c1f911d10157a5c61d19ad7a7472a7d",
+  "r6_requirements": "eef6b7b913acc6e0fbde037433f290d9868949be926b05daef24fea75da009a6"
+ }
+}

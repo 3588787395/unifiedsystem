@@ -1,0 +1,147 @@
+# 统一体系统 · 池角色复合（ST2 2.3 signal_pool）
+# 覆盖：内聚子体（S6）、生命周期（S7）、PoolCommand/PoolEvent（S7）、折叠展开（S10）
+# 场景：SC3 池生命周期 候选→入池→停留→到期→离开
+#
+# 形态号 F31（复合全能力）：state16 + subscribe8 + produce4 + timer2 + children1 = 31
+id: signal_pool
+role: 池
+version: 1.0.0
+category: pool
+fn: sdk.pool.signal
+effects: [StateUpdate, EventProduce]
+# ---- 模块开关（M1–M11，v4.0 §2.1/§3.1）：11 键默认全开，关即编译期消除 ----
+modules:
+  subscribe: true
+  produce: true
+  timer: true
+  children: true
+  snapshot: true
+  observe: true
+  view: true
+  ui: true
+  persist: true
+  control: true
+params:
+  # SC3 的两个参数：池容量（条）与停留时长（拍）。停留满 capacity 之外的候选留在候选区。
+  capacity: 4
+  stay: 3
+
+state:
+  schema: pool.signals
+  version: 1.0.0
+  # tick 为整数拍；items 在池条目；candidates 候选区；stage_ct 五阶段计数
+  fields: [tick, items, candidates, stage_ct]
+
+subscribe:
+  # 候选来源：行情到达只登记候选，入池仍在时钟上（激活 ≠ 计算）
+  - stream: market.bars
+    filter: null
+    backpressure: block
+  # 定时边界：引擎只对本统一体投递 TimerEvent；别人的 TimerEvent 只登记 skipped
+  - stream: engine.to_bus
+    filter: {kind: TimerEvent}
+    backpressure: block
+  # PoolCommand 入口：命令到达父体，父体把它交给**内聚**延迟内核排队（不立刻改池）。
+  # 折叠版里命令不经过引擎二次投递 —— 父体收到即入队，下一个 expire_scan 边界放行。
+  # （解开版里这一跳由顶层 pool.command.feed 承担，见 v2/config-unfolded/）
+  - stream: pool.signals.commands
+    filter: {kind: PoolCommand}
+    backpressure: block
+
+produce:
+  # 命令入口：命令经内聚延迟子体排队，在下一个定时边界生效（反馈环显式延迟，K4）
+  - stream: pool.signals.commands
+    payload: command
+  # 池事件：候选/入池/到期/离开/抬升
+  - stream: pool.signals
+    payload: command
+  # 展开态观测端：每次池变化后的全池快照（S10 折叠↔展开比对基准）
+  - stream: pool.signals.drain
+    payload: snapshot
+
+# 唯一节律来源：本统一体只消费 TimerEvent，从不返回 next_trigger（S13 唯一定时器）
+timer:
+  - kind: expire_scan
+    interval: 1
+    end_time: inf
+
+# 内聚子体（S6）：由本统一体的 fn 直接读写它们的 state —— 不注册进引擎、
+# 引擎不给它们投递、不替它们排定时。子体 state schema 必须与父体不同（R8）；
+# 深度 2，最多 8 个（R10/R11）；槽位不重叠（R16）。
+children:
+  # 命令入口：接受 PoolCommand，排进延迟队列，在自己的定时边界上放行
+  - id: pool.command.feed
+    role: 命令入口
+    version: 1.0.0
+    category: pool
+    fn: sdk.pool.timed_delay
+    effects: [StateUpdate, EventProduce]
+    params:
+      settle: 1
+    state:
+      schema: pool.command.feed
+      version: 1.0.0
+      fields: [queued, accepted, released]
+    subscribe:
+      - stream: pool.signals.commands
+        filter: {kind: PoolCommand}
+        backpressure: block
+      - stream: engine.to_bus
+        filter: {kind: TimerEvent}
+        backpressure: block
+    produce:
+      - stream: pool.signals
+        payload: command
+    timer: []
+    children: []
+    pos: { x: 0, y: 0, slot: 0 }
+    ui:
+      title: title
+      role: role
+      fn: fn
+      state: { field: state }
+      in_port: { field: subscribe }
+      out_port: { field: produce }
+
+  # 汇：池事件的观测端（把池事件收成计数，供展开态与内聚态比对）
+  - id: pool.drain
+    role: 汇
+    version: 1.0.0
+    category: pool
+    fn: sdk.pool.drain
+    effects: [StateUpdate]
+    params:
+      capacity: 4
+    state:
+      schema: pool.drain
+      version: 1.0.0
+      fields: [snapshots]
+    subscribe:
+      - stream: pool.signals
+        filter: {kind: PoolEvent}
+        backpressure: block
+    produce: []
+    timer: []
+    children: []
+    pos: { x: 0, y: 0, slot: 1 }
+    ui:
+      title: title
+      role: role
+      fn: fn
+      state: { field: state }
+      in_port: { field: subscribe }
+
+pos: { x: 160, y: 380, slot: 3 }
+
+ui:
+  title: title
+  role: role
+  fn: fn
+  state: { field: state }
+  in_port: { field: subscribe }
+  out_port: { field: produce }
+  timer: { field: timer }
+  children: { field: children }
+
+behavior:
+  kind: signal_pool

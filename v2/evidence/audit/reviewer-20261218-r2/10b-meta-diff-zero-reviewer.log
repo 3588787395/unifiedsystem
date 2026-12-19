@@ -1,0 +1,28 @@
+=== reviewer measurement log ===
+cwd: /home/user/Doubao/chats/38461119290187010/unifiedsystem
+timestamp: 2026-12-18T22:59:41+08:00
+command: python3 -c 
+import hashlib,tempfile,sys
+from pathlib import Path
+ROOT=Path('.').resolve(); sys.path.insert(0,str(ROOT))
+from v2 import pipeline
+from v2.meta.assemble import assemble
+from v2.meta.config_loader import load_config
+from v2.runtime.spawn import spawn
+META=ROOT/'v2/meta'
+def h(): return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(META.glob('*.py'))}
+b=h()
+cfg=load_config(ROOT/'v2/config'); rt=spawn(clock=lambda:0.0)
+defs={x['id']:assemble(x,rt['meta'].resolver) for x in cfg['bodies']}
+with tempfile.TemporaryDirectory() as td:
+    g=pipeline.generate(cfg,defs,Path(td),meta=rt['meta'])
+a=h()
+diff=[k for k in sorted(set(b)|set(a)) if b.get(k)!=a.get(k)]
+print('meta_files=',len(b),'generated=',len(g),'diff=',diff)
+print('META_DIFF_0_REVIEWER' if not diff else 'META_DIFF_NONZERO_REVIEWER')
+
+--- raw output begin ---
+meta_files= 7 generated= 14 diff= []
+META_DIFF_0_REVIEWER
+--- raw output end ---
+exit_code: 0

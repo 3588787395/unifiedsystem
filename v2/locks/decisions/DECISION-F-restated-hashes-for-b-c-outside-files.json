@@ -1,0 +1,53 @@
+{
+  "id": "F-restated-hashes-for-b-c-outside-files",
+  "title": "B/C 单未声明哈希或已被后续变更叠加的文件的当前哈希重述（不改变 B/C 授权范围，不伪造审批）",
+  "author": "lead",
+  "status": "pending",
+  "created": "2026-12-18",
+  "changed_files": [
+    "v2/cli.py",
+    "v2/config/bodies/delay_feedback/body.yaml",
+    "v2/config/bodies/delta.gen/body.yaml",
+    "v2/config/bodies/exec.order/body.yaml",
+    "v2/config/bodies/factor.perf/body.yaml",
+    "v2/config/bodies/materializer.record/body.yaml",
+    "v2/config/bodies/materializer/body.yaml",
+    "v2/config/bodies/meta.self/body.yaml",
+    "v2/config/bodies/signal_pool/body.yaml",
+    "v2/config/bodies/sink.factor/body.yaml",
+    "v2/config/bodies/src.signal/body.yaml",
+    "v2/config/bodies/term.display/body.yaml",
+    "v2/evidence/stage2/GATE-STATUS.md",
+    "v2/tests/test_compile_elimination.py",
+    "v2/tests/test_module_switch.py"
+  ],
+  "sha256_before": {},
+  "sha256_after": {
+    "v2/cli.py": "45f651b51b1a9ec48e7754be60eab7b4773aaf8b80ab9a93ee8ce0d9f6aedf28",
+    "v2/config/bodies/delay_feedback/body.yaml": "b3592c523a2856798160f361b9d626e3b46a983a50d8a3116a8054ab6b6d0228",
+    "v2/config/bodies/delta.gen/body.yaml": "75e694d1dc95f7dd61804835cb58070a714c5a70783b78c759d59d30ec3bcc3f",
+    "v2/config/bodies/exec.order/body.yaml": "159c54e490078b0b1d3845db5b705ea864b2646b426fead5a1b00a2daeeb7fbf",
+    "v2/config/bodies/factor.perf/body.yaml": "52412e523438c48ab258d83e9ca871368da53ff433e623a7b4fbbdac541f73c6",
+    "v2/config/bodies/materializer.record/body.yaml": "da70d4f806b8c9d541b1ecd4b1f2820ea40b5c2f245d2e3795abba2fa5758b71",
+    "v2/config/bodies/materializer/body.yaml": "86ae0bdb7d046aa67351534529dc428cc81e08b768abd5c716f892c5d87a811c",
+    "v2/config/bodies/meta.self/body.yaml": "e70fb13b59a54d08372078f0c9412e34a88f0449d0fd9c28b42bb0e0547a3628",
+    "v2/config/bodies/signal_pool/body.yaml": "1fd697b5785b9ba1008684d659e6fc17ac7aae2b371ff0688dc4ff381fd577e5",
+    "v2/config/bodies/sink.factor/body.yaml": "f32d2904bf302c847bc8f46cd8d51109d4a6af83136fe7ba99b68173bc8519e5",
+    "v2/config/bodies/src.signal/body.yaml": "37fe747cd74ba4fb01dbd0897b38fbb7a2cac5f3e3879b788d6c37534d3b92b2",
+    "v2/config/bodies/term.display/body.yaml": "8da88a02da44d69bacb9ec446b0582a4a4b8dc8da0acf8662cf8c96146ea01ba",
+    "v2/evidence/stage2/GATE-STATUS.md": "c09a6a4add62164d0b203c551628c3aed99b20832f133e085800d1183d5bc63a",
+    "v2/tests/test_compile_elimination.py": "3ffa46b037902cc166a083d12ae7aa5084d168b815654d98a42d5d30e44d1ca3",
+    "v2/tests/test_module_switch.py": "59e33963d3359cb1e06bfee0aad055959b61eda2dbf8331b4fac50750838e69c"
+  },
+  "why": {
+    "B_stale": "B 的 sha256_after 是 B 单独完成时快照；之后 C（meta/canvas、meta_body、terminal 静态）与 U15（cli.py 算子层闸门）、D（S9 runtime/spawn）叠加，7 个文件当前哈希已变。",
+    "C_missing_decl": "C 的 changed_files 含 glob 与带说明路径（14 份 body.yaml）及 4 个七组外文件，但 sha256_after 只声明了 6 个冻结文件 + tests/test_gate_switch_viz.py；规范化后 18 个文件无声明哈希，按修复后的 lock.py 会逐条报「未声明有效目标哈希」。",
+    "how_to_use": "人类批准 C/D/E/F（以及 A）后，lock.py 按多单并集覆盖重封；F 仅重述当前磁盘哈希供核对，不代表 lead 自批，也不改变 B/C 的技术内容。"
+  },
+  "document_basis": [
+    "v2/spec.md §10.1 R1–R15",
+    "v2/evidence/stage2/lead-20261218/16-decisions-audit.log"
+  ],
+  "approvers": [],
+  "approval_note": "≥2 名非作者人类审批人；approvers 留空。"
+}

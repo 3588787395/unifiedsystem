@@ -1,0 +1,27 @@
+=== reviewer measurement log ===
+cwd: /home/user/Doubao/chats/38461119290187010/unifiedsystem
+timestamp: 2026-12-18T23:32:01+08:00
+command: python3 v2/evidence/stage2/lead-20261218-r2/check_meta_generation.py
+--- raw output begin ---
+pipeline_has_generator_literal = False
+pipeline_has_HEADER_CONST = False
+meta_body_has_render_artifact = True
+meta_body_generator_from_self = True
+OK  dashboard_view: hash=527780a37dc9ebef keys=['artifact', 'children', 'definition', 'flat', 'hash', 'id', 'source', 'version']
+OK  delay_feedback: hash=e7aea5325b8f5dcb keys=['artifact', 'children', 'definition', 'flat', 'hash', 'id', 'source', 'version']
+OK  delta.gen: hash=e70761834a147c06 keys=['artifact', 'children', 'definition', 'flat', 'hash', 'id', 'source', 'version']
+OK  exec.order: hash=190fa2cabf2164a3 keys=['artifact', 'children', 'definition', 'flat', 'hash', 'id', 'source', 'version']
+OK  factor.perf: hash=e3b6bca69e22104b keys=['artifact', 'children', 'definition', 'flat', 'hash', 'id', 'source', 'version']
+OK  factor_calc: hash=043a9e11874ecb05 keys=['artifact', 'children', 'definition', 'flat', 'hash', 'id', 'source', 'version']
+OK  materializer: hash=fddb22da5d2c9a35 keys=['artifact', 'children', 'definition', 'flat', 'hash', 'id', 'source', 'version']
+OK  materializer.record: hash=d3bbbcdf894dee1e keys=['artifact', 'children', 'definition', 'flat', 'hash', 'id', 'source', 'version']
+OK  meta.self: hash=afe60498ec3eae0e keys=['artifact', 'children', 'definition', 'flat', 'hash', 'id', 'source', 'version']
+OK  signal_pool: hash=071f2c206cf4230a keys=['artifact', 'children', 'definition', 'flat', 'hash', 'id', 'source', 'version']
+OK  sink.factor: hash=07220fd7f6c71580 keys=['artifact', 'children', 'definition', 'flat', 'hash', 'id', 'source', 'version']
+OK  src.signal: hash=1b7448c528719fc8 keys=['artifact', 'children', 'definition', 'flat', 'hash', 'id', 'source', 'version']
+OK  term.display: hash=51fde51f9a5b5bf2 keys=['artifact', 'children', 'definition', 'flat', 'hash', 'id', 'source', 'version']
+OK  tick_source: hash=fc753a0969013461 keys=['artifact', 'children', 'definition', 'flat', 'hash', 'id', 'source', 'version']
+meta_generated_artifact_bytes 14/14
+META_SELF_GENERATES_ARTIFACTS
+--- raw output end ---
+exit_code: 0

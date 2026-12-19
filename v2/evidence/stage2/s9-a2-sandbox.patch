@@ -1,0 +1,866 @@
+diff --git a/v2/engine/bus.py b/v2/engine/bus.py
+index a7a1dc3..80286d6 100644
+--- a/v2/engine/bus.py
++++ b/v2/engine/bus.py
+@@ -1,6 +1,32 @@
+ """引擎 · 流与事件总线（事件投递 + 背压传导）。
+ 
+ 订阅表是数据；引擎不按类型分派；背压只传信号不做判断（v11.0 §3.1/§3.3）。
++
++背压语义（E7 / F-STR-02/03/06，S9-A2 修订）：
++    策略只从**流契约**取（E7 L139「按流契约声明」、L625「背压是流实现的事」）；
++    订阅项上的 `backpressure` 只能复述契约，冲突即拒绝（`Bus.subscribe` 校验）。
++
++    push() 的三种结果，每一种都**有账**，没有"静默丢弃"：
++      ok    ：进入有界队列 buffer，sent +1
++      block ：队列满且契约为 block —— 事件**不丢**，按 FIFO 暂存 pending_block，
++              blocked +1、backpressure_hits +1；sent **不自增**（未投递）
++      drop  ：队列满且契约为 drop —— 事件被拒绝投递，dropped +1、
++              backpressure_hits +1；sent **不自增**
++
++    **记账恒等式（任意时刻、含 drain 前后都成立）**：
++        sent + pending + dropped == pushed
++      pushed  ：收到的 push 总数（每个事件恰好记一次账）
++      sent    ：**进入过** buffer 的事件数（含从 pending 提升上来的）—— 单调流计数
++      pending ：当前仍在 pending_block 里的事件数
++      dropped ：被拒绝投递的事件数（drop 策略 + block 溢出）
++    提升（pending → buffer）只是 sent+1 / pending-1 的内部转移，不破坏上式。
++    另有 blocked（block 信号次数，= 入 pending 的次数）与 promoted（提升次数）作为
++    过程计数，二者不参与恒等式。
++
++    **有界性（I14）**：buffer ≤ capacity，pending_block ≤ pending_capacity
++    （= capacity），故单条流在途事件 ≤ 2·capacity，内存 O(capacity) 有界。
++    注意 I14 原文 |Q_s| ≤ cap_s 的 𝒬 是「事件队列（总线缓冲）」，即 buffer；
++    pending_block 是否应计入 cap_s 属**口径问题**，已列入人工裁决项。
+ """
+ from __future__ import annotations
+ 
+@@ -11,7 +37,23 @@ from typing import Any, Callable, Iterable
+ class Stream:
+     """单条流的实现（可替换：内存 / 文件 / broker，阶段 0 只做内存）。"""
+ 
+-    __slots__ = ("name", "schema", "payload", "backpressure", "capacity", "buffer", "sent", "dropped", "backpressure_hits")
++    __slots__ = (
++        "name",
++        "schema",
++        "payload",
++        "backpressure",
++        "capacity",
++        "pending_capacity",
++        "buffer",
++        "pending_block",
++        "sent",
++        "dropped",
++        "blocked",
++        "promoted",
++        "overflow",
++        "pushed",
++        "backpressure_hits",
++    )
+ 
+     def __init__(self, name: str, schema: str, payload: str, backpressure: str = "block", capacity: int = 1024) -> None:
+         self.name = name
+@@ -19,26 +61,50 @@ class Stream:
+         self.payload = payload
+         self.backpressure = backpressure
+         self.capacity = capacity
++        # pending_block 也有界：= capacity（在途总量 ≤ 2·capacity，见模块 docstring）
++        self.pending_capacity = capacity
+         self.buffer: deque[dict[str, Any]] = deque()
++        self.pending_block: deque[dict[str, Any]] = deque()
+         self.sent = 0
+         self.dropped = 0
++        self.blocked = 0
++        self.promoted = 0
++        self.overflow = 0
++        self.pushed = 0
+         self.backpressure_hits = 0
+ 
+     def push(self, event: dict[str, Any]) -> str:
+-        """投递一条事件；返回 backpressure 信号（ok / block / drop）。"""
+-        self.sent += 1
++        """投递一条事件；返回背压信号（ok / block / drop）。任何结果都不静默丢件。"""
++        self.pushed += 1
+         if len(self.buffer) >= self.capacity:
+             self.backpressure_hits += 1
+             if self.backpressure == "drop":
+                 self.dropped += 1
+                 return "drop"
++            # block：先暂存；pending_block 也满 → 只能拒绝（有界优先于不丢件，I14）
++            self.blocked += 1  # blocked = block 信号次数（与 engine.trace 一一对应）
++            if len(self.pending_block) >= self.pending_capacity:
++                self.dropped += 1
++                self.overflow += 1
++                return "block"
++            self.pending_block.append(event)
+             return "block"
+         self.buffer.append(event)
++        self.sent += 1
+         return "ok"
+ 
+     def drain(self) -> list[dict[str, Any]]:
++        """取走当前队列，并把因拥塞暂存的事件按 FIFO 提升回有界队列。
++
++        提升是 pending→buffer 的内部转移：sent +1、promoted +1、pending −1，
++        恒等式 sent + pending + dropped == pushed 不受影响。
++        """
+         out = list(self.buffer)
+         self.buffer.clear()
++        while self.pending_block and len(self.buffer) < self.capacity:
++            self.buffer.append(self.pending_block.popleft())
++            self.sent += 1
++            self.promoted += 1
+         return out
+ 
+ 
+@@ -54,13 +120,17 @@ class Bus:
+     # ---- 流 ----
+     def declare(self, contract: dict[str, Any]) -> Stream:
+         name = contract["name"]
++        capacity = int(contract.get("capacity", 1024))
+         stream = Stream(
+             name=name,
+             schema=contract.get("schema", "json"),
+             payload=contract.get("payloadSemantics", "snapshot"),
+             backpressure=contract.get("backpressure", "block"),
+-            capacity=int(contract.get("capacity", 1024)),
++            capacity=capacity,
+         )
++        # pending_block 的上限：契约可显式声明 `pendingCapacity`；缺省 = capacity。
++        # 于是单条流在途事件 ≤ capacity + pendingCapacity（缺省 2·capacity），O(cap) 有界。
++        stream.pending_capacity = int(contract.get("pendingCapacity", capacity))
+         self.streams[name] = stream
+         return stream
+ 
+@@ -68,9 +138,17 @@ class Bus:
+         return name in self.streams
+ 
+     # ---- 订阅 ----
+-    def subscribe(self, body_id: str, stream_name: str) -> None:
++    def subscribe(self, body_id: str, stream_name: str, backpressure: str | None = None) -> None:
++        """登记订阅。订阅项上的 backpressure 只能**复述**流契约：冲突即拒绝。
++
++        背压策略的归属是流契约（E7 L139 / L625 / L208），不是订阅项；
++        订阅项写了不一致的值就是"两处都说自己算数"，此处 fail-closed。
++        """
+         if stream_name not in self.streams:
+             raise KeyError(f"订阅未声明流: {stream_name}")
++        contract = self.streams[stream_name].backpressure
++        if backpressure is not None and backpressure != contract:
++            raise ValueError(f"订阅背压与流契约冲突: {body_id} 声明 {backpressure!r}，流 {stream_name} 契约为 {contract!r}")
+         self.subscriptions.setdefault(stream_name, [])
+         if body_id not in self.subscriptions[stream_name]:
+             self.subscriptions[stream_name].append(body_id)
+@@ -86,6 +164,7 @@ class Bus:
+         return signal
+ 
+     def next_batch(self) -> list[tuple[str, dict[str, Any]]]:
++        """按流 drain；不分派到订阅者（分发是 Engine.deliver 的事，E6 共享同一引用）。"""
+         batch: list[tuple[str, dict[str, Any]]] = []
+         for name, stream in self.streams.items():
+             for event in stream.drain():
+@@ -99,17 +178,78 @@ class Bus:
+                 fn(name, event)
+ 
+     def stats(self) -> dict[str, Any]:
++        """F-STR-06：队列水位 / 丢弃数 / 阻塞数 / 背压次数全部可暴露。"""
+         return {
+-            name: {"sent": s.sent, "dropped": s.dropped, "backpressure": s.backpressure_hits, "queued": len(s.buffer)}
++            name: {
++                "pushed": s.pushed,
++                "sent": s.sent,
++                "dropped": s.dropped,
++                "blocked": s.blocked,
++                "promoted": s.promoted,
++                "overflow": s.overflow,
++                "backpressure": s.backpressure_hits,
++                "queued": len(s.buffer),
++                "pending": len(s.pending_block),
++                "capacity": s.capacity,
++                "pending_capacity": s.pending_capacity,
++                "policy": s.backpressure,
++            }
+             for name, s in self.streams.items()
+         }
+ 
+     def snapshot_state(self) -> dict[str, Any]:
+-        """流的业务缓冲不属于快照（定时器堆与流队列都不快照）。"""
+-        return {"streams": list(self.streams), "subscriptions": {k: list(v) for k, v in self.subscriptions.items()}}
++        """队列**入**快照：block 策略下事件会暂存在 pending_block，不快照就是丢件。
++
++        注意：入快照的是事件的**值**（json 序列化），恢复回来是等值的新 dict，
++        不再是同一引用 —— E6 的「同引用」只在同一轮 fan-out 内成立，
++        跨「快照→恢复」边界不成立（已列入报告与测试）。
++        """
++        return {
++            "streams": {
++                name: {
++                    "buffer": list(s.buffer),
++                    "pending_block": list(s.pending_block),
++                    "sent": s.sent,
++                    "dropped": s.dropped,
++                    "blocked": s.blocked,
++                    "promoted": s.promoted,
++                    "overflow": s.overflow,
++                    "pushed": s.pushed,
++                    "backpressure_hits": s.backpressure_hits,
++                }
++                for name, s in self.streams.items()
++            },
++            "subscriptions": {k: list(v) for k, v in self.subscriptions.items()},
++            "delivered": self.delivered,
++            "backpressure": dict(self.backpressure),
++        }
+ 
+     def restore_state(self, state: dict[str, Any]) -> None:
+-        return None
++        """真正恢复队列、计数**与订阅表**（原实现是 `return None` 空壳）。
++
++        订阅表也必须恢复：不恢复则恢复出来的总线谁都收不到事件（实测 subscriptions
++        会变成 {}，deliver 成空转）。订阅表是数据（不是图结构），随快照走。
++        """
++        for name, row in (state.get("streams") or {}).items():
++            stream = self.streams.get(name)
++            if stream is None:
++                continue
++            stream.buffer = deque(row.get("buffer") or ())
++            stream.pending_block = deque(row.get("pending_block") or ())
++            stream.sent = int(row.get("sent", 0))
++            stream.dropped = int(row.get("dropped", 0))
++            stream.blocked = int(row.get("blocked", 0))
++            stream.promoted = int(row.get("promoted", 0))
++            stream.overflow = int(row.get("overflow", 0))
++            stream.pushed = int(row.get("pushed", 0))
++            stream.backpressure_hits = int(row.get("backpressure_hits", 0))
++        subs = state.get("subscriptions") or {}
++        if subs:
++            # 只在快照确实带订阅表时覆盖：这样「空订阅表」不会把 spawn 已重建的
++            # 订阅关系抹掉（旧快照没有该键时同样保留现状）。
++            self.subscriptions = {k: list(v) for k, v in subs.items()}
++        self.delivered = int(state.get("delivered", 0))
++        self.backpressure = dict(state.get("backpressure") or {})
+ 
+ 
+ def route(bus: Bus, events: Iterable[tuple[str, dict[str, Any]]]) -> list[str]:
+diff --git a/v2/engine/engine.py b/v2/engine/engine.py
+index e5cf83a..402571a 100644
+--- a/v2/engine/engine.py
++++ b/v2/engine/engine.py
+@@ -4,7 +4,7 @@
+     1. 唯一定时器触发（先续订、再发布 TimerEvent）
+     2. 事件投递（订阅表是数据，无类型分支；统一体递归在 fn 内）
+     3. 背压传导（只传信号）
+-    4. 字节级树形快照存取（不解析内容）
++    4. 字节级树形快照存取（不解析内容；**含总线队列与背压计数**）
+     5. 图版本切换（唯一变更点）
+ 
+ 引擎不认识算子/池/画布/日志；任何需要引擎改代码的需求都是抽象错误。
+@@ -21,6 +21,9 @@ from .timer import TimerHeap
+ 
+ RENDER_STREAM = "meta.render.frames"
+ TO_BUS_STREAM = "engine.to_bus"
++# 总线状态（队列 / pending_block / 背压计数）在快照树里的保留键。
++# 用不可能的 body_id 形态（$ 开头）避免与真实本体冲突。
++BUS_SNAPSHOT_ID = "$bus"
+ 
+ 
+ class Engine:
+@@ -71,17 +74,22 @@ class Engine:
+                     out_stream = out_item.get("stream", "")
+                     if not out_stream:
+                         raise ValueError(f"{body_id} 产出事件缺 stream")
+-                    self.publish(
++                    signal = self.publish(
+                         out_stream,
+                         self._envelope(out_item.get("category", "Event"), out_item.get("kind", "Event"), body_id, out_item.get("payload", {}), self.clock(), out_item.get("meta", {})),
+                     )
++                    # out 只记**真的进了队列**的投递：block/drop 都不自增（不谎报）
++                    if signal != "ok":
++                        count[signal] = count.get(signal, 0) + 1
++                        continue
+                     count["out"] += 1
+                     self.deliveries.append({"from": body_id, "stream": out_stream, "kind": out_item.get("kind", "Event")})
+                 routed += 1
+         return routed
+ 
+-    # ================================================= 3. 背压传导（无判断，只登记）
++    # ================================================= 3. 背压传导（只传信号，不判断）
+     def publish(self, stream_name: str, envelope: dict[str, Any]) -> str:
++        """把事件交给流实现，如实返回它的信号；非 ok 一律登记进 trace。"""
+         signal = self.bus.publish(stream_name, envelope)
+         if signal != "ok":
+             self.trace.append({"seq": envelope["seq"], "kind": "backpressure", "stream": stream_name, "signal": signal})
+@@ -89,10 +97,18 @@ class Engine:
+ 
+     # ================================================= 4. 字节级树形快照
+     def snapshot(self) -> list[dict[str, Any]]:
++        """按 body_id 存字节；并**把总线的队列与背压计数一并入快照**。
++
++        为什么必须入：block 策略下事件会暂存在 `pending_block`，不快照就等于
++        快照-恢复时丢件（E7「不可无视背压」）。总线状态放在保留键
++        `BUS_SNAPSHOT_ID` 之下，与 body 快照同一棵树、同一套 hash 校验。
++        """
+         out: list[dict[str, Any]] = []
+         for body_id, body in self.bodies.items():
+             payload = json.dumps(body.state, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+             out.append(self.snapshots.put(body_id, payload.encode("utf-8"), str(body.version)))
++        bus_bytes = json.dumps(self.bus.snapshot_state(), sort_keys=True, separators=(",", ":"), ensure_ascii=False)
++        out.append(self.snapshots.put(BUS_SNAPSHOT_ID, bus_bytes.encode("utf-8"), "1.0.0"))
+         return out
+ 
+     def restore(self) -> dict[str, Any]:
+@@ -101,6 +117,8 @@ class Engine:
+             raw = self.snapshots.get(body_id)
+             body.state = json.loads(raw.decode("utf-8"))
+             restored[body_id] = body.state
++        if BUS_SNAPSHOT_ID in self.snapshots.ids():
++            self.bus.restore_state(json.loads(self.snapshots.get(BUS_SNAPSHOT_ID).decode("utf-8")))
+         return restored
+ 
+     # ================================================= 5. 图版本切换（唯一变更点）
+@@ -143,4 +161,7 @@ class Engine:
+             "counters": self.counters,
+             "timer": self.timer.stats(),
+             "streams": self.bus.stats(),
++            # trace 必须被读：背压信号与图版本切换的历史在此暴露（F-STR-06 可观测）
++            "trace": list(self.trace),
++            "backpressure_signals": [t for t in self.trace if t.get("kind") == "backpressure"],
+         }
+diff --git a/v2/runtime/spawn.py b/v2/runtime/spawn.py
+index 2799aac..aff880f 100644
+--- a/v2/runtime/spawn.py
++++ b/v2/runtime/spawn.py
+@@ -107,7 +107,8 @@ def spawn(clock: Callable[[], float] | None = None) -> dict[str, Any]:
+     for instance in instances:
+         engine.add_body(instance)
+         for item in (instance.definition.get("subscribe") or {}).get("streams") or []:
+-            engine.bus.subscribe(instance.id, item["stream"])
++            # 订阅项上的 backpressure 只作为**契约复述**下传校验；归属仍是流契约（E7 L139）
++            engine.bus.subscribe(instance.id, item["stream"], item.get("backpressure"))
+         for spec in (instance.definition.get("timer") or {}).get("specs") or []:
+             end = float("inf") if spec.get("end_time") == "inf" else float(spec["end_time"])
+             engine.timer.register(instance.id, spec["kind"], float(spec["interval"]), end, engine.clock())
+diff --git a/v2/tests/test_backpressure_s9.py b/v2/tests/test_backpressure_s9.py
+new file mode 100644
+index 0000000..bdd2f60
+--- /dev/null
++++ b/v2/tests/test_backpressure_s9.py
+@@ -0,0 +1,518 @@
++"""S9 路径 A2 · 背压信号透传的语义测试（沙箱内验证用，未入工作区）。
++
++覆盖五条（每条都有正向 + 反例，容量 1 或 2 制造真实拥塞）：
++    1. block 下不再静默丢件：事件进 pending_block，sent 不自增
++    2. 拥塞信号真的传导到上游：产出体可见地被挡（out < 产出条数），且事件迟到而不丢失
++    3. drop 下 dropped 精确自增、且 out 不自增
++    4. counters["out"] 与真实投递数严格相等（5 条事件、容量 4 → out == 4，不是 5）
++    5. block 与 drop 在同一场景下产生不同的可观测结果（策略不是死字段）
++
++另有两条附带：
++    6. 订阅项 backpressure 与流契约冲突 → 拒绝（fail-closed）
++    7. pending_block 入快照 + restore_state 真恢复（快照不再丢件）
++
++判据一律是可执行断言；print 出来的数字是给报告用的实测输出。
++"""
++from __future__ import annotations
++
++from v2.engine.bus import Bus
++from v2.engine.engine import BUS_SNAPSHOT_ID, Engine
++from v2.engine.snapshot import SnapshotStore
++from v2.engine.timer import TimerHeap
++
++
++# ================================================================== 夹具
++class Producer:
++    """每收到一条事件，就往 out_stream 连发 n 条。"""
++
++    def __init__(self, bid: str, out_stream: str, n: int) -> None:
++        self.id = bid
++        self.version = "1.0.0"
++        self.state: dict = {}
++        self.out_stream = out_stream
++        self.n = n
++
++    def fn(self, body, event, engine):  # noqa: ANN001, ANN201
++        return self.state, [{"stream": self.out_stream, "kind": "Out", "payload": {"i": i}} for i in range(self.n)]
++
++
++class Consumer:
++    """把收到的每条事件都记下来（含对象身份，用于 E6 共享引用判据）。"""
++
++    def __init__(self, bid: str) -> None:
++        self.id = bid
++        self.version = "1.0.0"
++        self.state: dict = {}
++        self.seen: list = []
++
++    def fn(self, body, event, engine):  # noqa: ANN001, ANN201
++        self.seen.append(event)
++        return self.state, []
++
++
++def make_engine(policy: str, capacity: int, produce_n: int, pending_capacity: int = 8):
++    """生产者 → `tiny`（策略/容量可配）→ 消费者。另有一条 seed 流点火。
++
++    pending_capacity 默认 8（远大于 produce_n=3）：这些用例要验证「block 不丢件」，
++    所以 pending_block 不能被上限截断；有界性由 test_pending_block_is_bounded 单独钉。
++    """
++    bus = Bus()
++    bus.declare({"name": "seed", "schema": "S", "payloadSemantics": "snapshot"})
++    bus.declare({"name": "tiny", "schema": "T", "payloadSemantics": "snapshot", "capacity": capacity, "backpressure": policy, "pendingCapacity": pending_capacity})
++    engine = Engine(bus=bus, timer=TimerHeap(), snapshots=SnapshotStore(), clock=lambda: 0.0)
++    producer = Producer("prod", "tiny", produce_n)
++    consumer = Consumer("cons")
++    engine.add_body(producer)
++    engine.add_body(consumer)
++    bus.subscribe("prod", "seed")
++    bus.subscribe("cons", "tiny")
++    return engine, producer, consumer
++
++
++def fire(engine: Engine) -> None:
++    engine.publish("seed", engine._envelope("Event", "Go", "seed", {}, 0.0))
++    engine.deliver()
++
++
++# ================================================================== 1. block 不静默丢件
++def test_block_never_silently_drops() -> None:
++    """正向：block 满队列时事件进 pending_block，sent 不自增，账目守恒。"""
++    bus = Bus()
++    bus.declare({"name": "s", "schema": "X", "payloadSemantics": "snapshot", "capacity": 1, "backpressure": "block"})
++    assert bus.publish("s", {"i": 0}) == "ok"
++    assert bus.publish("s", {"i": 1}) == "block"
++    row = bus.stats()["s"]
++    print(f"[1-正向] block stats = {row}")
++    print(f"[1-正向] pending_block = {list(bus.streams['s'].pending_block)}")
++
++    assert row["sent"] == 1, "block 时 sent 不该自增（事件没投递）"
++    assert row["blocked"] == 1
++    assert row["dropped"] == 0, "block 不是 drop：不许记成丢弃"
++    assert row["pending"] == 1, "block 的事件必须有账：进 pending_block"
++    assert row["backpressure"] == 1
++    # 账目守恒（口径见 bus.py docstring）：sent + pending + dropped == pushed
++    assert row["sent"] + row["pending"] + row["dropped"] == row["pushed"] == 2
++
++    # 队列腾空后，被阻塞的事件**迟到但不丢**
++    drained = bus.next_batch()
++    assert drained == [("s", {"i": 0})], drained
++    assert bus.stats()["s"]["pending"] == 0, "pending 应被提升回队列"
++    assert bus.stats()["s"]["queued"] == 1
++    print(f"[1-正向] 腾空后 stats = {bus.stats()['s']}")
++
++    # **drain 之后恒等式仍须成立**（lead 缺陷 1：旧写法在提升时记 sent 会破账）
++    after = bus.stats()["s"]
++    print(f"[1-正向] drain 后 sent+pending+dropped = {after['sent'] + after['pending'] + after['dropped']}  pushed = {after['pushed']}")
++    assert after["sent"] + after["pending"] + after["dropped"] == after["pushed"], "drain 后恒等式不许破"
++    assert after["sent"] == 2, "提升也算 sent（进入过 buffer 的事件数）"
++    assert after["promoted"] == 1
++    assert after["blocked"] == 1, "blocked 是过程计数，不随提升减少"
++
++    # 反例：drop 策略同场景 → 事件真的消失，pending 永远为空
++    b2 = Bus()
++    b2.declare({"name": "s", "schema": "X", "payloadSemantics": "snapshot", "capacity": 1, "backpressure": "drop"})
++    b2.publish("s", {"i": 0})
++    assert b2.publish("s", {"i": 1}) == "drop"
++    row2 = b2.stats()["s"]
++    print(f"[1-反例] drop stats = {row2}")
++    assert row2["dropped"] == 1 and row2["pending"] == 0 and row2["sent"] == 1
++    assert row2["sent"] + row2["pending"] + row2["dropped"] == row2["pushed"] == 2
++    assert b2.next_batch() == [("s", {"i": 0})], "drop 的事件不再出现"
++
++    # 再反例：block 的事件确实**不可**被冒充成已投递
++    assert row2["sent"] != row["sent"] + 1, "两个策略的 sent 语义必须能区分"
++
++
++# ================================================================== 2. 信号传导到上游
++def test_congestion_signal_reaches_upstream() -> None:
++    """正向：容量 1 时生产 3 条，上游 out 只有 1（被挡住），剩 2 条阻塞后迟到抵达。"""
++    engine, producer, consumer = make_engine("block", capacity=1, produce_n=3)
++    fire(engine)
++    c = engine.counters["prod"]
++    st = engine.bus.stats()["tiny"]
++    print(f"[2-正向] 第一轮 prod counters = {c}")
++    print(f"[2-正向] 第一轮 tiny stats   = {st}")
++    print(f"[2-正向] 第一轮 cons 收到    = {len(consumer.seen)}")
++
++    assert c["out"] == 1, "out 只算真的进队列的"
++    assert c["block"] == 2, "另 2 条必须作为拥塞信号被登记（不是无声消失）"
++    assert st["blocked"] == 2 and st["pending"] == 2 and st["dropped"] == 0
++    assert len(consumer.seen) == 0, "同一轮 drain 发生在 push 之前，下游本轮必然是 0 条"
++    assert len(engine.trace) == 2 and all(t["signal"] == "block" for t in engine.trace)
++
++    # 继续跑：被挡的事件逐轮抵达，一条都不少
++    for _ in range(3):
++        engine.deliver()
++    print(f"[2-正向] 三轮后 cons 收到 = {[e['payload']['i'] for e in consumer.seen]}")
++    print(f"[2-正向] 三轮后 tiny stats = {engine.bus.stats()['tiny']}")
++    assert len(consumer.seen) == 3, "block 只是迟到，不许丢"
++    assert engine.bus.stats()["tiny"]["dropped"] == 0
++    assert engine.bus.stats()["tiny"]["pending"] == 0
++
++    # 反例：drop 同场景 → 下游永远只见 1 条，2 条永久消失
++    e2, p2, c2 = make_engine("drop", capacity=1, produce_n=3)
++    fire(e2)
++    for _ in range(3):
++        e2.deliver()
++    print(f"[2-反例] drop 三轮后 cons 收到 = {len(c2.seen)}   counters={e2.counters['prod']}")
++    assert len(c2.seen) == 1, "drop 的事件不会迟到抵达"
++    assert e2.counters["prod"]["drop"] == 2
++    assert e2.bus.stats()["tiny"]["dropped"] == 2
++    assert len(c2.seen) < len(consumer.seen), "两种策略的可观测结果必须不同"
++
++
++# ================================================================== 3. drop 精确计数、out 不自增
++def test_drop_counts_exactly_and_out_does_not_grow() -> None:
++    """正向：容量 2、一次产 5 条 → out == 2、drop == 3，dropped 精确等于 3。"""
++    engine, producer, consumer = make_engine("drop", capacity=2, produce_n=5)
++    fire(engine)
++    c = engine.counters["prod"]
++    st = engine.bus.stats()["tiny"]
++    print(f"[3-正向] counters = {c}")
++    print(f"[3-正向] stats    = {st}")
++
++    assert c["out"] == 2, "out 不许把被丢弃的 3 条算成已投递"
++    assert c["drop"] == 3
++    assert st["dropped"] == 3, "dropped 必须精确等于 3"
++    assert st["sent"] + st["pending"] + st["dropped"] == st["pushed"] == 5, "账目守恒"
++    assert len(engine.deliveries) == 2, "deliveries 只该有真的投递进去的 2 条"
++    assert [t["signal"] for t in engine.trace] == ["drop", "drop", "drop"]
++
++    # 反例：block 同场景 → dropped == 0，计数落在 block 上
++    e2, p2, c2 = make_engine("block", capacity=2, produce_n=5)
++    fire(e2)
++    c2c = e2.counters["prod"]
++    print(f"[3-反例] block counters = {c2c}  stats = {e2.bus.stats()['tiny']}")
++    assert c2c["drop"] if "drop" in c2c else 0 == 0
++    assert e2.bus.stats()["tiny"]["dropped"] == 0
++    assert c2c["block"] == 3
++
++
++# ================================================================== 4. out 严格等于真实投递数
++def test_out_equals_real_deliveries_not_attempts() -> None:
++    """正向：5 条事件、容量 4 → out == 4（不是 5），且与 deliveries / sent 三者一致。"""
++    engine, producer, consumer = make_engine("block", capacity=4, produce_n=5)
++    fire(engine)
++    c = engine.counters["prod"]
++    st = engine.bus.stats()["tiny"]
++    print(f"[4-正向] 5 产 / 容量 4 → counters={c} stats={st} deliveries={len(engine.deliveries)}")
++
++    assert c["out"] == 4, f"真实投递数是 4，out 不许是 5（拿到 {c['out']}）"
++    assert c["out"] != 5, "旧实现无条件 +1 会给出 5"
++    assert c["out"] == len(engine.deliveries)
++    assert c["out"] == st["sent"]
++    assert c["out"] + c.get("block", 0) + c.get("drop", 0) == 5, "5 条产出必须全部有账"
++
++    # 反例：把容量放大到 8，同样 5 条 → out == 5，证明上面不是恒等于条数
++    e2, p2, c2 = make_engine("block", capacity=8, produce_n=5)
++    fire(e2)
++    print(f"[4-反例] 5 产 / 容量 8 → counters={e2.counters['prod']}")
++    assert e2.counters["prod"]["out"] == 5
++    assert e2.counters["prod"]["out"] != c["out"], "out 必须随真实投递变化，不能是常数"
++
++
++# ================================================================== 5. 策略有分辨力
++def test_block_and_drop_are_distinguishable() -> None:
++    """正向：同一场景（容量 1、产 3 条）两策略的可观测结果必须不同。"""
++    def observe(policy: str):
++        engine, producer, consumer = make_engine(policy, capacity=1, produce_n=3)
++        fire(engine)
++        for _ in range(4):
++            engine.deliver()
++        st = engine.bus.stats()["tiny"]
++        return {
++            "delivered_to_consumer": len(consumer.seen),
++            "dropped": st["dropped"],
++            "blocked": st["blocked"],
++            "pending": st["pending"],
++            "out": engine.counters["prod"]["out"],
++        }
++
++    block = observe("block")
++    drop = observe("drop")
++    print(f"[5] block 观测 = {block}")
++    print(f"[5] drop  观测 = {drop}")
++
++    assert block != drop, "两策略结果相同 → 策略仍是死字段"
++    assert block["delivered_to_consumer"] == 3 and drop["delivered_to_consumer"] == 1
++    assert block["dropped"] == 0 and drop["dropped"] == 2
++    assert block["blocked"] == 2 and drop["blocked"] == 0
++    assert block["out"] == drop["out"] == 1
++    # 分流判据：至少两个维度不同
++    diff = [k for k in block if block[k] != drop[k]]
++    print(f"[5] 差异维度 = {diff}")
++    assert len(diff) >= 2
++
++
++# ================================================================== 6. 订阅项冲突 fail-closed
++def test_subscription_backpressure_must_match_stream_contract() -> None:
++    """正向：订阅项写与契约一致的策略 → 接受；反例：写不一致 → ValueError。"""
++    bus = Bus()
++    bus.declare({"name": "s", "schema": "X", "payloadSemantics": "snapshot", "capacity": 4, "backpressure": "block"})
++    bus.subscribe("b1", "s", "block")  # 复述契约：接受
++    bus.subscribe("b1", "s", None)  # 不写：接受
++    print(f"[6-正向] subscribers = {bus.subscribers('s')}")
++    assert bus.subscribers("s") == ["b1"]
++
++    try:
++        bus.subscribe("b2", "s", "drop")
++    except ValueError as exc:
++        print(f"[6-反例] 冲突被拒绝: {exc}")
++    else:  # pragma: no cover
++        raise AssertionError("订阅背压与流契约冲突时必须拒绝")
++    assert bus.subscribers("s") == ["b1"], "被拒绝的订阅不许登记"
++
++
++# ================================================================== 7. pending_block 入快照并可恢复
++def _env(seq: int) -> dict:
++    """最小事件信封（E6：不可变、可共享）。"""
++    return {"seq": seq, "category": "Event", "kind": "E", "payload": {"i": seq}}
++
++
++def test_pending_block_survives_engine_snapshot_and_restore() -> None:
++    """正向（引擎级，不是 Bus 自洽）：pending_block 非空时 Engine.snapshot()
++    → 新引擎 Engine.restore() → 事件仍在、快照树摘要逐字节一致、续跑能投递。"""
++    import json
++
++    engine, producer, consumer = make_engine("block", capacity=1, produce_n=3)
++    fire(engine)
++    before_stats = engine.bus.stats()["tiny"]
++    print(f"[7-正向] 快照前 tiny stats = {before_stats}")
++
++    snapshot = engine.snapshot()
++    before_digest = engine.snapshots.tree_digest()
++    print(f"[7-正向] 快照后 tree_digest = {before_digest[:16]}")
++    print(f"[7-正向] 快照记录 body_id = {[r['body_id'] for r in snapshot]}")
++    assert any(r["body_id"] == BUS_SNAPSHOT_ID for r in snapshot), "总线状态必须进快照树"
++    bus_blob = engine.snapshots.get(BUS_SNAPSHOT_ID).decode("utf-8")
++    print(f"[7-正向] 总线快照含 pending = {json.loads(bus_blob)['streams']['tiny']['pending_block']}")
++
++    # 起一个**全新引擎**（新的 Bus / Timer / SnapshotStore 都从空开始），只靠恢复
++    engine2, producer2, consumer2 = make_engine("block", capacity=1, produce_n=3)
++    engine2.snapshots = engine.snapshots  # 同一棵快照树 = 落盘再读回
++    engine2.restore()
++    print(f"[7-正向] 恢复后 tiny stats = {engine2.bus.stats()['tiny']}")
++
++    assert engine2.bus.stats()["tiny"]["pending"] == 2, "pending_block 必须真的恢复"
++    assert [e["payload"]["i"] for e in engine2.bus.streams["tiny"].pending_block] == [1, 2]
++    assert engine2.snapshots.tree_digest() == before_digest, "快照树摘要逐字节一致"
++
++    # 续跑：恢复出来的 pending 能被继续投递出去（不是死数据）
++    for _ in range(3):
++        engine2.deliver()
++    print(f"[7-正向] 续跑后 cons 收到 = {[e['payload']['i'] for e in consumer2.seen]}")
++    assert len(consumer2.seen) == 3, "恢复后必须能继续把被阻塞的事件送出去"
++
++    # 反例：不接总线的旧引擎快照 —— 只存 body.state，pending 全丢
++    e3, p3, c3 = make_engine("block", capacity=1, produce_n=3)
++    fire(e3)
++    body_only = {bid: json.dumps(b.state, sort_keys=True) for bid, b in e3.bodies.items()}
++    print(f"[7-反例] 仅 body 状态的快照键 = {sorted(body_only)}")
++    assert BUS_SNAPSHOT_ID not in body_only, "旧实现只有 body 状态，pending_block 无处安放"
++    assert e3.bus.stats()["tiny"]["pending"] == 2
++    # 仅恢复 body 状态（模拟旧行为）→ 新引擎的 pending 仍为空 → 相当于丢件
++    e4, p4, c4 = make_engine("block", capacity=1, produce_n=3)
++    for bid, raw in body_only.items():
++        e4.bodies[bid].state = json.loads(raw)
++    print(f"[7-反例] 仅恢复 body 后 tiny stats = {e4.bus.stats()['tiny']}")
++    assert e4.bus.stats()["tiny"]["pending"] == 0, "只恢复 body.state 会把在途事件丢掉"
++    assert list(e4.bus.streams["tiny"].pending_block) == []
++
++
++# ================================================================== 9. 旧快照向后兼容
++def test_legacy_snapshot_without_bus_key_is_skipped_silently() -> None:
++    """反例钉死：**旧快照**（不含 `$bus` 键）恢复时是「静默跳过」而不是报错。
++
++    这是向后兼容的代价：旧快照仍会丢 pending_block。必须显式钉住，
++    否则「能恢复」会被误读成「所有快照都能恢复队列」。
++    """
++    import json
++
++    engine, producer, consumer = make_engine("block", capacity=1, produce_n=3)
++    fire(engine)
++    assert engine.bus.stats()["tiny"]["pending"] == 2
++
++    # 模拟旧格式快照：只有 body 状态，没有 $bus
++    legacy = SnapshotStore()
++    for bid, body in engine.bodies.items():
++        legacy.put(bid, json.dumps(body.state, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8"), str(body.version))
++    print(f"[9] 旧快照树 ids = {legacy.ids()}")
++    assert BUS_SNAPSHOT_ID not in legacy.ids()
++
++    e2, p2, c2 = make_engine("block", capacity=1, produce_n=3)
++    e2.snapshots = legacy
++    restored = e2.restore()  # 不报错
++    print(f"[9] 旧快照 restore() 返回值 keys = {sorted(restored)}")
++    print(f"[9] 旧快照恢复后 tiny stats = {e2.bus.stats()['tiny']}")
++    assert BUS_SNAPSHOT_ID not in restored, "$bus 不该被当成 body 返回"
++    assert e2.bus.stats()["tiny"]["pending"] == 0, "旧快照恢复后 pending 仍为 0（旧行为）"
++
++    # 对照：新格式快照能恢复出 pending
++    e3, p3, c3 = make_engine("block", capacity=1, produce_n=3)
++    fire(e3)
++    e3.snapshot()
++    e4, p4, c4 = make_engine("block", capacity=1, produce_n=3)
++    e4.snapshots = e3.snapshots
++    e4.restore()
++    print(f"[9] 新格式快照恢复后 tiny stats = {e4.bus.stats()['tiny']}")
++    assert e4.bus.stats()["tiny"]["pending"] == 2
++    assert e2.bus.stats()["tiny"]["pending"] != e4.bus.stats()["tiny"]["pending"], "新旧格式必须可区分"
++
++
++# ================================================================== 10. E6 引用语义的边界
++def test_e6_reference_identity_does_not_survive_snapshot_boundary() -> None:
++    """反例钉死：E6「事件同引用」在**同一轮 fan-out** 内成立，
++    但跨「快照→恢复」边界**不成立**（恢复出来是等值的新 dict）。
++
++    如实记录，不含糊：json.dumps/loads 必然复制对象。
++    """
++    import json
++
++    # 正向：同一轮 fan-out 内两个订阅者拿到同一对象
++    bus = Bus()
++    bus.declare({"name": "a", "schema": "X", "payloadSemantics": "snapshot"})
++    engine = Engine(bus=bus, timer=TimerHeap(), snapshots=SnapshotStore(), clock=lambda: 0.0)
++    c1, c2 = Consumer("c1"), Consumer("c2")
++    engine.add_body(c1)
++    engine.add_body(c2)
++    bus.subscribe("c1", "a")
++    bus.subscribe("c2", "a")
++    engine.publish("a", engine._envelope("Event", "E", "x", {"k": 1}, 0.0))
++    engine.deliver()
++    print(f"[10-正向] 同轮 fan-out 同引用 = {c1.seen[0] is c2.seen[0]}")
++    assert c1.seen[0] is c2.seen[0]
++
++    # 反例：跨快照边界 → 不再是同一对象（等值但不是同一引用）
++    e, p, c = make_engine("drop", capacity=8, produce_n=2)
++    fire(e)
++    before_obj = e.bus.streams["tiny"].buffer[0]
++    print(f"[10-反例] 快照前 buffer[0] id={id(before_obj)} payload={before_obj['payload']}")
++    e.snapshot()
++    e.restore()
++    after_obj = e.bus.streams["tiny"].buffer[0]
++    print(f"[10-反例] 恢复后 buffer[0] id={id(after_obj)} payload={after_obj['payload']}")
++    print(f"[10-反例] is={after_obj is before_obj}  ==={after_obj == before_obj}")
++    assert after_obj == before_obj, "值必须一致"
++    assert after_obj is not before_obj, "跨快照边界引用必然断裂（json 复制）"
++    # 且恢复出来的确实是新 dict，不是原对象
++    assert json.loads(json.dumps(before_obj)) == after_obj
++
++
++# ================================================================== 8. E6 共享同一引用
++def test_fanout_shares_the_same_event_object() -> None:
++    """正向：两个订阅者拿到的是同一个事件对象（E6 不复制 payload）。"""
++    bus = Bus()
++    bus.declare({"name": "a", "schema": "X", "payloadSemantics": "snapshot"})
++    engine = Engine(bus=bus, timer=TimerHeap(), snapshots=SnapshotStore(), clock=lambda: 0.0)
++    c1, c2 = Consumer("c1"), Consumer("c2")
++    engine.add_body(c1)
++    engine.add_body(c2)
++    bus.subscribe("c1", "a")
++    bus.subscribe("c2", "a")
++    engine.publish("a", engine._envelope("Event", "E", "x", {"k": 1}, 0.0))
++    engine.deliver()
++    print(f"[8-正向] 两订阅者收到条数 = {len(c1.seen)}, {len(c2.seen)}; 同一对象 = {c1.seen[0] is c2.seen[0]}")
++    assert c1.seen[0] is c2.seen[0]
++
++    # 反例：两个订阅者拿到的不是两份拷贝
++    assert c1.seen[0] is not dict(c2.seen[0]), "必须是同一引用，不是等值拷贝"
++
++
++# ================================================================== 11. 恒等式跨 drain 成立
++def test_accounting_identity_holds_across_drain() -> None:
++    """lead 缺陷 1：恒等式 sent+pending+dropped == pushed 必须在 drain 前后都成立。
++
++    修前：cap=4 推 5 条 → push 后 sent=4 blocked=1（和=5）；
++          next_batch() 后 sent=5 blocked=1（和=6 ≠ 5）→ 破账。
++    修后：恒等式用 pending（而非 blocked），drain 只是 sent+1/pending-1 的内部转移。
++    """
++    bus = Bus()
++    bus.declare({"name": "s", "schema": "X", "payloadSemantics": "snapshot", "capacity": 4, "backpressure": "block"})
++    for i in range(5):
++        bus.publish("s", {"i": i})
++    before = bus.stats()["s"]
++    print(f"[11] push 后   stats = {before}")
++    print(f"[11] push 后   sent+pending+dropped = {before['sent'] + before['pending'] + before['dropped']}  pushed={before['pushed']}")
++    assert before["sent"] + before["pending"] + before["dropped"] == before["pushed"] == 5
++
++    bus.next_batch()
++    after = bus.stats()["s"]
++    print(f"[11] drain 后  stats = {after}")
++    print(f"[11] drain 后  sent+pending+dropped = {after['sent'] + after['pending'] + after['dropped']}  pushed={after['pushed']}")
++    assert after["sent"] + after["pending"] + after["dropped"] == after["pushed"] == 5, "drain 后恒等式不许破"
++    assert after["pushed"] == before["pushed"], "pushed 只随 push 增长"
++    assert after["promoted"] == 1 and after["sent"] == 5 and after["pending"] == 0
++
++    # 反例：旧口径 sent+blocked+dropped 在 drain 后确实破账（证明上面不是恒真）
++    naive = after["sent"] + after["blocked"] + after["dropped"]
++    print(f"[11-反例] 旧口径 sent+blocked+dropped = {naive}（≠ 5，故不可用作恒等式）")
++    assert naive != after["pushed"], "旧口径在 drain 后必然破账"
++
++
++# ================================================================== 12. pending_block 有界（I14）
++def test_pending_block_is_bounded() -> None:
++    """lead 缺陷 2：pending_block 必须有界（I14 ∀s:|Q_s| ≤ cap_s），不能无界增长。
++
++    修前：cap=4 推 10000 条 block → buffer=4, pending_block=9996（无界，违反 I14）。
++    修后：pending_capacity = capacity，超出后溢出拒绝并记 overflow，dropped 累加。
++    """
++    bus = Bus()
++    bus.declare({"name": "s", "schema": "X", "payloadSemantics": "snapshot", "capacity": 4, "backpressure": "block"})
++    for i in range(10000):
++        bus.publish("s", {"i": i})
++    row = bus.stats()["s"]
++    print(f"[12] block cap=4 推 10000 条 → {row}")
++    assert row["pending"] == 4, f"pending_block 必须有界（=capacity），拿到 {row['pending']}"
++    assert row["pending"] <= row["pending_capacity"] == row["capacity"]
++    assert row["queued"] <= row["capacity"]
++    print(f"[12] 在途总量 = {row['queued'] + row['pending']} ≤ 2*capacity = {2 * row['capacity']}")
++    assert row["queued"] + row["pending"] <= 2 * row["capacity"]
++    assert row["overflow"] == 10000 - 4 - 4, f"溢出计数 = {row['overflow']}"
++    assert row["sent"] + row["pending"] + row["dropped"] == row["pushed"] == 10000
++    assert row["dropped"] == row["overflow"], "溢出即拒绝投递（有界优先于不丢件）"
++
++    # 反例：drop 策略同场景也有界，且无 overflow 概念（直接 dropped）
++    b2 = Bus()
++    b2.declare({"name": "s", "schema": "X", "payloadSemantics": "snapshot", "capacity": 4, "backpressure": "drop"})
++    for i in range(10000):
++        b2.publish("s", {"i": i})
++    row2 = b2.stats()["s"]
++    print(f"[12-反例] drop cap=4 推 10000 条 → {row2}")
++    assert row2["pending"] == 0 and row2["queued"] == 4
++    assert row2["dropped"] == 10000 - 4 and row2["overflow"] == 0
++    assert row2["sent"] + row2["pending"] + row2["dropped"] == row2["pushed"] == 10000
++
++
++# ================================================================== 13. 订阅表随快照恢复
++def test_subscriptions_survive_snapshot_restore() -> None:
++    """lead 缺陷 3：restore_state() 必须恢复 subscriptions，否则恢复后谁都收不到事件。
++
++    修前：restore 后 subscriptions == {}（快照里是 {'s': ['bodyA']}）→ deliver 空转。
++    """
++    bus = Bus()
++    bus.declare({"name": "s", "schema": "X", "payloadSemantics": "snapshot", "capacity": 4, "backpressure": "block"})
++    bus.subscribe("bodyA", "s", "block")
++    state = bus.snapshot_state()
++    print(f"[13] 快照 subscriptions = {state['subscriptions']}")
++
++    b2 = Bus()
++    b2.declare({"name": "s", "schema": "X", "payloadSemantics": "snapshot", "capacity": 4, "backpressure": "block"})
++    print(f"[13] 恢复前 subscriptions = {b2.subscriptions}")
++    assert b2.subscribers("s") == []
++    b2.restore_state(state)
++    print(f"[13] 恢复后 subscriptions = {b2.subscriptions}")
++    assert b2.subscribers("s") == ["bodyA"], "订阅表必须随快照恢复"
++
++    # 恢复后确实能把事件投给订阅者（不是空转）
++    b2.publish("s", _env(1))
++    batch = b2.next_batch()
++    print(f"[13] 恢复后 next_batch = {batch}")
++    assert len(batch) == 1 and batch[0][0] == "s"
++
++    # 反例：若订阅表不恢复（旧行为），deliver 就是空转
++    b3 = Bus()
++    b3.declare({"name": "s", "schema": "X", "payloadSemantics": "snapshot", "capacity": 4, "backpressure": "block"})
++    b3.publish("s", _env(1))
++    print(f"[13-反例] 未恢复订阅表的 subscribers('s') = {b3.subscribers('s')}")
++    assert b3.subscribers("s") == [], "未恢复订阅表时无人接收（旧行为的空洞）"
++    assert len(b3.next_batch()) == 1, "事件仍在队列里，但投不出去"

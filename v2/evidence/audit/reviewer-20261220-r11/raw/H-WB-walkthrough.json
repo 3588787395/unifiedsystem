@@ -1,0 +1,596 @@
+{
+  "H": {
+    "H1_full_workflow": {
+      "ok": true,
+      "assertion": "界面完成 新建→校验→测试→生成→预览→发布→改配置→回滚",
+      "observed": {
+        "validate": true,
+        "test_outputs": 17,
+        "save": "generated",
+        "publish": "Published",
+        "rollback": "rolled_back"
+      }
+    },
+    "H2_definition_api": {
+      "ok": true,
+      "assertion": "validate/test/create/update/publish/delete 七个 Definition API 均经同一 Workbench 成功",
+      "observed": {
+        "validate": true,
+        "test": true,
+        "create": true,
+        "update": true,
+        "publish": true,
+        "delete": true
+      }
+    },
+    "H3_eight_slots": {
+      "ok": true,
+      "assertion": "含 8 槽的 ui.slots 保存并生成成功",
+      "observed": "generated"
+    },
+    "H4_modules": {
+      "ok": true,
+      "assertion": "模块开关写入 body.modules（取消 timer 后为 false）",
+      "observed": {
+        "subscribe": true,
+        "produce": true,
+        "timer": false,
+        "snapshot": true,
+        "ui": true
+      }
+    },
+    "H5_state_wizard": {
+      "ok": true,
+      "assertion": "state schema 向导写入 schema/version/fields",
+      "observed": {
+        "schema": "custom.state",
+        "version": "2.1.0",
+        "fields": [
+          "a",
+          "b",
+          "c"
+        ]
+      }
+    },
+    "H6_ports": {
+      "ok": true,
+      "assertion": "端口表单写入 subscribe/produce 流",
+      "observed": {
+        "subscribe": [
+          {
+            "stream": "market.bars",
+            "filter": null,
+            "backpressure": "block"
+          }
+        ],
+        "produce": [
+          {
+            "stream": "factor.ui_slots",
+            "payload": "snapshot"
+          }
+        ]
+      }
+    },
+    "H7_timer_readonly": {
+      "ok": true,
+      "assertion": "designer API 返回只读 next_trigger（所有定时项 readonly=true 且在未来）",
+      "observed": [
+        {
+          "body": "delay_feedback",
+          "kind": "flush_delay",
+          "interval": 1,
+          "end_time": "inf",
+          "next_trigger": 1797639755.8391926,
+          "readonly": true
+        },
+        {
+          "body": "delta.gen",
+          "kind": "gen_delta",
+          "interval": 1,
+          "end_time": "inf",
+          "next_trigger": 1797639755.8391945,
+          "readonly": true
+        }
+      ]
+    },
+    "H8_refactor_record": {
+      "ok": true,
+      "assertion": "提升操作必须写重构记录（audit-chain kind=refactor）",
+      "observed": [
+        {
+          "data": {
+            "body_id": "ui.slots",
+            "op": "promote",
+            "reason": "H8 提升记录"
+          },
+          "hash": "389ec4155ae40607f31e03e2430984dc506659cd0bd341efcaa9ea7ed2c9fe39",
+          "kind": "refactor",
+          "prev_hash": "95cc0214b3da87d55bed02117012382abe234036b465b80f897c452a67e84aa5",
+          "seq": 18,
+          "ts": 1797639755.693415
+        }
+      ]
+    },
+    "H9_validate_fix": {
+      "ok": true,
+      "assertion": "校验定位未声明流问题，一键修复补流声明后校验通过",
+      "observed": {
+        "before_ok": false,
+        "problems": 1,
+        "fixed": [
+          "missing.flow"
+        ],
+        "after_ok": true
+      }
+    },
+    "H10_test_outputs": {
+      "ok": true,
+      "assertion": "合成 30 根 BarEvent，window=10 产出 21 条真实输出",
+      "observed": {
+        "outputs": 21,
+        "last_stream": "factor.ui_test"
+      }
+    },
+    "H11_generated_preview": {
+      "ok": true,
+      "assertion": "生成物预览返回只读完整 Python、GENERATED 头、64 位 sha256 与 def fn 函数体",
+      "observed": {
+        "head": "# GENERATED - DO NOT EDIT",
+        "hash_len": 64,
+        "readonly": true
+      }
+    },
+    "H12_audit_diff": {
+      "ok": true,
+      "assertion": "审计链保存变更 diff/理由/风险/测试结果且哈希链校验通过",
+      "observed": {
+        "records": 3,
+        "risk": "low"
+      }
+    },
+    "H13_publish_gate": {
+      "ok": true,
+      "assertion": "发布走生命周期门禁：合法发布转 Published，不存在/非法被 422 拒绝",
+      "observed": {
+        "ok_publish": "Published",
+        "bad_status": 422
+      }
+    },
+    "H14_rollback": {
+      "ok": true,
+      "assertion": "回滚切回上一版配置并重新生成（window 8→4）",
+      "observed": {
+        "stage": "rolled_back",
+        "window": 4
+      }
+    },
+    "H15_audit_timeline": {
+      "ok": true,
+      "assertion": "审计时间线可按 kind/body 过滤并展示，哈希链完整",
+      "observed": {
+        "kinds": [
+          "change",
+          "lifecycle",
+          "refactor",
+          "rollback"
+        ],
+        "entries": 31
+      }
+    },
+    "H16_collab": {
+      "ok": true,
+      "assertion": "评论/任务/变更集/锁定协作记录写入审计链并可查询",
+      "observed": {
+        "records": 3
+      }
+    },
+    "H17_ai_assist": {
+      "ok": true,
+      "assertion": "AI 面板产生定义建议，采纳仅经白名单 Definition API 落地，拒绝不写入",
+      "observed": {
+        "proposed": "ai.h17sma",
+        "adopted": true,
+        "reject_text": "已拒绝"
+      }
+    },
+    "H18_command_palette": {
+      "ok": true,
+      "assertion": "命令面板全局搜索结果可点击并定位统一体到编辑区",
+      "observed": {
+        "hits": 1,
+        "selected": "ui.flow"
+      }
+    },
+    "H19_bottom_panels": {
+      "ok": true,
+      "assertion": "底部八类面板切换后加载各自真实数据（问题/测试/diff/产物/定时器/快照/审计/协作）",
+      "observed": {
+        "issues": "[]",
+        "tests": "{\"ok\":true,\"inputs\":30,\"window\":10,\"outputs_count\"",
+        "diff": "面板:diff | {\"ok\":true,\"states\":{\"ui.flow\":\"Generate",
+        "artifacts": "{\"head\":\"# GENERATED - DO NOT EDIT\",\"hash\":\"ac3ee9",
+        "timers": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"in",
+        "snapshot": "面板:snapshot | {\"ok\":true,\"layers\":[],\"layout\":\"fre",
+        "audit": "[{\"data\":{\"body_id\":\"ui.flow\",\"kind\":\"add_task\",\"t",
+        "collab": "面板:collab | {\"ok\":true,\"records\":[{\"data\":{\"body_i"
+      }
+    },
+    "H20_status_bar": {
+      "ok": true,
+      "assertion": "状态条显示体数/校验/测试/生成哈希/发布状态",
+      "observed": "体:19 | 校验:通过 | 测试:通过 | 生成哈希:ac3ee9e77715 | 发布:Generated"
+    },
+    "H21_undo_redo_autosave": {
+      "ok": true,
+      "assertion": "撤销/重做恢复编辑内容并写入 localStorage 自动保存",
+      "observed": {
+        "undo_restored": true,
+        "redo_ok": true,
+        "autosave": true
+      }
+    },
+    "H22_layout": {
+      "ok": true,
+      "assertion": "左栏与底栏可折叠/恢复（用户自定义布局）",
+      "observed": {
+        "side_before": "block",
+        "side_hidden": "none",
+        "bottom_hidden": "none"
+      }
+    },
+    "H23_card_grammar": {
+      "ok": true,
+      "assertion": "统一体列表卡片统一使用 .item 语法（身份+函数/标签）",
+      "observed": {
+        "cards": 19
+      }
+    },
+    "H24_views": {
+      "ok": true,
+      "assertion": "视图是配置中的统一体（dashboard_view），从 state 与 views API 可见",
+      "observed": {
+        "ok": true,
+        "view_bodies": [
+          "dashboard_view"
+        ],
+        "behavior_kinds": [
+          "dashboard_view",
+          "delay_feedback",
+          "delta_source",
+          "exec_order",
+          "factor_perf",
+          "factor_sink",
+          "materializer",
+          "recorder",
+          "rolling_indicator",
+          "signal_pool",
+          "signal_source",
+          "tick_source"
+        ],
+        "engine_unchanged": true
+      }
+    },
+    "H25_view_no_engine": {
+      "ok": true,
+      "assertion": "仅新增一个 dashboard_view 统一体即生成可执行视图产物，期间 engine 源文件哈希完全不变",
+      "observed": {
+        "ok": true,
+        "engine_unchanged": true
+      }
+    }
+  },
+  "WB": {
+    "WB_1_blank_free_topology": {
+      "ok": true,
+      "assertion": "空白统一体不依赖层/流程模板：可自由命名/定拓扑，自动补流后保存并生成成功",
+      "observed": {
+        "blank_validate": true,
+        "save": "generated",
+        "saved": true
+      }
+    },
+    "WB_2_layers": {
+      "ok": true,
+      "assertion": "自建/命名/删除层不改变拓扑与语义（topology 前后逐字段相等）",
+      "observed": {
+        "layers": [
+          {
+            "name": "清算层"
+          }
+        ],
+        "topology_same": true
+      }
+    },
+    "WB_3_feedback_delay": {
+      "ok": true,
+      "assertion": "任意 DAG 可连线；自环/无 delay_feedback 的反馈环被拒绝并要求插入延迟统一体",
+      "observed": {
+        "self": false,
+        "cycle": [
+          {
+            "rule": "WB3",
+            "where": "edge",
+            "detail": "反馈环缺少显式延迟统一体（delay_feedback）"
+          }
+        ],
+        "dag": true
+      }
+    },
+    "WB_4_arbitrary_name_nesting": {
+      "ok": true,
+      "assertion": "任意角色/命名/递归子体通过阵法+色身校验",
+      "observed": {
+        "ok": true,
+        "role": "任意角色名"
+      }
+    },
+    "WB_5_definitions_free": {
+      "ok": true,
+      "assertion": "事件/流/state/函数/参数/表达式可自由定义；表达式控制台试算 (3+5)*2=16，DSL 可导出",
+      "observed": {
+        "expr": {
+          "ok": true,
+          "value": 16
+        },
+        "yaml_len": 22470
+      }
+    },
+    "WB_6_timers": {
+      "ok": true,
+      "assertion": "任意统一体可注册定时；next_trigger 只读；改周期仅经配置/Control 更新",
+      "observed": {
+        "trigger": [
+          {
+            "body": "wb6.timer",
+            "kind": "tick",
+            "interval": 3,
+            "end_time": "inf",
+            "next_trigger": 1797639777.4401095,
+            "readonly": true
+          }
+        ],
+        "updated": true
+      }
+    },
+    "WB_7_refactor_record": {
+      "ok": true,
+      "assertion": "折叠/展开/提升/降合同一卡片语法且无理由被拒，操作写重构记录",
+      "observed": {
+        "ops": {
+          "fold": true,
+          "expand": true,
+          "promote": true,
+          "demote": true
+        },
+        "no_reason_rejected": true
+      }
+    },
+    "WB_8_children_edges_delete": {
+      "ok": true,
+      "assertion": "子体嵌套不画线、跨体连线经流；删除统一体后生成物与注册表清理且其他体保留",
+      "observed": {
+        "deleted": true,
+        "others": 22
+      }
+    },
+    "WB_9_containers": {
+      "ok": true,
+      "assertion": "编译计划单列纯组织容器（elided_containers）并在执行计划中消除；功能容器保留快照 slot",
+      "observed": {
+        "elided": [],
+        "slots": 14
+      }
+    },
+    "WB_10_linter": {
+      "ok": true,
+      "assertion": "linter 拦截全部语义负面清单并给出 rule/where/detail 定位",
+      "observed": {
+        "issues": [
+          {
+            "rule": "R08",
+            "where": "bad",
+            "detail": "缺 fn"
+          },
+          {
+            "rule": "R05",
+            "where": "bad",
+            "detail": "interval<=0"
+          },
+          {
+            "rule": "R06",
+            "where": "bad",
+            "detail": "缺 end_time"
+          },
+          {
+            "rule": "R09",
+            "where": "bad",
+            "detail": "缺 ui"
+          },
+          {
+            "rule": "R11",
+            "where": "bad",
+            "detail": "state 缺 schema"
+          },
+          {
+            "rule": "R12",
+            "where": "bad",
+            "detail": "state 缺 version"
+          }
+        ]
+      }
+    },
+    "WB_11_compile_plan": {
+      "ok": true,
+      "assertion": "编译产物含扁平 body 表/订阅表/定时注册/流契约/快照 slot/执行计划",
+      "observed": {
+        "flat_bodies": 14,
+        "subscriptions": 28,
+        "timers": 7,
+        "stream_contracts": 18,
+        "snapshot_slots": 14,
+        "execution_plan": 14
+      }
+    },
+    "WB_12_observation": {
+      "ok": true,
+      "assertion": "观测叠加默认关闭、开启后只读（无按钮/输入），状态持久化到 layout",
+      "observed": {
+        "default": false,
+        "opened": "block",
+        "controls": 0
+      }
+    },
+    "WB_13_dsl_expr_batch": {
+      "ok": true,
+      "assertion": "DSL/YAML 双向导入导出、表达式试算、批量编辑均成功；命令面板已在 H18 验证",
+      "observed": {
+        "import_ok": true,
+        "batch": [
+          {
+            "id": "batch.a",
+            "ok": true
+          },
+          {
+            "id": "batch.b",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "WB_14_publish_rollback_audit_engine": {
+      "ok": true,
+      "assertion": "发布/回滚/迁移可审计，破坏性 schema 无 migration 被拒、有 migration+升主版本通过；全程 engine 源文件哈希不变",
+      "observed": {
+        "gate_reject": true,
+        "gate_accept": true,
+        "engine_unchanged": true,
+        "audit_ok": true
+      }
+    }
+  },
+  "VIZ": {
+    "VIZ_1_boundary_on_canvas": {
+      "ok": true,
+      "assertion": "主画布真实图元包含协议汽泡(R1–R16 16 条规则 chip)/色身/生活环境三层，数据与 /api/canvas/boundary 一致",
+      "observed": {
+        "rule_chips": 16,
+        "cards": 24,
+        "protocol_title": "第一层 · 协议汽泡（R1–R16 · 32 形态） ｜ R 15/16 通过 ｜ 形态 F00–F31（合法 30/32，使用 4 种）｜ 泡内 24 体 ｜ 泡外被拦 10",
+        "body_title": "第二层 · 色身（ui 派生） ｜ 可见 24 体 ｜ 无色身被拦 0 ｜ 可见: ai.h17sma, batch.a, batch.b, blank.op, dashboard_view, delay_feedback, delta.gen, exec.order",
+        "life_title": "第三层 · 生活环境（T1–T7 六件事） ｜ 绿卡 12/24 ｜ 完整 否 ｜ 绿: dashboard_view, delay_feedback, delta.gen, exec.order, factor.perf, materializer, materializer.record, meta.self"
+      }
+    },
+    "VIZ_2_blocked_red_outside_sync": {
+      "ok": true,
+      "assertion": "校验失败被拦下的配置自动同步到画布协议汽泡外红色框（无需刷新），并改变协议汽泡被拦计数",
+      "observed": {
+        "validate_http": 422,
+        "outside": [
+          "viz.bad.ui",
+          "ui.fix",
+          "ai.h17sma",
+          "batch.a",
+          "batch.b",
+          "blank.op",
+          "ui.flow",
+          "ui.pub",
+          "ui.rb",
+          "ui.slots"
+        ],
+        "blocked_prims": [
+          {
+            "id": "blocked.0.box",
+            "text": ""
+          },
+          {
+            "id": "blocked.0.title",
+            "text": "✖ 协议/色身拦下: viz.bad.ui"
+          },
+          {
+            "id": "blocked.0.reason",
+            "text": "R7 ui 为空"
+          },
+          {
+            "id": "blocked.1.box",
+            "text": ""
+          }
+        ],
+        "protocol_title": "第一层 · 协议汽泡（R1–R16 · 32 形态） ｜ R 15/16 通过 ｜ 形态 F00–F31（合法 30/32，使用 4 种）｜ 泡内 24 体 ｜ 泡外被拦 10"
+      }
+    },
+    "VIZ_3_save_sync_canvas": {
+      "ok": true,
+      "assertion": "工作台保存合法统一体后强制热应用并推送帧：主画布新增卡片、色身/协议汽泡/形态计数即时更新",
+      "observed": {
+        "http": 200,
+        "apply_requested": true,
+        "cards": [
+          24,
+          25
+        ],
+        "bodies": [
+          24,
+          25
+        ],
+        "protocol_title": "第一层 · 协议汽泡（R1–R16 · 32 形态） ｜ R 15/16 通过 ｜ 形态 F00–F31（合法 30/32，使用 4 种）｜ 泡内 25 体 ｜ 泡外被拦 10",
+        "body_title": "第二层 · 色身（ui 派生） ｜ 可见 25 体 ｜ 无色身被拦 0 ｜ 可见: ai.h17sma, batch.a, batch.b, blank.op, dashboard_view, delay_feedback, delta.gen, exec.order"
+      }
+    },
+    "VIZ_4_protocol_overlay_boundary": {
+      "ok": true,
+      "assertion": "协议可视化全屏覆盖层(z-index≥100)显示三层结界、16 条规则状态、32 形态与汽泡外红色被拦项",
+      "observed": {
+        "z": 100,
+        "boundary_rects": 29,
+        "rule_chips": 16,
+        "rows": [
+          "协议汽泡\nR 15/16 · 失败 R3",
+          "形态\n合法 30/32 · 已用 4 种",
+          "色身\n可见 25 · 被拦 0",
+          "生活环境\n绿卡 12/25 · 未完成",
+          "汽泡外被拦\n10 项"
+        ],
+        "blocked": [
+          "✖ 协议/色身拦下: viz.bad.uiR7 ui 为空",
+          "✖ 协议/色身拦下: ui.fixR3 引用未声明流: missing.flow"
+        ],
+        "pills": [
+          "统一体 25",
+          "流契约 31",
+          "外部端口 3",
+          "R9 打断点 1",
+          "断流 0",
+          "闭环 2",
+          "协议 15/16",
+          "汽泡外被拦 10"
+        ]
+      }
+    }
+  },
+  "console_errors": [],
+  "page_errors": [],
+  "http_errors": [
+    {
+      "url": "http://127.0.0.1:18977/api/workbench/validate",
+      "status": 422
+    }
+  ],
+  "expected_422": [
+    "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"
+  ],
+  "video": {
+    "file": "H-WB-walkthrough.webm",
+    "bytes": 6509987
+  },
+  "ok": true,
+  "summary": {
+    "H_passed": 25,
+    "H_total": 25,
+    "WB_passed": 14,
+    "WB_total": 14,
+    "VIZ_passed": 4,
+    "VIZ_total": 4,
+    "console_errors": [],
+    "page_errors": []
+  }
+}

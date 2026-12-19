@@ -1,0 +1,7 @@
+// GENERATED - DO NOT EDIT
+// body: delay_feedback@1.0.0
+// source: bodies/delay_feedback/body.yaml
+// generator: meta.self v1.0.0
+
+{"children":[],"definition":{"contract":{"effects":["StateUpdate","EventProduce"],"fnRef":"sdk.delay.feedback"},"id":"delay_feedback","produce":{"streams":[{"payload":"snapshot","stream":"feedback.signal"}]},"role":"延迟","selftest":{"suite":["contract","snapshot","property"]},"state":{"migration":null,"schema":"delay.feedback","version":"1.0.0"},"subscribe":{"streams":[{"backpressure":"block","filter":{"kind":"PerformanceEvent"},"stream":"factor.perf"},{"backpressure":"block","filter":{"kind":"TimerEvent"},"stream":"engine.to_bus"}]},"timer":{"specs":[{"end_time":"inf","interval":1,"kind":"flush_delay"}]},"ui":{"paramSchema":{"capacity":8,"delay":2},"ui":{"fn":"fn","in_port":{"field":"subscribe"},"out_port":{"field":"produce"},"role":"role","state":{"field":"state"},"timer":{"field":"timer"},"title":"title"}},"version":"1.0.0"},"source":"bodies/delay_feedback/body.yaml"}
+hash: sha256:e7aea5325b8f5dcb71e9f8de9df648f1f6c1fcce9b6ed617083187a699e89a25

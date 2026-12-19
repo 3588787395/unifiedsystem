@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <title>统一体系统 v2 · 显示终端</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="design-view.css" />
+  <link rel="stylesheet" href="workbench.css" />
   <style>
     html, body { margin: 0; height: 100%; background: #070b12; overflow: hidden; }
     canvas { display: block; cursor: grab; }
@@ -10,11 +13,131 @@
       position: fixed; left: 12px; bottom: 10px; color: #7f8ea8;
       font: 12px/1.4 Consolas, "Microsoft YaHei", monospace; pointer-events: none;
     }
+    #toolbar {
+      position: fixed; right: 220px; top: 42px; display: flex; gap: 8px; z-index: 10;
+    }
+    #toolbar button {
+      background: #16202f; color: #c8d4e6; border: 1px solid #2b3a52;
+      border-radius: 6px; padding: 6px 12px; cursor: pointer;
+      font: 12px/1 Consolas, "Microsoft YaHei", monospace;
+    }
+    #toolbar button:hover { background: #1f2c3f; border-color: #3d5273; }
+    #panel {
+      position: fixed; right: 12px; top: 52px; width: 420px; max-height: 76vh; overflow: auto;
+      display: none; background: #0e1622ee; border: 1px solid #2b3a52; border-radius: 8px;
+      color: #c8d4e6; font: 12px/1.6 Consolas, "Microsoft YaHei", monospace; padding: 10px 12px;
+    }
+    #panel .head { font-weight: bold; color: #f2f5fa; font-size: 13px; margin-bottom: 8px; border-bottom: 1px solid #22314a; padding-bottom: 6px; }
+    #panel .head2 { font-weight: bold; color: #9aa7bd; margin: 10px 0 6px; }
+    #panel .row { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; border-bottom: 1px dotted #1a2436; }
+    #panel .k { color: #7f8ea8; flex: 0 0 auto; }
+    #panel .v { color: #d6deeb; text-align: right; word-break: break-all; }
+    #panel .v.ok { color: #2ecc71; }
+    #panel .v.bad { color: #e74c3c; }
+    #panel .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+    #panel .chip { border-radius: 4px; padding: 1px 6px; font-size: 11px; }
+    #panel .chip.ok { background: #14301f; color: #2ecc71; }
+    #panel .chip.bad { background: #351a1a; color: #e74c3c; }
+    #close-row { text-align: right; margin-bottom: 6px; }
+    #btn-close { cursor: pointer; color: #7f8ea8; }
+    #btn-close:hover { color: #e74c3c; }
+    #design-overlay {
+      position: fixed; inset: 0; z-index: 100; display: none; flex-direction: column;
+      background: #070b12; color: #c8d4e6;
+    }
+    #design-head {
+      flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 12px; background: #0c1524; border-bottom: 1px solid #22314a;
+      font: 12px/1.4 Consolas, "Microsoft YaHei", monospace;
+    }
+    #design-head b { color: #f2f5fa; }
+    #btn-design-close {
+      background: #142033; color: #c8d4e6; border: 1px solid #2b3a52; border-radius: 5px;
+      padding: 4px 10px; cursor: pointer; font: 11px Consolas, "Microsoft YaHei", monospace;
+    }
+    #btn-design-close:hover { border-color: #5b8def; }
+    #design-view { flex: 1 1 auto; min-height: 0; }
   </style>
 </head>
 <body>
   <canvas id="c"></canvas>
+  <div id="toolbar">
+    <button id="btn-protocol">协议可视化 · R1–R16 / 32 形态</button>
+    <button id="btn-gate">闸门 / 开关</button>
+    <button id="btn-workbench">配置工作台 · 纯配置</button>
+  </div>
+  <div id="panel">
+    <div id="close-row"><span id="btn-close">✕ 关闭</span></div>
+    <div id="panel-body"></div>
+  </div>
   <div id="hud">连接中…</div>
+  <div id="mode-bar" data-testid="mode-bar" style="position:fixed;left:0;right:0;top:0;z-index:95;background:#0c1524;display:flex;gap:6px;padding:4px;border-bottom:1px solid #22314a">
+  <span>项目/版本: unifiedsystem v2</span>
+  <button data-mode="design">设计</button><button data-mode="validate">校验</button><button data-mode="generate">生成</button><button data-mode="test">测试</button><button data-mode="review">审查</button><button data-mode="publish">发布</button><button data-mode="observe">观测</button>
+  <button id="cmd-palette-btn">命令面板</button><span id="status-bar">待机</span>
+  <button id="btn-collapse-side">折叠左栏</button><button id="btn-collapse-bottom">折叠底栏</button>
+</div>
+<div id="resource-panel" style="position:fixed;left:0;top:34px;width:180px;bottom:0;z-index:40;background:#0b1320;color:#c8d4e6;overflow:auto;padding:6px"><b>资源库</b><div id="resource-content">统一体/事件/流/函数/模板</div></div>
+<div id="cmd-overlay" style="display:none;position:fixed;inset:0;z-index:120;background:#000a;padding-top:120px"><div style="margin:auto;width:520px;background:#0c1524;border:1px solid #2b3a52;padding:10px"><input id="cmd-input" placeholder="全局搜索 统一体/流/事件/问题/产物" style="width:100%;background:#0a1220;color:#d6deeb;border:1px solid #22314a;padding:6px"><div id="cmd-results" style="color:#9aa7bd;margin-top:6px"></div><button id="cmd-close">关闭</button></div></div>
+<div id="bottom-panel" style="position:fixed;left:180px;right:0;bottom:0;z-index:50;background:#0c1524;border-top:1px solid #22314a;padding:4px;max-height:96px;overflow:auto"><span id="bottom-content" style="display:inline-block;max-width:1100px;max-height:64px;overflow:auto;vertical-align:top;margin-left:8px"></span><button data-tab="issues">问题</button><button data-tab="tests">测试</button><button data-tab="diff">定义diff</button><button data-tab="artifacts">产物</button><button data-tab="timers">定时器堆</button><button data-tab="snapshot">快照差异</button><button data-tab="audit">审计</button><button data-tab="collab">协作</button></div>
+<div id="ai-panel" data-testid="ai-panel" style="position:fixed;right:0;top:34px;width:200px;z-index:55;background:#0b1320;color:#c8d4e6;padding:6px"><b>AI 辅助面板</b><input id="ai-prompt" placeholder="描述新算子"/><button id="ai-propose">建议</button><span id="ai-proposal"></span><button id="ai-adopt">采纳</button><button id="ai-reject">拒绝</button></div>
+<div id="observe-overlay" style="display:none;position:fixed;right:220px;top:60px;background:#000c;color:#9aa7bd;padding:8px;z-index:45">只读观测叠加：仅消费引擎事件与快照 <span id="observe-data">-</span></div>
+<div id="wb-overlay">
+    <div id="wb-head"><div><b>配置工作台</b><span class="hint">编辑 → 校验 → 测试 → 生成 → 应用（全程写配置，不手写代码）</span></div><button id="wb-head-close">✕ 关闭</button></div>
+    <div id="wb-body">
+      <div id="wb-side"></div>
+      <div id="wb-main">
+        <div id="wb-form">
+          <label>id<input id="f-id" /></label>
+          <label>fnRef<input id="f-fn" /></label>
+          <label>指标<select id="f-ind"><option>rsi</option><option>sma</option><option>ema</option></select></label>
+          <label>窗口<input id="f-window" type="number" min="2" /></label>
+          <label>输出流<input id="f-out" /></label>
+          <label>输出字段<input id="f-outf" /></label>
+          <label>role<input id="f-role" /></label>
+          <label>state 字段（逗号）<input id="f-state-fields" /></label>
+          <label>subscribe 流（逗号）<input id="f-subscribe" /></label>
+          <label>produce 流（逗号）<input id="f-produce" /></label>
+          <label>timer（interval,kind）<input id="f-timer" /></label>
+          <label>children（逗号）<input id="f-children" /></label>
+          <label>state schema<input id="f-state-schema" /></label><label>state version<input id="f-state-version" /></label>
+          <label>模块: <span id="f-modules"><label><input type="checkbox" data-mod="subscribe" checked>订阅</label><label><input type="checkbox" data-mod="produce" checked>产出</label><label><input type="checkbox" data-mod="timer" checked>定时</label><label><input type="checkbox" data-mod="snapshot" checked>快照</label><label><input type="checkbox" data-mod="ui" checked>UI</label></span></label>
+          <label>连线 from<input id="edge-from" /></label><label>连线 to<input id="edge-to" /></label><label>连线 stream<input id="edge-stream" /></label><button id="edge-add">新增拓扑连线</button><span id="edge-list"></span>
+          <label>局部定时只读 next_trigger<span id="next-trigger"></span></label>
+          <label>重构操作<select id="f-ref-op"><option>fold</option><option>expand</option><option>promote</option><option>demote</option></select></label><label>重构理由<input id="f-ref-reason" /></label>
+          <label>协作评论<input id="f-collab-text" /></label>
+          <label>层/泳道<input id="layer-name" /><button id="layer-add">加层</button><span id="layer-list"></span></label>
+          <label><input type="checkbox" id="observe-toggle"> 只读观测叠加（默认关闭）</label>
+          <button id="wb-build">表单 → JSON</button><button id="wb-refresh">刷新列表</button>
+        </div>
+        <div id="wb-editors">
+          <label>body.yaml（配置 JSON）<textarea id="wb-body-json" spellcheck="false"></textarea></label>
+          <label>stream 契约 JSON<textarea id="wb-stream-json" spellcheck="false"></textarea></label>
+        </div>
+        <div id="wb-actions">
+          <button id="wb-validate">1 校验（阵法+色身+算子线）</button><button id="wb-autofix">一键修复（补流声明）</button><button id="wb-preview">预览生成物</button>
+          <button id="wb-test">2 测试（合成 BarEvent）</button>
+          <button id="wb-save">3 保存并生成产物</button>
+          <button id="wb-apply" class="primary">4 保存 + 生成 + 应用到运行期</button>
+          <button id="wb-publish">5 审查 + 发布</button>
+          <button id="wb-rollback">回滚上一版</button>
+          <button id="wb-audit">审计时间线</button>
+          <button id="wb-undo">撤销</button><button id="wb-redo">重做</button><button id="wb-refactor">重构记录</button>
+          <button id="wb-collab">协作评论/任务/变更集/锁定</button>
+          <button id="wb-delete" class="danger">删除该统一体</button>
+        </div>
+        <div id="wb-out">就绪。</div>
+        <div id="dsl-box"><label>DSL/YAML 双向<textarea id="dsl-text"></textarea></label><button id="dsl-export">导出 YAML</button><button id="dsl-import">导入 YAML</button></div>
+        <div id="expr-box"><input id="expr-input" placeholder="表达式试算 e.g. (3+5)*2"/><button id="expr-run">试算</button><span id="expr-result"></span></div>
+        <div id="batch-box"><textarea id="batch-text" placeholder='[{"body":{...},"streams":[]}]'></textarea><button id="batch-apply">批量编辑应用</button></div>
+      </div>
+    </div>
+  </div>
+  <div id="design-overlay">
+    <div id="design-view"></div>
+  </div>
+  <script src="design-view.js"></script>
+  <script src="workbench.js"></script>
   <script src="terminal.js"></script>
 </body>
 </html>

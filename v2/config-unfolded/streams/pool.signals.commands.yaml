@@ -1,0 +1,8 @@
+# 流契约 · 池命令（池角色的 PoolCommand 通道，S7）
+# 命令是 Control 语义上的 Command 信封：消费方必须是池，且不得立刻改状态（延迟生效）。
+name: pool.signals.commands
+schema: PoolCommand
+payloadSemantics: command
+partitionKey: poolId
+backpressure: block
+capacity: 1024

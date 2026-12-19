@@ -1,0 +1,62 @@
+=== reviewer measurement log ===
+cwd: /home/user/Doubao/chats/38461119290187010/unifiedsystem
+timestamp: 2026-12-19T00:15:28+08:00
+command: python3 v2/evidence/audit/reviewer-20261219-r3/check_html_reviewer.py
+--- raw output begin ---
+{
+  "stat": {
+    "title": "统一体系统 v2 · 阶段2复核可视化审核包（人类终审）",
+    "h1": "统一体系统 v2 · 阶段 2 复核可视化审核包",
+    "h2": 9,
+    "tables": 6,
+    "imgs": 9,
+    "imgs_loaded": true,
+    "ext_http": [],
+    "nodes": 14,
+    "edges": 20,
+    "rules": 16,
+    "forms": 32,
+    "ext": 3
+  },
+  "pv": {
+    "nodes": 14,
+    "edges": 20,
+    "external": 3,
+    "rules": 16,
+    "forms": 32,
+    "stats": {
+      "nodes": 14,
+      "edges": 20,
+      "external": 3,
+      "breakpoints": 1,
+      "broken": 0,
+      "loops": 2,
+      "rules": 16,
+      "forms": 32
+    }
+  },
+  "r9": {
+    "dim_nodes": 10,
+    "lit_nodes": 4,
+    "dim_edges": 16,
+    "inspector_head": "R9 · 双向订阅必须有延迟统一体打断\n目标：4 个统一体 · 4 条连线\nR9 双向订阅必须有延迟统一体打断\n已高亮该规则覆盖的节点/连线；点击空白处清除。\n命中统一体\ndelay_feedback\n节点\nexec.order\n节点\nfactor.perf\n节点\nsrc.signal\n节点\n命中连线\nfactor.perf\nfactor.perf→delay_feedback\nfactor.signal\nsrc.signal→exec.order\nexec.order\nexec.order→factor.perf"
+  },
+  "node_delay_inspector": "delay_feedback\n延迟 · F30 有状态定时算子\n六件事全过\n◆ R9 打断点\n闭环成员\nfn\nsdk.delay.feedback\ncounters\nin 0 / out 0\nstate\ndelay.feedback v1.0.0\ntimer\nflush_delay@1s\nchildren\n0\n输入端口（点击流名高亮连线）\n○ factor.perf\nblock\n○ engine.to_bus\nblock · 外部\n输出端口\nfeedback.signal ●\n2 消费\n六件事\nC1 ✓\nC2 ✓\nC3 ✓\nC4 ✓\nC5 ✓\nC6 ✓\n适用规则（点击高亮）\nR1 · id 全局唯一\nR2 · fn 签名 + 效果只含 StateUpdate/EventProduce\nR3 · subscribe/produce 引用的流必须已声明\nR4 · timer 合法：interv",
+  "ext_to_bus": {
+    "lit_nodes": 5,
+    "inspector": "engine.to_bus\n外部边界端口 · TimerEvent\nschema\nEnvelope\nbackpressure\nblock\ncapacity\n8192\n消费端口（点击节点定位）\n#2 delay_feedback\n输入\n#1 delta.gen\n输入\n#2 signal_pool\n输入\n#1 src.signal\n输入\n#1 tick_source\n输入\n外部端口不经过内部流连线；点击该端口会在图中高亮全部消费统一体及对应插口。\n清除选中 / 回到总览"
+  },
+  "zoom": {
+    "before": "translate(12.00 58.70) scale(0.4802)",
+    "after": "translate(-39.00 24.53) scale(0.5379)",
+    "changed": true
+  },
+  "search_signal": {
+    "lit_nodes": 3,
+    "lit_edges": 0
+  },
+  "pageerrors": [],
+  "console_errors": []
+}
+--- raw output end ---
+exit_code: 0

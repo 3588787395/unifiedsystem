@@ -14,10 +14,9 @@ from pathlib import Path
 from typing import Any, Callable
 
 from ..core.hash import digest
-from ..engine.bus import Bus
 from ..engine.engine import Engine
 from ..engine.snapshot import SnapshotStore
-from ..engine.timer import TimerHeap
+from .backpressure import BackpressureBus, BackpressureEngine, ObservableTimerHeap
 from ..seeds.seed_core import load_seed, meta_seed_body, plan
 from ..seal.formation import validate
 from ..terminal.server import ExportSink, TerminalBody
@@ -35,19 +34,19 @@ class BoundaryViolation(RuntimeError):
     """配置未通过结界：系统里不存在。"""
 
 
-def merged_streams(seed_streams: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def merged_streams(seed_streams: list[dict[str, Any]], config_dir: Path | None = None) -> list[dict[str, Any]]:
     """流契约唯一来源是配置线；种子只补引擎自身的会话流（配置线覆盖同名项）。"""
     by_name = {c["name"]: c for c in seed_streams}
-    for contract in load_config(CONFIG_DIR).get("streams", []):
+    for contract in load_config(config_dir or CONFIG_DIR).get("streams", []):
         by_name[contract["name"]] = contract
     return list(by_name.values())
 
 
 def build_engine(contracts: list[dict[str, Any]], clock: Callable[[], float] | None = None) -> Engine:
-    bus = Bus()
+    bus = BackpressureBus()
     for contract in contracts:
         bus.declare(contract)
-    return Engine(bus=bus, timer=TimerHeap(), snapshots=SnapshotStore(), clock=clock or (lambda: 0.0))
+    return BackpressureEngine(bus=bus, timer=ObservableTimerHeap(), snapshots=SnapshotStore(), clock=clock or (lambda: 0.0))
 
 
 def gate(config: dict[str, Any], now: float) -> None:
@@ -64,21 +63,24 @@ def gate(config: dict[str, Any], now: float) -> None:
             raise BoundaryViolation(f"配置未过色身：{body.get('id')} {problem}")
 
 
-def spawn(clock: Callable[[], float] | None = None) -> dict[str, Any]:
+def spawn(clock: Callable[[], float] | None = None, config_dir: Path | None = None, artifacts_dir: Path | None = None) -> dict[str, Any]:
     """装配常驻两体 + 业务体（业务体先过结界）。"""
+    base_dir = Path(config_dir) if config_dir else CONFIG_DIR
+    art_dir = Path(artifacts_dir) if artifacts_dir else None
     seed = load_seed()
     planned = plan(seed)
-    contracts = merged_streams(planned["streams"])
+    contracts = merged_streams(planned["streams"], base_dir)
     engine = build_engine(contracts, clock)
     sink = ExportSink()
     meta = MetaBody(resolver=None, declared_streams={c["name"] for c in contracts})
     terminal = TerminalBody(sink)
-    loader = ResourceLoader({"meta": meta, "terminal": terminal})
+    loader = ResourceLoader({"meta": meta, "terminal": terminal}, artifacts_dir=art_dir)
     resolver = Resolver(loader)
     meta.resolver = resolver
 
-    config = load_config(CONFIG_DIR)
+    config = load_config(base_dir)
     gate(config, engine.clock() or time.time())
+    meta.projection = config  # 静态投影：装配时下发的同一份配置，不冒充运行期证据
 
     instances: list[Any] = []
     meta_definition = assemble(meta_seed_body(seed), resolver)
@@ -106,7 +108,8 @@ def spawn(clock: Callable[[], float] | None = None) -> dict[str, Any]:
     for instance in instances:
         engine.add_body(instance)
         for item in (instance.definition.get("subscribe") or {}).get("streams") or []:
-            engine.bus.subscribe(instance.id, item["stream"])
+            # 订阅项上的 backpressure 只作为**契约复述**下传校验；归属仍是流契约（E7 L139）
+            engine.bus.subscribe(instance.id, item["stream"], item.get("backpressure"))
         for spec in (instance.definition.get("timer") or {}).get("specs") or []:
             end = float("inf") if spec.get("end_time") == "inf" else float(spec["end_time"])
             engine.timer.register(instance.id, spec["kind"], float(spec["interval"]), end, engine.clock())
@@ -120,6 +123,9 @@ def spawn(clock: Callable[[], float] | None = None) -> dict[str, Any]:
         "instances": instances,
         "seed_digest": digest(seed),
         "config": config,
+        "config_dir": str(base_dir),
+        "artifacts_dir": str(art_dir) if art_dir else None,
+        "loader": loader,
     }
 
 

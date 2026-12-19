@@ -1,0 +1,51 @@
+# 统一体系统 · 物化器记录汇（物化器的下游观测端）
+#
+# 形态号 F24「状态汇」：state16 + subscribe8 = 24
+#   推导：有 state（收到的快照字节串）、有 subscribe（entity.snapshots）、
+#   无 produce、无 timer、无 children → 16 + 8 = 24。
+#   汇没有输出能力，S8 回放比对的落点就是它重新收到的载荷串（不是测试另攒的副本）。
+id: materializer.record
+role: 物化记录汇
+version: 1.0.0
+category: sink
+fn: sdk.recorder.snapshots
+effects: [StateUpdate]
+# ---- 模块开关（M1–M11，v4.0 §2.1/§3.1）：11 键默认全开，关即编译期消除 ----
+# 本统一体无产出，observe/view/ui 保持默认（依赖规则只在显式声明时判定）
+modules:
+  subscribe: true
+  produce: true
+  timer: true
+  snapshot: true
+  persist: true
+  control: true
+params:
+  kind: EntitySnapshot
+
+state:
+  schema: entity.record
+  version: 1.0.0
+  fields: [frames, written, skipped]
+
+subscribe:
+  - stream: entity.snapshots
+    filter: {kind: EntitySnapshot}
+    backpressure: block
+
+produce: []
+
+timer: []
+
+children: []
+
+pos: { x: 800, y: 800, slot: 1 }
+
+ui:
+  title: title
+  role: role
+  fn: fn
+  state: { field: state }
+  in_port: { field: subscribe }
+
+behavior:
+  kind: recorder

@@ -1,0 +1,11 @@
+# 流契约 · 仪表盘帧（视图统一体 dashboard_view 的产出侧）
+# 依据 ST2 L163「dashboard_view：视图统一体（覆盖：多流订阅、跨统一体事件流、UI 包可跑）」。
+# payloadSemantics: snapshot —— 每帧都是"当前视图全貌"，不是增量；
+# backpressure: drop —— 视图是旁路观测端，丢帧绝不能让上游拥塞（与 meta.render.frames 同口径）。
+# capacity 取 1024（与总线默认一致，不另立口径）。
+name: dashboard.frames
+schema: RenderFrame
+payloadSemantics: snapshot
+partitionKey: none
+backpressure: drop
+capacity: 1024

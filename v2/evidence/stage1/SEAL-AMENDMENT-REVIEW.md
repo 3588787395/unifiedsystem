@@ -1,7 +1,8 @@
-# 阶段 1 结界改动 · 待审核材料
+# 阶段 1 结界改动 · 审核材料（**历史件；已由独立审核审结，结论见 `v2/evidence/audit/VERDICT-*` 与 `STAGE1-REVIEW-CLOSED.json`**）
 
 被审对象：阶段 1 期间修改了 4 个结界文件，违反“引擎/元统一体/显示终端 diff=0”门禁。
 本文件只列**事实与文档原文**，结论由独立审核工程师给出。
+（**2026-12-18 注**：审核已结束，见 `v2/evidence/audit/STAGE1-REVIEW-CLOSED.json`；本件保留为历史材料，不再表示「待审核」。文中「diff=0」按 `v2/spec.md` §10 读作「相对冻结锁零改动」。）
 
 ## 一、改动清单（`python v2/tools/lock.py` 实测）
 

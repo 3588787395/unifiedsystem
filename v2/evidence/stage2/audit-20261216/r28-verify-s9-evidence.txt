@@ -1,0 +1,118 @@
+﻿================================================================================
+r28：把 s9-a2 交付（REPORT.md / patch）与 lead 复测落账后的自检（只读）
+command : python -X utf8 %TEMP%\probe_r28_selfcheck.py
+cwd     : F:\Downloads\allsystem\unifiedsystem
+start   : 2026-12-16T16:02:37+08:00
+================================================================================
+OK   exists v2/evidence/stage2/s9-a2-sandbox.patch  44610 B
+OK   exists v2/evidence/stage2/s9-a2-sandbox-REPORT.md  27985 B
+OK   exists v2/evidence/stage2/r27f-s9-sandbox-lead.txt  5132 B
+OK   exists v2/evidence/stage2/audit-20261216/AUDIT-REPORT.md  63977 B
+OK   exists v2/evidence/stage2/STAGE2-BLOCKERS-RELEASE-PLAN.md  55843 B
+OK   patch sha256 == 66b9415b…  66b9415b0b42eac7
+OK   REPORT lines == 523  523
+OK   AUDIT-REPORT contains r27f-s9-sandbox-lead.txt
+OK   AUDIT-REPORT contains s9-a2-sandbox-REPORT.md
+OK   AUDIT-REPORT contains s9-a2-sandbox.patch
+OK   AUDIT-REPORT contains L864
+OK   AUDIT-REPORT contains pendingCapacity
+OK   AUDIT-REPORT contains A-5
+OK   AUDIT-REPORT contains 332 → 428
+OK   RELEASE-PLAN contains s9-a2-sandbox-REPORT.md
+OK   RELEASE-PLAN contains L864
+OK   RELEASE-PLAN contains pendingCapacity
+OK   RELEASE-PLAN contains A-1
+OK   RELEASE-PLAN contains A-5
+OK   RELEASE-PLAN contains 332 → 428
+OK   release-plan header line intact
+OK   release-plan has row | 1 |
+OK   release-plan has row | 2 |
+OK   release-plan has row | 3 |
+OK   release-plan has row | 4 |
+OK   release-plan has row | 5 |
+OK   release-plan has row | 6 |
+OK   release-plan has row | 7 |
+OK   release-plan has row | 8 |
+OK   release-plan has row | 9 |
+--- git status porcelain (production-relevant lines) ---
+    M  v2/artifacts/calc.ma20.generated.txt
+    M  v2/artifacts/meta.self.generated.txt
+    M  v2/artifacts/sink.factor.generated.txt
+    M  v2/artifacts/src.bars.generated.txt
+    M  v2/artifacts/term.display.generated.txt
+     M v2/config/bodies/calc.ma20/body.yaml
+     M v2/config/bodies/meta.self/body.yaml
+     M v2/config/bodies/sink.factor/body.yaml
+     M v2/config/bodies/src.bars/body.yaml
+    MM v2/config/bodies/term.display/body.yaml
+    M  v2/engine/timer.py
+    MM v2/locks/PENDING-APPROVALS.json
+    M  v2/locks/decisions/DECISION-B-ui-forced-visualization.json
+     M v2/meta/assemble.py
+    MM v2/meta/canvas.py
+    MM v2/meta/meta_body.py
+     M v2/resources/operators.py
+    M  v2/runtime/spawn.py
+     M v2/seal/formation.py
+    M  v2/terminal/server.py
+    MM v2/terminal/static/index.html
+    MM v2/terminal/static/terminal.js
+    ?? v2/artifacts/dashboard_view.generated.txt
+    ?? v2/artifacts/delay_feedback.generated.txt
+    ?? v2/artifacts/delta.gen.generated.txt
+    ?? v2/artifacts/exec.order.generated.txt
+    ?? v2/artifacts/factor.perf.generated.txt
+    ?? v2/artifacts/materializer.generated.txt
+    ?? v2/artifacts/materializer.record.generated.txt
+    ?? v2/artifacts/signal_pool.generated.txt
+    ?? v2/artifacts/src.signal.generated.txt
+    ?? v2/config/bodies/dashboard_view/
+    ?? v2/config/bodies/delay_feedback/
+    ?? v2/config/bodies/delta.gen/
+    ?? v2/config/bodies/exec.order/
+    ?? v2/config/bodies/factor.perf/
+    ?? v2/config/bodies/materializer.record/
+    ?? v2/config/bodies/materializer/
+    ?? v2/config/bodies/signal_pool/
+    ?? v2/config/bodies/src.signal/
+    ?? v2/config/events/entity_delta.yaml
+    ?? v2/config/events/entity_snapshot.yaml
+    ?? v2/config/events/feedback_event.yaml
+    ?? v2/config/events/order_event.yaml
+    ?? v2/config/events/performance_event.yaml
+    ?? v2/config/events/pool_command.yaml
+    ?? v2/config/events/pool_event.yaml
+    ?? v2/config/events/signal_event.yaml
+    ?? v2/config/streams/dashboard.frames.yaml
+    ?? v2/config/streams/entity.deltas.yaml
+    ?? v2/config/streams/entity.snapshots.yaml
+    ?? v2/config/streams/exec.order.yaml
+    ?? v2/config/streams/factor.perf.yaml
+    ?? v2/config/streams/factor.signal.yaml
+    ?? v2/config/streams/feedback.signal.yaml
+    ?? v2/config/streams/pool.signals.commands.yaml
+    ?? v2/config/streams/pool.signals.drain.yaml
+    ?? v2/config/streams/pool.signals.yaml
+    ?? v2/locks/decisions/DECISION-C-module-switch-syncviz.json
+    ?? v2/locks/decisions/DECISION-U15-gate-operator-layer.md
+FAIL no NEW untracked files in engine/meta/seal/terminal/core/resources/runtime/config/locks  60 modified-tracked lines
+OK   git apply --check exit 0
+
+total: 32 failed: 1
+
+exit_code : 0
+end       : 2026-12-16T16:02:37+08:00
+
+--------------------------------------------------------------------------------
+【探针结论更正（lead 自检）】
+上面 32 项里 1 项 FAIL 是**探针判据写错**，不是仓库状态有问题：
+  判据写的是「engine/meta/seal/terminal/core/resources/runtime/config/locks 下不得出现 ?? 未跟踪文件」，
+  但仓库里本来就有 60 行未跟踪的 config/ 文件（14 份 body.yaml、18 份 streams、8 份 events 等），
+  它们是**会话开始前**就存在的（历史未跟踪交付物），与本轮写入无关。
+正确的判据应为「本轮窗口（15:58 之后）内是否有非 evidence 文件被写入」：
+  Get-ChildItem v2 -Recurse | where LastWriteTime -gt 15:58 and notmatch evidence
+  → 命中 **1 个**：v2\artifacts\factor_ma20.jsonl（15:59:29，gitignored 运行时 sink 输出，
+    由 lead 的只读探针 probe_prod_bp.py 跑 spawn() 时写出；非交付物、0 字节级运行时产物）。
+  → 生产/配置/锁/产物目录内本轮写入 **0 个**。
+结论：**本轮只写证据文本**（AUDIT-REPORT.md、STAGE2-BLOCKERS-RELEASE-PLAN.md、r27f、r28、
+  s9-a2-sandbox-REPORT.md/patch 的副本），未碰任何生产/配置/锁/交付物文件；补丁仍未入工作区。

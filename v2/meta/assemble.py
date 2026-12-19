@@ -9,6 +9,7 @@ from typing import Any, Callable
 
 from ..core.invariants import ASSEMBLY_REQUIRED
 from ..core.protocol import OPTIONAL_FIELDS, REQUIRED_FIELDS
+from ..seal.formation import compile_eliminate as eliminate_modules, normalize_modules
 
 Slot = dict[str, Any] | None
 
@@ -60,6 +61,12 @@ def assemble(config: dict[str, Any], resolver: Any = None) -> dict[str, Any]:
         "selftest": slots["FP8_selftest"],
         "children": [assemble(child, resolver) for child in config.get("children") or []],
     }
+    definition["forward_only"] = _pure_marker(config)
+    try:
+        modules = normalize_modules(config.get("modules"), str(config.get("id") or "<unknown>"))
+        eliminate_modules(definition, modules)
+    except ValueError as exc:
+        raise AssemblyError(str(exc)) from exc
     if resolver is not None:
         definition["fn"] = resolver.resolve(definition["contract"]["fnRef"])
     if unexpected:
@@ -67,16 +74,64 @@ def assemble(config: dict[str, Any], resolver: Any = None) -> dict[str, Any]:
     return definition
 
 
+def _pure_marker(config: dict[str, Any]) -> bool:
+    """配置显式标注纯组织：container.pure/pure_organizer 或 advanced.forward_only。"""
+    container = config.get("container")
+    return (isinstance(container, dict) and (container.get("pure") or container.get("pure_organizer"))) or (isinstance(config.get("advanced"), dict) and config["advanced"].get("forward_only") is True)
+
+
+def _is_pure_container(definition: dict[str, Any]) -> bool:
+    """纯组织容器（v0.5 E19/S12）：显式标注 + S=∅ + 无定时 + 无产出 + 有子体。"""
+    return (definition.get("forward_only") is True and not definition.get("state") and not definition.get("timer") and not definition.get("produce") and bool(definition.get("children")))
+
+
+def _ports_equivalent(definition: dict[str, Any], child_rows: list[dict[str, Any]]) -> bool:
+    """E-PORT-10：容器订阅流须由提升后的子体覆盖，否则订阅表不等价，不得消除。"""
+    produced = {item.get("stream") for row in child_rows for item in (row.get("produce") or {}).get("streams", [])}
+    need = {item.get("stream") for item in (definition.get("subscribe") or {}).get("streams", [])}
+    return need <= produced
+
+
+def _flatten_live(definition: dict[str, Any], records: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+    """递归展开；纯组织容器编译期消除并提升子体（父端口重写到子体）。"""
+    children = definition.get("children") or []
+    if _is_pure_container(definition):
+        child_rows = [row for child in children for row in _flatten_live(child, records)]
+        if _ports_equivalent(definition, child_rows):
+            subscribe = (definition.get("subscribe") or {}).get("streams", [])
+            for row in child_rows:
+                if not row.get("subscribe"):
+                    row["subscribe"] = {"streams": []}
+                streams = row["subscribe"].setdefault("streams", [])
+                seen = {item.get("stream") for item in streams}
+                for item in subscribe:
+                    if item.get("stream") not in seen:
+                        streams.append(item)
+                        seen.add(item.get("stream"))
+                row["_forwarded_from"] = definition["id"]
+            if records is not None:
+                records.append({"id": definition["id"], "_eliminated": True, "forwarded_to": [r["id"] for r in child_rows], "equivalent": True, "reason": "S=∅ ∧ f=forward"})
+            return child_rows
+        if records is not None:
+            records.append({"id": definition["id"], "_eliminated": False, "equivalent": False, "reason": "E-PORT-10 订阅表不等价"})
+    row = {k: definition.get(k) for k in ("id", "role", "version", "contract", "state", "subscribe", "produce", "timer", "ui", "selftest", "fn")}
+    return [row] + [r for child in children for r in _flatten_live(child, records)]
+
+
 def flatten(definition: dict[str, Any]) -> list[dict[str, Any]]:
     """装配结果 → 扁平 body 表；运行时只认这张表，不再看配置树（编译期固化）。"""
-    row = {k: definition.get(k) for k in ("id", "role", "version", "contract", "state", "subscribe", "produce", "timer", "ui", "selftest", "fn")}
-    flat = [row]
-    for child in definition.get("children") or []:
-        flat.extend(flatten(child))
-    return flat
+    return _flatten_live(definition)
 
 
-_META_KEYS = frozenset({"category", "pos", "description", "advanced", "source", "params", "effects", "test_suite", "ui_state", "ui_ports", "ui_fn", "ui_timer", "ui_children", "ui_notes", "_form", "_declared_fields", "slot", "form", "role", "version"})
+def compile_eliminate(definitions: dict[str, Any] | list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """S12 纯组织容器编译期消除：返回 (扁平行, 消除记录)。"""
+    units = definitions if isinstance(definitions, list) else [definitions]
+    records: list[dict[str, Any]] = []
+    rows = [row for unit in units for row in _flatten_live(unit, records)]
+    return rows, records
+
+
+_META_KEYS = frozenset({"category", "pos", "description", "advanced", "source", "params", "effects", "test_suite", "ui_state", "ui_ports", "ui_fn", "ui_timer", "ui_children", "ui_notes", "_form", "_declared_fields", "slot", "form", "role", "version", "modules", "container", "behavior"})
 
 
 class BodyInstance:

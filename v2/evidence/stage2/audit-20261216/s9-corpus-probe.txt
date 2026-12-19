@@ -1,0 +1,68 @@
+﻿== run: 2026-12-16T10:35:55+08:00 cmd: python v2/evidence/audit/audit2-s9-corpus.py ==
+== 1. stream contracts (config/streams/*.yaml) ==
+  dashboard.frames             backpressure=drop   capacity=1024
+  engine.runtime               backpressure=drop   capacity=16
+  engine.to_bus                backpressure=block  capacity=8192
+  entity.deltas                backpressure=block  capacity=4096
+  entity.snapshots             backpressure=block  capacity=4096
+  exec.order                   backpressure=block  capacity=4096
+  factor.ma20                  backpressure=block  capacity=4096
+  factor.perf                  backpressure=block  capacity=4096
+  factor.signal                backpressure=block  capacity=4096
+  feedback.signal              backpressure=block  capacity=256
+  market.bars                  backpressure=block  capacity=4096
+  meta.bodies.generated        backpressure=block  capacity=256
+  meta.config.changes          backpressure=block  capacity=4096
+  meta.problems                backpressure=block  capacity=256
+  meta.render.frames           backpressure=drop   capacity=64
+  pool.signals.commands        backpressure=block  capacity=1024
+  pool.signals.drain           backpressure=block  capacity=2048
+  pool.signals                 backpressure=block  capacity=2048
+  total=18  block=15  drop=3
+
+== 2. who reads a publish()/push() return value (non-test, non-evidence) ==
+  count=1
+    v2\engine\engine.py:85: signal = self.bus.publish(stream_name, envelope)
+
+== 3. who reads `backpressure` off a subscribe item (non-test, non-evidence) ==
+  count=16
+    v2\core\invariants.py:32: # I5 流契约结构：schema / payloadSemantics / filter / partitionKey / backpressure
+    v2\core\invariants.py:33: STREAM_FIELDS: tuple[str, ...] = ("schema", "payloadSemantics", "filter", "partitionKey", "backpressure")
+    v2\core\protocol.py:31: {"field": "subscribe", "required": "否", "type": "[{stream,filter?,backpressure?}]", "rules": "R3 R9 R14"},
+    v2\engine\bus.py:14: __slots__ = ("name", "schema", "payload", "backpressure", "capacity", "buffer", "sent", "dropped", "backpressure_hits")
+    v2\engine\bus.py:16: def __init__(self, name: str, schema: str, payload: str, backpressure: str = "block", capacity: int = 1024) -> None:
+    v2\engine\bus.py:20: self.backpressure = backpressure
+    v2\engine\bus.py:25: self.backpressure_hits = 0
+    v2\engine\bus.py:28: """投递一条事件；返回 backpressure 信号（ok / block / drop）。"""
+    v2\engine\bus.py:31: self.backpressure_hits += 1
+    v2\engine\bus.py:32: if self.backpressure == "drop":
+    v2\engine\bus.py:52: self.backpressure: dict[str, int] = {}
+    v2\engine\bus.py:61: backpressure=contract.get("backpressure", "block"),
+    v2\engine\bus.py:85: self.backpressure[stream_name] = self.backpressure.get(stream_name, 0) + 1
+    v2\engine\bus.py:103: name: {"sent": s.sent, "dropped": s.dropped, "backpressure": s.backpressure_hits, "queued": len(s.buffer)}
+    v2\engine\engine.py:87: self.trace.append({"seq": envelope["seq"], "kind": "backpressure", "stream": stream_name, "signal": signal})
+    v2\resources\operators.py:859: 背压：流契约 capacity 上界 + `backpressure: block`（S9），fn 内不做丢弃。
+
+== 3b. reads of subscribe-item backpressure: item.get('backpressure') / item['backpressure'] ==
+  count=1  (only bus.py:61 contract.get('backpressure') = STREAM-level; no subscribe-item read)
+    v2\engine\bus.py:61: backpressure=contract.get("backpressure", "block"),
+
+== 4. subscribe item shape in config bodies (do items carry backpressure?) ==
+  subscribe entries=28  carrying `backpressure`=28  histogram={'block': 25, 'drop': 3}
+  (yaml.safe_load parse; an earlier line-scan in this probe over-counted 32 — superseded)
+
+== 5. live behaviour: block vs drop at capacity=2, 5 publishes ==
+  block returns=['ok', 'ok', 'block', 'block', 'block']
+        stats={'sent': 5, 'dropped': 0, 'backpressure': 3, 'queued': 2} buffer=[{'i': 0}, {'i': 1}]
+  drop  returns=['ok', 'ok', 'drop', 'drop', 'drop']
+        stats={'sent': 5, 'dropped': 3, 'backpressure': 3, 'queued': 2} buffer=[{'i': 0}, {'i': 1}]
+
+== 6. can a producing body observe the signal? (engine.deliver -> publish) ==
+  deliver() call site of self.publish:
+    self.publish(
+  `self.publish(` assignment in deliver: False
+  `self.trace.append` in publish: True
+  `return signal` in publish: True
+  => signal is recorded in trace and returned; deliver() discards it;
+     no body receives it and nothing slows the producer.
+exit=0

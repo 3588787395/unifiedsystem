@@ -1,0 +1,24 @@
+{
+  "stage": "STAGE-3",
+  "templates_total": 100,
+  "live_business_bodies": 114,
+  "templates_live_loaded": 100,
+  "templates_loaded_from_generated_module": 100,
+  "templates_done_six": 100,
+  "six_totals": {
+    "six_1_artifact_exists": 100,
+    "six_2_regen_hash_equal": 100,
+    "six_3_test_ok": 100,
+    "six_4_live_e2e": 100,
+    "six_5_snapshot_roundtrip": 100,
+    "six_6_delete_keeps_others_run": 100
+  },
+  "pre_gate_ok": true,
+  "pre_gate_rules": [],
+  "pre_gate_problems": [],
+  "regen_mismatch": [],
+  "restore_hot_ok": true,
+  "restored_all_templates": true,
+  "snapshot_bodies": 115,
+  "all_done": true
+}

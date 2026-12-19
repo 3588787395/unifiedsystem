@@ -1,0 +1,69 @@
+# 统一体系统 · 实体增量源（物化器的上游，ST2 2.3 materializer 的输入侧）
+#
+# 形态号 F30「有状态定时算子」：state16 + subscribe8 + produce4 + timer2 = 30
+#   推导：有 state（cursor/emitted）、有 subscribe（engine.to_bus 的 TimerEvent）、
+#   有 produce（entity.deltas）、有 timer（gen_delta）→ 16 + 8 + 4 + 2 = 30。
+#   定时器是唯一节律来源（S2/S13）：不到时无事件，续订由引擎唯一定时器负责，
+#   本统一体的 fn 从不返回 next_trigger。
+#
+# delta_at(n) = {entity: [A,B,C][n%3], op: [upsert,touch,remove][n%3],
+#                delta: {balance: 7n-3, qty: 2n+1, tag: "t{n%7}"}}
+# 全整数、无时钟、无随机数 → 同序号永远同内容，重放字节一致。
+id: delta.gen
+role: 增量源
+version: 1.0.0
+category: source
+fn: sdk.delta.gen
+effects: [StateUpdate, EventProduce]
+# ---- 模块开关（M1–M11，v4.0 §2.1/§3.1）：11 键默认全开，关即编译期消除 ----
+modules:
+  subscribe: true
+  produce: true
+  timer: true
+  snapshot: true
+  observe: true
+  view: true
+  ui: true
+  persist: true
+  control: true
+params:
+  symbol: SH000001
+
+state:
+  schema: entity.cursor
+  version: 1.0.0
+  fields: [cursor, emitted, skipped]
+
+subscribe:
+  # 定时源按订阅接收 TimerEvent（定时器只发事件到总线，不直接调用 fn）
+  - stream: engine.to_bus
+    filter: {kind: TimerEvent}
+    backpressure: block
+
+produce:
+  # 载荷语义 delta：只带变化量；基线由订阅方（物化器）自己持有，
+  # 故 delta 流必须声明 deltaBaseline（阵法 R3）
+  - stream: entity.deltas
+    payload: delta
+    deltaBaseline: {kind: EntitySnapshot, ref: entity.store}
+
+timer:
+  - kind: gen_delta
+    interval: 1
+    end_time: inf
+
+children: []
+
+pos: { x: 160, y: 800, slot: 0 }
+
+ui:
+  title: title
+  role: role
+  fn: fn
+  state: { field: state }
+  in_port: { field: subscribe }
+  out_port: { field: produce }
+  timer: { field: timer }
+
+behavior:
+  kind: delta_source

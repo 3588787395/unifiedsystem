@@ -1,0 +1,10 @@
+=== reviewer measurement log ===
+cwd: /home/user/Doubao/chats/38461119290187010/unifiedsystem
+timestamp: 2026-12-18T23:03:04+08:00
+command: python3 -m pytest v2/tests/test_formation_block.py v2/tests/test_body_form.py v2/tests/test_gate_operator_layer.py v2/tests/test_lock_rework.py v2/tests/test_lock_outside_files.py -q
+--- raw output begin ---
+........................................................................ [ 61%]
+.............................................                            [100%]
+117 passed in 22.07s
+--- raw output end ---
+exit_code: 0

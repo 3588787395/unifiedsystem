@@ -1,0 +1,78 @@
+﻿== command: python v2/evidence/audit/audit2-lock-diskhash.py | start: 2026-12-16T14:44:33+08:00 ==
+# r26-lock-diskhash  time=2026-12-16T14:44:35+08:00
+SEALED groups = ['body_form', 'core', 'engine', 'formation', 'meta', 'terminal', 'test_stub']
+scan() 覆盖文件数 = 23
+
+== 1. 三个决策单 changed_files 在/不在 scan() 覆盖内 ==
+DECISION-A-form-bit-order: status=pending approvers=[] files=1 七组外=0
+   IN  core/protocol.py  disk=02c3231e3b15
+DECISION-B-ui-forced-visualization: status=pending approvers=[] files=9 七组外=3
+   OUT cli.py  disk=None
+   OUT config/bodies/term.display/body.yaml  disk=None
+   IN  engine/timer.py  disk=86ea90e31522
+   IN  meta/canvas.py  disk=e5cb2da08906
+   IN  meta/meta_body.py  disk=5c3a876c239d
+   OUT runtime/spawn.py  disk=None
+   IN  terminal/server.py  disk=938b72bb17ee
+   IN  terminal/static/index.html  disk=9fac866abc49
+   IN  terminal/static/terminal.js  disk=111d7f9b1eb5
+DECISION-C-module-switch-syncviz: status=pending approvers=[] files=12 七组外=6
+   OUT config/bodies/*/body.yaml (14 份，各增 modules 块)  disk=None
+   OUT evidence/stage2/GATE-STATUS.md  disk=None
+   IN  meta/assemble.py  disk=6810843a9952
+   IN  meta/canvas.py  disk=e5cb2da08906
+   IN  meta/meta_body.py  disk=5c3a876c239d
+   IN  seal/formation.py  disk=069722481b6f
+   IN  terminal/static/index.html  disk=9fac866abc49
+   IN  terminal/static/terminal.js  disk=111d7f9b1eb5
+   OUT tests/test_compile_elimination.py  disk=None
+   OUT tests/test_gate_switch_viz.py  disk=None
+   OUT tests/test_module_switch.py  disk=None
+   OUT tests/test_stage2_delay_feedback.py (meta_keys 增 modules)  disk=None
+
+== 2. 最小复现：一张完全合规、只批七组外文件的单 → verify() 退出码 ==
+probe target = cli.py; 真实磁盘哈希(直读) = c521657a96a3c2d323f3cf825902200a18cd9e6148fff8a22c52fb293402a9da
+  scan() 是否覆盖它 = False
+verify() -> exit=1
+    cli.py: 已被批准过的文件不在磁盘上（被删除）
+结论：文件存在且哈希完全匹配时，是否仍被判「被删除」= True
+
+== 3. 对照组：同一张单但目标换成七组内文件 → verify() 退出码 ==
+verify() -> exit=0  problems=[]
+
+== 4. 若不批 B/C，pending 仍在时 verify() 的退出码分层（读代码 + 实测）==
+lock.py L317-319: pending 非空 -> return 2（锁一致、有待审批）
+lock.py L256-260: 任何 MISMATCH -> return 1（先于 pending 判定）
+=> 只要 8 个 MISMATCH 未清，退出码恒为 1；清掉后若 B/C 仍 pending 则为 2，不是 0。
+
+== 5. DECISION-B / C 声明的 sha256_after 与磁盘比对 ==
+
+DECISION-B-ui-forced-visualization: sha256_after 条目 = 9
+   OUT-OF-SEAL                        cli.py
+   OUT-OF-SEAL                        config/bodies/term.display/body.yaml
+   MATCH                              engine/timer.py
+   MISMATCH declared=66ac06592063     meta/canvas.py
+   MISMATCH declared=72c7cb3e4e28     meta/meta_body.py
+   OUT-OF-SEAL                        runtime/spawn.py
+   MATCH                              terminal/server.py
+   MISMATCH declared=3199146d7e01     terminal/static/index.html
+   MISMATCH declared=5cfd5af1a948     terminal/static/terminal.js
+
+DECISION-C-module-switch-syncviz: sha256_after 条目 = 7
+   OUT-OF-SEAL                        config/bodies/*/body.yaml (14 份，各增 modules 块)
+   OUT-OF-SEAL                        evidence/stage2/GATE-STATUS.md
+   MATCH                              meta/assemble.py
+   MATCH                              meta/canvas.py
+   MATCH                              meta/meta_body.py
+   MATCH                              seal/formation.py
+   MATCH                              terminal/static/index.html
+   MATCH                              terminal/static/terminal.js
+   OUT-OF-SEAL                        tests/test_compile_elimination.py
+   OUT-OF-SEAL                        tests/test_gate_switch_viz.py
+   OUT-OF-SEAL                        tests/test_module_switch.py
+   OUT-OF-SEAL                        tests/test_stage2_delay_feedback.py (meta_keys 增 modules)
+
+== 6. 结论 == 摘录 ==
+VERDICT-21 §3 断言 A（disk_hash 对七组外文件恒 None）: 复现
+VERDICT-21 §3 断言 B（只批 B 无效，B 声明哈希是 C 改动前旧值）: 见 §5 的 MISMATCH 行
+exit=0 | end: 2026-12-16T14:44:36+08:00

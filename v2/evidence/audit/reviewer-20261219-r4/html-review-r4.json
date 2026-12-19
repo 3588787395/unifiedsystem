@@ -1,0 +1,51 @@
+{
+  "stat": {
+    "title": "统一体系统 v2 · 需求驱动可视化审核包（r4）",
+    "h1": "统一体系统 v2 · 需求驱动可视化审核包（r4）",
+    "h2": 9,
+    "tables": 3,
+    "tabs": 5,
+    "ext": [],
+    "req_rows": 195,
+    "nc": 10,
+    "rounds": 4,
+    "kpis": 136
+  },
+  "data_match": {
+    "req_rows_eq": true,
+    "prog_verified_eq": true,
+    "prog_total_eq": true,
+    "nc_eq": true,
+    "summary": {
+      "已验证": 134,
+      "部分": 19,
+      "未覆盖": 33,
+      "后续阶段": 6,
+      "进行中": 1,
+      "待reviewer": 2,
+      "待封存": 0
+    }
+  },
+  "uncov_rows": 33,
+  "search_R9_rows": 0,
+  "inspector_head": "需求 ID\nCON-S1 · 已验证\n需求原文\n系统只有引擎和统一体；其他一切（设计器/画布/看板/日志/编译器/校验器/测试器）全部同构为统一体\n出处\nv2/docs/2-约束总表.md · v0.7 F-ENG-01、v3.0 §0、v11.0 §1.1、v12.0 A1\n实现位置\nv2/engine/* · v2/core/* · v2/meta/* · v2/seal/*\n验证方式 / 测试\nv2/tests/test_engine.py, test_pipeline_e2e.py\n证据路径\nlead-20261218-r3/01-pytest-full.log（485 passed）",
+  "proto": {
+    "nodes": 14,
+    "edges": 20,
+    "rules": 16,
+    "forms": 32,
+    "ext": 3
+  },
+  "r9": {
+    "dim": 10,
+    "lit": 4,
+    "text": "R9 · 双向订阅必须有延迟统一体打断\n目标：4 个统一体 · 4 条连线\nR9 双向订阅必须有延迟统一体打断\n已高亮该规则覆盖的节点/连线；点击空白处清除。\n命中统一体\ndelay_feedback\n节点\nexec.order\n节点\nfactor.perf\n节点\nsrc.signal\n节点\n命中连线\nfactor.perf\nfactor.perf→delay_feedback\nfactor.si"
+  },
+  "delay": {
+    "text": "delay_feedback\n延迟 · F30 有状态定时算子\n六件事全过\n◆ R9 打断点\n闭环成员\nfn\nsdk.delay.feedback\ncounters\nin 0 / out 0\nstate\ndelay.feedback v1.0.0\ntimer\nflush_delay@1s\nchildren\n0\n输入端口（点击流名高亮连线）\n○ factor.perf\nblock\n○ engine.to_bus\nblock · 外部\n输出端口\nfeedback.signal ●\n2 消费\n六件事\nC1 ✓\nC2 ✓\nC3 ✓\nC4 ✓\nC5 ✓\nC6 ✓\n适用规则（点击高亮）\nR1 · id 全局唯一\nR2 · fn 签名 + 效果只含 StateUpdate/EventProduce\nR3 · subscribe/produce 引用的流必须已声明\nR4 · timer 合法：interval>0 且 end_time>now 或 inf\nR6 · ui 覆盖所有已填字段\nR7 · ui 不可为空\nR8 · 有 state 则 ui 必须有 state 区\nR9 · 双向订阅必须有延迟统一体打断\nR12 · 产物哈希 == 重新生成哈希\nR13 · 字段组合 ∈ 32 形态（F00/F16 非法）\nR14 · 键合合法性（上游有 produce 且下游有 subscribe）\nR15 · 泡利不相容（全局 id 唯一）\n清除选中 / 回到总览",
+    "has_bp": true,
+    "has_timer": true
+  },
+  "pageerrors": [],
+  "console_errors": []
+}

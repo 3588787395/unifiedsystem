@@ -1,0 +1,2762 @@
+{
+  "rules": [
+    {
+      "id": "R1",
+      "name": "id 全局唯一"
+    },
+    {
+      "id": "R2",
+      "name": "fn 签名 + 效果只含 StateUpdate/EventProduce"
+    },
+    {
+      "id": "R3",
+      "name": "subscribe/produce 引用的流必须已声明"
+    },
+    {
+      "id": "R4",
+      "name": "timer 合法：interval>0 且 end_time>now 或 inf"
+    },
+    {
+      "id": "R5",
+      "name": "children 子体递归符合本协议"
+    },
+    {
+      "id": "R6",
+      "name": "ui 覆盖所有已填字段"
+    },
+    {
+      "id": "R7",
+      "name": "ui 不可为空"
+    },
+    {
+      "id": "R8",
+      "name": "有 state 则 ui 必须有 state 区"
+    },
+    {
+      "id": "R9",
+      "name": "双向订阅必须有延迟统一体打断"
+    },
+    {
+      "id": "R10",
+      "name": "children 深度 ≤ 4（K/L/M/N 层）"
+    },
+    {
+      "id": "R11",
+      "name": "children 数 ≤ 层容量 K:2/L:8/M:18/N:32"
+    },
+    {
+      "id": "R12",
+      "name": "产物哈希 == 重新生成哈希"
+    },
+    {
+      "id": "R13",
+      "name": "字段组合 ∈ 32 形态（F00/F16 非法）"
+    },
+    {
+      "id": "R14",
+      "name": "键合合法性（上游有 produce 且下游有 subscribe）"
+    },
+    {
+      "id": "R15",
+      "name": "泡利不相容（全局 id 唯一）"
+    },
+    {
+      "id": "R16",
+      "name": "洪特规则（同层子体槽位不重叠）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "F00",
+      "name": "无能力且无 children",
+      "legal": false
+    },
+    {
+      "form": "F01",
+      "name": "纯组织",
+      "legal": true
+    },
+    {
+      "form": "F02",
+      "name": "纯定时",
+      "legal": true
+    },
+    {
+      "form": "F03",
+      "name": "定时组",
+      "legal": true
+    },
+    {
+      "form": "F04",
+      "name": "纯源",
+      "legal": true
+    },
+    {
+      "form": "F05",
+      "name": "源组",
+      "legal": true
+    },
+    {
+      "form": "F06",
+      "name": "定时源",
+      "legal": true
+    },
+    {
+      "form": "F07",
+      "name": "定时源组",
+      "legal": true
+    },
+    {
+      "form": "F08",
+      "name": "纯汇",
+      "legal": true
+    },
+    {
+      "form": "F09",
+      "name": "汇组",
+      "legal": true
+    },
+    {
+      "form": "F10",
+      "name": "定时汇",
+      "legal": true
+    },
+    {
+      "form": "F11",
+      "name": "定时汇组",
+      "legal": true
+    },
+    {
+      "form": "F12",
+      "name": "纯算子",
+      "legal": true
+    },
+    {
+      "form": "F13",
+      "name": "算子组",
+      "legal": true
+    },
+    {
+      "form": "F14",
+      "name": "定时算子",
+      "legal": true
+    },
+    {
+      "form": "F15",
+      "name": "定时算子组",
+      "legal": true
+    },
+    {
+      "form": "F16",
+      "name": "无能力且无 children",
+      "legal": false
+    },
+    {
+      "form": "F17",
+      "name": "状态组",
+      "legal": true
+    },
+    {
+      "form": "F18",
+      "name": "纯池",
+      "legal": true
+    },
+    {
+      "form": "F19",
+      "name": "池组",
+      "legal": true
+    },
+    {
+      "form": "F20",
+      "name": "状态源",
+      "legal": true
+    },
+    {
+      "form": "F21",
+      "name": "状态源组",
+      "legal": true
+    },
+    {
+      "form": "F22",
+      "name": "状态定时源",
+      "legal": true
+    },
+    {
+      "form": "F23",
+      "name": "状态定时源组",
+      "legal": true
+    },
+    {
+      "form": "F24",
+      "name": "状态汇",
+      "legal": true
+    },
+    {
+      "form": "F25",
+      "name": "状态汇组",
+      "legal": true
+    },
+    {
+      "form": "F26",
+      "name": "状态定时汇",
+      "legal": true
+    },
+    {
+      "form": "F27",
+      "name": "状态定时汇组",
+      "legal": true
+    },
+    {
+      "form": "F28",
+      "name": "有状态算子",
+      "legal": true
+    },
+    {
+      "form": "F29",
+      "name": "有状态算子组",
+      "legal": true
+    },
+    {
+      "form": "F30",
+      "name": "有状态定时算子",
+      "legal": true
+    },
+    {
+      "form": "F31",
+      "name": "复合全能力",
+      "legal": true
+    }
+  ],
+  "visual": {
+    "bounds": {
+      "x": 0.0,
+      "y": 0.0,
+      "w": 1770.0,
+      "h": 1190.0
+    },
+    "nodes": [
+      {
+        "id": "dashboard_view",
+        "role": "视图",
+        "category": "view",
+        "fn": "sdk.dashboard.view",
+        "form": "F28",
+        "form_label": "有状态算子",
+        "x": 1430.0,
+        "y": 500.0,
+        "w": 280.0,
+        "h": 210.0,
+        "status": "green",
+        "six": {
+          "C1_产物存在": true,
+          "C2_哈希一致": true,
+          "C3_测试通过": true,
+          "C4_端到端数据": true,
+          "C5_快照恢复": true,
+          "C6_删除检验": true
+        },
+        "counters": {
+          "in": 0,
+          "out": 0
+        },
+        "state_schema": "dashboard.view v1.0.0",
+        "timer": [],
+        "in_ports": [
+          {
+            "i": 0,
+            "stream": "factor.ma20",
+            "backpressure": "block",
+            "filter": {
+              "kind": "FactorEvent"
+            },
+            "external": false,
+            "producer": "factor_calc"
+          },
+          {
+            "i": 1,
+            "stream": "pool.signals.drain",
+            "backpressure": "block",
+            "filter": {
+              "kind": "PoolEvent"
+            },
+            "external": false,
+            "producer": "signal_pool"
+          },
+          {
+            "i": 2,
+            "stream": "entity.snapshots",
+            "backpressure": "block",
+            "filter": {
+              "kind": "EntitySnapshot"
+            },
+            "external": false,
+            "producer": "materializer"
+          },
+          {
+            "i": 3,
+            "stream": "factor.signal",
+            "backpressure": "block",
+            "filter": {
+              "kind": "SignalEvent"
+            },
+            "external": false,
+            "producer": "src.signal"
+          },
+          {
+            "i": 4,
+            "stream": "exec.order",
+            "backpressure": "block",
+            "filter": {
+              "kind": "OrderEvent"
+            },
+            "external": false,
+            "producer": "exec.order"
+          },
+          {
+            "i": 5,
+            "stream": "factor.perf",
+            "backpressure": "block",
+            "filter": {
+              "kind": "PerformanceEvent"
+            },
+            "external": false,
+            "producer": "factor.perf"
+          },
+          {
+            "i": 6,
+            "stream": "feedback.signal",
+            "backpressure": "block",
+            "filter": {
+              "kind": "FeedbackEvent"
+            },
+            "external": false,
+            "producer": "delay_feedback"
+          }
+        ],
+        "out_ports": [
+          {
+            "i": 0,
+            "stream": "dashboard.frames",
+            "payload": "snapshot",
+            "backpressure": "drop",
+            "consumers": []
+          }
+        ],
+        "breakpoint": false,
+        "cycle": false,
+        "position": [
+          1430.0,
+          500.0
+        ]
+      },
+      {
+        "id": "delay_feedback",
+        "role": "延迟",
+        "category": "delay",
+        "fn": "sdk.delay.feedback",
+        "form": "F30",
+        "form_label": "有状态定时算子",
+        "x": 1430.0,
+        "y": 140.0,
+        "w": 280.0,
+        "h": 210.0,
+        "status": "green",
+        "six": {
+          "C1_产物存在": true,
+          "C2_哈希一致": true,
+          "C3_测试通过": true,
+          "C4_端到端数据": true,
+          "C5_快照恢复": true,
+          "C6_删除检验": true
+        },
+        "counters": {
+          "in": 0,
+          "out": 0
+        },
+        "state_schema": "delay.feedback v1.0.0",
+        "timer": [
+          "flush_delay@1s"
+        ],
+        "in_ports": [
+          {
+            "i": 0,
+            "stream": "factor.perf",
+            "backpressure": "block",
+            "filter": {
+              "kind": "PerformanceEvent"
+            },
+            "external": false,
+            "producer": "factor.perf"
+          },
+          {
+            "i": 1,
+            "stream": "engine.to_bus",
+            "backpressure": "block",
+            "filter": {
+              "kind": "TimerEvent"
+            },
+            "external": true,
+            "producer": ""
+          }
+        ],
+        "out_ports": [
+          {
+            "i": 0,
+            "stream": "feedback.signal",
+            "payload": "snapshot",
+            "backpressure": "block",
+            "consumers": [
+              "dashboard_view",
+              "src.signal"
+            ]
+          }
+        ],
+        "breakpoint": true,
+        "cycle": true,
+        "position": [
+          1430.0,
+          140.0
+        ]
+      },
+      {
+        "id": "delta.gen",
+        "role": "增量源",
+        "category": "source",
+        "fn": "sdk.delta.gen",
+        "form": "F30",
+        "form_label": "有状态定时算子",
+        "x": 30.0,
+        "y": 140.0,
+        "w": 280.0,
+        "h": 210.0,
+        "status": "green",
+        "six": {
+          "C1_产物存在": true,
+          "C2_哈希一致": true,
+          "C3_测试通过": true,
+          "C4_端到端数据": true,
+          "C5_快照恢复": true,
+          "C6_删除检验": true
+        },
+        "counters": {
+          "in": 0,
+          "out": 0
+        },
+        "state_schema": "entity.cursor v1.0.0",
+        "timer": [
+          "gen_delta@1s"
+        ],
+        "in_ports": [
+          {
+            "i": 0,
+            "stream": "engine.to_bus",
+            "backpressure": "block",
+            "filter": {
+              "kind": "TimerEvent"
+            },
+            "external": true,
+            "producer": ""
+          }
+        ],
+        "out_ports": [
+          {
+            "i": 0,
+            "stream": "entity.deltas",
+            "payload": "delta",
+            "backpressure": "block",
+            "consumers": [
+              "materializer"
+            ]
+          }
+        ],
+        "breakpoint": false,
+        "cycle": false,
+        "position": [
+          30.0,
+          140.0
+        ]
+      },
+      {
+        "id": "exec.order",
+        "role": "执行",
+        "category": "exec",
+        "fn": "sdk.exec.order",
+        "form": "F28",
+        "form_label": "有状态算子",
+        "x": 380.0,
+        "y": 860.0,
+        "w": 280.0,
+        "h": 210.0,
+        "status": "green",
+        "six": {
+          "C1_产物存在": true,
+          "C2_哈希一致": true,
+          "C3_测试通过": true,
+          "C4_端到端数据": true,
+          "C5_快照恢复": true,
+          "C6_删除检验": true
+        },
+        "counters": {
+          "in": 0,
+          "out": 0
+        },
+        "state_schema": "exec.order v1.0.0",
+        "timer": [],
+        "in_ports": [
+          {
+            "i": 0,
+            "stream": "factor.signal",
+            "backpressure": "block",
+            "filter": {
+              "kind": "SignalEvent"
+            },
+            "external": false,
+            "producer": "src.signal"
+          }
+        ],
+        "out_ports": [
+          {
+            "i": 0,
+            "stream": "exec.order",
+            "payload": "snapshot",
+            "backpressure": "block",
+            "consumers": [
+              "dashboard_view",
+              "factor.perf"
+            ]
+          }
+        ],
+        "breakpoint": false,
+        "cycle": true,
+        "position": [
+          380.0,
+          860.0
+        ]
+      },
+      {
+        "id": "factor.perf",
+        "role": "绩效",
+        "category": "operator",
+        "fn": "sdk.factor.perf",
+        "form": "F28",
+        "form_label": "有状态算子",
+        "x": 1080.0,
+        "y": 500.0,
+        "w": 280.0,
+        "h": 210.0,
+        "status": "green",
+        "six": {
+          "C1_产物存在": true,
+          "C2_哈希一致": true,
+          "C3_测试通过": true,
+          "C4_端到端数据": true,
+          "C5_快照恢复": true,
+          "C6_删除检验": true
+        },
+        "counters": {
+          "in": 0,
+          "out": 0
+        },
+        "state_schema": "factor.perf v1.0.0",
+        "timer": [],
+        "in_ports": [
+          {
+            "i": 0,
+            "stream": "exec.order",
+            "backpressure": "block",
+            "filter": {
+              "kind": "OrderEvent"
+            },
+            "external": false,
+            "producer": "exec.order"
+          }
+        ],
+        "out_ports": [
+          {
+            "i": 0,
+            "stream": "factor.perf",
+            "payload": "snapshot",
+            "backpressure": "block",
+            "consumers": [
+              "dashboard_view",
+              "delay_feedback"
+            ]
+          }
+        ],
+        "breakpoint": false,
+        "cycle": true,
+        "position": [
+          1080.0,
+          500.0
+        ]
+      },
+      {
+        "id": "factor_calc",
+        "role": "算子",
+        "category": "operator",
+        "fn": "sdk.factor.ma20",
+        "form": "F28",
+        "form_label": "有状态算子",
+        "x": 730.0,
+        "y": 500.0,
+        "w": 280.0,
+        "h": 210.0,
+        "status": "green",
+        "six": {
+          "C1_产物存在": true,
+          "C2_哈希一致": true,
+          "C3_测试通过": true,
+          "C4_端到端数据": true,
+          "C5_快照恢复": true,
+          "C6_删除检验": true
+        },
+        "counters": {
+          "in": 0,
+          "out": 0
+        },
+        "state_schema": "factor.window20 v1.0.0",
+        "timer": [],
+        "in_ports": [
+          {
+            "i": 0,
+            "stream": "market.bars",
+            "backpressure": "block",
+            "filter": {},
+            "external": false,
+            "producer": "tick_source"
+          }
+        ],
+        "out_ports": [
+          {
+            "i": 0,
+            "stream": "factor.ma20",
+            "payload": "snapshot",
+            "backpressure": "block",
+            "consumers": [
+              "dashboard_view",
+              "sink.factor"
+            ]
+          }
+        ],
+        "breakpoint": false,
+        "cycle": false,
+        "position": [
+          730.0,
+          500.0
+        ]
+      },
+      {
+        "id": "materializer",
+        "role": "物化器",
+        "category": "materializer",
+        "fn": "sdk.materializer.store",
+        "form": "F28",
+        "form_label": "有状态算子",
+        "x": 380.0,
+        "y": 500.0,
+        "w": 280.0,
+        "h": 210.0,
+        "status": "green",
+        "six": {
+          "C1_产物存在": true,
+          "C2_哈希一致": true,
+          "C3_测试通过": true,
+          "C4_端到端数据": true,
+          "C5_快照恢复": true,
+          "C6_删除检验": true
+        },
+        "counters": {
+          "in": 0,
+          "out": 0
+        },
+        "state_schema": "entity.store v1.0.0",
+        "timer": [],
+        "in_ports": [
+          {
+            "i": 0,
+            "stream": "entity.deltas",
+            "backpressure": "block",
+            "filter": {
+              "kind": "EntityDelta"
+            },
+            "external": false,
+            "producer": "delta.gen"
+          }
+        ],
+        "out_ports": [
+          {
+            "i": 0,
+            "stream": "entity.snapshots",
+            "payload": "snapshot",
+            "backpressure": "block",
+            "consumers": [
+              "dashboard_view",
+              "materializer.record"
+            ]
+          }
+        ],
+        "breakpoint": false,
+        "cycle": false,
+        "position": [
+          380.0,
+          500.0
+        ]
+      },
+      {
+        "id": "materializer.record",
+        "role": "物化记录汇",
+        "category": "sink",
+        "fn": "sdk.recorder.snapshots",
+        "form": "F24",
+        "form_label": "状态汇",
+        "x": 1080.0,
+        "y": 140.0,
+        "w": 280.0,
+        "h": 210.0,
+        "status": "green",
+        "six": {
+          "C1_产物存在": true,
+          "C2_哈希一致": true,
+          "C3_测试通过": true,
+          "C4_端到端数据": true,
+          "C5_快照恢复": true,
+          "C6_删除检验": true
+        },
+        "counters": {
+          "in": 0,
+          "out": 0
+        },
+        "state_schema": "entity.record v1.0.0",
+        "timer": [],
+        "in_ports": [
+          {
+            "i": 0,
+            "stream": "entity.snapshots",
+            "backpressure": "block",
+            "filter": {
+              "kind": "EntitySnapshot"
+            },
+            "external": false,
+            "producer": "materializer"
+          }
+        ],
+        "out_ports": [],
+        "breakpoint": false,
+        "cycle": false,
+        "position": [
+          1080.0,
+          140.0
+        ]
+      },
+      {
+        "id": "meta.self",
+        "role": "生成角色",
+        "category": "generator",
+        "fn": "meta.generator",
+        "form": "F30",
+        "form_label": "有状态定时算子",
+        "x": 30.0,
+        "y": 500.0,
+        "w": 280.0,
+        "h": 210.0,
+        "status": "green",
+        "six": {
+          "C1_产物存在": true,
+          "C2_哈希一致": true,
+          "C3_测试通过": true,
+          "C4_端到端数据": true,
+          "C5_快照恢复": true,
+          "C6_删除检验": true
+        },
+        "counters": {
+          "in": 0,
+          "out": 0
+        },
+        "state_schema": "meta.state v1.0.0",
+        "timer": [
+          "autovalidate@2s",
+          "autosave@30s"
+        ],
+        "in_ports": [
+          {
+            "i": 0,
+            "stream": "meta.config.changes",
+            "backpressure": "block",
+            "filter": {},
+            "external": true,
+            "producer": ""
+          },
+          {
+            "i": 1,
+            "stream": "engine.runtime",
+            "backpressure": "drop",
+            "filter": {},
+            "external": true,
+            "producer": ""
+          }
+        ],
+        "out_ports": [
+          {
+            "i": 0,
+            "stream": "meta.render.frames",
+            "payload": "snapshot",
+            "backpressure": "drop",
+            "consumers": [
+              "term.display"
+            ]
+          },
+          {
+            "i": 1,
+            "stream": "meta.bodies.generated",
+            "payload": "snapshot",
+            "backpressure": "block",
+            "consumers": [
+              "term.display"
+            ]
+          },
+          {
+            "i": 2,
+            "stream": "meta.problems",
+            "payload": "command",
+            "backpressure": "block",
+            "consumers": [
+              "term.display"
+            ]
+          }
+        ],
+        "breakpoint": false,
+        "cycle": false,
+        "position": [
+          30.0,
+          500.0
+        ]
+      },
+      {
+        "id": "signal_pool",
+        "role": "池",
+        "category": "pool",
+        "fn": "sdk.pool.signal",
+        "form": "F31",
+        "form_label": "复合全能力",
+        "x": 730.0,
+        "y": 860.0,
+        "w": 280.0,
+        "h": 210.0,
+        "status": "green",
+        "six": {
+          "C1_产物存在": true,
+          "C2_哈希一致": true,
+          "C3_测试通过": true,
+          "C4_端到端数据": true,
+          "C5_快照恢复": true,
+          "C6_删除检验": true
+        },
+        "counters": {
+          "in": 0,
+          "out": 0
+        },
+        "state_schema": "pool.signals v1.0.0",
+        "timer": [
+          "expire_scan@1s"
+        ],
+        "in_ports": [
+          {
+            "i": 0,
+            "stream": "market.bars",
+            "backpressure": "block",
+            "filter": {},
+            "external": false,
+            "producer": "tick_source"
+          },
+          {
+            "i": 1,
+            "stream": "engine.to_bus",
+            "backpressure": "block",
+            "filter": {
+              "kind": "TimerEvent"
+            },
+            "external": true,
+            "producer": ""
+          },
+          {
+            "i": 2,
+            "stream": "pool.signals.commands",
+            "backpressure": "block",
+            "filter": {
+              "kind": "PoolCommand"
+            },
+            "external": false,
+            "producer": "signal_pool"
+          }
+        ],
+        "out_ports": [
+          {
+            "i": 0,
+            "stream": "pool.signals.commands",
+            "payload": "command",
+            "backpressure": "block",
+            "consumers": [
+              "signal_pool"
+            ]
+          },
+          {
+            "i": 1,
+            "stream": "pool.signals",
+            "payload": "command",
+            "backpressure": "block",
+            "consumers": []
+          },
+          {
+            "i": 2,
+            "stream": "pool.signals.drain",
+            "payload": "snapshot",
+            "backpressure": "block",
+            "consumers": [
+              "dashboard_view"
+            ]
+          }
+        ],
+        "breakpoint": false,
+        "cycle": false,
+        "position": [
+          730.0,
+          860.0
+        ]
+      },
+      {
+        "id": "sink.factor",
+        "role": "汇",
+        "category": "sink",
+        "fn": "sdk.sink.factor_file",
+        "form": "F24",
+        "form_label": "状态汇",
+        "x": 1080.0,
+        "y": 860.0,
+        "w": 280.0,
+        "h": 210.0,
+        "status": "green",
+        "six": {
+          "C1_产物存在": true,
+          "C2_哈希一致": true,
+          "C3_测试通过": true,
+          "C4_端到端数据": true,
+          "C5_快照恢复": true,
+          "C6_删除检验": true
+        },
+        "counters": {
+          "in": 0,
+          "out": 0
+        },
+        "state_schema": "sink.counter v1.0.0",
+        "timer": [],
+        "in_ports": [
+          {
+            "i": 0,
+            "stream": "factor.ma20",
+            "backpressure": "block",
+            "filter": {},
+            "external": false,
+            "producer": "factor_calc"
+          }
+        ],
+        "out_ports": [],
+        "breakpoint": false,
+        "cycle": false,
+        "position": [
+          1080.0,
+          860.0
+        ]
+      },
+      {
+        "id": "src.signal",
+        "role": "信号源",
+        "category": "source",
+        "fn": "sdk.factor.signal",
+        "form": "F30",
+        "form_label": "有状态定时算子",
+        "x": 30.0,
+        "y": 860.0,
+        "w": 280.0,
+        "h": 210.0,
+        "status": "green",
+        "six": {
+          "C1_产物存在": true,
+          "C2_哈希一致": true,
+          "C3_测试通过": true,
+          "C4_端到端数据": true,
+          "C5_快照恢复": true,
+          "C6_删除检验": true
+        },
+        "counters": {
+          "in": 0,
+          "out": 0
+        },
+        "state_schema": "source.signal v1.0.0",
+        "timer": [
+          "emit_signal@1s"
+        ],
+        "in_ports": [
+          {
+            "i": 0,
+            "stream": "engine.to_bus",
+            "backpressure": "block",
+            "filter": {
+              "kind": "TimerEvent"
+            },
+            "external": true,
+            "producer": ""
+          },
+          {
+            "i": 1,
+            "stream": "feedback.signal",
+            "backpressure": "block",
+            "filter": {
+              "kind": "FeedbackEvent"
+            },
+            "external": false,
+            "producer": "delay_feedback"
+          }
+        ],
+        "out_ports": [
+          {
+            "i": 0,
+            "stream": "factor.signal",
+            "payload": "snapshot",
+            "backpressure": "block",
+            "consumers": [
+              "dashboard_view",
+              "exec.order"
+            ]
+          }
+        ],
+        "breakpoint": false,
+        "cycle": true,
+        "position": [
+          30.0,
+          860.0
+        ]
+      },
+      {
+        "id": "term.display",
+        "role": "显示角色",
+        "category": "terminal",
+        "fn": "terminal.display",
+        "form": "F24",
+        "form_label": "状态汇",
+        "x": 730.0,
+        "y": 140.0,
+        "w": 280.0,
+        "h": 210.0,
+        "status": "green",
+        "six": {
+          "C1_产物存在": true,
+          "C2_哈希一致": true,
+          "C3_测试通过": true,
+          "C4_端到端数据": true,
+          "C5_快照恢复": true,
+          "C6_删除检验": true
+        },
+        "counters": {
+          "in": 0,
+          "out": 0
+        },
+        "state_schema": "terminal.state v1.0.0",
+        "timer": [],
+        "in_ports": [
+          {
+            "i": 0,
+            "stream": "meta.render.frames",
+            "backpressure": "drop",
+            "filter": {},
+            "external": false,
+            "producer": "meta.self"
+          },
+          {
+            "i": 1,
+            "stream": "engine.runtime",
+            "backpressure": "drop",
+            "filter": {},
+            "external": true,
+            "producer": ""
+          },
+          {
+            "i": 2,
+            "stream": "meta.bodies.generated",
+            "backpressure": "block",
+            "filter": {},
+            "external": false,
+            "producer": "meta.self"
+          },
+          {
+            "i": 3,
+            "stream": "meta.problems",
+            "backpressure": "block",
+            "filter": {},
+            "external": false,
+            "producer": "meta.self"
+          }
+        ],
+        "out_ports": [],
+        "breakpoint": false,
+        "cycle": false,
+        "position": [
+          730.0,
+          140.0
+        ]
+      },
+      {
+        "id": "tick_source",
+        "role": "行情源",
+        "category": "source",
+        "fn": "sdk.source.tick_bars",
+        "form": "F30",
+        "form_label": "有状态定时算子",
+        "x": 380.0,
+        "y": 140.0,
+        "w": 280.0,
+        "h": 210.0,
+        "status": "green",
+        "six": {
+          "C1_产物存在": true,
+          "C2_哈希一致": true,
+          "C3_测试通过": true,
+          "C4_端到端数据": true,
+          "C5_快照恢复": true,
+          "C6_删除检验": true
+        },
+        "counters": {
+          "in": 0,
+          "out": 0
+        },
+        "state_schema": "source.cursor v1.0.0",
+        "timer": [
+          "pull_bars@1s"
+        ],
+        "in_ports": [
+          {
+            "i": 0,
+            "stream": "engine.to_bus",
+            "backpressure": "block",
+            "filter": {
+              "kind": "TimerEvent"
+            },
+            "external": true,
+            "producer": ""
+          }
+        ],
+        "out_ports": [
+          {
+            "i": 0,
+            "stream": "market.bars",
+            "payload": "snapshot",
+            "backpressure": "block",
+            "consumers": [
+              "factor_calc",
+              "signal_pool"
+            ]
+          }
+        ],
+        "breakpoint": false,
+        "cycle": false,
+        "position": [
+          380.0,
+          140.0
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "id": "link.factor_calc->dashboard_view",
+        "src": "factor_calc",
+        "dst": "dashboard_view",
+        "stream": "factor.ma20",
+        "points": [
+          [
+            1010.0,
+            562.5
+          ],
+          [
+            1018.0,
+            562.5
+          ],
+          [
+            1018.0,
+            758.0
+          ],
+          [
+            1422.0,
+            758.0
+          ],
+          [
+            1422.0,
+            562.5
+          ],
+          [
+            1430.0,
+            562.5
+          ]
+        ],
+        "kind": "forward",
+        "broken": false,
+        "src_port": 0,
+        "dst_port": 0,
+        "payload": "snapshot",
+        "backpressure": "block",
+        "rules": [
+          "R3",
+          "R14"
+        ],
+        "ports": {
+          "from": {
+            "node": "factor_calc",
+            "index": 0
+          },
+          "to": {
+            "node": "dashboard_view",
+            "index": 0
+          }
+        }
+      },
+      {
+        "id": "link.signal_pool->dashboard_view",
+        "src": "signal_pool",
+        "dst": "dashboard_view",
+        "stream": "pool.signals.drain",
+        "points": [
+          [
+            1010.0,
+            956.5
+          ],
+          [
+            1018.0,
+            956.5
+          ],
+          [
+            1018.0,
+            765.0
+          ],
+          [
+            1415.0,
+            765.0
+          ],
+          [
+            1415.0,
+            579.5
+          ],
+          [
+            1430.0,
+            579.5
+          ]
+        ],
+        "kind": "forward",
+        "broken": false,
+        "src_port": 2,
+        "dst_port": 1,
+        "payload": "snapshot",
+        "backpressure": "block",
+        "rules": [
+          "R3",
+          "R14"
+        ],
+        "ports": {
+          "from": {
+            "node": "signal_pool",
+            "index": 2
+          },
+          "to": {
+            "node": "dashboard_view",
+            "index": 1
+          }
+        }
+      },
+      {
+        "id": "link.materializer->dashboard_view",
+        "src": "materializer",
+        "dst": "dashboard_view",
+        "stream": "entity.snapshots",
+        "points": [
+          [
+            660.0,
+            562.5
+          ],
+          [
+            668.0,
+            562.5
+          ],
+          [
+            668.0,
+            772.0
+          ],
+          [
+            1408.0,
+            772.0
+          ],
+          [
+            1408.0,
+            596.5
+          ],
+          [
+            1430.0,
+            596.5
+          ]
+        ],
+        "kind": "forward",
+        "broken": false,
+        "src_port": 0,
+        "dst_port": 2,
+        "payload": "snapshot",
+        "backpressure": "block",
+        "rules": [
+          "R3",
+          "R14"
+        ],
+        "ports": {
+          "from": {
+            "node": "materializer",
+            "index": 0
+          },
+          "to": {
+            "node": "dashboard_view",
+            "index": 2
+          }
+        }
+      },
+      {
+        "id": "link.src.signal->dashboard_view",
+        "src": "src.signal",
+        "dst": "dashboard_view",
+        "stream": "factor.signal",
+        "points": [
+          [
+            310.0,
+            922.5
+          ],
+          [
+            318.0,
+            922.5
+          ],
+          [
+            318.0,
+            779.0
+          ],
+          [
+            1401.0,
+            779.0
+          ],
+          [
+            1401.0,
+            613.5
+          ],
+          [
+            1430.0,
+            613.5
+          ]
+        ],
+        "kind": "forward",
+        "broken": false,
+        "src_port": 0,
+        "dst_port": 3,
+        "payload": "snapshot",
+        "backpressure": "block",
+        "rules": [
+          "R3",
+          "R14"
+        ],
+        "ports": {
+          "from": {
+            "node": "src.signal",
+            "index": 0
+          },
+          "to": {
+            "node": "dashboard_view",
+            "index": 3
+          }
+        }
+      },
+      {
+        "id": "link.exec.order->dashboard_view",
+        "src": "exec.order",
+        "dst": "dashboard_view",
+        "stream": "exec.order",
+        "points": [
+          [
+            660.0,
+            922.5
+          ],
+          [
+            668.0,
+            922.5
+          ],
+          [
+            668.0,
+            786.0
+          ],
+          [
+            1394.0,
+            786.0
+          ],
+          [
+            1394.0,
+            630.5
+          ],
+          [
+            1430.0,
+            630.5
+          ]
+        ],
+        "kind": "forward",
+        "broken": false,
+        "src_port": 0,
+        "dst_port": 4,
+        "payload": "snapshot",
+        "backpressure": "block",
+        "rules": [
+          "R3",
+          "R14"
+        ],
+        "ports": {
+          "from": {
+            "node": "exec.order",
+            "index": 0
+          },
+          "to": {
+            "node": "dashboard_view",
+            "index": 4
+          }
+        }
+      },
+      {
+        "id": "link.factor.perf->dashboard_view",
+        "src": "factor.perf",
+        "dst": "dashboard_view",
+        "stream": "factor.perf",
+        "points": [
+          [
+            1360.0,
+            562.5
+          ],
+          [
+            1371.2,
+            562.5
+          ],
+          [
+            1371.2,
+            647.5
+          ],
+          [
+            1430.0,
+            647.5
+          ]
+        ],
+        "kind": "forward",
+        "broken": false,
+        "src_port": 0,
+        "dst_port": 5,
+        "payload": "snapshot",
+        "backpressure": "block",
+        "rules": [
+          "R3",
+          "R14"
+        ],
+        "ports": {
+          "from": {
+            "node": "factor.perf",
+            "index": 0
+          },
+          "to": {
+            "node": "dashboard_view",
+            "index": 5
+          }
+        }
+      },
+      {
+        "id": "link.delay_feedback->dashboard_view",
+        "src": "delay_feedback",
+        "dst": "dashboard_view",
+        "stream": "feedback.signal",
+        "points": [
+          [
+            1710.0,
+            202.5
+          ],
+          [
+            1718.0,
+            202.5
+          ],
+          [
+            1718.0,
+            398.0
+          ],
+          [
+            1416.0,
+            398.0
+          ],
+          [
+            1416.0,
+            664.5
+          ],
+          [
+            1430.0,
+            664.5
+          ]
+        ],
+        "kind": "jog",
+        "broken": false,
+        "src_port": 0,
+        "dst_port": 6,
+        "payload": "snapshot",
+        "backpressure": "block",
+        "rules": [
+          "R3",
+          "R14"
+        ],
+        "ports": {
+          "from": {
+            "node": "delay_feedback",
+            "index": 0
+          },
+          "to": {
+            "node": "dashboard_view",
+            "index": 6
+          }
+        }
+      },
+      {
+        "id": "link.factor.perf->delay_feedback",
+        "src": "factor.perf",
+        "dst": "delay_feedback",
+        "stream": "factor.perf",
+        "points": [
+          [
+            1360.0,
+            562.5
+          ],
+          [
+            1379.1333333333334,
+            562.5
+          ],
+          [
+            1379.1333333333334,
+            202.5
+          ],
+          [
+            1430.0,
+            202.5
+          ]
+        ],
+        "kind": "forward",
+        "broken": false,
+        "src_port": 0,
+        "dst_port": 0,
+        "payload": "snapshot",
+        "backpressure": "block",
+        "rules": [
+          "R3",
+          "R14",
+          "R9"
+        ],
+        "ports": {
+          "from": {
+            "node": "factor.perf",
+            "index": 0
+          },
+          "to": {
+            "node": "delay_feedback",
+            "index": 0
+          }
+        }
+      },
+      {
+        "id": "link.src.signal->exec.order",
+        "src": "src.signal",
+        "dst": "exec.order",
+        "stream": "factor.signal",
+        "points": [
+          [
+            310.0,
+            922.5
+          ],
+          [
+            380.0,
+            922.5
+          ]
+        ],
+        "kind": "forward",
+        "broken": false,
+        "src_port": 0,
+        "dst_port": 0,
+        "payload": "snapshot",
+        "backpressure": "block",
+        "rules": [
+          "R3",
+          "R14",
+          "R9"
+        ],
+        "ports": {
+          "from": {
+            "node": "src.signal",
+            "index": 0
+          },
+          "to": {
+            "node": "exec.order",
+            "index": 0
+          }
+        }
+      },
+      {
+        "id": "link.exec.order->factor.perf",
+        "src": "exec.order",
+        "dst": "factor.perf",
+        "stream": "exec.order",
+        "points": [
+          [
+            660.0,
+            922.5
+          ],
+          [
+            675.0,
+            922.5
+          ],
+          [
+            675.0,
+            793.0
+          ],
+          [
+            1072.0,
+            793.0
+          ],
+          [
+            1072.0,
+            562.5
+          ],
+          [
+            1080.0,
+            562.5
+          ]
+        ],
+        "kind": "forward",
+        "broken": false,
+        "src_port": 0,
+        "dst_port": 0,
+        "payload": "snapshot",
+        "backpressure": "block",
+        "rules": [
+          "R3",
+          "R14",
+          "R9"
+        ],
+        "ports": {
+          "from": {
+            "node": "exec.order",
+            "index": 0
+          },
+          "to": {
+            "node": "factor.perf",
+            "index": 0
+          }
+        }
+      },
+      {
+        "id": "link.tick_source->factor_calc",
+        "src": "tick_source",
+        "dst": "factor_calc",
+        "stream": "market.bars",
+        "points": [
+          [
+            660.0,
+            202.5
+          ],
+          [
+            671.2,
+            202.5
+          ],
+          [
+            671.2,
+            562.5
+          ],
+          [
+            730.0,
+            562.5
+          ]
+        ],
+        "kind": "forward",
+        "broken": false,
+        "src_port": 0,
+        "dst_port": 0,
+        "payload": "snapshot",
+        "backpressure": "block",
+        "rules": [
+          "R3",
+          "R14"
+        ],
+        "ports": {
+          "from": {
+            "node": "tick_source",
+            "index": 0
+          },
+          "to": {
+            "node": "factor_calc",
+            "index": 0
+          }
+        }
+      },
+      {
+        "id": "link.delta.gen->materializer",
+        "src": "delta.gen",
+        "dst": "materializer",
+        "stream": "entity.deltas",
+        "points": [
+          [
+            310.0,
+            202.5
+          ],
+          [
+            329.1333333333333,
+            202.5
+          ],
+          [
+            329.1333333333333,
+            562.5
+          ],
+          [
+            380.0,
+            562.5
+          ]
+        ],
+        "kind": "forward",
+        "broken": false,
+        "src_port": 0,
+        "dst_port": 0,
+        "payload": "delta",
+        "backpressure": "block",
+        "rules": [
+          "R3",
+          "R14"
+        ],
+        "ports": {
+          "from": {
+            "node": "delta.gen",
+            "index": 0
+          },
+          "to": {
+            "node": "materializer",
+            "index": 0
+          }
+        }
+      },
+      {
+        "id": "link.materializer->materializer.record",
+        "src": "materializer",
+        "dst": "materializer.record",
+        "stream": "entity.snapshots",
+        "points": [
+          [
+            660.0,
+            562.5
+          ],
+          [
+            675.0,
+            562.5
+          ],
+          [
+            675.0,
+            398.0
+          ],
+          [
+            1072.0,
+            398.0
+          ],
+          [
+            1072.0,
+            202.5
+          ],
+          [
+            1080.0,
+            202.5
+          ]
+        ],
+        "kind": "forward",
+        "broken": false,
+        "src_port": 0,
+        "dst_port": 0,
+        "payload": "snapshot",
+        "backpressure": "block",
+        "rules": [
+          "R3",
+          "R14"
+        ],
+        "ports": {
+          "from": {
+            "node": "materializer",
+            "index": 0
+          },
+          "to": {
+            "node": "materializer.record",
+            "index": 0
+          }
+        }
+      },
+      {
+        "id": "link.tick_source->signal_pool",
+        "src": "tick_source",
+        "dst": "signal_pool",
+        "stream": "market.bars",
+        "points": [
+          [
+            660.0,
+            202.5
+          ],
+          [
+            679.1333333333333,
+            202.5
+          ],
+          [
+            679.1333333333333,
+            922.5
+          ],
+          [
+            730.0,
+            922.5
+          ]
+        ],
+        "kind": "forward",
+        "broken": false,
+        "src_port": 0,
+        "dst_port": 0,
+        "payload": "snapshot",
+        "backpressure": "block",
+        "rules": [
+          "R3",
+          "R14"
+        ],
+        "ports": {
+          "from": {
+            "node": "tick_source",
+            "index": 0
+          },
+          "to": {
+            "node": "signal_pool",
+            "index": 0
+          }
+        }
+      },
+      {
+        "id": "link.signal_pool->signal_pool",
+        "src": "signal_pool",
+        "dst": "signal_pool",
+        "stream": "pool.signals.commands",
+        "points": [
+          [
+            1010.0,
+            922.5
+          ],
+          [
+            1024.0,
+            922.5
+          ],
+          [
+            1024.0,
+            848.0
+          ],
+          [
+            720.0,
+            848.0
+          ],
+          [
+            720.0,
+            956.5
+          ],
+          [
+            730.0,
+            956.5
+          ]
+        ],
+        "kind": "self",
+        "broken": false,
+        "src_port": 0,
+        "dst_port": 2,
+        "payload": "command",
+        "backpressure": "block",
+        "rules": [
+          "R3",
+          "R14"
+        ],
+        "ports": {
+          "from": {
+            "node": "signal_pool",
+            "index": 0
+          },
+          "to": {
+            "node": "signal_pool",
+            "index": 2
+          }
+        }
+      },
+      {
+        "id": "link.factor_calc->sink.factor",
+        "src": "factor_calc",
+        "dst": "sink.factor",
+        "stream": "factor.ma20",
+        "points": [
+          [
+            1010.0,
+            562.5
+          ],
+          [
+            1021.2,
+            562.5
+          ],
+          [
+            1021.2,
+            922.5
+          ],
+          [
+            1080.0,
+            922.5
+          ]
+        ],
+        "kind": "forward",
+        "broken": false,
+        "src_port": 0,
+        "dst_port": 0,
+        "payload": "snapshot",
+        "backpressure": "block",
+        "rules": [
+          "R3",
+          "R14"
+        ],
+        "ports": {
+          "from": {
+            "node": "factor_calc",
+            "index": 0
+          },
+          "to": {
+            "node": "sink.factor",
+            "index": 0
+          }
+        }
+      },
+      {
+        "id": "link.delay_feedback->src.signal",
+        "src": "delay_feedback",
+        "dst": "src.signal",
+        "stream": "feedback.signal",
+        "points": [
+          [
+            1710.0,
+            202.5
+          ],
+          [
+            1727.0,
+            202.5
+          ],
+          [
+            1727.0,
+            1138.0
+          ],
+          [
+            20.0,
+            1138.0
+          ],
+          [
+            20.0,
+            939.5
+          ],
+          [
+            30.0,
+            939.5
+          ]
+        ],
+        "kind": "back",
+        "broken": false,
+        "src_port": 0,
+        "dst_port": 1,
+        "payload": "snapshot",
+        "backpressure": "block",
+        "rules": [
+          "R3",
+          "R14",
+          "R9"
+        ],
+        "ports": {
+          "from": {
+            "node": "delay_feedback",
+            "index": 0
+          },
+          "to": {
+            "node": "src.signal",
+            "index": 1
+          }
+        }
+      },
+      {
+        "id": "link.meta.self->term.display",
+        "src": "meta.self",
+        "dst": "term.display",
+        "stream": "meta.render.frames",
+        "points": [
+          [
+            310.0,
+            562.5
+          ],
+          [
+            318.0,
+            562.5
+          ],
+          [
+            318.0,
+            405.0
+          ],
+          [
+            722.0,
+            405.0
+          ],
+          [
+            722.0,
+            202.5
+          ],
+          [
+            730.0,
+            202.5
+          ]
+        ],
+        "kind": "forward",
+        "broken": false,
+        "src_port": 0,
+        "dst_port": 0,
+        "payload": "snapshot",
+        "backpressure": "drop",
+        "rules": [
+          "R3",
+          "R14"
+        ],
+        "ports": {
+          "from": {
+            "node": "meta.self",
+            "index": 0
+          },
+          "to": {
+            "node": "term.display",
+            "index": 0
+          }
+        }
+      },
+      {
+        "id": "link.meta.self->term.display.meta.bodies.generated",
+        "src": "meta.self",
+        "dst": "term.display",
+        "stream": "meta.bodies.generated",
+        "points": [
+          [
+            310.0,
+            579.5
+          ],
+          [
+            325.0,
+            579.5
+          ],
+          [
+            325.0,
+            412.0
+          ],
+          [
+            715.0,
+            412.0
+          ],
+          [
+            715.0,
+            236.5
+          ],
+          [
+            730.0,
+            236.5
+          ]
+        ],
+        "kind": "forward",
+        "broken": false,
+        "src_port": 1,
+        "dst_port": 2,
+        "payload": "snapshot",
+        "backpressure": "block",
+        "rules": [
+          "R3",
+          "R14"
+        ],
+        "ports": {
+          "from": {
+            "node": "meta.self",
+            "index": 1
+          },
+          "to": {
+            "node": "term.display",
+            "index": 2
+          }
+        }
+      },
+      {
+        "id": "link.meta.self->term.display.meta.problems",
+        "src": "meta.self",
+        "dst": "term.display",
+        "stream": "meta.problems",
+        "points": [
+          [
+            310.0,
+            596.5
+          ],
+          [
+            332.0,
+            596.5
+          ],
+          [
+            332.0,
+            419.0
+          ],
+          [
+            708.0,
+            419.0
+          ],
+          [
+            708.0,
+            253.5
+          ],
+          [
+            730.0,
+            253.5
+          ]
+        ],
+        "kind": "forward",
+        "broken": false,
+        "src_port": 2,
+        "dst_port": 3,
+        "payload": "command",
+        "backpressure": "block",
+        "rules": [
+          "R3",
+          "R14"
+        ],
+        "ports": {
+          "from": {
+            "node": "meta.self",
+            "index": 2
+          },
+          "to": {
+            "node": "term.display",
+            "index": 3
+          }
+        }
+      }
+    ],
+    "external": [
+      {
+        "id": "ext.engine.runtime",
+        "stream": "engine.runtime",
+        "kind": "RuntimeSample",
+        "schema": "RuntimeSample",
+        "backpressure": "drop",
+        "capacity": 16,
+        "consumers": [
+          {
+            "node": "meta.self",
+            "port": 1
+          },
+          {
+            "node": "term.display",
+            "port": 1
+          }
+        ]
+      },
+      {
+        "id": "ext.engine.to_bus",
+        "stream": "engine.to_bus",
+        "kind": "TimerEvent",
+        "schema": "Envelope",
+        "backpressure": "block",
+        "capacity": 8192,
+        "consumers": [
+          {
+            "node": "delay_feedback",
+            "port": 1
+          },
+          {
+            "node": "delta.gen",
+            "port": 0
+          },
+          {
+            "node": "signal_pool",
+            "port": 1
+          },
+          {
+            "node": "src.signal",
+            "port": 0
+          },
+          {
+            "node": "tick_source",
+            "port": 0
+          }
+        ]
+      },
+      {
+        "id": "ext.meta.config.changes",
+        "stream": "meta.config.changes",
+        "kind": "ConfigChange",
+        "schema": "body[8]",
+        "backpressure": "block",
+        "capacity": 4096,
+        "consumers": [
+          {
+            "node": "meta.self",
+            "port": 0
+          }
+        ]
+      }
+    ],
+    "breakpoints": [
+      {
+        "id": "bp.R9.delay_feedback",
+        "rule": "R9",
+        "node": "delay_feedback",
+        "kind": "r9",
+        "label": "R9 延迟打断点",
+        "detail": "delay_feedback 位于反馈闭环中，以 state + timer（flush_delay@1s）打断双向订阅。"
+      }
+    ],
+    "rule_targets": {
+      "R1": {
+        "nodes": [
+          "dashboard_view",
+          "delay_feedback",
+          "delta.gen",
+          "exec.order",
+          "factor.perf",
+          "factor_calc",
+          "materializer",
+          "materializer.record",
+          "meta.self",
+          "signal_pool",
+          "sink.factor",
+          "src.signal",
+          "term.display",
+          "tick_source"
+        ],
+        "edges": []
+      },
+      "R2": {
+        "nodes": [
+          "dashboard_view",
+          "delay_feedback",
+          "delta.gen",
+          "exec.order",
+          "factor.perf",
+          "factor_calc",
+          "materializer",
+          "materializer.record",
+          "meta.self",
+          "signal_pool",
+          "sink.factor",
+          "src.signal",
+          "term.display",
+          "tick_source"
+        ],
+        "edges": []
+      },
+      "R3": {
+        "nodes": [
+          "dashboard_view",
+          "delay_feedback",
+          "delta.gen",
+          "exec.order",
+          "factor.perf",
+          "factor_calc",
+          "materializer",
+          "materializer.record",
+          "meta.self",
+          "signal_pool",
+          "sink.factor",
+          "src.signal",
+          "term.display",
+          "tick_source"
+        ],
+        "edges": [
+          "link.factor_calc->dashboard_view",
+          "link.signal_pool->dashboard_view",
+          "link.materializer->dashboard_view",
+          "link.src.signal->dashboard_view",
+          "link.exec.order->dashboard_view",
+          "link.factor.perf->dashboard_view",
+          "link.delay_feedback->dashboard_view",
+          "link.factor.perf->delay_feedback",
+          "link.src.signal->exec.order",
+          "link.exec.order->factor.perf",
+          "link.tick_source->factor_calc",
+          "link.delta.gen->materializer",
+          "link.materializer->materializer.record",
+          "link.tick_source->signal_pool",
+          "link.signal_pool->signal_pool",
+          "link.factor_calc->sink.factor",
+          "link.delay_feedback->src.signal",
+          "link.meta.self->term.display",
+          "link.meta.self->term.display.meta.bodies.generated",
+          "link.meta.self->term.display.meta.problems"
+        ]
+      },
+      "R4": {
+        "nodes": [
+          "delay_feedback",
+          "delta.gen",
+          "meta.self",
+          "signal_pool",
+          "src.signal",
+          "tick_source"
+        ],
+        "edges": []
+      },
+      "R5": {
+        "nodes": [
+          "signal_pool"
+        ],
+        "edges": []
+      },
+      "R6": {
+        "nodes": [
+          "dashboard_view",
+          "delay_feedback",
+          "delta.gen",
+          "exec.order",
+          "factor.perf",
+          "factor_calc",
+          "materializer",
+          "materializer.record",
+          "meta.self",
+          "signal_pool",
+          "sink.factor",
+          "src.signal",
+          "term.display",
+          "tick_source"
+        ],
+        "edges": []
+      },
+      "R7": {
+        "nodes": [
+          "dashboard_view",
+          "delay_feedback",
+          "delta.gen",
+          "exec.order",
+          "factor.perf",
+          "factor_calc",
+          "materializer",
+          "materializer.record",
+          "meta.self",
+          "signal_pool",
+          "sink.factor",
+          "src.signal",
+          "term.display",
+          "tick_source"
+        ],
+        "edges": []
+      },
+      "R8": {
+        "nodes": [
+          "dashboard_view",
+          "delay_feedback",
+          "delta.gen",
+          "exec.order",
+          "factor.perf",
+          "factor_calc",
+          "materializer",
+          "materializer.record",
+          "meta.self",
+          "signal_pool",
+          "sink.factor",
+          "src.signal",
+          "term.display",
+          "tick_source"
+        ],
+        "edges": []
+      },
+      "R9": {
+        "nodes": [
+          "delay_feedback",
+          "exec.order",
+          "factor.perf",
+          "src.signal"
+        ],
+        "edges": [
+          "link.factor.perf->delay_feedback",
+          "link.src.signal->exec.order",
+          "link.exec.order->factor.perf",
+          "link.delay_feedback->src.signal"
+        ]
+      },
+      "R10": {
+        "nodes": [
+          "signal_pool"
+        ],
+        "edges": []
+      },
+      "R11": {
+        "nodes": [
+          "signal_pool"
+        ],
+        "edges": []
+      },
+      "R12": {
+        "nodes": [
+          "dashboard_view",
+          "delay_feedback",
+          "delta.gen",
+          "exec.order",
+          "factor.perf",
+          "factor_calc",
+          "materializer",
+          "materializer.record",
+          "meta.self",
+          "signal_pool",
+          "sink.factor",
+          "src.signal",
+          "term.display",
+          "tick_source"
+        ],
+        "edges": []
+      },
+      "R13": {
+        "nodes": [
+          "dashboard_view",
+          "delay_feedback",
+          "delta.gen",
+          "exec.order",
+          "factor.perf",
+          "factor_calc",
+          "materializer",
+          "materializer.record",
+          "meta.self",
+          "signal_pool",
+          "sink.factor",
+          "src.signal",
+          "term.display",
+          "tick_source"
+        ],
+        "edges": []
+      },
+      "R14": {
+        "nodes": [
+          "dashboard_view",
+          "delay_feedback",
+          "delta.gen",
+          "exec.order",
+          "factor.perf",
+          "factor_calc",
+          "materializer",
+          "materializer.record",
+          "meta.self",
+          "signal_pool",
+          "sink.factor",
+          "src.signal",
+          "term.display",
+          "tick_source"
+        ],
+        "edges": [
+          "link.factor_calc->dashboard_view",
+          "link.signal_pool->dashboard_view",
+          "link.materializer->dashboard_view",
+          "link.src.signal->dashboard_view",
+          "link.exec.order->dashboard_view",
+          "link.factor.perf->dashboard_view",
+          "link.delay_feedback->dashboard_view",
+          "link.factor.perf->delay_feedback",
+          "link.src.signal->exec.order",
+          "link.exec.order->factor.perf",
+          "link.tick_source->factor_calc",
+          "link.delta.gen->materializer",
+          "link.materializer->materializer.record",
+          "link.tick_source->signal_pool",
+          "link.signal_pool->signal_pool",
+          "link.factor_calc->sink.factor",
+          "link.delay_feedback->src.signal",
+          "link.meta.self->term.display",
+          "link.meta.self->term.display.meta.bodies.generated",
+          "link.meta.self->term.display.meta.problems"
+        ]
+      },
+      "R15": {
+        "nodes": [
+          "dashboard_view",
+          "delay_feedback",
+          "delta.gen",
+          "exec.order",
+          "factor.perf",
+          "factor_calc",
+          "materializer",
+          "materializer.record",
+          "meta.self",
+          "signal_pool",
+          "sink.factor",
+          "src.signal",
+          "term.display",
+          "tick_source"
+        ],
+        "edges": []
+      },
+      "R16": {
+        "nodes": [
+          "signal_pool"
+        ],
+        "edges": []
+      }
+    },
+    "rules": [
+      {
+        "id": "R1",
+        "name": "id 全局唯一"
+      },
+      {
+        "id": "R2",
+        "name": "fn 签名 + 效果只含 StateUpdate/EventProduce"
+      },
+      {
+        "id": "R3",
+        "name": "subscribe/produce 引用的流必须已声明"
+      },
+      {
+        "id": "R4",
+        "name": "timer 合法：interval>0 且 end_time>now 或 inf"
+      },
+      {
+        "id": "R5",
+        "name": "children 子体递归符合本协议"
+      },
+      {
+        "id": "R6",
+        "name": "ui 覆盖所有已填字段"
+      },
+      {
+        "id": "R7",
+        "name": "ui 不可为空"
+      },
+      {
+        "id": "R8",
+        "name": "有 state 则 ui 必须有 state 区"
+      },
+      {
+        "id": "R9",
+        "name": "双向订阅必须有延迟统一体打断"
+      },
+      {
+        "id": "R10",
+        "name": "children 深度 ≤ 4（K/L/M/N 层）"
+      },
+      {
+        "id": "R11",
+        "name": "children 数 ≤ 层容量 K:2/L:8/M:18/N:32"
+      },
+      {
+        "id": "R12",
+        "name": "产物哈希 == 重新生成哈希"
+      },
+      {
+        "id": "R13",
+        "name": "字段组合 ∈ 32 形态（F00/F16 非法）"
+      },
+      {
+        "id": "R14",
+        "name": "键合合法性（上游有 produce 且下游有 subscribe）"
+      },
+      {
+        "id": "R15",
+        "name": "泡利不相容（全局 id 唯一）"
+      },
+      {
+        "id": "R16",
+        "name": "洪特规则（同层子体槽位不重叠）"
+      }
+    ],
+    "forms": [
+      {
+        "form": "F00",
+        "name": "无能力且无 children",
+        "legal": false
+      },
+      {
+        "form": "F01",
+        "name": "纯组织",
+        "legal": true
+      },
+      {
+        "form": "F02",
+        "name": "纯定时",
+        "legal": true
+      },
+      {
+        "form": "F03",
+        "name": "定时组",
+        "legal": true
+      },
+      {
+        "form": "F04",
+        "name": "纯源",
+        "legal": true
+      },
+      {
+        "form": "F05",
+        "name": "源组",
+        "legal": true
+      },
+      {
+        "form": "F06",
+        "name": "定时源",
+        "legal": true
+      },
+      {
+        "form": "F07",
+        "name": "定时源组",
+        "legal": true
+      },
+      {
+        "form": "F08",
+        "name": "纯汇",
+        "legal": true
+      },
+      {
+        "form": "F09",
+        "name": "汇组",
+        "legal": true
+      },
+      {
+        "form": "F10",
+        "name": "定时汇",
+        "legal": true
+      },
+      {
+        "form": "F11",
+        "name": "定时汇组",
+        "legal": true
+      },
+      {
+        "form": "F12",
+        "name": "纯算子",
+        "legal": true
+      },
+      {
+        "form": "F13",
+        "name": "算子组",
+        "legal": true
+      },
+      {
+        "form": "F14",
+        "name": "定时算子",
+        "legal": true
+      },
+      {
+        "form": "F15",
+        "name": "定时算子组",
+        "legal": true
+      },
+      {
+        "form": "F16",
+        "name": "无能力且无 children",
+        "legal": false
+      },
+      {
+        "form": "F17",
+        "name": "状态组",
+        "legal": true
+      },
+      {
+        "form": "F18",
+        "name": "纯池",
+        "legal": true
+      },
+      {
+        "form": "F19",
+        "name": "池组",
+        "legal": true
+      },
+      {
+        "form": "F20",
+        "name": "状态源",
+        "legal": true
+      },
+      {
+        "form": "F21",
+        "name": "状态源组",
+        "legal": true
+      },
+      {
+        "form": "F22",
+        "name": "状态定时源",
+        "legal": true
+      },
+      {
+        "form": "F23",
+        "name": "状态定时源组",
+        "legal": true
+      },
+      {
+        "form": "F24",
+        "name": "状态汇",
+        "legal": true
+      },
+      {
+        "form": "F25",
+        "name": "状态汇组",
+        "legal": true
+      },
+      {
+        "form": "F26",
+        "name": "状态定时汇",
+        "legal": true
+      },
+      {
+        "form": "F27",
+        "name": "状态定时汇组",
+        "legal": true
+      },
+      {
+        "form": "F28",
+        "name": "有状态算子",
+        "legal": true
+      },
+      {
+        "form": "F29",
+        "name": "有状态算子组",
+        "legal": true
+      },
+      {
+        "form": "F30",
+        "name": "有状态定时算子",
+        "legal": true
+      },
+      {
+        "form": "F31",
+        "name": "复合全能力",
+        "legal": true
+      }
+    ],
+    "stats": {
+      "nodes": 14,
+      "edges": 20,
+      "external": 3,
+      "breakpoints": 1,
+      "broken": 0,
+      "loops": 2,
+      "rules": 16,
+      "forms": 32
+    },
+    "legend": [
+      {
+        "key": "port",
+        "label": "端口断点（每条流独立插口）",
+        "color": "#6ea8ff"
+      },
+      {
+        "key": "r9",
+        "label": "R9 延迟打断点（闭环）",
+        "color": "#e0b341"
+      },
+      {
+        "key": "broken",
+        "label": "断流断口（红色虚线 + ✕）",
+        "color": "#e74c3c"
+      }
+    ]
+  }
+}

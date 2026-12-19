@@ -1,0 +1,38 @@
+{
+  "generated_at": 1797644561.8360698,
+  "classes": [
+    "generated_business_bodies",
+    "template_library",
+    "seed_core",
+    "tests"
+  ],
+  "template_kinds": {
+    "tick_source": 9,
+    "delta_source": 10,
+    "rolling_indicator": 18,
+    "recorder": 9,
+    "materializer": 9,
+    "factor_perf": 12,
+    "signal_source": 6,
+    "signal_pool": 3,
+    "exec_order": 9,
+    "delay_feedback": 3,
+    "factor_sink": 6,
+    "dashboard_view": 6
+  },
+  "domains": {
+    "DATA": 10,
+    "CLEAN": 9,
+    "FEAT": 9,
+    "SIG": 9,
+    "PORT": 9,
+    "RISK": 9,
+    "ORD": 9,
+    "EXEC": 9,
+    "POS": 9,
+    "PERF": 9,
+    "CLK": 9
+  },
+  "compiled_count": 100,
+  "all_compiled": true
+}

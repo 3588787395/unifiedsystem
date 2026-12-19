@@ -1,0 +1,1243 @@
+{
+  "generated_at": 1797644561.8457294,
+  "operator_count": 100,
+  "operator_kinds": {
+    "tick_source": 9,
+    "delta_source": 10,
+    "rolling_indicator": 18,
+    "recorder": 9,
+    "materializer": 9,
+    "factor_perf": 12,
+    "signal_source": 6,
+    "signal_pool": 3,
+    "exec_order": 9,
+    "delay_feedback": 3,
+    "factor_sink": 6,
+    "dashboard_view": 6
+  },
+  "distinct_code_hashes": 100,
+  "compiled": [
+    {
+      "name": "DATA-01",
+      "domain": "DATA",
+      "kind": "tick_source",
+      "id": "tpl.data.00",
+      "fn": "sdk.tpl.data.00",
+      "code_sha256": "74b38b1a69a3ee90fb085e018fc87da36b1e4868d74f3ca1d30ce02b8998c7e0",
+      "code_bytes": 1222,
+      "compiled": true
+    },
+    {
+      "name": "DATA-02",
+      "domain": "DATA",
+      "kind": "delta_source",
+      "id": "tpl.data.01",
+      "fn": "sdk.tpl.data.01",
+      "code_sha256": "ab0821069a73620da6f88626d728ab57e90759b5853a273eada5492561a87cfc",
+      "code_bytes": 1253,
+      "compiled": true
+    },
+    {
+      "name": "DATA-03",
+      "domain": "DATA",
+      "kind": "rolling_indicator",
+      "id": "tpl.data.02",
+      "fn": "sdk.tpl.data.02",
+      "code_sha256": "6db30e7ae1436308a981d177e60399d4f852baecd27c12389069e8ba0aee3d50",
+      "code_bytes": 1884,
+      "compiled": true
+    },
+    {
+      "name": "DATA-04",
+      "domain": "DATA",
+      "kind": "tick_source",
+      "id": "tpl.data.03",
+      "fn": "sdk.tpl.data.03",
+      "code_sha256": "11975b1b7fae26f63bc2bc6700fc098ad06a945a9e7aa60a5389773223cfd922",
+      "code_bytes": 1223,
+      "compiled": true
+    },
+    {
+      "name": "DATA-05",
+      "domain": "DATA",
+      "kind": "delta_source",
+      "id": "tpl.data.04",
+      "fn": "sdk.tpl.data.04",
+      "code_sha256": "cc2db378a55b488f173d03bd4259e4095d46377b49b8b8c6004ae4f6ea638bfe",
+      "code_bytes": 1253,
+      "compiled": true
+    },
+    {
+      "name": "DATA-06",
+      "domain": "DATA",
+      "kind": "rolling_indicator",
+      "id": "tpl.data.05",
+      "fn": "sdk.tpl.data.05",
+      "code_sha256": "b91cd29cd277fca15b58bf51d7dd588f60273c14774de722b635741da55abca1",
+      "code_bytes": 1885,
+      "compiled": true
+    },
+    {
+      "name": "DATA-07",
+      "domain": "DATA",
+      "kind": "tick_source",
+      "id": "tpl.data.06",
+      "fn": "sdk.tpl.data.06",
+      "code_sha256": "845bd616afe72dc963ef0322f32fe09ede0663e1c94490e04854aa1a9eea3624",
+      "code_bytes": 1223,
+      "compiled": true
+    },
+    {
+      "name": "DATA-08",
+      "domain": "DATA",
+      "kind": "delta_source",
+      "id": "tpl.data.07",
+      "fn": "sdk.tpl.data.07",
+      "code_sha256": "427a454f9110b4c1765684a1529c83ec3d9909edaff1ae4deee62442f8315b10",
+      "code_bytes": 1253,
+      "compiled": true
+    },
+    {
+      "name": "DATA-09",
+      "domain": "DATA",
+      "kind": "rolling_indicator",
+      "id": "tpl.data.08",
+      "fn": "sdk.tpl.data.08",
+      "code_sha256": "247829950cbdd032f2331dff724566a4622d70fb4f8b01590400035282d80f5f",
+      "code_bytes": 1885,
+      "compiled": true
+    },
+    {
+      "name": "DATA-10",
+      "domain": "DATA",
+      "kind": "tick_source",
+      "id": "tpl.data.09",
+      "fn": "sdk.tpl.data.09",
+      "code_sha256": "46a5c55d72ffd443b1c96f8c408d02bbf9d93d2a6d67c12d06d6efe86da25778",
+      "code_bytes": 1223,
+      "compiled": true
+    },
+    {
+      "name": "CLEAN-01",
+      "domain": "CLEAN",
+      "kind": "rolling_indicator",
+      "id": "tpl.clean.00",
+      "fn": "sdk.tpl.clean.00",
+      "code_sha256": "27999a2dcadefc76ce7a5788ace0f6858bd4464b7349f43fb46a955601df635c",
+      "code_bytes": 1888,
+      "compiled": true
+    },
+    {
+      "name": "CLEAN-02",
+      "domain": "CLEAN",
+      "kind": "recorder",
+      "id": "tpl.clean.01",
+      "fn": "sdk.tpl.clean.01",
+      "code_sha256": "d8ec60a0b208cf278de9143147d8870ba7a29559171faeb66a94bccd926efbe8",
+      "code_bytes": 1027,
+      "compiled": true
+    },
+    {
+      "name": "CLEAN-03",
+      "domain": "CLEAN",
+      "kind": "materializer",
+      "id": "tpl.clean.02",
+      "fn": "sdk.tpl.clean.02",
+      "code_sha256": "4eed75719e1fab43317b23fe7d57ed4389476c47394e626d24f5483dfd462088",
+      "code_bytes": 3540,
+      "compiled": true
+    },
+    {
+      "name": "CLEAN-04",
+      "domain": "CLEAN",
+      "kind": "rolling_indicator",
+      "id": "tpl.clean.03",
+      "fn": "sdk.tpl.clean.03",
+      "code_sha256": "3ab42a34bc7a488667b00515fce775fbfe4db160a094b6cfd525187d15a4166b",
+      "code_bytes": 1888,
+      "compiled": true
+    },
+    {
+      "name": "CLEAN-05",
+      "domain": "CLEAN",
+      "kind": "recorder",
+      "id": "tpl.clean.04",
+      "fn": "sdk.tpl.clean.04",
+      "code_sha256": "b3dfa4fbe66cfde60dcdbf3486a57f5c93d6a78abaea6ea5af6512b89c37ed24",
+      "code_bytes": 1024,
+      "compiled": true
+    },
+    {
+      "name": "CLEAN-06",
+      "domain": "CLEAN",
+      "kind": "materializer",
+      "id": "tpl.clean.05",
+      "fn": "sdk.tpl.clean.05",
+      "code_sha256": "d427ff2b3f37c534603927c2686dd4bc54a98f1038ff70c4ed49e5eed8d41191",
+      "code_bytes": 3540,
+      "compiled": true
+    },
+    {
+      "name": "CLEAN-07",
+      "domain": "CLEAN",
+      "kind": "rolling_indicator",
+      "id": "tpl.clean.06",
+      "fn": "sdk.tpl.clean.06",
+      "code_sha256": "109c8d704b2d1c3da0ffc1812ddf290a5b8084a1da2a80c254751bbbd5314394",
+      "code_bytes": 1889,
+      "compiled": true
+    },
+    {
+      "name": "CLEAN-08",
+      "domain": "CLEAN",
+      "kind": "recorder",
+      "id": "tpl.clean.07",
+      "fn": "sdk.tpl.clean.07",
+      "code_sha256": "07bbbf0c488fa0a3aa5b075284858d5a23297818ab33f0dafe5e25d166df4abb",
+      "code_bytes": 1027,
+      "compiled": true
+    },
+    {
+      "name": "CLEAN-09",
+      "domain": "CLEAN",
+      "kind": "materializer",
+      "id": "tpl.clean.08",
+      "fn": "sdk.tpl.clean.08",
+      "code_sha256": "c396ee816ec3262cc140d0d36420c037695f6bdf53d52e129bba22e3042809c4",
+      "code_bytes": 3540,
+      "compiled": true
+    },
+    {
+      "name": "FEAT-01",
+      "domain": "FEAT",
+      "kind": "rolling_indicator",
+      "id": "tpl.feat.00",
+      "fn": "sdk.tpl.feat.00",
+      "code_sha256": "8ec0f16220821e87bea752de0d33f5faf693dea8487b82526f43b0ac5280d08f",
+      "code_bytes": 1884,
+      "compiled": true
+    },
+    {
+      "name": "FEAT-02",
+      "domain": "FEAT",
+      "kind": "factor_perf",
+      "id": "tpl.feat.01",
+      "fn": "sdk.tpl.feat.01",
+      "code_sha256": "ac9afcb933341dd735707dc7fcd9fe19c4005427651d582870111592f5b2b2f5",
+      "code_bytes": 1293,
+      "compiled": true
+    },
+    {
+      "name": "FEAT-03",
+      "domain": "FEAT",
+      "kind": "signal_source",
+      "id": "tpl.feat.02",
+      "fn": "sdk.tpl.feat.02",
+      "code_sha256": "84709e6c19f35b7242026ef397a7f70dec6c28eb7beeca25dd39ec886a127584",
+      "code_bytes": 2113,
+      "compiled": true
+    },
+    {
+      "name": "FEAT-04",
+      "domain": "FEAT",
+      "kind": "rolling_indicator",
+      "id": "tpl.feat.03",
+      "fn": "sdk.tpl.feat.03",
+      "code_sha256": "21d6a238c7655670f762e81814ed9c15de62989a0dd8fce7b9f7a33a9838b47b",
+      "code_bytes": 1884,
+      "compiled": true
+    },
+    {
+      "name": "FEAT-05",
+      "domain": "FEAT",
+      "kind": "factor_perf",
+      "id": "tpl.feat.04",
+      "fn": "sdk.tpl.feat.04",
+      "code_sha256": "8e185688ca52d500a8cee336780baed44e8cb45dea6ba359bc166a02a1a46be7",
+      "code_bytes": 1293,
+      "compiled": true
+    },
+    {
+      "name": "FEAT-06",
+      "domain": "FEAT",
+      "kind": "signal_source",
+      "id": "tpl.feat.05",
+      "fn": "sdk.tpl.feat.05",
+      "code_sha256": "0ed4c9e3f8e0baefc51a00202667a91dfa168a7c29c5ae8f60bd7080d22d3022",
+      "code_bytes": 2114,
+      "compiled": true
+    },
+    {
+      "name": "FEAT-07",
+      "domain": "FEAT",
+      "kind": "rolling_indicator",
+      "id": "tpl.feat.06",
+      "fn": "sdk.tpl.feat.06",
+      "code_sha256": "28d997193ce5e5feb2c90c5a4e753d51bc104b7f3c5eca66ee340d19907522d9",
+      "code_bytes": 1885,
+      "compiled": true
+    },
+    {
+      "name": "FEAT-08",
+      "domain": "FEAT",
+      "kind": "factor_perf",
+      "id": "tpl.feat.07",
+      "fn": "sdk.tpl.feat.07",
+      "code_sha256": "26f891e91f159143bdec3f682fac289093f4fa2a1d876ae3b26a5b665128880c",
+      "code_bytes": 1293,
+      "compiled": true
+    },
+    {
+      "name": "FEAT-09",
+      "domain": "FEAT",
+      "kind": "signal_source",
+      "id": "tpl.feat.08",
+      "fn": "sdk.tpl.feat.08",
+      "code_sha256": "adb30abe260fdc90986694ad840af18ee113004919084966b6cc82c26ebd4063",
+      "code_bytes": 2113,
+      "compiled": true
+    },
+    {
+      "name": "SIG-01",
+      "domain": "SIG",
+      "kind": "signal_source",
+      "id": "tpl.sig.00",
+      "fn": "sdk.tpl.sig.00",
+      "code_sha256": "51e61e6ede8e9e248cc2d3818d92496ae09a1324f351d8a63835353d40b3f130",
+      "code_bytes": 2109,
+      "compiled": true
+    },
+    {
+      "name": "SIG-02",
+      "domain": "SIG",
+      "kind": "signal_pool",
+      "id": "tpl.sig.01",
+      "fn": "sdk.tpl.sig.01",
+      "code_sha256": "27d902fe5cb1d98c0bc9e71957ef88d8f42e06c86a6ae57b50a32d2079574f96",
+      "code_bytes": 7289,
+      "compiled": true
+    },
+    {
+      "name": "SIG-03",
+      "domain": "SIG",
+      "kind": "rolling_indicator",
+      "id": "tpl.sig.02",
+      "fn": "sdk.tpl.sig.02",
+      "code_sha256": "dc3be16f7a5538196642fec22e9c85e24e0d9fad0d7eee10a7936e6b4aaa34a2",
+      "code_bytes": 1880,
+      "compiled": true
+    },
+    {
+      "name": "SIG-04",
+      "domain": "SIG",
+      "kind": "signal_source",
+      "id": "tpl.sig.03",
+      "fn": "sdk.tpl.sig.03",
+      "code_sha256": "76f5af4c3ee856c279efab344e679d440c1fa3494c643d273ec8f3f8b447da46",
+      "code_bytes": 2110,
+      "compiled": true
+    },
+    {
+      "name": "SIG-05",
+      "domain": "SIG",
+      "kind": "signal_pool",
+      "id": "tpl.sig.04",
+      "fn": "sdk.tpl.sig.04",
+      "code_sha256": "1e078080d35fb9656c4ff5cb3e6d0dd77c5f15e6160ff5c84ede5713eeaa8013",
+      "code_bytes": 7289,
+      "compiled": true
+    },
+    {
+      "name": "SIG-06",
+      "domain": "SIG",
+      "kind": "rolling_indicator",
+      "id": "tpl.sig.05",
+      "fn": "sdk.tpl.sig.05",
+      "code_sha256": "ef4471e5d46337fd32f6db0dbfdb9778fc8c2cf6c19b0a0cd687b04e744bf863",
+      "code_bytes": 1881,
+      "compiled": true
+    },
+    {
+      "name": "SIG-07",
+      "domain": "SIG",
+      "kind": "signal_source",
+      "id": "tpl.sig.06",
+      "fn": "sdk.tpl.sig.06",
+      "code_sha256": "5e272a065d7f0359fda71a10c25e596442b3182e2353a20d3d2c2843eecbab80",
+      "code_bytes": 2109,
+      "compiled": true
+    },
+    {
+      "name": "SIG-08",
+      "domain": "SIG",
+      "kind": "signal_pool",
+      "id": "tpl.sig.07",
+      "fn": "sdk.tpl.sig.07",
+      "code_sha256": "7d3aaa968ceb166bd7eea144442c41d0382c6eb114970766d570d5544384119f",
+      "code_bytes": 7289,
+      "compiled": true
+    },
+    {
+      "name": "SIG-09",
+      "domain": "SIG",
+      "kind": "rolling_indicator",
+      "id": "tpl.sig.08",
+      "fn": "sdk.tpl.sig.08",
+      "code_sha256": "fbaf8503c70d4ce74f1539ad11b156e9ea731ba92a98bf175ee227dd7980a366",
+      "code_bytes": 1881,
+      "compiled": true
+    },
+    {
+      "name": "PORT-01",
+      "domain": "PORT",
+      "kind": "exec_order",
+      "id": "tpl.port.00",
+      "fn": "sdk.tpl.port.00",
+      "code_sha256": "f961e98bb45e1602c5089176f0fbbdac828abd14fbfb6d7199dccab07a1fbf24",
+      "code_bytes": 1249,
+      "compiled": true
+    },
+    {
+      "name": "PORT-02",
+      "domain": "PORT",
+      "kind": "factor_perf",
+      "id": "tpl.port.01",
+      "fn": "sdk.tpl.port.01",
+      "code_sha256": "b3ef425076f4a9ce859b25b27b5f02b2c59ba09bb8297f988fd63b7a7b7584fe",
+      "code_bytes": 1293,
+      "compiled": true
+    },
+    {
+      "name": "PORT-03",
+      "domain": "PORT",
+      "kind": "rolling_indicator",
+      "id": "tpl.port.02",
+      "fn": "sdk.tpl.port.02",
+      "code_sha256": "c76d5ca4f7dfca038b45c8222451f36fdfef95ef344d17759e658559d3d58b36",
+      "code_bytes": 1884,
+      "compiled": true
+    },
+    {
+      "name": "PORT-04",
+      "domain": "PORT",
+      "kind": "exec_order",
+      "id": "tpl.port.03",
+      "fn": "sdk.tpl.port.03",
+      "code_sha256": "ccb38becfada9adf2a3495eb0059ee2a84a99d32c209b32a46dbefa7770240c0",
+      "code_bytes": 1249,
+      "compiled": true
+    },
+    {
+      "name": "PORT-05",
+      "domain": "PORT",
+      "kind": "factor_perf",
+      "id": "tpl.port.04",
+      "fn": "sdk.tpl.port.04",
+      "code_sha256": "f68f1e7fbee5951f015d87e12022e363a29239d5ab0f21efe95c1bbaa2c40eb7",
+      "code_bytes": 1293,
+      "compiled": true
+    },
+    {
+      "name": "PORT-06",
+      "domain": "PORT",
+      "kind": "rolling_indicator",
+      "id": "tpl.port.05",
+      "fn": "sdk.tpl.port.05",
+      "code_sha256": "90dcee06b3e891690b87a400b957cad20bcdf4f4cdcb415a9ea33303a0172e3d",
+      "code_bytes": 1885,
+      "compiled": true
+    },
+    {
+      "name": "PORT-07",
+      "domain": "PORT",
+      "kind": "exec_order",
+      "id": "tpl.port.06",
+      "fn": "sdk.tpl.port.06",
+      "code_sha256": "34828ca666ac90a2ad4e299e3ff2a5f27a931729277691feb22edeaaa41afe43",
+      "code_bytes": 1249,
+      "compiled": true
+    },
+    {
+      "name": "PORT-08",
+      "domain": "PORT",
+      "kind": "factor_perf",
+      "id": "tpl.port.07",
+      "fn": "sdk.tpl.port.07",
+      "code_sha256": "6a0ac2833595b85c7eb3ac39ba19a55170cdf0769d3f335eeda9a340e97d58f2",
+      "code_bytes": 1293,
+      "compiled": true
+    },
+    {
+      "name": "PORT-09",
+      "domain": "PORT",
+      "kind": "rolling_indicator",
+      "id": "tpl.port.08",
+      "fn": "sdk.tpl.port.08",
+      "code_sha256": "4aa81fb9322a7c26d7b42876de3c4ec444c4806e5ca7b5fe3cd917e5f44369d9",
+      "code_bytes": 1885,
+      "compiled": true
+    },
+    {
+      "name": "RISK-01",
+      "domain": "RISK",
+      "kind": "rolling_indicator",
+      "id": "tpl.risk.00",
+      "fn": "sdk.tpl.risk.00",
+      "code_sha256": "768f560126817a7aa18d22590c2943ebc12839826019cbdc9a058c5f4bc4d70c",
+      "code_bytes": 1884,
+      "compiled": true
+    },
+    {
+      "name": "RISK-02",
+      "domain": "RISK",
+      "kind": "delay_feedback",
+      "id": "tpl.risk.01",
+      "fn": "sdk.tpl.risk.01",
+      "code_sha256": "94363608b7eddf8d31f15830792e4cde009e3182e0572b0a5be099e38fdf0de8",
+      "code_bytes": 2170,
+      "compiled": true
+    },
+    {
+      "name": "RISK-03",
+      "domain": "RISK",
+      "kind": "factor_sink",
+      "id": "tpl.risk.02",
+      "fn": "sdk.tpl.risk.02",
+      "code_sha256": "3fecd2d186257b0b837fc9338f94e3b4bb20c52f53c09f25fae752431a0ee466",
+      "code_bytes": 1154,
+      "compiled": true
+    },
+    {
+      "name": "RISK-04",
+      "domain": "RISK",
+      "kind": "rolling_indicator",
+      "id": "tpl.risk.03",
+      "fn": "sdk.tpl.risk.03",
+      "code_sha256": "1e590ee358467f598a3d3aca900436295bbcc16b30e3ebede5c19ac95a5290e0",
+      "code_bytes": 1884,
+      "compiled": true
+    },
+    {
+      "name": "RISK-05",
+      "domain": "RISK",
+      "kind": "delay_feedback",
+      "id": "tpl.risk.04",
+      "fn": "sdk.tpl.risk.04",
+      "code_sha256": "345b486a43951f293f2deb56f88e1352e882cea41a0846d8d2c35654c482ee15",
+      "code_bytes": 2170,
+      "compiled": true
+    },
+    {
+      "name": "RISK-06",
+      "domain": "RISK",
+      "kind": "factor_sink",
+      "id": "tpl.risk.05",
+      "fn": "sdk.tpl.risk.05",
+      "code_sha256": "37b4a642ebb3c9ae36ca118cd576a819d5fd662672488970ab2cd7a10813f5c4",
+      "code_bytes": 1154,
+      "compiled": true
+    },
+    {
+      "name": "RISK-07",
+      "domain": "RISK",
+      "kind": "rolling_indicator",
+      "id": "tpl.risk.06",
+      "fn": "sdk.tpl.risk.06",
+      "code_sha256": "3ad3f5d487f9975f174575ed6341c7b2715845a1eeb3db97c5cbb7aaa6a49c98",
+      "code_bytes": 1885,
+      "compiled": true
+    },
+    {
+      "name": "RISK-08",
+      "domain": "RISK",
+      "kind": "delay_feedback",
+      "id": "tpl.risk.07",
+      "fn": "sdk.tpl.risk.07",
+      "code_sha256": "3f10aedd29aead2f529d141cf0696d53ccf1b14e425e00ab26a76b0823e34ec9",
+      "code_bytes": 2171,
+      "compiled": true
+    },
+    {
+      "name": "RISK-09",
+      "domain": "RISK",
+      "kind": "factor_sink",
+      "id": "tpl.risk.08",
+      "fn": "sdk.tpl.risk.08",
+      "code_sha256": "e0456329627a851b45a3b7d63acc40965cc2556c656a9e6608ff555c61c3bced",
+      "code_bytes": 1154,
+      "compiled": true
+    },
+    {
+      "name": "ORD-01",
+      "domain": "ORD",
+      "kind": "exec_order",
+      "id": "tpl.ord.00",
+      "fn": "sdk.tpl.ord.00",
+      "code_sha256": "f61a9ed23f6777b9b1c52a66de435ca1a32bffb736d4762566e5df2d76266aed",
+      "code_bytes": 1245,
+      "compiled": true
+    },
+    {
+      "name": "ORD-02",
+      "domain": "ORD",
+      "kind": "factor_perf",
+      "id": "tpl.ord.01",
+      "fn": "sdk.tpl.ord.01",
+      "code_sha256": "3dd280cd2a7b22042d0d0cb2011114f518ccd9c00a9708629d464dc21eb45be4",
+      "code_bytes": 1289,
+      "compiled": true
+    },
+    {
+      "name": "ORD-03",
+      "domain": "ORD",
+      "kind": "recorder",
+      "id": "tpl.ord.02",
+      "fn": "sdk.tpl.ord.02",
+      "code_sha256": "94b522e8eb1b07672843e4a4bd1cd3829d82c0c691526469f19f6ae1a037417f",
+      "code_bytes": 1018,
+      "compiled": true
+    },
+    {
+      "name": "ORD-04",
+      "domain": "ORD",
+      "kind": "exec_order",
+      "id": "tpl.ord.03",
+      "fn": "sdk.tpl.ord.03",
+      "code_sha256": "c29540e39df68feccd4cdd200047f684252223cfc6a9f0f35ccfa24ecb06c244",
+      "code_bytes": 1245,
+      "compiled": true
+    },
+    {
+      "name": "ORD-05",
+      "domain": "ORD",
+      "kind": "factor_perf",
+      "id": "tpl.ord.04",
+      "fn": "sdk.tpl.ord.04",
+      "code_sha256": "145e65b3975069c7a1ba417285731c868c63aab80fc3a30a7855e84f821fcd2f",
+      "code_bytes": 1289,
+      "compiled": true
+    },
+    {
+      "name": "ORD-06",
+      "domain": "ORD",
+      "kind": "recorder",
+      "id": "tpl.ord.05",
+      "fn": "sdk.tpl.ord.05",
+      "code_sha256": "5b6d5d4a874deedf240f4ec3695612afa41ee6b8e7e9e5c77179831940a247c0",
+      "code_bytes": 1021,
+      "compiled": true
+    },
+    {
+      "name": "ORD-07",
+      "domain": "ORD",
+      "kind": "exec_order",
+      "id": "tpl.ord.06",
+      "fn": "sdk.tpl.ord.06",
+      "code_sha256": "198af0a5abdf1882845924536d7e92fa015fb656991d4e10d438ca8559e6da6b",
+      "code_bytes": 1245,
+      "compiled": true
+    },
+    {
+      "name": "ORD-08",
+      "domain": "ORD",
+      "kind": "factor_perf",
+      "id": "tpl.ord.07",
+      "fn": "sdk.tpl.ord.07",
+      "code_sha256": "4e7560a4cb5c563d89c28af97286a2492f013090bc344c986c47f6ba8b1db8d5",
+      "code_bytes": 1289,
+      "compiled": true
+    },
+    {
+      "name": "ORD-09",
+      "domain": "ORD",
+      "kind": "recorder",
+      "id": "tpl.ord.08",
+      "fn": "sdk.tpl.ord.08",
+      "code_sha256": "fe4798134f00c1e5a36f03432540030f94ad6f846222173f677d2e74780dbe34",
+      "code_bytes": 1018,
+      "compiled": true
+    },
+    {
+      "name": "EXEC-01",
+      "domain": "EXEC",
+      "kind": "exec_order",
+      "id": "tpl.exec.00",
+      "fn": "sdk.tpl.exec.00",
+      "code_sha256": "36843b053b2daad29fb850d670df6491114717073540a8ccd2a4edea6e7315ad",
+      "code_bytes": 1249,
+      "compiled": true
+    },
+    {
+      "name": "EXEC-02",
+      "domain": "EXEC",
+      "kind": "delta_source",
+      "id": "tpl.exec.01",
+      "fn": "sdk.tpl.exec.01",
+      "code_sha256": "374417a6b084cb650918f7240bf89e95505dd4e0cdd9f62ee149039cd8aa824b",
+      "code_bytes": 1253,
+      "compiled": true
+    },
+    {
+      "name": "EXEC-03",
+      "domain": "EXEC",
+      "kind": "materializer",
+      "id": "tpl.exec.02",
+      "fn": "sdk.tpl.exec.02",
+      "code_sha256": "6d35c7238180a589b2bb264c1de5fcab4641a9fa4f2487c2dfc6e50a0b593af2",
+      "code_bytes": 3536,
+      "compiled": true
+    },
+    {
+      "name": "EXEC-04",
+      "domain": "EXEC",
+      "kind": "exec_order",
+      "id": "tpl.exec.03",
+      "fn": "sdk.tpl.exec.03",
+      "code_sha256": "599c81e9a3260f51d6cd2d2e344780b19a9a51d61fc27aa2a8706e9d38a0958e",
+      "code_bytes": 1249,
+      "compiled": true
+    },
+    {
+      "name": "EXEC-05",
+      "domain": "EXEC",
+      "kind": "delta_source",
+      "id": "tpl.exec.04",
+      "fn": "sdk.tpl.exec.04",
+      "code_sha256": "c7a26891abbd88172ee1adca642949cf0e36a7f5f16aa5775e871efbe3fbc721",
+      "code_bytes": 1253,
+      "compiled": true
+    },
+    {
+      "name": "EXEC-06",
+      "domain": "EXEC",
+      "kind": "materializer",
+      "id": "tpl.exec.05",
+      "fn": "sdk.tpl.exec.05",
+      "code_sha256": "0ad2d43e90d341d3ef6f735af1506d6ee6d8d71ac8cfd864b40f03399ea47770",
+      "code_bytes": 3536,
+      "compiled": true
+    },
+    {
+      "name": "EXEC-07",
+      "domain": "EXEC",
+      "kind": "exec_order",
+      "id": "tpl.exec.06",
+      "fn": "sdk.tpl.exec.06",
+      "code_sha256": "164d3de75038ad23ecd0483d22b503933989896360eb062c3fdc1c5572cbef07",
+      "code_bytes": 1249,
+      "compiled": true
+    },
+    {
+      "name": "EXEC-08",
+      "domain": "EXEC",
+      "kind": "delta_source",
+      "id": "tpl.exec.07",
+      "fn": "sdk.tpl.exec.07",
+      "code_sha256": "912d76ff02bda238320aab91c555ffb3c9c5928f9bcc48646b94b98d42c5113f",
+      "code_bytes": 1253,
+      "compiled": true
+    },
+    {
+      "name": "EXEC-09",
+      "domain": "EXEC",
+      "kind": "materializer",
+      "id": "tpl.exec.08",
+      "fn": "sdk.tpl.exec.08",
+      "code_sha256": "4f3425c4e0751798dd6b27ce586ab2dca69547590c21983caec2ba01c916d79c",
+      "code_bytes": 3536,
+      "compiled": true
+    },
+    {
+      "name": "POS-01",
+      "domain": "POS",
+      "kind": "materializer",
+      "id": "tpl.pos.00",
+      "fn": "sdk.tpl.pos.00",
+      "code_sha256": "f5aa6c27583a517942746fff1afdd6e9627876e86d1e732556d576b1534857cc",
+      "code_bytes": 3532,
+      "compiled": true
+    },
+    {
+      "name": "POS-02",
+      "domain": "POS",
+      "kind": "recorder",
+      "id": "tpl.pos.01",
+      "fn": "sdk.tpl.pos.01",
+      "code_sha256": "a089f9e93f209d5ff3441e1fea8be042c70ffd3a244998738c779fe7c74b8b8f",
+      "code_bytes": 1021,
+      "compiled": true
+    },
+    {
+      "name": "POS-03",
+      "domain": "POS",
+      "kind": "dashboard_view",
+      "id": "tpl.pos.02",
+      "fn": "sdk.tpl.pos.02",
+      "code_sha256": "7359cb8eda9e07ce257811d696093a2988ba3b6e1cc8b326fccadcbd1aa9392d",
+      "code_bytes": 3376,
+      "compiled": true
+    },
+    {
+      "name": "POS-04",
+      "domain": "POS",
+      "kind": "materializer",
+      "id": "tpl.pos.03",
+      "fn": "sdk.tpl.pos.03",
+      "code_sha256": "8e7e3dd3a50cfe05d7111f9351de16439af3a8210d5d779653ba9e609a17ed3d",
+      "code_bytes": 3532,
+      "compiled": true
+    },
+    {
+      "name": "POS-05",
+      "domain": "POS",
+      "kind": "recorder",
+      "id": "tpl.pos.04",
+      "fn": "sdk.tpl.pos.04",
+      "code_sha256": "2a1fd207b766384a41eafb4292765465adc5a71e4da72b01276517807f56b6cb",
+      "code_bytes": 1018,
+      "compiled": true
+    },
+    {
+      "name": "POS-06",
+      "domain": "POS",
+      "kind": "dashboard_view",
+      "id": "tpl.pos.05",
+      "fn": "sdk.tpl.pos.05",
+      "code_sha256": "70163435c13f20d9c34b9dc0962d10b405a7c6225376f622c36a80b86bac0304",
+      "code_bytes": 3376,
+      "compiled": true
+    },
+    {
+      "name": "POS-07",
+      "domain": "POS",
+      "kind": "materializer",
+      "id": "tpl.pos.06",
+      "fn": "sdk.tpl.pos.06",
+      "code_sha256": "1ab0266eb0bbf844f8c6baec1ee1753d8d5cba0e42064cd3e9ab38a7008dbf0f",
+      "code_bytes": 3532,
+      "compiled": true
+    },
+    {
+      "name": "POS-08",
+      "domain": "POS",
+      "kind": "recorder",
+      "id": "tpl.pos.07",
+      "fn": "sdk.tpl.pos.07",
+      "code_sha256": "e8fea193bd8bfb034763ab8fb49a3abfd8eec835fff6f58407d84a3a49198cf4",
+      "code_bytes": 1021,
+      "compiled": true
+    },
+    {
+      "name": "POS-09",
+      "domain": "POS",
+      "kind": "dashboard_view",
+      "id": "tpl.pos.08",
+      "fn": "sdk.tpl.pos.08",
+      "code_sha256": "85bab8d6e7cb750e405444569ed24749ff479cd3d66743da26c1a0d01b287b2a",
+      "code_bytes": 3376,
+      "compiled": true
+    },
+    {
+      "name": "PERF-01",
+      "domain": "PERF",
+      "kind": "factor_perf",
+      "id": "tpl.perf.00",
+      "fn": "sdk.tpl.perf.00",
+      "code_sha256": "b4cdd12a352953966cad9fe9dc4df0df862f7086fb8d0ef986fa49a45a11da6b",
+      "code_bytes": 1293,
+      "compiled": true
+    },
+    {
+      "name": "PERF-02",
+      "domain": "PERF",
+      "kind": "factor_sink",
+      "id": "tpl.perf.01",
+      "fn": "sdk.tpl.perf.01",
+      "code_sha256": "e925f17979cf6d6d015a86702863772ffb9a6f728030a6e8876a81818185795d",
+      "code_bytes": 1154,
+      "compiled": true
+    },
+    {
+      "name": "PERF-03",
+      "domain": "PERF",
+      "kind": "dashboard_view",
+      "id": "tpl.perf.02",
+      "fn": "sdk.tpl.perf.02",
+      "code_sha256": "f9b36c4bd6d5f0dee9e6d53c7882efe7d1db4b7fbee8cd116b0e127f09482515",
+      "code_bytes": 3380,
+      "compiled": true
+    },
+    {
+      "name": "PERF-04",
+      "domain": "PERF",
+      "kind": "factor_perf",
+      "id": "tpl.perf.03",
+      "fn": "sdk.tpl.perf.03",
+      "code_sha256": "bd5eac153338bc5132adfd7b43e097e724695bd08bb17b34d484eb7d667f9882",
+      "code_bytes": 1293,
+      "compiled": true
+    },
+    {
+      "name": "PERF-05",
+      "domain": "PERF",
+      "kind": "factor_sink",
+      "id": "tpl.perf.04",
+      "fn": "sdk.tpl.perf.04",
+      "code_sha256": "120c6e64389e65bfea9c54a1bd7b74a1a018388782ac91b0d5b20e984f213471",
+      "code_bytes": 1154,
+      "compiled": true
+    },
+    {
+      "name": "PERF-06",
+      "domain": "PERF",
+      "kind": "dashboard_view",
+      "id": "tpl.perf.05",
+      "fn": "sdk.tpl.perf.05",
+      "code_sha256": "a15062642a6b113dc8527cf5a64ea386ec0337b342d0c72f93448d0ffab72e7a",
+      "code_bytes": 3380,
+      "compiled": true
+    },
+    {
+      "name": "PERF-07",
+      "domain": "PERF",
+      "kind": "factor_perf",
+      "id": "tpl.perf.06",
+      "fn": "sdk.tpl.perf.06",
+      "code_sha256": "078e11f3457040692a78e78b656d4d6eaf821d7183398341977b7979b83a8dcc",
+      "code_bytes": 1293,
+      "compiled": true
+    },
+    {
+      "name": "PERF-08",
+      "domain": "PERF",
+      "kind": "factor_sink",
+      "id": "tpl.perf.07",
+      "fn": "sdk.tpl.perf.07",
+      "code_sha256": "7f2c02fe7491c099c81c80a5ebe1b9d02ad8dbd0c3cce70e4a482d1d40694d32",
+      "code_bytes": 1154,
+      "compiled": true
+    },
+    {
+      "name": "PERF-09",
+      "domain": "PERF",
+      "kind": "dashboard_view",
+      "id": "tpl.perf.08",
+      "fn": "sdk.tpl.perf.08",
+      "code_sha256": "2eb12d7dd0afc778f0b5a371191318b90eded0ad707ac346e65e17c1bd8a9054",
+      "code_bytes": 3380,
+      "compiled": true
+    },
+    {
+      "name": "CLK-01",
+      "domain": "CLK",
+      "kind": "tick_source",
+      "id": "tpl.clk.00",
+      "fn": "sdk.tpl.clk.00",
+      "code_sha256": "1663175ef99593360245a9e42cbaf16047b4bd2918338c2fa8e43ff65db58050",
+      "code_bytes": 1218,
+      "compiled": true
+    },
+    {
+      "name": "CLK-02",
+      "domain": "CLK",
+      "kind": "delta_source",
+      "id": "tpl.clk.01",
+      "fn": "sdk.tpl.clk.01",
+      "code_sha256": "31358419a424d760b1e3dcd10237d64b49b8530ca79ac972f33fdf44e5df82a1",
+      "code_bytes": 1249,
+      "compiled": true
+    },
+    {
+      "name": "CLK-03",
+      "domain": "CLK",
+      "kind": "tick_source",
+      "id": "tpl.clk.02",
+      "fn": "sdk.tpl.clk.02",
+      "code_sha256": "9eae1eb9ef8526a4ce8ddcf3a754054e63915b48a6435ffca8e6bd62521f7afa",
+      "code_bytes": 1234,
+      "compiled": true
+    },
+    {
+      "name": "CLK-04",
+      "domain": "CLK",
+      "kind": "delta_source",
+      "id": "tpl.clk.03",
+      "fn": "sdk.tpl.clk.03",
+      "code_sha256": "92cad3d33e8151bad3af1da0ab7c202fc577dab9aaa5b90c8a1413a0938b16c1",
+      "code_bytes": 1249,
+      "compiled": true
+    },
+    {
+      "name": "CLK-05",
+      "domain": "CLK",
+      "kind": "tick_source",
+      "id": "tpl.clk.04",
+      "fn": "sdk.tpl.clk.04",
+      "code_sha256": "443103eab8ac615fd71979c367f035de893ae0ed5e412638283fe0a51a16990c",
+      "code_bytes": 1219,
+      "compiled": true
+    },
+    {
+      "name": "CLK-06",
+      "domain": "CLK",
+      "kind": "delta_source",
+      "id": "tpl.clk.05",
+      "fn": "sdk.tpl.clk.05",
+      "code_sha256": "10dd626781316e46bd1b38dc8d569db410eb4c46e6323bf9c9646180247fd29d",
+      "code_bytes": 1249,
+      "compiled": true
+    },
+    {
+      "name": "CLK-07",
+      "domain": "CLK",
+      "kind": "tick_source",
+      "id": "tpl.clk.06",
+      "fn": "sdk.tpl.clk.06",
+      "code_sha256": "744f933455d9d88449896bece01cb891d2e8662f1f0e243bb425cf3df88cc1d8",
+      "code_bytes": 1219,
+      "compiled": true
+    },
+    {
+      "name": "CLK-08",
+      "domain": "CLK",
+      "kind": "delta_source",
+      "id": "tpl.clk.07",
+      "fn": "sdk.tpl.clk.07",
+      "code_sha256": "f2d2493db89089918b8fc676ee28e1c7643d59b6c056115bed1bb3487e5626de",
+      "code_bytes": 1249,
+      "compiled": true
+    },
+    {
+      "name": "CLK-09",
+      "domain": "CLK",
+      "kind": "tick_source",
+      "id": "tpl.clk.08",
+      "fn": "sdk.tpl.clk.08",
+      "code_sha256": "b0f7dc4ff5c90878ac0aadd0d64bf1347a999c789ac59d763f3679580c955d6e",
+      "code_bytes": 1219,
+      "compiled": true
+    }
+  ],
+  "containers": [
+    "A-source",
+    "B-data",
+    "C-clean",
+    "D-feature",
+    "E-signal",
+    "F-portfolio",
+    "G-execution",
+    "H-sink",
+    "I-view"
+  ],
+  "streams": [
+    {
+      "name": "tpl.stream.0",
+      "kind": "BarEvent",
+      "payload": "snapshot",
+      "capacity": 64
+    },
+    {
+      "name": "tpl.stream.1",
+      "kind": "FactorEvent",
+      "payload": "delta",
+      "capacity": 65
+    },
+    {
+      "name": "tpl.stream.2",
+      "kind": "SignalEvent",
+      "payload": "snapshot",
+      "capacity": 66
+    },
+    {
+      "name": "tpl.stream.3",
+      "kind": "OrderEvent",
+      "payload": "delta",
+      "capacity": 67
+    },
+    {
+      "name": "tpl.stream.4",
+      "kind": "PerformanceEvent",
+      "payload": "snapshot",
+      "capacity": 68
+    },
+    {
+      "name": "tpl.stream.5",
+      "kind": "BarEvent",
+      "payload": "delta",
+      "capacity": 69
+    }
+  ],
+  "config_lines": [
+    {
+      "id": "cfgline.dashboard",
+      "kind": "dashboard",
+      "entry": "dashboard.frames"
+    },
+    {
+      "id": "cfgline.log",
+      "kind": "log",
+      "entry": "audit.chain"
+    },
+    {
+      "id": "cfgline.dynamic_graph",
+      "kind": "dynamic_graph",
+      "entry": "meta.config.changes"
+    }
+  ],
+  "strategies": [
+    {
+      "name": "multi_factor",
+      "bodies": [
+        "factor_calc",
+        "signal_pool"
+      ],
+      "flow": [
+        "BarEvent",
+        "SignalEvent",
+        "OrderEvent",
+        "PerformanceEvent"
+      ]
+    },
+    {
+      "name": "event_driven",
+      "bodies": [
+        "src.signal",
+        "exec.order",
+        "factor.perf"
+      ],
+      "flow": [
+        "BarEvent",
+        "SignalEvent",
+        "OrderEvent",
+        "PerformanceEvent"
+      ]
+    },
+    {
+      "name": "cta",
+      "bodies": [
+        "tick_source",
+        "factor_calc",
+        "exec.order"
+      ],
+      "flow": [
+        "BarEvent",
+        "SignalEvent",
+        "OrderEvent",
+        "PerformanceEvent"
+      ]
+    },
+    {
+      "name": "market_making",
+      "bodies": [
+        "signal_pool",
+        "delay_feedback"
+      ],
+      "flow": [
+        "BarEvent",
+        "SignalEvent",
+        "OrderEvent",
+        "PerformanceEvent"
+      ]
+    }
+  ],
+  "linter_rule_count": 30,
+  "linter_clean": {
+    "ok": true,
+    "rules": [
+      "R01 禁止第二数据通道",
+      "R02 反馈环必须含显式延迟",
+      "R03 config 只引用已声明流",
+      "R04 stream 必须声明 capacity",
+      "R05 timer interval 必须 >0",
+      "R06 timer 必须 end_time 明确",
+      "R07 body 必须含 id",
+      "R08 body 必须含 fn",
+      "R09 body 必须含 ui",
+      "R10 禁止覆盖常驻体",
+      "R11 state 必须含 schema",
+      "R12 state 必须含 version",
+      "R13 children 深度 ≤2",
+      "R14 children 总数 ≤8",
+      "R15 禁止 Timer 画成业务调度器",
+      "R16 禁止同心环",
+      "R17 禁止左右池桥接",
+      "R18 禁止通用图论替代",
+      "R19 禁止随机游走",
+      "R20 禁止算子/池两类节点图语",
+      "R21 禁止折叠/展开专用图形语法",
+      "R22 禁止内部子体跨节点事件流",
+      "R23 禁止纯装饰动画",
+      "R24 禁止视觉动态改回测状态",
+      "R25 禁止手改生成物",
+      "R26 生成物必须有 GENERATED 头",
+      "R27 生成物必须带 sha256 哈希",
+      "R28 禁止循环依赖",
+      "R29 禁止未知 behavior kind",
+      "R30 破坏性 schema 变更须 migration"
+    ],
+    "rule_count": 30,
+    "issues": []
+  },
+  "linter_injected_probes": {
+    "interval_zero": {
+      "count": 2,
+      "issues": [
+        {
+          "rule": "R05",
+          "where": "dashboard_view",
+          "detail": "interval<=0"
+        },
+        {
+          "rule": "R06",
+          "where": "dashboard_view",
+          "detail": "缺 end_time"
+        }
+      ],
+      "detected": true
+    },
+    "undeclared_stream": {
+      "count": 1,
+      "issues": [
+        {
+          "rule": "R03",
+          "where": "dashboard_view",
+          "detail": "subscribe 引用未声明流 missing.stream"
+        }
+      ],
+      "detected": true
+    },
+    "missing_ui": {
+      "count": 1,
+      "issues": [
+        {
+          "rule": "R09",
+          "where": "dashboard_view",
+          "detail": "缺 ui"
+        }
+      ],
+      "detected": true
+    },
+    "unknown_kind": {
+      "count": 1,
+      "issues": [
+        {
+          "rule": "R29",
+          "where": "dashboard_view",
+          "detail": "未知 behavior kind made_up"
+        }
+      ],
+      "detected": true
+    },
+    "duplicate_id": {
+      "count": 1,
+      "issues": [
+        {
+          "rule": "R07",
+          "where": "dashboard_view",
+          "detail": "body id 重复"
+        }
+      ],
+      "detected": true
+    }
+  }
+}

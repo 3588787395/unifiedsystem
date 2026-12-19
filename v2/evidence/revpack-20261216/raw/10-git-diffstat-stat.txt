@@ -1,0 +1,55 @@
+# label     : git diff HEAD --stat (tracked)
+# command   : git diff HEAD --stat
+# cwd       : F:\Downloads\allsystem\unifiedsystem
+# env       : PYTHONPATH=F:\Downloads\allsystem\unifiedsystem\v2
+# start     : 2026-12-16T22:17:52+08:00
+# end       : 2026-12-16T22:17:53+08:00
+# exit_code : 0
+# ---- stdout ----
+ v2/artifacts/calc.ma20.generated.txt               |   14 +-
+ v2/artifacts/meta.self.generated.txt               |   14 +-
+ v2/artifacts/sink.factor.generated.txt             |   14 +-
+ v2/artifacts/src.bars.generated.txt                |   14 +-
+ v2/artifacts/term.display.generated.txt            |   14 +-
+ v2/cli.py                                          |  168 ++-
+ v2/config/bodies/calc.ma20/body.yaml               |   83 +-
+ v2/config/bodies/meta.self/body.yaml               |  125 ++-
+ v2/config/bodies/sink.factor/body.yaml             |   73 +-
+ v2/config/bodies/src.bars/body.yaml                |  101 +-
+ v2/config/bodies/term.display/body.yaml            |   84 +-
+ v2/engine/timer.py                                 |    4 +-
+ v2/evidence/audit/STAGE1-REVIEW-CLOSED.json        |   17 +
+ v2/evidence/audit/VERDICT-13-u6-u7.md              |  309 ++++++
+ v2/evidence/audit/VERDICT-14-u10-u13.md            |  267 +++++
+ v2/evidence/audit/acceptance/A-20261214-UI.log     |   77 +-
+ v2/evidence/audit/acceptance/A-R14-VERIFY.log      |  102 ++
+ v2/evidence/audit/acceptance/run_acceptance.py     |  109 +-
+ v2/evidence/audit/adversarial_u10.py               |  175 +++
+ v2/evidence/audit/gate_u10.py                      |   48 +
+ v2/evidence/audit/shot_anomaly.py                  |  184 ++++
+ v2/evidence/audit/stage1-commit-gate.json          |   15 +
+ v2/evidence/audit/u10_probe.py                     |   51 +
+ v2/evidence/audit/u9_e2e.py                        |  145 +++
+ v2/evidence/stage0/canvas.png                      |  Bin 50292 -> 60659 bytes
+ v2/evidence/stage1/REPORT.md                       |    5 +
+ v2/evidence/stage1/canvas-anomaly-detail.png       |  Bin 0 -> 145100 bytes
+ v2/evidence/stage1/canvas-anomaly.png              |  Bin 0 -> 93925 bytes
+ v2/evidence/stage1/canvas-broken-link-detail.png   |  Bin 0 -> 104075 bytes
+ v2/evidence/stage1/evidence.json                   |  393 ++++++-
+ v2/evidence/stage1/stage1-report.json              |   12 +-
+ v2/locks/PENDING-APPROVALS.json                    |   30 +-
+ .../DECISION-B-ui-forced-visualization.json        |   87 +-
+ v2/meta/assemble.py                                |   67 +-
+ v2/meta/canvas.py                                  |  108 +-
+ v2/meta/meta_body.py                               |  187 +++-
+ v2/pipeline.py                                     |    8 +-
+ v2/resources/operators.py                          | 1121 ++++++++++++++++++++
+ v2/runtime/spawn.py                                |    1 +
+ v2/seal/formation.py                               |   94 ++
+ v2/terminal/server.py                              |   32 +-
+ v2/terminal/static/index.html                      |   36 +
+ v2/terminal/static/terminal.js                     |  149 ++-
+ v2/tests/test_anomaly_rules.py                     |  273 +++++
+ v2/tests/test_pipeline_e2e.py                      |   30 +-
+ v2/tools/verify_staged.py                          |    4 +-
+ 46 files changed, 4478 insertions(+), 366 deletions(-)

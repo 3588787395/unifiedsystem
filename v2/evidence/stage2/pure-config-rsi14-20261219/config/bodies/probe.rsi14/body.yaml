@@ -1,0 +1,59 @@
+id: probe.rsi14
+role: 算子
+version: 1.0.0
+category: operator
+fn: sdk.factor.rsi14
+effects:
+- StateUpdate
+- EventProduce
+params:
+  window: 14
+state:
+  schema: factor.rsi14
+  version: 1.0.0
+  fields:
+  - window
+  - last
+  - count
+subscribe:
+- stream: market.bars
+  filter: null
+  backpressure: block
+produce:
+- stream: factor.rsi14
+  payload: snapshot
+behavior:
+  kind: rolling_indicator
+  trigger_kind: BarEvent
+  input_field: price
+  output_kind: FactorEvent
+  indicator: rsi
+  window: 14
+  output_stream: factor.rsi14
+  output_field: rsi14
+pos:
+  x: 760
+  y: 320
+  slot: 2
+modules:
+  subscribe: true
+  produce: true
+  timer: true
+  snapshot: true
+  observe: true
+  view: true
+  ui: true
+  persist: true
+  control: true
+timer: []
+children: []
+ui:
+  title: title
+  role: role
+  fn: fn
+  state:
+    field: state
+  in_port:
+    field: subscribe
+  out_port:
+    field: produce

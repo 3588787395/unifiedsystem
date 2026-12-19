@@ -1,0 +1,257 @@
+{
+  "rules": {
+    "R1": {
+      "ok": true,
+      "business_bodies": 12,
+      "forbidden_in_core": [],
+      "business_without_behavior": [],
+      "generated_using_handwritten_factory": [],
+      "ownership": "手写层仅引擎/种子/元统一体/协议/schema/测试；业务行为全部来自 BodySpec behavior；常驻内核不生成工厂包裹"
+    },
+    "R2": {
+      "ok": true,
+      "verify_fresh_mismatch": [],
+      "verify_repo_mismatch": [],
+      "pairs_equal": 14,
+      "total": 14
+    },
+    "R3": {
+      "ok": true,
+      "regenerated": 14,
+      "compile_ok": true,
+      "source": "BodySpec → MetaBody.render_artifact → pipeline.generate"
+    },
+    "R4": {
+      "ok": true,
+      "resources": 14,
+      "passed": 14,
+      "protocol_fields": [
+        "key",
+        "kind",
+        "version",
+        "paramSchema",
+        "provides",
+        "requires",
+        "selfTest",
+        "describe"
+      ],
+      "detail": {
+        "sdk.dashboard.view": {
+          "ok": true,
+          "fields": [
+            "key",
+            "kind",
+            "version",
+            "paramSchema",
+            "provides",
+            "requires",
+            "selfTest",
+            "describe"
+          ]
+        },
+        "sdk.delay.feedback": {
+          "ok": true,
+          "fields": [
+            "key",
+            "kind",
+            "version",
+            "paramSchema",
+            "provides",
+            "requires",
+            "selfTest",
+            "describe"
+          ]
+        },
+        "sdk.delta.gen": {
+          "ok": true,
+          "fields": [
+            "key",
+            "kind",
+            "version",
+            "paramSchema",
+            "provides",
+            "requires",
+            "selfTest",
+            "describe"
+          ]
+        },
+        "sdk.exec.order": {
+          "ok": true,
+          "fields": [
+            "key",
+            "kind",
+            "version",
+            "paramSchema",
+            "provides",
+            "requires",
+            "selfTest",
+            "describe"
+          ]
+        },
+        "sdk.factor.perf": {
+          "ok": true,
+          "fields": [
+            "key",
+            "kind",
+            "version",
+            "paramSchema",
+            "provides",
+            "requires",
+            "selfTest",
+            "describe"
+          ]
+        },
+        "sdk.factor.ma20": {
+          "ok": true,
+          "fields": [
+            "key",
+            "kind",
+            "version",
+            "paramSchema",
+            "provides",
+            "requires",
+            "selfTest",
+            "describe"
+          ]
+        },
+        "sdk.materializer.store": {
+          "ok": true,
+          "fields": [
+            "key",
+            "kind",
+            "version",
+            "paramSchema",
+            "provides",
+            "requires",
+            "selfTest",
+            "describe"
+          ]
+        },
+        "sdk.recorder.snapshots": {
+          "ok": true,
+          "fields": [
+            "key",
+            "kind",
+            "version",
+            "paramSchema",
+            "provides",
+            "requires",
+            "selfTest",
+            "describe"
+          ]
+        },
+        "meta.generator": {
+          "ok": true,
+          "fields": [
+            "key",
+            "kind",
+            "version",
+            "paramSchema",
+            "provides",
+            "requires",
+            "selfTest",
+            "describe"
+          ]
+        },
+        "sdk.pool.signal": {
+          "ok": true,
+          "fields": [
+            "key",
+            "kind",
+            "version",
+            "paramSchema",
+            "provides",
+            "requires",
+            "selfTest",
+            "describe"
+          ]
+        },
+        "sdk.sink.factor_file": {
+          "ok": true,
+          "fields": [
+            "key",
+            "kind",
+            "version",
+            "paramSchema",
+            "provides",
+            "requires",
+            "selfTest",
+            "describe"
+          ]
+        },
+        "sdk.factor.signal": {
+          "ok": true,
+          "fields": [
+            "key",
+            "kind",
+            "version",
+            "paramSchema",
+            "provides",
+            "requires",
+            "selfTest",
+            "describe"
+          ]
+        },
+        "terminal.display": {
+          "ok": true,
+          "fields": [
+            "key",
+            "kind",
+            "version",
+            "paramSchema",
+            "provides",
+            "requires",
+            "selfTest",
+            "describe"
+          ]
+        },
+        "sdk.source.tick_bars": {
+          "ok": true,
+          "fields": [
+            "key",
+            "kind",
+            "version",
+            "paramSchema",
+            "provides",
+            "requires",
+            "selfTest",
+            "describe"
+          ]
+        }
+      }
+    },
+    "R5": {
+      "ok": true,
+      "bodies": 14,
+      "schema_problems": [],
+      "formation_ok": true,
+      "formation_rules": [],
+      "body_form_bad": {}
+    },
+    "R6": {
+      "ok": true,
+      "changed_engine_files": [],
+      "baseline": "git diff HEAD -- v2/engine + untracked under v2/engine"
+    },
+    "R7": {
+      "ok": true,
+      "meta_lines": 639,
+      "meta_budget": 660,
+      "meta_over": false,
+      "engine_lines": 332,
+      "budget_constant": "engine 行数为常数；meta ≤660",
+      "business_names_in_meta": [],
+      "extra_template_does_not_change_meta_lines": true
+    }
+  },
+  "ok": true,
+  "summary": {
+    "R1": true,
+    "R2": true,
+    "R3": true,
+    "R4": true,
+    "R5": true,
+    "R6": true,
+    "R7": true
+  }
+}

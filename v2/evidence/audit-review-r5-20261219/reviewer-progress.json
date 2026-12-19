@@ -1,0 +1,375 @@
+{
+  "round": "R5",
+  "reviewed_at": "2026-12-19T01:55:00+08:00",
+  "reviewer": "固定 reviewer（独立审核工程师，AI，非人类审批人；不代人类签署）",
+  "scope_note": "独立复核 r5 需求驱动审核包（按任务书规范顺序重创）。只读复核；未改生产实现、锁/审批 JSON、VERDICT-42–48、r4 包与 r5 lead 原始 JSON/HTML；未执行 seal、未伪造人类审批。",
+  "package_hashes": {
+    "note": "r5 rebuild（2026-12-19 OBS-01 修正后）7 文件独立 sha256 复算，与 lead 声明一致。",
+    "files": {
+      "requirements-source.json": {
+        "sha256": "441932c5ef03174a968534e961e92dc1df9f5a30ec941660289899692117c3e7",
+        "bytes": 13704,
+        "match": true
+      },
+      "stage-gates.json": {
+        "sha256": "e29fd69d12b7358818b4ab6d632986022defc5503be5d7010368bce16503ed53",
+        "bytes": 10199,
+        "match": true
+      },
+      "implementation-items.json": {
+        "sha256": "6c5b146c68bf5ae02df0946f48e7f5581a6cfe6bdd3a5d3e55ed137e1eab1e42",
+        "bytes": 150711,
+        "match": true
+      },
+      "nonconformance.json": {
+        "sha256": "e4e77f4a8d31aa2df4ece59bfeec257f8452ca3a5eaddad669091d0f603ea5d4",
+        "bytes": 21519,
+        "match": true
+      },
+      "docs-evidence.json": {
+        "sha256": "d821bab948bed2e675495c9471413f6004aa870ae6a91265c9f0c76c5c641e1c",
+        "bytes": 41006,
+        "match": true
+      },
+      "progress.json": {
+        "sha256": "f62387d45ed6e460bad3a0fa1abeca8b41427fff3b137f6ffcd61da6e3c212b5",
+        "bytes": 1703,
+        "match": true
+      },
+      "AUDIT-REVIEW-R5.html": {
+        "sha256": "53a6337b104338d9e6363f01b1ef6a5a7cda8edafd96827b3682a12c1dac46c5",
+        "bytes": 1309306,
+        "match": true
+      }
+    }
+  },
+  "checks": {
+    "requirement_hierarchy": {
+      "result": "通过",
+      "facts": {
+        "requirement_source_count": 16,
+        "derived_items_count": 195,
+        "all_derived_not_source": true,
+        "derived_with_layer": 195,
+        "derived_with_parent_req": 195,
+        "parent_unresolved_after_normalization": [],
+        "hw_future_design_rows": 39,
+        "hw_parent_req": "REQ-16",
+        "derived_layers": {
+          "派生实现约束（约束总表）": 99,
+          "阶段验收条件（阶段2）": 44,
+          "后续设计规格（ST5，非阶段2门禁）": 39,
+          "文档一致性核对": 1,
+          "审核流程规范（派生）": 12
+        },
+        "source_status": {
+          "已验证": 7,
+          "部分": 5,
+          "后续阶段": 4
+        },
+        "derived_status": {
+          "已验证": 136,
+          "未覆盖": 33,
+          "部分": 19,
+          "后续阶段": 6,
+          "进行中": 1
+        },
+        "req_without_direct_parent": [
+          "REQ-01（最终验收总纲，经 REQ-13 阶段门禁挂靠）",
+          "REQ-11（阶段4，未开始）",
+          "REQ-15（阶段3，未开始）"
+        ],
+        "note": "16 条需求源逐条含 goal/text/source/acceptance/stage/status/opinion；来源为任务书 §〇/§一/…/§六 + 设计文档 v7.0–v25.0/v6.0/v2.0/v5.0。任务书全文未在工作树内，reviewer 依据需求源内 §引用 + docs/ 30 份设计文档回溯；§级验收未能逐字对照任务书原文（见 verdict 局限说明）。"
+      }
+    },
+    "stage_order_four_reports": {
+      "result": "通过",
+      "facts": {
+        "stages": 5,
+        "reached": 3,
+        "stage_statuses": {
+          "STAGE-0": "实现/测试证据齐；『上锁』待人类终审后重封",
+          "STAGE-1": "实现/测试侧通过（3 体等价命名；核心 diff=0 已核；锁/冻结判据待人类终审）",
+          "STAGE-2": "实现/规范侧复核通过，供人类终审；阶段3未开始",
+          "STAGE-3": "未开始（0/15）",
+          "STAGE-4": "未开始（0/9）"
+        },
+        "four_reports_per_stage": "每阶段四件：六件事证据 / 画布截图 / 测试输出 / 下阶段计划；阶段3/4 如实记为未开始，未用阶段2 截图冒充。",
+        "spec_s12_fixed": true,
+        "audit_spec_synced": true,
+        "engine_zero_diff": true
+      }
+    },
+    "docs_30_evidence": {
+      "result": "通过",
+      "facts": {
+        "taskbook_claim_count": 31,
+        "actual_count": 30,
+        "entries": 30,
+        "missing_files": 0,
+        "sha_mismatch": 0,
+        "byte_mismatch": 0,
+        "field_missing": 0,
+        "listed_vs_disk": "一致（无列出不在磁盘、无磁盘未列出）",
+        "constraint_total": {
+          "declared": 128,
+          "actual_rows": 99,
+          "diff": 29
+        },
+        "anchors": {
+          "claimed": 9,
+          "consistent": 9,
+          "conflict": 0,
+          "source": "v2/docs/3-速查表核对.md"
+        },
+        "fact_deviations": "任务书 3 处事实偏差已在 3-速查表核对.md 记录：① 文档 30 非 31；② 前 11 份版本号 v0.2–v6.0 非连续编号；③ 不存在 v0.6 执行计划文件。"
+      },
+      "evidence": "v2/evidence/audit/reviewer-20261219-r5/verify_docs.py, docs-evidence-report.json"
+    },
+    "key_facts_lock_stage2": {
+      "result": "通过",
+      "facts": {
+        "lock_status_exit_code": 1,
+        "lock_status": "LOCK_MISMATCH",
+        "lock_diff_items": [
+          "meta/meta/assemble.py",
+          "meta/meta/canvas.py",
+          "meta/meta/meta_body.py",
+          "formation/seal/formation.py",
+          "terminal/terminal/server.py",
+          "terminal/terminal/static/design-view.css（新增）",
+          "terminal/terminal/static/design-view.js（新增）",
+          "terminal/terminal/static/index.html",
+          "terminal/terminal/static/terminal.js"
+        ],
+        "lock_diff_count": 9,
+        "lock_pending_exit_code": 0,
+        "pending_approvals": 3,
+        "pending_ids": [
+          "A-form-bit-order",
+          "B-ui-forced-visualization",
+          "C-module-switch-compile-elimination-syncviz"
+        ],
+        "approvers": "[]（None）",
+        "signer": "None",
+        "seal_lock_sha256": "6c42de22903decd865757e51bd5399b1967b1f6865d4c57d7d0962cd5ac22890",
+        "seal_lock_bytes": 2318,
+        "full_pytest": "485 passed in 96.36s",
+        "focus": {
+          "stage2_fullspace": "75 passed",
+          "stage2_delete": "13 passed",
+          "backpressure_s9": "13 passed",
+          "stage2_delay_feedback": "34 passed",
+          "stage1_vertical": "18 passed",
+          "formation_block": "37 passed",
+          "body_form": "17 passed",
+          "engine": "12 passed",
+          "env_rules": "18 passed"
+        },
+        "loc": {
+          "engine": 332,
+          "meta": 573,
+          "seed": 157,
+          "formation": 286,
+          "body_form": 104,
+          "stub": 27,
+          "all_OK": true
+        },
+        "cli_check": {
+          "ok": true,
+          "problems": [],
+          "operator_layer_checked": 14
+        },
+        "engine_git_diff_empty": true,
+        "engine_git_status_empty": true,
+        "semantic_matrix": {
+          "rows": 25,
+          "S9_strong": 14,
+          "missing": 0
+        },
+        "stage1_naming": "任务书原 3 体名 src.bars/calc.ma20/sink.factor；当前 config 等价 tick_source/factor_calc/sink.factor；test_stage1_vertical.py 18 passed 覆盖 C1–C6；stage1/REPORT.md 明确标注为时点快照，不冒充当前证据。"
+      }
+    },
+    "html_render": {
+      "result": "通过",
+      "command": "python3 v2/evidence/audit/reviewer-20261219-r5/check_html_r5.py; python3 .../capture_shots_r5.py",
+      "evidence": "v2/evidence/audit/reviewer-20261219-r5/html-r5-report.json, raw/01-order.png, raw/02-requirements.png, raw/03-gaps.png",
+      "facts": {
+        "tabs": 5,
+        "rendered": {
+          "req": 16,
+          "derived": 195,
+          "nc": 11,
+          "doc": 30,
+          "stages": 5
+        },
+        "embedded_data_match": {
+          "req": true,
+          "derived": true,
+          "nc": true,
+          "doc": true,
+          "stage": true
+        },
+        "filters": {
+          "req_已验证": 7,
+          "req_部分": 5,
+          "req_后续阶段": 4,
+          "der_已验证": 136,
+          "der_未覆盖": 33
+        },
+        "nc11_in_data": true,
+        "inspector": "需求/缺口检查器含 ID/目标/出处/验收/阶段/状态/派生（关联需求）",
+        "external_http_assets": 0,
+        "link_tag": false,
+        "http_img": false,
+        "pageerrors": [],
+        "console_errors": []
+      }
+    },
+    "tests_rerun": {
+      "result": "通过",
+      "evidence": "01-pytest-full.log, 02-*.log, 03-loc.log, 04-cli.log, 05-engine-diff.log",
+      "facts": {
+        "full": "485 passed in 96.36s",
+        "exit_code": 0
+      }
+    },
+    "boundaries": {
+      "result": "通过",
+      "facts": {
+        "VERDICT-42": "45805ed05211beaa254c2d57623438465ba5a5723de490f0e777c7fb95c82e9c",
+        "VERDICT-43": "4f8ffee23858b544d711e908de5a227d5a509fe75e951362ed2ad861c0c5a6d1",
+        "VERDICT-44": "66a0c6f83dc29bc16a1c9cfc4c25cca9716a4afce7a735518fab871431792660",
+        "VERDICT-45": "f0a93623bd70d6e94a3c8df7121da8dbdb91b56d384a0f5c4dafee265a8441ca",
+        "VERDICT-46": "c763bc29a795e2179405bb0507ffddc12d27997d11249cacc5b42e41113445a7",
+        "VERDICT-47": "113b6d3f95fba7986f8859420a77698c8a32c827b2d9ec892972619cdc96df0f",
+        "VERDICT-48": "6ba03825c1e96fe485f59bed8444721615c53d549ff5ae0ea9ebf73b1d0584bd",
+        "r4_requirements_json": "355a5856f2b1452e0750326afc1d25a16ffc1fd537ea5194c0e4d0570c081eaf",
+        "r4_nonconformance_json": "820cec774c5045320c8ba8bc59e159dde4147e465f6b1f6060f4cb872626cf2a",
+        "r4_reviewer_progress": "1e422be0388e76036fac321b6a66861ae3685ccbd3a6b2ea28bf0105ea3eb1fb",
+        "baseline_backup": "b91c8a537aace1c39eaf930ce7e88408f2c5731f7d0b7b15a0ecde680e20dec5（786,916 B，未改动）",
+        "final_backup_added": "8db16e57d5db61156c20ddb3469cff8878d2932ae61f22c768952bc577b74303（866,879 B，228 文件，无 v2/locks 条目；进度档案非治理审批）",
+        "seal_executed": false,
+        "production_modified": false
+      }
+    }
+  },
+  "issues": [
+    {
+      "id": "OBS-01",
+      "severity": "非阻塞",
+      "subject": "NC-09 reviewer_comment 措辞沿用 r4「需求矩阵 195 行」",
+      "finding": "描述 r4 旧包时使用了「需求矩阵」称谓，属历史说明；建议后续改为「195 条派生实现条目台账」以避免再次误读。不影响本轮结论。 增量复核确认：NC-09 reviewer_comment 已改为「195 条派生实现条目台账（非需求源；r4 旧称已纠正）」，全包无残留。",
+      "status": "已关闭（rebuild 后措辞已纠正）"
+    },
+    {
+      "id": "OPEN-01",
+      "severity": "开放缺口（非本轮阻塞）",
+      "subject": "NC-03/04/07 验收测试与工具尚未落地",
+      "finding": "test_lock_trust_root.py、test_k5_soft_warning.py、test_resource_protocol.py、test_layers_report.py 与 v2/evidence/test-layers/ 尚不在磁盘；lock.py 仍 557 行，CON-L9 未覆盖、K5/M8/T2/T3 仍部分。方案验收点已写入，但实现未关闭；须落地并跑通复验后才能转已验证、关闭 NC。"
+    },
+    {
+      "id": "OPEN-02",
+      "severity": "开放缺口（非本轮阻塞）",
+      "subject": "阶段 3/4 与后续设计目标未开始",
+      "finding": "H1–H25 完整界面、自由工作台 v2.0、A1–A6、B1–B6、100 算子/容器 A–I 属 ST5/阶段3/阶段4 目标；当前 0/15、0/9，保留路线不虚报，最终收口前必须完成。"
+    },
+    {
+      "id": "LIMIT-01",
+      "severity": "复核局限说明",
+      "subject": "任务书全文未在工作树内",
+      "finding": "《统一体系统·新会话实现任务书》全文未检索到仓库文件；16 条需求源的 §引用未能逐字对照任务书原文，reviewer 以 docs/ 30 份设计文档与包内证据为回溯依据。若人类终审时提供任务书原文，应对 §〇/§一/…/§六 逐条补做出处核对。"
+    }
+  ],
+  "summary": {
+    "requirement_source": {
+      "total": 16,
+      "已验证": 7,
+      "部分": 5,
+      "后续阶段": 4
+    },
+    "derived_items": {
+      "total": 195,
+      "已验证": 136,
+      "部分": 19,
+      "未覆盖": 33,
+      "后续阶段": 6,
+      "进行中": 1,
+      "is_requirement_source": false
+    },
+    "nonconformance": {
+      "total": 11,
+      "后续设计规格": 2,
+      "派生实现约束/过程": 6,
+      "阶段0锁治理": 1,
+      "审核流程": 2
+    },
+    "docs": {
+      "total": 30,
+      "verified": 30
+    },
+    "stages": {
+      "total": 5,
+      "reached": 3
+    },
+    "overall": "r5 已恢复需求源→规范顺序→派生条目→缺口→封存→人类终审的因果层级；16 条需求源与 195 条派生台账分离统计，H/WB 降为后续设计目标；阶段 0/1/2 证据如实，阶段 3/4 未开始不虚报；门禁与界面复核通过。"
+  },
+  "verdict": "r5 层级与规范顺序复核通过，供人类终审（设计阶段锁未启用，不作为本轮门禁；人类终审与后续锁治理另行办理；开放缺口收口前不得宣布最终完成）。",
+  "incremental_review": {
+    "date": "2026-12-19",
+    "trigger": "lead 按 VERDICT-49 OBS-01 修正 NC-09 reviewer_comment 并重建包；7 个 JSON/HTML sha 全更新。",
+    "nc09_fixed": true,
+    "nc09_reviewer_comment": "本审核包已替代旧版 VISUAL-REVIEW.html：195 条派生实现条目台账（非需求源；r4 旧称已纠正）、进度 R1→R4、NC-01–10 意见与方案、SEALED-PROGRESS 封存备份齐备；旧包仅历史留存，不再作为主审核包。",
+    "residual_scan": "全包扫描「需求」：合法归属 16 条需求源；r4 历史错误叙述明确标注旧版倒置；派生条目内「需求」为源文档/约束原文。未发现把 195 条当前仍称为「需求」的残留。",
+    "counts_unchanged": {
+      "req": 16,
+      "derived": 195,
+      "nc": 11,
+      "docs": 30,
+      "stages": 5,
+      "derived_layers": {
+        "派生实现约束（约束总表）": 99,
+        "阶段验收条件（阶段2）": 44,
+        "后续设计规格（ST5，非阶段2门禁）": 39,
+        "文档一致性核对": 1,
+        "审核流程规范（派生）": 12
+      },
+      "derived_status": {
+        "已验证": 136,
+        "未覆盖": 33,
+        "部分": 19,
+        "后续阶段": 6,
+        "进行中": 1
+      },
+      "dangling_parent": 0
+    },
+    "html": {
+      "tabs": 5,
+      "rendered": {
+        "req": 16,
+        "derived": 195,
+        "nc": 11,
+        "doc": 30,
+        "stages": 5
+      },
+      "embedded_data_match": true,
+      "external_http_assets": 0,
+      "link_tag": false,
+      "http_img": false,
+      "pageerrors": [],
+      "console_errors": [],
+      "screenshots": "raw/01-order.png, raw/02-requirements.png, raw/03-gaps.png"
+    },
+    "boundaries": {
+      "VERDICT-42_47_unchanged": true,
+      "VERDICT-48": "6ba03825c1e96fe485f59bed8444721615c53d549ff5ae0ea9ebf73b1d0584bd",
+      "r4_package_unchanged": true,
+      "seal_lock_sha": "6c42de22903decd865757e51bd5399b1967b1f6865d4c57d7d0962cd5ac22890",
+      "approvals_pending": 3,
+      "approvers_empty": true,
+      "seal_executed": false,
+      "engine_modified": false
+    },
+    "verdict": "r5 层级与规范顺序复核通过，供人类终审。"
+  }
+}

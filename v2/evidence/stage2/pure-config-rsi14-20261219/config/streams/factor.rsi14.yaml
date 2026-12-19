@@ -1,0 +1,6 @@
+name: factor.rsi14
+schema: Factor
+payloadSemantics: snapshot
+partitionKey: symbol
+backpressure: block
+capacity: 4096

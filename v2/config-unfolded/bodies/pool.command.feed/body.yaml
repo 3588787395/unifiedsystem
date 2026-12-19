@@ -1,0 +1,53 @@
+# 解开版 · 延迟单元提升为顶层统一体（ST2 S10 提升语义）
+#
+# 在内聚版里它是 signal_pool 的 children['pool.command.feed']，由父体直接读写 state（S6），
+# 引擎不认识它、不给它投递、不替它排定时。提升为顶层后它成为**真正的引擎参与者**：
+# 自己订阅命令流与总线、自己有定时器、自己产出到期命令。
+#
+# 关键：两条路径用的是**同一个内核**（operators._DelayKernel）。
+# 形态号：state16 + subscribe8 + produce4 + timer2 = F30
+id: pool.command.feed
+role: 延迟单元
+version: 1.0.0
+category: pool
+fn: sdk.pool.timed_delay
+effects: [StateUpdate, EventProduce]
+params:
+  capacity: 4
+  settle: 1
+
+state:
+  schema: pool.command.feed
+  version: 1.0.0
+  fields: [tick, queued, accepted, released, skipped]
+
+subscribe:
+  - stream: pool.signals.commands
+    filter: {kind: PoolCommand}
+    backpressure: block
+  - stream: engine.to_bus
+    filter: {kind: TimerEvent}
+    backpressure: block
+
+produce:
+  # 到期命令重新投回命令流，由池消费（命令不立刻改变池，K4 显式延迟）
+  - stream: pool.signals.commands
+    payload: command
+
+timer:
+  - kind: settle
+    interval: 1
+    end_time: inf
+
+children: []
+
+pos: { x: 380, y: 470, slot: 4 }
+
+ui:
+  title: title
+  role: role
+  fn: fn
+  state: { field: state }
+  in_port: { field: subscribe }
+  out_port: { field: produce }
+  timer: { field: timer }

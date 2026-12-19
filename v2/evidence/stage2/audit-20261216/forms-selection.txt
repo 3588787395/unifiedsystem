@@ -1,0 +1,10 @@
+﻿== run: 2026-12-16T11:20:52+08:00 cmd: python v2/evidence/audit/audit2-forms-selection.py ==
+expr A 'form or bit'          : 68 selected
+expr B 'not snapshot ...'     : 68 selected
+common : 67
+only A: ['test_bit_weights_reproduce_all_32_documented_rows']
+only B: ['test_three_representations_agree']
+
+test_three_representations_agree: in A=False  in B=True
+test_bit_weights_reproduce_all_32_documented_rows: in A=True  in B=False
+exit=0

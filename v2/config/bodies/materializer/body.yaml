@@ -1,0 +1,69 @@
+# 统一体系统 · 物化器（ST2 2.3 materializer）
+# 覆盖：delta→snapshot、快照重放（S8/T4）、无 UI 可跑
+#
+# 形态号 F28「有状态算子」：state16 + subscribe8 + produce4 = 28
+#   推导：可变 5 字段各有/无 → 位权 children1 / timer2 / produce4 / subscribe8 / state16。
+#   本统一体有 state、有 subscribe（entity.deltas）、有 produce（entity.snapshots），
+#   没有 timer、没有 children → 16 + 8 + 4 = 28。
+#   为什么**不加定时器**（不加就是 F30）：物化的节律由 delta 到达决定，
+#   "没有 delta 就没有新快照"——加了定时器就会出现"无事发生也产出"的空转，
+#   而且状态推进会依赖定时边界、与"快照恢复后重放字节一致"相互纠缠。
+#   为什么**不加 children**：实体表是本统一体自己的一份 state，不是内聚子体；
+#   加子体只增加一份要分别快照的状态，不增加任何能力。
+id: materializer
+role: 物化器
+version: 1.0.0
+category: materializer
+fn: sdk.materializer.store
+effects: [StateUpdate, EventProduce]
+# ---- 模块开关（M1–M11，v4.0 §2.1/§3.1）：11 键默认全开，关即编译期消除 ----
+modules:
+  subscribe: true
+  produce: true
+  timer: true
+  snapshot: true
+  observe: true
+  view: true
+  ui: true
+  persist: true
+  control: true
+params:
+  # 每条 delta 都物化一次：delta 与 snapshot 一一对应，便于逐条核对内容
+  snapshot_every: 1
+  # 快照载荷只含业务内容，不含信封元信息（内容哈希不受载体影响）
+  include_meta: false
+
+state:
+  schema: entity.store
+  version: 1.0.0
+  # store 是 EntityStore（原始量：seq + entities）；applied/emitted/skipped 是计数器。
+  # 派生量（total_balance 等）**不落 state**，物化时由原始量现算 —— 增量维护的派生量
+  # 一旦漏一次就永久偏，且偏差不可观测。
+  fields: [store, applied, emitted, skipped, last_seq]
+
+subscribe:
+  # 唯一的输入：实体增量。载荷语义 delta（流契约 entity.deltas），基线就是本体的 state.store
+  - stream: entity.deltas
+    filter: {kind: EntityDelta}
+    backpressure: block
+
+produce:
+  - stream: entity.snapshots
+    payload: snapshot
+
+timer: []
+
+children: []
+
+pos: { x: 480, y: 800, slot: 0 }
+
+ui:
+  title: title
+  role: role
+  fn: fn
+  state: { field: state }
+  in_port: { field: subscribe }
+  out_port: { field: produce }
+
+behavior:
+  kind: materializer

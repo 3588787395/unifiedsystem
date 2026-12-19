@@ -1,0 +1,174 @@
+# label     : git status --porcelain
+# command   : git status --porcelain
+# cwd       : F:\Downloads\allsystem\unifiedsystem
+# env       : PYTHONPATH=F:\Downloads\allsystem\unifiedsystem\v2
+# start     : 2026-12-16T22:17:49+08:00
+# end       : 2026-12-16T22:17:51+08:00
+# exit_code : 0
+# ---- stdout ----
+M  v2/artifacts/calc.ma20.generated.txt
+M  v2/artifacts/meta.self.generated.txt
+M  v2/artifacts/sink.factor.generated.txt
+M  v2/artifacts/src.bars.generated.txt
+M  v2/artifacts/term.display.generated.txt
+M  v2/cli.py
+ M v2/config/bodies/calc.ma20/body.yaml
+ M v2/config/bodies/meta.self/body.yaml
+ M v2/config/bodies/sink.factor/body.yaml
+ M v2/config/bodies/src.bars/body.yaml
+MM v2/config/bodies/term.display/body.yaml
+M  v2/engine/timer.py
+A  v2/evidence/audit/STAGE1-REVIEW-CLOSED.json
+A  v2/evidence/audit/VERDICT-13-u6-u7.md
+A  v2/evidence/audit/VERDICT-14-u10-u13.md
+M  v2/evidence/audit/acceptance/A-20261214-UI.log
+A  v2/evidence/audit/acceptance/A-R14-VERIFY.log
+M  v2/evidence/audit/acceptance/run_acceptance.py
+A  v2/evidence/audit/adversarial_u10.py
+A  v2/evidence/audit/gate_u10.py
+A  v2/evidence/audit/shot_anomaly.py
+A  v2/evidence/audit/stage1-commit-gate.json
+A  v2/evidence/audit/u10_probe.py
+A  v2/evidence/audit/u9_e2e.py
+M  v2/evidence/stage0/canvas.png
+ M v2/evidence/stage1/REPORT.md
+A  v2/evidence/stage1/canvas-anomaly-detail.png
+A  v2/evidence/stage1/canvas-anomaly.png
+A  v2/evidence/stage1/canvas-broken-link-detail.png
+ M v2/evidence/stage1/evidence.json
+ M v2/evidence/stage1/stage1-report.json
+MM v2/locks/PENDING-APPROVALS.json
+M  v2/locks/decisions/DECISION-B-ui-forced-visualization.json
+ M v2/meta/assemble.py
+MM v2/meta/canvas.py
+MM v2/meta/meta_body.py
+M  v2/pipeline.py
+ M v2/resources/operators.py
+M  v2/runtime/spawn.py
+ M v2/seal/formation.py
+M  v2/terminal/server.py
+MM v2/terminal/static/index.html
+MM v2/terminal/static/terminal.js
+A  v2/tests/test_anomaly_rules.py
+ M v2/tests/test_pipeline_e2e.py
+M  v2/tools/verify_staged.py
+?? ".trae/specs/\350\247\204\350\214\203\347\264\242\345\274\225.md"
+?? =
+?? docs/deepseek_txt_20261209_23e3de.txt
+?? docs/deepseek_txt_20261209_3723b4.txt
+?? docs/deepseek_txt_20261209_549a15.txt
+?? docs/deepseek_txt_20261209_59ef69.txt
+?? docs/deepseek_txt_20261209_b4af19.txt
+?? docs/deepseek_txt_20261211_339f28.txt
+?? docs/deepseek_txt_20261211_4126f2.txt
+?? docs/deepseek_txt_20261211_5000de.txt
+?? docs/deepseek_txt_20261211_52247c.txt
+?? docs/deepseek_txt_20261211_c3c7a3.txt
+?? docs/deepseek_txt_20261211_dccfef.txt
+?? docs/deepseek_txt_20261211_e6f37a.txt
+?? docs/deepseek_txt_20261212_200115.txt
+?? docs/deepseek_txt_20261212_25e7c7.txt
+?? docs/deepseek_txt_20261212_379502.txt
+?? docs/deepseek_txt_20261212_538578.txt
+?? docs/deepseek_txt_20261212_b6a88e.txt
+?? docs/deepseek_txt_20261212_e364b5.txt
+?? docs/deepseek_txt_20261212_fd6d81.txt
+?? plan/
+?? v2/artifacts/dashboard_view.generated.txt
+?? v2/artifacts/delay_feedback.generated.txt
+?? v2/artifacts/delta.gen.generated.txt
+?? v2/artifacts/exec.order.generated.txt
+?? v2/artifacts/factor.perf.generated.txt
+?? v2/artifacts/materializer.generated.txt
+?? v2/artifacts/materializer.record.generated.txt
+?? v2/artifacts/signal_pool.generated.txt
+?? v2/artifacts/src.signal.generated.txt
+?? v2/config-unfolded/
+?? v2/config/bodies/dashboard_view/
+?? v2/config/bodies/delay_feedback/
+?? v2/config/bodies/delta.gen/
+?? v2/config/bodies/exec.order/
+?? v2/config/bodies/factor.perf/
+?? v2/config/bodies/materializer.record/
+?? v2/config/bodies/materializer/
+?? v2/config/bodies/signal_pool/
+?? v2/config/bodies/src.signal/
+?? v2/config/events/entity_delta.yaml
+?? v2/config/events/entity_snapshot.yaml
+?? v2/config/events/feedback_event.yaml
+?? v2/config/events/order_event.yaml
+?? v2/config/events/performance_event.yaml
+?? v2/config/events/pool_command.yaml
+?? v2/config/events/pool_event.yaml
+?? v2/config/events/signal_event.yaml
+?? v2/config/streams/dashboard.frames.yaml
+?? v2/config/streams/entity.deltas.yaml
+?? v2/config/streams/entity.snapshots.yaml
+?? v2/config/streams/exec.order.yaml
+?? v2/config/streams/factor.perf.yaml
+?? v2/config/streams/factor.signal.yaml
+?? v2/config/streams/feedback.signal.yaml
+?? v2/config/streams/pool.signals.commands.yaml
+?? v2/config/streams/pool.signals.drain.yaml
+?? v2/config/streams/pool.signals.yaml
+?? v2/evidence/audit/VERDICT-15-stage2-batch1.md
+?? v2/evidence/audit/VERDICT-16-l357-backpressure.md
+?? v2/evidence/audit/VERDICT-17-l357-and-operators.md
+?? v2/evidence/audit/VERDICT-18-delete-meta-lock.md
+?? v2/evidence/audit/VERDICT-19-module-switch-s12-syncviz.md
+?? v2/evidence/audit/VERDICT-20-s9-stage2-round2.md
+?? v2/evidence/audit/VERDICT-21-stage2-release-plan.md
+?? v2/evidence/audit/VERDICT-22-stage2-final-supplement.md
+?? "v2/evidence/audit/VERDICT-22-\351\231\2041-r29\345\244\215\346\240\270.md"
+?? "v2/evidence/audit/VERDICT-22-\351\231\2042-r29b\345\244\215\346\240\270.md"
+?? v2/evidence/audit/audit2-bc-reachability.py
+?? v2/evidence/audit/audit2-decision-mapping.py
+?? v2/evidence/audit/audit2-docquote-verify.py
+?? v2/evidence/audit/audit2-engine-diffstat.py
+?? v2/evidence/audit/audit2-forms-selection.py
+?? v2/evidence/audit/audit2-lock-diskhash.py
+?? v2/evidence/audit/audit2-lockhash.py
+?? v2/evidence/audit/audit2-pytest-forms-pin.py
+?? v2/evidence/audit/audit2-pytest-forms-rerun.py
+?? v2/evidence/audit/audit2-run-verify.py
+?? v2/evidence/audit/audit2-s9-and-smap.py
+?? v2/evidence/audit/audit2-s9-corpus.py
+?? v2/evidence/audit/audit2-st2-names.py
+?? v2/evidence/audit/audit2-stream-graph.py
+?? v2/evidence/audit/audit2-subscribe-bp.py
+?? v2/evidence/audit/audit2-t28-doc-conflict.py
+?? v2/evidence/audit/audit2-timerhash.py
+?? v2/evidence/audit/audit2-u15-negative.py
+?? v2/evidence/audit/audit2-v2-selfcheck.py
+?? v2/evidence/audit/audit2-verify-release-plan.py
+?? v2/evidence/audit/audit2-verify-verdict20.py
+?? v2/evidence/audit/check_artifacts_crlf.py
+?? v2/evidence/audit/lead_switch_probe.py
+?? v2/evidence/audit/lead_switch_probe2.py
+?? v2/evidence/audit/lead_switch_probe3.py
+?? v2/evidence/audit/lead_viz_chip_fix.py
+?? v2/evidence/audit/lead_viz_probe.py
+?? v2/evidence/audit/lead_viz_probe5.py
+?? v2/evidence/audit/probe_check_blind_to_operators.py
+?? v2/evidence/audit/r27b-decision-files-classify.py
+?? v2/evidence/audit/r27c-lock-gates.py
+?? v2/evidence/audit/r27e-approval-combos.py
+?? v2/evidence/audit/s27-semantic-matrix.py
+?? v2/evidence/audit/shot_stage2.py
+?? v2/evidence/audit/shot_stage2_panels.py
+?? v2/evidence/audit/t28-compare.py
+?? v2/evidence/audit/t28-indep-encoder.py
+?? v2/evidence/audit/t28-meta-provenance.py
+?? v2/evidence/revpack-20261216/
+?? v2/evidence/stage2/
+?? v2/locks/decisions/DECISION-C-module-switch-syncviz.json
+?? v2/locks/decisions/DECISION-U15-gate-operator-layer.md
+?? v2/tests/test_compile_elimination.py
+?? v2/tests/test_dashboard_view.py
+?? v2/tests/test_gate_switch_viz.py
+?? v2/tests/test_materializer.py
+?? v2/tests/test_module_switch.py
+?? v2/tests/test_signal_pool.py
+?? v2/tests/test_stage2_delay_feedback.py
+?? v2/tests/test_stage2_delete.py
+?? v2/v2/

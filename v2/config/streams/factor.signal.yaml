@@ -1,0 +1,8 @@
+# 流契约 · 信号（反馈环起点，ST2 SC4「信号→执行→…」）
+# 由信号源在自己的定时边界上产出；闭环信号带 closed_from（由 FeedbackEvent 驱动）
+name: factor.signal
+schema: Signal
+payloadSemantics: snapshot
+partitionKey: symbol
+backpressure: block
+capacity: 4096

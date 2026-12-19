@@ -1,0 +1,236 @@
+{
+  "cli_commands": [
+    "cmd_apply",
+    "cmd_check",
+    "cmd_render",
+    "cmd_run",
+    "cmd_verify"
+  ],
+  "cli_write_config_indicators": false,
+  "pipeline_generate_writes_artifact_only": true,
+  "server_http_methods": [],
+  "server_has_post_put_delete": false,
+  "server_ws_kinds": [
+    "BodiesGenerated",
+    "RuntimeSample",
+    "detail",
+    "hello",
+    "protocol-table"
+  ],
+  "ui_send_types": [
+    "detail",
+    "hello",
+    "protocol-table"
+  ],
+  "ui_has_fetch_xhr": false,
+  "ui_toolbar_buttons": [
+    [
+      "btn-protocol",
+      "协议可视化 · R1–R16 / 32 形态"
+    ],
+    [
+      "btn-gate",
+      "闸门 / 开关"
+    ]
+  ],
+  "ui_has_generate_endpoint": false,
+  "artifacts": [
+    {
+      "file": "dashboard_view.generated.txt",
+      "bytes": 1435,
+      "is_python_source": false,
+      "has_def_or_class": false,
+      "first_line": "// GENERATED - DO NOT EDIT"
+    },
+    {
+      "file": "delay_feedback.generated.txt",
+      "bytes": 1097,
+      "is_python_source": false,
+      "has_def_or_class": false,
+      "first_line": "// GENERATED - DO NOT EDIT"
+    },
+    {
+      "file": "delta.gen.generated.txt",
+      "bytes": 1042,
+      "is_python_source": false,
+      "has_def_or_class": false,
+      "first_line": "// GENERATED - DO NOT EDIT"
+    },
+    {
+      "file": "exec.order.generated.txt",
+      "bytes": 876,
+      "is_python_source": false,
+      "has_def_or_class": false,
+      "first_line": "// GENERATED - DO NOT EDIT"
+    },
+    {
+      "file": "factor.perf.generated.txt",
+      "bytes": 879,
+      "is_python_source": false,
+      "has_def_or_class": false,
+      "first_line": "// GENERATED - DO NOT EDIT"
+    },
+    {
+      "file": "factor_calc.generated.txt",
+      "bytes": 878,
+      "is_python_source": false,
+      "has_def_or_class": false,
+      "first_line": "// GENERATED - DO NOT EDIT"
+    },
+    {
+      "file": "materializer.generated.txt",
+      "bytes": 942,
+      "is_python_source": false,
+      "has_def_or_class": false,
+      "first_line": "// GENERATED - DO NOT EDIT"
+    },
+    {
+      "file": "materializer.record.generated.txt",
+      "bytes": 861,
+      "is_python_source": false,
+      "has_def_or_class": false,
+      "first_line": "// GENERATED - DO NOT EDIT"
+    },
+    {
+      "file": "meta.self.generated.txt",
+      "bytes": 1459,
+      "is_python_source": false,
+      "has_def_or_class": false,
+      "first_line": "// GENERATED - DO NOT EDIT"
+    },
+    {
+      "file": "signal_pool.generated.txt",
+      "bytes": 1311,
+      "is_python_source": false,
+      "has_def_or_class": false,
+      "first_line": "// GENERATED - DO NOT EDIT"
+    },
+    {
+      "file": "sink.factor.generated.txt",
+      "bytes": 804,
+      "is_python_source": false,
+      "has_def_or_class": false,
+      "first_line": "// GENERATED - DO NOT EDIT"
+    },
+    {
+      "file": "src.signal.generated.txt",
+      "bytes": 1092,
+      "is_python_source": false,
+      "has_def_or_class": false,
+      "first_line": "// GENERATED - DO NOT EDIT"
+    },
+    {
+      "file": "term.display.generated.txt",
+      "bytes": 952,
+      "is_python_source": false,
+      "has_def_or_class": false,
+      "first_line": "// GENERATED - DO NOT EDIT"
+    },
+    {
+      "file": "tick_source.generated.txt",
+      "bytes": 1032,
+      "is_python_source": false,
+      "has_def_or_class": false,
+      "first_line": "// GENERATED - DO NOT EDIT"
+    }
+  ],
+  "artifacts_all_descriptors": true,
+  "resource_schemas": 15,
+  "operators_py_lines": 1277,
+  "schema_keys": [
+    "sdk.dashboard.ledger",
+    "sdk.dashboard.view",
+    "sdk.delay.feedback",
+    "sdk.delta.gen",
+    "sdk.exec.order",
+    "sdk.factor.ma20",
+    "sdk.factor.perf",
+    "sdk.factor.signal",
+    "sdk.materializer.store",
+    "sdk.pool.drain",
+    "sdk.pool.signal",
+    "sdk.pool.timed_delay",
+    "sdk.recorder.snapshots",
+    "sdk.sink.factor_file",
+    "sdk.source.tick_bars"
+  ],
+  "probe_rsi14": {
+    "ok": false,
+    "error": "KeyError: '未注册的业务资源: sdk.factor.rsi14'"
+  },
+  "configured_business_bodies": [
+    {
+      "id": "dashboard_view",
+      "fn": "sdk.dashboard.view",
+      "registered": true
+    },
+    {
+      "id": "delay_feedback",
+      "fn": "sdk.delay.feedback",
+      "registered": true
+    },
+    {
+      "id": "delta.gen",
+      "fn": "sdk.delta.gen",
+      "registered": true
+    },
+    {
+      "id": "exec.order",
+      "fn": "sdk.exec.order",
+      "registered": true
+    },
+    {
+      "id": "factor.perf",
+      "fn": "sdk.factor.perf",
+      "registered": true
+    },
+    {
+      "id": "factor_calc",
+      "fn": "sdk.factor.ma20",
+      "registered": true
+    },
+    {
+      "id": "materializer",
+      "fn": "sdk.materializer.store",
+      "registered": true
+    },
+    {
+      "id": "materializer.record",
+      "fn": "sdk.recorder.snapshots",
+      "registered": true
+    },
+    {
+      "id": "signal_pool",
+      "fn": "sdk.pool.signal",
+      "registered": true
+    },
+    {
+      "id": "sink.factor",
+      "fn": "sdk.sink.factor_file",
+      "registered": true
+    },
+    {
+      "id": "src.signal",
+      "fn": "sdk.factor.signal",
+      "registered": true
+    },
+    {
+      "id": "tick_source",
+      "fn": "sdk.source.tick_bars",
+      "registered": true
+    }
+  ],
+  "all_registered_in_handwritten_registry": true,
+  "lead_probe_write_calls": [
+    "save_config",
+    "write_text"
+  ],
+  "blockers": [
+    "CLI 无配置写入/编辑命令（cmd_apply 仅重生成产物描述符）",
+    "终端无写配置/生成/测试/发布接口，仅 hello/detail/protocol-table 只读查询",
+    "生成产物 .generated.txt 仅 JSON 描述符，非可执行统一体代码",
+    "纯配置新增算子 sdk.factor.rsi14 失败：需手写注册 operators.factory",
+    "12 个业务体实现全部依赖手写注册表，非配置/产物驱动"
+  ],
+  "pure_config_ready": false
+}

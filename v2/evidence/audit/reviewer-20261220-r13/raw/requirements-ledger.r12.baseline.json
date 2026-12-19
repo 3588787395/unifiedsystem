@@ -1,0 +1,250 @@
+{
+  "total": 17,
+  "by_status": {
+    "已验证": 10,
+    "部分": 7
+  },
+  "requirements": [
+    {
+      "id": "REQ-01",
+      "goal": "活系统最终验收（任务书 §〇）",
+      "source": "任务书 §〇 你的角色与本轮目标",
+      "status": "部分",
+      "blocking": false,
+      "evidence": [
+        "pytest 551 passed exit 0（raw/pytest-full.log，178.96s）",
+        "独立 Chromium 走查 H 25/25、WB 14/14、VIZ 4/4，console/page error=[]（raw/H-WB-walkthrough.json）",
+        "阶段3 100/100 模板活部署六件事；阶段4 20 子进程独立自举+真回滚证据达成"
+      ],
+      "gaps": [
+        "最终验收未在治理闭环下达成：审批 pending、seal 未封（NC-08 人类程序事实）",
+        "托管 GitHub Actions 未触发，仅本地同源证据；T2-8 独立性保留意见未消除"
+      ],
+      "rationale": "可启动、画布可见、测试全绿的可延伸活系统技术闭环已实测；但最终放行须人类终审与治理封存，技术判定不替代该程序事实。"
+    },
+    {
+      "id": "REQ-02",
+      "goal": "唯一实体架构（任务书 §〇/§二；v7.0）",
+      "source": "任务书 §〇/§二；docs v7.0/v10.0/v17.0",
+      "status": "已验证",
+      "blocking": false,
+      "evidence": [
+        "14/14 .generated.py 无 operators.factory 导入（ci_r1_r7 R1；raw/ci-r1-r7.log）",
+        "meta.self/term.display 产物 RESIDENT_KERNEL=True，build() 占位调用即抛错；运行时由 meta.fn/terminal.fn 真实绑定（test_resident_kernel_boundary_no_factory_wrapper 通过）",
+        "engine git status/diff 为空（零改动）"
+      ],
+      "gaps": [
+        "legacy operators.py 注册表作为兼容回落留存为技术债，业务运行期已不加载"
+      ],
+      "rationale": "常驻内核与生成业务体边界已收口；唯一实体架构在 14 体与 100 模板生成层闭合。"
+    },
+    {
+      "id": "REQ-03",
+      "goal": "手写核心常数与不写产物代码（任务书 §二/§三/§五）",
+      "source": "任务书 §二.1/§三 速查表/§五.1",
+      "status": "已验证",
+      "blocking": false,
+      "evidence": [
+        "loc 实测：engine 332 / meta 639≤660 / seed 157≤800 / formation 286≤300 / body_form 104≤200 / stub 27≤100（raw/loc.log）",
+        "产物 GENERATED 头 + sha256 自校验哈希；loader 篡改拒绝；未发现手改生成物"
+      ],
+      "gaps": [],
+      "rationale": "行数上限与产物哈希纪律实测达标。"
+    },
+    {
+      "id": "REQ-04",
+      "goal": "三结界与结界锁定（任务书 §二.2/§三/§四/§五.2）",
+      "source": "任务书 §二.2/§三/§四阶段0/§五.2",
+      "status": "部分",
+      "blocking": true,
+      "evidence": [
+        "阵法/色身/环境违规测试随 551 passed；cli check ok=true, problems=[]",
+        "R1–R16 规则条与 32 形态在协议汽泡真实绘制（raw/VIZ-boundary-protocol.png）"
+      ],
+      "gaps": [
+        "lock.py status exit 1 / LOCK_MISMATCH 12 项（raw/lock-status.log）；seal.lock.json 未重封",
+        "PENDING-APPROVALS 三单 pending、approvers=[]、无 signer；未执行 seal、未伪造审批"
+      ],
+      "rationale": "校验结界成立；阶段0“上锁”治理未闭环，属人类程序事实，不得声称锁定完成。"
+    },
+    {
+      "id": "REQ-05",
+      "goal": "8 字段、R1–R16 协议与生成流（任务书 §三；v10.0/v17.0）",
+      "source": "任务书 §三 速查表；docs v10.0/v11.0/v17.0/v21.0",
+      "status": "已验证",
+      "blocking": false,
+      "evidence": [
+        "30 合法形态往返、F00/F16 非法被拒并报规则号；loader 重生成哈希一致；cli verify mismatches=[]（raw/verify-artifacts.log）"
+      ],
+      "gaps": [],
+      "rationale": "协议字段、规则条、形态表与生成流实测达标。"
+    },
+    {
+      "id": "REQ-06",
+      "goal": "事件/状态/快照/延迟/定时确定性（任务书 §三；v11.0/v19.0/v22.0）",
+      "source": "任务书 §三；docs v11.0/v19.0/v22.0",
+      "status": "已验证",
+      "blocking": false,
+      "evidence": [
+        "test_determinism_strong_assertions：S9 背压有界账目精确断言（queued/pending/blocked/overflow/dropped/sent/pushed 守恒）；定时序列两次运行精确期望值；两独立引擎回放 deliveries/states/frames/trace 逐字节一致；快照恢复逐字节相等（raw/new-tests.log）"
+      ],
+      "gaps": [],
+      "rationale": "背压账目、定时序列、回放字节一致与快照恢复均为强断言，确定性证据达标。"
+    },
+    {
+      "id": "REQ-07",
+      "goal": "可视化即开发（任务书 §三/§五.3/§五.7；v24.0）",
+      "source": "任务书 §三/§五.3/§五.7；docs v17.0/v24.0",
+      "status": "部分",
+      "blocking": false,
+      "evidence": [
+        "工作台闭环 HTTP 路由齐备；真实浏览器走查 25/14/4（raw/H-WB-walkthrough.json）",
+        "terminal 源码无 yaml/load_config/meta 引用，只画元统一体下发图元；三层结界+汽泡外红色被拦+协议全屏层真实派生"
+      ],
+      "gaps": [
+        "“配置变更→画布 <25ms”时延未在独立走查中测量固化"
+      ],
+      "rationale": "只读面板已纠正为可闭环工作台；时延口径仍需实测固化。"
+    },
+    {
+      "id": "REQ-08",
+      "goal": "完成六件事判据（任务书 §二.3/§三）",
+      "source": "任务书 §二.3/§三 快查表",
+      "status": "已验证",
+      "blocking": false,
+      "evidence": [
+        "14 体六件事归档；阶段3 100/100 六件事（产物存在/重生成哈希一致/合成测试/真实端到端/快照往返/删除热同步）；删除检验随 551 passed"
+      ],
+      "gaps": [
+        "六件事之四 e2e 在 19 体上以内部状态计数器判定（见阶段3 保留项 P2-b）"
+      ],
+      "rationale": "六件事判据已按产物/哈希/测试/端到端/快照/删除六类落地；e2e 强度保留项挂账。"
+    },
+    {
+      "id": "REQ-09",
+      "goal": "测试统一体与先测后开发（任务书 §五.5/§三）",
+      "source": "任务书 §三/§五.5；docs v20.0/v22.0",
+      "status": "部分",
+      "blocking": false,
+      "evidence": [
+        "L1 6/L2 3/L3 6/L4 28/L5 3，unclassified=[]（raw/layers.log、test-layers/report.json）",
+        "test-first-manifest 11 对；check exit 0，0 violations（raw/test-first-gate.log）；负例实测：mtime 违规与 sha 篡改均 exit 1 并定位原因"
+      ],
+      "gaps": [
+        "v2-seal.yml 未挂 stage4_independent 步骤；unittest discover 桥接仅 1 用例（raw/unittest-bridge.log）；测试主体仍 pytest-only"
+      ],
+      "rationale": "五层报告与先测门禁已落地并具备拒绝能力；CI 覆盖广度与测试协议口径仍有缺口。"
+    },
+    {
+      "id": "REQ-10",
+      "goal": "配置干预事务与 AI 协作防错（任务书 §五.6；v15.0/v25.0）",
+      "source": "任务书 §五.6；docs v15.0/v21.0/v25.0",
+      "status": "已验证",
+      "blocking": false,
+      "evidence": [
+        "test_audit_concurrency_persistence：多角色重启回溯、16 线程 120 条无重号/无断链、24 子进程并发、内容篡改/删行/prev_hash 篡改均检出（raw/new-tests.log）",
+        "AuditChain 进程内 RLock + 跨进程 fcntl.flock，O_APPEND+fsync；AI 建议/拒绝/采纳走校验管线，无第二数据通道"
+      ],
+      "gaps": [],
+      "rationale": "审计链持久化、多角色回溯与并发深度已独立验证。"
+    },
+    {
+      "id": "REQ-11",
+      "goal": "四入口同配置同哈希（任务书 §四阶段4；v7.0）",
+      "source": "任务书 §四阶段4；docs v7.0 §6.2",
+      "status": "部分",
+      "blocking": false,
+      "evidence": [
+        "stage34 four_entry_ok=true；CLI/API/AI/UI 四入口 digest 一致（raw/stage34-evidence.log）"
+      ],
+      "gaps": [
+        "四入口哈希基于同 payload 串行计算，跨入口独立重生成比对强度有限"
+      ],
+      "rationale": "四入口同管线证据存在；独立重生成等价强度待后续补强。"
+    },
+    {
+      "id": "REQ-12",
+      "goal": "自举 B1–B4 与收口回滚（任务书 §四阶段4；v8.0/v22.0）",
+      "source": "任务书 §四阶段4；docs v8.0/v22.0",
+      "status": "已验证",
+      "blocking": false,
+      "evidence": [
+        "stage4_independent exit 0：B1 种子→L1、B2 再生等价、B3 N=20 独立子进程（PYTHONHASHSEED=0..19）L1/行为/schema 哈希全等、逐体行为一致、B4 schema 自描述；engine_participates=false；回滚树逐文件哈希与种子一致（48 config + 43 artifact，野文件移除）（raw/stage4-independent.log、lead 证据 0024b5…）"
+      ],
+      "gaps": [
+        "T2-8 保留：20 子进程证明跨进程确定性与引擎不参与，不等价于规格独立重实现（见 T2-8 保留意见）"
+      ],
+      "rationale": "独立自举环与真实产物树回滚已实测达成；独立性边界按 T2-8 单列保留。"
+    },
+    {
+      "id": "REQ-13",
+      "goal": "五阶段硬门禁与每阶段四件汇报（任务书 §四/§六）",
+      "source": "任务书 §四/§六",
+      "status": "部分",
+      "blocking": false,
+      "evidence": [
+        "阶段3 活部署 100/100；阶段4 独立自举/回滚；verify_artifacts exit 0；R1–R7 全 true；全量 551 passed"
+      ],
+      "gaps": [
+        "阶段0 上锁治理未闭环（lock exit1/12 MISMATCH）；每阶段四件汇报归档仍需在人类终审下逐阶段齐备"
+      ],
+      "rationale": "阶段3/4 技术门禁实测通过；治理门禁与四件汇报归档未在闭环下完成。"
+    },
+    {
+      "id": "REQ-14",
+      "goal": "铁律 7 条与禁造假（任务书 §五）",
+      "source": "任务书 §五 铁律1–7",
+      "status": "已验证",
+      "blocking": false,
+      "evidence": [
+        "本轮独立复跑：探针/测试/loc/CLI/锁/浏览器走查均为真实运行产物；未发现测试桩、硬编码数据、只读面板冒充、假动画或伪造运行数据；证据 JSON 复跑后已还原 lead 原件并复算哈希"
+      ],
+      "gaps": [],
+      "rationale": "未见伪造运行数据；铁律执行记录成立。"
+    },
+    {
+      "id": "REQ-15",
+      "goal": "背景业务语义：量化交易域（任务书 §一；v0.7/v0.5）",
+      "source": "任务书 §一.1/§四阶段3；docs v0.7/v0.5",
+      "status": "部分",
+      "blocking": false,
+      "evidence": [
+        "100 模板 12 kinds、100 互不相同代码 sha256；linter R01–R30 共 30 规则；5 类注入探针逐项拦截；4 类策略（raw/stage34-evidence.log）",
+        "100/100 模板装入临时活引擎完成六件事（raw/stage3-live.log）"
+      ],
+      "gaps": [
+        "19/100 模板观察窗口内无下游事件产出，six_4 靠内部状态计数器判定；模板运行于临时引擎而非生产 v2/config",
+        "手写统一体/算子/UI 收编后，缺运行期“删除手写后业务仍跑”的对照证据"
+      ],
+      "rationale": "阶段3 业务铺开已从编译/计划层进到活引擎实测；e2e 产出与收编对照仍有保留项。"
+    },
+    {
+      "id": "REQ-16",
+      "goal": "H1–H25 与自由设计工作台 v2.0 验收 1–14",
+      "source": "docs v6.0（H1–H25）、v2.0（验收1–14）、v5.0；spec §11.3",
+      "status": "已验证",
+      "blocking": false,
+      "evidence": [
+        "test_h_wb_backend_depth 12 项：undo/redo 跨会话持久化、多角色协作、AI 拒绝/采纳、命令面板+全局搜索、编译期编译器/运行态只读镜像、审计 diff、H24 同引擎；映射表 H25+WB14 全覆盖，后端测试引用全部可解析，2 项豁免带依据（raw/new-tests.log、semantics-mapping.json）",
+        "浏览器走查 H 25/25、WB 14/14、VIZ 4/4"
+      ],
+      "gaps": [],
+      "rationale": "后端深度与语义映射已补；界面动作广度与后端契约双重复现。"
+    },
+    {
+      "id": "REQ-17",
+      "goal": "纯配置可延伸门禁（阶段2→3 硬门禁）",
+      "source": "用户 2026-12-19 指示 + 任务书 §二.1/§二.2/§三/§四阶段3",
+      "status": "已验证",
+      "blocking": false,
+      "evidence": [
+        "R8 探针复跑 exit 0，pure_config_ready=true，blockers=[]，source_files_unchanged_during_probe=true（raw/probe-rerun.log）",
+        "工作台写路径/生成/运行期加载打通；常驻体 factory 包裹已去除；定义库 verify exit 0；探针产物与 lead 原件逐字节一致后已还原"
+      ],
+      "gaps": [
+        "运行期加载校验仍以源码/运行期核查佐证，未固化进探针本身"
+      ],
+      "rationale": "纯配置链在当前 14 体活系统技术绿灯，阶段2→3 技术门禁通过。"
+    }
+  ]
+}

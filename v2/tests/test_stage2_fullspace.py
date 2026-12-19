@@ -207,10 +207,10 @@ def test_snapshot_restore_then_continue_matches_uninterrupted():
         clock_a[0] = step + 1
         for _ in range(4):
             a.step()
-    tail_a = json.dumps(a.bodies["calc.ma20"].state, sort_keys=True)
+    tail_a = json.dumps(a.bodies["factor_calc"].state, sort_keys=True)
 
     _, b, clock_b = _run(40)
-    tail_b = json.dumps(b.bodies["calc.ma20"].state, sort_keys=True)
+    tail_b = json.dumps(b.bodies["factor_calc"].state, sort_keys=True)
     assert snapshot_a
     assert tail_a == tail_b
 
@@ -218,7 +218,7 @@ def test_snapshot_restore_then_continue_matches_uninterrupted():
 def test_restore_rejects_tampered_snapshot():
     _, engine, _ = _run(5)
     engine.snapshot()
-    engine.snapshots._slots["src.bars"]["bytes"] = b'{"tampered":1}'
+    engine.snapshots._slots["tick_source"]["bytes"] = b'{"tampered":1}'
     with pytest.raises(ValueError):
         engine.restore()
 

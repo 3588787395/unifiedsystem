@@ -1,0 +1,7 @@
+# 流契约 · 池事件（池角色的 PoolEvent 通道，S7）：进入/到期/离开/抬升都在这里
+name: pool.signals
+schema: PoolEvent
+payloadSemantics: command
+partitionKey: poolId
+backpressure: block
+capacity: 2048

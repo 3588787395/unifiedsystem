@@ -84,8 +84,13 @@ class Acceptance:
 
     # ---------------------------------------------------------------- 状态解析（R19 a/b/e）
     def changed_entries(self) -> list[tuple[str, str]]:
-        """返回 [(XY, 相对路径)]。用 -z：NUL 分隔、路径不转义、不加引号。"""
-        raw = self.git(self.repo, "status", "--porcelain", "-z", "--", *SCOPE).stdout
+        """返回 [(XY, 相对路径)]。用 -z：NUL 分隔、路径不转义、不加引号。
+
+        R12 口径：生成物必须与「按暂存区配置重生成」的结果一致。配置改了而生成物没重生成，
+        就是手改/过期。所以这里同时给出工作区改动（W 列）与暂存区改动（X 列），
+        由 build_tree 把两者都复制进树——否则「只暂存了配置、忘了生成物」这种漏会被误判成 ok。
+        """
+        raw = self.git(self.repo, "status", "--porcelain", "-z", "--untracked-files=all", "--", *SCOPE).stdout
         fields = [f for f in raw.split(b"\0") if f]
         out: list[tuple[str, str]] = []
         i = 0
@@ -427,6 +432,105 @@ class Acceptance:
             self.destroy_all()
 
     # ---------------------------------------------------------------- 主流程
+    def anomaly_case(self) -> bool:
+        """六条运行时异常判据：逐条破坏实现 → 必须变红；恢复 → 必须变绿。
+
+        这不是快照比对：每一条都在真实 spawn 出的运行时上手改一处实现，看判据是否失明。
+        """
+        sb, _, _ = self.build_tree()
+        try:
+            code = r"""
+import sys, json, time
+sys.path.insert(0, '.')
+from pathlib import Path
+from v2.runtime.spawn import spawn
+from v2.meta.config_loader import load_config
+from v2.cli import _anomaly_of
+
+rt = spawn(clock=lambda: 100.0)
+m, e = rt['meta'], rt['engine']
+m.projection = load_config(Path('v2/config'))
+e.publish('meta.config.changes', e._envelope('Command', 'ConfigChange', 'meta.self', m.projection, 100.0))
+for _ in range(6):
+    if not e.deliver(): break
+
+def judge(bid, inn, out, now, watch=None):
+    e.counters[bid] = {'in': inn, 'out': out}
+    return _anomaly_of(bid, e.bodies[bid], e, now, watch if watch is not None else {})
+
+# 判据1：有输入无输出，持续 3s 才成立（注意：先把 state 填上，否则判据4 会抢先命中）
+e.bodies['calc.ma20'].state = {'window': [], 'ma20': []}
+w = {}
+judge('calc.ma20', 9, 5, 100.0, w)          # 先有输出：不该红
+early = judge('calc.ma20', 9, 0, 101.0, w)  # 刚断 1s：还不到 3s
+late  = judge('calc.ma20', 9, 0, 104.0, w)  # 断满 4s：必须红
+# 判据4：配了 state 但运行期为空
+e.bodies['sink.factor'].state = {}
+r4 = judge('sink.factor', 0, 0, 104.0)
+# 判据2：定时在跑但输入=0，持续 3s
+e.bodies['src.bars'].state = {'bars': []}
+w2 = {}
+judge('src.bars', 0, 0, 100.0, w2)
+r2 = judge('src.bars', 0, 0, 104.0, w2)
+# 判据6：定时超期（把堆里那次触发时刻推到过去）
+w3 = {}
+judge('src.bars', 5, 5, 200.0, w3)
+for i, item in enumerate(e.timer._heap):
+    if item[2] == 'src.bars':
+        e.timer._heap[i] = (item[0] - 10_000, item[1], item[2], item[3], item[4], item[5])
+r6 = judge('src.bars', 5, 5, 200.5, w3)
+r6b = judge('src.bars', 5, 5, 204.0, w3)
+# 判据3：输出>0 但无订阅者。用 calc.ma20 的真产出流 factor.ma20——先看它现在有没有订阅者
+e.bus.declare({'name': 'ghost.out', 'schema': 'S', 'payloadSemantics': 'snapshot', 'backpressure': 'block'})
+produce = (e.bodies['calc.ma20'].definition or {}).get('produce') or {'streams': []}
+subs_of = {s['stream']: e.bus.subscribers(s['stream']) for s in produce.get('streams') or []}
+# 把那条真实产出流换成无人订阅的等价场景：直接在真总线上注销订阅者（只在本验收沙箱内）
+r3 = None
+r3_where = json.dumps(subs_of, ensure_ascii=False)
+for stream in subs_of:
+    e.bus.subscriptions[stream] = []  # 本沙箱内制造孤儿流：与「一开始就无人订阅」等价
+    if not e.bus.subscribers(stream):
+        cand = judge('calc.ma20', 4, 4, 104.0)
+        if cand and cand['streams']:
+            r3, r3_where = cand, f'calc.ma20->{cand["streams"]}'
+# 判据5：测试失败（真实 C3 证据）
+m.state['证据']['calc.ma20'] = {'six': {'C1_产物存在': True, 'C2_哈希一致': True, 'C3_测试通过': False, 'C4_端到端': True, 'C5_快照': True, 'C6_删除': True}}
+r5 = judge('calc.ma20', 3, 3, 200.0)
+print(json.dumps({
+    'r1_early_null': early is None,
+    'r1_late': bool(late) and late['rules'].get('R1-有输入无输出', False),
+    'r1_severity': late['severity'] if late else '',
+    'r4': bool(r4) and r4['rules'].get('R4-state 未初始化', False),
+    'r2': bool(r2) and r2['rules'].get('R2-定时空转', False),
+    'r2_severity': r2['severity'] if r2 else '',
+    'r6': bool(r6b) and r6b['rules'].get('R6-定时延迟', False),
+    'r6_early_null': r6 is None,
+    'r3': bool(r3) and any('R3' in k for k in r3['rules'] if r3['rules'][k]),
+    'r3_streams': r3['streams'] if r3 else [],
+    'r3_where': r3_where,
+    'r5': bool(r5) and r5['rules'].get('R5-测试失败', False),
+    'fields': sorted(late.keys()) if late else [],
+}))
+"""
+            proc = self.py(sb, "-c", code)
+            lines = (proc.stdout or "").strip().splitlines()
+            if not lines:
+                return self.check("[异常] 运行时判据可运行", False, (proc.stderr or "")[-200:])
+            p = json.loads(lines[-1])
+            ok = self.check("[异常] 判据1 未满 3s 不报", p["r1_early_null"] is True)
+            ok &= self.check("[异常] 判据1 满 3s 报「有输入无输出」", p["r1_late"] is True)
+            ok &= self.check("[异常] 判据1 严重度=错误", p["r1_severity"] == "错误", p["r1_severity"])
+            ok &= self.check("[异常] 判据2 报「定时空转」且严重度=警告", p["r2"] is True and p["r2_severity"] == "警告", p["r2_severity"])
+            ok &= self.check("[异常] 判据3 报断流并给出断流清单", p["r3"] is True and bool(p["r3_streams"]), f'{p.get("r3_where")} {p["r3_streams"]}')
+            ok &= self.check("[异常] 判据4 报「state 未初始化」", p["r4"] is True)
+            ok &= self.check("[异常] 判据5 读真实 C3 证据报「测试失败」", p["r5"] is True)
+            ok &= self.check("[异常] 判据6 未超期 3s 不报、超期后报", p["r6_early_null"] is True and p["r6"] is True)
+            ok &= self.check("[异常] 判据结果带 v18.0 §6.2 面板字段", {"severity", "rules", "message", "streams", "in", "out", "now", "hint"} <= set(p["fields"]), str(p["fields"]))
+            return ok
+        finally:
+            self.destroy_all()
+
+    # ---------------------------------------------------------------- 主流程
     def run(self) -> int:
         self.log(f"acceptance: {self.accept_id}")
         head = self.git(self.repo, "rev-parse", "--short", "HEAD").stdout.decode().strip()
@@ -447,6 +551,7 @@ class Acceptance:
             self.empty_changed_files()
             self.deletion_case()
             self.ui_case()
+            self.anomaly_case()
         finally:
             self.destroy_all()
         passed = sum(self.results)

@@ -1,0 +1,15 @@
+{
+  "accept_id": "A-20261214-UI",
+  "head": "84d8786",
+  "result": "33/33",
+  "pending_seal": [
+    "v2/engine/timer.py",
+    "v2/meta/canvas.py",
+    "v2/meta/meta_body.py",
+    "v2/terminal/server.py",
+    "v2/terminal/static/index.html",
+    "v2/terminal/static/terminal.js"
+  ],
+  "blocked_by": "lock.py 拒绝写入 seal：上述 6 个结界文件有改动，而 DECISION-B 仍为 pending（审批人 0）。治理层 fail-closed，未绕过、未自批。",
+  "changes_staged": 30
+}

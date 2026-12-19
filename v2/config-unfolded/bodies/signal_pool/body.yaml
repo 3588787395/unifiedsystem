@@ -1,0 +1,57 @@
+# 解开版 · 池核心（ST2 S10 解耦拓扑）
+#
+# 与内聚版 v2/config/bodies/signal_pool/body.yaml 的差别 **只在拓扑**：
+#   - children 清空（延迟单元与汇已提升为顶层统一体）
+#   - 订阅增加 pool.signals.commands（到期命令从独立延迟单元回到池）
+#   - 不再产出 pool.signals.drain（快照改由独立汇产出）
+# 形态号：subscribe8 + produce4 + timer2 + state16 = F30（原内聚版因含 children 而多 1 → F31）
+#
+# 池语义本身与内聚版是同一份算子 sdk.pool.signal，两条路径调用同一个延迟内核与汇内核。
+id: signal_pool
+role: 池
+version: 1.0.0
+category: pool
+fn: sdk.pool.signal
+effects: [StateUpdate, EventProduce]
+params:
+  capacity: 4
+  stay: 3
+
+state:
+  schema: pool.signals
+  version: 1.0.0
+  fields: [tick, items, candidates, stage_ct]
+
+subscribe:
+  - stream: market.bars
+    filter: null
+    backpressure: block
+  # 到期命令回池：由顶层 pool.command.feed 在其定时边界放行后发出
+  - stream: pool.signals.commands
+    filter: {kind: PoolCommand}
+    backpressure: block
+  - stream: engine.to_bus
+    filter: {kind: TimerEvent}
+    backpressure: block
+
+produce:
+  - stream: pool.signals
+    payload: command
+
+timer:
+  - kind: expire_scan
+    interval: 1
+    end_time: inf
+
+children: []
+
+pos: { x: 160, y: 380, slot: 3 }
+
+ui:
+  title: title
+  role: role
+  fn: fn
+  state: { field: state }
+  in_port: { field: subscribe }
+  out_port: { field: produce }
+  timer: { field: timer }

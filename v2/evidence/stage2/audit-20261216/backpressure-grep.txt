@@ -1,0 +1,24 @@
+﻿test_anomaly_rules.py:56: [{"name": s, "schema": "x", "payloadSemantics": "snapshot", "backpressure": "block"} for s in streams],
+test_dashboard_view.py:798: def test_dashboard_stream_backpressure_is_drop() -> None:
+test_dashboard_view.py:801: assert contract["backpressure"] == "drop"
+test_dashboard_view.py:806: def test_subscribe_backpressure_is_not_wired_into_engine() -> None:
+test_dashboard_view.py:807: """把「`subscribe[].backpressure` 在当前引擎里不可观测」这个**事实**钉住。
+test_dashboard_view.py:811: `backpressure`；真正生效的背压只在 `Stream.push()` 里按**流契约**的
+test_dashboard_view.py:812: `backpressure` 判断。所以 body.yaml 里这处取值对执行没有任何影响。
+test_dashboard_view.py:815: (1) 接口层：`Bus.subscribe` 的签名里没有 backpressure 参数；
+test_dashboard_view.py:817: (3) 归属层：流上的 backpressure 只来自流契约 yaml，不来自订阅条目。
+test_dashboard_view.py:828: def with_backpressure(policy: str) -> dict[str, Any]:
+test_dashboard_view.py:833: entry["backpressure"] = policy
+test_dashboard_view.py:836: drop_engine = run_config(with_backpressure("drop"))["engine"]
+test_dashboard_view.py:837: block_engine = run_config(with_backpressure("block"))["engine"]
+test_dashboard_view.py:853: assert stream.backpressure == contracts[name]["backpressure"], name
+test_dashboard_view.py:857: b_drop.declare({"name": "s", "capacity": 4, "backpressure": "drop"})
+test_dashboard_view.py:859: b_block.declare({"name": "s", "capacity": 4, "backpressure": "block"})
+test_engine.py:64: def test_backpressure_signal_is_transmitted_not_judged():
+test_engine.py:66: bus.declare({"name": "tiny", "schema": "X", "payloadSemantics": "snapshot", "capacity": 1, "backpressure": "block"})
+test_engine.py:71: def test_backpressure_drop_policy():
+test_engine.py:73: bus.declare({"name": "tiny", "schema": "X", "payloadSemantics": "snapshot", "capacity": 1, "backpressure": "drop"})
+test_stage2_delay_feedback.py:149: "subscribe": [{"stream": "probe.ring", "filter": None, "backpressure": "block"}],
+test_stage2_delay_feedback.py:155: body["subscribe"].append({"stream": "probe.ring2", "filter": None, "backpressure": "block"})
+test_stage2_delay_feedback.py:161: {"name": "probe.ring", "schema": "json", "payloadSemantics": "snapshot", "backpressure": "block"},
+test_stage2_delay_feedback.py:162: {"name": "probe.ring2", "schema": "json", "payloadSemantics": "snapshot", "backpressure": "block"},

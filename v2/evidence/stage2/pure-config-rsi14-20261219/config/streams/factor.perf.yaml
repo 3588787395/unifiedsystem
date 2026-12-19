@@ -1,0 +1,8 @@
+# 流契约 · 绩效（反馈环第三段，ST2 SC4「…→绩效→…」）
+# 绩效是闭环的唯一回流源：只有延迟统一体订阅它
+name: factor.perf
+schema: Performance
+payloadSemantics: snapshot
+partitionKey: symbol
+backpressure: block
+capacity: 4096

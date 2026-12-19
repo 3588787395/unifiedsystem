@@ -1,0 +1,7 @@
+# 引擎运行时样本（in/out 计数、快照、定时触发）——画布运行时数据的唯一来源
+name: engine.runtime
+schema: RuntimeSample
+payloadSemantics: snapshot
+partitionKey: none
+backpressure: drop
+capacity: 16

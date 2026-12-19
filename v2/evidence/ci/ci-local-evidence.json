@@ -1,0 +1,53 @@
+{
+  "generated_by": "local-same-commands-as-workflows",
+  "github_hosted_triggered": false,
+  "note": "本地同源命令证据；GitHub 托管 Actions 需推送/令牌后触发。pytest-r12.log 记录了修复 test_governance 之前的 1 failed；修复 ci.yml 后 test_governance 23 passed，见 governance 日志。 R13 re-run: pytest 555 passed; unittest discover v2/tests 5 tests; stage3 85 event + 15 sink; stage4 runtime_load_all_ok=true.",
+  "logs": {
+    "pytest": {
+      "path": "v2/evidence/r12/pytest-r12.log",
+      "sha256": "ec5e20f4a36c5f7917c1fcae472b2af0b39922998260b66c6a346120274ce9ea"
+    },
+    "layers": {
+      "path": "v2/evidence/r12/layers-r12.log",
+      "sha256": "40bd6e46265abbf10666d4531d5af1d6293992acbdf03540247ab04d79871a9b"
+    },
+    "verify_artifacts": {
+      "path": "v2/evidence/r12/verify-artifacts-r12.log",
+      "sha256": "784eb49f632ee756bba3d42fd9ad9c920e2fe70d6f04f0e4205b8655fd1873bc"
+    },
+    "ci_r1_r7": {
+      "path": "v2/evidence/r12/ci-r1-r7-r12.log",
+      "sha256": "422e061f1bcafee86e609359daf168c6353e6d2d62f4f9fff278733ac4c3d8bd"
+    },
+    "loc": {
+      "path": "v2/evidence/r12/loc-r12.log",
+      "sha256": "4643373c19604ccfae734e8c7d91cca4218d9060c5de99d8ad8ea7c03105ada2"
+    },
+    "r8_probe": {
+      "path": "v2/evidence/r12/r8-probe-r12.log",
+      "sha256": "0487958b2a6ce36b70c6c1c57cd059866758d0209dc1b6c270ccad483723fa72"
+    },
+    "stage3": {
+      "path": "v2/evidence/r12/stage3-live-r12.log",
+      "sha256": "4bdfef541e1039a5920987c29c81161e0124e164b996b2007a5392bd54d46fab"
+    },
+    "stage4": {
+      "path": "v2/evidence/r12/stage4-independent-r12.log",
+      "sha256": "429f380811b3b0714c136bd64a068542788700cd15dc433b49eea31b4fe2ae44"
+    },
+    "stage34": {
+      "path": "v2/evidence/r12/stage34-evidence-r12.log",
+      "sha256": "0bf6a7ec70bd1624aa13848683529595cbeff15e523e036c0f505fe472a5f7de"
+    },
+    "lock_status": {
+      "path": "v2/evidence/r12/lock-status-r12.log",
+      "sha256": "04cbaf98ec45bc4ec1d968e5f1a91b4543b7990023b1cf6caac9a699224b3211"
+    }
+  },
+  "governance_after_fix": {
+    "passed": 23,
+    "log_sha256": "bcc46c3401715eab82cb12af047480daea5e612721e6962a435e09416a7195e9"
+  },
+  "lock_status_exit": 1,
+  "approvals": "unchanged pending; human written approval required; AI did not sign or seal"
+}

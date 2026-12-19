@@ -1,0 +1,7 @@
+# 流契约 · 执行（反馈环第二段，ST2 SC4「…→执行→…」）
+name: exec.order
+schema: Order
+payloadSemantics: snapshot
+partitionKey: symbol
+backpressure: block
+capacity: 4096

@@ -1,0 +1,26 @@
+#wb-overlay { position: fixed; left: 0; right: 0; bottom: 0; top: 34px; z-index: 40; display: none; flex-direction: column; background: #070b12; color: #c8d4e6; font: 12px/1.5 Consolas, "Microsoft YaHei", monospace; }
+#wb-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 8px 216px 8px 14px; background: #0c1524; border-bottom: 1px solid #22314a; }
+#wb-head b { color: #f2f5fa; font-size: 13px; }
+#wb-head .hint { color: #7f8ea8; margin-left: 10px; }
+#wb-head button, #wb-body button { background: #142033; color: #c8d4e6; border: 1px solid #2b3a52; border-radius: 5px; padding: 5px 10px; cursor: pointer; font: 12px Consolas, "Microsoft YaHei", monospace; }
+#wb-head button:hover, #wb-body button:hover { border-color: #5b8def; background: #1b2d49; }
+#wb-body { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 260px 1fr; }
+#wb-side { border-right: 1px solid #22314a; overflow: auto; padding: 10px; }
+#wb-side h4 { margin: 12px 0 6px; color: #9aa7bd; font-weight: normal; }
+#wb-side .item { padding: 5px 8px; border: 1px solid #1c2a3f; border-radius: 5px; margin-bottom: 5px; cursor: pointer; word-break: break-all; }
+#wb-side .item:hover { border-color: #3d5273; background: #101b2c; }
+#wb-side .item.active { border-color: #5b8def; background: #14233b; }
+#wb-side .tag { color: #2ecc71; font-size: 10px; margin-left: 4px; }
+#wb-main { overflow: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+#wb-form { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; }
+#wb-form label { display: flex; flex-direction: column; gap: 3px; color: #7f8ea8; font-size: 11px; }
+#wb-form input, #wb-form select { background: #0d1727; color: #d6deeb; border: 1px solid #2b3a52; border-radius: 4px; padding: 4px 6px; font: 12px Consolas, monospace; width: 130px; }
+#wb-editors { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; min-height: 300px; }
+#wb-editors label { display: flex; flex-direction: column; gap: 4px; color: #9aa7bd; }
+#wb-editors textarea { flex: 1 1 auto; min-height: 280px; background: #0a1220; color: #d6deeb; border: 1px solid #22314a; border-radius: 6px; padding: 8px; font: 12px/1.55 Consolas, monospace; resize: vertical; }
+#wb-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#wb-actions .primary { border-color: #5b8def; background: #17305a; }
+#wb-actions .danger { border-color: #7a3030; color: #ff9b9b; }
+#wb-out { background: #0a1220; border: 1px solid #22314a; border-radius: 6px; padding: 8px 10px; min-height: 100px; max-height: 260px; overflow: auto; white-space: pre-wrap; word-break: break-all; color: #b9c8dd; }
+#wb-out .ok { color: #2ecc71; }
+#wb-out .bad { color: #e74c3c; }

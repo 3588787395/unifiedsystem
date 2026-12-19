@@ -22,23 +22,34 @@
 | VERDICT-08 | `VERDICT-08-r16-r17.md` | **审核原件** 22,934 字节 | 有效。判 **`08901ce` 接受**；R17、R12 闭合；R16 3/4（删除处理遇非 ASCII 静默跳过）；新增 R19、R20 |
 | VERDICT-09 | `VERDICT-09-r19-r20.md` | **审核原件** 16,999 字节 | 有效。判 **R19 闭合、R20 不闭合**——基线可污染（HEAD 被伪造提交污染后差量恒为零，CI 场景放行；责任在审核规格，审核员自纠）；`c35bfeb` 不接受；R21/R22 待执行；攻击 δ 升级为阶段 2 阻断 |
 | VERDICT-10 | `VERDICT-10-r21-r22.md` | **审核原件** 14,448 字节 | 有效。判 **`a39fd0a` 接受**；R21 闭合（基线实测移出被审对象）；R22 基本闭合；fetch-depth:0 与本地 HEAD 基线区分均判可接受；R24 建议（对照测试，已执行 `079cd57`）；R14 推迟到事件 A 获批后 |
+| VERDICT-11 | `VERDICT-11-ui-forced-visualization.md` | **审核原件** | 有效。判 UI 强制可视化**未达成**；审批单 B 不应签署 |
+| VERDICT-12 | `VERDICT-12-u1-u5-rework.md` | **审核原件** | 有效。U1/U3/U4/U5 达成、U2 部分达成（加强项，非阻断） |
+| VERDICT-13 | `VERDICT-13-u6-u7.md` | **审核原件** | 有效。U6 部分达成（判据与文档不符 + 一处永久误报）；U7 已修；单 B 仍不应签 |
+| VERDICT-14 | `VERDICT-14-u10-u13.md` | **审核原件** | 有效。U10–U13 通过（含审核员自纠） |
+| VERDICT-15 | `VERDICT-15-stage2-batch1.md` | **审核原件** | 有效（部分裁决）。`cli.py check` 对算子层盲 → 缺陷成立、应进门禁；第 2/3/4 条标记未完 |
+| VERDICT-16 | `VERDICT-16-l357-backpressure.md` | **审核原件** | 有效。L357 三层断言是「查清后的收紧」：不得记「通过」，也不得记「失败」 |
+| VERDICT-17 | `VERDICT-17-l357-and-operators.md` | **审核原件** | 有效。L357 改判接受（带限定：限定必须写进记录）；`operators.py` 三处修复接受 |
+| VERDICT-18 | `VERDICT-18-delete-meta-lock.md` | **审核原件** | 有效。删除检验坐实（原文 7 项 + 推导 1 项）；meta diff 归因接受；**越过 lock 推进不追认** → 阶段 2 暂扣 |
+| VERDICT-19 | `VERDICT-19-module-switch-s12-syncviz.md` | **审核原件** | 有效。模块开关/S12/同步可视化六项坐实（同步可视化初判不成立 → 修复后改判通过） |
+| VERDICT-20 | `VERDICT-20-s9-stage2-round2.md` | **审核原件** | 有效。S9 维持「未通过（技术缺口）」 |
+| VERDICT-21 | `VERDICT-21-stage2-release-plan.md` | **审核原件** | 有效。维持阶段 2 未验收/暂扣；四项裁决（含 `verify()` 判定顺序与 exit 2 含义） |
+| VERDICT-22 | `VERDICT-22-stage2-final-supplement.md`（+ `VERDICT-22-附1-r29复核.md`、`VERDICT-22-附2-r29b复核.md`） | **审核原件** | 有效。阶段 2 未验收/暂扣；S9 未通过；32 形态部分通过/未验证 |
+| VERDICT-23–41 | 见本目录 `VERDICT-23…` 至 `VERDICT-41…` | **审核原件** | 有效。均为 `v2/evidence/revpack-20261216/` 材料包各轮修订的只读复核；材料完备判定维持「未达到可提交人类决策的材料完备」；**只覆盖材料自洽与文件身份，不构成阶段 2 通过**（VERDICT-42 §四） |
+| VERDICT-42 | `VERDICT-42-stage2-spec-gate.md` | **审核原件** | **当前生效总裁决**。阶段 2 依设计文档与规范硬门禁复核：**不通过 / 未验收 / 暂扣** |
 
-## 当前阻断（2026-12-13 19:40）
+## 当前状态（2026-12-18；机器输出为准，不是声明）
 
-**阶段 1 与通过之间只剩两件用户必须做的事：**
+- **生效总裁决**：VERDICT-42 —— **阶段 2 不通过 / 未验收 / 暂扣**。
+- **用锁校验（verify，只读）**：`python v2/tools/lock.py status` → **exit 1 / 8 个 MISMATCH**
+  （`engine/timer.py`、`meta/assemble.py`、`meta/canvas.py`、`meta/meta_body.py`、`formation/formation.py`、`terminal/server.py`、`terminal/static/index.html`、`terminal/static/terminal.js`），末行 `LOCK_MISMATCH`。
+  按 `v2/spec.md` §10：exit 1 是**门禁事实**（磁盘字节 ≠ 冻结锁登记字节），差异含 `engine/` ⇒「引擎零改动」在当前工作树不满足。
+- **造锁 / 重封（seal，写锁）**：本轮未执行，也不得在无有效审批单时执行。`v2/locks/seal.lock.json` 2318 B，sha256 前缀 `6c42de22…`。
+- **待审批单**：`python v2/tools/lock.py pending` → exit 0，列 3 项：`A-form-bit-order`、`B-ui-forced-visualization`、`C-module-switch-compile-elimination-syncviz`（`approvers` 均为 `[]`）。审批是**完成后的结论事件**，不是开工前置；这 3 项属未收口的治理欠账。
+- **阶段 1 凭证**：`v2/evidence/stage1/REPORT.md` 为阶段 1 时点快照；VERDICT-10 判阶段 1 不能通过（当时唯一阻断为事件 A 审批与其后凭证重出），该结论**未被推翻**，也未重出过阶段 1 凭证。
+- **测试**：`python -m pytest v2/tests -q` → **447 passed**（2026-12-18 实测）。
 
-1. **事件 A 审批**：用户本人是合规的第一审批人（人类、非作者），再找一名第二人类审批者共同签署
-   `v2/locks/decisions/DECISION-A-form-bit-order.json`：
-   - `status: "approved"`
-   - `approvers: ["<用户GitHub名>", "<第二人名>"]`（两人互异、都不是 lead）
-   - `sha256_after["v2/core/protocol.py"] = "02c3231e3b15f571d4c5cd9b0b42a54a465807874a390e192d5fc3b319ee441b"`
-   - 签署后本地（须 `set V2_BASELINE_LOCK=<HEAD锁导出文件>`）执行
-     `python v2/tools/lock.py pending --resolve A-form-bit-order` → `lock.py` EXIT=0
-2. **GitHub 令牌吊销**：曾内嵌于 origin URL 并进入工具输出，应视为泄露。
-   本地已清除（origin 干净、0 命中），**吊销只能在 GitHub 操作**；吊销前不推送
-   （main 领先 origin 多个未推送提交）。
-
-完成后：重出阶段 1 凭证 → 审核 `reviewer` 复核 → 阶段 1 通过 → 阶段 2 解锁。
+口径详见 `v2/spec.md` §10「锁门禁：造锁与用锁（两件事，不得混说）」与 `v2/evidence/audit/SPEC-LOCK-REWRITE-20261218.md`。
+不得只写「锁红」了事；须写清：用锁校验 exit 几、差异文件有哪些、差异属「磁盘已改而锁未重封」还是「锁已重封但改动无审批单」。
 
 ## 提交与裁决对应
 
@@ -57,6 +68,10 @@
 | `c35bfeb` | R19（验收器 fail-closed）+ R20（锁差量须被批准） | VERDICT-09 **不接受**（R20 基线可污染）→ R21/R22 |
 | `a39fd0a` | R21（基线移出被审对象）+ R22（场景标签） | VERDICT-10 **接受** |
 | `079cd57` | R24（governance 测试族无基线对照） | 随下次阶段门审一并提交 |
+| `e5fbd35` | 记录 VERDICT-10 裁决与当时阻断清单 | 文档提交；其中「阻断清单」口径已过期，见下文「已过期口径的处置」 |
+| `0e03ddb` | UI 强制可视化测试 + 验收器场景隔离 | VERDICT-11（UI 未达成）、VERDICT-12（U4 失明闭合） |
+| `625789f` | U4/U5 验收器纳入 UI 断言 | VERDICT-12 |
+| `84d8786` | U6 真实异常源 + U7 UI 用例端到端（当前 HEAD） | VERDICT-13（U6 部分达成、U7 已修） |
 
 ## 流程规则（R12，选 (a)，固定；R16 补齐四点）
 
@@ -94,22 +109,19 @@
 | 11 | `eb809d2` 提交消息写"R8 四类拒绝用例通过"，但那只是单元测试 | 把单测通过当成闭合 | 已向审核说明；见 VERDICT-06 |
 | 12 | R8 验收脚本顺序写错（声明篡改前哈希），且自以为改了、实际未落盘，连跑两次 | 一度怀疑钩子，实为脚本错 | 诊断字节一致性后排除钩子、改对脚本，4/4 |
 
-## 待用户执行（我无权限）
+## 未收口的安全事项（我无权限，只能由用户执行）
 
 - [ ] **【未解决】吊销并轮换 GitHub 个人访问令牌。**
       它曾内嵌于 `.git/config` 的 origin URL，并在审核员执行 `git remote -v` 时被打印进工具输出 → **应视为已泄露**。
       我已做的（仅本地清除，不能替代吊销）：
         - `git remote set-url` 剥离 URL 中的令牌；`credential.helper = manager`
         - 复核：origin 干净、被跟踪文件 `git grep` 0 命中、`.git/config` 干净
-      **用户必须到 GitHub → Settings → Developer settings → Personal access tokens 吊销该令牌。**
+      **吊销只能在 GitHub 操作：Settings → Developer settings → Personal access tokens。**
       **吊销前不得推送任何提交**（`main` 领先 `origin/main` 多个未推送提交）。
-- [ ] 事件 A 的审批：需 **2 名非作者人类审批人**。用户本人是合规的第 1 审批人（人类、非作者），只差 1 名。
+      此项与阶段门禁无关（安全事项），不要把它写成开工前置。
 
-## 当前门禁状态（机器输出，非声明）
+## 已过期口径的处置（历史记录，勿据以开工）
 
-```
-$ python v2/tools/lock.py
-结界校验：锁文件一致，但存在待审批项（不得据此宣布通过）：
-  - 待审批: A-form-bit-order
-exit=2
-```
+- 2026-12-13 版本文件曾写「当前阻断：阶段 1 与通过之间只剩两件用户必须做的事（事件 A 审批 + 令牌吊销）」「完成后：重出阶段 1 凭证 → 审核复核 → 阶段 1 通过 → 阶段 2 解锁」。
+  **该口径已过期**：审批不是开工前置（见 `v2/spec.md` L3–5、§10）；阶段 2 的现状由 VERDICT-42 给出（不通过/未验收/暂扣），与阶段 1 凭证重出无关。
+- 2026-12-13 版本文件曾把门禁状态写成 `exit=2 待审批 A-form-bit-order`。**该输出已过期**；当前实测见上节「当前状态」。

@@ -1,0 +1,164 @@
+{
+  "ok": true,
+  "steps": {
+    "initial_state": {
+      "ok": true,
+      "pure_config_ready": true,
+      "bodies": 14,
+      "generated_refs": 14
+    },
+    "validate": {
+      "ok": true,
+      "stage": "validated",
+      "rules": [],
+      "problems": [],
+      "operator_layer": {
+        "ok": true,
+        "errors": [],
+        "checked": 15
+      },
+      "forms": {
+        "dashboard_view": "F28",
+        "delay_feedback": "F30",
+        "delta.gen": "F30",
+        "exec.order": "F28",
+        "factor.perf": "F28",
+        "factor_calc": "F28",
+        "materializer": "F28",
+        "materializer.record": "F24",
+        "meta.self": "F30",
+        "probe.rsi14": "F28",
+        "signal_pool": "F31",
+        "pool.command.feed": "F28",
+        "pool.drain": "F24",
+        "sink.factor": "F24",
+        "src.signal": "F30",
+        "term.display": "F24",
+        "tick_source": "F30"
+      },
+      "body": {
+        "id": "probe.rsi14",
+        "role": "算子",
+        "version": "1.0.0",
+        "category": "operator",
+        "fn": "sdk.factor.rsi14",
+        "effects": [
+          "StateUpdate",
+          "EventProduce"
+        ],
+        "params": {
+          "window": 14
+        },
+        "state": {
+          "schema": "factor.rsi14",
+          "version": "1.0.0",
+          "fields": [
+            "window",
+            "last",
+            "count"
+          ]
+        },
+        "subscribe": [
+          {
+            "stream": "market.bars",
+            "filter": null,
+            "backpressure": "block"
+          }
+        ],
+        "produce": [
+          {
+            "stream": "factor.rsi14",
+            "payload": "snapshot"
+          }
+        ],
+        "behavior": {
+          "kind": "rolling_indicator",
+          "trigger_kind": "BarEvent",
+          "input_field": "price",
+          "output_kind": "FactorEvent",
+          "indicator": "rsi",
+          "window": 14,
+          "output_stream": "factor.rsi14",
+          "output_field": "rsi14"
+        },
+        "pos": {
+          "x": 760,
+          "y": 320,
+          "slot": 2
+        },
+        "modules": {
+          "subscribe": true,
+          "produce": true,
+          "timer": true,
+          "snapshot": true,
+          "observe": true,
+          "view": true,
+          "ui": true,
+          "persist": true,
+          "control": true
+        },
+        "timer": [],
+        "children": [],
+        "ui": {
+          "title": "title",
+          "role": "role",
+          "fn": "fn",
+          "state": {
+            "field": "state"
+          },
+          "in_port": {
+            "field": "subscribe"
+          },
+          "out_port": {
+            "field": "produce"
+          }
+        }
+      },
+      "warnings": []
+    },
+    "test": {
+      "ok": true,
+      "inputs": 30,
+      "window": 14,
+      "outputs_count": 17,
+      "last": {
+        "seq": 30,
+        "stream": "factor.rsi14",
+        "kind": "FactorEvent",
+        "payload": {
+          "symbol": "TEST",
+          "seq": 30,
+          "rsi14": 76.190476,
+          "fill": 14
+        }
+      },
+      "code_bytes": 1885
+    },
+    "save_generate": {
+      "ok": true,
+      "stage": "generated",
+      "id": "probe.rsi14",
+      "generated_code": "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/evidence/stage2/pure-config-rsi14-20261219/artifacts/probe.rsi14.generated.py",
+      "artifacts_count": 15,
+      "problems": null,
+      "code_path_exists": true
+    },
+    "apply": {
+      "ok": true,
+      "stage": "generated",
+      "id": "probe.rsi14",
+      "apply_requested": true,
+      "problems": null
+    },
+    "canvas_pixels_changed": 1600,
+    "final_state": {
+      "probe_present": true,
+      "pure_config_ready": true,
+      "generated_has_sdk_factor_rsi14": true,
+      "generated_py_count": 15
+    }
+  },
+  "console_errors": [],
+  "page_errors": [],
+  "server_log_tail": "显示终端: http://127.0.0.1:18940/?ws=18941  (页面 :18940 / WebSocket :18941)\n配置热应用: {'ok': True, 'changed': ['probe.rsi14'], 'bodies': ['dashboard_view', 'delay_feedback', 'delta.gen', 'exec.order', 'factor.perf', 'factor_calc', 'materializer', 'materializer.record', 'probe.rsi14', 'signal_pool', 'sink.factor', 'src.signal', 'tick_source'], 'graph_version': 2}"
+}

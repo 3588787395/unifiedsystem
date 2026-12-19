@@ -1,0 +1,42 @@
+{
+  "stat": {
+    "ext": [],
+    "links": 0,
+    "http_imgs": 0,
+    "table_rows": 7,
+    "pass_chips": [
+      "pure_config_ready = true",
+      "15/15 绿",
+      "493 passed in 144.04s",
+      "15/15",
+      "PASS",
+      "PASS",
+      "PASS",
+      "PASS",
+      "PASS",
+      "PASS",
+      "C1_产物存在 ✓",
+      "C2_哈希一致 ✓",
+      "C3_测试通过 ✓",
+      "C4_端到端数据 ✓",
+      "C5_快照恢复 ✓",
+      "C6_删除检验 ✓",
+      "probe.rsi14 卡片可见：F28 算子 / factor.rsi14 / ui state schema=factor.rsi14 v1.0.0 / 六件事全绿；console_errors=[] page_errors=[]。"
+    ]
+  },
+  "checks": {
+    "no_external_http": true,
+    "no_link_tag": true,
+    "no_http_img": true,
+    "probe_ready_true": true,
+    "probe_blockers_empty": true,
+    "rem_ready_true": true,
+    "board_shows_ready": true,
+    "board_shows_15_15": true,
+    "board_shows_493": true,
+    "g1_g6_present": true,
+    "six_green_rem": true
+  },
+  "pageerrors": [],
+  "console_errors": []
+}

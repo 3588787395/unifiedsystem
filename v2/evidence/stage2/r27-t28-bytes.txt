@@ -1,0 +1,91 @@
+﻿================================================================================
+证据：T2-8「字节一致」可检验内核 —— 独立编码器 vs 生成器产物 逐字节比对
+command : python -X utf8 v2/evidence/audit/t28-compare.py
+cwd     : F:\Downloads\allsystem\unifiedsystem
+env     : PYTHONPATH=<unset>  PYTHON=D:\Python\python.exe
+start   : 2026-12-16T15:19:38+08:00
+================================================================================
+
+【重要限制声明 —— 必须先读】
+本轮独立编码器 v2/evidence/audit/t28-indep-encoder.py 的作者（lead）在写它之前，
+已经在本轮读过 v2/pipeline.py 全文（127 行）与 v2/meta/assemble.py 全文（150 行）。
+因此"从产物反推格式、未读实现"这一独立性**不成立**，脚本内 [反推] 标注属于事后补写，
+不得作为"盲写复现"的证据。
+本证据**实际**能证明的只有三条（见文件末尾 §8），不得扩写。
+
+================================================================================
+====================================================================================================
+§3 逐字节比对：工作区实际产物  vs  独立编码器产物
+====================================================================================================
+id                      头4行     空白    JSON    hash行   字节(实/独)           结论
+calc.ma20               OK      OK    OK      OK      872/872         一致
+dashboard_view          OK      OK    OK      OK      1437/1437        一致
+delay_feedback          OK      OK    OK      OK      1099/1099        一致
+delta.gen               OK      OK    OK      OK      1044/1044        一致
+exec.order              OK      OK    OK      OK      878/878         一致
+factor.perf             OK      OK    OK      OK      881/881         一致
+materializer            OK      OK    OK      OK      944/944         一致
+materializer.record     OK      OK    OK      OK      863/863         一致
+meta.self               OK      OK    OK      OK      1461/1461        一致
+signal_pool             OK      OK    OK      OK      1313/1313        一致
+sink.factor             OK      OK    OK      OK      806/806         一致
+src.bars                OK      OK    OK      OK      1022/1022        一致
+src.signal              OK      OK    OK      OK      1094/1094        一致
+term.display            OK      OK    OK      OK      954/954         一致
+
+合计：14/14 逐字节一致
+
+====================================================================================================
+§7 hash 行自洽性：声明的 hash 是否 == 该文件正文（不含 hash 行）的实际 sha256
+====================================================================================================
+  calc.ma20                declared=c04cd58121e93058…  recomputed=c04cd58121e93058…  OK
+  dashboard_view           declared=540e953bc1fa3cb7…  recomputed=540e953bc1fa3cb7…  OK
+  delay_feedback           declared=8d5aad17ba6ce99b…  recomputed=8d5aad17ba6ce99b…  OK
+  delta.gen                declared=c9f651784febee73…  recomputed=c9f651784febee73…  OK
+  exec.order               declared=40acff560dcd922a…  recomputed=40acff560dcd922a…  OK
+  factor.perf              declared=ba71eb2615a34979…  recomputed=ba71eb2615a34979…  OK
+  materializer             declared=93a6535f375441b0…  recomputed=93a6535f375441b0…  OK
+  materializer.record      declared=3ca9dae62b1eb40a…  recomputed=3ca9dae62b1eb40a…  OK
+  meta.self                declared=e31f9ad168372ae2…  recomputed=e31f9ad168372ae2…  OK
+  signal_pool              declared=3f14aaf8c1df4621…  recomputed=3f14aaf8c1df4621…  OK
+  sink.factor              declared=e3356a469e4a5e43…  recomputed=e3356a469e4a5e43…  OK
+  src.bars                 declared=4183cc85e4aae718…  recomputed=4183cc85e4aae718…  OK
+  src.signal               declared=824b3e4704924b3f…  recomputed=824b3e4704924b3f…  OK
+  term.display             declared=21026ec77b7c416d…  recomputed=21026ec77b7c416d…  OK
+合计：14/14 自洽
+
+====================================================================================================
+§6 分辨力自检（比对器必须对变异体判不一致、对原样判一致）
+====================================================================================================
+变异体                     判定          期望        结论
+① 改一个字节                 不一致 @off 237不一致       OK
+② 换一个键序                 不一致 @off 124不一致       OK
+③ null→"None"           不一致 @off 519不一致       OK
+④ LF→CRLF(第1行)          不一致 @off 26 不一致       OK
+⑤ 删一个字段                 不一致 @off 319不一致       OK
+⑥ 阴性对照（原样）              一致          一致        OK
+
+分辨力自检：6/6 全过
+
+====================================================================================================
+§5 换行符统计（原始字节）
+====================================================================================================
+id                      CRLF    LF      总行数
+calc.ma20               0       7       7
+dashboard_view          0       7       7
+delay_feedback          0       7       7
+delta.gen               0       7       7
+exec.order              0       7       7
+factor.perf             0       7       7
+materializer            0       7       7
+materializer.record     0       7       7
+meta.self               0       7       7
+signal_pool             0       7       7
+sink.factor             0       7       7
+src.bars                0       7       7
+src.signal              0       7       7
+term.display            0       7       7
+
+exit_code : 0
+end       : 2026-12-16T15:19:39+08:00
+elapsed   : 1 s

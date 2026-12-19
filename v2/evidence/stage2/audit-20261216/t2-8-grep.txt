@@ -1,0 +1,15 @@
+﻿test_lock_rework.py:458: def test_r17_handwritten_lock_attack_is_caught(sandbox, monkeypatch):
+test_lock_rework.py:459: """VERDICT-06 §1.5 路径 β：篡改引擎 + 手写锁（锁与篡改一致）+ 清空 pending
+test_lock_rework.py:467: assert not any(v for v in lock.diff_against_lock().values()), "前置：锁与磁盘一致（手写成功）"
+test_lock_rework.py:512: """R21 验收：外部基线文件（base 锁）→ 差量检查生效，手写锁被拦。"""
+test_lock_rework.py:518: # 篡改 + 手写锁（锁与篡改一致）+ 零审批单
+test_lock_rework.py:529: def test_r20_zero_approval_plus_handwritten_lock_is_caught(sandbox, monkeypatch):
+test_lock_rework.py:530: """**攻击 δ**（VERDICT-08 §1.4）：篡改引擎 + 手写锁（锁与篡改一致）+ **零审批单** + 已 add。
+test_lock_rework.py:537: data["engine"]["engine/envelope.py"] = "e" * 64  # 篡改 + 手写锁
+test_stage2_delete.py:480: meta.self 是生成角色（五公理 A5 / 约束总表 L2：手写核心只有引擎 + 元统一体）。
+loc.py:1: """行数统计与硬上限（手写核心常数）。
+lock.py:1: """结界上锁：七组手写核心文件的 sha256 清单 + 审批强制。
+lock.py:52: # 依据：v23.0 §5.1 阵法/色身/生活环境「手写常数核心，改动需 ≥2 人审批」；
+lock.py:310: # 零审批 + 手写锁（用别的工具重算哈希、以为自己在“重新上锁”）能让 CI 全绿。
+verify_staged.py:162: raise Reject("暂存的 locks/seal.lock.json 与暂存的结界文件不一致（锁未同步，或绕过 seal 手写）")
+__init__.py:3: 手写常数核心（全部在此包树内，行数由 tools/loc.py 强制）：

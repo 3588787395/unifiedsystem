@@ -1,0 +1,182 @@
+[
+  {
+    "id": "NC-01",
+    "title": "人工界面完整度 H1–H25 未实现",
+    "severity": "P2（阶段3 前置）",
+    "r6_status": "后续设计（部分缺口）",
+    "current_status": "partial",
+    "evidence": [
+      "现有工作台仅固定列表 + 单模板骨架；无自由拓扑/向导/撤销/审查/发布/审计/协作"
+    ],
+    "gaps": [
+      "H1–H25 25 条 Playwright 走查与截图未做"
+    ],
+    "plan_review": "按 PLAN-H-UI 三批补齐；不得以监控面板/协议视图冒充设计器。"
+  },
+  {
+    "id": "NC-02",
+    "title": "自由设计工作台 v2.0 验收 1–14 未实现",
+    "severity": "P2（阶段3 前置）",
+    "r6_status": "后续设计（部分缺口）",
+    "current_status": "partial",
+    "evidence": [
+      "无空白起步/拖拽连线/编辑统一体事件流 state 函数定时的自由拓扑编辑"
+    ],
+    "gaps": [
+      "WB v2.0 §11 14 条逐条跑通与录屏未做"
+    ],
+    "plan_review": "按 PLAN-WB 先交付编辑数据模型与持久化，再接校验 linter/编译产物面板。"
+  },
+  {
+    "id": "NC-03",
+    "title": "派生约束 L9 最小自锁基线 ≤200 行信任根缺失",
+    "severity": "P1",
+    "r6_status": "PLAN-L9 通过（待落地复验）",
+    "current_status": "open",
+    "evidence": [
+      "lock.py 仍 557 行；v2/tests/test_lock_trust_root.py 不存在"
+    ],
+    "gaps": [
+      "≤200 行只读信任根模块与行数预算/篡改/缺失审批测试未落地"
+    ],
+    "plan_review": "PLAN-L9 落地后跑 pytest 入口 + loc + 锁哈希不变复验。"
+  },
+  {
+    "id": "NC-04",
+    "title": "派生约束 K5 软约束、M8 ResourceProtocol 未完整验证",
+    "severity": "P1",
+    "r6_status": "PLAN-K5/M8 通过（待落地复验）",
+    "current_status": "open",
+    "evidence": [
+      "loader.py 仍 key→fn 映射；RESOURCE_SCHEMAS 仅 provides/params；test_k5_soft_warning.py / test_resource_protocol.py 不存在"
+    ],
+    "gaps": [
+      "K5 复合度告警路径；M8 八字段 + selfTest/describe 协议测试未落地"
+    ],
+    "plan_review": "PLAN-K5/PLAN-M8 落地后按入口复验。"
+  },
+  {
+    "id": "NC-05",
+    "title": "派生约束 A1–A6 演化/版本/审计未覆盖",
+    "severity": "P1",
+    "r6_status": "PLAN-A 通过（后续）",
+    "current_status": "open",
+    "evidence": [
+      "无生命周期状态机 API/变更记录/回滚演练/migration 拒绝恢复测试/全链路审计时间线"
+    ],
+    "gaps": [
+      "A1–A6 实现与双路径（API+界面）验收未做"
+    ],
+    "plan_review": "随设计器/发布阶段补生命周期模块与审计链；不得以审批 pending 代替实现。"
+  },
+  {
+    "id": "NC-06",
+    "title": "B1–B6 自举与阶段4 未到期但需保留路线",
+    "severity": "P2",
+    "r6_status": "PLAN-B 通过（后续）",
+    "current_status": "open",
+    "evidence": [
+      "T4-1..4/9 unchecked；无 B1–B4/回滚证据"
+    ],
+    "gaps": [
+      "自举环与回滚演练未实施"
+    ],
+    "plan_review": "阶段4 按 B1→B2→B3(N≥20)→B4→B6 实施并出独立裁决。"
+  },
+  {
+    "id": "NC-07",
+    "title": "T2/T3 测试五层能力 / 先测后开发证据不足",
+    "severity": "P2",
+    "r6_status": "PLAN-T2/T3 通过（待落地复验）",
+    "current_status": "open",
+    "evidence": [
+      "v2/evidence/test-layers/ 不存在；v2/tools/test_layers_report.py 不存在"
+    ],
+    "gaps": [
+      "L1–L5 分层报告与先测后开发时间戳留档未落地"
+    ],
+    "plan_review": "PLAN-T2 定义五层判据打标出报告；PLAN-T3 留先写测试记录与时间戳。"
+  },
+  {
+    "id": "NC-08",
+    "title": "阶段0 G6 锁治理仍待人类终审（边界事实）",
+    "severity": "P1（边界）",
+    "r6_status": "PLAN-G6 通过（owner 人类）",
+    "current_status": "open",
+    "evidence": [
+      "lock.py status exit=1 / LOCK_MISMATCH 11 项；seal.lock sha 6c42de22…ac22890 未变；PENDING-APPROVALS sha 3acc7e6b…0deaf5；三审批 pending、无 approvers/signer"
+    ],
+    "gaps": [
+      "设计阶段锁未重封；AI 不代签、不执行 seal"
+    ],
+    "plan_review": "人类终审后两名互异非作者人类签署→重封→重跑 pytest/故意违规/status。"
+  },
+  {
+    "id": "NC-09",
+    "title": "旧审核包（r3 及以前）缺审核结构/进度/缺口/封存",
+    "severity": "P0（流程，已替代）",
+    "r6_status": "PACKAGE-R4 通过",
+    "current_status": "closed",
+    "evidence": [
+      "R4 起审核包已含需求逐条/进度/NC/封存备份；旧包仅历史留存"
+    ],
+    "gaps": [],
+    "plan_review": "保持旧包历史留存，不再作为主审核包。"
+  },
+  {
+    "id": "NC-10",
+    "title": "文档一致性：约束总表声称 128 条、表内可解析数据行 108（差额未清）",
+    "severity": "P1",
+    "r6_status": "PLAN-DOC-01 通过（待落地复验）",
+    "current_status": "open",
+    "evidence": [
+      "2-约束总表.md 顶部声明 128；12 组表格正则数据行 108；缺行未在表内"
+    ],
+    "gaps": [
+      "29（按口径）差额未判定漏排还是算术错误；无“解析行数=声明值”自动计数测试"
+    ],
+    "plan_review": "PLAN-DOC-01：补回漏排行并给出处，或修汇总计数并加计数校验测试。"
+  },
+  {
+    "id": "NC-11",
+    "title": "r4 审核包因果倒置（派生条目/H/WB 被当需求矩阵）",
+    "severity": "P0（流程，已修正）",
+    "r6_status": "已被 R6 超期重判：层级纠正成立",
+    "current_status": "closed",
+    "evidence": [
+      "R5 重构需求源/阶段门禁/派生台账；spec §12 固化需求层级与规范顺序"
+    ],
+    "gaps": [],
+    "plan_review": "保持派生条目挂父需求、不与需求源混列。"
+  },
+  {
+    "id": "NC-12",
+    "title": "纯配置可延伸链断裂：界面/产物/运行期/端到端",
+    "severity": "P0 阻断（阶段3 禁止启动）",
+    "r6_status": "待 reviewer 复核（VERDICT-50）",
+    "current_status": "partial",
+    "evidence": [
+      "已关闭：G1 CLI 写入口、G2 界面闭环、G3 可执行产物、G5 新算子端到端、G6 重生成一致/下一事务生效（reviewer 独立复跑确认）",
+      "未关闭：G4 运行期生成化仅 1/12（factor_calc 独立生成），11 业务体仍回落手写 operators.factory；operators.py 1277 行/15 schemas",
+      "探针 blocker 仅判 all_business_depend_on_handwritten==false，未覆盖生成化覆盖率与运行期实际加载生成产物，口径弱于 §13.2 判据4"
+    ],
+    "gaps": [
+      "G4 未完整满足；按 §13.2 缺一即阻断，门禁未通过，NC-12 不得关闭"
+    ],
+    "plan_review": "补齐生成化覆盖（更多业务体由生成产物运行期加载、不回落手写 factory），探针判据对齐 §13.2 全部六条，复验全绿后再提请阶段2 恢复。"
+  },
+  {
+    "id": "NC-13",
+    "title": "R5 复核未验证纯配置可延伸/界面可配置，错给阶段2 通过",
+    "severity": "P0（审核流程）",
+    "r6_status": "待 reviewer 复核（VERDICT-50）",
+    "current_status": "closed",
+    "evidence": [
+      "审核教训已固化入 spec §12/§13：每轮必须跑只读探针确认 UI 可写/产物可执行/运行期不依赖新增手写源码"
+    ],
+    "gaps": [
+      "门禁本身仍开放，由 NC-12 承接"
+    ],
+    "plan_review": "本 NC 作为流程发现关闭；阶段门禁恢复以 NC-12 关闭为准。"
+  }
+]

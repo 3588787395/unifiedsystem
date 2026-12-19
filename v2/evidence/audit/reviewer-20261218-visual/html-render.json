@@ -1,0 +1,46 @@
+{
+  "title": "统一体系统 v2 · 阶段2复核可视化审核包（人类终审）",
+  "h1": [
+    "统一体系统 v2 · 阶段 2 复核可视化审核包"
+  ],
+  "h2": [
+    "一、总览（实测）",
+    "二、ST2 六项退出硬门禁",
+    "三、活画布与可视化证据（真实运行截图）",
+    "四、T2-8 字节一致明细（14/14）",
+    "五、语义 / 场景覆盖矩阵（强命中数）",
+    "六、关键命令与原始证据",
+    "七、审核工程师复核",
+    "八、人类终审签署区"
+  ],
+  "h2_count": 8,
+  "tables": 5,
+  "imgs": 4,
+  "imgs_loaded": true,
+  "img_natural": [
+    {
+      "w": 1600,
+      "h": 950,
+      "complete": true
+    },
+    {
+      "w": 1600,
+      "h": 950,
+      "complete": true
+    },
+    {
+      "w": 1600,
+      "h": 950,
+      "complete": true
+    },
+    {
+      "w": 1600,
+      "h": 950,
+      "complete": true
+    }
+  ],
+  "body_text": "统一体系统 v2 · 阶段 2 复核可视化审核包\nST2 · 6 体 / 15 语义 / 10 场景 / T2-1~T2-8 · 供人类终审\n工作树：/home/user/Doubao/chats/38461119290187010/unifiedsystem · HEAD 84d8786d · 分支 main · 2026-12-18\nlead 自审通过 审核工程师复核：六项实现门禁满足 程序设计阶段 · 未启用锁 待人类终审\n审核口径（用户 2026-12-18 明确）：当前是程序设计/实现阶段，锁尚未正确造好、未启用、未到用锁阶段；本轮阶段 2 复核只做 lead 自审 + 审核工程师复核 + 可视化审核包，供人类终审。不以 lock.py status/seal 作为本轮门禁；锁启用与解锁留待人类终审后。\n一、总览（实测）\n统一体配置\n14\n全量测试\n478\n故意违规\n117\n删除检验\n13\nS9 背压测试\n13\nT2-8 字节一致\n14/14\n引擎行数\n332\n元统一体行数\n659\n二、ST2 六项退出硬门禁\nST2 退出条件（dccfef L205–207）\t实测结果\t结论\n15 语义 + 10 场景全过\t矩阵 371 测试函数；S1–S15 / SC1–SC10 强命中均非空；全量 pytest 478 passed（exit 0）\t通过\n6 统一体全部由元统一体生成\tConfigChange 产出 14/14 体 artifact 字节与磁盘一致；头行取自 MetaBody 实例 self.id/self.version；pipeline 无 generator 字面量；六体指定名全落地\t通过\n删除检验通过\ttest_stage2_delete.py 13 passed（覆盖删除视图/延迟/池/生产者/元统一体/子体等 8 维）\t通过\n引擎零改动\tgit diff HEAD -- v2/engine 为空；git status --short -- v2/engine 为空；engine 332 行\t通过\n元统一体 diff=0\t生成 14 体前后 v2/meta/*.py 7 文件 sha256 diff=[] → META_DIFF_0\t通过\nT2-8 手写 vs 生成字节一致\t手写参考编码器（只读 YAML，不 import meta/pipeline/seal）与元统一体生成产物 14/14 逐字节一致；6/6 变异分辨力；exit 0\t通过（口径见说明）\n\n备注：T2-8「手写」半边落为独立手写参考编码器（不是手写 L3/L4 统一体，后者被 A5/E3/P7/R2/R3 禁止）；语义矩阵只统计测试 docstring 声称覆盖，逐条断言由 478 passed 套件与独立探针共同支撑。\n\n三、活画布与可视化证据（真实运行截图）\n\n真实 v2.runtime.spawn + TerminalServer 运行态截图；两次采样 HUD 帧哈希不同，证明是活画布而非静态图。\n\n图 1 · 活画布：14/14 绿卡（六件事证据全部通过），端口连线即订阅关系，计数来自引擎真实运行\n图 2 · 二次采样：帧哈希变化，画布在持续运行\n图 3 · 闸门/开关面板：M1–M11 与协议闸门状态\n图 4 · 协议表 R1–R16 / 32 形态面板（真实 DOM 面板文本 742 字符）\n查看活画布采集原始输出（capture_visual.log）\n四、T2-8 字节一致明细（14/14）\n统一体\t冻结字节\t再生成字节\t冻结 vs 再生成\tvs 手写参考编码器\thash 自洽\ndashboard_view\t1435\t1435\t✔ 一致\t✔ 一致\t✔\ndelay_feedback\t1097\t1097\t✔ 一致\t✔ 一致\t✔\ndelta.gen\t1042\t1042\t✔ 一致\t✔ 一致\t✔\nexec.order\t876\t876\t✔ 一致\t✔ 一致\t✔\nfactor.perf\t879\t879\t✔ 一致\t✔ 一致\t✔\nfactor_calc\t878\t878\t✔ 一致\t✔ 一致\t✔\nmaterializer\t942\t942\t✔ 一致\t✔ 一致\t✔\nmaterializer.record\t861\t861\t✔ 一致\t✔ 一致\t✔\nmeta.self\t1459\t1459\t✔ 一致\t✔ 一致\t✔\nsignal_pool\t1311\t1311\t✔ 一致\t✔ 一致\t✔\nsink.factor\t804\t804\t✔ 一致\t✔ 一致\t✔\nsrc.signal\t1092\t1092\t✔ 一致\t✔ 一致\t✔\nterm.display\t952\t952\t✔ 一致\t✔ 一致\t✔\ntick_source\t1032\t1032\t✔ 一致\t✔ 一致\t✔\n\n变异分辨力自检：{\"改一个字节\": true, \"LF→CRLF（第 1 行）\": true, \"删一个字段\": true, \"null→None\": true, \"追加一字节\": true, \"阴性对照（原样）\": true}；ok=True\n\n五、语义 / 场景覆盖矩阵（强命中数）\n语义\t强命中\t弱命中\nS1\t2\t60\nS2\t5\t29\nS3\t2\t32\nS4\t2\t33\nS5\t1\t33\nS6\t4\t47\nS7\t7\t18\nS8\t5\t8\nS9\t14\t0\nS10\t3\t0\nS11\t5\t10\nS12\t2\t7\nS13\t7\t30\nS14\t4\t11\nS15\t2\t26\nSC1\t1\t33\nSC2\t1\t33\nSC3\t4\t21\nSC4\t3\t31\nSC5\t1\t33\nSC6\t1\t33\nSC7\t1\t0\nSC8\t4\t37\nSC9\t3\t12\nSC10\t1\t27\n场景\t强命中\t弱命中\nSC1\t1\t33\nSC2\t1\t33\nSC3\t4\t21\nSC4\t3\t31\nSC5\t1\t33\nSC6\t1\t33\nSC7\t1\t0\nSC8\t4\t37\nSC9\t3\t12\nSC10\t1\t27\n六、关键命令与原始证据\n检查\t命令\t实测结果\t原始证据\n全量测试\tpython3 -m pytest v2/tests -q\t478 passed / 127.84s / exit 0\traw/11-pytest-full.log\n删除检验\tpytest v2/tests/test_stage2_delete.py -q\t13 passed / exit 0\traw/12-delete-pytest.log\n故意违规\t五文件结界/违规套件\t117 passed / exit 0\traw/13-violation-pytest.log\nmeta.self 生成\tcheck_meta_generation.py\t14/14 artifact 字节一致，META_SELF_GENERATES_ARTIFACTS\traw/09-meta-generation.log\nmeta diff=0\tcheck_meta_diff_zero.py\tdiff=[]，META_DIFF_0 / exit 0\traw/10-meta-diff-zero.log\n引擎零改动\tgit diff --stat HEAD -- v2/engine + sha256\tdiff 为空，无 engine 差异\traw/06-engine-zero-change.log\n行数\tpython3 v2/tools/loc.py\t六项全 OK（engine 332 / meta 659）\traw/03-loc.log\n配置/算子检查\tpython3 v2/cli.py check\tok=true，rules=[]，operator_layer checked=14\traw/04-cli-check.log\nT2-8\tpython3 v2/tools/t28_compare.py --json ...\t14/14 再生成 + 14/14 参考编码器一致，ok=true\traw/05-t28-compare.log\n全量 pytest 原始尾部输出\nmeta.self 生成证据原始输出\n引擎零改动原始输出\n七、审核工程师复核\n7.1 VERDICT-45（独立复跑六项实现门禁）\n\n独立审核工程师（reviewer）逐条复跑：478 passed、S9 13 passed、删除 13 passed、故意违规 117 passed、meta 生成 14/14、meta diff=0、引擎零改动、T2-8 14/14 与 6/6 变异分辨力。原件：raw/VERDICT-45-stage2-independent-review.md。\n\n# VERDICT-45 · 阶段 2（ST2）独立复核裁决（reviewer，非实现侧）\n\n- 裁决人：reviewer（独立审核侧，非 lead/实现侧，非人类验收）\n- 审核时间：2026-12-18 23:04（+08:00，Asia/Shanghai）\n- 工作树：`/home/user/Doubao/chats/38461119290187010/unifiedsystem`\n- HEAD：`84d8786d6f71187d2a5e7789d5ea62717f2774e0`（分支 `main`）；工作树存在未封存改动\n- 证据目录（本轮独立只读测量）：`v2/evidence/audit/reviewer-20261218-r2/`\n- 审核方式：只读独立复跑。逐条命令记录 cwd、时间戳、exit code、原始输出（见该目录 `*.log`）；不修改任何生产实现、锁、审批 JSON、历史裁决与 revpack；**未执行 `lock.py seal`**；不伪造审批人、不代签。\n- 与历史裁决关系：本件为新的独立复核裁决，**不改写** `VERDICT-42-stage2-spec-gate.md`、`VERDICT-43-stage2-lead-recheck.md`、`VERDICT-44-stage2-lead-r2.md`，三者保留历史原样。本件承接 VERDICT-42/43/44 的「阶段 2 结论位」，但其结论仅以下列本轮实测为依据，不照抄 lead 报告。\n\n---\n\n## 〇、总裁决（两层分开，先给结论）\n\n### A. 实现 / 规范符合性（ST2 退出硬门禁）\n\n**本轮独立复跑中，ST2 六项退出硬门禁均有实测证据支持，实现侧验收条件满足；仅 T2-8「手写」半边的口径存在一处需人类裁决的保留项（见 §A.6）。**\n\n| ST2 退出条件（dccfef L205–207） | 本轮实测 | 结论 | 证据日志 |\n|---|---|---|---|\n| ① 15 语义＋10 场景全过 | 矩阵 371 个测试函数；S1–S15、SC1–SC10 强命中均非空；全量 `pytest` 478 passed | **满足（附口径说明）** | `07-semantic-matrix.log`、`11-pytest-full.log` |\n| ② 6 体全部由元统一体生成（含真实生成链） | ConfigChange 事件产出 14 体 artifact 字节，与磁盘逐字节一致 14/14；产物头行来自 MetaBody 实例 `self.id/self.version`；探针改内存实例 version 头行随之变；pipeline 无 generator 字面量 | **满足** | `09-meta-generati\n7.2 VERDICT-46（可视化审核包复核）\n（审核工程师复核中/见 VERDICT-46 原件）\n八、人类终审签署区\n\n请人类终审人核对：① 六项 ST2 门禁与证据；② 活画布截图（14/14 绿卡、协议表/闸门面板）；③ T2-8 14/14 字节一致明细；④ 审核工程师复核结论。\n\n 终审通过：同意阶段 2 复核通过，进入后续阶段（锁启用/解锁另行按人类流程办理）\n 退回修改（请注明项）：________________________________________\n\n终审人：____________________    日期：____________________    签署/备注：____________________________\n\n统一体系统 v2 · 阶段 2 可视化审核包 · 生成目录 visual-review-20261218 · 本包内证据文件均可追溯至 raw/ 原始日志；未伪造审批人、未将提案/探针当生产实现。",
+  "pageerrors": [],
+  "console_errors": [],
+  "console_all": []
+}

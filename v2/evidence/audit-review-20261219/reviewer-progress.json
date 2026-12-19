@@ -1,0 +1,142 @@
+{
+  "round": "R4",
+  "recheck_round": "R4-F",
+  "reviewed_at": "2026-12-19T00:57:27+08:00",
+  "reviewer": "固定 reviewer（独立审核工程师，AI，非人类审批人）",
+  "package_hashes": {
+    "note": "第三轮（R4-F）最终包复建独立 sha256 复核；lead 声明值与实测一致。",
+    "AUDIT-REVIEW-R4.html": {"declared": "9450fcdc0166ec4664f7aba6f7fdca0cc58bbbc9e6404b53a60ac77ca7413c5a", "measured": "9450fcdc0166ec4664f7aba6f7fdca0cc58bbbc9e6404b53a60ac77ca7413c5a", "bytes": 281250, "mtime": "2026-12-19 00:55:15", "match": true},
+    "requirements.json": {"declared": "355a5856f2b1452e0750326afc1d25a16ffc1fd537ea5194c0e4d0570c081eaf", "measured": "355a5856f2b1452e0750326afc1d25a16ffc1fd537ea5194c0e4d0570c081eaf", "match": true},
+    "nonconformance.json": {"declared": "820cec774c5045320c8ba8bc59e159dde4147e465f6b1f6060f4cb872626cf2a", "measured": "820cec774c5045320c8ba8bc59e159dde4147e465f6b1f6060f4cb872626cf2a", "bytes": 17949, "match": true},
+    "progress.json": {"declared": "8df648dad1ffe5cf3381cf2b7f57e44d8ab8f174398d9d571411e6215d474eff", "measured": "8df648dad1ffe5cf3381cf2b7f57e44d8ab8f174398d9d571411e6215d474eff", "match": true, "unchanged_since": "R4-R"},
+    "baseline_backup_tar.gz": {"declared": "b91c8a537aace1c39eaf930ce7e88408f2c5731f7d0b7b15a0ecde680e20dec5", "measured": "b91c8a537aace1c39eaf930ce7e88408f2c5731f7d0b7b15a0ecde680e20dec5", "unchanged": true}
+  },
+  "package_history": [
+    {"round": "R4-R", "time": "2026-12-19T00:53:44+08:00", "html": "e57eb8ecbf9c264f858e45921e0a76dec584956c6255a908b45a4eb10c5a0682", "requirements": "f80d997952fd654b7aa8ab510af5714d1234124cd599b0b92eb0b79d7eb9c234", "nonconformance": "fc18ec2d4ab9779dfba7cebacd313738af8a8326f0e526ab19dd5bfa79febde4", "note": "reviewer 第二轮复核时版本，已被 R4-F 复建包替代；哈希仅作历史记录。"},
+    {"round": "R4-F", "time": "2026-12-19T00:55:15+08:00", "html": "9450fcdc0166ec4664f7aba6f7fdca0cc58bbbc9e6404b53a60ac77ca7413c5a", "requirements": "355a5856f2b1452e0750326afc1d25a16ffc1fd537ea5194c0e4d0570c081eaf", "nonconformance": "820cec774c5045320c8ba8bc59e159dde4147e465f6b1f6060f4cb872626cf2a", "note": "最终复建包；数据 195 行 / 136 已验证 / 33 未覆盖 / 10 缺口 / 5 轮，内嵌与 JSON 一致。"}
+  ],
+  "checks": {
+    "html": {
+      "result": "通过",
+      "command": "python3 v2/evidence/audit/reviewer-20261219-r4/check_html_final.py",
+      "evidence": "v2/evidence/audit/reviewer-20261219-r4/html-review-r4-final.json, 16/17/18 号最终包复核日志",
+      "facts": {
+        "title": "统一体系统 v2 · 需求驱动可视化审核包（r4）",
+        "h1": 1, "h2": 10, "tables": 3, "tabs": 5,
+        "images": 0, "external_http_assets": 0,
+        "req_rows": 195, "nc_cards": 10, "progress_rounds": 5,
+        "verified": 136, "total": 195,
+        "embedded_data_match": {"req": true, "prog_verified": true, "prog_total": true, "nc": true, "rounds": true},
+        "uncov_filter_rows": 33, "verified_filter_rows": 136,
+        "proc07_rows": 1, "proc08_rows": 1,
+        "protocol": {"nodes": 14, "edges": 20, "rules": 16, "forms": 32, "external": 3},
+        "r9": {"dim": 10, "lit": 4},
+        "delay_feedback": {"has_breakpoint": true, "has_timer_flush_delay@1s": true},
+        "pageerrors": [], "console_errors": []
+      }
+    },
+    "tests": {
+      "result": "通过",
+      "command": "python3 -m pytest v2/tests -q ; python3 -m pytest v2/tests/test_stage2_delete.py v2/tests/test_backpressure_s9.py v2/tests/test_protocol_visual.py -q",
+      "evidence": "14-pytest-full-recheck.log, 18-focus-final.log",
+      "facts": {"full": "485 passed in 98.99s（R4-R，engine 零改动后未回退）", "focus_final": "33 passed in 7.89s", "exit_code": 0}
+    },
+    "loc": {
+      "result": "通过",
+      "command": "python3 v2/tools/loc.py",
+      "evidence": "10-loc-recheck.log",
+      "facts": {"engine": 332, "meta": 573, "seed": 157, "formation": 286, "body_form": 104, "stub": 27, "all_OK": true}
+    },
+    "semantic": {
+      "result": "通过",
+      "command": "python3 v2/evidence/audit/s27-semantic-matrix.py",
+      "evidence": "15-semantic-recheck.log",
+      "facts": {"rows": 25, "S9_strong": 14, "missing": 0, "exit_code": 0}
+    },
+    "cli_check": {
+      "result": "通过",
+      "command": "python3 v2/cli.py check",
+      "evidence": "11-cli-recheck.log",
+      "facts": {"ok": true, "problems": [], "operator_layer_checked": 14}
+    },
+    "engine_zero_change": {
+      "result": "通过",
+      "command": "git diff --stat HEAD -- v2/engine ; git status --short -- v2/engine",
+      "evidence": "12-engine-zero-recheck.log",
+      "facts": {"diff_empty": true, "status_empty": true}
+    },
+    "backup_sha256_check": {
+      "result": "通过",
+      "command": "sha256sum -c ARCHIVE.sha256（SEALED-PROGRESS 目录）",
+      "evidence": "08-backup-sha.log",
+      "facts": {"archive": "unifiedsystem-progress-r4-20261219.tar.gz", "bytes": 786916, "sha256": "b91c8a537aace1c39eaf930ce7e88408f2c5731f7d0b7b15a0ecde680e20dec5", "sha256sum_c": "OK", "manifest_files": 153, "missing": 0, "hash_mismatch": 0, "v2_locks_entries": 0}
+    },
+    "backup_restore_test": {
+      "result": "通过",
+      "command": "tar -xzf ... -C /tmp/restore-r4-20261219 && python3 -m pytest /tmp/restore-r4-20261219/v2/tests/test_protocol_visual.py --rootdir=/tmp/restore-r4-20261219/v2/tests -q",
+      "evidence": "09-restore-test.log",
+      "facts": {"restored_files": 153, "protocol_test": "7 passed in 1.04s", "restore_test_sha_match": true, "note": "解包时间戳为固定 08:00:00，仅 future-time 警告，不影响哈希与内容；备份不含 v2/locks 条目，非治理审批"}
+    },
+    "history_locks_unchanged": {
+      "result": "通过",
+      "command": "sha256sum VERDICT-42..47, seal.lock.json, PENDING-APPROVALS.json",
+      "evidence": "本裁决第 F 节记录",
+      "facts": {
+        "VERDICT-46": "c763bc29a795e2179405bb0507ffddc12d27997d11249cacc5b42e41113445a7",
+        "VERDICT-47": "113b6d3f95fba7986f8859420a77698c8a32c827b2d9ec892972619cdc96df0f",
+        "seal_lock": "6c42de22903decd865757e51bd5399b1967b1f6865d4c57d7d0962cd5ac22890 (2318 B)",
+        "approvals": "3 项 pending，approvers=[]，无 signer",
+        "seal_executed": false
+      }
+    }
+  },
+  "row_updates": [
+    {
+      "id": "PROC-07",
+      "status": "已验证（reviewer 复核）",
+      "opinion": "本轮 plan_reviews 已对 NC-01–NC-10 逐条给出通过/需修改结论与复验意见；spec §11.5『问题→意见→方案→实施→复验→状态更新』闭环在本裁决记录。",
+      "plan": "后续随 NC 方案实施与复验继续更新本表状态。"
+    },
+    {
+      "id": "PROC-08",
+      "status": "已验证（reviewer 复核）",
+      "opinion": "封存备份已独立校验：manifest 153 文件、ARCHIVE.sha256 校验 OK、/tmp 恢复跑 protocol 7 passed、归档不含 v2/locks 条目；§11.6 进度封存要求满足，且未写成治理锁/审批。",
+      "plan": "历史备份只增不改；下一轮进步按同一格式再封存。"
+    },
+    {
+      "id": "CON-V10",
+      "opinion": "补充证据：全链路 <25ms 由 v2/tests/test_pipeline_e2e.py 链路中位数断言覆盖（median_ms < 25.0），维持『已验证』；建议 opinion 由通用表述改为点名该测试。",
+      "plan": "下一轮在需求表意见中注明对应测试与断言。"
+    },
+    {
+      "id": "DOC-01",
+      "opinion": "reviewer 独立逐组数表确认：2-约束总表.md 顶部声称 128 条，12 组硬约束表实表 99 行（S6/L10/E10/U16/K5/M11/B6/V11/G7/T6/A6/C5），差 29；另含 C1–C9 文档间冲突裁决 9 行（非硬约束）。维持『部分』，待 PLAN-DOC-01 收口。",
+      "plan": "按 PLAN-DOC-01 判定 29 条为漏排或算术错误并补行/改计数，再加自动计数校验测试。"
+    }
+  ],
+  "plan_reviews": [
+    {"plan": "PLAN-H-UI（NC-01，H1–H25 人工界面）", "verdict": "通过", "comment": "三批步骤（编辑骨架 H1–H8/H21/H22；校验测试生成审查 H9–H15/H20；协作 AI 命令状态栏 H16–H19/H25）、P0 优先级、25/25 Playwright 走查 + 截图 + 无 CLI-only 操作验收明确。复验：逐项走查 25 条并留录屏/截图。注意不得以监控面板或只读协议视图冒充完整设计器。"},
+    {"plan": "PLAN-WB（NC-02，自由设计工作台 v2.0 14 条）", "verdict": "通过", "comment": "编辑数据模型与持久化（拖入/移动/连线/8 槽表单/state schema/延时环检测）→ 校验 linter 与编译产物面板 → 只读观测叠加默认关闭与发布/迁移/审计链，验收逐条对应 v2.0 §11 14 条。复验：14 条逐条跑通并存交互录屏/截图。建议首批即交付流契约草稿与配置持久化。"},
+    {"plan": "PLAN-L9（NC-03，最小自锁基线 ≤200 行）", "verdict": "通过", "comment": "【R4-R 复审】上轮缺口已补齐，逐条核对：①`test_lock_trust_root_budget` 自动断言信任根模块（去注释/空行）≤200 行；②独立信任根测试覆盖哈希校验、审批基本校验、拒绝篡改/缺失审批；③`v2/locks/seal.lock.json` sha256 保持 6c42de22…ac22890 不变；④复验命令入口已列：`pytest v2/tests/test_lock_trust_root.py -q` + `python3 v2/tools/loc.py` + `sha256sum v2/locks/seal.lock.json`。独立核对：lock.py 现仍 557 行、CON-L9 状态仍『未覆盖』，计划通过不等于缺口关闭；验收测试/信任根模块尚待后续轮次落地，落地后复验命令须实际跑通并留证据。"},
+    {"plan": "PLAN-K5 / PLAN-M8（NC-04，K5 软约束告警、M8 ResourceProtocol）", "verdict": "通过", "comment": "【R4-R 复审】上轮字段清单/断言点缺口已补齐。PLAN-K5：`test_k5_soft_warning.py` 构造超过复合度阈值配置→断言产生告警（code/message/节点 id）且不阻断生成，复验 `pytest v2/tests/test_k5_soft_warning.py -q`。PLAN-M8：统一字段 `key/kind/version/paramSchema/provides/requires/selfTest/describe`；`test_resource_protocol.py` 断言五类资源 schema 8 字段齐全、`selfTest()/describe()` 每类可调用返回预期结构、`lookup` 仅走协议元数据；不改引擎，复验 `pytest v2/tests/test_resource_protocol.py -q`。独立核对：现有 `v2/resources/loader.py` 仍为 key→fn 映射、`RESOURCE_SCHEMAS` 现仅 provides/params，CON-K5/M8 仍『部分』，注册表可扩展、方案可行；验收测试尚待落地，落地后复验须实际通过。"},
+    {"plan": "PLAN-A（NC-05，A1–A6 演化/版本/审计）", "verdict": "通过", "comment": "生命周期状态机 API、原子配置事务、变更记录（diff/理由/测试/风险）、回滚演练、schema migration 拒绝恢复测试与审计时间线，UI 入口纳入 H13–H15，API 与界面双路径验收。方案已明确不得以审批 pending 代替实现。复验：双路径 + 审计记录齐备。"},
+    {"plan": "PLAN-B（NC-06，B1–B6 自举）", "verdict": "通过", "comment": "阶段 4 路线 B1→B2→B3(N≥20 配置字节一致)→B4(schema 自校验)→B6(回滚演练)，P2 后阶段；当前不计阶段 2 失败，但未闭合前不得宣布项目完整完成。复验：阶段 4 出独立裁决。"},
+    {"plan": "PLAN-T2 / PLAN-T3（NC-07，五层测试能力、先测后开发）", "verdict": "通过", "comment": "【R4-R 复审】上轮分层判据/报告格式/先测后开发记录缺口已补齐。PLAN-T2：L1 黑盒（外部可观测事件流/快照/产物行为，不看内部）、L2 镜像（手写参考实现对照字节或事件一致，如 T2-8）、L3 注入（坏包/延迟/背压/越权，断言拒绝或告警）、L4 白盒（直接调内部纯函数/状态机断言不变量）、L5 时间旅行（快照+事件/定时重放，历史 vs wall clock 一致）五层判据明确；报告固定 `v2/evidence/test-layers/{round}.json`，字段 `{layer, requirement_ids[], tests[], passed, failed, evidence}`；验收 `python3 v2/tools/test_layers_report.py --check`，五层各 ≥1 通过、无空层。PLAN-T3：先写测试文件/测试统一体（文件头/docstring 标注需求 ID），留存先测后开发日志/时间戳；复验检查测试早于实现改动且记录留档。独立核对：`v2/tools/test_layers_report.py` 与 `v2/evidence/test-layers/` 尚不存在，CON-T2/T3 仍『部分』，报告工具与分层证据待落地。非阻塞建议：T3 复验目前依赖人工核对文件时间戳与留档，后续可补自动化先测后开发顺序检查入口。"},
+    {"plan": "PLAN-G6（NC-08，锁治理）", "verdict": "通过", "comment": "边界事实：owner 为人类，设计阶段锁未重封、A–H 审批 pending/approvers=[]；AI 不代签、不执行 seal，本轮不以 lock.py status/seal 作为阶段 2 门禁。复验留待人类终审后按规范两名互异非作者人类签署→重封→重跑 pytest/故意违规/status。"},
+    {"plan": "PACKAGE-R4（NC-09，旧包替代）", "verdict": "通过", "comment": "本需求驱动审核包已替代旧版 VISUAL-REVIEW.html：需求矩阵 195 行、进度 R1→R4、NC-01–10 意见与方案、SEALED-PROGRESS 封存备份齐备；旧包仅历史留存，不再作为主审核包。"},
+    {"plan": "PLAN-DOC-01（NC-10，约束总表 128 vs 实表 99 差 29）", "verdict": "通过", "comment": "reviewer 已独立复核差 29 属实。方案须先判定 29 条为漏排还是汇总算术错误：漏排则补回 29 条表格行并逐条给出出处；算术错误则修正总表标题与《0-摘要》计数；并落地『解析表格行数 = 声明值』自动计数校验测试。完成后更新需求表重新复核。"}
+  ],
+  "summary": {
+    "total": 195,
+    "lead_status": {"已验证": 136, "部分": 19, "未覆盖": 33, "后续阶段": 6, "进行中": 1, "待reviewer": 0},
+    "reviewer_status": {"已验证": 136, "部分": 19, "未覆盖": 33, "后续阶段": 6, "进行中": 1, "待reviewer": 0},
+    "lead_percent": 69.7,
+    "reviewer_percent": 69.7,
+    "plan_review_tally": {"通过": 10, "需修改": 0, "note": "R4-R 复审：上轮需修改的 NC-03/04/07 三方案已补齐验收/字段/报告格式/复验入口，本轮全部判通过；方案通过不等于对应缺口实现关闭。"},
+    "group_coverage": "约束总表 99（实表逐行可溯）+ 阶段2 44 + H1–H25 25 + 自由工作台 14 + 文档一致性 1 + 审核流程 12 = 195",
+    "sample_audit_note": "第二轮独立复核：requirements 195 行无重复 id，4 条 row_updates（PROC-07/08 转已验证、CON-V10 点名测试、DOC-01 记录 99/128/差29）已并入；PROC-07/08 检索各 1 行、状态为已验证；progress groups 合计 195、verified 136 与矩阵一致。",
+    "open_gaps": "H1–H25 完整人工界面、自由设计工作台 v2.0、L9 信任根、K5/M8、A1–A6、T2/T3 分层报告、约束总表 29 条文档缺口仍为未覆盖/部分/后续阶段；NC-03/04/07 方案验收标准已通过 reviewer 复核，但对应实现与验收测试须按方案落地并跑通复验后才能关闭。",
+    "overall": "阶段 2 实现/规范侧复核通过，供人类终审；未达到全部设计文档要求前不得宣布最终完成。"
+  },
+  "verdict": "阶段 2 实现/规范侧复核通过，供人类终审（锁未启用、不作为本轮门禁；人类终审与后续锁启用/解锁治理另行办理）。"
+}

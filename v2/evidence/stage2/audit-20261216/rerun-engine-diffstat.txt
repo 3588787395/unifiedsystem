@@ -1,0 +1,20 @@
+# label     : engine diffstat vs HEAD
+# command   : git diff --stat HEAD -- v2/engine/ ; git status --porcelain v2/engine/ ; git diff --numstat HEAD -- v2/engine/
+# cwd       : F:\Downloads\allsystem\unifiedsystem
+# start     : 2026-12-16T10:48:37+08:00
+# ---- git diff --stat HEAD -- v2/engine/ ----
+v2/engine/timer.py | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+# ---- git status --porcelain v2/engine/ ----
+M  v2/engine/timer.py
+# ---- git diff --numstat HEAD -- v2/engine/ ----
+2	2	v2/engine/timer.py
+# ---- per-file sha256, disk vs lock ----
+file                               lock                                                               disk                                                               match
+engine/__init__.py                 5b5d3b8a54d8384870b230ebd667b55f8596ff9c6b094c67bae1408f3033d770   5b5d3b8a54d8384870b230ebd667b55f8596ff9c6b094c67bae1408f3033d770   MATCH
+engine/bus.py                      ae21f1bc5c194ccad45a464d5442d08f3ff39ea75b5c7e9fec02d09bbcf36e9d   ae21f1bc5c194ccad45a464d5442d08f3ff39ea75b5c7e9fec02d09bbcf36e9d   MATCH
+engine/engine.py                   024d6ce55ad9f7980c487a142fb14bf1c99b3fd2512fff68de8e4a6082654f21   024d6ce55ad9f7980c487a142fb14bf1c99b3fd2512fff68de8e4a6082654f21   MATCH
+engine/envelope.py                 7515ef077aea75d03d289047a77b78ef111ad1d72c52904ef230cd372dc7d951   7515ef077aea75d03d289047a77b78ef111ad1d72c52904ef230cd372dc7d951   MATCH
+engine/snapshot.py                 ebc5c1b4d9258c2d6c07b73727b263a7419b0ccc13badf851f045b990828b9d0   ebc5c1b4d9258c2d6c07b73727b263a7419b0ccc13badf851f045b990828b9d0   MATCH
+engine/timer.py                    8fdc706aec1a0ec552d14a7ac04868006743f766e9a07465c93fabef9e4c686d   86ea90e31522cf1dde0dc2a415de47f27f2fb799e154814e8538bcad58990b12   MISMATCH
+# end     : 2026-12-16T10:48:46+08:00

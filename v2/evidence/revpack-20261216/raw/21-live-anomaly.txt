@@ -1,0 +1,53 @@
+# command   : python -X utf8 v2/evidence/revpack-20261216/probes/p9_live_anomaly.py
+# cwd       : F:\Downloads\allsystem\unifiedsystem
+# start     : 2026-12-16T22:38:07+08:00
+# end       : 2026-12-16T22:38:15+08:00
+# exit_code : 0
+# ---- stdout ----
+evidence loaded from stage1
+run: ticks=171 elapsed=6.10s anomally_samples=90
+engine.counters: {"calc.ma20": {"in": 5, "out": 0}, "dashboard_view": {"in": 24, "out": 24}, "delay_feedback": {"in": 30, "out": 1}, "delta.gen": {"in": 27, "out": 5}, "exec.order": {"in": 3, "out": 3}, "factor.perf": {"in": 3, "out": 3}, "materializer": {"in": 5, "out": 5}, "materializer.record": {"in": 5, "out": 0}, "meta.self": {"in": 256, "out": 257}, "signal_pool": {"in": 32, "out": 23}, "src.bars": {"in": 27, "out": 5}, "src.signal": {"in": 28, "out": 3}, "term.display": {"in": 497, "out": 0}}
+timer.running: [['meta.self', 'autovalidate', 1797431895.5147312], ['delay_feedback', 'flush_delay', 1797431895.5560143], ['delta.gen', 'gen_delta', 1797431895.5560143], ['meta.self', 'autosave', 1797431919.4266806], ['src.bars', 'pull_bars', 1797431895.5560143], ['signal_pool', 'expire_scan', 1797431895.5560143], ['src.signal', 'emit_signal', 1797431895.5560143]]
+canvas prims = 312
+prefixes = {'broken': 10, 'bubble': 3, 'card': 246, 'gate': 15, 'link': 18, 'particle': 18, 'progress': 2}
+
+== prims with anomally in id ==
+[broken.dashboard_view->dashboard.frames] text='' shape=线段 color=None
+[broken.dashboard_view->dashboard.frames.dash.0] text='' shape=线段 color=None
+[broken.dashboard_view->dashboard.frames.dash.1] text='' shape=线段 color=None
+[broken.dashboard_view->dashboard.frames.dash.2] text='' shape=线段 color=None
+[broken.dashboard_view->dashboard.frames.text] text='✖ 断流 dashboard.frames' shape=文字 color=#e74c3c
+[broken.signal_pool->pool.signals] text='' shape=线段 color=None
+[broken.signal_pool->pool.signals.dash.0] text='' shape=线段 color=None
+[broken.signal_pool->pool.signals.dash.1] text='' shape=线段 color=None
+[broken.signal_pool->pool.signals.dash.2] text='' shape=线段 color=None
+[broken.signal_pool->pool.signals.text] text='✖ 断流 pool.signals' shape=文字 color=#e74c3c
+[card.calc.ma20.anomaly.box] text='' shape=圆角矩形 color=None
+[card.calc.ma20.anomaly.text] text='✖ 错误：in=5, out=0，已持续 4.8s（阈值 3s）' shape=文字 color=#e74c3c
+[card.dashboard_view.anomaly.box] text='' shape=圆角矩形 color=None
+[card.dashboard_view.anomaly.text] text='✖ 错误：已输出 24 条，但无订阅者: dashboard.frames' shape=文字 color=#e74c3c
+[card.signal_pool.anomaly.box] text='' shape=圆角矩形 color=None
+[card.signal_pool.anomaly.text] text='✖ 错误：已输出 23 条，但无订阅者: pool.signals' shape=文字 color=#e74c3c
+[card.sink.factor.anomaly.box] text='' shape=圆角矩形 color=None
+[card.sink.factor.anomaly.text] text='✖ 错误：配了 state，但运行期 state 为空' shape=文字 color=#e74c3c
+
+== prims whose text mentions 错误/警告/✖/⚠/异常 ==
+[broken.dashboard_view->dashboard.frames.text] '✖ 断流 dashboard.frames'
+[broken.signal_pool->pool.signals.text] '✖ 断流 pool.signals'
+[card.calc.ma20.anomaly.text] '✖ 错误：in=5, out=0，已持续 4.8s（阈值 3s）'
+[card.dashboard_view.anomaly.text] '✖ 错误：已输出 24 条，但无订阅者: dashboard.frames'
+[card.signal_pool.anomaly.text] '✖ 错误：已输出 23 条，但无订阅者: pool.signals'
+[card.sink.factor.anomaly.text] '✖ 错误：配了 state，但运行期 state 为空'
+
+== card counts / states (sample 5 bodies) ==
+[card.calc.ma20.counts] 'in 5  out 0'
+[card.calc.ma20.six.state] '已完成（六件事全过）'
+[card.src.bars.counts] 'in 27  out 5'
+[card.src.bars.six.state] '已完成（六件事全过）'
+[card.dashboard_view.counts] 'in 24  out 24'
+[card.dashboard_view.six.state] '已完成（六件事全过）'
+[card.signal_pool.counts] 'in 32  out 23'
+[card.signal_pool.six.state] '已完成（六件事全过）'
+[card.term.display.counts] 'in 496  out 0'
+[card.term.display.six.state] '已完成（六件事全过）'
+P9-DONE

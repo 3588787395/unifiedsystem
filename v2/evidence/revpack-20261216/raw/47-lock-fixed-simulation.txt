@@ -1,0 +1,50 @@
+# command   : D:\Python\python.exe -X utf8 v2/evidence/revpack-20261216/probes/p17_lock_fixed_simulation.py
+# cwd       : F:\Downloads\allsystem\unifiedsystem
+# start     : 2026-12-18T07:05:46+08:00
+# end       : 2026-12-18T07:05:47+08:00
+# exit_code : 0
+# ---- stdout ----
+V2 = F:\Downloads\allsystem\unifiedsystem\v2
+修复版工具 = lock_fixed_staging.py（staging 独立件）
+locks/seal.lock.json exists = True
+
+================================================================================================
+1) 现状（真实三单 status=pending、approvers 空、pending 3）：修复版 verify()
+================================================================================================
+exit_code = 1
+  - engine/timer.py: 变化未落在任何已批审批单的 changed_files 内
+  - meta/assemble.py: 变化未落在任何已批审批单的 changed_files 内
+  - meta/canvas.py: 变化未落在任何已批审批单的 changed_files 内
+  - meta/meta_body.py: 变化未落在任何已批审批单的 changed_files 内
+  - seal/formation.py: 变化未落在任何已批审批单的 changed_files 内
+  - terminal/server.py: 变化未落在任何已批审批单的 changed_files 内
+  - terminal/static/index.html: 变化未落在任何已批审批单的 changed_files 内
+  - terminal/static/terminal.js: 变化未落在任何已批审批单的 changed_files 内
+冻结组变化文件 = 8；已批单 = []；未覆盖 = 8
+
+================================================================================================
+2) 假设仿真：批 B+C（after 按盘口径修正）+ 清空 pending + 外部基线 → 修复版 verify()
+================================================================================================
+exit_code = 0
+已批单 = ['B-ui-forced-visualization', 'C-module-switch-compile-elimination-syncviz']
+逐文件归属（rel -> 覆盖单）:
+  engine/timer.py  ->  ['B-ui-forced-visualization']
+  meta/assemble.py  ->  ['C-module-switch-compile-elimination-syncviz']
+  meta/canvas.py  ->  ['B-ui-forced-visualization', 'C-module-switch-compile-elimination-syncviz']
+  meta/meta_body.py  ->  ['B-ui-forced-visualization', 'C-module-switch-compile-elimination-syncviz']
+  seal/formation.py  ->  ['C-module-switch-compile-elimination-syncviz']
+  terminal/server.py  ->  ['B-ui-forced-visualization']
+  terminal/static/index.html  ->  ['B-ui-forced-visualization', 'C-module-switch-compile-elimination-syncviz']
+  terminal/static/terminal.js  ->  ['B-ui-forced-visualization', 'C-module-switch-compile-elimination-syncviz']
+未覆盖 = []
+重封 staging 锁 = d:\Temp\tmphy82a4ue\seal.lock.staging.json 存在=True
+  staging 锁文件数 = 23（= scan() 冻结文件全集）
+复跑 verify(staging) exit_code = 0（稳定）
+
+================================================================================================
+3) 结论对照
+================================================================================================
+现状（真实未批）        -> exit 1（8 文件未覆盖，符合事实：三单 pending）
+假设仿真（批B+C+口径+基线+清pending） -> exit 0（8 MISMATCH 转绿，修复版逻辑实证成立）
+边界：本仿真为假设路径；真实转绿仍需人类批 B/C 单 + 按实测值重写 DECISION 哈希 + 重封（§10.5 H2/H3）。
+（模拟结束：所有补丁已在 finally 恢复；未写真实 locks/、未改冻结原件、未改活件 lock.py。）

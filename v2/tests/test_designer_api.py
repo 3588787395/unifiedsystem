@@ -1,0 +1,57 @@
+"""P0 设计器骨架验收：8 槽表单/自由拓扑/state 向导/发布/回滚/审计 API 与静态入口。"""
+import json, shutil, threading, urllib.request
+from pathlib import Path
+from v2.terminal.server import TerminalServer, ExportSink
+from v2.workbench import Workbench
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_designer_state_and_publication_gate(tmp_path):
+    cfg, art = tmp_path/"config", tmp_path/"artifacts"
+    shutil.copytree(ROOT/"config", cfg); shutil.copytree(ROOT/"artifacts", art)
+    wb = Workbench(cfg, art)
+    d = wb.designer_state()
+    assert d["ok"] and d["slots"] == ["id", "fn", "state", "subscribe", "produce", "timer", "children", "ui"]
+    assert d["topology"]["nodes"] and d["topology"]["edges"]
+    assert set(d["state_schema_wizard"]["types"]) >= {"float", "int", "string", "bool", "list", "dict"}
+    body = json.loads(json.dumps(next(b["raw"] for b in wb.state()["bodies"] if b["id"] == "factor_calc")))
+    body.setdefault("params", {})["window"] = 19
+    assert wb.put_body({"body": body, "reason": "designer test"})["ok"]
+    pub = wb.publish_body("factor_calc", reason="publish test")
+    assert pub["ok"] and pub["state"] == "Published"
+    assert wb.audit_state()["chain"]["ok"] is True
+    rb = wb.rollback_body("factor_calc", reason="rollback test")
+    assert rb["ok"] and rb["stage"] == "rolled_back"
+
+
+def test_static_ui_has_designer_slots_and_actions():
+    html = (ROOT/"terminal/static/index.html").read_text(encoding="utf-8")
+    js = (ROOT/"terminal/static/workbench.js").read_text(encoding="utf-8")
+    for token in ("f-state-fields", "f-subscribe", "f-produce", "f-timer", "f-children", "wb-publish", "wb-rollback", "wb-audit"):
+        assert token in html + js, token
+    assert "/api/workbench/publish" in js and "/api/workbench/rollback" in js and "/api/workbench/audit" in js
+
+
+def test_http_designer_audit_publish_routes(tmp_path):
+    cfg, art = tmp_path/"config", tmp_path/"artifacts"
+    shutil.copytree(ROOT/"config", cfg); shutil.copytree(ROOT/"artifacts", art)
+    wb = Workbench(cfg, art)
+    sink = ExportSink()
+    srv = TerminalServer(sink, port=18970, workbench=wb).start()
+    try:
+        def get(path):
+            with urllib.request.urlopen(f"http://127.0.0.1:18970{path}", timeout=5) as r:
+                return json.loads(r.read().decode())
+        def post(path, data):
+            req = urllib.request.Request(f"http://127.0.0.1:18970{path}", data=json.dumps(data).encode(), headers={"Content-Type": "application/json"}, method="POST")
+            try:
+                with urllib.request.urlopen(req, timeout=5) as r:
+                    return r.status, json.loads(r.read().decode())
+            except urllib.error.HTTPError as e:
+                return e.code, json.loads(e.read().decode())
+        d = get("/api/workbench/designer"); assert d["ok"] and d["slots"]
+        a = get("/api/workbench/audit"); assert a["ok"] and a["chain"]["ok"]
+        st, pub = post("/api/workbench/publish", {"id": "no.such"}); assert st == 422 and pub["ok"] is False
+    finally:
+        srv.stop() if hasattr(srv, "stop") else None

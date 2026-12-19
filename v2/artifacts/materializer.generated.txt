@@ -1,0 +1,7 @@
+// GENERATED - DO NOT EDIT
+// body: materializer@1.0.0
+// source: bodies/materializer/body.yaml
+// generator: meta.self v1.0.0
+
+{"children":[],"definition":{"contract":{"effects":["StateUpdate","EventProduce"],"fnRef":"sdk.materializer.store"},"id":"materializer","produce":{"streams":[{"payload":"snapshot","stream":"entity.snapshots"}]},"role":"物化器","selftest":{"suite":["contract","snapshot","property"]},"state":{"migration":null,"schema":"entity.store","version":"1.0.0"},"subscribe":{"streams":[{"backpressure":"block","filter":{"kind":"EntityDelta"},"stream":"entity.deltas"}]},"timer":null,"ui":{"paramSchema":{"include_meta":false,"snapshot_every":1},"ui":{"fn":"fn","in_port":{"field":"subscribe"},"out_port":{"field":"produce"},"role":"role","state":{"field":"state"},"title":"title"}},"version":"1.0.0"},"source":"bodies/materializer/body.yaml"}
+hash: sha256:fddb22da5d2c9a35a1137cedcafdd4edc77512f8026e512b01735d661a9e4303

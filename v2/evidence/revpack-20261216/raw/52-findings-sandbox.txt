@@ -1,0 +1,47 @@
+# command   : D:\Python\python.exe -X utf8 v2/evidence/revpack-20261216/probes/p22_findings_sandbox.py
+# cwd       : F:\Downloads\allsystem\unifiedsystem
+# start     : 2026-12-18T11:49:55+08:00
+# end       : 2026-12-18T11:50:55+08:00
+# exit_code : 0
+# ---- stdout ----
+A）重测：无头环（sink 落点经内存 monkeypatch 锁进 TemporaryDirectory）
+  ticks=123 prims=312
+  异常采样命中 = 59 -> [('calc.ma20', '配了 state，但运行期 state 为空'), ('dashboard_view', '配了 state，但运行期 state 为空'), ('delay_feedback', '配了 state，但运行期 state 为空'), ('delta.gen', '配了 state，但运行期 state 为空'), ('exec.order', '配了 state，但运行期 state 为空'), ('factor.perf', '配了 state，但运行期 state 为空'), ('materializer', '配了 state，但运行期 state 为空'), ('materializer.record', '配了 state，但运行期 state 为空')]
+  红框卡（.anomaly.）= 8 -> ['card.calc.ma20.anomaly.text', 'card.dashboard_view.anomaly.text', 'card.signal_pool.anomaly.text', 'card.sink.factor.anomaly.text']
+  断流标记（broken.*.text）= 2 -> ['broken.dashboard_view->dashboard.frames.text', 'broken.signal_pool->pool.signals.text']
+  形态号图元（form_* / .form）= 0 -> []
+  闸门行图元（gate.row.*）= 14 -> ['gate.row.calc.ma20', 'gate.row.dashboard_view', 'gate.row.delay_feedback', 'gate.row.delta.gen']
+  关键计数：calc.ma20={'in': 6, 'out': 0} dashboard_view={'in': 31, 'out': 31} signal_pool={'in': 39, 'out': 30} sink.factor=None
+  沙盒 sink 实际写入 = True size=0 B
+  仓库 F:\Downloads\allsystem\unifiedsystem\v2\artifacts\factor_ma20.jsonl 前后 = (True, 1797564905783811000, 0) -> (True, 1797564905783811000, 0)；未被本探针改动 = True
+  只读性成立：装配期与运行期均未触碰仓库 artifacts
+
+  F2 复现：帧内 form_* 图元 = 0（形态号只出现在闸门行 gate.row.* 与点开卡片的 detail_for，不随帧绘制）
+
+A2）长窗验证（40s）：MA20 窗口（20 根）填满后 FactorEvent 真正落进沙盒文件
+  calc.ma20 counters = {'in': 37, 'out': 18}；sink.factor counters = {'in': 18, 'out': 0}
+  沙盒文件行数 = 18（首行截断 120 字符：{"fill":20,"ma20":103.328456,"seq":19,"symbol":"SH000001"}）
+  仓库 factor_ma20.jsonl 前后 = (True, 1797564905783811000, 0) -> (True, 1797564905783811000, 0)；未被本探针改动 = True
+
+B）沙盒接线演示：内存 bus.subscribe 给 sink.factor 补 dashboard.frames / pool.signals 订阅
+  断流标记 = 0 -> []
+  因补订阅而消失的断流 = ['broken.dashboard_view->dashboard.frames.text', 'broken.signal_pool->pool.signals.text']
+  仍存在的断流 = []
+  sink.factor counters = {'in': 50, 'out': 0}
+  （沙盒：只改内存总线订阅；未写任何仓库文件）
+
+C）F3/F4 治理量化（只读 import 修复版 lock 的 F1/F3）
+  盘上 frozen_changed = 8 -> ['engine/timer.py', 'meta/assemble.py', 'meta/canvas.py', 'meta/meta_body.py', 'seal/formation.py', 'terminal/server.py', 'terminal/static/index.html', 'terminal/static/terminal.js']
+  单 DECISION 覆盖：仅 B 全盖 = False（B 未盖 2 -> ['meta/assemble.py', 'seal/formation.py']）
+  单 DECISION 覆盖：仅 C 全盖 = False（C 未盖 2 -> ['engine/timer.py', 'terminal/server.py']）
+  并集 B∪C 覆盖 = True（8/8）
+  实时 verify() = exit 1（预期 1；三份均 pending）
+  detail.uncovered = ['engine/timer.py', 'meta/assemble.py', 'meta/canvas.py', 'meta/meta_body.py', 'seal/formation.py', 'terminal/server.py', 'terminal/static/index.html', 'terminal/static/terminal.js']
+
+D）冻结域判定（seal.lock 7 组 23 文件之外 = out-of-scan）
+  F1 断流/红框：根因在 config/bodies/*.yaml（订阅接线）——out-of-scan，实现方可自修；B 段已证内存接线可消断流
+  F2 帧内形态号：`meta/canvas.py` 属冻结组 meta——需人类批准；本轮只复现不实表述，未改实现
+  F3 单 DECISION 封存：治理工具链（修复版 F3 见 raw/47）——需新 DECISION + 重封
+  F4 C 覆盖 6/8：B∪C 并集覆盖 = 8/8（C 段已证）；仍需人类批准 B+C 联合后重封
+  F5 artifacts/v2/v2 双前缀：路径拼接问题（out-of-scan）——实现方可自修；A 段已证落点可重定向，只读性成立
+（本探针对仓库零写入：sink 落点经内存 monkeypatch 锁进 TemporaryDirectory，finally 还原。）

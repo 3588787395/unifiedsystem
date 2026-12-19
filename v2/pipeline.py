@@ -7,11 +7,10 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from .core.hash import canonical, digest, sha256_bytes
+from .core.hash import digest, sha256_bytes
 from .seal.body_form import check_derivation, derive
 from .seal.formation import is_empty, validate
-
-HEADER = "GENERATED - DO NOT EDIT"
+from .meta.meta_body import MetaBody
 
 
 def check(
@@ -38,59 +37,49 @@ def check(
     return {"ok": ok, "formation": formation, "bodies": bodies, "body_form_problems": problems}
 
 
-def artifact_source(body: dict[str, Any], definition: dict[str, Any]) -> str:
-    """产物的确定性字节（不含哈希本身）。"""
-    payload = {
-        "definition": {k: definition.get(k) for k in ("id", "role", "version", "contract", "state", "subscribe", "produce", "timer", "ui", "selftest")},
-        "children": [c.get("id") for c in definition.get("children") or []],
-        "source": body.get("source", ""),
-    }
-    return "\n".join(
-        [
-            f"// {HEADER}",
-            f"// body: {definition.get('id')}@{definition.get('version')}",
-            f"// source: {body.get('source', '')}",
-            f"// generator: meta.self v1.0.0",
-            "",
-            canonical(payload).decode("utf-8"),
-            "",
-        ]
-    )
+def _meta_generator(meta: Any = None, config: dict[str, Any] | None = None) -> Any:
+    return meta if meta is not None else MetaBody(resolver=None, declared_streams={s.get("name") for s in (config or {}).get("streams", []) if s.get("name")})
 
 
-def generate(config: dict[str, Any], definitions: dict[str, dict[str, Any]], out_dir: Path) -> dict[str, dict[str, Any]]:
-    """把装配结果写成产物文件（带 GENERATED 头 + 哈希），返回 {id: artifact 元信息}。"""
+def artifact_source(body: dict[str, Any], definition: dict[str, Any], meta: Any = None) -> str:
+    """产物字节由元统一体 meta.self 渲染；pipeline 不再构造头行/载荷。"""
+    return _meta_generator(meta, {"bodies": [body]}).render_artifact(body, definition)["source"]
+
+
+def generate(config: dict[str, Any], definitions: dict[str, dict[str, Any]], out_dir: Path, meta: Any = None) -> dict[str, dict[str, Any]]:
+    """把 meta.self 发出的产物字节落盘（带 GENERATED 头 + 哈希），返回 {id: artifact 元信息}。"""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    emitted = _meta_generator(meta, config).emit_artifacts(config, definitions)
     artifacts: dict[str, dict[str, Any]] = {}
     for body in config.get("bodies", []):
         bid = body.get("id", "")
-        definition = definitions[bid]
-        source = artifact_source(body, definition)
-        body_hash = sha256_bytes(source.encode("utf-8"))
+        row = emitted[bid]
         path = out_dir / f"{bid}.generated.txt"
-        path.write_text(f"{source}hash: sha256:{body_hash}\n", encoding="utf-8")
-        artifacts[bid] = {"id": bid, "path": str(path), "hash": body_hash, "size": path.stat().st_size}
+        # newline="" 关掉 write_text 的平台换行转换：产物是「按字节 sha256 校验」的。
+        path.write_text(row["content"], encoding="utf-8", newline="")
+        code_path = out_dir / f"{bid}.generated.py"
+        code_path.write_text(row["code"], encoding="utf-8", newline="")
+        artifacts[bid] = {"id": bid, "path": str(path), "hash": row["hash"], "size": path.stat().st_size,
+                          "code_path": str(code_path), "code_hash": row["code_hash"], "code_size": code_path.stat().st_size}
     return artifacts
 
 
-def verify_artifacts(config: dict[str, Any], definitions: dict[str, dict[str, Any]], out_dir: Path) -> list[str]:
-    """R12：现存产物的**全部字节**必须等于重生成字节（不含 hash 行）。任何手改——哪怕只改注释——
-    都会改变字节，从而与重生成不一致。"""
+def verify_artifacts(config: dict[str, Any], definitions: dict[str, dict[str, Any]], out_dir: Path, meta: Any = None, include_code: bool = True) -> list[str]:
+    """R12：现存产物的全部字节必须等于 meta.self 重生成字节；任何手改都会改变字节。"""
     mismatches: list[str] = []
+    generator = _meta_generator(meta, config)
+    emitted = generator.emit_artifacts(config, definitions)
     for body in config.get("bodies", []):
         bid = body.get("id", "")
         path = Path(out_dir) / f"{bid}.generated.txt"
-        if not path.exists():
+        code_path = Path(out_dir) / f"{bid}.generated.py"
+        if not path.exists() or (include_code and not code_path.exists()):
             mismatches.append(bid)
             continue
-        content = path.read_text(encoding="utf-8")
-        expected = artifact_source(body, definitions[bid])
-        if not content.startswith(expected):
-            mismatches.append(bid)
-            continue
-        expected_hash = sha256_bytes(expected.encode("utf-8"))
-        if f"hash: sha256:{expected_hash}" not in content:
+        content = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+        code = code_path.read_text(encoding="utf-8").replace("\r\n", "\n") if code_path.exists() else ""
+        if content != emitted[bid]["content"] or (include_code and code != emitted[bid]["code"]):
             mismatches.append(bid)
     return mismatches
 

@@ -1,0 +1,7 @@
+// GENERATED - DO NOT EDIT
+// body: probe.rsi14@1.0.0
+// source: bodies/probe.rsi14/body.yaml
+// generator: meta.self v1.0.0
+
+{"children":[],"definition":{"contract":{"effects":["StateUpdate","EventProduce"],"fnRef":"sdk.factor.rsi14"},"id":"probe.rsi14","produce":{"streams":[{"payload":"snapshot","stream":"factor.rsi14"}]},"role":"算子","selftest":{"suite":["contract","snapshot","property"]},"state":{"migration":null,"schema":"factor.rsi14","version":"1.0.0"},"subscribe":{"streams":[{"backpressure":"block","filter":null,"stream":"market.bars"}]},"timer":null,"ui":{"paramSchema":{"window":14},"ui":{"fn":"fn","in_port":{"field":"subscribe"},"out_port":{"field":"produce"},"role":"role","state":{"field":"state"},"title":"title"}},"version":"1.0.0"},"source":"bodies/probe.rsi14/body.yaml"}
+hash: sha256:46679cea5a9a9dc9698dc659f9014d3d2a960249e316780ac9d040fadc619b17

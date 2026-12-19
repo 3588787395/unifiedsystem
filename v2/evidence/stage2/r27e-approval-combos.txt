@@ -1,0 +1,83 @@
+﻿================================================================================
+证据：假设补齐审批人后，verify() 在 7 种批准组合下各剩几条红（内存内模拟，不写任何文件）
+command : python v2/evidence/audit/r27e-approval-combos.py
+cwd     : F:\Downloads\allsystem\unifiedsystem
+start   : 2026-12-16T15:40:27+08:00
+================================================================================
+================================================================================================
+前提：diff_against_lock 短路为空（8 个真实 MISMATCH 视为已清）+ check_lock_delta 短路为空
+      （外部基线视为已提供）。以下只剩「已批准文件 vs 磁盘」与「pending」两道。
+      A/B/C 的 approvers 均填 ['human-reviewer-1','human-reviewer-2']（作者 lead，非自批）。
+================================================================================================
+
+------------------------------------------------------------------------------------------------
+[0 全 pending]  已批准 = (无)  pending = 3  →  exit = 2, 问题 3 条
+     - 待审批: A — a
+     - 待审批: B — b
+     - 待审批: C — c
+------------------------------------------------------------------------------------------------
+[1 只批 A]  已批准 = ('A-form-bit-order',)  pending = 2  →  exit = 2, 问题 2 条
+     - 待审批: B — b
+     - 待审批: C — c
+------------------------------------------------------------------------------------------------
+[2 只批 B]  已批准 = ('B-ui-forced-visualization',)  pending = 2  →  exit = 1, 问题 7 条
+     - cli.py: 已被批准过的文件不在磁盘上（被删除）
+     - config/bodies/term.display/body.yaml: 已被批准过的文件不在磁盘上（被删除）
+     - meta/canvas.py: 当前内容未被任何一张已批准的审批单批准（批准后又被改动）
+     - meta/meta_body.py: 当前内容未被任何一张已批准的审批单批准（批准后又被改动）
+     - runtime/spawn.py: 已被批准过的文件不在磁盘上（被删除）
+     - terminal/static/index.html: 当前内容未被任何一张已批准的审批单批准（批准后又被改动）
+     - terminal/static/terminal.js: 当前内容未被任何一张已批准的审批单批准（批准后又被改动）
+------------------------------------------------------------------------------------------------
+[3 只批 C]  已批准 = ('C-module-switch-syncviz',)  pending = 2  →  exit = 1, 问题 6 条
+     - config/bodies/*/body.yaml (14 份，各增 modules 块): 已被批准过的文件不在磁盘上（被删除）
+     - evidence/stage2/GATE-STATUS.md: 已被批准过的文件不在磁盘上（被删除）
+     - tests/test_compile_elimination.py: 已被批准过的文件不在磁盘上（被删除）
+     - tests/test_gate_switch_viz.py: 已被批准过的文件不在磁盘上（被删除）
+     - tests/test_module_switch.py: 已被批准过的文件不在磁盘上（被删除）
+     - tests/test_stage2_delay_feedback.py (meta_keys 增 modules): 已被批准过的文件不在磁盘上（被删除）
+------------------------------------------------------------------------------------------------
+[4 批 B+C]  已批准 = ('B-ui-forced-visualization', 'C-module-switch-syncviz')  pending = 1  →  exit = 1, 问题 9 条
+     - cli.py: 已被批准过的文件不在磁盘上（被删除）
+     - config/bodies/*/body.yaml (14 份，各增 modules 块): 已被批准过的文件不在磁盘上（被删除）
+     - config/bodies/term.display/body.yaml: 已被批准过的文件不在磁盘上（被删除）
+     - evidence/stage2/GATE-STATUS.md: 已被批准过的文件不在磁盘上（被删除）
+     - runtime/spawn.py: 已被批准过的文件不在磁盘上（被删除）
+     - tests/test_compile_elimination.py: 已被批准过的文件不在磁盘上（被删除）
+     - tests/test_gate_switch_viz.py: 已被批准过的文件不在磁盘上（被删除）
+     - tests/test_module_switch.py: 已被批准过的文件不在磁盘上（被删除）
+     - tests/test_stage2_delay_feedback.py (meta_keys 增 modules): 已被批准过的文件不在磁盘上（被删除）
+------------------------------------------------------------------------------------------------
+[5 批 A+B+C，清空 pending]  已批准 = ('A-form-bit-order', 'B-ui-forced-visualization', 'C-module-switch-syncviz')  pending = 0  →  exit = 1, 问题 9 条
+     - cli.py: 已被批准过的文件不在磁盘上（被删除）
+     - config/bodies/*/body.yaml (14 份，各增 modules 块): 已被批准过的文件不在磁盘上（被删除）
+     - config/bodies/term.display/body.yaml: 已被批准过的文件不在磁盘上（被删除）
+     - evidence/stage2/GATE-STATUS.md: 已被批准过的文件不在磁盘上（被删除）
+     - runtime/spawn.py: 已被批准过的文件不在磁盘上（被删除）
+     - tests/test_compile_elimination.py: 已被批准过的文件不在磁盘上（被删除）
+     - tests/test_gate_switch_viz.py: 已被批准过的文件不在磁盘上（被删除）
+     - tests/test_module_switch.py: 已被批准过的文件不在磁盘上（被删除）
+     - tests/test_stage2_delay_feedback.py (meta_keys 增 modules): 已被批准过的文件不在磁盘上（被删除）
+------------------------------------------------------------------------------------------------
+[6 批 A+B+C，pending 未清]  已批准 = ('A-form-bit-order', 'B-ui-forced-visualization', 'C-module-switch-syncviz')  pending = 3  →  exit = 1, 问题 9 条
+     - cli.py: 已被批准过的文件不在磁盘上（被删除）
+     - config/bodies/*/body.yaml (14 份，各增 modules 块): 已被批准过的文件不在磁盘上（被删除）
+     - config/bodies/term.display/body.yaml: 已被批准过的文件不在磁盘上（被删除）
+     - evidence/stage2/GATE-STATUS.md: 已被批准过的文件不在磁盘上（被删除）
+     - runtime/spawn.py: 已被批准过的文件不在磁盘上（被删除）
+     - tests/test_compile_elimination.py: 已被批准过的文件不在磁盘上（被删除）
+     - tests/test_gate_switch_viz.py: 已被批准过的文件不在磁盘上（被删除）
+     - tests/test_module_switch.py: 已被批准过的文件不在磁盘上（被删除）
+     - tests/test_stage2_delay_feedback.py (meta_keys 增 modules): 已被批准过的文件不在磁盘上（被删除）
+
+================================================================================================
+结论（只陈述实测）
+================================================================================================
+  · 「批准」只消除 L291–303 的『未批准/被删除』类问题，**不消除** diff_against_lock 的 8 个 MISMATCH，
+    也不消除 check_lock_delta 的基线 fail-closed —— 这两道在前，被本探针短路掉了。
+  · 因此要真到 exit 0，需要同时满足四件事：① 8 个 MISMATCH 被重封锁清掉；② approved 单的
+    changed_files 全部能在 scan() 的 23 个冻结文件里找到且声明哈希 == 磁盘；③ 提供外部基线
+    V2_BASELINE_LOCK；④ pending 清空。缺一件就不是 0。
+
+exit_code : 0
+end       : 2026-12-16T15:40:27+08:00

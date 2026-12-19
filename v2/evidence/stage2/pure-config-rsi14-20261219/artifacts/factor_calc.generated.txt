@@ -1,0 +1,7 @@
+// GENERATED - DO NOT EDIT
+// body: factor_calc@1.0.0
+// source: bodies/factor_calc/body.yaml
+// generator: meta.self v1.0.0
+
+{"children":[],"definition":{"contract":{"effects":["StateUpdate","EventProduce"],"fnRef":"sdk.factor.ma20"},"id":"factor_calc","produce":{"streams":[{"payload":"snapshot","stream":"factor.ma20"}]},"role":"算子","selftest":{"suite":["contract","snapshot","property"]},"state":{"migration":null,"schema":"factor.window20","version":"1.0.0"},"subscribe":{"streams":[{"backpressure":"block","filter":null,"stream":"market.bars"}]},"timer":null,"ui":{"paramSchema":{"window":20},"ui":{"fn":"fn","in_port":{"field":"subscribe"},"out_port":{"field":"produce"},"role":"role","state":{"field":"state"},"title":"title"}},"version":"1.0.0"},"source":"bodies/factor_calc/body.yaml"}
+hash: sha256:043a9e11874ecb051b464c674ef15e12ff6cd91804fb63ffacbfcc7548e2fa4d

@@ -1,0 +1,7 @@
+// GENERATED - DO NOT EDIT
+// body: signal_pool@1.0.0
+// source: bodies/signal_pool/body.yaml
+// generator: meta.self v1.0.0
+
+{"children":["pool.command.feed","pool.drain"],"definition":{"contract":{"effects":["StateUpdate","EventProduce"],"fnRef":"sdk.pool.signal"},"id":"signal_pool","produce":{"streams":[{"payload":"command","stream":"pool.signals.commands"},{"payload":"command","stream":"pool.signals"},{"payload":"snapshot","stream":"pool.signals.drain"}]},"role":"池","selftest":{"suite":["contract","snapshot","property"]},"state":{"migration":null,"schema":"pool.signals","version":"1.0.0"},"subscribe":{"streams":[{"backpressure":"block","filter":null,"stream":"market.bars"},{"backpressure":"block","filter":{"kind":"TimerEvent"},"stream":"engine.to_bus"},{"backpressure":"block","filter":{"kind":"PoolCommand"},"stream":"pool.signals.commands"}]},"timer":{"specs":[{"end_time":"inf","interval":1,"kind":"expire_scan"}]},"ui":{"paramSchema":{"capacity":4,"stay":3},"ui":{"children":{"field":"children"},"fn":"fn","in_port":{"field":"subscribe"},"out_port":{"field":"produce"},"role":"role","state":{"field":"state"},"timer":{"field":"timer"},"title":"title"}},"version":"1.0.0"},"source":"bodies/signal_pool/body.yaml"}
+hash: sha256:071f2c206cf4230ad8c0a4cd5ff51accfe066cc9186a7eacdb1e0bb7f145c3c4

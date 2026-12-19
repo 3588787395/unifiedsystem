@@ -1,0 +1,156 @@
+{
+  "mode": "元统一体产物 vs 再生成",
+  "rows": [
+    {
+      "id": "dashboard_view",
+      "old_exists": true,
+      "old_bytes": 1435,
+      "new_bytes": 1435,
+      "byte_identical": true,
+      "first_diff": null,
+      "hash_self_consistent": true,
+      "hash": "527780a37dc9ebefaab2b9122e8fdb9d6c6ec843f2ea79434aad8a0c32a60051"
+    },
+    {
+      "id": "delay_feedback",
+      "old_exists": true,
+      "old_bytes": 1097,
+      "new_bytes": 1097,
+      "byte_identical": true,
+      "first_diff": null,
+      "hash_self_consistent": true,
+      "hash": "e7aea5325b8f5dcb71e9f8de9df648f1f6c1fcce9b6ed617083187a699e89a25"
+    },
+    {
+      "id": "delta.gen",
+      "old_exists": true,
+      "old_bytes": 1042,
+      "new_bytes": 1042,
+      "byte_identical": true,
+      "first_diff": null,
+      "hash_self_consistent": true,
+      "hash": "e70761834a147c06c2192000ce397c80f1bdc42580c5eb5f06a7c740c693eca4"
+    },
+    {
+      "id": "exec.order",
+      "old_exists": true,
+      "old_bytes": 876,
+      "new_bytes": 876,
+      "byte_identical": true,
+      "first_diff": null,
+      "hash_self_consistent": true,
+      "hash": "190fa2cabf2164a3a510bc2434b15886825012ae3b22d3a94640b28b9a69d1f9"
+    },
+    {
+      "id": "factor.perf",
+      "old_exists": true,
+      "old_bytes": 879,
+      "new_bytes": 879,
+      "byte_identical": true,
+      "first_diff": null,
+      "hash_self_consistent": true,
+      "hash": "e3b6bca69e22104bd27a3f53a2215d5836ee34d0edefb9ef7cf918e7a9ddcac7"
+    },
+    {
+      "id": "factor_calc",
+      "old_exists": true,
+      "old_bytes": 878,
+      "new_bytes": 878,
+      "byte_identical": true,
+      "first_diff": null,
+      "hash_self_consistent": true,
+      "hash": "043a9e11874ecb051b464c674ef15e12ff6cd91804fb63ffacbfcc7548e2fa4d"
+    },
+    {
+      "id": "materializer",
+      "old_exists": true,
+      "old_bytes": 942,
+      "new_bytes": 942,
+      "byte_identical": true,
+      "first_diff": null,
+      "hash_self_consistent": true,
+      "hash": "fddb22da5d2c9a35a1137cedcafdd4edc77512f8026e512b01735d661a9e4303"
+    },
+    {
+      "id": "materializer.record",
+      "old_exists": true,
+      "old_bytes": 861,
+      "new_bytes": 861,
+      "byte_identical": true,
+      "first_diff": null,
+      "hash_self_consistent": true,
+      "hash": "d3bbbcdf894dee1e7fb86598d03fd9945a522b4ce996f4d6000c9580cc34f02b"
+    },
+    {
+      "id": "meta.self",
+      "old_exists": true,
+      "old_bytes": 1459,
+      "new_bytes": 1459,
+      "byte_identical": true,
+      "first_diff": null,
+      "hash_self_consistent": true,
+      "hash": "afe60498ec3eae0e713448af197ec2289b5a5e84ff5344e679c68b143efd17d5"
+    },
+    {
+      "id": "signal_pool",
+      "old_exists": true,
+      "old_bytes": 1311,
+      "new_bytes": 1311,
+      "byte_identical": true,
+      "first_diff": null,
+      "hash_self_consistent": true,
+      "hash": "071f2c206cf4230ad8c0a4cd5ff51accfe066cc9186a7eacdb1e0bb7f145c3c4"
+    },
+    {
+      "id": "sink.factor",
+      "old_exists": true,
+      "old_bytes": 804,
+      "new_bytes": 804,
+      "byte_identical": true,
+      "first_diff": null,
+      "hash_self_consistent": true,
+      "hash": "07220fd7f6c71580192c8176827bc071ba10852ee19884c01b45ba302e25f8af"
+    },
+    {
+      "id": "src.signal",
+      "old_exists": true,
+      "old_bytes": 1092,
+      "new_bytes": 1092,
+      "byte_identical": true,
+      "first_diff": null,
+      "hash_self_consistent": true,
+      "hash": "1b7448c528719fc8987626a9c6da6efc68d2cb071ab4efa2946ed2724b0ea37a"
+    },
+    {
+      "id": "term.display",
+      "old_exists": true,
+      "old_bytes": 952,
+      "new_bytes": 952,
+      "byte_identical": true,
+      "first_diff": null,
+      "hash_self_consistent": true,
+      "hash": "51fde51f9a5b5bf26227cb9a994bc378f728e9c9a071545e3906d3d882db58d2"
+    },
+    {
+      "id": "tick_source",
+      "old_exists": true,
+      "old_bytes": 1032,
+      "new_bytes": 1032,
+      "byte_identical": true,
+      "first_diff": null,
+      "hash_self_consistent": true,
+      "hash": "fc753a096901346178ea43f99945daefe0049d75ac9586851d634c2b9f0f9e48"
+    }
+  ],
+  "identical": 14,
+  "total": 14,
+  "mutations": {
+    "改一个字节": true,
+    "LF→CRLF（第 1 行）": true,
+    "删一个字段": true,
+    "null→None": true,
+    "追加一字节": true,
+    "阴性对照（原样）": true
+  },
+  "ok": true
+}

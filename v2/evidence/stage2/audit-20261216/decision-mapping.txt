@@ -1,0 +1,42 @@
+﻿== run: 2026-12-16T11:04:23+08:00 cmd: python v2/evidence/audit/audit2-decision-mapping.py ==
+lock groups = 7; files = 23
+MISMATCH = 8
+  [engine] engine/timer.py
+  [meta] meta/assemble.py
+  [meta] meta/canvas.py
+  [meta] meta/meta_body.py
+  [formation] seal/formation.py
+  [terminal] terminal/server.py
+  [terminal] terminal/static/index.html
+  [terminal] terminal/static/terminal.js
+
+--- DECISION-A-form-bit-order.json  status=pending  approvers=[]  n_changed=1
+       v2/core/protocol.py
+--- DECISION-B-ui-forced-visualization.json  status=pending  approvers=[]  n_changed=9
+       v2/meta/canvas.py
+       v2/meta/meta_body.py
+       v2/terminal/server.py
+       v2/terminal/static/index.html
+       v2/terminal/static/terminal.js
+       v2/engine/timer.py
+       v2/cli.py
+       v2/runtime/spawn.py
+       v2/config/bodies/term.display/body.yaml
+--- DECISION-C-module-switch-syncviz.json  status=pending  approvers=[]  n_changed=12
+       v2/meta/assemble.py
+       v2/meta/meta_body.py
+       v2/meta/canvas.py
+       v2/seal/formation.py
+       v2/terminal/static/index.html
+       v2/terminal/static/terminal.js
+       v2/config/bodies/*/body.yaml (14 份，各增 modules 块)
+       v2/tests/test_module_switch.py
+       v2/tests/test_compile_elimination.py
+       v2/tests/test_gate_switch_viz.py
+       v2/tests/test_stage2_delay_feedback.py (meta_keys 增 modules)
+       v2/evidence/stage2/GATE-STATUS.md
+
+== mapping check ==
+DECISION union changed_files = 18
+MISMATCH files not covered by any DECISION: 0
+exit=0

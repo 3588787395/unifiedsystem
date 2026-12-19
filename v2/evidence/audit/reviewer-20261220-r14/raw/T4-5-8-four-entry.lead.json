@@ -1,0 +1,55 @@
+{
+  "generated_at": 1797644429.82278,
+  "four_entries": {
+    "cli": {
+      "entry": "cli",
+      "ok": true,
+      "pid": 10372,
+      "digest": "a97eabb80cc40fdfdc3ea5e68367589c936bbc9175251323203b8f4236faadd2",
+      "artifact_exists": true,
+      "artifact_digest": "8f3aa2a7fd89d77eb43ce565719c99db51fb4f3a96cac6252bf488c8a913694f",
+      "python_executable": "/opt/python3.12/bin/python3",
+      "isolated_process": true,
+      "returncode": 0
+    },
+    "api": {
+      "entry": "api",
+      "ok": true,
+      "pid": 10374,
+      "digest": "a97eabb80cc40fdfdc3ea5e68367589c936bbc9175251323203b8f4236faadd2",
+      "artifact_exists": true,
+      "artifact_digest": "8f3aa2a7fd89d77eb43ce565719c99db51fb4f3a96cac6252bf488c8a913694f",
+      "python_executable": "/opt/python3.12/bin/python3",
+      "isolated_process": true,
+      "returncode": 0
+    },
+    "ai": {
+      "entry": "ai",
+      "ok": true,
+      "pid": 10379,
+      "digest": "a97eabb80cc40fdfdc3ea5e68367589c936bbc9175251323203b8f4236faadd2",
+      "artifact_exists": true,
+      "artifact_digest": "8f3aa2a7fd89d77eb43ce565719c99db51fb4f3a96cac6252bf488c8a913694f",
+      "python_executable": "/opt/python3.12/bin/python3",
+      "isolated_process": true,
+      "returncode": 0
+    },
+    "ui": {
+      "entry": "ui",
+      "ok": true,
+      "out": "{\n  \"ok\": true,\n  \"stage\": \"generated\",\n  \"id\": \"stage4.entry\",\n  \"body\": {\n    \"id\": \"stage4.entry\",\n    \"role\": \"四入口验证体\",\n    \"version\": \"1.0.0\",\n    \"categor",
+      "pid": 10380,
+      "digest": "a97eabb80cc40fdfdc3ea5e68367589c936bbc9175251323203b8f4236faadd2",
+      "artifact_exists": true,
+      "artifact_digest": "8f3aa2a7fd89d77eb43ce565719c99db51fb4f3a96cac6252bf488c8a913694f",
+      "python_executable": "/opt/python3.12/bin/python3",
+      "isolated_process": true,
+      "returncode": 0
+    },
+    "all_ok": true,
+    "unique_digests": 1,
+    "unique_artifact_digests": 1,
+    "unique_pids": 4
+  },
+  "same_digest": true
+}

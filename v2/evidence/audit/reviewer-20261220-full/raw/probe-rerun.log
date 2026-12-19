@@ -1,0 +1,76 @@
+{
+  "pure_config_ready": true,
+  "blockers": [],
+  "generated": {
+    "executable_py_count": 14,
+    "compile_ok": 14,
+    "standalone_bodies": [
+      "factor_calc"
+    ],
+    "legacy_descriptor_txt_kept_for_st2": 14,
+    "factor_calc_standalone": true,
+    "factor_calc_not_in_operators_factory": true
+  },
+  "runtime": {
+    "loader_uses_generated_first": true,
+    "configured_body_factor_calc_impl_module": "v2gen_factor_calc_generated",
+    "factor_calc_generated_impl_callable": true,
+    "factor_calc_impl_standalone": true,
+    "spawn_business_depends_on_handwritten_registry": {
+      "dashboard_view": true,
+      "delay_feedback": true,
+      "delta.gen": true,
+      "exec.order": true,
+      "factor.perf": true,
+      "factor_calc": false,
+      "materializer": true,
+      "materializer.record": true,
+      "signal_pool": true,
+      "sink.factor": true,
+      "src.signal": true,
+      "tick_source": true
+    },
+    "operators_lines_unchanged_from_R6": 1277,
+    "all_business_depend_on_handwritten": false
+  },
+  "e2e": {
+    "validate_ok": true,
+    "validate_rules_empty": true,
+    "synthetic_test_ok": true,
+    "synthetic_outputs": 17,
+    "put_ok": true,
+    "put_stage": "generated",
+    "generated_py_exists": true,
+    "generated_py_compile_ok": true,
+    "hot_sync_ok": true,
+    "engine_has_probe": true,
+    "probe_state_count": 20,
+    "probe_window_len": 14,
+    "probe_output_stream": "factor.rsi14",
+    "canvas_card_visible": true,
+    "regenerate_byte_identical": true,
+    "source_files_unchanged": true
+  },
+  "demo": {
+    "config_has_probe": true,
+    "artifacts_py_count": 15,
+    "six_green": {
+      "green": 15,
+      "total": 15
+    },
+    "probe_six": {
+      "C1_产物存在": true,
+      "C2_哈希一致": true,
+      "C3_测试通过": true,
+      "C4_端到端数据": true,
+      "C5_快照恢复": true,
+      "C6_删除检验": true
+    },
+    "probe_done": true,
+    "browser_e2e_ok": true,
+    "browser_console_errors": [],
+    "browser_page_errors": [],
+    "canvas_screenshot": "v2/evidence/stage2/pure-config-rsi14-20261219/04-canvas-after.png"
+  },
+  "core_diff_engine": ""
+}

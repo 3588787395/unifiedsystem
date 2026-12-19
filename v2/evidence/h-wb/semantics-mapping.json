@@ -1,0 +1,387 @@
+{
+  "generated_from": [
+    "docs/deepseek_txt_20261123_2962bd.txt H1-H25",
+    "docs/deepseek_txt_20261122_72340c.txt WB v2.0 + walkthrough WB1-WB14"
+  ],
+  "H": [
+    {
+      "id": "H1",
+      "source_quote": "不写代码、不读 YAML、不开终端的人，能在界面内完成创建/修改/配置/测试/生成/审查/发布/回滚/审计/协作。",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_backend_undo_redo_persists_across_sessions"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "H2",
+      "source_quote": "所有 Definition API 操作都有界面入口；无 CLI-only 操作。",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "H3",
+      "source_quote": "所有配置只在检查器/表单完成，无需手写配置文件。",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_dsl_expr_artifact_views"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "H4",
+      "source_quote": "模块开关有依赖提示；关闭有影响提示；确认后生效。",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_module_switch.py::test_seven_hard_dependencies_fire_r18"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "H5",
+      "source_quote": "state schema 有表单/向导；无需手写 schema。",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "H6",
+      "source_quote": "订阅/产出可通过端口连线或表单完成；流契约自动草稿。",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "test_definition_api_autofix_rollback"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "H7",
+      "source_quote": "定时可通过表单配置；next_trigger 只读展示；动态改周期有 Control 入口。",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "H8",
+      "source_quote": "折叠/展开/提升/降合有右键/双击/拖拽入口；提升/降合强制重构记录表单。",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "test_backend_undo_redo_persists_across_sessions"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "H9",
+      "source_quote": "校验实时+全量；问题可定位/修复建议/一键修复安全项。",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_r9_ui_backend.py::test_dsl_expr_artifact_views"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "H10",
+      "source_quote": "测试分层显示；一键跑；失败详情含输入/期望/实际/diff。",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_r9_ui_backend.py::test_dsl_expr_artifact_views"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "H11",
+      "source_quote": "生成有目标选择/产物预览/哈希比对；生成物只读。",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_dsl_expr_artifact_views",
+        "test_compile_time_compiler_vs_runtime_readonly_mirror"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "H12",
+      "source_quote": "审查同屏显示定义 diff/生成 diff/风险标记/测试结果。",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_audit_diff_backend"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "H13",
+      "source_quote": "发布有向导/门禁/回滚点/发布说明；门禁未过阻断并定位。",
+      "status": "exempt_with_basis",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback"
+      ],
+      "exemption_basis": "发布门禁后端 publish_body 状态机与门禁已测（test_definition_api_autofix_rollback）；向导/说明字段由前端表单承载，后端无独立语义。"
+    },
+    {
+      "id": "H14",
+      "source_quote": "回滚一键；自动重新生成；审计记录。",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_backend_undo_redo_persists_across_sessions"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "H15",
+      "source_quote": "审计时间线可筛选/跳转。",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_backend_collaboration_multirole_persisted",
+        "test_audit_concurrency_persistence.py::test_multirole_history_persists_across_instances"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "H16",
+      "source_quote": "协作有评论/任务/变更集/锁定。",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_backend_collaboration_multirole_persisted"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "H17",
+      "source_quote": "AI 面板常驻；建议卡片浮层；一键采纳/拒绝；只改定义。",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_ai_assist_reject_and_adopt_only_change_definition"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "H18",
+      "source_quote": "命令面板覆盖所有操作；全局搜索可定位统一体/流/事件/问题/产物。",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_command_palette_and_global_search_backend"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "H19",
+      "source_quote": "底部面板：问题/测试/定义diff/生成产物/定时器堆/快照差异/审计/协作齐全。",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "test_backend_collaboration_multirole_persisted"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "H20",
+      "source_quote": "状态栏显示校验/测试/生成哈希/发布状态。",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_compile_time_compiler_vs_runtime_readonly_mirror",
+        "test_backend_undo_redo_persists_across_sessions"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "H21",
+      "source_quote": "撤销/重做覆盖所有编辑；自动保存；崩溃恢复。",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_backend_undo_redo_persists_across_sessions"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "H22",
+      "source_quote": "所有面板可折叠/拖拽/停靠；布局按用户保存。",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "H23",
+      "source_quote": "同一卡片语法贯穿所有模式；无专用图形语法。",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_dsl_expr_artifact_views"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "H24",
+      "source_quote": "界面本身是统一体（设计器/渲染/输入源/校验/测试/生成/审查/发布/审计视图），运行在同一引擎。",
+      "status": "exempt_with_basis",
+      "backend_tests": [
+        "test_h24_ui_components_on_same_engine"
+      ],
+      "exemption_basis": "界面由 v2/terminal（TerminalBody）+ meta.self 图元组成并在同一引擎运行（test_terminal_contract.py / test_engine.py 后端契约验证）；浏览器层为渲染终端，不另立后端语义。"
+    },
+    {
+      "id": "H25",
+      "source_quote": "新增界面功能只新增统一体或视图统一体，不改引擎、不改骨架、不改契约。",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "test_command_palette_and_global_search_backend"
+      ],
+      "exemption_basis": null
+    }
+  ],
+  "WB": [
+    {
+      "id": "WB1",
+      "source_quote": "空白画布起步、任意拓扑自由构建与任意位置放置",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "test_backend_undo_redo_persists_across_sessions"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "WB2",
+      "source_quote": "层/泳道/分组为可选视觉组织，增删层不改变拓扑语义",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "WB3",
+      "source_quote": "任意拓扑允许 DAG + 显式延迟反馈；禁止无边/自环等非法连线并可定位",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "WB4",
+      "source_quote": "统一体可任意命名/角色/递归嵌套，子体内聚不画线",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "test_backend_collaboration_multirole_persisted"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "WB5",
+      "source_quote": "事件/流/state/fn/params/表达式自由定义并版本化校验",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_dsl_expr_artifact_views"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "WB6",
+      "source_quote": "任意统一体可注册定时 kind/interval/end_time；next_trigger 只读展示；动态周期走控制入口",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "WB7",
+      "source_quote": "折叠/展开/提升/降合有后端重构记录，强制填写理由",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "WB8",
+      "source_quote": "children 子体边界、跨体连线与删除检验（删任一其余仍可编译运行）",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_stage2_delete.py"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "WB9",
+      "source_quote": "容器模板（纯消除/功能快照）与后端模板库",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_stage3_stage4_growth.py::test_t3_6_9_containers_streams_config_strategies"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "WB10",
+      "source_quote": "linter 规则 ≥30 捕获并定位/可修复问题",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_stage3_stage4_growth.py::test_t3_10_linter_has_30_rules_and_detects_issue"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "WB11",
+      "source_quote": "配置期编译计划结构（flat_bodies/subscriptions/timers/stream_contracts/execution_plan）",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_stage3_stage4_growth.py::test_t3_12_compile_plan_contains_flat_artifacts",
+        "test_compile_time_compiler_vs_runtime_readonly_mirror"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "WB12",
+      "source_quote": "观测叠加默认关闭、只读，不改变设计模型/配置",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_compile_time_compiler_vs_runtime_readonly_mirror"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "WB13",
+      "source_quote": "DSL/YAML 双向导入导出、表达式控制台白名单、命令面板与全局搜索",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_dsl_expr_artifact_views",
+        "test_command_palette_and_global_search_backend"
+      ],
+      "exemption_basis": null
+    },
+    {
+      "id": "WB14",
+      "source_quote": "发布/回滚/migration/审计链 + 引擎不变判据",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_backend_undo_redo_persists_across_sessions",
+        "test_backend_collaboration_multirole_persisted"
+      ],
+      "exemption_basis": null
+    }
+  ],
+  "summary": {
+    "H_total": 25,
+    "WB_total": 14,
+    "backend_test": 37,
+    "exempt_with_basis": 2,
+    "partial": 0
+  }
+}

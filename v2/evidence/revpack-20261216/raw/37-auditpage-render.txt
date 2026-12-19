@@ -1,0 +1,39 @@
+# command   : D:\Python\python.exe -X utf8 v2/evidence/revpack-20261216/probes/p14_auditpage_check.py
+# cwd       : F:\Downloads\allsystem\unifiedsystem
+# start     : 2026-12-17T18:53:16+08:00
+# end       : 2026-12-17T18:53:54+08:00
+# exit_code : 0
+# ---- stdout ----
+p14 PAGES: F:\Downloads\allsystem\unifiedsystem\v2\evidence\revpack-20261216\AUDIT-PAGE.html exists = True
+URL: file:///F:/Downloads/allsystem/unifiedsystem/v2/evidence/revpack-20261216/AUDIT-PAGE.html
+TITLE: 统一体系统 v2 · 阶段 2 人类审批前置材料包（只读）
+BODY LEN: 26194
+TABLE COUNT: 13
+H2 COUNT: 13
+  H2: 0. 当前实测一览
+  H2: ① 实时画布（闸门 · 开关 · 异常 · 运行数据同源）
+  H2: ② 三项 DECISION：文件 / 哈希 / 影响 / 回退
+  H2: ③ 32 形态逐项复核（raw/14）
+  H2: ④ S9 失败反例 + 拟修 A2 + 「引擎零改动」冲突
+  H2: ⑤ 测试 / 锁 / 原始输出索引
+  H2: ⑥ 决策表：「批准后会改变什么、仍然不能宣称什么」
+  H2: 未具备清单总表（VERDICT-23 §四 1–8 · 归属 / 现状证据 / 关闭条件）
+  H2: 前置锁转绿处理路径（raw/27，p16 · 只读 + 明确标注的内存模拟）
+  H2: A/B/C 实测 before/after 表（注明：本表非 DECISION 原文；原文数值为 stale/缺失）
+  H2: 待裁逐条（A process_violation 3 条 · B 偏离 5 条 · C 偏离 5 条 · S9 A-1..A-5）
+  H2: 回退建议文本（供人类裁定，不改 DECISION JSON / 锁）
+  H2: 本包修正记录（VERDICT-23 §三 + VERDICT-24 §三 + 逐条修包要求）
+  text key '未具备清单总表': True
+  text key '绝对句': True
+  text key '待裁逐条': True
+  text key '回退建议文本': True
+  text key '实测 before/after': True
+  text key 'raw/24': True
+  text key 'NOT-IN-HISTORY': True
+  text key 'process_violation': True
+  text key 'A-1': True
+  text key '9 份 NO_HEAD': True
+  text key '4 项与磁盘一致': True
+  text key '44': True
+SHOT: F:\Downloads\allsystem\unifiedsystem\v2\evidence\revpack-20261216\shots\audit-page.png
+pageerror 数 = 0

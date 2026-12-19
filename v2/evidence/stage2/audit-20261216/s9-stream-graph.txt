@@ -1,0 +1,28 @@
+﻿== run: 2026-12-16T10:41:12+08:00 cmd: python v2/evidence/audit/audit2-stream-graph.py ==
+declared stream contracts = 18
+   ['dashboard.frames', 'engine.runtime', 'engine.to_bus', 'entity.deltas', 'entity.snapshots', 'exec.order', 'factor.ma20', 'factor.perf', 'factor.signal', 'feedback.signal', 'market.bars', 'meta.bodies.generated', 'meta.config.changes', 'meta.problems', 'meta.render.frames', 'pool.signals', 'pool.signals.commands', 'pool.signals.drain']
+
+subscribe entries = 28; undeclared = 0
+produce entries   = 15; undeclared = 0
+
+subscribe stream histogram:
+   engine.runtime               subscribers=2
+   engine.to_bus                subscribers=5
+   entity.deltas                subscribers=1
+   entity.snapshots             subscribers=2
+   exec.order                   subscribers=2
+   factor.ma20                  subscribers=2
+   factor.perf                  subscribers=2
+   factor.signal                subscribers=2
+   feedback.signal              subscribers=2
+   market.bars                  subscribers=2
+   meta.bodies.generated        subscribers=1
+   meta.config.changes          subscribers=1
+   meta.problems                subscribers=1
+   meta.render.frames           subscribers=1
+   pool.signals.commands        subscribers=1
+   pool.signals.drain           subscribers=1
+
+entries subscribing to dashboard.frames: []
+body subscribing to and producing its own stream: [('signal_pool', ['pool.signals.commands'])]
+exit=0

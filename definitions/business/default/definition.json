@@ -2460,7 +2460,8 @@
           "name": "position.margin",
           "order": "FIFO",
           "schema": [
-            "position.margin"
+            "position.margin",
+            "position.margin.alert"
           ],
           "semantics": "Snapshot"
         },
@@ -2471,7 +2472,8 @@
           "name": "position.reconcile",
           "order": "FIFO",
           "schema": [
-            "position.reconcile"
+            "position.reconcile",
+            "position.reconcile.alert"
           ],
           "semantics": "Snapshot"
         },
@@ -2891,6 +2893,17 @@
           "order": "FIFO",
           "schema": [
             "position.update"
+          ],
+          "semantics": "Snapshot"
+        },
+        {
+          "buffer": "Bounded",
+          "capacity": 64,
+          "key": "subject",
+          "name": "sys.metrics",
+          "order": "FIFO",
+          "schema": [
+            "sys.metrics"
           ],
           "semantics": "Snapshot"
         }

@@ -1,0 +1,66 @@
+﻿### 两条配置线的形态号（真实配置，非内存构造）
+折叠版 v2/config: formation ok=True problems=[]
+   forms = {"signal_pool": "F31", "src.bars": "F30"}
+   colorbody = {'signal_pool': [], 'src.bars': []}
+展开版 v2/config-unfolded: formation ok=True problems=[]
+   forms = {"pool.command.feed": "F30", "pool.drain": "F28", "signal_pool": "F30", "src.bars": "F30"}
+   colorbody = {'pool.command.feed': [], 'pool.drain': [], 'signal_pool': [], 'src.bars': []}
+
+### 同一输入序列下的产出（逐字节序列化，payload 按键排序）
+pool.signals   折叠 15 条 / 展开 15 条  identical=True
+pool.signals.drain 折叠 7 条 / 展开 7 条  identical=True
+
+-- 折叠版 pool.signals 全部字节 --
+   {"key": "AAA", "lifted": false, "op": "candidate", "stage": "候选", "tick": 0}
+   {"key": "BBB", "lifted": false, "op": "candidate", "stage": "候选", "tick": 0}
+   {"key": "ZZZ", "lifted": false, "op": "candidate", "stage": "候选", "tick": 1}
+   {"key": "AAA", "op": "enter", "score": 100, "stage": "入池", "tick": 1}
+   {"key": "BBB", "op": "enter", "score": 200, "stage": "入池", "tick": 1}
+   {"key": "ZZZ", "op": "enter", "score": 9, "stage": "入池", "tick": 2}
+   {"born": 1, "key": "AAA", "op": "stay", "score": 100, "stage": "停留", "tick": 2}
+   {"born": 1, "key": "BBB", "op": "stay", "score": 200, "stage": "停留", "tick": 2}
+   {"born": 2, "key": "ZZZ", "op": "stay", "score": 9, "stage": "停留", "tick": 3}
+   {"born": 1, "key": "AAA", "op": "expire", "score": 100, "stage": "到期", "tick": 4}
+   {"born": 1, "key": "BBB", "op": "expire", "score": 200, "stage": "到期", "tick": 4}
+   {"born": 1, "key": "AAA", "op": "leave", "reason": "expired", "score": 100, "stage": "离开", "tick": 4}
+   {"born": 1, "key": "BBB", "op": "leave", "reason": "expired", "score": 200, "stage": "离开", "tick": 4}
+   {"born": 2, "key": "ZZZ", "op": "expire", "score": 9, "stage": "到期", "tick": 5}
+   {"born": 2, "key": "ZZZ", "op": "leave", "reason": "expired", "score": 9, "stage": "离开", "tick": 5}
+
+-- 展开版 pool.signals 全部字节 --
+   {"key": "AAA", "lifted": false, "op": "candidate", "stage": "候选", "tick": 0}
+   {"key": "BBB", "lifted": false, "op": "candidate", "stage": "候选", "tick": 0}
+   {"key": "ZZZ", "lifted": false, "op": "candidate", "stage": "候选", "tick": 1}
+   {"key": "AAA", "op": "enter", "score": 100, "stage": "入池", "tick": 1}
+   {"key": "BBB", "op": "enter", "score": 200, "stage": "入池", "tick": 1}
+   {"key": "ZZZ", "op": "enter", "score": 9, "stage": "入池", "tick": 2}
+   {"born": 1, "key": "AAA", "op": "stay", "score": 100, "stage": "停留", "tick": 2}
+   {"born": 1, "key": "BBB", "op": "stay", "score": 200, "stage": "停留", "tick": 2}
+   {"born": 2, "key": "ZZZ", "op": "stay", "score": 9, "stage": "停留", "tick": 3}
+   {"born": 1, "key": "AAA", "op": "expire", "score": 100, "stage": "到期", "tick": 4}
+   {"born": 1, "key": "BBB", "op": "expire", "score": 200, "stage": "到期", "tick": 4}
+   {"born": 1, "key": "AAA", "op": "leave", "reason": "expired", "score": 100, "stage": "离开", "tick": 4}
+   {"born": 1, "key": "BBB", "op": "leave", "reason": "expired", "score": 200, "stage": "离开", "tick": 4}
+   {"born": 2, "key": "ZZZ", "op": "expire", "score": 9, "stage": "到期", "tick": 5}
+   {"born": 2, "key": "ZZZ", "op": "leave", "reason": "expired", "score": 9, "stage": "离开", "tick": 5}
+
+-- drain 快照（两版相同）--
+   {"capacity": 4, "keys": [], "op": "snapshot", "size": 0, "stages": [], "tick": 0}
+   {"capacity": 4, "keys": [], "op": "snapshot", "size": 0, "stages": [], "tick": 0}
+   {"capacity": 4, "keys": ["AAA", "BBB"], "op": "snapshot", "size": 2, "stages": ["入池", "入池"], "tick": 1}
+   {"capacity": 4, "keys": ["AAA", "BBB", "ZZZ"], "op": "snapshot", "size": 3, "stages": ["停留", "停留", "入池"], "tick": 2}
+   {"capacity": 4, "keys": ["AAA", "BBB", "ZZZ"], "op": "snapshot", "size": 3, "stages": ["停留", "停留", "停留"], "tick": 3}
+   {"capacity": 4, "keys": ["ZZZ"], "op": "snapshot", "size": 1, "stages": ["停留"], "tick": 4}
+   {"capacity": 4, "keys": [], "op": "snapshot", "size": 0, "stages": [], "tick": 5}
+
+### 最终状态快照
+折叠 signal_pool.state: {"candidates": [], "children": {"pool.command.feed.state": {"accepted": 1, "queued": [], "released": 1}, "pool.drain.state": {"snapshots": 7}}, "commands": [{"key": "ZZZ", "op": "insert_item", "settle": true}], "events": [{"key": "AAA", "op": "candidate"}, {"key": null, "op": "snapshot"}, {"key": "BBB", "op": "candidate"}, {"key": null, "op": "snapshot"}, {"key": "ZZZ", "op": "candidate"}, {"key": "AAA", "op": "enter"}, {"key": "BBB", "op": "enter"}, {"key": null, "op": "snapshot"}, {"key": "ZZZ", "op": "enter"}, {"key": "AAA", "op": "stay"}, {"key": "BBB", "op": "stay"}, {"key": null, "op": "snapshot"}, {"key": "ZZZ", "op": "stay"}, {"key": null, "op": "snapshot"}, {"key": "AAA", "op": "expire"}, {"key": "BBB", "op": "expire"}, {"key": "AAA", "op": "leave"}, {"key": "BBB", "op": "leave"}, {"key": null, "op": "snapshot"}, {"key": "ZZZ", "op": "expire"}, {"key": "ZZZ", "op": "leave"}, {"key": null, "op": "snapshot"}], "items": [], "pending": [], "raise_queue": [], "relayed": 0, "settles": 0, "skipped": 0, "stage_ct": {"候选": 3, "停留": 3, "入池": 3, "到期": 3, "离开": 3}, "tick": 7}
+展开 signal_pool.state: {"candidates": [], "children": {"pool.command.feed.state": {"accepted": 1, "queued": [], "released": 1}, "pool.drain.state": {"snapshots": 7}}, "commands": [{"key": "ZZZ", "op": "insert_item", "settle": true}], "events": [{"key": "AAA", "op": "candidate"}, {"key": null, "op": "snapshot"}, {"key": "BBB", "op": "candidate"}, {"key": null, "op": "snapshot"}, {"key": "ZZZ", "op": "candidate"}, {"key": "AAA", "op": "enter"}, {"key": "BBB", "op": "enter"}, {"key": null, "op": "snapshot"}, {"key": "ZZZ", "op": "enter"}, {"key": "AAA", "op": "stay"}, {"key": "BBB", "op": "stay"}, {"key": null, "op": "snapshot"}, {"key": "ZZZ", "op": "stay"}, {"key": null, "op": "snapshot"}, {"key": "AAA", "op": "expire"}, {"key": "BBB", "op": "expire"}, {"key": "AAA", "op": "leave"}, {"key": "BBB", "op": "leave"}, {"key": null, "op": "snapshot"}, {"key": "ZZZ", "op": "expire"}, {"key": "ZZZ", "op": "leave"}, {"key": null, "op": "snapshot"}], "items": [], "pending": [], "raise_queue": [], "relayed": 0, "settles": 0, "skipped": 0, "stage_ct": {"候选": 3, "停留": 3, "入池": 3, "到期": 3, "离开": 3}, "tick": 7}
+两版 signal_pool.state 逐字节相同: True
+
+延迟台账 折叠: {"accepted": 1, "released": 1, "queued": []}
+延迟台账 展开: {"accepted": 1, "released": 1, "queued": []}
+汇台账 折叠: {"snapshots": 7}
+汇台账 展开: {}
+
+结论: pool.signals 等价=True, drain 等价=True, 最终 state 等价=True

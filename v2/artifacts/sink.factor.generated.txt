@@ -1,7 +1,7 @@
 // GENERATED - DO NOT EDIT
 // body: sink.factor@1.0.0
-// source: bodies\sink.factor\body.yaml
+// source: bodies/sink.factor/body.yaml
 // generator: meta.self v1.0.0
 
-{"children":[],"definition":{"contract":{"effects":["StateUpdate"],"fnRef":"sdk.sink.factor_file"},"id":"sink.factor","produce":null,"role":"汇","selftest":{"suite":["contract","snapshot","property"]},"state":{"migration":null,"schema":"sink.counter","version":"1.0.0"},"subscribe":{"streams":[{"backpressure":"block","filter":null,"stream":"factor.ma20"}]},"timer":null,"ui":{"paramSchema":{"path":"v2/artifacts/factor_ma20.jsonl"},"ui":{"fn":"fn","in_port":{"field":"subscribe"},"role":"role","state":{"field":"state"},"title":"title"}},"version":"1.0.0"},"source":"bodies\\sink.factor\\body.yaml"}
-hash: sha256:e3356a469e4a5e431e6501b9c557a59264d28c7f26c78595e27930688933c780
+{"children":[],"definition":{"contract":{"effects":["StateUpdate"],"fnRef":"sdk.sink.factor_file"},"id":"sink.factor","produce":null,"role":"汇","selftest":{"suite":["contract","snapshot","property"]},"state":{"migration":null,"schema":"sink.counter","version":"1.0.0"},"subscribe":{"streams":[{"backpressure":"block","filter":null,"stream":"factor.ma20"}]},"timer":null,"ui":{"paramSchema":{"path":"v2/artifacts/factor_ma20.jsonl"},"ui":{"fn":"fn","in_port":{"field":"subscribe"},"role":"role","state":{"field":"state"},"title":"title"}},"version":"1.0.0"},"source":"bodies/sink.factor/body.yaml"}
+hash: sha256:07220fd7f6c71580192c8176827bc071ba10852ee19884c01b45ba302e25f8af

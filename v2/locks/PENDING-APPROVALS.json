@@ -11,9 +11,37 @@
     {
       "id": "B-ui-forced-visualization",
       "decision": "B-ui-forced-visualization",
-      "title": "UI 强制可视化（meta/ + terminal/ 5 文件）",
+      "title": "UI 强制可视化 + 六条运行时异常可视化（meta/ 2 + terminal/ 3 + engine/timer.py 1）",
       "status": "pending",
+      "files": [
+        "v2/engine/timer.py",
+        "v2/meta/canvas.py",
+        "v2/meta/meta_body.py",
+        "v2/terminal/server.py",
+        "v2/terminal/static/index.html",
+        "v2/terminal/static/terminal.js"
+      ],
       "since": "0e03ddb"
+    },
+    {
+      "id": "C-module-switch-compile-elimination-syncviz",
+      "decision": "C-module-switch-compile-elimination-syncviz",
+      "title": "模块开关 M1–M11 编译期消除 + 纯组织容器 S12 编译期消除 + 闸门/开关同步可视化（冻结组改动，待 ≥2 人审批）",
+      "status": "pending",
+      "files": [
+        "v2/meta/assemble.py",
+        "v2/meta/meta_body.py",
+        "v2/meta/canvas.py",
+        "v2/seal/formation.py",
+        "v2/terminal/static/index.html",
+        "v2/terminal/static/terminal.js",
+        "v2/config/bodies/*/body.yaml",
+        "v2/tests/test_module_switch.py",
+        "v2/tests/test_compile_elimination.py",
+        "v2/tests/test_gate_switch_viz.py",
+        "v2/tests/test_stage2_delay_feedback.py"
+      ],
+      "since": "443-passed-lead-repro"
     }
   ]
 }

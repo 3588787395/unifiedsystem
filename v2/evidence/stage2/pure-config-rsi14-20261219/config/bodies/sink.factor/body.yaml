@@ -1,0 +1,44 @@
+# 参数组 · 汇（F08 纯汇）。只消费不产出：链路终点，写入确定性 JSONL。
+id: sink.factor
+role: 汇
+version: 1.0.0
+category: sink
+fn: sdk.sink.factor_file
+effects: [StateUpdate]
+# ---- 模块开关（M1–M11，v4.0 §2.1/§3.1）：11 键默认全开，关即编译期消除 ----
+# 本统一体无产出，observe/view/ui 保持默认（依赖规则只在显式声明时判定）
+modules:
+  subscribe: true
+  produce: true
+  timer: true
+  snapshot: true
+  persist: true
+  control: true
+params:
+  path: v2/artifacts/factor_ma20.jsonl
+
+state:
+  schema: sink.counter
+  version: 1.0.0
+  fields: [written, last]
+
+subscribe:
+  - stream: factor.ma20
+    filter: null
+    backpressure: block
+
+produce: []
+timer: []
+children: []
+
+pos: { x: 960, y: 200, slot: 2 }
+
+ui:
+  title: title
+  role: role
+  fn: fn
+  state: { field: state }
+  in_port: { field: subscribe }
+
+behavior:
+  kind: factor_sink

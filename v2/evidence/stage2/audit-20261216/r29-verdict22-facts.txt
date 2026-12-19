@@ -1,0 +1,177 @@
+﻿================================================================================
+证据：r29 —— VERDICT-22 被中断的三项读数 + 新增发现独立复核（只读）
+command : python -X utf8 %TEMP%\probe_r29_facts.py
+cwd     : F:\Downloads\allsystem\unifiedsystem
+start   : 2026-12-16T18:25:58+08:00
+end     : 2026-12-16T18:25:59+08:00
+exit_code : 0
+================================================================================
+
+================================================================================================
+【一】lock.py verify() 判定顺序（L270-320 逐行）
+================================================================================================
+L270:     #   ∃ approved 单 d：declared_hash(d, f) 是合法 sha256 且 == disk_hash(f)
+L271:     current = scan()
+L272: 
+L273:     def disk_hash(rel: str) -> str | None:
+L274:         return next((current[g].get(rel) for g in current if rel in current[g]), None)
+L275: 
+L276:     approved: list[dict[str, Any]] = []
+L277:     for decision in _decisions():
+L278:         if decision.get("status") == "approved":
+L279:             issues = _decision_problems(decision)
+L280:             if not decision_files(decision):
+L281:                 issues = issues + ["changed_files 为空：一张什么都没批准的「已批准」单无效"]
+L282:             if issues:
+L283:                 problems.append(f"审批单 {decision.get('id')} 无效: {issues}")
+L284:             else:
+L285:                 approved.append(decision)
+L286:         if decision.get("status") not in ("approved", "pending", "rejected"):
+L287:             problems.append(f"审批单 {decision.get('id')} 状态非法: {decision.get('status')!r}")
+L288:     if problems:
+L289:         return 1, problems
+L290: 
+L291:     for rel in sorted({f for d in approved for f in decision_files(d)}):
+L292:         disk = disk_hash(rel)
+L293:         if disk is None:
+L294:             # R20：单里对该文件显式声明 sha256_after=null，表示**批准删除**，不再报红。
+L295:             # 未声明删除的单遇到文件消失 → 仍然报红（R17 边界 a）。
+L296:             # 注意：必须用 _declared_hash 取（它兼容带/不带 v2/ 前缀），
+L297:             # 且要区分「键不存在」与「值为 null」——前者是没声明，后者才是批准删除。
+L298:             if any(rel in decision_files(d) and _declares_deletion(d, rel) for d in approved):
+L299:                 continue
+L300:             problems.append(f"{rel}: 已被批准过的文件不在磁盘上（被删除）")
+L301:             continue
+L302:         if not any(_is_sha256(h) and h == disk for h in (_declared_hash(d, rel) for d in approved)):
+L303:             problems.append(f"{rel}: 当前内容未被任何一张已批准的审批单批准（批准后又被改动）")
+L304:     if problems:
+L305:         return 1, problems
+L306: 
+L307:     # R20（审核 VERDICT-08）：**锁文件的变化必须被批准。**
+L308:     #
+L309:     # R13/R17 都以「单」为主语（每张单是否与磁盘相符），于是「没有单」不在范围内：
+L310:     # 零审批 + 手写锁（用别的工具重算哈希、以为自己在“重新上锁”）能让 CI 全绿。
+L311:     # 这里改以「锁的变化」为主语：取 HEAD 里的锁作基线，逐条比对当前锁，
+L312:     # 每个变化的文件都要求 ∃ 一张 approved 单批准**变化后的内容**。
+L313:     problems.extend(check_lock_delta(approved))
+L314:     if problems:
+L315:         return 1, problems
+L316: 
+L317:     pending = _load_pending()
+L318:     if pending:
+L319:         return 2, [f"待审批: {i.get('id')} — {i.get('title', '')}" for i in pending]
+L320:     return 0, []
+
+================================================================================================
+【二】审核方被中断读数：REPORT / patch 行数字节
+================================================================================================
+v2/evidence/stage2/s9-a2-sandbox-REPORT.md: lines=523 bytes=27985 mtime=2026-12-16T15:58:29+08:00
+v2/evidence/stage2/s9-a2-sandbox.patch: lines=866 bytes=44610 mtime=2026-12-16T15:53:58+08:00
+v2/evidence/stage2/STAGE2-BLOCKERS-RELEASE-PLAN.md: lines=352 bytes=55843 mtime=2026-12-16T16:02:25+08:00
+v2/evidence/stage2/audit-20261216/AUDIT-REPORT.md: lines=341 bytes=64314 mtime=2026-12-16T16:04:55+08:00
+v2/artifacts/factor_ma20.jsonl: bytes=0 mtime=2026-12-16T15:59:29+08:00
+
+================================================================================================
+【三】逐流容量名表（18 份 v2/config/streams/*.yaml，yaml 实读）
+================================================================================================
+dashboard.frames              capacity=  1024  backpressure=drop      payloadSemantics=snapshot
+engine.runtime                capacity=    16  backpressure=drop      payloadSemantics=snapshot
+engine.to_bus                 capacity=  8192  backpressure=block     payloadSemantics=command
+entity.deltas                 capacity=  4096  backpressure=block     payloadSemantics=delta
+entity.snapshots              capacity=  4096  backpressure=block     payloadSemantics=snapshot
+exec.order                    capacity=  4096  backpressure=block     payloadSemantics=snapshot
+factor.ma20                   capacity=  4096  backpressure=block     payloadSemantics=snapshot
+factor.perf                   capacity=  4096  backpressure=block     payloadSemantics=snapshot
+factor.signal                 capacity=  4096  backpressure=block     payloadSemantics=snapshot
+feedback.signal               capacity=   256  backpressure=block     payloadSemantics=snapshot
+market.bars                   capacity=  4096  backpressure=block     payloadSemantics=snapshot
+meta.bodies.generated         capacity=   256  backpressure=block     payloadSemantics=snapshot
+meta.config.changes           capacity=  4096  backpressure=block     payloadSemantics=command
+meta.problems                 capacity=   256  backpressure=block     payloadSemantics=command
+meta.render.frames            capacity=    64  backpressure=drop      payloadSemantics=snapshot
+pool.signals                  capacity=  2048  backpressure=block     payloadSemantics=command
+pool.signals.commands         capacity=  1024  backpressure=block     payloadSemantics=command
+pool.signals.drain            capacity=  2048  backpressure=block     payloadSemantics=snapshot
+capacity 分布: [('16', 1), ('64', 1), ('256', 3), ('1024', 2), ('2048', 2), ('4096', 8), ('8192', 1)]
+backpressure 分布: {'drop': 3, 'block': 15}
+
+================================================================================================
+【四】产出流的订阅者计数（来自 load_config 的真实结构）
+================================================================================================
+subscribe 条目总数 = 28  produce 条目总数 = 15
+  dashboard.frames             产出者=['dashboard_view'] 订阅者数=0   <== 0 订阅者
+  entity.deltas                产出者=['delta.gen'] 订阅者数=1
+  entity.snapshots             产出者=['materializer'] 订阅者数=2
+  exec.order                   产出者=['exec.order'] 订阅者数=2
+  factor.ma20                  产出者=['calc.ma20'] 订阅者数=2
+  factor.perf                  产出者=['factor.perf'] 订阅者数=2
+  factor.signal                产出者=['src.signal'] 订阅者数=2
+  feedback.signal              产出者=['delay_feedback'] 订阅者数=2
+  market.bars                  产出者=['src.bars'] 订阅者数=2
+  meta.bodies.generated        产出者=['meta.self'] 订阅者数=1
+  meta.problems                产出者=['meta.self'] 订阅者数=1
+  meta.render.frames           产出者=['meta.self'] 订阅者数=1
+  pool.signals                 产出者=['signal_pool'] 订阅者数=0   <== 0 订阅者
+  pool.signals.commands        产出者=['signal_pool'] 订阅者数=1
+  pool.signals.drain           产出者=['signal_pool'] 订阅者数=1
+
+  所有 0 订阅者的流: ['dashboard.frames', 'pool.signals']
+
+================================================================================================
+【五】form_number / form_label / form_name 命中
+================================================================================================
+v2/meta/canvas.py  form_number: 0
+v2/meta/canvas.py  form_label: 0
+v2/meta/canvas.py  form_name: 0
+v2/terminal/static/terminal.js  form_number: 0
+v2/terminal/static/terminal.js  form_label: 0
+v2/terminal/static/terminal.js  form_name: 0
+
+================================================================================================
+【六】check_decision_covers( C ) 逐条重算（hash_of 走 scan 同口径：七组外 = None）
+================================================================================================
+C 的 changed_files = 12 条；sha256_after 键 = 7 个
+touched = ['config/bodies/*/body.yaml (14 份，各增 modules 块)', 'evidence/stage2/GATE-STATUS.md', 'meta/assemble.py', 'meta/canvas.py', 'meta/meta_body.py', 'seal/formation.py', 'terminal/static/index.html', 'terminal/static/terminal.js', 'tests/test_compile_elimination.py', 'tests/test_gate_switch_viz.py', 'tests/test_module_switch.py', 'tests/test_stage2_delay_feedback.py (meta_keys 增 modules)']
+check_decision_covers 问题数 = 6
+  1. config/bodies/*/body.yaml (14 份，各增 modules 块): 审批单未声明有效目标哈希（须为 64 位十六进制）
+  2. evidence/stage2/GATE-STATUS.md: 审批单未声明有效目标哈希（须为 64 位十六进制）
+  3. tests/test_compile_elimination.py: 审批单未声明有效目标哈希（须为 64 位十六进制）
+  4. tests/test_gate_switch_viz.py: 内容哈希与审批单不符（批准后又被改动）
+  5. tests/test_module_switch.py: 审批单未声明有效目标哈希（须为 64 位十六进制）
+  6. tests/test_stage2_delay_feedback.py (meta_keys 增 modules): 审批单未声明有效目标哈希（须为 64 位十六进制）
+
+================================================================================================
+【七】seal 单审批单参数面（L395/L412-422, main L436-445）
+================================================================================================
+L395: def seal(decision_id: str | None) -> int:
+L412:     if decision_id:
+L413:         decision = approved_decision(decision_id)  # 状态 + 2 人 + 互异 + 非作者；失败即 SystemExit
+L414:         assert decision is not None
+L415:         # 范围 + 内容哈希：与钩子共用同一条规则（check_decision_covers）。
+L416:         # 此前 seal 里一份、钩子里另一份且漏了内容哈希 —— 单测全绿、端到端放行。
+L417:         current = scan()
+L418: 
+L419:         def hash_of(rel: str) -> str | None:
+L420:             return next((current[g].get(rel) for g in current if rel in current[g]), None)
+L421: 
+L422:         problems = check_decision_covers(decision, touched, hash_of)
+L423:         if problems:
+L436: def main(argv: list[str]) -> int:
+L437:     if argv and argv[0] == "seal":
+L438:         decision_id = None
+L439:         if "--decision" in argv:
+L440:             i = argv.index("--decision")
+L441:             if i + 1 >= len(argv):
+L442:                 print("--decision 需要审批单 ID")
+L443:                 return 1
+L444:             decision_id = argv[i + 1]
+L445:         return seal(decision_id)
+L446:     if argv and argv[0] == "status":
+verify_staged V2_SEAL_APPROVAL 单值：
+    G1  暂存区含结界文件（SEALED 七组）的改动，且未提供 V2_SEAL_APPROVAL → 拒绝
+    G2  提供的 V2_SEAL_APPROVAL 必须对应一张 status=approved 的审批单 → 否则拒绝
+    V2_SEAL_APPROVAL=<id> python v2/tools/verify_staged.py
+    + "\n如已获批，请设置环境变量 V2_SEAL_APPROVAL=<审批单ID> 后重试。"
+    if item.get("id") == approval:
+    approval = os.environ.get("V2_SEAL_APPROVAL") or None
+    note = check_seal_approval(touched, approval)

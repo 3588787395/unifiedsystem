@@ -1,0 +1,39 @@
+=== reviewer measurement log ===
+cwd: /home/user/Doubao/chats/38461119290187010/unifiedsystem
+timestamp: 2026-12-19T00:16:49+08:00
+command: python3 v2/evidence/audit/reviewer-20261219-r3/probe_live_reviewer.py
+--- raw output begin ---
+{
+  "hud1": "图元 501 · 相机 (14, 8) ×0.96 · 帧 2e5e62e3d01b",
+  "hud2": "图元 501 · 相机 (14, 8) ×0.96 · 帧 7fbb15d2ff36",
+  "hud_changed": true,
+  "overlay": "flex",
+  "counts": {
+    "node": 14,
+    "edge": 20,
+    "rule": 16,
+    "form": 32,
+    "ext": 3
+  },
+  "r9_dim": 10,
+  "r9_lit": 4,
+  "r9_has_4_targets": true,
+  "node_breakpoint": true,
+  "edge_r9_loop": true,
+  "dash_ports": 8,
+  "zoom_changed": true,
+  "t0": "translate(12.00 118.57) scale(0.7356)",
+  "t1": "translate(-118.20 31.04) scale(0.8827)",
+  "ext_consumers": [
+    "delay_feedback",
+    "delta.gen",
+    "signal_pool",
+    "src.signal",
+    "tick_source"
+  ],
+  "ext_dim": 9,
+  "closed": "none",
+  "errors": []
+}
+--- raw output end ---
+exit_code: 0

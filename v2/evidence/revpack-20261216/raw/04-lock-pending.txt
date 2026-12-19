@@ -1,0 +1,11 @@
+# label     : seal lock pending list
+# command   : D:\Python\python.exe tools/lock.py pending
+# cwd       : F:\Downloads\allsystem\unifiedsystem\v2
+# env       : PYTHONPATH=F:\Downloads\allsystem\unifiedsystem\v2
+# start     : 2026-12-16T22:17:40+08:00
+# end       : 2026-12-16T22:17:41+08:00
+# exit_code : 0
+# ---- stdout ----
+  - A-form-bit-order [pending] core/protocol.py 形态号位序修复（冻结层改动，待 ≥2 人审批）
+  - B-ui-forced-visualization [pending] UI 强制可视化 + 六条运行时异常可视化（meta/ 2 + terminal/ 3 + engine/timer.py 1）
+  - C-module-switch-compile-elimination-syncviz [pending] 模块开关 M1–M11 编译期消除 + 纯组织容器 S12 编译期消除 + 闸门/开关同步可视化（冻结组改动，待 ≥2 人审批）

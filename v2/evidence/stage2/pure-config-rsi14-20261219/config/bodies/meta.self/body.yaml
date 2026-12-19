@@ -1,0 +1,68 @@
+# 参数组 · 元统一体自身（L1）。画布 = 它的 ui；渲染 = 它的 fn 第 2 步。
+id: meta.self
+role: 生成角色
+version: 1.0.0
+category: generator
+fn: meta.generator
+effects: [StateUpdate, EventProduce]
+# ---- 模块开关（M1–M11，v4.0 §2.1/§3.1）：11 键默认全开，关即编译期消除 ----
+modules:
+  subscribe: true
+  produce: true
+  timer: true
+  snapshot: true
+  observe: true
+  view: true
+  ui: true
+  persist: true
+  control: true
+params: {}
+
+state:
+  schema: meta.state
+  version: 1.0.0
+  fields: [配置库, 索引, 变更历史, 渲染状态, 管线状态, 证据, 运行]
+
+subscribe:
+  - stream: meta.config.changes
+    filter: null
+    backpressure: block
+  - stream: engine.runtime
+    filter: null
+    backpressure: drop
+
+produce:
+  - stream: meta.render.frames
+    payload: snapshot
+  - stream: meta.bodies.generated
+    payload: snapshot
+  - stream: meta.problems
+    payload: command
+
+timer:
+  - kind: autovalidate
+    interval: 2
+    end_time: inf
+  - kind: autosave
+    interval: 30
+    end_time: inf
+
+children: []
+
+pos: { x: 160, y: 200, slot: 0 }
+
+ui:
+  title: true
+  role: true
+  fn: true
+  state: { field: state }
+  in_port: { field: subscribe }
+  out_port: { field: produce }
+  timer: { field: timer }
+  children: { field: children }
+  画布:
+    size: infinite
+    coordinate: world
+    layers: [背景, 连线, 卡片, 浮层]
+    primitives: [矩形, 圆角矩形, 圆, 线段, 贝塞尔曲线, 文字, 进度条, 颜色]
+  连线: { shape: 贝塞尔曲线, particles: true }

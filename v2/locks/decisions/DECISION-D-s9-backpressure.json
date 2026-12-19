@@ -1,0 +1,47 @@
+{
+  "id": "D-s9-backpressure",
+  "title": "S9 背压信号透传实现（运行时流替换：runtime/backpressure.py 子类；冻结 engine/ 零改动）",
+  "author": "lead",
+  "status": "pending",
+  "created": "2026-12-18",
+  "changed_files": [
+    "v2/runtime/backpressure.py",
+    "v2/runtime/spawn.py",
+    "v2/tests/test_backpressure_s9.py",
+    "v2/tests/test_dashboard_view.py"
+  ],
+  "sha256_before": {
+    "v2/runtime/backpressure.py": null,
+    "v2/runtime/spawn.py": "（基线见 git HEAD）",
+    "v2/tests/test_backpressure_s9.py": null,
+    "v2/tests/test_dashboard_view.py": "（基线见 git HEAD）"
+  },
+  "sha256_after": {
+    "v2/runtime/backpressure.py": "2c533169e2a1fff6268d15df98f2d8f284cf9eb6c15d2766fe7712f0686df1ef",
+    "v2/runtime/spawn.py": "1da6917725a6ed279d51b13f60991bf8d567b87c43903e3bfb85a4afc0ed8127",
+    "v2/tests/test_backpressure_s9.py": "cac1f6d05649ffb8333e0263dd44795c953f9894bfeebfc354337fb6c9bbd2c2",
+    "v2/tests/test_dashboard_view.py": "2700689432f57dd7ebbe59ab5e9b9ac60e4889d35a9283ba86f38f7599f1393f"
+  },
+  "decisions": {
+    "A-1": "pending_block 不计入 I14 的 cap_s（Q_s=buffer）；在途上界 = capacity + pendingCapacity = 2·cap",
+    "A-2": "策略权威在流契约层（E7 L139）；订阅项 backpressure 只能复述，冲突 ValueError",
+    "A-3": "block 下 pending 满则拒绝投递并记 dropped/overflow（有界优先于不丢件）",
+    "A-4": "不修改冻结 engine/：用 runtime/backpressure.py 子类替换流实现/Bus/Engine 的投递与快照（E5 扩展点）；engine 行数保持基线（loc 仍 OK）",
+    "A-5": "重写 test_dashboard_view::test_subscribe_backpressure_is_not_wired_into_engine（旧事实已被 S9 改变）"
+  },
+  "evidence": {
+    "tests": "pytest v2/tests → 474 passed；S9 13 passed",
+    "engine_zero_change": "git diff HEAD -- v2/engine 为空；lock.py status 不再含 engine 文件"
+  },
+  "document_basis": [
+    "ST2 S9（dccfef L174）",
+    "v22.0 E7（379502 L138-139）",
+    "v11.0 549a15 L208 背压传导流实现负责、引擎只传信号"
+  ],
+  "rollback": {
+    "method": "git checkout -- v2/engine/bus.py v2/engine/engine.py v2/runtime/spawn.py 并删除 v2/tests/test_backpressure_s9.py，恢复 test_dashboard_view 旧断言",
+    "consequence": "回到 S9 0/0 状态"
+  },
+  "approvers": [],
+  "approval_note": "≥2 名非作者人类审批人；lead 不自批，approvers 留空。"
+}

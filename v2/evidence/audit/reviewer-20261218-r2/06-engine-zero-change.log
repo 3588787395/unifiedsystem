@@ -1,0 +1,31 @@
+=== reviewer measurement log ===
+cwd: /home/user/Doubao/chats/38461119290187010/unifiedsystem
+timestamp: 2026-12-18T22:58:42+08:00
+command: python3 -c 
+import json,hashlib,pathlib,subprocess
+reg=json.load(open('v2/locks/seal.lock.json'))
+mism=[]
+for grp,entries in reg.items():
+    for f,h in entries.items():
+        p=pathlib.Path('v2')/f
+        if not p.exists(): mism.append((f,'missing')); continue
+        d=hashlib.sha256(p.read_bytes()).hexdigest()
+        if d!=h: mism.append((f,h[:12],d[:12]))
+print('total locked entries:',sum(len(v) for v in reg.values()))
+print('registry-vs-disk mismatches:',mism)
+print('engine timer.py disk:',hashlib.sha256(open('v2/engine/timer.py','rb').read()).hexdigest()[:12])
+print('engine timer.py locked:',reg['engine']['engine/timer.py'][:12])
+r=subprocess.run(['git','diff','--stat','HEAD','--','v2/engine'],capture_output=True,text=True)
+print('git diff HEAD -- v2/engine stdout:',repr(r.stdout))
+r2=subprocess.run(['git','status','--short','--','v2/engine'],capture_output=True,text=True)
+print('git status --short -- v2/engine stdout:',repr(r2.stdout))
+
+--- raw output begin ---
+total locked entries: 23
+registry-vs-disk mismatches: [('meta/assemble.py', '5a04f3ce5c72', '6810843a9952'), ('meta/canvas.py', '9b7eca2007dc', 'e5cb2da08906'), ('meta/meta_body.py', 'e65da6e83c13', '54472ebe83ab'), ('seal/formation.py', '19ecfc8b0f25', '069722481b6f'), ('terminal/server.py', '5fb7d8a738e8', '938b72bb17ee'), ('terminal/static/index.html', '7fa3344e6b39', '9fac866abc49'), ('terminal/static/terminal.js', '53942abffe61', '111d7f9b1eb5')]
+engine timer.py disk: 8fdc706aec1a
+engine timer.py locked: 8fdc706aec1a
+git diff HEAD -- v2/engine stdout: ''
+git status --short -- v2/engine stdout: ''
+--- raw output end ---
+exit_code: 0

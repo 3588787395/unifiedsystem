@@ -1,0 +1,7 @@
+# 流契约 · 行情 bar（源产出）
+name: market.bars
+schema: Bar
+payloadSemantics: snapshot
+partitionKey: symbol
+backpressure: block
+capacity: 4096

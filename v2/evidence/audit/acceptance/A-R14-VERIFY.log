@@ -1,0 +1,102 @@
+acceptance: A-R14-VERIFY
+repo HEAD : 84d8786
+待提交改动 : 35 项
+    M  v2/artifacts/calc.ma20.generated.txt
+    M  v2/artifacts/meta.self.generated.txt
+    M  v2/artifacts/sink.factor.generated.txt
+    M  v2/artifacts/src.bars.generated.txt
+    M  v2/artifacts/term.display.generated.txt
+    M  v2/cli.py
+    M  v2/config/bodies/term.display/body.yaml
+    M  v2/engine/timer.py
+    A  v2/evidence/audit/VERDICT-13-u6-u7.md
+    M  v2/evidence/audit/acceptance/A-20261214-UI.log
+    M  v2/evidence/audit/acceptance/run_acceptance.py
+    A  v2/evidence/audit/adversarial_u10.py
+    A  v2/evidence/audit/gate_u10.py
+    A  v2/evidence/audit/shot_anomaly.py
+    A  v2/evidence/audit/u10_probe.py
+    A  v2/evidence/audit/u9_e2e.py
+    M  v2/evidence/stage0/canvas.png
+    A  v2/evidence/stage1/canvas-anomaly-detail.png
+    A  v2/evidence/stage1/canvas-anomaly.png
+    M  v2/locks/PENDING-APPROVALS.json
+    M  v2/locks/decisions/DECISION-B-ui-forced-visualization.json
+    M  v2/meta/canvas.py
+    M  v2/meta/meta_body.py
+    M  v2/pipeline.py
+    M  v2/runtime/spawn.py
+    M  v2/terminal/server.py
+    M  v2/terminal/static/index.html
+    M  v2/terminal/static/terminal.js
+    A  v2/tests/test_anomaly_rules.py
+    M  v2/tools/verify_staged.py
+    ?? v2/evidence/audit/stage1-commit-gate.json
+    ?? v2/evidence/audit/tmp_r14_live.py
+    ?? v2/evidence/audit/tmp_r14_prims.py
+    ?? v2/evidence/audit/tmp_r14_rules.py
+    ?? v2/evidence/audit/tmp_r14_state.py
+[PASS] R8-a  sha256_after={} → 拒绝 · 钩子识别到暂存的结界文件
+        | {"core": ["v2/core/protocol.py"]}
+[PASS] [暂存区] R8-a  sha256_after={} → 拒绝
+        | [v2 钩子] 拒绝提交：审批单 'T' 不满足： / core/protocol.py: 审批单未声明有效目标哈希（须为 64 位十六进制）
+[PASS] R8-b  中文占位 → 拒绝 · 钩子识别到暂存的结界文件
+        | {"core": ["v2/core/protocol.py"]}
+[PASS] [暂存区] R8-b  中文占位 → 拒绝
+        | [v2 钩子] 拒绝提交：审批单 'T' 不满足： / core/protocol.py: 审批单未声明有效目标哈希（须为 64 位十六进制）
+[PASS] R8-c  声明的是别的内容 → 拒绝 · 钩子识别到暂存的结界文件
+        | {"core": ["v2/core/protocol.py"]}
+[PASS] [暂存区] R8-c  声明的是别的内容 → 拒绝
+        | [v2 钩子] 拒绝提交：审批单 'T' 不满足： / core/protocol.py: 内容哈希与审批单不符（批准后又被改动）
+[PASS] R8-d  合规单 → 放行 · 钩子识别到暂存的结界文件
+        | {"core": ["v2/core/protocol.py"]}
+[PASS] [暂存区] R8-d  合规单 → 放行
+        | [v2 钩子] 通过 （依据审批单 T）；生成物核对 5 个
+        [场景] 基线 = BASELINE.json（23 条）
+[PASS] [本地脏工作区] R20  零审批 + 手写锁 → lock.py EXIT=1
+        |   - engine/envelope.py: 锁的变化未经批准（外部基线 BASELINE.json）
+[PASS] [本地脏工作区] R20  消息点名 engine/envelope.py 未经批准
+        [场景] 基线 = BASELINE.json（23 条）
+[PASS] [CI 已提交检出] R21-a  攻击 δ 已提交（伪造锁+零单）→ verify 拦截
+        |   - engine/envelope.py: 锁的变化未经批准（外部基线 BASELINE.json）
+[PASS] [CI 已提交检出] R21-a  攻击 δ 已提交（伪造锁+零单）→ verify 拦截 · 消息点名 engine/envelope.py 未经批准
+[PASS] [CI 已提交检出] R21-b  合规改动已提交 → verify 放行 · seal EXIT=0（合规单已批准）
+        | 已上锁: D:\temp\v2-acc-guvmdf7n\v2\locks\seal.lock.json（依据审批单 T）
+        [场景] 基线 = BASELINE.json（23 条）
+[PASS] [CI 已提交检出] R21-b  合规改动已提交 → verify 放行
+        | 结界校验通过：7 组结界文件与锁文件一致，且无待审批项
+[PASS] [本地脏工作区] R17  两次合法改动后 verify EXIT=0（旧单不报红）
+        | 0 []
+[PASS] [本地脏工作区] R17  对照：移走批准 v2 的单后 → EXIT=1
+        | 1 ["core/protocol.py: 当前内容未被任何一张已批准的审批单批准（批准后又被改动）"]
+[PASS] [本地脏工作区] R17  changed_files=[] 的 approved 单 → verify EXIT=1
+        | 1 ["审批单 E 无效: ['changed_files 为空：一张什么都没批准的「已批准」单无效']"]
+[PASS] R19  前置：探针文件已在锁中
+        | sha256=afe95856f764
+[PASS] [本地脏工作区] R19  删除已入锁的结界文件 → lock.py EXIT=1 且报「删除」
+        |   - terminal/terminal/static/临时探针.txt (删除)
+[PASS] [UI] 六件事六格由元统一体派生
+        | n0=6 n2=6
+[PASS] [UI] 全过 → 六格全绿
+        | ['#2ecc71', '#2ecc71', '#2ecc71', '#2ecc71', '#2ecc71', '#2e
+[PASS] [UI] 仅 C3 未过 → 恰第 3 格红
+        | ['#2ecc71', '#2ecc71', '#e74c3c', '#2ecc71', '#2ecc71', '#2e
+[PASS] [UI] 无证据 → 六格全灰
+        | ['#4a5568', '#4a5568', '#4a5568', '#4a5568', '#4a5568', '#4a
+[PASS] [UI] 进度=绿色数/总数由元统一体算出
+        | 进度  1 / 5 绿卡   （绿=六件事全过，红=未过或无数据）
+[PASS] [异常] 判据1 未满 3s 不报
+[PASS] [异常] 判据1 满 3s 报「有输入无输出」
+[PASS] [异常] 判据1 严重度=错误
+        | 错误
+[PASS] [异常] 判据2 报「定时空转」且严重度=警告
+        | 警告
+[PASS] [异常] 判据3 报断流并给出断流清单
+        | calc.ma20->['factor.ma20'] ['factor.ma20']
+[PASS] [异常] 判据4 报「state 未初始化」
+[PASS] [异常] 判据5 读真实 C3 证据报「测试失败」
+[PASS] [异常] 判据6 未超期 3s 不报、超期后报
+[PASS] [异常] 判据结果带 v18.0 §6.2 面板字段
+        | ['hint', 'in', 'message', 'now', 'out', 'rules', 'severity', 'since', 'streams']
+
+验收: 33/33

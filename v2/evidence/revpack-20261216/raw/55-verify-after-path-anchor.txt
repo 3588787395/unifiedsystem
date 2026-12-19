@@ -1,0 +1,36 @@
+# command   : D:\Python\python.exe -X utf8 v2/evidence/revpack-20261216/probes/p24_verify_after_fix.py
+# cwd       : F:\Downloads\allsystem\unifiedsystem
+# start     : 2026-12-18T13:39:17+08:00
+# end       : 2026-12-18T13:39:38+08:00
+# exit_code : 0
+# ---- stdout ----
+=== 1. cli check ===
+  exit=0
+  ok=True  rules=0  forms=16
+  [PASS] cli check ok=True
+  [PASS] 无规则违规
+  [PASS] cli check exit 0 — exit=0
+=== 2. cli verify ===
+  exit=0  raw={"ok": true, "mismatches": []}
+  [PASS] cli verify ok=True 且 mismatches=[]
+  [PASS] cli verify exit 0 — exit=0
+=== 3. lock.py status（应与修复前一致：15 MATCH / 8 MISMATCH）===
+  exit=1
+  MISMATCH 文件数=8
+    · engine/engine/timer.py
+    · meta/meta/assemble.py
+    · meta/meta/canvas.py
+    · meta/meta/meta_body.py
+    · formation/seal/formation.py
+    · terminal/terminal/server.py
+    · terminal/terminal/static/index.html
+    · terminal/terminal/static/terminal.js
+  [PASS] 8 个红色文件与修复前完全相同 — 8 个
+  [PASS] operators.py 不在红色清单
+  [PASS] lock status exit 1（状态未被人为改动） — exit=1
+=== 4. operators.py 是否在封存集 ===
+  封存文件总数=23
+  含 operators 的封存项=(无)
+  [PASS] operators.py 不在封存集（改动不新增 MISMATCH）
+
+结论：回归通过（check/verify 绿、锁状态零变化）

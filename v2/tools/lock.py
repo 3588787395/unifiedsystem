@@ -190,9 +190,43 @@ def _is_sha256(value: Any) -> bool:
     return isinstance(value, str) and len(value) == 64 and all(c in "0123456789abcdef" for c in value)
 
 
+def _normalise_path(raw: Any) -> str:
+    """规范化审批单里的路径：去注释、统一 /、去掉 v2/ 前缀。"""
+    text = str(raw).strip().replace("\\", "/")
+    # 允许「路径 (中文说明)」写法：只取路径部分（含空格的路径用引号书写时不会以空格+括号结尾）
+    for marker in (" (", "（"):
+        if marker in text:
+            text = text.split(marker, 1)[0].strip()
+    while text.startswith("./"):
+        text = text[2:]
+    if text.startswith("v2/"):
+        text = text[len("v2/"):]
+    return text
+
+
 def decision_files(decision: dict[str, Any]) -> set[str]:
-    """审批单授权改动的文件集合（路径基准：相对 v2/，与 scan() 一致）。"""
-    return {str(p).removeprefix("v2/") for p in (decision.get("changed_files") or [])}
+    """审批单授权改动的文件集合（路径基准：相对 v2/，与 scan() 一致）。
+
+    规范化三类历史写法：
+      - 带说明的条目：`"v2/tests/x.py (说明)"` / 全角括号
+      - glob：`"v2/config/bodies/*/body.yaml"` → 展开为 ROOT 下真实存在的相对路径
+      - Windows 反斜杠与小括号路径前缀
+    无法展开的 glob 保留原串（verify 会如实报「不在磁盘上」而不是静默放行）。
+    """
+    out: set[str] = set()
+    for raw in decision.get("changed_files") or []:
+        rel = _normalise_path(raw)
+        if not rel:
+            continue
+        if any(ch in rel for ch in "*?["):
+            matches = [p for p in ROOT.glob(rel) if p.is_file()]
+            if matches:
+                out.update(p.relative_to(ROOT).as_posix() for p in matches)
+            else:
+                out.add(rel)
+        else:
+            out.add(rel)
+    return out
 
 
 def _declares_deletion(decision: dict[str, Any], rel: str) -> bool:
@@ -270,8 +304,28 @@ def verify() -> tuple[int, list[str]]:
     #   ∃ approved 单 d：declared_hash(d, f) 是合法 sha256 且 == disk_hash(f)
     current = scan()
 
+    def _sealed_rel(rel: str) -> bool:
+        for entry in SEALED.values():
+            base = entry.rstrip("/")
+            if (ROOT / entry).is_dir() or entry.endswith("/"):
+                if rel == base or rel.startswith(base + "/"):
+                    return True
+            elif rel == base:
+                return True
+        return False
+
     def disk_hash(rel: str) -> str | None:
-        return next((current[g].get(rel) for g in current if rel in current[g]), None)
+        """文件当前哈希：七组内取 scan()（缺省=被删除）；七组外（B/C 单的 cli.py、
+        body.yaml、测试等）直接读磁盘字节，而不是当作「被删除」。"""
+        found = next((current[g].get(rel) for g in current if rel in current[g]), None)
+        if found is not None:
+            return found
+        if _sealed_rel(rel):
+            return None
+        path = ROOT / rel
+        if path.is_file():
+            return hashlib.sha256(path.read_bytes()).hexdigest()
+        return None
 
     approved: list[dict[str, Any]] = []
     for decision in _decisions():
@@ -392,7 +446,31 @@ def check_lock_delta(approved: list[dict[str, Any]]) -> list[str]:
 
 
 # ---------------------------------------------------------------- seal
-def seal(decision_id: str | None) -> int:
+def _covers_multi(decisions: list[dict[str, Any]], touched: set[str], hash_of: Callable[[str], str | None]) -> list[str]:
+    """多张审批单并集覆盖：每张单负责自己授权的那部分文件。
+
+    要求：每个被改文件至少被一张单授权且其声明哈希 == 即将固化哈希；
+    任何被改文件若不被任何单授权 / 无有效哈希 → 问题列表非空。
+    """
+    problems: list[str] = []
+    for rel in sorted(touched):
+        covering = [d for d in decisions if rel in decision_files(d)]
+        if not covering:
+            problems.append(f"审批单未授权以下文件: {rel}")
+            continue
+        declared_ok = any(_is_sha256(_declared_hash(d, rel)) and _declared_hash(d, rel) == hash_of(rel) for d in covering)
+        if not declared_ok:
+            if any(_is_sha256(_declared_hash(d, rel)) for d in covering):
+                problems.append(f"{rel}: 内容哈希与审批单不符（批准后又被改动）")
+            else:
+                problems.append(f"{rel}: 审批单未声明有效目标哈希（须为 64 位十六进制）")
+    return problems
+
+
+def seal(decision_id: str | None, decision_ids: list[str] | None = None) -> int:
+    ids = list(decision_ids or [])
+    if decision_id and decision_id not in ids:
+        ids.insert(0, decision_id)
     changed = diff_against_lock()
     changed.pop("__nolock__", None)
     # 只看 FROZEN 内的组 —— FROZEN 是“哪些组需要审批”的唯一事实源，不在这里另写条件
@@ -400,49 +478,52 @@ def seal(decision_id: str | None) -> int:
     touched = {rel.split(" (")[0] for files in guarded.values() for rel in files}
     current: dict[str, dict[str, str]] = {}
 
-    if touched and not decision_id:
+    if touched and not ids:
         # R1：FROZEN 覆盖全部七组
         print("拒绝上锁：结界文件发生改动，必须附审批单")
         for group, files in guarded.items():
             for rel in files:
                 print(f"  - {group}/{rel}")
-        print("用法: python v2/tools/lock.py seal --decision <审批单ID>")
+        print("用法: python v2/tools/lock.py seal --decision <审批单ID> [--decision <审批单ID2> ...]")
         return 1
 
-    if decision_id:
-        decision = approved_decision(decision_id)  # 状态 + 2 人 + 互异 + 非作者；失败即 SystemExit
-        assert decision is not None
-        # 范围 + 内容哈希：与钩子共用同一条规则（check_decision_covers）。
-        # 此前 seal 里一份、钩子里另一份且漏了内容哈希 —— 单测全绿、端到端放行。
+    if ids:
+        decisions = [approved_decision(i) for i in ids]  # 状态 + 2 人 + 互异 + 非作者；失败即 SystemExit
         current = scan()
 
         def hash_of(rel: str) -> str | None:
             return next((current[g].get(rel) for g in current if rel in current[g]), None)
 
-        problems = check_decision_covers(decision, touched, hash_of)
+        # 单张单：沿用原规则（同一张单必须覆盖全部 touched）；多张单：并集覆盖。
+        problems = _covers_multi(decisions, touched, hash_of) if len(decisions) > 1 else check_decision_covers(decisions[0], touched, hash_of)
         if problems:
-            print(f"拒绝上锁：审批单 {decision_id} 不满足：")
+            label = ", ".join(ids)
+            print(f"拒绝上锁：审批单 {label} 不满足：")
             for item in problems:
                 print(f"  - {item}")
             return 1
     current = current or scan()  # 无改动且无审批单：按现状刷新锁
     LOCK.parent.mkdir(parents=True, exist_ok=True)
     LOCK.write_text(json.dumps(current, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"已上锁: {LOCK}" + (f"（依据审批单 {decision_id}）" if decision_id else ""))
+    print(f"已上锁: {LOCK}" + (f"（依据审批单 {', '.join(ids)}）" if ids else ""))
     return 0
 
 
 # ---------------------------------------------------------------- CLI
 def main(argv: list[str]) -> int:
     if argv and argv[0] == "seal":
-        decision_id = None
-        if "--decision" in argv:
-            i = argv.index("--decision")
-            if i + 1 >= len(argv):
-                print("--decision 需要审批单 ID")
-                return 1
-            decision_id = argv[i + 1]
-        return seal(decision_id)
+        ids: list[str] = []
+        i = 1
+        while i < len(argv):
+            if argv[i] == "--decision":
+                if i + 1 >= len(argv):
+                    print("--decision 需要审批单 ID")
+                    return 1
+                ids.append(argv[i + 1])
+                i += 2
+            else:
+                i += 1
+        return seal(ids[0] if ids else None, ids)
     if argv and argv[0] == "status":
         code, problems = verify()
         for item in problems:

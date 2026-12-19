@@ -1,5 +1,9 @@
 # 审核提交 #2 · 形态号位序修复是否合规
 
+> **时效声明（2026-12-18 reviewer 标注）**：本件是 2026-12-13 的**历史提交件**，其争点**已有裁决** —— 见 `VERDICT-02-form-bits-and-seal.md`（L123 / L252 / L391 / L396）、`VERDICT-03-governance-authorization.md`（L254）、`VERDICT-04-remediation-review.md`（L75）。
+> 文中「必须请审核裁决」「等审核裁决后再封」「需审批后合规」是**旧口径**；按 `v2/spec.md` L3–5，裁决/验收是**完成后的结论事件**，不是开工前置；「封」= 造锁（`lock.py seal`）。
+> 冻结层改动的当前治理状态：`DECISION-A-form-bit-order` 仍 `pending`（`approvers: []`），属治理欠账。当前实测用锁校验 `lock.py status` = **exit 1 / 8 MISMATCH**。**本件原文不改**（历史提交材料）。
+
 提交方：实现者（lead）
 提交时间：2026-12-13
 提交事由：阶段 2 开工时发现 `core/protocol.py` 的形态号位序与文档不符，已修改。

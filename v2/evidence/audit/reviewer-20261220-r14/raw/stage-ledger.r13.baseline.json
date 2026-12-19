@@ -1,0 +1,116 @@
+{
+  "stages": [
+    {
+      "stage": "STAGE-0",
+      "gates": [
+        "文档/约束/锁落地",
+        "三结界可拦",
+        "上锁须 diff+理由+影响面书面批准"
+      ],
+      "four_reports": {
+        "six_things": "结界规则 R1–R16 随 555 passed；违规全拦",
+        "canvas_screenshot": "VIZ-boundary-protocol.png",
+        "test_output": "555 passed",
+        "next_plan": "人类终审后按规范重封上锁"
+      },
+      "status": "部分",
+      "evidence": [
+        "lock status exit 1 / 12 MISMATCH（raw/lock-status.log）",
+        "seal.lock.json sha 6c42de22…ac22890 未变"
+      ],
+      "gaps": [
+        "上锁治理未闭环：三单 pending、approvers=[]；需人类书面批准后 seal（AI 不代签）"
+      ]
+    },
+    {
+      "stage": "STAGE-1",
+      "gates": [
+        "等价 3 体",
+        "六件事证据",
+        "删除检验"
+      ],
+      "four_reports": {
+        "six_things": "14 体六件事归档",
+        "canvas_screenshot": "H-WB-walkthrough.png",
+        "test_output": "555 passed",
+        "next_plan": "进入阶段2"
+      },
+      "status": "已验证",
+      "evidence": [
+        "source→calc→sink 纵向打通；engine git status/diff 为空"
+      ],
+      "gaps": []
+    },
+    {
+      "stage": "STAGE-2",
+      "gates": [
+        "15 语义/10 场景",
+        "6 体由元生成",
+        "删除检验",
+        "纯配置门禁 G1–G6",
+        "引擎/元 diff=0"
+      ],
+      "four_reports": {
+        "six_things": "14/14 绿卡",
+        "canvas_screenshot": "VIZ-boundary-blocked.png",
+        "test_output": "555 passed；探针 pure_config_ready=true",
+        "next_plan": "进入阶段3"
+      },
+      "status": "已验证",
+      "evidence": [
+        "R8 探针 exit 0 blockers=[]；12/12 业务体运行期由生成模块加载；verify 0 不一致；常驻边界收口"
+      ],
+      "gaps": [
+        "P2-g 已在 R13 关闭：运行期加载校验固化入探针（runtime_load_check，全部 body fnRef 经 ResourceLoader.lookup 判 callable）并纳入阶段4 summary（runtime_load_all_ok=true）"
+      ]
+    },
+    {
+      "stage": "STAGE-3",
+      "gates": [
+        "100 算子/容器/池/流契约",
+        "linter≥30",
+        "策略 4 类",
+        "CI R1–R7",
+        "全量回归"
+      ],
+      "four_reports": {
+        "six_things": "100/100 模板活部署六件事（raw/stage3-live.log）",
+        "canvas_screenshot": "H-WB-walkthrough.png",
+        "test_output": "555 passed；stage34 100 模板/12 kinds/100 distinct",
+        "next_plan": "补 e2e 下游事件观测与收编对照"
+      },
+      "status": "已验证",
+      "evidence": [
+        "114 活体 / snapshot_bodies=115 / all_done=true；linter R01–R30；CI R1–R7 全 true"
+      ],
+      "gaps": [
+        "P2-b 已在 R13 关闭：12 拍定时观测窗口；delay_feedback 补 engine.to_bus TimerEvent 订阅；six_3 落盘 generated-tests/<id>_test.py 后从磁盘 import 执行；复跑 85 event / 15 sink / 100 live_effect / zero_unexpected=[] / 100 六件事 all_done=true",
+        "保留：P2-f 四入口同 payload 串行计算，跨入口独立重生成比对强度有限"
+      ]
+    },
+    {
+      "stage": "STAGE-4",
+      "gates": [
+        "B1–B4 自举",
+        "四入口同哈希",
+        "管线门禁阻断",
+        "回滚演练",
+        "引擎不参与自举"
+      ],
+      "four_reports": {
+        "six_things": "20 子进程跨进程哈希一致；真回滚树一致",
+        "canvas_screenshot": "无自举环画布截图（后端证据）",
+        "test_output": "555 passed",
+        "next_plan": "纳入 CI 步骤；消除 T2-8 独立性保留"
+      },
+      "status": "已验证",
+      "evidence": [
+        "B1–B4 true；engine_participates=false；rollback_tree_identical=true；48+43 文件恢复、野文件移除"
+      ],
+      "gaps": [
+        "P2-a 已在 R13 关闭：stage4_independent.py 接入 v2-seal.yml 步骤（stage3 之后），stage4 门禁进入 v2 同一条 CI 链",
+        "保留：P2-e T2-8 独立性保留（同作者生成器/比对器，14/14 仅证明一致性与分辨力，不证明独立实现或字节语义正确）"
+      ]
+    }
+  ]
+}

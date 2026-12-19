@@ -1,0 +1,7 @@
+# 流契约 · 池展开态（折叠↔展开等价的观测端，S10）
+name: pool.signals.drain
+schema: PoolEvent
+payloadSemantics: snapshot
+partitionKey: poolId
+backpressure: block
+capacity: 2048

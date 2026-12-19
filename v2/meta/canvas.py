@@ -2,12 +2,14 @@
 
 画布是元统一体的 ui 字段（v24.0 §1），不是独立组件。
 渲染帧是数据不是代码：add / update / remove / move（v24.0 §2.3）。
+几何布局/端口栏/正交走线在 v2/ui/canvas_design.py（纯布局，不改规则真值）。
 """
 from __future__ import annotations
 
 from typing import Any
 
 from ..core.hash import digest
+from ..ui import canvas_design as design
 
 LAYERS: tuple[str, ...] = ("背景", "连线", "卡片", "浮层")
 PRIMITIVES: tuple[str, ...] = ("矩形", "圆角矩形", "圆", "线段", "贝塞尔曲线", "文字", "进度条", "颜色")
@@ -19,16 +21,25 @@ CANVAS: dict[str, Any] = {
     "primitives": list(PRIMITIVES),
 }
 
-CARD_W = 300.0
-CARD_H = 200.0
+CARD_W = design.CARD_W
+CARD_H = design.CARD_H
 CARD_GAP = 60.0
+
+SIX_LABELS: tuple[tuple[str, str], ...] = (
+    ("C1_产物存在", "C1产物"),
+    ("C2_哈希一致", "C2哈希"),
+    ("C3_测试通过", "C3测试"),
+    ("C4_端到端数据", "C4端到端"),
+    ("C5_快照恢复", "C5快照"),
+    ("C6_删除检验", "C6删除"),
+)
+
+MODULE_LABELS = tuple(zip("M1 M2 M3 M4 M5 M6 M7 M8 M9 M10 M11".split(), "subscribe produce timer children snapshot migration observe view ui persist control".split()))
 
 
 def layout(index: int) -> tuple[float, float]:
-    """自由拓扑的默认位：世界坐标，按列排布（不重叠，洪特规则）。"""
-    col = index % 4
-    row = index // 4
-    return float(160 + col * (CARD_W + CARD_GAP)), float(180 + row * (CARD_H + CARD_GAP))
+    """单卡默认位（兼容旧调用）；整图排布用 design.layout_positions。"""
+    return design.X0 + (index % 4) * design.COL_STEP, design.Y0 + (index // 4) * design.ROW_STEP
 
 
 def primitive(pid: str, layer: str, shape: str, x: float, y: float, **kw: Any) -> dict[str, Any]:
@@ -40,60 +51,47 @@ def primitive(pid: str, layer: str, shape: str, x: float, y: float, **kw: Any) -
 def bubble_primitives(bounds: dict[str, float]) -> list[dict[str, Any]]:
     """结界层次（v25.0）：最外 更画布 → 协议汽泡（最大）→ 色身（中）→ 生活环境（内）。"""
     x, y, w, h = bounds["x"], bounds["y"], bounds["w"], bounds["h"]
-    out = [
-        primitive("bubble.protocol", "背景", "圆角矩形", x, y, w=w, h=h, stroke="#5b8def", strokeWidth=3.0, label="协议汽泡（R1–R16）", color="#0b1a33"),
-        primitive("bubble.body", "背景", "圆角矩形", x + 26, y + 40, w=w - 52, h=h - 66, stroke="#4cc38a", strokeWidth=2.0, label="色身（ui 派生）", color="#0a1526"),
-        primitive("bubble.life", "背景", "圆角矩形", x + 52, y + 78, w=w - 104, h=h - 130, stroke="#e0b341", strokeWidth=1.5, label="生活环境（T1–T7）", color="#081120"),
+    return [
+        primitive("bubble.protocol", "背景", "圆角矩形", x, y, w=w, h=h, stroke="#5b8def", strokeWidth=2.4, label="协议汽泡（R1–R16）", color="#0b1a33"),
+        primitive("bubble.body", "背景", "圆角矩形", x + 22, y + 34, w=w - 44, h=h - 58, stroke="#4cc38a", strokeWidth=1.6, label="色身（ui 派生）", color="#0a1526"),
+        primitive("bubble.life", "背景", "圆角矩形", x + 44, y + 64, w=w - 88, h=h - 112, stroke="#e0b341", strokeWidth=1.2, label="生活环境（T1–T7）", color="#081120"),
     ]
+
+
+def gate_panel_primitives(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """闸门/开关覆盖面板（同步可视化）：逐体形态号、闸门过/不过、M1–M11 chip。"""
+    x, y, w, line = 340.0, 112.0, 620.0, 13.0
+    h = 22.0 + line * (len(rows) + 1)
+    out = [primitive("gate.box", "浮层", "圆角矩形", x, y, w=w, h=h, color="#0b1422f2", stroke="#3a4a66", strokeWidth=1.2, label="闸门 / 开关（同步）")]
+    for i, row in enumerate(rows):
+        chips = " ".join(f"{m}{'●' if row['modules'].get(word) else '○'}" for m, word in MODULE_LABELS)
+        out.append(primitive(f"gate.row.{row['id']}", "浮层", "文字", x + 10, y + 28 + i * line, text=f"{row['id']} {row['form']} 闸门{'过' if row['pass'] else '不过'}  {chips}", size=9.5, color="#c8d4e6"))
     return out
 
 
 def card_primitives(body: dict[str, Any], ui_state: dict[str, Any], pos: tuple[float, float], status: dict[str, Any]) -> list[dict[str, Any]]:
-    """一张卡片 = 一个统一体（v17.0 §3.1 固定布局）。"""
-    x, y = pos
-    bid = body["id"]
-    p = f"card.{bid}"
-    elements = ui_state.get("elements", {})
-    # 三态：绿=六件事全过；红=六件事有证据但未全过；灰=尚未验证（没有证据不能说完成，也不能说失败）
-    verified = bool(status.get("verified"))
-    green = bool(status.get("green"))
-    if green:
-        stroke, stroke_w = "#2ecc71", 2.0
-    elif verified:
-        stroke, stroke_w = "#e74c3c", 2.0
-    else:
-        stroke, stroke_w = "#6b7787", 1.5
-    out = [
-        primitive(f"{p}.frame", "卡片", "圆角矩形", x, y, w=CARD_W, h=CARD_H, color="#131a26", stroke=stroke, strokeWidth=stroke_w),
-        primitive(f"{p}.title", "卡片", "文字", x + 14, y + 14, text=bid, size=15, color="#f2f5fa", weight="bold"),
-        primitive(f"{p}.role", "卡片", "文字", x + 14, y + 38, text=str(body.get("role") or "—"), size=11, color="#9aa7bd"),
-        primitive(f"{p}.test", "卡片", "圆", x + CARD_W - 22, y + 20, r=6, color="#2ecc71" if status.get("test_ok") else "#e0b341"),
-        primitive(f"{p}.counts", "卡片", "文字", x + 14, y + 62, text=f"in {status.get('in', 0)}  out {status.get('out', 0)}", size=11, color="#8ea2c0"),
+    """一张卡片 = 一个统一体；布局与端口栏委托给 ui.canvas_design。"""
+    return design.card_primitives(body, ui_state, pos, status, SIX_LABELS)
+
+
+def broken_link_primitives(src: str, stream: str, a: tuple[float, float]) -> list[dict[str, Any]]:
+    """兼容旧调用：无下游断流画红虚线与断口。"""
+    x1, y1 = a[0] + CARD_W, a[1] + CARD_H / 2
+    return [
+        primitive(f"broken.{src}->{stream}", "连线", "线段", x1, y1, x2=x1 + 46, y2=y1, stroke="#e74c3c", strokeWidth=2.4, dash=[6, 4]),
+        primitive(f"broken.{src}->{stream}.text", "浮层", "文字", x1 + 4, y1 - 18, text=f"✖ 断流 {stream}", size=9, color="#e74c3c"),
     ]
-    for name in ("in_port", "out_port"):
-        element = elements.get(name, {})
-        px = x + 14 if name == "in_port" else x + CARD_W - 90
-        label = element.get("display", "—")
-        glyph = "○" if name == "in_port" else "●"
-        out.append(primitive(f"{p}.{name}", "卡片", "文字", px, y + 84, text=f"{glyph} {label}", size=11, color="#d6deeb" if element.get("present") else "#4a5568"))
-    state_element = elements.get("state", {}).get("display", "—")
-    out.append(primitive(f"{p}.state", "卡片", "圆角矩形", x + 14, y + 106, w=CARD_W - 28, h=44, color="#0d1420", stroke="#2b3648", strokeWidth=1.0))
-    out.append(primitive(f"{p}.state_text", "卡片", "文字", x + 22, y + 116, text=f"state: {state_element}", size=10, color="#7f8ea8" if elements.get("state", {}).get("present") else "#3b4657"))
-    timer_display = elements.get("timer", {}).get("display", "—")
-    footer = f"fn: {body.get('fn') or '—'}   timer: {timer_display}"
-    out.append(primitive(f"{p}.footer", "卡片", "文字", x + 14, y + 166, text=footer, size=10, color="#8ea2c0"))
-    if status.get("red"):
-        out.append(primitive(f"{p}.warn", "浮层", "文字", x + 14, y + CARD_H + 6, text=f"⚠ {status.get('red_reason', '未完成')}", size=11, color="#e74c3c"))
-    return out
 
 
-def link_primitives(src: str, dst: str, a: tuple[float, float], b: tuple[float, float], particles: int) -> list[dict[str, Any]]:
+def link_primitives(src: str, dst: str, a: tuple[float, float], b: tuple[float, float], particles: int, broken: bool = False) -> list[dict[str, Any]]:
+    """单条连线兼容包装（整图连线用 design.route_edges 做正交避障）。"""
     x1, y1 = a[0] + CARD_W, a[1] + CARD_H / 2
     x2, y2 = b[0], b[1] + CARD_H / 2
     cx = (x1 + x2) / 2
+    stroke = "#e74c3c" if broken else "#4b6bff"
     return [
-        primitive(f"link.{src}->{dst}", "连线", "贝塞尔曲线", x1, y1, x2=x2, y2=y2, c1x=cx, c1y=y1, c2x=cx, c2y=y2, stroke="#4b6bff", strokeWidth=1.5 + min(particles, 8) * 0.3),
-        primitive(f"particle.{src}->{dst}", "连线", "圆", cx, (y1 + y2) / 2, r=3 + min(particles, 6), color="#6ea8ff"),
+        primitive(f"link.{src}->{dst}", "连线", "贝塞尔曲线", x1, y1, x2=x2, y2=y2, c1x=cx, c1y=y1, c2x=cx, c2y=y2, stroke=stroke, strokeWidth=2.4 if broken else 1.5 + min(particles, 8) * 0.3),
+        primitive(f"particle.{src}->{dst}", "连线", "圆", cx, (y1 + y2) / 2, r=3 + min(particles, 6), color="#e74c3c" if broken else "#6ea8ff"),
     ]
 
 

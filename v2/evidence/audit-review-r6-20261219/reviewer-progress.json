@@ -1,0 +1,253 @@
+{
+  "round": "R6",
+  "reviewed_at": "2026-12-19T02:17:15+08:00",
+  "reviewer": "固定 reviewer（独立审核工程师，AI，非人类审批人；不代人类签署）",
+  "scope_note": "独立复核 R6 纯配置阻断审核包。只读复核；未改生产实现/配置/锁/审批/历史裁决 VERDICT-42–49、r4/r5 包与 R6 lead 原始 JSON/HTML；未执行 seal、未伪造人类审批。",
+  "package_hashes": {
+    "note": "R6 rebuild（2026-12-19 OBS-01 修正后）文件独立 sha256 复算。",
+    "files": {
+      "probe_pure_config.py": {
+        "sha256": "58f46d6350c2ad3a147eec3ed82dd9d372ed597fe21279da36d7db3b3ef156ae",
+        "bytes": 5307
+      },
+      "probe-result.json": {
+        "sha256": "98d189b588f6d4cf8dcaafcc57e42e543e1bfa78097c05a5f712eac9acd955b2",
+        "bytes": 4302
+      },
+      "requirements-source-r6.json": {
+        "sha256": "eef6b7b913acc6e0fbde037433f290d9868949be926b05daef24fea75da009a6",
+        "bytes": 15795
+      },
+      "stage-gates-r6.json": {
+        "sha256": "5893703da9e5259951ad2913598903879ede64511e80aeecdd6399be3d23acef",
+        "bytes": 2121
+      },
+      "nonconformance-r6.json": {
+        "sha256": "1b0d5504c4db1e62ff5ebabe5f2d80d6d4b10ef1d54fc06c461fd4b50cd41edb",
+        "bytes": 26274
+      },
+      "build_r6.py": {
+        "sha256": "500ca81ff914d3de742e01f5a2621d5d3f3d066c18220fd8b12e2a075ae5f78d",
+        "bytes": 22560
+      },
+      "seal_r6.py": {
+        "sha256": "6f82244b5f26fcf1037f5a09852d8cc01b225fabab85800d149c4709ea492979",
+        "bytes": 1619
+      },
+      "README.md": {
+        "sha256": "5d1227b2677a779a2a319559decd08d982f9df6dc5446cd902acfb41fe984edb",
+        "bytes": 3019
+      },
+      "AUDIT-REVIEW-R6.html": {
+        "sha256": "247e52bed805cedefc1a3bbebe449445490514a6335e0cde5ba1e6194e5db59b",
+        "bytes": 42390
+      }
+    }
+  },
+  "checks": {
+    "blocker_cli": {
+      "result": "成立",
+      "evidence": "v2/cli.py 命令函数仅 cmd_apply/check/render/run/verify；无配置写入口；cmd_apply 仅重生成 .generated.txt 描述符，不写 body.yaml。",
+      "measured": {
+        "cli_commands": [
+          "cmd_apply",
+          "cmd_check",
+          "cmd_render",
+          "cmd_run",
+          "cmd_verify"
+        ],
+        "cli_write_config_indicators": false,
+        "pipeline_generate_writes_artifact_only": true
+      }
+    },
+    "blocker_ui": {
+      "result": "成立",
+      "evidence": "index.html 仅两按钮；terminal.js WS 仅 hello/detail/protocol-table；server.py 无 do_POST/PUT/DELETE、无生成/测试/发布路由；无 fetch/XHR。",
+      "measured": {
+        "toolbar_buttons": [
+          "btn-protocol",
+          "btn-gate"
+        ],
+        "ws_send_types": [
+          "detail",
+          "hello",
+          "protocol-table"
+        ],
+        "server_http_methods": [],
+        "has_post_put_delete": false,
+        "has_fetch_xhr": false,
+        "has_generate_endpoint": false
+      }
+    },
+    "blocker_artifact": {
+      "result": "成立",
+      "evidence": "v2/artifacts 14 个 .generated.txt 均无 def/class/import/from；tick_source 1032 B 为 JSON 描述符。",
+      "measured": {
+        "artifacts": 14,
+        "all_descriptors": true,
+        "sample": "tick_source.generated.txt 1032B is_python_source=False has_def_or_class=False"
+      }
+    },
+    "blocker_new_operator": {
+      "result": "成立（独立复现）",
+      "evidence": "内存调用 operators.factory('sdk.factor.rsi14',...) 复现 KeyError；未命中手写注册表即抛错。",
+      "measured": {
+        "probe_rsi14": {
+          "ok": false,
+          "error": "KeyError: '未注册的业务资源: sdk.factor.rsi14'"
+        },
+        "resource_schemas": 15,
+        "operators_py_lines": 1277
+      }
+    },
+    "blocker_handwritten_registry": {
+      "result": "成立",
+      "evidence": "12 个业务体 fn 全部命中手写 RESOURCE_SCHEMAS；ResourceLoader.lookup 经 operators.factory 取实现，不加载生成产物。",
+      "measured": {
+        "configured_business_bodies": 12,
+        "all_registered_in_handwritten_registry": true
+      }
+    },
+    "probe_rerun": {
+      "result": "通过",
+      "script": "v2/evidence/audit/reviewer-20261219-r6/reviewer_probe.py",
+      "log": "v2/evidence/audit/reviewer-20261219-r6/raw/probe-reviewer.log",
+      "pure_config_ready": false,
+      "blocker_count": 5
+    },
+    "stage_withdrawal": {
+      "result": "成立且一致",
+      "facts": {
+        "stage2": "暂扣 / 不合格（R5 结论撤回）",
+        "stage3": "禁止启动（被 REQ-17 阻断）",
+        "req17": "纯配置可延伸门禁（阶段2→3 硬门禁）",
+        "source_counts": {
+          "total": 17,
+          "部分": 5,
+          "不合格": 5,
+          "已验证": 4,
+          "后续阶段": 3
+        },
+        "residual_active_pass_claim": false
+      }
+    },
+    "spec13": {
+      "result": "通过",
+      "evidence": "v2/spec.md §13.1–13.4 与 v2/docs/4-审核规范.md §13 同步；门禁判据/实测阻断/§五.2 审批前置/验收顺序齐全。",
+      "sections": [
+        "13.1 用户口径",
+        "13.2 门禁判据",
+        "13.3 当前实测阻断",
+        "13.4 整改审批与验收"
+      ]
+    },
+    "html": {
+      "result": "通过",
+      "report": "v2/evidence/audit/reviewer-20261219-r6/html-r6-report.json",
+      "measured": {
+        "tabs": 4,
+        "req": 17,
+        "nc": 13,
+        "stage": 5,
+        "embedded_data_match": true,
+        "external_http_assets": 0,
+        "link_tag": 0,
+        "http_img": 0,
+        "pageerrors": [],
+        "console_errors": []
+      }
+    },
+    "boundaries": {
+      "result": "通过（未改动）",
+      "facts": {
+        "VERDICT-42": "45805ed05211beaa254c2d57623438465ba5a5723de490f0e777c7fb95c82e9c",
+        "VERDICT-43": "4f8ffee23858b544d711e908de5a227d5a509fe75e951362ed2ad861c0c5a6d1",
+        "VERDICT-44": "66a0c6f83dc29bc16a1c9cfc4c25cca9716a4afce7a735518fab871431792660",
+        "VERDICT-45": "f0a93623bd70d6e94a3c8df7121da8dbdb91b56d384a0f5c4dafee265a8441ca",
+        "VERDICT-46": "c763bc29a795e2179405bb0507ffddc12d27997d11249cacc5b42e41113445a7",
+        "VERDICT-47": "113b6d3f95fba7986f8859420a77698c8a32c827b2d9ec892972619cdc96df0f",
+        "VERDICT-48": "6ba03825c1e96fe485f59bed8444721615c53d549ff5ae0ea9ebf73b1d0584bd",
+        "VERDICT-49": "97942e044c7ddae1138455cd6f71450b54d2d6728df1c89dbeeb7c95c1c104ec",
+        "r4_package_unchanged": true,
+        "r5_package_unchanged": true,
+        "seal_lock_sha": "6c42de22903decd865757e51bd5399b1967b1f6865d4c57d7d0962cd5ac22890",
+        "approvals_pending": 3,
+        "approvers_empty": true,
+        "seal_executed": false,
+        "engine_zero_diff": true,
+        "new_production_code": false
+      }
+    }
+  },
+  "issues": [
+    {
+      "id": "OBS-01",
+      "severity": "非阻塞",
+      "subject": "HTML 不合格计数口径 6/17 vs JSON 不合格 5",
+      "finding": "HTML 首页卡片把 REQ-03（部分（不合格））计入不合格得 6；JSON by_status 不合格 5、部分 5。建议对齐口径，不影响阻断判定。 增量复核确认：HTML 卡片 5/17 + 注释 REQ-03 部分（不合格）合计 6 条受影响，与 JSON by_status 自洽。",
+      "status": "已关闭（rebuild 后卡片口径已对齐）"
+    },
+    {
+      "id": "OPEN-01",
+      "severity": "开放缺口（沿用）",
+      "subject": "NC-03/04/07 验收测试与工具未落地",
+      "finding": "test_lock_trust_root.py / test_k5_soft_warning.py / test_resource_protocol.py / test_layers_report.py / evidence/test-layers/ 尚不在磁盘；lock.py 557 行；方案通过≠缺口关闭。"
+    },
+    {
+      "id": "OPEN-02",
+      "severity": "开放缺口（沿用）",
+      "subject": "阶段3/4 与 ST5 后续目标未开始",
+      "finding": "阶段3 0/15、阶段4 未开始；当前被纯配置门禁阻断，不得提前宣称铺开完成。"
+    },
+    {
+      "id": "LIMIT-01",
+      "severity": "复核局限（沿用）",
+      "subject": "任务书全文不在工作树",
+      "finding": "§级出处以需求源引用 §编号 + 设计文档回溯；待人类终审提供原文后补核。"
+    }
+  ],
+  "summary": {
+    "blockers": 5,
+    "pure_config_ready": false,
+    "requirements": 17,
+    "nonconformance": 13,
+    "stages": 5,
+    "withdrawal_of_r5_pass": true
+  },
+  "verdict": "R6 纯配置阻断判定成立：阶段 2 暂扣/不合格（完全不合格），阶段 3 禁止启动；核心修复须按任务书 §五.2 提交 diff＋理由＋影响面并经人类书面批准后实施，不得手写绕过（供人类终审）。设计阶段锁未启用，不作本轮门禁；人类终审与后续锁治理另行办理。",
+  "incremental_review": {
+    "date": "2026-12-19",
+    "trigger": "lead 按 VERDICT-50 OBS-01 修正 HTML 卡片计数口径（5/17 + REQ-03 注释）并重新 build。",
+    "obs01_closed": true,
+    "html_card_text": "需求源·不合格/阻断 5 / 17；另有 REQ-03 部分（不合格）；合计 6 条受影响。",
+    "by_status_self_consistent": {
+      "部分": 5,
+      "不合格": 5,
+      "已验证": 4,
+      "后续阶段": 3
+    },
+    "counts": {
+      "req": 17,
+      "nc": 13,
+      "stage": 5,
+      "match": true
+    },
+    "external_http_assets": 0,
+    "link_tag": 0,
+    "http_img": 0,
+    "pageerrors": [],
+    "console_errors": [],
+    "boundaries": {
+      "verdicts_42_49_unchanged": true,
+      "r4_r5_unchanged": true,
+      "seal_lock_sha": "6c42de22903decd865757e51bd5399b1967b1f6865d4c57d7d0962cd5ac22890",
+      "approvals_pending": 3,
+      "approvers_empty": true,
+      "seal_executed": false,
+      "engine_zero_diff": true,
+      "production_changed_after_0214": false
+    },
+    "evidence": "v2/evidence/audit/reviewer-20261219-r6/incremental-obs01-log.md, html-r6-report.json, raw/01-verdict.png … 04-gaps.png",
+    "verdict": "R6 纯配置阻断判定成立：阶段 2 暂扣/不合格（完全不合格），阶段 3 禁止启动；核心修复须按任务书 §五.2 提交 diff＋理由＋影响面并经人类书面批准后实施，不得手写绕过（供人类终审）。"
+  }
+}

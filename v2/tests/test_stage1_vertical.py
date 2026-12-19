@@ -1,4 +1,4 @@
-"""阶段 1 纵向打通：src.bars → calc.ma20 → sink.factor 的测试统一体。
+"""阶段 1 纵向打通：tick_source → factor_calc → sink.factor 的测试统一体。
 
 覆盖（v13.0 T1–T7）：
   契约 / 快照确定性 / 属性（激活≠计算、窗口满才产出）/ 集成（链式投递）
@@ -54,13 +54,13 @@ def test_sink_does_not_activate_without_factor():
 
 def test_source_contract_and_state():
     _, engine = run_chain(5)
-    src = engine.bodies["src.bars"]
+    src = engine.bodies["tick_source"]
     assert src.state["cursor"] == 5 and src.state["emitted"] == 5
 
 
 def test_calc_contract():
     _, engine = run_chain(5)
-    calc = engine.bodies["calc.ma20"]
+    calc = engine.bodies["factor_calc"]
     assert len(calc.state["window"]) == 5
 
 
@@ -74,7 +74,7 @@ def test_sink_contract():
 def test_activation_is_not_computation():
     """前 19 根 bar 激活了算子，但窗口未满 → 一次都不产出。"""
     _, engine = run_chain(WINDOW - 1)
-    calc = engine.counters.get("calc.ma20", {})
+    calc = engine.counters.get("factor_calc", {})
     assert calc.get("in") == WINDOW - 1
     assert calc.get("out") == 0, "窗口未满必须零产出"
 
@@ -100,15 +100,15 @@ def test_ma20_matches_independent_arithmetic(tmp_path):
 
 def test_window_slides_no_unbounded_growth():
     _, engine = run_chain(60)
-    assert len(engine.bodies["calc.ma20"].state["window"]) == WINDOW
+    assert len(engine.bodies["factor_calc"].state["window"]) == WINDOW
 
 
 # ---------------------------------------------------------------- 集成（T4）
 def test_chain_delivers_through_three_bodies():
     _, engine = run_chain(30)
-    assert engine.counters["src.bars"]["out"] == 30
-    assert engine.counters["calc.ma20"]["in"] == 30
-    assert engine.counters["calc.ma20"]["out"] == 11
+    assert engine.counters["tick_source"]["out"] == 30
+    assert engine.counters["factor_calc"]["in"] == 30
+    assert engine.counters["factor_calc"]["out"] == 11
     assert engine.counters["sink.factor"]["in"] >= 10
     streams = {d["stream"] for d in engine.deliveries}
     assert {"market.bars", "factor.ma20"} <= streams
@@ -153,17 +153,18 @@ def test_snapshot_restore_resumes_chain(tmp_path):
         clock[0] = float(step + 1)
         engine.step()
     engine.snapshot()
-    frozen = json.dumps(engine.bodies["calc.ma20"].state, sort_keys=True)
+    frozen = json.dumps(engine.bodies["factor_calc"].state, sort_keys=True)
 
     for step in range(15, 25):
         clock[0] = float(step + 1)
         engine.step()
     engine.restore()  # 回到第 15 根
-    assert json.dumps(engine.bodies["calc.ma20"].state, sort_keys=True) == frozen
+    assert json.dumps(engine.bodies["factor_calc"].state, sort_keys=True) == frozen
 
 
 # ---------------------------------------------------------------- 删除检验（T5）
 def test_delete_sink_others_still_run():
+    """S11 · 边界语义断言。"""
     from v2 import pipeline
 
     config = load_config(CONFIG_DIR)
@@ -172,10 +173,11 @@ def test_delete_sink_others_still_run():
 
 
 def test_delete_calc_others_still_run():
+    """S11 · 边界语义断言。"""
     from v2 import pipeline
 
     config = load_config(CONFIG_DIR)
-    solo = {**config, "bodies": [b for b in config["bodies"] if b["id"] != "calc.ma20"], "deleting": "calc.ma20"}
+    solo = {**config, "bodies": [b for b in config["bodies"] if b["id"] != "factor_calc"], "deleting": "factor_calc"}
     assert pipeline.check(solo, declared_streams(config), use_current_time=True)["ok"]
 
 
@@ -192,6 +194,6 @@ def test_meta_body_does_not_know_business_names():
     """元统一体源码不得出现任何业务算子名（v9.0 V6）。"""
     source = (Path(__file__).resolve().parent.parent / "meta").glob("*.py")
     text = "\n".join(p.read_text(encoding="utf-8") for p in source)
-    for name in ("sdk.source.tick_bars", "sdk.factor.ma20", "sink.factor", "calc.ma20", "market.bars", "factor.ma20"):
+    for name in ("sdk.source.tick_bars", "sdk.factor.ma20", "sink.factor", "factor_calc", "market.bars", "factor.ma20"):
         assert name not in text, f"元统一体出现业务名: {name}"
 

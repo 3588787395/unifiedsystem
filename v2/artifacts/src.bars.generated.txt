@@ -1,7 +1,0 @@
-// GENERATED - DO NOT EDIT
-// body: src.bars@1.0.0
-// source: bodies\src.bars\body.yaml
-// generator: meta.self v1.0.0
-
-{"children":[],"definition":{"contract":{"effects":["StateUpdate","EventProduce"],"fnRef":"sdk.source.tick_bars"},"id":"src.bars","produce":{"streams":[{"payload":"snapshot","stream":"market.bars"}]},"role":"行情源","selftest":{"suite":["contract","snapshot","property"]},"state":{"migration":null,"schema":"source.cursor","version":"1.0.0"},"subscribe":{"streams":[{"backpressure":"block","filter":{"kind":"TimerEvent"},"stream":"engine.to_bus"}]},"timer":{"specs":[{"end_time":"inf","interval":1,"kind":"pull_bars"}]},"ui":{"paramSchema":{"base":100.0,"drift":0.35,"symbol":"SH000001","wave":2.4},"ui":{"fn":"fn","in_port":{"field":"subscribe"},"out_port":{"field":"produce"},"role":"role","state":{"field":"state"},"timer":{"field":"timer"},"title":"title"}},"version":"1.0.0"},"source":"bodies\\src.bars\\body.yaml"}
-hash: sha256:4183cc85e4aae718da8e9f319d07b0c50c5fb3e789e25ccb4caf27964a64b9dc

@@ -1,0 +1,117 @@
+﻿== command: python v2/evidence/audit/audit2-bc-reachability.py | start: 2026-12-16T14:47:20+08:00 ==
+# r26-bc-reachability  time=2026-12-16T14:47:21+08:00
+scan() 覆盖 23 个文件、7 组
+
+== 1. 不隔离现状（含现存 8 个 MISMATCH）==
+(无)        exit=1  problems=8
+      engine/engine/timer.py
+      meta/meta/assemble.py
+      meta/meta/canvas.py
+      meta/meta/meta_body.py
+      formation/seal/formation.py
+      terminal/terminal/server.py
+      ... 另有 2 条
+只批 A       exit=1  problems=8
+      engine/engine/timer.py
+      meta/meta/assemble.py
+      meta/meta/canvas.py
+      meta/meta/meta_body.py
+      formation/seal/formation.py
+      terminal/terminal/server.py
+      ... 另有 2 条
+只批 B       exit=1  problems=8
+      engine/engine/timer.py
+      meta/meta/assemble.py
+      meta/meta/canvas.py
+      meta/meta/meta_body.py
+      formation/seal/formation.py
+      terminal/terminal/server.py
+      ... 另有 2 条
+只批 C       exit=1  problems=8
+      engine/engine/timer.py
+      meta/meta/assemble.py
+      meta/meta/canvas.py
+      meta/meta/meta_body.py
+      formation/seal/formation.py
+      terminal/terminal/server.py
+      ... 另有 2 条
+批 B+C      exit=1  problems=8
+      engine/engine/timer.py
+      meta/meta/assemble.py
+      meta/meta/canvas.py
+      meta/meta/meta_body.py
+      formation/seal/formation.py
+      terminal/terminal/server.py
+      ... 另有 2 条
+批 A+B+C    exit=1  problems=8
+      engine/engine/timer.py
+      meta/meta/assemble.py
+      meta/meta/canvas.py
+      meta/meta/meta_body.py
+      formation/seal/formation.py
+      terminal/terminal/server.py
+      ... 另有 2 条
+
+== 2. 隔离掉现存 MISMATCH（模拟「8 个文件已修好」之后的路径）==
+(无)        exit=0  problems=0
+只批 A       exit=0  problems=0
+只批 B       exit=1  problems=7
+      cli.py: 已被批准过的文件不在磁盘上（被删除）
+      config/bodies/term.display/body.yaml: 已被批准过的文件不在磁盘上（被删除）
+      meta/canvas.py: 当前内容未被任何一张已批准的审批单批准（批准后又被改动）
+      meta/meta_body.py: 当前内容未被任何一张已批准的审批单批准（批准后又被改动）
+      runtime/spawn.py: 已被批准过的文件不在磁盘上（被删除）
+      terminal/static/index.html: 当前内容未被任何一张已批准的审批单批准（批准后又被改动）
+      terminal/static/terminal.js: 当前内容未被任何一张已批准的审批单批准（批准后又被改动）
+只批 C       exit=1  problems=6
+      config/bodies/*/body.yaml (14 份，各增 modules 块): 已被批准过的文件不在磁盘上（被删除）
+      evidence/stage2/GATE-STATUS.md: 已被批准过的文件不在磁盘上（被删除）
+      tests/test_compile_elimination.py: 已被批准过的文件不在磁盘上（被删除）
+      tests/test_gate_switch_viz.py: 已被批准过的文件不在磁盘上（被删除）
+      tests/test_module_switch.py: 已被批准过的文件不在磁盘上（被删除）
+      tests/test_stage2_delay_feedback.py (meta_keys 增 modules): 已被批准过的文件不在磁盘上（被删除）
+批 B+C      exit=1  problems=9
+      cli.py: 已被批准过的文件不在磁盘上（被删除）
+      config/bodies/*/body.yaml (14 份，各增 modules 块): 已被批准过的文件不在磁盘上（被删除）
+      config/bodies/term.display/body.yaml: 已被批准过的文件不在磁盘上（被删除）
+      evidence/stage2/GATE-STATUS.md: 已被批准过的文件不在磁盘上（被删除）
+      runtime/spawn.py: 已被批准过的文件不在磁盘上（被删除）
+      tests/test_compile_elimination.py: 已被批准过的文件不在磁盘上（被删除）
+      tests/test_gate_switch_viz.py: 已被批准过的文件不在磁盘上（被删除）
+      tests/test_module_switch.py: 已被批准过的文件不在磁盘上（被删除）
+      tests/test_stage2_delay_feedback.py (meta_keys 增 modules): 已被批准过的文件不在磁盘上（被删除）
+批 A+B+C    exit=1  problems=9
+      cli.py: 已被批准过的文件不在磁盘上（被删除）
+      config/bodies/*/body.yaml (14 份，各增 modules 块): 已被批准过的文件不在磁盘上（被删除）
+      config/bodies/term.display/body.yaml: 已被批准过的文件不在磁盘上（被删除）
+      evidence/stage2/GATE-STATUS.md: 已被批准过的文件不在磁盘上（被删除）
+      runtime/spawn.py: 已被批准过的文件不在磁盘上（被删除）
+      tests/test_compile_elimination.py: 已被批准过的文件不在磁盘上（被删除）
+      tests/test_gate_switch_viz.py: 已被批准过的文件不在磁盘上（被删除）
+      tests/test_module_switch.py: 已被批准过的文件不在磁盘上（被删除）
+      tests/test_stage2_delay_feedback.py (meta_keys 增 modules): 已被批准过的文件不在磁盘上（被删除）
+
+== 3. 逐条：每张单里「七组外」与「哈希不符」各自多少 ==
+DECISION-A: changed_files=1 七组外=0 组内哈希不符=0
+DECISION-B: changed_files=9 七组外=3 组内哈希不符=4
+    OUT   cli.py
+    OUT   config/bodies/term.display/body.yaml
+    OUT   runtime/spawn.py
+    MISMT meta/canvas.py  declared=66ac06592063 disk=e5cb2da08906
+    MISMT meta/meta_body.py  declared=72c7cb3e4e28 disk=5c3a876c239d
+    MISMT terminal/static/index.html  declared=3199146d7e01 disk=9fac866abc49
+    MISMT terminal/static/terminal.js  declared=5cfd5af1a948 disk=111d7f9b1eb5
+DECISION-C: changed_files=12 七组外=6 组内哈希不符=0
+    OUT   config/bodies/*/body.yaml (14 份，各增 modules 块)
+    OUT   evidence/stage2/GATE-STATUS.md
+    OUT   tests/test_compile_elimination.py
+    OUT   tests/test_gate_switch_viz.py
+    OUT   tests/test_module_switch.py
+    OUT   tests/test_stage2_delay_feedback.py (meta_keys 增 modules)
+
+== 4. B 与 C 的重叠文件：B 声明值是否为 C 改动前旧值 ==
+   meta/canvas.py                         B=66ac06592063 C=e5cb2da08906 disk=e5cb2da08906  B==C:False  C==disk:True
+   meta/meta_body.py                      B=72c7cb3e4e28 C=5c3a876c239d disk=5c3a876c239d  B==C:False  C==disk:True
+   terminal/static/index.html             B=3199146d7e01 C=9fac866abc49 disk=9fac866abc49  B==C:False  C==disk:True
+   terminal/static/terminal.js            B=5cfd5af1a948 C=111d7f9b1eb5 disk=111d7f9b1eb5  B==C:False  C==disk:True
+exit=0 | end: 2026-12-16T14:47:21+08:00

@@ -1,0 +1,35 @@
+=== reviewer measurement log ===
+cwd: /home/user/Doubao/chats/38461119290187010/unifiedsystem
+timestamp: 2026-12-18T22:59:50+08:00
+command: python3 v2/cli.py check
+--- raw output begin ---
+{
+  "ok": true,
+  "rules": [],
+  "forms": {
+    "dashboard_view": "F28",
+    "delay_feedback": "F30",
+    "delta.gen": "F30",
+    "exec.order": "F28",
+    "factor.perf": "F28",
+    "factor_calc": "F28",
+    "materializer": "F28",
+    "materializer.record": "F24",
+    "meta.self": "F30",
+    "signal_pool": "F31",
+    "pool.command.feed": "F28",
+    "pool.drain": "F24",
+    "sink.factor": "F24",
+    "src.signal": "F30",
+    "term.display": "F24",
+    "tick_source": "F30"
+  },
+  "problems": [],
+  "operator_layer": {
+    "ok": true,
+    "errors": [],
+    "checked": 14
+  }
+}
+--- raw output end ---
+exit_code: 0

@@ -1,0 +1,73 @@
+﻿## seald files = 23
+SEAL MATCH    core/hash.py                                 lock=0efd7d1c9dc8 disk=0efd7d1c9dc8
+SEAL MATCH    core/invariants.py                           lock=49651ee0703c disk=49651ee0703c
+SEAL MATCH    core/protocol.py                             lock=02c3231e3b15 disk=02c3231e3b15
+SEAL MATCH    engine/__init__.py                           lock=5b5d3b8a54d8 disk=5b5d3b8a54d8
+SEAL MATCH    engine/bus.py                                lock=ae21f1bc5c19 disk=ae21f1bc5c19
+SEAL MATCH    engine/engine.py                             lock=024d6ce55ad9 disk=024d6ce55ad9
+SEAL MATCH    engine/envelope.py                           lock=7515ef077aea disk=7515ef077aea
+SEAL MATCH    engine/snapshot.py                           lock=ebc5c1b4d925 disk=ebc5c1b4d925
+SEAL MISMATCH engine/timer.py                              lock=8fdc706aec1a disk=86ea90e31522
+SEAL MATCH    meta/__init__.py                             lock=cfef1bb331e1 disk=cfef1bb331e1
+SEAL MISMATCH meta/assemble.py                             lock=5a04f3ce5c72 disk=6810843a9952
+SEAL MISMATCH meta/canvas.py                               lock=9b7eca2007dc disk=e5cb2da08906
+SEAL MATCH    meta/config_loader.py                        lock=c112115d5af1 disk=c112115d5af1
+SEAL MISMATCH meta/meta_body.py                            lock=e65da6e83c13 disk=5c3a876c239d
+SEAL MATCH    meta/resolver.py                             lock=5e2053214467 disk=5e2053214467
+SEAL MATCH    meta/runtime.py                              lock=d42b80431147 disk=d42b80431147
+SEAL MATCH    seal/body_form.py                            lock=6bd85763a2a0 disk=6bd85763a2a0
+SEAL MISMATCH seal/formation.py                            lock=19ecfc8b0f25 disk=069722481b6f
+SEAL MATCH    terminal/__init__.py                         lock=c60f9900d723 disk=c60f9900d723
+SEAL MISMATCH terminal/server.py                           lock=5fb7d8a738e8 disk=938b72bb17ee
+SEAL MISMATCH terminal/static/index.html                   lock=7fa3344e6b39 disk=9fac866abc49
+SEAL MISMATCH terminal/static/terminal.js                  lock=53942abffe61 disk=111d7f9b1eb5
+SEAL MATCH    tests/stub.py                                lock=894f6288ce71 disk=894f6288ce71
+
+==============================================================================================================
+## DECISION-A-form-bit-order.json status=pending author=lead approvers=[]
+changed_files entries = 1
+FILE  core/protocol.py                               seal=IN  disk=02c3231e3b15 lock=02c3231e3b15 head=02c3231e3b15 decl_before=（基线提交 c0d637 decl_after=02c3231e3b15
+
+==============================================================================================================
+## DECISION-B-ui-forced-visualization.json status=pending author=lead approvers=[]
+changed_files entries = 9
+FILE  meta/canvas.py                                 seal=IN  disk=e5cb2da08906 lock=9b7eca2007dc head=9b7eca2007dc decl_before=9b7eca2007dc decl_after=66ac06592063
+FILE  meta/meta_body.py                              seal=IN  disk=5c3a876c239d lock=e65da6e83c13 head=e65da6e83c13 decl_before=e65da6e83c13 decl_after=72c7cb3e4e28
+FILE  terminal/server.py                             seal=IN  disk=938b72bb17ee lock=5fb7d8a738e8 head=5fb7d8a738e8 decl_before=5fb7d8a738e8 decl_after=938b72bb17ee
+FILE  terminal/static/index.html                     seal=IN  disk=9fac866abc49 lock=7fa3344e6b39 head=7fa3344e6b39 decl_before=7fa3344e6b39 decl_after=3199146d7e01
+FILE  terminal/static/terminal.js                    seal=IN  disk=111d7f9b1eb5 lock=53942abffe61 head=53942abffe61 decl_before=53942abffe61 decl_after=5cfd5af1a948
+FILE  engine/timer.py                                seal=IN  disk=86ea90e31522 lock=8fdc706aec1a head=8fdc706aec1a decl_before=7a597ec8b6c1 decl_after=86ea90e31522
+FILE  cli.py                                         seal=OUT disk=c521657a96a3 lock=- head=2c74a8aba51d decl_before=(见 git diff  decl_after=c521657a96a3
+FILE  runtime/spawn.py                               seal=OUT disk=cca57182e03a lock=- head=6b7de7a1abb3 decl_before=(见 git diff  decl_after=cca57182e03a
+FILE  config/bodies/term.display/body.yaml           seal=OUT disk=8da88a02da44 lock=- head=468f33c737de decl_before=(见 git diff  decl_after=2c4419b14296
+
+==============================================================================================================
+## DECISION-C-module-switch-syncviz.json status=pending author=lead approvers=[]
+changed_files entries = 12
+FILE  meta/assemble.py                               seal=IN  disk=6810843a9952 lock=5a04f3ce5c72 head=5a04f3ce5c72 decl_before=5a04f3ce5c72 decl_after=6810843a9952
+FILE  meta/meta_body.py                              seal=IN  disk=5c3a876c239d lock=e65da6e83c13 head=e65da6e83c13 decl_before=72c7cb3e4e28 decl_after=5c3a876c239d
+FILE  meta/canvas.py                                 seal=IN  disk=e5cb2da08906 lock=9b7eca2007dc head=9b7eca2007dc decl_before=66ac06592063 decl_after=e5cb2da08906
+FILE  seal/formation.py                              seal=IN  disk=069722481b6f lock=19ecfc8b0f25 head=19ecfc8b0f25 decl_before=19ecfc8b0f25 decl_after=069722481b6f
+FILE  terminal/static/index.html                     seal=IN  disk=9fac866abc49 lock=7fa3344e6b39 head=7fa3344e6b39 decl_before=3199146d7e01 decl_after=9fac866abc49
+FILE  terminal/static/terminal.js                    seal=IN  disk=111d7f9b1eb5 lock=53942abffe61 head=53942abffe61 decl_before=5cfd5af1a948 decl_after=111d7f9b1eb5
+GLOB  v2/config/bodies/*/body.yaml (14 份，各增 modules 块)  -> ['calc.ma20', 'dashboard_view', 'delay_feedback', 'delta.gen', 'exec.order', 'factor.perf', 'materializer', 'materializer.record', 'meta.self', 'signal_pool', 'sink.factor', 'src.bars', 'src.signal', 'term.display']
+      config/bodies/calc.ma20/body.yaml              disk=416f0903ec23 lock=- head=464ec440d17c decl_after=-
+      config/bodies/dashboard_view/body.yaml         disk=988050321bbf lock=- head=NO_HEAD decl_after=-
+      config/bodies/delay_feedback/body.yaml         disk=b3592c523a28 lock=- head=NO_HEAD decl_after=-
+      config/bodies/delta.gen/body.yaml              disk=75e694d1dc95 lock=- head=NO_HEAD decl_after=-
+      config/bodies/exec.order/body.yaml             disk=159c54e49007 lock=- head=NO_HEAD decl_after=-
+      config/bodies/factor.perf/body.yaml            disk=52412e523438 lock=- head=NO_HEAD decl_after=-
+      config/bodies/materializer/body.yaml           disk=86ae0bdb7d04 lock=- head=NO_HEAD decl_after=-
+      config/bodies/materializer.record/body.yaml    disk=da70d4f806b8 lock=- head=NO_HEAD decl_after=-
+      config/bodies/meta.self/body.yaml              disk=e70fb13b59a5 lock=- head=80637527ab26 decl_after=-
+      config/bodies/signal_pool/body.yaml            disk=1fd697b5785b lock=- head=NO_HEAD decl_after=-
+      config/bodies/sink.factor/body.yaml            disk=f32d2904bf30 lock=- head=6d3fdb3501b7 decl_after=-
+      config/bodies/src.bars/body.yaml               disk=8d73ec1f9615 lock=- head=1fbc511f56c1 decl_after=-
+      config/bodies/src.signal/body.yaml             disk=37fe747cd74b lock=- head=NO_HEAD decl_after=-
+      config/bodies/term.display/body.yaml           disk=8da88a02da44 lock=- head=468f33c737de decl_after=-
+FILE  tests/test_module_switch.py                    seal=OUT disk=59e33963d335 lock=- head=NO_HEAD decl_before=- decl_after=-
+FILE  tests/test_compile_elimination.py              seal=OUT disk=46e7c6056172 lock=- head=NO_HEAD decl_before=- decl_after=-
+FILE  tests/test_gate_switch_viz.py                  seal=OUT disk=ef95f24f49d3 lock=- head=NO_HEAD decl_before=- decl_after=ef95f24f49d3
+DESC  'v2/tests/test_stage2_delay_feedback.py (meta_keys 增 modules)'
+FILE  evidence/stage2/GATE-STATUS.md                 seal=OUT disk=2cb6e7f14567 lock=- head=NO_HEAD decl_before=- decl_after=-
+

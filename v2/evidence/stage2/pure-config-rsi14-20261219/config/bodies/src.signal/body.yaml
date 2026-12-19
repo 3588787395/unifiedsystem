@@ -1,0 +1,68 @@
+# 统一体系统 · 信号源（SC4 反馈环第一段「信号→…」；S2 定时源）
+#
+# 形态号：state16 + subscribe8 + produce4 + timer2 = F30「有状态定时算子」
+#   （subscribe = engine.to_bus 的 TimerEvent 与 feedback.signal 的回吐；
+#     闭环回吐若直接产事件会越过延迟边，故回吐只登记进 state，发射仍在本体定时器边界）
+id: src.signal
+role: 信号源
+version: 1.0.0
+category: source
+fn: sdk.factor.signal
+effects: [StateUpdate, EventProduce]
+# ---- 模块开关（M1–M11，v4.0 §2.1/§3.1）：11 键默认全开，关即编译期消除 ----
+modules:
+  subscribe: true
+  produce: true
+  timer: true
+  snapshot: true
+  observe: true
+  view: true
+  ui: true
+  persist: true
+  control: true
+params:
+  # 开环信号 sin(angle * tick)；闭环反馈项按 gain 打折且取负（负反馈，环收敛不发散）
+  angle: 0.9
+  gain: 0.5
+  # 前 arm_at 拍只续订、不发射：S2「不到时无事件」的可观测形式
+  arm_at: 2
+
+state:
+  schema: source.signal
+  version: 1.0.0
+  fields: [tick, emitted, skipped, closed, last_signal, pending_feedback]
+
+subscribe:
+  - stream: engine.to_bus
+    filter: {kind: TimerEvent}
+    backpressure: block
+  # 闭环回流：只登记，不立刻发射（发射在自己的定时边界，S2）
+  - stream: feedback.signal
+    filter: {kind: FeedbackEvent}
+    backpressure: block
+
+produce:
+  - stream: factor.signal
+    payload: snapshot
+
+# 唯一节律来源：interval>0、end_time=inf（R4）；续订由引擎唯一定时器负责，本 fn 不返回 next_trigger
+timer:
+  - kind: emit_signal
+    interval: 1
+    end_time: inf
+
+children: []
+
+pos: { x: 160, y: 560, slot: 1 }
+
+ui:
+  title: title
+  role: role
+  fn: fn
+  state: { field: state }
+  in_port: { field: subscribe }
+  out_port: { field: produce }
+  timer: { field: timer }
+
+behavior:
+  kind: signal_source

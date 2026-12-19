@@ -1,0 +1,29 @@
+timestamp: 2026-12-18T22:48:32+08:00
+cwd: /home/user/Doubao/chats/38461119290187010/unifiedsystem
+command: python3 v2/tools/t28_compare.py --json v2/evidence/stage2/lead-20261218-r2/t28-report.json
+---
+T2-8 字节比对（元统一体产物 vs 再生成 vs 手写参考编码器）：再生成一致 14/14，手写参考编码器一致 14/14
+  OK  dashboard_view: 1435B vs 1435B ref=True hash_self=True
+  OK  delay_feedback: 1097B vs 1097B ref=True hash_self=True
+  OK  delta.gen: 1042B vs 1042B ref=True hash_self=True
+  OK  exec.order: 876B vs 876B ref=True hash_self=True
+  OK  factor.perf: 879B vs 879B ref=True hash_self=True
+  OK  factor_calc: 878B vs 878B ref=True hash_self=True
+  OK  materializer: 942B vs 942B ref=True hash_self=True
+  OK  materializer.record: 861B vs 861B ref=True hash_self=True
+  OK  meta.self: 1459B vs 1459B ref=True hash_self=True
+  OK  signal_pool: 1311B vs 1311B ref=True hash_self=True
+  OK  sink.factor: 804B vs 804B ref=True hash_self=True
+  OK  src.signal: 1092B vs 1092B ref=True hash_self=True
+  OK  term.display: 952B vs 952B ref=True hash_self=True
+  OK  tick_source: 1032B vs 1032B ref=True hash_self=True
+分辨力自检:
+  OK  改一个字节
+  OK  LF→CRLF（第 1 行）
+  OK  删一个字段
+  OK  null→None
+  OK  追加一字节
+  OK  阴性对照（原样）
+T28_BYTES_IDENTICAL
+---
+exit_code: 0

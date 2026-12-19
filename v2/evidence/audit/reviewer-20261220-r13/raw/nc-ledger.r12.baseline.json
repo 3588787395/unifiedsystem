@@ -1,0 +1,174 @@
+{
+  "total": 13,
+  "by_status": {
+    "closed": 11,
+    "partial": 1,
+    "open": 1
+  },
+  "ncs": [
+    {
+      "id": "NC-01",
+      "title": "H1–H25 人工界面完整规格未实现",
+      "severity": "P1",
+      "r6_status": "open",
+      "current_status": "closed",
+      "evidence": [
+        "后端深度 12 项测试通过；映射 H25 全覆盖；浏览器走查 25/25"
+      ],
+      "gaps": [],
+      "plan_review": "关闭：后端持久化/协作/AI/面板/撤销重做深度已由 test_h_wb_backend_depth 覆盖并逐条映射。"
+    },
+    {
+      "id": "NC-02",
+      "title": "自由设计工作台 v2.0 验收 1–14 未实现",
+      "severity": "P1",
+      "r6_status": "open",
+      "current_status": "closed",
+      "evidence": [
+        "compile_state 配置期编译器 / runtime_views 运行态只读镜像（readonly=true, mutates_config=false）有测试；WB14 映射全覆盖"
+      ],
+      "gaps": [],
+      "plan_review": "关闭：编译器计划一致性与只读镜像契约已测试。"
+    },
+    {
+      "id": "NC-03",
+      "title": "L9 信任根 ≤200 行且测试覆盖",
+      "severity": "P2",
+      "r6_status": "open",
+      "current_status": "closed",
+      "evidence": [
+        "lock_trust_root.py 100 行≤200；test_lock_trust_root 通过"
+      ],
+      "gaps": [],
+      "plan_review": "保持信任根边界。"
+    },
+    {
+      "id": "NC-04",
+      "title": "K5/M8 协议测试与软告警",
+      "severity": "P2",
+      "r6_status": "open",
+      "current_status": "closed",
+      "evidence": [
+        "test_k5_soft_warning / test_resource_protocol 随 551 passed"
+      ],
+      "gaps": [],
+      "plan_review": "保持协议字段与软告警回归。"
+    },
+    {
+      "id": "NC-05",
+      "title": "A1–A6 演化审计/AI 面板/审计链未实现",
+      "severity": "P1",
+      "r6_status": "open",
+      "current_status": "closed",
+      "evidence": [
+        "AuditChain RLock+flock；120 线程/24 子进程并发；篡改/断链/prev_hash 检出；跨实例回溯"
+      ],
+      "gaps": [],
+      "plan_review": "关闭：持久化与并发深度已独立验证。"
+    },
+    {
+      "id": "NC-06",
+      "title": "阶段4 B1–B6 自举/回滚未实现",
+      "severity": "P1",
+      "r6_status": "open",
+      "current_status": "closed",
+      "evidence": [
+        "20 独立子进程跨进程 L1/行为/schema 哈希一致；真实临时产物树篡改/删除/新增/改配置后回滚逐文件一致；引擎不参与"
+      ],
+      "gaps": [
+        "T2-8：不证明规格独立重实现"
+      ],
+      "plan_review": "关闭（证据级）；独立性边界见 T2-8 保留意见单列。"
+    },
+    {
+      "id": "NC-07",
+      "title": "T2/T3 L1–L5 报告与先测后开发留档",
+      "severity": "P2",
+      "r6_status": "open",
+      "current_status": "partial",
+      "evidence": [
+        "L1 6/L2 3/L3 6/L4 28/L5 3 unclassified=[]；manifest 11 对；gate 拒绝能力实测"
+      ],
+      "gaps": [
+        "stage4 未入 CI；unittest 桥接仅 1 用例；测试主体 pytest-only"
+      ],
+      "plan_review": "把 stage4 与统一测试协议纳入 CI；提升 unittest 桥接覆盖。"
+    },
+    {
+      "id": "NC-08",
+      "title": "G6 人类审批未闭环（程序事实）",
+      "severity": "P0",
+      "r6_status": "open",
+      "current_status": "open",
+      "evidence": [
+        "seal.lock.json 6c42de22…ac22890；PENDING-APPROVALS 3acc7e6b…0deaf5；三单 pending、approvers=[]、无 signer；未执行 seal"
+      ],
+      "gaps": [
+        "需人类书面批准后重封；AI 不代签"
+      ],
+      "plan_review": "程序事实单列；审批闭环前不得宣布阶段通过或治理封存。技术/规范达标判定不被此 pending 替代。"
+    },
+    {
+      "id": "NC-09",
+      "title": "旧包替代与历史包只读",
+      "severity": "P2",
+      "r6_status": "closed",
+      "current_status": "closed",
+      "evidence": [
+        "VERDICT-52/53 复算一致；r4–r7、r8–r11 证据原件只读未改"
+      ],
+      "gaps": [],
+      "plan_review": "保持历史包只读。"
+    },
+    {
+      "id": "NC-10",
+      "title": "约束总表文档差额（128 vs 表内）",
+      "severity": "P2",
+      "r6_status": "open",
+      "current_status": "closed",
+      "evidence": [
+        "test_constraint_table_count 通过：声明 99=分组和 99=解析行 99；spec §13.9 与审核规范 §13.6–13.9 双侧一致；spec §6.5 新增"
+      ],
+      "gaps": [],
+      "plan_review": "关闭：文档回写双侧一致。"
+    },
+    {
+      "id": "NC-11",
+      "title": "r4 因果倒置（需求源 vs 派生约束）",
+      "severity": "P2",
+      "r6_status": "closed",
+      "current_status": "closed",
+      "evidence": [
+        "需求源/派生约束分层保留；规范顺序未再倒置"
+      ],
+      "gaps": [],
+      "plan_review": "保持分层口径。"
+    },
+    {
+      "id": "NC-12",
+      "title": "纯配置链断裂（R6 五项阻断）",
+      "severity": "P0",
+      "r6_status": "blocking",
+      "current_status": "closed",
+      "evidence": [
+        "G1–G6 已由真实实现消除；探针 exit 0 blockers=[]；常驻 2 体 factory 包裹已去除；定义库 verify 绿；100 模板活部署"
+      ],
+      "gaps": [
+        "运行期加载校验未固化进探针；19 体下游事件未观测"
+      ],
+      "plan_review": "关闭（技术门禁绿灯）；遗留技术债与 e2e 观测列入 P2 保留项。"
+    },
+    {
+      "id": "NC-13",
+      "title": "R5 审核失职（流程缺陷）",
+      "severity": "P2",
+      "r6_status": "open",
+      "current_status": "closed",
+      "evidence": [
+        "本轮独立复核不沿用 lead 自述；探针/测试/浏览器/哈希均复跑并抽查源码"
+      ],
+      "gaps": [],
+      "plan_review": "维持固定 reviewer 独立复核流程。"
+    }
+  ]
+}

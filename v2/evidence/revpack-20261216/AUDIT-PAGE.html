@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>统一体系统 v2 · 成果展示</title>
+<style>
+  :root { --ink:#1a1d21; --dim:#6b7280; --line:#e5e7eb; --ok:#059669; --bad:#dc2626; --warn:#d97706; --bg:#fff; --soft:#f9fafb; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0 0 80px; font:16px/1.75 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif; color:var(--ink); background:var(--bg); }
+  .wrap { max-width:1080px; margin:0 auto; padding:0 28px; }
+  header { border-bottom:3px solid var(--ink); padding:40px 0 22px; margin-bottom:8px; }
+  h1 { font-size:30px; margin:0 0 10px; letter-spacing:-.5px; }
+  .sub { color:var(--dim); font-size:15px; }
+  .badge { display:inline-block; padding:2px 10px; border-radius:999px; font-size:13px; font-weight:600; }
+  .b-ok { background:#ecfdf5; color:var(--ok); }
+  .b-bad { background:#fef2f2; color:var(--bad); }
+  .b-warn { background:#fffbeb; color:var(--warn); }
+  h2 { font-size:21px; margin:44px 0 14px; padding-bottom:8px; border-bottom:1px solid var(--line); }
+  h3 { font-size:16px; margin:24px 0 8px; }
+  p { margin:10px 0; }
+  .lead { font-size:17px; color:#374151; }
+  table { width:100%; border-collapse:collapse; margin:14px 0; font-size:14.5px; }
+  th,td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:var(--soft); font-weight:600; font-size:13.5px; color:#374151; }
+  td.num { font-variant-numeric:tabular-nums; font-weight:600; white-space:nowrap; }
+  code { background:var(--soft); padding:1px 6px; border-radius:4px; font-size:13.5px; font-family:ui-monospace,Consolas,monospace; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin:16px 0; }
+  .card { border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .card .k { font-size:13px; color:var(--dim); }
+  .card .v { font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; margin-top:2px; }
+  .shot { margin:18px 0; }
+  .shot img { width:100%; border:1px solid var(--line); border-radius:8px; display:block; }
+  .shot figcaption { font-size:13.5px; color:var(--dim); margin-top:6px; }
+  ul { margin:10px 0; padding-left:22px; }
+  li { margin:5px 0; }
+  .note { border-left:3px solid var(--warn); background:#fffbeb; padding:12px 16px; border-radius:0 8px 8px 0; margin:16px 0; font-size:14.5px; }
+  .ok-line { color:var(--ok); font-weight:600; }
+  .bad-line { color:var(--bad); font-weight:600; }
+  footer { margin-top:56px; padding-top:20px; border-top:1px solid var(--line); font-size:13px; color:var(--dim); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>统一体系统 v2 · 成果展示</h1>
+  <div class="sub">
+    一个引擎 · 一个元统一体 · 一张协议表 · 一份配置 · 无穷画布
+    &nbsp;|&nbsp; <span class="badge b-ok">阶段 0 通过</span>
+    <span class="badge b-warn">阶段 1–4 任务已定义</span>
+    <span class="badge b-bad">阶段 2 未验收</span>
+  </div>
+</header>
+
+<h2>一、这是什么</h2>
+<p class="lead">
+系统里只有两样东西：<strong>一个引擎</strong>（五件事，行数常数）和<strong>统一体</strong>。
+其余一切——算子、池、视图、源、校验器、看板——都只是统一体的角色，不是新的东西。
+统一体不手写，由唯一的<strong>元统一体</strong>按一份配置生成；生成前必须穿过三层结界
+（阵法校验 → 色身派生 → 生活环境测试），过不去就不存在。
+</p>
+<p>所以系统复杂度不随业务增长：<strong>代码线是常数，增长只发生在资源线和配置线</strong>。</p>
+
+<h2>二、真实规模（实测）</h2>
+<div class="grid">
+  <div class="card"><div class="k">统一体配置</div><div class="v">14</div></div>
+  <div class="card"><div class="k">事件契约</div><div class="v">15</div></div>
+  <div class="card"><div class="k">流契约</div><div class="v">18</div></div>
+  <div class="card"><div class="k">生成产物</div><div class="v">15</div></div>
+  <div class="card"><div class="k">测试文件</div><div class="v">23</div></div>
+  <div class="card"><div class="k">全量测试</div><div class="v">447</div></div>
+</div>
+
+<h3>代码线（常数，不随业务增长）</h3>
+<table>
+  <tr><th>模块</th><th>文件</th><th>行数</th><th>性质</th></tr>
+  <tr><td>引擎 engine/</td><td class="num">6</td><td class="num">332</td><td>常数；五件事，无业务分支</td></tr>
+  <tr><td>核心 core/（8 不变量 + 协议表）</td><td class="num">3</td><td class="num">238</td><td>冻结</td></tr>
+  <tr><td>元统一体 meta/</td><td class="num">7</td><td class="num">657</td><td>常数，≤660 硬上限</td></tr>
+  <tr><td>结界 seal/（阵法 + 色身）</td><td class="num">3</td><td class="num">286 + 104</td><td>阵法 ≤300 / 色身 ≤200</td></tr>
+  <tr><td>显示终端 terminal/</td><td class="num">2</td><td class="num">189</td><td>写一次不改</td></tr>
+  <tr><td>资源线 resources/（算子库）</td><td class="num">3</td><td class="num">1315</td><td>可增长（数据线）</td></tr>
+</table>
+
+<h2>三、跑起来是什么样</h2>
+<p>以下是真实运行截图（1600×950，浏览器画布 + 闸门面板 + 协议检查）。像素全部来自 <code>RenderFrameEvent</code>，无伪造数据。</p>
+
+<div class="shot">
+  <img src="shots/revpack-canvas-1.png" alt="实时画布：统一体卡片与连线">
+  <figcaption>实时画布 —— 统一体卡片按层排布，端口连线即订阅关系，计数与定时徽标来自引擎事件</figcaption>
+</div>
+
+<div class="shot">
+  <img src="shots/revpack-gate.png" alt="闸门面板">
+  <figcaption>闸门面板 —— 阵法/色身/测试三层结界状态，红框即被拦下的配置</figcaption>
+</div>
+
+<div class="shot">
+  <img src="shots/revpack-protocol.png" alt="协议检查面板">
+  <figcaption>协议检查 —— 8 协议槽位逐项核对，缺项标红</figcaption>
+</div>
+
+<div class="shot">
+  <img src="shots/revpack-after-panels.png" alt="多面板运行态">
+  <figcaption>运行态 —— 事件流 / 定时器堆 / 订阅表 / 快照查看器同时可视</figcaption>
+</div>
+
+<h2>四、已经证明成立的</h2>
+<table>
+  <tr><th>能力</th><th>实测结果</th><th>证据</th></tr>
+  <tr><td>32 形态协议表</td><td class="ok-line">30 合法全过阵 / F00·F16 被拒</td><td><code>test_stage2_fullspace.py</code> 75 passed，逐字对照 v21.0</td></tr>
+  <tr><td>三种表示等价</td><td class="ok-line">通过</td><td><code>test_three_representations_agree</code></td></tr>
+  <tr><td>快照 / 回放字节一致</td><td class="ok-line">三条独立路径 sha256 全等</td><td><code>test_replay_is_byte_identical</code></td></tr>
+  <tr><td>定时序列确定</td><td class="ok-line">两次运行序列一致</td><td><code>test_timer_sequence_identical_across_two_runs</code></td></tr>
+  <tr><td>删除检验</td><td class="ok-line">8 项通过（13 passed）</td><td><code>test_stage2_delete.py</code></td></tr>
+  <tr><td>模块开关零成本</td><td class="ok-line">21 项覆盖，关闭即编译期不生成</td><td><code>test_module_switch.py</code></td></tr>
+  <tr><td>UI / 无 UI 同源</td><td class="ok-line">阳性注入可变红，阴性对照通过（397 passed）</td><td>补证后成立</td></tr>
+  <tr><td>引擎零业务分支</td><td class="ok-line">静态扫描无 kind 判断</td><td><code>test_no_business_kinds_in_engine</code></td></tr>
+  <tr><td>全量回归</td><td class="ok-line">447 passed（2026-12-18 18:50 实测，298s）</td><td><code>pytest v2/tests -q</code>，exit 0</td></tr>
+</table>
+
+<h2>五、还没有成立的（当前诚实状态）</h2>
+<div class="note">
+<strong>阶段 2 判为「不通过 / 未验收 / 暂扣」。</strong>
+此前若干轮只校验了「材料包自身字节自洽」，未校验「设计/规范符合性」——两者是两层，
+前者不能升格为阶段 2 验收。以下为按 ST2 硬门禁（<code>docs/deepseek_txt_20261211_dccfef.txt</code> L153–207）逐条复核后的缺口。
+</div>
+<table>
+  <tr><th>#</th><th>缺口</th><th>实测</th></tr>
+  <tr><td>①</td><td>S9 背压（下游拥塞反压上游）</td><td class="bad-line">强=0 弱=0，0 命中 —— 未实现</td></tr>
+  <tr><td>②</td><td>6 统一体命名与生成链</td><td class="bad-line">无 <code>tick_source</code>/<code>factor_calc</code>；14 份配置无生成器署名，<code>pipeline.py</code> 固定 10 键并硬编码 <code>// generator: meta.self v1.0.0</code></td></tr>
+  <tr><td>③</td><td>引擎零改动</td><td class="bad-line">锁登记 <code>timer.py</code>=<code>8fdc706a…</code>，磁盘=<code>86ea90e3…</code>，不等；锁校验 8 MISMATCH</td></tr>
+  <tr><td>④</td><td>元统一体 diff=0</td><td class="bad-line">未证明</td></tr>
+  <tr><td>⑤</td><td>T2-8 手写 vs 生成字节比对</td><td class="bad-line">未实施</td></tr>
+  <tr><td>⑥</td><td>U15 算子层门禁</td><td class="bad-line">operators.py 损坏时 <code>cli check</code> 仍返回 <code>ok:true</code></td></tr>
+</table>
+<p style="font-size:14.5px;color:#6b7280">
+说明：本页上部第四节列出的成绩是真实的、可复跑的；第五节列出的缺口同样是真实的、可复跑的。
+两者并列，不做任何一方对另一方的掩盖。
+</p>
+
+<h2>六、下一步（阶段 1–4 任务）</h2>
+<p>任务分解见 <code>v2/tasks.md</code>，规范要求见 <code>v2/spec.md</code> 阶段 1–4 章节。阶段顺序按《2-约束总表》C1 裁决：</p>
+<table>
+  <tr><th>阶段</th><th>目标</th><th>门禁</th><th>状态</th></tr>
+  <tr><td>阶段 0 结界</td><td>引擎 + 种子 + 8 协议 + 三层结界上锁</td><td>是</td><td class="ok-line">已完成</td></tr>
+  <tr><td>阶段 1 纵向打通</td><td>3 统一体端到端（CSV→MA20 文件），C1–C6 六条标准</td><td>硬门禁</td><td>任务已定义</td></tr>
+  <tr><td>阶段 2 协议全空间</td><td>6 统一体覆盖 15 语义 + 10 场景</td><td>硬门禁</td><td class="bad-line">未通过（见第五节）</td></tr>
+  <tr><td>阶段 3 业务铺开</td><td>手写→BodySpec→生成→行为等价→删手写；资源线/配置线扩展</td><td>硬门禁</td><td>任务已定义</td></tr>
+  <tr><td>阶段 4 自举收口</td><td>B1–B4 自举环闭合；四入口同哈希；回滚演练</td><td>硬门禁</td><td>任务已定义</td></tr>
+</table>
+
+<h2>七、怎么读这套材料</h2>
+<p><strong>只看这一页就够</strong>（约 5 分钟）。以下其余文件是证据档案，按需查阅，不必通读：</p>
+<table>
+  <tr><th>文件</th><th>是什么</th><th>什么时候看</th></tr>
+  <tr><td><code>AUDIT-PAGE.html</code>（本页）</td><td>成果展示：系统是什么、规模、截图、已证明/未成立</td><td><strong>先看这个</strong></td></tr>
+  <tr><td><code>REVIEW-MATERIAL-PACK.md</code></td><td>证据索引：每个结论对应哪份 raw 文件、哪个哈希</td><td>要核实某条结论时查</td></tr>
+  <tr><td><code>REVSION-24.md</code></td><td>修订史：22 轮修订逐轮记录</td><td>只查历史，不必通读</td></tr>
+  <tr><td><code>probes/</code></td><td>只读探针：每个检测都能自己跑一遍</td><td>要独立复跑时用</td></tr>
+  <tr><td><code>raw/</code></td><td>原始输出：探针的原始 stdout</td><td>追溯单条读数时用</td></tr>
+</table>
+
+<h3>关键证据文件</h3>
+<ul>
+  <li><code>v2/evidence/stage2/REPORT-*.md</code> —— 各统一体交付报告（signal_pool / delay_feedback / materializer / dashboard_view / delete）</li>
+  <li><code>v2/evidence/stage2/r27-semantic-matrix.txt</code> —— 15 语义逐项实测矩阵（S9 = 0/0 见此处）</li>
+  <li><code>v2/evidence/audit/VERDICT-42-stage2-spec-gate.md</code> —— 现行裁决</li>
+  <li><code>v2/evidence/revpack-20261216/raw/68</code> —— 本页上一版终版渲染读数</li>
+</ul>
+
+<footer>
+  统一体系统 v2 · 成果展示 · 编制 2026-12-18 +08:00<br>
+  本页只呈现实测结果与当前状态，不复述自身修订过程。裁定权在人类审批者。
+</footer>
+
+</div>
+</body>
+</html>

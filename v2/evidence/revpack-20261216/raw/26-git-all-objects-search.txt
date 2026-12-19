@@ -1,0 +1,38 @@
+# command   : D:\Python\python.exe -X utf8 v2/evidence/revpack-20261216/probes/p15_git_all_objects.py
+# cwd       : F:\Downloads\allsystem\unifiedsystem
+# start     : 2026-12-17T01:23:47+08:00
+# end       : 2026-12-17T01:24:01+08:00
+# exit_code : 0
+# ---- stdout ----
+commits_in_history = 86
+reachable_objects = 4002
+batch_all_objects_exit = 0 bytes = 104922222
+all_blobs_hashed = 3550 missing = 0 odd_headers = 0
+
+CONTROL path = v2/core/protocol.py
+CONTROL HEAD:v2/core/protocol.py oid = d3396222318c6aa6bb98e10062868fe202c7d5d3 reachable = True
+CONTROL sha256 = 02c3231e3b15f571d4c5cd9b0b42a54a465807874a390e192d5fc3b319ee441b ; found = True
+
+[FOUND] B_after canvas.py (stale)
+        sha256 = 66ac0659206301cf7c1653e6f391379ac2f2dd3d8e291004ffb926a77b86a6d8
+        blobs 2300255a32c6d60d9daa855ce4cd3af2878ca410 size = 10627 reachable = False
+        commits: (no commit found)
+[FOUND] B_after meta_body.py (stale)
+        sha256 = 72c7cb3e4e28127710931810622207dfe9ec2376c61644ec26d27e047dbefa9e
+        blobs a05b65a6fb0583fc2ccad42ff304cf329c529f08 size = 17610 reachable = False
+        commits: (no commit found)
+[FOUND] B_after index.html (stale)
+        sha256 = 3199146d7e0151fc17de1246ffde40c61b9880089b587b9b4c7de73d83b960f5
+        blobs 44ef40f3bee271673ad5a1ea1c070d7922d0d004 size = 2466 reachable = False
+        commits: (no commit found)
+[FOUND] B_after terminal.js (stale)
+        sha256 = 5cfd5af1a948e0482b2ef194504630cba12722e72f75790668b5ab04d3b79c6c
+        blobs f53ceaf8f814c10443fe48f943f74ad0067e42fa size = 13543 reachable = False
+        commits: (no commit found)
+[FOUND] B_after term.display body.yaml (stale)
+        sha256 = 2c4419b142962b063af6b473ca67b48bc509e1c92e28169cff29ac13b657d8af
+        blobs b6a692710bf60388a60345ff4f25e68988af968f size = 1305 reachable = False
+        commits: (no commit found)
+[NOT-FOUND-PREFIX] B_before engine/timer.py (decl, 12-hex) prefix=7a597ec8b6c1 (searched 3550 blobs incl. unreachable)
+
+P15-DONE

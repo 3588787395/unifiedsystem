@@ -1,0 +1,63 @@
+﻿command: read-only (mtime scan / git status / lock.py / loc.py) | cwd: F:\Downloads\allsystem\unifiedsystem | start: 2026-12-16T14:53:27+08:00
+
+== 1. 本会话（>= 14:40）在 v2/ 下被写入的文件 ==
+14:44:26  v2\evidence\audit\audit2-lock-diskhash.py
+14:44:36  v2\evidence\stage2\r26-lock-diskhash.txt
+14:47:16  v2\evidence\audit\audit2-bc-reachability.py
+14:47:21  v2\evidence\stage2\r26-bc-reachability.txt
+14:52:10  v2\evidence\audit\audit2-v2-selfcheck.py
+14:52:15  v2\evidence\stage2\r26-v2-selfcheck.txt
+14:52:49  v2\evidence\stage2\STAGE2-BLOCKERS-RELEASE-PLAN.md
+14:53:00  v2\evidence\stage2\audit-20261216\AUDIT-REPORT.md
+14:53:27  v2\evidence\stage2\r26-text-only.txt
+
+== 2. 生产代码/配置/锁/产物 中本会话（>= 14:40）被写入的文件（应为空）==
+（空）—— 本会话未写入以上任何路径
+
+== 3. 上述路径内最近一次修改时间（Top 8，证明其为历史遗留而非本轮）==
+12-16 14:31:21  v2\artifacts\factor_ma20.jsonl
+12-16 03:20:02  v2\locks\decisions\DECISION-C-module-switch-syncviz.json
+12-16 03:17:25  v2\meta\__pycache__\canvas.cpython-311.pyc
+12-16 03:17:25  v2\meta\__pycache__\meta_body.cpython-311.pyc
+12-16 03:16:08  v2\meta\canvas.py
+12-16 03:16:08  v2\meta\meta_body.py
+12-16 02:27:39  v2\locks\PENDING-APPROVALS.json
+12-16 02:02:21  v2\meta\__pycache__\assemble.cpython-311.pyc
+
+== 4. git diff --numstat HEAD（v2 生产路径；历史遗留，本会话未动）==
+147	21	v2/cli.py
+2	2	v2/engine/timer.py
+61	6	v2/meta/assemble.py
+100	8	v2/meta/canvas.py
+183	4	v2/meta/meta_body.py
+6	2	v2/pipeline.py
+1121	0	v2/resources/operators.py
+1	0	v2/runtime/spawn.py
+94	0	v2/seal/formation.py
+29	3	v2/terminal/server.py
+36	0	v2/terminal/static/index.html
+144	5	v2/terminal/static/terminal.js
+3	1	v2/tools/verify_staged.py
+
+== 5. lock.py（cwd=v2）==
+结界校验失败：
+  - engine/engine/timer.py
+  - meta/meta/assemble.py
+  - meta/meta/canvas.py
+  - meta/meta/meta_body.py
+  - formation/seal/formation.py
+  - terminal/terminal/server.py
+  - terminal/terminal/static/index.html
+  - terminal/terminal/static/terminal.js
+lock exit=1
+
+== 6. loc.py（cwd=v2）==
+  OK  engine       332 行  常数(无死数)      引擎：行数为常数（不设死数，只要求不随业务增长）
+  OK  meta         657 行  ≤660         元统一体 ≤660 行
+  OK  seed         157 行  ≤800         种子核心 ≤800 行
+  OK  formation    286 行  ≤300         阵法校验器 ≤300 行
+  OK  body_form    104 行  ≤200         色身派生器 ≤200 行
+  OK  stub          27 行  ≤100         最小元测试桩 ≤100 行
+loc exit=0
+
+exit=0 | end: 2026-12-16T14:53:30+08:00

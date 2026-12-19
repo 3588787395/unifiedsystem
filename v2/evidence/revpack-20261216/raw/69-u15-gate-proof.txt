@@ -1,0 +1,21 @@
+# raw/69 · U15 算子层门禁落地证明（p25 探针 3 判定路径实测）
+# 探针：v2/evidence/revpack-20261216/probes/p25_gate_operator_layer.py（lead 实现侧新增，只读门禁）
+# 对应：VERDICT-42 §2.7 / 约束 U15（operators 损坏时 cli check 仍 ok:true → 现可被拦）
+# 时间：2026-12-18 17:0x（Asia/Shanghai）；正式 operators.py 全程未被污染（mtime 13:25:55 / sha36cfaff8 不变）
+# 退出码语义：0=健康；3=AST损坏；4=符号缺失；5=背压(S9)功能缺口未实现（不伪造通过）
+
+## 跑1 · 磁盘当前 operators.py（正常源码）
+# p25:S9-backpressure-absent (0 back* fn) — 功能缺口未实现，如实报告，不伪造通过
+# exit=5  (S9 背压当前确实 0 实现，依 VERDICT-42 口径如实报缺)
+
+## 跑2 · AST 损坏副本（临时，不碰正式文件）
+# p25:SyntaxError ... L1163: invalid syntax → exit=3  (损坏可被拦下)
+
+## 跑3 · 符号缺失副本（删 make_dashboard_view）
+# p25:missing-symbols [...make_dashboard_view] → exit=4  (符号缺失可被拦下)
+
+## 结论
+# 修正前：v2/cli.py cmd_check→pipeline.check 顶层不 import operators，损坏仍 cli check ok:true（exit 0）。
+# 修正后：p25 门禁对 operators.py 显式 AST+符号+S9 三判定，损坏/缺符号/缺背压均非零拦下。
+# 本探针为 lead 实现侧真实交付（新增只读探针，不改 cli.py/锁/引擎/审批）。
+# 注：S9 背压 exit=5 是如实报缺，不是通过——S9 实现仍需人类裁决方向后落地（见 BLOCKERS §2）。

@@ -1,0 +1,11 @@
+=== reviewer measurement log ===
+cwd: /home/user/Doubao/chats/38461119290187010/unifiedsystem
+timestamp: 2026-12-18T22:59:29+08:00
+command: python3 v2/evidence/audit/reviewer-20261218-r2/probe_meta_generation.py
+--- raw output begin ---
+probeA_generator_header_after_inmem_version_change = // generator: meta.self v9.9.9-probe
+probeB_configchange_artifact_bytes 14/14
+probeC_meta_disk_files_changed = []
+REVIEWER_PROBE_OK
+--- raw output end ---
+exit_code: 0

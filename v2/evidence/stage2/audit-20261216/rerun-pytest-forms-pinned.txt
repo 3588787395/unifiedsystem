@@ -1,0 +1,46 @@
+# label : pin the command behind the historical '68 passed, 7 deselected'
+# start : 2026-12-16T11:19:41+08:00
+# cwd   : repo root F:\Downloads\allsystem\unifiedsystem
+# env   : PYTHONPATH=.
+
+# ---- fullspace_form : python -m pytest v2/tests/test_stage2_fullspace.py -q -k form ----
+# start : 2026-12-16T11:19:42+08:00
+# end   : 2026-12-16T11:19:50+08:00
+# exit_code : 0
+# stdout tail :
+  ..................................................................       [100%]
+  66 passed, 9 deselected in 1.36s
+
+# ---- fullspace_bit : python -m pytest v2/tests/test_stage2_fullspace.py -q -k bit ----
+# start : 2026-12-16T11:19:50+08:00
+# end   : 2026-12-16T11:19:53+08:00
+# exit_code : 0
+# stdout tail :
+  ..                                                                       [100%]
+  2 passed, 73 deselected in 0.50s
+
+# ---- fullspace_form_or_bit : python -m pytest v2/tests/test_stage2_fullspace.py -q -k form or bit ----
+# start : 2026-12-16T11:19:53+08:00
+# end   : 2026-12-16T11:19:56+08:00
+# exit_code : 0
+# stdout tail :
+  ....................................................................     [100%]
+  68 passed, 7 deselected in 0.47s
+
+# ---- fullspace_not_snapshot_replay_timer_document : python -m pytest v2/tests/test_stage2_fullspace.py -q -k not snapshot and not replay and not timer and not document ----
+# start : 2026-12-16T11:19:56+08:00
+# end   : 2026-12-16T11:20:01+08:00
+# exit_code : 0
+# stdout tail :
+  ....................................................................     [100%]
+  68 passed, 7 deselected in 1.42s
+
+# ---- alltests_form : python -m pytest v2/tests -q -k form ----
+# start : 2026-12-16T11:20:01+08:00
+# end   : 2026-12-16T11:20:17+08:00
+# exit_code : 0
+# stdout tail :
+  ........................................................................ [ 54%]
+  .............................................................            [100%]
+  133 passed, 310 deselected in 14.03s
+# end : 2026-12-16T11:20:17+08:00

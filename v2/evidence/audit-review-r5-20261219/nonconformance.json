@@ -1,0 +1,169 @@
+[
+  {
+    "id": "NC-01",
+    "title": "人工界面完整度 H1–H25 未实现（后续设计规格 ST5，非阶段2门禁）",
+    "severity": "后续设计（P2）",
+    "req_ids": "H1–H25",
+    "issue": "【层级纠正】H1–H25 出自 v6.0 人工操作界面完整规格，是后续设计目标（ST5），不是阶段2需求或阶段2阻塞项；r4 将其当作当前“需求矩阵”P0 属因果倒置。当前阶段2 的范围是 6 个协议/语义统一体，不包含完整人工设计器。当前系统仅提供只读协议可视化与审核台，不满足“不写代码/不读 YAML/不开终端可完成创建、配置、测试、生成、审查、发布、回滚、审计、协作”的完整设计器要求；前轮审核包未逐项对照 H1–H25，属于遗漏。",
+    "opinion_and_plan": "【意见】将 H1–H25 全部列为未覆盖/部分并进入阻塞设计器收口的缺口；不得用协议表/监控画面冒充设计界面。\n【完善方案】按 PLAN-H-UI 分三批：①设计编辑骨架（H1–H8, H21/H22）：空白画布、资源库、8槽检查器表单、端口连线与流契约草稿、state schema 向导、定时表单、折叠/提升记录、撤销重做/自动保存；②校验/测试/生成/审查（H9–H15, H20）：实时+全量 linter、一键测试分层结果、生成目标/预览/哈希、diff 审查、发布向导/门禁、回滚与审计时间线；③协作/AI/命令/状态栏（H16–H19, H25）：评论任务变更集、AI 面板只改定义、命令面板、底部面板、状态栏。验收：Playwright 逐项走查 25/25 + 截图 + 无 CLI-only 操作。",
+    "owner": "lead",
+    "review_status": "PLAN-H-UI（NC-01，H1–H25 人工界面）:通过",
+    "plans": [
+      "PLAN-H-UI"
+    ],
+    "reviewer_comment": "三批步骤（编辑骨架 H1–H8/H21/H22；校验测试生成审查 H9–H15/H20；协作 AI 命令状态栏 H16–H19/H25）、P0 优先级、25/25 Playwright 走查 + 截图 + 无 CLI-only 操作验收明确。复验：逐项走查 25 条并留录屏/截图。注意不得以监控面板或只读协议视图冒充完整设计器。",
+    "level": "后续设计规格"
+  },
+  {
+    "id": "NC-02",
+    "title": "自由设计工作台 v2.0 验收 1–14 未实现（后续设计规格，非阶段2门禁）",
+    "severity": "后续设计（P2）",
+    "req_ids": "WB-01–WB-14",
+    "issue": "【层级纠正】自由设计工作台 v2.0 出自背景设计文档 v2.0，属后续设计目标；不是阶段2需求源或阶段2 blocker。当前画布是固定 14 体的只读协议视图，不能从空白起步、拖拽连端口、编辑统一体/事件/流/state/函数/定时，也没有底部设计工具面板、命令面板、观测叠加开关。",
+    "opinion_and_plan": "【意见】驳回“当前可视化已符合元统一体 UI 设计界面”的旧口径；必须按工作台 v2.0 实现自由拓扑编辑与配置编译。\n【完善方案】按 PLAN-WB：先实现编辑数据模型与持久化配置（拖入/移动/连线/8槽表单/state schema/延时环检测），再接校验 linter 与编译产物面板，最后接观测只读叠加默认关闭与发布/迁移/审计链；验收逐条跑 v2.0 §11 的 14 条并保存交互录屏/截图。",
+    "owner": "lead",
+    "review_status": "PLAN-WB（NC-02，自由设计工作台 v2.0 14 条）:通过",
+    "plans": [
+      "PLAN-WB"
+    ],
+    "reviewer_comment": "编辑数据模型与持久化（拖入/移动/连线/8 槽表单/state schema/延时环检测）→ 校验 linter 与编译产物面板 → 只读观测叠加默认关闭与发布/迁移/审计链，验收逐条对应 v2.0 §11 14 条。复验：14 条逐条跑通并存交互录屏/截图。建议首批即交付流契约草稿与配置持久化。",
+    "level": "后续设计规格"
+  },
+  {
+    "id": "NC-03",
+    "title": "派生约束 L9 最小自锁基线 ≤200 行信任根缺失（约束总表派生条目）",
+    "severity": "P1",
+    "req_ids": "CON-L9",
+    "issue": "【层级澄清】L9 是约束总表派生实现约束，不在任务书 §三六项手写核心常数内；仍为真实派生缺口。lock.py 现 557 行，不在 ≤200 行最小自锁基线预算内，也未见独立信任根测试。",
+    "opinion_and_plan": "【意见】按 L9 拆分 ≤200 行只读信任根（哈希/审批基本校验），其余编排逻辑不得进入信任根；补行数预算测试。\n【完善方案】PLAN-L9：从 lock.py(557 行) 抽离 ≤200 行只读信任根（仅哈希/审批基本校验，编排逻辑不入信任根）。验收：①`test_lock_trust_root_budget` 自动断言信任根模块（去注释/空行）≤200 行；②独立信任根测试覆盖哈希校验、审批基本校验、拒绝篡改/缺失审批；③现有 `v2/locks/seal.lock.json` sha256 保持 `6c42de22…ac22890` 不变；④复验命令：`pytest v2/tests/test_lock_trust_root.py -q` + `python3 v2/tools/loc.py` + `sha256sum v2/locks/seal.lock.json`。",
+    "owner": "lead",
+    "review_status": "PLAN-L9（NC-03，最小自锁基线 ≤200 行）:通过",
+    "plans": [
+      "PLAN-L9"
+    ],
+    "reviewer_comment": "【R4-R 复审】上轮缺口已补齐，逐条核对：①`test_lock_trust_root_budget` 自动断言信任根模块（去注释/空行）≤200 行；②独立信任根测试覆盖哈希校验、审批基本校验、拒绝篡改/缺失审批；③`v2/locks/seal.lock.json` sha256 保持 6c42de22…ac22890 不变；④复验命令入口已列：`pytest v2/tests/test_lock_trust_root.py -q` + `python3 v2/tools/loc.py` + `sha256sum v2/locks/seal.lock.json`。独立核对：lock.py 现仍 557 行、CON-L9 状态仍『未覆盖』，计划通过不等于缺口关闭；验收测试/信任根模块尚待后续轮次落地，落地后复验命令须实际跑通并留证据。",
+    "level": "派生实现约束/过程"
+  },
+  {
+    "id": "NC-04",
+    "title": "派生约束 K5 软约束、M8 ResourceProtocol 未完整验证",
+    "severity": "P1",
+    "req_ids": "CON-K5, CON-M8",
+    "issue": "【层级澄清】K5/M8 属约束总表派生实现约束；仍为真实派生缺口。K5 能量最低/复合过多告警无实现证据；M8 五类资源统一协议（key/kind/version/paramSchema/provides/requires/selfTest/describe）当前 loader 只有 key→callable。",
+    "opinion_and_plan": "【意见】K5 属软约束需至少验证告警路径；M8 属资源线结构约束，必须统一元数据字段并补 selfTest/describe 测试。\n【完善方案】PLAN-K5：新增复合度统计函数与软告警路径；验收测试 `test_k5_soft_warning.py`：构造超过复合度阈值配置→断言产生告警（code/message/节点 id）且不阻断生成，复验 `pytest v2/tests/test_k5_soft_warning.py -q`。PLAN-M8：ResourceProtocol 统一字段 `key / kind / version / paramSchema / provides / requires / selfTest / describe`；验收测试 `test_resource_protocol.py` 断言五类资源 schema 均含 8 字段、`selfTest()` 与 `describe()` 对每类可调用返回预期结构、`lookup` 仅走协议元数据；不改引擎；复验 `pytest v2/tests/test_resource_protocol.py -q`。",
+    "owner": "lead",
+    "review_status": "PLAN-K5 / PLAN-M8（NC-04，K5 软约束告警、M8 ResourceProtocol）:通过 | PLAN-K5 / PLAN-M8（NC-04，K5 软约束告警、M8 ResourceProtocol）:通过",
+    "plans": [
+      "PLAN-K5",
+      "PLAN-M8"
+    ],
+    "reviewer_comment": "【R4-R 复审】上轮字段清单/断言点缺口已补齐。PLAN-K5：`test_k5_soft_warning.py` 构造超过复合度阈值配置→断言产生告警（code/message/节点 id）且不阻断生成，复验 `pytest v2/tests/test_k5_soft_warning.py -q`。PLAN-M8：统一字段 `key/kind/version/paramSchema/provides/requires/selfTest/describe`；`test_resource_protocol.py` 断言五类资源 schema 8 字段齐全、`selfTest()/describe()` 每类可调用返回预期结构、`lookup` 仅走协议元数据；不改引擎，复验 `pytest v2/tests/test_resource_protocol.py -q`。独立核对：现有 `v2/resources/loader.py` 仍为 key→fn 映射、`RESOURCE_SCHEMAS` 现仅 provides/params，CON-K5/M8 仍『部分』，注册表可扩展、方案可行；验收测试尚待落地，落地后复验须实际通过。 | 【R4-R 复审】上轮字段清单/断言点缺口已补齐。PLAN-K5：`test_k5_soft_warning.py` 构造超过复合度阈值配置→断言产生告警（code/message/节点 id）且不阻断生成，复验 `pytest v2/tests/test_k5_soft_warning.py -q`。PLAN-M8：统一字段 `key/kind/version/paramSchema/provides/requires/selfTest/describe`；`test_resource_protocol.py` 断言五类资源 schema 8 字段齐全、`selfTest()/describe()` 每类可调用返回预期结构、`lookup` 仅走协议元数据；不改引擎，复验 `pytest v2/tests/test_resource_protocol.py -q`。独立核对：现有 `v2/resources/loader.py` 仍为 key→fn 映射、`RESOURCE_SCHEMAS` 现仅 provides/params，CON-K5/M8 仍『部分』，注册表可扩展、方案可行；验收测试尚待落地，落地后复验须实际通过。",
+    "level": "派生实现约束/过程"
+  },
+  {
+    "id": "NC-05",
+    "title": "派生约束 A1–A6 演化/版本/审计未覆盖（阶段3/4及后续）",
+    "severity": "P1",
+    "req_ids": "CON-A1–A6",
+    "issue": "【层级澄清】A1–A6 属后续演化/审计约束，不阻塞阶段2。生命周期状态机、原子配置事务、发布门禁、回滚、schema migration 未实现或仅部分；缺全链路审计。",
+    "opinion_and_plan": "【意见】按 A1–A6 逐条建立状态机 API、变更记录（diff/理由/测试/风险）、回滚演练、migration 拒绝恢复测试与审计时间线；不得以审批 pending 代替实现。\n【完善方案】PLAN-A：在后续设计器/发布阶段新增定义生命周期模块与测试，UI 入口纳入 H13–H15；验收以 API 与界面双路径 + 审计记录验证。",
+    "owner": "lead",
+    "review_status": "PLAN-A（NC-05，A1–A6 演化/版本/审计）:通过",
+    "plans": [
+      "PLAN-A"
+    ],
+    "reviewer_comment": "生命周期状态机 API、原子配置事务、变更记录（diff/理由/测试/风险）、回滚演练、schema migration 拒绝恢复测试与审计时间线，UI 入口纳入 H13–H15，API 与界面双路径验收。方案已明确不得以审批 pending 代替实现。复验：双路径 + 审计记录齐备。",
+    "level": "派生实现约束/过程"
+  },
+  {
+    "id": "NC-06",
+    "title": "B1–B6 自举与阶段4 未到期但需保留路线",
+    "severity": "P2",
+    "req_ids": "CON-B1–B6",
+    "issue": "【层级澄清】B1–B6 对应阶段4，当前未到期；保留路线，不冒充已实现。自举环 B1–B4、自举回滚 B6 尚未实施；当前仅 L1 元统一体。",
+    "opinion_and_plan": "【意见】不把尚未到阶段的 B 组算作阶段2失败，但必须列为设计文档最终目标，未闭合前不得宣布项目完整完成。\n【完善方案】PLAN-B：阶段4按 B1→B2→B3（N≥20 哈希一致）→B4（schema 自校验）→B6（回滚演练）实施并出独立裁决。",
+    "owner": "lead",
+    "review_status": "PLAN-B（NC-06，B1–B6 自举）:通过",
+    "plans": [
+      "PLAN-B"
+    ],
+    "reviewer_comment": "阶段 4 路线 B1→B2→B3(N≥20 配置字节一致)→B4(schema 自校验)→B6(回滚演练)，P2 后阶段；当前不计阶段 2 失败，但未闭合前不得宣布项目完整完成。复验：阶段 4 出独立裁决。",
+    "level": "派生实现约束/过程"
+  },
+  {
+    "id": "NC-07",
+    "title": "派生要求 T2/T3 测试五层能力/先测后开发证据不足",
+    "severity": "P2",
+    "req_ids": "CON-T2, CON-T3",
+    "issue": "【层级澄清】T2/T3 属测试过程派生要求，不改变阶段2协议全空间结论，但为真实缺口。当前以 pytest 承载测试并通过，但五层测试能力分层报告与“先测后开发”流程证据不完整。",
+    "opinion_and_plan": "【意见】补结构化分层报告（L1 黑盒/L2 镜像/L3 注入/L4 白盒/L5 时间旅行）并保留先测后开发记录。\n【完善方案】PLAN-T2：定义五层判据并给现有套件打标生成报告——L1 黑盒（外部可观测事件流/快照/产物行为，不看内部）；L2 镜像（手写参考编码器/独立实现对照字节或事件一致，如 T2-8）；L3 注入（注入坏包/延迟/背压/越权，断言拒绝或告警）；L4 白盒（直接调用内部纯函数/状态机并断言不变量，如阵法/色身/引擎）；L5 时间旅行（快照+事件/定时重放、历史 vs wall clock 一致）。报告固定格式 `v2/evidence/test-layers/{round}.json`，字段 `{layer, requirement_ids[], tests[], passed, failed, evidence}`，验收命令 `python3 v2/tools/test_layers_report.py --check` 且五层各有 ≥1 通过条目、无空层。PLAN-T3：任务开始前先写测试文件/测试统一体（文件头/docstring 标注需求 ID），提交保留先写测试的日志/时间戳记录；复验检查测试文件早于实现改动且任务记录留档。",
+    "owner": "lead",
+    "review_status": "PLAN-T2 / PLAN-T3（NC-07，五层测试能力、先测后开发）:通过 | PLAN-T2 / PLAN-T3（NC-07，五层测试能力、先测后开发）:通过",
+    "plans": [
+      "PLAN-T2",
+      "PLAN-T3"
+    ],
+    "reviewer_comment": "【R4-R 复审】上轮分层判据/报告格式/先测后开发记录缺口已补齐。PLAN-T2：L1 黑盒（外部可观测事件流/快照/产物行为，不看内部）、L2 镜像（手写参考实现对照字节或事件一致，如 T2-8）、L3 注入（坏包/延迟/背压/越权，断言拒绝或告警）、L4 白盒（直接调内部纯函数/状态机断言不变量）、L5 时间旅行（快照+事件/定时重放，历史 vs wall clock 一致）五层判据明确；报告固定 `v2/evidence/test-layers/{round}.json`，字段 `{layer, requirement_ids[], tests[], passed, failed, evidence}`；验收 `python3 v2/tools/test_layers_report.py --check`，五层各 ≥1 通过、无空层。PLAN-T3：先写测试文件/测试统一体（文件头/docstring 标注需求 ID），留存先测后开发日志/时间戳；复验检查测试早于实现改动且记录留档。独立核对：`v2/tools/test_layers_report.py` 与 `v2/evidence/test-layers/` 尚不存在，CON-T2/T3 仍『部分』，报告工具与分层证据待落地。非阻塞建议：T3 复验目前依赖人工核对文件时间戳与留档，后续可补自动化先测后开发顺序检查入口。 | 【R4-R 复审】上轮分层判据/报告格式/先测后开发记录缺口已补齐。PLAN-T2：L1 黑盒（外部可观测事件流/快照/产物行为，不看内部）、L2 镜像（手写参考实现对照字节或事件一致，如 T2-8）、L3 注入（坏包/延迟/背压/越权，断言拒绝或告警）、L4 白盒（直接调内部纯函数/状态机断言不变量）、L5 时间旅行（快照+事件/定时重放，历史 vs wall clock 一致）五层判据明确；报告固定 `v2/evidence/test-layers/{round}.json`，字段 `{layer, requirement_ids[], tests[], passed, failed, evidence}`；验收 `python3 v2/tools/test_layers_report.py --check`，五层各 ≥1 通过、无空层。PLAN-T3：先写测试文件/测试统一体（文件头/docstring 标注需求 ID），留存先测后开发日志/时间戳；复验检查测试早于实现改动且记录留档。独立核对：`v2/tools/test_layers_report.py` 与 `v2/evidence/test-layers/` 尚不存在，CON-T2/T3 仍『部分』，报告工具与分层证据待落地。非阻塞建议：T3 复验目前依赖人工核对文件时间戳与留档，后续可补自动化先测后开发顺序检查入口。",
+    "level": "派生实现约束/过程"
+  },
+  {
+    "id": "NC-08",
+    "title": "阶段0 G6 锁治理仍待人类终审（不是伪造审批）",
+    "severity": "P1",
+    "req_ids": "CON-G6",
+    "issue": "【层级纠正】任务书阶段0要求上锁；当前实测 lock.py status exit1/MISMATCH 9 项。按用户设计阶段口径不作为阶段2复核门禁，但必须列为阶段0待闭环。锁机制与测试存在，但设计阶段锁未重封、A–H 审批 pending/approvers=[]；用户明确不以锁作为本轮门禁。",
+    "opinion_and_plan": "【意见】保持现状，不伪造人类审批；在审核包中列为边界事实。\n【完善方案】PLAN-G6：人类终审后由两名互异非作者人类签署审批→按规范重封→重跑 pytest/故意违规/status；AI 不代签。",
+    "owner": "人类",
+    "review_status": "PLAN-G6（NC-08，锁治理）:通过",
+    "plans": [
+      "PLAN-G6"
+    ],
+    "reviewer_comment": "边界事实：owner 为人类，设计阶段锁未重封、A–H 审批 pending/approvers=[]；AI 不代签、不执行 seal，本轮不以 lock.py status/seal 作为阶段 2 门禁。复验留待人类终审后按规范两名互异非作者人类签署→重封→重跑 pytest/故意违规/status。",
+    "level": "阶段0锁治理"
+  },
+  {
+    "id": "NC-09",
+    "title": "旧审核包（r3及以前）缺少审核结构/进度/缺口/封存",
+    "severity": "P0",
+    "req_ids": "用户 2026-12-19 指令",
+    "issue": "上一版 VISUAL-REVIEW.html 只展示协议可视化/门禁日志，没有逐条对照设计文档/约束总表，也未记录进度、未对未实现项提意见、未封存备份。",
+    "opinion_and_plan": "【意见】上一版审核包判定为不合格，已由本需求驱动审核包替代（本包）；旧包作为历史留存不再作为主审核包。\n【完善方案】本包内置 requirements.json（逐条需求）、progress.json（轮次进度）、nonconformance.json（意见+方案+reviewer 复核）、SEALED-PROGRESS 封存备份与人类终审签署区。",
+    "owner": "lead",
+    "review_status": "PACKAGE-R4（NC-09，旧包替代）:通过",
+    "plans": [
+      "PACKAGE-R4"
+    ],
+    "reviewer_comment": "本审核包已替代旧版 VISUAL-REVIEW.html：195 条派生实现条目台账（非需求源；r4 旧称已纠正）、进度 R1→R4、NC-01–10 意见与方案、SEALED-PROGRESS 封存备份齐备；旧包仅历史留存，不再作为主审核包。",
+    "level": "审核流程"
+  },
+  {
+    "id": "NC-10",
+    "title": "文档一致性：约束总表标注 128 条、实表 99 行（差 29）",
+    "severity": "P1",
+    "req_ids": "DOC-01",
+    "issue": "v2/docs/2-约束总表.md 顶部与摘要声称 128 条硬约束，但 12 组表格逐行合计仅 99 行；缺 29 条未在表内，无法逐条审核与追溯。",
+    "opinion_and_plan": "【意见】不能把 128 当作已审数量；在数量口径修清前，审核矩阵只对被实际列出的 99 条逐条负责，并把 29 条差额列为文档缺口。\n【完善方案】PLAN-DOC-01：reviewer 对照 docs 19 份现行文档核查：若为漏排则补回 29 条表格行并给每行出处；若为汇总算术错误则修正总表标题与《0-摘要》计数，并加一个自动计数校验测试（解析表格=声明值）。完成后更新本审核表重新复核。",
+    "owner": "lead",
+    "review_status": "PLAN-DOC-01（NC-10，约束总表 128 vs 实表 99 差 29）:通过",
+    "plans": [
+      "PLAN-DOC-01"
+    ],
+    "reviewer_comment": "reviewer 已独立复核差 29 属实。方案须先判定 29 条为漏排还是汇总算术错误：漏排则补回 29 条表格行并逐条给出出处；算术错误则修正总表标题与《0-摘要》计数；并落地『解析表格行数 = 声明值』自动计数校验测试。完成后更新需求表重新复核。",
+    "level": "派生实现约束/过程"
+  },
+  {
+    "id": "NC-11",
+    "title": "前版 r4 审核包因果倒置：把 195 条派生实现条目/H/WB 当“需求矩阵”，未按任务书阶段顺序组织审核",
+    "severity": "P0（流程/审核层级，本轮已修正待复核）",
+    "req_ids": "REQ-13 / REQ-16 / 任务书 §一/§四/§六",
+    "issue": "用户指出：“这不是需求，这只是实现需求的一些条目，不要颠倒因果。按规范的顺序来。” r4 的 requirements.json 195 行以“需求”命名，其中 99 条约束总表/44 条阶段2/25 条 H1–H25/14 条 WB/12 条审核流程是派生实现条目或后续设计规格；并把 H1–H25/WB 判 P0 阻塞，导致阶段2被错误呈现为未收口。",
+    "opinion_and_plan": "【意见】需求源只能是设计文档业务/体系目标 + 任务书最终验收；审核顺序必须是“读文档摘要→约束总表核对→阶段0→1→2→3→4 门禁与四件汇报”，派生条目仅作追溯台账并挂父需求；H/WB 属后续设计目标，不作为阶段2门禁。\n【完善方案】r5 已重构：①requirements-source.json 16 条真实需求（任务书+设计文档目标）；②stage-gates.json 按阶段0→4含四件汇报；③implementation-items.json 195 条降级为派生条目并补 layer/parent_req/is_requirement_source=false；④nonconformance 重分层（NC-01/02 标后续设计非阶段2门禁，新增 NC-11）；⑤spec.md §12 固化需求层级与规范顺序；⑥doc 30 份四行摘要核对。验收：固定 reviewer 复核层级与阶段顺序并出 VERDICT-49；包内自检 check_r5 全 PASS。",
+    "owner": "lead",
+    "review_status": "待固定 reviewer 复核（VERDICT-49）",
+    "plans": [
+      "PLAN-R5-ORDER"
+    ],
+    "reviewer_comment": "",
+    "level": "审核流程"
+  }
+]

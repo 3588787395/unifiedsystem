@@ -37,6 +37,14 @@ ELEMENT_FIELDS: dict[str, str] = {
 }
 # 元数据列（不属于 8 字段）
 META_KEYS = frozenset({"category", "pos", "role", "description", "advanced", "source"})
+# 模块开关（v4.0 §2.1/§3.3）：词键 + M 码；依赖与前置声明
+MODULE_KEYS = ("subscribe", "produce", "timer", "children", "snapshot", "migration", "observe", "view", "ui", "persist", "control")
+MODULE_CODES = {"M1": "subscribe", "M2": "produce", "M3": "timer", "M4": "children", "M5": "snapshot", "M6": "migration", "M7": "observe", "M8": "view", "M9": "ui", "M10": "persist", "M11": "control"}
+MODULE_DEP = {"view": "produce", "ui": "view", "observe": "produce", "control": "subscribe"}
+MODULE_REQ = {"snapshot": "schema", "migration": "version"}
+# 模块开关 → contract.effects 中应剔除的记号（v4.0 未规定 observe/persist/control 记号；既有统一体仅 StateUpdate/EventProduce，故为空操作，保留供扩展）
+MODULE_EFFECTS = {"observe": "Observe", "control": "Control"}
+OFF_MARKERS = ("snapshot", "view", "persist")
 
 
 def is_empty(value: Any) -> bool:
@@ -95,6 +103,72 @@ def _topology(unit: dict[str, Any]) -> tuple[set[str], set[str]]:
         produced |= set(_refs(node.get("produce")))
         consumed |= set(_refs(node.get("subscribe")))
     return produced, consumed
+
+
+def _word_key(key: Any, where: str) -> str:
+    word = MODULE_CODES.get(key, key if key in MODULE_KEYS else ("timer" if key == "timers" else ""))
+    if not word:
+        raise ValueError(f"modules 键非法 {key!r} @ {where}（11 键或 M1–M11）")
+    return word
+
+
+def normalize_modules(raw: Any, where: str = "<unknown>") -> dict[str, bool]:
+    """归一 modules 块为完整 11 键表（缺省全开，向后兼容）；列表写法=仅列出的为开。"""
+    table = {key: True for key in MODULE_KEYS}
+    if raw is None:
+        return table
+    if isinstance(raw, list):
+        on = {_word_key(key, where) for key in raw}
+        return {key: (key in on) for key in table}
+    if not isinstance(raw, dict):
+        raise ValueError(f"modules 必须是对象或列表 @ {where}")
+    for key, value in raw.items():
+        word = _word_key(key, where)
+        if isinstance(value, dict):
+            if "on" not in value:
+                raise ValueError(f"modules.{key} 值须为布尔或 {{on: 布尔}} @ {where}")
+            table[word] = value["on"] is not False
+        elif isinstance(value, bool):
+            table[word] = value
+        else:
+            raise ValueError(f"modules.{key} 值须为布尔或 {{on: 布尔}} @ {where}")
+    return table
+
+
+def compile_eliminate(definition: dict[str, Any], modules: dict[str, bool]) -> dict[str, Any]:
+    """装配期消除：关闭的模块不生成其槽位/数据/效果（v4.0 §3.1–§3.3，非运行时 if）。"""
+    off = {key for key, on in modules.items() if not on}
+    if "children" in off and definition.get("children"):
+        raise ValueError(f"children=off 但声明了子体 @ {definition.get('id')}")
+    definition["modules"] = {key: bool(modules.get(key, True)) for key in MODULE_KEYS}
+    for key, blank in (("subscribe", None), ("produce", None), ("timer", None), ("children", []), ("ui", None)):
+        if key in off:
+            definition[key] = blank
+    for key in OFF_MARKERS:
+        if key in off:
+            definition.setdefault("markers", {})[key] = False
+    if "migration" in off and isinstance(definition.get("state"), dict):
+        definition["state"]["migration"] = None
+    effects = definition.setdefault("contract", {}).get("effects")
+    if isinstance(effects, list):
+        drop = {MODULE_EFFECTS[k] for k in off if k in MODULE_EFFECTS}
+        definition["contract"]["effects"] = [e for e in effects if e not in drop]
+    return definition
+
+
+def _module_switches(node: dict[str, Any], nid: str, fail: Any) -> dict[str, bool] | None:
+    """读取 modules 块；只保留**显式声明**的键（未声明键默认开，不触发依赖违约）。"""
+    raw = node.get("modules")
+    if raw is None:
+        return None
+    try:
+        table = normalize_modules(raw, nid)
+    except ValueError as exc:
+        fail("R17", nid, str(exc))
+        return {}
+    keys = raw if isinstance(raw, list) else list(raw)
+    explicit = {_word_key(key, nid) for key in keys}
+    return {key: value for key, value in table.items() if key in explicit}
 
 
 def validate(
@@ -233,6 +307,26 @@ def validate(
                 if slot in slots:
                     fail("R16", nid, f"子体 {slots[slot]} 与 {cid} 槽位重叠 {slot}")
                 slots[slot] = cid
+
+    # ---------- R17 / R18 模块开关（v4.0 §3.3 依赖规则）
+    # 显式键依赖语义：仅当 key 与 dep 均在 modules 中显式声明、key 开而 dep 关时报违约；
+    # 未声明键默认开，不触发。允许的组合（不判违约）：produce=off 无下游订阅；
+    # subscribe=off 且 timer=off 仅被父统一体 fn 内直接调用。
+    for unit in units:
+        for node, _depth, _parent in walk(unit):
+            nid = node.get("id") or unit.get("id") or "<anon>"
+            mods = _module_switches(node, nid, fail)
+            if not mods:
+                continue
+            for key, dep in MODULE_DEP.items():
+                if key in mods and dep in mods and mods[key] and not mods[dep]:
+                    fail("R18", nid, f"模块 {key}=on 但依赖 {dep}=off（v4.0 §3.3）")
+            if mods.get("children") and not node.get("children"):
+                fail("R18", nid, "children=on 却未声明子体（v4.0 §3.3）")
+            state_decl = node.get("state")
+            for key, sub in MODULE_REQ.items():
+                if mods.get(key) and not (isinstance(state_decl, dict) and state_decl.get(sub)):
+                    fail("R18", nid, f"{key}=on 但缺 state.{sub}（v4.0 §3.3）")
 
     # ---------- R14 键合合法性
     # 删除检验的语义（v0.7 F-BIND-13 / v11.0 E16）：删掉任一统一体后，其余统一体仍能编译运行。

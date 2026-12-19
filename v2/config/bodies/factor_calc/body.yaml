@@ -1,0 +1,57 @@
+# 参数组 · 算子（F12 纯算子）。窗口 20：不满不产出（激活 ≠ 计算）。
+id: factor_calc
+role: 算子
+version: 1.0.0
+category: operator
+fn: sdk.factor.ma20
+effects: [StateUpdate, EventProduce]
+# ---- 模块开关（M1–M11，v4.0 §2.1/§3.1）：11 键默认全开，关即编译期消除 ----
+modules:
+  subscribe: true
+  produce: true
+  timer: true
+  snapshot: true
+  observe: true
+  view: true
+  ui: true
+  persist: true
+  control: true
+params:
+  window: 20
+
+state:
+  schema: factor.window20
+  version: 1.0.0
+  fields: [window, last, count]
+
+subscribe:
+  - stream: market.bars
+    filter: null
+    backpressure: block
+
+produce:
+  - stream: factor.ma20
+    payload: snapshot
+
+timer: []
+children: []
+
+pos: { x: 560, y: 200, slot: 1 }
+
+behavior:
+  kind: rolling_indicator
+  indicator: sma
+  window: 20
+  trigger_kind: BarEvent
+  input_field: price
+  output_stream: factor.ma20
+  output_kind: FactorEvent
+  output_field: ma20
+
+ui:
+  title: title
+  role: role
+  fn: fn
+  state: { field: state }
+  in_port: { field: subscribe }
+  out_port: { field: produce }

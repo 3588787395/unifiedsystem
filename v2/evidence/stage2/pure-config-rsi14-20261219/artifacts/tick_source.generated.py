@@ -1,0 +1,23 @@
+# GENERATED - DO NOT EDIT
+# body: tick_source@1.0.0
+# source: bodies/tick_source/body.yaml
+# generator: meta.self v1.0.0
+# fnRef: sdk.source.tick_bars
+FN_REF = "sdk.source.tick_bars"
+BEHAVIOR = "tick_source"
+
+def build(params=None):
+    _p = dict(params or {})
+    import math
+    base = float(_p.get('base', 100.0)); drift = float(_p.get('drift', 0.35)); wave = float(_p.get('wave', 2.4)); symbol = str(_p.get('symbol', "SH000001"))
+    def price(n): return round(base + drift * n + wave * math.sin(n / 3.0), 6)
+    def fn(body, event, engine):
+        state = getattr(body, 'state', None)
+        if not isinstance(state, dict): state = {'cursor': 0, 'emitted': 0, 'skipped': 0}
+        if event.get('kind') == 'TimerEvent':
+            if (event.get('payload') or {}).get('body_id') != body.id: state['skipped'] = int(state.get('skipped', 0)) + 1; return state, []
+            n = int(state.get('cursor', 0)); state['cursor'] = n + 1; state['emitted'] = int(state.get('emitted', 0)) + 1
+            return state, [{'stream': "market.bars", 'kind': 'BarEvent', 'payload': {'symbol': symbol, 'seq': n, 'price': price(n), 'ts': n * 1000}}]
+        return state, []
+    return fn
+# hash: sha256:a4f37ba65038a3670352b123b16374d54584678bba2ca8bc6378f57ace675ae3

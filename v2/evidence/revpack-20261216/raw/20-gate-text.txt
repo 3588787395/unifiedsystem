@@ -1,0 +1,92 @@
+# command   : python -X utf8 v2/evidence/revpack-20261216/probes/p8_gate_text.py
+# cwd       : F:\Downloads\allsystem\unifiedsystem
+# start     : 2026-12-16T22:36:36+08:00
+# end       : 2026-12-16T22:36:39+08:00
+# exit_code : 0
+# ---- stdout ----
+frame ops = 308
+gate ops = 15
+primitive prefixes = {'bubble': 3, 'card': 252, 'gate': 15, 'link': 18, 'particle': 18, 'progress': 2}
+
+== gate rows ==
+[gate.row.calc.ma20] calc.ma20 F28 闸门过  M1● M2● M3● M4● M5● M6● M7● M8● M9● M10● M11●
+[gate.row.dashboard_view] dashboard_view F28 闸门过  M1● M2● M3● M4● M5● M6● M7● M8● M9● M10● M11●
+[gate.row.delay_feedback] delay_feedback F30 闸门过  M1● M2● M3● M4● M5● M6● M7● M8● M9● M10● M11●
+[gate.row.delta.gen] delta.gen F30 闸门过  M1● M2● M3● M4● M5● M6● M7● M8● M9● M10● M11●
+[gate.row.exec.order] exec.order F28 闸门过  M1● M2● M3● M4● M5● M6● M7● M8● M9● M10● M11●
+[gate.row.factor.perf] factor.perf F28 闸门过  M1● M2● M3● M4● M5● M6● M7● M8● M9● M10● M11●
+[gate.row.materializer] materializer F28 闸门过  M1● M2● M3● M4● M5● M6● M7● M8● M9● M10● M11●
+[gate.row.materializer.record] materializer.record F24 闸门过  M1● M2● M3● M4● M5● M6● M7● M8● M9● M10● M11●
+[gate.row.meta.self] meta.self F30 闸门过  M1● M2● M3● M4● M5● M6● M7● M8● M9● M10● M11●
+[gate.row.signal_pool] signal_pool F31 闸门过  M1● M2● M3● M4● M5● M6● M7● M8● M9● M10● M11●
+[gate.row.sink.factor] sink.factor F24 闸门过  M1● M2● M3● M4● M5● M6● M7● M8● M9● M10● M11●
+[gate.row.src.bars] src.bars F30 闸门过  M1● M2● M3● M4● M5● M6● M7● M8● M9● M10● M11●
+[gate.row.src.signal] src.signal F30 闸门过  M1● M2● M3● M4● M5● M6● M7● M8● M9● M10● M11●
+[gate.row.term.display] term.display F24 闸门过  M1● M2● M3● M4● M5● M6● M7● M8● M9● M10● M11●
+
+== gate other (non-row) ids ==
+[gate.box] text='' layer=浮层 shape=圆角矩形
+
+== sample card / switch / anomaly primitives ==
+[card.calc.ma20.counts] 'in 0  out 0'
+[card.calc.ma20.footer] 'fn: sdk.factor.ma20   timer: —'
+[card.calc.ma20.frame] ''
+[card.calc.ma20.in_port] '○ market.bars'
+[card.calc.ma20.out_port] '● factor.ma20'
+[card.calc.ma20.role] '算子'
+[card.calc.ma20.six.0] ''
+[card.calc.ma20.six.1] ''
+[card.calc.ma20.six.2] ''
+[card.calc.ma20.six.3] ''
+[card.calc.ma20.six.4] ''
+[card.calc.ma20.six.5] ''
+[card.calc.ma20.six.state] '未验证（无六件事证据）'
+[card.calc.ma20.state] ''
+[card.calc.ma20.state_text] 'state: schema=factor.window20 v1.0.0'
+[card.calc.ma20.test] ''
+[card.calc.ma20.title] 'calc.ma20'
+[card.calc.ma20.warn] '⚠ 未验证（尚无六件事证据）'
+[sw?] gate.row.calc.ma20 'calc.ma20 F28 闸门过  M1● M2● M3● M4● M5● M6● M7● M8● M9● M10● M11●'
+[sw?] gate.row.dashboard_view 'dashboard_view F28 闸门过  M1● M2● M3● M4● M5● M6● M7● M8● M9● M10● M11●'
+[sw?] gate.row.delay_feedback 'delay_feedback F30 闸门过  M1● M2● M3● M4● M5● M6● M7● M8● M9● M10● M11●'
+[sw?] gate.row.delta.gen 'delta.gen F30 闸门过  M1● M2● M3● M4● M5● M6● M7● M8● M9● M10● M11●'
+[sw?] gate.row.exec.order 'exec.order F28 闸门过  M1● M2● M3● M4● M5● M6● M7● M8● M9● M10● M11●'
+[sw?] gate.row.factor.perf 'factor.perf F28 闸门过  M1● M2● M3● M4● M5● M6● M7● M8● M9● M10● M11●'
+[sw?] gate.row.materializer 'materializer F28 闸门过  M1● M2● M3● M4● M5● M6● M7● M8● M9● M10● M11●'
+[sw?] gate.row.materializer.record 'materializer.record F24 闸门过  M1● M2● M3● M4● M5● M6● M7● M8● M9● M10● M11●'
+[sw?] gate.row.meta.self 'meta.self F30 闸门过  M1● M2● M3● M4● M5● M6● M7● M8● M9● M10● M11●'
+[sw?] gate.row.signal_pool 'signal_pool F31 闸门过  M1● M2● M3● M4● M5● M6● M7● M8● M9● M10● M11●'
+[sw?] gate.row.sink.factor 'sink.factor F24 闸门过  M1● M2● M3● M4● M5● M6● M7● M8● M9● M10● M11●'
+[sw?] gate.row.src.bars 'src.bars F30 闸门过  M1● M2● M3● M4● M5● M6● M7● M8● M9● M10● M11●'
+[sw?] gate.row.src.signal 'src.signal F30 闸门过  M1● M2● M3● M4● M5● M6● M7● M8● M9● M10● M11●'
+[sw?] gate.row.term.display 'term.display F24 闸门过  M1● M2● M3● M4● M5● M6● M7● M8● M9● M10● M11●'
+sw-like prims = 14
+
+== anomaly / broken / link prims ==
+[link.calc.ma20->dashboard_view] text='' layer=连线 shape=贝塞尔曲线
+[link.calc.ma20->sink.factor] text='' layer=连线 shape=贝塞尔曲线
+[link.delay_feedback->dashboard_view] text='' layer=连线 shape=贝塞尔曲线
+[link.delay_feedback->src.signal] text='' layer=连线 shape=贝塞尔曲线
+[link.delta.gen->materializer] text='' layer=连线 shape=贝塞尔曲线
+[link.exec.order->dashboard_view] text='' layer=连线 shape=贝塞尔曲线
+[link.exec.order->factor.perf] text='' layer=连线 shape=贝塞尔曲线
+[link.factor.perf->dashboard_view] text='' layer=连线 shape=贝塞尔曲线
+[link.factor.perf->delay_feedback] text='' layer=连线 shape=贝塞尔曲线
+[link.materializer->dashboard_view] text='' layer=连线 shape=贝塞尔曲线
+[link.materializer->materializer.record] text='' layer=连线 shape=贝塞尔曲线
+[link.meta.self->term.display] text='' layer=连线 shape=贝塞尔曲线
+[link.signal_pool->dashboard_view] text='' layer=连线 shape=贝塞尔曲线
+[link.signal_pool->signal_pool] text='' layer=连线 shape=贝塞尔曲线
+[link.src.bars->calc.ma20] text='' layer=连线 shape=贝塞尔曲线
+[link.src.bars->signal_pool] text='' layer=连线 shape=贝塞尔曲线
+[link.src.signal->dashboard_view] text='' layer=连线 shape=贝塞尔曲线
+[link.src.signal->exec.order] text='' layer=连线 shape=贝塞尔曲线
+
+== approval words in any prim text ==
+'审批': 0 []
+'批准': 0 []
+'approv': 0 []
+'appro': 0 []
+'pending': 0 []
+'待签': 0 []
+P8-DONE

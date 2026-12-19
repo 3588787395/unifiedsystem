@@ -1,4 +1,9 @@
-# UI 强制可视化 · 交付说明（待审批）
+# UI 强制可视化 · 交付说明（**时点文档；交付物未验收，审批单 B 未签署**）
+
+> **口径声明（2026-12-18 reviewer 标注）**：本文件写于 2026-12-14 前后，标题原为「交付说明（待审批）」。
+> 按 `v2/spec.md` L3–5，**审批是完成后的结论事件，不是开工前置**；此处记的是**治理欠账**（`DECISION-B` 的 `approvers: []`），不是停工理由。
+> 当前事实：`DECISION-B` 仍 `pending`；用锁校验 `python v2/tools/lock.py status` = **exit 1 / 8 MISMATCH**（差异含 `engine/timer.py` 等，见 `v2/spec.md` §10 与 `v2/evidence/audit/README.md`「当前状态」）。
+> 生效总裁决：VERDICT-42 —— 阶段 2 不通过 / 未验收 / 暂扣。造锁（`lock.py seal`）与用锁（`lock.py` / `status`）是两件事，不得混说。
 
 用户指令：**"人类只有 UI 强制可视化达成，才可审核"**（铁律 §四）。
 本文件说明 UI 强制可视化当前达成了什么、如何验证、以及为什么还不能提交。
@@ -92,8 +97,9 @@ UI 实现改了 5 个**结界文件**：
 | `v2/terminal/static/terminal.js` | terminal | 点击/协议表渲染 |
 
 按 v14.0 §2.6 / v22.0 Y4，结界改动需 **≥2 名非作者人类审批**。实现者不得自批。
+（**2026-12-18 注**：这是**治理约束**，不是开工前置；审批是完成后的结论事件，见 `v2/spec.md` L3–5。）
 
-当前门禁状态（实测）：
+当前门禁状态（**2026-12-14 时点实测**，非当前值；当前值见 `v2/spec.md` §10 与 `v2/evidence/audit/README.md`「当前状态」：exit 1 / 8 MISMATCH）：
 ```
 $ python v2/tools/lock.py
 结界校验失败：
@@ -104,6 +110,7 @@ $ python v2/tools/lock.py
   - terminal/terminal/static/terminal.js
 exit=1
 ```
+（该输出是**用锁校验**：只读比对，不写锁。造锁是 `python v2/tools/lock.py seal`，两件事。）
 
 审批单已就绪：`v2/locks/decisions/DECISION-B-ui-forced-visualization.json`
 （`status: pending`、`approvers: []`、`sha256_after` 已填实际值）
@@ -124,11 +131,11 @@ exit=1
 
 ---
 
-## 5. 待审批清单（两件，同一处境）
+## 5. 未签署清单（两件，同一处境；旧标题「待审批清单」）
 
 | 单 | 内容 | 状态 |
 |---|---|---|
-| `A-form-bit-order` | `core/protocol.py` 形态号位序修复 | pending，等待签署 |
-| `B-ui-forced-visualization` | UI 强制可视化 5 文件 | pending，等待签署 |
+| `A-form-bit-order` | `core/protocol.py` 形态号位序修复 | pending（审批位未签署） |
+| `B-ui-forced-visualization` | UI 强制可视化 5 文件 | pending（审批位未签署） |
 
-两单都缺 **第二名非作者人类审批人**。这是制度约束，不是技术问题。
+两单的 `approvers` 均为 `[]`（缺第二名非作者人类审批人）。**这是治理欠账，不是开工前置、也不是技术阻断**（`v2/spec.md` L3–5）；按 `v2/spec.md` §10，交付物是否达标看结果证据，当前结论见 VERDICT-42（阶段 2 不通过/未验收/暂扣）。

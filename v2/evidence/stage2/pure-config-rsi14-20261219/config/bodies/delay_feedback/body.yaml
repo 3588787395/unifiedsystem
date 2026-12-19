@@ -1,0 +1,82 @@
+# 统一体系统 · 延迟统一体（ST2 2.3 delay_feedback）
+# 覆盖：S5 反馈环「双向订阅必须有延迟统一体打断」（R9 / U11）、
+#       S2 定时驱动出队「TimerEvent 驱动产出，不到时无事件」、S13 唯一定时器
+# 场景：SC4 反馈环「信号→执行→绩效→延迟→信号」，无死锁
+#
+# ---- 形态号推导（v21.0 §4 / v20.0 §6.2；位权由 F01/F02/F04/F08/F16 反解）----
+#   state     有 → 16   （延迟队列必须住在 state 里，快照才带得走）
+#   subscribe 有 →  8   （factor.perf 入队 + engine.to_bus 的 TimerEvent 出队）
+#   produce   有 →  4   （feedback.signal 回吐给信号源）
+#   timer     有 →  2   （flush_delay：出队的唯一节拍；dequeue 由引擎唯一定时器驱动）
+#   children  无 →  0
+#   ------------------------------------------------------------
+#   16 + 8 + 4 + 2 = 30 → F30「有状态定时算子」
+#   （不是 F00/F16：本统一体有端口、有定时，具备对外能力，R13 合法）
+id: delay_feedback
+role: 延迟
+version: 1.0.0
+category: delay
+fn: sdk.delay.feedback
+effects: [StateUpdate, EventProduce]
+# ---- 模块开关（M1–M11，v4.0 §2.1/§3.1）：11 键默认全开，关即编译期消除 ----
+modules:
+  subscribe: true
+  produce: true
+  timer: true
+  snapshot: true
+  observe: true
+  view: true
+  ui: true
+  persist: true
+  control: true
+params:
+  # 延迟拍数：入队后第 delay 个定时边界才出队（显式延迟，S5 的打断量）
+  delay: 2
+  # 延迟队列上界：满则不再入队并记 overflow；流层背压 block 反压上游（S9），不丢弃、不死等
+  capacity: 8
+
+state:
+  # 延迟队列住在 state 里（不是藏在 fn 的闭包里）：字节级快照自带在途延迟，重放不丢
+  schema: delay.feedback
+  version: 1.0.0
+  fields: [tick, delay_queue, enqueued, dequeued, skipped, max_depth, overflow]
+
+subscribe:
+  # 入队侧：绩效到达只排队，就地不回吐（这就是「反馈环打断」）
+  - stream: factor.perf
+    filter: {kind: PerformanceEvent}
+    backpressure: block
+  # 出队侧：引擎唯一定时器把 TimerEvent 发到总线，订阅者在 fn 内判断是不是自己
+  #（别人的 TimerEvent 只登记 skipped —— 激活 ≠ 计算）
+  - stream: engine.to_bus
+    filter: {kind: TimerEvent}
+    backpressure: block
+
+produce:
+  # 回吐给信号源，形成闭环「…→延迟→信号」
+  - stream: feedback.signal
+    payload: snapshot
+
+# 唯一节律来源（S13 / E7 / E8 / U6）：
+#   interval>0、end_time=inf 合法（R4）；续订与 TimerEvent 发布**全部由引擎唯一定时器负责**，
+#   本统一体的 fn 只消费 TimerEvent，从不返回 next_trigger、不参与续订。
+timer:
+  - kind: flush_delay
+    interval: 1
+    end_time: inf
+
+children: []
+
+pos: { x: 560, y: 380, slot: 2 }
+
+ui:
+  title: title
+  role: role
+  fn: fn
+  state: { field: state }
+  in_port: { field: subscribe }
+  out_port: { field: produce }
+  timer: { field: timer }
+
+behavior:
+  kind: delay_feedback

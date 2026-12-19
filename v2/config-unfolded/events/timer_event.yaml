@@ -1,0 +1,9 @@
+# 事件字典 · 定时到时事件（引擎唯一定时器发布）
+kind: TimerEvent
+category: Timer
+schema: TimerRegistration
+version: 1.0.0
+# 唯一定时器“先续订、再发布到总线”（v0.7 L131/L248、F-ENG-15）；
+# 订阅者按订阅表接收，在 fn 内处理
+producer: engine
+streams: [engine.to_bus]

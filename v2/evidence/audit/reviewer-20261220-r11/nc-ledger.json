@@ -1,0 +1,181 @@
+{
+ "total": 13,
+ "ncs": [
+  {
+   "id": "NC-01",
+   "title": "H1–H25 人工界面完整规格未实现",
+   "severity": "P1",
+   "r6_status": "open",
+   "current_status": "partial",
+   "evidence": [
+    "独立 Chromium H 25/25 通过；后端路由齐备",
+    "部分项后端持久化/并发深度未验证"
+   ],
+   "gaps": [
+    "协作/AI/面板/撤销重做深度；与设计文档逐条语义比对"
+   ],
+   "plan_review": "补后端深度测试与设计文档逐条映射，不得把前端动作勾选当完成。"
+  },
+  {
+   "id": "NC-02",
+   "title": "自由设计工作台 v2.0 验收 1–14 未实现",
+   "severity": "P1",
+   "r6_status": "open",
+   "current_status": "partial",
+   "evidence": [
+    "WB 14/14 浏览器走查通过；任意拓扑/容器/子边/删除/DSL/编译计划/观测/回滚审计有路由"
+   ],
+   "gaps": [
+    "配置期编译器与运行态只读镜像的边界测试不足"
+   ],
+   "plan_review": "补镜像只读契约与编译器计划一致性测试。"
+  },
+  {
+   "id": "NC-03",
+   "title": "L9 信任根 ≤200 行且测试覆盖",
+   "severity": "P2",
+   "r6_status": "open",
+   "current_status": "closed",
+   "evidence": [
+    "lock_trust_root.py 100 行≤200；test_lock_trust_root 4 用例通过（篡改/缺失/审批人/只读）"
+   ],
+   "gaps": [],
+   "plan_review": "保持信任根边界；lock.py 编排层不纳入信任根。"
+  },
+  {
+   "id": "NC-04",
+   "title": "K5/M8 协议测试与软告警",
+   "severity": "P2",
+   "r6_status": "open",
+   "current_status": "closed",
+   "evidence": [
+    "test_k5_soft_warning 3 用例、test_resource_protocol 3 用例通过"
+   ],
+   "gaps": [],
+   "plan_review": "保持协议字段与软告警回归。"
+  },
+  {
+   "id": "NC-05",
+   "title": "A1–A6 演化审计/AI 面板/审计链未实现",
+   "severity": "P1",
+   "r6_status": "open",
+   "current_status": "partial",
+   "evidence": [
+    "evolution.py 状态机/变更记录/回滚/schema 闸门/哈希链实现；test_evolution_lifecycle 5 用例"
+   ],
+   "gaps": [
+    "审计历史持久化、多角色/并发审计链未独立验证"
+   ],
+   "plan_review": "补持久化审计链与并发写入测试。"
+  },
+  {
+   "id": "NC-06",
+   "title": "阶段4 B1–B6 自举/回滚未实现",
+   "severity": "P1",
+   "r6_status": "open",
+   "current_status": "partial",
+   "evidence": [
+    "B1–B4 进程内计算；engine_participates=false；B6 临时目录迁移"
+   ],
+   "gaps": [
+    "B3 非独立再生等价；无真实产物树回滚演练；自举环未端到端"
+   ],
+   "plan_review": "构建种子→生成→再生→回种子的独立自举环并留字节/哈希证据。"
+  },
+  {
+   "id": "NC-07",
+   "title": "T2/T3 L1–L5 报告与先测后开发留档",
+   "severity": "P2",
+   "r6_status": "open",
+   "current_status": "partial",
+   "evidence": [
+    "L1 6/L2 3/L3 6/L4 23/L5 3，unclassified=[]；test-first 38 条"
+   ],
+   "gaps": [
+    "mtime 顺序未由 CI 强制；CI 测试发现 0 用例（pytest-only）"
+   ],
+   "plan_review": "把先测顺序纳入门禁校验，统一 CI 测试协议。"
+  },
+  {
+   "id": "NC-08",
+   "title": "G6 人类审批未闭环（程序事实）",
+   "severity": "P0",
+   "r6_status": "open",
+   "current_status": "open",
+   "evidence": [
+    "seal.lock.json sha 6c42de22…ac22890；PENDING-APPROVALS 3acc7e6b…0deaf5；三单 pending、approvers=[]、无 signer；未执行 seal"
+   ],
+   "gaps": [
+    "需人类书面批准后重封；AI 不代签"
+   ],
+   "plan_review": "程序事实单列；审批闭环前不得宣布阶段通过或封存。"
+  },
+  {
+   "id": "NC-09",
+   "title": "旧包替代与历史包只读",
+   "severity": "P2",
+   "r6_status": "closed",
+   "current_status": "closed",
+   "evidence": [
+    "r4/r5/r6/r7 包抽检哈希未变；历史裁决 VERDICT-42–52 复算一致"
+   ],
+   "gaps": [],
+   "plan_review": "保持历史包只读。"
+  },
+  {
+   "id": "NC-10",
+   "title": "约束总表文档差额（128 vs 表内）",
+   "severity": "P2",
+   "r6_status": "open",
+   "current_status": "closed",
+   "evidence": [
+    "test_constraint_table_count 2 用例通过：声明 99 = 分组和 99 = 解析数据行 99，唯一 ID 无冲突"
+   ],
+   "gaps": [
+    "4-审核规范.md 仅同步至 §13.5，缺 §13.6/13.7/13.8（P2 文档回写）"
+   ],
+   "plan_review": "回写 R8–R11 规范章节并保持 spec/审核规范双侧一致。"
+  },
+  {
+   "id": "NC-11",
+   "title": "r4 因果倒置（需求源 vs 派生约束）",
+   "severity": "P2",
+   "r6_status": "closed",
+   "current_status": "closed",
+   "evidence": [
+    "需求源/派生约束分层在 requirements-ledger 保留；规范顺序未再倒置"
+   ],
+   "gaps": [],
+   "plan_review": "保持分层口径。"
+  },
+  {
+   "id": "NC-12",
+   "title": "纯配置链断裂（R6 五项阻断）",
+   "severity": "P0",
+   "r6_status": "blocking",
+   "current_status": "partial",
+   "evidence": [
+    "G1 CLI 可写 / G2 界面闭环 / G3 可执行产物 / G5 新算子端到端 / G6 重生成一致与下一事务生效 已由真实实现消除并复核",
+    "G4：12/12 业务体运行期由生成模块加载（独立 g4-runtime-check），探针 pure_config_ready=true",
+    "R7 旧缺口 1/12 已补齐"
+   ],
+   "gaps": [
+    "常驻 2 体仍 factory 包裹；探针 G4 仅源码口径，未校验运行期加载（已补强但未固化进探针）",
+    "定义库 verify 报红；阶段3 模板未活部署；治理锁未封"
+   ],
+   "plan_review": "把运行期加载校验纳入探针；收口常驻体边界；修复定义库后再评纯配置门禁关闭。"
+  },
+  {
+   "id": "NC-13",
+   "title": "R5 审核失职（流程缺陷）",
+   "severity": "P2",
+   "r6_status": "open",
+   "current_status": "closed",
+   "evidence": [
+    "本轮独立复核不沿用 lead 自述；探针/测试/浏览器/哈希均复跑"
+   ],
+   "gaps": [],
+   "plan_review": "维持固定 reviewer 独立复核流程。"
+  }
+ ]
+}

@@ -1,0 +1,62 @@
+{
+  "review": "R14 增量复核（VERDICT-54 P2-f）",
+  "reviewed_at": "2026-12-20",
+  "head": "84d8786d6f71187d2a5e7789d5ea62717f2774e0",
+  "closed": [
+    "P2-f"
+  ],
+  "retained": [
+    "P0-1 人类治理事实",
+    "P2-c 托管 CI 未触发",
+    "P2-e T2-8 独立性保留"
+  ],
+  "measured_r14": {
+    "pytest": "556 passed exit 0",
+    "targeted_tests": "13 passed exit 0",
+    "layers": "L1 6 / L2 3 / L3 6 / L4 28 / L5 3, unclassified=[]",
+    "ci_r1_r7": "R1–R7 全 true",
+    "loc": "meta 639≤660 全 OK",
+    "stage34": "exit 0, 100 模板/12 kinds/100 distinct, four_entry_ok=true",
+    "four_entry": "all_ok=true, unique_pids=4, unique_digests=1, unique_artifact_digests=1, 各入口 isolated_process=true/returncode=0/artifact_exists=true",
+    "first_gate": "17 对 check exit 0",
+    "unittest_bridge": "Ran 5 tests OK"
+  },
+  "deliverables": [
+    {
+      "path": "v2/evidence/audit/VERDICT-54-r12-full-audit.md",
+      "bytes": 36665,
+      "sha256": "80695e04374e93ef84a9cd1970284dd5e93e629feffb89d2bd2fdffc29a1c323"
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r12/verdict.json",
+      "bytes": 13505,
+      "sha256": "3fec874b2538b08c3ed4b8c2932641f8ab1434dbf1032feff66a26549636b5f0"
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r12/progress.json",
+      "bytes": 3749,
+      "sha256": "dc39bdad227e693f635c048d1dec2619f0d36c40d6a749192915df6d89261f38"
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r12/stage-ledger.json",
+      "bytes": 4438,
+      "sha256": "8ec672aeffbc21773e00cde39fef6c61d1d4fd1eaccff4c5ed47af2faa3048d4"
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r12/requirements-ledger.json",
+      "bytes": 12941,
+      "sha256": "b519b474ead20e5a362a347fff2fc4aabd1761bb32e0eda0e093e6f0a3a67d31"
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r12/nc-ledger.json",
+      "bytes": 5909,
+      "sha256": "c9bb3093c592e204163d12ce632070a07095a0e037bca90070621b67a92ae330"
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r12/audit-pack.html",
+      "bytes": 1338030,
+      "sha256": "a7ffca5f9449b6dee23f5085136d67f2d51b3778604a24cdbb155bb804a36fbf"
+    }
+  ],
+  "r14_raw_dir": "v2/evidence/audit/reviewer-20261220-r14/raw/"
+}

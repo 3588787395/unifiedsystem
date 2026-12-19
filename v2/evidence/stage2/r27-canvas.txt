@@ -1,0 +1,23 @@
+﻿================================================================================
+证据：阶段 2 活画布截图（Playwright 真实像素 + HUD 两次采样 + 关键区域文本）
+command : python v2/evidence/audit/shot_stage2.py http://127.0.0.1:8791/?ws=8792
+server  : python v2/cli.py run --port 8791  (background job pwsh-cbcbf20ea09843e8)
+cwd     : F:\Downloads\allsystem\unifiedsystem
+start   : 2026-12-16T15:26:36+08:00
+================================================================================
+URL: http://127.0.0.1:8791/?ws=8792
+HUD: 图元 308 · 相机 (0, 0) ×1.00 · 帧 09c2ce6ac418
+SHOT1: F:\Downloads\allsystem\unifiedsystem\v2\evidence\stage2\r27-canvas.png
+HUD2: 图元 308 · 相机 (0, 0) ×1.00 · 帧 720362a49d14
+HUD 两次采样相同 = False
+SHOT2: F:\Downloads\allsystem\unifiedsystem\v2\evidence\stage2\r27-canvas-later.png
+selector #gate: 不存在
+selector #gates: 不存在
+selector #switches: 不存在
+selector #protocol: 不存在
+selector #hud: len=41 text=图元 308 · 相机 (0, 0) ×1.00 · 帧 c5ed50eca334
+
+控制台消息：0 条（无 pageerror）
+
+exit_code : 0
+end       : 2026-12-16T15:27:06+08:00

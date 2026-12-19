@@ -1,0 +1,7 @@
+// GENERATED - DO NOT EDIT
+// body: src.signal@1.0.0
+// source: bodies/src.signal/body.yaml
+// generator: meta.self v1.0.0
+
+{"children":[],"definition":{"contract":{"effects":["StateUpdate","EventProduce"],"fnRef":"sdk.factor.signal"},"id":"src.signal","produce":{"streams":[{"payload":"snapshot","stream":"factor.signal"}]},"role":"信号源","selftest":{"suite":["contract","snapshot","property"]},"state":{"migration":null,"schema":"source.signal","version":"1.0.0"},"subscribe":{"streams":[{"backpressure":"block","filter":{"kind":"TimerEvent"},"stream":"engine.to_bus"},{"backpressure":"block","filter":{"kind":"FeedbackEvent"},"stream":"feedback.signal"}]},"timer":{"specs":[{"end_time":"inf","interval":1,"kind":"emit_signal"}]},"ui":{"paramSchema":{"angle":0.9,"arm_at":2,"gain":0.5},"ui":{"fn":"fn","in_port":{"field":"subscribe"},"out_port":{"field":"produce"},"role":"role","state":{"field":"state"},"timer":{"field":"timer"},"title":"title"}},"version":"1.0.0"},"source":"bodies/src.signal/body.yaml"}
+hash: sha256:1b7448c528719fc8987626a9c6da6efc68d2cb071ab4efa2946ed2724b0ea37a

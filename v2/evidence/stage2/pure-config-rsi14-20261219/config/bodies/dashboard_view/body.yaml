@@ -1,0 +1,116 @@
+# 统一体系统 · 视图统一体（ST2 2.3 dashboard_view）
+# 文档原文（docs/deepseek_txt_20261211_dccfef.txt）：
+#   L163 「6. dashboard_view：视图统一体（覆盖：多流订阅、跨统一体事件流、UI 包可跑）」
+#   L357 「│ UI/无UI  │ 同源执行计划；差异只在是否编译进视图统一体 │」
+#   L48  「A3  统一体是唯一节点类型；算子/池/视图/源/设计/编译/校验是角色描述。」
+#   L190 「SC8  删除检验：删视图/删延迟/删池，其余仍编译运行」
+#
+# 形态号 F28「有状态算子」：state16 + subscribe8 + produce4 = 28
+#   位权（v21.0 §4 组合表，见 v2/core/protocol.py FORM_BIT）：children1 / timer2 / produce4 / subscribe8 / state16。
+#   推导（逐字段，按本文件实际写了什么）：
+#     subscribe 有（7 条流）→ +8   「多流订阅」是 ST2 给的**第一职责**
+#     produce   有（1 条流）→ +4   「UI 包可跑」要有帧出口；无 UI 时本体不生成，这条流随之消失
+#     state     有          → +16  多流合并必须缓冲：七条流的事件交错到达，
+#                                  帧是"当前各格的最新值"（snapshot 语义），这就需要每个格子的状态。
+#                                  **这是 F24 与 F28 的分界点**：F24 只能"一进一出"（每事件即帧、无留存），
+#                                  做得到，但那样"视图内容"只活在一帧里、不能被快照、不能跨帧对照，
+#                                  也就不满足 UI/无 UI 的 state 形状一致性，无法做快照互通。
+#     timer     空          → +0   帧的节律由事件到达决定；加定时器就会出现"无事发生也出帧"的空转，
+#                                  且会让视图的推进依赖定时边界（SC6 回测事件时间 vs 实盘 wall clock 的分叉源）。
+#     children  空          → +0   视图不持有内聚子体；各格的数据来自事件流（S11 跨统一体只能事件流），
+#                                  加子体等于把别人的 state 复制进来，直接违反 S11 与"删视图其余仍运行"。
+#   合计 16 + 8 + 4 = F28。F00（全无）/F16（只有 state）均非法，本形态与二者无关。
+id: dashboard_view
+role: 视图
+version: 1.0.0
+category: view
+fn: sdk.dashboard.view
+effects: [StateUpdate, EventProduce]
+# ---- 模块开关（M1–M11，v4.0 §2.1/§3.1）：11 键默认全开，关即编译期消除 ----
+modules:
+  subscribe: true
+  produce: true
+  timer: true
+  snapshot: true
+  observe: true
+  view: true
+  ui: true
+  persist: true
+  control: true
+params:
+  # 视图里 MA 格的回看长度（只用于描述视图口径，不改写任何上游载荷）
+  ma_window: 20
+  # 池面板的容量口径（与 signal_pool 的 capacity 同一口径：4）
+  capacity: 4
+
+state:
+  schema: dashboard.view
+  version: 1.0.0
+  # ledger：每条见过的流 → 条数 + 最后一条载荷的规范字节（"跨统一体事件流"的可核对落点）
+  # frames / seen / skipped：计数（形状是常量，快照恢复后字节比对不因键集合不同而假失败）
+  # pads：七格视图内容（ma20/pool/entity/signal/order/perf/feedback），每格带 source（产出者 id）
+  fields: [ledger, frames, seen, skipped, pads, last_frame]
+
+subscribe:
+  # ---- 多流订阅（ST2 职责 1）：七个不同产出者的流，一张订阅表 ----
+  # 每条都是 backpressure: block —— 与 term.display 的 in_port 口径一致（见文件末尾 §背压）。
+  # ---- 因子格：factor_calc 产出 ----
+  - stream: factor.ma20
+    filter: {kind: FactorEvent}
+    backpressure: block
+  # 池格：signal_pool 的**展开态观测端**（池全貌快照，不碰池自身计数）
+  - stream: pool.signals.drain
+    filter: {kind: PoolEvent}
+    backpressure: block
+  # 实体格：materializer 产出（全量快照，无基线依赖）
+  - stream: entity.snapshots
+    filter: {kind: EntitySnapshot}
+    backpressure: block
+  # 反馈环四格：signal / order / perf / feedback，四个不同统一体
+  - stream: factor.signal
+    filter: {kind: SignalEvent}
+    backpressure: block
+  - stream: exec.order
+    filter: {kind: OrderEvent}
+    backpressure: block
+  - stream: factor.perf
+    filter: {kind: PerformanceEvent}
+    backpressure: block
+  - stream: feedback.signal
+    filter: {kind: FeedbackEvent}
+    backpressure: block
+
+produce:
+  # UI 包可跑（ST2 职责 3）：唯一的产出是视图帧。无 UI 时本体不生成，
+  # 这条流没有任何产出者 —— 其余统一体的执行结果不变（L357）。
+  - stream: dashboard.frames
+    payload: snapshot
+
+timer: []
+
+children: []
+
+pos: { x: 160, y: 620, slot: 4 }
+
+# §背压（为什么是 block 而不是 drop —— 这是实测出来的，不是风格问题）
+# 引擎的投递模型是「每 step 把各流 buffer 一次性 drain 成一批」（v2/engine/bus.py: next_batch）。
+# 一条流如果发布量 > 每 step 的订阅者消耗量，它的 buffer 就会涨。实测：
+#   meta.render.frames 容量 64、backpressure=drop，只发布 1 次/装配（engine.publish 只有 1 条），
+#   但 term.display 是唯一消费者、每 step 才 drain。
+#   视图若也用 drop 订阅该流，它会从 buffer 里**抢走**事件（drain 是全清，不看订阅者），
+#   抢完既判 skipped 又不让 buffer 变空 —— 造成「有订阅者但无人消费」，缓冲一路涨到 64，
+#   之后每次 push 都 drop，并且**连带**让本 step 里该流之外的一切投递停滞。
+#   这不是设计问题，是"drop 订阅者会白拿事件"的实现细节；block 订阅在本实现里与 drop
+#   等价地不丢件（push 只在超容量时才 block），且不引入这个副作用。
+# 结论：视图与 term.display 一致，全部用 block。背压的安全边界由测试
+# test_dashboard_stream_backpressure_is_drop 单独守住"产出流 drop"这一侧。
+ui:
+  title: title
+  role: role
+  fn: fn
+  state: { field: state }
+  in_port: { field: subscribe }
+  out_port: { field: produce }
+
+behavior:
+  kind: dashboard_view

@@ -1,0 +1,120 @@
+{
+ "stages": [
+  {
+   "stage": "STAGE-0",
+   "gates": [
+    "文档/约束/锁落地",
+    "三结界可拦",
+    "上锁须 diff+理由+影响面书面批准"
+   ],
+   "four_reports": {
+    "six_things": "缺阶段0 独立归档",
+    "canvas_screenshot": "无",
+    "test_output": "528 passed（治理族测试随全量）",
+    "next_plan": "锁重封 + 审批闭环"
+   },
+   "status": "部分",
+   "evidence": [
+    "阵法/色身/环境违规测试通过；cli check problems=[]",
+    "lock status exit1 / 12 MISMATCH；审批 pending approvers=[]"
+   ],
+   "gaps": [
+    "阶段0 锁定治理未闭环；四件汇报未独立归档"
+   ]
+  },
+  {
+   "stage": "STAGE-1",
+   "gates": [
+    "等价 3 体",
+    "六件事证据",
+    "删除检验"
+   ],
+   "four_reports": {
+    "six_things": "14 体六件事归档",
+    "canvas_screenshot": "VIZ 截图",
+    "test_output": "528 passed",
+    "next_plan": "进入阶段2"
+   },
+   "status": "部分",
+   "evidence": [
+    "test_stage1_vertical 18 用例通过；产物哈希一致",
+    "legacy operators.py 回落留存"
+   ],
+   "gaps": [
+    "等价性对照（独立实现 vs 手写）证据不足"
+   ]
+  },
+  {
+   "stage": "STAGE-2",
+   "gates": [
+    "15 语义/10 场景",
+    "6 体由元生成",
+    "删除检验",
+    "纯配置门禁 G1–G6",
+    "引擎/元 diff=0"
+   ],
+   "four_reports": {
+    "six_things": "14/14 绿卡",
+    "canvas_screenshot": "VIZ-boundary-*.png",
+    "test_output": "528 passed；探针 pure_config_ready=true",
+    "next_plan": "阶段3 前置收口"
+   },
+   "status": "部分",
+   "evidence": [
+    "探针复跑绿灯；12/12 业务体运行期生成加载；engine diff 空；工作台浏览器闭环",
+    "cli verify mismatches=[]"
+   ],
+   "gaps": [
+    "治理锁 exit1/12 MISMATCH 未重封；定义库 verify 报红；常驻体 factory 包裹；阶段2 不能正式恢复"
+   ]
+  },
+  {
+   "stage": "STAGE-3",
+   "gates": [
+    "100 算子/容器/池/流契约",
+    "linter≥30",
+    "策略 4 类",
+    "CI R1–R7",
+    "全量回归"
+   ],
+   "four_reports": {
+    "six_things": "模板编译级，无活运行六件事",
+    "canvas_screenshot": "无模板业务画布",
+    "test_output": "100 模板编译 + growth 5 用例",
+    "next_plan": "模板部署为活运行体并回归"
+   },
+   "status": "未完成（部分证据）",
+   "evidence": [
+    "100/100 模板编译、100 独立哈希；9 容器/6 流/3 线/4 策略/30 规则/5 探针命中",
+    "test_stage3_stage4_growth 5 用例通过"
+   ],
+   "gaps": [
+    "活运行业务 0/100；CI 未托管跑绿；定义库 verify 报红；手写收编缺运行期对照"
+   ]
+  },
+  {
+   "stage": "STAGE-4",
+   "gates": [
+    "B1–B4 自举",
+    "四入口同哈希",
+    "管线门禁阻断",
+    "回滚演练",
+    "引擎不参与自举"
+   ],
+   "four_reports": {
+    "six_things": "进程内自举计算",
+    "canvas_screenshot": "无自举环截图",
+    "test_output": "growth 5 用例",
+    "next_plan": "独立自举环 + 真实回滚恢复"
+   },
+   "status": "未完成（部分证据）",
+   "evidence": [
+    "B1–B4 进程内计算；四入口 digest unique=1；engine_participates=false",
+    "B6 仅临时目录状态迁移"
+   ],
+   "gaps": [
+    "B3 等价为同配置复读稳定性；无独立再生行为等价；回滚未对真实产物树演练；管线门禁未在 CI 阻断"
+   ]
+  }
+ ]
+}

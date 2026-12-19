@@ -1,0 +1,15 @@
+=== reviewer measurement log ===
+cwd: /home/user/Doubao/chats/38461119290187010/unifiedsystem
+timestamp: 2026-12-18T22:58:11+08:00
+command: python3 v2/tools/lock.py status
+--- raw output begin ---
+  - meta/meta/assemble.py
+  - meta/meta/canvas.py
+  - meta/meta/meta_body.py
+  - formation/seal/formation.py
+  - terminal/terminal/server.py
+  - terminal/terminal/static/index.html
+  - terminal/terminal/static/terminal.js
+LOCK_MISMATCH
+--- raw output end ---
+exit_code: 1

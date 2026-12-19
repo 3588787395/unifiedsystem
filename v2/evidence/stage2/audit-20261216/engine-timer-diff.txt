@@ -1,0 +1,16 @@
+﻿diff --git a/v2/engine/timer.py b/v2/engine/timer.py
+index 7a597ec..5f12c51 100644
+--- a/v2/engine/timer.py
++++ b/v2/engine/timer.py
+@@ -72,9 +72,9 @@ class TimerHeap:
+         return {
+             "size": self.size(),
+             "earliest": self.earliest() if self._heap else None,
+-            "renewals": self.renewals,
+-            "fired": self.fired,
++            "renewals": self.renewals, "fired": self.fired,
+             "rejected": list(self.rejected),
++            "running": [(i[2], i[3], i[0]) for i in self._heap],  # 只读：(体, 定时, 下次触发时刻)
+         }
+ 
+     # ---- 不快照：显式拒绝 ----

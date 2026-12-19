@@ -1,0 +1,64 @@
+# command   : D:\Python\python.exe -X utf8 v2/evidence/revpack-20261216/probes/p18_stale_recovery.py
+# cwd       : F:\Downloads\allsystem\unifiedsystem
+# start     : 2026-12-18T07:15:25+08:00
+# end       : 2026-12-18T07:15:30+08:00
+# exit_code : 0
+# ---- stdout ----
+REPO = F:\Downloads\allsystem\unifiedsystem
+batch_all_objects exit = 0 bytes = 104922222
+全对象库 blob 总数 = 3550；唯一 sha256 键数 = 3550
+
+====================================================================================================
+逐条恢复证据（声明 stale 值 -> 不可达 blob -> 取回复算）
+====================================================================================================
+[命中] v2/meta/canvas.py  <-  B-after / C-before
+   声明 stale 前缀（内容 sha256）= 66ac06592063
+   声明字节数        = 10627
+   命中 blob oid     = 2300255a32c6d60d9daa855ce4cd3af2878ca410（git SHA-1，size=10627）
+   内容完整 sha256  = 66ac0659206301cf7c1653e6f391379ac2f2dd3d8e291004ffb926a77b86a6d8
+   取回字节数        = 10627
+   取回复算 sha256   = 66ac0659206301cf7c1653e6f391379ac2f2dd3d8e291004ffb926a77b86a6d8
+   逐位一致          = True
+   reachable          = False（不可达 dangling，仍可 cat-file 取回）
+[命中] v2/meta/meta_body.py  <-  B-after / C-before
+   声明 stale 前缀（内容 sha256）= 72c7cb3e4e28
+   声明字节数        = 17610
+   命中 blob oid     = a05b65a6fb0583fc2ccad42ff304cf329c529f08（git SHA-1，size=17610）
+   内容完整 sha256  = 72c7cb3e4e28127710931810622207dfe9ec2376c61644ec26d27e047dbefa9e
+   取回字节数        = 17610
+   取回复算 sha256   = 72c7cb3e4e28127710931810622207dfe9ec2376c61644ec26d27e047dbefa9e
+   逐位一致          = True
+   reachable          = False（不可达 dangling，仍可 cat-file 取回）
+[命中] v2/terminal/static/index.html  <-  B-after / C-before
+   声明 stale 前缀（内容 sha256）= 3199146d7e01
+   声明字节数        = 2466
+   命中 blob oid     = 44ef40f3bee271673ad5a1ea1c070d7922d0d004（git SHA-1，size=2466）
+   内容完整 sha256  = 3199146d7e0151fc17de1246ffde40c61b9880089b587b9b4c7de73d83b960f5
+   取回字节数        = 2466
+   取回复算 sha256   = 3199146d7e0151fc17de1246ffde40c61b9880089b587b9b4c7de73d83b960f5
+   逐位一致          = True
+   reachable          = False（不可达 dangling，仍可 cat-file 取回）
+[命中] v2/terminal/static/terminal.js  <-  B-after / C-before
+   声明 stale 前缀（内容 sha256）= 5cfd5af1a948
+   声明字节数        = 13543
+   命中 blob oid     = f53ceaf8f814c10443fe48f943f74ad0067e42fa（git SHA-1，size=13543）
+   内容完整 sha256  = 5cfd5af1a948e0482b2ef194504630cba12722e72f75790668b5ab04d3b79c6c
+   取回字节数        = 13543
+   取回复算 sha256   = 5cfd5af1a948e0482b2ef194504630cba12722e72f75790668b5ab04d3b79c6c
+   逐位一致          = True
+   reachable          = False（不可达 dangling，仍可 cat-file 取回）
+[命中] v2/config/bodies/term.display/body.yaml  <-  B-after
+   声明 stale 前缀（内容 sha256）= 2c4419b14296
+   声明字节数        = 1305
+   命中 blob oid     = b6a692710bf60388a60345ff4f25e68988af968f（git SHA-1，size=1305）
+   内容完整 sha256  = 2c4419b142962b063af6b473ca67b48bc509e1c92e28169cff29ac13b657d8af
+   取回字节数        = 1305
+   取回复算 sha256   = 2c4419b142962b063af6b473ca67b48bc509e1c92e28169cff29ac13b657d8af
+   逐位一致          = True
+   reachable          = False（不可达 dangling，仍可 cat-file 取回）
+
+====================================================================================================
+结论：5/5 个 stale 值在全对象库命中且取回复算逐位一致；其中 4 个同时是 C 的 stale before（同一批不可达 blobs）。
+口径：NOT-IN-REACHABLE（不在任何可达提交/可达对象）≠ 不存在——值不在盘、非 HEAD、不在可达历史，
+      但仍在对象库中可 git cat-file <oid> 取回（sha256 与声明逐位一致）。
+（本探针只读：未写任何仓库文件、未改 DECISION、未改锁。）

@@ -1,0 +1,13 @@
+# command   : python -X utf8 v2/evidence/revpack-20261216/probes/p5_a_before.py
+# cwd       : F:\Downloads\allsystem\unifiedsystem
+# start     : 2026-12-16T22:24:35+08:00
+# end       : 2026-12-16T22:24:35+08:00
+# exit_code : 0
+# ---- stdout ----
+changed file = v2/core/protocol.py
+6e10c0e5d0 exit=128 (not present)
+c0d6374 sha256=02c3231e3b15f571d4c5cd9b0b42a54a465807874a390e192d5fc3b319ee441b bytes=7970 old_bit_order=False FORM_BIT_table=True
+HEAD sha256=02c3231e3b15f571d4c5cd9b0b42a54a465807874a390e192d5fc3b319ee441b bytes=7970 old_bit_order=False FORM_BIT_table=True
+disk   sha256=02c3231e3b15f571d4c5cd9b0b42a54a465807874a390e192d5fc3b319ee441b
+declared sha256_after = 02c3231e3b15f571d4c5cd9b0b42a54a465807874a390e192d5fc3b319ee441b
+declared sha256_before = （基线提交 c0d6374 之前无版本记录；原实现见 evidence 字段的 git-less 复算）

@@ -1,0 +1,36 @@
+# command   : D:\Python\python.exe -X utf8 v2/evidence/revpack-20261216/probes/p21_approval_canvas_demo.py
+# cwd       : F:\Downloads\allsystem\unifiedsystem
+# start     : 2026-12-18T07:52:32+08:00
+# end       : 2026-12-18T07:52:32+08:00
+# exit_code : 0
+# ---- stdout ----
+== 审批现状（只读加载）==
+  DECISION A-form-bit-order: status=pending author='lead' approvers=[] changed_files=1
+  DECISION B-ui-forced-visualization: status=pending author='lead' approvers=[] changed_files=9
+  DECISION C-module-switch-compile-elimination-syncviz: status=pending author='lead' approvers=[] changed_files=12
+  PENDING items = 3 -> ['A-form-bit-order', 'B-ui-forced-visualization', 'C-module-switch-compile-elimination-syncviz']
+
+== 帧1（既有图元 5，无审批状态）==
+  ops=5 全部 add=True primitives=5
+== 帧2（既有 5 + 审批状态图元）==
+  add=9（全部为 approval.* 新图元 = True）
+  update/remove（对既有图元的扰动）= 0 -> []
+  primitives 总数 = 14
+
+== 新增图元清单 ==
+  [panel.approval] 圆角矩形 text='' color=#4b6bff
+  [panel.approval.title] 文字 text='审批状态（只读）' color=#ffffff
+  [approval.A-form-bit-order.dot] 圆 text='' color=#e0b341
+  [approval.A-form-bit-order.text] 文字 text='… A-form-bit-order · pending · 审批人 0/2 · 授权 1 文件' color=#e0b341
+  [approval.B-ui-forced-visualization.dot] 圆 text='' color=#e0b341
+  [approval.B-ui-forced-visualization.text] 文字 text='… B-ui-forced-visualization · pending · 审批人 0/2 · 授权 9 文件' color=#e0b341
+  [approval.C-module-switch-compile-elimination-syncviz.dot] 圆 text='' color=#e0b341
+  [approval.C-module-switch-compile-elimination-syncviz.text] 文字 text='… C-module-switch-compile-elimination-syncviz · pending · 审批人 0/2 · 授权 12 文件' color=#e0b341
+  [approval.pending.text] 文字 text='待审批条目：3（全部未批）' color=#e0b341
+
+== 帧3（假设 B 已批、pending 去掉 B；只动审批图元）==
+  update=3 -> [('approval.B-ui-forced-visualization.dot', None), ('approval.B-ui-forced-visualization.text', '✔ B-ui-forced-visualization · approved · 审批人 2/2 · 授权 9 文件'), ('approval.pending.text', '待审批条目：2（全部未批）')]
+  既有 5 图元被 update/remove = 0 -> []
+
+结论：审批状态图元可增量渲染、可随审批状态变色，且对既有图元零扰动（0 update/remove）。
+（本探针只读：未写任何仓库文件、未改冻结 canvas.py、未改 locks/。）

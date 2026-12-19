@@ -1,0 +1,69 @@
+﻿================================================================================
+lead 独立复测 S9 A2 沙箱（只读 import + 沙箱内 pytest，未改工作区任何生产文件）
+command : python -X utf8 probe_s9_lead2.py   /   pytest（见各段头）
+cwd     : F:\Downloads\allsystem\unifiedsystem
+start   : 2026-12-16T15:57:48+08:00
+================================================================================
+
+【一】lead 对第一版（15:39:42）沙箱的三条硬缺陷实测（修前）
+  1) 记账恒等式 drain 后破账：cap=4 推 5 条 block
+       push 后  sent=4 blocked=1 dropped=0 → 和=5 == pushed 5  OK
+       next_batch() 后 sent=5 blocked=1 dropped=0 → 和=6 ≠ 5  BREAK
+  2) pending_block 无界：cap=4 推 10000 条 block → buffer=4 pending_block=9996 blocked=9996
+       drop 同场景 buffer=4 dropped=9996 pending=0（有界）→ 对比成立
+  3) restore_state 不恢复 subscriptions：snapshot 顶层键 ['backpressure','delivered','streams','subscriptions']
+       快照里 {'s': ['bodyA']} → 恢复后 {}（空）→ 恢复出来的总线谁都收不到事件
+  4) 跨快照 E6「同一引用」不成立：恢复后 buffer[0] is 原对象 = False，等值 = True
+
+【二】lead 对第二版（15:50:00 bus.py / 15:50:03 测试）复测（修后）
+=== 修后 1) 记账恒等式 ===
+   push 后 stats: {'pushed': 5, 'sent': 4, 'dropped': 0, 'blocked': 1, 'promoted': 0, 'overflow': 0, 'backpressure': 1, 'queued': 4, 'pending': 1, 'capacity': 4, 'pending_capacity': 4, 'policy': 'block'}
+   drain 后 stats: {'pushed': 5, 'sent': 5, 'dropped': 0, 'blocked': 1, 'promoted': 1, 'overflow': 0, 'backpressure': 1, 'queued': 1, 'pending': 0, 'capacity': 4, 'pending_capacity': 4, 'policy': 'block'}
+   sent+pending+dropped=5 pushed=5
+
+=== 修后 2) pending_block 有界 ===
+   stats: {'pushed': 10000, 'sent': 4, 'dropped': 9992, 'blocked': 9996, 'promoted': 0, 'overflow': 9992, 'backpressure': 9996, 'queued': 4, 'pending': 4, 'capacity': 4, 'pending_capacity': 4, 'policy': 'block'}
+   buffer=4 pending=4 有界? True
+
+=== 修后 3) restore subscriptions ===
+   restore 后 subscriptions = {'s': ['bodyA']}
+
+=== 4) 事件对象引用 vs 值 跨快照 ===
+   is 原对象? False  等值? True
+
+=== 5) 未声明的 subscribe 背压值 ===
+   冲突被拒? YES: 订阅背压与流契约冲突: x 声明 'drop'，流 s 契约为 'block'
+
+【三】沙箱内新测试文件单跑
+command : python -X utf8 -m pytest v2/tests/test_backpressure_s9.py -q   (cwd=沙箱根, PYTHONPATH=.)
+结果    : 13 passed in 0.20s  exit=0
+
+【四】沙箱全量复跑（修后，lead 亲自跑）
+command : python -X utf8 -m pytest v2/tests -q   (cwd=沙箱根, PYTHONPATH=.)
+start   : 2026-12-16T15:52:26+08:00（见 %TEMP%\s9-lead-full2.txt 头）
+结果    : 5 failed, 451 passed in 303.02s   exit=1
+失败清单（5 条，全部可解释）：
+  FAILED v2/tests/test_dashboard_view.py::test_subscribe_backpressure_is_not_wired_into_engine
+         → **预期转红**：该测试 L825 断言 Bus.subscribe 签名恰为 ["self","body_id","stream_name"]，
+           补丁新增了第三个可选参数 backpressure → 断言不再成立。
+           **这是「钉住死字段事实」的测试，机制变了它就该红 —— 需按新机制重写而非删。**
+  FAILED v2/tests/test_governance.py::test_ci_workflow_exists_and_runs_lock      → 沙箱不是 git 仓，无 .github/
+  FAILED v2/tests/test_governance.py::test_hook_is_installed_and_chainable      → 沙箱无 .git
+  FAILED v2/tests/test_governance.py::test_v2_is_tracked_by_git                 → 沙箱无 .git
+  FAILED v2/tests/test_governance.py::test_gitattributes_pins_v2_bytes          → 沙箱无 .gitattributes（FileNotFoundError）
+  → 后 4 条是**沙箱环境缺 git 元数据**，不是补丁导致的逻辑失败。
+  → 与仓库基线 443 passed 相比：443 + 13 新测试 = 456 collected；456 - 5 failed = 451 passed ✓ 数字自洽。
+
+【五】沙箱 loc（cwd=沙箱/v2）
+  engine 428 行（仓库基线 332 → **+96**）；meta 657 / seed 157 / formation 286 / body_form 104 / stub 27 不变
+  → 「引擎零改动」字面：S9 修复后引擎行数从 332 变 428，**差距从 4 行（timer）扩大到 +96 行**。
+
+【六】结论（lead 判定）
+  S9 A2 沙箱版**技术上已把三条硬缺陷修掉**（恒等式用 pending 而非 blocked；pending 有界=pending_capacity=capacity，
+  超限 overflow→dropped；restore 恢复 subscriptions），新测试 13 passed。
+  但 **S9 仍为「未通过」**，因为：
+    (a) 补丁**未进工作区**（不得在未获授权时改 v2/engine/）；
+    (b) 	est_subscribe_backpressure_is_not_wired_into_engine **按预期转红且尚未重写**；
+    (c) 设计取舍与文档张力未裁决：E7 允许「阻塞或丢弃」，本补丁在 pending 满时选择**丢弃**（overflow→dropped）
+        → 这是「有界优先于不丢件」，与 F-STR-02 有界一致，但与「block 不丢件」的直觉相反，需人类认可；
+    (d) 引擎零改动门禁彻底不可达（+96 行）。

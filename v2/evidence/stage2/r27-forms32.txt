@@ -1,0 +1,38 @@
+﻿================================================================================
+证据：32 形态表 —— 带命令行头的重跑（替代历史 68 passed / 7 次，两组历史证据因缺命令头作废）
+command : python -m pytest v2/tests/test_stage2_fullspace.py -q
+cwd     : F:\Downloads\allsystem\unifiedsystem
+env     : PYTHONPATH=.
+start   : 2026-12-16T15:23:01+08:00
+================================================================================
+........................................................................ [ 96%]
+...                                                                      [100%]
+75 passed in 6.70s
+
+exit_code : 0
+end       : 2026-12-16T15:23:12+08:00
+
+--------------------------------------------------------------------------------
+聚焦：32 行逐字转录 + 位权复现 + 元验收（原实现只能复现 8/32）
+command : python -m pytest v2/tests/test_stage2_fullspace.py -q -k "32 or bit_weights or form_table"
+--------------------------------------------------------------------------------
+..                                                                       [100%]
+2 passed, 73 deselected in 0.24s
+
+exit_code : 0
+end       : 2026-12-16T15:23:15+08:00
+
+================================================================================
+聚焦（可复现、无歧义）：只跑与 32 形态表直接相关的用例，用**显式 node id**，不用 -k
+command : python -m pytest v2/tests/test_stage2_fullspace.py::test_form_table_has_32_rows
+          v2/tests/test_stage2_fullspace.py::test_bit_weights_reproduce_all_32_documented_rows
+          v2/tests/test_stage2_fullspace.py::test_exactly_two_illegal_forms
+          v2/tests/test_stage2_fullspace.py::test_illegal_forms_are_f16_and_f00
+          v2/tests/test_ui_visualization.py  -q
+start   : 2026-12-16T15:23:49+08:00
+--------------------------------------------------------------------------------
+...............                                                          [100%]
+15 passed in 1.02s
+
+exit_code : 0
+end       : 2026-12-16T15:23:52+08:00

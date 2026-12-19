@@ -5,15 +5,19 @@
 """
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any, Callable
 
 
 class ResourceLoader:
     """实现 resource.protocol：key → 可调用实现；参数按引用绑定。"""
 
-    def __init__(self, runtime: dict[str, Any]) -> None:
+    def __init__(self, runtime: dict[str, Any], artifacts_dir: str | Path | None = None) -> None:
         self.runtime = runtime
         self._params: dict[str, dict[str, Any]] = {}
+        self._artifacts_dir = Path(artifacts_dir) if artifacts_dir else Path(__file__).resolve().parent.parent / "artifacts"
+        self._gen_refs: dict[str, Path] | None = None
+        self._impl_cache: dict[str, Callable[..., Any]] = {}
         self._builtin: dict[str, Callable[[], Callable[..., Any]]] = {
             "meta.generator": lambda: self.runtime["meta"].fn,
             "terminal.display": lambda: self.runtime["terminal"].fn,
@@ -22,14 +26,112 @@ class ResourceLoader:
     def bind_params(self, params_by_ref: dict[str, dict[str, Any]]) -> None:
         self._params.update(params_by_ref)
 
+    def invalidate_generated(self) -> None:
+        self._gen_refs = None
+        self._impl_cache.clear()
+
+    def _generated_refs(self) -> dict[str, Path]:
+        if self._gen_refs is not None:
+            return self._gen_refs
+        import json
+        out: dict[str, Path] = {}
+        for path in sorted(self._artifacts_dir.glob("*.generated.py")):
+            try:
+                for line in path.read_text(encoding="utf-8").splitlines():
+                    if line.startswith("FN_REF = "):
+                        out[str(json.loads(line[9:]))] = path
+                        break
+            except Exception:
+                continue
+        self._gen_refs = out
+        return out
+
     def keys(self) -> list[str]:
         from .operators import RESOURCE_SCHEMAS
 
-        return sorted({*self._builtin, *RESOURCE_SCHEMAS})
+        return sorted({*self._builtin, *RESOURCE_SCHEMAS, *self._generated_refs()})
+
+    def _load_generated(self, fn_ref: str) -> Callable[..., Any] | None:
+        if fn_ref in self._impl_cache:
+            return self._impl_cache[fn_ref]
+        import hashlib, importlib.util, json, re
+        path = self._generated_refs().get(fn_ref)
+        if path is None:
+            return None
+        text = path.read_text(encoding="utf-8")
+        marker = "# hash: sha256:"
+        if marker not in text:
+            return None
+        body, recorded = text.rsplit(marker, 1)
+        if hashlib.sha256(body.encode("utf-8")).hexdigest() != recorded.strip():
+            raise KeyError(f"生成产物哈希不符: {path.name}")
+        name = "v2gen_" + re.sub(r"[^0-9a-zA-Z_]", "_", path.stem)
+        spec = importlib.util.spec_from_file_location(name, path)
+        if spec is None or spec.loader is None:
+            return None
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        impl = module.build(self._params.get(fn_ref, {}))
+        self._impl_cache[fn_ref] = impl
+        return impl
+
+    PROTOCOL_FIELDS = ("key", "kind", "version", "paramSchema", "provides", "requires", "selfTest", "describe")
+
+    def describe(self, fn_ref: str) -> dict[str, Any]:
+        """M8 统一 ResourceProtocol 描述（八字段）；未知引用抛 KeyError。"""
+        from .operators import RESOURCE_SCHEMAS
+        if fn_ref in self._builtin:
+            kind = "runtime"
+            schema = {"params": {}, "provides": {"inputs": [], "outputs": []}}
+            version = "1.0"
+        elif fn_ref in RESOURCE_SCHEMAS:
+            kind = "operator"
+            schema = RESOURCE_SCHEMAS[fn_ref]
+            version = str(schema.get("version", "1.0"))
+        elif fn_ref in self._generated_refs():
+            kind = "generated"
+            schema = {"params": {}, "provides": {}}
+            path = self._generated_refs()[fn_ref]
+            for line in path.read_text(encoding="utf-8").splitlines():
+                if line.startswith("BEHAVIOR = "):
+                    import json
+                    b = json.loads(line[11:])
+                    schema = {"params": {"window": {"type": "int", "default": b.get("window")}},
+                              "provides": {"inputs": [b.get("input_field")], "outputs": [b.get("output_stream")]}}
+                    break
+            version = "1.0"
+        else:
+            raise KeyError(f"fnRef 不在资源线: {fn_ref}")
+        provides = schema.get("provides") or {}
+        requires = list(provides.get("inputs") or [])
+        return {
+            "key": fn_ref, "kind": kind, "version": version, "paramSchema": schema.get("params") or {},
+            "provides": list(provides.get("outputs") or []), "requires": requires,
+            "selfTest": self.self_test(fn_ref)["ok"],
+            "describe": f"{kind} resource {fn_ref} v{version}",
+        }
+
+    def self_test(self, fn_ref: str) -> dict[str, Any]:
+        try:
+            impl = self.lookup(fn_ref)
+            ok = callable(impl)
+            return {"ok": ok, "key": fn_ref, "detail": "callable" if ok else "not callable"}
+        except Exception as exc:
+            return {"ok": False, "key": fn_ref, "detail": str(exc)}
+
+    def resource_protocol(self, fn_ref: str) -> dict[str, Any]:
+        row = self.describe(fn_ref)
+        missing = [f for f in self.PROTOCOL_FIELDS if f not in row]
+        if missing:
+            raise ValueError(f"ResourceProtocol 缺字段: {missing}")
+        return row
 
     def lookup(self, fn_ref: str) -> Callable[..., Any]:
         if fn_ref in self._builtin:
             return self._builtin[fn_ref]()
+        generated = self._load_generated(fn_ref)
+        if generated is not None:
+            return generated
         from .operators import RESOURCE_SCHEMAS, factory
 
         if fn_ref in RESOURCE_SCHEMAS:

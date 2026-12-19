@@ -1,0 +1,7 @@
+// GENERATED - DO NOT EDIT
+// body: factor.perf@1.0.0
+// source: bodies/factor.perf/body.yaml
+// generator: meta.self v1.0.0
+
+{"children":[],"definition":{"contract":{"effects":["StateUpdate","EventProduce"],"fnRef":"sdk.factor.perf"},"id":"factor.perf","produce":{"streams":[{"payload":"snapshot","stream":"factor.perf"}]},"role":"绩效","selftest":{"suite":["contract","snapshot","property"]},"state":{"migration":null,"schema":"factor.perf","version":"1.0.0"},"subscribe":{"streams":[{"backpressure":"block","filter":{"kind":"OrderEvent"},"stream":"exec.order"}]},"timer":null,"ui":{"paramSchema":{},"ui":{"fn":"fn","in_port":{"field":"subscribe"},"out_port":{"field":"produce"},"role":"role","state":{"field":"state"},"title":"title"}},"version":"1.0.0"},"source":"bodies/factor.perf/body.yaml"}
+hash: sha256:e3b6bca69e22104bd27a3f53a2215d5836ee34d0edefb9ef7cf918e7a9ddcac7

@@ -1,7 +1,11 @@
 # 阶段 0 交付报告 · 纲与结界
 
-依据：`v2/spec.md`（已批准）+ `docs/` 30 份文档（19 份现行 v7.0–v25.0）
+依据：`v2/spec.md`（**生效**；旧文写「已批准」，按 `v2/spec.md` L3–5 改为「生效」）+ `docs/` 30 份文档（19 份现行 v7.0–v25.0）
 状态：**阶段 0 门禁全部通过**（证据见 `v2/evidence/stage0/`）
+
+> **时效声明（2026-12-18，reviewer）**：本报告是阶段 0 的时点快照。文中「结界已上锁 / `tools/lock.py` 校验通过」为当时值；
+> 当前实测 `python v2/tools/lock.py status` = **exit 1 / 8 MISMATCH**（差异含 `engine/timer.py`，见 `v2/spec.md` §10 与 `v2/evidence/audit/README.md`「当前状态」）。
+> 造锁（`lock.py seal`）与用锁（`lock.py` / `status`）是两件事。当前生效总裁决：VERDICT-42（阶段 2 不通过 / 未验收 / 暂扣）。
 
 ---
 
@@ -78,7 +82,7 @@ ui 未覆盖字段 → R6 · 引用未声明流 → R3 · interval≤0 → R4 ·
 超 K 层容量 → R11 · F00 → R13 · F16 → R13 · 深度>4 → R10 · 无上游产出者 → R14 · 同层槽冲突 → R16 ·
 第 9 字段 → AssemblyError · 布尔值充当字段 → R13
 
-结界已上锁：`locks/seal.lock.json` 覆盖引擎/元统一体/阵法/色身/测试桩/显示终端六类文件的 sha256，`tools/lock.py` 校验通过。
+结界已上锁（阶段 0 时点）：`locks/seal.lock.json` 覆盖引擎/元统一体/阵法/色身/测试桩/显示终端六类文件的 sha256，`tools/lock.py` 校验通过（当前实测 exit 1 / 8 MISMATCH，见文件头时效声明）。
 
 ## 7. 阶段 0 期间发现并修复的真实缺陷
 

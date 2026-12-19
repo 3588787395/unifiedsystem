@@ -1,0 +1,92 @@
+﻿================================================================================
+证据：阶段 2 活画布两个面板（闸门/开关 覆盖层 + 协议表 DOM 面板）真实渲染
+command : python v2/evidence/audit/shot_stage2_panels.py http://127.0.0.1:8791/?ws=8792
+server  : python v2/cli.py run --port 8791  (background job pwsh-cbcbf20ea09843e8)
+start   : 2026-12-16T15:29:01+08:00
+================================================================================
+GATE PANEL（DOM #panel-body）len = 0 → 闸门是画布图元，不是 DOM 面板
+SHOT: F:\Downloads\allsystem\unifiedsystem\v2\evidence\stage2\r27-canvas-gate.png
+
+PROTOCOL PANEL len = 742
+PROTOCOL PANEL text (first 900):
+协议表（R1–R16 · 32 形态）
+R1
+id 全局唯一
+R2
+fn 签名 + 效果只含 StateUpdate/EventProduce
+R3
+subscribe/produce 引用的流必须已声明
+R4
+timer 合法：interval>0 且 end_time>now 或 inf
+R5
+children 子体递归符合本协议
+R6
+ui 覆盖所有已填字段
+R7
+ui 不可为空
+R8
+有 state 则 ui 必须有 state 区
+R9
+双向订阅必须有延迟统一体打断
+R10
+children 深度 ≤ 4（K/L/M/N 层）
+R11
+children 数 ≤ 层容量 K:2/L:8/M:18/N:32
+R12
+产物哈希 == 重新生成哈希
+R13
+字段组合 ∈ 32 形态（F00/F16 非法）
+R14
+键合合法性（上游有 produce 且下游有 subscribe）
+R15
+泡利不相容（全局 id 唯一）
+R16
+洪特规则（同层子体槽位不重叠）
+32 形态
+F00 无能力且无 children
+F01 纯组织
+F02 纯定时
+F03 定时组
+F04 纯源
+F05 源组
+F06 定时源
+F07 定时源组
+F08 纯汇
+F09 汇组
+F10 定时汇
+F11 定时汇组
+F12 纯算子
+F13 算子组
+F14 定时算子
+F15 定时算子组
+F16 无能力且无 children
+F17 状态组
+F18 纯池
+F19 池组
+F20 状态源
+F21 状态源组
+F22 状态定时源
+F23 状态定时源组
+F24 状态汇
+F25 状态汇组
+F26 状态定时汇
+F27 状态定时汇组
+F28 有状态算子
+F29 有状态算子组
+F30 有状态定时算子
+F31 复合全能力
+SHOT: F:\Downloads\allsystem\unifiedsystem\v2\evidence\stage2\r27-canvas-protocol.png
+  panel 文本含 'M1': False
+  panel 文本含 'M11': False
+  panel 文本含 '开关': False
+  panel 文本含 '闸门': False
+  panel 文本含 'R1': True
+  panel 文本含 'R16': True
+  panel 文本含 'F00': True
+  panel 文本含 'F31': True
+  panel 文本含 '32': True
+
+pageerror 数 = 0
+
+exit_code : 0
+end       : 2026-12-16T15:29:37+08:00

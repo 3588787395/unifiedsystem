@@ -1,0 +1,32 @@
+﻿== command: python v2/evidence/audit/audit2-verify-release-plan.py | start: 2026-12-16T13:21:08+08:00 ==
+# verify-release-plan  time=2026-12-16T13:21:08+08:00
+1. lock exit=1 mismatch=8
+   - v2/engine/timer.py
+   - v2/meta/assemble.py
+   - v2/meta/canvas.py
+   - v2/meta/meta_body.py
+   - v2/seal/formation.py
+   - v2/terminal/server.py
+   - v2/terminal/static/index.html
+   - v2/terminal/static/terminal.js
+2. DECISION-A pending=True approvers=[] | B pending=True approvers=[] | C pending=True approvers=[]
+   MISMATCH not covered by B/C: []  -> OK
+   DECISION-B files=9 DECISION-C files=11
+3. v2\pipeline.py mtime=2026-12-14T13:08:27+08:00 predates_session=True
+3. v2\cli.py mtime=2026-12-15T00:45:16+08:00 predates_session=True
+3. v2\tests\test_gate_operator_layer.py ABSENT (not implemented)
+4. L806 has test_subscribe_backpressure_is_not_wired_into_engine: OK | def test_subscribe_backpressure_is_not_wired_into_engine() -> None:
+4. L798 has test_dashboard_stream_backpressure_is_drop: OK | def test_dashboard_stream_backpressure_is_drop() -> None:
+5. docs/deepseek_txt_20261212_379502.txt:139 contains '不可无视背压 → 流实现强制': OK
+5. docs/deepseek_txt_20261212_379502.txt:138 contains '上游可选择': OK
+5. docs/deepseek_txt_20261211_dccfef.txt:206 contains '引擎零改动': OK
+5. docs/deepseek_txt_20261211_dccfef.txt:205 contains '15 语义+10 场景全过': OK
+5. docs/deepseek_txt_20261211_dccfef.txt:207 contains '不过此门禁，不进入 ST3': OK
+5. v2/spec.md:276 contains '协议全空间穷举表（阶段 2）': OK
+5. docs/deepseek_txt_20261212_379502.txt:39 contains 'subscribe': OK
+5. docs/deepseek_txt_20261209_59ef69.txt:95 contains '订阅级背压策略': OK
+5. docs/deepseek_text_20261107_8121c1.txt:792 contains '有界队列': OK
+5. docs/deepseek_text_20261107_8121c1.txt:793 contains '背压': OK
+6. git diff --numstat HEAD -- v2/engine/ :
+   2	2	v2/engine/timer.py
+exit=0 | end: 2026-12-16T13:21:08+08:00

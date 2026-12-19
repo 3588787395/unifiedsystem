@@ -1,0 +1,25 @@
+﻿== command: python v2/evidence/audit/audit2-st2-names.py | start: 2026-12-16T13:31:40+08:00 ==
+# st2-names  time=2026-12-16T13:31:41+08:00
+
+== 文档中每个名字出现的文件与次数 ==
+tick_source      files=1 total=1  [('deepseek_txt_20261211_dccfef.txt', 1)]
+factor_calc      files=3 total=8  [('deepseek_txt_20261211_5000de.txt', 5), ('deepseek_txt_20261211_c3c7a3.txt', 2), ('deepseek_txt_20261211_dccfef.txt', 1)]
+signal_pool      files=1 total=1  [('deepseek_txt_20261211_dccfef.txt', 1)]
+delay_feedback   files=1 total=1  [('deepseek_txt_20261211_dccfef.txt', 1)]
+materializer     files=2 total=3  [('deepseek_txt_20261211_4126f2.txt', 2), ('deepseek_txt_20261211_dccfef.txt', 1)]
+dashboard_view   files=2 total=2  [('deepseek_txt_20261211_339f28.txt', 1), ('deepseek_txt_20261211_dccfef.txt', 1)]
+
+== 配置体 id 列表（v2/config/bodies） ==
+count=14
+['calc.ma20', 'dashboard_view', 'delay_feedback', 'delta.gen', 'exec.order', 'factor.perf', 'materializer', 'materializer.record', 'meta.self', 'signal_pool', 'sink.factor', 'src.bars', 'src.signal', 'term.display']
+
+== ST2 六名 vs 配置 id 精确匹配 ==
+  tick_source      exact_body_dir_exists=False
+  factor_calc      exact_body_dir_exists=False
+  signal_pool      exact_body_dir_exists=True
+  delay_feedback   exact_body_dir_exists=True
+  materializer     exact_body_dir_exists=True
+  dashboard_view   exact_body_dir_exists=True
+
+== 全部配置体 id（来自 config 汇总） ==
+exit=0 | end: 2026-12-16T13:31:42+08:00

@@ -1,0 +1,192 @@
+[
+  {
+    "stage": "STAGE-0",
+    "name": "阶段 0 · 纲与结界",
+    "status": "不合格（前置未闭环）",
+    "gates": [
+      {
+        "gate": "文档/约束基线",
+        "status": "部分",
+        "note": "约束总表声称 128 条、表内可解析数据行 108，差额未补齐（NC-10）"
+      },
+      {
+        "gate": "三结界可拦",
+        "status": "通过",
+        "note": "故意违规 37/色身17/环境18 测试全过；cli check rules=[]"
+      },
+      {
+        "gate": "结界锁定",
+        "status": "未通过",
+        "note": "lock.py status exit=1 / LOCK_MISMATCH 11 项；审批 pending、未 seal"
+      }
+    ],
+    "four_reports": {
+      "six_things": "部分（结界测试证据，无阶段0 六件事归档）",
+      "canvas_screenshot": "无阶段0 专属画布截图",
+      "test_output": "37/17/18/12 套件通过",
+      "next_plan": "待人类终审后两名互异非作者人类签署→重封→重跑门禁"
+    },
+    "evidence": [
+      "raw/lock-status.log",
+      "raw/cli-check.json",
+      "raw/loc.log"
+    ],
+    "gaps": [
+      "阶段0 上锁/重封未闭环；约束总表差额未修清"
+    ]
+  },
+  {
+    "stage": "STAGE-1",
+    "name": "阶段 1 · 纵向打通",
+    "status": "仅手写演示，不可延伸",
+    "gates": [
+      {
+        "gate": "C1–C6 六条标准",
+        "status": "时点通过/当前锁未过",
+        "note": "3 体端到端 MA20、快照回放；当前用锁校验 exit1，引擎零改动须复验"
+      },
+      {
+        "gate": "配置驱动可执行产物",
+        "status": "未通过",
+        "note": "tick_source/factor_calc/sink.factor 经手写 registry；仅 factor_calc 本轮迁生成实现"
+      }
+    ],
+    "four_reports": {
+      "six_things": "C1–C6 测试 18 passed",
+      "canvas_screenshot": "阶段1 画布证据散见 stage2 目录",
+      "test_output": "test_stage1_vertical 等通过",
+      "next_plan": "随阶段2 门禁复验"
+    },
+    "evidence": [
+      "v2/tests/test_stage1_vertical.py",
+      "tasks.md 阶段1 退出说明"
+    ],
+    "gaps": [
+      "不能证明后续纯配置能造 100 算子/池/回测"
+    ]
+  },
+  {
+    "stage": "STAGE-2",
+    "name": "阶段 2 · 协议全空间 + 语义完备",
+    "status": "暂扣 / 不合格（未满足恢复条件）",
+    "gates": [
+      {
+        "gate": "协议全空间 32 形态",
+        "status": "通过",
+        "note": "test_stage2_fullspace 75 passed；30 合法/2 非法"
+      },
+      {
+        "gate": "15 语义 + 10 场景",
+        "status": "部分",
+        "note": "S9 链式反压上游 0/0；S11/S12/S15 仅弱断言"
+      },
+      {
+        "gate": "删除检验 13",
+        "status": "通过",
+        "note": "test_stage2_delete 13 passed"
+      },
+      {
+        "gate": "纯配置可延伸门禁 REQ-17",
+        "status": "未通过",
+        "note": "G4 生成化 1/12、11 体回落手写 factory；探针口径弱于 §13.2"
+      },
+      {
+        "gate": "meta/engine diff=0",
+        "status": "通过",
+        "note": "engine git status/diff 空；meta 607 行≤660"
+      }
+    ],
+    "four_reports": {
+      "six_things": "14/14 绿卡 + demo probe C1–C6",
+      "canvas_screenshot": "01–04 截图（pure-config-rsi14-20261219）",
+      "test_output": "全量 493 passed",
+      "next_plan": "G4 补齐生成化覆盖、探针判据对齐 §13.2 后，再提请阶段2 恢复终审"
+    },
+    "evidence": [
+      "raw/pytest-full.log",
+      "raw/probe-rerun.log",
+      "v2/evidence/stage2/pure-config-rsi14-20261219/"
+    ],
+    "gaps": [
+      "S9 链式反压语义未命中；纯配置门禁 G4 未完整满足；NC-12 未关闭"
+    ]
+  },
+  {
+    "stage": "STAGE-3",
+    "name": "阶段 3 · 业务铺开（纯配置）",
+    "status": "禁止启动（被 REQ-17 / NC-12 阻断）",
+    "gates": [
+      {
+        "gate": "T3-1 代码分类审计",
+        "status": "未开始",
+        "note": "tasks.md unchecked"
+      },
+      {
+        "gate": "T3-2/3 收编手写统一体/算子",
+        "status": "未开始",
+        "note": "11 业务体仍回落手写 registry"
+      },
+      {
+        "gate": "T3-5 100 算子模板 / T3-6 容器 A-I / T3-7 池生命周期 / T3-8 流契约 / T3-9 配置线",
+        "status": "未开始",
+        "note": "无对应模板与配置"
+      },
+      {
+        "gate": "T3-10 linter≥30 / T3-11 策略模板 / T3-12 装配收编",
+        "status": "未开始",
+        "note": "无规则库与装配编译器证据"
+      },
+      {
+        "gate": "T3-13 全量回归 / T3-14 手写归属纲+测试 / T3-15 CI R1–R7",
+        "status": "未开始",
+        "note": "无 CI R1–R7 全过证据"
+      }
+    ],
+    "four_reports": {
+      "six_things": "无阶段3 六件事归档",
+      "canvas_screenshot": "无阶段3 画布",
+      "test_output": "无阶段3 套件",
+      "next_plan": "阶段2 门禁通过且 G4 补齐后，方可 T3-1"
+    },
+    "evidence": [
+      "tasks.md T3-1..T3-15 全部 unchecked"
+    ],
+    "gaps": [
+      "阶段3 业务 0/15；前置纯配置门禁未通过"
+    ]
+  },
+  {
+    "stage": "STAGE-4",
+    "name": "阶段 4 · 自举与收口",
+    "status": "未开始（更不可达）",
+    "gates": [
+      {
+        "gate": "T4-1 种子生成 L1 / T4-2 L1 生成 L1′",
+        "status": "未开始",
+        "note": "无 B1/B2 证据"
+      },
+      {
+        "gate": "T4-3 N≥20 行为等价 / T4-4 schema 自描述",
+        "status": "未开始",
+        "note": "无 B3/B4 证据"
+      },
+      {
+        "gate": "T4-5/6/7 四入口同源 / T4-8 管线门禁 / T4-9 自举回滚 B6",
+        "status": "未开始",
+        "note": "无四入口同哈希与回滚演练"
+      }
+    ],
+    "four_reports": {
+      "six_things": "无",
+      "canvas_screenshot": "无",
+      "test_output": "无",
+      "next_plan": "阶段3 收口后再启动阶段4"
+    },
+    "evidence": [
+      "tasks.md T4-1..T4-9 全部 unchecked"
+    ],
+    "gaps": [
+      "自举环未闭合；四入口同源与回滚未实施"
+    ]
+  }
+]

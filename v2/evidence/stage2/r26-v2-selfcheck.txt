@@ -1,0 +1,65 @@
+﻿command: python v2/evidence/audit/audit2-v2-selfcheck.py | cwd: F:\Downloads\allsystem\unifiedsystem | env PYTHONPATH=. | start: 2026-12-16T14:52:15+08:00
+# r26-v2-selfcheck  time=2026-12-16T14:52:15+08:00
+
+== A. 文档归属更正（VERDICT-21 §3）==
+A1 OK   27e47a 自述 v1.4
+A2 OK   27e47a L625 = 背压归属原文
+A3 OK   549a15 L208 = 背压归属原文
+A4 OK   8121c1 L208 是标题（不是背压归属原文）
+A5 OK   8121c1 内该句命中 0 次（应为 0）
+A6 OK   8121c1 自述 v0.7
+A7 OK   dccfef 才是 v12.0
+
+== B. spec.md L276 语义（VERDICT-21 §2）==
+B1 OK   L276 是否定句「不做…」
+B2 OK   L276 把该表归给阶段 2（未给退出条件）
+B3 OK   L274 是「边界声明（本阶段不做什么）」
+B4 OK   spec.md 全文是阶段 0 设计方案
+
+== C. 本轮新增事实：next_batch 不看订阅 / restore_state 空实现 ==
+C1 OK   bus.py L88-94 为 next_batch()
+C2 OK   next_batch 内不出现 subscribers（不按订阅分发）
+C3 OK   next_batch 直接 drain 全 buffer
+C4 OK   next_batch 内无订阅相关判定
+C5 OK   Bus.restore_state 为 return None 空实现（L111）
+C6 OK   snapshot_state 明示不快照队列（L108）
+C7 OK   self.trace 仅 [43, 87, 109] 三处（写）
+
+== D. U15 单的新旧事实 ==
+D1 OK   U15 共 70 行
+D2 OK   U15 无「测试计划」章节 → 章节误引成立
+D3 OK   U15 无「风险」章节 → 章节误引成立
+D4 OK   §3 = ['## 3. 拟改动的文件']
+D5 OK   §5 = ['## 5. 为什么要单独立 U15 而不是塞进 A/B']
+D6 OK   U15 自述未实现
+D7 OK   test_gate_operator_layer.py 不存在
+
+== E. 暂存改动（U15 行数叠加）==
+E1 OK   cli.py numstat=('147', '21')
+E2 OK   pipeline.py numstat=('6', '2')
+E3 OK   二者均已暂存（'M  ' 前缀 ×2）
+
+== F. 报告与方案的自我引用数字 ==
+F1 report 实际 302 行；plan 内声明为 302 行
+F2 plan 实际 152 行
+F3 VERDICT-21 = 303 行（文中称 303）；VERDICT-20 = 142 行（文中称 142）
+F4 OK   audit-20261216 文件数 = 37
+
+== G. 审批状态（必须仍为空）==
+G  DECISION-A-form-bit-order.json                       status=pending   approvers=[]
+G  DECISION-B-ui-forced-visualization.json              status=pending   approvers=[]
+G  DECISION-C-module-switch-syncviz.json                status=pending   approvers=[]
+
+== H. lock.py 缺陷的两个关键行号 ==
+H1 OK   scan() 定义 L83: def scan() -> dict[str, dict[str, str]]:
+H2 OK   disk_hash() 定义 L273: def disk_hash(rel: str) -> str | None:
+H3 OK   L300 判删除: problems.append(f"{rel}: 已被批准过的文件不在磁盘上（被删除）")
+H4 OK   L256-260 区段:
+      L255:     problems: list[str] = []
+      L256:     for group, files in diff_against_lock().items():
+      L257:         for rel in files:
+      L258:             problems.append(f"{group}/{rel}")
+      L259:     if problems:
+      L260:         return 1, problems
+      L261: 
+exit=0 | end: 2026-12-16T14:52:15+08:00

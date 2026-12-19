@@ -1,0 +1,7 @@
+kind: PoolCommand
+category: Command
+schema: PoolCommand
+version: 1.0.0
+# 生产者是 signal_pool 的内聚子体 pool.command.feed（池的统一命令入口），不是引擎：
+# 故不登记 producer: engine —— 阵法 R14 由 signal_pool 自身的 produce 满足。
+streams: [pool.signals.commands]

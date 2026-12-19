@@ -1,0 +1,20 @@
+﻿== run: 2026-12-16T10:35:45+08:00 cmd: python v2/evidence/audit/audit2-subscribe-bp.py ==
+subscribe entries total = 28
+entries carrying a `backpressure` key = 28
+policy histogram = {'block': 25, 'drop': 3}
+per body (id, entries, entries_with_backpressure):
+   ('calc.ma20', 1, 1)
+   ('dashboard_view', 7, 7)
+   ('delay_feedback', 2, 2)
+   ('delta.gen', 1, 1)
+   ('exec.order', 1, 1)
+   ('factor.perf', 1, 1)
+   ('materializer', 1, 1)
+   ('materializer.record', 1, 1)
+   ('meta.self', 2, 2)
+   ('signal_pool', 3, 3)
+   ('sink.factor', 1, 1)
+   ('src.bars', 1, 1)
+   ('src.signal', 2, 2)
+   ('term.display', 4, 4)
+exit=0

@@ -1,0 +1,156 @@
+{
+  "cli": {
+    "write_commands": [
+      "config-put",
+      "config-delete",
+      "config-list",
+      "config-test",
+      "config-apply"
+    ],
+    "has_config_put_delete_list_test_apply": true,
+    "config_list_pure_config_ready": true
+  },
+  "ui": {
+    "toolbar_buttons": [
+      [
+        "btn-protocol",
+        "协议可视化 · R1–R16 / 32 形态"
+      ],
+      [
+        "btn-gate",
+        "闸门 / 开关"
+      ],
+      [
+        "btn-workbench",
+        "配置工作台 · 纯配置"
+      ],
+      [
+        "wb-head-close",
+        "✕ 关闭"
+      ],
+      [
+        "wb-build",
+        "表单 → JSON"
+      ],
+      [
+        "wb-refresh",
+        "刷新列表"
+      ],
+      [
+        "wb-validate",
+        "1 校验（阵法+色身+算子线）"
+      ],
+      [
+        "wb-test",
+        "2 测试（合成 BarEvent）"
+      ],
+      [
+        "wb-save",
+        "3 保存并生成产物"
+      ],
+      [
+        "wb-apply",
+        "4 保存 + 生成 + 应用到运行期"
+      ],
+      [
+        "wb-delete",
+        "删除该统一体"
+      ]
+    ],
+    "has_workbench_button": true,
+    "has_workbench_overlay": true,
+    "workbench_js_exists": true,
+    "api_paths_called_by_ui": [
+      "/api/workbench/body",
+      "/api/workbench/delete",
+      "/api/workbench/state",
+      "/api/workbench/test",
+      "/api/workbench/validate"
+    ],
+    "server_do_POST": true,
+    "server_do_GET_workbench": true,
+    "server_api_routes": [
+      "/api/workbench/apply",
+      "/api/workbench/body",
+      "/api/workbench/config",
+      "/api/workbench/delete",
+      "/api/workbench/state",
+      "/api/workbench/test",
+      "/api/workbench/validate"
+    ]
+  },
+  "generated_artifacts": {
+    "executable_py_count": 14,
+    "compile_ok": 14,
+    "standalone_bodies": [
+      "factor_calc"
+    ],
+    "legacy_descriptor_txt_kept_for_st2": 14,
+    "factor_calc_standalone": true,
+    "factor_calc_not_in_operators_factory": true
+  },
+  "runtime_resolution": {
+    "loader_uses_generated_first": true,
+    "configured_body_factor_calc_impl_module": "v2gen_factor_calc_generated",
+    "factor_calc_generated_impl_callable": true,
+    "factor_calc_impl_standalone": true,
+    "spawn_business_depends_on_handwritten_registry": {
+      "dashboard_view": true,
+      "delay_feedback": true,
+      "delta.gen": true,
+      "exec.order": true,
+      "factor.perf": true,
+      "factor_calc": false,
+      "materializer": true,
+      "materializer.record": true,
+      "signal_pool": true,
+      "sink.factor": true,
+      "src.signal": true,
+      "tick_source": true
+    },
+    "operators_lines_unchanged_from_R6": 1277,
+    "all_business_depend_on_handwritten": false
+  },
+  "pure_config_e2e": {
+    "validate_ok": true,
+    "validate_rules_empty": true,
+    "synthetic_test_ok": true,
+    "synthetic_outputs": 17,
+    "put_ok": true,
+    "put_stage": "generated",
+    "generated_py_exists": true,
+    "generated_py_compile_ok": true,
+    "hot_sync_ok": true,
+    "engine_has_probe": true,
+    "probe_state_count": 20,
+    "probe_window_len": 14,
+    "probe_output_stream": "factor.rsi14",
+    "canvas_card_visible": true,
+    "regenerate_byte_identical": true,
+    "source_files_unchanged": true
+  },
+  "demo": {
+    "config_has_probe": true,
+    "artifacts_py_count": 15,
+    "six_green": {
+      "green": 15,
+      "total": 15
+    },
+    "probe_six": {
+      "C1_产物存在": true,
+      "C2_哈希一致": true,
+      "C3_测试通过": true,
+      "C4_端到端数据": true,
+      "C5_快照恢复": true,
+      "C6_删除检验": true
+    },
+    "probe_done": true,
+    "browser_e2e_ok": true,
+    "browser_console_errors": [],
+    "browser_page_errors": [],
+    "canvas_screenshot": "v2/evidence/stage2/pure-config-rsi14-20261219/04-canvas-after.png"
+  },
+  "core_diff_engine": "",
+  "blockers": [],
+  "pure_config_ready": true
+}

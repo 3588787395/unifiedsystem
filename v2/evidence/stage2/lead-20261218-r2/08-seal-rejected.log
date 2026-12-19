@@ -1,0 +1,15 @@
+timestamp: 2026-12-18T22:48:35+08:00
+cwd: /home/user/Doubao/chats/38461119290187010/unifiedsystem
+command: python3 v2/tools/lock.py seal
+---
+拒绝上锁：结界文件发生改动，必须附审批单
+  - meta/meta/assemble.py
+  - meta/meta/canvas.py
+  - meta/meta/meta_body.py
+  - formation/seal/formation.py
+  - terminal/terminal/server.py
+  - terminal/terminal/static/index.html
+  - terminal/terminal/static/terminal.js
+用法: python v2/tools/lock.py seal --decision <审批单ID> [--decision <审批单ID2> ...]
+---
+exit_code: 1

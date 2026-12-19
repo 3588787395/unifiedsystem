@@ -1,0 +1,43 @@
+﻿== command: python v2/evidence/audit/audit2-t28-doc-conflict.py | start: 2026-12-16T13:30:53+08:00 ==
+# t28-doc-conflict  time=2026-12-16T13:30:54+08:00
+dccfef:200: │ T2-6 │ 模块开关验证              │ 开关报告             │ 零成本        │
+dccfef:201: │ T2-7 │ UI/无UI 同源验证          │ 产物对比             │ 快照互通      │
+dccfef:202: │ T2-8 │ 行为等价比对              │ 手写 vs 生成比对     │ 字节一致      │
+dccfef:203: └──────┴──────────────────────────┴──────────────────────┴──────────────┘
+
+A5 docs/deepseek_txt_20261211_dccfef.txt:50: A5  唯一手写统一体是元统一体（生成器）；其他统一体由它生成。
+A6 docs/deepseek_txt_20261211_dccfef.txt:51: A6  设计期分散、编译期固化、运行时扁平。
+P7 docs/deepseek_txt_20261209_3723b4.txt:104: P7  逃生口默认关闭：手写 L3/L4 默认禁止；开启需 advanced 标记 + 审批。
+R2 docs/deepseek_txt_20261209_b4af19.txt:304: R2  手写 BodyDefinition 是逃生口，默认关闭；开启需显式标记“advanced: true”，
+R3 docs/deepseek_txt_20261209_b4af19.txt:306: R3  手写产物代码（L4）严格禁止；CI 哈希校验拦截。
+R4 docs/deepseek_txt_20261209_b4af19.txt:308: R5  元统一体自身是唯一例外：它是手写的，但它是 L1 核心，常数，不随业务增长。
+R5 docs/deepseek_txt_20261209_b4af19.txt:310: 7.2 为什么禁止
+E3 docs/deepseek_txt_20261209_549a15.txt:790: E3  元统一体是唯一手写统一体；其他统一体由元统一体生成
+
+git grep '手写|hand_written|...' in v2 (excl evidence/docs): 22 hits
+    v2/README.md:23:## 代码结构（手写常数核心，行数经 CI 强制）
+    v2/README.md:35:`config/` 是唯一配置线（也是唯一允许我手写的地方）；`artifacts/` 是生成物，带 GENERATED 头 + sha256，手改会被 R12 拦下。
+    v2/__init__.py:3:手写常数核心（全部在此包树内，行数由 tools/loc.py 强制）：
+    v2/checklist.md:91:- [x] `v2/` 内不存在任何手写的 L3 统一体定义或 L4 产物（除 `artifacts/` 下带哈希的生成物）
+    v2/meta/meta_body.py:1:"""元统一体（≤660 行）：系统中唯一手写统一体。
+    v2/seeds/__init__.py:1:"""种子核心包：L0 手写最小可自举子集（≤800 行）。"""
+    v2/spec.md:9:既有实现（仓库根 `run.py` 等）是旧体系：手写脚本 + 手写统一体定义，复杂度随业务线性增长，且“约束靠自觉”。v2 要按现行文档重建为：**一个引擎、一个元统一体、一张协议表、一份配置、无穷画布、测试统一体**，并用三层结界把“不能违反”变成结构事实——不满足就不存在。
+    v2/spec.md:16:- 落地 8 个手写常数核心（行数硬上限，CI 强制）：
+    v2/spec.md:231:| P0-1 | 手写核心行数达标 | CI：引擎常数、元统一体 ≤660、种子 ≤800、阵法 ≤300、色身 ≤200、测试桩 ≤100 |
+    v2/tests/test_lock_rework.py:458:def test_r17_handwritten_lock_attack_is_caught(sandbox, monkeypatch):
+    v2/tests/test_lock_rework.py:459:    """VERDICT-06 §1.5 路径 β：篡改引擎 + 手写锁（锁与篡改一致）+ 清空 pending
+    v2/tests/test_lock_rework.py:467:    assert not any(v for v in lock.diff_against_lock().values()), "前置：锁与磁盘一致（手写成功）"
+    v2/tests/test_lock_rework.py:512:    """R21 验收：外部基线文件（base 锁）→ 差量检查生效，手写锁被拦。"""
+    v2/tests/test_lock_rework.py:518:    # 篡改 + 手写锁（锁与篡改一致）+ 零审批单
+    v2/tests/test_lock_rework.py:529:def test_r20_zero_approval_plus_handwritten_lock_is_caught(sandbox, monkeypatch):
+    v2/tests/test_lock_rework.py:530:    """**攻击 δ**（VERDICT-08 §1.4）：篡改引擎 + 手写锁（锁与篡改一致）+ **零审批单** + 已 add。
+    v2/tests/test_lock_rework.py:537:    data["engine"]["engine/envelope.py"] = "e" * 64  # 篡改 + 手写锁
+    v2/tools/loc.py:1:"""行数统计与硬上限（手写核心常数）。
+    v2/tools/lock.py:1:"""结界上锁：七组手写核心文件的 sha256 清单 + 审批强制。
+    v2/tools/lock.py:52:# 依据：v23.0 §5.1 阵法/色身/生活环境「手写常数核心，改动需 ≥2 人审批」；
+
+docs: 30 entries; 任务书-named: []
+.trae/specs: 10 entries; 任务书-named: []
+v2: 28 entries; 任务书-named: ['tasks.md']
+v2/docs: 4 entries; 任务书-named: []
+exit=0 | end: 2026-12-16T13:30:54+08:00

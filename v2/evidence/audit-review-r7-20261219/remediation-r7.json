@@ -1,0 +1,75 @@
+{
+  "stage": "R7 纯配置整改自检",
+  "verdict_scope": "仅证明 R6 NC-12 五项阻断已整改；阶段2恢复与阶段3启动由固定 reviewer 复核/人类终审",
+  "pure_config_ready": true,
+  "blockers": [],
+  "criteria": [
+    {
+      "id": "G1",
+      "name": "配置可写（CLI/UI 唯一写入口，事务+校验）",
+      "ok": true,
+      "evidence": "CLI: config-list/put/delete/test/apply；Workbench.put_body 临时校验→事务提交→失败回滚"
+    },
+    {
+      "id": "G2",
+      "name": "界面可完成纯配置闭环",
+      "ok": true,
+      "evidence": "真实 Chromium：工作台按钮→模板→校验→测试→保存生成→应用；console/page error 0；截图 01–04"
+    },
+    {
+      "id": "G3",
+      "name": "元统一体生成可执行代码",
+      "ok": true,
+      "evidence": "14 个 .generated.py 可 compile，含 def build/fn 与自校验哈希；冻结 .txt 保留兼容"
+    },
+    {
+      "id": "G4",
+      "name": "运行期加载生成产物、不只依赖手写注册表",
+      "ok": true,
+      "evidence": "factor_calc 由生成的独立 rolling_indicator 代码解析；11 legacy 仍兼容回落；operators.py 1277 行未增"
+    },
+    {
+      "id": "G5",
+      "name": "纯配置新增算子端到端六件事+结界+核心diff=0+真实画布",
+      "ok": true,
+      "evidence": "probe.rsi14: validate ok、测试 17 输出、生成可执行、hot_sync、20 根 BarEvent→factor.rsi14、画布 card.probe.rsi14.*；demo 15/15；engine 零改动"
+    },
+    {
+      "id": "G6",
+      "name": "重生成一致 / 下一事务生效",
+      "ok": true,
+      "evidence": "连续 generate 二次逐字节一致；ConfigChange 后下一事务热同步（graph_version+1）"
+    }
+  ],
+  "demo_six": {
+    "green": 15,
+    "total": 15
+  },
+  "demo_probe_six": {
+    "C1_产物存在": true,
+    "C2_哈希一致": true,
+    "C3_测试通过": true,
+    "C4_端到端数据": true,
+    "C5_快照恢复": true,
+    "C6_删除检验": true
+  },
+  "e2e": {
+    "ok": true,
+    "console_errors": [],
+    "page_errors": [],
+    "final_state": {
+      "probe_present": true,
+      "pure_config_ready": true,
+      "generated_has_sdk_factor_rsi14": true,
+      "generated_py_count": 15
+    }
+  },
+  "probe_hashes": {
+    "v2/evidence/audit-review-r7-20261219/probe-result-r7.json": "09694496c331dea52cca460eedfb1d503c1f911d10157a5c61d19ad7a7472a7d",
+    "v2/evidence/stage2/pure-config-rsi14-20261219/evidence.json": "b3220842187da5dfae2d0eee63fa5e4f9e4d3fd8f913699c81789412ceb6bae1",
+    "v2/evidence/stage2/pure-config-rsi14-20261219/e2e-result.json": "53cd57ae3df33ca4cf704ac2d26e0b3882b93e787be086c129c64a13a8d4f0ea",
+    "v2/evidence/stage2/pure-config-rsi14-20261219/04-canvas-after.png": "7e0234501341286b52d898a1d4ddc252e426f58a864427a4cd87f20b665072b4",
+    "v2/evidence/stage2/pure-config-rsi14-20261219/artifacts/probe.rsi14.generated.py": "36e5b48e6f23e471afc2cbf3a43e0463bb28e5e8fde616aab8f93edcd4ef03d3",
+    "v2/evidence/stage2/pure-config-rsi14-20261219/artifacts/probe.rsi14.generated.txt": "97244eb0a97e39dc90d7dede3634c9aef536b4c446ae9e083ce6bbd02ec6d709"
+  }
+}

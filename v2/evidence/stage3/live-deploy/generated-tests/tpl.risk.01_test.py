@@ -1,0 +1,28 @@
+# GENERATED - DO NOT EDIT
+# body: tpl.risk.01@1.0.0
+# source: 
+# generator: meta.self v1.0.0
+# fnRef: sdk.tpl.risk.01
+FN_REF = "sdk.tpl.risk.01"
+BEHAVIOR = "delay_feedback"
+
+def build(params=None):
+    _p = dict(params or {})
+    lag = max(1, int(_p.get('delay', 2))); cap = max(1, int(_p.get('capacity', 5)))
+    def fn(body, event, engine):
+        state = getattr(body, 'state', None)
+        if not isinstance(state, dict): state = {'tick': 0, 'delay_queue': [], 'enqueued': 0, 'dequeued': 0, 'skipped': 0, 'max_depth': 0, 'overflow': 0}
+        kind = event.get('kind'); payload = event.get('payload') or {}
+        if kind == 'PerformanceEvent':
+            queue = list(state.get('delay_queue', []))
+            if len(queue) >= cap: state['overflow'] = int(state.get('overflow', 0)) + 1; return state, []
+            tick = int(state.get('tick', 0)); queue.append({'perf_id': payload.get('perf_id'), 'perf': float(payload.get('perf', 0.0)), 'perf_ratio': float(payload.get('perf_ratio', 0.0)), 'due': tick + lag, 'loop': bool(payload.get('loop'))})
+            state['delay_queue'] = queue; state['enqueued'] = int(state.get('enqueued', 0)) + 1; state['max_depth'] = max(int(state.get('max_depth', 0)), len(queue)); return state, []
+        if kind != 'TimerEvent': return state, []
+        if payload.get('body_id') != body.id: state['skipped'] = int(state.get('skipped', 0)) + 1; return state, []
+        tick = int(state.get('tick', 0)) + 1; state['tick'] = tick; queue = list(state.get('delay_queue', [])); due = [item for item in queue if int(item.get('due', 0)) <= tick]
+        if not due: return state, []
+        state['delay_queue'] = [item for item in queue if int(item.get('due', 0)) > tick]; state['dequeued'] = int(state.get('dequeued', 0)) + len(due)
+        return state, [{'stream': "result.risk.048", 'kind': 'FeedbackEvent', 'payload': {'perf_id': item.get('perf_id'), 'perf': item.get('perf'), 'perf_ratio': item.get('perf_ratio'), 'phase': '延迟', 'released_tick': tick, 'queued_at': int(item.get('due', 0)) - lag, 'lag': lag}} for item in due]
+    return fn
+# hash: sha256:1dc3412fb0e2dacd7c75df9d31421964b804712b490c2b579f769ea85848dbbc

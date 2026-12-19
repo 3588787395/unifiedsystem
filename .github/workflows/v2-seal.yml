@@ -88,5 +88,20 @@ jobs:
       - name: 行数常数校验
         run: python v2/tools/loc.py
 
-      - name: 测试
-        run: python -X utf8 -m pytest v2/tests -q
+      - name: 测试（统一协议：pytest 为主；unittest discover 经桥接不得 0 用例）
+        run: |
+          python -X utf8 -m pytest v2/tests -q
+          python -X utf8 -m unittest discover -s v2/tests -q
+      - name: 测试五层分层报告 + 先测后开发门禁（mtime/sha256）
+        run: |
+          python -X utf8 v2/tools/test_layers_report.py --write --json
+          python -X utf8 v2/tools/test_first_gate.py check
+
+      - name: CI R1–R7 门禁（规则脚本，输出 JSON 证据）
+        run: python -X utf8 v2/tools/ci_r1_r7.py
+
+      - name: 阶段3 模板活部署六件事（100/100 运行引擎）
+        run: python -X utf8 v2/tools/stage3_live_deploy.py
+
+      - name: 阶段4 独立自举（20 子进程）+ 真实回滚 + 运行期加载校验
+        run: python -X utf8 v2/tools/stage4_independent.py

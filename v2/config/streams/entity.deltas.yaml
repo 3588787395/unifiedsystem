@@ -1,0 +1,22 @@
+# 流契约 · 实体增量（物化器的输入侧：ST2 2.3 materializer「delta→snapshot」）
+# 载荷语义 delta = 只带变化量与基线引用，订阅方必须自己持有基线（EntityStore），
+# 因此每条 produce 声明都要给 deltaBaseline（阵法 R3 判据）。
+#
+# ─── 以下三条为**实现自定口径**，留痕于此，避免日后被误认为本契约的规定 ───
+# 契约只规定 schema: EntityDelta 与 payloadSemantics: delta；以下三项均**未在文档中规定**：
+#
+#  1) op 字段位置：实现兼容两种来源 —— 信封顶层 `op` 或 payload 内 `op` 均可
+#     （operators.py 读法 `event.get("op") or payload.get("op")`）。
+#     契约**未规定** `op` 必须落在信封顶层。
+#
+#  2) `touch` 的「未见即建」：当实体键在 store 中不存在时，实现会先建一条
+#     （balance=0 / qty=0 / last_tag=""）再打标签。文档**未规定**此行为，属实现选择。
+#
+#  3) `mean_balance` 用**地板除**（负数向负无穷取整，Python `//`），不是四舍五入。
+#     文档**未规定**舍入方式，属实现选择。
+name: entity.deltas
+schema: EntityDelta
+payloadSemantics: delta
+partitionKey: entity
+backpressure: block
+capacity: 4096

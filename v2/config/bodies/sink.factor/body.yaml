@@ -5,6 +5,15 @@ version: 1.0.0
 category: sink
 fn: sdk.sink.factor_file
 effects: [StateUpdate]
+# ---- 模块开关（M1–M11，v4.0 §2.1/§3.1）：11 键默认全开，关即编译期消除 ----
+# 本统一体无产出，observe/view/ui 保持默认（依赖规则只在显式声明时判定）
+modules:
+  subscribe: true
+  produce: true
+  timer: true
+  snapshot: true
+  persist: true
+  control: true
 params:
   path: v2/artifacts/factor_ma20.jsonl
 
@@ -30,3 +39,6 @@ ui:
   fn: fn
   state: { field: state }
   in_port: { field: subscribe }
+
+behavior:
+  kind: factor_sink
