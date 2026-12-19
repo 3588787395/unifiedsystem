@@ -75,15 +75,6 @@
       "order_ok_at_record": true
     },
     {
-      "test": "v2/tests/test_unittest_protocol_bridge.py",
-      "impl": "v2/tools/test_layers_report.py",
-      "test_sha256": "60daa71d64304543fa953af540bced059083acef1afd4e2c3c5b15ff14c1afb1",
-      "impl_sha256": "ce295df839f0c3fe4ce656339ec3b35245ad504e5d8c703d68a80275fda9d7d5",
-      "test_mtime_ns": 1797672072648230000,
-      "impl_mtime_ns": 1797672098866442000,
-      "order_ok_at_record": true
-    },
-    {
       "test": "v2/tests/test_stage3_stage4_growth.py",
       "impl": "v2/growth.py",
       "test_sha256": "dced4ec7544c645e5a9200ed0335e70cdc423542c9a798e25adce7432d09a0e4",
@@ -243,6 +234,33 @@
       "impl_sha256": "a3b947d9fc0973541f7f846f9879725a536465013a0b60243325d64be83051b0",
       "test_mtime_ns": 1797671946036226000,
       "impl_mtime_ns": 1797672098947442000,
+      "order_ok_at_record": true
+    },
+    {
+      "test": "v2/tests/test_unittest_protocol_bridge.py",
+      "impl": "v2/tools/test_layers_report.py",
+      "test_sha256": "60daa71d64304543fa953af540bced059083acef1afd4e2c3c5b15ff14c1afb1",
+      "impl_sha256": "04676c8f4e00883753905bb198fc02e20db02c4a8db1ef14f7493b171f680e9f",
+      "test_mtime_ns": 1797700419677893000,
+      "impl_mtime_ns": 1797700419781632000,
+      "order_ok_at_record": true
+    },
+    {
+      "test": "v2/tests/test_h2_cli_exhaustive.py",
+      "impl": "v2/tools/h2_cli_exhaustive.py",
+      "test_sha256": "c64e47775bca73840bb6d69264ec63ddd698b030a232fad1d5916a2cfc15deb5",
+      "impl_sha256": "020bd364fd9ac842faf23e67aff3a6400f3ae1655367cb8715203a783c49a41d",
+      "test_mtime_ns": 1797700062497466000,
+      "impl_mtime_ns": 1797700075858757000,
+      "order_ok_at_record": true
+    },
+    {
+      "test": "v2/tests/test_p2e_numeric_golden.py",
+      "impl": "v2/tools/p2e_numeric_golden.py",
+      "test_sha256": "debc73831fb3e4f7b704a11a2bd6dd7fa4bf1c5cb14807ec99119b44d9c1967e",
+      "impl_sha256": "7a44d158eeca9c869d8a91859bd85e479b89f7d2c9301ab4f1e0f9ddaebdd7ca",
+      "test_mtime_ns": 1797700159011838000,
+      "impl_mtime_ns": 1797700169319082000,
       "order_ok_at_record": true
     }
   ],

@@ -17,7 +17,7 @@ OUT = ROOT / "evidence/test-layers"
 
 LAYER_RULES: dict[str, dict[str, Any]] = {
     "L1": {"name": "黑盒", "files": ["test_pipeline_e2e.py", "test_stage1_vertical.py", "test_stage2_delete.py",
-                                     "test_pure_config_workbench.py", "test_gate_operator_layer.py", "test_gate_switch_viz.py", "test_ui_e2e_browser.py"]},
+                                     "test_pure_config_workbench.py", "test_gate_operator_layer.py", "test_gate_switch_viz.py", "test_ui_e2e_browser.py", "test_h2_cli_exhaustive.py", "test_p2e_numeric_golden.py"]},
     "L2": {"name": "镜像", "files": ["test_t28_bytes.py", "test_meta_generation.py", "test_compile_elimination.py"]},
     "L3": {"name": "注入", "files": ["test_formation_block.py", "test_env_rules.py", "test_body_form.py",
                                      "test_anomaly_rules.py", "test_backpressure_s9.py", "test_module_switch.py"]},

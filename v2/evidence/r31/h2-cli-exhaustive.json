@@ -1,0 +1,171 @@
+{
+  "rule": "所有 Definition API 操作都有界面入口；无 CLI-only 操作（逐项穷举 10 个 CLI 命令）",
+  "ok": true,
+  "top_help_rc": 0,
+  "cli_commands": [
+    "apply",
+    "check",
+    "config-apply",
+    "config-delete",
+    "config-list",
+    "config-put",
+    "config-test",
+    "render",
+    "run",
+    "verify"
+  ],
+  "expected_commands": [
+    "apply",
+    "check",
+    "config-apply",
+    "config-delete",
+    "config-list",
+    "config-put",
+    "config-test",
+    "render",
+    "run",
+    "verify"
+  ],
+  "missing_mapping": [],
+  "missing_help": [],
+  "ui_control_missing": [],
+  "api_reference_missing": [],
+  "cli_only_definition_api_ops": [],
+  "definition_api_commands": [
+    "config-apply",
+    "config-delete",
+    "config-list",
+    "config-put",
+    "config-test"
+  ],
+  "system_bootstrap_or_launcher_commands": [
+    "apply",
+    "check",
+    "render",
+    "run",
+    "verify"
+  ],
+  "mapping": {
+    "apply": {
+      "kind": "system_bootstrap",
+      "definition_api_operation": false,
+      "ui_controls": [
+        "#wb-apply"
+      ],
+      "api": "/api/workbench/body",
+      "note": "CLI 首次/离线生成并打印证据；运行期同义保存+生成+应用由工作台应用入口覆盖。",
+      "help_rc": 0,
+      "help_lines": 3,
+      "covered_by_ui": true
+    },
+    "check": {
+      "kind": "system_bootstrap",
+      "definition_api_operation": false,
+      "ui_controls": [
+        "#wb-validate"
+      ],
+      "api": "/api/workbench/validate",
+      "note": "配置期阵法+色身+算子线校验；服务端同义校验由工作台校验入口覆盖，CLI 仅用于无服务启动前自检。",
+      "help_rc": 0,
+      "help_lines": 3,
+      "covered_by_ui": true
+    },
+    "config-apply": {
+      "kind": "definition_api",
+      "definition_api_operation": true,
+      "ui_controls": [
+        "#wb-apply"
+      ],
+      "api": "/api/workbench/body",
+      "note": "保存+生成+应用到运行期；对应工作台应用入口（payload.apply=true，服务端 apply 端点亦存在）。",
+      "help_rc": 0,
+      "help_lines": 6,
+      "covered_by_ui": true
+    },
+    "config-delete": {
+      "kind": "definition_api",
+      "definition_api_operation": true,
+      "ui_controls": [
+        "#wb-delete"
+      ],
+      "api": "/api/workbench/definitions",
+      "note": "删除定义；对应工作台删除入口（UI 走 definitions action=deleteDefinition，服务端 /api/workbench/delete 同调 wb.delete_body）。",
+      "help_rc": 0,
+      "help_lines": 7,
+      "covered_by_ui": true
+    },
+    "config-list": {
+      "kind": "definition_api",
+      "definition_api_operation": true,
+      "ui_controls": [
+        "#wb-refresh"
+      ],
+      "api": "/api/workbench/state",
+      "note": "列统一体/加载定义；对应侧栏刷新与工作台状态读取。",
+      "help_rc": 0,
+      "help_lines": 6,
+      "covered_by_ui": true
+    },
+    "config-put": {
+      "kind": "definition_api",
+      "definition_api_operation": true,
+      "ui_controls": [
+        "#wb-save"
+      ],
+      "api": "/api/workbench/body",
+      "note": "校验并保存定义/生成产物；对应工作台保存入口。",
+      "help_rc": 0,
+      "help_lines": 7,
+      "covered_by_ui": true
+    },
+    "config-test": {
+      "kind": "definition_api",
+      "definition_api_operation": true,
+      "ui_controls": [
+        "#wb-test"
+      ],
+      "api": "/api/workbench/test",
+      "note": "合成 BarEvent 测试；对应工作台测试入口。",
+      "help_rc": 0,
+      "help_lines": 7,
+      "covered_by_ui": true
+    },
+    "render": {
+      "kind": "system_bootstrap",
+      "definition_api_operation": false,
+      "ui_controls": [
+        "#wb-views"
+      ],
+      "api": "/api/workbench/views",
+      "note": "无终端打印渲染帧摘要；界面运行态只读镜像入口对应运行期视图。",
+      "help_rc": 0,
+      "help_lines": 3,
+      "covered_by_ui": true
+    },
+    "run": {
+      "kind": "system_launcher",
+      "definition_api_operation": false,
+      "ui_controls": [
+        "#wb-overlay"
+      ],
+      "api": "",
+      "note": "引擎+终端启动器（唯一启动入口），本身打开界面；不构成 Definition API 的 CLI-only 操作。",
+      "help_rc": 0,
+      "help_lines": 7,
+      "covered_by_ui": true
+    },
+    "verify": {
+      "kind": "system_bootstrap",
+      "definition_api_operation": false,
+      "ui_controls": [
+        "#wb-compile"
+      ],
+      "api": "/api/workbench/compile",
+      "note": "R12 重生成哈希一致性自检；界面配置期编译预览入口同源读取/编译且不改配置。",
+      "help_rc": 0,
+      "help_lines": 3,
+      "covered_by_ui": true
+    }
+  },
+  "browser_evidence": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json#39_h2_h25_ui_entries_compile_views_engine_unchanged"
+}

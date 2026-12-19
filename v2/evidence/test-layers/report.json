@@ -52,9 +52,23 @@
           "mtime_ns": 1797692311225462000,
           "bytes": 2071,
           "case_count": 1
+        },
+        {
+          "file": "test_h2_cli_exhaustive.py",
+          "sha256": "c64e47775bca73840bb6d69264ec63ddd698b030a232fad1d5916a2cfc15deb5",
+          "mtime_ns": 1797700062497466000,
+          "bytes": 911,
+          "case_count": 1
+        },
+        {
+          "file": "test_p2e_numeric_golden.py",
+          "sha256": "debc73831fb3e4f7b704a11a2bd6dd7fa4bf1c5cb14807ec99119b44d9c1967e",
+          "mtime_ns": 1797700159011838000,
+          "bytes": 669,
+          "case_count": 1
         }
       ],
-      "cases": 58
+      "cases": 60
     },
     "L2": {
       "name": "镜像",
@@ -298,7 +312,7 @@
         {
           "file": "test_unittest_protocol_bridge.py",
           "sha256": "60daa71d64304543fa953af540bced059083acef1afd4e2c3c5b15ff14c1afb1",
-          "mtime_ns": 1797672072648230000,
+          "mtime_ns": 1797700419677893000,
           "bytes": 5664,
           "case_count": 11
         },
@@ -546,6 +560,13 @@
       "case_count": 17
     },
     {
+      "file": "test_h2_cli_exhaustive.py",
+      "sha256": "c64e47775bca73840bb6d69264ec63ddd698b030a232fad1d5916a2cfc15deb5",
+      "mtime_ns": 1797700062497466000,
+      "bytes": 911,
+      "case_count": 1
+    },
+    {
       "file": "test_h_wb_backend_depth.py",
       "sha256": "02f8c46c2e6be406f227f8a25ec2164b21d3d8ca9c349206d0e52e506671d720",
       "mtime_ns": 1797689964470244000,
@@ -607,6 +628,13 @@
       "mtime_ns": 1797599962706162000,
       "bytes": 7985,
       "case_count": 15
+    },
+    {
+      "file": "test_p2e_numeric_golden.py",
+      "sha256": "debc73831fb3e4f7b704a11a2bd6dd7fa4bf1c5cb14807ec99119b44d9c1967e",
+      "mtime_ns": 1797700159011838000,
+      "bytes": 669,
+      "case_count": 1
     },
     {
       "file": "test_pipeline_e2e.py",
@@ -779,7 +807,7 @@
     {
       "file": "test_unittest_protocol_bridge.py",
       "sha256": "60daa71d64304543fa953af540bced059083acef1afd4e2c3c5b15ff14c1afb1",
-      "mtime_ns": 1797672072648230000,
+      "mtime_ns": 1797700419677893000,
       "bytes": 5664,
       "case_count": 11
     }
@@ -878,6 +906,11 @@
         "mtime_ns": 1797599962695023000
       },
       {
+        "test": "test_h2_cli_exhaustive.py",
+        "sha256": "c64e47775bca73840bb6d69264ec63ddd698b030a232fad1d5916a2cfc15deb5",
+        "mtime_ns": 1797700062497466000
+      },
+      {
         "test": "test_h_wb_backend_depth.py",
         "sha256": "02f8c46c2e6be406f227f8a25ec2164b21d3d8ca9c349206d0e52e506671d720",
         "mtime_ns": 1797689964470244000
@@ -921,6 +954,11 @@
         "test": "test_module_switch.py",
         "sha256": "59e33963d3359cb1e06bfee0aad055959b61eda2dbf8331b4fac50750838e69c",
         "mtime_ns": 1797599962706162000
+      },
+      {
+        "test": "test_p2e_numeric_golden.py",
+        "sha256": "debc73831fb3e4f7b704a11a2bd6dd7fa4bf1c5cb14807ec99119b44d9c1967e",
+        "mtime_ns": 1797700159011838000
       },
       {
         "test": "test_pipeline_e2e.py",
@@ -1045,7 +1083,7 @@
       {
         "test": "test_unittest_protocol_bridge.py",
         "sha256": "60daa71d64304543fa953af540bced059083acef1afd4e2c3c5b15ff14c1afb1",
-        "mtime_ns": 1797672072648230000
+        "mtime_ns": 1797700419677893000
       }
     ]
   }

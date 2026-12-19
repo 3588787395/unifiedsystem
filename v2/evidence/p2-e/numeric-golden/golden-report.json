@@ -1,0 +1,107 @@
+{
+  "rule": "P2-e G3 8 类非可推导行为体固定黄金数值向量（硬编码期望，受试为生成产物）",
+  "ok": true,
+  "actor_count": 8,
+  "actors_failed": [],
+  "total_assertions": 31,
+  "actors": {
+    "tick_source": {
+      "ok": true,
+      "assertions": 5,
+      "failed_checks": [],
+      "checks": [
+        "prices",
+        "seq",
+        "ts",
+        "cursor_emitted",
+        "other_body_skipped"
+      ]
+    },
+    "exec.order": {
+      "ok": true,
+      "assertions": 4,
+      "failed_checks": [],
+      "checks": [
+        "orders_count",
+        "position",
+        "payloads",
+        "non_signal_skipped"
+      ]
+    },
+    "factor.perf": {
+      "ok": true,
+      "assertions": 3,
+      "failed_checks": [],
+      "checks": [
+        "payloads",
+        "state",
+        "factor_event_ignored"
+      ]
+    },
+    "src.signal": {
+      "ok": true,
+      "assertions": 3,
+      "failed_checks": [],
+      "checks": [
+        "arm_delay",
+        "payloads",
+        "state"
+      ]
+    },
+    "signal_pool": {
+      "ok": true,
+      "assertions": 4,
+      "failed_checks": [],
+      "checks": [
+        "after_bars",
+        "ops_ticks_1_to_5",
+        "after_tick5",
+        "other_body_skipped"
+      ]
+    },
+    "dashboard_view": {
+      "ok": true,
+      "assertions": 6,
+      "failed_checks": [],
+      "checks": [
+        "seen_frames_skipped",
+        "pads_source_seen",
+        "ledger_counts",
+        "pool_panel",
+        "frame_counter",
+        "wrong_stream_skipped"
+      ]
+    },
+    "materializer": {
+      "ok": true,
+      "assertions": 3,
+      "failed_checks": [],
+      "checks": [
+        "snapshots",
+        "state_counts",
+        "store_seq"
+      ]
+    },
+    "test.runner": {
+      "ok": true,
+      "assertions": 3,
+      "failed_checks": [],
+      "checks": [
+        "payloads",
+        "state_totals",
+        "non_request_ignored"
+      ]
+    }
+  },
+  "scope_note": "期望为手算/业务公式推导后硬编码的黄金字面量；该证据补齐数值覆盖，不改变 P2-e G1/G2 外部第三方独立性与身份冲突口径。",
+  "generated_artifacts": [
+    "v2/artifacts/tick_source.generated.py",
+    "v2/artifacts/exec.order.generated.py",
+    "v2/artifacts/factor.perf.generated.py",
+    "v2/artifacts/src.signal.generated.py",
+    "v2/artifacts/signal_pool.generated.py",
+    "v2/artifacts/dashboard_view.generated.py",
+    "v2/artifacts/materializer.generated.py",
+    "v2/artifacts/test.runner.generated.py"
+  ]
+}
