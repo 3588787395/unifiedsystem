@@ -1,0 +1,34 @@
+﻿2026-12-19T04:24:16.1499803Z ##[group]Run set -euo pipefail
+2026-12-19T04:24:16.1500184Z [36;1mset -euo pipefail[0m
+2026-12-19T04:24:16.1500437Z [36;1mif [ "push" = "pull_request" ]; then[0m
+2026-12-19T04:24:16.1500739Z [36;1m  BASE=""[0m
+2026-12-19T04:24:16.1500978Z [36;1melse[0m
+2026-12-19T04:24:16.1501247Z [36;1m  BASE="3fecdc6332cad782ba4c9199a460fd5801db47c3"[0m
+2026-12-19T04:24:16.1501545Z [36;1mfi[0m
+2026-12-19T04:24:16.1501776Z [36;1m# 新分支首推时 before 为全零：无先前状态，按空基线处理（全部视为新增）[0m
+2026-12-19T04:24:16.1502189Z [36;1mif [ "$BASE" = "0000000000000000000000000000000000000000" ] || [ -z "$BASE" ]; then[0m
+2026-12-19T04:24:16.1502552Z [36;1m  echo '{ }' > /tmp/base-lock.json[0m
+2026-12-19T04:24:16.1502847Z [36;1m  echo "BASE=$BASE（无先前状态）→ 空基线"[0m
+2026-12-19T04:24:16.1503206Z [36;1melif git cat-file -e "$BASE:v2/locks/seal.lock.json" 2>/dev/null; then[0m
+2026-12-19T04:24:16.1503621Z [36;1m  git show "$BASE:v2/locks/seal.lock.json" > /tmp/base-lock.json[0m
+2026-12-19T04:24:16.1503965Z [36;1m  echo "BASE=$BASE → base 锁已导出"[0m
+2026-12-19T04:24:16.1504361Z [36;1melif git cat-file -e "$BASE" 2>/dev/null; then[0m
+2026-12-19T04:24:16.1504668Z [36;1m  # base 提交存在但当时还没有锁（v2 早期）：按空基线处理[0m
+2026-12-19T04:24:16.1504938Z [36;1m  echo '{ }' > /tmp/base-lock.json[0m
+2026-12-19T04:24:16.1505232Z [36;1m  echo "BASE=$BASE（该提交尚无锁文件）→ 空基线"[0m
+2026-12-19T04:24:16.1505503Z [36;1melse[0m
+2026-12-19T04:24:16.1505768Z [36;1m  # base sha 不可解析（历史重写等）→ fail-closed，不猜[0m
+2026-12-19T04:24:16.1506103Z [36;1m  echo "::error::BASE=$BASE 不可解析，无法取得可信基线（fail-closed）"[0m
+2026-12-19T04:24:16.1506583Z [36;1m  exit 1[0m
+2026-12-19T04:24:16.1506782Z [36;1mfi[0m
+2026-12-19T04:24:16.1507099Z [36;1mecho "V2_BASELINE_LOCK=/tmp/base-lock.json" >> "$GITHUB_ENV"[0m
+2026-12-19T04:24:16.1536760Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-19T04:24:16.1537140Z env:
+2026-12-19T04:24:16.1537423Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T04:24:16.1537805Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-19T04:24:16.1538184Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T04:24:16.1538536Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T04:24:16.1538883Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T04:24:16.1539229Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-19T04:24:16.1539569Z ##[endgroup]
+2026-12-19T04:24:16.1614162Z BASE=3fecdc6332cad782ba4c9199a460fd5801db47c3 → base 锁已导出

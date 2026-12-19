@@ -1,0 +1,34 @@
+﻿2026-12-19T04:24:02.5132907Z Current runner version: '2.338.2'
+2026-12-19T04:24:02.5149754Z ##[group]Runner Image Provisioner
+2026-12-19T04:24:02.5150449Z Hosted Compute Agent
+2026-12-19T04:24:02.5150907Z Version: 20261207.648
+2026-12-19T04:24:02.5151376Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-19T04:24:02.5151924Z Build Date: 2026-12-07T12:11:09Z
+2026-12-19T04:24:02.5152436Z Worker ID: {8be5aeea-254a-456d-b331-5ae7e381c0ed}
+2026-12-19T04:24:02.5153005Z Region: us-west-2
+2026-12-19T04:24:02.5153391Z Cloud: AWS
+2026-12-19T04:24:02.5153803Z ##[endgroup]
+2026-12-19T04:24:02.5154694Z ##[group]Operating System
+2026-12-19T04:24:02.5155172Z Ubuntu
+2026-12-19T04:24:02.5155547Z 26.04.1
+2026-12-19T04:24:02.5155911Z LTS
+2026-12-19T04:24:02.5156543Z ##[endgroup]
+2026-12-19T04:24:02.5156966Z ##[group]Runner Image
+2026-12-19T04:24:02.5157624Z Image: ubuntu-26.04
+2026-12-19T04:24:02.5158040Z Version: 20261214.36.1
+2026-12-19T04:24:02.5158794Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-19T04:24:02.5160056Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-19T04:24:02.5160746Z ##[endgroup]
+2026-12-19T04:24:02.5161631Z ##[group]GITHUB_TOKEN Permissions
+2026-12-19T04:24:02.5163180Z Contents: read
+2026-12-19T04:24:02.5163679Z Metadata: read
+2026-12-19T04:24:02.5164092Z Packages: read
+2026-12-19T04:24:02.5164527Z ##[endgroup]
+2026-12-19T04:24:02.5166389Z Secret source: Actions
+2026-12-19T04:24:02.5167117Z Cache mode: write
+2026-12-19T04:24:02.5167712Z Prepare workflow directory
+2026-12-19T04:24:02.5432170Z Prepare all required actions
+2026-12-19T04:24:02.5481589Z Getting action download info
+2026-12-19T04:24:02.9372876Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-19T04:24:04.3575286Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-19T04:24:04.6870168Z Complete job name: seal

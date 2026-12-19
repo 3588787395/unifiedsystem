@@ -8,11 +8,16 @@
       "verdict": "fail",
       "label": "不通过",
       "evidence": [
-        "全量 557 passed / 0 failed；治理测试 23 passed"
+        {
+          "kind": "probe",
+          "ref": "raw/pytest-full-after-fix.log",
+          "excerpt": "568 passed / 0 failed；治理测试 23 passed；定向子集留档 153 passed。",
+          "evidence_file": "raw/pytest-full-after-fix.log",
+          "gap": null
+        }
       ],
       "gaps": [
-        "最终验收未在治理闭环下达成：审批 pending、seal 未封（NC-08）",
-        "托管 v2-seal 未对 HEAD 3fecdc6 重跑；T2-8 独立性保留（P2-e）"
+        "最终验收未在治理闭环下达成：审批 pending、seal 未封（NC-08/NC-12）；托管 v2-seal 未对当前 HEAD 48e38b1 重跑；T2-8 独立性保留（P2-e）。"
       ],
       "note": "活系统技术闭环有测试证据，但最终放行须人类终审与治理封存，本轮不判通过。"
     },
@@ -20,30 +25,41 @@
       "id": "REQ-02",
       "goal": "唯一实体架构（任务书 §〇/§二；v7.0）",
       "source": "任务书 §〇/§二；docs v7.0/v10.0/v17.0",
-      "verdict": "pass",
-      "label": "通过",
+      "verdict": "fail",
+      "label": "不通过",
       "evidence": [
-        "14/14 .generated.py 无 operators.factory 导入（ci R1，ci-r1-r7.log）",
-        "常驻内核边界 test_resident_kernel_boundary_no_factory_wrapper 通过；engine 目录 git 状态干净",
-        "ci R1–R7 全部 true（ci-r1-r7.log）"
+        {
+          "kind": "source",
+          "ref": "v2/resources/operators.py",
+          "excerpt": "运行期仍从手写 operators.RESOURCE_SCHEMAS/factory 取实现；NC-12 探针：新增 sdk.factor.rsi14 直接 KeyError 未注册。",
+          "evidence_file": "v2/resources/operators.py",
+          "gap": null
+        }
       ],
       "gaps": [
-        "legacy operators.py 注册表作为兼容回落留存为技术债，业务运行期已不加载"
+        "meta.self 产物仅 JSON 描述符（无 def/class 可执行代码）；业务运行期依赖手写注册表，‘只写配置→元生成可执行产物’不成立。"
       ],
-      "note": "唯一实体架构在生成业务体与常驻内核边界上收口。"
+      "note": "唯一实体/纯配置生成的核心前提未取得成立证据。"
     },
     {
       "id": "REQ-03",
       "goal": "手写核心常数与不写产物代码（任务书 §二/§三/§五）",
       "source": "任务书 §二.1/§三 速查表/§五.1",
-      "verdict": "pass",
-      "label": "通过",
+      "verdict": "fail",
+      "label": "不通过",
       "evidence": [
-        "loc：engine 332 / meta 639≤660 / seed 157≤800 / formation 286≤300 / body_form 104≤200 / stub 27≤100（loc.log）",
-        "verify_artifacts 0 项不一致，引擎基线九文件 sha256 全等（verify-artifacts.log）"
+        {
+          "kind": "probe",
+          "ref": "raw/loc.log",
+          "excerpt": "engine 332/meta 639/seed 157/formation 286/body_form 104/stub 27 全达标；verify-artifacts 0 不一致、引擎基线九文件全等。",
+          "evidence_file": "raw/loc.log",
+          "gap": null
+        }
       ],
-      "gaps": [],
-      "note": "手写核心行数达标，产物哈希一致。"
+      "gaps": [
+        "行数达标不等于纯配置成立：业务实现未由元统一体生成、产物仅描述符；后续新增算子仍需手写注册表。"
+      ],
+      "note": "‘不写产物代码/只写配置’未达成，判不通过。"
     },
     {
       "id": "REQ-04",
@@ -52,10 +68,16 @@
       "verdict": "fail",
       "label": "不通过",
       "evidence": [
-        "三结界校验器/色身/环境用例在 557 全绿"
+        {
+          "kind": "test",
+          "ref": "v2/tests/test_formation_block.py::test_depth_over_4",
+          "excerpt": "阵法/色身/环境违规用例在 568 全绿；故意违规 ≥7 全拦。",
+          "evidence_file": "raw/pytest-full-after-fix.log",
+          "gap": null
+        }
       ],
       "gaps": [
-        "P0-6 结界上锁闭环失败：lock exit 1 / LOCK_MISMATCH 12；三单 pending、approvers=[]、无 signer；seal 未执行（lock-status.log）"
+        "P0-6 结界上锁闭环失败：lock exit 1 / LOCK_MISMATCH 12；三单 pending、approvers=[]、无 signer；seal 未执行（lock-status.log）。"
       ],
       "note": "结界可拦由测试支撑，但上锁治理未收口。"
     },
@@ -66,11 +88,16 @@
       "verdict": "pass",
       "label": "通过",
       "evidence": [
-        "协议/阵法/色身/形态用例在全量 557 passed 中全绿（pytest-full-after-fix.log）",
-        "ci R1–R7 全部 true"
+        {
+          "kind": "test",
+          "ref": "v2/tests/test_stage2_fullspace.py::test_bit_weights_reproduce_all_32_documented_rows",
+          "excerpt": "32 形态表/30 合法往返/2 非法 F00+F16 被拒/三表示一致；formation 违规全部拦截；8 字段由 schema_S 白名单与 body_form 用例佐证。",
+          "evidence_file": "raw/pytest-full-after-fix.log",
+          "gap": null
+        }
       ],
       "gaps": [],
-      "note": "8 字段与 R1–R16 协议覆盖由测试与规则脚本支撑。"
+      "note": "8 字段与 R1–R16 协议覆盖由直接测试证据支撑。"
     },
     {
       "id": "REQ-06",
@@ -79,11 +106,16 @@
       "verdict": "pass",
       "label": "通过",
       "evidence": [
-        "确定性强断言、快照恢复、回放字节一致、定时序列一致用例在 557 全绿",
-        "快照/树形存取/唯一定时器引擎用例通过"
+        {
+          "kind": "test",
+          "ref": "v2/tests/test_materializer.py::test_s8_snapshot_plus_replay_is_byte_identical",
+          "excerpt": "快照恢复继续跑、回放字节一致、定时序列两次一致；S9 背压 13 项、延迟反馈 34 项、全空间快照/回放/定时用例通过。",
+          "evidence_file": "raw/pytest-full-after-fix.log",
+          "gap": null
+        }
       ],
       "gaps": [],
-      "note": "事件通信与确定性语义由测试证据支撑。"
+      "note": "事件通信与确定性语义由直接测试证据支撑。"
     },
     {
       "id": "REQ-07",
@@ -92,26 +124,38 @@
       "verdict": "fail",
       "label": "不通过",
       "evidence": [
-        "画布/终端边界用例通过；终端为引擎消费者"
+        {
+          "kind": "probe",
+          "ref": "v2/evidence/h-wb/V10-latency.json",
+          "excerpt": "服务端链路 30 轮 max 6.59ms<25ms（不含浏览器绘制/网络）；终端为引擎消费者。",
+          "evidence_file": "v2/evidence/h-wb/V10-latency.json",
+          "gap": null
+        }
       ],
       "gaps": [
-        "<25ms 全链路画布更新时延未实测（V10 未达标）；画布/终端写回闭环缺口"
+        "显示终端无配置写入/编辑/校验/测试/生成/应用/发布路由（NC-12/REQ-16）；写回闭环缺口；<25ms 口径未含浏览器侧。"
       ],
-      "note": "可视化即开发的时延与写回要求未取得实测证据。"
+      "note": "可视化即开发的写回与界面操作要求未取得实测证据。"
     },
     {
       "id": "REQ-08",
       "goal": "完成六件事判据（任务书 §二.3/§三）",
       "source": "任务书 §二.3/§三 快查表",
-      "verdict": "fail",
-      "label": "不通过",
+      "verdict": "pass",
+      "label": "通过",
       "evidence": [
-        "删除检验/快照往返/哈希一致用例通过"
+        {
+          "kind": "test",
+          "ref": "v2/tests/test_r16_strict_gaps.py::test_stage3_every_template_has_observed_downstream_or_sink_effect",
+          "excerpt": "stage3 100 模板 six 全 true、下游/汇副作用全部观测；删除检验 13 项、快照往返/哈希一致用例通过。",
+          "evidence_file": "raw/pytest-full-after-fix.log",
+          "gap": null
+        }
       ],
       "gaps": [
-        "19/100 模板未观测到下游事件；端到端真实数据未对全部业务体闭环；六件事未逐项对全部业务体成立"
+        "stage3 证据 JSON 由先前未提交、现已落入 HEAD 48e38b1 的工具改动生成（见边界核对）；业务体运行于合成/临时引擎。"
       ],
-      "note": "完成度六件事未对业务全量闭环。"
+      "note": "六件事判据有直接测试证据，边界风险已标注。"
     },
     {
       "id": "REQ-09",
@@ -120,10 +164,16 @@
       "verdict": "fail",
       "label": "不通过",
       "evidence": [
-        "五层分层报告 L1 6/L2 3/L3 6/L4 28/L5 3，unclassified=[]（layers.log）；先测门禁 18 对 ok（test-first-gate.log）"
+        {
+          "kind": "probe",
+          "ref": "raw/layers.log",
+          "excerpt": "分层 L1 6/L2 3/L3 6/L4 29/L5 3，unclassified=[]；test-first-gate.log 19 对 ok。",
+          "evidence_file": "raw/layers.log",
+          "gap": null
+        }
       ],
       "gaps": [
-        "测试统一体协议同构未证明：unittest 桥接仅 1 用例、测试主体 pytest-only；stage4 未入 CI；先测后开发留档部分"
+        "测试统一体协议同构未证明（T1）；L1–L5 五层测试能力缺报告；先测后开发留档仅 19 对；最小桩 27 行达标。"
       ],
       "note": "先测后开发与测试统一体口径证据不足。"
     },
@@ -134,11 +184,18 @@
       "verdict": "pass",
       "label": "通过",
       "evidence": [
-        "审计链并发/原子性用例通过；AI 仅改定义、拒绝越权用例通过",
-        "无第 9 字段；无第二数据通道证据"
+        {
+          "kind": "test",
+          "ref": "v2/tests/test_h_wb_backend_depth.py::test_ai_assist_reject_and_adopt_only_change_definition",
+          "excerpt": "ConfigChange 事务原子应用；AI 采纳/拒绝只改定义；无第 9 字段、无第二数据通道由协议用例约束。",
+          "evidence_file": "raw/pytest-full-after-fix.log",
+          "gap": null
+        }
       ],
-      "gaps": [],
-      "note": "配置事务与 AI 防错在测试范围内成立。"
+      "gaps": [
+        "完整 AI 面板/审计链/协作界面属 NC-05/NC-01 缺口，未在本条闭环。"
+      ],
+      "note": "配置事务与 AI 防错核心口径有直接测试证据。"
     },
     {
       "id": "REQ-11",
@@ -147,10 +204,16 @@
       "verdict": "fail",
       "label": "不通过",
       "evidence": [
-        "四入口临时工作树同 payload 执行"
+        {
+          "kind": "test",
+          "ref": "v2/tests/test_stage3_live_and_stage4_independent.py::test_four_entry_isolated_processes_same_digests",
+          "excerpt": "四入口在独立临时工作树同 payload 计算（现有证据）。",
+          "evidence_file": "raw/pytest-full-after-fix.log",
+          "gap": null
+        }
       ],
       "gaps": [
-        "跨入口独立重生成强度保留；无四入口同哈希 oracle；入口一致性未由独立对照证明"
+        "跨入口独立重生成强度保留；无四入口同哈希 oracle；入口一致性未由独立对照证明。"
       ],
       "note": "四入口同配置/schema/哈希证据不足。"
     },
@@ -161,11 +224,16 @@
       "verdict": "pass",
       "label": "通过",
       "evidence": [
-        "bootstrap_probe：l1_regen_equal=true、runtime_load 14/14 all_ok、engine_participates=false、schema validates_self=true（bootstrap-probe.log）",
-        "stage4 20 独立子进程自举 + 真实回滚用例通过"
+        {
+          "kind": "probe",
+          "ref": "raw/bootstrap-probe.log",
+          "excerpt": "l1_regen_equal=true、runtime_load 14/14 all_ok、engine_participates=false、validates_self=true；stage4 20 独立子进程自举+真回滚用例通过。",
+          "evidence_file": "raw/bootstrap-probe.log",
+          "gap": null
+        }
       ],
       "gaps": [
-        "T2-8 独立性保留（见 P2-e：未取得外部独立实现/黄金向量）"
+        "T2-8 独立性保留（P2-e：未取得外部独立实现/黄金向量）。"
       ],
       "note": "自举环机制与回滚证据达成；独立性边界单列保留。"
     },
@@ -176,10 +244,16 @@
       "verdict": "fail",
       "label": "不通过",
       "evidence": [
-        "阶段 1 纵向打通、阶段 2 协议覆盖、阶段 3/4 测试用例在 557 全绿"
+        {
+          "kind": "test",
+          "ref": "v2/tests/test_stage1_vertical.py::test_chain_delivers_through_three_bodies",
+          "excerpt": "阶段 1 纵向打通、阶段 2 协议覆盖、阶段 3/4 用例在 568 全绿。",
+          "evidence_file": "raw/pytest-full-after-fix.log",
+          "gap": null
+        }
       ],
       "gaps": [
-        "阶段 0 上锁未闭环；各阶段门禁未全部关闭；四件汇报封存受治理 pending 阻塞"
+        "阶段 0 上锁未闭环；各阶段门禁未全部关闭；四件汇报封存受治理 pending 阻塞。"
       ],
       "note": "五阶段顺序门禁未全部通过。"
     },
@@ -190,10 +264,17 @@
       "verdict": "pass",
       "label": "通过",
       "evidence": [
-        "代码审计未见伪造运行数据；治理测试修复后 23 passed（governance-after-fix.log）",
-        "凭据扫描无明文 token/authorization（credential-scan.log）；未绕校验器"
+        {
+          "kind": "probe",
+          "ref": "raw/governance-after-fix.log",
+          "excerpt": "治理测试修复后 23 passed；代码审计未见伪造运行数据；凭据扫描无明文 token/authorization。",
+          "evidence_file": "raw/governance-after-fix.log",
+          "gap": null
+        }
       ],
-      "gaps": [],
+      "gaps": [
+        "锁治理按用户口径单列未闭环，不属本条‘禁造假’判定。"
+      ],
       "note": "未见静态截图/假动画/伪造运行数据/第二通道。"
     },
     {
@@ -203,10 +284,16 @@
       "verdict": "fail",
       "label": "不通过",
       "evidence": [
-        "阶段 3 100/100 模板活部署六件事归档；linter≥30 用例通过"
+        {
+          "kind": "test",
+          "ref": "v2/tests/test_stage3_stage4_growth.py::test_t3_10_linter_has_30_rules_and_detects_issue",
+          "excerpt": "linter≥30 规则用例通过；100 模板活部署六件事归档。",
+          "evidence_file": "raw/pytest-full-after-fix.log",
+          "gap": null
+        }
       ],
       "gaps": [
-        "19/100 模板未观测下游事件；模板在临时引擎运行；缺手写移除对照；业务语义未全量闭环"
+        "模板在合成/临时引擎运行；业务体依赖手写注册表；量化业务语义未全量闭环；缺手写移除对照。"
       ],
       "note": "量化业务铺开的真实运行证据未全量闭环。"
     },
@@ -217,10 +304,16 @@
       "verdict": "fail",
       "label": "不通过",
       "evidence": [
-        "H/WB 后端 Definition API 测试映射通过；h_wb_backend_depth 用例在 153 targeted 全绿"
+        {
+          "kind": "test",
+          "ref": "v2/tests/test_h_wb_backend_depth.py::test_h24_ui_components_on_same_engine",
+          "excerpt": "H/WB 后端 Definition API/工作台方法映射用例在全量 568/0 套件内通过。",
+          "evidence_file": "raw/pytest-full-after-fix.log",
+          "gap": null
+        }
       ],
       "gaps": [
-        "完整人工主入口/自由设计工作台端到端未独立复核；H13/H24 豁免；R12 截图复用；写回闭环不全"
+        "完整人工主入口/自由设计工作台端到端未独立复核；本轮未做浏览器走查；终端无写/编辑/校验/测试/生成/发布路由；R12 截图仅只读复用。"
       ],
       "note": "人工界面完整度停留在后端 API 证据层，端到端未达标。"
     },
@@ -231,10 +324,16 @@
       "verdict": "fail",
       "label": "不通过",
       "evidence": [
-        "阶段 2 协议覆盖与生成/加载用例通过"
+        {
+          "kind": "test",
+          "ref": "v2/tests/test_pure_config_workbench.py::test_workbench_validate_test_generate_rsi14_pure_config",
+          "excerpt": "纯配置工作台校验/生成/rsi14 相关用例在套件内通过（现有后端证据）。",
+          "evidence_file": "raw/pytest-full-after-fix.log",
+          "gap": null
+        }
       ],
       "gaps": [
-        "纯配置延伸 e2e 未独立复证；运行期加载校验未固化进探针；界面闭环缺口"
+        "纯配置延伸 e2e 未独立复证；meta 产物仅描述符；新增算子 KeyError；界面闭环缺口；运行期加载校验未固化进探针。"
       ],
       "note": "纯配置可延伸门禁未闭环。"
     }

@@ -2,39 +2,70 @@
   "review_round": "R16",
   "reviewed_at": "2026-12-20",
   "reviewer": "fixed-reviewer-agent (AI, 非人类审批人)",
-  "head": "3fecdc6332cad782ba4c9199a460fd5801db47c3",
-  "head_parent": "f5ded7620a66f9c8dadc3f43eda941ff7e8c9a57",
-  "method": "严格二元终审；不继承 R12–R15 宽松结论；关键命令独立复跑；证据不足/未执行即判不通过并写缺口。",
+  "head": "48e38b108a666d47136f3cdfc568900ee6233480",
+  "head_parent": "3fecdc6332cad782ba4c9199a460fd5801db47c3",
+  "method": "严格二元终审；不继承 R12–R15 宽松结论；关键命令独立复跑；逐条直接证据，证据不足/未执行即判不通过并写缺口。",
   "final_verdict": "不通过",
   "final_verdict_label": "不通过 / 不合格",
   "measured": {
-    "pytest_full": "557 passed, 0 failed, 178.69s (pytest-full-after-fix.log)",
+    "pytest_full": "568 passed, 0 failed, 180.69s (pytest-full-after-fix.log)",
     "governance_after_fix": "23 passed (governance-after-fix.log)",
-    "targeted_gates": "153 passed (targeted-gates.log)",
+    "targeted_gates": "历史子集留档 153 passed (targeted-gates.log)；权威全量为 568/0",
     "lock": "exit 1, LOCK_MISMATCH 12 (lock-status.log)",
     "verify_artifacts": "exit 0, 0 不一致 (verify-artifacts.log)",
     "ci_r1_r7": "R1–R7 true (ci-r1-r7.log)",
     "loc": "engine 332 / meta 639 / seed 157 / formation 286 / body_form 104 / stub 27 (loc.log)",
-    "layers": "L1 6 / L2 3 / L3 6 / L4 28 / L5 3, unclassified=[] (layers.log)",
-    "first_gate": "18 对 ok, no violation (test-first-gate.log)",
+    "layers": "L1 6 / L2 3 / L3 6 / L4 29 / L5 3, unclassified=[] (layers.log)",
+    "first_gate": "19 对 ok, no violation (test-first-gate.log)",
     "bootstrap": "l1_regen_equal=true; runtime_load 14/14; engine_participates=false; validates_self=true (bootstrap-probe.log)",
-    "t28_behavior": "12/12 matched, exact_state 12, all_equivalent=true; factor_calc last:null recorded",
+    "t28_behavior": "12/12 matched, exact_state 12, all_equivalent=true; factor_calc last:null recorded; test_t28_bytes 6 passed",
     "hosted": "CI 50435184243 success; v2-seal 50435184261 failure step6; 7–12 skipped; head f5ded762"
   },
   "counts": {
-    "requirements_pass": 7,
-    "requirements_fail": 10,
-    "constraints_pass": 91,
-    "constraints_fail": 8,
-    "h": 25,
-    "wb": 14,
+    "requirements_pass": 6,
+    "requirements_fail": 11,
+    "constraints_pass": 71,
+    "constraints_fail": 28,
+    "H_total": 25,
+    "H_pass": 1,
+    "H_fail": 24,
+    "WB_total": 14,
+    "WB_pass": 4,
+    "WB_fail": 10,
     "nc_total": 13,
     "nc_closed": 6,
     "nc_open": 7
   },
   "blocking_items": [
     "lock status exit 1 / LOCK_MISMATCH 12；三单 pending（A-form-bit-order / B-ui-forced-visualization / C-module-switch-compile-elimination-syncviz），approvers=[]、无 signer；seal.lock 未变；seal 未执行。",
-    "CI run 50435184243 success；v2-seal run 50435184261 第 6 步结界锁校验 failure，第 7–12 步 loc/pytest/分层先测/R1–R7/stage3/stage4 全部 skipped；托管 head_sha=f5ded762（父提交），未对 3fecdc6 重跑。",
-    "新到 t28_behavior_compare.py：以仓库内既有手写 baseline（operators.py legacy_fn）为对照，对 12 个生成实现逐事件比较 state/outputs。独立复跑：total=12/matched=12/exact_state=12/all_equivalent=true；trace_sha 与证据 JSON 逐行一致；唯一规范化项 factor_calc 生成体多带 schema 声明字段 last:null，已在 normalized_state_notes 显式记录；t28 测试 5 passed。"
+    "CI run 50435184243 success；v2-seal run 50435184261 第 6 步结界锁校验 failure，第 7–12 步 loc/pytest/分层先测/R1–R7/stage3/stage4 全部 skipped；托管 head_sha=f5ded762（祖父提交），未对当前 HEAD 48e38b1 重跑。",
+    "t28_behavior_compare.py 以仓库内既有手写 baseline（operators.py legacy_fn）为对照，对 12 个生成实现逐事件比较 state/outputs。独立复跑：total=12/matched=12/exact_state=12/all_equivalent=true；trace_sha 与证据 JSON 逐行一致；唯一规范化项 factor_calc 生成体多带 last:null，已记录；t28 测试 5 passed。"
+  ],
+  "p_items": [
+    {
+      "id": "P0-1 / NC-08（规范 §9 P0-6 结界上锁）",
+      "verdict": "fail",
+      "closed": false,
+      "fact": "lock status exit 1 / LOCK_MISMATCH 12；三单 pending（A-form-bit-order / B-ui-forced-visualization / C-module-switch-compile-elimination-syncviz），approvers=[]、无 signer；seal.lock 未变；seal 未执行。",
+      "impact": "上锁/治理封存门禁红；不得宣布阶段通过或治理封存。",
+      "reopen": "人类书面审批（≥2 人、互异、非作者）闭环后 lock.py seal 重封并重跑故意违规测试。"
+    },
+    {
+      "id": "P2-c（托管 v2-seal 门禁）",
+      "verdict": "fail",
+      "closed": false,
+      "fact": "CI run 50435184243 success；v2-seal run 50435184261 第 6 步结界锁校验 failure，第 7–12 步 loc/pytest/分层先测/R1–R7/stage3/stage4 全部 skipped；托管 head_sha=f5ded762（祖父提交），未对当前 HEAD 48e38b1 重跑。",
+      "impact": "不能称全部托管门禁绿；v2-seal 在 P0-6 闭环前 fail-closed。",
+      "reopen": "P0-6 闭环后重封，重跑 v2-seal 并对当前 HEAD 48e38b1 取证。"
+    },
+    {
+      "id": "P2-e（T2-8 独立性保留）",
+      "verdict": "fail",
+      "closed": false,
+      "fact": "t28_behavior_compare.py 以仓库内既有手写 baseline（operators.py legacy_fn）为对照，对 12 个生成实现逐事件比较 state/outputs。独立复跑：total=12/matched=12/exact_state=12/all_equivalent=true；trace_sha 与证据 JSON 逐行一致；唯一规范化项 factor_calc 生成体多带 last:null，已记录；t28 测试 5 passed。",
+      "independence": "对照 baseline 与生成体同库同作者，非外部第三方实现；合成事件由同一工具生成；行为比对器无变异/分辨力负向自检；baseline 语义正确性无外部 oracle 校验。证据仅证明‘生成体 ≈ 库内 legacy 基线’，不证明独立实现或字节语义正确。",
+      "impact": "T2-8‘外部独立实现/黄金向量’保留未消除。",
+      "reopen": "提供外部独立参照实现或黄金向量；为行为比对器补变异注入分辨力负向自检；以规范 oracle 校验 baseline 正确性。"
+    }
   ]
 }

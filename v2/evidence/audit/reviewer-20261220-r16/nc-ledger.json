@@ -9,7 +9,7 @@
       "verdict": "fail",
       "state": "open",
       "closed": false,
-      "note": "纯配置链 e2e 未闭环；19 体未观测下游事件；运行期加载校验未固化探针。"
+      "note": "纯配置链 e2e 未闭环：界面只读、meta 仅描述符、运行期只认手写注册表；探针 5 项阻断成立。"
     },
     {
       "id": "NC-13",
@@ -19,7 +19,7 @@
       "verdict": "pass",
       "state": "closed",
       "closed": true,
-      "note": "固定 reviewer 独立复核流程维持，不沿用 lead 自述。"
+      "note": "固定 reviewer 独立复核流程维持，不沿用 lead 自述；本轮独立复跑取证。"
     },
     {
       "id": "NC-01",
@@ -29,7 +29,7 @@
       "verdict": "fail",
       "state": "open",
       "closed": false,
-      "note": "后端 API 覆盖通过；完整人工界面端到端未独立复核，R12 关闭结论本轮不继承。"
+      "note": "H1–H25 完整人工界面端到端未复核；后端 API 覆盖不等于界面闭环（见 REQ-16）。"
     },
     {
       "id": "NC-02",
@@ -39,7 +39,7 @@
       "verdict": "fail",
       "state": "open",
       "closed": false,
-      "note": "编译器/只读镜像用例通过；工作台 v2.0 完整验收未复核。"
+      "note": "工作台 v2.0 验收 1–14 未复核；编译器/只读镜像后端用例通过不代表工作台端到端成立。"
     },
     {
       "id": "NC-03",
@@ -49,7 +49,7 @@
       "verdict": "pass",
       "state": "closed",
       "closed": true,
-      "note": "lock_trust_root ≤200 行；test_lock_trust_root 通过。"
+      "note": "test_lock_trust_root.test_trust_root_line_budget：信任根 ≤200 行；篡改/缺失/审批复合度/自批/缺字段用例通过。"
     },
     {
       "id": "NC-04",
@@ -59,7 +59,7 @@
       "verdict": "pass",
       "state": "closed",
       "closed": true,
-      "note": "K5 软告警 / M8 ResourceProtocol 用例在 557 全绿。"
+      "note": "K5 软告警 test_k5_soft_warning 3 项；M8 ResourceProtocol test_resource_protocol 3 项在 568 全绿。"
     },
     {
       "id": "NC-05",
@@ -69,7 +69,7 @@
       "verdict": "fail",
       "state": "open",
       "closed": false,
-      "note": "审计链并发/持久化证据达成；A6 migration 与 A4 审批缺口未覆盖。"
+      "note": "A1/A2/A5/A6 用例通过；A4 风险分级审批路由缺失、A3 AI 越权侧门未守；演化/审计覆盖不全。"
     },
     {
       "id": "NC-06",
@@ -79,7 +79,7 @@
       "verdict": "fail",
       "state": "open",
       "closed": false,
-      "note": "自举机制证据达成；T2-8 独立性保留（同 R16 P2-e）。"
+      "note": "自举机制证据达成；T2-8 独立性保留（同 P2-e），外部独立参照未取得。"
     },
     {
       "id": "NC-07",
@@ -89,7 +89,7 @@
       "verdict": "fail",
       "state": "open",
       "closed": false,
-      "note": "unittest 桥接窄、stage4 未入 CI、先测留档部分。"
+      "note": "unittest 桥接窄；stage4 入 CI 仅 workflow 定义；先测留档 19 对；五层测试能力缺报告。"
     },
     {
       "id": "NC-08",
@@ -99,7 +99,7 @@
       "verdict": "fail",
       "state": "open",
       "closed": false,
-      "note": "P0-6 人类审批/锁闭环阻塞：三单 pending、approvers=[]、无 signer、seal 未执行。"
+      "note": "P0-6 人类审批/锁闭环阻塞：三单 pending、approvers=[]、无 signer、seal 未执行（lock-status.log）。"
     },
     {
       "id": "NC-09",
@@ -109,7 +109,7 @@
       "verdict": "pass",
       "state": "closed",
       "closed": true,
-      "note": "历史包只读；VERDICT-52/53 复算一致。"
+      "note": "历史审核包只读；VERDICT-52/53 复算一致，未沿用 lead 自述。"
     },
     {
       "id": "NC-10",
@@ -119,7 +119,7 @@
       "verdict": "pass",
       "state": "closed",
       "closed": true,
-      "note": "约束总表 99 条双侧一致；test_constraint_table_count 通过。"
+      "note": "test_constraint_table_count：约束总表 99 条双侧一致，无陈旧 128 声明。"
     },
     {
       "id": "NC-11",

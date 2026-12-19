@@ -1,0 +1,193 @@
+{
+  "head_sha": "48e38b108a666d47136f3cdfc568900ee6233480",
+  "checked_at": "2026-12-19T12:36:00+08:00",
+  "runs": [
+    {
+      "id": 50443001372,
+      "name": "CI",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "48e38b108a666d47136f3cdfc568900ee6233480",
+      "html_url": "https://github.com/3588787395/unifiedsystem/actions/runs/50443001372",
+      "event": "push",
+      "created_at": "2026-12-19T04:23:42Z",
+      "updated_at": "2026-12-19T04:23:56Z",
+      "steps": [
+        {
+          "job": "verify",
+          "number": 1,
+          "name": "Set up job",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "job": "verify",
+          "number": 2,
+          "name": "检出仓库",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "job": "verify",
+          "number": 3,
+          "name": "配置 Python",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "job": "verify",
+          "number": 4,
+          "name": "全量测试（unittest discover，UTF-8 模式）",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "job": "verify",
+          "number": 5,
+          "name": "产物哈希校验（verify_artifacts --all）",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "job": "verify",
+          "number": 9,
+          "name": "Post 配置 Python",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "job": "verify",
+          "number": 10,
+          "name": "Post 检出仓库",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "job": "verify",
+          "number": 11,
+          "name": "Complete job",
+          "conclusion": "success",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "id": 50443001375,
+      "name": "v2-seal",
+      "status": "completed",
+      "conclusion": "failure",
+      "head_sha": "48e38b108a666d47136f3cdfc568900ee6233480",
+      "html_url": "https://github.com/3588787395/unifiedsystem/actions/runs/50443001375",
+      "event": "push",
+      "created_at": "2026-12-19T04:23:42Z",
+      "updated_at": "2026-12-19T04:24:19Z",
+      "steps": [
+        {
+          "job": "seal",
+          "number": 1,
+          "name": "Set up job",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "job": "seal",
+          "number": 2,
+          "name": "检出仓库（完整历史，供 base sha 解析）",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "job": "seal",
+          "number": 3,
+          "name": "配置 Python",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "job": "seal",
+          "number": 4,
+          "name": "安装依赖",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "job": "seal",
+          "number": 5,
+          "name": "导出可信基线锁（R21：base sha 处的锁，绝不取 HEAD）",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "job": "seal",
+          "number": 6,
+          "name": "结界锁校验（含待审批检查 + 锁差量须被批准）",
+          "conclusion": "failure",
+          "status": "completed"
+        },
+        {
+          "job": "seal",
+          "number": 7,
+          "name": "行数常数校验",
+          "conclusion": "skipped",
+          "status": "completed"
+        },
+        {
+          "job": "seal",
+          "number": 8,
+          "name": "测试（统一协议：pytest 为主；unittest discover 经桥接不得 0 用例）",
+          "conclusion": "skipped",
+          "status": "completed"
+        },
+        {
+          "job": "seal",
+          "number": 9,
+          "name": "测试五层分层报告 + 先测后开发门禁（mtime/sha256）",
+          "conclusion": "skipped",
+          "status": "completed"
+        },
+        {
+          "job": "seal",
+          "number": 10,
+          "name": "CI R1–R7 门禁（规则脚本，输出 JSON 证据）",
+          "conclusion": "skipped",
+          "status": "completed"
+        },
+        {
+          "job": "seal",
+          "number": 11,
+          "name": "阶段3 模板活部署六件事（100/100 运行引擎）",
+          "conclusion": "skipped",
+          "status": "completed"
+        },
+        {
+          "job": "seal",
+          "number": 12,
+          "name": "阶段4 独立自举（20 子进程）+ 真实回滚 + 运行期加载校验",
+          "conclusion": "skipped",
+          "status": "completed"
+        },
+        {
+          "job": "seal",
+          "number": 23,
+          "name": "Post 配置 Python",
+          "conclusion": "skipped",
+          "status": "completed"
+        },
+        {
+          "job": "seal",
+          "number": 24,
+          "name": "Post 检出仓库（完整历史，供 base sha 解析）",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "job": "seal",
+          "number": 25,
+          "name": "Complete job",
+          "conclusion": "success",
+          "status": "completed"
+        }
+      ]
+    }
+  ]
+}

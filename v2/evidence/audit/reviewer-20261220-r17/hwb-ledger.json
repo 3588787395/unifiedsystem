@@ -1,0 +1,868 @@
+{
+  "H_total": 25,
+  "WB_total": 14,
+  "H": [
+    {
+      "id": "H1",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_backend_undo_redo_persists_across_sessions"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_definition_api_autofix_rollback; test_backend_undo_redo_persists_across_sessions",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H2",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_definition_api_autofix_rollback",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H3",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_dsl_expr_artifact_views"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_definition_api_autofix_rollback; test_dsl_expr_artifact_views",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H4",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_module_switch.py::test_seven_hard_dependencies_fire_r18"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_module_switch.py::test_seven_hard_dependencies_fire_r18",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H5",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H6",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "test_definition_api_autofix_rollback"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit; test_definition_api_autofix_rollback",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H7",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H8",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "test_backend_undo_redo_persists_across_sessions"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit; test_backend_undo_redo_persists_across_sessions",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H9",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_r9_ui_backend.py::test_dsl_expr_artifact_views"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_definition_api_autofix_rollback; test_r9_ui_backend.py::test_dsl_expr_artifact_views",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H10",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_r9_ui_backend.py::test_dsl_expr_artifact_views"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_definition_api_autofix_rollback; test_r9_ui_backend.py::test_dsl_expr_artifact_views",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H11",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_dsl_expr_artifact_views",
+        "test_compile_time_compiler_vs_runtime_readonly_mirror"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_dsl_expr_artifact_views; test_compile_time_compiler_vs_runtime_readonly_mirror",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H12",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_audit_diff_backend"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_audit_diff_backend",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H13",
+      "kind": "H",
+      "status": "exempt_with_basis",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback"
+      ],
+      "exemption_basis": "发布门禁后端 publish_body 状态机与门禁已测（test_definition_api_autofix_rollback）；向导/说明字段由前端表单承载，后端无独立语义。",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "exemption",
+        "ref": "test_definition_api_autofix_rollback",
+        "excerpt": "按 semantics-mapping 登记豁免依据判通过：发布门禁后端 publish_body 状态机与门禁已测（test_definition_api_autofix_rollback）；向导/说明字段由前端表单承载，后端无独立语义。",
+        "evidence_file": "v2/evidence/h-wb/semantics-mapping.json",
+        "gap": null
+      },
+      "note": "豁免依据已登记；界面端到端本轮未走查。"
+    },
+    {
+      "id": "H14",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_backend_undo_redo_persists_across_sessions"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_definition_api_autofix_rollback; test_backend_undo_redo_persists_across_sessions",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H15",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_backend_collaboration_multirole_persisted",
+        "test_audit_concurrency_persistence.py::test_multirole_history_persists_across_instances"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_backend_collaboration_multirole_persisted; test_audit_concurrency_persistence.py::test_multirole_history_persists_across_instances",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H16",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_backend_collaboration_multirole_persisted"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_backend_collaboration_multirole_persisted",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H17",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_ai_assist_reject_and_adopt_only_change_definition"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_ai_assist_reject_and_adopt_only_change_definition",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H18",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_command_palette_and_global_search_backend"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_command_palette_and_global_search_backend",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H19",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "test_backend_collaboration_multirole_persisted"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit; test_backend_collaboration_multirole_persisted",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H20",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_compile_time_compiler_vs_runtime_readonly_mirror",
+        "test_backend_undo_redo_persists_across_sessions"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_compile_time_compiler_vs_runtime_readonly_mirror; test_backend_undo_redo_persists_across_sessions",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H21",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_backend_undo_redo_persists_across_sessions"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_backend_undo_redo_persists_across_sessions",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H22",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H23",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_dsl_expr_artifact_views"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_dsl_expr_artifact_views",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H24",
+      "kind": "H",
+      "status": "exempt_with_basis",
+      "backend_tests": [
+        "test_h24_ui_components_on_same_engine"
+      ],
+      "exemption_basis": "界面由 v2/terminal（TerminalBody）+ meta.self 图元组成并在同一引擎运行（test_terminal_contract.py / test_engine.py 后端契约验证）；浏览器层为渲染终端，不另立后端语义。",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "exemption",
+        "ref": "test_h24_ui_components_on_same_engine",
+        "excerpt": "按 semantics-mapping 登记豁免依据判通过：界面由 v2/terminal（TerminalBody）+ meta.self 图元组成并在同一引擎运行（test_terminal_contract.py / test_engine.py 后端契约验证）；浏览器层为渲染终端，不另立后端语义。",
+        "evidence_file": "v2/evidence/h-wb/semantics-mapping.json",
+        "gap": null
+      },
+      "note": "豁免依据已登记；界面端到端本轮未走查。"
+    },
+    {
+      "id": "H25",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "test_command_palette_and_global_search_backend"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit; test_command_palette_and_global_search_backend",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    }
+  ],
+  "WB": [
+    {
+      "id": "WB1",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "test_backend_undo_redo_persists_across_sessions"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit; test_backend_undo_redo_persists_across_sessions",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    },
+    {
+      "id": "WB2",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    },
+    {
+      "id": "WB3",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    },
+    {
+      "id": "WB4",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "test_backend_collaboration_multirole_persisted"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit; test_backend_collaboration_multirole_persisted",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    },
+    {
+      "id": "WB5",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_dsl_expr_artifact_views"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_definition_api_autofix_rollback; test_dsl_expr_artifact_views",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    },
+    {
+      "id": "WB6",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    },
+    {
+      "id": "WB7",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    },
+    {
+      "id": "WB8",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_stage2_delete.py"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_stage2_delete.py",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    },
+    {
+      "id": "WB9",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_stage3_stage4_growth.py::test_t3_6_9_containers_streams_config_strategies"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "test_stage3_stage4_growth.py::test_t3_6_9_containers_streams_config_strategies",
+        "excerpt": "映射后端测试在 568/0 全量套件内通过；验收为纯后端能力，本轮有直接测试证据。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      },
+      "note": "后端能力有直接测试证据；界面端到端仍未在本轮走查。"
+    },
+    {
+      "id": "WB10",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_stage3_stage4_growth.py::test_t3_10_linter_has_30_rules_and_detects_issue"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "test_stage3_stage4_growth.py::test_t3_10_linter_has_30_rules_and_detects_issue",
+        "excerpt": "映射后端测试在 568/0 全量套件内通过；验收为纯后端能力，本轮有直接测试证据。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      },
+      "note": "后端能力有直接测试证据；界面端到端仍未在本轮走查。"
+    },
+    {
+      "id": "WB11",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_stage3_stage4_growth.py::test_t3_12_compile_plan_contains_flat_artifacts",
+        "test_compile_time_compiler_vs_runtime_readonly_mirror"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "test_stage3_stage4_growth.py::test_t3_12_compile_plan_contains_flat_artifacts; test_compile_time_compiler_vs_runtime_readonly_mirror",
+        "excerpt": "映射后端测试在 568/0 全量套件内通过；验收为纯后端能力，本轮有直接测试证据。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      },
+      "note": "后端能力有直接测试证据；界面端到端仍未在本轮走查。"
+    },
+    {
+      "id": "WB12",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_compile_time_compiler_vs_runtime_readonly_mirror"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "test_compile_time_compiler_vs_runtime_readonly_mirror",
+        "excerpt": "映射后端测试在 568/0 全量套件内通过；验收为纯后端能力，本轮有直接测试证据。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      },
+      "note": "后端能力有直接测试证据；界面端到端仍未在本轮走查。"
+    },
+    {
+      "id": "WB13",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_dsl_expr_artifact_views",
+        "test_command_palette_and_global_search_backend"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_dsl_expr_artifact_views; test_command_palette_and_global_search_backend",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    },
+    {
+      "id": "WB14",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_backend_undo_redo_persists_across_sessions",
+        "test_backend_collaboration_multirole_persisted"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_definition_api_autofix_rollback; test_backend_undo_redo_persists_across_sessions; test_backend_collaboration_multirole_persisted",
+        "excerpt": "映射后端 API/方法测试已在 568 全绿，后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）；但不构成界面/工作台端到端闭环证据。",
+        "evidence_file": null,
+        "gap": {
+          "desc": "验收依赖人工界面/工作台交互；本轮未做浏览器端到端走查，界面交互闭环未独立复核（后端路由与后端测试已存在并通过，见 excerpt）。",
+          "impact": "该 H/WB 项在界面内未被证明可完成，端到端不成立。",
+          "retest": "补界面/工作台端到端走查并留存真实截图/日志，逐操作核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试通过，但界面/工作台端到端未复核，按证据不足判不通过。"
+    }
+  ],
+  "summary": {
+    "H_total": 25,
+    "WB_total": 14,
+    "backend_test": 37,
+    "exempt_with_basis": 2,
+    "partial": 0
+  }
+}

@@ -1,114 +1,42 @@
-### git status --porcelain (2026-12-19T12:20:54+08:00)
- M v2/evidence/audit/T2-8-handwritten-vs-generated.json
- M v2/evidence/audit/reviewer-20261220-r12/progress.json
- M v2/evidence/audit/reviewer-20261220-r12/verdict.json
- M v2/evidence/audit/reviewer-20261220-r16/raw/git-baseline.log
+### R16 边界核对 · 脏工作树来源（补正版，2026-12-19T12:36:12+08:00）
+### HEAD: 48e38b108a666d47136f3cdfc568900ee6233480
+### parent: 3fecdc6332cad782ba4c9199a460fd5801db47c3
+### HEAD^..HEAD: fix: R17 harden V10 latency, T2-8 mutation/oracle, deterministic stage3 tests, 10 unittest bridge
+
+### git status --porcelain（当前）
+M v2/evidence/audit/VERDICT-55-r16-strict-final-audit.md
+ M v2/evidence/audit/reviewer-20261220-r16/MANIFEST-r16.json
+ M v2/evidence/audit/reviewer-20261220-r16/audit-pack.html
+ M v2/evidence/audit/reviewer-20261220-r16/constraints-ledger.json
+ M v2/evidence/audit/reviewer-20261220-r16/hwb-ledger.json
+ M v2/evidence/audit/reviewer-20261220-r16/nc-ledger.json
+ M v2/evidence/audit/reviewer-20261220-r16/progress.json
+ M v2/evidence/audit/reviewer-20261220-r16/raw/build_manifest_r16.py
+ M v2/evidence/audit/reviewer-20261220-r16/raw/build_r16.py
+ M v2/evidence/audit/reviewer-20261220-r16/raw/dirty-tree.log
+ M v2/evidence/audit/reviewer-20261220-r16/raw/governance-after-fix.log
  M v2/evidence/audit/reviewer-20261220-r16/raw/layers.log
+ M v2/evidence/audit/reviewer-20261220-r16/raw/pytest-full-after-fix.log
+ M v2/evidence/audit/reviewer-20261220-r16/raw/t28-behavior-test.log
  M v2/evidence/audit/reviewer-20261220-r16/raw/test-first-gate.log
- M v2/evidence/stage3/live-deploy/generated-tests/tpl.perf.01_test.py
- M v2/evidence/stage3/live-deploy/generated-tests/tpl.perf.04_test.py
- M v2/evidence/stage3/live-deploy/generated-tests/tpl.perf.07_test.py
- M v2/evidence/stage3/live-deploy/generated-tests/tpl.risk.02_test.py
- M v2/evidence/stage3/live-deploy/generated-tests/tpl.risk.05_test.py
- M v2/evidence/stage3/live-deploy/generated-tests/tpl.risk.08_test.py
- M v2/evidence/stage3/live-deploy/live-deploy-evidence.json
- M v2/evidence/test-layers/report.json
- M v2/evidence/test-layers/report.md
- M v2/evidence/test-layers/test-first.json
- M v2/tests/test-first-manifest.json
- M v2/tests/test_t28_bytes.py
- M v2/tests/test_unittest_protocol_bridge.py
- M v2/tools/stage3_live_deploy.py
- M v2/tools/t28_behavior_compare.py
-?? v2/evidence/audit/VERDICT-55-r16-strict-final-audit.md
-?? v2/evidence/audit/reviewer-20261220-r16/MANIFEST-r16.json
-?? v2/evidence/audit/reviewer-20261220-r16/audit-pack.html
-?? v2/evidence/audit/reviewer-20261220-r16/constraints-ledger.json
-?? v2/evidence/audit/reviewer-20261220-r16/hwb-ledger.json
-?? v2/evidence/audit/reviewer-20261220-r16/nc-ledger.json
-?? v2/evidence/audit/reviewer-20261220-r16/progress.json
-?? v2/evidence/audit/reviewer-20261220-r16/raw/build_manifest_r16.py
-?? v2/evidence/audit/reviewer-20261220-r16/raw/build_r16.py
-?? v2/evidence/audit/reviewer-20261220-r16/raw/collect-only.txt
-?? v2/evidence/audit/reviewer-20261220-r16/raw/dirty-tree.log
-?? v2/evidence/audit/reviewer-20261220-r16/raw/governance-after-fix.log
-?? v2/evidence/audit/reviewer-20261220-r16/raw/pytest-full-after-fix.log
-?? v2/evidence/audit/reviewer-20261220-r16/requirements-ledger.json
-?? v2/evidence/audit/reviewer-20261220-r16/stage-ledger.json
-?? v2/evidence/audit/reviewer-20261220-r16/verdict.json
-?? v2/evidence/h-wb/V10-latency.json
-?? v2/tests/test_r16_strict_gaps.py
-?? v2/tools/v10_latency_probe.py
+ M v2/evidence/audit/reviewer-20261220-r16/requirements-ledger.json
+ M v2/evidence/audit/reviewer-20261220-r16/stage-ledger.json
+ M v2/evidence/audit/reviewer-20261220-r16/verdict.json
+?? v2/evidence/audit/reviewer-20261220-r16/raw/build_html_md_r16.py
+?? v2/evidence/audit/reviewer-20261220-r16/raw/build_md_r16.py
+?? v2/evidence/audit/reviewer-20261220-r16/raw/refresh_dirty_tree.py
 
-### git diff --stat
- .../audit/T2-8-handwritten-vs-generated.json       | 95 +++++++++++++++++++++-
- .../audit/reviewer-20261220-r12/progress.json      |  7 ++
- .../audit/reviewer-20261220-r12/verdict.json       | 23 ++++++
- .../reviewer-20261220-r16/raw/git-baseline.log     | 40 ++-------
- .../audit/reviewer-20261220-r16/raw/layers.log     | 11 +++
- .../reviewer-20261220-r16/raw/test-first-gate.log  | 11 ++-
- .../generated-tests/tpl.perf.01_test.py            |  4 +-
- .../generated-tests/tpl.perf.04_test.py            |  4 +-
- .../generated-tests/tpl.perf.07_test.py            |  4 +-
- .../generated-tests/tpl.risk.02_test.py            |  4 +-
- .../generated-tests/tpl.risk.05_test.py            |  4 +-
- .../generated-tests/tpl.risk.08_test.py            |  4 +-
- .../stage3/live-deploy/live-deploy-evidence.json   | 36 ++++----
- v2/evidence/test-layers/report.json                | 68 ++++++++++------
- v2/evidence/test-layers/report.md                  | 14 ++--
- v2/evidence/test-layers/test-first.json            | 15 ++--
- v2/tests/test-first-manifest.json                  | 91 +++++++++++----------
- v2/tests/test_t28_bytes.py                         | 13 +++
- v2/tests/test_unittest_protocol_bridge.py          | 49 +++++++++++
- v2/tools/stage3_live_deploy.py                     | 10 ++-
- v2/tools/t28_behavior_compare.py                   | 79 +++++++++++++++++-
- 21 files changed, 433 insertions(+), 153 deletions(-)
+### 非 reviewer 产物路径（生产实现/配置/锁/审批）——当前脏树
+（无）当前脏树仅含本轮 R16 reviewer 产物，未触及生产实现/配置/锁/审批单。
 
-### HEAD tool sha vs dirty working tree sha
-HEAD : 87a433800dbcc7da1388e3b9c524269ceefdc26c92f4e7246050cb5751b73c39
-WT   : 02e9b6429e96da170254e5805671910b3fbc2071068de70b96bf3af68b9eb485
+### stage3 工具已提交临时目录行（HEAD 内，非未提交改动）
+    synth_dir = Path(tempfile.gettempdir()) / "s3-synth-deterministic"
+    shutil.rmtree(synth_dir, ignore_errors=True); synth_dir.mkdir(parents=True, exist_ok=True)
+            body.setdefault("params", {})["path"] = str(synth_dir / "sink.jsonl")
+        shutil.rmtree(synth_dir, ignore_errors=True)
 
-### mtimes
-2026-12-19 12:17:26.794182000 +0800 v2/tools/stage3_live_deploy.py
-2026-12-19 12:19:48.509231000 +0800 v2/evidence/stage3/live-deploy/live-deploy-evidence.json
-2026-12-19 12:19:05.164998000 +0800 v2/evidence/stage3/live-deploy/generated-tests/tpl.clean.00_test.py
-2026-12-19 12:19:05.210859000 +0800 v2/evidence/stage3/live-deploy/generated-tests/tpl.clean.01_test.py
-2026-12-19 12:19:05.257603000 +0800 v2/evidence/stage3/live-deploy/generated-tests/tpl.clean.02_test.py
-2026-12-19 12:19:05.303639000 +0800 v2/evidence/stage3/live-deploy/generated-tests/tpl.clean.03_test.py
-2026-12-19 12:19:05.349972000 +0800 v2/evidence/stage3/live-deploy/generated-tests/tpl.clean.04_test.py
-2026-12-19 12:19:05.398020000 +0800 v2/evidence/stage3/live-deploy/generated-tests/tpl.clean.05_test.py
-2026-12-19 12:19:05.446381000 +0800 v2/evidence/stage3/live-deploy/generated-tests/tpl.clean.06_test.py
-2026-12-19 12:19:05.493014000 +0800 v2/evidence/stage3/live-deploy/generated-tests/tpl.clean.07_test.py
-2026-12-19 12:19:05.538564000 +0800 v2/evidence/stage3/live-deploy/generated-tests/tpl.clean.08_test.py
-2026-12-19 12:19:09.908561000 +0800 v2/evidence/stage3/live-deploy/generated-tests/tpl.clk.00_test.py
-2026-12-19 12:19:09.953864000 +0800 v2/evidence/stage3/live-deploy/generated-tests/tpl.clk.01_test.py
-2026-12-19 12:19:09.998788000 +0800 v2/evidence/stage3/live-deploy/generated-tests/tpl.clk.02_test.py
-2026-12-19 12:19:10.044110000 +0800 v2/evidence/stage3/live-deploy/generated-tests/tpl.clk.03_test.py
-2026-12-19 12:19:10.089629000 +0800 v2/evidence/stage3/live-deploy/generated-tests/tpl.clk.04_test.py
-2026-12-19 12:19:10.135986000 +0800 v2/evidence/stage3/live-deploy/generated-tests/tpl.clk.05_test.py
-2026-12-19 12:19:10.182629000 +0800 v2/evidence/stage3/live-deploy/generated-tests/tpl.clk.06_test.py
-2026-12-19 12:19:10.228355000 +0800 v2/evidence/stage3/live-deploy/generated-tests/tpl.clk.07_test.py
-2026-12-19 12:19:10.275179000 +0800 v2/evidence/stage3/live-deploy/generated-tests/tpl.clk.08_test.py
-
-### committed HEAD tool line 76 area
-
-
-def synthetic_test(body: dict[str, Any]) -> dict[str, Any]:
-    """隔离跑生成产物：按 behavior kind 合成真实触发事件与定时事件，核对输出/状态。"""
-    import copy, tempfile
-    body = copy.deepcopy(body)
-    tmpd = tempfile.TemporaryDirectory(prefix="s3-synth-")
-    try:
-        if (body.get("behavior") or {}).get("kind") == "factor_sink":
-            body.setdefault("params", {})["path"] = str(Path(tmpd.name) / "sink.jsonl")
-        meta = MetaBody(resolver=None, declared_streams=set())
-        rendered = meta.render_artifact(body, assemble(body, None))
-        # 落盘测试：生成代码写入独立测试文件，再从磁盘 import 执行（非内存 exec 字符串）
-        import importlib.util
-        test_dir = EVID / "generated-tests"; test_dir.mkdir(parents=True, exist_ok=True)
-        test_path = test_dir / f"{body['id']}_test.py"
-        test_path.write_text(rendered["code"], encoding="utf-8")
-        mod_name = "s3gen_" + body["id"].replace(".", "_")
-        spec = importlib.util.spec_from_file_location(mod_name, test_path)
-        mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
-        fn = mod.build(body.get("params") or {})
+### 复核者轨迹核对结论
+- 本 reviewer trajectory 内对 v2/tools/stage3_live_deploy.py 无 Write/Edit/重写类 Bash 调用；无 Bash 直接调用该部署脚本。
+- 退回单中观测到的未提交生产工具改动（临时目录由随机 s3-synth-<rand> 改为固定 /tmp/s3-synth-deterministic）与重生成 stage3 产物，非本 reviewer 写入；当前已落入 HEAD 48e38b1 提交（见 HEAD^..HEAD 改动清单），工作树中不再以未提交改动存在。
+- 复核者未 revert/commit 他人改动；verify_artifacts 引擎基线九文件 0 不一致（verify-artifacts.log）；全量 568/0 针对当前已提交工作树复跑（pytest-full-after-fix.log）。
+- 边界声明：本轮只读核验，未改生产实现/配置/锁/审批单/历史 VERDICT-42–54/既有封存四件；未执行 seal；未代签/伪造审批；未写凭据。

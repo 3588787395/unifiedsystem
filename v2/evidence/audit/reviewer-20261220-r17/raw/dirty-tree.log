@@ -1,0 +1,58 @@
+### R17 边界核对 · 脏工作树来源（2026-12-19T12:52:50+08:00）
+### HEAD: 48e38b108a666d47136f3cdfc568900ee6233480
+### parent: 3fecdc6332cad782ba4c9199a460fd5801db47c3
+### HEAD^..HEAD: fix: R17 harden V10 latency, T2-8 mutation/oracle, deterministic stage3 tests, 10 unittest bridge
+
+### git status --porcelain（当前）
+M v2/evidence/audit/VERDICT-55-r16-strict-final-audit.md
+ M v2/evidence/audit/reviewer-20261220-r16/MANIFEST-r16.json
+ M v2/evidence/audit/reviewer-20261220-r16/audit-pack.html
+ M v2/evidence/audit/reviewer-20261220-r16/constraints-ledger.json
+ M v2/evidence/audit/reviewer-20261220-r16/hwb-ledger.json
+ M v2/evidence/audit/reviewer-20261220-r16/nc-ledger.json
+ M v2/evidence/audit/reviewer-20261220-r16/progress.json
+ M v2/evidence/audit/reviewer-20261220-r16/raw/build_manifest_r16.py
+ M v2/evidence/audit/reviewer-20261220-r16/raw/build_r16.py
+ M v2/evidence/audit/reviewer-20261220-r16/raw/dirty-tree.log
+ M v2/evidence/audit/reviewer-20261220-r16/raw/governance-after-fix.log
+ M v2/evidence/audit/reviewer-20261220-r16/raw/layers.log
+ M v2/evidence/audit/reviewer-20261220-r16/raw/pytest-full-after-fix.log
+ M v2/evidence/audit/reviewer-20261220-r16/raw/t28-behavior-test.log
+ M v2/evidence/audit/reviewer-20261220-r16/raw/test-first-gate.log
+ M v2/evidence/audit/reviewer-20261220-r16/requirements-ledger.json
+ M v2/evidence/audit/reviewer-20261220-r16/stage-ledger.json
+ M v2/evidence/audit/reviewer-20261220-r16/verdict.json
+ M v2/evidence/h-wb/V10-latency.json
+ M v2/evidence/stage3/live-deploy/live-deploy-evidence.json
+ M v2/evidence/stage4/independent-bootstrap-rollback.json
+?? v2/evidence/audit/VERDICT-56-r17-strict-final-audit.md
+?? v2/evidence/audit/reviewer-20261220-r16/raw/build_html_md_r16.py
+?? v2/evidence/audit/reviewer-20261220-r16/raw/build_md_r16.py
+?? v2/evidence/audit/reviewer-20261220-r16/raw/refresh_dirty_tree.py
+?? v2/evidence/audit/reviewer-20261220-r17/
+?? v2/evidence/ci/hosted-r17/
+
+### A. 生产实现/配置/锁/审批单 —— 当前脏树
+（无）未触及任何生产实现/配置/锁/审批单。
+
+### B. 复跑探针重写的测试证据产物（非生产代码；与 R17 复跑日志一致）
+ M v2/evidence/h-wb/V10-latency.json
+ M v2/evidence/stage3/live-deploy/live-deploy-evidence.json
+ M v2/evidence/stage4/independent-bootstrap-rollback.json
+
+### C. 托管 r17 只读参考证据（本地检出未跟踪）
+?? v2/evidence/ci/hosted-r17/
+
+### stage3 工具已提交临时目录行（HEAD 内，非未提交改动）
+    synth_dir = Path(tempfile.gettempdir()) / "s3-synth-deterministic"
+    shutil.rmtree(synth_dir, ignore_errors=True); synth_dir.mkdir(parents=True, exist_ok=True)
+            body.setdefault("params", {})["path"] = str(synth_dir / "sink.jsonl")
+        shutil.rmtree(synth_dir, ignore_errors=True)
+
+### 复核者轨迹核对结论
+- 本 reviewer trajectory 内对 v2/tools/stage3_live_deploy.py 无 Write/Edit/重写类 Bash 调用；无 Bash 直接调用该部署脚本。
+- R16 退回单中观测到的未提交生产工具改动（临时目录由随机 s3-synth-<rand> 改为固定 /tmp/s3-synth-deterministic）与重生成 stage3 产物，非本 reviewer 写入；当前已落入 HEAD 48e38b1 提交，工作树中不再以未提交生产改动存在。
+- B 组证据 JSON 由本轮独立复跑探针（v10_latency_probe / stage3_live_deploy / stage4_independent）按工作流门禁重写，属测试证据产物；数值与 raw 复跑日志一致（V10 max 5.1017ms；stage3 100/100；stage4 20 子进程全等+回滚一致）。未改生产源码/配置/锁/审批单。
+- C 组为托管 r17 只读参考（github-hosted-runs.json、v2-seal zip、第 6 步日志），未据此改写生产或裁决以外的产物。
+- 复核者未 revert/commit 他人改动；verify_artifacts 引擎基线九文件 0 不一致（verify-artifacts.log）；全量 568/0 针对当前已提交工作树复跑（pytest-full.log）。
+- 边界声明：本轮只读核验，未改生产实现/配置/锁/审批单/历史 VERDICT-42–55/既有封存四件；未执行 seal；未代签/伪造审批；未写凭据。

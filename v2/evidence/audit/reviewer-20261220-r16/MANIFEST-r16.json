@@ -3,86 +3,90 @@
   "reviewed_at": "2026-12-20",
   "reviewer": "fixed-reviewer-agent (AI, 非人类审批人)",
   "round": "R16 严格终审（VERDICT-55）",
-  "head": "3fecdc6332cad782ba4c9199a460fd5801db47c3",
-  "head_parent": "f5ded7620a66f9c8dadc3f43eda941ff7e8c9a57",
-  "method": "严格二元 pass/fail；独立复跑；不继承 R12–R15 宽松结论；证据不足即判不通过。",
+  "head": "48e38b108a666d47136f3cdfc568900ee6233480",
+  "head_parent": "3fecdc6332cad782ba4c9199a460fd5801db47c3",
+  "method": "严格二元 pass/fail；独立复跑；不继承 R12–R15 宽松结论；逐条直接证据，证据不足即判不通过。",
   "final_verdict": "不通过",
   "final_verdict_label": "不通过 / 不合格",
   "counts": {
-    "requirements_pass": 7,
-    "requirements_fail": 10,
-    "constraints_pass": 91,
-    "constraints_fail": 8,
-    "h": 25,
-    "wb": 14,
+    "requirements_pass": 6,
+    "requirements_fail": 11,
+    "constraints_pass": 71,
+    "constraints_fail": 28,
+    "H_total": 25,
+    "H_pass": 1,
+    "H_fail": 24,
+    "WB_total": 14,
+    "WB_pass": 4,
+    "WB_fail": 10,
     "nc_total": 13,
     "nc_closed": 6,
     "nc_open": 7
   },
   "measured": {
-    "pytest_full": "557 passed, 0 failed, 178.69s (pytest-full-after-fix.log)",
+    "pytest_full": "568 passed, 0 failed, 180.69s (pytest-full-after-fix.log)",
     "governance_after_fix": "23 passed (governance-after-fix.log)",
-    "targeted_gates": "153 passed (targeted-gates.log)",
+    "targeted_gates": "历史子集留档 153 passed (targeted-gates.log)；权威全量为 568/0",
     "lock": "exit 1, LOCK_MISMATCH 12 (lock-status.log)",
     "verify_artifacts": "exit 0, 0 不一致 (verify-artifacts.log)",
     "ci_r1_r7": "R1–R7 true (ci-r1-r7.log)",
     "loc": "engine 332 / meta 639 / seed 157 / formation 286 / body_form 104 / stub 27 (loc.log)",
-    "layers": "L1 6 / L2 3 / L3 6 / L4 28 / L5 3, unclassified=[] (layers.log)",
-    "first_gate": "18 对 ok, no violation (test-first-gate.log)",
+    "layers": "L1 6 / L2 3 / L3 6 / L4 29 / L5 3, unclassified=[] (layers.log)",
+    "first_gate": "19 对 ok, no violation (test-first-gate.log)",
     "bootstrap": "l1_regen_equal=true; runtime_load 14/14; engine_participates=false; validates_self=true (bootstrap-probe.log)",
-    "t28_behavior": "12/12 matched, exact_state 12, all_equivalent=true; factor_calc last:null recorded",
+    "t28_behavior": "12/12 matched, exact_state 12, all_equivalent=true; factor_calc last:null recorded; test_t28_bytes 6 passed",
     "hosted": "CI 50435184243 success; v2-seal 50435184261 failure step6; 7–12 skipped; head f5ded762"
   },
   "open_items": [
-    "P0-6/NC-08 结界上锁闭环未达成（lock exit1/12，三单 pending，approvers=[]，无 signer，seal 未执行）",
-    "P2-c 托管 v2-seal 未关闭（step6 failure，7–12 skipped；未对 3fecdc6 重跑）",
-    "P2-e T2-8 独立性保留未消除（外部独立实现/黄金向量未取得）"
+    "lock status exit 1 / LOCK_MISMATCH 12；三单 pending（A-form-bit-order / B-ui-forced-visualization / C-module-switch-compile-elimination-syncviz），approvers=[]、无 signer；seal.lock 未变；seal 未执行。",
+    "CI run 50435184243 success；v2-seal run 50435184261 第 6 步结界锁校验 failure，第 7–12 步 loc/pytest/分层先测/R1–R7/stage3/stage4 全部 skipped；托管 head_sha=f5ded762（祖父提交），未对当前 HEAD 48e38b1 重跑。",
+    "t28_behavior_compare.py 以仓库内既有手写 baseline（operators.py legacy_fn）为对照，对 12 个生成实现逐事件比较 state/outputs。独立复跑：total=12/matched=12/exact_state=12/all_equivalent=true；trace_sha 与证据 JSON 逐行一致；唯一规范化项 factor_calc 生成体多带 last:null，已记录；t28 测试 5 passed。"
   ],
   "deliverables": [
     {
       "path": "v2/evidence/audit/reviewer-20261220-r16/verdict.json",
-      "sha256": "f0d912120945164df004ef7150ec0e1671d5e697de22ccd65ed546b0ba52f46c",
-      "size": 2591
+      "sha256": "693e6b4dedcef0b70107d6cad2d53a65b1165d2e1d40bb6b6b2c9f7ad8c4d307",
+      "size": 4942
     },
     {
       "path": "v2/evidence/audit/reviewer-20261220-r16/progress.json",
-      "sha256": "f9b001552686098dc70f762d3d25e6b8bb3cec366f666ff56c668e965972a2d6",
-      "size": 1562
+      "sha256": "1fef0ef3f502f36d47b5c6059157f7f9c43d339216542c7aa920a939bae89afe",
+      "size": 1505
     },
     {
       "path": "v2/evidence/audit/reviewer-20261220-r16/stage-ledger.json",
-      "sha256": "eb6f91aee4bfc47df88eed26b9d9181eb50384370c9ca22ff0aa389e75fcd188",
-      "size": 2694
+      "sha256": "31a568d0271389bd6257888292130f9491aed050a986a7080e70763a790bbfe3",
+      "size": 2723
     },
     {
       "path": "v2/evidence/audit/reviewer-20261220-r16/requirements-ledger.json",
-      "sha256": "58aa37a071456373cec6f55d8094725a57811e169589b10ba8d70c2d9c434aa2",
-      "size": 10127
+      "sha256": "2c530f8866fa544f3fb62647f281df4b9377a11bbf461e5aac0c88982e517783",
+      "size": 14430
     },
     {
       "path": "v2/evidence/audit/reviewer-20261220-r16/nc-ledger.json",
-      "sha256": "409af4aa59983a7ec12cccd35027218df5bf10f542666c6dfc90b5f99c11b9d1",
-      "size": 5701
+      "sha256": "88417789920313b9dde34733c1a984c8a24316d03a3bf26d20f130f46984ab95",
+      "size": 6095
     },
     {
       "path": "v2/evidence/audit/reviewer-20261220-r16/constraints-ledger.json",
-      "sha256": "bfb4def07115b49206c538dc71297f0b3313f5e02431f31b0ea6bccbb19dc5d3",
-      "size": 34477
+      "sha256": "fe8f5631d97fba64f7a4a38b62fb8280a8f818fc5062b6d3a186c6e2b174258d",
+      "size": 65658
     },
     {
       "path": "v2/evidence/audit/reviewer-20261220-r16/hwb-ledger.json",
-      "sha256": "38280e84dadf3a32e32cdbf2d52b14dfc80d07df6808812dd8835f7f6bf37a2e",
-      "size": 15730
+      "sha256": "994190cfdf2aa8ae922431de307497fc2803b6a73ac99d1adfd1ddf85e553064",
+      "size": 41027
     },
     {
       "path": "v2/evidence/audit/reviewer-20261220-r16/audit-pack.html",
-      "sha256": "d29eb9cbb3e7ba61f34f738f0c0f680b816d59b5f0117916a08127e39420d4d5",
-      "size": 1377833
+      "sha256": "aeaadd1bfba62bb129806d44bc904dd432f7ff828dbf199ee15a47283b1983bc",
+      "size": 1424382
     },
     {
       "path": "v2/evidence/audit/VERDICT-55-r16-strict-final-audit.md",
-      "sha256": "4e42ad8043d1def9dfaed49aed81c498efb436dc274bbc107e1fd5ac83ab7077",
-      "size": 30067
+      "sha256": "09cc78e7d7e2867219dddad6dcf1d867113283927c3d573ebc9e537c87ee9428",
+      "size": 63629
     }
   ],
   "raw_files": [
@@ -92,19 +96,39 @@
       "size": 7802
     },
     {
+      "path": "v2/evidence/audit/reviewer-20261220-r16/raw/build_html_md_r16.py",
+      "sha256": "10176a25cef5777332945a7cd62537b674dd932f535c1a5aa3aecc33b008353e",
+      "size": 12881
+    },
+    {
       "path": "v2/evidence/audit/reviewer-20261220-r16/raw/build_manifest_r16.py",
-      "sha256": "a20e1f400a0c5a5bd44f952a96d372e05d93f58d20c05784012fcbb6c45e5d6a",
-      "size": 3880
+      "sha256": "87b740ed64344e6aea38e107b1e064c6bca49d099e525c38b43edf5087d7e8fd",
+      "size": 3769
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r16/raw/build_md_r16.py",
+      "sha256": "68c587c79a0e8dec6773d960e058feb236ba39aee53a076d1703a473e17b44f9",
+      "size": 8571
     },
     {
       "path": "v2/evidence/audit/reviewer-20261220-r16/raw/build_r16.py",
-      "sha256": "ddeb6faad0d0e19955a6616245d68c7814aeecc90df7162e9102a6c6a68c9471",
-      "size": 36206
+      "sha256": "850f3033f980a5e1b91c0d0be6395dc59608cf266dd9253dab594fb51536d71d",
+      "size": 47656
     },
     {
       "path": "v2/evidence/audit/reviewer-20261220-r16/raw/ci-r1-r7.log",
       "sha256": "422e061f1bcafee86e609359daf168c6353e6d2d62f4f9fff278733ac4c3d8bd",
       "size": 148
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r16/raw/collect-only.txt",
+      "sha256": "f77fdedc2f4f7ab173a9620cc7f628790da2c0a41a811ba5f36c9d5a35f37e34",
+      "size": 44504
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r16/raw/dirty-tree.log",
+      "sha256": "9032e016f6f421ce66f8c8d77d17ca7968f971c196dc6647e400f34aa470e1a2",
+      "size": 3116
     },
     {
       "path": "v2/evidence/audit/reviewer-20261220-r16/raw/failing-test-rerun.log",
@@ -118,13 +142,13 @@
     },
     {
       "path": "v2/evidence/audit/reviewer-20261220-r16/raw/governance-after-fix.log",
-      "sha256": "29470cf78ba38bfff7affbf13588789061085f7f3b92251f13422b8b17221c38",
+      "sha256": "655bbce5ce1d176243602c2bf8766acc212951b98e242e88eef1e4361a7f9f1e",
       "size": 99
     },
     {
       "path": "v2/evidence/audit/reviewer-20261220-r16/raw/layers.log",
-      "sha256": "f4c3f9b0b9b26d75306923193528c0022f175da06f9a71e1c3736b5a762f63c0",
-      "size": 113
+      "sha256": "2b79b07abd021a54532cc90bdd8f1db9077d7d8d1e8737a7bb1488bd3680cb64",
+      "size": 128
     },
     {
       "path": "v2/evidence/audit/reviewer-20261220-r16/raw/loc.log",
@@ -138,7 +162,7 @@
     },
     {
       "path": "v2/evidence/audit/reviewer-20261220-r16/raw/pytest-full-after-fix.log",
-      "sha256": "df19b46cd767bc1e2ac583e9bcd96e469b26e20f02533212688908183344b44d",
+      "sha256": "90d39bbe11954b865cb8fed44ef32c61c83698109c0863e4850918eeeea2796c",
       "size": 672
     },
     {
@@ -147,8 +171,13 @@
       "size": 2017
     },
     {
+      "path": "v2/evidence/audit/reviewer-20261220-r16/raw/refresh_dirty_tree.py",
+      "sha256": "edbc428b9c1044c9e71d15eb4e819f4523b7f4df466f650e4a1904d70a7d7ffa",
+      "size": 2586
+    },
+    {
       "path": "v2/evidence/audit/reviewer-20261220-r16/raw/t28-behavior-test.log",
-      "sha256": "15f48f1e58e123f1f5bcaf739a25b041a69e88e8be38c4e966dd357cb8d43a17",
+      "sha256": "d1f603dc61b2d70b05b33bb5865465f03efc1a447d0d4eed32491b6dfe8310ee",
       "size": 98
     },
     {
@@ -158,8 +187,8 @@
     },
     {
       "path": "v2/evidence/audit/reviewer-20261220-r16/raw/test-first-gate.log",
-      "sha256": "5ffd2f68c9da1dbb98887660c191d58367953d8d00ded1a6f202a2be0a49632a",
-      "size": 7573
+      "sha256": "b06174940941826cd16b33c9b4ca4e4997e2a91f084ba54bb9c95e05e168ad0c",
+      "size": 7982
     },
     {
       "path": "v2/evidence/audit/reviewer-20261220-r16/raw/verify-artifacts.log",
@@ -185,8 +214,13 @@
     },
     {
       "path": "v2/evidence/audit/T2-8-handwritten-vs-generated.json",
-      "sha256": "cf1455db13be62a7e43917794a835dec356efc15d42441aa2c8e068f2898e879",
-      "size": 4499
+      "sha256": "37c0c3c32fdf192254efb98f634ee8674c0da382375465141486705387431f1f",
+      "size": 6636
+    },
+    {
+      "path": "v2/evidence/h-wb/V10-latency.json",
+      "sha256": "f3a72d45fe0839627351a66e13ffb9c1d3dec4641a22d0d51ccc893c4fa455b3",
+      "size": 875
     },
     {
       "path": "v2/evidence/audit/reviewer-20261220-r12/raw/VIZ-boundary-protocol.png",
@@ -211,12 +245,13 @@
   },
   "boundary_notes": [
     "未改生产实现/配置/锁/审批单/历史 VERDICT-42–54/既有封存四件；未执行 seal；未代签/伪造审批；未写凭据。",
-    "HEAD 3fecdc6 移除被跟踪运行期 jsonl、新增 T2-8 工具/测试与审计证据；生产源码未改。"
+    "HEAD 48e38b1 提交 R17 加固（V10/T2-8/确定性 stage3/10 桥接）；先前观测的未提交生产工具改动经轨迹核对非本 reviewer 写入，已落入该提交。",
+    "复核者未 revert/commit 他人改动；verify_artifacts 引擎基线 0 不一致；全量 568/0 针对当前已提交工作树复跑。"
   ],
   "raw_notes": {
-    "pytest-full-after-fix.log": "权威全量测试：557 passed / 0 failed, 178.69s（修复后）。",
-    "pytest-full.log": "历史留档：修复前 556 passed / 1 failed（test_runtime_outputs_are_not_tracked），不作为当前结论。",
-    "failing-test-rerun.log": "历史留档：修复前失败用例复现记录，不作为当前结论。",
-    "governance-after-fix.log": "治理测试修复后 23 passed。"
+    "pytest-full-after-fix.log": "权威全量测试：568 passed / 0 failed, 180.69s（当前 HEAD 48e38b1）。",
+    "targeted-gates.log": "历史子集留档 153 passed；权威全量为 568/0。",
+    "governance-after-fix.log": "治理测试修复后 23 passed。",
+    "dirty-tree.log": "边界核对：HEAD 锚点、git status、HEAD^..HEAD 改动清单、工具临时目录行、复核者轨迹核对结论。"
   }
 }

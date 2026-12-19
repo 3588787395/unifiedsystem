@@ -1,0 +1,272 @@
+{
+  "manifest_id": "MANIFEST-r17",
+  "reviewed_at": "2026-12-20",
+  "reviewer": "fixed-reviewer-agent (AI, 非人类审批人)",
+  "round": "R17 严格终审（VERDICT-56）",
+  "head": "48e38b108a666d47136f3cdfc568900ee6233480",
+  "head_parent": "3fecdc6332cad782ba4c9199a460fd5801db47c3",
+  "method": "严格二元 pass/fail；独立复跑；不继承 R12–R16 宽松结论；逐条直接证据，证据不足即判不通过。",
+  "final_verdict": "不通过",
+  "final_verdict_label": "不通过 / 不合格",
+  "counts": {
+    "requirements_pass": 6,
+    "requirements_fail": 11,
+    "constraints_pass": 71,
+    "constraints_fail": 28,
+    "H_total": 25,
+    "H_pass": 2,
+    "H_fail": 23,
+    "WB_total": 14,
+    "WB_pass": 4,
+    "WB_fail": 10,
+    "nc_total": 13,
+    "nc_closed": 6,
+    "nc_open": 7
+  },
+  "measured": {
+    "pytest_full": "568 passed, 0 failed, 122.16s (pytest-full.log)",
+    "governance": "23 passed (governance.log)",
+    "unittest_discover": "10 tests OK (unittest-discover.log)",
+    "lock": "exit 1, LOCK_MISMATCH 12 (lock-status.log)",
+    "verify_artifacts": "exit 0, 0 不一致; 引擎基线九文件全等 (verify-artifacts.log)",
+    "ci_r1_r7": "R1–R7 true (ci-r1-r7.log)",
+    "loc": "engine 332 / meta 639 / seed 157 / formation 286 / body_form 104 / stub 27 (loc.log)",
+    "layers": "L1 6 / L2 3 / L3 6 / L4 29 / L5 3, unclassified=[] (layers.log)",
+    "first_gate": "19 对 ok, no violation (test-first-gate.log)",
+    "bootstrap": "l1_regen_equal=true; runtime_load 14/14 all_ok; engine_participates=false; validates_self=true (bootstrap-probe.log)",
+    "stage3": "100/100 live_effect_observed; 85 event + 15 sink; zero_unexpected=[]; six 全 100 (stage3-live-deploy.log)",
+    "stage4": "B1/B2 true; B3 20 子进程 L1/行为哈希全等; B4 schema 自描述; rollback_ok=true; rollback_tree_identical=true (stage4-independent.log)",
+    "t28_behavior": "12/12 matched, exact_state 12, all_equivalent=true; discrimination_self_test 5/5; spec_oracle_ok=true (t28-compare.log)",
+    "hosted_r17": "CI 50443001372 success; v2-seal 50443001375 failure step6 (12 锁差量); 7–12 skipped; head 48e38b1"
+  },
+  "open_items": [
+    "lock status exit 1 / LOCK_MISMATCH 12；三单 pending（A-form-bit-order / B-ui-forced-visualization / C-module-switch-compile-elimination-syncviz），approvers=[]、无 signer；seal.lock 未变；seal 未执行。",
+    "已对当前 HEAD 48e38b1 重跑：CI run 50443001372 completed/success（unittest discover 与 verify_artifacts --all 步均 success）；v2-seal run 50443001375 completed/failure，第 6 步结界锁校验（含待审批检查 + 锁差量须被批准）failure，列出 12 项锁差量，第 7–12 步 loc/pytest/分层先测/R1–R7/stage3/stage4 全部 skipped。证据：v2/evidence/ci/hosted-r17/github-hosted-runs.json、v2-seal-50443001375-logs.zip、v2-seal-logs-6-step.txt；zip 与抽取文本 sha256 一致。",
+    "t28_behavior_compare.py 以仓库内既有手写 baseline（operators.py legacy_fn）为对照，对 12 个生成实现逐事件比较 state/outputs。独立复跑：total=12/matched=12/exact_state=12/all_equivalent=true；discrimination_self_test 5/5 变异检出（identical / state_value / output_payload / output_stream / output_extra / output_missing / state_extra_null_allowed 均判等正确）；spec_oracle_ok=true，独立 SMA 规范 oracle（_spec_oracle_sma，不引用 operators.py/生成器）生成体与 legacy 12/12 窗值相等，末窗 101.5；t28 测试通过。"
+  ],
+  "deliverables": [
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r17/verdict.json",
+      "sha256": "9612a6424c700ba5d252a79ffe6ee63bbfe82d3a114d201ad9a136b617870393",
+      "size": 6311
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r17/progress.json",
+      "sha256": "4b707cffe26d81c306c375128a6158f5cc3fe2bedfba42110b921f8d367b8a13",
+      "size": 2051
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r17/stage-ledger.json",
+      "sha256": "b8f83ce6d9ebb2ceb52ce013e34cf50d9db920938684c7344c8295cd2072cc38",
+      "size": 2863
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r17/requirements-ledger.json",
+      "sha256": "5c817859349a985418d5ef65e403b79cdbbc8b2b146794c2342f071260e905bf",
+      "size": 17161
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r17/nc-ledger.json",
+      "sha256": "21711ac7160924c75a238893133fe4dde26758d03e17e95fe8ebbcf3b0950955",
+      "size": 6349
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r17/constraints-ledger.json",
+      "sha256": "573779624c3c2a7ee92548b4e182f403172e6586efd458e158fe9f77fd62771f",
+      "size": 65087
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r17/hwb-ledger.json",
+      "sha256": "0275db62b740d1386b030490278450c4ad00cc08da777897292ddd4be1bcf7d9",
+      "size": 46007
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r17/audit-pack.html",
+      "sha256": "39b9f4b51712d599f373b322a00307861715c1c49de6d6ddf26a61d39d508418",
+      "size": 1432772
+    },
+    {
+      "path": "v2/evidence/audit/VERDICT-56-r17-strict-final-audit.md",
+      "sha256": "8f9a5d56315420f1011b56a0da61fed42878034a9ad4f9aab36ff84ea337bcbf",
+      "size": 67702
+    }
+  ],
+  "raw_files": [
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r17/raw/bootstrap-probe.log",
+      "sha256": "c4e3af117b9b3167edf2a44c3bfd054ec16b41f9c3576dd945531a1f453ed8cb",
+      "size": 7802
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r17/raw/build_html_md_r17.py",
+      "sha256": "5766db46e5cc3a1a15a20788f4f66203427b41cdc0237a23d25bf33489829f47",
+      "size": 13608
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r17/raw/build_manifest_r17.py",
+      "sha256": "3e530a20ab0d9a5dbc5ac5787fa282165b0edd3774c4ebad71d08f5e553d5561",
+      "size": 4062
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r17/raw/build_md_r17.py",
+      "sha256": "d6220859c67f7384d2f9adab48a26b50c75a758a281c913be8423ed4f71bd780",
+      "size": 9194
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r17/raw/build_r17.py",
+      "sha256": "6f4e603426d4f167cdd3071cca5e2c38c455912f811362ecff120d4e06b9beab",
+      "size": 52268
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r17/raw/ci-r1-r7.log",
+      "sha256": "422e061f1bcafee86e609359daf168c6353e6d2d62f4f9fff278733ac4c3d8bd",
+      "size": 148
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r17/raw/collect-only.txt",
+      "sha256": "1fa38be44fde2e0f1c7fc6d5fed2110fa20b823405270c6c2bf12e65be65fc14",
+      "size": 44534
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r17/raw/dirty-tree.log",
+      "sha256": "bb6d7ffeb78755e2fc4818c539f9678d2a803904212af2320c5c5073303e00ea",
+      "size": 4107
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r17/raw/governance.log",
+      "sha256": "2aeb7d4edc19fc93923e7b917a765daaecacd4b33c88176901b8f6aad90c0b97",
+      "size": 99
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r17/raw/layers.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r17/raw/loc.log",
+      "sha256": "4643373c19604ccfae734e8c7d91cca4218d9060c5de99d8ad8ea7c03105ada2",
+      "size": 471
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r17/raw/lock-status.log",
+      "sha256": "04cbaf98ec45bc4ec1d968e5f1a91b4543b7990023b1cf6caac9a699224b3211",
+      "size": 480
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r17/raw/pytest-full.log",
+      "sha256": "4e1297c58e019857c9957a6612e10f9d19692c638842f239106431d4551debab",
+      "size": 672
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r17/raw/refresh_dirty_tree.py",
+      "sha256": "5cb9e18610f37a72b4835a37a6328f08a66a3a0e0ce4af222a62469eea9cdf78",
+      "size": 3888
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r17/raw/stage3-json-sha-before.txt",
+      "sha256": "b89213f4886317a84a27c1e74bf344a77026d1886f76f7cc2c56909d9d2883ae",
+      "size": 123
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r17/raw/stage3-live-deploy.log",
+      "sha256": "05bba5061f30f82d2bf297ff74b39935f1107b46170a7fa7e18b6c5c9e12b5ae",
+      "size": 790
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r17/raw/stage4-independent.log",
+      "sha256": "ab0008f609d67a0751e5a6fc64880b45936400ef0108486f47306a47b5d4652b",
+      "size": 544
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r17/raw/t28-compare.log",
+      "sha256": "aa8ac2e57a2b6b66751c7ceb7975cd8c427cc4e084cde7c5cfa77f6e9319b3bb",
+      "size": 131
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r17/raw/test-first-gate.log",
+      "sha256": "b06174940941826cd16b33c9b4ca4e4997e2a91f084ba54bb9c95e05e168ad0c",
+      "size": 7982
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r17/raw/unittest-discover.log",
+      "sha256": "a4db22746f04099def368a06d66ec46883cd67ec1d9c53413953deaea097ac55",
+      "size": 98
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r17/raw/v10-probe.log",
+      "sha256": "7c9ba3a8ad8fd4988b91adbd82a82783c3096acb5b4d1bc6302f4e0285ff0fb0",
+      "size": 115
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r17/raw/verify-artifacts.log",
+      "sha256": "784eb49f632ee756bba3d42fd9ad9c920e2fe70d6f04f0e4205b8655fd1873bc",
+      "size": 485
+    }
+  ],
+  "reference_evidence": [
+    {
+      "path": "v2/evidence/ci/hosted-r17/github-hosted-runs.json",
+      "sha256": "c5825f3de5b421553326bb42b4166a313403544b2f7bbdd17fd8812e7b85c559",
+      "size": 5437
+    },
+    {
+      "path": "v2/evidence/ci/hosted-r17/v2-seal-50443001375-logs.zip",
+      "sha256": "77ae363668631a5e23b939e3f1f05f0aa2e03d3eb6daea2292b5e08a7fbbde56",
+      "size": 15488
+    },
+    {
+      "path": "v2/evidence/ci/hosted-r17/v2-seal-logs-6-step.txt",
+      "sha256": "d210c084bff953efbd0a6964cdfd26b14bb7b5094b3da6040dbbef1dbe35dfa6",
+      "size": 1821
+    },
+    {
+      "path": "v2/evidence/audit/T2-8-handwritten-vs-generated.json",
+      "sha256": "37c0c3c32fdf192254efb98f634ee8674c0da382375465141486705387431f1f",
+      "size": 6636
+    },
+    {
+      "path": "v2/evidence/h-wb/V10-latency.json",
+      "sha256": "188f165b1eab994360e411c8ec413b7420d475eb88998a643bf4d123eb220155",
+      "size": 875
+    },
+    {
+      "path": "v2/evidence/stage4/T4-5-8-four-entry.json",
+      "sha256": "f87564102dcc941d9eeb3be20e9e3e315094f7f5a4d90340af7825270abad226",
+      "size": 2004
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r12/raw/VIZ-boundary-protocol.png",
+      "sha256": "d38f1dded36b975878aeb99d6c76767b48682cd1f888ad8d8ffa3793734c6455",
+      "size": 425065
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r12/raw/VIZ-boundary-blocked.png",
+      "sha256": "03ea3f5345798c5914271bed73a1584b1d78bd86faf99d17366dd32d12c73951",
+      "size": 284152
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r12/raw/H-WB-walkthrough.png",
+      "sha256": "1d5fc7ba53cd191dc72585ac05ea454302dcc400271023636b28149796243008",
+      "size": 280324
+    }
+  ],
+  "boundary_hashes": {
+    "seal.lock.json": "6c42de22903decd865757e51bd5399b1967b1f6865d4c57d7d0962cd5ac22890",
+    "PENDING-APPROVALS.json": "3acc7e6bca297b3ad6f6848d345a70ab9323d6c52f1184398c6995c3550deaf5",
+    "spec.md": "b9ca2abfe1dc06a251db5069c452af4e76b3ac7dad020d648d27cc9db528faf5"
+  },
+  "boundary_notes": [
+    "未改生产实现/配置/锁/审批单/历史 VERDICT-42–55/既有封存四件；未执行 seal；未代签/伪造审批；未写凭据。",
+    "HEAD 48e38b1 提交 R17 加固（V10/T2-8 变异自检+oracle/确定性 stage3/10 桥接）；R16 观测的未提交生产工具改动经轨迹核对非本 reviewer 写入，已落入该提交。",
+    "复核者未 revert/commit 他人改动；verify_artifacts 引擎基线 0 不一致；全量 568/0 针对当前已提交工作树复跑。"
+  ],
+  "raw_notes": {
+    "pytest-full.log": "权威全量测试：568 passed / 0 failed, 122.16s（当前 HEAD 48e38b1）。",
+    "governance.log": "治理测试 23 passed。",
+    "unittest-discover.log": "unittest discover 10 tests OK。",
+    "stage3-live-deploy.log": "100/100 live_effect_observed；85 event+15 sink；zero_unexpected=[]；six 全 100。",
+    "stage4-independent.log": "20 子进程 L1/行为哈希全等；rollback_ok=true；rollback_tree_identical=true。",
+    "t28-compare.log": "12/12 等价；discrimination_self_test 5/5；spec_oracle_ok=true。",
+    "dirty-tree.log": "边界核对：HEAD 锚点、git status、HEAD^..HEAD 改动清单、工具临时目录行、复核者轨迹核对结论。"
+  }
+}
