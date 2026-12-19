@@ -83,7 +83,7 @@ def check_manifest(record_path: Path | str | None = DEFAULT_MANIFEST,
         if unchanged:
             if e.get("order_ok_at_record") is False:
                 violations.append({"test": e["test"], "impl": e["impl"],
-                                   "reason": "留档时违反先测顺序 order_ok_at_record=false"})
+                                   "reason": "违反先测顺序 mtime（留档时 order_ok_at_record=false）"})
         elif test_mtime > impl_mtime:
             violations.append({"test": e["test"], "impl": e["impl"],
                                "reason": f"违反先测顺序 mtime: test({test_mtime}) > impl({impl_mtime})"})
