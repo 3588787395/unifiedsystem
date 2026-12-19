@@ -1,0 +1,8 @@
+# 稳定版审阅 · 已知残差与非阻断记录（DRAFT）
+
+1. **P2-e G1 外部性 / G2 身份冲突（阻断稳定版放行）**：second-oracle 与 numeric-golden 均为本仓库/本会话内部来源，非外部第三方；身份分离结构规则已落 `v2/specs/independence-policy.md` + 工具检查，完全独立判定待外部参照方。
+2. **量化交易域业务语义（REQ-15）**：内部行为/计数等价已证，缺业务级黄金场景/外部黄金向量。
+3. **STAGE-4 外层门禁**：内部 B1–B4/N=20/回滚/引擎不参与已达成；外部独立性与人类终审/阶段四件稳定治理封存未完成，按不通过记录。
+4. **signal_pool 子体延迟内核内联**：`pool.command.feed` / `pool.drain` 逻辑内联在父体生成代码中，未单独注册为引擎统一体（STAGE-2/NC-12 非阻断残差，符合当轮设计口径）。
+5. **state 额外/按需键**：`src.signal.last_base`、signal_pool `pending/raise_queue/...` 不在 `state.fields` 声明；声明字段按需物化，建议规范统一口径（非阻断）。
+6. **数值规格草案**：`v2/specs/numeric-behavior-spec.md` 由源码语义反推整理，待人类/外部确认，不当作稳定版规范或外部黄金来源。

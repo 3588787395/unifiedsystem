@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "p2e.external-vectors.v1",
+  "title": "P2-e 外部独立参照期望向量交付格式",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "provider", "inputs_id", "bodies"],
+  "properties": {
+    "schema_version": {"const": "p2e.external-vectors.v1"},
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "kind", "external_to_repo", "derived_from_repo", "provenance", "authors", "date"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["external-third-party-implementation", "external-golden-dataset"]},
+        "external_to_repo": {"const": true},
+        "derived_from_repo": {"const": false},
+        "provenance": {"type": "string", "minLength": 8},
+        "authors": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "date": {"type": "string", "minLength": 8},
+        "contact": {"type": "string"}
+      }
+    },
+    "inputs_id": {"const": "t28+scenario-b.v1"},
+    "bodies": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "tick_source": {"$ref": "#/$defs/body"},
+        "delta.gen": {"$ref": "#/$defs/body"},
+        "factor_calc": {"$ref": "#/$defs/body"},
+        "src.signal": {"$ref": "#/$defs/body"},
+        "exec.order": {"$ref": "#/$defs/body"},
+        "factor.perf": {"$ref": "#/$defs/body"},
+        "delay_feedback": {"$ref": "#/$defs/body"},
+        "signal_pool": {"$ref": "#/$defs/body"},
+        "materializer": {"$ref": "#/$defs/body"},
+        "materializer.record": {"$ref": "#/$defs/body"},
+        "dashboard_view": {"$ref": "#/$defs/body"},
+        "sink.factor": {"$ref": "#/$defs/body"},
+        "test.runner": {"$ref": "#/$defs/body"}
+      }
+    }
+  },
+  "$defs": {
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["checks"],
+      "properties": {
+        "notes": {"type": "string"},
+        "checks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "path", "op", "expected"],
+            "properties": {
+              "id": {"type": "string", "minLength": 1},
+              "path": {"type": "string", "minLength": 1},
+              "op": {"enum": ["eq", "approx", "len_eq", "contains", "exists"]},
+              "expected": {},
+              "tolerance": {"type": "number", "exclusiveMinimum": 0}
+            }
+          }
+        }
+      }
+    }
+  }
+}

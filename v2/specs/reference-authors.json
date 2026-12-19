@@ -1,0 +1,37 @@
+{
+  "schema": "v2.independence.reference-authors.v1",
+  "policy": "v2/specs/independence-policy.md",
+  "references": [
+    {
+      "id": "second-oracle",
+      "paths": ["v2/evidence/p2-e/second-oracle/"],
+      "authors": ["mentor-agent:o_000bLRTX9Lw"],
+      "kind": "internal-second-oracle",
+      "external": false,
+      "note": "同仓库/同会话内部第二语义 oracle；非外部第三方，G1/G2 仍 open"
+    },
+    {
+      "id": "numeric-golden",
+      "paths": ["v2/evidence/p2-e/numeric-golden/"],
+      "authors": ["lead"],
+      "kind": "internal-numeric-golden-vectors",
+      "external": false,
+      "note": "内部硬编码数值黄金向量；外部独立性归 P2-e G1"
+    }
+  ],
+  "external_reference_slots": [
+    {
+      "id": "external-referee-1",
+      "role": "external-reference-provider",
+      "status": "WAITING_EXTERNAL_INPUT",
+      "requirements": "v2/evidence/p2-e/external-ref/EXTERNAL-REFERENCE-CONTRACT.md"
+    },
+    {
+      "id": "referee-1",
+      "role": "referee (independent of approvers)",
+      "status": "UNASSIGNED",
+      "note": "可由独立外部方或与审批人互异的非作者代理担任；不得与审批人/参照作者重叠"
+    }
+  ],
+  "stable_human_approvers_required": 2
+}

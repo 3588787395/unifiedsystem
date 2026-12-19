@@ -1,0 +1,4619 @@
+{
+  "schema": "p2e.blind-inputs.v1",
+  "inputs_id": "t28+scenario-b.v1",
+  "note": "仅输入事件，无任何期望/实际输出；由 t28_sequence.py 输入生成器导出",
+  "bodies": {
+    "tick_source": {
+      "behavior_kind": "tick_source",
+      "events": [
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "tick_source",
+            "kind": "tick",
+            "ts": 1.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "tick_source",
+            "kind": "tick",
+            "ts": 2.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "tick_source",
+            "kind": "tick",
+            "ts": 3.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "tick_source",
+            "kind": "tick",
+            "ts": 4.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "tick_source",
+            "kind": "tick",
+            "ts": 5.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "tick_source",
+            "kind": "tick",
+            "ts": 6.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "tick_source",
+            "kind": "tick",
+            "ts": 7.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "tick_source",
+            "kind": "tick",
+            "ts": 8.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "tick_source",
+            "kind": "tick",
+            "ts": 9.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "tick_source",
+            "kind": "tick",
+            "ts": 10.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "tick_source",
+            "kind": "tick",
+            "ts": 11.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "tick_source",
+            "kind": "tick",
+            "ts": 12.0
+          }
+        }
+      ]
+    },
+    "delta.gen": {
+      "behavior_kind": "delta_source",
+      "events": [
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "delta.gen",
+            "kind": "tick",
+            "ts": 1.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "delta.gen",
+            "kind": "tick",
+            "ts": 2.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "delta.gen",
+            "kind": "tick",
+            "ts": 3.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "delta.gen",
+            "kind": "tick",
+            "ts": 4.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "delta.gen",
+            "kind": "tick",
+            "ts": 5.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "delta.gen",
+            "kind": "tick",
+            "ts": 6.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "delta.gen",
+            "kind": "tick",
+            "ts": 7.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "delta.gen",
+            "kind": "tick",
+            "ts": 8.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "delta.gen",
+            "kind": "tick",
+            "ts": 9.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "delta.gen",
+            "kind": "tick",
+            "ts": 10.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "delta.gen",
+            "kind": "tick",
+            "ts": 11.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "delta.gen",
+            "kind": "tick",
+            "ts": 12.0
+          }
+        }
+      ]
+    },
+    "factor_calc": {
+      "behavior_kind": "rolling_indicator",
+      "events": [
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 1,
+            "price": 100.5
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 2,
+            "price": 101.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 3,
+            "price": 101.5
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 4,
+            "price": 102.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 5,
+            "price": 102.5
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 6,
+            "price": 103.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 7,
+            "price": 100.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 8,
+            "price": 100.5
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 9,
+            "price": 101.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 10,
+            "price": 101.5
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 11,
+            "price": 102.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 12,
+            "price": 102.5
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 13,
+            "price": 103.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 14,
+            "price": 100.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 15,
+            "price": 100.5
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 16,
+            "price": 101.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 17,
+            "price": 101.5
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 18,
+            "price": 102.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 19,
+            "price": 102.5
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 20,
+            "price": 103.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 21,
+            "price": 100.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 22,
+            "price": 100.5
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 23,
+            "price": 101.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 24,
+            "price": 101.5
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 25,
+            "price": 102.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 26,
+            "price": 102.5
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 27,
+            "price": 103.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 28,
+            "price": 100.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 29,
+            "price": 100.5
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 30,
+            "price": 101.0
+          },
+          "stream": "market.bars"
+        }
+      ]
+    },
+    "src.signal": {
+      "behavior_kind": "signal_source",
+      "events": [
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "src.signal",
+            "kind": "tick",
+            "ts": 1.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "src.signal",
+            "kind": "tick",
+            "ts": 2.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "src.signal",
+            "kind": "tick",
+            "ts": 3.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "src.signal",
+            "kind": "tick",
+            "ts": 4.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "src.signal",
+            "kind": "tick",
+            "ts": 5.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "src.signal",
+            "kind": "tick",
+            "ts": 6.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "src.signal",
+            "kind": "tick",
+            "ts": 7.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "src.signal",
+            "kind": "tick",
+            "ts": 8.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "src.signal",
+            "kind": "tick",
+            "ts": 9.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "src.signal",
+            "kind": "tick",
+            "ts": 10.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "src.signal",
+            "kind": "tick",
+            "ts": 11.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "src.signal",
+            "kind": "tick",
+            "ts": 12.0
+          }
+        },
+        {
+          "kind": "FeedbackEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 1,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "feedback.signal"
+        },
+        {
+          "kind": "FeedbackEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 2,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "feedback.signal"
+        },
+        {
+          "kind": "FeedbackEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 3,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "feedback.signal"
+        },
+        {
+          "kind": "FeedbackEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 4,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "feedback.signal"
+        },
+        {
+          "kind": "FeedbackEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 5,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "feedback.signal"
+        },
+        {
+          "kind": "FeedbackEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 6,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "feedback.signal"
+        },
+        {
+          "kind": "FeedbackEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 7,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "feedback.signal"
+        },
+        {
+          "kind": "FeedbackEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 8,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "feedback.signal"
+        },
+        {
+          "kind": "FeedbackEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 9,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "feedback.signal"
+        },
+        {
+          "kind": "FeedbackEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 10,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "feedback.signal"
+        },
+        {
+          "kind": "FeedbackEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 11,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "feedback.signal"
+        },
+        {
+          "kind": "FeedbackEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 12,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "feedback.signal"
+        },
+        {
+          "kind": "FeedbackEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 13,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "feedback.signal"
+        },
+        {
+          "kind": "FeedbackEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 14,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "feedback.signal"
+        },
+        {
+          "kind": "FeedbackEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 15,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "feedback.signal"
+        },
+        {
+          "kind": "FeedbackEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 16,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "feedback.signal"
+        },
+        {
+          "kind": "FeedbackEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 17,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "feedback.signal"
+        },
+        {
+          "kind": "FeedbackEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 18,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "feedback.signal"
+        },
+        {
+          "kind": "FeedbackEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 19,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "feedback.signal"
+        },
+        {
+          "kind": "FeedbackEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 20,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "feedback.signal"
+        },
+        {
+          "kind": "FeedbackEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 21,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "feedback.signal"
+        },
+        {
+          "kind": "FeedbackEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 22,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "feedback.signal"
+        },
+        {
+          "kind": "FeedbackEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 23,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "feedback.signal"
+        },
+        {
+          "kind": "FeedbackEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 24,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "feedback.signal"
+        },
+        {
+          "kind": "FeedbackEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 25,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "feedback.signal"
+        },
+        {
+          "kind": "FeedbackEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 26,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "feedback.signal"
+        },
+        {
+          "kind": "FeedbackEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 27,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "feedback.signal"
+        },
+        {
+          "kind": "FeedbackEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 28,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "feedback.signal"
+        },
+        {
+          "kind": "FeedbackEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 29,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "feedback.signal"
+        },
+        {
+          "kind": "FeedbackEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 30,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "feedback.signal"
+        }
+      ]
+    },
+    "exec.order": {
+      "behavior_kind": "exec_order",
+      "events": [
+        {
+          "kind": "SignalEvent",
+          "category": "Event",
+          "payload": {
+            "signal_id": "sig-1",
+            "value": 0.5,
+            "loop": false
+          },
+          "stream": "factor.signal"
+        },
+        {
+          "kind": "SignalEvent",
+          "category": "Event",
+          "payload": {
+            "signal_id": "sig-2",
+            "value": 0.5,
+            "loop": false
+          },
+          "stream": "factor.signal"
+        },
+        {
+          "kind": "SignalEvent",
+          "category": "Event",
+          "payload": {
+            "signal_id": "sig-3",
+            "value": 0.5,
+            "loop": false
+          },
+          "stream": "factor.signal"
+        },
+        {
+          "kind": "SignalEvent",
+          "category": "Event",
+          "payload": {
+            "signal_id": "sig-4",
+            "value": 0.5,
+            "loop": false
+          },
+          "stream": "factor.signal"
+        },
+        {
+          "kind": "SignalEvent",
+          "category": "Event",
+          "payload": {
+            "signal_id": "sig-5",
+            "value": 0.5,
+            "loop": false
+          },
+          "stream": "factor.signal"
+        },
+        {
+          "kind": "SignalEvent",
+          "category": "Event",
+          "payload": {
+            "signal_id": "sig-6",
+            "value": 0.5,
+            "loop": false
+          },
+          "stream": "factor.signal"
+        },
+        {
+          "kind": "SignalEvent",
+          "category": "Event",
+          "payload": {
+            "signal_id": "sig-7",
+            "value": 0.5,
+            "loop": false
+          },
+          "stream": "factor.signal"
+        },
+        {
+          "kind": "SignalEvent",
+          "category": "Event",
+          "payload": {
+            "signal_id": "sig-8",
+            "value": 0.5,
+            "loop": false
+          },
+          "stream": "factor.signal"
+        },
+        {
+          "kind": "SignalEvent",
+          "category": "Event",
+          "payload": {
+            "signal_id": "sig-9",
+            "value": 0.5,
+            "loop": false
+          },
+          "stream": "factor.signal"
+        },
+        {
+          "kind": "SignalEvent",
+          "category": "Event",
+          "payload": {
+            "signal_id": "sig-10",
+            "value": 0.5,
+            "loop": false
+          },
+          "stream": "factor.signal"
+        },
+        {
+          "kind": "SignalEvent",
+          "category": "Event",
+          "payload": {
+            "signal_id": "sig-11",
+            "value": 0.5,
+            "loop": false
+          },
+          "stream": "factor.signal"
+        },
+        {
+          "kind": "SignalEvent",
+          "category": "Event",
+          "payload": {
+            "signal_id": "sig-12",
+            "value": 0.5,
+            "loop": false
+          },
+          "stream": "factor.signal"
+        },
+        {
+          "kind": "SignalEvent",
+          "category": "Event",
+          "payload": {
+            "signal_id": "sig-13",
+            "value": 0.5,
+            "loop": false
+          },
+          "stream": "factor.signal"
+        },
+        {
+          "kind": "SignalEvent",
+          "category": "Event",
+          "payload": {
+            "signal_id": "sig-14",
+            "value": 0.5,
+            "loop": false
+          },
+          "stream": "factor.signal"
+        },
+        {
+          "kind": "SignalEvent",
+          "category": "Event",
+          "payload": {
+            "signal_id": "sig-15",
+            "value": 0.5,
+            "loop": false
+          },
+          "stream": "factor.signal"
+        },
+        {
+          "kind": "SignalEvent",
+          "category": "Event",
+          "payload": {
+            "signal_id": "sig-16",
+            "value": 0.5,
+            "loop": false
+          },
+          "stream": "factor.signal"
+        },
+        {
+          "kind": "SignalEvent",
+          "category": "Event",
+          "payload": {
+            "signal_id": "sig-17",
+            "value": 0.5,
+            "loop": false
+          },
+          "stream": "factor.signal"
+        },
+        {
+          "kind": "SignalEvent",
+          "category": "Event",
+          "payload": {
+            "signal_id": "sig-18",
+            "value": 0.5,
+            "loop": false
+          },
+          "stream": "factor.signal"
+        },
+        {
+          "kind": "SignalEvent",
+          "category": "Event",
+          "payload": {
+            "signal_id": "sig-19",
+            "value": 0.5,
+            "loop": false
+          },
+          "stream": "factor.signal"
+        },
+        {
+          "kind": "SignalEvent",
+          "category": "Event",
+          "payload": {
+            "signal_id": "sig-20",
+            "value": 0.5,
+            "loop": false
+          },
+          "stream": "factor.signal"
+        },
+        {
+          "kind": "SignalEvent",
+          "category": "Event",
+          "payload": {
+            "signal_id": "sig-21",
+            "value": 0.5,
+            "loop": false
+          },
+          "stream": "factor.signal"
+        },
+        {
+          "kind": "SignalEvent",
+          "category": "Event",
+          "payload": {
+            "signal_id": "sig-22",
+            "value": 0.5,
+            "loop": false
+          },
+          "stream": "factor.signal"
+        },
+        {
+          "kind": "SignalEvent",
+          "category": "Event",
+          "payload": {
+            "signal_id": "sig-23",
+            "value": 0.5,
+            "loop": false
+          },
+          "stream": "factor.signal"
+        },
+        {
+          "kind": "SignalEvent",
+          "category": "Event",
+          "payload": {
+            "signal_id": "sig-24",
+            "value": 0.5,
+            "loop": false
+          },
+          "stream": "factor.signal"
+        },
+        {
+          "kind": "SignalEvent",
+          "category": "Event",
+          "payload": {
+            "signal_id": "sig-25",
+            "value": 0.5,
+            "loop": false
+          },
+          "stream": "factor.signal"
+        },
+        {
+          "kind": "SignalEvent",
+          "category": "Event",
+          "payload": {
+            "signal_id": "sig-26",
+            "value": 0.5,
+            "loop": false
+          },
+          "stream": "factor.signal"
+        },
+        {
+          "kind": "SignalEvent",
+          "category": "Event",
+          "payload": {
+            "signal_id": "sig-27",
+            "value": 0.5,
+            "loop": false
+          },
+          "stream": "factor.signal"
+        },
+        {
+          "kind": "SignalEvent",
+          "category": "Event",
+          "payload": {
+            "signal_id": "sig-28",
+            "value": 0.5,
+            "loop": false
+          },
+          "stream": "factor.signal"
+        },
+        {
+          "kind": "SignalEvent",
+          "category": "Event",
+          "payload": {
+            "signal_id": "sig-29",
+            "value": 0.5,
+            "loop": false
+          },
+          "stream": "factor.signal"
+        },
+        {
+          "kind": "SignalEvent",
+          "category": "Event",
+          "payload": {
+            "signal_id": "sig-30",
+            "value": 0.5,
+            "loop": false
+          },
+          "stream": "factor.signal"
+        }
+      ]
+    },
+    "factor.perf": {
+      "behavior_kind": "factor_perf",
+      "events": [
+        {
+          "kind": "OrderEvent",
+          "category": "Event",
+          "payload": {
+            "order_id": "ord-1",
+            "qty": 10.0,
+            "loop": false
+          },
+          "stream": "exec.order"
+        },
+        {
+          "kind": "OrderEvent",
+          "category": "Event",
+          "payload": {
+            "order_id": "ord-2",
+            "qty": 10.0,
+            "loop": false
+          },
+          "stream": "exec.order"
+        },
+        {
+          "kind": "OrderEvent",
+          "category": "Event",
+          "payload": {
+            "order_id": "ord-3",
+            "qty": 10.0,
+            "loop": false
+          },
+          "stream": "exec.order"
+        },
+        {
+          "kind": "OrderEvent",
+          "category": "Event",
+          "payload": {
+            "order_id": "ord-4",
+            "qty": 10.0,
+            "loop": false
+          },
+          "stream": "exec.order"
+        },
+        {
+          "kind": "OrderEvent",
+          "category": "Event",
+          "payload": {
+            "order_id": "ord-5",
+            "qty": 10.0,
+            "loop": false
+          },
+          "stream": "exec.order"
+        },
+        {
+          "kind": "OrderEvent",
+          "category": "Event",
+          "payload": {
+            "order_id": "ord-6",
+            "qty": 10.0,
+            "loop": false
+          },
+          "stream": "exec.order"
+        },
+        {
+          "kind": "OrderEvent",
+          "category": "Event",
+          "payload": {
+            "order_id": "ord-7",
+            "qty": 10.0,
+            "loop": false
+          },
+          "stream": "exec.order"
+        },
+        {
+          "kind": "OrderEvent",
+          "category": "Event",
+          "payload": {
+            "order_id": "ord-8",
+            "qty": 10.0,
+            "loop": false
+          },
+          "stream": "exec.order"
+        },
+        {
+          "kind": "OrderEvent",
+          "category": "Event",
+          "payload": {
+            "order_id": "ord-9",
+            "qty": 10.0,
+            "loop": false
+          },
+          "stream": "exec.order"
+        },
+        {
+          "kind": "OrderEvent",
+          "category": "Event",
+          "payload": {
+            "order_id": "ord-10",
+            "qty": 10.0,
+            "loop": false
+          },
+          "stream": "exec.order"
+        },
+        {
+          "kind": "OrderEvent",
+          "category": "Event",
+          "payload": {
+            "order_id": "ord-11",
+            "qty": 10.0,
+            "loop": false
+          },
+          "stream": "exec.order"
+        },
+        {
+          "kind": "OrderEvent",
+          "category": "Event",
+          "payload": {
+            "order_id": "ord-12",
+            "qty": 10.0,
+            "loop": false
+          },
+          "stream": "exec.order"
+        },
+        {
+          "kind": "OrderEvent",
+          "category": "Event",
+          "payload": {
+            "order_id": "ord-13",
+            "qty": 10.0,
+            "loop": false
+          },
+          "stream": "exec.order"
+        },
+        {
+          "kind": "OrderEvent",
+          "category": "Event",
+          "payload": {
+            "order_id": "ord-14",
+            "qty": 10.0,
+            "loop": false
+          },
+          "stream": "exec.order"
+        },
+        {
+          "kind": "OrderEvent",
+          "category": "Event",
+          "payload": {
+            "order_id": "ord-15",
+            "qty": 10.0,
+            "loop": false
+          },
+          "stream": "exec.order"
+        },
+        {
+          "kind": "OrderEvent",
+          "category": "Event",
+          "payload": {
+            "order_id": "ord-16",
+            "qty": 10.0,
+            "loop": false
+          },
+          "stream": "exec.order"
+        },
+        {
+          "kind": "OrderEvent",
+          "category": "Event",
+          "payload": {
+            "order_id": "ord-17",
+            "qty": 10.0,
+            "loop": false
+          },
+          "stream": "exec.order"
+        },
+        {
+          "kind": "OrderEvent",
+          "category": "Event",
+          "payload": {
+            "order_id": "ord-18",
+            "qty": 10.0,
+            "loop": false
+          },
+          "stream": "exec.order"
+        },
+        {
+          "kind": "OrderEvent",
+          "category": "Event",
+          "payload": {
+            "order_id": "ord-19",
+            "qty": 10.0,
+            "loop": false
+          },
+          "stream": "exec.order"
+        },
+        {
+          "kind": "OrderEvent",
+          "category": "Event",
+          "payload": {
+            "order_id": "ord-20",
+            "qty": 10.0,
+            "loop": false
+          },
+          "stream": "exec.order"
+        },
+        {
+          "kind": "OrderEvent",
+          "category": "Event",
+          "payload": {
+            "order_id": "ord-21",
+            "qty": 10.0,
+            "loop": false
+          },
+          "stream": "exec.order"
+        },
+        {
+          "kind": "OrderEvent",
+          "category": "Event",
+          "payload": {
+            "order_id": "ord-22",
+            "qty": 10.0,
+            "loop": false
+          },
+          "stream": "exec.order"
+        },
+        {
+          "kind": "OrderEvent",
+          "category": "Event",
+          "payload": {
+            "order_id": "ord-23",
+            "qty": 10.0,
+            "loop": false
+          },
+          "stream": "exec.order"
+        },
+        {
+          "kind": "OrderEvent",
+          "category": "Event",
+          "payload": {
+            "order_id": "ord-24",
+            "qty": 10.0,
+            "loop": false
+          },
+          "stream": "exec.order"
+        },
+        {
+          "kind": "OrderEvent",
+          "category": "Event",
+          "payload": {
+            "order_id": "ord-25",
+            "qty": 10.0,
+            "loop": false
+          },
+          "stream": "exec.order"
+        },
+        {
+          "kind": "OrderEvent",
+          "category": "Event",
+          "payload": {
+            "order_id": "ord-26",
+            "qty": 10.0,
+            "loop": false
+          },
+          "stream": "exec.order"
+        },
+        {
+          "kind": "OrderEvent",
+          "category": "Event",
+          "payload": {
+            "order_id": "ord-27",
+            "qty": 10.0,
+            "loop": false
+          },
+          "stream": "exec.order"
+        },
+        {
+          "kind": "OrderEvent",
+          "category": "Event",
+          "payload": {
+            "order_id": "ord-28",
+            "qty": 10.0,
+            "loop": false
+          },
+          "stream": "exec.order"
+        },
+        {
+          "kind": "OrderEvent",
+          "category": "Event",
+          "payload": {
+            "order_id": "ord-29",
+            "qty": 10.0,
+            "loop": false
+          },
+          "stream": "exec.order"
+        },
+        {
+          "kind": "OrderEvent",
+          "category": "Event",
+          "payload": {
+            "order_id": "ord-30",
+            "qty": 10.0,
+            "loop": false
+          },
+          "stream": "exec.order"
+        }
+      ]
+    },
+    "delay_feedback": {
+      "behavior_kind": "delay_feedback",
+      "events": [
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "delay_feedback",
+            "kind": "tick",
+            "ts": 1.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "delay_feedback",
+            "kind": "tick",
+            "ts": 2.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "delay_feedback",
+            "kind": "tick",
+            "ts": 3.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "delay_feedback",
+            "kind": "tick",
+            "ts": 4.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "delay_feedback",
+            "kind": "tick",
+            "ts": 5.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "delay_feedback",
+            "kind": "tick",
+            "ts": 6.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "delay_feedback",
+            "kind": "tick",
+            "ts": 7.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "delay_feedback",
+            "kind": "tick",
+            "ts": 8.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "delay_feedback",
+            "kind": "tick",
+            "ts": 9.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "delay_feedback",
+            "kind": "tick",
+            "ts": 10.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "delay_feedback",
+            "kind": "tick",
+            "ts": 11.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "delay_feedback",
+            "kind": "tick",
+            "ts": 12.0
+          }
+        },
+        {
+          "kind": "PerformanceEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 1,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "factor.perf"
+        },
+        {
+          "kind": "PerformanceEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 2,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "factor.perf"
+        },
+        {
+          "kind": "PerformanceEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 3,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "factor.perf"
+        },
+        {
+          "kind": "PerformanceEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 4,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "factor.perf"
+        },
+        {
+          "kind": "PerformanceEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 5,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "factor.perf"
+        },
+        {
+          "kind": "PerformanceEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 6,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "factor.perf"
+        },
+        {
+          "kind": "PerformanceEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 7,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "factor.perf"
+        },
+        {
+          "kind": "PerformanceEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 8,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "factor.perf"
+        },
+        {
+          "kind": "PerformanceEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 9,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "factor.perf"
+        },
+        {
+          "kind": "PerformanceEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 10,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "factor.perf"
+        },
+        {
+          "kind": "PerformanceEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 11,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "factor.perf"
+        },
+        {
+          "kind": "PerformanceEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 12,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "factor.perf"
+        },
+        {
+          "kind": "PerformanceEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 13,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "factor.perf"
+        },
+        {
+          "kind": "PerformanceEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 14,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "factor.perf"
+        },
+        {
+          "kind": "PerformanceEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 15,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "factor.perf"
+        },
+        {
+          "kind": "PerformanceEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 16,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "factor.perf"
+        },
+        {
+          "kind": "PerformanceEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 17,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "factor.perf"
+        },
+        {
+          "kind": "PerformanceEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 18,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "factor.perf"
+        },
+        {
+          "kind": "PerformanceEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 19,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "factor.perf"
+        },
+        {
+          "kind": "PerformanceEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 20,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "factor.perf"
+        },
+        {
+          "kind": "PerformanceEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 21,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "factor.perf"
+        },
+        {
+          "kind": "PerformanceEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 22,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "factor.perf"
+        },
+        {
+          "kind": "PerformanceEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 23,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "factor.perf"
+        },
+        {
+          "kind": "PerformanceEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 24,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "factor.perf"
+        },
+        {
+          "kind": "PerformanceEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 25,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "factor.perf"
+        },
+        {
+          "kind": "PerformanceEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 26,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "factor.perf"
+        },
+        {
+          "kind": "PerformanceEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 27,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "factor.perf"
+        },
+        {
+          "kind": "PerformanceEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 28,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "factor.perf"
+        },
+        {
+          "kind": "PerformanceEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 29,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "factor.perf"
+        },
+        {
+          "kind": "PerformanceEvent",
+          "category": "Event",
+          "payload": {
+            "perf_id": 30,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "factor.perf"
+        }
+      ]
+    },
+    "signal_pool": {
+      "behavior_kind": "signal_pool",
+      "events": [
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "signal_pool",
+            "kind": "tick",
+            "ts": 1.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "signal_pool",
+            "kind": "tick",
+            "ts": 2.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "signal_pool",
+            "kind": "tick",
+            "ts": 3.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "signal_pool",
+            "kind": "tick",
+            "ts": 4.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "signal_pool",
+            "kind": "tick",
+            "ts": 5.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "signal_pool",
+            "kind": "tick",
+            "ts": 6.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "signal_pool",
+            "kind": "tick",
+            "ts": 7.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "signal_pool",
+            "kind": "tick",
+            "ts": 8.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "signal_pool",
+            "kind": "tick",
+            "ts": 9.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "signal_pool",
+            "kind": "tick",
+            "ts": 10.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "signal_pool",
+            "kind": "tick",
+            "ts": 11.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "signal_pool",
+            "kind": "tick",
+            "ts": 12.0
+          }
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 1,
+            "price": 101.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 2,
+            "price": 102.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 3,
+            "price": 103.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 4,
+            "price": 104.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 5,
+            "price": 105.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 6,
+            "price": 106.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 7,
+            "price": 107.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 8,
+            "price": 108.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 9,
+            "price": 109.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 10,
+            "price": 110.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 11,
+            "price": 111.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 12,
+            "price": 112.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 13,
+            "price": 113.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 14,
+            "price": 114.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 15,
+            "price": 115.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 16,
+            "price": 116.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 17,
+            "price": 117.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 18,
+            "price": 118.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 19,
+            "price": 119.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 20,
+            "price": 120.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 21,
+            "price": 121.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 22,
+            "price": 122.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 23,
+            "price": 123.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 24,
+            "price": 124.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 25,
+            "price": 125.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 26,
+            "price": 126.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 27,
+            "price": 127.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 28,
+            "price": 128.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 29,
+            "price": 129.0
+          },
+          "stream": "market.bars"
+        },
+        {
+          "kind": "BarEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 30,
+            "price": 130.0
+          },
+          "stream": "market.bars"
+        }
+      ]
+    },
+    "materializer": {
+      "behavior_kind": "materializer",
+      "events": [
+        {
+          "kind": "EntityDelta",
+          "category": "Event",
+          "payload": {
+            "seq": 1,
+            "entity": "A",
+            "op": "upsert",
+            "delta": {
+              "balance": 1,
+              "qty": 2,
+              "tag": "t"
+            }
+          },
+          "stream": "entity.deltas"
+        },
+        {
+          "kind": "EntityDelta",
+          "category": "Event",
+          "payload": {
+            "seq": 2,
+            "entity": "A",
+            "op": "upsert",
+            "delta": {
+              "balance": 1,
+              "qty": 2,
+              "tag": "t"
+            }
+          },
+          "stream": "entity.deltas"
+        },
+        {
+          "kind": "EntityDelta",
+          "category": "Event",
+          "payload": {
+            "seq": 3,
+            "entity": "A",
+            "op": "upsert",
+            "delta": {
+              "balance": 1,
+              "qty": 2,
+              "tag": "t"
+            }
+          },
+          "stream": "entity.deltas"
+        },
+        {
+          "kind": "EntityDelta",
+          "category": "Event",
+          "payload": {
+            "seq": 4,
+            "entity": "A",
+            "op": "upsert",
+            "delta": {
+              "balance": 1,
+              "qty": 2,
+              "tag": "t"
+            }
+          },
+          "stream": "entity.deltas"
+        },
+        {
+          "kind": "EntityDelta",
+          "category": "Event",
+          "payload": {
+            "seq": 5,
+            "entity": "A",
+            "op": "upsert",
+            "delta": {
+              "balance": 1,
+              "qty": 2,
+              "tag": "t"
+            }
+          },
+          "stream": "entity.deltas"
+        },
+        {
+          "kind": "EntityDelta",
+          "category": "Event",
+          "payload": {
+            "seq": 6,
+            "entity": "A",
+            "op": "upsert",
+            "delta": {
+              "balance": 1,
+              "qty": 2,
+              "tag": "t"
+            }
+          },
+          "stream": "entity.deltas"
+        },
+        {
+          "kind": "EntityDelta",
+          "category": "Event",
+          "payload": {
+            "seq": 7,
+            "entity": "A",
+            "op": "upsert",
+            "delta": {
+              "balance": 1,
+              "qty": 2,
+              "tag": "t"
+            }
+          },
+          "stream": "entity.deltas"
+        },
+        {
+          "kind": "EntityDelta",
+          "category": "Event",
+          "payload": {
+            "seq": 8,
+            "entity": "A",
+            "op": "upsert",
+            "delta": {
+              "balance": 1,
+              "qty": 2,
+              "tag": "t"
+            }
+          },
+          "stream": "entity.deltas"
+        },
+        {
+          "kind": "EntityDelta",
+          "category": "Event",
+          "payload": {
+            "seq": 9,
+            "entity": "A",
+            "op": "upsert",
+            "delta": {
+              "balance": 1,
+              "qty": 2,
+              "tag": "t"
+            }
+          },
+          "stream": "entity.deltas"
+        },
+        {
+          "kind": "EntityDelta",
+          "category": "Event",
+          "payload": {
+            "seq": 10,
+            "entity": "A",
+            "op": "upsert",
+            "delta": {
+              "balance": 1,
+              "qty": 2,
+              "tag": "t"
+            }
+          },
+          "stream": "entity.deltas"
+        },
+        {
+          "kind": "EntityDelta",
+          "category": "Event",
+          "payload": {
+            "seq": 11,
+            "entity": "A",
+            "op": "upsert",
+            "delta": {
+              "balance": 1,
+              "qty": 2,
+              "tag": "t"
+            }
+          },
+          "stream": "entity.deltas"
+        },
+        {
+          "kind": "EntityDelta",
+          "category": "Event",
+          "payload": {
+            "seq": 12,
+            "entity": "A",
+            "op": "upsert",
+            "delta": {
+              "balance": 1,
+              "qty": 2,
+              "tag": "t"
+            }
+          },
+          "stream": "entity.deltas"
+        },
+        {
+          "kind": "EntityDelta",
+          "category": "Event",
+          "payload": {
+            "seq": 13,
+            "entity": "A",
+            "op": "upsert",
+            "delta": {
+              "balance": 1,
+              "qty": 2,
+              "tag": "t"
+            }
+          },
+          "stream": "entity.deltas"
+        },
+        {
+          "kind": "EntityDelta",
+          "category": "Event",
+          "payload": {
+            "seq": 14,
+            "entity": "A",
+            "op": "upsert",
+            "delta": {
+              "balance": 1,
+              "qty": 2,
+              "tag": "t"
+            }
+          },
+          "stream": "entity.deltas"
+        },
+        {
+          "kind": "EntityDelta",
+          "category": "Event",
+          "payload": {
+            "seq": 15,
+            "entity": "A",
+            "op": "upsert",
+            "delta": {
+              "balance": 1,
+              "qty": 2,
+              "tag": "t"
+            }
+          },
+          "stream": "entity.deltas"
+        },
+        {
+          "kind": "EntityDelta",
+          "category": "Event",
+          "payload": {
+            "seq": 16,
+            "entity": "A",
+            "op": "upsert",
+            "delta": {
+              "balance": 1,
+              "qty": 2,
+              "tag": "t"
+            }
+          },
+          "stream": "entity.deltas"
+        },
+        {
+          "kind": "EntityDelta",
+          "category": "Event",
+          "payload": {
+            "seq": 17,
+            "entity": "A",
+            "op": "upsert",
+            "delta": {
+              "balance": 1,
+              "qty": 2,
+              "tag": "t"
+            }
+          },
+          "stream": "entity.deltas"
+        },
+        {
+          "kind": "EntityDelta",
+          "category": "Event",
+          "payload": {
+            "seq": 18,
+            "entity": "A",
+            "op": "upsert",
+            "delta": {
+              "balance": 1,
+              "qty": 2,
+              "tag": "t"
+            }
+          },
+          "stream": "entity.deltas"
+        },
+        {
+          "kind": "EntityDelta",
+          "category": "Event",
+          "payload": {
+            "seq": 19,
+            "entity": "A",
+            "op": "upsert",
+            "delta": {
+              "balance": 1,
+              "qty": 2,
+              "tag": "t"
+            }
+          },
+          "stream": "entity.deltas"
+        },
+        {
+          "kind": "EntityDelta",
+          "category": "Event",
+          "payload": {
+            "seq": 20,
+            "entity": "A",
+            "op": "upsert",
+            "delta": {
+              "balance": 1,
+              "qty": 2,
+              "tag": "t"
+            }
+          },
+          "stream": "entity.deltas"
+        },
+        {
+          "kind": "EntityDelta",
+          "category": "Event",
+          "payload": {
+            "seq": 21,
+            "entity": "A",
+            "op": "upsert",
+            "delta": {
+              "balance": 1,
+              "qty": 2,
+              "tag": "t"
+            }
+          },
+          "stream": "entity.deltas"
+        },
+        {
+          "kind": "EntityDelta",
+          "category": "Event",
+          "payload": {
+            "seq": 22,
+            "entity": "A",
+            "op": "upsert",
+            "delta": {
+              "balance": 1,
+              "qty": 2,
+              "tag": "t"
+            }
+          },
+          "stream": "entity.deltas"
+        },
+        {
+          "kind": "EntityDelta",
+          "category": "Event",
+          "payload": {
+            "seq": 23,
+            "entity": "A",
+            "op": "upsert",
+            "delta": {
+              "balance": 1,
+              "qty": 2,
+              "tag": "t"
+            }
+          },
+          "stream": "entity.deltas"
+        },
+        {
+          "kind": "EntityDelta",
+          "category": "Event",
+          "payload": {
+            "seq": 24,
+            "entity": "A",
+            "op": "upsert",
+            "delta": {
+              "balance": 1,
+              "qty": 2,
+              "tag": "t"
+            }
+          },
+          "stream": "entity.deltas"
+        },
+        {
+          "kind": "EntityDelta",
+          "category": "Event",
+          "payload": {
+            "seq": 25,
+            "entity": "A",
+            "op": "upsert",
+            "delta": {
+              "balance": 1,
+              "qty": 2,
+              "tag": "t"
+            }
+          },
+          "stream": "entity.deltas"
+        },
+        {
+          "kind": "EntityDelta",
+          "category": "Event",
+          "payload": {
+            "seq": 26,
+            "entity": "A",
+            "op": "upsert",
+            "delta": {
+              "balance": 1,
+              "qty": 2,
+              "tag": "t"
+            }
+          },
+          "stream": "entity.deltas"
+        },
+        {
+          "kind": "EntityDelta",
+          "category": "Event",
+          "payload": {
+            "seq": 27,
+            "entity": "A",
+            "op": "upsert",
+            "delta": {
+              "balance": 1,
+              "qty": 2,
+              "tag": "t"
+            }
+          },
+          "stream": "entity.deltas"
+        },
+        {
+          "kind": "EntityDelta",
+          "category": "Event",
+          "payload": {
+            "seq": 28,
+            "entity": "A",
+            "op": "upsert",
+            "delta": {
+              "balance": 1,
+              "qty": 2,
+              "tag": "t"
+            }
+          },
+          "stream": "entity.deltas"
+        },
+        {
+          "kind": "EntityDelta",
+          "category": "Event",
+          "payload": {
+            "seq": 29,
+            "entity": "A",
+            "op": "upsert",
+            "delta": {
+              "balance": 1,
+              "qty": 2,
+              "tag": "t"
+            }
+          },
+          "stream": "entity.deltas"
+        },
+        {
+          "kind": "EntityDelta",
+          "category": "Event",
+          "payload": {
+            "seq": 30,
+            "entity": "A",
+            "op": "upsert",
+            "delta": {
+              "balance": 1,
+              "qty": 2,
+              "tag": "t"
+            }
+          },
+          "stream": "entity.deltas"
+        }
+      ]
+    },
+    "materializer.record": {
+      "behavior_kind": "recorder",
+      "events": [
+        {
+          "kind": "EntitySnapshot",
+          "category": "State",
+          "payload": {
+            "seq": 1,
+            "entities": [
+              {
+                "key": "A",
+                "balance": 1,
+                "qty": 1,
+                "last_tag": "t"
+              }
+            ]
+          },
+          "stream": "entity.snapshots"
+        },
+        {
+          "kind": "EntitySnapshot",
+          "category": "State",
+          "payload": {
+            "seq": 2,
+            "entities": [
+              {
+                "key": "A",
+                "balance": 2,
+                "qty": 1,
+                "last_tag": "t"
+              }
+            ]
+          },
+          "stream": "entity.snapshots"
+        },
+        {
+          "kind": "EntitySnapshot",
+          "category": "State",
+          "payload": {
+            "seq": 3,
+            "entities": [
+              {
+                "key": "A",
+                "balance": 3,
+                "qty": 1,
+                "last_tag": "t"
+              }
+            ]
+          },
+          "stream": "entity.snapshots"
+        },
+        {
+          "kind": "EntitySnapshot",
+          "category": "State",
+          "payload": {
+            "seq": 4,
+            "entities": [
+              {
+                "key": "A",
+                "balance": 4,
+                "qty": 1,
+                "last_tag": "t"
+              }
+            ]
+          },
+          "stream": "entity.snapshots"
+        },
+        {
+          "kind": "EntitySnapshot",
+          "category": "State",
+          "payload": {
+            "seq": 5,
+            "entities": [
+              {
+                "key": "A",
+                "balance": 5,
+                "qty": 1,
+                "last_tag": "t"
+              }
+            ]
+          },
+          "stream": "entity.snapshots"
+        },
+        {
+          "kind": "EntitySnapshot",
+          "category": "State",
+          "payload": {
+            "seq": 6,
+            "entities": [
+              {
+                "key": "A",
+                "balance": 6,
+                "qty": 1,
+                "last_tag": "t"
+              }
+            ]
+          },
+          "stream": "entity.snapshots"
+        },
+        {
+          "kind": "EntitySnapshot",
+          "category": "State",
+          "payload": {
+            "seq": 7,
+            "entities": [
+              {
+                "key": "A",
+                "balance": 7,
+                "qty": 1,
+                "last_tag": "t"
+              }
+            ]
+          },
+          "stream": "entity.snapshots"
+        },
+        {
+          "kind": "EntitySnapshot",
+          "category": "State",
+          "payload": {
+            "seq": 8,
+            "entities": [
+              {
+                "key": "A",
+                "balance": 8,
+                "qty": 1,
+                "last_tag": "t"
+              }
+            ]
+          },
+          "stream": "entity.snapshots"
+        },
+        {
+          "kind": "EntitySnapshot",
+          "category": "State",
+          "payload": {
+            "seq": 9,
+            "entities": [
+              {
+                "key": "A",
+                "balance": 9,
+                "qty": 1,
+                "last_tag": "t"
+              }
+            ]
+          },
+          "stream": "entity.snapshots"
+        },
+        {
+          "kind": "EntitySnapshot",
+          "category": "State",
+          "payload": {
+            "seq": 10,
+            "entities": [
+              {
+                "key": "A",
+                "balance": 10,
+                "qty": 1,
+                "last_tag": "t"
+              }
+            ]
+          },
+          "stream": "entity.snapshots"
+        },
+        {
+          "kind": "EntitySnapshot",
+          "category": "State",
+          "payload": {
+            "seq": 11,
+            "entities": [
+              {
+                "key": "A",
+                "balance": 11,
+                "qty": 1,
+                "last_tag": "t"
+              }
+            ]
+          },
+          "stream": "entity.snapshots"
+        },
+        {
+          "kind": "EntitySnapshot",
+          "category": "State",
+          "payload": {
+            "seq": 12,
+            "entities": [
+              {
+                "key": "A",
+                "balance": 12,
+                "qty": 1,
+                "last_tag": "t"
+              }
+            ]
+          },
+          "stream": "entity.snapshots"
+        },
+        {
+          "kind": "EntitySnapshot",
+          "category": "State",
+          "payload": {
+            "seq": 13,
+            "entities": [
+              {
+                "key": "A",
+                "balance": 13,
+                "qty": 1,
+                "last_tag": "t"
+              }
+            ]
+          },
+          "stream": "entity.snapshots"
+        },
+        {
+          "kind": "EntitySnapshot",
+          "category": "State",
+          "payload": {
+            "seq": 14,
+            "entities": [
+              {
+                "key": "A",
+                "balance": 14,
+                "qty": 1,
+                "last_tag": "t"
+              }
+            ]
+          },
+          "stream": "entity.snapshots"
+        },
+        {
+          "kind": "EntitySnapshot",
+          "category": "State",
+          "payload": {
+            "seq": 15,
+            "entities": [
+              {
+                "key": "A",
+                "balance": 15,
+                "qty": 1,
+                "last_tag": "t"
+              }
+            ]
+          },
+          "stream": "entity.snapshots"
+        },
+        {
+          "kind": "EntitySnapshot",
+          "category": "State",
+          "payload": {
+            "seq": 16,
+            "entities": [
+              {
+                "key": "A",
+                "balance": 16,
+                "qty": 1,
+                "last_tag": "t"
+              }
+            ]
+          },
+          "stream": "entity.snapshots"
+        },
+        {
+          "kind": "EntitySnapshot",
+          "category": "State",
+          "payload": {
+            "seq": 17,
+            "entities": [
+              {
+                "key": "A",
+                "balance": 17,
+                "qty": 1,
+                "last_tag": "t"
+              }
+            ]
+          },
+          "stream": "entity.snapshots"
+        },
+        {
+          "kind": "EntitySnapshot",
+          "category": "State",
+          "payload": {
+            "seq": 18,
+            "entities": [
+              {
+                "key": "A",
+                "balance": 18,
+                "qty": 1,
+                "last_tag": "t"
+              }
+            ]
+          },
+          "stream": "entity.snapshots"
+        },
+        {
+          "kind": "EntitySnapshot",
+          "category": "State",
+          "payload": {
+            "seq": 19,
+            "entities": [
+              {
+                "key": "A",
+                "balance": 19,
+                "qty": 1,
+                "last_tag": "t"
+              }
+            ]
+          },
+          "stream": "entity.snapshots"
+        },
+        {
+          "kind": "EntitySnapshot",
+          "category": "State",
+          "payload": {
+            "seq": 20,
+            "entities": [
+              {
+                "key": "A",
+                "balance": 20,
+                "qty": 1,
+                "last_tag": "t"
+              }
+            ]
+          },
+          "stream": "entity.snapshots"
+        },
+        {
+          "kind": "EntitySnapshot",
+          "category": "State",
+          "payload": {
+            "seq": 21,
+            "entities": [
+              {
+                "key": "A",
+                "balance": 21,
+                "qty": 1,
+                "last_tag": "t"
+              }
+            ]
+          },
+          "stream": "entity.snapshots"
+        },
+        {
+          "kind": "EntitySnapshot",
+          "category": "State",
+          "payload": {
+            "seq": 22,
+            "entities": [
+              {
+                "key": "A",
+                "balance": 22,
+                "qty": 1,
+                "last_tag": "t"
+              }
+            ]
+          },
+          "stream": "entity.snapshots"
+        },
+        {
+          "kind": "EntitySnapshot",
+          "category": "State",
+          "payload": {
+            "seq": 23,
+            "entities": [
+              {
+                "key": "A",
+                "balance": 23,
+                "qty": 1,
+                "last_tag": "t"
+              }
+            ]
+          },
+          "stream": "entity.snapshots"
+        },
+        {
+          "kind": "EntitySnapshot",
+          "category": "State",
+          "payload": {
+            "seq": 24,
+            "entities": [
+              {
+                "key": "A",
+                "balance": 24,
+                "qty": 1,
+                "last_tag": "t"
+              }
+            ]
+          },
+          "stream": "entity.snapshots"
+        },
+        {
+          "kind": "EntitySnapshot",
+          "category": "State",
+          "payload": {
+            "seq": 25,
+            "entities": [
+              {
+                "key": "A",
+                "balance": 25,
+                "qty": 1,
+                "last_tag": "t"
+              }
+            ]
+          },
+          "stream": "entity.snapshots"
+        },
+        {
+          "kind": "EntitySnapshot",
+          "category": "State",
+          "payload": {
+            "seq": 26,
+            "entities": [
+              {
+                "key": "A",
+                "balance": 26,
+                "qty": 1,
+                "last_tag": "t"
+              }
+            ]
+          },
+          "stream": "entity.snapshots"
+        },
+        {
+          "kind": "EntitySnapshot",
+          "category": "State",
+          "payload": {
+            "seq": 27,
+            "entities": [
+              {
+                "key": "A",
+                "balance": 27,
+                "qty": 1,
+                "last_tag": "t"
+              }
+            ]
+          },
+          "stream": "entity.snapshots"
+        },
+        {
+          "kind": "EntitySnapshot",
+          "category": "State",
+          "payload": {
+            "seq": 28,
+            "entities": [
+              {
+                "key": "A",
+                "balance": 28,
+                "qty": 1,
+                "last_tag": "t"
+              }
+            ]
+          },
+          "stream": "entity.snapshots"
+        },
+        {
+          "kind": "EntitySnapshot",
+          "category": "State",
+          "payload": {
+            "seq": 29,
+            "entities": [
+              {
+                "key": "A",
+                "balance": 29,
+                "qty": 1,
+                "last_tag": "t"
+              }
+            ]
+          },
+          "stream": "entity.snapshots"
+        },
+        {
+          "kind": "EntitySnapshot",
+          "category": "State",
+          "payload": {
+            "seq": 30,
+            "entities": [
+              {
+                "key": "A",
+                "balance": 30,
+                "qty": 1,
+                "last_tag": "t"
+              }
+            ]
+          },
+          "stream": "entity.snapshots"
+        }
+      ]
+    },
+    "dashboard_view": {
+      "behavior_kind": "dashboard_view",
+      "events": [
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 1,
+            "value": 101.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 2,
+            "value": 102.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 3,
+            "value": 103.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 4,
+            "value": 104.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 5,
+            "value": 105.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 6,
+            "value": 106.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 7,
+            "value": 107.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 8,
+            "value": 108.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 9,
+            "value": 109.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 10,
+            "value": 110.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 11,
+            "value": 111.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 12,
+            "value": 112.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 13,
+            "value": 113.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 14,
+            "value": 114.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 15,
+            "value": 115.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 16,
+            "value": 116.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 17,
+            "value": 117.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 18,
+            "value": 118.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 19,
+            "value": 119.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 20,
+            "value": 120.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 21,
+            "value": 121.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 22,
+            "value": 122.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 23,
+            "value": 123.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 24,
+            "value": 124.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 25,
+            "value": 125.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 26,
+            "value": 126.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 27,
+            "value": 127.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 28,
+            "value": 128.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 29,
+            "value": 129.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 30,
+            "value": 130.0
+          },
+          "stream": "factor.ma20"
+        }
+      ]
+    },
+    "sink.factor": {
+      "behavior_kind": "factor_sink",
+      "events": [
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 1,
+            "value": 101.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 2,
+            "value": 102.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 3,
+            "value": 103.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 4,
+            "value": 104.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 5,
+            "value": 105.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 6,
+            "value": 106.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 7,
+            "value": 107.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 8,
+            "value": 108.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 9,
+            "value": 109.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 10,
+            "value": 110.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 11,
+            "value": 111.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 12,
+            "value": 112.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 13,
+            "value": 113.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 14,
+            "value": 114.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 15,
+            "value": 115.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 16,
+            "value": 116.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 17,
+            "value": 117.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 18,
+            "value": 118.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 19,
+            "value": 119.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 20,
+            "value": 120.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 21,
+            "value": 121.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 22,
+            "value": 122.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 23,
+            "value": 123.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 24,
+            "value": 124.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 25,
+            "value": 125.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 26,
+            "value": 126.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 27,
+            "value": 127.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 28,
+            "value": 128.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 29,
+            "value": 129.0
+          },
+          "stream": "factor.ma20"
+        },
+        {
+          "kind": "FactorEvent",
+          "category": "Event",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 30,
+            "value": 130.0
+          },
+          "stream": "factor.ma20"
+        }
+      ]
+    },
+    "test.runner": {
+      "behavior_kind": "test_runner",
+      "events": [
+        {
+          "kind": "TestRequest",
+          "category": "Command",
+          "payload": {
+            "test_id": "t-1",
+            "checks": [
+              {
+                "name": "c1",
+                "ok": false
+              },
+              {
+                "name": "c2",
+                "ok": true
+              }
+            ]
+          },
+          "stream": ""
+        },
+        {
+          "kind": "TestRequest",
+          "category": "Command",
+          "payload": {
+            "test_id": "t-2",
+            "checks": [
+              {
+                "name": "c1",
+                "ok": true
+              },
+              {
+                "name": "c2",
+                "ok": true
+              }
+            ]
+          },
+          "stream": ""
+        },
+        {
+          "kind": "TestRequest",
+          "category": "Command",
+          "payload": {
+            "test_id": "t-3",
+            "checks": [
+              {
+                "name": "c1",
+                "ok": false
+              },
+              {
+                "name": "c2",
+                "ok": true
+              }
+            ]
+          },
+          "stream": ""
+        },
+        {
+          "kind": "TestRequest",
+          "category": "Command",
+          "payload": {
+            "test_id": "t-4",
+            "checks": [
+              {
+                "name": "c1",
+                "ok": true
+              },
+              {
+                "name": "c2",
+                "ok": true
+              }
+            ]
+          },
+          "stream": ""
+        },
+        {
+          "kind": "TestRequest",
+          "category": "Command",
+          "payload": {
+            "test_id": "t-5",
+            "checks": [
+              {
+                "name": "c1",
+                "ok": false
+              },
+              {
+                "name": "c2",
+                "ok": true
+              }
+            ]
+          },
+          "stream": ""
+        },
+        {
+          "kind": "TestRequest",
+          "category": "Command",
+          "payload": {
+            "test_id": "t-6",
+            "checks": [
+              {
+                "name": "c1",
+                "ok": true
+              },
+              {
+                "name": "c2",
+                "ok": true
+              }
+            ]
+          },
+          "stream": ""
+        },
+        {
+          "kind": "TestRequest",
+          "category": "Command",
+          "payload": {
+            "test_id": "t-7",
+            "checks": [
+              {
+                "name": "c1",
+                "ok": false
+              },
+              {
+                "name": "c2",
+                "ok": true
+              }
+            ]
+          },
+          "stream": ""
+        },
+        {
+          "kind": "TestRequest",
+          "category": "Command",
+          "payload": {
+            "test_id": "t-8",
+            "checks": [
+              {
+                "name": "c1",
+                "ok": true
+              },
+              {
+                "name": "c2",
+                "ok": true
+              }
+            ]
+          },
+          "stream": ""
+        },
+        {
+          "kind": "TestRequest",
+          "category": "Command",
+          "payload": {
+            "test_id": "t-9",
+            "checks": [
+              {
+                "name": "c1",
+                "ok": false
+              },
+              {
+                "name": "c2",
+                "ok": true
+              }
+            ]
+          },
+          "stream": ""
+        },
+        {
+          "kind": "TestRequest",
+          "category": "Command",
+          "payload": {
+            "test_id": "t-10",
+            "checks": [
+              {
+                "name": "c1",
+                "ok": true
+              },
+              {
+                "name": "c2",
+                "ok": true
+              }
+            ]
+          },
+          "stream": ""
+        },
+        {
+          "kind": "TestRequest",
+          "category": "Command",
+          "payload": {
+            "test_id": "t-11",
+            "checks": [
+              {
+                "name": "c1",
+                "ok": false
+              },
+              {
+                "name": "c2",
+                "ok": true
+              }
+            ]
+          },
+          "stream": ""
+        },
+        {
+          "kind": "TestRequest",
+          "category": "Command",
+          "payload": {
+            "test_id": "t-12",
+            "checks": [
+              {
+                "name": "c1",
+                "ok": true
+              },
+              {
+                "name": "c2",
+                "ok": true
+              }
+            ]
+          },
+          "stream": ""
+        },
+        {
+          "kind": "TestRequest",
+          "category": "Command",
+          "payload": {
+            "test_id": "t-13",
+            "checks": [
+              {
+                "name": "c1",
+                "ok": false
+              },
+              {
+                "name": "c2",
+                "ok": true
+              }
+            ]
+          },
+          "stream": ""
+        },
+        {
+          "kind": "TestRequest",
+          "category": "Command",
+          "payload": {
+            "test_id": "t-14",
+            "checks": [
+              {
+                "name": "c1",
+                "ok": true
+              },
+              {
+                "name": "c2",
+                "ok": true
+              }
+            ]
+          },
+          "stream": ""
+        },
+        {
+          "kind": "TestRequest",
+          "category": "Command",
+          "payload": {
+            "test_id": "t-15",
+            "checks": [
+              {
+                "name": "c1",
+                "ok": false
+              },
+              {
+                "name": "c2",
+                "ok": true
+              }
+            ]
+          },
+          "stream": ""
+        },
+        {
+          "kind": "TestRequest",
+          "category": "Command",
+          "payload": {
+            "test_id": "t-16",
+            "checks": [
+              {
+                "name": "c1",
+                "ok": true
+              },
+              {
+                "name": "c2",
+                "ok": true
+              }
+            ]
+          },
+          "stream": ""
+        },
+        {
+          "kind": "TestRequest",
+          "category": "Command",
+          "payload": {
+            "test_id": "t-17",
+            "checks": [
+              {
+                "name": "c1",
+                "ok": false
+              },
+              {
+                "name": "c2",
+                "ok": true
+              }
+            ]
+          },
+          "stream": ""
+        },
+        {
+          "kind": "TestRequest",
+          "category": "Command",
+          "payload": {
+            "test_id": "t-18",
+            "checks": [
+              {
+                "name": "c1",
+                "ok": true
+              },
+              {
+                "name": "c2",
+                "ok": true
+              }
+            ]
+          },
+          "stream": ""
+        },
+        {
+          "kind": "TestRequest",
+          "category": "Command",
+          "payload": {
+            "test_id": "t-19",
+            "checks": [
+              {
+                "name": "c1",
+                "ok": false
+              },
+              {
+                "name": "c2",
+                "ok": true
+              }
+            ]
+          },
+          "stream": ""
+        },
+        {
+          "kind": "TestRequest",
+          "category": "Command",
+          "payload": {
+            "test_id": "t-20",
+            "checks": [
+              {
+                "name": "c1",
+                "ok": true
+              },
+              {
+                "name": "c2",
+                "ok": true
+              }
+            ]
+          },
+          "stream": ""
+        },
+        {
+          "kind": "TestRequest",
+          "category": "Command",
+          "payload": {
+            "test_id": "t-21",
+            "checks": [
+              {
+                "name": "c1",
+                "ok": false
+              },
+              {
+                "name": "c2",
+                "ok": true
+              }
+            ]
+          },
+          "stream": ""
+        },
+        {
+          "kind": "TestRequest",
+          "category": "Command",
+          "payload": {
+            "test_id": "t-22",
+            "checks": [
+              {
+                "name": "c1",
+                "ok": true
+              },
+              {
+                "name": "c2",
+                "ok": true
+              }
+            ]
+          },
+          "stream": ""
+        },
+        {
+          "kind": "TestRequest",
+          "category": "Command",
+          "payload": {
+            "test_id": "t-23",
+            "checks": [
+              {
+                "name": "c1",
+                "ok": false
+              },
+              {
+                "name": "c2",
+                "ok": true
+              }
+            ]
+          },
+          "stream": ""
+        },
+        {
+          "kind": "TestRequest",
+          "category": "Command",
+          "payload": {
+            "test_id": "t-24",
+            "checks": [
+              {
+                "name": "c1",
+                "ok": true
+              },
+              {
+                "name": "c2",
+                "ok": true
+              }
+            ]
+          },
+          "stream": ""
+        },
+        {
+          "kind": "TestRequest",
+          "category": "Command",
+          "payload": {
+            "test_id": "t-25",
+            "checks": [
+              {
+                "name": "c1",
+                "ok": false
+              },
+              {
+                "name": "c2",
+                "ok": true
+              }
+            ]
+          },
+          "stream": ""
+        },
+        {
+          "kind": "TestRequest",
+          "category": "Command",
+          "payload": {
+            "test_id": "t-26",
+            "checks": [
+              {
+                "name": "c1",
+                "ok": true
+              },
+              {
+                "name": "c2",
+                "ok": true
+              }
+            ]
+          },
+          "stream": ""
+        },
+        {
+          "kind": "TestRequest",
+          "category": "Command",
+          "payload": {
+            "test_id": "t-27",
+            "checks": [
+              {
+                "name": "c1",
+                "ok": false
+              },
+              {
+                "name": "c2",
+                "ok": true
+              }
+            ]
+          },
+          "stream": ""
+        },
+        {
+          "kind": "TestRequest",
+          "category": "Command",
+          "payload": {
+            "test_id": "t-28",
+            "checks": [
+              {
+                "name": "c1",
+                "ok": true
+              },
+              {
+                "name": "c2",
+                "ok": true
+              }
+            ]
+          },
+          "stream": ""
+        },
+        {
+          "kind": "TestRequest",
+          "category": "Command",
+          "payload": {
+            "test_id": "t-29",
+            "checks": [
+              {
+                "name": "c1",
+                "ok": false
+              },
+              {
+                "name": "c2",
+                "ok": true
+              }
+            ]
+          },
+          "stream": ""
+        },
+        {
+          "kind": "TestRequest",
+          "category": "Command",
+          "payload": {
+            "test_id": "t-30",
+            "checks": [
+              {
+                "name": "c1",
+                "ok": true
+              },
+              {
+                "name": "c2",
+                "ok": true
+              }
+            ]
+          },
+          "stream": ""
+        }
+      ]
+    }
+  },
+  "supplementary": {
+    "delay_feedback.b": {
+      "behavior_kind": "delay_feedback",
+      "events": [
+        {
+          "kind": "PerformanceEvent",
+          "payload": {
+            "perf_id": 1,
+            "perf": 0.2,
+            "perf_ratio": 0.05,
+            "loop": false
+          },
+          "stream": "factor.perf",
+          "category": "Event"
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "delay_feedback",
+            "kind": "tick",
+            "ts": 1.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "delay_feedback",
+            "kind": "tick",
+            "ts": 2.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "delay_feedback",
+            "kind": "tick",
+            "ts": 3.0
+          }
+        }
+      ]
+    },
+    "signal_pool.b": {
+      "behavior_kind": "signal_pool",
+      "events": [
+        {
+          "kind": "BarEvent",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 1,
+            "price": 101.0
+          },
+          "stream": "market.bars",
+          "category": "Event"
+        },
+        {
+          "kind": "BarEvent",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 2,
+            "price": 102.0
+          },
+          "stream": "market.bars",
+          "category": "Event"
+        },
+        {
+          "kind": "BarEvent",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 3,
+            "price": 103.0
+          },
+          "stream": "market.bars",
+          "category": "Event"
+        },
+        {
+          "kind": "BarEvent",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 4,
+            "price": 104.0
+          },
+          "stream": "market.bars",
+          "category": "Event"
+        },
+        {
+          "kind": "BarEvent",
+          "payload": {
+            "symbol": "LIVE",
+            "seq": 5,
+            "price": 105.0
+          },
+          "stream": "market.bars",
+          "category": "Event"
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "signal_pool",
+            "kind": "tick",
+            "ts": 1.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "signal_pool",
+            "kind": "tick",
+            "ts": 2.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "signal_pool",
+            "kind": "tick",
+            "ts": 3.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "signal_pool",
+            "kind": "tick",
+            "ts": 4.0
+          }
+        },
+        {
+          "kind": "TimerEvent",
+          "payload": {
+            "body_id": "signal_pool",
+            "kind": "tick",
+            "ts": 5.0
+          }
+        }
+      ]
+    }
+  }
+}

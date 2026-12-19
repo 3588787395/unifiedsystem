@@ -1,0 +1,23 @@
+{
+  "schema": "p2e.derivability.v1",
+  "bodies": {
+    "tick_source": "invariant_only",
+    "delta.gen": "exact",
+    "factor_calc": "exact",
+    "src.signal": "partial",
+    "exec.order": "invariant_only",
+    "factor.perf": "invariant_only",
+    "delay_feedback": "partial",
+    "signal_pool": "invariant_only",
+    "materializer": "exact",
+    "materializer.record": "partial",
+    "dashboard_view": "partial",
+    "sink.factor": "partial",
+    "test.runner": "exact"
+  },
+  "legend": {
+    "exact": "设计文档/config 规格可精确推导",
+    "partial": "部分可推导，其余按结构/不变量核对",
+    "invariant_only": "仅不变量/结构可推导，数值公式需外部黄金向量"
+  }
+}

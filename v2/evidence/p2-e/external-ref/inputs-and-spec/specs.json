@@ -1,0 +1,886 @@
+{
+  "schema": "p2e.blind-specs.v1",
+  "note": "仅 config/bodies/*/body.yaml 行为规格声明摘录，不含生成代码/算子实现",
+  "bodies": {
+    "tick_source": {
+      "id": "tick_source",
+      "role": "行情源",
+      "version": "1.0.0",
+      "category": "source",
+      "fn": "sdk.source.tick_bars",
+      "params": {
+        "base": 100.0,
+        "drift": 0.35,
+        "wave": 2.4,
+        "symbol": "SH000001"
+      },
+      "modules": {
+        "subscribe": true,
+        "produce": true,
+        "timer": true,
+        "snapshot": true,
+        "observe": true,
+        "view": true,
+        "ui": true,
+        "persist": true,
+        "control": true
+      },
+      "state": {
+        "schema": "source.cursor",
+        "version": "1.0.0",
+        "fields": [
+          "cursor",
+          "emitted"
+        ]
+      },
+      "subscribe": [
+        {
+          "stream": "engine.to_bus",
+          "filter": {
+            "kind": "TimerEvent"
+          },
+          "backpressure": "block"
+        }
+      ],
+      "produce": [
+        {
+          "stream": "market.bars",
+          "payload": "snapshot"
+        }
+      ],
+      "timer": [
+        {
+          "kind": "pull_bars",
+          "interval": 1,
+          "end_time": "inf"
+        }
+      ],
+      "children": [],
+      "behavior": {
+        "kind": "tick_source"
+      }
+    },
+    "delta.gen": {
+      "id": "delta.gen",
+      "role": "增量源",
+      "version": "1.0.0",
+      "category": "source",
+      "fn": "sdk.delta.gen",
+      "params": {
+        "symbol": "SH000001"
+      },
+      "modules": {
+        "subscribe": true,
+        "produce": true,
+        "timer": true,
+        "snapshot": true,
+        "observe": true,
+        "view": true,
+        "ui": true,
+        "persist": true,
+        "control": true
+      },
+      "state": {
+        "schema": "entity.cursor",
+        "version": "1.0.0",
+        "fields": [
+          "cursor",
+          "emitted",
+          "skipped"
+        ]
+      },
+      "subscribe": [
+        {
+          "stream": "engine.to_bus",
+          "filter": {
+            "kind": "TimerEvent"
+          },
+          "backpressure": "block"
+        }
+      ],
+      "produce": [
+        {
+          "stream": "entity.deltas",
+          "payload": "delta",
+          "deltaBaseline": {
+            "kind": "EntitySnapshot",
+            "ref": "entity.store"
+          }
+        }
+      ],
+      "timer": [
+        {
+          "kind": "gen_delta",
+          "interval": 1,
+          "end_time": "inf"
+        }
+      ],
+      "children": [],
+      "behavior": {
+        "kind": "delta_source"
+      }
+    },
+    "factor_calc": {
+      "id": "factor_calc",
+      "role": "算子",
+      "version": "1.0.0",
+      "category": "operator",
+      "fn": "sdk.factor.ma20",
+      "params": {
+        "window": 20
+      },
+      "modules": {
+        "subscribe": true,
+        "produce": true,
+        "timer": true,
+        "snapshot": true,
+        "observe": true,
+        "view": true,
+        "ui": true,
+        "persist": true,
+        "control": true
+      },
+      "state": {
+        "schema": "factor.window20",
+        "version": "1.0.0",
+        "fields": [
+          "window",
+          "last",
+          "count"
+        ]
+      },
+      "subscribe": [
+        {
+          "stream": "market.bars",
+          "filter": null,
+          "backpressure": "block"
+        }
+      ],
+      "produce": [
+        {
+          "stream": "factor.ma20",
+          "payload": "snapshot"
+        }
+      ],
+      "timer": [],
+      "children": [],
+      "behavior": {
+        "kind": "rolling_indicator",
+        "indicator": "sma",
+        "window": 20,
+        "trigger_kind": "BarEvent",
+        "input_field": "price",
+        "output_stream": "factor.ma20",
+        "output_kind": "FactorEvent",
+        "output_field": "ma20"
+      }
+    },
+    "src.signal": {
+      "id": "src.signal",
+      "role": "信号源",
+      "version": "1.0.0",
+      "category": "source",
+      "fn": "sdk.factor.signal",
+      "params": {
+        "angle": 0.9,
+        "gain": 0.5,
+        "arm_at": 2
+      },
+      "modules": {
+        "subscribe": true,
+        "produce": true,
+        "timer": true,
+        "snapshot": true,
+        "observe": true,
+        "view": true,
+        "ui": true,
+        "persist": true,
+        "control": true
+      },
+      "state": {
+        "schema": "source.signal",
+        "version": "1.0.0",
+        "fields": [
+          "tick",
+          "emitted",
+          "skipped",
+          "closed",
+          "last_signal",
+          "pending_feedback"
+        ]
+      },
+      "subscribe": [
+        {
+          "stream": "engine.to_bus",
+          "filter": {
+            "kind": "TimerEvent"
+          },
+          "backpressure": "block"
+        },
+        {
+          "stream": "feedback.signal",
+          "filter": {
+            "kind": "FeedbackEvent"
+          },
+          "backpressure": "block"
+        }
+      ],
+      "produce": [
+        {
+          "stream": "factor.signal",
+          "payload": "snapshot"
+        }
+      ],
+      "timer": [
+        {
+          "kind": "emit_signal",
+          "interval": 1,
+          "end_time": "inf"
+        }
+      ],
+      "children": [],
+      "behavior": {
+        "kind": "signal_source"
+      }
+    },
+    "exec.order": {
+      "id": "exec.order",
+      "role": "执行",
+      "version": "1.0.0",
+      "category": "exec",
+      "fn": "sdk.exec.order",
+      "params": {},
+      "modules": {
+        "subscribe": true,
+        "produce": true,
+        "timer": true,
+        "snapshot": true,
+        "observe": true,
+        "view": true,
+        "ui": true,
+        "persist": true,
+        "control": true
+      },
+      "state": {
+        "schema": "exec.order",
+        "version": "1.0.0",
+        "fields": [
+          "orders",
+          "skipped",
+          "position"
+        ]
+      },
+      "subscribe": [
+        {
+          "stream": "factor.signal",
+          "filter": {
+            "kind": "SignalEvent"
+          },
+          "backpressure": "block"
+        }
+      ],
+      "produce": [
+        {
+          "stream": "exec.order",
+          "payload": "snapshot"
+        }
+      ],
+      "timer": [],
+      "children": [],
+      "behavior": {
+        "kind": "exec_order"
+      }
+    },
+    "factor.perf": {
+      "id": "factor.perf",
+      "role": "绩效",
+      "version": "1.0.0",
+      "category": "operator",
+      "fn": "sdk.factor.perf",
+      "params": {},
+      "modules": {
+        "subscribe": true,
+        "produce": true,
+        "timer": true,
+        "snapshot": true,
+        "observe": true,
+        "view": true,
+        "ui": true,
+        "persist": true,
+        "control": true
+      },
+      "state": {
+        "schema": "factor.perf",
+        "version": "1.0.0",
+        "fields": [
+          "perf_id",
+          "cum",
+          "skipped",
+          "last"
+        ]
+      },
+      "subscribe": [
+        {
+          "stream": "exec.order",
+          "filter": {
+            "kind": "OrderEvent"
+          },
+          "backpressure": "block"
+        }
+      ],
+      "produce": [
+        {
+          "stream": "factor.perf",
+          "payload": "snapshot"
+        }
+      ],
+      "timer": [],
+      "children": [],
+      "behavior": {
+        "kind": "factor_perf"
+      }
+    },
+    "delay_feedback": {
+      "id": "delay_feedback",
+      "role": "延迟",
+      "version": "1.0.0",
+      "category": "delay",
+      "fn": "sdk.delay.feedback",
+      "params": {
+        "delay": 2,
+        "capacity": 8
+      },
+      "modules": {
+        "subscribe": true,
+        "produce": true,
+        "timer": true,
+        "snapshot": true,
+        "observe": true,
+        "view": true,
+        "ui": true,
+        "persist": true,
+        "control": true
+      },
+      "state": {
+        "schema": "delay.feedback",
+        "version": "1.0.0",
+        "fields": [
+          "tick",
+          "delay_queue",
+          "enqueued",
+          "dequeued",
+          "skipped",
+          "max_depth",
+          "overflow"
+        ]
+      },
+      "subscribe": [
+        {
+          "stream": "factor.perf",
+          "filter": {
+            "kind": "PerformanceEvent"
+          },
+          "backpressure": "block"
+        },
+        {
+          "stream": "engine.to_bus",
+          "filter": {
+            "kind": "TimerEvent"
+          },
+          "backpressure": "block"
+        }
+      ],
+      "produce": [
+        {
+          "stream": "feedback.signal",
+          "payload": "snapshot"
+        }
+      ],
+      "timer": [
+        {
+          "kind": "flush_delay",
+          "interval": 1,
+          "end_time": "inf"
+        }
+      ],
+      "children": [],
+      "behavior": {
+        "kind": "delay_feedback"
+      }
+    },
+    "signal_pool": {
+      "id": "signal_pool",
+      "role": "池",
+      "version": "1.0.0",
+      "category": "pool",
+      "fn": "sdk.pool.signal",
+      "params": {
+        "capacity": 4,
+        "stay": 3
+      },
+      "modules": {
+        "subscribe": true,
+        "produce": true,
+        "timer": true,
+        "children": true,
+        "snapshot": true,
+        "observe": true,
+        "view": true,
+        "ui": true,
+        "persist": true,
+        "control": true
+      },
+      "state": {
+        "schema": "pool.signals",
+        "version": "1.0.0",
+        "fields": [
+          "tick",
+          "items",
+          "candidates",
+          "stage_ct"
+        ]
+      },
+      "subscribe": [
+        {
+          "stream": "market.bars",
+          "filter": null,
+          "backpressure": "block"
+        },
+        {
+          "stream": "engine.to_bus",
+          "filter": {
+            "kind": "TimerEvent"
+          },
+          "backpressure": "block"
+        },
+        {
+          "stream": "pool.signals.commands",
+          "filter": {
+            "kind": "PoolCommand"
+          },
+          "backpressure": "block"
+        }
+      ],
+      "produce": [
+        {
+          "stream": "pool.signals.commands",
+          "payload": "command"
+        },
+        {
+          "stream": "pool.signals",
+          "payload": "command"
+        },
+        {
+          "stream": "pool.signals.drain",
+          "payload": "snapshot"
+        }
+      ],
+      "timer": [
+        {
+          "kind": "expire_scan",
+          "interval": 1,
+          "end_time": "inf"
+        }
+      ],
+      "children": [
+        {
+          "id": "pool.command.feed",
+          "role": "命令入口",
+          "version": "1.0.0",
+          "category": "pool",
+          "fn": "sdk.pool.timed_delay",
+          "effects": [
+            "StateUpdate",
+            "EventProduce"
+          ],
+          "params": {
+            "settle": 1
+          },
+          "state": {
+            "schema": "pool.command.feed",
+            "version": "1.0.0",
+            "fields": [
+              "queued",
+              "accepted",
+              "released"
+            ]
+          },
+          "subscribe": [
+            {
+              "stream": "pool.signals.commands",
+              "filter": {
+                "kind": "PoolCommand"
+              },
+              "backpressure": "block"
+            },
+            {
+              "stream": "engine.to_bus",
+              "filter": {
+                "kind": "TimerEvent"
+              },
+              "backpressure": "block"
+            }
+          ],
+          "produce": [
+            {
+              "stream": "pool.signals",
+              "payload": "command"
+            }
+          ],
+          "timer": [],
+          "children": [],
+          "pos": {
+            "x": 0,
+            "y": 0,
+            "slot": 0
+          },
+          "ui": {
+            "title": "title",
+            "role": "role",
+            "fn": "fn",
+            "state": {
+              "field": "state"
+            },
+            "in_port": {
+              "field": "subscribe"
+            },
+            "out_port": {
+              "field": "produce"
+            }
+          }
+        },
+        {
+          "id": "pool.drain",
+          "role": "汇",
+          "version": "1.0.0",
+          "category": "pool",
+          "fn": "sdk.pool.drain",
+          "effects": [
+            "StateUpdate"
+          ],
+          "params": {
+            "capacity": 4
+          },
+          "state": {
+            "schema": "pool.drain",
+            "version": "1.0.0",
+            "fields": [
+              "snapshots"
+            ]
+          },
+          "subscribe": [
+            {
+              "stream": "pool.signals",
+              "filter": {
+                "kind": "PoolEvent"
+              },
+              "backpressure": "block"
+            }
+          ],
+          "produce": [],
+          "timer": [],
+          "children": [],
+          "pos": {
+            "x": 0,
+            "y": 0,
+            "slot": 1
+          },
+          "ui": {
+            "title": "title",
+            "role": "role",
+            "fn": "fn",
+            "state": {
+              "field": "state"
+            },
+            "in_port": {
+              "field": "subscribe"
+            }
+          }
+        }
+      ],
+      "behavior": {
+        "kind": "signal_pool"
+      }
+    },
+    "materializer": {
+      "id": "materializer",
+      "role": "物化器",
+      "version": "1.0.0",
+      "category": "materializer",
+      "fn": "sdk.materializer.store",
+      "params": {
+        "snapshot_every": 1,
+        "include_meta": false
+      },
+      "modules": {
+        "subscribe": true,
+        "produce": true,
+        "timer": true,
+        "snapshot": true,
+        "observe": true,
+        "view": true,
+        "ui": true,
+        "persist": true,
+        "control": true
+      },
+      "state": {
+        "schema": "entity.store",
+        "version": "1.0.0",
+        "fields": [
+          "store",
+          "applied",
+          "emitted",
+          "skipped",
+          "last_seq"
+        ]
+      },
+      "subscribe": [
+        {
+          "stream": "entity.deltas",
+          "filter": {
+            "kind": "EntityDelta"
+          },
+          "backpressure": "block"
+        }
+      ],
+      "produce": [
+        {
+          "stream": "entity.snapshots",
+          "payload": "snapshot"
+        }
+      ],
+      "timer": [],
+      "children": [],
+      "behavior": {
+        "kind": "materializer"
+      }
+    },
+    "materializer.record": {
+      "id": "materializer.record",
+      "role": "物化记录汇",
+      "version": "1.0.0",
+      "category": "sink",
+      "fn": "sdk.recorder.snapshots",
+      "params": {
+        "kind": "EntitySnapshot"
+      },
+      "modules": {
+        "subscribe": true,
+        "produce": true,
+        "timer": true,
+        "snapshot": true,
+        "persist": true,
+        "control": true
+      },
+      "state": {
+        "schema": "entity.record",
+        "version": "1.0.0",
+        "fields": [
+          "frames",
+          "written",
+          "skipped"
+        ]
+      },
+      "subscribe": [
+        {
+          "stream": "entity.snapshots",
+          "filter": {
+            "kind": "EntitySnapshot"
+          },
+          "backpressure": "block"
+        }
+      ],
+      "produce": [],
+      "timer": [],
+      "children": [],
+      "behavior": {
+        "kind": "recorder"
+      }
+    },
+    "dashboard_view": {
+      "id": "dashboard_view",
+      "role": "视图",
+      "version": "1.0.0",
+      "category": "view",
+      "fn": "sdk.dashboard.view",
+      "params": {
+        "ma_window": 20,
+        "capacity": 4
+      },
+      "modules": {
+        "subscribe": true,
+        "produce": true,
+        "timer": true,
+        "snapshot": true,
+        "observe": true,
+        "view": true,
+        "ui": true,
+        "persist": true,
+        "control": true
+      },
+      "state": {
+        "schema": "dashboard.view",
+        "version": "1.0.0",
+        "fields": [
+          "ledger",
+          "frames",
+          "seen",
+          "skipped",
+          "pads",
+          "last_frame"
+        ]
+      },
+      "subscribe": [
+        {
+          "stream": "factor.ma20",
+          "filter": {
+            "kind": "FactorEvent"
+          },
+          "backpressure": "block"
+        },
+        {
+          "stream": "pool.signals.drain",
+          "filter": {
+            "kind": "PoolEvent"
+          },
+          "backpressure": "block"
+        },
+        {
+          "stream": "entity.snapshots",
+          "filter": {
+            "kind": "EntitySnapshot"
+          },
+          "backpressure": "block"
+        },
+        {
+          "stream": "factor.signal",
+          "filter": {
+            "kind": "SignalEvent"
+          },
+          "backpressure": "block"
+        },
+        {
+          "stream": "exec.order",
+          "filter": {
+            "kind": "OrderEvent"
+          },
+          "backpressure": "block"
+        },
+        {
+          "stream": "factor.perf",
+          "filter": {
+            "kind": "PerformanceEvent"
+          },
+          "backpressure": "block"
+        },
+        {
+          "stream": "feedback.signal",
+          "filter": {
+            "kind": "FeedbackEvent"
+          },
+          "backpressure": "block"
+        }
+      ],
+      "produce": [
+        {
+          "stream": "dashboard.frames",
+          "payload": "snapshot"
+        }
+      ],
+      "timer": [],
+      "children": [],
+      "behavior": {
+        "kind": "dashboard_view"
+      }
+    },
+    "sink.factor": {
+      "id": "sink.factor",
+      "role": "汇",
+      "version": "1.0.0",
+      "category": "sink",
+      "fn": "sdk.sink.factor_file",
+      "params": {
+        "path": "v2/artifacts/factor_ma20.jsonl"
+      },
+      "modules": {
+        "subscribe": true,
+        "produce": true,
+        "timer": true,
+        "snapshot": true,
+        "persist": true,
+        "control": true
+      },
+      "state": {
+        "schema": "sink.counter",
+        "version": "1.0.0",
+        "fields": [
+          "written",
+          "last"
+        ]
+      },
+      "subscribe": [
+        {
+          "stream": "factor.ma20",
+          "filter": null,
+          "backpressure": "block"
+        }
+      ],
+      "produce": [],
+      "timer": [],
+      "children": [],
+      "behavior": {
+        "kind": "factor_sink"
+      }
+    },
+    "test.runner": {
+      "id": "test.runner",
+      "role": "测试器",
+      "version": "1.0.0",
+      "category": "tester",
+      "fn": "sdk.test.runner",
+      "params": {},
+      "modules": {
+        "subscribe": true,
+        "produce": true,
+        "timer": true,
+        "snapshot": true,
+        "observe": true,
+        "view": true,
+        "ui": true,
+        "persist": true,
+        "control": true
+      },
+      "state": {
+        "schema": "test.runner.state",
+        "version": "1.0.0",
+        "fields": [
+          "requests",
+          "passed",
+          "failed",
+          "last_all_ok",
+          "results"
+        ]
+      },
+      "subscribe": [
+        {
+          "stream": "engine.to_bus",
+          "filter": {
+            "kind": "TestRequest"
+          },
+          "backpressure": "block"
+        }
+      ],
+      "produce": [
+        {
+          "stream": "test.results",
+          "payload": "snapshot"
+        }
+      ],
+      "timer": [],
+      "children": [],
+      "behavior": {
+        "kind": "test_runner"
+      }
+    }
+  }
+}

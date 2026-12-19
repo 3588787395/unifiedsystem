@@ -3,7 +3,7 @@
 - ok: `True`
 - unclassified: `[]`
 
-## L1 黑盒（9 文件 / 60 用例）
+## L1 黑盒（12 文件 / 67 用例）
 
 - `test_pipeline_e2e.py` — 9 用例，sha256 `bad041b88f241265…`，mtime_ns `1797599962709790000`
 - `test_stage1_vertical.py` — 18 用例，sha256 `c514786813d97def…`，mtime_ns `1797601526587425000`
@@ -14,6 +14,9 @@
 - `test_ui_e2e_browser.py` — 1 用例，sha256 `05e0b89c504469b7…`，mtime_ns `1797692311225462000`
 - `test_h2_cli_exhaustive.py` — 1 用例，sha256 `c64e47775bca7384…`，mtime_ns `1797700062497466000`
 - `test_p2e_numeric_golden.py` — 1 用例，sha256 `debc73831fb3e4f7…`，mtime_ns `1797700159011838000`
+- `test_external_ref_bundle.py` — 2 用例，sha256 `eefb357dcb923412…`，mtime_ns `1797719630338110000`
+- `test_independence_policy.py` — 2 用例，sha256 `686b874dc0d3de45…`，mtime_ns `1797719584715610000`
+- `test_r33_delivery_packets.py` — 3 用例，sha256 `1500639e9dcfa2f7…`，mtime_ns `1797719637540938000`
 
 ## L2 镜像（3 文件 / 18 用例）
 
@@ -55,7 +58,7 @@
 - `test_stage3_stage4_growth.py` — 5 用例，sha256 `dced4ec7544c645e…`，mtime_ns `1797659924133093000`
 - `test_r9_ui_backend.py` — 3 用例，sha256 `771716df6997dc4d…`，mtime_ns `1797630894793556000`
 - `test_boundary_visual_sync.py` — 5 用例，sha256 `f23de0e38c5114f3…`，mtime_ns `1797671857222888000`
-- `test_unittest_protocol_bridge.py` — 11 用例，sha256 `60daa71d64304543…`，mtime_ns `1797700419677893000`
+- `test_unittest_protocol_bridge.py` — 11 用例，sha256 `d3afeaec394b2c44…`，mtime_ns `1797719663181674000`
 - `test_audit_concurrency_persistence.py` — 4 用例，sha256 `32690896b884eaf5…`，mtime_ns `1797659924123093000`
 - `test_h_wb_backend_depth.py` — 9 用例，sha256 `02f8c46c2e6be406…`，mtime_ns `1797689964470244000`
 - `test_stage3_live_and_stage4_independent.py` — 8 用例，sha256 `446a2827356dd540…`，mtime_ns `1797671857205049000`

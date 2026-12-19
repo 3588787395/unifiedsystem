@@ -1,0 +1,93 @@
+# 稳定版人类终审包（DRAFT · 等待人类签署）
+
+> **状态：DRAFT / 未签署**。本包由 AI 主代理整理，仅作为稳定版人类终审的预置材料；**不含任何人类签名、预填结论或 AI 代签**。稳定版是否放行只能由 ≥2 名互异、非作者人类书面决定。
+
+- 基线审核对象：HEAD `4945098`（VERDICT-68，审核对象 `a38d3ed`；R33 只新增交接包/规格草案/工具/测试/证据，非冻结层 0 改动）
+- 当前测试版独立裁决：**不通过 / 不合格**（STAGE-0~3 通过、STAGE-4 不通过；REQ 13/17 通过；约束 99 条、H 25/25、WB 14/14、NC 11/13 关闭）
+- 使用前请按 `REPRODUCE.md` / `reproduce.sh` 自行复跑；签署请使用 `HUMAN-SIGN-OFF-TEMPLATE.md`（空白）。
+
+## ① 需求源与最终验收（17 REQ 二元矩阵）
+
+| ID | 目标 | VERDICT-68 判定 | 缺口 |
+|---|---|---|---|
+| REQ-01 | 活系统最终验收（任务书 §〇） | **fail** | 最终验收未在稳定版治理闭环下达成：稳定版人类终审未完成；P2-e G1 外部性/G2 身份冲突缺口仍在（G3 内部黄金数值向量本轮已补）；阶段四件封存未在稳定治理下完成。 |
+| REQ-02 | 唯一实体架构（任务书 §〇/§二；v7.0） | **pass** | — |
+| REQ-03 | 手写核心常数与不写产物代码（任务书 §二/§三/§五） | **pass** | — |
+| REQ-04 | 三结界与结界锁定（任务书 §二.2/§三/§四/§五.2） | **pass** | 无（测试版上锁治理已收口：I/J approved、基线 LOCK_OK exit0、pending 0）。稳定版审批仍交人类。 |
+| REQ-05 | 8 字段、R1–R16 协议与生成流（任务书 §三；v10.0/v17.0） | **pass** | — |
+| REQ-06 | 事件/状态/快照/延迟/定时确定性（任务书 §三；v11.0/v19.0/v22.0） | **pass** | — |
+| REQ-07 | 可视化即开发（任务书 §三/§五.3/§五.7；v24.0） | **pass** | — |
+| REQ-08 | 完成六件事判据（任务书 §二.3/§三） | **pass** | — |
+| REQ-09 | 测试统一体与先测后开发（任务书 §五.5/§三） | **pass** | 无（五层报告与先测后开发门禁均有 R24 直接证据）。 |
+| REQ-10 | 配置干预事务与 AI 协作防错（任务书 §五.6；v15.0/v25.0） | **pass** | — |
+| REQ-11 | 四入口同配置同哈希（任务书 §四阶段4；v7.0） | **fail** | 四入口一致性为仓库内部证据，无外部独立对照实现或外部黄金向量；入口一致性未经第三方独立来源复核（同 P2-e G1）。 |
+| REQ-12 | 自举 B1–B4 与收口回滚（任务书 §四阶段4；v8.0/v22.0） | **pass** | — |
+| REQ-13 | 五阶段硬门禁与每阶段四件汇报（任务书 §四/§六） | **fail** | 五阶段硬门禁中 STAGE-4 未通过；每阶段四件汇报尚未在稳定版治理下封存；P2-e G1/G2 外部独立性缺口未闭。 |
+| REQ-14 | 铁律 7 条与禁造假（任务书 §五） | **pass** | — |
+| REQ-15 | 背景业务语义：量化交易域（任务书 §一；v0.7/v0.5） | **fail** | 量化交易域业务语义（价格序列/持仓/成交/绩效口径）仍未由业务级外部黄金场景或外部黄金向量核对；本轮黄金向量为同仓库内部手算期望，不构成业务语义外部验收。 |
+| REQ-16 | 后续设计文档目标：人工界面完整规格 H1–H25 与自由设计工作台 v2.0 验收 1–14（v6.0/v2.0/v5.0） | **pass** | — |
+| REQ-17 | 纯配置可延伸门禁（阶段2→3 硬门禁；用户 2026-12-19 指示） | **pass** | — |
+
+## ② 阶段顺序与每阶段四件汇报（六件事证据 / 画布截图 / 测试输出 / 下阶段计划）
+
+| 阶段 | VERDICT-68 | 门禁 | 缺口 |
+|---|---|---|---|
+| STAGE-0 | **pass** | P0-1 手写核心行数, P0-2 违规被拦, P0-3 色身, P0-4 环境, P0-5 32 形态, P0-6 结界上锁, P0-7 真实运行两卡片, P0-8 无伪造 | — |
+| STAGE-1 | **pass** | 纵向打通 3 体, 六件事证据, 删除检验 | — |
+| STAGE-2 | **pass** | 15 语义/10 场景, 6 体由元生成, 删除检验, 纯配置延伸门禁, T2-8 字节一致 | 残差（非阻断记录）：signal_pool 子体 delay/drain 内联未单独注册进引擎；外部独立实现/外部黄金向量未取得（P2-e G1/G2 保留）。 |
+| STAGE-3 | **pass** | 100 模板编译, linter≥30, R1–R7, 活部署 100/100, 删除检验 | — |
+| STAGE-4 | **fail** | B1–B4, N≥20 等价, 回滚 B6, 引擎不参与 | T2-8 外部独立参照/外部黄金向量未取得（P2-e G1/G2 保留；G3 内部数值向量本轮已补）；内部等价不等同于外部独立语义复核。稳定版人类终审未完成；阶段四件汇报未在稳定治理下封存。托管 seal 50516245203 head a9eea2a 16/16 success 已独立复核。 |
+
+### 每阶段四件索引
+
+- **STAGE-0**：六件事证据：`v2/evidence/audit/reviewer-20261219-r32/raw/loc.log`、`raw/pytest-full.log`；画布截图：`v2/evidence/ui-e2e-r18/01-canvas.png`、`02-validated.png`；测试输出：601 passed / unittest 11 OK / 治理子集 177 passed；下阶段计划：进入 STAGE-1 纵向三体打通。
+- **STAGE-1**：六件事证据：`v2/evidence/audit/reviewer-20261219-r32/raw/bootstrap.log`（15/15 all_ok、engine_participates=false）；画布截图：`v2/evidence/ui-e2e-r18/03-applied.png`、`04-canvas-after-apply.png`；测试输出：`raw/pytest-full.log`；下阶段计划：STAGE-2 元生成/删除检验/T2-8。
+- **STAGE-2**：六件事证据：`v2/evidence/audit/T2-8-handwritten-vs-generated.json`（13/13）、`v2/evidence/h-wb/V10-latency.json`；画布截图：`v2/evidence/ui-e2e-r18/05-extended-controls.png`；测试输出：`raw/pytest-full.log` / `raw/governance.log`；下阶段计划：STAGE-3 活部署 100 模板 + linter + R1–R7。
+- **STAGE-3**：六件事证据：`v2/evidence/stage3/live-deploy/live-deploy-evidence.json`（six_6=100/100、legacy_factory_calls=0）；画布截图：`v2/evidence/ui-e2e-r18/06-canvas-after-delete.png`；测试输出：`raw/pytest-full.log`；下阶段计划：STAGE-4 独立自举/20 子进程等价/回滚 B6/引擎不参与。
+- **STAGE-4**：六件事证据：`v2/evidence/stage4/independent-bootstrap-rollback.json`（内部 B3 n=20、rollback_ok=true、engine_participates=false、all_ok=true）；画布截图：R30 45 步 screenshot 索引见 `ui-e2e-evidence.json`；测试输出：601 passed / unittest 11 OK；下阶段计划：**未达门禁**——待外部第三方参照（G1/G2）到位与人类终审；不得视为阶段4通过。
+
+## ③ 派生实现条目与约束台账
+
+- 约束总表：总计 99 条，VERDICT-68 判不通过 0 条（`v2/evidence/audit/reviewer-20261219-r32/constraints-ledger.json`）。
+- H1–H25：**25/25 通过**；WB1–14：**14/14 通过**（`hwb-ledger.json`）。
+- NC-01–13：**11/13 关闭**；仍未关闭：NC-01, NC-02（`nc-ledger.json`）。
+- P2-c 托管门禁：通过/关闭（r32 hosted 原始件 9 文件 sha/bytes 与 meta 全等；CI 50519821057 8/8、v2-seal 50519821060 16/16 success）。
+- P2-e：不通过（保留）；G1/G2 open，G3/G4/G5/G6 closed。
+
+## ④ 未关闭项、缺口意见与完善方案
+
+1. **P2-e G1 外部性**：缺非本仓库、非本会话第三方实现或独立采集黄金数据集 → 交接包 `v2/evidence/p2-e/external-ref/`（盲测契约 + schema + `verify_external_vectors.py` + 输入/规格摘录 + 公式缺口）；当前如实 `WAITING_EXTERNAL_INPUT`，禁止内部再生成外部向量冒充。
+2. **P2-e G2 身份冲突**：已落 `v2/specs/independence-policy.md`、`reference-authors.json`、`v2/tools/independence_check.py` 机器规则（参照作者不得任同标的审批人；导师声明涉及 second-oracle 审批回避）；完全独立判定仍待外部参照方入场。
+3. **REQ-01 / REQ-11 / REQ-13 / REQ-15**：依赖外部独立对照、阶段四稳定治理封存与量化交易业务级黄金场景/外部黄金向量；本包不软化口径。
+4. **NC-01 / NC-02**：H/WB 已 25/25、14/14 覆盖且 H2 CLI-only 残余已关闭；完整度验收仍须稳定版人类终审。
+5. **STAGE-4**：内部 B1–B4/N=20/回滚/引擎不参与证据齐，但外部独立性与人类终审/阶段四件稳定治理封存未完成，维持不通过。
+6. **已知非阻断残差**：`signal_pool` 子体 delay/drain 内联在父体生成代码未单独注册进引擎；`src.signal.last_base`、`signal_pool` 额外键不在声明 fields；第二 oracle/golden 均为内部手算非外部来源（见 `KNOWN-RESIDUALS.md`）。
+
+## ⑤ 封存备份与哈希清单
+
+- 提交链：`4945098`（VERDICT-68 审核包）← `a38d3ed`（r32 hosted）← `cd62290`（R32 V10 修复）← `6d72f79`（VERDICT-67）← `b651731`（r31 hosted）← `a9eea2a`（R31）。R33 交接包提交见 git log 与 `MANIFEST.json`。
+- 验收基线：`v2/evidence/r24/base-lock-before-r24.json`；`seal.lock.json` 保持 DECISION-L 后值（sha256 `c0cc178a…ad6542`）；`lock.py verify` 带基线 `LOCK_OK`、PENDING items=0；冻结层自 DECISION-L 后 0 改动。
+- 托管原始件：`v2/evidence/r32/hosted/`（CI run 50519821057 / v2-seal run 50519821060，head `cd62290`，原始件哈希见 `hosted-evidence-meta.json`）。R33 最终提交托管复跑原始件追加至 `v2/evidence/r33/hosted/` 并记入 `MANIFEST.json`。
+- 审核裁决：`v2/evidence/audit/VERDICT-68-r32-strict-final-audit.md` 与 `reviewer-20261219-r32/`（sha 见其 MANIFEST-r32.json）。
+
+## ⑥ 稳定版人类终审签署区（空白 · 必须由人类填写）
+
+> 禁止任何 AI/子代理填写、预签或代签。要求：**≥2 名互异、非作者人类**；签署前请独立复跑 `reproduce.sh` 并审阅本包与审核包。
+
+| 署名人类 #1（必填） | 机构/角色 | 日期 | 放行结论（放行/不放行/保留意见） | 保留意见 / 待批问题 | 手签或电子签名 |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |
+
+| 署名人类 #2（必填） | 机构/角色 | 日期 | 放行结论（放行/不放行/保留意见） | 保留意见 / 待批问题 | 手签或电子签名 |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |
+
+**待批问题清单（人类逐项裁决）**：
+- [ ] 稳定版是否放行（测试版代理审批不替代本项）
+- [ ] P2-e G1/G2 外部独立性与身份分离的处理结论
+- [ ] STAGE-4 与阶段四件汇报是否在稳定治理下封存
+- [ ] H1–H25 / WB1–14 完整度验收与 NC-01/NC-02 关闭
+- [ ] 已知残差（见 `KNOWN-RESIDUALS.md`）是否接受或排期
+
+**人类终审结论（须人类填写）**：____________________________________
+

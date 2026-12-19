@@ -1,0 +1,61 @@
+{
+  "schema": "v2.stable-review.manifest.v1",
+  "status": "DRAFT",
+  "prepared_at": "2026-12-20",
+  "base_review_head": "4945098",
+  "signed": false,
+  "files": [
+    {
+      "file": "v2/evidence/stable-review/HUMAN-SIGN-OFF-TEMPLATE.md",
+      "bytes": 1031,
+      "sha256": "1f79d89bb826d4665a3a68bf2b33769a5cec15e8c7f909303e4211ce7cfbab39"
+    },
+    {
+      "file": "v2/evidence/stable-review/KNOWN-RESIDUALS.md",
+      "bytes": 1244,
+      "sha256": "93e0aae3aa15af47e766db21c3ca30f75371fefda230309875d8c83d8dfad374"
+    },
+    {
+      "file": "v2/evidence/stable-review/REPRODUCE.md",
+      "bytes": 245,
+      "sha256": "e27543cd58d10593fffad9523fa396df184e598dca0497aa1e7f79a25ff829bb"
+    },
+    {
+      "file": "v2/evidence/stable-review/STABLE-HUMAN-REVIEW-PACKET.md",
+      "bytes": 10554,
+      "sha256": "ff7cc110c3a8079eea87816a91977dac5663b9292b3a17e9b8fbb2b41f201f1d"
+    },
+    {
+      "file": "v2/evidence/stable-review/reproduce.sh",
+      "bytes": 921,
+      "sha256": "8165a2a76ab3c1fd74ac939dee501c88ee0a4a2fe09a767c3db69a850049322b"
+    }
+  ],
+  "key_evidence": [
+    {
+      "file": "v2/evidence/audit/VERDICT-68-r32-strict-final-audit.md",
+      "bytes": 110787,
+      "sha256": "60720cee75a4db52bc9c4972a324fc7df4e7c4964ee23178f0d2f193acaec913"
+    },
+    {
+      "file": "v2/evidence/audit/reviewer-20261219-r32/verdict.json",
+      "bytes": 16082,
+      "sha256": "ede04a7ac67a8bdfab57283be8d5cf17848f0246be69b67bb20b118362fbb915"
+    },
+    {
+      "file": "v2/evidence/r32/hosted/hosted-evidence-meta.json",
+      "bytes": 4778,
+      "sha256": "f05b3bbd732971a4514fb4dfa373fdde0421f7d3cf3749d10cf42213ba52e015"
+    },
+    {
+      "file": "v2/specs/numeric-behavior-spec.md",
+      "bytes": 4846,
+      "sha256": "99e7998d6f6fa66dc417b766a5e1c2ffdd02414a96c7e3e857522c080b286392"
+    },
+    {
+      "file": "v2/evidence/p2-e/external-ref/EXTERNAL-REFERENCE-CONTRACT.md",
+      "bytes": 4839,
+      "sha256": "00462d268dbda06f5757b93e8a1c84089c05250f0ec80f69d395a365df341f7d"
+    }
+  ]
+}

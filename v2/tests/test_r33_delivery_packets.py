@@ -1,0 +1,40 @@
+"""P0-C 稳定版人类终审包：DRAFT、六段齐全、签署区空白、哈希清单一致；P0-A/B 文件边界。"""
+from __future__ import annotations
+import hashlib, json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+PKG = ROOT / "v2/evidence/stable-review"
+
+
+def test_stable_review_packet_is_draft_and_unsigned():
+    text = (PKG / "STABLE-HUMAN-REVIEW-PACKET.md").read_text(encoding="utf-8")
+    assert "DRAFT" in text and "未签署" in text
+    for mark in ("## ①", "## ②", "## ③", "## ④", "## ⑤", "## ⑥"):
+        assert mark in text, mark
+    assert "REQ-01" in text and "STAGE-4" in text and "NC-01" in text
+    assert "禁止任何 AI/子代理填写、预签或代签" in text
+    # 签署表格必须为空：不得预填人类姓名/结论
+    assert "|  |  |  |  |  |  |" in text
+    assert "**人类终审结论（须人类填写）**：____________________________________" in text
+    assert (PKG / "HUMAN-SIGN-OFF-TEMPLATE.md").exists()
+    assert "签名：____________________" in (PKG / "HUMAN-SIGN-OFF-TEMPLATE.md").read_text(encoding="utf-8")
+    assert (PKG / "KNOWN-RESIDUALS.md").exists() and (PKG / "REPRODUCE.md").exists()
+    assert (PKG / "reproduce.sh").exists()
+
+
+def test_stable_review_manifest_hashes_and_unsigned_flag():
+    man = json.loads((PKG / "MANIFEST.json").read_text(encoding="utf-8"))
+    assert man["status"] == "DRAFT" and man["signed"] is False
+    for group in ("files", "key_evidence"):
+        assert man[group]
+        for row in man[group]:
+            b = (ROOT / row["file"]).read_bytes()
+            assert len(b) == row["bytes"] and hashlib.sha256(b).hexdigest() == row["sha256"], row["file"]
+
+
+def test_external_ref_and_independence_specs_exist():
+    assert (ROOT / "v2/specs/numeric-behavior-spec.md").exists()
+    assert (ROOT / "v2/specs/independence-policy.md").exists()
+    assert (ROOT / "v2/specs/reference-authors.json").exists()
+    assert "WAITING_EXTERNAL_INPUT" in (ROOT / "v2/specs/reference-authors.json").read_text(encoding="utf-8")
