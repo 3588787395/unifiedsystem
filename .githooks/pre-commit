@@ -1,0 +1,2 @@
+#!/bin/sh
+python3 -X utf8 v2/tools/lock.py status >/dev/null || exit 1

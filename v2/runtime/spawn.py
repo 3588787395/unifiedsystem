@@ -20,7 +20,7 @@ from .backpressure import BackpressureBus, BackpressureEngine, ObservableTimerHe
 from ..seeds.seed_core import load_seed, meta_seed_body, plan
 from ..seal.formation import validate
 from ..terminal.server import ExportSink, TerminalBody
-from ..meta.assemble import assemble, flatten
+from ..meta.assemble import BodyInstance, assemble, flatten
 from ..meta.config_loader import declared_streams, load_config
 from ..meta.meta_body import MetaBody
 from ..meta.resolver import Resolver
@@ -129,14 +129,8 @@ def spawn(clock: Callable[[], float] | None = None, config_dir: Path | None = No
     }
 
 
-class BusinessInstance:
-    """业务统一体运行期实例：只持有 8 槽定义、state 与 fn。"""
-
-    __slots__ = ("definition", "fn", "state", "id", "version")
+class BusinessInstance(BodyInstance):
+    """业务统一体运行期实例：与元/终端统一体共用同一节点类型 BodyInstance。"""
 
     def __init__(self, definition: dict[str, Any]) -> None:
-        self.definition = definition
-        self.fn = definition["fn"]
-        self.state: dict[str, Any] = {}
-        self.id = definition["id"]
-        self.version = definition["version"]
+        super().__init__(definition, definition["fn"], {})
