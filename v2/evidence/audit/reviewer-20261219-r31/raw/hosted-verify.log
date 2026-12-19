@@ -1,0 +1,87 @@
+=== R31 hosted evidence independent verification (r31/hosted) ===
+meta.head = a9eea2a
+[sha] CI CI-run.json bytes=13865 sha=77736798f10a9751 OK
+[sha] CI CI-jobs.json bytes=3178 sha=0da612e4566ba6c9 OK
+[sha] CI CI-job-155871282773.log bytes=13721 sha=b32d28736eef1476 OK
+[sha] CI CI-run-50516245180-selected-logs.zip bytes=10921 sha=1440363bdaf416c7 OK
+[sha] v2-seal v2-seal-run.json bytes=13875 sha=df84ba50d2d65cfa OK
+[sha] v2-seal v2-seal-jobs.json bytes=5581 sha=af38a2ea522792a3 OK
+[sha] v2-seal v2-seal-job-155871282592.log bytes=55917 sha=faef04100da57e58 OK
+[sha] v2-seal v2-seal-run-50516245203-selected-logs.zip bytes=31848 sha=c73c17693e577404 OK
+[run] CI id=50516245180 status=completed conclusion=success event=push head=a9eea2ad993d3050dd46c8fb64e95481140f7414 wf=459984255 repo=3588787395/unifiedsystem
+[run] v2-seal id=50516245203 status=completed conclusion=success event=push head=a9eea2ad993d3050dd46c8fb64e95481140f7414 wf=459984256 repo=3588787395/unifiedsystem
+[job] CI 155871282773 verify conclusion=success steps=8
+      1 Set up job -> success OK
+      2 检出仓库 -> success OK
+      3 配置 Python -> success OK
+      4 全量测试（unittest discover，UTF-8 模式） -> success OK
+      5 产物哈希校验（verify_artifacts --all） -> success OK
+      9 Post 配置 Python -> success OK
+      10 Post 检出仓库 -> success OK
+      11 Complete job -> success OK
+[job] CI success steps = 8/8; meta all_steps_success=True skipped=[]
+[job] v2-seal 155871282592 seal conclusion=success steps=16
+      1 Set up job -> success OK
+      2 检出仓库（完整历史，供 base sha 解析） -> success OK
+      3 配置 Python -> success OK
+      4 安装依赖 -> success OK
+      5 导出可信基线锁（R21：base sha 处的锁，绝不取 HEAD） -> success OK
+      6 结界锁校验（含待审批检查 + 锁差量须被批准） -> success OK
+      7 行数常数校验 -> success OK
+      8 安装 v2 预提交钩子（CI 干净检出与本地一致） -> success OK
+      9 测试（统一协议：pytest 为主；unittest discover 经桥接不得 0 用例） -> success OK
+      10 测试五层分层报告 + 先测后开发门禁（mtime/sha256） -> success OK
+      11 CI R1–R7 门禁（规则脚本，输出 JSON 证据） -> success OK
+      12 阶段3 模板活部署六件事（100/100 运行引擎） -> success OK
+      13 阶段4 独立自举（20 子进程）+ 真实回滚 + 运行期加载校验 -> success OK
+      25 Post 配置 Python -> success OK
+      26 Post 检出仓库（完整历史，供 base sha 解析） -> success OK
+      27 Complete job -> success OK
+[job] v2-seal success steps = 16/16; meta all_steps_success=True skipped=[]
+[zip] CI entries=['0_verify.txt', 'verify/system.txt', 'verify/1_Set up job.txt', 'verify/2_检出仓库.txt', 'verify/3_配置 Python.txt', 'verify/4_全量测试（unittest discover，UTF-8 模式）.txt', 'verify/5_产物哈希校验（verify_artifacts --all）.txt', 'verify/9_Post 配置 Python.txt', 'verify/10_Post 检出仓库.txt', 'verify/11_Complete job.txt']
+[zip] CI 0_verify.txt chars=13513
+[zip] CI verify/system.txt chars=574
+[zip] CI verify/1_Set up job.txt chars=2061
+[zip] CI verify/2_检出仓库.txt chars=5823
+[zip] CI verify/3_配置 Python.txt chars=873
+[zip] CI verify/4_全量测试（unittest discover，UTF-8 模式）.txt chars=1128
+[zip] CI verify/5_产物哈希校验（verify_artifacts --all）.txt chars=1242
+[zip] CI verify/9_Post 配置 Python.txt chars=303
+[zip] CI verify/10_Post 检出仓库.txt chars=1719
+[zip] CI verify/11_Complete job.txt chars=371
+[zip-consistency] CI scattered log chars=13513
+[zip] v2-seal entries=['0_seal.txt', 'seal/system.txt', 'seal/1_Set up job.txt', 'seal/2_检出仓库（完整历史，供 base sha 解析）.txt', 'seal/3_配置 Python.txt', 'seal/4_安装依赖.txt', 'seal/5_导出可信基线锁（R21：base sha 处的锁，绝不取 HEAD）.txt', 'seal/6_结界锁校验（含待审批检查 + 锁差量须被批准）.txt', 'seal/7_行数常数校验.txt', 'seal/8_安装 v2 预提交钩子（CI 干净检出与本地一致）.txt', 'seal/9_测试（统一协议：pytest 为主；unittest discover 经桥接不得 0 用例）.txt', 'seal/10_测试五层分层报告 + 先测后开发门禁（mtime_sha256）.txt', 'seal/11_CI R1–R7 门禁（规则脚本，输出 JSON 证据）.txt', 'seal/12_阶段3 模板活部署六件事（100_100 运行引擎）.txt', 'seal/13_阶段4 独立自举（20 子进程）+ 真实回滚 + 运行期加载校验.txt', 'seal/25_Post 配置 Python.txt', 'seal/26_Post 检出仓库（完整历史，供 base sha 解析）.txt', 'seal/27_Complete job.txt']
+[zip] v2-seal 0_seal.txt chars=55135
+[zip] v2-seal seal/system.txt chars=577
+[zip] v2-seal seal/1_Set up job.txt chars=2059
+[zip] v2-seal seal/2_检出仓库（完整历史，供 base sha 解析）.txt chars=6052
+[zip] v2-seal seal/3_配置 Python.txt chars=873
+[zip] v2-seal seal/4_安装依赖.txt chars=8608
+[zip] v2-seal seal/5_导出可信基线锁（R21：base sha 处的锁，绝不取 HEAD）.txt chars=2589
+[zip] v2-seal seal/6_结界锁校验（含待审批检查 + 锁差量须被批准）.txt chars=937
+[zip] v2-seal seal/7_行数常数校验.txt chars=1375
+[zip] v2-seal seal/8_安装 v2 预提交钩子（CI 干净检出与本地一致）.txt chars=1004
+[zip] v2-seal seal/9_测试（统一协议：pytest 为主；unittest discover 经桥接不得 0 用例）.txt chars=2252
+[zip] v2-seal seal/10_测试五层分层报告 + 先测后开发门禁（mtime_sha256）.txt chars=21000
+[zip] v2-seal seal/11_CI R1–R7 门禁（规则脚本，输出 JSON 证据）.txt chars=1400
+[zip] v2-seal seal/12_阶段3 模板活部署六件事（100_100 运行引擎）.txt chars=2676
+[zip] v2-seal seal/13_阶段4 独立自举（20 子进程）+ 真实回滚 + 运行期加载校验.txt chars=1932
+[zip] v2-seal seal/25_Post 配置 Python.txt chars=303
+[zip] v2-seal seal/26_Post 检出仓库（完整历史，供 base sha 解析）.txt chars=1719
+[zip] v2-seal seal/27_Complete job.txt chars=371
+[zip-consistency] v2-seal scattered log chars=55135
+[log-marker] seal contains '结界校验通过：7 组结界文件与锁文件一致，且无待审批项': True
+[log-marker] seal contains '601 passed': True
+[log-marker] seal contains 'Ran 11 tests': True
+[log-marker] seal contains '"all_done": true': True
+[log-marker] seal contains '"all_ok": true': True
+[log-marker] seal contains '"six_6_delete_keeps_others_run": 100': True
+[log-marker] seal contains '"B3_n": 20': True
+[log-marker] seal contains '"rollback_ok": true': True
+[log-marker] seal contains '"engine_participates": false': True
+[log-marker] seal contains '"R1": true': True
+[log-marker] seal contains '"R7": true': True
+
+=== PROBLEMS ===
+none
+=== VERDICT: PASS ===

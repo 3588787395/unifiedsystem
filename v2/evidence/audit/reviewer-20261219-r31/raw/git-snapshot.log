@@ -1,0 +1,61 @@
+### HEAD
+b65173185db5f1a5b53e2923d5cd7f1a7ef5ae56
+### log
+b651731 添加 R31 托管 CI/v2-seal 原始证据（run 50516245180 / 50516245203）
+a9eea2a R31 收口 H2 CLI-only 逐项穷举与 P2-e G3 八类行为体黄金数值向量
+5b28af7 提交 R30 严格独立审核终稿与审核包（VERDICT-66）
+2c340f8 添加 R30 托管 CI/v2-seal 原始证据（run 50502928030 / 50502927970）
+84da1d9 R30 残余 facet 界面收口与 DECISION-L 封存（45 步真实浏览器 E2E）
+468dddd 提交 R29 审核终稿修订与审核包清单（VERDICT-65）
+### status porcelain
+?? v2/evidence/audit/VERDICT-67-r31-strict-final-audit.md
+?? v2/evidence/audit/reviewer-20261219-r31/
+### diff 5b28af7..a9eea2a --stat
+ v2/evidence/p2-e/numeric-golden/README.md          |   7 +
+ v2/evidence/p2-e/numeric-golden/golden-report.json | 107 ++++++++
+ v2/evidence/r31/h2-cli-exhaustive.json             | 171 ++++++++++++
+ v2/evidence/test-layers/report.json                |  46 +++-
+ v2/evidence/test-layers/report.md                  |   6 +-
+ v2/evidence/test-layers/test-first.json            |  12 +-
+ v2/evidence/ui-e2e-r18/ui-e2e-evidence.json        |  12 +-
+ v2/tests/test-first-manifest.json                  |  36 ++-
+ v2/tests/test_h2_cli_exhaustive.py                 |  21 ++
+ v2/tests/test_p2e_numeric_golden.py                |  15 ++
+ v2/tools/h2_cli_exhaustive.py                      | 153 +++++++++++
+ v2/tools/p2e_numeric_golden.py                     | 287 +++++++++++++++++++++
+ v2/tools/test_layers_report.py                     |   2 +-
+ 13 files changed, 852 insertions(+), 23 deletions(-)
+### diff a9eea2a..b651731 --stat
+ v2/evidence/r31/hosted/CI-job-155871282773.log     | 171 +++++
+ v2/evidence/r31/hosted/CI-jobs.json                |  97 +++
+ .../hosted/CI-run-50516245180-selected-logs.zip    | Bin 0 -> 10921 bytes
+ v2/evidence/r31/hosted/CI-run.json                 | 228 +++++++
+ v2/evidence/r31/hosted/hosted-evidence-meta.json   | 191 ++++++
+ .../r31/hosted/v2-seal-job-155871282592.log        | 704 +++++++++++++++++++++
+ v2/evidence/r31/hosted/v2-seal-jobs.json           | 161 +++++
+ .../v2-seal-run-50516245203-selected-logs.zip      | Bin 0 -> 31848 bytes
+ v2/evidence/r31/hosted/v2-seal-run.json            | 228 +++++++
+ 9 files changed, 1780 insertions(+)
+### frozen layers+terminal 5b28af7..HEAD
+0
+### show --stat a9eea2a
+commit a9eea2ad993d3050dd46c8fb64e95481140f7414
+Author: Agent <agent@local>
+Date:   Sun Dec 20 01:17:11 2026 +0800
+
+    R31 收口 H2 CLI-only 逐项穷举与 P2-e G3 八类行为体黄金数值向量
+
+ v2/evidence/p2-e/numeric-golden/README.md          |   7 +
+ v2/evidence/p2-e/numeric-golden/golden-report.json | 107 ++++++++
+ v2/evidence/r31/h2-cli-exhaustive.json             | 171 ++++++++++++
+ v2/evidence/test-layers/report.json                |  46 +++-
+ v2/evidence/test-layers/report.md                  |   6 +-
+ v2/evidence/test-layers/test-first.json            |  12 +-
+ v2/evidence/ui-e2e-r18/ui-e2e-evidence.json        |  12 +-
+ v2/tests/test-first-manifest.json                  |  36 ++-
+ v2/tests/test_h2_cli_exhaustive.py                 |  21 ++
+ v2/tests/test_p2e_numeric_golden.py                |  15 ++
+ v2/tools/h2_cli_exhaustive.py                      | 153 +++++++++++
+ v2/tools/p2e_numeric_golden.py                     | 287 +++++++++++++++++++++
+ v2/tools/test_layers_report.py                     |   2 +-
+ 13 files changed, 852 insertions(+), 23 deletions(-)

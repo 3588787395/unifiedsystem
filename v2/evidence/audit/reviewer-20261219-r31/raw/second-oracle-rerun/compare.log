@@ -1,0 +1,16 @@
+第二语义 oracle（独立于作者 lead；不读 legacy/生成器/生成物期望）对 T2-8 覆盖的 13 个生成体：语义一致 13/13（其中 7 个零偏差一致、6 个一致但带文档歧义/结构观察），语义偏差 0 个 []；补充场景 2/2 一致（偏差 []）；两次独立进程（PYTHONHASHSEED 1 vs 7）trace 与 sink 文件字节确定性一致。
+  tick_source            一致                 hard=49/49 sem_fail=0 struct=0 ambig=0 det=True
+  delta.gen              一致（含文档歧义/结构观察）     hard=24/49 sem_fail=0 struct=1 ambig=1 det=True
+  factor_calc            一致                 hard=83/83 sem_fail=0 struct=0 ambig=0 det=True
+  src.signal             一致（含文档歧义/结构观察）     hard=93/105 sem_fail=0 struct=1 ambig=1 det=True
+  exec.order             一致（含文档歧义/结构观察）     hard=60/91 sem_fail=0 struct=1 ambig=0 det=True
+  factor.perf            一致（含文档歧义/结构观察）     hard=62/93 sem_fail=0 struct=1 ambig=0 det=True
+  delay_feedback         一致（含文档歧义/结构观察）     hard=73/128 sem_fail=0 struct=4 ambig=0 det=True
+  signal_pool            一致                 hard=159/159 sem_fail=0 struct=0 ambig=0 det=True
+  materializer           一致                 hard=152/152 sem_fail=0 struct=0 ambig=0 det=True
+  materializer.record    一致（含文档歧义/结构观察）     hard=61/92 sem_fail=0 struct=1 ambig=0 det=True
+  dashboard_view         一致                 hard=93/93 sem_fail=0 struct=0 ambig=0 det=True
+  sink.factor            一致                 hard=61/61 sem_fail=0 struct=0 ambig=0 det=True
+  test.runner            一致                 hard=121/121 sem_fail=0 struct=0 ambig=0 det=True
+  [supp] delay_feedback.b   一致（含文档歧义/结构观察）     hard=12/14 sem_fail=0
+  [supp] signal_pool.b      一致                 hard=20/20 sem_fail=0
