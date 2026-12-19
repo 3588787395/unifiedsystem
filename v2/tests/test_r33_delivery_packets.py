@@ -20,7 +20,15 @@ def test_stable_review_packet_is_draft_and_unsigned():
     assert (PKG / "HUMAN-SIGN-OFF-TEMPLATE.md").exists()
     assert "签名：____________________" in (PKG / "HUMAN-SIGN-OFF-TEMPLATE.md").read_text(encoding="utf-8")
     assert (PKG / "KNOWN-RESIDUALS.md").exists() and (PKG / "REPRODUCE.md").exists()
-    assert (PKG / "reproduce.sh").exists()
+    assert (PKG / "reproduce.sh").exists() and (PKG / "reproduce-expected.json").exists()
+    for f in ("RISK-REGISTER.md", "EXTERNAL-INPUT-SOP.md", "RECEIPT-TEMPLATE.md",
+              "RELEASE-AND-ROLLBACK.md", "EVIDENCE-ARCHIVE.md", "ENVIRONMENT.md"):
+        assert (PKG / f).exists(), f
+    tpl = (PKG / "HUMAN-SIGN-OFF-TEMPLATE.md").read_text(encoding="utf-8")
+    for kw in ("身份独立声明", "利益冲突披露", "附条件放行", "签署后封存步骤"):
+        assert kw in tpl, kw
+    risk = (PKG / "RISK-REGISTER.md").read_text(encoding="utf-8")
+    assert "AI/测试版代理审批 ≠ 人类稳定版批准" in risk and "WAITING_EXTERNAL_INPUT" in risk or "waiting-external" in risk
 
 
 def test_stable_review_manifest_hashes_and_unsigned_flag():

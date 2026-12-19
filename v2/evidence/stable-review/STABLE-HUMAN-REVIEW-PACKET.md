@@ -4,7 +4,7 @@
 
 - 基线审核对象：HEAD `4945098`（VERDICT-68，审核对象 `a38d3ed`；R33 只新增交接包/规格草案/工具/测试/证据，非冻结层 0 改动）
 - 当前测试版独立裁决：**不通过 / 不合格**（STAGE-0~3 通过、STAGE-4 不通过；REQ 13/17 通过；约束 99 条、H 25/25、WB 14/14、NC 11/13 关闭）
-- 使用前请按 `REPRODUCE.md` / `reproduce.sh` 自行复跑；签署请使用 `HUMAN-SIGN-OFF-TEMPLATE.md`（空白）。
+- 使用前请按 `REPRODUCE.md` / `reproduce.sh` 自行复跑（预期输出哈希见 `reproduce-expected.json`，环境依赖见 `ENVIRONMENT.md`）；治理前置见 `RISK-REGISTER.md`（单一风险/未关闭项来源）、`EXTERNAL-INPUT-SOP.md`、`RELEASE-AND-ROLLBACK.md`、`EVIDENCE-ARCHIVE.md`；签署请使用 `HUMAN-SIGN-OFF-TEMPLATE.md`（空白）。
 
 ## ① 需求源与最终验收（17 REQ 二元矩阵）
 
@@ -67,7 +67,8 @@
 
 - 提交链：`4945098`（VERDICT-68 审核包）← `a38d3ed`（r32 hosted）← `cd62290`（R32 V10 修复）← `6d72f79`（VERDICT-67）← `b651731`（r31 hosted）← `a9eea2a`（R31）。R33 交接包提交见 git log 与 `MANIFEST.json`。
 - 验收基线：`v2/evidence/r24/base-lock-before-r24.json`；`seal.lock.json` 保持 DECISION-L 后值（sha256 `c0cc178a…ad6542`）；`lock.py verify` 带基线 `LOCK_OK`、PENDING items=0；冻结层自 DECISION-L 后 0 改动。
-- 托管原始件：`v2/evidence/r32/hosted/`（CI run 50519821057 / v2-seal run 50519821060，head `cd62290`，原始件哈希见 `hosted-evidence-meta.json`）。R33 最终提交托管复跑原始件追加至 `v2/evidence/r33/hosted/` 并记入 `MANIFEST.json`。
+- R32 托管原始件：`v2/evidence/r32/hosted/`（CI run 50519821057 / v2-seal run 50519821060，head `cd62290`，原始件哈希见 `hosted-evidence-meta.json`）。
+- **R33 P0-D 托管复跑（已回填）**：head `2b3bf1e`（含 external-ref manifest 修复；首跑 50548932552 因本地 `__pycache__` 误入 manifest 在干净检出失败，已修复并记录）；CI run `50549189626`（job 155974187654，8/8 success）、v2-seal run `50549189615`（job 155974187632，16/16 success；step9 pytest 608 passed、unittest Ran 11）；原始件 9 文件 + meta 落 `v2/evidence/r33/hosted/`，sha/bytes 见 `hosted-evidence-meta.json` 与 `v2/evidence/r33/MANIFEST.json`；无凭据泄露。候选指针见 `CANDIDATE-POINTER.json` / tag `stable-candidate-r33`（范围外任何后续提交使终审失效、需重签）。
 - 审核裁决：`v2/evidence/audit/VERDICT-68-r32-strict-final-audit.md` 与 `reviewer-20261219-r32/`（sha 见其 MANIFEST-r32.json）。
 
 ## ⑥ 稳定版人类终审签署区（空白 · 必须由人类填写）

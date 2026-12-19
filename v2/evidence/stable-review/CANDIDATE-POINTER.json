@@ -1,0 +1,16 @@
+{
+  "schema": "v2.stable-review.candidate-pointer.v1",
+  "candidate_tag": "stable-candidate-r33",
+  "resolve_commit": "git rev-parse stable-candidate-r33^{commit}",
+  "scope": "R33 handoff/packet docs + hosted archive (non-frozen); any later commit invalidates this stable review target and requires re-sign",
+  "seal_lock_sha256": "c0cc178a1c15b62c808304829ed95ebca91e4f02acbdade5c4532961f6ad6542",
+  "manifest_sha256": "4c276882a1ac1b29d5e1e308de4f925fccf5284bdaeef4d96cba1eeff290efdf",
+  "manifest_file": "v2/evidence/stable-review/MANIFEST.json",
+  "hosted_archive": "v2/evidence/r33/hosted/hosted-evidence-meta.json",
+  "invalidated_by": [
+    "any commit not reachable from candidate tag",
+    "external input changing verdicts",
+    "human sign-off superseded"
+  ],
+  "note": "signed blank; AI/test-version approvals are not stable release approval"
+}
