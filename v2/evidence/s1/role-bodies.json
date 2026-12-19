@@ -1,0 +1,26 @@
+{
+  "all_ok": true,
+  "engine": "BackpressureEngine",
+  "roles": [
+    "role.designer",
+    "role.canvas",
+    "role.board",
+    "role.log",
+    "role.compiler",
+    "role.validator",
+    "role.tester"
+  ],
+  "node_types": [
+    "BodyInstance",
+    "BusinessInstance"
+  ],
+  "same_event_batch_seen": {
+    "role.designer": 1,
+    "role.canvas": 1,
+    "role.board": 1,
+    "role.log": 1,
+    "role.compiler": 1,
+    "role.validator": 1,
+    "role.tester": 1
+  }
+}

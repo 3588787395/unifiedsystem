@@ -28,7 +28,7 @@
 - `test_backpressure_s9.py` — 13 用例，sha256 `cac1f6d05649ffb8…`，mtime_ns `1797604360359101000`
 - `test_module_switch.py` — 15 用例，sha256 `59e33963d3359cb1…`，mtime_ns `1797599962706162000`
 
-## L4 白盒（33 文件 / 311 用例）
+## L4 白盒（34 文件 / 312 用例）
 
 - `test_engine.py` — 12 用例，sha256 `859de97fd242fc3f…`，mtime_ns `1797599962677743000`
 - `test_stage2_fullspace.py` — 15 用例，sha256 `7b4cc0cb227f9ca4…`，mtime_ns `1797601359405581000`
@@ -53,7 +53,7 @@
 - `test_stage3_stage4_growth.py` — 5 用例，sha256 `dced4ec7544c645e…`，mtime_ns `1797659924133093000`
 - `test_r9_ui_backend.py` — 3 用例，sha256 `771716df6997dc4d…`，mtime_ns `1797630894793556000`
 - `test_boundary_visual_sync.py` — 5 用例，sha256 `7d71254d0d220061…`，mtime_ns `1797637244626647000`
-- `test_unittest_protocol_bridge.py` — 11 用例，sha256 `c0076bcc2e144679…`，mtime_ns `1797660798974289000`
+- `test_unittest_protocol_bridge.py` — 11 用例，sha256 `346db363eec9100c…`，mtime_ns `1797665100439448000`
 - `test_audit_concurrency_persistence.py` — 4 用例，sha256 `32690896b884eaf5…`，mtime_ns `1797659924123093000`
 - `test_h_wb_backend_depth.py` — 8 用例，sha256 `ba39551fa757b092…`，mtime_ns `1797659924119093000`
 - `test_stage3_live_and_stage4_independent.py` — 8 用例，sha256 `24c433a20cabfdd4…`，mtime_ns `1797659924167093000`
@@ -63,6 +63,7 @@
 - `test_progress_board_r19.py` — 1 用例，sha256 `aba1f4ff58a9432f…`，mtime_ns `1797659924190092000`
 - `test_r20_governance_gates.py` — 3 用例，sha256 `48dada959a98c90c…`，mtime_ns `1797659924213092000`
 - `test_r21_remaining_static.py` — 6 用例，sha256 `36217a18c0fa284c…`，mtime_ns `1797660499011177000`
+- `test_r22_role_bodies.py` — 1 用例，sha256 `21769cf77f004caf…`，mtime_ns `1797665083791810000`
 
 ## L5 时间旅行（3 文件 / 54 用例）
 

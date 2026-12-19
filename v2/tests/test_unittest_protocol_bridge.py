@@ -28,7 +28,7 @@ class V2PytestProtocolBridge(unittest.TestCase):
     def test_r21_static_suite_is_classified_under_l4(self):
         cp = subprocess.run([sys.executable, "-X", "utf8", "v2/tools/test_layers_report.py", "--json"], cwd=str(ROOT), capture_output=True, text=True, timeout=60)
         self.assertEqual(cp.returncode, 0, cp.stdout + cp.stderr)
-        self.assertIn('"L4": 33', cp.stdout)
+        self.assertIn('"L4": 34', cp.stdout)
         self.assertIn('"unclassified": []', cp.stdout)
 
     def test_test_first_gate_manifest_ok(self):
