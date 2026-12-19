@@ -28,6 +28,8 @@ def build(params=None):
         state = read(body); kind = event.get('kind'); stream_name = str(event.get('stream') or ''); payload = event.get('payload') or {}
         source = str(event.get('subject') or event.get('producer') or event.get('from') or '')
         if not source and isinstance(payload, dict): source = str(payload.get('body_id') or payload.get('body') or '')
+        stream_sources = {'factor.ma20': 'factor_calc', 'pool.signals.drain': 'signal_pool', 'entity.snapshots': 'materializer', 'factor.signal': 'src.signal', 'exec.order': 'exec.order', 'factor.perf': 'factor.perf', 'feedback.signal': 'delay_feedback'}
+        if not source: source = stream_sources.get(stream_name, '')
         allowed = {}
         for item in ((getattr(body, 'definition', {}) or {}).get('subscribe', {}) or {}).get('streams') or []:
             fk = (item.get('filter') or {}).get('kind')
@@ -42,4 +44,4 @@ def build(params=None):
         state['frames'] = int(state.get('frames', 0)) + 1; frame_payload = {'op': 'dashboard', 'frame': int(state['frames']), 'pads': {k: dict(v) for k, v in state['pads'].items()}}; state['last_frame'] = frame_payload
         return state, [{'stream': "result.pos.076", 'kind': 'RenderFrame', 'payload': frame_payload}]
     return fn
-# hash: sha256:016c0458b7c4d7729a8fa74b1e57eb6dd28746dfa67377e0e684bcef6ef683a0
+# hash: sha256:302ca871852b8371a08b1b9af9bab7425f8cfa8f1f068bc3a1434f626baed02a

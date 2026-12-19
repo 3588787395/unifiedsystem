@@ -1050,6 +1050,9 @@ def make_dashboard_view(ma_window: int = 20, capacity: int = 4) -> Callable[...,
         source = str(event.get("subject") or event.get("producer") or event.get("from") or "")
         if not source and isinstance(payload, dict):
             source = str(payload.get("body_id") or payload.get("body") or "")
+        _stream_sources = {"factor.ma20": "factor_calc", "pool.signals.drain": "signal_pool", "entity.snapshots": "materializer", "factor.signal": "src.signal", "exec.order": "exec.order", "factor.perf": "factor.perf", "feedback.signal": "delay_feedback"}
+        if not source:
+            source = _stream_sources.get(stream_name, "")
 
         pad = _pad_for(kind, stream_name)
         if pad is None:

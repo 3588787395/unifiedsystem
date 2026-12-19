@@ -1,5 +1,5 @@
 {
-  "generated_at": 1797680607.1269257,
+  "generated_at": 1797683366.609291,
   "rule": "test mtime_ns <= impl mtime_ns 且双方 sha256 留档；违反由 check 拒绝并定位",
   "entries": [
     {
@@ -185,10 +185,10 @@
     {
       "test": "v2/tests/test_constraint_static_r18.py",
       "impl": "v2/meta/meta_body.py",
-      "test_sha256": "f7bb3021209d76e7e7d4e55550103db9a38b16460254c2aebbe4738762c1b0a3",
+      "test_sha256": "6faccb87bc10915b7cf76cfb21758fede32ca0b4ad8845a79c0d00b5cb556e5b",
       "impl_sha256": "c3affc9dc7133d44b3cb09730284917f485ff4f056da786c45f7de18c1aeb79c",
-      "test_mtime_ns": 1797659924199092000,
-      "impl_mtime_ns": 1797672098920442000,
+      "test_mtime_ns": 1797683357793706000,
+      "impl_mtime_ns": 1797683366463451327,
       "order_ok_at_record": true
     },
     {
@@ -203,19 +203,19 @@
     {
       "test": "v2/tests/test_constraint_static_r18.py",
       "impl": "v2/resources/codegen_templates.py",
-      "test_sha256": "f7bb3021209d76e7e7d4e55550103db9a38b16460254c2aebbe4738762c1b0a3",
-      "impl_sha256": "6598cd4a03862bd17d389f3b975aba4491fd8d528cdc71ba42d122a27820be85",
-      "test_mtime_ns": 1797659924199092000,
-      "impl_mtime_ns": 1797672098929442000,
+      "test_sha256": "6faccb87bc10915b7cf76cfb21758fede32ca0b4ad8845a79c0d00b5cb556e5b",
+      "impl_sha256": "462dcdf76abfb17f4dbc7a3bebb231d31a06e8486afdb99aff81616cb36f4d54",
+      "test_mtime_ns": 1797683357793706000,
+      "impl_mtime_ns": 1797683366468451324,
       "order_ok_at_record": true
     },
     {
       "test": "v2/tests/test_constraint_static_r18.py",
       "impl": "v2/ui/boundary.py",
-      "test_sha256": "f7bb3021209d76e7e7d4e55550103db9a38b16460254c2aebbe4738762c1b0a3",
+      "test_sha256": "6faccb87bc10915b7cf76cfb21758fede32ca0b4ad8845a79c0d00b5cb556e5b",
       "impl_sha256": "9bdc0e64d2d616a0a24cb00dea6d363364d5a365395922b46199f7ec7aeb0a2b",
-      "test_mtime_ns": 1797659924199092000,
-      "impl_mtime_ns": 1797672098934442000,
+      "test_mtime_ns": 1797683357793706000,
+      "impl_mtime_ns": 1797683366472451322,
       "order_ok_at_record": true
     },
     {

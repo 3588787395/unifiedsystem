@@ -66,6 +66,8 @@ def test_m3_meta_codegen_has_no_concrete_behavior_template_names():
     assert "from v2.resources.codegen_templates import render_code as _template_render" in meta_src
     tpl = (ROOT / "v2/resources/codegen_templates.py").read_text(encoding="utf-8")
     assert "def render_code(" in tpl and all(n in tpl for n in ("rolling_indicator", "tick_source", "signal_pool"))
+    # R25 P2-e 第二语义 oracle 偏差：dashboard_view 每格 source 必须回填产出者 id
+    assert "stream_sources" in tpl and "'factor.ma20': 'factor_calc'" in tpl
 
 
 def test_g2_boundary_layers_outer_to_inner_order_structure():

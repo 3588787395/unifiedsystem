@@ -1,0 +1,18 @@
+{
+  "round": "R25 严格增量复审",
+  "reviewed_at": "2026-12-19",
+  "verdict": "VERDICT-61",
+  "head": "67414f92f04ab5fac86551c82afc93b8b15131fd",
+  "production_head": "67414f92f04ab5fac86551c82afc93b8b15131fd",
+  "final_acceptance": "不通过",
+  "verified_requirements": "13/17",
+  "green_bodies": "15 常驻+生成业务体；stage3 活部署 live_effect 100/100、six_6=100/100、all_done=true；浏览器 E2E 新体 probe.ui_r18 进引擎、outputs_count=26、engine_errors=[]",
+  "open_items": [
+    "P2-e：外部第三方独立参照/黄金向量仍缺；oracle 为内部字节快照自证，不证语义正确。",
+    "NC-01/02：H1–H25 人工界面与 WB1–14 自由工作台完整度未实现；REQ-01/11/13/15 保留缺口。",
+    "稳定版人类终审未完成；托管 run head 为 7dd77b2，67414f9 未在托管重跑。"
+  ],
+  "p2c_verdict": "已关闭（R25 本地原始托管件核验通过：CI 50483580649 8/8、seal 50483580629 16/16，head 7dd77b2；局限：仅本地下载件核验，未联网回拉服务端）。",
+  "p2e_verdict": "未关闭（保留）：已补 stdlib-only 黄金向量比对器+变异分辨力自检+独立规范 oracle；外部独立实现/黄金向量仍未取得。",
+  "r24_reference": "VERDICT-60 / R24 台账仅作只读引用，本轮独立核验不沿用其 P2-c 结论。"
+}

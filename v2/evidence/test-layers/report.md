@@ -59,7 +59,7 @@
 - `test_stage3_live_and_stage4_independent.py` — 8 用例，sha256 `446a2827356dd540…`，mtime_ns `1797671857205049000`
 - `test_determinism_strong_assertions.py` — 3 用例，sha256 `ae48a5951f04ad5e…`，mtime_ns `1797641370914397000`
 - `test_r16_strict_gaps.py` — 6 用例，sha256 `982ea0acda84237f…`，mtime_ns `1797672332595022000`
-- `test_constraint_static_r18.py` — 8 用例，sha256 `f7bb3021209d76e7…`，mtime_ns `1797659924199092000`
+- `test_constraint_static_r18.py` — 8 用例，sha256 `6faccb87bc10915b…`，mtime_ns `1797683357793706000`
 - `test_progress_board_r19.py` — 1 用例，sha256 `25508b1576dc47e0…`，mtime_ns `1797671857231749000`
 - `test_r20_governance_gates.py` — 3 用例，sha256 `4e8a25f9ebd246c9…`，mtime_ns `1797671946036226000`
 - `test_r21_remaining_static.py` — 6 用例，sha256 `e97566d8f95dc019…`，mtime_ns `1797671857286329000`
