@@ -1,0 +1,39 @@
+{
+  "engine": {
+    "engine/__init__.py": "5b5d3b8a54d8384870b230ebd667b55f8596ff9c6b094c67bae1408f3033d770",
+    "engine/bus.py": "ae21f1bc5c194ccad45a464d5442d08f3ff39ea75b5c7e9fec02d09bbcf36e9d",
+    "engine/engine.py": "024d6ce55ad9f7980c487a142fb14bf1c99b3fd2512fff68de8e4a6082654f21",
+    "engine/envelope.py": "7515ef077aea75d03d289047a77b78ef111ad1d72c52904ef230cd372dc7d951",
+    "engine/snapshot.py": "ebc5c1b4d9258c2d6c07b73727b263a7419b0ccc13badf851f045b990828b9d0",
+    "engine/timer.py": "8fdc706aec1a0ec552d14a7ac04868006743f766e9a07465c93fabef9e4c686d"
+  },
+  "core": {
+    "core/hash.py": "0efd7d1c9dc8163f3a3ac79d908001b32e5ab230f94349640820f84eada9b291",
+    "core/invariants.py": "49651ee0703c516801bd15594bd657c3b172789dbc044a25b5796d08feac8607",
+    "core/protocol.py": "02c3231e3b15f571d4c5cd9b0b42a54a465807874a390e192d5fc3b319ee441b"
+  },
+  "meta": {
+    "meta/__init__.py": "cfef1bb331e1983a753c1dc48de893741962d353f69281f4a7776b051a904e05",
+    "meta/assemble.py": "5a04f3ce5c72790e756b83c7ff662516b5d6c8613c7fe12c048f30c5ac7ea039",
+    "meta/canvas.py": "9b7eca2007dced0aa7468bb676d4e3b4ed107063e9a5ce23a7080a23716d04a9",
+    "meta/config_loader.py": "c112115d5af12125b975c7b3b5e1c24f8b5d3f246f935bbeaddc9da896a626c9",
+    "meta/meta_body.py": "e65da6e83c133cf660515e3534038fc8637ade2bc717a44b0bb8eda4ec428e78",
+    "meta/resolver.py": "5e2053214467c5d7dfeaaab9b2c7e4827be2eb4ce0ca83641c627be44bb7ae99",
+    "meta/runtime.py": "d42b80431147c03565d4ea2b934619f94eb9ab8bc51be018cf7cc6cdddc2545a"
+  },
+  "formation": {
+    "seal/formation.py": "19ecfc8b0f25b4a72a854131a8e697ace71238997d83a6a8a9b6963557e238a5"
+  },
+  "body_form": {
+    "seal/body_form.py": "6bd85763a2a0407eed14b30c2615f133fac65716da85aeee9c3659db197753bc"
+  },
+  "test_stub": {
+    "tests/stub.py": "894f6288ce71cb82089d4ef94368608ece88c4cc4e3dbe1196c27928427e0b7b"
+  },
+  "terminal": {
+    "terminal/__init__.py": "c60f9900d7238a06990cf77ec96cafa04bf6be1d0af04d765212d8a90279de37",
+    "terminal/server.py": "5fb7d8a738e805fe503d0fabe6c74275abbb51abfbd47d6eec59d6e248141c10",
+    "terminal/static/index.html": "7fa3344e6b39808d7d31960ba9a63a71c35c2248fb611e1fe5d671c55780303a",
+    "terminal/static/terminal.js": "53942abffe610360e973ba1b68404c1d90504e3434103c095bd6164756e4a335"
+  }
+}
