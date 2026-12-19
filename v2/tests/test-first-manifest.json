@@ -156,15 +156,6 @@
       "order_ok_at_record": true
     },
     {
-      "test": "v2/tests/test_r16_strict_gaps.py",
-      "impl": "v2/tools/v10_latency_probe.py",
-      "test_sha256": "982ea0acda84237fd6060ef4c0a1590729be3d89794b0cdaa3edb3aa3036d63c",
-      "impl_sha256": "37165f926a33aa1cf57d325d7833470c38b8294dad42e4f61788461ff2348fc4",
-      "test_mtime_ns": 1797672332595022000,
-      "impl_mtime_ns": 1797672332714761000,
-      "order_ok_at_record": true
-    },
-    {
       "test": "v2/tests/test_ui_e2e_browser.py",
       "impl": "v2/tools/ui_e2e_browser.py",
       "test_sha256": "05e0b89c504469b76c29149a68558c5db783643b12b8cc3351d5f3c3871c4c3b",
@@ -261,6 +252,15 @@
       "impl_sha256": "7a44d158eeca9c869d8a91859bd85e479b89f7d2c9301ab4f1e0f9ddaebdd7ca",
       "test_mtime_ns": 1797700159011838000,
       "impl_mtime_ns": 1797700169319082000,
+      "order_ok_at_record": true
+    },
+    {
+      "test": "v2/tests/test_r16_strict_gaps.py",
+      "impl": "v2/tools/v10_latency_probe.py",
+      "test_sha256": "6f00a26889bf164c3cb2067d15532818efa935cfee2c12db0801d09a4183676a",
+      "impl_sha256": "979aabef4c69d42a1220b1f941d0b60e27d4d70d3dcd5b53581e5d0ca33ac113",
+      "test_mtime_ns": 1797702475587470000,
+      "impl_mtime_ns": 1797702475612784000,
       "order_ok_at_record": true
     }
   ],
