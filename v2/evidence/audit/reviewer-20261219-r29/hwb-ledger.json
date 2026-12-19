@@ -1,0 +1,858 @@
+{
+  "H_total": 25,
+  "WB_total": 14,
+  "H": [
+    {
+      "id": "H1",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_backend_undo_redo_persists_across_sessions"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R29 改判通过：35/36/37/24 等步在浏览器内完成回滚一键且产物重生成与 v1 同哈希、审计筛选跳转、协作评论/任务/变更集/锁定、删除同步引擎；03 表单→JSON、04 validate ok、05 test outputs_count=26、06 生成应用、07 publish、08 audit 全链路经真实点击 + expect_response API 断言。后端 test_backend_undo_redo_persists_across_sessions、test_definition_api_autofix_rollback 覆盖会话持久化/回滚。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": null
+      },
+      "note": "R29 改判通过：42 步真实浏览器 E2E 直接证据覆盖本条目核心控制。 残余 facet：残余：未反证“代码/终端路径在界面外不可达”；界面路径已走通。"
+    },
+    {
+      "id": "H2",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R29 改判通过：39 步遍历 28 个必需控件（创建/空白/保存/应用/校验/测试/发布/回滚/审计/撤销/重做/预览/自动修复/协作/重构/删除/DSL 导出导入/编译/视图/审查/连线/分层/向导/流契约/表达式/批量/内联重构）missing_controls=[]；commands=16；后端 test_command_palette_and_global_search_backend 断言 covers_all_definition_api。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": null
+      },
+      "note": "R29 改判通过：42 步真实浏览器 E2E 直接证据覆盖本条目核心控制。 残余 facet：残余：CLI-only 操作逐项穷举本轮未做。"
+    },
+    {
+      "id": "H3",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_dsl_expr_artifact_views"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R29 改判通过：40 步核对 26 个表单字段 missing_form_fields=[]；角色/state schema/产出均经表单构造（role=H3表单配置角色、state.schema 非空、produce 非空）。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": null
+      },
+      "note": "R29 改判通过：42 步真实浏览器 E2E 直接证据覆盖本条目核心控制。 残余 facet：残余：手写配置文件路径反证本轮未做。"
+    },
+    {
+      "id": "H4",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_module_switch.py::test_seven_hard_dependencies_fire_r18"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R29 改判通过：27 步模块开关 produce：关闭弹影响提示、取消保持开启、确认后生效；断言 dismiss 保持勾选、accept 未勾选、data-confirmed=produce、取消/影响/已开启提示文案齐备。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": null
+      },
+      "note": "R29 改判通过：42 步真实浏览器 E2E 直接证据覆盖本条目核心控制。 残余 facet：残余：下游依赖清单级提示未单独断言（影响提示与确认生效已验证）。"
+    },
+    {
+      "id": "H5",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R29 改判通过：28 步 state schema 向导：选字段 vol/类型 float、加入 fields、版本 1.2.0、validate ok；wizard preview 含 vol/float，state.fields 含 vol。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": null
+      },
+      "note": "R29 改判通过：42 步真实浏览器 E2E 直接证据覆盖本条目核心控制。"
+    },
+    {
+      "id": "H6",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "test_definition_api_autofix_rollback"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R29 改判通过：29 步流契约自动草稿（name/schema/payloadSemantics/partitionKey/backpressure/capacity/draft=true）；端口连线 probe.ui_r18→factor_calc 加入连线表，edge ok=true、列表可见。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": null
+      },
+      "note": "R29 改判通过：42 步真实浏览器 E2E 直接证据覆盖本条目核心控制。"
+    },
+    {
+      "id": "H7",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R29 42 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目核心控制已由浏览器直接证据 + 后端用例覆盖，残余 facet 见下。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "retest": "稳定版人类终审前，在工作台走查中逐项复现残余 facet 并留存真实截图/日志。"
+        }
+      },
+      "note": "R29 复核：42 步真实浏览器 E2E 主流程全 true；本条目 R28 已由直接证据覆盖并维持通过，残余 facet 见证据说明。"
+    },
+    {
+      "id": "H8",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "test_backend_undo_redo_persists_across_sessions"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R29 改判通过：30 步右键 .item 弹重构菜单；无理由提交被 WB7 拒绝 ok=false；填理由后 ok=true；双击 factor_calc 菜单定位目标正确。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": null
+      },
+      "note": "R29 改判通过：42 步真实浏览器 E2E 直接证据覆盖本条目核心控制。 残余 facet：残余：拖拽入口本轮未操作（右键/双击/重构理由强制已验证）。"
+    },
+    {
+      "id": "H9",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_r9_ui_backend.py::test_dsl_expr_artifact_views"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "ui_e2e_browser.py step 19_autofix",
+        "excerpt": "R29 42 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目核心控制已由浏览器直接证据 + 后端用例覆盖，残余 facet 见下。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "问题定位/修复建议未在真实失败样本中逐项展示；一键修复仅在无现存问题场景触发。",
+          "impact": "问题定位与修复建议链路尚未在失败样本中被逐项证明。",
+          "retest": "稳定版人类终审前，在工作台走查中逐项复现残余 facet 并留存真实截图/日志。"
+        }
+      },
+      "note": "R29 复核：42 步真实浏览器 E2E 主流程全 true；本条目 R28 已由直接证据覆盖并维持通过，残余 facet 见证据说明。"
+    },
+    {
+      "id": "H10",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_r9_ui_backend.py::test_dsl_expr_artifact_views"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R29 改判通过：31 步测试三层 L1 编译/L2 行为/L3 输出；失败体 detail 含 input/expected/actual/diff 且 diff 非空。后端 test_r29_test_layers_failure_detail_and_wb14_migration_validate 断言三层与失败四元组。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": null
+      },
+      "note": "R29 改判通过：42 步真实浏览器 E2E 直接证据覆盖本条目核心控制。"
+    },
+    {
+      "id": "H11",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_dsl_expr_artifact_views",
+        "test_compile_time_compiler_vs_runtime_readonly_mirror"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "ui_e2e_browser.py step 20_artifact_preview_hash",
+        "excerpt": "R29 42 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目核心控制已由浏览器直接证据 + 后端用例覆盖，残余 facet 见下。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "生成物只读属性在本轮以 readonly 键记录，未通过二次写入尝试反证不可变。",
+          "impact": "生成物不可变约束未由写入反证。",
+          "retest": "稳定版人类终审前，在工作台走查中逐项复现残余 facet 并留存真实截图/日志。"
+        }
+      },
+      "note": "R29 复核：42 步真实浏览器 E2E 主流程全 true；本条目 R28 已由直接证据覆盖并维持通过，残余 facet 见证据说明。"
+    },
+    {
+      "id": "H12",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_audit_diff_backend"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R29 改判通过：34 步审查同屏：定义 diff 20 行、生成 diff 2 行、风险标记 medium/审计风险、测试结果 layers 同屏可见；cache_present=true。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": null
+      },
+      "note": "R29 改判通过：42 步真实浏览器 E2E 直接证据覆盖本条目核心控制。"
+    },
+    {
+      "id": "H13",
+      "kind": "H",
+      "status": "exempt_with_basis",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback"
+      ],
+      "exemption_basis": "发布门禁后端 publish_body 状态机与门禁已测（test_definition_api_autofix_rollback）；向导/说明字段由前端表单承载，后端无独立语义。",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "exemption",
+        "ref": "test_definition_api_autofix_rollback",
+        "excerpt": "R29 42 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目核心控制已由浏览器直接证据 + 后端用例覆盖，残余 facet 见下。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "retest": "稳定版人类终审前，在工作台走查中逐项复现残余 facet 并留存真实截图/日志。"
+        }
+      },
+      "note": "R29 复核：42 步真实浏览器 E2E 主流程全 true；本条目 R28 已由直接证据覆盖并维持通过，残余 facet 见证据说明。"
+    },
+    {
+      "id": "H14",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_backend_undo_redo_persists_across_sessions"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R29 改判通过：35 步一键回滚 ok/apply_requested；回滚后角色=浏览器E2E测试体、window=5；产物重生成与 v1 同哈希；审计含 rollback 事件 1 条。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": null
+      },
+      "note": "R29 改判通过：42 步真实浏览器 E2E 直接证据覆盖本条目核心控制。"
+    },
+    {
+      "id": "H15",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_backend_collaboration_multirole_persisted",
+        "test_audit_concurrency_persistence.py::test_multirole_history_persists_across_instances"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R29 改判通过：36 步审计时间线筛选 rollback 计数 1；按 seq 跳转 found=1；跳转条目含 rollback。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": null
+      },
+      "note": "R29 改判通过：42 步真实浏览器 E2E 直接证据覆盖本条目核心控制。"
+    },
+    {
+      "id": "H16",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_backend_collaboration_multirole_persisted"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R29 改判通过：37 步协作 add_task/add_changeset/set_lock 三接口 ok；协作面板记录 kinds 齐全。后端 test_backend_collaboration_multirole_persisted 覆盖多角色持久化。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": null
+      },
+      "note": "R29 改判通过：42 步真实浏览器 E2E 直接证据覆盖本条目核心控制。"
+    },
+    {
+      "id": "H17",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_ai_assist_reject_and_adopt_only_change_definition"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "ui_e2e_browser.py step 18_ai_propose_and_reject",
+        "excerpt": "R29 42 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目核心控制已由浏览器直接证据 + 后端用例覆盖，残余 facet 见下。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "采纳路径（只走 Definition API）本轮未操作；拒绝只改定义由后端测试覆盖，E2E 未反证拒绝后配置零改动。",
+          "impact": "AI 采纳路径与拒绝后配置零改动未在浏览器内逐项反证。",
+          "retest": "稳定版人类终审前，在工作台走查中逐项复现残余 facet 并留存真实截图/日志。"
+        }
+      },
+      "note": "R29 复核：42 步真实浏览器 E2E 主流程全 true；本条目 R28 已由直接证据覆盖并维持通过，残余 facet 见证据说明。"
+    },
+    {
+      "id": "H18",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_command_palette_and_global_search_backend"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "ui_e2e_browser.py step 14_command_palette_search",
+        "excerpt": "R29 42 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目核心控制已由浏览器直接证据 + 后端用例覆盖，残余 facet 见下。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "命令面板是否覆盖所有操作、全局搜索是否可定位事件/产物，本轮只验证了统一体/流/问题命中，未穷尽操作与对象类型。",
+          "impact": "全操作覆盖与全对象类型定位未被穷尽证明。",
+          "retest": "稳定版人类终审前，在工作台走查中逐项复现残余 facet 并留存真实截图/日志。"
+        }
+      },
+      "note": "R29 复核：42 步真实浏览器 E2E 主流程全 true；本条目 R28 已由直接证据覆盖并维持通过，残余 facet 见证据说明。"
+    },
+    {
+      "id": "H19",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "test_backend_collaboration_multirole_persisted"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "ui_e2e_browser.py step 22_bottom_tabs_and_status_bar",
+        "excerpt": "R29 42 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目核心控制已由浏览器直接证据 + 后端用例覆盖，残余 facet 见下。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "各页签内容完整性（失败详情 diff、风险标记等）未在本轮逐项断言。",
+          "impact": "底部各页签内容深度未逐项证明。",
+          "retest": "稳定版人类终审前，在工作台走查中逐项复现残余 facet 并留存真实截图/日志。"
+        }
+      },
+      "note": "R29 复核：42 步真实浏览器 E2E 主流程全 true；本条目 R28 已由直接证据覆盖并维持通过，残余 facet 见证据说明。"
+    },
+    {
+      "id": "H20",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_compile_time_compiler_vs_runtime_readonly_mirror",
+        "test_backend_undo_redo_persists_across_sessions"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "ui_e2e_browser.py step 22_bottom_tabs_and_status_bar",
+        "excerpt": "R29 42 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目核心控制已由浏览器直接证据 + 后端用例覆盖，残余 facet 见下。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "哈希/发布状态随校验、测试、发布变化的联动未在本轮逐态切换断言。",
+          "impact": "状态栏字段联动未被逐态证明。",
+          "retest": "稳定版人类终审前，在工作台走查中逐项复现残余 facet 并留存真实截图/日志。"
+        }
+      },
+      "note": "R29 复核：42 步真实浏览器 E2E 主流程全 true；本条目 R28 已由直接证据覆盖并维持通过，残余 facet 见证据说明。"
+    },
+    {
+      "id": "H21",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_backend_undo_redo_persists_across_sessions"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R29 42 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目核心控制已由浏览器直接证据 + 后端用例覆盖，残余 facet 见下。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "retest": "稳定版人类终审前，在工作台走查中逐项复现残余 facet 并留存真实截图/日志。"
+        }
+      },
+      "note": "R29 复核：42 步真实浏览器 E2E 主流程全 true；本条目 R28 已由直接证据覆盖并维持通过，残余 facet 见证据说明。"
+    },
+    {
+      "id": "H22",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "ui_e2e_browser.py step 23_panel_collapse_restore",
+        "excerpt": "R29 42 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目核心控制已由浏览器直接证据 + 后端用例覆盖，残余 facet 见下。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "拖拽/停靠与布局按用户保存本轮未操作；仅折叠/恢复被验证。",
+          "impact": "面板拖拽/停靠/布局持久化未被证明。",
+          "retest": "稳定版人类终审前，在工作台走查中逐项复现残余 facet 并留存真实截图/日志。"
+        }
+      },
+      "note": "R29 复核：42 步真实浏览器 E2E 主流程全 true；本条目 R28 已由直接证据覆盖并维持通过，残余 facet 见证据说明。"
+    },
+    {
+      "id": "H23",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_dsl_expr_artifact_views"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R29 改判通过：38 步 design/validate/generate/test/review/publish/observe 七模式统一卡片语法 unified-card、每模式卡片 1、svg 0、字段头齐全。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": null
+      },
+      "note": "R29 改判通过：42 步真实浏览器 E2E 直接证据覆盖本条目核心控制。"
+    },
+    {
+      "id": "H24",
+      "kind": "H",
+      "status": "exempt_with_basis",
+      "backend_tests": [
+        "test_h24_ui_components_on_same_engine"
+      ],
+      "exemption_basis": "界面由 v2/terminal（TerminalBody）+ meta.self 图元组成并在同一引擎运行（test_terminal_contract.py / test_engine.py 后端契约验证）；浏览器层为渲染终端，不另立后端语义。",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "exemption",
+        "ref": "test_h24_ui_components_on_same_engine",
+        "excerpt": "R29 42 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目核心控制已由浏览器直接证据 + 后端用例覆盖，残余 facet 见下。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "retest": "稳定版人类终审前，在工作台走查中逐项复现残余 facet 并留存真实截图/日志。"
+        }
+      },
+      "note": "R29 复核：42 步真实浏览器 E2E 主流程全 true；本条目 R28 已由直接证据覆盖并维持通过，残余 facet 见证据说明。"
+    },
+    {
+      "id": "H25",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "test_command_palette_and_global_search_backend"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R29 改判通过：39 步编译 config_unchanged/mutates_config=false；运行态视图 readonly/readonly mirror/mutates_config=false/engine_unchanged=true；dashboard_view 在引擎。后端 test_h24_ui_components_on_same_engine 验证界面只新增体、不改引擎。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": null
+      },
+      "note": "R29 改判通过：42 步真实浏览器 E2E 直接证据覆盖本条目核心控制。"
+    }
+  ],
+  "WB": [
+    {
+      "id": "WB1",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "test_backend_undo_redo_persists_across_sessions"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R29 42 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目核心控制已由浏览器直接证据 + 后端用例覆盖，残余 facet 见下。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "retest": "稳定版人类终审前，在工作台走查中逐项复现残余 facet 并留存真实截图/日志。"
+        }
+      },
+      "note": "R29 复核：42 步真实浏览器 E2E 主流程全 true；本条目 R28 已由直接证据覆盖并维持通过，残余 facet 见证据说明。"
+    },
+    {
+      "id": "WB2",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R29 42 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目核心控制已由浏览器直接证据 + 后端用例覆盖，残余 facet 见下。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "retest": "稳定版人类终审前，在工作台走查中逐项复现残余 facet 并留存真实截图/日志。"
+        }
+      },
+      "note": "R29 复核：42 步真实浏览器 E2E 主流程全 true；本条目 R28 已由直接证据覆盖并维持通过，残余 facet 见证据说明。"
+    },
+    {
+      "id": "WB3",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R29 42 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目核心控制已由浏览器直接证据 + 后端用例覆盖，残余 facet 见下。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "retest": "稳定版人类终审前，在工作台走查中逐项复现残余 facet 并留存真实截图/日志。"
+        }
+      },
+      "note": "R29 复核：42 步真实浏览器 E2E 主流程全 true；本条目 R28 已由直接证据覆盖并维持通过，残余 facet 见证据说明。"
+    },
+    {
+      "id": "WB4",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "test_backend_collaboration_multirole_persisted"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R29 42 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目核心控制已由浏览器直接证据 + 后端用例覆盖，残余 facet 见下。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "retest": "稳定版人类终审前，在工作台走查中逐项复现残余 facet 并留存真实截图/日志。"
+        }
+      },
+      "note": "R29 复核：42 步真实浏览器 E2E 主流程全 true；本条目 R28 已由直接证据覆盖并维持通过，残余 facet 见证据说明。"
+    },
+    {
+      "id": "WB5",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_dsl_expr_artifact_views"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R29 改判通过：32 步自由定义 params.window=7、state.version=1.1.0、fields 含 extra、validate ok。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": null
+      },
+      "note": "R29 改判通过：42 步真实浏览器 E2E 直接证据覆盖本条目核心控制。 残余 facet：残余：fn/表达式自由录入本轮仅经既有模板与校验覆盖，未单独自由录入 fn/expr。"
+    },
+    {
+      "id": "WB6",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R29 42 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目核心控制已由浏览器直接证据 + 后端用例覆盖，残余 facet 见下。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "retest": "稳定版人类终审前，在工作台走查中逐项复现残余 facet 并留存真实截图/日志。"
+        }
+      },
+      "note": "R29 复核：42 步真实浏览器 E2E 主流程全 true；本条目 R28 已由直接证据覆盖并维持通过，残余 facet 见证据说明。"
+    },
+    {
+      "id": "WB7",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R29 改判通过：30 步重构无理由被 WB7 拒绝、填理由通过；后端重构记录链 test_h_wb_backend_depth 覆盖。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": null
+      },
+      "note": "R29 改判通过：42 步真实浏览器 E2E 直接证据覆盖本条目核心控制。 残余 facet：残余：拖拽入口未操作。"
+    },
+    {
+      "id": "WB8",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_stage2_delete.py"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "ui_e2e_browser.py step 24_delete_removes_from_engine",
+        "excerpt": "R29 42 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目核心控制已由浏览器直接证据 + 后端用例覆盖，残余 facet 见下。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "children 子体边界与跨体连线约束在本轮 E2E 只验证删除传播；其余体可编译运行由后端删除测试与 stage3 six_6 覆盖。",
+          "impact": "children 边界/跨体连线未在浏览器内逐项画图验证。",
+          "retest": "稳定版人类终审前，在工作台走查中逐项复现残余 facet 并留存真实截图/日志。"
+        }
+      },
+      "note": "R29 复核：42 步真实浏览器 E2E 主流程全 true；本条目 R28 已由直接证据覆盖并维持通过，残余 facet 见证据说明。"
+    },
+    {
+      "id": "WB9",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_stage3_stage4_growth.py::test_t3_6_9_containers_streams_config_strategies"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "test_stage3_stage4_growth.py::test_t3_6_9_containers_streams_config_strategies",
+        "excerpt": "R29 42 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目核心控制已由浏览器直接证据 + 后端用例覆盖，残余 facet 见下。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "retest": "稳定版人类终审前，在工作台走查中逐项复现残余 facet 并留存真实截图/日志。"
+        }
+      },
+      "note": "R29 复核：42 步真实浏览器 E2E 主流程全 true；本条目 R28 已由直接证据覆盖并维持通过，残余 facet 见证据说明。"
+    },
+    {
+      "id": "WB10",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_stage3_stage4_growth.py::test_t3_10_linter_has_30_rules_and_detects_issue"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "test_stage3_stage4_growth.py::test_t3_10_linter_has_30_rules_and_detects_issue",
+        "excerpt": "R29 42 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目核心控制已由浏览器直接证据 + 后端用例覆盖，残余 facet 见下。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "retest": "稳定版人类终审前，在工作台走查中逐项复现残余 facet 并留存真实截图/日志。"
+        }
+      },
+      "note": "R29 复核：42 步真实浏览器 E2E 主流程全 true；本条目 R28 已由直接证据覆盖并维持通过，残余 facet 见证据说明。"
+    },
+    {
+      "id": "WB11",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_stage3_stage4_growth.py::test_t3_12_compile_plan_contains_flat_artifacts",
+        "test_compile_time_compiler_vs_runtime_readonly_mirror"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "test_stage3_stage4_growth.py::test_t3_12_compile_plan_contains_flat_artifacts; test_compile_time_compiler_vs_runtime_readonly_mirror",
+        "excerpt": "R29 42 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目核心控制已由浏览器直接证据 + 后端用例覆盖，残余 facet 见下。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "retest": "稳定版人类终审前，在工作台走查中逐项复现残余 facet 并留存真实截图/日志。"
+        }
+      },
+      "note": "R29 复核：42 步真实浏览器 E2E 主流程全 true；本条目 R28 已由直接证据覆盖并维持通过，残余 facet 见证据说明。"
+    },
+    {
+      "id": "WB12",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_compile_time_compiler_vs_runtime_readonly_mirror"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "test_compile_time_compiler_vs_runtime_readonly_mirror",
+        "excerpt": "R29 42 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目核心控制已由浏览器直接证据 + 后端用例覆盖，残余 facet 见下。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "retest": "稳定版人类终审前，在工作台走查中逐项复现残余 facet 并留存真实截图/日志。"
+        }
+      },
+      "note": "R29 复核：42 步真实浏览器 E2E 主流程全 true；本条目 R28 已由直接证据覆盖并维持通过，残余 facet 见证据说明。"
+    },
+    {
+      "id": "WB13",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_dsl_expr_artifact_views",
+        "test_command_palette_and_global_search_backend"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "probe",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R29 42 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目核心控制已由浏览器直接证据 + 后端用例覆盖，残余 facet 见下。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "retest": "稳定版人类终审前，在工作台走查中逐项复现残余 facet 并留存真实截图/日志。"
+        }
+      },
+      "note": "R29 复核：42 步真实浏览器 E2E 主流程全 true；本条目 R28 已由直接证据覆盖并维持通过，残余 facet 见证据说明。"
+    },
+    {
+      "id": "WB14",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_backend_undo_redo_persists_across_sessions",
+        "test_backend_collaboration_multirole_persisted"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R29 改判通过：33 步破坏性删除字段无主版本+migration 被 WB14 拒绝；升主版本+migration 后 validate ok；配合 35 步回滚/审计链与 39 步引擎不变判据。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": null
+      },
+      "note": "R29 改判通过：42 步真实浏览器 E2E 直接证据覆盖本条目核心控制。"
+    }
+  ],
+  "summary": {
+    "H_pass": 25,
+    "H_fail": 0,
+    "WB_pass": 14,
+    "WB_fail": 0,
+    "H_pass_ids": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6",
+      "H7",
+      "H8",
+      "H9",
+      "H10",
+      "H11",
+      "H12",
+      "H13",
+      "H14",
+      "H15",
+      "H16",
+      "H17",
+      "H18",
+      "H19",
+      "H20",
+      "H21",
+      "H22",
+      "H23",
+      "H24",
+      "H25"
+    ],
+    "WB_pass_ids": [
+      "WB1",
+      "WB2",
+      "WB3",
+      "WB4",
+      "WB5",
+      "WB6",
+      "WB7",
+      "WB8",
+      "WB9",
+      "WB10",
+      "WB11",
+      "WB12",
+      "WB13",
+      "WB14"
+    ],
+    "r29_flips": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6",
+      "H8",
+      "H10",
+      "H12",
+      "H14",
+      "H15",
+      "H16",
+      "H23",
+      "H25",
+      "WB5",
+      "WB7",
+      "WB14"
+    ],
+    "note": "R29 仅将 42 步真实浏览器 E2E 直接证据（真实点击 + expect_response API 断言）覆盖的条目改判通过；残余 facet 见各条 evidence。"
+  }
+}

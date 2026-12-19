@@ -1,0 +1,227 @@
+### HEAD
+098666407e85f7bca1f6e0d2525aace0c52f846b
+
+### log -8
+0986664 R29: add hosted raw evidence for successful b4166ca runs 50498588874/50498588914
+b4166ca R29: complete H/WB browser evidence (42 steps), zero-event dashboard pad sources, DECISION-K UI seal
+4794415 R27: add hosted raw evidence for successful a3eaddf runs 50495008796/50495008798
+a3eaddf R27: fix browser layer-delete race (await refresh) for CI determinism
+9ba33c5 R27: preserve trusted baseline lock for LOCK_OK reproduction
+ccf47c1 R27: expand browser audit to 28 steps (blank body, timer/children forms, undo/redo state, layer delete, self-loop rejection, next_trigger); record VERDICT-63
+f876eda R26: capture hosted raw evidence for 010d037 and 24-step browser audit
+010d037 R26: extend real-browser audit to 24 steps/six screenshots incl. rollback controls and delete propagation; sync P2-e docs/evidence and VERDICT-62
+
+### status --porcelain
+?? v2/evidence/audit/reviewer-20261219-r29/
+
+### show --stat b4166ca
+commit b4166cac94e7d1c560ca74394b7bfe4e8be4c240
+Author: Agent <agent@local>
+Date:   Sat Dec 19 22:24:20 2026 +0800
+
+    R29: complete H/WB browser evidence (42 steps), zero-event dashboard pad sources, DECISION-K UI seal
+
+ v2/artifacts/dashboard_view.generated.py           |     5 +-
+ .../audit/T2-8-handwritten-vs-generated.json       |     4 +-
+ .../audit/VERDICT-64-r28-strict-final-audit.md     |   675 +
+ .../audit/reviewer-20261219-r28/MANIFEST-r28.json  |   673 +
+ .../audit/reviewer-20261219-r28/audit-pack.html    |    61 +
+ .../reviewer-20261219-r28/constraints-ledger.json  |  1381 +
+ .../audit/reviewer-20261219-r28/hwb-ledger.json    |   885 +
+ .../audit/reviewer-20261219-r28/nc-ledger.json     |   135 +
+ .../audit/reviewer-20261219-r28/progress.json      |    18 +
+ .../reviewer-20261219-r28/raw/bootstrap-probe.log  |     3 +
+ .../reviewer-20261219-r28/raw/build_html_r28.py    |   200 +
+ .../raw/build_manifest_r28.py                      |   134 +
+ .../reviewer-20261219-r28/raw/build_md_r28.py      |   211 +
+ .../audit/reviewer-20261219-r28/raw/build_r28.py   |   100 +
+ .../reviewer-20261219-r28/raw/build_verdict_r28.py |   128 +
+ .../audit/reviewer-20261219-r28/raw/ci-r1-r7.log   |    14 +
+ .../audit/reviewer-20261219-r28/raw/cli-verify.log |     3 +
+ .../raw/committed-e2e-backup/01-canvas.png         |   Bin 0 -> 200460 bytes
+ .../raw/committed-e2e-backup/02-validated.png      |   Bin 0 -> 205264 bytes
+ .../raw/committed-e2e-backup/03-applied.png        |   Bin 0 -> 206358 bytes
+ .../committed-e2e-backup/04-canvas-after-apply.png |   Bin 0 -> 203757 bytes
+ .../committed-e2e-backup/05-extended-controls.png  |   Bin 0 -> 239746 bytes
+ .../06-canvas-after-delete.png                     |   Bin 0 -> 220501 bytes
+ .../raw/committed-e2e-backup/ui-e2e-evidence.json  |   354 +
+ .../raw/embed-head/01-canvas.png                   |   Bin 0 -> 200460 bytes
+ .../raw/embed-head/02-validated.png                |   Bin 0 -> 205485 bytes
+ .../raw/embed-head/03-applied.png                  |   Bin 0 -> 207062 bytes
+ .../raw/embed-head/04-canvas-after-apply.png       |   Bin 0 -> 204132 bytes
+ .../raw/embed-head/05-extended-controls.png        |   Bin 0 -> 241088 bytes
+ .../raw/embed-head/06-canvas-after-delete.png      |   Bin 0 -> 220858 bytes
+ .../reviewer-20261219-r28/raw/git-snapshot.log     |    90 +
+ .../audit/reviewer-20261219-r28/raw/governance.log |     6 +
+ .../reviewer-20261219-r28/raw/hosted-verify.log    |    88 +
+ .../reviewer-20261219-r28/raw/html-img-refs.json   |    56 +
+ .../raw/independent-oracle.log                     |     3 +
+ .../audit/reviewer-20261219-r28/raw/layers.log     |     3 +
+ .../audit/reviewer-20261219-r28/raw/loc.log        |     8 +
+ .../reviewer-20261219-r28/raw/lock-baseline.log    |     3 +
+ .../reviewer-20261219-r28/raw/lock-no-baseline.log |     4 +
+ .../reviewer-20261219-r28/raw/pytest-full.log      |    12 +
+ .../raw/second-oracle-rerun/actual_run1.json       | 25733 +++++++++++++++++++
+ .../raw/second-oracle-rerun/actual_run2.json       | 25733 +++++++++++++++++++
+ .../raw/second-oracle-rerun/run1.log               |     1 +
+ .../raw/second-oracle-rerun/run2.log               |     1 +
+ .../raw/second-oracle-rerun/sink1/sink_run1.jsonl  |    30 +
+ .../raw/second-oracle-rerun/sink2/sink_run2.jsonl  |    30 +
+ .../raw/stage3-live-deploy.log                     |    33 +
+ .../raw/stage4-independent.log                     |    18 +
+ .../reviewer-20261219-r28/raw/t28-compare.log      |     4 +
+ .../reviewer-20261219-r28/raw/test-first-gate.log  |   252 +
+ .../reviewer-20261219-r28/raw/test-ui-e2e.log      |     4 +
+ .../reviewer-20261219-r28/raw/ui-e2e-browser.log   |     3 +
+ .../raw/unittest-discover.log                      |     6 +
+ .../audit/reviewer-20261219-r28/raw/v10-probe.log  |     3 +
+ .../reviewer-20261219-r28/raw/verify_hosted_r28.py |   114 +
+ .../reviewer-20261219-r28/requirements-ledger.json |   371 +
+ .../audit/reviewer-20261219-r28/stage-ledger.json  |    86 +
+ .../audit/reviewer-20261219-r28/verdict.json       |   139 +
+ v2/evidence/p2-e/golden-vectors.json               |     4 +-
+ v2/evidence/p2-e/independent-oracle.json           |     2 +-
+ v2/evidence/p2-e/second-oracle/R29-FIX.md          |     7 +
+ v2/evidence/p2-e/second-oracle/README.md           |     2 +-
+ v2/evidence/p2-e/second-oracle/actual_env_c.json   |  1084 +-
+ v2/evidence/p2-e/second-oracle/actual_run1.json    |  1084 +-
+ v2/evidence/p2-e/second-oracle/actual_run2.json    |  1084 +-
+ .../p2-e/second-oracle/cross_env_determinism.json  |     7 +-
+ v2/evidence/p2-e/second-oracle/report.json         |    24 +-
+ .../live-deploy/generated-tests/tpl.pos.02_test.py |     5 +-
+ v2/evidence/test-layers/report.json                |    74 +-
+ v2/evidence/test-layers/report.md                  |    10 +-
+ v2/evidence/test-layers/test-first.json            |    16 +-
+ v2/evidence/ui-e2e-r18/01-canvas.png               |   Bin 200460 -> 203499 bytes
+ v2/evidence/ui-e2e-r18/02-validated.png            |   Bin 205485 -> 206869 bytes
+ v2/evidence/ui-e2e-r18/03-applied.png              |   Bin 207062 -> 214280 bytes
+ v2/evidence/ui-e2e-r18/04-canvas-after-apply.png   |   Bin 204132 -> 200302 bytes
+ v2/evidence/ui-e2e-r18/05-extended-controls.png    |   Bin 241088 -> 268240 bytes
+ v2/evidence/ui-e2e-r18/06-canvas-after-delete.png  |   Bin 220858 -> 221393 bytes
+ v2/evidence/ui-e2e-r18/ui-e2e-evidence.json        |   321 +-
+ .../decisions/DECISION-K-r29-ui-completeness.json  |    43 +
+ v2/locks/seal.lock.json                            |     4 +-
+ v2/resources/codegen_templates.py                  |     2 +-
+ v2/resources/operators.py                          |     4 +-
+ v2/terminal/static/index.html                      |    13 +-
+ v2/terminal/static/workbench.js                    |    96 +-
+ v2/tests/test-first-manifest.json                  |    44 +-
+ v2/tests/test_constraint_static_r18.py             |     8 +
+ v2/tests/test_dashboard_view.py                    |     4 +
+ v2/tests/test_h_wb_backend_depth.py                |    22 +
+ v2/tests/test_ui_e2e_browser.py                    |     8 +-
+ v2/tools/ui_e2e_browser.py                         |   166 +
+ v2/workbench.py                                    |    46 +-
+ 91 files changed, 60257 insertions(+), 1745 deletions(-)
+
+### diff b4166ca..0986664 --stat
+ v2/evidence/r29/hosted/CI-job-155816624221.log     | 171 +++++
+ v2/evidence/r29/hosted/CI-jobs.json                |  97 +++
+ .../hosted/CI-run-50498588874-selected-logs.zip    | Bin 0 -> 10905 bytes
+ v2/evidence/r29/hosted/CI-run.json                 | 228 +++++++
+ v2/evidence/r29/hosted/hosted-evidence-meta.json   | 191 ++++++
+ .../r29/hosted/v2-seal-job-155816625094.log        | 686 +++++++++++++++++++++
+ v2/evidence/r29/hosted/v2-seal-jobs.json           | 161 +++++
+ .../v2-seal-run-50498588914-selected-logs.zip      | Bin 0 -> 31154 bytes
+ v2/evidence/r29/hosted/v2-seal-run.json            | 228 +++++++
+ 9 files changed, 1762 insertions(+)
+
+### diff 4794415..b4166ca --stat
+ v2/artifacts/dashboard_view.generated.py           |     5 +-
+ .../audit/T2-8-handwritten-vs-generated.json       |     4 +-
+ .../audit/VERDICT-64-r28-strict-final-audit.md     |   675 +
+ .../audit/reviewer-20261219-r28/MANIFEST-r28.json  |   673 +
+ .../audit/reviewer-20261219-r28/audit-pack.html    |    61 +
+ .../reviewer-20261219-r28/constraints-ledger.json  |  1381 +
+ .../audit/reviewer-20261219-r28/hwb-ledger.json    |   885 +
+ .../audit/reviewer-20261219-r28/nc-ledger.json     |   135 +
+ .../audit/reviewer-20261219-r28/progress.json      |    18 +
+ .../reviewer-20261219-r28/raw/bootstrap-probe.log  |     3 +
+ .../reviewer-20261219-r28/raw/build_html_r28.py    |   200 +
+ .../raw/build_manifest_r28.py                      |   134 +
+ .../reviewer-20261219-r28/raw/build_md_r28.py      |   211 +
+ .../audit/reviewer-20261219-r28/raw/build_r28.py   |   100 +
+ .../reviewer-20261219-r28/raw/build_verdict_r28.py |   128 +
+ .../audit/reviewer-20261219-r28/raw/ci-r1-r7.log   |    14 +
+ .../audit/reviewer-20261219-r28/raw/cli-verify.log |     3 +
+ .../raw/committed-e2e-backup/01-canvas.png         |   Bin 0 -> 200460 bytes
+ .../raw/committed-e2e-backup/02-validated.png      |   Bin 0 -> 205264 bytes
+ .../raw/committed-e2e-backup/03-applied.png        |   Bin 0 -> 206358 bytes
+ .../committed-e2e-backup/04-canvas-after-apply.png |   Bin 0 -> 203757 bytes
+ .../committed-e2e-backup/05-extended-controls.png  |   Bin 0 -> 239746 bytes
+ .../06-canvas-after-delete.png                     |   Bin 0 -> 220501 bytes
+ .../raw/committed-e2e-backup/ui-e2e-evidence.json  |   354 +
+ .../raw/embed-head/01-canvas.png                   |   Bin 0 -> 200460 bytes
+ .../raw/embed-head/02-validated.png                |   Bin 0 -> 205485 bytes
+ .../raw/embed-head/03-applied.png                  |   Bin 0 -> 207062 bytes
+ .../raw/embed-head/04-canvas-after-apply.png       |   Bin 0 -> 204132 bytes
+ .../raw/embed-head/05-extended-controls.png        |   Bin 0 -> 241088 bytes
+ .../raw/embed-head/06-canvas-after-delete.png      |   Bin 0 -> 220858 bytes
+ .../reviewer-20261219-r28/raw/git-snapshot.log     |    90 +
+ .../audit/reviewer-20261219-r28/raw/governance.log |     6 +
+ .../reviewer-20261219-r28/raw/hosted-verify.log    |    88 +
+ .../reviewer-20261219-r28/raw/html-img-refs.json   |    56 +
+ .../raw/independent-oracle.log                     |     3 +
+ .../audit/reviewer-20261219-r28/raw/layers.log     |     3 +
+ .../audit/reviewer-20261219-r28/raw/loc.log        |     8 +
+ .../reviewer-20261219-r28/raw/lock-baseline.log    |     3 +
+ .../reviewer-20261219-r28/raw/lock-no-baseline.log |     4 +
+ .../reviewer-20261219-r28/raw/pytest-full.log      |    12 +
+ .../raw/second-oracle-rerun/actual_run1.json       | 25733 +++++++++++++++++++
+ .../raw/second-oracle-rerun/actual_run2.json       | 25733 +++++++++++++++++++
+ .../raw/second-oracle-rerun/run1.log               |     1 +
+ .../raw/second-oracle-rerun/run2.log               |     1 +
+ .../raw/second-oracle-rerun/sink1/sink_run1.jsonl  |    30 +
+ .../raw/second-oracle-rerun/sink2/sink_run2.jsonl  |    30 +
+ .../raw/stage3-live-deploy.log                     |    33 +
+ .../raw/stage4-independent.log                     |    18 +
+ .../reviewer-20261219-r28/raw/t28-compare.log      |     4 +
+ .../reviewer-20261219-r28/raw/test-first-gate.log  |   252 +
+ .../reviewer-20261219-r28/raw/test-ui-e2e.log      |     4 +
+ .../reviewer-20261219-r28/raw/ui-e2e-browser.log   |     3 +
+ .../raw/unittest-discover.log                      |     6 +
+ .../audit/reviewer-20261219-r28/raw/v10-probe.log  |     3 +
+ .../reviewer-20261219-r28/raw/verify_hosted_r28.py |   114 +
+ .../reviewer-20261219-r28/requirements-ledger.json |   371 +
+ .../audit/reviewer-20261219-r28/stage-ledger.json  |    86 +
+ .../audit/reviewer-20261219-r28/verdict.json       |   139 +
+ v2/evidence/p2-e/golden-vectors.json               |     4 +-
+ v2/evidence/p2-e/independent-oracle.json           |     2 +-
+ v2/evidence/p2-e/second-oracle/R29-FIX.md          |     7 +
+ v2/evidence/p2-e/second-oracle/README.md           |     2 +-
+ v2/evidence/p2-e/second-oracle/actual_env_c.json   |  1084 +-
+ v2/evidence/p2-e/second-oracle/actual_run1.json    |  1084 +-
+ v2/evidence/p2-e/second-oracle/actual_run2.json    |  1084 +-
+ .../p2-e/second-oracle/cross_env_determinism.json  |     7 +-
+ v2/evidence/p2-e/second-oracle/report.json         |    24 +-
+ .../live-deploy/generated-tests/tpl.pos.02_test.py |     5 +-
+ v2/evidence/test-layers/report.json                |    74 +-
+ v2/evidence/test-layers/report.md                  |    10 +-
+ v2/evidence/test-layers/test-first.json            |    16 +-
+ v2/evidence/ui-e2e-r18/01-canvas.png               |   Bin 200460 -> 203499 bytes
+ v2/evidence/ui-e2e-r18/02-validated.png            |   Bin 205485 -> 206869 bytes
+ v2/evidence/ui-e2e-r18/03-applied.png              |   Bin 207062 -> 214280 bytes
+ v2/evidence/ui-e2e-r18/04-canvas-after-apply.png   |   Bin 204132 -> 200302 bytes
+ v2/evidence/ui-e2e-r18/05-extended-controls.png    |   Bin 241088 -> 268240 bytes
+ v2/evidence/ui-e2e-r18/06-canvas-after-delete.png  |   Bin 220858 -> 221393 bytes
+ v2/evidence/ui-e2e-r18/ui-e2e-evidence.json        |   321 +-
+ .../decisions/DECISION-K-r29-ui-completeness.json  |    43 +
+ v2/locks/seal.lock.json                            |     4 +-
+ v2/resources/codegen_templates.py                  |     2 +-
+ v2/resources/operators.py                          |     4 +-
+ v2/terminal/static/index.html                      |    13 +-
+ v2/terminal/static/workbench.js                    |    96 +-
+ v2/tests/test-first-manifest.json                  |    44 +-
+ v2/tests/test_constraint_static_r18.py             |     8 +
+ v2/tests/test_dashboard_view.py                    |     4 +
+ v2/tests/test_h_wb_backend_depth.py                |    22 +
+ v2/tests/test_ui_e2e_browser.py                    |     8 +-
+ v2/tools/ui_e2e_browser.py                         |   166 +
+ v2/workbench.py                                    |    46 +-
+ 91 files changed, 60257 insertions(+), 1745 deletions(-)
+
+### diff 9c1531c..HEAD -- v2/engine/ (lines)
+0
+
+### diff b4166ca..HEAD -- v2/engine/ v2/meta/ v2/resources/ (lines)
+0

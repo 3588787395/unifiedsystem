@@ -1,0 +1,18 @@
+{
+  "round": "R29 严格增量终审",
+  "reviewed_at": "2026-12-19",
+  "verdict": "VERDICT-65",
+  "head": "098666407e85f7bca1f6e0d2525aace0c52f846b",
+  "production_head": "a3eaddfd384b266110bede948bb7bfa805982c18",
+  "final_acceptance": "不通过",
+  "verified_requirements": "13/17",
+  "green_bodies": "15 常驻+生成业务体；stage3 活部署 six_6=100/100、all_done=true；stage4 B3 n=20 all_ok；R29 42 步真实浏览器 E2E 6 张 1440×900 截图",
+  "open_items": [
+    "P2-e：第二 oracle 为同项目内部参照，外部第三方实现/外部黄金向量仍缺；8 类非可推导行为体缺黄金数值向量；作者兼审批人；G1/G2/G3 未闭。",
+    "NC-01/02：R29 42 步 E2E + 后端深度测试已覆盖 H1–25/WB1–14 改判通过，但完整度收口须经稳定版人类终审与残余 facet（fn/expr 自由录入、拖拽入口等）复核；REQ-01/11/13/15 保留缺口。",
+    "稳定版人类终审未完成；托管 run head 为 b4166ca，HEAD 0986664 未在托管重跑。"
+  ],
+  "p2c_verdict": "已关闭（R29 复核 r29 本地原始托管件：CI 50498588874 8/8、seal 50498588914 16/16，head b4166ca；局限：仅本地下载件核验，未联网回拉服务端，0986664 未重跑）。",
+  "p2e_verdict": "未关闭（保留）：第二 oracle 文档/config 推导、子进程隔离、13/13 复现、干净环境两遍跨环境确定性哈希一致；G4 空格 source、G6 跨环境确定性已关闭；G1 外部性/G2 身份冲突/G3 数值覆盖仍在，未达规范外部第三方或外部黄金向量门槛。",
+  "r28_reference": "VERDICT-64 / R28 台账仅作只读引用，本轮独立核验不沿用其结论。"
+}
