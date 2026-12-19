@@ -18,7 +18,7 @@
 
 - 将本记录并入 `v2/evidence/stable-review/KNOWN-RESIDUALS.md` 与 `RISK-REGISTER.md`：明确 P1-E 属 STAGE-2/NC-12 非阻断残差，本轮维持；触发重排期需先提交不含代码的设计说明，比较 (a) 展开三体顶层化（15→17，含契约迁移与等价性工具）与 (b) 顶层仍 15 体、delay/drain 作为独立生成子体 artifact 经 children 注册表由引擎消费，评估后再授权 DECISION-M。
 - 下次打包时同步刷新 `v2/evidence/stable-review/MANIFEST.json`、`CANDIDATE-POINTER.json` 与候选 tag 对应证据；旧 tag `stable-candidate-r33` 只读保留。
-- 关于 `4f529d5` 的 main CI `50553543627` / v2-seal `50553543625`：仅作为会话期口头状态记录，未落 hosted 原始件，**不进入规范证据叙事**；规范证据仍以 `v2/evidence/r33/hosted/`（候选 `9543048`，CI `50550717740` / v2-seal `50550717722`）与 `v2/evidence/r33/MANIFEST.json` 为准。（尝试补档本机遇 GitHub API 401，已放弃并把半成品删除，不在工作树留下未验证证据。）
+- 关于 `4f529d5` 的 main CI `50553543627` / v2-seal `50553543625`：已单独归档至 `v2/evidence/r33/hosted-main-4f529d5/`（run/jobs/单 job 日志/运行日志 zip 与 `hosted-evidence-meta.json` 含逐文件 bytes/sha256；head `4f529d5`，CI 8/8 success、v2-seal 16/16 success），不并入 `stable-candidate-r33` 的 `v2/evidence/r33/hosted/` 或 `v2/evidence/r33/MANIFEST.json`；规范候选证据仍以 `v2/evidence/r33/hosted/`（候选 `9543048`，CI `50550717740` / v2-seal `50550717722`）与 `v2/evidence/r33/MANIFEST.json` 为准。
 - 外部参照向量仍为 `WAITING_EXTERNAL_INPUT`；稳定版人类终审与 G1/G2 等开放项维持原状，不代签、不伪造。
 
 ## 待命态触发条件（仅以下条件触发增量工作/审核）
