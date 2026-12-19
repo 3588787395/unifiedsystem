@@ -45,8 +45,10 @@
 | 文件 | 大小(B) | sha256(前16) |
 |---|---|---|
 | raw/bootstrap-probe.log | 8350 | `480501cdcb68369a` |
+| raw/build_html_r29.py | 13630 | `a9627a9a9a90b351` |
+| raw/build_manifest_r29.py | 6892 | `a0b4aa8471555c99` |
 | raw/build_r29.py | 12950 | `921415d2fdda44e7` |
-| raw/build_verdict_r29.py | 17368 | `d10f33345c0c1b74` |
+| raw/build_verdict_r29.py | 17578 | `ab2c28e48c9cf25c` |
 | raw/ci-r1-r7.log | 168 | `b5e5948df1e0b1bb` |
 | raw/cli-verify.log | 53 | `dcc0e8638bd17e88` |
 | raw/committed-e2e-backup/01-canvas.png | 203499 | `e2b185b20edb568e` |
@@ -59,6 +61,7 @@
 | raw/git-snapshot.log | 14205 | `c966007760745b6a` |
 | raw/governance.log | 290 | `70cf74400e680c33` |
 | raw/hosted-verify.log | 5246 | `18e292a95fa5a727` |
+| raw/html-img-refs.json | 1533 | `d642a709b59ba2ee` |
 | raw/independent-oracle.log | 93 | `7ed145319453f9e4` |
 | raw/layers.log | 109 | `143ffbfa69dd80d5` |
 | raw/loc.log | 486 | `8ffbda43760a55c0` |
@@ -657,6 +660,7 @@
 - P2-e：G1 外部性（同项目 mentor-agent 内部参照）、G2 身份冲突（作者兼审批人）、G3 数值覆盖（8 类非可推导行为体缺黄金向量）仍在；G4 空格 source 已由显式测试 + 第二 oracle 关闭；G5 README 口径已关闭；G6 跨环境确定性已在干净环境两遍复现关闭，残余为本机同实现、未跨实现/第三方比对（记入 G1）。
 - G6/P0-6 边界：审批为代理 ID 依 mentor-led-iteration.md §5 代行，不等于稳定版人类放行；审批人与编排者独立性未被机器规则强制；稳定版最终决策仍须人类（≥2 人、互异、非作者）书面审批并封存。
 - 未执行/局限：未在托管环境重跑 CI/v2-seal；未取得外部独立参照；未联网回拉服务端；signal_pool 子体 delay/drain 在父体生成代码内联、未单独注册进引擎（残差，非本轮阻断项）。
+- 冻结层核对：git diff a3eaddf..HEAD -- v2/engine/ v2/core/ v2/meta/ v2/seal/ = 0 行；resources 仅 codegen 模板与 legacy operator 为 G4 占位格 source 修复；b4166ca..0986664 仅 9 个 r29 hosted 证据。
 - 工作树核对：除本 reviewer 目录外无未提交改动；本轮探针重生成的证据 JSON/截图/pyc 已还原为提交件，未污染工作树。
 - 旧裁决 VERDICT-55–64 保留只读，本轮未改写；本轮未代签、未 seal、未伪造审批/签名/运行数据。
 
@@ -664,7 +668,7 @@
 
 | 文件 | 大小(B) | sha256 |
 |---|---|---|
-| reviewer-20261219-r29/verdict.json | 15054 | `668f45edcac364113333833887c1f25d6539ffdda26f1105097ae08f19448d16` |
+| reviewer-20261219-r29/verdict.json | 15264 | `98a5c6089e0109e910ef27863ec981471bb524f8cb0e521eaa597db68a9c1370` |
 | reviewer-20261219-r29/progress.json | 1677 | `0d104e50c3bdd7484d4cf176cc3a079bc47c31014a5f8641ba73a435966602a6` |
 | reviewer-20261219-r29/stage-ledger.json | 3258 | `e7ee474af8c8cff93b58b201a880c750cd51427287494ed2627b426510ff7bbd` |
 | reviewer-20261219-r29/requirements-ledger.json | 17642 | `a41ab968dc5a774a72f425c809d2fb8eab178fc352449961e58b330c2f7e955f` |

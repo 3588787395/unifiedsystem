@@ -191,6 +191,7 @@ w("- P2-c 证据局限：仅核验本地原始下载件（run JSON/jobs/日志/z
 w("- P2-e：G1 外部性（同项目 mentor-agent 内部参照）、G2 身份冲突（作者兼审批人）、G3 数值覆盖（8 类非可推导行为体缺黄金向量）仍在；G4 空格 source 已由显式测试 + 第二 oracle 关闭；G5 README 口径已关闭；G6 跨环境确定性已在干净环境两遍复现关闭，残余为本机同实现、未跨实现/第三方比对（记入 G1）。")
 w("- G6/P0-6 边界：审批为代理 ID 依 mentor-led-iteration.md §5 代行，不等于稳定版人类放行；审批人与编排者独立性未被机器规则强制；稳定版最终决策仍须人类（≥2 人、互异、非作者）书面审批并封存。")
 w("- 未执行/局限：未在托管环境重跑 CI/v2-seal；未取得外部独立参照；未联网回拉服务端；signal_pool 子体 delay/drain 在父体生成代码内联、未单独注册进引擎（残差，非本轮阻断项）。")
+w("- 冻结层核对：git diff a3eaddf..HEAD -- v2/engine/ v2/core/ v2/meta/ v2/seal/ = 0 行；resources 仅 codegen 模板与 legacy operator 为 G4 占位格 source 修复；b4166ca..0986664 仅 9 个 r29 hosted 证据。")
 w("- 工作树核对：除本 reviewer 目录外无未提交改动；本轮探针重生成的证据 JSON/截图/pyc 已还原为提交件，未污染工作树。")
 w("- 旧裁决 VERDICT-55–64 保留只读，本轮未改写；本轮未代签、未 seal、未伪造审批/签名/运行数据。")
 w("")

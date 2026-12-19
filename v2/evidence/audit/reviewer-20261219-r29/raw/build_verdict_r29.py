@@ -25,7 +25,7 @@ verdict = {
   "head_parent": "b4166cac94e7d1c560ca74394b7bfe4e8be4c240",
   "head_grandparent": "4794415679275e80ba2e9e058a155aa3c34e4c42",
   "production_head": "a3eaddfd384b266110bede948bb7bfa805982c18",
-  "boundary_note": "HEAD 链 0986664←b4166ca←4794415←a3eaddf。b4166ca 涉及 workbench.py、terminal/static(index.html/workbench.js)、resources(codegen_templates.py/operators.py legacy)、tests、tools/ui_e2e_browser.py、artifacts/evidence；git diff 9c1531c..HEAD -- v2/engine/ = 0 行；git diff b4166ca..HEAD -- v2/engine/ v2/meta/ v2/resources/ = 0 行；4794415..b4166ca 含 R28 审核包与 R29 实现/证据；b4166ca..0986664 仅 9 个 r29 hosted 原始证据。无生产冻结层（engine/meta/骨架/协议）意外改动。旧 VERDICT-55–64 只读保留，未改写；不代签、不 seal、不改生产实现/锁/审批/历史裁决。",
+  "boundary_note": "HEAD 链 0986664←b4166ca←4794415←a3eaddf。b4166ca 涉及 workbench.py、terminal/static(index.html/workbench.js)、resources(codegen_templates.py/operators.py legacy，G4 修复)、tests、tools/ui_e2e_browser.py、artifacts/evidence；git diff a3eaddf..HEAD -- v2/engine/ v2/core/ v2/meta/ v2/seal/ = 0 行（冻结运行时层零改动）；resources 仅 codegen 模板与 legacy operator 为 G4 占位格 source 修复；git diff 9c1531c..HEAD -- v2/engine/ = 0 行；git diff b4166ca..HEAD -- v2/engine/ v2/meta/ v2/resources/ = 0 行；4794415..b4166ca 含 R28 审核包与 R29 实现/证据；b4166ca..0986664 仅 9 个 r29 hosted 原始证据。无生产冻结层（engine/core/meta/seal/骨架/协议）意外改动。旧 VERDICT-55–64 只读保留，未改写；不代签、不 seal、不改生产实现/锁/审批/历史裁决。",
   "method": "严格二元（通过/不通过）；不继承 R28 结论；关键命令、第二 oracle 管线、42 步真实浏览器 E2E 与托管原始证据独立复跑/解压/核对；证据不足/未执行/未独立复核即判不通过并写精确缺口+影响+复验条件；禁‘有条件通过/证据级达成’。",
   "final_verdict": "不通过",
   "final_verdict_label": "不通过 / 不合格",
