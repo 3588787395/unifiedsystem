@@ -1,5 +1,5 @@
 {
-  "generated_at": 1797687893.0353882,
+  "generated_at": 1797688065.0587397,
   "rule": "test mtime_ns <= impl mtime_ns 且双方 sha256 留档；违反由 check 拒绝并定位",
   "entries": [
     {
@@ -177,9 +177,9 @@
       "test": "v2/tests/test_ui_e2e_browser.py",
       "impl": "v2/tools/ui_e2e_browser.py",
       "test_sha256": "1fd018cb990fbcba27051097a5448c2bd07dd0cd106748c5583cd7d2050d6921",
-      "impl_sha256": "fa100c2f34bd129889143c1ae11ea67f3e77c4e34de558a361848a6eb9fe76aa",
+      "impl_sha256": "452a5c2c88a6fb06539a0550341338299cbd5c963905ba4875fe281c13fd3b55",
       "test_mtime_ns": 1797659924181092000,
-      "impl_mtime_ns": 1797687866714361000,
+      "impl_mtime_ns": 1797688064886902000,
       "order_ok_at_record": true
     },
     {

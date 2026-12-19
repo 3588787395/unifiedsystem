@@ -160,7 +160,7 @@ def main() -> int:
             # 层/布局
             page.fill("#layer-name", "E2E层")
             with page.expect_response(lambda r: "/api/workbench/layout" in r.url) as ri: page.click("#layer-add")
-            lr = ri.value.json(); responses["layout"] = lr; page.wait_for_timeout(150)
+            lr = ri.value.json(); responses["layout"] = lr; page.wait_for_timeout(350)
             # 加层后可删除层（WB2：层/泳道为可选视觉组织）
             del_btn = page.locator("#layer-list button[data-del-layer='E2E层']")
             del_ok = False

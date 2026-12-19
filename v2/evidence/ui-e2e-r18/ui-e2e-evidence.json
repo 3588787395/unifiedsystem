@@ -1,6 +1,6 @@
 {
   "evidence": "UI-BROWSER-E2E-R18",
-  "url": "http://127.0.0.1:53361/?ws=53362",
+  "url": "http://127.0.0.1:40609/?ws=40610",
   "headless_chromium": "/usr/local/bin/chromium",
   "all_ok": true,
   "steps": [
@@ -93,7 +93,7 @@
       "ok": true,
       "detail": {
         "ok": true,
-        "generated_py": "/tmp/ui-e2e-r18-nyxdog6n/artifacts/probe.ui_r18.generated.py",
+        "generated_py": "/tmp/ui-e2e-r18-1a_c6z31/artifacts/probe.ui_r18.generated.py",
         "exists": true
       }
     },
@@ -260,7 +260,7 @@
       "step": "26_next_trigger_readonly_display",
       "ok": true,
       "detail": {
-        "next_trigger_text": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"interval\":1,\"end_time\":\"inf\",\"next_trigger\":1797687883.1647604,\"readonly"
+        "next_trigger_text": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"interval\":1,\"end_time\":\"inf\",\"next_trigger\":1797688081.4842536,\"readonly"
       }
     },
     {
@@ -350,5 +350,5 @@
     }
   },
   "engine_errors": [],
-  "summary_sha256": "5b1d5856c4bc12f265277220818b4ae3d12aeb764cc8b756a526c93582e1d5b6"
+  "summary_sha256": "e79093acbf804552dd53667f3fabf30d9665aaa554c33867687a6d9962baa144"
 }
