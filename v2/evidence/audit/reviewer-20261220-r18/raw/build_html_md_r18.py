@@ -164,7 +164,8 @@ ul{{margin:6px 0}}
 
 <h1>VERDICT-57 · R18 严格终审复核（统一体系统 v2）</h1>
 <p class="mut">审阅轮次 R18 · 审阅人 fixed-reviewer-agent（AI，非人类审批人）· 日期 2026-12-20<br>
-HEAD <code>{verdict['head']}</code>（父提交 <code>{verdict['head_parent']}</code>；祖父 <code>48e38b108a666d47136f3cdfc568900ee6233480</code>）· 口径：严格二元 pass/fail，不继承 R12–R17 宽松结论，关键命令独立复跑，逐条直接证据。</p>
+检出 HEAD <code>{verdict['head']}</code>（父 <code>{verdict['head_parent']}</code>）；整改生产提交 <code>{verdict['production_head']}</code>（祖父 <code>{verdict['head_grandparent']}</code>）。6d2f4a9..2d6de28 仅审核台账/证据/截图与构建脚本，引擎零改动。<br>
+口径：严格二元 pass/fail，不继承 R12–R17 宽松结论，关键命令独立复跑，逐条直接证据。</p>
 
 <h2>最终验收结论：不通过 / 不合格</h2>
 <div class="verdict">最终验收：不通过 / 不合格</div>
@@ -174,7 +175,7 @@ HEAD <code>{verdict['head']}</code>（父提交 <code>{verdict['head_parent']}</
 <ul>
 <li>全量测试 <b>{esc(m['pytest_full'])}</b>；治理测试 23 passed；unittest discover 10 OK；T2-8 12/12 等价、变异自检 5/5、独立 oracle 通过。</li>
 <li><b>P0-6 结界上锁闭环不通过</b>：lock exit 1 / LOCK_MISMATCH 12；三单 pending、approvers=[]、无 signer；seal 未执行（NC-08）。</li>
-<li><b>P2-c 未关闭</b>：托管最新运行仍针对 48e38b1——CI 50443001372 success；v2-seal 50443001375 第 6 步锁校验 failure（12 项锁差量），第 7–12 步 skipped；当前 HEAD 6d2f4a9 未重跑托管。</li>
+<li><b>P2-c 未关闭</b>：托管最新运行仍针对 48e38b1——CI 50443001372 success；v2-seal 50443001375 第 6 步锁校验 failure（12 项锁差量），第 7–12 步 skipped；整改生产提交 6d2f4a9 及检出 HEAD 2d6de28 均未重跑托管。</li>
 <li><b>P2-e 未关闭</b>：生成体与库内 legacy 基线行为等价 12/12，已补变异分辨力负向自检 5/5 与独立规范 oracle；仍缺外部第三方独立参照/黄金向量，独立性保留。</li>
 <li>R18 新增：真实 Chromium E2E 10 步全 true、engine_errors=[]；新算子 probe.ui_r18 未写 RESOURCE_SCHEMAS；codegen 删除 operators.factory 回落分支；静态约束 S5/V6/V7/V11 通过。</li>
 <li>需求 {c['requirements_pass']}/17 通过 / {c['requirements_fail']} 不通过；约束 {c['constraints_pass']}/99 通过 / {c['constraints_fail']} 不通过；H {c['H_pass']}/25 通过 / {c['H_fail']} 不通过；WB {c['WB_pass']}/14 通过 / {c['WB_fail']} 不通过；NC {c['nc_closed']}/13 关闭 / {c['nc_open']} 未关闭。</li>
@@ -211,8 +212,8 @@ HEAD <code>{verdict['head']}</code>（父提交 <code>{verdict['head_parent']}</
 <div class="card">
 <ul>
 <li>只读核验：未改生产实现/配置/锁/审批单/历史 VERDICT-42–56/既有封存四件；未执行 seal；未代签/伪造审批；未写凭据。</li>
-<li>HEAD 由 {verdict['head_parent']} 到 {verdict['head']}；提交「feat: R18 browser E2E workbench, codegen no legacy fallback, static constraint tests (574 passed)」。</li>
-<li><code>git diff 48e38b1 HEAD -- v2/engine/</code> 为空，引擎零改动；<code>git status --porcelain</code> 仅本 reviewer 新建的 <code>reviewer-20261220-r18/</code> 目录为 untracked（见 raw/dirty-tree.log）。复核者未 revert/commit 他人改动。</li>
+<li>检出 HEAD `{verdict['head']}` 由 `{verdict['head_parent']}` 提交；整改生产提交 `{verdict['production_head']}`（feat: R18 browser E2E workbench, codegen no legacy fallback, static constraint tests, 574 passed）；其后两个提交为审核文档/证据。</li>
+<li><code>git diff 48e38b1 HEAD -- v2/engine/</code> 与 <code>git diff 6d2f4a9 HEAD -- v2/engine/</code> 均为空，引擎零改动。工作树另存在未提交改动（非本 reviewer 编写，未 revert/未 commit，见 raw/dirty-tree.log）：<code>v2/meta/codegen.py</code> 精简为通用壳并委托到未跟踪的 <code>v2/resources/codegen_templates.py</code>；未跟踪 R19 工具 <code>v2/tools/progress_board.py</code> 与测试 <code>v2/tests/test_progress_board_r19.py</code>；探针/报告工具重生成的 <code>v2/evidence/test-layers/*</code>、<code>v2/tests/test-first-manifest.json</code>、<code>v2/tests/test_constraint_static_r18.py</code>、<code>v2/tools/test_layers_report.py</code>、<code>v2/evidence/progress/progress.json</code>。复核者未 revert/commit 他人改动；未提交拆分/R19 产物不计入 R18 已闭环证据。</li>
 <li>verify_artifacts 引擎基线九文件 0 不一致；全量 574/0 针对当前已提交工作树复跑。</li>
 <li>凭据扫描：托管日志凭据被 GitHub 掩码 <code>***</code>，无明文 token/authorization。</li>
 </ul>

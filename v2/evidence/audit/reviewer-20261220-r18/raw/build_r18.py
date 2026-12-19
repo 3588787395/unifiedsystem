@@ -21,8 +21,9 @@ def sha(p: Path) -> str:
 def readj(p: Path):
     return json.loads(p.read_text(encoding="utf-8"))
 
-HEAD = "6d2f4a9bc69944b4e2caaea0512701f07ace1ff6"
-HEAD_PARENT = "d2b13d2f1e04e4d41c97a8e5087188be56971343"
+HEAD = "2d6de28049c18be0c5d1cfdc3664ba6b07bcc8cb"
+HEAD_PARENT = "901953e00f54475391e944d736572ad862df53ec"
+HEAD_PRODUCTION = "6d2f4a9bc69944b4e2caaea0512701f07ace1ff6"
 HEAD_GRANDPARENT = "48e38b108a666d47136f3cdfc568900ee6233480"
 
 EVID = ROOT / "v2/evidence"
@@ -192,7 +193,7 @@ CON = {
    "无类型分支/无内容解析的纪律未被测试守护。",
    "补 meta 源码扫描：无类型分支、无片段分类、无内容解析；移除 codegen 具名 kind 分支或改为配置驱动。")),
  "M3": ("fail", GAP(
-   "静态扫描缺失；v2/meta/codegen.py:24–49 仍硬编码 rolling_indicator/delay_feedback/dashboard_view/signal_pool/factor_perf 等具名 behavior 分支。",
+   "提交 HEAD 的 v2/meta/codegen.py 仍按 behavior kind 具名分支（rolling_indicator/delay_feedback/dashboard_view/signal_pool/factor_perf 等）；工作树未提交拆分把这些分支移入 v2/resources/codegen_templates.py，但三线归属仍缺白名单/扫描门禁证明。",
    "代码线混入具体业务名，违反‘代码线不含算子/模板/schema/流名’。",
    "补静态扫描证明 meta 代码线无具体业务名；将具名分支改为资源/配置驱动。")),
  "M4": ("fail", GAP(
@@ -465,7 +466,7 @@ NC = {
 # 规则：
 #  - mapping 标 exempt_with_basis 的条目按登记豁免依据判通过（H13/H24）；
 #  - mapping 标 backend_test 且验收为纯后端能力（编译器/只读镜像/linter/编译计划）→ 映射后端测试在 574 全绿即判通过（WB9–12）；
-#  - 验收依赖人工界面/工作台交互、本轮未做浏览器端到端走查、无等效直接证据 → fail 并写精确缺口；
+#  - 验收依赖人工界面/工作台交互、除豁免/纯后端外专项交互未逐项复核、无等效直接证据 → fail 并写精确缺口；
 #    后端路由/后端测试证据与“UI 端到端未复核”分开表述，不把已存在路由写成不存在。
 WB_PASS = {"WB9", "WB10", "WB11", "WB12"}
 H_PASS = {"H13", "H24"}
@@ -545,7 +546,7 @@ P_ITEMS = [
   "impact": "上锁/治理封存门禁红；不得宣布阶段通过或治理封存。",
   "reopen": "人类书面审批（≥2 人、互异、非作者）闭环后 lock.py seal 重封并重跑故意违规测试。"},
  {"id": "P2-c（托管 v2-seal 门禁）", "verdict": "fail", "closed": False,
-  "fact": "托管最新运行仍针对 HEAD 48e38b108a666d47136f3cdfc568900ee6233480：CI run 50443001372 completed/success（unittest discover 与 verify_artifacts --all 步均 success）；v2-seal run 50443001375 completed/failure，第 6 步结界锁校验（含待审批检查 + 锁差量须被批准）failure，列出 12 项锁差量，第 7–12 步 loc/pytest/分层先测/R1–R7/stage3/stage4 全部 skipped。当前 HEAD 6d2f4a9bc69944b4e2caaea0512701f07ace1ff6 尚未重跑托管。证据：v2/evidence/ci/hosted-r17/github-hosted-runs.json、v2-seal-50443001375-logs.zip、v2-seal-logs-6-step.txt；zip 与抽取文本 sha256 一致。",
+  "fact": "托管最新运行仍针对 HEAD 48e38b108a666d47136f3cdfc568900ee6233480：CI run 50443001372 completed/success（unittest discover 与 verify_artifacts --all 步均 success）；v2-seal run 50443001375 completed/failure，第 6 步结界锁校验（含待审批检查 + 锁差量须被批准）failure，列出 12 项锁差量，第 7–12 步 loc/pytest/分层先测/R1–R7/stage3/stage4 全部 skipped。整改生产提交 6d2f4a9bc69944b4e2caaea0512701f07ace1ff6 及检出 HEAD 2d6de28049c18be0c5d1cfdc3664ba6b07bcc8cb 均尚未重跑托管。证据：v2/evidence/ci/hosted-r17/github-hosted-runs.json、v2-seal-50443001375-logs.zip、v2-seal-logs-6-step.txt；zip 与抽取文本 sha256 一致。",
   "impact": "CI 虽绿，但 v2-seal 在 P0-6 闭环前 fail-closed；不得称全部托管门禁绿。",
   "reopen": "P0-6 闭环后重封，重跑 v2-seal 使第 6 步通过、7–12 步不再 skipped。"},
  {"id": "P2-e（T2-8 独立性保留）", "verdict": "fail", "closed": False,
@@ -578,6 +579,10 @@ verdict = {
  "review_round": "R18", "reviewed_at": "2026-12-20",
  "reviewer": "fixed-reviewer-agent (AI, 非人类审批人)",
  "head": HEAD, "head_parent": HEAD_PARENT,
+ "production_head": HEAD_PRODUCTION,
+ "production_head_parent": "d2b13d2f1e04e4d41c97a8e5087188be56971343",
+ "head_grandparent": HEAD_GRANDPARENT,
+ "boundary_note": "检出工作树 HEAD 2d6de28 为审核文档/证据提交；整改生产提交 6d2f4a9；6d2f4a9..2d6de28 仅含审核台账/证据 JSON/截图与本 reviewer 构建脚本，v2/engine 零改动，未改生产 .py/锁/审批单。工作树另存在未提交改动（非本 reviewer 编写，未 revert/未 commit）：v2/meta/codegen.py 精简为通用壳并委托到未跟踪的 v2/resources/codegen_templates.py；未跟踪 R19 工具 v2/tools/progress_board.py 与测试 v2/tests/test_progress_board_r19.py；探针/报告工具重生成的 v2/evidence/test-layers/*、v2/tests/test-first-manifest.json、v2/tests/test_constraint_static_r18.py、v2/tools/test_layers_report.py、v2/evidence/progress/progress.json。详见 raw/dirty-tree.log。",
  "method": "严格二元终审；不继承 R12–R17 宽松结论；关键命令独立复跑；逐条直接证据，证据不足/未执行即判不通过并写缺口。",
  "final_verdict": "不通过", "final_verdict_label": "不通过 / 不合格",
  "measured": {
@@ -614,7 +619,8 @@ verdict["counts"] = {
 dump(R18 / "verdict.json", verdict)
 dump(R18 / "progress.json", {
  "round": "R18 严格终审", "reviewed_at": "2026-12-20", "verdict": "VERDICT-57",
- "head": HEAD, "head_parent": HEAD_PARENT, "final_acceptance": "不通过",
+ "head": HEAD, "head_parent": HEAD_PARENT, "production_head": HEAD_PRODUCTION,
+ "final_acceptance": "不通过",
  "verified_requirements": f"{verdict['counts']['requirements_pass']}/17",
  "green_bodies": "14/14 常驻+生成业务体；100/100 模板活部署（测试证据；合成/临时引擎）；浏览器 E2E 新体 probe.ui_r18 进引擎",
  "open_items": [p["fact"] for p in P_ITEMS],

@@ -53,7 +53,9 @@ manifest = {
  "reviewer": "fixed-reviewer-agent (AI, 非人类审批人)",
  "round": "R18 严格终审（VERDICT-57）",
  "head": v["head"], "head_parent": v["head_parent"],
- "head_grandparent": "48e38b108a666d47136f3cdfc568900ee6233480",
+ "production_head": v["production_head"],
+ "production_head_parent": v["production_head_parent"],
+ "head_grandparent": v["head_grandparent"],
  "method": "严格二元 pass/fail；独立复跑；不继承 R12–R17 宽松结论；逐条直接证据，证据不足即判不通过。",
  "final_verdict": "不通过",
  "final_verdict_label": "不通过 / 不合格",
@@ -70,8 +72,8 @@ manifest = {
  },
  "boundary_notes": [
    "未改生产实现/配置/锁/审批单/历史 VERDICT-42–56/既有封存四件；未执行 seal；未代签/伪造审批；未写凭据。",
-   "HEAD 6d2f4a9 提交 R18 浏览器 E2E 工作台、codegen 不回落手写注册表、静态约束测试；git diff 48e38b1 HEAD -- v2/engine/ 为空，引擎零改动。",
-   "复核者未 revert/commit 他人改动；verify_artifacts 引擎基线 0 不一致；全量 574/0 针对当前已提交工作树复跑；工作树仅本 reviewer 审计目录为 untracked。",
+   "整改生产提交 6d2f4a9 为 R18 浏览器 E2E 工作台、codegen 不回落手写注册表、静态约束测试；检出 HEAD 2d6de28 为审核文档/证据提交；git diff 48e38b1 HEAD -- v2/engine/ 与 git diff 6d2f4a9 HEAD -- v2/engine/ 均为空，引擎零改动。",
+   "复核者未 revert/commit 他人改动；verify_artifacts 引擎基线 0 不一致；全量 574/0 针对当前已提交工作树复跑；工作树仅本 reviewer 审计包交付物/构建脚本被改写，无生产 untracked。",
  ],
  "raw_notes": {
    "pytest-full.log": "权威全量测试：574 passed / 0 failed, 195.28s（当前 HEAD 6d2f4a9）。",

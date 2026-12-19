@@ -1,7 +1,8 @@
 # VERDICT-57 · R18 严格终审复核（统一体系统 v2）
 
 - 审阅轮次：R18　审阅人：fixed-reviewer-agent（AI，非人类审批人）　日期：2026-12-20
-- HEAD：`6d2f4a9bc69944b4e2caaea0512701f07ace1ff6`（父提交 `d2b13d2f1e04e4d41c97a8e5087188be56971343`；祖父 `48e38b108a666d47136f3cdfc568900ee6233480`）
+- 检出工作树 HEAD：`2d6de28049c18be0c5d1cfdc3664ba6b07bcc8cb`（父提交 `901953e00f54475391e944d736572ad862df53ec`）；整改生产提交 `6d2f4a9bc69944b4e2caaea0512701f07ace1ff6`（父 `d2b13d2f1e04e4d41c97a8e5087188be56971343`；祖父 `48e38b108a666d47136f3cdfc568900ee6233480`）。
+- 边界：6d2f4a9..2d6de28 仅含审核台账/证据 JSON/截图与本 reviewer 构建脚本，v2/engine 零改动，未改生产 .py/锁/审批单。
 - 方法：严格二元 pass/fail；不继承 R12–R17 宽松/过时结论；关键命令独立复跑；逐条直接证据，证据不足/未执行即判不通过并写缺口。
 
 ## 最终验收结论：不通过 / 不合格
@@ -11,7 +12,7 @@
 - 需求 10/17 通过 / 7 不通过；约束 75/99 通过 / 24 不通过；H 2/25 通过 / 23 不通过；WB 4/14 通过 / 10 不通过；NC 6/13 关闭 / 7 未关闭。
 - 全量测试 **574 passed, 0 failed, 195.28s (pytest-full.log)**；治理测试 23 passed；unittest discover 10 OK；T2-8 12/12 等价、变异自检 5/5、独立 oracle 通过。
 - **P0-6 结界上锁闭环不通过**：lock exit 1 / LOCK_MISMATCH 12；三单 pending、approvers=[]、无 signer；seal 未执行（NC-08）。
-- **P2-c 未关闭**：托管最新运行仍针对 48e38b1——CI 50443001372 success；v2-seal 50443001375 第 6 步锁校验 failure（12 项锁差量），第 7–12 步 skipped；当前 HEAD 6d2f4a9 未重跑托管。
+- **P2-c 未关闭**：托管最新运行仍针对 48e38b1——CI 50443001372 success；v2-seal 50443001375 第 6 步锁校验 failure（12 项锁差量），第 7–12 步 skipped；整改生产提交 6d2f4a9 及检出 HEAD 2d6de28 均未重跑托管。
 - **P2-e 未关闭**：生成体与库内 legacy 基线行为等价 12/12，已补变异分辨力负向自检 5/5 与独立规范 oracle；仍缺外部第三方独立参照/黄金向量，独立性保留。
 - **R18 本轮新增证据**：真实 Chromium headless E2E 10 步全 true、engine_errors=[]；新算子 probe.ui_r18 未写入 RESOURCE_SCHEMAS；codegen 已删除 operators.factory 回落分支；静态约束 S5/V6/V7/V11 测试通过。
 
@@ -75,7 +76,7 @@
 | REQ-12 | 自举 B1–B4 与收口回滚（任务书 §四阶段4；v8.0/v22.0） | **通过** | raw/bootstrap-probe.log：l1_regen_equal=true、runtime_load 14/14 all_ok、engine_participates=false、validates_self=true；stage4 20 独立子进程自举+真回滚用例通过。（raw/bootstrap-probe.log） | T2-8 独立性保留（P2-e：未取得外部独立实现/黄金向量）。 |
 | REQ-13 | 五阶段硬门禁与每阶段四件汇报（任务书 §四/§六） | **不通过** | v2/tests/test_stage1_vertical.py::test_chain_delivers_through_three_bodies：阶段 1 纵向打通、阶段 2 协议覆盖、阶段 3/4 用例在 574 全绿。（raw/pytest-full.log） | 阶段 0 上锁未闭环；各阶段门禁未全部关闭；四件汇报封存受治理 pending 阻塞。 |
 | REQ-14 | 铁律 7 条与禁造假（任务书 §五） | **通过** | raw/governance.log：治理测试 23 passed；代码审计未见伪造运行数据；托管 r17 日志凭据被 GitHub 掩码 ***，无明文 token/authorization。（raw/governance.log） | 锁治理按用户口径单列未闭环，不属本条‘禁造假’判定。 |
-| REQ-15 | 背景业务语义：量化交易域（任务书 §一；v0.7/v0.5） | **不通过** | v2/tests/test_stage3_stage4_growth.py::test_t3_10_linter_has_30_rules_and_detects_issue：linter≥30 规则用例通过；100 模板活部署六件事归档。（raw/pytest-full.log） | 模板在合成/临时引擎运行；量化业务语义未全量闭环；缺手写移除对照（常驻体运行期实现仍经手写 SDK 注册表绑定，见 REQ-02）。 |
+| REQ-15 | 背景业务语义：量化交易域（任务书 §一；v0.7/v0.5） | **不通过** | v2/tests/test_stage3_stage4_growth.py::test_t3_10_linter_has_30_rules_and_detects_issue：linter≥30 规则用例通过；100 模板活部署六件事归档。（raw/pytest-full.log） | 模板在合成/临时引擎运行；量化业务语义未全量闭环；signal_pool 子体 delay/drain 在父体生成代码内联、未单独注册进引擎；无外部第三方独立对照/黄金向量。 |
 | REQ-16 | 后续设计文档目标：人工界面完整规格 H1–H25 与自由设计工作台 v2.0 验收 1–14（v6.0/v2.0/v5. | **通过** | v2/evidence/ui-e2e-r18/ui-e2e-evidence.json：真实浏览器 E2E 走通工作台主流程：打开工作台、表单→JSON、校验、测试、保存+生成+应用、审查+发布、审计时间线、撤销/重做、引擎消费新体；10 步全 true、4 张真实截图。（v2/evidence/ui-e2e-r18/ui-e2e-evidence.json）<br>v2/tests/test_h_wb_backend_depth.py::test_h24_ui_components_on_same_engine：H/WB 后端 Definition API/工作台方法映射用例在全量 574/0 套件内通过（hwb 深度 8 项 + r9 3 项）。（raw/pytest-full.log） | 残差：E2E 覆盖模板+表单主流程；H1–H25/工作台 1–14 中部分专项交互（协作多角色、命令面板/全局搜索逐项、DSL/视图/表达式等）未在本轮走查中单独复核，按条目缺口见 H/WB 台账。 |
 | REQ-17 | 纯配置可延伸门禁（阶段2→3 硬门禁；用户 2026-12-19 指示） | **通过** | v2/tests/test_pure_config_workbench.py::test_workbench_validate_test_generate_rsi14_pure_config：纯配置工作台 validate/test/generate 探针体 rsi14：tested outputs_count=17、生成 probe.rsi14.generated.py 含 build/def fn 与 hash；verify_artifacts 0 不一致。（raw/pytest-full.log）<br>v2/evidence/ui-e2e-r18/ui-e2e-evidence.json：浏览器 E2E 经界面为新统一体 probe.ui_r18 走通校验→测试→生成应用→发布；生成产物含 def build；未写入 RESOURCE_SCHEMAS（operators.py 无 ui_r18）。（v2/evidence/ui-e2e-r18/ui-e2e-evidence.json）<br>v2/tests/test_r16_strict_gaps.py::test_loader_prefers_generated_and_never_calls_legacy_factory_for_14_configured：14 常驻体经生成产物加载、factory 被替换为必抛异常后 lookup 全 callable；codegen 无 factory import。（raw/pytest-full.log） | 残差：新常驻算子完全脱离生成/手写边界的对照未取得；子体 delay/drain 在父体代码内联；无外部第三方独立参照/黄金向量。 |
 
@@ -88,7 +89,7 @@
 | S4 | 系统构成（6 条） | 通过 | v2/tests/test_engine.py::test_engine_has_no_kind_branching：引擎循环内无按类型/角色分支；结合 verify-artifacts 引擎基线九文件 sha256 全等（verify-artifacts.log），单引擎单签名成立。（raw/pytest-full.log） |
 | S5 | 系统构成（6 条） | 通过 | v2/tests/test_constraint_static_r18.py::test_s5_engine_has_no_business_identifiers_new_needs_never_edit_engine：静态扫描 v2/engine/*.py 无任何业务统一体/算子/流名（tick_source/factor_calc/factor.ma20/signal_pool/dashboard_view/materializer/exec.order/delay_feedback/sink.factor/src.signal/rsi/sma 均未命中）；引擎清单固定六文件 __init__/bus/engine/envelope/snapshot/timer。新业务只改配置/生成物，不改引擎。（raw/pytest-full.log） |
 | S6 | 系统构成（6 条） | 不通过 | **不通过·缺口**：未实现默认关闭的手写逃生口闸门：源码未见 advanced:true + 审批 的定义/产物写入开关；手写 v2/resources/operators.py 注册表仍作为回落实现。；影响：手写定义/产物可绕过‘只写配置’约束，逃生口未被证明默认关闭且受审批管控。；复验：增加默认关闭闸门（advanced:true 显式开启 + 审批单放行），补默认拒绝/越权拒绝用例；移除或显式登记手写注册表回落。 |
-| L1 | 层次与手写核心（10 条） | 通过 | raw/layers.log：分层 L1 6 / L2 3 / L3 6 / L4 29 / L5 3，unclassified=[]，与 L0 引擎/L1 元/L2 配置/L3 定义/L4 产物/L5 运行时层次一致。（raw/layers.log） |
+| L1 | 层次与手写核心（10 条） | 通过 | raw/layers.log：分层 L1 7 / L2 3 / L3 6 / L4 30 / L5 3，unclassified=[]，与 L0 引擎/L1 元/L2 配置/L3 定义/L4 产物/L5 运行时层次一致。（raw/layers.log） |
 | L2 | 层次与手写核心（10 条） | 不通过 | **不通过·缺口**：手写核心仅引擎+元统一体这一白名单未由测试/源码清单枚举证明；第三手写核心是否存在无直接核对。；影响：手写核心边界未被门禁守护。；复验：补手写核心白名单源码清单与测试，证明核心外无第三个手写模块。 |
 | L3 | 层次与手写核心（10 条） | 通过 | raw/loc.log：engine 332 行，标注‘常数(无死数)’；verify-artifacts.log：引擎基线九文件与基线逐文件 sha256 全等，行数不随业务增长。（raw/loc.log） |
 | L4 | 层次与手写核心（10 条） | 通过 | raw/loc.log：meta 639 行 ≤660 上限。（raw/loc.log） |
@@ -131,7 +132,7 @@
 | K5 | 键合 / 拓扑 / 容量（5 条） | 通过 | v2/tests/test_k5_soft_warning.py::test_k5_warning_is_soft_not_in_problems：能量最低（叶子优先）：复合过多为软告警，进 warning 通道而不判失败、不进 problems。（raw/pytest-full.log） |
 | M1 | 元统一体与生成（11 条） | 通过 | v2/meta/meta_body.py:38：元统一体六件通用事（配置解释/资源加载/协议组合/渲染/校验/管线）为常数核心；六件事由 meta_body 签名与 dashboard_view 等测试承载。（v2/meta/meta_body.py） |
 | M2 | 元统一体与生成（11 条） | 不通过 | **不通过·缺口**：‘元统一体只读写 8 槽、无类型分支/片段语义分类/内容解析’无专用测试；codegen.py 仍按 behavior kind 具名分支（见 M3）。；影响：无类型分支/无内容解析的纪律未被测试守护。；复验：补 meta 源码扫描：无类型分支、无片段分类、无内容解析；移除 codegen 具名 kind 分支或改为配置驱动。 |
-| M3 | 元统一体与生成（11 条） | 不通过 | **不通过·缺口**：静态扫描缺失；v2/meta/codegen.py:24–49 仍硬编码 rolling_indicator/delay_feedback/dashboard_view/signal_pool/factor_perf 等具名 behavior 分支。；影响：代码线混入具体业务名，违反‘代码线不含算子/模板/schema/流名’。；复验：补静态扫描证明 meta 代码线无具体业务名；将具名分支改为资源/配置驱动。 |
+| M3 | 元统一体与生成（11 条） | 不通过 | **不通过·缺口**：提交 HEAD 的 v2/meta/codegen.py 仍按 behavior kind 具名分支（rolling_indicator/delay_feedback/dashboard_view/signal_pool/factor_perf 等）；工作树未提交拆分把这些分支移入 v2/resources/codegen_templates.py，但三线归属仍缺白名单/扫描门禁证明。；影响：代码线混入具体业务名，违反‘代码线不含算子/模板/schema/流名’。；复验：补静态扫描证明 meta 代码线无具体业务名；将具名分支改为资源/配置驱动。 |
 | M4 | 元统一体与生成（11 条） | 不通过 | **不通过·缺口**：‘只依赖 8 不变量白名单、白名单外 import 链接失败’无 import 白名单测试；meta 尚引入 yaml/pathlib/ui 设计模块等。；影响：依赖白名单未被门禁守护。；复验：补 import 白名单校验与越界 import 失败用例。 |
 | M5 | 元统一体与生成（11 条） | 不通过 | **不通过·缺口**：‘新增算子/模板/schema/形态/看板/视图→meta 行数 diff=0’无跨新增用例的行数 diff 测试；当前仅 loc 常数快照。；影响：元核心不随业务膨胀的承诺缺回归证据。；复验：补新增业务体后 meta 行数 diff=0 的对照测试。 |
 | M6 | 元统一体与生成（11 条） | 不通过 | **不通过·缺口**：代码线/资源线/配置线三线分离无白名单/扫描核对证据。；影响：三线归属边界未被守护。；复验：补三类归属源码清单与越界引用校验。 |
@@ -250,7 +251,7 @@
 - 复验条件：人类书面审批（≥2 人、互异、非作者）闭环后 lock.py seal 重封并重跑故意违规测试。
 
 ### P2-c（托管 v2-seal 门禁） —— **未关闭**
-- 事实：托管最新运行仍针对 HEAD 48e38b108a666d47136f3cdfc568900ee6233480：CI run 50443001372 completed/success（unittest discover 与 verify_artifacts --all 步均 success）；v2-seal run 50443001375 completed/failure，第 6 步结界锁校验（含待审批检查 + 锁差量须被批准）failure，列出 12 项锁差量，第 7–12 步 loc/pytest/分层先测/R1–R7/stage3/stage4 全部 skipped。当前 HEAD 6d2f4a9bc69944b4e2caaea0512701f07ace1ff6 尚未重跑托管。证据：v2/evidence/ci/hosted-r17/github-hosted-runs.json、v2-seal-50443001375-logs.zip、v2-seal-logs-6-step.txt；zip 与抽取文本 sha256 一致。
+- 事实：托管最新运行仍针对 HEAD 48e38b108a666d47136f3cdfc568900ee6233480：CI run 50443001372 completed/success（unittest discover 与 verify_artifacts --all 步均 success）；v2-seal run 50443001375 completed/failure，第 6 步结界锁校验（含待审批检查 + 锁差量须被批准）failure，列出 12 项锁差量，第 7–12 步 loc/pytest/分层先测/R1–R7/stage3/stage4 全部 skipped。整改生产提交 6d2f4a9bc69944b4e2caaea0512701f07ace1ff6 及检出 HEAD 2d6de28049c18be0c5d1cfdc3664ba6b07bcc8cb 均尚未重跑托管。证据：v2/evidence/ci/hosted-r17/github-hosted-runs.json、v2-seal-50443001375-logs.zip、v2-seal-logs-6-step.txt；zip 与抽取文本 sha256 一致。
 - 独立性核验：—
 - 影响：CI 虽绿，但 v2-seal 在 P0-6 闭环前 fail-closed；不得称全部托管门禁绿。
 - 复验条件：P0-6 闭环后重封，重跑 v2-seal 使第 6 步通过、7–12 步不再 skipped。
@@ -264,13 +265,13 @@
 ## 10. R17→R18 关闭 / 保留 / 纠正项
 - 关闭/改判通过：REQ-02（生成产物加载、codegen 不回落手写注册表，loader 用例佐证）、REQ-07/REQ-16/REQ-17（真实浏览器 E2E 主流程走通）；约束 S5/V6/V7/V11（静态测试通过）。
 - 保留未关闭：P0-1/NC-08 上锁治理（lock exit1/12、三单 pending、approvers=[]、无 signer、未 seal）；P2-c 托管 v2-seal；P2-e T2-8 外部独立性；NC-01/02/05/06/07/12。
-- 纠正口径：REQ-02/03 不再表述为“常驻体经手写注册表”；残差仅为 signal_pool 子体 delay/drain 在父体生成代码内联、未单独注册进引擎；托管口径改为“最新运行针对 48e38b1，HEAD 6d2f4a9 未重跑”。
+- 纠正口径：REQ-02/03 不再表述为“常驻体经手写注册表”；残差仅为 signal_pool 子体 delay/drain 在父体生成代码内联、未单独注册进引擎；托管口径改为“最新运行针对 48e38b1，生产提交 6d2f4a9 及检出 2d6de28 均未重跑托管”。
 
 ## 11. 边界核对与脏工作树来源
 - 只读核验：未改生产实现/配置/锁/审批单/历史裁决/既有封存四件；未执行 seal；未代签/伪造审批；未写凭据。
-- HEAD 由 `d2b13d2f1e04e4d41c97a8e5087188be56971343` 到 `6d2f4a9bc69944b4e2caaea0512701f07ace1ff6`；提交「feat: R18 browser E2E workbench, codegen no legacy fallback, static constraint tests (574 passed)」。
-- `git diff 48e38b1 HEAD -- v2/engine/` 为空，引擎零改动；`git status --porcelain` 仅本 reviewer 新建的 `reviewer-20261220-r18/` 目录为 untracked（见 raw/dirty-tree.log）。
-- verify_artifacts 引擎基线九文件 0 不一致；全量 574/0 针对当前已提交工作树复跑。复核者未 revert/commit 他人改动。
+- 检出 HEAD `2d6de28049c18be0c5d1cfdc3664ba6b07bcc8cb` 由 `901953e00f54475391e944d736572ad862df53ec` 提交；整改生产提交 `6d2f4a9bc69944b4e2caaea0512701f07ace1ff6`（feat: R18 browser E2E workbench, codegen no legacy fallback, static constraint tests, 574 passed）；其后两个提交为审核文档/证据。
+- `git diff 48e38b1 HEAD -- v2/engine/` 与 `git diff 6d2f4a9 HEAD -- v2/engine/` 均为空，引擎零改动。工作树另存在未提交改动（非本 reviewer 编写，未 revert/未 commit，详见 raw/dirty-tree.log）：`v2/meta/codegen.py` 精简为通用壳并委托到未跟踪的 `v2/resources/codegen_templates.py`；未跟踪 R19 工具 `v2/tools/progress_board.py` 与测试 `v2/tests/test_progress_board_r19.py`；探针/报告工具重生成的 `v2/evidence/test-layers/*`、`v2/tests/test-first-manifest.json`、`v2/tests/test_constraint_static_r18.py`、`v2/tools/test_layers_report.py`、`v2/evidence/progress/progress.json`。
+- verify_artifacts 引擎基线九文件 0 不一致；全量 574/0 与定向 5 passed 在当前工作树复跑。复核者未 revert/commit 他人改动；上述未提交拆分/R19 产物不计入 R18 已闭环证据。
 - 凭据扫描：托管日志凭据被 GitHub 掩码 `***`，无明文 token/authorization。
 
 ## 12. 交付物

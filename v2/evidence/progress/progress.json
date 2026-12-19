@@ -1,0 +1,120 @@
+{
+  "schema": "progress.board.v1",
+  "computed_at_unix": 1797658458.76,
+  "progress_percent": 100.0,
+  "green": 14,
+  "total": 14,
+  "red": 0,
+  "rows": [
+    {
+      "id": "dashboard_view",
+      "fnRef": "sdk.dashboard.view",
+      "green": true,
+      "reasons": [],
+      "artifact": "v2/artifacts/dashboard_view.generated.py"
+    },
+    {
+      "id": "delay_feedback",
+      "fnRef": "sdk.delay.feedback",
+      "green": true,
+      "reasons": [],
+      "artifact": "v2/artifacts/delay_feedback.generated.py"
+    },
+    {
+      "id": "delta.gen",
+      "fnRef": "sdk.delta.gen",
+      "green": true,
+      "reasons": [],
+      "artifact": "v2/artifacts/delta.gen.generated.py"
+    },
+    {
+      "id": "exec.order",
+      "fnRef": "sdk.exec.order",
+      "green": true,
+      "reasons": [],
+      "artifact": "v2/artifacts/exec.order.generated.py"
+    },
+    {
+      "id": "factor.perf",
+      "fnRef": "sdk.factor.perf",
+      "green": true,
+      "reasons": [],
+      "artifact": "v2/artifacts/factor.perf.generated.py"
+    },
+    {
+      "id": "factor_calc",
+      "fnRef": "sdk.factor.ma20",
+      "green": true,
+      "reasons": [],
+      "artifact": "v2/artifacts/factor_calc.generated.py"
+    },
+    {
+      "id": "materializer",
+      "fnRef": "sdk.materializer.store",
+      "green": true,
+      "reasons": [],
+      "artifact": "v2/artifacts/materializer.generated.py"
+    },
+    {
+      "id": "materializer.record",
+      "fnRef": "sdk.recorder.snapshots",
+      "green": true,
+      "reasons": [],
+      "artifact": "v2/artifacts/materializer.record.generated.py"
+    },
+    {
+      "id": "meta.self",
+      "fnRef": "meta.generator",
+      "green": true,
+      "reasons": [],
+      "artifact": "v2/meta/meta_body.py"
+    },
+    {
+      "id": "signal_pool",
+      "fnRef": "sdk.pool.signal",
+      "green": true,
+      "reasons": [],
+      "artifact": "v2/artifacts/signal_pool.generated.py"
+    },
+    {
+      "id": "sink.factor",
+      "fnRef": "sdk.sink.factor_file",
+      "green": true,
+      "reasons": [],
+      "artifact": "v2/artifacts/sink.factor.generated.py"
+    },
+    {
+      "id": "src.signal",
+      "fnRef": "sdk.factor.signal",
+      "green": true,
+      "reasons": [],
+      "artifact": "v2/artifacts/src.signal.generated.py"
+    },
+    {
+      "id": "term.display",
+      "fnRef": "terminal.display",
+      "green": true,
+      "reasons": [],
+      "artifact": "v2/terminal/server.py"
+    },
+    {
+      "id": "tick_source",
+      "fnRef": "sdk.source.tick_bars",
+      "green": true,
+      "reasons": [],
+      "artifact": "v2/artifacts/tick_source.generated.py"
+    }
+  ],
+  "source": "system_evidence_only",
+  "ai_declarations_ignored": true,
+  "c4": {
+    "single_card_window_ms": 5000,
+    "full_system_window_ms": 300000,
+    "single_card_observed_ms": 4.931,
+    "single_card_within_5s": true,
+    "stage3_all_done": true,
+    "stage4_all_ok": true,
+    "evidence_age_seconds": 794.295
+  },
+  "input_digest": "9ac820f081ef0420b2b6c2ca4e1b812abec32e2b590a8be9eb1d50c4da2e53cf"
+}

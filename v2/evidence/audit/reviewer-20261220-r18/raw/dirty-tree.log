@@ -1,6 +1,39 @@
-HEAD=6d2f4a9bc69944b4e2caaea0512701f07ace1ff6
-PARENT=d2b13d2f1e04e4d41c97a8e5087188be56971343
-SUBJECT=feat: R18 browser E2E workbench, codegen no legacy fallback, static constraint tests (574 passed)
-=== status --porcelain ===
-?? v2/evidence/audit/reviewer-20261220-r18/
-=== engine diff vs 48e38b1 ===
+HEAD=2d6de28049c18be0c5d1cfdc3664ba6b07bcc8cb
+PARENT=901953e00f54475391e944d736572ad862df53ec
+PRODUCTION_HEAD=6d2f4a9bc69944b4e2caaea0512701f07ace1ff6
+SUBJECT=docs: R18 strict verdict VERDICT-57 and reviewer package
+=== status --porcelain (tracked modified) ===
+v2/evidence/audit/VERDICT-57-r18-strict-final-audit.md
+v2/evidence/audit/reviewer-20261220-r18/MANIFEST-r18.json
+v2/evidence/audit/reviewer-20261220-r18/audit-pack.html
+v2/evidence/audit/reviewer-20261220-r18/constraints-ledger.json
+v2/evidence/audit/reviewer-20261220-r18/hwb-ledger.json
+v2/evidence/audit/reviewer-20261220-r18/progress.json
+v2/evidence/audit/reviewer-20261220-r18/raw/build_html_md_r18.py
+v2/evidence/audit/reviewer-20261220-r18/raw/build_manifest_r18.py
+v2/evidence/audit/reviewer-20261220-r18/raw/build_md_r18.py
+v2/evidence/audit/reviewer-20261220-r18/raw/build_r18.py
+v2/evidence/audit/reviewer-20261220-r18/raw/dirty-tree.log
+v2/evidence/audit/reviewer-20261220-r18/requirements-ledger.json
+v2/evidence/audit/reviewer-20261220-r18/verdict.json
+v2/evidence/test-layers/report.json
+v2/evidence/test-layers/report.md
+v2/evidence/test-layers/test-first.json
+v2/meta/codegen.py
+v2/tests/test-first-manifest.json
+v2/tests/test_constraint_static_r18.py
+v2/tools/test_layers_report.py
+=== untracked (excluding reviewer audit dir) ===
+v2/evidence/progress/progress.json
+v2/resources/codegen_templates.py
+v2/tests/test_progress_board_r19.py
+v2/tools/progress_board.py
+=== engine diff vs 48e38b1 (lines) ===
+0
+=== engine diff vs 6d2f4a9 (lines) ===
+0
+=== production .py changed committed 6d2f4a9..HEAD (excl reviewer builders) ===
+none
+=== note ===
+工作树含未提交的生产/工具改动：v2/meta/codegen.py 被精简并委托到未跟踪的 v2/resources/codegen_templates.py；另有未跟踪 R19 工具 v2/tools/progress_board.py 与测试 v2/tests/test_progress_board_r19.py。
+本 reviewer 未编写/未 revert/未 commit 上述改动；引擎目录零改动。R18 提交套件 574/0 与定向 5 passed 均在当前工作树复跑。

@@ -110,7 +110,7 @@
       "evidence": {
         "kind": "probe",
         "ref": "raw/layers.log",
-        "excerpt": "分层 L1 6 / L2 3 / L3 6 / L4 29 / L5 3，unclassified=[]，与 L0 引擎/L1 元/L2 配置/L3 定义/L4 产物/L5 运行时层次一致。",
+        "excerpt": "分层 L1 7 / L2 3 / L3 6 / L4 30 / L5 3，unclassified=[]，与 L0 引擎/L1 元/L2 配置/L3 定义/L4 产物/L5 运行时层次一致。",
         "evidence_file": "raw/layers.log",
         "gap": null
       }
@@ -735,7 +735,7 @@
         "excerpt": null,
         "evidence_file": null,
         "gap": {
-          "desc": "静态扫描缺失；v2/meta/codegen.py:24–49 仍硬编码 rolling_indicator/delay_feedback/dashboard_view/signal_pool/factor_perf 等具名 behavior 分支。",
+          "desc": "提交 HEAD 的 v2/meta/codegen.py 仍按 behavior kind 具名分支（rolling_indicator/delay_feedback/dashboard_view/signal_pool/factor_perf 等）；工作树未提交拆分把这些分支移入 v2/resources/codegen_templates.py，但三线归属仍缺白名单/扫描门禁证明。",
           "impact": "代码线混入具体业务名，违反‘代码线不含算子/模板/schema/流名’。",
           "retest": "补静态扫描证明 meta 代码线无具体业务名；将具名分支改为资源/配置驱动。"
         }

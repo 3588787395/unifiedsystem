@@ -54,3 +54,15 @@ def test_v11_terminal_reads_only_frames_and_has_no_second_channel():
     # 终端对帧只登记/搬运：on_frame 只 append + 广播；无引擎计算调用
     on_frame = srv.split("def on_frame", 1)[1].split("async def _broadcast", 1)[0]
     assert "frames.append" in on_frame and "engine" not in on_frame.lower()
+
+
+def test_m3_meta_codegen_has_no_concrete_behavior_template_names():
+    """M3/M5：元统一体 codegen 只是通用壳；具体 behavior/流/schema 模板名全部在资源线。"""
+    meta_src = (ROOT / "v2/meta/codegen.py").read_text(encoding="utf-8")
+    names = ["rolling_indicator", "tick_source", "factor_sink", "delta_source", "recorder", "signal_source", "delay_feedback", "materializer", "dashboard_view", "signal_pool", "exec_order", "factor_perf", "factor.ma20", "market.bars", "entity.snapshot"]
+    hits = [n for n in names if n in meta_src]
+    assert hits == [], hits
+    assert len(meta_src.splitlines()) <= 25
+    assert "from v2.resources.codegen_templates import render_code as _template_render" in meta_src
+    tpl = (ROOT / "v2/resources/codegen_templates.py").read_text(encoding="utf-8")
+    assert "def render_code(" in tpl and all(n in tpl for n in ("rolling_indicator", "tick_source", "signal_pool"))

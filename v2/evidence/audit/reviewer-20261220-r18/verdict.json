@@ -2,8 +2,12 @@
   "review_round": "R18",
   "reviewed_at": "2026-12-20",
   "reviewer": "fixed-reviewer-agent (AI, 非人类审批人)",
-  "head": "6d2f4a9bc69944b4e2caaea0512701f07ace1ff6",
-  "head_parent": "d2b13d2f1e04e4d41c97a8e5087188be56971343",
+  "head": "2d6de28049c18be0c5d1cfdc3664ba6b07bcc8cb",
+  "head_parent": "901953e00f54475391e944d736572ad862df53ec",
+  "production_head": "6d2f4a9bc69944b4e2caaea0512701f07ace1ff6",
+  "production_head_parent": "d2b13d2f1e04e4d41c97a8e5087188be56971343",
+  "head_grandparent": "48e38b108a666d47136f3cdfc568900ee6233480",
+  "boundary_note": "检出工作树 HEAD 2d6de28 为审核文档/证据提交；整改生产提交 6d2f4a9；6d2f4a9..2d6de28 仅含审核台账/证据 JSON/截图与本 reviewer 构建脚本，v2/engine 零改动，未改生产 .py/锁/审批单。工作树另存在未提交改动（非本 reviewer 编写，未 revert/未 commit）：v2/meta/codegen.py 精简为通用壳并委托到未跟踪的 v2/resources/codegen_templates.py；未跟踪 R19 工具 v2/tools/progress_board.py 与测试 v2/tests/test_progress_board_r19.py；探针/报告工具重生成的 v2/evidence/test-layers/*、v2/tests/test-first-manifest.json、v2/tests/test_constraint_static_r18.py、v2/tools/test_layers_report.py、v2/evidence/progress/progress.json。详见 raw/dirty-tree.log。",
   "method": "严格二元终审；不继承 R12–R17 宽松结论；关键命令独立复跑；逐条直接证据，证据不足/未执行即判不通过并写缺口。",
   "final_verdict": "不通过",
   "final_verdict_label": "不通过 / 不合格",
@@ -41,7 +45,7 @@
   },
   "blocking_items": [
     "lock status exit 1 / LOCK_MISMATCH 12；三单 pending（A-form-bit-order / B-ui-forced-visualization / C-module-switch-compile-elimination-syncviz），approvers=[]、无 signer；seal.lock 未变；seal 未执行。",
-    "托管最新运行仍针对 HEAD 48e38b108a666d47136f3cdfc568900ee6233480：CI run 50443001372 completed/success（unittest discover 与 verify_artifacts --all 步均 success）；v2-seal run 50443001375 completed/failure，第 6 步结界锁校验（含待审批检查 + 锁差量须被批准）failure，列出 12 项锁差量，第 7–12 步 loc/pytest/分层先测/R1–R7/stage3/stage4 全部 skipped。当前 HEAD 6d2f4a9bc69944b4e2caaea0512701f07ace1ff6 尚未重跑托管。证据：v2/evidence/ci/hosted-r17/github-hosted-runs.json、v2-seal-50443001375-logs.zip、v2-seal-logs-6-step.txt；zip 与抽取文本 sha256 一致。",
+    "托管最新运行仍针对 HEAD 48e38b108a666d47136f3cdfc568900ee6233480：CI run 50443001372 completed/success（unittest discover 与 verify_artifacts --all 步均 success）；v2-seal run 50443001375 completed/failure，第 6 步结界锁校验（含待审批检查 + 锁差量须被批准）failure，列出 12 项锁差量，第 7–12 步 loc/pytest/分层先测/R1–R7/stage3/stage4 全部 skipped。整改生产提交 6d2f4a9bc69944b4e2caaea0512701f07ace1ff6 及检出 HEAD 2d6de28049c18be0c5d1cfdc3664ba6b07bcc8cb 均尚未重跑托管。证据：v2/evidence/ci/hosted-r17/github-hosted-runs.json、v2-seal-50443001375-logs.zip、v2-seal-logs-6-step.txt；zip 与抽取文本 sha256 一致。",
     "t28_behavior_compare.py 以仓库内既有手写 baseline（operators.py legacy_fn）为对照，对 12 个生成实现逐事件比较 state/outputs。独立复跑：total=12/matched=12/exact_state=12/all_equivalent=true；discrimination_self_test 5/5 变异检出（identical / state_value / output_payload / output_stream / output_extra / output_missing / state_extra_null_allowed 均判等正确）；spec_oracle_ok=true，独立 SMA 规范 oracle（_spec_oracle_sma，不引用 operators.py/生成器）生成体与 legacy 12/12 窗值相等，末窗 101.5；t28 测试通过。"
   ],
   "p_items": [
@@ -57,7 +61,7 @@
       "id": "P2-c（托管 v2-seal 门禁）",
       "verdict": "fail",
       "closed": false,
-      "fact": "托管最新运行仍针对 HEAD 48e38b108a666d47136f3cdfc568900ee6233480：CI run 50443001372 completed/success（unittest discover 与 verify_artifacts --all 步均 success）；v2-seal run 50443001375 completed/failure，第 6 步结界锁校验（含待审批检查 + 锁差量须被批准）failure，列出 12 项锁差量，第 7–12 步 loc/pytest/分层先测/R1–R7/stage3/stage4 全部 skipped。当前 HEAD 6d2f4a9bc69944b4e2caaea0512701f07ace1ff6 尚未重跑托管。证据：v2/evidence/ci/hosted-r17/github-hosted-runs.json、v2-seal-50443001375-logs.zip、v2-seal-logs-6-step.txt；zip 与抽取文本 sha256 一致。",
+      "fact": "托管最新运行仍针对 HEAD 48e38b108a666d47136f3cdfc568900ee6233480：CI run 50443001372 completed/success（unittest discover 与 verify_artifacts --all 步均 success）；v2-seal run 50443001375 completed/failure，第 6 步结界锁校验（含待审批检查 + 锁差量须被批准）failure，列出 12 项锁差量，第 7–12 步 loc/pytest/分层先测/R1–R7/stage3/stage4 全部 skipped。整改生产提交 6d2f4a9bc69944b4e2caaea0512701f07ace1ff6 及检出 HEAD 2d6de28049c18be0c5d1cfdc3664ba6b07bcc8cb 均尚未重跑托管。证据：v2/evidence/ci/hosted-r17/github-hosted-runs.json、v2-seal-50443001375-logs.zip、v2-seal-logs-6-step.txt；zip 与抽取文本 sha256 一致。",
       "impact": "CI 虽绿，但 v2-seal 在 P0-6 闭环前 fail-closed；不得称全部托管门禁绿。",
       "reopen": "P0-6 闭环后重封，重跑 v2-seal 使第 6 步通过、7–12 步不再 skipped。"
     },
