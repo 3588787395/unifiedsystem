@@ -49,7 +49,7 @@
 - `test_constraint_table_count.py` — 2 用例，sha256 `540975108fa118d0…`，mtime_ns `1797628380583195000`
 - `test_layers_report.py` — 2 用例，sha256 `e3ddacb6384dade8…`，mtime_ns `1797654182833531000`
 - `test_evolution_lifecycle.py` — 5 用例，sha256 `b59d4cde1bb19565…`，mtime_ns `1797628992539462000`
-- `test_designer_api.py` — 3 用例，sha256 `84015dd107063ac9…`，mtime_ns `1797629285218099000`
+- `test_designer_api.py` — 3 用例，sha256 `1543ad353eb5e408…`，mtime_ns `1797673798224401000`
 - `test_stage3_stage4_growth.py` — 5 用例，sha256 `dced4ec7544c645e…`，mtime_ns `1797659924133093000`
 - `test_r9_ui_backend.py` — 3 用例，sha256 `771716df6997dc4d…`，mtime_ns `1797630894793556000`
 - `test_boundary_visual_sync.py` — 5 用例，sha256 `f23de0e38c5114f3…`，mtime_ns `1797671857222888000`

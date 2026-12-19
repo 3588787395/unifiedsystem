@@ -2,7 +2,7 @@
   "id": "I-r23-test-version-consolidated",
   "title": "R18–R23 测试版冻结层整改 consolidated 审批（元统一体/终端/阵法，按用户导师代行规范）",
   "author": "lead",
-  "status": "pending",
+  "status": "approved",
   "created": "2026-12-19",
   "changed_files": [
     "meta/assemble.py",
@@ -69,6 +69,23 @@
     "method": "git revert 至 R17 后重跑 lock.py seal（低风险）",
     "decision": "未批准则回退"
   },
-  "approvers": [],
-  "approval_note": "等待导师子代理与独立审核子代理分别审批；作者 lead 不参与自批。"
+  "approvers": [
+    "mentor-agent:o_000bLRTX9Lw",
+    "independent-auditor:o_000bBfP5VeO"
+  ],
+  "approval_note": "经导师子代理 mentor-agent:o_000bLRTX9Lw 与独立审核子代理 independent-auditor:o_000bBfP5VeO 分别明确同意签署（均非作者 lead，2 名互异非作者）；仅用于测试版冻结层治理闭环，不等于稳定版人类放行。",
+  "approval_records": [
+    {
+      "approver": "mentor-agent:o_000bLRTX9Lw",
+      "decision": "approved",
+      "scope": "test-version freeze-layer consolidated change only; not stable release",
+      "basis": "v2/specs/mentor-led-iteration.md §5; VERDICT-59; 13/13 hashes verified"
+    },
+    {
+      "approver": "independent-auditor:o_000bBfP5VeO",
+      "decision": "approved",
+      "scope": "test-version freeze-layer governance closure only; G6/P2-c/P2-e not closed by signature",
+      "basis": "v2/specs/mentor-led-iteration.md §5; independent rerun 596 passed; 13/13 hashes verified"
+    }
+  ]
 }
