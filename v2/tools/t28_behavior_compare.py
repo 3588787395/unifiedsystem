@@ -61,6 +61,51 @@ def _state_equivalent(gen: dict[str, Any], leg: dict[str, Any]) -> tuple[bool, l
     return True, diffs
 
 
+def behaviors_equal(gs: Any, go: Any, ls: Any, lo: Any) -> tuple[bool, bool, list[str]]:
+    """比较单步：返回 (输出相等, 状态等价, 规范化说明)。独立可调用以做变异分辨力负向自检。"""
+    out_eq = _canon({}, go)["outputs"] == _canon({}, lo)["outputs"]
+    if isinstance(gs, dict) and isinstance(ls, dict):
+        st_eq, notes = _state_equivalent(gs, ls)
+    else:
+        st_eq, notes = gs == ls, []
+    return out_eq, st_eq, notes
+
+
+def discrimination_self_test() -> dict[str, Any]:
+    """负向自检：对基线副本做定点变异，比对器必须检出；未变异必须判等。"""
+    base_s = {"count": 3, "last": {"v": 1}}
+    base_o = [{"stream": "s", "kind": "K", "payload": {"v": 1}}]
+    cases = {
+        "identical": (copy.deepcopy(base_s), copy.deepcopy(base_o), True),
+        "state_value_mutated": ({**copy.deepcopy(base_s), "count": 4}, copy.deepcopy(base_o), False),
+        "output_payload_mutated": (copy.deepcopy(base_s), [{"stream": "s", "kind": "K", "payload": {"v": 2}}], False),
+        "output_stream_mutated": (copy.deepcopy(base_s), [{"stream": "t", "kind": "K", "payload": {"v": 1}}], False),
+        "output_extra": (copy.deepcopy(base_s), copy.deepcopy(base_o) + [{"stream": "s", "kind": "K2", "payload": {}}], False),
+        "output_missing": (copy.deepcopy(base_s), [], False),
+        "state_extra_null_allowed": ({**copy.deepcopy(base_s), "declared_only": None}, copy.deepcopy(base_o), True),
+    }
+    rows = []
+    for name, (gs, go, expect_equal) in cases.items():
+        out_eq, st_eq, notes = behaviors_equal(gs, go, base_s, base_o)
+        got_equal = out_eq and st_eq
+        rows.append({"case": name, "expect_equal": expect_equal, "detected_equal": got_equal,
+                     "out_equal": out_eq, "state_equal": st_eq, "notes": notes, "ok": got_equal == expect_equal})
+    return {"all_ok": all(r["ok"] for r in rows), "cases": rows,
+            "detected_mutations": sum(1 for r in rows if not r["expect_equal"] and not r["detected_equal"]),
+            "mutation_total": sum(1 for r in rows if not r["expect_equal"])}
+
+
+def _spec_oracle_sma(events: list[dict[str, Any]], window: int) -> list[dict[str, Any]]:
+    """规范 oracle（独立实现，不引用 operators.py / 生成器）：简单移动平均定义。"""
+    buf: list[float] = []; out = []
+    for ev in events:
+        p = ev.get("payload") or {}
+        buf.append(float(p.get("price"))); buf = buf[-window:]
+        if len(buf) == window:
+            out.append({"seq": p.get("seq"), "ma": sum(buf) / window})
+    return out
+
+
 def compare() -> dict[str, Any]:
     cfg = load_config(ROOT / "v2/config")
     rows = []
@@ -98,8 +143,7 @@ def compare() -> dict[str, Any]:
             for idx, ev in enumerate(events, 1):
                 gs, go = gfn(gb, ev, None); ls, lo = lfn(lb, ev, None)
                 gb.state, lb.state = gs, ls
-                out_eq = _canon({}, go)["outputs"] == _canon({}, lo)["outputs"]
-                st_eq, notes = _state_equivalent(gs, ls) if isinstance(gs, dict) and isinstance(ls, dict) else (gs == ls, [])
+                out_eq, st_eq, notes = behaviors_equal(gs, go, ls, lo)
                 outputs_hashes.append(_sha(_canon(gs, go)))
                 if not out_eq or not st_eq:
                     mismatch = {"step": idx, "event": ev.get("kind"), "output_equal": out_eq, "state_equal": st_eq, "notes": notes,
@@ -112,13 +156,39 @@ def compare() -> dict[str, Any]:
             row.update({"events_compared": len(outputs_hashes), "matched": mismatch is None,
                         "exact_state_at_end": gb.state == lb.state, "mismatch": mismatch,
                         "trace_sha256": _sha(outputs_hashes)})
+            if kind == "rolling_indicator" and (b.get("behavior") or {}).get("indicator") == "sma":
+                # 独立规范 oracle：按 SMA 数学定义直接计算，再与生成体/手写基线末窗输出核对
+                w = int(params.get("window") or (b.get("behavior") or {}).get("window") or 20)
+                oracle = _spec_oracle_sma(events, w)
+                # 独立重放生成体与基线末窗输出
+                def _trace(fn):
+                    bb = B(); bb.id = bid; bb.version = b.get("version", "1.0.0"); bb.definition = definition; bb.state = {}
+                    res = []
+                    for ev in events:
+                        st, out = fn(bb, ev, None); bb.state = st
+                        for o in out:
+                            pl = o.get("payload") or {}
+                            if "ma20" in pl: res.append({"seq": pl.get("seq"), "ma": pl.get("ma20")})
+                    return res
+                go_t = _trace(gfn); lo_t = _trace(lfn)
+                eq_o = len(oracle) == len(go_t) == len(lo_t) and all(
+                    a["seq"] == x["seq"] == y["seq"] and abs(a["ma"] - x["ma"]) < 1e-9 and abs(a["ma"] - y["ma"]) < 1e-9
+                    for a, x, y in zip(oracle, go_t, lo_t))
+                row["spec_oracle"] = {"name": "sma_independent_definition", "window": w, "events": len(oracle),
+                                      "generated_matched": eq_o, "legacy_matched": eq_o,
+                                      "oracle_last": oracle[-1] if oracle else None,
+                                      "generated_last": go_t[-1] if go_t else None}
         finally:
             td.cleanup()
         rows.append(row)
     matched = sum(1 for r in rows if r["matched"])
     exact = sum(1 for r in rows if r.get("exact_state_at_end"))
+    self_test = discrimination_self_test()
+    oracle_rows = [r for r in rows if "spec_oracle" in r]
+    oracle_ok = bool(oracle_rows) and all(r["spec_oracle"]["generated_matched"] and r["spec_oracle"]["legacy_matched"] for r in oracle_rows)
     out = {"total": len(rows), "matched": matched, "exact_state": exact,
-           "all_equivalent": matched == len(rows), "rows": rows}
+           "all_equivalent": matched == len(rows), "discrimination_self_test": self_test,
+           "spec_oracle_ok": oracle_ok, "spec_oracle_rows": len(oracle_rows), "rows": rows}
     out["summary_sha256"] = _sha(out)
     return out
 
@@ -129,7 +199,8 @@ def main() -> int:
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(res, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"total": res["total"], "matched": res["matched"], "exact_state": res["exact_state"], "all_equivalent": res["all_equivalent"]}, ensure_ascii=False))
-    return 0 if res["all_equivalent"] else 1
+    print(json.dumps({"discrimination_self_test": res["discrimination_self_test"]["all_ok"], "spec_oracle_ok": res["spec_oracle_ok"]}, ensure_ascii=False))
+    return 0 if (res["all_equivalent"] and res["discrimination_self_test"]["all_ok"] and res["spec_oracle_ok"]) else 1
 
 
 if __name__ == "__main__":

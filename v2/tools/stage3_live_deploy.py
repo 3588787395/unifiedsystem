@@ -71,12 +71,14 @@ def event_for(body: dict[str, Any], i: int) -> tuple[str, str, dict[str, Any]]:
 
 def synthetic_test(body: dict[str, Any]) -> dict[str, Any]:
     """隔离跑生成产物：按 behavior kind 合成真实触发事件与定时事件，核对输出/状态。"""
-    import copy, tempfile
+    import copy, shutil, tempfile
     body = copy.deepcopy(body)
-    tmpd = tempfile.TemporaryDirectory(prefix="s3-synth-")
+    # 合成运行目录固定（不写随机 tmp 路径进生成代码）→ 生成测试产物字节确定，可跟踪且不脏工作树
+    synth_dir = Path(tempfile.gettempdir()) / "s3-synth-deterministic"
+    shutil.rmtree(synth_dir, ignore_errors=True); synth_dir.mkdir(parents=True, exist_ok=True)
     try:
         if (body.get("behavior") or {}).get("kind") == "factor_sink":
-            body.setdefault("params", {})["path"] = str(Path(tmpd.name) / "sink.jsonl")
+            body.setdefault("params", {})["path"] = str(synth_dir / "sink.jsonl")
         meta = MetaBody(resolver=None, declared_streams=set())
         rendered = meta.render_artifact(body, assemble(body, None))
         # 落盘测试：生成代码写入独立测试文件，再从磁盘 import 执行（非内存 exec 字符串）
@@ -115,7 +117,7 @@ def synthetic_test(body: dict[str, Any]) -> dict[str, Any]:
         return {"ok": bool(inputs > 0 and progressed), "inputs": inputs, "outputs": outputs,
                 "output_streams": sorted(out_streams), "state_sha256": sha_text(state_txt)}
     finally:
-        tmpd.cleanup()
+        shutil.rmtree(synth_dir, ignore_errors=True)
 
 
 def build_live_config(tmp: Path) -> tuple[Path, Path, list[dict[str, Any]]]:

@@ -1,32 +1,8 @@
-=== git HEAD ===
-f5ded7620a66f9c8dadc3f43eda941ff7e8c9a57
-=== git status --porcelain ===
- M "v2/docs/4-\345\256\241\346\240\270\350\247\204\350\214\203.md"
- M v2/evidence/audit/VERDICT-54-r12-full-audit.md
- M v2/evidence/audit/reviewer-20261220-r12/audit-pack.html
- M v2/evidence/audit/reviewer-20261220-r12/build_html_pack.py
- M v2/evidence/audit/reviewer-20261220-r12/progress.json
- M v2/evidence/audit/reviewer-20261220-r12/stage-ledger.json
- M v2/evidence/audit/reviewer-20261220-r12/verdict.json
- M v2/evidence/r12/R12-REWORK-REPORT.md
- M v2/spec.md
- M v2/tests/test_t28_bytes.py
-?? v2/evidence/audit/T2-8-handwritten-vs-generated.json
-?? v2/evidence/audit/reviewer-20261220-r15/
-?? v2/evidence/audit/reviewer-20261220-r16/
-?? v2/evidence/ci/hosted-r14/
-?? v2/tools/t28_behavior_compare.py
-=== git diff --stat ===
- ...256\241\346\240\270\350\247\204\350\214\203.md" |  14 +++
- v2/evidence/audit/VERDICT-54-r12-full-audit.md     |  74 +++++++++++++++
- .../audit/reviewer-20261220-r12/audit-pack.html    |  37 +++++---
- .../audit/reviewer-20261220-r12/build_html_pack.py |  53 +++++++----
- .../audit/reviewer-20261220-r12/progress.json      |  30 +++++-
- .../audit/reviewer-20261220-r12/stage-ledger.json  |   8 +-
- .../audit/reviewer-20261220-r12/verdict.json       | 101 ++++++++++++++++++---
- v2/evidence/r12/R12-REWORK-REPORT.md               |   4 +
- v2/spec.md                                         |  14 +++
- v2/tests/test_t28_bytes.py                         |  13 +++
- 10 files changed, 299 insertions(+), 49 deletions(-)
-=== engine porcelain ===
-engine-clean-check-done
+HEAD=3fecdc6332cad782ba4c9199a460fd5801db47c3
+PARENT=f5ded7620a66f9c8dadc3f43eda941ff7e8c9a57
+--- status ---
+ M v2/evidence/audit/reviewer-20261220-r16/raw/git-baseline.log
+ M v2/evidence/stage3/live-deploy/generated-tests/tpl.risk.02_test.py
+?? v2/evidence/audit/reviewer-20261220-r16/raw/governance-after-fix.log
+?? v2/evidence/audit/reviewer-20261220-r16/raw/pytest-full-after-fix.log
+--- engine diff ---

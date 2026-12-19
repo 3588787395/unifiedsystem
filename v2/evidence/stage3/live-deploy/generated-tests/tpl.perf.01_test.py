@@ -10,7 +10,7 @@ def build(params=None):
     _p = dict(params or {})
     from pathlib import Path
     import json
-    raw = Path(str(_p.get('path', "/tmp/s3-synth-3ta265cq/sink.jsonl")))
+    raw = Path(str(_p.get('path', "/tmp/s3-synth-deterministic/sink.jsonl")))
     if not raw.is_absolute():
         root = next((p for p in Path(__file__).resolve().parents if (p / 'v2/config').is_dir()), Path.cwd()); raw = root / raw
     raw.parent.mkdir(parents=True, exist_ok=True); raw.write_text('', encoding='utf-8')
@@ -21,4 +21,4 @@ def build(params=None):
         payload = event.get('payload', {}) or {}; raw.open('a', encoding='utf-8').write(json.dumps(payload, sort_keys=True, separators=(',', ':')) + '\n')
         state['written'] = int(state.get('written', 0)) + 1; state['last'] = payload; return state, []
     return fn
-# hash: sha256:165e244df351a9dc794111cb6d3443f8303f1c22d84d855e1a3bdad3234190f8
+# hash: sha256:ba55b4f0ff0d6ae9d0a5af37030484dc0ea04cffb86f58ddd09e50e12139be2c

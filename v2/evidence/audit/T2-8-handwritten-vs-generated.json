@@ -3,6 +3,82 @@
   "matched": 12,
   "exact_state": 12,
   "all_equivalent": true,
+  "discrimination_self_test": {
+    "all_ok": true,
+    "cases": [
+      {
+        "case": "identical",
+        "expect_equal": true,
+        "detected_equal": true,
+        "out_equal": true,
+        "state_equal": true,
+        "notes": [],
+        "ok": true
+      },
+      {
+        "case": "state_value_mutated",
+        "expect_equal": false,
+        "detected_equal": false,
+        "out_equal": true,
+        "state_equal": false,
+        "notes": [
+          "field mismatch: count"
+        ],
+        "ok": true
+      },
+      {
+        "case": "output_payload_mutated",
+        "expect_equal": false,
+        "detected_equal": false,
+        "out_equal": false,
+        "state_equal": true,
+        "notes": [],
+        "ok": true
+      },
+      {
+        "case": "output_stream_mutated",
+        "expect_equal": false,
+        "detected_equal": false,
+        "out_equal": false,
+        "state_equal": true,
+        "notes": [],
+        "ok": true
+      },
+      {
+        "case": "output_extra",
+        "expect_equal": false,
+        "detected_equal": false,
+        "out_equal": false,
+        "state_equal": true,
+        "notes": [],
+        "ok": true
+      },
+      {
+        "case": "output_missing",
+        "expect_equal": false,
+        "detected_equal": false,
+        "out_equal": false,
+        "state_equal": true,
+        "notes": [],
+        "ok": true
+      },
+      {
+        "case": "state_extra_null_allowed",
+        "expect_equal": true,
+        "detected_equal": true,
+        "out_equal": true,
+        "state_equal": true,
+        "notes": [
+          "generated-only null field: declared_only"
+        ],
+        "ok": true
+      }
+    ],
+    "detected_mutations": 5,
+    "mutation_total": 5
+  },
+  "spec_oracle_ok": true,
+  "spec_oracle_rows": 1,
   "rows": [
     {
       "id": "dashboard_view",
@@ -70,7 +146,22 @@
       "matched": true,
       "exact_state_at_end": true,
       "mismatch": null,
-      "trace_sha256": "33b916bfa3f38cb7b5b3875f559a77c016815b2f1b168c285a9edab487fd6131"
+      "trace_sha256": "33b916bfa3f38cb7b5b3875f559a77c016815b2f1b168c285a9edab487fd6131",
+      "spec_oracle": {
+        "name": "sma_independent_definition",
+        "window": 20,
+        "events": 11,
+        "generated_matched": true,
+        "legacy_matched": true,
+        "oracle_last": {
+          "seq": 30,
+          "ma": 101.5
+        },
+        "generated_last": {
+          "seq": 30,
+          "ma": 101.5
+        }
+      }
     },
     {
       "id": "materializer",
@@ -139,5 +230,5 @@
       "trace_sha256": "1b1be97ca9eeda8a8ade1fddae33f9b7ae56e2ca150c0d6f77ad5f38a0e7ea68"
     }
   ],
-  "summary_sha256": "ae6a3fdca69c6df757bbe57ad4b1141e086e5547155264556e05a52a6a086854"
+  "summary_sha256": "215f5eeb8aea8ac9892c1bd8c6f839bdb0432bb476666749e868d8d353759c89"
 }

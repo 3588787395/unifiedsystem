@@ -42,3 +42,52 @@ class V2PytestProtocolBridge(unittest.TestCase):
         self.assertEqual(s3["summary"]["templates_zero_unexpected_output"], [])
         self.assertTrue(s4["summary"]["all_ok"])
         self.assertTrue(s4["summary"]["runtime_load_all_ok"])
+
+    def test_bootstrap_probe_runtime_loads_all_14_without_engine(self):
+        import json
+        cp = subprocess.run([sys.executable, "-X", "utf8", "v2/tools/bootstrap_probe.py"], cwd=str(ROOT), capture_output=True, text=True, timeout=120)
+        self.assertEqual(cp.returncode, 0, cp.stderr[-500:])
+        d = json.loads(cp.stdout)
+        self.assertTrue(d["runtime_load"]["all_ok"])
+        self.assertEqual(len(d["runtime_load"]["loaded"]), 14)
+        self.assertTrue(all(d["runtime_load"]["loaded"].values()))
+        self.assertFalse(d["engine_participates"])
+
+    def test_t28_behavior_comparator_self_test_and_oracle(self):
+        import json
+        cp = subprocess.run([sys.executable, "-X", "utf8", "v2/tools/t28_behavior_compare.py"], cwd=str(ROOT), capture_output=True, text=True, timeout=120)
+        self.assertEqual(cp.returncode, 0, cp.stdout + cp.stderr)
+        ev = json.loads((ROOT / "v2/evidence/audit/T2-8-handwritten-vs-generated.json").read_text(encoding="utf-8"))
+        self.assertTrue(ev["all_equivalent"])
+        self.assertTrue(ev["discrimination_self_test"]["all_ok"])
+        self.assertTrue(ev["spec_oracle_ok"])
+
+    def test_v10_latency_evidence_under_25ms(self):
+        import json
+        ev = json.loads((ROOT / "v2/evidence/h-wb/V10-latency.json").read_text(encoding="utf-8"))
+        self.assertTrue(ev["all_under_limit"])
+        self.assertLess(ev["max_ms"], 25.0)
+        self.assertEqual(ev["limit_ms"], 25.0)
+        self.assertEqual(len(ev["samples_ms"]), 30)
+
+    def test_stage3_every_template_downstream_or_sink_effect(self):
+        import json
+        s3 = json.loads((ROOT / "v2/evidence/stage3/live-deploy/live-deploy-evidence.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(s3["templates"]), 100)
+        for tid, row in s3["templates"].items():
+            self.assertTrue(row["live_effect_observed"], tid)
+            if row["output_mode"] == "event":
+                self.assertGreater(row["live_outputs"], 0, tid)
+            else:
+                self.assertEqual(row["output_mode"], "sink_side_effect", tid)
+                self.assertTrue(row["sink_effect_observed"], tid)
+
+    def test_stage4_four_entries_and_ci_workflow_steps(self):
+        import json
+        ev = json.loads((ROOT / "v2/evidence/stage4/T4-5-8-four-entry.json").read_text(encoding="utf-8"))
+        self.assertTrue(ev["four_entries"]["all_ok"])
+        self.assertEqual(ev["four_entries"]["unique_pids"], 4)
+        self.assertEqual(ev["four_entries"]["unique_artifact_digests"], 1)
+        wf = (ROOT / ".github/workflows/v2-seal.yml").read_text(encoding="utf-8")
+        self.assertIn("v2/tools/stage3_live_deploy.py", wf)
+        self.assertIn("v2/tools/stage4_independent.py", wf)

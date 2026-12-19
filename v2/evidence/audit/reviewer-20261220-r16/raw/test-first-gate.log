@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "checked": 17,
+  "checked": 18,
   "violations": [],
   "entries": [
     {
@@ -154,6 +154,15 @@
       "impl_sha256": "5fd1d8eff390e73e2973ac31d7c311bcecc4502c146e909c409294942c80b52d",
       "test_mtime_ns": 1797644468426855000,
       "impl_mtime_ns": 1797644476206867000,
+      "order_ok_at_record": true
+    },
+    {
+      "test": "v2/tests/test_t28_bytes.py",
+      "impl": "v2/tools/t28_behavior_compare.py",
+      "test_sha256": "145b617bb7063b8a164c9c65a34478470f4c302da7817fc83076e8831d080a0c",
+      "impl_sha256": "0767809b5c8ed649ae1a5b2083aedb75a7f91c96c2ab505da0c9276b709fb710",
+      "test_mtime_ns": 1797652331496480000,
+      "impl_mtime_ns": 1797652979109845000,
       "order_ok_at_record": true
     }
   ]

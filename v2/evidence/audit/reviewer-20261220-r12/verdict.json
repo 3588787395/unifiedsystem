@@ -249,5 +249,28 @@
       "HUMAN-APPROVAL-REQUEST-R14.md": "b053316b53dd1d548f62ebc5218234e11e314e74eb63ff8274270abb7091bd47"
     },
     "final_verdict": "技术/规范复核有条件通过（证据级 CONDITIONAL PASS）；阶段2 恢复达标；阶段3 可启动；阶段4 证据级达成；最终验收未达成（保留：P0-1 人类治理事实 + P2-c 部分关闭 + P2-e；T2-8 保留继续挂账）。"
+  },
+  "r16": {
+    "reviewed_at": "2026-12-20",
+    "round": "R16 严格终审（VERDICT-55），二元口径，不继承 R12–R15 宽松结论",
+    "head": "3fecdc6332cad782ba4c9199a460fd5801db47c3",
+    "head_parent": "f5ded7620a66f9c8dadc3f43eda941ff7e8c9a57",
+    "final_verdict": "不通过 / 不合格",
+    "deliverable_dir": "v2/evidence/audit/reviewer-20261220-r16/",
+    "verdict_md": "v2/evidence/audit/VERDICT-55-r16-strict-final-audit.md",
+    "key_counts": {
+      "requirements_pass": 7,
+      "requirements_fail": 10,
+      "constraints_pass": 91,
+      "constraints_fail": 8,
+      "nc_closed": 6,
+      "nc_open": 7
+    },
+    "open_items": [
+      "P0-6/NC-08 结界上锁闭环未达成：lock exit1/12，三单 pending，approvers=[]，无 signer，seal 未执行。",
+      "P2-c 未关闭：v2-seal step6 failure，7–12 skipped；未对 3fecdc6 重跑。",
+      "P2-e 未关闭：T2-8 独立性保留；外部独立实现/黄金向量未取得。"
+    ],
+    "note": "本块为 R16 追加；上方 R12–R15 历史字段保留只读，不覆盖。R16 二元裁决与历史“closed/有条件通过”标签冲突时，以 R16 台账为准。"
   }
 }

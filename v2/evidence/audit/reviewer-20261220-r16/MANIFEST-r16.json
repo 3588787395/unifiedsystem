@@ -1,0 +1,222 @@
+{
+  "manifest_id": "MANIFEST-r16",
+  "reviewed_at": "2026-12-20",
+  "reviewer": "fixed-reviewer-agent (AI, 非人类审批人)",
+  "round": "R16 严格终审（VERDICT-55）",
+  "head": "3fecdc6332cad782ba4c9199a460fd5801db47c3",
+  "head_parent": "f5ded7620a66f9c8dadc3f43eda941ff7e8c9a57",
+  "method": "严格二元 pass/fail；独立复跑；不继承 R12–R15 宽松结论；证据不足即判不通过。",
+  "final_verdict": "不通过",
+  "final_verdict_label": "不通过 / 不合格",
+  "counts": {
+    "requirements_pass": 7,
+    "requirements_fail": 10,
+    "constraints_pass": 91,
+    "constraints_fail": 8,
+    "h": 25,
+    "wb": 14,
+    "nc_total": 13,
+    "nc_closed": 6,
+    "nc_open": 7
+  },
+  "measured": {
+    "pytest_full": "557 passed, 0 failed, 178.69s (pytest-full-after-fix.log)",
+    "governance_after_fix": "23 passed (governance-after-fix.log)",
+    "targeted_gates": "153 passed (targeted-gates.log)",
+    "lock": "exit 1, LOCK_MISMATCH 12 (lock-status.log)",
+    "verify_artifacts": "exit 0, 0 不一致 (verify-artifacts.log)",
+    "ci_r1_r7": "R1–R7 true (ci-r1-r7.log)",
+    "loc": "engine 332 / meta 639 / seed 157 / formation 286 / body_form 104 / stub 27 (loc.log)",
+    "layers": "L1 6 / L2 3 / L3 6 / L4 28 / L5 3, unclassified=[] (layers.log)",
+    "first_gate": "18 对 ok, no violation (test-first-gate.log)",
+    "bootstrap": "l1_regen_equal=true; runtime_load 14/14; engine_participates=false; validates_self=true (bootstrap-probe.log)",
+    "t28_behavior": "12/12 matched, exact_state 12, all_equivalent=true; factor_calc last:null recorded",
+    "hosted": "CI 50435184243 success; v2-seal 50435184261 failure step6; 7–12 skipped; head f5ded762"
+  },
+  "open_items": [
+    "P0-6/NC-08 结界上锁闭环未达成（lock exit1/12，三单 pending，approvers=[]，无 signer，seal 未执行）",
+    "P2-c 托管 v2-seal 未关闭（step6 failure，7–12 skipped；未对 3fecdc6 重跑）",
+    "P2-e T2-8 独立性保留未消除（外部独立实现/黄金向量未取得）"
+  ],
+  "deliverables": [
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r16/verdict.json",
+      "sha256": "f0d912120945164df004ef7150ec0e1671d5e697de22ccd65ed546b0ba52f46c",
+      "size": 2591
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r16/progress.json",
+      "sha256": "f9b001552686098dc70f762d3d25e6b8bb3cec366f666ff56c668e965972a2d6",
+      "size": 1562
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r16/stage-ledger.json",
+      "sha256": "eb6f91aee4bfc47df88eed26b9d9181eb50384370c9ca22ff0aa389e75fcd188",
+      "size": 2694
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r16/requirements-ledger.json",
+      "sha256": "58aa37a071456373cec6f55d8094725a57811e169589b10ba8d70c2d9c434aa2",
+      "size": 10127
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r16/nc-ledger.json",
+      "sha256": "409af4aa59983a7ec12cccd35027218df5bf10f542666c6dfc90b5f99c11b9d1",
+      "size": 5701
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r16/constraints-ledger.json",
+      "sha256": "bfb4def07115b49206c538dc71297f0b3313f5e02431f31b0ea6bccbb19dc5d3",
+      "size": 34477
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r16/hwb-ledger.json",
+      "sha256": "38280e84dadf3a32e32cdbf2d52b14dfc80d07df6808812dd8835f7f6bf37a2e",
+      "size": 15730
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r16/audit-pack.html",
+      "sha256": "d29eb9cbb3e7ba61f34f738f0c0f680b816d59b5f0117916a08127e39420d4d5",
+      "size": 1377833
+    },
+    {
+      "path": "v2/evidence/audit/VERDICT-55-r16-strict-final-audit.md",
+      "sha256": "4e42ad8043d1def9dfaed49aed81c498efb436dc274bbc107e1fd5ac83ab7077",
+      "size": 30067
+    }
+  ],
+  "raw_files": [
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r16/raw/bootstrap-probe.log",
+      "sha256": "c4e3af117b9b3167edf2a44c3bfd054ec16b41f9c3576dd945531a1f453ed8cb",
+      "size": 7802
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r16/raw/build_manifest_r16.py",
+      "sha256": "a20e1f400a0c5a5bd44f952a96d372e05d93f58d20c05784012fcbb6c45e5d6a",
+      "size": 3880
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r16/raw/build_r16.py",
+      "sha256": "ddeb6faad0d0e19955a6616245d68c7814aeecc90df7162e9102a6c6a68c9471",
+      "size": 36206
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r16/raw/ci-r1-r7.log",
+      "sha256": "422e061f1bcafee86e609359daf168c6353e6d2d62f4f9fff278733ac4c3d8bd",
+      "size": 148
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r16/raw/failing-test-rerun.log",
+      "sha256": "88fda80a344d46efd4b786dd5314845e90d66a1ab1a8377bca3a9778f153aa87",
+      "size": 1433
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r16/raw/git-baseline.log",
+      "sha256": "38d5d1772bc8ba57eba5cfd7ee275fb3cc0fd9597cbcca46c21cb384f874dc7e",
+      "size": 408
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r16/raw/governance-after-fix.log",
+      "sha256": "29470cf78ba38bfff7affbf13588789061085f7f3b92251f13422b8b17221c38",
+      "size": 99
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r16/raw/layers.log",
+      "sha256": "f4c3f9b0b9b26d75306923193528c0022f175da06f9a71e1c3736b5a762f63c0",
+      "size": 113
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r16/raw/loc.log",
+      "sha256": "4643373c19604ccfae734e8c7d91cca4218d9060c5de99d8ad8ea7c03105ada2",
+      "size": 471
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r16/raw/lock-status.log",
+      "sha256": "04cbaf98ec45bc4ec1d968e5f1a91b4543b7990023b1cf6caac9a699224b3211",
+      "size": 480
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r16/raw/pytest-full-after-fix.log",
+      "sha256": "df19b46cd767bc1e2ac583e9bcd96e469b26e20f02533212688908183344b44d",
+      "size": 672
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r16/raw/pytest-full.log",
+      "sha256": "cbe2f08a7734ce1e02c41c50ea93852fa0bf971339e57821cad53c346f83117e",
+      "size": 2017
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r16/raw/t28-behavior-test.log",
+      "sha256": "15f48f1e58e123f1f5bcaf739a25b041a69e88e8be38c4e966dd357cb8d43a17",
+      "size": 98
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r16/raw/targeted-gates.log",
+      "sha256": "e13da4b7bd5b4f9d879a3a62a7db6f406a86ac64f1fa3ce4155b5ac5e3384136",
+      "size": 261
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r16/raw/test-first-gate.log",
+      "sha256": "5ffd2f68c9da1dbb98887660c191d58367953d8d00ded1a6f202a2be0a49632a",
+      "size": 7573
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r16/raw/verify-artifacts.log",
+      "sha256": "784eb49f632ee756bba3d42fd9ad9c920e2fe70d6f04f0e4205b8655fd1873bc",
+      "size": 485
+    }
+  ],
+  "reference_evidence": [
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r15/raw/hosted-runs.json",
+      "sha256": "03b4ab752554342074c930751ca226b8dc2d229138683c78dc335b0a23318032",
+      "size": 5460
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r15/raw/hosted-checks.log",
+      "sha256": "2a5daffb8ebe4155676bcfa46297e0105bb32067f01cb940e86b4d31a7207da4",
+      "size": 1628
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r15/raw/credential-scan.log",
+      "sha256": "339ea61b5771bfc1a47181837117c529b06c359add2275242dfef406f4ea1a24",
+      "size": 751
+    },
+    {
+      "path": "v2/evidence/audit/T2-8-handwritten-vs-generated.json",
+      "sha256": "cf1455db13be62a7e43917794a835dec356efc15d42441aa2c8e068f2898e879",
+      "size": 4499
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r12/raw/VIZ-boundary-protocol.png",
+      "sha256": "d38f1dded36b975878aeb99d6c76767b48682cd1f888ad8d8ffa3793734c6455",
+      "size": 425065
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r12/raw/VIZ-boundary-blocked.png",
+      "sha256": "03ea3f5345798c5914271bed73a1584b1d78bd86faf99d17366dd32d12c73951",
+      "size": 284152
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r12/raw/H-WB-walkthrough.png",
+      "sha256": "1d5fc7ba53cd191dc72585ac05ea454302dcc400271023636b28149796243008",
+      "size": 280324
+    }
+  ],
+  "boundary_hashes": {
+    "seal.lock.json": "6c42de22903decd865757e51bd5399b1967b1f6865d4c57d7d0962cd5ac22890",
+    "PENDING-APPROVALS.json": "3acc7e6bca297b3ad6f6848d345a70ab9323d6c52f1184398c6995c3550deaf5",
+    "spec.md": "b9ca2abfe1dc06a251db5069c452af4e76b3ac7dad020d648d27cc9db528faf5"
+  },
+  "boundary_notes": [
+    "未改生产实现/配置/锁/审批单/历史 VERDICT-42–54/既有封存四件；未执行 seal；未代签/伪造审批；未写凭据。",
+    "HEAD 3fecdc6 移除被跟踪运行期 jsonl、新增 T2-8 工具/测试与审计证据；生产源码未改。"
+  ],
+  "raw_notes": {
+    "pytest-full-after-fix.log": "权威全量测试：557 passed / 0 failed, 178.69s（修复后）。",
+    "pytest-full.log": "历史留档：修复前 556 passed / 1 failed（test_runtime_outputs_are_not_tracked），不作为当前结论。",
+    "failing-test-rerun.log": "历史留档：修复前失败用例复现记录，不作为当前结论。",
+    "governance-after-fix.log": "治理测试修复后 23 passed。"
+  }
+}

@@ -54,10 +54,10 @@
       "files": [
         {
           "file": "test_t28_bytes.py",
-          "sha256": "145b617bb7063b8a164c9c65a34478470f4c302da7817fc83076e8831d080a0c",
-          "mtime_ns": 1797652331496480000,
-          "bytes": 2235,
-          "case_count": 5
+          "sha256": "ec8686c0f84dba868cd2e658efba61199c16fc0cf9ee90742da55e3cb3830c07",
+          "mtime_ns": 1797653840014204000,
+          "bytes": 3011,
+          "case_count": 6
         },
         {
           "file": "test_meta_generation.py",
@@ -74,7 +74,7 @@
           "case_count": 9
         }
       ],
-      "cases": 17
+      "cases": 18
     },
     "L3": {
       "name": "注入",
@@ -249,7 +249,7 @@
         {
           "file": "test_layers_report.py",
           "sha256": "e3ddacb6384dade853240b5b63a13f6de6becd326ef56723b684cc18d7154bde",
-          "mtime_ns": 1797628421813771000,
+          "mtime_ns": 1797654182833531000,
           "bytes": 1004,
           "case_count": 2
         },
@@ -290,10 +290,10 @@
         },
         {
           "file": "test_unittest_protocol_bridge.py",
-          "sha256": "8eb2f8b1856bf14e82af741fd4bae0994a6bcd8adc0ab7614b4a6c5c6ad00abe",
-          "mtime_ns": 1797643019152459000,
-          "bytes": 2532,
-          "case_count": 5
+          "sha256": "de508b254a302b272f41dd0bed63ba4fe1076f9f647a99b551009c6828317d0d",
+          "mtime_ns": 1797653840019204000,
+          "bytes": 5277,
+          "case_count": 10
         },
         {
           "file": "test_audit_concurrency_persistence.py",
@@ -312,7 +312,7 @@
         {
           "file": "test_stage3_live_and_stage4_independent.py",
           "sha256": "24c433a20cabfdd40d8ed308defd3c639a47253836da82bb02e6fbf3735f6d19",
-          "mtime_ns": 1797644468426855000,
+          "mtime_ns": 1797653840009204000,
           "bytes": 7393,
           "case_count": 8
         },
@@ -322,9 +322,16 @@
           "mtime_ns": 1797641370914397000,
           "bytes": 4851,
           "case_count": 3
+        },
+        {
+          "file": "test_r16_strict_gaps.py",
+          "sha256": "085a122da98d5de035fd2fd872175b9dfe1f98c86df125a5aaf1c3c417bb215b",
+          "mtime_ns": 1797654182838531000,
+          "bytes": 3866,
+          "case_count": 5
         }
       ],
-      "cases": 281
+      "cases": 291
     },
     "L5": {
       "name": "时间旅行",
@@ -492,7 +499,7 @@
     {
       "file": "test_layers_report.py",
       "sha256": "e3ddacb6384dade853240b5b63a13f6de6becd326ef56723b684cc18d7154bde",
-      "mtime_ns": 1797628421813771000,
+      "mtime_ns": 1797654182833531000,
       "bytes": 1004,
       "case_count": 2
     },
@@ -560,6 +567,13 @@
       "case_count": 8
     },
     {
+      "file": "test_r16_strict_gaps.py",
+      "sha256": "085a122da98d5de035fd2fd872175b9dfe1f98c86df125a5aaf1c3c417bb215b",
+      "mtime_ns": 1797654182838531000,
+      "bytes": 3866,
+      "case_count": 5
+    },
+    {
       "file": "test_r9_ui_backend.py",
       "sha256": "771716df6997dc4dbb3708eb3ab8cc8bf81ea317fb938ee837c5a74fe46b02c2",
       "mtime_ns": 1797630894793556000,
@@ -618,7 +632,7 @@
     {
       "file": "test_stage3_live_and_stage4_independent.py",
       "sha256": "24c433a20cabfdd40d8ed308defd3c639a47253836da82bb02e6fbf3735f6d19",
-      "mtime_ns": 1797644468426855000,
+      "mtime_ns": 1797653840009204000,
       "bytes": 7393,
       "case_count": 8
     },
@@ -631,10 +645,10 @@
     },
     {
       "file": "test_t28_bytes.py",
-      "sha256": "145b617bb7063b8a164c9c65a34478470f4c302da7817fc83076e8831d080a0c",
-      "mtime_ns": 1797652331496480000,
-      "bytes": 2235,
-      "case_count": 5
+      "sha256": "ec8686c0f84dba868cd2e658efba61199c16fc0cf9ee90742da55e3cb3830c07",
+      "mtime_ns": 1797653840014204000,
+      "bytes": 3011,
+      "case_count": 6
     },
     {
       "file": "test_terminal_contract.py",
@@ -652,10 +666,10 @@
     },
     {
       "file": "test_unittest_protocol_bridge.py",
-      "sha256": "8eb2f8b1856bf14e82af741fd4bae0994a6bcd8adc0ab7614b4a6c5c6ad00abe",
-      "mtime_ns": 1797643019152459000,
-      "bytes": 2532,
-      "case_count": 5
+      "sha256": "de508b254a302b272f41dd0bed63ba4fe1076f9f647a99b551009c6828317d0d",
+      "mtime_ns": 1797653840019204000,
+      "bytes": 5277,
+      "case_count": 10
     }
   ],
   "test_first": {
@@ -759,7 +773,7 @@
       {
         "test": "test_layers_report.py",
         "sha256": "e3ddacb6384dade853240b5b63a13f6de6becd326ef56723b684cc18d7154bde",
-        "mtime_ns": 1797628421813771000
+        "mtime_ns": 1797654182833531000
       },
       {
         "test": "test_lock_outside_files.py",
@@ -807,6 +821,11 @@
         "mtime_ns": 1797618500966565000
       },
       {
+        "test": "test_r16_strict_gaps.py",
+        "sha256": "085a122da98d5de035fd2fd872175b9dfe1f98c86df125a5aaf1c3c417bb215b",
+        "mtime_ns": 1797654182838531000
+      },
+      {
         "test": "test_r9_ui_backend.py",
         "sha256": "771716df6997dc4dbb3708eb3ab8cc8bf81ea317fb938ee837c5a74fe46b02c2",
         "mtime_ns": 1797630894793556000
@@ -849,7 +868,7 @@
       {
         "test": "test_stage3_live_and_stage4_independent.py",
         "sha256": "24c433a20cabfdd40d8ed308defd3c639a47253836da82bb02e6fbf3735f6d19",
-        "mtime_ns": 1797644468426855000
+        "mtime_ns": 1797653840009204000
       },
       {
         "test": "test_stage3_stage4_growth.py",
@@ -858,8 +877,8 @@
       },
       {
         "test": "test_t28_bytes.py",
-        "sha256": "145b617bb7063b8a164c9c65a34478470f4c302da7817fc83076e8831d080a0c",
-        "mtime_ns": 1797652331496480000
+        "sha256": "ec8686c0f84dba868cd2e658efba61199c16fc0cf9ee90742da55e3cb3830c07",
+        "mtime_ns": 1797653840014204000
       },
       {
         "test": "test_terminal_contract.py",
@@ -873,8 +892,8 @@
       },
       {
         "test": "test_unittest_protocol_bridge.py",
-        "sha256": "8eb2f8b1856bf14e82af741fd4bae0994a6bcd8adc0ab7614b4a6c5c6ad00abe",
-        "mtime_ns": 1797643019152459000
+        "sha256": "de508b254a302b272f41dd0bed63ba4fe1076f9f647a99b551009c6828317d0d",
+        "mtime_ns": 1797653840019204000
       }
     ]
   }

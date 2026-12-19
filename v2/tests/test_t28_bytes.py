@@ -46,3 +46,16 @@ def test_handwritten_legacy_vs_generated_behavior_equivalence():
     # 唯一规范化项有明确记录（生成体多带 schema 声明的 last:null），不是静默忽略
     notes = {r["id"]: r.get("normalized_state_notes") for r in res["rows"] if r.get("normalized_state_notes")}
     assert notes == {"factor_calc": ["generated-only null field: last"]}, notes
+
+
+def test_t28_behavior_discrimination_and_spec_oracle():
+    """R16 补强：行为比对器变异分辨力负向自检 + 独立 SMA 规范 oracle 校验基线/生成体。"""
+    from v2.tools import t28_behavior_compare
+    st = t28_behavior_compare.discrimination_self_test()
+    assert st["all_ok"] is True and st["detected_mutations"] == st["mutation_total"] == 5, st
+    res = t28_behavior_compare.compare()
+    assert res["discrimination_self_test"]["all_ok"] is True
+    assert res["spec_oracle_ok"] is True and res["spec_oracle_rows"] >= 1
+    fc = next(r for r in res["rows"] if r["id"] == "factor_calc")
+    assert fc["spec_oracle"]["generated_matched"] and fc["spec_oracle"]["legacy_matched"]
+    assert abs(fc["spec_oracle"]["oracle_last"]["ma"] - 101.5) < 1e-9

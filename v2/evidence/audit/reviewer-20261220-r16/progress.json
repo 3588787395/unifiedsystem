@@ -1,0 +1,17 @@
+{
+  "round": "R16 严格终审",
+  "reviewed_at": "2026-12-20",
+  "verdict": "VERDICT-55",
+  "head": "3fecdc6332cad782ba4c9199a460fd5801db47c3",
+  "head_parent": "f5ded7620a66f9c8dadc3f43eda941ff7e8c9a57",
+  "final_acceptance": "不通过",
+  "verified_requirements": "7/17",
+  "green_bodies": "14/14 常驻+生成业务体；100/100 模板活部署（测试证据；19/100 未观测下游事件）",
+  "open_items": [
+    "lock status exit 1 / LOCK_MISMATCH 12；三单 pending（A-form-bit-order / B-ui-forced-visualization / C-module-switch-compile-elimination-syncviz），approvers=[]、无 signer；seal.lock 未变；seal 未执行。",
+    "CI run 50435184243 success；v2-seal run 50435184261 第 6 步结界锁校验 failure，第 7–12 步 loc/pytest/分层先测/R1–R7/stage3/stage4 全部 skipped；托管 head_sha=f5ded762（父提交），未对 3fecdc6 重跑。",
+    "新到 t28_behavior_compare.py：以仓库内既有手写 baseline（operators.py legacy_fn）为对照，对 12 个生成实现逐事件比较 state/outputs。独立复跑：total=12/matched=12/exact_state=12/all_equivalent=true；trace_sha 与证据 JSON 逐行一致；唯一规范化项 factor_calc 生成体多带 schema 声明字段 last:null，已在 normalized_state_notes 显式记录；t28 测试 5 passed。"
+  ],
+  "p2e_verdict": "未关闭（保留）：行为等价于库内 legacy 基线已取证；外部独立实现/黄金向量未取得。",
+  "r15_reference": "VERDICT-54 / R15 托管证据仅作只读引用，本轮独立复跑不沿用其结论。"
+}
