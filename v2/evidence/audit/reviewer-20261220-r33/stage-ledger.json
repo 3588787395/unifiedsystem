@@ -14,7 +14,7 @@
         "P0-8 无伪造"
       ],
       "sub": [
-        "P0-1 通过（loc：engine 332/meta 607/seed 157/formation 286/body_form 104/stub 27 全达标，raw/loc.log）。",
+        "P0-1 通过（loc：engine 332/meta 607/seed 157/formation 286/body_form 104/stub 27 全达标，raw/loc-r33b.log）。",
         "P0-2/P0-3/P0-4/P0-5 由全量 pytest 支撑；R33b HEAD 4f529d5 全量 608 passed 0 failed（exit 0），定向 test_r33_delivery_packets 3 passed。",
         "P0-8 代码审计未见伪造；本轮未重跑 45 步浏览器 E2E（R32 提交件截图与证据保留只读引用）。",
         "P0-6：基线锁 6c42de22…ac22890，V2_BASELINE_LOCK 指向它时 LOCK_OK exit 0；PENDING items=0；DECISION-I/J/K/L approved；边界：稳定版人类终审仍开放。"

@@ -77,7 +77,7 @@
 - 无 `continue-on-error`/`|| true`；无 `ghp_`/`github_pat_`/Authorization/PRIVATE KEY 泄露。
 - tag-push run `50550725381` 在 new-tag zero-base 上 fail-closed 属预期，meta/README 已记明，不冒充候选 main run。
 - 历史：首跑 `50548932552` 因 external-ref manifest 误含本地 `__pycache__/*.pyc` 在干净检出失败；`2b3bf1e` 已从 manifest 排除 pyc 并保留失败记录（README 记明），未被掩盖。
-- **局限**：仅本地下载件核验，未联网回拉服务端；托管 head 为 `9543048`，归档提交 `f07afcb` 本身未在托管 CI/v2-seal 重跑；tag 本身不打到托管 CI。
+- **局限**：仅本地下载件核验，未联网回拉服务端；托管 head 为 `9543048`，tag 后文档/证据修复提交 `f07afcb`/`4f529d5` 本身未在托管 CI/v2-seal 重跑；tag 本身不打到托管 CI。
 
 ## 五、P1-E signal_pool 子体内联 —— 非阻断残余
 
@@ -103,7 +103,7 @@
 
 | 阶段 | 二元 | 证据/缺口 |
 |---|---|---|
-| STAGE-0 | pass | P0-1 通过（loc：engine 332/meta 607/seed 157/formation 286/body_form 104/stub 27 全达标，raw/loc.log）。；P0-2/P0-3/P0-4/P0-5 由全量 pytest 支撑；R33b HEAD 4f529d5 全量 608 passed 0 failed（exit 0），定向 test_r33_delivery_packets 3 passed。；P0-8 代码审计未见伪造；本轮未重跑 45 步浏览器 E2E（R32 提交件截图与证据保留只读引用）。；P0-6：基线锁 6c42de22…ac22890，V2_BASELINE_LOCK 指向它时 LOCK_OK exit 0；PENDING items=0；DECISION-I/J/K/L approved；边界：稳定版人类终审仍开放。 |
+| STAGE-0 | pass | P0-1 通过（loc：engine 332/meta 607/seed 157/formation 286/body_form 104/stub 27 全达标，raw/loc-r33b.log）。；P0-2/P0-3/P0-4/P0-5 由全量 pytest 支撑；R33b HEAD 4f529d5 全量 608 passed 0 failed（exit 0），定向 test_r33_delivery_packets 3 passed。；P0-8 代码审计未见伪造；本轮未重跑 45 步浏览器 E2E（R32 提交件截图与证据保留只读引用）。；P0-6：基线锁 6c42de22…ac22890，V2_BASELINE_LOCK 指向它时 LOCK_OK exit 0；PENDING items=0；DECISION-I/J/K/L approved；边界：稳定版人类终审仍开放。 |
 | STAGE-1 | pass | source→calc→sink 纵向打通；bootstrap_probe runtime_load 15/15 all_ok、body_count=15、stream_count=20、l1_regen_equal=true。删除检验见 STAGE-2/STAGE-3（six_6=100/100）。 |
 | STAGE-2 | pass | 协议覆盖/生成/模块开关/同源用例本轮全绿；字节一致 15/15；行为等价 T2-8 13/13、discrimination true、spec_oracle true；loader 偏好生成、codegen 不回落手写注册表；E2E 生成应用新体；删除检验 six_6=100/100。；R31 新增 8 类行为体内部黄金数值向量 31 断言；第二 oracle 干净环境两遍复现 13/13、0 语义偏差。；缺口：残差（非阻断记录）：signal_pool 子体 delay/drain 内联未单独注册进引擎（P1-E，已列 KNOWN-RESIDUALS.md）；外部独立实现/外部黄金向量未取得（P2-e G1/G2 保留）。 |
 | STAGE-3 | pass | 活部署 live_effect_observed 100/100（zero_unexpected=[]）；linter≥30 用例通过；R1–R7 true；100 模板从生成模块加载；templates_done_six=100、all_done=true。 |
