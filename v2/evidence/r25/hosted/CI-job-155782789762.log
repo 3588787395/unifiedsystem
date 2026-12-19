@@ -1,0 +1,171 @@
+﻿2026-12-19T12:30:14.4840228Z Current runner version: '2.338.2'
+2026-12-19T12:30:14.4870489Z ##[group]Runner Image Provisioner
+2026-12-19T12:30:14.4871509Z Hosted Compute Agent
+2026-12-19T12:30:14.4872367Z Version: 20261207.648
+2026-12-19T12:30:14.4873164Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-19T12:30:14.4874151Z Build Date: 2026-12-07T12:11:09Z
+2026-12-19T12:30:14.4875068Z Worker ID: {1d1bb009-8af2-414e-bdfc-3a3409542826}
+2026-12-19T12:30:14.4876032Z Region: westus2
+2026-12-19T12:30:14.4876809Z Cloud: Azure
+2026-12-19T12:30:14.4877507Z ##[endgroup]
+2026-12-19T12:30:14.4879360Z ##[group]Operating System
+2026-12-19T12:30:14.4880265Z Ubuntu
+2026-12-19T12:30:14.4880917Z 26.04.1
+2026-12-19T12:30:14.4881654Z LTS
+2026-12-19T12:30:14.4882307Z ##[endgroup]
+2026-12-19T12:30:14.4883026Z ##[group]Runner Image
+2026-12-19T12:30:14.4883852Z Image: ubuntu-26.04
+2026-12-19T12:30:14.4884614Z Version: 20261214.36.1
+2026-12-19T12:30:14.4886296Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-19T12:30:14.4888533Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-19T12:30:14.4889957Z ##[endgroup]
+2026-12-19T12:30:14.4891502Z ##[group]GITHUB_TOKEN Permissions
+2026-12-19T12:30:14.4894046Z Contents: read
+2026-12-19T12:30:14.4894792Z Metadata: read
+2026-12-19T12:30:14.4895581Z Packages: read
+2026-12-19T12:30:14.4896326Z ##[endgroup]
+2026-12-19T12:30:14.4899494Z Secret source: Actions
+2026-12-19T12:30:14.4900631Z Cache mode: write
+2026-12-19T12:30:14.4901470Z Prepare workflow directory
+2026-12-19T12:30:14.5220653Z Prepare all required actions
+2026-12-19T12:30:14.5276230Z Getting action download info
+2026-12-19T12:30:14.9439710Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-19T12:30:15.0202684Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-19T12:30:15.1897310Z Complete job name: verify
+2026-12-19T12:30:15.2606913Z ##[group]Run actions/checkout@v4
+2026-12-19T12:30:15.2607666Z with:
+2026-12-19T12:30:15.2608278Z   repository: 3588787395/unifiedsystem
+2026-12-19T12:30:15.2611561Z   token: ***
+2026-12-19T12:30:15.2611950Z   ssh-strict: true
+2026-12-19T12:30:15.2612336Z   ssh-user: git
+2026-12-19T12:30:15.2612731Z   persist-credentials: true
+2026-12-19T12:30:15.2613179Z   clean: true
+2026-12-19T12:30:15.2613573Z   sparse-checkout-cone-mode: true
+2026-12-19T12:30:15.2614025Z   fetch-depth: 1
+2026-12-19T12:30:15.2614410Z   fetch-tags: false
+2026-12-19T12:30:15.2614803Z   show-progress: true
+2026-12-19T12:30:15.2615202Z   lfs: false
+2026-12-19T12:30:15.2615560Z   submodules: false
+2026-12-19T12:30:15.2615948Z   set-safe-directory: true
+2026-12-19T12:30:15.2616381Z   allow-unsafe-pr-checkout: false
+2026-12-19T12:30:15.2617021Z ##[endgroup]
+2026-12-19T12:30:15.3436794Z Syncing repository: 3588787395/unifiedsystem
+2026-12-19T12:30:15.3438722Z ##[group]Getting Git version info
+2026-12-19T12:30:15.3439540Z Working directory is '/home/runner/work/unifiedsystem/unifiedsystem'
+2026-12-19T12:30:15.3440556Z [command]/usr/bin/git version
+2026-12-19T12:30:15.3482953Z git version 2.56.1
+2026-12-19T12:30:15.3501963Z ##[endgroup]
+2026-12-19T12:30:15.3515955Z Temporarily overriding HOME='/home/runner/work/_temp/975fbefb-8da0-41cb-9d57-e1bdfcd48126' before making global git config changes
+2026-12-19T12:30:15.3517673Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-19T12:30:15.3530647Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/unifiedsystem/unifiedsystem
+2026-12-19T12:30:15.4325611Z Deleting the contents of '/home/runner/work/unifiedsystem/unifiedsystem'
+2026-12-19T12:30:15.4328679Z ##[group]Initializing the repository
+2026-12-19T12:30:15.4333441Z [command]/usr/bin/git init /home/runner/work/unifiedsystem/unifiedsystem
+2026-12-19T12:30:15.5603842Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-19T12:30:15.5605255Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-19T12:30:15.5607312Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-19T12:30:15.5608601Z hint: call:
+2026-12-19T12:30:15.5609219Z hint:
+2026-12-19T12:30:15.5610061Z hint: 	git config --global init.defaultBranch <name>
+2026-12-19T12:30:15.5610994Z hint:
+2026-12-19T12:30:15.5611825Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-19T12:30:15.5613204Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-19T12:30:15.5614292Z hint:
+2026-12-19T12:30:15.5614947Z hint: 	git branch -m <name>
+2026-12-19T12:30:15.5615710Z hint:
+2026-12-19T12:30:15.5616667Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-19T12:30:15.5618391Z Initialized empty Git repository in /home/runner/work/unifiedsystem/unifiedsystem/.git/
+2026-12-19T12:30:15.5623335Z [command]/usr/bin/git remote add origin https://github.com/3588787395/unifiedsystem
+2026-12-19T12:30:15.5672359Z ##[endgroup]
+2026-12-19T12:30:15.5673963Z ##[group]Disabling automatic garbage collection
+2026-12-19T12:30:15.5675524Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-19T12:30:15.5714366Z ##[endgroup]
+2026-12-19T12:30:15.5715053Z ##[group]Setting up auth
+2026-12-19T12:30:15.5720919Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T12:30:15.5751054Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T12:30:15.6104419Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T12:30:15.6137381Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T12:30:15.6380469Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T12:30:15.6412243Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T12:30:15.6655518Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-19T12:30:15.6691589Z ##[endgroup]
+2026-12-19T12:30:15.6692793Z ##[group]Fetching the repository
+2026-12-19T12:30:15.6700330Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +b4f4899713bcbee499bf8914112d67649bb89431:refs/remotes/origin/main
+2026-12-19T12:30:20.1351509Z From https://github.com/3588787395/unifiedsystem
+2026-12-19T12:30:20.1353035Z  * [new ref]         b4f4899713bcbee499bf8914112d67649bb89431 -> origin/main
+2026-12-19T12:30:20.1355858Z ##[endgroup]
+2026-12-19T12:30:20.1356850Z ##[group]Determining the checkout info
+2026-12-19T12:30:20.1358666Z ##[endgroup]
+2026-12-19T12:30:20.1365386Z [command]/usr/bin/git sparse-checkout disable
+2026-12-19T12:30:20.1432249Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-19T12:30:20.1464561Z ##[group]Checking out the ref
+2026-12-19T12:30:20.1469515Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-19T12:30:20.5388831Z Switched to a new branch 'main'
+2026-12-19T12:30:20.5392235Z branch 'main' set up to track 'origin/main'.
+2026-12-19T12:30:20.5435047Z ##[endgroup]
+2026-12-19T12:30:20.5486494Z [command]/usr/bin/git log -1 --format=%H
+2026-12-19T12:30:20.5505424Z b4f4899713bcbee499bf8914112d67649bb89431
+2026-12-19T12:30:20.5758236Z ##[group]Run actions/setup-python@v5
+2026-12-19T12:30:20.5758537Z with:
+2026-12-19T12:30:20.5758722Z   python-version: 3.11
+2026-12-19T12:30:20.5758936Z   check-latest: false
+2026-12-19T12:30:20.5760939Z   token: ***
+2026-12-19T12:30:20.5761129Z   update-environment: true
+2026-12-19T12:30:20.5761338Z   allow-prereleases: false
+2026-12-19T12:30:20.5761742Z   freethreaded: false
+2026-12-19T12:30:20.5761969Z ##[endgroup]
+2026-12-19T12:30:20.6844276Z ##[group]Installed versions
+2026-12-19T12:30:20.7149231Z (node:2117) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-19T12:30:20.7149861Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-19T12:30:20.7150456Z Successfully set up CPython (3.11.18)
+2026-12-19T12:30:20.7151099Z ##[endgroup]
+2026-12-19T12:30:20.7308622Z ##[group]Run PYTHONUTF8=1 python -X utf8 -m unittest discover -s tests -v
+2026-12-19T12:30:20.7309337Z [36;1mPYTHONUTF8=1 python -X utf8 -m unittest discover -s tests -v[0m
+2026-12-19T12:30:20.7365104Z shell: /usr/bin/bash -e {0}
+2026-12-19T12:30:20.7365442Z env:
+2026-12-19T12:30:20.7365789Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T12:30:20.7366330Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-19T12:30:20.7366884Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T12:30:20.7367350Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T12:30:20.7367823Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T12:30:20.7368447Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-19T12:30:20.7368862Z ##[endgroup]
+2026-12-19T12:30:20.9335056Z 
+2026-12-19T12:30:20.9335685Z ----------------------------------------------------------------------
+2026-12-19T12:30:20.9336358Z Ran 0 tests in 0.000s
+2026-12-19T12:30:20.9336545Z 
+2026-12-19T12:30:20.9336647Z OK
+2026-12-19T12:30:20.9464622Z ##[group]Run python -X utf8 tools/verify_artifacts.py --all
+2026-12-19T12:30:20.9465020Z [36;1mpython -X utf8 tools/verify_artifacts.py --all[0m
+2026-12-19T12:30:20.9501991Z shell: /usr/bin/bash -e {0}
+2026-12-19T12:30:20.9502214Z env:
+2026-12-19T12:30:20.9502457Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T12:30:20.9502818Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-19T12:30:20.9503192Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T12:30:20.9503502Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T12:30:20.9503812Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T12:30:20.9504120Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-19T12:30:20.9504386Z ##[endgroup]
+2026-12-19T12:30:21.3737345Z [verify] 定义库：/home/runner/work/unifiedsystem/unifiedsystem/definitions；产物目录：artifacts
+2026-12-19T12:30:21.3738409Z [verify] 定义 business.default：未生成（无图 DSL 或无产物锁）——仅载入＋校验
+2026-12-19T12:30:21.3738965Z [verify] 引擎基线：engine/*.py 九文件与基线逐文件 sha256 全等
+2026-12-19T12:30:21.3739536Z [verify] 结论：0 项不一致（定义 0 受检，设计轨跳过 0，未生成跳过 1；发布版本受检 0，无图跳过 0；套件执行 0 次）——全部一致（退出码 0）
+2026-12-19T12:30:21.4354359Z Post job cleanup.
+2026-12-19T12:30:21.5348729Z (node:2130) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-19T12:30:21.5349693Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-19T12:30:21.6140849Z Post job cleanup.
+2026-12-19T12:30:21.6927282Z [command]/usr/bin/git version
+2026-12-19T12:30:21.6966746Z git version 2.56.1
+2026-12-19T12:30:21.6996108Z Temporarily overriding HOME='/home/runner/work/_temp/baa77175-12fa-4852-b562-7936997afc09' before making global git config changes
+2026-12-19T12:30:21.6997133Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-19T12:30:21.7000519Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/unifiedsystem/unifiedsystem
+2026-12-19T12:30:21.7091481Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T12:30:21.7126393Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T12:30:21.7675394Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T12:30:21.7702716Z http.https://github.com/.extraheader
+2026-12-19T12:30:21.7712027Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-19T12:30:21.8078046Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T12:30:21.8330706Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T12:30:21.8360975Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T12:30:21.8728829Z Cleaning up orphan processes
+2026-12-19T12:30:21.9061232Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

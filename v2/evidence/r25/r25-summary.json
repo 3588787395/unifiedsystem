@@ -1,0 +1,29 @@
+{
+  "round": "R25",
+  "head": "b4f4899",
+  "generated_at": 1797683631.1708364,
+  "p2_e_fix": {
+    "deviation": "dashboard_view pads.source empty",
+    "fix": "stream_sources fallback in resources/codegen_templates.py + legacy operators.py parity",
+    "second_oracle_after": {
+      "consistent_total": 13,
+      "semantic_deviating": [],
+      "supplementary_total": 2,
+      "supplementary_deviating": [],
+      "determinism_all_equal": true
+    }
+  },
+  "hosted": {
+    "CI": {
+      "id": 50487544143,
+      "conclusion": "success",
+      "steps": "8/8"
+    },
+    "v2-seal": {
+      "id": 50487544188,
+      "conclusion": "success",
+      "steps": "16/16"
+    },
+    "raw_evidence_dir": "v2/evidence/r25/hosted/"
+  }
+}

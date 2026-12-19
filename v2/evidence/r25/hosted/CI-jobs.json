@@ -1,0 +1,97 @@
+{
+  "total_count": 1,
+  "jobs": [
+    {
+      "id": 155782789762,
+      "run_id": 50487544143,
+      "workflow_name": "CI",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/3588787395/unifiedsystem/actions/runs/50487544143",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV3H2ts8AAAAkRWC6gg",
+      "head_sha": "b4f4899713bcbee499bf8914112d67649bb89431",
+      "url": "https://api.github.com/repos/3588787395/unifiedsystem/actions/jobs/155782789762",
+      "html_url": "https://github.com/3588787395/unifiedsystem/actions/runs/50487544143/job/155782789762",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-19T12:30:07Z",
+      "started_at": "2026-12-19T12:30:13Z",
+      "completed_at": "2026-12-19T12:30:24Z",
+      "name": "verify",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-19T12:30:14Z",
+          "completed_at": "2026-12-19T12:30:15Z"
+        },
+        {
+          "name": "检出仓库",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-19T12:30:15Z",
+          "completed_at": "2026-12-19T12:30:20Z"
+        },
+        {
+          "name": "配置 Python",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-19T12:30:20Z",
+          "completed_at": "2026-12-19T12:30:20Z"
+        },
+        {
+          "name": "全量测试（unittest discover，UTF-8 模式）",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-19T12:30:20Z",
+          "completed_at": "2026-12-19T12:30:20Z"
+        },
+        {
+          "name": "产物哈希校验（verify_artifacts --all）",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-19T12:30:20Z",
+          "completed_at": "2026-12-19T12:30:21Z"
+        },
+        {
+          "name": "Post 配置 Python",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-19T12:30:21Z",
+          "completed_at": "2026-12-19T12:30:21Z"
+        },
+        {
+          "name": "Post 检出仓库",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-19T12:30:21Z",
+          "completed_at": "2026-12-19T12:30:21Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-19T12:30:21Z",
+          "completed_at": "2026-12-19T12:30:21Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/3588787395/unifiedsystem/check-runs/155782789762",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002871,
+      "runner_name": "GitHub Actions 1000002871",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ]
+}
