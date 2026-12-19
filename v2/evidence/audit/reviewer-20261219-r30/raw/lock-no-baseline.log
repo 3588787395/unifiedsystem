@@ -1,0 +1,4 @@
+### lock no baseline
+  - 锁差量检查无法进行：缺少可信基线，无法校验锁差量（fail-closed）：请设置 V2_BASELINE_LOCK（CI 由 base sha 导出）（fail-closed）
+LOCK_MISMATCH
+EXIT=1

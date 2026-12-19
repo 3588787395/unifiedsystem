@@ -1,0 +1,79 @@
+### HEAD
+2c340f8ba61ae29812ff172cea7515371d60ab45
+
+### log -10
+2c340f8 添加 R30 托管 CI/v2-seal 原始证据（run 50502928030 / 50502927970）
+84da1d9 R30 残余 facet 界面收口与 DECISION-L 封存（45 步真实浏览器 E2E）
+468dddd 提交 R29 审核终稿修订与审核包清单（VERDICT-65）
+16f623f R29: record VERDICT-65 strict audit (H 25/25, WB 14/14, P2-e G4/G6 closed)
+0986664 R29: add hosted raw evidence for successful b4166ca runs 50498588874/50498588914
+b4166ca R29: complete H/WB browser evidence (42 steps), zero-event dashboard pad sources, DECISION-K UI seal
+4794415 R27: add hosted raw evidence for successful a3eaddf runs 50495008796/50495008798
+a3eaddf R27: fix browser layer-delete race (await refresh) for CI determinism
+9ba33c5 R27: preserve trusted baseline lock for LOCK_OK reproduction
+ccf47c1 R27: expand browser audit to 28 steps (blank body, timer/children forms, undo/redo state, layer delete, self-loop rejection, next_trigger); record VERDICT-63
+
+### status --porcelain
+?? v2/evidence/audit/reviewer-20261219-r30/
+
+### show --stat 84da1d9
+commit 84da1d9f0fb61ddd2026d1a6da946fd972d0a4e1
+Author: Agent <agent@local>
+Date:   Sat Dec 19 23:08:03 2026 +0800
+
+    R30 残余 facet 界面收口与 DECISION-L 封存（45 步真实浏览器 E2E）
+
+ v2/evidence/test-layers/report.json                |  16 ++--
+ v2/evidence/test-layers/report.md                  |   2 +-
+ v2/evidence/test-layers/test-first.json            |   4 +-
+ v2/evidence/ui-e2e-r18/02-validated.png            | Bin 206869 -> 237779 bytes
+ v2/evidence/ui-e2e-r18/03-applied.png              | Bin 214280 -> 240803 bytes
+ v2/evidence/ui-e2e-r18/04-canvas-after-apply.png   | Bin 200302 -> 212790 bytes
+ v2/evidence/ui-e2e-r18/05-extended-controls.png    | Bin 268240 -> 261698 bytes
+ v2/evidence/ui-e2e-r18/06-canvas-after-delete.png  | Bin 221393 -> 206720 bytes
+ v2/evidence/ui-e2e-r18/ui-e2e-evidence.json        | 102 ++++++++++++++++++---
+ .../decisions/DECISION-L-r30-residual-facets.json  |  44 +++++++++
+ v2/locks/seal.lock.json                            |   4 +-
+ v2/terminal/static/index.html                      |   6 +-
+ v2/terminal/static/workbench.js                    |  34 +++++--
+ v2/tests/test-first-manifest.json                  |   8 +-
+ v2/tests/test_ui_e2e_browser.py                    |   6 +-
+ v2/tools/ui_e2e_browser.py                         |  82 +++++++++++++++--
+ 16 files changed, 255 insertions(+), 53 deletions(-)
+
+### diff 468dddd..84da1d9 --stat
+ v2/evidence/test-layers/report.json                |  16 ++--
+ v2/evidence/test-layers/report.md                  |   2 +-
+ v2/evidence/test-layers/test-first.json            |   4 +-
+ v2/evidence/ui-e2e-r18/02-validated.png            | Bin 206869 -> 237779 bytes
+ v2/evidence/ui-e2e-r18/03-applied.png              | Bin 214280 -> 240803 bytes
+ v2/evidence/ui-e2e-r18/04-canvas-after-apply.png   | Bin 200302 -> 212790 bytes
+ v2/evidence/ui-e2e-r18/05-extended-controls.png    | Bin 268240 -> 261698 bytes
+ v2/evidence/ui-e2e-r18/06-canvas-after-delete.png  | Bin 221393 -> 206720 bytes
+ v2/evidence/ui-e2e-r18/ui-e2e-evidence.json        | 102 ++++++++++++++++++---
+ .../decisions/DECISION-L-r30-residual-facets.json  |  44 +++++++++
+ v2/locks/seal.lock.json                            |   4 +-
+ v2/terminal/static/index.html                      |   6 +-
+ v2/terminal/static/workbench.js                    |  34 +++++--
+ v2/tests/test-first-manifest.json                  |   8 +-
+ v2/tests/test_ui_e2e_browser.py                    |   6 +-
+ v2/tools/ui_e2e_browser.py                         |  82 +++++++++++++++--
+ 16 files changed, 255 insertions(+), 53 deletions(-)
+
+### diff 84da1d9..2c340f8 --stat
+ v2/evidence/r30/hosted/CI-job-155830049611.log     | 171 +++++
+ v2/evidence/r30/hosted/CI-jobs.json                |  97 +++
+ .../hosted/CI-run-50502928030-selected-logs.zip    | Bin 0 -> 10921 bytes
+ v2/evidence/r30/hosted/CI-run.json                 | 228 +++++++
+ v2/evidence/r30/hosted/hosted-evidence-meta.json   | 191 ++++++
+ .../r30/hosted/v2-seal-job-155830049669.log        | 686 +++++++++++++++++++++
+ v2/evidence/r30/hosted/v2-seal-jobs.json           | 161 +++++
+ .../v2-seal-run-50502927970-selected-logs.zip      | Bin 0 -> 31208 bytes
+ v2/evidence/r30/hosted/v2-seal-run.json            | 228 +++++++
+ 9 files changed, 1762 insertions(+)
+
+### frozen layers a3eaddf..HEAD
+engine: 0
+core: 0
+meta: 0
+seal: 0
