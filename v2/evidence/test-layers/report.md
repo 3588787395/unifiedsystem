@@ -28,7 +28,7 @@
 - `test_backpressure_s9.py` — 13 用例，sha256 `cac1f6d05649ffb8…`，mtime_ns `1797604360359101000`
 - `test_module_switch.py` — 15 用例，sha256 `59e33963d3359cb1…`，mtime_ns `1797599962706162000`
 
-## L4 白盒（36 文件 / 318 用例）
+## L4 白盒（36 文件 / 319 用例）
 
 - `test_engine.py` — 12 用例，sha256 `859de97fd242fc3f…`，mtime_ns `1797599962677743000`
 - `test_stage2_fullspace.py` — 15 用例，sha256 `7b4cc0cb227f9ca4…`，mtime_ns `1797601359405581000`
@@ -65,7 +65,7 @@
 - `test_r21_remaining_static.py` — 6 用例，sha256 `e97566d8f95dc019…`，mtime_ns `1797671857286329000`
 - `test_r22_role_bodies.py` — 1 用例，sha256 `21769cf77f004caf…`，mtime_ns `1797665083791810000`
 - `test_r23_t1_test_body.py` — 2 用例，sha256 `b226cb402d8c1226…`，mtime_ns `1797671575089307000`
-- `test_r24_static_gates.py` — 4 用例，sha256 `0e0b5041a69dcbbe…`，mtime_ns `1797672072557181000`
+- `test_r24_static_gates.py` — 5 用例，sha256 `7b7a650f56df42ce…`，mtime_ns `1797680303428816000`
 
 ## L5 时间旅行（3 文件 / 54 用例）
 

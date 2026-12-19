@@ -76,7 +76,15 @@ def check_manifest(record_path: Path | str | None = DEFAULT_MANIFEST,
         if e.get("impl_sha256") and actual_impl_sha != e["impl_sha256"]:
             violations.append({"test": e["test"], "impl": e["impl"],
                                "reason": f"impl sha256 与留档不一致（实现已变更，须先改测试并重新 record）: {actual_impl_sha[:12]} != {e['impl_sha256'][:12]}"})
-        if test_mtime > impl_mtime:
+        # 只有文件自留档后发生变化时，当前 mtime 才可信且必须满足先测顺序；
+        # git checkout 会重写 mtime 且顺序不稳定，因此哈希与留档一致时以 order_ok_at_record 为准。
+        unchanged = (not e.get("test_sha256") or actual_test_sha == e["test_sha256"]) and \
+                    (not e.get("impl_sha256") or actual_impl_sha == e["impl_sha256"])
+        if unchanged:
+            if e.get("order_ok_at_record") is False:
+                violations.append({"test": e["test"], "impl": e["impl"],
+                                   "reason": "留档时违反先测顺序 order_ok_at_record=false"})
+        elif test_mtime > impl_mtime:
             violations.append({"test": e["test"], "impl": e["impl"],
                                "reason": f"违反先测顺序 mtime: test({test_mtime}) > impl({impl_mtime})"})
     return {"ok": not violations, "checked": checked, "violations": violations, "entries": entries}

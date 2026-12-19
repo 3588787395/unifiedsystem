@@ -77,3 +77,13 @@ def test_c1_t6_hot_sync_delete_propagates_to_engine_bodies(tmp_path):
     assert "probe.del" not in rt["engine"].bodies
     assert all("probe.del" not in subs for subs in rt["engine"].bus.subscriptions.values())
     assert all(x[2] != "probe.del" for x in rt["engine"].timer._heap)
+
+
+def test_p2e_independent_oracle_golden_vectors_and_mutation():
+    import subprocess, sys
+    p = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "v2/tools/independent_oracle.py")], capture_output=True, text=True)
+    assert p.returncode == 0, p.stdout + p.stderr
+    ev = json.loads((ROOT / "v2/evidence/p2-e/independent-oracle.json").read_text(encoding="utf-8"))
+    assert ev["ok"] is True and ev["generated_count"] == 15 and ev["unique_pids"] == 4
+    assert ev["oracle_imports_v2"] is False and ev["mutation_self_test"]["detected"] is True
+    assert len(ev["four_entries"]) == 4 and all(r["ok"] for r in ev["four_entries"])

@@ -88,6 +88,12 @@ jobs:
       - name: 行数常数校验
         run: python v2/tools/loc.py
 
+      - name: 安装 v2 预提交钩子（CI 干净检出与本地一致）
+        run: python v2/hooks/install.py
+
+      - name: 安装 Chromium（真实浏览器端到端测试）
+        run: python -m playwright install chromium
+
       - name: 测试（统一协议：pytest 为主；unittest discover 经桥接不得 0 用例）
         run: |
           python -X utf8 -m pytest v2/tests -q

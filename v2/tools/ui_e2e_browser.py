@@ -59,7 +59,8 @@ def main() -> int:
     url = f"http://127.0.0.1:{port}/?ws={port+1}"
     try:
         with sync_playwright() as pw:
-            browser = pw.chromium.launch(executable_path="/usr/local/bin/chromium", headless=True, args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"])
+            exe = next((x for x in [os.environ.get("CHROMIUM_PATH", ""), "/usr/local/bin/chromium", shutil.which("chromium") or "", shutil.which("chromium-browser") or "", shutil.which("google-chrome") or ""] if x and Path(x).exists()), None)
+            browser = pw.chromium.launch(executable_path=exe, headless=True, args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"])
             page = browser.new_page(viewport={"width": 1440, "height": 900})
             console_errors = []
             page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
