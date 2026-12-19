@@ -1,6 +1,6 @@
 {
   "evidence": "UI-BROWSER-E2E-R18",
-  "url": "http://127.0.0.1:59249/?ws=59250",
+  "url": "http://127.0.0.1:49877/?ws=49878",
   "headless_chromium": "/usr/local/bin/chromium",
   "all_ok": true,
   "steps": [
@@ -93,7 +93,7 @@
       "ok": true,
       "detail": {
         "ok": true,
-        "generated_py": "/tmp/ui-e2e-r18-lv2mn8zo/artifacts/probe.ui_r18.generated.py",
+        "generated_py": "/tmp/ui-e2e-r18-m0kmna00/artifacts/probe.ui_r18.generated.py",
         "exists": true
       }
     },
@@ -151,7 +151,7 @@
       "step": "14_command_palette_search",
       "ok": true,
       "detail": {
-        "hits": 1
+        "hits": 3
       }
     },
     {
@@ -260,7 +260,7 @@
       "step": "26_next_trigger_readonly_display",
       "ok": true,
       "detail": {
-        "next_trigger_text": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"interval\":1,\"end_time\":\"inf\",\"next_trigger\":1797690103.7687376,\"readonly"
+        "next_trigger_text": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"interval\":1,\"end_time\":\"inf\",\"next_trigger\":1797692440.8720248,\"readonly"
       }
     },
     {
@@ -270,9 +270,11 @@
         "dismiss_kept_checked": true,
         "accept_unchecked": true,
         "confirmed": "produce",
-        "cancel_hint": "已取消关闭 produce（保持开启）",
-        "accept_hint": "影响提示已确认：关闭产出：不生成下游流与发布产物",
-        "restored": true
+        "cancel_hint": "已取消关闭 produce（保持开启）；下游依赖清单 [dashboard_view, sink.factor]",
+        "accept_hint": "影响提示已确认：关闭产出：不生成下游流与发布产物；下游依赖清单 [dashboard_view, sink.factor]",
+        "restored": true,
+        "downstream_hint": "下游依赖清单 [dashboard_view, sink.factor]",
+        "downstream_ids": "dashboard_view,sink.factor"
       }
     },
     {
@@ -325,7 +327,8 @@
           "ok": true,
           "status": "{\"ok\":true,\"rule\":null,\"op\":\"fold\",\"reason_present\":true,\"problems\":[]}"
         },
-        "dblclick_target": "factor_calc"
+        "dblclick_target": "factor_calc",
+        "drag_target": "probe.ui_r18"
       }
     },
     {
@@ -371,8 +374,10 @@
       "step": "32_wb5_free_definition_validate",
       "ok": true,
       "detail": {
+        "fn": "sdk.factor.r30_custom",
         "params": {
-          "window": 7
+          "window": 7,
+          "expression": "round(window*1.5,2)"
         },
         "state": {
           "schema": "factor.ui_r18",
@@ -384,7 +389,11 @@
             "extra"
           ]
         },
-        "validate_ok": true
+        "validate_ok": true,
+        "expr": {
+          "ok": true,
+          "value": 17.5
+        }
       }
     },
     {
@@ -440,7 +449,7 @@
         "filtered_count": 1,
         "jump_seq": "10",
         "jump_found": "1",
-        "jump_excerpt": "{\"data\":{\"body_id\":\"probe.ui_r18\",\"from\":\"c329e1813f86\",\"reason\":\"workbench rollback\",\"test_result\":{\"ok\":true,\"validate\":true},\"to\":\"da104c373952\"},\"hash\":\"2a1"
+        "jump_excerpt": "{\"data\":{\"body_id\":\"probe.ui_r18\",\"from\":\"c329e1813f86\",\"reason\":\"workbench rollback\",\"test_result\":{\"ok\":true,\"validate\":true},\"to\":\"da104c373952\"},\"hash\":\"090"
       }
     },
     {
@@ -450,7 +459,7 @@
         "task_ok": true,
         "changeset_ok": true,
         "lock_ok": true,
-        "collab_panel_excerpt": "面板:collab | {\"ok\":true,\"records\":[{\"data\":{\"actor\":\"user\",\"body_id\":\"probe.ui_r18\",\"kind\":\"add_comment\",\"text\":\"R19 browser E2E comment\"},\"hash\":\"b194f89b5fc92799d9f6cd4a11cb44a874db693aaaa188ffaf384695d264357a\",\"kind\":\""
+        "collab_panel_excerpt": "面板:collab | {\"ok\":true,\"records\":[{\"data\":{\"actor\":\"user\",\"body_id\":\"probe.ui_r18\",\"kind\":\"add_comment\",\"text\":\"R19 browser E2E comment\"},\"hash\":\"58850a26978b35237df8b525dd92b5ab6c741366c049698a09d22c11f30967a8\",\"kind\":\""
       }
     },
     {
@@ -507,6 +516,11 @@
       "detail": {
         "missing_controls": [],
         "commands": 16,
+        "api_ops_rendered": 16,
+        "api_ops_cover_all": true,
+        "palette_command_hits": [
+          "/api/workbench/validate"
+        ],
         "compile": {
           "ok": true,
           "config_unchanged": true,
@@ -556,11 +570,63 @@
       }
     },
     {
+      "step": "41_h18_search_all_object_types_and_commands",
+      "ok": true,
+      "detail": {
+        "event_hits": 1,
+        "event_id": "BarEvent",
+        "artifact_hits": 18,
+        "artifact_id": "dashboard_view.generated.py",
+        "command_ids": [
+          "rollback"
+        ]
+      }
+    },
+    {
+      "step": "42_h9_failed_sample_autofix",
+      "ok": true,
+      "detail": {
+        "validate_before": {
+          "ok": false,
+          "problems": [
+            {
+              "rule": "R3",
+              "where": "probe.ui_r18",
+              "detail": "引用未声明流: factor.r30_missing"
+            }
+          ]
+        },
+        "autofix": {
+          "ok": true,
+          "fixed_streams": [
+            "factor.r30_missing"
+          ],
+          "streams_count": 22
+        }
+      }
+    },
+    {
+      "step": "43_h17_ai_adopt_definition_api_reject_zero_change",
+      "ok": true,
+      "detail": {
+        "adopt": {
+          "ok": true,
+          "id": null,
+          "digest_changed": true,
+          "in_config": true
+        },
+        "reject": {
+          "digest_unchanged": true,
+          "in_config": false
+        }
+      }
+    },
+    {
       "step": "10_engine_consumes_new_body",
       "ok": true,
       "detail": {
         "in_engine": true,
-        "sink_frames": 7,
+        "sink_frames": 8,
         "config_digest": null
       }
     },
@@ -656,10 +722,18 @@
     "audit_after_rollback": {
       "ok": true
     },
+    "autofix_failed_sample": {
+      "ok": true,
+      "problems": []
+    },
+    "ai_adopt": {
+      "ok": true,
+      "problems": []
+    },
     "delete": {
       "ok": true
     }
   },
   "engine_errors": [],
-  "summary_sha256": "fdf5c5e0c84e2e6397ac451217d9de9d040e4d7993d0ed67b7f71ada45297304"
+  "summary_sha256": "b301ad80a9a47009b493ef683bf50db4bef4f2873fee3e920e186663e7e61899"
 }

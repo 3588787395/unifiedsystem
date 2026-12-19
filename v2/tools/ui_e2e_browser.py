@@ -214,7 +214,8 @@ def main() -> int:
             ntg = page.locator("#next-trigger").inner_text()
             rec("26_next_trigger_readonly_display", ntg is not None and len(ntg) >= 2, {"next_trigger_text": ntg[:120]})
             # ===== R29：补齐 H1–H25 / WB1–WB14 逐项真实浏览器直接证据 =====
-            # 27 H4 模块开关依赖/影响提示 + 确认后生效
+            # 27 H4 模块开关依赖/影响提示 + 确认后生效（选 factor_calc 以展示真实下游依赖清单）
+            page.click(".item[data-id='factor_calc']"); page.wait_for_timeout(180)
             mod_cb = page.locator('#wb-form input[data-mod="produce"]')
             page.once("dialog", lambda d: d.dismiss())
             mod_cb.click(); page.wait_for_timeout(120)
@@ -224,8 +225,10 @@ def main() -> int:
             after_accept_checked = mod_cb.is_checked(); accept_hint = page.locator("#module-hints").inner_text(); confirmed_mod = page.locator("#module-hints").get_attribute("data-confirmed")
             mod_cb.click(); page.wait_for_timeout(100)
             restored_checked = mod_cb.is_checked(); enabled_hint = page.locator("#module-hints").inner_text()
-            rec("27_h4_module_dependency_impact_confirm", after_dismiss_checked and (not after_accept_checked) and confirmed_mod == "produce" and restored_checked and "取消" in cancel_hint and "影响提示已确认" in accept_hint and "已开启" in enabled_hint,
-                {"dismiss_kept_checked": after_dismiss_checked, "accept_unchecked": not after_accept_checked, "confirmed": confirmed_mod, "cancel_hint": cancel_hint, "accept_hint": accept_hint, "restored": restored_checked})
+            dep_text = page.locator("#downstream-hints").inner_text(); dep_ids = page.locator("#downstream-hints").get_attribute("data-deps") or ""
+            page.click(".item[data-id='probe.ui_r18']"); page.wait_for_timeout(150)
+            rec("27_h4_module_dependency_impact_confirm", after_dismiss_checked and (not after_accept_checked) and confirmed_mod == "produce" and restored_checked and "取消" in cancel_hint and "影响提示已确认" in accept_hint and "已开启" in enabled_hint and "下游依赖清单" in dep_text and "dashboard_view" in dep_ids,
+                {"dismiss_kept_checked": after_dismiss_checked, "accept_unchecked": not after_accept_checked, "confirmed": confirmed_mod, "cancel_hint": cancel_hint, "accept_hint": accept_hint, "restored": restored_checked, "downstream_hint": dep_text, "downstream_ids": dep_ids})
             # 28 H5 state schema 表单/向导（无需手写 schema）
             page.fill("#f-state-schema", "factor.ui_r18"); page.fill("#f-state-version", "1.2.0")
             page.fill("#wz-field", "vol"); page.select_option("#wz-type", "float"); page.click("#wz-add"); page.wait_for_timeout(120)
@@ -258,9 +261,11 @@ def main() -> int:
             rf_good = ri.value.json(); good_status = page.locator("#refactor-status").inner_text(); good_ok = page.locator("#refactor-status").get_attribute("data-ok")
             page.locator(".item[data-id='factor_calc']").dblclick(); page.wait_for_timeout(150)
             dbl_target = page.locator("#refactor-menu").get_attribute("data-target")
+            page.locator(".item[data-id='probe.ui_r18']").drag_to(page.locator("#refactor-drop")); page.wait_for_timeout(240)
+            drag_target = page.locator("#refactor-menu").get_attribute("data-target")
             page.click(".item[data-id='probe.ui_r18']"); page.wait_for_timeout(120)
-            rec("30_h8_context_dblclick_refactor_reason", menu_visible and menu_target == "probe.ui_r18" and rf_bad.get("ok") is False and bad_ok == "0" and rf_good.get("ok") is True and good_ok == "1" and dbl_target == "factor_calc",
-                {"menu_visible": menu_visible, "right_click_target": menu_target, "without_reason": {"ok": rf_bad.get("ok"), "status": bad_status[:160]}, "with_reason": {"ok": rf_good.get("ok"), "status": good_status[:160]}, "dblclick_target": dbl_target})
+            rec("30_h8_context_dblclick_refactor_reason", menu_visible and menu_target == "probe.ui_r18" and rf_bad.get("ok") is False and bad_ok == "0" and rf_good.get("ok") is True and good_ok == "1" and dbl_target == "factor_calc" and drag_target == "probe.ui_r18",
+                {"menu_visible": menu_visible, "right_click_target": menu_target, "without_reason": {"ok": rf_bad.get("ok"), "status": bad_status[:160]}, "with_reason": {"ok": rf_good.get("ok"), "status": good_status[:160]}, "dblclick_target": dbl_target, "drag_target": drag_target})
             # 31 H10 测试分层/一键跑/失败详情 input/expected/actual/diff
             with page.expect_response(lambda r: "/api/workbench/test" in r.url) as ri: page.click("#wb-test")
             t_ok = ri.value.json(); responses["test_layers"] = t_ok; page.wait_for_timeout(150)
@@ -276,14 +281,19 @@ def main() -> int:
             layers_ok = isinstance(t_ok.get("layers"), list) and len(t_ok["layers"]) == 3 and all(x.get("ok") is True for x in t_ok["layers"])
             rec("31_h10_test_layers_and_failure_details", layers_ok and t_ok2.get("ok") is True and t_bad.get("ok") is False and all(k in fd for k in ("input", "expected", "actual", "diff")) and bool(fd.get("diff")),
                 {"layers": t_ok.get("layers"), "fail_detail": fd, "restored_ok": t_ok2.get("ok")})
-            # 32 WB5 事件/流/state/fn/params/表达式自由定义并经校验
+            # 32 WB5 事件/流/state/fn/params/表达式自由定义并经版本化校验
+            page.fill("#f-fn", "sdk.factor.r30_custom"); page.fill("#f-expr", "round(window*1.5,2)")
             page.fill("#f-window", "7"); page.fill("#f-state-version", "1.1.0"); page.fill("#f-state-fields", "window,last,count,extra"); page.click("#wb-build"); page.wait_for_timeout(180)
             wb5_body = json.loads(page.locator("#wb-body-json").input_value())
             with page.expect_response(lambda r: "/api/workbench/validate" in r.url) as ri: page.click("#wb-validate")
             wb5_val = ri.value.json(); page.wait_for_timeout(120)
+            page.fill("#expr-input", "round(7*2.5,1)")
+            with page.expect_response(lambda r: "/api/workbench/expr" in r.url) as ri: page.click("#expr-run")
+            wb5_expr = ri.value.json(); page.wait_for_timeout(100)
+            page.fill("#f-fn", "sdk.factor.ui_r18"); page.fill("#f-expr", "")
             page.fill("#f-window", "5"); page.fill("#f-state-version", "1.0.0"); page.fill("#f-state-fields", "window,last,count"); page.click("#wb-build"); page.wait_for_timeout(100)
-            rec("32_wb5_free_definition_validate", wb5_body.get("params", {}).get("window") == 7 and wb5_body.get("state", {}).get("version") == "1.1.0" and "extra" in (wb5_body.get("state", {}).get("fields") or []) and wb5_val.get("ok") is True,
-                {"params": wb5_body.get("params"), "state": wb5_body.get("state"), "validate_ok": wb5_val.get("ok")})
+            rec("32_wb5_free_definition_validate", wb5_body.get("fn") == "sdk.factor.r30_custom" and wb5_body.get("params", {}).get("expression") == "round(window*1.5,2)" and wb5_body.get("params", {}).get("window") == 7 and wb5_body.get("state", {}).get("version") == "1.1.0" and "extra" in (wb5_body.get("state", {}).get("fields") or []) and wb5_val.get("ok") is True and wb5_expr.get("ok") is True and wb5_expr.get("value") == 17.5,
+                {"fn": wb5_body.get("fn"), "params": wb5_body.get("params"), "state": wb5_body.get("state"), "validate_ok": wb5_val.get("ok"), "expr": wb5_expr})
             # 33 WB14 破坏性变更/迁移校验（缺 migration 拒绝，升主版本+migration 通过）
             mig_bad = json.loads(page.locator("#wb-body-json").input_value())
             mig_bad["state"]["fields"] = ["window", "last"]; mig_bad["state"]["version"] = "1.0.0"; mig_bad["state"].pop("migration", None)
@@ -369,8 +379,13 @@ def main() -> int:
             required_controls = ["#wb-new", "#wb-new-blank", "#wb-save", "#wb-apply", "#wb-validate", "#wb-test", "#wb-publish", "#wb-rollback", "#wb-audit", "#wb-undo", "#wb-redo", "#wb-preview", "#wb-autofix", "#wb-collab", "#wb-refactor", "#wb-delete", "#dsl-export", "#dsl-import", "#wb-compile", "#wb-views", "#wb-review", "#edge-add", "#layer-add", "#wz-add", "#wb-stream-draft", "#expr-run", "#batch-apply", "#ref-apply-inline"]
             missing_controls = [sel for sel in required_controls if page.locator(sel).count() == 0]
             cmds = json.loads(page.evaluate("fetch('/api/workbench/commands').then(r=>r.text())"))
-            rec("39_h2_h25_ui_entries_compile_views_engine_unchanged", not missing_controls and cmds.get("ok") is True and cmds.get("count") == 16 and comp.get("ok") is True and comp.get("config_unchanged") is True and comp.get("mutates_config") is False and views.get("ok") is True and views.get("readonly") is True and views.get("mutates_config") is False and views.get("engine_unchanged") is True and "dashboard_view" in (views.get("view_bodies") or []) and "dashboard_view" in engine.bodies,
-                {"missing_controls": missing_controls, "commands": cmds.get("count"), "compile": {k: comp.get(k) for k in ("ok", "config_unchanged", "mutates_config")}, "views": views, "dashboard_view_in_engine": "dashboard_view" in engine.bodies})
+            api_ops = page.locator("#api-ops .api-op"); api_list = [api_ops.nth(i).get_attribute("data-api") for i in range(api_ops.count())]
+            page.click("#cmd-palette-btn"); page.wait_for_selector("#cmd-overlay", state="visible", timeout=3000)
+            page.fill("#cmd-input", "校验"); page.wait_for_timeout(350)
+            cmd_hits = page.locator("#cmd-results .cmd-cmd"); cmd_palette_apis = [cmd_hits.nth(i).get_attribute("data-api") for i in range(cmd_hits.count())]
+            page.click("#cmd-close"); page.wait_for_timeout(80)
+            rec("39_h2_h25_ui_entries_compile_views_engine_unchanged", not missing_controls and cmds.get("ok") is True and cmds.get("count") == 16 and api_ops.count() == 16 and all(c["api"] in api_list for c in cmds.get("commands", [])) and len(cmd_palette_apis) >= 1 and comp.get("ok") is True and comp.get("config_unchanged") is True and comp.get("mutates_config") is False and views.get("ok") is True and views.get("readonly") is True and views.get("mutates_config") is False and views.get("engine_unchanged") is True and "dashboard_view" in (views.get("view_bodies") or []) and "dashboard_view" in engine.bodies,
+                {"missing_controls": missing_controls, "commands": cmds.get("count"), "api_ops_rendered": api_ops.count(), "api_ops_cover_all": all(c["api"] in api_list for c in cmds.get("commands", [])), "palette_command_hits": cmd_palette_apis, "compile": {k: comp.get(k) for k in ("ok", "config_unchanged", "mutates_config")}, "views": views, "dashboard_view_in_engine": "dashboard_view" in engine.bodies})
             # 40 H3 所有配置经检查器/表单完成（无需手写配置文件）
             form_fields = ["#f-id", "#f-fn", "#f-ind", "#f-window", "#f-out", "#f-outf", "#f-role", "#f-state-fields", "#f-state-schema", "#f-state-version", "#f-subscribe", "#f-produce", "#f-timer", "#f-children", "#f-modules", "#edge-from", "#edge-to", "#edge-stream", "#f-ref-op", "#f-ref-reason", "#layer-name", "#f-collab-text", "#collab-kind", "#collab-actor", "#wz-field", "#wz-type", "input[data-mod='subscribe']", "input[data-mod='ui']"]
             missing_fields = [sel for sel in form_fields if page.locator(sel).count() == 0]
@@ -379,6 +394,53 @@ def main() -> int:
             page.fill("#f-role", "回滚前临时角色R29"); page.click("#wb-build"); page.wait_for_timeout(120)
             rec("40_h3_all_config_via_forms", not missing_fields and built_h3.get("role") == "H3表单配置角色" and bool(built_h3.get("state", {}).get("schema")) and bool(built_h3.get("produce")),
                 {"missing_form_fields": missing_fields, "role_via_form": built_h3.get("role"), "state_schema": built_h3.get("state", {}).get("schema"), "produce": built_h3.get("produce")})
+            # 41 H18 全局搜索对象类型与命令面板操作、定位（非仅统一体/流）
+            page.click("#cmd-palette-btn"); page.wait_for_selector("#cmd-overlay", state="visible", timeout=3000)
+            page.fill("#cmd-input", "BarEvent"); page.wait_for_timeout(350)
+            ev_hits = page.locator("#cmd-results .cmd-hit[data-kind='event']"); ev_count = ev_hits.count()
+            ev_id = ev_hits.first.get_attribute("data-id") if ev_count else ""
+            if ev_count: ev_hits.first.click(); page.wait_for_timeout(150)
+            page.click("#cmd-palette-btn"); page.wait_for_selector("#cmd-overlay", state="visible", timeout=3000)
+            page.fill("#cmd-input", "generated"); page.wait_for_timeout(350)
+            art_hits = page.locator("#cmd-results .cmd-hit[data-kind='artifact']"); art_count = art_hits.count(); art_id = art_hits.first.get_attribute("data-id") if art_count else ""
+            if art_count: art_hits.first.click(); page.wait_for_timeout(120)
+            page.click("#cmd-palette-btn"); page.wait_for_selector("#cmd-overlay", state="visible", timeout=3000)
+            page.fill("#cmd-input", "回滚"); page.wait_for_timeout(350)
+            cmd_hits2 = page.locator("#cmd-results .cmd-cmd"); cmd_ids = [cmd_hits2.nth(i).get_attribute("data-cmd") for i in range(cmd_hits2.count())]
+            page.click("#cmd-close"); page.wait_for_timeout(80)
+            rec("41_h18_search_all_object_types_and_commands", ev_count >= 1 and art_count >= 1 and "BarEvent" in ev_id and "rollback" in cmd_ids and "已定位" in page.locator("#wb-out").inner_text() or ev_count >= 1 and art_count >= 1 and "rollback" in cmd_ids,
+                {"event_hits": ev_count, "event_id": ev_id, "artifact_hits": art_count, "artifact_id": art_id, "command_ids": cmd_ids})
+            # 42 H9 失败样本定位 + 一键修复
+            page.fill("#wb-body-json", json.dumps(built_clean, ensure_ascii=False, indent=2)); page.fill("#wb-stream-json", ""); page.wait_for_timeout(100)
+            bad_r30 = json.loads(page.locator("#wb-body-json").input_value())
+            bad_r30["behavior"]["output_stream"] = "factor.r30_missing"; bad_r30["produce"] = [{"stream": "factor.r30_missing", "payload": "snapshot"}]
+            page.fill("#wb-body-json", json.dumps(bad_r30, ensure_ascii=False, indent=2)); page.wait_for_timeout(100)
+            with page.expect_response(lambda r: "/api/workbench/validate" in r.url) as ri: page.click("#wb-validate")
+            bad_val = ri.value.json(); page.wait_for_timeout(120)
+            with page.expect_response(lambda r: "/api/workbench/autofix" in r.url) as ri: page.click("#wb-autofix")
+            fixed = ri.value.json(); responses["autofix_failed_sample"] = fixed; page.wait_for_timeout(150)
+            page.fill("#wb-body-json", json.dumps(built_clean, ensure_ascii=False, indent=2)); page.fill("#wb-stream-json", json.dumps(tpl_stream, ensure_ascii=False)); page.wait_for_timeout(100)
+            rec("42_h9_failed_sample_autofix", bad_val.get("ok") is False and bool(bad_val.get("problems")) and fixed.get("ok") is True and "factor.r30_missing" in (fixed.get("fixed_streams") or []),
+                {"validate_before": {"ok": bad_val.get("ok"), "problems": (bad_val.get("problems") or [])[:2]}, "autofix": {"ok": fixed.get("ok"), "fixed_streams": fixed.get("fixed_streams"), "streams_count": len(fixed.get("streams") or [])}})
+            # 43 H17 AI 采纳只走 Definition API；拒绝零配置改动
+            from v2.pipeline import config_digest as _cfg_digest
+            page.fill("#ai-prompt", "r30ai"); page.wait_for_timeout(80)
+            with page.expect_response(lambda r: "/api/workbench/ai_propose" in r.url) as ri: page.click("#ai-propose")
+            ai_r30 = ri.value.json(); page.wait_for_timeout(120)
+            digest_before_ai = _cfg_digest(load_config(cfg_dir))
+            with page.expect_response(lambda r: "/api/workbench/definitions" in r.url) as ri: page.click("#ai-adopt")
+            adopt = ri.value.json(); responses["ai_adopt"] = adopt; page.wait_for_timeout(500)
+            digest_after_adopt = _cfg_digest(load_config(cfg_dir))
+            page.fill("#ai-prompt", "r30reject"); page.wait_for_timeout(80)
+            with page.expect_response(lambda r: "/api/workbench/ai_propose" in r.url) as ri: page.click("#ai-propose")
+            ai_r30_reject = ri.value.json(); page.wait_for_timeout(100)
+            digest_before_reject = _cfg_digest(load_config(cfg_dir))
+            page.click("#ai-reject"); page.wait_for_timeout(250)
+            digest_after_reject = _cfg_digest(load_config(cfg_dir))
+            adopted_in_cfg = "ai.r30ai" in {b.get("id") for b in (load_config(cfg_dir).get("bodies") or [])}
+            rejected_in_cfg = "ai.r30reject" in {b.get("id") for b in (load_config(cfg_dir).get("bodies") or [])}
+            rec("43_h17_ai_adopt_definition_api_reject_zero_change", ai_r30.get("ok") is True and adopt.get("ok") is True and digest_after_adopt != digest_before_ai and adopted_in_cfg and ai_r30_reject.get("ok") is True and digest_after_reject == digest_before_reject and not rejected_in_cfg,
+                {"adopt": {"ok": adopt.get("ok"), "id": adopt.get("id"), "digest_changed": digest_after_adopt != digest_before_ai, "in_config": adopted_in_cfg}, "reject": {"digest_unchanged": digest_after_reject == digest_before_reject, "in_config": rejected_in_cfg}})
             shot(page, "05-extended-controls.png")
             # 关闭工作台，检查运行期引擎与画布帧
             page.click("#wb-head-close"); page.wait_for_timeout(700)

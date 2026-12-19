@@ -11,7 +11,7 @@
 - `test_pure_config_workbench.py` — 8 用例，sha256 `21424e3dd514ffaf…`，mtime_ns `1797671857177684000`
 - `test_gate_operator_layer.py` — 4 用例，sha256 `3ef4e6cd5bbd3cdd…`，mtime_ns `1797599962688190000`
 - `test_gate_switch_viz.py` — 5 用例，sha256 `ef95f24f49d306d5…`，mtime_ns `1797599962691646000`
-- `test_ui_e2e_browser.py` — 1 用例，sha256 `9dfb9dcc263a5c04…`，mtime_ns `1797689964466536000`
+- `test_ui_e2e_browser.py` — 1 用例，sha256 `05e0b89c504469b7…`，mtime_ns `1797692311225462000`
 
 ## L2 镜像（3 文件 / 18 用例）
 

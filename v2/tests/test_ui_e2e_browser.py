@@ -20,9 +20,11 @@ def test_real_chromium_workbench_end_to_end():
                  "30_h8_context_dblclick_refactor_reason", "31_h10_test_layers_and_failure_details", "32_wb5_free_definition_validate",
                  "33_wb14_migration_version_validate", "34_h12_review_same_screen_diff_risk_tests", "35_h1_h14_rollback_regenerate_audit",
                  "36_h15_audit_filter_jump", "37_h16_collab_task_changeset_lock", "38_h23_same_card_grammar_all_modes",
-                 "39_h2_h25_ui_entries_compile_views_engine_unchanged", "40_h3_all_config_via_forms"):
+                 "39_h2_h25_ui_entries_compile_views_engine_unchanged", "40_h3_all_config_via_forms",
+                 "41_h18_search_all_object_types_and_commands", "42_h9_failed_sample_autofix",
+                 "43_h17_ai_adopt_definition_api_reject_zero_change"):
         assert by[name]["ok"] is True, by[name]
-    assert len(ev["steps"]) >= 42
+    assert len(ev["steps"]) >= 45
     assert len(ev["screenshots"]) >= 4
     for rel in ev["screenshots"]:
         p = ROOT / rel

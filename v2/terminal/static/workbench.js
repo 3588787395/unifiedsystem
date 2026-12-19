@@ -14,7 +14,7 @@
     bodyEdit.value = body ? JSON.stringify(body, null, 2) : '';
     streamEdit.value = stream ? JSON.stringify(stream, null, 2) : '';
     const b = body || {}, beh = b.behavior || {};
-    $('f-id').value = b.id || ''; $('f-fn').value = b.fn || ''; $('f-role').value = b.role || '';
+    $('f-id').value = b.id || ''; $('f-fn').value = b.fn || ''; $('f-role').value = b.role || ''; if ($('f-expr')) $('f-expr').value = (b.params || {}).expression || '';
     $('f-window').value = (b.params && b.params.window) || beh.window || 14;
     $('f-ind').value = beh.indicator || 'rsi';
     $('f-out').value = beh.output_stream || ((b.produce || [])[0] || {}).stream || '';
@@ -35,7 +35,7 @@
     const id = $('f-id').value.trim(), fn = $('f-fn').value.trim();
     const win = parseInt($('f-window').value || '14', 10), ind = $('f-ind').value;
     const outStream = $('f-out').value.trim(), outField = $('f-outf').value.trim();
-    b.id = id; b.fn = fn; b.params = Object.assign({}, b.params || {}, { window: win });
+    b.id = id; b.fn = fn; b.params = Object.assign({}, b.params || {}, { window: win }); const exprVal = ($('f-expr') && $('f-expr').value || '').trim(); if (exprVal) b.params.expression = exprVal;
     const sf = $('f-state-fields').value.split(',').map(x => x.trim()).filter(Boolean);
     b.state = Object.assign({}, b.state || {}, { schema: $('f-state-schema').value.trim() || ('factor.' + id.replace(/\./g, '_')), version: $('f-state-version').value.trim() || '1.0.0', fields: sf.length ? sf : ['window', 'last', 'count'] });
     b.modules = {}; document.querySelectorAll('#wb-form input[data-mod]').forEach(cb => { b.modules[cb.dataset.mod] = cb.checked; });
@@ -78,7 +78,11 @@
     side.querySelectorAll('.item').forEach(el => {
       el.oncontextmenu = (e) => { e.preventDefault(); openRefactorMenu(el.dataset.id); };
       el.ondblclick = () => openRefactorMenu(el.dataset.id);
+      el.draggable = true;
+      el.ondragstart = (e) => { window._dragRefactorId = el.dataset.id; try { e.dataTransfer.setData('text/plain', el.dataset.id); } catch (_) {} };
     });
+    const dropZone = $('refactor-drop');
+    if (dropZone) { dropZone.ondragover = (e) => e.preventDefault(); dropZone.ondrop = (e) => { e.preventDefault(); const id = (e.dataTransfer && e.dataTransfer.getData('text/plain')) || window._dragRefactorId; if (id) openRefactorMenu(id); }; }
     bindItems();
     side.querySelectorAll('#res-tabs button').forEach(btn => btn.onclick = () => {
       const list = $('res-list'); const k = btn.dataset.res;
@@ -93,6 +97,7 @@
   async function refresh() {
     state = await api('/api/workbench/state'); designer = await api('/api/workbench/designer');
     if (state && state.ok) { renderSide(); status(); if (designer.ok) renderDesigner(); } else print(state, false);
+    if ($('api-ops')) { const cmds = await api('/api/workbench/commands'); if (cmds && cmds.ok) { $('api-ops').innerHTML = cmds.commands.map(c => `<span class="api-op" data-api="${c.api}" data-cmd-id="${c.id}" data-action="${c.action || ''}">${c.title} ${c.method} ${c.api}</span>`).join(' | '); $('api-ops').dataset.count = String(cmds.commands.length); } }
   }
   function renderDesigner() {
     $('next-trigger').textContent = JSON.stringify((designer.next_triggers || []).slice(0, 3));
@@ -131,14 +136,26 @@
 
   // --- R29 UI completeness: module impact confirm, state wizard, stream draft, refactor menu, review/compile/views/audit filter ---
   const MODULE_IMPACT = {subscribe:'关闭订阅：不再接收上游事件流，相关校验/测试不可通过',produce:'关闭产出：不生成下游流与发布产物',timer:'关闭定时：next_trigger 定时触发停用',snapshot:'关闭快照：运行期快照/回放不包含本统一体',ui:'关闭 UI：本统一体的视图渲染停用'};
+  function moduleDependents(m) {
+    let b = {}; try { b = JSON.parse($('wb-body-json').value || '{}'); } catch (e) { return { upstream: [], downstream: [] }; }
+    const bodies = (state && state.bodies) || [];
+    const outs = (b.produce || []).map(x => x.stream || x).filter(Boolean);
+    const subs = (b.subscribe || []).map(x => x.stream || x).filter(Boolean);
+    const downstream = bodies.filter(x => x.id !== b.id && (x.subscribe || []).some(sv => outs.includes(sv.stream || sv))).map(x => x.id);
+    const upstream = bodies.filter(x => x.id !== b.id && (x.produce || []).some(pv => subs.includes(pv.stream || pv))).map(x => x.id);
+    return { upstream, downstream };
+  }
   document.querySelectorAll('#wb-form input[data-mod]').forEach(cb => {
     cb.onchange = () => {
-      const m = cb.dataset.mod, hint = $('module-hints');
+      const m = cb.dataset.mod, hint = $('module-hints'), depEl = $('downstream-hints');
+      const dep = moduleDependents(m), list = m === 'subscribe' ? dep.upstream : dep.downstream;
+      const depText = (m === 'subscribe' ? '上游依赖清单' : '下游依赖清单') + ' [' + list.join(', ') + ']';
+      if (depEl) { depEl.textContent = depText; depEl.dataset.deps = list.join(','); }
       if (!cb.checked) {
-        const ok = window.confirm('依赖/影响提示：' + MODULE_IMPACT[m] + '。确认关闭？');
-        if (!ok) { cb.checked = true; hint.textContent = '已取消关闭 ' + m + '（保持开启）'; hint.dataset.confirmed = ''; return; }
-        hint.textContent = '影响提示已确认：' + MODULE_IMPACT[m]; hint.dataset.confirmed = m;
-      } else { hint.textContent = '模块 ' + m + ' 已开启（依赖满足）'; if (hint.dataset.confirmed === m) hint.dataset.confirmed = ''; }
+        const ok = window.confirm('依赖/影响提示：' + MODULE_IMPACT[m] + '；' + depText + '。确认关闭？');
+        if (!ok) { cb.checked = true; hint.textContent = '已取消关闭 ' + m + '（保持开启）；' + depText; hint.dataset.confirmed = ''; return; }
+        hint.textContent = '影响提示已确认：' + MODULE_IMPACT[m] + '；' + depText; hint.dataset.confirmed = m;
+      } else { hint.textContent = '模块 ' + m + ' 已开启（依赖满足）；' + depText; if (hint.dataset.confirmed === m) hint.dataset.confirmed = ''; }
     };
   });
   let stateWizardTypes = {};
@@ -215,7 +232,8 @@
   const cmdOverlay = $('cmd-overlay'), cmdInput = $('cmd-input'), cmdResults = $('cmd-results');
   $('cmd-palette-btn').onclick = () => { cmdOverlay.style.display = 'block'; cmdInput.focus(); };
   $('cmd-close').onclick = () => { cmdOverlay.style.display = 'none'; };
-  cmdInput.oninput = () => { const q = cmdInput.value.toLowerCase(); const items = (state ? state.bodies.concat(state.streams || []) : []).filter(x => JSON.stringify(x).toLowerCase().includes(q)).slice(0, 12); cmdResults.innerHTML = items.map(x => `<div class="cmd-hit" data-id="${x.id || x.name}">${x.id || x.name}</div>`).join(''); cmdResults.querySelectorAll('.cmd-hit').forEach(el => el.onclick = () => { cmdOverlay.style.display = 'none'; const body = state.bodies.find(b => b.id === el.dataset.id); if (body) { fillForm(JSON.parse(JSON.stringify(body.raw)), null); print('已定位 ' + body.id, true); } }); };
+  let cmdSeq = 0;
+  cmdInput.oninput = async () => { const q = cmdInput.value.trim(), my = ++cmdSeq; const sr = q ? await api('/api/workbench/search?q=' + encodeURIComponent(q)) : { results: [] }; const cr = await api('/api/workbench/commands'); if (my !== cmdSeq) return; const hits = ((sr && sr.results) || []).slice(0, 20); const cmds = ((cr && cr.commands) || []).filter(c => !q || JSON.stringify(c).toLowerCase().includes(q.toLowerCase())).slice(0, 16); cmdResults.innerHTML = hits.map(x => `<div class="cmd-hit" data-id="${x.id}" data-kind="${x.kind}">[${x.kind}] ${x.id}</div>`).join('') + cmds.map(c => `<div class="cmd-cmd" data-cmd="${c.id}" data-api="${c.api}">[命令] ${c.title} ${c.api}</div>`).join(''); cmdResults.querySelectorAll('.cmd-hit').forEach(el => el.onclick = () => { cmdOverlay.style.display = 'none'; const body = state && state.bodies.find(b => b.id === el.dataset.id); if (body) { fillForm(JSON.parse(JSON.stringify(body.raw)), null); print('已定位 ' + body.id, true); } else print({ located_kind: el.dataset.kind, id: el.dataset.id }, true); }); cmdResults.querySelectorAll('.cmd-cmd').forEach(el => el.onclick = async () => { cmdOverlay.style.display = 'none'; const map = {create:'#wb-new',validate:'#wb-validate',test:'#wb-test',apply:'#wb-apply',publish:'#wb-publish',rollback:'#wb-rollback',undo:'#wb-undo',redo:'#wb-redo',compile:'#wb-compile',views:'#wb-views',audit:'#wb-audit',collab:'#wb-collab',ai:'#ai-propose',refactor:'#wb-refactor'}; const sel = map[el.dataset.cmd]; if (sel && $(sel.slice(1))) { print({ command: el.dataset.cmd, api: el.dataset.api, dispatched: sel }, true); $(sel.slice(1)).click(); } else if (el.dataset.cmd === 'search') { print({ command: 'search', api: el.dataset.api, dispatched: 'search' }, true); } else { print({ command: el.dataset.cmd, api: el.dataset.api, dispatched: 'layout' }, true); } }); };
   document.querySelectorAll('#mode-bar button[data-mode]').forEach(btn => btn.onclick = () => { status('模式:' + btn.textContent + ' | 体:' + (state ? state.bodies.length : 0)); renderModeCards(btn.dataset.mode); });
   $('btn-collapse-side').onclick = () => { side.style.display = side.style.display === 'none' ? 'block' : 'none'; };
   $('btn-collapse-bottom').onclick = () => { $('bottom-panel').style.display = $('bottom-panel').style.display === 'none' ? 'block' : 'none'; };

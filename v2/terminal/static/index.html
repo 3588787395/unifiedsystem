@@ -90,6 +90,7 @@
         <div id="wb-form">
           <label>id<input id="f-id" /></label>
           <label>fnRef<input id="f-fn" /></label>
+          <label>自由表达式<input id="f-expr" placeholder="如 round(window*1.5,2)"/></label>
           <label>指标<select id="f-ind"><option>rsi</option><option>sma</option><option>ema</option></select></label>
           <label>窗口<input id="f-window" type="number" min="2" /></label>
           <label>输出流<input id="f-out" /></label>
@@ -102,7 +103,7 @@
           <label>children（逗号）<input id="f-children" /></label>
           <label>state schema<input id="f-state-schema" /></label><label>state version<input id="f-state-version" /></label>
           <label>state 向导 <input id="wz-field" placeholder="字段名"/><select id="wz-type"><option>float</option><option>int</option><option>string</option><option>bool</option><option>list</option><option>dict</option></select><button id="wz-add" type="button">向导添加字段</button><span id="wz-preview"></span></label>
-          <label>模块: <span id="f-modules"><label><input type="checkbox" data-mod="subscribe" checked>订阅</label><label><input type="checkbox" data-mod="produce" checked>产出</label><label><input type="checkbox" data-mod="timer" checked>定时</label><label><input type="checkbox" data-mod="snapshot" checked>快照</label><label><input type="checkbox" data-mod="ui" checked>UI</label></span></label><span id="module-hints" data-testid="module-hints"></span>
+          <label>模块: <span id="f-modules"><label><input type="checkbox" data-mod="subscribe" checked>订阅</label><label><input type="checkbox" data-mod="produce" checked>产出</label><label><input type="checkbox" data-mod="timer" checked>定时</label><label><input type="checkbox" data-mod="snapshot" checked>快照</label><label><input type="checkbox" data-mod="ui" checked>UI</label></span></label><span id="module-hints" data-testid="module-hints"></span><span id="downstream-hints" data-testid="downstream-hints"></span>
           <label>连线 from<input id="edge-from" /></label><label>连线 to<input id="edge-to" /></label><label>连线 stream<input id="edge-stream" /></label><button id="edge-add">新增拓扑连线</button><span id="edge-list"></span>
           <label>局部定时只读 next_trigger<span id="next-trigger"></span></label>
           <label>重构操作<select id="f-ref-op"><option>fold</option><option>expand</option><option>promote</option><option>demote</option></select></label><label>重构理由<input id="f-ref-reason" /></label>
@@ -111,7 +112,7 @@
           <label><input type="checkbox" id="observe-toggle"> 只读观测叠加（默认关闭）</label>
           <button id="wb-build">表单 → JSON</button><button id="wb-refresh">刷新列表</button><button id="wb-stream-draft" type="button">自动草稿流契约</button>
           <div id="mode-view" data-syntax="unified-card"></div>
-          <div id="refactor-menu" style="display:none;border:1px solid #2b3a52;padding:4px">重构入口（右键/双击）<button data-open-refactor="fold">折叠 fold</button><button data-open-refactor="expand">展开 expand</button><button data-open-refactor="promote">提升 promote</button><button data-open-refactor="demote">降合 demote</button><input id="ref-reason-inline" placeholder="重构理由（必填）"/><button id="ref-apply-inline" type="button">表单提交重构记录</button><span id="refactor-status"></span></div>
+          <div id="refactor-menu" style="display:none;border:1px solid #2b3a52;padding:4px">重构入口（右键/双击）<button data-open-refactor="fold">折叠 fold</button><button data-open-refactor="expand">展开 expand</button><button data-open-refactor="promote">提升 promote</button><button data-open-refactor="demote">降合 demote</button><input id="ref-reason-inline" placeholder="重构理由（必填）"/><button id="ref-apply-inline" type="button">表单提交重构记录</button><span id="refactor-status"></span><span id="refactor-drop" data-testid="refactor-drop">拖拽统一体到此打开重构表单</span></div>
         </div>
         <div id="wb-editors">
           <label>body.yaml（配置 JSON）<textarea id="wb-body-json" spellcheck="false"></textarea></label>
@@ -131,6 +132,7 @@
           <button id="wb-collab">协作评论/任务/变更集/锁定</button>
           <button id="wb-delete" class="danger">删除该统一体</button>
         </div>
+        <div id="api-ops" data-testid="api-ops"></div>
         <div id="wb-out">就绪。</div>
         <div id="dsl-box"><label>DSL/YAML 双向<textarea id="dsl-text"></textarea></label><button id="dsl-export">导出 YAML</button><button id="dsl-import">导入 YAML</button></div>
         <div id="expr-box"><input id="expr-input" placeholder="表达式试算 e.g. (3+5)*2"/><button id="expr-run">试算</button><span id="expr-result"></span></div>

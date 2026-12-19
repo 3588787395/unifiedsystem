@@ -1,0 +1,44 @@
+{
+  "id": "L-r30-residual-facets",
+  "title": "R30 残余 facet 界面收口（下游依赖清单/自由表达式/拖拽重构/命令面板全对象/API 命令清单/失败自动修复/AI 采纳拒绝）测试版冻结层增量",
+  "author": "lead",
+  "status": "approved",
+  "created": "2026-12-19",
+  "changed_files": [
+    "v2/terminal/static/index.html",
+    "v2/terminal/static/workbench.js"
+  ],
+  "sha256_before": {
+    "v2/terminal/static/index.html": "ac11ad34cf6d2ad9d170d9523ae7ce3ad14bf54ec9e4922a6e9a97e4df1b3896",
+    "v2/terminal/static/workbench.js": "8e807c78595f6fb9766ed2eb64d14a1e0c6c4c0e5d30d842f623614196393710"
+  },
+  "sha256_after": {
+    "v2/terminal/static/index.html": "dd57c848073a5402e48372a9059cb2d55b8b41f02a96c4753b9a7b0f58786c53",
+    "v2/terminal/static/workbench.js": "f74df6753d7ab19c8b802900e02fb69dfd17d22b5c3bb23d635cc31711531ce4"
+  },
+  "change": "terminal/static/index.html + workbench.js：H4 下游依赖清单提示（#downstream-hints 与 confirm 文案）、WB5 #f-expr 自由表达式录入并回填、H8/WB7 拖拽 .item 至 #refactor-drop 打开重构、H2/H18 #api-ops 渲染 16 个命令入口及命令面板接入 /api/workbench/search 与 commands 覆盖 event/artifact/problem/command、H9 失败样本自动修复与 H17 AI 采纳经 Definition API/拒绝零配置改动；全部为 DOM/控件与既有前端 API 调用，不改引擎/骨架/协议或服务端契约。",
+  "evidence": [
+    "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+    "v2/tests/test_ui_e2e_browser.py",
+    "v2/tools/ui_e2e_browser.py"
+  ],
+  "document_basis": "v2/specs/mentor-led-iteration.md §5 测试版冻结层由导师与独立审核两名互异非作者代理代行审批；VERDICT-65 残余 facet",
+  "rollback": "以 sha256_before 对应内容恢复两文件并重跑 lock.py verify 与相关测试",
+  "approvers": [
+    "mentor-agent:o_000bLRTX9Lw",
+    "independent-auditor:o_000bBfP5VeO"
+  ],
+  "approval_note": "按 v2/specs/mentor-led-iteration.md §5 测试版冻结层由两名互异非作者代理代行审批；导师与独立审核均明确同意签署 DECISION-L-r30-residual-facets。",
+  "approval_records": [
+    {
+      "approver": "mentor-agent:o_000bLRTX9Lw",
+      "decision": "approved",
+      "basis": "§5；哈希链 before=HEAD=seal、after=磁盘一致；仅两 UI 文件、不改引擎/骨架/协议/服务端契约；E2E 45 步 all_ok true 与定向 47 passed；仅测试版冻结层审批"
+    },
+    {
+      "approver": "independent-auditor:o_000bBfP5VeO",
+      "decision": "approved",
+      "basis": "独立复核确认冻结层仅两文件、before==seal 且 after==disk、无引擎/协议改动、证据 45 步 all_ok true 与 pytest 47 passed"
+    }
+  ]
+}
