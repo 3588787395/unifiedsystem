@@ -1,0 +1,686 @@
+﻿2026-12-19T11:48:02.5662887Z Current runner version: '2.338.2'
+2026-12-19T11:48:02.5683271Z ##[group]Runner Image Provisioner
+2026-12-19T11:48:02.5684001Z Hosted Compute Agent
+2026-12-19T11:48:02.5684491Z Version: 20261207.648
+2026-12-19T11:48:02.5685019Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-19T11:48:02.5685706Z Build Date: 2026-12-07T12:11:09Z
+2026-12-19T11:48:02.5686259Z Worker ID: {5c38f9c6-9852-4cf6-a2ee-91f4109dfc16}
+2026-12-19T11:48:02.5686858Z Region: centralus
+2026-12-19T11:48:02.5687345Z Cloud: Azure
+2026-12-19T11:48:02.5687790Z ##[endgroup]
+2026-12-19T11:48:02.5689306Z ##[group]Operating System
+2026-12-19T11:48:02.5689828Z Ubuntu
+2026-12-19T11:48:02.5690244Z 26.04.1
+2026-12-19T11:48:02.5690794Z LTS
+2026-12-19T11:48:02.5691473Z ##[endgroup]
+2026-12-19T11:48:02.5692330Z ##[group]Runner Image
+2026-12-19T11:48:02.5692847Z Image: ubuntu-26.04
+2026-12-19T11:48:02.5693298Z Version: 20261214.36.1
+2026-12-19T11:48:02.5694363Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-19T11:48:02.5695649Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-19T11:48:02.5696431Z ##[endgroup]
+2026-12-19T11:48:02.5697392Z ##[group]GITHUB_TOKEN Permissions
+2026-12-19T11:48:02.5699228Z Contents: read
+2026-12-19T11:48:02.5699736Z Metadata: read
+2026-12-19T11:48:02.5700286Z Packages: read
+2026-12-19T11:48:02.5700749Z ##[endgroup]
+2026-12-19T11:48:02.5702863Z Secret source: Actions
+2026-12-19T11:48:02.5703696Z Cache mode: write
+2026-12-19T11:48:02.5704441Z Prepare workflow directory
+2026-12-19T11:48:02.6021933Z Prepare all required actions
+2026-12-19T11:48:02.6101367Z Getting action download info
+2026-12-19T11:48:02.9187613Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-19T11:48:03.0002615Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-19T11:48:03.1773104Z Complete job name: seal
+2026-12-19T11:48:03.2461115Z ##[group]Run actions/checkout@v4
+2026-12-19T11:48:03.2462050Z with:
+2026-12-19T11:48:03.2462395Z   fetch-depth: 0
+2026-12-19T11:48:03.2462769Z   repository: 3588787395/unifiedsystem
+2026-12-19T11:48:03.2466040Z   token: ***
+2026-12-19T11:48:03.2466388Z   ssh-strict: true
+2026-12-19T11:48:03.2466740Z   ssh-user: git
+2026-12-19T11:48:03.2467099Z   persist-credentials: true
+2026-12-19T11:48:03.2467486Z   clean: true
+2026-12-19T11:48:03.2467840Z   sparse-checkout-cone-mode: true
+2026-12-19T11:48:03.2468250Z   fetch-tags: false
+2026-12-19T11:48:03.2468603Z   show-progress: true
+2026-12-19T11:48:03.2468968Z   lfs: false
+2026-12-19T11:48:03.2469297Z   submodules: false
+2026-12-19T11:48:03.2469663Z   set-safe-directory: true
+2026-12-19T11:48:03.2470061Z   allow-unsafe-pr-checkout: false
+2026-12-19T11:48:03.2470618Z ##[endgroup]
+2026-12-19T11:48:03.3307178Z Syncing repository: 3588787395/unifiedsystem
+2026-12-19T11:48:03.3309028Z ##[group]Getting Git version info
+2026-12-19T11:48:03.3310103Z Working directory is '/home/runner/work/unifiedsystem/unifiedsystem'
+2026-12-19T11:48:03.3311633Z [command]/usr/bin/git version
+2026-12-19T11:48:03.3329481Z git version 2.56.1
+2026-12-19T11:48:03.3332983Z ##[endgroup]
+2026-12-19T11:48:03.3341102Z Temporarily overriding HOME='/home/runner/work/_temp/d1a2ead6-be27-4475-b174-76fff88c6aea' before making global git config changes
+2026-12-19T11:48:03.3343309Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-19T11:48:03.3346949Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/unifiedsystem/unifiedsystem
+2026-12-19T11:48:03.3425097Z Deleting the contents of '/home/runner/work/unifiedsystem/unifiedsystem'
+2026-12-19T11:48:03.3428101Z ##[group]Initializing the repository
+2026-12-19T11:48:03.3432672Z [command]/usr/bin/git init /home/runner/work/unifiedsystem/unifiedsystem
+2026-12-19T11:48:03.3564887Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-19T11:48:03.3566029Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-19T11:48:03.3567517Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-19T11:48:03.3568536Z hint: call:
+2026-12-19T11:48:03.3569110Z hint:
+2026-12-19T11:48:03.3569689Z hint: 	git config --global init.defaultBranch <name>
+2026-12-19T11:48:03.3570403Z hint:
+2026-12-19T11:48:03.3571002Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-19T11:48:03.3572276Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-19T11:48:03.3573408Z hint:
+2026-12-19T11:48:03.3574164Z hint: 	git branch -m <name>
+2026-12-19T11:48:03.3575020Z hint:
+2026-12-19T11:48:03.3576084Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-19T11:48:03.3577814Z Initialized empty Git repository in /home/runner/work/unifiedsystem/unifiedsystem/.git/
+2026-12-19T11:48:03.3593379Z [command]/usr/bin/git remote add origin https://github.com/3588787395/unifiedsystem
+2026-12-19T11:48:03.3637277Z ##[endgroup]
+2026-12-19T11:48:03.3638398Z ##[group]Disabling automatic garbage collection
+2026-12-19T11:48:03.3640120Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-19T11:48:03.3672087Z ##[endgroup]
+2026-12-19T11:48:03.3673599Z ##[group]Setting up auth
+2026-12-19T11:48:03.3678579Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T11:48:03.3712186Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T11:48:03.4079777Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T11:48:03.4110305Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T11:48:03.4358259Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T11:48:03.4389489Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T11:48:03.4620031Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-19T11:48:03.4655088Z ##[endgroup]
+2026-12-19T11:48:03.4656095Z ##[group]Fetching the repository
+2026-12-19T11:48:03.4663433Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-19T11:48:06.0000376Z From https://github.com/3588787395/unifiedsystem
+2026-12-19T11:48:06.0001490Z  * [new branch]      main       -> origin/main
+2026-12-19T11:48:06.0013336Z [command]/usr/bin/git branch --list --remote origin/main
+2026-12-19T11:48:06.0039915Z   origin/main
+2026-12-19T11:48:06.0051449Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-12-19T11:48:06.0071788Z 7dd77b26ad0b2747c62ae807cecda0cde4839278
+2026-12-19T11:48:06.0076386Z ##[endgroup]
+2026-12-19T11:48:06.0077728Z ##[group]Determining the checkout info
+2026-12-19T11:48:06.0079011Z ##[endgroup]
+2026-12-19T11:48:06.0081958Z [command]/usr/bin/git sparse-checkout disable
+2026-12-19T11:48:06.0134505Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-19T11:48:06.0162279Z ##[group]Checking out the ref
+2026-12-19T11:48:06.0164348Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-19T11:48:06.3836621Z Switched to a new branch 'main'
+2026-12-19T11:48:06.3839517Z branch 'main' set up to track 'origin/main'.
+2026-12-19T11:48:06.3872637Z ##[endgroup]
+2026-12-19T11:48:06.5315922Z [command]/usr/bin/git log -1 --format=%H
+2026-12-19T11:48:06.5343087Z 7dd77b26ad0b2747c62ae807cecda0cde4839278
+2026-12-19T11:48:06.5554224Z ##[group]Run actions/setup-python@v5
+2026-12-19T11:48:06.5554513Z with:
+2026-12-19T11:48:06.5554860Z   python-version: 3.11
+2026-12-19T11:48:06.5555084Z   check-latest: false
+2026-12-19T11:48:06.5557510Z   token: ***
+2026-12-19T11:48:06.5557724Z   update-environment: true
+2026-12-19T11:48:06.5557963Z   allow-prereleases: false
+2026-12-19T11:48:06.5558194Z   freethreaded: false
+2026-12-19T11:48:06.5558411Z ##[endgroup]
+2026-12-19T11:48:06.6627134Z ##[group]Installed versions
+2026-12-19T11:48:06.6717939Z (node:2117) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-19T11:48:06.6718840Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-19T11:48:06.6719318Z Successfully set up CPython (3.11.18)
+2026-12-19T11:48:06.6719852Z ##[endgroup]
+2026-12-19T11:48:06.6857584Z ##[group]Run python -m pip install -r v2/requirements.txt
+2026-12-19T11:48:06.6858274Z [36;1mpython -m pip install -r v2/requirements.txt[0m
+2026-12-19T11:48:06.6904872Z shell: /usr/bin/bash -e {0}
+2026-12-19T11:48:06.6905152Z env:
+2026-12-19T11:48:06.6905438Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:48:06.6905845Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-19T11:48:06.6906239Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:48:06.6906609Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:48:06.6906979Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:48:06.6907329Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-19T11:48:06.6907626Z ##[endgroup]
+2026-12-19T11:48:08.8070148Z Collecting PyYAML==6.0.3 (from -r v2/requirements.txt (line 3))
+2026-12-19T11:48:08.8634524Z   Downloading pyyaml-6.0.3-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.4 kB)
+2026-12-19T11:48:09.0743250Z Collecting pytest==9.0.3 (from -r v2/requirements.txt (line 4))
+2026-12-19T11:48:09.0898909Z   Downloading pytest-9.0.3-py3-none-any.whl.metadata (7.6 kB)
+2026-12-19T11:48:09.3692691Z Collecting websockets==16.0 (from -r v2/requirements.txt (line 5))
+2026-12-19T11:48:09.3851949Z   Downloading websockets-16.0-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (6.8 kB)
+2026-12-19T11:48:09.5640000Z Collecting playwright==1.60.0 (from -r v2/requirements.txt (line 6))
+2026-12-19T11:48:09.5796814Z   Downloading playwright-1.60.0-py3-none-manylinux1_x86_64.whl.metadata (3.5 kB)
+2026-12-19T11:48:09.7443471Z Collecting pytest-playwright==0.8.0 (from -r v2/requirements.txt (line 7))
+2026-12-19T11:48:09.7609096Z   Downloading pytest_playwright-0.8.0-py3-none-any.whl.metadata (14 kB)
+2026-12-19T11:48:09.8077734Z Collecting iniconfig>=1.0.1 (from pytest==9.0.3->-r v2/requirements.txt (line 4))
+2026-12-19T11:48:09.8236631Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-19T11:48:10.4898050Z Collecting packaging>=22 (from pytest==9.0.3->-r v2/requirements.txt (line 4))
+2026-12-19T11:48:10.5059076Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-19T11:48:10.8006210Z Collecting pluggy<2,>=1.5 (from pytest==9.0.3->-r v2/requirements.txt (line 4))
+2026-12-19T11:48:10.8162515Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-19T11:48:11.0019804Z Collecting pygments>=2.7.2 (from pytest==9.0.3->-r v2/requirements.txt (line 4))
+2026-12-19T11:48:11.0175713Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-19T11:48:11.0378684Z Collecting pyee<14,>=13 (from playwright==1.60.0->-r v2/requirements.txt (line 6))
+2026-12-19T11:48:11.0533665Z   Downloading pyee-13.0.1-py3-none-any.whl.metadata (3.0 kB)
+2026-12-19T11:48:11.1566888Z Collecting greenlet<4.0.0,>=3.1.1 (from playwright==1.60.0->-r v2/requirements.txt (line 6))
+2026-12-19T11:48:11.1728318Z   Downloading greenlet-3.5.6-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+2026-12-19T11:48:11.2050504Z Collecting pytest-base-url<3.0.0,>=1.0.0 (from pytest-playwright==0.8.0->-r v2/requirements.txt (line 7))
+2026-12-19T11:48:11.2204422Z   Downloading pytest_base_url-2.1.0-py3-none-any.whl.metadata (6.6 kB)
+2026-12-19T11:48:11.3385388Z Collecting python-slugify<9.0.0,>=6.0.0 (from pytest-playwright==0.8.0->-r v2/requirements.txt (line 7))
+2026-12-19T11:48:11.3541407Z   Downloading python_slugify-8.0.4-py2.py3-none-any.whl.metadata (8.5 kB)
+2026-12-19T11:48:11.5963791Z Collecting typing-extensions (from pyee<14,>=13->playwright==1.60.0->-r v2/requirements.txt (line 6))
+2026-12-19T11:48:11.6127666Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-19T11:48:11.6955476Z Collecting requests>=2.9 (from pytest-base-url<3.0.0,>=1.0.0->pytest-playwright==0.8.0->-r v2/requirements.txt (line 7))
+2026-12-19T11:48:11.7110756Z   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+2026-12-19T11:48:11.7316099Z Collecting text-unidecode>=1.3 (from python-slugify<9.0.0,>=6.0.0->pytest-playwright==0.8.0->-r v2/requirements.txt (line 7))
+2026-12-19T11:48:11.7473488Z   Downloading text_unidecode-1.3-py2.py3-none-any.whl.metadata (2.4 kB)
+2026-12-19T11:48:11.8532212Z Collecting charset_normalizer<4,>=2 (from requests>=2.9->pytest-base-url<3.0.0,>=1.0.0->pytest-playwright==0.8.0->-r v2/requirements.txt (line 7))
+2026-12-19T11:48:11.8689610Z   Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+2026-12-19T11:48:11.9046270Z Collecting idna<4,>=2.5 (from requests>=2.9->pytest-base-url<3.0.0,>=1.0.0->pytest-playwright==0.8.0->-r v2/requirements.txt (line 7))
+2026-12-19T11:48:11.9201574Z   Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+2026-12-19T11:48:11.9452413Z Collecting urllib3<3,>=1.26 (from requests>=2.9->pytest-base-url<3.0.0,>=1.0.0->pytest-playwright==0.8.0->-r v2/requirements.txt (line 7))
+2026-12-19T11:48:11.9606005Z   Downloading urllib3-2.8.1-py3-none-any.whl.metadata (6.9 kB)
+2026-12-19T11:48:11.9828029Z Collecting certifi>=2023.5.7 (from requests>=2.9->pytest-base-url<3.0.0,>=1.0.0->pytest-playwright==0.8.0->-r v2/requirements.txt (line 7))
+2026-12-19T11:48:11.9982944Z   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+2026-12-19T11:48:12.0354957Z Downloading pyyaml-6.0.3-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (806 kB)
+2026-12-19T11:48:12.0865454Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 806.6/806.6 kB 25.1 MB/s  0:00:00
+2026-12-19T11:48:12.1022958Z Downloading pytest-9.0.3-py3-none-any.whl (375 kB)
+2026-12-19T11:48:12.1227665Z Downloading websockets-16.0-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (184 kB)
+2026-12-19T11:48:12.1412792Z Downloading playwright-1.60.0-py3-none-manylinux1_x86_64.whl (47.5 MB)
+2026-12-19T11:48:12.5129096Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 47.5/47.5 MB 128.1 MB/s  0:00:00
+2026-12-19T11:48:12.5286526Z Downloading pytest_playwright-0.8.0-py3-none-any.whl (17 kB)
+2026-12-19T11:48:12.5457341Z Downloading greenlet-3.5.6-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (624 kB)
+2026-12-19T11:48:12.5501671Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 624.4/624.4 kB 126.0 MB/s  0:00:00
+2026-12-19T11:48:12.5656692Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-19T11:48:12.5824771Z Downloading pyee-13.0.1-py3-none-any.whl (15 kB)
+2026-12-19T11:48:12.5992272Z Downloading pytest_base_url-2.1.0-py3-none-any.whl (5.3 kB)
+2026-12-19T11:48:12.6160285Z Downloading python_slugify-8.0.4-py2.py3-none-any.whl (10 kB)
+2026-12-19T11:48:12.6330874Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-19T11:48:12.6500667Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-19T11:48:12.6674767Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-19T11:48:12.6766050Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 132.3 MB/s  0:00:00
+2026-12-19T11:48:12.6920448Z Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+2026-12-19T11:48:12.7125338Z Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (263 kB)
+2026-12-19T11:48:12.7300308Z Downloading idna-3.22-py3-none-any.whl (70 kB)
+2026-12-19T11:48:12.7472154Z Downloading urllib3-2.8.1-py3-none-any.whl (137 kB)
+2026-12-19T11:48:12.7643660Z Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-12-19T11:48:12.7816896Z Downloading text_unidecode-1.3-py2.py3-none-any.whl (78 kB)
+2026-12-19T11:48:12.7988180Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-19T11:48:12.9151355Z Installing collected packages: text-unidecode, websockets, urllib3, typing-extensions, PyYAML, python-slugify, pygments, pluggy, packaging, iniconfig, idna, greenlet, charset_normalizer, certifi, requests, pytest, pyee, pytest-base-url, playwright, pytest-playwright
+2026-12-19T11:48:14.6252583Z 
+2026-12-19T11:48:14.6263859Z Successfully installed PyYAML-6.0.3 certifi-2026.11.20 charset_normalizer-3.5.3 greenlet-3.5.6 idna-3.22 iniconfig-2.3.1 packaging-26.4 playwright-1.60.0 pluggy-1.7.0 pyee-13.0.1 pygments-2.21.0 pytest-9.0.3 pytest-base-url-2.1.0 pytest-playwright-0.8.0 python-slugify-8.0.4 requests-2.34.2 text-unidecode-1.3 typing-extensions-4.16.0 urllib3-2.8.1 websockets-16.0
+2026-12-19T11:48:14.6948220Z ##[group]Run set -euo pipefail
+2026-12-19T11:48:14.6948499Z [36;1mset -euo pipefail[0m
+2026-12-19T11:48:14.6948727Z [36;1mif [ "push" = "pull_request" ]; then[0m
+2026-12-19T11:48:14.6948960Z [36;1m  BASE=""[0m
+2026-12-19T11:48:14.6949124Z [36;1melse[0m
+2026-12-19T11:48:14.6949333Z [36;1m  BASE="79c1988efd9eef4da8f41c49ba0a33c753530fd9"[0m
+2026-12-19T11:48:14.6949575Z [36;1mfi[0m
+2026-12-19T11:48:14.6949755Z [36;1m# 新分支首推时 before 为全零：无先前状态，按空基线处理（全部视为新增）[0m
+2026-12-19T11:48:14.6950100Z [36;1mif [ "$BASE" = "0000000000000000000000000000000000000000" ] || [ -z "$BASE" ]; then[0m
+2026-12-19T11:48:14.6950443Z [36;1m  echo '{ }' > /tmp/base-lock.json[0m
+2026-12-19T11:48:14.6950687Z [36;1m  echo "BASE=$BASE（无先前状态）→ 空基线"[0m
+2026-12-19T11:48:14.6950994Z [36;1melif git cat-file -e "$BASE:v2/locks/seal.lock.json" 2>/dev/null; then[0m
+2026-12-19T11:48:14.6951519Z [36;1m  git show "$BASE:v2/locks/seal.lock.json" > /tmp/base-lock.json[0m
+2026-12-19T11:48:14.6951859Z [36;1m  echo "BASE=$BASE → base 锁已导出"[0m
+2026-12-19T11:48:14.6952116Z [36;1melif git cat-file -e "$BASE" 2>/dev/null; then[0m
+2026-12-19T11:48:14.6952369Z [36;1m  # base 提交存在但当时还没有锁（v2 早期）：按空基线处理[0m
+2026-12-19T11:48:14.6952590Z [36;1m  echo '{ }' > /tmp/base-lock.json[0m
+2026-12-19T11:48:14.6952807Z [36;1m  echo "BASE=$BASE（该提交尚无锁文件）→ 空基线"[0m
+2026-12-19T11:48:14.6953008Z [36;1melse[0m
+2026-12-19T11:48:14.6953218Z [36;1m  # base sha 不可解析（历史重写等）→ fail-closed，不猜[0m
+2026-12-19T11:48:14.6953504Z [36;1m  echo "::error::BASE=$BASE 不可解析，无法取得可信基线（fail-closed）"[0m
+2026-12-19T11:48:14.6953751Z [36;1m  exit 1[0m
+2026-12-19T11:48:14.6953906Z [36;1mfi[0m
+2026-12-19T11:48:14.6954128Z [36;1mecho "V2_BASELINE_LOCK=/tmp/base-lock.json" >> "$GITHUB_ENV"[0m
+2026-12-19T11:48:14.6990180Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-19T11:48:14.6990460Z env:
+2026-12-19T11:48:14.6990682Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:48:14.6991027Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-19T11:48:14.6991471Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:48:14.6991773Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:48:14.6992066Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:48:14.6992357Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-19T11:48:14.6992611Z ##[endgroup]
+2026-12-19T11:48:14.7080607Z BASE=79c1988efd9eef4da8f41c49ba0a33c753530fd9 → base 锁已导出
+2026-12-19T11:48:14.7106929Z ##[group]Run python v2/tools/lock.py
+2026-12-19T11:48:14.7107177Z [36;1mpython v2/tools/lock.py[0m
+2026-12-19T11:48:14.7137480Z shell: /usr/bin/bash -e {0}
+2026-12-19T11:48:14.7137690Z env:
+2026-12-19T11:48:14.7137913Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:48:14.7138417Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-19T11:48:14.7138765Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:48:14.7139061Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:48:14.7139356Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:48:14.7139653Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-19T11:48:14.7139921Z   V2_BASELINE_LOCK: /tmp/base-lock.json
+2026-12-19T11:48:14.7140125Z ##[endgroup]
+2026-12-19T11:48:14.7490806Z 结界校验通过：7 组结界文件与锁文件一致，且无待审批项
+2026-12-19T11:48:14.7556157Z ##[group]Run python v2/tools/loc.py
+2026-12-19T11:48:14.7556403Z [36;1mpython v2/tools/loc.py[0m
+2026-12-19T11:48:14.7589182Z shell: /usr/bin/bash -e {0}
+2026-12-19T11:48:14.7589391Z env:
+2026-12-19T11:48:14.7589617Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:48:14.7589967Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-19T11:48:14.7590311Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:48:14.7590625Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:48:14.7590931Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:48:14.7591374Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-19T11:48:14.7591677Z   V2_BASELINE_LOCK: /tmp/base-lock.json
+2026-12-19T11:48:14.7591888Z ##[endgroup]
+2026-12-19T11:48:14.8139035Z   OK  engine       332 行  常数(无死数)      引擎：行数为常数（不设死数，只要求不随业务增长）
+2026-12-19T11:48:14.8139836Z   OK  meta         607 行  ≤660         元统一体 ≤660 行
+2026-12-19T11:48:14.8140251Z   OK  seed         157 行  ≤800         种子核心 ≤800 行
+2026-12-19T11:48:14.8140655Z   OK  formation    286 行  ≤300         阵法校验器 ≤300 行
+2026-12-19T11:48:14.8141095Z   OK  body_form    104 行  ≤200         色身派生器 ≤200 行
+2026-12-19T11:48:14.8141689Z   OK  stub          27 行  ≤100         最小元测试桩 ≤100 行
+2026-12-19T11:48:14.8207704Z ##[group]Run python v2/hooks/install.py
+2026-12-19T11:48:14.8207987Z [36;1mpython v2/hooks/install.py[0m
+2026-12-19T11:48:14.8242523Z shell: /usr/bin/bash -e {0}
+2026-12-19T11:48:14.8242737Z env:
+2026-12-19T11:48:14.8242958Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:48:14.8243303Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-19T11:48:14.8243644Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:48:14.8243943Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:48:14.8244241Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:48:14.8244531Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-19T11:48:14.8244795Z   V2_BASELINE_LOCK: /tmp/base-lock.json
+2026-12-19T11:48:14.8245004Z ##[endgroup]
+2026-12-19T11:48:14.8522698Z 已安装: /home/runner/work/unifiedsystem/unifiedsystem/.git/hooks/pre-commit（旧钩子 → v2 钩子，串联）
+2026-12-19T11:48:14.8585488Z ##[group]Run python -X utf8 -m pytest v2/tests -q
+2026-12-19T11:48:14.8585813Z [36;1mpython -X utf8 -m pytest v2/tests -q[0m
+2026-12-19T11:48:14.8586096Z [36;1mpython -X utf8 -m unittest discover -s v2/tests -q[0m
+2026-12-19T11:48:14.8618831Z shell: /usr/bin/bash -e {0}
+2026-12-19T11:48:14.8619034Z env:
+2026-12-19T11:48:14.8619247Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:48:14.8619591Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-19T11:48:14.8619930Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:48:14.8620226Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:48:14.8620521Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:48:14.8620810Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-19T11:48:14.8621073Z   V2_BASELINE_LOCK: /tmp/base-lock.json
+2026-12-19T11:48:14.8621407Z ##[endgroup]
+2026-12-19T11:48:17.3180450Z ........................................................................ [ 12%]
+2026-12-19T11:48:23.2276666Z ........................................................................ [ 24%]
+2026-12-19T11:48:24.9134488Z ........................................................................ [ 36%]
+2026-12-19T11:48:27.5908067Z ........................................................................ [ 48%]
+2026-12-19T11:48:36.0702019Z ........................................................................ [ 60%]
+2026-12-19T11:48:42.9635241Z ........................................................................ [ 72%]
+2026-12-19T11:48:49.8438963Z ........................................................................ [ 84%]
+2026-12-19T11:49:21.0518131Z ........................................................................ [ 96%]
+2026-12-19T11:49:22.1724838Z .....................                                                    [100%]
+2026-12-19T11:49:22.1725350Z 597 passed in 66.95s (0:01:06)
+2026-12-19T11:49:23.3604805Z ----------------------------------------------------------------------
+2026-12-19T11:49:23.3605293Z Ran 11 tests in 0.902s
+2026-12-19T11:49:23.3605466Z 
+2026-12-19T11:49:23.3605568Z OK
+2026-12-19T11:49:23.3894348Z ##[group]Run python -X utf8 v2/tools/test_layers_report.py --write --json
+2026-12-19T11:49:23.3894771Z [36;1mpython -X utf8 v2/tools/test_layers_report.py --write --json[0m
+2026-12-19T11:49:23.3895085Z [36;1mpython -X utf8 v2/tools/test_first_gate.py check[0m
+2026-12-19T11:49:23.3928100Z shell: /usr/bin/bash -e {0}
+2026-12-19T11:49:23.3928302Z env:
+2026-12-19T11:49:23.3928524Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:49:23.3928874Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-19T11:49:23.3929206Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:49:23.3929504Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:49:23.3929805Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:49:23.3930099Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-19T11:49:23.3930382Z   V2_BASELINE_LOCK: /tmp/base-lock.json
+2026-12-19T11:49:23.3930633Z ##[endgroup]
+2026-12-19T11:49:23.4360946Z {"ok": true, "layers": {"L1": 7, "L2": 3, "L3": 6, "L4": 36, "L5": 3}, "unclassified": []}
+2026-12-19T11:49:23.4689298Z {
+2026-12-19T11:49:23.4689615Z   "ok": true,
+2026-12-19T11:49:23.4689850Z   "checked": 27,
+2026-12-19T11:49:23.4690091Z   "violations": [],
+2026-12-19T11:49:23.4690341Z   "entries": [
+2026-12-19T11:49:23.4690575Z     {
+2026-12-19T11:49:23.4690940Z       "test": "v2/tests/test_stage3_live_and_stage4_independent.py",
+2026-12-19T11:49:23.4691548Z       "impl": "v2/tools/stage3_live_deploy.py",
+2026-12-19T11:49:23.4692071Z       "test_sha256": "446a2827356dd540043528a9a035583b3ebf57f8b4a94ffd609b854b0b7dfd34",
+2026-12-19T11:49:23.4692757Z       "impl_sha256": "91b023b3e52b9f0cf401f3a6b2750e7d51e6f1a844fbb2e0a838cc587bbbddb9",
+2026-12-19T11:49:23.4693284Z       "test_mtime_ns": 1797671857205049000,
+2026-12-19T11:49:23.4693615Z       "impl_mtime_ns": 1797672098880442000,
+2026-12-19T11:49:23.4693973Z       "order_ok_at_record": true
+2026-12-19T11:49:23.4694286Z     },
+2026-12-19T11:49:23.4694506Z     {
+2026-12-19T11:49:23.4694848Z       "test": "v2/tests/test_stage3_live_and_stage4_independent.py",
+2026-12-19T11:49:23.4695322Z       "impl": "v2/tools/stage4_independent.py",
+2026-12-19T11:49:23.4695863Z       "test_sha256": "446a2827356dd540043528a9a035583b3ebf57f8b4a94ffd609b854b0b7dfd34",
+2026-12-19T11:49:23.4696584Z       "impl_sha256": "0cce8ee7948173ec60b44badcf11dd6e274eed199014d591c969b2fa308ad999",
+2026-12-19T11:49:23.4697145Z       "test_mtime_ns": 1797671857205049000,
+2026-12-19T11:49:23.4697487Z       "impl_mtime_ns": 1797672098884442000,
+2026-12-19T11:49:23.4697804Z       "order_ok_at_record": true
+2026-12-19T11:49:23.4698081Z     },
+2026-12-19T11:49:23.4698291Z     {
+2026-12-19T11:49:23.4698619Z       "test": "v2/tests/test_stage3_live_and_stage4_independent.py",
+2026-12-19T11:49:23.4699051Z       "impl": "v2/tools/rollback_to_seed.py",
+2026-12-19T11:49:23.4699805Z       "test_sha256": "446a2827356dd540043528a9a035583b3ebf57f8b4a94ffd609b854b0b7dfd34",
+2026-12-19T11:49:23.4700504Z       "impl_sha256": "f4f9e9def2582e3642cb5354961ec8dac04e1050ba9d5f4cf252f166429560e0",
+2026-12-19T11:49:23.4701020Z       "test_mtime_ns": 1797671857205049000,
+2026-12-19T11:49:23.4701496Z       "impl_mtime_ns": 1797672098840442000,
+2026-12-19T11:49:23.4701842Z       "order_ok_at_record": true
+2026-12-19T11:49:23.4702139Z     },
+2026-12-19T11:49:23.4702354Z     {
+2026-12-19T11:49:23.4702700Z       "test": "v2/tests/test_stage3_live_and_stage4_independent.py",
+2026-12-19T11:49:23.4703147Z       "impl": "v2/tools/ci_r1_r7.py",
+2026-12-19T11:49:23.4703671Z       "test_sha256": "446a2827356dd540043528a9a035583b3ebf57f8b4a94ffd609b854b0b7dfd34",
+2026-12-19T11:49:23.4704412Z       "impl_sha256": "4c08e16f28dcf9c5299f429109214ddc48add4f02cef74d10161b205cfae3cf4",
+2026-12-19T11:49:23.4704955Z       "test_mtime_ns": 1797671857205049000,
+2026-12-19T11:49:23.4705285Z       "impl_mtime_ns": 1797672098844442000,
+2026-12-19T11:49:23.4705638Z       "order_ok_at_record": true
+2026-12-19T11:49:23.4706169Z     },
+2026-12-19T11:49:23.4706383Z     {
+2026-12-19T11:49:23.4706672Z       "test": "v2/tests/test_stage3_live_and_stage4_independent.py",
+2026-12-19T11:49:23.4707097Z       "impl": "v2/tools/test_first_gate.py",
+2026-12-19T11:49:23.4707654Z       "test_sha256": "446a2827356dd540043528a9a035583b3ebf57f8b4a94ffd609b854b0b7dfd34",
+2026-12-19T11:49:23.4708314Z       "impl_sha256": "0e931220489888402a8240ca793567d52f450020cb24c754dabdd4d212bbe395",
+2026-12-19T11:49:23.4708848Z       "test_mtime_ns": 1797671857205049000,
+2026-12-19T11:49:23.4709197Z       "impl_mtime_ns": 1797680606770280000,
+2026-12-19T11:49:23.4709538Z       "order_ok_at_record": true
+2026-12-19T11:49:23.4709822Z     },
+2026-12-19T11:49:23.4710022Z     {
+2026-12-19T11:49:23.4710256Z       "test": "v2/tests/test_h_wb_backend_depth.py",
+2026-12-19T11:49:23.4710610Z       "impl": "v2/workbench.py",
+2026-12-19T11:49:23.4711114Z       "test_sha256": "ba39551fa757b0923b9f83acb4df8c75456a37526ce4c758318a1ecba71ca871",
+2026-12-19T11:49:23.4712003Z       "impl_sha256": "cf1eefc635431c4c221bfa2a5006e262b55f8a8a12884a8a6b03bf135569c053",
+2026-12-19T11:49:23.4712540Z       "test_mtime_ns": 1797659924119093000,
+2026-12-19T11:49:23.4712873Z       "impl_mtime_ns": 1797672098853442000,
+2026-12-19T11:49:23.4713207Z       "order_ok_at_record": true
+2026-12-19T11:49:23.4713490Z     },
+2026-12-19T11:49:23.4713700Z     {
+2026-12-19T11:49:23.4713974Z       "test": "v2/tests/test_h_wb_backend_depth.py",
+2026-12-19T11:49:23.4714350Z       "impl": "v2/terminal/server.py",
+2026-12-19T11:49:23.4714874Z       "test_sha256": "ba39551fa757b0923b9f83acb4df8c75456a37526ce4c758318a1ecba71ca871",
+2026-12-19T11:49:23.4715592Z       "impl_sha256": "5f625a056d6ed269eaa68e06dae8e797ade62882aff7a8e51e5c051b140bf4a4",
+2026-12-19T11:49:23.4716132Z       "test_mtime_ns": 1797659924119093000,
+2026-12-19T11:49:23.4716460Z       "impl_mtime_ns": 1797672098858442000,
+2026-12-19T11:49:23.4716798Z       "order_ok_at_record": true
+2026-12-19T11:49:23.4717092Z     },
+2026-12-19T11:49:23.4717310Z     {
+2026-12-19T11:49:23.4717627Z       "test": "v2/tests/test_audit_concurrency_persistence.py",
+2026-12-19T11:49:23.4718051Z       "impl": "v2/evolution.py",
+2026-12-19T11:49:23.4718553Z       "test_sha256": "32690896b884eaf553dc01f9c0c6e63db816e5137fbd28623c57bc6d79d909c7",
+2026-12-19T11:49:23.4719256Z       "impl_sha256": "89e0db7f509c0bc98755c100e076bb1030dcd8ec908e637aa04bd6b7c8bf4914",
+2026-12-19T11:49:23.4719801Z       "test_mtime_ns": 1797659924123093000,
+2026-12-19T11:49:23.4720138Z       "impl_mtime_ns": 1797672098862442000,
+2026-12-19T11:49:23.4720469Z       "order_ok_at_record": true
+2026-12-19T11:49:23.4720748Z     },
+2026-12-19T11:49:23.4720949Z     {
+2026-12-19T11:49:23.4721396Z       "test": "v2/tests/test_unittest_protocol_bridge.py",
+2026-12-19T11:49:23.4721821Z       "impl": "v2/tools/test_layers_report.py",
+2026-12-19T11:49:23.4722385Z       "test_sha256": "60daa71d64304543fa953af540bced059083acef1afd4e2c3c5b15ff14c1afb1",
+2026-12-19T11:49:23.4723288Z       "impl_sha256": "ce295df839f0c3fe4ce656339ec3b35245ad504e5d8c703d68a80275fda9d7d5",
+2026-12-19T11:49:23.4723836Z       "test_mtime_ns": 1797672072648230000,
+2026-12-19T11:49:23.4724187Z       "impl_mtime_ns": 1797672098866442000,
+2026-12-19T11:49:23.4724531Z       "order_ok_at_record": true
+2026-12-19T11:49:23.4724818Z     },
+2026-12-19T11:49:23.4725037Z     {
+2026-12-19T11:49:23.4725336Z       "test": "v2/tests/test_stage3_stage4_growth.py",
+2026-12-19T11:49:23.4725722Z       "impl": "v2/growth.py",
+2026-12-19T11:49:23.4726216Z       "test_sha256": "dced4ec7544c645e5a9200ed0335e70cdc423542c9a798e25adce7432d09a0e4",
+2026-12-19T11:49:23.4726990Z       "impl_sha256": "12e9dc646cc54e2a2ee9100ad1bf30d04f8402d5bd1631fa37dc81ad6f4694c4",
+2026-12-19T11:49:23.4727538Z       "test_mtime_ns": 1797659924133093000,
+2026-12-19T11:49:23.4727867Z       "impl_mtime_ns": 1797672098893442000,
+2026-12-19T11:49:23.4728198Z       "order_ok_at_record": true
+2026-12-19T11:49:23.4728494Z     },
+2026-12-19T11:49:23.4728699Z     {
+2026-12-19T11:49:23.4729196Z       "test": "v2/tests/test_stage3_live_and_stage4_independent.py",
+2026-12-19T11:49:23.4729639Z       "impl": "v2/meta/codegen.py",
+2026-12-19T11:49:23.4730146Z       "test_sha256": "446a2827356dd540043528a9a035583b3ebf57f8b4a94ffd609b854b0b7dfd34",
+2026-12-19T11:49:23.4730834Z       "impl_sha256": "1e02296cd12d67a2d7c80db1e7b188e639118cb6ac871fda5435ea04910444f6",
+2026-12-19T11:49:23.4731512Z       "test_mtime_ns": 1797671857205049000,
+2026-12-19T11:49:23.4731844Z       "impl_mtime_ns": 1797672098875442000,
+2026-12-19T11:49:23.4732174Z       "order_ok_at_record": true
+2026-12-19T11:49:23.4732451Z     },
+2026-12-19T11:49:23.4732670Z     {
+2026-12-19T11:49:23.4732938Z       "test": "v2/tests/test_unittest_protocol_bridge.py",
+2026-12-19T11:49:23.4733335Z       "impl": "v2/tools/stage3_live_deploy.py",
+2026-12-19T11:49:23.4733854Z       "test_sha256": "60daa71d64304543fa953af540bced059083acef1afd4e2c3c5b15ff14c1afb1",
+2026-12-19T11:49:23.4734576Z       "impl_sha256": "91b023b3e52b9f0cf401f3a6b2750e7d51e6f1a844fbb2e0a838cc587bbbddb9",
+2026-12-19T11:49:23.4735104Z       "test_mtime_ns": 1797672072648230000,
+2026-12-19T11:49:23.4735417Z       "impl_mtime_ns": 1797672098880442000,
+2026-12-19T11:49:23.4735723Z       "order_ok_at_record": true
+2026-12-19T11:49:23.4736081Z     },
+2026-12-19T11:49:23.4736275Z     {
+2026-12-19T11:49:23.4736602Z       "test": "v2/tests/test_unittest_protocol_bridge.py",
+2026-12-19T11:49:23.4736997Z       "impl": "v2/tools/stage4_independent.py",
+2026-12-19T11:49:23.4737524Z       "test_sha256": "60daa71d64304543fa953af540bced059083acef1afd4e2c3c5b15ff14c1afb1",
+2026-12-19T11:49:23.4738232Z       "impl_sha256": "0cce8ee7948173ec60b44badcf11dd6e274eed199014d591c969b2fa308ad999",
+2026-12-19T11:49:23.4738731Z       "test_mtime_ns": 1797672072648230000,
+2026-12-19T11:49:23.4739034Z       "impl_mtime_ns": 1797672098884442000,
+2026-12-19T11:49:23.4739328Z       "order_ok_at_record": true
+2026-12-19T11:49:23.4739609Z     },
+2026-12-19T11:49:23.4739813Z     {
+2026-12-19T11:49:23.4740083Z       "test": "v2/tests/test_unittest_protocol_bridge.py",
+2026-12-19T11:49:23.4740485Z       "impl": "v2/tools/bootstrap_probe.py",
+2026-12-19T11:49:23.4741011Z       "test_sha256": "60daa71d64304543fa953af540bced059083acef1afd4e2c3c5b15ff14c1afb1",
+2026-12-19T11:49:23.4741865Z       "impl_sha256": "63e78e9628d026ca7f9d111af532eddd33144186cbaa22582193b8e5f8c6f99b",
+2026-12-19T11:49:23.4742405Z       "test_mtime_ns": 1797672072648230000,
+2026-12-19T11:49:23.4742734Z       "impl_mtime_ns": 1797672098888442000,
+2026-12-19T11:49:23.4743043Z       "order_ok_at_record": true
+2026-12-19T11:49:23.4743307Z     },
+2026-12-19T11:49:23.4743517Z     {
+2026-12-19T11:49:23.4743732Z       "test": "v2/tests/test_stage3_live_and_stage4_independent.py",
+2026-12-19T11:49:23.4744000Z       "impl": "v2/growth.py",
+2026-12-19T11:49:23.4744294Z       "test_sha256": "446a2827356dd540043528a9a035583b3ebf57f8b4a94ffd609b854b0b7dfd34",
+2026-12-19T11:49:23.4744877Z       "impl_sha256": "12e9dc646cc54e2a2ee9100ad1bf30d04f8402d5bd1631fa37dc81ad6f4694c4",
+2026-12-19T11:49:23.4745198Z       "test_mtime_ns": 1797671857205049000,
+2026-12-19T11:49:23.4745406Z       "impl_mtime_ns": 1797672098893442000,
+2026-12-19T11:49:23.4745660Z       "order_ok_at_record": true
+2026-12-19T11:49:23.4745970Z     },
+2026-12-19T11:49:23.4746177Z     {
+2026-12-19T11:49:23.4746474Z       "test": "v2/tests/test_stage3_live_and_stage4_independent.py",
+2026-12-19T11:49:23.4746896Z       "impl": "v2/tools/four_entry_worker.py",
+2026-12-19T11:49:23.4747391Z       "test_sha256": "446a2827356dd540043528a9a035583b3ebf57f8b4a94ffd609b854b0b7dfd34",
+2026-12-19T11:49:23.4748054Z       "impl_sha256": "bbdec8b667b75992d01be5ac31dd4708cc243bf4ddb59c9f6038decfc725d1ed",
+2026-12-19T11:49:23.4748396Z       "test_mtime_ns": 1797671857205049000,
+2026-12-19T11:49:23.4748609Z       "impl_mtime_ns": 1797672098897442000,
+2026-12-19T11:49:23.4748828Z       "order_ok_at_record": true
+2026-12-19T11:49:23.4749026Z     },
+2026-12-19T11:49:23.4749174Z     {
+2026-12-19T11:49:23.4749551Z       "test": "v2/tests/test_stage3_live_and_stage4_independent.py",
+2026-12-19T11:49:23.4749838Z       "impl": "v2/tools/stage34_evidence.py",
+2026-12-19T11:49:23.4750158Z       "test_sha256": "446a2827356dd540043528a9a035583b3ebf57f8b4a94ffd609b854b0b7dfd34",
+2026-12-19T11:49:23.4750577Z       "impl_sha256": "5fd1d8eff390e73e2973ac31d7c311bcecc4502c146e909c409294942c80b52d",
+2026-12-19T11:49:23.4750911Z       "test_mtime_ns": 1797671857205049000,
+2026-12-19T11:49:23.4751133Z       "impl_mtime_ns": 1797672098902442000,
+2026-12-19T11:49:23.4751583Z       "order_ok_at_record": true
+2026-12-19T11:49:23.4751783Z     },
+2026-12-19T11:49:23.4751931Z     {
+2026-12-19T11:49:23.4752095Z       "test": "v2/tests/test_t28_bytes.py",
+2026-12-19T11:49:23.4752329Z       "impl": "v2/tools/t28_behavior_compare.py",
+2026-12-19T11:49:23.4752670Z       "test_sha256": "149ca20fcb2b2b4298c427f09400d0e9a4a9cc7c911b952bb20c57be61fa56c7",
+2026-12-19T11:49:23.4753090Z       "impl_sha256": "d0fe93c10311a64724a07e32c208c71936af78790b713b57638117ee04f343e5",
+2026-12-19T11:49:23.4753397Z       "test_mtime_ns": 1797671888220850000,
+2026-12-19T11:49:23.4753601Z       "impl_mtime_ns": 1797672098906442000,
+2026-12-19T11:49:23.4753811Z       "order_ok_at_record": true
+2026-12-19T11:49:23.4754002Z     },
+2026-12-19T11:49:23.4754143Z     {
+2026-12-19T11:49:23.4754312Z       "test": "v2/tests/test_r16_strict_gaps.py",
+2026-12-19T11:49:23.4754553Z       "impl": "v2/tools/v10_latency_probe.py",
+2026-12-19T11:49:23.4754877Z       "test_sha256": "982ea0acda84237fd6060ef4c0a1590729be3d89794b0cdaa3edb3aa3036d63c",
+2026-12-19T11:49:23.4755288Z       "impl_sha256": "37165f926a33aa1cf57d325d7833470c38b8294dad42e4f61788461ff2348fc4",
+2026-12-19T11:49:23.4755595Z       "test_mtime_ns": 1797672332595022000,
+2026-12-19T11:49:23.4755798Z       "impl_mtime_ns": 1797672332714761000,
+2026-12-19T11:49:23.4756003Z       "order_ok_at_record": true
+2026-12-19T11:49:23.4756193Z     },
+2026-12-19T11:49:23.4756340Z     {
+2026-12-19T11:49:23.4756516Z       "test": "v2/tests/test_ui_e2e_browser.py",
+2026-12-19T11:49:23.4756753Z       "impl": "v2/tools/ui_e2e_browser.py",
+2026-12-19T11:49:23.4757067Z       "test_sha256": "1fd018cb990fbcba27051097a5448c2bd07dd0cd106748c5583cd7d2050d6921",
+2026-12-19T11:49:23.4757477Z       "impl_sha256": "6c589455cc3fa514c4cb4a618e40171b34eb1963ba63d6c3607640d3e4126e84",
+2026-12-19T11:49:23.4757786Z       "test_mtime_ns": 1797659924181092000,
+2026-12-19T11:49:23.4757993Z       "impl_mtime_ns": 1797680084640276000,
+2026-12-19T11:49:23.4758201Z       "order_ok_at_record": true
+2026-12-19T11:49:23.4758388Z     },
+2026-12-19T11:49:23.4758532Z     {
+2026-12-19T11:49:23.4758722Z       "test": "v2/tests/test_constraint_static_r18.py",
+2026-12-19T11:49:23.4758961Z       "impl": "v2/meta/meta_body.py",
+2026-12-19T11:49:23.4759265Z       "test_sha256": "f7bb3021209d76e7e7d4e55550103db9a38b16460254c2aebbe4738762c1b0a3",
+2026-12-19T11:49:23.4759690Z       "impl_sha256": "c3affc9dc7133d44b3cb09730284917f485ff4f056da786c45f7de18c1aeb79c",
+2026-12-19T11:49:23.4760255Z       "test_mtime_ns": 1797659924199092000,
+2026-12-19T11:49:23.4760467Z       "impl_mtime_ns": 1797672098920442000,
+2026-12-19T11:49:23.4760675Z       "order_ok_at_record": true
+2026-12-19T11:49:23.4760857Z     },
+2026-12-19T11:49:23.4761002Z     {
+2026-12-19T11:49:23.4761337Z       "test": "v2/tests/test_progress_board_r19.py",
+2026-12-19T11:49:23.4761617Z       "impl": "v2/tools/progress_board.py",
+2026-12-19T11:49:23.4761923Z       "test_sha256": "25508b1576dc47e011288919f09679c6ee21f2c0c686603a4840707ccdf438f5",
+2026-12-19T11:49:23.4762336Z       "impl_sha256": "ab8370d46f2914cf2fcded6371ab12fe7d0dc53097ad6787bfa4e92b7eb9ab59",
+2026-12-19T11:49:23.4762665Z       "test_mtime_ns": 1797671857231749000,
+2026-12-19T11:49:23.4762867Z       "impl_mtime_ns": 1797672098925442000,
+2026-12-19T11:49:23.4763073Z       "order_ok_at_record": true
+2026-12-19T11:49:23.4763258Z     },
+2026-12-19T11:49:23.4763404Z     {
+2026-12-19T11:49:23.4763580Z       "test": "v2/tests/test_constraint_static_r18.py",
+2026-12-19T11:49:23.4763944Z       "impl": "v2/resources/codegen_templates.py",
+2026-12-19T11:49:23.4764270Z       "test_sha256": "f7bb3021209d76e7e7d4e55550103db9a38b16460254c2aebbe4738762c1b0a3",
+2026-12-19T11:49:23.4764682Z       "impl_sha256": "6598cd4a03862bd17d389f3b975aba4491fd8d528cdc71ba42d122a27820be85",
+2026-12-19T11:49:23.4764999Z       "test_mtime_ns": 1797659924199092000,
+2026-12-19T11:49:23.4765206Z       "impl_mtime_ns": 1797672098929442000,
+2026-12-19T11:49:23.4765409Z       "order_ok_at_record": true
+2026-12-19T11:49:23.4765590Z     },
+2026-12-19T11:49:23.4765738Z     {
+2026-12-19T11:49:23.4765916Z       "test": "v2/tests/test_constraint_static_r18.py",
+2026-12-19T11:49:23.4766154Z       "impl": "v2/ui/boundary.py",
+2026-12-19T11:49:23.4766446Z       "test_sha256": "f7bb3021209d76e7e7d4e55550103db9a38b16460254c2aebbe4738762c1b0a3",
+2026-12-19T11:49:23.4766854Z       "impl_sha256": "9bdc0e64d2d616a0a24cb00dea6d363364d5a365395922b46199f7ec7aeb0a2b",
+2026-12-19T11:49:23.4767179Z       "test_mtime_ns": 1797659924199092000,
+2026-12-19T11:49:23.4767381Z       "impl_mtime_ns": 1797672098934442000,
+2026-12-19T11:49:23.4767586Z       "order_ok_at_record": true
+2026-12-19T11:49:23.4767770Z     },
+2026-12-19T11:49:23.4767915Z     {
+2026-12-19T11:49:23.4768097Z       "test": "v2/tests/test_r20_governance_gates.py",
+2026-12-19T11:49:23.4768333Z       "impl": "v2/tools/lock.py",
+2026-12-19T11:49:23.4768640Z       "test_sha256": "4e8a25f9ebd246c9c1bd453a6556e4a9a03cba6c2dc2017eab1db1665d11285e",
+2026-12-19T11:49:23.4769052Z       "impl_sha256": "08634e2c4bff5102fc6fa1f6b9c02183d05debd640c3721ce89993085c9ecf9c",
+2026-12-19T11:49:23.4769365Z       "test_mtime_ns": 1797671946036226000,
+2026-12-19T11:49:23.4769573Z       "impl_mtime_ns": 1797672098938442000,
+2026-12-19T11:49:23.4769777Z       "order_ok_at_record": true
+2026-12-19T11:49:23.4769956Z     },
+2026-12-19T11:49:23.4770095Z     {
+2026-12-19T11:49:23.4770266Z       "test": "v2/tests/test_r20_governance_gates.py",
+2026-12-19T11:49:23.4770510Z       "impl": "v2/seal/escape_gate.py",
+2026-12-19T11:49:23.4770822Z       "test_sha256": "4e8a25f9ebd246c9c1bd453a6556e4a9a03cba6c2dc2017eab1db1665d11285e",
+2026-12-19T11:49:23.4771414Z       "impl_sha256": "4115f69162ebc52190778c706864b5c6d41c9eecdce3fdc46a7079f9e6dc9482",
+2026-12-19T11:49:23.4771763Z       "test_mtime_ns": 1797671946036226000,
+2026-12-19T11:49:23.4771976Z       "impl_mtime_ns": 1797672098943442000,
+2026-12-19T11:49:23.4772178Z       "order_ok_at_record": true
+2026-12-19T11:49:23.4772359Z     },
+2026-12-19T11:49:23.4772501Z     {
+2026-12-19T11:49:23.4772675Z       "test": "v2/tests/test_r20_governance_gates.py",
+2026-12-19T11:49:23.4772913Z       "impl": "v2/meta/config_loader.py",
+2026-12-19T11:49:23.4773239Z       "test_sha256": "4e8a25f9ebd246c9c1bd453a6556e4a9a03cba6c2dc2017eab1db1665d11285e",
+2026-12-19T11:49:23.4773657Z       "impl_sha256": "a3b947d9fc0973541f7f846f9879725a536465013a0b60243325d64be83051b0",
+2026-12-19T11:49:23.4774113Z       "test_mtime_ns": 1797671946036226000,
+2026-12-19T11:49:23.4774333Z       "impl_mtime_ns": 1797672098947442000,
+2026-12-19T11:49:23.4774548Z       "order_ok_at_record": true
+2026-12-19T11:49:23.4774739Z     }
+2026-12-19T11:49:23.4774887Z   ]
+2026-12-19T11:49:23.4775038Z }
+2026-12-19T11:49:23.4799231Z ##[group]Run python -X utf8 v2/tools/ci_r1_r7.py
+2026-12-19T11:49:23.4799521Z [36;1mpython -X utf8 v2/tools/ci_r1_r7.py[0m
+2026-12-19T11:49:23.4832120Z shell: /usr/bin/bash -e {0}
+2026-12-19T11:49:23.4832325Z env:
+2026-12-19T11:49:23.4832539Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:49:23.4832884Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-19T11:49:23.4833217Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:49:23.4833520Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:49:23.4833811Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:49:23.4834110Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-19T11:49:23.4834377Z   V2_BASELINE_LOCK: /tmp/base-lock.json
+2026-12-19T11:49:23.4834587Z ##[endgroup]
+2026-12-19T11:49:23.6829070Z {
+2026-12-19T11:49:23.6829381Z   "ok": true,
+2026-12-19T11:49:23.6829588Z   "summary": {
+2026-12-19T11:49:23.6829821Z     "R1": true,
+2026-12-19T11:49:23.6829989Z     "R2": true,
+2026-12-19T11:49:23.6830137Z     "R3": true,
+2026-12-19T11:49:23.6830279Z     "R4": true,
+2026-12-19T11:49:23.6830422Z     "R5": true,
+2026-12-19T11:49:23.6830578Z     "R6": true,
+2026-12-19T11:49:23.6830731Z     "R7": true
+2026-12-19T11:49:23.6830885Z   }
+2026-12-19T11:49:23.6831023Z }
+2026-12-19T11:49:23.6942964Z ##[group]Run python -X utf8 v2/tools/stage3_live_deploy.py
+2026-12-19T11:49:23.6943314Z [36;1mpython -X utf8 v2/tools/stage3_live_deploy.py[0m
+2026-12-19T11:49:23.6975515Z shell: /usr/bin/bash -e {0}
+2026-12-19T11:49:23.6975710Z env:
+2026-12-19T11:49:23.6975920Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:49:23.6976276Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-19T11:49:23.6976600Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:49:23.6976896Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:49:23.6977183Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:49:23.6977475Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-19T11:49:23.6977739Z   V2_BASELINE_LOCK: /tmp/base-lock.json
+2026-12-19T11:49:23.6977945Z ##[endgroup]
+2026-12-19T11:50:03.8932963Z {
+2026-12-19T11:50:03.8933268Z   "stage": "STAGE-3",
+2026-12-19T11:50:03.8933649Z   "templates_total": 100,
+2026-12-19T11:50:03.8933927Z   "live_business_bodies": 115,
+2026-12-19T11:50:03.8934234Z   "legacy_factory_blocked": true,
+2026-12-19T11:50:03.8934529Z   "legacy_factory_calls": 0,
+2026-12-19T11:50:03.8934810Z   "templates_event_output": 85,
+2026-12-19T11:50:03.8935112Z   "templates_sink_side_effect": 15,
+2026-12-19T11:50:03.8935472Z   "templates_live_effect_observed": 100,
+2026-12-19T11:50:03.8935824Z   "templates_zero_unexpected_output": [],
+2026-12-19T11:50:03.8936158Z   "tick_steps": 12,
+2026-12-19T11:50:03.8936419Z   "templates_live_loaded": 100,
+2026-12-19T11:50:03.8936760Z   "templates_loaded_from_generated_module": 100,
+2026-12-19T11:50:03.8937122Z   "templates_done_six": 100,
+2026-12-19T11:50:03.8937396Z   "six_totals": {
+2026-12-19T11:50:03.8937645Z     "six_1_artifact_exists": 100,
+2026-12-19T11:50:03.8937951Z     "six_2_regen_hash_equal": 100,
+2026-12-19T11:50:03.8938222Z     "six_3_test_ok": 100,
+2026-12-19T11:50:03.8938400Z     "six_4_live_e2e": 100,
+2026-12-19T11:50:03.8938597Z     "six_5_snapshot_roundtrip": 100,
+2026-12-19T11:50:03.8938820Z     "six_6_delete_keeps_others_run": 100
+2026-12-19T11:50:03.8939031Z   },
+2026-12-19T11:50:03.8939183Z   "pre_gate_ok": true,
+2026-12-19T11:50:03.8939363Z   "pre_gate_rules": [],
+2026-12-19T11:50:03.8939543Z   "pre_gate_problems": [],
+2026-12-19T11:50:03.8940095Z   "regen_mismatch": [],
+2026-12-19T11:50:03.8940277Z   "restore_hot_ok": true,
+2026-12-19T11:50:03.8940476Z   "restored_all_templates": true,
+2026-12-19T11:50:03.8940690Z   "snapshot_bodies": 116,
+2026-12-19T11:50:03.8940865Z   "all_done": true
+2026-12-19T11:50:03.8941023Z }
+2026-12-19T11:50:03.9151987Z ##[group]Run python -X utf8 v2/tools/stage4_independent.py
+2026-12-19T11:50:03.9152384Z [36;1mpython -X utf8 v2/tools/stage4_independent.py[0m
+2026-12-19T11:50:03.9184877Z shell: /usr/bin/bash -e {0}
+2026-12-19T11:50:03.9185087Z env:
+2026-12-19T11:50:03.9185304Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:50:03.9185655Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-19T11:50:03.9185994Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:50:03.9186325Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:50:03.9186629Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T11:50:03.9186932Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-19T11:50:03.9187207Z   V2_BASELINE_LOCK: /tmp/base-lock.json
+2026-12-19T11:50:03.9187414Z ##[endgroup]
+2026-12-19T11:50:06.3401484Z {
+2026-12-19T11:50:06.3401794Z   "B1_seed_to_L1": true,
+2026-12-19T11:50:06.3402191Z   "B2_L1_regen_equal": true,
+2026-12-19T11:50:06.3402470Z   "B3_n": 20,
+2026-12-19T11:50:06.3402698Z   "B3_all_l1_hashes_equal": true,
+2026-12-19T11:50:06.3403002Z   "B3_all_behavior_hashes_equal": true,
+2026-12-19T11:50:06.3403324Z   "B3_behavior_per_body_equal": true,
+2026-12-19T11:50:06.3403626Z   "B4_schema_self_describe": true,
+2026-12-19T11:50:06.3403920Z   "runtime_load_all_ok": true,
+2026-12-19T11:50:06.3404197Z   "engine_participates": false,
+2026-12-19T11:50:06.3404477Z   "rollback_ok": true,
+2026-12-19T11:50:06.3404729Z   "rollback_tree_identical": true,
+2026-12-19T11:50:06.3405258Z   "L1_all_artifacts_sha256": "97337be0f8dcfd8d4816010af8f02b9fcd81e0b85e79ca97ef42d2560ac75e21",
+2026-12-19T11:50:06.3406014Z   "behaviors_sha256": "2f9093e0cbd29d836ad4766323bce0251a30b8ede273bba1ada9e5ee032e5ed7",
+2026-12-19T11:50:06.3406503Z   "all_ok": true
+2026-12-19T11:50:06.3406706Z }
+2026-12-19T11:50:06.3543968Z Post job cleanup.
+2026-12-19T11:50:06.4492024Z (node:2515) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-19T11:50:06.4492607Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-19T11:50:06.4688177Z Post job cleanup.
+2026-12-19T11:50:06.5402012Z [command]/usr/bin/git version
+2026-12-19T11:50:06.5438495Z git version 2.56.1
+2026-12-19T11:50:06.5468832Z Temporarily overriding HOME='/home/runner/work/_temp/27f019e7-639d-42a0-8ae7-6e605bf8266b' before making global git config changes
+2026-12-19T11:50:06.5469833Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-19T11:50:06.5472950Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/unifiedsystem/unifiedsystem
+2026-12-19T11:50:06.5508296Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T11:50:06.5537625Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T11:50:06.5814607Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T11:50:06.5851597Z http.https://github.com/.extraheader
+2026-12-19T11:50:06.5852733Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-19T11:50:06.5882795Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T11:50:06.6155560Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T11:50:06.6200680Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T11:50:06.6572999Z Cleaning up orphan processes
+2026-12-19T11:50:06.6865514Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

@@ -1,0 +1,203 @@
+{
+  "head": "7dd77b2",
+  "fetched_at": 1797682445.1495051,
+  "source": "GitHub Actions API authenticated fetch; token not stored",
+  "runs": {
+    "CI": {
+      "run_id": 50483580649,
+      "run_file": {
+        "file": "CI-run.json",
+        "bytes": 13830,
+        "sha256": "5d570d57d63039ffa174d10e0576c6a6c42df4db856c9cb833fa7b46778daea8"
+      },
+      "jobs_file": {
+        "file": "CI-jobs.json",
+        "bytes": 3177,
+        "sha256": "c0dfd7b6249152f86c1f341dadea3c038a5e4ebba69a6423f026cc2cd47290c5"
+      },
+      "steps": [
+        {
+          "job_id": 155770711291,
+          "name": "verify",
+          "conclusion": "success",
+          "steps": [
+            [
+              1,
+              "Set up job",
+              "success"
+            ],
+            [
+              2,
+              "检出仓库",
+              "success"
+            ],
+            [
+              3,
+              "配置 Python",
+              "success"
+            ],
+            [
+              4,
+              "全量测试（unittest discover，UTF-8 模式）",
+              "success"
+            ],
+            [
+              5,
+              "产物哈希校验（verify_artifacts --all）",
+              "success"
+            ],
+            [
+              9,
+              "Post 配置 Python",
+              "success"
+            ],
+            [
+              10,
+              "Post 检出仓库",
+              "success"
+            ],
+            [
+              11,
+              "Complete job",
+              "success"
+            ]
+          ]
+        }
+      ],
+      "logs": [
+        {
+          "file": "CI-job-155770711291.log",
+          "bytes": 13721,
+          "sha256": "7126f3a8de20267d26986e85e0975585a400af49baa2ea774ecb2358c8aadabc"
+        }
+      ],
+      "run_logs_zip": {
+        "file": "CI-run-50483580649-selected-logs.zip",
+        "bytes": 10928,
+        "sha256": "ae2f3d045253da7cb2d124fd6d647ae9ab2783074b36367e925dabe38f3bbe13"
+      },
+      "artifacts": {
+        "total_count": 0,
+        "names": []
+      }
+    },
+    "v2-seal": {
+      "run_id": 50483580629,
+      "run_file": {
+        "file": "v2-seal-run.json",
+        "bytes": 13840,
+        "sha256": "5f50b4eecbfde0cc3c60a02ee241ef4b64a5537c7142386316c0da407367ee0f"
+      },
+      "jobs_file": {
+        "file": "v2-seal-jobs.json",
+        "bytes": 5580,
+        "sha256": "6478c216fb50f6a0863f86c168a120bac801248f05c4affe1859ca6f8463942b"
+      },
+      "steps": [
+        {
+          "job_id": 155770711386,
+          "name": "seal",
+          "conclusion": "success",
+          "steps": [
+            [
+              1,
+              "Set up job",
+              "success"
+            ],
+            [
+              2,
+              "检出仓库（完整历史，供 base sha 解析）",
+              "success"
+            ],
+            [
+              3,
+              "配置 Python",
+              "success"
+            ],
+            [
+              4,
+              "安装依赖",
+              "success"
+            ],
+            [
+              5,
+              "导出可信基线锁（R21：base sha 处的锁，绝不取 HEAD）",
+              "success"
+            ],
+            [
+              6,
+              "结界锁校验（含待审批检查 + 锁差量须被批准）",
+              "success"
+            ],
+            [
+              7,
+              "行数常数校验",
+              "success"
+            ],
+            [
+              8,
+              "安装 v2 预提交钩子（CI 干净检出与本地一致）",
+              "success"
+            ],
+            [
+              9,
+              "测试（统一协议：pytest 为主；unittest discover 经桥接不得 0 用例）",
+              "success"
+            ],
+            [
+              10,
+              "测试五层分层报告 + 先测后开发门禁（mtime/sha256）",
+              "success"
+            ],
+            [
+              11,
+              "CI R1–R7 门禁（规则脚本，输出 JSON 证据）",
+              "success"
+            ],
+            [
+              12,
+              "阶段3 模板活部署六件事（100/100 运行引擎）",
+              "success"
+            ],
+            [
+              13,
+              "阶段4 独立自举（20 子进程）+ 真实回滚 + 运行期加载校验",
+              "success"
+            ],
+            [
+              25,
+              "Post 配置 Python",
+              "success"
+            ],
+            [
+              26,
+              "Post 检出仓库（完整历史，供 base sha 解析）",
+              "success"
+            ],
+            [
+              27,
+              "Complete job",
+              "success"
+            ]
+          ]
+        }
+      ],
+      "logs": [
+        {
+          "file": "v2-seal-job-155770711386.log",
+          "bytes": 54574,
+          "sha256": "0bac63f720172095e65332e9dd2090846f85849948b063330e6796fdeb95a794"
+        }
+      ],
+      "run_logs_zip": {
+        "file": "v2-seal-run-50483580629-selected-logs.zip",
+        "bytes": 31225,
+        "sha256": "300ca1c5c63ea99a86320ccbca29f92273d596c8f96ebba422d5562f86dc92c9"
+      },
+      "artifacts": {
+        "total_count": 0,
+        "names": []
+      }
+    }
+  }
+}

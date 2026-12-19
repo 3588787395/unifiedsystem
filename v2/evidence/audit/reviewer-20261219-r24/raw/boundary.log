@@ -1,0 +1,14 @@
+HEAD=7dd77b26ad0b2747c62ae807cecda0cde4839278
+=== log -5 ===
+7dd77b2 R24: record hosted CI/v2-seal success, G6 closure and P2-e evidence
+79c1988 R24: drop accidental runtime output from index; preserve mtime diagnostic in test-first gate
+6516fa4 R24: rely on preinstalled Chrome for CI browser E2E (Playwright lacks ubuntu26.04 build)
+5d6c3f7 R24: add independent P2-e golden-vector oracle; fix CI hook/browser/mtime checkout reproducibility
+d51a59a R24: record J approval, seal and resolve legacy A/B/C pending approvals; lock verify exit 0
+=== status ===
+?? v2/evidence/audit/reviewer-20261219-r24/
+=== engine diff 9c1531c..HEAD ===
+0
+=== diff 79c1988..HEAD ===
+ v2/evidence/r24/r24-summary.json | 38 ++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 38 insertions(+)
