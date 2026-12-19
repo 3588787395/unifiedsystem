@@ -1,0 +1,12 @@
+{
+  "schema": "s6.escape.gate.v1",
+  "default": "off",
+  "advanced_requires": "advanced:true + 2 distinct non-author approvers",
+  "default_config_advanced_bodies": 0,
+  "generated_artifacts_checked": 14,
+  "valid_generated_ok": true,
+  "handwritten_without_approval_rejected": [
+    "handmade.generated.py"
+  ],
+  "all_ok": true
+}

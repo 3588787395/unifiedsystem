@@ -59,7 +59,7 @@ def assemble(config: dict[str, Any], resolver: Any = None) -> dict[str, Any]:
         "timer": slots["FP6_timer"],
         "ui": slots["FP7_describe"],
         "selftest": slots["FP8_selftest"],
-        "children": [assemble(child, resolver) for child in config.get("children") or []],
+        "children": _assemble_children(config, resolver),
     }
     definition["forward_only"] = _pure_marker(config)
     try:
@@ -72,6 +72,23 @@ def assemble(config: dict[str, Any], resolver: Any = None) -> dict[str, Any]:
     if unexpected:
         raise AssemblyError(f"出现 8 字段之外的字段（第 9 字段）: {sorted(unexpected)} @ {config.get('id')}")
     return definition
+
+
+def _inline_child_placeholder(body: Any, event: dict[str, Any], engine: Any) -> tuple[Any, list[Any]]:
+    """内聚子体由父体生成实现内联读写 state；此 fn 仅占位（不回落手写 operators 注册表）。"""
+    raise RuntimeError(f"内聚子体 {getattr(body, 'id', '?')} 由父体生成代码内联执行，不应被引擎直接调用")
+
+
+def _assemble_children(config: dict[str, Any], resolver: Any) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    for child in config.get("children") or []:
+        if config.get("behavior"):
+            cd = assemble(child, None)
+            cd["fn"] = _inline_child_placeholder
+            out.append(cd)
+        else:
+            out.append(assemble(child, resolver))
+    return out
 
 
 def _pure_marker(config: dict[str, Any]) -> bool:

@@ -53,6 +53,27 @@ SEALED: dict[str, str] = {
 #       v14.0 §2.6 引擎高风险、元统一体中风险，均需人审。
 FROZEN: frozenset[str] = frozenset(SEALED)
 
+# v14.0 §2.6 风险分级审批路由：高风险(8不变量/协议/引擎/CI规则)≥2人，中风险(元统一体实现/终端)≥1人，低风险(资源/配置)自动
+HIGH_RISK_PREFIXES = ("core/", "engine/", "seal/", "tools/lock.py", ".github/")
+MEDIUM_RISK_PREFIXES = ("meta/", "terminal/", "tests/stub.py")
+
+
+def classify_risk(changed_files: list[str] | tuple[str, ...]) -> dict[str, Any]:
+    """按改动文件归类风险等级并给出所需审批人数（A4 分级审批唯一事实源）。"""
+    files = [str(f).replace("\\", "/").split(" (")[0].strip() for f in (changed_files or [])]
+    norm = [f[3:] if f.startswith("v2/") else f for f in files]
+    if not norm:
+        return {"tier": "high", "required_approvers": 2, "files": files, "basis": "未声明改动文件默认按高风险 fail-closed"}
+    if any(any(n.startswith(p) or n == p for p in HIGH_RISK_PREFIXES) for n in norm):
+        return {"tier": "high", "required_approvers": 2, "files": files, "basis": "8不变量/协议/引擎/CI规则"}
+    if any(any(n.startswith(p) or n == p for p in MEDIUM_RISK_PREFIXES) for n in norm):
+        return {"tier": "medium", "required_approvers": 1, "files": files, "basis": "元统一体实现/终端"}
+    return {"tier": "low", "required_approvers": 0, "files": files, "basis": "资源/配置低风险自动"}
+
+
+def required_approvers(changed_files: list[str] | tuple[str, ...]) -> int:
+    return int(classify_risk(changed_files)["required_approvers"])
+
 REQUIRED_DECISION_FIELDS: tuple[str, ...] = (
     "id",
     "title",
@@ -110,11 +131,19 @@ def _decision_problems(decision: dict[str, Any]) -> list[str]:
     author = decision.get("author")
     if not isinstance(author, str) or not author.strip():
         problems.append("缺变更作者（author 为空，无法判定是否自批）")
-    if not isinstance(approvers, list) or len(approvers) != 2:
-        problems.append(f"审批人须恰好 2 人，实为 {len(approvers) if isinstance(approvers, list) else type(approvers).__name__}")
+    risk = classify_risk(decision.get("changed_files") or [])
+    need = int(risk["required_approvers"])
+    if not isinstance(approvers, list):
+        problems.append(f"审批人须为列表，实为 {type(approvers).__name__}")
+        return problems
+    if need == 2 and len(approvers) != 2:
+        problems.append(f"高风险变更审批人须恰好 2 人，实为 {len(approvers)}")
+        return problems
+    if need == 1 and len(approvers) < 1:
+        problems.append(f"中风险变更审批人须至少 1 人，实为 {len(approvers)}")
         return problems
     if len(set(approvers)) != len(approvers):
-        problems.append("两位审批人不得相同")
+        problems.append("审批人不得相同")
     if author in approvers:
         problems.append("变更作者不得审批自己的变更")
     return problems
@@ -478,7 +507,10 @@ def seal(decision_id: str | None, decision_ids: list[str] | None = None) -> int:
     touched = {rel.split(" (")[0] for files in guarded.values() for rel in files}
     current: dict[str, dict[str, str]] = {}
 
-    if touched and not ids:
+    risk = classify_risk(sorted(touched)) if touched else {"tier": "low", "required_approvers": 0}
+    if touched and not ids and int(risk["required_approvers"]) == 0:
+        print(f"低风险变更自动上锁（风险={risk['tier']}，所需审批=0）: {len(touched)} 文件")
+    elif touched and not ids:
         # R1：FROZEN 覆盖全部七组
         print("拒绝上锁：结界文件发生改动，必须附审批单")
         for group, files in guarded.items():

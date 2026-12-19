@@ -35,6 +35,9 @@ def load_config(root: Path) -> dict[str, Any]:
         body = _load(path)
         body.setdefault("source", str(path.relative_to(root)))
         bodies.append(_normalise(body, path))
+    # S6：默认关闭手写逃生口；只有 advanced:true + 有效审批记录才放行
+    from ..seal.escape_gate import enforce_bodies
+    enforce_bodies(root, bodies)
     return {
         "project": project,
         "events": events,

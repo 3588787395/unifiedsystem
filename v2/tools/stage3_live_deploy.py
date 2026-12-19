@@ -154,6 +154,13 @@ def build_live_config(tmp: Path) -> tuple[Path, Path, list[dict[str, Any]]]:
 
 
 def main() -> int:
+    # 手写移除对照：整个阶段3 运行期禁用 legacy operators.factory，任何回落都会立即失败并计数
+    from v2.resources import operators as _ops
+    _legacy_calls = [0]
+    def _legacy_blocked(*a, **k):
+        _legacy_calls[0] += 1
+        raise AssertionError("legacy operators.factory 在阶段3 被调用（违反手写移除对照）")
+    _ops.factory = _legacy_blocked
     EVID.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(prefix="stage3-live-"))
     try:
@@ -289,6 +296,7 @@ def main() -> int:
         sink_rows = [r for r in rows.values() if r.get("output_mode") == "sink_side_effect"]
         summary = {
             "stage": "STAGE-3", "templates_total": total, "live_business_bodies": len(rt["config"]["bodies"]),
+            "legacy_factory_blocked": True, "legacy_factory_calls": _legacy_calls[0],
             "templates_event_output": sum(1 for r in event_rows if r.get("live_outputs", 0) > 0),
             "templates_sink_side_effect": len(sink_rows),
             "templates_live_effect_observed": sum(1 for r in rows.values() if r.get("live_effect_observed")),
