@@ -2,21 +2,21 @@
   "total_count": 1,
   "jobs": [
     {
-      "id": 155974187632,
-      "run_id": 50549189615,
+      "id": 155979012764,
+      "run_id": 50550717722,
       "workflow_name": "v2-seal",
       "head_branch": "main",
-      "run_url": "https://api.github.com/repos/3588787395/unifiedsystem/actions/runs/50549189615",
+      "run_url": "https://api.github.com/repos/3588787395/unifiedsystem/actions/runs/50550717722",
       "run_attempt": 1,
-      "node_id": "CR_kwDOV3H2ts8AAAAkUMk6cA",
-      "head_sha": "2b3bf1e9e35e3a24d63383575761ed24d0638854",
-      "url": "https://api.github.com/repos/3588787395/unifiedsystem/actions/jobs/155974187632",
-      "html_url": "https://github.com/3588787395/unifiedsystem/actions/runs/50549189615/job/155974187632",
+      "node_id": "CR_kwDOV3H2ts8AAAAkURLanA",
+      "head_sha": "954304846b4107322037f13c7371a5b2441692ed",
+      "url": "https://api.github.com/repos/3588787395/unifiedsystem/actions/jobs/155979012764",
+      "html_url": "https://github.com/3588787395/unifiedsystem/actions/runs/50550717722/job/155979012764",
       "status": "completed",
       "conclusion": "success",
-      "created_at": "2026-12-19T22:40:58Z",
-      "started_at": "2026-12-19T22:41:04Z",
-      "completed_at": "2026-12-19T22:43:45Z",
+      "created_at": "2026-12-19T22:56:57Z",
+      "started_at": "2026-12-19T22:57:04Z",
+      "completed_at": "2026-12-19T23:00:21Z",
       "name": "seal",
       "steps": [
         {
@@ -24,136 +24,136 @@
           "status": "completed",
           "conclusion": "success",
           "number": 1,
-          "started_at": "2026-12-19T22:41:05Z",
-          "completed_at": "2026-12-19T22:41:06Z"
+          "started_at": "2026-12-19T22:57:05Z",
+          "completed_at": "2026-12-19T22:57:05Z"
         },
         {
           "name": "检出仓库（完整历史，供 base sha 解析）",
           "status": "completed",
           "conclusion": "success",
           "number": 2,
-          "started_at": "2026-12-19T22:41:06Z",
-          "completed_at": "2026-12-19T22:41:09Z"
+          "started_at": "2026-12-19T22:57:05Z",
+          "completed_at": "2026-12-19T22:57:08Z"
         },
         {
           "name": "配置 Python",
           "status": "completed",
           "conclusion": "success",
           "number": 3,
-          "started_at": "2026-12-19T22:41:09Z",
-          "completed_at": "2026-12-19T22:41:09Z"
+          "started_at": "2026-12-19T22:57:08Z",
+          "completed_at": "2026-12-19T22:57:08Z"
         },
         {
           "name": "安装依赖",
           "status": "completed",
           "conclusion": "success",
           "number": 4,
-          "started_at": "2026-12-19T22:41:09Z",
-          "completed_at": "2026-12-19T22:41:15Z"
+          "started_at": "2026-12-19T22:57:08Z",
+          "completed_at": "2026-12-19T22:57:13Z"
         },
         {
           "name": "导出可信基线锁（R21：base sha 处的锁，绝不取 HEAD）",
           "status": "completed",
           "conclusion": "success",
           "number": 5,
-          "started_at": "2026-12-19T22:41:15Z",
-          "completed_at": "2026-12-19T22:41:15Z"
+          "started_at": "2026-12-19T22:57:13Z",
+          "completed_at": "2026-12-19T22:57:13Z"
         },
         {
           "name": "结界锁校验（含待审批检查 + 锁差量须被批准）",
           "status": "completed",
           "conclusion": "success",
           "number": 6,
-          "started_at": "2026-12-19T22:41:15Z",
-          "completed_at": "2026-12-19T22:41:15Z"
+          "started_at": "2026-12-19T22:57:13Z",
+          "completed_at": "2026-12-19T22:57:13Z"
         },
         {
           "name": "行数常数校验",
           "status": "completed",
           "conclusion": "success",
           "number": 7,
-          "started_at": "2026-12-19T22:41:15Z",
-          "completed_at": "2026-12-19T22:41:15Z"
+          "started_at": "2026-12-19T22:57:13Z",
+          "completed_at": "2026-12-19T22:57:13Z"
         },
         {
           "name": "安装 v2 预提交钩子（CI 干净检出与本地一致）",
           "status": "completed",
           "conclusion": "success",
           "number": 8,
-          "started_at": "2026-12-19T22:41:15Z",
-          "completed_at": "2026-12-19T22:41:15Z"
+          "started_at": "2026-12-19T22:57:13Z",
+          "completed_at": "2026-12-19T22:57:13Z"
         },
         {
           "name": "测试（统一协议：pytest 为主；unittest discover 经桥接不得 0 用例）",
           "status": "completed",
           "conclusion": "success",
           "number": 9,
-          "started_at": "2026-12-19T22:41:15Z",
-          "completed_at": "2026-12-19T22:42:58Z"
+          "started_at": "2026-12-19T22:57:13Z",
+          "completed_at": "2026-12-19T22:59:12Z"
         },
         {
           "name": "测试五层分层报告 + 先测后开发门禁（mtime/sha256）",
           "status": "completed",
           "conclusion": "success",
           "number": 10,
-          "started_at": "2026-12-19T22:42:58Z",
-          "completed_at": "2026-12-19T22:42:58Z"
+          "started_at": "2026-12-19T22:59:12Z",
+          "completed_at": "2026-12-19T22:59:12Z"
         },
         {
           "name": "CI R1–R7 门禁（规则脚本，输出 JSON 证据）",
           "status": "completed",
           "conclusion": "success",
           "number": 11,
-          "started_at": "2026-12-19T22:42:58Z",
-          "completed_at": "2026-12-19T22:42:58Z"
+          "started_at": "2026-12-19T22:59:12Z",
+          "completed_at": "2026-12-19T22:59:12Z"
         },
         {
           "name": "阶段3 模板活部署六件事（100/100 运行引擎）",
           "status": "completed",
           "conclusion": "success",
           "number": 12,
-          "started_at": "2026-12-19T22:42:58Z",
-          "completed_at": "2026-12-19T22:43:40Z"
+          "started_at": "2026-12-19T22:59:12Z",
+          "completed_at": "2026-12-19T23:00:15Z"
         },
         {
           "name": "阶段4 独立自举（20 子进程）+ 真实回滚 + 运行期加载校验",
           "status": "completed",
           "conclusion": "success",
           "number": 13,
-          "started_at": "2026-12-19T22:43:40Z",
-          "completed_at": "2026-12-19T22:43:42Z"
+          "started_at": "2026-12-19T23:00:15Z",
+          "completed_at": "2026-12-19T23:00:19Z"
         },
         {
           "name": "Post 配置 Python",
           "status": "completed",
           "conclusion": "success",
           "number": 25,
-          "started_at": "2026-12-19T22:43:42Z",
-          "completed_at": "2026-12-19T22:43:42Z"
+          "started_at": "2026-12-19T23:00:19Z",
+          "completed_at": "2026-12-19T23:00:19Z"
         },
         {
           "name": "Post 检出仓库（完整历史，供 base sha 解析）",
           "status": "completed",
           "conclusion": "success",
           "number": 26,
-          "started_at": "2026-12-19T22:43:42Z",
-          "completed_at": "2026-12-19T22:43:43Z"
+          "started_at": "2026-12-19T23:00:19Z",
+          "completed_at": "2026-12-19T23:00:19Z"
         },
         {
           "name": "Complete job",
           "status": "completed",
           "conclusion": "success",
           "number": 27,
-          "started_at": "2026-12-19T22:43:43Z",
-          "completed_at": "2026-12-19T22:43:43Z"
+          "started_at": "2026-12-19T23:00:19Z",
+          "completed_at": "2026-12-19T23:00:19Z"
         }
       ],
-      "check_run_url": "https://api.github.com/repos/3588787395/unifiedsystem/check-runs/155974187632",
+      "check_run_url": "https://api.github.com/repos/3588787395/unifiedsystem/check-runs/155979012764",
       "labels": [
         "ubuntu-latest"
       ],
-      "runner_id": 1000002910,
-      "runner_name": "GitHub Actions 1000002910",
+      "runner_id": 1000002916,
+      "runner_name": "GitHub Actions 1000002916",
       "runner_group_id": 0,
       "runner_group_name": "GitHub Actions"
     }

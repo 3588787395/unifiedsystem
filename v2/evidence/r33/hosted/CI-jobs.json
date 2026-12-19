@@ -2,21 +2,21 @@
   "total_count": 1,
   "jobs": [
     {
-      "id": 155974187654,
-      "run_id": 50549189626,
+      "id": 155979012894,
+      "run_id": 50550717740,
       "workflow_name": "CI",
       "head_branch": "main",
-      "run_url": "https://api.github.com/repos/3588787395/unifiedsystem/actions/runs/50549189626",
+      "run_url": "https://api.github.com/repos/3588787395/unifiedsystem/actions/runs/50550717740",
       "run_attempt": 1,
-      "node_id": "CR_kwDOV3H2ts8AAAAkUMk6hg",
-      "head_sha": "2b3bf1e9e35e3a24d63383575761ed24d0638854",
-      "url": "https://api.github.com/repos/3588787395/unifiedsystem/actions/jobs/155974187654",
-      "html_url": "https://github.com/3588787395/unifiedsystem/actions/runs/50549189626/job/155974187654",
+      "node_id": "CR_kwDOV3H2ts8AAAAkURLbHg",
+      "head_sha": "954304846b4107322037f13c7371a5b2441692ed",
+      "url": "https://api.github.com/repos/3588787395/unifiedsystem/actions/jobs/155979012894",
+      "html_url": "https://github.com/3588787395/unifiedsystem/actions/runs/50550717740/job/155979012894",
       "status": "completed",
       "conclusion": "success",
-      "created_at": "2026-12-19T22:40:58Z",
-      "started_at": "2026-12-19T22:41:15Z",
-      "completed_at": "2026-12-19T22:41:28Z",
+      "created_at": "2026-12-19T22:56:57Z",
+      "started_at": "2026-12-19T22:57:04Z",
+      "completed_at": "2026-12-19T22:57:11Z",
       "name": "verify",
       "steps": [
         {
@@ -24,72 +24,72 @@
           "status": "completed",
           "conclusion": "success",
           "number": 1,
-          "started_at": "2026-12-19T22:41:15Z",
-          "completed_at": "2026-12-19T22:41:17Z"
+          "started_at": "2026-12-19T22:57:04Z",
+          "completed_at": "2026-12-19T22:57:05Z"
         },
         {
           "name": "检出仓库",
           "status": "completed",
           "conclusion": "success",
           "number": 2,
-          "started_at": "2026-12-19T22:41:17Z",
-          "completed_at": "2026-12-19T22:41:22Z"
+          "started_at": "2026-12-19T22:57:05Z",
+          "completed_at": "2026-12-19T22:57:08Z"
         },
         {
           "name": "配置 Python",
           "status": "completed",
           "conclusion": "success",
           "number": 3,
-          "started_at": "2026-12-19T22:41:22Z",
-          "completed_at": "2026-12-19T22:41:22Z"
+          "started_at": "2026-12-19T22:57:08Z",
+          "completed_at": "2026-12-19T22:57:09Z"
         },
         {
           "name": "全量测试（unittest discover，UTF-8 模式）",
           "status": "completed",
           "conclusion": "success",
           "number": 4,
-          "started_at": "2026-12-19T22:41:22Z",
-          "completed_at": "2026-12-19T22:41:24Z"
+          "started_at": "2026-12-19T22:57:09Z",
+          "completed_at": "2026-12-19T22:57:09Z"
         },
         {
           "name": "产物哈希校验（verify_artifacts --all）",
           "status": "completed",
           "conclusion": "success",
           "number": 5,
-          "started_at": "2026-12-19T22:41:24Z",
-          "completed_at": "2026-12-19T22:41:25Z"
+          "started_at": "2026-12-19T22:57:09Z",
+          "completed_at": "2026-12-19T22:57:09Z"
         },
         {
           "name": "Post 配置 Python",
           "status": "completed",
           "conclusion": "success",
           "number": 9,
-          "started_at": "2026-12-19T22:41:25Z",
-          "completed_at": "2026-12-19T22:41:25Z"
+          "started_at": "2026-12-19T22:57:09Z",
+          "completed_at": "2026-12-19T22:57:09Z"
         },
         {
           "name": "Post 检出仓库",
           "status": "completed",
           "conclusion": "success",
           "number": 10,
-          "started_at": "2026-12-19T22:41:25Z",
-          "completed_at": "2026-12-19T22:41:25Z"
+          "started_at": "2026-12-19T22:57:09Z",
+          "completed_at": "2026-12-19T22:57:10Z"
         },
         {
           "name": "Complete job",
           "status": "completed",
           "conclusion": "success",
           "number": 11,
-          "started_at": "2026-12-19T22:41:25Z",
-          "completed_at": "2026-12-19T22:41:25Z"
+          "started_at": "2026-12-19T22:57:10Z",
+          "completed_at": "2026-12-19T22:57:10Z"
         }
       ],
-      "check_run_url": "https://api.github.com/repos/3588787395/unifiedsystem/check-runs/155974187654",
+      "check_run_url": "https://api.github.com/repos/3588787395/unifiedsystem/check-runs/155979012894",
       "labels": [
         "ubuntu-latest"
       ],
-      "runner_id": 1000002911,
-      "runner_name": "GitHub Actions 1000002911",
+      "runner_id": 1000002917,
+      "runner_name": "GitHub Actions 1000002917",
       "runner_group_id": 0,
       "runner_group_name": "GitHub Actions"
     }
