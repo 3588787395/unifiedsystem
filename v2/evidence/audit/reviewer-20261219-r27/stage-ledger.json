@@ -1,0 +1,86 @@
+{
+  "stages": [
+    {
+      "stage": "STAGE-0",
+      "verdict": "pass",
+      "gates": [
+        "P0-1 手写核心行数",
+        "P0-2 违规被拦",
+        "P0-3 色身",
+        "P0-4 环境",
+        "P0-5 32 形态",
+        "P0-6 结界上锁",
+        "P0-7 真实运行两卡片",
+        "P0-8 无伪造"
+      ],
+      "sub": [
+        "P0-1 通过（loc：engine 332/meta 607/seed 157/formation 286/body_form 104/stub 27 全达标）。",
+        "P0-2/P0-3/P0-4/P0-5 由 597 passed 用例支撑；违规/治理子集 126 passed。",
+        "P0-8 代码审计未见伪造；P0-7 真实 Chromium E2E 18 步全 true、引擎消费新体 probe.ui_r18、outputs_count=26、engine_errors=[]。",
+        "P0-6 R24 收口：I/J approved、基线 LOCK_OK exit0、pending 0；边界：稳定版人类终审仍开放。"
+      ],
+      "gaps": []
+    },
+    {
+      "stage": "STAGE-1",
+      "verdict": "pass",
+      "gates": [
+        "纵向打通 3 体",
+        "六件事证据",
+        "删除检验"
+      ],
+      "sub": [
+        "source→calc→sink 纵向打通；纵向/六件事事件用例本轮全绿；bootstrap_probe runtime_load 15/15 all_ok、l1_regen_equal=true。删除检验见 STAGE-2/STAGE-3（R24 six_6=100/100）。"
+      ],
+      "gaps": []
+    },
+    {
+      "stage": "STAGE-2",
+      "verdict": "pass",
+      "gates": [
+        "15 语义/10 场景",
+        "6 体由元生成",
+        "删除检验",
+        "纯配置延伸门禁",
+        "T2-8 字节一致"
+      ],
+      "sub": [
+        "协议覆盖/生成/模块开关/同源用例本轮全绿；字节一致 15/15；行为等价 T2-8 13/13、discrimination true、spec_oracle true；loader 偏好生成、codegen 不回落手写注册表；E2E 生成应用新体；删除检验 six_6=100/100。"
+      ],
+      "gaps": [
+        "残差（非阻断记录）：signal_pool 子体 delay/drain 内联未单独注册进引擎；外部独立实现/黄金向量未取得（P2-e 保留）。"
+      ]
+    },
+    {
+      "stage": "STAGE-3",
+      "verdict": "pass",
+      "gates": [
+        "100 模板编译",
+        "linter≥30",
+        "R1–R7",
+        "活部署 100/100",
+        "删除检验"
+      ],
+      "sub": [
+        "活部署 live_effect_observed 100/100（85 event+15 sink，zero_unexpected=[]）；linter≥30 用例通过；R1–R7 true；100 模板从生成模块加载；six_6=100/100、all_done=true、templates_done_six=100。"
+      ],
+      "gaps": []
+    },
+    {
+      "stage": "STAGE-4",
+      "verdict": "fail",
+      "gates": [
+        "B1–B4",
+        "N≥20 等价",
+        "回滚 B6",
+        "引擎不参与"
+      ],
+      "sub": [
+        "bootstrap_probe 证据达成；stage4 20 子进程独立自举+真回滚、哈希全等、rollback_ok=true、rollback_tree_identical=true、engine_participates=false、all_ok=true。"
+      ],
+      "gaps": [
+        "T2-8 外部独立参照/黄金向量未取得（P2-e 保留）；内部等价不等同于外部独立语义复核。托管 seal 原始证据 R27 已复核（seal 50491058331 head 010d037 16/16 success）。"
+      ]
+    }
+  ]
+}

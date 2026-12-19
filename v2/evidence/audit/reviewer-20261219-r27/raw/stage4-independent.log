@@ -1,0 +1,18 @@
+### stage4
+{
+  "B1_seed_to_L1": true,
+  "B2_L1_regen_equal": true,
+  "B3_n": 20,
+  "B3_all_l1_hashes_equal": true,
+  "B3_all_behavior_hashes_equal": true,
+  "B3_behavior_per_body_equal": true,
+  "B4_schema_self_describe": true,
+  "runtime_load_all_ok": true,
+  "engine_participates": false,
+  "rollback_ok": true,
+  "rollback_tree_identical": true,
+  "L1_all_artifacts_sha256": "06a9af5a253362e2a7f7403bae6f1c450184249b25c9153986ec72df2558bf44",
+  "behaviors_sha256": "2f9093e0cbd29d836ad4766323bce0251a30b8ede273bba1ada9e5ee032e5ed7",
+  "all_ok": true
+}
+EXIT=0

@@ -1,6 +1,6 @@
 {
   "evidence": "UI-BROWSER-E2E-R18",
-  "url": "http://127.0.0.1:55701/?ws=55702",
+  "url": "http://127.0.0.1:53361/?ws=53362",
   "headless_chromium": "/usr/local/bin/chromium",
   "all_ok": true,
   "steps": [
@@ -13,6 +13,14 @@
       "step": "02_open_workbench",
       "ok": true,
       "detail": "缺少可执行产物 · 15 体 · 0 个 .py\n资源库\n统一体流契约模板\n+ 新指标统一体（模板）+ 空白统一体\ndashboard_viewbehavior\nsdk.dashboard.view\ndelay_feedbackbehavior\nsdk.delay.feedback\ndelta.genbehavior\n"
+    },
+    {
+      "step": "02b_blank_body_named_template",
+      "ok": true,
+      "detail": {
+        "id": "blank.op",
+        "role": "自定义统一体"
+      }
     },
     {
       "step": "03_form_to_json",
@@ -32,6 +40,33 @@
           {
             "stream": "factor.ui_r18",
             "payload": "snapshot"
+          }
+        ],
+        "state": {
+          "schema": "factor.ui_r18",
+          "version": "1.0.0",
+          "fields": [
+            "window",
+            "last",
+            "count"
+          ]
+        }
+      }
+    },
+    {
+      "step": "03b_timer_and_children_forms",
+      "ok": true,
+      "detail": {
+        "timer": [
+          {
+            "interval": 5,
+            "kind": "tick",
+            "end_time": "inf"
+          }
+        ],
+        "children": [
+          {
+            "id": "child.demo"
           }
         ]
       }
@@ -58,7 +93,7 @@
       "ok": true,
       "detail": {
         "ok": true,
-        "generated_py": "/tmp/ui-e2e-r18-9z__3bep/artifacts/probe.ui_r18.generated.py",
+        "generated_py": "/tmp/ui-e2e-r18-nyxdog6n/artifacts/probe.ui_r18.generated.py",
         "exists": true
       }
     },
@@ -82,7 +117,9 @@
       "step": "09_undo_redo_ui",
       "ok": true,
       "detail": {
-        "note": "UI 按钮可点击且无未捕获异常"
+        "undo_restored": true,
+        "redo_restored": true,
+        "autosave": true
       }
     },
     {
@@ -127,7 +164,8 @@
       "ok": true,
       "detail": {
         "ok": true,
-        "problems": null
+        "problems": null,
+        "delete_layer_ok": true
       }
     },
     {
@@ -205,6 +243,27 @@
       }
     },
     {
+      "step": "25_invalid_self_loop_edge_rejected",
+      "ok": true,
+      "detail": {
+        "ok": false,
+        "problems": [
+          {
+            "rule": "WB3",
+            "where": "edge",
+            "detail": "直接自环必须插入延迟统一体"
+          }
+        ]
+      }
+    },
+    {
+      "step": "26_next_trigger_readonly_display",
+      "ok": true,
+      "detail": {
+        "next_trigger_text": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"interval\":1,\"end_time\":\"inf\",\"next_trigger\":1797687883.1647604,\"readonly"
+      }
+    },
+    {
       "step": "10_engine_consumes_new_body",
       "ok": true,
       "detail": {
@@ -276,10 +335,20 @@
       "ok": true,
       "hash": "750043c9530e3e44db4ae26161959f12f856f5f1ea38613e404c3c012cc129e4"
     },
+    "edge_self_loop": {
+      "ok": false,
+      "problems": [
+        {
+          "rule": "WB3",
+          "where": "edge",
+          "detail": "直接自环必须插入延迟统一体"
+        }
+      ]
+    },
     "delete": {
       "ok": true
     }
   },
   "engine_errors": [],
-  "summary_sha256": "61940568d9eff59b4ba7ddf53aa1eb83fe853add26e905e794a448b577af5bf4"
+  "summary_sha256": "5b1d5856c4bc12f265277220818b4ae3d12aeb764cc8b756a526c93582e1d5b6"
 }

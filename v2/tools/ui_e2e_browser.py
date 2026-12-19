@@ -74,6 +74,10 @@ def main() -> int:
             page.wait_for_timeout(500)
             side_text = page.locator("#wb-side").inner_text()
             rec("02_open_workbench", "配置工作台" in page.locator("#wb-head").inner_text() and len(side_text) > 0, side_text[:160])
+            # 空白统一体起步 + 任意命名（WB1/WB4）
+            page.click("#wb-new-blank"); page.wait_for_timeout(200)
+            blank_id = page.locator("#f-id").input_value(); blank_json = json.loads(page.locator("#wb-body-json").input_value())
+            rec("02b_blank_body_named_template", blank_id == "blank.op" and blank_json.get("id") == "blank.op" and blank_json.get("role") != "", {"id": blank_id, "role": blank_json.get("role")})
             # 填表单：纯配置新统一体
             vals = {"#f-id": "probe.ui_r18", "#f-fn": "sdk.factor.ui_r18", "#f-window": "5", "#f-out": "factor.ui_r18", "#f-outf": "ui_r18", "#f-role": "浏览器E2E测试体", "#f-state-fields": "window,last,count", "#f-subscribe": "market.bars", "#f-produce": "factor.ui_r18", "#f-state-schema": "factor.ui_r18", "#f-state-version": "1.0.0"}
             for sel, v in vals.items():
@@ -84,7 +88,18 @@ def main() -> int:
             page.fill("#wb-stream-json", json.dumps(tpl_stream, ensure_ascii=False))
             page.click("#wb-build"); page.wait_for_timeout(400)
             built = json.loads(page.locator("#wb-body-json").input_value())
-            rec("03_form_to_json", built.get("id") == "probe.ui_r18" and built.get("behavior", {}).get("indicator") == "sma" and built.get("behavior", {}).get("window") == 5, {"behavior": built.get("behavior"), "produce": built.get("produce")})
+            built_clean = json.loads(json.dumps(built))
+            rec("03_form_to_json", built.get("id") == "probe.ui_r18" and built.get("behavior", {}).get("indicator") == "sma" and built.get("behavior", {}).get("window") == 5 and built.get("state", {}).get("schema") == "factor.ui_r18" and "window" in (built.get("state", {}).get("fields") or []), {"behavior": built.get("behavior"), "produce": built.get("produce"), "state": built.get("state")})
+            # 表单承载 timer / children（H7/WB4/WB6；不持久化到最终 probe，仅验证 UI→JSON）
+            page.fill("#f-timer", "5,tick"); page.click("#wb-build"); page.wait_for_timeout(120)
+            built_timer = json.loads(page.locator("#wb-body-json").input_value())
+            page.fill("#f-children", "child.demo"); page.click("#wb-build"); page.wait_for_timeout(120)
+            built_child = json.loads(page.locator("#wb-body-json").input_value())
+            rec("03b_timer_and_children_forms", bool(built_timer.get("timer")) and built_timer["timer"][0].get("kind") == "tick" and any((c or {}).get("id") == "child.demo" or c == "child.demo" for c in (built_child.get("children") or [])), {"timer": built_timer.get("timer"), "children": built_child.get("children")})
+            # 恢复不带 timer/children 的最终 probe 定义，供后续生成/发布
+            page.fill("#f-timer", ""); page.fill("#f-children", "")
+            page.fill("#wb-body-json", json.dumps(built_clean, ensure_ascii=False, indent=2)); page.wait_for_timeout(120)
+            built = built_clean
             # 校验
             with page.expect_response(lambda r: "/api/workbench/validate" in r.url) as ri: page.click("#wb-validate")
             vr = ri.value.json(); responses["validate"] = vr; page.wait_for_timeout(200)
@@ -108,8 +123,14 @@ def main() -> int:
             with page.expect_response(lambda r: "/api/workbench/audit" in r.url) as ri: page.click("#wb-audit")
             au = ri.value.json(); responses["audit"] = au
             rec("08_audit_timeline", au.get("ok") is True, {"ok": au.get("ok"), "entries": len(au.get("entries", au.get("timeline", [])) or [])})
-            page.click("#wb-undo"); page.wait_for_timeout(200); page.click("#wb-redo"); page.wait_for_timeout(200)
-            rec("09_undo_redo_ui", True, {"note": "UI 按钮可点击且无未捕获异常"})
+            before_undo = page.locator("#wb-body-json").input_value()
+            page.fill("#f-role", "撤销测试临时角色"); page.click("#wb-build"); page.wait_for_timeout(150)
+            changed_json = page.locator("#wb-body-json").input_value()
+            autosaved = page.evaluate("localStorage.getItem('wb-autosave')") or ""
+            page.click("#wb-undo"); page.wait_for_timeout(200); after_undo = page.locator("#wb-body-json").input_value()
+            page.click("#wb-redo"); page.wait_for_timeout(200); after_redo = page.locator("#wb-body-json").input_value()
+            page.fill("#f-role", "浏览器E2E测试体"); page.click("#wb-build"); page.wait_for_timeout(120)
+            rec("09_undo_redo_ui", after_undo == before_undo and after_redo == changed_json and "撤销测试临时角色" in autosaved, {"undo_restored": after_undo == before_undo, "redo_restored": after_redo == changed_json, "autosave": "撤销测试临时角色" in autosaved})
             # 隐藏底部面板（审计打开后会遮挡下方控件）继续专项交互
             page.evaluate("document.getElementById('bottom-panel').style.display='none'")
             # 协作评论
@@ -140,7 +161,13 @@ def main() -> int:
             page.fill("#layer-name", "E2E层")
             with page.expect_response(lambda r: "/api/workbench/layout" in r.url) as ri: page.click("#layer-add")
             lr = ri.value.json(); responses["layout"] = lr; page.wait_for_timeout(150)
-            rec("16_layout_add_layer", lr.get("ok") is True, {k: lr.get(k) for k in ("ok", "problems")})
+            # 加层后可删除层（WB2：层/泳道为可选视觉组织）
+            del_btn = page.locator("#layer-list button[data-del-layer='E2E层']")
+            del_ok = False
+            if del_btn.count():
+                with page.expect_response(lambda r: "/api/workbench/layout" in r.url) as ri: del_btn.first.click()
+                del_ok = ri.value.json().get("ok") is True
+            rec("16_layout_add_layer", lr.get("ok") is True and del_ok, {**{k: lr.get(k) for k in ("ok", "problems")}, "delete_layer_ok": del_ok})
             # 重构记录
             page.fill("#f-ref-reason", "R19 E2E refactor record")
             with page.expect_response(lambda r: "/api/workbench/refactor" in r.url) as ri: page.click("#wb-refactor")
@@ -178,6 +205,14 @@ def main() -> int:
             page.click("#btn-collapse-side"); page.wait_for_timeout(100); hidden_side = not page.locator("#wb-side").is_visible()
             page.click("#btn-collapse-side"); page.wait_for_timeout(100); shown_side = page.locator("#wb-side").is_visible()
             rec("23_panel_collapse_restore", hidden_side and shown_side, {"hidden": hidden_side, "shown": shown_side})
+            # 25 非法自环连线必须被拒绝并定位（WB3）
+            page.fill("#edge-from", "probe.ui_r18"); page.fill("#edge-to", "probe.ui_r18"); page.fill("#edge-stream", "edge.self")
+            with page.expect_response(lambda r: "/api/workbench/edge" in r.url) as ri: page.click("#edge-add")
+            edge_r = ri.value.json(); responses["edge_self_loop"] = edge_r; page.wait_for_timeout(120)
+            rec("25_invalid_self_loop_edge_rejected", edge_r.get("ok") is False and any(p.get("rule") == "WB3" for p in (edge_r.get("problems") or [])), {k: edge_r.get(k) for k in ("ok", "problems")})
+            # 26 next_trigger 只读展示存在（H7/WB6 界面侧）
+            ntg = page.locator("#next-trigger").inner_text()
+            rec("26_next_trigger_readonly_display", ntg is not None and len(ntg) >= 2, {"next_trigger_text": ntg[:120]})
             shot(page, "05-extended-controls.png")
             # 关闭工作台，检查运行期引擎与画布帧
             page.click("#wb-head-close"); page.wait_for_timeout(700)

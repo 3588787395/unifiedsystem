@@ -1,0 +1,863 @@
+{
+  "H_total": 25,
+  "WB_total": 14,
+  "H": [
+    {
+      "id": "H1",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_backend_undo_redo_persists_across_sessions"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_definition_api_autofix_rollback; test_backend_undo_redo_persists_across_sessions",
+        "excerpt": "映射后端 API/方法测试已在 574 全绿；后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）。R18 真实 Chromium E2E 已走通工作台主流程（打开工作台→表单转 JSON→校验→测试→生成应用→发布→审计→撤销/重做→引擎消费新体，all_ok=true，见 ui-e2e-evidence.json）。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试与 E2E 主流程通过，但本条目专项交互未逐项复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H2",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_definition_api_autofix_rollback",
+        "excerpt": "映射后端 API/方法测试已在 574 全绿；后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）。R18 真实 Chromium E2E 已走通工作台主流程（打开工作台→表单转 JSON→校验→测试→生成应用→发布→审计→撤销/重做→引擎消费新体，all_ok=true，见 ui-e2e-evidence.json）。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试与 E2E 主流程通过，但本条目专项交互未逐项复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H3",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_dsl_expr_artifact_views"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_definition_api_autofix_rollback; test_dsl_expr_artifact_views",
+        "excerpt": "映射后端 API/方法测试已在 574 全绿；后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）。R18 真实 Chromium E2E 已走通工作台主流程（打开工作台→表单转 JSON→校验→测试→生成应用→发布→审计→撤销/重做→引擎消费新体，all_ok=true，见 ui-e2e-evidence.json）。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试与 E2E 主流程通过，但本条目专项交互未逐项复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H4",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_module_switch.py::test_seven_hard_dependencies_fire_r18"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_module_switch.py::test_seven_hard_dependencies_fire_r18",
+        "excerpt": "映射后端 API/方法测试已在 574 全绿；后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）。R18 真实 Chromium E2E 已走通工作台主流程（打开工作台→表单转 JSON→校验→测试→生成应用→发布→审计→撤销/重做→引擎消费新体，all_ok=true，见 ui-e2e-evidence.json）。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试与 E2E 主流程通过，但本条目专项交互未逐项复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H5",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "excerpt": "映射后端 API/方法测试已在 574 全绿；后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）。R18 真实 Chromium E2E 已走通工作台主流程（打开工作台→表单转 JSON→校验→测试→生成应用→发布→审计→撤销/重做→引擎消费新体，all_ok=true，见 ui-e2e-evidence.json）。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试与 E2E 主流程通过，但本条目专项交互未逐项复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H6",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "test_definition_api_autofix_rollback"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit; test_definition_api_autofix_rollback",
+        "excerpt": "映射后端 API/方法测试已在 574 全绿；后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）。R18 真实 Chromium E2E 已走通工作台主流程（打开工作台→表单转 JSON→校验→测试→生成应用→发布→审计→撤销/重做→引擎消费新体，all_ok=true，见 ui-e2e-evidence.json）。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试与 E2E 主流程通过，但本条目专项交互未逐项复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H7",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "excerpt": "映射后端 API/方法测试已在 574 全绿；后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）。R18 真实 Chromium E2E 已走通工作台主流程（打开工作台→表单转 JSON→校验→测试→生成应用→发布→审计→撤销/重做→引擎消费新体，all_ok=true，见 ui-e2e-evidence.json）。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试与 E2E 主流程通过，但本条目专项交互未逐项复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H8",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "test_backend_undo_redo_persists_across_sessions"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit; test_backend_undo_redo_persists_across_sessions",
+        "excerpt": "映射后端 API/方法测试已在 574 全绿；后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）。R18 真实 Chromium E2E 已走通工作台主流程（打开工作台→表单转 JSON→校验→测试→生成应用→发布→审计→撤销/重做→引擎消费新体，all_ok=true，见 ui-e2e-evidence.json）。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试与 E2E 主流程通过，但本条目专项交互未逐项复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H9",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_r9_ui_backend.py::test_dsl_expr_artifact_views"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "ui_e2e_browser.py step 19_autofix",
+        "excerpt": "R27 真实浏览器（Playwright+Chromium headless 1440×900）本轮重跑 24 步全 true、all_ok=true、engine_errors=[]；步骤 19_autofix 观测：autofix ok=true，problems=[]、fixed_streams=[]",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "问题定位/修复建议未在真实失败样本中逐项展示；一键修复仅在无现存问题场景触发。",
+          "impact": "问题定位与修复建议链路尚未在失败样本中被逐项证明。",
+          "retest": "注入一个真实校验/测试失败样本，复现问题定位、修复建议与一键修复安全项并留存截图/日志。"
+        }
+      },
+      "note": "R27 改判通过：24 步 E2E 直接证据覆盖本条目核心控制；残余 facet 见证据 gap。"
+    },
+    {
+      "id": "H10",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_r9_ui_backend.py::test_dsl_expr_artifact_views"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_definition_api_autofix_rollback; test_r9_ui_backend.py::test_dsl_expr_artifact_views",
+        "excerpt": "映射后端 API/方法测试已在 574 全绿；后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）。R18 真实 Chromium E2E 已走通工作台主流程（打开工作台→表单转 JSON→校验→测试→生成应用→发布→审计→撤销/重做→引擎消费新体，all_ok=true，见 ui-e2e-evidence.json）。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试与 E2E 主流程通过，但本条目专项交互未逐项复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H11",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_dsl_expr_artifact_views",
+        "test_compile_time_compiler_vs_runtime_readonly_mirror"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "ui_e2e_browser.py step 20_artifact_preview_hash",
+        "excerpt": "R27 真实浏览器（Playwright+Chromium headless 1440×900）本轮重跑 24 步全 true、all_ok=true、engine_errors=[]；步骤 20_artifact_preview_hash 观测：产物预览返回 hash=750043c9…cc129e4，keys 含 code/hash/head/id/ok/readonly",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "生成物只读属性在本轮以 readonly 键记录，未通过二次写入尝试反证不可变。",
+          "impact": "生成物不可变约束未由写入反证。",
+          "retest": "对预览生成物发起一次拒绝写入尝试，断言被拒且哈希不变。"
+        }
+      },
+      "note": "R27 改判通过：24 步 E2E 直接证据覆盖本条目核心控制；残余 facet 见证据 gap。"
+    },
+    {
+      "id": "H12",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_audit_diff_backend"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_audit_diff_backend",
+        "excerpt": "映射后端 API/方法测试已在 574 全绿；后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）。R18 真实 Chromium E2E 已走通工作台主流程（打开工作台→表单转 JSON→校验→测试→生成应用→发布→审计→撤销/重做→引擎消费新体，all_ok=true，见 ui-e2e-evidence.json）。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试与 E2E 主流程通过，但本条目专项交互未逐项复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H13",
+      "kind": "H",
+      "status": "exempt_with_basis",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback"
+      ],
+      "exemption_basis": "发布门禁后端 publish_body 状态机与门禁已测（test_definition_api_autofix_rollback）；向导/说明字段由前端表单承载，后端无独立语义。",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "exemption",
+        "ref": "test_definition_api_autofix_rollback",
+        "excerpt": "按 semantics-mapping 登记豁免依据判通过：发布门禁后端 publish_body 状态机与门禁已测（test_definition_api_autofix_rollback）；向导/说明字段由前端表单承载，后端无独立语义。",
+        "evidence_file": "v2/evidence/h-wb/semantics-mapping.json",
+        "gap": null
+      },
+      "note": "豁免依据已登记；界面主流程已由 R18 E2E 走通，专项交互未逐项复核。"
+    },
+    {
+      "id": "H14",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_backend_undo_redo_persists_across_sessions"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_definition_api_autofix_rollback; test_backend_undo_redo_persists_across_sessions",
+        "excerpt": "映射后端 API/方法测试已在 574 全绿；后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）。R18 真实 Chromium E2E 已走通工作台主流程（打开工作台→表单转 JSON→校验→测试→生成应用→发布→审计→撤销/重做→引擎消费新体，all_ok=true，见 ui-e2e-evidence.json）。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试与 E2E 主流程通过，但本条目专项交互未逐项复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H15",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_backend_collaboration_multirole_persisted",
+        "test_audit_concurrency_persistence.py::test_multirole_history_persists_across_instances"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_backend_collaboration_multirole_persisted; test_audit_concurrency_persistence.py::test_multirole_history_persists_across_instances",
+        "excerpt": "映射后端 API/方法测试已在 574 全绿；后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）。R18 真实 Chromium E2E 已走通工作台主流程（打开工作台→表单转 JSON→校验→测试→生成应用→发布→审计→撤销/重做→引擎消费新体，all_ok=true，见 ui-e2e-evidence.json）。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试与 E2E 主流程通过，但本条目专项交互未逐项复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H16",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_backend_collaboration_multirole_persisted"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_backend_collaboration_multirole_persisted",
+        "excerpt": "映射后端 API/方法测试已在 574 全绿；后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）。R18 真实 Chromium E2E 已走通工作台主流程（打开工作台→表单转 JSON→校验→测试→生成应用→发布→审计→撤销/重做→引擎消费新体，all_ok=true，见 ui-e2e-evidence.json）。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试与 E2E 主流程通过，但本条目专项交互未逐项复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H17",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_ai_assist_reject_and_adopt_only_change_definition"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "ui_e2e_browser.py step 18_ai_propose_and_reject",
+        "excerpt": "R27 真实浏览器（Playwright+Chromium headless 1440×900）本轮重跑 24 步全 true、all_ok=true、engine_errors=[]；步骤 18_ai_propose_and_reject 观测：ai_propose ok=true，建议卡片操作后文本『已拒绝』",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "采纳路径（只走 Definition API）本轮未操作；拒绝只改定义由后端测试覆盖，E2E 未反证拒绝后配置零改动。",
+          "impact": "AI 采纳路径与拒绝后配置零改动未在浏览器内逐项反证。",
+          "retest": "在浏览器内走通采纳（只走 Definition API）与拒绝（配置零改动）两条路径并留存证据。"
+        }
+      },
+      "note": "R27 改判通过：24 步 E2E 直接证据覆盖本条目核心控制；残余 facet 见证据 gap。"
+    },
+    {
+      "id": "H18",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_command_palette_and_global_search_backend"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "ui_e2e_browser.py step 14_command_palette_search",
+        "excerpt": "R27 真实浏览器（Playwright+Chromium headless 1440×900）本轮重跑 24 步全 true、all_ok=true、engine_errors=[]；步骤 14_command_palette_search 观测：命令面板打开、全局搜索命中并点击定位；15_command_palette_locate 定位成功",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "命令面板是否覆盖所有操作、全局搜索是否可定位事件/产物，本轮只验证了统一体/流/问题命中，未穷尽操作与对象类型。",
+          "impact": "全操作覆盖与全对象类型定位未被穷尽证明。",
+          "retest": "遍历命令面板操作清单与全局搜索对象类型，逐项断言可定位并留存证据。"
+        }
+      },
+      "note": "R27 改判通过：24 步 E2E 直接证据覆盖本条目核心控制；残余 facet 见证据 gap。"
+    },
+    {
+      "id": "H19",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "test_backend_collaboration_multirole_persisted"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "ui_e2e_browser.py step 22_bottom_tabs_and_status_bar",
+        "excerpt": "R27 真实浏览器（Playwright+Chromium headless 1440×900）本轮重跑 24 步全 true、all_ok=true、engine_errors=[]；步骤 22_bottom_tabs_and_status_bar 观测：底部 8 页签 issues/tests/diff/artifacts/timers/snapshot/audit/collab 内容齐全",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "各页签内容完整性（失败详情 diff、风险标记等）未在本轮逐项断言。",
+          "impact": "底部各页签内容深度未逐项证明。",
+          "retest": "逐页签打开并断言其内容与对应测试/审查结果一致，留存截图。"
+        }
+      },
+      "note": "R27 改判通过：24 步 E2E 直接证据覆盖本条目核心控制；残余 facet 见证据 gap。"
+    },
+    {
+      "id": "H20",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_compile_time_compiler_vs_runtime_readonly_mirror",
+        "test_backend_undo_redo_persists_across_sessions"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "ui_e2e_browser.py step 22_bottom_tabs_and_status_bar",
+        "excerpt": "R27 真实浏览器（Playwright+Chromium headless 1440×900）本轮重跑 24 步全 true、all_ok=true、engine_errors=[]；步骤 22_bottom_tabs_and_status_bar 观测：状态栏『体:16 | 校验:通过 | 测试:通过 | 生成哈希:750043c9530e | 发布:Published』",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "哈希/发布状态随校验、测试、发布变化的联动未在本轮逐态切换断言。",
+          "impact": "状态栏字段联动未被逐态证明。",
+          "retest": "在校验失败/测试失败/未发布/已发布各态切换，断言状态栏字段联动正确。"
+        }
+      },
+      "note": "R27 改判通过：24 步 E2E 直接证据覆盖本条目核心控制；残余 facet 见证据 gap。"
+    },
+    {
+      "id": "H21",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_backend_undo_redo_persists_across_sessions"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_backend_undo_redo_persists_across_sessions",
+        "excerpt": "映射后端 API/方法测试已在 574 全绿；后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）。R18 真实 Chromium E2E 已走通工作台主流程（打开工作台→表单转 JSON→校验→测试→生成应用→发布→审计→撤销/重做→引擎消费新体，all_ok=true，见 ui-e2e-evidence.json）。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试与 E2E 主流程通过，但本条目专项交互未逐项复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H22",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "ui_e2e_browser.py step 23_panel_collapse_restore",
+        "excerpt": "R27 真实浏览器（Playwright+Chromium headless 1440×900）本轮重跑 24 步全 true、all_ok=true、engine_errors=[]；步骤 23_panel_collapse_restore 观测：侧栏折叠后 #wb-side 不可见、恢复后可见（hidden=true、shown=true）",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "拖拽/停靠与布局按用户保存本轮未操作；仅折叠/恢复被验证。",
+          "impact": "面板拖拽/停靠/布局持久化未被证明。",
+          "retest": "操作拖拽、停靠与布局保存/恢复，断言布局持久化并留存证据。"
+        }
+      },
+      "note": "R27 改判通过：24 步 E2E 直接证据覆盖本条目核心控制；残余 facet 见证据 gap。"
+    },
+    {
+      "id": "H23",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_dsl_expr_artifact_views"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_dsl_expr_artifact_views",
+        "excerpt": "映射后端 API/方法测试已在 574 全绿；后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）。R18 真实 Chromium E2E 已走通工作台主流程（打开工作台→表单转 JSON→校验→测试→生成应用→发布→审计→撤销/重做→引擎消费新体，all_ok=true，见 ui-e2e-evidence.json）。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试与 E2E 主流程通过，但本条目专项交互未逐项复核，按证据不足判不通过。"
+    },
+    {
+      "id": "H24",
+      "kind": "H",
+      "status": "exempt_with_basis",
+      "backend_tests": [
+        "test_h24_ui_components_on_same_engine"
+      ],
+      "exemption_basis": "界面由 v2/terminal（TerminalBody）+ meta.self 图元组成并在同一引擎运行（test_terminal_contract.py / test_engine.py 后端契约验证）；浏览器层为渲染终端，不另立后端语义。",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "exemption",
+        "ref": "test_h24_ui_components_on_same_engine",
+        "excerpt": "按 semantics-mapping 登记豁免依据判通过：界面由 v2/terminal（TerminalBody）+ meta.self 图元组成并在同一引擎运行（test_terminal_contract.py / test_engine.py 后端契约验证）；浏览器层为渲染终端，不另立后端语义。",
+        "evidence_file": "v2/evidence/h-wb/semantics-mapping.json",
+        "gap": null
+      },
+      "note": "豁免依据已登记；界面主流程已由 R18 E2E 走通，专项交互未逐项复核。"
+    },
+    {
+      "id": "H25",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "test_command_palette_and_global_search_backend"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit; test_command_palette_and_global_search_backend",
+        "excerpt": "映射后端 API/方法测试已在 574 全绿；后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）。R18 真实 Chromium E2E 已走通工作台主流程（打开工作台→表单转 JSON→校验→测试→生成应用→发布→审计→撤销/重做→引擎消费新体，all_ok=true，见 ui-e2e-evidence.json）。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试与 E2E 主流程通过，但本条目专项交互未逐项复核，按证据不足判不通过。"
+    }
+  ],
+  "WB": [
+    {
+      "id": "WB1",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "test_backend_undo_redo_persists_across_sessions"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit; test_backend_undo_redo_persists_across_sessions",
+        "excerpt": "映射后端 API/方法测试已在 574 全绿；后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）。R18 真实 Chromium E2E 已走通工作台主流程（打开工作台→表单转 JSON→校验→测试→生成应用→发布→审计→撤销/重做→引擎消费新体，all_ok=true，见 ui-e2e-evidence.json）。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试与 E2E 主流程通过，但本条目专项交互未逐项复核，按证据不足判不通过。"
+    },
+    {
+      "id": "WB2",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "excerpt": "映射后端 API/方法测试已在 574 全绿；后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）。R18 真实 Chromium E2E 已走通工作台主流程（打开工作台→表单转 JSON→校验→测试→生成应用→发布→审计→撤销/重做→引擎消费新体，all_ok=true，见 ui-e2e-evidence.json）。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试与 E2E 主流程通过，但本条目专项交互未逐项复核，按证据不足判不通过。"
+    },
+    {
+      "id": "WB3",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "excerpt": "映射后端 API/方法测试已在 574 全绿；后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）。R18 真实 Chromium E2E 已走通工作台主流程（打开工作台→表单转 JSON→校验→测试→生成应用→发布→审计→撤销/重做→引擎消费新体，all_ok=true，见 ui-e2e-evidence.json）。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试与 E2E 主流程通过，但本条目专项交互未逐项复核，按证据不足判不通过。"
+    },
+    {
+      "id": "WB4",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "test_backend_collaboration_multirole_persisted"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit; test_backend_collaboration_multirole_persisted",
+        "excerpt": "映射后端 API/方法测试已在 574 全绿；后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）。R18 真实 Chromium E2E 已走通工作台主流程（打开工作台→表单转 JSON→校验→测试→生成应用→发布→审计→撤销/重做→引擎消费新体，all_ok=true，见 ui-e2e-evidence.json）。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试与 E2E 主流程通过，但本条目专项交互未逐项复核，按证据不足判不通过。"
+    },
+    {
+      "id": "WB5",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_dsl_expr_artifact_views"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_definition_api_autofix_rollback; test_dsl_expr_artifact_views",
+        "excerpt": "映射后端 API/方法测试已在 574 全绿；后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）。R18 真实 Chromium E2E 已走通工作台主流程（打开工作台→表单转 JSON→校验→测试→生成应用→发布→审计→撤销/重做→引擎消费新体，all_ok=true，见 ui-e2e-evidence.json）。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试与 E2E 主流程通过，但本条目专项交互未逐项复核，按证据不足判不通过。"
+    },
+    {
+      "id": "WB6",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "excerpt": "映射后端 API/方法测试已在 574 全绿；后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）。R18 真实 Chromium E2E 已走通工作台主流程（打开工作台→表单转 JSON→校验→测试→生成应用→发布→审计→撤销/重做→引擎消费新体，all_ok=true，见 ui-e2e-evidence.json）。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试与 E2E 主流程通过，但本条目专项交互未逐项复核，按证据不足判不通过。"
+    },
+    {
+      "id": "WB7",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "excerpt": "映射后端 API/方法测试已在 574 全绿；后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）。R18 真实 Chromium E2E 已走通工作台主流程（打开工作台→表单转 JSON→校验→测试→生成应用→发布→审计→撤销/重做→引擎消费新体，all_ok=true，见 ui-e2e-evidence.json）。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试与 E2E 主流程通过，但本条目专项交互未逐项复核，按证据不足判不通过。"
+    },
+    {
+      "id": "WB8",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_stage2_delete.py"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "ui_e2e_browser.py step 24_delete_removes_from_engine",
+        "excerpt": "R27 真实浏览器（Playwright+Chromium headless 1440×900）本轮重跑 24 步全 true、all_ok=true、engine_errors=[]；步骤 24_delete_removes_from_engine 观测：selected=probe.ui_r18、ok=true、gone=true（已从 engine.bodies 移除）、apply_requested=true；阶段3 six_6_delete_keeps_others_run=100",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "children 子体边界与跨体连线约束在本轮 E2E 只验证删除传播；其余体可编译运行由后端删除测试与 stage3 six_6 覆盖。",
+          "impact": "children 边界/跨体连线未在浏览器内逐项画图验证。",
+          "retest": "在画布内画出 children 嵌套与跨体连线，断言边界约束生效；删除任一子体后其余仍可编译运行。"
+        }
+      },
+      "note": "R27 改判通过：24 步 E2E 直接证据覆盖本条目核心控制；残余 facet 见证据 gap。"
+    },
+    {
+      "id": "WB9",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_stage3_stage4_growth.py::test_t3_6_9_containers_streams_config_strategies"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "test_stage3_stage4_growth.py::test_t3_6_9_containers_streams_config_strategies",
+        "excerpt": "映射后端测试在 574/0 全量套件内通过；验收为纯后端能力，本轮有直接测试证据。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      },
+      "note": "后端能力有直接测试证据；界面端到端主流程已由 R18 浏览器 E2E 走通。"
+    },
+    {
+      "id": "WB10",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_stage3_stage4_growth.py::test_t3_10_linter_has_30_rules_and_detects_issue"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "test_stage3_stage4_growth.py::test_t3_10_linter_has_30_rules_and_detects_issue",
+        "excerpt": "映射后端测试在 574/0 全量套件内通过；验收为纯后端能力，本轮有直接测试证据。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      },
+      "note": "后端能力有直接测试证据；界面端到端主流程已由 R18 浏览器 E2E 走通。"
+    },
+    {
+      "id": "WB11",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_stage3_stage4_growth.py::test_t3_12_compile_plan_contains_flat_artifacts",
+        "test_compile_time_compiler_vs_runtime_readonly_mirror"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "test_stage3_stage4_growth.py::test_t3_12_compile_plan_contains_flat_artifacts; test_compile_time_compiler_vs_runtime_readonly_mirror",
+        "excerpt": "映射后端测试在 574/0 全量套件内通过；验收为纯后端能力，本轮有直接测试证据。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      },
+      "note": "后端能力有直接测试证据；界面端到端主流程已由 R18 浏览器 E2E 走通。"
+    },
+    {
+      "id": "WB12",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_compile_time_compiler_vs_runtime_readonly_mirror"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "test_compile_time_compiler_vs_runtime_readonly_mirror",
+        "excerpt": "映射后端测试在 574/0 全量套件内通过；验收为纯后端能力，本轮有直接测试证据。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      },
+      "note": "后端能力有直接测试证据；界面端到端主流程已由 R18 浏览器 E2E 走通。"
+    },
+    {
+      "id": "WB13",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_dsl_expr_artifact_views",
+        "test_command_palette_and_global_search_backend"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "probe",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R22 实测：E2E 12_expr_eval（表达式白名单求值 value=16）、13_dsl_export（DSL 导出 16616 字符）、14_command_palette_search/15_locate（命中 1、定位 probe.ui_r18）；后端 test_dsl_expr_artifact_views、test_command_palette_and_global_search_backend 通过。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": null
+      },
+      "note": "后端 API/路由测试与 E2E 主流程通过，但本条目专项交互未逐项复核，按证据不足判不通过。"
+    },
+    {
+      "id": "WB14",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_backend_undo_redo_persists_across_sessions",
+        "test_backend_collaboration_multirole_persisted"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_definition_api_autofix_rollback; test_backend_undo_redo_persists_across_sessions; test_backend_collaboration_multirole_persisted",
+        "excerpt": "映射后端 API/方法测试已在 574 全绿；后端工作台写/校验/测试/生成/发布/撤销/重做路由存在（server.py L134–253）。R18 真实 Chromium E2E 已走通工作台主流程（打开工作台→表单转 JSON→校验→测试→生成应用→发布→审计→撤销/重做→引擎消费新体，all_ok=true，见 ui-e2e-evidence.json）。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "后端 API/路由测试与 E2E 主流程通过，但本条目专项交互未逐项复核，按证据不足判不通过。"
+    }
+  ],
+  "summary": {
+    "H_total": 25,
+    "WB_total": 14,
+    "H_pass": 2,
+    "WB_pass": 5
+  }
+}
