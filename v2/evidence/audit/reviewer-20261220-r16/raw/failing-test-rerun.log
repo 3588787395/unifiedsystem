@@ -1,0 +1,25 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_runtime_outputs_are_not_tracked _____________________
+
+    def test_runtime_outputs_are_not_tracked():
+        import subprocess
+    
+        out = subprocess.run(["git", "ls-files", "v2"], cwd=REPO_ROOT, capture_output=True, text=True).stdout
+>       assert "factor_ma20.jsonl" not in out, "运行期落盘输出不应入库"
+E       AssertionError: 运行期落盘输出不应入库
+E       assert 'factor_ma20.jsonl' not in 'v2/README.m...rkbench.py\n'
+E         
+E         'factor_ma20.jsonl' is contained here:
+E           artifacts/factor_ma20.jsonl
+E           v2/evidence/stage2/pure-config-rsi14-20261219/artifacts/materializer.generated.py
+E           v2/evidence/stage2/pure-config-rsi14-20261219/artifacts/materializer.generated.txt
+E           v2/evidence/stage2/pure-config-rsi14-20261219/artifacts/materializer.record.generated.py
+E           v2/evidence/stage2/pure-config-rsi14-20261219/artifacts/materializer.record.generated.txt...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+v2/tests/test_governance.py:224: AssertionError
+=========================== short test summary info ============================
+FAILED v2/tests/test_governance.py::test_runtime_outputs_are_not_tracked - As...
+1 failed in 0.33s

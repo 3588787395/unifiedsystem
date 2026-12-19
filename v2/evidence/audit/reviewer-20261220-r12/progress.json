@@ -1,5 +1,5 @@
 {
-  "round": "R12 + R13 + R14 Addendum",
+  "round": "R12 + R13 + R14 + R15 Addendum",
   "reviewed_at": "2026-12-20",
   "verdict": "VERDICT-54",
   "changed_since_r11": [
@@ -15,8 +15,8 @@
   "green_bodies": "14/14 常驻+生成业务体；100/100 模板活部署",
   "new_gaps": [
     "P0-1（人类治理程序事实 / NC-08）：lock status exit 1 / LOCK_MISMATCH 12；三单 pending、approvers=[]；seal 未执行；需人类书面审批闭环后重封，AI 不代签、不伪造。",
-    "P2-c：托管 GitHub Actions 未触发（本机无 gh 登录/无 GITHUB_TOKEN，github_hosted_triggered=false）；CI 强制力仅为本地门禁链与 workflow 定义，缺托管跑绿证据",
-    "P2-e：T2-8 独立性保留：同作者生成器/比对器，14/14 仅证明一致性与比对器分辨力，不证明独立实现或字节语义正确；需独立第三方实现或外部黄金向量"
+    "P2-c：部分关闭——托管触发 + ci.yml CI 跑绿已取得真实托管证据（run 50435184243 success）；v2-seal run 50435184261 第 6 步 lock 校验失败（12 项 MISMATCH + 3 pending，P0-1），后续 loc/pytest/stage3/stage4 托管步骤 skipped；不能称全部托管门禁绿，待 P0-1 闭环后重封重跑。",
+    "P2-e：T2-8 独立性保留：同作者生成器/比对器，14/14 仅证明一致性与比对器分辨力，不证明独立实现或字节语义正确；需独立第三方实现或外部黄金向量。"
   ],
   "sealed_backup_id": "audit-review-r12-20261220",
   "verdict_id": "VERDICT-54",
@@ -74,5 +74,27 @@
       "unittest_bridge": "Ran 5 tests OK"
     },
     "final_verdict": "技术/规范复核有条件通过（证据级）；阶段2 恢复达标；阶段3 可启动；阶段4 证据级达成；最终验收未达成（仅剩 P0-1 人类治理事实 + P2-c/P2-e 挂账；T2-8 保留继续挂账）。"
+  },
+  "r15": {
+    "reviewed_at": "2026-12-20",
+    "round": "R15 (VERDICT-54 P2-c 托管 CI 实跑增量复核)",
+    "evidence_dir": "v2/evidence/audit/reviewer-20261220-r15/raw/",
+    "closed": [],
+    "partial": [
+      "P2-c（托管触发/CI 绿已证实；v2-seal 受 P0-1 阻断）"
+    ],
+    "retained": [
+      "P0-1 人类治理事实",
+      "P2-c 部分关闭（v2-seal 仍受 P0-1 阻断）",
+      "P2-e T2-8 独立性保留"
+    ],
+    "measured": {
+      "hosted_triggered": "true",
+      "hosted_runs": "CI 50435184243 success；v2-seal 50435184261 failure（step 6 lock exit1；后续 skipped）",
+      "lock_status": "exit 1, LOCK_MISMATCH 12，与托管日志逐项一致",
+      "credential_scan": "无明文凭据；token/authorization 均为 *** 红acted",
+      "scope_limit": "本地证据/仓库一致性核对；未联网复核服务端"
+    },
+    "final_verdict": "技术/规范复核有条件通过（证据级）；阶段2 恢复达标；阶段3 可启动；阶段4 证据级达成；最终验收未达成（保留：P0-1 + P2-c 部分关闭 + P2-e；T2-8 保留继续挂账）。"
   }
 }

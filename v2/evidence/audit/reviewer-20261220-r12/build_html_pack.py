@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
-"""R12 + R13 + R14 Addendum 自包含 HTML 审核包：VERDICT-54 结论 + 台账 + 真实截图(base64) + 未签终审区。
+"""R12 + R13 + R14 + R15 Addendum 自包含 HTML 审核包：VERDICT-54 结论 + 台账 + 真实截图(base64) + 未签终审区。
 
-R13 收口 P2-a/b/d/g；R14 收口 P2-f。保留：P0-1 人类治理事实 + P2-c 托管 CI 未触发 + P2-e T2-8 独立性保留。
+R13 收口 P2-a/b/d/g；R14 收口 P2-f；R15 P2-c 部分关闭（托管触发/CI 绿已证实，v2-seal 受 P0-1 阻断）。
+保留：P0-1 人类治理事实 + P2-c 部分关闭 + P2-e T2-8 独立性保留。
 台账读取自 verdict.json / progress.json / requirements-ledger.json / stage-ledger.json / nc-ledger.json。
 """
 from __future__ import annotations
@@ -38,14 +39,21 @@ block = "".join(f"<li>{esc(b)}</li>" for b in vd["blocking_items"])
 opens = "".join(f"<li>{esc(o)}</li>" for o in vd["open_items"])
 m = vd["measured"]
 
-# R13 + R14 已关闭项（合并 verdict.json r13/r14 记录）
+# R13 + R14 已关闭项；R15 部分关闭项（合并 verdict.json r13/r14/r15 记录）
 r13 = vd.get("r13", {})
 r14 = vd.get("r14", {})
+r15 = vd.get("r15", {})
 closed = list(r13.get("closed", [])) + list(r14.get("closed", []))
-closed_rows = "".join(
-    f"<tr><td><b>{esc(c['id'])}</b></td><td><span class='tag t-grn'>{esc(c['verdict'])}</span></td>"
-    f"<td>{esc(c['evidence'])}</td></tr>" for c in closed)
-retained = "".join(f"<li>{esc(o)}</li>" for o in r14.get("retained", r13.get("retained", [])))
+partial = list(r15.get("partial", []))
+
+def _close_row(c, tagcls, tagtext):
+    return (f"<tr><td><b>{esc(c['id'])}</b></td>"
+            f"<td><span class='tag {tagcls}'>{esc(tagtext)}</span></td>"
+            f"<td>{esc(c['evidence'])}</td></tr>")
+
+closed_rows = "".join(_close_row(c, "t-grn", c["verdict"]) for c in closed)
+closed_rows += "".join(_close_row(p, "t-yel", p["verdict"]) for p in partial)
+retained = "".join(f"<li>{esc(o)}</li>" for o in r15.get("retained", r14.get("retained", r13.get("retained", []))))
 
 shots = [
     ("协议可视化层（R1–R16 / 32 形态 / 泡内泡外计数）", b64(raw / "VIZ-boundary-protocol.png")),
@@ -55,7 +63,7 @@ shots = [
 shot_html = "".join(f"<figure><figcaption>{esc(t)}</figcaption><img src='{u}'/></figure>" for t, u in shots)
 
 html = f"""<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><title>VERDICT-54 · R12 + R13 + R14 Addendum 审核包</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>VERDICT-54 · R12 + R13 + R14 + R15 Addendum 审核包</title>
 <style>
 :root{{--bg:#0b1220;--card:#121d31;--line:#24344f;--txt:#dbe7f7;--mut:#8ea2c0;--red:#ff6b6b;--grn:#2ecc71;--yel:#e0b341}}
 *{{box-sizing:border-box}} body{{margin:0;background:var(--bg);color:var(--txt);font:14px/1.6 -apple-system,"Segoe UI",sans-serif}}
@@ -73,8 +81,8 @@ figcaption{{color:var(--mut);margin-bottom:8px}} img{{max-width:100%;border-radi
 code{{background:#0e1829;padding:1px 5px;border-radius:4px}} .note{{border-left:3px solid var(--yel);padding-left:10px}}
 </style></head><body><div class="wrap">
 
-<h1>VERDICT-54 · R12 全量独立复核 + R13 / R14 Addendum 增量审核包</h1>
-<div class="sub">复核日期 2026-12-20 ｜ 固定 reviewer（AI，非人类审批人）｜ HEAD <code>{vd['head'][:8]}</code> ｜ R12 证据目录 <code>reviewer-20261220-r12/</code> ｜ R13 <code>reviewer-20261220-r13/raw/</code> ｜ R14 <code>reviewer-20261220-r14/raw/</code></div>
+<h1>VERDICT-54 · R12 全量独立复核 + R13 / R14 / R15 Addendum 增量审核包</h1>
+<div class="sub">复核日期 2026-12-20 ｜ 固定 reviewer（AI，非人类审批人）｜ HEAD <code>{vd['head'][:8]}</code> ｜ R12 <code>reviewer-20261220-r12/</code> ｜ R13 <code>reviewer-20261220-r13/raw/</code> ｜ R14 <code>reviewer-20261220-r14/raw/</code> ｜ R15 <code>reviewer-20261220-r15/raw/</code></div>
 
 <div class="card verdict">
   <div class="vbox"><div class="k">阶段 2 恢复</div><div class="v g">是 · 达标</div></div>
@@ -82,12 +90,23 @@ code{{background:#0e1829;padding:1px 5px;border-radius:4px}} .note{{border-left:
   <div class="vbox"><div class="k">阶段 4</div><div class="v y">证据级达成</div></div>
   <div class="vbox"><div class="k">最终验收</div><div class="v r">未达成 · 待治理闭环</div></div>
 </div>
-<div class="card note">本轮 AI 裁决：<b>技术/规范复核有条件通过（证据级 CONDITIONAL PASS）</b>。阶段2 恢复达标；阶段3 已具备启动条件且实测 100/100；阶段4 独立自举/真回滚 + 运行期加载校验证据达成。<b>R13 收口 P2-a/b/d/g，R14 收口 P2-f</b>；<b>最终验收未达成</b>，仅剩 <b>P0-1 人类治理程序事实</b> 与 <b>P2-c / P2-e</b> 挂账（T2-8 独立性保留继续挂账）。技术判定不被人类审批 pending 替代；最终放行与治理封存须人类终审。本轮未执行 seal、未伪造/代签审批；§11.6 仅生成进度封存备份，不替代 <code>seal.lock.json</code>。</div>
+<div class="card note">本轮 AI 裁决：<b>技术/规范复核有条件通过（证据级 CONDITIONAL PASS）</b>。阶段2 恢复达标；阶段3 已具备启动条件且实测 100/100；阶段4 独立自举/真回滚 + 运行期加载校验证据达成。<b>R13 收口 P2-a/b/d/g，R14 收口 P2-f；R15 P2-c 部分关闭</b>（托管触发/CI 绿已证实，v2-seal 受 P0-1 阻断）。<b>最终验收未达成</b>，仅剩 <b>P0-1 人类治理程序事实</b>、<b>P2-c 部分关闭</b> 与 <b>P2-e</b> 挂账（T2-8 独立性保留继续挂账）。技术判定不被人类审批 pending 替代；最终放行与治理封存须人类终审。本轮未执行 seal、未伪造/代签审批；§11.6 仅生成进度封存备份，不替代 <code>seal.lock.json</code>。</div>
 
-<h2>增量复核：已关闭项（技术闭环，附独立复跑证据）</h2>
+<h2>增量复核：已关闭项 / 部分关闭项（附独立复跑证据）</h2>
 <div class="card"><table><tr><th>编号</th><th>结论</th><th>源码 / 实测证据</th></tr>{closed_rows}</table></div>
 
-<h2>R14 后继续挂账（未关闭，不得写成通过）</h2><div class="card"><ul>{retained}</ul></div>
+<h2>R15 后继续挂账（未关闭，不得写成通过）</h2><div class="card"><ul>{retained}</ul></div>
+
+<h2>R15 托管 CI 实跑证据（本地原始 JSON / 日志复核）</h2>
+<div class="card"><ul>
+<li>触发：<b>github_hosted_triggered=true</b>；repo <code>3588787395/unifiedsystem</code>；两条 run head_sha <code>{vd['head'][:12]}…</code>，与本地 HEAD 一致。</li>
+<li>CI run <code>50435184243</code> / verify：<b class="g">success</b>（unittest discover + 产物哈希校验步骤均 success）。</li>
+<li>v2-seal run <code>50435184261</code> / seal：<b class="r">failure</b>；第 6 步「结界锁校验（含待审批检查 + 锁差量须被批准）」exit 1；第 7–12 步 loc / pytest / 分层+先测门禁 / CI R1–R7 / stage3 / stage4 均 <b>skipped</b>。</li>
+<li>12 项锁差量与本地 <code>lock.py status</code>（exit 1 / LOCK_MISMATCH 12）逐项一致：<code>{esc("；".join(r15.get("measured", {}).get("lock_deltas", [])))}</code>。</li>
+<li>门禁未绕过/弱化：无 <code>|| true</code>、<code>continue-on-error</code>、exit 0 放宽；失败后后续步骤 fail-closed skipped。</li>
+<li>凭据扫描：token / authorization / secret 引用均为 GitHub 红acted <code>***</code>；无 <code>ghp_</code> / <code>github_pat_</code> / <code>Bearer</code> 明文；未写入凭据。</li>
+<li>核查限制：仅核对本地原始 JSON/日志与仓库状态一致性；未联网复核 GitHub 服务端 run 记录。</li>
+</ul></div>
 
 <h2>独立复跑实测（本轮亲自运行，非采信日志自述）</h2>
 <div class="card"><ul>
@@ -110,7 +129,7 @@ code{{background:#0e1829;padding:1px 5px;border-radius:4px}} .note{{border-left:
 </ul></div>
 
 <h2>P0 阻断项（人类程序事实，单列）</h2><div class="card"><ul>{block}</ul></div>
-<h2>开放项 / P2 保留意见（R14 后）</h2><div class="card"><ul>{opens}</ul></div>
+<h2>开放项 / P2 保留意见（R15 后）</h2><div class="card"><ul>{opens}</ul></div>
 
 <h2>① 17 条需求源判定（需求源，非派生条目）</h2>
 <div class="card"><table><tr><th>ID</th><th>目标</th><th>状态</th><th>缺口 / 保留</th></tr>{req_rows}</table></div>
@@ -127,13 +146,13 @@ code{{background:#0e1829;padding:1px 5px;border-radius:4px}} .note{{border-left:
 <li>WB v2.0 验收 1–14：映射表 14/14 全部后端实测；浏览器走查 14/14。</li>
 </ul></div>
 
-<h2>④ 缺口意见 / 完善方案（R14 后挂账项，未包装通过）</h2>
+<h2>④ 缺口意见 / 完善方案（R15 后挂账项，未包装通过）</h2>
 <div class="card"><ul>
-<li>P2-c：推送触发托管 GitHub Actions 并归档 CI 日志；验收：<code>github_hosted_triggered=true</code> 并有托管跑绿记录。</li>
+<li>P2-c（部分关闭）：托管触发 + CI 跑绿已有真实证据；剩余：待 P0-1 人类审批闭环、重封后重跑 v2-seal，取得 v2-seal 全绿托管记录（含 loc/pytest/stage3/stage4 托管步骤）。</li>
 <li>P2-e：引入未读过实现的一方另写可比实现或外部字节级黄金向量，消除 T2-8 独立性保留。</li>
 <li>P0-1：人类书面审批闭环后按规范 seal 重封；AI 不代签、不伪造审批人。</li>
 </ul>
-<p class="sub">已关闭（技术闭环）：R13 — P2-a（stage4 接入 v2-seal.yml 步骤）、P2-b（stage3 12 拍观测 + six_3 落盘测试）、P2-d（unittest 桥接 5 用例）、P2-g（运行期加载校验固化入探针/阶段4）；R14 — P2-f（四入口独立子进程 + 独立工作树，config/artifact 双摘要一致）。</p></div>
+<p class="sub">已关闭（技术闭环）：R13 — P2-a（stage4 接入 v2-seal.yml 步骤）、P2-b（stage3 12 拍观测 + six_3 落盘测试）、P2-d（unittest 桥接 5 用例）、P2-g（运行期加载校验固化入探针/阶段4）；R14 — P2-f（四入口独立子进程 + 独立工作树，config/artifact 双摘要一致）。R15 — P2-c 部分关闭。</p></div>
 
 <h2>⑤ 进度封存备份（§11.6，非治理审批）</h2>
 <div class="card">进度封存包位于 <code>v2/evidence/audit-review-r12-20261220/SEALED-PROGRESS/</code>（tar.gz + SEAL-MANIFEST.json + ARCHIVE.sha256 + RESTORE.md）。该备份是进度档案，不写入、不替代 <code>v2/locks/seal.lock.json</code>，不得当作治理审批或锁启用；历史备份只增不改，R13/R14 复核其四件 sha256 未变。</div>

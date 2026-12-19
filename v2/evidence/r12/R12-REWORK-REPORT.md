@@ -65,3 +65,7 @@
 - `v2/docs/4-审核规范.md`: `951bc7cddb5940042abaaaa6e9f9f17245dcddbb74084f5ecd48728128d7f7a5` (32174 B)
 - `v2/tests/test-first-manifest.json`: `7e6647bf0bbeeee33efd680c1b39edc213a9b2755d5b52f5bee64a68d036c7dd` (7279 B)
 - `v2/evidence/audit/HUMAN-APPROVAL-REQUEST-R14.md`: `b053316b53dd1d548f62ebc5218234e11e314e74eb63ff8274270abb7091bd47` (720 B)
+
+
+## R15 增补（托管 CI 实跑，2026-12-20）
+- 已推送 f5ded7620a 到 GitHub main；托管 Actions 真实触发：CI success，v2-seal failure 于 lock 校验（12 项 MISMATCH + pending approvals，P0-1）。证据 `v2/evidence/ci/hosted-r14/`。未绕过门禁、未代签/未 seal。

@@ -1,0 +1,78 @@
+﻿2026-12-19T03:02:41.6001754Z ##[group]Run python -m pip install -r v2/requirements.txt
+2026-12-19T03:02:41.6002532Z [36;1mpython -m pip install -r v2/requirements.txt[0m
+2026-12-19T03:02:41.6067320Z shell: /usr/bin/bash -e {0}
+2026-12-19T03:02:41.6067720Z env:
+2026-12-19T03:02:41.6068061Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T03:02:41.6068510Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-19T03:02:41.6068939Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T03:02:41.6069308Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T03:02:41.6069706Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T03:02:41.6070119Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-19T03:02:41.6070436Z ##[endgroup]
+2026-12-19T03:02:42.3128527Z Collecting PyYAML==6.0.3 (from -r v2/requirements.txt (line 3))
+2026-12-19T03:02:42.3714886Z   Downloading pyyaml-6.0.3-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.4 kB)
+2026-12-19T03:02:42.4166511Z Collecting pytest==9.0.3 (from -r v2/requirements.txt (line 4))
+2026-12-19T03:02:42.4335398Z   Downloading pytest-9.0.3-py3-none-any.whl.metadata (7.6 kB)
+2026-12-19T03:02:42.5358123Z Collecting websockets==16.0 (from -r v2/requirements.txt (line 5))
+2026-12-19T03:02:42.5520845Z   Downloading websockets-16.0-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (6.8 kB)
+2026-12-19T03:02:42.5887242Z Collecting playwright==1.60.0 (from -r v2/requirements.txt (line 6))
+2026-12-19T03:02:42.6050384Z   Downloading playwright-1.60.0-py3-none-manylinux1_x86_64.whl.metadata (3.5 kB)
+2026-12-19T03:02:42.6307340Z Collecting pytest-playwright==0.8.0 (from -r v2/requirements.txt (line 7))
+2026-12-19T03:02:42.6486861Z   Downloading pytest_playwright-0.8.0-py3-none-any.whl.metadata (14 kB)
+2026-12-19T03:02:42.6747083Z Collecting iniconfig>=1.0.1 (from pytest==9.0.3->-r v2/requirements.txt (line 4))
+2026-12-19T03:02:42.6911204Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-19T03:02:42.7153811Z Collecting packaging>=22 (from pytest==9.0.3->-r v2/requirements.txt (line 4))
+2026-12-19T03:02:42.7400489Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-19T03:02:42.7646409Z Collecting pluggy<2,>=1.5 (from pytest==9.0.3->-r v2/requirements.txt (line 4))
+2026-12-19T03:02:42.7832804Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-19T03:02:42.8265498Z Collecting pygments>=2.7.2 (from pytest==9.0.3->-r v2/requirements.txt (line 4))
+2026-12-19T03:02:42.8427967Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-19T03:02:42.8855993Z Collecting pyee<14,>=13 (from playwright==1.60.0->-r v2/requirements.txt (line 6))
+2026-12-19T03:02:42.9020117Z   Downloading pyee-13.0.1-py3-none-any.whl.metadata (3.0 kB)
+2026-12-19T03:02:43.0249654Z Collecting greenlet<4.0.0,>=3.1.1 (from playwright==1.60.0->-r v2/requirements.txt (line 6))
+2026-12-19T03:02:43.0414656Z   Downloading greenlet-3.5.6-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+2026-12-19T03:02:43.1002803Z Collecting pytest-base-url<3.0.0,>=1.0.0 (from pytest-playwright==0.8.0->-r v2/requirements.txt (line 7))
+2026-12-19T03:02:43.1183978Z   Downloading pytest_base_url-2.1.0-py3-none-any.whl.metadata (6.6 kB)
+2026-12-19T03:02:43.3508464Z Collecting python-slugify<9.0.0,>=6.0.0 (from pytest-playwright==0.8.0->-r v2/requirements.txt (line 7))
+2026-12-19T03:02:43.3668247Z   Downloading python_slugify-8.0.4-py2.py3-none-any.whl.metadata (8.5 kB)
+2026-12-19T03:02:43.6126873Z Collecting typing-extensions (from pyee<14,>=13->playwright==1.60.0->-r v2/requirements.txt (line 6))
+2026-12-19T03:02:43.6292940Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-19T03:02:43.6737350Z Collecting requests>=2.9 (from pytest-base-url<3.0.0,>=1.0.0->pytest-playwright==0.8.0->-r v2/requirements.txt (line 7))
+2026-12-19T03:02:43.6904710Z   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+2026-12-19T03:02:43.7430879Z Collecting text-unidecode>=1.3 (from python-slugify<9.0.0,>=6.0.0->pytest-playwright==0.8.0->-r v2/requirements.txt (line 7))
+2026-12-19T03:02:43.7590501Z   Downloading text_unidecode-1.3-py2.py3-none-any.whl.metadata (2.4 kB)
+2026-12-19T03:02:43.9076351Z Collecting charset_normalizer<4,>=2 (from requests>=2.9->pytest-base-url<3.0.0,>=1.0.0->pytest-playwright==0.8.0->-r v2/requirements.txt (line 7))
+2026-12-19T03:02:43.9246649Z   Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+2026-12-19T03:02:44.0004694Z Collecting idna<4,>=2.5 (from requests>=2.9->pytest-base-url<3.0.0,>=1.0.0->pytest-playwright==0.8.0->-r v2/requirements.txt (line 7))
+2026-12-19T03:02:44.0167024Z   Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+2026-12-19T03:02:44.2346274Z Collecting urllib3<3,>=1.26 (from requests>=2.9->pytest-base-url<3.0.0,>=1.0.0->pytest-playwright==0.8.0->-r v2/requirements.txt (line 7))
+2026-12-19T03:02:44.2508508Z   Downloading urllib3-2.8.1-py3-none-any.whl.metadata (6.9 kB)
+2026-12-19T03:02:44.6320763Z Collecting certifi>=2023.5.7 (from requests>=2.9->pytest-base-url<3.0.0,>=1.0.0->pytest-playwright==0.8.0->-r v2/requirements.txt (line 7))
+2026-12-19T03:02:44.6499672Z   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+2026-12-19T03:02:44.7469396Z Downloading pyyaml-6.0.3-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (806 kB)
+2026-12-19T03:02:44.9478419Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 806.6/806.6 kB 3.1 MB/s  0:00:00
+2026-12-19T03:02:44.9643208Z Downloading pytest-9.0.3-py3-none-any.whl (375 kB)
+2026-12-19T03:02:44.9846026Z Downloading websockets-16.0-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (184 kB)
+2026-12-19T03:02:45.0054248Z Downloading playwright-1.60.0-py3-none-manylinux1_x86_64.whl (47.5 MB)
+2026-12-19T03:02:45.5297737Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 47.5/47.5 MB 90.6 MB/s  0:00:00
+2026-12-19T03:02:45.5492322Z Downloading pytest_playwright-0.8.0-py3-none-any.whl (17 kB)
+2026-12-19T03:02:45.5702114Z Downloading greenlet-3.5.6-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (624 kB)
+2026-12-19T03:02:45.5754238Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 624.4/624.4 kB 108.6 MB/s  0:00:00
+2026-12-19T03:02:45.5937745Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-19T03:02:45.6122762Z Downloading pyee-13.0.1-py3-none-any.whl (15 kB)
+2026-12-19T03:02:45.6307359Z Downloading pytest_base_url-2.1.0-py3-none-any.whl (5.3 kB)
+2026-12-19T03:02:45.6500684Z Downloading python_slugify-8.0.4-py2.py3-none-any.whl (10 kB)
+2026-12-19T03:02:45.6705749Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-19T03:02:45.6876551Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-19T03:02:45.7056341Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-19T03:02:45.7107917Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 283.1 MB/s  0:00:00
+2026-12-19T03:02:45.7265772Z Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+2026-12-19T03:02:45.7438477Z Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (263 kB)
+2026-12-19T03:02:45.7621197Z Downloading idna-3.22-py3-none-any.whl (70 kB)
+2026-12-19T03:02:45.7794652Z Downloading urllib3-2.8.1-py3-none-any.whl (137 kB)
+2026-12-19T03:02:45.8000368Z Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-12-19T03:02:45.8169267Z Downloading text_unidecode-1.3-py2.py3-none-any.whl (78 kB)
+2026-12-19T03:02:45.8351253Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-19T03:02:45.9291883Z Installing collected packages: text-unidecode, websockets, urllib3, typing-extensions, PyYAML, python-slugify, pygments, pluggy, packaging, iniconfig, idna, greenlet, charset_normalizer, certifi, requests, pytest, pyee, pytest-base-url, playwright, pytest-playwright
+2026-12-19T03:02:47.2747262Z 
+2026-12-19T03:02:47.2757804Z Successfully installed PyYAML-6.0.3 certifi-2026.11.20 charset_normalizer-3.5.3 greenlet-3.5.6 idna-3.22 iniconfig-2.3.1 packaging-26.4 playwright-1.60.0 pluggy-1.7.0 pyee-13.0.1 pygments-2.21.0 pytest-9.0.3 pytest-base-url-2.1.0 pytest-playwright-0.8.0 python-slugify-8.0.4 requests-2.34.2 text-unidecode-1.3 typing-extensions-4.16.0 urllib3-2.8.1 websockets-16.0

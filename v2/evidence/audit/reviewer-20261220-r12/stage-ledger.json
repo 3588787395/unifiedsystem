@@ -16,10 +16,12 @@
       "status": "部分",
       "evidence": [
         "lock status exit 1 / 12 MISMATCH（raw/lock-status.log）",
-        "seal.lock.json sha 6c42de22…ac22890 未变"
+        "seal.lock.json sha 6c42de22…ac22890 未变",
+        "R15 托管实跑：CI run 50435184243 success；v2-seal run 50435184261 第 6 步 lock 校验 exit1（12 MISMATCH + 3 pending），后续托管步骤 skipped；门禁未绕过。"
       ],
       "gaps": [
-        "上锁治理未闭环：三单 pending、approvers=[]；需人类书面批准后 seal（AI 不代签）"
+        "上锁治理未闭环：三单 pending、approvers=[]；需人类书面批准后 seal（AI 不代签）",
+        "R15：v2-seal 托管门禁仍被 P0-1 阻断；需人类书面审批闭环后重封并重跑托管 Actions。"
       ]
     },
     {

@@ -1,0 +1,30 @@
+=== R15 hosted checks Sat Dec 19 03:09:26 AM UTC 2026 ===
+HEAD=f5ded7620a66f9c8dadc3f43eda941ff7e8c9a57
+--- hosted JSON runs ---
+triggered= True head= f5ded7620a66f9c8dadc3f43eda941ff7e8c9a57
+50435184261 v2-seal failure https://github.com/3588787395/unifiedsystem/actions/runs/50435184261
+   step 6 failure 结界锁校验（含待审批检查 + 锁差量须被批准）
+   step 7 skipped 行数常数校验
+   step 8 skipped 测试（统一协议：pytest 为主；unittest discover 经桥接不得 0 用例）
+   step 9 skipped 测试五层分层报告 + 先测后开发门禁（mtime/sha256）
+   step 10 skipped CI R1–R7 门禁（规则脚本，输出 JSON 证据）
+   step 11 skipped 阶段3 模板活部署六件事（100/100 运行引擎）
+   step 12 skipped 阶段4 独立自举（20 子进程）+ 真实回滚 + 运行期加载校验
+   step 23 skipped Post 配置 Python
+50435184243 CI success https://github.com/3588787395/unifiedsystem/actions/runs/50435184243
+--- zip sha vs JSON ---
+84961a02f181c9e7224e2970bc72eac7a8f92bf566b9a03d845c8287a4c1326b  v2/evidence/ci/hosted-r14/v2-seal-50435184261-logs.zip
+--- local lock status ---
+  - meta/meta/assemble.py
+  - meta/meta/canvas.py
+  - meta/meta/codegen.py (新增)
+  - meta/meta/meta_body.py
+  - formation/seal/formation.py
+  - terminal/terminal/server.py
+  - terminal/terminal/static/design-view.css (新增)
+  - terminal/terminal/static/design-view.js (新增)
+  - terminal/terminal/static/index.html
+  - terminal/terminal/static/terminal.js
+  - terminal/terminal/static/workbench.css (新增)
+  - terminal/terminal/static/workbench.js (新增)
+LOCK_MISMATCH

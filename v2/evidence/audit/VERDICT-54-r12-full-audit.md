@@ -360,3 +360,77 @@
 - R12 重做报告 `R12-REWORK-REPORT.md` sha256 `d05097d79c6ed3b0e19979a73682ffaafa769a918b8ca6318b93a4fb8cab8957`（与任务给定一致）。
 - `HUMAN-APPROVAL-REQUEST-R14.md` sha256 `b053316b53dd1d548f62ebc5218234e11e314e74eb63ff8274270abb7091bd47`；内容为待人类办理清单，未签、无 approver/signer，不冒充审批。
 - 本轮未修改生产实现/配置，未执行 `lock.py seal`，未代签；stage34/四入口证据 JSON 复跑后已还原 lead 原件并复算哈希与报告清单比对一致。
+
+---
+
+## Addendum R15（P2-c 与托管 CI 实跑增量复核，2026-12-20）
+
+> 本轮为固定 reviewer（AI，非人类审批人）对 VERDICT-54 的 R15 增量复核；原文 / R13 / R14 主体不改写。R15 证据目录 `v2/evidence/audit/reviewer-20261220-r15/raw/`，托管原始证据 `v2/evidence/ci/hosted-r14/`。
+
+### A. 本轮复核范围与 HEAD
+
+- 工作树 HEAD 实测 `git rev-parse HEAD` = `f5ded7620a66f9c8dadc3f43eda941ff7e8c9a57`（与任务给定一致）。
+- 只读生产/锁/审批/历史裁决；未执行 `lock.py seal`，未代签/伪造审批；既有 `SEALED-PROGRESS` 归档只增不改；凭据未写入任何文件。
+- 本轮未重跑全量 pytest；沿用 R13/R14 实测基线（556 passed exit 0），仅对托管证据、锁状态与边界哈希做独立复核。
+
+### B. 托管原始证据核查（本地 JSON + 日志 zip）
+
+**`v2/evidence/ci/hosted-r14/github-hosted-runs.json`**（sha256 `03b4ab752554342074c930751ca226b8dc2d229138683c78dc335b0a23318032`）：
+
+- `github_hosted_triggered=true`；repo `3588787395/unifiedsystem`；两条 run 的 `head_sha` 均为 `f5ded7620a66f9c8dadc3f43eda941ff7e8c9a57`，与本地 HEAD 一致。
+- **CI** run `50435184243` / job `verify`：`status=completed`，`conclusion=success`；步骤 1–3（检出/Python）、4 unittest discover、5 产物哈希校验、post 步骤均 success。
+- **v2-seal** run `50435184261` / job `seal`：`status=completed`，`conclusion=failure`；步骤 1–5 success，**第 6 步「结界锁校验（含待审批检查 + 锁差量须被批准）」failure（exit 1）**；第 7 行 loc、8 pytest、9 分层+先测门禁、10 CI R1–R7、11 stage3、12 stage4 均 **skipped**；post 步骤 24/25 success。
+
+**日志 zip** `v2-seal-50435184261-logs.zip`（sha256 `84961a02f181c9e7224e2970bc72eac7a8f92bf566b9a03d845c8287a4c1326b`，与 JSON `logs.v2_seal_zip_sha256` 一致）：解压目录 10 个文件与 zip 清单一致；失败步骤日志 run id `50435184261`、step 6 与 JSON 记录一致。失败步骤日志列出的 12 项锁差量，与本地 `python3 v2/tools/lock.py status` 实测（exit 1、`LOCK_MISMATCH 12`）逐项一致：
+
+1. `meta/meta/assemble.py`
+2. `meta/meta/canvas.py`
+3. `meta/meta/codegen.py`（新增）
+4. `meta/meta/meta_body.py`
+5. `formation/seal/formation.py`
+6. `terminal/terminal/server.py`
+7. `terminal/terminal/static/design-view.css`（新增）
+8. `terminal/terminal/static/design-view.js`（新增）
+9. `terminal/terminal/static/index.html`
+10. `terminal/terminal/static/terminal.js`
+11. `terminal/terminal/static/workbench.css`（新增）
+12. `terminal/terminal/static/workbench.js`（新增）
+
+**门禁未绕过/弱化**：workflow 与日志中无 `|| true`、`continue-on-error`、`exit 0` 放宽、skip 绕过；lock 步骤直接 `python v2/tools/lock.py`；失败后后续步骤 fail-closed skipped。`.github/workflows/v2-seal.yml` sha256 `8a6dcb0e28be193385b65121f021f3a6a6758418560e0b8120e3c1a149da477e`；`.github/workflows/ci.yml` sha256 `34ddb565bdf457d9c697dbbe02063989b99d61a6634e0162b72a965241b3cce1`（与 R14 一致，未改）。
+
+**凭据扫描**：本地证据中 token / authorization / secret 引用均为 GitHub 红acted `***`（`GITHUB_TOKEN Permissions`、`token: ***`、`AUTHORIZATION: basic ***`）；未发现 `ghp_` / `github_pat_` / `Bearer` 明文；未在任何文件写入凭据。
+
+**核查限制（如实记录）**：本轮仅核查本地原始 JSON/日志与当前仓库状态一致性；未联网复核 GitHub 服务端 run 记录；`CI success` 结论依据本地 JSON 记录，未能在服务端二次核验。
+
+### C. P2-c 最新裁定
+
+**P2-c：部分关闭。**
+
+- **已证实**：托管 Actions 真实触发（`github_hosted_triggered=true`）；`.github/workflows/ci.yml` 的 CI 跑绿已有真实托管证据（run `50435184243` conclusion=success）。
+- **未关闭**：`v2-seal` 仍被 **P0-1 人类审批阻断**——第 6 步 lock 校验失败（12 项 MISMATCH + 3 单 pending），后续 loc/pytest/stage3/stage4 托管步骤 skipped。**不能称全部托管门禁绿**；`v2-seal` 须在 P0-1 人类审批闭环、重封后重跑。
+
+### D. 更新后的保留项清单（R15 后）
+
+**本轮无技术闭环关闭项；P2-c 记为部分关闭。**
+
+| 编号 | 保留事实（R15 复核后状态） |
+|---|---|
+| **P0-1**（人类治理程序事实 / NC-08，blocking） | `lock.py status` **exit 1 / LOCK_MISMATCH 12**；三单 pending、`approvers=[]`、无 signer；**未执行 seal、未伪造/代签**。`HUMAN-APPROVAL-REQUEST-R14.md` 仅为待人类办理清单，未签、无 approver/signer，不构成审批或代签。继续挂账，不得写成关闭。 |
+| **P2-c**（部分关闭） | 托管触发 + CI 跑绿已取得真实托管证据；`v2-seal` run `50435184261` 第 6 步 lock 校验失败（12 MISMATCH + 3 pending，P0-1），后续托管步骤 skipped；待 P0-1 闭环后重封重跑。 |
+| **P2-e** | **T2-8 独立性保留**：同作者生成器/比对器，14/14 仅证明一致性与比对器分辨力，不证明独立实现或字节语义正确；需独立第三方实现或外部黄金向量。继续挂账。 |
+
+### E. 边界与只读核对（R15 复跑后，均未变）
+
+- `seal.lock.json` sha256 `6c42de22903decd865757e51bd5399b1967b1f6865d4c57d7d0962cd5ac22890`（未变）。
+- `PENDING-APPROVALS.json` sha256 `3acc7e6bca297b3ad6f6848d345a70ab9323d6c52f1184398c6995c3550deaf5`（未变）；三单 pending、`approvers=[]`、`signer=None`。
+- VERDICT-52 `7dde7ba806a38e583ab1f9d34e6effbbf4949b41311d1c9e79fabd02197c43fe`；VERDICT-53 `788fa82bc10f0f1188ce877b184a60947d022c6eff4deb842a534271efc1aa6a`（未变）。
+- 封存归档 `SEALED-PROGRESS/` 四件 sha256 未变：tar.gz `6dbafc126690b51ae9b00bea87363fa8b98fdba271fcc190651721c232875f4f`、`SEAL-MANIFEST.json` `414e661ed05c36a12755e6939e9d8cece03aaa154f55ec589b8cf746d8c6a0a8`、`ARCHIVE.sha256` `9e343b2239f6ae617db5ee728a8a5f6c40f1c832858a7956748c23a28126d55b`、`RESTORE.md` `1da6cf09b48d94b72ea4a6a8ec24c122447fd9d4c85a0f380e870a57486287a7`。
+- `v2/engine` git status/diff 为空（R6 `changed_engine_files=[]`）。
+- `HUMAN-APPROVAL-REQUEST-R14.md` sha256 `b053316b53dd1d548f62ebc5218234e11e314e74eb63ff8274270abb7091bd47`；待人类办理清单，未签。
+- R12 重做报告 `R12-REWORK-REPORT.md` sha256 `855d1a787bdda241d9db4f0a93a9fa03252518943c53801beb2acf633beefddd`；`spec.md` sha256 `0a4248edbb537519cafb87dcaef85177d413b8ad3add770dbd216227e1442a06`；`4-审核规范.md` sha256 `0c06066edf5057a1e70b654ca38f0a9bad6bf9d8b125aa2f65fecfd6a24e90d9`；两者 §13.12 文本一致，数字（head_sha、12 项差量、CI success / v2-seal failure step 6）与实测一致。
+
+### F. R15 最终裁决口径（与正文一致，未改变）
+
+- **技术/规范复核：有条件通过（证据级 CONDITIONAL PASS）。**
+- 阶段 2 恢复达标；阶段 3 可启动（实测活部署 100/100）；阶段 4 证据级达成（20 子进程独立自举 + 真回滚 + 运行期加载校验）。
+- **最终验收未达成**：保留 **P0-1 人类治理事实**、**P2-c 部分关闭**、**P2-e** 挂账；T2-8 保留继续挂账。技术判定不被人类审批 pending 替代；最终放行与治理封存须人类终审。

@@ -1,0 +1,143 @@
+{
+  "total": 12,
+  "matched": 12,
+  "exact_state": 12,
+  "all_equivalent": true,
+  "rows": [
+    {
+      "id": "dashboard_view",
+      "behavior_kind": "dashboard_view",
+      "legacy_fn": "sdk.dashboard.view",
+      "normalized_state_notes": [],
+      "events_compared": 30,
+      "matched": true,
+      "exact_state_at_end": true,
+      "mismatch": null,
+      "trace_sha256": "42c4b90b477cee9e2cc7eaa7d9151db520737ce71213025cfc9dfc97f5aeda6d"
+    },
+    {
+      "id": "delay_feedback",
+      "behavior_kind": "delay_feedback",
+      "legacy_fn": "sdk.delay.feedback",
+      "normalized_state_notes": [],
+      "events_compared": 42,
+      "matched": true,
+      "exact_state_at_end": true,
+      "mismatch": null,
+      "trace_sha256": "b0e8839b76642871fb74fc025150c75595dfcb112a9da3dfbc3ce5ece88fd2ec"
+    },
+    {
+      "id": "delta.gen",
+      "behavior_kind": "delta_source",
+      "legacy_fn": "sdk.delta.gen",
+      "normalized_state_notes": [],
+      "events_compared": 12,
+      "matched": true,
+      "exact_state_at_end": true,
+      "mismatch": null,
+      "trace_sha256": "cc0e39e700b6330900a99508578827639b8d758a4cfc2758d7f87097bff385f6"
+    },
+    {
+      "id": "exec.order",
+      "behavior_kind": "exec_order",
+      "legacy_fn": "sdk.exec.order",
+      "normalized_state_notes": [],
+      "events_compared": 30,
+      "matched": true,
+      "exact_state_at_end": true,
+      "mismatch": null,
+      "trace_sha256": "5406a14203344f6fb2c0f87b17973c19892c7f4ec4907c145f027af7fcedecaa"
+    },
+    {
+      "id": "factor.perf",
+      "behavior_kind": "factor_perf",
+      "legacy_fn": "sdk.factor.perf",
+      "normalized_state_notes": [],
+      "events_compared": 30,
+      "matched": true,
+      "exact_state_at_end": true,
+      "mismatch": null,
+      "trace_sha256": "cbcfef56dc395174fc20ea25abde48768a4f6864300ac29a6977b647c1091bf0"
+    },
+    {
+      "id": "factor_calc",
+      "behavior_kind": "rolling_indicator",
+      "legacy_fn": "sdk.factor.ma20",
+      "normalized_state_notes": [
+        "generated-only null field: last"
+      ],
+      "events_compared": 30,
+      "matched": true,
+      "exact_state_at_end": true,
+      "mismatch": null,
+      "trace_sha256": "33b916bfa3f38cb7b5b3875f559a77c016815b2f1b168c285a9edab487fd6131"
+    },
+    {
+      "id": "materializer",
+      "behavior_kind": "materializer",
+      "legacy_fn": "sdk.materializer.store",
+      "normalized_state_notes": [],
+      "events_compared": 30,
+      "matched": true,
+      "exact_state_at_end": true,
+      "mismatch": null,
+      "trace_sha256": "2da9b3d90401aa5b1ab08305b30ceb16cb773ff7c71ba055a393845f290c4c3f"
+    },
+    {
+      "id": "materializer.record",
+      "behavior_kind": "recorder",
+      "legacy_fn": "sdk.recorder.snapshots",
+      "normalized_state_notes": [],
+      "events_compared": 30,
+      "matched": true,
+      "exact_state_at_end": true,
+      "mismatch": null,
+      "trace_sha256": "6377868c16269937c676d3a2e0793ba064701dcb0f52f01c627d7028b019ceb3"
+    },
+    {
+      "id": "signal_pool",
+      "behavior_kind": "signal_pool",
+      "legacy_fn": "sdk.pool.signal",
+      "normalized_state_notes": [],
+      "events_compared": 42,
+      "matched": true,
+      "exact_state_at_end": true,
+      "mismatch": null,
+      "trace_sha256": "f17509922fe44a5a2ec273d303f977d9d443ee19390070c04d1c91591c919cf5"
+    },
+    {
+      "id": "sink.factor",
+      "behavior_kind": "factor_sink",
+      "legacy_fn": "sdk.sink.factor_file",
+      "normalized_state_notes": [],
+      "events_compared": 30,
+      "matched": true,
+      "exact_state_at_end": true,
+      "mismatch": null,
+      "trace_sha256": "3f1e8009f97208608a75996f3c9ce49be1c901c70dfa23f9542a0a3df87b2cf5"
+    },
+    {
+      "id": "src.signal",
+      "behavior_kind": "signal_source",
+      "legacy_fn": "sdk.factor.signal",
+      "normalized_state_notes": [],
+      "events_compared": 42,
+      "matched": true,
+      "exact_state_at_end": true,
+      "mismatch": null,
+      "trace_sha256": "fe22ba7a1e79251e22aa9abad371d5f719b63cea220b047e932ff013531c8ec3"
+    },
+    {
+      "id": "tick_source",
+      "behavior_kind": "tick_source",
+      "legacy_fn": "sdk.source.tick_bars",
+      "normalized_state_notes": [],
+      "events_compared": 12,
+      "matched": true,
+      "exact_state_at_end": true,
+      "mismatch": null,
+      "trace_sha256": "1b1be97ca9eeda8a8ade1fddae33f9b7ae56e2ca150c0d6f77ad5f38a0e7ea68"
+    }
+  ],
+  "summary_sha256": "ae6a3fdca69c6df757bbe57ad4b1141e086e5547155264556e05a52a6a086854"
+}

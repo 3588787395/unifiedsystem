@@ -1,0 +1,283 @@
+{
+  "manifest_id": "MANIFEST-r15",
+  "reviewed_at": "2026-12-20",
+  "reviewer": "fixed-reviewer-agent (AI, 非人类审批人)",
+  "round": "R15 增量复审（VERDICT-54 P2-c 托管 CI 实跑）",
+  "head": "f5ded7620a66f9c8dadc3f43eda941ff7e8c9a57",
+  "measured": {
+    "github_hosted_triggered": true,
+    "head_sha": "f5ded7620a66f9c8dadc3f43eda941ff7e8c9a57",
+    "runs": [
+      {
+        "id": 50435184243,
+        "name": "CI",
+        "job": "verify",
+        "conclusion": "success",
+        "html_url": "https://github.com/3588787395/unifiedsystem/actions/runs/50435184243"
+      },
+      {
+        "id": 50435184261,
+        "name": "v2-seal",
+        "job": "seal",
+        "conclusion": "failure",
+        "failed_step": "第 6 步 结界锁校验（含待审批检查 + 锁差量须被批准）",
+        "exit": 1,
+        "skipped_steps": [
+          "loc",
+          "pytest",
+          "分层+先测门禁",
+          "CI R1–R7",
+          "stage3",
+          "stage4"
+        ],
+        "html_url": "https://github.com/3588787395/unifiedsystem/actions/runs/50435184261"
+      }
+    ],
+    "lock_status": "exit 1, LOCK_MISMATCH 12",
+    "lock_deltas": [
+      "meta/meta/assemble.py",
+      "meta/meta/canvas.py",
+      "meta/meta/codegen.py (新增)",
+      "meta/meta/meta_body.py",
+      "formation/seal/formation.py",
+      "terminal/terminal/server.py",
+      "terminal/terminal/static/design-view.css (新增)",
+      "terminal/terminal/static/design-view.js (新增)",
+      "terminal/terminal/static/index.html",
+      "terminal/terminal/static/terminal.js",
+      "terminal/terminal/static/workbench.css (新增)",
+      "terminal/terminal/static/workbench.js (新增)"
+    ],
+    "hosted_vs_local_delta_match": true,
+    "gate_bypass": "无 || true / continue-on-error / exit 0 放宽；lock 步骤直接 python v2/tools/lock.py；失败后后续步骤 skipped",
+    "credential_scan": "无明文凭据；token/authorization/secret 引用均为 GitHub *** 红acted；无 ghp_/github_pat_/Bearer 明文；未写入凭据",
+    "scope_limit": "仅核对本地原始 JSON/日志与当前仓库状态一致性；未联网复核 GitHub 服务端 run 记录；CI success 依据本地 JSON 记录"
+  },
+  "p2_c_verdict": "部分关闭：托管触发 + ci.yml CI 跑绿已取得真实托管证据；v2-seal 仍受 P0-1 阻断（第 6 步 lock 校验失败，后续托管步骤 skipped），不能称全部托管门禁绿。",
+  "retained_after_r15": [
+    "P0-1 人类治理事实（blocking）",
+    "P2-c 部分关闭",
+    "P2-e T2-8 独立性保留"
+  ],
+  "final_verdict": "技术/规范复核有条件通过（证据级 CONDITIONAL PASS）；阶段2 恢复达标；阶段3 可启动；阶段4 证据级达成；最终验收未达成。",
+  "deliverables": [
+    {
+      "path": "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/evidence/audit/VERDICT-54-r12-full-audit.md",
+      "sha256": "01420358bd261ddd77bacb9fb9fa82db4647e3d4ca1aacdac3a8a17807f050fd",
+      "bytes": 43909,
+      "role": "裁决原件（R15 Addendum 追加）",
+      "kind": "deliverable"
+    },
+    {
+      "path": "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/evidence/audit/reviewer-20261220-r12/verdict.json",
+      "sha256": "17f98f36728adf5b41de928262b86da9537d9cf775338135d3a1c0ae553968cc",
+      "bytes": 21628,
+      "role": "结构化裁决台账（r15 记录块）",
+      "kind": "deliverable"
+    },
+    {
+      "path": "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/evidence/audit/reviewer-20261220-r12/progress.json",
+      "sha256": "eb83e42b2ebd4a77ae6ae9804277fb59e3cab6bb6edd98fc99815774000ec042",
+      "bytes": 5015,
+      "role": "进度台账（r15 记录块）",
+      "kind": "deliverable"
+    },
+    {
+      "path": "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/evidence/audit/reviewer-20261220-r12/stage-ledger.json",
+      "sha256": "5cb8ee03cbfb6fad3e6c98744e48c012da72f0373130087f5002664d15d5f91a",
+      "bytes": 4750,
+      "role": "阶段台账（R15 边界备注）",
+      "kind": "deliverable"
+    },
+    {
+      "path": "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/evidence/audit/reviewer-20261220-r12/audit-pack.html",
+      "sha256": "e6cfaae4acfe9e383144cc15a1fdcf67cffd269fbe39a8c2247eef26360dbdf2",
+      "bytes": 1341000,
+      "role": "自包含 HTML 审核包（R15 增量，3 张内嵌截图，终审区未签）",
+      "kind": "deliverable"
+    },
+    {
+      "path": "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/evidence/audit/reviewer-20261220-r12/build_html_pack.py",
+      "sha256": "0766aebfca6b92766bf22d8c4d19a05b04d22593014df78b60881eeb03965815",
+      "bytes": 12681,
+      "role": "HTML 审核包生成脚本（R15 增量更新）",
+      "kind": "deliverable"
+    }
+  ],
+  "raw_files": [
+    {
+      "path": "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/evidence/audit/reviewer-20261220-r15/raw/build_manifest_r15.py",
+      "sha256": "881c6d3eada931f0a7056c8577ffe68df77278639fd708365fdc076f4f597001",
+      "bytes": 6886,
+      "role": "R15 原始证据/脚本/基线备份",
+      "kind": "raw"
+    },
+    {
+      "path": "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/evidence/audit/reviewer-20261220-r15/raw/credential-scan.log",
+      "sha256": "339ea61b5771bfc1a47181837117c529b06c359add2275242dfef406f4ea1a24",
+      "bytes": 751,
+      "role": "R15 原始证据/脚本/基线备份",
+      "kind": "raw"
+    },
+    {
+      "path": "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/evidence/audit/reviewer-20261220-r15/raw/hosted-checks.log",
+      "sha256": "2a5daffb8ebe4155676bcfa46297e0105bb32067f01cb940e86b4d31a7207da4",
+      "bytes": 1628,
+      "role": "R15 原始证据/脚本/基线备份",
+      "kind": "raw"
+    },
+    {
+      "path": "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/evidence/audit/reviewer-20261220-r15/raw/hosted-runs.json",
+      "sha256": "03b4ab752554342074c930751ca226b8dc2d229138683c78dc335b0a23318032",
+      "bytes": 5460,
+      "role": "R15 原始证据/脚本/基线备份",
+      "kind": "raw"
+    },
+    {
+      "path": "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/evidence/audit/reviewer-20261220-r15/raw/lock-status.log",
+      "sha256": "04cbaf98ec45bc4ec1d968e5f1a91b4543b7990023b1cf6caac9a699224b3211",
+      "bytes": 480,
+      "role": "R15 原始证据/脚本/基线备份",
+      "kind": "raw"
+    },
+    {
+      "path": "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/evidence/audit/reviewer-20261220-r15/raw/progress.r15.baseline.json",
+      "sha256": "dc39bdad227e693f635c048d1dec2619f0d36c40d6a749192915df6d89261f38",
+      "bytes": 3749,
+      "role": "R15 原始证据/脚本/基线备份",
+      "kind": "raw"
+    },
+    {
+      "path": "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/evidence/audit/reviewer-20261220-r15/raw/stage-ledger.r15.baseline.json",
+      "sha256": "8ec672aeffbc21773e00cde39fef6c61d1d4fd1eaccff4c5ed47af2faa3048d4",
+      "bytes": 4438,
+      "role": "R15 原始证据/脚本/基线备份",
+      "kind": "raw"
+    },
+    {
+      "path": "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/evidence/audit/reviewer-20261220-r15/raw/update_ledgers_r15.py",
+      "sha256": "86a7b6cf5d55c7eec9bcd5d00bf32dc8857963971c590b4e71322ebe23fe5ee1",
+      "bytes": 14387,
+      "role": "R15 原始证据/脚本/基线备份",
+      "kind": "raw"
+    },
+    {
+      "path": "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/evidence/audit/reviewer-20261220-r15/raw/verdict.r15.baseline.json",
+      "sha256": "3fec874b2538b08c3ed4b8c2932641f8ab1434dbf1032feff66a26549636b5f0",
+      "bytes": 13505,
+      "role": "R15 原始证据/脚本/基线备份",
+      "kind": "raw"
+    }
+  ],
+  "reference_evidence": [
+    {
+      "path": "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/evidence/ci/hosted-r14/github-hosted-runs.json",
+      "sha256": "03b4ab752554342074c930751ca226b8dc2d229138683c78dc335b0a23318032",
+      "bytes": 5460,
+      "role": "托管 run 原始 JSON（R15 复核对象）",
+      "kind": "reference"
+    },
+    {
+      "path": "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/evidence/ci/hosted-r14/v2-seal-50435184261-logs.zip",
+      "sha256": "84961a02f181c9e7224e2970bc72eac7a8f92bf566b9a03d845c8287a4c1326b",
+      "bytes": 15482,
+      "role": "v2-seal 失败步骤日志 zip",
+      "kind": "reference"
+    },
+    {
+      "path": "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/evidence/r12/R12-REWORK-REPORT.md",
+      "sha256": "855d1a787bdda241d9db4f0a93a9fa03252518943c53801beb2acf633beefddd",
+      "bytes": 6457,
+      "role": "R12 重做报告（R15 增补）",
+      "kind": "reference"
+    },
+    {
+      "path": "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/spec.md",
+      "sha256": "0a4248edbb537519cafb87dcaef85177d413b8ad3add770dbd216227e1442a06",
+      "bytes": 57088,
+      "role": "规范 spec（§13.12）",
+      "kind": "reference"
+    },
+    {
+      "path": "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/docs/4-审核规范.md",
+      "sha256": "0c06066edf5057a1e70b654ca38f0a9bad6bf9d8b125aa2f65fecfd6a24e90d9",
+      "bytes": 33256,
+      "role": "审核规范（§13.12）",
+      "kind": "reference"
+    },
+    {
+      "path": "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/evidence/audit/HUMAN-APPROVAL-REQUEST-R14.md",
+      "sha256": "b053316b53dd1d548f62ebc5218234e11e314e74eb63ff8274270abb7091bd47",
+      "bytes": 720,
+      "role": "人类审批待办清单（未签）",
+      "kind": "reference"
+    },
+    {
+      "path": "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/locks/seal.lock.json",
+      "sha256": "6c42de22903decd865757e51bd5399b1967b1f6865d4c57d7d0962cd5ac22890",
+      "bytes": 2318,
+      "role": "锁文件（只读核对）",
+      "kind": "reference"
+    },
+    {
+      "path": "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/locks/PENDING-APPROVALS.json",
+      "sha256": "3acc7e6bca297b3ad6f6848d345a70ab9323d6c52f1184398c6995c3550deaf5",
+      "bytes": 1664,
+      "role": "待审批单（只读核对）",
+      "kind": "reference"
+    },
+    {
+      "path": "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/evidence/audit/VERDICT-52-full-requirements-audit.md",
+      "sha256": "7dde7ba806a38e583ab1f9d34e6effbbf4949b41311d1c9e79fabd02197c43fe",
+      "bytes": 21381,
+      "role": "历史裁决 VERDICT-52（只读）",
+      "kind": "reference"
+    },
+    {
+      "path": "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/evidence/audit/VERDICT-53-r11-full-audit.md",
+      "sha256": "788fa82bc10f0f1188ce877b184a60947d022c6eff4deb842a534271efc1aa6a",
+      "bytes": 23693,
+      "role": "历史裁决 VERDICT-53（只读）",
+      "kind": "reference"
+    },
+    {
+      "path": "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/evidence/audit-review-r12-20261220/SEALED-PROGRESS/ARCHIVE.sha256",
+      "sha256": "9e343b2239f6ae617db5ee728a8a5f6c40f1c832858a7956748c23a28126d55b",
+      "bytes": 109,
+      "role": "既有封存归档（只读，未改）",
+      "kind": "reference"
+    },
+    {
+      "path": "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/evidence/audit-review-r12-20261220/SEALED-PROGRESS/RESTORE.md",
+      "sha256": "1da6cf09b48d94b72ea4a6a8ec24c122447fd9d4c85a0f380e870a57486287a7",
+      "bytes": 1041,
+      "role": "既有封存归档（只读，未改）",
+      "kind": "reference"
+    },
+    {
+      "path": "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/evidence/audit-review-r12-20261220/SEALED-PROGRESS/SEAL-MANIFEST.json",
+      "sha256": "414e661ed05c36a12755e6939e9d8cece03aaa154f55ec589b8cf746d8c6a0a8",
+      "bytes": 9513,
+      "role": "既有封存归档（只读，未改）",
+      "kind": "reference"
+    },
+    {
+      "path": "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/evidence/audit-review-r12-20261220/SEALED-PROGRESS/unifiedsystem-r12-progress-20261220.tar.gz",
+      "sha256": "6dbafc126690b51ae9b00bea87363fa8b98fdba271fcc190651721c232875f4f",
+      "bytes": 8463502,
+      "role": "既有封存归档（只读，未改）",
+      "kind": "reference"
+    }
+  ],
+  "boundary_hashes": {
+    "seal.lock.json": "6c42de22903decd865757e51bd5399b1967b1f6865d4c57d7d0962cd5ac22890",
+    "PENDING-APPROVALS.json": "3acc7e6bca297b3ad6f6848d345a70ab9323d6c52f1184398c6995c3550deaf5",
+    "VERDICT-52": "7dde7ba806a38e583ab1f9d34e6effbbf4949b41311d1c9e79fabd02197c43fe",
+    "VERDICT-53": "788fa82bc10f0f1188ce877b184a60947d022c6eff4deb842a534271efc1aa6a",
+    "R12_REWORK_REPORT": "855d1a787bdda241d9db4f0a93a9fa03252518943c53801beb2acf633beefddd",
+    "SEALED_PROGRESS_tar_gz": "6dbafc126690b51ae9b00bea87363fa8b98fdba271fcc190651721c232875f4f",
+    "SEAL-MANIFEST.json": "414e661ed05c36a12755e6939e9d8cece03aaa154f55ec589b8cf746d8c6a0a8",
+    "ARCHIVE.sha256": "9e343b2239f6ae617db5ee728a8a5f6c40f1c832858a7956748c23a28126d55b",
+    "RESTORE.md": "1da6cf09b48d94b72ea4a6a8ec24c122447fd9d4c85a0f380e870a57486287a7"
+  }
+}

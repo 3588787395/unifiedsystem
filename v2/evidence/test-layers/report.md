@@ -12,9 +12,9 @@
 - `test_gate_operator_layer.py` — 4 用例，sha256 `3ef4e6cd5bbd3cdd…`，mtime_ns `1797599962688190000`
 - `test_gate_switch_viz.py` — 5 用例，sha256 `ef95f24f49d306d5…`，mtime_ns `1797599962691646000`
 
-## L2 镜像（3 文件 / 16 用例）
+## L2 镜像（3 文件 / 17 用例）
 
-- `test_t28_bytes.py` — 4 用例，sha256 `c7a0e27672bc0d16…`，mtime_ns `1797605112748870000`
+- `test_t28_bytes.py` — 5 用例，sha256 `145b617bb7063b8a…`，mtime_ns `1797652331496480000`
 - `test_meta_generation.py` — 3 用例，sha256 `304c58b4c2514475…`，mtime_ns `1797605112659478000`
 - `test_compile_elimination.py` — 9 用例，sha256 `3ffa46b037902cc1…`，mtime_ns `1797601526592366000`
 

@@ -1,0 +1,279 @@
+﻿2026-12-19T03:02:37.7887409Z Current runner version: '2.338.2'
+2026-12-19T03:02:37.7907516Z ##[group]Runner Image Provisioner
+2026-12-19T03:02:37.7908160Z Hosted Compute Agent
+2026-12-19T03:02:37.7908526Z Version: 20261207.648
+2026-12-19T03:02:37.7908986Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-19T03:02:37.7909459Z Build Date: 2026-12-07T12:11:09Z
+2026-12-19T03:02:37.7909863Z Worker ID: {5b93c71f-d10c-4600-a84b-342c66c0ab0d}
+2026-12-19T03:02:37.7910342Z Region: centralus
+2026-12-19T03:02:37.7910685Z Cloud: Azure
+2026-12-19T03:02:37.7911043Z ##[endgroup]
+2026-12-19T03:02:37.7911915Z ##[group]Operating System
+2026-12-19T03:02:37.7912283Z Ubuntu
+2026-12-19T03:02:37.7912790Z 26.04.1
+2026-12-19T03:02:37.7913115Z LTS
+2026-12-19T03:02:37.7913489Z ##[endgroup]
+2026-12-19T03:02:37.7913870Z ##[group]Runner Image
+2026-12-19T03:02:37.7914254Z Image: ubuntu-26.04
+2026-12-19T03:02:37.7914661Z Version: 20261214.36.1
+2026-12-19T03:02:37.7915551Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-19T03:02:37.7916473Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-19T03:02:37.7917037Z ##[endgroup]
+2026-12-19T03:02:37.7917783Z ##[group]GITHUB_TOKEN Permissions
+2026-12-19T03:02:37.7919220Z Contents: read
+2026-12-19T03:02:37.7919664Z Metadata: read
+2026-12-19T03:02:37.7920011Z Packages: read
+2026-12-19T03:02:37.7920346Z ##[endgroup]
+2026-12-19T03:02:37.7921846Z Secret source: Actions
+2026-12-19T03:02:37.7922635Z Cache mode: write
+2026-12-19T03:02:37.7923436Z Prepare workflow directory
+2026-12-19T03:02:37.8218598Z Prepare all required actions
+2026-12-19T03:02:37.8269568Z Getting action download info
+2026-12-19T03:02:38.1309139Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-19T03:02:38.2096216Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-19T03:02:38.3591690Z Complete job name: seal
+2026-12-19T03:02:38.4224927Z ##[group]Run actions/checkout@v4
+2026-12-19T03:02:38.4225374Z with:
+2026-12-19T03:02:38.4225619Z   fetch-depth: 0
+2026-12-19T03:02:38.4225888Z   repository: 3588787395/unifiedsystem
+2026-12-19T03:02:38.4228156Z   token: ***
+2026-12-19T03:02:38.4228396Z   ssh-strict: true
+2026-12-19T03:02:38.4228646Z   ssh-user: git
+2026-12-19T03:02:38.4228898Z   persist-credentials: true
+2026-12-19T03:02:38.4229170Z   clean: true
+2026-12-19T03:02:38.4229420Z   sparse-checkout-cone-mode: true
+2026-12-19T03:02:38.4229718Z   fetch-tags: false
+2026-12-19T03:02:38.4229970Z   show-progress: true
+2026-12-19T03:02:38.4230232Z   lfs: false
+2026-12-19T03:02:38.4230480Z   submodules: false
+2026-12-19T03:02:38.4230740Z   set-safe-directory: true
+2026-12-19T03:02:38.4231032Z   allow-unsafe-pr-checkout: false
+2026-12-19T03:02:38.4231393Z ##[endgroup]
+2026-12-19T03:02:38.5032934Z Syncing repository: 3588787395/unifiedsystem
+2026-12-19T03:02:38.5035003Z ##[group]Getting Git version info
+2026-12-19T03:02:38.5035893Z Working directory is '/home/runner/work/unifiedsystem/unifiedsystem'
+2026-12-19T03:02:38.5036979Z [command]/usr/bin/git version
+2026-12-19T03:02:38.5037482Z git version 2.56.1
+2026-12-19T03:02:38.5039045Z ##[endgroup]
+2026-12-19T03:02:38.5044004Z Temporarily overriding HOME='/home/runner/work/_temp/21dfe261-1838-46be-aee2-fecc526e9741' before making global git config changes
+2026-12-19T03:02:38.5045357Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-19T03:02:38.5046536Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/unifiedsystem/unifiedsystem
+2026-12-19T03:02:38.5110096Z Deleting the contents of '/home/runner/work/unifiedsystem/unifiedsystem'
+2026-12-19T03:02:38.5114691Z ##[group]Initializing the repository
+2026-12-19T03:02:38.5120291Z [command]/usr/bin/git init /home/runner/work/unifiedsystem/unifiedsystem
+2026-12-19T03:02:38.5243392Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-19T03:02:38.5244645Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-19T03:02:38.5245867Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-19T03:02:38.5246564Z hint: call:
+2026-12-19T03:02:38.5246948Z hint:
+2026-12-19T03:02:38.5247436Z hint: 	git config --global init.defaultBranch <name>
+2026-12-19T03:02:38.5248011Z hint:
+2026-12-19T03:02:38.5248583Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-19T03:02:38.5249437Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-19T03:02:38.5250154Z hint:
+2026-12-19T03:02:38.5250538Z hint: 	git branch -m <name>
+2026-12-19T03:02:38.5251085Z hint:
+2026-12-19T03:02:38.5251665Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-19T03:02:38.5252795Z Initialized empty Git repository in /home/runner/work/unifiedsystem/unifiedsystem/.git/
+2026-12-19T03:02:38.5265525Z [command]/usr/bin/git remote add origin https://github.com/3588787395/unifiedsystem
+2026-12-19T03:02:38.5329395Z ##[endgroup]
+2026-12-19T03:02:38.5330214Z ##[group]Disabling automatic garbage collection
+2026-12-19T03:02:38.5333037Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-19T03:02:38.5373312Z ##[endgroup]
+2026-12-19T03:02:38.5374032Z ##[group]Setting up auth
+2026-12-19T03:02:38.5383435Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T03:02:38.5425810Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T03:02:38.5812701Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T03:02:38.5844441Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T03:02:38.6080616Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T03:02:38.6112534Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T03:02:38.6359698Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-19T03:02:38.6404064Z ##[endgroup]
+2026-12-19T03:02:38.6404943Z ##[group]Fetching the repository
+2026-12-19T03:02:38.6412329Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-19T03:02:41.1235854Z From https://github.com/3588787395/unifiedsystem
+2026-12-19T03:02:41.1236292Z  * [new branch]      main       -> origin/main
+2026-12-19T03:02:41.1244545Z [command]/usr/bin/git branch --list --remote origin/main
+2026-12-19T03:02:41.1297763Z   origin/main
+2026-12-19T03:02:41.1305741Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-12-19T03:02:41.1330246Z f5ded7620a66f9c8dadc3f43eda941ff7e8c9a57
+2026-12-19T03:02:41.1334178Z ##[endgroup]
+2026-12-19T03:02:41.1334626Z ##[group]Determining the checkout info
+2026-12-19T03:02:41.1335546Z ##[endgroup]
+2026-12-19T03:02:41.1339084Z [command]/usr/bin/git sparse-checkout disable
+2026-12-19T03:02:41.1386518Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-19T03:02:41.1415836Z ##[group]Checking out the ref
+2026-12-19T03:02:41.1419708Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-19T03:02:41.4341865Z Switched to a new branch 'main'
+2026-12-19T03:02:41.4343407Z branch 'main' set up to track 'origin/main'.
+2026-12-19T03:02:41.4373755Z ##[endgroup]
+2026-12-19T03:02:41.4431941Z [command]/usr/bin/git log -1 --format=%H
+2026-12-19T03:02:41.4448901Z f5ded7620a66f9c8dadc3f43eda941ff7e8c9a57
+2026-12-19T03:02:41.4718334Z ##[group]Run actions/setup-python@v5
+2026-12-19T03:02:41.4718542Z with:
+2026-12-19T03:02:41.4718814Z   python-version: 3.11
+2026-12-19T03:02:41.4718949Z   check-latest: false
+2026-12-19T03:02:41.4720343Z   token: ***
+2026-12-19T03:02:41.4720474Z   update-environment: true
+2026-12-19T03:02:41.4720625Z   allow-prereleases: false
+2026-12-19T03:02:41.4720794Z   freethreaded: false
+2026-12-19T03:02:41.4720957Z ##[endgroup]
+2026-12-19T03:02:41.5712909Z ##[group]Installed versions
+2026-12-19T03:02:41.5829015Z (node:2131) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-19T03:02:41.5829711Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-19T03:02:41.5830124Z Successfully set up CPython (3.11.18)
+2026-12-19T03:02:41.5830581Z ##[endgroup]
+2026-12-19T03:02:41.6001795Z ##[group]Run python -m pip install -r v2/requirements.txt
+2026-12-19T03:02:41.6002540Z [36;1mpython -m pip install -r v2/requirements.txt[0m
+2026-12-19T03:02:41.6067355Z shell: /usr/bin/bash -e {0}
+2026-12-19T03:02:41.6067724Z env:
+2026-12-19T03:02:41.6068068Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T03:02:41.6068515Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-19T03:02:41.6068944Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T03:02:41.6069311Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T03:02:41.6069711Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T03:02:41.6070122Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-19T03:02:41.6070440Z ##[endgroup]
+2026-12-19T03:02:42.3128585Z Collecting PyYAML==6.0.3 (from -r v2/requirements.txt (line 3))
+2026-12-19T03:02:42.3715054Z   Downloading pyyaml-6.0.3-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.4 kB)
+2026-12-19T03:02:42.4166575Z Collecting pytest==9.0.3 (from -r v2/requirements.txt (line 4))
+2026-12-19T03:02:42.4335433Z   Downloading pytest-9.0.3-py3-none-any.whl.metadata (7.6 kB)
+2026-12-19T03:02:42.5358170Z Collecting websockets==16.0 (from -r v2/requirements.txt (line 5))
+2026-12-19T03:02:42.5520875Z   Downloading websockets-16.0-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (6.8 kB)
+2026-12-19T03:02:42.5887290Z Collecting playwright==1.60.0 (from -r v2/requirements.txt (line 6))
+2026-12-19T03:02:42.6050428Z   Downloading playwright-1.60.0-py3-none-manylinux1_x86_64.whl.metadata (3.5 kB)
+2026-12-19T03:02:42.6307375Z Collecting pytest-playwright==0.8.0 (from -r v2/requirements.txt (line 7))
+2026-12-19T03:02:42.6486899Z   Downloading pytest_playwright-0.8.0-py3-none-any.whl.metadata (14 kB)
+2026-12-19T03:02:42.6747224Z Collecting iniconfig>=1.0.1 (from pytest==9.0.3->-r v2/requirements.txt (line 4))
+2026-12-19T03:02:42.6911226Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-19T03:02:42.7153847Z Collecting packaging>=22 (from pytest==9.0.3->-r v2/requirements.txt (line 4))
+2026-12-19T03:02:42.7400542Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-19T03:02:42.7646454Z Collecting pluggy<2,>=1.5 (from pytest==9.0.3->-r v2/requirements.txt (line 4))
+2026-12-19T03:02:42.7832853Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-19T03:02:42.8265552Z Collecting pygments>=2.7.2 (from pytest==9.0.3->-r v2/requirements.txt (line 4))
+2026-12-19T03:02:42.8428011Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-19T03:02:42.8856053Z Collecting pyee<14,>=13 (from playwright==1.60.0->-r v2/requirements.txt (line 6))
+2026-12-19T03:02:42.9020172Z   Downloading pyee-13.0.1-py3-none-any.whl.metadata (3.0 kB)
+2026-12-19T03:02:43.0249712Z Collecting greenlet<4.0.0,>=3.1.1 (from playwright==1.60.0->-r v2/requirements.txt (line 6))
+2026-12-19T03:02:43.0414715Z   Downloading greenlet-3.5.6-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+2026-12-19T03:02:43.1002842Z Collecting pytest-base-url<3.0.0,>=1.0.0 (from pytest-playwright==0.8.0->-r v2/requirements.txt (line 7))
+2026-12-19T03:02:43.1184026Z   Downloading pytest_base_url-2.1.0-py3-none-any.whl.metadata (6.6 kB)
+2026-12-19T03:02:43.3508518Z Collecting python-slugify<9.0.0,>=6.0.0 (from pytest-playwright==0.8.0->-r v2/requirements.txt (line 7))
+2026-12-19T03:02:43.3668253Z   Downloading python_slugify-8.0.4-py2.py3-none-any.whl.metadata (8.5 kB)
+2026-12-19T03:02:43.6126919Z Collecting typing-extensions (from pyee<14,>=13->playwright==1.60.0->-r v2/requirements.txt (line 6))
+2026-12-19T03:02:43.6292968Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-19T03:02:43.6737383Z Collecting requests>=2.9 (from pytest-base-url<3.0.0,>=1.0.0->pytest-playwright==0.8.0->-r v2/requirements.txt (line 7))
+2026-12-19T03:02:43.6905081Z   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+2026-12-19T03:02:43.7430932Z Collecting text-unidecode>=1.3 (from python-slugify<9.0.0,>=6.0.0->pytest-playwright==0.8.0->-r v2/requirements.txt (line 7))
+2026-12-19T03:02:43.7590545Z   Downloading text_unidecode-1.3-py2.py3-none-any.whl.metadata (2.4 kB)
+2026-12-19T03:02:43.9076406Z Collecting charset_normalizer<4,>=2 (from requests>=2.9->pytest-base-url<3.0.0,>=1.0.0->pytest-playwright==0.8.0->-r v2/requirements.txt (line 7))
+2026-12-19T03:02:43.9246679Z   Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+2026-12-19T03:02:44.0004747Z Collecting idna<4,>=2.5 (from requests>=2.9->pytest-base-url<3.0.0,>=1.0.0->pytest-playwright==0.8.0->-r v2/requirements.txt (line 7))
+2026-12-19T03:02:44.0167054Z   Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+2026-12-19T03:02:44.2346371Z Collecting urllib3<3,>=1.26 (from requests>=2.9->pytest-base-url<3.0.0,>=1.0.0->pytest-playwright==0.8.0->-r v2/requirements.txt (line 7))
+2026-12-19T03:02:44.2508530Z   Downloading urllib3-2.8.1-py3-none-any.whl.metadata (6.9 kB)
+2026-12-19T03:02:44.6320813Z Collecting certifi>=2023.5.7 (from requests>=2.9->pytest-base-url<3.0.0,>=1.0.0->pytest-playwright==0.8.0->-r v2/requirements.txt (line 7))
+2026-12-19T03:02:44.6499729Z   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+2026-12-19T03:02:44.7469454Z Downloading pyyaml-6.0.3-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (806 kB)
+2026-12-19T03:02:44.9478480Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 806.6/806.6 kB 3.1 MB/s  0:00:00
+2026-12-19T03:02:44.9643268Z Downloading pytest-9.0.3-py3-none-any.whl (375 kB)
+2026-12-19T03:02:44.9846078Z Downloading websockets-16.0-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (184 kB)
+2026-12-19T03:02:45.0054305Z Downloading playwright-1.60.0-py3-none-manylinux1_x86_64.whl (47.5 MB)
+2026-12-19T03:02:45.5297834Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 47.5/47.5 MB 90.6 MB/s  0:00:00
+2026-12-19T03:02:45.5492481Z Downloading pytest_playwright-0.8.0-py3-none-any.whl (17 kB)
+2026-12-19T03:02:45.5702160Z Downloading greenlet-3.5.6-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (624 kB)
+2026-12-19T03:02:45.5754273Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 624.4/624.4 kB 108.6 MB/s  0:00:00
+2026-12-19T03:02:45.5937791Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-19T03:02:45.6122791Z Downloading pyee-13.0.1-py3-none-any.whl (15 kB)
+2026-12-19T03:02:45.6307382Z Downloading pytest_base_url-2.1.0-py3-none-any.whl (5.3 kB)
+2026-12-19T03:02:45.6500702Z Downloading python_slugify-8.0.4-py2.py3-none-any.whl (10 kB)
+2026-12-19T03:02:45.6705763Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-19T03:02:45.6876566Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-19T03:02:45.7056361Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-19T03:02:45.7107995Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 283.1 MB/s  0:00:00
+2026-12-19T03:02:45.7265783Z Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+2026-12-19T03:02:45.7438487Z Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (263 kB)
+2026-12-19T03:02:45.7621204Z Downloading idna-3.22-py3-none-any.whl (70 kB)
+2026-12-19T03:02:45.7794658Z Downloading urllib3-2.8.1-py3-none-any.whl (137 kB)
+2026-12-19T03:02:45.8000374Z Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-12-19T03:02:45.8169272Z Downloading text_unidecode-1.3-py2.py3-none-any.whl (78 kB)
+2026-12-19T03:02:45.8351265Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-19T03:02:45.9291914Z Installing collected packages: text-unidecode, websockets, urllib3, typing-extensions, PyYAML, python-slugify, pygments, pluggy, packaging, iniconfig, idna, greenlet, charset_normalizer, certifi, requests, pytest, pyee, pytest-base-url, playwright, pytest-playwright
+2026-12-19T03:02:47.2747636Z 
+2026-12-19T03:02:47.2757809Z Successfully installed PyYAML-6.0.3 certifi-2026.11.20 charset_normalizer-3.5.3 greenlet-3.5.6 idna-3.22 iniconfig-2.3.1 packaging-26.4 playwright-1.60.0 pluggy-1.7.0 pyee-13.0.1 pygments-2.21.0 pytest-9.0.3 pytest-base-url-2.1.0 pytest-playwright-0.8.0 python-slugify-8.0.4 requests-2.34.2 text-unidecode-1.3 typing-extensions-4.16.0 urllib3-2.8.1 websockets-16.0
+2026-12-19T03:02:47.3592798Z ##[group]Run set -euo pipefail
+2026-12-19T03:02:47.3593025Z [36;1mset -euo pipefail[0m
+2026-12-19T03:02:47.3593190Z [36;1mif [ "push" = "pull_request" ]; then[0m
+2026-12-19T03:02:47.3593359Z [36;1m  BASE=""[0m
+2026-12-19T03:02:47.3593483Z [36;1melse[0m
+2026-12-19T03:02:47.3593641Z [36;1m  BASE="ea778c629da99073d39057ec65e381a04bc154b1"[0m
+2026-12-19T03:02:47.3593822Z [36;1mfi[0m
+2026-12-19T03:02:47.3593980Z [36;1m# 新分支首推时 before 为全零：无先前状态，按空基线处理（全部视为新增）[0m
+2026-12-19T03:02:47.3594239Z [36;1mif [ "$BASE" = "0000000000000000000000000000000000000000" ] || [ -z "$BASE" ]; then[0m
+2026-12-19T03:02:47.3594489Z [36;1m  echo '{ }' > /tmp/base-lock.json[0m
+2026-12-19T03:02:47.3594687Z [36;1m  echo "BASE=$BASE（无先前状态）→ 空基线"[0m
+2026-12-19T03:02:47.3594925Z [36;1melif git cat-file -e "$BASE:v2/locks/seal.lock.json" 2>/dev/null; then[0m
+2026-12-19T03:02:47.3595220Z [36;1m  git show "$BASE:v2/locks/seal.lock.json" > /tmp/base-lock.json[0m
+2026-12-19T03:02:47.3595478Z [36;1m  echo "BASE=$BASE → base 锁已导出"[0m
+2026-12-19T03:02:47.3595663Z [36;1melif git cat-file -e "$BASE" 2>/dev/null; then[0m
+2026-12-19T03:02:47.3595852Z [36;1m  # base 提交存在但当时还没有锁（v2 早期）：按空基线处理[0m
+2026-12-19T03:02:47.3596016Z [36;1m  echo '{ }' > /tmp/base-lock.json[0m
+2026-12-19T03:02:47.3596180Z [36;1m  echo "BASE=$BASE（该提交尚无锁文件）→ 空基线"[0m
+2026-12-19T03:02:47.3596331Z [36;1melse[0m
+2026-12-19T03:02:47.3596487Z [36;1m  # base sha 不可解析（历史重写等）→ fail-closed，不猜[0m
+2026-12-19T03:02:47.3596702Z [36;1m  echo "::error::BASE=$BASE 不可解析，无法取得可信基线（fail-closed）"[0m
+2026-12-19T03:02:47.3596888Z [36;1m  exit 1[0m
+2026-12-19T03:02:47.3597007Z [36;1mfi[0m
+2026-12-19T03:02:47.3597175Z [36;1mecho "V2_BASELINE_LOCK=/tmp/base-lock.json" >> "$GITHUB_ENV"[0m
+2026-12-19T03:02:47.3632973Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-19T03:02:47.3633203Z env:
+2026-12-19T03:02:47.3633370Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T03:02:47.3633639Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-19T03:02:47.3633892Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T03:02:47.3634129Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T03:02:47.3634349Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T03:02:47.3634573Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-19T03:02:47.3634766Z ##[endgroup]
+2026-12-19T03:02:47.3718950Z BASE=ea778c629da99073d39057ec65e381a04bc154b1（该提交尚无锁文件）→ 空基线
+2026-12-19T03:02:47.3745601Z ##[group]Run python v2/tools/lock.py
+2026-12-19T03:02:47.3745785Z [36;1mpython v2/tools/lock.py[0m
+2026-12-19T03:02:47.3775365Z shell: /usr/bin/bash -e {0}
+2026-12-19T03:02:47.3775508Z env:
+2026-12-19T03:02:47.3775666Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T03:02:47.3776042Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-19T03:02:47.3776285Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T03:02:47.3776514Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T03:02:47.3776730Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T03:02:47.3776949Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-19T03:02:47.3777147Z   V2_BASELINE_LOCK: /tmp/base-lock.json
+2026-12-19T03:02:47.3777304Z ##[endgroup]
+2026-12-19T03:02:47.4042340Z 结界校验失败：
+2026-12-19T03:02:47.4042694Z   - meta/meta/assemble.py
+2026-12-19T03:02:47.4042963Z   - meta/meta/canvas.py
+2026-12-19T03:02:47.4043272Z   - meta/meta/codegen.py (新增)
+2026-12-19T03:02:47.4043509Z   - meta/meta/meta_body.py
+2026-12-19T03:02:47.4043738Z   - formation/seal/formation.py
+2026-12-19T03:02:47.4043974Z   - terminal/terminal/server.py
+2026-12-19T03:02:47.4044277Z   - terminal/terminal/static/design-view.css (新增)
+2026-12-19T03:02:47.4044641Z   - terminal/terminal/static/design-view.js (新增)
+2026-12-19T03:02:47.4044928Z   - terminal/terminal/static/index.html
+2026-12-19T03:02:47.4045191Z   - terminal/terminal/static/terminal.js
+2026-12-19T03:02:47.4045436Z   - terminal/terminal/static/workbench.css (新增)
+2026-12-19T03:02:47.4045643Z   - terminal/terminal/static/workbench.js (新增)
+2026-12-19T03:02:47.4085665Z ##[error]Process completed with exit code 1.
+2026-12-19T03:02:47.4190809Z Post job cleanup.
+2026-12-19T03:02:47.4807957Z [command]/usr/bin/git version
+2026-12-19T03:02:47.4826854Z git version 2.56.1
+2026-12-19T03:02:47.4853551Z Temporarily overriding HOME='/home/runner/work/_temp/06e36337-19a9-4cc7-a8f3-41458877e2c0' before making global git config changes
+2026-12-19T03:02:47.4854081Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-19T03:02:47.4857458Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/unifiedsystem/unifiedsystem
+2026-12-19T03:02:47.4895199Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T03:02:47.4927844Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T03:02:47.5206315Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T03:02:47.5234895Z http.https://github.com/.extraheader
+2026-12-19T03:02:47.5244807Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-19T03:02:47.5277662Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T03:02:47.5547885Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T03:02:47.5579504Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T03:02:47.5910188Z Cleaning up orphan processes
+2026-12-19T03:02:47.6153796Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

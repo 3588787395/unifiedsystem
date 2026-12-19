@@ -1,0 +1,77 @@
+﻿2026-12-19T03:02:38.4224895Z ##[group]Run actions/checkout@v4
+2026-12-19T03:02:38.4225370Z with:
+2026-12-19T03:02:38.4225617Z   fetch-depth: 0
+2026-12-19T03:02:38.4225886Z   repository: 3588787395/unifiedsystem
+2026-12-19T03:02:38.4228154Z   token: ***
+2026-12-19T03:02:38.4228393Z   ssh-strict: true
+2026-12-19T03:02:38.4228644Z   ssh-user: git
+2026-12-19T03:02:38.4228896Z   persist-credentials: true
+2026-12-19T03:02:38.4229168Z   clean: true
+2026-12-19T03:02:38.4229418Z   sparse-checkout-cone-mode: true
+2026-12-19T03:02:38.4229715Z   fetch-tags: false
+2026-12-19T03:02:38.4229967Z   show-progress: true
+2026-12-19T03:02:38.4230231Z   lfs: false
+2026-12-19T03:02:38.4230477Z   submodules: false
+2026-12-19T03:02:38.4230738Z   set-safe-directory: true
+2026-12-19T03:02:38.4231030Z   allow-unsafe-pr-checkout: false
+2026-12-19T03:02:38.4231391Z ##[endgroup]
+2026-12-19T03:02:38.5032342Z Syncing repository: 3588787395/unifiedsystem
+2026-12-19T03:02:38.5034988Z ##[group]Getting Git version info
+2026-12-19T03:02:38.5035778Z Working directory is '/home/runner/work/unifiedsystem/unifiedsystem'
+2026-12-19T03:02:38.5036976Z [command]/usr/bin/git version
+2026-12-19T03:02:38.5037469Z git version 2.56.1
+2026-12-19T03:02:38.5039041Z ##[endgroup]
+2026-12-19T03:02:38.5043992Z Temporarily overriding HOME='/home/runner/work/_temp/21dfe261-1838-46be-aee2-fecc526e9741' before making global git config changes
+2026-12-19T03:02:38.5045354Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-19T03:02:38.5046531Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/unifiedsystem/unifiedsystem
+2026-12-19T03:02:38.5110000Z Deleting the contents of '/home/runner/work/unifiedsystem/unifiedsystem'
+2026-12-19T03:02:38.5114662Z ##[group]Initializing the repository
+2026-12-19T03:02:38.5120268Z [command]/usr/bin/git init /home/runner/work/unifiedsystem/unifiedsystem
+2026-12-19T03:02:38.5243290Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-19T03:02:38.5244592Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-19T03:02:38.5245861Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-19T03:02:38.5246561Z hint: call:
+2026-12-19T03:02:38.5246945Z hint:
+2026-12-19T03:02:38.5247432Z hint: 	git config --global init.defaultBranch <name>
+2026-12-19T03:02:38.5248008Z hint:
+2026-12-19T03:02:38.5248580Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-19T03:02:38.5249433Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-19T03:02:38.5250151Z hint:
+2026-12-19T03:02:38.5250535Z hint: 	git branch -m <name>
+2026-12-19T03:02:38.5251082Z hint:
+2026-12-19T03:02:38.5251661Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-19T03:02:38.5252792Z Initialized empty Git repository in /home/runner/work/unifiedsystem/unifiedsystem/.git/
+2026-12-19T03:02:38.5265481Z [command]/usr/bin/git remote add origin https://github.com/3588787395/unifiedsystem
+2026-12-19T03:02:38.5329307Z ##[endgroup]
+2026-12-19T03:02:38.5330208Z ##[group]Disabling automatic garbage collection
+2026-12-19T03:02:38.5333023Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-19T03:02:38.5373242Z ##[endgroup]
+2026-12-19T03:02:38.5374027Z ##[group]Setting up auth
+2026-12-19T03:02:38.5383417Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T03:02:38.5425718Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T03:02:38.5812595Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T03:02:38.5843663Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T03:02:38.6080518Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T03:02:38.6112309Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T03:02:38.6359582Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-19T03:02:38.6403962Z ##[endgroup]
+2026-12-19T03:02:38.6404937Z ##[group]Fetching the repository
+2026-12-19T03:02:38.6412262Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-19T03:02:41.1235692Z From https://github.com/3588787395/unifiedsystem
+2026-12-19T03:02:41.1236289Z  * [new branch]      main       -> origin/main
+2026-12-19T03:02:41.1244530Z [command]/usr/bin/git branch --list --remote origin/main
+2026-12-19T03:02:41.1297660Z   origin/main
+2026-12-19T03:02:41.1305627Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-12-19T03:02:41.1330198Z f5ded7620a66f9c8dadc3f43eda941ff7e8c9a57
+2026-12-19T03:02:41.1334170Z ##[endgroup]
+2026-12-19T03:02:41.1334622Z ##[group]Determining the checkout info
+2026-12-19T03:02:41.1335526Z ##[endgroup]
+2026-12-19T03:02:41.1339080Z [command]/usr/bin/git sparse-checkout disable
+2026-12-19T03:02:41.1386443Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-19T03:02:41.1415789Z ##[group]Checking out the ref
+2026-12-19T03:02:41.1419680Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-19T03:02:41.4341677Z Switched to a new branch 'main'
+2026-12-19T03:02:41.4343380Z branch 'main' set up to track 'origin/main'.
+2026-12-19T03:02:41.4373738Z ##[endgroup]
+2026-12-19T03:02:41.4431913Z [command]/usr/bin/git log -1 --format=%H
+2026-12-19T03:02:41.4448882Z f5ded7620a66f9c8dadc3f43eda941ff7e8c9a57

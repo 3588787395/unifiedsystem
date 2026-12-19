@@ -1,0 +1,26 @@
+﻿2026-12-19T03:02:47.3745592Z ##[group]Run python v2/tools/lock.py
+2026-12-19T03:02:47.3745783Z [36;1mpython v2/tools/lock.py[0m
+2026-12-19T03:02:47.3775362Z shell: /usr/bin/bash -e {0}
+2026-12-19T03:02:47.3775506Z env:
+2026-12-19T03:02:47.3775663Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T03:02:47.3776039Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-19T03:02:47.3776283Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T03:02:47.3776507Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T03:02:47.3776728Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-19T03:02:47.3776948Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-19T03:02:47.3777145Z   V2_BASELINE_LOCK: /tmp/base-lock.json
+2026-12-19T03:02:47.3777302Z ##[endgroup]
+2026-12-19T03:02:47.4042324Z 结界校验失败：
+2026-12-19T03:02:47.4042690Z   - meta/meta/assemble.py
+2026-12-19T03:02:47.4042960Z   - meta/meta/canvas.py
+2026-12-19T03:02:47.4043226Z   - meta/meta/codegen.py (新增)
+2026-12-19T03:02:47.4043507Z   - meta/meta/meta_body.py
+2026-12-19T03:02:47.4043736Z   - formation/seal/formation.py
+2026-12-19T03:02:47.4043972Z   - terminal/terminal/server.py
+2026-12-19T03:02:47.4044274Z   - terminal/terminal/static/design-view.css (新增)
+2026-12-19T03:02:47.4044638Z   - terminal/terminal/static/design-view.js (新增)
+2026-12-19T03:02:47.4044925Z   - terminal/terminal/static/index.html
+2026-12-19T03:02:47.4045189Z   - terminal/terminal/static/terminal.js
+2026-12-19T03:02:47.4045434Z   - terminal/terminal/static/workbench.css (新增)
+2026-12-19T03:02:47.4045641Z   - terminal/terminal/static/workbench.js (新增)
+2026-12-19T03:02:47.4085655Z ##[error]Process completed with exit code 1.

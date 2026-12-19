@@ -517,3 +517,17 @@ ui:        无穷画布（世界坐标、视口、层级 背景→连线→卡�
 - 新增 `v2/tools/four_entry_worker.py`：CLI / API / AI / UI 四个入口分别在独立 Python 子进程（互异 pid）与独立临时工作树执行同一 payload 的配置写入与产物重生成。
 - `v2/tools/stage34_evidence.py::four_entries()` 改为逐入口 `subprocess.run`，比较 `digest`（config 摘要）、`artifact_digest`（generated.py/txt 逐字节 sha256）与 `pid`；证据 `v2/evidence/stage4/T4-5-8-four-entry.json`：`all_ok=true, unique_pids=4, unique_digests=1, unique_artifact_digests=1`，每个入口 `isolated_process=true`。
 - 测试 `test_four_entry_isolated_processes_same_digests` 校验四独立进程与双摘要一致。
+
+### 13.12 R15 托管 GitHub Actions 实跑与 P2-c 现状（2026-12-20）
+
+- 已使用仓库凭据推送提交 `f5ded7620a66f9c8dadc3f43eda941ff7e8c9a57` 到 `3588787395/unifiedsystem` 的 `main`，GitHub 托管 Actions 已真实触发（`github_hosted_triggered=true`）。
+- 托管结果：`CI` workflow **success**（旧体系 unittest + verify_artifacts）；`v2-seal` workflow **failure**，失败步骤为第 6 步 `结界锁校验（含待审批检查 + 锁差量须被批准）`，日志列出 12 项锁差量（meta/formation/terminal），随后因 P0-1 人类审批 pending/approvers=[] 与锁未重封而在进入 loc/pytest/stage3/stage4 前 fail-closed。
+- 证据：`v2/evidence/ci/hosted-r14/github-hosted-runs.json`、`v2-seal-50435184261-logs.zip` 与解压后的失败步骤日志；未绕过/弱化 lock 门禁，未代签、未 seal。
+- 结论：P2-c 的“托管触发与 CI 跑绿”已取得真实托管证据；`v2-seal` 仍被 P0-1 阻断，需人类审批闭环后重封并重跑。若需 `v2-seal` 变绿，必须完成 P0-1；AI 不能伪造审批。
+
+### 13.13 R16 T2-8 手写基线 vs 生成实现行为等价（P2-e 证据补强，2026-12-20）
+
+- 新增 `v2/tools/t28_behavior_compare.py`：以 `v2/resources/operators.py` 既有手写 baseline 函数为对照（独立代码路径，早于生成器），与 12 个 `.generated.py` 生成实现逐事件（12–42 条合成事件，含定时器/输入事件）比较 state 与 outputs。
+- 实测结果：`total=12, matched=12, all_equivalent=true`；唯一差异为 `factor_calc` 生成体多带 schema 声明字段 `last: null`（已在证据中显式记录 `normalized_state_notes`，非静默忽略）；其余 11 体 state/outputs 逐字节一致。
+- 证据：`v2/evidence/audit/T2-8-handwritten-vs-generated.json`；测试 `test_handwritten_legacy_vs_generated_behavior_equivalence`。
+- 说明：该比对补强“手写 vs 生成”行为等价；是否足以消除 P2-e 的“外部独立实现/黄金向量”保留，由固定审核工程师独立判定。
