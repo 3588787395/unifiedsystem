@@ -1,5 +1,5 @@
 """P0 设计器骨架验收：8 槽表单/自由拓扑/state 向导/发布/回滚/审计 API 与静态入口。"""
-import json, shutil, threading, urllib.request
+import json, shutil, socket, threading, urllib.request
 from pathlib import Path
 from v2.terminal.server import TerminalServer, ExportSink
 from v2.workbench import Workbench
@@ -38,13 +38,26 @@ def test_http_designer_audit_publish_routes(tmp_path):
     shutil.copytree(ROOT/"config", cfg); shutil.copytree(ROOT/"artifacts", art)
     wb = Workbench(cfg, art)
     sink = ExportSink()
-    srv = TerminalServer(sink, port=18970, workbench=wb).start()
+    def _free_base():
+        for base in range(19100, 21000, 2):
+            socks = []
+            try:
+                for off in (0, 1):
+                    so = socket.socket(); so.bind(("127.0.0.1", base + off)); socks.append(so)
+                return base
+            except OSError:
+                pass
+            finally:
+                for so in socks: so.close()
+        raise RuntimeError("no free port pair")
+    base = _free_base()
+    srv = TerminalServer(sink, port=base, workbench=wb).start()
     try:
         def get(path):
-            with urllib.request.urlopen(f"http://127.0.0.1:18970{path}", timeout=5) as r:
+            with urllib.request.urlopen(f"http://127.0.0.1:{base}{path}", timeout=5) as r:
                 return json.loads(r.read().decode())
         def post(path, data):
-            req = urllib.request.Request(f"http://127.0.0.1:18970{path}", data=json.dumps(data).encode(), headers={"Content-Type": "application/json"}, method="POST")
+            req = urllib.request.Request(f"http://127.0.0.1:{base}{path}", data=json.dumps(data).encode(), headers={"Content-Type": "application/json"}, method="POST")
             try:
                 with urllib.request.urlopen(req, timeout=5) as r:
                     return r.status, json.loads(r.read().decode())

@@ -1,0 +1,74 @@
+{
+  "id": "I-r23-test-version-consolidated",
+  "title": "R18–R23 测试版冻结层整改 consolidated 审批（元统一体/终端/阵法，按用户导师代行规范）",
+  "author": "lead",
+  "status": "pending",
+  "created": "2026-12-19",
+  "changed_files": [
+    "meta/assemble.py",
+    "meta/canvas.py",
+    "meta/codegen.py",
+    "meta/config_loader.py",
+    "meta/meta_body.py",
+    "seal/formation.py",
+    "terminal/server.py",
+    "terminal/static/design-view.css",
+    "terminal/static/design-view.js",
+    "terminal/static/index.html",
+    "terminal/static/terminal.js",
+    "terminal/static/workbench.css",
+    "terminal/static/workbench.js"
+  ],
+  "sha256_before": {
+    "meta/assemble.py": "5a04f3ce5c72790e756b83c7ff662516b5d6c8613c7fe12c048f30c5ac7ea039",
+    "meta/canvas.py": "9b7eca2007dced0aa7468bb676d4e3b4ed107063e9a5ce23a7080a23716d04a9",
+    "meta/codegen.py": null,
+    "meta/config_loader.py": "c112115d5af12125b975c7b3b5e1c24f8b5d3f246f935bbeaddc9da896a626c9",
+    "meta/meta_body.py": "e65da6e83c133cf660515e3534038fc8637ade2bc717a44b0bb8eda4ec428e78",
+    "seal/formation.py": "19ecfc8b0f25b4a72a854131a8e697ace71238997d83a6a8a9b6963557e238a5",
+    "terminal/server.py": "5fb7d8a738e805fe503d0fabe6c74275abbb51abfbd47d6eec59d6e248141c10",
+    "terminal/static/design-view.css": null,
+    "terminal/static/design-view.js": null,
+    "terminal/static/index.html": "7fa3344e6b39808d7d31960ba9a63a71c35c2248fb611e1fe5d671c55780303a",
+    "terminal/static/terminal.js": "53942abffe610360e973ba1b68404c1d90504e3434103c095bd6164756e4a335",
+    "terminal/static/workbench.css": null,
+    "terminal/static/workbench.js": null
+  },
+  "sha256_after": {
+    "meta/assemble.py": "73b97effb8b9880c2fcfd5043a7195f6f830a627d6d945a6b236486604d00488",
+    "meta/canvas.py": "5d7545eda0ea246019ec07eec0c924f774b3ce7dc75a5f091d695cbf1ce6625e",
+    "meta/codegen.py": "1e02296cd12d67a2d7c80db1e7b188e639118cb6ac871fda5435ea04910444f6",
+    "meta/config_loader.py": "a3b947d9fc0973541f7f846f9879725a536465013a0b60243325d64be83051b0",
+    "meta/meta_body.py": "c3affc9dc7133d44b3cb09730284917f485ff4f056da786c45f7de18c1aeb79c",
+    "seal/formation.py": "069722481b6f051ed222017b241daa022e675364e221525623ae8ca7d7039e3e",
+    "terminal/server.py": "5f625a056d6ed269eaa68e06dae8e797ade62882aff7a8e51e5c051b140bf4a4",
+    "terminal/static/design-view.css": "b51560d176a8431513f2fb30ff0185a3745431f3e134f8139fbc6d2b974fc05c",
+    "terminal/static/design-view.js": "98f708033b3b9098d9f5e675789b2a24f54d616bf02f25f48338990ce743c087",
+    "terminal/static/index.html": "6b610bd8c42c2694f93576d755cc4772fbb4ab9bbd6d4efe1f69f210f37c893b",
+    "terminal/static/terminal.js": "448c0641a44d5c26049330b0f8e0e09be9eb8ed9ec64dfc37f1fc6911d1cacfd",
+    "terminal/static/workbench.css": "f9990509c0413ad52484c9fbc4012d436b9a2d657c6295234a67300ac6417e63",
+    "terminal/static/workbench.js": "adc602f8ace233524f5ec1a88a5cc36cc7889a2e279d59145123d61da660e863"
+  },
+  "change": {
+    "summary": "R18–R23 冻结层改动：codegen 模板移资源线、config_loader S6 逃生口、assemble 子体内联、meta/terminal 可视化与工作台 UI、hot_sync 及节点类型统一不在冻结层",
+    "impact": "仅测试版；元统一体/终端/阵法代码与可视化按设计规范更新；引擎零改动"
+  },
+  "evidence": {
+    "verdict": "v2/evidence/audit/VERDICT-59-r23-strict-final-audit.md",
+    "tests": "全量 pytest 596 passed（本地）；独立复跑 595/1 端口冲突已修",
+    "static_audit": "v2/evidence/static/static-audit.json",
+    "stage3": "six_6=100/100 all_done=true",
+    "e2e": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json"
+  },
+  "document_basis": [
+    "v2/specs/mentor-led-iteration.md §2/§3/§5（用户更新规范：导师子代理代行测试版决策）",
+    "v14.0 §2.6 风险分级审批",
+    "v23.0 §5 结界上锁"
+  ],
+  "rollback": {
+    "method": "git revert 至 R17 后重跑 lock.py seal（低风险）",
+    "decision": "未批准则回退"
+  },
+  "approvers": [],
+  "approval_note": "等待导师子代理与独立审核子代理分别审批；作者 lead 不参与自批。"
+}

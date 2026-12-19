@@ -1,0 +1,17 @@
+{
+  "round": "R23 严格复审",
+  "reviewed_at": "2026-12-19",
+  "verdict": "VERDICT-59",
+  "head": "9c1531c119b09edae87c6ff34a721fcbdf5ad7f1",
+  "production_head": "9c1531c119b09edae87c6ff34a721fcbdf5ad7f1",
+  "final_acceptance": "不通过",
+  "verified_requirements": "11/17",
+  "green_bodies": "15 常驻+生成业务体；stage3 活部署 live_effect 100/100、six_6=100/100、all_done=true；浏览器 E2E 新体 probe.ui_r18 进引擎、sink 收帧 3",
+  "open_items": [
+    "lock exit 1 / LOCK_MISMATCH 12；三单 pending、approvers=[]、无 signer；seal.lock/PENDING-APPROVALS sha 未变；seal 未执行。",
+    "托管最新运行针对 48e38b1：CI 50443001372 success；v2-seal 50443001375 failure step6（12 锁差量），7–12 skipped；9c1531c 未重跑托管。",
+    "13/13 matched、exact_state 13、all_equivalent=true；discrimination_self_test=true；spec_oracle_ok=true。对照为库内 legacy baseline，非外部第三方；外部独立参照/黄金向量仍缺。"
+  ],
+  "p2e_verdict": "未关闭（保留）：行为等价于库内 legacy 基线，已补变异分辨力负向自检+独立规范 oracle；外部独立实现/黄金向量仍未取得。",
+  "r22_reference": "VERDICT-58 / R22 台账仅作只读引用，本轮独立复跑不沿用其结论。"
+}

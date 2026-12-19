@@ -1,6 +1,6 @@
 {
   "evidence": "UI-BROWSER-E2E-R18",
-  "url": "http://127.0.0.1:49993/?ws=49994",
+  "url": "http://127.0.0.1:35223/?ws=35224",
   "headless_chromium": "/usr/local/bin/chromium",
   "all_ok": true,
   "steps": [
@@ -58,7 +58,7 @@
       "ok": true,
       "detail": {
         "ok": true,
-        "generated_py": "/tmp/ui-e2e-r18-6w9zuig5/artifacts/probe.ui_r18.generated.py",
+        "generated_py": "/tmp/ui-e2e-r18-45813srb/artifacts/probe.ui_r18.generated.py",
         "exists": true
       }
     },
@@ -200,5 +200,5 @@
     }
   },
   "engine_errors": [],
-  "summary_sha256": "5d5de7f91c713221aa8746945ba1825264ad96493ab350708eb2d12a645a1c76"
+  "summary_sha256": "43b0daad1cc1db61ecc99257c35c1775c34214d6fb7cd5ffb1df344c28c0459b"
 }

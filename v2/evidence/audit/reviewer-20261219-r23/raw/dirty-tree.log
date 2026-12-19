@@ -1,0 +1,27 @@
+# R23 工作树未提交改动（git status --porcelain）
+HEAD: 9c1531c119b09edae87c6ff34a721fcbdf5ad7f1
+=== status ===
+ M v2/evidence/h-wb/V10-latency.json
+ M v2/evidence/stage3/live-deploy/live-deploy-evidence.json
+ M v2/evidence/stage4/independent-bootstrap-rollback.json
+ M v2/evidence/test-layers/report.json
+ M v2/evidence/test-layers/report.md
+ M v2/evidence/test-layers/test-first.json
+ M v2/evidence/ui-e2e-r18/02-validated.png
+ M v2/evidence/ui-e2e-r18/03-applied.png
+ M v2/evidence/ui-e2e-r18/ui-e2e-evidence.json
+?? v2/evidence/audit/VERDICT-59-r23-strict-final-audit.md
+?? v2/evidence/audit/reviewer-20261219-r23/
+=== engine diff 82642c2..HEAD lines ===
+0
+=== 探针重生成证据文件 sha256 ===
+e486a16f44ecfc5d053feff98bec876e469b21b66f5936b086b08ee142166c87  v2/evidence/h-wb/V10-latency.json
+9bf98766f920982c4c688989aed04ea4bf5c5f5bdc9217e102ad69fb21ed14b5  v2/evidence/stage3/live-deploy/live-deploy-evidence.json
+60756583f7c8a0d737aa64f498831b9e003eb633d83abf3451e62d2f8487525c  v2/evidence/stage4/independent-bootstrap-rollback.json
+819b4766191c825a2cbedda3fa04a9c466030a65a1db9890f827b6c26eca1eea  v2/evidence/test-layers/report.json
+2ea39ff3248b8f1ce8331182e6aa609ed5f34d8417de47c4dfe053083ea8bac7  v2/evidence/test-layers/report.md
+5dd73efc5b0832f420b3c085f2ba5881319fd3d7bc5f291ea3fe26e6c274a3d5  v2/evidence/test-layers/test-first.json
+c0458a1a22debaa12c9a78ec394351c23dac2cccae3b60062c557041d279b9db  v2/evidence/ui-e2e-r18/02-validated.png
+902909d04ab5d1860d8f4063d449484d874ad0488edbdc77024716fd50f5b408  v2/evidence/ui-e2e-r18/03-applied.png
+850b8965e9f6c66c69bf3b5776b8e1a7410c10c01f8adedf0d606b402e0a4da6  v2/evidence/ui-e2e-r18/ui-e2e-evidence.json
+=== 未跟踪：本 reviewer 目录与 VERDICT-59；未 revert/未 commit 他人改动 ===
