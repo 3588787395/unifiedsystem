@@ -1,0 +1,311 @@
+{
+  "manifest_id": "MANIFEST-r18",
+  "reviewed_at": "2026-12-20",
+  "reviewer": "fixed-reviewer-agent (AI, 非人类审批人)",
+  "round": "R18 严格终审（VERDICT-57）",
+  "head": "6d2f4a9bc69944b4e2caaea0512701f07ace1ff6",
+  "head_parent": "d2b13d2f1e04e4d41c97a8e5087188be56971343",
+  "head_grandparent": "48e38b108a666d47136f3cdfc568900ee6233480",
+  "method": "严格二元 pass/fail；独立复跑；不继承 R12–R17 宽松结论；逐条直接证据，证据不足即判不通过。",
+  "final_verdict": "不通过",
+  "final_verdict_label": "不通过 / 不合格",
+  "counts": {
+    "requirements_pass": 10,
+    "requirements_fail": 7,
+    "constraints_pass": 75,
+    "constraints_fail": 24,
+    "H_total": 25,
+    "H_pass": 2,
+    "H_fail": 23,
+    "WB_total": 14,
+    "WB_pass": 4,
+    "WB_fail": 10,
+    "nc_total": 13,
+    "nc_closed": 6,
+    "nc_open": 7
+  },
+  "measured": {
+    "pytest_full": "574 passed, 0 failed, 195.28s (pytest-full.log)",
+    "governance": "23 passed (governance.log)",
+    "unittest_discover": "10 tests OK (unittest-discover.log)",
+    "lock": "exit 1, LOCK_MISMATCH 12 (lock-status.log)",
+    "verify_artifacts": "exit 0, 0 不一致; 引擎基线九文件全等 (verify-artifacts.log)",
+    "ci_r1_r7": "R1–R7 true (ci-r1-r7.log)",
+    "loc": "engine 332 / meta 639 / seed 157 / formation 286 / body_form 104 / stub 27 (loc.log)",
+    "layers": "L1 7 / L2 3 / L3 6 / L4 30 / L5 3, unclassified=[] (layers.log)",
+    "first_gate": "21 对 ok, 0 violation (test-first-gate.log)",
+    "bootstrap": "l1_regen_equal=true; runtime_load 14/14 all_ok; engine_participates=false; validates_self=true (bootstrap-probe.log)",
+    "stage3": "100/100 live_effect_observed; 85 event + 15 sink; zero_unexpected=[]; six 全 100 (stage3-live-deploy.log)",
+    "stage4": "B1/B2 true; B3 20 子进程 L1/行为哈希全等; B4 schema 自描述; rollback_ok=true; rollback_tree_identical=true (stage4-independent.log)",
+    "t28_behavior": "12/12 matched, exact_state 12, all_equivalent=true; discrimination_self_test 5/5; spec_oracle_ok=true (t28-compare.log)",
+    "ui_e2e": "真实 Chromium headless：10 步全 true、engine_errors=[]；4 张 1440×900 PNG；probe.ui_r18 进引擎、sink 收帧 (ui-e2e-evidence.json)",
+    "hosted": "托管最新运行仍针对 48e38b1：CI 50443001372 success；v2-seal 50443001375 failure step6 (12 锁差量); 7–12 skipped；HEAD 6d2f4a9 未重跑托管"
+  },
+  "open_items": [
+    "lock status exit 1 / LOCK_MISMATCH 12；三单 pending（A-form-bit-order / B-ui-forced-visualization / C-module-switch-compile-elimination-syncviz），approvers=[]、无 signer；seal.lock 未变；seal 未执行。",
+    "托管最新运行仍针对 HEAD 48e38b108a666d47136f3cdfc568900ee6233480：CI run 50443001372 completed/success（unittest discover 与 verify_artifacts --all 步均 success）；v2-seal run 50443001375 completed/failure，第 6 步结界锁校验（含待审批检查 + 锁差量须被批准）failure，列出 12 项锁差量，第 7–12 步 loc/pytest/分层先测/R1–R7/stage3/stage4 全部 skipped。当前 HEAD 6d2f4a9bc69944b4e2caaea0512701f07ace1ff6 尚未重跑托管。证据：v2/evidence/ci/hosted-r17/github-hosted-runs.json、v2-seal-50443001375-logs.zip、v2-seal-logs-6-step.txt；zip 与抽取文本 sha256 一致。",
+    "t28_behavior_compare.py 以仓库内既有手写 baseline（operators.py legacy_fn）为对照，对 12 个生成实现逐事件比较 state/outputs。独立复跑：total=12/matched=12/exact_state=12/all_equivalent=true；discrimination_self_test 5/5 变异检出（identical / state_value / output_payload / output_stream / output_extra / output_missing / state_extra_null_allowed 均判等正确）；spec_oracle_ok=true，独立 SMA 规范 oracle（_spec_oracle_sma，不引用 operators.py/生成器）生成体与 legacy 12/12 窗值相等，末窗 101.5；t28 测试通过。"
+  ],
+  "deliverables": [
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r18/verdict.json",
+      "sha256": "7f0465693299353e9446ee02134b9e5c4f7b819d5420843b2f3feacc5cbc8c73",
+      "size": 6754
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r18/progress.json",
+      "sha256": "e1988178f57feb9c56a7dae464f0fc051a21970d28f437924fe25c095904974b",
+      "size": 2213
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r18/stage-ledger.json",
+      "sha256": "ab43d3b4730b369328b1090a26f3401b2681d785aa8bee83dabd9d5e8ccd7ec6",
+      "size": 2860
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r18/requirements-ledger.json",
+      "sha256": "ebf5dd9df8f14ffc815dee97617d4020ebe63fe792c5282168e17fb3cbea7420",
+      "size": 18309
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r18/nc-ledger.json",
+      "sha256": "0d7079f4136f87b690aedffaf15d48593b25ce31ed5517ef9f7576109017cbe0",
+      "size": 6551
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r18/constraints-ledger.json",
+      "sha256": "e29d9849d49f0dce37e9dcf6045e11b4b5f67a476e0cb5c2b4c7063e870c11bd",
+      "size": 65078
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r18/hwb-ledger.json",
+      "sha256": "762a56e7ece8f70ffcfbcdceac88953cef7577e76786ce09daceb9cb522d16e7",
+      "size": 52881
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r18/audit-pack.html",
+      "sha256": "e8d07929cc7d6791f031738b85c84f07716c5aa958a94d7dc79e97a96e9b4bd9",
+      "size": 2553664
+    },
+    {
+      "path": "v2/evidence/audit/VERDICT-57-r18-strict-final-audit.md",
+      "sha256": "713a1c079f0e401a131eca65481b9a8209144ab708af3110543d4bc6dbcfc312",
+      "size": 69181
+    }
+  ],
+  "raw_files": [
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r18/raw/bootstrap-probe.log",
+      "sha256": "c4e3af117b9b3167edf2a44c3bfd054ec16b41f9c3576dd945531a1f453ed8cb",
+      "size": 7802
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r18/raw/build_html_md_r18.py",
+      "sha256": "57bc4b1c2850e83903adee5921d94151b347fbc0e9ee5e67cf92f2d8f0c2fb95",
+      "size": 14920
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r18/raw/build_manifest_r18.py",
+      "sha256": "197680695c0838085db5028971781fda2481fa5a343b0531560e7a7a98ba7f32",
+      "size": 4638
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r18/raw/build_md_r18.py",
+      "sha256": "b2fc226e0bb2239b5207b05e08760b6647d2c58a67227fac5942416fa22ea36e",
+      "size": 10255
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r18/raw/build_r18.py",
+      "sha256": "b8a50664fd51df5b365a5da780e570afb0a0e71e1601409bb0b4d8eeb47fde39",
+      "size": 54098
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r18/raw/ci-r1-r7.log",
+      "sha256": "422e061f1bcafee86e609359daf168c6353e6d2d62f4f9fff278733ac4c3d8bd",
+      "size": 148
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r18/raw/collect-only.txt",
+      "sha256": "b7aac5efb1b1fca5a1faefe459eb3be2c258e903b6316cd8208d6cbfeb56b865",
+      "size": 45140
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r18/raw/dirty-tree.log",
+      "sha256": "6d06eb5a34d24c59f3b550e18056cf61c532b3cfe964cb7cc8a5e076d3c87d8c",
+      "size": 302
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r18/raw/governance.log",
+      "sha256": "b14b11edfa362e0b2df9b3910fe5a9184927fe7980a754ecbd7626f5cd7c06f0",
+      "size": 99
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r18/raw/layers.log",
+      "sha256": "0e8baae1071ba621a73ccde09cefcbd996117288eaae7f33b6cc80ea4e0343d6",
+      "size": 91
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r18/raw/loc.log",
+      "sha256": "4643373c19604ccfae734e8c7d91cca4218d9060c5de99d8ad8ea7c03105ada2",
+      "size": 471
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r18/raw/lock-status.log",
+      "sha256": "04cbaf98ec45bc4ec1d968e5f1a91b4543b7990023b1cf6caac9a699224b3211",
+      "size": 480
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r18/raw/pytest-full.log",
+      "sha256": "d02b139165cf1b11e8745e9172490df3ed2a59be14706e70ccbcbdf61eef5339",
+      "size": 672
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r18/raw/stage3-live-deploy.log",
+      "sha256": "05bba5061f30f82d2bf297ff74b39935f1107b46170a7fa7e18b6c5c9e12b5ae",
+      "size": 790
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r18/raw/stage4-independent.log",
+      "sha256": "ab0008f609d67a0751e5a6fc64880b45936400ef0108486f47306a47b5d4652b",
+      "size": 544
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r18/raw/static-r18.log",
+      "sha256": "8e1793f27ab427b43f017feadf8dccda3fc300ebd78947e962a210931822e73f",
+      "size": 98
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r18/raw/t28-compare.log",
+      "sha256": "aa8ac2e57a2b6b66751c7ceb7975cd8c427cc4e084cde7c5cfa77f6e9319b3bb",
+      "size": 131
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r18/raw/test-first-gate.log",
+      "sha256": "5ba3a7cb14a2b6113923427e3f3ea939bffd3a6125f1c37ef8dc3aa8383f2435",
+      "size": 8793
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r18/raw/ui-e2e-browser.log",
+      "sha256": "3344f47a6dc07828e0645b17d1b7c5ea1233a5d17bb5086e4099decaa77216cc",
+      "size": 317
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r18/raw/unittest-discover.log",
+      "sha256": "687c14117cf7d527b611c7ad9b6854a31131d24387e00f455076ecbd17703a0d",
+      "size": 98
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r18/raw/v10-probe.log",
+      "sha256": "ad56e0e3b911affd22caa19a56dd961448bfbe79a8e4f08baf9ea6720c83a0c4",
+      "size": 113
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r18/raw/verify-artifacts.log",
+      "sha256": "784eb49f632ee756bba3d42fd9ad9c920e2fe70d6f04f0e4205b8655fd1873bc",
+      "size": 485
+    }
+  ],
+  "reference_evidence": [
+    {
+      "path": "v2/evidence/ci/hosted-r17/github-hosted-runs.json",
+      "sha256": "c5825f3de5b421553326bb42b4166a313403544b2f7bbdd17fd8812e7b85c559",
+      "size": 5437
+    },
+    {
+      "path": "v2/evidence/ci/hosted-r17/v2-seal-50443001375-logs.zip",
+      "sha256": "77ae363668631a5e23b939e3f1f05f0aa2e03d3eb6daea2292b5e08a7fbbde56",
+      "size": 15488
+    },
+    {
+      "path": "v2/evidence/ci/hosted-r17/v2-seal-logs-6-step.txt",
+      "sha256": "d210c084bff953efbd0a6964cdfd26b14bb7b5094b3da6040dbbef1dbe35dfa6",
+      "size": 1821
+    },
+    {
+      "path": "v2/evidence/audit/T2-8-handwritten-vs-generated.json",
+      "sha256": "37c0c3c32fdf192254efb98f634ee8674c0da382375465141486705387431f1f",
+      "size": 6636
+    },
+    {
+      "path": "v2/evidence/h-wb/V10-latency.json",
+      "sha256": "9abd90acd4dd5f3e4704752c2b12ad1d902a36cd3ae690c0a0d1a7ad9873eeff",
+      "size": 869
+    },
+    {
+      "path": "v2/evidence/stage3/live-deploy/live-deploy-evidence.json",
+      "sha256": "db8542731b4ec76068a30164de9c6a7a411c69bf826acd438ea766326854dff0",
+      "size": 157915
+    },
+    {
+      "path": "v2/evidence/stage4/independent-bootstrap-rollback.json",
+      "sha256": "275885eb5897a95e865b0856f30c10386536470341d5165a881c790a0ec6036a",
+      "size": 15879
+    },
+    {
+      "path": "v2/evidence/stage4/T4-5-8-four-entry.json",
+      "sha256": "f87564102dcc941d9eeb3be20e9e3e315094f7f5a4d90340af7825270abad226",
+      "size": 2004
+    },
+    {
+      "path": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+      "sha256": "93a4cfd83bb883b0d9e39e5f52a7718387f97028e016042a5a3d53196a137ed6",
+      "size": 2868
+    },
+    {
+      "path": "v2/evidence/ui-e2e-r18/01-canvas.png",
+      "sha256": "19c339aeee53e7125c9553a99ec7562bfb3900bc4b186739a7b7b2aceff4fd78",
+      "size": 194765
+    },
+    {
+      "path": "v2/evidence/ui-e2e-r18/02-validated.png",
+      "sha256": "ba4a0fdfb826c0ca3cc669e108fbd9e34f79f846de0b1e9954ddc8b93fde6a77",
+      "size": 202709
+    },
+    {
+      "path": "v2/evidence/ui-e2e-r18/03-applied.png",
+      "sha256": "6c40da4e656aaf9d49cff494e4a3514d1f1c5545af2c378a54d15cfdb0bae839",
+      "size": 204075
+    },
+    {
+      "path": "v2/evidence/ui-e2e-r18/04-canvas-after-apply.png",
+      "sha256": "39fd38112cde51c8224d71f700c0bf2bcf5b5ae58b9fa771177f2d4647223777",
+      "size": 233201
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r12/raw/VIZ-boundary-protocol.png",
+      "sha256": "d38f1dded36b975878aeb99d6c76767b48682cd1f888ad8d8ffa3793734c6455",
+      "size": 425065
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r12/raw/VIZ-boundary-blocked.png",
+      "sha256": "03ea3f5345798c5914271bed73a1584b1d78bd86faf99d17366dd32d12c73951",
+      "size": 284152
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r12/raw/H-WB-walkthrough.png",
+      "sha256": "1d5fc7ba53cd191dc72585ac05ea454302dcc400271023636b28149796243008",
+      "size": 280324
+    }
+  ],
+  "boundary_hashes": {
+    "seal.lock.json": "6c42de22903decd865757e51bd5399b1967b1f6865d4c57d7d0962cd5ac22890",
+    "PENDING-APPROVALS.json": "3acc7e6bca297b3ad6f6848d345a70ab9323d6c52f1184398c6995c3550deaf5",
+    "spec.md": "b9ca2abfe1dc06a251db5069c452af4e76b3ac7dad020d648d27cc9db528faf5"
+  },
+  "boundary_notes": [
+    "未改生产实现/配置/锁/审批单/历史 VERDICT-42–56/既有封存四件；未执行 seal；未代签/伪造审批；未写凭据。",
+    "HEAD 6d2f4a9 提交 R18 浏览器 E2E 工作台、codegen 不回落手写注册表、静态约束测试；git diff 48e38b1 HEAD -- v2/engine/ 为空，引擎零改动。",
+    "复核者未 revert/commit 他人改动；verify_artifacts 引擎基线 0 不一致；全量 574/0 针对当前已提交工作树复跑；工作树仅本 reviewer 审计目录为 untracked。"
+  ],
+  "raw_notes": {
+    "pytest-full.log": "权威全量测试：574 passed / 0 failed, 195.28s（当前 HEAD 6d2f4a9）。",
+    "governance.log": "治理测试 23 passed。",
+    "unittest-discover.log": "unittest discover 10 tests OK。",
+    "stage3-live-deploy.log": "100/100 live_effect_observed；85 event+15 sink；zero_unexpected=[]；six 全 100。",
+    "stage4-independent.log": "20 子进程 L1/行为哈希全等；rollback_ok=true；rollback_tree_identical=true。",
+    "t28-compare.log": "12/12 等价；discrimination_self_test 5/5；spec_oracle_ok=true。",
+    "ui-e2e-browser.log": "真实 Chromium headless E2E 10 步全 true、errors=[]。",
+    "static-r18.log": "5 passed：S5/V6/V7/V11 + loader 偏好生成用例。",
+    "dirty-tree.log": "边界核对：HEAD 锚点、git status、引擎 diff 为空、复核者轨迹核对结论。"
+  }
+}

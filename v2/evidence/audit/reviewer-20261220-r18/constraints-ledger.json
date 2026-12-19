@@ -1,0 +1,1487 @@
+{
+  "total": 99,
+  "constraints": [
+    {
+      "id": "S1",
+      "group": "系统构成（6 条）",
+      "text": "系统只有引擎和统一体；其他一切（设计器/画布/看板/日志/编译器/校验器/测试器）全部同构为统一体",
+      "source": "v0.7 F-ENG-01、v3.0 §0、v11.0 §1.1、v12.0 A1",
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": null,
+        "excerpt": null,
+        "evidence_file": null,
+        "gap": {
+          "desc": "无枚举/测试证明设计器/画布/看板/日志/编译器/校验器/测试器全部同构为 8 字段统一体；终端、工作台仍是独立 Python 模块。",
+          "impact": "‘其他一切同构为统一体’的架构前提未被证据覆盖，存在第二套实现形态。",
+          "retest": "补齐‘各角色均为 8 字段体、由配置生成’的源码枚举与测试，逐一证明无独立模块形态。"
+        }
+      }
+    },
+    {
+      "id": "S2",
+      "group": "系统构成（6 条）",
+      "text": "统一体是唯一节点类型；算子/池/视图/源/设计/编译/校验只是角色描述，不是节点类型",
+      "source": "v0.7 F-OP-26、v11.0 §1.3、v12.0 A3",
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": null,
+        "excerpt": null,
+        "evidence_file": null,
+        "gap": {
+          "desc": "无测试区分‘角色描述’与‘节点类型’；算子/池/视图/源/设计/编译/校验是否为唯一节点类型未取得直接核对证据。",
+          "impact": "节点类型唯一性主张缺乏可证伪的核对。",
+          "retest": "补源码核对：除引擎外无第二节点类型；补测试断言注册体均为 8 字段统一体。"
+        }
+      }
+    },
+    {
+      "id": "S3",
+      "group": "系统构成（6 条）",
+      "text": "折叠/展开/提升/降合是粒度选择，不是类型切换；禁止为此引入第二套节点类型或第二套引擎",
+      "source": "v0.7 F-OP-29 / V-NO-17、v11.0 §7.3",
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": null,
+        "excerpt": null,
+        "evidence_file": null,
+        "gap": {
+          "desc": "折叠/展开/提升/降合被证明为粒度选择的直接测试缺失；未证明未因此引入第二套节点类型或第二引擎。",
+          "impact": "粒度选择纪律的边界未被测试守护。",
+          "retest": "补折叠/展开/升降合的拓扑一致性测试，并断言引擎/节点类型唯一。"
+        }
+      }
+    },
+    {
+      "id": "S4",
+      "group": "系统构成（6 条）",
+      "text": "禁止“多引擎 + 调度器”架构；只有一个引擎、一个事件循环、一个统一体签名",
+      "source": "v0.7 F-ENG-01/04、v11.0 §3.3",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_engine.py::test_engine_has_no_kind_branching",
+        "excerpt": "引擎循环内无按类型/角色分支；结合 verify-artifacts 引擎基线九文件 sha256 全等（verify-artifacts.log），单引擎单签名成立。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "S5",
+      "group": "系统构成（6 条）",
+      "text": "任何新需求若要求修改引擎代码 = 抽象错误，必须重新表达为统一体/事件/资源",
+      "source": "v0.7 引擎不变判据、v11.0 §3.3、v12.0 R7",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_constraint_static_r18.py::test_s5_engine_has_no_business_identifiers_new_needs_never_edit_engine",
+        "excerpt": "静态扫描 v2/engine/*.py 无任何业务统一体/算子/流名（tick_source/factor_calc/factor.ma20/signal_pool/dashboard_view/materializer/exec.order/delay_feedback/sink.factor/src.signal/rsi/sma 均未命中）；引擎清单固定六文件 __init__/bus/engine/envelope/snapshot/timer。新业务只改配置/生成物，不改引擎。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "S6",
+      "group": "系统构成（6 条）",
+      "text": "统一体捕获声明：**设计中不得手写任何具体统一体定义**（L3）或产物（L4）；手写是默认关闭的逃生口，需 `advanced: true` + 审批",
+      "source": "**v7.0 §7.1 R1–R5**、v8.0 P7、v15.0 §1.1",
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": null,
+        "excerpt": null,
+        "evidence_file": null,
+        "gap": {
+          "desc": "未实现默认关闭的手写逃生口闸门：源码未见 advanced:true + 审批 的定义/产物写入开关；手写 v2/resources/operators.py 注册表仍作为回落实现。",
+          "impact": "手写定义/产物可绕过‘只写配置’约束，逃生口未被证明默认关闭且受审批管控。",
+          "retest": "增加默认关闭闸门（advanced:true 显式开启 + 审批单放行），补默认拒绝/越权拒绝用例；移除或显式登记手写注册表回落。"
+        }
+      }
+    },
+    {
+      "id": "L1",
+      "group": "层次与手写核心（10 条）",
+      "text": "层次 L0 引擎 / L1 元统一体（手写常数）/ L2 GeneratorConfig（用户唯一操作对象）/ L3 定义 / L4 产物 / L5 运行时",
+      "source": "**v7.0 §3**、v11.0 §2.1、v24.0 §6",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "probe",
+        "ref": "raw/layers.log",
+        "excerpt": "分层 L1 6 / L2 3 / L3 6 / L4 29 / L5 3，unclassified=[]，与 L0 引擎/L1 元/L2 配置/L3 定义/L4 产物/L5 运行时层次一致。",
+        "evidence_file": "raw/layers.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "L2",
+      "group": "层次与手写核心（10 条）",
+      "text": "手写核心只有两样：**引擎**（常数）+ **元统一体**（常数）；不存在第三个手写核心",
+      "source": "v24.0 §0/§11、v11.0 §2.3",
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": null,
+        "excerpt": null,
+        "evidence_file": null,
+        "gap": {
+          "desc": "手写核心仅引擎+元统一体这一白名单未由测试/源码清单枚举证明；第三手写核心是否存在无直接核对。",
+          "impact": "手写核心边界未被门禁守护。",
+          "retest": "补手写核心白名单源码清单与测试，证明核心外无第三个手写模块。"
+        }
+      }
+    },
+    {
+      "id": "L3",
+      "group": "层次与手写核心（10 条）",
+      "text": "引擎代码行数为常数，不因统一体数量/事件种类/资源库规模增长",
+      "source": "v0.7 F-ENG-02、v11.0 §3.3、v12.0 R6/ST6",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "probe",
+        "ref": "raw/loc.log",
+        "excerpt": "engine 332 行，标注‘常数(无死数)’；verify-artifacts.log：引擎基线九文件与基线逐文件 sha256 全等，行数不随业务增长。",
+        "evidence_file": "raw/loc.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "L4",
+      "group": "层次与手写核心（10 条）",
+      "text": "**元统一体 ≤660 行**（不含注释/测试）",
+      "source": "**v10.0 §4.2 F7**、v11.0 E5、v14.0",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "probe",
+        "ref": "raw/loc.log",
+        "excerpt": "meta 639 行 ≤660 上限。",
+        "evidence_file": "raw/loc.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "L5",
+      "group": "层次与手写核心（10 条）",
+      "text": "**种子核心 ≤800 行**（不含注释/测试），能自举即冻结",
+      "source": "**v8.0 §0.2 P1**、v11.0 §5.4",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "probe",
+        "ref": "raw/loc.log",
+        "excerpt": "seed 157 行 ≤800 上限。",
+        "evidence_file": "raw/loc.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "L6",
+      "group": "层次与手写核心（10 条）",
+      "text": "**阵法校验器 ≤300 行**，纯函数，只依赖配置",
+      "source": "**v23.0 §1.4**",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "probe",
+        "ref": "raw/loc.log",
+        "excerpt": "formation 286 行 ≤300 上限。",
+        "evidence_file": "raw/loc.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "L7",
+      "group": "层次与手写核心（10 条）",
+      "text": "**色身派生器 ≤200 行**，纯函数，只依赖配置",
+      "source": "**v23.0 §2.4**",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "probe",
+        "ref": "raw/loc.log",
+        "excerpt": "body_form 104 行 ≤200 上限。",
+        "evidence_file": "raw/loc.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "L8",
+      "group": "层次与手写核心（10 条）",
+      "text": "**最小元测试桩 ≤100 行**，不递归测试自己，是递归基线",
+      "source": "**v13.0 §5.4 V11**、v23.0 §3.3",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "probe",
+        "ref": "raw/loc.log",
+        "excerpt": "stub 27 行 ≤100 上限。",
+        "evidence_file": "raw/loc.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "L9",
+      "group": "层次与手写核心（10 条）",
+      "text": "最小自锁基线 ≤200 行，是信任根，不递归保护自己",
+      "source": "**v14.0 §5.3**",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_lock_trust_root.py::test_trust_root_line_budget",
+        "excerpt": "lock_trust_root.py（信任根/自锁基线）行数 ≤200；同文件校验哈希篡改/缺失、审批复合度/自批/缺字段。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "L10",
+      "group": "层次与手写核心（10 条）",
+      "text": "种子核心不得包含：完整模块实现、完整管线、四入口、业务算子模板（超出部分必须由 L1 生成）",
+      "source": "v8.0 §0.2",
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": null,
+        "excerpt": null,
+        "evidence_file": null,
+        "gap": {
+          "desc": "种子核心不含完整模块实现/完整管线/四入口/业务算子模板——无静态扫描核对该清单。",
+          "impact": "种子超范围内容未被自动排查。",
+          "retest": "补种子核心内容白名单扫描，超出部分必须由 L1 生成并断言。"
+        }
+      }
+    },
+    {
+      "id": "E1",
+      "group": "引擎（10 条）",
+      "text": "引擎只做 5 件事：事件投递 / 背压传导 / 字节级树形快照存取 / 图版本切换 / 唯一定时器触发",
+      "source": "v0.7 F-ENG、v11.0 §3.1、v12.0 A2、v24.0 §3",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_engine.py::test_delivery_follows_subscription_table",
+        "excerpt": "引擎五件事：投递/背压传导/字节快照/图版本切换/唯一定时器；test_engine 12 项覆盖投递、扇出链、背压、快照哈希、篡改拒绝、定时续订/非法注册/堆快照隔离/确定性。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "E2",
+      "group": "引擎（10 条）",
+      "text": "订阅表是数据；引擎不按类型/角色分派，循环内无 `if kind ==` 式分支",
+      "source": "v0.7 F-OP-13 / F-ENG-03、v11.0 §3.3",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_engine.py::test_engine_has_no_kind_branching",
+        "excerpt": "订阅表为数据，循环内无 if kind== 式分支；投递按订阅表。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "E3",
+      "group": "引擎（10 条）",
+      "text": "引擎不解析 state 内容；快照按 body_id 逐节点**字节级**存取",
+      "source": "v0.7 F-ENG-09 / F-ENG-23、v11.0 E15、v22.0 S1",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_engine.py::test_snapshot_is_byte_level_and_hash_checked",
+        "excerpt": "快照按 body_id 逐节点字节级存取并哈希校验；篡改快照被拒绝；引擎不解析 state 内容。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "E4",
+      "group": "引擎（10 条）",
+      "text": "引擎不持有业务状态、不缓存事件历史、不持有共享可变账本",
+      "source": "v0.7 F-ENG-08/12/13、v12.0 R5",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_materializer.py::test_delta_math_is_pure_integer_and_clock_free",
+        "excerpt": "引擎不持有业务状态/事件历史/共享可变账本；增量为纯整数、无时钟、无缓存账本。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "E5",
+      "group": "引擎（10 条）",
+      "text": "引擎扩展点只有两个：新增统一体、替换流实现",
+      "source": "v0.7 F-ENG-07、v11.0 §3.3",
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": null,
+        "excerpt": null,
+        "evidence_file": null,
+        "gap": {
+          "desc": "‘扩展点只有两个（新增统一体、替换流实现）’无源码枚举或测试核对；其余扩展路径未被排除。",
+          "impact": "扩展点边界未被证明收敛。",
+          "retest": "补扩展点白名单源码核对与负向用例。"
+        }
+      }
+    },
+    {
+      "id": "E6",
+      "group": "引擎（10 条）",
+      "text": "唯一定时器：全局只有一个定时器堆，注册 `(body_id, kind, interval, end_time)`",
+      "source": "v0.7 F-ENG-15/25、v11.0 E15、v22.0 T5",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_engine.py::test_timer_renew_before_publish",
+        "excerpt": "全局唯一定时器堆，注册 (body_id, kind, interval, end_time)；非法注册被拒绝。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "E7",
+      "group": "引擎（10 条）",
+      "text": "触发顺序**先续订、再发布** TimerEvent；顺序不可颠倒",
+      "source": "v0.7 N-27、v11.0 §3.2、v22.0 T2",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_engine.py::test_timer_renew_before_publish",
+        "excerpt": "触发顺序先续订、再发布 TimerEvent；test_stage2_delay_feedback 续订保持节拍用例同向佐证。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "E8",
+      "group": "引擎（10 条）",
+      "text": "定时器不调用统一体 fn、不等待处理结果、不返回 next_trigger",
+      "source": "v0.7 N-28、v22.0 T3/T4",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_signal_pool.py::test_s7_pool_fn_never_returns_next_trigger",
+        "excerpt": "定时器不调统一体 fn、不等处理结果、不返回 next_trigger；pool fn / delay fn 均不返回下一触发。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "E9",
+      "group": "引擎（10 条）",
+      "text": "**定时器堆不快照**；回放靠重放 TimerEvent 或重建注册堆",
+      "source": "v0.7 F-BT-12、v11.0 E17、v22.0 T7",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_engine.py::test_timer_heap_is_not_snapshotted",
+        "excerpt": "定时器堆不快照；回放靠重放 TimerEvent/重建注册堆。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "E10",
+      "group": "引擎（10 条）",
+      "text": "统一体递归在 fn 内完成；引擎只调用顶层统一体，不感知递归深度",
+      "source": "v0.7 F-ENG-22、v11.0 §3.3",
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": null,
+        "excerpt": null,
+        "evidence_file": null,
+        "gap": {
+          "desc": "‘递归在 fn 内完成、引擎只调顶层、不感知递归深度’无直接测试；递归深度边界未被核对。",
+          "impact": "递归职责边界未被测试守护。",
+          "retest": "补嵌套子体调用用例，断言引擎不感知递归深度、递归在统一体 fn 内闭合。"
+        }
+      }
+    },
+    {
+      "id": "U1",
+      "group": "统一体结构与协议（16 条）",
+      "text": "统一体有且只有 **8 字段**：id / fn / state / subscribe / produce / timer / children / ui；不存在第 9 字段",
+      "source": "**v18.0 §2.1**、**v21.0 §1**、v22.0 P1",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_dashboard_view.py::test_eight_fields_and_required",
+        "excerpt": "8 字段 id/fn/state/subscribe/produce/timer/children/ui；bootstrap-probe schema_S body_allowed_eight 恰为这 8 项，无第 9 字段。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "U2",
+      "group": "统一体结构与协议（16 条）",
+      "text": "**必填 3**：id、fn、ui；**可变 5**：state、subscribe、produce、timer、children",
+      "source": "**v20.0 §6.2**、**v21.0**、v25.0",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_body_form.py::test_c1_subscribe_derives_in_port",
+        "excerpt": "必填 3（id/fn/ui）、可变 5（state/subscribe/produce/timer/children）；缺 fn/ui 在 formation_block 被拒。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "U3",
+      "group": "统一体结构与协议（16 条）",
+      "text": "**R1** id 全局唯一",
+      "source": "**v19.0 R1**、v21.0 R1",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_formation_block.py::test_duplicate_id",
+        "excerpt": "R1 id 全局唯一；缺失/重复/父子子体重复 id 均被拒。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "U4",
+      "group": "统一体结构与协议（16 条）",
+      "text": "**R2** fn 签名 `(state, events) -> (state, events)` 匹配；效果只含 StateUpdate / EventProduce（无 IO、无全局变量、不调用其他统一体）",
+      "source": "**v19.0 R2**、v21.0 R2",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_env_rules.py::test_l2_fn_raises_fails_contract",
+        "excerpt": "R2 fn 签名 (state,events)->(state,events)；效果仅 StateUpdate/EventProduce；fn 抛错/越界违反契约被环境规则拦下。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "U5",
+      "group": "统一体结构与协议（16 条）",
+      "text": "**R3** subscribe/produce 引用的流必须已声明",
+      "source": "**v19.0 R3**",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_formation_block.py::test_undeclared_stream",
+        "excerpt": "R3 subscribe/produce 引用的流必须已声明；未声明流被拒。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "U6",
+      "group": "统一体结构与协议（16 条）",
+      "text": "**R4** timer 合法：`interval > 0`，`end_time > now`（或 inf）",
+      "source": "**v19.0 R4**",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_formation_block.py::test_timer_interval_zero",
+        "excerpt": "R4 timer 合法：interval>0、end_time>now；interval 为 0、end_time 已过被拒。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "U7",
+      "group": "统一体结构与协议（16 条）",
+      "text": "**R5** children 子体递归符合本协议",
+      "source": "**v19.0 R5**",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_signal_pool.py::test_s6_children_state_is_real_not_decorative",
+        "excerpt": "R5 children 子体递归符合本协议；子体状态真实、快照往返、同源输入回放字节一致。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "U8",
+      "group": "统一体结构与协议（16 条）",
+      "text": "**R6** ui 覆盖所有已填字段（subscribe/produce/fn/state/timer/children）",
+      "source": "**v19.0 R6**",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_body_form.py::test_c10b_configured_field_requires_element_coverage",
+        "excerpt": "R6 ui 覆盖所有已填字段（subscribe/produce/fn/state/timer/children）；字段已配而 ui 无元素被拒。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "U9",
+      "group": "统一体结构与协议（16 条）",
+      "text": "**R7** ui 不可为空",
+      "source": "**v19.0 R7**",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_formation_block.py::test_missing_ui",
+        "excerpt": "R7 ui 不可空；缺 ui / 空 ui 被拒。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "U10",
+      "group": "统一体结构与协议（16 条）",
+      "text": "**R8** 有 state 则 ui 必须有 state 区",
+      "source": "**v19.0 R8**",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_body_form.py::test_c4_state_derives_state_region",
+        "excerpt": "R8 有 state 则 ui 必须有 state 区。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "U11",
+      "group": "统一体结构与协议（16 条）",
+      "text": "**R9** 双向订阅（共价键）必须有延迟统一体打断",
+      "source": "**v21.0 R9**",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_stage2_delay_feedback.py::test_s5_loop_has_all_four_stages_and_closes",
+        "excerpt": "R9 双向订阅（共价键）必须经延迟统一体打断；闭环反馈环经 delay_feedback 四阶段闭合。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "U12",
+      "group": "统一体结构与协议（16 条）",
+      "text": "**R10** children 深度 ≤ 4（K/L/M/N 层）",
+      "source": "**v21.0 R10**",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_formation_block.py::test_depth_over_4",
+        "excerpt": "R10 children 深度 ≤4；超限被拒。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "U13",
+      "group": "统一体结构与协议（16 条）",
+      "text": "**R11** children 数 ≤ 单层容量 **K:2 / L:8 / M:18 / N:32**",
+      "source": "**v21.0 R11**",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_formation_block.py::test_children_over_capacity",
+        "excerpt": "R11 单层容量 K:2/L:8/M:18/N:32；超容量、槽位重叠被拒（hund_slot_overlap）。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "U14",
+      "group": "统一体结构与协议（16 条）",
+      "text": "**R12** 产物哈希 == 重新生成哈希（不可手改）；产物带 GENERATED 头 + 哈希",
+      "source": "**v21.0 R12**、v11.0 E8",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_t28_bytes.py::test_all_artifacts_byte_identical_to_regeneration",
+        "excerpt": "R12 产物哈希==重生成哈希；产物带 GENERATED 头+哈希；篡改产物被检出、同源两次 store 哈希一致。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "U15",
+      "group": "统一体结构与协议（16 条）",
+      "text": "**32 形态**：可变 5 字段各有/无 → 2⁵ = 32；**F00、F16 非法**，其余 30 合法；字段组合 ∉ 32 → 生成失败",
+      "source": "**v21.0 §4**、v20.0 §6.2",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_stage2_fullspace.py::test_bit_weights_reproduce_all_32_documented_rows",
+        "excerpt": "32 形态表复现；F00/F16 非法，其余 30 合法往返；三表示一致；非法形态被拒。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "U16",
+      "group": "统一体结构与协议（16 条）",
+      "text": "八隅体 = 8 字段饱和：必填齐 + 外围自洽（R1–R12 通过）= 稳定；不稳定 → 生成失败",
+      "source": "v20.0 §1.2、v25.0 §5.3",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_formation_block.py::test_legal_config_passes",
+        "excerpt": "八隅体饱和（必填齐 + R1–R12 通过）才稳定；不稳定配置生成失败（legal config 通过 + 各违规用例被拒反向佐证）。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "K1",
+      "group": "键合 / 拓扑 / 容量（5 条）",
+      "text": "键合合法性：上游有 produce 且下游有 subscribe 才合法；否则生成失败（离子键=单向，金属键=扇出/汇流）",
+      "source": "**v21.0 §5.1 R14**、v22.0 §1.4",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_formation_block.py::test_bonding_no_upstream",
+        "excerpt": "上游有 produce 且下游有 subscribe 键合才合法；无上游键合/有输入无输出被拒。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "K2",
+      "group": "键合 / 拓扑 / 容量（5 条）",
+      "text": "泡利不相容（R15）：全局 id 唯一，同一 id 不得出现两次（含不同父体的子体之间）",
+      "source": "**v23.0 R15**、v21.0 §5.3",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_formation_block.py::test_child_duplicate_of_parent_id",
+        "excerpt": "泡利不相容：全局 id 唯一，不同父体子体间同一 id 也被拒。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "K3",
+      "group": "键合 / 拓扑 / 容量（5 条）",
+      "text": "洪特规则（R16）：同一父体下子体占不同槽位不重叠；槽位冲突 → 生成失败",
+      "source": "**v23.0 R16**、v21.0 §5.4",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_formation_block.py::test_hund_slot_overlap",
+        "excerpt": "洪特规则：同父体子体占不同槽位不重叠；槽位冲突被拒。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "K4",
+      "group": "键合 / 拓扑 / 容量（5 条）",
+      "text": "反馈环必须经显式延迟统一体打断；无延迟的双向环 → 拒绝启动",
+      "source": "v0.7、v11.0 §7.3、v22.0 E8",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_stage2_delay_feedback.py::test_s5_loop_has_all_four_stages_and_closes",
+        "excerpt": "反馈环必须经显式延迟统一体打断；无延迟双向环被环境/阵法拒绝（闭环用例经 delay 体成立）。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "K5",
+      "group": "键合 / 拓扑 / 容量（5 条）",
+      "text": "能量最低（叶子优先）：复合过多 → 告警（**软约束**，不失败）",
+      "source": "v21.0 §6.3 B1、v19.0",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_k5_soft_warning.py::test_k5_warning_is_soft_not_in_problems",
+        "excerpt": "能量最低（叶子优先）：复合过多为软告警，进 warning 通道而不判失败、不进 problems。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "M1",
+      "group": "元统一体与生成（11 条）",
+      "text": "元统一体六件通用事（G1 配置解释 / G2 资源加载 / G3 协议组合器 / G4 渲染器 / G5 校验器 / G6 管线）为常数核心",
+      "source": "v9.0 §1.1、v11.0 §5.1",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "source",
+        "ref": "v2/meta/meta_body.py:38",
+        "excerpt": "元统一体六件通用事（配置解释/资源加载/协议组合/渲染/校验/管线）为常数核心；六件事由 meta_body 签名与 dashboard_view 等测试承载。",
+        "evidence_file": "v2/meta/meta_body.py",
+        "gap": null
+      }
+    },
+    {
+      "id": "M2",
+      "group": "元统一体与生成（11 条）",
+      "text": "元统一体只做“读 8 槽 + 填 8 槽”，**无类型分支、无片段语义分类、无内容解析**",
+      "source": "**v10.0 §4.1/§4.3 F6**、v11.0 §5.2",
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": null,
+        "excerpt": null,
+        "evidence_file": null,
+        "gap": {
+          "desc": "‘元统一体只读写 8 槽、无类型分支/片段语义分类/内容解析’无专用测试；codegen.py 仍按 behavior kind 具名分支（见 M3）。",
+          "impact": "无类型分支/无内容解析的纪律未被测试守护。",
+          "retest": "补 meta 源码扫描：无类型分支、无片段分类、无内容解析；移除 codegen 具名 kind 分支或改为配置驱动。"
+        }
+      }
+    },
+    {
+      "id": "M3",
+      "group": "元统一体与生成（11 条）",
+      "text": "代码线不含任何具体算子名/模板名/schema 名/流名（静态扫描）",
+      "source": "**v9.0 V6**、**v14.0 B1–B4**、v12.0 R8",
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": null,
+        "excerpt": null,
+        "evidence_file": null,
+        "gap": {
+          "desc": "静态扫描缺失；v2/meta/codegen.py:24–49 仍硬编码 rolling_indicator/delay_feedback/dashboard_view/signal_pool/factor_perf 等具名 behavior 分支。",
+          "impact": "代码线混入具体业务名，违反‘代码线不含算子/模板/schema/流名’。",
+          "retest": "补静态扫描证明 meta 代码线无具体业务名；将具名分支改为资源/配置驱动。"
+        }
+      }
+    },
+    {
+      "id": "M4",
+      "group": "元统一体与生成（11 条）",
+      "text": "元统一体只依赖 8 不变量（I1–I8）；依赖白名单之外的 import → 链接失败",
+      "source": "**v14.0 §2.3**、v12.0 §1.2",
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": null,
+        "excerpt": null,
+        "evidence_file": null,
+        "gap": {
+          "desc": "‘只依赖 8 不变量白名单、白名单外 import 链接失败’无 import 白名单测试；meta 尚引入 yaml/pathlib/ui 设计模块等。",
+          "impact": "依赖白名单未被门禁守护。",
+          "retest": "补 import 白名单校验与越界 import 失败用例。"
+        }
+      }
+    },
+    {
+      "id": "M5",
+      "group": "元统一体与生成（11 条）",
+      "text": "新增算子/模板/schema/形态/业务/看板/UI 视图 → 元统一体行数 diff = 0",
+      "source": "v9.0 §5.1、v12.0 R7",
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": null,
+        "excerpt": null,
+        "evidence_file": null,
+        "gap": {
+          "desc": "‘新增算子/模板/schema/形态/看板/视图→meta 行数 diff=0’无跨新增用例的行数 diff 测试；当前仅 loc 常数快照。",
+          "impact": "元核心不随业务膨胀的承诺缺回归证据。",
+          "retest": "补新增业务体后 meta 行数 diff=0 的对照测试。"
+        }
+      }
+    },
+    {
+      "id": "M6",
+      "group": "元统一体与生成（11 条）",
+      "text": "三线分离：代码线（常数）/ 资源线（五类 Resource，SDK 半外置）/ 配置线（GeneratorConfig，用户）",
+      "source": "v9.0 §0.3、v11.0 §6",
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": null,
+        "excerpt": null,
+        "evidence_file": null,
+        "gap": {
+          "desc": "代码线/资源线/配置线三线分离无白名单/扫描核对证据。",
+          "impact": "三线归属边界未被守护。",
+          "retest": "补三类归属源码清单与越界引用校验。"
+        }
+      }
+    },
+    {
+      "id": "M7",
+      "group": "元统一体与生成（11 条）",
+      "text": "三条配置铁律：R1 只引用资源不内联实现；R2 只声明组合不描述过程；R3 只含数据不含逻辑",
+      "source": "v9.0 §3.3、v11.0 §6.2",
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": null,
+        "excerpt": null,
+        "evidence_file": null,
+        "gap": {
+          "desc": "三条配置铁律（只引用资源不内联/只声明组合不描述过程/只含数据不含逻辑）中 R3‘只含数据不含逻辑’无静态扫描核对。",
+          "impact": "配置含逻辑的风险未被自动排查。",
+          "retest": "补配置纯数据扫描，内联实现/过程描述/逻辑语句均被拒。"
+        }
+      }
+    },
+    {
+      "id": "M8",
+      "group": "元统一体与生成（11 条）",
+      "text": "五类资源库统一 ResourceProtocol：key/kind/version/paramSchema/provides/requires/selfTest/describe",
+      "source": "v9.0 §2.3、v11.0 §6.1、v12.0 R4",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_resource_protocol.py::test_every_registered_operator_schema_is_describable",
+        "excerpt": "五类资源统一 ResourceProtocol：key/kind/version/paramSchema/provides/requires/selfTest/describe；未知资源 KeyError 且 selftest=false。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "M9",
+      "group": "元统一体与生成（11 条）",
+      "text": "设计期分散、编译期固化、运行时扁平；运行时无 lookup/parse_config/describe/expand_template",
+      "source": "v11.0 §1.6/§9.1、v12.0 A6",
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": null,
+        "excerpt": null,
+        "evidence_file": null,
+        "gap": {
+          "desc": "‘运行时无 lookup/parse_config/describe/expand_template’无运行期扫描/残留断言测试。",
+          "impact": "运行时是否残留配置期能力未被核对。",
+          "retest": "补运行期调用面扫描，断言无 lookup/解析配置/描述/模板展开残留。"
+        }
+      }
+    },
+    {
+      "id": "M10",
+      "group": "元统一体与生成（11 条）",
+      "text": "模块开关零成本：关闭 = 编译期不生成、运行时无字段、引擎侧无条目",
+      "source": "v4.0、v11.0 E18",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_module_switch.py::test_s14_all_off_removes_module_data_at_compile_time",
+        "excerpt": "模块开关零成本：关闭=编译期不生成、运行时无字段、引擎侧无条目；off 标记不落产物载荷。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "M11",
+      "group": "元统一体与生成（11 条）",
+      "text": "纯组织容器编译期消除为零成本转发，行为等价",
+      "source": "v0.5、v11.0 E19",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_compile_elimination.py::test_pure_container_eliminated_and_children_promoted",
+        "excerpt": "纯组织容器编译期消除为零成本转发，子体提升并保持身份/fn，端口重写并入父订阅；行为等价。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "B1",
+      "group": "自举（6 条）",
+      "text": "**B1** 种子生成 L1（完整元统一体），L1 通过种子同款样例",
+      "source": "v8.0 §3.2、v11.0 §5.4",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "probe",
+        "ref": "raw/bootstrap-probe.log",
+        "excerpt": "种子生成 L1（完整元统一体）；l1_regen_equal=true，L1 产物 sha256 一致。",
+        "evidence_file": "raw/bootstrap-probe.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "B2",
+      "group": "自举（6 条）",
+      "text": "**B2** L1 生成 L1'，L1' 可加载运行",
+      "source": "v8.0、v11.0",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "probe",
+        "ref": "raw/bootstrap-probe.log",
+        "excerpt": "L1 生成 L1' 可加载运行；runtime_load 14/14 all_ok，loaded 全 true。",
+        "evidence_file": "raw/bootstrap-probe.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "B3",
+      "group": "自举（6 条）",
+      "text": "**B3** L1 与 L1' 在 **N≥20** 个配置上输出**字节一致**（哈希比对）",
+      "source": "v8.0 §3.2、v11.0",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_stage3_live_and_stage4_independent.py::test_stage4_independent_evidence_20_rounds_and_rollback",
+        "excerpt": "B3：N≥20 个独立子进程（PYTHONHASHSEED 0..19）L1 产物/行为/state 哈希逐字节一致；stage4 20 轮证据。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "B4",
+      "group": "自举（6 条）",
+      "text": "**B4** L1 生成配置 schema S；S 校验 L1 自身配置零错误；用 S 重配置 L1 行为不变",
+      "source": "v8.0 §3.3、v11.0",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "probe",
+        "ref": "raw/bootstrap-probe.log",
+        "excerpt": "B4：schema_S 自描述；validates_self=true、body_shape_errors=[]、rejects_invalid=true，body_count=14/stream_count=18。",
+        "evidence_file": "raw/bootstrap-probe.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "B5",
+      "group": "自举（6 条）",
+      "text": "引擎**不参与**自举（引擎是常数，靠注入参数化，不被生成）",
+      "source": "v11.0 §1.7、v12.0 A7",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "probe",
+        "ref": "raw/bootstrap-probe.log",
+        "excerpt": "B5：引擎不参与自举；engine_participates=false，engine_import_attempts=[]。",
+        "evidence_file": "raw/bootstrap-probe.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "B6",
+      "group": "自举（6 条）",
+      "text": "自举失败可回滚到种子（回滚脚本必须演练通过）",
+      "source": "v8.0 S1-6、v12.0 T3-9",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_stage3_live_and_stage4_independent.py::test_rollback_to_seed_real_tree_roundtrip",
+        "excerpt": "B6：自举失败可回滚到种子；真实临时产物树篡改/删除/新增/改体后快照→回滚→逐文件哈希与种子一致。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "V1",
+      "group": "色身与可视化（11 条）",
+      "text": "**ui 必填**：没有 ui 生成不出来 → 无统一体 → 画布无卡片 → 能力不存在（**结构强制**）",
+      "source": "**v17.0 U1**、**v18.0 §4.1**、v16.0 R4",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_formation_block.py::test_missing_ui",
+        "excerpt": "ui 必填结构强制：无 ui 生成不出来→无统一体→无卡片；缺/空 ui 在阵法被拒。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "V2",
+      "group": "色身与可视化（11 条）",
+      "text": "ui **继承自模板统一体**；可扩展、不可删除模板元素；继承后为空 → 生成失败",
+      "source": "**v17.0 U2**",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_body_form.py::test_c8_inheritance_keeps_template_elements",
+        "excerpt": "ui 继承自模板统一体；可扩展、不可删除模板元素；继承后为空生成失败。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "V3",
+      "group": "色身与可视化（11 条）",
+      "text": "功能字段 ↔ ui 元素**一一对应**；配了字段但 ui 无元素 → 生成失败；ui 有元素但字段没配 → 显示“—”并标灰",
+      "source": "**v17.0 U3**、v18.0 §4.2",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_body_form.py::test_c10b_configured_field_requires_element_coverage",
+        "excerpt": "功能字段↔ui 元素一一对应；配字段无元素被拒；ui 有元素而字段未配显示‘—’标灰。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "V4",
+      "group": "色身与可视化（11 条）",
+      "text": "运行时无真实数据 → **标红** → 完成看板标“未完成”",
+      "source": "**v17.0 U4**、v18.0 §4.3",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_ui_visualization.py::test_no_evidence_is_all_grey_and_grey_border",
+        "excerpt": "运行时无真实数据→标红/灰→完成看板标未完成；无证据全灰灰框，单失败仅该格转红。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "V5",
+      "group": "色身与可视化（11 条）",
+      "text": "异常标红 6 规则：有输入无输出 3s / 定时在跑无输入（黄）/ 输出>0 下游无输入（连线标红）/ state 快照缺失 / 测试失败（测试点红）/ 定时超期（黄）",
+      "source": "**v17.0 §4.3**",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_anomaly_rules.py::test_rule1_fires_after_3s",
+        "excerpt": "异常标红 6 规则：有输入无输出 3s/定时在跑无输入(黄)/输出>0 下游无输入/state 快照缺失/测试失败/定时超期(黄)；19 项规则用例。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "V6",
+      "group": "色身与可视化（11 条）",
+      "text": "**画布 = 元统一体的 `ui` 字段**：世界坐标、无穷大、层级 背景→连线→卡片→浮层、8 类图元",
+      "source": "**v24.0 §1**",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_constraint_static_r18.py::test_v6_canvas_is_meta_ui_field_with_world_infinite_layers_primitives",
+        "excerpt": "meta.self ui.画布：size=infinite、coordinate=world、layers=[背景,连线,卡片,浮层]、primitives 8 类（矩形/圆角矩形/圆/线段/贝塞尔曲线/文字/进度条/颜色）；连线 shape=贝塞尔曲线、particles=true；画布归属 meta.self 的 ui 字段。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "V7",
+      "group": "色身与可视化（11 条）",
+      "text": "**渲染 = 元统一体 `fn` 的第 2 步**：解释配置 → 增量渲染帧（add/update/remove/move），diff 上次渲染状态",
+      "source": "**v24.0 §2**",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_constraint_static_r18.py::test_v7_render_frame_is_incremental_diff_not_full_replay",
+        "excerpt": "增量帧 diff：首次 ConfigChange 帧 ops>100（541 图元）；同配置重发 ops=[] 零增量；单点 role 修改仅 1 条 update，非全量重放。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "V8",
+      "group": "色身与可视化（11 条）",
+      "text": "**显示终端 = 引擎输出端的消费者**（与行情源=输入端生产者对称）；不是统一体（统一体不做 IO）",
+      "source": "**v24.0 §3/§7**",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_terminal_contract.py::test_terminal_sink_only_records_frames",
+        "excerpt": "显示终端=引擎输出端消费者（与源端生产者对称）；不是统一体，不做 IO。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "V9",
+      "group": "色身与可视化（11 条）",
+      "text": "显示终端只画像素：接收渲染帧 → 画；代码常数，写一次不再改；可替换（浏览器/TUI/桌面）",
+      "source": "**v24.0 §3.3/§7.2**、v11.0 §7",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_terminal_contract.py::test_terminal_collate_does_not_compute",
+        "excerpt": "终端只画像素：只记录帧、collate 不计算、订阅而不产出；可替换（浏览器/TUI/桌面）。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "V10",
+      "group": "色身与可视化（11 条）",
+      "text": "配置变更 → 画布更新：**v24.0 全链路 <25ms**（任务书采用此口径；v17/v18 <100ms 见冲突 C8）",
+      "source": "**v24.0 §8**",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "probe",
+        "ref": "raw/v10-probe.log",
+        "excerpt": "v10_latency_probe R18 复跑：30 轮、max 4.931ms / p95 4.837ms / median 4.6391ms < 25ms，all_under_limit=true；测试 test_v10_config_to_canvas_server_push_under_25ms 与桥接用例通过。口径：服务端全链路（不含浏览器像素绘制/网络）。留档 JSON v2/evidence/h-wb/V10-latency.json（30 轮 max 4.931ms）。",
+        "evidence_file": "raw/v10-probe.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "V11",
+      "group": "色身与可视化（11 条）",
+      "text": "画布不读代码、只读配置与事件；界面层只渲染渲染帧，不做任何计算（无第二数据通道）",
+      "source": "v15.0 §5.2、v18.0 §5.3、v12.0 R12",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_constraint_static_r18.py::test_v11_terminal_reads_only_frames_and_has_no_second_channel",
+        "excerpt": "terminal/server.py 不 import v2.engine/v2.core/v2.meta；on_frame 仅 frames.append+广播，无引擎计算调用；terminal.js 只经 WebSocket 消费 RenderFrame，无第二数据通道。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "G1",
+      "group": "结界（7 条）",
+      "text": "三层结界串联、逐层必经、无旁路：**阵法 → 色身 → 生活环境**；任一层不过 = 在系统中不存在",
+      "source": "**v23.0 §4**、v25.0 §1",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_env_rules.py::test_l4_input_without_output_fails_property",
+        "excerpt": "三层结界串联必经：阵法（formation）→色身（body_form）→生活环境（env rules）；任一层不过即不存在。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "G2",
+      "group": "结界（7 条）",
+      "text": "结界层次（最终，v25.0 修正）：**最外 无穷画布 → 协议汽泡（最大）→ 色身（中）→ 生活环境（内）**",
+      "source": "**v25.0 §1.1 V1**",
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": null,
+        "excerpt": null,
+        "evidence_file": null,
+        "gap": {
+          "desc": "v25 层次顺序（最外 无穷画布→协议汽泡→色身→生活环境）无结构断言；可视化测试只验布局。",
+          "impact": "结界层次顺序未被证据固化。",
+          "retest": "补层次结构核对，断言由外到内的层级归属与顺序。"
+        }
+      }
+    },
+    {
+      "id": "G3",
+      "group": "结界（7 条）",
+      "text": "阵法逐条检查 R1–R16，任一条失败即返回，输出**规则编号**",
+      "source": "**v23.0 §1.2/§1.3**",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_formation_block.py::test_undeclared_stream",
+        "excerpt": "阵法逐条检查 R1–R16，任一条失败即返回并输出规则编号；22 项阵法违规用例。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "G4",
+      "group": "结界（7 条）",
+      "text": "色身 10 条派生规则（C1–C10）：配置字段 → ui 元素；继承模板；缺元素生成失败",
+      "source": "**v23.0 §2.2/§2.5**",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_body_form.py::test_c10b_configured_field_requires_element_coverage",
+        "excerpt": "色身 C1–C10 派生规则：配置字段→ui 元素、继承模板、缺元素生成失败；14 项色身用例。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "G5",
+      "group": "结界（7 条）",
+      "text": "生活环境 T1–T7：契约 / 快照 / 属性 / 集成 / 删除检验 / 回放一致 / 定时序列一致",
+      "source": "**v23.0 §3.2**",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_env_rules.py::test_l5_upstream_missing_fails_integration",
+        "excerpt": "生活环境 T1–T7：契约/快照/属性/集成/删除/回放一致/定时序列一致；12 项环境规则用例。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "G6",
+      "group": "结界（7 条）",
+      "text": "结界代码上锁：进 CI 白名单、预提交钩子拒绝改动、改动需 ≥2 人审批；AI 只有配置写权限",
+      "source": "**v23.0 §5**、v14.0",
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": null,
+        "excerpt": null,
+        "evidence_file": null,
+        "gap": {
+          "desc": "结界上锁当前未闭环：lock exit 1 / LOCK_MISMATCH 12，三单 pending、approvers=[]、无 signer、seal 未执行；机制测试虽绿，但结界代码尚未被批准上锁；本轮改动已落入 HEAD 6d2f4a9（见边界核对，v2/engine 零改动）。",
+          "impact": "结界代码未处于已上锁/已批准保护状态，G6 的‘已上锁’当前不成立。",
+          "retest": "人类书面审批（≥2 人、互异、非作者）闭环后 lock.py seal 重封并重跑故意违规测试；核对 CI 白名单/钩子/审批链路全绿。"
+        }
+      }
+    },
+    {
+      "id": "G7",
+      "group": "结界（7 条）",
+      "text": "结界有效性判据：**故意违规测试 ≥7 个全部被拦住**（阵法 15 个验证用例 P1–P15 + 色身 10 个 C1–C10 + 生活环境 10 个 L1–L10 为其扩展）",
+      "source": "**v23.0 §7 V5**、任务书 §四",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_formation_block.py::test_depth_over_4",
+        "excerpt": "故意违规测试 ≥7 全拦：阵法 22 + 色身 14 + 环境 12 违规用例全部被拒，远超 ≥7 阈值。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "T1",
+      "group": "测试与环境（6 条）",
+      "text": "测试是统一体（8 协议同构），跑在同一引擎、消费同一批事件、产出 TestResultEvent",
+      "source": "**v13.0 V1/V2/V5**",
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": null,
+        "excerpt": null,
+        "evidence_file": null,
+        "gap": {
+          "desc": "测试未证明为 8 字段统一体跑在同一引擎、消费同一批事件并产出 TestResultEvent：pytest 主体为外部脚本；v2/config/bodies 14 体中无测试统一体；TestResultEvent 无生产体在引擎内产出。",
+          "impact": "‘测试是统一体而非外挂脚本’的核心口径未被证据覆盖。",
+          "retest": "在配置中注册 8 字段测试统一体，于同引擎消费事件并产出 TestResultEvent，补端到端用例。"
+        }
+      }
+    },
+    {
+      "id": "T2",
+      "group": "测试与环境（6 条）",
+      "text": "5 层测试能力 L1 黑盒 / L2 镜像 / L3 注入 / L4 白盒 / L5 时间旅行",
+      "source": "**v13.0 V3**",
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": null,
+        "excerpt": null,
+        "evidence_file": null,
+        "gap": {
+          "desc": "L1 黑盒/L2 镜像/L3 注入/L4 白盒/L5 时间旅行五层测试能力无分层报告或用例；layers.log 的 L1–L5 是代码分层，非测试能力层。",
+          "impact": "五层测试能力缺失证据。",
+          "retest": "补五层测试能力对照与各层代表用例，形成五层报告。"
+        }
+      }
+    },
+    {
+      "id": "T3",
+      "group": "测试与环境（6 条）",
+      "text": "先测后开发：开发统一体前先完善对应类型的测试统一体；开发/测试/审核并行",
+      "source": "**v13.0 §4.1 V9**、任务书 §五.5",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "probe",
+        "ref": "raw/test-first-gate.log",
+        "excerpt": "先测后开发门禁：21 对 test/impl mtime+sha256 留档 ok、0 违规；test_first_gate 拒绝违规并定位用例通过。覆盖范围限于留档 21 对，不证明全部业务先测。",
+        "evidence_file": "raw/test-first-gate.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "T4",
+      "group": "测试与环境（6 条）",
+      "text": "回放一致：同快照 + 同事件重放 → **字节一致**",
+      "source": "v11.0 E17、v12.0 R10、v22.0 S6",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_materializer.py::test_s8_snapshot_plus_replay_is_byte_identical",
+        "excerpt": "回放一致：同快照+同事件重放→字节一致；经引擎回放交付的 store 字节一致。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "T5",
+      "group": "测试与环境（6 条）",
+      "text": "定时序列一致：回测事件时间 = 实盘 wall clock 序列一致",
+      "source": "v0.7 F-BT-09、v12.0 R11",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_stage2_delay_feedback.py::test_sc6_timer_event_time_equals_wall_clock_and_replay_matches",
+        "excerpt": "定时序列一致：回测事件时间=实盘 wall clock，回放匹配；两次运行定时序列一致。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "T6",
+      "group": "测试与环境（6 条）",
+      "text": "删除检验：删任一顶层统一体/产出者/展开态池统一体，其他仍编译运行",
+      "source": "v0.7 F-BIND-13、v11.0 E16、v12.0 R9",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_stage2_delete.py::test_d1_sc8_delete_view__term_display_removed_rest_still_runs",
+        "excerpt": "删除检验：删任一顶层/产出者/展开态池子体，其余仍编译运行；13 项删除用例。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "A1",
+      "group": "演化 / 版本 / 审计（6 条）",
+      "text": "生命周期状态机 `Draft → Validated → Generated → Tested → Published → Archived`，只能经 API 转换，每次转换写审计",
+      "source": "v11.0 §8.5",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_evolution_lifecycle.py::test_a1_lifecycle_only_via_api_and_audited",
+        "excerpt": "生命周期 Draft→Validated→Generated→Tested→Published→Archived 只能经 API 转换，每次转换写审计。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "A2",
+      "group": "演化 / 版本 / 审计（6 条）",
+      "text": "演化只通过配置变更；一次变更原子（要么全成功要么全回滚）；每次变更记录 diff + 理由 + 测试结果 + 风险标记",
+      "source": "**v22.0 Y1–Y3**",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_evolution_lifecycle.py::test_a2_change_record_diff_reason_test_risk_and_atomic_rollback",
+        "excerpt": "演化只经配置变更；一次变更原子（全成功/全回滚）；记录 diff+理由+测试结果+风险标记。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "A3",
+      "group": "演化 / 版本 / 审计（6 条）",
+      "text": "AI 只能操作定义（BodySpec/资源/模板），不能改产物、不能改元统一体/引擎/8 不变量、不能绕过校验发布",
+      "source": "v11.0 §8.3、v14.0、v15.0 §1.1",
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": null,
+        "excerpt": null,
+        "evidence_file": null,
+        "gap": {
+          "desc": "‘AI 只能操作定义、不能改产物/元统一体/引擎/8 不变量、不能绕过校验发布’无越权侧门测试；仅 AI 采纳/拒绝改定义用例部分覆盖。",
+          "impact": "AI 写权限边界未被完整守护。",
+          "retest": "补越权改产物/元/引擎/不变量/绕校验发布的拒绝用例与侧门扫描。"
+        }
+      }
+    },
+    {
+      "id": "A4",
+      "group": "演化 / 版本 / 审计（6 条）",
+      "text": "高风险变更（8 不变量 / 协议 / 引擎 / CI 规则）≥2 人审批；中风险（元统一体实现）≥1 人；低风险（资源/配置）自动",
+      "source": "**v14.0 §2.6**、v22.0 Y4",
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": null,
+        "excerpt": null,
+        "evidence_file": null,
+        "gap": {
+          "desc": "风险分级审批未实现：lock.py 硬性要求恰好 2 人审批，无高风险≥2/中风险≥1/低风险自动的分级路由与测试；当前三单 pending、approvers=[]。",
+          "impact": "中风险/低风险审批路径无实现，分级审批口径不成立。",
+          "retest": "补风险等级→审批人数路由（高 2/中 1/低自动）及对应用例，pending 审批按规则闭环。"
+        }
+      }
+    },
+    {
+      "id": "A5",
+      "group": "演化 / 版本 / 审计（6 条）",
+      "text": "回滚 = 切回上一版配置 + 重新生成 + 恢复快照；回滚后重跑测试；回滚记录进审计",
+      "source": "**v22.0 B1–B5**",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_evolution_lifecycle.py::test_a5_rollback_recorded_and_restores_body",
+        "excerpt": "回滚=切回上一版配置+重新生成+恢复快照；回滚记录进审计并恢复体。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "A6",
+      "group": "演化 / 版本 / 审计（6 条）",
+      "text": "破坏性 schema 变更必须升主版本 + 提供 migration；无 migration → 拒绝恢复",
+      "source": "**v22.0 V1–V6**",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_r16_strict_gaps.py::test_a6_restore_snapshot_refuses_without_migration_and_allows_with_major_migration",
+        "excerpt": "破坏性 schema 变更须升主版本+migration；无 migration 拒绝恢复；降级/未升主版本被拒；带主版本+migration 放行；evolution a6 用例同向佐证。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "C1",
+      "group": "完成与进度（5 条）",
+      "text": "**完成 = 六件事**：① 产物文件存在 ② 重新生成哈希一致 ③ 测试通过 ④ 端到端跑出真实数据 ⑤ 快照能恢复 ⑥ 删掉它别的还能跑",
+      "source": "**v17.0 §6.3**、**v18.0 §4.4**、**v23.0 §4.3**",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_r16_strict_gaps.py::test_stage3_every_template_has_observed_downstream_or_sink_effect",
+        "excerpt": "完成=六件事：产物存在/重生成哈希一致/测试通过/端到端真实数据/快照恢复/删除他者仍跑；stage3 100 模板 six 全 true，85 事件+15 汇副作用全部观测，无下游/汇副作用为 0 的模板（stage3-live-deploy.log）。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    },
+    {
+      "id": "C2",
+      "group": "完成与进度（5 条）",
+      "text": "六件事不看 AI 声明，看系统证据（引擎事件 / 校验器输出 / 画布真实数据）",
+      "source": "v17.0 §6.3、v23.0 §4.3、任务书 §二.3",
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": null,
+        "excerpt": null,
+        "evidence_file": null,
+        "gap": {
+          "desc": "‘六件事不看 AI 声明、看系统证据（引擎事件/校验器输出/画布真实数据）’无‘声明不计入、只计系统证据’的判定用例。",
+          "impact": "证据口径未被门禁固化。",
+          "retest": "补判定用例：仅引擎事件/校验器/画布数据计入完成，AI 声明不产生完成状态。"
+        }
+      }
+    },
+    {
+      "id": "C3",
+      "group": "完成与进度（5 条）",
+      "text": "**进度 = 绿色统一体数 / 总数**，由系统计算，AI 改不了",
+      "source": "**v18.0 §7.3**",
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": null,
+        "excerpt": null,
+        "evidence_file": null,
+        "gap": {
+          "desc": "‘进度=绿色统一体数/总数，由系统计算、AI 改不了’无进度计数计算/防篡改测试。",
+          "impact": "进度计算口径未被证据守护。",
+          "retest": "补进度=绿/总数的系统计算用例与防篡改断言。"
+        }
+      }
+    },
+    {
+      "id": "C4",
+      "group": "完成与进度（5 条）",
+      "text": "5 秒判断单卡状态、5 分钟判断全系统；红 = 未完成，看不见 = 不存在",
+      "source": "v18.0 §6.3、任务书 §五.7",
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": null,
+        "excerpt": null,
+        "evidence_file": null,
+        "gap": {
+          "desc": "5 秒判单卡 / 5 分钟判全系统的判定窗口无时延探针或日志；异常规则阈值为 3s，5s/5min 判时无实测。",
+          "impact": "看板判时 SLA 未取得直接证据。",
+          "retest": "补单卡 5s / 全系统 5min 判定时延探针与样例日志。"
+        }
+      }
+    },
+    {
+      "id": "C5",
+      "group": "完成与进度（5 条）",
+      "text": "配置变更 → 画布同一事件驱动同步；干预 = 改配置 = 画布变 = 下一事务生效，不中断",
+      "source": "v18.0 §5、v15.0 §4、任务书 §五.6",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "v2/tests/test_pipeline_e2e.py::test_config_change_updates_canvas_within_budget",
+        "excerpt": "配置变更→同一事件驱动画布同步；干预=改配置=画布变=下一事务生效，不中断；闸门/面板随配置变更更新。",
+        "evidence_file": "raw/pytest-full.log",
+        "gap": null
+      }
+    }
+  ]
+}

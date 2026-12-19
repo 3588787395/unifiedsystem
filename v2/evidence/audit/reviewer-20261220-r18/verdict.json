@@ -1,0 +1,74 @@
+{
+  "review_round": "R18",
+  "reviewed_at": "2026-12-20",
+  "reviewer": "fixed-reviewer-agent (AI, 非人类审批人)",
+  "head": "6d2f4a9bc69944b4e2caaea0512701f07ace1ff6",
+  "head_parent": "d2b13d2f1e04e4d41c97a8e5087188be56971343",
+  "method": "严格二元终审；不继承 R12–R17 宽松结论；关键命令独立复跑；逐条直接证据，证据不足/未执行即判不通过并写缺口。",
+  "final_verdict": "不通过",
+  "final_verdict_label": "不通过 / 不合格",
+  "measured": {
+    "pytest_full": "574 passed, 0 failed, 195.28s (pytest-full.log)",
+    "governance": "23 passed (governance.log)",
+    "unittest_discover": "10 tests OK (unittest-discover.log)",
+    "lock": "exit 1, LOCK_MISMATCH 12 (lock-status.log)",
+    "verify_artifacts": "exit 0, 0 不一致; 引擎基线九文件全等 (verify-artifacts.log)",
+    "ci_r1_r7": "R1–R7 true (ci-r1-r7.log)",
+    "loc": "engine 332 / meta 639 / seed 157 / formation 286 / body_form 104 / stub 27 (loc.log)",
+    "layers": "L1 7 / L2 3 / L3 6 / L4 30 / L5 3, unclassified=[] (layers.log)",
+    "first_gate": "21 对 ok, 0 violation (test-first-gate.log)",
+    "bootstrap": "l1_regen_equal=true; runtime_load 14/14 all_ok; engine_participates=false; validates_self=true (bootstrap-probe.log)",
+    "stage3": "100/100 live_effect_observed; 85 event + 15 sink; zero_unexpected=[]; six 全 100 (stage3-live-deploy.log)",
+    "stage4": "B1/B2 true; B3 20 子进程 L1/行为哈希全等; B4 schema 自描述; rollback_ok=true; rollback_tree_identical=true (stage4-independent.log)",
+    "t28_behavior": "12/12 matched, exact_state 12, all_equivalent=true; discrimination_self_test 5/5; spec_oracle_ok=true (t28-compare.log)",
+    "ui_e2e": "真实 Chromium headless：10 步全 true、engine_errors=[]；4 张 1440×900 PNG；probe.ui_r18 进引擎、sink 收帧 (ui-e2e-evidence.json)",
+    "hosted": "托管最新运行仍针对 48e38b1：CI 50443001372 success；v2-seal 50443001375 failure step6 (12 锁差量); 7–12 skipped；HEAD 6d2f4a9 未重跑托管"
+  },
+  "counts": {
+    "requirements_pass": 10,
+    "requirements_fail": 7,
+    "constraints_pass": 75,
+    "constraints_fail": 24,
+    "H_total": 25,
+    "H_pass": 2,
+    "H_fail": 23,
+    "WB_total": 14,
+    "WB_pass": 4,
+    "WB_fail": 10,
+    "nc_total": 13,
+    "nc_closed": 6,
+    "nc_open": 7
+  },
+  "blocking_items": [
+    "lock status exit 1 / LOCK_MISMATCH 12；三单 pending（A-form-bit-order / B-ui-forced-visualization / C-module-switch-compile-elimination-syncviz），approvers=[]、无 signer；seal.lock 未变；seal 未执行。",
+    "托管最新运行仍针对 HEAD 48e38b108a666d47136f3cdfc568900ee6233480：CI run 50443001372 completed/success（unittest discover 与 verify_artifacts --all 步均 success）；v2-seal run 50443001375 completed/failure，第 6 步结界锁校验（含待审批检查 + 锁差量须被批准）failure，列出 12 项锁差量，第 7–12 步 loc/pytest/分层先测/R1–R7/stage3/stage4 全部 skipped。当前 HEAD 6d2f4a9bc69944b4e2caaea0512701f07ace1ff6 尚未重跑托管。证据：v2/evidence/ci/hosted-r17/github-hosted-runs.json、v2-seal-50443001375-logs.zip、v2-seal-logs-6-step.txt；zip 与抽取文本 sha256 一致。",
+    "t28_behavior_compare.py 以仓库内既有手写 baseline（operators.py legacy_fn）为对照，对 12 个生成实现逐事件比较 state/outputs。独立复跑：total=12/matched=12/exact_state=12/all_equivalent=true；discrimination_self_test 5/5 变异检出（identical / state_value / output_payload / output_stream / output_extra / output_missing / state_extra_null_allowed 均判等正确）；spec_oracle_ok=true，独立 SMA 规范 oracle（_spec_oracle_sma，不引用 operators.py/生成器）生成体与 legacy 12/12 窗值相等，末窗 101.5；t28 测试通过。"
+  ],
+  "p_items": [
+    {
+      "id": "P0-1 / NC-08（规范 §9 P0-6 结界上锁）",
+      "verdict": "fail",
+      "closed": false,
+      "fact": "lock status exit 1 / LOCK_MISMATCH 12；三单 pending（A-form-bit-order / B-ui-forced-visualization / C-module-switch-compile-elimination-syncviz），approvers=[]、无 signer；seal.lock 未变；seal 未执行。",
+      "impact": "上锁/治理封存门禁红；不得宣布阶段通过或治理封存。",
+      "reopen": "人类书面审批（≥2 人、互异、非作者）闭环后 lock.py seal 重封并重跑故意违规测试。"
+    },
+    {
+      "id": "P2-c（托管 v2-seal 门禁）",
+      "verdict": "fail",
+      "closed": false,
+      "fact": "托管最新运行仍针对 HEAD 48e38b108a666d47136f3cdfc568900ee6233480：CI run 50443001372 completed/success（unittest discover 与 verify_artifacts --all 步均 success）；v2-seal run 50443001375 completed/failure，第 6 步结界锁校验（含待审批检查 + 锁差量须被批准）failure，列出 12 项锁差量，第 7–12 步 loc/pytest/分层先测/R1–R7/stage3/stage4 全部 skipped。当前 HEAD 6d2f4a9bc69944b4e2caaea0512701f07ace1ff6 尚未重跑托管。证据：v2/evidence/ci/hosted-r17/github-hosted-runs.json、v2-seal-50443001375-logs.zip、v2-seal-logs-6-step.txt；zip 与抽取文本 sha256 一致。",
+      "impact": "CI 虽绿，但 v2-seal 在 P0-6 闭环前 fail-closed；不得称全部托管门禁绿。",
+      "reopen": "P0-6 闭环后重封，重跑 v2-seal 使第 6 步通过、7–12 步不再 skipped。"
+    },
+    {
+      "id": "P2-e（T2-8 独立性保留）",
+      "verdict": "fail",
+      "closed": false,
+      "fact": "t28_behavior_compare.py 以仓库内既有手写 baseline（operators.py legacy_fn）为对照，对 12 个生成实现逐事件比较 state/outputs。独立复跑：total=12/matched=12/exact_state=12/all_equivalent=true；discrimination_self_test 5/5 变异检出（identical / state_value / output_payload / output_stream / output_extra / output_missing / state_extra_null_allowed 均判等正确）；spec_oracle_ok=true，独立 SMA 规范 oracle（_spec_oracle_sma，不引用 operators.py/生成器）生成体与 legacy 12/12 窗值相等，末窗 101.5；t28 测试通过。",
+      "independence": "对照 baseline 与生成体同库同作者，非外部第三方实现；合成事件由同一工具生成；虽已补变异分辨力负向自检与独立规范 oracle，仍缺外部第三方独立参照实现或黄金向量，baseline 语义正确性未经外部独立来源复核。证据仅证明‘生成体 ≈ 库内 legacy 基线且通过内部 oracle’，不证明独立实现或外部语义正确。",
+      "impact": "T2-8‘外部独立实现/黄金向量’保留未消除。",
+      "reopen": "提供外部独立参照实现或黄金向量；以外部独立来源复核 baseline 语义正确性。"
+    }
+  ]
+}
