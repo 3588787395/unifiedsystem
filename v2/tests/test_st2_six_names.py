@@ -38,7 +38,7 @@ def test_st2_six_names_all_present_in_config():
     ids = {b["id"] for b in load_config(CONFIG_DIR)["bodies"]}
     missing = [name for name in ST2_SIX if name not in ids]
     assert missing == [], missing
-    assert len(ids) == 14
+    assert len(ids) == 15
 
 
 def test_st2_six_pass_formation_and_body_form():
@@ -60,7 +60,7 @@ def test_meta_diff_zero_when_loading_assembling_generating_all_bodies(tmp_path):
     resolver = Resolver(loader)
     definitions = {b["id"]: assemble(b, resolver) for b in config["bodies"]}
     generated = pipeline.generate(config, definitions, tmp_path)
-    assert len(generated) == 14
+    assert len(generated) == 15
     after = _meta_hashes()
     assert after == before, [k for k in sorted(set(before) | set(after)) if before.get(k) != after.get(k)]
     # 证据留档：写入测试临时目录（不污染仓库）

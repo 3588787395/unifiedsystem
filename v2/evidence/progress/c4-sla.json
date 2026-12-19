@@ -1,0 +1,45 @@
+{
+  "schema": "c4.sla.v1",
+  "all_ok": true,
+  "single_card_window_ms": 5000,
+  "full_system_window_ms": 300000,
+  "single_card_observed_ms": 38.4821,
+  "single_card_within_5s": true,
+  "single_card_log": [
+    {
+      "id": "dashboard_view",
+      "judge_ms": 3.4183,
+      "judge_at_unix": 1797672098.369,
+      "green": true
+    },
+    {
+      "id": "delay_feedback",
+      "judge_ms": 6.432,
+      "judge_at_unix": 1797672098.369,
+      "green": true
+    },
+    {
+      "id": "delta.gen",
+      "judge_ms": 9.2484,
+      "judge_at_unix": 1797672098.369,
+      "green": true
+    },
+    {
+      "id": "exec.order",
+      "judge_ms": 12.6223,
+      "judge_at_unix": 1797672098.369,
+      "green": true
+    },
+    {
+      "id": "factor.perf",
+      "judge_ms": 15.2781,
+      "judge_at_unix": 1797672098.369,
+      "green": true
+    }
+  ],
+  "full_system_observed_ms": 38.4953,
+  "full_system_within_5min": true,
+  "stage3_all_done": true,
+  "stage4_all_ok": true,
+  "evidence_age_seconds": 167.031
+}

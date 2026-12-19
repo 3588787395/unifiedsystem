@@ -1,0 +1,61 @@
+........................................................................ [ 12%]
+........................................................................ [ 24%]
+........................................................................ [ 36%]
+........................................................................ [ 48%]
+................................................................F......F [ 61%]
+........................................................................ [ 73%]
+........................................................................ [ 85%]
+..........................................F............................. [ 97%]
+.........F....                                                           [100%]
+=================================== FAILURES ===================================
+______ test_stage3_every_template_has_observed_downstream_or_sink_effect _______
+
+    def test_stage3_every_template_has_observed_downstream_or_sink_effect():
+        s3 = json.loads((ROOT / "v2/evidence/stage3/live-deploy/live-deploy-evidence.json").read_text(encoding="utf-8"))
+        ts = s3["templates"]
+>       assert len(ts) == 100 and s3["summary"]["all_done"] is True
+E       AssertionError: assert (100 == 100 and False is True)
+E        +  where 100 = len({'tpl.data.00': {'id': 'tpl.data.00', 'domain': 'DATA', 'kind': 'tick_source', 'artifact_sha256': '3cfe0587cc147b878bd...kind': 'tick_source', 'artifact_sha256': 'c835846338a4746d77534cbb74c5d361afadd6280bddb17ba53976889d1d2333', ...}, ...})
+
+v2/tests/test_r16_strict_gaps.py:24: AssertionError
+________________ test_stage3_legacy_factory_blocked_zero_calls _________________
+
+    def test_stage3_legacy_factory_blocked_zero_calls():
+        d = json.loads((ROOT / "v2/evidence/stage3/live-deploy/live-deploy-evidence.json").read_text(encoding="utf-8"))
+        s = d["summary"]
+        assert s["legacy_factory_blocked"] is True and s["legacy_factory_calls"] == 0
+>       assert s["templates_total"] == 100 and s["templates_live_effect_observed"] == 100 and s["all_done"] is True
+E       assert (100 == 100 and 100 == 100 and False is True)
+
+v2/tests/test_r20_governance_gates.py:73: AssertionError
+_____________ test_stage3_live_evidence_all_100_templates_six_done _____________
+
+    def test_stage3_live_evidence_all_100_templates_six_done():
+        ev = ROOT / "evidence/stage3/live-deploy/live-deploy-evidence.json"
+        assert ev.exists()
+        d = json.loads(ev.read_text(encoding="utf-8"))
+        sm = d["summary"]
+        assert sm["templates_total"] == 100 and sm["templates_live_loaded"] == 100
+        assert sm["templates_loaded_from_generated_module"] == 100
+>       assert sm["templates_done_six"] == 100 and sm["all_done"] is True
+E       assert (0 == 100)
+
+v2/tests/test_stage3_live_and_stage4_independent.py:36: AssertionError
+____________ V2PytestProtocolBridge.test_stage3_stage4_evidence_ok _____________
+
+self = <test_unittest_protocol_bridge.V2PytestProtocolBridge testMethod=test_stage3_stage4_evidence_ok>
+
+    def test_stage3_stage4_evidence_ok(self):
+        import json
+        s3 = json.loads((ROOT / "v2/evidence/stage3/live-deploy/live-deploy-evidence.json").read_text(encoding="utf-8"))
+        s4 = json.loads((ROOT / "v2/evidence/stage4/independent-bootstrap-rollback.json").read_text(encoding="utf-8"))
+>       self.assertTrue(s3["summary"]["all_done"])
+E       AssertionError: False is not true
+
+v2/tests/test_unittest_protocol_bridge.py:46: AssertionError
+=========================== short test summary info ============================
+FAILED v2/tests/test_r16_strict_gaps.py::test_stage3_every_template_has_observed_downstream_or_sink_effect
+FAILED v2/tests/test_r20_governance_gates.py::test_stage3_legacy_factory_blocked_zero_calls
+FAILED v2/tests/test_stage3_live_and_stage4_independent.py::test_stage3_live_evidence_all_100_templates_six_done
+FAILED v2/tests/test_unittest_protocol_bridge.py::V2PytestProtocolBridge::test_stage3_stage4_evidence_ok
+4 failed, 586 passed in 137.72s (0:02:17)

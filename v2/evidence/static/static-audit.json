@@ -1,0 +1,708 @@
+{
+  "schema": "static.audit.v1",
+  "L2": {
+    "ok": true,
+    "core_groups": [
+      "engine",
+      "meta"
+    ],
+    "core_file_count": 21,
+    "core_files": [
+      {
+        "group": "engine",
+        "path": "v2/engine/__init__.py",
+        "sha256": "5b5d3b8a54d8384870b230ebd667b55f8596ff9c6b094c67bae1408f3033d770",
+        "lines": 1
+      },
+      {
+        "group": "engine",
+        "path": "v2/engine/bus.py",
+        "sha256": "ae21f1bc5c194ccad45a464d5442d08f3ff39ea75b5c7e9fec02d09bbcf36e9d",
+        "lines": 121
+      },
+      {
+        "group": "engine",
+        "path": "v2/engine/engine.py",
+        "sha256": "024d6ce55ad9f7980c487a142fb14bf1c99b3fd2512fff68de8e4a6082654f21",
+        "lines": 146
+      },
+      {
+        "group": "engine",
+        "path": "v2/engine/envelope.py",
+        "sha256": "7515ef077aea75d03d289047a77b78ef111ad1d72c52904ef230cd372dc7d951",
+        "lines": 65
+      },
+      {
+        "group": "engine",
+        "path": "v2/engine/snapshot.py",
+        "sha256": "ebc5c1b4d9258c2d6c07b73727b263a7419b0ccc13badf851f045b990828b9d0",
+        "lines": 46
+      },
+      {
+        "group": "engine",
+        "path": "v2/engine/timer.py",
+        "sha256": "8fdc706aec1a0ec552d14a7ac04868006743f766e9a07465c93fabef9e4c686d",
+        "lines": 82
+      },
+      {
+        "group": "meta",
+        "path": "v2/meta/__init__.py",
+        "sha256": "cfef1bb331e1983a753c1dc48de893741962d353f69281f4a7776b051a904e05",
+        "lines": 1
+      },
+      {
+        "group": "meta",
+        "path": "v2/meta/assemble.py",
+        "sha256": "73b97effb8b9880c2fcfd5043a7195f6f830a627d6d945a6b236486604d00488",
+        "lines": 167
+      },
+      {
+        "group": "meta",
+        "path": "v2/meta/canvas.py",
+        "sha256": "5d7545eda0ea246019ec07eec0c924f774b3ce7dc75a5f091d695cbf1ce6625e",
+        "lines": 119
+      },
+      {
+        "group": "meta",
+        "path": "v2/meta/codegen.py",
+        "sha256": "1e02296cd12d67a2d7c80db1e7b188e639118cb6ac871fda5435ea04910444f6",
+        "lines": 13
+      },
+      {
+        "group": "meta",
+        "path": "v2/meta/config_loader.py",
+        "sha256": "a3b947d9fc0973541f7f846f9879725a536465013a0b60243325d64be83051b0",
+        "lines": 84
+      },
+      {
+        "group": "meta",
+        "path": "v2/meta/meta_body.py",
+        "sha256": "c3affc9dc7133d44b3cb09730284917f485ff4f056da786c45f7de18c1aeb79c",
+        "lines": 355
+      },
+      {
+        "group": "meta",
+        "path": "v2/meta/resolver.py",
+        "sha256": "5e2053214467c5d7dfeaaab9b2c7e4827be2eb4ce0ca83641c627be44bb7ae99",
+        "lines": 41
+      },
+      {
+        "group": "meta",
+        "path": "v2/meta/runtime.py",
+        "sha256": "d42b80431147c03565d4ea2b934619f94eb9ab8bc51be018cf7cc6cdddc2545a",
+        "lines": 77
+      },
+      {
+        "group": "meta",
+        "path": "v2/core/hash.py",
+        "sha256": "0efd7d1c9dc8163f3a3ac79d908001b32e5ab230f94349640820f84eada9b291",
+        "lines": 23
+      },
+      {
+        "group": "meta",
+        "path": "v2/core/invariants.py",
+        "sha256": "49651ee0703c516801bd15594bd657c3b172789dbc044a25b5796d08feac8607",
+        "lines": 67
+      },
+      {
+        "group": "meta",
+        "path": "v2/core/protocol.py",
+        "sha256": "02c3231e3b15f571d4c5cd9b0b42a54a465807874a390e192d5fc3b319ee441b",
+        "lines": 148
+      },
+      {
+        "group": "meta",
+        "path": "v2/seal/formation.py",
+        "sha256": "069722481b6f051ed222017b241daa022e675364e221525623ae8ca7d7039e3e",
+        "lines": 370
+      },
+      {
+        "group": "meta",
+        "path": "v2/seal/body_form.py",
+        "sha256": "6bd85763a2a0407eed14b30c2615f133fac65716da85aeee9c3659db197753bc",
+        "lines": 146
+      },
+      {
+        "group": "meta",
+        "path": "v2/seeds/seed_core.py",
+        "sha256": "fc09d1798421cff261e1ce92a1ecd5badb43f94ab957d012c713712536d83482",
+        "lines": 41
+      },
+      {
+        "group": "meta",
+        "path": "v2/tests/stub.py",
+        "sha256": "894f6288ce71cb82089d4ef94368608ece88c4cc4e3dbe1196c27928427e0b7b",
+        "lines": 43
+      }
+    ],
+    "third_core_symbols_outside_whitelist": [],
+    "rule": "手写核心仅 engine + meta（含核心常数协议/阵法/色身/种子/最小桩）；核心外不得定义核心符号"
+  },
+  "L10": {
+    "ok": true,
+    "path": "v2/seeds/seed_core.py",
+    "sha256": "fc09d1798421cff261e1ce92a1ecd5badb43f94ab957d012c713712536d83482",
+    "lines": 41,
+    "defs": [
+      "load_seed",
+      "plan",
+      "meta_seed_body",
+      "streams"
+    ],
+    "allowed_defs": [
+      "load_seed",
+      "meta_seed_body",
+      "plan",
+      "streams"
+    ],
+    "forbidden_hits": [],
+    "rule": "种子核心只允许 load_seed/plan/meta_seed_body/streams，不含完整模块/管线/四入口/业务算子模板"
+  },
+  "M4": {
+    "ok": true,
+    "files": [
+      {
+        "path": "v2/meta/meta_body.py",
+        "sha256": "c3affc9dc7133d44b3cb09730284917f485ff4f056da786c45f7de18c1aeb79c",
+        "imports": [
+          "__future__",
+          "json",
+          "typing",
+          "v2.meta",
+          "v2.meta.assemble",
+          "v2.meta.codegen",
+          "v2.meta.core.hash",
+          "v2.meta.core.protocol",
+          "v2.meta.seal.body_form",
+          "v2.meta.seal.formation",
+          "v2.meta.ui",
+          "v2.meta.ui.protocol_visual"
+        ]
+      },
+      {
+        "path": "v2/meta/assemble.py",
+        "sha256": "73b97effb8b9880c2fcfd5043a7195f6f830a627d6d945a6b236486604d00488",
+        "imports": [
+          "__future__",
+          "typing",
+          "v2.meta.core.invariants",
+          "v2.meta.core.protocol",
+          "v2.meta.seal.formation"
+        ]
+      },
+      {
+        "path": "v2/meta/codegen.py",
+        "sha256": "1e02296cd12d67a2d7c80db1e7b188e639118cb6ac871fda5435ea04910444f6",
+        "imports": [
+          "__future__",
+          "typing",
+          "v2.resources.codegen_templates"
+        ]
+      },
+      {
+        "path": "v2/meta/resolver.py",
+        "sha256": "5e2053214467c5d7dfeaaab9b2c7e4827be2eb4ce0ca83641c627be44bb7ae99",
+        "imports": [
+          "__future__",
+          "typing"
+        ]
+      },
+      {
+        "path": "v2/meta/config_loader.py",
+        "sha256": "a3b947d9fc0973541f7f846f9879725a536465013a0b60243325d64be83051b0",
+        "imports": [
+          "__future__",
+          "pathlib",
+          "typing",
+          "v2.meta.core.protocol",
+          "v2.meta.seal.escape_gate",
+          "yaml"
+        ]
+      },
+      {
+        "path": "v2/meta/canvas.py",
+        "sha256": "5d7545eda0ea246019ec07eec0c924f774b3ce7dc75a5f091d695cbf1ce6625e",
+        "imports": [
+          "__future__",
+          "typing",
+          "v2.meta.core.hash",
+          "v2.meta.ui"
+        ]
+      },
+      {
+        "path": "v2/meta/runtime.py",
+        "sha256": "d42b80431147c03565d4ea2b934619f94eb9ab8bc51be018cf7cc6cdddc2545a",
+        "imports": [
+          "__future__",
+          "typing",
+          "v2.meta.assemble",
+          "v2.meta.core.hash",
+          "v2.meta.engine.bus",
+          "v2.meta.engine.engine",
+          "v2.meta.engine.snapshot",
+          "v2.meta.engine.timer",
+          "v2.meta.meta_body",
+          "v2.meta.resolver",
+          "v2.meta.seeds.seed_core",
+          "v2.meta.terminal.server"
+        ]
+      }
+    ],
+    "violations": [],
+    "whitelist": [
+      "__future__",
+      "collections",
+      "dataclasses",
+      "hashlib",
+      "json",
+      "os",
+      "pathlib",
+      "re",
+      "sys",
+      "time",
+      "typing",
+      "v2.core.hash",
+      "v2.core.invariants",
+      "v2.core.protocol",
+      "v2.engine.bus",
+      "v2.engine.engine",
+      "v2.engine.envelope",
+      "v2.engine.snapshot",
+      "v2.engine.timer",
+      "v2.meta",
+      "v2.meta.assemble",
+      "v2.meta.canvas",
+      "v2.meta.meta_body",
+      "v2.meta.resolver",
+      "v2.meta.runtime",
+      "v2.resources.codegen_templates",
+      "v2.resources.loader",
+      "v2.resources.operators",
+      "v2.seal.body_form",
+      "v2.seal.formation",
+      "v2.seeds.seed_core",
+      "v2.terminal.server",
+      "v2.ui.boundary",
+      "v2.ui.canvas_design",
+      "v2.ui.protocol_visual",
+      "yaml"
+    ],
+    "whitelist_prefixes": [
+      "v2.meta.",
+      "v2.core.",
+      "v2.ui."
+    ],
+    "negative_import_subprocess_rejected": true,
+    "rule": "元统一体核心只允许 8 不变量/协议/资源模板/核心运行接口白名单；白名单外 import 链接失败"
+  },
+  "M6": {
+    "ok": true,
+    "lines": {
+      "code": [
+        "v2/core/hash.py",
+        "v2/core/invariants.py",
+        "v2/core/protocol.py",
+        "v2/engine/__init__.py",
+        "v2/engine/bus.py",
+        "v2/engine/engine.py",
+        "v2/engine/envelope.py",
+        "v2/engine/snapshot.py",
+        "v2/engine/timer.py",
+        "v2/meta/__init__.py",
+        "v2/meta/assemble.py",
+        "v2/meta/canvas.py",
+        "v2/meta/codegen.py",
+        "v2/meta/config_loader.py",
+        "v2/meta/meta_body.py",
+        "v2/meta/resolver.py",
+        "v2/meta/runtime.py",
+        "v2/seal/__init__.py",
+        "v2/seal/body_form.py",
+        "v2/seal/escape_gate.py",
+        "v2/seal/formation.py",
+        "v2/seeds/__init__.py",
+        "v2/seeds/seed_core.py"
+      ],
+      "resources": [
+        "v2/resources/__init__.py",
+        "v2/resources/codegen_templates.py",
+        "v2/resources/loader.py",
+        "v2/resources/operators.py"
+      ],
+      "config": [
+        "v2/config/project.yaml",
+        "v2/config/events/feedback_event.yaml",
+        "v2/config/events/config_change.yaml",
+        "v2/config/events/signal_event.yaml",
+        "v2/config/events/runtime_sample.yaml",
+        "v2/config/events/entity_snapshot.yaml",
+        "v2/config/events/bar_event.yaml",
+        "v2/config/events/entity_delta.yaml",
+        "v2/config/events/pool_event.yaml",
+        "v2/config/events/performance_event.yaml",
+        "v2/config/events/factor_event.yaml",
+        "v2/config/events/render_frame.yaml",
+        "v2/config/events/order_event.yaml",
+        "v2/config/events/timer_event.yaml",
+        "v2/config/events/pool_command.yaml",
+        "v2/config/events/bodies_generated.yaml",
+        "v2/config/streams/meta.render.frames.yaml",
+        "v2/config/streams/factor.perf.yaml",
+        "v2/config/streams/pool.signals.commands.yaml",
+        "v2/config/streams/factor.signal.yaml",
+        "v2/config/streams/exec.order.yaml",
+        "v2/config/streams/pool.signals.drain.yaml",
+        "v2/config/streams/pool.signals.yaml",
+        "v2/config/streams/meta.problems.yaml",
+        "v2/config/streams/dashboard.frames.yaml",
+        "v2/config/streams/entity.snapshots.yaml",
+        "v2/config/streams/test.requests.yaml",
+        "v2/config/streams/test.results.yaml",
+        "v2/config/streams/meta.config.changes.yaml",
+        "v2/config/streams/factor.ma20.yaml",
+        "v2/config/streams/engine.runtime.yaml",
+        "v2/config/streams/entity.deltas.yaml",
+        "v2/config/streams/meta.bodies.generated.yaml",
+        "v2/config/streams/feedback.signal.yaml",
+        "v2/config/streams/market.bars.yaml",
+        "v2/config/streams/engine.to_bus.yaml",
+        "v2/config/bodies/delta.gen/body.yaml",
+        "v2/config/bodies/delay_feedback/body.yaml",
+        "v2/config/bodies/sink.factor/body.yaml",
+        "v2/config/bodies/materializer/body.yaml",
+        "v2/config/bodies/tick_source/body.yaml",
+        "v2/config/bodies/term.display/body.yaml",
+        "v2/config/bodies/signal_pool/body.yaml",
+        "v2/config/bodies/exec.order/body.yaml",
+        "v2/config/bodies/factor_calc/body.yaml",
+        "v2/config/bodies/test.runner/body.yaml",
+        "v2/config/bodies/materializer.record/body.yaml",
+        "v2/config/bodies/meta.self/body.yaml",
+        "v2/config/bodies/src.signal/body.yaml",
+        "v2/config/bodies/factor.perf/body.yaml",
+        "v2/config/bodies/dashboard_view/body.yaml"
+      ]
+    },
+    "violations": [],
+    "rule": "代码线/资源线/配置线按目录与 import 方向分离"
+  },
+  "M7": {
+    "ok": true,
+    "files": [
+      {
+        "path": "v2/config/bodies/dashboard_view/body.yaml",
+        "sha256": "6f7c8d39a5b2d1c240f8d2071fd6f7bde87448c369f2f3bd473932b135a8dc6c",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/bodies/delay_feedback/body.yaml",
+        "sha256": "c9b1f4a595cb421914342e9ee7c6da5ed29c8d47084747fc708fe6b9b8b1ee64",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/bodies/delta.gen/body.yaml",
+        "sha256": "1b15c90f9997111d93d5646efb1e7cfa8f3d84b4f6aed28b1a4c306b7f615f98",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/bodies/exec.order/body.yaml",
+        "sha256": "e69176cb35d80fee22e0740c912ef6dad0e9671ab60b5b20d7fa69338611a17d",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/bodies/factor.perf/body.yaml",
+        "sha256": "b04df9156297c8a6d7091f36b3a8b5c4ab5b8bc84bef8c8240eadd3940606dcc",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/bodies/factor_calc/body.yaml",
+        "sha256": "d46405105152e6b3d4f37c94c1b2516f91cf19ac8346bae17207a55d2c7ff48e",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/bodies/materializer/body.yaml",
+        "sha256": "1affbda998da4b3d02be2e5a5ca949219db0eb004ce4e36935acac6e2b1761e9",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/bodies/materializer.record/body.yaml",
+        "sha256": "f185d4e129896c99d7aa695315c3c0ed5c479e7335c57e9b5a83403a810b850d",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/bodies/meta.self/body.yaml",
+        "sha256": "e70fb13b59a54d08372078f0c9412e34a88f0449d0fd9c28b42bb0e0547a3628",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/bodies/signal_pool/body.yaml",
+        "sha256": "ed2e5c4eb70ba6c8cd4ae1603af620e9f804705a6269079e57b4db22e9b1af74",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/bodies/sink.factor/body.yaml",
+        "sha256": "c1299a17b31a584969aa0d98f34879102e4e1e3d688fada1feeab363ce38a4b6",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/bodies/src.signal/body.yaml",
+        "sha256": "3ccd03dcc2c69fd9a67a049fdd59fec6c980c4b1f99b4ff48223e6e3748e015c",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/bodies/term.display/body.yaml",
+        "sha256": "8da88a02da44d69bacb9ec446b0582a4a4b8dc8da0acf8662cf8c96146ea01ba",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/bodies/test.runner/body.yaml",
+        "sha256": "505f31164a8ea274b928911da57f07e37799b0b51d49cbe2a6985f330de807e1",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/bodies/tick_source/body.yaml",
+        "sha256": "3fde40fe555bb2c62efbd918a751f25ee8b61ad4cb1a7b9c6df3b332937ca112",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/events/bar_event.yaml",
+        "sha256": "db39ca5b2b237579dfdcd01b74464b058b3c386648a2cb090f3e9dac30fd5944",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/events/bodies_generated.yaml",
+        "sha256": "d532f8c2c43980225e7a5ad6f532acbd259beada2866c451d0472fab2b3ebf79",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/events/config_change.yaml",
+        "sha256": "d2c436ae0ed09307cd1fb61e92f4fb8f1f7370adc824a70c4b4dd3cf9f466134",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/events/entity_delta.yaml",
+        "sha256": "47be5f25c4820585f7b0d8be29911d550a8772422facde10deaeba59224b8f27",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/events/entity_snapshot.yaml",
+        "sha256": "e76bc4221e6774cd77d87b4cc5521aec39faf7688af521467fdc28cedc5f8c60",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/events/factor_event.yaml",
+        "sha256": "0f7ff0809c022101960510ecba0dd7faa2615ee6f03e6e679991d29c77f22ca0",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/events/feedback_event.yaml",
+        "sha256": "dc4e7c3e9864e9d65770ab229121bf023bfd32a494af4b205ba3af66a339b52b",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/events/order_event.yaml",
+        "sha256": "ec77655b547d6973271d7c851b7f64296e48b7faa05b1c19d4c2946972ba736e",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/events/performance_event.yaml",
+        "sha256": "1aeff293aee0265c5eddd39168eb323c3b2b1f3dd2b23fb1d0fb8037ec9bfda4",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/events/pool_command.yaml",
+        "sha256": "2900c1111c0d5e30a5ec80b75d71de8d82deceb384c883931f4664ef0a4d6a29",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/events/pool_event.yaml",
+        "sha256": "df97a361a47ea6fa0f11e25478d1348e4459a680a59076db5589670cc0945f2a",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/events/render_frame.yaml",
+        "sha256": "5adb84abdc158f2856f5e8c85f4052acf145f266527d24ca1e1e56d42c808ed2",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/events/runtime_sample.yaml",
+        "sha256": "67c9feaf0260d062b5ac1553b737f4983c889b4feacad62c816ca191ecd35cd3",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/events/signal_event.yaml",
+        "sha256": "dd6cc39b2a7f391fae25f172d6dad4352854a6e16960dea1a6163f1232fdb3b2",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/events/timer_event.yaml",
+        "sha256": "1c4016ed9fe912bd2fd2ef7dc48dabdff3fd6be45f543252ee2a606939c43ddd",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/project.yaml",
+        "sha256": "f14ee09ce907516b059f42e3faf85ecbbea523b5e89643b47ebd3861f65d5dff",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/streams/dashboard.frames.yaml",
+        "sha256": "086223e99ceb52c0539f2e496a74126fb1a331948612bce81054410c8b04f109",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/streams/engine.runtime.yaml",
+        "sha256": "a8d37564aa31432a41e382376e64e63c7101040dcb1e2e8f95cc9a21739e7370",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/streams/engine.to_bus.yaml",
+        "sha256": "77e5340f343fc327f4d5ce728cdc34b65cb5c72ce35809acc3520a0f5f9a37b6",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/streams/entity.deltas.yaml",
+        "sha256": "73a7b0726d658ed7da2d203d81ce810f45282be33c7a19330115cf5b27c6879d",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/streams/entity.snapshots.yaml",
+        "sha256": "8201f8580ec94692580d819f4980c073d1bf4035d77ad0d5d2f519d7c62eedcf",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/streams/exec.order.yaml",
+        "sha256": "aa1e725c27d4d2606bbb0e3d179b0cea716dab7aebaf39cddaf57e7da71f73b5",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/streams/factor.ma20.yaml",
+        "sha256": "aec6da0740edc755d92dabfe0fb4f201ec7d86c87f7cc6e31cd14ca572e2da7a",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/streams/factor.perf.yaml",
+        "sha256": "84840c75866d739e808fd0d1c83c9aaad48e3a275f4fb97570839497132ba42f",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/streams/factor.signal.yaml",
+        "sha256": "27fd65907236238db8526a2977b393eb2f2354bb3c8770bf0c94b6073f5a90ed",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/streams/feedback.signal.yaml",
+        "sha256": "e3415c155bbdc24e7a09bd1761631961c4b3fa52db8253f389a7cf3824a9bb69",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/streams/market.bars.yaml",
+        "sha256": "8c94f3a92af87ff0e3038fedab75c341193a1501441620e4fdb6ddf4565ece96",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/streams/meta.bodies.generated.yaml",
+        "sha256": "742a3139554f2242f911832d1df7bb03c457bcd4073436dec31dec74c49901b6",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/streams/meta.config.changes.yaml",
+        "sha256": "a12f4e98a70ef67ad4f6aafc7a3f08c767048e2c236129b9f0d7ae17d9b188c8",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/streams/meta.problems.yaml",
+        "sha256": "3af4acfba2dbb333c44686fb8c121f97a3fa9dab51b6c9e0c5102e6a1f106461",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/streams/meta.render.frames.yaml",
+        "sha256": "3135f7142d1f8d6e5f4797983448dc73c55ceb2ae78059a4c954db73dc4fce48",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/streams/pool.signals.commands.yaml",
+        "sha256": "bea32a31f2bfca80f123d5bcfbb3990b35d30510b103d3672eb02b62ce996056",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/streams/pool.signals.drain.yaml",
+        "sha256": "5d6104334a092247a98801731526ed30f48aadc150c8e2a267f65cece9120bcb",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/streams/pool.signals.yaml",
+        "sha256": "cd73ee6aa9060621a03ce64b8705c205c4b283989d1597d9c6c2fce507bab4f1",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/streams/test.requests.yaml",
+        "sha256": "e44b2df123a633fbe987edbc7d7cf8680a9bf9f26bc47868b20c5579266633e3",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/streams/test.results.yaml",
+        "sha256": "a5393096731aa200f8f3646da6025a80599cbd0500ba594ff40892bab2c654ca",
+        "ok": true,
+        "problems": []
+      }
+    ],
+    "negative_logic_rejected": true,
+    "negative_problems": [
+      "negative.yaml: logic pattern (?m)^\\s*(def|class|import|from)\\s+",
+      "negative.yaml: forbidden key code"
+    ],
+    "rule": "配置仅数据：拒绝 Python/YAML 逻辑、def/import/lambda/exec/eval 与代码键"
+  },
+  "ok": true,
+  "sha256": "b716ad8cbc3f8c822b174f3e565346f70f1c6b9f6777462b99a0a5c0820da22f"
+}

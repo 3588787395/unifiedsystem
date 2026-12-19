@@ -570,7 +570,7 @@ def test_ui_and_no_ui_upstream_state_identical() -> None:
 
     mirror = {"meta.self", "term.display"}
     business = sorted(set(ui.bodies) & set(no_ui.bodies) - {VIEW} - mirror)
-    assert len(business) == 11, business
+    assert len(business) == 12, business
 
     # (1) 业务统一体：逐字节一致
     for body_id in business:

@@ -38,6 +38,7 @@ def _event(body: dict[str, Any], i: int):
     if k == "materializer": return "EntityDelta", "Event", {"seq": i, "entity": "A", "op": "upsert", "delta": {"balance": 1, "qty": 2, "tag": "t"}}
     if k == "dashboard_view": return "FactorEvent", "Event", {"symbol": "LIVE", "seq": i, "value": 100.0 + i}
     if k == "signal_pool": return "BarEvent", "Event", {"symbol": "LIVE", "seq": i, "price": 100.0 + i}
+    if k == "test_runner": return "TestRequest", "Command", {"test_id": f"t-{i}", "checks": [{"name": "c1", "ok": i % 2 == 0}, {"name": "c2", "ok": True}]}
     return None, None, None
 
 

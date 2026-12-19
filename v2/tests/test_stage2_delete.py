@@ -717,7 +717,7 @@ def test_main_config_untouched_by_this_file():
     不是外部规格 —— 所以随主配置更新，而不是放宽成 `>= 13`（那样就守不住误删）。
     """
     config = load_config(CONFIG_DIR)
-    assert len(config["bodies"]) == 14, [b["id"] for b in config["bodies"]]
+    assert len(config["bodies"]) == 15, [b["id"] for b in config["bodies"]]
     report = compile_check(config)
     assert report["ok"], report["formation"]["problems"]
     top = {b["id"] for b in config["bodies"]}

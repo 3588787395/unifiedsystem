@@ -1,0 +1,17 @@
+{
+  "round": "R22 严格终审",
+  "reviewed_at": "2026-12-19",
+  "verdict": "VERDICT-58",
+  "head": "82642c20f4891f639468f1245f757d4f71d978ae",
+  "production_head": "38009eddb67b73eda0845d12b53e3273460e7a08",
+  "final_acceptance": "不通过",
+  "verified_requirements": "11/17",
+  "green_bodies": "14/14 常驻+生成业务体；stage3 活部署 live_effect 100/100，但删除检验 six_6=0/100；浏览器 E2E 新体 probe.ui_r18 进引擎、sink 收帧 3",
+  "open_items": [
+    "lock exit 1 / LOCK_MISMATCH 12；三单 pending、approvers=[]、无 signer；seal.lock 未变；seal 未执行。",
+    "托管最新运行针对 48e38b1：CI 50443001372 success；v2-seal 50443001375 failure step6（12 锁差量），7–12 skipped；82642c2/38009ed 未重跑托管。",
+    "12/12 matched、exact_state 12、all_equivalent=true；discrimination_self_test=true；spec_oracle_ok=true。对照为库内 legacy baseline，非外部第三方；合成事件由同一工具生成。"
+  ],
+  "p2e_verdict": "未关闭（保留）：行为等价于库内 legacy 基线，已补变异分辨力负向自检+独立规范 oracle；外部独立实现/黄金向量仍未取得。",
+  "r18_reference": "VERDICT-57 / R18 台账仅作只读引用，本轮独立复跑不沿用其结论。"
+}

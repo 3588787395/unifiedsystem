@@ -21,7 +21,9 @@ def render_code(body: dict[str, Any], definition: dict[str, Any], gen_id: str, g
         return str((ps[i] or {}).get("stream", "")) if i < len(ps) else ""
     if kind:
         lines += [f"FN_REF = {q(fn_ref)}", f"BEHAVIOR = {q(kind)}", ""]
-    if kind == "rolling_indicator":
+    if kind == "test_runner":
+        lines += ["def build(params=None):", "    _p = dict(params or {})", "    def fresh(): return {'requests': 0, 'passed': 0, 'failed': 0, 'last_all_ok': None, 'results': []}", "    def fn(body, event, engine):", "        state = getattr(body, 'state', None)", "        if not isinstance(state, dict) or 'requests' not in state: state = fresh()", "        if event.get('kind') != 'TestRequest': state['results'] = list(state.get('results', [])); return state, []", "        payload = event.get('payload') or {}; checks = list(payload.get('checks') or [])", "        results = [{'name': str(c.get('name', '')), 'ok': bool(c.get('ok'))} for c in checks]", "        passed = sum(1 for r in results if r['ok']); failed = len(results) - passed; all_ok = failed == 0 and len(results) > 0", "        state['requests'] = int(state.get('requests', 0)) + 1; state['passed'] = int(state.get('passed', 0)) + passed; state['failed'] = int(state.get('failed', 0)) + failed; state['last_all_ok'] = all_ok; state['results'] = results[-32:]", "        return state, [{'stream': __OUT__, 'kind': 'TestResultEvent', 'payload': {'test_id': str(payload.get('test_id', 'test')), 'all_ok': all_ok, 'total': len(results), 'passed': passed, 'failed': failed, 'results': results, 'body_id': getattr(body, 'id', '')}}]", "    return fn"]
+    elif kind == "rolling_indicator":
         ind = str(b.get("indicator", "sma")).lower(); win = int(b.get("window", params.get("window", 20)))
         trig = str(b.get("trigger_kind", "BarEvent")); field = str(b.get("input_field", "price"))
         out_stream = str(b.get("output_stream", "")); out_kind = str(b.get("output_kind", "FactorEvent")); out_field = str(b.get("output_field", "value"))

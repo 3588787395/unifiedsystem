@@ -66,7 +66,7 @@ def test_decision_files_expands_glob_and_keeps_unmatched():
     files = lock.decision_files(d)
     assert "config/bodies/factor_calc/body.yaml" in files
     assert "config/bodies/dashboard_view/body.yaml" in files
-    assert len([f for f in files if f.startswith("config/bodies/")]) == 14
+    assert len([f for f in files if f.startswith("config/bodies/")]) == 15
     assert "no/such/*.xyz" in files
 
 

@@ -1,0 +1,26 @@
+# R22 工作树未提交改动（git status --porcelain）
+HEAD: 82642c20f4891f639468f1245f757d4f71d978ae
+production_head: 38009eddb67b73eda0845d12b53e3273460e7a08
+
+ M v2/evidence/h-wb/V10-latency.json
+ M v2/evidence/stage3/live-deploy/live-deploy-evidence.json
+ M v2/evidence/stage4/independent-bootstrap-rollback.json
+ M v2/evidence/ui-e2e-r18/02-validated.png
+ M v2/evidence/ui-e2e-r18/03-applied.png
+ M v2/evidence/ui-e2e-r18/ui-e2e-evidence.json
+?? v2/evidence/audit/reviewer-20261219-r22/
+
+## v2/engine 零改动核对
+diff 6d2f4a9..HEAD engine lines: 0
+diff 48e38b1..HEAD engine lines: 0
+
+## 本轮探针重生成证据文件 sha256
+9b3a9b05022d73e73c9233f85c829be44d68a62fa115b8dd2fea0ef47fa63db8  v2/evidence/ui-e2e-r18/02-validated.png
+a83311029dba6aec0366a2140756a53df12a7ecbf9159850748dd06d1721f8e6  v2/evidence/ui-e2e-r18/03-applied.png
+712a5188c75e5772c8b95beedac50d16a97a91ed6e94e8d2b18984bd0464112f  v2/evidence/ui-e2e-r18/ui-e2e-evidence.json
+794258ad01ed7b0464c16a09d4a2b0be595a6e14be827c773e332ae2e7fde506  v2/evidence/h-wb/V10-latency.json
+fb9e40d2798149ae6eef7afa8c1c766439bdfff85fad5dbf174492edf9644409  v2/evidence/stage3/live-deploy/live-deploy-evidence.json
+e281c774d68bc1cc9e69b20270d83a170812bebe213a72e6a78a3462ad3f799f  v2/evidence/stage4/independent-bootstrap-rollback.json
+
+## 未跟踪/非本 reviewer 改动（R19/R21/R22 已提交部分不在此列）
+未提交 UI 截图/JSON 与探针重生成证据；reviewer 未编写、未 revert、未 commit 他人改动。

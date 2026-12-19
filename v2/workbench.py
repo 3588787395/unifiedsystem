@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parent
 DEFAULT_CONFIG_DIR = ROOT / "config"
 DEFAULT_ARTIFACT_DIR = ROOT / "artifacts"
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
-BEHAVIOR_KINDS = ("rolling_indicator", "tick_source", "factor_sink", "delta_source", "recorder", "exec_order", "factor_perf", "signal_source", "delay_feedback", "materializer", "dashboard_view", "signal_pool")
+BEHAVIOR_KINDS = ("rolling_indicator", "tick_source", "factor_sink", "delta_source", "recorder", "exec_order", "factor_perf", "signal_source", "delay_feedback", "materializer", "dashboard_view", "signal_pool", "test_runner")
 INDICATORS = ("rsi", "sma", "ema")
 MODULES_DEFAULT = {k: True for k in ("subscribe", "produce", "timer", "snapshot", "observe", "view", "ui", "persist", "control")}
 UI_DEFAULT = {
@@ -911,7 +911,7 @@ def hot_sync(runtime: dict[str, Any]) -> dict[str, Any]:
             engine.bus.declare(stream)
     wanted = {b["id"]: b for b in cfg.get("bodies", []) if b.get("id") not in CONSTANT_BODIES}
     old_instances = runtime["instances"]
-    old_business = {inst.id: inst for inst in old_instances if getattr(inst, "id", None) not in CONSTANT_BODIES and not isinstance(inst, BodyInstance)}
+    old_business = {inst.id: inst for inst in old_instances if getattr(inst, "id", None) not in CONSTANT_BODIES}
     # 删除已移除的体：清理订阅/计数/定时堆
     for bid in list(old_business):
         if bid not in wanted:
@@ -923,7 +923,7 @@ def hot_sync(runtime: dict[str, Any]) -> dict[str, Any]:
             engine.timer._heap[:] = [x for x in engine.timer._heap if x[2] != bid]
             import heapq
             heapq.heapify(engine.timer._heap)
-    kept = [inst for inst in old_instances if getattr(inst, "id", None) in CONSTANT_BODIES or isinstance(inst, BodyInstance)]
+    kept = [inst for inst in old_instances if getattr(inst, "id", None) in CONSTANT_BODIES]
     changed: list[str] = []
     for bid, body in wanted.items():
         prev = old_business.get(bid)

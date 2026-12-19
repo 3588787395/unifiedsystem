@@ -1,0 +1,537 @@
+{
+  "manifest": "MANIFEST-r22.json",
+  "review_round": "R22",
+  "reviewed_at": "2026-12-19",
+  "head": "82642c20f4891f639468f1245f757d4f71d978ae",
+  "production_head": "38009eddb67b73eda0845d12b53e3273460e7a08",
+  "final_verdict": "不通过",
+  "counts": {
+    "requirements_pass": 11,
+    "requirements_fail": 6,
+    "constraints_pass": 88,
+    "constraints_fail": 11,
+    "H_total": 25,
+    "H_pass": 2,
+    "H_fail": 23,
+    "WB_total": 14,
+    "WB_pass": 5,
+    "WB_fail": 9,
+    "nc_total": 13,
+    "nc_closed": 9,
+    "nc_open": 4
+  },
+  "pytest": {
+    "committed_evidence_snapshot": "590 passed / 0 failed (140.01s)",
+    "current_worktree": "586 passed / 4 failed (exit 1); 4 failures all stage3 all_done evidence consistency",
+    "unittest_discover": "11 tests OK (exit 0)",
+    "governance_subset": "89 passed (exit 0)"
+  },
+  "lock": {
+    "lock_status_exit": 1,
+    "lock_mismatch_count": 12,
+    "seal_lock_sha256": "6c42de22903decd865757e51bd5399b1967b1f6865d4c57d7d0962cd5ac22890",
+    "pending_approvals_sha256": "3acc7e6bca297b3ad6f6848d345a70ab9323d6c52f1184398c6995c3550deaf5",
+    "signer": null,
+    "sealed": false,
+    "approvers": []
+  },
+  "ui_e2e": {
+    "real_chromium_headless": true,
+    "steps": 18,
+    "all_ok": true,
+    "engine_errors": 0,
+    "outputs_count": 26,
+    "sink_frames": 3
+  },
+  "r18_to_r22": {
+    "closed": [
+      "S1",
+      "S2",
+      "S3",
+      "S6",
+      "E5",
+      "E10",
+      "M2",
+      "M3",
+      "M9",
+      "G2",
+      "T2",
+      "A3",
+      "A4",
+      "C2",
+      "C3",
+      "REQ-03",
+      "NC-05",
+      "NC-06",
+      "NC-12"
+    ],
+    "retained_open": [
+      "G6",
+      "T1",
+      "L2",
+      "L10",
+      "M4",
+      "M5",
+      "M6",
+      "M7",
+      "C4",
+      "REQ-01",
+      "REQ-04",
+      "REQ-09",
+      "REQ-11",
+      "REQ-13",
+      "REQ-15",
+      "NC-01",
+      "NC-02",
+      "NC-07",
+      "NC-08"
+    ],
+    "downgraded": [
+      "C1",
+      "T6（stage3 six_6=0/100，删除检验当前复跑不通过）"
+    ],
+    "corrected": "R18 以 574 全绿/committed 证据记 six_6=100；R22 独立复跑当前 HEAD 代码确定性复现 six_6=0/100，committed 证据不可复现，据实更正为不通过。"
+  },
+  "deliverables": [
+    {
+      "path": "v2/evidence/audit/VERDICT-58-r22-strict-final-audit.md",
+      "role": "deliverable",
+      "missing": false,
+      "sha256": "203829f7bceab087d73852351119b55011dda1b5b957e883dd0b7b9f5dc92245",
+      "size": 76598,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261219-r22/audit-pack.html",
+      "role": "deliverable",
+      "missing": false,
+      "sha256": "81a5aca65d21641e4b67142be4d88c1f5aa4c887d7f36433f447abfd2be806b6",
+      "size": 2494577,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261219-r22/verdict.json",
+      "role": "deliverable",
+      "missing": false,
+      "sha256": "c11d075af57ae7d4cb223cf6e3e8f145b009c60630b2dd6837237cd60416122c",
+      "size": 7550,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261219-r22/progress.json",
+      "role": "deliverable",
+      "missing": false,
+      "sha256": "88a40c8b451ed8beffb1b2b4d5642f36a43365b0577b902e1d238635437125a0",
+      "size": 1279,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261219-r22/stage-ledger.json",
+      "role": "deliverable",
+      "missing": false,
+      "sha256": "eab164765be2413259fa517e4e99987e3221aaa564c24d34baae31780746f0c1",
+      "size": 3539,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261219-r22/requirements-ledger.json",
+      "role": "deliverable",
+      "missing": false,
+      "sha256": "63d14189b88c9c89d83e9a4e34a506924705419d3a12d0444edbac5a31856595",
+      "size": 17204,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261219-r22/constraints-ledger.json",
+      "role": "deliverable",
+      "missing": false,
+      "sha256": "aefdefe911497a100fc668b18b23620789a51335884a160eb4795b54d8ae66fc",
+      "size": 65763,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261219-r22/hwb-ledger.json",
+      "role": "deliverable",
+      "missing": false,
+      "sha256": "ce47a5b64b14fe6ad057097c77aac3044467947a98acdc484c57a473e36c73cf",
+      "size": 52368,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261219-r22/nc-ledger.json",
+      "role": "deliverable",
+      "missing": false,
+      "sha256": "dbd8a7508153f3f98c955d8131f5f84b60103203df9e5777428a2c8d77adce5f",
+      "size": 6725,
+      "note": ""
+    }
+  ],
+  "raw": [
+    {
+      "path": "v2/evidence/audit/reviewer-20261219-r22/raw/bootstrap-probe.log",
+      "role": "raw",
+      "missing": false,
+      "sha256": "c4e3af117b9b3167edf2a44c3bfd054ec16b41f9c3576dd945531a1f453ed8cb",
+      "size": 7802,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261219-r22/raw/build_html_r22.py",
+      "role": "raw",
+      "missing": false,
+      "sha256": "0a2ef2dc64844f8ac074e520ac91df1e9c45bc5826ecf2b36bc4118ee9fb4e69",
+      "size": 11004,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261219-r22/raw/build_manifest_r22.py",
+      "role": "raw",
+      "missing": false,
+      "sha256": "f76eaa21e08eac39aad981a2c615711d548f5474dd8bf9f00544841c0fe6454d",
+      "size": 4494,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261219-r22/raw/build_md_r22.py",
+      "role": "raw",
+      "missing": false,
+      "sha256": "fe9ab776fdc8e0709f88645731a30d02f5e536d64e1864d57b35a9a12378b4b9",
+      "size": 8919,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261219-r22/raw/build_r22.py",
+      "role": "raw",
+      "missing": false,
+      "sha256": "9b9303127350648cf4e2913816d366a803f79184760d77620c4441ef5202d85e",
+      "size": 21706,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261219-r22/raw/build_verdict_r22.py",
+      "role": "raw",
+      "missing": false,
+      "sha256": "7ff86c13fe899cc8018795349c3d06398b1134bad5858329dad59b4c68b64ba4",
+      "size": 9179,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261219-r22/raw/ci-r1-r7.log",
+      "role": "raw",
+      "missing": false,
+      "sha256": "422e061f1bcafee86e609359daf168c6353e6d2d62f4f9fff278733ac4c3d8bd",
+      "size": 148,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261219-r22/raw/dirty-tree.log",
+      "role": "raw",
+      "missing": false,
+      "sha256": "732c60ad55971bd447bf36f380573dd3f0cd9aac6911a5ed786cf5372828b05a",
+      "size": 1499,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261219-r22/raw/governance.log",
+      "role": "raw",
+      "missing": false,
+      "sha256": "55433f84a36f8e35af7e4dfd439dc514ca1dd761afb04c34c26db14041a73083",
+      "size": 180,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261219-r22/raw/layers.log",
+      "role": "raw",
+      "missing": false,
+      "sha256": "8305aa5b1b61093505dbf66ac4fa2103e6c3564919ffca1a27ba63295e2272bc",
+      "size": 91,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261219-r22/raw/loc.log",
+      "role": "raw",
+      "missing": false,
+      "sha256": "c37c71859f3f51c3f4e9662ac839a2d85bfd95b74caac0924a948e0d00cd1259",
+      "size": 471,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261219-r22/raw/lock-status.log",
+      "role": "raw",
+      "missing": false,
+      "sha256": "2998bb42ad78cf912d4a720eddb166272f3c14d99d4e708760179e4ba19a9d64",
+      "size": 511,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261219-r22/raw/pytest-full.log",
+      "role": "raw",
+      "missing": false,
+      "sha256": "bf4016c52395694d062b37d5dd9db8f888af540495ec03ed3f660db666af7f1e",
+      "size": 4008,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261219-r22/raw/stage3-live-deploy.log",
+      "role": "raw",
+      "missing": false,
+      "sha256": "542a4e30f118635c2690f0baaf3d204df54d80aed064b87c1fff2fa6dfdd250b",
+      "size": 850,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261219-r22/raw/stage4-independent.log",
+      "role": "raw",
+      "missing": false,
+      "sha256": "ab0008f609d67a0751e5a6fc64880b45936400ef0108486f47306a47b5d4652b",
+      "size": 544,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261219-r22/raw/static-r22-targeted.log",
+      "role": "raw",
+      "missing": false,
+      "sha256": "ca2fd01fde3f6084fb93a8333124d2cd24017ec22603b22890b79a9bb9fc14a3",
+      "size": 98,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261219-r22/raw/static-r22.log",
+      "role": "raw",
+      "missing": false,
+      "sha256": "442c0301541ef39754f55d6b77dad8ee80b30b0292288beaa819a1ae2f89a5eb",
+      "size": 1140,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261219-r22/raw/t28-compare.log",
+      "role": "raw",
+      "missing": false,
+      "sha256": "aa8ac2e57a2b6b66751c7ceb7975cd8c427cc4e084cde7c5cfa77f6e9319b3bb",
+      "size": 131,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261219-r22/raw/test-first-gate.log",
+      "role": "raw",
+      "missing": false,
+      "sha256": "3035bfc2fd63dce49dd2b192791e6675a844467a97fd0554044cb46dad63ffcc",
+      "size": 11241,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261219-r22/raw/ui-e2e-browser.log",
+      "role": "raw",
+      "missing": false,
+      "sha256": "1ea38db9ad82d66868d67057c76b66dec0f81135f4a248b34781154bead41233",
+      "size": 566,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261219-r22/raw/unittest-discover.log",
+      "role": "raw",
+      "missing": false,
+      "sha256": "3638b219877ff19fe46330d11f625c4b1ce4ca4ea14be7042383895756323d64",
+      "size": 98,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261219-r22/raw/v10-probe.log",
+      "role": "raw",
+      "missing": false,
+      "sha256": "5e9cd97dd635eecfae3444e8a7438d234160ed348cc815aecf519df755d8e657",
+      "size": 115,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261219-r22/raw/verify-artifacts.log",
+      "role": "raw",
+      "missing": false,
+      "sha256": "784eb49f632ee756bba3d42fd9ad9c920e2fe70d6f04f0e4205b8655fd1873bc",
+      "size": 485,
+      "note": ""
+    }
+  ],
+  "references": [
+    {
+      "path": "v2/spec.md",
+      "role": "reference",
+      "missing": false,
+      "sha256": "b9ca2abfe1dc06a251db5069c452af4e76b3ac7dad020d648d27cc9db528faf5",
+      "size": 58060,
+      "note": ""
+    },
+    {
+      "path": "v2/tasks.md",
+      "role": "reference",
+      "missing": false,
+      "sha256": "16df2ab874a546ccb25a4ba82b7e96d8d922abf81aa9be9af1902b9837b31c6f",
+      "size": 14064,
+      "note": ""
+    },
+    {
+      "path": "v2/docs/2-约束总表.md",
+      "role": "reference",
+      "missing": false,
+      "sha256": "110f6a245380cc2044c1df4782315a39b1425f5d110c51a7411a01725af53a5f",
+      "size": 19369,
+      "note": ""
+    },
+    {
+      "path": "v2/docs/4-审核规范.md",
+      "role": "reference",
+      "missing": false,
+      "sha256": "6db99c4c7bf995a246459927ce9c1210dd8ccabab5ff1bc162a354eb08ea113b",
+      "size": 34228,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit-review-r6-20261219/requirements-source-r6.json",
+      "role": "reference",
+      "missing": false,
+      "sha256": "eef6b7b913acc6e0fbde037433f290d9868949be926b05daef24fea75da009a6",
+      "size": 15795,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit-review-r6-20261219/nonconformance-r6.json",
+      "role": "reference",
+      "missing": false,
+      "sha256": "1b0d5504c4db1e62ff5ebabe5f2d80d6d4b10ef1d54fc06c461fd4b50cd41edb",
+      "size": 26274,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/h-wb/semantics-mapping.json",
+      "role": "reference",
+      "missing": false,
+      "sha256": "fd68c4504e159af3683e103792033f9b60e79e0daa8e793ffbb3fdd9ded22d5a",
+      "size": 13259,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/ci/hosted-r17/github-hosted-runs.json",
+      "role": "reference",
+      "missing": false,
+      "sha256": "c5825f3de5b421553326bb42b4166a313403544b2f7bbdd17fd8812e7b85c559",
+      "size": 5437,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/ci/hosted-r17/v2-seal-logs-6-step.txt",
+      "role": "reference",
+      "missing": false,
+      "sha256": "d210c084bff953efbd0a6964cdfd26b14bb7b5094b3da6040dbbef1dbe35dfa6",
+      "size": 1821,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/stage3/live-deploy/live-deploy-evidence.json",
+      "role": "reference",
+      "missing": false,
+      "sha256": "fb9e40d2798149ae6eef7afa8c1c766439bdfff85fad5dbf174492edf9644409",
+      "size": 158479,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/stage4/independent-bootstrap-rollback.json",
+      "role": "reference",
+      "missing": false,
+      "sha256": "e281c774d68bc1cc9e69b20270d83a170812bebe213a72e6a78a3462ad3f799f",
+      "size": 15879,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/h-wb/V10-latency.json",
+      "role": "reference",
+      "missing": false,
+      "sha256": "794258ad01ed7b0464c16a09d4a2b0be595a6e14be827c773e332ae2e7fde506",
+      "size": 873,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/VERDICT-55-r16-strict-final-audit.md",
+      "role": "reference",
+      "missing": false,
+      "sha256": "09cc78e7d7e2867219dddad6dcf1d867113283927c3d573ebc9e537c87ee9428",
+      "size": 63629,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/VERDICT-56-r17-strict-final-audit.md",
+      "role": "reference",
+      "missing": false,
+      "sha256": "8f9a5d56315420f1011b56a0da61fed42878034a9ad4f9aab36ff84ea337bcbf",
+      "size": 67702,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/VERDICT-57-r18-strict-final-audit.md",
+      "role": "reference",
+      "missing": false,
+      "sha256": "840913460b6b4390aa0239d063c18130a71bcf91934e38f0328a0cdf6bee0cd3",
+      "size": 70394,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/ui-e2e-r18/01-canvas.png",
+      "role": "reference",
+      "missing": false,
+      "sha256": "19c339aeee53e7125c9553a99ec7562bfb3900bc4b186739a7b7b2aceff4fd78",
+      "size": 194765,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/ui-e2e-r18/02-validated.png",
+      "role": "reference",
+      "missing": false,
+      "sha256": "9b3a9b05022d73e73c9233f85c829be44d68a62fa115b8dd2fea0ef47fa63db8",
+      "size": 203503,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/ui-e2e-r18/03-applied.png",
+      "role": "reference",
+      "missing": false,
+      "sha256": "a83311029dba6aec0366a2140756a53df12a7ecbf9159850748dd06d1721f8e6",
+      "size": 203817,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/ui-e2e-r18/04-canvas-after-apply.png",
+      "role": "reference",
+      "missing": false,
+      "sha256": "d53987a8ee2554f28cce008a427f38a27440fd14d8f50d8c2d8fec5db660ed79",
+      "size": 206175,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r12/raw/VIZ-boundary-protocol.png",
+      "role": "reference",
+      "missing": false,
+      "sha256": "d38f1dded36b975878aeb99d6c76767b48682cd1f888ad8d8ffa3793734c6455",
+      "size": 425065,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r12/raw/VIZ-boundary-blocked.png",
+      "role": "reference",
+      "missing": false,
+      "sha256": "03ea3f5345798c5914271bed73a1584b1d78bd86faf99d17366dd32d12c73951",
+      "size": 284152,
+      "note": ""
+    },
+    {
+      "path": "v2/evidence/audit/reviewer-20261220-r12/raw/H-WB-walkthrough.png",
+      "role": "reference",
+      "missing": false,
+      "sha256": "1d5fc7ba53cd191dc72585ac05ea454302dcc400271023636b28149796243008",
+      "size": 280324,
+      "note": ""
+    }
+  ],
+  "self_check": {
+    "missing_count": 0,
+    "missing_paths": []
+  }
+}

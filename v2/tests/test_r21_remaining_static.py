@@ -15,7 +15,7 @@ def test_s1_s2_single_node_type_all_roles_are_metadata():
     assert all(isinstance(b, BodyInstance) for b in rt["engine"].bodies.values())
     assert len({type(b) for b in rt["engine"].bodies.values()}) <= 2 and all(issubclass(t, BodyInstance) for t in {type(b) for b in rt["engine"].bodies.values()})
     roles = {b.get("role") for b in cfg["bodies"]}
-    assert len(roles) > 3 and len(rt["engine"].bodies) == 14
+    assert len(roles) > 3 and len(rt["engine"].bodies) == 15
     src = (ROOT / "v2/engine/engine.py").read_text(encoding="utf-8")
     assert "isinstance(body" not in src and "body.role" not in src and "body.kind" not in src
     # 元统一体/终端也是引擎消费的统一体（常数来源 meta.generator/terminal.display），不是第二节点类型
@@ -76,7 +76,7 @@ def test_m9_runtime_flat_no_lookup_parse_config_describe_expand_after_spawn(monk
     e.tick(); e.deliver()
     e.publish("meta.config.changes", e._envelope("Command", "ConfigChange", "meta.self", rt["config"], 1.0))
     e.tick(); e.deliver()
-    assert len(e.render_frames()) >= 1 and len(e.bodies) == 14
+    assert len(e.render_frames()) >= 1 and len(e.bodies) == 15
     # 引擎运行期面不含 lookup/parse_config/describe/expand_template 调用
     for p in (ROOT / "v2/engine").glob("*.py"):
         t = p.read_text(encoding="utf-8")

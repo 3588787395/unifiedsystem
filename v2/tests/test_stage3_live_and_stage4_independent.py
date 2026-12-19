@@ -110,7 +110,7 @@ def test_resident_kernel_boundary_no_factory_wrapper():
     """P2-10：常驻内核（meta.self/term.display）与生成业务体边界明确，14/14 产物无 factory 导入。"""
     from v2.runtime.spawn import spawn
     arts = sorted((ROOT / "artifacts").glob("*.generated.py"))
-    assert len(arts) == 14
+    assert len(arts) == 15
     resident = {"meta.self.generated.py", "term.display.generated.py"}
     for p in arts:
         src = p.read_text(encoding="utf-8")

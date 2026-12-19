@@ -56,7 +56,7 @@ def test_bootstrap_probe_runtime_load_all_ok_and_stage4_in_ci():
     cp = subprocess.run([sys.executable, "-X", "utf8", "v2/tools/bootstrap_probe.py"], cwd=str(ROOT), capture_output=True, text=True, timeout=120)
     assert cp.returncode == 0, cp.stderr[-500:]
     d = json.loads(cp.stdout)
-    assert d["runtime_load"]["all_ok"] is True and len(d["runtime_load"]["loaded"]) == 14
+    assert d["runtime_load"]["all_ok"] is True and len(d["runtime_load"]["loaded"]) == 15
     assert all(d["runtime_load"]["loaded"].values())
     assert d["engine_participates"] is False and d["l1_regen_equal"] is True
     wf = (ROOT / ".github/workflows/v2-seal.yml").read_text(encoding="utf-8")
@@ -76,7 +76,7 @@ def test_a6_restore_snapshot_refuses_without_migration_and_allows_with_major_mig
     assert allowed["ok"] is True and allowed["migrated"] == "m1"
 
 
-def test_loader_prefers_generated_and_never_calls_legacy_factory_for_14_configured(monkeypatch):
+def test_loader_prefers_generated_and_never_calls_legacy_factory_for_configured(monkeypatch):
     """纯配置运行期：14 个引擎常驻体必须走生成产物；把 legacy operators.factory 替换为必抛异常后逐一重查仍全可调用。"""
     from v2.runtime.spawn import spawn
     from v2.resources import operators
@@ -89,7 +89,7 @@ def test_loader_prefers_generated_and_never_calls_legacy_factory_for_14_configur
     gen_refs = loader._generated_refs()
     builtin = {"meta.generator", "terminal.display"}
     cfg_bodies = load_cfg_bodies()
-    assert len(cfg_bodies) == 14
+    assert len(cfg_bodies) == 15
     for b in cfg_bodies:
         ref = b.get("fn") or ((b.get("contract") or {}).get("fnRef"))
         assert ref in builtin or ref in gen_refs, (b.get("id"), ref)

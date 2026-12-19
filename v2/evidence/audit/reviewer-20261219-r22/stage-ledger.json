@@ -1,0 +1,92 @@
+{
+  "stages": [
+    {
+      "stage": "STAGE-0",
+      "verdict": "fail",
+      "gates": [
+        "P0-1 手写核心行数",
+        "P0-2 违规被拦",
+        "P0-3 色身",
+        "P0-4 环境",
+        "P0-5 32 形态",
+        "P0-6 结界上锁",
+        "P0-7 真实运行两卡片",
+        "P0-8 无伪造"
+      ],
+      "sub": [
+        "P0-1 通过（loc：engine 332/meta 607/seed 157/formation 286/body_form 104/stub 27 全达标）",
+        "P0-2/P0-3/P0-4/P0-5 由 586 passed 用例支撑（4 项失败均为 stage3 证据一致性）",
+        "P0-8 代码审计未见伪造",
+        "P0-6 不通过：lock exit1/12、三单 pending、approvers=[]、无 signer、seal 未执行",
+        "P0-7：真实 Chromium E2E 打开画布、引擎消费新体 probe.ui_r18、sink 收帧 3"
+      ],
+      "gaps": [
+        "上锁治理未闭环，需人类书面审批后 seal（AI 不代签/不伪造）。"
+      ]
+    },
+    {
+      "stage": "STAGE-1",
+      "verdict": "pass",
+      "gates": [
+        "纵向打通 3 体",
+        "六件事证据",
+        "删除检验"
+      ],
+      "sub": [
+        "source→calc→sink 纵向打通；纵向/六件事事件用例在本轮全绿；bootstrap_probe runtime_load 14/14 all_ok、l1_regen_equal=true。删除检验见 STAGE-2/STAGE-3（six_6=0/100 未通过）。"
+      ],
+      "gaps": []
+    },
+    {
+      "stage": "STAGE-2",
+      "verdict": "fail",
+      "gates": [
+        "15 语义/10 场景",
+        "6 体由元生成",
+        "删除检验",
+        "纯配置延伸门禁",
+        "T2-8 字节一致"
+      ],
+      "sub": [
+        "协议覆盖/生成/模块开关/同源用例在本轮全绿；字节一致 14/14；行为等价 12/12；loader 偏好生成、codegen 不回落手写注册表；E2E 生成应用新体。"
+      ],
+      "gaps": [
+        "删除检验未通过（stage3 six_6=0/100，被删体未从运行引擎移除）；signal_pool 子体 delay/drain 内联；外部独立实现/黄金向量未取得（P2-e）。"
+      ]
+    },
+    {
+      "stage": "STAGE-3",
+      "verdict": "fail",
+      "gates": [
+        "100 模板编译",
+        "linter≥30",
+        "R1–R7",
+        "活部署 100/100",
+        "删除检验"
+      ],
+      "sub": [
+        "活部署 live_effect_observed 100/100（85 event+15 sink，zero_unexpected=[]）；linter≥30 用例通过；R1–R7 true；100 模板从生成模块加载。"
+      ],
+      "gaps": [
+        "six_6_delete_keeps_others_run=0/100、all_done=false；模板在合成/临时引擎运行。",
+        "4 个证据一致性测试失败（pytest-full.log）：test_r16_strict_gaps.py::test_stage3_every_template_has_observed_downstream_or_sink_effect；test_r20_governance_gates.py::test_stage3_legacy_factory_blocked_zero_calls；test_stage3_live_and_stage4_independent.py::test_stage3_live_evidence_all_100_templates_six_done；test_unittest_protocol_bridge.py::V2PytestProtocolBridge::test_stage3_stage4_evidence_ok。"
+      ]
+    },
+    {
+      "stage": "STAGE-4",
+      "verdict": "fail",
+      "gates": [
+        "B1–B4",
+        "N≥20 等价",
+        "回滚 B6",
+        "引擎不参与"
+      ],
+      "sub": [
+        "bootstrap_probe 证据达成；stage4 20 子进程独立自举+真回滚、哈希全等、rollback_ok=true、rollback_tree_identical=true、engine_participates=false。"
+      ],
+      "gaps": [
+        "T2-8 外部独立参照/黄金向量未取得（P2-e 保留）；内部等价不等同于外部独立语义复核。"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+name: test.results
+schema: TestResultEvent
+payloadSemantics: event
+partitionKey: test
+backpressure: drop
+capacity: 256

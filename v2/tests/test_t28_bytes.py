@@ -6,16 +6,16 @@ from v2.tools import t28_compare
 
 def test_all_artifacts_byte_identical_to_regeneration():
     report = t28_compare.compare()
-    assert report["total"] == 14
-    assert report["identical"] == 14, [r for r in report["rows"] if not r["byte_identical"]]
-    assert report["reference_identical"] == 14, [r for r in report["rows"] if not r["reference_identical"]]
+    assert report["total"] == 15
+    assert report["identical"] == 15, [r for r in report["rows"] if not r["byte_identical"]]
+    assert report["reference_identical"] == 15, [r for r in report["rows"] if not r["reference_identical"]]
     assert all(r["hash_self_consistent"] for r in report["rows"])
 
 
 def test_handwritten_reference_encoder_has_resolution():
     config = t28_compare.load_config(t28_compare.CONFIG_DIR)
     ref = t28_compare.reference_encode(t28_compare.CONFIG_DIR)
-    assert len(ref) == 14
+    assert len(ref) == 15
     assert all(not ref[b["id"]].startswith(b"// TAMPERED") for b in config["bodies"])
     mutated = bytearray(ref["tick_source"])
     mutated[100] ^= 1
@@ -39,8 +39,8 @@ def test_handwritten_legacy_vs_generated_behavior_equivalence():
     """T2-8 行为等价：手写基线（operators.py baseline 函数）vs 生成实现，逐事件 state/outputs 比对。"""
     from v2.tools import t28_behavior_compare
     res = t28_behavior_compare.compare()
-    assert res["total"] == 12
-    assert res["matched"] == 12, [r["id"] for r in res["rows"] if not r["matched"]]
+    assert res["total"] == 13
+    assert res["matched"] == 13, [r["id"] for r in res["rows"] if not r["matched"]]
     assert res["all_equivalent"] is True
     assert all(r["events_compared"] >= 12 for r in res["rows"])
     # 唯一规范化项有明确记录（生成体多带 schema 声明的 last:null），不是静默忽略

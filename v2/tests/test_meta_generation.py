@@ -38,7 +38,7 @@ def test_meta_self_config_change_emits_all_artifact_bytes():
     assert state["管线状态"]["artifacts"]
     event = next(item for item in out if item.get("kind") == "BodiesGenerated")
     rows = event["payload"]["generated"]
-    assert len(rows) == 14
+    assert len(rows) == 15
     for row in rows:
         bid = row["id"]
         rendered = meta.render_artifact(next(b for b in config["bodies"] if b["id"] == bid), definitions[bid])

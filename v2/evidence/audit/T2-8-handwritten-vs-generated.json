@@ -1,7 +1,7 @@
 {
-  "total": 12,
-  "matched": 12,
-  "exact_state": 12,
+  "total": 13,
+  "matched": 13,
+  "exact_state": 13,
   "all_equivalent": true,
   "discrimination_self_test": {
     "all_ok": true,
@@ -219,6 +219,17 @@
       "trace_sha256": "fe22ba7a1e79251e22aa9abad371d5f719b63cea220b047e932ff013531c8ec3"
     },
     {
+      "id": "test.runner",
+      "behavior_kind": "test_runner",
+      "legacy_fn": "sdk.test.runner",
+      "normalized_state_notes": [],
+      "events_compared": 30,
+      "matched": true,
+      "exact_state_at_end": true,
+      "mismatch": null,
+      "trace_sha256": "89ddd4fd622e04319f439b27100263b90bee3556fa4db42236b93da4cf6e0793"
+    },
+    {
       "id": "tick_source",
       "behavior_kind": "tick_source",
       "legacy_fn": "sdk.source.tick_bars",
@@ -230,5 +241,5 @@
       "trace_sha256": "1b1be97ca9eeda8a8ade1fddae33f9b7ae56e2ca150c0d6f77ad5f38a0e7ea68"
     }
   ],
-  "summary_sha256": "215f5eeb8aea8ac9892c1bd8c6f839bdb0432bb476666749e868d8d353759c89"
+  "summary_sha256": "27827bbf77214ef44ca7a7b93250dff4ff92341ee351ba41dbb5475b4d8f6b79"
 }

@@ -1,0 +1,41 @@
+# 测试统一体（T1）：8 字段同构，与业务统一体同引擎、消费同批事件、产出 TestResultEvent。
+id: test.runner
+role: 测试器
+version: 1.0.0
+category: tester
+fn: sdk.test.runner
+effects: [StateUpdate, EventProduce]
+modules:
+  subscribe: true
+  produce: true
+  timer: true
+  snapshot: true
+  observe: true
+  view: true
+  ui: true
+  persist: true
+  control: true
+params: {}
+state:
+  schema: test.runner.state
+  version: 1.0.0
+  fields: [requests, passed, failed, last_all_ok, results]
+subscribe:
+  - stream: engine.to_bus
+    filter: {kind: TestRequest}
+    backpressure: block
+produce:
+  - stream: test.results
+    payload: snapshot
+timer: []
+children: []
+pos: { x: 160, y: 1200, slot: 0 }
+ui:
+  title: title
+  role: role
+  fn: fn
+  state: { field: state }
+  in_port: { field: subscribe }
+  out_port: { field: produce }
+behavior:
+  kind: test_runner

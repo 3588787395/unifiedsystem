@@ -58,7 +58,7 @@ def test_s6_handwritten_escape_gate_default_off_and_audit_artifacts(tmp_path):
     for p in (ROOT / "v2/artifacts").glob("*.generated.py"):
         shutil.copy2(p, art / p.name)
     res = eg.audit_artifacts(art, tmp_path)
-    assert res["ok"] is True and res["checked"] == 14 and res["handwritten_rejected"] == []
+    assert res["ok"] is True and res["checked"] == 15 and res["handwritten_rejected"] == []
     (art / "handmade.generated.py").write_text("# HANDWRITTEN\ndef build(params=None):\n    pass\n", encoding="utf-8")
     bad = eg.audit_artifacts(art, tmp_path)
     assert bad["ok"] is False and "handmade.generated.py" in bad["handwritten_rejected"]

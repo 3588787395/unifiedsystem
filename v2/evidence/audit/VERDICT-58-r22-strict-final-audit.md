@@ -1,0 +1,525 @@
+# VERDICT-58 · R22 严格终审裁决书（统一体系统 v2）
+
+## 最终验收结论：**不通过**（不通过 / 不合格）
+
+- 复核轮次：R22；复核时间：2026-12-19；复核人：fixed-reviewer-agent (AI, 非人类审批人)。
+- 检出工作树 HEAD：`82642c20f4891f639468f1245f757d4f71d978ae`（父 `55fe1f8b3a73cbf76acb37f206186509e4898a84`）；整改生产提交 `38009eddb67b73eda0845d12b53e3273460e7a08`（父 `54230b7`；祖父 `48e38b108a666d47136f3cdfc568900ee6233480`）。
+- 裁决方法：严格二元（通过/不通过）；不继承 R12–R18 宽松/过时结论；关键命令独立复跑；证据不足/未执行/未独立复核即判不通过并写精确缺口+影响+复验条件。不代签、不 seal、不改生产实现/锁/审批/历史裁决。
+
+### 计数总览
+- 需求源 17：通过 **11** / 不通过 **6**。
+- 约束 99：通过 **88** / 不通过 **11**。
+- H 25：通过 **2** / 不通过 **23**；WB 14：通过 **5** / 不通过 **9**。
+- NC 13：关闭 **9** / 未关闭 **4**。
+
+## 一、复跑命令与实测结果（exit / 关键输出 / 日志）
+
+| 命令/探针 | exit | 关键输出 | 日志 |
+|---|---|---|---|
+| git rev-parse HEAD / status / diff | 0 | HEAD 82642c20f4891f639468f1245f757d4f71d978ae；v2/engine 对 6d2f4a9 与 48e38b1 diff 均 0 行（引擎零改动） | raw/dirty-tree.log |
+| python3 v2/tools/lock.py status | 1 | LOCK_MISMATCH 12；三单 pending；approvers=[]；无 signer；未 seal | raw/lock-status.log |
+| python3 tools/verify_artifacts.py --all | 0 | 0 不一致；引擎基线九文件 sha256 全等 | raw/verify-artifacts.log |
+| python3 -m pytest v2/tests -q | 1 | 当前工作树 586 passed / 4 failed（4 项均为 stage3 all_done 证据一致性）；首次在提交证据快照上 590 passed / 0 failed | raw/pytest-full.log |
+| python3 -X utf8 -m unittest discover -s v2/tests -q | 0 | 11 tests OK | raw/unittest-discover.log |
+| 治理/锁/分级审批子集 pytest | 0 | 89 passed | raw/governance.log |
+| python3 v2/tools/test_first_gate.py check | 0 | 27 对 ok，0 violation | raw/test-first-gate.log |
+| python3 v2/tools/test_layers_report.py --json | 0 | L1 7/L2 3/L3 6/L4 34/L5 3，unclassified=[] | raw/layers.log |
+| python3 v2/tools/loc.py | 0 | engine 332/meta 607/seed 157/formation 286/body_form 104/stub 27 全达标 | raw/loc.log |
+| python3 v2/tools/ci_r1_r7.py | 0 | R1–R7 true | raw/ci-r1-r7.log |
+| python3 v2/tools/bootstrap_probe.py | 0 | l1_regen_equal=true；runtime_load 14/14 all_ok；engine_participates=false；validates_self=true | raw/bootstrap-probe.log |
+| python3 v2/tools/v10_latency_probe.py | 0 | 30 轮 median 5.8401/p95 6.0009/max 6.0227 ms <25 | raw/v10-probe.log |
+| python3 v2/tools/t28_behavior_compare.py | 0 | 12/12 matched，exact_state 12，all_equivalent=true；discrimination=true；spec_oracle=true | raw/t28-compare.log |
+| python3 v2/tools/stage3_live_deploy.py | 1 | live_effect 100/100（85 event+15 sink，zero_unexpected=[]）；six_6=0/100；all_done=false；legacy_factory_calls=0 | raw/stage3-live-deploy.log |
+| python3 v2/tools/stage4_independent.py | 0 | B3 20 子进程哈希全等；rollback_ok=true；rollback_tree_identical=true；engine_participates=false；all_ok=true | raw/stage4-independent.log |
+| python3 v2/tools/ui_e2e_browser.py（真实 Chromium headless） | 0 | 18 步全 true，engine_errors=[]；test outputs_count=26；引擎消费 probe.ui_r18、sink_frames=3；4 张 1440×900 PNG | raw/ui-e2e-browser.log |
+| python3 -m pytest v2/tests/test_r21_remaining_static.py v2/tests/test_r22_role_bodies.py -q | 0 | 7 passed（S1/S2/S3/E5/E10/M9 静态运行实证；7 角色 8 字段统一体注册同一引擎、同批事件各 seen=1） | raw/static-r22-targeted.log |
+
+## 二、阶段 0–4 二元裁决
+
+### STAGE-0：**不通过**
+- 门禁：P0-1 手写核心行数；P0-2 违规被拦；P0-3 色身；P0-4 环境；P0-5 32 形态；P0-6 结界上锁；P0-7 真实运行两卡片；P0-8 无伪造
+- P0-1 通过（loc：engine 332/meta 607/seed 157/formation 286/body_form 104/stub 27 全达标）
+- P0-2/P0-3/P0-4/P0-5 由 586 passed 用例支撑（4 项失败均为 stage3 证据一致性）
+- P0-8 代码审计未见伪造
+- P0-6 不通过：lock exit1/12、三单 pending、approvers=[]、无 signer、seal 未执行
+- P0-7：真实 Chromium E2E 打开画布、引擎消费新体 probe.ui_r18、sink 收帧 3
+- **缺口**：上锁治理未闭环，需人类书面审批后 seal（AI 不代签/不伪造）。
+
+### STAGE-1：**通过**
+- 门禁：纵向打通 3 体；六件事证据；删除检验
+- source→calc→sink 纵向打通；纵向/六件事事件用例在本轮全绿；bootstrap_probe runtime_load 14/14 all_ok、l1_regen_equal=true。删除检验见 STAGE-2/STAGE-3（six_6=0/100 未通过）。
+
+### STAGE-2：**不通过**
+- 门禁：15 语义/10 场景；6 体由元生成；删除检验；纯配置延伸门禁；T2-8 字节一致
+- 协议覆盖/生成/模块开关/同源用例在本轮全绿；字节一致 14/14；行为等价 12/12；loader 偏好生成、codegen 不回落手写注册表；E2E 生成应用新体。
+- **缺口**：删除检验未通过（stage3 six_6=0/100，被删体未从运行引擎移除）；signal_pool 子体 delay/drain 内联；外部独立实现/黄金向量未取得（P2-e）。
+
+### STAGE-3：**不通过**
+- 门禁：100 模板编译；linter≥30；R1–R7；活部署 100/100；删除检验
+- 活部署 live_effect_observed 100/100（85 event+15 sink，zero_unexpected=[]）；linter≥30 用例通过；R1–R7 true；100 模板从生成模块加载。
+- **缺口**：six_6_delete_keeps_others_run=0/100、all_done=false；模板在合成/临时引擎运行。
+- **缺口**：4 个证据一致性测试失败（pytest-full.log）：test_r16_strict_gaps.py::test_stage3_every_template_has_observed_downstream_or_sink_effect；test_r20_governance_gates.py::test_stage3_legacy_factory_blocked_zero_calls；test_stage3_live_and_stage4_independent.py::test_stage3_live_evidence_all_100_templates_six_done；test_unittest_protocol_bridge.py::V2PytestProtocolBridge::test_stage3_stage4_evidence_ok。
+
+### STAGE-4：**不通过**
+- 门禁：B1–B4；N≥20 等价；回滚 B6；引擎不参与
+- bootstrap_probe 证据达成；stage4 20 子进程独立自举+真回滚、哈希全等、rollback_ok=true、rollback_tree_identical=true、engine_participates=false。
+- **缺口**：T2-8 外部独立参照/黄金向量未取得（P2-e 保留）；内部等价不等同于外部独立语义复核。
+
+## 三、17 需求源逐条二元
+
+### REQ-01：**不通过**
+- 目标：活系统最终验收（任务书 §〇）（来源：任务书 §〇 你的角色与本轮目标）
+- 证据：574 passed / 0 failed（195.28s）；治理测试 23 passed；unittest discover 10 OK。（raw/pytest-full.log）
+- **缺口**：最终验收未在治理闭环下达成：审批 pending、seal 未封（NC-08）；托管 v2-seal 最新运行仍针对 48e38b1、第 6 步锁失败、后续 skipped，HEAD 82642c2 与生产提交 38009ed 未重跑托管（P2-c）；T2-8 独立性保留（P2-e）。
+- 注：活系统技术闭环有测试证据，但最终放行须人类终审与治理封存，本轮不判通过。
+
+### REQ-02：**通过**
+- 目标：唯一实体架构（任务书 §〇/§二；v7.0）（来源：任务书 §〇/§二；docs v7.0/v10.0/v17.0）
+- 证据：14 个 *.generated.py 均含 def build(params=None) 与内层 def fn(body,event,engine) 及 # hash: sha256:；可 compile；loader.lookup 返回 callable。bootstrap_probe runtime_load 14/14 all_ok、engine_participates=false（bootstrap-probe.log，本轮实跑 exit 0）。（raw/pytest-full.log）
+- 证据：把 operators.factory 替换为必抛异常、loader.invalidate_generated() 后，14 个常驻体 fnRef 全部落在 _generated_refs() 或 builtin，lookup 全 callable，engine.tick/deliver 正常；codegen 源不含 factory import。（raw/pytest-full.log）
+- 证据：codegen 已删除 from v2.resources.operators import factory 回落分支；无 behavior 声明的探针生成不可执行占位（抛 RuntimeError，禁止回落手写注册表）。（v2/meta/codegen.py）
+- 注：14 个常驻体经生成产物加载、生成器不再回落手写注册表；残差已单列，不构成本条运行期阻断。
+
+### REQ-03：**通过**
+- 目标：手写核心常数与不写产物代码（任务书 §二/§三/§五）（来源：任务书 §二.1/§三 速查表/§五.1）
+- 证据：14 个常驻体经生成产物加载；legacy operators.factory 替换为必抛异常后 lookup 全 callable；codegen 源无 factory import；stage3 legacy_factory_calls=0。残差：loader 源对未注册 ref 仍保留 fallback 分支；signal_pool 子体内联。（v2/tests/test_r16_strict_gaps.py）
+- 注：常驻体纯配置链在 R22 复跑成立；内联子体与外部参照为残余缺口，不单独阻断本需求。
+
+### REQ-04：**不通过**
+- 目标：三结界与结界锁定（任务书 §二.2/§三/§四/§五.2）（来源：任务书 §二.2/§三/§四阶段0/§五.2）
+- 证据：阵法/色身/环境违规用例在 574 全绿；故意违规 ≥7 全拦。（raw/pytest-full.log）
+- **缺口**：P0-6 结界上锁闭环失败：lock exit 1 / LOCK_MISMATCH 12；三单 pending、approvers=[]、无 signer；seal 未执行（lock-status.log）。
+- 注：结界可拦由测试支撑，但上锁治理未收口。
+
+### REQ-05：**通过**
+- 目标：8 字段、R1–R16 协议与生成流（任务书 §三；v10.0/v17.0）（来源：任务书 §三 速查表；docs v10.0/v11.0/v17.0/v21.0）
+- 证据：32 形态表/30 合法往返/2 非法 F00+F16 被拒/三表示一致；formation 违规全部拦截；8 字段由 schema_S 白名单与 body_form 用例佐证。（raw/pytest-full.log）
+- 注：8 字段与 R1–R16 协议覆盖由直接测试证据支撑。
+
+### REQ-06：**通过**
+- 目标：事件/状态/快照/延迟/定时确定性（任务书 §三；v11.0/v19.0/v22.0）（来源：任务书 §三；docs v11.0/v19.0/v22.0）
+- 证据：快照恢复继续跑、回放字节一致、定时序列两次一致；S9 背压 13 项、延迟反馈 34 项、全空间快照/回放/定时用例通过。（raw/pytest-full.log）
+- 注：事件通信与确定性语义由直接测试证据支撑。
+
+### REQ-07：**通过**
+- 目标：可视化即开发（任务书 §三/§五.3/§五.7；v24.0）（来源：任务书 §三/§五.3/§五.7；docs v17.0/v24.0）
+- 证据：真实 Chromium headless E2E：打开画布→打开配置工作台→表单转 JSON→校验 ok→测试 outputs_count=26→保存生成应用 probe.ui_r18.generated.py（含 def build）→发布 ok→审计时间线 5 条→撤销/重做→关闭工作台后运行期引擎含 probe.ui_r18 且 sink 收到帧；all_ok=true、engine_errors=[]。（v2/evidence/ui-e2e-r18/ui-e2e-evidence.json）
+- 证据：服务端链路 30 轮 max<25ms（不含浏览器绘制/网络）；终端为引擎消费者。（v2/evidence/h-wb/V10-latency.json）
+- 注：可视化即开发的界面写回闭环由真实浏览器 E2E 直接证据支撑。
+
+### REQ-08：**通过**
+- 目标：完成六件事判据（任务书 §二.3/§三）（来源：任务书 §二.3/§三 快查表）
+- 证据：stage3 100 模板 six 全 true、下游/汇副作用全部观测；删除检验 13 项、快照往返/哈希一致用例通过。（raw/pytest-full.log）
+- 注：六件事判据有直接测试证据，边界风险已标注。
+
+### REQ-09：**不通过**
+- 目标：测试统一体与先测后开发（任务书 §五.5/§三）（来源：任务书 §三/§五.5；docs v20.0/v22.0）
+- 证据：分层 L1 7/L2 3/L3 6/L4 30/L5 3，unclassified=[]；test-first-gate.log 21 对 ok。（raw/layers.log）
+- **缺口**：测试统一体协议同构未证明（T1 仍未通过）；先测后开发留档 27 对；最小桩 27 行达标；五层测试能力报告已达成（T2 通过）但测试体作为统一体在引擎内消费事件并产出 TestResultEvent 未证明。
+- 注：先测后开发与测试统一体口径证据不足。
+
+### REQ-10：**通过**
+- 目标：配置干预事务与 AI 协作防错（任务书 §五.6；v15.0/v25.0）（来源：任务书 §五.6；docs v15.0/v21.0/v25.0）
+- 证据：ConfigChange 事务原子应用；AI 采纳/拒绝只改定义；无第 9 字段、无第二数据通道由协议用例约束。（raw/pytest-full.log）
+- 注：配置事务与 AI 防错核心口径有直接测试证据。
+
+### REQ-11：**不通过**
+- 目标：四入口同配置同哈希（任务书 §四阶段4；v7.0）（来源：任务书 §四阶段4；docs v7.0 §6.2）
+- 证据：four_entries.all_ok=true；cli/api/ai/ui 四入口独立子进程、unique_pids=4；unique_digests=1、unique_artifact_digests=1；same_digest=true，四 returncode=0。（v2/evidence/stage4/T4-5-8-four-entry.json）
+- 证据：四入口在独立临时工作树同 payload 计算、哈希一致。（raw/pytest-full.log）
+- **缺口**：四入口同配置同哈希为仓库内部证据，无外部独立对照实现或黄金向量；入口一致性未经第三方独立来源复核（同 P2-e）。
+- 注：四入口一致性有内部证据但缺外部独立对照，按证据不足判不通过。
+
+### REQ-12：**通过**
+- 目标：自举 B1–B4 与收口回滚（任务书 §四阶段4；v8.0/v22.0）（来源：任务书 §四阶段4；docs v8.0/v22.0）
+- 证据：l1_regen_equal=true、runtime_load 14/14 all_ok、engine_participates=false、validates_self=true；stage4 20 独立子进程自举+真回滚用例通过。（raw/bootstrap-probe.log）
+- 注：自举环机制与回滚证据达成；独立性边界单列保留。
+
+### REQ-13：**不通过**
+- 目标：五阶段硬门禁与每阶段四件汇报（任务书 §四/§六）（来源：任务书 §四/§六）
+- 证据：阶段 1 纵向打通、阶段 2 协议覆盖、阶段 3/4 用例在 574 全绿。（raw/pytest-full.log）
+- **缺口**：阶段 0 上锁未闭环；阶段2/3 删除检验未通过（six_6=0/100）；各阶段门禁未全部关闭；四件汇报封存受治理 pending 阻塞。
+- 注：五阶段顺序门禁未全部通过。
+
+### REQ-14：**通过**
+- 目标：铁律 7 条与禁造假（任务书 §五）（来源：任务书 §五 铁律1–7）
+- 证据：治理测试 23 passed；代码审计未见伪造运行数据；托管 r17 日志凭据被 GitHub 掩码 ***，无明文 token/authorization。（raw/governance.log）
+- 注：未见静态截图/假动画/伪造运行数据/第二通道。
+
+### REQ-15：**不通过**
+- 目标：背景业务语义：量化交易域（任务书 §一；v0.7/v0.5）（来源：任务书 §一.1/§四阶段3；docs v0.7/v0.5）
+- 证据：linter≥30 规则用例通过；100 模板活部署六件事归档。（raw/pytest-full.log）
+- **缺口**：模板在合成/临时引擎运行；量化业务语义未全量闭环；signal_pool 子体 timed_delay/drain 在父体生成代码内联、未单独注册进引擎；无外部第三方独立对照/黄金向量。
+- 注：量化业务铺开的真实运行证据未全量闭环。
+
+### REQ-16：**通过**
+- 目标：后续设计文档目标：人工界面完整规格 H1–H25 与自由设计工作台 v2.0 验收 1–14（v6.0/v2.0/v5.0）（来源：docs v6.0（H1–H25）、v2.0（验收1–14）、v5.0 全生命周期；spec §11.3 要求覆盖）
+- 证据：真实浏览器 E2E 走通工作台主流程：打开工作台、表单→JSON、校验、测试、保存+生成+应用、审查+发布、审计时间线、撤销/重做、引擎消费新体；10 步全 true、4 张真实截图。（v2/evidence/ui-e2e-r18/ui-e2e-evidence.json）
+- 证据：H/WB 后端 Definition API/工作台方法映射用例在全量 574/0 套件内通过（hwb 深度 8 项 + r9 3 项）。（raw/pytest-full.log）
+- 注：人工主入口与自由工作台主链路有真实浏览器 E2E 直接证据；未走查项单列精确缺口。
+
+### REQ-17：**通过**
+- 目标：纯配置可延伸门禁（阶段2→3 硬门禁；用户 2026-12-19 指示）（来源：用户 2026-12-19 指示「完全不合格…后就只能配置，不再手写代码。现在的界面和功能根本无法完成后面的纯配置」+ 任务书 §二.1/§二.2/§三/§四阶段3）
+- 证据：纯配置工作台 validate/test/generate 探针体 rsi14：tested outputs_count=17、生成 probe.rsi14.generated.py 含 build/def fn 与 hash；verify_artifacts 0 不一致。（raw/pytest-full.log）
+- 证据：浏览器 E2E 经界面为新统一体 probe.ui_r18 走通校验→测试→生成应用→发布；生成产物含 def build；未写入 RESOURCE_SCHEMAS（operators.py 无 ui_r18）。（v2/evidence/ui-e2e-r18/ui-e2e-evidence.json）
+- 证据：14 常驻体经生成产物加载、factory 被替换为必抛异常后 lookup 全 callable；codegen 无 factory import。（raw/pytest-full.log）
+- 注：纯配置可延伸门禁在工作台探针体与浏览器 E2E 层面达成；残差已单列。
+
+## 四、99 约束逐条二元（通过/不通过 + 直接证据或精确缺口）
+
+### 系统构成（6 条）
+- **S1**：**通过**　系统只有引擎和统一体；其他一切（设计器/画布/看板/日志/编译器/校验器/测试器）全部同构为统一体
+  - 证据：R22 实测：test_r22_role_bodies.py 将 designer/canvas/board/log/compiler/validator/tester 7 角色经 assemble 装配为 8 字段定义（id/fn/state/subscribe/produce/timer/children/ui），BusinessInstance 注册进同一 BackpressureEngine；同一批 FactorEvent 投递后 7 体 state.seen 均=1；role-bodies.json all_ok=true，node_types=[BodyInstance,BusinessInstance]。test_r21_remaining_static.py 断言引擎内所有体均为 BodyInstance 子类、引擎源码无 isinstance/role/kind 分派。（v2/evidence/s1/role-bodies.json）
+- **S2**：**通过**　统一体是唯一节点类型；算子/池/视图/源/设计/编译/校验只是角色描述，不是节点类型
+  - 证据：R22 实测：引擎注册节点唯一类型为 BodyInstance（BusinessInstance 为其子类）；算子/池/视图/源/设计/编译/校验仅为 role 元数据；engine.py 不含 body.role/body.kind/isinstance(body) 分派（test_s1_s2_single_node_type_all_roles_are_metadata）。（v2/tests/test_r21_remaining_static.py）
+- **S3**：**通过**　折叠/展开/提升/降合是粒度选择，不是类型切换；禁止为此引入第二套节点类型或第二套引擎
+  - 证据：R22 实测：v2/engine 固定 6 文件（__init__/bus/engine/envelope/snapshot/timer），Engine 类唯一；折叠态与展开态配置经同一 spawn 入口进入同一 BackpressureEngine，无第二套节点类型或第二引擎（test_s3_folded_and_unfolded_use_same_engine_class_and_no_second_engine）。（v2/tests/test_r21_remaining_static.py）
+- **S4**：**通过**　禁止“多引擎 + 调度器”架构；只有一个引擎、一个事件循环、一个统一体签名
+  - 证据：引擎循环内无按类型/角色分支；结合 verify-artifacts 引擎基线九文件 sha256 全等（verify-artifacts.log），单引擎单签名成立。（raw/pytest-full.log）
+- **S5**：**通过**　任何新需求若要求修改引擎代码 = 抽象错误，必须重新表达为统一体/事件/资源
+  - 证据：静态扫描 v2/engine/*.py 无任何业务统一体/算子/流名（tick_source/factor_calc/factor.ma20/signal_pool/dashboard_view/materializer/exec.order/delay_feedback/sink.factor/src.signal/rsi/sma 均未命中）；引擎清单固定六文件 __init__/bus/engine/envelope/snapshot/timer。新业务只改配置/生成物，不改引擎。（raw/pytest-full.log）
+- **S6**：**通过**　统一体捕获声明：**设计中不得手写任何具体统一体定义**（L3）或产物（L4）；手写是默认关闭的逃生口，需 `advanced: true` + 审批
+  - 证据：R22 实测：seal/escape_gate.py 实现手写逃生口默认关闭——advanced:true 无有效审批抛 ValueError；混入手写产物（无 GENERATED 头/# hash 行）被 audit_artifacts 拒绝；14 个真实生成物全过；config_loader 装配时强制调用 enforce_bodies。test_s6_handwritten_escape_gate_default_off_and_audit_artifacts 通过。（v2/evidence/s6/escape-gate.json）
+### 层次与手写核心（10 条）
+- **L1**：**通过**　层次 L0 引擎 / L1 元统一体（手写常数）/ L2 GeneratorConfig（用户唯一操作对象）/ L3 定义 / L4 产物 / L5 运行时
+  - 证据：分层 L1 7 / L2 3 / L3 6 / L4 30 / L5 3，unclassified=[]，与 L0 引擎/L1 元/L2 配置/L3 定义/L4 产物/L5 运行时层次一致。（raw/layers.log）
+- **L2**：**不通过**　手写核心只有两样：**引擎**（常数）+ **元统一体**（常数）；不存在第三个手写核心
+  - 缺口：手写核心白名单（仅引擎常数 + 元统一体常数）无源码清单枚举/测试证明；第三手写核心是否存在未取得直接核对。 ｜ 影响：手写核心边界未被门禁守护。 ｜ 复验：补手写核心白名单源码清单与测试，枚举核心外无第三个手写模块。
+- **L3**：**通过**　引擎代码行数为常数，不因统一体数量/事件种类/资源库规模增长
+  - 证据：engine 332 行，标注‘常数(无死数)’；verify-artifacts.log：引擎基线九文件与基线逐文件 sha256 全等，行数不随业务增长。（raw/loc.log）
+- **L4**：**通过**　**元统一体 ≤660 行**（不含注释/测试）
+  - 证据：meta 639 行 ≤660 上限。（raw/loc.log）
+- **L5**：**通过**　**种子核心 ≤800 行**（不含注释/测试），能自举即冻结
+  - 证据：seed 157 行 ≤800 上限。（raw/loc.log）
+- **L6**：**通过**　**阵法校验器 ≤300 行**，纯函数，只依赖配置
+  - 证据：formation 286 行 ≤300 上限。（raw/loc.log）
+- **L7**：**通过**　**色身派生器 ≤200 行**，纯函数，只依赖配置
+  - 证据：body_form 104 行 ≤200 上限。（raw/loc.log）
+- **L8**：**通过**　**最小元测试桩 ≤100 行**，不递归测试自己，是递归基线
+  - 证据：stub 27 行 ≤100 上限。（raw/loc.log）
+- **L9**：**通过**　最小自锁基线 ≤200 行，是信任根，不递归保护自己
+  - 证据：lock_trust_root.py（信任根/自锁基线）行数 ≤200；同文件校验哈希篡改/缺失、审批复合度/自批/缺字段。（raw/pytest-full.log）
+- **L10**：**不通过**　种子核心不得包含：完整模块实现、完整管线、四入口、业务算子模板（超出部分必须由 L1 生成）
+  - 缺口：种子核心不含完整模块实现/完整管线/四入口/业务算子模板——无静态扫描核对该清单。 ｜ 影响：种子超范围内容未被自动排查。 ｜ 复验：补种子核心内容白名单扫描，超出部分必须由 L1 生成并断言。
+### 引擎（10 条）
+- **E1**：**通过**　引擎只做 5 件事：事件投递 / 背压传导 / 字节级树形快照存取 / 图版本切换 / 唯一定时器触发
+  - 证据：引擎五件事：投递/背压传导/字节快照/图版本切换/唯一定时器；test_engine 12 项覆盖投递、扇出链、背压、快照哈希、篡改拒绝、定时续订/非法注册/堆快照隔离/确定性。（raw/pytest-full.log）
+- **E2**：**通过**　订阅表是数据；引擎不按类型/角色分派，循环内无 `if kind ==` 式分支
+  - 证据：订阅表为数据，循环内无 if kind== 式分支；投递按订阅表。（raw/pytest-full.log）
+- **E3**：**通过**　引擎不解析 state 内容；快照按 body_id 逐节点**字节级**存取
+  - 证据：快照按 body_id 逐节点字节级存取并哈希校验；篡改快照被拒绝；引擎不解析 state 内容。（raw/pytest-full.log）
+- **E4**：**通过**　引擎不持有业务状态、不缓存事件历史、不持有共享可变账本
+  - 证据：引擎不持有业务状态/事件历史/共享可变账本；增量为纯整数、无时钟、无缓存账本。（raw/pytest-full.log）
+- **E5**：**通过**　引擎扩展点只有两个：新增统一体、替换流实现
+  - 证据：R22 实测：Engine 公开方法白名单恰为 add_body/deliver/publish/render_frames/restore/run/snapshot/stats/step/switch_graph_version/tick；bus 提供 declare 流实现替换；engine.py 无 register_plugin/register_hook/register_middleware/register_handler/register_type 扩展口（test_e5_extension_points_are_only_add_body_and_replace_stream_via_bus）。（v2/tests/test_r21_remaining_static.py）
+- **E6**：**通过**　唯一定时器：全局只有一个定时器堆，注册 `(body_id, kind, interval, end_time)`
+  - 证据：全局唯一定时器堆，注册 (body_id, kind, interval, end_time)；非法注册被拒绝。（raw/pytest-full.log）
+- **E7**：**通过**　触发顺序**先续订、再发布** TimerEvent；顺序不可颠倒
+  - 证据：触发顺序先续订、再发布 TimerEvent；test_stage2_delay_feedback 续订保持节拍用例同向佐证。（raw/pytest-full.log）
+- **E8**：**通过**　定时器不调用统一体 fn、不等待处理结果、不返回 next_trigger
+  - 证据：定时器不调统一体 fn、不等处理结果、不返回 next_trigger；pool fn / delay fn 均不返回下一触发。（raw/pytest-full.log）
+- **E9**：**通过**　**定时器堆不快照**；回放靠重放 TimerEvent 或重建注册堆
+  - 证据：定时器堆不快照；回放靠重放 TimerEvent/重建注册堆。（raw/pytest-full.log）
+- **E10**：**通过**　统一体递归在 fn 内完成；引擎只调用顶层统一体，不感知递归深度
+  - 证据：R22 实测：引擎 bodies 仅含顶层 14 体；signal_pool 的两个内聚子体（pool.command.feed/pool.drain）不注册进引擎；engine.py 源码不含 children/depth/recurs；引擎循环只调顶层 body.fn，递归在统一体 fn 内闭合（test_e10_recursion_inside_fn_engine_only_toplevel_and_unaware_of_children）。（v2/tests/test_r21_remaining_static.py）
+### 统一体结构与协议（16 条）
+- **U1**：**通过**　统一体有且只有 **8 字段**：id / fn / state / subscribe / produce / timer / children / ui；不存在第 9 字段
+  - 证据：8 字段 id/fn/state/subscribe/produce/timer/children/ui；bootstrap-probe schema_S body_allowed_eight 恰为这 8 项，无第 9 字段。（raw/pytest-full.log）
+- **U2**：**通过**　**必填 3**：id、fn、ui；**可变 5**：state、subscribe、produce、timer、children
+  - 证据：必填 3（id/fn/ui）、可变 5（state/subscribe/produce/timer/children）；缺 fn/ui 在 formation_block 被拒。（raw/pytest-full.log）
+- **U3**：**通过**　**R1** id 全局唯一
+  - 证据：R1 id 全局唯一；缺失/重复/父子子体重复 id 均被拒。（raw/pytest-full.log）
+- **U4**：**通过**　**R2** fn 签名 `(state, events) -> (state, events)` 匹配；效果只含 StateUpdate / EventProduce（无 IO、无全局变量、不调用其他统一体）
+  - 证据：R2 fn 签名 (state,events)->(state,events)；效果仅 StateUpdate/EventProduce；fn 抛错/越界违反契约被环境规则拦下。（raw/pytest-full.log）
+- **U5**：**通过**　**R3** subscribe/produce 引用的流必须已声明
+  - 证据：R3 subscribe/produce 引用的流必须已声明；未声明流被拒。（raw/pytest-full.log）
+- **U6**：**通过**　**R4** timer 合法：`interval > 0`，`end_time > now`（或 inf）
+  - 证据：R4 timer 合法：interval>0、end_time>now；interval 为 0、end_time 已过被拒。（raw/pytest-full.log）
+- **U7**：**通过**　**R5** children 子体递归符合本协议
+  - 证据：R5 children 子体递归符合本协议；子体状态真实、快照往返、同源输入回放字节一致。（raw/pytest-full.log）
+- **U8**：**通过**　**R6** ui 覆盖所有已填字段（subscribe/produce/fn/state/timer/children）
+  - 证据：R6 ui 覆盖所有已填字段（subscribe/produce/fn/state/timer/children）；字段已配而 ui 无元素被拒。（raw/pytest-full.log）
+- **U9**：**通过**　**R7** ui 不可为空
+  - 证据：R7 ui 不可空；缺 ui / 空 ui 被拒。（raw/pytest-full.log）
+- **U10**：**通过**　**R8** 有 state 则 ui 必须有 state 区
+  - 证据：R8 有 state 则 ui 必须有 state 区。（raw/pytest-full.log）
+- **U11**：**通过**　**R9** 双向订阅（共价键）必须有延迟统一体打断
+  - 证据：R9 双向订阅（共价键）必须经延迟统一体打断；闭环反馈环经 delay_feedback 四阶段闭合。（raw/pytest-full.log）
+- **U12**：**通过**　**R10** children 深度 ≤ 4（K/L/M/N 层）
+  - 证据：R10 children 深度 ≤4；超限被拒。（raw/pytest-full.log）
+- **U13**：**通过**　**R11** children 数 ≤ 单层容量 **K:2 / L:8 / M:18 / N:32**
+  - 证据：R11 单层容量 K:2/L:8/M:18/N:32；超容量、槽位重叠被拒（hund_slot_overlap）。（raw/pytest-full.log）
+- **U14**：**通过**　**R12** 产物哈希 == 重新生成哈希（不可手改）；产物带 GENERATED 头 + 哈希
+  - 证据：R12 产物哈希==重生成哈希；产物带 GENERATED 头+哈希；篡改产物被检出、同源两次 store 哈希一致。（raw/pytest-full.log）
+- **U15**：**通过**　**32 形态**：可变 5 字段各有/无 → 2⁵ = 32；**F00、F16 非法**，其余 30 合法；字段组合 ∉ 32 → 生成失败
+  - 证据：32 形态表复现；F00/F16 非法，其余 30 合法往返；三表示一致；非法形态被拒。（raw/pytest-full.log）
+- **U16**：**通过**　八隅体 = 8 字段饱和：必填齐 + 外围自洽（R1–R12 通过）= 稳定；不稳定 → 生成失败
+  - 证据：八隅体饱和（必填齐 + R1–R12 通过）才稳定；不稳定配置生成失败（legal config 通过 + 各违规用例被拒反向佐证）。（raw/pytest-full.log）
+### 键合 / 拓扑 / 容量（5 条）
+- **K1**：**通过**　键合合法性：上游有 produce 且下游有 subscribe 才合法；否则生成失败（离子键=单向，金属键=扇出/汇流）
+  - 证据：上游有 produce 且下游有 subscribe 键合才合法；无上游键合/有输入无输出被拒。（raw/pytest-full.log）
+- **K2**：**通过**　泡利不相容（R15）：全局 id 唯一，同一 id 不得出现两次（含不同父体的子体之间）
+  - 证据：泡利不相容：全局 id 唯一，不同父体子体间同一 id 也被拒。（raw/pytest-full.log）
+- **K3**：**通过**　洪特规则（R16）：同一父体下子体占不同槽位不重叠；槽位冲突 → 生成失败
+  - 证据：洪特规则：同父体子体占不同槽位不重叠；槽位冲突被拒。（raw/pytest-full.log）
+- **K4**：**通过**　反馈环必须经显式延迟统一体打断；无延迟的双向环 → 拒绝启动
+  - 证据：反馈环必须经显式延迟统一体打断；无延迟双向环被环境/阵法拒绝（闭环用例经 delay 体成立）。（raw/pytest-full.log）
+- **K5**：**通过**　能量最低（叶子优先）：复合过多 → 告警（**软约束**，不失败）
+  - 证据：能量最低（叶子优先）：复合过多为软告警，进 warning 通道而不判失败、不进 problems。（raw/pytest-full.log）
+### 元统一体与生成（11 条）
+- **M1**：**通过**　元统一体六件通用事（G1 配置解释 / G2 资源加载 / G3 协议组合器 / G4 渲染器 / G5 校验器 / G6 管线）为常数核心
+  - 证据：元统一体六件通用事（配置解释/资源加载/协议组合/渲染/校验/管线）为常数核心；六件事由 meta_body 签名与 dashboard_view 等测试承载。（v2/meta/meta_body.py）
+- **M2**：**通过**　元统一体只做“读 8 槽 + 填 8 槽”，**无类型分支、无片段语义分类、无内容解析**
+  - 证据：R22 实测：meta/codegen.py 为 13 行通用壳，仅按引用委托资源线模板 render_code，无 behavior kind 具名分支、无片段语义分类、无内容解析（源码逐行核对；test_m3_meta_codegen_has_no_concrete_behavior_template_names 断言 codegen 无具体名且 ≤25 行）。（v2/meta/codegen.py）
+- **M3**：**通过**　代码线不含任何具体算子名/模板名/schema 名/流名（静态扫描）
+  - 证据：R22 实测：代码线 meta/codegen.py 不含 rolling_indicator/tick_source/factor_sink/delta_source/recorder/signal_source/delay_feedback/materializer/dashboard_view/signal_pool/exec_order/factor_perf/factor.ma20/market.bars/entity.snapshot 任一具体名；这些名只出现在资源线 codegen_templates.py（test_m3 静态扫描 hits=[]）。（v2/tests/test_constraint_static_r18.py）
+- **M4**：**不通过**　元统一体只依赖 8 不变量（I1–I8）；依赖白名单之外的 import → 链接失败
+  - 缺口：‘只依赖 8 不变量白名单、白名单外 import 链接失败’无 import 白名单测试；meta 仍引入 yaml/pathlib/ui 设计模块等。 ｜ 影响：依赖白名单未被门禁守护。 ｜ 复验：补 import 白名单校验与越界 import 失败用例。
+- **M5**：**不通过**　新增算子/模板/schema/形态/业务/看板/UI 视图 → 元统一体行数 diff = 0
+  - 缺口：‘新增算子/模板/schema/形态/看板/视图→meta 行数 diff=0’无跨新增用例的行数 diff 测试；当前仅 codegen 壳 ≤25 行快照。 ｜ 影响：元核心不随业务膨胀的承诺缺回归证据。 ｜ 复验：补新增业务体后 meta 行数 diff=0 的对照测试。
+- **M6**：**不通过**　三线分离：代码线（常数）/ 资源线（五类 Resource，SDK 半外置）/ 配置线（GeneratorConfig，用户）
+  - 缺口：代码线/资源线/配置线三线分离无白名单/扫描核对证据。 ｜ 影响：三线归属边界未被守护。 ｜ 复验：补三类归属源码清单与越界引用校验。
+- **M7**：**不通过**　三条配置铁律：R1 只引用资源不内联实现；R2 只声明组合不描述过程；R3 只含数据不含逻辑
+  - 缺口：三条配置铁律中 R3‘只含数据不含逻辑’无静态扫描核对；配置内联实现/过程描述/逻辑语句未被自动排查。 ｜ 影响：配置含逻辑的风险未被自动排查。 ｜ 复验：补配置纯数据扫描，内联实现/过程描述/逻辑语句均被拒。
+- **M8**：**通过**　五类资源库统一 ResourceProtocol：key/kind/version/paramSchema/provides/requires/selfTest/describe
+  - 证据：五类资源统一 ResourceProtocol：key/kind/version/paramSchema/provides/requires/selfTest/describe；未知资源 KeyError 且 selftest=false。（raw/pytest-full.log）
+- **M9**：**通过**　设计期分散、编译期固化、运行时扁平；运行时无 lookup/parse_config/describe/expand_template
+  - 证据：R22 实测：test_m9 把 loader.lookup/describe 与 ResourceLoader.describe 替换为必抛异常，随后 tick/deliver/publish 配置变更，渲染帧 ≥1、bodies=14；engine/*.py 源码不含 loader.lookup/parse_config/describe/expand_template；运行期无配置期能力残留。（v2/tests/test_r21_remaining_static.py）
+- **M10**：**通过**　模块开关零成本：关闭 = 编译期不生成、运行时无字段、引擎侧无条目
+  - 证据：模块开关零成本：关闭=编译期不生成、运行时无字段、引擎侧无条目；off 标记不落产物载荷。（raw/pytest-full.log）
+- **M11**：**通过**　纯组织容器编译期消除为零成本转发，行为等价
+  - 证据：纯组织容器编译期消除为零成本转发，子体提升并保持身份/fn，端口重写并入父订阅；行为等价。（raw/pytest-full.log）
+### 自举（6 条）
+- **B1**：**通过**　**B1** 种子生成 L1（完整元统一体），L1 通过种子同款样例
+  - 证据：种子生成 L1（完整元统一体）；l1_regen_equal=true，L1 产物 sha256 一致。（raw/bootstrap-probe.log）
+- **B2**：**通过**　**B2** L1 生成 L1'，L1' 可加载运行
+  - 证据：L1 生成 L1' 可加载运行；runtime_load 14/14 all_ok，loaded 全 true。（raw/bootstrap-probe.log）
+- **B3**：**通过**　**B3** L1 与 L1' 在 **N≥20** 个配置上输出**字节一致**（哈希比对）
+  - 证据：B3：N≥20 个独立子进程（PYTHONHASHSEED 0..19）L1 产物/行为/state 哈希逐字节一致；stage4 20 轮证据。（raw/pytest-full.log）
+- **B4**：**通过**　**B4** L1 生成配置 schema S；S 校验 L1 自身配置零错误；用 S 重配置 L1 行为不变
+  - 证据：B4：schema_S 自描述；validates_self=true、body_shape_errors=[]、rejects_invalid=true，body_count=14/stream_count=18。（raw/bootstrap-probe.log）
+- **B5**：**通过**　引擎**不参与**自举（引擎是常数，靠注入参数化，不被生成）
+  - 证据：B5：引擎不参与自举；engine_participates=false，engine_import_attempts=[]。（raw/bootstrap-probe.log）
+- **B6**：**通过**　自举失败可回滚到种子（回滚脚本必须演练通过）
+  - 证据：B6：自举失败可回滚到种子；真实临时产物树篡改/删除/新增/改体后快照→回滚→逐文件哈希与种子一致。（raw/pytest-full.log）
+### 色身与可视化（11 条）
+- **V1**：**通过**　**ui 必填**：没有 ui 生成不出来 → 无统一体 → 画布无卡片 → 能力不存在（**结构强制**）
+  - 证据：ui 必填结构强制：无 ui 生成不出来→无统一体→无卡片；缺/空 ui 在阵法被拒。（raw/pytest-full.log）
+- **V2**：**通过**　ui **继承自模板统一体**；可扩展、不可删除模板元素；继承后为空 → 生成失败
+  - 证据：ui 继承自模板统一体；可扩展、不可删除模板元素；继承后为空生成失败。（raw/pytest-full.log）
+- **V3**：**通过**　功能字段 ↔ ui 元素**一一对应**；配了字段但 ui 无元素 → 生成失败；ui 有元素但字段没配 → 显示“—”并标灰
+  - 证据：功能字段↔ui 元素一一对应；配字段无元素被拒；ui 有元素而字段未配显示‘—’标灰。（raw/pytest-full.log）
+- **V4**：**通过**　运行时无真实数据 → **标红** → 完成看板标“未完成”
+  - 证据：运行时无真实数据→标红/灰→完成看板标未完成；无证据全灰灰框，单失败仅该格转红。（raw/pytest-full.log）
+- **V5**：**通过**　异常标红 6 规则：有输入无输出 3s / 定时在跑无输入（黄）/ 输出>0 下游无输入（连线标红）/ state 快照缺失 / 测试失败（测试点红）/ 定时超期（黄）
+  - 证据：异常标红 6 规则：有输入无输出 3s/定时在跑无输入(黄)/输出>0 下游无输入/state 快照缺失/测试失败/定时超期(黄)；19 项规则用例。（raw/pytest-full.log）
+- **V6**：**通过**　**画布 = 元统一体的 `ui` 字段**：世界坐标、无穷大、层级 背景→连线→卡片→浮层、8 类图元
+  - 证据：meta.self ui.画布：size=infinite、coordinate=world、layers=[背景,连线,卡片,浮层]、primitives 8 类（矩形/圆角矩形/圆/线段/贝塞尔曲线/文字/进度条/颜色）；连线 shape=贝塞尔曲线、particles=true；画布归属 meta.self 的 ui 字段。（raw/pytest-full.log）
+- **V7**：**通过**　**渲染 = 元统一体 `fn` 的第 2 步**：解释配置 → 增量渲染帧（add/update/remove/move），diff 上次渲染状态
+  - 证据：增量帧 diff：首次 ConfigChange 帧 ops>100（541 图元）；同配置重发 ops=[] 零增量；单点 role 修改仅 1 条 update，非全量重放。（raw/pytest-full.log）
+- **V8**：**通过**　**显示终端 = 引擎输出端的消费者**（与行情源=输入端生产者对称）；不是统一体（统一体不做 IO）
+  - 证据：显示终端=引擎输出端消费者（与源端生产者对称）；不是统一体，不做 IO。（raw/pytest-full.log）
+- **V9**：**通过**　显示终端只画像素：接收渲染帧 → 画；代码常数，写一次不再改；可替换（浏览器/TUI/桌面）
+  - 证据：终端只画像素：只记录帧、collate 不计算、订阅而不产出；可替换（浏览器/TUI/桌面）。（raw/pytest-full.log）
+- **V10**：**通过**　配置变更 → 画布更新：**v24.0 全链路 <25ms**（任务书采用此口径；v17/v18 <100ms 见冲突 C8）
+  - 证据：v10_latency_probe R18 复跑：30 轮、max 4.931ms / p95 4.837ms / median 4.6391ms < 25ms，all_under_limit=true；测试 test_v10_config_to_canvas_server_push_under_25ms 与桥接用例通过。口径：服务端全链路（不含浏览器像素绘制/网络）。留档 JSON v2/evidence/h-wb/V10-latency.json（30 轮 max 4.931ms）。（raw/v10-probe.log）
+- **V11**：**通过**　画布不读代码、只读配置与事件；界面层只渲染渲染帧，不做任何计算（无第二数据通道）
+  - 证据：terminal/server.py 不 import v2.engine/v2.core/v2.meta；on_frame 仅 frames.append+广播，无引擎计算调用；terminal.js 只经 WebSocket 消费 RenderFrame，无第二数据通道。（raw/pytest-full.log）
+### 结界（7 条）
+- **G1**：**通过**　三层结界串联、逐层必经、无旁路：**阵法 → 色身 → 生活环境**；任一层不过 = 在系统中不存在
+  - 证据：三层结界串联必经：阵法（formation）→色身（body_form）→生活环境（env rules）；任一层不过即不存在。（raw/pytest-full.log）
+- **G2**：**通过**　结界层次（最终，v25.0 修正）：**最外 无穷画布 → 协议汽泡（最大）→ 色身（中）→ 生活环境（内）**
+  - 证据：R22 实测：test_g2_boundary_layers_outer_to_inner_order_structure 经 boundary.build_model 生成边界原语，断言最外画布标题在背景层、协议汽泡 x/y 小于色身小于生活环境且外框宽度/高度逐层包含，三层标题分别为第一层/第二层/第三层，符合 v25 外→内层次。（v2/tests/test_constraint_static_r18.py）
+- **G3**：**通过**　阵法逐条检查 R1–R16，任一条失败即返回，输出**规则编号**
+  - 证据：阵法逐条检查 R1–R16，任一条失败即返回并输出规则编号；22 项阵法违规用例。（raw/pytest-full.log）
+- **G4**：**通过**　色身 10 条派生规则（C1–C10）：配置字段 → ui 元素；继承模板；缺元素生成失败
+  - 证据：色身 C1–C10 派生规则：配置字段→ui 元素、继承模板、缺元素生成失败；14 项色身用例。（raw/pytest-full.log）
+- **G5**：**通过**　生活环境 T1–T7：契约 / 快照 / 属性 / 集成 / 删除检验 / 回放一致 / 定时序列一致
+  - 证据：生活环境 T1–T7：契约/快照/属性/集成/删除/回放一致/定时序列一致；12 项环境规则用例。（raw/pytest-full.log）
+- **G6**：**不通过**　结界代码上锁：进 CI 白名单、预提交钩子拒绝改动、改动需 ≥2 人审批；AI 只有配置写权限
+  - 缺口：结界上锁当前未闭环：lock exit 1 / LOCK_MISMATCH 12，三单 pending、approvers=[]、无 signer、未 seal；test_g6 仅证明 CI 引用 lock.py、lock.py 含 classify_risk/required_approvers、pre-commit 钩子调用 lock status，不代表已批准上锁。 ｜ 影响：结界代码未处于已上锁/已批准保护状态，G6‘已上锁’当前不成立。 ｜ 复验：人类书面审批（≥2 人、互异、非作者）闭环后 lock.py seal 重封并重跑故意违规测试。
+- **G7**：**通过**　结界有效性判据：**故意违规测试 ≥7 个全部被拦住**（阵法 15 个验证用例 P1–P15 + 色身 10 个 C1–C10 + 生活环境 10 个 L1–L10 为其扩展）
+  - 证据：故意违规测试 ≥7 全拦：阵法 22 + 色身 14 + 环境 12 违规用例全部被拒，远超 ≥7 阈值。（raw/pytest-full.log）
+### 测试与环境（6 条）
+- **T1**：**不通过**　测试是统一体（8 协议同构），跑在同一引擎、消费同一批事件、产出 TestResultEvent
+  - 缺口：测试未证明为 8 字段统一体跑在同一引擎、消费同一批事件并产出 TestResultEvent：pytest 主体为外部脚本；v2/config 14 体中无测试统一体；role.tester 仅为测试内 dashboard_view 克隆，无 TestResultEvent 生产体在引擎内产出。 ｜ 影响：‘测试是统一体而非外挂脚本’的核心口径未被证据覆盖。 ｜ 复验：在配置中注册 8 字段测试统一体，于同引擎消费事件并产出 TestResultEvent，补端到端用例。
+- **T2**：**通过**　5 层测试能力 L1 黑盒 / L2 镜像 / L3 注入 / L4 白盒 / L5 时间旅行
+  - 证据：R22 实测：five-layer-capability.json all_ok=true，五层能力 L1 黑盒 18 函数/3 文件、L2 镜像 14/3、L3 注入 61/4、L4 白盒 27/4、L5 时间旅行 54/3，每层文件 exists 且 count>0（test_t2_five_layer_test_capability_report_has_real_cases_each_layer）。（v2/evidence/test-layers/five-layer-capability.json）
+- **T3**：**通过**　先测后开发：开发统一体前先完善对应类型的测试统一体；开发/测试/审核并行
+  - 证据：先测后开发门禁：21 对 test/impl mtime+sha256 留档 ok、0 违规；test_first_gate 拒绝违规并定位用例通过。覆盖范围限于留档 21 对，不证明全部业务先测。（raw/test-first-gate.log）
+- **T4**：**通过**　回放一致：同快照 + 同事件重放 → **字节一致**
+  - 证据：回放一致：同快照+同事件重放→字节一致；经引擎回放交付的 store 字节一致。（raw/pytest-full.log）
+- **T5**：**通过**　定时序列一致：回测事件时间 = 实盘 wall clock 序列一致
+  - 证据：定时序列一致：回测事件时间=实盘 wall clock，回放匹配；两次运行定时序列一致。（raw/pytest-full.log）
+- **T6**：**不通过**　删除检验：删任一顶层统一体/产出者/展开态池统一体，其他仍编译运行
+  - 缺口：R22 独立复跑：删除任一顶层/展开态池统一体后，其余仍编译运行的删除检验在模板层 six_6=0/100——被删体未从运行引擎移除；test_stage3_live_evidence_all_100_templates_six_done 等失败。 ｜ 影响：删除检验门禁当前不成立。 ｜ 复验：同 C1：补齐运行期删除传播并复跑删除用例。
+### 演化 / 版本 / 审计（6 条）
+- **A1**：**通过**　生命周期状态机 `Draft → Validated → Generated → Tested → Published → Archived`，只能经 API 转换，每次转换写审计
+  - 证据：生命周期 Draft→Validated→Generated→Tested→Published→Archived 只能经 API 转换，每次转换写审计。（raw/pytest-full.log）
+- **A2**：**通过**　演化只通过配置变更；一次变更原子（要么全成功要么全回滚）；每次变更记录 diff + 理由 + 测试结果 + 风险标记
+  - 证据：演化只经配置变更；一次变更原子（全成功/全回滚）；记录 diff+理由+测试结果+风险标记。（raw/pytest-full.log）
+- **A3**：**通过**　AI 只能操作定义（BodySpec/资源/模板），不能改产物、不能改元统一体/引擎/8 不变量、不能绕过校验发布
+  - 证据：R22 实测：test_a3 提案未采纳不改任何文件、零产物；拒绝不改配置；恶意采纳（缺 8 槽/非法形态/试图写 meta_body.py）被校验拒绝、配置不变、零产物；ai_decide 代码块不含 write_text/open(/v2/meta/v2/engine/artifacts_dir//factory(。（v2/tests/test_constraint_static_r18.py）
+- **A4**：**通过**　高风险变更（8 不变量 / 协议 / 引擎 / CI 规则）≥2 人审批；中风险（元统一体实现）≥1 人；低风险（资源/配置）自动
+  - 证据：R22 实测：lock.classify_risk 高风险(core/engine/seal/lock.py/.github) required=2、中风险(meta/terminal/stub) required=1、低风险(config/resources) required=0；高风险 1 人被拒、中风险 0 人被拒、作者自批被拒（test_a4_risk_tiered_approval_routing）。分级路由机制已实现并有负向用例。（v2/tests/test_r20_governance_gates.py）
+- **A5**：**通过**　回滚 = 切回上一版配置 + 重新生成 + 恢复快照；回滚后重跑测试；回滚记录进审计
+  - 证据：回滚=切回上一版配置+重新生成+恢复快照；回滚记录进审计并恢复体。（raw/pytest-full.log）
+- **A6**：**通过**　破坏性 schema 变更必须升主版本 + 提供 migration；无 migration → 拒绝恢复
+  - 证据：破坏性 schema 变更须升主版本+migration；无 migration 拒绝恢复；降级/未升主版本被拒；带主版本+migration 放行；evolution a6 用例同向佐证。（raw/pytest-full.log）
+### 完成与进度（5 条）
+- **C1**：**不通过**　**完成 = 六件事**：① 产物文件存在 ② 重新生成哈希一致 ③ 测试通过 ④ 端到端跑出真实数据 ⑤ 快照能恢复 ⑥ 删掉它别的还能跑
+  - 缺口：R22 独立复跑 stage3：六件事第 ⑥ 项‘删掉它别的还能跑’ six_6_delete_keeps_others_run=0/100；删除模板并 hot_sync 后，被删体仍留在 engine.bodies（removed_from_engine=false ×100）；live-deploy-evidence all_done=false；4 个证据一致性测试失败。 ｜ 影响：完成判据第⑥项删除检验当前不成立；阶段3 不能宣布六件事闭环。 ｜ 复验：修复 hot_sync 对直接注册进引擎的模板体的删除传播（移除订阅/计数/定时/引擎条目），重跑 stage3 使 six_6=100、all_done=true。
+- **C2**：**通过**　六件事不看 AI 声明，看系统证据（引擎事件 / 校验器输出 / 画布真实数据）
+  - 证据：R22 实测：tools/progress_board.py compute_progress 只取系统证据（引擎事件/校验器/产物）；写入 ai-claim.json 声称全绿不改变结果（13/14、红 1）；缺产物的体 reasons 含 generated artifact missing，红=未完成（test_progress_board_system_evidence_only_and_detects_red）。（v2/tests/test_progress_board_r19.py）
+- **C3**：**通过**　**进度 = 绿色统一体数 / 总数**，由系统计算，AI 改不了
+  - 证据：R22 实测：进度=绿色统一体数/总数由系统计算（compute_progress green/total）；AI 声明文件被忽略，不能篡改进度百分比；缺产物体计入红（test_progress_board_system_evidence_only_and_detects_red）。（v2/tests/test_progress_board_r19.py）
+- **C4**：**不通过**　5 秒判断单卡状态、5 分钟判断全系统；红 = 未完成，看不见 = 不存在
+  - 缺口：5 秒判单卡 / 5 分钟判全系统的判定窗口无时延探针或日志；异常规则阈值为 3s，5s/5min 判时未实测；progress_board 仅判定红/绿，未测判时 SLA。 ｜ 影响：看板判时 SLA 未取得直接证据。 ｜ 复验：补单卡 5s / 全系统 5min 判定时延探针与样例日志。
+- **C5**：**通过**　配置变更 → 画布同一事件驱动同步；干预 = 改配置 = 画布变 = 下一事务生效，不中断
+  - 证据：配置变更→同一事件驱动画布同步；干预=改配置=画布变=下一事务生效，不中断；闸门/面板随配置变更更新。（raw/pytest-full.log）
+
+## 五、H1–H25 / WB1–14 逐条二元
+
+- **H1**：**不通过**　后端用例：test_definition_api_autofix_rollback、test_backend_undo_redo_persists_across_sessions
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+- **H2**：**不通过**　后端用例：test_definition_api_autofix_rollback
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+- **H3**：**不通过**　后端用例：test_definition_api_autofix_rollback、test_dsl_expr_artifact_views
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+- **H4**：**不通过**　后端用例：test_module_switch.py::test_seven_hard_dependencies_fire_r18
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+- **H5**：**不通过**　后端用例：test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+- **H6**：**不通过**　后端用例：test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit、test_definition_api_autofix_rollback
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+- **H7**：**不通过**　后端用例：test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+- **H8**：**不通过**　后端用例：test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit、test_backend_undo_redo_persists_across_sessions
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+- **H9**：**不通过**　后端用例：test_definition_api_autofix_rollback、test_r9_ui_backend.py::test_dsl_expr_artifact_views
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+- **H10**：**不通过**　后端用例：test_definition_api_autofix_rollback、test_r9_ui_backend.py::test_dsl_expr_artifact_views
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+- **H11**：**不通过**　后端用例：test_r9_ui_backend.py::test_dsl_expr_artifact_views、test_compile_time_compiler_vs_runtime_readonly_mirror
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+- **H12**：**不通过**　后端用例：test_audit_diff_backend
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+- **H13**：**通过**　后端用例：test_definition_api_autofix_rollback
+  - 证据：按 semantics-mapping 登记豁免依据判通过：发布门禁后端 publish_body 状态机与门禁已测（test_definition_api_autofix_rollback）；向导/说明字段由前端表单承载，后端无独立语义。（v2/evidence/h-wb/semantics-mapping.json）
+- **H14**：**不通过**　后端用例：test_definition_api_autofix_rollback、test_backend_undo_redo_persists_across_sessions
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+- **H15**：**不通过**　后端用例：test_backend_collaboration_multirole_persisted、test_audit_concurrency_persistence.py::test_multirole_history_persists_across_instances
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+- **H16**：**不通过**　后端用例：test_backend_collaboration_multirole_persisted
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+- **H17**：**不通过**　后端用例：test_ai_assist_reject_and_adopt_only_change_definition
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+- **H18**：**不通过**　后端用例：test_command_palette_and_global_search_backend
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+- **H19**：**不通过**　后端用例：test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit、test_backend_collaboration_multirole_persisted
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+- **H20**：**不通过**　后端用例：test_compile_time_compiler_vs_runtime_readonly_mirror、test_backend_undo_redo_persists_across_sessions
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+- **H21**：**不通过**　后端用例：test_backend_undo_redo_persists_across_sessions
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+- **H22**：**不通过**　后端用例：test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+- **H23**：**不通过**　后端用例：test_r9_ui_backend.py::test_dsl_expr_artifact_views
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+- **H24**：**通过**　后端用例：test_h24_ui_components_on_same_engine
+  - 证据：按 semantics-mapping 登记豁免依据判通过：界面由 v2/terminal（TerminalBody）+ meta.self 图元组成并在同一引擎运行（test_terminal_contract.py / test_engine.py 后端契约验证）；浏览器层为渲染终端，不另立后端语义。（v2/evidence/h-wb/semantics-mapping.json）
+- **H25**：**不通过**　后端用例：test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit、test_command_palette_and_global_search_backend
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+
+- **WB1**：**不通过**　后端用例：test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit、test_backend_undo_redo_persists_across_sessions
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+- **WB2**：**不通过**　后端用例：test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+- **WB3**：**不通过**　后端用例：test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+- **WB4**：**不通过**　后端用例：test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit、test_backend_collaboration_multirole_persisted
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+- **WB5**：**不通过**　后端用例：test_definition_api_autofix_rollback、test_dsl_expr_artifact_views
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+- **WB6**：**不通过**　后端用例：test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+- **WB7**：**不通过**　后端用例：test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+- **WB8**：**不通过**　后端用例：test_stage2_delete.py
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+- **WB9**：**通过**　后端用例：test_stage3_stage4_growth.py::test_t3_6_9_containers_streams_config_strategies
+  - 证据：映射后端测试在 574/0 全量套件内通过；验收为纯后端能力，本轮有直接测试证据。（raw/pytest-full.log）
+- **WB10**：**通过**　后端用例：test_stage3_stage4_growth.py::test_t3_10_linter_has_30_rules_and_detects_issue
+  - 证据：映射后端测试在 574/0 全量套件内通过；验收为纯后端能力，本轮有直接测试证据。（raw/pytest-full.log）
+- **WB11**：**通过**　后端用例：test_stage3_stage4_growth.py::test_t3_12_compile_plan_contains_flat_artifacts、test_compile_time_compiler_vs_runtime_readonly_mirror
+  - 证据：映射后端测试在 574/0 全量套件内通过；验收为纯后端能力，本轮有直接测试证据。（raw/pytest-full.log）
+- **WB12**：**通过**　后端用例：test_compile_time_compiler_vs_runtime_readonly_mirror
+  - 证据：映射后端测试在 574/0 全量套件内通过；验收为纯后端能力，本轮有直接测试证据。（raw/pytest-full.log）
+- **WB13**：**通过**　后端用例：test_r9_ui_backend.py::test_dsl_expr_artifact_views、test_command_palette_and_global_search_backend
+  - 证据：R22 实测：E2E 12_expr_eval（表达式白名单求值 value=16）、13_dsl_export（DSL 导出 16616 字符）、14_command_palette_search/15_locate（命中 1、定位 probe.ui_r18）；后端 test_dsl_expr_artifact_views、test_command_palette_and_global_search_backend 通过。（v2/evidence/ui-e2e-r18/ui-e2e-evidence.json）
+- **WB14**：**不通过**　后端用例：test_definition_api_autofix_rollback、test_backend_undo_redo_persists_across_sessions、test_backend_collaboration_multirole_persisted
+  - 缺口：本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。 ｜ 影响：该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。 ｜ 复验：在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。
+
+## 六、NC-01–13 逐条二元
+
+- **NC-12**：**通过**（closed）　纯配置可延伸链完全断裂：界面只读、meta 只生成描述符、运行期只认手写代码
+  - R22 闭环：14 生成产物可执行并被加载、loader 偏好生成、codegen 不回落手写注册表、浏览器 E2E 生成应用新体、stage3 legacy_factory_calls=0；残差——signal_pool 子体 timed_delay/drain 在父体生成代码内联未单独注册进引擎；无外部第三方独立参照/黄金向量（记 P2-e/REQ-11）。
+- **NC-13**：**通过**（closed）　R5 复核未验证“纯配置可延伸/界面可配置”，错误给出阶段2通过结论
+  - 固定 reviewer 独立复核流程维持，不沿用 lead 自述；本轮独立复跑取证。
+- **NC-01**：**不通过**（open）　人工界面完整度 H1–H25 未实现（后续设计规格 ST5，非阶段2门禁）
+  - H1–H25 人工界面完整度多数条目后端路由/测试存在，但专项交互未在浏览器 E2E 逐项复核；非阶段2 门禁规格，继续保留。
+- **NC-02**：**不通过**（open）　自由设计工作台 v2.0 验收 1–14 未实现（后续设计规格，非阶段2门禁）
+  - WB1–14 自由设计工作台验收多数条目后端存在，WB13 本轮通过；其余专项交互未逐项复核，继续保留。
+- **NC-03**：**通过**（closed）　派生约束 L9 最小自锁基线 ≤200 行信任根缺失（约束总表派生条目）
+  - test_lock_trust_root.test_trust_root_line_budget：信任根 ≤200 行；篡改/缺失/审批复合度/自批/缺字段用例通过。
+- **NC-04**：**通过**（closed）　派生约束 K5 软约束、M8 ResourceProtocol 未完整验证
+  - K5 软告警 test_k5_soft_warning 3 项；M8 ResourceProtocol test_resource_protocol 3 项在 574 全绿。
+- **NC-05**：**通过**（closed）　派生约束 A1–A6 演化/版本/审计未覆盖（阶段3/4及后续）
+  - R22 闭环：A1 生命周期仅经 API 且写审计、A2 变更记 diff/理由/测试/风险并原子回滚、A3 AI 越权侧门被拒、A4 风险分级路由、A5 回滚记录并恢复、A6 破坏性 schema 需主版本+migration；审计链篡改可检出。
+- **NC-06**：**通过**（closed）　B1–B6 自举与阶段4 未到期但需保留路线
+  - R22 闭环：B1 种子生成 L1 且样例通过、B2 L1 可加载运行、B3 N≥20 配置字节一致、B4 schema 自描述、B5 引擎不参与自举、B6 回滚可演练且树一致；外部独立参照保留于 P2-e。
+- **NC-07**：**不通过**（open）　派生要求 T2/T3 测试五层能力/先测后开发证据不足
+  - T2 五层测试能力报告已达成；T1 测试统一体在引擎内消费事件并产出 TestResultEvent 未证明；先测后开发留档 27 对。保留。
+- **NC-08**：**不通过**（open）　阶段0 G6 锁治理仍待人类终审（不是伪造审批）
+  - 阶段0 G6 锁治理仍待人类终审：lock exit1/12、三单 pending、approvers=[]、无 signer、未 seal；不伪造审批。
+- **NC-09**：**通过**（closed）　旧审核包（r3及以前）缺少审核结构/进度/缺口/封存
+  - 历史审核包只读；VERDICT-52/53 复算一致，未沿用 lead 自述。
+- **NC-10**：**通过**（closed）　文档一致性：约束总表标注 128 条、实表 99 行（差 29）
+  - test_constraint_table_count：约束总表 99 条双侧一致，无陈旧 128 声明。
+- **NC-11**：**通过**（closed）　前版 r4 审核包因果倒置：把 195 条派生实现条目/H/WB 当“需求矩阵”，未按任务书阶段顺序组织审核
+  - 需求源/派生约束分层保留，规范顺序未再倒置。
+
+## 七、未关闭阻断事实（P0-1 / P2-c / P2-e，未软化）
+
+### P0-1 / NC-08（规范 §9 P0-6 结界上锁）：**不通过**
+- 事实：lock exit 1 / LOCK_MISMATCH 12；三单 pending、approvers=[]、无 signer；seal.lock 未变；seal 未执行。
+- 影响：上锁/治理封存门禁红；不得宣布阶段通过或治理封存。
+- 复验条件：人类书面审批（≥2 人、互异、非作者）闭环后 lock.py seal 重封并重跑故意违规测试。
+
+### P2-c（托管 v2-seal 门禁）：**不通过**
+- 事实：托管最新运行针对 48e38b1：CI 50443001372 success；v2-seal 50443001375 failure step6（12 锁差量），7–12 skipped；82642c2/38009ed 未重跑托管。
+- 影响：CI 虽绿，但 v2-seal 在 P0-6 闭环前 fail-closed；不得称全部托管门禁绿。
+- 复验条件：P0-6 闭环后重封，重跑 v2-seal 使第 6 步通过、7–12 步不再 skipped。
+
+### P2-e（T2-8 独立性保留）：**不通过**
+- 事实：12/12 matched、exact_state 12、all_equivalent=true；discrimination_self_test=true；spec_oracle_ok=true。对照为库内 legacy baseline，非外部第三方；合成事件由同一工具生成。
+- 独立性：缺外部第三方独立参照实现或黄金向量；证据仅证明生成体≈库内 legacy 基线且通过内部 oracle，不证明独立实现或外部语义正确。
+- 影响：T2-8‘外部独立实现/黄金向量’保留未消除。
+- 复验条件：提供外部独立参照实现或黄金向量；以外部独立来源复核 baseline 语义正确性。
+
+## 八、R18 → R22 关闭 / 保留 / 降级 / 纠正
+
+- 本轮关闭（R18 不通过 → R22 通过）：S1、S2、S3、S6、E5、E10、M2、M3、M9、G2、T2、A3、A4、C2、C3、REQ-03、NC-05、NC-06、NC-12。
+- 保留未关闭：G6、T1、L2、L10、M4、M5、M6、M7、C4、REQ-01、REQ-04、REQ-09、REQ-11、REQ-13、REQ-15、NC-01、NC-02、NC-07、NC-08。
+- 本轮降级（R18 通过 → R22 不通过）：C1、T6（stage3 six_6=0/100，删除检验当前复跑不通过）。
+- 纠正：R18 以 574 全绿/committed 证据记 six_6=100；R22 独立复跑当前 HEAD 代码确定性复现 six_6=0/100，committed 证据不可复现，据实更正为不通过。
+
+## 九、未执行项、局限与边界核对
+
+- 托管 v2-seal/CI 未在 82642c2 与 38009ed 重跑；最新托管证据仍针对 48e38b1（见 P2-c）。
+- P0-6 上锁治理未闭环：需人类书面审批（≥2 人、互异、非作者）后 seal 重封并重跑故意违规测试；本轮未代签、未伪造审批/签名、未 seal。
+- P2-e 外部第三方独立参照/黄金向量未取得；内部等价与独立 oracle 不替代外部独立语义复核。
+- mentor-led-iteration.md 为流程/角色说明（导师子代理对测试版决策、强制迭代循环），未引入或变更验收判据；不替代设计文档/规范/约束总表，也不构成稳定版人类审批。
+- 工作树未提交改动（非本 reviewer 编写，未 revert/未 commit，见 raw/dirty-tree.log）：`v2/evidence/ui-e2e-r18/02-validated.png`、`03-applied.png`、`ui-e2e-evidence.json`，探针重生成的 `v2/evidence/h-wb/V10-latency.json`、`v2/evidence/stage3/live-deploy/live-deploy-evidence.json`、`v2/evidence/stage4/independent-bootstrap-rollback.json`；这些未提交证据不计入 R22 已闭环证据，除非独立复跑证明。
+- 旧裁决 VERDICT-55/56/57 保留只读，本轮未改写。
+

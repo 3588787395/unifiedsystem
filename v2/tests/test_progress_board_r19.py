@@ -9,7 +9,7 @@ def test_progress_board_system_evidence_only_and_detects_red(tmp_path):
     from v2.tools.progress_board import compute_progress
     res = compute_progress(ROOT)
     assert res["source"] == "system_evidence_only" and res["ai_declarations_ignored"] is True
-    assert res["green"] == res["total"] == 14 and res["progress_percent"] == 100.0
+    assert res["green"] == res["total"] == 15 and res["progress_percent"] == 100.0
     assert res["c4"]["single_card_within_5s"] is True and res["c4"]["single_card_observed_ms"] < 5000
     assert res["c4"]["single_card_window_ms"] == 5000 and res["c4"]["full_system_window_ms"] == 300000
     # 复制仓库关键目录到临时树：删掉一个产物 → 进度必须变红，且伪造的 AI 声明文件不改变结果
@@ -23,7 +23,7 @@ def test_progress_board_system_evidence_only_and_detects_red(tmp_path):
     (tmp / "v2/evidence/progress/ai-claim.json").write_text(json.dumps({"progress": 100, "all_green": True}), encoding="utf-8")
     (tmp / "v2/artifacts/tick_source.generated.py").unlink()
     bad = compute_progress(tmp)
-    assert bad["green"] == 13 and bad["total"] == 14 and bad["red"] == 1
-    assert bad["progress_percent"] == round(100 * 13 / 14, 4)
+    assert bad["green"] == 14 and bad["total"] == 15 and bad["red"] == 1
+    assert bad["progress_percent"] == round(100 * 14 / 15, 4)
     red = next(r for r in bad["rows"] if r["id"] == "tick_source")
     assert red["green"] is False and "generated artifact missing" in red["reasons"]

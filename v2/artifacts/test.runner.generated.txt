@@ -1,0 +1,7 @@
+// GENERATED - DO NOT EDIT
+// body: test.runner@1.0.0
+// source: bodies/test.runner/body.yaml
+// generator: meta.self v1.0.0
+
+{"children":[],"definition":{"contract":{"effects":["StateUpdate","EventProduce"],"fnRef":"sdk.test.runner"},"id":"test.runner","produce":{"streams":[{"payload":"snapshot","stream":"test.results"}]},"role":"测试器","selftest":{"suite":["contract","snapshot","property"]},"state":{"migration":null,"schema":"test.runner.state","version":"1.0.0"},"subscribe":{"streams":[{"backpressure":"block","filter":{"kind":"TestRequest"},"stream":"engine.to_bus"}]},"timer":null,"ui":{"paramSchema":{},"ui":{"fn":"fn","in_port":{"field":"subscribe"},"out_port":{"field":"produce"},"role":"role","state":{"field":"state"},"title":"title"}},"version":"1.0.0"},"source":"bodies/test.runner/body.yaml"}
+hash: sha256:33a65847f52aa569d6ee18c2d56ba67b0ed643f3553cd0abb682f652e9fa4703

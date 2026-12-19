@@ -93,7 +93,7 @@ def test_meta_frame_syncs_boundary_and_rejected_diff():
     meta.state["被拦配置"] = []
     prims = {p["id"]: p for p in _prims(meta, cfg)}
     assert "R 16/16 通过" in prims["bubble.protocol.title"]["text"]
-    assert "可见 14 体" in prims["bubble.body.title"]["text"]
+    assert "可见 15 体" in prims["bubble.body.title"]["text"]
     assert "泡外被拦 0" in prims["bubble.protocol.title"]["text"]
     assert "bubble.outside.empty" in prims
     # 被拦配置进入元统一体 state 后，下一帧增量更新红色外置项并改变协议汽泡计数

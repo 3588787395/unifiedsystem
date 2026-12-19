@@ -1,9 +1,9 @@
 {
   "schema": "progress.board.v1",
-  "computed_at_unix": 1797659140.964,
+  "computed_at_unix": 1797672098.369,
   "progress_percent": 100.0,
-  "green": 14,
-  "total": 14,
+  "green": 15,
+  "total": 15,
   "red": 0,
   "rows": [
     {
@@ -11,98 +11,135 @@
       "fnRef": "sdk.dashboard.view",
       "green": true,
       "reasons": [],
-      "artifact": "v2/artifacts/dashboard_view.generated.py"
+      "artifact": "v2/artifacts/dashboard_view.generated.py",
+      "judge_ms": 3.4183,
+      "judge_at_unix": 1797672098.369
     },
     {
       "id": "delay_feedback",
       "fnRef": "sdk.delay.feedback",
       "green": true,
       "reasons": [],
-      "artifact": "v2/artifacts/delay_feedback.generated.py"
+      "artifact": "v2/artifacts/delay_feedback.generated.py",
+      "judge_ms": 6.432,
+      "judge_at_unix": 1797672098.369
     },
     {
       "id": "delta.gen",
       "fnRef": "sdk.delta.gen",
       "green": true,
       "reasons": [],
-      "artifact": "v2/artifacts/delta.gen.generated.py"
+      "artifact": "v2/artifacts/delta.gen.generated.py",
+      "judge_ms": 9.2484,
+      "judge_at_unix": 1797672098.369
     },
     {
       "id": "exec.order",
       "fnRef": "sdk.exec.order",
       "green": true,
       "reasons": [],
-      "artifact": "v2/artifacts/exec.order.generated.py"
+      "artifact": "v2/artifacts/exec.order.generated.py",
+      "judge_ms": 12.6223,
+      "judge_at_unix": 1797672098.369
     },
     {
       "id": "factor.perf",
       "fnRef": "sdk.factor.perf",
       "green": true,
       "reasons": [],
-      "artifact": "v2/artifacts/factor.perf.generated.py"
+      "artifact": "v2/artifacts/factor.perf.generated.py",
+      "judge_ms": 15.2781,
+      "judge_at_unix": 1797672098.369
     },
     {
       "id": "factor_calc",
       "fnRef": "sdk.factor.ma20",
       "green": true,
       "reasons": [],
-      "artifact": "v2/artifacts/factor_calc.generated.py"
+      "artifact": "v2/artifacts/factor_calc.generated.py",
+      "judge_ms": 17.9693,
+      "judge_at_unix": 1797672098.369
     },
     {
       "id": "materializer",
       "fnRef": "sdk.materializer.store",
       "green": true,
       "reasons": [],
-      "artifact": "v2/artifacts/materializer.generated.py"
+      "artifact": "v2/artifacts/materializer.generated.py",
+      "judge_ms": 21.1524,
+      "judge_at_unix": 1797672098.369
     },
     {
       "id": "materializer.record",
       "fnRef": "sdk.recorder.snapshots",
       "green": true,
       "reasons": [],
-      "artifact": "v2/artifacts/materializer.record.generated.py"
+      "artifact": "v2/artifacts/materializer.record.generated.py",
+      "judge_ms": 23.6326,
+      "judge_at_unix": 1797672098.369
     },
     {
       "id": "meta.self",
       "fnRef": "meta.generator",
       "green": true,
       "reasons": [],
-      "artifact": "v2/meta/meta_body.py"
+      "artifact": "v2/meta/meta_body.py",
+      "judge_ms": 23.6885,
+      "judge_at_unix": 1797672098.369
     },
     {
       "id": "signal_pool",
       "fnRef": "sdk.pool.signal",
       "green": true,
       "reasons": [],
-      "artifact": "v2/artifacts/signal_pool.generated.py"
+      "artifact": "v2/artifacts/signal_pool.generated.py",
+      "judge_ms": 28.0295,
+      "judge_at_unix": 1797672098.369
     },
     {
       "id": "sink.factor",
       "fnRef": "sdk.sink.factor_file",
       "green": true,
       "reasons": [],
-      "artifact": "v2/artifacts/sink.factor.generated.py"
+      "artifact": "v2/artifacts/sink.factor.generated.py",
+      "judge_ms": 30.6432,
+      "judge_at_unix": 1797672098.369
     },
     {
       "id": "src.signal",
       "fnRef": "sdk.factor.signal",
       "green": true,
       "reasons": [],
-      "artifact": "v2/artifacts/src.signal.generated.py"
+      "artifact": "v2/artifacts/src.signal.generated.py",
+      "judge_ms": 33.522,
+      "judge_at_unix": 1797672098.369
     },
     {
       "id": "term.display",
       "fnRef": "terminal.display",
       "green": true,
       "reasons": [],
-      "artifact": "v2/terminal/server.py"
+      "artifact": "v2/terminal/server.py",
+      "judge_ms": 33.5742,
+      "judge_at_unix": 1797672098.369
+    },
+    {
+      "id": "test.runner",
+      "fnRef": "sdk.test.runner",
+      "green": true,
+      "reasons": [],
+      "artifact": "v2/artifacts/test.runner.generated.py",
+      "judge_ms": 36.0101,
+      "judge_at_unix": 1797672098.369
     },
     {
       "id": "tick_source",
       "fnRef": "sdk.source.tick_bars",
       "green": true,
       "reasons": [],
-      "artifact": "v2/artifacts/tick_source.generated.py"
+      "artifact": "v2/artifacts/tick_source.generated.py",
+      "judge_ms": 38.4821,
+      "judge_at_unix": 1797672098.369
     }
   ],
   "source": "system_evidence_only",
@@ -110,11 +147,45 @@
   "c4": {
     "single_card_window_ms": 5000,
     "full_system_window_ms": 300000,
-    "single_card_observed_ms": 4.931,
+    "single_card_observed_ms": 38.4821,
     "single_card_within_5s": true,
+    "single_card_log": [
+      {
+        "id": "dashboard_view",
+        "judge_ms": 3.4183,
+        "judge_at_unix": 1797672098.369,
+        "green": true
+      },
+      {
+        "id": "delay_feedback",
+        "judge_ms": 6.432,
+        "judge_at_unix": 1797672098.369,
+        "green": true
+      },
+      {
+        "id": "delta.gen",
+        "judge_ms": 9.2484,
+        "judge_at_unix": 1797672098.369,
+        "green": true
+      },
+      {
+        "id": "exec.order",
+        "judge_ms": 12.6223,
+        "judge_at_unix": 1797672098.369,
+        "green": true
+      },
+      {
+        "id": "factor.perf",
+        "judge_ms": 15.2781,
+        "judge_at_unix": 1797672098.369,
+        "green": true
+      }
+    ],
+    "full_system_observed_ms": 38.4953,
+    "full_system_within_5min": true,
     "stage3_all_done": true,
     "stage4_all_ok": true,
-    "evidence_age_seconds": 7.907
+    "evidence_age_seconds": 167.031
   },
-  "input_digest": "9ac820f081ef0420b2b6c2ca4e1b812abec32e2b590a8be9eb1d50c4da2e53cf"
+  "input_digest": "9648fd28a1ee9b486fe00fba56ea0c1157e861c2eede9ff6dcfe370641041117"
 }

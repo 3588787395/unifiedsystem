@@ -1160,6 +1160,29 @@ def make_dashboard_ledger() -> Callable[..., Any]:
 
 
 # ------------------------------------------------------------------ 资源表
+
+def make_test_runner() -> Callable[..., Any]:
+    def fn(body: Any, event: dict[str, Any], engine: Any) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+        state = getattr(body, "state", None)
+        if not isinstance(state, dict) or "requests" not in state:
+            state = {"requests": 0, "passed": 0, "failed": 0, "last_all_ok": None, "results": []}
+        if event.get("kind") != "TestRequest":
+            return state, []
+        payload = event.get("payload") or {}
+        checks = list(payload.get("checks") or [])
+        results = [{"name": str(c.get("name", "")), "ok": bool(c.get("ok"))} for c in checks]
+        passed = sum(1 for r in results if r["ok"]); failed = len(results) - passed
+        all_ok = failed == 0 and len(results) > 0
+        state["requests"] = int(state.get("requests", 0)) + 1
+        state["passed"] = int(state.get("passed", 0)) + passed
+        state["failed"] = int(state.get("failed", 0)) + failed
+        state["last_all_ok"] = all_ok
+        state["results"] = results[-32:]
+        return state, [{"stream": "test.results", "kind": "TestResultEvent", "payload": {"test_id": str(payload.get("test_id", "test")), "all_ok": all_ok, "total": len(results), "passed": passed, "failed": failed, "results": results, "body_id": getattr(body, "id", "")}}]
+
+    return fn
+
+
 def factory(kind: str, params: dict[str, Any]) -> Callable[..., Any]:
     """fnRef → 实现。params 由配置线给（v9.0 §3.2 params：按资源 schema 校验）。"""
     if kind == "sdk.source.tick_bars":
@@ -1197,10 +1220,16 @@ def factory(kind: str, params: dict[str, Any]) -> Callable[..., Any]:
         return make_dashboard_view(ma_window=int(params.get("ma_window", 20)), capacity=int(params.get("capacity", 4)))
     if kind == "sdk.dashboard.ledger":
         return make_dashboard_ledger()
+    if kind == "sdk.test.runner":
+        return make_test_runner()
     raise KeyError(f"未注册的业务资源: {kind}")
 
 
 RESOURCE_SCHEMAS: dict[str, dict[str, Any]] = {
+    "sdk.test.runner": {
+        "provides": {"inputs": ["test.requests"], "outputs": ["test.results"]},
+        "params": {},
+    },
     "sdk.source.tick_bars": {
         "provides": {"inputs": [], "outputs": [BARS_STREAM]},
         "params": {"base": {"type": "float", "default": 100.0}, "drift": {"type": "float", "default": 0.35}, "wave": {"type": "float", "default": 2.4}, "symbol": {"type": "string", "default": "SH000001"}},

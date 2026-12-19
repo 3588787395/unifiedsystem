@@ -1,18 +1,18 @@
 {
   "evidence": "UI-BROWSER-E2E-R18",
-  "url": "http://127.0.0.1:42639/?ws=42640",
+  "url": "http://127.0.0.1:49993/?ws=49994",
   "headless_chromium": "/usr/local/bin/chromium",
   "all_ok": true,
   "steps": [
     {
       "step": "01_page_load_canvas",
       "ok": true,
-      "detail": "图元 541 · 相机 (405, 159) ×0.55 · 帧"
+      "detail": "图元 566 · 相机 (405, 159) ×0.55 · 帧"
     },
     {
       "step": "02_open_workbench",
       "ok": true,
-      "detail": "缺少可执行产物 · 14 体 · 0 个 .py\n资源库\n统一体流契约模板\n+ 新指标统一体（模板）+ 空白统一体\ndashboard_viewbehavior\nsdk.dashboard.view\ndelay_feedbackbehavior\nsdk.delay.feedback\ndelta.genbehavior\n"
+      "detail": "缺少可执行产物 · 15 体 · 0 个 .py\n资源库\n统一体流契约模板\n+ 新指标统一体（模板）+ 空白统一体\ndashboard_viewbehavior\nsdk.dashboard.view\ndelay_feedbackbehavior\nsdk.delay.feedback\ndelta.genbehavior\n"
     },
     {
       "step": "03_form_to_json",
@@ -58,7 +58,7 @@
       "ok": true,
       "detail": {
         "ok": true,
-        "generated_py": "/tmp/ui-e2e-r18-hl5jq6zk/artifacts/probe.ui_r18.generated.py",
+        "generated_py": "/tmp/ui-e2e-r18-6w9zuig5/artifacts/probe.ui_r18.generated.py",
         "exists": true
       }
     },
@@ -107,7 +107,7 @@
       "ok": true,
       "detail": {
         "ok": true,
-        "chars": 16616
+        "chars": 17480
       }
     },
     {
@@ -200,5 +200,5 @@
     }
   },
   "engine_errors": [],
-  "summary_sha256": "22038d01752a8840d51957dfc90d00bcdf74be4317f65ffb08219153e8eaa923"
+  "summary_sha256": "5d5de7f91c713221aa8746945ba1825264ad96493ab350708eb2d12a645a1c76"
 }

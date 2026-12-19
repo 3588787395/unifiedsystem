@@ -42,7 +42,7 @@ def _template(wb):
 
 def test_generated_executable_artifacts_present_and_loader_reads_them():
     rows = sorted(ARTIFACTS.glob("*.generated.py"))
-    assert len(rows) == 14
+    assert len(rows) == 15
     for path in rows:
         src = path.read_text(encoding="utf-8")
         compile(src, str(path), "exec")

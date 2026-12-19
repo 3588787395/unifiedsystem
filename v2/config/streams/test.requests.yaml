@@ -1,0 +1,6 @@
+name: test.requests
+schema: TestRequest
+payloadSemantics: command
+partitionKey: test
+backpressure: block
+capacity: 256

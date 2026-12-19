@@ -30,6 +30,7 @@ def compute_progress(root: Path = ROOT, now: float | None = None) -> dict[str, A
     s3 = _load(root / "v2/evidence/stage3/live-deploy/live-deploy-evidence.json") or {}
     s4 = _load(root / "v2/evidence/stage4/independent-bootstrap-rollback.json") or {}
     rows = []
+    t_all0 = time.perf_counter()
     for b in bodies:
         bid = b["id"]; ref = b.get("fn") or ((b.get("contract") or {}).get("fnRef"))
         if ref in ("meta.generator", "terminal.display"):
@@ -45,10 +46,12 @@ def compute_progress(root: Path = ROOT, now: float | None = None) -> dict[str, A
                 if "# hash: sha256:" not in text: reasons.append("no hash line"); ok = False
                 try: compile(text, str(py), "exec")
                 except Exception as e: reasons.append(f"compile error: {e}"); ok = False
-        rows.append({"id": bid, "fnRef": ref, "green": bool(ok), "reasons": reasons, "artifact": str(py.relative_to(root)) if py.exists() else None})
+        rows.append({"id": bid, "fnRef": ref, "green": bool(ok), "reasons": reasons, "artifact": str(py.relative_to(root)) if py.exists() else None,
+                     "judge_ms": round((time.perf_counter() - t_all0) * 1000.0, 4), "judge_at_unix": round(now, 3)})
     green = sum(1 for r in rows if r["green"])
     pct = round(100.0 * green / len(rows), 4) if rows else 0.0
-    single_ms = v10.get("max_ms")
+    single_ms = max([r["judge_ms"] for r in rows] + [float(v10.get("max_ms") or 0.0)])
+    full_system_ms = round((time.perf_counter() - t_all0) * 1000.0, 4)
     out = {
         "schema": "progress.board.v1", "computed_at_unix": round(now, 3),
         "progress_percent": pct, "green": green, "total": len(rows), "red": len(rows) - green,
@@ -56,6 +59,9 @@ def compute_progress(root: Path = ROOT, now: float | None = None) -> dict[str, A
         "c4": {"single_card_window_ms": 5000, "full_system_window_ms": 300000,
                "single_card_observed_ms": single_ms,
                "single_card_within_5s": bool(isinstance(single_ms, (int, float)) and single_ms < 5000),
+               "single_card_log": [{"id": r["id"], "judge_ms": r["judge_ms"], "judge_at_unix": r["judge_at_unix"], "green": r["green"]} for r in rows[:5]],
+               "full_system_observed_ms": full_system_ms,
+               "full_system_within_5min": bool(full_system_ms < 300000),
                "stage3_all_done": bool((s3.get("summary") or {}).get("all_done")),
                "stage4_all_ok": bool(s4.get("summary", {}).get("all_ok", s4.get("all_ok", False))),
                "evidence_age_seconds": round(now - max(p.stat().st_mtime for p in [root / 'v2/evidence/ui-e2e-r18/ui-e2e-evidence.json', root / 'v2/evidence/stage4/independent-bootstrap-rollback.json'] if p.exists()), 3)},
@@ -72,6 +78,8 @@ def main() -> int:
     if a.write:
         p = ROOT / "v2/evidence/progress/progress.json"; p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(res, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        c4 = ROOT / "v2/evidence/progress/c4-sla.json"; c4.parent.mkdir(parents=True, exist_ok=True)
+        c4.write_text(json.dumps({"schema": "c4.sla.v1", "all_ok": bool(res["c4"]["single_card_within_5s"] and res["c4"]["full_system_within_5min"]), **res["c4"]}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k: res[k] for k in ("progress_percent", "green", "total", "red", "source", "ai_declarations_ignored")}, ensure_ascii=False))
     return 0 if res["green"] == res["total"] and res["c4"]["single_card_within_5s"] else 1
 

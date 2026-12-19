@@ -1,0 +1,15 @@
+................F....                                                    [100%]
+=================================== FAILURES ===================================
+______ test_stage3_every_template_has_observed_downstream_or_sink_effect _______
+
+    def test_stage3_every_template_has_observed_downstream_or_sink_effect():
+        s3 = json.loads((ROOT / "v2/evidence/stage3/live-deploy/live-deploy-evidence.json").read_text(encoding="utf-8"))
+        ts = s3["templates"]
+>       assert len(ts) == 100 and s3["summary"]["all_done"] is True
+E       AssertionError: assert (100 == 100 and False is True)
+E        +  where 100 = len({'tpl.data.00': {'id': 'tpl.data.00', 'domain': 'DATA', 'kind': 'tick_source', 'artifact_sha256': '3cfe0587cc147b878bd...kind': 'tick_source', 'artifact_sha256': 'c835846338a4746d77534cbb74c5d361afadd6280bddb17ba53976889d1d2333', ...}, ...})
+
+v2/tests/test_r16_strict_gaps.py:24: AssertionError
+=========================== short test summary info ============================
+FAILED v2/tests/test_r16_strict_gaps.py::test_stage3_every_template_has_observed_downstream_or_sink_effect
+1 failed, 20 passed in 4.84s
