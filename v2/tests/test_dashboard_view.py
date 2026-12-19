@@ -462,6 +462,10 @@ def test_view_does_not_rewrite_upstream_payload() -> None:
     engine = run["engine"]
     state = view_state(engine)
     assert state["seen"] > 0, "视图一条事件都没收到，判据落空"
+    expected_sources = {"ma20": "factor_calc", "pool": "signal_pool", "entity": "materializer",
+                        "signal": "src.signal", "perf": "factor.perf", "feedback": "delay_feedback", "order": "exec.order"}
+    for name, cell in state["pads"].items():
+        assert cell["source"] == expected_sources[name], (name, cell)  # 零事件占位也必须带产出者 source
     for name, cell in state["pads"].items():
         if cell["seen"] == 0:
             continue

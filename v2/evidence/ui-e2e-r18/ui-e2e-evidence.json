@@ -1,6 +1,6 @@
 {
   "evidence": "UI-BROWSER-E2E-R18",
-  "url": "http://127.0.0.1:40609/?ws=40610",
+  "url": "http://127.0.0.1:59249/?ws=59250",
   "headless_chromium": "/usr/local/bin/chromium",
   "all_ok": true,
   "steps": [
@@ -93,7 +93,7 @@
       "ok": true,
       "detail": {
         "ok": true,
-        "generated_py": "/tmp/ui-e2e-r18-1a_c6z31/artifacts/probe.ui_r18.generated.py",
+        "generated_py": "/tmp/ui-e2e-r18-lv2mn8zo/artifacts/probe.ui_r18.generated.py",
         "exists": true
       }
     },
@@ -260,7 +260,299 @@
       "step": "26_next_trigger_readonly_display",
       "ok": true,
       "detail": {
-        "next_trigger_text": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"interval\":1,\"end_time\":\"inf\",\"next_trigger\":1797688081.4842536,\"readonly"
+        "next_trigger_text": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"interval\":1,\"end_time\":\"inf\",\"next_trigger\":1797690103.7687376,\"readonly"
+      }
+    },
+    {
+      "step": "27_h4_module_dependency_impact_confirm",
+      "ok": true,
+      "detail": {
+        "dismiss_kept_checked": true,
+        "accept_unchecked": true,
+        "confirmed": "produce",
+        "cancel_hint": "已取消关闭 produce（保持开启）",
+        "accept_hint": "影响提示已确认：关闭产出：不生成下游流与发布产物",
+        "restored": true
+      }
+    },
+    {
+      "step": "28_h5_state_schema_wizard",
+      "ok": true,
+      "detail": {
+        "wizard_preview": "{\"schema\":\"factor.ui_r18\",\"version\":\"1.2.0\",\"types\":{\"vol\":\"float\"},\"fields\":[\"window\",\"last\",\"count\",\"vol\"]}",
+        "state": {
+          "schema": "factor.ui_r18",
+          "version": "1.2.0",
+          "fields": [
+            "window",
+            "last",
+            "count",
+            "vol"
+          ]
+        },
+        "validate_ok": true
+      }
+    },
+    {
+      "step": "29_h6_edge_and_stream_contract_draft",
+      "ok": true,
+      "detail": {
+        "draft": {
+          "name": "factor.ui_r18",
+          "schema": "Factor",
+          "payloadSemantics": "snapshot",
+          "partitionKey": "symbol",
+          "backpressure": "block",
+          "capacity": 4096,
+          "draft": true
+        },
+        "edge_ok": true,
+        "edge_visible": true,
+        "edge_list": "lot\":\"subscribe\"},{\"from\":\"test.runner\",\"to\":\"test.results\",\"slot\":\"produce\"},{\"from\":\"tick_source\",\"to\":\"engine.to_bus\",\"slot\":\"subscribe\"},{\"from\":\"tick_source\",\"to\":\"market.bars\",\"slot\":\"produce\"}]"
+      }
+    },
+    {
+      "step": "30_h8_context_dblclick_refactor_reason",
+      "ok": true,
+      "detail": {
+        "menu_visible": true,
+        "right_click_target": "probe.ui_r18",
+        "without_reason": {
+          "ok": false,
+          "status": "{\"ok\":false,\"rule\":\"WB7\",\"op\":\"fold\",\"reason_present\":false,\"problems\":[{\"rule\":\"WB7\",\"where\":\"probe.ui_r18\",\"detail\":\"重构必须提供合法操作与理由\"}]}"
+        },
+        "with_reason": {
+          "ok": true,
+          "status": "{\"ok\":true,\"rule\":null,\"op\":\"fold\",\"reason_present\":true,\"problems\":[]}"
+        },
+        "dblclick_target": "factor_calc"
+      }
+    },
+    {
+      "step": "31_h10_test_layers_and_failure_details",
+      "ok": true,
+      "detail": {
+        "layers": [
+          {
+            "layer": "L1 编译",
+            "ok": true,
+            "detail": "generated 1889 bytes"
+          },
+          {
+            "layer": "L2 行为",
+            "ok": true,
+            "detail": "executed 30 synthetic BarEvents"
+          },
+          {
+            "layer": "L3 输出",
+            "ok": true,
+            "detail": "expected 26 outputs, actual 26"
+          }
+        ],
+        "fail_detail": {
+          "input": {
+            "kind": "BarEvent",
+            "count": 30
+          },
+          "expected": {
+            "executable": true
+          },
+          "actual": {
+            "error": "ValueError: behavior.kind 不支持: 'unknown_kind_h10'（支持 ('rolling_indicator', 'tick_source', 'factor_sink', 'delta_source', 'recorder', 'exec_order', 'factor_perf', 'signal_source', 'delay_feedback', 'materializer', 'dashboard_view', 'signal_pool', 'test_runner')）"
+          },
+          "diff": [
+            "exception: ValueError: behavior.kind 不支持: 'unknown_kind_h10'（支持 ('rolling_indicator', 'tick_source', 'factor_sink', 'delta_source', 'recorder', 'exec_order', 'factor_perf', 'signal_source', 'delay_feedback', 'materializer', 'dashboard_view', 'signal_pool', 'test_runner')）"
+          ]
+        },
+        "restored_ok": true
+      }
+    },
+    {
+      "step": "32_wb5_free_definition_validate",
+      "ok": true,
+      "detail": {
+        "params": {
+          "window": 7
+        },
+        "state": {
+          "schema": "factor.ui_r18",
+          "version": "1.1.0",
+          "fields": [
+            "window",
+            "last",
+            "count",
+            "extra"
+          ]
+        },
+        "validate_ok": true
+      }
+    },
+    {
+      "step": "33_wb14_migration_version_validate",
+      "ok": true,
+      "detail": {
+        "without_migration": {
+          "ok": false,
+          "problems": [
+            {
+              "rule": "WB14",
+              "where": "state",
+              "detail": "破坏性删除字段 ['count'] 必须升主版本并提供 migration（当前 1.0.0->1.0.0）"
+            }
+          ]
+        },
+        "with_major_and_migration": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "step": "34_h12_review_same_screen_diff_risk_tests",
+      "ok": true,
+      "detail": {
+        "baseline": "生成 diff 无差异",
+        "cache_present": true,
+        "diff_lines": "定义 diff 20 行差异L3 -   \"role\": \"回滚前临时角色R29\",",
+        "gen_diff": "生成 diff 2 行差异L11 -     window_n = int(_p.get('window', 5))",
+        "risk": "风险标记 medium(定义有变更未应用) 审计风险: [{\"seq\":1,\"kind\":\"change\",\"risk\":\"low\"},{\"seq\":9,\"kind\":\"change\",\"risk\":\"low\"}]",
+        "tests": "测试结果 {\"ok\":true,\"inputs\":30,\"outputs_count\":26,\"layers\":[{\"layer\":\"L1 编译\",\"ok\":true,\"detail\":\"generated 1889 bytes\"},{\"layer\":\"L2 行为\",\"ok\":true,\"detail\":\"execut",
+        "v2_applied": true
+      }
+    },
+    {
+      "step": "35_h1_h14_rollback_regenerate_audit",
+      "ok": true,
+      "detail": {
+        "rollback_ok": true,
+        "stage": "rolled_back",
+        "role_after": "浏览器E2E测试体",
+        "window_after": 5,
+        "artifact_regenerated_identical_v1": true,
+        "audit_rollback_events": 1,
+        "lifecycle_prior_steps_ok": true
+      }
+    },
+    {
+      "step": "36_h15_audit_filter_jump",
+      "ok": true,
+      "detail": {
+        "filter": "rollback",
+        "filtered_count": 1,
+        "jump_seq": "10",
+        "jump_found": "1",
+        "jump_excerpt": "{\"data\":{\"body_id\":\"probe.ui_r18\",\"from\":\"c329e1813f86\",\"reason\":\"workbench rollback\",\"test_result\":{\"ok\":true,\"validate\":true},\"to\":\"da104c373952\"},\"hash\":\"2a1"
+      }
+    },
+    {
+      "step": "37_h16_collab_task_changeset_lock",
+      "ok": true,
+      "detail": {
+        "task_ok": true,
+        "changeset_ok": true,
+        "lock_ok": true,
+        "collab_panel_excerpt": "面板:collab | {\"ok\":true,\"records\":[{\"data\":{\"actor\":\"user\",\"body_id\":\"probe.ui_r18\",\"kind\":\"add_comment\",\"text\":\"R19 browser E2E comment\"},\"hash\":\"b194f89b5fc92799d9f6cd4a11cb44a874db693aaaa188ffaf384695d264357a\",\"kind\":\""
+      }
+    },
+    {
+      "step": "38_h23_same_card_grammar_all_modes",
+      "ok": true,
+      "detail": {
+        "design": {
+          "syntax": true,
+          "cards": 1,
+          "svg": 0,
+          "has_fields": true
+        },
+        "validate": {
+          "syntax": true,
+          "cards": 1,
+          "svg": 0,
+          "has_fields": true
+        },
+        "generate": {
+          "syntax": true,
+          "cards": 1,
+          "svg": 0,
+          "has_fields": true
+        },
+        "test": {
+          "syntax": true,
+          "cards": 1,
+          "svg": 0,
+          "has_fields": true
+        },
+        "review": {
+          "syntax": true,
+          "cards": 1,
+          "svg": 0,
+          "has_fields": true
+        },
+        "publish": {
+          "syntax": true,
+          "cards": 1,
+          "svg": 0,
+          "has_fields": true
+        },
+        "observe": {
+          "syntax": true,
+          "cards": 1,
+          "svg": 0,
+          "has_fields": true
+        }
+      }
+    },
+    {
+      "step": "39_h2_h25_ui_entries_compile_views_engine_unchanged",
+      "ok": true,
+      "detail": {
+        "missing_controls": [],
+        "commands": 16,
+        "compile": {
+          "ok": true,
+          "config_unchanged": true,
+          "mutates_config": false
+        },
+        "views": {
+          "ok": true,
+          "mode": "runtime_readonly_mirror",
+          "readonly": true,
+          "mutates_config": false,
+          "view_bodies": [
+            "dashboard_view"
+          ],
+          "behavior_kinds": [
+            "dashboard_view",
+            "delay_feedback",
+            "delta_source",
+            "exec_order",
+            "factor_perf",
+            "factor_sink",
+            "materializer",
+            "recorder",
+            "rolling_indicator",
+            "signal_pool",
+            "signal_source",
+            "test_runner",
+            "tick_source"
+          ],
+          "engine_unchanged": true
+        },
+        "dashboard_view_in_engine": true
+      }
+    },
+    {
+      "step": "40_h3_all_config_via_forms",
+      "ok": true,
+      "detail": {
+        "missing_form_fields": [],
+        "role_via_form": "H3表单配置角色",
+        "state_schema": "factor.ui_r18",
+        "produce": [
+          {
+            "stream": "factor.ui_r18",
+            "payload": "snapshot"
+          }
+        ]
       }
     },
     {
@@ -268,7 +560,7 @@
       "ok": true,
       "detail": {
         "in_engine": true,
-        "sink_frames": 3,
+        "sink_frames": 7,
         "config_digest": null
       }
     },
@@ -345,10 +637,29 @@
         }
       ]
     },
+    "edge_valid": {
+      "ok": true
+    },
+    "test_layers": {
+      "ok": true,
+      "outputs_count": 26
+    },
+    "test_fail": {
+      "ok": false
+    },
+    "apply_v2": {
+      "ok": true
+    },
+    "rollback": {
+      "ok": true
+    },
+    "audit_after_rollback": {
+      "ok": true
+    },
     "delete": {
       "ok": true
     }
   },
   "engine_errors": [],
-  "summary_sha256": "e79093acbf804552dd53667f3fabf30d9665aaa554c33867687a6d9962baa144"
+  "summary_sha256": "fdf5c5e0c84e2e6397ac451217d9de9d040e4d7993d0ed67b7f71ada45297304"
 }

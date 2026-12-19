@@ -59,7 +59,7 @@ python3 compare.py
 | signal_pool | invariant_only | **一致** | 159/159 | 0 | 12 拍空池零入池；30 条 BarEvent 只登记候选（items 恒空、candidates 1..30、tick=12）；输出只在三条声明流上。**补充场景 B**：5 bar → 第 1 拍入池 4（容量 4，候选余 1）→ 停留（stay=3）→ 到期离开 → 最后 1 条候补入池；全程 items≤4，与 SC3 生命周期一致 |
 | materializer | exact | **一致** | 152/152 | 0 | 30 条 upsert EntityDelta：每拍 1 条 EntitySnapshot；`store.seq/applied/emitted/skipped/last_seq` 与实体 A 的 `balance=i、qty=2i、last_tag="t"` 逐拍精确一致（快照载荷与 state 双通道核对） |
 | materializer.record | partial | **一致（结构观察）** | 61/92* | 0 | 30 条 EntitySnapshot：零产出（汇）；`frames` 为长度 30 的规范 JSON 字节串列表、`written=30`，与「落点就是重新收到的载荷串」一致；仅 `skipped` 未物化 |
-| dashboard_view | partial | **一致（R25 修复后）** | 93/93 | 0 | R24 初跑唯一偏差为 `pads.*.source` 恒空串；R25 在生成模板与 legacy 基线按订阅流回填产出者 id（`factor.ma20→factor_calc` 等）并重生成，独立重跑后 30 帧/计数/ledger/payload/source 全一致；见 `R25-FIX.md` |
+| dashboard_view | partial | **一致（R25 修复后）** | 93/93 | 0 | R24 初跑唯一偏差为 `pads.*.source` 恒空串；R25 按订阅流回填事件 source；R29 进一步补齐零事件占位格的 source 并加显式测试；独立重跑 30 帧/计数/ledger/payload/source 全一致，见 `R25-FIX.md` 与 `R29-FIX.md` |
 | sink.factor | partial | **一致** | 61/61 | 0 | 零产出；`written=30`；JSONL 文件 30 行、第 i 行含 seq=i 与 value=100+i；两次独立进程字节一致（sha256 `1e9302fe…`） |
 | test.runner | exact | **一致** | 121/121 | 29 | 30 条 TestRequest → 30 条 TestResultEvent；逐拍 passed/failed 与累计（requests=30、passed=45、failed=15、last_all_ok=true）与独立手算一致；`results` 存「最近一次请求的检查明细」（非累计），文档未规定 → soft 观察 |
 

@@ -75,6 +75,10 @@
       const st = (state.streams || []).find(s => ((b.produce || [])[0] || {}).stream === s.name) || null;
       fillForm(JSON.parse(JSON.stringify(b.raw)), st ? JSON.parse(JSON.stringify(st)) : null); status();
     });
+    side.querySelectorAll('.item').forEach(el => {
+      el.oncontextmenu = (e) => { e.preventDefault(); openRefactorMenu(el.dataset.id); };
+      el.ondblclick = () => openRefactorMenu(el.dataset.id);
+    });
     bindItems();
     side.querySelectorAll('#res-tabs button').forEach(btn => btn.onclick = () => {
       const list = $('res-list'); const k = btn.dataset.res;
@@ -92,7 +96,7 @@
   }
   function renderDesigner() {
     $('next-trigger').textContent = JSON.stringify((designer.next_triggers || []).slice(0, 3));
-    $('edge-list').textContent = JSON.stringify((designer.topology.edges || []).slice(-6));
+    $('edge-list').textContent = JSON.stringify(((designer.topology.edges || []).concat((designer.layout && designer.layout.edges) || [])));
     const layers = (designer.layout && designer.layout.layers) || [];
     $('layer-list').innerHTML = layers.map(l => `<span class="layer-chip">${l.name}<button data-del-layer="${l.name}">✕</button></span>`).join('');
     $('layer-list').querySelectorAll('button').forEach(b => b.onclick = async () => { await api('/api/workbench/layout', { action: 'delete_layer', name: b.dataset.delLayer }); await refresh(); });
@@ -103,7 +107,7 @@
   $('wb-undo').onclick = () => { if (!undoStack.length) return; redoStack.push(bodyEdit.value); bodyEdit.value = undoStack.pop(); print('已撤销', true); };
   $('wb-redo').onclick = () => { if (!redoStack.length) return; undoStack.push(bodyEdit.value); bodyEdit.value = redoStack.pop(); print('已重做', true); };
   $('wb-refactor').onclick = async () => { const p = payload(); const op = $('f-ref-op').value, reason = $('f-ref-reason').value; const r = await api('/api/workbench/refactor', { id: p.body.id, op, reason }); print(r, r.ok); };
-  $('wb-collab').onclick = async () => { const p = payload(); const text = $('f-collab-text').value; const r = await api('/api/workbench/collab', { action: 'add_comment', payload: { body_id: p.body.id, text } }); print(r, r.ok); };
+  $('wb-collab').onclick = async () => { const p = payload(); if (!p) return; const text = $('f-collab-text').value; const act = ($('collab-kind') && $('collab-kind').value) || 'add_comment'; const actor = ($('collab-actor') && $('collab-actor').value) || 'user'; const extra = act === 'set_lock' ? { locked: true, lock_mode: 'locked' } : {}; const r = await api('/api/workbench/collab', { action: act, payload: { body_id: p.body.id, text, actor, ...extra } }); print(r, r.ok); };
   $('wb-validate').onclick = async () => { const p = payload(); if (!p) return; const r = await api('/api/workbench/validate', p); lastValidate = r; print(r, r.ok); status(); };
   $('wb-test').onclick = async () => { const p = payload(); if (!p) return; const r = await api('/api/workbench/test', p); lastTest = r; print(r, r.ok); status(); };
   $('wb-save').onclick = async () => { const p = payload(); if (!p) return; const r = await api('/api/workbench/body', p); print(r, r.ok); if (r.ok) { lastArtifact = await api('/api/workbench/artifact', { id: r.id }); await refresh(); } status(); };
@@ -124,11 +128,95 @@
   $('ai-propose').onclick = async () => { const r = await api('/api/workbench/ai_propose', { prompt: $('ai-prompt').value }); window._aiProposal = r; $('ai-proposal').textContent = r.ok ? r.proposal.body.id : JSON.stringify(r); };
   $('ai-adopt').onclick = async () => { const r = window._aiProposal || await api('/api/workbench/ai_propose', { prompt: $('ai-prompt').value || 'sma' }); if (!r.ok) return print(r, false); const res = await api('/api/workbench/definitions', { action: 'validateDefinition', payload: r.proposal }); if (!res.ok) return print(res, false); const saved = await api('/api/workbench/definitions', { action: 'createDefinition', payload: { body: r.proposal.body, streams: [r.proposal.stream] } }); print(saved, saved.ok); if (saved.ok) await refresh(); };
   $('ai-reject').onclick = () => { window._aiProposal = null; $('ai-proposal').textContent = '已拒绝'; print({ ok: true, ai_rejected: true }, true); };
+
+  // --- R29 UI completeness: module impact confirm, state wizard, stream draft, refactor menu, review/compile/views/audit filter ---
+  const MODULE_IMPACT = {subscribe:'关闭订阅：不再接收上游事件流，相关校验/测试不可通过',produce:'关闭产出：不生成下游流与发布产物',timer:'关闭定时：next_trigger 定时触发停用',snapshot:'关闭快照：运行期快照/回放不包含本统一体',ui:'关闭 UI：本统一体的视图渲染停用'};
+  document.querySelectorAll('#wb-form input[data-mod]').forEach(cb => {
+    cb.onchange = () => {
+      const m = cb.dataset.mod, hint = $('module-hints');
+      if (!cb.checked) {
+        const ok = window.confirm('依赖/影响提示：' + MODULE_IMPACT[m] + '。确认关闭？');
+        if (!ok) { cb.checked = true; hint.textContent = '已取消关闭 ' + m + '（保持开启）'; hint.dataset.confirmed = ''; return; }
+        hint.textContent = '影响提示已确认：' + MODULE_IMPACT[m]; hint.dataset.confirmed = m;
+      } else { hint.textContent = '模块 ' + m + ' 已开启（依赖满足）'; if (hint.dataset.confirmed === m) hint.dataset.confirmed = ''; }
+    };
+  });
+  let stateWizardTypes = {};
+  if ($('wz-add')) $('wz-add').onclick = () => {
+    const name = ($('wz-field').value || '').trim(), typ = ($('wz-type') && $('wz-type').value) || 'float';
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) { $('wz-preview').textContent = '字段名非法'; return; }
+    const cur = ($('f-state-fields').value || '').split(',').map(x => x.trim()).filter(Boolean);
+    if (!cur.includes(name)) cur.push(name);
+    $('f-state-fields').value = cur.join(',');
+    stateWizardTypes[name] = typ;
+    $('wz-preview').textContent = JSON.stringify({ schema: $('f-state-schema').value, version: $('f-state-version').value, types: stateWizardTypes, fields: cur });
+  };
+  if ($('wb-stream-draft')) $('wb-stream-draft').onclick = () => {
+    let b = {}; try { b = JSON.parse($('wb-body-json').value || '{}'); } catch (e) { print('JSON 无法解析', false); return; }
+    const out = (b.produce && b.produce[0] && b.produce[0].stream) || $('f-out').value || ('factor.' + (b.id || 'draft'));
+    const draft = { name: out, schema: 'Factor', payloadSemantics: 'snapshot', partitionKey: 'symbol', backpressure: 'block', capacity: 4096, draft: true };
+    $('wb-stream-json').value = JSON.stringify(draft, null, 2);
+    print({ ok: true, stream_contract_draft: draft }, true);
+  };
+  window._refactorTarget = null;
+  function openRefactorMenu(id) { window._refactorTarget = id; const m = $('refactor-menu'); m.style.display = 'block'; m.dataset.target = id; $('refactor-status').textContent = '目标: ' + id; $('ref-reason-inline').focus(); }
+  document.querySelectorAll('#refactor-menu [data-open-refactor]').forEach(btn => btn.onclick = () => { $('f-ref-op').value = btn.dataset.openRefactor; $('ref-reason-inline').focus(); $('refactor-status').textContent = '目标: ' + (window._refactorTarget || '') + ' | op=' + btn.dataset.openRefactor + ' | 请填写理由'; });
+  if ($('ref-apply-inline')) $('ref-apply-inline').onclick = async () => {
+    const id = window._refactorTarget || ($('f-id').value || ''), op = $('f-ref-op').value, reason = $('ref-reason-inline').value;
+    const r = await api('/api/workbench/refactor', { id, op, reason });
+    $('refactor-status').textContent = JSON.stringify({ ok: r.ok, rule: (r.problems && r.problems[0] && r.problems[0].rule) || null, op, reason_present: !!reason, problems: r.problems || [] });
+    $('refactor-status').dataset.ok = r.ok ? '1' : '0';
+    print(r, r.ok);
+  };
+  if ($('wb-compile')) $('wb-compile').onclick = async () => { const r = await api('/api/workbench/compile'); print(r, r.ok); renderBottom('compile', r); };
+  if ($('wb-views')) $('wb-views').onclick = async () => { const r = await api('/api/workbench/views'); print(r, r.ok); renderBottom('views', r); };
+  function lineDiff(a, b) {
+    const A = String(a || '').split('\n'), B = String(b || '').split('\n'), out = [];
+    for (let i = 0; i < Math.max(A.length, B.length); i++) { if (A[i] !== B[i]) out.push('L' + (i + 1) + ' - ' + (A[i] === undefined ? '' : A[i]) + '\n     + ' + (B[i] === undefined ? '' : B[i])); }
+    return out.slice(0, 20);
+  }
+  async function renderReview() {
+    const p = payload(); if (!p) return;
+    const id = p.body.id, saved = state && (state.bodies || []).find(x => x.id === id);
+    const dd = saved ? lineDiff(JSON.stringify(saved.raw, null, 2), JSON.stringify(p.body, null, 2)) : ['无已保存定义（新定义）'];
+    const art = await api('/api/workbench/artifact', { id });
+    lastArtifact = art;
+    const key = 'wb-review-code-' + id; window._reviewCode = window._reviewCode || {};
+    const prev = window._reviewCode[id] || localStorage.getItem(key) || '';
+    let gd = [];
+    if (art.ok) { if (prev) gd = lineDiff(prev, art.code); else { gd = ['首次生成基准已缓存: ' + (art.hash || '').slice(0, 12)]; } window._reviewCode[id] = art.code; try { localStorage.setItem(key, art.code); } catch (e) {} }
+    const au = await api('/api/workbench/audit');
+    const rows = (au.timeline || []).slice(-10);
+    const risks = rows.filter(r => JSON.stringify(r.data || {}).toLowerCase().includes('risk') || (r.data && r.data.risk)).map(r => ({ seq: r.seq, kind: r.kind, risk: (r.data || {}).risk || 'low' }));
+    const score = !saved ? 'high(未保存新定义)' : (dd.length ? 'medium(定义有变更未应用)' : (lastValidate && !lastValidate.ok ? 'high(校验失败)' : 'low'));
+    const el = $('bottom-content');
+    el.innerHTML = `<div id="review-def-diff"><b>定义 diff</b> <span>${dd.length ? dd.length + ' 行差异' : '无差异'}</span><pre style="display:inline;white-space:pre-wrap">${dd.join('\n').replace(/</g,'&lt;')}</pre></div>` +
+      `<div id="review-gen-diff"><b>生成 diff</b> <span>${gd.length ? gd.length + ' 行差异' : '无差异'}</span><pre style="display:inline;white-space:pre-wrap">${gd.join('\n').replace(/</g,'&lt;')}</pre></div>` +
+      `<div id="review-risk"><b>风险标记</b> <span data-risk="${score}">${score}</span> <span>审计风险: ${JSON.stringify(risks.slice(-3))}</span></div>` +
+      `<div id="review-tests"><b>测试结果</b> <span>${JSON.stringify(lastTest ? { ok: lastTest.ok, inputs: lastTest.inputs, outputs_count: lastTest.outputs_count, layers: lastTest.layers, detail: lastTest.detail || null } : { ok: null, detail: '尚未测试' })}</span></div>`;
+    el.dataset.review = '1';
+  }
+  if ($('wb-review')) $('wb-review').onclick = renderReview;
+  if ($('audit-filter-btn')) $('audit-filter-btn').onclick = async () => {
+    const q = ($('audit-filter-q').value || '').trim().toLowerCase(), r = await api('/api/workbench/audit');
+    const rows = (r.timeline || []).filter(x => !q || JSON.stringify(x).toLowerCase().includes(q));
+    const el = $('bottom-content'); el.textContent = JSON.stringify(rows); el.dataset.auditFilter = q; el.dataset.auditCount = String(rows.length);
+  };
+  if ($('audit-jump-btn')) $('audit-jump-btn').onclick = async () => {
+    const seq = parseInt($('audit-jump-seq').value || '0', 10), r = await api('/api/workbench/audit');
+    const row = (r.timeline || []).find(x => Number(x.seq) === seq);
+    const el = $('bottom-content'); el.textContent = JSON.stringify(row || { error: '未找到审计序号 ' + seq }); el.dataset.jumpSeq = String(seq); el.dataset.jumpFound = row ? '1' : '0';
+  };
+  function renderModeCards(mode) {
+    const p = payload(); const b = (p && p.body) || {};
+    $('mode-view').innerHTML = `<div class="mode-card" data-syntax="unified-card" data-mode="${mode}"><div class="mc-head">${mode} · ${b.id || ''}</div><div class="mc-slot">fn ${b.fn || ''}</div><div class="mc-slot">state ${((b.state || {}).schema) || ''}</div><div class="mc-slot">streams ${(b.subscribe || []).map(x => x.stream || x).join(',')} → ${(b.produce || []).map(x => x.stream || x).join(',')}</div><div class="mc-slot">behavior ${((b.behavior || {}).kind) || 'config'}</div></div>`;
+  }
+  window.renderModeCards = renderModeCards;
   const cmdOverlay = $('cmd-overlay'), cmdInput = $('cmd-input'), cmdResults = $('cmd-results');
   $('cmd-palette-btn').onclick = () => { cmdOverlay.style.display = 'block'; cmdInput.focus(); };
   $('cmd-close').onclick = () => { cmdOverlay.style.display = 'none'; };
   cmdInput.oninput = () => { const q = cmdInput.value.toLowerCase(); const items = (state ? state.bodies.concat(state.streams || []) : []).filter(x => JSON.stringify(x).toLowerCase().includes(q)).slice(0, 12); cmdResults.innerHTML = items.map(x => `<div class="cmd-hit" data-id="${x.id || x.name}">${x.id || x.name}</div>`).join(''); cmdResults.querySelectorAll('.cmd-hit').forEach(el => el.onclick = () => { cmdOverlay.style.display = 'none'; const body = state.bodies.find(b => b.id === el.dataset.id); if (body) { fillForm(JSON.parse(JSON.stringify(body.raw)), null); print('已定位 ' + body.id, true); } }); };
-  document.querySelectorAll('#mode-bar button[data-mode]').forEach(btn => btn.onclick = () => { status('模式:' + btn.textContent + ' | 体:' + (state ? state.bodies.length : 0)); });
+  document.querySelectorAll('#mode-bar button[data-mode]').forEach(btn => btn.onclick = () => { status('模式:' + btn.textContent + ' | 体:' + (state ? state.bodies.length : 0)); renderModeCards(btn.dataset.mode); });
   $('btn-collapse-side').onclick = () => { side.style.display = side.style.display === 'none' ? 'block' : 'none'; };
   $('btn-collapse-bottom').onclick = () => { $('bottom-panel').style.display = $('bottom-panel').style.display === 'none' ? 'block' : 'none'; };
   function renderBottom(tab, data) {
@@ -144,7 +232,7 @@
     const tab = btn.dataset.tab; let data = null;
     if (tab === 'audit') data = await api('/api/workbench/audit');
     else if (tab === 'collab') data = await api('/api/workbench/collab');
-    else if (tab === 'diff') data = await api('/api/workbench/audit');
+    else if (tab === 'diff') { await renderReview(); return; }
     else if (tab === 'snapshot') data = await api('/api/workbench/layout');
     else if (tab === 'artifacts' && lastArtifact) data = lastArtifact;
     renderBottom(tab, data);

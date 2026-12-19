@@ -12,7 +12,8 @@ def build(params=None):
     pads_order = ('ma20', 'pool', 'entity', 'signal', 'perf', 'feedback', 'order')
     pad_map = {'FactorEvent': 'ma20', 'PoolEvent': 'pool', 'EntitySnapshot': 'entity', 'SignalEvent': 'signal', 'OrderEvent': 'order', 'PerformanceEvent': 'perf', 'FeedbackEvent': 'feedback'}
     import json
-    def fresh(): return {'ledger': {}, 'frames': 0, 'seen': 0, 'skipped': 0, 'pads': {n: {'seen': 0, 'source': '', 'payload': None} for n in pads_order}, 'last_frame': None}
+    pad_sources = {'ma20': 'factor_calc', 'pool': 'signal_pool', 'entity': 'materializer', 'signal': 'src.signal', 'perf': 'factor.perf', 'feedback': 'delay_feedback', 'order': 'exec.order'}
+    def fresh(): return {'ledger': {}, 'frames': 0, 'seen': 0, 'skipped': 0, 'pads': {n: {'seen': 0, 'source': pad_sources.get(n, ''), 'payload': None} for n in pads_order}, 'last_frame': None}
     def read(body):
         state = getattr(body, 'state', None)
         if not isinstance(state, dict): return fresh()
@@ -44,4 +45,4 @@ def build(params=None):
         state['frames'] = int(state.get('frames', 0)) + 1; frame_payload = {'op': 'dashboard', 'frame': int(state['frames']), 'pads': {k: dict(v) for k, v in state['pads'].items()}}; state['last_frame'] = frame_payload
         return state, [{'stream': "dashboard.frames", 'kind': 'RenderFrame', 'payload': frame_payload}]
     return fn
-# hash: sha256:d223e88cc7fda6b39b33a7e6866217c3d4a259d2e3f145b7f83e3ee97f318f9d
+# hash: sha256:fc00e6a56e3897ded27b4b34e92f38ff3ca94096e3dcea206a19e36eaade32b6

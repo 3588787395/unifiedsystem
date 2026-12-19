@@ -79,7 +79,7 @@
 </div>
 <div id="resource-panel" style="position:fixed;left:0;top:34px;width:180px;bottom:0;z-index:40;background:#0b1320;color:#c8d4e6;overflow:auto;padding:6px"><b>资源库</b><div id="resource-content">统一体/事件/流/函数/模板</div></div>
 <div id="cmd-overlay" style="display:none;position:fixed;inset:0;z-index:120;background:#000a;padding-top:120px"><div style="margin:auto;width:520px;background:#0c1524;border:1px solid #2b3a52;padding:10px"><input id="cmd-input" placeholder="全局搜索 统一体/流/事件/问题/产物" style="width:100%;background:#0a1220;color:#d6deeb;border:1px solid #22314a;padding:6px"><div id="cmd-results" style="color:#9aa7bd;margin-top:6px"></div><button id="cmd-close">关闭</button></div></div>
-<div id="bottom-panel" style="position:fixed;left:180px;right:0;bottom:0;z-index:50;background:#0c1524;border-top:1px solid #22314a;padding:4px;max-height:96px;overflow:auto"><span id="bottom-content" style="display:inline-block;max-width:1100px;max-height:64px;overflow:auto;vertical-align:top;margin-left:8px"></span><button data-tab="issues">问题</button><button data-tab="tests">测试</button><button data-tab="diff">定义diff</button><button data-tab="artifacts">产物</button><button data-tab="timers">定时器堆</button><button data-tab="snapshot">快照差异</button><button data-tab="audit">审计</button><button data-tab="collab">协作</button></div>
+<div id="bottom-panel" style="position:fixed;left:180px;right:0;bottom:0;z-index:50;background:#0c1524;border-top:1px solid #22314a;padding:4px;max-height:96px;overflow:auto"><span id="bottom-content" style="display:inline-block;max-width:1100px;max-height:64px;overflow:auto;vertical-align:top;margin-left:8px"></span><button data-tab="issues">问题</button><button data-tab="tests">测试</button><button data-tab="diff">定义diff</button><button data-tab="artifacts">产物</button><button data-tab="timers">定时器堆</button><button data-tab="snapshot">快照差异</button><button data-tab="audit">审计</button><button data-tab="collab">协作</button><input id="audit-filter-q" placeholder="审计筛选 kind/内容"/><button id="audit-filter-btn">筛选</button><input id="audit-jump-seq" type="number" min="1" placeholder="审计序号"/><button id="audit-jump-btn">跳转</button></div>
 <div id="ai-panel" data-testid="ai-panel" style="position:fixed;right:0;top:34px;width:200px;z-index:55;background:#0b1320;color:#c8d4e6;padding:6px"><b>AI 辅助面板</b><input id="ai-prompt" placeholder="描述新算子"/><button id="ai-propose">建议</button><span id="ai-proposal"></span><button id="ai-adopt">采纳</button><button id="ai-reject">拒绝</button></div>
 <div id="observe-overlay" style="display:none;position:fixed;right:220px;top:60px;background:#000c;color:#9aa7bd;padding:8px;z-index:45">只读观测叠加：仅消费引擎事件与快照 <span id="observe-data">-</span></div>
 <div id="wb-overlay">
@@ -101,14 +101,17 @@
           <label>timer（interval,kind）<input id="f-timer" /></label>
           <label>children（逗号）<input id="f-children" /></label>
           <label>state schema<input id="f-state-schema" /></label><label>state version<input id="f-state-version" /></label>
-          <label>模块: <span id="f-modules"><label><input type="checkbox" data-mod="subscribe" checked>订阅</label><label><input type="checkbox" data-mod="produce" checked>产出</label><label><input type="checkbox" data-mod="timer" checked>定时</label><label><input type="checkbox" data-mod="snapshot" checked>快照</label><label><input type="checkbox" data-mod="ui" checked>UI</label></span></label>
+          <label>state 向导 <input id="wz-field" placeholder="字段名"/><select id="wz-type"><option>float</option><option>int</option><option>string</option><option>bool</option><option>list</option><option>dict</option></select><button id="wz-add" type="button">向导添加字段</button><span id="wz-preview"></span></label>
+          <label>模块: <span id="f-modules"><label><input type="checkbox" data-mod="subscribe" checked>订阅</label><label><input type="checkbox" data-mod="produce" checked>产出</label><label><input type="checkbox" data-mod="timer" checked>定时</label><label><input type="checkbox" data-mod="snapshot" checked>快照</label><label><input type="checkbox" data-mod="ui" checked>UI</label></span></label><span id="module-hints" data-testid="module-hints"></span>
           <label>连线 from<input id="edge-from" /></label><label>连线 to<input id="edge-to" /></label><label>连线 stream<input id="edge-stream" /></label><button id="edge-add">新增拓扑连线</button><span id="edge-list"></span>
           <label>局部定时只读 next_trigger<span id="next-trigger"></span></label>
           <label>重构操作<select id="f-ref-op"><option>fold</option><option>expand</option><option>promote</option><option>demote</option></select></label><label>重构理由<input id="f-ref-reason" /></label>
-          <label>协作评论<input id="f-collab-text" /></label>
+          <label>协作类型<select id="collab-kind"><option value="add_comment">评论 add_comment</option><option value="add_task">任务 add_task</option><option value="add_changeset">变更集 add_changeset</option><option value="set_lock">锁定 set_lock</option></select></label><label>协作者<input id="collab-actor" value="user"/></label><label>协作内容<input id="f-collab-text" /></label>
           <label>层/泳道<input id="layer-name" /><button id="layer-add">加层</button><span id="layer-list"></span></label>
           <label><input type="checkbox" id="observe-toggle"> 只读观测叠加（默认关闭）</label>
-          <button id="wb-build">表单 → JSON</button><button id="wb-refresh">刷新列表</button>
+          <button id="wb-build">表单 → JSON</button><button id="wb-refresh">刷新列表</button><button id="wb-stream-draft" type="button">自动草稿流契约</button>
+          <div id="mode-view" data-syntax="unified-card"></div>
+          <div id="refactor-menu" style="display:none;border:1px solid #2b3a52;padding:4px">重构入口（右键/双击）<button data-open-refactor="fold">折叠 fold</button><button data-open-refactor="expand">展开 expand</button><button data-open-refactor="promote">提升 promote</button><button data-open-refactor="demote">降合 demote</button><input id="ref-reason-inline" placeholder="重构理由（必填）"/><button id="ref-apply-inline" type="button">表单提交重构记录</button><span id="refactor-status"></span></div>
         </div>
         <div id="wb-editors">
           <label>body.yaml（配置 JSON）<textarea id="wb-body-json" spellcheck="false"></textarea></label>
@@ -120,6 +123,8 @@
           <button id="wb-save">3 保存并生成产物</button>
           <button id="wb-apply" class="primary">4 保存 + 生成 + 应用到运行期</button>
           <button id="wb-publish">5 审查 + 发布</button>
+          <button id="wb-compile">配置期编译预览</button><button id="wb-views">运行态只读镜像</button>
+          <button id="wb-review" type="button">审查同屏 diff/风险/测试</button>
           <button id="wb-rollback">回滚上一版</button>
           <button id="wb-audit">审计时间线</button>
           <button id="wb-undo">撤销</button><button id="wb-redo">重做</button><button id="wb-refactor">重构记录</button>

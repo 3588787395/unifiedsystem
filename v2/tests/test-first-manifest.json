@@ -1,5 +1,5 @@
 {
-  "generated_at": 1797688065.0587397,
+  "generated_at": 1797690016.1285248,
   "rule": "test mtime_ns <= impl mtime_ns 且双方 sha256 留档；违反由 check 拒绝并定位",
   "entries": [
     {
@@ -50,19 +50,19 @@
     {
       "test": "v2/tests/test_h_wb_backend_depth.py",
       "impl": "v2/workbench.py",
-      "test_sha256": "ba39551fa757b0923b9f83acb4df8c75456a37526ce4c758318a1ecba71ca871",
-      "impl_sha256": "cf1eefc635431c4c221bfa2a5006e262b55f8a8a12884a8a6b03bf135569c053",
-      "test_mtime_ns": 1797659924119093000,
-      "impl_mtime_ns": 1797672098853442000,
+      "test_sha256": "02f8c46c2e6be406f227f8a25ec2164b21d3d8ca9c349206d0e52e506671d720",
+      "impl_sha256": "f4d99028028a250e1b5ea0e62baf9a1d5fb5f3a0bdad0b8a83036a7731ee9ab3",
+      "test_mtime_ns": 1797689964470244000,
+      "impl_mtime_ns": 1797690015947667000,
       "order_ok_at_record": true
     },
     {
       "test": "v2/tests/test_h_wb_backend_depth.py",
       "impl": "v2/terminal/server.py",
-      "test_sha256": "ba39551fa757b0923b9f83acb4df8c75456a37526ce4c758318a1ecba71ca871",
+      "test_sha256": "02f8c46c2e6be406f227f8a25ec2164b21d3d8ca9c349206d0e52e506671d720",
       "impl_sha256": "5f625a056d6ed269eaa68e06dae8e797ade62882aff7a8e51e5c051b140bf4a4",
-      "test_mtime_ns": 1797659924119093000,
-      "impl_mtime_ns": 1797672098858442000,
+      "test_mtime_ns": 1797689964470244000,
+      "impl_mtime_ns": 1797690015949667000,
       "order_ok_at_record": true
     },
     {
@@ -176,19 +176,19 @@
     {
       "test": "v2/tests/test_ui_e2e_browser.py",
       "impl": "v2/tools/ui_e2e_browser.py",
-      "test_sha256": "1fd018cb990fbcba27051097a5448c2bd07dd0cd106748c5583cd7d2050d6921",
-      "impl_sha256": "452a5c2c88a6fb06539a0550341338299cbd5c963905ba4875fe281c13fd3b55",
-      "test_mtime_ns": 1797659924181092000,
-      "impl_mtime_ns": 1797688064886902000,
+      "test_sha256": "9dfb9dcc263a5c0431f4500b27e330e775e9a7626aa1960aaf6f6d790baa9de7",
+      "impl_sha256": "3d1533559abe403252be8c5518a7be504a7c14e503f9df742ab3f8c7a126767b",
+      "test_mtime_ns": 1797689964466536000,
+      "impl_mtime_ns": 1797690015951667000,
       "order_ok_at_record": true
     },
     {
       "test": "v2/tests/test_constraint_static_r18.py",
       "impl": "v2/meta/meta_body.py",
-      "test_sha256": "6faccb87bc10915b7cf76cfb21758fede32ca0b4ad8845a79c0d00b5cb556e5b",
+      "test_sha256": "1199a21720ab1cd260e10291ae7e0966f9689c90fc099e03217ff531e2bf6e5e",
       "impl_sha256": "c3affc9dc7133d44b3cb09730284917f485ff4f056da786c45f7de18c1aeb79c",
-      "test_mtime_ns": 1797683357793706000,
-      "impl_mtime_ns": 1797683366463451000,
+      "test_mtime_ns": 1797689964473701000,
+      "impl_mtime_ns": 1797690015953667000,
       "order_ok_at_record": true
     },
     {
@@ -203,19 +203,19 @@
     {
       "test": "v2/tests/test_constraint_static_r18.py",
       "impl": "v2/resources/codegen_templates.py",
-      "test_sha256": "6faccb87bc10915b7cf76cfb21758fede32ca0b4ad8845a79c0d00b5cb556e5b",
-      "impl_sha256": "462dcdf76abfb17f4dbc7a3bebb231d31a06e8486afdb99aff81616cb36f4d54",
-      "test_mtime_ns": 1797683357793706000,
-      "impl_mtime_ns": 1797683366468451000,
+      "test_sha256": "1199a21720ab1cd260e10291ae7e0966f9689c90fc099e03217ff531e2bf6e5e",
+      "impl_sha256": "b566d7bb71974bfeef17d6a8ef2be0e7250f294a4c79dd3ecc928ab39757e4e6",
+      "test_mtime_ns": 1797689964473701000,
+      "impl_mtime_ns": 1797690015955667000,
       "order_ok_at_record": true
     },
     {
       "test": "v2/tests/test_constraint_static_r18.py",
       "impl": "v2/ui/boundary.py",
-      "test_sha256": "6faccb87bc10915b7cf76cfb21758fede32ca0b4ad8845a79c0d00b5cb556e5b",
+      "test_sha256": "1199a21720ab1cd260e10291ae7e0966f9689c90fc099e03217ff531e2bf6e5e",
       "impl_sha256": "9bdc0e64d2d616a0a24cb00dea6d363364d5a365395922b46199f7ec7aeb0a2b",
-      "test_mtime_ns": 1797683357793706000,
-      "impl_mtime_ns": 1797683366472451000,
+      "test_mtime_ns": 1797689964473701000,
+      "impl_mtime_ns": 1797690015958667000,
       "order_ok_at_record": true
     },
     {

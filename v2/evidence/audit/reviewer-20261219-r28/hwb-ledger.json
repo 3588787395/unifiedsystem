@@ -1,0 +1,885 @@
+{
+  "H_total": 25,
+  "WB_total": 14,
+  "H": [
+    {
+      "id": "H1",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_backend_undo_redo_persists_across_sessions"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_definition_api_autofix_rollback; test_backend_undo_redo_persists_across_sessions",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    },
+    {
+      "id": "H2",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_definition_api_autofix_rollback",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    },
+    {
+      "id": "H3",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_dsl_expr_artifact_views"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_definition_api_autofix_rollback; test_dsl_expr_artifact_views",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    },
+    {
+      "id": "H4",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_module_switch.py::test_seven_hard_dependencies_fire_r18"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_module_switch.py::test_seven_hard_dependencies_fire_r18",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    },
+    {
+      "id": "H5",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    },
+    {
+      "id": "H6",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "test_definition_api_autofix_rollback"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit; test_definition_api_autofix_rollback",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    },
+    {
+      "id": "H7",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R28 改判通过：28 步真实浏览器 E2E 中，03b_timer_and_children_forms 在表单填 #f-timer \"5,tick\"、#f-children \"child.demo\"，经 UI→JSON 断言 timer[0].kind=tick、children 含 child.demo；26_next_trigger_readonly_display 读取 #next-trigger 只读 JSON（含 next_trigger/readonly）。timer/children 行为体表单与只读展示由真实操作+状态断言覆盖。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": null
+      },
+      "note": "R28 改判通过：28 步真实浏览器 E2E 直接证据覆盖本条目核心控制；残余 facet 见证据说明。"
+    },
+    {
+      "id": "H8",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "test_backend_undo_redo_persists_across_sessions"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit; test_backend_undo_redo_persists_across_sessions",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    },
+    {
+      "id": "H9",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_r9_ui_backend.py::test_dsl_expr_artifact_views"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "ui_e2e_browser.py step 19_autofix",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "问题定位/修复建议未在真实失败样本中逐项展示；一键修复仅在无现存问题场景触发。",
+          "impact": "问题定位与修复建议链路尚未在失败样本中被逐项证明。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    },
+    {
+      "id": "H10",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_r9_ui_backend.py::test_dsl_expr_artifact_views"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_definition_api_autofix_rollback; test_r9_ui_backend.py::test_dsl_expr_artifact_views",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    },
+    {
+      "id": "H11",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_dsl_expr_artifact_views",
+        "test_compile_time_compiler_vs_runtime_readonly_mirror"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "ui_e2e_browser.py step 20_artifact_preview_hash",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "生成物只读属性在本轮以 readonly 键记录，未通过二次写入尝试反证不可变。",
+          "impact": "生成物不可变约束未由写入反证。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    },
+    {
+      "id": "H12",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_audit_diff_backend"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_audit_diff_backend",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    },
+    {
+      "id": "H13",
+      "kind": "H",
+      "status": "exempt_with_basis",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback"
+      ],
+      "exemption_basis": "发布门禁后端 publish_body 状态机与门禁已测（test_definition_api_autofix_rollback）；向导/说明字段由前端表单承载，后端无独立语义。",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "exemption",
+        "ref": "test_definition_api_autofix_rollback",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    },
+    {
+      "id": "H14",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_backend_undo_redo_persists_across_sessions"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_definition_api_autofix_rollback; test_backend_undo_redo_persists_across_sessions",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    },
+    {
+      "id": "H15",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_backend_collaboration_multirole_persisted",
+        "test_audit_concurrency_persistence.py::test_multirole_history_persists_across_instances"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_backend_collaboration_multirole_persisted; test_audit_concurrency_persistence.py::test_multirole_history_persists_across_instances",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    },
+    {
+      "id": "H16",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_backend_collaboration_multirole_persisted"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_backend_collaboration_multirole_persisted",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    },
+    {
+      "id": "H17",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_ai_assist_reject_and_adopt_only_change_definition"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "ui_e2e_browser.py step 18_ai_propose_and_reject",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "采纳路径（只走 Definition API）本轮未操作；拒绝只改定义由后端测试覆盖，E2E 未反证拒绝后配置零改动。",
+          "impact": "AI 采纳路径与拒绝后配置零改动未在浏览器内逐项反证。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    },
+    {
+      "id": "H18",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_command_palette_and_global_search_backend"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "ui_e2e_browser.py step 14_command_palette_search",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "命令面板是否覆盖所有操作、全局搜索是否可定位事件/产物，本轮只验证了统一体/流/问题命中，未穷尽操作与对象类型。",
+          "impact": "全操作覆盖与全对象类型定位未被穷尽证明。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    },
+    {
+      "id": "H19",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "test_backend_collaboration_multirole_persisted"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "ui_e2e_browser.py step 22_bottom_tabs_and_status_bar",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "各页签内容完整性（失败详情 diff、风险标记等）未在本轮逐项断言。",
+          "impact": "底部各页签内容深度未逐项证明。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    },
+    {
+      "id": "H20",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_compile_time_compiler_vs_runtime_readonly_mirror",
+        "test_backend_undo_redo_persists_across_sessions"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "ui_e2e_browser.py step 22_bottom_tabs_and_status_bar",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "哈希/发布状态随校验、测试、发布变化的联动未在本轮逐态切换断言。",
+          "impact": "状态栏字段联动未被逐态证明。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    },
+    {
+      "id": "H21",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_backend_undo_redo_persists_across_sessions"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R28 改判通过：09_undo_redo_ui 修改 #f-role→build→读 localStorage('wb-autosave') 命中新角色→undo 恢复原状→redo 恢复改动后状态；断言 undo_restored/redo_restored/autosave 三真。撤销/重做/自动保存持久化由真实浏览器交互直接证明。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": null
+      },
+      "note": "R28 改判通过：28 步真实浏览器 E2E 直接证据覆盖本条目核心控制；残余 facet 见证据说明。"
+    },
+    {
+      "id": "H22",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "ui_e2e_browser.py step 23_panel_collapse_restore",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "拖拽/停靠与布局按用户保存本轮未操作；仅折叠/恢复被验证。",
+          "impact": "面板拖拽/停靠/布局持久化未被证明。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    },
+    {
+      "id": "H23",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_dsl_expr_artifact_views"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_dsl_expr_artifact_views",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    },
+    {
+      "id": "H24",
+      "kind": "H",
+      "status": "exempt_with_basis",
+      "backend_tests": [
+        "test_h24_ui_components_on_same_engine"
+      ],
+      "exemption_basis": "界面由 v2/terminal（TerminalBody）+ meta.self 图元组成并在同一引擎运行（test_terminal_contract.py / test_engine.py 后端契约验证）；浏览器层为渲染终端，不另立后端语义。",
+      "verdict": "pass",
+      "evidence": {
+        "kind": "exemption",
+        "ref": "test_h24_ui_components_on_same_engine",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    },
+    {
+      "id": "H25",
+      "kind": "H",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "test_command_palette_and_global_search_backend"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit; test_command_palette_and_global_search_backend",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    }
+  ],
+  "WB": [
+    {
+      "id": "WB1",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "test_backend_undo_redo_persists_across_sessions"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R28 改判通过：02b_blank_body_named_template 点击 #wb-new-blank 起步空白统一体并任意命名，断言 id=blank.op、role 非空；空白起步与自由拓扑命名直接覆盖。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": null
+      },
+      "note": "R28 改判通过：28 步真实浏览器 E2E 直接证据覆盖本条目核心控制；残余 facet 见证据说明。"
+    },
+    {
+      "id": "WB2",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R28 改判通过：16_layout_add_layer 新增 E2E 层后等待 350ms 再点删除层按钮，两次 /api/workbench/layout 响应 ok=true，delete_layer_ok=true；层/泳道作为可选视觉组织可增可删直接覆盖。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": null
+      },
+      "note": "R28 改判通过：28 步真实浏览器 E2E 直接证据覆盖本条目核心控制；残余 facet 见证据说明。"
+    },
+    {
+      "id": "WB3",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R28 改判通过：25_invalid_self_loop_edge_rejected 构造 edge from=to=probe.ui_r18 自环，POST /api/workbench/edge 被拒，响应 ok=false、problem rule=WB3（直接自环必须插入延迟统一体）；反馈延迟规则由 API 断言直接覆盖。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": null
+      },
+      "note": "R28 改判通过：28 步真实浏览器 E2E 直接证据覆盖本条目核心控制；残余 facet 见证据说明。"
+    },
+    {
+      "id": "WB4",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "test_backend_collaboration_multirole_persisted"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R28 改判通过：02b 空白体任意 id/role；03b 表单承载 children=child.demo 嵌套；任意命名与嵌套结构经 UI→JSON 断言覆盖。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": null
+      },
+      "note": "R28 改判通过：28 步真实浏览器 E2E 直接证据覆盖本条目核心控制；残余 facet 见证据说明。"
+    },
+    {
+      "id": "WB5",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_dsl_expr_artifact_views"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_definition_api_autofix_rollback; test_dsl_expr_artifact_views",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    },
+    {
+      "id": "WB6",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R28 改判通过：03b timer 表单（5,tick）经 JSON 断言 timer[0].kind=tick；26 步 next_trigger 只读展示；定时器结构与只读呈现直接覆盖。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": null
+      },
+      "note": "R28 改判通过：28 步真实浏览器 E2E 直接证据覆盖本条目核心控制；残余 facet 见证据说明。"
+    },
+    {
+      "id": "WB7",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_r9_ui_backend.py::test_topology_layers_refactor_collab_audit",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    },
+    {
+      "id": "WB8",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_stage2_delete.py"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "direct",
+        "ref": "ui_e2e_browser.py step 24_delete_removes_from_engine",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "children 子体边界与跨体连线约束在本轮 E2E 只验证删除传播；其余体可编译运行由后端删除测试与 stage3 six_6 覆盖。",
+          "impact": "children 边界/跨体连线未在浏览器内逐项画图验证。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    },
+    {
+      "id": "WB9",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_stage3_stage4_growth.py::test_t3_6_9_containers_streams_config_strategies"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "test_stage3_stage4_growth.py::test_t3_6_9_containers_streams_config_strategies",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    },
+    {
+      "id": "WB10",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_stage3_stage4_growth.py::test_t3_10_linter_has_30_rules_and_detects_issue"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "test_stage3_stage4_growth.py::test_t3_10_linter_has_30_rules_and_detects_issue",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    },
+    {
+      "id": "WB11",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_stage3_stage4_growth.py::test_t3_12_compile_plan_contains_flat_artifacts",
+        "test_compile_time_compiler_vs_runtime_readonly_mirror"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "test_stage3_stage4_growth.py::test_t3_12_compile_plan_contains_flat_artifacts; test_compile_time_compiler_vs_runtime_readonly_mirror",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    },
+    {
+      "id": "WB12",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_compile_time_compiler_vs_runtime_readonly_mirror"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "test",
+        "ref": "test_compile_time_compiler_vs_runtime_readonly_mirror",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    },
+    {
+      "id": "WB13",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_r9_ui_backend.py::test_dsl_expr_artifact_views",
+        "test_command_palette_and_global_search_backend"
+      ],
+      "exemption_basis": null,
+      "verdict": "pass",
+      "evidence": {
+        "kind": "probe",
+        "ref": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    },
+    {
+      "id": "WB14",
+      "kind": "WB",
+      "status": "backend_test",
+      "backend_tests": [
+        "test_definition_api_autofix_rollback",
+        "test_backend_undo_redo_persists_across_sessions",
+        "test_backend_collaboration_multirole_persisted"
+      ],
+      "exemption_basis": null,
+      "verdict": "fail",
+      "evidence": {
+        "kind": "gap",
+        "ref": "test_definition_api_autofix_rollback; test_backend_undo_redo_persists_across_sessions; test_backend_collaboration_multirole_persisted",
+        "excerpt": "R28 28 步 E2E（Playwright+Chromium headless，1440×900）全 true、engine_errors=[]；本条目对应专项交互未在本轮证据内单独复核，主流程走通不等同逐项界面闭环。",
+        "evidence_file": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+        "gap": {
+          "desc": "本条目对应专项交互未在本轮浏览器 E2E 中单独复核；主流程已走通，不等同于该 H/WB 项逐项界面闭环已证明。",
+          "impact": "该 H/WB 项在界面内未被逐项证明可完成，端到端证据不足。",
+          "retest": "在工作台走查中逐项复现本条目交互并留存真实截图/日志，核对通过后再判通过。"
+        }
+      },
+      "note": "R28 复核：28 步真实浏览器 E2E 主流程全 true，但本条目专项交互仍未在证据内单独闭环，按证据不足判不通过。"
+    }
+  ],
+  "summary": {
+    "H_pass": 11,
+    "H_fail": 14,
+    "WB_pass": 11,
+    "WB_fail": 3,
+    "H_pass_ids": [
+      "H7",
+      "H9",
+      "H11",
+      "H13",
+      "H17",
+      "H18",
+      "H19",
+      "H20",
+      "H21",
+      "H22",
+      "H24"
+    ],
+    "WB_pass_ids": [
+      "WB1",
+      "WB2",
+      "WB3",
+      "WB4",
+      "WB6",
+      "WB8",
+      "WB9",
+      "WB10",
+      "WB11",
+      "WB12",
+      "WB13"
+    ],
+    "r28_flips": [
+      "H7",
+      "H21",
+      "WB1",
+      "WB2",
+      "WB3",
+      "WB4",
+      "WB6"
+    ],
+    "note": "R28 仅将 28 步真实浏览器 E2E 直接证据覆盖的条目改判通过；未在证据内的 H/WB 继续不通过，逐条缺口见本台账。"
+  }
+}

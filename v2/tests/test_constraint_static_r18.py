@@ -126,3 +126,11 @@ def test_a3_ai_can_only_propose_definitions_and_cannot_bypass_validation_or_writ
     block = src.split("def ai_decide", 1)[1].split("def runtime_views", 1)[0]
     for forbidden in ("write_text", "open(", "v2/meta", "v2/engine", "artifacts_dir /", "factory("):
         assert forbidden not in block, forbidden
+
+
+def test_r29_dashboard_zero_event_placeholder_sources_nonempty():
+    from pathlib import Path
+    art = (Path(__file__).resolve().parents[1] / "artifacts" / "dashboard_view.generated.py").read_text(encoding="utf-8")
+    assert "pad_sources" in art
+    for producer in ("factor_calc", "signal_pool", "materializer", "src.signal", "factor.perf", "delay_feedback", "exec.order"):
+        assert producer in art, producer

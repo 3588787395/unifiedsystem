@@ -1007,7 +1007,9 @@ def make_dashboard_view(ma_window: int = 20, capacity: int = 4) -> Callable[...,
 
     def _fresh() -> dict[str, Any]:
         state = view_ledger()
-        state["pads"] = {name: {"seen": 0, "source": "", "payload": None} for name in VIEW_PADS}
+        pad_sources = {"ma20": "factor_calc", "pool": "signal_pool", "entity": "materializer",
+                       "signal": "src.signal", "perf": "factor.perf", "feedback": "delay_feedback", "order": "exec.order"}
+        state["pads"] = {name: {"seen": 0, "source": pad_sources.get(name, ""), "payload": None} for name in VIEW_PADS}
         return state
 
     def _read(body: Any) -> dict[str, Any]:

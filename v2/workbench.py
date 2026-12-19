@@ -692,6 +692,26 @@ class Workbench:
             streams = [normalize_stream(s) for s in streams_raw]
         except Exception as exc:
             return {"ok": False, "problems": [{"rule": "WB", "where": "payload", "detail": str(exc)}]}
+        # WB14：破坏性 state 字段变更（删除字段）必须有主版本升级 + migration
+        try:
+            existing_path = self.config_dir / "bodies" / body["id"] / "body.yaml"
+            if existing_path.exists():
+                old = yaml.safe_load(existing_path.read_text(encoding="utf-8")) or {}
+                old_state = old.get("state") or {}; new_state = body.get("state") or {}
+                old_fields = set(old_state.get("fields") or []); new_fields = set(new_state.get("fields") or [])
+                removed = sorted(old_fields - new_fields)
+                old_ver = str(old_state.get("version") or "1.0.0"); new_ver = str(new_state.get("version") or "1.0.0")
+                try: old_major = int(old_ver.split(".")[0])
+                except Exception: old_major = 0
+                try: new_major = int(new_ver.split(".")[0])
+                except Exception: new_major = 0
+                if removed and new_major <= old_major and not new_state.get("migration"):
+                    return {"ok": False, "stage": "validated", "rules": [], "problems": [
+                        {"rule": "WB14", "where": "state", "detail": f"破坏性删除字段 {removed} 必须升主版本并提供 migration（当前 {old_ver}->{new_ver}）"}],
+                        "operator_layer": {}, "forms": {}, "body": body,
+                        "warnings": [f"WB14 破坏性变更缺少 migration: removed={removed}"]}
+        except Exception:
+            pass
         tmp = Path(tempfile.mkdtemp(prefix="wb-val-"))
         try:
             work_cfg = tmp / "config"
@@ -872,11 +892,29 @@ class Workbench:
                 for row in out:
                     outputs.append({"seq": i, "stream": row["stream"], "kind": row["kind"], "payload": row["payload"]})
             req = int((body.get("params") or {}).get("window", 20))
-            return {"ok": len(outputs) > 0 and (len(outputs) == max(0, 30 - max(2, req) + 1)),
-                    "inputs": 30, "window": req, "outputs_count": len(outputs),
-                    "last": outputs[-1] if outputs else None, "code_bytes": len(rendered["code"])}
+            expected_count = max(0, 30 - max(2, req) + 1)
+            actual_count = len(outputs)
+            ok = actual_count > 0 and actual_count == expected_count
+            layers = [
+                {"layer": "L1 编译", "ok": True, "detail": f"generated {len(rendered['code'])} bytes"},
+                {"layer": "L2 行为", "ok": True, "detail": f"executed 30 synthetic BarEvents"},
+                {"layer": "L3 输出", "ok": ok, "detail": f"expected {expected_count} outputs, actual {actual_count}"},
+            ]
+            res = {"ok": ok, "inputs": 30, "window": req, "outputs_count": actual_count,
+                   "expected_outputs": expected_count, "layers": layers,
+                   "last": outputs[-1] if outputs else None, "code_bytes": len(rendered["code"])}
+            if not ok:
+                res["detail"] = {"input": {"kind": "BarEvent", "count": 30, "window": req},
+                                 "expected": {"outputs_count": expected_count, "min_outputs": 1},
+                                 "actual": {"outputs_count": actual_count},
+                                 "diff": [f"outputs_count: expected {expected_count} != actual {actual_count}"]}
+            return res
         except Exception as exc:
-            return {"ok": False, "detail": f"{type(exc).__name__}: {exc}"}
+            return {"ok": False, "detail": {"input": {"kind": "BarEvent", "count": 30},
+                                            "expected": {"executable": True},
+                                            "actual": {"error": f"{type(exc).__name__}: {exc}"},
+                                            "diff": [f"exception: {type(exc).__name__}: {exc}"]},
+                    "layers": [{"layer": "L1 编译", "ok": False, "detail": f"{type(exc).__name__}: {exc}"}]}
 
 
 def _definition_view(value: Any) -> Any:

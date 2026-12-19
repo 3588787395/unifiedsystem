@@ -1,0 +1,43 @@
+{
+  "id": "K-r29-ui-completeness",
+  "title": "R29 界面完整度（H/WB 逐项可交互证据）测试版冻结层增量",
+  "author": "lead",
+  "status": "approved",
+  "created": "2026-12-19",
+  "changed_files": [
+    "v2/terminal/static/index.html",
+    "v2/terminal/static/workbench.js"
+  ],
+  "sha256_before": {
+    "v2/terminal/static/index.html": "6b610bd8c42c2694f93576d755cc4772fbb4ab9bbd6d4efe1f69f210f37c893b",
+    "v2/terminal/static/workbench.js": "adc602f8ace233524f5ec1a88a5cc36cc7889a2e279d59145123d61da660e863"
+  },
+  "sha256_after": {
+    "v2/terminal/static/index.html": "ac11ad34cf6d2ad9d170d9523ae7ce3ad14bf54ec9e4922a6e9a97e4df1b3896",
+    "v2/terminal/static/workbench.js": "8e807c78595f6fb9766ed2eb64d14a1e0c6c4c0e5d30d842f623614196393710"
+  },
+  "change": "terminal/static/index.html + workbench.js：新增模块依赖/影响提示与确认、state schema 向导、流契约自动草稿、右键/双击重构强制理由表单、同屏审查 diff/风险/测试、审计筛选/跳转、协作任务/变更集/锁定入口、配置期编译/运行态只读镜像入口、统一卡片语法模式视图；均属界面层，不改引擎/骨架/协议。",
+  "evidence": [
+    "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+    "v2/tests/test_ui_e2e_browser.py"
+  ],
+  "document_basis": "v2/specs/mentor-led-iteration.md §5 测试版冻结层由导师与独立审核两名互异非作者代理代行审批；H1–H25/WB1–14 界面完整度",
+  "rollback": "以 sha256_before 对应内容恢复两文件并重跑 lock.py verify 与 597+ 测试",
+  "approvers": [
+    "mentor-agent:o_000bLRTX9Lw",
+    "independent-auditor:o_000bBfP5VeO"
+  ],
+  "approval_note": "按 v2/specs/mentor-led-iteration.md §5 测试版冻结层由两名互异非作者代理代行审批；导师与独立审核均明确同意签署 DECISION-K-r29-ui-completeness。",
+  "approval_records": [
+    {
+      "approver": "mentor-agent:o_000bLRTX9Lw",
+      "decision": "approved",
+      "basis": "§5；核验草案 sha256 与两文件 before/after 一致、仅 UI 层不改引擎/骨架/协议、E2E 42 步与定向测试通过"
+    },
+    {
+      "approver": "independent-auditor:o_000bBfP5VeO",
+      "decision": "approved",
+      "basis": "独立复核确认冻结层范围仅 K 两文件、UI 控件调用既有 /api/workbench 端点、无引擎/协议改动"
+    }
+  ]
+}

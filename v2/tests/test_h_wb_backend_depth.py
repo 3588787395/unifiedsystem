@@ -157,3 +157,25 @@ def test_h24_ui_components_on_same_engine(tmp_path):
     from v2.workbench import hot_sync
     hs = hot_sync(rt)
     assert hs["ok"] and "h24.view" in hs.get("changed", []) and engine.bodies["h24.view"].definition["fn"] is not None
+
+
+def test_r29_test_layers_failure_detail_and_wb14_migration_validate(tmp_path):
+    wb = _wb(tmp_path)
+    payload = _template_payload(wb)
+    body = payload["body"]; body["id"] = "r29.probe"; body["fn"] = "sdk.factor.r29_probe"; body["params"]["window"] = 5
+    body["behavior"]["output_stream"] = "factor.r29_probe"; body["behavior"]["window"] = 5
+    body["produce"] = [{"stream": "factor.r29_probe", "payload": "snapshot"}]
+    payload["body"] = body; payload["streams"] = [{"name": "factor.r29_probe", "schema": "Factor", "capacity": 64}]
+    ok_test = wb.test_body(body)
+    assert ok_test["ok"] is True and len(ok_test["layers"]) == 3 and all(x["ok"] for x in ok_test["layers"])
+    bad = json.loads(json.dumps(body)); bad["behavior"]["kind"] = "does_not_exist"
+    ft = wb.test_body(bad)
+    assert ft["ok"] is False and isinstance(ft["detail"], dict)
+    assert all(k in ft["detail"] for k in ("input", "expected", "actual", "diff")) and ft["detail"]["diff"]
+    assert wb.put_body(payload)["ok"]
+    mig = json.loads(json.dumps(body)); mig["state"] = {"schema": body["state"]["schema"], "version": "1.0.0", "fields": ["window"]}
+    r1 = wb.validate_payload({"body": mig, "streams": []})
+    assert r1["ok"] is False and any(p.get("rule") == "WB14" for p in r1["problems"])
+    mig["state"]["version"] = "2.0.0"; mig["state"]["migration"] = "drop-fields"
+    r2 = wb.validate_payload({"body": mig, "streams": []})
+    assert r2["ok"] is True

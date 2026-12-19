@@ -15,8 +15,14 @@ def test_real_chromium_workbench_end_to_end():
     for name in ("01_page_load_canvas", "02_open_workbench", "03_form_to_json", "04_validate", "05_test",
                  "06_apply_generate", "07_publish", "08_audit_timeline", "10_engine_consumes_new_body",
                  "11_collab_comment", "12_expr_eval", "13_dsl_export", "14_command_palette_search",
-                 "15_command_palette_locate", "16_layout_add_layer", "17_refactor_record", "18_ai_propose_and_reject"):
+                 "15_command_palette_locate", "16_layout_add_layer", "17_refactor_record", "18_ai_propose_and_reject",
+                 "27_h4_module_dependency_impact_confirm", "28_h5_state_schema_wizard", "29_h6_edge_and_stream_contract_draft",
+                 "30_h8_context_dblclick_refactor_reason", "31_h10_test_layers_and_failure_details", "32_wb5_free_definition_validate",
+                 "33_wb14_migration_version_validate", "34_h12_review_same_screen_diff_risk_tests", "35_h1_h14_rollback_regenerate_audit",
+                 "36_h15_audit_filter_jump", "37_h16_collab_task_changeset_lock", "38_h23_same_card_grammar_all_modes",
+                 "39_h2_h25_ui_entries_compile_views_engine_unchanged", "40_h3_all_config_via_forms"):
         assert by[name]["ok"] is True, by[name]
+    assert len(ev["steps"]) >= 42
     assert len(ev["screenshots"]) >= 4
     for rel in ev["screenshots"]:
         p = ROOT / rel

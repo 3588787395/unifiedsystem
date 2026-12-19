@@ -1,0 +1,354 @@
+{
+  "evidence": "UI-BROWSER-E2E-R18",
+  "url": "http://127.0.0.1:46961/?ws=46962",
+  "headless_chromium": "/usr/local/bin/chromium",
+  "all_ok": true,
+  "steps": [
+    {
+      "step": "01_page_load_canvas",
+      "ok": true,
+      "detail": "图元 566 · 相机 (405, 159) ×0.55 · 帧"
+    },
+    {
+      "step": "02_open_workbench",
+      "ok": true,
+      "detail": "缺少可执行产物 · 15 体 · 0 个 .py\n资源库\n统一体流契约模板\n+ 新指标统一体（模板）+ 空白统一体\ndashboard_viewbehavior\nsdk.dashboard.view\ndelay_feedbackbehavior\nsdk.delay.feedback\ndelta.genbehavior\n"
+    },
+    {
+      "step": "02b_blank_body_named_template",
+      "ok": true,
+      "detail": {
+        "id": "blank.op",
+        "role": "自定义统一体"
+      }
+    },
+    {
+      "step": "03_form_to_json",
+      "ok": true,
+      "detail": {
+        "behavior": {
+          "kind": "rolling_indicator",
+          "trigger_kind": "BarEvent",
+          "input_field": "price",
+          "output_kind": "FactorEvent",
+          "indicator": "sma",
+          "window": 5,
+          "output_stream": "factor.ui_r18",
+          "output_field": "ui_r18"
+        },
+        "produce": [
+          {
+            "stream": "factor.ui_r18",
+            "payload": "snapshot"
+          }
+        ],
+        "state": {
+          "schema": "factor.ui_r18",
+          "version": "1.0.0",
+          "fields": [
+            "window",
+            "last",
+            "count"
+          ]
+        }
+      }
+    },
+    {
+      "step": "03b_timer_and_children_forms",
+      "ok": true,
+      "detail": {
+        "timer": [
+          {
+            "interval": 5,
+            "kind": "tick",
+            "end_time": "inf"
+          }
+        ],
+        "children": [
+          {
+            "id": "child.demo"
+          }
+        ]
+      }
+    },
+    {
+      "step": "04_validate",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "problems": []
+      }
+    },
+    {
+      "step": "05_test",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "outputs_count": 26,
+        "problems": null
+      }
+    },
+    {
+      "step": "06_apply_generate",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "generated_py": "/tmp/ui-e2e-r18-66b8k6zq/artifacts/probe.ui_r18.generated.py",
+        "exists": true
+      }
+    },
+    {
+      "step": "07_publish",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "problems": null
+      }
+    },
+    {
+      "step": "08_audit_timeline",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "entries": 5
+      }
+    },
+    {
+      "step": "09_undo_redo_ui",
+      "ok": true,
+      "detail": {
+        "undo_restored": true,
+        "redo_restored": true,
+        "autosave": true
+      }
+    },
+    {
+      "step": "11_collab_comment",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "problems": null
+      }
+    },
+    {
+      "step": "12_expr_eval",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "result": null,
+        "ui": "{\"ok\":true,\"value\":16}"
+      }
+    },
+    {
+      "step": "13_dsl_export",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "chars": 17480
+      }
+    },
+    {
+      "step": "14_command_palette_search",
+      "ok": true,
+      "detail": {
+        "hits": 1
+      }
+    },
+    {
+      "step": "15_command_palette_locate",
+      "ok": true,
+      "detail": "已定位 probe.ui_r18"
+    },
+    {
+      "step": "16_layout_add_layer",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "problems": null,
+        "delete_layer_ok": true
+      }
+    },
+    {
+      "step": "17_refactor_record",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "problems": null
+      }
+    },
+    {
+      "step": "18_ai_propose_and_reject",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "text": "已拒绝"
+      }
+    },
+    {
+      "step": "19_autofix",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "fixed_streams": [],
+        "problems": []
+      }
+    },
+    {
+      "step": "20_artifact_preview_hash",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "hash": "750043c9530e3e44db4ae26161959f12f856f5f1ea38613e404c3c012cc129e4",
+        "keys": [
+          "code",
+          "hash",
+          "head",
+          "id",
+          "ok",
+          "readonly"
+        ]
+      }
+    },
+    {
+      "step": "21_observe_overlay_readonly_toggle",
+      "ok": true,
+      "detail": {
+        "before": false,
+        "after": true
+      }
+    },
+    {
+      "step": "22_bottom_tabs_and_status_bar",
+      "ok": true,
+      "detail": {
+        "tabs": [
+          "issues",
+          "tests",
+          "diff",
+          "artifacts",
+          "timers",
+          "snapshot",
+          "audit",
+          "collab"
+        ],
+        "status": "体:16 | 校验:通过 | 测试:通过 | 生成哈希:750043c9530e | 发布:Published"
+      }
+    },
+    {
+      "step": "23_panel_collapse_restore",
+      "ok": true,
+      "detail": {
+        "hidden": true,
+        "shown": true
+      }
+    },
+    {
+      "step": "25_invalid_self_loop_edge_rejected",
+      "ok": true,
+      "detail": {
+        "ok": false,
+        "problems": [
+          {
+            "rule": "WB3",
+            "where": "edge",
+            "detail": "直接自环必须插入延迟统一体"
+          }
+        ]
+      }
+    },
+    {
+      "step": "26_next_trigger_readonly_display",
+      "ok": true,
+      "detail": {
+        "next_trigger_text": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"interval\":1,\"end_time\":\"inf\",\"next_trigger\":1797688681.6394463,\"readonly"
+      }
+    },
+    {
+      "step": "10_engine_consumes_new_body",
+      "ok": true,
+      "detail": {
+        "in_engine": true,
+        "sink_frames": 3,
+        "config_digest": null
+      }
+    },
+    {
+      "step": "24_delete_removes_from_engine",
+      "ok": true,
+      "detail": {
+        "selected": "probe.ui_r18",
+        "ok": true,
+        "gone": true,
+        "apply_requested": true
+      }
+    }
+  ],
+  "screenshots": [
+    "v2/evidence/ui-e2e-r18/01-canvas.png",
+    "v2/evidence/ui-e2e-r18/02-validated.png",
+    "v2/evidence/ui-e2e-r18/03-applied.png",
+    "v2/evidence/ui-e2e-r18/05-extended-controls.png",
+    "v2/evidence/ui-e2e-r18/04-canvas-after-apply.png",
+    "v2/evidence/ui-e2e-r18/06-canvas-after-delete.png"
+  ],
+  "responses_summary": {
+    "validate": {
+      "ok": true,
+      "problems": []
+    },
+    "test": {
+      "ok": true,
+      "outputs_count": 26
+    },
+    "apply": {
+      "ok": true
+    },
+    "publish": {
+      "ok": true
+    },
+    "audit": {
+      "ok": true
+    },
+    "collab": {
+      "ok": true
+    },
+    "expr": {
+      "ok": true
+    },
+    "dsl": {
+      "ok": true
+    },
+    "layout": {
+      "ok": true
+    },
+    "refactor": {
+      "ok": true
+    },
+    "ai_propose": {
+      "ok": true
+    },
+    "autofix": {
+      "ok": true,
+      "problems": []
+    },
+    "artifact_preview": {
+      "ok": true,
+      "hash": "750043c9530e3e44db4ae26161959f12f856f5f1ea38613e404c3c012cc129e4"
+    },
+    "edge_self_loop": {
+      "ok": false,
+      "problems": [
+        {
+          "rule": "WB3",
+          "where": "edge",
+          "detail": "直接自环必须插入延迟统一体"
+        }
+      ]
+    },
+    "delete": {
+      "ok": true
+    }
+  },
+  "engine_errors": [],
+  "summary_sha256": "b1d1e968c6e496474f38f72df880e1d1ac7b35c0d88822d2e274f104ff587c2a"
+}
