@@ -1,8 +1,8 @@
 {
   "schema": "v2.independence.check.v1",
   "ok": true,
-  "decisions_checked": 19,
-  "approved_checked": 11,
+  "decisions_checked": 20,
+  "approved_checked": 12,
   "issues": [],
   "decisions": [
     {
@@ -207,6 +207,18 @@
         "independent-auditor:o_000bBfP5VeO"
       ],
       "changed_files_count": 2,
+      "issues": []
+    },
+    {
+      "file": "DECISION-T-r40-more-declared-state-fields.json",
+      "id": "T-r40-more-declared-state-fields",
+      "status": "approved",
+      "author": "lead",
+      "approvers": [
+        "mentor-agent:o_000bLRTX9Lw",
+        "independent-auditor:o_000bBfP5VeO"
+      ],
+      "changed_files_count": 3,
       "issues": []
     }
   ],

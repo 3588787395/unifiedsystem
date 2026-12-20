@@ -25,7 +25,7 @@ params:
 state:
   schema: source.cursor
   version: 1.0.0
-  fields: [cursor, emitted]
+  fields: [cursor, emitted, skipped]
 
 subscribe:
   # 定时源按订阅接收 TimerEvent（v0.7 L131/L248、F-ENG-15：定时器只发事件到总线）

@@ -145,3 +145,7 @@ def test_state_fields_declare_all_runtime_written_keys():
     pool_fields = set(by_id["signal_pool"]["state"]["fields"])
     assert {"tick", "items", "candidates", "pending", "raise_queue", "stage_ct", "commands", "events",
             "settles", "skipped", "relayed", "children", "fresh_upto"} <= pool_fields
+    assert {"cursor", "emitted", "skipped"} <= set(by_id["tick_source"]["state"]["fields"])
+    assert {"配置库", "索引", "变更历史", "渲染状态", "管线状态", "证据", "运行",
+            "快照", "最近事件", "异常", "被拦配置"} <= set(by_id["meta.self"]["state"]["fields"])
+    assert {"frames", "last_digest", "runtime", "generated", "problems"} <= set(by_id["term.display"]["state"]["fields"])

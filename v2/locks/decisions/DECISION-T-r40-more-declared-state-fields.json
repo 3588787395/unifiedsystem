@@ -1,0 +1,45 @@
+{
+  "id": "T-r40-more-declared-state-fields",
+  "title": "R40 配置契约补齐：tick_source/meta.self/term.display 的 state.fields 声明全部运行期键",
+  "author": "lead",
+  "status": "approved",
+  "created": "2026-12-20",
+  "changed_files": [
+    "v2/config/bodies/tick_source/body.yaml",
+    "v2/config/bodies/meta.self/body.yaml",
+    "v2/config/bodies/term.display/body.yaml"
+  ],
+  "sha256_before": {
+    "v2/config/bodies/tick_source/body.yaml": "3fde40fe555bb2c62efbd918a751f25ee8b61ad4cb1a7b9c6df3b332937ca112",
+    "v2/config/bodies/meta.self/body.yaml": "e70fb13b59a54d08372078f0c9412e34a88f0449d0fd9c28b42bb0e0547a3628",
+    "v2/config/bodies/term.display/body.yaml": "8da88a02da44d69bacb9ec446b0582a4a4b8dc8da0acf8662cf8c96146ea01ba"
+  },
+  "sha256_after": {
+    "v2/config/bodies/tick_source/body.yaml": "884d108df6d502c72ba1c4a32a0e3993500fd9abfaa0a4de7dd89bff8896932f",
+    "v2/config/bodies/meta.self/body.yaml": "7f60d66b8d09e57546f562fea7fe2b30e6b35831c941131f922fdf82f725e6f0",
+    "v2/config/bodies/term.display/body.yaml": "9385aaffe4225282c6efbc4e6018df809e816887f0bad464dbc29b9a5f84ef03"
+  },
+  "change": "补齐其余统一体 state.fields 与运行期状态键不一致：tick_source 补 skipped；meta.self 补 快照/最近事件/异常/被拦配置；term.display 补 generated/problems。仅补声明，不改行为/参数/生成物字节（pipeline.generate 输出与 HEAD 完全一致，cli.py verify mismatches=[]）；扩展 test_constraint_static_r18.py::test_state_fields_declare_all_runtime_written_keys 断言，先失败后通过；相关 44 passed。",
+  "evidence": [
+    "v2/tests/test_constraint_static_r18.py"
+  ],
+  "document_basis": "架构审阅遗留 state 额外键：对全部生成物/常量体审计发现 tick_source/meta.self/term.display 仍有运行期写入未声明；配置低风险但历史审批单覆盖这些 YAML，lock verify 要求当前内容被 approved 单覆盖。",
+  "rollback": "恢复三份 body.yaml 至 sha256_before，还原测试新增断言，重跑 pytest/test_first_gate/cli verify/lock verify。",
+  "approval_note": "待两名 AI 内部审批代理复核（非人类签署）。",
+  "approvers": [
+    "mentor-agent:o_000bLRTX9Lw",
+    "independent-auditor:o_000bBfP5VeO"
+  ],
+  "approval_records": [
+    {
+      "approver": "mentor-agent:o_000bLRTX9Lw",
+      "decision": "approved",
+      "basis": "AI 内部审批代理 mentor-agent:o_000bLRTX9Lw（非人类，非作者 lead）复核修正后的 DECISION-T：草案 sha256 3e971bbd…25a7，status=pending；3 项 changed_files 均 HEAD==before、磁盘==after；git diff 每文件仅 1 行，仅 state.fields 追加运行期键（tick_source +skipped；meta.self +快照/最近事件/异常/被拦配置；term.display +generated/problems）；meta.self/term.display 原 CRLF 68/50 行保留无换行归一噪声。旧版 e86a15af 批准已作废。cli verify ok/mismatches=[]，test_constraint_static_r18 10 passed，test_first_gate ok。结论 approved（测试版冻结层配置，非稳定版放行）。"
+    },
+    {
+      "approver": "independent-auditor:o_000bBfP5VeO",
+      "decision": "approved",
+      "basis": "AI 独立审核代理 independent-auditor:o_000bBfP5VeO（非人类审批人）：approved。独立复核修正版 DECISION-T sha256 3e971bbd…25a7（pending）；before==HEAD 64cae94、after==磁盘（tick_source 884d108d、meta.self 7f60d66b、term.display 9385aaff）；git diff 每文件仅 1 行且仅补 state.fields（+skipped / +快照,最近事件,异常,被拦配置 / +generated,problems）；CRLF 保留 68/50 无全文归一；cli verify ok=true mismatches=[]，test_constraint_static_r18 10 passed。旧版 e86a15af 批准作废。无夹带。"
+    }
+  ]
+}

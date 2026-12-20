@@ -20,7 +20,7 @@ modules:
 state:
   schema: terminal.state
   version: 1.0.0
-  fields: [frames, last_digest, runtime]
+  fields: [frames, last_digest, runtime, generated, problems]
 
 subscribe:
   - stream: meta.render.frames

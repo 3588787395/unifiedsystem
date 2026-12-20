@@ -21,7 +21,7 @@ params: {}
 state:
   schema: meta.state
   version: 1.0.0
-  fields: [配置库, 索引, 变更历史, 渲染状态, 管线状态, 证据, 运行]
+  fields: [配置库, 索引, 变更历史, 渲染状态, 管线状态, 证据, 运行, 快照, 最近事件, 异常, 被拦配置]
 
 subscribe:
   - stream: meta.config.changes
