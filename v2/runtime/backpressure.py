@@ -253,10 +253,17 @@ class BackpressureEngine(Engine):
         return out
 
     def restore(self) -> dict[str, Any]:
-        restored = super().restore()
+        planned = self._decode_body_snapshots()
         if BUS_SNAPSHOT_ID in self.snapshots.ids():
-            self.bus.restore_state(json.loads(self.snapshots.get(BUS_SNAPSHOT_ID).decode("utf-8")))
-        return restored
+            raw = self.snapshots.get(BUS_SNAPSHOT_ID)
+            try:
+                bus_state = json.loads(raw.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                raise ValueError("总线快照解码失败") from exc
+            self.bus.restore_state(bus_state)
+        for body_id, body in self.bodies.items():
+            body.state = planned[body_id]
+        return planned
 
     def stats(self) -> dict[str, Any]:
         result = super().stats()

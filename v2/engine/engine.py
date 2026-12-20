@@ -97,13 +97,21 @@ class Engine:
             out.append(self.snapshots.put(body_id, payload.encode("utf-8"), str(body.version)))
         return out
 
-    def restore(self) -> dict[str, Any]:
-        restored: dict[str, Any] = {}
-        for body_id, body in self.bodies.items():
+    def _decode_body_snapshots(self) -> dict[str, Any]:
+        planned: dict[str, Any] = {}
+        for body_id in self.bodies:
             raw = self.snapshots.get(body_id)
-            body.state = json.loads(raw.decode("utf-8"))
-            restored[body_id] = body.state
-        return restored
+            try:
+                planned[body_id] = json.loads(raw.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                raise ValueError(f"快照解码失败: {body_id}") from exc
+        return planned
+
+    def restore(self) -> dict[str, Any]:
+        planned = self._decode_body_snapshots()
+        for body_id, body in self.bodies.items():
+            body.state = planned[body_id]
+        return planned
 
     # ================================================= 5. 图版本切换（唯一变更点）
     def switch_graph_version(self, reason: str) -> int:

@@ -1,0 +1,42 @@
+{
+  "id": "O-r36-atomic-restore",
+  "title": "R36 自硬化：引擎与背压引擎快照恢复原子化，损坏/缺失快照不得部分覆盖状态",
+  "author": "lead",
+  "status": "approved",
+  "created": "2026-12-20",
+  "changed_files": [
+    "v2/engine/engine.py",
+    "v2/runtime/backpressure.py"
+  ],
+  "sha256_before": {
+    "v2/engine/engine.py": "e003297a1a5d26e087e0d33ad5d1ed16d6d45429553901b21e48081f61e63f4c",
+    "v2/runtime/backpressure.py": "defa9c0d05c658c346830245604995b5d3ff134282959285931f6e4d30b4256e"
+  },
+  "sha256_after": {
+    "v2/engine/engine.py": "56eb46729d92f15a15bbee477fa8c5bf027f2374cf9061fb5e41e791987762ea",
+    "v2/runtime/backpressure.py": "2cf630b356b4333c13e6016a72277b017f27f9d4fbf5c72310824203bdc2bec3"
+  },
+  "change": "Engine 新增 `_decode_body_snapshots` 先一次性读取并解码全部 body 快照（非法 UTF-8/坏 JSON 统一抛 ValueError 并带 body_id），全部解码成功后才写入 body.state；Engine.restore 与 BackpressureEngine.restore 改为先解码全部 body 与总线快照、再调用 bus.restore_state（其本身在写入前完成全部校验），最后提交 body.state，任何损坏/缺快照/总线校验失败都不部分覆盖前序 body 或修改总线。保留合法恢复返回值与合法状态语义，不改变 13/13 行为/数值黄金/second-oracle。",
+  "evidence": [
+    "v2/tests/test_r34_self_hardening.py"
+  ],
+  "document_basis": "v2/specs/mentor-led-iteration.md §5 测试版冻结层由两名互异非作者代理代行审批；用户要求程序自身经得起非法输入/损坏快照考验、不依托外物。",
+  "rollback": "按 sha256_before 恢复 engine/engine.py 与 runtime/backpressure.py，重跑 pytest/unittest/layers/first gate/lock verify；不触碰既有候选证据。",
+  "approvers": [
+    "mentor-agent:o_000bLRTX9Lw",
+    "independent-auditor:o_000bBfP5VeO"
+  ],
+  "approval_note": "草案文件 sha256 372c0c2f9bb2dc7826e4b5b7b1dbc10939f6ffd2aec48a91360f12e80f5396cc 获两名互异非作者代理复核并 approved；填入 approvers/approval_records 后文件字节与 sha256 相应变化属签名回填，草案内容（changed_files/sha256_before/sha256_after/change）未改。",
+  "approval_records": [
+    {
+      "approver": "mentor-agent:o_000bLRTX9Lw",
+      "decision": "approved",
+      "basis": "§5 测试版冻结层双人互异非作者审批；核验 DECISION-O 草案 changed_files 仅 v2/engine/engine.py（HEAD == sha256_before e003297a…、磁盘 == sha256_after 56eb4672…）与 v2/runtime/backpressure.py（HEAD == sha256_before defa9c0d…、磁盘 == sha256_after 2cf630b3…），草案文件 sha256 372c0c2f…96cc。原子性核验：Engine._decode_body_snapshots 先遍历全部 body 做 get（缺快照抛 KeyError）与 UTF-8/JSON 解码（非法转带 body_id 的 ValueError），全部成功后才统一写入 body.state；BackpressureEngine.restore 先解码全部 body 快照，再解码总线快照并调用 bus.restore_state（其内部在任何流/订阅/账目写入前完成全量校验，DECISION-N 已加固），全部通过后才提交 body.state；任一失败路径均不部分覆盖前序 body、不修改总线。新增 2 用例覆盖非法 UTF-8、坏 JSON、缺快照、坏总线快照、合法 JSON 但未知 backpressure 键均失败后状态不变，以及合法恢复仍正确；test_r34_self_hardening.py 12 passed，相关子集 162 passed。未改 13/13 行为/数值黄金/second-oracle/稳定包。"
+    },
+    {
+      "approver": "independent-auditor:o_000bBfP5VeO",
+      "decision": "approved",
+      "basis": "独立复核 DECISION-O 草案 sha256 372c0c2f9bb2dc7826e4b5b7b1dbc10939f6ffd2aec48a91360f12e80f5396cc；engine.py before e003297a… 与 HEAD 一致、after 56eb4672… 与磁盘一致；backpressure.py before defa9c0d… 与 HEAD 一致、after 2cf630b3… 与磁盘一致。实读 diff：Engine 先全量解码全部 body 快照（非法 UTF-8/坏 JSON 转带 body_id 的 ValueError，缺快照 KeyError）后才统一提交 body.state；BackpressureEngine 先解码全部 body 与总线快照、经 restore_state 全量校验后再提交 body，任何损坏/未知背压键失败均不部分覆盖 body 或修改总线，合法恢复语义不变。新测 test_r34_self_hardening.py 12 passed；定向引擎/背压/stage2 回归 146 passed。仅两生产文件与测试改动，无夹带；不改变 second-oracle/数值黄金/外部包。"
+    }
+  ]
+}

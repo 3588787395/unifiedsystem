@@ -253,6 +253,87 @@ def test_backpressure_restore_rejects_unknown_backpressure_keys_without_mutating
     assert dst.snapshot_state() == state
 
 
+def test_engine_restore_is_atomic_on_corrupt_or_missing_snapshot():
+    class _B:
+        def __init__(self, bid, state):
+            self.id, self.version, self.state = bid, "1.0.0", state
+            self.fn = lambda *_: (self.state, [])
+
+    def make_engine(snaps):
+        eng = Engine(bus=Bus(), timer=ObservableTimerHeap(), snapshots=snaps, clock=lambda: 0.0)
+        a, b = _B("a", {"n": 1}), _B("b", {"n": 2})
+        eng.add_body(a); eng.add_body(b)
+        return eng, a, b
+
+    snaps = SnapshotStore()
+    src, a0, b0 = make_engine(snaps)
+    src.snapshot()
+    # 合法恢复
+    ok, a, b = make_engine(snaps)
+    assert ok.restore() == {"a": {"n": 1}, "b": {"n": 2}}
+    assert a.state == {"n": 1} and b.state == {"n": 2}
+
+    for bad in (b"\xff\xfe", b"{not-json"):
+        bad_snaps = SnapshotStore()
+        bad_snaps.put("a", b'{"n": 10}', "1.0.0")
+        bad_snaps.put("b", bad, "1.0.0")
+        eng, a, b = make_engine(bad_snaps)
+        with pytest.raises(ValueError):
+            eng.restore()
+        assert a.state == {"n": 1} and b.state == {"n": 2}, "后序损坏快照不得部分覆盖前序 body"
+
+    missing = SnapshotStore()
+    missing.put("a", b'{"n": 10}', "1.0.0")
+    eng, a, b = make_engine(missing)
+    with pytest.raises(KeyError):
+        eng.restore()
+    assert a.state == {"n": 1} and b.state == {"n": 2}, "缺快照也不得部分恢复"
+
+
+def test_backpressure_engine_restore_is_atomic_on_corrupt_bus_snapshot():
+    class _B:
+        def __init__(self, bid, state):
+            self.id, self.version, self.state = bid, "1.0.0", state
+            self.fn = lambda *_: (self.state, [])
+
+    from v2.runtime.backpressure import BUS_SNAPSHOT_ID
+
+    def make_engine(snaps=None):
+        bus = BackpressureBus()
+        bus.declare({"name": "s", "schema": "X", "payloadSemantics": "snapshot", "capacity": 2, "pendingCapacity": 1, "backpressure": "block"})
+        snaps = snaps if snaps is not None else SnapshotStore()
+        eng = BackpressureEngine(bus=bus, timer=ObservableTimerHeap(), snapshots=snaps, clock=lambda: 0.0)
+        body = _B("a", {"n": 1})
+        eng.add_body(body)
+        return eng, body, bus, snaps
+
+    # 合法恢复
+    shared = SnapshotStore()
+    src, _body, _bus, _snaps = make_engine(shared)
+    src.snapshot()
+    ok, body, bus, _ = make_engine(shared)
+    assert ok.restore() == {"a": {"n": 1}}
+    assert body.state == {"n": 1}
+
+    for bad_bus in (b"\xff\xfe", b"{not-json", json.dumps({"streams": {}}).encode()):
+        eng, body, bus, snaps = make_engine()
+        snaps.put("a", b'{"n": 99}', "1.0.0")
+        snaps.put(BUS_SNAPSHOT_ID, bad_bus, "1.0.0")
+        before_bus = bus.snapshot_state()
+        with pytest.raises((ValueError, KeyError)):
+            eng.restore()
+        assert body.state == {"n": 1} and bus.snapshot_state() == before_bus, "总线快照损坏不得部分恢复 body 或修改总线"
+
+    # 合法 JSON 但总线 restore_state 拒绝（未知 backpressure 键）也不得部分恢复 body
+    eng, body, bus, snaps = make_engine()
+    bad_state = bus.snapshot_state(); bad_state["backpressure"]["ghost"] = 1
+    snaps.put("a", b'{"n": 99}', "1.0.0")
+    snaps.put(BUS_SNAPSHOT_ID, json.dumps(bad_state).encode(), "1.0.0")
+    with pytest.raises(ValueError):
+        eng.restore()
+    assert body.state == {"n": 1}
+
+
 def test_backpressure_randomized_accounting_and_restore_roundtrip():
     for seed in range(10):
         rng = random.Random(seed)
