@@ -134,3 +134,14 @@ def test_r29_dashboard_zero_event_placeholder_sources_nonempty():
     assert "pad_sources" in art
     for producer in ("factor_calc", "signal_pool", "materializer", "src.signal", "factor.perf", "delay_feedback", "exec.order"):
         assert producer in art, producer
+
+
+def test_state_fields_declare_all_runtime_written_keys():
+    from v2.meta.config_loader import load_config
+    cfg = load_config(Path(__file__).resolve().parents[1] / "config")
+    by_id = {b["id"]: b for b in cfg["bodies"]}
+    signal_fields = set(by_id["src.signal"]["state"]["fields"])
+    assert {"tick", "emitted", "skipped", "closed", "last_signal", "pending_feedback", "last_base"} <= signal_fields
+    pool_fields = set(by_id["signal_pool"]["state"]["fields"])
+    assert {"tick", "items", "candidates", "pending", "raise_queue", "stage_ct", "commands", "events",
+            "settles", "skipped", "relayed", "children", "fresh_upto"} <= pool_fields

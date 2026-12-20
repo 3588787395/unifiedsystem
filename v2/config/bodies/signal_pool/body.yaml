@@ -30,7 +30,7 @@ state:
   schema: pool.signals
   version: 1.0.0
   # tick 为整数拍；items 在池条目；candidates 候选区；stage_ct 五阶段计数
-  fields: [tick, items, candidates, stage_ct]
+  fields: [tick, items, candidates, pending, raise_queue, stage_ct, commands, events, settles, skipped, relayed, children, fresh_upto]
 
 subscribe:
   # 候选来源：行情到达只登记候选，入池仍在时钟上（激活 ≠ 计算）

@@ -30,7 +30,7 @@ params:
 state:
   schema: source.signal
   version: 1.0.0
-  fields: [tick, emitted, skipped, closed, last_signal, pending_feedback]
+  fields: [tick, emitted, skipped, closed, last_signal, pending_feedback, last_base]
 
 subscribe:
   - stream: engine.to_bus

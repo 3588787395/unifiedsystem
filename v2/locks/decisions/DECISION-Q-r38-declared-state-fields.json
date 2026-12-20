@@ -1,0 +1,42 @@
+{
+  "id": "Q-r38-declared-state-fields",
+  "title": "R38 配置契约修复：src.signal/signal_pool 的 state.fields 声明全部运行期写入键",
+  "author": "lead",
+  "status": "approved",
+  "created": "2026-12-20",
+  "changed_files": [
+    "v2/config/bodies/src.signal/body.yaml",
+    "v2/config/bodies/signal_pool/body.yaml"
+  ],
+  "sha256_before": {
+    "v2/config/bodies/src.signal/body.yaml": "3ccd03dcc2c69fd9a67a049fdd59fec6c980c4b1f99b4ff48223e6e3748e015c",
+    "v2/config/bodies/signal_pool/body.yaml": "ed2e5c4eb70ba6c8cd4ae1603af620e9f804705a6269079e57b4db22e9b1af74"
+  },
+  "sha256_after": {
+    "v2/config/bodies/src.signal/body.yaml": "5a7a7dcbd10ad9dd93efaef3514a949299fe11fd147454dec6456fbfa68465f3",
+    "v2/config/bodies/signal_pool/body.yaml": "39743dceb031f545bf0373eab4805a83e2587a72d5cb7abd55b700c33983d787"
+  },
+  "change": "在 v2/config/bodies/src.signal/body.yaml 的 state.fields 补声明 last_base；在 v2/config/bodies/signal_pool/body.yaml 的 state.fields 补声明 pending、raise_queue、commands、events、settles、skipped、relayed、children、fresh_upto。仅补字段契约声明，不改变参数/行为/生成物字节（pipeline.generate 输出与 HEAD 完全一致，cli.py verify mismatches=[]）；新增回归测试 test_constraint_static_r18.py::test_state_fields_declare_all_runtime_written_keys 先失败后通过。",
+  "evidence": [
+    "v2/tests/test_constraint_static_r18.py"
+  ],
+  "document_basis": "架构审阅差异 state 未声明键：src.signal 写 state[last_base] 未在 state.fields；signal_pool 写 pending/raise_queue/events/commands/settles/skipped/relayed/children/fresh_upto 未声明。配置低风险但历史 DECISION-F/H/J 已覆盖这些文件，lock verify 要求当前内容有 approved 单覆盖。",
+  "rollback": "恢复两份 body.yaml 至 sha256_before，还原测试新增用例，重跑 pytest/test_first_gate/cli verify/lock verify。",
+  "approval_note": "草案 sha256 79188380c52f427e361e1fe13a0ff74e039563c9808b47ea62e1ff5ae97d6771（status=pending）获两名互异非作者 AI 代理复核并 approved；填入 approvers/approval_records 后哈希变化属签名回填，草案内容未改。AI 内部审批非人类签署。",
+  "approvers": [
+    "mentor-agent:o_000bLRTX9Lw",
+    "independent-auditor:o_000bBfP5VeO"
+  ],
+  "approval_records": [
+    {
+      "approver": "mentor-agent:o_000bLRTX9Lw",
+      "decision": "approved",
+      "basis": "mentor-agent:o_000bLRTX9Lw（AI 内部审批代理，非人类审批人）：approved。核验 DECISION-Q 草案 sha256 79188380c52f427e361e1fe13a0ff74e039563c9808b47ea62e1ff5ae97d6771（status=pending）：changed_files 仅 src.signal/body.yaml（HEAD==before 3ccd03dc…、磁盘==after 5a7a7dcb…）与 signal_pool/body.yaml（HEAD==before ed2e5c4e…、磁盘==after 39743dce…）。diff 仅补 state.fields 声明运行期实际写入键；生成物字节不变（cli.py verify mismatches=[]）；新增回归测试 test_constraint_static_r18.py 先失败后通过，相关 19 passed。无参数/行为/生成物夹带。"
+    },
+    {
+      "approver": "independent-auditor:o_000bBfP5VeO",
+      "decision": "approved",
+      "basis": "independent-auditor:o_000bBfP5VeO（AI 独立审核代理，非人类审批人）：approved。独立复核 DECISION-Q 草案 sha256 79188380…d6771（status=pending）；两文件 before 与 HEAD 4979b3d 一致、after 与当前磁盘一致；实读 diff 仅补 state.fields 键（src.signal +last_base；signal_pool +pending/raise_queue/commands/events/settles/skipped/relayed/children/fresh_upto），运行期写入键经生成物与测试证实；生成器输出字节不变、cli verify 0 mismatch；新增测试先失败后通过；相关定向 73 passed。"
+    }
+  ]
+}
