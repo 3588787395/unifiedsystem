@@ -1,8 +1,8 @@
 {
   "schema": "v2.stable-review.reproduce-expected.v1",
   "status": "captured",
-  "captured_from_commit": "53b3e571d8c8396f902dcbd903d6b858347d5086",
-  "command": "git clone <repo> /tmp/r35_clone && cd /tmp/r35_clone && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r35home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 python3 v2/hooks/install.py && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r35home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 bash v2/evidence/stable-review/reproduce.sh",
+  "captured_from_commit": "ab9971d",
+  "command": "git clone <repo> /tmp/r36_clone && cd /tmp/r36_clone && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r36home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 python3 v2/hooks/install.py && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r36home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 bash v2/evidence/stable-review/reproduce.sh",
   "prerequisites": [
     "clean clone with .git",
     "python3 v2/hooks/install.py (clone does not inherit .git/hooks)",
@@ -15,7 +15,7 @@
     "V10 median_ms/p95_ms/max_ms -> <measured>"
   ],
   "expected_normalized_file": "v2/evidence/stable-review/reproduce-baseline-normalized.txt",
-  "expected_normalized_sha256": "3d23513860ae1f28c03ce29b121546672e6b2cd3a3056c27a2a471a84b046b91",
+  "expected_normalized_sha256": "6b13753f121fdd33f5a8ca9e0405d279eb865f42a36f647200cc737b2b108800",
   "expected_normalized_bytes": 1645,
   "expected_invariants": {
     "lock_rc": 0,
@@ -38,10 +38,10 @@
     "v10_limit_ms": 25.0,
     "v10_all_under_limit": true,
     "pytest_rc": 0,
-    "pytest_passed": 618
+    "pytest_passed": 620
   },
   "notes": [
-    "clean clone of stable-candidate-r35 (53b3e57) with clean env reproduce.sh passed 618; independence decisions_checked=14; V10 all under limit (attempt 1); timing values intentionally normalized, 25ms threshold not relaxed",
+    "clean clone of R36 candidate synced commit with clean env reproduce.sh passed 620; independence decisions_checked=15; V10 all under limit (attempt 1); timing values intentionally normalized, 25ms threshold not relaxed",
     "reproduce.sh does not mutate tracked files except tests may refresh runtime evidence; run in clone/clean tree"
   ]
 }

@@ -2,18 +2,18 @@
   "schema": "v2.stable-review.manifest.v1",
   "status": "DRAFT",
   "prepared_at": "2026-12-20",
-  "base_review_head": "53b3e57",
+  "base_review_head": "ab9971d",
   "signed": false,
   "files": [
     {
       "file": "v2/evidence/stable-review/ENVIRONMENT.md",
       "bytes": 1179,
-      "sha256": "b94737217a03e6b763273b327c5acea44f4c4a42cf091b9952c6619411aa95b3"
+      "sha256": "0251456b5bcd3172419a1d7cdc6faa06f3f3766a3e7d156a0592b6b44ea491bb"
     },
     {
       "file": "v2/evidence/stable-review/EVIDENCE-ARCHIVE.md",
-      "bytes": 2032,
-      "sha256": "798cb0d82af6e1f52bee86d6bc7bfdb49ca2652e3e56b974f9a78b153a224028"
+      "bytes": 2111,
+      "sha256": "15aae822afd4371aad79f9ec82e9373f6a21604ec457a0938345c25a87873776"
     },
     {
       "file": "v2/evidence/stable-review/EXTERNAL-INPUT-SOP.md",
@@ -23,12 +23,12 @@
     {
       "file": "v2/evidence/stable-review/HUMAN-SIGN-OFF-TEMPLATE.md",
       "bytes": 2149,
-      "sha256": "51a9ad9fd3bc750a60289bf92f31d7b5ca4f12c25624960640922c9f48fcf503"
+      "sha256": "c90f9afab6713a82e0f760515a888a636002534634bc268941eaea302079814c"
     },
     {
       "file": "v2/evidence/stable-review/KNOWN-RESIDUALS.md",
-      "bytes": 2288,
-      "sha256": "185d1bca740c1165277182727ca90d8f083c8b7cd813d3891904cf81bb8e391a"
+      "bytes": 2754,
+      "sha256": "b1fbfa594c1246f837ed7a85407a4a0517b0dc63b69db79ae9bc2ec84032beff"
     },
     {
       "file": "v2/evidence/stable-review/RECEIPT-TEMPLATE.md",
@@ -37,33 +37,33 @@
     },
     {
       "file": "v2/evidence/stable-review/RELEASE-AND-ROLLBACK.md",
-      "bytes": 2784,
-      "sha256": "82fa05924f1b352d0943d8bf7e821c4016b74ea067a796f56ece3001527d568d"
+      "bytes": 3136,
+      "sha256": "c8255666eb618c41a069cff80af26ba44645dcc3f4a8041a36669cbd40bb3f87"
     },
     {
       "file": "v2/evidence/stable-review/REPRODUCE.md",
       "bytes": 789,
-      "sha256": "3b9150ab1b43ceeaf6bab3bb1edf786f4c808495793697b96a086beddaf2c9d2"
+      "sha256": "2ab0231be1386c7eeb6b2d4c22b4ecc85acd4574f517d69cc63d6376896f80d5"
     },
     {
       "file": "v2/evidence/stable-review/RISK-REGISTER.md",
-      "bytes": 4942,
-      "sha256": "11c375f8288f52ded7984f7734917728feb70c129b90f5e41ec3569d7cd969cf"
+      "bytes": 5450,
+      "sha256": "1bf3ff16aedc58ddacc11ef7783772110c7ced68add895b04128ddb6b5bf0e7a"
     },
     {
       "file": "v2/evidence/stable-review/STABLE-HUMAN-REVIEW-PACKET.md",
-      "bytes": 12552,
-      "sha256": "55c89f6df803bf1387408a3eaeff95dd4879de6f8d8804313b9bec9bd9baa0a1"
+      "bytes": 12141,
+      "sha256": "3f4b0605c7415c07b86f25b71486096915957f328d534f1b84544704de275164"
     },
     {
       "file": "v2/evidence/stable-review/reproduce-baseline-normalized.txt",
       "bytes": 1645,
-      "sha256": "3d23513860ae1f28c03ce29b121546672e6b2cd3a3056c27a2a471a84b046b91"
+      "sha256": "6b13753f121fdd33f5a8ca9e0405d279eb865f42a36f647200cc737b2b108800"
     },
     {
       "file": "v2/evidence/stable-review/reproduce-expected.json",
-      "bytes": 2019,
-      "sha256": "5bbba82aa2d7438f7e0504244567f1016bf40f6123384c4576f2bf719b69eba4"
+      "bytes": 1983,
+      "sha256": "b628b741cc150ebcb6079245cf01c14b6f0d03eca1c69ab8c92714a1f8ed0001"
     },
     {
       "file": "v2/evidence/stable-review/reproduce.sh",
@@ -133,9 +133,9 @@
       "sha256": "e331baec726d66d628b86d633f5ac7ee7dc8440e0c9b89b2ab45e547c7714068"
     },
     {
-      "file": "v2/evidence/r35/hosted/hosted-evidence-meta.json",
-      "bytes": 5534,
-      "sha256": "c30b609be0ed9dc54b51a8c496766d71a3bb4facbc28255a894d536f3ba12485"
+      "file": "v2/evidence/r36/MANIFEST.json",
+      "bytes": 480,
+      "sha256": "24476577986d5196fd3c46de000a2612354fca545d90fd2b0d94655e9c36145f"
     },
     {
       "file": "v2/locks/decisions/DECISION-M-r34-self-hardening.json",
@@ -148,9 +148,14 @@
       "sha256": "4f88b9badb62808b3a046dd734b352e40dc7cf4d9abad2b8cbdf3cdcddf9a6c7"
     },
     {
+      "file": "v2/locks/decisions/DECISION-O-r36-atomic-restore.json",
+      "bytes": 4459,
+      "sha256": "5e83df93b48aecfb9c4116b27b59bf2825e4bbb6848e16ac7bf452ff44fea341"
+    },
+    {
       "file": "v2/locks/seal.lock.json",
       "bytes": 2793,
-      "sha256": "c79c4b71bc909b554933667d7f7f6c3d8752f56c6a0a32c8c9c74a12db2958d5"
+      "sha256": "2196be879e700fa48fd0e78e4ee0fc7f30e7758112a726483fa45a44b1eef903"
     },
     {
       "file": "v2/specs/numeric-behavior-spec.md",
