@@ -1,0 +1,48 @@
+{
+  "id": "P-r37-observability-meta-problem",
+  "title": "R37 自硬化：引擎观测账本有界化，MetaBody 真发布 ProblemEvent 并由 term.display 消费",
+  "author": "lead",
+  "status": "approved",
+  "created": "2026-12-20",
+  "changed_files": [
+    "v2/engine/engine.py",
+    "v2/runtime/backpressure.py",
+    "v2/meta/meta_body.py",
+    "v2/terminal/server.py"
+  ],
+  "sha256_before": {
+    "v2/engine/engine.py": "56eb46729d92f15a15bbee477fa8c5bf027f2374cf9061fb5e41e791987762ea",
+    "v2/runtime/backpressure.py": "2cf630b356b4333c13e6016a72277b017f27f9d4fbf5c72310824203bdc2bec3",
+    "v2/meta/meta_body.py": "c3affc9dc7133d44b3cb09730284917f485ff4f056da786c45f7de18c1aeb79c",
+    "v2/terminal/server.py": "5f625a056d6ed269eaa68e06dae8e797ade62882aff7a8e51e5c051b140bf4a4"
+  },
+  "sha256_after": {
+    "v2/engine/engine.py": "492cc32b369c3dc4a7c46c3a9b16457ee81cab1cf140606d0eaa2b2e6b0820bd",
+    "v2/runtime/backpressure.py": "904ae5169aacfe618fdcdfce1f1332eb00f3e8922e5e407806999eff58bcb052",
+    "v2/meta/meta_body.py": "900a9ee0a6fab8fe411e7f1a1ecf55e8cf7559ac21a376759b90dc3a0cde5324",
+    "v2/terminal/server.py": "99604a9dbd3f36d2296d1dfb6b116519d5bd4aca5c0c595234ce1b0592853535"
+  },
+  "change": "1) Engine 新增 OBSERVATION_LIMIT=4096 与 `_remember` 有界滑动窗口，`deliveries`（含 BackpressureEngine.deliver 覆写路径）与 `trace` 仅保留最近 4096 条，移除未使用的 `_pending`；业务流/投递/状态/快照语义不变。2) MetaBody 处理 ConfigChange 时真实执行 formation.validate，写入 `管线状态.formation/valid`；发现校验问题或装配问题时向 `meta.problems` 发布 `ProblemEvent`（ok/rules/problems/config_digest），合法配置不产生该事件；`_primitives` 复用已存 report。3) TerminalBody 在 `meta.problems` 订阅上消费 `ProblemEvent` 更新 `state.problems`（不计算、不判断），且空的装配问题不再覆盖既有校验问题。4) 测试 `test_r34_self_hardening.py` 增补 2 项：观测窗口有界且保留最新项；完整引擎链路 meta.self→meta.problems→term.display 契约验证。不改 13/13 行为/数值黄金/second-oracle。",
+  "evidence": [
+    "v2/tests/test_r34_self_hardening.py"
+  ],
+  "document_basis": "架构审阅差异 E4（引擎不缓存事件历史但实际 deliveries/trace 无界增长）与 meta 产出契约（spec §4 要求 ProblemEvent，原实现无发布路径、term.display 订阅悬空）；用户要求持续自硬化、把已暴露问题真正修掉。",
+  "rollback": "按 sha256_before 恢复 4 个实现文件并还原 test_r34_self_hardening.py 增补用例，重跑 pytest/test_first_gate/lock verify；不触碰既有候选证据。",
+  "approval_note": "草案 sha256 9059d1ca6c97df968b053cd07ff806ddc5ad7a66dc975c2fe279b37f61f59938（status=pending）获两名互异非作者 AI 代理复核并 approved；填入 approvers/approval_records 后文件字节与 sha256 相应变化属签名回填，草案内容（changed_files/sha256_before/sha256_after/change）未改。AI 内部代理审批仅限测试版冻结层，不是人类签署。",
+  "approvers": [
+    "mentor-agent:o_000bLRTX9Lw",
+    "independent-auditor:o_000bBfP5VeO"
+  ],
+  "approval_records": [
+    {
+      "approver": "mentor-agent:o_000bLRTX9Lw",
+      "decision": "approved",
+      "basis": "mentor-agent:o_000bLRTX9Lw（AI 内部审批代理，非人类审批人）：approved。§5 测试版冻结层双人互异非作者审批；核验 DECISION-P 草案 sha256 9059d1ca…f59938（status=pending）：changed_files 为 v2/engine/engine.py、v2/runtime/backpressure.py、v2/meta/meta_body.py、v2/terminal/server.py，4/4 HEAD == sha256_before、磁盘 == sha256_after。代码复核：①Engine.OBSERVATION_LIMIT=4096 与 _remember 有界滑动窗口应用于 deliveries（含 BackpressureEngine.deliver 覆写路径）与 trace，仅保留最近 4096 条；删除的 _pending 经全仓 grep 无残留引用；不改业务流/投递/状态/快照语义。②MetaBody._apply_config 在 ConfigChange 上真实调用 formation.validate 并写 管线状态.formation/valid，校验问题或 _generated() 装配问题非空时向 meta.problems 产出 ProblemEvent（ok/rules/problems/config_digest，装配问题归 ASSEMBLE），合法配置不产出该事件；_frame/_primitives 复用已存 report。meta.problems 已在 meta.self produce 与 term.display subscribe 配置中声明。③TerminalBody 新增 ProblemEvent 分支仅登记 state.problems（不计算不判断），且 BodiesGenerated 的空装配问题不再覆盖既有校验问题。④test_r34_self_hardening.py 14 passed；相关子集（meta_generation/t28_bytes/stage1_vertical/terminal_contract/engine）43 passed。未改 13/13 行为/数值黄金/second-oracle/既有候选证据。"
+    },
+    {
+      "approver": "independent-auditor:o_000bBfP5VeO",
+      "decision": "approved",
+      "basis": "independent-auditor:o_000bBfP5VeO（AI 独立审核代理，非人类审批人；仅限 §5 测试版冻结层审批）：approved。独立复核更新后草案 sha256 9059d1ca6c97df968b053cd07ff806ddc5ad7a66dc975c2fe279b37f61f59938（status=pending）；4 文件 before 与 HEAD 767ad53 一致、after 与当前磁盘一致（engine.py 492cc32b…、backpressure.py 904ae516…、meta_body.py 900a9ee0…、terminal/server.py 99604a9d…）。实读 diff：Engine 观测账本 deliveries/trace 经 _remember 限定 4096 滑动窗口且含 BackpressureEngine 覆写路径，业务语义不变；MetaBody ConfigChange 真实执行 formation.validate、写 管线状态 并向 meta.problems 发布 ProblemEvent（含校验/装配问题与 config_digest，合法配置不发布）；TerminalBody 消费 ProblemEvent 仅登记不计算，空装配问题不覆盖既有校验问题。新测 test_r34_self_hardening.py 14 passed，定向 meta/engine/terminal 回归 19 passed。R6 engine diff 门禁提交前为 false 属已知流程，提交后由 lead 复跑全量/门禁。仅决策单覆盖范围 4 文件与测试/证据同步改动，无夹带。"
+    }
+  ]
+}

@@ -24,6 +24,8 @@ TO_BUS_STREAM = "engine.to_bus"
 
 
 class Engine:
+    OBSERVATION_LIMIT = 4096
+
     def __init__(
         self,
         bus: Bus,
@@ -42,7 +44,6 @@ class Engine:
         self.counters: dict[str, dict[str, int]] = {}
         self.trace: list[dict[str, Any]] = []
         self.deliveries: list[dict[str, Any]] = []
-        self._pending: list[tuple[str, dict[str, Any]]] = []
 
     # ================================================= 1. 唯一定时器
     def tick(self) -> int:
@@ -78,7 +79,7 @@ class Engine:
                         self._envelope(out_item.get("category", "Event"), out_item.get("kind", "Event"), body_id, out_item.get("payload", {}), self.clock(), out_item.get("meta", {})),
                     )
                     count["out"] += 1
-                    self.deliveries.append({"from": body_id, "stream": out_stream, "kind": out_item.get("kind", "Event")})
+                    self._remember(self.deliveries, {"from": body_id, "stream": out_stream, "kind": out_item.get("kind", "Event")})
                 routed += 1
         return routed
 
@@ -86,7 +87,7 @@ class Engine:
     def publish(self, stream_name: str, envelope: dict[str, Any]) -> str:
         signal = self.bus.publish(stream_name, envelope)
         if signal != "ok":
-            self.trace.append({"seq": envelope["seq"], "kind": "backpressure", "stream": stream_name, "signal": signal})
+            self._remember(self.trace, {"seq": envelope["seq"], "kind": "backpressure", "stream": stream_name, "signal": signal})
         return signal
 
     # ================================================= 4. 字节级树形快照
@@ -116,7 +117,7 @@ class Engine:
     # ================================================= 5. 图版本切换（唯一变更点）
     def switch_graph_version(self, reason: str) -> int:
         self.graph_version += 1
-        self.trace.append({"seq": 0, "kind": "graph_version", "version": self.graph_version, "reason": reason})
+        self._remember(self.trace, {"seq": 0, "kind": "graph_version", "version": self.graph_version, "reason": reason})
         return self.graph_version
 
     # ================================================= 循环
@@ -132,6 +133,14 @@ class Engine:
     # ================================================= 登记（扩展点一）
     def add_body(self, body: Any) -> None:
         self.bodies[body.id] = body
+
+    # ================================================= 观测窗口
+    def _remember(self, bucket: list[dict[str, Any]], item: dict[str, Any]) -> None:
+        """观测账本使用有界滑动窗口，不改变业务状态/投递语义（E4 观测边界）。"""
+        bucket.append(item)
+        overflow = len(bucket) - self.OBSERVATION_LIMIT
+        if overflow > 0:
+            del bucket[:overflow]
 
     # ================================================= 信封
     def _envelope(self, category: str, kind: str, subject: str, payload: dict[str, Any], ts: float, meta: dict[str, Any] | None = None) -> dict[str, Any]:

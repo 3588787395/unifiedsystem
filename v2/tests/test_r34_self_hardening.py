@@ -400,3 +400,76 @@ def test_audit_chain_verify_reports_corrupt_lines_instead_of_crashing(tmp_path):
     # 4) 恢复原样后可重新通过
     log.write_text(original, encoding="utf-8")
     assert chain.verify()["ok"] is True
+
+
+# ---------------------------------------------------------------- R37 observability / meta problem contract
+def test_engine_observation_windows_are_bounded_and_keep_newest():
+    limit = Engine.OBSERVATION_LIMIT
+    assert isinstance(limit, int) and 0 < limit <= 10000
+    bus = Bus()
+    bus.declare({"name": "in", "schema": "X", "payloadSemantics": "snapshot", "capacity": limit + 10})
+    bus.declare({"name": "out", "schema": "X", "payloadSemantics": "snapshot", "capacity": limit + 10})
+
+    class Emitter:
+        id, version, state = "emitter", "1.0.0", {}
+
+        @staticmethod
+        def fn(_body, event, _engine):
+            i = event["i"]
+            return {}, [{"stream": "out", "kind": f"E{i}", "payload": {"i": i}}]
+
+    eng = Engine(bus=bus, timer=TimerHeap(), snapshots=SnapshotStore(), clock=lambda: 0.0)
+    eng.add_body(Emitter())
+    bus.subscribe("emitter", "in")
+    for i in range(limit + 5):
+        bus.publish("in", {"i": i})
+    eng.deliver()
+    assert len(eng.deliveries) == limit
+    assert eng.deliveries[0]["kind"] == "E5" and eng.deliveries[-1]["kind"] == f"E{limit + 4}"
+    for i in range(limit + 5):
+        eng.switch_graph_version(f"r{i}")
+    assert len(eng.trace) == limit
+    assert eng.trace[0]["reason"] == "r5" and eng.trace[-1]["reason"] == f"r{limit + 4}"
+
+
+def test_meta_self_publishes_problem_event_contract_and_terminal_consumes():
+    from v2.meta.config_loader import declared_streams, load_config
+    from v2.meta.meta_body import MetaBody
+    from v2.terminal.server import ExportSink, TerminalBody
+
+    cfg = load_config(Path(__file__).resolve().parents[2] / "v2/config")
+    declared = declared_streams(cfg)
+    bus = Bus()
+    for name in sorted(declared | {"meta.config.changes"}):
+        bus.declare({"name": name, "schema": "X", "payloadSemantics": "snapshot", "capacity": 100000})
+    eng = Engine(bus=bus, timer=TimerHeap(), snapshots=SnapshotStore(), clock=lambda: 0.0)
+    meta = MetaBody(resolver=None, declared_streams=declared)
+    sink = ExportSink()
+    terminal = TerminalBody(sink)
+
+    class Holder:
+        def __init__(self, bid, version, state, fn):
+            self.id, self.version, self.state, self.fn = bid, version, state, fn
+
+    eng.add_body(Holder("meta.self", "1.0.0", meta.state, meta.fn))
+    eng.add_body(Holder("term.display", "1.0.0", terminal.state, terminal.fn))
+    bus.subscribe("meta.self", "meta.config.changes")
+    bus.subscribe("term.display", "meta.problems")
+
+    # 合法配置：不产生 ProblemEvent
+    eng.publish("meta.config.changes", eng._envelope("Command", "ConfigChange", "meta.self", cfg, 0.0))
+    eng.deliver()
+    assert not any(d["stream"] == "meta.problems" for d in eng.deliveries)
+    assert meta.state["管线状态"]["valid"] is True
+
+    # 非法配置（空 ui 触发 R7）：meta.self 必须真实产出 ProblemEvent，经总线投递给 term.display
+    bad = copy.deepcopy(cfg)
+    bad["bodies"][0]["ui"] = {}
+    eng.publish("meta.config.changes", eng._envelope("Command", "ConfigChange", "meta.self", bad, 1.0))
+    eng.deliver()
+    rows = [d for d in eng.deliveries if d["from"] == "meta.self" and d["stream"] == "meta.problems"]
+    assert len(rows) == 1 and rows[0]["kind"] == "ProblemEvent"
+    assert meta.state["管线状态"]["valid"] is False
+    eng.deliver()  # 下一轮投递：ProblemEvent 经 meta.problems 被 term.display 消费
+    assert len(terminal.state["problems"]) >= 1
+    assert any(p.get("rule") in ("R6", "R7", "R8") for p in terminal.state["problems"])

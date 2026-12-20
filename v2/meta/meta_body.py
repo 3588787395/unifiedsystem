@@ -60,9 +60,19 @@ class MetaBody:
         out: list[dict[str, Any]] = []
         kind = event.get("kind")
         if kind == CONFIG_EVENT:
-            self._apply_config(event.get("payload", {}), event)
+            config = event.get("payload", {})
+            report = self._apply_config(config, event)
+            generated = self._generated()
             out.append({"stream": FRAME_STREAM, "kind": "RenderFrame", "payload": self._frame()})
-            out.append({"stream": GENERATED_STREAM, "kind": "BodiesGenerated", "payload": self._generated()})
+            out.append({"stream": GENERATED_STREAM, "kind": "BodiesGenerated", "payload": generated})
+            problems = list(report.get("problems") or [])
+            for item in generated.get("problems") or []:
+                problems.append({"rule": "ASSEMBLE", "where": str(item.get("id") or ""), "detail": str(item.get("detail") or "")})
+            if problems:
+                rules = list(report.get("rules") or [])
+                if any(p.get("rule") == "ASSEMBLE" for p in problems) and "ASSEMBLE" not in rules:
+                    rules.append("ASSEMBLE")
+                out.append({"stream": PROBLEM_STREAM, "kind": "ProblemEvent", "payload": {"ok": False, "rules": rules, "problems": problems, "config_digest": digest(config)}})
         elif kind == "RuntimeSample":
             self.state["运行"] = event.get("payload", {})
             out.append({"stream": FRAME_STREAM, "kind": "RenderFrame", "payload": self._frame()})
@@ -89,12 +99,14 @@ class MetaBody:
         return self.state, out
 
     # ---------------------------------------------- 1. 处理配置变更
-    def _apply_config(self, config: dict[str, Any], event: dict[str, Any]) -> None:
+    def _apply_config(self, config: dict[str, Any], event: dict[str, Any]) -> dict[str, Any]:
         self.state["配置库"] = config
         self.state["变更历史"].append({"seq": event.get("seq"), "ts": event.get("ts"), "digest": digest(config)})
-        report = self.state["管线状态"].get("formation") or {}
+        report = validate(config, self.declared_streams, None, 0.0)
+        self.state["管线状态"]["formation"] = report
         self.state["索引"] = {u.get("id"): {"form": f"F{form_number(u):02d}", "category": u.get("category")} for u in config.get("bodies", [])}
         self.state["管线状态"]["valid"] = bool(report.get("ok"))
+        return report
 
     # ---------------------------------------------- 2. 解释配置 → 渲染帧
     def _frame(self) -> dict[str, Any]:
@@ -108,7 +120,7 @@ class MetaBody:
         tests = self.state.get("证据", {})
         runtime = self.state.get("运行", {}).get("counters", {})
         positions: dict[str, tuple[float, float]] = design.layout_positions(bodies)
-        report = validate(config, self.declared_streams, None, 0.0)
+        report = self.state.get("管线状态", {}).get("formation") or validate(config, self.declared_streams, None, 0.0)
         cycle_nodes, _back = design.graph_cycles(bodies)
         break_nodes = design.breakpoint_nodes(bodies, cycle_nodes)
         prims: list[dict[str, Any]] = []

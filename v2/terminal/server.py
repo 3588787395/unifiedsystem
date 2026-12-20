@@ -99,7 +99,11 @@ class TerminalBody:
             # U11：元统一体发布的装配结果在这里被真实消费（只登记，不判断）
             payload = event.get("payload", {})
             self.state["generated"] = payload.get("generated", [])
-            self.state["problems"] = payload.get("problems", [])
+            if payload.get("problems"):
+                self.state["problems"] = payload.get("problems", [])
+        elif kind == "ProblemEvent":
+            # 元统一体校验失败时发布的 ProblemEvent：终端只登记，不计算
+            self.state["problems"] = list(event.get("payload", {}).get("problems") or [])
         return self.state, []
 
 

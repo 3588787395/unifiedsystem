@@ -242,7 +242,7 @@ class BackpressureEngine(Engine):
                         count[signal] = count.get(signal, 0) + 1
                         continue
                     count["out"] += 1
-                    self.deliveries.append({"from": body_id, "stream": out_stream, "kind": out_item.get("kind", "Event")})
+                    self._remember(self.deliveries, {"from": body_id, "stream": out_stream, "kind": out_item.get("kind", "Event")})
                 routed += 1
         return routed
 
