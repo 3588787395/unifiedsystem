@@ -1,0 +1,161 @@
+{
+  "total": 13,
+  "ncs": [
+    {
+      "id": "NC-12",
+      "title": "纯配置可延伸链完全断裂：界面只读、meta 只生成描述符、运行期只认手写代码",
+      "severity": "P0 阻断（阶段3禁止启动）",
+      "r6_status": "待固定 reviewer 复核（VERDICT-50）",
+      "verdict": "pass",
+      "state": "closed",
+      "closed": true,
+      "note": "R22 闭环：14 生成产物可执行并被加载、loader 偏好生成、codegen 不回落手写注册表、浏览器 E2E 生成应用新体、stage3 legacy_factory_calls=0；残差——signal_pool 子体 timed_delay/drain 在父体生成代码内联未单独注册进引擎；无外部第三方独立参照/黄金向量（记 P2-e/REQ-11）。",
+      "r34_review": "R34 增量复核（2026-12-20，独立审核）：R34 自硬化 7 文件边界 fail-closed、快照/背压账目/审计链损坏校验经实读 diff+代码与新测 9 passed、全量 617 passed 0 failed 复跑；本轮未发现新的需求级/约束级违反；下表 verdict 沿用 R32/R33 逐条台账，open/fail 项未软化。",
+      "r35_review": "R35 增量复核（2026-12-20，独立审核）：DECISION-N 双签 approved，backpressure restore_state 校验 backpressure 键必须为非空已声明流名；自建探针确认未知/非字符串/空键拒绝且目标 snapshot_state 不变，省略键旧快照兼容；全量 618 passed 0 failed、定向 test_r34 10 passed、independence 14/6/0。D1/D2 已按勘误/补正关闭；外部/人类开放项维持原口径，未软化。"
+    },
+    {
+      "id": "NC-13",
+      "title": "R5 复核未验证“纯配置可延伸/界面可配置”，错误给出阶段2通过结论",
+      "severity": "P0 审核流程",
+      "r6_status": "待固定 reviewer 复核（VERDICT-50）",
+      "verdict": "pass",
+      "state": "closed",
+      "closed": true,
+      "note": "固定 reviewer 独立复核流程维持，不沿用 lead 自述；本轮独立复跑取证。",
+      "r34_review": "R34 增量复核（2026-12-20，独立审核）：R34 自硬化 7 文件边界 fail-closed、快照/背压账目/审计链损坏校验经实读 diff+代码与新测 9 passed、全量 617 passed 0 failed 复跑；本轮未发现新的需求级/约束级违反；下表 verdict 沿用 R32/R33 逐条台账，open/fail 项未软化。",
+      "r35_review": "R35 增量复核（2026-12-20，独立审核）：DECISION-N 双签 approved，backpressure restore_state 校验 backpressure 键必须为非空已声明流名；自建探针确认未知/非字符串/空键拒绝且目标 snapshot_state 不变，省略键旧快照兼容；全量 618 passed 0 failed、定向 test_r34 10 passed、independence 14/6/0。D1/D2 已按勘误/补正关闭；外部/人类开放项维持原口径，未软化。"
+    },
+    {
+      "id": "NC-01",
+      "title": "人工界面完整度 H1–H25 未实现（后续设计规格 ST5，非阶段2门禁）",
+      "severity": "后续设计（P2）",
+      "r6_status": "R6 重定位：完整 H1–H25 仍可分批，但配置编辑/校验/测试/生成/应用最小闭环界面已上调为阶段3前置（NC-12）",
+      "verdict": "fail",
+      "state": "open",
+      "closed": false,
+      "note": "R31 H2 CLI-only 逐项穷举已由 tools/h2_cli_exhaustive.py 关闭（10 命令全映射、Definition API 命令 covered_by_ui=true）；45 步真实浏览器 E2E + 后端深度测试覆盖 H1–H25（H 台账 25/25）。NC-01 仍开放：完整度收口须经稳定版人类终审与设计规格残余 facet 复核，本轮不代为关闭。",
+      "r34_review": "R34 增量复核（2026-12-20，独立审核）：R34 自硬化 7 文件边界 fail-closed、快照/背压账目/审计链损坏校验经实读 diff+代码与新测 9 passed、全量 617 passed 0 failed 复跑；本轮未发现新的需求级/约束级违反；下表 verdict 沿用 R32/R33 逐条台账，open/fail 项未软化。 维持 open：NC-01 完整度/自由工作台 v2.0 收口须稳定版人类终审，R34 不代为关闭。",
+      "r35_review": "R35 增量复核（2026-12-20，独立审核）：DECISION-N 双签 approved，backpressure restore_state 校验 backpressure 键必须为非空已声明流名；自建探针确认未知/非字符串/空键拒绝且目标 snapshot_state 不变，省略键旧快照兼容；全量 618 passed 0 failed、定向 test_r34 10 passed、independence 14/6/0。D1/D2 已按勘误/补正关闭；外部/人类开放项维持原口径，未软化。 维持 open：NC-01/02 收口须稳定版人类终审，R35 不代为关闭。"
+    },
+    {
+      "id": "NC-02",
+      "title": "自由设计工作台 v2.0 验收 1–14 未实现（后续设计规格，非阶段2门禁）",
+      "severity": "后续设计（P2）",
+      "r6_status": "R6 重定位：自由工作台完整验收可分批，但纯配置可用的工作台能力已上调为阶段3前置（NC-12）",
+      "verdict": "fail",
+      "state": "open",
+      "closed": false,
+      "note": "R31 45 步 E2E 已覆盖 WB1–14（WB 台账 14/14）；自由表达式/拖拽重构等残余 facet 已闭环；NC-02 仍开放：自由设计工作台 v2.0 完整验收须经稳定版人类终审，本轮不代为关闭。",
+      "r34_review": "R34 增量复核（2026-12-20，独立审核）：R34 自硬化 7 文件边界 fail-closed、快照/背压账目/审计链损坏校验经实读 diff+代码与新测 9 passed、全量 617 passed 0 failed 复跑；本轮未发现新的需求级/约束级违反；下表 verdict 沿用 R32/R33 逐条台账，open/fail 项未软化。 维持 open：NC-02 完整度/自由工作台 v2.0 收口须稳定版人类终审，R34 不代为关闭。",
+      "r35_review": "R35 增量复核（2026-12-20，独立审核）：DECISION-N 双签 approved，backpressure restore_state 校验 backpressure 键必须为非空已声明流名；自建探针确认未知/非字符串/空键拒绝且目标 snapshot_state 不变，省略键旧快照兼容；全量 618 passed 0 failed、定向 test_r34 10 passed、independence 14/6/0。D1/D2 已按勘误/补正关闭；外部/人类开放项维持原口径，未软化。 维持 open：NC-01/02 收口须稳定版人类终审，R35 不代为关闭。"
+    },
+    {
+      "id": "NC-03",
+      "title": "派生约束 L9 最小自锁基线 ≤200 行信任根缺失（约束总表派生条目）",
+      "severity": "P1",
+      "r6_status": "PLAN-L9（NC-03，最小自锁基线 ≤200 行）:通过",
+      "verdict": "pass",
+      "state": "closed",
+      "closed": true,
+      "note": "test_lock_trust_root.test_trust_root_line_budget：信任根 ≤200 行；篡改/缺失/审批复合度/自批/缺字段用例通过。",
+      "r34_review": "R34 增量复核（2026-12-20，独立审核）：R34 自硬化 7 文件边界 fail-closed、快照/背压账目/审计链损坏校验经实读 diff+代码与新测 9 passed、全量 617 passed 0 failed 复跑；本轮未发现新的需求级/约束级违反；下表 verdict 沿用 R32/R33 逐条台账，open/fail 项未软化。",
+      "r35_review": "R35 增量复核（2026-12-20，独立审核）：DECISION-N 双签 approved，backpressure restore_state 校验 backpressure 键必须为非空已声明流名；自建探针确认未知/非字符串/空键拒绝且目标 snapshot_state 不变，省略键旧快照兼容；全量 618 passed 0 failed、定向 test_r34 10 passed、independence 14/6/0。D1/D2 已按勘误/补正关闭；外部/人类开放项维持原口径，未软化。"
+    },
+    {
+      "id": "NC-04",
+      "title": "派生约束 K5 软约束、M8 ResourceProtocol 未完整验证",
+      "severity": "P1",
+      "r6_status": "PLAN-K5 / PLAN-M8（NC-04，K5 软约束告警、M8 ResourceProtocol）:通过 | PLAN-K5 / PLAN-M8（NC-04，K5 软约束告警、M8 ResourceProtocol）:通过",
+      "verdict": "pass",
+      "state": "closed",
+      "closed": true,
+      "note": "K5 软告警 test_k5_soft_warning 3 项；M8 ResourceProtocol test_resource_protocol 3 项在 574 全绿。",
+      "r34_review": "R34 增量复核（2026-12-20，独立审核）：R34 自硬化 7 文件边界 fail-closed、快照/背压账目/审计链损坏校验经实读 diff+代码与新测 9 passed、全量 617 passed 0 failed 复跑；本轮未发现新的需求级/约束级违反；下表 verdict 沿用 R32/R33 逐条台账，open/fail 项未软化。",
+      "r35_review": "R35 增量复核（2026-12-20，独立审核）：DECISION-N 双签 approved，backpressure restore_state 校验 backpressure 键必须为非空已声明流名；自建探针确认未知/非字符串/空键拒绝且目标 snapshot_state 不变，省略键旧快照兼容；全量 618 passed 0 failed、定向 test_r34 10 passed、independence 14/6/0。D1/D2 已按勘误/补正关闭；外部/人类开放项维持原口径，未软化。"
+    },
+    {
+      "id": "NC-05",
+      "title": "派生约束 A1–A6 演化/版本/审计未覆盖（阶段3/4及后续）",
+      "severity": "P1",
+      "r6_status": "PLAN-A（NC-05，A1–A6 演化/版本/审计）:通过",
+      "verdict": "pass",
+      "state": "closed",
+      "closed": true,
+      "note": "R22 闭环：A1 生命周期仅经 API 且写审计、A2 变更记 diff/理由/测试/风险并原子回滚、A3 AI 越权侧门被拒、A4 风险分级路由、A5 回滚记录并恢复、A6 破坏性 schema 需主版本+migration；审计链篡改可检出。",
+      "r34_review": "R34 增量复核（2026-12-20，独立审核）：R34 自硬化 7 文件边界 fail-closed、快照/背压账目/审计链损坏校验经实读 diff+代码与新测 9 passed、全量 617 passed 0 failed 复跑；本轮未发现新的需求级/约束级违反；下表 verdict 沿用 R32/R33 逐条台账，open/fail 项未软化。",
+      "r35_review": "R35 增量复核（2026-12-20，独立审核）：DECISION-N 双签 approved，backpressure restore_state 校验 backpressure 键必须为非空已声明流名；自建探针确认未知/非字符串/空键拒绝且目标 snapshot_state 不变，省略键旧快照兼容；全量 618 passed 0 failed、定向 test_r34 10 passed、independence 14/6/0。D1/D2 已按勘误/补正关闭；外部/人类开放项维持原口径，未软化。"
+    },
+    {
+      "id": "NC-06",
+      "title": "B1–B6 自举与阶段4 未到期但需保留路线",
+      "severity": "P2",
+      "r6_status": "PLAN-B（NC-06，B1–B6 自举）:通过",
+      "verdict": "pass",
+      "state": "closed",
+      "closed": true,
+      "note": "R22 闭环：B1 种子生成 L1 且样例通过、B2 L1 可加载运行、B3 N≥20 配置字节一致、B4 schema 自描述、B5 引擎不参与自举、B6 回滚可演练且树一致；外部独立参照保留于 P2-e。",
+      "r34_review": "R34 增量复核（2026-12-20，独立审核）：R34 自硬化 7 文件边界 fail-closed、快照/背压账目/审计链损坏校验经实读 diff+代码与新测 9 passed、全量 617 passed 0 failed 复跑；本轮未发现新的需求级/约束级违反；下表 verdict 沿用 R32/R33 逐条台账，open/fail 项未软化。",
+      "r35_review": "R35 增量复核（2026-12-20，独立审核）：DECISION-N 双签 approved，backpressure restore_state 校验 backpressure 键必须为非空已声明流名；自建探针确认未知/非字符串/空键拒绝且目标 snapshot_state 不变，省略键旧快照兼容；全量 618 passed 0 failed、定向 test_r34 10 passed、independence 14/6/0。D1/D2 已按勘误/补正关闭；外部/人类开放项维持原口径，未软化。"
+    },
+    {
+      "id": "NC-07",
+      "title": "派生要求 T2/T3 测试五层能力/先测后开发证据不足",
+      "severity": "P2",
+      "r6_status": "PLAN-T2 / PLAN-T3（NC-07，五层测试能力、先测后开发）:通过 | PLAN-T2 / PLAN-T3（NC-07，五层测试能力、先测后开发）:通过",
+      "verdict": "pass",
+      "state": "closed",
+      "closed": true,
+      "note": "R24 关闭：test_layers_report 五层 L1 7/L2 3/L3 6/L4 36/L5 3、unclassified=[]；test_first_gate check checked 27、violations=[]；五层能力/先测后开发证据齐备。",
+      "r34_review": "R34 增量复核（2026-12-20，独立审核）：R34 自硬化 7 文件边界 fail-closed、快照/背压账目/审计链损坏校验经实读 diff+代码与新测 9 passed、全量 617 passed 0 failed 复跑；本轮未发现新的需求级/约束级违反；下表 verdict 沿用 R32/R33 逐条台账，open/fail 项未软化。",
+      "r35_review": "R35 增量复核（2026-12-20，独立审核）：DECISION-N 双签 approved，backpressure restore_state 校验 backpressure 键必须为非空已声明流名；自建探针确认未知/非字符串/空键拒绝且目标 snapshot_state 不变，省略键旧快照兼容；全量 618 passed 0 failed、定向 test_r34 10 passed、independence 14/6/0。D1/D2 已按勘误/补正关闭；外部/人类开放项维持原口径，未软化。"
+    },
+    {
+      "id": "NC-08",
+      "title": "阶段0 G6 锁治理仍待人类终审（不是伪造审批）",
+      "severity": "P1",
+      "r6_status": "PLAN-G6（NC-08，锁治理）:通过",
+      "verdict": "pass",
+      "state": "closed",
+      "closed": true,
+      "note": "R24 测试版口径关闭：I/J 两单由两名互异非作者代理审批（mentor-led §5 代行），基线 LOCK_OK exit0、pending 0；稳定版最终人类决策仍保留为开放边界，非测试版阻断。",
+      "r34_review": "R34 增量复核（2026-12-20，独立审核）：R34 自硬化 7 文件边界 fail-closed、快照/背压账目/审计链损坏校验经实读 diff+代码与新测 9 passed、全量 617 passed 0 failed 复跑；本轮未发现新的需求级/约束级违反；下表 verdict 沿用 R32/R33 逐条台账，open/fail 项未软化。",
+      "r35_review": "R35 增量复核（2026-12-20，独立审核）：DECISION-N 双签 approved，backpressure restore_state 校验 backpressure 键必须为非空已声明流名；自建探针确认未知/非字符串/空键拒绝且目标 snapshot_state 不变，省略键旧快照兼容；全量 618 passed 0 failed、定向 test_r34 10 passed、independence 14/6/0。D1/D2 已按勘误/补正关闭；外部/人类开放项维持原口径，未软化。"
+    },
+    {
+      "id": "NC-09",
+      "title": "旧审核包（r3及以前）缺少审核结构/进度/缺口/封存",
+      "severity": "P0",
+      "r6_status": "PACKAGE-R4（NC-09，旧包替代）:通过",
+      "verdict": "pass",
+      "state": "closed",
+      "closed": true,
+      "note": "历史审核包只读；VERDICT-52/53 复算一致，未沿用 lead 自述。",
+      "r34_review": "R34 增量复核（2026-12-20，独立审核）：R34 自硬化 7 文件边界 fail-closed、快照/背压账目/审计链损坏校验经实读 diff+代码与新测 9 passed、全量 617 passed 0 failed 复跑；本轮未发现新的需求级/约束级违反；下表 verdict 沿用 R32/R33 逐条台账，open/fail 项未软化。",
+      "r35_review": "R35 增量复核（2026-12-20，独立审核）：DECISION-N 双签 approved，backpressure restore_state 校验 backpressure 键必须为非空已声明流名；自建探针确认未知/非字符串/空键拒绝且目标 snapshot_state 不变，省略键旧快照兼容；全量 618 passed 0 failed、定向 test_r34 10 passed、independence 14/6/0。D1/D2 已按勘误/补正关闭；外部/人类开放项维持原口径，未软化。"
+    },
+    {
+      "id": "NC-10",
+      "title": "文档一致性：约束总表标注 128 条、实表 99 行（差 29）",
+      "severity": "P1",
+      "r6_status": "PLAN-DOC-01（NC-10，约束总表 128 vs 实表 99 差 29）:通过",
+      "verdict": "pass",
+      "state": "closed",
+      "closed": true,
+      "note": "test_constraint_table_count：约束总表 99 条双侧一致，无陈旧 128 声明。",
+      "r34_review": "R34 增量复核（2026-12-20，独立审核）：R34 自硬化 7 文件边界 fail-closed、快照/背压账目/审计链损坏校验经实读 diff+代码与新测 9 passed、全量 617 passed 0 failed 复跑；本轮未发现新的需求级/约束级违反；下表 verdict 沿用 R32/R33 逐条台账，open/fail 项未软化。",
+      "r35_review": "R35 增量复核（2026-12-20，独立审核）：DECISION-N 双签 approved，backpressure restore_state 校验 backpressure 键必须为非空已声明流名；自建探针确认未知/非字符串/空键拒绝且目标 snapshot_state 不变，省略键旧快照兼容；全量 618 passed 0 failed、定向 test_r34 10 passed、independence 14/6/0。D1/D2 已按勘误/补正关闭；外部/人类开放项维持原口径，未软化。"
+    },
+    {
+      "id": "NC-11",
+      "title": "前版 r4 审核包因果倒置：把 195 条派生实现条目/H/WB 当“需求矩阵”，未按任务书阶段顺序组织审核",
+      "severity": "P0（流程/审核层级，本轮已修正待复核）",
+      "r6_status": "已被 R6 超期重判：R5 层级纠正成立，但阶段2通过结论因纯配置阻断撤回（见 NC-12/13）",
+      "verdict": "pass",
+      "state": "closed",
+      "closed": true,
+      "note": "需求源/派生约束分层保留，规范顺序未再倒置。",
+      "r34_review": "R34 增量复核（2026-12-20，独立审核）：R34 自硬化 7 文件边界 fail-closed、快照/背压账目/审计链损坏校验经实读 diff+代码与新测 9 passed、全量 617 passed 0 failed 复跑；本轮未发现新的需求级/约束级违反；下表 verdict 沿用 R32/R33 逐条台账，open/fail 项未软化。",
+      "r35_review": "R35 增量复核（2026-12-20，独立审核）：DECISION-N 双签 approved，backpressure restore_state 校验 backpressure 键必须为非空已声明流名；自建探针确认未知/非字符串/空键拒绝且目标 snapshot_state 不变，省略键旧快照兼容；全量 618 passed 0 failed、定向 test_r34 10 passed、independence 14/6/0。D1/D2 已按勘误/补正关闭；外部/人类开放项维持原口径，未软化。"
+    }
+  ]
+}

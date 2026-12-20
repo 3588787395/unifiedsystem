@@ -4,7 +4,7 @@
   "resolve_commit": "git rev-parse stable-candidate-r35^{commit}",
   "scope": "R35 DECISION-N backpressure snapshot-key hardening + DECISION-N approval errata + hosted archive; any later commit outside archive invalidates this stable review target and requires re-sign",
   "seal_lock_sha256": "c79c4b71bc909b554933667d7f7f6c3d8752f56c6a0a32c8c9c74a12db2958d5",
-  "manifest_sha256": "1272b1f9cc31337e394fe1ba1d72220276719e78f266da3ef0394751e12099b2",
+  "manifest_sha256": "d49bf95eb86f2b863c4b97fdfe896d0a43b24245b7ec3d9eb2d69feda7e6388b",
   "manifest_file": "v2/evidence/stable-review/MANIFEST.json",
   "reproduce_expected_sha256": "5bbba82aa2d7438f7e0504244567f1016bf40f6123384c4576f2bf719b69eba4",
   "hosted_archive": "v2/evidence/r35/MANIFEST.json",
@@ -14,5 +14,7 @@
     "human sign-off superseded"
   ],
   "note": "signed blank; AI/test-version approvals are not stable release approval",
-  "p0c_fix_note": "candidate tag 53b3e57 = code/hosted run; post-tag docs/evidence commit updates manifest/prose; hosted head equals candidate tag commit"
+  "p0c_fix_note": "candidate tag 53b3e57 = code/hosted run; post-tag docs/evidence commit updates manifest/prose; hosted head equals candidate tag commit",
+  "post_tag_note": "post-tag commit 9654dfd only syncs test expectation 617->618, test-first manifest, stable-review docs/evidence and R35 archive; no implementation/approval/lock change",
+  "verdict_archive": "v2/evidence/audit/VERDICT-71-r35-incremental-audit.md (R35 P0-1~P0-4 pass, D1/D2 closed; overall not-pass due external/human open items)"
 }

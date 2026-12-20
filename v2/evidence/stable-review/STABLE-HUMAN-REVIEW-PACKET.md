@@ -70,7 +70,7 @@
 - R32 托管原始件：`v2/evidence/r32/hosted/`（CI run 50519821057 / v2-seal run 50519821060，head `cd62290`，原始件哈希见 `hosted-evidence-meta.json`）。
 - **R35 补正托管复跑（当前候选）**：候选 tag `stable-candidate-r35` = commit `53b3e57`；main 推送 CI run `50565299113`（8/8 success）、v2-seal run `50565299140`（16/16 success；含 pytest 618 passed、unittest Ran 11、layers、first gate、stage3/stage4）；原始件 9 文件 + meta 落 `v2/evidence/r35/hosted/`，sha/bytes 见 `hosted-evidence-meta.json` 与 `v2/evidence/r35/MANIFEST.json`；tag 推送 CI `50565303337` success、v2-seal `50565303344` 在 new-tag zero-base 上 fail-closed 属预期。R35 补正与审批见 `v2/locks/decisions/DECISION-N-r34-backpressure-snapshot-keys.json`（双签 approved；D2 backpressure 键归属 + D1 勘误）；R34 自硬化见 `DECISION-M-r34-self-hardening.json`（历史候选 tag `stable-candidate-r34` = `ea2645d`，CI `50560490030` / v2-seal `50560490015` success，原始件 `v2/evidence/r34/` 保留只读）。
 - **R33 历史候选**：tag `stable-candidate-r33` = commit `9543048`；CI `50550717740` / v2-seal `50550717722` success，原始件见 `v2/evidence/r33/`（保留只读）。
-- 审核裁决：`v2/evidence/audit/VERDICT-68-r32-strict-final-audit.md`、`VERDICT-69-r33-incremental-audit.md`、`VERDICT-70-r34-strict-final-audit.md` 与 `reviewer-20261219-r32/`、`reviewer-20261220-r33/`、`reviewer-20261220-r34/`（sha 见各自 MANIFEST）；R35 增量审核产物待 `reviewer-20261220-r35/` 落盘。
+- 审核裁决：`v2/evidence/audit/VERDICT-68-r32-strict-final-audit.md`、`VERDICT-69-r33-incremental-audit.md`、`VERDICT-70-r34-strict-final-audit.md` 与 `reviewer-20261219-r32/`、`reviewer-20261220-r33/`、`reviewer-20261220-r34/`、`VERDICT-71-r35-incremental-audit.md` 与 `reviewer-20261220-r35/`（sha 见各自 MANIFEST）；R35 增量审核 P0-1~P0-4 通过、D1 闭环、D2 关闭，最终仍因外部/人类开放项不通过。
 
 ## ⑥ 稳定版人类终审签署区（空白 · 必须由人类填写）
 

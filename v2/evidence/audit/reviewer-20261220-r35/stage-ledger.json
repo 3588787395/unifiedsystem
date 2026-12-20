@@ -1,0 +1,49 @@
+{
+  "stages": [
+    {
+      "stage": "STAGE-0",
+      "verdict": "pass",
+      "gaps": [],
+      "sub": [
+        "P0-1 行数达标；全量 pytest 618 passed 0 failed；lock 带基线 LOCK_OK、PENDING 0；DECISION-N 双签；冻结层 0 改动。边界：稳定版人类终审仍开放。"
+      ]
+    },
+    {
+      "stage": "STAGE-1",
+      "verdict": "pass",
+      "gaps": [],
+      "sub": [
+        "source→calc→sink 纵向打通；bootstrap 15/15 all_ok、body 15 / stream 20、l1_regen_equal。删除检验见 STAGE-2/3（six 100/100）。"
+      ]
+    },
+    {
+      "stage": "STAGE-2",
+      "verdict": "pass",
+      "gaps": [
+        "残差（非阻断）：signal_pool 子体 delay/drain 内联未单独注册进引擎（P1-E，已列 KNOWN-RESIDUALS）；外部独立实现/外部黄金向量未取得（P2-e G1/G2 保留）。"
+      ],
+      "sub": [
+        "协议覆盖/生成/模块开关/同源用例全绿；T2-8 13/13、discrimination true、spec_oracle true；loader 偏好生成、codegen 不回落手写注册表；six 100/100；8 类行为体内部黄金数值向量。"
+      ]
+    },
+    {
+      "stage": "STAGE-3",
+      "verdict": "pass",
+      "gaps": [],
+      "sub": [
+        "活部署 live_effect_observed 100/100；R1–R7 true；100 模板从生成模块加载；done_six=100、all_done=true。"
+      ]
+    },
+    {
+      "stage": "STAGE-4",
+      "verdict": "fail",
+      "gaps": [
+        "T2-8 外部独立参照/外部黄金向量未取得（P2-e G1/G2 保留；G3 内部数值向量已补）；内部等价不等同外部独立语义复核。稳定版人类终审未完成；阶段四件汇报未在稳定治理下封存。",
+        "R35 托管：main CI 50565299113 8/8、v2-seal 50565299140 16/16 success，head 53b3e57；tag-push v2-seal 50565303344 在 new-tag zero-base fail-closed 属预期，非候选 main run。"
+      ],
+      "sub": [
+        "bootstrap 证据达成；stage4 20 子进程独立自举+真回滚、哈希全等、rollback_ok=true、rollback_tree_identical=true、engine_participates=false、all_ok=true。"
+      ]
+    }
+  ]
+}
