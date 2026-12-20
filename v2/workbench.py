@@ -950,17 +950,10 @@ def hot_sync(runtime: dict[str, Any]) -> dict[str, Any]:
     wanted = {b["id"]: b for b in cfg.get("bodies", []) if b.get("id") not in CONSTANT_BODIES}
     old_instances = runtime["instances"]
     old_business = {inst.id: inst for inst in old_instances if getattr(inst, "id", None) not in CONSTANT_BODIES}
-    # 删除已移除的体：清理订阅/计数/定时堆
+    # 删除已移除的体：通过引擎公开生命周期 API 清理订阅/计数/定时堆
     for bid in list(old_business):
         if bid not in wanted:
-            engine.bodies.pop(bid, None)
-            engine.counters.pop(bid, None)
-            for subs in engine.bus.subscriptions.values():
-                while bid in subs:
-                    subs.remove(bid)
-            engine.timer._heap[:] = [x for x in engine.timer._heap if x[2] != bid]
-            import heapq
-            heapq.heapify(engine.timer._heap)
+            engine.remove_body(bid)
     kept = [inst for inst in old_instances if getattr(inst, "id", None) in CONSTANT_BODIES]
     changed: list[str] = []
     for bid, body in wanted.items():
@@ -971,12 +964,7 @@ def hot_sync(runtime: dict[str, Any]) -> dict[str, Any]:
             kept.append(prev)
             continue
         if prev is not None:
-            for subs in engine.bus.subscriptions.values():
-                while bid in subs:
-                    subs.remove(bid)
-            engine.timer._heap[:] = [x for x in engine.timer._heap if x[2] != bid]
-            import heapq
-            heapq.heapify(engine.timer._heap)
+            engine.remove_body(bid)
         inst = BusinessInstance(assemble(body, resolver))
         engine.add_body(inst)
         for item in (inst.definition.get("subscribe") or {}).get("streams") or []:

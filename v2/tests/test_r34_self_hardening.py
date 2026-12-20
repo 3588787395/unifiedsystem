@@ -473,3 +473,37 @@ def test_meta_self_publishes_problem_event_contract_and_terminal_consumes():
     eng.deliver()  # 下一轮投递：ProblemEvent 经 meta.problems 被 term.display 消费
     assert len(terminal.state["problems"]) >= 1
     assert any(p.get("rule") in ("R6", "R7", "R8") for p in terminal.state["problems"])
+
+
+# ---------------------------------------------------------------- R39 public lifecycle API / hot_sync facade
+def test_engine_remove_body_uses_public_bus_and_timer_cleanup():
+    bus = Bus()
+    bus.declare({"name": "in", "schema": "X", "payloadSemantics": "snapshot", "capacity": 4})
+    eng = Engine(bus=bus, timer=TimerHeap(), snapshots=SnapshotStore(), clock=lambda: 0.0)
+
+    class Body:
+        id, version, state = "b", "1.0.0", {}
+
+        @staticmethod
+        def fn(_body, _event, _engine):
+            return {}, []
+
+    eng.add_body(Body())
+    bus.subscribe("b", "in")
+    assert eng.timer.register("b", "tick", 1.0, INF, 0.0) is True
+    assert "b" in eng.bodies and bus.subscribers("in") == ["b"] and eng.timer.size() == 1
+    assert eng.remove_body("b") is True
+    assert "b" not in eng.bodies and "b" not in eng.counters
+    assert bus.subscribers("in") == [] and eng.timer.size() == 0
+    assert eng.deliver() == 0                    # 无悬空订阅导致 KeyError
+    assert eng.remove_body("b") is False         # 幂等
+    bus.subscribe("c", "in"); bus.subscribe("d", "in")
+    assert bus.unsubscribe("c") == 1 and bus.subscribers("in") == ["d"]
+
+
+def test_hot_sync_does_not_touch_engine_private_structures():
+    import inspect
+    from v2.workbench import hot_sync
+    source = inspect.getsource(hot_sync)
+    for token in ("engine.bodies", "engine.counters", "engine.bus.subscriptions", "engine.timer._heap", "heapq"):
+        assert token not in source, f"hot_sync 绕过公开生命周期 API: {token}"

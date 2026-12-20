@@ -93,6 +93,17 @@ class Bus:
     def subscribers(self, stream_name: str) -> list[str]:
         return self.subscriptions.get(stream_name, [])
 
+    def unsubscribe(self, body_id: str) -> int:
+        """移除某统一体在全部流上的订阅（幂等；公开生命周期 API）。"""
+        if not isinstance(body_id, str) or not body_id:
+            raise ValueError(f"取消订阅 body_id 必须是非空字符串: {body_id!r}")
+        removed = 0
+        for subs in self.subscriptions.values():
+            while body_id in subs:
+                subs.remove(body_id)
+                removed += 1
+        return removed
+
     # ---- 投递 ----
     def publish(self, stream_name: str, event: dict[str, Any]) -> str:
         if not isinstance(stream_name, str) or stream_name not in self.streams:

@@ -134,6 +134,15 @@ class Engine:
     def add_body(self, body: Any) -> None:
         self.bodies[body.id] = body
 
+    def remove_body(self, body_id: str) -> bool:
+        """公开生命周期 API：移除统一体、计数与总线/定时堆挂载；幂等。"""
+        existed = body_id in self.bodies
+        self.bodies.pop(body_id, None)
+        self.counters.pop(body_id, None)
+        self.bus.unsubscribe(body_id)
+        self.timer.unregister(body_id)
+        return existed
+
     # ================================================= 观测窗口
     def _remember(self, bucket: list[dict[str, Any]], item: dict[str, Any]) -> None:
         """观测账本使用有界滑动窗口，不改变业务状态/投递语义（E4 观测边界）。"""

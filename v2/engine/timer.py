@@ -53,6 +53,17 @@ class TimerHeap:
         heapq.heappush(self._heap, (nw + iv, self._seq, body_id, kind, iv, et))
         return True
 
+    def unregister(self, body_id: str) -> int:
+        """移除某统一体的全部定时条目并恢复堆序（幂等；公开生命周期 API）。"""
+        if not isinstance(body_id, str) or not body_id:
+            return 0
+        before = len(self._heap)
+        self._heap[:] = [item for item in self._heap if item[2] != body_id]
+        removed = before - len(self._heap)
+        if removed:
+            heapq.heapify(self._heap)
+        return removed
+
     # ---- 触发 ----
     def earliest(self) -> float:
         return self._heap[0][0] if self._heap else INF

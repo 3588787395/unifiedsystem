@@ -15,7 +15,7 @@
 - `test_h2_cli_exhaustive.py` — 1 用例，sha256 `c64e47775bca7384…`，mtime_ns `1797700062497466000`
 - `test_p2e_numeric_golden.py` — 1 用例，sha256 `debc73831fb3e4f7…`，mtime_ns `1797700159011838000`
 - `test_external_ref_bundle.py` — 2 用例，sha256 `eefb357dcb923412…`，mtime_ns `1797719630338110000`
-- `test_independence_policy.py` — 2 用例，sha256 `b5cd1ecba489d901…`，mtime_ns `1797739590748837000`
+- `test_independence_policy.py` — 2 用例，sha256 `ebed7647e05f081d…`，mtime_ns `1797739808795857000`
 - `test_r33_delivery_packets.py` — 3 用例，sha256 `cbe966f11afa551a…`，mtime_ns `1797734065736028000`
 
 ## L2 镜像（3 文件 / 18 用例）
@@ -24,7 +24,7 @@
 - `test_meta_generation.py` — 3 用例，sha256 `49c38d12346f16d6…`，mtime_ns `1797671857195472000`
 - `test_compile_elimination.py` — 9 用例，sha256 `3ffa46b037902cc1…`，mtime_ns `1797601526592366000`
 
-## L3 注入（7 文件 / 109 用例）
+## L3 注入（7 文件 / 111 用例）
 
 - `test_formation_block.py` — 22 用例，sha256 `4d143429eebf29bb…`，mtime_ns `1797599962684389000`
 - `test_env_rules.py` — 12 用例，sha256 `b3c46260d6c6eee7…`，mtime_ns `1797599962681043000`
@@ -32,7 +32,7 @@
 - `test_anomaly_rules.py` — 19 用例，sha256 `7c84aebd64b5fb82…`，mtime_ns `1797599962662324000`
 - `test_backpressure_s9.py` — 13 用例，sha256 `cac1f6d05649ffb8…`，mtime_ns `1797604360359101000`
 - `test_module_switch.py` — 15 用例，sha256 `59e33963d3359cb1…`，mtime_ns `1797599962706162000`
-- `test_r34_self_hardening.py` — 14 用例，sha256 `77fd522b9b05d361…`，mtime_ns `1797738440113707000`
+- `test_r34_self_hardening.py` — 16 用例，sha256 `2dbaac1fce2f4c60…`，mtime_ns `1797739626435384000`
 
 ## L4 白盒（36 文件 / 322 用例）
 

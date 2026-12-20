@@ -1,0 +1,48 @@
+{
+  "id": "R-r39-public-lifecycle-hot-sync",
+  "title": "R39 自硬化：引擎公开生命周期 API（remove_body/unsubscribe/unregister），hot_sync 不再直改私有结构",
+  "author": "lead",
+  "status": "approved",
+  "created": "2026-12-20",
+  "changed_files": [
+    "v2/engine/bus.py",
+    "v2/engine/timer.py",
+    "v2/engine/engine.py",
+    "v2/workbench.py"
+  ],
+  "sha256_before": {
+    "v2/engine/bus.py": "4e77082fefcab3ff8e69f582cef4c0a6545c83e5811c44055801776013dfa7d3",
+    "v2/engine/timer.py": "20f182bfd8de92ef16addba5f74302efcee275d47904af03bdbce9c7c582e99a",
+    "v2/engine/engine.py": "492cc32b369c3dc4a7c46c3a9b16457ee81cab1cf140606d0eaa2b2e6b0820bd",
+    "v2/workbench.py": "f4d99028028a250e1b5ea0e62baf9a1d5fb5f3a0bdad0b8a83036a7731ee9ab3"
+  },
+  "sha256_after": {
+    "v2/engine/bus.py": "0275f8fb6a38bf7ec769c2872bfdbe49fc6fe70a3682f0df38b638837dc63da9",
+    "v2/engine/timer.py": "bfdfe61dd2b0900915de0db60d4d6524eb756e8e6372014ffeb90692e6eadca1",
+    "v2/engine/engine.py": "771662257c9e7ce2ba8583f881a2ae32f0dac2805d3b99c6492ca3cb8eca1e4a",
+    "v2/workbench.py": "12780c482bd521115d19a2c37c8dc4617921adc8b4b00e90a7081e5972dc324f"
+  },
+  "change": "1) Bus 新增公开 unsubscribe(body_id)（校验非空、清理全部流订阅、返回移除数）；TimerHeap 新增公开 unregister(body_id)（清理该体全部堆条目并 heapify、幂等）；Engine 新增公开 remove_body(body_id)（移除 bodies/counters，调用 bus.unsubscribe 与 timer.unregister，幂等返回是否存在）。2) workbench.hot_sync 删除所有 engine.bodies/engine.counters/engine.bus.subscriptions/engine.timer._heap/heapq 直接操作，删除或替换统一体统一走 engine.remove_body(bid)，新增/更新仍走 add_body/subscribe/timer.register 公开路径。3) test_r34_self_hardening.py 新增 2 用例（现 16 passed）：公开生命周期 API 清理与幂等；静态断言 hot_sync 源码不触碰引擎私有结构。相关 workbench/h_wb/r24 回归 38 passed。",
+  "evidence": [
+    "v2/tests/test_r34_self_hardening.py"
+  ],
+  "document_basis": "架构审阅差异：hot_sync 直接修改引擎私有结构（engine.bodies/counters、bus.subscriptions、timer._heap），破坏引擎封装与审计边界；改为公开生命周期 API。",
+  "rollback": "按 sha256_before 恢复 4 文件并移除测试新增 2 用例，重跑 pytest/lock verify。",
+  "approval_note": "草案 sha256 11a53262f993c13e675761b80a2c239c5ae82367b097c21bf40940ff6b376d4c（status=pending）获两名互异非作者 AI 代理复核并 approved；填入 approvers/approval_records 后哈希变化属签名回填，草案内容未改。AI 内部审批非人类签署。",
+  "approvers": [
+    "mentor-agent:o_000bLRTX9Lw",
+    "independent-auditor:o_000bBfP5VeO"
+  ],
+  "approval_records": [
+    {
+      "approver": "mentor-agent:o_000bLRTX9Lw",
+      "decision": "approved",
+      "basis": "mentor-agent:o_000bLRTX9Lw（AI 内部审批代理，非人类审批人）：approved。核验 DECISION-R 草案 sha256 11a53262…6d4c（status=pending）；4 changed_files before 均等于 HEAD 9aaa2f4、after 均等于磁盘。独立复跑 test_r34_self_hardening.py 16 passed，workbench/h_wb/r24/governance/lock_outside_files 53 passed。逻辑核对：Bus.unsubscribe 清理全部流引用并返回移除数、非空校验；TimerHeap.unregister 过滤条目并按需 heapify、幂等；Engine.remove_body 移除 bodies/counters 并调用 bus/timer 清理、幂等；hot_sync 删除/变更路径均走 remove_body，不再触碰私有结构，新增/更新保持公开 API；ObservableTimerHeap 继承 unregister。"
+    },
+    {
+      "approver": "independent-auditor:o_000bBfP5VeO",
+      "decision": "approved",
+      "basis": "independent-auditor:o_000bBfP5VeO（AI 独立审核代理，非人类审批人）：approved。独立复核 DECISION-R 草案 sha256 11a53262…6d4c（status=pending）；4 files before==HEAD 9aaa2f4、after==当前磁盘（bus 0275f8fb…、timer bfdfe61d…、engine 77166225…、workbench 12780c48…）。实读实现：unsubscribe/unregister/remove_body 均公开、幂等且边界校验；hot_sync 删除与更新路径改为 engine.remove_body，无私有结构/heapq 直改；测试 16 passed 与 workbench 回归通过；无夹带/放宽。"
+    }
+  ]
+}
