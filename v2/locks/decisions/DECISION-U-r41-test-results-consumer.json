@@ -1,0 +1,47 @@
+{
+  "id": "U-r41-test-results-consumer",
+  "title": "R41 闭合 test.results 拓扑：term.display 真实消费 TestResultEvent（只登记最近 32 条）",
+  "author": "lead",
+  "status": "approved",
+  "created": "2026-12-20",
+  "changed_files": [
+    "v2/terminal/server.py",
+    "v2/config/bodies/term.display/body.yaml",
+    "v2/artifacts/term.display.generated.txt"
+  ],
+  "sha256_before": {
+    "v2/terminal/server.py": "99604a9dbd3f36d2296d1dfb6b116519d5bd4aca5c0c595234ce1b0592853535",
+    "v2/config/bodies/term.display/body.yaml": "9385aaffe4225282c6efbc4e6018df809e816887f0bad464dbc29b9a5f84ef03",
+    "v2/artifacts/term.display.generated.txt": "968d59376fd05b245251730bb136a6796125d74d1283c78fb4c16bf6429f5cfc"
+  },
+  "sha256_after": {
+    "v2/terminal/server.py": "b9facfd3e245d1c0f26194bd4f801f80d63434a6fc95591c3c0292e3299eb4cf",
+    "v2/config/bodies/term.display/body.yaml": "75c157c63919887abed5df5ef85a24a4bcde92fd2a3723f0713151f48b3c394d",
+    "v2/artifacts/term.display.generated.txt": "f68a519842b222bc98793bab725e5b8240b024226796757da27ab4612b647437"
+  },
+  "change": "terminal/server.py：TerminalBody.state 增 tests=[]；fn 增 TestResultEvent 分支，只登记 payload 最多 32 条、不产出不计算。term.display/body.yaml：state.fields 增 tests；subscribe 增 test.results(backpressure drop)。重新生成 term.display.generated.txt。先扩展测试（test_terminal_contract.py 新增 TestResultEvent 消费断言、test_r23_t1_test_body.py 新增默认配置端到端 term.display 消费 test.results 断言、test_constraint_static_r18.py 字段断言加 tests），初始 3 失败；实现后 18 passed；相关 86 passed；cli verify mismatches=[]。",
+  "evidence": [
+    "v2/tests/test_terminal_contract.py",
+    "v2/tests/test_r23_t1_test_body.py",
+    "v2/tests/test_constraint_static_r18.py"
+  ],
+  "document_basis": "架构差异表：T1 测试统一体产出 TestResultEvent 可订阅；默认配置 test.results 无订阅者，导致拓扑未闭合。R41 让显示终端消费并登记测试结果（不改终端只搬运不计算边界），闭合该流；test.requests 外部入口另行保留。",
+  "rollback": "恢复 terminal/server.py、term.display/body.yaml、term.display.generated.txt 至 sha256_before，还原三份测试改动，重跑 pytest/test_first_gate/cli verify/lock verify。",
+  "approval_note": "待两名 AI 内部审批代理复核（非人类签署）。",
+  "approvers": [
+    "mentor-agent:o_000bLRTX9Lw",
+    "independent-auditor:o_000bBfP5VeO"
+  ],
+  "approval_records": [
+    {
+      "approver": "mentor-agent:o_000bLRTX9Lw",
+      "decision": "approved",
+      "basis": "AI 内部审批代理 mentor-agent:o_000bLRTX9Lw（非人类，非作者 lead）：approved。复核 DECISION-U 草案 sha256 1c0cfdeb…aae5（pending）；3 文件 HEAD==before、磁盘==after；TerminalBody 增 tests=[] 与 TestResultEvent 分支（dict payload 追加、tests[-32:] 有界、out=[] 不计算不产出）；YAML 仅 state.fields +tests（原 CRLF 保留）与 subscribe + test.results(drop)；generated.txt 仅同步 subscribe 与 hash；test.results 由 test.runner 产出且流已声明，拓扑合法。相关测试 18 passed、另 33 passed；cli verify ok/mismatches=[]；test_first_gate ok。"
+    },
+    {
+      "approver": "independent-auditor:o_000bBfP5VeO",
+      "decision": "approved",
+      "basis": "AI 独立审核代理 independent-auditor:o_000bBfP5VeO（非人类审批人）：approved。独立复核草案 sha256 1c0cfdeb…aae5；3 个 changed_files before==HEAD 1ac020c、after==磁盘（terminal/server.py b9facfd3、term.display/body.yaml 75c157c6、term.display.generated.txt f68a5198）。终态仅登记最多 32 条 TestResultEvent 且 out=[]；YAML 增 tests 字段与 test.results(drop) 订阅，闭合默认配置该流无订阅者；生成物仅同步 subscribe/hash；测试为新增/扩展断言无夹带。定向 18 passed，cli verify ok=true mismatches=[]。"
+    }
+  ]
+}

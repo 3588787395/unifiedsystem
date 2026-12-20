@@ -84,7 +84,7 @@ class TerminalBody:
 
     def __init__(self, sink: ExportSink) -> None:
         self.sink = sink
-        self.state: dict[str, Any] = {"frames": 0, "last_digest": "", "runtime": {}, "generated": [], "problems": []}
+        self.state: dict[str, Any] = {"frames": 0, "last_digest": "", "runtime": {}, "generated": [], "problems": [], "tests": []}
 
     def fn(self, body: Any, event: dict[str, Any], engine: Any) -> tuple[dict[str, Any], list[dict[str, Any]]]:
         kind = event.get("kind")
@@ -104,6 +104,11 @@ class TerminalBody:
         elif kind == "ProblemEvent":
             # 元统一体校验失败时发布的 ProblemEvent：终端只登记，不计算
             self.state["problems"] = list(event.get("payload", {}).get("problems") or [])
+        elif kind == "TestResultEvent":
+            # T1/R41：test.runner 发布的测试结果在默认运行期有真实消费者；终端只登记最近 32 条，不计算
+            tests = list(self.state.get("tests") or [])
+            tests.append(dict(event.get("payload") or {}))
+            self.state["tests"] = tests[-32:]
         return self.state, []
 
 

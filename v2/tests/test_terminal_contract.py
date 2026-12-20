@@ -33,3 +33,14 @@ def test_terminal_body_subscribes_but_never_produces():
     _, out = body.fn(None, {"kind": "RenderFrame", "payload": {"ops": [], "digest": "d"}}, None)
     assert out == []
     assert body.state["frames"] == 1
+
+
+def test_terminal_body_consumes_test_results_as_observation():
+    """T1 / R41：test.results 在默认运行期有真实消费者；终端只登记结果，不计算、不产出。"""
+    sink = terminal_server.ExportSink()
+    body = terminal_server.TerminalBody(sink)
+    payload = {"test_id": "T-r41", "all_ok": True, "total": 1, "passed": 1, "failed": 0,
+               "results": [{"name": "contract", "ok": True}], "body_id": "test.runner"}
+    _, out = body.fn(None, {"kind": "TestResultEvent", "payload": payload}, None)
+    assert out == []
+    assert body.state["tests"] == [payload]

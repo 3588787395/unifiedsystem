@@ -20,7 +20,7 @@ modules:
 state:
   schema: terminal.state
   version: 1.0.0
-  fields: [frames, last_digest, runtime, generated, problems]
+  fields: [frames, last_digest, runtime, generated, problems, tests]
 
 subscribe:
   - stream: meta.render.frames
@@ -34,6 +34,9 @@ subscribe:
     backpressure: block
   - stream: meta.problems
     backpressure: block
+  # T1/R41：test.runner 的 TestResultEvent 由终端真实消费（只登记观察，不计算），闭合 test.results 拓扑
+  - stream: test.results
+    backpressure: drop
 
 produce: []
 timer: []

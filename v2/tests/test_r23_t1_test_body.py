@@ -38,3 +38,15 @@ def test_t1_test_body_consumes_same_engine_batch_and_produces_test_result_event(
                 "eight_fields": sorted(k for k in ("id", "fn", "state", "subscribe", "produce", "timer", "children", "ui") if k in body.definition)}
     p = ROOT / "v2/evidence/t1/test-body.json"; p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def test_t1_test_results_are_consumed_by_term_display_in_default_config():
+    rt = spawn(clock=lambda: 1.0, config_dir=str(ROOT / "v2/config"), artifacts_dir=str(ROOT / "v2/artifacts"))
+    engine = rt["engine"]
+    assert "term.display" in engine.bus.subscribers("test.results")
+    payload = {"test_id": "T-wire", "checks": [{"name": "c1", "ok": True}, {"name": "c2", "ok": False}]}
+    engine.publish("engine.to_bus", engine._envelope("Command", "TestRequest", "test.runner", payload, 1.0))
+    engine.tick(); engine.deliver(); engine.tick(); engine.deliver()
+    tests = engine.bodies["term.display"].state.get("tests") or []
+    assert tests and tests[-1]["test_id"] == "T-wire" and tests[-1]["all_ok"] is False
+    assert tests[-1]["passed"] == 1 and tests[-1]["failed"] == 1
