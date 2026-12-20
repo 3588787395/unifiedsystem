@@ -3,7 +3,7 @@
 > 资格：≥2 名互异、非作者人类；测试版代理审批（mentor-agent / independent-auditor）不得代签。
 
 - 审阅基线提交（候选 tag/commit）：____________________（人类填写）
-- 候选指针 `CANDIDATE-POINTER.json` / tag `stable-candidate-r33` 已核对：是 □ / 否 □
+- 候选指针 `CANDIDATE-POINTER.json` / tag `stable-candidate-r34` 已核对：是 □ / 否 □
 - 是否已独立复跑 `reproduce.sh` 并核对 `reproduce-expected.json`：是 □ / 否 □
 
 ## 签署人 1

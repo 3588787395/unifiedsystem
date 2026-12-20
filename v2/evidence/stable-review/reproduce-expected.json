@@ -1,8 +1,8 @@
 {
   "schema": "v2.stable-review.reproduce-expected.v1",
   "status": "captured",
-  "captured_from_commit": "1a71b2bf8e5721f2a563b7e37bf41ace9433bb89",
-  "command": "git clone <repo> /tmp/r33_clone && cd /tmp/r33_clone && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r33home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 python3 v2/hooks/install.py && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r33home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 bash v2/evidence/stable-review/reproduce.sh",
+  "captured_from_commit": "ea2645d05697a25c4f49913d95d44f8734e3a117",
+  "command": "git clone <repo> /tmp/r34_clone && cd /tmp/r34_clone && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r34home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 python3 v2/hooks/install.py && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r34home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 bash v2/evidence/stable-review/reproduce.sh",
   "prerequisites": [
     "clean clone with .git",
     "python3 v2/hooks/install.py (clone does not inherit .git/hooks)",
@@ -15,7 +15,7 @@
     "V10 median_ms/p95_ms/max_ms -> <measured>"
   ],
   "expected_normalized_file": "v2/evidence/stable-review/reproduce-baseline-normalized.txt",
-  "expected_normalized_sha256": "c93510a262b32d52735bd688a4fda82fc0c43e13ca190adda9d23ced4de5c799",
+  "expected_normalized_sha256": "188c4d1104cee438bff7f40f0953871dc037c4fb6c86f3382f7a689baafdb087",
   "expected_normalized_bytes": 1645,
   "expected_invariants": {
     "lock_rc": 0,
@@ -25,7 +25,7 @@
     "layers": {
       "L1": 12,
       "L2": 3,
-      "L3": 6,
+      "L3": 7,
       "L4": 36,
       "L5": 3
     },
@@ -38,11 +38,10 @@
     "v10_limit_ms": 25.0,
     "v10_all_under_limit": true,
     "pytest_rc": 0,
-    "pytest_passed": 608
+    "pytest_passed": 617
   },
   "notes": [
-    "first clean-env attempt failed only test_ui_e2e_browser palette timing flake; isolated rerun passed, full rerun passed 608",
-    "reproduce.sh does not mutate tracked files except tests may refresh runtime evidence; run in clone/clean tree",
-    "timing values intentionally normalized; V10 threshold 25ms not relaxed"
+    "clean clone of stable-candidate-r34 (ea2645d) with clean env reproduce.sh passed 617; V10 all under limit (attempt 1); timing values intentionally normalized, 25ms threshold not relaxed",
+    "reproduce.sh does not mutate tracked files except tests may refresh runtime evidence; run in clone/clean tree"
   ]
 }

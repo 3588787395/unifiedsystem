@@ -1,5 +1,5 @@
 {
-  "generated_at": 1797726931.0442076,
+  "generated_at": 1797727834.039124,
   "rule": "test mtime_ns <= impl mtime_ns 且双方 sha256 留档；违反由 check 拒绝并定位",
   "entries": [
     {
@@ -257,10 +257,10 @@
     {
       "test": "v2/tests/test_r33_delivery_packets.py",
       "impl": "v2/evidence/stable-review/STABLE-HUMAN-REVIEW-PACKET.md",
-      "test_sha256": "f327fa7dc794209cb82cdf26a4834316ab4e73638f5b7fc88aedf67228dc874b",
-      "impl_sha256": "91ad4a9cb0ae292c19b4fc950f4b331c45ba0e1eeb87362fc658833d23bcc8e2",
-      "test_mtime_ns": 1797720995671287000,
-      "impl_mtime_ns": 1797722375421942000,
+      "test_sha256": "ec40e3d91fa0a95d8c86c798740872e6c6e904535f5aa9ea294ea674813b3e75",
+      "impl_sha256": "334567b020552fcdf2892855c763f4126a17368a3ea9e421c7ab80e8929510d0",
+      "test_mtime_ns": 1797727814985736000,
+      "impl_mtime_ns": 1797727834039124000,
       "order_ok_at_record": true
     },
     {

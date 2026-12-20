@@ -14,5 +14,6 @@
 | R-08 | NC-01 界面完整度收口 | **open** | H1–H25 台账 25/25、H2 CLI-only 关闭，但完整度须稳定版人类终审 | 人类终审确认 H1–H25 完整度 | 人类终审 | R-06 |
 | R-09 | NC-02 自由设计工作台 v2.0 | **open** | WB1–14 台账 14/14、45 步 E2E 通过，须稳定版人类终审 | 人类终审确认 WB1–14 验收 | 人类终审 | R-06 |
 | R-10 | STAGE-4 稳定治理封存 | **open** | 内部 B1–B4/N=20/回滚/引擎不参与通过，外部独立性与人类终审未达 | 外部参照通过 + 人类签署 + 四件封存 | lead / 独立审核 / 人类 | R-01/R-02/R-06 |
-| R-11 | signal_pool 子体 delay/drain 内联 | **open（非阻断残差）** | 子体逻辑内联父体生成代码，未独立注册进引擎 | 按导师授权做 P1-E 实体化+零变化回归+DECISION-M/seal，或人类接受排期 | lead（待导师授权/R34 审核） | DECISION-M 审批；若一轮无法零变化则回滚并保留本条 |
+| R-11 | signal_pool 子体 delay/drain 内联 | **open（非阻断残差，待排期）** | 子体逻辑内联父体生成代码，未独立注册进引擎；R34 前评估单轮提升会改 15→17 体契约与 T2-8/second-oracle 计数，导师裁决 A 转待命+残差（见 `v2/evidence/r33/STANDBY-RECORD.md`） | 未来重排期先交不含代码的设计说明比较 (a) 顶层展开 15→17 与 (b) 顶层仍 15 体、独立生成 artifact 经 children 注册表由引擎消费，再授权 DECISION-M；不得改 second-oracle 期望 | lead / 导师 / 独立审核 | 设计说明评审 + 审批；稳定版人类终审 |
+| R-13 | R34 内部自硬化（引擎/背压/审计链边界输入与损坏快照） | **closed（DECISION-M 双签 + seal）** | 非有限定时参数、非法事件/流契约/订阅、热变更订阅表、损坏背压快照、非法 UTF-8/坏 JSON 审计链原先可绕过或崩溃 | 已实现并测试：新测 9 passed、全量 617 passed、unittest 11 OK；CI 50560490030 8/8、v2-seal 50560490015 16/16 success；托管原始件 `v2/evidence/r34/hosted/` | lead / 独立审核 / 导师 | 已闭环；不替代外部/人类开放项 |
 | R-12 | second-oracle/numeric-golden 为内部来源 | **closed（已如实定性）** | 文档明确非外部，不伪称外部独立；外部独立性归 R-01 | 已登记于 KNOWN-RESIDUALS/independence policy | lead | — |
