@@ -1,5 +1,5 @@
 {
-  "generated_at": 1797726601.4350822,
+  "generated_at": 1797726931.0442076,
   "rule": "test mtime_ns <= impl mtime_ns 且双方 sha256 留档；违反由 check 拒绝并定位",
   "entries": [
     {
@@ -255,15 +255,6 @@
       "order_ok_at_record": true
     },
     {
-      "test": "v2/tests/test_independence_policy.py",
-      "impl": "v2/tools/independence_check.py",
-      "test_sha256": "686b874dc0d3de4534cb66398507d5691dd77dc07353b11998ef2779bec9402b",
-      "impl_sha256": "c76d4b1ddaca4a2a5c8b77db779899e1386e73d1e722de05cf4bf92cdd55bb95",
-      "test_mtime_ns": 1797719584715610000,
-      "impl_mtime_ns": 1797719668789769000,
-      "order_ok_at_record": true
-    },
-    {
       "test": "v2/tests/test_r33_delivery_packets.py",
       "impl": "v2/evidence/stable-review/STABLE-HUMAN-REVIEW-PACKET.md",
       "test_sha256": "f327fa7dc794209cb82cdf26a4834316ab4e73638f5b7fc88aedf67228dc874b",
@@ -351,6 +342,15 @@
       "impl_sha256": "5c35ce1baf4ee8c3b7ea331e5d07c3a9339c9b2045bc2f09cdec7cfd6941a95b",
       "test_mtime_ns": 1797659924123093000,
       "impl_mtime_ns": 1797726594377130000,
+      "order_ok_at_record": true
+    },
+    {
+      "test": "v2/tests/test_independence_policy.py",
+      "impl": "v2/tools/independence_check.py",
+      "test_sha256": "05c8f00b35c4e9dbdba8241b4ddc07f17f0b3c55b20bc49d480d177d8f5a57b2",
+      "impl_sha256": "c76d4b1ddaca4a2a5c8b77db779899e1386e73d1e722de05cf4bf92cdd55bb95",
+      "test_mtime_ns": 1797726923469685000,
+      "impl_mtime_ns": 1797726930854881000,
       "order_ok_at_record": true
     }
   ],

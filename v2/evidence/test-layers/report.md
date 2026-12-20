@@ -15,7 +15,7 @@
 - `test_h2_cli_exhaustive.py` — 1 用例，sha256 `c64e47775bca7384…`，mtime_ns `1797700062497466000`
 - `test_p2e_numeric_golden.py` — 1 用例，sha256 `debc73831fb3e4f7…`，mtime_ns `1797700159011838000`
 - `test_external_ref_bundle.py` — 2 用例，sha256 `eefb357dcb923412…`，mtime_ns `1797719630338110000`
-- `test_independence_policy.py` — 2 用例，sha256 `686b874dc0d3de45…`，mtime_ns `1797719584715610000`
+- `test_independence_policy.py` — 2 用例，sha256 `05c8f00b35c4e9db…`，mtime_ns `1797726923469685000`
 - `test_r33_delivery_packets.py` — 3 用例，sha256 `f327fa7dc794209c…`，mtime_ns `1797720995671287000`
 
 ## L2 镜像（3 文件 / 18 用例）
@@ -32,7 +32,7 @@
 - `test_anomaly_rules.py` — 19 用例，sha256 `7c84aebd64b5fb82…`，mtime_ns `1797599962662324000`
 - `test_backpressure_s9.py` — 13 用例，sha256 `cac1f6d05649ffb8…`，mtime_ns `1797604360359101000`
 - `test_module_switch.py` — 15 用例，sha256 `59e33963d3359cb1…`，mtime_ns `1797599962706162000`
-- `test_r34_self_hardening.py` — 9 用例，sha256 `75c398f1bf54a338…`，mtime_ns `1797726048522797000`
+- `test_r34_self_hardening.py` — 9 用例，sha256 `eea6103d164a8d52…`，mtime_ns `1797726589088907000`
 
 ## L4 白盒（36 文件 / 321 用例）
 

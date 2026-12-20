@@ -14,7 +14,7 @@ def test_independence_policy_files_and_current_decisions_ok():
     assert refs["stable_human_approvers_required"] == 2
     rep = ic.check_all()
     assert rep["ok"] is True and rep["issues"] == []
-    assert rep["decisions_checked"] >= 12 and rep["approved_checked"] == 4
+    assert rep["decisions_checked"] >= 13 and rep["approved_checked"] == 5
 
 
 def test_reference_author_approver_overlap_detected():
