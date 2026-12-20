@@ -4,7 +4,9 @@
 """
 from __future__ import annotations
 
+import copy
 import itertools
+import math
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -52,14 +54,22 @@ class EnvelopeFactory:
     ) -> Envelope:
         if category not in CATEGORIES:
             raise ValueError(f"非法事件类别: {category}")
+        if not isinstance(kind, str) or not kind or not isinstance(subject, str) or not subject:
+            raise ValueError("事件 kind/subject 必须是非空字符串")
+        if isinstance(ts, bool) or not isinstance(ts, (int, float)) or not math.isfinite(float(ts)):
+            raise ValueError(f"非法事件时间戳: {ts!r}")
+        if payload is not None and not isinstance(payload, dict):
+            raise TypeError(f"事件 payload 必须是字典: {type(payload).__name__}")
+        if meta is not None and not isinstance(meta, dict):
+            raise TypeError(f"事件 meta 必须是字典: {type(meta).__name__}")
         seq = next(self._seq)
         return Envelope(
             id=f"{category}:{seq}",
-            ts=ts,
+            ts=float(ts),
             seq=seq,
             category=category,
             kind=kind,
             subject=subject,
-            payload=payload or {},
-            meta=meta or {},
+            payload=copy.deepcopy(payload) if payload is not None else {},
+            meta=copy.deepcopy(meta) if meta is not None else {},
         )

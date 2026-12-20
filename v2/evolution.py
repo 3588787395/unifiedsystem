@@ -99,11 +99,29 @@ class AuditChain:
 
     def verify(self) -> dict[str, Any]:
         with self._exclusive():
-            rows = self._rows_unlocked()
-        if not rows:
-            return {"ok": True, "count": 0, "problems": []}
-        prev = "0" * 64
+            raw = self.log_path.read_bytes() if self.log_path.exists() else b""
+        rows: list[dict[str, Any]] = []
         problems: list[str] = []
+        for lineno, raw_line in enumerate(raw.split(b"\n"), 1):
+            if not raw_line.strip():
+                continue
+            try:
+                line = raw_line.decode("utf-8")
+            except UnicodeDecodeError as exc:
+                problems.append(f"第 {lineno} 行 UTF-8 损坏: {exc}")
+                continue
+            try:
+                row = json.loads(line)
+            except Exception as exc:
+                problems.append(f"第 {lineno} 行 JSON 损坏: {exc}")
+                continue
+            if not isinstance(row, dict):
+                problems.append(f"第 {lineno} 行损坏: 记录不是对象")
+                continue
+            rows.append(row)
+        if not rows:
+            return {"ok": not problems, "count": 0, "problems": problems}
+        prev = "0" * 64
         for i, r in enumerate(rows, 1):
             body = {k: r.get(k) for k in ("seq", "ts", "kind", "data")}
             want = hashlib.sha256((prev + "|" + _canonical(body)).encode("utf-8")).hexdigest()

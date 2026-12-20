@@ -61,7 +61,9 @@ class Engine:
         batch = self.bus.next_batch()
         routed = 0
         for stream_name, event in batch:
-            for body_id in self.bus.subscribers(stream_name):
+            for body_id in tuple(self.bus.subscribers(stream_name)):
+                if body_id not in self.bodies:
+                    raise KeyError(f"订阅者未注册统一体: {body_id}")
                 body = self.bodies[body_id]
                 count = self.counters.setdefault(body_id, {"in": 0, "out": 0})
                 count["in"] += 1

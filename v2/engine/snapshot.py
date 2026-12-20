@@ -16,7 +16,14 @@ class SnapshotStore:
         self._slots: dict[str, dict[str, Any]] = {}
 
     def put(self, body_id: str, state_bytes: bytes, version: str) -> dict[str, Any]:
-        slot = {"body_id": body_id, "version": version, "hash": sha256_bytes(state_bytes), "bytes": state_bytes}
+        if not isinstance(body_id, str) or not body_id:
+            raise ValueError(f"快照 body_id 必须是非空字符串: {body_id!r}")
+        if not isinstance(version, str) or not version:
+            raise ValueError(f"快照 version 必须是非空字符串: {version!r}")
+        if not isinstance(state_bytes, (bytes, bytearray)):
+            raise TypeError(f"快照内容必须是 bytes/bytearray: {type(state_bytes).__name__}")
+        raw = bytes(state_bytes)
+        slot = {"body_id": body_id, "version": version, "hash": sha256_bytes(raw), "bytes": raw}
         self._slots[body_id] = slot
         return {"body_id": body_id, "version": version, "hash": slot["hash"], "size": len(state_bytes)}
 
@@ -25,7 +32,7 @@ class SnapshotStore:
         data: bytes = slot["bytes"]
         if sha256_bytes(data) != slot["hash"]:
             raise ValueError(f"快照校验失败: {body_id}")
-        return data
+        return bytes(data)
 
     def meta(self, body_id: str) -> dict[str, Any]:
         slot = self._slots[body_id]

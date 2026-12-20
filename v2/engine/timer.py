@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import heapq
+import math
 from typing import Any
 
 INF = float("inf")
@@ -27,15 +28,29 @@ class TimerHeap:
         self.rejected: list[str] = []
 
     # ---- 注册 ----
+    @staticmethod
+    def _number(value: Any) -> float | None:
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return None
+        f = float(value)
+        return None if math.isnan(f) else f
+
     def register(self, body_id: str, kind: str, interval: float, end_time: float, now: float) -> bool:
-        if interval <= 0:
-            self.rejected.append(f"{body_id}:{kind} interval<=0")
+        if not isinstance(body_id, str) or not body_id or not isinstance(kind, str) or not kind:
+            self.rejected.append("body_id/kind invalid")
             return False
-        if end_time != INF and end_time <= now:
+        iv, et, nw = self._number(interval), self._number(end_time), self._number(now)
+        if iv is None or not math.isfinite(iv) or iv <= 0:
+            self.rejected.append(f"{body_id}:{kind} interval invalid")
+            return False
+        if et is None or et == float("-inf") or nw is None or not math.isfinite(nw):
+            self.rejected.append(f"{body_id}:{kind} end_time/now invalid")
+            return False
+        if et != INF and et <= nw:
             self.rejected.append(f"{body_id}:{kind} end_time<=now")
             return False
         self._seq += 1
-        heapq.heappush(self._heap, (now + interval, self._seq, body_id, kind, interval, end_time))
+        heapq.heappush(self._heap, (nw + iv, self._seq, body_id, kind, iv, et))
         return True
 
     # ---- 触发 ----
@@ -50,6 +65,10 @@ class TimerHeap:
 
     def step(self, now: float) -> dict[str, Any] | None:
         """单步：若最早触发时刻 <= now，先续订再发布。返回 TimerEvent 载荷。"""
+        nw = self._number(now)
+        if nw is None or not math.isfinite(nw):
+            raise ValueError(f"非法定时时钟: {now!r}")
+        now = nw
         if self.earliest() > now:
             return None
         popped = self.pop_min()

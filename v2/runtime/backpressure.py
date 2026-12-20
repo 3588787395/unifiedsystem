@@ -39,6 +39,8 @@ class BackpressureStream(Stream):
         self.pushed = 0
 
     def push(self, event: dict[str, Any]) -> str:
+        if not isinstance(event, dict):
+            raise TypeError(f"事件必须是字典: {type(event).__name__}")
         self.pushed += 1
         if len(self.buffer) >= self.capacity:
             self.backpressure_hits += 1
@@ -70,21 +72,32 @@ class BackpressureBus(Bus):
     """替换流实现：declare 产出 BackpressureStream；订阅校验契约复述；快照含队列。"""
 
     def declare(self, contract: dict[str, Any]) -> Stream:
+        if not isinstance(contract, dict):
+            raise TypeError("流契约必须是字典")
         name = contract["name"]
-        capacity = int(contract.get("capacity", 1024))
+        capacity = contract.get("capacity", 1024)
+        pending_capacity = contract.get("pendingCapacity", capacity)
+        for label, value in (("capacity", capacity), ("pendingCapacity", pending_capacity)):
+            if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+                raise ValueError(f"流 {label} 必须是正整数: {value!r}")
+        policy = contract.get("backpressure", "block")
+        if policy not in ("block", "drop", "alert"):
+            raise ValueError(f"非法背压策略: {policy!r}")
         stream = BackpressureStream(
             name=name,
             schema=contract.get("schema", "json"),
             payload=contract.get("payloadSemantics", "snapshot"),
-            backpressure=contract.get("backpressure", "block"),
+            backpressure=policy,
             capacity=capacity,
         )
-        stream.pending_capacity = int(contract.get("pendingCapacity", capacity))
+        stream.pending_capacity = pending_capacity
         self.streams[name] = stream
         return stream
 
     def subscribe(self, body_id: str, stream_name: str, backpressure: str | None = None) -> None:
-        if stream_name not in self.streams:
+        if not isinstance(body_id, str) or not body_id:
+            raise ValueError(f"订阅 body_id 必须是非空字符串: {body_id!r}")
+        if not isinstance(stream_name, str) or stream_name not in self.streams:
             raise KeyError(f"订阅未声明流: {stream_name}")
         contract = self.streams[stream_name].backpressure
         if backpressure is not None and backpressure != contract:
@@ -133,25 +146,65 @@ class BackpressureBus(Bus):
             "backpressure": dict(self.backpressure),
         }
 
+    @staticmethod
+    def _count(value: Any, label: str) -> int:
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            raise ValueError(f"快照计数非法 {label}: {value!r}")
+        return value
+
     def restore_state(self, state: dict[str, Any]) -> None:
-        for name, row in (state.get("streams") or {}).items():
-            stream = self.streams.get(name)
-            if stream is None:
-                continue
-            stream.buffer = deque(row.get("buffer") or ())
-            stream.pending_block = deque(row.get("pending_block") or ())
-            stream.sent = int(row.get("sent", 0))
-            stream.dropped = int(row.get("dropped", 0))
-            stream.blocked = int(row.get("blocked", 0))
-            stream.promoted = int(row.get("promoted", 0))
-            stream.overflow = int(row.get("overflow", 0))
-            stream.pushed = int(row.get("pushed", 0))
-            stream.backpressure_hits = int(row.get("backpressure_hits", 0))
-        subs = state.get("subscriptions") or {}
-        if subs:
-            self.subscriptions = {k: list(v) for k, v in subs.items()}
-        self.delivered = int(state.get("delivered", 0))
-        self.backpressure = dict(state.get("backpressure") or {})
+        if not isinstance(state, dict):
+            raise TypeError("总线快照必须是字典")
+        raw_streams = state.get("streams")
+        if not isinstance(raw_streams, dict):
+            raise ValueError("总线快照缺少 streams 字典")
+        if set(raw_streams) != set(self.streams):
+            raise ValueError(f"总线快照流集合不匹配: {sorted(raw_streams)} != {sorted(self.streams)}")
+        planned: dict[str, dict[str, Any]] = {}
+        count_keys = ("sent", "dropped", "blocked", "promoted", "overflow", "pushed", "backpressure_hits")
+        for name, row in raw_streams.items():
+            stream = self.streams[name]
+            if not isinstance(row, dict):
+                raise ValueError(f"流快照非法: {name}")
+            missing = [k for k in ("buffer", "pending_block", *count_keys) if k not in row]
+            if missing:
+                raise ValueError(f"流快照缺字段 {name}: {missing}")
+            buffer = row["buffer"]
+            pending = row["pending_block"]
+            if not isinstance(buffer, list) or not isinstance(pending, list):
+                raise ValueError(f"流快照队列必须是列表: {name}")
+            if any(not isinstance(e, dict) for e in (*buffer, *pending)):
+                raise ValueError(f"流快照队列元素必须是字典: {name}")
+            if len(buffer) > stream.capacity or len(pending) > stream.pending_capacity:
+                raise ValueError(f"流快照队列越界: {name}")
+            counts = {k: self._count(row[k], f"{name}.{k}") for k in count_keys}
+            if counts["pushed"] != counts["sent"] + len(pending) + counts["dropped"]:
+                raise ValueError(f"流快照账目不守恒: {name}")
+            planned[name] = {"buffer": buffer, "pending_block": pending, **counts}
+        raw_subs = state.get("subscriptions")
+        if not isinstance(raw_subs, dict):
+            raise ValueError("总线快照缺少 subscriptions 字典")
+        subs: dict[str, list[str]] = {}
+        for name, members in raw_subs.items():
+            if name not in self.streams or not isinstance(members, list):
+                raise ValueError(f"总线快照订阅项非法: {name!r}")
+            if any(not isinstance(m, str) or not m for m in members) or len(set(members)) != len(members):
+                raise ValueError(f"总线快照订阅者非法: {name}")
+            subs[name] = list(members)
+        delivered = self._count(state.get("delivered", 0), "delivered")
+        raw_bp = state.get("backpressure", {})
+        if not isinstance(raw_bp, dict):
+            raise ValueError("总线快照 backpressure 必须是字典")
+        bp = {str(k): self._count(v, f"backpressure.{k}") for k, v in raw_bp.items()}
+        for name, row in planned.items():
+            stream = self.streams[name]
+            stream.buffer = deque(row["buffer"])
+            stream.pending_block = deque(row["pending_block"])
+            for k in count_keys:
+                setattr(stream, k, row[k])
+        self.subscriptions = subs
+        self.delivered = delivered
+        self.backpressure = bp
 
 
 class BackpressureEngine(Engine):
@@ -165,7 +218,9 @@ class BackpressureEngine(Engine):
         batch = self.bus.next_batch()
         routed = 0
         for stream_name, event in batch:
-            for body_id in self.bus.subscribers(stream_name):
+            for body_id in tuple(self.bus.subscribers(stream_name)):
+                if body_id not in self.bodies:
+                    raise KeyError(f"订阅者未注册统一体: {body_id}")
                 body = self.bodies[body_id]
                 count = self.counters.setdefault(body_id, {"in": 0, "out": 0})
                 count["in"] += 1

@@ -1,8 +1,8 @@
 {
   "schema": "v2.independence.check.v1",
   "ok": true,
-  "decisions_checked": 12,
-  "approved_checked": 4,
+  "decisions_checked": 13,
+  "approved_checked": 5,
   "issues": [],
   "decisions": [
     {
@@ -123,6 +123,18 @@
         "independent-auditor:o_000bBfP5VeO"
       ],
       "changed_files_count": 2,
+      "issues": []
+    },
+    {
+      "file": "DECISION-M-r34-self-hardening.json",
+      "id": "M-r34-self-hardening",
+      "status": "approved",
+      "author": "lead",
+      "approvers": [
+        "mentor-agent:o_000bLRTX9Lw",
+        "independent-auditor:o_000bBfP5VeO"
+      ],
+      "changed_files_count": 7,
       "issues": []
     }
   ],

@@ -242,8 +242,14 @@
       "body_form_bad": {}
     },
     "R6": {
-      "ok": true,
-      "changed_engine_files": [],
+      "ok": false,
+      "changed_engine_files": [
+        "v2/engine/bus.py",
+        "v2/engine/engine.py",
+        "v2/engine/envelope.py",
+        "v2/engine/snapshot.py",
+        "v2/engine/timer.py"
+      ],
       "baseline": "git diff HEAD -- v2/engine + untracked under v2/engine"
     },
     "R7": {
@@ -251,20 +257,20 @@
       "meta_lines": 607,
       "meta_budget": 660,
       "meta_over": false,
-      "engine_lines": 332,
+      "engine_lines": 386,
       "budget_constant": "engine 行数为常数；meta ≤660",
       "business_names_in_meta": [],
       "extra_template_does_not_change_meta_lines": true
     }
   },
-  "ok": true,
+  "ok": false,
   "summary": {
     "R1": true,
     "R2": true,
     "R3": true,
     "R4": true,
     "R5": true,
-    "R6": true,
+    "R6": false,
     "R7": true
   }
 }

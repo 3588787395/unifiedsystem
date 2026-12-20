@@ -14,6 +14,12 @@ class Stream:
     __slots__ = ("name", "schema", "payload", "backpressure", "capacity", "buffer", "sent", "dropped", "backpressure_hits")
 
     def __init__(self, name: str, schema: str, payload: str, backpressure: str = "block", capacity: int = 1024) -> None:
+        if not isinstance(name, str) or not name:
+            raise ValueError("流 name 必须是非空字符串")
+        if isinstance(capacity, bool) or not isinstance(capacity, int) or capacity <= 0:
+            raise ValueError(f"流 capacity 必须是正整数: {capacity!r}")
+        if backpressure not in ("block", "drop", "alert"):
+            raise ValueError(f"非法背压策略: {backpressure!r}")
         self.name = name
         self.schema = schema
         self.payload = payload
@@ -26,6 +32,8 @@ class Stream:
 
     def push(self, event: dict[str, Any]) -> str:
         """投递一条事件；返回 backpressure 信号（ok / block / drop）。"""
+        if not isinstance(event, dict):
+            raise TypeError(f"事件必须是字典: {type(event).__name__}")
         self.sent += 1
         if len(self.buffer) >= self.capacity:
             self.backpressure_hits += 1
@@ -53,13 +61,18 @@ class Bus:
 
     # ---- 流 ----
     def declare(self, contract: dict[str, Any]) -> Stream:
+        if not isinstance(contract, dict):
+            raise TypeError("流契约必须是字典")
         name = contract["name"]
+        raw_capacity = contract.get("capacity", 1024)
+        if isinstance(raw_capacity, bool) or not isinstance(raw_capacity, int) or raw_capacity <= 0:
+            raise ValueError(f"流 capacity 必须是正整数: {raw_capacity!r}")
         stream = Stream(
             name=name,
             schema=contract.get("schema", "json"),
             payload=contract.get("payloadSemantics", "snapshot"),
             backpressure=contract.get("backpressure", "block"),
-            capacity=int(contract.get("capacity", 1024)),
+            capacity=raw_capacity,
         )
         self.streams[name] = stream
         return stream
@@ -69,7 +82,9 @@ class Bus:
 
     # ---- 订阅 ----
     def subscribe(self, body_id: str, stream_name: str) -> None:
-        if stream_name not in self.streams:
+        if not isinstance(body_id, str) or not body_id:
+            raise ValueError(f"订阅 body_id 必须是非空字符串: {body_id!r}")
+        if not isinstance(stream_name, str) or stream_name not in self.streams:
             raise KeyError(f"订阅未声明流: {stream_name}")
         self.subscriptions.setdefault(stream_name, [])
         if body_id not in self.subscriptions[stream_name]:
@@ -80,6 +95,8 @@ class Bus:
 
     # ---- 投递 ----
     def publish(self, stream_name: str, event: dict[str, Any]) -> str:
+        if not isinstance(stream_name, str) or stream_name not in self.streams:
+            raise KeyError(f"发布未声明流: {stream_name}")
         signal = self.streams[stream_name].push(event)
         if signal != "ok":
             self.backpressure[stream_name] = self.backpressure.get(stream_name, 0) + 1

@@ -1,0 +1,59 @@
+{
+  "id": "M-r34-self-hardening",
+  "title": "R34 自硬化：引擎/背压/审计链边界输入 fail-closed 与快照完整性校验（测试版冻结层增量）",
+  "author": "lead",
+  "status": "approved",
+  "created": "2026-12-20",
+  "changed_files": [
+    "v2/engine/bus.py",
+    "v2/engine/engine.py",
+    "v2/engine/envelope.py",
+    "v2/engine/snapshot.py",
+    "v2/engine/timer.py",
+    "v2/runtime/backpressure.py",
+    "v2/evolution.py"
+  ],
+  "sha256_before": {
+    "v2/engine/bus.py": "ae21f1bc5c194ccad45a464d5442d08f3ff39ea75b5c7e9fec02d09bbcf36e9d",
+    "v2/engine/engine.py": "024d6ce55ad9f7980c487a142fb14bf1c99b3fd2512fff68de8e4a6082654f21",
+    "v2/engine/envelope.py": "7515ef077aea75d03d289047a77b78ef111ad1d72c52904ef230cd372dc7d951",
+    "v2/engine/snapshot.py": "ebc5c1b4d9258c2d6c07b73727b263a7419b0ccc13badf851f045b990828b9d0",
+    "v2/engine/timer.py": "8fdc706aec1a0ec552d14a7ac04868006743f766e9a07465c93fabef9e4c686d",
+    "v2/runtime/backpressure.py": "2c533169e2a1fff6268d15df98f2d8f284cf9eb6c15d2766fe7712f0686df1ef",
+    "v2/evolution.py": "89e0db7f509c0bc98755c100e076bb1030dcd8ec908e637aa04bd6b7c8bf4914"
+  },
+  "sha256_after": {
+    "v2/engine/bus.py": "4e77082fefcab3ff8e69f582cef4c0a6545c83e5811c44055801776013dfa7d3",
+    "v2/engine/engine.py": "e003297a1a5d26e087e0d33ad5d1ed16d6d45429553901b21e48081f61e63f4c",
+    "v2/engine/envelope.py": "f03846f6856deb73ceb09d0947603096bf10c07a575b76a757e739dffdc339d5",
+    "v2/engine/snapshot.py": "8539f1e9bb0f7b83175fabe9391d7d07e17430cd66433c8d0ac67c09c29323d7",
+    "v2/engine/timer.py": "20f182bfd8de92ef16addba5f74302efcee275d47904af03bdbce9c7c582e99a",
+    "v2/runtime/backpressure.py": "a4ffa2bac2e311f6e50e3168d9c411b5108d023a21c7283f20e702d51c298670",
+    "v2/evolution.py": "5c35ce1baf4ee8c3b7ea331e5d07c3a9339c9b2045bc2f09cdec7cfd6941a95b"
+  },
+  "change": "engine/{timer,envelope,bus,engine,snapshot}.py：拒绝非有限/布尔/非数值定时参数与时钟、非法事件 payload/meta/时间戳并深拷贝隔离输入、非法流 capacity/背压策略/空订阅者/非字典事件、未知流与未注册订阅者 fail-closed、投递中订阅表快照避免当前批次被热变更、快照 put 严格类型与 bytes 隔离；runtime/backpressure.py：declare 严格校验 capacity/pendingCapacity/策略，restore_state 全量校验流集合/队列边界/账目守恒/订阅表并精确恢复空订阅表，deliver 订阅快照；evolution.py：verify 对损坏 JSON/非对象记录返回 ok=false+问题而不崩溃。全部保持既有合法输入语义与 13/13 行为、数值黄金、第二 oracle 不变。 补正：BackpressureStream.push 入口同样拒绝非 dict 事件（含满队列分支且账目不变）；AuditChain.verify 二进制安全读取并对非法 UTF-8/截断多字节行返回问题不崩溃。",
+  "evidence": [
+    "v2/tests/test_r34_self_hardening.py",
+    "v2/evidence/test-layers/report.json",
+    "v2/evidence/test-layers/report.md"
+  ],
+  "document_basis": "v2/specs/mentor-led-iteration.md §5 测试版冻结层由导师与独立审核两名互异非作者代理代行审批；用户要求“程序自身经得起任何考验、不依托外物”下的内部自硬化。",
+  "rollback": "按 sha256_before 恢复 7 文件（engine 5 + runtime/backpressure.py + evolution.py），重跑 lock.py verify、全量 pytest/unittest/layers/first gate 与候选回归；不触碰 second-oracle 期望与 stable-review 既有候选证据。",
+  "approvers": [
+    "mentor-agent:o_000bLRTX9Lw",
+    "independent-auditor:o_000bBfP5VeO"
+  ],
+  "approval_note": "按 v2/specs/mentor-led-iteration.md §5 测试版冻结层由两名互异非作者代理代行审批；复核缺陷修复后双方均明确同意签署最新版 DECISION-M-r34-self-hardening（决策文件 sha256 980612ecff010a0777ae27ac935477c0d01d8ac177bb5959e4227ab76269b06e）。",
+  "approval_records": [
+    {
+      "approver": "mentor-agent:o_000bLRTX9Lw",
+      "decision": "approved",
+      "basis": "§5；7/7 文件 HEAD==before、磁盘==after；新测 9 passed 与相关子集 131 passed；核验 BackpressureStream.push 在计数前拒非 dict 事件（含满队列）与 AuditChain.verify 锁内读 bytes 逐行 UTF-8 解码、非法 UTF-8/截断行记 problems 不崩溃；用户要求内部自硬化，不依赖外部。"
+    },
+    {
+      "approver": "independent-auditor:o_000bBfP5VeO",
+      "decision": "approved",
+      "basis": "独立复核后两项拒绝缺陷均修复：BackpressureBus.publish 非 dict 事件在 block/drop/alert 与满队列分支均 TypeError 且快照/账目不变；AuditChain.verify 对非法 UTF-8/截断/非对象/坏 JSON 返回 ok=false+problems；新测 9 passed；无放宽既有语义、无 second-oracle/外部包/stable-review 字节夹带。"
+    }
+  ]
+}

@@ -20,7 +20,7 @@ LAYER_RULES: dict[str, dict[str, Any]] = {
                                      "test_pure_config_workbench.py", "test_gate_operator_layer.py", "test_gate_switch_viz.py", "test_ui_e2e_browser.py", "test_h2_cli_exhaustive.py", "test_p2e_numeric_golden.py", "test_external_ref_bundle.py", "test_independence_policy.py", "test_r33_delivery_packets.py"]},
     "L2": {"name": "镜像", "files": ["test_t28_bytes.py", "test_meta_generation.py", "test_compile_elimination.py"]},
     "L3": {"name": "注入", "files": ["test_formation_block.py", "test_env_rules.py", "test_body_form.py",
-                                     "test_anomaly_rules.py", "test_backpressure_s9.py", "test_module_switch.py"]},
+                                     "test_anomaly_rules.py", "test_backpressure_s9.py", "test_module_switch.py", "test_r34_self_hardening.py"]},
     "L4": {"name": "白盒", "files": ["test_engine.py", "test_stage2_fullspace.py", "test_stage2_delay_feedback.py",
                                      "test_signal_pool.py", "test_materializer.py", "test_dashboard_view.py",
                                      "test_protocol_visual.py", "test_ui_visualization.py", "test_terminal_contract.py",
