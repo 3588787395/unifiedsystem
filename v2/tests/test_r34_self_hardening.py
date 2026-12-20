@@ -234,6 +234,25 @@ def test_backpressure_restore_state_rejects_corrupt_snapshots():
     assert dst.snapshot_state() == empty
 
 
+def test_backpressure_restore_rejects_unknown_backpressure_keys_without_mutating():
+    good = _bp_bus(capacity=2, pending=1)
+    good.subscribe("worker", "s")
+    good.publish("s", {"i": 0})
+    state = good.snapshot_state()
+    dst = _bp_bus(capacity=2, pending=1)
+    dst.subscribe("old", "s")
+    before = dst.snapshot_state()
+    for key in ("ghost", 1, None, ""):
+        bad = copy.deepcopy(state)
+        bad["backpressure"][key] = 1
+        with pytest.raises((TypeError, ValueError)):
+            dst.restore_state(bad)
+        assert dst.snapshot_state() == before
+    # backpressure 中声明的流键允许省略（旧快照兼容），已有键值必须合法
+    dst.restore_state(state)
+    assert dst.snapshot_state() == state
+
+
 def test_backpressure_randomized_accounting_and_restore_roundtrip():
     for seed in range(10):
         rng = random.Random(seed)

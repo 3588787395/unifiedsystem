@@ -195,7 +195,11 @@ class BackpressureBus(Bus):
         raw_bp = state.get("backpressure", {})
         if not isinstance(raw_bp, dict):
             raise ValueError("总线快照 backpressure 必须是字典")
-        bp = {str(k): self._count(v, f"backpressure.{k}") for k, v in raw_bp.items()}
+        bp: dict[str, int] = {}
+        for name, value in raw_bp.items():
+            if not isinstance(name, str) or name not in self.streams:
+                raise ValueError(f"总线快照 backpressure 含未声明流键: {name!r}")
+            bp[name] = self._count(value, f"backpressure.{name}")
         for name, row in planned.items():
             stream = self.streams[name]
             stream.buffer = deque(row["buffer"])

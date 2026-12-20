@@ -1,0 +1,40 @@
+{
+  "id": "N-r34-backpressure-snapshot-keys",
+  "title": "R34 审核 D2 补正：背压快照 backpressure 键必须属于已声明流且原子拒绝（测试版冻结层增量）",
+  "author": "lead",
+  "status": "approved",
+  "created": "2026-12-20",
+  "changed_files": [
+    "v2/runtime/backpressure.py"
+  ],
+  "sha256_before": {
+    "v2/runtime/backpressure.py": "a4ffa2bac2e311f6e50e3168d9c411b5108d023a21c7283f20e702d51c298670"
+  },
+  "sha256_after": {
+    "v2/runtime/backpressure.py": "defa9c0d05c658c346830245604995b5d3ff134282959285931f6e4d30b4256e"
+  },
+  "change": "restore_state 校验 backpressure 字典的每个键必须是非空已声明流名（恰好属于 self.streams 字符串键集合），否则在修改任何流/订阅/账目前抛 ValueError；保留旧快照可省略 backpressure 键的兼容性。同步在 test_r34_self_hardening.py 新增先测后开发用例（9→10 用例）：未知/非字符串/空键均拒绝且目标总线状态不变；修正 VERDICT-70 D2 残余；不改变合法行为、second-oracle、数值黄金 13/13。",
+  "evidence": [
+    "v2/tests/test_r34_self_hardening.py",
+    "v2/evidence/audit/VERDICT-70-r34-strict-final-audit.md"
+  ],
+  "document_basis": "v2/specs/mentor-led-iteration.md §5 测试版冻结层由两名互异非作者代理代行审批；VERDICT-70 D2 残余加固由用户持续自硬化要求驱动。",
+  "rollback": "按 sha256_before 恢复 v2/runtime/backpressure.py，重跑 pytest/unittest/layers/first gate/lock verify；不触碰旧候选证据。",
+  "approvers": [
+    "mentor-agent:o_000bLRTX9Lw",
+    "independent-auditor:o_000bBfP5VeO"
+  ],
+  "approval_note": "草案文件 sha256 f5c5be7cd9acacc77c6c817d24963b7a6495975119ce54af7567a4f59dc374bb 获两名互异非作者代理复核并 approved；填入 approvers/approval_records 后本文件字节与 sha256 相应变化属签名回填，草案内容（changed_files/sha256_before/sha256_after/change）未改。D1 勘误：DECISION-M approval_note 的 980612ec 为加入 approval_records 前草案指纹，最终已签并受审文件有效指纹为 a58ab59f8ad2f597b8841cd2ff0a81c64b5e981a91226b0d2485349ef27e2428；历史 sealed 文件不改，以 VERDICT-70 D1 与本记录为勘误。",
+  "approval_records": [
+    {
+      "approver": "mentor-agent:o_000bLRTX9Lw",
+      "decision": "approved",
+      "basis": "§5 测试版冻结层双人互异非作者审批；核验 DECISION-N 草案 sha256 f5c5be7cd9acacc77c6c817d24963b7a6495975119ce54af7567a4f59dc374bb：changed_files 仅 v2/runtime/backpressure.py，HEAD == sha256_before a4ffa2ba…2670、磁盘 == sha256_after defa9c0d…256e。D2 验证：restore_state 在任何流/订阅/账目写入前校验 backpressure 每键为非空字符串且属于 self.streams，未知/非字符串/空键均抛 ValueError 且失败后目标总线 snapshot_state() 与调用前完全相同；backpressure 键可省略的旧快照兼容性保留（合法快照恢复后与源快照全等）；新增用例 test_backpressure_restore_rejects_unknown_backpressure_keys_without_mutating 后 test_r34_self_hardening.py 10 passed，相关子集 159 passed。D1 勘误确认：R34 签署时核验文件指纹为 980612ecff010a0777ae27ac935477c0d01d8ac177bb5959e4227ab76269b06e（当时 status=pending、approvers=[]、无 approval_records），回填 approvers/approval_records/approval_note 后文件 sha 变为 a58ab59f8ad2f597b8841cd2ff0a81c64b5e981a91226b0d2485349ef27e2428，sha256_before/after 与受审内容未变；980612ec 为草案指纹、a58ab59f 为最终已签文件有效指纹；不篡改已 seal 的 DECISION-M，以 VERDICT-70 D1 + 本 approval_records 为勘误。"
+    },
+    {
+      "approver": "independent-auditor:o_000bBfP5VeO",
+      "decision": "approved",
+      "basis": "独立复核 DECISION-N 草案 sha256 f5c5be7cd9acacc77c6c817d24963b7a6495975119ce54af7567a4f59dc374bb；v2/runtime/backpressure.py before a4ffa2ba… 与 HEAD 一致、after defa9c0d… 与磁盘一致；改动仅该实现文件与新增测试，无其他冻结层夹带。restore_state 在修改任何状态前校验 backpressure 每个键为已声明流名字符串，未知/非字符串/空键均 ValueError 且目标总线快照不变，省略键旧快照兼容；新测 test_r34_self_hardening.py 10 passed。确认 D1 勘误：DECISION-M approval_note 中的 980612ec… 为加入 approval_records 前草案指纹，最终已签并受审文件有效指纹为 a58ab59f8ad2f597b8841cd2ff0a81c64b5e981a91226b0d2485349ef27e2428（与磁盘及 stable-review MANIFEST 一致）；历史已 seal 的 DECISION-M 不改，以 VERDICT-70 D1 与本记录为勘误。"
+    }
+  ]
+}
