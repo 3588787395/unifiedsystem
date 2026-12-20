@@ -2,8 +2,8 @@
 
 > **状态：DRAFT / 未签署**。本包由 AI 主代理整理，仅作为稳定版人类终审的预置材料；**不含任何人类签名、预填结论或 AI 代签**。稳定版是否放行只能由 ≥2 名互异、非作者人类书面决定。
 
-- 当前候选：tag `stable-candidate-r36` = commit `4109f73`（R36 原子恢复 DECISION-O 双签 approved + seal；R35/R34 历史只读；R36 增量内部审核 VERDICT-72 已记录：P0-1~P0-4 通过、P0-5 外部/人类开放，不构成稳定版放行；中途候选 `ab9971d` 的清单旧哈希失败已在 `4109f73` 修复并如实留档）
-- 最近独立裁决：**不通过 / 不合格**（VERDICT-71 R35：P0-1~P0-4 通过、P0-5 外部/人类不通过；D1 闭环、D2 关闭；REQ 13/17 通过、约束 99 条、H 25/25、WB 14/14、NC 11/13 关闭）；R36 原子恢复补正待 R36 独立审核复核，外部/人类开放项不变，不得视为稳定版放行
+- 当前候选：tag `stable-candidate-r41` = commit `b3f2070`（R37–R41 内部自硬化：观测账本有界 + `meta.problems` 真实发布/消费 DECISION-P、state.fields 声明补齐 DECISION-Q/T、`hot_sync` 公开生命周期 API 与 E5 修正 DECISION-R/S、`term.display` 消费 `test.results` DECISION-U；`DECISION-P..U` 均 AI 内部双签 approved + seal；全量 627 passed、unittest 11 OK、R1–R7 全 true、independence 21 决策/13 approved/0 issues）；候选 tag 的托管 CI/v2-seal 复跑尚未执行，属于当前候选待补项
+- 最近独立裁决（AI 审核，非人类）：VERDICT-72 对应 R36 候选 `4109f73`：P0-1~P0-4 通过、P0-5 外部/人类开放，最终 **不通过 / 不合格**；R37–R41 仅内部加固，不改变外部/人类开放项，也未新增独立审核裁决；**不得视为稳定版放行**
 - 使用前请按 `REPRODUCE.md` / `reproduce.sh` 自行复跑（预期输出哈希见 `reproduce-expected.json`，环境依赖见 `ENVIRONMENT.md`）；治理前置见 `RISK-REGISTER.md`（单一风险/未关闭项来源）、`EXTERNAL-INPUT-SOP.md`、`RELEASE-AND-ROLLBACK.md`、`EVIDENCE-ARCHIVE.md`；签署请使用 `HUMAN-SIGN-OFF-TEMPLATE.md`（空白）。
 
 ## ① 需求源与最终验收（17 REQ 二元矩阵）
@@ -61,7 +61,7 @@
 3. **REQ-01 / REQ-11 / REQ-13 / REQ-15**：依赖外部独立对照、阶段四稳定治理封存与量化交易业务级黄金场景/外部黄金向量；本包不软化口径。
 4. **NC-01 / NC-02**：H/WB 已 25/25、14/14 覆盖且 H2 CLI-only 残余已关闭；完整度验收仍须稳定版人类终审。
 5. **STAGE-4**：内部 B1–B4/N=20/回滚/引擎不参与证据齐，但外部独立性与人类终审/阶段四件稳定治理封存未完成，维持不通过。
-6. **已知非阻断残差**：`signal_pool` 子体 delay/drain 内联在父体生成代码未单独注册进引擎；`src.signal.last_base`、`signal_pool` 额外键不在声明 fields；第二 oracle/golden 均为内部手算非外部来源（见 `KNOWN-RESIDUALS.md`）。
+6. **已知非阻断残差**：`signal_pool` 子体 delay/drain 内联在父体生成代码未单独注册进引擎（P1-E，待排期）；`src.signal`/`signal_pool`/`tick_source`/`meta.self`/`term.display` 的 state.fields 声明缺口已在 R38/R40 关闭；`dashboard.frames` 仍为旁路观测流、`test.requests` 仍无配置内生产者（下一步计划见项目主目录计划文档）；第二 oracle/golden 均为内部手算非外部来源（见 `KNOWN-RESIDUALS.md`）。
 
 ## ⑤ 封存备份与哈希清单
 
@@ -70,6 +70,7 @@
 - R32 托管原始件：`v2/evidence/r32/hosted/`（CI run 50519821057 / v2-seal run 50519821060，head `cd62290`，原始件哈希见 `hosted-evidence-meta.json`）。
 - **R36 原子恢复托管复跑（当前候选）**：候选 tag `stable-candidate-r36` = commit `4109f73`；main runs `50571429570` / `50571429561` success、tag runs `50571432395` / `50571432379` success；R36 DECISION-O 双签 approved（engine/engine.py 与 runtime/backpressure.py 先全量解码与校验，再原子提交 body 状态，损坏/缺失快照不部分覆盖）。R35 历史候选 tag `stable-candidate-r35` = `53b3e57`（CI `50565299113` / v2-seal `50565299140` success，原始件 `v2/evidence/r35/` 保留只读）；R34 历史候选见 `v2/evidence/r34/`。
 - **R33 历史候选**：tag `stable-candidate-r33` = commit `9543048`；CI `50550717740` / v2-seal `50550717722` success，原始件见 `v2/evidence/r33/`（保留只读）。
+- **R37–R41 内部自硬化（候选 tag `stable-candidate-r41` = `b3f2070`）**：R37 `DECISION-P-r37-observability-meta-problem`（`Engine.OBSERVATION_LIMIT=4096` 有界滑动窗口、MetaBody 在 ConfigChange 上真实校验/装配并向 `meta.problems` 发布 ProblemEvent、TerminalBody 消费登记，2 新用例至 16）；R38 `DECISION-Q-r38-declared-state-fields`（`src.signal`/`signal_pool` 补齐 state.fields）；R39 `DECISION-R/S`（`Bus.unsubscribe`/`TimerHeap.unregister`/模块级 `remove_body`，`hot_sync` 不再直改引擎私有结构，E5 公共 callable 契约保持）；R40 `DECISION-T-r40-more-declared-state-fields`（`tick_source`/`meta.self`/`term.display` state.fields 补齐运行期键）；R41 `DECISION-U-r41-test-results-consumer`（`term.display` 订阅 `test.results` 并登记最近 32 条 `TestResultEvent`，闭合该流拓扑）；全量 **627 passed**、unittest 11 OK、test_first_gate 53/0、`cli.py verify` mismatches=[]、带基线 `lock.py verify` 通过、independence_check 21 决策/13 approved/0 issues、R1–R7 全 true；`seal.lock.json` sha256 `7f4b866140f3f1d9603ed890bf84ab9be5af0692b0282299ee1bf5d934b39e42`。R41 候选尚无托管 CI/v2-seal 原始件（待补，不冒充已跑）。
 - 审核裁决：`v2/evidence/audit/VERDICT-68-r32-strict-final-audit.md`、`VERDICT-69-r33-incremental-audit.md`、`VERDICT-70-r34-strict-final-audit.md` 与 `reviewer-20261219-r32/`、`reviewer-20261220-r33/`、`reviewer-20261220-r34/`、`VERDICT-71-r35-incremental-audit.md` 与 `reviewer-20261220-r35/`（sha 见各自 MANIFEST）；R35 增量审核 P0-1~P0-4 通过、D1 闭环、D2 关闭，最终仍因外部/人类开放项不通过。
 
 ## ⑥ 稳定版人类终审签署区（空白 · 必须由人类填写）

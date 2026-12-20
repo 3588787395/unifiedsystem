@@ -1,10 +1,10 @@
 {
   "schema": "v2.stable-review.candidate-pointer.v1",
-  "candidate_tag": "stable-candidate-r36",
+  "candidate_tag": "stable-candidate-r41",
   "resolve_commit": "git rev-parse stable-candidate-r36^{commit}",
-  "scope": "R36 atomic restore hardening + DECISION-O approval + hosted archive; any later commit outside archive invalidates this stable review target and requires re-sign",
+  "scope": "R37-R41 internal self-hardening + DECISION-P..U approvals + seal; candidate tag stable-candidate-r41=b3f2070; hosted CI/v2-seal for r41 pending; any later commit outside archive invalidates this stable review target and requires re-sign",
   "seal_lock_sha256": "7f4b866140f3f1d9603ed890bf84ab9be5af0692b0282299ee1bf5d934b39e42",
-  "manifest_sha256": "c5264ad02b684a1dbb59e5a4d3262e5f1d5fa249d4019b4b3faba6967cfc6314",
+  "manifest_sha256": "f4c61b7164f53dc1d6125ce70efaed6534845ff8e9df2042125af53688913902",
   "manifest_file": "v2/evidence/stable-review/MANIFEST.json",
   "reproduce_expected_sha256": "2db4fc05228e39a50aa5126fc203de2558e14e8e0d3c9fb8c2d4df1161411604",
   "hosted_archive": "v2/evidence/r36/MANIFEST.json",
@@ -18,5 +18,6 @@
   "d3_fix_note": "stable-review 文档已同步当前候选 tag stable-candidate-r36=4109f73；reproduce-expected 保留实际录制基线 ab9971d 并注记与 4109f73 代码同树；manifest/reproduce 哈希已重算",
   "r37_note": "R37 DECISION-P seal 已更新 seal.lock；stable-review D3 同步刷新 manifest/pointer/reproduce 哈希。R37 为内部自硬化提交，不宣称稳定版放行。",
   "r39_note": "R39 DECISION-R/S 完成公开生命周期 API 与 E5 修正；seal.lock 更新，stable-review manifest/pointer 哈希同步。",
-  "r41_note": "R41 DECISION-U 闭合 test.results 拓扑（term.display 消费 TestResultEvent）；seal.lock 更新，stable-review manifest/pointer 哈希同步。内部自硬化，不宣称稳定版放行。"
+  "r41_note": "R37-R41 internal hardening (bounded observability, meta.problems, state.fields, public lifecycle API/E5 fix, term.display consumes test.results); seal.lock updated; manifest/pointer refreshed; 627 passed, 21 decisions/13 approved/0 issues. AI internal approvals only; DRAFT unsigned; human sign-off still required.",
+  "previous_candidate_tag": "stable-candidate-r36"
 }
