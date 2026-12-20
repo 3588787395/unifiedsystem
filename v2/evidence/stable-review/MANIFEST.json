@@ -2,7 +2,7 @@
   "schema": "v2.stable-review.manifest.v1",
   "status": "DRAFT",
   "prepared_at": "2026-12-20",
-  "base_review_head": "ab9971d",
+  "base_review_head": "4109f73",
   "signed": false,
   "files": [
     {
@@ -134,8 +134,13 @@
     },
     {
       "file": "v2/evidence/r36/MANIFEST.json",
-      "bytes": 480,
-      "sha256": "24476577986d5196fd3c46de000a2612354fca545d90fd2b0d94655e9c36145f"
+      "bytes": 2413,
+      "sha256": "5e35bef41e36a1c92c51cdbb6ee5f3b9983ea13d5157706e30613ae640adf74c"
+    },
+    {
+      "file": "v2/evidence/r36/hosted/hosted-evidence-meta.json",
+      "bytes": 5800,
+      "sha256": "9ec359537488b3ec36078cf9dc80f733f958f21f14d24f35c269cad12de47936"
     },
     {
       "file": "v2/locks/decisions/DECISION-M-r34-self-hardening.json",
