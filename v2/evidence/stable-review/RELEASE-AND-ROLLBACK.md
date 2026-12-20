@@ -9,7 +9,7 @@
 - R33：P0-A 外部参照接口包（WAITING_EXTERNAL_INPUT）、P0-B 身份分离机器规则、P0-C 稳定版终审包 DRAFT 与治理前置、P0-D 候选 tag `stable-candidate-r33` = head `9543048` 托管 CI 50550717740 / v2-seal 50550717722 成功；R33 增量审核及 P0-C 修复复验见 VERDICT-69（r33b）与 `reviewer-20261220-r33/`。
 - R34：内部自硬化（DECISION-M 双签 approved + seal）：引擎 timer/envelope/bus/engine/snapshot、runtime/backpressure、evolution 边界输入/损坏快照/损坏审计链 fail-closed，新增 9 用例；全量 617 passed、unittest 11 OK；历史候选 tag `stable-candidate-r34` = head `ea2645d`，托管 CI 50560490030 / v2-seal 50560490015 成功；VERDICT-70 审核 D1/D2 两个 P3（P0-1~4 通过、最终不通过维持外部/人类开放项）。
 - R35：按 VERDICT-70 D2 补正（DECISION-N 双签 approved）：`restore_state` 校验 backpressure 键必须属于已声明流且失败不污染状态；D1 以 DECISION-N approval_records 勘误（草案指纹 980612ec / 最终已签有效指纹 a58ab59f，历史文件不改）；新增 1 用例、全量 618 passed、unittest 11 OK；历史候选 tag `stable-candidate-r35` = head `53b3e57`，托管 CI 50565299113 / v2-seal 50565299140 成功。
-- R36：原子恢复自硬化（DECISION-O 双签 approved + seal）：`Engine`/`BackpressureEngine` 先全量解码并校验所有快照后统一提交 body.state，损坏/缺失快照/非法总线键不部分覆盖状态；新增 2 用例（共 12），全量 620 passed、unittest 11 OK；当前候选 tag `stable-candidate-r36` = head `ab9971d`；无外部/人类开放项关闭；P1-E 仍待排期。
+- R36：原子恢复自硬化（DECISION-O 双签 approved + seal）：`Engine`/`BackpressureEngine` 先全量解码并校验所有快照后统一提交 body.state，损坏/缺失快照/非法总线键不部分覆盖状态；新增 2 用例（共 12），全量 620 passed、unittest 11 OK；当前候选 tag `stable-candidate-r36` = head `4109f73`；无外部/人类开放项关闭；P1-E 仍待排期。
 
 ## 2. 人类拒绝 / 回滚步骤
 

@@ -42,6 +42,9 @@
   },
   "notes": [
     "clean clone of R36 candidate synced commit with clean env reproduce.sh passed 620; independence decisions_checked=15; V10 all under limit (attempt 1); timing values intentionally normalized, 25ms threshold not relaxed",
-    "reproduce.sh does not mutate tracked files except tests may refresh runtime evidence; run in clone/clean tree"
-  ]
+    "reproduce.sh does not mutate tracked files except tests may refresh runtime evidence; run in clone/clean tree",
+    "D3 修正：captured_from_commit 保留实际录制基线 ab9971d，同时标明最终候选 4109f73 与其代码同树"
+  ],
+  "candidate_commit": "4109f73",
+  "commit_equivalence_note": "4109f73 与 ab9971d 代码同树（差异仅 docs/evidence/测试清单），R36 baseline 对 4109f73 有效"
 }

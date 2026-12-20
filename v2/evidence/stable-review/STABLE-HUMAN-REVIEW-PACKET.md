@@ -2,7 +2,7 @@
 
 > **状态：DRAFT / 未签署**。本包由 AI 主代理整理，仅作为稳定版人类终审的预置材料；**不含任何人类签名、预填结论或 AI 代签**。稳定版是否放行只能由 ≥2 名互异、非作者人类书面决定。
 
-- 当前候选：tag `stable-candidate-r36` = commit `ab9971d`（R36 原子恢复 DECISION-O 双签 approved + seal；R35/R34 历史只读；R36 增量审核待独立审核出具）
+- 当前候选：tag `stable-candidate-r36` = commit `4109f73`（R36 原子恢复 DECISION-O 双签 approved + seal；R35/R34 历史只读；R36 增量内部审核 VERDICT-72 已记录：P0-1~P0-4 通过、P0-5 外部/人类开放，不构成稳定版放行；中途候选 `ab9971d` 的清单旧哈希失败已在 `4109f73` 修复并如实留档）
 - 最近独立裁决：**不通过 / 不合格**（VERDICT-71 R35：P0-1~P0-4 通过、P0-5 外部/人类不通过；D1 闭环、D2 关闭；REQ 13/17 通过、约束 99 条、H 25/25、WB 14/14、NC 11/13 关闭）；R36 原子恢复补正待 R36 独立审核复核，外部/人类开放项不变，不得视为稳定版放行
 - 使用前请按 `REPRODUCE.md` / `reproduce.sh` 自行复跑（预期输出哈希见 `reproduce-expected.json`，环境依赖见 `ENVIRONMENT.md`）；治理前置见 `RISK-REGISTER.md`（单一风险/未关闭项来源）、`EXTERNAL-INPUT-SOP.md`、`RELEASE-AND-ROLLBACK.md`、`EVIDENCE-ARCHIVE.md`；签署请使用 `HUMAN-SIGN-OFF-TEMPLATE.md`（空白）。
 
@@ -68,7 +68,7 @@
 - 提交链：`4945098`（VERDICT-68 审核包）← `a38d3ed`（r32 hosted）← `cd62290`（R32 V10 修复）← `6d72f79`（VERDICT-67）← `b651731`（r31 hosted）← `a9eea2a`（R31）。R33 交接包提交见 git log 与 `MANIFEST.json`。
 - 验收基线：`v2/evidence/r24/base-lock-before-r24.json`；`seal.lock.json` 保持 DECISION-L 后值（sha256 `c0cc178a…ad6542`）；`lock.py verify` 带基线 `LOCK_OK`、PENDING items=0；R34/R35/R36 冻结层改动分别由 DECISION-M（7 文件）、DECISION-N（runtime/backpressure.py）、DECISION-O（engine/engine.py + runtime/backpressure.py）批准；当前 `seal.lock.json` sha256 `2196be87…1eef903`（DECISION-O 更新 engine 组，带基线 LOCK_OK、PENDING 0）。
 - R32 托管原始件：`v2/evidence/r32/hosted/`（CI run 50519821057 / v2-seal run 50519821060，head `cd62290`，原始件哈希见 `hosted-evidence-meta.json`）。
-- **R36 原子恢复托管复跑（当前候选）**：候选 tag `stable-candidate-r36` = commit `ab9971d`；R36 DECISION-O 双签 approved（engine/engine.py 与 runtime/backpressure.py 先全量解码与校验，再原子提交 body 状态，损坏/缺失快照不部分覆盖）。R35 历史候选 tag `stable-candidate-r35` = `53b3e57`（CI `50565299113` / v2-seal `50565299140` success，原始件 `v2/evidence/r35/` 保留只读）；R34 历史候选见 `v2/evidence/r34/`。
+- **R36 原子恢复托管复跑（当前候选）**：候选 tag `stable-candidate-r36` = commit `4109f73`；main runs `50571429570` / `50571429561` success、tag runs `50571432395` / `50571432379` success；R36 DECISION-O 双签 approved（engine/engine.py 与 runtime/backpressure.py 先全量解码与校验，再原子提交 body 状态，损坏/缺失快照不部分覆盖）。R35 历史候选 tag `stable-candidate-r35` = `53b3e57`（CI `50565299113` / v2-seal `50565299140` success，原始件 `v2/evidence/r35/` 保留只读）；R34 历史候选见 `v2/evidence/r34/`。
 - **R33 历史候选**：tag `stable-candidate-r33` = commit `9543048`；CI `50550717740` / v2-seal `50550717722` success，原始件见 `v2/evidence/r33/`（保留只读）。
 - 审核裁决：`v2/evidence/audit/VERDICT-68-r32-strict-final-audit.md`、`VERDICT-69-r33-incremental-audit.md`、`VERDICT-70-r34-strict-final-audit.md` 与 `reviewer-20261219-r32/`、`reviewer-20261220-r33/`、`reviewer-20261220-r34/`、`VERDICT-71-r35-incremental-audit.md` 与 `reviewer-20261220-r35/`（sha 见各自 MANIFEST）；R35 增量审核 P0-1~P0-4 通过、D1 闭环、D2 关闭，最终仍因外部/人类开放项不通过。
 

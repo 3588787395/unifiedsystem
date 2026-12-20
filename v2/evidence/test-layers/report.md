@@ -15,7 +15,7 @@
 - `test_h2_cli_exhaustive.py` — 1 用例，sha256 `c64e47775bca7384…`，mtime_ns `1797700062497466000`
 - `test_p2e_numeric_golden.py` — 1 用例，sha256 `debc73831fb3e4f7…`，mtime_ns `1797700159011838000`
 - `test_external_ref_bundle.py` — 2 用例，sha256 `eefb357dcb923412…`，mtime_ns `1797719630338110000`
-- `test_independence_policy.py` — 2 用例，sha256 `2582aac2413b8e7d…`，mtime_ns `1797733692890639000`
+- `test_independence_policy.py` — 2 用例，sha256 `c355632581cfbbd7…`，mtime_ns `1797739330181214000`
 - `test_r33_delivery_packets.py` — 3 用例，sha256 `cbe966f11afa551a…`，mtime_ns `1797734065736028000`
 
 ## L2 镜像（3 文件 / 18 用例）

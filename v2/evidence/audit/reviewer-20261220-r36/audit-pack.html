@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VERDICT-72 · R36 增量独立审核包</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#16181d;--muted:#5b616e;--line:#dde1e8;--pass:#1a7f37;--fail:#b42318;--warn:#9a6700;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.55;}
+.wrap{max-width:1080px;margin:0 auto;padding:24px;}
+.banner{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--fail);border-radius:12px;padding:22px;}
+.banner h1{margin:0 0 6px;font-size:22px;}
+.verdict{display:inline-block;background:var(--fail);color:#fff;font-weight:700;padding:6px 14px;border-radius:8px;font-size:18px;margin:8px 0;}
+.meta{color:var(--muted);font-size:13px;}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:16px 0;}
+h2{font-size:16px;margin:0 0 12px;border-bottom:1px solid var(--line);padding-bottom:8px;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th,td{border:1px solid var(--line);padding:8px;vertical-align:top;text-align:left;}
+th{background:#f1f3f6;}
+.res,.pass{color:var(--pass);font-weight:700;}
+.fail{color:var(--fail);font-weight:700;}
+pre.ex{margin:0;font-size:12px;background:#0f1419;color:#e6edf3;padding:8px;border-radius:6px;white-space:pre-wrap;word-break:break-word;}
+.note{color:var(--muted);}
+.signoff{border:1px dashed var(--line);border-radius:10px;padding:16px;color:var(--muted);}
+.signoff table td{height:34px;}
+.open{color:var(--fail);}
+code{background:#f1f3f6;padding:1px 4px;border-radius:4px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="banner">
+  <h1>VERDICT-72 · 统一体系统 v2 R36 微增量严格二元独立审核包</h1>
+  <div class="verdict">最终验收结论：不通过 / 不合格</div>
+  <div class="meta">HEAD <code>767ad53e029c</code> · 候选 <code>stable-candidate-r36</code> = <code>4109f731b0d1</code> · 审核日期 2026-12-20 · 审核人：固定审核工程师（AI 复核，非人类审批人；不代签、不 seal）</div>
+</div>
+
+<section>
+  <h2>范围与方法</h2>
+  <p>R36 微增量：DECISION-O 双签 approved，引擎与背压引擎快照恢复原子化；沿用 R32/R33/R34/R35 台账逐条复核，open/fail 项维持不软化。</p>
+  <p class="note">严格二元（通过/不通过）；不采信主代理结论，全部实跑并落原始日志 raw/。独立复核 HEAD/tag、diff 范围、冻结层、DECISION-O 状态/双签互异非作者/records basis、before/after 与磁盘一致性；独立复跑定向 test_r34、independence_policy、全量 pytest、unittest、layers、first gate、lock 带基线/无基线、independence_check、ci R1–R7、verify_external_vectors、cli verify、bootstrap、independent_oracle、t28、stage3、stage4；干净克隆 4109f73 env -i 复跑 reproduce.sh 并规范化对照基线；自建探针核验 Engine 后序损坏/缺快照不部分覆盖前序 body、BackpressureEngine 坏总线/未知键不污染 body/bus、合法恢复正确；逐项核验 r36 hosted 与 stable-review 自洽性。</p>
+</section>
+
+<section>
+  <h2>P0 逐项对照</h2>
+  <table>
+    <thead><tr><th>P0 项</th><th>裁决</th><th>状态</th><th>事实 / 证据</th></tr></thead>
+    <tbody><tr><td><code>P0-1 DECISION-O 原子恢复补正实现</code></td><td class="pass">通过</td><td>已关闭</td><td>实读 engine.py：_decode_body_snapshots 先遍历全部 body 做 get（缺快照 KeyError）与 UTF-8/JSON 解码（非法转带 body_id 的 ValueError），全部成功后才统一写 body.state；BackpressureEngine.restore 先解码全部 body 快照，再解码总线快照并调用 bus.restore_state（内部在任何流/订阅/账目写入前完成全量校验，DECISION-N 已加固），全部通过后才提交 body.state。自建探针 raw/probe_r36.py 独立确认：坏 UTF-8/坏 JSON/缺快照拒绝且前序 body 不变；坏总线快照/未知 backpressure 键拒绝且 body 与总线状态不变；合法 roundtrip 状态正确（PROBE_R36_PASS）。仅 D2/原子性相关语义改动，无放宽/回归/吞异常。</td></tr><tr><td><code>P0-2 锁/审批/seal 一致性</code></td><td class="pass">通过</td><td>已关闭</td><td>DECISION-O status=approved；author=lead；approvers=[mentor-agent:o_000bLRTX9Lw, independent-auditor:o_000bBfP5VeO]，互异非作者；两条 records 均 approved。engine.py before e003297a…==53b3e57 blob、after 56eb4672…==磁盘==seal；backpressure.py before defa9c0d…==blob、after 2cf630b3…==磁盘；决策文件 sha 5e83df93…4fea341（4459B）。seal.lock 28 条目与磁盘全等；core/meta/seal/terminal 0 改动；PENDING 0。</td></tr><tr><td><code>P0-3 门禁/测试复跑</code></td><td class="pass">通过</td><td>已关闭</td><td>全量 620 passed 0 failed；定向 12 passed；independence_policy 2 passed；unittest 11 OK；layers/unclassified=[]；first gate 39/0；lock 带基线 LOCK_OK、无基线 fail-closed；independence 15/7/0；ci R1–R7 true；cli mismatches=[]；oracle 15 mutation；t28 13/13；stage3 100/100 all_done；stage4 all_ok。</td></tr><tr><td><code>P0-4 hosted 与 stable-review 证据自洽</code></td><td class="pass">通过</td><td>已关闭</td><td>r36 MANIFEST 11 文件、hosted meta 条目、SR MANIFEST files/key_evidence、CANDIDATE-POINTER 哈希与磁盘全等；复现基线 1645B sha 6b13753f… 与 reproduce-expected 全等；zip 与散落日志一致；skipped=[]；无绕过/泄露；50571015184 失败如实留档未冒充；签署区空白、MANIFEST signed=false、无代签/预填。</td></tr><tr><td><code>P0-5 外部独立性 / 人类终审 / 阶段四件</code></td><td class="fail">不通过</td><td>开放</td><td>G1/G2 外部独立性与身份冲突未闭环；REQ-01/11/13/15 fail；NC-01/02 open；STAGE-4 fail；稳定版人类终审未完成。R36 补正为内部健壮性加固，不改变上述外部/人类开放项。</td></tr></tbody>
+  </table>
+</section>
+
+<section>
+  <h2>实测门禁摘录（raw/ 原始日志）</h2>
+  <table>
+    <thead><tr><th>项目</th><th>摘录</th></tr></thead>
+    <tbody>
+      <tr><td>全量 pytest</td><td><pre class="ex">620 passed in 191.58s (0:03:11)</pre></td></tr>
+      <tr><td>定向 test_r34</td><td><pre class="ex">12 passed in 0.23s</pre></td></tr>
+      <tr><td>unittest discover</td><td><pre class="ex">Ran 11 tests in 3.727s
+OK</pre></td></tr>
+      <tr><td>layers</td><td><pre class="ex">{&quot;ok&quot;: true, &quot;layers&quot;: {&quot;L1&quot;: 12, &quot;L2&quot;: 3, &quot;L3&quot;: 7, &quot;L4&quot;: 36, &quot;L5&quot;: 3}, &quot;unclassified&quot;: []}</pre></td></tr>
+      <tr><td>first gate</td><td><pre class="ex">  &quot;ok&quot;: true,
+  &quot;checked&quot;: 39,
+  &quot;violations&quot;: [],
+      &quot;order_ok_at_record&quot;: true
+      &quot;order_ok_at_record&quot;: true
+      &quot;order_ok_at_record&quot;: true</pre></td></tr>
+      <tr><td>lock 带基线</td><td><pre class="ex">== cmd: env V2_BASELINE_LOCK=v2/evidence/r24/base-lock-before-r24.json python3 -X utf8 v2/tools/lock.py verify ==
+结界校验通过：7 组结界文件与锁文件一致，且无待审批项</pre></td></tr>
+      <tr><td>lock 无基线 fail-closed</td><td><pre class="ex">== cmd: env -u V2_BASELINE_LOCK python3 -X utf8 v2/tools/lock.py verify ==
+  - 锁差量检查无法进行：缺少可信基线，无法校验锁差量（fail-closed）：请设置 V2_BASELINE_LOCK（CI 由 base sha 导出）（fail-closed）</pre></td></tr>
+      <tr><td>independence_check</td><td><pre class="ex">{&quot;ok&quot;: true, &quot;decisions_checked&quot;: 15, &quot;issues&quot;: []}</pre></td></tr>
+      <tr><td>ci R1–R7</td><td><pre class="ex">  &quot;ok&quot;: true,
+    &quot;R1&quot;: true,
+    &quot;R7&quot;: true</pre></td></tr>
+      <tr><td>external vectors</td><td><pre class="ex">{&quot;status&quot;: &quot;WAITING_EXTERNAL_INPUT&quot;, &quot;ok&quot;: false, &quot;checks_total&quot;: null, &quot;passed&quot;: null, &quot;failed&quot;: null}</pre></td></tr>
+      <tr><td>干净克隆复跑 reproduce.sh</td><td><pre class="ex">4109f73 docs(r36): sync stable-review packet, pointer, baseline and archive to R36 (620 passed, DECISION-O atomic restore)
+{&quot;limit_ms&quot;: 25.0, &quot;median_ms&quot;: 7.147, &quot;p95_ms&quot;: 8.0319, &quot;max_ms&quot;: 8.942, &quot;all_under_limit&quot;: true, &quot;rounds&quot;: 30, &quot;attempts_used&quot;: 1, &quot;transient_spikes_recovered&quot;: false}
+620 passed in 88.61s (0:01:28)
+reproduce_rc=0</pre></td></tr>
+      <tr><td>R36 原子性探针</td><td><pre class="ex">valid_roundtrip: OK
+PROBE_R36_PASS</pre></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>计数台账（沿用 R32–R35 只读基线，R36 增量复核）</h2>
+  <table class="led">
+    <thead><tr><th>需求</th><th>约束</th><th>H 健壮性</th><th>WB 工作台</th><th>NC 关闭/开放</th></tr></thead>
+    <tbody><tr>
+      <td>13/17 通过（fail 4：REQ-01/11/13/15）</td>
+      <td>99 通过 / 0 fail</td>
+      <td>25/25</td>
+      <td>14/14</td>
+      <td>11 关闭 / 2 开放（NC-01/02）</td>
+    </tr></tbody>
+  </table>
+</section>
+
+<section>
+  <h2>非阻断缺陷（P3）</h2>
+  <ul><li><code>D3</code>（P3）：v2/evidence/stable-review/STABLE-HUMAN-REVIEW-PACKET.md 第 5、71 行 — packet  prose 将候选标签提交记为 ab9971d；实测 git rev-parse stable-candidate-r36 = 4109f731b0d1b845a527807ab3a9b7c8b16680ec。r36 MANIFEST/meta/pointer/reproduce-expected 均为 4109f73 且哈希自洽，仅 packet 正文候选提交标签滞后。</li></ul>
+</section>
+
+<section>
+  <h2>维持开放项（不软化）</h2>
+  <ul><li class="open">P2-e G1 外部性</li><li class="open">P2-e G2 身份冲突</li><li class="open">REQ-01</li><li class="open">REQ-11</li><li class="open">REQ-13</li><li class="open">REQ-15</li><li class="open">NC-01</li><li class="open">NC-02</li><li class="open">STAGE-4</li><li class="open">稳定版人类终审</li></ul>
+</section>
+
+<section>
+  <h2>阶段结论</h2>
+  <table>
+    <thead><tr><th>阶段</th><th>裁决</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>STAGE-0</td><td class="pass">通过</td><td>见 stage-ledger.json</td></tr>
+      <tr><td>STAGE-1</td><td class="pass">通过</td><td>见 stage-ledger.json</td></tr>
+      <tr><td>STAGE-2</td><td class="pass">通过</td><td>外部独立参照缺口保留（G1/G2）。</td></tr>
+      <tr><td>STAGE-3</td><td class="pass">通过</td><td>活部署 100/100，R1–R7 true。</td></tr>
+      <tr><td>STAGE-4</td><td class="fail">不通过</td><td>外部独立性、人类终审、阶段四件稳定封存未完成。</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="signoff">
+  <h2>稳定版人类终审签署区（空白 · 必须由人类填写）</h2>
+  <p>禁止任何 AI / 子代理填写、预签或代签。要求：≥2 名互异、非作者人类；签署前独立复跑 reproduce.sh 并审阅本包与审核包。测试版代理审批（mentor-agent / independent-auditor）不得代签。</p>
+  <table>
+    <thead><tr><th>署名人类 #1（必填）</th><th>机构/角色</th><th>日期</th><th>放行结论</th><th>保留意见 / 待批问题</th><th>手签或电子签名</th></tr></thead>
+    <tbody><tr><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody>
+  </table>
+  <table style="margin-top:12px">
+    <thead><tr><th>署名人类 #2（必填）</th><th>机构/角色</th><th>日期</th><th>放行结论</th><th>保留意见 / 待批问题</th><th>手签或电子签名</th></tr></thead>
+    <tbody><tr><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody>
+  </table>
+  <p>人类终审结论（须人类填写）：____________________________________</p>
+</section>
+
+</div>
+</body>
+</html>

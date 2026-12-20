@@ -1,8 +1,8 @@
 {
   "schema": "v2.independence.check.v1",
   "ok": true,
-  "decisions_checked": 13,
-  "approved_checked": 5,
+  "decisions_checked": 16,
+  "approved_checked": 8,
   "issues": [],
   "decisions": [
     {
@@ -135,6 +135,42 @@
         "independent-auditor:o_000bBfP5VeO"
       ],
       "changed_files_count": 7,
+      "issues": []
+    },
+    {
+      "file": "DECISION-N-r34-backpressure-snapshot-keys.json",
+      "id": "N-r34-backpressure-snapshot-keys",
+      "status": "approved",
+      "author": "lead",
+      "approvers": [
+        "mentor-agent:o_000bLRTX9Lw",
+        "independent-auditor:o_000bBfP5VeO"
+      ],
+      "changed_files_count": 1,
+      "issues": []
+    },
+    {
+      "file": "DECISION-O-r36-atomic-restore.json",
+      "id": "O-r36-atomic-restore",
+      "status": "approved",
+      "author": "lead",
+      "approvers": [
+        "mentor-agent:o_000bLRTX9Lw",
+        "independent-auditor:o_000bBfP5VeO"
+      ],
+      "changed_files_count": 2,
+      "issues": []
+    },
+    {
+      "file": "DECISION-P-r37-observability-meta-problem.json",
+      "id": "P-r37-observability-meta-problem",
+      "status": "approved",
+      "author": "lead",
+      "approvers": [
+        "mentor-agent:o_000bLRTX9Lw",
+        "independent-auditor:o_000bBfP5VeO"
+      ],
+      "changed_files_count": 4,
       "issues": []
     }
   ],
