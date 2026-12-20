@@ -1,0 +1,22 @@
+== gate: stage4 ==
+{
+  "B1_seed_to_L1": true,
+  "B2_L1_regen_equal": true,
+  "B3_n": 20,
+  "B3_all_l1_hashes_equal": true,
+  "B3_all_behavior_hashes_equal": true,
+  "B3_behavior_per_body_equal": true,
+  "B4_schema_self_describe": true,
+  "runtime_load_all_ok": true,
+  "engine_participates": false,
+  "rollback_ok": true,
+  "rollback_tree_identical": true,
+  "L1_all_artifacts_sha256": "4654e42ae55afdfa4248fc01426aee7937c054b6f844fcd6770d5a3bf36a9dba",
+  "behaviors_sha256": "d0984c4ae1344dd905c3cb1b7e3e2179032e826af649f1ab6cd305ef392804a6",
+  "all_ok": true
+}
+
+real	0m8.092s
+user	0m3.042s
+sys	0m0.631s
+stage4_rc=0

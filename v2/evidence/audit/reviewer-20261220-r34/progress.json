@@ -1,0 +1,19 @@
+{
+  "round": "R34 增量独立审核（VERDICT-70）",
+  "reviewed_at": "2026-12-20",
+  "verdict": "VERDICT-70",
+  "head": "2e1a371da4a6ed2ec35fe725ecae77c3479098ad",
+  "candidate_tag": "stable-candidate-r34",
+  "candidate_tag_commit": "ea2645d05697a25c4f49913d95d44f8734e3a117",
+  "final_acceptance": "不通过",
+  "verified_requirements": "13/17",
+  "green_bodies": "15 常驻+生成业务体；stage3 活部署 100/100、legacy_factory_calls=0；stage4 B3 n=20 all_ok；8 类行为体内部黄金数值向量；V10 探针 30/30 <25ms；R34 新测 9 passed、全量 617 passed。",
+  "open_items": [
+    "P2-e G1/G2：第二 oracle 与数值黄金均为同仓库/同会话内部来源，外部第三方实现/外部黄金向量仍缺；参照方与审批方身份分离仅落机器规则，完全独立待外部入场。",
+    "REQ-01/11/13/15 保留缺口；NC-01/02 完整度收口须稳定版人类终审。",
+    "稳定版人类终审未完成（≥2 名互异非作者人类，AI/代理不得代签）；托管候选 head ea2645d，post-tag 文档/证据提交 2e1a371 未在托管 CI/v2-seal 重跑。",
+    "STAGE-4 内部 B1–B4/N=20/回滚/引擎不参与已达成；外部独立性、人类终审与阶段四件稳定封存未完成。"
+  ],
+  "p0_summary": "P0-1 自硬化边界 fail-closed 通过；P0-2 锁/审批/seal 一致通过（D1/D2 两项 P3 非阻断）；P0-3 门禁复跑通过；P0-4 证据自洽通过；P0-5 外部/人类/阶段开放项 fail 维持。",
+  "r33_reference": "VERDICT-69 / R33 台账仅作只读引用，本轮独立核验不沿用其结论。"
+}

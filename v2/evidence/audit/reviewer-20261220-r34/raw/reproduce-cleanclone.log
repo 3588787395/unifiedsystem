@@ -1,0 +1,37 @@
+== reproduce.sh raw 2026-12-20T09:04:01+08:00 ==
+== git HEAD ==
+ea2645d R34 follow-up: sync independence test expected approved count 5 and green CI/layers/test-first evidence (617 passed)
+== lock verify ==
+结界校验通过：7 组结界文件与锁文件一致，且无待审批项
+lock_rc=0
+== unittest ==
+----------------------------------------------------------------------
+Ran 11 tests in 2.805s
+
+OK
+unittest_rc=0
+== layers ==
+{"ok": true, "layers": {"L1": 12, "L2": 3, "L3": 7, "L4": 36, "L5": 3}, "unclassified": []}
+layers_rc=0
+== independence check ==
+{"ok": true, "decisions_checked": 13, "issues": []}
+independence_rc=0
+== external ref verifier (expected WAITING_EXTERNAL_INPUT) ==
+{"status": "WAITING_EXTERNAL_INPUT", "ok": false, "checks_total": null, "passed": null, "failed": null}
+external_ref_rc=0
+== V10 probe ==
+{"limit_ms": 25.0, "median_ms": 6.6819, "p95_ms": 7.1307, "max_ms": 7.341, "all_under_limit": true, "rounds": 30, "attempts_used": 1, "transient_spikes_recovered": false}
+v10_rc=0
+== full pytest (about 3 min) ==
+........................................................................ [ 11%]
+........................................................................ [ 23%]
+........................................................................ [ 35%]
+........................................................................ [ 46%]
+........................................................................ [ 58%]
+........................................................................ [ 70%]
+........................................................................ [ 81%]
+........................................................................ [ 93%]
+.........................................                                [100%]
+617 passed in 88.53s (0:01:28)
+pytest_rc=0
+reproduce_rc=0

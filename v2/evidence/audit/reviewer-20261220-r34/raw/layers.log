@@ -1,0 +1,5 @@
+== gate: layers ==
+== cmd: python3 -X utf8 v2/tools/test_layers_report.py --json ==
+== time: 2026-12-20T09:01:39+08:00 ==
+{"ok": true, "layers": {"L1": 12, "L2": 3, "L3": 7, "L4": 36, "L5": 3}, "unclassified": []}
+layers rc=0
