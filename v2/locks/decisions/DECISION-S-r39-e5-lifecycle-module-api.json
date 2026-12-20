@@ -1,0 +1,43 @@
+{
+  "id": "S-r39-e5-lifecycle-module-api",
+  "title": "R39 修正：生命周期删除改为引擎模块函数，保持 Engine 公共 API E5 契约不变",
+  "author": "lead",
+  "status": "approved",
+  "created": "2026-12-20",
+  "changed_files": [
+    "v2/engine/engine.py",
+    "v2/workbench.py"
+  ],
+  "sha256_before": {
+    "v2/engine/engine.py": "771662257c9e7ce2ba8583f881a2ae32f0dac2805d3b99c6492ca3cb8eca1e4a",
+    "v2/workbench.py": "12780c482bd521115d19a2c37c8dc4617921adc8b4b00e90a7081e5972dc324f"
+  },
+  "sha256_after": {
+    "v2/engine/engine.py": "7f5b1c5096a504bb468c3ab389b0cecbf1941d71579f9becbc6912ffcf76a26e",
+    "v2/workbench.py": "2125e4eadd0e7808c44464f4c5e567ac531595551227daa06df6ffd54917b114"
+  },
+  "change": "将 R39 新增的 Engine.remove_body 方法移出 Engine 类（恢复 E5 公共 API 列表：add_body/deliver/publish/render_frames/restore/run/snapshot/stats/step/switch_graph_version/tick），改为 v2/engine/engine.py 模块级函数 remove_body(engine, body_id) 提供同一幂等清理逻辑；workbench.hot_sync 改从 engine.engine 导入 remove_body(engine, bid) 调用。测试 test_r34_self_hardening.py 相应改调模块函数；test_h_wb_backend_depth/test_r21_remaining_static 全通过。生成物/业务语义不变。",
+  "evidence": [
+    "v2/tests/test_r34_self_hardening.py",
+    "v2/tests/test_r21_remaining_static.py"
+  ],
+  "document_basis": "E5 约束要求 Engine 扩展公共面仅 add_body 与总线 replace_stream 等既有入口；R39 的 remove_body 方法触犯 test_r21_remaining_static.py 公共方法枚举断言。模块级生命周期函数保持封装同时不扩展 Engine 公共 API。",
+  "rollback": "按 sha256_before 恢复 engine.py/workbench.py，还原 test_r34 调用名，重跑 pytest。",
+  "approval_note": "草案 sha256 0045433581a5b1e797f8c26f90869e9933f29424e89d269591ddf941d42e15ca（status=pending）获两名互异非作者 AI 代理复核并 approved；填入 approvers/approval_records 后哈希变化属签名回填，草案内容未改。AI 内部审批非人类签署。",
+  "approvers": [
+    "mentor-agent:o_000bLRTX9Lw",
+    "independent-auditor:o_000bBfP5VeO"
+  ],
+  "approval_records": [
+    {
+      "approver": "mentor-agent:o_000bLRTX9Lw",
+      "decision": "approved",
+      "basis": "mentor-agent:o_000bLRTX9Lw（AI 内部审批代理，非人类审批人）：approved。核验 DECISION-S 草案 sha256 00454335…e15ca（status=pending）；engine.py before==HEAD cf0ce2b 77166225…、after==磁盘 7f5b1c50…；workbench.py before 12780c48…、after 2125e4ea…。Engine.remove_body 已移出类体，改为模块级 remove_body(engine, body_id) 且逻辑等价；hot_sync 局部导入并两处改调 remove_body(engine, bid)；全仓无遗留 engine.remove_body；test_r34/r21 E5/workbench 等 44 passed。"
+    },
+    {
+      "approver": "independent-auditor:o_000bBfP5VeO",
+      "decision": "approved",
+      "basis": "independent-auditor:o_000bBfP5VeO（AI 独立审核代理，非人类审批人）：approved。独立复核 DECISION-S 草案 sha256 00454335…e15ca（status=pending）；两文件 before 与 HEAD cf0ce2b 一致、after 与磁盘一致；实读 Engine 公共 callable 已恢复 E5 契约，模块级 remove_body 幂等清理 bodies/counters 并调用 bus.unsubscribe/timer.unregister；hot_sync 只调用 remove_body 无私有结构访问；test_r34 同步；定向 44 passed（含 E5）。无夹带/放宽。"
+    }
+  ]
+}

@@ -932,6 +932,7 @@ def hot_sync(runtime: dict[str, Any]) -> dict[str, Any]:
     from .meta.resolver import Resolver
     from .meta.assemble import BodyInstance
     from .runtime.spawn import CONSTANT_BODIES, BusinessInstance, gate
+    from .engine.engine import remove_body
 
     base = Path(runtime.get("config_dir") or DEFAULT_CONFIG_DIR)
     cfg = load_config(base)
@@ -953,7 +954,7 @@ def hot_sync(runtime: dict[str, Any]) -> dict[str, Any]:
     # 删除已移除的体：通过引擎公开生命周期 API 清理订阅/计数/定时堆
     for bid in list(old_business):
         if bid not in wanted:
-            engine.remove_body(bid)
+            remove_body(engine, bid)
     kept = [inst for inst in old_instances if getattr(inst, "id", None) in CONSTANT_BODIES]
     changed: list[str] = []
     for bid, body in wanted.items():
@@ -964,7 +965,7 @@ def hot_sync(runtime: dict[str, Any]) -> dict[str, Any]:
             kept.append(prev)
             continue
         if prev is not None:
-            engine.remove_body(bid)
+            remove_body(engine, bid)
         inst = BusinessInstance(assemble(body, resolver))
         engine.add_body(inst)
         for item in (inst.definition.get("subscribe") or {}).get("streams") or []:

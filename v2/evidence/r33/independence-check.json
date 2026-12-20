@@ -1,8 +1,8 @@
 {
   "schema": "v2.independence.check.v1",
   "ok": true,
-  "decisions_checked": 18,
-  "approved_checked": 10,
+  "decisions_checked": 19,
+  "approved_checked": 11,
   "issues": [],
   "decisions": [
     {
@@ -195,6 +195,18 @@
         "independent-auditor:o_000bBfP5VeO"
       ],
       "changed_files_count": 4,
+      "issues": []
+    },
+    {
+      "file": "DECISION-S-r39-e5-lifecycle-module-api.json",
+      "id": "S-r39-e5-lifecycle-module-api",
+      "status": "approved",
+      "author": "lead",
+      "approvers": [
+        "mentor-agent:o_000bLRTX9Lw",
+        "independent-auditor:o_000bBfP5VeO"
+      ],
+      "changed_files_count": 2,
       "issues": []
     }
   ],

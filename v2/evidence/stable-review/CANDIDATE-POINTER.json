@@ -3,8 +3,8 @@
   "candidate_tag": "stable-candidate-r36",
   "resolve_commit": "git rev-parse stable-candidate-r36^{commit}",
   "scope": "R36 atomic restore hardening + DECISION-O approval + hosted archive; any later commit outside archive invalidates this stable review target and requires re-sign",
-  "seal_lock_sha256": "f4a8d8d55a031504c59ae6219ef6a8fe33533d02428c134a6a9d16a2f334dc39",
-  "manifest_sha256": "93ec01b7b4058c4205cbaa08dcd4dfd2af7a1fb1fc3736ce0df57631272965cc",
+  "seal_lock_sha256": "858faea626577ae20bd02e79cdce152f0dc9dd76035c4cc5cdebb4fd53f72642",
+  "manifest_sha256": "31d347a2ba1129356074df152cad1600bc52ce89b4cb592c74c046beb31eefb0",
   "manifest_file": "v2/evidence/stable-review/MANIFEST.json",
   "reproduce_expected_sha256": "2db4fc05228e39a50aa5126fc203de2558e14e8e0d3c9fb8c2d4df1161411604",
   "hosted_archive": "v2/evidence/r36/MANIFEST.json",
@@ -17,5 +17,5 @@
   "p0c_fix_note": "candidate tag points to final synced commit; hosted head equals candidate tag commit",
   "d3_fix_note": "stable-review 文档已同步当前候选 tag stable-candidate-r36=4109f73；reproduce-expected 保留实际录制基线 ab9971d 并注记与 4109f73 代码同树；manifest/reproduce 哈希已重算",
   "r37_note": "R37 DECISION-P seal 已更新 seal.lock；stable-review D3 同步刷新 manifest/pointer/reproduce 哈希。R37 为内部自硬化提交，不宣称稳定版放行。",
-  "r39_note": "R39 DECISION-R seal 更新 seal.lock；stable-review manifest/pointer 哈希刷新以保持磁盘一致（R39 为内部自硬化，不改变不宣称稳定版放行的口径）。"
+  "r39_note": "R39 DECISION-R/S 完成公开生命周期 API 与 E5 修正；seal.lock 更新，stable-review manifest/pointer 哈希同步。"
 }
