@@ -1,0 +1,195 @@
+{
+  "schema": "v2.independence.check.v1",
+  "ok": true,
+  "decisions_checked": 14,
+  "approved_checked": 6,
+  "issues": [],
+  "decisions": [
+    {
+      "file": "DECISION-A-form-bit-order.json",
+      "id": "A-form-bit-order",
+      "status": "pending",
+      "author": "lead",
+      "approvers": [],
+      "changed_files_count": 1,
+      "issues": []
+    },
+    {
+      "file": "DECISION-B-ui-forced-visualization.json",
+      "id": "B-ui-forced-visualization",
+      "status": "pending",
+      "author": "lead",
+      "approvers": [],
+      "changed_files_count": 9,
+      "issues": []
+    },
+    {
+      "file": "DECISION-C-module-switch-syncviz.json",
+      "id": "C-module-switch-compile-elimination-syncviz",
+      "status": "pending",
+      "author": "lead",
+      "approvers": [],
+      "changed_files_count": 12,
+      "issues": []
+    },
+    {
+      "file": "DECISION-D-s9-backpressure.json",
+      "id": "D-s9-backpressure",
+      "status": "pending",
+      "author": "lead",
+      "approvers": [],
+      "changed_files_count": 4,
+      "issues": []
+    },
+    {
+      "file": "DECISION-E-lock-tooling-t28-naming.json",
+      "id": "E-lock-tooling-t28-naming",
+      "status": "pending",
+      "author": "lead",
+      "approvers": [],
+      "changed_files_count": 29,
+      "issues": []
+    },
+    {
+      "file": "DECISION-F-restated-hashes-for-b-c-outside-files.json",
+      "id": "F-restated-hashes-for-b-c-outside-files",
+      "status": "pending",
+      "author": "lead",
+      "approvers": [],
+      "changed_files_count": 15,
+      "issues": []
+    },
+    {
+      "file": "DECISION-G-terminal-server-carveout.json",
+      "id": "G-terminal-server-carveout",
+      "status": "pending",
+      "author": "lead",
+      "approvers": [],
+      "changed_files_count": 1,
+      "issues": []
+    },
+    {
+      "file": "DECISION-H-stage2-current-consolidated.json",
+      "id": "H-stage2-current-consolidated",
+      "status": "pending",
+      "author": "lead",
+      "approvers": [],
+      "changed_files_count": 60,
+      "issues": []
+    },
+    {
+      "file": "DECISION-I-r23-test-version-consolidated.json",
+      "id": "I-r23-test-version-consolidated",
+      "status": "approved",
+      "author": "lead",
+      "approvers": [
+        "mentor-agent:o_000bLRTX9Lw",
+        "independent-auditor:o_000bBfP5VeO"
+      ],
+      "changed_files_count": 13,
+      "issues": []
+    },
+    {
+      "file": "DECISION-J-r24-legacy-pending-closure.json",
+      "id": "J-r24-legacy-pending-closure",
+      "status": "approved",
+      "author": "lead",
+      "approvers": [
+        "mentor-agent:o_000bLRTX9Lw",
+        "independent-auditor:o_000bBfP5VeO"
+      ],
+      "changed_files_count": 31,
+      "issues": []
+    },
+    {
+      "file": "DECISION-K-r29-ui-completeness.json",
+      "id": "K-r29-ui-completeness",
+      "status": "approved",
+      "author": "lead",
+      "approvers": [
+        "mentor-agent:o_000bLRTX9Lw",
+        "independent-auditor:o_000bBfP5VeO"
+      ],
+      "changed_files_count": 2,
+      "issues": []
+    },
+    {
+      "file": "DECISION-L-r30-residual-facets.json",
+      "id": "L-r30-residual-facets",
+      "status": "approved",
+      "author": "lead",
+      "approvers": [
+        "mentor-agent:o_000bLRTX9Lw",
+        "independent-auditor:o_000bBfP5VeO"
+      ],
+      "changed_files_count": 2,
+      "issues": []
+    },
+    {
+      "file": "DECISION-M-r34-self-hardening.json",
+      "id": "M-r34-self-hardening",
+      "status": "approved",
+      "author": "lead",
+      "approvers": [
+        "mentor-agent:o_000bLRTX9Lw",
+        "independent-auditor:o_000bBfP5VeO"
+      ],
+      "changed_files_count": 7,
+      "issues": []
+    },
+    {
+      "file": "DECISION-N-r34-backpressure-snapshot-keys.json",
+      "id": "N-r34-backpressure-snapshot-keys",
+      "status": "approved",
+      "author": "lead",
+      "approvers": [
+        "mentor-agent:o_000bLRTX9Lw",
+        "independent-auditor:o_000bBfP5VeO"
+      ],
+      "changed_files_count": 1,
+      "issues": []
+    }
+  ],
+  "reference_authors": [
+    {
+      "id": "second-oracle",
+      "paths": [
+        "v2/evidence/p2-e/second-oracle/"
+      ],
+      "authors": [
+        "mentor-agent:o_000bLRTX9Lw"
+      ],
+      "kind": "internal-second-oracle",
+      "external": false,
+      "note": "同仓库/同会话内部第二语义 oracle；非外部第三方，G1/G2 仍 open"
+    },
+    {
+      "id": "numeric-golden",
+      "paths": [
+        "v2/evidence/p2-e/numeric-golden/"
+      ],
+      "authors": [
+        "lead"
+      ],
+      "kind": "internal-numeric-golden-vectors",
+      "external": false,
+      "note": "内部硬编码数值黄金向量；外部独立性归 P2-e G1"
+    }
+  ],
+  "external_reference_slots": [
+    {
+      "id": "external-referee-1",
+      "role": "external-reference-provider",
+      "status": "WAITING_EXTERNAL_INPUT",
+      "requirements": "v2/evidence/p2-e/external-ref/EXTERNAL-REFERENCE-CONTRACT.md"
+    },
+    {
+      "id": "referee-1",
+      "role": "referee (independent of approvers)",
+      "status": "UNASSIGNED",
+      "note": "可由独立外部方或与审批人互异的非作者代理担任；不得与审批人/参照作者重叠"
+    }
+  ],
+  "policy": "v2/specs/independence-policy.md",
+  "boundary_note": "机器规则验证角色分离结构；完全独立判定仍待外部参照方入场，不替代稳定版人类终审。"
+}

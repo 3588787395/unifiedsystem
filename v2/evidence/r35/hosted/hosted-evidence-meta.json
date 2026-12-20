@@ -1,0 +1,218 @@
+{
+  "head": "53b3e57",
+  "candidate_tag": "stable-candidate-r35",
+  "fetched_at": 1797730459.8566937,
+  "source": "GitHub Actions API authenticated fetch; token not stored",
+  "note": "main push success runs for candidate tag stable-candidate-r35 at 53b3e57; tag push run v2-seal 50565303344 fails closed on new-tag zero base as expected; tag push CI 50565303337 success",
+  "tag_runs": {
+    "CI": {
+      "run_id": 50565303337,
+      "conclusion": "success"
+    },
+    "v2-seal": {
+      "run_id": 50565303344,
+      "conclusion": "failure",
+      "reason": "new-tag zero-base lock diff fail-closed expected"
+    }
+  },
+  "runs": {
+    "CI": {
+      "run_id": 50565299113,
+      "event": "push",
+      "head_branch": "main",
+      "head_sha": "53b3e571d8c8396f902dcbd903d6b858347d5086",
+      "conclusion": "success",
+      "run_file": {
+        "file": "CI-run.json",
+        "bytes": 13890,
+        "sha256": "b213b61dd2e3cd145702bb58aabe4fc54e247cbb3ac81c445217d9a948ab3d63"
+      },
+      "jobs_file": {
+        "file": "CI-jobs.json",
+        "bytes": 3178,
+        "sha256": "754a74f795bacb452329d1dfcbc12ec0d63e395b279ba5cd412f98e327e90e85"
+      },
+      "log_file": {
+        "file": "CI-job-156024804401.log",
+        "bytes": 13723,
+        "sha256": "524be0aed2781f3c621caf67813ea42ee7c5addddfbe269fe702c164186fee74"
+      },
+      "zip_file": {
+        "file": "CI-run-50565299113-selected-logs.zip",
+        "bytes": 10885,
+        "sha256": "3a5b4767a62896cf1a054c77b39268aa2b2993ea7e374843eb0f890fb5a32354"
+      },
+      "job_id": 156024804401,
+      "job_name": "verify",
+      "job_conclusion": "success",
+      "steps": [
+        [
+          1,
+          "Set up job",
+          "success"
+        ],
+        [
+          2,
+          "检出仓库",
+          "success"
+        ],
+        [
+          3,
+          "配置 Python",
+          "success"
+        ],
+        [
+          4,
+          "全量测试（unittest discover，UTF-8 模式）",
+          "success"
+        ],
+        [
+          5,
+          "产物哈希校验（verify_artifacts --all）",
+          "success"
+        ],
+        [
+          9,
+          "Post 配置 Python",
+          "success"
+        ],
+        [
+          10,
+          "Post 检出仓库",
+          "success"
+        ],
+        [
+          11,
+          "Complete job",
+          "success"
+        ]
+      ],
+      "all_jobs": [
+        {
+          "id": 156024804401,
+          "name": "verify",
+          "conclusion": "success"
+        }
+      ]
+    },
+    "v2-seal": {
+      "run_id": 50565299140,
+      "event": "push",
+      "head_branch": "main",
+      "head_sha": "53b3e571d8c8396f902dcbd903d6b858347d5086",
+      "conclusion": "success",
+      "run_file": {
+        "file": "v2-seal-run.json",
+        "bytes": 13900,
+        "sha256": "13d142103cc944b236fb684ae3f71844e5e37aa3655f93e493486c65f026a655"
+      },
+      "jobs_file": {
+        "file": "v2-seal-jobs.json",
+        "bytes": 5581,
+        "sha256": "1dcbe2c65fcddc5ef98f8461bbedbaea0c28a438ae63a10ff080a19f57d2a98d"
+      },
+      "log_file": {
+        "file": "v2-seal-job-156024804449.log",
+        "bytes": 62935,
+        "sha256": "99e4e2836b373b08278874cb5c78ba9d8c792f1e6dcdfaa0cc6b14d3b1a154cc"
+      },
+      "zip_file": {
+        "file": "v2-seal-run-50565299140-selected-logs.zip",
+        "bytes": 34614,
+        "sha256": "4c6e78a14d8107a21d8ab73c2ec914938d046972e1a924c9309b5742a25c98f1"
+      },
+      "job_id": 156024804449,
+      "job_name": "seal",
+      "job_conclusion": "success",
+      "steps": [
+        [
+          1,
+          "Set up job",
+          "success"
+        ],
+        [
+          2,
+          "检出仓库（完整历史，供 base sha 解析）",
+          "success"
+        ],
+        [
+          3,
+          "配置 Python",
+          "success"
+        ],
+        [
+          4,
+          "安装依赖",
+          "success"
+        ],
+        [
+          5,
+          "导出可信基线锁（R21：base sha 处的锁，绝不取 HEAD）",
+          "success"
+        ],
+        [
+          6,
+          "结界锁校验（含待审批检查 + 锁差量须被批准）",
+          "success"
+        ],
+        [
+          7,
+          "行数常数校验",
+          "success"
+        ],
+        [
+          8,
+          "安装 v2 预提交钩子（CI 干净检出与本地一致）",
+          "success"
+        ],
+        [
+          9,
+          "测试（统一协议：pytest 为主；unittest discover 经桥接不得 0 用例）",
+          "success"
+        ],
+        [
+          10,
+          "测试五层分层报告 + 先测后开发门禁（mtime/sha256）",
+          "success"
+        ],
+        [
+          11,
+          "CI R1–R7 门禁（规则脚本，输出 JSON 证据）",
+          "success"
+        ],
+        [
+          12,
+          "阶段3 模板活部署六件事（100/100 运行引擎）",
+          "success"
+        ],
+        [
+          13,
+          "阶段4 独立自举（20 子进程）+ 真实回滚 + 运行期加载校验",
+          "success"
+        ],
+        [
+          25,
+          "Post 配置 Python",
+          "success"
+        ],
+        [
+          26,
+          "Post 检出仓库（完整历史，供 base sha 解析）",
+          "success"
+        ],
+        [
+          27,
+          "Complete job",
+          "success"
+        ]
+      ],
+      "all_jobs": [
+        {
+          "id": 156024804449,
+          "name": "seal",
+          "conclusion": "success"
+        }
+      ]
+    }
+  }
+}

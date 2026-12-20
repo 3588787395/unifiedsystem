@@ -6,4 +6,4 @@
 4. **signal_pool 子体延迟内核内联（P1-E，待排期）**：`pool.command.feed` / `pool.drain` 逻辑内联在父体生成代码中，未单独注册为引擎统一体（STAGE-2/NC-12 非阻断残差）。R34 前评估发现单轮提升会改 15→17 体契约与 T2-8/second-oracle 13/13 及 numeric-golden 计数，且展开线未证逐事件等价；导师裁决 A 转待命+残差，重排期须先交不含代码的设计说明比较 (a)/(b) 路径再授权 DECISION-M（见 `v2/evidence/r33/STANDBY-RECORD.md`）。
 5. **state 额外/按需键**：`src.signal.last_base`、signal_pool `pending/raise_queue/...` 不在 `state.fields` 声明；声明字段按需物化，建议规范统一口径（非阻断）。
 6. **数值规格草案**：`v2/specs/numeric-behavior-spec.md` 由源码语义反推整理，待人类/外部确认，不当作稳定版规范或外部黄金来源。
-7. **R34 自硬化已完成（已关闭登记）**：`DECISION-M-r34-self-hardening` 双签 approved + seal，引擎/背压/审计链边界输入与损坏快照 fail-closed、非法 UTF-8/坏 JSON 审计链可报告不崩溃；新增 `test_r34_self_hardening.py` 9 用例，全量 617 passed；此为内部健壮性加固，不改变外部独立性/人类终审开放项。
+7. **R34/R35 内部自硬化已完成（已关闭登记）**：R34 `DECISION-M-r34-self-hardening` 双签 approved + seal（引擎/背压/审计链边界输入与损坏快照 fail-closed、非法 UTF-8/坏 JSON 审计链可报告不崩溃，9 用例、617 passed）；R35 `DECISION-N-r34-backpressure-snapshot-keys` 补正 VERDICT-70 D2（`restore_state` 拒绝未声明/非字符串/空 backpressure 键且失败不污染状态，省略键旧快照兼容，10 用例、全量 618 passed），并以双签 approval_records 记录 D1 勘误（DECISION-M 草案指纹 980612ec → 最终已签文件有效指纹 a58ab59f，历史 sealed 文件不改）；此为内部健壮性加固，不改变外部独立性/人类终审开放项。

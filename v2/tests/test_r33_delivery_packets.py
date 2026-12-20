@@ -22,7 +22,7 @@ def test_stable_review_packet_is_draft_and_unsigned():
     assert (PKG / "KNOWN-RESIDUALS.md").exists() and (PKG / "REPRODUCE.md").exists()
     assert (PKG / "reproduce.sh").exists() and (PKG / "reproduce-expected.json").exists()
     exp = json.loads((PKG / "reproduce-expected.json").read_text(encoding="utf-8"))
-    assert exp["status"] == "captured" and exp["expected_invariants"]["pytest_passed"] == 617
+    assert exp["status"] == "captured" and exp["expected_invariants"]["pytest_passed"] == 618
     import hashlib as _h
     nb = (PKG / "reproduce-baseline-normalized.txt").read_bytes()
     assert len(nb) == exp["expected_normalized_bytes"] and _h.sha256(nb).hexdigest() == exp["expected_normalized_sha256"]

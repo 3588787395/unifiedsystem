@@ -2,8 +2,8 @@
 
 > **状态：DRAFT / 未签署**。本包由 AI 主代理整理，仅作为稳定版人类终审的预置材料；**不含任何人类签名、预填结论或 AI 代签**。稳定版是否放行只能由 ≥2 名互异、非作者人类书面决定。
 
-- 当前候选：tag `stable-candidate-r34` = commit `ea2645d`（代码与证据提交；R34 DECISION-M 双签 approved + seal；R34 增量审核待独立审核出具）
-- 最近独立裁决：**不通过 / 不合格**（VERDICT-69 r33b：STAGE-0~3 通过、STAGE-4 不通过；REQ 13/17 通过；约束 99 条、H 25/25、WB 14/14、NC 11/13 关闭）；R34 自硬化不改变上述外部/人类开放项，不得视为稳定版放行
+- 当前候选：tag `stable-candidate-r35` = commit `53b3e57`（R35 补正 DECISION-N 双签 approved + seal；R34 DECISION-M 历史只读；R35 增量审核待独立审核出具）
+- 最近独立裁决：**不通过 / 不合格**（VERDICT-70 R34：P0-1~P0-4 通过、P0-5 外部/人类不通过；REQ 13/17 通过、约束 99 条、H 25/25、WB 14/14、NC 11/13 关闭；D1 审批自述指纹勘误、D2 backpressure 键归属残余已在 R35 DECISION-N 补正）；外部/人类开放项不变，不得视为稳定版放行
 - 使用前请按 `REPRODUCE.md` / `reproduce.sh` 自行复跑（预期输出哈希见 `reproduce-expected.json`，环境依赖见 `ENVIRONMENT.md`）；治理前置见 `RISK-REGISTER.md`（单一风险/未关闭项来源）、`EXTERNAL-INPUT-SOP.md`、`RELEASE-AND-ROLLBACK.md`、`EVIDENCE-ARCHIVE.md`；签署请使用 `HUMAN-SIGN-OFF-TEMPLATE.md`（空白）。
 
 ## ① 需求源与最终验收（17 REQ 二元矩阵）
@@ -40,7 +40,7 @@
 
 ### 每阶段四件索引
 
-- **STAGE-0**：六件事证据：`v2/evidence/audit/reviewer-20261219-r32/raw/loc.log`、`raw/pytest-full.log`；画布截图：`v2/evidence/ui-e2e-r18/01-canvas.png`、`02-validated.png`；测试输出：617 passed / unittest 11 OK / 新增 R34 自硬化 9 用例；下阶段计划：进入 STAGE-1 纵向三体打通。
+- **STAGE-0**：六件事证据：`v2/evidence/audit/reviewer-20261219-r32/raw/loc.log`、`raw/pytest-full.log`；画布截图：`v2/evidence/ui-e2e-r18/01-canvas.png`、`02-validated.png`；测试输出：618 passed / unittest 11 OK / 新增 R34 自硬化 9 用例 + R35 D2 补正 1 用例；下阶段计划：进入 STAGE-1 纵向三体打通。
 - **STAGE-1**：六件事证据：`v2/evidence/audit/reviewer-20261219-r32/raw/bootstrap.log`（15/15 all_ok、engine_participates=false）；画布截图：`v2/evidence/ui-e2e-r18/03-applied.png`、`04-canvas-after-apply.png`；测试输出：`raw/pytest-full.log`；下阶段计划：STAGE-2 元生成/删除检验/T2-8。
 - **STAGE-2**：六件事证据：`v2/evidence/audit/T2-8-handwritten-vs-generated.json`（13/13）、`v2/evidence/h-wb/V10-latency.json`；画布截图：`v2/evidence/ui-e2e-r18/05-extended-controls.png`；测试输出：`raw/pytest-full.log` / `raw/governance.log`；下阶段计划：STAGE-3 活部署 100 模板 + linter + R1–R7。
 - **STAGE-3**：六件事证据：`v2/evidence/stage3/live-deploy/live-deploy-evidence.json`（six_6=100/100、legacy_factory_calls=0）；画布截图：`v2/evidence/ui-e2e-r18/06-canvas-after-delete.png`；测试输出：`raw/pytest-full.log`；下阶段计划：STAGE-4 独立自举/20 子进程等价/回滚 B6/引擎不参与。
@@ -66,11 +66,11 @@
 ## ⑤ 封存备份与哈希清单
 
 - 提交链：`4945098`（VERDICT-68 审核包）← `a38d3ed`（r32 hosted）← `cd62290`（R32 V10 修复）← `6d72f79`（VERDICT-67）← `b651731`（r31 hosted）← `a9eea2a`（R31）。R33 交接包提交见 git log 与 `MANIFEST.json`。
-- 验收基线：`v2/evidence/r24/base-lock-before-r24.json`；`seal.lock.json` 保持 DECISION-L 后值（sha256 `c0cc178a…ad6542`）；`lock.py verify` 带基线 `LOCK_OK`、PENDING items=0；R34 冻结层变更仅含 DECISION-M 批准的 7 文件（engine 5 + runtime/backpressure.py + evolution.py），其余冻结层无改动。
+- 验收基线：`v2/evidence/r24/base-lock-before-r24.json`；`seal.lock.json` 保持 DECISION-L 后值（sha256 `c0cc178a…ad6542`）；`lock.py verify` 带基线 `LOCK_OK`、PENDING items=0；R34 冻结层变更仅含 DECISION-M 批准的 7 文件，R35 补正仅 DECISION-N 批准的 `v2/runtime/backpressure.py`（其余冻结层无改动）；当前 `seal.lock.json` sha256 `c79c4b71…2958d5`（R35 改动未新增 seal 条目，DECISION-N 已批准并覆盖，带基线 LOCK_OK）。
 - R32 托管原始件：`v2/evidence/r32/hosted/`（CI run 50519821057 / v2-seal run 50519821060，head `cd62290`，原始件哈希见 `hosted-evidence-meta.json`）。
-- **R34 自硬化托管复跑（当前候选）**：候选 tag `stable-candidate-r34` = commit `ea2645d`；main 推送 CI run `50560490030`（8/8 success）、v2-seal run `50560490015`（16/16 success；含 pytest 617 passed、unittest Ran 11、layers、first gate、stage3/stage4）；原始件 9 文件 + meta 落 `v2/evidence/r34/hosted/`，sha/bytes 见 `hosted-evidence-meta.json` 与 `v2/evidence/r34/MANIFEST.json`；tag 推送触发 run v2-seal `50560723738` 在 new-tag zero-base 上 fail-closed 属预期（CI `50560723684` success）。R34 自硬化改动与审批见 `v2/locks/decisions/DECISION-M-r34-self-hardening.json`（双签 approved，seal.lock sha256 `c79c4b71…2958d5`）。
+- **R35 补正托管复跑（当前候选）**：候选 tag `stable-candidate-r35` = commit `53b3e57`；main 推送 CI run `50565299113`（8/8 success）、v2-seal run `50565299140`（16/16 success；含 pytest 618 passed、unittest Ran 11、layers、first gate、stage3/stage4）；原始件 9 文件 + meta 落 `v2/evidence/r35/hosted/`，sha/bytes 见 `hosted-evidence-meta.json` 与 `v2/evidence/r35/MANIFEST.json`；tag 推送 CI `50565303337` success、v2-seal `50565303344` 在 new-tag zero-base 上 fail-closed 属预期。R35 补正与审批见 `v2/locks/decisions/DECISION-N-r34-backpressure-snapshot-keys.json`（双签 approved；D2 backpressure 键归属 + D1 勘误）；R34 自硬化见 `DECISION-M-r34-self-hardening.json`（历史候选 tag `stable-candidate-r34` = `ea2645d`，CI `50560490030` / v2-seal `50560490015` success，原始件 `v2/evidence/r34/` 保留只读）。
 - **R33 历史候选**：tag `stable-candidate-r33` = commit `9543048`；CI `50550717740` / v2-seal `50550717722` success，原始件见 `v2/evidence/r33/`（保留只读）。
-- 审核裁决：`v2/evidence/audit/VERDICT-68-r32-strict-final-audit.md`、`v2/evidence/audit/VERDICT-69-r33-incremental-audit.md` 与 `reviewer-20261219-r32/`、`reviewer-20261220-r33/`（sha 见各自 MANIFEST）；R34 增量审核产物待 `reviewer-20261220-r34/` 落盘。
+- 审核裁决：`v2/evidence/audit/VERDICT-68-r32-strict-final-audit.md`、`VERDICT-69-r33-incremental-audit.md`、`VERDICT-70-r34-strict-final-audit.md` 与 `reviewer-20261219-r32/`、`reviewer-20261220-r33/`、`reviewer-20261220-r34/`（sha 见各自 MANIFEST）；R35 增量审核产物待 `reviewer-20261220-r35/` 落盘。
 
 ## ⑥ 稳定版人类终审签署区（空白 · 必须由人类填写）
 

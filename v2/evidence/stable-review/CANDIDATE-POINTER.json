@@ -1,18 +1,18 @@
 {
   "schema": "v2.stable-review.candidate-pointer.v1",
-  "candidate_tag": "stable-candidate-r34",
-  "resolve_commit": "git rev-parse stable-candidate-r34^{commit}",
-  "scope": "R34 self-hardening code + DECISION-M/seal + hosted archive; any later commit outside archive invalidates this stable review target and requires re-sign",
+  "candidate_tag": "stable-candidate-r35",
+  "resolve_commit": "git rev-parse stable-candidate-r35^{commit}",
+  "scope": "R35 DECISION-N backpressure snapshot-key hardening + DECISION-N approval errata + hosted archive; any later commit outside archive invalidates this stable review target and requires re-sign",
   "seal_lock_sha256": "c79c4b71bc909b554933667d7f7f6c3d8752f56c6a0a32c8c9c74a12db2958d5",
-  "manifest_sha256": "6dd8ece81a8ca2914b9d9785e6de9b719e7e23c9b780ef4021380e988e36dc72",
+  "manifest_sha256": "1272b1f9cc31337e394fe1ba1d72220276719e78f266da3ef0394751e12099b2",
   "manifest_file": "v2/evidence/stable-review/MANIFEST.json",
-  "reproduce_expected_sha256": "447b673931fc918ccedad7eb0f624ad65aca22eda9a51985dd79c8949a0c2705",
-  "hosted_archive": "v2/evidence/r34/MANIFEST.json",
+  "reproduce_expected_sha256": "5bbba82aa2d7438f7e0504244567f1016bf40f6123384c4576f2bf719b69eba4",
+  "hosted_archive": "v2/evidence/r35/MANIFEST.json",
   "invalidated_by": [
     "any commit not reachable from candidate tag",
     "external input changing verdicts",
     "human sign-off superseded"
   ],
   "note": "signed blank; AI/test-version approvals are not stable release approval",
-  "p0c_fix_note": "candidate tag ea2645d = code/hosted run; any post-tag docs/evidence commit updates manifest/prose; hosted head equals candidate tag commit"
+  "p0c_fix_note": "candidate tag 53b3e57 = code/hosted run; post-tag docs/evidence commit updates manifest/prose; hosted head equals candidate tag commit"
 }
