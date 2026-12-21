@@ -1,7 +1,7 @@
 # r52 只读进度归档恢复说明
 
-- 归档：`unifiedsystem-r52-progress.tar.gz`（4434485 字节，2227 个文本/源码文件）
-- 来源：`stable-candidate-r52` → `ee5c89ca6cf320640bb07bcfd4f105ab6065bb46`
+- 归档：`unifiedsystem-r52-progress.tar.gz`（4436952 字节，2229 个文本/源码文件）
+- 来源：`stable-candidate-r52` → `be8e9ce0386c5f3e1ae4e9947cd686d20df01182`
 - 锁哈希：归档前后 `c39aec8100db2d7e04f5876782b7d8405fc8fc64d84aa34447f220ee77469bd8` 一致（未审批、未上锁）
 
 ## 恢复
