@@ -4,9 +4,9 @@
   "resolve_commit": "git rev-parse stable-candidate-r53^{commit}",
   "scope": "R53 audit fixes for VERDICT-82: R53 list #201–#256 archived (5 lists, 256 claims=252 PASS/4 OPEN), claims_audit expected_total 256, R52 report stale line updated to VERDICT-81 internal PASS/stable FAIL, dynamic VERDICT/pointer checks generalized to r53, README/stable MANIFEST/pointer synced to stable-candidate-r53; hosted CI/v2-seal r53 pending; clean clone r53 reproduce pending/in-progress; any later code/test/lock change invalidates this stable review target",
   "seal_lock_sha256": "bad4286ba655a44249e487a038eda9c73a37a658b06646248e6855cb4ae8cd2b",
-  "manifest_sha256": "dc203111133322995b561c9922fcfd27cd50017b71dbd343130a2d19178cfc4f",
+  "manifest_sha256": "142afc59682daa954e430c253fd88152dff4c0283d26ee9bc9001bd40aeaa688",
   "manifest_file": "v2/evidence/stable-review/MANIFEST.json",
-  "reproduce_expected_sha256": "6c1aabc21c2c68e54ab9b2636ecd860c5226eb2813708042a0a88f097292f17f",
+  "reproduce_expected_sha256": "de5d18525d93f6a4be29c385eab88c29fee8221a7332a89737465e4e0286574e",
   "hosted_archive": null,
   "invalidated_by": [
     "any commit not reachable from candidate tag",

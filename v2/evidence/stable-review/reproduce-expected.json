@@ -45,11 +45,11 @@
     "claims_open": 4
   },
   "notes": [
-    "clean-clone 实测提交 87e5974（R53 初始源提交为 2585df08，最终 stable-candidate-r53 tag=04959889）在临时目录克隆执行 reproduce.sh：lock_rc=0、unittest Ran 11 OK、layers ok(L1=12/L2=3/L3=18/L4=36/L5=3, unclassified=[])、independence 46 decisions/0 issues、external WAITING_EXTERNAL_INPUT、V10 30 rounds all_under_limit、full pytest 706 passed in 91.84s；归一化仅替换 HEAD 行/时间/V10 数值。",
+    "clean-clone 实测提交 87e5974（R53 初始源提交为 2585df08；最终候选 tag 与 HEAD 以 git rev-parse 实测为准，HEAD 仅比 tag 多 r53 只读归档子提交）在临时目录克隆执行 reproduce.sh：lock_rc=0、unittest Ran 11 OK、layers ok(L1=12/L2=3/L3=18/L4=36/L5=3, unclassified=[])、independence 46 decisions/0 issues、external WAITING_EXTERNAL_INPUT、V10 30 rounds all_under_limit、full pytest 706 passed in 91.84s；归一化仅替换 HEAD 行/时间/V10 数值。",
     "R53 最终候选相对实测提交 87e5974 仅追加证据同步（终审包 R53 文本与归档 resolved_commit 对齐、归一化基线、MANIFEST/pointer/claims 哈希、README/KNOWN/AR/test-first-manifest 与 r53 只读归档），已核对 diff 不含代码/配置/锁/测试；托管 CI/v2-seal、人类终审、外部 G1/G2、R53 修复后独立复核仍开放。",
     "R53 增补金句 #201–#256 共 56 条/33 文件入仓并扩展 claims 到 256 条（252 PASS/0 FAIL/4 OPEN）；DECISION-AT-r53-audit-fixes（8 文件）经 mentor-agent:o_000bLRTX9Lw 与 independent-auditor:o_000bBfP5VeO 双 AI 审批（非人类）重封 seal.lock sha256 bad4286ba655a44249e487a038eda9c73a37a658b06646248e6855cb4ae8cd2b。"
   ],
   "candidate_commit": "87e5974",
-  "commit_equivalence_note": "clean-clone 实测提交 87e597420c49b55d13066aa24d3664ab3a233893（复跑时 HEAD，其父 2585df0816e251efdb0f461d6f9b6b1b598c12b6 为 R53 初始源提交；其后仅证据同步提交 0495988998486ce0355b56284e0d2871a9995ab9 为最终 stable-candidate-r53 tag，HEAD f9d6445 仅追加 r53 只读归档）的代码/配置/锁/测试已核对与最终候选完全一致；实测提交与最终 tag 差异不含代码/配置/锁/测试，仅证据同步（终审包文本/复跑基线/MANIFEST/pointer/claims 哈希/README/KNOWN/AR/test-first-manifest）。",
+  "commit_equivalence_note": "clean-clone 实测提交 87e597420c49b55d13066aa24d3664ab3a233893（复跑时 HEAD；其父 2585df0816e251efdb0f461d6f9b6b1b598c12b6 为 R53 初始源提交）的代码/配置/锁/测试已核对与最终候选完全一致；实测提交与最终 stable-candidate-r53 tag（以 git rev-parse 实测为准）差异不含代码/配置/锁/测试，仅证据同步（终审包文本/复跑基线/MANIFEST/pointer/claims 哈希/README/KNOWN/AR/test-first-manifest）；最终 HEAD 仅追加 r53 只读归档子提交。",
   "baseline_status": "captured_r53_clean_clone_reproduce"
 }
