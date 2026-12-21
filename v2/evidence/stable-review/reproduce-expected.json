@@ -1,7 +1,7 @@
 {
   "schema": "v2.stable-review.reproduce-expected.v1",
   "status": "captured",
-  "captured_from_commit": "stable-candidate-r53",
+  "captured_from_commit": "stable-candidate-r54",
   "command": "git clone <repo> /tmp/r51_clone && cd /tmp/r51_clone && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r51home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 python3 v2/hooks/install.py && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r51home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 bash v2/evidence/stable-review/reproduce.sh",
   "prerequisites": [
     "clean clone with .git",
@@ -40,8 +40,8 @@
     "pytest_rc": 0,
     "pytest_passed": 706,
     "independence_decisions_checked": 46,
-    "claims_total": 256,
-    "claims_pass": 252,
+    "claims_total": 312,
+    "claims_pass": 308,
     "claims_open": 4
   },
   "notes": [
