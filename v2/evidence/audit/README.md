@@ -147,3 +147,8 @@
 
 - 目录：`VERDICT-81-r52-final-post-fix/`，文件：`统一体系统v2-R52修复后独立复核结论-第三次.md`。
 - 裁决：R52 修复复核（仅程序/内部证据）**PASS**；稳定版放行 **FAIL**（人类终审/外部 G1/G2/托管 CI 等仍开放）。确认工作树 clean、r52 归档 resolved_commit==tag、tar 2227 文件对磁盘 0 mismatch、VERDICT-79/80 P1 闭环；P2：VERDICT-80/81 纳入 stable MANIFEST 引用链、全量 pytest 副作用制度化。
+
+## VERDICT-82（R53 修复前审核）
+
+- 目录：`VERDICT-82-r53/`，文件：`统一体系统v2-R53差异独立审核结论.md` 与 `MANIFEST.json`。
+- 裁决：R53 修复前 **FAIL/REJECTED**（仅程序/内部证据）；56/56 金句引文逐字/行号/连续编号/33 源分布 PASS，claims 256 扩展与 R53 清单入仓等 P1 已在修复轮闭环（见 `DECISION-AT-r53-audit-fixes` 与 `STABLE-HUMAN-REVIEW-PACKET.md`）；稳定版放行仍 **FAIL**（人类终审/外部 G1/G2/R53 托管 CI 未闭）。
