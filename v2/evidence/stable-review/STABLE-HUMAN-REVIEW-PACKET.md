@@ -3,7 +3,7 @@
 > **状态：DRAFT / 未签署**。本包由 AI 主代理整理，仅作为稳定版人类终审的预置材料；**不含任何人类签名、预填结论或 AI 代签**。稳定版是否放行只能由 ≥2 名互异、非作者人类书面决定。
 
 - 当前候选：tag `stable-candidate-r55`（R55 增补金句 #313–#368 共 56 条/52 文件并扩展 `CLAIMS-MAP.json` 至 #1–#368 共 368 条=364 PASS/0 FAIL/4 OPEN（OPEN 仅人类/外部 #40/#42/#44/#69）；R53 金句 #201–#256 与 R52 修复 VERDICT-78 的 R51/R52 清单入仓、`doc_drift_audit.py` 动态全 VERDICT 审计纳入基线；`DECISION-AV-r55-audit-fixes`（6 文件）经 mentor-agent:o_000bLRTX9Lw 与 independent-auditor:o_000bBfP5VeO 双 AI 审批（非人类）重封 `seal.lock.json`（当前 sha256 以 `v2/locks/seal.lock.json` 实测为准）；R53 修复后复核 VERDICT-86 内部 PASS 与 R54 修复前审核 VERDICT-87 均已入仓 `v2/evidence/audit/`；全量 **706 passed**（R55 clean-clone 实测；R54 复跑基线以 `reproduce-expected.json` 为准）、`test_first_gate` 89/0、`independence_check` 48/0、`claims_audit` 368 条 364 PASS/4 OPEN；r55 归档 `SEAL-MANIFEST.resolved_commit == git rev-parse stable-candidate-r55^{commit}`（以归档原件与 tag 实测一致为准，0 mismatch）；人类终审/外部 G1/G2/托管 CI 仍开放；STAGE-4 未达门禁（稳定版未通过），AI 审批不替代人类终审）
-- 最近独立裁决（AI 审核，非人类）：R54 修复后最终复核 VERDICT-88/89 为历史内部 PASS；R55 差异审核 VERDICT-90（`v2/evidence/audit/VERDICT-90-r55/`）修复前 FAIL/REJECTED，P1 修复轮处理中；稳定版放行 **FAIL**（人类终审、外部 G1/G2、r55 托管 CI/v2-seal 仍开放；AI 审核不替代人类终审）。
+- 最近独立裁决（AI 审核，非人类）：R54 修复后最终复核 VERDICT-88/89 为历史内部 PASS；R55 修复前审核 VERDICT-90 为 FAIL/REJECTED；R55 修复后最终独立复核 VERDICT-91（`v2/evidence/audit/VERDICT-91-r55-final-post-fix/`）为内部 **PASS**、稳定版 **FAIL**（人类终审、外部 G1/G2、r55 托管 CI/v2-seal 仍开放；AI 审核不替代人类终审）。
 - 使用前请按 `REPRODUCE.md` / `reproduce.sh` 自行复跑（预期输出哈希见 `reproduce-expected.json`，环境依赖见 `ENVIRONMENT.md`）；治理前置见 `RISK-REGISTER.md`（单一风险/未关闭项来源）、`EXTERNAL-INPUT-SOP.md`、`RELEASE-AND-ROLLBACK.md`、`EVIDENCE-ARCHIVE.md`；签署请使用 `HUMAN-SIGN-OFF-TEMPLATE.md`（空白）。
 
 ## ① 需求源与最终验收（17 REQ 二元矩阵）
