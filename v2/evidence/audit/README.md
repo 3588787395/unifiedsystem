@@ -49,6 +49,7 @@
 - **造锁/重封**：任何 `lock.py seal` 必须由有效审批单覆盖改动文件；AI 内部审批标注非人类，不构成人类签署。
 - **治理审批**：R50 为 35 decisions / 0 issues；R51 记录低风险治理单后以 `independence_check.py` 实测为准。
 - **阶段 1 凭证**：`v2/evidence/stage1/REPORT.md` 为阶段 1 时点快照；VERDICT-10 历史结论保留，R51 不宣称阶段门稳定治理通过。
+- **R51 修复记录**：`v2/evidence/audit/R51-FIX-REPORT.md`（内部 P1/P2 闭环与 clean-clone 701 passed；稳定版仍 FAIL）。
 - **测试**：R50 clean-clone 归一化基线 **695 passed**（`unified_pytest` 等详见 `reproduce-expected.json`）；R51 新增回归后计数以最新 `reproduce-expected.json` 为准。测试全绿不等于稳定版通过。
 
 口径详见 `v2/spec.md` §10「锁门禁：造锁与用锁（两件事，不得混说）」与 `v2/evidence/audit/SPEC-LOCK-REWRITE-20261218.md`。
