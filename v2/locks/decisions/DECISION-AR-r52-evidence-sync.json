@@ -16,7 +16,7 @@
   },
   "sha256_after": {
     "v2/tasks.md": "e29e05e48c4e754ac367b4c255c27373018733a940183939d4212781bd1fe8de",
-    "v2/tests/test-first-manifest.json": "04b564584d866556ec0276da1f2bf1d1dff31f5ef062179f64b0485584ec4aab",
+    "v2/tests/test-first-manifest.json": "1b396e10484734a25e8d6ce80b6b6a7c21c856925784c505058640900a29311d",
     "v2/evidence/audit/claims/CLAIMS-MAP.json": "2c85f38281ef883b0c46e2203b7decb50b24b8ef0b8e67419ea95b77d40a0865"
   },
   "change": "R52 修复后同步 tasks 当前候选 r52、claims #1–#200（196 PASS/4 OPEN）、test-first manifest 新增/重录回归配对及 evidence 同步。；R53 证据同步注（2026-12-21）：仅刷新 sha256_after/evidence 至当前 256 条（252 PASS/4 OPEN）与证据哈希，claims 口径以 256 为准。",
