@@ -27,8 +27,8 @@
     },
     {
       "file": "v2/evidence/stable-review/KNOWN-RESIDUALS.md",
-      "bytes": 8186,
-      "sha256": "7c82eaaf74ebb837f6c643e241ae6c80f996d8a84a271e4a0319004837923e6b"
+      "bytes": 8207,
+      "sha256": "614ee3e1dbcd30efbaedbc766c80a183598bbc94dcca76dc68da25c3a367124d"
     },
     {
       "file": "v2/evidence/stable-review/RECEIPT-TEMPLATE.md",
@@ -52,8 +52,8 @@
     },
     {
       "file": "v2/evidence/stable-review/STABLE-HUMAN-REVIEW-PACKET.md",
-      "bytes": 18148,
-      "sha256": "567fd987953ff382c7954c15e2c4102c143dee81100926c3b2ef6565256fd1b6"
+      "bytes": 18169,
+      "sha256": "8b0d7abb0d37a613b51027fe9124d1285f48babb27b9035c433b9f6c7c2c79bf"
     },
     {
       "file": "v2/evidence/stable-review/reproduce-baseline-normalized.txt",
@@ -63,7 +63,7 @@
     {
       "file": "v2/evidence/stable-review/reproduce-expected.json",
       "bytes": 2497,
-      "sha256": "747d66f9ba0224f92204cdac3fa204a8e5402ab6f0db5df74bc0e89875a4808b"
+      "sha256": "848060a3b94b2151ae02118b09a45872ff1368fd2a501b10e8f09c9891ec8db2"
     },
     {
       "file": "v2/evidence/stable-review/reproduce.sh",
@@ -160,7 +160,7 @@
     {
       "file": "v2/locks/seal.lock.json",
       "bytes": 13173,
-      "sha256": "2345484a572d3d4bfea6169f3f46ab516ff7c675e0d5adc1b687325025ad246f"
+      "sha256": "db5b76d57987a436d69f23237463af5329b09650b465ce1de4fa70439e6d18bf"
     },
     {
       "file": "v2/specs/numeric-behavior-spec.md",
@@ -236,6 +236,31 @@
       "file": "v2/locks/decisions/DECISION-AK-r51-tasks-sync.json",
       "bytes": 1384,
       "sha256": "01a8e652c82a269759a575521940c9fd533c921de32e4f1ca1d7f61b8e4abe2c"
+    },
+    {
+      "file": "v2/locks/decisions/DECISION-AL-r51-test-sync.json",
+      "bytes": 1339,
+      "sha256": "accf48cce8cde6bfd50225386f7737004fa8beb29b1ec576a053e45f84640863"
+    },
+    {
+      "file": "v2/locks/decisions/DECISION-AM-r51-layer-test.json",
+      "bytes": 1238,
+      "sha256": "04cc227adfcb44d8642c7fa5b1ffaba50c5899dcdb9451fe79e224d9a1856afe"
+    },
+    {
+      "file": "v2/locks/decisions/DECISION-AN-r51-test-sync-2.json",
+      "bytes": 1313,
+      "sha256": "67a6b4f6799803ac94c7412c7099fa36375d5eee2188a168b06e411d512012b7"
+    },
+    {
+      "file": "v2/locks/decisions/DECISION-AO-r51-test-sync-3.json",
+      "bytes": 1217,
+      "sha256": "2561bdcadfd6c5f4ca4a2246e3da2ba751900cb1627965fefcb484d8314064eb"
+    },
+    {
+      "file": "v2/locks/decisions/DECISION-AP-r51-test-sync-4.json",
+      "bytes": 1045,
+      "sha256": "1509b475ef331d46b917014695dcfdd967979f42f051def744315ae5178e932d"
     }
   ]
 }

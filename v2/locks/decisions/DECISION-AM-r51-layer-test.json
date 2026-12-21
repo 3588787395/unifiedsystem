@@ -1,0 +1,23 @@
+{
+  "id": "AM-r51-layer-test",
+  "title": "R51 修复：test_layers_report 归类新增 R51 回归测试至 L3（低风险自动登记）",
+  "author": "lead",
+  "status": "approved",
+  "created": "2026-12-21T17:40:00+08:00",
+  "changed_files": [
+    "v2/tools/test_layers_report.py"
+  ],
+  "sha256_before": {
+    "v2/tools/test_layers_report.py": "03be6e925380a2ea826220d92444d730dbd84fcec6fb80d698565254c0b84e58"
+  },
+  "sha256_after": {
+    "v2/tools/test_layers_report.py": "f73ed1cc0e35fd5b885d72c7a07a3f7eff6d8abbaaa1c7ad40e2dba3615dc75a"
+  },
+  "change": "在 L3 注入层文件清单加入 test_r51_audit_fixes.py，使五层报告 unclassified=[]。",
+  "evidence": "test_layers_report.py --write --json -> ok=true, L1=12/L2=3/L3=17/L4=36/L5=3, unclassified=[]；clean-clone r51 首跑发现 2 failed（unclassified test_r51 + unittest bridge），均已定位。",
+  "document_basis": "R51 独立审核后 full pytest 必须全绿，禁止跳过/不归类。",
+  "rollback": "按 sha256_before 还原 test_layers_report.py 并重新 seal；撤销 evidence/test-layers 写入。",
+  "approval_note": "低风险自动登记；不伪造 AI/人类审批；不构成稳定版放行。",
+  "approvers": [],
+  "approval_records": []
+}

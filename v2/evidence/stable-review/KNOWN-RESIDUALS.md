@@ -18,18 +18,18 @@
 
 - **R50 clean-clone 竞态修复**：命令面板/搜索结果固定 200–350ms 等待在临时目录克隆冷启动下出现 14 步 hits=0；`DECISION-AE-r50-e2e-wait`（低风险自动登记）将 `v2/tools/ui_e2e_browser.py` 改为 `wait_for_selector(..., timeout=3000)` 并保留原断言，不跳过/不弱化测试；最终 seal.lock sha256 `90edc26fc994b21a0a0ca936252baf1fc1db414fd1a412c6399f9d9ab6bc6de4`。
 
-- **R50 clean-clone reproduce 已录**：commit c5ef519（代码/配置/锁等同最终候选）在临时目录克隆执行 reproduce.sh：lock_rc=0、unittest Ran 11 OK、layers ok（L1=12/L2=3/L3=16/L4=36/L5=3）、independence 35 decisions/0 issues、external WAITING_EXTERNAL_INPUT、V10 30 rounds all_under_limit、pytest 695 passed in 118.59s；normalized 输出 1726 字节 sha256 `17352c2edd7f31acbbe926b0b5c66ca8f321220486fc28b8d648785e0cfb77d6`；不再沿用 r41 旧基线冒充当前输出。
+- **R50 clean-clone reproduce 已录**：commit c5ef519（代码/配置/锁等同最终候选）在临时目录克隆执行 reproduce.sh：lock_rc=0、unittest Ran 11 OK、layers ok（L1=12/L2=3/L3=16/L4=36/L5=3）、independence 35 decisions/0 issues、external WAITING_EXTERNAL_INPUT、V10 30 rounds all_under_limit、pytest 695 passed in 118.59s（R50 历史实测 L3=16）；normalized 输出 1726 字节 sha256 `17352c2edd7f31acbbe926b0b5c66ca8f321220486fc28b8d648785e0cfb77d6`；不再沿用 r41 旧基线冒充当前输出。
 
 
 ## R51 差异审核修复与仍未关闭项（2026-12-21）
 
 - **已关闭（P1/P2 内部可机械验收项）**：
   - P1-4 `v2/tasks.md` 已同步 R50/R51 阶段状态、`tick_source`/`factor_calc` 已落盘事实与 30 passed 复核证据（`DECISION-AK-r51-tasks-sync` 低风险自动登记）；
-  - P1-5 `v2/checklist.md` 当前锁事实改为带基线 `LOCK_OK / exit_code=0 / diff_files=[]` 并写入 R51 seal sha256 `2345484a572d3d4bfea6169f3f46ab516ff7c675e0d5adc1b687325025ad246f`，旧 2026-12-18 `exit 1 / 8 MISMATCH` 明确标为历史；
+  - P1-5 `v2/checklist.md` 当前锁事实改为带基线 `LOCK_OK / exit_code=0 / diff_files=[]` 并写入 R51 seal sha256 `db5b76d57987a436d69f23237463af5329b09650b465ce1de4fa70439e6d18bf`，旧 2026-12-18 `exit 1 / 8 MISMATCH` 明确标为历史；
   - P1-6 主目录《功能函数与问题清单》/JSON 按当前 AST 重建（90 文件、14173 行、41 类、688 函数；`operators.py` 1034 行、`lock.py` 705 行、收录 `claims_audit.py`/`progress_archive.py`/`report_consistency.py`/`doc_drift_audit.py`）；
   - P1-7《完备性验证报告》已加醒目历史快照声明（HEAD `4b394f1`），当前事实指向 R50/R51；
   - P1-8 `r37–r40` 从真实提交 `4979b3d/9aaa2f4/5b0a07e/1ac020c` 补生成只读四件套归档；`r42–r48` 因无独立 git 提交（工作区连续迭代并入 R49 `43c73e1`）由 `v2/evidence/progress-archives/ARCHIVE-EXCEPTION-R51.md` + 治理单记录例外，不伪造快照；
   - P2-9 `VERDICT-75-r50-post-fix` 与 `VERDICT-76-r51` 原件及 MANIFEST 已入仓，audit README 同步；
-  - 新增 `v2/tools/doc_drift_audit.py` + 6 项回归测试，`test_first_gate` 86/0，`independence_check` 37 决策/0 issues，全量 701 passed（待 clean-clone 重录）。
+  - 新增 `v2/tools/doc_drift_audit.py` + 6 项回归测试，`test_first_gate` 86/0，`independence_check` issues=[]（决策数见命令实测），全量 701 passed。
 - **仍开放（不得 AI 冒充）**：人类终审签署（#40/#42/#44/#69 空白）；外部 G1/G2 `WAITING_EXTERNAL_INPUT`（#42/#77）；R50/R51 托管 CI 与 v2-seal 原始件；R51 修复后独立复审尚未出具；P1-E `signal_pool` 子体内联残差；`dashboard.frames` 旁路观测与 `test.requests` 外部注入入口；稳定版整体维持 FAIL。
 - **R51 验证边界**：本地 `pytest`、`doc_drift_audit`、`claims_audit`、`report_consistency`、`lock.py status` 通过不等于稳定版放行；不得把 R51 修复/测试通过写成阶段4通过或稳定版通过。

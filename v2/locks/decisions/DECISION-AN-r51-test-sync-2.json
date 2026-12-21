@@ -1,0 +1,23 @@
+{
+  "id": "AN-r51-test-sync-2",
+  "title": "R51 审核修复：测试五层归类新增 test_r51 后重录 test-first 留档（低风险自动登记）",
+  "author": "lead",
+  "status": "approved",
+  "created": "2026-12-21T17:40:00+08:00",
+  "changed_files": [
+    "v2/tests/test-first-manifest.json"
+  ],
+  "sha256_before": {
+    "v2/tests/test-first-manifest.json": "770a8c33752b0a9edf84e3be56eea258bf509f451fda5cb26ede52455faf0c6f"
+  },
+  "sha256_after": {
+    "v2/tests/test-first-manifest.json": "4395eb68866f175aad30a4cbe5821767ed91551573fc4e2b7206dbd6035a9fc9"
+  },
+  "change": "test_layers_report.py 将 test_r51_audit_fixes.py 归入 L3 后，重录两条 test_layers_report.py 实现配对哈希；其余 84 对不变。",
+  "evidence": "pytest -q test_layers_report.py test_unittest_protocol_bridge.py -> 为 test-first 重录前仅 manifest 失败；重录后通过；test_layers_report --json -> L1=12/L2=3/L3=17/L4=36/L5=3 unclassified=[]。",
+  "document_basis": "R51 审核修复测试五层完整性（NC-07）与先测后开发门禁。",
+  "rollback": "按 sha256_before 还原 manifest 并重跑 test_first_gate check；不触碰 seal.lock。",
+  "approval_note": "低风险自动登记；不伪造 AI/人类审批；不构成稳定版放行。",
+  "approvers": [],
+  "approval_records": []
+}

@@ -1,0 +1,23 @@
+{
+  "id": "AO-r51-test-sync-3",
+  "title": "R51 修复：packet/known 同步重封哈希与 40 决策/L3=17 后重录 test-first（低风险自动登记）",
+  "author": "lead",
+  "status": "approved",
+  "created": "2026-12-21T17:45:00+08:00",
+  "changed_files": [
+    "v2/tests/test-first-manifest.json"
+  ],
+  "sha256_before": {
+    "v2/tests/test-first-manifest.json": "4395eb68866f175aad30a4cbe5821767ed91551573fc4e2b7206dbd6035a9fc9"
+  },
+  "sha256_after": {
+    "v2/tests/test-first-manifest.json": "4689ed8c2693e40af247104ee49d6d9585fe200363daa444dcbca232ebee1637"
+  },
+  "change": "packet/known 同步 DECISION-AM 重封后的 seal 哈希 db5b…、L3=17 与 40 决策数，随后仅重录 test_r33_delivery_packets ↔ packet 一对哈希。",
+  "evidence": "test_first_gate check ok=true checked=86 violations=[]；doc_drift_audit ok；report_consistency ok。",
+  "document_basis": "R51 审核修复证据链同步，保持 MANIFEST/claims/test-first 与磁盘一致。",
+  "rollback": "按 sha256_before 还原 manifest 并重跑 test_first_gate check。",
+  "approval_note": "低风险自动登记；不伪造 AI/人类审批；不构成稳定版放行。",
+  "approvers": [],
+  "approval_records": []
+}

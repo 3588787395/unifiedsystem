@@ -1,0 +1,23 @@
+{
+  "id": "AP-r51-test-sync-4",
+  "title": "R51 修复：packet/known 去除易漂移决策计数后重录 test-first（低风险自动登记）",
+  "author": "lead",
+  "status": "approved",
+  "created": "2026-12-21T17:50:00+08:00",
+  "changed_files": [
+    "v2/tests/test-first-manifest.json"
+  ],
+  "sha256_before": {
+    "v2/tests/test-first-manifest.json": "4689ed8c2693e40af247104ee49d6d9585fe200363daa444dcbca232ebee1637"
+  },
+  "sha256_after": {
+    "v2/tests/test-first-manifest.json": "9f0117f59319a383390d18a4abad0a432ad90de34ecf8cf9059c95b43e40ed9f"
+  },
+  "change": "packet/known 改用 independence_check 命令实测口径，避免文字硬编码决策数；重录 packet 配对哈希。",
+  "evidence": "test_first_gate check ok=true checked=86 violations=[]。",
+  "document_basis": "R51 证据同步；不弱化任何测试与门禁。",
+  "rollback": "按 sha256_before 还原 manifest 并重跑 check。",
+  "approval_note": "低风险自动登记；不构成稳定版放行。",
+  "approvers": [],
+  "approval_records": []
+}

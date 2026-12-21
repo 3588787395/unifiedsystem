@@ -25,7 +25,7 @@
     "layers": {
       "L1": 12,
       "L2": 3,
-      "L3": 16,
+      "L3": 17,
       "L4": 36,
       "L5": 3
     },
@@ -39,7 +39,7 @@
     "v10_all_under_limit": true,
     "pytest_rc": 0,
     "pytest_passed": 701,
-    "independence_decisions_checked": 37
+    "independence_decisions_checked": 42
   },
   "notes": [
     "R51 修复 VERDICT-76 P1-4..P1-8/P2-9；新增 doc_drift_audit 与 6 项回归；独立校验 37 decisions/0 issues、test_first 86/0。",
