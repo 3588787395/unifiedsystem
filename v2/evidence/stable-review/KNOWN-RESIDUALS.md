@@ -17,3 +17,5 @@
 - **仍开放（不得 AI 冒充）**：#40 外部参照方/至少 2 名互异非作者人类签署（空白）；#42 G2 身份冲突外部参与；#44 固定 reviewer + 人类终审；#69 人类书面批准变更单；P2-e G1/G2 `WAITING_EXTERNAL_INPUT`；R50 候选托管 CI/v2-seal 原始件待用户/平台侧补；R50 尚无新一轮独立审核 verdict 包（仅本轮独立审核原件与本轮修复报告，不冒充已重审通过）。
 
 - **R50 clean-clone 竞态修复**：命令面板/搜索结果固定 200–350ms 等待在临时目录克隆冷启动下出现 14 步 hits=0；`DECISION-AE-r50-e2e-wait`（低风险自动登记）将 `v2/tools/ui_e2e_browser.py` 改为 `wait_for_selector(..., timeout=3000)` 并保留原断言，不跳过/不弱化测试；最终 seal.lock sha256 `90edc26fc994b21a0a0ca936252baf1fc1db414fd1a412c6399f9d9ab6bc6de4`。
+
+- **R50 clean-clone reproduce 已录**：commit c5ef519（代码/配置/锁等同最终候选）在临时目录克隆执行 reproduce.sh：lock_rc=0、unittest Ran 11 OK、layers ok（L1=12/L2=3/L3=16/L4=36/L5=3）、independence 33 decisions/0 issues、external WAITING_EXTERNAL_INPUT、V10 30 rounds all_under_limit、pytest 695 passed in 117.85s；normalized 输出 1726 字节 sha256 `d89ce86f15f29930e10c4dc4aca62490bbb8deb6c585109f3330e12b26442555`；不再沿用 r41 旧基线冒充当前输出。

@@ -2,7 +2,7 @@
   "schema": "v2.stable-review.reproduce-expected.v1",
   "status": "captured",
   "captured_from_commit": "stable-candidate-r50",
-  "command": "git clone <repo> /tmp/r49_clone && cd /tmp/r49_clone && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r49home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 python3 v2/hooks/install.py && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r49home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 bash v2/evidence/stable-review/reproduce.sh",
+  "command": "git clone <repo> /tmp/r50_clone && cd /tmp/r50_clone && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r50home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 python3 v2/hooks/install.py && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r50home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 bash v2/evidence/stable-review/reproduce.sh",
   "prerequisites": [
     "clean clone with .git",
     "python3 v2/hooks/install.py (clone does not inherit .git/hooks)",
@@ -15,8 +15,8 @@
     "V10 median_ms/p95_ms/max_ms -> <measured>"
   ],
   "expected_normalized_file": "v2/evidence/stable-review/reproduce-baseline-normalized.txt",
-  "expected_normalized_sha256": "334ab3cf7eeda74deda7b8402aa6ed89b6def94d23f442c46b19ebe93a9c10ed",
-  "expected_normalized_bytes": 1645,
+  "expected_normalized_sha256": "d89ce86f15f29930e10c4dc4aca62490bbb8deb6c585109f3330e12b26442555",
+  "expected_normalized_bytes": 1726,
   "expected_invariants": {
     "lock_rc": 0,
     "unittest_rc": 0,
@@ -25,7 +25,7 @@
     "layers": {
       "L1": 12,
       "L2": 3,
-      "L3": 15,
+      "L3": 16,
       "L4": 36,
       "L5": 3
     },
@@ -38,12 +38,14 @@
     "v10_limit_ms": 25.0,
     "v10_all_under_limit": true,
     "pytest_rc": 0,
-    "pytest_passed": 695
+    "pytest_passed": 695,
+    "independence_decisions_checked": 33
   },
   "notes": [
-    "旧 normalized baseline 为 r41 历史值，仅作历史记录，不冒充 r50 输出；r50 clean-clone reproduce 依赖新 seal 90edc26f…，由后续低风险证据同步单重录并替换本文件。"
+    "clean-clone 在 commit c5ef519 上实测 lock_rc=0、unittest Ran 11 OK、layers ok(L1=12/L2=3/L3=16/L4=36/L5=3)、independence 33 decisions/0 issues、external WAITING_EXTERNAL_INPUT、V10 30 rounds all_under_limit、full pytest 695 passed in 117.85s；归一化仅替换时间/V10 数值/HEAD 行。",
+    "最终候选 tag stable-candidate-r50 相对 c5ef519 仅增加归一化基线、MANIFEST/pointer、r50 只读归档与 test-first 留档同步，不改代码/配置/锁；未完成托管 CI/v2-seal 与人类终审/外部 G1/G2。"
   ],
-  "candidate_commit": "stable-candidate-r49",
-  "commit_equivalence_note": "R49 候选基线尚未完成 clean clone reproduce.sh 重录；此为开放项，不沿用 r41 等价说明",
-  "baseline_status": "pending_post_seal_r50_clean_clone_reproduce"
+  "candidate_commit": "stable-candidate-r50",
+  "commit_equivalence_note": "实测提交 c5ef519（C2）的代码/配置/锁与最终候选 stable-candidate-r50 相同；最终 tag 仅附加归一化基线/MANIFEST/pointer/只读归档证据。",
+  "baseline_status": "captured_r50_clean_clone_reproduce"
 }

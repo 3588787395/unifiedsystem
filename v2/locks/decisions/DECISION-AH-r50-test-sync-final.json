@@ -1,0 +1,23 @@
+{
+  "id": "AH-r50-test-sync-final",
+  "title": "R50 重录 reproduce 基线后 test-first manifest 最终重录（低风险自动登记）",
+  "author": "lead",
+  "status": "approved",
+  "created": "2026-12-21T15:31:24+08:00",
+  "changed_files": [
+    "v2/tests/test-first-manifest.json"
+  ],
+  "sha256_before": {
+    "v2/tests/test-first-manifest.json": "be47067865fdc4ff512ae6f8296d02e52e9a63364d8993c052c4c0b51d9d280b"
+  },
+  "sha256_after": {
+    "v2/tests/test-first-manifest.json": "c248941338fa066a9b8ebdfda69fb428d8154d69c7155a094600aa168be6f326"
+  },
+  "change": "R50 重录 clean-clone r50 reproduce 归一化基线并同步 PACKET/KNOWN/MANIFEST/pointer 后，最终 record 85 对 test-first manifest；不触碰生产代码/配置/锁。",
+  "evidence": "test_first_gate check ok=true checked=85 violations=[]；reproduce normalized 1726 bytes sha256 d89ce86f…；full pytest 695 passed in 117.85s。",
+  "document_basis": "v2/specs/independence-policy.md §2 低风险自动登记。",
+  "rollback": "按 sha256_before 还原并重新 record/check。",
+  "approval_note": "低风险自动登记；不伪造审批；不构成稳定版放行。",
+  "approvers": [],
+  "approval_records": []
+}
