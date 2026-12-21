@@ -24,7 +24,7 @@ state:
 
 subscribe:
   - stream: factor.ma20
-    filter: null
+    filter: {kind: FactorEvent}
     backpressure: block
 
 produce: []

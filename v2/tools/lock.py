@@ -46,6 +46,24 @@ SEALED: dict[str, str] = {
     "terminal": "terminal",
 }
 
+# R49 P0-3：七组封印之外仍需逐文件审批的生产/配置追踪范围。
+# 不改变“七组结界”定义（FROZEN/SEALED 仍恰好 7 组），但把这些低风险生产文件与
+# 配置一起纳入 seal.lock 的 `tracked` 组：相对外部基线的任何增删改都必须有
+# approved DECISION 声明精确 after 哈希，否则 seal/verify fail-closed。
+TRACKED_GROUP = "tracked"
+TRACKED_FILES: dict[str, str] = {
+    "cli.py": "cli.py",
+    "pipeline.py": "pipeline.py",
+    "evolution.py": "evolution.py",
+    "workbench.py": "workbench.py",
+    "growth.py": "growth.py",
+    "resources": "resources",
+    "runtime": "runtime",
+    "config": "config",
+    "ui": "ui",
+    "tools": "tools",
+}
+
 # 需要审批的组：七组**全部**（R1，审核 VERDICT-04 §1.5）。seal() 直接读它 —— 唯一事实源。
 # 此前只有 core/ —— 改引擎、阵法、元统一体后不带审批单 seal 照样 EXIT=0，
 # 正是上轮出事的同一入口。
@@ -53,7 +71,8 @@ SEALED: dict[str, str] = {
 #       v14.0 §2.6 引擎高风险、元统一体中风险，均需人审。
 FROZEN: frozenset[str] = frozenset(SEALED)
 
-# v14.0 §2.6 风险分级审批路由：高风险(8不变量/协议/引擎/CI规则)≥2人，中风险(元统一体实现/终端)≥1人，低风险(资源/配置)自动
+# v14.0 §2.6 + R49 P1-8：高风险(8不变量/协议/引擎/CI规则)≥2人；中/高/显式审批的低风险单一律要求
+# 2 名互异非作者审批人（与 independence_check 统一）；仅低风险且 approvers=[] 自动登记。
 HIGH_RISK_PREFIXES = ("core/", "engine/", "seal/", "tools/lock.py", ".github/")
 MEDIUM_RISK_PREFIXES = ("meta/", "terminal/", "tests/stub.py")
 
@@ -105,6 +124,12 @@ def scan() -> dict[str, dict[str, str]]:
     out: dict[str, dict[str, str]] = {}
     for name, entry in SEALED.items():
         out[name] = {_rel(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in _files(entry)}
+    tracked: dict[str, str] = {}
+    for entry in TRACKED_FILES.values():
+        for path in _files(entry):
+            if path.is_file():
+                tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+    out[TRACKED_GROUP] = dict(sorted(tracked.items()))
     return out
 
 
@@ -136,11 +161,9 @@ def _decision_problems(decision: dict[str, Any]) -> list[str]:
     if not isinstance(approvers, list):
         problems.append(f"审批人须为列表，实为 {type(approvers).__name__}")
         return problems
-    if need == 2 and len(approvers) != 2:
-        problems.append(f"高风险变更审批人须恰好 2 人，实为 {len(approvers)}")
-        return problems
-    if need == 1 and len(approvers) < 1:
-        problems.append(f"中风险变更审批人须至少 1 人，实为 {len(approvers)}")
+    low_auto = need == 0 and not approvers
+    if not low_auto and len(approvers) != 2:
+        problems.append(f"变更审批人须恰好 2 人（仅低风险且 approvers=[] 自动登记除外），实为 {len(approvers)}")
         return problems
     if len(set(approvers)) != len(approvers):
         problems.append("审批人不得相同")
@@ -502,12 +525,18 @@ def seal(decision_id: str | None, decision_ids: list[str] | None = None) -> int:
         ids.insert(0, decision_id)
     changed = diff_against_lock()
     changed.pop("__nolock__", None)
-    # 只看 FROZEN 内的组 —— FROZEN 是“哪些组需要审批”的唯一事实源，不在这里另写条件
-    guarded = {g: f for g, f in changed.items() if g in FROZEN}
+    # FROZEN 是七组结界的审批事实源；tracked 组是同等的逐文件审批追踪范围（R49）
+    guarded = {g: f for g, f in changed.items() if g in set(FROZEN) | {TRACKED_GROUP}}
     touched = {rel.split(" (")[0] for files in guarded.values() for rel in files}
     current: dict[str, dict[str, str]] = {}
 
     risk = classify_risk(sorted(touched)) if touched else {"tier": "low", "required_approvers": 0}
+    if touched and not ids and TRACKED_GROUP in guarded:
+        print("拒绝上锁：治理追踪文件发生改动，必须附审批单（不得低风险自动上锁）")
+        for rel in sorted(touched):
+            print(f"  - {rel}")
+        print("用法: python v2/tools/lock.py seal --decision <审批单ID> [--decision <审批单ID2> ...]")
+        return 1
     if touched and not ids and int(risk["required_approvers"]) == 0:
         print(f"低风险变更自动上锁（风险={risk['tier']}，所需审批=0）: {len(touched)} 文件")
     elif touched and not ids:

@@ -52,6 +52,14 @@
       if (!(b.produce || []).some(x => x.stream === outStream)) b.produce = (b.produce || []).concat([{ stream: outStream, payload: 'snapshot' }]);
     }
     const role = $('f-role').value.trim(); if (role) b.role = role;
+    // 设计纲要：ui 必填且覆盖所有已填功能字段；表单构建 JSON 时同步生成 ui（不再依赖后端静默补齐）
+    const builtUi = { title: 'title', role: 'role', fn: 'fn' };
+    if (b.state && Object.keys(b.state).length) builtUi.state = { field: 'state' };
+    if ((b.subscribe || []).length) builtUi.in_port = { field: 'subscribe' };
+    if ((b.produce || []).length) builtUi.out_port = { field: 'produce' };
+    if ((b.timer || []).length) builtUi.timer = { field: 'timer' };
+    if ((b.children || []).length) builtUi.children = { field: 'children' };
+    b.ui = builtUi;
     if (s) s.name = s.name || outStream;
     bodyEdit.value = JSON.stringify(b, null, 2); streamEdit.value = s ? JSON.stringify(s, null, 2) : '';
     return { body: b, streams: s && s.name ? [s] : [] };
@@ -91,7 +99,7 @@
       else { list.innerHTML = rows; bindItems(); }
     });
     side.querySelector('#wb-new').onclick = () => { const t = state.templates.rolling_indicator; fillForm(JSON.parse(JSON.stringify(t.body)), JSON.parse(JSON.stringify(t.stream))); print('已载入纯配置模板', true); };
-    side.querySelector('#wb-new-blank').onclick = () => { fillForm({ id: 'blank.op', role: '自定义统一体', fn: 'sdk.user.op', params: { window: 3 }, state: { schema: 'blank.op', version: '1.0.0', fields: ['window', 'last'] }, subscribe: [{ stream: 'market.bars', filter: null, backpressure: 'block' }], produce: [{ stream: 'factor.blank', payload: 'snapshot' }], behavior: { kind: 'rolling_indicator', indicator: 'sma', window: 3, trigger_kind: 'BarEvent', input_field: 'price', output_stream: 'factor.blank', output_kind: 'FactorEvent', output_field: 'v' } }, { name: 'factor.blank' }); print('空白统一体已载入（可任意改拓扑/槽位）', true); };
+    side.querySelector('#wb-new-blank').onclick = () => { fillForm({ id: 'blank.op', role: '自定义统一体', fn: 'sdk.user.op', params: { window: 3 }, state: { schema: 'blank.op', version: '1.0.0', fields: ['window', 'last'] }, subscribe: [{ stream: 'market.bars', filter: null, backpressure: 'block' }], produce: [{ stream: 'factor.blank', payload: 'snapshot' }], behavior: { kind: 'rolling_indicator', indicator: 'sma', window: 3, trigger_kind: 'BarEvent', input_field: 'price', output_stream: 'factor.blank', output_kind: 'FactorEvent', output_field: 'v' }, ui: { title: 'title', role: 'role', fn: 'fn', state: { field: 'state' }, in_port: { field: 'subscribe' }, out_port: { field: 'produce' } } }, { name: 'factor.blank' }); print('空白统一体已载入（可任意改拓扑/槽位）', true); };
     if (!bodyEdit.value && state.templates && state.templates.rolling_indicator) { const t = state.templates.rolling_indicator; fillForm(JSON.parse(JSON.stringify(t.body)), JSON.parse(JSON.stringify(t.stream))); }
   }
   async function refresh() {

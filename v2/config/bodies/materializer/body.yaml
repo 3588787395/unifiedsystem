@@ -67,3 +67,6 @@ ui:
 
 behavior:
   kind: materializer
+  snapshot_kind: EntitySnapshot
+  delta_kind: EntityDelta
+  output_kind: EntitySnapshot

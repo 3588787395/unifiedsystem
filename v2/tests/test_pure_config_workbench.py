@@ -198,3 +198,406 @@ def test_pure_config_canvas_frame_contains_new_card(tmp_path):
             prim = op.get("primitive") or {}
             ids.append(prim.get("id") or op.get("id"))
     assert "card.probe.rsi14.frame" in ids and "card.probe.rsi14.title" in ids
+
+
+# ============================================================================
+# 行为契约 / 自测 / 测试门禁 / 孤儿流回收（R42 修复回归）
+# ============================================================================
+def _tick_body(wb):
+    body, stream = _template(wb)
+    body = json.loads(json.dumps(body))
+    body["id"] = "probe.tickfix"
+    body["fn"] = "verify.tickfix"
+    body["params"] = {}
+    body["state"] = {"schema": "probe.tickfix.state", "version": "1.0.0", "fields": ["cursor", "emitted", "skipped"]}
+    body["subscribe"] = [{"stream": "engine.to_bus", "filter": {"kind": "TimerEvent"}, "backpressure": "block"}]
+    body["produce"] = [{"stream": "probe.tickfix.out", "payload": "snapshot"}]
+    body["timer"] = [{"kind": "pulse", "interval": 1, "end_time": "inf"}]
+    body["behavior"] = {"kind": "tick_source", "input_kind": "TimerEvent", "output_kind": "BarEvent"}
+    body["ui"] = {"title": "title", "role": "role", "fn": "fn", "state": {"field": "state"}, "in_port": {"field": "subscribe"}, "out_port": {"field": "produce"}, "timer": {"field": "timer"}}
+    return body, [{"name": "probe.tickfix.out", "schema": "Bar", "payloadSemantics": "snapshot", "partitionKey": "symbol", "backpressure": "block", "capacity": 128}]
+
+
+def _recorder_body(wb):
+    body, _ = _template(wb)
+    body = json.loads(json.dumps(body))
+    body["id"] = "probe.recfix"
+    body["fn"] = "verify.recfix"
+    body["params"] = {"kind": "FactorEvent"}
+    body["state"] = {"schema": "probe.recfix.state", "version": "1.0.0", "fields": ["schema", "version", "frames", "written", "skipped"]}
+    body["subscribe"] = [{"stream": "market.bars", "filter": {"kind": "FactorEvent"}, "backpressure": "block"}]
+    body["produce"] = []
+    body["timer"] = []
+    body["behavior"] = {"kind": "recorder"}
+    body["ui"] = {"title": "title", "role": "role", "fn": "fn", "state": {"field": "state"}, "in_port": {"field": "subscribe"}}
+    return body, []
+
+
+def test_behavior_semantics_required_for_all_kinds(tmp_workbench):
+    wb, cfg_dir, _ = tmp_workbench
+    tick, tick_streams = _tick_body(wb)
+    assert wb.validate_payload({"body": tick, "streams": tick_streams})["ok"]
+    assert wb.test_body(tick)["ok"] is True
+    # tick_source 必须有 timer：无 timer 是永远不触发的空壳，必须被拒
+    dead = json.loads(json.dumps(tick))
+    dead["id"] = "probe.deadfix"
+    dead["timer"] = []
+    dead["ui"].pop("timer")
+    val = wb.validate_payload({"body": dead, "streams": tick_streams})
+    assert val["ok"] is False and any("timer" in str(p.get("detail", "")) or "timer" in str(p.get("rule", "")) for p in val["problems"]) or any("timer" in str(e) for e in (val.get("operator_layer", {}) or {}).get("errors", [])), val
+    assert wb.put_body({"body": dead, "streams": tick_streams})["ok"] is False
+    assert not (cfg_dir / "bodies" / "probe.deadfix").exists()
+    # recorder 是合法行为，自测不得再套 rolling_indicator 的输出条数公式
+    rec, rec_streams = _recorder_body(wb)
+    assert wb.validate_payload({"body": rec, "streams": rec_streams})["ok"]
+    assert wb.test_body(rec)["ok"] is True
+    # rolling_indicator 的 behavior.window 有效，params 不写 window 时自测也必须用 behavior.window
+    body, stream = _template(wb)
+    body["params"] = {}
+    assert wb.test_body(body)["ok"] is True and wb.test_body(body)["outputs_count"] == 17
+
+
+def test_behavior_output_stream_must_match_produce_stream(tmp_workbench):
+    wb, cfg_dir, _ = tmp_workbench
+    body, stream = _template(wb)
+    stream = json.loads(json.dumps(stream)); stream["name"] = "factor.good"
+    body = json.loads(json.dumps(body))
+    body["id"] = "probe.badout"; body["fn"] = "sdk.factor.badout"
+    body["produce"] = [{"stream": "factor.good", "payload": "snapshot"}]
+    body["behavior"]["output_stream"] = "factor.ghost"
+    val = wb.validate_payload({"body": body, "streams": [stream]})
+    assert val["ok"] is False and val["problems"], val
+    assert wb.put_body({"body": body, "streams": [stream]})["ok"] is False
+    assert not (cfg_dir / "bodies" / "probe.badout").exists()
+    # params.window 是运行期参数覆盖（既有 designer/lifecycle 契约允许修改），不要求等于 behavior.window 默认值；
+    # 自测必须按有效参数（params.window 优先）推导期望窗口，不得误报失败。
+    mismatch = json.loads(json.dumps(body))
+    mismatch["produce"][0]["stream"] = "factor.good"
+    mismatch["behavior"]["output_stream"] = "factor.good"
+    mismatch["behavior"]["window"] = 14
+    mismatch["params"] = {"window": 5}
+    val2 = wb.validate_payload({"body": mismatch, "streams": [stream]})
+    assert val2["ok"], val2
+    assert wb.test_body(mismatch)["ok"] is True
+
+
+def test_put_body_test_failure_blocks_commit(tmp_workbench, monkeypatch):
+    wb, cfg_dir, art_dir = tmp_workbench
+    body, stream = _template(wb)
+    body = json.loads(json.dumps(body)); body["id"] = "probe.testgate"; body["fn"] = "sdk.factor.testgate"
+    stream = json.loads(json.dumps(stream)); stream["name"] = "factor.testgate"
+    body["produce"] = [{"stream": "factor.testgate", "payload": "snapshot"}]
+    body["behavior"]["output_stream"] = "factor.testgate"
+    monkeypatch.setattr(wb, "test_body", lambda raw: {"ok": False, "detail": {"diff": ["forced failure"]}})
+    res = wb.put_body({"body": body, "streams": [stream], "test": True})
+    assert res["ok"] is False and res.get("stage") == "test"
+    assert not (cfg_dir / "bodies" / "probe.testgate").exists()
+    assert not (art_dir / "probe.testgate.generated.py").exists()
+    assert wb.lifecycle.state_of("probe.testgate") in ("", "Draft", None) or wb.lifecycle.state_of("probe.testgate") != "Generated"
+
+
+def test_delete_body_removes_orphan_stream_contract(tmp_workbench):
+    wb, cfg_dir, _ = tmp_workbench
+    body, stream = _template(wb)
+    body = json.loads(json.dumps(body)); body["id"] = "probe.orphan"; body["fn"] = "sdk.factor.orphan"
+    stream = json.loads(json.dumps(stream)); stream["name"] = "factor.orphan"
+    body["produce"] = [{"stream": "factor.orphan", "payload": "snapshot"}]
+    body["behavior"]["output_stream"] = "factor.orphan"
+    assert wb.put_body({"body": body, "streams": [stream]})["ok"]
+    assert (cfg_dir / "streams" / "factor.orphan.yaml").exists()
+    assert wb.delete_body("probe.orphan")["ok"]
+    assert not (cfg_dir / "streams" / "factor.orphan.yaml").exists()
+    # 被其他体引用的流不得误删
+    assert wb.delete_body("probe.rsi14")["ok"] if (cfg_dir / "bodies/probe.rsi14").exists() else True
+    assert (cfg_dir / "streams" / "market.bars.yaml").exists()
+
+
+def test_signal_pool_template_uses_body_streams_and_child_ids(tmp_workbench):
+    import yaml
+    wb, cfg_dir, art_dir = tmp_workbench
+    base = yaml.safe_load((CONFIG / "bodies/signal_pool/body.yaml").read_text(encoding="utf-8"))
+    b = json.loads(json.dumps(base))
+    b["id"] = "probe.poolx"
+    b["state"]["schema"] = "probe.poolx.state"
+    b["subscribe"] = [
+        {"stream": "market.bars", "filter": None, "backpressure": "block"},
+        {"stream": "engine.to_bus", "filter": {"kind": "TimerEvent"}, "backpressure": "block"},
+        {"stream": "probe.poolx.commands", "filter": {"kind": "PoolCommand"}, "backpressure": "block"},
+    ]
+    b["produce"] = [
+        {"stream": "probe.poolx.commands", "payload": "command"},
+        {"stream": "probe.poolx.events", "payload": "command"},
+        {"stream": "probe.poolx.drain", "payload": "snapshot"},
+    ]
+    ch_feed, ch_drain = b["children"][0], b["children"][1]
+    ch_feed["id"] = "probe.poolx.feed"; ch_feed["state"]["schema"] = "probe.poolx.feed.state"
+    ch_feed["subscribe"][0]["stream"] = "probe.poolx.commands"; ch_feed["produce"][0]["stream"] = "probe.poolx.events"
+    ch_drain["id"] = "probe.poolx.drain"; ch_drain["state"]["schema"] = "probe.poolx.drain.state"
+    ch_drain["subscribe"][0]["stream"] = "probe.poolx.events"
+    streams = [
+        {"name": "probe.poolx.commands", "schema": "PoolCommand", "payloadSemantics": "command", "partitionKey": "poolId", "backpressure": "block", "capacity": 1024},
+        {"name": "probe.poolx.events", "schema": "PoolEvent", "payloadSemantics": "command", "partitionKey": "poolId", "backpressure": "block", "capacity": 2048},
+        {"name": "probe.poolx.drain", "schema": "PoolEvent", "payloadSemantics": "snapshot", "partitionKey": "poolId", "backpressure": "block", "capacity": 2048},
+    ]
+    val = wb.validate_payload({"body": b, "streams": streams})
+    assert val["ok"], val
+    res = wb.put_body({"body": b, "streams": streams})
+    assert res["ok"], res
+    code = (art_dir / "probe.poolx.generated.py").read_text(encoding="utf-8")
+    assert "probe.poolx.events" in code and "probe.poolx.drain" in code
+    assert "pool.signals" not in code and "pool.command.feed.state" not in code and "pool.drain.state" not in code
+    assert "probe.poolx.feed.state" in code and "probe.poolx.drain.state" in code
+
+def test_missing_ui_is_rejected_not_autofilled(tmp_workbench):
+    """设计纲要：ui 必填（缺失或为空不生成）；normalize 不得静默补齐 ui。"""
+    wb, cfg_dir, _ = tmp_workbench
+    body, streams = _tick_body(wb)
+    body = json.loads(json.dumps(body)); body["id"] = "probe.no_ui_fix"; body["fn"] = "sdk.fix.no_ui"
+    body["produce"] = [{"stream": "probe.no_ui_fix.out", "payload": "snapshot"}]
+    streams = [dict(streams[0], name="probe.no_ui_fix.out")]
+    body.pop("ui", None)
+    val = wb.validate_payload({"body": body, "streams": streams})
+    assert val["ok"] is False and any(p.get("rule") == "R7" for p in val.get("problems", [])), val
+    put = wb.put_body({"body": body, "streams": streams})
+    assert put["ok"] is False
+    assert not (cfg_dir / "bodies" / "probe.no_ui_fix").exists()
+
+
+def test_dashboard_view_requires_filter_kind(tmp_workbench):
+    """dashboard_view 需按事件 kind 映射到视图格；订阅项无 filter.kind 会永不渲染，必须拒绝。"""
+    import yaml
+    wb, cfg_dir, _ = tmp_workbench
+    dash = json.loads(json.dumps(yaml.safe_load((CONFIG / "bodies/dashboard_view/body.yaml").read_text(encoding="utf-8"))))
+    dash["id"] = "probe.dash_nofilter"
+    dash["subscribe"] = [{"stream": "market.bars", "filter": None, "backpressure": "block"}]
+    dash["produce"] = [{"stream": "probe.dash_nofilter.frames", "payload": "snapshot"}]
+    streams = [{"name": "probe.dash_nofilter.frames", "schema": "RenderFrame", "payloadSemantics": "snapshot",
+                "partitionKey": "none", "backpressure": "block", "capacity": 64}]
+    val = wb.validate_payload({"body": dash, "streams": streams})
+    assert val["ok"] is False and any("filter.kind" in str(p.get("detail", "")) for p in val.get("problems", []) + (val.get("operator_layer") or {}).get("errors", [])), val
+    put = wb.put_body({"body": dash, "streams": streams})
+    assert put["ok"] is False
+    assert not (cfg_dir / "bodies" / "probe.dash_nofilter").exists()
+
+def test_same_fn_multiple_bodies_bind_own_generated_artifact(tmp_workbench):
+    """设计 v21 同位素：同 fn 引用可多体存在；运行期每个体必须绑定自己的生成物与参数。"""
+    wb, cfg_dir, art_dir = tmp_workbench
+    b1, st = _tick_body(wb)
+    b1 = json.loads(json.dumps(b1)); b1["id"] = "probe.same1"; b1["fn"] = "verify.shared_fn"
+    b1["produce"] = [{"stream": "probe.same1.out", "payload": "snapshot"}]
+    s1 = [dict(st[0], name="probe.same1.out")]
+    b2 = json.loads(json.dumps(b1)); b2["id"] = "probe.same2"
+    b2["produce"] = [{"stream": "probe.same2.out", "payload": "snapshot"}]
+    s2 = [dict(st[0], name="probe.same2.out")]
+    r1 = wb.put_body({"body": b1, "streams": s1})
+    r2 = wb.put_body({"body": b2, "streams": s2})
+    assert r1["ok"] and r2["ok"], (r1, r2)
+    now = [1000.0]
+    rt = spawn(clock=lambda: now[0], config_dir=cfg_dir, artifacts_dir=art_dir)
+    for _ in range(2):
+        now[0] += 1.0
+        rt["engine"].tick()
+        for _ in range(4):
+            rt["engine"].deliver()
+    pairs = {(d.get("from"), d.get("stream")) for d in rt["engine"].deliveries}
+    assert ("probe.same1", "probe.same1.out") in pairs, pairs
+    assert ("probe.same2", "probe.same2.out") in pairs, pairs
+
+def test_stream_contract_invalid_fields_rejected(tmp_workbench):
+    """流契约非法背压策略/容量必须在 Workbench 校验阶段拒绝，不得落盘后才在 spawn declare 崩溃。"""
+    wb, cfg_dir, _ = tmp_workbench
+    body, streams = _tick_body(wb)
+    for key, bad in (("backpressure", "bogus"), ("capacity", 0), ("capacity", -1), ("pendingCapacity", 0)):
+        b = json.loads(json.dumps(body)); b["id"] = f"probe.badstream.{key}"; b["fn"] = f"verify.badstream.{key}"
+        st = dict(streams[0], name=f"probe.badstream.{key}.out")
+        b["produce"] = [{"stream": st["name"], "payload": "snapshot"}]
+        st[key] = bad
+        val = wb.validate_payload({"body": b, "streams": [st]})
+        assert val["ok"] is False and val.get("problems"), (key, bad, val)
+        put = wb.put_body({"body": b, "streams": [st]})
+        assert put["ok"] is False
+        assert not (cfg_dir / "streams" / f"{st['name']}.yaml").exists()
+
+
+def test_subscribe_backpressure_mismatch_rejected(tmp_workbench):
+    """订阅项声明的背压必须与流契约一致；不一致或非法策略必须在 Workbench 校验阶段拒绝。"""
+    wb, cfg_dir, _ = tmp_workbench
+    body, _ = _tick_body(wb)
+    for idx, bad in enumerate(("drop", "bogus")):
+        b = json.loads(json.dumps(body)); b["id"] = f"probe.subbad{idx}"; b["fn"] = f"verify.subbad{idx}"
+        for it in b["subscribe"]:
+            if it["stream"] == "engine.to_bus":
+                it["backpressure"] = bad
+        val = wb.validate_payload({"body": b})
+        assert val["ok"] is False and any(p.get("rule") == "WB-BP" for p in val.get("problems", [])), val
+        assert wb.put_body({"body": b})["ok"] is False
+        assert not (cfg_dir / "bodies" / f"probe.subbad{idx}").exists()
+
+
+def test_dashboard_requires_pad_mapping_for_subscribed_kinds(tmp_workbench):
+    """dashboard_view 自定义 pad_map 必须覆盖全部已订阅事件 kind，否则 validate 不得放行永不渲染的配置。"""
+    import yaml
+    wb, cfg_dir, _ = tmp_workbench
+    dash = json.loads(json.dumps(yaml.safe_load((CONFIG / "bodies/dashboard_view/body.yaml").read_text(encoding="utf-8"))))
+    dash["id"] = "probe.dash_padmiss"; dash["produce"] = [{"stream": "probe.dash_padmiss.frames", "payload": "snapshot"}]
+    dash["behavior"] = {"kind": "dashboard_view", "output_kind": "RenderFrame", "pad_map": {"FactorEvent": "ma20"}}
+    streams = [{"name": "probe.dash_padmiss.frames", "schema": "RenderFrame", "payloadSemantics": "snapshot",
+                "partitionKey": "none", "backpressure": "block", "capacity": 64}]
+    val = wb.validate_payload({"body": dash, "streams": streams})
+    assert val["ok"] is False and any("pad_map" in str(p.get("detail", "")) or "映射" in str(p.get("detail", "")) for p in val.get("problems", [])), val
+    assert wb.put_body({"body": dash, "streams": streams})["ok"] is False
+    assert not (cfg_dir / "bodies" / "probe.dash_padmiss").exists()
+
+def test_rolling_trigger_kind_and_params_validation(tmp_workbench):
+    """第1轮：rolling_indicator 自定义 trigger_kind/input_field 自测应适配；params.window 必须为 >=2 整数；过滤 kind 与 trigger_kind 冲突必须拒绝。"""
+    wb, cfg_dir, _ = tmp_workbench
+    b, stream = _template(wb)
+    b = json.loads(json.dumps(b)); b["id"] = "probe.roll_custom"; b["fn"] = "verify.roll_custom"
+    b["params"]["window"] = 5
+    b["behavior"]["window"] = 5
+    b["behavior"]["trigger_kind"] = "CustomTickEvent"
+    b["behavior"]["input_field"] = "close"
+    st = dict(stream, name=b["behavior"]["output_stream"])
+    assert wb.validate_payload({"body": b, "streams": [st]})["ok"] is True
+    tb = wb.test_body(b)
+    assert tb["ok"] is True and tb.get("outputs_count") == tb.get("expected_outputs") == 26, tb
+    for bad in (0, 1, -3, "abc", True):
+        badb = json.loads(json.dumps(b)); badb["id"] = f"probe.roll_bad_{str(bad).replace('-', 'n')}"
+        badb["params"]["window"] = bad
+        val = wb.validate_payload({"body": badb, "streams": [st]})
+        assert val["ok"] is False and val.get("problems"), (bad, val)
+    mismatch = json.loads(json.dumps(b)); mismatch["id"] = "probe.roll_mismatch"
+    mismatch["subscribe"] = [{"stream": "market.bars", "filter": {"kind": "BarEvent"}, "backpressure": "block"}]
+    val = wb.validate_payload({"body": mismatch, "streams": [st]})
+    assert val["ok"] is False and any("trigger_kind" in str(p.get("detail", "")) for p in val.get("problems", [])), val
+
+def test_signal_source_params_validation(tmp_workbench):
+    """第2轮：signal_source 的 arm_at/angle/gain 类型与范围必须在 validate 阶段校验。"""
+    import yaml
+    wb, cfg_dir, _ = tmp_workbench
+    base = json.loads(json.dumps(yaml.safe_load((CONFIG / "bodies/src.signal/body.yaml").read_text(encoding="utf-8"))))
+    for idx, (key, bad) in enumerate((("arm_at", -1), ("arm_at", "x"), ("arm_at", True), ("angle", "x"), ("gain", "x"), ("angle", True))):
+        b = json.loads(json.dumps(base)); b["id"] = f"probe.sigbad{idx}"; b["fn"] = f"verify.sigbad{idx}"
+        b["params"][key] = bad
+        val = wb.validate_payload({"body": b})
+        assert val["ok"] is False and any(key in str(p.get("detail", "")) for p in val.get("problems", [])), (key, bad, val)
+        assert wb.put_body({"body": b})["ok"] is False
+        assert not (cfg_dir / "bodies" / f"probe.sigbad{idx}").exists()
+
+def test_delay_feedback_params_validation(tmp_workbench):
+    """第3轮：delay_feedback 的 delay/capacity 必须是正整数，非法类型或非正值不得过校验。"""
+    import yaml
+    wb, cfg_dir, _ = tmp_workbench
+    base = json.loads(json.dumps(yaml.safe_load((CONFIG / "bodies/delay_feedback/body.yaml").read_text(encoding="utf-8"))))
+    for idx, (key, bad) in enumerate((("delay", -1), ("delay", 0), ("delay", "x"), ("delay", True), ("capacity", 0), ("capacity", -2), ("capacity", "x"))):
+        b = json.loads(json.dumps(base)); b["id"] = f"probe.delaybad{idx}"; b["fn"] = f"verify.delaybad{idx}"
+        b["params"][key] = bad
+        val = wb.validate_payload({"body": b})
+        assert val["ok"] is False and any(key in str(p.get("detail", "")) for p in val.get("problems", [])), (key, bad, val)
+        assert wb.put_body({"body": b})["ok"] is False
+        assert not (cfg_dir / "bodies" / f"probe.delaybad{idx}").exists()
+
+def test_materializer_params_validation(tmp_workbench):
+    """第4轮：materializer 的 snapshot_every 必须是 >=1 整数，include_meta 必须是布尔值。"""
+    import yaml
+    wb, cfg_dir, _ = tmp_workbench
+    base = json.loads(json.dumps(yaml.safe_load((CONFIG / "bodies/materializer/body.yaml").read_text(encoding="utf-8"))))
+    for idx, (key, bad) in enumerate((("snapshot_every", 0), ("snapshot_every", -2), ("snapshot_every", "x"), ("snapshot_every", True), ("include_meta", "yes"), ("include_meta", 1))):
+        b = json.loads(json.dumps(base)); b["id"] = f"probe.matbad{idx}"; b["fn"] = f"verify.matbad{idx}"
+        b["params"][key] = bad
+        val = wb.validate_payload({"body": b})
+        assert val["ok"] is False and any(key in str(p.get("detail", "")) for p in val.get("problems", [])), (key, bad, val)
+        assert wb.put_body({"body": b})["ok"] is False
+        assert not (cfg_dir / "bodies" / f"probe.matbad{idx}").exists()
+
+def test_dashboard_params_validation(tmp_workbench):
+    """第5轮：dashboard_view 的 ma_window/capacity 参数类型范围与 pads 映射容器类型必须校验。"""
+    import yaml
+    wb, cfg_dir, _ = tmp_workbench
+    base = json.loads(json.dumps(yaml.safe_load((CONFIG / "bodies/dashboard_view/body.yaml").read_text(encoding="utf-8"))))
+    cases = [("params", "ma_window", 0), ("params", "ma_window", "x"), ("params", "capacity", 0), ("params", "capacity", "x"),
+             ("behavior", "pads_order", "ma20,pool"), ("behavior", "pad_map", ["FactorEvent"]), ("behavior", "pad_sources", "x")]
+    for idx, (where, key, bad) in enumerate(cases):
+        b = json.loads(json.dumps(base)); b["id"] = f"probe.dashbad{idx}"; b["fn"] = f"verify.dashbad{idx}"
+        if where == "params": b["params"][key] = bad
+        else: b["behavior"][key] = bad
+        val = wb.validate_payload({"body": b})
+        assert val["ok"] is False and any(key in str(p.get("detail", "")) for p in val.get("problems", [])), (where, key, bad, val)
+        assert wb.put_body({"body": b})["ok"] is False
+        assert not (cfg_dir / "bodies" / f"probe.dashbad{idx}").exists()
+
+def test_recorder_kind_consistency_validation(tmp_workbench):
+    """第6轮：recorder 的 params.kind 必须非空字符串，且不得与订阅 filter.kind 冲突（否则永不记录）。"""
+    import yaml
+    wb, cfg_dir, _ = tmp_workbench
+    base = json.loads(json.dumps(yaml.safe_load((CONFIG / "bodies/materializer.record/body.yaml").read_text(encoding="utf-8"))))
+    cases = [("params", "kind", "BogusEvent"), ("params", "kind", ""), ("params", "kind", 3)]
+    for idx, (where, key, bad) in enumerate(cases):
+        b = json.loads(json.dumps(base)); b["id"] = f"probe.recbad{idx}"; b["fn"] = f"verify.recbad{idx}"
+        b["params"][key] = bad
+        val = wb.validate_payload({"body": b})
+        assert val["ok"] is False and any(key in str(p.get("detail", "")) or "filter.kind" in str(p.get("detail", "")) for p in val.get("problems", [])), (key, bad, val)
+        assert wb.put_body({"body": b})["ok"] is False
+        assert not (cfg_dir / "bodies" / f"probe.recbad{idx}").exists()
+
+def test_factor_sink_path_validation(tmp_workbench):
+    """第7轮：factor_sink 的 params.path 必须是非空字符串且不能指向目录。"""
+    import yaml
+    wb, cfg_dir, _ = tmp_workbench
+    base = json.loads(json.dumps(yaml.safe_load((CONFIG / "bodies/sink.factor/body.yaml").read_text(encoding="utf-8"))))
+    for idx, bad in enumerate(("", "   ", 123, str(cfg_dir))):
+        b = json.loads(json.dumps(base)); b["id"] = f"probe.sinkbad{idx}"; b["fn"] = f"verify.sinkbad{idx}"
+        b["params"]["path"] = bad
+        val = wb.validate_payload({"body": b})
+        assert val["ok"] is False and any("path" in str(p.get("detail", "")) for p in val.get("problems", [])), (bad, val)
+        assert wb.put_body({"body": b})["ok"] is False
+        assert not (cfg_dir / "bodies" / f"probe.sinkbad{idx}").exists()
+
+def test_tick_and_delta_source_params_validation(tmp_workbench):
+    """第8轮：tick_source 的 base/drift/wave 必须为数字、symbol 非空；delta_source 的 symbol 非空字符串。"""
+    import yaml
+    wb, cfg_dir, _ = tmp_workbench
+    tick = json.loads(json.dumps(yaml.safe_load((CONFIG / "bodies/tick_source/body.yaml").read_text(encoding="utf-8"))))
+    delta = json.loads(json.dumps(yaml.safe_load((CONFIG / "bodies/delta.gen/body.yaml").read_text(encoding="utf-8"))))
+    cases = [(tick, "probe.tickbad", k, bad) for k, bad in (("base", "x"), ("drift", "x"), ("wave", None), ("base", True), ("symbol", ""), ("symbol", 7))]
+    cases += [(delta, "probe.deltabad", k, bad) for k, bad in (("symbol", ""), ("symbol", 7))]
+    for idx, (base, prefix, key, bad) in enumerate(cases):
+        b = json.loads(json.dumps(base)); b["id"] = f"{prefix}{idx}"; b["fn"] = f"verify.{prefix}{idx}"
+        b["params"][key] = bad
+        val = wb.validate_payload({"body": b})
+        assert val["ok"] is False and any(key in str(p.get("detail", "")) for p in val.get("problems", [])), (prefix, key, bad, val)
+        assert wb.put_body({"body": b})["ok"] is False
+        assert not (cfg_dir / "bodies" / f"{prefix}{idx}").exists()
+
+def test_signal_pool_params_validation(tmp_workbench):
+    """第9轮：signal_pool 的 capacity/stay 必须是 >=1 整数（类型错误与 0 必须在 validate 拒绝）。"""
+    import yaml
+    wb, cfg_dir, _ = tmp_workbench
+    base = json.loads(json.dumps(yaml.safe_load((CONFIG / "bodies/signal_pool/body.yaml").read_text(encoding="utf-8"))))
+    for idx, (key, bad) in enumerate((("capacity", 0), ("capacity", -1), ("capacity", "x"), ("capacity", True), ("stay", 0), ("stay", "x"))):
+        b = json.loads(json.dumps(base)); b["id"] = f"probe.poolbad{idx}"; b["fn"] = f"verify.poolbad{idx}"
+        b["params"][key] = bad
+        val = wb.validate_payload({"body": b})
+        assert val["ok"] is False and any(key in str(p.get("detail", "")) for p in val.get("problems", [])), (key, bad, val)
+        assert wb.put_body({"body": b})["ok"] is False
+        assert not (cfg_dir / "bodies" / f"probe.poolbad{idx}").exists()
+
+def test_fixed_consumer_filter_and_params_type_validation(tmp_workbench):
+    """第10轮：exec_order/factor_perf/test_runner 必须订阅各自消费的事件类型；params 必须是映射。"""
+    import yaml
+    wb, cfg_dir, _ = tmp_workbench
+    cases = [("exec.order", "SignalEvent"), ("factor.perf", "OrderEvent"), ("test.runner", "TestRequest")]
+    for idx, (name, expect) in enumerate(cases):
+        base = json.loads(json.dumps(yaml.safe_load((CONFIG / f"bodies/{name}/body.yaml").read_text(encoding="utf-8"))))
+        # 1) 过滤 kind 错误 -> 拒绝
+        for j, bad_kind in enumerate((None, "TimerEvent")):
+            b = json.loads(json.dumps(base)); b["id"] = f"probe.fixedbad{idx}_{j}"; b["fn"] = f"verify.fixedbad{idx}_{j}"
+            if b.get("subscribe"):
+                b["subscribe"][0]["filter"] = None if bad_kind is None else {"kind": bad_kind}
+            val = wb.validate_payload({"body": b})
+            assert val["ok"] is False and any(expect in str(p.get("detail", "")) for p in val.get("problems", [])), (name, bad_kind, val)
+        # 2) params 非映射 -> 拒绝
+        b = json.loads(json.dumps(base)); b["id"] = f"probe.fixedbad{idx}_p"; b["fn"] = f"verify.fixedbad{idx}_p"
+        b["params"] = ["bad"]
+        val = wb.validate_payload({"body": b})
+        assert val["ok"] is False and any("params" in str(p.get("detail", "")) for p in val.get("problems", [])), (name, val)

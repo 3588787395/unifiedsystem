@@ -1,35 +1,11 @@
 {
   "stage": 0,
-  "config_digest": "9b5794bd8cd1b4c2c488f7f2681ae2950f1926cac69952d6e7818f7b6c68009a",
+  "config_digest": "455caa6dda5a14dd3c6035b2dfe218b0b0367b0a0ac0c9450f4027b3e96784a0",
   "progress": {
-    "green": 14,
-    "total": 14
+    "green": 15,
+    "total": 15
   },
   "bodies": {
-    "calc.ma20": {
-      "six": {
-        "C1_产物存在": true,
-        "C2_哈希一致": true,
-        "C3_测试通过": true,
-        "C4_端到端数据": true,
-        "C5_快照恢复": true,
-        "C6_删除检验": true
-      },
-      "done": true,
-      "test_ok": true,
-      "detail": {
-        "artifact": "artifacts\\calc.ma20.generated.txt",
-        "hash": "a18668216604568cba2eb89aea7c0d8c27b02e6c3f4d7da101f2795be36ba32c",
-        "counters": {
-          "in": 40,
-          "out": 21
-        },
-        "streams_delivered": [
-          "calc.ma20->factor.ma20"
-        ],
-        "deletion_orphans": []
-      }
-    },
     "dashboard_view": {
       "six": {
         "C1_产物存在": true,
@@ -42,8 +18,8 @@
       "done": true,
       "test_ok": true,
       "detail": {
-        "artifact": "artifacts\\dashboard_view.generated.txt",
-        "hash": "e8d93aadd9261c87517501952679bd347e64d7ea4a966eeff6470425775c0401",
+        "artifact": "artifacts/dashboard_view.generated.txt",
+        "hash": "b85bd2624fa0252993a7c4c6d0244b5d6627acd296e287e9b4e0b96cb9dd7e59",
         "counters": {
           "in": 290,
           "out": 290
@@ -66,8 +42,8 @@
       "done": true,
       "test_ok": true,
       "detail": {
-        "artifact": "artifacts\\delay_feedback.generated.txt",
-        "hash": "638d195b74ec0a2e934e31a58df2d2b5bf531a694ddde3bca6e619be153f61ff",
+        "artifact": "artifacts/delay_feedback.generated.txt",
+        "hash": "254489ceefb752041b70cba803956909a5982c6226544b4ea7a7621ba9589c98",
         "counters": {
           "in": 259,
           "out": 36
@@ -90,8 +66,8 @@
       "done": true,
       "test_ok": true,
       "detail": {
-        "artifact": "artifacts\\delta.gen.generated.txt",
-        "hash": "82c1fcff2dd909a16d315a044cabbb3f16eaa7d32cac8e660e0415f82b595868",
+        "artifact": "artifacts/delta.gen.generated.txt",
+        "hash": "764d41a13066903468d6db40cdf1d5265ed58ca27b5c67b8f59d940529cb6bad",
         "counters": {
           "in": 221,
           "out": 40
@@ -114,8 +90,8 @@
       "done": true,
       "test_ok": true,
       "detail": {
-        "artifact": "artifacts\\exec.order.generated.txt",
-        "hash": "c35a95baf0b7f92127a5cccb33c219e57eabfc4c6e81746cc14a69fbf51a556f",
+        "artifact": "artifacts/exec.order.generated.txt",
+        "hash": "21ed2a7006419100eb8dc7455083c415bb2c756d2ba2fb4d0de722086691f606",
         "counters": {
           "in": 38,
           "out": 38
@@ -138,14 +114,38 @@
       "done": true,
       "test_ok": true,
       "detail": {
-        "artifact": "artifacts\\factor.perf.generated.txt",
-        "hash": "e206ba591aa0457cd6f13d4615dee6d9a91dba7712349e4d8488a24bd123318c",
+        "artifact": "artifacts/factor.perf.generated.txt",
+        "hash": "6112666e20bab5c5f2fa551fc36e1f9f7b4e6a1eb2f2f6a47169e3f0b31d5931",
         "counters": {
           "in": 38,
           "out": 38
         },
         "streams_delivered": [
           "factor.perf->factor.perf"
+        ],
+        "deletion_orphans": []
+      }
+    },
+    "factor_calc": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端数据": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "test_ok": true,
+      "detail": {
+        "artifact": "artifacts/factor_calc.generated.txt",
+        "hash": "4e212adecb75ffe2714f321a7413956d3427e4c1175331ad02c29d1e8b3ddfb3",
+        "counters": {
+          "in": 40,
+          "out": 21
+        },
+        "streams_delivered": [
+          "factor_calc->factor.ma20"
         ],
         "deletion_orphans": []
       }
@@ -162,8 +162,8 @@
       "done": true,
       "test_ok": true,
       "detail": {
-        "artifact": "artifacts\\materializer.generated.txt",
-        "hash": "519d621267638c0f95709bb2c45e0b60290d6c69d4780b9738b6a5184d3b1074",
+        "artifact": "artifacts/materializer.generated.txt",
+        "hash": "5b5d7db3ca2d83db653fdcdcb443903fa14c22bd022d144f08b2721dfe7b4b09",
         "counters": {
           "in": 40,
           "out": 40
@@ -186,8 +186,8 @@
       "done": true,
       "test_ok": true,
       "detail": {
-        "artifact": "artifacts\\materializer.record.generated.txt",
-        "hash": "4d95b81116aa4cf86d023468c039267a15a2c43bf8b103c2b84b791336ef0b48",
+        "artifact": "artifacts/materializer.record.generated.txt",
+        "hash": "e31fcc9ccfac50018af94a6c2b56f2abdb0f583f8a92f1743a8e383c32d8df4d",
         "counters": {
           "in": 40,
           "out": 0
@@ -208,8 +208,8 @@
       "done": true,
       "test_ok": true,
       "detail": {
-        "artifact": "artifacts\\meta.self.generated.txt",
-        "hash": "4f89757c48c056abf1a7e0c1c8f173c1f3a9b140d6066dad579df25c41ad0548",
+        "artifact": "artifacts/meta.self.generated.txt",
+        "hash": "14e2a9a3bbcbffb4c3abde91271b045ad9196a98eceb38db3907041f12e32be3",
         "counters": {
           "in": 1,
           "out": 2
@@ -233,8 +233,8 @@
       "done": true,
       "test_ok": true,
       "detail": {
-        "artifact": "artifacts\\signal_pool.generated.txt",
-        "hash": "e1f5616b75f1ed5eaca2de162c008e1ca89516ae9900e9bd1e5c58c5350006ea",
+        "artifact": "artifacts/signal_pool.generated.txt",
+        "hash": "e7a8d931729b04eb041095b7ce7c1f15c26df861ef61df87a355fd8ee3c1b68c",
         "counters": {
           "in": 261,
           "out": 268
@@ -258,37 +258,13 @@
       "done": true,
       "test_ok": true,
       "detail": {
-        "artifact": "artifacts\\sink.factor.generated.txt",
-        "hash": "59de445bbd50b4c7d8298710c6f592a52f0787ee92ea667839c6dec9554d1372",
+        "artifact": "artifacts/sink.factor.generated.txt",
+        "hash": "8eea8b9ac6da1e75d7e47dbb2f7b5e637a9957efc04815592a7902005f716788",
         "counters": {
           "in": 21,
           "out": 0
         },
         "streams_delivered": [],
-        "deletion_orphans": []
-      }
-    },
-    "src.bars": {
-      "six": {
-        "C1_产物存在": true,
-        "C2_哈希一致": true,
-        "C3_测试通过": true,
-        "C4_端到端数据": true,
-        "C5_快照恢复": true,
-        "C6_删除检验": true
-      },
-      "done": true,
-      "test_ok": true,
-      "detail": {
-        "artifact": "artifacts\\src.bars.generated.txt",
-        "hash": "41be3aaf26431c89354929cc96a77e15e7cbce32df0e0267610c041d8329b220",
-        "counters": {
-          "in": 221,
-          "out": 40
-        },
-        "streams_delivered": [
-          "src.bars->market.bars"
-        ],
         "deletion_orphans": []
       }
     },
@@ -304,8 +280,8 @@
       "done": true,
       "test_ok": true,
       "detail": {
-        "artifact": "artifacts\\src.signal.generated.txt",
-        "hash": "ae855228de8dc297d1653b8a6c0d38850c6e0d5ef1d08c73abfe29b329f96695",
+        "artifact": "artifacts/src.signal.generated.txt",
+        "hash": "db43eb17594f103a98ec5e1a0ef5f0ccdc49176d7bdb81aa93f0a5353e10435e",
         "counters": {
           "in": 257,
           "out": 38
@@ -328,13 +304,59 @@
       "done": true,
       "test_ok": true,
       "detail": {
-        "artifact": "artifacts\\term.display.generated.txt",
-        "hash": "9e8803e4d7c8d40f0a06714975330f14c73df7946d4e3c7a3ba3137011f37012",
+        "artifact": "artifacts/term.display.generated.txt",
+        "hash": "f68a519842b222bc98793bab725e5b8240b024226796757da27ab4612b647437",
         "counters": {
           "in": 2,
           "out": 0
         },
         "streams_delivered": [],
+        "deletion_orphans": []
+      }
+    },
+    "test.runner": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端数据": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "test_ok": true,
+      "detail": {
+        "artifact": "artifacts/test.runner.generated.txt",
+        "hash": "3ef2d93da22e4f2fb3590aea0265952319a9226975ef486f6add636209b8b9f2",
+        "counters": {
+          "in": 221,
+          "out": 0
+        },
+        "streams_delivered": [],
+        "deletion_orphans": []
+      }
+    },
+    "tick_source": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端数据": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "test_ok": true,
+      "detail": {
+        "artifact": "artifacts/tick_source.generated.txt",
+        "hash": "dbadee4df381f23a7e192ff2481351732b1f3b0113852c83227ebebd5f65a87b",
+        "counters": {
+          "in": 221,
+          "out": 40
+        },
+        "streams_delivered": [
+          "tick_source->market.bars"
+        ],
         "deletion_orphans": []
       }
     }
@@ -344,20 +366,21 @@
     "graph_version": 1,
     "delivered": 1072,
     "bodies": [
-      "calc.ma20",
       "dashboard_view",
       "delay_feedback",
       "delta.gen",
       "exec.order",
       "factor.perf",
+      "factor_calc",
       "materializer",
       "materializer.record",
       "meta.self",
       "signal_pool",
       "sink.factor",
-      "src.bars",
       "src.signal",
-      "term.display"
+      "term.display",
+      "test.runner",
+      "tick_source"
     ],
     "counters": {
       "meta.self": {
@@ -376,13 +399,17 @@
         "in": 261,
         "out": 268
       },
-      "src.bars": {
-        "in": 221,
-        "out": 40
-      },
       "src.signal": {
         "in": 257,
         "out": 38
+      },
+      "test.runner": {
+        "in": 221,
+        "out": 0
+      },
+      "tick_source": {
+        "in": 221,
+        "out": 40
       },
       "term.display": {
         "in": 2,
@@ -392,7 +419,7 @@
         "in": 40,
         "out": 40
       },
-      "calc.ma20": {
+      "factor_calc": {
         "in": 40,
         "out": 21
       },
@@ -450,127 +477,301 @@
           60.0
         ],
         [
-          "src.bars",
-          "pull_bars",
+          "src.signal",
+          "emit_signal",
           41.0
         ],
         [
-          "src.signal",
-          "emit_signal",
+          "tick_source",
+          "pull_bars",
           41.0
         ]
       ]
     },
     "streams": {
       "meta.config.changes": {
+        "pushed": 1,
         "sent": 1,
         "dropped": 0,
+        "blocked": 0,
+        "promoted": 0,
+        "overflow": 0,
         "backpressure": 0,
-        "queued": 0
+        "queued": 0,
+        "pending": 0,
+        "capacity": 4096,
+        "pending_capacity": 4096,
+        "policy": "block"
       },
       "meta.render.frames": {
+        "pushed": 1,
         "sent": 1,
         "dropped": 0,
+        "blocked": 0,
+        "promoted": 0,
+        "overflow": 0,
         "backpressure": 0,
-        "queued": 0
+        "queued": 0,
+        "pending": 0,
+        "capacity": 64,
+        "pending_capacity": 64,
+        "policy": "drop"
       },
       "meta.bodies.generated": {
+        "pushed": 1,
         "sent": 1,
         "dropped": 0,
+        "blocked": 0,
+        "promoted": 0,
+        "overflow": 0,
         "backpressure": 0,
-        "queued": 0
+        "queued": 0,
+        "pending": 0,
+        "capacity": 256,
+        "pending_capacity": 256,
+        "policy": "block"
       },
       "meta.problems": {
+        "pushed": 0,
         "sent": 0,
         "dropped": 0,
+        "blocked": 0,
+        "promoted": 0,
+        "overflow": 0,
         "backpressure": 0,
-        "queued": 0
+        "queued": 0,
+        "pending": 0,
+        "capacity": 256,
+        "pending_capacity": 256,
+        "policy": "block"
       },
       "engine.runtime": {
+        "pushed": 0,
         "sent": 0,
         "dropped": 0,
+        "blocked": 0,
+        "promoted": 0,
+        "overflow": 0,
         "backpressure": 0,
-        "queued": 0
+        "queued": 0,
+        "pending": 0,
+        "capacity": 16,
+        "pending_capacity": 16,
+        "policy": "drop"
       },
       "engine.to_bus": {
+        "pushed": 221,
         "sent": 221,
         "dropped": 0,
+        "blocked": 0,
+        "promoted": 0,
+        "overflow": 0,
         "backpressure": 0,
-        "queued": 0
+        "queued": 0,
+        "pending": 0,
+        "capacity": 8192,
+        "pending_capacity": 8192,
+        "policy": "block"
       },
       "dashboard.frames": {
+        "pushed": 290,
         "sent": 290,
         "dropped": 0,
+        "blocked": 0,
+        "promoted": 0,
+        "overflow": 0,
         "backpressure": 0,
-        "queued": 1
+        "queued": 1,
+        "pending": 0,
+        "capacity": 1024,
+        "pending_capacity": 1024,
+        "policy": "drop"
       },
       "entity.deltas": {
+        "pushed": 40,
         "sent": 40,
         "dropped": 0,
+        "blocked": 0,
+        "promoted": 0,
+        "overflow": 0,
         "backpressure": 0,
-        "queued": 0
+        "queued": 0,
+        "pending": 0,
+        "capacity": 4096,
+        "pending_capacity": 4096,
+        "policy": "block"
       },
       "entity.snapshots": {
+        "pushed": 40,
         "sent": 40,
         "dropped": 0,
+        "blocked": 0,
+        "promoted": 0,
+        "overflow": 0,
         "backpressure": 0,
-        "queued": 0
+        "queued": 0,
+        "pending": 0,
+        "capacity": 4096,
+        "pending_capacity": 4096,
+        "policy": "block"
       },
       "exec.order": {
+        "pushed": 38,
         "sent": 38,
         "dropped": 0,
+        "blocked": 0,
+        "promoted": 0,
+        "overflow": 0,
         "backpressure": 0,
-        "queued": 0
+        "queued": 0,
+        "pending": 0,
+        "capacity": 4096,
+        "pending_capacity": 4096,
+        "policy": "block"
       },
       "factor.ma20": {
+        "pushed": 21,
         "sent": 21,
         "dropped": 0,
+        "blocked": 0,
+        "promoted": 0,
+        "overflow": 0,
         "backpressure": 0,
-        "queued": 0
+        "queued": 0,
+        "pending": 0,
+        "capacity": 4096,
+        "pending_capacity": 4096,
+        "policy": "block"
       },
       "factor.perf": {
+        "pushed": 38,
         "sent": 38,
         "dropped": 0,
+        "blocked": 0,
+        "promoted": 0,
+        "overflow": 0,
         "backpressure": 0,
-        "queued": 0
+        "queued": 0,
+        "pending": 0,
+        "capacity": 4096,
+        "pending_capacity": 4096,
+        "policy": "block"
       },
       "factor.signal": {
+        "pushed": 38,
         "sent": 38,
         "dropped": 0,
+        "blocked": 0,
+        "promoted": 0,
+        "overflow": 0,
         "backpressure": 0,
-        "queued": 0
+        "queued": 0,
+        "pending": 0,
+        "capacity": 4096,
+        "pending_capacity": 4096,
+        "policy": "block"
       },
       "feedback.signal": {
+        "pushed": 36,
         "sent": 36,
         "dropped": 0,
+        "blocked": 0,
+        "promoted": 0,
+        "overflow": 0,
         "backpressure": 0,
-        "queued": 0
+        "queued": 0,
+        "pending": 0,
+        "capacity": 256,
+        "pending_capacity": 256,
+        "policy": "block"
       },
       "market.bars": {
+        "pushed": 40,
         "sent": 40,
         "dropped": 0,
+        "blocked": 0,
+        "promoted": 0,
+        "overflow": 0,
         "backpressure": 0,
-        "queued": 0
+        "queued": 0,
+        "pending": 0,
+        "capacity": 4096,
+        "pending_capacity": 4096,
+        "policy": "block"
       },
       "pool.signals.commands": {
+        "pushed": 0,
         "sent": 0,
         "dropped": 0,
+        "blocked": 0,
+        "promoted": 0,
+        "overflow": 0,
         "backpressure": 0,
-        "queued": 0
+        "queued": 0,
+        "pending": 0,
+        "capacity": 1024,
+        "pending_capacity": 1024,
+        "policy": "block"
       },
       "pool.signals.drain": {
+        "pushed": 79,
         "sent": 79,
         "dropped": 0,
+        "blocked": 0,
+        "promoted": 0,
+        "overflow": 0,
         "backpressure": 0,
-        "queued": 0
+        "queued": 0,
+        "pending": 0,
+        "capacity": 2048,
+        "pending_capacity": 2048,
+        "policy": "block"
       },
       "pool.signals": {
+        "pushed": 189,
         "sent": 189,
         "dropped": 0,
+        "blocked": 0,
+        "promoted": 0,
+        "overflow": 0,
         "backpressure": 0,
-        "queued": 0
+        "queued": 0,
+        "pending": 0,
+        "capacity": 2048,
+        "pending_capacity": 2048,
+        "policy": "block"
+      },
+      "test.requests": {
+        "pushed": 0,
+        "sent": 0,
+        "dropped": 0,
+        "blocked": 0,
+        "promoted": 0,
+        "overflow": 0,
+        "backpressure": 0,
+        "queued": 0,
+        "pending": 0,
+        "capacity": 256,
+        "pending_capacity": 256,
+        "policy": "block"
+      },
+      "test.results": {
+        "pushed": 0,
+        "sent": 0,
+        "dropped": 0,
+        "blocked": 0,
+        "promoted": 0,
+        "overflow": 0,
+        "backpressure": 0,
+        "queued": 0,
+        "pending": 0,
+        "capacity": 256,
+        "pending_capacity": 256,
+        "policy": "drop"
       }
-    }
+    },
+    "trace": [],
+    "backpressure_signals": []
   },
   "frames": 1
 }

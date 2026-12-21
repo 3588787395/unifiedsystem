@@ -114,3 +114,10 @@ ui:
 
 behavior:
   kind: dashboard_view
+  output_kind: RenderFrame
+  # 视图格名/事件→格/格→产出者/流→产出者全部显式配置，代码生成器不含任何业务默认映射
+  pads_order: [ma20, pool, entity, signal, perf, feedback, order]
+  pad_map: {FactorEvent: ma20, PoolEvent: pool, EntitySnapshot: entity, SignalEvent: signal, OrderEvent: order, PerformanceEvent: perf, FeedbackEvent: feedback}
+  pad_sources: {ma20: factor_calc, pool: signal_pool, entity: materializer, signal: src.signal, perf: factor.perf, feedback: delay_feedback, order: exec.order}
+  stream_sources: {factor.ma20: factor_calc, pool.signals.drain: signal_pool, entity.snapshots: materializer, factor.signal: src.signal, exec.order: exec.order, factor.perf: factor.perf, feedback.signal: delay_feedback}
+  pool_pad: pool

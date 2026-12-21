@@ -145,3 +145,7 @@ ui:
 
 behavior:
   kind: signal_pool
+  command_kind: PoolCommand
+  event_kind: PoolEvent
+  timer_kind: TimerEvent
+  bar_kind: BarEvent

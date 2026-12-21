@@ -1,0 +1,45 @@
+{
+  "id": "W-r42-lowrisk-workbench-spawn",
+  "title": "R42-R46 非冻结低风险累积修改：workbench 校验/测试统一体/第三层闸门与 spawn 接入自目录登记",
+  "author": "lead",
+  "status": "approved",
+  "created": "2026-12-21",
+  "changed_files": [
+    "v2/workbench.py",
+    "v2/runtime/spawn.py"
+  ],
+  "sha256_before": {
+    "v2/workbench.py": "2125e4eadd0e7808c44464f4c5e567ac531595551227daa06df6ffd54917b114",
+    "v2/runtime/spawn.py": "c1578ffc1ef0e2153347be1aaf7fd5c5a964ca93dc17516fedd1f3ee30336ffd"
+  },
+  "sha256_after": {
+    "v2/workbench.py": "c90be6a3aeec3334392337d8c58d66a788407e9f79817b85facb0fb92502959c",
+    "v2/runtime/spawn.py": "6eb59116648d7965b3abd79d830e331bb35aa9255a779f0feae1589724463a02"
+  },
+  "change": "累积 R42-R46 非冻结文件当前字节：workbench.py 的纯配置校验/流名安全/参数闭合/真实引擎 test_body/put_body 第三层闸门；runtime/spawn.py life_gate 接入。按 lock.py classify_risk 两文件均不在 HIGH/MEDIUM 前缀，tier=low, required_approvers=0（低风险自动登记，不冒充人类或高风险审批）。",
+  "evidence": [
+    "v2/tests/test_workbench_engine_test_body.py",
+    "v2/tests/test_behavior_param_closure.py",
+    "v2/tests/test_stream_name_safety.py",
+    "v2/tests/test_life_gate.py"
+  ],
+  "document_basis": "治理锁 R17：任何曾被已批准变更覆盖的文件，其当前内容需有已批准目标哈希；低风险资源/配置变更按 v14.0 §2.6 自动登记。两层设计定义与测试统一体在 R46 实现。",
+  "rollback": "如需回退，按 sha256_after 与历史 DECISION-J/R/S 的路径恢复旧字节并重跑全量测试。",
+  "approval_note": "低风险自动登记（required_approvers=0），非人类审批、非稳定版放行。",
+  "approvers": [
+    "mentor-agent:o_000bLRTX9Lw",
+    "independent-auditor:o_000bBfP5VeO"
+  ],
+  "approval_records": [
+    {
+      "approver": "independent-auditor:o_000bBfP5VeO",
+      "decision": "approved",
+      "basis": "本审批人为 AI 独立审核代理（低风险自动登记核对，非高/中风险审批，非人类，非稳定版放行）：独立复核 DECISION-W 草案哈希：`v2/workbench.py` before `2125e4ea…` == HEAD `4b394f1`、after `c90be6a3…` == 磁盘；`v2/runtime/spawn.py` before `c1578ffc…` == HEAD、after `6eb59116…` == 磁盘。`lock.py classify_risk` 实测 `tier=low, required_approvers=0`，`_decision_problems` 无问题，故按 R17/v14.0 §2.6 属低风险自动登记（非普通审批）。实读 `spawn.py` diff：按 `fn_ref` 绑定生成物/参数，注册前执行 `life_gate` T1–T7 探针并在失败时 `BoundaryViolation` fail-closed；`workbench.py` 为 R42–R46 累积校验/流名安全/参数闭合/真实引擎 test_body/第三层闸门改动。定向 `test_workbench_engine_test_body.py`、`test_behavior_param_closure.py`、`test_stream_name_safety.py`、`test_life_gate.py`、`test_r9_ui_backend.py`、`test_h_wb_backend_depth.py` 共 30 passed。本记录不把低风险自动登记包装为高/中风险审批。"
+    },
+    {
+      "approver": "mentor-agent:o_000bLRTX9Lw",
+      "decision": "approved",
+      "basis": "AI 内部审批代理 mentor-agent:o_000bLRTX9Lw（非人类，非作者 lead；低风险登记核对复核，非高/中风险审批升级，非稳定版放行）：approved。复核 DECISION-W-r42-lowrisk-workbench-spawn：`lock.py classify_risk` 对 `v2/workbench.py`、`v2/runtime/spawn.py` 实测 `tier=low, required_approvers=0`；哈希核对：`v2/workbench.py` sha256_before 2125e4eadd0e7808c44464f4c5e567ac531595551227daa06df6ffd54917b114 == HEAD 4b394f1，磁盘 sha256_after c90be6a3aeec3334392337d8c58d66a788407e9f79817b85facb0fb92502959c；`v2/runtime/spawn.py` sha256_before c1578ffc1ef0e2153347be1aaf7fd5c5a964ca93dc17516fedd1f3ee30336ffd == HEAD，磁盘 sha256_after 6eb59116648d7965b3abd79d830e331bb35aa9255a779f0feae1589724463a02。差异核对：spawn.py 仅 +13 行（按 fn_ref 绑定 loader.lookup_body、注册前执行 life_gate T1–T7 探针并在失败时抛 BoundaryViolation fail-closed、runtime 返回 life_gate 报告）；workbench.py +661/-48 为参数白名单/流名安全/必需能力契约/真实引擎 test_body/put_body 第三层闸门等校验与测试强化；两文件均不在 7 个封印锁组内，未触碰封存文件。独立复跑：test_workbench_engine_test_body.py、test_behavior_param_closure.py、test_stream_name_safety.py、test_life_gate.py 共 17 passed；test_r9_ui_backend.py、test_h_wb_backend_depth.py 共 13 passed；合计 30 passed。因 independence_check 要求 approved 单 ≥2 名互异非作者审批人，本人作为第二名 AI 内部审批代理进行真实复核并登记，不把低风险自动登记包装为高/中风险审批。范围声明：仅覆盖上述两文件当前字节；spawn.py 依赖的未跟踪新文件 v2/runtime/life_gate.py 及新测试不在本单 changed_files 内，提交/上锁时必须一并纳入跟踪并复跑，否则干净克隆无法导入；非人类、非稳定版放行。"
+    }
+  ]
+}

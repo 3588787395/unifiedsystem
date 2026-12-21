@@ -50,3 +50,5 @@ ui:
 
 behavior:
   kind: exec_order
+  input_kind: SignalEvent
+  output_kind: OrderEvent

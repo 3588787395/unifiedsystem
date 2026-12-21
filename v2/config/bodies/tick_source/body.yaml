@@ -57,3 +57,5 @@ ui:
 
 behavior:
   kind: tick_source
+  input_kind: TimerEvent
+  output_kind: BarEvent

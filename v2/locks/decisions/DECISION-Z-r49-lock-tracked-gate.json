@@ -1,0 +1,42 @@
+{
+  "id": "Z-r49-lock-tracked-gate",
+  "title": "R49 锁与独立性规则统一 + 追踪范围补全（第二轮）",
+  "author": "lead",
+  "status": "approved",
+  "created": "2026-12-21T13:18:25+08:00",
+  "changed_files": [
+    "v2/tools/independence_check.py",
+    "v2/tools/lock.py"
+  ],
+  "sha256_before": {
+    "v2/tools/independence_check.py": "c76d4b1ddaca4a2a5c8b77db779899e1386e73d1e722de05cf4bf92cdd55bb95",
+    "v2/tools/lock.py": "08634e2c4bff5102fc6fa1f6b9c02183d05debd640c3721ce89993085c9ecf9c"
+  },
+  "sha256_after": {
+    "v2/tools/independence_check.py": "d20bd2abcf97d1e481296a77a7cf71aeb1f4856fa9378838cac87f17cf125ae7",
+    "v2/tools/lock.py": "073637e6f822b53d6a476586fcbbff9e4abab5d33d83286859feb53222fb6ffd"
+  },
+  "change": "1) lock._decision_problems 与 independence_check 统一：仅 low && approvers=[] 自动，其余 approved 须恰好 2 名互异非作者（1/3/重复均拒绝）；2) TRACKED_FILES 覆盖 tools 全目录及 cli/pipeline/evolution/ui；3) 新增跨模块一致性测试。",
+  "evidence": "R49 第二轮：independence_check 收紧为恰好 2 名互异（与 lock._decision_problems 完全一致）；新增 3 审批人负向断言；TRACKED_FILES=tools 全目录+cli/pipeline/evolution/ui；定向 63 passed。",
+  "document_basis": "v2/spec.md 六件事/无伪造；v2/specs/independence-policy.md §2；v2/docs/4-审核规范.md；R49 独立审核结论 P0-2/P0-3/P1-8。",
+  "rollback": "按 sha256_before（不存在者为 null）还原对应文件并重新 seal。",
+  "approval_note": "等待两名互异非作者 AI 审批代理按最新磁盘哈希复核；不得伪造审批。",
+  "approvers": [
+    "mentor-agent:o_000bLRTX9Lw",
+    "independent-auditor:o_000bBfP5VeO"
+  ],
+  "approval_records": [
+    {
+      "approver": "mentor-agent:o_000bLRTX9Lw",
+      "decision": "approved",
+      "recorded_at": "2026-12-21T13:22:26+08:00",
+      "basis": "AI 内部审批代理 mentor-agent:o_000bLRTX9Lw（非人类，非作者 lead；非稳定版放行）：approved。本轮按最新磁盘全量重算版本重新独立复核 DECISION-Z-r49-lock-tracked-gate.json（sha256 ebbff523ed6b4c1fef980a195c77a810b038157d215d0091aa3791a8333b8456，pending，2 changed_files，旧版哈希及旧裁决作废不沿用）：v2/tools/lock.py 与 v2/tools/independence_check.py 的 sha256_before 均等于 HEAD、sha256_after 均等于当前磁盘，哈希全部一致。风险分级 high（tools/lock.py 命中 8不变量/协议/引擎/CI规则，required_approvers=2），不适用低风险 approvers=[] 自动登记，须恰好 2 名互异非作者审批人。差异核对：lock.py 新增 TRACKED_GROUP=\"tracked\" 与 10 个 TRACKED_FILES 入口（cli.py/pipeline.py/evolution.py/workbench.py/growth.py/resources/runtime/config/ui/tools），scan() 输出 tracked 组，seal() 将 tracked 纳入 guarded 且无 --decision 时拒绝上锁；lock._decision_problems 与 independence_check 规则已完全一致，仅 low 且 approvers=[] 自动登记，其余 approved 须恰好 2 名互异审批人，1/3/重复审批人均两边拒绝（independence_check 已收紧为 len(approvers)==2 且 len(set(approvers))==2，并新增 3 人负向断言）；SEALED/FROZEN 仍恰好 7 组，七组结界定义未变。覆盖实测 tracked 95 文件，Y(93)+Z(2) 归一化后 uncovered=[]。验证：定向 63 passed（r49/r20/independence/lock_rework）；python3 v2/cli.py verify {\"ok\": true, \"mismatches\": []}；test_first_gate check exit 0 ok=true violations=[]；independence_check 26 decisions issues=[]；带基线 lock status 当前 exit 1 为 seal 前预期（tracked 组首次入锁）。范围声明：本次为 AI 内部测试版审批，非人类审批，不构成稳定版放行；不修改生产文件、不 seal；待两名互异非作者审批人齐备后，seal 须同时带 --decision Y-r49-tracked-and-codegen --decision Z-r49-lock-tracked-gate。"
+    },
+    {
+      "approver": "independent-auditor:o_000bBfP5VeO",
+      "decision": "approved",
+      "recorded_at": "2026-12-21T13:22:26+08:00",
+      "basis": "本审批人为 AI 独立审核代理（独立审核侧，非人类、非作者 lead；仅测试版冻结层治理意见，非稳定版放行）。复核 DECISION-Z-r49-lock-tracked-gate 当前文件 sha256=ebbff523ed6b4c1fef980a195c77a810b038157d215d0091aa3791a8333b8456；v2/tools/lock.py 与 v2/tools/independence_check.py 的 before 均等于 HEAD 4b394f1、after 均等于磁盘字节；independence_check 已改为非 low_auto 时 len(approvers)==2 且 len(set(approvers))==2，与 lock._decision_problems 完全一致，实测 1 人/3 人/重复/作者自批均拒绝，low && approvers=[] 自动登记允许；TRACKED_FILES 已扩展至 tools 全目录及 cli/pipeline/evolution/ui 等，tracked 95/95 被覆盖；test_r49 已含 3 审批人负向断言；实跑 63 passed、cli.py verify ok、first_gate 75/0、independence_check 26/0。裁决：approved（AI 内部审批，非人类、非稳定版放行）。"
+    }
+  ]
+}

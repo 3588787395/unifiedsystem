@@ -39,3 +39,5 @@ ui:
   out_port: { field: produce }
 behavior:
   kind: test_runner
+  input_kind: TestRequest
+  output_kind: TestResultEvent

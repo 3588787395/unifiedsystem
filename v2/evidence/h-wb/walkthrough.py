@@ -54,6 +54,8 @@ def main():
             vid_dir = Path(_tf.mkdtemp(prefix="hwb-vid-"))
             ctx = browser.new_context(viewport={"width": 1600, "height": 1000}, record_video_dir=str(vid_dir), record_video_size={"width": 1600, "height": 1000})
             page = ctx.new_page(); last_action = {"sel": "load"}
+            # R29 模块开关关闭会弹确认框（真实人类操作需确认）；走查脚本自动接受并登记，别让默认 dismiss 把开关复原
+            page.on("dialog", lambda d: (out.setdefault("dialogs", []).append({"type": d.type, "message": d.message}), d.accept()))
             page.on("console", lambda m: (out.setdefault("expected_422", []).append(m.text) if "422" in m.text else out["console_errors"].append(m.text)) if m.type == "error" else None)
             page.on("pageerror", lambda e: out["page_errors"].append({"error": str(e), "last_action": last_action}))
             page.on("response", lambda r: out.setdefault("http_errors", []).append({"url": r.url, "status": r.status}) if r.status >= 400 else None)
@@ -211,8 +213,9 @@ def main():
                 "AI 面板产生定义建议，采纳仅经白名单 Definition API 落地，拒绝不写入", {"proposed": prop_id, "adopted": prop_id in bodies17, "reject_text": rej_text})
 
             # ---------------- H18 command palette ----------------
-            page.click("#cmd-palette-btn"); page.fill("#cmd-input", "ui.flow"); page.wait_for_timeout(200)
-            hits = page.locator("#cmd-results .cmd-hit").count(); page.locator("#cmd-results .cmd-hit").first.click(); page.wait_for_timeout(200)
+            page.click("#cmd-palette-btn"); page.fill("#cmd-input", "ui.flow")
+            page.wait_for_selector("#cmd-results .cmd-hit", timeout=5000)
+            hits = page.locator("#cmd-results .cmd-hit").count(); page.locator("#cmd-results .cmd-hit").first.click(); page.wait_for_timeout(250)
             palette_body = json.loads(page.input_value("#wb-body-json"))
             rec("H", "H18_command_palette", hits > 0 and palette_body.get("id") == "ui.flow", "命令面板全局搜索结果可点击并定位统一体到编辑区", {"hits": hits, "selected": palette_body.get("id")})
 
@@ -258,7 +261,9 @@ def main():
 
             # ---------------- H25 new view only adds view body, engine unchanged ----------------
             vb, vs = make_body("ui.view", kind="dashboard_view", extra={"params": {"ma_window": 5, "capacity": 4}})
-            vb["behavior"] = {"kind": "dashboard_view"}; vb["produce"] = [{"stream": "view.ui", "payload": "snapshot"}]; vs["name"] = "view.ui"
+            vb["behavior"] = {"kind": "dashboard_view", "output_kind": "RenderFrame", "pad_map": {"FactorEvent": "ma20"}}
+            vb["subscribe"] = [{"stream": "factor.ma20", "filter": {"kind": "FactorEvent"}, "backpressure": "block"}]
+            vb["produce"] = [{"stream": "view.ui", "payload": "snapshot"}]; vs["name"] = "view.ui"
             vb["state"] = {"schema": "view.ui", "version": "1.0.0", "fields": ["ledger", "frames", "seen", "skipped", "pads", "last_frame"]}
             vb["ui"] = {"title": "title", "role": "role", "fn": "fn", "state": {"field": "state"}, "in_port": {"field": "subscribe"}, "out_port": {"field": "produce"}}
             _, r25 = api("POST", "/api/workbench/definitions", {"action": "createDefinition", "payload": {"body": vb, "streams": [vs], "reason": "H25 view"}})

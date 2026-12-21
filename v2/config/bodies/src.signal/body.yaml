@@ -66,3 +66,6 @@ ui:
 
 behavior:
   kind: signal_source
+  input_kind: FeedbackEvent
+  timer_kind: TimerEvent
+  output_kind: SignalEvent

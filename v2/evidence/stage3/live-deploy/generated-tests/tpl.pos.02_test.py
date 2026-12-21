@@ -9,10 +9,11 @@ BEHAVIOR = "dashboard_view"
 def build(params=None):
     _p = dict(params or {})
     window = max(1, int(_p.get('ma_window', 20))); cap = max(1, int(_p.get('capacity', 4)))
-    pads_order = ('ma20', 'pool', 'entity', 'signal', 'perf', 'feedback', 'order')
-    pad_map = {'FactorEvent': 'ma20', 'PoolEvent': 'pool', 'EntitySnapshot': 'entity', 'SignalEvent': 'signal', 'OrderEvent': 'order', 'PerformanceEvent': 'perf', 'FeedbackEvent': 'feedback'}
+    pads_order = ('pad0',)
+    pad_map = {'FactorEvent': 'pad0'}
     import json
-    pad_sources = {'ma20': 'factor_calc', 'pool': 'signal_pool', 'entity': 'materializer', 'signal': 'src.signal', 'perf': 'factor.perf', 'feedback': 'delay_feedback', 'order': 'exec.order'}
+    pad_sources = {'pad0': 'input'}
+    pool_pad = ''
     def fresh(): return {'ledger': {}, 'frames': 0, 'seen': 0, 'skipped': 0, 'pads': {n: {'seen': 0, 'source': pad_sources.get(n, ''), 'payload': None} for n in pads_order}, 'last_frame': None}
     def read(body):
         state = getattr(body, 'state', None)
@@ -29,7 +30,7 @@ def build(params=None):
         state = read(body); kind = event.get('kind'); stream_name = str(event.get('stream') or ''); payload = event.get('payload') or {}
         source = str(event.get('subject') or event.get('producer') or event.get('from') or '')
         if not source and isinstance(payload, dict): source = str(payload.get('body_id') or payload.get('body') or '')
-        stream_sources = {'factor.ma20': 'factor_calc', 'pool.signals.drain': 'signal_pool', 'entity.snapshots': 'materializer', 'factor.signal': 'src.signal', 'exec.order': 'exec.order', 'factor.perf': 'factor.perf', 'feedback.signal': 'delay_feedback'}
+        stream_sources = {'input.pos.02': 'input'}
         if not source: source = stream_sources.get(stream_name, '')
         allowed = {}
         for item in ((getattr(body, 'definition', {}) or {}).get('subscribe', {}) or {}).get('streams') or []:
@@ -40,9 +41,9 @@ def build(params=None):
         if pad is None: state['skipped'] = int(state.get('skipped', 0)) + 1; return state, []
         state['seen'] = int(state.get('seen', 0)) + 1; cell = {'seen': int(state['pads'][pad]['seen']) + 1, 'source': source, 'payload': payload}; state['pads'][pad] = cell
         ledger = dict(state['ledger']); key = stream_name or allowed.get(kind) or ('<unknown:' + str(kind) + '>'); entry = dict(ledger.get(key) or {'count': 0, 'last': ''}); entry['count'] = int(entry['count']) + 1; entry['last'] = json.dumps(payload, sort_keys=True, separators=(',', ':'), ensure_ascii=False); ledger[key] = entry; state['ledger'] = ledger
-        if pad == 'pool' and isinstance(payload.get('items'), list):
+        if pool_pad and pad == pool_pad and isinstance(payload.get('items'), list):
             items = list(payload['items']); panel = {'size': len(items), 'capacity': cap, 'keys': [i['key'] for i in items], 'stages': [i['stage'] for i in items]}; cell['payload'] = {**payload, 'panel': panel}; state['pads'][pad] = cell
         state['frames'] = int(state.get('frames', 0)) + 1; frame_payload = {'op': 'dashboard', 'frame': int(state['frames']), 'pads': {k: dict(v) for k, v in state['pads'].items()}}; state['last_frame'] = frame_payload
-        return state, [{'stream': "result.pos.076", 'kind': 'RenderFrame', 'payload': frame_payload}]
+        return state, [{'stream': "result.pos.076", 'kind': "RenderFrame", 'payload': frame_payload}]
     return fn
-# hash: sha256:fb4dd5289f1483ee65136e24f0cc2c3821623fd52c83f19aee94bc1f9d6f4bd4
+# hash: sha256:2a9c3344ef8edb2190a920f477479f6ee3d503fdc024f0cf8f864b26ba122e88

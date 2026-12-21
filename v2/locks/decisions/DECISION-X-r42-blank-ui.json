@@ -1,0 +1,40 @@
+{
+  "id": "X-r42-blank-ui",
+  "title": "R42 空白统一体模板显式包含 ui 槽（修复 WB1 空白体校验/保存失败）",
+  "author": "lead",
+  "status": "approved",
+  "created": "2026-12-21",
+  "changed_files": [
+    "v2/terminal/static/workbench.js"
+  ],
+  "sha256_before": {
+    "v2/terminal/static/workbench.js": "8be43f2403e2f428db8954a864bb6981b29c1c1a3cb22e7e13b66344b1917c80"
+  },
+  "sha256_after": {
+    "v2/terminal/static/workbench.js": "2d75fa74797cd3ee6aca4d7bee2ae29c8b41c8dc870b004856e6a14cb799c0dc"
+  },
+  "change": "workbench.js 中 #wb-new-blank 的空白统一体模板补齐显式 ui={title,role,fn,state,in_port,out_port}（与 V 单 payload() 生成的语义一致）。此前 R7 强制 ui 必填且后端不静默补齐，真实 Chromium H/WB 走查 WB1 中空白体未经过 #wb-build 直接 autofix/save 被 validate 拒绝（blank_validate=false, save=validate），补模板 ui 后 WB1 通过。不涉及业务计算，仅模板定义槽补齐。",
+  "evidence": [
+    "v2/evidence/h-wb/walkthrough.py",
+    "v2/evidence/h-wb/H-WB-walkthrough.json"
+  ],
+  "document_basis": "设计纲要/v2 spec：ui 槽必填且 ui 是配置的直接投影；配置工作台空白模板应可直接校验保存，不得依赖后端静默补字段。",
+  "rollback": "恢复 workbench.js 至 sha256_before；届时 WB1 blank_validate=false/save=validate，说明该补齐必要。",
+  "approval_note": "AI 内部审批代理已批准（非人类、非稳定版放行）。",
+  "approvers": [
+    "mentor-agent:o_000bLRTX9Lw",
+    "independent-auditor:o_000bBfP5VeO"
+  ],
+  "approval_records": [
+    {
+      "approver": "mentor-agent:o_000bLRTX9Lw",
+      "decision": "approved",
+      "basis": "AI 内部审批代理 mentor-agent:o_000bLRTX9Lw（非人类，非作者 lead；本批准仅为测试版冻结层治理，非稳定版放行）：approved。复核 DECISION-X-r42-blank-ui 草案 sha256 53719dd3f7d1860aedefb9cdb6376eaef9208864d8df273e88dd7010be33c216（status=pending，author=lead，changed_files 仅 v2/terminal/static/workbench.js，medium/终端组需≥1 审批）。哈希核对：磁盘 sha256 2d75fa74797cd3ee6aca4d7bee2ae29c8b41c8dc870b004856e6a14cb799c0dc == sha256_after；sha256_before 8be43f2403e2f428db8954a864bb6981b29c1c1a3cb22e7e13b66344b1917c80 == 已批准的 DECISION-V sha256_after（当前尚未提交，HEAD 仍为 f74df675…，故 before≠HEAD 属 V→X 顺序叠加，非篡改）。差异核对：在 DECISION-V 的 payload() 显式 ui 基础上，仅 #wb-new-blank 空白统一体模板新增 ui={title,role,fn,state:{field:'state'},in_port:{field:'subscribe'},out_port:{field:'produce'}} 一行；模板已填 state/subscribe/produce，与 v2/seal/formation.py 的 fields_of/ui_present 及 R6/R7/R8 覆盖要求一致；node --check 通过。证据：v2/evidence/h-wb/H-WB-walkthrough.json all ok=true、H 25/25、WB 14/14、VIZ 4/4，WB_1_blank_free_topology observed blank_validate=true/save=generated/saved=true，console_errors=[]、page_errors=[]（唯一 422 为 VIZ2 故意非法配置）；v2/evidence/h-wb/checklist.json 同步 H25/WB14/VIZ4/ok=true；本轮独立复跑 v2/tests/test_ui_e2e_browser.py 1 passed。范围声明：仅批准 workbench.js 当前字节；因 before 是 DECISION-V 的 after，seal 应同时引用 V 与 X（或至少 X）并以 V2_BASELINE_LOCK 复验 exit 0；工作树其他未提交文件不在本单授权范围。"
+    },
+    {
+      "approver": "independent-auditor:o_000bBfP5VeO",
+      "decision": "approved",
+      "basis": "本审批人为 AI 独立审核代理（独立审核侧，非人类，非作者 lead；仅测试版冻结层治理意见，非稳定版放行）。复核 DECISION-X：`workbench.js` before `8be43f24…` 等于 DECISION-V 的 after（V→X 叠加链经重建哈希验证），after `2d75fa74…` == 当前磁盘；diff 仅 `#wb-new-blank` 空白模板新增显式 `ui` 槽（与模板已填 state/subscribe/produce 对应），符合 R7/R8 ui 必填覆盖要求，无夹带。实测 `node --check` 通过、`test_ui_e2e_browser.py` 1 passed、定向回归 30 passed；H/WB 走查 `H-WB-walkthrough.json` ok=true、H 25/25、WB 14/14、VIZ 4/4，WB_1 observed `blank_validate=true/save=generated/saved=true`。本批准仅覆盖当前 `workbench.js` 字节，与 mentor 审批共同满足 medium 风险内部审批要求。"
+    }
+  ]
+}

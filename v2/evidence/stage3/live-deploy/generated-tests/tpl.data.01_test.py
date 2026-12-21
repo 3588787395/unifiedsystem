@@ -15,9 +15,9 @@ def build(params=None):
     def fn(body, event, engine):
         state = getattr(body, 'state', None)
         if not isinstance(state, dict): state = {'cursor': 0, 'emitted': 0, 'skipped': 0}
-        if event.get('kind') != 'TimerEvent': state['skipped'] = int(state.get('skipped', 0)) + 1; return state, []
+        if event.get('kind') != "TimerEvent": state['skipped'] = int(state.get('skipped', 0)) + 1; return state, []
         if (event.get('payload') or {}).get('body_id') != body.id: state['skipped'] = int(state.get('skipped', 0)) + 1; return state, []
         n = int(state.get('cursor', 0)); state['cursor'] = n + 1; state['emitted'] = int(state.get('emitted', 0)) + 1
-        return state, [{'stream': "result.data.002", 'kind': 'EntityDelta', 'payload': {'seq': n, 'symbol': symbol, **delta_at(n)}}]
+        return state, [{'stream': "result.data.002", 'kind': "EntityDelta", 'payload': {'seq': n, 'symbol': symbol, **delta_at(n)}}]
     return fn
-# hash: sha256:7d180bc128a82c9b86989ba6c918f388d099e35b62d8a2d75cd7d9bf2fbd5060
+# hash: sha256:1672456e940857fdde82eded39c1298158bdc4ec7aff072e4b26f13f634671d9

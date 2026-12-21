@@ -150,7 +150,7 @@ def test_h24_ui_components_on_same_engine(tmp_path):
             "state": {"schema": "h24.view", "version": "1.0.0", "fields": ["ledger", "frames", "seen", "skipped", "pads", "last_frame"]},
             "subscribe": [{"stream": "market.bars", "filter": {"kind": "BarEvent"}, "backpressure": "block"}],
             "produce": [{"stream": "h24.frames", "payload": "snapshot"}],
-            "behavior": {"kind": "dashboard_view", "ma_window": 5, "capacity": 4},
+            "behavior": {"kind": "dashboard_view", "output_kind": "RenderFrame", "ma_window": 5, "capacity": 4, "pad_map": {"BarEvent": "ma20"}},
             "ui": {"title": "title", "role": "role", "fn": "fn", "state": {"field": "state"}, "in_port": {"field": "subscribe"}, "out_port": {"field": "produce"}}}
     res = wb.put_body({"body": body, "streams": [{"name": "h24.frames", "schema": "RenderFrame", "capacity": 64}], "reason": "H24 只新增统一体"})
     assert res["ok"]

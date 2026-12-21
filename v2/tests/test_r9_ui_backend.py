@@ -17,7 +17,9 @@ def _body(bid="t.op", window=5):
          "subscribe": [{"stream": "market.bars", "filter": None, "backpressure": "block"}],
          "produce": [{"stream": out, "payload": "snapshot"}],
          "behavior": {"kind": "rolling_indicator", "indicator": "sma", "window": window, "trigger_kind": "BarEvent", "input_field": "price",
-                      "output_stream": out, "output_kind": "FactorEvent", "output_field": "v"}}
+                      "output_stream": out, "output_kind": "FactorEvent", "output_field": "v"},
+         "ui": {"title": "title", "role": "role", "fn": "fn", "state": {"field": "state"},
+                "in_port": {"field": "subscribe"}, "out_port": {"field": "produce"}}}
     return b, {"name": out, "schema": "Factor", "capacity": 64}
 
 def test_definition_api_autofix_rollback(tmp_path):
@@ -64,7 +66,16 @@ def test_dsl_expr_artifact_views(tmp_path):
     a = wb.artifact_code("factor_calc")
     assert a["ok"] and a["readonly"] and a["head"].startswith("# GENERATED") and len(a["hash"]) == 64 and "def fn" in a["code"]
     v = wb.runtime_views(); assert v["ok"] and "dashboard_view" in v["view_bodies"]
-    b, s = _body("view.two", 5); b["behavior"] = {"kind": "dashboard_view"}; s["name"] = "view.two"; b["produce"] = [{"stream": "view.two", "payload": "snapshot"}]
+    b, s = _body("view.two", 5); b["params"] = {}; b["behavior"] = {"kind": "dashboard_view", "output_kind": "RenderFrame", "pad_map": {"FactorEvent": "ma20"}}; s["name"] = "view.two"; b["produce"] = [{"stream": "view.two", "payload": "snapshot"}]
+    b["subscribe"] = [{"stream": "market.bars", "filter": {"kind": "FactorEvent"}, "backpressure": "block"}]
     b["state"] = {"schema": "view.two", "version": "1.0.0", "fields": ["ledger", "frames", "seen", "skipped", "pads", "last_frame"]}
     assert wb.put_body({"body": b, "streams": [s], "reason": "view"})["ok"]
     assert (art / "view.two.generated.py").exists()
+
+def test_blank_template_has_explicit_ui_slot():
+    js = (ROOT / "terminal/static/workbench.js").read_text(encoding="utf-8")
+    marker = "side.querySelector('#wb-new-blank').onclick"
+    assert marker in js
+    block = js.split(marker, 1)[1].split("fillForm(", 1)[1].split("); print(", 1)[0]
+    for slot in ("ui: { title: 'title'", "state: { field: 'state' }", "in_port: { field: 'subscribe' }", "out_port: { field: 'produce' }"):
+        assert slot in block, slot

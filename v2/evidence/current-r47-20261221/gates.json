@@ -1,0 +1,69 @@
+{
+  "generated": "2026-12-21",
+  "lock": {
+    "rc": 0,
+    "result": "LOCK_OK"
+  },
+  "cli_verify": {
+    "rc": 0,
+    "result": {
+      "ok": true,
+      "mismatches": []
+    }
+  },
+  "first_gate": {
+    "rc": 0,
+    "result": {
+      "ok": true,
+      "checked": 68
+    }
+  },
+  "independence": {
+    "rc": 0,
+    "result": {
+      "ok": true,
+      "decisions_checked": 24,
+      "issues": []
+    }
+  },
+  "ci_r1_r7": {
+    "rc": 0,
+    "result": {
+      "ok": true,
+      "summary": {
+        "R1": true,
+        "R2": true,
+        "R3": true,
+        "R4": true,
+        "R5": true,
+        "R6": true,
+        "R7": true
+      }
+    }
+  },
+  "stream_topology": {
+    "rc": 0,
+    "result": {
+      "ok": true,
+      "total": 20,
+      "counts": {
+        "bypass_observer": 1,
+        "external_input": 3,
+        "internal": 15,
+        "external_entry": 1
+      },
+      "dangling": []
+    }
+  },
+  "r48_rerun": {
+    "pytest": "681 passed in 194.10s",
+    "h_wb": "H25/25 WB14/14 VIZ4/4 ok=true",
+    "evidence": "15/15",
+    "progress_board": {
+      "green": 15,
+      "total": 15,
+      "progress_percent": 100.0
+    },
+    "loc": "engine423/meta619/seed157/formation286/body_form104/stub27 OK"
+  }
+}

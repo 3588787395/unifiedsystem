@@ -67,3 +67,5 @@ ui:
 
 behavior:
   kind: delta_source
+  input_kind: TimerEvent
+  output_kind: EntityDelta

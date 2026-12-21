@@ -14,8 +14,8 @@ def build(params=None):
         state = getattr(body, 'state', None)
         if not isinstance(state, dict): state = {'tick': 0, 'emitted': 0, 'skipped': 0, 'closed': 0, 'last_signal': 0.0, 'pending_feedback': []}
         kind = event.get('kind'); payload = event.get('payload') or {}
-        if kind == 'FeedbackEvent': state['pending_feedback'] = list(state.get('pending_feedback', [])) + [dict(payload)]; state['closed'] = int(state.get('closed', 0)) + 1; return state, []
-        if kind != 'TimerEvent': return state, []
+        if kind == "FeedbackEvent": state['pending_feedback'] = list(state.get('pending_feedback', [])) + [dict(payload)]; state['closed'] = int(state.get('closed', 0)) + 1; return state, []
+        if kind != "TimerEvent": return state, []
         if payload.get('body_id') != body.id: state['skipped'] = int(state.get('skipped', 0)) + 1; return state, []
         n = int(state.get('tick', 0)); state['tick'] = n + 1
         if n < arm: return state, []
@@ -25,6 +25,6 @@ def build(params=None):
         value = round(max(-1.0, min(1.0, value)), 6)
         symbol = str((getattr(body, 'definition', {}) or {}).get('contract', {}).get('fnRef', ''))
         seq = int(state.get('emitted', 0)); state['emitted'] = seq + 1; state['last_signal'] = value
-        return state, [{'stream': "result.feat.022", 'kind': 'SignalEvent', 'payload': {'signal_id': 'sig-' + str(n), 'tick': n, 'phase': '信号', 'value': value, 'base': round(base, 6), 'closed_from': closed_from, 'loop': bool(closed_from), 'symbol': symbol}}]
+        return state, [{'stream': "result.feat.022", 'kind': "SignalEvent", 'payload': {'signal_id': 'sig-' + str(n), 'tick': n, 'phase': '信号', 'value': value, 'base': round(base, 6), 'closed_from': closed_from, 'loop': bool(closed_from), 'symbol': symbol}}]
     return fn
-# hash: sha256:53f0e9b9cb9714ec5f1f06c46da9c71c20616fe1429986d1d5a76493a1611df8
+# hash: sha256:d8f49aba25ceb40081f5f0e63d1bcf119cfa7ba5adc321d7b5a66002faa2465e

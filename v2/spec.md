@@ -265,7 +265,7 @@ ui:        无穷画布（世界坐标、视口、层级 背景→连线→卡�
 5. 每次重封后必须重跑“故意违规”测试，确认结界仍有效（`docs/deepseek_txt_20261212_538578.txt` L303）。
 6. 用语：不得只写“锁红”了事，也不得把用锁校验失败直接写成“阶段 0 失败 / 实现违规 / 锁坏了”。须写清三件事：用锁校验 exit 几、差异文件有哪些、差异是“磁盘已改而锁未重封”还是“锁已重封但改动无审批单”。前者是待封存/待复验状态，后者才是治理拦截。
 
-**当前事实（2026-12-18，本规范生效时点）**：`lock.py status` = exit 1 / 8 个 MISMATCH（含 `engine/timer.py`：锁登记 `8fdc706a…`，磁盘 `86ea90e3…`）；`PENDING-APPROVALS.json` 有 3 项待批（A/B/C）。按判定规则第 2 条，阶段 0/1/2 的「引擎零改动」在当前工作树不满足，阶段 2 维持未验收/暂扣（VERDICT-42）。
+**当前事实（2026-12-21 复核；2026-12-18 的 8 MISMATCH/3 pending 仅作历史）**：带基线 `V2_BASELINE_LOCK=v2/evidence/r24/base-lock-before-r24.json python v2/tools/lock.py status` → LOCK_OK exit 0；`PENDING-APPROVALS.json` items=[]；HEAD 4b394f1 七组封存哈希与锁一致；工作树 `terminal/static/workbench.js` 经 DECISION-V（AI 内部审批，非人类）seal，低风险 workbench/spawn 经 DECISION-W 登记。不带基线时按设计 fail-closed exit 1。阶段 2/稳定版仍受外部 G1/G2、固定 reviewer、人类终审阻断。
 
 ## ADDED Requirements
 
@@ -331,7 +331,7 @@ ui:        无穷画布（世界坐标、视口、层级 背景→连线→卡�
 
 #### Scenario: 手写与生成字节一致
 - **WHEN** 同一 BodySpec 分别用手写实现与元统一体生成
-- **THEN** 两者产物字节一致（T2-8；当前未实施）
+- **THEN** 两者产物字节一致（T2-8 内部证据：`v2/tools/t28_compare.py` T28_BYTES_IDENTICAL、`t28_behavior_compare` 13/13 行为等价；外部独立黄金向量/STAGE-4 未闭，不冒充外部通过）
 
 ### Requirement: 阶段 3 业务铺开
 系统 SHALL 以「手写 → BodySpec → 生成 → 行为等价 → 删手写」逐项收编既有代码，并扩展资源线与配置线，直至手写代码只剩纲与测试。
@@ -412,7 +412,7 @@ ui:        无穷画布（世界坐标、视口、层级 背景→连线→卡�
 
 ### 12.3 设计阶段锁治理口径（与任务书阶段 0 上锁的关系）
 - 任务书阶段 0 要求结界文件上锁；当前是程序设计/实现阶段，用户明确锁未正确造好、未经人类审核、未启用、未到用锁阶段，**不以 `lock.py status/seal` 作为本轮阶段 2 复核门禁**。
-- 但审核包必须在规范顺序中如实列出：`lock.py status` 当前 exit 1 / MISMATCH（含 `meta/assemble.py`、`meta/canvas.py`、`meta/meta_body.py`、`formation/formation.py`、`terminal/server.py`、`terminal/static/*` 等 9 项差异），此事实属于“阶段 0 上锁/重封待人类终审后闭环”，不得掩盖、也不得伪造审批或执行 seal。进入正式阶段验收/下一阶段前须由人类终审按规范办理。
+- 但审核包必须在规范顺序中如实列出：`lock.py status`（2026-12-21 带基线实测 LOCK_OK exit 0；2026-12-19 曾记录 exit 1 / 9 项差异，为历史时点），此事实属于“阶段 0 上锁/重封待人类终审后闭环”，不得掩盖、也不得伪造审批或执行 seal。进入正式阶段验收/下一阶段前须由人类终审按规范办理。
 
 ### 12.4 审核包呈现顺序
 - 审核包必须按：①需求源与最终验收 → ②规范顺序与阶段门禁/每阶段四件汇报 → ③派生实现条目与约束台账（标注“非需求源”）→ ④缺口意见/完善方案与审核 → ⑤封存备份 → ⑥人类终审签署区。
@@ -480,7 +480,7 @@ ui:        无穷画布（世界坐标、视口、层级 背景→连线→卡�
   - 真实交互覆盖：界面新建→校验→合成测试 17 输出→生成→预览只读代码/哈希→发布→改配置→回滚；Definition API validate/test/create/update/publish/delete 全链路；8 槽/模块/state 向导/端口/只读 next_trigger；重构记录写审计链；校验定位未声明流+一键 autofix；审计 diff/风险/测试；发布门禁 422；协作评论/任务/锁定；AI 建议采纳（白名单 API）与拒绝；命令面板定位；底部八面板真实数据；状态条；撤销/重做/自动保存；折叠布局；视图统一体；新增 dashboard_view 后 engine 文件哈希不变。
   - WB 13 条实测：空白新建+保存；层增删 topology 不变；自环与无 delay_feedback 环被拒/DAG 通过；任意角色与嵌套校验；表达式试算 16 + YAML 导出；timer next_trigger 只读+控周期；fold/expand/promote/demote 无理由被拒；删除统一体清产物；容器编译消除；linter rule/where/detail；编译计划六表；观测默认关/只读/持久化；DSL 导入+批量编辑；迁移门禁+发布回滚审计+engine 哈希全程不变。
 - **回归**：新增 `test_r9_ui_backend.py`（Definition API/autofix/拓扑/层/重构/协作/DSL/表达式/产物/视图）与扩展 `test_stage3_stage4_growth.py`（100 模板全编译+12 kind+100 hash、B3 真实 digest、lint probes）；全量 `pytest v2/tests -q` = **523 passed**（`pytest-r10.log`）；`test_layers_report` 0 unclassified；R8 严格探针仍 `pure_config_ready=true, blockers=[]`。
-- **治理现状（只记录事实）**：`lock.py status` 仍 exit 1 / MISMATCH 11、`PENDING-APPROVALS.json` pending、approvers=[]，未执行 seal、未伪造审批；这不阻断实现与实测。
+- **治理现状（2026-12-21 更新）**：带基线 lock 校验 LOCK_OK exit 0、`PENDING-APPROVALS.json` items=[]；历史行“exit 1 / MISMATCH 11”为 2026-12-19 时点；未伪造人类审批、未宣称稳定版。
 
 ### 13.8 R11 结界空间可视化强制同步实测（2026-12-20）
 
@@ -502,7 +502,7 @@ ui:        无穷画布（世界坐标、视口、层级 背景→连线→卡�
 - **P1-6 H/WB 后端深度与映射**：`Workbench` 新增后端 undo/redo（全量配置快照持久化+重新生成+审计）、`ai_decide`（采纳只走 Definition API / 拒绝绝不改配置+审计）、`search` 全局搜索、`command_palette`、`compile_state` 配置期编译器、`runtime_views` 运行态只读镜像（readonly=true/mutates_config=false）；HTTP 新增 `/api/workbench/{undo,redo,search,commands,compile,ai_decision}`；语义映射 `v2/evidence/h-wb/semantics-mapping.json` 覆盖 H1–H25 与 WB1–WB14 共 39 项（37 backend_test + 2 明确豁免依据），`test_h_wb_backend_depth.py` 12 项实测。
 - **P1-7 先测后开发门禁**：`v2/tools/test_first_gate.py` 以测试/实现 mtime ≤ 与 sha256 留档校验，违反时 exit 1 并定位 test/impl/原因；`v2/tests/test-first-manifest.json` 留档 11 对；CI 步骤强制执行；单测演练拒绝并定位。
 - **P2**：`test_boundary_visual_sync.py` 等保留；`4-审核规范.md` 回写 §13.6–13.9；`test_determinism_strong_assertions.py` 补强 S9 有界账目/定时精确序列/两独立引擎回放与快照恢复字节一致；常驻内核边界（P2-10）在 `codegen.py` 去除 `meta.self`/`term.display` 的 `operators.factory` 包裹，产物标注 `RESIDENT_KERNEL = True` 且运行时由 `meta.fn`/`terminal.fn` 真实绑定（`test_resident_kernel_boundary_no_factory_wrapper`）；T2-8 保留“编码器已读过实现、14/14 仅证明一致性与比对器分辨力、不证明独立实现或字节正确”的保留意见（`v2/spec.md`/审核包记录，不宣称独立实现等价）。
-- **治理事实**：`lock.py status` 仍 exit 1 / MISMATCH、审批单 pending、approvers=[]；未执行 seal、未代签/伪造审批（P0-1 需人类书面审批闭环，AI 不越权）。
+- **治理事实（2026-12-21 更新）**：带基线 lock status LOCK_OK exit 0、pending=[]；当前仅 AI 内部审批/低风险登记，人类书面审批与稳定版终审仍未完成（不冒充人类审批）。
 
 ### 13.10 R13 P2 保留项收口（2026-12-20，VERDICT-54 P2-a/b/d/g）
 

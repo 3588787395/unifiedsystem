@@ -29,15 +29,15 @@ def build(params=None):
         return {'schema': 'entity.snapshot', 'version': '1.0.0', 'seq': int(store.get('seq', 0)), 'count': len(entities), 'total_balance': tb, 'total_qty': tq, 'mean_balance': tb // len(entities) if entities else 0, 'handover': sum(b * q for b, q in zip(balances, qtys)), 'entities': entities}
     def fn(body, event, engine):
         state = read(body); kind = event.get('kind')
-        if kind == 'EntitySnapshot':
+        if kind == "EntitySnapshot":
             snapshot = event.get('payload') or {}; state['store'] = {'seq': int(snapshot.get('seq', 0)), 'entities': [dict(e) for e in snapshot.get('entities') or []]}; state['applied'] = int(snapshot.get('seq', 0)); return state, []
-        if kind != 'EntityDelta': state['skipped'] = int(state.get('skipped', 0)) + 1; return state, []
+        if kind != "EntityDelta": state['skipped'] = int(state.get('skipped', 0)) + 1; return state, []
         payload = event.get('payload') or {}; op = event.get('op') or payload.get('op'); store = apply_store(state.get('store') or {'seq': 0, 'entities': []}, payload, None if op is None else str(op))
         state['store'] = store; state['applied'] = int(store['seq'])
         if op is not None: state['last_seq'] = int(payload.get('seq', store['seq'] - 1))
         if int(store['seq']) % every != 0: return state, []
         snapshot = materialize(store); n = int(state.get('emitted', 0)); state['emitted'] = n + 1; out_payload = dict(snapshot)
         if with_meta: out_payload = {**snapshot, 'meta': {'body': str(getattr(body, 'id', '')), 'version': str(getattr(body, 'version', '1.0.0')), 'mode': 'delta→snapshot'}}
-        return state, [{'stream': "entity.snapshots", 'kind': 'EntitySnapshot', 'payload': out_payload}]
+        return state, [{'stream': "entity.snapshots", 'kind': "EntitySnapshot", 'payload': out_payload}]
     return fn
-# hash: sha256:76cd410191e62b975e9d3616194194882b25f276253aa9e45fc95984b90e10c2
+# hash: sha256:795c547d6772b00d6acdb562015b12bdf5dc529555bcc5cde9b57c5e24987d6b

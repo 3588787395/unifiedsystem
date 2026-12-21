@@ -51,13 +51,8 @@ class ResourceLoader:
 
         return sorted({*self._builtin, *RESOURCE_SCHEMAS, *self._generated_refs()})
 
-    def _load_generated(self, fn_ref: str) -> Callable[..., Any] | None:
-        if fn_ref in self._impl_cache:
-            return self._impl_cache[fn_ref]
-        import hashlib, importlib.util, json, re
-        path = self._generated_refs().get(fn_ref)
-        if path is None:
-            return None
+    def _load_generated_file(self, path: Path, params: dict[str, Any]) -> Callable[..., Any] | None:
+        import hashlib, importlib.util, re
         text = path.read_text(encoding="utf-8")
         marker = "# hash: sha256:"
         if marker not in text:
@@ -71,9 +66,42 @@ class ResourceLoader:
             return None
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        impl = module.build(self._params.get(fn_ref, {}))
-        self._impl_cache[fn_ref] = impl
+        return module.build(params)
+
+    def _load_generated(self, fn_ref: str) -> Callable[..., Any] | None:
+        if fn_ref in self._impl_cache:
+            return self._impl_cache[fn_ref]
+        path = self._generated_refs().get(fn_ref)
+        if path is None:
+            return None
+        impl = self._load_generated_file(path, self._params.get(fn_ref, {}))
+        if impl is not None:
+            self._impl_cache[fn_ref] = impl
         return impl
+
+    def lookup_body(self, body: dict[str, Any]) -> Callable[..., Any]:
+        """按统一体实例解析资源：生成物按 body.id 精确加载并绑定该体参数（支持同 fn 同位素）。"""
+        fn_ref = str(body.get("fn") or "")
+        body_id = str(body.get("id") or "")
+        params = dict(body.get("params") or {})
+        path = self._artifacts_dir / f"{body_id}.generated.py"
+        if body_id and path.exists():
+            impl = self._load_generated_file(path, params)
+            if impl is None:
+                raise KeyError(f"生成产物无效: {path.name}")
+            return impl
+        if body.get("behavior") is not None and fn_ref in self._generated_refs():
+            # 同 fn 的其他体有生成物但本 body.id 产物缺失 → 拒绝，避免静默执行别的体生成物
+            raise KeyError(f"生成产物缺失: {body_id or fn_ref}")
+        if fn_ref in self._builtin:
+            return self._builtin[fn_ref]()
+        from .operators import RESOURCE_SCHEMAS, factory
+        if fn_ref in RESOURCE_SCHEMAS:
+            return factory(fn_ref, params)
+        impl = self._load_generated(fn_ref)
+        if impl is not None:
+            return impl
+        raise KeyError(f"fnRef 不在资源线: {fn_ref}")
 
     PROTOCOL_FIELDS = ("key", "kind", "version", "paramSchema", "provides", "requires", "selfTest", "describe")
 

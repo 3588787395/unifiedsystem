@@ -22,7 +22,7 @@ def test_stable_review_packet_is_draft_and_unsigned():
     assert (PKG / "KNOWN-RESIDUALS.md").exists() and (PKG / "REPRODUCE.md").exists()
     assert (PKG / "reproduce.sh").exists() and (PKG / "reproduce-expected.json").exists()
     exp = json.loads((PKG / "reproduce-expected.json").read_text(encoding="utf-8"))
-    assert exp["status"] == "captured" and exp["expected_invariants"]["pytest_passed"] == 620
+    assert exp["status"] == "captured" and exp["expected_invariants"]["pytest_passed"] == 627
     import hashlib as _h
     nb = (PKG / "reproduce-baseline-normalized.txt").read_bytes()
     assert len(nb) == exp["expected_normalized_bytes"] and _h.sha256(nb).hexdigest() == exp["expected_normalized_sha256"]
@@ -51,3 +51,13 @@ def test_external_ref_and_independence_specs_exist():
     assert (ROOT / "v2/specs/independence-policy.md").exists()
     assert (ROOT / "v2/specs/reference-authors.json").exists()
     assert "WAITING_EXTERNAL_INPUT" in (ROOT / "v2/specs/reference-authors.json").read_text(encoding="utf-8")
+
+
+def test_candidate_pointer_resolves_r41_and_matches_manifest_and_reproduce():
+    import hashlib
+    ptr = json.loads((PKG / "CANDIDATE-POINTER.json").read_text(encoding="utf-8"))
+    assert ptr["candidate_tag"] == "stable-candidate-r41"
+    assert "stable-candidate-r41" in ptr["resolve_commit"] and "r36" not in ptr["resolve_commit"]
+    assert ptr["manifest_sha256"] == hashlib.sha256((PKG / "MANIFEST.json").read_bytes()).hexdigest()
+    assert ptr["reproduce_expected_sha256"] == hashlib.sha256((PKG / "reproduce-expected.json").read_bytes()).hexdigest()
+    assert ptr["hosted_archive"] is None and "r41" in ptr["hosted_archive_note"]

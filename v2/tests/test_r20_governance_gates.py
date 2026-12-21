@@ -22,11 +22,14 @@ def test_a4_risk_tiered_approval_routing():
     # 高风险：1 人拒绝，2 人互异非作者通过
     assert lock._decision_problems(dec(["v2/core/protocol.py"], ["bob"]))
     assert lock._decision_problems(dec(["v2/core/protocol.py"], ["bob", "carol"])) == []
-    # 中风险：1 人非作者通过，0 人拒绝，作者自批拒绝
-    assert lock._decision_problems(dec(["v2/meta/meta_body.py"], ["bob"])) == []
+    # R49 P1-8：中风险显式审批同样要求 2 名互异非作者（与 independence_check 统一），0/1 人拒绝，作者自批拒绝
+    assert lock._decision_problems(dec(["v2/meta/meta_body.py"], ["bob"]))
     assert lock._decision_problems(dec(["v2/meta/meta_body.py"], []))
-    assert lock._decision_problems(dec(["v2/meta/meta_body.py"], ["alice"]))
-    # 低风险：自动（0 人即可）
+    assert lock._decision_problems(dec(["v2/meta/meta_body.py"], ["alice", "bob"]))
+    assert lock._decision_problems(dec(["v2/meta/meta_body.py"], ["bob", "carol"])) == []
+    # 低风险：approvers=[] 自动登记；显式审批的低风险同样须 2 人互异非作者
+    assert lock._decision_problems(dec(["v2/config/bodies/a/body.yaml"], ["bob"]))
+    assert lock._decision_problems(dec(["v2/config/bodies/a/body.yaml"], ["bob", "carol"])) == []
     assert lock._decision_problems(dec(["v2/config/bodies/a/body.yaml", "v2/resources/x.py"], [])) == []
 
 

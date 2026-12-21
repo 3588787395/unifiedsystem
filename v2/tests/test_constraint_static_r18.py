@@ -66,8 +66,14 @@ def test_m3_meta_codegen_has_no_concrete_behavior_template_names():
     assert "from v2.resources.codegen_templates import render_code as _template_render" in meta_src
     tpl = (ROOT / "v2/resources/codegen_templates.py").read_text(encoding="utf-8")
     assert "def render_code(" in tpl and all(n in tpl for n in ("rolling_indicator", "tick_source", "signal_pool"))
-    # R25 P2-e 第二语义 oracle 偏差：dashboard_view 每格 source 必须回填产出者 id
-    assert "stream_sources" in tpl and "'factor.ma20': 'factor_calc'" in tpl
+    # R49 P0-2：代码生成器不得内置具体业务默认映射/路径；dashboard 映射来自配置
+    import yaml
+    for banned in ("factor.ma20", "factor_ma20", "src.signal", "exec.order", "factor_calc", "ma20"):
+        assert banned not in tpl, f"codegen_templates 仍内置业务名: {banned}"
+    dash = yaml.safe_load((ROOT / "v2/config/bodies/dashboard_view/body.yaml").read_text(encoding="utf-8"))
+    beh = dash["behavior"]
+    assert beh["pad_map"]["FactorEvent"] == "ma20" and beh["stream_sources"]["factor.ma20"] == "factor_calc"
+    assert beh["pad_sources"]["pool"] == "signal_pool" and beh["pads_order"]
 
 
 def test_g2_boundary_layers_outer_to_inner_order_structure():

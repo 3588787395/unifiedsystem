@@ -8,8 +8,8 @@ BEHAVIOR = "signal_pool"
 
 def build(params=None):
     _p = dict(params or {})
-    cap = max(1, int(_p.get('capacity', 4))); life = max(1, int(_p.get('stay', 3))); delay_key = 'pool.command.feed.state'; drain_key = 'pool.drain.state'
-    ST = ('候选', '入池', '停留', '到期', '离开'); CAND, POOLED, STAY, EXP, LEFT = ST; EX = 'expired'; PS = 'pool.signals'; PD = 'pool.signals.drain'
+    cap = max(1, int(_p.get('capacity', 4))); life = max(1, int(_p.get('stay', 3))); delay_key = 'tpl.sig.01.feed.state'; drain_key = 'tpl.sig.01.drain.state'
+    ST = ('候选', '入池', '停留', '到期', '离开'); CAND, POOLED, STAY, EXP, LEFT = ST; EX = 'expired'; PS = 'tpl.sig.01.events'; PD = 'result.sig.030'
     def dblank(): return {'queued': [], 'accepted': 0, 'released': 0}
     def dstep(delay, cmd, tick):
         queued = delay.setdefault('queued', [])
@@ -19,10 +19,10 @@ def build(params=None):
         queued = delay.setdefault('queued', []); due = [d for d in queued if int(d['due']) <= tick]; delay['queued'] = [d for d in queued if int(d['due']) > tick]; delay['released'] = int(delay.get('released', 0)) + len(due); return due
     def blank():
         return {'tick': 0, 'items': [], 'candidates': [], 'pending': [], 'raise_queue': [], 'stage_ct': {s: 0 for s in ST}, 'commands': [], 'events': [], 'settles': 0, 'skipped': 0, 'relayed': 0, 'children': {delay_key: dblank(), drain_key: {'snapshots': 0}}}
-    def ev(**payload): return {'stream': PS, 'kind': 'PoolEvent', 'payload': payload}
+    def ev(**payload): return {'stream': PS, 'kind': "PoolEvent", 'payload': payload}
     def snap(pool, t):
         drain = pool['children'][drain_key]; drain['snapshots'] = int(drain.get('snapshots', 0)) + 1; items = pool['items']
-        return [{'stream': PD, 'kind': 'PoolEvent', 'payload': {'op': 'snapshot', 'tick': t, 'size': len(items), 'capacity': cap, 'keys': [i['key'] for i in items], 'stages': [i['stage'] for i in items]}}]
+        return [{'stream': PD, 'kind': "PoolEvent", 'payload': {'op': 'snapshot', 'tick': t, 'size': len(items), 'capacity': cap, 'keys': [i['key'] for i in items], 'stages': [i['stage'] for i in items]}}]
     def lifecycle(pool):
         out = []; t = int(pool['tick']); candidates = pool['candidates']; items = pool['items']; fresh_upto = int(pool.pop('fresh_upto', len(candidates)))
         while fresh_upto > 0 and len(items) < cap:
@@ -57,19 +57,19 @@ def build(params=None):
         state = getattr(body, 'state', None)
         if not isinstance(state, dict) or 'stage_ct' not in state: state = blank()
         kind = event.get('kind'); payload = event.get('payload') or {}; tick = int(state['tick']); out = []
-        if kind == 'PoolCommand':
+        if kind == "PoolCommand":
             state['commands'].append({'op': str(payload.get('op', '')), 'key': str(payload.get('key', '')), 'settle': bool(payload.get('settle'))})
             if payload.get('settle'): dstep(state['children'][delay_key], {'op': str(payload.get('op', '')), 'key': str(payload.get('key', '')), 'score': int(payload.get('score', 0)), 'by': 'command'}, tick)
             else: state['pending'].append(dict(payload)); out.extend(apply_commands(state, tick))
-        elif kind == 'TimerEvent':
+        elif kind == "TimerEvent":
             if payload.get('body_id') != body.id: state['skipped'] = int(state.get('skipped', 0)) + 1; return state, []
             state['tick'] = tick = tick + 1
             if payload.get('kind') == 'settle': state['settles'] = int(state.get('settles', 0)) + 1; out.extend(settle(state, tick))
             else: out.extend(settle(state, tick)); out.extend(lifecycle(state))
-        elif kind == 'BarEvent':
+        elif kind == "BarEvent":
             key = str(payload.get('symbol', '?')); state['candidates'].append({'key': key, 'score': int(float(payload.get('price', 0.0)) * 100)}); state['stage_ct'][CAND] += 1; out.append(ev(op='candidate', key=key, stage=CAND, tick=tick, lifted=False))
         else: return state, []
-        if out: out.extend(snap(state, tick)); state['events'].extend({'op': e['payload'].get('op'), 'key': e['payload'].get('key')} for e in out if e['kind'] == 'PoolEvent')
+        if out: out.extend(snap(state, tick)); state['events'].extend({'op': e['payload'].get('op'), 'key': e['payload'].get('key')} for e in out if e['kind'] == "PoolEvent")
         return state, out
     return fn
-# hash: sha256:5973e3727822d88c15d2633015e5f861c578196d66d90a9d2602c5177a7c1871
+# hash: sha256:8f333f6dedf2dda1b2a9a4abd9cbee1a42230d7c3472ca577f4693ad595c2af2

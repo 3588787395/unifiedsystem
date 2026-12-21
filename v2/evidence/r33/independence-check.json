@@ -1,8 +1,8 @@
 {
   "schema": "v2.independence.check.v1",
   "ok": true,
-  "decisions_checked": 21,
-  "approved_checked": 13,
+  "decisions_checked": 26,
+  "approved_checked": 18,
   "issues": [],
   "decisions": [
     {
@@ -231,6 +231,66 @@
         "independent-auditor:o_000bBfP5VeO"
       ],
       "changed_files_count": 3,
+      "issues": []
+    },
+    {
+      "file": "DECISION-V-r42-workbench-ui.json",
+      "id": "V-r42-workbench-ui",
+      "status": "approved",
+      "author": "lead",
+      "approvers": [
+        "mentor-agent:o_000bLRTX9Lw",
+        "independent-auditor:o_000bBfP5VeO"
+      ],
+      "changed_files_count": 1,
+      "issues": []
+    },
+    {
+      "file": "DECISION-W-r42-lowrisk-workbench-spawn.json",
+      "id": "W-r42-lowrisk-workbench-spawn",
+      "status": "approved",
+      "author": "lead",
+      "approvers": [
+        "mentor-agent:o_000bLRTX9Lw",
+        "independent-auditor:o_000bBfP5VeO"
+      ],
+      "changed_files_count": 2,
+      "issues": []
+    },
+    {
+      "file": "DECISION-X-r42-blank-ui.json",
+      "id": "X-r42-blank-ui",
+      "status": "approved",
+      "author": "lead",
+      "approvers": [
+        "mentor-agent:o_000bLRTX9Lw",
+        "independent-auditor:o_000bBfP5VeO"
+      ],
+      "changed_files_count": 1,
+      "issues": []
+    },
+    {
+      "file": "DECISION-Y-r49-tracked-and-codegen.json",
+      "id": "Y-r49-tracked-and-codegen",
+      "status": "approved",
+      "author": "lead",
+      "approvers": [
+        "mentor-agent:o_000bLRTX9Lw",
+        "independent-auditor:o_000bBfP5VeO"
+      ],
+      "changed_files_count": 125,
+      "issues": []
+    },
+    {
+      "file": "DECISION-Z-r49-lock-tracked-gate.json",
+      "id": "Z-r49-lock-tracked-gate",
+      "status": "approved",
+      "author": "lead",
+      "approvers": [
+        "mentor-agent:o_000bLRTX9Lw",
+        "independent-auditor:o_000bBfP5VeO"
+      ],
+      "changed_files_count": 2,
       "issues": []
     }
   ],

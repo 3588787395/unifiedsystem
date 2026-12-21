@@ -80,3 +80,6 @@ ui:
 
 behavior:
   kind: delay_feedback
+  input_kind: PerformanceEvent
+  timer_kind: TimerEvent
+  output_kind: FeedbackEvent

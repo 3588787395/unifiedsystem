@@ -80,7 +80,7 @@
           "kind": "flush_delay",
           "interval": 1,
           "end_time": "inf",
-          "next_trigger": 1797638037.822491,
+          "next_trigger": 1797823833.8902137,
           "readonly": true
         },
         {
@@ -88,7 +88,7 @@
           "kind": "gen_delta",
           "interval": 1,
           "end_time": "inf",
-          "next_trigger": 1797638037.8224955,
+          "next_trigger": 1797823833.8902166,
           "readonly": true
         }
       ]
@@ -103,11 +103,11 @@
             "op": "promote",
             "reason": "H8 提升记录"
           },
-          "hash": "b9cd070dd90eb327fe32118e7efe039c837fb7d5e9aadbf8016ad0f88ed56412",
+          "hash": "f48e0ab7eececf92bd2550f58d675961dd1a6c7141be3ffcd62b682788bf7dda",
           "kind": "refactor",
-          "prev_hash": "c0580fbd0328843bc9d0f86c57f4c84f0a18708b6e3aff1644bcac229286e995",
+          "prev_hash": "2ff48556687ad6bc9ab48627499d05538d232d9f2f75cb5ffae3a22a0ecc7f6a",
           "seq": 18,
-          "ts": 1797638038.1521206
+          "ts": 1797823834.0400407
         }
       ]
     },
@@ -197,7 +197,7 @@
       "ok": true,
       "assertion": "命令面板全局搜索结果可点击并定位统一体到编辑区",
       "observed": {
-        "hits": 1,
+        "hits": 3,
         "selected": "ui.flow"
       }
     },
@@ -206,19 +206,19 @@
       "assertion": "底部八类面板切换后加载各自真实数据（问题/测试/diff/产物/定时器/快照/审计/协作）",
       "observed": {
         "issues": "[]",
-        "tests": "{\"ok\":true,\"inputs\":30,\"window\":10,\"outputs_count\"",
-        "diff": "面板:diff | {\"ok\":true,\"states\":{\"ui.flow\":\"Generate",
+        "tests": "{\"ok\":true,\"inputs\":30,\"behavior\":\"rolling_indicat",
+        "diff": "定义 diff 无差异\n生成 diff 1 行差异首次生成基准已缓存: ac3ee9e77715\n风",
         "artifacts": "{\"head\":\"# GENERATED - DO NOT EDIT\",\"hash\":\"ac3ee9",
         "timers": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"in",
         "snapshot": "面板:snapshot | {\"ok\":true,\"layers\":[],\"layout\":\"fre",
         "audit": "[{\"data\":{\"body_id\":\"ui.flow\",\"kind\":\"add_task\",\"t",
-        "collab": "面板:collab | {\"ok\":true,\"records\":[{\"data\":{\"body_i"
+        "collab": "面板:collab | {\"ok\":true,\"records\":[{\"data\":{\"actor\""
       }
     },
     "H20_status_bar": {
       "ok": true,
       "assertion": "状态条显示体数/校验/测试/生成哈希/发布状态",
-      "observed": "体:19 | 校验:通过 | 测试:通过 | 生成哈希:ac3ee9e77715 | 发布:Generated"
+      "observed": "体:20 | 校验:通过 | 测试:通过 | 生成哈希:ac3ee9e77715 | 发布:Generated"
     },
     "H21_undo_redo_autosave": {
       "ok": true,
@@ -242,7 +242,7 @@
       "ok": true,
       "assertion": "统一体列表卡片统一使用 .item 语法（身份+函数/标签）",
       "observed": {
-        "cards": 19
+        "cards": 20
       }
     },
     "H24_views": {
@@ -250,6 +250,9 @@
       "assertion": "视图是配置中的统一体（dashboard_view），从 state 与 views API 可见",
       "observed": {
         "ok": true,
+        "mode": "runtime_readonly_mirror",
+        "readonly": true,
+        "mutates_config": false,
         "view_bodies": [
           "dashboard_view"
         ],
@@ -265,6 +268,7 @@
           "rolling_indicator",
           "signal_pool",
           "signal_source",
+          "test_runner",
           "tick_source"
         ],
         "engine_unchanged": true
@@ -332,7 +336,7 @@
           "ok": true,
           "value": 16
         },
-        "yaml_len": 22470
+        "yaml_len": 23648
       }
     },
     "WB_6_timers": {
@@ -345,7 +349,7 @@
             "kind": "tick",
             "interval": 3,
             "end_time": "inf",
-            "next_trigger": 1797638065.9926794,
+            "next_trigger": 1797823856.6254492,
             "readonly": true
           }
         ],
@@ -370,7 +374,7 @@
       "assertion": "子体嵌套不画线、跨体连线经流；删除统一体后生成物与注册表清理且其他体保留",
       "observed": {
         "deleted": true,
-        "others": 22
+        "others": 23
       }
     },
     "WB_9_containers": {
@@ -378,7 +382,7 @@
       "assertion": "编译计划单列纯组织容器（elided_containers）并在执行计划中消除；功能容器保留快照 slot",
       "observed": {
         "elided": [],
-        "slots": 14
+        "slots": 15
       }
     },
     "WB_10_linter": {
@@ -423,12 +427,12 @@
       "ok": true,
       "assertion": "编译产物含扁平 body 表/订阅表/定时注册/流契约/快照 slot/执行计划",
       "observed": {
-        "flat_bodies": 14,
-        "subscriptions": 28,
+        "flat_bodies": 15,
+        "subscriptions": 30,
         "timers": 7,
-        "stream_contracts": 18,
-        "snapshot_slots": 14,
-        "execution_plan": 14
+        "stream_contracts": 20,
+        "snapshot_slots": 15,
+        "execution_plan": 15
       }
     },
     "WB_12_observation": {
@@ -474,10 +478,10 @@
       "assertion": "主画布真实图元包含协议汽泡(R1–R16 16 条规则 chip)/色身/生活环境三层，数据与 /api/canvas/boundary 一致",
       "observed": {
         "rule_chips": 16,
-        "cards": 24,
-        "protocol_title": "第一层 · 协议汽泡（R1–R16 · 32 形态） ｜ R 15/16 通过 ｜ 形态 F00–F31（合法 30/32，使用 4 种）｜ 泡内 24 体 ｜ 泡外被拦 10",
-        "body_title": "第二层 · 色身（ui 派生） ｜ 可见 24 体 ｜ 无色身被拦 0 ｜ 可见: ai.h17sma, batch.a, batch.b, blank.op, dashboard_view, delay_feedback, delta.gen, exec.order",
-        "life_title": "第三层 · 生活环境（T1–T7 六件事） ｜ 绿卡 12/24 ｜ 完整 否 ｜ 绿: dashboard_view, delay_feedback, delta.gen, exec.order, factor.perf, materializer, materializer.record, meta.self"
+        "cards": 25,
+        "protocol_title": "第一层 · 协议汽泡（R1–R16 · 32 形态） ｜ R 15/16 通过 ｜ 形态 F00–F31（合法 30/32，使用 4 种）｜ 泡内 25 体 ｜ 泡外被拦 10",
+        "body_title": "第二层 · 色身（ui 派生） ｜ 可见 25 体 ｜ 无色身被拦 0 ｜ 可见: ai.h17sma, batch.a, batch.b, blank.op, dashboard_view, delay_feedback, delta.gen, exec.order",
+        "life_title": "第三层 · 生活环境（T1–T7 六件事） ｜ 绿卡 15/25 ｜ 完整 否 ｜ 绿: dashboard_view, delay_feedback, delta.gen, exec.order, factor.perf, factor_calc, materializer, materializer.record"
       }
     },
     "VIZ_2_blocked_red_outside_sync": {
@@ -515,7 +519,7 @@
             "text": ""
           }
         ],
-        "protocol_title": "第一层 · 协议汽泡（R1–R16 · 32 形态） ｜ R 15/16 通过 ｜ 形态 F00–F31（合法 30/32，使用 4 种）｜ 泡内 24 体 ｜ 泡外被拦 10"
+        "protocol_title": "第一层 · 协议汽泡（R1–R16 · 32 形态） ｜ R 15/16 通过 ｜ 形态 F00–F31（合法 30/32，使用 4 种）｜ 泡内 25 体 ｜ 泡外被拦 10"
       }
     },
     "VIZ_3_save_sync_canvas": {
@@ -525,15 +529,15 @@
         "http": 200,
         "apply_requested": true,
         "cards": [
-          24,
-          25
+          25,
+          26
         ],
         "bodies": [
-          24,
-          25
+          25,
+          26
         ],
-        "protocol_title": "第一层 · 协议汽泡（R1–R16 · 32 形态） ｜ R 15/16 通过 ｜ 形态 F00–F31（合法 30/32，使用 4 种）｜ 泡内 25 体 ｜ 泡外被拦 10",
-        "body_title": "第二层 · 色身（ui 派生） ｜ 可见 25 体 ｜ 无色身被拦 0 ｜ 可见: ai.h17sma, batch.a, batch.b, blank.op, dashboard_view, delay_feedback, delta.gen, exec.order"
+        "protocol_title": "第一层 · 协议汽泡（R1–R16 · 32 形态） ｜ R 15/16 通过 ｜ 形态 F00–F31（合法 30/32，使用 4 种）｜ 泡内 26 体 ｜ 泡外被拦 10",
+        "body_title": "第二层 · 色身（ui 派生） ｜ 可见 26 体 ｜ 无色身被拦 0 ｜ 可见: ai.h17sma, batch.a, batch.b, blank.op, dashboard_view, delay_feedback, delta.gen, exec.order"
       }
     },
     "VIZ_4_protocol_overlay_boundary": {
@@ -546,8 +550,8 @@
         "rows": [
           "协议汽泡\nR 15/16 · 失败 R3",
           "形态\n合法 30/32 · 已用 4 种",
-          "色身\n可见 25 · 被拦 0",
-          "生活环境\n绿卡 12/25 · 未完成",
+          "色身\n可见 26 · 被拦 0",
+          "生活环境\n绿卡 15/26 · 未完成",
           "汽泡外被拦\n10 项"
         ],
         "blocked": [
@@ -555,8 +559,8 @@
           "✖ 协议/色身拦下: ui.fixR3 引用未声明流: missing.flow"
         ],
         "pills": [
-          "统一体 25",
-          "流契约 31",
+          "统一体 26",
+          "流契约 32",
           "外部端口 3",
           "R9 打断点 1",
           "断流 0",
@@ -569,6 +573,12 @@
   },
   "console_errors": [],
   "page_errors": [],
+  "dialogs": [
+    {
+      "type": "confirm",
+      "message": "依赖/影响提示：关闭定时：next_trigger 定时触发停用；下游依赖清单 []。确认关闭？"
+    }
+  ],
   "http_errors": [
     {
       "url": "http://127.0.0.1:18960/api/workbench/validate",
@@ -580,7 +590,7 @@
   ],
   "video": {
     "file": "H-WB-walkthrough.webm",
-    "bytes": 7612820
+    "bytes": 9921895
   },
   "ok": true,
   "summary": {

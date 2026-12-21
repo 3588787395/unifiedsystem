@@ -12,11 +12,11 @@ def build(params=None):
     def fn(body, event, engine):
         state = getattr(body, 'state', None)
         if not isinstance(state, dict) or 'requests' not in state: state = fresh()
-        if event.get('kind') != 'TestRequest': state['results'] = list(state.get('results', [])); return state, []
+        if event.get('kind') != "TestRequest": state['results'] = list(state.get('results', [])); return state, []
         payload = event.get('payload') or {}; checks = list(payload.get('checks') or [])
         results = [{'name': str(c.get('name', '')), 'ok': bool(c.get('ok'))} for c in checks]
         passed = sum(1 for r in results if r['ok']); failed = len(results) - passed; all_ok = failed == 0 and len(results) > 0
         state['requests'] = int(state.get('requests', 0)) + 1; state['passed'] = int(state.get('passed', 0)) + passed; state['failed'] = int(state.get('failed', 0)) + failed; state['last_all_ok'] = all_ok; state['results'] = results[-32:]
-        return state, [{'stream': "test.results", 'kind': 'TestResultEvent', 'payload': {'test_id': str(payload.get('test_id', 'test')), 'all_ok': all_ok, 'total': len(results), 'passed': passed, 'failed': failed, 'results': results, 'body_id': getattr(body, 'id', '')}}]
+        return state, [{'stream': "test.results", 'kind': "TestResultEvent", 'payload': {'test_id': str(payload.get('test_id', 'test')), 'all_ok': all_ok, 'total': len(results), 'passed': passed, 'failed': failed, 'results': results, 'body_id': getattr(body, 'id', '')}}]
     return fn
-# hash: sha256:ac573499987fa0164f7ca9d46bf89276ad2d71a9394973ff36569efd86e3e6d1
+# hash: sha256:ebfec989d76d037cf810de718225e96c04d379a58321570c077397d9c0991847

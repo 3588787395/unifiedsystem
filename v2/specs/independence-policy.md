@@ -17,7 +17,7 @@
 `v2/specs/reference-authors.json` 记录本仓库参照产物的作者集合（含 `second-oracle` 作者 `mentor-agent:o_000bLRTX9Lw`、`numeric-golden` 作者 `lead`）。
 `v2/tools/independence_check.py` 对 `v2/locks/decisions/*.json` 逐单检查：
 
-1. `status=approved` 的审批单必须恰有 ≥2 名互异 approvers，且任何 approver 不得等于 `author`（非作者原则）；
+1. `status=approved` 的审批单必须恰有 ≥2 名互异 approvers，且任何 approver 不得等于 `author`（非作者原则）；**例外**：`changed_files` 经 `lock.classify_risk` 全部为 `low` 且 `required_approvers=0` 且 `approvers=[]` 的低风险自动登记单（与 `lock.py` 风险分级单一事实源对齐），若填写了任何 approver 则仍须 ≥2 名互异非作者；
 2. 若审批单 `changed_files` 覆盖任一参照产物路径前缀，则其 approvers 与相关 `reference-authors.json` 的 `authors` 交集必须为空（参照方/审批方分离）；
 3. 输出逐单结果到 `v2/evidence/r33/independence-check.json`；违规时 `ok=false` 并以非零退出。
 

@@ -1,0 +1,41 @@
+{
+  "id": "V-r42-workbench-ui",
+  "title": "R42 UI 表单显式生成 ui 槽（缺失 ui 由 R7 拒绝后的必要同步）",
+  "author": "lead",
+  "status": "approved",
+  "created": "2026-12-21",
+  "changed_files": [
+    "v2/terminal/static/workbench.js"
+  ],
+  "sha256_before": {
+    "v2/terminal/static/workbench.js": "f74df6753d7ab19c8b802900e02fb69dfd17d22b5c3bb23d635cc31711531ce4"
+  },
+  "sha256_after": {
+    "v2/terminal/static/workbench.js": "8be43f2403e2f428db8954a864bb6981b29c1c1a3cb22e7e13b66344b1917c80"
+  },
+  "change": "workbench.js 的 payload() 表单构建 JSON 时显式生成 ui={title,role,fn,并按已填 state/subscribe/produce/timer/children 补字段}；此前移除 normalize_body 对 ui 的静默补齐后，不生成 ui 的表单 payload 被 R7 拒绝，真实 Chromium E2E 04_validate/06_apply 失败；补 ui 后 E2E 全通过。不涉及业务计算，仅 UI 定义槽组装。",
+  "evidence": [
+    "v2/tests/test_ui_e2e_browser.py",
+    "v2/tests/test_r9_ui_backend.py",
+    "v2/evidence/ui-e2e-r18/01-canvas.png"
+  ],
+  "document_basis": "设计纲要/v2 spec：ui 槽必填且 ui 是配置的直接投影；配置工作台必须能通过人工界面完成全流程，不得依赖后端静默补字段。",
+  "rollback": "恢复 workbench.js 至 sha256_before，重新跑 UI 回归（预期 04_validate/06_apply 失败，说明该补丁必要）；不改变其他封存文件。",
+  "approval_note": "待 AI 内部审批代理复核（非人类审批，非稳定版放行）。",
+  "approvers": [
+    "mentor-agent:o_000bLRTX9Lw",
+    "independent-auditor:o_000bBfP5VeO"
+  ],
+  "approval_records": [
+    {
+      "approver": "mentor-agent:o_000bLRTX9Lw",
+      "decision": "approved",
+      "basis": "AI 内部审批代理 mentor-agent:o_000bLRTX9Lw（非人类，非作者 lead；本批准仅为测试版冻结层治理，非稳定版放行）：approved。复核 DECISION-V-r42-workbench-ui 草案 sha256 b75cfc9437f608d227e1528b34e75310c2b1205d9861092b08416e4d112c585d（status=pending，author=lead，changed_files 仅 v2/terminal/static/workbench.js，medium 风险/终端组需 ≥1 审批）。哈希核对：磁盘 sha256 8be43f2403e2f428db8954a864bb6981b29c1c1a3cb22e7e13b66344b1917c80 == sha256_after；git show HEAD:v2/terminal/static/workbench.js sha256 f74df6753d7ab19c8b802900e02fb69dfd17d22b5c3bb23d635cc31711531ce4 == sha256_before。差异核对：仅 workbench.js +8 行（表单构建 body 后显式生成 ui={title,role,fn}，并按已填 state/subscribe/produce/timer/children 分别补 state/in_port/out_port/timer/children 元素），无其他改动夹带；比对 v2/seal/formation.py 的 fields_of/ui_present 与 R6/R7/R8 判定，生成元素与已填功能字段一一对应、不覆盖空字段，能通过 ui 必填/覆盖检查；结合 workbench.py normalize_body 已移除 ui 静默补齐，旧版此处无 ui 确实会被 R7 拒绝，补丁方向与设计纲要“ui 必填、配置工作台可完成全流程”一致。实测：本轮独立复跑 v2/tests/test_ui_e2e_browser.py + v2/tests/test_r9_ui_backend.py 共 4 passed；v2/evidence/ui-e2e-r18/ui-e2e-evidence.json all_ok=true、45/45 步含 04_validate/06_apply_generate 全 True、engine_errors=[]。未在本轮回退旧版复现失败（采纳 lead 报告 04_validate/06_apply 失败作为必要性说明）。范围声明：本批准仅覆盖 workbench.js 当前字节；工作树中其他未提交文件不在本单授权范围内，seal 前须另行处理/审批，lock 仍须带基线校验 exit 0。"
+    },
+    {
+      "approver": "independent-auditor:o_000bBfP5VeO",
+      "decision": "approved",
+      "basis": "本审批人为 AI 独立审核代理（独立审核侧，非人类，非作者 lead；仅测试版冻结层治理意见，非稳定版放行）。复核 DECISION-V 哈希链：`workbench.js` before `f74df675…` == HEAD `4b394f1`，after `8be43f24…` 与 V→X 叠加重建哈希一致；diff 仅 `payload()` 显式生成 ui 槽（title/role/fn + 已填 state/subscribe/produce/timer/children 对应投影），符合 R7/R8 与“配置工作台不依赖后端静默补齐”的设计要求，无夹带。实测 `node --check` 通过、`test_ui_e2e_browser.py` 1 passed、相关定向 30 passed；e2e `all_ok=true`、H 25/25、WB 14/14、VIZ 4/4。本批准仅覆盖 `workbench.js` 当前字节，与 mentor 审批共同满足 medium 风险 ≥1 且两名互异非作者审批人的内部要求。"
+    }
+  ]
+}

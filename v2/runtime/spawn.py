@@ -17,6 +17,7 @@ from ..core.hash import digest
 from ..engine.engine import Engine
 from ..engine.snapshot import SnapshotStore
 from .backpressure import BackpressureBus, BackpressureEngine, ObservableTimerHeap
+from .life_gate import LifeGateViolation, evaluate as evaluate_life_gate
 from ..seeds.seed_core import load_seed, meta_seed_body, plan
 from ..seal.formation import validate
 from ..terminal.server import ExportSink, TerminalBody
@@ -103,7 +104,18 @@ def spawn(clock: Callable[[], float] | None = None, config_dir: Path | None = No
     for body in config.get("bodies", []):
         if body.get("id") in CONSTANT_BODIES:
             continue
+        fn_ref = str(body.get("fn") or "")
+        if fn_ref:
+            # 每个业务体绑定自身生成物与参数，避免同 fn 的不同体共用最后一个生成物/参数
+            resolver.bind(fn_ref, loader.lookup_body(body))
         instances.append(BusinessInstance(assemble(body, resolver)))
+
+    # 第三层结界（生活环境）：在业务体注册进引擎之前同步执行 T1–T7 无副作用探针
+    life_report = evaluate_life_gate(config, instances, {c["name"]: c for c in contracts})
+    if not life_report["ok"]:
+        failed = [k for k, v in life_report["checks"].items() if not v["ok"]]
+        first = next((p for k in failed for p in life_report["checks"][k]["problems"]), "")
+        raise BoundaryViolation(f"配置未过生活环境（{','.join(failed)}）：{first}")
 
     for instance in instances:
         engine.add_body(instance)
@@ -126,6 +138,7 @@ def spawn(clock: Callable[[], float] | None = None, config_dir: Path | None = No
         "config_dir": str(base_dir),
         "artifacts_dir": str(art_dir) if art_dir else None,
         "loader": loader,
+        "life_gate": life_report,
     }
 
 

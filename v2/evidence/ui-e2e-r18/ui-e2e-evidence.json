@@ -1,13 +1,13 @@
 {
   "evidence": "UI-BROWSER-E2E-R18",
-  "url": "http://127.0.0.1:51643/?ws=51644",
+  "url": "http://127.0.0.1:34765/?ws=34766",
   "headless_chromium": "/usr/local/bin/chromium",
   "all_ok": true,
   "steps": [
     {
       "step": "01_page_load_canvas",
       "ok": true,
-      "detail": "图元 566 · 相机 (405, 159) ×0.55 · 帧"
+      "detail": "图元 575 · 相机 (405, 159) ×0.55 · 帧"
     },
     {
       "step": "02_open_workbench",
@@ -93,7 +93,7 @@
       "ok": true,
       "detail": {
         "ok": true,
-        "generated_py": "/tmp/ui-e2e-r18-qkh2a81w/artifacts/probe.ui_r18.generated.py",
+        "generated_py": "/tmp/ui-e2e-r18-vlls1d72/artifacts/probe.ui_r18.generated.py",
         "exists": true
       }
     },
@@ -144,7 +144,7 @@
       "ok": true,
       "detail": {
         "ok": true,
-        "chars": 17630
+        "chars": 19286
       }
     },
     {
@@ -260,7 +260,7 @@
       "step": "26_next_trigger_readonly_display",
       "ok": true,
       "detail": {
-        "next_trigger_text": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"interval\":1,\"end_time\":\"inf\",\"next_trigger\":1797740460.7718415,\"readonly"
+        "next_trigger_text": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"interval\":1,\"end_time\":\"inf\",\"next_trigger\":1797830743.0942616,\"readonly"
       }
     },
     {
@@ -344,18 +344,17 @@
           {
             "layer": "L2 行为",
             "ok": true,
-            "detail": "executed 30 synthetic BarEvents"
+            "detail": "same engine delivered 30 synthetic events (rolling_indicator)"
           },
           {
             "layer": "L3 输出",
             "ok": true,
-            "detail": "expected 26 outputs, actual 26"
+            "detail": "expected 26 outputs, actual 26; test.runner all_ok=True"
           }
         ],
         "fail_detail": {
           "input": {
-            "kind": "BarEvent",
-            "count": 30
+            "kind": "behavior"
           },
           "expected": {
             "executable": true
@@ -421,10 +420,10 @@
       "detail": {
         "baseline": "生成 diff 无差异",
         "cache_present": true,
-        "diff_lines": "定义 diff 20 行差异L3 -   \"role\": \"回滚前临时角色R29\",",
+        "diff_lines": "定义 diff 16 行差异L3 -   \"role\": \"回滚前临时角色R29\",",
         "gen_diff": "生成 diff 2 行差异L11 -     window_n = int(_p.get('window', 5))",
         "risk": "风险标记 medium(定义有变更未应用) 审计风险: [{\"seq\":1,\"kind\":\"change\",\"risk\":\"low\"},{\"seq\":9,\"kind\":\"change\",\"risk\":\"low\"}]",
-        "tests": "测试结果 {\"ok\":true,\"inputs\":30,\"outputs_count\":26,\"layers\":[{\"layer\":\"L1 编译\",\"ok\":true,\"detail\":\"generated 1889 bytes\"},{\"layer\":\"L2 行为\",\"ok\":true,\"detail\":\"execut",
+        "tests": "测试结果 {\"ok\":true,\"inputs\":30,\"outputs_count\":26,\"layers\":[{\"layer\":\"L1 编译\",\"ok\":true,\"detail\":\"generated 1889 bytes\"},{\"layer\":\"L2 行为\",\"ok\":true,\"detail\":\"same e",
         "v2_applied": true
       }
     },
@@ -449,7 +448,7 @@
         "filtered_count": 1,
         "jump_seq": "10",
         "jump_found": "1",
-        "jump_excerpt": "{\"data\":{\"body_id\":\"probe.ui_r18\",\"from\":\"c329e1813f86\",\"reason\":\"workbench rollback\",\"test_result\":{\"ok\":true,\"validate\":true},\"to\":\"da104c373952\"},\"hash\":\"e60"
+        "jump_excerpt": "{\"data\":{\"body_id\":\"probe.ui_r18\",\"from\":\"aa8caf7c483e\",\"reason\":\"workbench rollback\",\"test_result\":{\"ok\":true,\"validate\":true},\"to\":\"ef7ae049451a\"},\"hash\":\"890"
       }
     },
     {
@@ -459,7 +458,7 @@
         "task_ok": true,
         "changeset_ok": true,
         "lock_ok": true,
-        "collab_panel_excerpt": "面板:collab | {\"ok\":true,\"records\":[{\"data\":{\"actor\":\"user\",\"body_id\":\"probe.ui_r18\",\"kind\":\"add_comment\",\"text\":\"R19 browser E2E comment\"},\"hash\":\"3cd545dc9c4d1dce3ff2d30d1272d8e709ff50aa0a5378c6a9ff8d4c5028dacc\",\"kind\":\""
+        "collab_panel_excerpt": "面板:collab | {\"ok\":true,\"records\":[{\"data\":{\"actor\":\"user\",\"body_id\":\"probe.ui_r18\",\"kind\":\"add_comment\",\"text\":\"R19 browser E2E comment\"},\"hash\":\"b5ac478487490451b8dfb5f8e0f3c4fc77c88cb14946fe90a4d047b328f9c7e2\",\"kind\":\""
       }
     },
     {
@@ -735,5 +734,5 @@
     }
   },
   "engine_errors": [],
-  "summary_sha256": "1d0637b85082e8340a461187c4f7eb673e3447a0165202a7a5f59b1f682ecc0c"
+  "summary_sha256": "4afa2cd36e8b590a1600a9a7dd370a5110fef23f13be5b8ded604c19fad0c5d7"
 }

@@ -9,3 +9,5 @@ payloadSemantics: snapshot
 partitionKey: none
 backpressure: drop
 capacity: 1024
+topologyRole: bypass_observer
+topologyReason: "视图旁路观测流：dashboard_view 的观测帧只供终端/外部查看，允许丢帧，不驱动业务下游"

@@ -13,6 +13,7 @@ def build(params=None):
     pad_map = {'FactorEvent': 'ma20', 'PoolEvent': 'pool', 'EntitySnapshot': 'entity', 'SignalEvent': 'signal', 'OrderEvent': 'order', 'PerformanceEvent': 'perf', 'FeedbackEvent': 'feedback'}
     import json
     pad_sources = {'ma20': 'factor_calc', 'pool': 'signal_pool', 'entity': 'materializer', 'signal': 'src.signal', 'perf': 'factor.perf', 'feedback': 'delay_feedback', 'order': 'exec.order'}
+    pool_pad = 'pool'
     def fresh(): return {'ledger': {}, 'frames': 0, 'seen': 0, 'skipped': 0, 'pads': {n: {'seen': 0, 'source': pad_sources.get(n, ''), 'payload': None} for n in pads_order}, 'last_frame': None}
     def read(body):
         state = getattr(body, 'state', None)
@@ -40,9 +41,9 @@ def build(params=None):
         if pad is None: state['skipped'] = int(state.get('skipped', 0)) + 1; return state, []
         state['seen'] = int(state.get('seen', 0)) + 1; cell = {'seen': int(state['pads'][pad]['seen']) + 1, 'source': source, 'payload': payload}; state['pads'][pad] = cell
         ledger = dict(state['ledger']); key = stream_name or allowed.get(kind) or ('<unknown:' + str(kind) + '>'); entry = dict(ledger.get(key) or {'count': 0, 'last': ''}); entry['count'] = int(entry['count']) + 1; entry['last'] = json.dumps(payload, sort_keys=True, separators=(',', ':'), ensure_ascii=False); ledger[key] = entry; state['ledger'] = ledger
-        if pad == 'pool' and isinstance(payload.get('items'), list):
+        if pool_pad and pad == pool_pad and isinstance(payload.get('items'), list):
             items = list(payload['items']); panel = {'size': len(items), 'capacity': cap, 'keys': [i['key'] for i in items], 'stages': [i['stage'] for i in items]}; cell['payload'] = {**payload, 'panel': panel}; state['pads'][pad] = cell
         state['frames'] = int(state.get('frames', 0)) + 1; frame_payload = {'op': 'dashboard', 'frame': int(state['frames']), 'pads': {k: dict(v) for k, v in state['pads'].items()}}; state['last_frame'] = frame_payload
-        return state, [{'stream': "dashboard.frames", 'kind': 'RenderFrame', 'payload': frame_payload}]
+        return state, [{'stream': "dashboard.frames", 'kind': "RenderFrame", 'payload': frame_payload}]
     return fn
-# hash: sha256:fc00e6a56e3897ded27b4b34e92f38ff3ca94096e3dcea206a19e36eaade32b6
+# hash: sha256:8d0a7c6a5c167cc06569d2ab19f4d0af068ad047dbaac92ab984994b81bef89b

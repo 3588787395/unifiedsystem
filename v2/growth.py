@@ -43,9 +43,9 @@ def operator_templates() -> list[dict[str, Any]]:
             win = WINDOWS[(d_i * 10 + j) % len(WINDOWS)]
             in_stream = f"input.{domain.lower()}.{j:02d}"
             out_stream = f"result.{domain.lower()}.{n:03d}"
-            params: dict[str, Any] = {"window": win, "variant": n}
+            params: dict[str, Any] = {}
             if kind == "rolling_indicator":
-                params.update({"indicator": ind})
+                params.update({"window": win})
                 behavior = {"kind": kind, "indicator": ind, "window": win, "trigger_kind": "BarEvent", "input_field": "price",
                             "output_stream": out_stream, "output_kind": "FactorEvent", "output_field": f"v{n:03d}"}
                 sub = [{"stream": in_stream, "filter": {"kind": "BarEvent"}, "backpressure": "block"}]
@@ -54,14 +54,14 @@ def operator_templates() -> list[dict[str, Any]]:
                 fields = ["window", "last", "count"]
             elif kind == "tick_source":
                 params.update({"base": 100.0 + j, "drift": 0.1 + j * 0.01, "wave": 1.0 + j * 0.1, "symbol": f"SYM{n:03d}"})
-                behavior = {"kind": kind}
+                behavior = {"kind": kind, "input_kind": "TimerEvent", "output_kind": "BarEvent"}
                 sub = [{"stream": "engine.to_bus", "filter": {"kind": "TimerEvent"}, "backpressure": "block"}]
                 pro = [{"stream": out_stream, "payload": "snapshot"}]
                 timer = [{"kind": "tick", "interval": 1 + (j % 3), "end_time": "inf"}]
                 fields = ["cursor", "emitted", "skipped"]
             elif kind == "delta_source":
                 params.update({"symbol": f"SYM{n:03d}"})
-                behavior = {"kind": kind}
+                behavior = {"kind": kind, "input_kind": "TimerEvent", "output_kind": "EntityDelta"}
                 sub = [{"stream": "engine.to_bus", "filter": {"kind": "TimerEvent"}, "backpressure": "block"}]
                 pro = [{"stream": out_stream, "payload": "delta", "deltaBaseline": {"kind": "EntitySnapshot", "ref": "entity.deltas"}}]
                 timer = [{"kind": "tick", "interval": 2 + (j % 3), "end_time": "inf"}]
@@ -82,7 +82,7 @@ def operator_templates() -> list[dict[str, Any]]:
                 fields = ["schema", "version", "frames", "written", "skipped"]
             elif kind == "signal_source":
                 params.update({"angle": 0.5 + j * 0.05, "gain": 0.3, "arm_at": 1 + (j % 3)})
-                behavior = {"kind": kind}
+                behavior = {"kind": kind, "input_kind": "FeedbackEvent", "timer_kind": "TimerEvent", "output_kind": "SignalEvent"}
                 sub = [{"stream": "engine.to_bus", "filter": {"kind": "TimerEvent"}, "backpressure": "block"},
                        {"stream": in_stream, "filter": {"kind": "FeedbackEvent"}, "backpressure": "block"}]
                 pro = [{"stream": out_stream, "payload": "snapshot"}]
@@ -90,41 +90,42 @@ def operator_templates() -> list[dict[str, Any]]:
                 fields = ["tick", "emitted", "skipped", "closed", "last_signal", "pending_feedback"]
             elif kind == "delay_feedback":
                 params.update({"delay": 1 + (j % 4), "capacity": 4 + j})
-                behavior = {"kind": kind}
+                behavior = {"kind": kind, "input_kind": "PerformanceEvent", "timer_kind": "TimerEvent", "output_kind": "FeedbackEvent"}
                 sub = [{"stream": "engine.to_bus", "filter": {"kind": "TimerEvent"}, "backpressure": "block"},
                        {"stream": in_stream, "filter": {"kind": "PerformanceEvent"}, "backpressure": "block"}]
                 pro = [{"stream": out_stream, "payload": "snapshot"}]
                 timer = [{"kind": "tick", "interval": 1, "end_time": "inf"}]
                 fields = ["tick", "delay_queue", "enqueued", "dequeued", "skipped", "max_depth", "overflow"]
             elif kind == "exec_order":
-                behavior = {"kind": kind}
+                behavior = {"kind": kind, "input_kind": "SignalEvent", "output_kind": "OrderEvent"}
                 sub = [{"stream": in_stream, "filter": {"kind": "SignalEvent"}, "backpressure": "block"}]
                 pro = [{"stream": out_stream, "payload": "snapshot"}]
                 timer = []
                 fields = ["orders", "skipped", "position"]
             elif kind == "factor_perf":
-                behavior = {"kind": kind}
+                behavior = {"kind": kind, "input_kind": "OrderEvent", "ignore_kind": "FactorEvent", "output_kind": "PerformanceEvent"}
                 sub = [{"stream": in_stream, "filter": {"kind": "OrderEvent"}, "backpressure": "block"}]
                 pro = [{"stream": out_stream, "payload": "snapshot"}]
                 timer = []
                 fields = ["perf_id", "cum", "skipped", "last"]
             elif kind == "materializer":
                 params.update({"snapshot_every": 1 + (j % 3), "include_meta": bool(j % 2)})
-                behavior = {"kind": kind}
+                behavior = {"kind": kind, "snapshot_kind": "EntitySnapshot", "delta_kind": "EntityDelta", "output_kind": "EntitySnapshot"}
                 sub = [{"stream": in_stream, "filter": None, "backpressure": "block"}]
                 pro = [{"stream": out_stream, "payload": "snapshot"}]
                 timer = []
                 fields = ["store", "applied", "emitted", "skipped", "last_seq"]
             elif kind == "dashboard_view":
                 params.update({"ma_window": win, "capacity": 4 + (j % 4)})
-                behavior = {"kind": kind}
+                behavior = {"kind": kind, "output_kind": "RenderFrame", "pads_order": ["pad0"], "pad_map": {"FactorEvent": "pad0"},
+                            "pad_sources": {"pad0": "input"}, "stream_sources": {in_stream: "input"}}
                 sub = [{"stream": in_stream, "filter": {"kind": "FactorEvent"}, "backpressure": "block"}]
                 pro = [{"stream": out_stream, "payload": "snapshot"}]
                 timer = []
                 fields = ["ledger", "frames", "seen", "skipped", "pads", "last_frame"]
             else:  # signal_pool
                 params.update({"capacity": 2 + (j % 5), "stay": 2 + (j % 4)})
-                behavior = {"kind": kind}
+                behavior = {"kind": kind, "command_kind": "PoolCommand", "event_kind": "PoolEvent", "timer_kind": "TimerEvent", "bar_kind": "BarEvent"}
                 sub = [{"stream": in_stream, "filter": None, "backpressure": "block"}]
                 pro = [{"stream": out_stream, "payload": "snapshot"}]
                 timer = [{"kind": "tick", "interval": 1, "end_time": "inf"}]

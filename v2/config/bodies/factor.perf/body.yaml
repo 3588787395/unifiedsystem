@@ -49,3 +49,6 @@ ui:
 
 behavior:
   kind: factor_perf
+  input_kind: OrderEvent
+  ignore_kind: FactorEvent
+  output_kind: PerformanceEvent

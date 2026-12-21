@@ -1,8 +1,8 @@
 {
   "schema": "v2.stable-review.reproduce-expected.v1",
   "status": "captured",
-  "captured_from_commit": "ab9971d",
-  "command": "git clone <repo> /tmp/r36_clone && cd /tmp/r36_clone && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r36home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 python3 v2/hooks/install.py && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r36home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 bash v2/evidence/stable-review/reproduce.sh",
+  "captured_from_commit": "stable-candidate-r49",
+  "command": "git clone <repo> /tmp/r49_clone && cd /tmp/r49_clone && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r49home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 python3 v2/hooks/install.py && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r49home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 bash v2/evidence/stable-review/reproduce.sh",
   "prerequisites": [
     "clean clone with .git",
     "python3 v2/hooks/install.py (clone does not inherit .git/hooks)",
@@ -15,7 +15,7 @@
     "V10 median_ms/p95_ms/max_ms -> <measured>"
   ],
   "expected_normalized_file": "v2/evidence/stable-review/reproduce-baseline-normalized.txt",
-  "expected_normalized_sha256": "6b13753f121fdd33f5a8ca9e0405d279eb865f42a36f647200cc737b2b108800",
+  "expected_normalized_sha256": "334ab3cf7eeda74deda7b8402aa6ed89b6def94d23f442c46b19ebe93a9c10ed",
   "expected_normalized_bytes": 1645,
   "expected_invariants": {
     "lock_rc": 0,
@@ -25,7 +25,7 @@
     "layers": {
       "L1": 12,
       "L2": 3,
-      "L3": 7,
+      "L3": 15,
       "L4": 36,
       "L5": 3
     },
@@ -38,13 +38,15 @@
     "v10_limit_ms": 25.0,
     "v10_all_under_limit": true,
     "pytest_rc": 0,
-    "pytest_passed": 620
+    "pytest_passed": 688
   },
   "notes": [
-    "clean clone of R36 candidate synced commit with clean env reproduce.sh passed 620; independence decisions_checked=15; V10 all under limit (attempt 1); timing values intentionally normalized, 25ms threshold not relaxed",
+    "clean clone of tag stable-candidate-r41 (b3f2070) with clean env reproduce.sh passed 627; independence decisions_checked=21; V10 all under limit (attempt 1); timing values intentionally normalized, 25ms threshold not relaxed",
     "reproduce.sh does not mutate tracked files except tests may refresh runtime evidence; run in clone/clean tree",
-    "D3 修正：captured_from_commit 保留实际录制基线 ab9971d，同时标明最终候选 4109f73 与其代码同树"
+    "2026-12-21 按 P0-C 清单重录：此前文件为 R36 620 基线；现已对 stable-candidate-r41 实际克隆复跑并更新 normalized baseline/expected/hash（托管 CI 原始件仍待补，不冒充）",
+    "2026-12-21 R49：更新候选指向 stable-candidate-r49、invariants 688 passed/L3=15/independence 26；reproduce-baseline-normalized.txt 仍为 r41 旧基线，clean clone r49 的 reproduce.sh 尚未重录（P0-1 开放项，不冒充已重录）；全量 688 passed 为当前工作树在 seal 后实测。"
   ],
-  "candidate_commit": "4109f73",
-  "commit_equivalence_note": "4109f73 与 ab9971d 代码同树（差异仅 docs/evidence/测试清单），R36 baseline 对 4109f73 有效"
+  "candidate_commit": "stable-candidate-r49",
+  "commit_equivalence_note": "R49 候选基线尚未完成 clean clone reproduce.sh 重录；此为开放项，不沿用 r41 等价说明",
+  "baseline_status": "stale_r41_pending_r49_clean_clone_reproduce"
 }

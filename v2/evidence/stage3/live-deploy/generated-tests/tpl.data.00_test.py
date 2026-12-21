@@ -14,10 +14,10 @@ def build(params=None):
     def fn(body, event, engine):
         state = getattr(body, 'state', None)
         if not isinstance(state, dict): state = {'cursor': 0, 'emitted': 0, 'skipped': 0}
-        if event.get('kind') == 'TimerEvent':
+        if event.get('kind') == "TimerEvent":
             if (event.get('payload') or {}).get('body_id') != body.id: state['skipped'] = int(state.get('skipped', 0)) + 1; return state, []
             n = int(state.get('cursor', 0)); state['cursor'] = n + 1; state['emitted'] = int(state.get('emitted', 0)) + 1
-            return state, [{'stream': "result.data.001", 'kind': 'BarEvent', 'payload': {'symbol': symbol, 'seq': n, 'price': price(n), 'ts': n * 1000}}]
+            return state, [{'stream': "result.data.001", 'kind': "BarEvent", 'payload': {'symbol': symbol, 'seq': n, 'price': price(n), 'ts': n * 1000}}]
         return state, []
     return fn
-# hash: sha256:b93b90b2368c279267b2fec2b30fb23cb7e5a928d5c39cf2cb25b2c841615f40
+# hash: sha256:a755bbbb42fb85953168e753eec9f3c1d4438fc771d3104e18bda012fd25ca22

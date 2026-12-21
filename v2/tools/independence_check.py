@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from v2.tools.lock import classify_risk  # 审批人数与风险分级单一事实源
 DECISIONS = ROOT / "v2/locks/decisions"
 REF_AUTHORS = ROOT / "v2/specs/reference-authors.json"
 OUT = ROOT / "v2/evidence/r33/independence-check.json"
@@ -39,9 +43,10 @@ def check_decision(doc: dict, ref_doc: dict) -> list[dict]:
     approvers = doc.get("approvers") or []
     files = doc.get("changed_files") or []
     if status == "approved":
-        if not isinstance(approvers, list) or len(set(approvers)) < 2:
+        low_auto = (not approvers) and classify_risk(files).get("tier") == "low" and int(classify_risk(files).get("required_approvers", 0)) == 0
+        if not isinstance(approvers, list) or (not low_auto and (len(approvers) != 2 or len(set(approvers)) != 2)):
             issues.append({"decision": did, "rule": "two_distinct_approvers",
-                           "detail": f"approved 单需要 >=2 名互异审批人，当前 {approvers}"})
+                           "detail": f"approved 单需要恰好 2 名互异审批人（仅低风险自动登记且 approvers=[] 时除外），当前 {approvers}"})
         if author and author in approvers:
             issues.append({"decision": did, "rule": "author_not_approver",
                            "detail": f"作者 {author} 不得作为审批人: {approvers}"})

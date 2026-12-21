@@ -11,10 +11,10 @@ def build(params=None):
     def fn(body, event, engine):
         state = getattr(body, 'state', None)
         if not isinstance(state, dict): state = {'perf_id': 0, 'cum': 0.0, 'skipped': 0, 'last': None}
-        if event.get('kind') not in ('OrderEvent', 'FactorEvent'): state['skipped'] = int(state.get('skipped', 0)) + 1; return state, []
-        if event.get('kind') == 'FactorEvent': return state, []
+        if event.get('kind') not in ("OrderEvent", "FactorEvent"): state['skipped'] = int(state.get('skipped', 0)) + 1; return state, []
+        if event.get('kind') == "FactorEvent": return state, []
         payload = event.get('payload') or {}; qty = float(payload.get('qty', 0.0)); perf = round(qty * 0.35, 6)
         perf_ratio = round(perf / (abs(qty) * 3.5) if qty else 0.0, 6); seq = int(state.get('perf_id', 0)); state['perf_id'] = seq + 1; state['cum'] = round(float(state.get('cum', 0.0)) + perf, 6); state['last'] = perf
-        return state, [{'stream': "result.feat.021", 'kind': 'PerformanceEvent', 'payload': {'perf_id': seq, 'order_id': payload.get('order_id'), 'phase': '绩效', 'perf': perf, 'perf_ratio': perf_ratio, 'cum': state['cum'], 'loop': bool(payload.get('loop'))}}]
+        return state, [{'stream': "result.feat.021", 'kind': "PerformanceEvent", 'payload': {'perf_id': seq, 'order_id': payload.get('order_id'), 'phase': '绩效', 'perf': perf, 'perf_ratio': perf_ratio, 'cum': state['cum'], 'loop': bool(payload.get('loop'))}}]
     return fn
-# hash: sha256:cd66beb1cc1fe0c50278cee73c9e2a7a9cbc86e8731b2f47dd03536a602d8651
+# hash: sha256:9c9e6c423404a7a4de950d8eeed2d6f3c327940394a053ddbfb1119e63bb306c

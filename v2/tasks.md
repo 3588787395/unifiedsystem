@@ -108,26 +108,26 @@
   - [ ] 验收 C6
 
 **阶段 1 退出**：C1–C6 全过；主路径 ≤2000 行；引擎相对冻结锁零改动（判据见 `v2/spec.md` §10）。硬门禁不过不进入阶段 2。
-> **当前复验提示（reviewer 2026-12-18 指出）**：`stage1/REPORT.md` 是 2026-12-16 时点快照，当时用锁校验 6/6 PASS；当前工作树用锁校验 `lock.py status` = exit 1 / 8 MISMATCH，差异含 `v2/engine/timer.py`（锁登记 `8fdc706a…`，磁盘 `86ea90e3…`，VERDICT-42 ②3）。按 `v2/spec.md` §10 第 2 条，该差异使「引擎零改动」在当前工作树不满足 → 阶段 1 的「C1–C6」与「引擎零改动」须在当前工作树复验后方可勾 `[x]`；差异须走冻结组变更（审批单 → `lock.py seal` 重封 → 重跑故意违规测试），不得用改实现迁就锁。
+> **复验状态（2026-12-21 实测，历史 VERDICT-42 保留只读）**：HEAD `4b394f1` 的 7 组封存文件与 `seal.lock.json` 一致；工作树经 `DECISION-V`（`terminal/static/workbench.js`，AI 内部审批 `mentor-agent`，非人类、非稳定版放行）与 `DECISION-W`（低风险 `workbench.py`/`runtime/spawn.py` 自动登记）后，带基线 `V2_BASELINE_LOCK=v2/evidence/r24/base-lock-before-r24.json python v2/tools/lock.py status` → **LOCK_OK exit 0**；不带基线按设计 fail-closed exit 1。`engine/timer.py` 当前无差异（2026-12-18 的 8 MISMATCH 为历史时点）。阶段/稳定版仍不得宣称完成：固定 reviewer、外部 G1/G2、人类终审未闭环。
 
 ## 阶段 2 · 协议全空间（语义完备试验系统，硬门禁）
 
 > 目标：6 个统一体覆盖 15 项核心语义；10 个场景全过；全部由元统一体生成。
 > 6 个统一体：tick_source / factor_calc / signal_pool / delay_feedback / materializer / dashboard_view。
-> 验收依据：15 语义（S1–S15，其中模块开关即 S14/S15）+ 10 场景（SC1–SC10，其中 UI/无 UI 同源即 SC9/SC10）+ 删除检验。当前状态（VERDICT-42，2026-12-18 16:20 实测）：**S9 背压 0/0（未实现）**；命名 2/6 未落地；T2-8 未实施 → 阶段 2 未验收/暂扣。
+> 验收依据：15 语义（S1–S15，其中模块开关即 S14/S15）+ 10 场景（SC1–SC10，其中 UI/无 UI 同源即 SC9/SC10）+ 删除检验。当前状态（2026-12-21 复核；VERDICT-42 为 2026-12-18 历史）：S9 背压已实现并有 `test_backpressure_s9.py` 回归；6 个语义统一体命名已按 v12 落名（13 behavior 模板/默认配置核对）；T2-8 内部 `t28_compare` 字节一致、`t28_behavior_compare` 13/13 行为等价；但外部独立参照 G1/G2 未取得、固定 reviewer/人类终审未完成 → 阶段 2 仍为**部分满足/不得宣称验收通过**。
 
 - [~] T2-1 6 个统一体的 BodySpec 配置 schema 校验
   - [ ] 现状：实际产物用执行名 `src.bars`/`calc.ma20`/`src.signal`/`factor.perf`/`signal_pool`/`delay_feedback`/`materializer`/`dashboard_view`，**2/6 命名未按 v12（无 `tick_source`/`factor_calc`）** —— 按 v12 落名或改出处（VERDICT-42 ②）
 - [~] T2-2 元统一体生成 6 个统一体，可运行
   - [ ] 现状：signal_pool/delay_feedback/materializer/dashboard_view 已生成可运行；tick_source/factor_calc 命名缺口
-- [~] T2-3 15 项语义逐项验证（**S9 背压 0/0 未过**，其余待复核；见 r27-semantic-matrix.txt）
+- [~] T2-3 15 项语义逐项验证（S9 背压已有实现与回归；外部/人类终审未闭，见 `results.json`/验证报告；历史 r27 矩阵为 2026-12-18 时点）
 - [~] T2-4 10 个场景逐项验证
 - [~] T2-5 删除检验（REPORT-delete.md 存在，待复核达标）
 - [~] T2-6 模块开关验证（零成本）
 - [~] T2-7 UI/无 UI 同源验证（快照互通）
 - [x] T2-8 行为等价比对（手写 vs 生成字节一致）—— R8 生成物哈希/语义复核完成
 
-**阶段 2 退出**：15 语义+10 场景全过；6 统一体全部由元统一体生成；删除检验通过；引擎零改动（**相对冻结锁**，判据见 `v2/spec.md` §10）；元统一体 diff=0（同上判据）。硬门禁不过不进入阶段 3。当前缺口（VERDICT-42）：S9 未实现（按 E7 补齐）；命名 2/6 未落地（按 v12 落名或改出处）；T2-8 未实施。当前实测 `python v2/tools/lock.py status` = exit 1 / 8 MISMATCH（含 `engine/timer.py`）。
+**阶段 2 退出**：15 语义+10 场景全过；6 统一体全部由元统一体生成；删除检验通过；引擎零改动（**相对冻结锁**，带基线 `V2_BASELINE_LOCK=v2/evidence/r24/base-lock-before-r24.json python v2/tools/lock.py status` 于 2026-12-21 为 LOCK_OK exit 0）；元统一体 diff=0（同上判据）。硬门禁仍不得宣称通过：固定 reviewer/人类终审、外部 G1/G2、P1-E `signal_pool` 子体独立化待裁决。
 
 ## 阶段 3 · 业务铺开（收编与横向扩展，硬门禁）
 
@@ -175,13 +175,13 @@
 
 | 阶段 | 验证内容 | 通过标准 | 门禁 |
 |---|---|---|---|
-| 阶段 0 | 引擎/种子/协议/schema 单测 | 全绿 | 是（时点通过；当前用锁校验 exit 1 / 8 MISMATCH，VERDICT-42 §2.3） |
+| 阶段 0 | 引擎/种子/协议/schema 单测 | 全绿 | 是（2026-12-21 带基线锁校验 LOCK_OK exit 0；历史 VERDICT-42 8 MISMATCH 为旧时点） |
 | 阶段 1 | C1–C6 六条标准 | 6/6 | 硬门禁（时点通过；当前用锁校验未过，须复验） |
-| 阶段 2 | 15 语义 + 10 场景 + 删除检验 | 全过 | 硬门禁（未验收/暂扣） |
+| 阶段 2 | 15 语义 + 10 场景 + 删除检验 | 全过 | 硬门禁（内部测试/探针部分满足；外部/人类终审未闭，不得宣称验收通过） |
 | 阶段 3 | 收编完成 + CI R1-R7 + 回归 | 全过 | 硬门禁 |
 | 阶段 4 | B1–B4 自举 + 四入口 + 管线 | 全过 | 硬门禁 |
 
 > 本清单只覆盖阶段 0–4（任务书顺序，C1）。v12 阶段的 ST5（H1–H25 + 流替换 + 审计）与 ST6（性能基线 + 自举回归）未列入本清单，属 v12 定义、不由任务书阶段顺序承接。
 > 
-> 当前基准：阶段 2 因 S9 背压 0/0 与命名缺口、T2-8 未实施 → **未验收/暂扣**（VERDICT-42 §2）。用锁校验 `lock.py status` = exit 1 / 8 MISMATCH，差异含 `v2/engine/timer.py`（锁登记 vs 磁盘 hash 不等）→「引擎零改动」在当前工作树不满足（VERDICT-42 §2.3；判定规则见 `v2/spec.md` §10）。
+> 当前基准（2026-12-21）：带基线 `V2_BASELINE_LOCK=v2/evidence/r24/base-lock-before-r24.json python v2/tools/lock.py status` = LOCK_OK exit 0；S9/T2-8 内部证据通过；但阶段 2/稳定版因外部 G1/G2、固定 reviewer 与人类终审未闭，不能宣称验收通过。不带基线的 `lock.py status` 按设计 fail-closed exit 1（缺可信基线）。
 

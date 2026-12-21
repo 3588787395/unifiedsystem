@@ -1,13 +1,13 @@
 {
   "schema": "v2.stable-review.candidate-pointer.v1",
   "candidate_tag": "stable-candidate-r41",
-  "resolve_commit": "git rev-parse stable-candidate-r36^{commit}",
+  "resolve_commit": "git rev-parse stable-candidate-r41^{commit}",
   "scope": "R37-R41 internal self-hardening + DECISION-P..U approvals + seal; candidate tag stable-candidate-r41=b3f2070; hosted CI/v2-seal for r41 pending; any later commit outside archive invalidates this stable review target and requires re-sign",
   "seal_lock_sha256": "7f4b866140f3f1d9603ed890bf84ab9be5af0692b0282299ee1bf5d934b39e42",
-  "manifest_sha256": "f4c61b7164f53dc1d6125ce70efaed6534845ff8e9df2042125af53688913902",
+  "manifest_sha256": "227a5613355c79ae1d182d08c3e676b4f9a6f1cb0ee988127d4516ffc53d3bdc",
   "manifest_file": "v2/evidence/stable-review/MANIFEST.json",
-  "reproduce_expected_sha256": "2db4fc05228e39a50aa5126fc203de2558e14e8e0d3c9fb8c2d4df1161411604",
-  "hosted_archive": "v2/evidence/r36/MANIFEST.json",
+  "reproduce_expected_sha256": "b448bcd23aea0b9629c3a04c503e70c43c0c1cbb9c8abbb1e40bda19bad5965c",
+  "hosted_archive": null,
   "invalidated_by": [
     "any commit not reachable from candidate tag",
     "external input changing verdicts",
@@ -15,9 +15,11 @@
   ],
   "note": "signed blank; AI/test-version approvals are not stable release approval",
   "p0c_fix_note": "candidate tag points to final synced commit; hosted head equals candidate tag commit",
-  "d3_fix_note": "stable-review 文档已同步当前候选 tag stable-candidate-r36=4109f73；reproduce-expected 保留实际录制基线 ab9971d 并注记与 4109f73 代码同树；manifest/reproduce 哈希已重算",
+  "d3_fix_note": "2026-12-21 修正：resolve_commit 指向 stable-candidate-r41；按 tag r41 实际干净克隆重录 reproduce-expected (627) 与 normalized baseline；manifest 哈希重算；托管 r41 仍待补，不冒充已跑",
   "r37_note": "R37 DECISION-P seal 已更新 seal.lock；stable-review D3 同步刷新 manifest/pointer/reproduce 哈希。R37 为内部自硬化提交，不宣称稳定版放行。",
   "r39_note": "R39 DECISION-R/S 完成公开生命周期 API 与 E5 修正；seal.lock 更新，stable-review manifest/pointer 哈希同步。",
   "r41_note": "R37-R41 internal hardening (bounded observability, meta.problems, state.fields, public lifecycle API/E5 fix, term.display consumes test.results); seal.lock updated; manifest/pointer refreshed; 627 passed, 21 decisions/13 approved/0 issues. AI internal approvals only; DRAFT unsigned; human sign-off still required.",
-  "previous_candidate_tag": "stable-candidate-r36"
+  "previous_candidate_tag": "stable-candidate-r36",
+  "hosted_archive_note": "R41 托管 CI/v2-seal 尚未执行；历史 r36 归档不代表 r41，待补原始件",
+  "worktree_seal_sha256_note": "CANDIDATE tag r41 的 seal.lock sha256 仍为 7f4b…；当前工作树经 DECISION-V/W 后 seal.lock 已变（manifest 已按当前工作树重算），稳定候选对照以 tag r41 为准"
 }

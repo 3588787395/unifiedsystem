@@ -17,8 +17,8 @@ def build(params=None):
     def fn(body, event, engine):
         state = getattr(body, 'state', None)
         if not isinstance(state, dict): state = {'written': 0, 'last': None}
-        if event.get('kind') != 'FactorEvent': return state, []
+        if event.get('kind') != "FactorEvent": return state, []
         payload = event.get('payload', {}) or {}; raw.open('a', encoding='utf-8').write(json.dumps(payload, sort_keys=True, separators=(',', ':')) + '\n')
         state['written'] = int(state.get('written', 0)) + 1; state['last'] = payload; return state, []
     return fn
-# hash: sha256:16f0f6e78db8081d820941b5c0ed9a7f476952fd053c0c5c25ff88608ea88abb
+# hash: sha256:d2bbf10dc2c1321a13051181a4c1f51805351c650079ac11446f87e5fcf293d8
