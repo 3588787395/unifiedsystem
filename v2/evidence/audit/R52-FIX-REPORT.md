@@ -66,6 +66,6 @@
 4. **R52 修复后独立复审**：待独立审核代理按最终候选复核并出具 VERDICT（届时归档）。
 5. **既有残差**：P1-E `signal_pool` 子体内联、`dashboard.frames` 旁路观测、`test.requests` 外部注入入口、numeric-behavior-spec 草案、阶段4/REQ-01/11/13/15 稳定治理 fail。
 
-**最终口径：R52 P1/P2 与 VERDICT-79 的 3 项元数据 P1 修复闭环、clean-clone 706 passed；稳定版放行仍为 FAIL。**
+**最终口径（VERDICT-81）：R52 修复复核（仅程序/内部证据）PASS；工作树 clean、r52 归档 resolved_commit==tag 且 tar 对磁盘 0 mismatch、claims 200(196 PASS/4 OPEN)、lock LOCK_OK、test_first 89/0、independence 45/0、全量 pytest 706 passed（主树副作用已恢复）；稳定版放行仍为 FAIL（人类终审/外部 G1/G2/托管 CI 未闭合）。**
 
 - **全量 pytest 副作用与工作树恢复（VERDICT-80 P1/P2）**：全量 pytest 会改写 tracked 证据 `v2/evidence/ui-e2e-r18/ui-e2e-evidence.json`（随机端口/临时目录/时间戳/哈希）；VERDICT-80 复核期间因此出现脏树与归档磁盘 1 mismatch。已执行 `git checkout -- v2/evidence/ui-e2e-r18/ui-e2e-evidence.json` 恢复为候选提交内容，并在后续验证中避免于主工作树跑全量 pytest（如需全量在隔离克隆运行，或跑后恢复并复核 git status clean/归档 0 mismatch）。该副作用作为 P2 残差记录，不伪造测试结果。

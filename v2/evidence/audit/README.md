@@ -142,3 +142,8 @@
 
 - 目录：`VERDICT-80-r52-final-post-fix/`，文件：`统一体系统v2-R52修复后独立复核结论-第二次.md`。
 - 裁决：R52 修复复核 **FAIL/REJECTED**（仅程序/内部证据）；VERDICT-79 三项 P1 在提交树/元数据层已闭环（pointer 同步、packet/known 45/0、归档 resolved_commit=tag 9bccb21），但全量 pytest 副作用改写 tracked `v2/evidence/ui-e2e-r18/ui-e2e-evidence.json` 导致工作树脏、tar 与磁盘 1 mismatch；已恢复该文件并记录副作用。稳定版放行仍 FAIL。
+
+## VERDICT-81（R52 最终同步第三次复核）
+
+- 目录：`VERDICT-81-r52-final-post-fix/`，文件：`统一体系统v2-R52修复后独立复核结论-第三次.md`。
+- 裁决：R52 修复复核（仅程序/内部证据）**PASS**；稳定版放行 **FAIL**（人类终审/外部 G1/G2/托管 CI 等仍开放）。确认工作树 clean、r52 归档 resolved_commit==tag、tar 2227 文件对磁盘 0 mismatch、VERDICT-79/80 P1 闭环；P2：VERDICT-80/81 纳入 stable MANIFEST 引用链、全量 pytest 副作用制度化。
