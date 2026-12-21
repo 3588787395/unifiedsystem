@@ -1,0 +1,23 @@
+{
+  "id": "AE-r50-e2e-wait",
+  "title": "R50 clean-clone：真实浏览器命令面板异步等待稳健化（低风险自动登记）",
+  "author": "lead",
+  "status": "approved",
+  "created": "2026-12-21T15:25:56+08:00",
+  "changed_files": [
+    "v2/tools/ui_e2e_browser.py"
+  ],
+  "sha256_before": {
+    "v2/tools/ui_e2e_browser.py": "06228a2ae6ed1060cd5840e3e4c5b94d653d7960e9ca50c6f839a8b6613e2e78"
+  },
+  "sha256_after": {
+    "v2/tools/ui_e2e_browser.py": "fc3f35404d203841536e2453bd6bb774610814f4953692741e75a5224f0116fe"
+  },
+  "change": "ui_e2e_browser.py 命令面板/事件/产物搜索由固定 200/350ms 等待改为 wait_for_selector(... , timeout=3000)+容错，消除 cwd=v2 冷启动下的 200ms 竞态；不改变断言语义/不弱化测试。",
+  "evidence": "cwd=v2 定向 test_ui_e2e_browser.py：修复前 1 failed（14_command_palette_search hits=0 竞态）；修复后 1 passed in 43.48s；与 clean-clone reproduce 同 cwd 路径。",
+  "document_basis": "R50 P0-2 clean-clone reproduce 必须真实通过；禁止放松/跳过测试。",
+  "rollback": "按 sha256_before 还原 ui_e2e_browser.py 并重新 seal。",
+  "approval_note": "低风险（classify_risk: low, required_approvers=0）自动登记；不伪造 AI/人类审批；不构成稳定版放行。",
+  "approvers": [],
+  "approval_records": []
+}

@@ -15,3 +15,5 @@
 
 - **已关闭（有代码/测试/证据）**：P0-1 `v2/meta` `*Event` 字面量正则 `[]`，`codegen_templates.py` 12 个业务模板名与默认参数迁入 `v2/resources/behavior_catalog.json`（缺失/空目录 fail-closed）；P1-4 `operators.py` 1034 行 ≤1277、`RESOURCE_SCHEMAS` 15 项（legacy `sdk.dashboard.ledger` 置 `AUX_SCHEMAS`，loader 双向兼容）；P1-5 `lock.py status/scanner --json` 可解析 `exit_code/diff_files/reason_class/reason_zh/recommended_action`；P1-6 逐轮四件归档（r33/r34/r35/r36/r41/r49/r50）；P1-7 `claims_audit.py` + 88 条 `CLAIMS-MAP.json`（拒绝纯截图通过）；P2-8 `report_consistency.py` 校验阶段/PACKET；P0-2 MANIFEST/pointer 已按磁盘重建，clean-clone r50 reproduce 按 `REPRODUCE.md` 重录（不沿用 r41 旧基线冒充当前输出）。
 - **仍开放（不得 AI 冒充）**：#40 外部参照方/至少 2 名互异非作者人类签署（空白）；#42 G2 身份冲突外部参与；#44 固定 reviewer + 人类终审；#69 人类书面批准变更单；P2-e G1/G2 `WAITING_EXTERNAL_INPUT`；R50 候选托管 CI/v2-seal 原始件待用户/平台侧补；R50 尚无新一轮独立审核 verdict 包（仅本轮独立审核原件与本轮修复报告，不冒充已重审通过）。
+
+- **R50 clean-clone 竞态修复**：命令面板/搜索结果固定 200–350ms 等待在临时目录克隆冷启动下出现 14 步 hits=0；`DECISION-AE-r50-e2e-wait`（低风险自动登记）将 `v2/tools/ui_e2e_browser.py` 改为 `wait_for_selector(..., timeout=3000)` 并保留原断言，不跳过/不弱化测试；最终 seal.lock sha256 `90edc26fc994b21a0a0ca936252baf1fc1db414fd1a412c6399f9d9ab6bc6de4`。

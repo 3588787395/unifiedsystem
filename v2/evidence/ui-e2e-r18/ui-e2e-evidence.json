@@ -1,6 +1,6 @@
 {
   "evidence": "UI-BROWSER-E2E-R18",
-  "url": "http://127.0.0.1:44165/?ws=44166",
+  "url": "http://127.0.0.1:47281/?ws=47282",
   "headless_chromium": "/usr/local/bin/chromium",
   "all_ok": true,
   "steps": [
@@ -93,7 +93,7 @@
       "ok": true,
       "detail": {
         "ok": true,
-        "generated_py": "/tmp/ui-e2e-r18-5hbzm6fe/artifacts/probe.ui_r18.generated.py",
+        "generated_py": "/tmp/ui-e2e-r18-1k16ovwb/artifacts/probe.ui_r18.generated.py",
         "exists": true
       }
     },
@@ -260,7 +260,7 @@
       "step": "26_next_trigger_readonly_display",
       "ok": true,
       "detail": {
-        "next_trigger_text": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"interval\":1,\"end_time\":\"inf\",\"next_trigger\":1797836969.603911,\"readonly\""
+        "next_trigger_text": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"interval\":1,\"end_time\":\"inf\",\"next_trigger\":1797837919.6483474,\"readonly"
       }
     },
     {
@@ -448,7 +448,7 @@
         "filtered_count": 1,
         "jump_seq": "10",
         "jump_found": "1",
-        "jump_excerpt": "{\"data\":{\"body_id\":\"probe.ui_r18\",\"from\":\"aa8caf7c483e\",\"reason\":\"workbench rollback\",\"test_result\":{\"ok\":true,\"validate\":true},\"to\":\"ef7ae049451a\"},\"hash\":\"b9a"
+        "jump_excerpt": "{\"data\":{\"body_id\":\"probe.ui_r18\",\"from\":\"aa8caf7c483e\",\"reason\":\"workbench rollback\",\"test_result\":{\"ok\":true,\"validate\":true},\"to\":\"ef7ae049451a\"},\"hash\":\"e57"
       }
     },
     {
@@ -458,7 +458,7 @@
         "task_ok": true,
         "changeset_ok": true,
         "lock_ok": true,
-        "collab_panel_excerpt": "面板:collab | {\"ok\":true,\"records\":[{\"data\":{\"actor\":\"user\",\"body_id\":\"probe.ui_r18\",\"kind\":\"add_comment\",\"text\":\"R19 browser E2E comment\"},\"hash\":\"8635c8a40cc5d5dbcf271530acaa3fd62276f5261fa9fb2ddda98960f3e25020\",\"kind\":\""
+        "collab_panel_excerpt": "面板:collab | {\"ok\":true,\"records\":[{\"data\":{\"actor\":\"user\",\"body_id\":\"probe.ui_r18\",\"kind\":\"add_comment\",\"text\":\"R19 browser E2E comment\"},\"hash\":\"bcd51b4d77298400672dd2eb42700613e23911378a231a6855041501f0329273\",\"kind\":\""
       }
     },
     {
@@ -734,5 +734,5 @@
     }
   },
   "engine_errors": [],
-  "summary_sha256": "8e489223eda1a74bfac967302fb92e44435903972f65f40f1c25773823554d19"
+  "summary_sha256": "6370adcf7567af0dff94d5f714fdbd63818eb79a4271b94283527215cc1a35b9"
 }

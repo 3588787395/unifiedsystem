@@ -1,7 +1,7 @@
 {
   "schema": "v2.stable-review.reproduce-expected.v1",
   "status": "captured",
-  "captured_from_commit": "stable-candidate-r49",
+  "captured_from_commit": "stable-candidate-r50",
   "command": "git clone <repo> /tmp/r49_clone && cd /tmp/r49_clone && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r49home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 python3 v2/hooks/install.py && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r49home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 bash v2/evidence/stable-review/reproduce.sh",
   "prerequisites": [
     "clean clone with .git",
@@ -41,7 +41,7 @@
     "pytest_passed": 695
   },
   "notes": [
-    "旧 normalized baseline 为 r41 历史值，仅作历史记录，不冒充 r50 输出；r50 clean-clone reproduce 依赖新 seal 9cb8f68a…，由后续低风险证据同步单重录并替换本文件。"
+    "旧 normalized baseline 为 r41 历史值，仅作历史记录，不冒充 r50 输出；r50 clean-clone reproduce 依赖新 seal 90edc26f…，由后续低风险证据同步单重录并替换本文件。"
   ],
   "candidate_commit": "stable-candidate-r49",
   "commit_equivalence_note": "R49 候选基线尚未完成 clean clone reproduce.sh 重录；此为开放项，不沿用 r41 等价说明",

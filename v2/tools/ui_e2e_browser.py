@@ -151,7 +151,9 @@ def main() -> int:
             rec("13_dsl_export", dr.get("ok") is True and "probe.ui_r18" in dsl_text, {"ok": dr.get("ok"), "chars": len(dsl_text)})
             # 命令面板全局搜索并定位刚建的体
             page.click("#cmd-palette-btn"); page.wait_for_selector("#cmd-overlay", state="visible", timeout=3000)
-            page.fill("#cmd-input", "probe.ui_r18"); page.wait_for_timeout(200)
+            page.fill("#cmd-input", "probe.ui_r18")
+            try: page.wait_for_selector("#cmd-results .cmd-hit", timeout=3000)
+            except Exception: pass
             hits = page.locator(".cmd-hit")
             rec("14_command_palette_search", hits.count() >= 1, {"hits": hits.count()})
             if hits.count() >= 1:
@@ -396,12 +398,16 @@ def main() -> int:
                 {"missing_form_fields": missing_fields, "role_via_form": built_h3.get("role"), "state_schema": built_h3.get("state", {}).get("schema"), "produce": built_h3.get("produce")})
             # 41 H18 全局搜索对象类型与命令面板操作、定位（非仅统一体/流）
             page.click("#cmd-palette-btn"); page.wait_for_selector("#cmd-overlay", state="visible", timeout=3000)
-            page.fill("#cmd-input", "BarEvent"); page.wait_for_timeout(350)
+            page.fill("#cmd-input", "BarEvent")
+            try: page.wait_for_selector("#cmd-results .cmd-hit[data-kind='event']", timeout=3000)
+            except Exception: pass
             ev_hits = page.locator("#cmd-results .cmd-hit[data-kind='event']"); ev_count = ev_hits.count()
             ev_id = ev_hits.first.get_attribute("data-id") if ev_count else ""
             if ev_count: ev_hits.first.click(); page.wait_for_timeout(150)
             page.click("#cmd-palette-btn"); page.wait_for_selector("#cmd-overlay", state="visible", timeout=3000)
-            page.fill("#cmd-input", "generated"); page.wait_for_timeout(350)
+            page.fill("#cmd-input", "generated")
+            try: page.wait_for_selector("#cmd-results .cmd-hit[data-kind='artifact']", timeout=3000)
+            except Exception: pass
             art_hits = page.locator("#cmd-results .cmd-hit[data-kind='artifact']"); art_count = art_hits.count(); art_id = art_hits.first.get_attribute("data-id") if art_count else ""
             if art_count: art_hits.first.click(); page.wait_for_timeout(120)
             page.click("#cmd-palette-btn"); page.wait_for_selector("#cmd-overlay", state="visible", timeout=3000)
