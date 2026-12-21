@@ -55,7 +55,7 @@
   - full pytest：**706 passed in 90.12s**，`pytest_rc=0`
   - 归一化基线：`reproduce-baseline-normalized.txt` **1720 字节**，sha256 `df0d1c435033604eade0a032489e75a91c41f6c2139dd234fb6cc5de5f4f7718`；`reproduce-expected.json` 已同步 706 / 44 / L3=18 / 1720 / df0d1c43…
 - 定向测试计数口径：`test_r33_delivery_packets + test_r52_audit_fixes + test_r51_audit_fixes + test_r50_audit_fixes + test_layers_report` 五文件 = 24 passed；其中四文件（不含 test_r33）= 20 passed；两者均为实测，无冲突。
-- r52 归档谱系：由 `progress_archive.py --round r52 --ref stable-candidate-r52` 在 tag 指向 `07077e11222e3d6fdd2c0cd9ab8fd23dd2879a3a` 时生成（tar 2222 文件、不含 `.pytest_cache`、`seal_lock_unchanged=true`、`mutated_approvals_or_seal=false`，archive sha256 `12fc877e…`）；随后最终证据同步提交把 tag 推进为其后代，归档 tar 内容与最终 HEAD 工作树逐文件 sha256 0 mismatch；`resolved_commit=07077e1` 是生成时 tag 指向的父提交，父子关系已显式写入本报告、`KNOWN-RESIDUALS.md` 与 `CANDIDATE-POINTER.r52_archive_note`。
+- r52 归档谱系：已按 VERDICT-79 要求用 `progress_archive.py --round r52 --ref stable-candidate-r52` 对最终候选 tag 重录归档，`SEAL-MANIFEST.resolved_commit` 机械等于 `git rev-parse stable-candidate-r52^{commit}`（此前 07077e1 旧归档已替换，仅作历史）；tar 不含 `.pytest_cache`、`seal_lock_unchanged=true`、`mutated_approvals_or_seal=false`；重录归档提交为 tag 的仅归档子提交，不移动 tag，tar 与 tag 源提交树逐文件 sha256 0 mismatch；避免归档记录自身提交哈希的 git 自引用。
 - 实际过程中发现并修正的集成问题（最终均已实测通过）：packet 当前候选/STAGE-4 四件索引与 pointer `hosted_archive_note` 需同步至 r52；test-first manifest 对变更测试/实现/清单哈希重录（当前 `test_first_gate check` = **89/0**）；doc_drift `--main-dir` = ok；claims_audit = ok/200/196 PASS/0 FAIL/4 OPEN；带可信基线 `lock.py status --json` = `LOCK_OK / exit_code=0 / diff_files=[]`；定向回归 20+ passed。
 
 ## 四、仍未关闭（不得 AI 冒充）
