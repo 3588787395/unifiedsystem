@@ -1,0 +1,23 @@
+{
+  "id": "AA-r49-manifest-refresh",
+  "title": "R49 test-first manifest 同步（低风险自动登记）",
+  "author": "lead",
+  "status": "approved",
+  "created": "2026-12-21T13:30:21+08:00",
+  "changed_files": [
+    "v2/tests/test-first-manifest.json"
+  ],
+  "sha256_before": {
+    "v2/tests/test-first-manifest.json": "9df42b8b55916acd2ed52ed4dd090bc048b921e214dc16fbacdaf5e485daa87c"
+  },
+  "sha256_after": {
+    "v2/tests/test-first-manifest.json": "b82b2bc48bf18cbeae69a27e06e4f71a70677b939187512d869941ebf8e28895"
+  },
+  "change": "更新 test-first manifest 中 STABLE-HUMAN-REVIEW-PACKET.md 对应条目 sha256（packet 按 R49 候选同步后需重新 record）；不修改任何生产代码/配置/锁。",
+  "evidence": "R49 候选同步后 clean clone 校验发现 test_r33_delivery_packets.py 配对 impl=STABLE-HUMAN-REVIEW-PACKET.md 的留档 sha256 过期；按先测后开发流程重新 record 75 对（check ok=true, 0 violations）。该文件风险分档 low（非七组/非 tracked 生产文件）；按 independence-policy §2 低风险且 approvers=[] 自动登记，不伪造审批人。",
+  "document_basis": "v2/specs/independence-policy.md §2 低风险自动登记；v2/tools/test_first_gate.py record/check。",
+  "rollback": "还原该 manifest 至 sha256_before 并重新执行 test_first_gate check。",
+  "approval_note": "低风险自动登记；非 AI 审批冒充；不构成稳定版放行。",
+  "approvers": [],
+  "approval_records": []
+}

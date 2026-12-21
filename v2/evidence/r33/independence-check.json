@@ -1,14 +1,23 @@
 {
   "schema": "v2.independence.check.v1",
   "ok": true,
-  "decisions_checked": 26,
-  "approved_checked": 18,
+  "decisions_checked": 27,
+  "approved_checked": 19,
   "issues": [],
   "decisions": [
     {
       "file": "DECISION-A-form-bit-order.json",
       "id": "A-form-bit-order",
       "status": "pending",
+      "author": "lead",
+      "approvers": [],
+      "changed_files_count": 1,
+      "issues": []
+    },
+    {
+      "file": "DECISION-AA-r49-manifest-refresh.json",
+      "id": "AA-r49-manifest-refresh",
+      "status": "approved",
       "author": "lead",
       "approvers": [],
       "changed_files_count": 1,
