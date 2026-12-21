@@ -11,7 +11,7 @@
 
 - **R52 可机械修复项（P1/P2）：PASS（内部证据闭环）**。
 - **R52 修复后独立复审（第一次 VERDICT-79）**：FAIL/REJECTED（仅程序/内部证据）。VERDICT-78 的 P1-1..P1-4 与 P2 #150/#182/#189 经其复测 PASS；另发现 3 项 P1 元数据不一致（pointer 文本字段滞后、packet/known 残留 independence 43/0、r52 归档 resolved_commit 与推进后 tag 的父子关系未显式记录），已在本最终同步中修复并待新复审（VERDICT-80），不冒充通过。
-- **稳定版放行：FAIL（未改变）**：人类 ≥2 名互异非作者终审签署空白；外部 G1/G2 `WAITING_EXTERNAL_INPUT, ok:false`；R50/R51/R52 托管 CI/v2-seal 原始件未归档；R52 修复后独立复审未出具；既有 P1-E 等残差保留。
+- **稳定版放行：FAIL（未改变）**：人类 ≥2 名互异非作者终审签署空白；外部 G1/G2 `WAITING_EXTERNAL_INPUT, ok:false`；R50/R51/R52 托管 CI/v2-seal 原始件未归档；R52 修复后独立复审 VERDICT-81 内部修复复核 PASS（稳定版仍 FAIL）；既有 P1-E 等残差保留。
 - 禁止把本报告、AI 内部审批、测试全绿或封存写成人类终审/稳定版通过/阶段 4 通过。
 
 ## 二、VERDICT-78 P1/P2 逐项闭环

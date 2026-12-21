@@ -185,3 +185,5 @@
 > 
 > 当前基准（2026-12-21）：带基线 `V2_BASELINE_LOCK=v2/evidence/r24/base-lock-before-r24.json python v2/tools/lock.py status` = LOCK_OK exit 0；S9/T2-8 内部证据通过；但阶段 2/稳定版因外部 G1/G2、固定 reviewer 与人类终审未闭，不能宣称验收通过。不带基线的 `lock.py status` 按设计 fail-closed exit 1（缺可信基线）。
 
+
+- R53：修复 VERDICT-82；R53 #201–#256 清单入仓、claims #1–#256（252 PASS/4 OPEN）、`stable-candidate-r53` 候选同步；稳定版仍 FAIL。

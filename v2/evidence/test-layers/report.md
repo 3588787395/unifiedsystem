@@ -41,9 +41,9 @@
 - `test_stream_name_safety.py` — 3 用例，sha256 `fbbe1294fa297f2c…`，mtime_ns `1797807540464260000`
 - `test_workbench_engine_test_body.py` — 3 用例，sha256 `5b7d8dfe7874e6a7…`，mtime_ns `1797819213588243000`
 - `test_r49_strict_audit_fixes.py` — 7 用例，sha256 `7ba8e9734c69becc…`，mtime_ns `1797830190926286000`
-- `test_r50_audit_fixes.py` — 7 用例，sha256 `e5fd94420ed09b5c…`，mtime_ns `1797848001199296000`
+- `test_r50_audit_fixes.py` — 7 用例，sha256 `75ff6e63e6e29e59…`，mtime_ns `1797854026311341000`
 - `test_r51_audit_fixes.py` — 6 用例，sha256 `91cea6e9ad5a9d25…`，mtime_ns `1797843535000602000`
-- `test_r52_audit_fixes.py` — 5 用例，sha256 `ceebff248d0e8fef…`，mtime_ns `1797849819721387000`
+- `test_r52_audit_fixes.py` — 5 用例，sha256 `c4a2409324086b93…`，mtime_ns `1797854026322808000`
 
 ## L4 白盒（36 文件 / 325 用例）
 

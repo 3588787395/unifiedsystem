@@ -1,7 +1,7 @@
 {
   "schema": "v2.stable-review.reproduce-expected.v1",
   "status": "captured",
-  "captured_from_commit": "stable-candidate-r52",
+  "captured_from_commit": "stable-candidate-r53",
   "command": "git clone <repo> /tmp/r51_clone && cd /tmp/r51_clone && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r51home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 python3 v2/hooks/install.py && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r51home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 bash v2/evidence/stable-review/reproduce.sh",
   "prerequisites": [
     "clean clone with .git",
@@ -39,11 +39,15 @@
     "v10_all_under_limit": true,
     "pytest_rc": 0,
     "pytest_passed": 706,
-    "independence_decisions_checked": 45
+    "independence_decisions_checked": 45,
+    "claims_total": 256,
+    "claims_pass": 252,
+    "claims_open": 4
   },
   "notes": [
     "clean-clone 实测提交 7f3981d（tag stable-candidate-r52 当时指向）在临时目录克隆执行 reproduce.sh：lock_rc=0、unittest Ran 11 OK、layers ok(L1=12/L2=3/L3=18/L4=36/L5=3, unclassified=[])、independence 44 decisions/0 issues、external WAITING_EXTERNAL_INPUT、V10 30 rounds all_under_limit、full pytest 706 passed in 90.12s；归一化仅替换 HEAD 行/时间/V10 数值。",
-    "最终候选 tag stable-candidate-r52 相对实测提交 7f3981d 仅增加归一化基线/MANIFEST/pointer/claims/R52 修复报告与 r52 --ref 只读归档等证据同步，不改代码/配置/锁/测试；托管 CI/v2-seal、人类终审、外部 G1/G2、R52 修复后独立复审仍开放。"
+    "最终候选 tag stable-candidate-r52 相对实测提交 7f3981d 仅增加归一化基线/MANIFEST/pointer/claims/R52 修复报告与 r52 --ref 只读归档等证据同步，不改代码/配置/锁/测试；托管 CI/v2-seal、人类终审、外部 G1/G2、R52 修复后独立复审仍开放。",
+    "R53: 基于 R52 tag be8e9ce 的代码/锁/测试增量修复（claims_audit expected_total 256、doc_drift dynamic pointer/current candidate checks、测试断言 256）；candidate_commit 记录 R52 基线 be8e9ce，R53 最终 tag 见 git rev-parse stable-candidate-r53；全量 706 passed 为 R52 实测，R53 代码变化后需隔离复跑确认。"
   ],
   "candidate_commit": "7f3981d",
   "commit_equivalence_note": "实测提交 7f3981d 的代码/配置/锁/测试与最终候选 stable-candidate-r52 相同；最终 tag 仅附加归一化基线与证据同步提交。",

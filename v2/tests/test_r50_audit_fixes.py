@@ -97,7 +97,7 @@ def test_p1_7_claims_audit_accepts_complete_map_and_rejects_screenshot_only(tmp_
     img = V2 / "evidence" / "ui-e2e-r18" / "01-canvas.png"
     doc = V2 / "tools" / "claims_audit.py"
     rows = []
-    for i in range(1, 201):
+    for i in range(1, 257):
         rows.append({
             "id": i, "verdict": "PASS", "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
             "evidence": [{"path": "v2/tools/claims_audit.py", "sha256": hashlib.sha256(doc.read_bytes()).hexdigest()}],
@@ -105,7 +105,7 @@ def test_p1_7_claims_audit_accepts_complete_map_and_rejects_screenshot_only(tmp_
     good = tmp_path / "good.json"
     good.write_text(json.dumps({"claims": rows}, ensure_ascii=False), encoding="utf-8")
     rep = claims_audit.audit_map(good)
-    assert rep["ok"] and rep["claims_total"] == 200, rep["issues"]
+    assert rep["ok"] and rep["claims_total"] == 256, rep["issues"]
     bad_rows = json.loads(json.dumps(rows))
     bad_rows[0]["evidence"] = [{"path": "v2/evidence/ui-e2e-r18/01-canvas.png", "sha256": hashlib.sha256(img.read_bytes()).hexdigest()}]
     bad = tmp_path / "bad.json"
@@ -118,7 +118,7 @@ def test_p1_7_claims_audit_accepts_complete_map_and_rejects_screenshot_only(tmp_
     # 真实台账必须 88 条全绿（仅允许人类/外部 OPEN 项）
     real = claims_audit.audit_map()
     assert real["ok"], real["issues"]
-    assert real["claims_total"] == 200 and real["open"] == 4 and real["pass"] == 196
+    assert real["claims_total"] == 256 and real["open"] == 4 and real["pass"] == 252 and real["fail"] == 0
 
 
 def test_p2_8_report_consistency_accepts_current_and_rejects_missing_section(tmp_path):

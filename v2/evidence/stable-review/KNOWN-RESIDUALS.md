@@ -52,3 +52,5 @@
 - **r52 归档谱系**：r52 归档已按最终候选 tag 用 `progress_archive.py --round r52 --ref stable-candidate-r52` 重录，`SEAL-MANIFEST.resolved_commit` 机械等于 `git rev-parse stable-candidate-r52^{commit}`（此前 07077e1 时点旧归档已替换，仅作历史）；tar 2225+ 文件、无 `.pytest_cache`、seal 未变、未改审批；归档重录提交是 tag 的仅归档子提交，不移动 tag（避免归档记录自身提交哈希的 git 自引用）；tar 与 tag 源提交树逐文件 sha256 0 mismatch、与 HEAD 除归档目录外 0 mismatch。
 
 - **全量 pytest 副作用（R52 VERDICT-80）**：全量 pytest 会改写 tracked `v2/evidence/ui-e2e-r18/ui-e2e-evidence.json`，导致工作树脏；已恢复该文件，后续主工作树验证使用定向/隔离方式，保持 `git status --porcelain` clean 且归档 tar 对磁盘 0 mismatch。
+
+- **R53 增补同步（VERDICT-82）**：R53 #201–#256 金句清单入仓，claims 扩至 256（252 PASS/4 OPEN），R52 修复报告 #201 过时表述已更新为 VERDICT-81 内部 PASS、稳定版仍 FAIL；人类终审/外部 G1G2/托管 CI 开放项不变。
