@@ -44,9 +44,9 @@
 | VERDICT-77 | `VERDICT-77-r51-post-fix/统一体系统v2-R51修复后独立复核结论.md` | **审核原件** | R51 修复后独立复核：**修复复核 PASS（仅程序/内部证据）；稳定版放行 FAIL**（人类/外部/托管开放） |
 | VERDICT-78 | `VERDICT-78-r52/统一体系统v2-R52差异独立审核结论.md` | **审核原件** | R52 差异独立审核（修复前）：**FAIL/REJECTED**；R52 56 条引文/行号/去重 PASS；发现 4 类 P1（claims 仍 88、README 未收录 VERDICT-77 且当前状态过期、doc_drift_audit 硬编码 75/76、R51/R52 清单未入仓）+ P2 建议；已进入 R52 修复 |
 
-## 当前状态（2026-12-21 R52 修复封存后；机器输出为准，不是声明）
+## 当前状态（2026-12-21 R54 修复封存后；机器输出为准，不是声明）
 
-- **当前候选**：`stable-candidate-r54`（以 `CANDIDATE-POINTER.json` 与 `stable-candidate-r54` tag 指向提交为准）。**生效最新独立裁决为 VERDICT-87（R54 修复前审核 FAIL/REJECTED，P1 修复轮处理中；R53 修复后复核 VERDICT-86 内部 PASS 为历史）；稳定版放行仍 FAIL**：人类终审空白、外部 G1/G2 `WAITING_EXTERNAL_INPUT, ok:false`、R50/R51/R52/R53 托管 CI/v2-seal 未归档。
+- **当前候选**：`stable-candidate-r54`（以 `CANDIDATE-POINTER.json` 与 `stable-candidate-r54` tag 指向提交为准）。**生效最新独立裁决为 VERDICT-88（R54 修复后最终独立复核内部 PASS；稳定版放行仍 FAIL；VERDICT-87 修复前 FAIL 与 VERDICT-86 内部 PASS 为历史）**：人类终审空白、外部 G1/G2 `WAITING_EXTERNAL_INPUT, ok:false`、R50/R51/R52/R53 托管 CI/v2-seal 未归档。
 - **用锁校验（只读）**：带基线 `V2_BASELINE_LOCK=v2/evidence/r24/base-lock-before-r24.json python v2/tools/lock.py status --json` → **exit_code=0 / reason_class=ok / diff_files=[]**；不带基线 fail-closed `baseline_missing` exit 1。当前 `seal.lock.json` sha256 以 `v2/locks/seal.lock.json` 磁盘为准（历史 2026-12-18 的 exit 1 / 8 MISMATCH 仅作历史记录）。
 - **造锁/重封**：任何 `lock.py seal` 必须由有效审批单覆盖改动文件；AI 内部审批标注非人类，不构成人类签署。
 - **治理审批**：R52 记录低风险治理单后以 `independence_check.py` 实测为准；不伪造人类审批。
@@ -162,3 +162,8 @@
 
 - 目录：`VERDICT-87-r54/`，文件：`统一体系统v2-R54差异独立审核结论.md` 与 `MANIFEST.json`。
 - 裁决：R54 修复前 **FAIL/REJECTED**（仅程序/内部证据）；#257–#312 56 条引文/行号/去重与 claims 312=308+4 PASS；P1 为 R54 未提交/未封存、指针与文档仍旧口径、test-first 失效、VERDICT-86 未入仓、MANIFEST 哈希过期；稳定版放行仍 **FAIL**。
+
+## VERDICT-88（R54 修复后最终独立复核）
+
+- 目录：`VERDICT-88-r54-final-post-fix/`，文件：`统一体系统v2-R54修复后独立复核结论.md` 与 `MANIFEST.json`。
+- 裁决：R54 修复后最终复核（仅程序/内部证据）**PASS**；稳定版放行 **FAIL**（人类终审、外部 G1/G2、R54 托管 CI/v2-seal 仍开放）。P0=0/P1=0；实测 clean-clone 706 passed、independence 47/0、claims 312=308+4、test_first 89/0、r54 归档 0 mismatch；P2 为隔离 pytest 纪律。

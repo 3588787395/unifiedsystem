@@ -16,8 +16,8 @@
   },
   "sha256_after": {
     "v2/tasks.md": "7e67c34951e89c6beca665cdc9270b79d3282a6e48f8053ba680af8ad6bc0f03",
-    "v2/tests/test-first-manifest.json": "ba54866977d717caad595612bf5f255f2f4009a7d380e44abe52ed497cc83ea5",
-    "v2/evidence/audit/claims/CLAIMS-MAP.json": "2a4887c3650896888367f090cee299927380727f152846476fd13358527b032c"
+    "v2/tests/test-first-manifest.json": "f9c018d182f6a3538a5fa9e5a31e96004a007beeb3a53ced329da4f870898d7b",
+    "v2/evidence/audit/claims/CLAIMS-MAP.json": "708b70ab3c779001e9b5c75ff8ad6e920bfc71e44fc9e0c3848339bfa70854c1"
   },
   "change": "R52 修复后同步 tasks 当前候选 r52、claims #1–#200（196 PASS/4 OPEN）、test-first manifest 新增/重录回归配对及 evidence 同步。；R53 证据同步注（2026-12-21）：仅刷新 sha256_after/evidence 至当前 256 条（252 PASS/4 OPEN）与证据哈希，claims 口径以 256 为准。",
   "evidence": "claims_audit --json ok=true total=200 pass=196 fail=0 open=4；test_first_gate check ok=true checked=89 violations=[]；doc_drift_audit --main-dir ok=true；定向 pytest 通过。",
