@@ -4,9 +4,9 @@
   "resolve_commit": "git rev-parse stable-candidate-r52^{commit}",
   "scope": "R51 strict-audit fixes for VERDICT-76 P1-4..P1-8/P2-9 + doc_drift_audit + DECISION-AJ/AK; candidate tag stable-candidate-r51 points final synced commit; hosted CI/v2-seal for r51 pending; clean clone r51 reproduce recorded after evidence sync; any later commit invalidates this stable review target",
   "seal_lock_sha256": "67325ab0153109708066f6da5c9d9331ad120696e2a816dd7213a70d89c2900b",
-  "manifest_sha256": "50e464e7d37bc17e808fe36d3675831e209b41fe157bf7f3c8236945065b3f61",
+  "manifest_sha256": "3f14d875d78e12f39617143abbde6c8cdcbed29b257e433cad4317ec7cc82f12",
   "manifest_file": "v2/evidence/stable-review/MANIFEST.json",
-  "reproduce_expected_sha256": "fc70b5277f77df582f2ab0cf99c5390348e2ccbd29f0dd90b82248fb1acf9c60",
+  "reproduce_expected_sha256": "6a3246eaf6ed664265c1abad770a0a36a29e69af07c8806ca7eb0af613213cd7",
   "hosted_archive": null,
   "invalidated_by": [
     "any commit not reachable from candidate tag",

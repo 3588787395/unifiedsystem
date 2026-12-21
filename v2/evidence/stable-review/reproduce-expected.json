@@ -15,7 +15,7 @@
     "V10 median_ms/p95_ms/max_ms -> <measured>"
   ],
   "expected_normalized_file": "v2/evidence/stable-review/reproduce-baseline-normalized.txt",
-  "expected_normalized_sha256": "5362f718651dd5486768463eccaa1bcb0f8df0cc6be1404cfc4f83c9835a1fc0",
+  "expected_normalized_sha256": "df0d1c435033604eade0a032489e75a91c41f6c2139dd234fb6cc5de5f4f7718",
   "expected_normalized_bytes": 1720,
   "expected_invariants": {
     "lock_rc": 0,
@@ -25,7 +25,7 @@
     "layers": {
       "L1": 12,
       "L2": 3,
-      "L3": 17,
+      "L3": 18,
       "L4": 36,
       "L5": 3
     },
@@ -42,10 +42,10 @@
     "independence_decisions_checked": 44
   },
   "notes": [
-    "R52 修复候选：claims #1-#200、清单入仓、doc_drift 动态 VERDICT/README；本地定向 20 passed；clean-clone 基线待重录。",
-    "人类终审/外部 G1G2/托管 CI 与 R52 修复后独立复审仍开放；稳定版仍 FAIL。"
+    "clean-clone 实测提交 7f3981d（tag stable-candidate-r52 当时指向）在临时目录克隆执行 reproduce.sh：lock_rc=0、unittest Ran 11 OK、layers ok(L1=12/L2=3/L3=18/L4=36/L5=3, unclassified=[])、independence 44 decisions/0 issues、external WAITING_EXTERNAL_INPUT、V10 30 rounds all_under_limit、full pytest 706 passed in 90.12s；归一化仅替换 HEAD 行/时间/V10 数值。",
+    "最终候选 tag stable-candidate-r52 相对实测提交 7f3981d 仅增加归一化基线/MANIFEST/pointer/claims/R52 修复报告与 r52 --ref 只读归档等证据同步，不改代码/配置/锁/测试；托管 CI/v2-seal、人类终审、外部 G1/G2、R52 修复后独立复审仍开放。"
   ],
-  "candidate_commit": "C1_PENDING_CLEAN_CLONE",
-  "commit_equivalence_note": "实测提交 c23e569（含 AM 测试分层重封、packet/pointer 同步）的代码/配置/锁/测试与最终候选 stable-candidate-r51 相同；最终 tag 仅附加归一化基线与证据同步提交。",
-  "baseline_status": "captured_r51_clean_clone_reproduce"
+  "candidate_commit": "7f3981d",
+  "commit_equivalence_note": "实测提交 7f3981d 的代码/配置/锁/测试与最终候选 stable-candidate-r52 相同；最终 tag 仅附加归一化基线与证据同步提交。",
+  "baseline_status": "captured_r52_clean_clone_reproduce"
 }
