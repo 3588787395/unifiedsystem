@@ -4,9 +4,9 @@
   "resolve_commit": "git rev-parse stable-candidate-r54^{commit}",
   "scope": "R54 audit fixes for VERDICT-87: R54 list #257-#312 archived (6 lists, 312 claims=308 PASS/4 OPEN), claims_audit expected_total 312, VERDICT-86/87 ingested, README/packet/KNOWN/pointer synced to stable-candidate-r54; hosted CI/v2-seal r54 pending; clean clone r54 reproduce pending; any later code/test/lock change invalidates this stable review target",
   "seal_lock_sha256": "b24a1ea8ccb17157ed7ba1b730aecaa0dd7004da03f68d6932c33370bfc683d6",
-  "manifest_sha256": "14e9054f114bf705fdbfc93ffb3a77a6380cc26b6f3683a69bbeb06c2ef5eeb0",
+  "manifest_sha256": "2eda8c294a66fd2fc8d7b2370c46166a964cd501410c63d31fbf9476671a5cf6",
   "manifest_file": "v2/evidence/stable-review/MANIFEST.json",
-  "reproduce_expected_sha256": "abfe1eeab5f98791919e2b3b2994993b8d6b3457fac73e9d8e6420f22e281840",
+  "reproduce_expected_sha256": "cb0dcf809e9b55560ddd652a8812087958dc872011d414dd8008c2cdf0c60865",
   "hosted_archive": null,
   "invalidated_by": [
     "any commit not reachable from candidate tag",
