@@ -1,7 +1,7 @@
 {
   "schema": "v2.stable-review.reproduce-expected.v1",
   "status": "captured",
-  "captured_from_commit": "stable-candidate-r51",
+  "captured_from_commit": "stable-candidate-r52",
   "command": "git clone <repo> /tmp/r51_clone && cd /tmp/r51_clone && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r51home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 python3 v2/hooks/install.py && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r51home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 bash v2/evidence/stable-review/reproduce.sh",
   "prerequisites": [
     "clean clone with .git",
@@ -38,14 +38,14 @@
     "v10_limit_ms": 25.0,
     "v10_all_under_limit": true,
     "pytest_rc": 0,
-    "pytest_passed": 701,
-    "independence_decisions_checked": 42
+    "pytest_passed": 706,
+    "independence_decisions_checked": 43
   },
   "notes": [
-    "clean-clone 实测提交 c23e569（tag stable-candidate-r51）在临时目录克隆执行 reproduce.sh：lock_rc=0、unittest Ran 11 OK、layers ok(L1=12/L2=3/L3=17/L4=36/L5=3, unclassified=[])、independence 42 decisions/0 issues、external WAITING_EXTERNAL_INPUT、V10 30 rounds all_under_limit、full pytest 701 passed in 91.37s；归一化仅替换 HEAD 行/时间/V10 数值。",
-    "最终候选 tag stable-candidate-r51 相对实测提交 c23e569 仅增加归一化基线、MANIFEST/pointer/claims/R51 修复报告与 r51 只读归档等证据同步，不改代码/配置/锁/测试；托管 CI/v2-seal 与人类终审/外部 G1/G2/R51 修复后独立复审仍开放。"
+    "R52 修复候选：claims #1-#200、清单入仓、doc_drift 动态 VERDICT/README；本地定向 20 passed；clean-clone 基线待重录。",
+    "人类终审/外部 G1G2/托管 CI 与 R52 修复后独立复审仍开放；稳定版仍 FAIL。"
   ],
-  "candidate_commit": "c23e569",
+  "candidate_commit": "C1_PENDING_CLEAN_CLONE",
   "commit_equivalence_note": "实测提交 c23e569（含 AM 测试分层重封、packet/pointer 同步）的代码/配置/锁/测试与最终候选 stable-candidate-r51 相同；最终 tag 仅附加归一化基线与证据同步提交。",
   "baseline_status": "captured_r51_clean_clone_reproduce"
 }

@@ -41,16 +41,19 @@
 | VERDICT-74 | `VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md` | **审核原件** | R50 增补 #45–#88 审核：FAIL/REJECTED（修复前，28 PASS/16 FAIL） |
 | VERDICT-75 | `VERDICT-75-r50-post-fix/统一体系统v2-R50审核修复复核结论.md` | **审核原件（R51 补归档）** | R50 修复后独立复核：**内部程序/证据修复 PASS；稳定版放行 FAIL**（人类/外部/托管开放） |
 | VERDICT-76 | `VERDICT-76-r51/统一体系统v2-R51差异独立审核结论.md` | **审核原件** | R51 差异独立审核（修复前）：**整体 FAIL/REJECTED**；R50 修复 PASS；发现 5 项 P1 文档/归档漂移 + 1 项 P2 VERDICT 归档缺口 + 3 项 P0 人类/外部/托管开放项；P1/P2 由 R51 修复并待复审 |
+| VERDICT-77 | `VERDICT-77-r51-post-fix/统一体系统v2-R51修复后独立复核结论.md` | **审核原件** | R51 修复后独立复核：**修复复核 PASS（仅程序/内部证据）；稳定版放行 FAIL**（人类/外部/托管开放） |
+| VERDICT-78 | `VERDICT-78-r52/统一体系统v2-R52差异独立审核结论.md` | **审核原件** | R52 差异独立审核（修复前）：**FAIL/REJECTED**；R52 56 条引文/行号/去重 PASS；发现 4 类 P1（claims 仍 88、README 未收录 VERDICT-77 且当前状态过期、doc_drift_audit 硬编码 75/76、R51/R52 清单未入仓）+ P2 建议；已进入 R52 修复 |
 
-## 当前状态（2026-12-21 R51 修复期；机器输出为准，不是声明）
+## 当前状态（2026-12-21 R52 修复封存后；机器输出为准，不是声明）
 
-- **当前候选**：`stable-candidate-r50`（`4462c1d`；R51 证据/文档同步后以新候选 tag 与 `CANDIDATE-POINTER.json` 为准）。**生效最新独立裁决为 VERDICT-76（R51 修复前 FAIL）；R50 修复后内部复核见 VERDICT-75（PASS 仅限程序/内部证据）；稳定版放行仍 FAIL**：人类终审空白、外部 G1/G2 `WAITING_EXTERNAL_INPUT`、R50 托管 CI/v2-seal 未归档。
+- **当前候选**：`stable-candidate-r52`（以 `CANDIDATE-POINTER.json` 与 `stable-candidate-r52` tag 指向提交为准）。**生效最新独立裁决为 VERDICT-78（R52 修复前 FAIL/REJECTED）；R51 修复后内部复核见 VERDICT-77（PASS 仅限程序/内部证据）；稳定版放行仍 FAIL**：人类终审空白、外部 G1/G2 `WAITING_EXTERNAL_INPUT, ok:false`、R50/R51/R52 托管 CI/v2-seal 未归档。
 - **用锁校验（只读）**：带基线 `V2_BASELINE_LOCK=v2/evidence/r24/base-lock-before-r24.json python v2/tools/lock.py status --json` → **exit_code=0 / reason_class=ok / diff_files=[]**；不带基线 fail-closed `baseline_missing` exit 1。当前 `seal.lock.json` sha256 以 `v2/locks/seal.lock.json` 磁盘为准（历史 2026-12-18 的 exit 1 / 8 MISMATCH 仅作历史记录）。
 - **造锁/重封**：任何 `lock.py seal` 必须由有效审批单覆盖改动文件；AI 内部审批标注非人类，不构成人类签署。
-- **治理审批**：R50 为 35 decisions / 0 issues；R51 记录低风险治理单后以 `independence_check.py` 实测为准。
-- **阶段 1 凭证**：`v2/evidence/stage1/REPORT.md` 为阶段 1 时点快照；VERDICT-10 历史结论保留，R51 不宣称阶段门稳定治理通过。
-- **R51 修复记录**：`v2/evidence/audit/R51-FIX-REPORT.md`（内部 P1/P2 闭环与 clean-clone 701 passed；稳定版仍 FAIL）。
-- **测试**：R50 clean-clone 归一化基线 **695 passed**（`unified_pytest` 等详见 `reproduce-expected.json`）；R51 新增回归后计数以最新 `reproduce-expected.json` 为准。测试全绿不等于稳定版通过。
+- **治理审批**：R52 记录低风险治理单后以 `independence_check.py` 实测为准；不伪造人类审批。
+- **阶段 1 凭证**：`v2/evidence/stage1/REPORT.md` 为阶段 1 时点快照；VERDICT-10 历史结论保留；R52 不宣称阶段门稳定治理通过。
+- **金句清单与主张台账**：R51 #89–#144、R52 #145–#200 增补原件已入仓 `v2/evidence/audit/claims/lists/`（含 MANIFEST 哈希）；`CLAIMS-MAP.json` 扩展为 **#1–#200 共 200 条（196 PASS / 0 FAIL / 4 OPEN）**，OPEN 仅人类/外部项 #40/#42/#44/#69。
+- **修复记录**：`v2/evidence/audit/R51-FIX-REPORT.md` 与 `v2/evidence/audit/R52-FIX-REPORT.md`（R52 内部修复与 clean-clone 实测；稳定版仍 FAIL）。
+- **测试**：当前 clean-clone 归一化基线 **706 passed**（以 `reproduce-expected.json` 为准）；测试全绿不等于稳定版通过。
 
 口径详见 `v2/spec.md` §10「锁门禁：造锁与用锁（两件事，不得混说）」与 `v2/evidence/audit/SPEC-LOCK-REWRITE-20261218.md`。
 不得只写「锁红」了事；须写清：用锁校验 exit 几、差异文件有哪些、差异属「磁盘已改而锁未重封」还是「锁已重封但改动无审批单」。

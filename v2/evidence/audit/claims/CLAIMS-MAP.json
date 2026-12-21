@@ -1,7 +1,7 @@
 {
   "schema": "v2.claims-map.v1",
-  "generated_at": "2026-12-21",
-  "baseline": "R50 fixes; human/external items marked OPEN never passed by AI",
+  "generated_at": "2026-12-21T18:15:00+08:00",
+  "baseline": "R52 fixes: #1-#88 R50 + #89-#144 R51 + #145-#200 R52; lists archived in v2/evidence/audit/claims/lists/ with MANIFEST; OPEN only human/external #40/#42/#44/#69.",
   "claims": [
     {
       "id": 1,
@@ -15,7 +15,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         },
         {
           "path": "v2/resources/codegen_templates.py",
@@ -99,7 +99,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         },
         {
           "path": "v2/resources/codegen_templates.py",
@@ -359,7 +359,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         },
         {
           "path": "v2/resources/codegen_templates.py",
@@ -567,7 +567,7 @@
       "evidence": [
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         },
         {
           "path": "v2/evidence/stable-review/KNOWN-RESIDUALS.md",
@@ -575,7 +575,7 @@
         },
         {
           "path": "v2/evidence/stable-review/CANDIDATE-POINTER.json",
-          "sha256": "b8136da5528e144cfe8b0dcc130c7afd0ab6caffd0ccddcc934df69999e2e29d"
+          "sha256": "043c7dfac68e8702519f283cf0bbebd21a897d2a331bd5a7802f0968621d3e22"
         }
       ]
     },
@@ -595,7 +595,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -711,7 +711,7 @@
       "evidence": [
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         },
         {
           "path": "v2/evidence/stable-review/KNOWN-RESIDUALS.md",
@@ -719,7 +719,7 @@
         },
         {
           "path": "v2/evidence/stable-review/CANDIDATE-POINTER.json",
-          "sha256": "b8136da5528e144cfe8b0dcc130c7afd0ab6caffd0ccddcc934df69999e2e29d"
+          "sha256": "043c7dfac68e8702519f283cf0bbebd21a897d2a331bd5a7802f0968621d3e22"
         }
       ]
     },
@@ -755,7 +755,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -767,11 +767,11 @@
       "evidence": [
         {
           "path": "v2/tools/claims_audit.py",
-          "sha256": "d0b3d73bb0959349a3426c7a1f87bdb66ee7b419658d34d1174f4b9487550f39"
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         },
         {
           "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-金句清单独立审核结论-R49.md",
@@ -795,7 +795,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -811,7 +811,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         },
         {
           "path": "v2/resources/codegen_templates.py",
@@ -831,7 +831,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -847,7 +847,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -863,7 +863,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -879,7 +879,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -895,7 +895,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -911,7 +911,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         },
         {
           "path": "v2/evidence/stable-review/STABLE-HUMAN-REVIEW-PACKET.md",
@@ -931,7 +931,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -947,7 +947,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -963,7 +963,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -979,7 +979,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -999,7 +999,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -1019,7 +1019,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -1035,7 +1035,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -1051,7 +1051,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -1067,7 +1067,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -1079,11 +1079,11 @@
       "evidence": [
         {
           "path": "v2/tools/claims_audit.py",
-          "sha256": "d0b3d73bb0959349a3426c7a1f87bdb66ee7b419658d34d1174f4b9487550f39"
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         },
         {
           "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-金句清单独立审核结论-R49.md",
@@ -1107,7 +1107,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         },
         {
           "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
@@ -1127,7 +1127,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         },
         {
           "path": "v2/evidence/stable-review/STABLE-HUMAN-REVIEW-PACKET.md",
@@ -1147,7 +1147,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -1163,7 +1163,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -1199,7 +1199,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -1215,7 +1215,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -1231,7 +1231,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -1247,7 +1247,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -1263,7 +1263,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -1279,7 +1279,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -1295,7 +1295,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -1311,7 +1311,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -1327,7 +1327,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         },
         {
           "path": "v2/evidence/stable-review/STABLE-HUMAN-REVIEW-PACKET.md",
@@ -1347,7 +1347,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -1363,7 +1363,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -1379,7 +1379,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -1395,7 +1395,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -1411,7 +1411,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -1427,7 +1427,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         },
         {
           "path": "v2/resources/codegen_templates.py",
@@ -1447,7 +1447,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -1463,7 +1463,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -1479,7 +1479,7 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
     },
@@ -1495,9 +1495,2678 @@
         },
         {
           "path": "v2/tests/test_r50_audit_fixes.py",
-          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+          "sha256": "e5fd94420ed09b5c5b61decc6c41ccee59c590a8ff85d7eb8a1a0fc927c4a72d"
         }
       ]
+    },
+    {
+      "id": 89,
+      "title": "R51 #89 验收证据原则",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/checklist.md",
+          "sha256": "f7bccad60706cbf15b22c2088ec91f941effaf8e3ed437a350a4e1df1cc57c70"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/v2/checklist.md:L3"
+    },
+    {
+      "id": 90,
+      "title": "R51 #90 造锁与用锁是两件事",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/checklist.md",
+          "sha256": "f7bccad60706cbf15b22c2088ec91f941effaf8e3ed437a350a4e1df1cc57c70"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/v2/checklist.md:L8"
+    },
+    {
+      "id": 91,
+      "title": "R51 #91 结界有效性有定量门槛",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/checklist.md",
+          "sha256": "f7bccad60706cbf15b22c2088ec91f941effaf8e3ed437a350a4e1df1cc57c70"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/v2/checklist.md:L37"
+    },
+    {
+      "id": 92,
+      "title": "R51 #92 色身派生必须做生成后覆盖检查",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/checklist.md",
+          "sha256": "f7bccad60706cbf15b22c2088ec91f941effaf8e3ed437a350a4e1df1cc57c70"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/v2/checklist.md:L50"
+    },
+    {
+      "id": 93,
+      "title": "R51 #93 引擎红线可用静态扫描证明",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/checklist.md",
+          "sha256": "f7bccad60706cbf15b22c2088ec91f941effaf8e3ed437a350a4e1df1cc57c70"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/v2/checklist.md:L73"
+    },
+    {
+      "id": 94,
+      "title": "R51 #94 卡片状态三态语义",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/checklist.md",
+          "sha256": "f7bccad60706cbf15b22c2088ec91f941effaf8e3ed437a350a4e1df1cc57c70"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/v2/checklist.md:L90"
+    },
+    {
+      "id": 95,
+      "title": "R51 #95 手写隔离红线",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/checklist.md",
+          "sha256": "f7bccad60706cbf15b22c2088ec91f941effaf8e3ed437a350a4e1df1cc57c70"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/v2/checklist.md:L96"
+    },
+    {
+      "id": 96,
+      "title": "R51 #96 仓库级红线",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/README.md:L9"
+    },
+    {
+      "id": 97,
+      "title": "R51 #97 硬约束的计数口径必须可复算",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/docs/0-摘要_19份现行文档.md",
+          "sha256": "fe1290f54c0baab8158ffd120fc84572caf6aceb169ffc89390d2caad36b31c7"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/v2/docs/0-摘要_19份现行文档.md:L7-L10"
+    },
+    {
+      "id": 98,
+      "title": "R51 #98 约束集合的唯一权威口径",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/docs/0-摘要_19份现行文档.md",
+          "sha256": "fe1290f54c0baab8158ffd120fc84572caf6aceb169ffc89390d2caad36b31c7"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/v2/docs/0-摘要_19份现行文档.md:L142"
+    },
+    {
+      "id": 99,
+      "title": "R51 #99 历史可视化规格的生效范围",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/docs/1-摘要_11份背景文档.md",
+          "sha256": "5b40af7252bb2e09de64821ba2103b5e30871c2dc1efe79112d912a362512ae6"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/v2/docs/1-摘要_11份背景文档.md:L100"
+    },
+    {
+      "id": 100,
+      "title": "R51 #100 版本冲突裁决规则",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/docs/3-速查表核对.md",
+          "sha256": "723f822a4140facd8f0f167248c834686801bd0ed0afaa65b45cbbcaa35b735d"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/v2/docs/3-速查表核对.md:L85-L86"
+    },
+    {
+      "id": 101,
+      "title": "R51 #101 折叠/展开语义等价判据",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/config-unfolded/README.md",
+          "sha256": "cbdd9edc98d5ac9bbd1778496e7f6953c3ca030ec3efb50b337338908ea26411"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/v2/config-unfolded/README.md:L18"
+    },
+    {
+      "id": 102,
+      "title": "R51 #102 对照实验的控制变量",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/config-unfolded/README.md",
+          "sha256": "cbdd9edc98d5ac9bbd1778496e7f6953c3ca030ec3efb50b337338908ea26411"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/v2/config-unfolded/README.md:L33-L34"
+    },
+    {
+      "id": 103,
+      "title": "R51 #103 审核凭证铁律",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/evidence/audit/README.md",
+          "sha256": "b96ff756a3d57f18323b6b6b273fb94332936dcb15a2218e26599e2f50ce173e"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/v2/evidence/audit/README.md:L7"
+    },
+    {
+      "id": 104,
+      "title": "R51 #104 提交纪律",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/evidence/audit/README.md",
+          "sha256": "b96ff756a3d57f18323b6b6b273fb94332936dcb15a2218e26599e2f50ce173e"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/v2/evidence/audit/README.md:L78"
+    },
+    {
+      "id": 105,
+      "title": "R51 #105 验收覆盖纪律",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/evidence/audit/README.md",
+          "sha256": "b96ff756a3d57f18323b6b6b273fb94332936dcb15a2218e26599e2f50ce173e"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/v2/evidence/audit/README.md:L82"
+    },
+    {
+      "id": 106,
+      "title": "R51 #106 独立性保留意见",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/evidence/audit/T2-8-independence-reservation.md",
+          "sha256": "4a4ec72ba7d62b8f3a6ba97f94e24d4b98bb7f3942f7fe8a32592732e4ccfaaf"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/v2/evidence/audit/T2-8-independence-reservation.md:L3"
+    },
+    {
+      "id": 107,
+      "title": "R51 #107 T2-8 关闭条件",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/evidence/audit/T2-8-independence-reservation.md",
+          "sha256": "4a4ec72ba7d62b8f3a6ba97f94e24d4b98bb7f3942f7fe8a32592732e4ccfaaf"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/v2/evidence/audit/T2-8-independence-reservation.md:L6"
+    },
+    {
+      "id": 108,
+      "title": "R51 #108 锁门禁可复算原则",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/evidence/audit/SPEC-LOCK-REWRITE-20261218.md",
+          "sha256": "afc6145f8200f80b42672cdad78938f6bdf6f486ca556925d6539ea615559215"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/v2/evidence/audit/SPEC-LOCK-REWRITE-20261218.md:L49"
+    },
+    {
+      "id": 109,
+      "title": "R51 #109 锁失败处置必须三选一并附证据",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/evidence/audit/LOCK-FAILURE-AUDIT-TEMPLATE.md",
+          "sha256": "dfe0be25c872e9b01cf7d51e648adc4645fbf29e2a7ef22a1697b011258b59b4"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/v2/evidence/audit/LOCK-FAILURE-AUDIT-TEMPLATE.md:L15"
+    },
+    {
+      "id": 110,
+      "title": "R51 #110 锁失败复验标准",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/evidence/audit/LOCK-FAILURE-AUDIT-TEMPLATE.md",
+          "sha256": "dfe0be25c872e9b01cf7d51e648adc4645fbf29e2a7ef22a1697b011258b59b4"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/v2/evidence/audit/LOCK-FAILURE-AUDIT-TEMPLATE.md:L17"
+    },
+    {
+      "id": 111,
+      "title": "R51 #111 AI 的人类审批边界",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/evidence/audit/HUMAN-APPROVAL-REQUEST-R14.md",
+          "sha256": "b053316b53dd1d548f62ebc5218234e11e314e74eb63ff8274270abb7091bd47"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/v2/evidence/audit/HUMAN-APPROVAL-REQUEST-R14.md:L9"
+    },
+    {
+      "id": 112,
+      "title": "R51 #112 设计文档唯一依据红线（业主逐字令）",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/.trae/specs/deep-unibody-completeness-v1/深度开发强制标准.md:L20"
+    },
+    {
+      "id": 113,
+      "title": "R51 #113 测试观",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/.trae/specs/deep-unibody-completeness-v1/深度开发强制标准.md:L22"
+    },
+    {
+      "id": 114,
+      "title": "R51 #114 测试有效性公理",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/.trae/specs/deep-unibody-completeness-v1/深度开发强制标准.md:L24"
+    },
+    {
+      "id": 115,
+      "title": "R51 #115 完成/可用红线（业主逐字令）",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/.trae/specs/deep-unibody-completeness-v1/深度开发强制标准.md:L26"
+    },
+    {
+      "id": 116,
+      "title": "R51 #116 期望值唯一溯源（业主逐字令）",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/.trae/specs/deep-unibody-completeness-v1/深度开发强制标准.md:L28"
+    },
+    {
+      "id": 117,
+      "title": "R51 #117 完成判定程序五步",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/.trae/specs/deep-unibody-completeness-v1/深度开发强制标准.md:L57"
+    },
+    {
+      "id": 118,
+      "title": "R51 #118 测试一个统一体＝测试整个系统",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/.trae/specs/deep-unibody-completeness-v1/深度开发强制标准.md:L105"
+    },
+    {
+      "id": 119,
+      "title": "R51 #119 期望值不得从代码现行为反推（把实现当期望）；代码行为与设计文档冲突时按冲突处置，而不是改测试…",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/.trae/specs/deep-unibody-completeness-v1/深度开发强制标准.md:L131"
+    },
+    {
+      "id": 120,
+      "title": "R51 #120 独立复跑是强制动作",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/.trae/specs/deep-unibody-completeness-v1/深度开发强制标准.md:L169"
+    },
+    {
+      "id": 121,
+      "title": "R51 #121 工作台页面红线",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/.trae/specs/free-design-workbench-v2/spec.md:L9"
+    },
+    {
+      "id": 122,
+      "title": "R51 #122 免挂载校验原则",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/.trae/specs/free-design-workbench-v2/spec.md:L43"
+    },
+    {
+      "id": 123,
+      "title": "R51 #123 独立审核取证口径",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/.trae/specs/unified-body-platform-v3-6/independent-audit.md:L6"
+    },
+    {
+      "id": 124,
+      "title": "R51 #124 审计矩阵诚实性",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/.trae/specs/audit-and-complete-all-plans/spec.md:L40"
+    },
+    {
+      "id": 125,
+      "title": "R51 #125 可视化红线",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/.trae/specs/audit-and-complete-all-plans/spec.md:L70"
+    },
+    {
+      "id": 126,
+      "title": "R51 #126 深度开发防空壳",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/.trae/specs/audit-and-complete-all-plans/spec.md:L75"
+    },
+    {
+      "id": 127,
+      "title": "R51 #127 架构不变量优先级",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/plan/planning_principles_and_core_features.md:L17"
+    },
+    {
+      "id": 128,
+      "title": "R51 #128 统一入口与人工审查对象",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/plan/planning_principles_and_core_features.md:L82-L83"
+    },
+    {
+      "id": 129,
+      "title": "R51 #129 AI 工作单元",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/plan/planning_principles_and_core_features.md:L155"
+    },
+    {
+      "id": 130,
+      "title": "R51 #130 CI R1–R12 全程强制",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_txt_20261211_dccfef.txt:L368-L379"
+    },
+    {
+      "id": 131,
+      "title": "R51 #131 固定协议对称性",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_txt_20261209_59ef69.txt:L30-L35"
+    },
+    {
+      "id": 132,
+      "title": "R51 #132 生成性约束",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_txt_20261212_e364b5.txt:L77-L80"
+    },
+    {
+      "id": 133,
+      "title": "R51 #133 自锁防改的诚实边界",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_txt_20261211_e6f37a.txt:L30-L31"
+    },
+    {
+      "id": 134,
+      "title": "R51 #134 结构性不可违背",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_txt_20261212_379502.txt:L378-L379"
+    },
+    {
+      "id": 135,
+      "title": "R51 #135 全生命周期总纲",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_txt_20261123_8c4c78.txt:L16-L21"
+    },
+    {
+      "id": 136,
+      "title": "R51 #136 人工界面定位",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_txt_20261123_2962bd.txt:L16-L19"
+    },
+    {
+      "id": 137,
+      "title": "R51 #137 工作台双重定位",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_txt_20261122_72340c.txt:L20-L21"
+    },
+    {
+      "id": 138,
+      "title": "R51 #138 模块开关“零成本”定义",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_txt_20261123_100f4f.txt:L160-L161"
+    },
+    {
+      "id": 139,
+      "title": "R51 #139 可视化协议收敛",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_txt_20261211_5000de.txt:L11-L14"
+    },
+    {
+      "id": 140,
+      "title": "R51 #140 设计器同构原则",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_txt_20261123_361760.txt:L23-L26"
+    },
+    {
+      "id": 141,
+      "title": "R51 #141 主张台账审计的拒绝条件",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/v2/tools/claims_audit.py:L3"
+    },
+    {
+      "id": 142,
+      "title": "R51 #142 进度归档只读边界",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/tools/progress_archive.py",
+          "sha256": "fde408a5419512d062308104514ac2e7795e1b681168d95e8d708b4c1c79820e"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/v2/tools/progress_archive.py:L3"
+    },
+    {
+      "id": 143,
+      "title": "R51 #143 阶段/稳定审阅包一致性检查维度",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/tools/report_consistency.py",
+          "sha256": "0d1e49045f0cb5c8279b09d9cb879781b81c9152a5aa6f8ebf200226f91bb4f1"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/v2/tools/report_consistency.py:L1"
+    },
+    {
+      "id": 144,
+      "title": "R51 #144 锁校验报告必须可脚本解析",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+          "sha256": "36701bef9ec64f7bb02f20ec601b8e5bf1db7197f7752727e0dc4d2467ca5a1f"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/tools/lock.py",
+          "sha256": "13c918394764e63c376417770a93189499034abafecb2e9b7ab1da8d3a527810"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+      "source_ref": "unifiedsystem/v2/tools/lock.py:L609"
+    },
+    {
+      "id": 145,
+      "title": "R52 #145 文档与归档漂移审计的职责与只读边界",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/tools/doc_drift_audit.py",
+          "sha256": "ef0f106c4532df1e295ec6ab5a5def7bcd7bbe93e711a6c022bc05aebb49426b"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/v2/tools/doc_drift_audit.py:L1-L5"
+    },
+    {
+      "id": 146,
+      "title": "R52 #146 锁事实必须与当前磁盘封存值一致，且以带可信基线的实测 `LOCK_OK / exit_cod…",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/tools/doc_drift_audit.py",
+          "sha256": "ef0f106c4532df1e295ec6ab5a5def7bcd7bbe93e711a6c022bc05aebb49426b"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/v2/tools/doc_drift_audit.py:L32-L39"
+    },
+    {
+      "id": 147,
+      "title": "R52 #147 逐轮进度归档四件套定义",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/tools/doc_drift_audit.py",
+          "sha256": "ef0f106c4532df1e295ec6ab5a5def7bcd7bbe93e711a6c022bc05aebb49426b"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/v2/tools/doc_drift_audit.py:L64-L65"
+    },
+    {
+      "id": 148,
+      "title": "R52 #148 归档 manifest 的只读声明是硬字段",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/tools/doc_drift_audit.py",
+          "sha256": "ef0f106c4532df1e295ec6ab5a5def7bcd7bbe93e711a6c022bc05aebb49426b"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/v2/tools/doc_drift_audit.py:L72-L73"
+    },
+    {
+      "id": 149,
+      "title": "R52 #149 归档缺口只有两种合法状态",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/tools/doc_drift_audit.py",
+          "sha256": "ef0f106c4532df1e295ec6ab5a5def7bcd7bbe93e711a6c022bc05aebb49426b"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/v2/tools/doc_drift_audit.py:L75-L77"
+    },
+    {
+      "id": 150,
+      "title": "R52 #150 VERDICT 原件入仓不仅是复制报告",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/tools/doc_drift_audit.py",
+          "sha256": "ef0f106c4532df1e295ec6ab5a5def7bcd7bbe93e711a6c022bc05aebb49426b"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/v2/tools/doc_drift_audit.py:L103-L104"
+    },
+    {
+      "id": 151,
+      "title": "R52 #151 主目录派生文档也要防漂移",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/tools/doc_drift_audit.py",
+          "sha256": "ef0f106c4532df1e295ec6ab5a5def7bcd7bbe93e711a6c022bc05aebb49426b"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/v2/tools/doc_drift_audit.py:L155-L159"
+    },
+    {
+      "id": 152,
+      "title": "R52 #152 “保留旧红灯但标成当前实测”是必须拒绝的文档漂移",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/tests/test_r51_audit_fixes.py",
+          "sha256": "91cea6e9ad5a9d255f59ad38f54dea783f21e74460ce969d54fc896c2106e9b0"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/v2/tests/test_r51_audit_fixes.py:L35-L37"
+    },
+    {
+      "id": 153,
+      "title": "R52 #153 缺口检查的正负样本都要固定",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/tests/test_r51_audit_fixes.py",
+          "sha256": "91cea6e9ad5a9d255f59ad38f54dea783f21e74460ce969d54fc896c2106e9b0"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/v2/tests/test_r51_audit_fixes.py:L62-L64"
+    },
+    {
+      "id": 154,
+      "title": "R52 #154 修复报告的 PASS 有明确作用域",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/evidence/audit/R51-FIX-REPORT.md",
+          "sha256": "efcd223309fcf17d27e57860f36c2733a049a2a96c4155899b22947e7b84c06e"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/v2/evidence/audit/R51-FIX-REPORT.md:L11"
+    },
+    {
+      "id": 155,
+      "title": "R52 #155 结论口径禁令",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/evidence/audit/R51-FIX-REPORT.md",
+          "sha256": "efcd223309fcf17d27e57860f36c2733a049a2a96c4155899b22947e7b84c06e"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/v2/evidence/audit/R51-FIX-REPORT.md:L14"
+    },
+    {
+      "id": 156,
+      "title": "R52 #156 锁事实更新必须“历史归历史、当前归当前”",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/evidence/audit/R51-FIX-REPORT.md",
+          "sha256": "efcd223309fcf17d27e57860f36c2733a049a2a96c4155899b22947e7b84c06e"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/v2/evidence/audit/R51-FIX-REPORT.md:L27-L29"
+    },
+    {
+      "id": 157,
+      "title": "R52 #157 治理例外不是补造历史",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/evidence/audit/R51-FIX-REPORT.md",
+          "sha256": "efcd223309fcf17d27e57860f36c2733a049a2a96c4155899b22947e7b84c06e"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/v2/evidence/audit/R51-FIX-REPORT.md:L43-L44"
+    },
+    {
+      "id": 158,
+      "title": "R52 #158 文档/归档漂移机械审计覆盖维度被固定为清单",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/evidence/audit/R51-FIX-REPORT.md",
+          "sha256": "efcd223309fcf17d27e57860f36c2733a049a2a96c4155899b22947e7b84c06e"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/v2/evidence/audit/R51-FIX-REPORT.md:L54"
+    },
+    {
+      "id": 159,
+      "title": "R52 #159 AI 治理登记边界",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/evidence/audit/R51-FIX-REPORT.md",
+          "sha256": "efcd223309fcf17d27e57860f36c2733a049a2a96c4155899b22947e7b84c06e"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/v2/evidence/audit/R51-FIX-REPORT.md:L56"
+    },
+    {
+      "id": 160,
+      "title": "R52 #160 三项 P0 明确保持开放且不可 AI 冒充",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/evidence/audit/R51-FIX-REPORT.md",
+          "sha256": "efcd223309fcf17d27e57860f36c2733a049a2a96c4155899b22947e7b84c06e"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/v2/evidence/audit/R51-FIX-REPORT.md:L74-L76"
+    },
+    {
+      "id": 161,
+      "title": "R52 #161 里程碑归档治理例外的三条执行规则",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/evidence/progress-archives/ARCHIVE-EXCEPTION-R51.md",
+          "sha256": "696be337890fd259e6553bae1d93437453673050e635cb99bd010bcd9d4cfb90"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/v2/evidence/progress-archives/ARCHIVE-EXCEPTION-R51.md:L22-L24"
+    },
+    {
+      "id": 162,
+      "title": "R52 #162 例外的效力边界",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/evidence/progress-archives/ARCHIVE-EXCEPTION-R51.md",
+          "sha256": "696be337890fd259e6553bae1d93437453673050e635cb99bd010bcd9d4cfb90"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/v2/evidence/progress-archives/ARCHIVE-EXCEPTION-R51.md:L26"
+    },
+    {
+      "id": 163,
+      "title": "R52 #163 二元裁决必须拆成两个结论",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/evidence/audit/VERDICT-75-r50-post-fix/统一体系统v2-R50审核修复复核结论.md",
+          "sha256": "06900b654d81a76ab9aa81641843f3ac52a3fc1ae83603bff2bae1dce378692a"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/v2/evidence/audit/VERDICT-75-r50-post-fix/统一体系统v2-R50审核修复复核结论.md:L10-L11"
+    },
+    {
+      "id": 164,
+      "title": "R52 #164 审查边界声明",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/evidence/audit/VERDICT-75-r50-post-fix/统一体系统v2-R50审核修复复核结论.md",
+          "sha256": "06900b654d81a76ab9aa81641843f3ac52a3fc1ae83603bff2bae1dce378692a"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/v2/evidence/audit/VERDICT-75-r50-post-fix/统一体系统v2-R50审核修复复核结论.md:L13"
+    },
+    {
+      "id": 165,
+      "title": "R52 #165 结论摘要红线",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/evidence/audit/VERDICT-75-r50-post-fix/统一体系统v2-R50审核修复复核结论.md",
+          "sha256": "06900b654d81a76ab9aa81641843f3ac52a3fc1ae83603bff2bae1dce378692a"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/v2/evidence/audit/VERDICT-75-r50-post-fix/统一体系统v2-R50审核修复复核结论.md:L78"
+    },
+    {
+      "id": 166,
+      "title": "R52 #166 VERDICT 原件入仓要求",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/evidence/audit/VERDICT-76-r51/统一体系统v2-R51差异独立审核结论.md",
+          "sha256": "e76ef58b109419a745a6543f0dcb8c59b7afa8f8a6498d0c84e8d303803314ce"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/v2/evidence/audit/VERDICT-76-r51/统一体系统v2-R51差异独立审核结论.md:L59"
+    },
+    {
+      "id": 167,
+      "title": "R52 #167 外部独立参照不得由内部冒充或生成占位",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/evidence/audit/VERDICT-76-r51/统一体系统v2-R51差异独立审核结论.md",
+          "sha256": "e76ef58b109419a745a6543f0dcb8c59b7afa8f8a6498d0c84e8d303803314ce"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/v2/evidence/audit/VERDICT-76-r51/统一体系统v2-R51差异独立审核结论.md:L61"
+    },
+    {
+      "id": 168,
+      "title": "R52 #168 独立复核的取证基准",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/evidence/audit/VERDICT-77-r51-post-fix/统一体系统v2-R51修复后独立复核结论.md",
+          "sha256": "448bcdb7e1e0210ab2e7416c8d9f7112da331963e8f6754131aea455a1ab89dd"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/v2/evidence/audit/VERDICT-77-r51-post-fix/统一体系统v2-R51修复后独立复核结论.md:L7"
+    },
+    {
+      "id": 169,
+      "title": "R52 #169 人类终审不可代签",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/evidence/audit/VERDICT-77-r51-post-fix/统一体系统v2-R51修复后独立复核结论.md",
+          "sha256": "448bcdb7e1e0210ab2e7416c8d9f7112da331963e8f6754131aea455a1ab89dd"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/v2/evidence/audit/VERDICT-77-r51-post-fix/统一体系统v2-R51修复后独立复核结论.md:L57"
+    },
+    {
+      "id": 170,
+      "title": "R52 #170 归档例外的后续约束",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        },
+        {
+          "path": "v2/evidence/audit/VERDICT-77-r51-post-fix/统一体系统v2-R51修复后独立复核结论.md",
+          "sha256": "448bcdb7e1e0210ab2e7416c8d9f7112da331963e8f6754131aea455a1ab89dd"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/v2/evidence/audit/VERDICT-77-r51-post-fix/统一体系统v2-R51修复后独立复核结论.md:L61"
+    },
+    {
+      "id": 171,
+      "title": "R52 #171 事件不可变公理",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_text_20261107_afe26b.txt:L85-L88"
+    },
+    {
+      "id": 172,
+      "title": "R52 #172 事件优先级语义",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_text_20261107_afe26b.txt:L91-L92"
+    },
+    {
+      "id": 173,
+      "title": "R52 #173 引擎边界",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_text_20261107_afe26b.txt:L163-L166"
+    },
+    {
+      "id": 174,
+      "title": "R52 #174 定时器唯一性不变式",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_text_20261107_afe26b.txt:L215"
+    },
+    {
+      "id": 175,
+      "title": "R52 #175 定时器发布纪律",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_text_20261107_afe26b.txt:L219-L220"
+    },
+    {
+      "id": 176,
+      "title": "R52 #176 统一体不参与定时续订",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_text_20261107_afe26b.txt:L225-L226"
+    },
+    {
+      "id": 177,
+      "title": "R52 #177 前四条系统不变量",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_text_20261107_afe26b.txt:L319-L322"
+    },
+    {
+      "id": 178,
+      "title": "R52 #178 订阅唯一路径",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_text_20261107_afe26b.txt:L327"
+    },
+    {
+      "id": 179,
+      "title": "R52 #179 等价与确定性不变量",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_text_20261107_afe26b.txt:L329-L331"
+    },
+    {
+      "id": 180,
+      "title": "R52 #180 背压有界不变式",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_text_20261107_afe26b.txt:L332"
+    },
+    {
+      "id": 181,
+      "title": "R52 #181 能力归属原则",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_text_20261109_27e47a.txt:L12"
+    },
+    {
+      "id": 182,
+      "title": "R52 #182 唯一设计规范与唯一节点类型",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_text_20261109_27e47a.txt:L62-L64"
+    },
+    {
+      "id": 183,
+      "title": "R52 #183 “独立”的正确层级",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_text_20261109_27e47a.txt:L971-L974"
+    },
+    {
+      "id": 184,
+      "title": "R52 #184 术语判定表",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_text_20261109_27e47a.txt:L1004-L1008"
+    },
+    {
+      "id": 185,
+      "title": "R52 #185 独立算子引擎的否决结论",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_text_20261109_27e47a.txt:L1037"
+    },
+    {
+      "id": 186,
+      "title": "R52 #186 可视化强制交付原则",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_text_20261111_31e20d.txt:L8-L9"
+    },
+    {
+      "id": 187,
+      "title": "R52 #187 可视化验收标准必须具体到“打开某视图能看到某面板显示某字段”，不得用“理解正确”这类软标准",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_text_20261111_31e20d.txt:L53-L54"
+    },
+    {
+      "id": 188,
+      "title": "R52 #188 统一图形语法",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_text_20261111_31e20d.txt:L57-L59"
+    },
+    {
+      "id": 189,
+      "title": "R52 #189 固定原语约束落地",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_text_20261111_31e20d.txt:L281-L284"
+    },
+    {
+      "id": 190,
+      "title": "R52 #190 总体纲要的权威性",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_txt_20261209_549a15.txt:L5"
+    },
+    {
+      "id": 191,
+      "title": "R52 #191 引擎常数与改引擎即抽象错误",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_txt_20261209_549a15.txt:L48-L49"
+    },
+    {
+      "id": 192,
+      "title": "R52 #192 第三公理",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_txt_20261209_549a15.txt:L51-L55"
+    },
+    {
+      "id": 193,
+      "title": "R52 #193 第五公理（唯一实体）",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_txt_20261209_549a15.txt:L74-L77"
+    },
+    {
+      "id": 194,
+      "title": "R52 #194 耦合边界",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_txt_20261209_549a15.txt:L313-L316"
+    },
+    {
+      "id": 195,
+      "title": "R52 #195 形态生成原则",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_txt_20261212_200115.txt:L194-L195"
+    },
+    {
+      "id": 196,
+      "title": "R52 #196 化学类比的可执行检查",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_txt_20261212_200115.txt:L212-L215"
+    },
+    {
+      "id": 197,
+      "title": "R52 #197 协议的唯一依据与结构性不可违背",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_txt_20261212_fd6d81.txt:L11-L15"
+    },
+    {
+      "id": 198,
+      "title": "R52 #198 id 不可变语义",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_txt_20261212_fd6d81.txt:L48"
+    },
+    {
+      "id": 199,
+      "title": "R52 #199 容量/槽位等协议约束是结构性拒绝而非告警",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_txt_20261212_fd6d81.txt:L210"
+    },
+    {
+      "id": 200,
+      "title": "R52 #200 泡利不相容的协议化",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r52_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+          "sha256": "b5924fdbdc7c7611625b26081b5df424b176fb17abad62c1dad0d1d9aa921a5b"
+        },
+        {
+          "path": "v2/tests/test_r52_audit_fixes.py",
+          "sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d"
+        },
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8"
+        }
+      ],
+      "source_quote_list": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R52增补.md",
+      "source_ref": "unifiedsystem/docs/deepseek_txt_20261212_fd6d81.txt:L214-L215"
     }
-  ]
+  ],
+  "expected_total": 200
 }

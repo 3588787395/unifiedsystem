@@ -1,6 +1,6 @@
 """R50 P1-7：设计主张 → 可执行命令 / 原始证据 / 哈希 映射审计。
 
-拒绝：缺 88 条中任一条、缺 command、缺 evidence、证据哈希不符、或“只有截图/录屏”的伪证据通过项。
+拒绝：缺应覆盖条目（当前 R52 为 #1–#200 共 200 条）中任一条、缺 command、缺 evidence、证据哈希不符、或“只有截图/录屏”的伪证据通过项。
 用法: python3 v2/tools/claims_audit.py [--map PATH] [--json]
 """
 from __future__ import annotations
@@ -28,6 +28,9 @@ def audit_map(path: Path = DEFAULT_MAP) -> dict:
     rows = data.get("claims") if isinstance(data, dict) else None
     if not isinstance(rows, list):
         return {"ok": False, "claims_total": 0, "issues": ["映射缺少 claims 数组"], "rows": []}
+    expected_total = data.get("expected_total", 200) if isinstance(data, dict) else 200
+    if not isinstance(expected_total, int) or isinstance(expected_total, bool) or expected_total < 1:
+        return {"ok": False, "claims_total": 0, "issues": [f"expected_total 非法: {expected_total!r}"], "rows": []}
     by_id: dict[int, dict] = {}
     out_rows = []
     for idx, row in enumerate(rows):
@@ -73,13 +76,13 @@ def audit_map(path: Path = DEFAULT_MAP) -> dict:
         if verdict == "PASS" and not ev_paths:
             issues.append(f"#{cid} PASS 无有效证据")
         out_rows.append({"id": cid, "verdict": verdict, "command": command, "evidence_count": len(ev_paths), "non_image_evidence": non_image})
-    missing = [i for i in range(1, 89) if i not in by_id]
-    extra = [i for i in sorted(by_id) if i < 1 or i > 88]
+    missing = [i for i in range(1, expected_total + 1) if i not in by_id]
+    extra = [i for i in sorted(by_id) if i < 1 or i > expected_total]
     if missing:
         issues.append(f"缺主张条目: {missing}")
     if extra:
         issues.append(f"越界条目: {extra}")
-    return {"ok": not issues and len(by_id) == 88, "claims_total": len(by_id), "pass": sum(1 for r in out_rows if r["verdict"] == "PASS"), "fail": sum(1 for r in out_rows if r["verdict"] == "FAIL"), "open": sum(1 for r in out_rows if r["verdict"] == "OPEN"), "issues": issues, "rows": out_rows}
+    return {"ok": not issues and len(by_id) == expected_total, "claims_total": len(by_id), "pass": sum(1 for r in out_rows if r["verdict"] == "PASS"), "fail": sum(1 for r in out_rows if r["verdict"] == "FAIL"), "open": sum(1 for r in out_rows if r["verdict"] == "OPEN"), "issues": issues, "rows": out_rows}
 
 
 def main(argv: list[str] | None = None) -> int:

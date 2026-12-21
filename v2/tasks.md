@@ -108,7 +108,7 @@
   - [x] 验收 C6
 
 **阶段 1 退出**：C1–C6 全过；主路径 ≤2000 行；引擎相对冻结锁零改动（判据见 `v2/spec.md` §10）。阶段 1 程序门禁在 R50/R51 候选上由 `pytest -q v2/tests/test_stage1_vertical.py v2/tests/test_pipeline_e2e.py v2/tests/test_st2_six_names.py` 实测 30 passed 复核；独立审核/稳定治理门禁仍按下方口径保持开放，不因测试全绿冒充稳定版通过。
-> **复验状态（2026-12-21 R50/R51 实测）**：当前候选基线为 `stable-candidate-r51`（R51 审核修复/证据同步后指向最终提交；上一候选 `stable-candidate-r50`=`4462c1d`），`seal.lock.json` 与磁盘七组一致；带基线 `V2_BASELINE_LOCK=v2/evidence/r24/base-lock-before-r24.json python v2/tools/lock.py status` → **LOCK_OK exit 0**，不带基线 fail-closed `baseline_missing` exit 1。`engine/timer.py` 当前无差异；`HEAD 4b394f1` / VERDICT-42 的复验是 2026-12-20 历史快照，2026-12-18 的 8 MISMATCH 仅作历史时点，不代表当前状态。阶段/稳定版仍不得宣称完成：固定 reviewer、外部 G1/G2、人类终审未闭环。
+> **复验状态（2026-12-21 R52 实测）**：当前候选基线为 `stable-candidate-r52`（R52 VERDICT-78 修复：claims #1–#200、清单入仓、audit README 与动态 VERDICT 审计同步；上一候选 `stable-candidate-r51`=`1ff82cb`，历史 `stable-candidate-r50`=`4462c1d`），`seal.lock.json` 与磁盘七组一致；带基线 `V2_BASELINE_LOCK=v2/evidence/r24/base-lock-before-r24.json python v2/tools/lock.py status` → **LOCK_OK exit 0**，不带基线 fail-closed `baseline_missing` exit 1。`engine/timer.py` 当前无差异；`HEAD 4b394f1` / VERDICT-42 的复验是 2026-12-20 历史快照，2026-12-18 的 8 MISMATCH 仅作历史时点，不代表当前状态。阶段/稳定版仍不得宣称完成：固定 reviewer、外部 G1/G2、人类终审未闭环。
 
 ## 阶段 2 · 协议全空间（语义完备试验系统，硬门禁）
 

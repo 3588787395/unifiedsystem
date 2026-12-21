@@ -1,12 +1,12 @@
 {
   "schema": "v2.stable-review.candidate-pointer.v1",
-  "candidate_tag": "stable-candidate-r51",
+  "candidate_tag": "stable-candidate-r52",
   "resolve_commit": "git rev-parse stable-candidate-r51^{commit}",
   "scope": "R51 strict-audit fixes for VERDICT-76 P1-4..P1-8/P2-9 + doc_drift_audit + DECISION-AJ/AK; candidate tag stable-candidate-r51 points final synced commit; hosted CI/v2-seal for r51 pending; clean clone r51 reproduce recorded after evidence sync; any later commit invalidates this stable review target",
-  "seal_lock_sha256": "db5b76d57987a436d69f23237463af5329b09650b465ce1de4fa70439e6d18bf",
-  "manifest_sha256": "305174c88073656a988aa753abee6939dc567625e3473285cc5672f2489b6ae0",
+  "seal_lock_sha256": "67325ab0153109708066f6da5c9d9331ad120696e2a816dd7213a70d89c2900b",
+  "manifest_sha256": "6cc1650ac53273d339b439c2cb540988dea55002eb77927f80b91a6401735f09",
   "manifest_file": "v2/evidence/stable-review/MANIFEST.json",
-  "reproduce_expected_sha256": "31de1dc94c332d5c02caf715c18341052e7709f6f136ada8d61fdefcefc272a7",
+  "reproduce_expected_sha256": "226228eb1f488731001df649b90eebf2921fe418d9b533a61f63711e4340bc62",
   "hosted_archive": null,
   "invalidated_by": [
     "any commit not reachable from candidate tag",
@@ -24,5 +24,6 @@
   "worktree_seal_sha256_note": "本 pointer 的 seal_lock_sha256 / manifest_sha256 / reproduce_expected_sha256 均按当前磁盘重算；候选 tag stable-candidate-r51（含 R51 文档/归档修复、AJ/AK 治理单与封存）；上一候选 r50 仅作历史。",
   "r49_note": "R42-R49: workbench param/stream/engine test-body/life_gate gates; codegen_templates zero Event literals (config-driven fail-closed); lock tracked group covers all seven-group-outside production files; lock/independence unified exact 2 distinct non-author approvers except low&&approvers=[]; DECISION-Y/Z approved by mentor+independent AI internal agents; full pytest 688 passed, test_first 75/0, independence 26/0, LOCK_OK with baseline; AI internal only, human sign-off blank, external G1/G2 WAITING_EXTERNAL_INPUT; clean clone r49 reproduce pending",
   "r50_note": "R50: P0-1 meta *Event empty/codegen catalog defaults; P1-4 operators 1034 lines <=1277 RESOURCE_SCHEMAS=15 + AUX_SCHEMAS; P1-5 lock status/scanner --json with exit_code/diff_files/reason_class; P1-6 progress_archive four-file archives r33/r34/r35/r36/r41/r49/r50; P1-7 claims_audit 88 claims (84 PASS/4 OPEN) rejects screenshot-only; P2-8 report_consistency; AC (11 files) approved by mentor+independent AI internal agents, AE low-risk auto for E2E wait race, seal sha256 90edc26f…; full pytest 695 passed; AI internal only, human sign-off blank, external G1/G2 WAITING_EXTERNAL_INPUT; hosted r50 CI/v2-seal still open",
-  "r51_note": "R51: 修复 VERDICT-76 P1-4..P1-8/P2-9；补 r37-r40 真实提交归档、r42-r48 治理例外、VERDICT-75/76 入仓；新增 doc_drift_audit.py + 6 回归并归 L3；DECISION-AJ/AK/AL/AM/AN/AO/AP 低风险自动登记，重封 seal sha256 db5b76d5…；test_first 86/0、independence issues=[]（42 decisions）、claims 88(84 PASS/4 OPEN)、clean-clone r51 701 passed、normalized 1720B sha 5362f718…；AI 内部修复不构成人类终审/稳定版放行；人类/外部 G1G2/托管 CI/VERDICT-77 修复后独立复审已出具：内部修复复核 PASS、稳定版放行 FAIL；人类终审/外部 G1G2/托管 CI 仍开放"
+  "r51_note": "R51: 修复 VERDICT-76 P1-4..P1-8/P2-9；补 r37-r40 真实提交归档、r42-r48 治理例外、VERDICT-75/76 入仓；新增 doc_drift_audit.py + 6 回归并归 L3；DECISION-AJ/AK/AL/AM/AN/AO/AP 低风险自动登记，重封 seal sha256 db5b76d5…；test_first 86/0、independence issues=[]（42 decisions）、claims 88(84 PASS/4 OPEN)、clean-clone r51 701 passed、normalized 1720B sha 5362f718…；AI 内部修复不构成人类终审/稳定版放行；人类/外部 G1G2/托管 CI/VERDICT-77 修复后独立复审已出具：内部修复复核 PASS、稳定版放行 FAIL；人类终审/外部 G1G2/托管 CI 仍开放",
+  "r52_note": "R52: 修复 VERDICT-78 P1-1..P1-4/P2-2：claims #1-#200（196 PASS/0 FAIL/4 OPEN）、R51/R52 清单+lists MANIFEST 入仓、audit README 收录 VERDICT-77/78 并同步 r52/706 passed、doc_drift_audit 动态全 VERDICT 目录+README 校验；DECISION-AQ-r52-audit-fixes 经 mentor-agent + independent-auditor 双 AI 审批（非人类）seal sha256 67325ab0…；人类终审/外部 G1G2/托管 CI/R52 修复后复审仍开放，稳定版 FAIL。"
 }

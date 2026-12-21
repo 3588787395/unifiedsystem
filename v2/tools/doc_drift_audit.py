@@ -1,7 +1,7 @@
 """R51：文档/归档漂移机械审计。
 
-检查：tasks/checklist/audit README 是否同步当前候选与锁事实；逐轮进度归档是否四件齐备或有治理例外；
-VERDICT-75 原件是否入仓且哈希一致；可选检查主项目目录的功能函数清单/完备性历史快照声明。
+检查：tasks/checklist/audit README 是否同步当前候选/锁事实/最新 VERDICT 与测试计数；逐轮进度归档是否四件齐备或有治理例外；
+全部已入仓 VERDICT-* 目录（含 MANIFEST）原件是否哈希一致；可选检查主项目目录的功能函数清单/完备性历史快照声明。
 只读，不修改文件、不 seal、不替代人类/外部审批。
 用法: python3 v2/tools/doc_drift_audit.py [--json] [--repo PATH] [--main-dir PATH]
 """
@@ -105,6 +105,39 @@ def check_verdict_dir(d: Path, repo: Path | None = None) -> list[str]:
     return issues
 
 
+def verdict_codes(audit_root: Path) -> list[str]:
+    codes: set[str] = set()
+    if audit_root.is_dir():
+        for p in audit_root.iterdir():
+            m = re.match(r"(VERDICT-\d+)", p.name)
+            if m:
+                codes.add(m.group(1))
+    return sorted(codes, key=lambda x: int(x.split("-")[1]))
+
+
+def check_readme_text(text: str, candidate_tag: str, passed: int, codes: list[str]) -> list[str]:
+    issues: list[str] = []
+    required = [c for c in codes if int(c.split("-")[1]) >= 75]
+    for code in ("VERDICT-75", "VERDICT-76", "VERDICT-77"):
+        if code not in required:
+            required.append(code)
+    for code in required:
+        if code not in text:
+            issues.append(f"audit README 未收录 {code}")
+    m = re.search(r"\*\*当前候选\*\*：`([^`]+)`", text)
+    if not m:
+        issues.append("audit README 缺 **当前候选** 段")
+    elif candidate_tag and m.group(1) != candidate_tag:
+        issues.append(f"audit README 当前候选过期: {m.group(1)} != {candidate_tag}")
+    if passed and f"{passed} passed" not in text:
+        issues.append(f"audit README 未写当前测试计数 {passed} passed")
+    if "695 passed" in text:
+        issues.append("audit README 仍保留 R50 旧测试计数 695 passed")
+    if "当前实测 `python v2/tools/lock.py status` = **exit 1" in text:
+        issues.append("audit README 仍保留过期当前锁红灯表述")
+    return issues
+
+
 def check_repo(repo: Path = DEFAULT_REPO) -> dict[str, Any]:
     repo = Path(repo)
     v2 = repo / "v2"
@@ -125,18 +158,34 @@ def check_repo(repo: Path = DEFAULT_REPO) -> dict[str, Any]:
     checklist_text = _read(v2 / "checklist.md")
     issues.extend(check_checklist_text(checklist_text, seal_hash))
     issues.extend(check_tasks_text(_read(v2 / "tasks.md"), tag))
-    readme = _read(v2 / "evidence/audit/README.md")
-    for verdict in ("VERDICT-75", "VERDICT-76"):
-        if verdict not in readme:
-            issues.append(f"audit README 未收录 {verdict}")
-    if "当前实测 `python v2/tools/lock.py status` = **exit 1" in readme:
-        issues.append("audit README 仍保留过期当前锁红灯表述")
+    audit_root = v2 / "evidence/audit"
+    readme = _read(audit_root / "README.md")
+    codes = verdict_codes(audit_root)
+    checks["verdict_codes"] = codes
+    try:
+        expected = json.loads(_read(v2 / "evidence/stable-review/reproduce-expected.json"))
+        passed = int((expected.get("expected_invariants") or {}).get("pytest_passed") or 0)
+    except Exception:
+        passed = 0
+    checks["expected_pytest_passed"] = passed
+    issues.extend(check_readme_text(readme, tag, passed, codes))
     m = re.search(r"r(\d+)$", tag)
     end_round = int(m.group(1)) if m else 50
     checks["archive_end_round"] = end_round
     issues.extend(check_archive_coverage(v2 / "evidence/progress-archives", 33, end_round))
-    issues.extend(check_verdict_dir(v2 / "evidence/audit/VERDICT-75-r50-post-fix", repo))
-    issues.extend(check_verdict_dir(v2 / "evidence/audit/VERDICT-76-r51", repo))
+    checked_dirs = []
+    for d in sorted(audit_root.glob("VERDICT-*")):
+        if not d.is_dir():
+            continue
+        vm = re.match(r"VERDICT-(\d+)", d.name)
+        if not vm or int(vm.group(1)) < 75:
+            continue
+        if not (d / "MANIFEST.json").is_file():
+            issues.append(f"VERDICT 缺 MANIFEST.json: {d.name}")
+            continue
+        checked_dirs.append(d.name)
+        issues.extend(check_verdict_dir(d, repo))
+    checks["verdict_dirs_checked"] = checked_dirs
     return {"ok": not issues, "issues": issues, "checks": checks}
 
 
