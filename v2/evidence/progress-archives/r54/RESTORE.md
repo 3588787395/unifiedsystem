@@ -1,7 +1,7 @@
 # r54 只读进度归档恢复说明
 
-- 归档：`unifiedsystem-r54-progress.tar.gz`（4474140 字节，2238 个文本/源码文件）
-- 来源：`stable-candidate-r54` → `3520d64359ce01ab175adef5a2c2e27ba8bc00f5`
+- 归档：`unifiedsystem-r54-progress.tar.gz`（4474138 字节，2238 个文本/源码文件）
+- 来源：`stable-candidate-r54` → `653a450422c6684c36c39aaa4de804668db91609`
 - 锁哈希：归档前后 `b24a1ea8ccb17157ed7ba1b730aecaa0dd7004da03f68d6932c33370bfc683d6` 一致（未审批、未上锁）
 
 ## 恢复
