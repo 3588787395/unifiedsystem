@@ -99,3 +99,5 @@
 
 **人类终审结论（须人类填写）**：____________________________________
 
+
+- **测试副作用提示（VERDICT-80）**：全量 pytest 会改写 tracked `v2/evidence/ui-e2e-r18/ui-e2e-evidence.json`；主工作树每次全量后须恢复该文件，候选状态以 clean 工作树和归档 0 mismatch 为准。

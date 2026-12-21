@@ -1,5 +1,5 @@
 {
-  "generated_at": 1797850590.3978302,
+  "generated_at": 1797851153.400304,
   "rule": "test mtime_ns <= impl mtime_ns 且双方 sha256 留档；违反由 check 拒绝并定位",
   "entries": [
     {
@@ -773,7 +773,7 @@
       "test_sha256": "91cea6e9ad5a9d255f59ad38f54dea783f21e74460ce969d54fc896c2106e9b0",
       "impl_sha256": "ac52ac18430d13d5c89811b86fe24d4728fc072741877382f9a0a14ab3564fab",
       "test_mtime_ns": 1797843535000602000,
-      "impl_mtime_ns": 1797850590239970414,
+      "impl_mtime_ns": 1797851153342925320,
       "order_ok_at_record": true
     },
     {
@@ -782,25 +782,25 @@
       "test_sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d",
       "impl_sha256": "ac52ac18430d13d5c89811b86fe24d4728fc072741877382f9a0a14ab3564fab",
       "test_mtime_ns": 1797849819721387000,
-      "impl_mtime_ns": 1797850590239970000,
+      "impl_mtime_ns": 1797851153342925000,
       "order_ok_at_record": true
     },
     {
       "test": "v2/tests/test_r33_delivery_packets.py",
       "impl": "v2/evidence/stable-review/STABLE-HUMAN-REVIEW-PACKET.md",
       "test_sha256": "07f296b1a2cb123f7edf0be710dbbc7468899f665e3332698b3211ecf9843312",
-      "impl_sha256": "f185b48d4d9fe561f74deb1759c9f4f72bf4ab4e0c7ddba740e20683c6769929",
+      "impl_sha256": "26bed0343a41b96dec572ad48c3bbb4c99a7fa83946393709b9a72b9eb819b6a",
       "test_mtime_ns": 1797849745338523000,
-      "impl_mtime_ns": 1797850590250970394,
+      "impl_mtime_ns": 1797851153351925303,
       "order_ok_at_record": true
     },
     {
       "test": "v2/tests/test_r52_audit_fixes.py",
       "impl": "v2/evidence/audit/claims/CLAIMS-MAP.json",
       "test_sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d",
-      "impl_sha256": "4a502d015e269e8bf4786a546c55c7d16957f531cad2bb1520ab45b6dcbdb126",
+      "impl_sha256": "eadd74a32addca1b8c9adf82614e5b1f5bf3641e78801a5e5e17b388706c03c5",
       "test_mtime_ns": 1797849819721387000,
-      "impl_mtime_ns": 1797850590264970368,
+      "impl_mtime_ns": 1797851153359925289,
       "order_ok_at_record": true
     }
   ],

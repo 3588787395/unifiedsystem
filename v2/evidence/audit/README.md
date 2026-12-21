@@ -137,3 +137,8 @@
 
 - 目录：`VERDICT-79-r52-post-fix/`，文件：`统一体系统v2-R52修复后独立复核结论.md`。
 - 裁决：R52 修复复核 **FAIL/REJECTED**（仅程序/内部证据）；VERDICT-78 的 P1-1..P1-4 与 P2 #150/#182/#189 已实测闭环；新发现 pointer 文本字段滞后、packet/known 残留 `independence 43/0`、r52 归档 resolved_commit 与推进后 tag 的父子关系未显式记录，均已进入最终同步修复。稳定版放行仍 FAIL。
+
+## VERDICT-80（R52 最终同步第二次复核）
+
+- 目录：`VERDICT-80-r52-final-post-fix/`，文件：`统一体系统v2-R52修复后独立复核结论-第二次.md`。
+- 裁决：R52 修复复核 **FAIL/REJECTED**（仅程序/内部证据）；VERDICT-79 三项 P1 在提交树/元数据层已闭环（pointer 同步、packet/known 45/0、归档 resolved_commit=tag 9bccb21），但全量 pytest 副作用改写 tracked `v2/evidence/ui-e2e-r18/ui-e2e-evidence.json` 导致工作树脏、tar 与磁盘 1 mismatch；已恢复该文件并记录副作用。稳定版放行仍 FAIL。

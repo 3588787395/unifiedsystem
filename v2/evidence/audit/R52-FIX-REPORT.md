@@ -67,3 +67,5 @@
 5. **既有残差**：P1-E `signal_pool` 子体内联、`dashboard.frames` 旁路观测、`test.requests` 外部注入入口、numeric-behavior-spec 草案、阶段4/REQ-01/11/13/15 稳定治理 fail。
 
 **最终口径：R52 P1/P2 与 VERDICT-79 的 3 项元数据 P1 修复闭环、clean-clone 706 passed；稳定版放行仍为 FAIL。**
+
+- **全量 pytest 副作用与工作树恢复（VERDICT-80 P1/P2）**：全量 pytest 会改写 tracked 证据 `v2/evidence/ui-e2e-r18/ui-e2e-evidence.json`（随机端口/临时目录/时间戳/哈希）；VERDICT-80 复核期间因此出现脏树与归档磁盘 1 mismatch。已执行 `git checkout -- v2/evidence/ui-e2e-r18/ui-e2e-evidence.json` 恢复为候选提交内容，并在后续验证中避免于主工作树跑全量 pytest（如需全量在隔离克隆运行，或跑后恢复并复核 git status clean/归档 0 mismatch）。该副作用作为 P2 残差记录，不伪造测试结果。
