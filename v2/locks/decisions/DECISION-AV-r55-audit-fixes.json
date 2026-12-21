@@ -1,0 +1,54 @@
+{
+  "id": "AV-r55-audit-fixes",
+  "title": "R55 VERDICT-90 修复：R55 清单入仓、claims #1–#368 扩展、claims_audit 368、测试断言与 R51 #141 同步",
+  "author": "lead",
+  "status": "approved",
+  "created": "2026-12-21T22:38:00+08:00",
+  "change": "1) R55 清单 #313–#368（56 条/52 文件）入仓，lists MANIFEST 7 文件 total_claims=368（注明 baseline 字段为历史）；2) CLAIMS-MAP 扩至 #1–#368（364 PASS/0 FAIL/4 OPEN），新增 #313–#368；3) claims_audit docstring/default 368；4) test_r50/test_r52 断言同步 368/7 清单/364 pass/369 越界；5) R51 #141 引文、设计观点、验收条件同步为 R55/#1–#368/claims_total=368/pass=364/open=4；6) VERDICT-89/90 报告与 MANIFEST 入仓。",
+  "evidence": "VERDICT-90-r55 报告与 MANIFEST 入仓；R55 逐字/行号/去重 56 条核验 0 mismatch；claims_audit --json 368=364 PASS+4 OPEN；VERDICT-89 入仓。",
+  "document_basis": "VERDICT-90 P1-1..P1-3；v2/specs/independence-policy.md §2；AI 内部测试版审批非人类、非稳定版放行；不伪造人类/外部审批。",
+  "rollback": "按 sha256_before 还原各已跟踪文件（HEAD=289577c 对应 blob）并按有效审批重封；不影响 R54 历史 tag。",
+  "approval_note": "需两名互异非作者 AI 审批代理（mentor-agent:o_000bLRTX9Lw 与 independent-auditor:o_000bBfP5VeO）按最新磁盘哈希复核后批准；AI 内部审批仅测试版，不构成人类终审或稳定版放行。",
+  "approvers": [
+    "mentor-agent:o_000bLRTX9Lw",
+    "independent-auditor:o_000bBfP5VeO"
+  ],
+  "approval_records": [
+    {
+      "approver": "mentor-agent:o_000bLRTX9Lw",
+      "decision": "approved",
+      "recorded_at": "2026-12-21T22:38:12+08:00",
+      "basis": "AI 内部审批代理 mentor-agent:o_000bLRTX9Lw（非人类、非作者 lead；AI 内部测试版审批，非稳定版放行；不代签人类）：approved。按当前磁盘独立复核 DECISION-AV-r55-audit-fixes.json（审批前 sha256=35413ea8bb8f68af57bf8e0cb205cc7fe4f7416d691c34a06411d410e5f4d846；author=lead，6 个 changed_files；审批单预置 approvers 已含 mentor-agent:o_000bLRTX9Lw 与 independent-auditor:o_000bBfP5VeO，本次核验保留，independent-auditor 审批记录留待其自行追加）：6 项 sha256_after 均与当前磁盘一致；5 个已跟踪 before 均等于 HEAD(289577c) blob，R55 清单 before=null 且未跟踪、当前 sha256=b8774b40176ecdb0e2f419b4e73e3015f3f25a8c974ed306cb63e4807335bbdb 与主目录原件一致。diff 合理：claims_audit.py docstring/default 同步 R55/#1–#368/368；test_r50/test_r52 断言同步 368/7 清单/364/369 越界，R52 引文回归扩至 368 全量仓内源；lists MANIFEST total_claims=368、7 文件 bytes/sha256 磁盘复算全部一致（含 R55 #313–#368 56 条 54153 字节，并注明 baseline 字段为 R51 历史登记）；R51 #141 引文/观点/验收同步 R55 368/364/4。实测 python3 v2/tools/claims_audit.py --json → ok=true claims_total=368 pass=364 fail=0 open=4 issues=[]（OPEN 仅 #40/#42/#44/#69）；CLAIMS-MAP expected_total=368、id 1..368；R55 56 条逐行回读 0 mismatch；定向 quote-368 与 claims-368 两测试 2 passed。未伪造人类/外部审批；仅修改本审批单写入 approved 与本人记录，未 seal、未改其他文件；不构成人类终审或稳定版放行。"
+    },
+    {
+      "approver": "independent-auditor:o_000bBfP5VeO",
+      "decision": "approved",
+      "recorded_at": "2026-12-21T22:40:39+08:00",
+      "basis": "AI 独立审核代理 independent-auditor:o_000bBfP5VeO（非人类、非作者 lead、不 seal、不代签人类；AI 内部测试版审批，非稳定版放行）：approved。按当前磁盘复核 DECISION-AV-r55-audit-fixes.json（审批前 sha256=81ddc5f090b8a09f3a0d63408a79d43a415d1ebf074374675d64feed350c3e25；mentor 已签、author=lead、HEAD=289577c、6 个 changed_files）：6 项 sha256_after 均与当前磁盘一致；5 个已跟踪 before 均为 HEAD blob（claims_audit.py、test_r50、test_r52、lists MANIFEST、R51 清单），R55 清单 before=null 且当前 untracked、sha=b8774b40176ecdb0e2f419b4e73e3015f3f25a8c974ed306cb63e4807335bbdb 与主目录一致。逻辑复核：claims_audit.py docstring/default 为 R55/#1–#368/368；lists MANIFEST 7 文件 total_claims=368、全部 bytes/sha256 磁盘复算一致；R51 #141 逐字引文与 claims_audit.py:L3 精确一致，设计观点/验收条件同步 R55/368/364/4；R55 #313–#368 共 56 条逐字/行号回到源文件复算 0 mismatch；CLAIMS-MAP expected_total=368、id 1..368；python3 v2/tools/claims_audit.py --json 实测 ok=true claims_total=368 pass=364 fail=0 open=4 issues=[]（OPEN 仅 #40/#42/#44/#69）；定向 quote-368、claims-368、claims_audit-368 3 用例在 /tmp 副本实跑 3 passed。说明：全量 r33/r50/r51/r52 定向当前 17 passed/5 failed，失败为批准前尚未重封/建 r55 tag/归档（pointer 仍 r54、expected captured_from_commit 仍 r54）以及 packet/KNOWN 已写 independence 48/0 而 expected 仍 47/0、doc_drift 缺 r55 归档等封存后同步项，均不在本审批单 6 个 changed_files 内，须在批准后重封/tag/归档/最终复核阶段闭环，不得据此宣称稳定版通过。仅修改本审批单追加本人记录（status 保持 approved），未 seal、未改其他文件；本记录为 mentor-agent 之外第 2 名互异非作者 AI 审批；不构成人类终审或稳定版放行，稳定版仍 FAIL。"
+    }
+  ],
+  "changed_files": [
+    "v2/tools/claims_audit.py",
+    "v2/tests/test_r50_audit_fixes.py",
+    "v2/tests/test_r52_audit_fixes.py",
+    "v2/evidence/audit/claims/lists/MANIFEST.json",
+    "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
+    "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R55增补.md"
+  ],
+  "sha256_before": {
+    "v2/tools/claims_audit.py": "89973694b6a96202c84727e06a2e7b45c96bf816d549cfc161131257881e19da",
+    "v2/tests/test_r50_audit_fixes.py": "83c1e3f9d5ae2e83e674c8f0c1bfefb8714be977126708fa3ec91b1d3466aed8",
+    "v2/tests/test_r52_audit_fixes.py": "b7dd21b08e798821075b305c4c3648735fb7e4a1ee90c5c065a18844838a8fc1",
+    "v2/evidence/audit/claims/lists/MANIFEST.json": "41370c2311c623eea6032ebca6e89b63b152eee7bf026a9c64f81088576cd005",
+    "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md": "aadbc1105316fb8414eaec8f98a9bbd8b7246b6db89e6a642a31b2c0045611d3",
+    "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R55增补.md": null
+  },
+  "sha256_after": {
+    "v2/tools/claims_audit.py": "3a4b7dec7ed065a5a80ccdfe67337b2ebc48eaf1ba799de80c1c76fb830be72b",
+    "v2/tests/test_r50_audit_fixes.py": "1c44a68e091e5d5ee9058cefc9dd13c6f4ef8219cc0be1ac49a95dbf1be90ee9",
+    "v2/tests/test_r52_audit_fixes.py": "70ca7b8b93a2286b5650ae6d499633220e841ab03b7a2463677362b21300bde1",
+    "v2/evidence/audit/claims/lists/MANIFEST.json": "c93591b85b32ad4244afd631add247e0091bfd2f5138b462b5f7e037ba916a8f",
+    "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md": "cefba79b7373ed57dacd671291d6fea0a34375c1667bae5f8a331a96f40cd869",
+    "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R55增补.md": "b8774b40176ecdb0e2f419b4e73e3015f3f25a8c974ed306cb63e4807335bbdb"
+  }
+}

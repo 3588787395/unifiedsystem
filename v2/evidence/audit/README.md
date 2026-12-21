@@ -44,14 +44,14 @@
 | VERDICT-77 | `VERDICT-77-r51-post-fix/统一体系统v2-R51修复后独立复核结论.md` | **审核原件** | R51 修复后独立复核：**修复复核 PASS（仅程序/内部证据）；稳定版放行 FAIL**（人类/外部/托管开放） |
 | VERDICT-78 | `VERDICT-78-r52/统一体系统v2-R52差异独立审核结论.md` | **审核原件** | R52 差异独立审核（修复前）：**FAIL/REJECTED**；R52 56 条引文/行号/去重 PASS；发现 4 类 P1（claims 仍 88、README 未收录 VERDICT-77 且当前状态过期、doc_drift_audit 硬编码 75/76、R51/R52 清单未入仓）+ P2 建议；已进入 R52 修复 |
 
-## 当前状态（2026-12-21 R54 修复封存后；机器输出为准，不是声明）
+## 当前状态（2026-12-21 R55 修复封存后；机器输出为准，不是声明）
 
-- **当前候选**：`stable-candidate-r54`（以 `CANDIDATE-POINTER.json` 与 `stable-candidate-r54` tag 指向提交为准）。**生效最新独立裁决为 VERDICT-88（R54 修复后最终独立复核内部 PASS；稳定版放行仍 FAIL；VERDICT-87 修复前 FAIL 与 VERDICT-86 内部 PASS 为历史）**：人类终审空白、外部 G1/G2 `WAITING_EXTERNAL_INPUT, ok:false`、R50/R51/R52/R53 托管 CI/v2-seal 未归档。
+- **当前候选**：`stable-candidate-r55`（以 `CANDIDATE-POINTER.json` 与 `stable-candidate-r55` tag 指向提交为准）。**生效最新独立裁决为 VERDICT-90（R55 修复前审核 FAIL/REJECTED，P1 修复轮处理中；R54 修复后复核 VERDICT-88/89 内部 PASS 为历史）；稳定版放行仍 FAIL**：人类终审空白、外部 G1/G2 `WAITING_EXTERNAL_INPUT, ok:false`、R50/R51/R52/R53/R54/R55 托管 CI/v2-seal 未归档。
 - **用锁校验（只读）**：带基线 `V2_BASELINE_LOCK=v2/evidence/r24/base-lock-before-r24.json python v2/tools/lock.py status --json` → **exit_code=0 / reason_class=ok / diff_files=[]**；不带基线 fail-closed `baseline_missing` exit 1。当前 `seal.lock.json` sha256 以 `v2/locks/seal.lock.json` 磁盘为准（历史 2026-12-18 的 exit 1 / 8 MISMATCH 仅作历史记录）。
 - **造锁/重封**：任何 `lock.py seal` 必须由有效审批单覆盖改动文件；AI 内部审批标注非人类，不构成人类签署。
 - **治理审批**：R52 记录低风险治理单后以 `independence_check.py` 实测为准；不伪造人类审批。
 - **阶段 1 凭证**：`v2/evidence/stage1/REPORT.md` 为阶段 1 时点快照；VERDICT-10 历史结论保留；R52 不宣称阶段门稳定治理通过。
-- **金句清单与主张台账**：R51 #89–#144、R52 #145–#200、R53 #201–#256、R54 #257–#312 增补原件已入仓 `v2/evidence/audit/claims/lists/`（含 MANIFEST 哈希）；`CLAIMS-MAP.json` 扩展为 **#1–#312 共 312 条（308 PASS / 0 FAIL / 4 OPEN）**，OPEN 仅人类/外部项 #40/#42/#44/#69。
+- **金句清单与主张台账**：R51 #89–#144、R52 #145–#200、R53 #201–#256、R54 #257–#312、R55 #313–#368 增补原件已入仓 `v2/evidence/audit/claims/lists/`（含 MANIFEST 哈希）；`CLAIMS-MAP.json` 扩展为 **#1–#368 共 368 条（364 PASS / 0 FAIL / 4 OPEN）**，OPEN 仅人类/外部项 #40/#42/#44/#69。
 - **修复记录**：`v2/evidence/audit/R51-FIX-REPORT.md` 与 `v2/evidence/audit/R52-FIX-REPORT.md`（R52 内部修复与 clean-clone 实测；稳定版仍 FAIL）。
 - **测试**：当前 clean-clone 归一化基线 **706 passed**（以 `reproduce-expected.json` 为准）；测试全绿不等于稳定版通过。
 
@@ -167,3 +167,13 @@
 
 - 目录：`VERDICT-88-r54-final-post-fix/`，文件：`统一体系统v2-R54修复后独立复核结论.md` 与 `MANIFEST.json`。
 - 裁决：R54 修复后最终复核（仅程序/内部证据）**PASS**；稳定版放行 **FAIL**（人类终审、外部 G1/G2、R54 托管 CI/v2-seal 仍开放）。P0=0/P1=0；实测 clean-clone 706 passed、independence 47/0、claims 312=308+4、test_first 89/0、r54 归档 0 mismatch；P2 为隔离 pytest 纪律。
+
+## VERDICT-89（R54 修复后最终复核补充确认）
+
+- 目录：`VERDICT-89-r54-final-confirm/`，文件：`统一体系统v2-R54修复后独立复核结论-第二次.md` 与 `MANIFEST.json`。
+- 裁决：R54 最终候选 S5 补充确认（仅程序/内部证据）**PASS**；稳定版放行 **FAIL**。确认 VERDICT-88 P2-1 已闭环（报告入仓、README/终审包同步），无 code/config/lock/test 变化。
+
+## VERDICT-90（R55 修复前审核）
+
+- 目录：`VERDICT-90-r55/`，文件：`统一体系统v2-R55差异独立审核结论.md` 与 `MANIFEST.json`。
+- 裁决：R55 修复前 **FAIL/REJECTED**（仅程序/内部证据）；#313–#368 56 条/52 源引文逐字/行号/去重与 claims 368=364+4、测试 22 passed 主体通过；P1 为 R55 未提交/未封存/指针与文档旧口径、复现基线仍旧、需 clean-clone 全量验证；稳定版放行仍 **FAIL**。

@@ -4,7 +4,7 @@
 
 > **时效声明（2026-12-21，R52 复核）**：本清单勾选是**阶段 0 通过时点**的记录，锁状态以本段当前事实为准。
 > 当前锁事实（由 `doc_drift_audit.py` 校验）：带可信基线 `V2_BASELINE_LOCK=v2/evidence/r24/base-lock-before-r24.json python v2/tools/lock.py status --json`
-> 实测 `LOCK_OK / exit_code=0 / reason_class=ok / diff_files=[]`；当前 `v2/locks/seal.lock.json` sha256 = `b24a1ea8ccb17157ed7ba1b730aecaa0dd7004da03f68d6932c33370bfc683d6`（R52 以 DECISION-AQ + AS 双 AI 审批重封后值；上一封存 db5b76d5…）。
+> 实测 `LOCK_OK / exit_code=0 / reason_class=ok / diff_files=[]`；当前 `v2/locks/seal.lock.json` sha256 = `51d69be8803e0b199859eb65a8099a73a0f84fa3bcd51c1e71b84a0f268adf77`（R55 以 DECISION-AV 双 AI 审批重封后值；上一封存 b24a1ea8…）。
 > 不带基线时按设计 fail-closed `baseline_missing` exit 1。历史快照：2026-12-18 曾实测 `exit 1 / 8 MISMATCH`（含 `engine/timer.py`），仅作历史记录，不代表当前状态。
 > 造锁与用锁是两件事，见 `v2/spec.md` §10；AI 内部封存不替代人类终审与稳定版放行。
 

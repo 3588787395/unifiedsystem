@@ -189,3 +189,5 @@
 - R53：修复 VERDICT-82；R53 #201–#256 清单入仓、claims #1–#256（252 PASS/4 OPEN）、`stable-candidate-r53` 候选同步；稳定版仍 FAIL。
 
 - R54：增补金句 #257–#312（56 条/52 文件），claims #1–#312（308 PASS/4 OPEN），修复 VERDICT-87 差异；候选 `stable-candidate-r54` 同步；稳定版仍 FAIL。
+
+- R55：增补金句 #313–#368（56 条/52 文件），claims #1–#368（364 PASS/4 OPEN），修复 VERDICT-90 差异；候选 `stable-candidate-r55` 同步；稳定版仍 FAIL。
