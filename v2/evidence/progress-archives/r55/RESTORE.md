@@ -1,7 +1,7 @@
 # r55 只读进度归档恢复说明
 
-- 归档：`unifiedsystem-r55-progress.tar.gz`（4498385 字节，2246 个文本/源码文件）
-- 来源：`stable-candidate-r55` → `ebce9104dccb98248344fe69518bae616b57502a`
+- 归档：`unifiedsystem-r55-progress.tar.gz`（4498383 字节，2246 个文本/源码文件）
+- 来源：`stable-candidate-r55` → `01a9bb9326b7f787399e366cfa39b10ef08288d3`
 - 锁哈希：归档前后 `51d69be8803e0b199859eb65a8099a73a0f84fa3bcd51c1e71b84a0f268adf77` 一致（未审批、未上锁）
 
 ## 恢复
