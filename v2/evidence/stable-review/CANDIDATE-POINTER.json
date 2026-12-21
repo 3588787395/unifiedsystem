@@ -3,10 +3,10 @@
   "candidate_tag": "stable-candidate-r49",
   "resolve_commit": "git rev-parse stable-candidate-r49^{commit}",
   "scope": "R42-R49 internal hardening + DECISION-V/W/X/Y/Z approvals + seal; candidate tag stable-candidate-r49 points final synced commit 43c73e1+docs; hosted CI/v2-seal for r49 pending; clean clone r49 reproduce re-record pending (P0-1 open); any later commit invalidates this stable review target",
-  "seal_lock_sha256": "c26955f2460de48d3cd619827187ffba4f21df4c4c3119bbe3bbaf6f55cfecda",
-  "manifest_sha256": "78df4ce470de33177007b118e073ec89c7d4c574d7d7417f08f9816bc7e72984",
+  "seal_lock_sha256": "9cb8f68abea9956b8034932ea800b109c7ca4d8b8fb1b6baf80b674431753b5a",
+  "manifest_sha256": "6bbb87e07487d019878f2eebb547a2d7f2ea03fe43c4a657a2daad14b265cb1d",
   "manifest_file": "v2/evidence/stable-review/MANIFEST.json",
-  "reproduce_expected_sha256": "4d55b2b8c074bfd329a537c453d80daa891199f62eb9b58bcf41f5311bf93f48",
+  "reproduce_expected_sha256": "66bb08d2f666a569cf0135ef21b8b9ffffaecb3f58cc2b514775a6a902fa1912",
   "hosted_archive": null,
   "invalidated_by": [
     "any commit not reachable from candidate tag",

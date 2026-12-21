@@ -16,7 +16,7 @@
 - `test_p2e_numeric_golden.py` — 1 用例，sha256 `debc73831fb3e4f7…`，mtime_ns `1797700159011838000`
 - `test_external_ref_bundle.py` — 2 用例，sha256 `eefb357dcb923412…`，mtime_ns `1797719630338110000`
 - `test_independence_policy.py` — 2 用例，sha256 `3276eff67ed766a5…`，mtime_ns `1797822715858069000`
-- `test_r33_delivery_packets.py` — 4 用例，sha256 `379da8a29d22fc02…`，mtime_ns `1797821576055237000`
+- `test_r33_delivery_packets.py` — 4 用例，sha256 `07f296b1a2cb123f…`，mtime_ns `1797835388284227000`
 
 ## L2 镜像（3 文件 / 18 用例）
 
@@ -24,7 +24,7 @@
 - `test_meta_generation.py` — 3 用例，sha256 `49c38d12346f16d6…`，mtime_ns `1797671857195472000`
 - `test_compile_elimination.py` — 9 用例，sha256 `3ffa46b037902cc1…`，mtime_ns `1797601526592366000`
 
-## L3 注入（15 文件 / 149 用例）
+## L3 注入（16 文件 / 156 用例）
 
 - `test_formation_block.py` — 22 用例，sha256 `4d143429eebf29bb…`，mtime_ns `1797599962684389000`
 - `test_env_rules.py` — 12 用例，sha256 `b3c46260d6c6eee7…`，mtime_ns `1797599962681043000`
@@ -41,6 +41,7 @@
 - `test_stream_name_safety.py` — 3 用例，sha256 `fbbe1294fa297f2c…`，mtime_ns `1797807540464260000`
 - `test_workbench_engine_test_body.py` — 3 用例，sha256 `5b7d8dfe7874e6a7…`，mtime_ns `1797819213588243000`
 - `test_r49_strict_audit_fixes.py` — 7 用例，sha256 `7ba8e9734c69becc…`，mtime_ns `1797830190926286000`
+- `test_r50_audit_fixes.py` — 7 用例，sha256 `4553bf3d51c0ae38…`，mtime_ns `1797836288545282000`
 
 ## L4 白盒（36 文件 / 325 用例）
 
@@ -73,7 +74,7 @@
 - `test_stage3_live_and_stage4_independent.py` — 8 用例，sha256 `446a2827356dd540…`，mtime_ns `1797671857205049000`
 - `test_determinism_strong_assertions.py` — 3 用例，sha256 `ae48a5951f04ad5e…`，mtime_ns `1797641370914397000`
 - `test_r16_strict_gaps.py` — 6 用例，sha256 `6f00a26889bf164c…`，mtime_ns `1797702475587470000`
-- `test_constraint_static_r18.py` — 10 用例，sha256 `d7c8cf757ea673a6…`，mtime_ns `1797827384538240000`
+- `test_constraint_static_r18.py` — 10 用例，sha256 `5fab837fc6e60c71…`，mtime_ns `1797834242845351000`
 - `test_progress_board_r19.py` — 1 用例，sha256 `25508b1576dc47e0…`，mtime_ns `1797671857231749000`
 - `test_r20_governance_gates.py` — 3 用例，sha256 `89aaef859bc87b47…`，mtime_ns `1797828900180350000`
 - `test_r21_remaining_static.py` — 6 用例，sha256 `e97566d8f95dc019…`，mtime_ns `1797671857286329000`

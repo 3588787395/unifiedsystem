@@ -1,0 +1,69 @@
+{
+  "id": "AC-r50-audit-fixes",
+  "title": "R50 独立审核必须修复项：P0-1/P1-4/P1-5..P2-8 程序与工具修复（重新提交）",
+  "author": "lead",
+  "status": "approved",
+  "created": "2026-12-21T15:13:42+08:00",
+  "changed_files": [
+    "v2/core/protocol.py",
+    "v2/meta/meta_body.py",
+    "v2/resources/behavior_catalog.json",
+    "v2/resources/codegen_templates.py",
+    "v2/resources/loader.py",
+    "v2/resources/operators.py",
+    "v2/tools/claims_audit.py",
+    "v2/tools/lock.py",
+    "v2/tools/progress_archive.py",
+    "v2/tools/report_consistency.py",
+    "v2/tools/test_layers_report.py"
+  ],
+  "sha256_before": {
+    "v2/core/protocol.py": "02c3231e3b15f571d4c5cd9b0b42a54a465807874a390e192d5fc3b319ee441b",
+    "v2/meta/meta_body.py": "900a9ee0a6fab8fe411e7f1a1ecf55e8cf7559ac21a376759b90dc3a0cde5324",
+    "v2/resources/behavior_catalog.json": null,
+    "v2/resources/codegen_templates.py": "564ac77e9b4e0c305c5c27ffbb7892a9d674c9ac2c2ff48594eaf6957910d6e9",
+    "v2/resources/loader.py": "3bb9fe0d5075982606a127dacd43b0aa07220a9b8ea1dab8e2cf2b5eea52722d",
+    "v2/resources/operators.py": "b2c5a13b3f523281d90619e801442032d1a481095c9d75b4df892c65b698d7b5",
+    "v2/tools/claims_audit.py": null,
+    "v2/tools/lock.py": "073637e6f822b53d6a476586fcbbff9e4abab5d33d83286859feb53222fb6ffd",
+    "v2/tools/progress_archive.py": null,
+    "v2/tools/report_consistency.py": null,
+    "v2/tools/test_layers_report.py": "d89465992939bc4e7ce66578de6854c3b89f17d6ece924c0fa9d0136325d26f3"
+  },
+  "sha256_after": {
+    "v2/core/protocol.py": "f31f82f9580753cd9c9bf71b950153240d10f1c778e61b0fbe0b5d24d3890a89",
+    "v2/meta/meta_body.py": "482821be5e71a0f5a1a7c47952ec39e28b15b636b78de8f367fe1898dcd525df",
+    "v2/resources/behavior_catalog.json": "fdc8061086878eac7eb4a61c1f03162a32ab20f9c9bb7012f3b88b69bd5d105f",
+    "v2/resources/codegen_templates.py": "f2bd42e28becf45fde86a2ea3c85d7c0cd093f8b2c89e810f67690c947c27120",
+    "v2/resources/loader.py": "63297e211786ea41278d8ff74e12796ddf8743eb88ff8ab6a83ebde3dd29a38d",
+    "v2/resources/operators.py": "8f4dd2baf3a3a6ae322c3b7161ca2f3240c5339600ab4f66994e220da376124a",
+    "v2/tools/claims_audit.py": "d0b3d73bb0959349a3426c7a1f87bdb66ee7b419658d34d1174f4b9487550f39",
+    "v2/tools/lock.py": "13c918394764e63c376417770a93189499034abafecb2e9b7ab1da8d3a527810",
+    "v2/tools/progress_archive.py": "fde408a5419512d062308104514ac2e7795e1b681168d95e8d708b4c1c79820e",
+    "v2/tools/report_consistency.py": "0d1e49045f0cb5c8279b09d9cb879781b81c9152a5aa6f8ebf200226f91bb4f1",
+    "v2/tools/test_layers_report.py": "03be6e925380a2ea826220d92444d730dbd84fcec6fb80d698565254c0b84e58"
+  },
+  "change": "1) P0-1：v2/core/protocol.py 提供协议事件字面量常量，v2/meta/meta_body.py 去除全部 *Event 字面量；v2/resources/codegen_templates.py 去除 12 个业务模板名与业务默认参数，改读 behavior_catalog.json 的 handlers/defaults，目录缺失/空 fail-closed；M3 测试同步。2) P1-4：operators.py 压至 1034 行（≤1277），AST RESOURCE_SCHEMAS=15（sdk.dashboard.ledger 移入 AUX_SCHEMAS，loader 兼容）。3) P1-5：lock.py status/scanner 支持 --json，输出 exit_code/diff_files/reason_class/reason_zh/recommended_action 与二选一原因分类及基线缺失 fail-closed。4) P1-6/P1-7/P2-8：新增 progress_archive.py（单次 git archive 快照，四件套归档）、claims_audit.py（88 条主张→命令/证据/哈希，拒纯截图通过）、report_consistency.py（阶段/PACKET 一致性）；test_layers_report.py 归类新回归测试到 L3。",
+  "evidence": "全量 pytest：695 passed in 345.67s（/tmp/full_pytest_r50b.txt，EXIT:0）；定向 R50+R33：11 passed；claims_audit.py：ok=True total=88 pass=84 fail=0 open=4 issues=0（OPEN 为 #40/#42/#44/#69 人类/外部项）；stable-review MANIFEST 13 files + 27 key_evidence 与磁盘哈希一致、pointer 哈希一致；test_first_gate check 85/0；progress_archive 已为 r33/r34/r35/r36/r41/r49 生成四件套；LOCK 当前预期 disk_changed_lock_not_resealed（待本单批准后 seal）。post-seal 条件：clean-clone r50 reproduce 依赖新 seal.lock，批准/seal 后由后续低风险证据同步单重录 reproduce baseline，绝不冒充已录。",
+  "document_basis": "统一体系统v2-金句清单增补独立审核结论-R50.md 必须修复清单；v2/spec.md 六件事/无伪造；v2/specs/independence-policy.md §2；R49/R50 金句清单。",
+  "rollback": "按 sha256_before 还原已存在文件；sha256_before 为 null 的新增文件直接删除；随后重新 seal。",
+  "approval_note": "等待两名互异非作者 AI 审批代理按最新磁盘哈希复核；不得伪造审批。clean-clone r50 reproduce 需 seal 后执行，为已声明的 post-seal 证据同步项。",
+  "approvers": [
+    "independent-auditor:o_000bBfP5VeO",
+    "mentor-agent:o_000bLRTX9Lw"
+  ],
+  "approval_records": [
+    {
+      "approver": "independent-auditor:o_000bBfP5VeO",
+      "decision": "approved",
+      "recorded_at": "2026-12-21T15:14:42+08:00",
+      "basis": "本审批人为 AI 独立审核代理（独立审核侧，非人类、非作者 lead；仅测试版冻结层治理意见，非稳定版放行）。复核 DECISION-AC-r50-audit-fixes 审批前草案 sha256=fe75e229da5d9c00c4d36f73461c1d0a9da3369da1f650a6a2cc7ff4dc609e8e；11 个 changed_files 的 before 均等于 HEAD c35fc63（4 个新增文件 before=null）、after 均等于磁盘字节，哈希核验 0 异常；复核 AB 拒绝项：progress_archive.py 已改单次 git archive，实测 --round r-test2 --ref HEAD 12.77s 完成并生成四件套；meta *Event 正则=[]；codegen_templates.py 12 个业务模板名均无且走 behavior_catalog.json；operators.py 1034 行、AST RESOURCE_SCHEMAS=15（legacy 入 AUX_SCHEMAS）；lock.py status --json 输出 exit_code/diff_files=11/reason_class=disk_changed_lock_not_resealed/reason_zh/recommended_action；claims_audit.py 真实台账 ok=True total=88 pass=84 fail=0 open=4 issues=0；stable-review MANIFEST 13 files+27 key_evidence 与磁盘哈希一致、pointer 三项哈希一致；test_first_gate 85/0；定向 pytest test_r50_audit_fixes.py + test_r33_delivery_packets.py 11 passed in 13.74s；AB 保持 rejected 历史；已知唯一 post-seal 条件：clean-clone r50 reproduce 依赖新 seal.lock，须在批准/seal 后由后续低风险证据同步单重录，当前未冒充已录。裁决：approved（AI 内部审批，非人类、非稳定版放行）。"
+    },
+    {
+      "approver": "mentor-agent:o_000bLRTX9Lw",
+      "decision": "approved",
+      "recorded_at": "2026-12-21T15:14:40+08:00",
+      "basis": "AI 内部审批代理 mentor-agent:o_000bLRTX9Lw（非人类，非作者 lead；AI 内部测试版审批，非稳定版放行）：approved。按当前磁盘独立复核 DECISION-AC-r50-audit-fixes.json（sha256 fe75e229da5d9c00c4d36f73461c1d0a9da3369da1f650a6a2cc7ff4dc609e8e，pending，11 changed_files）：11 项 sha256_before 均等于 HEAD c35fc63、sha256_after 均等于当前磁盘，无过期或不符；风险 high（core/protocol.py、meta_body.py、resources/loader.py、operators.py、tools/lock.py 等命中 8不变量/协议/引擎/CI规则），须恰好 2 名互异非作者审批人，本记录仅为其中 1 名，仍须第二名。拒绝项复核：evidence 已删除 TEST_PLACEHOLDER 并填入真实证据；rollback 已改为按 sha256_before 还原、sha256_before 为 null 的新增文件直接删除。代码与证据实测：P0-1（protocol 常量、meta_body 无 *Event、codegen_templates 无 12 个业务模板名/业务默认并读 behavior_catalog fail-closed）、P1-4（operators 1034 行<=1277、RESOURCE_SCHEMAS=15、AUX_SCHEMAS=sdk.dashboard.ledger、loader 兼容）、P1-5（lock status --json 结构化报告）、P1-6（progress_archive 单次 git archive 四件套）、P1-7（claims_audit 真实台账 ok=true total=88 pass=84 fail=0 open=4 issues=0，OPEN 为 #40/#42/#44/#69 人类/外部项，不冒充通过）、P2-8（report_consistency ok=true）均通过；独立重跑 test_r50_audit_fixes.py + test_r33_delivery_packets.py + test_constraint_static_r18.py 共 21 passed；test_first_gate check ok=true checked=85 violations=[]；independence_check 29 decisions issues=[]；带基线的 lock status --json 为 exit 1 / LOCK_MISMATCH / reason_class=disk_changed_lock_not_resealed（待本单批准后 seal 的预期态）；决策 evidence 所指 /tmp/full_pytest_r50b.txt 实测存在且尾部为 695 passed in 345.67s / EXIT:0（本轮未重复跑全量）。已注意 post-seal 条件：clean-clone r50 reproduce 依赖新 seal.lock，批准/seal 后由后续低风险证据同步单重录，当前不冒充已录。范围声明：仅修改本审批单文件写入 approved 与本人审批记录；未修改生产/测试/证据/锁，未 seal，不构成人类审批或稳定版放行；须第二名互异非作者审批人后由 lead 执行 seal 并复验。"
+    }
+  ]
+}

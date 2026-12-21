@@ -1,0 +1,1503 @@
+{
+  "schema": "v2.claims-map.v1",
+  "generated_at": "2026-12-21",
+  "baseline": "R50 fixes; human/external items marked OPEN never passed by AI",
+  "claims": [
+    {
+      "id": 1,
+      "title": "业务变更只落配置/资源，生成物哈希一致，静态无业务语义",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_constraint_static_r18.py v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/tests/test_constraint_static_r18.py",
+          "sha256": "5fab837fc6e60c712038b7080bf08c2fcd8dfd42915948666f4a525994f0eda5"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        },
+        {
+          "path": "v2/resources/codegen_templates.py",
+          "sha256": "f2bd42e28becf45fde86a2ea3c85d7c0cd093f8b2c89e810f67690c947c27120"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "只采信配置/哈希/同引擎事件/六件事证据",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "新能力走纯配置，引擎核心改动需审批+锁",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "工作台/AI 入口只接受结构化配置，手改被拒",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "每个统一体六件事证据，缺一不绿",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "生成物带 GENERATED+哈希，无手写业务实现文件",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_constraint_static_r18.py v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/tests/test_constraint_static_r18.py",
+          "sha256": "5fab837fc6e60c712038b7080bf08c2fcd8dfd42915948666f4a525994f0eda5"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        },
+        {
+          "path": "v2/resources/codegen_templates.py",
+          "sha256": "f2bd42e28becf45fde86a2ea3c85d7c0cd093f8b2c89e810f67690c947c27120"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "删除生成物逐字节重生成，verify 0 mismatch",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "CLI/工作台/HTTP 人工配置闭环",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "AI 禁区与违规门禁红，双签一致",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "配置进入同引擎，meta diff 帧，terminal 只转发",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "ui 槽阵法强制，缺/空 R7、未覆盖 R6 拒绝",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "空 ui 插槽不算完成且给出缺口",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "每阶段四件含真实截图/视频与测试输出",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "配置/状态直接投影画布，真实浏览器截图",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "真实 Chromium 创建→回滚→审计，无 pageerror",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "title": "terminal 不 import config/meta/engine/业务",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "title": "浏览器只收 WS 帧，无配置读取/计算",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "title": "引擎仅通用 const/query/transform/effect",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "title": "引擎不存业务状态、不解析事件、单堆先续订",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "title": "静态检查 engine 无业务词、文件清单固定、R6",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "title": "引擎无业务语义词/流名/统一体 id",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "title": "meta≤660；codegen 不含具体业务模板名",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_constraint_static_r18.py v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/tests/test_constraint_static_r18.py",
+          "sha256": "5fab837fc6e60c712038b7080bf08c2fcd8dfd42915948666f4a525994f0eda5"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        },
+        {
+          "path": "v2/resources/codegen_templates.py",
+          "sha256": "f2bd42e28becf45fde86a2ea3c85d7c0cd093f8b2c89e810f67690c947c27120"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "title": "配置单入口写入+生成物头/哈希，verify 0 mismatch",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "title": "三层结界任一失败拒生成，负向带规则号",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "title": "ui 缺/空 R7、色身派生覆盖 R6、无色身不可见",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "title": "spawn 前生活闸门 T1–T7 失败抛 BoundaryViolation",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "title": "缺字段/非法类型/缺 ui/未声明流生成前拒绝并给规则号",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "title": "每层故意违规负向用例无 skip/xfail",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "title": "总线唯一校验顺序，失败不产可见卡片",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "title": "测试统一体 8 字段且注册引擎，结果进 test.results",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "title": "同引擎同批次产 TestResultEvent，默认 term.display 消费",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "title": "test_first_gate check ok=true 且拒绝反向顺序",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "title": "六件事 C1–C6 缺一不绿，进度系统计算",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "title": "进度板只读证据算 green/total，AI 报告不入判定",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "title": "规范/代码/看板三方一致，progress 可脚本复核",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py::test_p0_2_manifest_hashes_match_disk_and_current_pointer",
+      "evidence": [
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        },
+        {
+          "path": "v2/evidence/stable-review/KNOWN-RESIDUALS.md",
+          "sha256": "e86acfdb65bba6fca49bc53a2914c961ad13c96a1b1e76e99d407ea3cf3a624c"
+        },
+        {
+          "path": "v2/evidence/stable-review/CANDIDATE-POINTER.json",
+          "sha256": "e23d9cef0398f4a7b9c96ec1a33970e10b2b279d29ec2b6e568f75778ae8ad20"
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "title": "lock verify/status 只读；seal 凭有效审批单；报告 exit/差异/类型",
+      "verdict": "PASS",
+      "command": "python3 v2/tools/lock.py status --json",
+      "evidence": [
+        {
+          "path": "v2/tools/lock.py",
+          "sha256": "13c918394764e63c376417770a93189499034abafecb2e9b7ab1da8d3a527810"
+        },
+        {
+          "path": "v2/evidence/audit/LOCK-FAILURE-AUDIT-TEMPLATE.md",
+          "sha256": "dfe0be25c872e9b01cf7d51e648adc4645fbf29e2a7ef22a1697b011258b59b4"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "title": "解锁差异逐文件 approved 双签非作者，缺失基线 fail-closed",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "title": "终端不读配置不计算，帧驱动，无假数据",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "title": "稳定审核 DRAFT/未签/空白签署表，AI 记录仅测试版",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "title": "放行前 ≥2 互异非作者人类签名且外部参照完成",
+      "verdict": "OPEN",
+      "command": "python3 v2/tools/independence_check.py && cat v2/evidence/p2-e/external-ref/external-verification.json",
+      "evidence": [
+        {
+          "path": "v2/evidence/stable-review/HUMAN-SIGN-OFF-TEMPLATE.md",
+          "sha256": "ee0fcf441c94b39837aa13aab0709075f70944f847685f0734e0ef929e80194c"
+        },
+        {
+          "path": "v2/evidence/p2-e/external-ref/external-verification.json",
+          "sha256": "8b0368fcc174e1401676b75d2a8d3e963a911e9e6d22ec983a69b784aaef0d4e"
+        },
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "title": "稳定审核包保持 DRAFT/unsigned，外部 WAITING 不宣称通过",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r49_strict_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        },
+        {
+          "path": "v2/tests/test_r49_strict_audit_fixes.py",
+          "sha256": "7ba8e9734c69becc2ad9de3857d9882c900332857830eb185d97329762c01b48"
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "title": "外部参照方/黄金向量有外部来源与可核验收据",
+      "verdict": "OPEN",
+      "command": "python3 v2/tools/independence_check.py && cat v2/evidence/p2-e/external-ref/external-verification.json",
+      "evidence": [
+        {
+          "path": "v2/evidence/stable-review/HUMAN-SIGN-OFF-TEMPLATE.md",
+          "sha256": "ee0fcf441c94b39837aa13aab0709075f70944f847685f0734e0ef929e80194c"
+        },
+        {
+          "path": "v2/evidence/p2-e/external-ref/external-verification.json",
+          "sha256": "8b0368fcc174e1401676b75d2a8d3e963a911e9e6d22ec983a69b784aaef0d4e"
+        },
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "title": "每条结论有路径/命令/哈希，MANIFEST=磁盘，reproduce 可复现",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py::test_p0_2_manifest_hashes_match_disk_and_current_pointer",
+      "evidence": [
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        },
+        {
+          "path": "v2/evidence/stable-review/KNOWN-RESIDUALS.md",
+          "sha256": "e86acfdb65bba6fca49bc53a2914c961ad13c96a1b1e76e99d407ea3cf3a624c"
+        },
+        {
+          "path": "v2/evidence/stable-review/CANDIDATE-POINTER.json",
+          "sha256": "e23d9cef0398f4a7b9c96ec1a33970e10b2b279d29ec2b6e568f75778ae8ad20"
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "title": "probe pure_config true/blockers=[]；固定 reviewer+人类终审",
+      "verdict": "OPEN",
+      "command": "python3 v2/tools/independence_check.py && cat v2/evidence/p2-e/external-ref/external-verification.json",
+      "evidence": [
+        {
+          "path": "v2/evidence/stable-review/HUMAN-SIGN-OFF-TEMPLATE.md",
+          "sha256": "ee0fcf441c94b39837aa13aab0709075f70944f847685f0734e0ef929e80194c"
+        },
+        {
+          "path": "v2/evidence/p2-e/external-ref/external-verification.json",
+          "sha256": "8b0368fcc174e1401676b75d2a8d3e963a911e9e6d22ec983a69b784aaef0d4e"
+        },
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "title": "AI 变更只落配置/资源/获批治理文件，冻结组零未批",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "title": "设计主张逐条映射至可复跑测试/CI/证据，拒绝纯截图通过",
+      "verdict": "PASS",
+      "command": "python3 v2/tools/claims_audit.py --json",
+      "evidence": [
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "d0b3d73bb0959349a3426c7a1f87bdb66ee7b419658d34d1174f4b9487550f39"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        },
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-金句清单独立审核结论-R49.md",
+          "sha256": "9e14c20932aef062c51046abc5bf5bc99573af9c898a30423f735c363bd03afa"
+        },
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "title": "缺/空 ui 与漏覆盖字段分别 R7/R6/R8，不产生产物/卡片",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "title": "meta 与 codegen 业务名/事件名字面量扫描为空",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_constraint_static_r18.py v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/tests/test_constraint_static_r18.py",
+          "sha256": "5fab837fc6e60c712038b7080bf08c2fcd8dfd42915948666f4a525994f0eda5"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        },
+        {
+          "path": "v2/resources/codegen_templates.py",
+          "sha256": "f2bd42e28becf45fde86a2ea3c85d7c0cd093f8b2c89e810f67690c947c27120"
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "title": "UI/CLI/AI/API 四入口同 payload digest 唯一；手改产物拒",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "title": "无跨统一体 state 旁路；删除检验/确定性测试通过",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "title": "Workbench 临时副本校验→事务/回滚+审计；四个入口哈希一致",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "title": "稳定审核 DRAFT 未签；AI basis 非人类非稳定；审批恰 2 互异非作者",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "title": "新增业务体前后 engine/meta/core sha256 不变；loc 预算；R6/R7",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "title": "阶段门禁：上阶段未全绿不得下阶段完成；报告含 JSON/测试输出",
+      "verdict": "PASS",
+      "command": "python3 v2/tools/report_consistency.py --json",
+      "evidence": [
+        {
+          "path": "v2/tools/report_consistency.py",
+          "sha256": "0d1e49045f0cb5c8279b09d9cb879781b81c9152a5aa6f8ebf200226f91bb4f1"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        },
+        {
+          "path": "v2/evidence/stable-review/STABLE-HUMAN-REVIEW-PACKET.md",
+          "sha256": "f1db9ac854adcbe3f87ef01402db7daea6ee5c280861fb0b19c75029575a5229"
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "title": "带基线 lock 比对 engine；engine 审批单双签哈希一致",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "title": "同配置渲染/定义/问题列表稳定，禁止词扫描通过",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "title": "meta.self/term.display RESIDENT_KERNEL=True 且无 factory 导入",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "title": "12 业务 generated 含 build/fn/GENERATED/哈希；operators 1277 行/15 schemas",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py::test_p1_4_operators_budget_and_artifact_counting",
+      "evidence": [
+        {
+          "path": "v2/resources/operators.py",
+          "sha256": "8f4dd2baf3a3a6ae322c3b7161ca2f3240c5339600ab4f66994e220da376124a"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "title": "锁失败报告记录 exit_code/差异文件/处置动作与审计留痕",
+      "verdict": "PASS",
+      "command": "python3 v2/tools/lock.py status --json",
+      "evidence": [
+        {
+          "path": "v2/tools/lock.py",
+          "sha256": "13c918394764e63c376417770a93189499034abafecb2e9b7ab1da8d3a527810"
+        },
+        {
+          "path": "v2/evidence/audit/LOCK-FAILURE-AUDIT-TEMPLATE.md",
+          "sha256": "dfe0be25c872e9b01cf7d51e648adc4645fbf29e2a7ef22a1697b011258b59b4"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "title": "lock.py scanner/status 输出可解析 exit_code/差异文件/原因分类",
+      "verdict": "PASS",
+      "command": "python3 v2/tools/lock.py status --json",
+      "evidence": [
+        {
+          "path": "v2/tools/lock.py",
+          "sha256": "13c918394764e63c376417770a93189499034abafecb2e9b7ab1da8d3a527810"
+        },
+        {
+          "path": "v2/evidence/audit/LOCK-FAILURE-AUDIT-TEMPLATE.md",
+          "sha256": "dfe0be25c872e9b01cf7d51e648adc4645fbf29e2a7ef22a1697b011258b59b4"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "title": "阵法/色身/生活环境失败三类配置分别拒绝且无产物/画布/索引",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "title": "手写代码分类/收编清单、等价证据、删除记录；stage3 100/100",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "title": "bootstrap/stage4：20 子进程一致、engine_participates=false、回滚通过",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 64,
+      "title": "审核包含需求—实现—测试—证据对照表与 VERDICT 原件落盘",
+      "verdict": "PASS",
+      "command": "python3 v2/tools/claims_audit.py --json",
+      "evidence": [
+        {
+          "path": "v2/tools/claims_audit.py",
+          "sha256": "d0b3d73bb0959349a3426c7a1f87bdb66ee7b419658d34d1174f4b9487550f39"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        },
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-金句清单独立审核结论-R49.md",
+          "sha256": "9e14c20932aef062c51046abc5bf5bc99573af9c898a30423f735c363bd03afa"
+        },
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        }
+      ]
+    },
+    {
+      "id": 65,
+      "title": "每轮合格进步归档四件套，锁哈希前后一致，只读且无审批/seal",
+      "verdict": "PASS",
+      "command": "python3 v2/tools/progress_archive.py --help",
+      "evidence": [
+        {
+          "path": "v2/tools/progress_archive.py",
+          "sha256": "fde408a5419512d062308104514ac2e7795e1b681168d95e8d708b4c1c79820e"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        },
+        {
+          "path": "v2/evidence/audit/VERDICT-73-r49/统一体系统v2-R49严厉审核结论与修复报告.md",
+          "sha256": "91bd4894928c8ded422f0a8574091ee20905aefaf6571ad24baa7d080e6df13f"
+        }
+      ]
+    },
+    {
+      "id": 66,
+      "title": "阶段报告四节非空、原始日志计数、截图/录屏含断言与下阶段计划",
+      "verdict": "PASS",
+      "command": "python3 v2/tools/report_consistency.py --json",
+      "evidence": [
+        {
+          "path": "v2/tools/report_consistency.py",
+          "sha256": "0d1e49045f0cb5c8279b09d9cb879781b81c9152a5aa6f8ebf200226f91bb4f1"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        },
+        {
+          "path": "v2/evidence/stable-review/STABLE-HUMAN-REVIEW-PACKET.md",
+          "sha256": "f1db9ac854adcbe3f87ef01402db7daea6ee5c280861fb0b19c75029575a5229"
+        }
+      ]
+    },
+    {
+      "id": 67,
+      "title": "artifacts 逐个 compile/import 且 GENERATED 头/fnRef/哈希/build/fn",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 68,
+      "title": "临时树仅经 Workbench 新增 probe.rsi14，结界/六件事/画布卡片齐全",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 69,
+      "title": "变更申请单含 diff/理由/影响面与人类书面批准证据",
+      "verdict": "OPEN",
+      "command": "python3 v2/tools/independence_check.py && cat v2/evidence/p2-e/external-ref/external-verification.json",
+      "evidence": [
+        {
+          "path": "v2/evidence/stable-review/HUMAN-SIGN-OFF-TEMPLATE.md",
+          "sha256": "ee0fcf441c94b39837aa13aab0709075f70944f847685f0734e0ef929e80194c"
+        },
+        {
+          "path": "v2/evidence/p2-e/external-ref/external-verification.json",
+          "sha256": "8b0368fcc174e1401676b75d2a8d3e963a911e9e6d22ec983a69b784aaef0d4e"
+        },
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        }
+      ]
+    },
+    {
+      "id": 70,
+      "title": "审核包记录用户原话/门禁；阶段3 启动晚于纯配置探针全绿",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 71,
+      "title": "新增能力 diff 仅配置/资源/生成物；四入口同哈希",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 72,
+      "title": "independence_check issues=[]；参照作者回避审批规则生效",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 73,
+      "title": "VERDICT 二元结论并附证据；外部/人类维持未通过",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 74,
+      "title": "decisions approvers/records 为真实代理 ID+basis，无 AI 代人类",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 75,
+      "title": "lock._decision_problems 与 independence 审批规则双侧统一",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 76,
+      "title": "numeric-behavior-spec 保持草案待确认，无生产读取，外部 WAITING",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 77,
+      "title": "稳定审阅保留 P2-e 不通过，外部 WAITING，不内部冒充外部",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 78,
+      "title": "阶段4报告区分内部证据 vs 外部/人类/稳定治理未完成",
+      "verdict": "PASS",
+      "command": "python3 v2/tools/report_consistency.py --json",
+      "evidence": [
+        {
+          "path": "v2/tools/report_consistency.py",
+          "sha256": "0d1e49045f0cb5c8279b09d9cb879781b81c9152a5aa6f8ebf200226f91bb4f1"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        },
+        {
+          "path": "v2/evidence/stable-review/STABLE-HUMAN-REVIEW-PACKET.md",
+          "sha256": "f1db9ac854adcbe3f87ef01402db7daea6ee5c280861fb0b19c75029575a5229"
+        }
+      ]
+    },
+    {
+      "id": 79,
+      "title": "KNOWN-RESIDUALS 保留 P1-E 与计数敏感性记录",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 80,
+      "title": "稳定审阅 REQ-15 保持 fail，外部黄金向量前不得 pass",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 81,
+      "title": "PACKET 仍 DRAFT/未签，人类模板空白，无预填/代签",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 82,
+      "title": "external-ref JSON 为 WAITING_EXTERNAL_INPUT，不补造占位",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 83,
+      "title": "codegen *Event 空、事件显式配置缺则 ValueError、TRACKED 全覆盖",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 84,
+      "title": "meta/codegen 业务参数/算子/模板/schema/流/事件字面量扫描为空",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_constraint_static_r18.py v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/tests/test_constraint_static_r18.py",
+          "sha256": "5fab837fc6e60c712038b7080bf08c2fcd8dfd42915948666f4a525994f0eda5"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        },
+        {
+          "path": "v2/resources/codegen_templates.py",
+          "sha256": "f2bd42e28becf45fde86a2ea3c85d7c0cd093f8b2c89e810f67690c947c27120"
+        }
+      ]
+    },
+    {
+      "id": 85,
+      "title": "每阶段证据含真实运行截图/录屏+命令/断言，走查索引齐全",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 86,
+      "title": "schema 默认禁止手写定义/产物，advanced 路径需审批+锁+审计",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 87,
+      "title": "配置字段与画布图元/端口/状态区逐项对账，无占位/假数据",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    },
+    {
+      "id": 88,
+      "title": "engine 无业务 kind/类型分支/业务导入，变更需审批+重跑",
+      "verdict": "PASS",
+      "command": "python3 -m pytest -q v2/tests/test_r50_audit_fixes.py",
+      "evidence": [
+        {
+          "path": "v2/evidence/audit/VERDICT-74-r50/统一体系统v2-金句清单增补独立审核结论-R50.md",
+          "sha256": "0e9344a6643c3f34ba3c568a925200ad5d99188ac628cb62ec0d4a5d5f97a1b0"
+        },
+        {
+          "path": "v2/tests/test_r50_audit_fixes.py",
+          "sha256": "4553bf3d51c0ae38f6cce5eca369ba420ad74bf3fa7af7cd33f07284feb3a412"
+        }
+      ]
+    }
+  ]
+}

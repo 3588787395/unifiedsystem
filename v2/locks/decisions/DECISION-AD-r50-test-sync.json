@@ -1,0 +1,29 @@
+{
+  "id": "AD-r50-test-sync",
+  "title": "R50 测试与 test-first manifest 同步（低风险自动登记）",
+  "author": "lead",
+  "status": "approved",
+  "created": "2026-12-21T15:17:19+08:00",
+  "changed_files": [
+    "v2/tests/test-first-manifest.json",
+    "v2/tests/test_constraint_static_r18.py",
+    "v2/tests/test_r33_delivery_packets.py"
+  ],
+  "sha256_before": {
+    "v2/tests/test-first-manifest.json": "b82b2bc48bf18cbeae69a27e06e4f71a70677b939187512d869941ebf8e28895",
+    "v2/tests/test_constraint_static_r18.py": "d7c8cf757ea673a64abaca61a9882b2f74654d43469160e4a147812c8522fbc6",
+    "v2/tests/test_r33_delivery_packets.py": "379da8a29d22fc025ff276c7574b7ceda18826083610c835b68cc7aa4b0357ca"
+  },
+  "sha256_after": {
+    "v2/tests/test-first-manifest.json": "6059225e45ad2019502bae36143508ad9892c492f806deed996ccdcc2bea494b",
+    "v2/tests/test_constraint_static_r18.py": "5fab837fc6e60c712038b7080bf08c2fcd8dfd42915948666f4a525994f0eda5",
+    "v2/tests/test_r33_delivery_packets.py": "07f296b1a2cb123f7edf0be710dbbc7468899f665e3332698b3211ecf9843312"
+  },
+  "change": "R50 更新 M3 断言与 R33 稳定包动态校验；按先测后开发重新 record 85 对 test-first manifest（含新 R50 回归测试配对）。",
+  "evidence": "test_first_gate check ok=true checked=85 violations=[]；全量 pytest 695 passed；本单仅测试/测试留档，不触碰生产/锁。",
+  "document_basis": "v2/specs/independence-policy.md §2 低风险自动登记；test_first_gate.py。",
+  "rollback": "按 sha256_before 还原文件并重新 record/check。",
+  "approval_note": "低风险自动登记；不伪造 AI/人类审批；不构成稳定版放行。",
+  "approvers": [],
+  "approval_records": []
+}

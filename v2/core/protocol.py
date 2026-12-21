@@ -146,3 +146,8 @@ def form_table() -> list[dict[str, Any]]:
 PAYLOAD_SEMANTICS: frozenset[str] = frozenset({"snapshot", "delta", "command"})
 BACKPRESSURE_POLICIES: frozenset[str] = frozenset({"block", "drop", "alert"})
 FN_EFFECTS: frozenset[str] = frozenset({"StateUpdate", "EventProduce"})
+
+# ---------------------------------------------------------------- 协议事件字面量（供 meta 等通用壳引用）
+# 业务事件类型由配置显式声明；此处仅保留协议层通用事件字面量，避免通用壳散落事件名字面量。
+EVENT_KIND_TIMER = "TimerEvent"
+EVENT_KIND_PROBLEM = "ProblemEvent"

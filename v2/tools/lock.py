@@ -570,6 +570,85 @@ def seal(decision_id: str | None, decision_ids: list[str] | None = None) -> int:
     return 0
 
 
+def _split_disk_diff(diff: dict[str, list[str]]) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for group, items in sorted(diff.items()):
+        if group == "__nolock__":
+            rows.append({"group": "__nolock__", "file": "locks/seal.lock.json", "status": "missing", "before_sha256": None, "after_sha256": None})
+            continue
+        for raw in sorted(items):
+            rel = raw.split(" (")[0]
+            status = "deleted" if raw.endswith(" (删除)") else ("added" if raw.endswith(" (新增)") else "modified")
+            rows.append({"group": group, "file": rel, "status": status, "before_sha256": None, "after_sha256": None})
+    return rows
+
+
+def _baseline_delta_rows() -> list[dict[str, Any]]:
+    """列出当前锁相对外部可信基线的变化（用于锁已重封但无审批单的原因分类）。"""
+    baseline, _note = baseline_lock()
+    if baseline is None or not LOCK.exists():
+        return []
+    try:
+        current = json.loads(LOCK.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    rows: list[dict[str, Any]] = []
+    for group, files in sorted(current.items()):
+        for rel, digest in sorted((files or {}).items()):
+            old = (baseline.get(group) or {}).get(rel)
+            if old != digest:
+                rows.append({"group": group, "file": rel, "status": "added" if old is None else "modified", "before_sha256": old, "after_sha256": digest})
+    for group, files in sorted(baseline.items()):
+        for rel, digest in sorted((files or {}).items()):
+            if rel not in (current.get(group) or {}):
+                rows.append({"group": group, "file": rel, "status": "deleted", "before_sha256": digest, "after_sha256": None})
+    return rows
+
+
+def status_report() -> dict[str, Any]:
+    """R50 P1-5：可脚本解析的锁校验报告（退出码 + 差异文件 + 二选一原因分类 + 处置动作）。"""
+    code, problems = verify()
+    disk_diff = diff_against_lock()
+    disk_rows = _split_disk_diff(disk_diff)
+    diff_files: list[str] = []
+    if disk_rows:
+        diff_files = [("v2/" + r["file"]) if r["group"] != "__nolock__" else "v2/locks/seal.lock.json" for r in disk_rows]
+        reason_class, reason_zh = "disk_changed_lock_not_resealed", "磁盘已改而锁未重封"
+        action = "先复验并走 seal（受追踪/冻结组须附双签审批单），或还原磁盘改动"
+        diffs = disk_rows
+    elif code == 1:
+        delta_rows = _baseline_delta_rows()
+        diffs = delta_rows
+        diff_files = ["v2/" + r["file"] for r in delta_rows]
+        if any("锁差量检查无法进行" in p for p in problems):
+            reason_class, reason_zh = "baseline_missing", "缺少可信基线，无法校验锁差量（fail-closed）"
+            action = "设置 V2_BASELINE_LOCK 指向被审对象之外的可信基线后重跑"
+        else:
+            if not diff_files:
+                diff_files = [("v2/" + p.split(":")[0].lstrip("/")) if not p.startswith("v2/") else p.split(":")[0] for p in problems]
+            reason_class, reason_zh = "lock_resealed_without_approval", "锁已重封但改动无审批单"
+            action = "补 approved 审批单（恰好 2 名互异非作者）或恢复原锁，再重新 seal"
+    elif code == 2:
+        reason_class, reason_zh = "pending_approval", "锁一致但存在待审批项（流程状态，不是锁坏了）"
+        action = "等待/完成待审批项，不得据此宣称通过"
+        diffs = []
+    else:
+        reason_class, reason_zh = "ok", "锁一致且审批单有效、无待审批"
+        action = "无需处置"
+        diffs = []
+    return {
+        "exit_code": code,
+        "status": {0: "LOCK_OK", 1: "LOCK_MISMATCH", 2: "LOCK_OK_PENDING_APPROVAL"}[code],
+        "diff_files": diff_files,
+        "diffs": diffs,
+        "groups": sorted({str(r.get("group")) for r in diffs}) if diffs else [],
+        "reason_class": reason_class,
+        "reason_zh": reason_zh,
+        "recommended_action": action,
+        "problems": problems,
+    }
+
+
 # ---------------------------------------------------------------- CLI
 def main(argv: list[str]) -> int:
     if argv and argv[0] == "seal":
@@ -585,12 +664,20 @@ def main(argv: list[str]) -> int:
             else:
                 i += 1
         return seal(ids[0] if ids else None, ids)
-    if argv and argv[0] == "status":
-        code, problems = verify()
-        for item in problems:
-            print(f"  - {item}")
-        print({0: "LOCK_OK", 1: "LOCK_MISMATCH", 2: "LOCK_OK_PENDING_APPROVAL"}[code])
-        return code
+    if argv and argv[0] in ("status", "scanner"):
+        as_json = "--json" in argv[1:]
+        report = status_report()
+        if as_json:
+            print(json.dumps(report, ensure_ascii=False, sort_keys=True))
+        else:
+            print(f"exit_code: {report['exit_code']}")
+            print(f"差异文件: {json.dumps(report['diff_files'], ensure_ascii=False)}")
+            print(f"原因分类: {report['reason_class']} / {report['reason_zh']}")
+            print(f"建议动作: {report['recommended_action']}")
+            for item in report["problems"]:
+                print(f"  - {item}")
+            print(report["status"])
+        return int(report["exit_code"])
     if argv and argv[0] == "pending":
         decision_id = argv[2] if len(argv) > 2 and argv[1] == "--resolve" else None
         if decision_id:

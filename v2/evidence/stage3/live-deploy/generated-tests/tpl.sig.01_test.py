@@ -8,7 +8,7 @@ BEHAVIOR = "signal_pool"
 
 def build(params=None):
     _p = dict(params or {})
-    cap = max(1, int(_p.get('capacity', 4))); life = max(1, int(_p.get('stay', 3))); delay_key = 'tpl.sig.01.feed.state'; drain_key = 'tpl.sig.01.drain.state'
+    cap = max(1, int(_p.get('capacity', 3))); life = max(1, int(_p.get('stay', 3))); delay_key = 'tpl.sig.01.feed.state'; drain_key = 'tpl.sig.01.drain.state'
     ST = ('候选', '入池', '停留', '到期', '离开'); CAND, POOLED, STAY, EXP, LEFT = ST; EX = 'expired'; PS = 'tpl.sig.01.events'; PD = 'result.sig.030'
     def dblank(): return {'queued': [], 'accepted': 0, 'released': 0}
     def dstep(delay, cmd, tick):
@@ -72,4 +72,4 @@ def build(params=None):
         if out: out.extend(snap(state, tick)); state['events'].extend({'op': e['payload'].get('op'), 'key': e['payload'].get('key')} for e in out if e['kind'] == "PoolEvent")
         return state, out
     return fn
-# hash: sha256:8f333f6dedf2dda1b2a9a4abd9cbee1a42230d7c3472ca577f4693ad595c2af2
+# hash: sha256:3d447307b856d9833bf2f57da4406b64dbfa3a835cf94bb8c124033810f66403

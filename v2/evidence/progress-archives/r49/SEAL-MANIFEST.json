@@ -1,0 +1,20 @@
+{
+  "schema": "v2.progress-archive.v1",
+  "round": "r49",
+  "source_ref": "stable-candidate-r49",
+  "resolved_commit": "c35fc63c3dd869a04d8caff89fc9f8fc3403daa6",
+  "created_at": "2026-12-21T14:58:58+08:00",
+  "archive": "unifiedsystem-r49-progress.tar.gz",
+  "archive_bytes": 4271839,
+  "archive_sha256": "ae4f9c832103480acf53e946687f2d56bab9c49593f26fa72330947d4ec332fc",
+  "files": 2177,
+  "source_files_total": 2358,
+  "skipped_binary_or_large": 181,
+  "files_manifest_sha256": "8a882a30538c49bfd0b95fb038ec5c03e8e86e9730c62dec8959a8602a00294e",
+  "seal_lock_path": "v2/locks/seal.lock.json",
+  "seal_lock_sha256_before": "c26955f2460de48d3cd619827187ffba4f21df4c4c3119bbe3bbaf6f55cfecda",
+  "seal_lock_sha256_after": "c26955f2460de48d3cd619827187ffba4f21df4c4c3119bbe3bbaf6f55cfecda",
+  "seal_lock_unchanged": true,
+  "mutated_approvals_or_seal": false,
+  "scope_note": "只读进度归档：不写入/不替代 seal.lock，不构成审批或稳定版放行；二进制/超大证据仅登记不打包。"
+}

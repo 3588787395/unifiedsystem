@@ -1,0 +1,55 @@
+{
+  "version": "1.0.0",
+  "handlers": {
+    "rolling_indicator": "h01",
+    "tick_source": "h02",
+    "factor_sink": "h03",
+    "delta_source": "h04",
+    "recorder": "h05",
+    "signal_source": "h06",
+    "delay_feedback": "h07",
+    "materializer": "h08",
+    "dashboard_view": "h09",
+    "signal_pool": "h10",
+    "exec_order": "h11",
+    "factor_perf": "h12"
+  },
+  "defaults": {
+    "rolling_indicator": {
+      "indicator": "sma",
+      "window": 20,
+      "input_field": "price",
+      "output_field": "value"
+    },
+    "tick_source": {
+      "base": 100.0,
+      "drift": 0.35,
+      "wave": 2.4,
+      "symbol": "SH000001"
+    },
+    "delta_source": {
+      "symbol": "SH000001"
+    },
+    "signal_source": {
+      "angle": 0.9,
+      "gain": 0.5,
+      "arm_at": 2
+    },
+    "delay_feedback": {
+      "delay": 2,
+      "capacity": 8
+    },
+    "materializer": {
+      "snapshot_every": 1,
+      "include_meta": false
+    },
+    "dashboard_view": {
+      "ma_window": 20,
+      "capacity": 4
+    },
+    "signal_pool": {
+      "capacity": 4,
+      "stay": 3
+    }
+  }
+}

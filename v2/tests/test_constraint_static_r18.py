@@ -1,6 +1,6 @@
 """R18 规范化静态/结构证据：S5 / V6 / V7 / V11（不改生产实现，逐条给可执行核验）。"""
 from __future__ import annotations
-import copy, re
+import copy, json, re
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -65,11 +65,19 @@ def test_m3_meta_codegen_has_no_concrete_behavior_template_names():
     assert len(meta_src.splitlines()) <= 25
     assert "from v2.resources.codegen_templates import render_code as _template_render" in meta_src
     tpl = (ROOT / "v2/resources/codegen_templates.py").read_text(encoding="utf-8")
-    assert "def render_code(" in tpl and all(n in tpl for n in ("rolling_indicator", "tick_source", "signal_pool"))
-    # R49 P0-2：代码生成器不得内置具体业务默认映射/路径；dashboard 映射来自配置
+    assert "def render_code(" in tpl
+    # R50 P0-1：模板目录外置到资源 JSON，通用壳不含具体业务模板名字面量
+    business_names = ["rolling_indicator", "tick_source", "factor_sink", "delta_source", "recorder", "signal_source", "delay_feedback", "materializer", "dashboard_view", "signal_pool", "exec_order", "factor_perf"]
+    assert [n for n in business_names if n in tpl] == []
+    catalog = json.loads((ROOT / "v2/resources/behavior_catalog.json").read_text(encoding="utf-8"))
+    assert set(business_names) == set(catalog["handlers"])
+    assert len(set(catalog["handlers"].values())) == len(business_names)
+    # R49 P0-2 / R50 P0-1：代码生成器不得内置具体业务默认映射/路径/参数
     import yaml
-    for banned in ("factor.ma20", "factor_ma20", "src.signal", "exec.order", "factor_calc", "ma20"):
-        assert banned not in tpl, f"codegen_templates 仍内置业务名: {banned}"
+    for banned in ("factor.ma20", "factor_ma20", "src.signal", "exec.order", "factor_calc", "ma20", "SH000001"):
+        assert banned not in tpl, f"codegen_templates 仍内置业务名/默认参数: {banned}"
+    meta_srcs = "\n".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "v2/meta").glob("*.py")))
+    assert re.findall(r"\b[A-Z][A-Za-z0-9_]*Event\b", meta_srcs) == []
     dash = yaml.safe_load((ROOT / "v2/config/bodies/dashboard_view/body.yaml").read_text(encoding="utf-8"))
     beh = dash["behavior"]
     assert beh["pad_map"]["FactorEvent"] == "ma20" and beh["stream_sources"]["factor.ma20"] == "factor_calc"

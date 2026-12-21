@@ -47,9 +47,9 @@ class ResourceLoader:
         return out
 
     def keys(self) -> list[str]:
-        from .operators import RESOURCE_SCHEMAS
+        from .operators import AUX_SCHEMAS, RESOURCE_SCHEMAS
 
-        return sorted({*self._builtin, *RESOURCE_SCHEMAS, *self._generated_refs()})
+        return sorted({*self._builtin, *RESOURCE_SCHEMAS, *AUX_SCHEMAS, *self._generated_refs()})
 
     def _load_generated_file(self, path: Path, params: dict[str, Any]) -> Callable[..., Any] | None:
         import hashlib, importlib.util, re
@@ -95,8 +95,8 @@ class ResourceLoader:
             raise KeyError(f"生成产物缺失: {body_id or fn_ref}")
         if fn_ref in self._builtin:
             return self._builtin[fn_ref]()
-        from .operators import RESOURCE_SCHEMAS, factory
-        if fn_ref in RESOURCE_SCHEMAS:
+        from .operators import AUX_SCHEMAS, RESOURCE_SCHEMAS, factory
+        if fn_ref in RESOURCE_SCHEMAS or fn_ref in AUX_SCHEMAS:
             return factory(fn_ref, params)
         impl = self._load_generated(fn_ref)
         if impl is not None:
@@ -107,14 +107,14 @@ class ResourceLoader:
 
     def describe(self, fn_ref: str) -> dict[str, Any]:
         """M8 统一 ResourceProtocol 描述（八字段）；未知引用抛 KeyError。"""
-        from .operators import RESOURCE_SCHEMAS
+        from .operators import AUX_SCHEMAS, RESOURCE_SCHEMAS
         if fn_ref in self._builtin:
             kind = "runtime"
             schema = {"params": {}, "provides": {"inputs": [], "outputs": []}}
             version = "1.0"
-        elif fn_ref in RESOURCE_SCHEMAS:
+        elif fn_ref in RESOURCE_SCHEMAS or fn_ref in AUX_SCHEMAS:
             kind = "operator"
-            schema = RESOURCE_SCHEMAS[fn_ref]
+            schema = RESOURCE_SCHEMAS[fn_ref] if fn_ref in RESOURCE_SCHEMAS else AUX_SCHEMAS[fn_ref]
             version = str(schema.get("version", "1.0"))
         elif fn_ref in self._generated_refs():
             kind = "generated"
@@ -160,8 +160,8 @@ class ResourceLoader:
         generated = self._load_generated(fn_ref)
         if generated is not None:
             return generated
-        from .operators import RESOURCE_SCHEMAS, factory
+        from .operators import AUX_SCHEMAS, RESOURCE_SCHEMAS, factory
 
-        if fn_ref in RESOURCE_SCHEMAS:
+        if fn_ref in RESOURCE_SCHEMAS or fn_ref in AUX_SCHEMAS:
             return factory(fn_ref, self._params.get(fn_ref, {}))
         raise KeyError(f"fnRef 不在资源线: {fn_ref}")

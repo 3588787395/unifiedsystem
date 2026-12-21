@@ -8,7 +8,7 @@ BEHAVIOR = "dashboard_view"
 
 def build(params=None):
     _p = dict(params or {})
-    window = max(1, int(_p.get('ma_window', 20))); cap = max(1, int(_p.get('capacity', 4)))
+    window = max(1, int(_p.get('ma_window', 5))); cap = max(1, int(_p.get('capacity', 6)))
     pads_order = ('pad0',)
     pad_map = {'FactorEvent': 'pad0'}
     import json
@@ -46,4 +46,4 @@ def build(params=None):
         state['frames'] = int(state.get('frames', 0)) + 1; frame_payload = {'op': 'dashboard', 'frame': int(state['frames']), 'pads': {k: dict(v) for k, v in state['pads'].items()}}; state['last_frame'] = frame_payload
         return state, [{'stream': "result.pos.076", 'kind': "RenderFrame", 'payload': frame_payload}]
     return fn
-# hash: sha256:2a9c3344ef8edb2190a920f477479f6ee3d503fdc024f0cf8f864b26ba122e88
+# hash: sha256:3ee62e84776a8178068a40a05f8c977c0883e0b9cb3f039c4f0ef5d5a07425d3

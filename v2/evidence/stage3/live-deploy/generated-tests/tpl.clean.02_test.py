@@ -8,7 +8,7 @@ BEHAVIOR = "materializer"
 
 def build(params=None):
     _p = dict(params or {})
-    every = max(1, int(_p.get('snapshot_every', 1))); with_meta = bool(_p.get('include_meta', False))
+    every = max(1, int(_p.get('snapshot_every', 3))); with_meta = bool(_p.get('include_meta', False))
     def fresh(): return {'store': {'seq': 0, 'entities': []}, 'applied': 0, 'emitted': 0, 'skipped': 0, 'last_seq': -1}
     def read(body):
         state = getattr(body, 'state', None)
@@ -40,4 +40,4 @@ def build(params=None):
         if with_meta: out_payload = {**snapshot, 'meta': {'body': str(getattr(body, 'id', '')), 'version': str(getattr(body, 'version', '1.0.0')), 'mode': 'delta→snapshot'}}
         return state, [{'stream': "result.clean.013", 'kind': "EntitySnapshot", 'payload': out_payload}]
     return fn
-# hash: sha256:8b7d6a48a58cd5289f31efe130f659cc786b473b02b8131467b5eadbc2bc469c
+# hash: sha256:d39cd5eff6ad8e19d6b2a99c60b79096968611455f496048dd69a469b76cd485

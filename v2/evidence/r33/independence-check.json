@@ -1,8 +1,8 @@
 {
   "schema": "v2.independence.check.v1",
   "ok": true,
-  "decisions_checked": 27,
-  "approved_checked": 19,
+  "decisions_checked": 30,
+  "approved_checked": 21,
   "issues": [],
   "decisions": [
     {
@@ -21,6 +21,36 @@
       "author": "lead",
       "approvers": [],
       "changed_files_count": 1,
+      "issues": []
+    },
+    {
+      "file": "DECISION-AB-r50-audit-fixes.json",
+      "id": "AB-r50-audit-fixes",
+      "status": "rejected",
+      "author": "lead",
+      "approvers": [],
+      "changed_files_count": 11,
+      "issues": []
+    },
+    {
+      "file": "DECISION-AC-r50-audit-fixes.json",
+      "id": "AC-r50-audit-fixes",
+      "status": "approved",
+      "author": "lead",
+      "approvers": [
+        "independent-auditor:o_000bBfP5VeO",
+        "mentor-agent:o_000bLRTX9Lw"
+      ],
+      "changed_files_count": 11,
+      "issues": []
+    },
+    {
+      "file": "DECISION-AD-r50-test-sync.json",
+      "id": "AD-r50-test-sync",
+      "status": "approved",
+      "author": "lead",
+      "approvers": [],
+      "changed_files_count": 3,
       "issues": []
     },
     {

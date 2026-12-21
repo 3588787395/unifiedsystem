@@ -22,7 +22,11 @@ def test_stable_review_packet_is_draft_and_unsigned():
     assert (PKG / "KNOWN-RESIDUALS.md").exists() and (PKG / "REPRODUCE.md").exists()
     assert (PKG / "reproduce.sh").exists() and (PKG / "reproduce-expected.json").exists()
     exp = json.loads((PKG / "reproduce-expected.json").read_text(encoding="utf-8"))
-    assert exp["status"] == "captured" and exp["expected_invariants"]["pytest_passed"] == 627
+    ptr0 = json.loads((PKG / "CANDIDATE-POINTER.json").read_text(encoding="utf-8"))
+    assert exp["status"] == "captured"
+    cur_line = next((ln for ln in text.splitlines() if "当前候选" in ln and "passed" in ln), "")
+    assert cur_line and f"{exp['expected_invariants']['pytest_passed']} passed" in cur_line, cur_line
+    assert exp["captured_from_commit"] == ptr0["candidate_tag"]
     import hashlib as _h
     nb = (PKG / "reproduce-baseline-normalized.txt").read_bytes()
     assert len(nb) == exp["expected_normalized_bytes"] and _h.sha256(nb).hexdigest() == exp["expected_normalized_sha256"]
@@ -53,11 +57,13 @@ def test_external_ref_and_independence_specs_exist():
     assert "WAITING_EXTERNAL_INPUT" in (ROOT / "v2/specs/reference-authors.json").read_text(encoding="utf-8")
 
 
-def test_candidate_pointer_resolves_r41_and_matches_manifest_and_reproduce():
+def test_candidate_pointer_resolves_current_and_matches_manifest_and_reproduce():
     import hashlib
     ptr = json.loads((PKG / "CANDIDATE-POINTER.json").read_text(encoding="utf-8"))
-    assert ptr["candidate_tag"] == "stable-candidate-r41"
-    assert "stable-candidate-r41" in ptr["resolve_commit"] and "r36" not in ptr["resolve_commit"]
+    tag = ptr["candidate_tag"]
+    assert tag.startswith("stable-candidate-r")
+    assert tag in ptr["resolve_commit"] and "r36" not in ptr["resolve_commit"]
     assert ptr["manifest_sha256"] == hashlib.sha256((PKG / "MANIFEST.json").read_bytes()).hexdigest()
     assert ptr["reproduce_expected_sha256"] == hashlib.sha256((PKG / "reproduce-expected.json").read_bytes()).hexdigest()
-    assert ptr["hosted_archive"] is None and "r41" in ptr["hosted_archive_note"]
+    assert ptr["seal_lock_sha256"] == hashlib.sha256((ROOT / "v2/locks/seal.lock.json").read_bytes()).hexdigest()
+    assert ptr["hosted_archive"] is None and tag.replace("stable-candidate-", "") in ptr["hosted_archive_note"]

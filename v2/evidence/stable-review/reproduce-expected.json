@@ -38,15 +38,12 @@
     "v10_limit_ms": 25.0,
     "v10_all_under_limit": true,
     "pytest_rc": 0,
-    "pytest_passed": 688
+    "pytest_passed": 695
   },
   "notes": [
-    "clean clone of tag stable-candidate-r41 (b3f2070) with clean env reproduce.sh passed 627; independence decisions_checked=21; V10 all under limit (attempt 1); timing values intentionally normalized, 25ms threshold not relaxed",
-    "reproduce.sh does not mutate tracked files except tests may refresh runtime evidence; run in clone/clean tree",
-    "2026-12-21 按 P0-C 清单重录：此前文件为 R36 620 基线；现已对 stable-candidate-r41 实际克隆复跑并更新 normalized baseline/expected/hash（托管 CI 原始件仍待补，不冒充）",
-    "2026-12-21 R49：更新候选指向 stable-candidate-r49、invariants 688 passed/L3=15/independence 26；reproduce-baseline-normalized.txt 仍为 r41 旧基线，clean clone r49 的 reproduce.sh 尚未重录（P0-1 开放项，不冒充已重录）；全量 688 passed 为当前工作树在 seal 后实测。"
+    "旧 normalized baseline 为 r41 历史值，仅作历史记录，不冒充 r50 输出；r50 clean-clone reproduce 依赖新 seal 9cb8f68a…，由后续低风险证据同步单重录并替换本文件。"
   ],
   "candidate_commit": "stable-candidate-r49",
   "commit_equivalence_note": "R49 候选基线尚未完成 clean clone reproduce.sh 重录；此为开放项，不沿用 r41 等价说明",
-  "baseline_status": "stale_r41_pending_r49_clean_clone_reproduce"
+  "baseline_status": "pending_post_seal_r50_clean_clone_reproduce"
 }

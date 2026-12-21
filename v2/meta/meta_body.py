@@ -10,7 +10,7 @@ from typing import Any
 import json
 
 from ..core.hash import canonical, digest, sha256_bytes
-from ..core.protocol import form_label, form_number, form_table
+from ..core.protocol import EVENT_KIND_PROBLEM, EVENT_KIND_TIMER, form_label, form_number, form_table
 from ..seal.body_form import derive
 from ..seal.formation import normalize_modules, validate
 from . import canvas as cv
@@ -34,8 +34,8 @@ class MetaBody:
     身份   : meta.self
     契约   : fn(state, events) -> (state, events)
     状态   : 配置库 / 索引 / 变更历史 / 渲染状态 / 管线状态 / 证据
-    订阅   : ConfigChangeEvent, EngineRuntimeEvent
-    产出   : RenderFrameEvent, GeneratedEvent, ProblemEvent, TestResultEvent
+    订阅   : 配置变更事件、运行时采样事件
+    产出   : 渲染帧事件、生成完成事件、问题事件、测试结果事件（事件字面量由协议表提供）
     定时   : autovalidate 2s / autosave 30s
     子体   : []
     ui     : 无穷画布
@@ -72,7 +72,7 @@ class MetaBody:
                 rules = list(report.get("rules") or [])
                 if any(p.get("rule") == "ASSEMBLE" for p in problems) and "ASSEMBLE" not in rules:
                     rules.append("ASSEMBLE")
-                out.append({"stream": PROBLEM_STREAM, "kind": "ProblemEvent", "payload": {"ok": False, "rules": rules, "problems": problems, "config_digest": digest(config)}})
+                out.append({"stream": PROBLEM_STREAM, "kind": EVENT_KIND_PROBLEM, "payload": {"ok": False, "rules": rules, "problems": problems, "config_digest": digest(config)}})
         elif kind == "RuntimeSample":
             self.state["运行"] = event.get("payload", {})
             out.append({"stream": FRAME_STREAM, "kind": "RenderFrame", "payload": self._frame()})
@@ -94,7 +94,7 @@ class MetaBody:
             elif bid in self.state["异常"]:
                 self.state["异常"].pop(bid, None)
             out.append({"stream": FRAME_STREAM, "kind": "RenderFrame", "payload": self._frame()})
-        elif kind == "TimerEvent":
+        elif kind == EVENT_KIND_TIMER:
             self.state["管线状态"]["autovalidate"] = event.get("payload", {}).get("ts")
         return self.state, out
 
