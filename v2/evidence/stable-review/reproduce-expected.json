@@ -1,7 +1,7 @@
 {
   "schema": "v2.stable-review.reproduce-expected.v1",
   "status": "captured",
-  "captured_from_commit": "stable-candidate-r54",
+  "captured_from_commit": "stable-candidate-r55",
   "command": "git clone <repo> /tmp/r51_clone && cd /tmp/r51_clone && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r51home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 python3 v2/hooks/install.py && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r51home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 bash v2/evidence/stable-review/reproduce.sh",
   "prerequisites": [
     "clean clone with .git",
@@ -15,7 +15,7 @@
     "V10 median_ms/p95_ms/max_ms -> <measured>"
   ],
   "expected_normalized_file": "v2/evidence/stable-review/reproduce-baseline-normalized.txt",
-  "expected_normalized_sha256": "316f9ab57b9faa8cd79807e43f25bc891ec78b789b4ac3c0a32866a5393242ef",
+  "expected_normalized_sha256": "b3333cdc703ed42a49c76103ea025a88b8544933ccdaa77f8c826008da783cf2",
   "expected_normalized_bytes": 1720,
   "expected_invariants": {
     "lock_rc": 0,
@@ -39,17 +39,17 @@
     "v10_all_under_limit": true,
     "pytest_rc": 0,
     "pytest_passed": 706,
-    "independence_decisions_checked": 47,
-    "claims_total": 312,
-    "claims_pass": 308,
+    "independence_decisions_checked": 48,
+    "claims_total": 368,
+    "claims_pass": 364,
     "claims_open": 4
   },
   "notes": [
-    "clean-clone 实测提交 327a6964902fa9082b36b25512756f5d6cf1c2bb（R54 初始源提交为 653a450422c6684c36c39aaa4de804668db91609；最终候选 tag 与 HEAD 以 git rev-parse 实测为准，HEAD 仅比 tag 多 r54 只读归档子提交）在临时目录克隆执行 reproduce.sh：lock_rc=0、unittest Ran 11 OK、layers ok(L1=12/L2=3/L3=18/L4=36/L5=3, unclassified=[])、independence 47 decisions/0 issues、external WAITING_EXTERNAL_INPUT、V10 30 rounds all_under_limit、full pytest 706 passed in 91.88s；归一化仅替换 HEAD 行/时间/V10 数值。",
-    "R54 最终候选相对实测提交 327a696 仅追加证据同步（复现归一化基线、R54 终审包/README/KNOWN/pointer/claims/MANIFEST/test-first-manifest 哈希与 r54 只读归档），已核对 diff 不含代码/配置/锁/测试；托管 CI/v2-seal、人类终审、外部 G1/G2、R54 修复后独立复核仍开放。",
-    "R54 增补金句 #257–#312 共 56 条/52 文件入仓并扩展 claims 到 312 条（308 PASS/0 FAIL/4 OPEN）；DECISION-AU-r54-audit-fixes（6 文件）经 mentor-agent:o_000bLRTX9Lw 与 independent-auditor:o_000bBfP5VeO 双 AI 审批（非人类）重封 seal.lock sha256 b24a1ea8ccb17157ed7ba1b730aecaa0dd7004da03f68d6932c33370bfc683d6。"
+    "R55 clean-clone 实测：reproduce.sh lock_rc=0、unittest Ran 11 OK、layers ok(L1=12/L2=3/L3=18/L4=36/L5=3, unclassified=[])、independence 48 decisions/0 issues、external WAITING_EXTERNAL_INPUT、V10 30 rounds all_under_limit、full pytest 706 passed；归一化仅替换 HEAD 行/时间/V10 数值。",
+    "R55 候选相对实测提交仅追加证据同步（复现基线/终审包文本/MANIFEST/pointer/claims 哈希/README/KNOWN/AR/test-first-manifest 与 r55 只读归档），已核对 diff 不含代码/配置/锁/测试；托管 CI/v2-seal、人类终审、外部 G1/G2、R55 修复后独立复核仍开放。",
+    "R55 增补金句 #313–#368 共 56 条/52 文件入仓并扩展 claims 到 368 条（364 PASS/0 FAIL/4 OPEN）；DECISION-AV-r55-audit-fixes（6 文件）经 mentor-agent:o_000bLRTX9Lw 与 independent-auditor:o_000bBfP5VeO 双 AI 审批（非人类）重封 seal.lock sha256 51d69be8803e0b199859eb65a8099a73a0f84fa3bcd51c1e71b84a0f268adf77。"
   ],
-  "candidate_commit": "327a696",
-  "commit_equivalence_note": "clean-clone 实测提交 327a6964902fa9082b36b25512756f5d6cf1c2bb（复跑时 HEAD；其父 653a450422c6684c36c39aaa4de804668db91609 为 R54 初始源提交）的代码/配置/锁/测试已核对与最终候选完全一致；实测提交与最终 stable-candidate-r54 tag（以 git rev-parse 实测为准）差异不含代码/配置/锁/测试，仅证据同步（复现基线/终审包文本/MANIFEST/pointer/claims 哈希/README/KNOWN/AR/test-first-manifest）；最终 HEAD 仅追加 r54 只读归档子提交。",
-  "baseline_status": "captured_r54_clean_clone_reproduce"
+  "candidate_commit": "641a577dfdb034a4160048c05721fed3436e4532",
+  "commit_equivalence_note": "clean-clone 实测提交 641a577dfdb034a4160048c05721fed3436e4532（R55 初始源提交为 4ce555b8f309232d7e44b39ba33c0668ab4370a7）的代码/配置/锁/测试已核对与最终候选一致；实测提交与最终 stable-candidate-r55 tag（以 git rev-parse 实测为准）差异不含代码/配置/锁/测试，仅证据同步；最终 HEAD 仅追加 r55 只读归档子提交。",
+  "baseline_status": "captured_r55_clean_clone_reproduce"
 }
