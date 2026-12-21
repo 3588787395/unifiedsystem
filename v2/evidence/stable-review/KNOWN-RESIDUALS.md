@@ -33,3 +33,15 @@
   - 新增 `v2/tools/doc_drift_audit.py` + 6 项回归测试，`test_first_gate` 86/0，`independence_check` issues=[]（决策数见命令实测），全量 701 passed。
 - **仍开放（不得 AI 冒充）**：人类终审签署（#40/#42/#44/#69 空白）；外部 G1/G2 `WAITING_EXTERNAL_INPUT`（#42/#77）；R50/R51 托管 CI 与 v2-seal 原始件；R51 修复后独立复审尚未出具；P1-E `signal_pool` 子体内联残差；`dashboard.frames` 旁路观测与 `test.requests` 外部注入入口；稳定版整体维持 FAIL。
 - **R51 验证边界**：本地 `pytest`、`doc_drift_audit`、`claims_audit`、`report_consistency`、`lock.py status` 通过不等于稳定版放行；不得把 R51 修复/测试通过写成阶段4通过或稳定版通过。
+
+## R52 差异审核修复与仍未关闭项（2026-12-21）
+
+- **已修复（VERDICT-78 P1/P2）**：
+  - P1-1 `CLAIMS-MAP.json` 扩至 #1–#200 共 200 条（196 PASS / 0 FAIL / 4 OPEN #40/#42/#44/#69），`claims_audit.py` 支持 expected_total 并拒绝缺/越界；
+  - P1-2 `v2/evidence/audit/README.md` 收录 VERDICT-77/78，当前候选 stable-candidate-r52、clean-clone 706 passed，拒绝 695 旧口径；
+  - P1-3 `doc_drift_audit.py` 动态扫描全部 VERDICT-*（含 MANIFEST 哈希）并校验 README 最新 VERDICT、当前候选 tag 与当前测试计数；
+  - P1-4 R51/R52（含原清单/R50 共 4 份）金句清单原件入仓 `v2/evidence/audit/claims/lists/` 并附 MANIFEST 哈希；R51 行号偏移与 R52 #150/#182/#189 P2 引用校正；
+  - P2-1 r52 归档最终以 `--ref stable-candidate-r52` 生成（提交来源可回溯，排除未跟踪缓存）；
+  - 回归与门禁：定向 20+ passed、claims 200/196/4、test_first 89/0、independence 43/0、doc_drift ok。
+- **仍开放（不得 AI 冒充）**：人类终审签署（#40/#42/#44/#69 空白）；外部 G1/G2 `WAITING_EXTERNAL_INPUT`；R50/R51/R52 托管 CI/v2-seal 原始件未归档；R52 修复后独立复审待出具；P1-E `signal_pool` 子体内联残差、`dashboard.frames` 旁路、`test.requests` 外部注入入口；稳定版整体维持 FAIL。
+- **R52 验证边界**：外部/人类/托管项不得以 AI 审批或测试全绿替代；本地/clean-clone 通过不等于稳定版放行。
