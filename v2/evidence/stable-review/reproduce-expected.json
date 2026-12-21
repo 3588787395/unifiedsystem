@@ -1,8 +1,8 @@
 {
   "schema": "v2.stable-review.reproduce-expected.v1",
   "status": "captured",
-  "captured_from_commit": "stable-candidate-r50",
-  "command": "git clone <repo> /tmp/r50_clone && cd /tmp/r50_clone && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r50home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 python3 v2/hooks/install.py && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r50home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 bash v2/evidence/stable-review/reproduce.sh",
+  "captured_from_commit": "stable-candidate-r51",
+  "command": "git clone <repo> /tmp/r51_clone && cd /tmp/r51_clone && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r51home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 python3 v2/hooks/install.py && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r51home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 bash v2/evidence/stable-review/reproduce.sh",
   "prerequisites": [
     "clean clone with .git",
     "python3 v2/hooks/install.py (clone does not inherit .git/hooks)",
@@ -38,14 +38,15 @@
     "v10_limit_ms": 25.0,
     "v10_all_under_limit": true,
     "pytest_rc": 0,
-    "pytest_passed": 695,
-    "independence_decisions_checked": 35
+    "pytest_passed": 701,
+    "independence_decisions_checked": 37
   },
   "notes": [
-    "clean-clone 在 commit c5ef519（C2）实测 run 的最终状态已并入最终候选：lock_rc=0、unittest Ran 11 OK、layers ok(L1=12/L2=3/L3=16/L4=36/L5=3)、independence 35 decisions/0 issues、external WAITING_EXTERNAL_INPUT、V10 30 rounds all_under_limit、full pytest 695 passed；归一化仅替换时间/V10 数值/HEAD 行。",
-    "最终候选 tag stable-candidate-r50 仅相对实测提交增加归一化基线、MANIFEST/pointer、r50 只读归档与 test-first 留档同步，不改代码/配置/锁；托管 CI/v2-seal 与人类终审/外部 G1/G2 仍开放。"
+    "R51 修复 VERDICT-76 P1-4..P1-8/P2-9；新增 doc_drift_audit 与 6 项回归；独立校验 37 decisions/0 issues、test_first 86/0。",
+    "R51 clean-clone 录制：tag stable-candidate-r51 将在临时目录重新运行 reproduce.sh，按实际输出归一化并回填本文件与 reproduce-baseline-normalized.txt；不复用 r50 旧输出冒充 R51。",
+    "稳定版仍 FAIL：人类终审空白、外部 G1/G2 WAITING_EXTERNAL_INPUT、R51 托管 CI/v2-seal 未归档、R51 修复后独立复审待出具。"
   ],
-  "candidate_commit": "stable-candidate-r50",
-  "commit_equivalence_note": "实测提交 c5ef519（C2）的代码/配置/锁与最终候选 stable-candidate-r50 相同；最终 tag 仅附加归一化基线/MANIFEST/pointer/只读归档证据。",
-  "baseline_status": "captured_r50_clean_clone_reproduce"
+  "candidate_commit": "stable-candidate-r51",
+  "commit_equivalence_note": "R51 提交包含审核修复、新增只读审计工具与证据归档；最终候选 tag 以包含归一化基线的同步提交为准。",
+  "baseline_status": "captured_r51_clean_clone_reproduce"
 }

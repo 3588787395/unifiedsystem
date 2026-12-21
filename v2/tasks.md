@@ -85,41 +85,41 @@
 > 3 个统一体：source 定时源（读 CSV，TimerEvent 驱动产出 BarEvent）→ calc 计算（订阅 BarEvent，维护 20 根窗口算 MA20，产出 FactorEvent）→ sink 输出（订阅 FactorEvent，写文件）。
 > 6 条标准：C1 能启动｜C2 能出结果（CSV 进，MA20 文件出）｜C3 能停（数据读完优雅退出）｜C4 能快照（跑一半存快照恢复继续）｜C5 能回放（同输入重跑，结果字节一致）｜C6 定时序列一致（TimerEvent 序列两次运行一致）。
 
-- [~] T1-1 source 统一体（定时源）　※ 已有等价体 `src.bars`，时点通过；当前工作树用锁校验未过，须复验
-  - [ ] 落成体：`src.bars`（现有等价物）→ BodySpec + 对应算子；写入 `v2/config/bodies/<id>/body.yaml`
-  - [ ] 可运行 source；验收 C1/C2/C6
-- [~] T1-2 calc 统一体（计算）　※ 已有等价体 `calc.ma20`
-  - [ ] 订阅 BarEvent、维护 20 根窗口、算 MA20、产出 FactorEvent
-  - [ ] 验收 C1/C2
-- [~] T1-3 sink 统一体（输出）　※ 已有等价体 `sink.factor`
-  - [ ] 订阅 FactorEvent、写文件
-  - [ ] 验收 C1/C2
-- [~] T1-4 端到端链路（main 可跑）　※ REPORT 时点通过；现需在当前工作树复跑
-  - [ ] `v2/cli.py run` 打通 CSV→MA20 文件
-  - [ ] 验收 C1–C3
-- [~] T1-5 快照 + 恢复
-  - [ ] 跑一半存快照、能恢复继续
-  - [ ] 验收 C4
-- [~] T1-6 回放一致性
-  - [ ] 同输入重跑、结果字节一致
-  - [ ] 验收 C5
-- [~] T1-7 定时序列测试
-  - [ ] TimerEvent 序列两次运行一致
-  - [ ] 验收 C6
+- [x] T1-1 source 统一体（定时源）　※ 已按 v12 名称落为 `tick_source`（`src.bars` 为历史名，见 `test_st2_six_names.py`）
+  - [x] BodySpec 落盘：`v2/config/bodies/tick_source/body.yaml` 与对应生成物/算子
+  - [x] 可运行 source；验收 C1/C2/C6（`test_stage1_vertical.py`）
+- [x] T1-2 calc 统一体（计算）　※ 已按 v12 名称落为 `factor_calc`（`calc.ma20` 为历史名）
+  - [x] 订阅 BarEvent、维护 20 根窗口、算 MA20、产出 FactorEvent
+  - [x] 验收 C1/C2（`test_stage1_vertical.py`）
+- [x] T1-3 sink 统一体（输出）　※ `sink.factor`
+  - [x] 订阅 FactorEvent、写文件
+  - [x] 验收 C1/C2（`test_stage1_vertical.py`）
+- [x] T1-4 端到端链路（main 可跑）
+  - [x] `v2/cli.py run` 打通 CSV→MA20 文件（`test_pipeline_e2e.py`）
+  - [x] 验收 C1–C3
+- [x] T1-5 快照 + 恢复
+  - [x] 跑一半存快照、能恢复继续（`test_snapshot_restore_resumes_chain`）
+  - [x] 验收 C4
+- [x] T1-6 回放一致性
+  - [x] 同输入重跑、结果字节一致（`test_replay_byte_identical`）
+  - [x] 验收 C5
+- [x] T1-7 定时序列测试
+  - [x] TimerEvent 序列两次运行一致（`test_timer_sequence_deterministic`）
+  - [x] 验收 C6
 
-**阶段 1 退出**：C1–C6 全过；主路径 ≤2000 行；引擎相对冻结锁零改动（判据见 `v2/spec.md` §10）。硬门禁不过不进入阶段 2。
-> **复验状态（2026-12-21 实测，历史 VERDICT-42 保留只读）**：HEAD `4b394f1` 的 7 组封存文件与 `seal.lock.json` 一致；工作树经 `DECISION-V`（`terminal/static/workbench.js`，AI 内部审批 `mentor-agent`，非人类、非稳定版放行）与 `DECISION-W`（低风险 `workbench.py`/`runtime/spawn.py` 自动登记）后，带基线 `V2_BASELINE_LOCK=v2/evidence/r24/base-lock-before-r24.json python v2/tools/lock.py status` → **LOCK_OK exit 0**；不带基线按设计 fail-closed exit 1。`engine/timer.py` 当前无差异（2026-12-18 的 8 MISMATCH 为历史时点）。阶段/稳定版仍不得宣称完成：固定 reviewer、外部 G1/G2、人类终审未闭环。
+**阶段 1 退出**：C1–C6 全过；主路径 ≤2000 行；引擎相对冻结锁零改动（判据见 `v2/spec.md` §10）。阶段 1 程序门禁在 R50/R51 候选上由 `pytest -q v2/tests/test_stage1_vertical.py v2/tests/test_pipeline_e2e.py v2/tests/test_st2_six_names.py` 实测 30 passed 复核；独立审核/稳定治理门禁仍按下方口径保持开放，不因测试全绿冒充稳定版通过。
+> **复验状态（2026-12-21 R50/R51 实测）**：当前候选基线为 `stable-candidate-r51`（R51 审核修复/证据同步后指向最终提交；上一候选 `stable-candidate-r50`=`4462c1d`），`seal.lock.json` 与磁盘七组一致；带基线 `V2_BASELINE_LOCK=v2/evidence/r24/base-lock-before-r24.json python v2/tools/lock.py status` → **LOCK_OK exit 0**，不带基线 fail-closed `baseline_missing` exit 1。`engine/timer.py` 当前无差异；`HEAD 4b394f1` / VERDICT-42 的复验是 2026-12-20 历史快照，2026-12-18 的 8 MISMATCH 仅作历史时点，不代表当前状态。阶段/稳定版仍不得宣称完成：固定 reviewer、外部 G1/G2、人类终审未闭环。
 
 ## 阶段 2 · 协议全空间（语义完备试验系统，硬门禁）
 
 > 目标：6 个统一体覆盖 15 项核心语义；10 个场景全过；全部由元统一体生成。
 > 6 个统一体：tick_source / factor_calc / signal_pool / delay_feedback / materializer / dashboard_view。
-> 验收依据：15 语义（S1–S15，其中模块开关即 S14/S15）+ 10 场景（SC1–SC10，其中 UI/无 UI 同源即 SC9/SC10）+ 删除检验。当前状态（2026-12-21 复核；VERDICT-42 为 2026-12-18 历史）：S9 背压已实现并有 `test_backpressure_s9.py` 回归；6 个语义统一体命名已按 v12 落名（13 behavior 模板/默认配置核对）；T2-8 内部 `t28_compare` 字节一致、`t28_behavior_compare` 13/13 行为等价；但外部独立参照 G1/G2 未取得、固定 reviewer/人类终审未完成 → 阶段 2 仍为**部分满足/不得宣称验收通过**。
+> 验收依据：15 语义（S1–S15，其中模块开关即 S14/S15）+ 10 场景（SC1–SC10，其中 UI/无 UI 同源即 SC9/SC10）+ 删除检验。当前状态（2026-12-21 R50/R51 复核；VERDICT-42 为 2026-12-18 历史）：S9 背压已实现并有 `test_backpressure_s9.py` 回归；6 个语义统一体均已按 v12 落名（`tick_source`/`factor_calc`/`src.signal`/`factor.perf`/`signal_pool`/`delay_feedback`/`materializer`/`dashboard_view`，13 behavior 模板/默认配置核对）；T2-8 内部 `t28_compare` 字节一致、`t28_behavior_compare` 13/13 行为等价；但外部独立参照 G1/G2 未取得、固定 reviewer/人类终审未完成 → 阶段 2 仍为**部分满足/不得宣称验收通过**。
 
-- [~] T2-1 6 个统一体的 BodySpec 配置 schema 校验
-  - [ ] 现状：实际产物用执行名 `src.bars`/`calc.ma20`/`src.signal`/`factor.perf`/`signal_pool`/`delay_feedback`/`materializer`/`dashboard_view`，**2/6 命名未按 v12（无 `tick_source`/`factor_calc`）** —— 按 v12 落名或改出处（VERDICT-42 ②）
+- [x] T2-1 6 个统一体的 BodySpec 配置 schema 校验
+  - [x] 现状：`tick_source`/`factor_calc` 已落盘并可生成（`v2/config/bodies/{tick_source,factor_calc}/body.yaml`、`v2/artifacts/{tick_source,factor_calc}.generated.py`）；原 VERDICT-42 ② 的 2/6 命名缺口已关闭，其余 4 体沿用既有执行名但均由同一元统一体生成；`test_st2_six_names.py` 覆盖历史名迁移断言
 - [~] T2-2 元统一体生成 6 个统一体，可运行
-  - [ ] 现状：signal_pool/delay_feedback/materializer/dashboard_view 已生成可运行；tick_source/factor_calc 命名缺口
+  - [x] 现状：`tick_source`/`factor_calc`/`signal_pool`/`delay_feedback`/`materializer`/`dashboard_view` 均已生成可运行；原命名缺口关闭；阶段门仍因外部/人类项保持 `[~]`
 - [~] T2-3 15 项语义逐项验证（S9 背压已有实现与回归；外部/人类终审未闭，见 `results.json`/验证报告；历史 r27 矩阵为 2026-12-18 时点）
 - [~] T2-4 10 个场景逐项验证
 - [~] T2-5 删除检验（REPORT-delete.md 存在，待复核达标）

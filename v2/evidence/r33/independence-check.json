@@ -1,8 +1,8 @@
 {
   "schema": "v2.independence.check.v1",
   "ok": true,
-  "decisions_checked": 35,
-  "approved_checked": 26,
+  "decisions_checked": 37,
+  "approved_checked": 28,
   "issues": [],
   "decisions": [
     {
@@ -92,6 +92,24 @@
     {
       "file": "DECISION-AI-r50-final-evidence-sync.json",
       "id": "AI-r50-final-evidence-sync",
+      "status": "approved",
+      "author": "lead",
+      "approvers": [],
+      "changed_files_count": 1,
+      "issues": []
+    },
+    {
+      "file": "DECISION-AJ-r51-audit-fixes.json",
+      "id": "AJ-r51-audit-fixes",
+      "status": "approved",
+      "author": "lead",
+      "approvers": [],
+      "changed_files_count": 3,
+      "issues": []
+    },
+    {
+      "file": "DECISION-AK-r51-tasks-sync.json",
+      "id": "AK-r51-tasks-sync",
       "status": "approved",
       "author": "lead",
       "approvers": [],

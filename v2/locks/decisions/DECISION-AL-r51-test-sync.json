@@ -1,0 +1,23 @@
+{
+  "id": "AL-r51-test-sync",
+  "title": "R51 审核修复：STABLE-HUMAN-REVIEW-PACKET 更新后重录 test-first 留档（低风险自动登记）",
+  "author": "lead",
+  "status": "approved",
+  "created": "2026-12-21T17:25:00+08:00",
+  "changed_files": [
+    "v2/tests/test-first-manifest.json"
+  ],
+  "sha256_before": {
+    "v2/tests/test-first-manifest.json": "e7b089b16c8df3218d740ad0e909537e9855df9a43b1fe2f236798b5720fcabf"
+  },
+  "sha256_after": {
+    "v2/tests/test-first-manifest.json": "770a8c33752b0a9edf84e3be56eea258bf509f451fda5cb26ede52455faf0c6f"
+  },
+  "change": "R51 packet 同步当前候选/修复事实后，仅重录 test_r33_delivery_packets.py ↔ STABLE-HUMAN-REVIEW-PACKET.md 一对哈希；保留既有 85 对不变。",
+  "evidence": "test_first_gate.py check -> ok=true, checked=86, violations=[]；pytest -q test_r51_audit_fixes.py test_r50_audit_fixes.py test_r33_delivery_packets.py -> 17 passed。",
+  "document_basis": "R51 独立审核 VERDICT-76 P1-4..P1-7 文档同步与先测后开发门禁。",
+  "rollback": "按 sha256_before 还原 manifest 并重跑 test_first_gate check；不触碰 seal.lock。",
+  "approval_note": "低风险（classify_risk: low, required_approvers=0）自动登记；不伪造 AI/人类审批；不构成稳定版放行。",
+  "approvers": [],
+  "approval_records": []
+}

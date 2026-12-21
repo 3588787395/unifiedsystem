@@ -1,0 +1,195 @@
+"""R51：文档/归档漂移机械审计。
+
+检查：tasks/checklist/audit README 是否同步当前候选与锁事实；逐轮进度归档是否四件齐备或有治理例外；
+VERDICT-75 原件是否入仓且哈希一致；可选检查主项目目录的功能函数清单/完备性历史快照声明。
+只读，不修改文件、不 seal、不替代人类/外部审批。
+用法: python3 v2/tools/doc_drift_audit.py [--json] [--repo PATH] [--main-dir PATH]
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_REPO = ROOT.parent
+ARCHIVE_NAMES = ("SEAL-MANIFEST.json", "ARCHIVE.sha256", "RESTORE.md")
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _read(path: Path, default: str = "") -> str:
+    return path.read_text(encoding="utf-8") if path.is_file() else default
+
+
+def check_checklist_text(text: str, seal_hash: str) -> list[str]:
+    issues: list[str] = []
+    m = re.search(r"当前锁事实[^\n]*\n?[^\n]*sha256\s*=\s*`([0-9a-fA-F]{64})`", text)
+    if not m:
+        issues.append("checklist 缺当前锁事实段或 seal.lock sha256")
+    elif m.group(1).lower() != seal_hash.lower():
+        issues.append(f"checklist 当前锁事实 sha256 过期: {m.group(1)} != {seal_hash}")
+    block = m.group(0) if m else text
+    if "LOCK_OK" not in block or "exit_code=0" not in block:
+        issues.append("checklist 当前锁事实缺少 LOCK_OK / exit_code=0 实测口径")
+    for ln in text.splitlines():
+        if "当前实测" in ln and "exit 1" in ln and not any(k in ln for k in ("历史", "曾", "此前")):
+            issues.append("checklist 仍保留把 exit 1 写成当前实测的过期表述")
+    return issues
+
+
+def check_tasks_text(text: str, candidate_tag: str) -> list[str]:
+    issues: list[str] = []
+    if f"`{candidate_tag}`" not in text:
+        issues.append(f"tasks.md 未出现当前候选 tag `{candidate_tag}`")
+    if "无 `tick_source`/`factor_calc`" in text or "**2/6 命名未按 v12" in text:
+        issues.append("tasks.md 仍保留 tick_source/factor_calc 命名缺口过期表述")
+    return issues
+
+
+def check_archive_coverage(archives_root: Path, start_round: int, end_round: int) -> list[str]:
+    issues: list[str] = []
+    exception_text = ""
+    for p in sorted(archives_root.glob("ARCHIVE-EXCEPTION-*.md")):
+        exception_text += "\n" + _read(p)
+    for rnd in range(start_round, end_round + 1):
+        d = archives_root / f"r{rnd}"
+        if d.is_dir():
+            names = sorted(p.name for p in d.iterdir() if p.is_file())
+            if len(names) != 4 or "SEAL-MANIFEST.json" not in names or "ARCHIVE.sha256" not in names or "RESTORE.md" not in names or not any(n.endswith(".tar.gz") for n in names):
+                issues.append(f"progress-archive r{rnd} 四件套不齐: {names}")
+                continue
+            try:
+                man = json.loads(_read(d / "SEAL-MANIFEST.json"))
+            except Exception as exc:
+                issues.append(f"progress-archive r{rnd} manifest 不可解析: {exc}")
+                continue
+            if man.get("seal_lock_unchanged") is not True or man.get("mutated_approvals_or_seal") is not False:
+                issues.append(f"progress-archive r{rnd} 未声明 seal_lock_unchanged=true / mutated_approvals_or_seal=false")
+            continue
+        if re.search(rf"\br{rnd}\b", exception_text):
+            continue
+        issues.append(f"progress-archive 缺 r{rnd} 四件归档且无治理例外列出")
+    return issues
+
+
+def check_verdict_dir(d: Path, repo: Path | None = None) -> list[str]:
+    if not d.is_dir():
+        return [f"VERDICT 目录不存在: {d}"]
+    man_path = d / "MANIFEST.json"
+    if not man_path.is_file():
+        return [f"VERDICT 缺 MANIFEST.json: {d}"]
+    try:
+        man = json.loads(_read(man_path))
+    except Exception as exc:
+        return [f"VERDICT manifest 不可解析: {exc}"]
+    rows = man.get("files")
+    if not isinstance(rows, list) or not rows:
+        return [f"VERDICT manifest 无文件记录: {d}"]
+    issues: list[str] = []
+    for row in rows:
+        rel = str(row.get("file") or "")
+        candidates = [d / rel] + ([repo / rel] if repo and not Path(rel).is_absolute() else [])
+        target = next((p for p in candidates if p.is_file()), None)
+        if target is None:
+            issues.append(f"VERDICT 文件不存在: {rel}")
+            continue
+        actual = _sha256(target)
+        if actual != row.get("sha256"):
+            issues.append(f"VERDICT 文件 hash 不符: {rel}")
+    return issues
+
+
+def check_repo(repo: Path = DEFAULT_REPO) -> dict[str, Any]:
+    repo = Path(repo)
+    v2 = repo / "v2"
+    issues: list[str] = []
+    checks: dict[str, Any] = {}
+    ptr_path = v2 / "evidence/stable-review/CANDIDATE-POINTER.json"
+    try:
+        ptr = json.loads(_read(ptr_path))
+    except Exception as exc:
+        return {"ok": False, "issues": [f"CANDIDATE-POINTER 不可读: {exc}"], "checks": {}}
+    tag = str(ptr.get("candidate_tag") or "")
+    checks["candidate_tag"] = tag
+    seal_path = v2 / "locks/seal.lock.json"
+    seal_hash = _sha256(seal_path) if seal_path.is_file() else ""
+    checks["seal_lock_sha256"] = seal_hash
+    if not tag:
+        issues.append("CANDIDATE-POINTER 缺 candidate_tag")
+    checklist_text = _read(v2 / "checklist.md")
+    issues.extend(check_checklist_text(checklist_text, seal_hash))
+    issues.extend(check_tasks_text(_read(v2 / "tasks.md"), tag))
+    readme = _read(v2 / "evidence/audit/README.md")
+    for verdict in ("VERDICT-75", "VERDICT-76"):
+        if verdict not in readme:
+            issues.append(f"audit README 未收录 {verdict}")
+    if "当前实测 `python v2/tools/lock.py status` = **exit 1" in readme:
+        issues.append("audit README 仍保留过期当前锁红灯表述")
+    m = re.search(r"r(\d+)$", tag)
+    end_round = int(m.group(1)) if m else 50
+    checks["archive_end_round"] = end_round
+    issues.extend(check_archive_coverage(v2 / "evidence/progress-archives", 33, end_round))
+    issues.extend(check_verdict_dir(v2 / "evidence/audit/VERDICT-75-r50-post-fix", repo))
+    issues.extend(check_verdict_dir(v2 / "evidence/audit/VERDICT-76-r51", repo))
+    return {"ok": not issues, "issues": issues, "checks": checks}
+
+
+def check_main_dir(main_dir: Path, repo: Path = DEFAULT_REPO, candidate_tag: str | None = None) -> list[str]:
+    main_dir = Path(main_dir)
+    repo = Path(repo)
+    issues: list[str] = []
+    inv_path = main_dir / "统一体系统v2-功能函数与问题清单.md"
+    if not inv_path.is_file():
+        issues.append("主目录缺功能函数与问题清单.md")
+    else:
+        inv = _read(inv_path)
+        for rel in ("v2/resources/operators.py", "v2/tools/lock.py"):
+            target = repo / rel
+            lines = len(_read(target).splitlines()) if target.is_file() else -1
+            if f"### `{rel}`（{lines} 行" not in inv:
+                issues.append(f"功能函数清单行数过期或缺失: {rel} 应为 {lines} 行")
+        for tool in ("claims_audit.py", "progress_archive.py", "report_consistency.py", "doc_drift_audit.py"):
+            if tool not in inv:
+                issues.append(f"功能函数清单未收录新工具: {tool}")
+    rep_path = main_dir / "统一体系统v2-完备性验证报告.md"
+    if not rep_path.is_file():
+        issues.append("主目录缺完备性验证报告.md")
+    else:
+        rep = _read(rep_path)
+        if "历史快照" not in rep:
+            issues.append("完备性验证报告未显式标注历史快照")
+        if candidate_tag and candidate_tag not in rep:
+            issues.append(f"完备性验证报告未提及当前候选 tag {candidate_tag}")
+    return issues
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--repo", default=str(DEFAULT_REPO))
+    ap.add_argument("--main-dir", default=None)
+    ns = ap.parse_args(argv)
+    repo = Path(ns.repo).resolve()
+    rep = check_repo(repo)
+    if ns.main_dir:
+        tag = rep.get("checks", {}).get("candidate_tag")
+        for item in check_main_dir(Path(ns.main_dir), repo, candidate_tag=tag):
+            rep["issues"].append("main_dir: " + item)
+        rep["ok"] = not rep["issues"]
+    if ns.json:
+        print(json.dumps(rep, ensure_ascii=False, sort_keys=True))
+    else:
+        print(f"ok={rep['ok']} issues={len(rep['issues'])}")
+        for item in rep["issues"]:
+            print(f"  - {item}")
+    return 0 if rep["ok"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

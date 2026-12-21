@@ -1,0 +1,23 @@
+{
+  "id": "AK-r51-tasks-sync",
+  "title": "R51 审核修复：tasks.md 同步 R50/R51 阶段状态与命名事实（低风险自动登记）",
+  "author": "lead",
+  "status": "approved",
+  "created": "2026-12-21T17:14:00+08:00",
+  "changed_files": [
+    "v2/tasks.md"
+  ],
+  "sha256_before": {
+    "v2/tasks.md": "34ff255ad4a6474d39387031aacb86cf75e522232ba9ba53c785561bcf734059"
+  },
+  "sha256_after": {
+    "v2/tasks.md": "3d796135905e84892afb759aa9892745197191d99e7d4a4b07460019f5ac6cc2"
+  },
+  "change": "更新阶段 1 T1-1..T1-7 为已复核完成并注明 tick_source/factor_calc 命名与 30 passed 证据；阶段 2 命名缺口改为已关闭；复验状态改为当前 R50/R51 基线，旧 VERDICT-42/日期标注为历史。",
+  "evidence": "pytest -q v2/tests/test_stage1_vertical.py v2/tests/test_pipeline_e2e.py v2/tests/test_st2_six_names.py -> 30 passed in 32.60s；doc_drift_audit.py 校验 tasks 当前候选 tag 与命名事实通过。",
+  "document_basis": "R51 独立审核 VERDICT-76 P1-4；原清单 #89/#90 当前事实时效要求。",
+  "rollback": "按 sha256_before 还原 v2/tasks.md 并重新运行 test_first_gate/doc_drift_audit；不触碰 seal.lock。",
+  "approval_note": "低风险（classify_risk: low, required_approvers=0）自动登记；不伪造 AI/人类审批；不构成稳定版放行。",
+  "approvers": [],
+  "approval_records": []
+}

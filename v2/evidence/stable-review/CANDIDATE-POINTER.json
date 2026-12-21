@@ -1,12 +1,12 @@
 {
   "schema": "v2.stable-review.candidate-pointer.v1",
-  "candidate_tag": "stable-candidate-r50",
-  "resolve_commit": "git rev-parse stable-candidate-r50^{commit}",
-  "scope": "R42-R50 internal hardening + R50 strict-audit fixes + DECISION-Y/Z/AA/AC/AD/AE; candidate tag stable-candidate-r50 points final synced commit; hosted CI/v2-seal for r50 pending; clean clone r50 reproduce recorded after post-seal evidence sync; any later commit invalidates this stable review target",
-  "seal_lock_sha256": "90edc26fc994b21a0a0ca936252baf1fc1db414fd1a412c6399f9d9ab6bc6de4",
-  "manifest_sha256": "3af3ff44e0894f73fa65a293a8119dcd9df91b99ebc47eff0430b3716ab4ccb7",
+  "candidate_tag": "stable-candidate-r51",
+  "resolve_commit": "git rev-parse stable-candidate-r51^{commit}",
+  "scope": "R51 strict-audit fixes for VERDICT-76 P1-4..P1-8/P2-9 + doc_drift_audit + DECISION-AJ/AK; candidate tag stable-candidate-r51 points final synced commit; hosted CI/v2-seal for r51 pending; clean clone r51 reproduce recorded after evidence sync; any later commit invalidates this stable review target",
+  "seal_lock_sha256": "2345484a572d3d4bfea6169f3f46ab516ff7c675e0d5adc1b687325025ad246f",
+  "manifest_sha256": "bfc50267f4321c1488056445a5dd1ecb7ca987b7f9c4ca7c2bc1f0fe97a05e56",
   "manifest_file": "v2/evidence/stable-review/MANIFEST.json",
-  "reproduce_expected_sha256": "191c08a21913e7001977c3e2818f548f74262be28f8f59e1c0d8935512dd64ba",
+  "reproduce_expected_sha256": "747d66f9ba0224f92204cdac3fa204a8e5402ab6f0db5df74bc0e89875a4808b",
   "hosted_archive": null,
   "invalidated_by": [
     "any commit not reachable from candidate tag",
@@ -15,13 +15,14 @@
   ],
   "note": "signed blank; AI/test-version approvals are not stable release approval",
   "p0c_fix_note": "candidate tag points to final synced commit; hosted head equals candidate tag commit",
-  "d3_fix_note": "2026-12-21 R50: pointer updated to stable-candidate-r50 with fresh seal/manifest/expected hashes; clean clone r50 reproduce recorded by post-seal evidence sync (see reproduce-expected.json).",
+  "d3_fix_note": "2026-12-21 R51: pointer updated to stable-candidate-r51 with fresh seal/manifest/expected hashes; r51 clean-clone reproduce re-recorded after final sync; stable release still FAIL.",
   "r37_note": "R37 DECISION-P seal 已更新 seal.lock；stable-review D3 同步刷新 manifest/pointer/reproduce 哈希。R37 为内部自硬化提交，不宣称稳定版放行。",
   "r39_note": "R39 DECISION-R/S 完成公开生命周期 API 与 E5 修正；seal.lock 更新，stable-review manifest/pointer 哈希同步。",
   "r41_note": "R37-R41 internal hardening (bounded observability, meta.problems, state.fields, public lifecycle API/E5 fix, term.display consumes test.results); seal.lock updated; manifest/pointer refreshed; 627 passed, 21 decisions/13 approved/0 issues. AI internal approvals only; DRAFT unsigned; human sign-off still required.",
-  "previous_candidate_tag": "stable-candidate-r49",
-  "hosted_archive_note": "R50 托管 CI/v2-seal 尚未执行；历史 r33-r41/r49 未托管，待补原始件；不对 r50 冒充已跑",
-  "worktree_seal_sha256_note": "本 pointer 的 seal_lock_sha256 / manifest_sha256 / reproduce_expected_sha256 均按当前磁盘重算；候选 tag stable-candidate-r50（含 R50 代码、AC/AE 审批与 seal、证据同步）；旧 r41 normalized baseline 仅作历史记录，r50 重录见 reproduce-expected.json",
+  "previous_candidate_tag": "stable-candidate-r50",
+  "hosted_archive_note": "R51 托管 CI/v2-seal 尚未执行；历史 r33-r41/r49/r50 未托管，待补原始件；不对 r51 冒充已跑",
+  "worktree_seal_sha256_note": "本 pointer 的 seal_lock_sha256 / manifest_sha256 / reproduce_expected_sha256 均按当前磁盘重算；候选 tag stable-candidate-r51（含 R51 文档/归档修复、AJ/AK 治理单与封存）；上一候选 r50 仅作历史。",
   "r49_note": "R42-R49: workbench param/stream/engine test-body/life_gate gates; codegen_templates zero Event literals (config-driven fail-closed); lock tracked group covers all seven-group-outside production files; lock/independence unified exact 2 distinct non-author approvers except low&&approvers=[]; DECISION-Y/Z approved by mentor+independent AI internal agents; full pytest 688 passed, test_first 75/0, independence 26/0, LOCK_OK with baseline; AI internal only, human sign-off blank, external G1/G2 WAITING_EXTERNAL_INPUT; clean clone r49 reproduce pending",
-  "r50_note": "R50: P0-1 meta *Event empty/codegen catalog defaults; P1-4 operators 1034 lines <=1277 RESOURCE_SCHEMAS=15 + AUX_SCHEMAS; P1-5 lock status/scanner --json with exit_code/diff_files/reason_class; P1-6 progress_archive four-file archives r33/r34/r35/r36/r41/r49/r50; P1-7 claims_audit 88 claims (84 PASS/4 OPEN) rejects screenshot-only; P2-8 report_consistency; AC (11 files) approved by mentor+independent AI internal agents, AE low-risk auto for E2E wait race, seal sha256 90edc26f…; full pytest 695 passed; AI internal only, human sign-off blank, external G1/G2 WAITING_EXTERNAL_INPUT; hosted r50 CI/v2-seal still open"
+  "r50_note": "R50: P0-1 meta *Event empty/codegen catalog defaults; P1-4 operators 1034 lines <=1277 RESOURCE_SCHEMAS=15 + AUX_SCHEMAS; P1-5 lock status/scanner --json with exit_code/diff_files/reason_class; P1-6 progress_archive four-file archives r33/r34/r35/r36/r41/r49/r50; P1-7 claims_audit 88 claims (84 PASS/4 OPEN) rejects screenshot-only; P2-8 report_consistency; AC (11 files) approved by mentor+independent AI internal agents, AE low-risk auto for E2E wait race, seal sha256 90edc26f…; full pytest 695 passed; AI internal only, human sign-off blank, external G1/G2 WAITING_EXTERNAL_INPUT; hosted r50 CI/v2-seal still open",
+  "r51_note": "R51: 修复 VERDICT-76 的 P1-4 tasks/checklist 同步、P1-6 函数清单 AST 重建、P1-7 完备性报告历史快照、P1-8 r37-r40 真实提交归档 + r42-r48 治理例外、P2-9 VERDICT-75/76 入仓；新增 doc_drift_audit.py + 6 回归；DECISION-AJ/AK 低风险自动登记后重封 seal sha256 2345484a…；test_first 86/0、independence 37/0、claims 88(84 PASS/4 OPEN)、pytest 701 passed；AI 内部修复不构成人类终审/稳定版放行；人类/外部/G1G2/托管 CI 仍开放"
 }

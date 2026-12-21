@@ -1,0 +1,29 @@
+{
+  "id": "AJ-r51-audit-fixes",
+  "title": "R51 文档/归档漂移机械审计工具、回归测试与 test-first 同步（低风险自动登记）",
+  "author": "lead",
+  "status": "approved",
+  "created": "2026-12-21T17:10:00+08:00",
+  "changed_files": [
+    "v2/tools/doc_drift_audit.py",
+    "v2/tests/test_r51_audit_fixes.py",
+    "v2/tests/test-first-manifest.json"
+  ],
+  "sha256_before": {
+    "v2/tools/doc_drift_audit.py": null,
+    "v2/tests/test_r51_audit_fixes.py": null,
+    "v2/tests/test-first-manifest.json": "732da4a852b16e21e209b8ca6f17554227998a4d2bc906bc3bdf32766c5af7ee"
+  },
+  "sha256_after": {
+    "v2/tools/doc_drift_audit.py": "f3aa0826ac8bed33a4e63e4d0981b87aaf98e5230ccc5a7c828c1ebed4f225e5",
+    "v2/tests/test_r51_audit_fixes.py": "91cea6e9ad5a9d255f59ad38f54dea783f21e74460ce969d54fc896c2106e9b0",
+    "v2/tests/test-first-manifest.json": "e7b089b16c8df3218d740ad0e909537e9855df9a43b1fe2f236798b5720fcabf"
+  },
+  "change": "新增只读工具 v2/tools/doc_drift_audit.py，检查 checklist/tasks/audit README 当前事实、progress-archives 逐轮四件或治理例外、VERDICT-75/76 归档哈希，以及可选主目录函数清单与完备性历史快照声明；新增 test_r51_audit_fixes.py 回归 6 项并追加 test-first-manifest 1 对。",
+  "evidence": "doc_drift_audit.py --json（指针 r50 时点）ok=true issues=0；pytest -q test_r51_audit_fixes.py test_r50_audit_fixes.py test_r33_delivery_packets.py 17 passed；test_first_gate check ok=true checked=86 violations=[]；r37-r40 由真实提交生成四件只读归档，r42-r48 由 ARCHIVE-EXCEPTION-R51.md 说明无独立提交并登记例外；VERDICT-75/76 已入仓。",
+  "document_basis": "R51 独立审核 VERDICT-76 P1-4..P1-8/P2-9（允许治理单批准里程碑归档例外）；R51 金句 #89..#95/#120/#124/#142 的机械可验收要求。",
+  "rollback": "sha256_before 为 null 的新增文件直接删除；test-first-manifest.json 按 sha256_before 还原后重新 record/check，并重跑 seal。",
+  "approval_note": "低风险（classify_risk: low, required_approvers=0）自动登记；不伪造 AI/人类审批；不构成稳定版放行。",
+  "approvers": [],
+  "approval_records": []
+}
