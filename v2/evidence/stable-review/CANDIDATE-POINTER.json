@@ -4,9 +4,9 @@
   "resolve_commit": "git rev-parse stable-candidate-r55^{commit}",
   "scope": "R55 audit fixes for VERDICT-90: R55 list #313-#368 archived (7 lists, 368 claims=364 PASS/4 OPEN), claims_audit expected_total 368, VERDICT-88/89/90 ingested, README/packet/KNOWN/pointer/tasks synced; r55 archive aligned to tag; stable release still FAIL.",
   "seal_lock_sha256": "51d69be8803e0b199859eb65a8099a73a0f84fa3bcd51c1e71b84a0f268adf77",
-  "manifest_sha256": "f65576615e080a253b0a58a545277f8dbc431e6f603a08cd4929ad80562e25f4",
+  "manifest_sha256": "f2dcf869d810f3a5f3197b8b967c5b4107043774b9060afa7af85b8cc0be199a",
   "manifest_file": "v2/evidence/stable-review/MANIFEST.json",
-  "reproduce_expected_sha256": "c72a02099089ef2b083f2214db3f9778e8971ce39f1df6945b7d1219cfee68b4",
+  "reproduce_expected_sha256": "8c7bca6e1681d42e084c98831030eb5dc9e5535609f22cbf84af3da415d68643",
   "hosted_archive": null,
   "invalidated_by": [
     "any commit not reachable from candidate tag",
