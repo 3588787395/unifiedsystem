@@ -1,0 +1,23 @@
+{
+  "id": "AI-r50-final-evidence-sync",
+  "title": "R50 最终 clean-clone 基线与证据链同步（低风险自动登记）",
+  "author": "lead",
+  "status": "approved",
+  "created": "2026-12-21T15:35:48+08:00",
+  "changed_files": [
+    "v2/tests/test-first-manifest.json"
+  ],
+  "sha256_before": {
+    "v2/tests/test-first-manifest.json": "c248941338fa066a9b8ebdfda69fb428d8154d69c7155a094600aa168be6f326"
+  },
+  "sha256_after": {
+    "v2/tests/test-first-manifest.json": "732da4a852b16e21e209b8ca6f17554227998a4d2bc906bc3bdf32766c5af7ee"
+  },
+  "change": "R50 clean-clone r50 实测通过后最终同步归一化基线/PACKET/KNOWN/MANIFEST/pointer 及 test-first manifest；不触碰生产代码/配置/锁。",
+  "evidence": "最终 clean-clone（tag r50 前序 e78b151）reproduce.sh：lock_rc=0、unittest 11 OK、layers ok、independence 34（本单后 35）/0、V10 all_under_limit、pytest 695 passed in 118.59s；归一化 1726 字节 sha256 732da4a852b1…（仅测试留档哈希）。",
+  "document_basis": "v2/specs/independence-policy.md §2 低风险自动登记。",
+  "rollback": "按 sha256_before 还原并重新 record/check。",
+  "approval_note": "低风险自动登记；不伪造审批；不构成稳定版放行。",
+  "approvers": [],
+  "approval_records": []
+}

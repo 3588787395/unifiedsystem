@@ -1,6 +1,6 @@
 # r50 只读进度归档恢复说明
 
-- 归档：`unifiedsystem-r50-progress.tar.gz`（4374066 字节，2294 个文本/源码文件）
+- 归档：`unifiedsystem-r50-progress.tar.gz`（4374182 字节，2295 个文本/源码文件）
 - 来源：`WORKTREE` → `WORKTREE`
 - 锁哈希：归档前后 `90edc26fc994b21a0a0ca936252baf1fc1db414fd1a412c6399f9d9ab6bc6de4` 一致（未审批、未上锁）
 

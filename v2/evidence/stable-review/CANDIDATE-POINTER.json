@@ -4,9 +4,9 @@
   "resolve_commit": "git rev-parse stable-candidate-r50^{commit}",
   "scope": "R42-R50 internal hardening + R50 strict-audit fixes + DECISION-Y/Z/AA/AC/AD/AE; candidate tag stable-candidate-r50 points final synced commit; hosted CI/v2-seal for r50 pending; clean clone r50 reproduce recorded after post-seal evidence sync; any later commit invalidates this stable review target",
   "seal_lock_sha256": "90edc26fc994b21a0a0ca936252baf1fc1db414fd1a412c6399f9d9ab6bc6de4",
-  "manifest_sha256": "22a119bcdfb55c31958d49c4d723280dbac3f0b78dd572bddf41564cdeab5b64",
+  "manifest_sha256": "3af3ff44e0894f73fa65a293a8119dcd9df91b99ebc47eff0430b3716ab4ccb7",
   "manifest_file": "v2/evidence/stable-review/MANIFEST.json",
-  "reproduce_expected_sha256": "70a27cb4b4682c9eea14f36014f4c70cf35259f8761dec48808a3434c2681fbd",
+  "reproduce_expected_sha256": "191c08a21913e7001977c3e2818f548f74262be28f8f59e1c0d8935512dd64ba",
   "hosted_archive": null,
   "invalidated_by": [
     "any commit not reachable from candidate tag",

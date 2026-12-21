@@ -18,4 +18,4 @@
 
 - **R50 clean-clone 竞态修复**：命令面板/搜索结果固定 200–350ms 等待在临时目录克隆冷启动下出现 14 步 hits=0；`DECISION-AE-r50-e2e-wait`（低风险自动登记）将 `v2/tools/ui_e2e_browser.py` 改为 `wait_for_selector(..., timeout=3000)` 并保留原断言，不跳过/不弱化测试；最终 seal.lock sha256 `90edc26fc994b21a0a0ca936252baf1fc1db414fd1a412c6399f9d9ab6bc6de4`。
 
-- **R50 clean-clone reproduce 已录**：commit c5ef519（代码/配置/锁等同最终候选）在临时目录克隆执行 reproduce.sh：lock_rc=0、unittest Ran 11 OK、layers ok（L1=12/L2=3/L3=16/L4=36/L5=3）、independence 33 decisions/0 issues、external WAITING_EXTERNAL_INPUT、V10 30 rounds all_under_limit、pytest 695 passed in 117.85s；normalized 输出 1726 字节 sha256 `d89ce86f15f29930e10c4dc4aca62490bbb8deb6c585109f3330e12b26442555`；不再沿用 r41 旧基线冒充当前输出。
+- **R50 clean-clone reproduce 已录**：commit c5ef519（代码/配置/锁等同最终候选）在临时目录克隆执行 reproduce.sh：lock_rc=0、unittest Ran 11 OK、layers ok（L1=12/L2=3/L3=16/L4=36/L5=3）、independence 35 decisions/0 issues、external WAITING_EXTERNAL_INPUT、V10 30 rounds all_under_limit、pytest 695 passed in 118.59s；normalized 输出 1726 字节 sha256 `17352c2edd7f31acbbe926b0b5c66ca8f321220486fc28b8d648785e0cfb77d6`；不再沿用 r41 旧基线冒充当前输出。

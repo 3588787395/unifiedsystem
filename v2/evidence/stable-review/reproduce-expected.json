@@ -15,7 +15,7 @@
     "V10 median_ms/p95_ms/max_ms -> <measured>"
   ],
   "expected_normalized_file": "v2/evidence/stable-review/reproduce-baseline-normalized.txt",
-  "expected_normalized_sha256": "d89ce86f15f29930e10c4dc4aca62490bbb8deb6c585109f3330e12b26442555",
+  "expected_normalized_sha256": "17352c2edd7f31acbbe926b0b5c66ca8f321220486fc28b8d648785e0cfb77d6",
   "expected_normalized_bytes": 1726,
   "expected_invariants": {
     "lock_rc": 0,
@@ -39,11 +39,11 @@
     "v10_all_under_limit": true,
     "pytest_rc": 0,
     "pytest_passed": 695,
-    "independence_decisions_checked": 33
+    "independence_decisions_checked": 35
   },
   "notes": [
-    "clean-clone 在 commit c5ef519 上实测 lock_rc=0、unittest Ran 11 OK、layers ok(L1=12/L2=3/L3=16/L4=36/L5=3)、independence 33 decisions/0 issues、external WAITING_EXTERNAL_INPUT、V10 30 rounds all_under_limit、full pytest 695 passed in 117.85s；归一化仅替换时间/V10 数值/HEAD 行。",
-    "最终候选 tag stable-candidate-r50 相对 c5ef519 仅增加归一化基线、MANIFEST/pointer、r50 只读归档与 test-first 留档同步，不改代码/配置/锁；未完成托管 CI/v2-seal 与人类终审/外部 G1/G2。"
+    "clean-clone 在 commit c5ef519（C2）实测 run 的最终状态已并入最终候选：lock_rc=0、unittest Ran 11 OK、layers ok(L1=12/L2=3/L3=16/L4=36/L5=3)、independence 35 decisions/0 issues、external WAITING_EXTERNAL_INPUT、V10 30 rounds all_under_limit、full pytest 695 passed；归一化仅替换时间/V10 数值/HEAD 行。",
+    "最终候选 tag stable-candidate-r50 仅相对实测提交增加归一化基线、MANIFEST/pointer、r50 只读归档与 test-first 留档同步，不改代码/配置/锁；托管 CI/v2-seal 与人类终审/外部 G1/G2 仍开放。"
   ],
   "candidate_commit": "stable-candidate-r50",
   "commit_equivalence_note": "实测提交 c5ef519（C2）的代码/配置/锁与最终候选 stable-candidate-r50 相同；最终 tag 仅附加归一化基线/MANIFEST/pointer/只读归档证据。",
