@@ -9,7 +9,7 @@
 ## 一、修复结论
 
 - **R51 程序/文档/内部证据修复：PASS（限内部可机械验收项）**。
-- **R51 修复后独立复审**：待独立审核代理出具（本报告不冒充已通过独立复审）。
+- **R51 修复后独立复审：PASS（仅限程序/内部证据）**：独立审核代理 `o_000bBfP5VeO` 出具 VERDICT-77（主目录「统一体系统v2-R51修复后独立复核结论.md」；入仓 `v2/evidence/audit/VERDICT-77-r51-post-fix/`，报告 sha256 `448bcdb7e1e0…`），裁决 R51 修复复核 PASS、稳定版放行 FAIL；5 项 P1 + 1 项 P2 全部闭环。
 - **稳定版放行：FAIL（未改变）**：≥2 名互异非作者人类终审签署空白；外部 G1/G2 `WAITING_EXTERNAL_INPUT, ok:false`；R50/R51 托管 CI/v2-seal 原始件未归档；R51 修复后独立复审未出具。
 - 禁止把本报告、测试全绿或 AI 内部封存写成稳定版通过 / 阶段4通过 / 全部通过。
 
@@ -74,7 +74,7 @@
 1. **P0 人类终审**：`v2/evidence/stable-review/HUMAN-SIGN-OFF-TEMPLATE.md` 保持空白，等待 ≥2 名互异非作者人类亲签；AI 不代签。
 2. **P0 外部 G1/G2**：`v2/evidence/p2-e/external-ref/external-verification.json` 维持 `WAITING_EXTERNAL_INPUT, ok:false`；REQ-15 业务黄金未闭。
 3. **P0 托管 CI / v2-seal**：R50/R51 托管原始运行件未归档，需用户/平台侧授权后真实触发并归档。
-4. **R51 修复后独立复审**：待独立审核代理按最终候选复核并出具 VERDICT（届时再归档）。
+4. **R51 修复后独立复审**：已由 VERDICT-77 出具（修复复核 PASS、稳定版 FAIL）并归档；其开放项仍为上述人类/外部/托管事项。
 5. **既有残差**：P1-E `signal_pool` 子体内联、`dashboard.frames` 旁路观测、`test.requests` 外部注入入口、numeric-behavior-spec 草案、阶段4/REQ-01/11/13/15 稳定治理 fail。
 
 **最终口径：R51 内部修复项闭环并已 clean-clone 实测 701 passed；稳定版放行仍为 FAIL。**
