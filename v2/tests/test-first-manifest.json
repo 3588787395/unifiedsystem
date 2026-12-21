@@ -1,5 +1,5 @@
 {
-  "generated_at": 1797849256.8281093,
+  "generated_at": 1797850477.7521183,
   "rule": "test mtime_ns <= impl mtime_ns 且双方 sha256 留档；违反由 check 拒绝并定位",
   "entries": [
     {
@@ -651,33 +651,6 @@
       "order_ok_at_record": true
     },
     {
-      "test": "v2/tests/test_r51_audit_fixes.py",
-      "impl": "v2/tools/doc_drift_audit.py",
-      "test_sha256": "91cea6e9ad5a9d255f59ad38f54dea783f21e74460ce969d54fc896c2106e9b0",
-      "impl_sha256": "ef0f106c4532df1e295ec6ab5a5def7bcd7bbe93e711a6c022bc05aebb49426b",
-      "test_mtime_ns": 1797843535000602000,
-      "impl_mtime_ns": 1797848567265659000,
-      "order_ok_at_record": true
-    },
-    {
-      "test": "v2/tests/test_r52_audit_fixes.py",
-      "impl": "v2/tools/claims_audit.py",
-      "test_sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d",
-      "impl_sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8",
-      "test_mtime_ns": 1797848029808167000,
-      "impl_mtime_ns": 1797848567258659000,
-      "order_ok_at_record": true
-    },
-    {
-      "test": "v2/tests/test_r52_audit_fixes.py",
-      "impl": "v2/tools/doc_drift_audit.py",
-      "test_sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d",
-      "impl_sha256": "ef0f106c4532df1e295ec6ab5a5def7bcd7bbe93e711a6c022bc05aebb49426b",
-      "test_mtime_ns": 1797848029808167000,
-      "impl_mtime_ns": 1797848567265659000,
-      "order_ok_at_record": true
-    },
-    {
       "test": "v2/tests/test_layers_report.py",
       "impl": "v2/tools/test_layers_report.py",
       "test_sha256": "e3ddacb6384dade853240b5b63a13f6de6becd326ef56723b684cc18d7154bde",
@@ -786,21 +759,48 @@
       "order_ok_at_record": true
     },
     {
+      "test": "v2/tests/test_r52_audit_fixes.py",
+      "impl": "v2/tools/claims_audit.py",
+      "test_sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d",
+      "impl_sha256": "3afdf4a234ab34f8b5008d19c7bae708aa4f98cd459f83297defcff0db2b83b8",
+      "test_mtime_ns": 1797849745366523628,
+      "impl_mtime_ns": 1797849745379523605,
+      "order_ok_at_record": true
+    },
+    {
+      "test": "v2/tests/test_r51_audit_fixes.py",
+      "impl": "v2/tools/doc_drift_audit.py",
+      "test_sha256": "91cea6e9ad5a9d255f59ad38f54dea783f21e74460ce969d54fc896c2106e9b0",
+      "impl_sha256": "ac52ac18430d13d5c89811b86fe24d4728fc072741877382f9a0a14ab3564fab",
+      "test_mtime_ns": 1797843535000602000,
+      "impl_mtime_ns": 1797850477695177434,
+      "order_ok_at_record": true
+    },
+    {
+      "test": "v2/tests/test_r52_audit_fixes.py",
+      "impl": "v2/tools/doc_drift_audit.py",
+      "test_sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d",
+      "impl_sha256": "ac52ac18430d13d5c89811b86fe24d4728fc072741877382f9a0a14ab3564fab",
+      "test_mtime_ns": 1797849819721387000,
+      "impl_mtime_ns": 1797850477695177000,
+      "order_ok_at_record": true
+    },
+    {
       "test": "v2/tests/test_r33_delivery_packets.py",
       "impl": "v2/evidence/stable-review/STABLE-HUMAN-REVIEW-PACKET.md",
       "test_sha256": "07f296b1a2cb123f7edf0be710dbbc7468899f665e3332698b3211ecf9843312",
-      "impl_sha256": "92d95a482e6ab396ee4a702a5c6e9733653f3df12a2b5b13a81b9ccf9a94e689",
-      "test_mtime_ns": 1797835388284227000,
-      "impl_mtime_ns": 1797848830014193290,
+      "impl_sha256": "f185b48d4d9fe561f74deb1759c9f4f72bf4ab4e0c7ddba740e20683c6769929",
+      "test_mtime_ns": 1797849745338523000,
+      "impl_mtime_ns": 1797850477703177419,
       "order_ok_at_record": true
     },
     {
       "test": "v2/tests/test_r52_audit_fixes.py",
       "impl": "v2/evidence/audit/claims/CLAIMS-MAP.json",
       "test_sha256": "ceebff248d0e8fefa45e01b43de29eac6ecfce50caf2d3179eeabe99578fab7d",
-      "impl_sha256": "59e3fb3d80822b6fcea11b11ea5e8e29308f8fb44da3259d4b1af1a0dff20944",
-      "test_mtime_ns": 1797848029808167000,
-      "impl_mtime_ns": 1797849256812415153,
+      "impl_sha256": "a9a296c1a540a67381f670635655ad95e5ab0141efb11330331101ff21a5e75d",
+      "test_mtime_ns": 1797849819721387000,
+      "impl_mtime_ns": 1797850477713177401,
       "order_ok_at_record": true
     }
   ],

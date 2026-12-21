@@ -186,7 +186,7 @@ def check_repo(repo: Path = DEFAULT_REPO) -> dict[str, Any]:
         checked_dirs.append(d.name)
         issues.extend(check_verdict_dir(d, repo))
     checks["verdict_dirs_checked"] = checked_dirs
-    return {"ok": not issues, "issues": issues, "checks": checks}
+    issues.extend(check_pointer_text(ptr, tag) + check_review_docs(v2 / "evidence/stable-review")); return {"ok": not issues, "issues": issues, "checks": checks}
 
 
 def check_main_dir(main_dir: Path, repo: Path = DEFAULT_REPO, candidate_tag: str | None = None) -> list[str]:
@@ -238,6 +238,54 @@ def main(argv: list[str] | None = None) -> int:
         for item in rep["issues"]:
             print(f"  - {item}")
     return 0 if rep["ok"] else 1
+
+
+def check_pointer_text(ptr: dict[str, Any], candidate_tag: str) -> list[str]:
+    issues: list[str] = []
+    if str(ptr.get("previous_candidate_tag") or "") != "stable-candidate-r51":
+        issues.append(f"CANDIDATE-POINTER.previous_candidate_tag 应为 stable-candidate-r51，实为 {ptr.get('previous_candidate_tag')!r}")
+    scope = str(ptr.get("scope") or "")
+    if "R51 strict-audit fixes" in scope or "clean clone r51" in scope:
+        issues.append("CANDIDATE-POINTER.scope 残留 R51 文本")
+    d3 = str(ptr.get("d3_fix_note") or "")
+    if "stable-candidate-r51" in d3 or "updated to r51" in d3:
+        issues.append("CANDIDATE-POINTER.d3_fix_note 残留 R51 文本")
+    wt = str(ptr.get("worktree_seal_sha256_note") or "")
+    if "stable-candidate-r51（含 R51" in wt:
+        issues.append("CANDIDATE-POINTER.worktree_seal_sha256_note 残留 R51 候选文本")
+    note = str(ptr.get("r52_archive_note") or "")
+    if candidate_tag == "stable-candidate-r52" and ("resolved_commit=07077e1" not in note or "0 mismatch" not in note):
+        issues.append("CANDIDATE-POINTER.r52_archive_note 未显式记录归档 resolved_commit 与最终 HEAD 0 mismatch 谱系")
+    return issues
+
+
+def check_review_docs(pkg: Path) -> list[str]:
+    issues: list[str] = []
+    try:
+        exp = json.loads(_read(pkg / "reproduce-expected.json"))
+        n = int((exp.get("expected_invariants") or {}).get("independence_decisions_checked") or 0)
+    except Exception:
+        n = 0
+    if n <= 0:
+        return ["reproduce-expected 缺 independence_decisions_checked"]
+    for name in ("STABLE-HUMAN-REVIEW-PACKET.md", "KNOWN-RESIDUALS.md"):
+        text = _read(pkg / name)
+        current_lines = []
+        for ln in text.splitlines():
+            if "残留 independence 43/0" in ln or "VERDICT-79" in ln:
+                continue
+            if "stable-candidate-r" in ln and "stable-candidate-r52" not in ln:
+                continue
+            if "R42–R49" in ln or "R42-R49" in ln:
+                continue
+            for m in re.finditer(r"independence(?:_check)?\s*`?\s*(\d+)/0", ln):
+                if int(m.group(1)) != n:
+                    issues.append(f"{name} 当前口径 independence {m.group(1)}/0 != {n}/0: {ln.strip()[:80]}")
+            if f"{n}/0" in ln:
+                current_lines.append(ln)
+        if not current_lines:
+            issues.append(f"{name} 缺 independence {n}/0 当前口径")
+    return issues
 
 
 if __name__ == "__main__":

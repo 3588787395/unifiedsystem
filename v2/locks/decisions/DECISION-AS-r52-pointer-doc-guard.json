@@ -1,0 +1,39 @@
+{
+  "id": "AS-r52-pointer-doc-guard",
+  "title": "R52 VERDICT-79 回归防护：doc_drift 校验 pointer 文本字段与 packet/known 44/0 一致性",
+  "author": "lead",
+  "status": "approved",
+  "created": "2026-12-21T18:46:14+08:00",
+  "change": "在 doc_drift_audit.py 文件末尾追加 check_pointer_text/check_review_docs 并在 check_repo 返回行内联调用（单行不改变既有行号，既有金句行号 L1-L5/L32-L39/L64-L65/L72-L77/L103-L104/L204-L208 保持稳定）：校验 previous_candidate_tag=r51、scope/d3_fix_note/worktree_seal_sha256_note 不残留 R51 文本、r52_archive_note 记录 resolved_commit=07077e1 与 0 mismatch；check_review_docs 从 reproduce-expected 读取当前 independence 决策数（新增 AS 后=45）校验 packet/known 当前口径 N/0 且拒绝非历史旧值。 仅跳过 VERDICT-79 历史缺陷叙述行与旧候选 tag/r49 历史行；当前候选 r52 行全部按 expected 校验。",
+  "evidence": "HEAD 中 doc_drift_audit.py sha256=ef0f106c… 已作为 sha256_before；patch 后磁盘 sha256 见 sha256_after；python3 v2/tools/doc_drift_audit.py --json --main-dir ... 当前 ok=true issues=[]；对当前口径 independence 43/0 仍报错。",
+  "document_basis": "VERDICT-79 P1-1/P1-2 与 P2-1 建议；v2/specs/independence-policy.md §2；不伪造人类/外部审批。",
+  "rollback": "按 sha256_before 还原 v2/tools/doc_drift_audit.py 后按有效审批重新 seal；不影响 R51 历史 tag。",
+  "approval_note": "需两名互异非作者 AI 审批代理（mentor-agent:o_000bLRTX9Lw 与 independent-auditor:o_000bBfP5VeO）按最新磁盘哈希复核后批准；AI 内部审批仅测试版，不构成人类终审或稳定版放行。",
+  "approvers": [
+    "mentor-agent:o_000bLRTX9Lw",
+    "independent-auditor:o_000bBfP5VeO"
+  ],
+  "approval_records": [
+    {
+      "approver": "mentor-agent:o_000bLRTX9Lw",
+      "decision": "approved",
+      "recorded_at": "2026-12-21T18:53:03+08:00",
+      "basis": "AI 内部审批代理 mentor-agent:o_000bLRTX9Lw（非人类，非作者 lead；AI 内部测试版审批，非稳定版放行；不代签人类）：approved。按当前磁盘独立复核本轮 DECISION-AS-r52-pointer-doc-guard.json（审批前 sha256=f585211b7d24b4fd2e35f3f63421df2ddc17d8bd749560cdef4f553b12170f38；changed_files 仅 v2/tools/doc_drift_audit.py）：sha256_before=ef0f106c4532df1e295ec6ab5a5def7bcd7bbe93e711a6c022bc05aebb49426b 与 HEAD blob 一致；sha256_after=ac52ac18430d13d5c89811b86fe24d4728fc072741877382f9a0a14ab3564fab 与当前磁盘一致；diff 仅将 check_repo 返回行内联并追加 check_pointer_text/check_review_docs，既有金句行号稳定（R52 清单 7 条 doc_drift 引文 #145–#151 逐条复算 all_match=True）；check_review_docs 从 reproduce-expected.json 动态读取 independence_decisions_checked=45，实测 packet/known 当前 r52 口径为 45/0，跳过 VERDICT-79 历史缺陷叙述行与旧候选/r49 历史行；独立负向验证当前候选 r52 写 independence 44/0 会报 44/0 != 45/0 并报缺 45/0；独立实跑 python3 v2/tools/doc_drift_audit.py --json --main-dir /home/user/Doubao/chats/38461119290187010 → ok=true, issues=[]，candidate_tag=stable-candidate-r52、expected_pytest_passed=706、verdict_dirs_checked 覆盖 VERDICT-75/76/77/78/79；无伪造人类/外部审批；范围声明：仅修改本审批单文件写入 approved 与本人审批记录，未执行 seal，未改任何其他文件，不构成人类终审或稳定版放行；按规则须两名互异非作者 AI 审批人，本人记录仅为其中 1 名，independent-auditor:o_000bBfP5VeO 未签则留待其追加第二名后方具完整双签效力。"
+    },
+    {
+      "approver": "independent-auditor:o_000bBfP5VeO",
+      "decision": "approved",
+      "recorded_at": "2026-12-21T18:53:15+08:00",
+      "basis": "独立审核代理 independent-auditor:o_000bBfP5VeO（非人类、非作者 lead；AI 内部测试版审批，非稳定版放行；不代签人类）：approved。复核审批前记录 sha256=80db4d03d6acb8f107dc6ba7379a4ecfb2b430cd30a1d1754418981237fbb45b；仅改 v2/tools/doc_drift_audit.py（+49/-1 行，新增函数在文件末尾、check_repo 内联调用），sha256_before=HEAD ef0f106c4532df1e295ec6ab5a5def7bcd7bbe93e711a6c022bc05aebb49426b，sha256_after=磁盘 ac52ac18430d13d5c89811b86fe24d4728fc072741877382f9a0a14ab3564fab；独立实测 independence_check=45 decisions/0 issues；reproduce-expected expected_invariants.independence_decisions_checked=45；python3 v2/tools/doc_drift_audit.py --json --main-dir 返回 ok=true issues=[]；R52 清单引用 doc_drift_audit.py 的 7 条引文行号逐字复算 0 mismatch；不伪造人类/外部审批。本审批仅内部测试版治理，人类终审、外部 G1/G2、托管 CI/v2-seal 仍开放。"
+    }
+  ],
+  "changed_files": [
+    "v2/tools/doc_drift_audit.py"
+  ],
+  "sha256_before": {
+    "v2/tools/doc_drift_audit.py": "ef0f106c4532df1e295ec6ab5a5def7bcd7bbe93e711a6c022bc05aebb49426b"
+  },
+  "sha256_after": {
+    "v2/tools/doc_drift_audit.py": "ac52ac18430d13d5c89811b86fe24d4728fc072741877382f9a0a14ab3564fab"
+  }
+}

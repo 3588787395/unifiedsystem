@@ -39,7 +39,7 @@
     "v10_all_under_limit": true,
     "pytest_rc": 0,
     "pytest_passed": 706,
-    "independence_decisions_checked": 44
+    "independence_decisions_checked": 45
   },
   "notes": [
     "clean-clone 实测提交 7f3981d（tag stable-candidate-r52 当时指向）在临时目录克隆执行 reproduce.sh：lock_rc=0、unittest Ran 11 OK、layers ok(L1=12/L2=3/L3=18/L4=36/L5=3, unclassified=[])、independence 44 decisions/0 issues、external WAITING_EXTERNAL_INPUT、V10 30 rounds all_under_limit、full pytest 706 passed in 90.12s；归一化仅替换 HEAD 行/时间/V10 数值。",

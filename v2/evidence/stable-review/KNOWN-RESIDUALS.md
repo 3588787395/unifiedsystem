@@ -42,6 +42,11 @@
   - P1-3 `doc_drift_audit.py` 动态扫描全部 VERDICT-*（含 MANIFEST 哈希）并校验 README 最新 VERDICT、当前候选 tag 与当前测试计数；
   - P1-4 R51/R52（含原清单/R50 共 4 份）金句清单原件入仓 `v2/evidence/audit/claims/lists/` 并附 MANIFEST 哈希；R51 行号偏移与 R52 #150/#182/#189 P2 引用校正；
   - P2-1 r52 归档最终以 `--ref stable-candidate-r52` 生成（提交来源可回溯，排除未跟踪缓存）；
-  - 回归与门禁：定向 20+ passed、claims 200/196/4、test_first 89/0、independence 43/0、doc_drift ok。
+  - 回归与门禁：定向 20+ passed、claims 200/196/4、test_first 89/0、independence 45/0、doc_drift ok。
 - **仍开放（不得 AI 冒充）**：人类终审签署（#40/#42/#44/#69 空白）；外部 G1/G2 `WAITING_EXTERNAL_INPUT`；R50/R51/R52 托管 CI/v2-seal 原始件未归档；R52 修复后独立复审待出具；P1-E `signal_pool` 子体内联残差、`dashboard.frames` 旁路、`test.requests` 外部注入入口；稳定版整体维持 FAIL。
 - **R52 验证边界**：外部/人类/托管项不得以 AI 审批或测试全绿替代；本地/clean-clone 通过不等于稳定版放行。
+
+## R52 修复后复核 VERDICT-79 与归档谱系（2026-12-21）
+
+- **VERDICT-79（第一次修复后复核）**：R52 修复复核 FAIL/REJECTED（仅程序/内部证据）；VERDICT-78 P1-1..P1-4 与 P2 #150/#182/#189 实测 PASS；新发现 pointer 文本字段滞后、packet/known 残留 independence 43/0、r52 归档 resolved_commit 与推进后 tag 关系未显式记录，已在本最终同步修复（pointer 同步 r52、packet/known 统一 44/0、归档谱系显式记录）并待新复审。
+- **r52 归档谱系**：归档生成时 tag `stable-candidate-r52` 指向 `07077e11222e3d6fdd2c0cd9ab8fd23dd2879a3a`，manifest `resolved_commit=07077e1…`；最终证据同步提交把 tag 推进到其后代，归档 tar 2222 文件与最终 HEAD 工作树逐文件 sha256 0 mismatch，无 `.pytest_cache`，seal 未变、未改审批；该父子关系为 git 自引用不可能下的显式记录，不冒充 resolved_commit 等于最终 tag commit。

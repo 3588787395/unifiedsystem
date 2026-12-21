@@ -16,8 +16,8 @@
   },
   "sha256_after": {
     "v2/tasks.md": "fb5f7bde98aeba8f7befed266a01fb37da812a0015f4518368445f7cf6d2d567",
-    "v2/tests/test-first-manifest.json": "1bc32782de0559427b999c6567f2948a49c0393cfa3e75b3e10a959bf9cccb9a",
-    "v2/evidence/audit/claims/CLAIMS-MAP.json": "59e3fb3d80822b6fcea11b11ea5e8e29308f8fb44da3259d4b1af1a0dff20944"
+    "v2/tests/test-first-manifest.json": "25d92b4d738244da3cc6c94c3dfb7807eeeae5847c91be5be8df809ef7476857",
+    "v2/evidence/audit/claims/CLAIMS-MAP.json": "a9a296c1a540a67381f670635655ad95e5ab0141efb11330331101ff21a5e75d"
   },
   "change": "R52 修复后同步 tasks 当前候选 r52、claims #1–#200（196 PASS/4 OPEN）、test-first manifest 新增/重录回归配对及 evidence 同步。",
   "evidence": "claims_audit --json ok=true total=200 pass=196 fail=0 open=4；test_first_gate check ok=true checked=89 violations=[]；doc_drift_audit --main-dir ok=true；定向 pytest 通过。",

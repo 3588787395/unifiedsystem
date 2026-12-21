@@ -1,8 +1,8 @@
 {
   "schema": "v2.independence.check.v1",
   "ok": true,
-  "decisions_checked": 44,
-  "approved_checked": 35,
+  "decisions_checked": 45,
+  "approved_checked": 36,
   "issues": [],
   "decisions": [
     {
@@ -180,6 +180,18 @@
       "author": "lead",
       "approvers": [],
       "changed_files_count": 3,
+      "issues": []
+    },
+    {
+      "file": "DECISION-AS-r52-pointer-doc-guard.json",
+      "id": "AS-r52-pointer-doc-guard",
+      "status": "approved",
+      "author": "lead",
+      "approvers": [
+        "mentor-agent:o_000bLRTX9Lw",
+        "independent-auditor:o_000bBfP5VeO"
+      ],
+      "changed_files_count": 1,
       "issues": []
     },
     {

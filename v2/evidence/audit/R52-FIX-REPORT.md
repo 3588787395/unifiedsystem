@@ -10,7 +10,7 @@
 ## 一、修复结论
 
 - **R52 可机械修复项（P1/P2）：PASS（内部证据闭环）**。
-- **R52 修复后独立复审**：待独立审核代理出具（本报告不冒充已通过复审）。
+- **R52 修复后独立复审（第一次 VERDICT-79）**：FAIL/REJECTED（仅程序/内部证据）。VERDICT-78 的 P1-1..P1-4 与 P2 #150/#182/#189 经其复测 PASS；另发现 3 项 P1 元数据不一致（pointer 文本字段滞后、packet/known 残留 independence 43/0、r52 归档 resolved_commit 与推进后 tag 的父子关系未显式记录），已在本最终同步中修复并待新复审（VERDICT-80），不冒充通过。
 - **稳定版放行：FAIL（未改变）**：人类 ≥2 名互异非作者终审签署空白；外部 G1/G2 `WAITING_EXTERNAL_INPUT, ok:false`；R50/R51/R52 托管 CI/v2-seal 原始件未归档；R52 修复后独立复审未出具；既有 P1-E 等残差保留。
 - 禁止把本报告、AI 内部审批、测试全绿或封存写成人类终审/稳定版通过/阶段 4 通过。
 
@@ -47,13 +47,15 @@
 ## 三、审批、封存与验证实测
 
 - `DECISION-AQ-r52-audit-fixes`：由 `mentor-agent:o_000bLRTX9Lw` 与 `independent-auditor:o_000bBfP5VeO` 两名互异非作者 AI 按当前磁盘哈希复核 approved（记录明确“非人类、AI 内部测试版审批、非稳定版放行”）；覆盖 11 个文件（claims_audit/doc_drift_audit/test_layers_report + test_r50/test_r52 + CLAIMS-MAP + 4 清单 + lists MANIFEST）。
-- 依 AQ 重封：`v2/locks/seal.lock.json` sha256 = `67325ab0153109708066f6da5c9d9331ad120696e2a816dd7213a70d89c2900b`。
+- 随后为 VERDICT-79 回归防护新增 `DECISION-AS-r52-pointer-doc-guard`（doc_drift 校验 pointer 文本字段与 packet/known 当前口径 44/0，双 AI 审批通过）并再次重封：`v2/locks/seal.lock.json` sha256 = `c39aec8100db2d7e04f5876782b7d8405fc8fc64d84aa34447f220ee77469bd8`。
 - `DECISION-AR-r52-evidence-sync`：低风险自动登记（approvers=[]），覆盖 tasks/claims/test-first-manifest 的 R52 证据同步；`independence_check` = **44 decisions / 0 issues**。
 - clean-clone（临时目录克隆 tag `stable-candidate-r52` 当时指向 `7f3981d`，执行 hooks/install 后跑 `reproduce.sh`）：
   - `lock_rc=0`；unittest `Ran 11 tests` OK；layers `L1=12/L2=3/L3=18/L4=36/L5=3, unclassified=[]`
   - independence `44 decisions / 0 issues`；external `WAITING_EXTERNAL_INPUT, ok:false`（按预期）；V10 30 rounds `all_under_limit=true`
   - full pytest：**706 passed in 90.12s**，`pytest_rc=0`
   - 归一化基线：`reproduce-baseline-normalized.txt` **1720 字节**，sha256 `df0d1c435033604eade0a032489e75a91c41f6c2139dd234fb6cc5de5f4f7718`；`reproduce-expected.json` 已同步 706 / 44 / L3=18 / 1720 / df0d1c43…
+- 定向测试计数口径：`test_r33_delivery_packets + test_r52_audit_fixes + test_r51_audit_fixes + test_r50_audit_fixes + test_layers_report` 五文件 = 24 passed；其中四文件（不含 test_r33）= 20 passed；两者均为实测，无冲突。
+- r52 归档谱系：由 `progress_archive.py --round r52 --ref stable-candidate-r52` 在 tag 指向 `07077e11222e3d6fdd2c0cd9ab8fd23dd2879a3a` 时生成（tar 2222 文件、不含 `.pytest_cache`、`seal_lock_unchanged=true`、`mutated_approvals_or_seal=false`，archive sha256 `12fc877e…`）；随后最终证据同步提交把 tag 推进为其后代，归档 tar 内容与最终 HEAD 工作树逐文件 sha256 0 mismatch；`resolved_commit=07077e1` 是生成时 tag 指向的父提交，父子关系已显式写入本报告、`KNOWN-RESIDUALS.md` 与 `CANDIDATE-POINTER.r52_archive_note`。
 - 实际过程中发现并修正的集成问题（最终均已实测通过）：packet 当前候选/STAGE-4 四件索引与 pointer `hosted_archive_note` 需同步至 r52；test-first manifest 对变更测试/实现/清单哈希重录（当前 `test_first_gate check` = **89/0**）；doc_drift `--main-dir` = ok；claims_audit = ok/200/196 PASS/0 FAIL/4 OPEN；带可信基线 `lock.py status --json` = `LOCK_OK / exit_code=0 / diff_files=[]`；定向回归 20+ passed。
 
 ## 四、仍未关闭（不得 AI 冒充）
@@ -64,4 +66,4 @@
 4. **R52 修复后独立复审**：待独立审核代理按最终候选复核并出具 VERDICT（届时归档）。
 5. **既有残差**：P1-E `signal_pool` 子体内联、`dashboard.frames` 旁路观测、`test.requests` 外部注入入口、numeric-behavior-spec 草案、阶段4/REQ-01/11/13/15 稳定治理 fail。
 
-**最终口径：R52 P1/P2 修复闭环、clean-clone 706 passed；稳定版放行仍为 FAIL。**
+**最终口径：R52 P1/P2 与 VERDICT-79 的 3 项元数据 P1 修复闭环、clean-clone 706 passed；稳定版放行仍为 FAIL。**

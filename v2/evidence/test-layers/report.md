@@ -16,7 +16,7 @@
 - `test_p2e_numeric_golden.py` — 1 用例，sha256 `debc73831fb3e4f7…`，mtime_ns `1797700159011838000`
 - `test_external_ref_bundle.py` — 2 用例，sha256 `eefb357dcb923412…`，mtime_ns `1797719630338110000`
 - `test_independence_policy.py` — 2 用例，sha256 `3276eff67ed766a5…`，mtime_ns `1797822715858069000`
-- `test_r33_delivery_packets.py` — 4 用例，sha256 `07f296b1a2cb123f…`，mtime_ns `1797835388284227000`
+- `test_r33_delivery_packets.py` — 4 用例，sha256 `07f296b1a2cb123f…`，mtime_ns `1797849745338523000`
 
 ## L2 镜像（3 文件 / 18 用例）
 
@@ -43,7 +43,7 @@
 - `test_r49_strict_audit_fixes.py` — 7 用例，sha256 `7ba8e9734c69becc…`，mtime_ns `1797830190926286000`
 - `test_r50_audit_fixes.py` — 7 用例，sha256 `e5fd94420ed09b5c…`，mtime_ns `1797848001199296000`
 - `test_r51_audit_fixes.py` — 6 用例，sha256 `91cea6e9ad5a9d25…`，mtime_ns `1797843535000602000`
-- `test_r52_audit_fixes.py` — 5 用例，sha256 `ceebff248d0e8fef…`，mtime_ns `1797848029808167000`
+- `test_r52_audit_fixes.py` — 5 用例，sha256 `ceebff248d0e8fef…`，mtime_ns `1797849819721387000`
 
 ## L4 白盒（36 文件 / 325 用例）
 

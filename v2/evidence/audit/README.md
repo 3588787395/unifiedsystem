@@ -46,7 +46,7 @@
 
 ## 当前状态（2026-12-21 R52 修复封存后；机器输出为准，不是声明）
 
-- **当前候选**：`stable-candidate-r52`（以 `CANDIDATE-POINTER.json` 与 `stable-candidate-r52` tag 指向提交为准）。**生效最新独立裁决为 VERDICT-78（R52 修复前 FAIL/REJECTED）；R51 修复后内部复核见 VERDICT-77（PASS 仅限程序/内部证据）；稳定版放行仍 FAIL**：人类终审空白、外部 G1/G2 `WAITING_EXTERNAL_INPUT, ok:false`、R50/R51/R52 托管 CI/v2-seal 未归档。
+- **当前候选**：`stable-candidate-r52`（以 `CANDIDATE-POINTER.json` 与 `stable-candidate-r52` tag 指向提交为准）。**生效最新独立裁决为 VERDICT-79（R52 修复后复核 FAIL/REJECTED，3 项 P1 已进入最终同步修复；R52 修复前审核 VERDICT-78、R51 修复后复核 VERDICT-77 均为历史）；稳定版放行仍 FAIL**：人类终审空白、外部 G1/G2 `WAITING_EXTERNAL_INPUT, ok:false`、R50/R51/R52 托管 CI/v2-seal 未归档。
 - **用锁校验（只读）**：带基线 `V2_BASELINE_LOCK=v2/evidence/r24/base-lock-before-r24.json python v2/tools/lock.py status --json` → **exit_code=0 / reason_class=ok / diff_files=[]**；不带基线 fail-closed `baseline_missing` exit 1。当前 `seal.lock.json` sha256 以 `v2/locks/seal.lock.json` 磁盘为准（历史 2026-12-18 的 exit 1 / 8 MISMATCH 仅作历史记录）。
 - **造锁/重封**：任何 `lock.py seal` 必须由有效审批单覆盖改动文件；AI 内部审批标注非人类，不构成人类签署。
 - **治理审批**：R52 记录低风险治理单后以 `independence_check.py` 实测为准；不伪造人类审批。
@@ -132,3 +132,8 @@
 - 2026-12-13 版本文件曾写「当前阻断：阶段 1 与通过之间只剩两件用户必须做的事（事件 A 审批 + 令牌吊销）」「完成后：重出阶段 1 凭证 → 审核复核 → 阶段 1 通过 → 阶段 2 解锁」。
   **该口径已过期**：审批不是开工前置（见 `v2/spec.md` L3–5、§10）；阶段 2 的现状由 VERDICT-42 给出（不通过/未验收/暂扣），与阶段 1 凭证重出无关。
 - 2026-12-13 版本文件曾把门禁状态写成 `exit=2 待审批 A-form-bit-order`。**该输出已过期**；当前实测见上节「当前状态」。
+
+## VERDICT-79（R52 修复后复核）
+
+- 目录：`VERDICT-79-r52-post-fix/`，文件：`统一体系统v2-R52修复后独立复核结论.md`。
+- 裁决：R52 修复复核 **FAIL/REJECTED**（仅程序/内部证据）；VERDICT-78 的 P1-1..P1-4 与 P2 #150/#182/#189 已实测闭环；新发现 pointer 文本字段滞后、packet/known 残留 `independence 43/0`、r52 归档 resolved_commit 与推进后 tag 的父子关系未显式记录，均已进入最终同步修复。稳定版放行仍 FAIL。
