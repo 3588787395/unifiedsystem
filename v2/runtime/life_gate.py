@@ -85,12 +85,15 @@ def evaluate(config: dict[str, Any], instances: Iterable[Any], contracts: Any) -
     contract_names = set(contracts.keys()) if isinstance(contracts, dict) else set(contracts or ())
     # 实际生产者集合：引擎内建总线/测试结果 + 配置中各体 produce + 显式外部源
     producer_names = {"engine.to_bus", "test.results"}
+    producer_schemas: dict[str, set[str]] = {}
     for b in config.get("bodies", []) if isinstance(config, dict) else []:
         if not isinstance(b, dict):
             continue
         for it in (b.get("produce") or []):
             if isinstance(it, dict) and it.get("stream"):
                 producer_names.add(str(it.get("stream")))
+                sch = it.get("schema") or it.get("payload")
+                if sch: producer_schemas.setdefault(str(it.get("stream")), set()).add(str(sch))
     ext = config.get("externalProducers") or config.get("external_producers") or {} if isinstance(config, dict) else {}
     if isinstance(ext, dict):
         producer_names |= {str(k) for k in ext.keys()}
@@ -197,6 +200,16 @@ def evaluate(config: dict[str, Any], instances: Iterable[Any], contracts: Any) -
             if upstream_missing:
                 fail("T4", bid, f"上游断开：订阅流无生产者 {upstream_missing}")
                 row["checks"]["T4"] = False
+            # 契约兼容：订阅侧声明的 schema 必须与生产者 produce 声明一致（无声明视为不兼容）
+            contract_map = {str(c.get("name")): str(c.get("schema") or "") for c in contracts if isinstance(c, dict)}
+            for sub in (definition.get("subscribe") or {}).get("streams", []):
+                st = str((sub or {}).get("stream") or "")
+                if st not in in_streams: continue
+                want = str((sub or {}).get("schema") or contract_map.get(st) or "")
+                have = producer_schemas.get(st, set())
+                if want and (not have or want not in have):
+                    fail("T4", bid, f"上下游契约不兼容：流 {st} 期望 {want}，生产侧 {sorted(have)}")
+                    row["checks"]["T4"] = False
 
         # T5 删除检验：移除此体后其余体仍具备唯一可寻址 id（其余实例探针在各自条目中验证）
         # 单实例配置删除后空集合仍自洽；多实例时只要其余 id 唯一即结构上仍可运行。
@@ -227,6 +240,19 @@ def evaluate(config: dict[str, Any], instances: Iterable[Any], contracts: Any) -
                 fail("T7", bid, "定时序列随声明顺序漂移")
                 row["checks"]["T7"] = False
             if specs:
+                # 回测/实盘双时间源（不同起始时钟、同一相对间隔）产生相对定时序列与状态演化必须一致
+                def _source_run(origin: float) -> tuple[bytes, bytes]:
+                    st = copy.deepcopy(initial_state); outs: list[Any] = []
+                    for idx, spec in enumerate(sorted([x for x in specs if isinstance(x, dict)], key=lambda x: float(x.get("interval") or 1.0))):
+                        iv = float(spec.get("interval") or 1.0)
+                        ev = {"id": f"life-src-{idx}", "ts": origin + iv * (idx + 1), "seq": idx + 1, "category": "Timer",
+                              "kind": "TimerEvent", "subject": bid, "payload": {"body_id": bid, "kind": str(spec.get("kind") or "")}, "meta": {}}
+                        st, out = _invoke(fn, definition, st, ev); outs.append(out)
+                    return _json_bytes(st), _json_bytes(outs)
+                bt, lv = _source_run(0.0), _source_run(100000.0)
+                if bt != lv:
+                    fail("T7", bid, "回测/实盘时间源相对序列结果不一致（fn 依赖绝对时钟）")
+                    row["checks"]["T7"] = False
                 timer_stream = (definition.get("subscribe") or {}).get("streams") or []
                 has_timer_sub = any(isinstance(it, dict) and str(it.get("stream")) == "engine.to_bus" and
                                     str((it.get("filter") or {}).get("kind")) == "TimerEvent" for it in timer_stream)
