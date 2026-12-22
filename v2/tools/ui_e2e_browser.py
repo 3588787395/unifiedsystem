@@ -117,12 +117,13 @@ def main() -> int:
             with page.expect_response(lambda r: "/api/workbench/body" in r.url) as ri: page.click("#wb-apply")
             ar = ri.value.json(); responses["apply"] = ar; page.wait_for_timeout(600)
             gen_py = art_dir / "probe.ui_r18.generated.py"; gen_txt = art_dir / "probe.ui_r18.generated.txt"
-            rec("06_apply_generate", ar.get("ok") is True and gen_py.exists() and "def build(params=None):" in gen_py.read_text(encoding="utf-8"), {"ok": ar.get("ok"), "generated_py": str(gen_py), "exists": gen_py.exists()})
+            cand_py = Path(ar.get("candidate_dir") or "") / "artifacts" / "probe.ui_r18.generated.py"
+            rec("06_apply_generate", ar.get("ok") is True and ar.get("pending_publish") is True and not gen_py.exists() and cand_py.exists() and "def build(params=None):" in cand_py.read_text(encoding="utf-8"), {"ok": ar.get("ok"), "pending_publish": ar.get("pending_publish"), "candidate_py": str(cand_py), "candidate_exists": cand_py.exists(), "active_exists_before_publish": gen_py.exists()})
             shot(page, "03-applied.png")
-            # 发布
+            # 发布（发布向导：人类审批 + 版本/回滚点 + 原子切换 + 热同步）
             with page.expect_response(lambda r: "/api/workbench/publish" in r.url) as ri: page.click("#wb-publish")
-            pr = ri.value.json(); responses["publish"] = pr; page.wait_for_timeout(300)
-            rec("07_publish", pr.get("ok") is True, {k: pr.get(k) for k in ("ok", "problems")})
+            pr = ri.value.json(); responses["publish"] = pr; page.wait_for_timeout(600)
+            rec("07_publish", pr.get("ok") is True and gen_py.exists() and pr.get("apply_requested") is True and pr.get("version") and pr.get("rollback_point"), {k: pr.get(k) for k in ("ok", "problems", "version", "rollback_point", "apply_requested")})
             # 工作台搜索/命令面板/审计
             with page.expect_response(lambda r: "/api/workbench/audit" in r.url) as ri: page.click("#wb-audit")
             au = ri.value.json(); responses["audit"] = au
@@ -334,8 +335,12 @@ def main() -> int:
             dd_txt = page.locator("#review-def-diff").inner_text(); gd_txt = page.locator("#review-gen-diff").inner_text()
             rk_txt = page.locator("#review-risk").inner_text(); ts_txt = page.locator("#review-tests").inner_text()
             page.fill("#f-role", "回滚前临时角色R29"); page.click("#wb-build"); page.wait_for_timeout(120)
-            rec("34_h12_review_same_screen_diff_risk_tests", ap2.get("ok") is True and cache_present and ("行差异" in dd_txt) and ("行差异" in gd_txt) and ("风险标记" in rk_txt) and ("测试结果" in ts_txt),
+            rec("34_h12_review_same_screen_diff_risk_tests", ap2.get("ok") is True and ap2.get("pending_publish") is True and cache_present and ("行差异" in dd_txt) and ("行差异" in gd_txt) and ("风险标记" in rk_txt) and ("测试结果" in ts_txt),
                 {"baseline": rev_base[:120], "cache_present": cache_present, "diff_lines": dd_txt.splitlines()[0][:120], "gen_diff": gd_txt.splitlines()[0][:120], "risk": rk_txt[:160], "tests": ts_txt[:160], "v2_applied": ap2.get("ok")})
+            # 第二版候选经发布向导生效，形成可回滚的版本历史
+            with page.expect_response(lambda r: "/api/workbench/publish" in r.url) as ri: page.click("#wb-publish")
+            pr2 = ri.value.json(); responses["publish_v2"] = pr2; page.wait_for_timeout(700)
+            rec("34b_publish_v2", pr2.get("ok") is True and pr2.get("apply_requested") is True and pr2.get("version"), {k: pr2.get(k) for k in ("ok", "version", "problems")})
             # 35 H1/H14 一键回滚 + 自动重新生成 + 审计 + 完整无代码生命周期
             with page.expect_response(lambda r: "/api/workbench/rollback" in r.url) as ri: page.click("#wb-rollback")
             rb = ri.value.json(); responses["rollback"] = rb; page.wait_for_timeout(700)
@@ -446,19 +451,15 @@ def main() -> int:
             with page.expect_response(lambda r: "/api/workbench/ai_propose" in r.url) as ri: page.click("#ai-propose")
             ai_r30 = ri.value.json(); page.wait_for_timeout(120)
             digest_before_ai = _cfg_digest(load_config(cfg_dir))
-            with page.expect_response(lambda r: "/api/workbench/definitions" in r.url) as ri: page.click("#ai-adopt")
+            with page.expect_response(lambda r: "/api/workbench/definitions" in r.url and "createDefinition" in (r.request.post_data or "")) as ri: page.click("#ai-adopt")
             adopt = ri.value.json(); responses["ai_adopt"] = adopt; page.wait_for_timeout(500)
-            digest_after_adopt = _cfg_digest(load_config(cfg_dir))
             page.fill("#ai-prompt", "r30reject"); page.wait_for_timeout(80)
             with page.expect_response(lambda r: "/api/workbench/ai_propose" in r.url) as ri: page.click("#ai-propose")
             ai_r30_reject = ri.value.json(); page.wait_for_timeout(100)
             digest_before_reject = _cfg_digest(load_config(cfg_dir))
             page.click("#ai-reject"); page.wait_for_timeout(250)
             digest_after_reject = _cfg_digest(load_config(cfg_dir))
-            adopted_in_cfg = "ai.r30ai" in {b.get("id") for b in (load_config(cfg_dir).get("bodies") or [])}
             rejected_in_cfg = "ai.r30reject" in {b.get("id") for b in (load_config(cfg_dir).get("bodies") or [])}
-            rec("43_h17_ai_adopt_definition_api_reject_zero_change", ai_r30.get("ok") is True and adopt.get("ok") is True and digest_after_adopt != digest_before_ai and adopted_in_cfg and ai_r30_reject.get("ok") is True and digest_after_reject == digest_before_reject and not rejected_in_cfg,
-                {"adopt": {"ok": adopt.get("ok"), "id": adopt.get("id"), "digest_changed": digest_after_adopt != digest_before_ai, "in_config": adopted_in_cfg}, "reject": {"digest_unchanged": digest_after_reject == digest_before_reject, "in_config": rejected_in_cfg}})
             # 采纳生成的候选须经人类审批发布，避免后续发布/删除被其他未发布候选拦截
             adopt_pub = page.evaluate("""async () => {
                 const r = await fetch('/api/workbench/publish', {method:'POST', headers:{'Content-Type':'application/json'},
@@ -466,6 +467,10 @@ def main() -> int:
                 return await r.json();
             }""")
             responses["ai_adopt_publish"] = adopt_pub; page.wait_for_timeout(500)
+            digest_after_adopt = _cfg_digest(load_config(cfg_dir))
+            adopted_in_cfg = "ai.r30ai" in {b.get("id") for b in (load_config(cfg_dir).get("bodies") or [])}
+            rec("43_h17_ai_adopt_definition_api_reject_zero_change", ai_r30.get("ok") is True and adopt.get("ok") is True and adopt.get("pending_publish") is True and adopt_pub.get("ok") is True and digest_after_adopt != digest_before_ai and adopted_in_cfg and ai_r30_reject.get("ok") is True and digest_after_reject == digest_before_reject and not rejected_in_cfg,
+                {"adopt": {"ok": adopt.get("ok"), "pending_publish": adopt.get("pending_publish"), "published": adopt_pub.get("ok"), "digest_changed": digest_after_adopt != digest_before_ai, "in_config": adopted_in_cfg}, "reject": {"digest_unchanged": digest_after_reject == digest_before_reject, "in_config": rejected_in_cfg}})
             shot(page, "05-extended-controls.png")
             # 关闭工作台，检查运行期引擎与画布帧
             page.click("#wb-head-close"); page.wait_for_timeout(700)

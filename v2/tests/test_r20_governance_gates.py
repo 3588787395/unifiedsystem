@@ -12,8 +12,8 @@ def test_a4_risk_tiered_approval_routing():
     assert lock.classify_risk(["v2/seal/formation.py"])["required_approvers"] == 2
     assert lock.classify_risk([".github/workflows/v2-seal.yml"])["required_approvers"] == 2
     med = lock.classify_risk(["v2/meta/meta_body.py"])
-    assert med["tier"] == "medium" and med["required_approvers"] == 1
-    assert lock.classify_risk(["v2/terminal/server.py"])["required_approvers"] == 1
+    assert med["tier"] == "medium" and med["required_approvers"] == 2
+    assert lock.classify_risk(["v2/terminal/server.py"])["required_approvers"] == 2
     low = lock.classify_risk(["v2/config/bodies/tick_source/body.yaml", "v2/resources/operators.py"])
     assert low["tier"] == "low" and low["required_approvers"] == 0
 

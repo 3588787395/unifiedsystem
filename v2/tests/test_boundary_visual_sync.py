@@ -127,7 +127,9 @@ def test_workbench_reject_written_to_meta_and_valid_put_changes_model(tmp_path):
     body = {k: v for k, v in src.items() if k not in ("source", "_declared_fields")}
     body["id"] = "viz.sync.test"
     out = wb.put_body({"body": body})
-    assert out["ok"], out
+    assert out["ok"] and out.get("pending_publish"), out
+    pub = wb.publish_body("viz.sync.test", approvals=["human:reviewer-a", "human:reviewer-b"], release_notes="viz sync")
+    assert pub["ok"], pub
     new_cfg = load_config(tmp_path / "config")
     rep = validate(new_cfg, declared_streams(new_cfg), None, 0.0)
     m2 = boundary.build_model(new_cfg, rep, _evidence(), [])

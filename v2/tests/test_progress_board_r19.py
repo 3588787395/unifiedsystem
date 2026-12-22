@@ -14,7 +14,7 @@ def test_progress_board_system_evidence_only_and_detects_red(tmp_path):
     assert res["c4"]["single_card_window_ms"] == 5000 and res["c4"]["full_system_window_ms"] == 300000
     # 复制仓库关键目录到临时树：删掉一个产物 → 进度必须变红，且伪造的 AI 声明文件不改变结果
     tmp = tmp_path / "repo"
-    for rel in ("v2/config", "v2/artifacts", "v2/meta/meta_body.py", "v2/terminal/server.py", "v2/evidence/h-wb/V10-latency.json", "v2/evidence/stage3/live-deploy/live-deploy-evidence.json", "v2/evidence/stage4/independent-bootstrap-rollback.json", "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json"):
+    for rel in ("v2/config", "v2/artifacts", "v2/meta/meta_body.py", "v2/terminal/server.py", "v2/evidence/h-wb/V10-latency.json", "v2/evidence/stage3/live-deploy/live-deploy-evidence.json", "v2/evidence/stage4/independent-bootstrap-rollback.json", "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json", "v2/evidence/six-evidence.json"):
         src, dst = ROOT / rel, tmp / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         if src.is_dir(): shutil.copytree(src, dst, dirs_exist_ok=True)
@@ -27,3 +27,11 @@ def test_progress_board_system_evidence_only_and_detects_red(tmp_path):
     assert bad["progress_percent"] == round(100 * 14 / 15, 4)
     red = next(r for r in bad["rows"] if r["id"] == "tick_source")
     assert red["green"] is False and "generated artifact missing" in red["reasons"]
+    # C2–C6 证据缺失必须变红：删掉某体的六件事证据后，即便产物存在也不绿
+    ev_path = tmp / "v2/evidence/six-evidence.json"
+    ev = json.loads(ev_path.read_text(encoding="utf-8"))
+    ev["bodies"].pop("factor_calc", None)
+    ev_path.write_text(json.dumps(ev, ensure_ascii=False), encoding="utf-8")
+    missing_ev = compute_progress(tmp)
+    row = next(r for r in missing_ev["rows"] if r["id"] == "factor_calc")
+    assert row["green"] is False and "six evidence missing" in row["reasons"]

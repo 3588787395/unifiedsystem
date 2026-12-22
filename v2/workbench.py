@@ -522,13 +522,23 @@ class Workbench:
         self.auto_publish_policy = auto_publish_policy
 
     # ---- 发布策略 / 人类审批 / 候选元数据 ----
-    def _candidate_path(self, body_id: str) -> Path:
+    def _candidate_dir(self, body_id: str) -> Path:
         safe = re.sub(r"[^0-9a-zA-Z._-]", "_", body_id)
-        return self.audit_dir / "candidates" / f"{safe}.json"
+        return self.audit_dir / "candidates" / safe
+
+    def _candidate_path(self, body_id: str) -> Path:
+        return self._candidate_dir(body_id) / "meta.json"
 
     def _load_candidate(self, body_id: str) -> dict[str, Any] | None:
         p = self._candidate_path(body_id)
         if not p.exists():
+            # 兼容历史单文件候选记录
+            legacy = self.audit_dir / "candidates" / f"{re.sub(r'[^0-9a-zA-Z._-]', '_', body_id)}.json"
+            if legacy.exists():
+                try:
+                    return json.loads(legacy.read_text(encoding="utf-8"))
+                except Exception:
+                    return None
             return None
         try:
             return json.loads(p.read_text(encoding="utf-8"))
@@ -539,6 +549,21 @@ class Workbench:
         p = self._candidate_path(body_id)
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    def _stage_candidate(self, body_id: str, meta: dict[str, Any], cfg_dir: Path, art_dir: Path) -> Path:
+        """把隔离候选（完整候选配置 + 候选产物 + 元数据）落到候选区；活动配置/产物保持不变。"""
+        cdir = self._candidate_dir(body_id)
+        if cdir.exists():
+            shutil.rmtree(cdir)
+        cdir.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(cfg_dir, cdir / "config")
+        if art_dir.exists():
+            shutil.copytree(art_dir, cdir / "artifacts")
+        else:
+            (cdir / "artifacts").mkdir(parents=True, exist_ok=True)
+        meta = {**meta, "id": body_id, "staged_at": time.time()}
+        self._save_candidate(body_id, meta)
+        return cdir
 
     def _publish_policy(self) -> dict[str, Any] | None:
         if isinstance(self.auto_publish_policy, dict):
@@ -551,12 +576,42 @@ class Workbench:
                 return None
         return None
 
-    @staticmethod
-    def _normalize_approvals(approvals: Any) -> tuple[list[dict[str, Any]], list[str]]:
+    def _approver_roster(self) -> set[str] | None:
+        """可选人类审批名册 audit/approvers.json；存在时审批人必须在名册中（身份来源登记）。"""
+        p = self.audit_dir / "approvers.json"
+        if not p.exists():
+            return None
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+            rows = data.get("approvers") if isinstance(data, dict) else data
+            return {str(x.get("approver") if isinstance(x, dict) else x) for x in (rows or [])}
+        except Exception:
+            return set()
+
+    def register_human_approver(self, approver: str, note: str = "") -> dict[str, Any]:
+        a = str(approver or "").strip()
+        if not a.startswith("human:") or len(a) <= len("human:"):
+            return {"ok": False, "problems": [{"rule": "A2", "where": "approver", "detail": "名册只登记 human:<姓名>"}]}
+        p = self.audit_dir / "approvers.json"
+        data = {"approvers": []}
+        if p.exists():
+            try:
+                data = json.loads(p.read_text(encoding="utf-8"))
+            except Exception:
+                data = {"approvers": []}
+        rows = data.setdefault("approvers", [])
+        if not any((r.get("approver") if isinstance(r, dict) else r) == a for r in rows):
+            rows.append({"approver": a, "note": note, "ts": time.time()})
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        return {"ok": True, "approver": a, "count": len(rows)}
+
+    def _normalize_approvals(self, approvals: Any) -> tuple[list[dict[str, Any]], list[str]]:
         out: list[dict[str, Any]] = []
         problems: list[str] = []
         if approvals is None:
             return out, problems
+        roster = self._approver_roster()
         items = approvals if isinstance(approvals, list) else [approvals]
         for item in items:
             if isinstance(item, str):
@@ -574,6 +629,9 @@ class Workbench:
             # 人类审批身份必须显式带 human: 前缀；AI/工作台/代理不得冒充人类审批
             if not approver.startswith("human:") or len(approver) <= len("human:"):
                 problems.append(f"审批人不是显式人类身份（需 human:<姓名>）: {approver!r}")
+                continue
+            if roster is not None and approver not in roster:
+                problems.append(f"审批人未登记在人类审批名册: {approver!r}")
                 continue
             out.append({"approver": approver, "role": role, "reason": reason})
         return out, problems
@@ -797,9 +855,83 @@ class Workbench:
                 out.append(oid)
         return out
 
+    def _next_release_version(self, body_cfg: dict[str, Any] | None) -> str:
+        path = self.audit_dir / "release-version.json"
+        seq = 0
+        if path.exists():
+            try:
+                seq = int(json.loads(path.read_text(encoding="utf-8")).get("seq") or 0)
+            except Exception:
+                seq = 0
+        nxt = seq + 1
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"seq": nxt}, ensure_ascii=False) + "\n", encoding="utf-8")
+        base = str((((body_cfg or {}).get("state") or {}).get("version")) or (body_cfg or {}).get("version") or "1.0.0")
+        return f"{base}-release.{nxt}"
+
+    def _migration_check(self, old: dict[str, Any] | None, new: dict[str, Any] | None) -> dict[str, Any]:
+        if not old or not new:
+            return {"ok": True, "removed_fields": [], "migration": None, "detail": "新建/删除无迁移破坏性删除字段"}
+        old_state = old.get("state") or {}; new_state = new.get("state") or {}
+        old_fields = set(old_state.get("fields") or []); new_fields = set(new_state.get("fields") or [])
+        removed = sorted(old_fields - new_fields)
+        old_ver = str(old_state.get("version") or "1.0.0"); new_ver = str(new_state.get("version") or "1.0.0")
+        try:
+            old_major = int(old_ver.split(".")[0]); new_major = int(new_ver.split(".")[0])
+        except Exception:
+            old_major = new_major = 0
+        migration = new_state.get("migration")
+        ok = (not removed) or (new_major > old_major and bool(migration))
+        return {"ok": bool(ok), "removed_fields": removed, "migration": migration,
+                "old_version": old_ver, "new_version": new_ver,
+                "detail": "无破坏性字段删除" if not removed else ("主版本升级且带 migration" if ok else "删除字段缺主版本升级/migration")}
+
+    def _create_rollback_point(self, body_id: str, active_digest: str) -> dict[str, Any]:
+        root = self.audit_dir / "rollback-points" / re.sub(r"[^0-9a-zA-Z._-]", "_", body_id) / str(int(time.time() * 1000))
+        root.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(self.config_dir, root / "config")
+        if self.artifacts_dir.exists():
+            shutil.copytree(self.artifacts_dir, root / "artifacts")
+        point = {"id": f"rb-{int(time.time() * 1000)}", "body_id": body_id, "config_digest": active_digest,
+                 "path": str(root), "ts": time.time()}
+        (root / "rollback-point.json").write_text(json.dumps(point, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        return point
+
+    def _atomic_apply_candidate(self, body_id: str, cand_dir: Path, cand_meta: dict[str, Any]) -> None:
+        """单个原子事务：把候选配置/产物切入活动区；任何异常恢复活动快照。失败即全回滚。"""
+        before_texts = self._capture_config_texts()
+        before_art: dict[str, bytes] = {}
+        if self.artifacts_dir.exists():
+            for p in self.artifacts_dir.glob("*.generated.*"):
+                if p.is_file():
+                    before_art[p.name] = p.read_bytes()
+        try:
+            staged_cfg = cand_dir / "config"
+            staged_art = cand_dir / "artifacts"
+            texts: dict[str, str] = {}
+            for p in sorted(staged_cfg.rglob("*.yaml")):
+                texts[p.relative_to(staged_cfg).as_posix()] = p.read_text(encoding="utf-8")
+            self._restore_config_texts(texts)
+            if self.artifacts_dir.exists():
+                for p in list(self.artifacts_dir.glob("*.generated.*")):
+                    p.unlink()
+            self.artifacts_dir.mkdir(parents=True, exist_ok=True)
+            for p in sorted(staged_art.glob("*.generated.*")):
+                (self.artifacts_dir / p.name).write_bytes(p.read_bytes())
+            cfg_now = load_config(self.config_dir)
+            if cand_meta.get("staged_config_digest") and pipeline.config_digest(cfg_now) != cand_meta["staged_config_digest"]:
+                raise ValueError("切换后活动配置摘要与候选不一致")
+        except Exception:
+            self._restore_config_texts(before_texts)
+            for p in list(self.artifacts_dir.glob("*.generated.*")):
+                p.unlink()
+            for name, data in before_art.items():
+                (self.artifacts_dir / name).write_bytes(data)
+            raise
+
     def publish_body(self, body_id: str, reason: str = "publish", approvals: Any = None,
-                     release_type: str = "candidate") -> dict[str, Any]:
-        """审查/发布入口：必须已有真实测试候选、哈希一致、风险合规与人类审批/预授权策略。"""
+                     release_type: str = "candidate", release_notes: str | None = None) -> dict[str, Any]:
+        """发布向导：版本号→迁移检查→门禁→回滚点→发布说明→确认→原子发布。候选隔离，失败不改活动配置。"""
         if body_id in ("meta.self", "term.display"):
             return {"ok": False, "problems": [{"rule": "A3", "where": body_id, "detail": "常驻体不可发布"}]}
         cand = self._load_candidate(body_id)
@@ -808,96 +940,150 @@ class Workbench:
         cur = self.lifecycle.state_of(body_id)
         if cur != "Tested":
             return {"ok": False, "problems": [{"rule": "A1", "where": body_id, "detail": f"当前状态 {cur} 不可发布，必须先通过真实测试到 Tested"}]}
-        checked = self._validate_dir(self.config_dir)
+        cand_dir = self._candidate_dir(body_id)
+        if not (cand_dir / "config").is_dir() or not (cand_dir / "artifacts").is_dir():
+            return {"ok": False, "problems": [{"rule": "A1", "where": body_id, "detail": "候选隔离目录缺失，需重新生成并测试"}]}
+        active_cfg = load_config(self.config_dir)
+        active_digest = pipeline.config_digest(active_cfg)
+        if cand.get("base_digest") != active_digest:
+            return {"ok": False, "problems": [{"rule": "A1", "where": body_id, "detail": "活动配置基线已变化，候选已过期，需重新生成并测试"}]}
+        cand_cfg_dir = cand_dir / "config"; cand_art = cand_dir / "artifacts"
+        checked = self._validate_dir(cand_cfg_dir)
         if not checked["ok"]:
             return {"ok": False, "stage": "validate", "rules": checked["rules"], "problems": checked["problems"]}
         cfg = checked["config"]
-        digest_now = pipeline.config_digest(cfg)
-        if cand.get("op") == "delete":
-            if digest_now != cand.get("config_digest"):
-                return {"ok": False, "problems": [{"rule": "A1", "where": body_id, "detail": "删除候选配置已变化，需重新生成并测试"}]}
-        else:
-            body_path = self.config_dir / "bodies" / body_id / "body.yaml"
+        staged_digest = pipeline.config_digest(cfg)
+        if cand.get("staged_config_digest") and staged_digest != cand["staged_config_digest"]:
+            return {"ok": False, "problems": [{"rule": "A1", "where": body_id, "detail": "候选配置被改动，摘要不一致"}]}
+        old_body = next((b for b in active_cfg.get("bodies", []) if b.get("id") == body_id), None)
+        new_body = next((b for b in cfg.get("bodies", []) if b.get("id") == body_id), None)
+        if cand.get("op") in ("put", "rollback"):
+            body_path = cand_cfg_dir / "bodies" / body_id / "body.yaml"
             if not body_path.exists() or hashlib.sha256(body_path.read_bytes()).hexdigest() != cand.get("body_digest"):
                 return {"ok": False, "problems": [{"rule": "A1", "where": body_id, "detail": "候选正文已变化，需重新生成并测试，禁止发布旧候选"}]}
-        # 禁止在其他未发布候选仍留在活动配置时发布，避免把别的候选一起带进已发布摘要
-        cdir = self.audit_dir / "candidates"
-        if cdir.exists():
-            cur_cfg = load_config(self.config_dir)
-            for cp in cdir.glob("*.json"):
-                if cp.stem == re.sub(r"[^0-9a-zA-Z._-]", "_", body_id):
-                    continue
-                try:
-                    other = json.loads(cp.read_text(encoding="utf-8"))
-                except Exception:
-                    continue
-                oid = str(other.get("id") or "")
-                if not oid or self.lifecycle.state_of(oid) in ("Published", "Archived"):
-                    continue
-                ob = self.config_dir / "bodies" / oid / "body.yaml"
-                if other.get("op") == "delete":
-                    if not ob.exists() and other.get("config_digest") == digest_now:
-                        return {"ok": False, "problems": [{"rule": "A1", "where": body_id, "detail": f"存在其他未发布删除候选 {oid}，请先处理"}]}
-                elif ob.exists() and hashlib.sha256(ob.read_bytes()).hexdigest() == other.get("body_digest"):
-                    return {"ok": False, "problems": [{"rule": "A1", "where": body_id, "detail": f"存在其他未发布候选 {oid}，请先发布或撤销"}]}
-        # R12：发布前二次生成必须与首次候选产物逐字节一致
+            if new_body is None:
+                return {"ok": False, "problems": [{"rule": "A1", "where": body_id, "detail": "候选体不在候选配置中"}]}
+        elif cand.get("op") == "delete":
+            if new_body is not None:
+                return {"ok": False, "problems": [{"rule": "A1", "where": body_id, "detail": "删除候选配置中仍存在目标体"}]}
+        else:
+            return {"ok": False, "problems": [{"rule": "A1", "where": body_id, "detail": f"未知候选操作: {cand.get('op')}"}]}
+
+        wizard_steps: list[dict[str, Any]] = []
+        version = self._next_release_version(new_body or old_body)
+        wizard_steps.append({"step": "version", "ok": True, "version": version})
+        mig = self._migration_check(old_body, new_body) if cand.get("op") != "rollback" else {"ok": True, "removed_fields": [], "migration": "rollback-to-known-good", "detail": "回滚到已发布历史版本"}
+        wizard_steps.append({"step": "migration_check", **mig})
+        if not mig["ok"]:
+            return {"ok": False, "stage": "migration", "problems": [{"rule": "WB14", "where": body_id, "detail": mig["detail"]}], "wizard": wizard_steps}
+
+        # 门禁：静态/测试/生成一致性(R12)/删除检验
         tmp = Path(tempfile.mkdtemp(prefix="wb-pub-"))
         try:
             art2 = tmp / "artifacts"
             try:
                 self._generate(cfg, art2)
             except Exception as exc:
-                return {"ok": False, "stage": "generate", "problems": [{"rule": "R12", "where": body_id, "detail": f"发布前重生成失败: {exc}"}]}
-            hashes2 = self._artifact_hashes(cfg, art2, None if cand.get("op") == "delete" else body_id)
-            if hashes2 != (cand.get("artifact_hashes") or {}):
-                bad = sorted(k for k in set(hashes2) | set((cand.get("artifact_hashes") or {})) if hashes2.get(k) != (cand.get("artifact_hashes") or {}).get(k))
-                return {"ok": False, "problems": [{"rule": "R12", "where": body_id, "detail": f"发布前产物哈希与首次候选不一致: {bad[:6]}"}]}
-            work_cfg = tmp / "config"
-            shutil.copytree(self.config_dir, work_cfg)
-            life = self._life_test(work_cfg, art2)
+                return {"ok": False, "stage": "generate", "problems": [{"rule": "R12", "where": body_id, "detail": f"发布前重生成失败: {exc}"}], "wizard": wizard_steps}
+            art_filter = None if cand.get("op") == "delete" else body_id
+            hashes_meta = cand.get("artifact_hashes") or {}
+            hashes_staged = self._artifact_hashes(cfg, cand_art, art_filter)
+            hashes2 = self._artifact_hashes(cfg, art2, art_filter)
+            if hashes_staged != hashes_meta or hashes2 != hashes_meta:
+                mr = hashes_meta
+                bad = sorted(k for k in set(hashes2) | set(hashes_staged) | set(mr) if hashes2.get(k) != mr.get(k) or hashes_staged.get(k) != mr.get(k))
+                return {"ok": False, "stage": "generate", "problems": [{"rule": "R12", "where": body_id, "detail": f"发布前产物哈希与首次候选不一致: {bad[:6]}"}], "wizard": wizard_steps}
+            life = self._life_test(cand_cfg_dir, art2)
             if not life.get("ok"):
-                return {"ok": False, "stage": "life_test", "problems": [{"rule": "A1", "where": body_id, "detail": f"发布前生活环境测试失败: {life.get('detail')}"}]}
+                return {"ok": False, "stage": "life_test", "problems": [{"rule": "A1", "where": body_id, "detail": f"发布前生活环境测试失败: {life.get('detail')}"}], "wizard": wizard_steps}
             body_test = None
-            if cand.get("op") == "put":
-                body = next((b for b in cfg.get("bodies", []) if b.get("id") == body_id), None)
-                if body is None:
-                    return {"ok": False, "problems": [{"rule": "A1", "where": body_id, "detail": "候选体不在配置中"}]}
-                if body.get("behavior") is not None:
-                    body_test = self.test_body(body, skip_static=True)
-                    if not body_test.get("ok"):
-                        return {"ok": False, "stage": "test", "problems": [{"rule": "A1", "where": body_id, "detail": "发布前行为测试失败"}]}
+            if cand.get("op") in ("put", "rollback") and new_body is not None and new_body.get("behavior") is not None:
+                refs = collect_stream_refs(new_body)
+                cand_streams = [s for s in cfg.get("streams", []) if isinstance(s, dict) and s.get("name") in refs]
+                body_test = self.test_body(new_body, streams=cand_streams)
+                if not body_test.get("ok"):
+                    return {"ok": False, "stage": "test", "problems": [{"rule": "A1", "where": body_id, "detail": "发布前行为测试失败"}], "wizard": wizard_steps}
+            delete_ok = True
+            if cand.get("op") == "delete":
+                delete_ok = bool((life.get("life_gate") or {}).get("checks", {}).get("T5", {}).get("ok", True))
+            gates = {"validate": True, "test": bool(life.get("ok") and (body_test is None or body_test.get("ok"))),
+                     "generate_consistency": True, "delete_test": delete_ok}
+            wizard_steps.append({"step": "gates", "ok": all(gates.values()), "gates": gates})
+            if not all(gates.values()):
+                return {"ok": False, "stage": "gates", "problems": [{"rule": "A1", "where": body_id, "detail": "发布向导门禁未全部通过"}], "wizard": wizard_steps}
+
             approvals_norm, aprobs = self._normalize_approvals(approvals)
             if aprobs:
-                return {"ok": False, "problems": [{"rule": "A2", "where": body_id, "detail": "; ".join(aprobs)}]}
+                return {"ok": False, "problems": [{"rule": "A2", "where": body_id, "detail": "; ".join(aprobs)}], "wizard": wizard_steps}
             distinct = sorted({a["approver"] for a in approvals_norm})
             risk = str(cand.get("risk") or "high")
             policy = self._publish_policy() or {}
             policy_used = False
             if release_type == "formal":
                 if len(distinct) < 2:
-                    return {"ok": False, "problems": [{"rule": "A2", "where": body_id, "detail": "正式放行必须至少两名互异人类审批（human:<姓名>）"}]}
+                    return {"ok": False, "problems": [{"rule": "A2", "where": body_id, "detail": "正式放行必须至少两名互异人类审批（human:<姓名>）"}], "wizard": wizard_steps}
             elif risk == "high":
                 if not distinct:
-                    return {"ok": False, "problems": [{"rule": "A2", "where": body_id, "detail": "高风险变更必须人类书面审批（approvals 中提供 human:<姓名>）"}]}
+                    return {"ok": False, "problems": [{"rule": "A2", "where": body_id, "detail": "高风险变更必须人类书面审批（approvals 中提供 human:<姓名>）"}], "wizard": wizard_steps}
             else:
                 if not distinct:
                     authorized = str(policy.get("authorized_by") or "")
                     if policy.get("allow_low_risk") is True and authorized.startswith("human:") and len(authorized) > 6:
                         policy_used = True
                     else:
-                        return {"ok": False, "problems": [{"rule": "A2", "where": body_id, "detail": "低风险自动发布缺少人类预授权策略，且未提供审批"}]}
+                        return {"ok": False, "problems": [{"rule": "A2", "where": body_id, "detail": "低风险自动发布缺少人类预授权策略，且未提供审批"}], "wizard": wizard_steps}
+
+            notes = str(release_notes or reason or "publish")
+            rb_point = self._create_rollback_point(body_id, active_digest)
+            wizard_steps.append({"step": "rollback_point", "ok": True, "rollback_point": rb_point})
+            wizard_steps.append({"step": "release_notes", "ok": True, "release_notes": notes})
+            wizard_steps.append({"step": "confirm", "ok": True, "approvals": distinct, "policy_used": policy_used})
+            before_texts = self._capture_config_texts()
+            if cand.get("op") == "put" and old_body is not None:
+                self._push_version(body_id)
+            try:
+                self._atomic_apply_candidate(body_id, cand_dir, cand)
+                self._push_version(body_id)
+                if cand.get("op") == "delete":
+                    removed_streams = cand.get("removed_streams") or []
+                    try:
+                        layout = self.layout_state()
+                        edges = [e for e in (layout.get("edges") or []) if not (
+                            isinstance(e, dict) and (e.get("from") == body_id or e.get("to") == body_id or str(e.get("stream")) in set(removed_streams)))]
+                        if len(edges) != len(layout.get("edges") or []):
+                            self.save_layout({"edges": edges})
+                    except Exception:
+                        pass
+            except Exception as exc:
+                return {"ok": False, "stage": "apply", "problems": [{"rule": "A5", "where": body_id, "detail": f"原子切换失败已回滚: {type(exc).__name__}: {exc}"}], "wizard": wizard_steps}
+            new_active = load_config(self.config_dir)
+            new_digest = pipeline.config_digest(new_active)
             marker = self._write_published_marker(body_id=body_id, op=cand.get("op"), risk=risk,
                                                   approvals=[a["approver"] for a in approvals_norm],
                                                   distinct_approvals=len(distinct), policy_used=policy_used,
+                                                  version=version, release_notes=notes,
+                                                  rollback_point=rb_point, wizard=wizard_steps,
+                                                  confirmed_by=distinct if distinct else [str((policy.get("authorized_by") or ""))],
                                                   test={"ok": True, "life_gate": True, "behavior_ok": None if body_test is None else bool(body_test.get("ok"))})
             target_state = "Archived" if cand.get("op") == "delete" else "Published"
             res = self.lifecycle.transition(body_id, target_state, actor="human-approved-pipeline", reason=reason,
                                             risk=risk, approvals=[a["approver"] for a in approvals_norm],
-                                            policy_used=policy_used, config_digest=digest_now)
-            self._update_meta_evidence(body_id, {}, {"published": True, "publish_marker": marker.get("config_digest")})
+                                            policy_used=policy_used, config_digest=new_digest, version=version)
+            if cand.get("op") == "rollback":
+                self.lifecycle.record_rollback(body_id, from_version=str(cand.get("rollback_from") or "")[:12],
+                                               to_version=str(cand.get("rollback_to") or "")[:12], reason=reason,
+                                               test_result={"ok": True, "life_gate": True, "atomic_publish": True})
+            self._commit_history(f"{cand.get('op')}_body", body_id, before_texts)
+            cand.update({"published": True, "published_at": time.time(), "release_version": version,
+                         "published_marker": marker.get("config_digest"), "wizard": wizard_steps})
+            self._save_candidate(body_id, cand)
+            self._update_meta_evidence(body_id, {}, {"published": True, "publish_marker": marker.get("config_digest"),
+                                                     "release_version": version, "rollback_point": rb_point.get("path")})
+            wizard_steps.append({"step": "published", "ok": True, "tag": version})
             return {"ok": True, "id": body_id, "state": target_state, "event": res["event"],
                     "risk": risk, "approvals": [a["approver"] for a in approvals_norm], "policy_used": policy_used,
-                    "config_digest": digest_now, "published_marker": marker}
+                    "config_digest": new_digest, "published_marker": marker, "version": version,
+                    "release_notes": notes, "rollback_point": rb_point, "wizard": wizard_steps}
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
@@ -906,57 +1092,59 @@ class Workbench:
                 "chain": self.lifecycle.chain.verify()}
 
     def rollback_body(self, body_id: str, reason: str = "rollback", approvals: Any = None) -> dict[str, Any]:
-        """A5 回滚：切回上一版配置 + 隔离重生成/生活环境测试 + 人类审批 + 写发布标记。"""
+        """A5 回滚：历史版本作为隔离候选，经同一发布向导审批/门禁后原子切回。"""
         vd = self._version_dir(body_id); idx_path = vd / "index.json"
         if not idx_path.exists():
             return {"ok": False, "problems": [{"rule": "A5", "where": body_id, "detail": "无历史版本"}]}
         rows = json.loads(idx_path.read_text(encoding="utf-8"))
         if len(rows) < 2:
             return {"ok": False, "problems": [{"rule": "A5", "where": body_id, "detail": "没有上一版可回滚"}]}
-        target = self.config_dir / "bodies" / body_id / "body.yaml"
-        current_text = target.read_text(encoding="utf-8")
         prev = rows[-2]; cur = rows[-1]
-        approvals_norm, aprobs = self._normalize_approvals(approvals)
-        if aprobs:
-            return {"ok": False, "problems": [{"rule": "A2", "where": body_id, "detail": "; ".join(aprobs)}]}
-        if not approvals_norm:
+        if not approvals:
             return {"ok": False, "problems": [{"rule": "A2", "where": body_id, "detail": "回滚属于高风险变更，必须人类书面审批（human:<姓名>）"}]}
         pending_others = self._pending_active_candidates(exclude_id=body_id)
         if pending_others:
             return {"ok": False, "problems": [{"rule": "A1", "where": body_id, "detail": f"存在其他未发布候选 {pending_others}，请先发布或撤销"}]}
+        prev_text = (vd / prev["file"]).read_text(encoding="utf-8")
+        try:
+            prev_body = yaml.safe_load(prev_text) or {}
+        except Exception as exc:
+            return {"ok": False, "problems": [{"rule": "A5", "where": body_id, "detail": f"历史版本不可解析: {exc}"}]}
         tmp = Path(tempfile.mkdtemp(prefix="wb-rb-"))
         try:
             work_cfg = tmp / "config"; work_art = tmp / "artifacts"
             shutil.copytree(self.config_dir, work_cfg)
-            (work_cfg / "bodies" / body_id / "body.yaml").write_text((vd / prev["file"]).read_text(encoding="utf-8"), encoding="utf-8")
+            target = work_cfg / "bodies" / body_id / "body.yaml"
+            target.write_text(prev_text, encoding="utf-8")
             checked = self._validate_dir(work_cfg)
             if not checked["ok"]:
                 return {"ok": False, "stage": "validate", "rules": checked["rules"], "problems": checked["problems"]}
+            work_obj = load_config(work_cfg)
             try:
-                self._generate(load_config(work_cfg), work_art)
+                self._generate(work_obj, work_art)
             except Exception as exc:
                 return {"ok": False, "stage": "generate", "problems": [{"rule": "A5", "where": body_id, "detail": str(exc)}]}
             life = self._life_test(work_cfg, work_art)
             if not life.get("ok"):
                 return {"ok": False, "stage": "life_test", "problems": [{"rule": "A5", "where": body_id, "detail": f"回滚候选生活环境测试失败: {life.get('detail')}"}]}
             test_result = {"ok": True, "life_gate": True, "same_engine": True}
-            target.write_text((vd / prev["file"]).read_text(encoding="utf-8"), encoding="utf-8")
-            cfg = load_config(self.config_dir)
-            artifacts = self._generate(cfg)
-            rows.append({"file": prev["file"], "digest": prev["digest"], "ts": time.time(), "rolled_back_from": cur["digest"]})
-            idx_path.write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
-            self.lifecycle.record_rollback(body_id, from_version=cur["digest"][:12], to_version=prev["digest"][:12], reason=reason,
-                                           test_result=test_result)
-            marker = self._write_published_marker(body_id=body_id, op="rollback", risk="high",
-                                                  approvals=[a["approver"] for a in approvals_norm], test=test_result)
-            return {"ok": True, "stage": "rolled_back", "id": body_id, "to": prev["digest"][:12],
-                    "test_result": test_result, "config_digest": pipeline.config_digest(cfg), "published_marker": marker}
-        except Exception as exc:
+            candidate = {"id": body_id, "op": "rollback", "base_digest": pipeline.config_digest(load_config(self.config_dir)),
+                         "staged_config_digest": pipeline.config_digest(work_obj), "risk": "high",
+                         "artifact_hashes": self._artifact_hashes(work_obj, work_art, body_id),
+                         "test_result": test_result, "body_digest": hashlib.sha256(prev_text.encode("utf-8")).hexdigest(),
+                         "reason": reason, "rollback_from": cur["digest"], "rollback_to": prev["digest"]}
+            self._stage_candidate(body_id, candidate, work_cfg, work_art)
+            self.lifecycle.record_change(body_id, before={"digest": cur["digest"]}, after={"digest": prev["digest"], "rollback": True},
+                                         reason=reason, test_result=test_result, risk="high", actor="ai")
             try:
-                target.write_text(current_text, encoding="utf-8")
+                if self.lifecycle.state_of(body_id) == "Published":
+                    self.lifecycle.transition(body_id, "Draft", actor="workbench", reason="rollback candidate")
+                for target_state in ("Validated", "Generated", "Tested"):
+                    if self.lifecycle.state_of(body_id) != target_state:
+                        self.lifecycle.transition(body_id, target_state, actor="workbench", reason=f"rollback candidate {target_state.lower()}")
             except Exception:
                 pass
-            return {"ok": False, "stage": "rollback", "problems": [{"rule": "A5", "where": body_id, "detail": f"{type(exc).__name__}: {exc}"}]}
+            return self.publish_body(body_id, reason=reason, approvals=approvals, release_notes=f"rollback to {prev['digest'][:12]}")
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
@@ -1130,7 +1318,13 @@ class Workbench:
                 "pending_publish": bool(change), "candidate": change}
 
     def artifact_code(self, body_id: str) -> dict[str, Any]:
+        # 审查同屏：未发布候选优先展示候选产物（与实际变更一致），发布后展示活动产物。
         p = self.artifacts_dir / f"{body_id}.generated.py"
+        cand = self._load_candidate(body_id)
+        if cand and not cand.get("published"):
+            cp = self._candidate_dir(body_id) / "artifacts" / f"{body_id}.generated.py"
+            if cp.exists():
+                p = cp
         if not p.exists(): return {"ok": False, "detail": "产物不存在"}
         code = p.read_text(encoding="utf-8")
         head = code.splitlines()[0] if code else ""
@@ -1378,6 +1572,7 @@ class Workbench:
             return {"ok": False, "detail": f"{type(exc).__name__}: {exc}", "same_engine": True}
 
     def put_body(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """生成隔离候选：校验→行为自测→生成→生活环境测试→落候选区；活动配置/产物零改动。"""
         try:
             body = normalize_body(payload.get("body") or payload)
             streams_raw = payload.get("streams") or []
@@ -1399,6 +1594,13 @@ class Workbench:
             work_cfg = tmp / "config"
             work_art = tmp / "artifacts"
             shutil.copytree(self.config_dir, work_cfg)
+            # 同一候选的连续修订：沿用未发布候选里已生成的流契约（活动配置尚未包含）
+            prev_streams = self._candidate_dir(bid) / "config" / "streams"
+            if prev_streams.is_dir():
+                for p in sorted(prev_streams.glob("*.yaml")):
+                    dst = work_cfg / "streams" / p.name
+                    if not dst.exists():
+                        shutil.copy2(p, dst)
             write_yaml(work_cfg / "bodies" / bid / "body.yaml", body)
             for stream in streams:
                 write_yaml(work_cfg / "streams" / f"{stream['name']}.yaml", stream)
@@ -1410,17 +1612,16 @@ class Workbench:
                 return res
             behavior_test = None
             if payload.get("test") or body.get("behavior") is not None:
-                behavior_test = self.test_body(body, streams=streams, skip_static=True)
+                behavior_test = self.test_body(body, streams=streams)
                 if not behavior_test.get("ok"):
                     res = {"ok": False, "stage": "test", "problems": [
-                        {"rule": "WB-TEST", "where": bid, "detail": f"配置自测未通过，事务未提交：{behavior_test.get('detail')}"}],
+                        {"rule": "WB-TEST", "where": bid, "detail": f"配置自测未通过，候选未提交：{behavior_test.get('detail')}"}],
                         "test": behavior_test}
                     self._record_reject(payload if isinstance(payload, dict) else {}, "行为自测", res)
                     return res
-            # 第三层结界：在隔离配置/产物目录运行整个系统的生活环境测试；不通过不写活动配置
             work_cfg_obj = load_config(work_cfg)
             try:
-                self._generate(work_cfg_obj, work_art)
+                artifacts = self._generate(work_cfg_obj, work_art)
             except Exception as exc:
                 res = {"ok": False, "stage": "generate", "problems": [{"rule": "WB", "where": bid, "detail": f"{type(exc).__name__}: {exc}"}]}
                 self._record_reject(payload if isinstance(payload, dict) else {}, "生成", res)
@@ -1428,53 +1629,21 @@ class Workbench:
             life = self._life_test(work_cfg, work_art)
             if not life.get("ok"):
                 res = {"ok": False, "stage": "life_test", "problems": [
-                    {"rule": "WB-LIFE", "where": bid, "detail": f"生活环境测试未通过，事务未提交：{life.get('detail')}"}], "test": life}
+                    {"rule": "WB-LIFE", "where": bid, "detail": f"生活环境测试未通过，候选未提交：{life.get('detail')}"}], "test": life}
                 self._record_reject(payload if isinstance(payload, dict) else {}, "生活环境", res)
                 return res
             test_result = {"ok": True, "behavior": behavior_test, "life_gate": life}
             first_hashes = self._artifact_hashes(work_cfg_obj, work_art, bid)
-            before_texts = self._capture_config_texts()
-            target_body = self.config_dir / "bodies" / bid / "body.yaml"
-            old_bytes = target_body.read_bytes() if target_body.exists() else None
-            before_body = yaml.safe_load(old_bytes) if old_bytes else {}
-            backups: dict[Path, bytes | None] = {target_body: old_bytes}
-            targets = [target_body] + [self.config_dir / "streams" / f"{s['name']}.yaml" for s in streams]
-            for target in targets:
-                if target not in backups:
-                    backups[target] = target.read_bytes() if target.exists() else None
-            artifact_backups: dict[Path, bytes | None] = {}
-            for path in self.artifacts_dir.glob("*.generated.*"):
-                artifact_backups[path] = path.read_bytes()
-            try:
-                for stream in streams:
-                    write_yaml(self.config_dir / "streams" / f"{stream['name']}.yaml", stream)
-                write_yaml(target_body, body)
-                final_cfg = load_config(self.config_dir)
-                artifacts = self._generate(final_cfg)
-                second_hashes = self._artifact_hashes(final_cfg, self.artifacts_dir, bid)
-                if first_hashes != second_hashes:
-                    mismatched = sorted(k for k in set(first_hashes) | set(second_hashes) if first_hashes.get(k) != second_hashes.get(k))
-                    raise ValueError(f"R12 产物二次生成哈希不一致: {mismatched}")
-            except Exception as exc:
-                for path, old in backups.items():
-                    if old is None:
-                        if path.exists():
-                            path.unlink()
-                    else:
-                        path.parent.mkdir(parents=True, exist_ok=True)
-                        path.write_bytes(old)
-                for path in list(self.artifacts_dir.glob("*.generated.*")):
-                    if path not in artifact_backups:
-                        path.unlink()
-                for path, old in artifact_backups.items():
-                    path.write_bytes(old)
-                return {"ok": False, "stage": "generate", "problems": [{"rule": "WB", "where": bid, "detail": f"{type(exc).__name__}: {exc}"}]}
+            active_body_path = self.config_dir / "bodies" / bid / "body.yaml"
+            before_body = yaml.safe_load(active_body_path.read_text(encoding="utf-8")) if active_body_path.exists() else {}
             risk = self._classify_risk(before_body, body)
-            cfg_digest = pipeline.config_digest(final_cfg)
-            candidate = {"id": bid, "op": "put", "config_digest": cfg_digest, "risk": risk,
-                         "artifact_hashes": second_hashes, "test_result": test_result, "ts": time.time(),
-                         "body_digest": hashlib.sha256(target_body.read_bytes()).hexdigest()}
-            self._save_candidate(bid, candidate)
+            base_digest = pipeline.config_digest(load_config(self.config_dir))
+            staged_digest = pipeline.config_digest(work_cfg_obj)
+            staged_body = work_cfg / "bodies" / bid / "body.yaml"
+            candidate = {"id": bid, "op": "put", "base_digest": base_digest, "staged_config_digest": staged_digest,
+                         "risk": risk, "artifact_hashes": first_hashes, "test_result": test_result,
+                         "body_digest": hashlib.sha256(staged_body.read_bytes()).hexdigest(), "reason": str(payload.get("reason") or "配置变更")}
+            cdir = self._stage_candidate(bid, candidate, work_cfg, work_art)
             self.lifecycle.record_change(bid, before=before_body, after=body,
                                          reason=str(payload.get("reason") or "配置变更"),
                                          test_result=test_result, risk=risk, actor=str(payload.get("actor") or "ai"))
@@ -1482,25 +1651,16 @@ class Workbench:
                 cur = self.lifecycle.state_of(bid)
                 if cur == "Published":
                     self.lifecycle.transition(bid, "Draft", actor="workbench", reason="new candidate")
-                if cur not in ("Draft", "Validated", "Generated", "Tested"):
-                    if self.lifecycle.state_of(bid) not in ("Draft", "Validated", "Generated", "Tested"):
-                        self.lifecycle.transition(bid, "Draft", actor="workbench", reason="reset candidate state")
                 for target in ("Validated", "Generated", "Tested"):
                     if self.lifecycle.state_of(bid) != target:
                         self.lifecycle.transition(bid, target, actor="workbench", reason=f"candidate {target.lower()}")
             except Exception:
                 pass
-            if old_bytes:
-                self._push_version(bid, old_bytes.decode("utf-8"))
-            self._push_version(bid)
-            self._commit_history("put_body", bid, before_texts)
-            self._update_meta_evidence(bid, {"C1_产物存在": True, "C2_哈希一致": True, "C3_测试通过": True},
-                                       {"hash": second_hashes.get(f"{bid}.generated.txt"), "test": "same-engine+life-gate"})
-            result = {"ok": True, "stage": "tested", "id": bid, "body": body, "pending_publish": True,
-                      "config_digest": cfg_digest, "artifact": artifacts.get(bid), "artifacts_count": len(artifacts),
-                      "generated_code": str(self.artifacts_dir / f"{bid}.generated.py"),
-                      "risk": risk, "test": test_result}
-            return result
+            return {"ok": True, "stage": "tested", "id": bid, "body": body, "pending_publish": True,
+                    "config_digest": staged_digest, "base_digest": base_digest,
+                    "artifact": artifacts.get(bid), "artifacts_count": len(artifacts),
+                    "generated_code": str(cdir / "artifacts" / f"{bid}.generated.py"),
+                    "candidate_dir": str(cdir), "risk": risk, "test": test_result}
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
@@ -1528,6 +1688,7 @@ class Workbench:
         return to_drop
 
     def delete_body(self, body_id: str) -> dict[str, Any]:
+        """删除候选：全部在隔离副本完成；活动目录/活动产物在发布前不得移除。"""
         if not ID_RE.match(str(body_id or "")):
             return {"ok": False, "problems": [{"rule": "WB", "where": "id", "detail": "id 非法"}]}
         if body_id in ("meta.self", "term.display"):
@@ -1543,6 +1704,16 @@ class Workbench:
             deleted_refs = collect_stream_refs(deleted_body_cfg) if isinstance(deleted_body_cfg, dict) else set()
             shutil.rmtree(target_dir)
             self._prune_subscriptions_to_gone_streams(work_cfg, deleted_refs)
+            work_obj0 = load_config(work_cfg)
+            remaining_refs: set[str] = set()
+            for b in work_obj0.get("bodies") or []:
+                remaining_refs |= collect_stream_refs(b)
+            external = set((work_obj0.get("externalProducers") or work_obj0.get("external_producers") or {}).keys())
+            removed_streams = sorted(deleted_refs - remaining_refs - external)
+            for name in removed_streams:
+                p = work_cfg / "streams" / f"{name}.yaml"
+                if p.exists():
+                    p.unlink()
             checked = self._validate_dir(work_cfg)
             if not checked["ok"]:
                 return {"ok": False, "stage": "validate", "rules": checked["rules"], "problems": checked["problems"]}
@@ -1553,67 +1724,29 @@ class Workbench:
                 return {"ok": False, "stage": "generate", "problems": [{"rule": "WB", "where": body_id, "detail": f"{type(exc).__name__}: {exc}"}]}
             life = self._life_test(work_cfg, work_art)
             if not life.get("ok"):
-                return {"ok": False, "stage": "life_test", "problems": [{"rule": "WB-LIFE", "where": body_id, "detail": f"删除候生活环境测试未通过: {life.get('detail')}"}]}
+                return {"ok": False, "stage": "life_test", "problems": [{"rule": "WB-LIFE", "where": body_id, "detail": f"删除候选生活环境测试未通过: {life.get('detail')}"}]}
             test_result = {"ok": True, "life_gate": life, "same_engine": True}
-            before_texts = self._capture_config_texts()
-            real_dir = self.config_dir / "bodies" / body_id
-            backup = tmp / "backup_body"
-            shutil.move(str(real_dir), str(backup))
-            removed_streams: list[str] = []
-            artifact_backup: dict[Path, bytes] = {}
-            try:
-                self._prune_subscriptions_to_gone_streams(self.config_dir, deleted_refs)
-                final_cfg = load_config(self.config_dir)
-                for p in self.artifacts_dir.glob(f"{body_id}.generated.*"):
-                    artifact_backup[p] = p.read_bytes()
-                    p.unlink()
-                self._generate(final_cfg)
-                remaining_refs: set[str] = set()
-                for b in final_cfg.get("bodies") or []:
-                    remaining_refs |= collect_stream_refs(b)
-                external = set((final_cfg.get("externalProducers") or final_cfg.get("external_producers") or {}).keys())
-                for name in sorted(deleted_refs - remaining_refs - external):
-                    p = self.config_dir / "streams" / f"{name}.yaml"
-                    if p.exists():
-                        p.unlink()
-                        removed_streams.append(name)
-            except Exception as exc:
-                shutil.move(str(backup), str(real_dir))
-                for p, data in artifact_backup.items():
-                    p.write_bytes(data)
-                return {"ok": False, "stage": "generate", "problems": [{"rule": "WB", "where": body_id, "detail": str(exc)}]}
-            risk = "high"
-            cfg = load_config(self.config_dir)
-            cfg_digest = pipeline.config_digest(cfg)
-            hashes = self._artifact_hashes(cfg, self.artifacts_dir)
-            self._save_candidate(body_id, {"id": body_id, "op": "delete", "config_digest": cfg_digest,
-                                           "risk": risk, "artifact_hashes": hashes, "test_result": test_result, "ts": time.time()})
+            base_digest = pipeline.config_digest(load_config(self.config_dir))
+            staged_digest = pipeline.config_digest(work_obj)
+            hashes = self._artifact_hashes(work_obj, work_art)
+            candidate = {"id": body_id, "op": "delete", "base_digest": base_digest, "staged_config_digest": staged_digest,
+                         "risk": "high", "artifact_hashes": hashes, "test_result": test_result,
+                         "removed_streams": removed_streams, "deleted_refs": sorted(deleted_refs), "reason": "删除统一体"}
+            cdir = self._stage_candidate(body_id, candidate, work_cfg, work_art)
             self.lifecycle.record_change(body_id, before={"deleted": False}, after={"deleted": True},
-                                         reason="删除统一体", test_result=test_result, risk=risk, actor="ai")
+                                         reason="删除统一体", test_result=test_result, risk="high", actor="ai")
             try:
                 cur = self.lifecycle.state_of(body_id)
                 if cur == "Published":
                     self.lifecycle.transition(body_id, "Draft", actor="workbench", reason="delete candidate")
                 for target in ("Validated", "Generated", "Tested"):
-                    if self.lifecycle.state_of(body_id) == target:
-                        continue
-                    if self.lifecycle.state_of(body_id) in ("Draft", "Validated", "Generated"):
+                    if self.lifecycle.state_of(body_id) != target:
                         self.lifecycle.transition(body_id, target, actor="workbench", reason=f"delete candidate {target.lower()}")
-                    else:
-                        break
             except Exception:
                 pass
-            self._commit_history("delete_body", body_id, before_texts)
-            try:
-                layout = self.layout_state()
-                edges = [e for e in (layout.get("edges") or []) if not (
-                    isinstance(e, dict) and (e.get("from") == body_id or e.get("to") == body_id or str(e.get("stream")) in set(removed_streams)))]
-                if len(edges) != len(layout.get("edges") or []):
-                    self.save_layout({"edges": edges})
-            except Exception:
-                pass
-            return {"ok": True, "stage": "tested", "pending_publish": True, "id": body_id, "removed_streams": removed_streams,
-                    "config_digest": cfg_digest, "risk": risk, "test": test_result}
+            return {"ok": True, "stage": "tested", "pending_publish": True, "id": body_id,
+                    "removed_streams": removed_streams, "config_digest": staged_digest, "base_digest": base_digest,
+                    "candidate_dir": str(cdir), "risk": "high", "test": test_result}
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
@@ -1647,27 +1780,32 @@ class Workbench:
             shutil.rmtree(tmp, ignore_errors=True)
 
     # ---- 纯配置行为自测（按 behavior 类型喂合成事件并校验输出流契约）----
-    def test_body(self, raw_body: dict[str, Any], streams: Any = None, skip_static: bool = False) -> dict[str, Any]:
+    def test_body(self, raw_body: dict[str, Any], streams: Any = None) -> dict[str, Any]:
+        """测试入口强制先过第一/二层静态结界，不提供绕过参数。"""
         sink_dir: str | None = None
         tmp_val: Path | None = None
         try:
             body = normalize_body(raw_body)
-            if not skip_static:
-                # 测试入口不得绕过第一/二层结界
-                tmp_val = Path(tempfile.mkdtemp(prefix="wb-testval-"))
-                work_cfg = tmp_val / "config"
-                shutil.copytree(self.config_dir, work_cfg)
-                write_yaml(work_cfg / "bodies" / body["id"] / "body.yaml", body)
-                raw_streams = streams if streams is not None else []
-                if isinstance(raw_streams, dict):
-                    raw_streams = [raw_streams]
-                for item in raw_streams:
-                    stream = normalize_stream(item)
-                    write_yaml(work_cfg / "streams" / f"{stream['name']}.yaml", stream)
-                checked = self._validate_dir(work_cfg)
-                if not checked["ok"]:
-                    return {"ok": False, "stage": "validate", "rules": checked["rules"],
-                            "problems": checked["problems"], "operator_layer": checked["operator_layer"]}
+            tmp_val = Path(tempfile.mkdtemp(prefix="wb-testval-"))
+            work_cfg = tmp_val / "config"
+            shutil.copytree(self.config_dir, work_cfg)
+            prev_streams = self._candidate_dir(body["id"]) / "config" / "streams"
+            if prev_streams.is_dir():
+                for p in sorted(prev_streams.glob("*.yaml")):
+                    dst = work_cfg / "streams" / p.name
+                    if not dst.exists():
+                        shutil.copy2(p, dst)
+            write_yaml(work_cfg / "bodies" / body["id"] / "body.yaml", body)
+            raw_streams = streams if streams is not None else []
+            if isinstance(raw_streams, dict):
+                raw_streams = [raw_streams]
+            for item in raw_streams:
+                stream = normalize_stream(item)
+                write_yaml(work_cfg / "streams" / f"{stream['name']}.yaml", stream)
+            checked = self._validate_dir(work_cfg)
+            if not checked["ok"]:
+                return {"ok": False, "stage": "validate", "rules": checked["rules"],
+                        "problems": checked["problems"], "operator_layer": checked["operator_layer"]}
             if body.get("behavior") is None:
                 return {"ok": False, "detail": "仅 behavior 纯配置体支持合成测试"}
             b = body["behavior"]

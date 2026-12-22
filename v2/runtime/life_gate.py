@@ -83,6 +83,19 @@ def evaluate(config: dict[str, Any], instances: Iterable[Any], contracts: Any) -
     """在副本上逐体运行 T1–T7；返回可审计报告，不修改任何真实实例。"""
     items = list(instances)
     contract_names = set(contracts.keys()) if isinstance(contracts, dict) else set(contracts or ())
+    # 实际生产者集合：引擎内建总线/测试结果 + 配置中各体 produce + 显式外部源
+    producer_names = {"engine.to_bus", "test.results"}
+    for b in config.get("bodies", []) if isinstance(config, dict) else []:
+        if not isinstance(b, dict):
+            continue
+        for it in (b.get("produce") or []):
+            if isinstance(it, dict) and it.get("stream"):
+                producer_names.add(str(it.get("stream")))
+    ext = config.get("externalProducers") or config.get("external_producers") or {} if isinstance(config, dict) else {}
+    if isinstance(ext, dict):
+        producer_names |= {str(k) for k in ext.keys()}
+    elif isinstance(ext, (list, tuple, set)):
+        producer_names |= {str(k) for k in ext}
     checks: dict[str, dict[str, Any]] = {key: {"ok": True, "problems": []} for key in CHECKS}
     bodies: dict[str, dict[str, Any]] = {}
 
@@ -171,13 +184,18 @@ def evaluate(config: dict[str, Any], instances: Iterable[Any], contracts: Any) -
                 fail("T3", bid, f"state 含未声明字段: {extra}")
                 row["checks"]["T3"] = False
 
-        # T4 集成测试：订阅/产出引用的流在契约中已声明（与上下游经事件流协作的结构前提）
+        # T4 集成测试：订阅/产出流既已声明，也必须存在真实上游生产者（上游断开→失败）
         if contract_names:
-            refs = {str(it.get("stream")) for it in (definition.get("subscribe") or {}).get("streams", [])
-                    if isinstance(it, dict) and it.get("stream")} | out_streams
+            in_streams = {str(it.get("stream")) for it in (definition.get("subscribe") or {}).get("streams", [])
+                          if isinstance(it, dict) and it.get("stream")}
+            refs = in_streams | out_streams
             missing = sorted(r for r in refs if r not in contract_names)
             if missing:
                 fail("T4", bid, f"引用未在引擎声明的流: {missing}")
+                row["checks"]["T4"] = False
+            upstream_missing = sorted(r for r in in_streams if r not in producer_names)
+            if upstream_missing:
+                fail("T4", bid, f"上游断开：订阅流无生产者 {upstream_missing}")
                 row["checks"]["T4"] = False
 
         # T5 删除检验：移除此体后其余体仍具备唯一可寻址 id（其余实例探针在各自条目中验证）
@@ -199,7 +217,8 @@ def evaluate(config: dict[str, Any], instances: Iterable[Any], contracts: Any) -
             fail("T6", bid, f"回放测试异常: {exc}")
             row["checks"]["T6"] = False
 
-        # T7 定时序列一致：同一 timer 声明正序/逆序生成的到期序列字节一致且参数有限合法
+        # T7 定时序列一致：回测/实盘两种时间源与声明顺序生成同一相对到期序列；
+        # 有 timer 声明的统一体必须对真实 TimerEvent 产生状态变化或产出，空操作(no-op) 定时体判失败。
         try:
             specs = (definition.get("timer") or {}).get("specs") or []
             seq_a = _timer_schedule(specs, bid)
@@ -207,6 +226,33 @@ def evaluate(config: dict[str, Any], instances: Iterable[Any], contracts: Any) -
             if seq_a != seq_b:
                 fail("T7", bid, "定时序列随声明顺序漂移")
                 row["checks"]["T7"] = False
+            if specs:
+                timer_stream = (definition.get("subscribe") or {}).get("streams") or []
+                has_timer_sub = any(isinstance(it, dict) and str(it.get("stream")) == "engine.to_bus" and
+                                    str((it.get("filter") or {}).get("kind")) == "TimerEvent" for it in timer_stream)
+                if not has_timer_sub and bid in ("meta.self", "term.display"):
+                    pass  # 常驻体 timer 由引擎内核直接驱动
+                else:
+                    responsive = False
+                    last_exc = None
+                    for spec in specs:
+                        interval = float(spec.get("interval") or 1.0) if isinstance(spec, dict) else 1.0
+                        t_event = {"id": "life-gate-timer", "ts": interval, "seq": 10, "category": "Timer",
+                                   "kind": "TimerEvent", "subject": bid,
+                                   "payload": {"body_id": bid, "kind": str((spec or {}).get("kind") or "")}, "meta": {}}
+                        try:
+                            ns, nout = _invoke(fn, definition, copy.deepcopy(initial_state), t_event)
+                            if _json_bytes(ns) != _json_bytes(initial_state) or nout:
+                                responsive = True
+                                break
+                        except Exception as exc:
+                            last_exc = exc
+                    if last_exc is not None and not responsive:
+                        fail("T7", bid, f"TimerEvent 探针失败: {last_exc}")
+                        row["checks"]["T7"] = False
+                    elif not responsive:
+                        fail("T7", bid, "no-op timer：TimerEvent 触发后既无状态变化也无产出")
+                        row["checks"]["T7"] = False
         except Exception as exc:
             fail("T7", bid, f"定时序列非法: {exc}")
             row["checks"]["T7"] = False

@@ -22,7 +22,7 @@ def test_designer_state_and_publication_gate(tmp_path):
     assert pub["ok"] and pub["state"] == "Published"
     assert wb.audit_state()["chain"]["ok"] is True
     rb = wb.rollback_body("factor_calc", reason="rollback test", approvals=["human:reviewer-a"])
-    assert rb["ok"] and rb["stage"] == "rolled_back"
+    assert rb["ok"] and rb["state"] == "Published" and rb.get("published_marker") and rb.get("rollback_point")
 
 
 def test_static_ui_has_designer_slots_and_actions():

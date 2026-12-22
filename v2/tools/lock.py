@@ -86,7 +86,7 @@ def classify_risk(changed_files: list[str] | tuple[str, ...]) -> dict[str, Any]:
     if any(any(n.startswith(p) or n == p for p in HIGH_RISK_PREFIXES) for n in norm):
         return {"tier": "high", "required_approvers": 2, "files": files, "basis": "8不变量/协议/引擎/CI规则"}
     if any(any(n.startswith(p) or n == p for p in MEDIUM_RISK_PREFIXES) for n in norm):
-        return {"tier": "medium", "required_approvers": 1, "files": files, "basis": "元统一体实现/终端"}
+        return {"tier": "medium", "required_approvers": 2, "files": files, "basis": "元统一体实现/终端（TXT-14 需 ≥2 人审批）"}
     return {"tier": "low", "required_approvers": 0, "files": files, "basis": "资源/配置低风险自动"}
 
 
@@ -162,9 +162,14 @@ def _decision_problems(decision: dict[str, Any]) -> list[str]:
         problems.append(f"审批人须为列表，实为 {type(approvers).__name__}")
         return problems
     low_auto = need == 0 and not approvers
-    if not low_auto and len(approvers) != 2:
-        problems.append(f"变更审批人须恰好 2 人（仅低风险且 approvers=[] 自动登记除外），实为 {len(approvers)}")
+    expected = 2 if not low_auto else 0
+    if not low_auto and len(approvers) != expected:
+        problems.append(f"变更审批人须恰好 {expected} 人（仅低风险且 approvers=[] 自动登记除外），实为 {len(approvers)}")
         return problems
+    if not low_auto:
+        bad_humans = [a for a in approvers if not is_human_approver(a)]
+        if bad_humans:
+            problems.append(f"审批人必须是人类（human:<姓名> 或普通姓名），拒绝 AI/代理身份: {bad_humans}")
     if len(set(approvers)) != len(approvers):
         problems.append("审批人不得相同")
     if author in approvers:
@@ -703,3 +708,23 @@ def main(argv: list[str]) -> int:
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
+
+
+import re  # noqa: E402  人类审批校验用（置于末尾保持历史行号稳定）
+
+
+def is_human_approver(approver: Any) -> bool:
+    """审批人必须是可识别的人类：显式 human:<姓名> 或不含角色冒号的普通姓名；AI/代理/工作台 ID 一律拒绝。"""
+    if not isinstance(approver, str):
+        return False
+    a = approver.strip()
+    if not a:
+        return False
+    if a.startswith("human:"):
+        return len(a) > len("human:")
+    if ":" in a:
+        return False
+    low = a.lower()
+    if any(tok in low for tok in ("agent", "auditor", "workbench", "assistant", "system", "bot")):
+        return False
+    return bool(re.fullmatch(r"[A-Za-z0-9_.\-\u4e00-\u9fff]+", a))

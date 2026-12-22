@@ -40,6 +40,16 @@ def _template(wb):
     return json.loads(json.dumps(t["body"])), json.loads(json.dumps(t["stream"]))
 
 
+APPROVALS = ["human:reviewer-a", "human:reviewer-b"]
+
+
+def _publish(wb, bid):
+    """发布向导：候选必须通过审批/门禁后原子切入活动配置。"""
+    res = wb.publish_body(bid, approvals=APPROVALS, release_notes="test publish")
+    assert res["ok"], res
+    return res
+
+
 def test_generated_executable_artifacts_present_and_loader_reads_them():
     rows = sorted(ARTIFACTS.glob("*.generated.py"))
     assert len(rows) == 15
@@ -65,8 +75,10 @@ def test_workbench_validate_test_generate_rsi14_pure_config(tmp_workbench):
     tested = wb.test_body(body, streams=[stream])
     assert tested["ok"] and tested["outputs_count"] == 17
     result = wb.put_body({"body": body, "streams": [stream], "test": True})
-    assert result["ok"], result
+    assert result["ok"] and result.get("pending_publish"), result
+    assert not (art_dir / "probe.rsi14.generated.py").exists()
     assert result["artifact"]["code_path"].endswith("probe.rsi14.generated.py")
+    _publish(wb, "probe.rsi14")
     code = (art_dir / "probe.rsi14.generated.py").read_text(encoding="utf-8")
     assert "def build(params=None):" in code and "indicator == 'rsi'" in code
     txt = (art_dir / "probe.rsi14.generated.txt").read_text(encoding="utf-8")
@@ -96,8 +108,13 @@ def test_workbench_delete_body_tmp(tmp_workbench):
     wb, cfg_dir, art_dir = tmp_workbench
     body, stream = _template(wb)
     assert wb.put_body({"body": body, "streams": [stream]})["ok"]
+    _publish(wb, "probe.rsi14")
     res = wb.delete_body("probe.rsi14")
-    assert res["ok"], res
+    assert res["ok"] and res.get("pending_publish"), res
+    # 候选阶段绝不删除活动体与产物
+    assert (cfg_dir / "bodies" / "probe.rsi14").exists()
+    assert list(art_dir.glob("probe.rsi14.generated.*"))
+    _publish(wb, "probe.rsi14")
     assert not (cfg_dir / "bodies" / "probe.rsi14").exists()
     assert not list(art_dir.glob("probe.rsi14.generated.*"))
 
@@ -156,8 +173,11 @@ def test_workbench_http_api_and_apply_callback(tmp_workbench):
         saved = call("/api/workbench/body", {"body": body, "streams": [stream], "apply": True})
         assert saved["ok"] and saved.get("pending_publish") and calls == []
         st2 = call("/api/workbench/state")
-        assert "probe.rsi14" in {b["id"] for b in st2["bodies"]} and "sdk.factor.rsi14" in st2["generated_refs"]
-        assert call("/api/workbench/publish", {"id": "probe.rsi14", "approvals": ["human:reviewer-a"]})["ok"] and calls == [1]
+        assert "probe.rsi14" not in {b["id"] for b in st2["bodies"]}
+        pube = call("/api/workbench/publish", {"id": "probe.rsi14", "approvals": APPROVALS, "release_notes": "api publish"})
+        assert pube["ok"] and calls == [1] and pube.get("rollback_point") and pube.get("version")
+        st3 = call("/api/workbench/state")
+        assert "probe.rsi14" in {b["id"] for b in st3["bodies"]} and "sdk.factor.rsi14" in st3["generated_refs"]
         assert call("/api/workbench/apply", {})["ok"] and len(calls) == 1
     finally:
         server.stop()
@@ -175,10 +195,17 @@ def test_cli_config_write_commands(tmp_workbench):
     out = subprocess.run(cmd + ["config-test", "--file", str(payload)] + base, capture_output=True, text=True, check=True)
     assert json.loads(out.stdout)["ok"] is True
     out = subprocess.run(cmd + ["config-put", "--file", str(payload)] + base, capture_output=True, text=True, check=True)
-    assert json.loads(out.stdout)["ok"] is True
+    put_res = json.loads(out.stdout)
+    assert put_res["ok"] is True and put_res.get("pending_publish") is True
+    # 候选隔离：config-put 后活动产物尚未写入
+    assert not (art_dir / "probe.rsi14.generated.py").exists()
+    out = subprocess.run(cmd + ["config-publish", "--id", "probe.rsi14", "--approval", "human:reviewer-a", "--approval", "human:reviewer-b"] + base, capture_output=True, text=True)
+    assert json.loads(out.stdout)["ok"] is True, out.stdout + out.stderr
     assert (art_dir / "probe.rsi14.generated.py").exists()
     out = subprocess.run(cmd + ["config-delete", "--id", "probe.rsi14"] + base, capture_output=True, text=True, check=True)
-    assert json.loads(out.stdout)["ok"] is True
+    assert json.loads(out.stdout)["ok"] is True and json.loads(out.stdout).get("pending_publish") is True
+    # 删除候选阶段活动体保持存在
+    assert (cfg_dir / "bodies" / "probe.rsi14").exists()
 
 
 def test_pure_config_canvas_frame_contains_new_card(tmp_path):
@@ -309,8 +336,12 @@ def test_delete_body_removes_orphan_stream_contract(tmp_workbench):
     body["produce"] = [{"stream": "factor.orphan", "payload": "snapshot"}]
     body["behavior"]["output_stream"] = "factor.orphan"
     assert wb.put_body({"body": body, "streams": [stream]})["ok"]
+    _publish(wb, "probe.orphan")
+    assert (cfg_dir / "bodies" / "probe.orphan").exists() and (cfg_dir / "streams" / "factor.orphan.yaml").exists()
+    dres = wb.delete_body("probe.orphan")
+    assert dres["ok"] and dres.get("pending_publish")
     assert (cfg_dir / "streams" / "factor.orphan.yaml").exists()
-    assert wb.delete_body("probe.orphan")["ok"]
+    _publish(wb, "probe.orphan")
     assert not (cfg_dir / "streams" / "factor.orphan.yaml").exists()
     # 被其他体引用的流不得误删
     assert wb.delete_body("probe.rsi14")["ok"] if (cfg_dir / "bodies/probe.rsi14").exists() else True
@@ -346,9 +377,9 @@ def test_signal_pool_template_uses_body_streams_and_child_ids(tmp_workbench):
     ]
     val = wb.validate_payload({"body": b, "streams": streams})
     assert val["ok"], val
-    res = wb.put_body({"body": b, "streams": streams})
-    assert res["ok"], res
-    code = (art_dir / "probe.poolx.generated.py").read_text(encoding="utf-8")
+    put_pool = wb.put_body({"body": b, "streams": streams})
+    assert put_pool["ok"], put_pool
+    code = (Path(put_pool["candidate_dir"]) / "artifacts" / "probe.poolx.generated.py").read_text(encoding="utf-8")
     assert "probe.poolx.events" in code and "probe.poolx.drain" in code
     assert "pool.signals" not in code and "pool.command.feed.state" not in code and "pool.drain.state" not in code
     assert "probe.poolx.feed.state" in code and "probe.poolx.drain.state" in code

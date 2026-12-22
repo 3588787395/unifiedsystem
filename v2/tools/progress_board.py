@@ -29,6 +29,8 @@ def compute_progress(root: Path = ROOT, now: float | None = None) -> dict[str, A
     v10 = _load(root / "v2/evidence/h-wb/V10-latency.json") or {}
     s3 = _load(root / "v2/evidence/stage3/live-deploy/live-deploy-evidence.json") or {}
     s4 = _load(root / "v2/evidence/stage4/independent-bootstrap-rollback.json") or {}
+    six_all = _load(root / "v2/evidence/six-evidence.json") or {}
+    six_bodies = six_all.get("bodies") if isinstance(six_all.get("bodies"), dict) else {}
     rows = []
     t_all0 = time.perf_counter()
     for b in bodies:
@@ -46,7 +48,17 @@ def compute_progress(root: Path = ROOT, now: float | None = None) -> dict[str, A
                 if "# hash: sha256:" not in text: reasons.append("no hash line"); ok = False
                 try: compile(text, str(py), "exec")
                 except Exception as e: reasons.append(f"compile error: {e}"); ok = False
+        # 六件事：C1..C6 任一缺失或失败 → 红（不看 AI 声明）
+        ev = six_bodies.get(bid) if isinstance(six_bodies, dict) else None
+        if not isinstance(ev, dict):
+            ok = False; reasons.append("six evidence missing")
+        else:
+            six = ev.get("six") if isinstance(ev.get("six"), dict) else {}
+            for key in ("C1_产物存在", "C2_哈希一致", "C3_测试通过", "C4_端到端", "C5_快照恢复", "C6_删除检验"):
+                if six.get(key) is not True:
+                    ok = False; reasons.append(f"{key} missing/failed")
         rows.append({"id": bid, "fnRef": ref, "green": bool(ok), "reasons": reasons, "artifact": str(py.relative_to(root)) if py.exists() else None,
+                     "six": (ev or {}).get("six", {}) if isinstance(ev, dict) else {},
                      "judge_ms": round((time.perf_counter() - t_all0) * 1000.0, 4), "judge_at_unix": round(now, 3)})
     green = sum(1 for r in rows if r["green"])
     pct = round(100.0 * green / len(rows), 4) if rows else 0.0
@@ -64,7 +76,7 @@ def compute_progress(root: Path = ROOT, now: float | None = None) -> dict[str, A
                "full_system_within_5min": bool(full_system_ms < 300000),
                "stage3_all_done": bool((s3.get("summary") or {}).get("all_done")),
                "stage4_all_ok": bool(s4.get("summary", {}).get("all_ok", s4.get("all_ok", False))),
-               "evidence_age_seconds": round(now - max(p.stat().st_mtime for p in [root / 'v2/evidence/ui-e2e-r18/ui-e2e-evidence.json', root / 'v2/evidence/stage4/independent-bootstrap-rollback.json'] if p.exists()), 3)},
+               "evidence_age_seconds": round(now - max([p.stat().st_mtime for p in [root / 'v2/evidence/ui-e2e-r18/ui-e2e-evidence.json', root / 'v2/evidence/stage4/independent-bootstrap-rollback.json'] if p.exists()] + [0.0]), 3)},
         "input_digest": hashlib.sha256(json.dumps([(r["id"], r["fnRef"], r["green"]) for r in rows], sort_keys=True).encode()).hexdigest(),
     }
     out["c4"]["single_card_observed_ms"] = single_ms if isinstance(single_ms, (int, float)) else None

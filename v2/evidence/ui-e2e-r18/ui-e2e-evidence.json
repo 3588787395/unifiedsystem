@@ -1,6 +1,6 @@
 {
   "evidence": "UI-BROWSER-E2E-R18",
-  "url": "http://127.0.0.1:54627/?ws=54628",
+  "url": "http://127.0.0.1:37265/?ws=37266",
   "headless_chromium": "/usr/local/bin/chromium",
   "all_ok": true,
   "steps": [
@@ -93,8 +93,10 @@
       "ok": true,
       "detail": {
         "ok": true,
-        "generated_py": "/tmp/ui-e2e-r18-ytxmtqeb/artifacts/probe.ui_r18.generated.py",
-        "exists": true
+        "pending_publish": true,
+        "candidate_py": "/tmp/ui-e2e-r18-d6269ryh/audit/candidates/probe.ui_r18/artifacts/probe.ui_r18.generated.py",
+        "candidate_exists": true,
+        "active_exists_before_publish": false
       }
     },
     {
@@ -102,7 +104,16 @@
       "ok": true,
       "detail": {
         "ok": true,
-        "problems": null
+        "problems": null,
+        "version": "1.0.0-release.1",
+        "rollback_point": {
+          "id": "rb-1797914895695",
+          "body_id": "probe.ui_r18",
+          "config_digest": "fa2c5710798ce999f8975113dc7dc2d647bce9921c1b758d859939a0674f7067",
+          "path": "/tmp/ui-e2e-r18-d6269ryh/audit/rollback-points/probe.ui_r18/1797914895691",
+          "ts": 1797914895.6956553
+        },
+        "apply_requested": true
       }
     },
     {
@@ -260,7 +271,7 @@
       "step": "26_next_trigger_readonly_display",
       "ok": true,
       "detail": {
-        "next_trigger_text": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"interval\":1,\"end_time\":\"inf\",\"next_trigger\":1797910390.9973373,\"readonly"
+        "next_trigger_text": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"interval\":1,\"end_time\":\"inf\",\"next_trigger\":1797914900.6766167,\"readonly"
       }
     },
     {
@@ -420,7 +431,7 @@
       "detail": {
         "baseline": "生成 diff 无差异",
         "cache_present": true,
-        "diff_lines": "定义 diff 16 行差异L3 -   \"role\": \"回滚前临时角色R29\",",
+        "diff_lines": "定义 diff 18 行差异L3 -   \"role\": \"浏览器E2E测试体\",",
         "gen_diff": "生成 diff 2 行差异L11 -     window_n = int(_p.get('window', 5))",
         "risk": "风险标记 medium(定义有变更未应用) 审计风险: [{\"seq\":12,\"kind\":\"lifecycle\",\"risk\":\"high\"},{\"seq\":14,\"kind\":\"change\",\"risk\":\"high\"}]",
         "tests": "测试结果 {\"ok\":true,\"inputs\":30,\"outputs_count\":26,\"layers\":[{\"layer\":\"L1 编译\",\"ok\":true,\"detail\":\"generated 1889 bytes\"},{\"layer\":\"L2 行为\",\"ok\":true,\"detail\":\"same e",
@@ -428,11 +439,20 @@
       }
     },
     {
+      "step": "34b_publish_v2",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "version": "1.0.0-release.3",
+        "problems": null
+      }
+    },
+    {
       "step": "35_h1_h14_rollback_regenerate_audit",
       "ok": true,
       "detail": {
         "rollback_ok": true,
-        "stage": "rolled_back",
+        "stage": null,
         "role_after": "浏览器E2E测试体",
         "window_after": 5,
         "artifact_regenerated_identical_v1": true,
@@ -445,10 +465,10 @@
       "ok": true,
       "detail": {
         "filter": "rollback",
-        "filtered_count": 1,
-        "jump_seq": "19",
+        "filtered_count": 7,
+        "jump_seq": "26",
         "jump_found": "1",
-        "jump_excerpt": "{\"data\":{\"body_id\":\"probe.ui_r18\",\"from\":\"aa8caf7c483e\",\"reason\":\"workbench rollback\",\"test_result\":{\"life_gate\":true,\"ok\":true,\"same_engine\":true},\"to\":\"ef7ae0"
+        "jump_excerpt": "{\"data\":{\"body_id\":\"probe.ui_r18\",\"from\":\"aa8caf7c483e\",\"reason\":\"workbench rollback\",\"test_result\":{\"atomic_publish\":true,\"life_gate\":true,\"ok\":true},\"to\":\"ef7"
       }
     },
     {
@@ -458,7 +478,7 @@
         "task_ok": true,
         "changeset_ok": true,
         "lock_ok": true,
-        "collab_panel_excerpt": "面板:collab | {\"ok\":true,\"records\":[{\"data\":{\"actor\":\"user\",\"body_id\":\"probe.ui_r18\",\"kind\":\"add_comment\",\"text\":\"R19 browser E2E comment\"},\"hash\":\"d9cf75305f95d478d0e94b83a9ef6fe1a9090a9bd3d955bdddd633bcef01b25f\",\"kind\":\""
+        "collab_panel_excerpt": "面板:collab | {\"ok\":true,\"records\":[{\"data\":{\"actor\":\"user\",\"body_id\":\"probe.ui_r18\",\"kind\":\"add_comment\",\"text\":\"R19 browser E2E comment\"},\"hash\":\"f29560ded901fc722668404262ba71d34fe8fceb87fa26b3c42df51f9761ec29\",\"kind\":\""
       }
     },
     {
@@ -615,7 +635,8 @@
       "detail": {
         "adopt": {
           "ok": true,
-          "id": null,
+          "pending_publish": true,
+          "published": true,
           "digest_changed": true,
           "in_config": true
         },
@@ -630,7 +651,7 @@
       "ok": true,
       "detail": {
         "in_engine": true,
-        "sink_frames": 5,
+        "sink_frames": 6,
         "config_digest": null
       }
     },
@@ -732,6 +753,9 @@
     "apply_v2": {
       "ok": true
     },
+    "publish_v2": {
+      "ok": true
+    },
     "rollback": {
       "ok": true
     },
@@ -743,8 +767,7 @@
       "problems": []
     },
     "ai_adopt": {
-      "ok": true,
-      "problems": []
+      "ok": true
     },
     "ai_adopt_publish": {
       "ok": true
@@ -809,7 +832,33 @@
     {
       "ok": true,
       "stage": null,
-      "changed": [],
+      "changed": [
+        "probe.ui_r18"
+      ],
+      "bodies": [
+        "dashboard_view",
+        "delay_feedback",
+        "delta.gen",
+        "exec.order",
+        "factor.perf",
+        "factor_calc",
+        "materializer",
+        "materializer.record",
+        "probe.ui_r18",
+        "signal_pool",
+        "sink.factor",
+        "src.signal",
+        "test.runner",
+        "tick_source"
+      ],
+      "problems": []
+    },
+    {
+      "ok": true,
+      "stage": null,
+      "changed": [
+        "probe.ui_r18"
+      ],
       "bodies": [
         "dashboard_view",
         "delay_feedback",
@@ -878,5 +927,5 @@
       "problems": []
     }
   ],
-  "summary_sha256": "d812edb67b84e231f6434ef5e4da181441d325a3b3b06e5afa1628cae1c1d954"
+  "summary_sha256": "7095382436f00eedf8554b0dde853810b1a4638e8b834db73f946011a2ccaf27"
 }

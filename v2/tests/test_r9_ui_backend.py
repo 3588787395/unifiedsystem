@@ -28,12 +28,17 @@ def test_definition_api_autofix_rollback(tmp_path):
     assert wb.definitions_api("validateDefinition", {"body": b, "streams": [s]})["ok"]
     assert wb.definitions_api("testDefinition", {"body": b, "streams": [s]})["outputs_count"] == 27
     assert wb.definitions_api("createDefinition", {"body": b, "streams": [s], "reason": "create"})["ok"]
+    assert wb.definitions_api("publishDefinition", {"id": "api.one", "reason": "publish v1", "approvals": ["human:reviewer-a", "human:reviewer-b"]})["ok"]
     b["params"]["window"] = 8; b["behavior"]["window"] = 8
     assert wb.definitions_api("updateDefinition", {"body": b, "reason": "update"})["ok"]
-    assert wb.definitions_api("publishDefinition", {"id": "api.one", "reason": "publish", "approvals": ["human:reviewer-a"]})["state"] == "Published"
-    assert wb.rollback_body("api.one", "rollback", approvals=["human:reviewer-a"])["ok"]
+    assert wb.definitions_api("publishDefinition", {"id": "api.one", "reason": "publish", "approvals": ["human:reviewer-a", "human:reviewer-b"], "release_notes": "api.one update"})["state"] == "Published"
+    assert wb.rollback_body("api.one", "rollback", approvals=["human:reviewer-a", "human:reviewer-b"])["ok"]
     assert next(x for x in wb.state()["bodies"] if x["id"] == "api.one")["params"]["window"] == 4
     assert wb.definitions_api("deleteDefinition", {"id": "api.one"})["ok"]
+    # 删除是候选，活动体仍在；发布后活动体才移除
+    assert any(x["id"] == "api.one" for x in wb.state()["bodies"])
+    assert wb.definitions_api("publishDefinition", {"id": "api.one", "approvals": ["human:reviewer-a", "human:reviewer-b"]})["ok"]
+    assert not any(x["id"] == "api.one" for x in wb.state()["bodies"])
     bad, sb = _body("api.bad", 3); bad["produce"] = [{"stream": "missing.flow", "payload": "snapshot"}]; bad["behavior"]["output_stream"] = "missing.flow"
     r_fix = wb.autofix({"body": bad, "streams": [sb]})
     assert r_fix["ok"] and "missing.flow" in r_fix["fixed_streams"]
@@ -69,7 +74,11 @@ def test_dsl_expr_artifact_views(tmp_path):
     b, s = _body("view.two", 5); b["params"] = {}; b["behavior"] = {"kind": "dashboard_view", "output_kind": "RenderFrame", "pad_map": {"FactorEvent": "ma20"}}; s["name"] = "view.two"; b["produce"] = [{"stream": "view.two", "payload": "snapshot"}]
     b["subscribe"] = [{"stream": "market.bars", "filter": {"kind": "FactorEvent"}, "backpressure": "block"}]
     b["state"] = {"schema": "view.two", "version": "1.0.0", "fields": ["ledger", "frames", "seen", "skipped", "pads", "last_frame"]}
-    assert wb.put_body({"body": b, "streams": [s], "reason": "view"})["ok"]
+    pv = wb.put_body({"body": b, "streams": [s], "reason": "view"})
+    assert pv["ok"] and pv.get("pending_publish")
+    assert not (art / "view.two.generated.py").exists()
+    assert (Path(pv["candidate_dir"]) / "artifacts" / "view.two.generated.py").exists()
+    assert wb.publish_body("view.two", approvals=["human:reviewer-a", "human:reviewer-b"], release_notes="view publish")["ok"]
     assert (art / "view.two.generated.py").exists()
 
 def test_blank_template_has_explicit_ui_slot():

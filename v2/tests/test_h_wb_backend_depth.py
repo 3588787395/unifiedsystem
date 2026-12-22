@@ -25,6 +25,9 @@ def test_backend_undo_redo_persists_across_sessions(tmp_path):
     wb = _wb(tmp_path)
     assert wb.undo()["ok"] is False and wb.redo()["ok"] is False
     assert wb.put_body(_template_payload(wb))["ok"]
+    # 候选阶段不写活动配置，发布后才生效
+    assert not any(b["id"] == "probe.rsi14" for b in wb.state()["bodies"])
+    assert wb.publish_body("probe.rsi14", approvals=["human:reviewer-a", "human:reviewer-b"], release_notes="undo baseline")["ok"]
     assert any(b["id"] == "probe.rsi14" for b in wb.state()["bodies"])
     # 新会话实例只从磁盘恢复历史
     wb2 = Workbench(tmp_path / "config", tmp_path / "artifacts", audit_dir=tmp_path / "audit")
@@ -67,8 +70,10 @@ def test_ai_assist_reject_and_adopt_only_change_definition(tmp_path):
     assert rej["ok"] and rej["decision"] == "rejected" and rej["mutates_config"] is False and rej["config_unchanged"]
     assert wb.compile_state()["config_digest"] == digest0
     acc = wb.ai_decide("adopt", proposal=propose["proposal"], actor="owner", reason="采纳")
-    assert acc["ok"] and acc["decision"] == "adopted"
+    assert acc["ok"] and acc["decision"] == "adopted" and acc.get("pending_publish")
     assert acc["generated_code"].endswith(".generated.py")
+    assert not (tmp_path / "artifacts" / f"{acc['id']}.generated.py").exists()
+    assert wb.publish_body(acc["id"], approvals=["human:reviewer-a", "human:reviewer-b"], release_notes="AI adopt")["ok"]
     assert (tmp_path / "artifacts" / f"{acc['id']}.generated.py").exists()
     kinds = [e["kind"] for e in wb.audit_state()["timeline"]]
     assert kinds.count("ai_decision") >= 2 and "change" in kinds
@@ -123,8 +128,10 @@ def test_audit_diff_backend(tmp_path):
     body["behavior"]["output_stream"] = "factor.diff_demo"; body["produce"] = [{"stream": "factor.diff_demo", "payload": "snapshot"}]
     payload = {"body": body, "streams": [{"name": "factor.diff_demo", "schema": "Factor", "capacity": 64}], "reason": "新增 diff 演示"}
     assert wb.put_body(payload)["ok"]
+    assert wb.publish_body("diff.demo", approvals=["human:reviewer-a", "human:reviewer-b"], release_notes="新增 diff")["ok"]
     body2 = json.loads(json.dumps(body)); body2["params"]["window"] = 9; body2["behavior"]["window"] = 9
     assert wb.put_body({"body": body2, "reason": "调窗"})["ok"]
+    assert wb.publish_body("diff.demo", approvals=["human:reviewer-a", "human:reviewer-b"], release_notes="调窗")["ok"]
     changes = wb.lifecycle.chain.entries("change")
     assert len(changes) >= 2
     rec = changes[-1]["data"]
@@ -154,7 +161,7 @@ def test_h24_ui_components_on_same_engine(tmp_path):
             "ui": {"title": "title", "role": "role", "fn": "fn", "state": {"field": "state"}, "in_port": {"field": "subscribe"}, "out_port": {"field": "produce"}}}
     res = wb.put_body({"body": body, "streams": [{"name": "h24.frames", "schema": "RenderFrame", "capacity": 64}], "reason": "H24 只新增统一体"})
     assert res["ok"], res
-    pub = wb.publish_body("h24.view", approvals=["human:reviewer-a"])
+    pub = wb.publish_body("h24.view", approvals=["human:reviewer-a", "human:reviewer-b"], release_notes="H24 view")
     assert pub["ok"], pub
     from v2.workbench import hot_sync
     hs = hot_sync(rt)
@@ -171,10 +178,12 @@ def test_r29_test_layers_failure_detail_and_wb14_migration_validate(tmp_path):
     ok_test = wb.test_body(body, streams=payload["streams"])
     assert ok_test["ok"] is True and len(ok_test["layers"]) == 3 and all(x["ok"] for x in ok_test["layers"])
     bad = json.loads(json.dumps(body)); bad["behavior"]["kind"] = "does_not_exist"
-    ft = wb.test_body(bad, streams=payload["streams"], skip_static=True)
+    ft = wb.test_body(bad, streams=payload["streams"])
+    # 测试入口不再提供 skip_static 绕过参数；行为层失败仍返回四元差异
     assert ft["ok"] is False and isinstance(ft["detail"], dict)
     assert all(k in ft["detail"] for k in ("input", "expected", "actual", "diff")) and ft["detail"]["diff"]
     assert wb.put_body(payload)["ok"]
+    assert wb.publish_body("r29.probe", approvals=["human:reviewer-a", "human:reviewer-b"], release_notes="r29 baseline")["ok"]
     mig = json.loads(json.dumps(body)); mig["state"] = {"schema": body["state"]["schema"], "version": "1.0.0", "fields": ["window"]}
     r1 = wb.validate_payload({"body": mig, "streams": []})
     assert r1["ok"] is False and any(p.get("rule") == "WB14" for p in r1["problems"])

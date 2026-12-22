@@ -88,29 +88,7 @@ def spawn(clock: Callable[[], float] | None = None, config_dir: Path | None = No
     meta.resolver = resolver
 
     config = load_config(base_dir)
-    # 未发布候选门禁：活动配置摘要若与审计区中尚未 Published/Archived 的候选一致，拒绝启动。
-    try:
-        from ..core.hash import digest as _digest
-        from ..meta.config_loader import declared_streams as _ds
-        audit_dir = base_dir.parent / "audit"
-        cand_dir = audit_dir / "candidates"
-        if cand_dir.exists():
-            cfg_digest = pipeline_digest(config)
-            life_path = audit_dir / "lifecycle.json"
-            states = json.loads(life_path.read_text(encoding="utf-8")) if life_path.exists() else {}
-            for cp in cand_dir.glob("*.json"):
-                try:
-                    cand = json.loads(cp.read_text(encoding="utf-8"))
-                except Exception:
-                    continue
-                if cand.get("config_digest") == cfg_digest:
-                    bid = str(cand.get("id") or "")
-                    if states.get(bid, "Draft") not in ("Published", "Archived"):
-                        raise BoundaryViolation(f"存在未审核发布的候选 {bid}（状态 {states.get(bid, 'Draft')}），拒绝加载配置")
-    except BoundaryViolation:
-        raise
-    except Exception:
-        pass
+    # 候选隔离：活动配置只会在原子发布后才写入；不需要在启动路径扫描候选草稿。
     gate(config, engine.clock() or time.time())
     # R2 资源线检查：fn 必须解析到可调用资源/生成物
     missing_fns = []

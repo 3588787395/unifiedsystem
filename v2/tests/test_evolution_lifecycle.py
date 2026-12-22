@@ -42,9 +42,13 @@ def test_a5_rollback_recorded_and_restores_body(tmp_path):
     raw = json.loads(json.dumps(next(b["raw"] for b in body if b["id"] == "factor_calc")))
     raw.setdefault("params", {})["window"] = 21
     put = wb.put_body({"body": raw})
-    assert put["ok"]
+    assert put["ok"] and put.get("pending_publish")
+    # 候选隔离：审批前活动配置保持原文
+    assert (cfg / "bodies/factor_calc/body.yaml").read_text(encoding="utf-8") == original
+    pub = wb.publish_body("factor_calc", approvals=["human:reviewer-a", "human:reviewer-b"], release_notes="window 21")
+    assert pub["ok"] and pub.get("rollback_point")
     assert (cfg / "bodies/factor_calc/body.yaml").read_text(encoding="utf-8") != original
-    rb = wb.rollback_body("factor_calc", reason="回滚演练", approvals=["human:reviewer-a"])
+    rb = wb.rollback_body("factor_calc", reason="回滚演练", approvals=["human:reviewer-a", "human:reviewer-b"])
     assert rb["ok"] and (cfg / "bodies/factor_calc/body.yaml").read_text(encoding="utf-8") == original
     timeline = wb.lifecycle.audit_timeline("factor_calc")
     assert any(r["kind"] == "rollback" for r in timeline)

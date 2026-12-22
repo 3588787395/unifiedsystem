@@ -1,6 +1,7 @@
 """S6 统一体捕获声明 / 手写逃生口闸门（默认关闭，仅 advanced:true + 审批可开）。"""
 from __future__ import annotations
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -16,11 +17,29 @@ def _approvals(root: Path) -> list[dict[str, Any]]:
     return []
 
 
+def _human_approver(approver: Any) -> bool:
+    if not isinstance(approver, str):
+        return False
+    a = approver.strip()
+    if not a:
+        return False
+    if a.startswith("human:"):
+        return len(a) > 6
+    if ":" in a:
+        return False
+    low = a.lower()
+    if any(tok in low for tok in ("agent", "auditor", "workbench", "assistant", "system", "bot")):
+        return False
+    return bool(re.fullmatch(r"[A-Za-z0-9_.\-\u4e00-\u9fff]+", a))
+
+
 def _approved(items: list[dict[str, Any]], kind: str, target: str) -> bool:
     for it in items:
         if it.get("kind") != kind or it.get("target") != target or it.get("status") != "approved": continue
         aps = it.get("approvers") or []; author = it.get("author")
-        if isinstance(aps, list) and len(aps) >= 2 and len(set(aps)) == len(aps) and author and author not in aps:
+        if (isinstance(aps, list) and len(aps) >= 2 and len(set(aps)) == len(aps)
+                and author and author not in aps and all(_human_approver(a) for a in aps)
+                and _human_approver(author)):
             return True
     return False
 

@@ -39,10 +39,25 @@ TEMPLATE_UI: dict[str, dict[str, Any]] = {
 PLACEHOLDER = "—"
 
 
+def _template_elements(tmpl: Any) -> set[str]:
+    if not isinstance(tmpl, dict):
+        return set()
+    out: set[str] = set()
+    for group in tmpl.values():
+        if isinstance(group, dict):
+            for k, v in group.items():
+                if v is not False:
+                    out.add(str(k))
+        elif isinstance(group, str):
+            out.add(group)
+    return out
+
+
 def derive(node: dict[str, Any], template: dict[str, dict[str, Any]] | None = None) -> dict[str, Any]:
-    """派生单个统一体的色身。template 为模板统一体的 ui（继承源）。"""
-    tmpl = template or TEMPLATE_UI
-    inherited = {k for group in tmpl.values() for k in group}
+    """派生单个统一体的色身。template 为模板统一体的 ui（继承源）；节点可用 template 字段显式引用。"""
+    node_template = node.get("template") if isinstance(node.get("template"), dict) else None
+    tmpl = template or node_template or TEMPLATE_UI
+    inherited = _template_elements(tmpl)
     overrides = {k: v for k, v in (node.get("ui") or {}).items() if k not in MARKERS} if isinstance(node.get("ui"), dict) else {}
 
     elements: dict[str, dict[str, Any]] = {}
@@ -55,15 +70,28 @@ def derive(node: dict[str, Any], template: dict[str, dict[str, Any]] | None = No
             "needs_data": needs_data,
             "display": _display(field, node) if present else PLACEHOLDER,
         }
+    # 模板统一体的全部自定义 ui 元素必须继承（可扩展，不可删除）
+    for name in sorted(inherited):
+        if name in elements:
+            continue
+        if overrides.get(name) is False:
+            continue  # 被显式删除；check_derivation 会报模板元素不可删除
+        elements[name] = {
+            "field": name,
+            "present": True,
+            "empty": False,
+            "needs_data": False,
+            "display": overrides.get(name) if isinstance(overrides.get(name), (str, int, float)) else "继承",
+        }
 
     missing = sorted(f for f, _e, _d in DERIVE if not elements[_e]["present"] and f in _required_presence(node))
     # 继承：模板元素在派生结果里必须“可派生”；只有模板元素的标签写在实例 ui 里才算被显式要求
     required_elements = [k for k in _explicitly_required(node) if k not in elements]
     if required_elements:
         missing.extend(required_elements)
-    extensions = sorted(k for k in overrides if k not in elements)
+    extensions = sorted(k for k in overrides if k not in elements and k not in inherited)
 
-    covered = sorted({e["field"] for e in elements.values() if e["present"]})
+    covered = sorted({e["field"] for e in elements.values() if e["present"] and e["field"] in set(f for f, _e, _d in DERIVE)})
     return {
         "elements": elements,
         "covered": covered,
@@ -137,6 +165,9 @@ def check_derivation(node: dict[str, Any], derived: dict[str, Any]) -> list[str]
             problems.append(f"字段 {field} 缺 ui 元素 {element}")
         if present and declared.get(element) is not None and not derived["elements"].get(element, {}).get("present", False):
             problems.append(f"ui 显式声明了 {element}，但字段 {field} 无法派生该元素")
+    for name in derived.get("inherited") or []:
+        if name not in derived.get("elements", {}):
+            problems.append(f"模板元素 {name} 被删除（模板统一体 ui 不可删除，只能扩展）")
     for key in derived["extensions"]:
         element = declared.get(key)
         if isinstance(element, dict) and element.get("field") and element["field"] not in node:

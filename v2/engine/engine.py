@@ -94,8 +94,9 @@ class Engine:
     def snapshot(self) -> list[dict[str, Any]]:
         out: list[dict[str, Any]] = []
         for body_id, body in self.bodies.items():
-            payload = json.dumps(body.state, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-            out.append(self.snapshots.put(body_id, payload.encode("utf-8"), str(body.version)))
+            # 引擎不解析 state：只接受统一体自持状态给出的 bytes
+            raw = body.snapshot_bytes() if hasattr(body, "snapshot_bytes") else json.dumps(body.state, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+            out.append(self.snapshots.put(body_id, raw, str(body.version)))
         return out
 
     def _decode_body_snapshots(self) -> dict[str, Any]:
@@ -104,18 +105,19 @@ class Engine:
             meta = self.snapshots.meta(body_id)
             if str(meta.get("version")) != str(body.version):
                 raise ValueError(f"快照版本不匹配: {body_id} 快照={meta.get('version')} 实例={body.version}")
-            raw = self.snapshots.get(body_id)
-            try:
-                planned[body_id] = json.loads(raw.decode("utf-8"))
-            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-                raise ValueError(f"快照解码失败: {body_id}") from exc
+            planned[body_id] = self.snapshots.get(body_id)  # 原样 bytes，引擎不解析
         return planned
 
     def restore(self) -> dict[str, Any]:
         planned = self._decode_body_snapshots()
+        restored: dict[str, Any] = {}
         for body_id, body in self.bodies.items():
-            body.state = planned[body_id]
-        return planned
+            raw = planned[body_id]
+            if hasattr(body, "restore_bytes"):
+                restored[body_id] = body.restore_bytes(raw)
+            else:
+                restored[body_id] = json.loads(raw.decode("utf-8")); body.state = restored[body_id]
+        return restored
 
     # ================================================= 5. 图版本切换（唯一变更点）
     def switch_graph_version(self, reason: str) -> int:

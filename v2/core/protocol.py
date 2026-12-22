@@ -117,6 +117,71 @@ def form_label(n: int) -> str:
     return FORM_NAMES.get(n, ILLEGAL_FORM_REASONS.get(f"F{n:02d}", "×"))
 
 
+# ---------------------------------------------------------------- 周期律纯函数（TXT-48）
+PERIOD_BY_DEPTH: dict[int, str] = {1: "K", 2: "L", 3: "M", 4: "N"}
+
+
+def period_of_depth(depth: int) -> int:
+    """children 深度（1..4）→ 周期号（唯一、纯函数）；超界抛 ValueError。"""
+    if type(depth) is not int or depth not in PERIOD_BY_DEPTH:
+        raise ValueError(f"children 深度必须是 1..4 的整数: {depth!r}")
+    return depth
+
+
+def layer_of_depth(depth: int) -> str:
+    return PERIOD_BY_DEPTH[period_of_depth(depth)]
+
+
+def family_of_ports(ports: int) -> int:
+    """对外输出端口数 → 族号（最外层价电子数，唯一、纯函数）。"""
+    if type(ports) is not int or ports < 0 or ports > 8:
+        raise ValueError(f"对外端口数必须是 0..8 的整数: {ports!r}")
+    return ports
+
+
+def body_depth(body: dict[str, Any]) -> int:
+    children = body.get("children") if isinstance(body, dict) else None
+    kids = children if isinstance(children, list) else []
+    depth = 1
+    for child in kids:
+        if isinstance(child, dict):
+            depth = max(depth, 1 + body_depth(child))
+    return depth
+
+
+def body_family_and_period(body: dict[str, Any]) -> dict[str, Any]:
+    """同一统一体：端口数→族，children 深度→周期（确定性唯一映射）。"""
+    depth = body_depth(body)
+    ports = len(body.get("produce") or []) if isinstance(body, dict) else 0
+    return {"depth": depth, "period": period_of_depth(depth), "layer": layer_of_depth(depth),
+            "output_ports": ports, "family": family_of_ports(ports)}
+
+
+def field_mask(body: dict[str, Any]) -> int:
+    """YAML/表表示 → 8 位 bit 表示（bit0=id … bit7=ui）。"""
+    mask = 0
+    for field in FIELD_ORDER:
+        value = body.get(field) if isinstance(body, dict) else None
+        if value not in (None, [], {}):
+            mask |= 1 << BIT_OF_FIELD[field]
+    return mask
+
+
+def fields_from_mask(mask: int) -> dict[str, bool]:
+    return {field: bool(mask & (1 << BIT_OF_FIELD[field])) for field in FIELD_ORDER}
+
+
+def protocol_representations(body: dict[str, Any]) -> dict[str, Any]:
+    """把同一统一体投影到 YAML / 表 / bit 三种表示，并给出等价性自测结果。"""
+    fields = fields_from_mask(field_mask(body))
+    table = {row["field"]: {"required": row["required"] == "是", "type": row["type"], "rules": row["rules"]} for row in FIELD_TABLE}
+    bits = field_mask(body)
+    mandatory_ok = all(fields[f] for f in REQUIRED_FIELDS) and (bits & REQUIRED_MASK) == REQUIRED_MASK
+    table_ok = all(table[row["field"]]["required"] == (row["field"] in REQUIRED_FIELDS) for row in FIELD_TABLE)
+    return {"yaml": {f: fields[f] for f in FIELD_ORDER}, "table": table, "bit": {"mask": bits, "literal": f"{bits:08b}", "decoded": fields_from_mask(bits)},
+            "equal": fields == fields_from_mask(bits) and mandatory_ok and table_ok and len(table) == len(FIELD_ORDER)}
+
+
 def decode_bits(mask: int) -> dict[str, bool]:
     """5 位形态号 → 可变 5 字段有/无（位权见 FORM_BIT，必填 3 字段恒为有）。"""
     return {name: bool(mask & weight) for name, weight in FORM_BIT.items()}

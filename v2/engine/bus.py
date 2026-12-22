@@ -7,6 +7,8 @@ from __future__ import annotations
 from collections import deque
 from typing import Any, Callable, Iterable
 
+from .envelope import freeze
+
 
 class Stream:
     """单条流的实现（可替换：内存 / 文件 / broker，阶段 0 只做内存）。"""
@@ -31,7 +33,7 @@ class Stream:
         self.backpressure_hits = 0
 
     def push(self, event: dict[str, Any]) -> str:
-        """投递一条事件；返回 backpressure 信号（ok / block / drop）。"""
+        """投递一条事件；事件入总线即冻结复制，后续任何共享引用都不能回写（I4）。"""
         if not isinstance(event, dict):
             raise TypeError(f"事件必须是字典: {type(event).__name__}")
         self.sent += 1
@@ -41,7 +43,7 @@ class Stream:
                 self.dropped += 1
                 return "drop"
             return "block"
-        self.buffer.append(event)
+        self.buffer.append(freeze(event))
         return "ok"
 
     def drain(self) -> list[dict[str, Any]]:

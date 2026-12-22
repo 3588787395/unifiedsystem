@@ -59,8 +59,9 @@ def test_envelope_rejects_invalid_payload_meta_and_timestamp():
     env2 = factory.make("Event", "K", "s", payload=src, ts=2.0)
     src["a"]["v"] = 999
     assert env2.payload == {"a": {"v": 1}}
-    env2.payload["a"]["v"] = 7
-    assert src["a"]["v"] == 999
+    with pytest.raises(TypeError):
+        env2.payload["a"]["v"] = 7
+    assert src["a"]["v"] == 999 and env2.payload == {"a": {"v": 1}}
 
 
 # ---------------------------------------------------------------- bus / engine

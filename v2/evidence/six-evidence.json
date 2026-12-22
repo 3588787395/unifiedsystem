@@ -1,0 +1,437 @@
+{
+  "schema": "six.evidence.v1",
+  "generated_at_unix": 1797914708.2808409,
+  "source": "real_system_checks",
+  "life_gate_ok": true,
+  "bodies": {
+    "dashboard_view": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "detail": {
+        "artifact_hash": "b85bd2624fa0252993a7c4c6d0244b5d6627acd296e287e9b4e0b96cb9dd7e59",
+        "counters": {
+          "in": 272,
+          "out": 272
+        },
+        "life_checks": {
+          "T1": true,
+          "T2": true,
+          "T3": true,
+          "T4": true,
+          "T5": true,
+          "T6": true,
+          "T7": true
+        },
+        "snapshot_ok": true,
+        "reasons": []
+      }
+    },
+    "delay_feedback": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "detail": {
+        "artifact_hash": "254489ceefb752041b70cba803956909a5982c6226544b4ea7a7621ba9589c98",
+        "counters": {
+          "in": 256,
+          "out": 33
+        },
+        "life_checks": {
+          "T1": true,
+          "T2": true,
+          "T3": true,
+          "T4": true,
+          "T5": true,
+          "T6": true,
+          "T7": true
+        },
+        "snapshot_ok": true,
+        "reasons": []
+      }
+    },
+    "delta.gen": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "detail": {
+        "artifact_hash": "764d41a13066903468d6db40cdf1d5265ed58ca27b5c67b8f59d940529cb6bad",
+        "counters": {
+          "in": 221,
+          "out": 40
+        },
+        "life_checks": {
+          "T1": true,
+          "T2": true,
+          "T3": true,
+          "T4": true,
+          "T5": true,
+          "T6": true,
+          "T7": true
+        },
+        "snapshot_ok": true,
+        "reasons": []
+      }
+    },
+    "exec.order": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "detail": {
+        "artifact_hash": "21ed2a7006419100eb8dc7455083c415bb2c756d2ba2fb4d0de722086691f606",
+        "counters": {
+          "in": 37,
+          "out": 37
+        },
+        "life_checks": {
+          "T1": true,
+          "T2": true,
+          "T3": true,
+          "T4": true,
+          "T5": true,
+          "T6": true,
+          "T7": true
+        },
+        "snapshot_ok": true,
+        "reasons": []
+      }
+    },
+    "factor.perf": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "detail": {
+        "artifact_hash": "6112666e20bab5c5f2fa551fc36e1f9f7b4e6a1eb2f2f6a47169e3f0b31d5931",
+        "counters": {
+          "in": 36,
+          "out": 36
+        },
+        "life_checks": {
+          "T1": true,
+          "T2": true,
+          "T3": true,
+          "T4": true,
+          "T5": true,
+          "T6": true,
+          "T7": true
+        },
+        "snapshot_ok": true,
+        "reasons": []
+      }
+    },
+    "factor_calc": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "detail": {
+        "artifact_hash": "4e212adecb75ffe2714f321a7413956d3427e4c1175331ad02c29d1e8b3ddfb3",
+        "counters": {
+          "in": 39,
+          "out": 20
+        },
+        "life_checks": {
+          "T1": true,
+          "T2": true,
+          "T3": true,
+          "T4": true,
+          "T5": true,
+          "T6": true,
+          "T7": true
+        },
+        "snapshot_ok": true,
+        "reasons": []
+      }
+    },
+    "materializer": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "detail": {
+        "artifact_hash": "5b5d7db3ca2d83db653fdcdcb443903fa14c22bd022d144f08b2721dfe7b4b09",
+        "counters": {
+          "in": 39,
+          "out": 39
+        },
+        "life_checks": {
+          "T1": true,
+          "T2": true,
+          "T3": true,
+          "T4": true,
+          "T5": true,
+          "T6": true,
+          "T7": true
+        },
+        "snapshot_ok": true,
+        "reasons": []
+      }
+    },
+    "materializer.record": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "detail": {
+        "artifact_hash": "e31fcc9ccfac50018af94a6c2b56f2abdb0f583f8a92f1743a8e383c32d8df4d",
+        "counters": {
+          "in": 38,
+          "out": 0
+        },
+        "life_checks": {
+          "T1": true,
+          "T2": true,
+          "T3": true,
+          "T4": true,
+          "T5": true,
+          "T6": true,
+          "T7": true
+        },
+        "snapshot_ok": true,
+        "reasons": []
+      }
+    },
+    "meta.self": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "detail": {
+        "artifact_hash": "14e2a9a3bbcbffb4c3abde91271b045ad9196a98eceb38db3907041f12e32be3",
+        "counters": {},
+        "life_checks": {
+          "T1": true,
+          "T2": true,
+          "T3": true,
+          "T4": true,
+          "T5": true,
+          "T6": true,
+          "T7": true
+        },
+        "snapshot_ok": true,
+        "reasons": []
+      }
+    },
+    "signal_pool": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "detail": {
+        "artifact_hash": "e7a8d931729b04eb041095b7ce7c1f15c26df861ef61df87a355fd8ee3c1b68c",
+        "counters": {
+          "in": 260,
+          "out": 261
+        },
+        "life_checks": {
+          "T1": true,
+          "T2": true,
+          "T3": true,
+          "T4": true,
+          "T5": true,
+          "T6": true,
+          "T7": true
+        },
+        "snapshot_ok": true,
+        "reasons": []
+      }
+    },
+    "sink.factor": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "detail": {
+        "artifact_hash": "7f2f46af319fc52715d6a81214ab23469a81e4ff7ae979800e876efacf7f36a3",
+        "counters": {
+          "in": 19,
+          "out": 0
+        },
+        "life_checks": {
+          "T1": true,
+          "T2": true,
+          "T3": true,
+          "T4": true,
+          "T5": true,
+          "T6": true,
+          "T7": true
+        },
+        "snapshot_ok": true,
+        "reasons": []
+      }
+    },
+    "src.signal": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "detail": {
+        "artifact_hash": "db43eb17594f103a98ec5e1a0ef5f0ccdc49176d7bdb81aa93f0a5353e10435e",
+        "counters": {
+          "in": 253,
+          "out": 38
+        },
+        "life_checks": {
+          "T1": true,
+          "T2": true,
+          "T3": true,
+          "T4": true,
+          "T5": true,
+          "T6": true,
+          "T7": true
+        },
+        "snapshot_ok": true,
+        "reasons": []
+      }
+    },
+    "term.display": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "detail": {
+        "artifact_hash": "f68a519842b222bc98793bab725e5b8240b024226796757da27ab4612b647437",
+        "counters": {},
+        "life_checks": {
+          "T1": true,
+          "T2": true,
+          "T3": true,
+          "T4": true,
+          "T5": true,
+          "T6": true,
+          "T7": true
+        },
+        "snapshot_ok": true,
+        "reasons": []
+      }
+    },
+    "test.runner": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "detail": {
+        "artifact_hash": "3ef2d93da22e4f2fb3590aea0265952319a9226975ef486f6add636209b8b9f2",
+        "counters": {
+          "in": 221,
+          "out": 0
+        },
+        "life_checks": {
+          "T1": true,
+          "T2": true,
+          "T3": true,
+          "T4": true,
+          "T5": true,
+          "T6": true,
+          "T7": true
+        },
+        "snapshot_ok": true,
+        "reasons": []
+      }
+    },
+    "tick_source": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "detail": {
+        "artifact_hash": "dbadee4df381f23a7e192ff2481351732b1f3b0113852c83227ebebd5f65a87b",
+        "counters": {
+          "in": 221,
+          "out": 40
+        },
+        "life_checks": {
+          "T1": true,
+          "T2": true,
+          "T3": true,
+          "T4": true,
+          "T5": true,
+          "T6": true,
+          "T7": true
+        },
+        "snapshot_ok": true,
+        "reasons": []
+      }
+    }
+  }
+}
