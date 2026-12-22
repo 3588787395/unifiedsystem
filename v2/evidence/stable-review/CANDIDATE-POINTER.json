@@ -4,9 +4,9 @@
   "resolve_commit": "git rev-parse stable-candidate-r56^{commit}",
   "scope": "R56 audit fixes for VERDICT-93: R56 revised list #369-#404 (36 design/normative quotes/11 sources, no padding) archived (8 lists, 404 claims=400 PASS/4 OPEN), claims_audit expected_total 404, VERDICT-93 ingested, README/packet/KNOWN/pointer/tasks synced; r56 archive aligned to tag; stable release still FAIL.",
   "seal_lock_sha256": "a7aeaaf93d61d0d411753c5c8b2afb41ea06b1861ecd574389a0270831574e48",
-  "manifest_sha256": "609bc9b85c2c44e43565c4057a8073fa72b0fefc51954e3c92dd4bbb0806231a",
+  "manifest_sha256": "faf4bd745fba41d7e4b0a8b7cda97fa97b589fff5009564e0c5a61e22572060b",
   "manifest_file": "v2/evidence/stable-review/MANIFEST.json",
-  "reproduce_expected_sha256": "c2fe1411f3f547729e1e76fc2768f8af5f6b2e908645d66dd215ac8fca9f7375",
+  "reproduce_expected_sha256": "50cb0eade8b62d23a0c69227e9c50c9fcca56f4117d3fedea62db7972bfd3b65",
   "hosted_archive": null,
   "invalidated_by": [
     "any commit not reachable from candidate tag",

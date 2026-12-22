@@ -49,7 +49,7 @@
     "clean-clone 复跑基线以最终实测记录为准；归一化仅替换 HEAD 行/时间/V10 数值；全量 pytest 仅在隔离 clone 运行。",
     "稳定版仍 FAIL：人类终审、外部 G1/G2、R50–R56 托管 CI/v2-seal 开放；AI 审批不代签人类。"
   ],
-  "candidate_commit": "0c75d1776dbf9d966c5fd66b38613cdfd91f97c2",
-  "commit_equivalence_note": "clean-clone 实测提交 0c75d1776dbf9d966c5fd66b38613cdfd91f97c2（复跑时 HEAD；其父 01a9bb9326b7f787399e366cfa39b10ef08288d3 为 R55 初始源提交）的代码/配置/锁/测试已核对与最终候选完全一致；实测提交与最终 stable-candidate-r55 tag（以 git rev-parse 实测为准）差异不含代码/配置/锁/测试，仅证据同步（复现基线/终审包文本/MANIFEST/pointer/claims 哈希/README/KNOWN/AR/test-first-manifest）；最终 HEAD 仅追加 r55 只读归档子提交。",
+  "candidate_commit": "108646d019f1914336f157c7b328a9602abd3f2b",
+  "commit_equivalence_note": "clean-clone 实测提交 108646d019f1914336f157c7b328a9602abd3f2b（R56 初始源提交）与其后证据同步提交的代码/配置/锁/测试完全一致，差异仅证据同步（复现基线/expected/终审包文本/MANIFEST/pointer/claims 哈希/README/KNOWN/AR/test-first-manifest）及 r56 只读归档；最终 stable-candidate-r56 tag 与 HEAD 以 git rev-parse 实测为准。",
   "baseline_status": "captured_r56_clean_clone_reproduce"
 }
