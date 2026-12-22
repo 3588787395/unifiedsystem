@@ -4,7 +4,7 @@
   "resolve_commit": "git rev-parse stable-candidate-r56^{commit}",
   "scope": "R56 audit fixes for VERDICT-93: R56 revised list #369-#404 (36 design/normative quotes/11 sources, no padding) archived (8 lists, 404 claims=400 PASS/4 OPEN), claims_audit expected_total 404, VERDICT-93 ingested, README/packet/KNOWN/pointer/tasks synced; r56 archive aligned to tag; stable release still FAIL.",
   "seal_lock_sha256": "a7aeaaf93d61d0d411753c5c8b2afb41ea06b1861ecd574389a0270831574e48",
-  "manifest_sha256": "faf4bd745fba41d7e4b0a8b7cda97fa97b589fff5009564e0c5a61e22572060b",
+  "manifest_sha256": "bff5cc209a346b6008cff93904808dbda1a05b7b9f3816645117f332ccb18a07",
   "manifest_file": "v2/evidence/stable-review/MANIFEST.json",
   "reproduce_expected_sha256": "50cb0eade8b62d23a0c69227e9c50c9fcca56f4117d3fedea62db7972bfd3b65",
   "hosted_archive": null,
@@ -33,6 +33,6 @@
   "r54_note": "R54: 增补金句 #257–#312（56 条/52 文件）；claims #1–#312=308 PASS/4 OPEN；VERDICT-86 入仓、VERDICT-87 P1 修复；AU 双 AI 内部审批；稳定版 FAIL（人类终审/外部 G1G2/托管 CI 仍开放）。",
   "r55_archive_note": "r55 归档按最终候选 tag 用 progress_archive.py --round r55 --ref stable-candidate-r55 重录，SEAL-MANIFEST.resolved_commit 机械对齐 git rev-parse stable-candidate-r55^{commit}；tar 不含 .pytest_cache、seal_lock_unchanged=true、mutated_approvals_or_seal=false；归档重录提交为 tag 的仅归档子提交（不移动 tag），tar 与 tag 源提交/磁盘除归档目录外逐文件 sha256 0 mismatch。",
   "r55_note": "R55: 增补金句 #313–#368（56 条/52 文件）；claims #1–#368=364 PASS/4 OPEN；VERDICT-88/89/90 入仓、VERDICT-90 P1 修复；AV 双 AI 内部审批；稳定版 FAIL（人类终审/外部 G1G2/R50-R55 托管 CI 仍开放）。",
-  "r56_archive_note": "r56 归档按最终候选 tag 用 progress_archive.py --round r56 --ref stable-candidate-r56 重录，SEAL-MANIFEST.resolved_commit 机械对齐 git rev-parse stable-candidate-r56^{commit}；tar 不含 .pytest_cache、seal_lock_unchanged=true、mutated_approvals_or_seal=false；归档重录提交为 tag 的仅归档子提交（不移动 tag），tar 与 tag 源提交/磁盘除归档目录外逐文件 sha256 0 mismatch。",
+  "r56_archive_note": "最终 r56 归档位于候选 tag 的仅归档子提交 HEAD，由 progress_archive.py --round r56 --ref stable-candidate-r56 重录：SEAL-MANIFEST.resolved_commit 等于 tag commit；tar（sha256 6995d811…）2252 文件，对磁盘与 tag 树除归档目录外逐文件 sha256 0 mismatch，不含 .pytest_cache，seal_lock_unchanged=true、mutated_approvals_or_seal=false。tag 提交内嵌的旧归档（a2540d96…，resolved_commit 108646d）仅历史、非最终；复核以最终 HEAD/磁盘为准。",
   "r56_note": "R56: 按不凑数原则增补设计/规范/契约正文金句 #369–#404（36 条/11 文件，已删除初稿凑数项）；claims #1–#404=400 PASS/4 OPEN；VERDICT-93 修复；AW 双 AI 内部审批；稳定版 FAIL（人类终审/外部 G1G2/R50-R56 托管 CI 仍开放）。"
 }

@@ -46,7 +46,7 @@
 
 ## 当前状态（2026-12-22 R56 修复封存后；机器输出为准，不是声明）
 
-- **当前候选**：`stable-candidate-r56`（以 `CANDIDATE-POINTER.json` 与 `stable-candidate-r56` tag 指向提交为准）。**生效最新独立裁决为 VERDICT-93（R56 修复前审核 FAIL/REJECTED；清单质量疑点已按不凑数原则修订为 36 条/11 源，P1 修复轮处理中；R55 修复后复核 VERDICT-91 PASS 为历史）；稳定版放行仍 FAIL**：人类终审空白、外部 G1/G2 `WAITING_EXTERNAL_INPUT, ok:false`、R50/R51/R52/R53/R54/R55/R56 托管 CI/v2-seal 未归档。
+- **当前候选**：`stable-candidate-r56`（以 `CANDIDATE-POINTER.json` 与 `stable-candidate-r56` tag 指向提交为准；最终归档位于 tag 的仅归档子提交 HEAD）。**最新独立裁决：VERDICT-93（R56 修复前审核 FAIL/REJECTED，清单质量疑点已按不凑数原则修订为 36 条/11 源并质量复核通过）→ VERDICT-94（修复后第一次复核 FAIL，仅文档口径 P1-1/P1-2，已修复待第二次复核）；R55 修复后复核 VERDICT-91 为历史。稳定版放行仍 FAIL**：人类终审空白、外部 G1/G2 `WAITING_EXTERNAL_INPUT, ok:false`、R50–R56 托管 CI/v2-seal 未归档。
 - **用锁校验（只读）**：带基线 `V2_BASELINE_LOCK=v2/evidence/r24/base-lock-before-r24.json python v2/tools/lock.py status --json` → **exit_code=0 / reason_class=ok / diff_files=[]**；不带基线 fail-closed `baseline_missing` exit 1。当前 `seal.lock.json` sha256 以 `v2/locks/seal.lock.json` 磁盘为准（历史 2026-12-18 的 exit 1 / 8 MISMATCH 仅作历史记录）。
 - **造锁/重封**：任何 `lock.py seal` 必须由有效审批单覆盖改动文件；AI 内部审批标注非人类，不构成人类签署。
 - **治理审批**：R52 记录低风险治理单后以 `independence_check.py` 实测为准；不伪造人类审批。
@@ -187,3 +187,8 @@
 
 - 目录：`VERDICT-93-r56/`，文件：`统一体系统v2-R56差异独立审核结论.md` 与 `MANIFEST.json`。
 - 裁决：R56 修复前 **FAIL/REJECTED**（仅程序/内部证据）；初稿 44 条真实性/claims 主体通过，但审核指出 6 条非设计/凑数项及矩阵状态行；已按用户「不凑数」要求全部剔除并改为核心设计/规范/契约正文 36 条 #369–#404（11 源），另行独立质量复核确认通过；未提交/未封存/未复跑项在修复轮闭环；稳定版放行仍 **FAIL**。
+
+## VERDICT-94（R56 修复后第一次复核）
+
+- 目录：`VERDICT-94-r56-post-fix/`，文件：`统一体系统v2-R56修复后独立复核结论-第一次.md` 与 `MANIFEST.json`。
+- 裁决：程序/内部证据复核 **FAIL**（核心程序、清单、claims、锁、独立性、clean-clone 706 passed 均通过；仅文档口径 P1-1 主目录完备性报告未对齐 R56、P1-2 终审包 R56 记录错误/重复）；稳定版放行 **FAIL**（人类/外部/托管开放）。P1 已在 R56 修复轮修正并待第二次复核。
