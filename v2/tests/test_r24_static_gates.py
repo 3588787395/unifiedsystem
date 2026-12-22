@@ -70,9 +70,11 @@ def test_c1_t6_hot_sync_delete_propagates_to_engine_bodies(tmp_path):
     body["produce"][0]["stream"] = "factor.del"; body["behavior"]["output_stream"] = "factor.del"
     res = wb.put_body({"body": body, "streams": [stream], "test": False})
     assert res["ok"], res
+    assert wb.publish_body("probe.del", approvals=["human:reviewer-a"])["ok"]
     rt = spawn(clock=lambda: 1.0, config_dir=str(cfg), artifacts_dir=str(art))
     h1 = hot_sync(rt); assert h1["ok"] and "probe.del" in rt["engine"].bodies
     assert wb.delete_body("probe.del")["ok"]
+    assert wb.publish_body("probe.del", approvals=["human:reviewer-a"])["ok"]
     h2 = hot_sync(rt); assert h2["ok"]
     assert "probe.del" not in rt["engine"].bodies
     assert all("probe.del" not in subs for subs in rt["engine"].bus.subscriptions.values())

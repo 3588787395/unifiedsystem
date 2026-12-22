@@ -20,7 +20,7 @@ OUT = ROOT / "v2/evidence/r31/h2-cli-exhaustive.json"
 
 EXPECTED_COMMANDS = (
     "check", "apply", "verify", "render", "run",
-    "config-list", "config-put", "config-delete", "config-test", "config-apply",
+    "config-list", "config-put", "config-delete", "config-test", "config-apply", "config-publish",
 )
 
 # 逐项人工核对后的映射：每个 CLI 命令都显式归类，无遗漏、无“CLI-only Definition API 操作”。
@@ -75,6 +75,11 @@ MAPPING = {
         "ui_controls": ["#wb-apply"], "api": "/api/workbench/body",
         "note": "保存+生成+应用到运行期；对应工作台应用入口（payload.apply=true，服务端 apply 端点亦存在）。",
     },
+    "config-publish": {
+        "kind": "definition_api", "definition_api_operation": True,
+        "ui_controls": ["#wb-publish"], "api": "/api/workbench/publish",
+        "note": "发布已测试候选（高风险/正式放行须人类审批）；对应工作台发布入口 /api/workbench/publish。",
+    },
 }
 
 
@@ -121,7 +126,7 @@ def build_report() -> dict:
         mapping[name] = row
     missing_mapping = sorted(set(EXPECTED_COMMANDS) - set(mapping))
     return {
-        "rule": "所有 Definition API 操作都有界面入口；无 CLI-only 操作（逐项穷举 10 个 CLI 命令）",
+        "rule": "所有 Definition API 操作都有界面入口；无 CLI-only 操作（逐项穷举 11 个 CLI 命令）",
         "ok": (rc == 0 and cli_commands == sorted(EXPECTED_COMMANDS) and not missing_mapping
                and not missing_help and not ui_missing and not api_missing and not cli_only
                and all(mapping[n].get("covered_by_ui") for n in cli_commands)),

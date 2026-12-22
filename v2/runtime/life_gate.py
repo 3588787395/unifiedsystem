@@ -217,6 +217,56 @@ def evaluate(config: dict[str, Any], instances: Iterable[Any], contracts: Any) -
         row["id"] = bid
         bodies[bid] = row
 
+    # T5 删除检验（真实执行）：依次删除每个顶层统一体，余下配置须仍可校验且其余实例探针可运行
+    top_ids = [str(b.get("id") or "") for b in config.get("bodies", []) if isinstance(b, dict)]
+    try:
+        from ..seal.formation import validate as _formation_validate
+    except Exception:
+        _formation_validate = None
+    def mark_t5(bid: str) -> None:
+        row = bodies.get(bid)
+        if not isinstance(row, dict):
+            return
+        row["ok"] = False
+        checks_map = row.get("checks")
+        if isinstance(checks_map, dict):
+            checks_map["T5"] = False
+        else:
+            failed_list = row.setdefault("failed", [])
+            if "T5" not in failed_list:
+                failed_list.append("T5")
+        probs = row.setdefault("problems", [])
+        detail = f"{bid}: T5 删除检验失败"
+        if detail not in probs:
+            probs.append(detail)
+
+    formal_config = any(isinstance(b, dict) and ("fn" in b or "ui" in b) for b in config.get("bodies", []))
+    for removed_id in top_ids:
+        reduced = copy.deepcopy(config)
+        reduced["bodies"] = [b for b in reduced.get("bodies", []) if str((b or {}).get("id") or "") != removed_id]
+        reduced["deleting"] = True
+        if _formation_validate is not None and formal_config:
+            try:
+                rep = _formation_validate(reduced, set(contract_names), None, 0.0)
+                if not rep.get("ok"):
+                    fail("T5", removed_id, f"删除后余下配置阵法不合法: {rep.get('rules')}")
+                    mark_t5(removed_id)
+            except Exception as exc:
+                fail("T5", removed_id, f"删除后余下配置校验异常: {exc}")
+                mark_t5(removed_id)
+        for inst in items:
+            oid = str(getattr(inst, "id", "") or "")
+            if oid == removed_id:
+                continue
+            definition = getattr(inst, "definition", None)
+            fn = getattr(inst, "fn", None)
+            if not isinstance(definition, dict) or not callable(fn):
+                continue
+            try:
+                _invoke(fn, definition, copy.deepcopy(getattr(inst, "state", {})), PROBE_EVENT)
+            except Exception as exc:
+                fail("T5", removed_id, f"删除后余下实例 {oid} 探针失败: {exc}")
+                mark_t5(removed_id)
     overall = all(checks[k]["ok"] for k in CHECKS)
     return {"ok": overall, "layer": LAYER, "checks": checks, "bodies": bodies,
             "config_id": str((config.get("project") or {}).get("name") or config.get("id") or "default")}

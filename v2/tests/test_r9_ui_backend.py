@@ -26,12 +26,12 @@ def test_definition_api_autofix_rollback(tmp_path):
     wb, cfg, art = _wb(tmp_path)
     b, s = _body("api.one", 4)
     assert wb.definitions_api("validateDefinition", {"body": b, "streams": [s]})["ok"]
-    assert wb.definitions_api("testDefinition", {"body": b})["outputs_count"] == 27
+    assert wb.definitions_api("testDefinition", {"body": b, "streams": [s]})["outputs_count"] == 27
     assert wb.definitions_api("createDefinition", {"body": b, "streams": [s], "reason": "create"})["ok"]
     b["params"]["window"] = 8; b["behavior"]["window"] = 8
     assert wb.definitions_api("updateDefinition", {"body": b, "reason": "update"})["ok"]
-    assert wb.definitions_api("publishDefinition", {"id": "api.one", "reason": "publish"})["state"] == "Published"
-    assert wb.rollback_body("api.one", "rollback")["ok"]
+    assert wb.definitions_api("publishDefinition", {"id": "api.one", "reason": "publish", "approvals": ["human:reviewer-a"]})["state"] == "Published"
+    assert wb.rollback_body("api.one", "rollback", approvals=["human:reviewer-a"])["ok"]
     assert next(x for x in wb.state()["bodies"] if x["id"] == "api.one")["params"]["window"] == 4
     assert wb.definitions_api("deleteDefinition", {"id": "api.one"})["ok"]
     bad, sb = _body("api.bad", 3); bad["produce"] = [{"stream": "missing.flow", "payload": "snapshot"}]; bad["behavior"]["output_stream"] = "missing.flow"

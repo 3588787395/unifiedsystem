@@ -50,7 +50,7 @@ def test_workbench_test_body_uses_engine_for_rolling_and_tick(tmp_path):
 def test_put_body_runs_life_environment_test_before_commit_even_without_test_flag(tmp_path, monkeypatch):
     wb = _wb(tmp_path)
     body = _body("delay_feedback"); body["id"] = "probe.gate_life"; body["fn"] = "verify.gate_life"; body["params"] = {}
-    monkeypatch.setattr(wb, "test_body", lambda raw: {"ok": False, "detail": {"diff": ["forced life-gate failure"]}})
+    monkeypatch.setattr(wb, "test_body", lambda raw, **kw: {"ok": False, "detail": {"diff": ["forced life-gate failure"]}})
     res = wb.put_body({"body": body, "reason": "no test flag"})
     assert res["ok"] is False and res.get("stage") == "test", res
     assert not (tmp_path / "config" / "bodies" / "probe.gate_life").exists()

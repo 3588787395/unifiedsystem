@@ -386,12 +386,16 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--config-dir", default=None)
             p.add_argument("--artifacts-dir", default=None)
         p.set_defaults(fn=fn)
-    for name in ("config-list", "config-put", "config-delete", "config-test", "config-apply"):
+    for name in ("config-list", "config-put", "config-delete", "config-test", "config-apply", "config-publish"):
         p = sub.add_parser(name)
         if name in ("config-put", "config-test"):
             p.add_argument("--file", default=None)
-        if name == "config-delete":
+        if name in ("config-delete", "config-publish"):
             p.add_argument("--id", required=True)
+        if name == "config-publish":
+            p.add_argument("--reason", default="publish")
+            p.add_argument("--approval", action="append", default=[])
+            p.add_argument("--release-type", default="candidate")
         p.add_argument("--config-dir", default=None)
         p.add_argument("--artifacts-dir", default=None)
         p.set_defaults(_wb_cmd=name)

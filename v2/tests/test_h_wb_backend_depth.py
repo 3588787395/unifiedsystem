@@ -153,7 +153,9 @@ def test_h24_ui_components_on_same_engine(tmp_path):
             "behavior": {"kind": "dashboard_view", "output_kind": "RenderFrame", "ma_window": 5, "capacity": 4, "pad_map": {"BarEvent": "ma20"}},
             "ui": {"title": "title", "role": "role", "fn": "fn", "state": {"field": "state"}, "in_port": {"field": "subscribe"}, "out_port": {"field": "produce"}}}
     res = wb.put_body({"body": body, "streams": [{"name": "h24.frames", "schema": "RenderFrame", "capacity": 64}], "reason": "H24 只新增统一体"})
-    assert res["ok"]
+    assert res["ok"], res
+    pub = wb.publish_body("h24.view", approvals=["human:reviewer-a"])
+    assert pub["ok"], pub
     from v2.workbench import hot_sync
     hs = hot_sync(rt)
     assert hs["ok"] and "h24.view" in hs.get("changed", []) and engine.bodies["h24.view"].definition["fn"] is not None
@@ -166,10 +168,10 @@ def test_r29_test_layers_failure_detail_and_wb14_migration_validate(tmp_path):
     body["behavior"]["output_stream"] = "factor.r29_probe"; body["behavior"]["window"] = 5
     body["produce"] = [{"stream": "factor.r29_probe", "payload": "snapshot"}]
     payload["body"] = body; payload["streams"] = [{"name": "factor.r29_probe", "schema": "Factor", "capacity": 64}]
-    ok_test = wb.test_body(body)
+    ok_test = wb.test_body(body, streams=payload["streams"])
     assert ok_test["ok"] is True and len(ok_test["layers"]) == 3 and all(x["ok"] for x in ok_test["layers"])
     bad = json.loads(json.dumps(body)); bad["behavior"]["kind"] = "does_not_exist"
-    ft = wb.test_body(bad)
+    ft = wb.test_body(bad, streams=payload["streams"], skip_static=True)
     assert ft["ok"] is False and isinstance(ft["detail"], dict)
     assert all(k in ft["detail"] for k in ("input", "expected", "actual", "diff")) and ft["detail"]["diff"]
     assert wb.put_body(payload)["ok"]

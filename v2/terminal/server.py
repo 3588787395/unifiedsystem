@@ -193,49 +193,47 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
             elif path == "/api/workbench/body":
                 result = wb.put_body(data)
                 if result.get("ok"):
-                    if callable(getattr(self.server, "on_apply", None)):
-                        self.server.on_apply()
-                        result["apply_requested"] = True
+                    result["pending_publish"] = True
                 elif callable(getattr(self.server, "on_reject", None)):
                     self.server.on_reject()
                     result["visual_sync"] = True
             elif path == "/api/workbench/delete":
                 result = wb.delete_body(str(data.get("id") or ""))
-                if result.get("ok") and callable(getattr(self.server, "on_apply", None)):
-                    self.server.on_apply()
-                    result["apply_requested"] = True
             elif path == "/api/workbench/test":
-                result = wb.test_body(data.get("body") or data)
+                result = wb.test_body(data.get("body") or data, streams=data.get("streams"))
             elif path == "/api/workbench/apply":
                 result = wb.apply_existing()
+            elif path == "/api/workbench/publish":
+                result = wb.publish_body(str(data.get("id") or ""), reason=str(data.get("reason") or "publish"),
+                                         approvals=data.get("approvals"), release_type=str(data.get("release_type") or "candidate"))
                 if result.get("ok") and callable(getattr(self.server, "on_apply", None)):
                     self.server.on_apply()
                     result["apply_requested"] = True
-            elif path == "/api/workbench/publish":
-                result = wb.publish_body(str(data.get("id") or ""), reason=str(data.get("reason") or "publish"))
             elif path == "/api/workbench/rollback":
-                result = wb.rollback_body(str(data.get("id") or ""), reason=str(data.get("reason") or "rollback"))
+                result = wb.rollback_body(str(data.get("id") or ""), reason=str(data.get("reason") or "rollback"),
+                                          approvals=data.get("approvals"))
                 if result.get("ok") and callable(getattr(self.server, "on_apply", None)):
                     self.server.on_apply()
                     result["apply_requested"] = True
             elif path == "/api/workbench/definitions":
                 act = str(data.get("action") or "")
-                result = wb.definitions_api(act, data.get("payload") or {})
-                if result.get("ok") and act in ("createDefinition", "updateDefinition", "deleteDefinition", "publishDefinition") and callable(getattr(self.server, "on_apply", None)):
+                payload = dict(data.get("payload") or {})
+                if act == "publishDefinition":
+                    result = wb.publish_body(str(payload.get("id") or ""), reason=str(payload.get("reason") or "publish"),
+                                             approvals=payload.get("approvals"), release_type=str(payload.get("release_type") or "candidate"))
+                else:
+                    result = wb.definitions_api(act, payload)
+                if result.get("ok") and act == "publishDefinition" and callable(getattr(self.server, "on_apply", None)):
                     self.server.on_apply()
                     result["apply_requested"] = True
             elif path == "/api/workbench/edge":
                 result = wb.connect(str(data.get("from") or ""), str(data.get("to") or ""), data.get("stream"))
-                if result.get("ok") and callable(getattr(self.server, "on_apply", None)):
-                    self.server.on_apply(); result["apply_requested"] = True
             elif path == "/api/workbench/layout":
                 if data.get("action") == "add_layer": result = wb.add_layer(str(data.get("name") or ""), "add")
                 elif data.get("action") == "delete_layer": result = wb.add_layer(str(data.get("name") or ""), "delete")
                 else: result = wb.save_layout(data)
             elif path == "/api/workbench/refactor":
                 result = wb.refactor(str(data.get("id") or ""), str(data.get("op") or ""), str(data.get("reason") or ""))
-                if result.get("ok") and callable(getattr(self.server, "on_apply", None)):
-                    self.server.on_apply(); result["apply_requested"] = True
             elif path == "/api/workbench/collab":
                 result = wb.collab(str(data.get("action") or "list"), data.get("payload") or {})
             elif path == "/api/workbench/artifact":
@@ -243,8 +241,6 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
             elif path == "/api/workbench/dsl":
                 dact = str(data.get("action") or "export")
                 result = wb.dsl(dact, data.get("payload") or {})
-                if dact == "import" and result.get("ok") and callable(getattr(self.server, "on_apply", None)):
-                    self.server.on_apply(); result["apply_requested"] = True
             elif path == "/api/workbench/expr":
                 result = wb.expr_eval(str(data.get("expression") or ""))
             elif path == "/api/workbench/autofix":
@@ -253,16 +249,10 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
                 result = wb.ai_propose(str(data.get("prompt") or ""))
             elif path == "/api/workbench/ai_decision":
                 result = wb.ai_decide(str(data.get("decision") or "reject"), data.get("proposal"), actor=str(data.get("actor") or "user"), reason=str(data.get("reason") or ""))
-                if result.get("ok") and result.get("mutates_config") and callable(getattr(self.server, "on_apply", None)):
-                    self.server.on_apply(); result["apply_requested"] = True
             elif path == "/api/workbench/undo":
                 result = wb.undo(actor=str(data.get("actor") or "user"))
-                if result.get("ok") and callable(getattr(self.server, "on_apply", None)):
-                    self.server.on_apply(); result["apply_requested"] = True
             elif path == "/api/workbench/redo":
                 result = wb.redo(actor=str(data.get("actor") or "user"))
-                if result.get("ok") and callable(getattr(self.server, "on_apply", None)):
-                    self.server.on_apply(); result["apply_requested"] = True
             else:
                 self._json({"ok": False, "detail": "unknown endpoint"}, 404)
                 return

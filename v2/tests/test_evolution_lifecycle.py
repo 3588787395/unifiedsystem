@@ -44,7 +44,7 @@ def test_a5_rollback_recorded_and_restores_body(tmp_path):
     put = wb.put_body({"body": raw})
     assert put["ok"]
     assert (cfg / "bodies/factor_calc/body.yaml").read_text(encoding="utf-8") != original
-    rb = wb.rollback_body("factor_calc", reason="回滚演练")
+    rb = wb.rollback_body("factor_calc", reason="回滚演练", approvals=["human:reviewer-a"])
     assert rb["ok"] and (cfg / "bodies/factor_calc/body.yaml").read_text(encoding="utf-8") == original
     timeline = wb.lifecycle.audit_timeline("factor_calc")
     assert any(r["kind"] == "rollback" for r in timeline)

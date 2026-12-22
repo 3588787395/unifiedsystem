@@ -18,10 +18,10 @@ def test_designer_state_and_publication_gate(tmp_path):
     body = json.loads(json.dumps(next(b["raw"] for b in wb.state()["bodies"] if b["id"] == "factor_calc")))
     body.setdefault("params", {})["window"] = 19
     assert wb.put_body({"body": body, "reason": "designer test"})["ok"]
-    pub = wb.publish_body("factor_calc", reason="publish test")
+    pub = wb.publish_body("factor_calc", reason="publish test", approvals=["human:reviewer-a"])
     assert pub["ok"] and pub["state"] == "Published"
     assert wb.audit_state()["chain"]["ok"] is True
-    rb = wb.rollback_body("factor_calc", reason="rollback test")
+    rb = wb.rollback_body("factor_calc", reason="rollback test", approvals=["human:reviewer-a"])
     assert rb["ok"] and rb["stage"] == "rolled_back"
 
 

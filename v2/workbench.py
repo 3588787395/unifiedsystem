@@ -510,7 +510,8 @@ def write_yaml(path: Path, data: dict[str, Any]) -> None:
 
 class Workbench:
     def __init__(self, config_dir: Path | str | None = None, artifacts_dir: Path | str | None = None,
-                 audit_dir: Path | str | None = None, meta: Any = None) -> None:
+                 audit_dir: Path | str | None = None, meta: Any = None,
+                 auto_publish_policy: dict[str, Any] | None = None) -> None:
         self.config_dir = Path(config_dir) if config_dir else DEFAULT_CONFIG_DIR
         self.artifacts_dir = Path(artifacts_dir) if artifacts_dir else DEFAULT_ARTIFACT_DIR
         self.audit_dir = Path(audit_dir) if audit_dir else self.config_dir.parent / "audit"
@@ -518,6 +519,92 @@ class Workbench:
         self.lifecycle = LifecycleStore(self.audit_dir)
         self.versions_dir = self.audit_dir / "versions"
         self.meta = meta
+        self.auto_publish_policy = auto_publish_policy
+
+    # ---- 发布策略 / 人类审批 / 候选元数据 ----
+    def _candidate_path(self, body_id: str) -> Path:
+        safe = re.sub(r"[^0-9a-zA-Z._-]", "_", body_id)
+        return self.audit_dir / "candidates" / f"{safe}.json"
+
+    def _load_candidate(self, body_id: str) -> dict[str, Any] | None:
+        p = self._candidate_path(body_id)
+        if not p.exists():
+            return None
+        try:
+            return json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            return None
+
+    def _save_candidate(self, body_id: str, meta: dict[str, Any]) -> None:
+        p = self._candidate_path(body_id)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    def _publish_policy(self) -> dict[str, Any] | None:
+        if isinstance(self.auto_publish_policy, dict):
+            return self.auto_publish_policy
+        p = self.audit_dir / "publish-policy.json"
+        if p.exists():
+            try:
+                return json.loads(p.read_text(encoding="utf-8"))
+            except Exception:
+                return None
+        return None
+
+    @staticmethod
+    def _normalize_approvals(approvals: Any) -> tuple[list[dict[str, Any]], list[str]]:
+        out: list[dict[str, Any]] = []
+        problems: list[str] = []
+        if approvals is None:
+            return out, problems
+        items = approvals if isinstance(approvals, list) else [approvals]
+        for item in items:
+            if isinstance(item, str):
+                approver, reason, role = item.strip(), "", "human"
+            elif isinstance(item, dict):
+                approver = str(item.get("approver") or item.get("human") or item.get("by") or "").strip()
+                reason = str(item.get("reason") or "").strip()
+                role = str(item.get("role") or "human")
+            else:
+                problems.append("审批项必须是字符串或对象")
+                continue
+            if not approver:
+                problems.append("审批项缺少 approver")
+                continue
+            # 人类审批身份必须显式带 human: 前缀；AI/工作台/代理不得冒充人类审批
+            if not approver.startswith("human:") or len(approver) <= len("human:"):
+                problems.append(f"审批人不是显式人类身份（需 human:<姓名>）: {approver!r}")
+                continue
+            out.append({"approver": approver, "role": role, "reason": reason})
+        return out, problems
+
+    @staticmethod
+    def _classify_risk(before: dict[str, Any] | None, after: dict[str, Any] | None) -> str:
+        if not before or not after:
+            return "high"
+        structural = ("id", "fn", "state", "subscribe", "produce", "timer", "children", "ui", "behavior")
+        for key in structural:
+            if json.dumps(before.get(key), ensure_ascii=False, sort_keys=True, default=str) != json.dumps(after.get(key), ensure_ascii=False, sort_keys=True, default=str):
+                return "high"
+        return "low"
+
+    def _write_published_marker(self, **extra: Any) -> dict[str, Any]:
+        cfg = load_config(self.config_dir)
+        marker = {"published": True, "config_digest": pipeline.config_digest(cfg), "ts": time.time(), **extra}
+        (self.config_dir / ".published.json").write_text(json.dumps(marker, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        return marker
+
+    def _update_meta_evidence(self, body_id: str, six_updates: dict[str, bool], detail: dict[str, Any] | None = None) -> None:
+        if self.meta is None or not hasattr(self.meta, "state"):
+            return
+        ev = self.meta.state.setdefault("证据", {}).setdefault(body_id, {})
+        six = ev.setdefault("six", {})
+        for key, value in six_updates.items():
+            six[key] = bool(value)
+        if detail:
+            ev.setdefault("detail", {}).update(detail)
+        ev["done"] = bool(six) and all(six.values())
+        ev["test_ok"] = bool(six.get("C3_测试通过", False))
 
     def _record_reject(self, payload: dict[str, Any], gate: str, result: dict[str, Any]) -> None:
         """把被结界拦下的配置写入元统一体 state，供画布协议汽泡外红色显示。"""
@@ -528,7 +615,7 @@ class Workbench:
         rec = {"id": bid, "gate": gate, "reason": reason, "ts": time.time()}
         if self.meta is not None and hasattr(self.meta, "state"):
             arr = self.meta.state.setdefault("被拦配置", [])
-            arr.append(rec); del arr[:-12]
+            arr.append(rec)
 
     def _version_dir(self, body_id: str) -> Path:
         return self.versions_dir / body_id
@@ -684,27 +771,142 @@ class Workbench:
                 "lifecycle": {b.get("id"): states.get(b.get("id"), "Draft") for b in bodies},
                 "audit_tail": self.lifecycle.chain.entries()[-10:], "audit_ok": self.lifecycle.chain.verify()["ok"]}
 
-    def publish_body(self, body_id: str, reason: str = "publish") -> dict[str, Any]:
-        """审查/发布入口：只允许 Generated/Tested 状态发布；写审计并转 Published。"""
+    def _pending_active_candidates(self, exclude_id: str | None = None) -> list[str]:
+        """列出仍留在活动配置中、尚未发布的其他候选 id（阻止绕过审核把别的候选一起带入已发布摘要）。"""
+        out: list[str] = []
+        cdir = self.audit_dir / "candidates"
+        if not cdir.exists():
+            return out
+        cfg = load_config(self.config_dir)
+        digest_now = pipeline.config_digest(cfg)
+        for cp in sorted(cdir.glob("*.json")):
+            try:
+                cand = json.loads(cp.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            oid = str(cand.get("id") or "")
+            if not oid or oid == exclude_id:
+                continue
+            if self.lifecycle.state_of(oid) in ("Published", "Archived"):
+                continue
+            ob = self.config_dir / "bodies" / oid / "body.yaml"
+            if cand.get("op") == "delete":
+                if not ob.exists() and cand.get("config_digest") == digest_now:
+                    out.append(oid)
+            elif ob.exists() and hashlib.sha256(ob.read_bytes()).hexdigest() == cand.get("body_digest"):
+                out.append(oid)
+        return out
+
+    def publish_body(self, body_id: str, reason: str = "publish", approvals: Any = None,
+                     release_type: str = "candidate") -> dict[str, Any]:
+        """审查/发布入口：必须已有真实测试候选、哈希一致、风险合规与人类审批/预授权策略。"""
         if body_id in ("meta.self", "term.display"):
             return {"ok": False, "problems": [{"rule": "A3", "where": body_id, "detail": "常驻体不可发布"}]}
+        cand = self._load_candidate(body_id)
+        if not cand:
+            return {"ok": False, "problems": [{"rule": "A1", "where": body_id, "detail": "无候选测试记录，禁止发布"}]}
+        cur = self.lifecycle.state_of(body_id)
+        if cur != "Tested":
+            return {"ok": False, "problems": [{"rule": "A1", "where": body_id, "detail": f"当前状态 {cur} 不可发布，必须先通过真实测试到 Tested"}]}
+        checked = self._validate_dir(self.config_dir)
+        if not checked["ok"]:
+            return {"ok": False, "stage": "validate", "rules": checked["rules"], "problems": checked["problems"]}
+        cfg = checked["config"]
+        digest_now = pipeline.config_digest(cfg)
+        if cand.get("op") == "delete":
+            if digest_now != cand.get("config_digest"):
+                return {"ok": False, "problems": [{"rule": "A1", "where": body_id, "detail": "删除候选配置已变化，需重新生成并测试"}]}
+        else:
+            body_path = self.config_dir / "bodies" / body_id / "body.yaml"
+            if not body_path.exists() or hashlib.sha256(body_path.read_bytes()).hexdigest() != cand.get("body_digest"):
+                return {"ok": False, "problems": [{"rule": "A1", "where": body_id, "detail": "候选正文已变化，需重新生成并测试，禁止发布旧候选"}]}
+        # 禁止在其他未发布候选仍留在活动配置时发布，避免把别的候选一起带进已发布摘要
+        cdir = self.audit_dir / "candidates"
+        if cdir.exists():
+            cur_cfg = load_config(self.config_dir)
+            for cp in cdir.glob("*.json"):
+                if cp.stem == re.sub(r"[^0-9a-zA-Z._-]", "_", body_id):
+                    continue
+                try:
+                    other = json.loads(cp.read_text(encoding="utf-8"))
+                except Exception:
+                    continue
+                oid = str(other.get("id") or "")
+                if not oid or self.lifecycle.state_of(oid) in ("Published", "Archived"):
+                    continue
+                ob = self.config_dir / "bodies" / oid / "body.yaml"
+                if other.get("op") == "delete":
+                    if not ob.exists() and other.get("config_digest") == digest_now:
+                        return {"ok": False, "problems": [{"rule": "A1", "where": body_id, "detail": f"存在其他未发布删除候选 {oid}，请先处理"}]}
+                elif ob.exists() and hashlib.sha256(ob.read_bytes()).hexdigest() == other.get("body_digest"):
+                    return {"ok": False, "problems": [{"rule": "A1", "where": body_id, "detail": f"存在其他未发布候选 {oid}，请先发布或撤销"}]}
+        # R12：发布前二次生成必须与首次候选产物逐字节一致
+        tmp = Path(tempfile.mkdtemp(prefix="wb-pub-"))
         try:
-            cur = self.lifecycle.state_of(body_id)
-            if cur not in ("Generated", "Tested"):
-                return {"ok": False, "problems": [{"rule": "A1", "where": body_id, "detail": f"当前状态 {cur} 不可发布，需先 Generated/Tested"}]}
-            if cur == "Generated":
-                self.lifecycle.transition(body_id, "Tested", actor="workbench", reason="publish precheck")
-            res = self.lifecycle.transition(body_id, "Published", actor="workbench", reason=reason)
-            return {"ok": True, "id": body_id, "state": "Published", "event": res["event"]}
-        except Exception as exc:
-            return {"ok": False, "problems": [{"rule": "A1", "where": body_id, "detail": str(exc)}]}
+            art2 = tmp / "artifacts"
+            try:
+                self._generate(cfg, art2)
+            except Exception as exc:
+                return {"ok": False, "stage": "generate", "problems": [{"rule": "R12", "where": body_id, "detail": f"发布前重生成失败: {exc}"}]}
+            hashes2 = self._artifact_hashes(cfg, art2, None if cand.get("op") == "delete" else body_id)
+            if hashes2 != (cand.get("artifact_hashes") or {}):
+                bad = sorted(k for k in set(hashes2) | set((cand.get("artifact_hashes") or {})) if hashes2.get(k) != (cand.get("artifact_hashes") or {}).get(k))
+                return {"ok": False, "problems": [{"rule": "R12", "where": body_id, "detail": f"发布前产物哈希与首次候选不一致: {bad[:6]}"}]}
+            work_cfg = tmp / "config"
+            shutil.copytree(self.config_dir, work_cfg)
+            life = self._life_test(work_cfg, art2)
+            if not life.get("ok"):
+                return {"ok": False, "stage": "life_test", "problems": [{"rule": "A1", "where": body_id, "detail": f"发布前生活环境测试失败: {life.get('detail')}"}]}
+            body_test = None
+            if cand.get("op") == "put":
+                body = next((b for b in cfg.get("bodies", []) if b.get("id") == body_id), None)
+                if body is None:
+                    return {"ok": False, "problems": [{"rule": "A1", "where": body_id, "detail": "候选体不在配置中"}]}
+                if body.get("behavior") is not None:
+                    body_test = self.test_body(body, skip_static=True)
+                    if not body_test.get("ok"):
+                        return {"ok": False, "stage": "test", "problems": [{"rule": "A1", "where": body_id, "detail": "发布前行为测试失败"}]}
+            approvals_norm, aprobs = self._normalize_approvals(approvals)
+            if aprobs:
+                return {"ok": False, "problems": [{"rule": "A2", "where": body_id, "detail": "; ".join(aprobs)}]}
+            distinct = sorted({a["approver"] for a in approvals_norm})
+            risk = str(cand.get("risk") or "high")
+            policy = self._publish_policy() or {}
+            policy_used = False
+            if release_type == "formal":
+                if len(distinct) < 2:
+                    return {"ok": False, "problems": [{"rule": "A2", "where": body_id, "detail": "正式放行必须至少两名互异人类审批（human:<姓名>）"}]}
+            elif risk == "high":
+                if not distinct:
+                    return {"ok": False, "problems": [{"rule": "A2", "where": body_id, "detail": "高风险变更必须人类书面审批（approvals 中提供 human:<姓名>）"}]}
+            else:
+                if not distinct:
+                    authorized = str(policy.get("authorized_by") or "")
+                    if policy.get("allow_low_risk") is True and authorized.startswith("human:") and len(authorized) > 6:
+                        policy_used = True
+                    else:
+                        return {"ok": False, "problems": [{"rule": "A2", "where": body_id, "detail": "低风险自动发布缺少人类预授权策略，且未提供审批"}]}
+            marker = self._write_published_marker(body_id=body_id, op=cand.get("op"), risk=risk,
+                                                  approvals=[a["approver"] for a in approvals_norm],
+                                                  distinct_approvals=len(distinct), policy_used=policy_used,
+                                                  test={"ok": True, "life_gate": True, "behavior_ok": None if body_test is None else bool(body_test.get("ok"))})
+            target_state = "Archived" if cand.get("op") == "delete" else "Published"
+            res = self.lifecycle.transition(body_id, target_state, actor="human-approved-pipeline", reason=reason,
+                                            risk=risk, approvals=[a["approver"] for a in approvals_norm],
+                                            policy_used=policy_used, config_digest=digest_now)
+            self._update_meta_evidence(body_id, {}, {"published": True, "publish_marker": marker.get("config_digest")})
+            return {"ok": True, "id": body_id, "state": target_state, "event": res["event"],
+                    "risk": risk, "approvals": [a["approver"] for a in approvals_norm], "policy_used": policy_used,
+                    "config_digest": digest_now, "published_marker": marker}
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
 
     def audit_state(self) -> dict[str, Any]:
         return {"ok": True, "states": self.lifecycle._states(), "timeline": self.lifecycle.chain.entries(),
                 "chain": self.lifecycle.chain.verify()}
 
-    def rollback_body(self, body_id: str, reason: str = "rollback") -> dict[str, Any]:
-        """A5 回滚：切回上一版配置 + 重新生成 + 重跑校验/测试 + 写审计记录。"""
+    def rollback_body(self, body_id: str, reason: str = "rollback", approvals: Any = None) -> dict[str, Any]:
+        """A5 回滚：切回上一版配置 + 隔离重生成/生活环境测试 + 人类审批 + 写发布标记。"""
         vd = self._version_dir(body_id); idx_path = vd / "index.json"
         if not idx_path.exists():
             return {"ok": False, "problems": [{"rule": "A5", "where": body_id, "detail": "无历史版本"}]}
@@ -714,23 +916,49 @@ class Workbench:
         target = self.config_dir / "bodies" / body_id / "body.yaml"
         current_text = target.read_text(encoding="utf-8")
         prev = rows[-2]; cur = rows[-1]
+        approvals_norm, aprobs = self._normalize_approvals(approvals)
+        if aprobs:
+            return {"ok": False, "problems": [{"rule": "A2", "where": body_id, "detail": "; ".join(aprobs)}]}
+        if not approvals_norm:
+            return {"ok": False, "problems": [{"rule": "A2", "where": body_id, "detail": "回滚属于高风险变更，必须人类书面审批（human:<姓名>）"}]}
+        pending_others = self._pending_active_candidates(exclude_id=body_id)
+        if pending_others:
+            return {"ok": False, "problems": [{"rule": "A1", "where": body_id, "detail": f"存在其他未发布候选 {pending_others}，请先发布或撤销"}]}
+        tmp = Path(tempfile.mkdtemp(prefix="wb-rb-"))
         try:
+            work_cfg = tmp / "config"; work_art = tmp / "artifacts"
+            shutil.copytree(self.config_dir, work_cfg)
+            (work_cfg / "bodies" / body_id / "body.yaml").write_text((vd / prev["file"]).read_text(encoding="utf-8"), encoding="utf-8")
+            checked = self._validate_dir(work_cfg)
+            if not checked["ok"]:
+                return {"ok": False, "stage": "validate", "rules": checked["rules"], "problems": checked["problems"]}
+            try:
+                self._generate(load_config(work_cfg), work_art)
+            except Exception as exc:
+                return {"ok": False, "stage": "generate", "problems": [{"rule": "A5", "where": body_id, "detail": str(exc)}]}
+            life = self._life_test(work_cfg, work_art)
+            if not life.get("ok"):
+                return {"ok": False, "stage": "life_test", "problems": [{"rule": "A5", "where": body_id, "detail": f"回滚候选生活环境测试失败: {life.get('detail')}"}]}
+            test_result = {"ok": True, "life_gate": True, "same_engine": True}
             target.write_text((vd / prev["file"]).read_text(encoding="utf-8"), encoding="utf-8")
             cfg = load_config(self.config_dir)
-            checked = self._validate_dir(self.config_dir)
-            if not checked["ok"]:
-                target.write_text(current_text, encoding="utf-8")
-                return {"ok": False, "stage": "validate", "problems": checked["problems"]}
-            self._generate(cfg)
+            artifacts = self._generate(cfg)
+            rows.append({"file": prev["file"], "digest": prev["digest"], "ts": time.time(), "rolled_back_from": cur["digest"]})
+            idx_path.write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
+            self.lifecycle.record_rollback(body_id, from_version=cur["digest"][:12], to_version=prev["digest"][:12], reason=reason,
+                                           test_result=test_result)
+            marker = self._write_published_marker(body_id=body_id, op="rollback", risk="high",
+                                                  approvals=[a["approver"] for a in approvals_norm], test=test_result)
+            return {"ok": True, "stage": "rolled_back", "id": body_id, "to": prev["digest"][:12],
+                    "test_result": test_result, "config_digest": pipeline.config_digest(cfg), "published_marker": marker}
         except Exception as exc:
-            target.write_text(current_text, encoding="utf-8")
-            return {"ok": False, "stage": "generate", "problems": [{"rule": "A5", "where": body_id, "detail": str(exc)}]}
-        rows.append({"file": prev["file"], "digest": prev["digest"], "ts": time.time(), "rolled_back_from": cur["digest"]})
-        idx_path.write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
-        self.lifecycle.record_rollback(body_id, from_version=cur["digest"][:12], to_version=prev["digest"][:12], reason=reason,
-                                       test_result={"ok": True, "validate": True})
-        return {"ok": True, "stage": "rolled_back", "id": body_id, "to": prev["digest"][:12],
-                "test_result": {"ok": True}}
+            try:
+                target.write_text(current_text, encoding="utf-8")
+            except Exception:
+                pass
+            return {"ok": False, "stage": "rollback", "problems": [{"rule": "A5", "where": body_id, "detail": f"{type(exc).__name__}: {exc}"}]}
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
 
     # ---- H18 全局搜索 / 命令面板；H11 配置期编译器 / 运行态只读镜像 ----
     def search(self, query: str = "") -> dict[str, Any]:
@@ -793,11 +1021,12 @@ class Workbench:
         if action == "validateDefinition":
             return self.validate_payload(data)
         if action == "testDefinition":
-            return self.test_body(data.get("body") or data)
+            return self.test_body(data.get("body") or data, streams=(data.get("streams") if isinstance(data, dict) else None))
         if action == "generateArtifacts":
             return self.put_body(data) if data.get("body") else self.apply_existing()
         if action == "publishDefinition":
-            return self.publish_body(str(data.get("id") or ""), reason=str(data.get("reason") or "publish"))
+            return self.publish_body(str(data.get("id") or ""), reason=str(data.get("reason") or "publish"),
+                                     approvals=data.get("approvals"), release_type=str(data.get("release_type") or "candidate"))
         return {"ok": False, "problems": [{"rule": "API", "where": action, "detail": "未知 Definition API 动作"}]}
 
     # ---- 布局/层/连线/重构/协作/DSL/表达式 ----
@@ -871,13 +1100,34 @@ class Workbench:
         cycle = reaches(to_id, from_id)
         if cycle:
             on_cycle = [bid for bid in bodies if reaches(from_id, bid) and reaches(bid, from_id)]
-            if not any((bodies[bid].get("behavior") or {}).get("kind") == "delay_feedback" for bid in on_cycle):
-                return {"ok": False, "problems": [{"rule": "WB3", "where": "edge", "detail": "反馈环缺少显式延迟统一体（delay_feedback）"}]}
-        edge = {"from": from_id, "to": to_id, "stream": stream or f"edge.{from_id}.{to_id}"}
+            def _explicit_buffer(b: dict[str, Any]) -> bool:
+                params = b.get("params") if isinstance(b.get("params"), dict) else {}
+                delay = params.get("delay")
+                return isinstance(delay, (int, float)) and not isinstance(delay, bool) and delay > 0 and bool(b.get("timer"))
+            if not any(_explicit_buffer(bodies[bid]) for bid in on_cycle):
+                return {"ok": False, "problems": [{"rule": "WB3", "where": "edge", "detail": "反馈环缺少显式延迟/缓冲统一体（需 params.delay>0 且 timer）"}]}
+        from_produce = [it.get("stream") for it in (bodies[from_id].get("produce") or []) if isinstance(it, dict) and it.get("stream")]
+        stream_name = stream or (from_produce[0] if from_produce else f"edge.{from_id}.{to_id}")
+        edge = {"from": from_id, "to": to_id, "stream": stream_name}
+        target_body = copy.deepcopy(bodies[to_id])
+        existing_subs = [it for it in target_body.get("subscribe") or [] if isinstance(it, dict)]
+        already = any(it.get("stream") == stream_name for it in existing_subs)
+        change = None
+        if not already:
+            contract = next((x for x in cfg.get("streams", []) if x.get("name") == stream_name), None)
+            if contract is None:
+                return {"ok": False, "problems": [{"rule": "WB3", "where": "edge", "detail": f"流 {stream_name} 未声明，先声明流契约"}]}
+            target_body.setdefault("subscribe", []).append({
+                "stream": stream_name, "filter": None, "backpressure": contract.get("backpressure", "block")})
+            change = self.put_body({"body": target_body, "reason": f"connect {from_id}->{to_id}"})
+            if not change.get("ok"):
+                return {"ok": False, "problems": change.get("problems") or [{"rule": "WB3", "where": "edge", "detail": "连线配置变更未通过管线"}]}
         edges = list(self.layout_state().get("edges") or [])
         if edge not in edges: edges.append(edge)
         self.save_layout({"edges": edges})
-        return {"ok": True, "edge": edge, "cycle": cycle, "edges": edges}
+        return {"ok": True, "edge": edge, "cycle": cycle, "edges": edges, "already_configured": already,
+                "config_digest": pipeline.config_digest(load_config(self.config_dir)),
+                "pending_publish": bool(change), "candidate": change}
 
     def artifact_code(self, body_id: str) -> dict[str, Any]:
         p = self.artifacts_dir / f"{body_id}.generated.py"
@@ -942,7 +1192,13 @@ class Workbench:
                     streams[name] = normalize_stream({"name": name}); added.append(name)
         payload2 = {"body": body, "streams": list(streams.values())}
         res = self.validate_payload(payload2)
-        return {**res, "fixed_streams": added, "streams": list(streams.values())}
+        full_problems = list(res.get("problems") or [])
+        bid = str(body.get("id") or "")
+        own_problems = [p for p in full_problems if str(p.get("where")) in (bid, "payload", "state")]
+        remaining = [p for p in full_problems if p not in own_problems]
+        out = {**res, "ok": not own_problems, "problems": own_problems, "remaining_problems": remaining,
+               "fixed_streams": added, "streams": list(streams.values())}
+        return out
 
     def ai_propose(self, prompt: str = "") -> dict[str, Any]:
         t = copy.deepcopy(self.templates()["rolling_indicator"])
@@ -1000,7 +1256,7 @@ class Workbench:
                     break
         code_ok = all((self.artifacts_dir / f"{b['id']}.generated.py").exists() for b in bodies)
         return {"ok": True, "pure_config_ready": bool(code_ok), "ui_write_workbench": True,
-                "cli_write_commands": ["config-put", "config-delete", "config-list", "config-test", "config-apply"],
+                "cli_write_commands": ["config-put", "config-delete", "config-list", "config-test", "config-apply", "config-publish"],
                 "config_dir": str(self.config_dir), "artifacts_dir": str(self.artifacts_dir),
                 "project": config.get("project"), "streams": config.get("streams"), "events": config.get("events"),
                 "bodies": bodies, "artifacts": arts, "generated_refs": sorted(set(generated_refs)),
@@ -1083,18 +1339,43 @@ class Workbench:
         result = pipeline.check(cfg, declared_streams(cfg), use_current_time=True)
         op = operator_layer_check(cfg)
         extra = stream_contract_problems(cfg)
-        problems = result["formation"]["problems"] + result["body_form_problems"] + extra
+        problems = list(result["formation"]["problems"]) + list(result["body_form_problems"]) + list(extra)
+        for err in op.get("errors") or []:
+            problems.append({"rule": "R2", "where": "operator", "detail": str(err)})
         rules = list(result["formation"]["rules"])
+        if op.get("errors") and "R2" not in rules:
+            rules.append("R2")
         for item in extra:
             if item["rule"] not in rules:
                 rules.append(item["rule"])
         return {"ok": bool(result["ok"] and op["ok"] and not extra), "rules": rules, "forms": result["formation"]["forms"],
                 "problems": problems, "operator_layer": op, "config": cfg, "warnings": composite_warnings(cfg)}
 
-    def _generate(self, cfg: dict[str, Any]) -> dict[str, Any]:
+    def _generate(self, cfg: dict[str, Any], out_dir: Path | None = None) -> dict[str, Any]:
         meta = MetaBody(resolver=None, declared_streams=declared_streams(cfg))
         definitions = {b["id"]: assemble(b, None) for b in cfg.get("bodies", [])}
-        return pipeline.generate(cfg, definitions, self.artifacts_dir, meta=meta)
+        return pipeline.generate(cfg, definitions, Path(out_dir) if out_dir is not None else self.artifacts_dir, meta=meta)
+
+    def _artifact_hashes(self, cfg: dict[str, Any], art_dir: Path, body_id: str | None = None) -> dict[str, str]:
+        out: dict[str, str] = {}
+        for b in cfg.get("bodies", []) or []:
+            bid = str(b.get("id") or "")
+            if body_id is not None and bid != body_id:
+                continue
+            for suffix in ("generated.txt", "generated.py"):
+                p = art_dir / f"{bid}.{suffix}"
+                if p.exists():
+                    out[p.name] = hashlib.sha256(p.read_bytes()).hexdigest()
+        return out
+
+    def _life_test(self, cfg_dir: Path, art_dir: Path) -> dict[str, Any]:
+        """第三层生活环境测试：在隔离目录走 spawn（阵法→色身→T1–T7 生活环境）。"""
+        from .runtime.spawn import spawn
+        try:
+            rt = spawn(clock=lambda: 0.0, config_dir=cfg_dir, artifacts_dir=art_dir)
+            return {"ok": True, "life_gate": rt.get("life_gate", {}), "same_engine": True, "bodies": sorted(rt["engine"].bodies)}
+        except Exception as exc:
+            return {"ok": False, "detail": f"{type(exc).__name__}: {exc}", "same_engine": True}
 
     def put_body(self, payload: dict[str, Any]) -> dict[str, Any]:
         try:
@@ -1116,6 +1397,7 @@ class Workbench:
         tmp = Path(tempfile.mkdtemp(prefix="wb-"))
         try:
             work_cfg = tmp / "config"
+            work_art = tmp / "artifacts"
             shutil.copytree(self.config_dir, work_cfg)
             write_yaml(work_cfg / "bodies" / bid / "body.yaml", body)
             for stream in streams:
@@ -1126,32 +1408,53 @@ class Workbench:
                        "operator_layer": checked["operator_layer"]}
                 self._record_reject(payload if isinstance(payload, dict) else {}, "协议/色身", res)
                 return res
-            test_result = None
-            # 三层结界第三层（生活环境）：behavior 纯配置体在写配置/生成产物前必须先过同引擎测试统一体。
+            behavior_test = None
             if payload.get("test") or body.get("behavior") is not None:
-                test_result = self.test_body(body)
-                if not test_result.get("ok"):
+                behavior_test = self.test_body(body, streams=streams, skip_static=True)
+                if not behavior_test.get("ok"):
                     res = {"ok": False, "stage": "test", "problems": [
-                        {"rule": "WB-TEST", "where": bid, "detail": f"配置自测未通过，事务未提交：{test_result.get('detail')}"}],
-                        "test": test_result}
+                        {"rule": "WB-TEST", "where": bid, "detail": f"配置自测未通过，事务未提交：{behavior_test.get('detail')}"}],
+                        "test": behavior_test}
                     self._record_reject(payload if isinstance(payload, dict) else {}, "行为自测", res)
                     return res
+            # 第三层结界：在隔离配置/产物目录运行整个系统的生活环境测试；不通过不写活动配置
+            work_cfg_obj = load_config(work_cfg)
+            try:
+                self._generate(work_cfg_obj, work_art)
+            except Exception as exc:
+                res = {"ok": False, "stage": "generate", "problems": [{"rule": "WB", "where": bid, "detail": f"{type(exc).__name__}: {exc}"}]}
+                self._record_reject(payload if isinstance(payload, dict) else {}, "生成", res)
+                return res
+            life = self._life_test(work_cfg, work_art)
+            if not life.get("ok"):
+                res = {"ok": False, "stage": "life_test", "problems": [
+                    {"rule": "WB-LIFE", "where": bid, "detail": f"生活环境测试未通过，事务未提交：{life.get('detail')}"}], "test": life}
+                self._record_reject(payload if isinstance(payload, dict) else {}, "生活环境", res)
+                return res
+            test_result = {"ok": True, "behavior": behavior_test, "life_gate": life}
+            first_hashes = self._artifact_hashes(work_cfg_obj, work_art, bid)
             before_texts = self._capture_config_texts()
-            # 事务提交：备份将要覆盖的文件
-            backups: dict[Path, bytes | None] = {}
-            targets = [self.config_dir / "bodies" / bid / "body.yaml"] + [self.config_dir / "streams" / f"{s['name']}.yaml" for s in streams]
+            target_body = self.config_dir / "bodies" / bid / "body.yaml"
+            old_bytes = target_body.read_bytes() if target_body.exists() else None
+            before_body = yaml.safe_load(old_bytes) if old_bytes else {}
+            backups: dict[Path, bytes | None] = {target_body: old_bytes}
+            targets = [target_body] + [self.config_dir / "streams" / f"{s['name']}.yaml" for s in streams]
             for target in targets:
-                backups[target] = target.read_bytes() if target.exists() else None
+                if target not in backups:
+                    backups[target] = target.read_bytes() if target.exists() else None
             artifact_backups: dict[Path, bytes | None] = {}
-            for p in list(self.artifacts_dir.glob(f"{bid}.generated.*")) + list(self.artifacts_dir.glob("*.generated.*")):
-                if p not in artifact_backups:
-                    artifact_backups[p] = p.read_bytes() if p.exists() else None
+            for path in self.artifacts_dir.glob("*.generated.*"):
+                artifact_backups[path] = path.read_bytes()
             try:
                 for stream in streams:
                     write_yaml(self.config_dir / "streams" / f"{stream['name']}.yaml", stream)
-                write_yaml(self.config_dir / "bodies" / bid / "body.yaml", body)
+                write_yaml(target_body, body)
                 final_cfg = load_config(self.config_dir)
                 artifacts = self._generate(final_cfg)
+                second_hashes = self._artifact_hashes(final_cfg, self.artifacts_dir, bid)
+                if first_hashes != second_hashes:
+                    mismatched = sorted(k for k in set(first_hashes) | set(second_hashes) if first_hashes.get(k) != second_hashes.get(k))
+                    raise ValueError(f"R12 产物二次生成哈希不一致: {mismatched}")
             except Exception as exc:
                 for path, old in backups.items():
                     if old is None:
@@ -1160,31 +1463,69 @@ class Workbench:
                     else:
                         path.parent.mkdir(parents=True, exist_ok=True)
                         path.write_bytes(old)
+                for path in list(self.artifacts_dir.glob("*.generated.*")):
+                    if path not in artifact_backups:
+                        path.unlink()
                 for path, old in artifact_backups.items():
-                    if old is not None and path.exists():
-                        path.write_bytes(old)
+                    path.write_bytes(old)
                 return {"ok": False, "stage": "generate", "problems": [{"rule": "WB", "where": bid, "detail": f"{type(exc).__name__}: {exc}"}]}
-            result = {"ok": True, "stage": "generated", "id": bid, "body": body,
-                      "config_digest": pipeline.config_digest(final_cfg),
-                      "artifact": artifacts.get(bid), "artifacts_count": len(artifacts),
-                      "generated_code": str(self.artifacts_dir / f"{bid}.generated.py")}
-            if test_result is not None:
-                result["test"] = test_result
-            before_body = yaml.safe_load(backups.get(targets[0]) or b"") if backups.get(targets[0]) else {}
+            risk = self._classify_risk(before_body, body)
+            cfg_digest = pipeline.config_digest(final_cfg)
+            candidate = {"id": bid, "op": "put", "config_digest": cfg_digest, "risk": risk,
+                         "artifact_hashes": second_hashes, "test_result": test_result, "ts": time.time(),
+                         "body_digest": hashlib.sha256(target_body.read_bytes()).hexdigest()}
+            self._save_candidate(bid, candidate)
             self.lifecycle.record_change(bid, before=before_body, after=body,
                                          reason=str(payload.get("reason") or "配置变更"),
-                                         test_result=result.get("test") or payload.get("test_result"),
-                                         risk=str(payload.get("risk") or "low"), actor=str(payload.get("actor") or "ai"))
-            old_bytes = backups.get(targets[0])
+                                         test_result=test_result, risk=risk, actor=str(payload.get("actor") or "ai"))
+            try:
+                cur = self.lifecycle.state_of(bid)
+                if cur == "Published":
+                    self.lifecycle.transition(bid, "Draft", actor="workbench", reason="new candidate")
+                if cur not in ("Draft", "Validated", "Generated", "Tested"):
+                    if self.lifecycle.state_of(bid) not in ("Draft", "Validated", "Generated", "Tested"):
+                        self.lifecycle.transition(bid, "Draft", actor="workbench", reason="reset candidate state")
+                for target in ("Validated", "Generated", "Tested"):
+                    if self.lifecycle.state_of(bid) != target:
+                        self.lifecycle.transition(bid, target, actor="workbench", reason=f"candidate {target.lower()}")
+            except Exception:
+                pass
             if old_bytes:
                 self._push_version(bid, old_bytes.decode("utf-8"))
             self._push_version(bid)
-            self._auto_transition(bid, "Validated", "workbench validate")
-            self._auto_transition(bid, "Generated", "workbench generate")
             self._commit_history("put_body", bid, before_texts)
+            self._update_meta_evidence(bid, {"C1_产物存在": True, "C2_哈希一致": True, "C3_测试通过": True},
+                                       {"hash": second_hashes.get(f"{bid}.generated.txt"), "test": "same-engine+life-gate"})
+            result = {"ok": True, "stage": "tested", "id": bid, "body": body, "pending_publish": True,
+                      "config_digest": cfg_digest, "artifact": artifacts.get(bid), "artifacts_count": len(artifacts),
+                      "generated_code": str(self.artifacts_dir / f"{bid}.generated.py"),
+                      "risk": risk, "test": test_result}
             return result
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
+
+    def _prune_subscriptions_to_gone_streams(self, cfg_dir: Path, gone_streams: set[str]) -> set[str]:
+        """删除统一体后，清理其他体中指向已消失流的订阅（连线配置随删除级联）。"""
+        if not gone_streams:
+            return set()
+        cfg = load_config(cfg_dir)
+        producers = {str(it.get("stream")) for b in cfg.get("bodies") or [] for it in (b.get("produce") or []) if isinstance(it, dict)}
+        external = set((cfg.get("externalProducers") or cfg.get("external_producers") or {}).keys())
+        to_drop = set(gone_streams) - producers - external
+        if not to_drop:
+            return set()
+        for b in cfg.get("bodies") or []:
+            subs = b.get("subscribe") or []
+            kept = [it for it in subs if not (isinstance(it, dict) and str(it.get("stream")) in to_drop)]
+            if len(kept) != len(subs):
+                b["subscribe"] = kept
+                bid = str(b.get("id") or "")
+                bp = cfg_dir / "bodies" / bid / "body.yaml"
+                if bp.exists():
+                    raw = yaml.safe_load(bp.read_text(encoding="utf-8")) or {}
+                    raw["subscribe"] = kept
+                    write_yaml(bp, raw)
+        return to_drop
 
     def delete_body(self, body_id: str) -> dict[str, Any]:
         if not ID_RE.match(str(body_id or "")):
@@ -1193,32 +1534,44 @@ class Workbench:
             return {"ok": False, "problems": [{"rule": "WB", "where": body_id, "detail": "常驻体不可删除"}]}
         tmp = Path(tempfile.mkdtemp(prefix="wb-"))
         try:
-            work_cfg = tmp / "config"
+            work_cfg = tmp / "config"; work_art = tmp / "artifacts"
             shutil.copytree(self.config_dir, work_cfg)
             target_dir = work_cfg / "bodies" / body_id
             if not target_dir.exists():
                 return {"ok": False, "problems": [{"rule": "WB", "where": body_id, "detail": "不存在"}]}
+            deleted_body_cfg = yaml.safe_load((target_dir / "body.yaml").read_text(encoding="utf-8")) or {}
+            deleted_refs = collect_stream_refs(deleted_body_cfg) if isinstance(deleted_body_cfg, dict) else set()
             shutil.rmtree(target_dir)
+            self._prune_subscriptions_to_gone_streams(work_cfg, deleted_refs)
             checked = self._validate_dir(work_cfg)
             if not checked["ok"]:
                 return {"ok": False, "stage": "validate", "rules": checked["rules"], "problems": checked["problems"]}
+            try:
+                work_obj = load_config(work_cfg)
+                self._generate(work_obj, work_art)
+            except Exception as exc:
+                return {"ok": False, "stage": "generate", "problems": [{"rule": "WB", "where": body_id, "detail": f"{type(exc).__name__}: {exc}"}]}
+            life = self._life_test(work_cfg, work_art)
+            if not life.get("ok"):
+                return {"ok": False, "stage": "life_test", "problems": [{"rule": "WB-LIFE", "where": body_id, "detail": f"删除候生活环境测试未通过: {life.get('detail')}"}]}
+            test_result = {"ok": True, "life_gate": life, "same_engine": True}
             before_texts = self._capture_config_texts()
             real_dir = self.config_dir / "bodies" / body_id
-            deleted_body_cfg = yaml.safe_load((real_dir / "body.yaml").read_text(encoding="utf-8")) or {}
-            deleted_refs = collect_stream_refs(deleted_body_cfg) if isinstance(deleted_body_cfg, dict) else set()
             backup = tmp / "backup_body"
             shutil.move(str(real_dir), str(backup))
             removed_streams: list[str] = []
+            artifact_backup: dict[Path, bytes] = {}
             try:
+                self._prune_subscriptions_to_gone_streams(self.config_dir, deleted_refs)
                 final_cfg = load_config(self.config_dir)
-                self._generate(final_cfg)
                 for p in self.artifacts_dir.glob(f"{body_id}.generated.*"):
+                    artifact_backup[p] = p.read_bytes()
                     p.unlink()
-                # 仅回收：被删除体引用过、且已无其他 body/children 引用、且非 external_producers 的流契约
+                self._generate(final_cfg)
                 remaining_refs: set[str] = set()
                 for b in final_cfg.get("bodies") or []:
                     remaining_refs |= collect_stream_refs(b)
-                external = set((final_cfg.get("external_producers") or {}).keys())
+                external = set((final_cfg.get("externalProducers") or final_cfg.get("external_producers") or {}).keys())
                 for name in sorted(deleted_refs - remaining_refs - external):
                     p = self.config_dir / "streams" / f"{name}.yaml"
                     if p.exists():
@@ -1226,12 +1579,41 @@ class Workbench:
                         removed_streams.append(name)
             except Exception as exc:
                 shutil.move(str(backup), str(real_dir))
+                for p, data in artifact_backup.items():
+                    p.write_bytes(data)
                 return {"ok": False, "stage": "generate", "problems": [{"rule": "WB", "where": body_id, "detail": str(exc)}]}
+            risk = "high"
+            cfg = load_config(self.config_dir)
+            cfg_digest = pipeline.config_digest(cfg)
+            hashes = self._artifact_hashes(cfg, self.artifacts_dir)
+            self._save_candidate(body_id, {"id": body_id, "op": "delete", "config_digest": cfg_digest,
+                                           "risk": risk, "artifact_hashes": hashes, "test_result": test_result, "ts": time.time()})
             self.lifecycle.record_change(body_id, before={"deleted": False}, after={"deleted": True},
-                                         reason="删除统一体", test_result={"ok": True}, risk="low")
+                                         reason="删除统一体", test_result=test_result, risk=risk, actor="ai")
+            try:
+                cur = self.lifecycle.state_of(body_id)
+                if cur == "Published":
+                    self.lifecycle.transition(body_id, "Draft", actor="workbench", reason="delete candidate")
+                for target in ("Validated", "Generated", "Tested"):
+                    if self.lifecycle.state_of(body_id) == target:
+                        continue
+                    if self.lifecycle.state_of(body_id) in ("Draft", "Validated", "Generated"):
+                        self.lifecycle.transition(body_id, target, actor="workbench", reason=f"delete candidate {target.lower()}")
+                    else:
+                        break
+            except Exception:
+                pass
             self._commit_history("delete_body", body_id, before_texts)
-            return {"ok": True, "stage": "deleted", "id": body_id, "removed_streams": removed_streams,
-                    "config_digest": pipeline.config_digest(final_cfg)}
+            try:
+                layout = self.layout_state()
+                edges = [e for e in (layout.get("edges") or []) if not (
+                    isinstance(e, dict) and (e.get("from") == body_id or e.get("to") == body_id or str(e.get("stream")) in set(removed_streams)))]
+                if len(edges) != len(layout.get("edges") or []):
+                    self.save_layout({"edges": edges})
+            except Exception:
+                pass
+            return {"ok": True, "stage": "tested", "pending_publish": True, "id": body_id, "removed_streams": removed_streams,
+                    "config_digest": cfg_digest, "risk": risk, "test": test_result}
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
@@ -1239,18 +1621,53 @@ class Workbench:
         checked = self._validate_dir(self.config_dir)
         if not checked["ok"]:
             return {"ok": False, "stage": "validate", "rules": checked["rules"], "problems": checked["problems"]}
+        cfg = checked["config"]
+        digest_now = pipeline.config_digest(cfg)
+        pending_any = self._pending_active_candidates()
+        if pending_any:
+            return {"ok": False, "stage": "review", "problems": [
+                {"rule": "A1", "where": pending_any[0], "detail": f"存在尚未审核发布的候选 {pending_any}，禁止跳过发布直接应用"}]}
+        tmp = Path(tempfile.mkdtemp(prefix="wb-apply-"))
         try:
-            artifacts = self._generate(checked["config"])
-        except Exception as exc:
-            return {"ok": False, "stage": "generate", "problems": [{"rule": "WB", "where": "config", "detail": f"{type(exc).__name__}: {exc}"}]}
-        return {"ok": True, "stage": "applied", "config_digest": pipeline.config_digest(checked["config"]),
-                "artifacts_count": len(artifacts), "forms": checked["forms"]}
+            art = tmp / "artifacts"
+            try:
+                artifacts = self._generate(cfg, art)
+            except Exception as exc:
+                return {"ok": False, "stage": "generate", "problems": [{"rule": "WB", "where": "config", "detail": f"{type(exc).__name__}: {exc}"}]}
+            life = self._life_test(self.config_dir, art)
+            if not life.get("ok"):
+                return {"ok": False, "stage": "life_test", "problems": [{"rule": "WB-LIFE", "where": "config", "detail": f"生活环境测试未通过: {life.get('detail')}"}]}
+            self._generate(cfg)
+            marker_path = self.config_dir / ".published.json"
+            if not marker_path.exists() or json.loads(marker_path.read_text(encoding="utf-8")).get("config_digest") != digest_now:
+                self._write_published_marker(op="reapply", risk="low", approvals=[], baseline_reapply=True, test={"ok": True, "life_gate": True})
+            return {"ok": True, "stage": "applied", "config_digest": digest_now,
+                    "artifacts_count": len(artifacts), "forms": checked["forms"], "test": {"ok": True, "life_gate": True}}
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
 
     # ---- 纯配置行为自测（按 behavior 类型喂合成事件并校验输出流契约）----
-    def test_body(self, raw_body: dict[str, Any]) -> dict[str, Any]:
+    def test_body(self, raw_body: dict[str, Any], streams: Any = None, skip_static: bool = False) -> dict[str, Any]:
         sink_dir: str | None = None
+        tmp_val: Path | None = None
         try:
             body = normalize_body(raw_body)
+            if not skip_static:
+                # 测试入口不得绕过第一/二层结界
+                tmp_val = Path(tempfile.mkdtemp(prefix="wb-testval-"))
+                work_cfg = tmp_val / "config"
+                shutil.copytree(self.config_dir, work_cfg)
+                write_yaml(work_cfg / "bodies" / body["id"] / "body.yaml", body)
+                raw_streams = streams if streams is not None else []
+                if isinstance(raw_streams, dict):
+                    raw_streams = [raw_streams]
+                for item in raw_streams:
+                    stream = normalize_stream(item)
+                    write_yaml(work_cfg / "streams" / f"{stream['name']}.yaml", stream)
+                checked = self._validate_dir(work_cfg)
+                if not checked["ok"]:
+                    return {"ok": False, "stage": "validate", "rules": checked["rules"],
+                            "problems": checked["problems"], "operator_layer": checked["operator_layer"]}
             if body.get("behavior") is None:
                 return {"ok": False, "detail": "仅 behavior 纯配置体支持合成测试"}
             b = body["behavior"]
@@ -1517,6 +1934,8 @@ class Workbench:
         finally:
             if sink_dir:
                 shutil.rmtree(sink_dir, ignore_errors=True)
+            if tmp_val:
+                shutil.rmtree(tmp_val, ignore_errors=True)
 
 
 def _definition_view(value: Any) -> Any:
@@ -1530,14 +1949,24 @@ def _definition_view(value: Any) -> Any:
 
 
 def hot_sync(runtime: dict[str, Any]) -> dict[str, Any]:
-    """把已生成的新配置热装配进运行中的引擎（新增/删除/更新业务体，下一事务生效）。"""
+    """原子热装配：只接受已发布标记匹配的配置；先全量预构建+生活环境测试，再在事务边界切换。"""
     from .meta.resolver import Resolver
-    from .meta.assemble import BodyInstance
     from .runtime.spawn import CONSTANT_BODIES, BusinessInstance, gate
+    from .runtime.life_gate import evaluate as evaluate_life_gate
     from .engine.engine import remove_body
 
     base = Path(runtime.get("config_dir") or DEFAULT_CONFIG_DIR)
     cfg = load_config(base)
+    digest_now = pipeline.config_digest(cfg)
+    marker_path = base / ".published.json"
+    if not marker_path.exists():
+        return {"ok": False, "problems": [{"rule": "P5", "where": "publish", "detail": "缺少已发布标记，禁止热装配候选"}]}
+    try:
+        marker = json.loads(marker_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return {"ok": False, "problems": [{"rule": "P5", "where": "publish", "detail": f"发布标记损坏: {exc}"}]}
+    if marker.get("config_digest") != digest_now:
+        return {"ok": False, "problems": [{"rule": "P5", "where": "publish", "detail": "当前配置与已发布配置摘要不一致，禁止热装配"}]}
     gate(cfg, runtime["engine"].clock() or time.time())
     engine = runtime["engine"]
     loader = runtime["loader"]
@@ -1546,45 +1975,89 @@ def hot_sync(runtime: dict[str, Any]) -> dict[str, Any]:
                         if b.get("fn") and b.get("id") not in CONSTANT_BODIES})
     resolver = Resolver(loader)
     meta = runtime["meta"]
-    meta.projection = cfg
-    for stream in cfg.get("streams", []):
-        if stream.get("name") not in engine.bus.streams:
-            engine.bus.declare(stream)
     wanted = {b["id"]: b for b in cfg.get("bodies", []) if b.get("id") not in CONSTANT_BODIES}
     old_instances = runtime["instances"]
     old_business = {inst.id: inst for inst in old_instances if getattr(inst, "id", None) not in CONSTANT_BODIES}
-    # 删除已移除的体：通过引擎公开生命周期 API 清理订阅/计数/定时堆
-    for bid in list(old_business):
-        if bid not in wanted:
-            remove_body(engine, bid)
-    kept = [inst for inst in old_instances if getattr(inst, "id", None) in CONSTANT_BODIES]
+    const_instances = [inst for inst in old_instances if getattr(inst, "id", None) in CONSTANT_BODIES]
+    prepared: dict[str, Any] = {}
+    try:
+        for bid, body in wanted.items():
+            fn_ref = str(body.get("fn") or "")
+            if fn_ref:
+                resolver.bind(fn_ref, loader.lookup_body(body))
+            prepared[bid] = BusinessInstance(assemble(body, resolver))
+    except Exception as exc:
+        return {"ok": False, "stage": "assemble", "problems": [{"rule": "P5", "where": "hot_sync", "detail": f"{type(exc).__name__}: {exc}"}]}
+    contracts: dict[str, Any] = {c["name"]: c for c in (runtime.get("seed") or {}).get("streams", [])}
+    contracts.update({s["name"]: s for s in cfg.get("streams", []) if isinstance(s, dict) and s.get("name")})
+    life = evaluate_life_gate(cfg, list(prepared.values()), contracts)
+    if not life.get("ok"):
+        failed = [k for k, v in life.get("checks", {}).items() if not v.get("ok")]
+        return {"ok": False, "stage": "life_test", "problems": [{"rule": "P5", "where": "hot_sync", "detail": f"生活环境测试未通过: {failed}"}], "life_gate": life}
+    for stream in cfg.get("streams", []):
+        if stream.get("name") not in engine.bus.streams:
+            engine.bus.declare(stream)
     changed: list[str] = []
-    for bid, body in wanted.items():
-        prev = old_business.get(bid)
-        new_definition = assemble(body, None)
-        old_view = _definition_view(prev.definition if prev is not None else {})
-        if prev is not None and json.dumps(old_view, sort_keys=True, default=str) == json.dumps(_definition_view(new_definition), sort_keys=True, default=str):
-            kept.append(prev)
-            continue
-        if prev is not None:
-            remove_body(engine, bid)
-        fn_ref = str(body.get("fn") or "")
-        if fn_ref:
-            resolver.bind(fn_ref, loader.lookup_body(body))
-        inst = BusinessInstance(assemble(body, resolver))
+    kept: list[Any] = list(const_instances)
+    removed_old: list[Any] = []
+    added_new: list[Any] = []
+
+    def attach(inst: Any) -> None:
         engine.add_body(inst)
         for item in (inst.definition.get("subscribe") or {}).get("streams") or []:
             engine.bus.subscribe(inst.id, item["stream"], item.get("backpressure"))
         for spec in (inst.definition.get("timer") or {}).get("specs") or []:
             end = float("inf") if spec.get("end_time") == "inf" else float(spec["end_time"])
             engine.timer.register(inst.id, spec["kind"], float(spec["interval"]), end, engine.clock())
-        kept.append(inst)
-        changed.append(bid)
-    runtime["instances"] = kept
-    runtime["config"] = cfg
-    engine.switch_graph_version("config_workbench_apply")
-    return {"ok": True, "changed": changed, "bodies": sorted(wanted), "graph_version": engine.graph_version}
 
+    try:
+        for bid, prev in old_business.items():
+            if bid not in wanted:
+                remove_body(engine, bid)
+                removed_old.append(prev)
+        for bid, inst in prepared.items():
+            prev = old_business.get(bid)
+            if prev is not None:
+                old_view = _definition_view(prev.definition)
+                new_view = _definition_view(inst.definition)
+                if json.dumps(old_view, sort_keys=True, default=str) == json.dumps(new_view, sort_keys=True, default=str):
+                    kept.append(prev)
+                    continue
+                remove_body(engine, bid)
+                removed_old.append(prev)
+            attach(inst)
+            added_new.append(inst)
+            kept.append(inst)
+            changed.append(bid)
+    except Exception as exc:
+        for inst in added_new:
+            try:
+                remove_body(engine, inst.id)
+            except Exception:
+                pass
+        for prev in removed_old:
+            try:
+                attach(prev)
+                kept.append(prev)
+            except Exception:
+                pass
+        return {"ok": False, "stage": "switch", "problems": [{"rule": "P5", "where": "hot_sync", "detail": f"切换失败已回滚: {type(exc).__name__}: {exc}"}]}
+    ordered: list[Any] = []
+    seen: set[str] = set()
+    by_id = {inst.id: inst for inst in kept}
+    for inst in old_instances:
+        bid = getattr(inst, "id", None)
+        if bid in by_id and bid not in seen:
+            ordered.append(by_id[bid]); seen.add(bid)
+    for inst in kept:
+        if inst.id not in seen:
+            ordered.append(inst); seen.add(inst.id)
+    runtime["instances"] = ordered
+    runtime["config"] = cfg
+    meta.projection = cfg
+    engine.switch_graph_version("config_workbench_publish")
+    return {"ok": True, "changed": sorted(changed), "bodies": sorted(wanted), "graph_version": engine.graph_version,
+            "config_digest": digest_now, "life_gate": life}
 
 def cli_main(args: argparse.Namespace) -> int:
     wb = Workbench(Path(args.config_dir) if getattr(args, "config_dir", None) else None,
@@ -1604,11 +2077,17 @@ def cli_main(args: argparse.Namespace) -> int:
         return 0 if result.get("ok") else 1
     if cmd == "config-test":
         raw = json.loads(Path(args.file).read_text(encoding="utf-8")) if args.file else json.load(sys.stdin)
-        result = wb.test_body(raw.get("body") or raw)
+        result = wb.test_body(raw.get("body") or raw, streams=(raw.get("streams") if isinstance(raw, dict) else None))
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0 if result.get("ok") else 1
     if cmd == "config-apply":
         result = wb.apply_existing()
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0 if result.get("ok") else 1
+    if cmd == "config-publish":
+        result = wb.publish_body(args.id, reason=getattr(args, "reason", "publish"),
+                                 approvals=getattr(args, "approval", []),
+                                 release_type=getattr(args, "release_type", "candidate"))
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0 if result.get("ok") else 1
     return 2

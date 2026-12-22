@@ -1,6 +1,6 @@
 {
   "evidence": "UI-BROWSER-E2E-R18",
-  "url": "http://127.0.0.1:47281/?ws=47282",
+  "url": "http://127.0.0.1:35353/?ws=35354",
   "headless_chromium": "/usr/local/bin/chromium",
   "all_ok": true,
   "steps": [
@@ -93,7 +93,7 @@
       "ok": true,
       "detail": {
         "ok": true,
-        "generated_py": "/tmp/ui-e2e-r18-1k16ovwb/artifacts/probe.ui_r18.generated.py",
+        "generated_py": "/tmp/ui-e2e-r18-s1kcu4so/artifacts/probe.ui_r18.generated.py",
         "exists": true
       }
     },
@@ -260,7 +260,7 @@
       "step": "26_next_trigger_readonly_display",
       "ok": true,
       "detail": {
-        "next_trigger_text": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"interval\":1,\"end_time\":\"inf\",\"next_trigger\":1797837919.6483474,\"readonly"
+        "next_trigger_text": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"interval\":1,\"end_time\":\"inf\",\"next_trigger\":1797910025.6663015,\"readonly"
       }
     },
     {
@@ -422,7 +422,7 @@
         "cache_present": true,
         "diff_lines": "定义 diff 16 行差异L3 -   \"role\": \"回滚前临时角色R29\",",
         "gen_diff": "生成 diff 2 行差异L11 -     window_n = int(_p.get('window', 5))",
-        "risk": "风险标记 medium(定义有变更未应用) 审计风险: [{\"seq\":1,\"kind\":\"change\",\"risk\":\"low\"},{\"seq\":9,\"kind\":\"change\",\"risk\":\"low\"}]",
+        "risk": "风险标记 medium(定义有变更未应用) 审计风险: [{\"seq\":12,\"kind\":\"lifecycle\",\"risk\":\"high\"},{\"seq\":14,\"kind\":\"change\",\"risk\":\"high\"}]",
         "tests": "测试结果 {\"ok\":true,\"inputs\":30,\"outputs_count\":26,\"layers\":[{\"layer\":\"L1 编译\",\"ok\":true,\"detail\":\"generated 1889 bytes\"},{\"layer\":\"L2 行为\",\"ok\":true,\"detail\":\"same e",
         "v2_applied": true
       }
@@ -446,9 +446,9 @@
       "detail": {
         "filter": "rollback",
         "filtered_count": 1,
-        "jump_seq": "10",
+        "jump_seq": "19",
         "jump_found": "1",
-        "jump_excerpt": "{\"data\":{\"body_id\":\"probe.ui_r18\",\"from\":\"aa8caf7c483e\",\"reason\":\"workbench rollback\",\"test_result\":{\"ok\":true,\"validate\":true},\"to\":\"ef7ae049451a\"},\"hash\":\"e57"
+        "jump_excerpt": "{\"data\":{\"body_id\":\"probe.ui_r18\",\"from\":\"aa8caf7c483e\",\"reason\":\"workbench rollback\",\"test_result\":{\"life_gate\":true,\"ok\":true,\"same_engine\":true},\"to\":\"ef7ae0"
       }
     },
     {
@@ -458,7 +458,7 @@
         "task_ok": true,
         "changeset_ok": true,
         "lock_ok": true,
-        "collab_panel_excerpt": "面板:collab | {\"ok\":true,\"records\":[{\"data\":{\"actor\":\"user\",\"body_id\":\"probe.ui_r18\",\"kind\":\"add_comment\",\"text\":\"R19 browser E2E comment\"},\"hash\":\"bcd51b4d77298400672dd2eb42700613e23911378a231a6855041501f0329273\",\"kind\":\""
+        "collab_panel_excerpt": "面板:collab | {\"ok\":true,\"records\":[{\"data\":{\"actor\":\"user\",\"body_id\":\"probe.ui_r18\",\"kind\":\"add_comment\",\"text\":\"R19 browser E2E comment\"},\"hash\":\"b54dc27190367c2b3cf502fe528e78137e353827ba8d840673108ee8cd4deb48\",\"kind\":\""
       }
     },
     {
@@ -592,6 +592,11 @@
               "rule": "R3",
               "where": "probe.ui_r18",
               "detail": "引用未声明流: factor.r30_missing"
+            },
+            {
+              "rule": "R14",
+              "where": "factor_calc",
+              "detail": "订阅的流 factor.ui_r18 未声明或缺上游产出者"
             }
           ]
         },
@@ -625,8 +630,17 @@
       "ok": true,
       "detail": {
         "in_engine": true,
-        "sink_frames": 8,
+        "sink_frames": 5,
         "config_digest": null
+      }
+    },
+    {
+      "step": "24b_delete_publish",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "state": "Archived",
+        "problems": null
       }
     },
     {
@@ -636,7 +650,7 @@
         "selected": "probe.ui_r18",
         "ok": true,
         "gone": true,
-        "apply_requested": true
+        "apply_requested": null
       }
     }
   ],
@@ -705,6 +719,9 @@
     "edge_valid": {
       "ok": true
     },
+    "edge_publish": {
+      "ok": true
+    },
     "test_layers": {
       "ok": true,
       "outputs_count": 26
@@ -729,10 +746,137 @@
       "ok": true,
       "problems": []
     },
+    "ai_adopt_publish": {
+      "ok": true
+    },
     "delete": {
+      "ok": true
+    },
+    "delete_publish": {
       "ok": true
     }
   },
   "engine_errors": [],
-  "summary_sha256": "6370adcf7567af0dff94d5f714fdbd63818eb79a4271b94283527215cc1a35b9"
+  "apply_results": [
+    {
+      "ok": true,
+      "stage": null,
+      "changed": [
+        "probe.ui_r18"
+      ],
+      "bodies": [
+        "dashboard_view",
+        "delay_feedback",
+        "delta.gen",
+        "exec.order",
+        "factor.perf",
+        "factor_calc",
+        "materializer",
+        "materializer.record",
+        "probe.ui_r18",
+        "signal_pool",
+        "sink.factor",
+        "src.signal",
+        "test.runner",
+        "tick_source"
+      ],
+      "problems": []
+    },
+    {
+      "ok": true,
+      "stage": null,
+      "changed": [
+        "factor_calc"
+      ],
+      "bodies": [
+        "dashboard_view",
+        "delay_feedback",
+        "delta.gen",
+        "exec.order",
+        "factor.perf",
+        "factor_calc",
+        "materializer",
+        "materializer.record",
+        "probe.ui_r18",
+        "signal_pool",
+        "sink.factor",
+        "src.signal",
+        "test.runner",
+        "tick_source"
+      ],
+      "problems": []
+    },
+    {
+      "ok": true,
+      "stage": null,
+      "changed": [],
+      "bodies": [
+        "dashboard_view",
+        "delay_feedback",
+        "delta.gen",
+        "exec.order",
+        "factor.perf",
+        "factor_calc",
+        "materializer",
+        "materializer.record",
+        "probe.ui_r18",
+        "signal_pool",
+        "sink.factor",
+        "src.signal",
+        "test.runner",
+        "tick_source"
+      ],
+      "problems": []
+    },
+    {
+      "ok": true,
+      "stage": null,
+      "changed": [
+        "ai.r30ai"
+      ],
+      "bodies": [
+        "ai.r30ai",
+        "dashboard_view",
+        "delay_feedback",
+        "delta.gen",
+        "exec.order",
+        "factor.perf",
+        "factor_calc",
+        "materializer",
+        "materializer.record",
+        "probe.ui_r18",
+        "signal_pool",
+        "sink.factor",
+        "src.signal",
+        "test.runner",
+        "tick_source"
+      ],
+      "problems": []
+    },
+    {
+      "ok": true,
+      "stage": null,
+      "changed": [
+        "factor_calc"
+      ],
+      "bodies": [
+        "ai.r30ai",
+        "dashboard_view",
+        "delay_feedback",
+        "delta.gen",
+        "exec.order",
+        "factor.perf",
+        "factor_calc",
+        "materializer",
+        "materializer.record",
+        "signal_pool",
+        "sink.factor",
+        "src.signal",
+        "test.runner",
+        "tick_source"
+      ],
+      "problems": []
+    }
+  ],
+  "summary_sha256": "7b44fa8cf83d885de59f5b264521fa40a640da8d1042ef9ed12a1303f35984f1"
 }

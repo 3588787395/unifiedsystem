@@ -9,6 +9,7 @@
 """
 from __future__ import annotations
 
+import json
 import time
 from pathlib import Path
 from typing import Any, Callable
@@ -30,6 +31,13 @@ from ..resources.loader import ResourceLoader
 CONFIG_DIR = Path(__file__).resolve().parent.parent / "config"
 CONSTANT_BODIES = frozenset({"meta.self", "term.display"})
 
+
+
+def pipeline_digest(config: dict[str, Any]) -> str:
+    from ..core.hash import digest as core_digest
+    clean = {"project": config.get("project"), "streams": config.get("streams"),
+             "events": config.get("events"), "bodies": config.get("bodies")}
+    return core_digest(clean)
 
 class BoundaryViolation(RuntimeError):
     """配置未通过结界：系统里不存在。"""
@@ -80,7 +88,40 @@ def spawn(clock: Callable[[], float] | None = None, config_dir: Path | None = No
     meta.resolver = resolver
 
     config = load_config(base_dir)
+    # 未发布候选门禁：活动配置摘要若与审计区中尚未 Published/Archived 的候选一致，拒绝启动。
+    try:
+        from ..core.hash import digest as _digest
+        from ..meta.config_loader import declared_streams as _ds
+        audit_dir = base_dir.parent / "audit"
+        cand_dir = audit_dir / "candidates"
+        if cand_dir.exists():
+            cfg_digest = pipeline_digest(config)
+            life_path = audit_dir / "lifecycle.json"
+            states = json.loads(life_path.read_text(encoding="utf-8")) if life_path.exists() else {}
+            for cp in cand_dir.glob("*.json"):
+                try:
+                    cand = json.loads(cp.read_text(encoding="utf-8"))
+                except Exception:
+                    continue
+                if cand.get("config_digest") == cfg_digest:
+                    bid = str(cand.get("id") or "")
+                    if states.get(bid, "Draft") not in ("Published", "Archived"):
+                        raise BoundaryViolation(f"存在未审核发布的候选 {bid}（状态 {states.get(bid, 'Draft')}），拒绝加载配置")
+    except BoundaryViolation:
+        raise
+    except Exception:
+        pass
     gate(config, engine.clock() or time.time())
+    # R2 资源线检查：fn 必须解析到可调用资源/生成物
+    missing_fns = []
+    for b in config.get("bodies", []):
+        if b.get("id") in CONSTANT_BODIES:
+            continue
+        ref = str(b.get("fn") or "")
+        if not ref or ref not in loader.keys():
+            missing_fns.append(f"{b.get('id')}:{ref}")
+    if missing_fns:
+        raise BoundaryViolation(f"配置未过资源线（R2）：未知或缺失 fn {missing_fns[:4]}")
     meta.projection = config  # 静态投影：装配时下发的同一份配置，不冒充运行期证据
 
     instances: list[Any] = []

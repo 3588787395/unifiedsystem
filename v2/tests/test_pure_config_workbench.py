@@ -62,7 +62,7 @@ def test_workbench_validate_test_generate_rsi14_pure_config(tmp_workbench):
     body, stream = _template(wb)
     val = wb.validate_payload({"body": body, "streams": [stream]})
     assert val["ok"], val
-    tested = wb.test_body(body)
+    tested = wb.test_body(body, streams=[stream])
     assert tested["ok"] and tested["outputs_count"] == 17
     result = wb.put_body({"body": body, "streams": [stream], "test": True})
     assert result["ok"], result
@@ -112,6 +112,8 @@ def test_hot_sync_adds_body_and_engine_computes_rsi(tmp_path):
     assert "probe.rsi14" not in runtime["engine"].bodies
     body, stream = _template(wb)
     assert wb.put_body({"body": body, "streams": [stream]})["ok"]
+    pub = wb.publish_body("probe.rsi14", approvals=["human:reviewer-a"])
+    assert pub["ok"], pub
     applied = hot_sync(runtime)
     assert "" == "" and "probe.rsi14" in applied["changed"]
     assert "probe.rsi14" in runtime["engine"].bodies
@@ -150,12 +152,13 @@ def test_workbench_http_api_and_apply_callback(tmp_workbench):
         assert set(["config-put", "config-delete", "config-list", "config-test"]).issubset(set(st["cli_write_commands"]))
         body, stream = _template(wb)
         assert call("/api/workbench/validate", {"body": body, "streams": [stream]})["ok"]
-        assert call("/api/workbench/test", {"body": body})["ok"]
+        assert call("/api/workbench/test", {"body": body, "streams": [stream]})["ok"]
         saved = call("/api/workbench/body", {"body": body, "streams": [stream], "apply": True})
-        assert saved["ok"] and saved.get("apply_requested") and calls == [1]
+        assert saved["ok"] and saved.get("pending_publish") and calls == []
         st2 = call("/api/workbench/state")
         assert "probe.rsi14" in {b["id"] for b in st2["bodies"]} and "sdk.factor.rsi14" in st2["generated_refs"]
-        assert call("/api/workbench/apply", {})["ok"] and len(calls) == 2
+        assert call("/api/workbench/publish", {"id": "probe.rsi14", "approvals": ["human:reviewer-a"]})["ok"] and calls == [1]
+        assert call("/api/workbench/apply", {})["ok"] and len(calls) == 1
     finally:
         server.stop()
 
@@ -187,7 +190,9 @@ def test_pure_config_canvas_frame_contains_new_card(tmp_path):
     runtime = spawn(clock=lambda: 1.0, config_dir=cfg_dir, artifacts_dir=art_dir)
     body, stream = _template(wb)
     assert wb.put_body({"body": body, "streams": [stream]})["ok"]
-    hot_sync(runtime)
+    assert wb.publish_body("probe.rsi14", approvals=["human:reviewer-a"])["ok"]
+    hs = hot_sync(runtime)
+    assert hs["ok"], hs
     runtime["engine"].publish("meta.config.changes", runtime["engine"]._envelope("Command", "ConfigChange", "meta.self", runtime["config"], 1.0))
     for _ in range(6):
         runtime["engine"].tick()
@@ -237,7 +242,7 @@ def test_behavior_semantics_required_for_all_kinds(tmp_workbench):
     wb, cfg_dir, _ = tmp_workbench
     tick, tick_streams = _tick_body(wb)
     assert wb.validate_payload({"body": tick, "streams": tick_streams})["ok"]
-    assert wb.test_body(tick)["ok"] is True
+    assert wb.test_body(tick, streams=tick_streams)["ok"] is True
     # tick_source 必须有 timer：无 timer 是永远不触发的空壳，必须被拒
     dead = json.loads(json.dumps(tick))
     dead["id"] = "probe.deadfix"
@@ -250,11 +255,11 @@ def test_behavior_semantics_required_for_all_kinds(tmp_workbench):
     # recorder 是合法行为，自测不得再套 rolling_indicator 的输出条数公式
     rec, rec_streams = _recorder_body(wb)
     assert wb.validate_payload({"body": rec, "streams": rec_streams})["ok"]
-    assert wb.test_body(rec)["ok"] is True
+    assert wb.test_body(rec, streams=rec_streams)["ok"] is True
     # rolling_indicator 的 behavior.window 有效，params 不写 window 时自测也必须用 behavior.window
     body, stream = _template(wb)
     body["params"] = {}
-    assert wb.test_body(body)["ok"] is True and wb.test_body(body)["outputs_count"] == 17
+    assert wb.test_body(body, streams=[stream])["ok"] is True and wb.test_body(body, streams=[stream])["outputs_count"] == 17
 
 
 def test_behavior_output_stream_must_match_produce_stream(tmp_workbench):
@@ -278,7 +283,7 @@ def test_behavior_output_stream_must_match_produce_stream(tmp_workbench):
     mismatch["params"] = {"window": 5}
     val2 = wb.validate_payload({"body": mismatch, "streams": [stream]})
     assert val2["ok"], val2
-    assert wb.test_body(mismatch)["ok"] is True
+    assert wb.test_body(mismatch, streams=[stream])["ok"] is True
 
 
 def test_put_body_test_failure_blocks_commit(tmp_workbench, monkeypatch):
@@ -288,7 +293,7 @@ def test_put_body_test_failure_blocks_commit(tmp_workbench, monkeypatch):
     stream = json.loads(json.dumps(stream)); stream["name"] = "factor.testgate"
     body["produce"] = [{"stream": "factor.testgate", "payload": "snapshot"}]
     body["behavior"]["output_stream"] = "factor.testgate"
-    monkeypatch.setattr(wb, "test_body", lambda raw: {"ok": False, "detail": {"diff": ["forced failure"]}})
+    monkeypatch.setattr(wb, "test_body", lambda raw, **kw: {"ok": False, "detail": {"diff": ["forced failure"]}})
     res = wb.put_body({"body": body, "streams": [stream], "test": True})
     assert res["ok"] is False and res.get("stage") == "test"
     assert not (cfg_dir / "bodies" / "probe.testgate").exists()
@@ -390,8 +395,11 @@ def test_same_fn_multiple_bodies_bind_own_generated_artifact(tmp_workbench):
     b2["produce"] = [{"stream": "probe.same2.out", "payload": "snapshot"}]
     s2 = [dict(st[0], name="probe.same2.out")]
     r1 = wb.put_body({"body": b1, "streams": s1})
+    assert r1["ok"], r1
+    assert wb.publish_body("probe.same1", approvals=["human:reviewer-a"])["ok"]
     r2 = wb.put_body({"body": b2, "streams": s2})
-    assert r1["ok"] and r2["ok"], (r1, r2)
+    assert r2["ok"], r2
+    assert wb.publish_body("probe.same2", approvals=["human:reviewer-a"])["ok"]
     now = [1000.0]
     rt = spawn(clock=lambda: now[0], config_dir=cfg_dir, artifacts_dir=art_dir)
     for _ in range(2):
@@ -459,7 +467,7 @@ def test_rolling_trigger_kind_and_params_validation(tmp_workbench):
     b["behavior"]["input_field"] = "close"
     st = dict(stream, name=b["behavior"]["output_stream"])
     assert wb.validate_payload({"body": b, "streams": [st]})["ok"] is True
-    tb = wb.test_body(b)
+    tb = wb.test_body(b, streams=[st])
     assert tb["ok"] is True and tb.get("outputs_count") == tb.get("expected_outputs") == 26, tb
     for bad in (0, 1, -3, "abc", True):
         badb = json.loads(json.dumps(b)); badb["id"] = f"probe.roll_bad_{str(bad).replace('-', 'n')}"

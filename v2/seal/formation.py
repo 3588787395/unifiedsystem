@@ -176,6 +176,7 @@ def validate(
     declared_streams: set[str],
     hash_mismatches: list[str] | None = None,
     now: float = 0.0,
+    known_fns: set[str] | None = None,
 ) -> dict[str, Any]:
     problems: list[dict[str, str]] = []
     forms: dict[str, str] = {}
@@ -227,6 +228,8 @@ def validate(
             # R2 fn 签名 + 效果声明
             if not node.get("fn") or not isinstance(node.get("fn"), str):
                 fail("R2", nid, "缺 fn 或 fn 类型错误（引擎无法调用）")
+            elif known_fns is not None and node.get("fn") not in known_fns:
+                fail("R2", nid, f"fn 未解析到可调用资源: {node.get('fn')}")
             effects = set(node.get("effects") or FN_EFFECTS) if isinstance(node.get("effects") or [], (list, tuple)) else {str(node.get("effects"))}
             if effects - FN_EFFECTS:
                 fail("R2", nid, f"fn 效果声明非法: {sorted(effects - FN_EFFECTS)}")
@@ -354,9 +357,16 @@ def validate(
             ab = produce[a] & consume.get(b, set())
             ba = produce[b] & consume.get(a, set())
             if ab and ba:
-                delayed = any("delay" in (u or "").lower() for u in (a, b))
-                if not delayed:
-                    fail("R9", f"{a}|{b}", "双向订阅但无延迟统一体打断")
+                by_id = {str(u.get("id") or ""): u for u in units}
+                def explicit_buffer(uid: str) -> bool:
+                    u = by_id.get(uid) or {}
+                    params = u.get("params") if isinstance(u.get("params"), dict) else {}
+                    delay = params.get("delay")
+                    has_delay = isinstance(delay, (int, float)) and not isinstance(delay, bool) and delay > 0
+                    has_timer = bool(u.get("timer"))
+                    return has_delay and has_timer
+                if not any(explicit_buffer(u) for u in (a, b)):
+                    fail("R9", f"{a}|{b}", "双向订阅但无显式延迟/缓冲统一体打断（需 params.delay>0 且 timer）")
 
     # ---------- R12 产物哈希
     for mismatch in hash_mismatches or []:

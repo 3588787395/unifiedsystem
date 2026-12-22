@@ -62,16 +62,20 @@ class MetaBody:
         if kind == CONFIG_EVENT:
             config = event.get("payload", {})
             report = self._apply_config(config, event)
-            generated = self._generated()
+            generated = {"generated": [], "problems": []}
+            if report.get("ok"):
+                generated = self._generated()
             out.append({"stream": FRAME_STREAM, "kind": "RenderFrame", "payload": self._frame()})
-            out.append({"stream": GENERATED_STREAM, "kind": "BodiesGenerated", "payload": generated})
+            if report.get("ok"):
+                out.append({"stream": GENERATED_STREAM, "kind": "BodiesGenerated", "payload": generated})
             problems = list(report.get("problems") or [])
             for item in generated.get("problems") or []:
                 problems.append({"rule": "ASSEMBLE", "where": str(item.get("id") or ""), "detail": str(item.get("detail") or "")})
             if problems:
                 rules = list(report.get("rules") or [])
-                if any(p.get("rule") == "ASSEMBLE" for p in problems) and "ASSEMBLE" not in rules:
-                    rules.append("ASSEMBLE")
+                for p in problems:
+                    if p.get("rule") and p["rule"] not in rules:
+                        rules.append(p["rule"])
                 out.append({"stream": PROBLEM_STREAM, "kind": EVENT_KIND_PROBLEM, "payload": {"ok": False, "rules": rules, "problems": problems, "config_digest": digest(config)}})
         elif kind == "RuntimeSample":
             self.state["运行"] = event.get("payload", {})
@@ -100,12 +104,35 @@ class MetaBody:
 
     # ---------------------------------------------- 1. 处理配置变更
     def _apply_config(self, config: dict[str, Any], event: dict[str, Any]) -> dict[str, Any]:
-        self.state["配置库"] = config
-        self.state["变更历史"].append({"seq": event.get("seq"), "ts": event.get("ts"), "digest": digest(config)})
+        from ..seal.body_form import check_derivation
         report = validate(config, self.declared_streams, None, 0.0)
+        problems = list(report.get("problems") or [])
+        for body in config.get("bodies", []) or []:
+            if not isinstance(body, dict):
+                continue
+            bid = str(body.get("id") or "<anon>")
+            try:
+                errs = check_derivation(body, derive(body))
+            except Exception as exc:
+                errs = [f"色身派生异常: {exc}"]
+            for err in errs:
+                problems.append({"rule": "R7", "where": bid, "detail": str(err)})
+        if problems:
+            rules = sorted({p.get("rule", "R7") for p in problems}, key=lambda r: int(str(r)[1:]) if str(r)[1:].isdigit() else 99)
+            report = {"ok": False, "rules": rules, "problems": problems, "forms": report.get("forms") or {}}
+        self.state["变更历史"].append({"seq": event.get("seq"), "ts": event.get("ts"), "digest": digest(config), "accepted": bool(report.get("ok"))})
         self.state["管线状态"]["formation"] = report
-        self.state["索引"] = {u.get("id"): {"form": f"F{form_number(u):02d}", "category": u.get("category")} for u in config.get("bodies", [])}
         self.state["管线状态"]["valid"] = bool(report.get("ok"))
+        # 闸门面板反映最近一次被评估的配置（含被拒候选），可运行配置库仍只在通过时更新
+        self.state["管线状态"]["checked_config"] = config
+        if not report.get("ok"):
+            where = str((problems[0] if problems else {}).get("where") or "")
+            bid = where if where and where not in ("<global>", "bodies") else str(((config.get("bodies") or [{}])[0]).get("id") or "未命名")
+            rec = {"id": bid, "gate": "协议/色身", "reason": "; ".join(f"{p.get('rule')} {p.get('detail')}" for p in problems)[:200], "ts": event.get("ts"), "digest": digest(config)}
+            self.state.setdefault("被拦配置", []).append(rec)
+            return report
+        self.state["配置库"] = config
+        self.state["索引"] = {u.get("id"): {"form": f"F{form_number(u):02d}", "category": u.get("category")} for u in config.get("bodies", [])}
         return report
 
     # ---------------------------------------------- 2. 解释配置 → 渲染帧
@@ -201,7 +228,8 @@ class MetaBody:
         orphans = [s for s in sorted(broken) if s not in subscribed and produced_by.get(s)]
         links = design.route_edges(edges, bodies, positions, orphans, show_labels=False)
         bounds = _bounds(positions, prims)
-        prims.extend(cv.gate_panel_primitives(_gate_rows(config, self.declared_streams)))
+        gate_cfg = self.state.get("管线状态", {}).get("checked_config") or config
+        prims.extend(cv.gate_panel_primitives(_gate_rows(gate_cfg, self.declared_streams)))
         model = boundary.build_model(config, report, tests, list(self.state.get("被拦配置") or []))
         return boundary.boundary_primitives(bounds, model) + links + prims
 

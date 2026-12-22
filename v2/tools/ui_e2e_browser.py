@@ -33,10 +33,14 @@ def main() -> int:
     runtime = spawn(clock=lambda: time.time(), config_dir=cfg_dir, artifacts_dir=art_dir)
     engine, meta, sink = runtime["engine"], runtime["meta"], runtime["sink"]
     wb = Workbench(cfg_dir, art_dir, meta=meta)
-    stop = threading.Event(); errors = []
+    stop = threading.Event(); errors = []; apply_results = []
     def on_apply():
         try:
-            hot_sync(runtime)
+            res = hot_sync(runtime)
+            apply_results.append({"ok": res.get("ok"), "stage": res.get("stage"), "changed": res.get("changed"),
+                                  "bodies": res.get("bodies"), "problems": (res.get("problems") or [])[:1]})
+            if not res.get("ok"):
+                errors.append("hot_sync: " + json.dumps(res, ensure_ascii=False)[:300])
             engine.publish("meta.config.changes", engine._envelope("Command", "ConfigChange", "meta.self", runtime["config"], time.time()))
         except Exception as e:
             errors.append(f"on_apply: {type(e).__name__}: {e}")
@@ -79,7 +83,7 @@ def main() -> int:
             blank_id = page.locator("#f-id").input_value(); blank_json = json.loads(page.locator("#wb-body-json").input_value())
             rec("02b_blank_body_named_template", blank_id == "blank.op" and blank_json.get("id") == "blank.op" and blank_json.get("role") != "", {"id": blank_id, "role": blank_json.get("role")})
             # 填表单：纯配置新统一体
-            vals = {"#f-id": "probe.ui_r18", "#f-fn": "sdk.factor.ui_r18", "#f-window": "5", "#f-out": "factor.ui_r18", "#f-outf": "ui_r18", "#f-role": "浏览器E2E测试体", "#f-state-fields": "window,last,count", "#f-subscribe": "market.bars", "#f-produce": "factor.ui_r18", "#f-state-schema": "factor.ui_r18", "#f-state-version": "1.0.0"}
+            vals = {"#f-id": "probe.ui_r18", "#f-fn": "sdk.factor.ui_r18", "#f-window": "5", "#f-out": "factor.ui_r18", "#f-outf": "ui_r18", "#f-role": "浏览器E2E测试体", "#f-state-fields": "window,last,count", "#f-subscribe": "market.bars", "#f-produce": "factor.ui_r18", "#f-state-schema": "factor.ui_r18", "#f-state-version": "1.0.0", "#f-approval": "human:e2e-reviewer"}
             for sel, v in vals.items():
                 page.fill(sel, v)
             page.select_option("#f-ind", "sma")
@@ -248,6 +252,14 @@ def main() -> int:
             page.fill("#edge-from", "probe.ui_r18"); page.fill("#edge-to", "factor_calc"); page.fill("#edge-stream", "factor.ui_r18")
             with page.expect_response(lambda r: "/api/workbench/edge" in r.url) as ri: page.click("#edge-add")
             er2 = ri.value.json(); responses["edge_valid"] = er2; page.wait_for_timeout(400)
+            # 连线变更会为下游统一体生成配置候选；按设计必须以人类审批发布后才算生效
+            if er2.get("ok") and er2.get("pending_publish"):
+                edge_pub = page.evaluate("""async () => {
+                    const r = await fetch('/api/workbench/publish', {method:'POST', headers:{'Content-Type':'application/json'},
+                        body: JSON.stringify({id:'factor_calc', reason:'edge config change', approvals:[document.getElementById('f-approval').value || 'human:e2e-reviewer']})});
+                    return await r.json();
+                }""")
+                responses["edge_publish"] = edge_pub; page.wait_for_timeout(500)
             edge_list_txt = page.locator("#edge-list").inner_text()
             page.fill("#wb-stream-json", json.dumps(tpl_stream, ensure_ascii=False))
             rec("29_h6_edge_and_stream_contract_draft", draft.get("name") == "factor.ui_r18" and draft.get("schema") == "Factor" and draft.get("draft") is True and er2.get("ok") is True and "factor_calc" in edge_list_txt,
@@ -447,6 +459,13 @@ def main() -> int:
             rejected_in_cfg = "ai.r30reject" in {b.get("id") for b in (load_config(cfg_dir).get("bodies") or [])}
             rec("43_h17_ai_adopt_definition_api_reject_zero_change", ai_r30.get("ok") is True and adopt.get("ok") is True and digest_after_adopt != digest_before_ai and adopted_in_cfg and ai_r30_reject.get("ok") is True and digest_after_reject == digest_before_reject and not rejected_in_cfg,
                 {"adopt": {"ok": adopt.get("ok"), "id": adopt.get("id"), "digest_changed": digest_after_adopt != digest_before_ai, "in_config": adopted_in_cfg}, "reject": {"digest_unchanged": digest_after_reject == digest_before_reject, "in_config": rejected_in_cfg}})
+            # 采纳生成的候选须经人类审批发布，避免后续发布/删除被其他未发布候选拦截
+            adopt_pub = page.evaluate("""async () => {
+                const r = await fetch('/api/workbench/publish', {method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({id:'ai.r30ai', reason:'AI adopt publish', approvals:[document.getElementById('f-approval').value || 'human:e2e-reviewer']})});
+                return await r.json();
+            }""")
+            responses["ai_adopt_publish"] = adopt_pub; page.wait_for_timeout(500)
             shot(page, "05-extended-controls.png")
             # 关闭工作台，检查运行期引擎与画布帧
             page.click("#wb-head-close"); page.wait_for_timeout(700)
@@ -458,7 +477,11 @@ def main() -> int:
             page.click("#btn-workbench"); page.wait_for_selector("#wb-overlay", state="visible", timeout=8000); page.wait_for_timeout(400)
             sel_id = page.locator("#f-id").input_value()
             with page.expect_response(lambda r: "/api/workbench/definitions" in r.url) as ri: page.click("#wb-delete")
-            dl = ri.value.json(); responses["delete"] = dl; page.wait_for_timeout(900)
+            dl = ri.value.json(); responses["delete"] = dl; page.wait_for_timeout(400)
+            # 删除进入候选，需人类审批发布后由运行期热同步移除
+            with page.expect_response(lambda r: "/api/workbench/publish" in r.url) as ri: page.click("#wb-publish")
+            dp = ri.value.json(); responses["delete_publish"] = dp; page.wait_for_timeout(900)
+            rec("24b_delete_publish", dp.get("ok") is True, {k: dp.get(k) for k in ("ok", "state", "problems")})
             gone = "probe.ui_r18" not in engine.bodies
             rec("24_delete_removes_from_engine", sel_id == "probe.ui_r18" and dl.get("ok") is True and gone, {"selected": sel_id, "ok": dl.get("ok"), "gone": gone, "apply_requested": dl.get("apply_requested")})
             page.click("#wb-head-close"); page.wait_for_timeout(600)
@@ -474,7 +497,7 @@ def main() -> int:
     ok = all(s["ok"] for s in steps) and not errors
     out = {"evidence": "UI-BROWSER-E2E-R18", "url": url, "headless_chromium": "/usr/local/bin/chromium", "all_ok": ok,
            "steps": steps, "screenshots": shots, "responses_summary": {k: {kk: v.get(kk) for kk in ("ok", "outputs_count", "hash", "problems") if kk in v} for k, v in responses.items()},
-           "engine_errors": errors}
+           "engine_errors": errors, "apply_results": apply_results}
     out["summary_sha256"] = hashlib.sha256(json.dumps(out, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
     (EVID / "ui-e2e-evidence.json").write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"all_ok": ok, "steps": [(s["step"], s["ok"]) for s in steps], "errors": errors}, ensure_ascii=False))

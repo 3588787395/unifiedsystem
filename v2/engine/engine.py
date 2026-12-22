@@ -100,7 +100,10 @@ class Engine:
 
     def _decode_body_snapshots(self) -> dict[str, Any]:
         planned: dict[str, Any] = {}
-        for body_id in self.bodies:
+        for body_id, body in self.bodies.items():
+            meta = self.snapshots.meta(body_id)
+            if str(meta.get("version")) != str(body.version):
+                raise ValueError(f"快照版本不匹配: {body_id} 快照={meta.get('version')} 实例={body.version}")
             raw = self.snapshots.get(body_id)
             try:
                 planned[body_id] = json.loads(raw.decode("utf-8"))
