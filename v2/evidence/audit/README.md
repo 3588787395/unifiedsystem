@@ -197,3 +197,8 @@
 
 - 目录：`VERDICT-95-r56-post-fix-2/`，文件：`统一体系统v2-R56修复后独立复核结论-第二次.md` 与 `MANIFEST.json`。
 - 裁决：**R56 修复后最终程序/内部证据复核 PASS**（claims 404=400+4、R56 修订版 36 条/11 源、independence 49/0、test_first 89/0、LOCK_OK、clean-clone 706 passed、归档 0 mismatch）；**稳定版放行 FAIL**（人类终审、外部 G1/G2、R50–R56 托管 CI/v2-seal 开放）。P1：无，P2：无新增阻断项。
+
+## VERDICT-96（R56 修复后第三次补充确认·最终）
+
+- 目录：`VERDICT-96-r56-final/`，文件：`统一体系统v2-R56修复后独立复核结论-第三次.md` 与 `MANIFEST.json`。
+- 裁决：**R56 最终程序/内部证据复核 PASS**（P0=0、P1=0、P2=2 非阻断：终审包历史段旧“当前”措辞、pointer scope 概括）；**稳定版放行 FAIL**（人类终审、外部 G1/G2、R50–R56 托管 CI/v2-seal、STAGE-4 与 REQ/NC 开放项不得由 AI 替代）。
