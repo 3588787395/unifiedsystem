@@ -205,7 +205,7 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
                 result = wb.apply_existing()
             elif path == "/api/workbench/publish":
                 result = wb.publish_body(str(data.get("id") or ""), reason=str(data.get("reason") or "publish"),
-                                         approvals=data.get("approvals"), release_type=str(data.get("release_type") or "candidate"))
+                                         approvals=data.get("approvals"), release_type=str(data.get("release_type") or "candidate"), release_notes=data.get("release_notes"))
                 if result.get("ok") and callable(getattr(self.server, "on_apply", None)):
                     self.server.on_apply()
                     result["apply_requested"] = True

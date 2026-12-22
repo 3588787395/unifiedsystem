@@ -864,10 +864,15 @@ class Workbench:
             except Exception:
                 seq = 0
         nxt = seq + 1
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({"seq": nxt}, ensure_ascii=False) + "\n", encoding="utf-8")
         base = str((((body_cfg or {}).get("state") or {}).get("version")) or (body_cfg or {}).get("version") or "1.0.0")
         return f"{base}-release.{nxt}"
+
+    def _commit_release_version(self, version: str) -> None:
+        path = self.audit_dir / "release-version.json"
+        try: nxt = int(str(version).rsplit(".", 1)[-1])
+        except Exception: return
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"seq": nxt}, ensure_ascii=False) + "\n", encoding="utf-8")
 
     def _migration_check(self, old: dict[str, Any] | None, new: dict[str, Any] | None) -> dict[str, Any]:
         if not old or not new:
@@ -1043,6 +1048,7 @@ class Workbench:
                 self._push_version(body_id)
             try:
                 self._atomic_apply_candidate(body_id, cand_dir, cand)
+                self._commit_release_version(version)
                 self._push_version(body_id)
                 if cand.get("op") == "delete":
                     removed_streams = cand.get("removed_streams") or []

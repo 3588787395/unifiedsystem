@@ -655,6 +655,26 @@ def status_report() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------- CLI
+import re  # noqa: E402  人类审批校验用（置于末尾保持历史行号稳定）
+
+
+def is_human_approver(approver: Any) -> bool:
+    """审批人必须是可识别的人类：显式 human:<姓名> 或不含角色冒号的普通姓名；AI/代理/工作台 ID 一律拒绝。"""
+    if not isinstance(approver, str):
+        return False
+    a = approver.strip()
+    if not a:
+        return False
+    if a.startswith("human:"):
+        return len(a) > len("human:")
+    if ":" in a:
+        return False
+    low = a.lower()
+    if any(tok in low for tok in ("agent", "auditor", "workbench", "assistant", "system", "bot")):
+        return False
+    return bool(re.fullmatch(r"[A-Za-z0-9_.\-\u4e00-\u9fff]+", a))
+
+
 def main(argv: list[str]) -> int:
     if argv and argv[0] == "seal":
         ids: list[str] = []
@@ -710,21 +730,3 @@ if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
 
 
-import re  # noqa: E402  人类审批校验用（置于末尾保持历史行号稳定）
-
-
-def is_human_approver(approver: Any) -> bool:
-    """审批人必须是可识别的人类：显式 human:<姓名> 或不含角色冒号的普通姓名；AI/代理/工作台 ID 一律拒绝。"""
-    if not isinstance(approver, str):
-        return False
-    a = approver.strip()
-    if not a:
-        return False
-    if a.startswith("human:"):
-        return len(a) > len("human:")
-    if ":" in a:
-        return False
-    low = a.lower()
-    if any(tok in low for tok in ("agent", "auditor", "workbench", "assistant", "system", "bot")):
-        return False
-    return bool(re.fullmatch(r"[A-Za-z0-9_.\-\u4e00-\u9fff]+", a))
