@@ -110,13 +110,18 @@ class Engine:
 
     def restore(self) -> dict[str, Any]:
         planned = self._decode_body_snapshots()
+        # 两阶段：先全量只读校验（不修改任何 body），任一损坏/缺快照则整体失败保持原状态
+        for body_id, body in self.bodies.items():
+            raw = planned[body_id]
+            if hasattr(body, "preview_restore_bytes"):
+                body.preview_restore_bytes(raw)
+            else:
+                json.loads(raw.decode("utf-8"))
         restored: dict[str, Any] = {}
         for body_id, body in self.bodies.items():
             raw = planned[body_id]
-            if hasattr(body, "restore_bytes"):
-                restored[body_id] = body.restore_bytes(raw)
-            else:
-                restored[body_id] = json.loads(raw.decode("utf-8")); body.state = restored[body_id]
+            restored[body_id] = body.restore_bytes(raw) if hasattr(body, "restore_bytes") else json.loads(raw.decode("utf-8"))
+            if not hasattr(body, "restore_bytes"): body.state = restored[body_id]
         return restored
 
     # ================================================= 5. 图版本切换（唯一变更点）

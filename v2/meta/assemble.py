@@ -163,29 +163,21 @@ class BodyInstance:
         self.id = definition["id"]
         self.version = definition["version"]
 
-    # ---- 统一体显式生命周期（TXT-43）：自持状态；快照只以 bytes 进出 ----
-    def init(self) -> "BodyInstance":
-        return self
-
+    # 统一体显式生命周期（TXT-43）：自持状态；快照只以 bytes 进出
+    def init(self) -> "BodyInstance": return self
     def step(self, event: dict[str, Any] | None = None, engine: Any = None) -> tuple[Any, list[Any]]:
-        if self.fn is None:
-            return self.state, []
-        return self.fn(self, event or {}, engine)
-
+        return (self.state, []) if self.fn is None else self.fn(self, event or {}, engine)
     def snapshot_bytes(self) -> bytes:
         import json as _json
         return _json.dumps(self.state, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
-
-    def restore_bytes(self, raw: bytes) -> Any:
+    def preview_restore_bytes(self, raw: bytes) -> Any:
         import json as _json
-        if not isinstance(raw, (bytes, bytearray)):
-            raise TypeError("快照恢复只接受 bytes")
-        self.state = _json.loads(bytes(raw).decode("utf-8"))
-        return self.state
-
+        if not isinstance(raw, (bytes, bytearray)): raise TypeError("快照恢复只接受 bytes")
+        return _json.loads(bytes(raw).decode("utf-8"))
+    def restore_bytes(self, raw: bytes) -> Any:
+        self.state = self.preview_restore_bytes(raw); return self.state
     def destroy(self) -> bool:
-        self.state = {}
-        return True
+        self.state = {}; return True
 
     def __repr__(self) -> str:  # pragma: no cover - 调试用
         return f"BodyInstance({self.id})"

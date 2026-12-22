@@ -261,14 +261,17 @@ class BackpressureEngine(Engine):
             except (UnicodeDecodeError, json.JSONDecodeError) as exc:
                 raise ValueError("总线快照解码失败") from exc
             self.bus.restore_state(bus_state)
+        for body_id, body in self.bodies.items():
+            raw = planned[body_id]
+            if hasattr(body, "preview_restore_bytes"):
+                body.preview_restore_bytes(raw)
+            else:
+                json.loads(raw.decode("utf-8"))
         restored: dict[str, Any] = {}
         for body_id, body in self.bodies.items():
             raw = planned[body_id]
-            if hasattr(body, "restore_bytes"):
-                restored[body_id] = body.restore_bytes(raw)
-            else:
-                restored[body_id] = json.loads(raw.decode("utf-8"))
-                body.state = restored[body_id]
+            restored[body_id] = body.restore_bytes(raw) if hasattr(body, "restore_bytes") else json.loads(raw.decode("utf-8"))
+            if not hasattr(body, "restore_bytes"): body.state = restored[body_id]
         return restored
 
     def stats(self) -> dict[str, Any]:
