@@ -1,8 +1,10 @@
 """R52–R56：金句清单入仓、claims #1–#404、audit README 与 VERDICT 动态审计回归。"""
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
+import shutil
 import re
 import sys
 from pathlib import Path

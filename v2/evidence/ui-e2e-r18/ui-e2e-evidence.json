@@ -1,6 +1,6 @@
 {
   "evidence": "UI-BROWSER-E2E-R18",
-  "url": "http://127.0.0.1:35223/?ws=35224",
+  "url": "http://127.0.0.1:44359/?ws=44360",
   "headless_chromium": "/usr/local/bin/chromium",
   "all_ok": true,
   "steps": [
@@ -94,7 +94,7 @@
       "detail": {
         "ok": true,
         "pending_publish": true,
-        "candidate_py": "/tmp/ui-e2e-r18-lo5kux9a/audit/candidates/probe.ui_r18/artifacts/probe.ui_r18.generated.py",
+        "candidate_py": "/tmp/ui-e2e-r18-t5mghj4t/audit/candidates/probe.ui_r18/artifacts/probe.ui_r18.generated.py",
         "candidate_exists": true,
         "active_exists_before_publish": false
       }
@@ -107,11 +107,11 @@
         "problems": null,
         "version": "1.0.0-release.1",
         "rollback_point": {
-          "id": "rb-1797915322475",
+          "id": "rb-1797915754446",
           "body_id": "probe.ui_r18",
           "config_digest": "fa2c5710798ce999f8975113dc7dc2d647bce9921c1b758d859939a0674f7067",
-          "path": "/tmp/ui-e2e-r18-lo5kux9a/audit/rollback-points/probe.ui_r18/1797915322471",
-          "ts": 1797915322.4758897
+          "path": "/tmp/ui-e2e-r18-t5mghj4t/audit/rollback-points/probe.ui_r18/1797915754442",
+          "ts": 1797915754.4466772
         },
         "apply_requested": true
       }
@@ -271,7 +271,7 @@
       "step": "26_next_trigger_readonly_display",
       "ok": true,
       "detail": {
-        "next_trigger_text": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"interval\":1,\"end_time\":\"inf\",\"next_trigger\":1797915327.393627,\"readonly\""
+        "next_trigger_text": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"interval\":1,\"end_time\":\"inf\",\"next_trigger\":1797915759.4515266,\"readonly"
       }
     },
     {
@@ -478,7 +478,7 @@
         "task_ok": true,
         "changeset_ok": true,
         "lock_ok": true,
-        "collab_panel_excerpt": "面板:collab | {\"ok\":true,\"records\":[{\"data\":{\"actor\":\"user\",\"body_id\":\"probe.ui_r18\",\"kind\":\"add_comment\",\"text\":\"R19 browser E2E comment\"},\"hash\":\"d31e17d6ef936545a4cfbfebb46c0295ef74abca01b6ca32297bb8fbfbded90e\",\"kind\":\""
+        "collab_panel_excerpt": "面板:collab | {\"ok\":true,\"records\":[{\"data\":{\"actor\":\"user\",\"body_id\":\"probe.ui_r18\",\"kind\":\"add_comment\",\"text\":\"R19 browser E2E comment\"},\"hash\":\"4921810ba6065132d2311419b911beaa9cb3fa743d034485dd67c60ca53dd503\",\"kind\":\""
       }
     },
     {
@@ -927,5 +927,5 @@
       "problems": []
     }
   ],
-  "summary_sha256": "127dd42b6fe556865ade0d3a38745e5b575944dc8c6987d27a986987eaef5933"
+  "summary_sha256": "695bb4bf688f94c07823d13a20d49f100570a836fd0ad9f16180bee6868943d5"
 }
