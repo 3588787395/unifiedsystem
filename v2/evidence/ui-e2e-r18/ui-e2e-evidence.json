@@ -1,6 +1,6 @@
 {
   "evidence": "UI-BROWSER-E2E-R18",
-  "url": "http://127.0.0.1:35353/?ws=35354",
+  "url": "http://127.0.0.1:54627/?ws=54628",
   "headless_chromium": "/usr/local/bin/chromium",
   "all_ok": true,
   "steps": [
@@ -93,7 +93,7 @@
       "ok": true,
       "detail": {
         "ok": true,
-        "generated_py": "/tmp/ui-e2e-r18-s1kcu4so/artifacts/probe.ui_r18.generated.py",
+        "generated_py": "/tmp/ui-e2e-r18-ytxmtqeb/artifacts/probe.ui_r18.generated.py",
         "exists": true
       }
     },
@@ -260,7 +260,7 @@
       "step": "26_next_trigger_readonly_display",
       "ok": true,
       "detail": {
-        "next_trigger_text": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"interval\":1,\"end_time\":\"inf\",\"next_trigger\":1797910025.6663015,\"readonly"
+        "next_trigger_text": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"interval\":1,\"end_time\":\"inf\",\"next_trigger\":1797910390.9973373,\"readonly"
       }
     },
     {
@@ -458,7 +458,7 @@
         "task_ok": true,
         "changeset_ok": true,
         "lock_ok": true,
-        "collab_panel_excerpt": "面板:collab | {\"ok\":true,\"records\":[{\"data\":{\"actor\":\"user\",\"body_id\":\"probe.ui_r18\",\"kind\":\"add_comment\",\"text\":\"R19 browser E2E comment\"},\"hash\":\"b54dc27190367c2b3cf502fe528e78137e353827ba8d840673108ee8cd4deb48\",\"kind\":\""
+        "collab_panel_excerpt": "面板:collab | {\"ok\":true,\"records\":[{\"data\":{\"actor\":\"user\",\"body_id\":\"probe.ui_r18\",\"kind\":\"add_comment\",\"text\":\"R19 browser E2E comment\"},\"hash\":\"d9cf75305f95d478d0e94b83a9ef6fe1a9090a9bd3d955bdddd633bcef01b25f\",\"kind\":\""
       }
     },
     {
@@ -878,5 +878,5 @@
       "problems": []
     }
   ],
-  "summary_sha256": "7b44fa8cf83d885de59f5b264521fa40a640da8d1042ef9ed12a1303f35984f1"
+  "summary_sha256": "d812edb67b84e231f6434ef5e4da181441d325a3b3b06e5afa1628cae1c1d954"
 }
