@@ -15,9 +15,9 @@
     "v2/evidence/audit/claims/CLAIMS-MAP.json": "a666e829418a2ecb4acff10eb3e014fe0dae52f78beb11b534b0ce2e06656fc4"
   },
   "sha256_after": {
-    "v2/tasks.md": "e29e05e48c4e754ac367b4c255c27373018733a940183939d4212781bd1fe8de",
-    "v2/tests/test-first-manifest.json": "88073a982aedd443ac8cf859fcaadc5763fbdbce539f7466e2a42ae3d3d60715",
-    "v2/evidence/audit/claims/CLAIMS-MAP.json": "bb838713b1c7381051ae6cd5f7916188702aa3db7ab143fcc1fe94310ff39288"
+    "v2/tasks.md": "32abf057fa17caa5442310a3163109c5ab1223b2910afab96aa4cac9a3055341",
+    "v2/tests/test-first-manifest.json": "73ec226b6156febca0504addf0fca1e8ad69892d501583057273ac1896183f44",
+    "v2/evidence/audit/claims/CLAIMS-MAP.json": "1994c4e72988d90d88075a0416c89fc24eeadf081b5f8554f302364898c859a1"
   },
   "change": "R52 修复后同步 tasks 当前候选 r52、claims #1–#200（196 PASS/4 OPEN）、test-first manifest 新增/重录回归配对及 evidence 同步。；R53 证据同步注（2026-12-21）：仅刷新 sha256_after/evidence 至当前 256 条（252 PASS/4 OPEN）与证据哈希，claims 口径以 256 为准。",
   "evidence": "claims_audit --json ok=true total=200 pass=196 fail=0 open=4；test_first_gate check ok=true checked=89 violations=[]；doc_drift_audit --main-dir ok=true；定向 pytest 通过。",

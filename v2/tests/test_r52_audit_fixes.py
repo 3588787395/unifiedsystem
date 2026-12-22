@@ -1,4 +1,4 @@
-"""R52–R55：金句清单入仓、claims #1–#368、audit README 与 VERDICT 动态审计回归。"""
+"""R52–R56：金句清单入仓、claims #1–#404、audit README 与 VERDICT 动态审计回归。"""
 from __future__ import annotations
 
 import hashlib
@@ -18,6 +18,7 @@ NAMES = [
     "统一体系统v2-设计金句名言决定观点完整清单-R53增补.md",
     "统一体系统v2-设计金句名言决定观点完整清单-R54增补.md",
     "统一体系统v2-设计金句名言决定观点完整清单-R55增补.md",
+    "统一体系统v2-设计金句名言决定观点完整清单-R56增补.md",
 ]
 
 
@@ -38,23 +39,23 @@ def _parse(p: Path) -> list[dict]:
     return out
 
 
-def test_quote_lists_archived_and_all_368_quotes_match_sources_exact():
+def test_quote_lists_archived_and_all_404_quotes_match_sources_exact():
     man = json.loads((LISTS / "MANIFEST.json").read_text(encoding="utf-8"))
-    assert man["total_claims"] == 368
-    assert len(man["files"]) == 7
+    assert man["total_claims"] == 404
+    assert len(man["files"]) == 8
     for row in man["files"]:
         p = ROOT / row["file"]
         assert p.is_file()
         assert p.stat().st_size == row["bytes"]
         assert _sha(p) == row["sha256"]
     all_items = []
-    expected_ranges = [(1, 44), (45, 88), (89, 144), (145, 200), (201, 256), (257, 312), (313, 368)]
+    expected_ranges = [(1, 44), (45, 88), (89, 144), (145, 200), (201, 256), (257, 312), (313, 368), (369, 404)]
     for name, (lo, hi) in zip(NAMES, expected_ranges):
         items = _parse(LISTS / name)
         assert [x["id"] for x in items] == list(range(lo, hi + 1)), name
         all_items.extend(items)
-    assert [x["id"] for x in all_items] == list(range(1, 369))
-    assert len({x["quote"] for x in all_items}) == 368
+    assert [x["id"] for x in all_items] == list(range(1, 405))
+    assert len({x["quote"] for x in all_items}) == 404
     for x in all_items:
         if not x["src"].startswith("unifiedsystem/"):
             continue  # 主项目目录《设计纲要重写稿》等非仓库内源不参与仓库行比对；所有仓内源 (#45 起及 #82/#83) 全量核验
@@ -75,16 +76,16 @@ def test_r52_p2_acceptance_references_corrected_and_honest():
     assert "保留为开放残差，不得冒充通过" in text
 
 
-def test_claims_map_expanded_to_368_with_lists_and_evidence_hashes():
+def test_claims_map_expanded_to_404_with_lists_and_evidence_hashes():
     sys.path.insert(0, str(V2 / "tools"))
     import claims_audit
 
     mp = V2 / "evidence" / "audit" / "claims" / "CLAIMS-MAP.json"
     data = json.loads(mp.read_text(encoding="utf-8"))
-    assert data["expected_total"] == 368 and len(data["claims"]) == 368
+    assert data["expected_total"] == 404 and len(data["claims"]) == 404
     by_id = {c["id"]: c for c in data["claims"]}
-    assert sorted(by_id) == list(range(1, 369))
-    for cid in range(89, 369):
+    assert sorted(by_id) == list(range(1, 405))
+    for cid in range(89, 405):
         row = by_id[cid]
         assert row["verdict"] == "PASS"
         assert row["command"].strip()
@@ -94,11 +95,12 @@ def test_claims_map_expanded_to_368_with_lists_and_evidence_hashes():
             "v2/evidence/audit/claims/lists/" + NAMES[4],
             "v2/evidence/audit/claims/lists/" + NAMES[5],
             "v2/evidence/audit/claims/lists/" + NAMES[6],
+            "v2/evidence/audit/claims/lists/" + NAMES[7],
         }
         assert any(e["path"] == row["source_quote_list"] for e in row["evidence"])
     rep = claims_audit.audit_map(mp)
     assert rep["ok"], rep["issues"]
-    assert rep["claims_total"] == 368 and rep["pass"] == 364 and rep["fail"] == 0 and rep["open"] == 4
+    assert rep["claims_total"] == 404 and rep["pass"] == 400 and rep["fail"] == 0 and rep["open"] == 4
     # 少一条/多一条均结构性拒绝
     for mutate in ("drop", "extra"):
         bad = json.loads(json.dumps(data))
@@ -106,7 +108,7 @@ def test_claims_map_expanded_to_368_with_lists_and_evidence_hashes():
             bad["claims"] = bad["claims"][:-1]
         else:
             extra = json.loads(json.dumps(bad["claims"][-1]))
-            extra["id"] = 369
+            extra["id"] = 405
             bad["claims"].append(extra)
         bp = ROOT / "v2" / "tests" / f"_tmp_claims_{mutate}.json"
         try:

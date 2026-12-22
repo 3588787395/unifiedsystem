@@ -1,8 +1,8 @@
 {
   "schema": "v2.independence.check.v1",
   "ok": true,
-  "decisions_checked": 48,
-  "approved_checked": 39,
+  "decisions_checked": 49,
+  "approved_checked": 40,
   "issues": [],
   "decisions": [
     {
@@ -221,6 +221,18 @@
     {
       "file": "DECISION-AV-r55-audit-fixes.json",
       "id": "AV-r55-audit-fixes",
+      "status": "approved",
+      "author": "lead",
+      "approvers": [
+        "mentor-agent:o_000bLRTX9Lw",
+        "independent-auditor:o_000bBfP5VeO"
+      ],
+      "changed_files_count": 6,
+      "issues": []
+    },
+    {
+      "file": "DECISION-AW-r56-audit-fixes.json",
+      "id": "AW-r56-audit-fixes",
       "status": "approved",
       "author": "lead",
       "approvers": [

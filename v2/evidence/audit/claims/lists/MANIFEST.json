@@ -3,8 +3,8 @@
   "created_at": "2026-12-21T18:15:00+08:00",
   "baseline_commit": "1ff82cbdd8c9fa64ae5de048ce8e700825000d13",
   "baseline_tag": "stable-candidate-r51",
-  "note": "R51/R52/R53/R54/R55 增补清单原件入仓；claim 台账 #1-#368 与审核证据链的只读输入；不替代人类/外部审批。",
-  "total_claims": 368,
+  "note": "R51/R52/R53/R54/R55/R56 增补清单原件入仓；claim 台账 #1-#404 与审核证据链的只读输入；不替代人类/外部审批。",
+  "total_claims": 404,
   "files": [
     {
       "file": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单.md",
@@ -23,7 +23,7 @@
     {
       "file": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R51增补.md",
       "bytes": 51330,
-      "sha256": "cefba79b7373ed57dacd671291d6fea0a34375c1667bae5f8a331a96f40cd869",
+      "sha256": "bf0f88de4b5d41b43ec7c38a339faf806efbeca702ab1b3d798ba34bfb5714c5",
       "items": 56,
       "range": "#89-#144"
     },
@@ -54,7 +54,14 @@
       "sha256": "b8774b40176ecdb0e2f419b4e73e3015f3f25a8c974ed306cb63e4807335bbdb",
       "items": 56,
       "range": "#313-#368"
+    },
+    {
+      "file": "v2/evidence/audit/claims/lists/统一体系统v2-设计金句名言决定观点完整清单-R56增补.md",
+      "bytes": 43712,
+      "sha256": "670b099b8aaf7d31ca6777973050392fb2bfcbf27969ee3ae9b2a03ec1ba1766",
+      "items": 36,
+      "range": "#369-#404"
     }
   ],
-  "baseline_note": "baseline_commit/baseline_tag 为 R51 的历史登记基线，保留不改；当前 total_claims=368（R55，7 文件），各文件 bytes/sha256 以磁盘实测为准。"
+  "baseline_note": "baseline_commit/baseline_tag 为 R51 的历史登记基线，保留不改；当前 total_claims=404（R56 修订版 36 条，8 文件），各文件 bytes/sha256 以磁盘实测为准。"
 }

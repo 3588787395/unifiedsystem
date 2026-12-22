@@ -1,6 +1,6 @@
 """R50 P1-7：设计主张 → 可执行命令 / 原始证据 / 哈希 映射审计。
 
-拒绝：缺应覆盖条目（当前 R55 为 #1–#368 共 368 条）中任一条、缺 command、缺 evidence、证据哈希不符、或“只有截图/录屏”的伪证据通过项。
+拒绝：缺应覆盖条目（当前 R56 为 #1–#404 共 404 条）中任一条、缺 command、缺 evidence、证据哈希不符、或“只有截图/录屏”的伪证据通过项。
 用法: python3 v2/tools/claims_audit.py [--map PATH] [--json]
 """
 from __future__ import annotations
@@ -28,7 +28,7 @@ def audit_map(path: Path = DEFAULT_MAP) -> dict:
     rows = data.get("claims") if isinstance(data, dict) else None
     if not isinstance(rows, list):
         return {"ok": False, "claims_total": 0, "issues": ["映射缺少 claims 数组"], "rows": []}
-    expected_total = data.get("expected_total", 368) if isinstance(data, dict) else 368
+    expected_total = data.get("expected_total", 404) if isinstance(data, dict) else 404
     if not isinstance(expected_total, int) or isinstance(expected_total, bool) or expected_total < 1:
         return {"ok": False, "claims_total": 0, "issues": [f"expected_total 非法: {expected_total!r}"], "rows": []}
     by_id: dict[int, dict] = {}
