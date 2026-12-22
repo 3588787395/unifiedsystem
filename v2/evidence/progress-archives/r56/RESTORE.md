@@ -1,7 +1,7 @@
 # r56 只读进度归档恢复说明
 
-- 归档：`unifiedsystem-r56-progress.tar.gz`（4518098 字节，2252 个文本/源码文件）
-- 来源：`stable-candidate-r56` → `108646d019f1914336f157c7b328a9602abd3f2b`
+- 归档：`unifiedsystem-r56-progress.tar.gz`（4518012 字节，2252 个文本/源码文件）
+- 来源：`stable-candidate-r56` → `47c2959e89c635826e9440df3630df88942b74f4`
 - 锁哈希：归档前后 `a7aeaaf93d61d0d411753c5c8b2afb41ea06b1861ecd574389a0270831574e48` 一致（未审批、未上锁）
 
 ## 恢复
