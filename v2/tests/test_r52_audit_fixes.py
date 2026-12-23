@@ -272,3 +272,20 @@ def test_txt29_noop_timer_body_fails_t7():
     res = life_gate.evaluate({"bodies": [definition]}, [inst], {"engine.to_bus": {}, "probe.out": {}})
     assert res["ok"] is False and res["checks"]["T7"]["ok"] is False
     assert any("no-op" in x for x in res["checks"]["T7"]["problems"])
+
+
+def test_txt47_config_change_reflected_in_designer_canvas_within_100ms(tmp_path):
+    """TXT-47 可观察验收：配置字段变更后重新读取设计器状态并生成画布数据，耗时 ≤100ms 且字段已更新。"""
+    import shutil as _sh, time as _t, yaml as _yaml
+    cfg = tmp_path / "config"; _sh.copytree(V2 / "config", cfg)
+    wb = Workbench(cfg, tmp_path / "artifacts", audit_dir=tmp_path / "audit")
+    body_path = cfg / "bodies" / "factor_calc" / "body.yaml"
+    doc = _yaml.safe_load(body_path.read_text(encoding="utf-8"))
+    if isinstance(doc, list): doc = doc[0]
+    doc.setdefault("params", {})["window"] = 44
+    body_path.write_text(_yaml.safe_dump(doc, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    t0 = _t.perf_counter(); state = wb.designer_state(); elapsed_ms = (_t.perf_counter() - t0) * 1000
+    assert elapsed_ms <= 100.0, f"配置变更到设计器画布耗时 {elapsed_ms:.2f}ms > 100ms"
+    raw = next(b["raw"] for b in wb.state()["bodies"] if b["id"] == "factor_calc")
+    assert int((raw.get("params") or {}).get("window") or 0) == 44
+    assert any(n == "factor_calc" for n in (state.get("topology") or {}).get("nodes", []))
