@@ -1,0 +1,22 @@
+{
+  "schema": "definition-tests.v1",
+  "body_id": "delay_feedback",
+  "definition_version": "1.0.0",
+  "cases": [
+    {
+      "name": "delay_feedback::contract",
+      "kind": "contract",
+      "source": "definition:body.yaml"
+    },
+    {
+      "name": "delay_feedback::snapshot",
+      "kind": "snapshot",
+      "source": "definition:body.yaml"
+    },
+    {
+      "name": "delay_feedback::property",
+      "kind": "property",
+      "source": "definition:body.yaml"
+    }
+  ]
+}

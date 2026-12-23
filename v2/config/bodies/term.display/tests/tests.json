@@ -1,0 +1,22 @@
+{
+  "schema": "definition-tests.v1",
+  "body_id": "term.display",
+  "definition_version": "1.0.0",
+  "cases": [
+    {
+      "name": "term.display::contract",
+      "kind": "contract",
+      "source": "definition:body.yaml"
+    },
+    {
+      "name": "term.display::snapshot",
+      "kind": "snapshot",
+      "source": "definition:body.yaml"
+    },
+    {
+      "name": "term.display::property",
+      "kind": "property",
+      "source": "definition:body.yaml"
+    }
+  ]
+}

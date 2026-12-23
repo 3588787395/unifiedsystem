@@ -1,0 +1,22 @@
+{
+  "schema": "definition-tests.v1",
+  "body_id": "tick_source",
+  "definition_version": "1.0.0",
+  "cases": [
+    {
+      "name": "tick_source::contract",
+      "kind": "contract",
+      "source": "definition:body.yaml"
+    },
+    {
+      "name": "tick_source::snapshot",
+      "kind": "snapshot",
+      "source": "definition:body.yaml"
+    },
+    {
+      "name": "tick_source::property",
+      "kind": "property",
+      "source": "definition:body.yaml"
+    }
+  ]
+}

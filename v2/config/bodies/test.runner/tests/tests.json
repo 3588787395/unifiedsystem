@@ -1,0 +1,22 @@
+{
+  "schema": "definition-tests.v1",
+  "body_id": "test.runner",
+  "definition_version": "1.0.0",
+  "cases": [
+    {
+      "name": "test.runner::contract",
+      "kind": "contract",
+      "source": "definition:body.yaml"
+    },
+    {
+      "name": "test.runner::snapshot",
+      "kind": "snapshot",
+      "source": "definition:body.yaml"
+    },
+    {
+      "name": "test.runner::property",
+      "kind": "property",
+      "source": "definition:body.yaml"
+    }
+  ]
+}

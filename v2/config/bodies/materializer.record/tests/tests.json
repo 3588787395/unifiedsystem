@@ -1,0 +1,22 @@
+{
+  "schema": "definition-tests.v1",
+  "body_id": "materializer.record",
+  "definition_version": "1.0.0",
+  "cases": [
+    {
+      "name": "materializer.record::contract",
+      "kind": "contract",
+      "source": "definition:body.yaml"
+    },
+    {
+      "name": "materializer.record::snapshot",
+      "kind": "snapshot",
+      "source": "definition:body.yaml"
+    },
+    {
+      "name": "materializer.record::property",
+      "kind": "property",
+      "source": "definition:body.yaml"
+    }
+  ]
+}

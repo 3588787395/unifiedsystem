@@ -1,0 +1,22 @@
+{
+  "schema": "definition-tests.v1",
+  "body_id": "dashboard_view",
+  "definition_version": "1.0.0",
+  "cases": [
+    {
+      "name": "dashboard_view::contract",
+      "kind": "contract",
+      "source": "definition:body.yaml"
+    },
+    {
+      "name": "dashboard_view::snapshot",
+      "kind": "snapshot",
+      "source": "definition:body.yaml"
+    },
+    {
+      "name": "dashboard_view::property",
+      "kind": "property",
+      "source": "definition:body.yaml"
+    }
+  ]
+}

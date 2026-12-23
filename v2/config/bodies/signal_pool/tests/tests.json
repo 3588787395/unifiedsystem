@@ -1,0 +1,22 @@
+{
+  "schema": "definition-tests.v1",
+  "body_id": "signal_pool",
+  "definition_version": "1.0.0",
+  "cases": [
+    {
+      "name": "signal_pool::contract",
+      "kind": "contract",
+      "source": "definition:body.yaml"
+    },
+    {
+      "name": "signal_pool::snapshot",
+      "kind": "snapshot",
+      "source": "definition:body.yaml"
+    },
+    {
+      "name": "signal_pool::property",
+      "kind": "property",
+      "source": "definition:body.yaml"
+    }
+  ]
+}

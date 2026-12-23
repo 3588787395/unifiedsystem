@@ -1,0 +1,22 @@
+{
+  "schema": "definition-tests.v1",
+  "body_id": "factor.perf",
+  "definition_version": "1.0.0",
+  "cases": [
+    {
+      "name": "factor.perf::contract",
+      "kind": "contract",
+      "source": "definition:body.yaml"
+    },
+    {
+      "name": "factor.perf::snapshot",
+      "kind": "snapshot",
+      "source": "definition:body.yaml"
+    },
+    {
+      "name": "factor.perf::property",
+      "kind": "property",
+      "source": "definition:body.yaml"
+    }
+  ]
+}
