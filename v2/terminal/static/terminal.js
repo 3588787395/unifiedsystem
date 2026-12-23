@@ -36,6 +36,7 @@
   }
 
   // 只读调试快照：供真实交互走查断言画布图元与结界同步（不参与绘制/不读配置）
+  window.__debugENTOT = () => fetch('/api/debug/entot').then((r) => r.json());
   window.__terminalDebug = () => ({
     count: prims.size,
     cards: [...prims.values()].filter((p) => p.id && p.id.startsWith('card.') && p.id.endsWith('.frame')).length,

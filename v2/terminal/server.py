@@ -136,6 +136,13 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
             prims = term.all_primitives() if term is not None and hasattr(term, "all_primitives") else []
             self._json({"ok": True, "count": len(prims), "primitives": prims})
             return
+        if path == "/api/debug/entot":
+            term = getattr(self.server, "terminal", None)
+            st = getattr(term, "state", {}) if term is not None else {}
+            self._json({"ok": True, "E": {"events": list(st.get("tests") or [])[-16:], "frames": st.get("frames", 0)},
+                        "N": {"engine": st.get("runtime") or {}}, "O": {"generated": list(st.get("generated") or [])[:16]},
+                        "T": {"last_digest": st.get("last_digest", ""), "timer_samples": (st.get("runtime") or {}).get("timers") if isinstance(st.get("runtime"), dict) else None}})
+            return
         if path == "/api/canvas/boundary":
             src = getattr(getattr(self.server, "sink", None), "source", None)
             self._json(src.boundary_state() if src is not None and hasattr(src, "boundary_state") else {"ok": False, "detail": "无元统一体数据源"})
