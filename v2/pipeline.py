@@ -117,15 +117,10 @@ def generate_targets(config: dict[str, Any], definitions: dict[str, dict[str, An
     out_root = Path(out_root)
     ui = generate(_copy.deepcopy(config), _copy.deepcopy(definitions), out_root / "ui-package", meta=meta)
     head_cfg = _copy.deepcopy(config)
-    for b in head_cfg.get("bodies", []):
-        mods = dict(b.get("modules") or {})
-        mods.update({"view": False, "ui": False})
-        b["modules"] = mods
+    head_cfg["bodies"] = [b for b in head_cfg.get("bodies", []) if str(b.get("category") or "") != "view"]
     head_defs = _copy.deepcopy(definitions)
-    for d in head_defs.values():
-        if isinstance(d, dict):
-            mods = dict(d.get("modules") or {})
-            mods.update({"view": False, "ui": False}); d["modules"] = mods
+    view_ids = {str(b.get("id")) for b in config.get("bodies", []) if str(b.get("category") or "") == "view"}
+    head_defs = {k: v for k, v in head_defs.items() if k not in view_ids}
     head = generate(head_cfg, head_defs, out_root / "headless-script", meta=meta)
     return {"ok": True, "targets": ["ui-package", "headless-script"], "ui-package": ui, "headless-script": head,
             "same_definition": True, "difference": ["view", "ui"]}

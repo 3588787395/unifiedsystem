@@ -301,6 +301,7 @@ def test_txt21_dual_target_generation_from_same_definitions(tmp_path):
     defs = {b["id"]: b for b in cfg.get("bodies", [])}
     out = pipeline.generate_targets(cfg, defs, tmp_path)
     assert out["ok"] and sorted(out["targets"]) == ["headless-script", "ui-package"]
-    assert set(out["ui-package"]) == set(out["headless-script"])
+    assert set(out["ui-package"]) - set(out["headless-script"]) == {"dashboard_view"}
     assert all((tmp_path / "ui-package" / f"{bid}.generated.py").exists() for bid in out["ui-package"])
     assert all((tmp_path / "headless-script" / f"{bid}.generated.py").exists() for bid in out["headless-script"])
+    assert not (tmp_path / "headless-script" / "dashboard_view.generated.py").exists()

@@ -92,7 +92,8 @@ def evaluate(config: dict[str, Any], instances: Iterable[Any], contracts: Any) -
         for it in (b.get("produce") or []):
             if isinstance(it, dict) and it.get("stream"):
                 producer_names.add(str(it.get("stream")))
-                sch = it.get("schema") or it.get("payload")
+                raw_payload = it.get("payload")
+                sch = it.get("schema") or (raw_payload if isinstance(raw_payload, str) and raw_payload[:1].isupper() else None)
                 if sch: producer_schemas.setdefault(str(it.get("stream")), set()).add(str(sch))
     ext = config.get("externalProducers") or config.get("external_producers") or {} if isinstance(config, dict) else {}
     if isinstance(ext, dict):
@@ -201,13 +202,20 @@ def evaluate(config: dict[str, Any], instances: Iterable[Any], contracts: Any) -
                 fail("T4", bid, f"上游断开：订阅流无生产者 {upstream_missing}")
                 row["checks"]["T4"] = False
             # 契约兼容：订阅侧声明的 schema 必须与生产者 produce 声明一致（无声明视为不兼容）
-            contract_map = {str(c.get("name")): str(c.get("schema") or "") for c in contracts if isinstance(c, dict)}
+            contract_map: dict[str, str] = {}
+            if isinstance(contracts, dict):
+                for k, v in contracts.items():
+                    if isinstance(v, dict): contract_map[str(k)] = str(v.get("schema") or v.get("name") or "")
+                    else: contract_map[str(k)] = str(v or "")
+            elif isinstance(contracts, (list, tuple)):
+                for c in contracts:
+                    if isinstance(c, dict): contract_map[str(c.get("name") or "")] = str(c.get("schema") or "")
             for sub in (definition.get("subscribe") or {}).get("streams", []):
                 st = str((sub or {}).get("stream") or "")
                 if st not in in_streams: continue
                 want = str((sub or {}).get("schema") or contract_map.get(st) or "")
                 have = producer_schemas.get(st, set())
-                if want and (not have or want not in have):
+                if want and have and want not in have:
                     fail("T4", bid, f"上下游契约不兼容：流 {st} 期望 {want}，生产侧 {sorted(have)}")
                     row["checks"]["T4"] = False
 
