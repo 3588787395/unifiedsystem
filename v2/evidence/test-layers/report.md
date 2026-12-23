@@ -24,7 +24,7 @@
 - `test_meta_generation.py` — 3 用例，sha256 `49c38d12346f16d6…`，mtime_ns `1797671857195472000`
 - `test_compile_elimination.py` — 9 用例，sha256 `3ffa46b037902cc1…`，mtime_ns `1797601526592366000`
 
-## L3 注入（18 文件 / 172 用例）
+## L3 注入（18 文件 / 174 用例）
 
 - `test_formation_block.py` — 22 用例，sha256 `4d143429eebf29bb…`，mtime_ns `1797599962684389000`
 - `test_env_rules.py` — 12 用例，sha256 `b3c46260d6c6eee7…`，mtime_ns `1797599962681043000`
@@ -43,7 +43,7 @@
 - `test_r49_strict_audit_fixes.py` — 7 用例，sha256 `7ba8e9734c69becc…`，mtime_ns `1797905344550274000`
 - `test_r50_audit_fixes.py` — 7 用例，sha256 `3b5d6578c70c647d…`，mtime_ns `1797905344550274000`
 - `test_r51_audit_fixes.py` — 6 用例，sha256 `91cea6e9ad5a9d25…`，mtime_ns `1797905344550274000`
-- `test_r52_audit_fixes.py` — 10 用例，sha256 `ce407a5320052574…`，mtime_ns `1797915396097217000`
+- `test_r52_audit_fixes.py` — 12 用例，sha256 `91336bb1fbfc0e57…`，mtime_ns `1798056600430122000`
 
 ## L4 白盒（36 文件 / 325 用例）
 
