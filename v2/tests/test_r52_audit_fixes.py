@@ -289,3 +289,18 @@ def test_txt47_config_change_reflected_in_designer_canvas_within_100ms(tmp_path)
     raw = next(b["raw"] for b in wb.state()["bodies"] if b["id"] == "factor_calc")
     assert int((raw.get("params") or {}).get("window") or 0) == 44
     assert any(n == "factor_calc" for n in (state.get("topology") or {}).get("nodes", []))
+
+
+def test_txt21_dual_target_generation_from_same_definitions(tmp_path):
+    from v2.meta.config_loader import load_config, declared_streams
+    from v2.meta.meta_body import MetaBody
+    from v2.meta.assemble import assemble, flatten
+    from v2.seal.formation import normalize_modules, compile_eliminate
+    from v2 import pipeline
+    cfg = load_config(V2 / "config")
+    defs = {b["id"]: b for b in cfg.get("bodies", [])}
+    out = pipeline.generate_targets(cfg, defs, tmp_path)
+    assert out["ok"] and sorted(out["targets"]) == ["headless-script", "ui-package"]
+    assert set(out["ui-package"]) == set(out["headless-script"])
+    assert all((tmp_path / "ui-package" / f"{bid}.generated.py").exists() for bid in out["ui-package"])
+    assert all((tmp_path / "headless-script" / f"{bid}.generated.py").exists() for bid in out["headless-script"])

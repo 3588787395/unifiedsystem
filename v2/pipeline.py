@@ -110,3 +110,23 @@ def ui_state_has_no_data(body: dict[str, Any], derived: dict[str, Any]) -> bool:
     if not needs:
         return False
     return is_empty(body.get("state")) and not body.get("timer")
+
+def generate_targets(config: dict[str, Any], definitions: dict[str, dict[str, Any]], out_root: Path, meta: Any = None) -> dict[str, Any]:
+    """TXT-21 双目标编译：同一配置/定义生成 ui-package 与 headless-script 两套产物；无 UI 只消模块 view/ui。"""
+    import copy as _copy
+    out_root = Path(out_root)
+    ui = generate(_copy.deepcopy(config), _copy.deepcopy(definitions), out_root / "ui-package", meta=meta)
+    head_cfg = _copy.deepcopy(config)
+    for b in head_cfg.get("bodies", []):
+        mods = dict(b.get("modules") or {})
+        mods.update({"view": False, "ui": False})
+        b["modules"] = mods
+    head_defs = _copy.deepcopy(definitions)
+    for d in head_defs.values():
+        if isinstance(d, dict):
+            mods = dict(d.get("modules") or {})
+            mods.update({"view": False, "ui": False}); d["modules"] = mods
+    head = generate(head_cfg, head_defs, out_root / "headless-script", meta=meta)
+    return {"ok": True, "targets": ["ui-package", "headless-script"], "ui-package": ui, "headless-script": head,
+            "same_definition": True, "difference": ["view", "ui"]}
+
