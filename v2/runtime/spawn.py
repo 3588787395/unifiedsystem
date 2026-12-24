@@ -90,6 +90,11 @@ def spawn(clock: Callable[[], float] | None = None, config_dir: Path | None = No
     config = load_config(base_dir)
     # 候选隔离：活动配置只会在原子发布后才写入；不需要在启动路径扫描候选草稿。
     gate(config, engine.clock() or time.time())
+    from .definition_tests import load_definition_tests
+    for _b in config.get("bodies", []):
+        _bid = str(_b.get("id") or "")
+        if _bid and (base_dir / "bodies" / _bid / "tests" / "tests.json").exists():
+            load_definition_tests(base_dir, _bid)
     # R2 资源线检查：fn 必须解析到可调用资源/生成物
     missing_fns = []
     for b in config.get("bodies", []):

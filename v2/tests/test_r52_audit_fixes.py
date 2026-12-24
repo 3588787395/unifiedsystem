@@ -305,3 +305,28 @@ def test_txt21_dual_target_generation_from_same_definitions(tmp_path):
     assert all((tmp_path / "ui-package" / f"{bid}.generated.py").exists() for bid in out["ui-package"])
     assert all((tmp_path / "headless-script" / f"{bid}.generated.py").exists() for bid in out["headless-script"])
     assert not (tmp_path / "headless-script" / "dashboard_view.generated.py").exists()
+
+
+def test_r60_t4_rejects_mismatched_lowercase_payload_semantics(tmp_path):
+    from v2.runtime.life_gate import evaluate
+    from types import SimpleNamespace
+    cfg={"bodies":[{"id":"p","produce":[{"stream":"s","payload":"delta"}]},{"id":"c","subscribe":{"streams":[{"stream":"s","schema":"Snapshot"}]}}]}
+    defs={"p":{"id":"p","fn":"x","ui":{},"produce":{"streams":[{"stream":"s"}]}},"c":{"id":"c","fn":"y","ui":{},"subscribe":{"streams":[{"stream":"s","schema":"Snapshot"}]}}}
+    inst=[SimpleNamespace(id="p",definition=defs["p"],state={},fn=lambda *a: ({}, [])),SimpleNamespace(id="c",definition=defs["c"],state={},fn=lambda *a: ({}, []))]
+    rep=evaluate(cfg,inst,{"s":{"schema":"Snapshot","payloadSemantics":"snapshot"}})
+    assert rep["checks"]["T4"]["ok"] is False
+    assert any("载荷语义不兼容" in x for x in rep["checks"]["T4"]["problems"])
+
+
+def test_r60_definition_tests_loader_validates_and_rejects_version(tmp_path):
+    from v2.runtime.definition_tests import load_definition_tests
+    d = tmp_path / "bodies" / "b1" / "tests"; d.mkdir(parents=True)
+    (d / "tests.json").write_text('{"schema":"definition-tests.v1","body_id":"b1","definition_version":"1.0.0","cases":[{"name":"b1::contract","kind":"contract"}]}', encoding="utf-8")
+    assert load_definition_tests(tmp_path, "b1", "1.0.0")[0]["kind"] == "contract"
+    import pytest
+    with pytest.raises(ValueError, match="版本过期"):
+        load_definition_tests(tmp_path, "b1", "2.0.0")
+    d2 = tmp_path / "bodies" / "b2" / "tests"; d2.mkdir(parents=True)
+    (d2 / "tests.json").write_text('{"schema":"definition-tests.v1","body_id":"b1","cases":[{"name":"x","kind":"contract"}]}', encoding="utf-8")
+    with pytest.raises(ValueError, match="body_id"):
+        load_definition_tests(tmp_path, "b2")

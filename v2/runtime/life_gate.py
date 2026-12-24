@@ -86,6 +86,7 @@ def evaluate(config: dict[str, Any], instances: Iterable[Any], contracts: Any) -
     # 实际生产者集合：引擎内建总线/测试结果 + 配置中各体 produce + 显式外部源
     producer_names = {"engine.to_bus", "test.results"}
     producer_schemas: dict[str, set[str]] = {}
+    producer_semantics: dict[str, set[str]] = {}
     for b in config.get("bodies", []) if isinstance(config, dict) else []:
         if not isinstance(b, dict):
             continue
@@ -95,6 +96,8 @@ def evaluate(config: dict[str, Any], instances: Iterable[Any], contracts: Any) -
                 raw_payload = it.get("payload")
                 sch = it.get("schema") or (raw_payload if isinstance(raw_payload, str) and raw_payload[:1].isupper() else None)
                 if sch: producer_schemas.setdefault(str(it.get("stream")), set()).add(str(sch))
+                elif isinstance(raw_payload, str) and raw_payload:
+                    producer_semantics.setdefault(str(it.get("stream")), set()).add(raw_payload)
     ext = config.get("externalProducers") or config.get("external_producers") or {} if isinstance(config, dict) else {}
     if isinstance(ext, dict):
         producer_names |= {str(k) for k in ext.keys()}
@@ -203,9 +206,12 @@ def evaluate(config: dict[str, Any], instances: Iterable[Any], contracts: Any) -
                 row["checks"]["T4"] = False
             # 契约兼容：订阅侧声明的 schema 必须与生产者 produce 声明一致（无声明视为不兼容）
             contract_map: dict[str, str] = {}
+            contract_sem: dict[str, str] = {}
             if isinstance(contracts, dict):
                 for k, v in contracts.items():
-                    if isinstance(v, dict): contract_map[str(k)] = str(v.get("schema") or v.get("name") or "")
+                    if isinstance(v, dict):
+                        contract_map[str(k)] = str(v.get("schema") or v.get("name") or "")
+                        contract_sem[str(k)] = str(v.get("payloadSemantics") or v.get("payload_semantics") or "")
                     else: contract_map[str(k)] = str(v or "")
             elif isinstance(contracts, (list, tuple)):
                 for c in contracts:
@@ -217,6 +223,11 @@ def evaluate(config: dict[str, Any], instances: Iterable[Any], contracts: Any) -
                 have = producer_schemas.get(st, set())
                 if want and have and want not in have:
                     fail("T4", bid, f"上下游契约不兼容：流 {st} 期望 {want}，生产侧 {sorted(have)}")
+                    row["checks"]["T4"] = False
+                want_sem = contract_sem.get(st, "")
+                have_sem = producer_semantics.get(st, set())
+                if want_sem and want_sem != "event" and have_sem and want_sem not in have_sem:
+                    fail("T4", bid, f"上下游载荷语义不兼容：流 {st} 期望 {want_sem}，生产侧 {sorted(have_sem)}")
                     row["checks"]["T4"] = False
 
         # T5 删除检验：移除此体后其余体仍具备唯一可寻址 id（其余实例探针在各自条目中验证）
