@@ -44,3 +44,18 @@ def test_e_port_17_crossprocess_missing_boundary():
 def test_e_port_14_bidirectional():
     c = copy.deepcopy(BASE); c["bodies"][0]["produce"][0]["direction"] = "both"
     assert "E-PORT-14" in lint_ports(c)["codes"]
+
+def test_canonical_payload_semantics_mismatch():
+    c = {"streams": [{"name": "s", "schema": "Snapshot", "payloadSemantics": "snapshot"}],
+         "bodies": [{"id": "a", "produce": [{"stream": "s", "payload": "delta"}]},
+                    {"id": "b", "subscribe": [{"stream": "s"}]}]}
+    assert "E-PORT-03" in lint_ports(c)["codes"]
+
+def test_timerin_zero_source_rejected():
+    c = copy.deepcopy(BASE); c["bodies"][1]["subscribe"][0]["port_role"] = "timerin"
+    assert "E-PORT-15" in lint_ports(c)["codes"]
+
+def test_canonical_observation_topology_role_blocks():
+    c = copy.deepcopy(BASE); c["streams"][0]["topologyRole"] = "bypass_observer"
+    c["bodies"][1]["subscribe"][0]["backpressure"] = "block"
+    assert "E-PORT-16" in lint_ports(c)["codes"]

@@ -27,23 +27,25 @@ def lint_ports(config: dict[str, Any]) -> dict[str, Any]:
                     bad("E-PORT-14", f"{bid}:{st}", "双向端口必须拆成成对单向流")
                 elif direction and direction != expect:
                     bad("E-PORT-13", f"{bid}:{st}", f"{kind} 端口方向应为 {expect}，实际 {direction}")
-    # 3 sem 不匹配；6 Observation 改背压
+    # 3 sem 不匹配；6 Observation 改背压（兼容真实配置 payloadSemantics/topologyRole）
     producers: dict[str, set[str]] = {}
     for b in bodies:
         for p in (b.get("produce") or []):
             if isinstance(p, dict) and p.get("stream"):
-                producers.setdefault(str(p["stream"]), set()).add(str(p.get("payload") or p.get("sem") or ""))
+                producers.setdefault(str(p["stream"]), set()).add(str(p.get("payload") or p.get("sem") or p.get("payloadSemantics") or ""))
     for b in bodies:
         bid = str(b.get("id") or "")
         for p in (b.get("subscribe") or []):
             if not isinstance(p, dict): continue
             st = str(p.get("stream") or "")
-            want = str(p.get("expect_sem") or p.get("sem") or p.get("payload") or "")
+            stream_sem = str((streams.get(st) or {}).get("payloadSemantics") or (streams.get(st) or {}).get("payload_semantics") or "")
+            want = str(p.get("expect_sem") or p.get("sem") or p.get("payload") or stream_sem or "")
             have = producers.get(st, set())
-            if want and have and want not in have:
+            if want and want != "event" and have and want not in have:
                 bad("E-PORT-03", f"{bid}:{st}", f"载荷语义不匹配: 期望 {want}, 生产侧 {sorted(have)}")
-            role = str(p.get("port_role") or p.get("portRole") or "").lower()
-            if role == "observation" and str(p.get("backpressure") or "") == "block":
+            role = str(p.get("port_role") or p.get("portRole") or (streams.get(st) or {}).get("port_role") or (streams.get(st) or {}).get("portRole") or "").lower()
+            topo = str((streams.get(st) or {}).get("topologyRole") or "").lower()
+            if (role == "observation" or topo == "bypass_observer") and str(p.get("backpressure") or "") == "block":
                 bad("E-PORT-16", f"{bid}:{st}", "Observation 端口不得改变主路径背压为 block")
     # 4 PoolWrite 单一入口；5 TimerIn 唯一定时器
     pool_streams = [name for name, s in streams.items() if str(s.get("port_role") or s.get("portRole") or "").lower() == "poolwrite" or str(s.get("port_family") or "").lower() == "pool"]
@@ -52,10 +54,10 @@ def lint_ports(config: dict[str, Any]) -> dict[str, Any]:
         if len(writers) > 1:
             bad("E-PORT-08", st, f"PoolWrite 存在多个独立写入口: {writers}")
     timer_sources = [str(b.get("id")) for b in bodies if b.get("timer_sources") or [t for t in (b.get("timer") or []) if isinstance(t, dict) and t.get("kind") == "timer_source"]]
-    if len(timer_sources) > 1:
-        for b in bodies:
-            for p in (b.get("subscribe") or []):
-                if isinstance(p, dict) and str(p.get("port_role") or p.get("portRole") or "").lower() == "timerin":
+    for b in bodies:
+        for p in (b.get("subscribe") or []):
+            if isinstance(p, dict) and str(p.get("port_role") or p.get("portRole") or (streams.get(str(p.get("stream"))) or {}).get("port_role") or "").lower() == "timerin":
+                if len(timer_sources) != 1:
                     bad("E-PORT-15", f"{b.get('id')}:{p.get('stream')}", f"TimerIn 来源不是唯一定时器: {timer_sources}")
     # 7 CrossProcess 缺进程边界
     for b in bodies:
