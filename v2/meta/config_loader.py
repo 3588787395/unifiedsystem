@@ -40,6 +40,7 @@ def load_config(root: Path) -> dict[str, Any]:
     enforce_bodies(root, bodies)
     return {
         "project": project,
+        "visual_templates": project.get("visual_templates") or {},
         "events": events,
         "streams": streams,
         "bodies": bodies,

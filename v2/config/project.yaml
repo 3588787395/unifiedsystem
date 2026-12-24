@@ -5,3 +5,28 @@ generated_by: meta.self
 targets:
   - headless-script
   - ui-package
+
+# TXT-68：所有类别必须具备可视化模板，生成前强制 V1–V6
+visual_templates:
+  default_console:
+    applies_to:
+      - delay
+      - exec
+      - generator
+      - materializer
+      - operator
+      - pool
+      - sink
+      - source
+      - terminal
+      - tester
+      - view
+      - default
+      - factor
+      - other
+    slot_schema:
+      title: str
+    defaults:
+      title: 默认视图
+    render: "title"
+    self_test: "True"

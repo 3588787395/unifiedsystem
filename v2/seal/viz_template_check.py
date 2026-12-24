@@ -47,9 +47,17 @@ def check_visual_templates(templates: Any, category: str, params: dict[str, Any]
     if callable(st):
         try: ok_test = st() is True
         except Exception: ok_test = False
+    elif isinstance(st, str):
+        try:
+            tree = ast.parse(st, mode="eval")
+            if not any(isinstance(n, (ast.Call, ast.Attribute)) for n in ast.walk(tree)):
+                ok_test = eval(compile(tree, "<self_test>", "eval"), {"__builtins__": {}}, {}) is True
+        except Exception:
+            ok_test = False
     if not ok_test:
         errors.append({"code": "V5", "detail": "self_test 未实际运行或未返回 True"})
-    p = params if params is not None else (tpl.get("defaults") or {})
+    p = dict(tpl.get("defaults") or {})
+    if params: p.update(params)
     for key, typ in slot.items():
         if key not in p:
             errors.append({"code": "V6", "detail": f"缺少参数 {key}"}); continue

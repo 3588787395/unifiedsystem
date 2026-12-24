@@ -47,8 +47,8 @@ def artifact_source(body: dict[str, Any], definition: dict[str, Any], meta: Any 
 
 
 def generate(config: dict[str, Any], definitions: dict[str, dict[str, Any]], out_dir: Path, meta: Any = None) -> dict[str, dict[str, Any]]:
-    # TXT-68：配置显式声明模板资源时，生成前执行 V1–V6 强制检查，任一不过拒绝生成
-    if isinstance(config, dict) and config.get("visual_templates") is not None:
+    # TXT-68：生成前无条件执行 V1–V6 模板强制检查，缺失模板直接拒绝生成
+    if isinstance(config, dict):
         from .seal.viz_template_check import check_visual_templates
         def _check_bodies(bs):
             for _b in bs or []:

@@ -25,4 +25,14 @@ def test_v5_selftest_fail():
 
 def test_v6_param_type_and_missing():
     errs = check_visual_templates(BASE, "factor", {"title": 1})["errors"]
-    assert [e["code"] for e in errs] == ["V6", "V6"]
+    assert [e["code"] for e in errs] == ["V6"]
+    t = copy.deepcopy(BASE); t["tpl"].pop("defaults")
+    errs2 = check_visual_templates(t, "factor", {"title": "ok"})["errors"]
+    assert [e["code"] for e in errs2] == ["V6"] and "limit" in errs2[0]["detail"]
+
+
+def test_generate_without_visual_templates_is_rejected(tmp_path):
+    import pytest
+    from v2.pipeline import generate
+    with pytest.raises(ValueError, match="可视化模板检查失败"):
+        generate({"bodies": [{"id": "x.y", "category": "factor", "params": {}}]}, {}, tmp_path)

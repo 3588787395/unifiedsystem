@@ -6,7 +6,7 @@
       "engine",
       "meta"
     ],
-    "core_file_count": 21,
+    "core_file_count": 22,
     "core_files": [
       {
         "group": "engine",
@@ -23,8 +23,8 @@
       {
         "group": "engine",
         "path": "v2/engine/engine.py",
-        "sha256": "bba7f2220b925f6e532da33459a26e7440cdf30fa1750e134b0f57ebdcd50a84",
-        "lines": 185
+        "sha256": "dcc22277640685fa8a7c3083e079114e4e63f63d17c2d1518f7d6a866ee5a7b0",
+        "lines": 207
       },
       {
         "group": "engine",
@@ -71,8 +71,8 @@
       {
         "group": "meta",
         "path": "v2/meta/config_loader.py",
-        "sha256": "a3b947d9fc0973541f7f846f9879725a536465013a0b60243325d64be83051b0",
-        "lines": 84
+        "sha256": "cdf63837dbcca6ba4b74aebd15d192d803a7eb155df3c798abbb90c9ef8cdf5e",
+        "lines": 85
       },
       {
         "group": "meta",
@@ -109,6 +109,12 @@
         "path": "v2/core/protocol.py",
         "sha256": "9b6f53fe7b46cb21b45d786c900a16d98a4a08fd3448320b6867b075d063c985",
         "lines": 218
+      },
+      {
+        "group": "meta",
+        "path": "v2/core/state_machine.py",
+        "sha256": "f85424ea2d4832cd50cb0e4a22cce37cd5da40bab063b6c2bce783f72150c748",
+        "lines": 40
       },
       {
         "group": "meta",
@@ -210,7 +216,7 @@
       },
       {
         "path": "v2/meta/config_loader.py",
-        "sha256": "a3b947d9fc0973541f7f846f9879725a536465013a0b60243325d64be83051b0",
+        "sha256": "cdf63837dbcca6ba4b74aebd15d192d803a7eb155df3c798abbb90c9ef8cdf5e",
         "imports": [
           "__future__",
           "pathlib",
@@ -303,6 +309,7 @@
         "v2/core/hash.py",
         "v2/core/invariants.py",
         "v2/core/protocol.py",
+        "v2/core/state_machine.py",
         "v2/engine/__init__.py",
         "v2/engine/bus.py",
         "v2/engine/engine.py",
@@ -322,6 +329,8 @@
         "v2/seal/escape_gate.py",
         "v2/seal/formation.py",
         "v2/seal/formation_modules.py",
+        "v2/seal/port_linter.py",
+        "v2/seal/viz_template_check.py",
         "v2/seeds/__init__.py",
         "v2/seeds/seed_core.py"
       ],
@@ -588,7 +597,7 @@
       },
       {
         "path": "v2/config/project.yaml",
-        "sha256": "f14ee09ce907516b059f42e3faf85ecbbea523b5e89643b47ebd3861f65d5dff",
+        "sha256": "669816be1c3ba475689fb651db2c33e293722c841a852f1b19ca37853379d6ee",
         "ok": true,
         "problems": []
       },

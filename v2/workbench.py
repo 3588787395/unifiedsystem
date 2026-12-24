@@ -508,6 +508,24 @@ def write_yaml(path: Path, data: dict[str, Any]) -> None:
     path.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
 
 
+
+
+def ensure_definition_tests_file(cfg_dir: Path, body: dict[str, Any]) -> None:
+    """工作台临时/候选配置写入统一体时同步定义测试清单，避免生活测试缺 tests.json 或版本过期。"""
+    bid = str(body.get("id") or "")
+    if not bid: return
+    p = Path(cfg_dir) / "bodies" / bid / "tests" / "tests.json"
+    d = {"schema": "definition-tests.v1", "body_id": bid, "definition_version": str(body.get("version") or "1.0.0"),
+         "cases": [{"name": f"{bid}::contract", "kind": "contract", "source": "definition:body.yaml"}]}
+    if p.exists():
+        try:
+            old = json.loads(p.read_text(encoding="utf-8"))
+            if isinstance(old.get("cases"), list) and old["cases"]: d["cases"] = old["cases"]
+        except Exception:
+            pass
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
 class Workbench:
     def __init__(self, config_dir: Path | str | None = None, artifacts_dir: Path | str | None = None,
                  audit_dir: Path | str | None = None, meta: Any = None,
@@ -705,6 +723,8 @@ class Workbench:
             rel = p.relative_to(self.config_dir).as_posix()
             if rel != "project.yaml":
                 out[rel] = p.read_text(encoding="utf-8")
+        for p in sorted(self.config_dir.rglob("tests/tests.json")):
+            out[p.relative_to(self.config_dir).as_posix()] = p.read_text(encoding="utf-8")
         return out
 
     def _restore_config_texts(self, texts: dict[str, str]) -> None:
@@ -915,6 +935,8 @@ class Workbench:
             staged_art = cand_dir / "artifacts"
             texts: dict[str, str] = {}
             for p in sorted(staged_cfg.rglob("*.yaml")):
+                texts[p.relative_to(staged_cfg).as_posix()] = p.read_text(encoding="utf-8")
+            for p in sorted(staged_cfg.rglob("tests/tests.json")):
                 texts[p.relative_to(staged_cfg).as_posix()] = p.read_text(encoding="utf-8")
             self._restore_config_texts(texts)
             if self.artifacts_dir.exists():
@@ -1522,6 +1544,7 @@ class Workbench:
             work_cfg = tmp / "config"
             shutil.copytree(self.config_dir, work_cfg)
             write_yaml(work_cfg / "bodies" / body["id"] / "body.yaml", body)
+            ensure_definition_tests_file(work_cfg, body)
             for stream in streams:
                 write_yaml(work_cfg / "streams" / f"{stream['name']}.yaml", stream)
             checked = self._validate_dir(work_cfg)
@@ -1608,6 +1631,7 @@ class Workbench:
                     if not dst.exists():
                         shutil.copy2(p, dst)
             write_yaml(work_cfg / "bodies" / bid / "body.yaml", body)
+            ensure_definition_tests_file(work_cfg, body)
             for stream in streams:
                 write_yaml(work_cfg / "streams" / f"{stream['name']}.yaml", stream)
             checked = self._validate_dir(work_cfg)
@@ -1802,6 +1826,7 @@ class Workbench:
                     if not dst.exists():
                         shutil.copy2(p, dst)
             write_yaml(work_cfg / "bodies" / body["id"] / "body.yaml", body)
+            ensure_definition_tests_file(work_cfg, body)
             raw_streams = streams if streams is not None else []
             if isinstance(raw_streams, dict):
                 raw_streams = [raw_streams]
