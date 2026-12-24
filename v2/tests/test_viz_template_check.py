@@ -2,7 +2,7 @@ import copy
 from v2.seal.viz_template_check import check_visual_templates
 
 BASE = {"tpl": {"name": "tpl", "applies_to": ["factor"], "slot_schema": {"title": "str", "limit": "int"},
-                "render": "title + str(limit)", "self_test": lambda: True, "defaults": {"title": "x", "limit": 3}}}
+                "render": "str(title) + str(limit)", "self_test": lambda: True, "defaults": {"title": "x", "limit": 3}}}
 
 def test_v1_missing_template():
     r = check_visual_templates({}, "factor"); assert not r["ok"] and r["errors"][0]["code"] == "V1"
@@ -28,7 +28,7 @@ def test_v6_param_type_and_missing():
     assert [e["code"] for e in errs] == ["V6"]
     t = copy.deepcopy(BASE); t["tpl"].pop("defaults")
     errs2 = check_visual_templates(t, "factor", {"title": "ok"})["errors"]
-    assert [e["code"] for e in errs2] == ["V6"] and "limit" in errs2[0]["detail"]
+    assert "V6" in [e["code"] for e in errs2] and any("limit" in e["detail"] for e in errs2)
 
 
 def test_generate_without_visual_templates_is_rejected(tmp_path):
@@ -36,3 +36,12 @@ def test_generate_without_visual_templates_is_rejected(tmp_path):
     from v2.pipeline import generate
     with pytest.raises(ValueError, match="可视化模板检查失败"):
         generate({"bodies": [{"id": "x.y", "category": "factor", "params": {}}]}, {}, tmp_path)
+
+
+def test_template_self_test_events_and_meta_tests():
+    from v2.seal.viz_template_check import template_self_test_events
+    ev = template_self_test_events(BASE, ["factor"])
+    assert ev[0]["kind"] == "TestResultEvent" and ev[0]["payload"]["all_ok"] is True
+    bad = copy.deepcopy(BASE); bad["tpl"]["anomaly_rules"] = [lambda p: False]
+    ev2 = template_self_test_events(bad, ["factor"])
+    assert ev2[0]["payload"]["all_ok"] is False and "V5" in [c["name"] for c in ev2[0]["payload"]["checks"]]

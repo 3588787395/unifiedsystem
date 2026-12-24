@@ -64,4 +64,32 @@ def check_visual_templates(templates: Any, category: str, params: dict[str, Any]
         expected = {"str": str, "int": int, "float": (int, float), "bool": bool, "list": list, "dict": dict}.get(str(typ), None)
         if expected and not isinstance(p[key], expected):
             errors.append({"code": "V6", "detail": f"参数 {key} 类型应为 {typ}"})
+    # 元测试：render 可求值且结果为字符串/数字；anomaly_rules 规则全部可调用且通过
+    if not any(e["code"] == "V4" for e in errors) and isinstance(tpl.get("render"), str):
+        try:
+            _safe = {"str": str, "int": int, "float": float, "bool": bool, "len": len, "min": min, "max": max, "sum": sum, "sorted": sorted, "round": round, "abs": abs}
+            _val = eval(compile(ast.parse(tpl["render"], mode="eval"), "<render>", "eval"), {"__builtins__": {}}, {**_safe, **p})
+            if not isinstance(_val, (str, int, float, bool, list, dict)):
+                errors.append({"code": "V4", "detail": "render 求值结果类型非法"})
+        except Exception as exc:
+            errors.append({"code": "V4", "detail": f"render 元测试求值失败: {exc}"})
+    for i, rule in enumerate(tpl.get("anomaly_rules") or []):
+        ok_rule = False
+        if callable(rule):
+            try: ok_rule = bool(rule(p))
+            except Exception: ok_rule = False
+        if not ok_rule:
+            errors.append({"code": "V5", "detail": f"anomaly_rules[{i}] 元测试未通过"})
     return {"ok": not errors, "errors": errors, "template": tpl.get("name")}
+
+
+def template_self_test_events(templates: Any, categories: list[str]) -> list[dict[str, Any]]:
+    """供测试统一体/调试接口消费的模板自测结果事件（TestResultEvent 结构）。"""
+    events: list[dict[str, Any]] = []
+    for cat in sorted(set(categories)):
+        res = check_visual_templates(templates, cat)
+        events.append({"kind": "TestResultEvent", "payload": {
+            "test_id": f"viz_template::{cat}", "all_ok": bool(res["ok"]), "template": res.get("template"),
+            "checks": [{"name": e["code"], "ok": False, "detail": e["detail"]} for e in res["errors"]] or [{"name": "V1-V6", "ok": True}]
+        }})
+    return events

@@ -50,6 +50,9 @@ def test_a5_rollback_recorded_and_restores_body(tmp_path):
     assert (cfg / "bodies/factor_calc/body.yaml").read_text(encoding="utf-8") != original
     rb = wb.rollback_body("factor_calc", reason="回滚演练", approvals=["human:reviewer-a", "human:reviewer-b"])
     assert rb["ok"] and (cfg / "bodies/factor_calc/body.yaml").read_text(encoding="utf-8") == original
+    from v2.runtime.spawn import spawn
+    assert spawn(clock=lambda: 1.0, config_dir=cfg, artifacts_dir=art)["engine"] is not None
+    assert json.loads((cfg / "bodies/factor_calc/tests/tests.json").read_text(encoding="utf-8"))["definition_version"] in ("1.0.0", str(raw.get("version") or "1.0.0"))
     timeline = wb.lifecycle.audit_timeline("factor_calc")
     assert any(r["kind"] == "rollback" for r in timeline)
     assert wb.lifecycle.chain.verify()["ok"] is True
