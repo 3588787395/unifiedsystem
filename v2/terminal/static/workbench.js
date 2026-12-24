@@ -104,6 +104,7 @@
   }
   async function refresh() {
     state = await api('/api/workbench/state'); designer = await api('/api/workbench/designer');
+    try { const dbg = await api('/api/debug/entot'); if (dbg && dbg.ok) { const summary = `E=${(dbg.E.events||[]).length}/frames=${dbg.E.frames} N=${JSON.stringify(dbg.N.engine||{})} O=${(dbg.O.generated||[]).length} T=${dbg.T.last_digest||'-'}`; if ($('observe-data')) $('observe-data').textContent = summary; if ($('entot-summary')) $('entot-summary').textContent = summary; if ($('observe-overlay') && $('observe-overlay').style.display !== 'none') $('observe-overlay').dataset.updated = String(Date.now()); } } catch (e) {}
     if (state && state.ok) { renderSide(); status(); if (designer.ok) renderDesigner(); } else print(state, false);
     if ($('api-ops')) { const cmds = await api('/api/workbench/commands'); if (cmds && cmds.ok) { $('api-ops').innerHTML = cmds.commands.map(c => `<span class="api-op" data-api="${c.api}" data-cmd-id="${c.id}" data-action="${c.action || ''}">${c.title} ${c.method} ${c.api}</span>`).join(' | '); $('api-ops').dataset.count = String(cmds.commands.length); } }
   }
