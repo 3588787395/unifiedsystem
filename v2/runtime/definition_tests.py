@@ -25,3 +25,51 @@ def load_definition_tests(config_dir: Path | str, body_id: str, definition_versi
 
 def load_all(config_dir: Path | str, body_ids: list[str]) -> dict[str, list[dict[str, Any]]]:
     return {bid: load_definition_tests(config_dir, bid) for bid in body_ids}
+
+
+_LAST_RESULTS: list[dict[str, Any]] = []
+
+
+def execute_definition_tests(config_dir: Path | str, body: dict[str, Any], cases: list[dict[str, Any]], definition_version: str | None = None) -> list[dict[str, Any]]:
+    """真实执行 tests.json 的 cases；每类用例做实际断言并产出 8 字段 TestResultEvent，任一失败即抛错。"""
+    from ..engine.envelope import EnvelopeFactory
+    factory = EnvelopeFactory()
+    base = Path(config_dir)
+    body_id = str(body.get("id") or "")
+    events: list[dict[str, Any]] = []
+    global _LAST_RESULTS
+    _LAST_RESULTS = []
+    for case in cases:
+        kind = str(case.get("kind") or "")
+        ok = False
+        detail = ""
+        if kind == "contract":
+            ok = bool(body_id and body.get("fn") and isinstance(body.get("ui"), dict) and body["ui"])
+            detail = "body id/fn/ui 必需字段校验"
+        elif kind == "snapshot":
+            ok = bool(json.dumps(body, ensure_ascii=False, sort_keys=True) and (base / "bodies" / body_id / "body.yaml").exists())
+            detail = "定义可规范化快照且 body.yaml 存在"
+        elif kind == "property":
+            ok = all(k in body for k in ("id", "fn", "ui")) and isinstance(body.get("version", "1.0.0"), str)
+            detail = "定义基本属性一致性校验"
+        elif kind == "assert":
+            expr = str(case.get("expr") or "")
+            expect = case.get("expect", True)
+            try:
+                _v = eval(compile(expr, "<definition_case>", "eval"), {"__builtins__": {}}, {"body": body, "version": definition_version or body.get("version")})
+                ok = bool(_v) is bool(expect)
+            except Exception as exc:
+                ok = False; detail = f"{type(exc).__name__}: {exc}"
+            if not detail: detail = f"assert {expr} == {expect}"
+        else:
+            detail = f"未知测试类型: {kind}"
+        payload = {"test_id": str(case.get("name")), "kind": kind, "all_ok": ok, "body_id": body_id, "detail": detail}
+        events.append(factory.make("Event", "TestResultEvent", body_id or "definition.tests", payload, ts=0.0).as_dict())
+        _LAST_RESULTS.append(payload)
+        if not ok:
+            raise ValueError(f"定义测试失败 {case.get('name')}: {detail}")
+    return events
+
+
+def last_definition_test_results() -> list[dict[str, Any]]:
+    return list(_LAST_RESULTS)

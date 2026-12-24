@@ -375,3 +375,27 @@ def test_r69_rollback_syncs_definition_tests_version(tmp_path):
         raise AssertionError("旧清单版本不应通过新版本校验")
     except ValueError as e:
         assert "版本过期" in str(e)
+
+
+def test_r70_definition_tests_execute_cases_and_spawn_rejects_failed_case(tmp_path):
+    import json, shutil, pytest
+    from v2.runtime.definition_tests import load_definition_tests, execute_definition_tests
+    from v2.runtime.spawn import spawn
+    cfg = tmp_path / "config"; (cfg / "bodies" / "b1" / "tests").mkdir(parents=True)
+    (cfg / "bodies" / "b1" / "body.yaml").write_text("id: b1\nfn: f\nui: {main: {}}\n", encoding="utf-8")
+    p = cfg / "bodies" / "b1" / "tests" / "tests.json"
+    p.write_text(json.dumps({"schema": "definition-tests.v1", "body_id": "b1", "definition_version": "1.0.0",
+                             "cases": [{"name": "b1::contract", "kind": "contract"},
+                                       {"name": "b1::assert_bad", "kind": "assert", "expr": "body['id'] == 'other'", "expect": True}]}, ensure_ascii=False), encoding="utf-8")
+    body = {"id": "b1", "fn": "f", "ui": {"main": {}}}
+    cases = load_definition_tests(cfg, "b1", "1.0.0")
+    with pytest.raises(ValueError, match="定义测试失败 b1::assert_bad"):
+        execute_definition_tests(cfg, body, cases, "1.0.0")
+    # 注入真实配置并让 spawn 执行失败用例，必须拒绝装配
+    shutil.rmtree(cfg); shutil.copytree("v2/config", cfg)
+    tp = cfg / "bodies" / "factor_calc" / "tests" / "tests.json"
+    d = json.loads(tp.read_text(encoding="utf-8"))
+    d["cases"].append({"name": "factor_calc::assert_fail", "kind": "assert", "expr": "False", "expect": True})
+    tp.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(ValueError, match="定义测试失败 factor_calc::assert_fail"):
+        spawn(clock=lambda: 1.0, config_dir=cfg, artifacts_dir=tmp_path / "artifacts")

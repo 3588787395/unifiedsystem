@@ -94,11 +94,13 @@ def spawn(clock: Callable[[], float] | None = None, config_dir: Path | None = No
     _pl = lint_ports(config)
     if not _pl["ok"]:
         raise BoundaryViolation("端口协议 linter 拒绝: " + ", ".join(_pl["codes"]))
-    from .definition_tests import load_definition_tests
+    from .definition_tests import load_definition_tests, execute_definition_tests
     for _b in config.get("bodies", []):
         _bid = str(_b.get("id") or "")
         if _bid:
-            load_definition_tests(base_dir, _bid, str(_b.get("version")) if _b.get("version") is not None else None)
+            _ver = str(_b.get("version")) if _b.get("version") is not None else None
+            _cases = load_definition_tests(base_dir, _bid, _ver)
+            execute_definition_tests(base_dir, _b, _cases, _ver)
     # R2 资源线检查：fn 必须解析到可调用资源/生成物
     missing_fns = []
     for b in config.get("bodies", []):
