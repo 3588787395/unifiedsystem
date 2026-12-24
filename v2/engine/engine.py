@@ -68,7 +68,9 @@ class Engine:
                 body = self.bodies[body_id]
                 count = self.counters.setdefault(body_id, {"in": 0, "out": 0})
                 count["in"] += 1
+                prev_state = body.state
                 state, out = body.fn(body, event, self)
+                state, out = self._state_transition(body_id, body, event, prev_state, state, out)
                 body.state = state
                 for out_item in out:
                     out_stream = out_item.get("stream", "")
@@ -154,6 +156,23 @@ class Engine:
             del bucket[:overflow]
 
     # ================================================= 信封
+    def _state_transition(self, body_id: str, body: Any, event: dict[str, Any], prev_state: Any, state: Any, out: Any) -> tuple[Any, Any]:
+        """TXT-63：声明 S/T 时拒绝非法转移，保持原 state 并产出 StateRejectEvent。"""
+        _schema = (getattr(body, "definition", {}) or {}).get("state")
+        if not (isinstance(_schema, dict) and (_schema.get("transitions") or _schema.get("states"))):
+            return state, out
+        from ..core.state_machine import check_transition
+        _ok, _why = check_transition(_schema, prev_state, str(event.get("kind") or ""), state)
+        if _ok:
+            return state, out
+        _prods = ((getattr(body, "definition", {}) or {}).get("produce") or {})
+        _streams = _prods.get("streams", []) if isinstance(_prods, dict) else (_prods or [])
+        _st = next((str(x.get("stream")) for x in _streams if isinstance(x, dict) and x.get("stream")), "")
+        if _st:
+            out = list(out) + [{"stream": _st, "kind": "StateRejectEvent", "payload": {"body_id": body_id, "event": event.get("kind"), "from": prev_state, "to": state, "reason": _why}}]
+        self._remember(self.trace, {"seq": event.get("seq"), "kind": "StateRejectEvent", "body": body_id, "reason": _why})
+        return prev_state, out
+
     def _envelope(self, category: str, kind: str, subject: str, payload: dict[str, Any], ts: float, meta: dict[str, Any] | None = None) -> dict[str, Any]:
         env = self.envelopes.make(category, kind, subject, payload, ts, meta)
         return env.as_dict()
