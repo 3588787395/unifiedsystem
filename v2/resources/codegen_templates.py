@@ -48,6 +48,12 @@ def render_code(body: dict[str, Any], definition: dict[str, Any], gen_id: str, g
     fn_ref = str((definition.get("contract") or {}).get("fnRef") or body.get("fn") or "")
     q = _q
     lines = ["# GENERATED - DO NOT EDIT", f"# body: {definition.get('id')}@{definition.get('version')}", f"# source: {body.get('source', '')}", f"# generator: {gen_id} v{gen_ver}", f"# fnRef: {fn_ref}"]
+    _mods = body.get("modules") if isinstance(body.get("modules"), dict) else None
+    if _mods:
+        _off = sorted(k for k, v in _mods.items() if v is False)
+        lines.append(f"# compiled-modules: on={sorted(k for k, v in _mods.items() if v is not False)}, off={_off}")
+        if _mods.get("view") is False or _mods.get("ui") is False:
+            lines.append("UI_ENABLED = False")
     b = body.get("behavior") if isinstance(body.get("behavior"), dict) else None
     kind = b.get("kind") if b else None
     handler = _BEHAVIOR_HANDLERS.get(str(kind or ""), "")

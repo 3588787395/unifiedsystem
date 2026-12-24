@@ -47,6 +47,14 @@ def artifact_source(body: dict[str, Any], definition: dict[str, Any], meta: Any 
 
 
 def generate(config: dict[str, Any], definitions: dict[str, dict[str, Any]], out_dir: Path, meta: Any = None) -> dict[str, dict[str, Any]]:
+    # TXT-68：配置显式声明模板资源时，生成前执行 V1–V6 强制检查，任一不过拒绝生成
+    if isinstance(config, dict) and config.get("visual_templates") is not None:
+        from .seal.viz_template_check import check_visual_templates
+        for _b in config.get("bodies") or []:
+            _cat = str(_b.get("category") or "default")
+            _res = check_visual_templates(config.get("visual_templates"), _cat)
+            if not _res["ok"]:
+                raise ValueError(f"可视化模板检查失败 body={_b.get('id')} category={_cat}: " + ",".join(e["code"] for e in _res["errors"]))
     """把 meta.self 发出的产物字节落盘（带 GENERATED 头 + 哈希），返回 {id: artifact 元信息}。"""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)

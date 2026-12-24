@@ -345,3 +345,14 @@ def test_r61_spawn_requires_definition_tests_and_version(tmp_path):
     p.write_text(__import__("json").dumps(d, ensure_ascii=False), encoding="utf-8")
     with pytest.raises(ValueError, match="版本过期"):
         spawn(clock=lambda: 1.0, config_dir=cfg, artifacts_dir=tmp_path / "artifacts")
+
+
+def test_r66_module_switches_change_generated_code_and_viz_gate(tmp_path):
+    from v2.resources.codegen_templates import render_code
+    from v2.seal.viz_template_check import check_visual_templates
+    body = {"id": "x", "source": "s", "fn": "x.fn", "params": {}, "modules": {"view": False, "ui": False, "observe": True}}
+    defn = {"id": "x", "version": "1.0.0", "contract": {"fnRef": "x.fn"}}
+    code_on, _ = render_code({"id": "x", "fn": "x.fn"}, defn, "g", "1", lambda b: "h")
+    code_off, _ = render_code(body, defn, "g", "1", lambda b: "h")
+    assert code_on != code_off and "UI_ENABLED = False" in code_off and "off=['ui', 'view']" in code_off
+    assert not check_visual_templates({"t": {"applies_to": ["factor"], "slot_schema": {"a": "str"}, "render": "a", "self_test": True}}, "other")["ok"]
