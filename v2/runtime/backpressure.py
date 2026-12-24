@@ -228,7 +228,8 @@ class BackpressureEngine(Engine):
                 body = self.bodies[body_id]
                 count = self.counters.setdefault(body_id, {"in": 0, "out": 0})
                 count["in"] += 1
-                prev_state = body.state
+                import copy as _copy
+                prev_state = _copy.deepcopy(body.state)
                 state, out = body.fn(body, event, self)
                 state, out = self._state_transition(body_id, body, event, prev_state, state, out)
                 body.state = state

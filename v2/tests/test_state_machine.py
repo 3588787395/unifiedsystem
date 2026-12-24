@@ -40,3 +40,25 @@ def test_engine_emits_state_reject_event_and_keeps_state():
     assert b.state == {"phase": "draft"}
     assert any(x.get("kind") == "StateRejectEvent" for x in eng.trace)
     assert bus.next_batch()  # 拒绝事件经声明流发布
+
+
+def test_assemble_wrapped_schema_and_inplace_mutation_restored():
+    from v2.runtime.backpressure import BackpressureBus, BackpressureEngine, ObservableTimerHeap
+    from v2.engine.snapshot import SnapshotStore
+    from types import SimpleNamespace
+    from v2.meta.assemble import assemble
+    sc = {"states": ["a", "b"], "transitions": [["a", "E", "b"]]}
+    class R:
+        def resolve(self, ref): return lambda b, e, en: (b.state, [])
+    d = assemble({"id": "x.y", "version": "1.0.0", "fn": "f", "ui": {}, "state": {"schema": sc, "version": "1.0.0"}, "produce": [{"stream": "s"}]}, R())
+    assert isinstance(d.get("state"), dict) and "schema" in d["state"]
+    bus = BackpressureBus(); bus.declare({"name": "in", "schema": "X", "payloadSemantics": "event", "backpressure": "block", "capacity": 8, "partitionKey": "none"})
+    bus.declare({"name": "s", "schema": "Y", "payloadSemantics": "event", "backpressure": "block", "capacity": 8, "partitionKey": "none"})
+    eng = BackpressureEngine(bus=bus, timer=ObservableTimerHeap(), snapshots=SnapshotStore(), clock=lambda: 1.0)
+    def fn(body, event, engine):
+        body.state["phase"] = "bad"; return body.state, []
+    b = SimpleNamespace(id="x.y", definition=d, state={"phase": "a"}, fn=fn)
+    eng.bodies["x.y"] = b; bus.subscribe("x.y", "in"); bus.publish("in", eng._envelope("Event", "E", "x.y", {}, 1.0))
+    eng.deliver()
+    assert b.state == {"phase": "a"}
+    assert any(x.get("kind") == "StateRejectEvent" for x in eng.trace)

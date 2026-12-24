@@ -68,7 +68,8 @@ class Engine:
                 body = self.bodies[body_id]
                 count = self.counters.setdefault(body_id, {"in": 0, "out": 0})
                 count["in"] += 1
-                prev_state = body.state
+                import copy as _copy
+                prev_state = _copy.deepcopy(body.state)
                 state, out = body.fn(body, event, self)
                 state, out = self._state_transition(body_id, body, event, prev_state, state, out)
                 body.state = state
@@ -159,6 +160,8 @@ class Engine:
     def _state_transition(self, body_id: str, body: Any, event: dict[str, Any], prev_state: Any, state: Any, out: Any) -> tuple[Any, Any]:
         """TXT-63：声明 S/T 时拒绝非法转移，保持原 state 并产出 StateRejectEvent。"""
         _schema = (getattr(body, "definition", {}) or {}).get("state")
+        if isinstance(_schema, dict) and isinstance(_schema.get("schema"), dict):
+            _schema = _schema.get("schema")
         if not (isinstance(_schema, dict) and (_schema.get("transitions") or _schema.get("states"))):
             return state, out
         from ..core.state_machine import check_transition
