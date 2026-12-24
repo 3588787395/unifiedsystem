@@ -330,3 +330,18 @@ def test_r60_definition_tests_loader_validates_and_rejects_version(tmp_path):
     (d2 / "tests.json").write_text('{"schema":"definition-tests.v1","body_id":"b1","cases":[{"name":"x","kind":"contract"}]}', encoding="utf-8")
     with pytest.raises(ValueError, match="body_id"):
         load_definition_tests(tmp_path, "b2")
+
+
+def test_r61_spawn_requires_definition_tests_and_version(tmp_path):
+    import shutil, pytest
+    from v2.runtime.spawn import spawn
+    cfg = tmp_path / "config"; shutil.copytree("v2/config", cfg)
+    shutil.rmtree(cfg / "bodies" / "factor_calc" / "tests")
+    with pytest.raises(ValueError, match="缺少定义测试清单"):
+        spawn(clock=lambda: 1.0, config_dir=cfg, artifacts_dir=tmp_path / "artifacts")
+    shutil.rmtree(cfg); shutil.copytree("v2/config", cfg)
+    p = cfg / "bodies" / "factor_calc" / "tests" / "tests.json"
+    d = __import__("json").loads(p.read_text(encoding="utf-8")); d["definition_version"] = "0.9.0"
+    p.write_text(__import__("json").dumps(d, ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(ValueError, match="版本过期"):
+        spawn(clock=lambda: 1.0, config_dir=cfg, artifacts_dir=tmp_path / "artifacts")

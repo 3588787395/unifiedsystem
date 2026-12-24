@@ -1,0 +1,67 @@
+"""端口协议八类结构 linter（TXT-56 / E-PORT-08/12..17）。"""
+from __future__ import annotations
+from typing import Any
+
+REGISTERED_FAMILIES = {"normal", "timer", "pool", "control", "observation", "cross_process"}
+
+def lint_ports(config: dict[str, Any]) -> dict[str, Any]:
+    problems: list[dict[str, str]] = []
+    streams = {str(s.get("name")): s for s in (config.get("streams") or []) if isinstance(s, dict)}
+    bodies = [b for b in (config.get("bodies") or []) if isinstance(b, dict)]
+    def bad(code: str, where: str, detail: str) -> None:
+        problems.append({"code": code, "where": where, "detail": detail})
+    # 1 未注册端口族
+    for name, s in streams.items():
+        fam = s.get("port_family") or s.get("portFamily")
+        if fam is not None and str(fam).lower() not in REGISTERED_FAMILIES:
+            bad("E-PORT-12", name, f"未注册端口族: {fam!r}")
+    # 2 方向错用；8 双向端口
+    for b in bodies:
+        bid = str(b.get("id") or "")
+        for kind, expect in (("subscribe", "in"), ("produce", "out")):
+            for p in (b.get(kind) or []):
+                if not isinstance(p, dict): continue
+                st = str(p.get("stream") or "")
+                direction = str(p.get("direction") or "").lower()
+                if direction in ("both", "bidirectional", "inout"):
+                    bad("E-PORT-14", f"{bid}:{st}", "双向端口必须拆成成对单向流")
+                elif direction and direction != expect:
+                    bad("E-PORT-13", f"{bid}:{st}", f"{kind} 端口方向应为 {expect}，实际 {direction}")
+    # 3 sem 不匹配；6 Observation 改背压
+    producers: dict[str, set[str]] = {}
+    for b in bodies:
+        for p in (b.get("produce") or []):
+            if isinstance(p, dict) and p.get("stream"):
+                producers.setdefault(str(p["stream"]), set()).add(str(p.get("payload") or p.get("sem") or ""))
+    for b in bodies:
+        bid = str(b.get("id") or "")
+        for p in (b.get("subscribe") or []):
+            if not isinstance(p, dict): continue
+            st = str(p.get("stream") or "")
+            want = str(p.get("expect_sem") or p.get("sem") or p.get("payload") or "")
+            have = producers.get(st, set())
+            if want and have and want not in have:
+                bad("E-PORT-03", f"{bid}:{st}", f"载荷语义不匹配: 期望 {want}, 生产侧 {sorted(have)}")
+            role = str(p.get("port_role") or p.get("portRole") or "").lower()
+            if role == "observation" and str(p.get("backpressure") or "") == "block":
+                bad("E-PORT-16", f"{bid}:{st}", "Observation 端口不得改变主路径背压为 block")
+    # 4 PoolWrite 单一入口；5 TimerIn 唯一定时器
+    pool_streams = [name for name, s in streams.items() if str(s.get("port_role") or s.get("portRole") or "").lower() == "poolwrite" or str(s.get("port_family") or "").lower() == "pool"]
+    for st in pool_streams:
+        writers = [f"{b.get('id')}:{p.get('stream')}" for b in bodies for p in (b.get("produce") or []) if isinstance(p, dict) and p.get("stream") == st]
+        if len(writers) > 1:
+            bad("E-PORT-08", st, f"PoolWrite 存在多个独立写入口: {writers}")
+    timer_sources = [str(b.get("id")) for b in bodies if b.get("timer_sources") or [t for t in (b.get("timer") or []) if isinstance(t, dict) and t.get("kind") == "timer_source"]]
+    if len(timer_sources) > 1:
+        for b in bodies:
+            for p in (b.get("subscribe") or []):
+                if isinstance(p, dict) and str(p.get("port_role") or p.get("portRole") or "").lower() == "timerin":
+                    bad("E-PORT-15", f"{b.get('id')}:{p.get('stream')}", f"TimerIn 来源不是唯一定时器: {timer_sources}")
+    # 7 CrossProcess 缺进程边界
+    for b in bodies:
+        for kind in ("subscribe", "produce"):
+            for p in (b.get(kind) or []):
+                if isinstance(p, dict) and (str(p.get("transport") or "") == "cross_process" or str((streams.get(str(p.get("stream"))) or {}).get("port_family") or "") == "cross_process"):
+                    if not (p.get("process_boundary") or b.get("process_boundary") or config.get("process_boundary")):
+                        bad("E-PORT-17", f"{b.get('id')}:{p.get('stream')}", "跨进程端口缺少进程边界容器")
+    return {"ok": not problems, "problems": problems, "codes": sorted({p["code"] for p in problems})}
