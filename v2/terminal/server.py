@@ -139,7 +139,8 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
         if path == "/api/debug/entot":
             term = getattr(self.server, "terminal", None)
             st = getattr(term, "state", {}) if term is not None else {}
-            self._json({"ok": True, "E": {"events": list(st.get("tests") or [])[-16:], "frames": st.get("frames", 0)},
+            from ..seal.viz_template_check import last_template_test_results
+            self._json({"ok": True, "E": {"events": list(st.get("tests") or [])[-16:], "template_tests": last_template_test_results(), "frames": st.get("frames", 0)},
                         "N": {"engine": st.get("runtime") or {}}, "O": {"generated": list(st.get("generated") or [])[:16]},
                         "T": {"last_digest": st.get("last_digest", ""), "timer_samples": (st.get("runtime") or {}).get("timers") if isinstance(st.get("runtime"), dict) else None}})
             return

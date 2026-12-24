@@ -58,6 +58,11 @@ def generate(config: dict[str, Any], definitions: dict[str, dict[str, Any]], out
                     raise ValueError(f"可视化模板检查失败 body={_b.get('id')} category={_cat}: " + ",".join(e["code"] for e in _res["errors"]))
                 _check_bodies(_b.get("children"))
         _check_bodies(config.get("bodies"))
+        from .seal.viz_template_check import template_self_test_events
+        _cats = [str(b.get("category") or "default") for b in (config.get("bodies") or []) if isinstance(b, dict)]
+        _evs = template_self_test_events(config.get("visual_templates"), _cats)
+        if any(not e["payload"]["all_ok"] for e in _evs):
+            raise ValueError("模板自测 TestResultEvent 存在失败项")
     """把 meta.self 发出的产物字节落盘（带 GENERATED 头 + 哈希），返回 {id: artifact 元信息}。"""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)

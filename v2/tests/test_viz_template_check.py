@@ -41,7 +41,11 @@ def test_generate_without_visual_templates_is_rejected(tmp_path):
 def test_template_self_test_events_and_meta_tests():
     from v2.seal.viz_template_check import template_self_test_events
     ev = template_self_test_events(BASE, ["factor"])
-    assert ev[0]["kind"] == "TestResultEvent" and ev[0]["payload"]["all_ok"] is True
+    assert len(ev[0]) == 8 and ev[0]["kind"] == "TestResultEvent" and ev[0]["payload"]["all_ok"] is True
+    from v2.seal.viz_template_check import last_template_test_results
+    assert last_template_test_results()[0]["test_id"] == "viz_template::factor"
     bad = copy.deepcopy(BASE); bad["tpl"]["anomaly_rules"] = [lambda p: False]
     ev2 = template_self_test_events(bad, ["factor"])
     assert ev2[0]["payload"]["all_ok"] is False and "V5" in [c["name"] for c in ev2[0]["payload"]["checks"]]
+    cfg_bad = copy.deepcopy(BASE); cfg_bad["tpl"]["anomaly_rules"] = ["x < 0"]
+    assert "V5" in [e["code"] for e in check_visual_templates(cfg_bad, "factor")["errors"]]

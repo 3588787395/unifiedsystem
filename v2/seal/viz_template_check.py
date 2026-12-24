@@ -78,18 +78,37 @@ def check_visual_templates(templates: Any, category: str, params: dict[str, Any]
         if callable(rule):
             try: ok_rule = bool(rule(p))
             except Exception: ok_rule = False
+        elif isinstance(rule, str):
+            try:
+                _tree = ast.parse(rule, mode="eval")
+                if not any(isinstance(n, (ast.Call, ast.Attribute, ast.Lambda)) for n in ast.walk(_tree)):
+                    _safe = {"str": str, "int": int, "float": float, "bool": bool, "len": len, "min": min, "max": max, "sum": sum, "sorted": sorted, "round": round, "abs": abs}
+                    ok_rule = bool(eval(compile(_tree, "<anomaly_rule>", "eval"), {"__builtins__": {}}, {**_safe, **p}))
+            except Exception: ok_rule = False
         if not ok_rule:
             errors.append({"code": "V5", "detail": f"anomaly_rules[{i}] 元测试未通过"})
     return {"ok": not errors, "errors": errors, "template": tpl.get("name")}
 
 
+_LAST_TEMPLATE_TEST_RESULTS: list[dict[str, Any]] = []
+
+
 def template_self_test_events(templates: Any, categories: list[str]) -> list[dict[str, Any]]:
-    """供测试统一体/调试接口消费的模板自测结果事件（TestResultEvent 结构）。"""
+    """通过 EnvelopeFactory 产出正式 8 字段 TestResultEvent，并记录到统一结果登记表。"""
+    from ..engine.envelope import EnvelopeFactory
+    factory = EnvelopeFactory()
     events: list[dict[str, Any]] = []
+    global _LAST_TEMPLATE_TEST_RESULTS
+    _LAST_TEMPLATE_TEST_RESULTS = []
     for cat in sorted(set(categories)):
         res = check_visual_templates(templates, cat)
-        events.append({"kind": "TestResultEvent", "payload": {
-            "test_id": f"viz_template::{cat}", "all_ok": bool(res["ok"]), "template": res.get("template"),
-            "checks": [{"name": e["code"], "ok": False, "detail": e["detail"]} for e in res["errors"]] or [{"name": "V1-V6", "ok": True}]
-        }})
+        payload = {"test_id": f"viz_template::{cat}", "all_ok": bool(res["ok"]), "template": res.get("template"),
+                   "checks": [{"name": e["code"], "ok": False, "detail": e["detail"]} for e in res["errors"]] or [{"name": "V1-V6", "ok": True}]}
+        env = factory.make("Event", "TestResultEvent", "meta.self", payload, ts=0.0)
+        events.append(env.as_dict())
+        _LAST_TEMPLATE_TEST_RESULTS.append(payload)
     return events
+
+
+def last_template_test_results() -> list[dict[str, Any]]:
+    return list(_LAST_TEMPLATE_TEST_RESULTS)
