@@ -354,5 +354,24 @@ def test_r66_module_switches_change_generated_code_and_viz_gate(tmp_path):
     defn = {"id": "x", "version": "1.0.0", "contract": {"fnRef": "x.fn"}}
     code_on, _ = render_code({"id": "x", "fn": "x.fn"}, defn, "g", "1", lambda b: "h")
     code_off, _ = render_code(body, defn, "g", "1", lambda b: "h")
-    assert code_on != code_off and "UI_ENABLED = False" in code_off and "off=['ui', 'view']" in code_off
+    assert code_on != code_off and "UI_DESCRIPTOR" in code_on and "UI_DESCRIPTOR" not in code_off and "VIEW_SCHEMA" not in code_off and "COMPILED_OFF_MODULES" in code_off
     assert not check_visual_templates({"t": {"applies_to": ["factor"], "slot_schema": {"a": "str"}, "render": "a", "self_test": True}}, "other")["ok"]
+
+
+def test_r69_rollback_syncs_definition_tests_version(tmp_path):
+    from v2.workbench import ensure_definition_tests_file, Workbench
+    from v2.runtime.definition_tests import load_definition_tests
+    cfg = tmp_path / "config"; (cfg / "bodies" / "x.y" / "tests").mkdir(parents=True)
+    (cfg / "bodies" / "x.y" / "body.yaml").write_text("id: x.y\nversion: 2.0.0\n", encoding="utf-8")
+    b2 = {"id": "x.y", "version": "2.0.0"}
+    ensure_definition_tests_file(cfg, b2)
+    assert load_definition_tests(cfg, "x.y", "2.0.0")
+    # 回滚旧版本：清单版本必须随旧 body 同步，否则 spawn 会拒
+    b1 = {"id": "x.y", "version": "1.0.0"}
+    ensure_definition_tests_file(cfg, b1)
+    assert load_definition_tests(cfg, "x.y", "1.0.0")
+    try:
+        load_definition_tests(cfg, "x.y", "2.0.0")
+        raise AssertionError("旧清单版本不应通过新版本校验")
+    except ValueError as e:
+        assert "版本过期" in str(e)

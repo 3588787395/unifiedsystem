@@ -1144,6 +1144,7 @@ class Workbench:
             shutil.copytree(self.config_dir, work_cfg)
             target = work_cfg / "bodies" / body_id / "body.yaml"
             target.write_text(prev_text, encoding="utf-8")
+            ensure_definition_tests_file(work_cfg, prev_body)
             checked = self._validate_dir(work_cfg)
             if not checked["ok"]:
                 return {"ok": False, "stage": "validate", "rules": checked["rules"], "problems": checked["problems"]}
