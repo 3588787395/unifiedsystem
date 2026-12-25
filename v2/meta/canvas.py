@@ -21,8 +21,7 @@ CANVAS: dict[str, Any] = {
     "primitives": list(PRIMITIVES),
 }
 
-CARD_W = design.CARD_W
-CARD_H = design.CARD_H
+CARD_W = design.CARD_W; CARD_H = design.CARD_H
 CARD_GAP = 60.0
 
 SIX_LABELS: tuple[tuple[str, str], ...] = (

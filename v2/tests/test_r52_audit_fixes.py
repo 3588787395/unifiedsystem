@@ -399,3 +399,16 @@ def test_r70_definition_tests_execute_cases_and_spawn_rejects_failed_case(tmp_pa
     tp.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
     with pytest.raises(ValueError, match="定义测试失败 factor_calc::assert_fail"):
         spawn(clock=lambda: 1.0, config_dir=cfg, artifacts_dir=tmp_path / "artifacts")
+
+
+def test_r71_engine_event_trace_op_trace_and_six_slot_projection():
+    from v2.tests.test_engine import _engine, Recorder
+    engine = _engine()
+    b = Recorder("b", [], produce="b"); b.state = {"n": 0}
+    engine.add_body(b); engine.bus.subscribe("b", "a")
+    engine.publish("a", engine._envelope("Event", "Seed", "x", {"k": 1}, 0.0)); engine.deliver()
+    assert engine.op_trace[-1]["body"] == "b" and engine.op_trace[-1]["outputs"][0]["stream"] == "b"
+    assert set(engine.op_trace[-1]["state_before"]) == {"L", "E", "C", "B", "S", "V"}
+    assert engine.op_trace[-1]["state_diff"]["L"]["after"] == {"n": 1}
+    ev = engine.event_trace[-1]
+    assert ev["id"] == "Event:1" and ev["queue"] == "bus:a" and ev["consumer"] == "b" and ev["outputs"][0]["kind"] == "Out"

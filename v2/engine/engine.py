@@ -45,6 +45,7 @@ class Engine:
         self.trace: list[dict[str, Any]] = []
         self.deliveries: list[dict[str, Any]] = []
         self.op_trace: list[dict[str, Any]] = []
+        self.event_trace: list[dict[str, Any]] = []
 
     # ================================================= 1. 唯一定时器
     def tick(self) -> int:
@@ -81,12 +82,23 @@ class Engine:
                 _diff = {k: {"before": prev_state.get(k) if isinstance(prev_state, dict) else None,
                              "after": state.get(k) if isinstance(state, dict) else None}
                          for k in _slots if not isinstance(prev_state, dict) or not isinstance(state, dict) or prev_state.get(k) != state.get(k)}
+                _outputs = [{"stream": o.get("stream"), "kind": o.get("kind"), "payload": o.get("payload")} for o in out if isinstance(o, dict)]
+                _def_slots = ("L", "E", "C", "B", "S", "V")
+                def _slot_view(st):
+                    if isinstance(st, dict) and any(k in st for k in _def_slots):
+                        return {k: st.get(k) for k in _def_slots}
+                    return {"L": st, "E": {}, "C": {}, "B": {}, "S": {}, "V": {}}
+                _vb, _va = _slot_view(prev_state), _slot_view(state)
+                _slot_diff = {k: {"before": _vb.get(k), "after": _va.get(k)} for k in _def_slots if _vb.get(k) != _va.get(k)}
                 self._remember(self.op_trace, {"seq": event.get("seq"), "event_id": event.get("id"), "kind": event.get("kind"),
                                                "subject": event.get("subject"), "body": body_id, "stream": stream_name,
-                                               "state_before": {k: prev_state.get(k) for k in _slots} if isinstance(prev_state, dict) else prev_state,
-                                               "state_after": {k: state.get(k) for k in _slots} if isinstance(state, dict) else state,
-                                               "state_diff": _diff, "outputs": [{"stream": o.get("stream"), "kind": o.get("kind")} for o in out if isinstance(o, dict)],
+                                               "state_before": _vb, "state_after": _va,
+                                               "state_diff": _slot_diff, "raw_diff": _diff, "outputs": _outputs,
                                                "elapsed_ms": _elapsed_ms})
+                self._remember(self.event_trace, {"id": event.get("id"), "seq": event.get("seq"), "kind": event.get("kind"),
+                                                  "subject": event.get("subject"), "payload": event.get("payload"),
+                                                  "stream": stream_name, "queue": f"bus:{stream_name}", "consumer": body_id,
+                                                  "outputs": _outputs})
                 for out_item in out:
                     out_stream = out_item.get("stream", "")
                     if not out_stream:

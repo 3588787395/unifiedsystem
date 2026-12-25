@@ -114,7 +114,7 @@
     set('entot-O', 'O 算子：' + (O.op_trace||[]).slice(-4).map(x => `${x.body||'-'}:${x.kind||'-'} ${x.elapsed_ms||0}ms`).join(' | ') + ' generated=' + (O.generated||[]).length);
     set('entot-T', 'T 定时器：heap=' + JSON.stringify(T.timer_samples||null) + ' digest=' + (T.last_digest||'-'));
     set('entot-U', 'U 六槽：' + Object.entries(U.slots||{}).slice(0,4).map(([k,v]) => `${k}[${(v.slots||[]).join(',')||'-'}] ${v.snapshot_bytes||0}B`).join(' | '));
-    set('entot-P', 'P 端口：' + (P.ports||[]).slice(0,4).map(x => `${x.name||'-'}:${x.family||'-'}/${x.direction||'-'}/${x.role||'-'}`).join(' | ') + ' errors=' + (P.errors||[]).length);
+    set('entot-P', 'P 端口：' + (P.ports||[]).slice(0,4).map(x => `${x.name||'-'}:${x.family||'-'}/${x.direction||'-'}/${x.role||'-'}`).join(' | ') + ' errors=' + JSON.stringify((P.errors||[]).slice(-4)));
     set('entot-F', 'F 函数：' + (F.fn_trace||[]).slice(-4).map(x => `${x.body||'-'}<-${x.in_kind||'-'} ${x.elapsed_ms||0}ms out=${(x.out_kinds||[]).join(',')}`).join(' | '));
     if ($('observe-overlay') && $('observe-overlay').style.display !== 'none') $('observe-overlay').dataset.updated = String(Date.now());
   } } catch (e) {}

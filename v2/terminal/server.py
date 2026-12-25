@@ -152,13 +152,14 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
             for i, t in enumerate(last_template_test_results()[-16:]):
                 events.append({"id": f"template:{i}", "kind": "TestResultEvent", "subject": "meta.self", "payload": t,
                                "stream": "meta.self.tests", "queue": "pipeline.generate", "consumer": "meta.self"})
+            events.extend(list(rt.get("event_trace") or [])[-16:])
             self._json({"ok": True,
                         "E": {"events": events, "template_tests": last_template_test_results(), "definition_tests": last_definition_test_results(), "frames": st.get("frames", 0), "last_digest": st.get("last_digest", "")},
                         "N": {"engine": rt.get("counters") or {}, "timer": rt.get("timer"), "graph_version": rt.get("graph_version"), "frames": st.get("frames", 0), "last_digest": st.get("last_digest", ""), "timer_triggers": (rt.get("timer") or {}).get("fired") if isinstance(rt.get("timer"), dict) else None},
                         "O": {"generated": list(st.get("generated") or [])[:16], "fn_trace": rt.get("fn_trace") or [], "op_trace": rt.get("op_trace") or []},
                         "T": {"last_digest": st.get("last_digest", ""), "timer_samples": rt.get("timer"), "registered": (rt.get("timer") or {}).get("registered") if isinstance(rt.get("timer"), dict) else None},
-                        "U": {"slots": rt.get("states") or {}},
-                        "P": {"ports": rt.get("ports") or [], "refs": rt.get("port_refs") or [], "errors": []},
+                        "U": {"slots": rt.get("states") or {}, "canonical": ("L", "E", "C", "B", "S", "V")},
+                        "P": {"ports": rt.get("ports") or [], "refs": rt.get("port_refs") or [], "errors": rt.get("port_errors") or []},
                         "F": {"fn_trace": rt.get("fn_trace") or []}})
             return
         if path == "/api/canvas/boundary":
