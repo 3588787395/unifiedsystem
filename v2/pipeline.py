@@ -75,7 +75,14 @@ def generate(config: dict[str, Any], definitions: dict[str, dict[str, Any]], out
             raise ValueError("模板自测事件未完整登记到统一测试注册表")
         if any(not e["payload"]["all_ok"] for e in _evs):
             raise ValueError("模板自测 TestResultEvent 存在失败项")
-        _ids = {str(_b.get("id") or "") for _b in config.get("bodies") or [] if isinstance(_b, dict)}
+        def _all_ids(bs):
+            out = set()
+            for _b in bs or []:
+                if isinstance(_b, dict):
+                    if _b.get("id"): out.add(str(_b.get("id")))
+                    out |= _all_ids(_b.get("children"))
+            return out
+        _ids = _all_ids(config.get("bodies"))
         for _e in registry_events():
             _pl = _e.get("payload") if isinstance(_e.get("payload"), dict) else {}
             if _e.get("kind") == "TestResultEvent" and str(_pl.get("body_id") or "") in _ids and not _pl.get("all_ok"):

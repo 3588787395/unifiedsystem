@@ -159,3 +159,16 @@ def test_registry_cap_2000_and_workspace_scoped_path():
     assert len(regmod._DEFAULT_PATH.read_text(encoding="utf-8").splitlines()) == 2000
     assert elapsed < 5.0
     regmod.reset_test_registry()
+
+
+def test_definition_tests_isolated_results_and_real_ts(tmp_path):
+    from v2.runtime.definition_tests import execute_definition_tests, last_definition_test_results
+    import pytest
+    (tmp_path / "bodies" / "b").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "bodies" / "b" / "body.yaml").write_text("id: b\n", encoding="utf-8")
+    bad_body = {"id": "bad", "fn": "f", "ui": {"title": "t"}, "version": "1"}
+    good_body = {"id": "good", "fn": "f", "ui": {"title": "t"}, "version": "1"}
+    with pytest.raises(ValueError, match="bad_case"):
+        execute_definition_tests(tmp_path, bad_body, [{"name": "bad_case", "kind": "assert", "expr": "False", "expect": True}])
+    evs = execute_definition_tests(tmp_path, good_body, [{"name": "good_case", "kind": "contract"}])
+    assert evs[0]["ts"] > 0 and [r["test_id"] for r in last_definition_test_results()] == ["good_case"]

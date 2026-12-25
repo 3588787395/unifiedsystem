@@ -176,3 +176,8 @@ def test_generation_registers_template_selftests_in_unified_registry(tmp_path):
     with pytest.raises(ValueError, match="定义测试 TestResultEvent 存在失败项"):
         pipeline.generate(config, definitions, tmp_path)
     reset_test_registry()
+    child_bad = EnvelopeFactory().make("Event", "TestResultEvent", "pool.drain", {"test_id": "pool.drain::bad", "body_id": "pool.drain", "all_ok": False}, ts=1.0).as_dict()
+    register_test_event(child_bad)
+    with pytest.raises(ValueError, match="定义测试 TestResultEvent 存在失败项"):
+        pipeline.generate(config, definitions, tmp_path)
+    reset_test_registry()

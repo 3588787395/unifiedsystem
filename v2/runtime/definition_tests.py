@@ -1,6 +1,6 @@
 """定义级测试清单加载与版本校验（TXT-12）。"""
 from __future__ import annotations
-import json
+import json, time
 from pathlib import Path
 from typing import Any
 
@@ -30,7 +30,7 @@ def load_all(config_dir: Path | str, body_ids: list[str]) -> dict[str, list[dict
 _LAST_RESULTS: list[dict[str, Any]] = []
 
 
-def execute_definition_tests(config_dir: Path | str, body: dict[str, Any], cases: list[dict[str, Any]], definition_version: str | None = None) -> list[dict[str, Any]]:
+def execute_definition_tests(config_dir: Path | str, body: dict[str, Any], cases: list[dict[str, Any]], definition_version: str | None = None, keep_results: bool = False) -> list[dict[str, Any]]:
     """真实执行 tests.json 的 cases；每类用例做实际断言并产出 8 字段 TestResultEvent，任一失败即抛错。"""
     from ..engine.envelope import EnvelopeFactory
     factory = EnvelopeFactory()
@@ -40,6 +40,9 @@ def execute_definition_tests(config_dir: Path | str, body: dict[str, Any], cases
     discard_test_results(lambda e: (e.get("payload") or {}).get("body_id") == body_id)
     events: list[dict[str, Any]] = []
     global _LAST_RESULTS
+    if not keep_results:
+        _LAST_RESULTS = []
+    _local: list[dict[str, Any]] = []
     for case in cases:
         kind = str(case.get("kind") or "")
         ok = False
@@ -65,12 +68,13 @@ def execute_definition_tests(config_dir: Path | str, body: dict[str, Any], cases
         else:
             detail = f"未知测试类型: {kind}"
         payload = {"test_id": str(case.get("name")), "kind": kind, "all_ok": ok, "body_id": body_id, "detail": detail}
-        _ev = factory.make("Event", "TestResultEvent", body_id or "definition.tests", payload, ts=0.0).as_dict()
+        _ev = factory.make("Event", "TestResultEvent", body_id or "definition.tests", payload, ts=time.time()).as_dict()
         events.append(_ev)
+        _local.append(payload)
         _LAST_RESULTS.append(payload)
         from .test_registry import register_test_event
         register_test_event(_ev)
-    _failed = [r for r in _LAST_RESULTS if not r.get("all_ok")]
+    _failed = [r for r in _local if not r.get("all_ok")]
     if _failed:
         raise ValueError(f"定义测试失败 {_failed[0].get('test_id')}: {_failed[0].get('detail')}")
     return events

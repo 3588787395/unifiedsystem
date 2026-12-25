@@ -110,7 +110,7 @@ def spawn(clock: Callable[[], float] | None = None, config_dir: Path | None = No
         if _bid:
             _ver = str(_b.get("version")) if _b.get("version") is not None else None
             _cases = load_definition_tests(base_dir, _bid, _ver)
-            execute_definition_tests(base_dir, _b, _cases, _ver)
+            execute_definition_tests(base_dir, _b, _cases, _ver, keep_results=True)
     # R2 资源线检查：fn 必须解析到可调用资源/生成物
     missing_fns = []
     for b in config.get("bodies", []):
