@@ -1,6 +1,6 @@
 """定义级测试清单加载与版本校验（TXT-12）。"""
 from __future__ import annotations
-import ast, json, time
+import ast, json, re, time
 import yaml
 from pathlib import Path
 from typing import Any
@@ -49,10 +49,13 @@ def execute_definition_tests(config_dir: Path | str, body: dict[str, Any], cases
         ok = False
         detail = ""
         if kind == "contract":
-            ok = bool(isinstance(body.get("id"), str) and body.get("id") == body_id and isinstance(body.get("fn"), str) and body.get("fn")
-                      and isinstance(body.get("ui"), dict) and body["ui"] and isinstance(body.get("version", "1.0.0"), str)
+            _ver = body.get("version", "1.0.0")
+            ok = bool(isinstance(body.get("id"), str) and body.get("id") and body.get("id") == body_id
+                      and isinstance(body.get("fn"), str) and body.get("fn").strip()
+                      and isinstance(body.get("ui"), dict) and body["ui"]
+                      and isinstance(_ver, str) and re.match(r"^\d+\.\d+\.\d+$", _ver)
                       and (not body.get("category") or isinstance(body.get("category"), str)))
-            detail = "body id/fn/ui/version/category 契约校验"
+            detail = "body id/fn/ui/semver/category 契约校验"
         elif kind == "snapshot":
             sp = base / "bodies" / body_id / "body.yaml"
             ok = bool(json.dumps(body, ensure_ascii=False, sort_keys=True) and sp.exists())
@@ -72,14 +75,17 @@ def execute_definition_tests(config_dir: Path | str, body: dict[str, Any], cases
         elif kind == "assert":
             expr = str(case.get("expr") or "")
             expect = case.get("expect", True)
+            _bad_nodes = (ast.Attribute, ast.Lambda, ast.Call, ast.NamedExpr, ast.Await, ast.Yield, ast.ListComp, ast.DictComp, ast.SetComp, ast.GeneratorExp, ast.Import, ast.ImportFrom)
             try:
-                _v = eval(compile(expr, "<definition_case>", "eval"), {"__builtins__": {}}, {"body": body, "version": definition_version or body.get("version")})
-                ok = bool(_v) is bool(expect)
+                _tree = ast.parse(expr, mode="eval")
+                if any(isinstance(n, _bad_nodes) for n in ast.walk(_tree)):
+                    ok = False; detail = "assert 表达式包含禁止节点，未执行"
+                else:
+                    _v = eval(compile(_tree, "<definition_case>", "eval"), {"__builtins__": {}}, {"body": body, "version": definition_version or body.get("version")})
+                    ok = bool(_v) is bool(expect)
             except Exception as exc:
                 ok = False; detail = f"{type(exc).__name__}: {exc}"
             if not detail: detail = f"assert {expr} == {expect}"
-            if ok and kind == "assert":
-                ok = not any(isinstance(n, (ast.Attribute, ast.Lambda)) for n in ast.walk(ast.parse(expr or "True", mode="eval")))
         else:
             detail = f"未知测试类型: {kind}"
         payload = {"test_id": str(case.get("name")), "kind": kind, "all_ok": ok, "body_id": body_id, "detail": detail}

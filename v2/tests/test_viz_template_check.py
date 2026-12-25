@@ -166,11 +166,31 @@ def test_definition_tests_isolated_results_and_real_ts(tmp_path):
     import pytest
     (tmp_path / "bodies" / "b").mkdir(parents=True, exist_ok=True)
     (tmp_path / "bodies" / "b" / "body.yaml").write_text("id: b\n", encoding="utf-8")
-    bad_body = {"id": "bad", "fn": "f", "ui": {"title": "t"}, "version": "1"}
-    good_body = {"id": "good", "fn": "f", "ui": {"title": "t"}, "version": "1"}
+    bad_body = {"id": "bad", "fn": "f", "ui": {"title": "t"}, "version": "1.0.0"}
+    good_body = {"id": "good", "fn": "f", "ui": {"title": "t"}, "version": "1.0.0"}
     with pytest.raises(ValueError, match="bad_case"):
         execute_definition_tests(tmp_path, bad_body, [{"name": "bad_case", "kind": "assert", "expr": "False", "expect": True}])
     evs = execute_definition_tests(tmp_path, good_body, [{"name": "good_case", "kind": "contract"}])
     assert evs[0]["ts"] > 0 and [r["test_id"] for r in last_definition_test_results()] == ["good_case"]
     with pytest.raises(ValueError, match="attr_case"):
         execute_definition_tests(tmp_path, good_body, [{"name": "attr_case", "kind": "assert", "expr": "body.get('id') == 'good'", "expect": True}])
+
+
+def test_definition_contract_rejects_empty_and_assert_blocks_before_eval(tmp_path):
+    from v2.runtime.definition_tests import execute_definition_tests
+    import pytest
+    (tmp_path / "bodies" / "b").mkdir(parents=True)
+    (tmp_path / "bodies" / "b" / "body.yaml").write_text("id: b\n", encoding="utf-8")
+    for bad in [{"id": "", "fn": "f", "ui": {"t": 1}, "version": "1.0.0"},
+                {"id": "b", "fn": "f", "ui": {"t": 1}, "version": ""}]:
+        with pytest.raises(ValueError):
+            execute_definition_tests(tmp_path, bad, [{"name": "c", "kind": "contract"}])
+    hits = []
+    class Trap(dict):
+        @property
+        def trap(self):
+            hits.append("accessed"); return True
+    body = Trap({"id": "b", "fn": "f", "ui": {"t": 1}, "version": "1.0.0"})
+    with pytest.raises(ValueError, match="trap_case"):
+        execute_definition_tests(tmp_path, body, [{"name": "trap_case", "kind": "assert", "expr": "body.trap", "expect": True}])
+    assert hits == []
