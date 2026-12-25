@@ -16,10 +16,12 @@ def record_publish(engine: Any, stream: str, envelope: dict[str, Any], signal: s
     subj = str(envelope.get("subject") or "")
     producer = f"body:{subj}" if subj in engine.bodies else (subj or "unknown")
     status = "dropped" if signal == "drop" else ("blocked" if signal != "ok" else "enqueued")
+    depth = len(st.buffer) if st is not None else 0
     engine._remember(engine.event_trace, {
         "id": envelope.get("id"), "seq": envelope.get("seq"), "kind": envelope.get("kind"),
         "subject": envelope.get("subject"), "payload": envelope.get("payload"), "stream": stream,
-        "queue": f"bus:{stream}", "queue_depth": len(st.buffer) if st is not None else 0,
+        "queue": f"bus:{stream}", "queue_depth": depth, "queue_depth_enqueued": depth,
+        "depth_timeline": [{"phase": "enqueued", "depth": depth, "signal": signal, "ts": engine.clock()}],
         "producer": producer, "consumers": list(engine.bus.subscribers(stream)), "status": status,
         "signal": signal, "ts": engine.clock(), "deliveries": [], "outputs": []})
 
@@ -36,6 +38,7 @@ def record_op(engine: Any, event: dict[str, Any], stream: str, body_id: str, pre
     delivery = {"consumer": body_id, "outputs": outputs, "ts": engine.clock()}
     if rec is not None:
         rec.setdefault("deliveries", []).append(delivery)
+        rec.setdefault("depth_timeline", []).append({"phase": "delivered", "consumer": body_id, "depth": rec.get("queue_depth", 0), "ts": engine.clock()})
         merged = list(rec.get("outputs") or []) + list(outputs)
         by_consumer = dict(rec.get("outputs_by_consumer") or {})
         by_consumer[body_id] = list(by_consumer.get(body_id) or []) + list(outputs)
@@ -54,4 +57,5 @@ def finalize_batch(engine: Any, batch_ids: set[Any]) -> None:
     for rec in reversed(engine.event_trace):
         if rec.get("id") in batch_ids and rec.get("status") not in ("dropped",):
             rec["status"] = "delivered" if (rec.get("deliveries") or []) else "no_consumer"
+            rec.setdefault("depth_timeline", []).append({"phase": "dequeued", "depth": 0, "ts": engine.clock()})
             rec["queue_depth"] = 0

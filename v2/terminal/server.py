@@ -146,13 +146,13 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
             for i, t in enumerate(list(st.get("tests") or [])[-200:]):
                 events.append({"id": t.get("event_id") or f"test:{i}", "kind": t.get("kind") or "TestResultEvent", "subject": t.get("subject") or t.get("body_id") or "test",
                                "payload": t, "stream": "test.results", "queue": "terminal.tests", "consumer": "term.display", "outputs": []})
-            for i, t in enumerate(last_definition_test_results()[-16:]):
+            for i, t in enumerate(last_definition_test_results()):
                 events.append({"id": t.get("event_id") or f"definition:{i}", "kind": "TestResultEvent", "subject": t.get("body_id"), "payload": t,
                                "stream": "definition.tests", "queue": "spawn.gate", "consumer": t.get("body_id"), "outputs": []})
-            for i, t in enumerate(last_template_test_results()[-16:]):
+            for i, t in enumerate(last_template_test_results()):
                 events.append({"id": f"template:{i}", "kind": "TestResultEvent", "subject": "meta.self", "payload": t,
                                "stream": "meta.self.tests", "queue": "pipeline.generate", "consumer": "meta.self"})
-            events.extend(list(rt.get("event_trace") or [])[-200:])
+            events.extend(list(rt.get("event_trace") or []))
             self._json({"ok": True,
                         "E": {"events": events, "template_tests": last_template_test_results(), "definition_tests": last_definition_test_results(), "frames": st.get("frames", 0), "last_digest": st.get("last_digest", "")},
                         "N": {"engine": rt.get("counters") or {}, "timer": rt.get("timer"), "graph_version": rt.get("graph_version"), "frames": st.get("frames", 0), "last_digest": st.get("last_digest", ""), "timer_triggers": (rt.get("timer") or {}).get("fired") if isinstance(rt.get("timer"), dict) else None},

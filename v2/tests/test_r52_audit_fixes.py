@@ -435,6 +435,7 @@ def test_r72_event_trace_no_consumer_and_multi_consumer_lifecycle():
     assert rec["status"] == "delivered" and len(rec["deliveries"]) == 2
     assert {d["consumer"] for d in rec["deliveries"]} == {"b1", "b2"} and rec["queue_depth"] == 0
     assert len(rec["outputs"]) == 2 and set(rec["outputs_by_consumer"]) == {"b1", "b2"}
+    assert rec["queue_depth_enqueued"] == 1 and [x["phase"] for x in rec["depth_timeline"]] == ["enqueued", "delivered", "delivered", "dequeued"]
     assert rec["producer"] == "x" and rec["queue_depth"] == 0
     # 无消费者输出事件在排空后标记 no_consumer，不再停留在 enqueued
     engine.deliver()

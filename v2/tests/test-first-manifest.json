@@ -1,5 +1,5 @@
 {
-  "generated_at": 1798161674.1610923,
+  "generated_at": 1798161717.3217795,
   "rule": "test mtime_ns <= impl mtime_ns 且双方 sha256 留档；违反由 check 拒绝并定位",
   "entries": [
     {
@@ -132,9 +132,9 @@
       "test": "v2/tests/test_h_wb_backend_depth.py",
       "impl": "v2/terminal/server.py",
       "test_sha256": "e1fb387981642fa5b70698b8ce178f5dd920bb394f6a157dcbdb66f0e425e127",
-      "impl_sha256": "a671a1ee6a2d1de2b331331e234db97ae8aa5832ebd2814f851f02e2e8cf12b4",
+      "impl_sha256": "15b108d3e254393dc78555a1b459ac10507ca45f116f56d3659ec158e983844e",
       "test_mtime_ns": 1797914058485611000,
-      "impl_mtime_ns": 1798161085075502000,
+      "impl_mtime_ns": 1798161703990112000,
       "order_ok_at_record": true
     },
     {
@@ -303,9 +303,9 @@
       "test": "v2/tests/test_r23_t1_test_body.py",
       "impl": "v2/terminal/server.py",
       "test_sha256": "3a0e8a03c0d06ca12a2618e8003b7e53ed7aa30b8cbb6758c6759732797b7f5c",
-      "impl_sha256": "a671a1ee6a2d1de2b331331e234db97ae8aa5832ebd2814f851f02e2e8cf12b4",
+      "impl_sha256": "15b108d3e254393dc78555a1b459ac10507ca45f116f56d3659ec158e983844e",
       "test_mtime_ns": 1797905344550274000,
-      "impl_mtime_ns": 1798161085075502000,
+      "impl_mtime_ns": 1798161703990112000,
       "order_ok_at_record": true
     },
     {
@@ -402,9 +402,9 @@
       "test": "v2/tests/test_r34_self_hardening.py",
       "impl": "v2/terminal/server.py",
       "test_sha256": "5b8cd823d6423ffd2d6cb9342b13f545894ffd6f593f6734c2b2ab1272ca03d6",
-      "impl_sha256": "a671a1ee6a2d1de2b331331e234db97ae8aa5832ebd2814f851f02e2e8cf12b4",
+      "impl_sha256": "15b108d3e254393dc78555a1b459ac10507ca45f116f56d3659ec158e983844e",
       "test_mtime_ns": 1797914553538107000,
-      "impl_mtime_ns": 1798161085075502000,
+      "impl_mtime_ns": 1798161703990112000,
       "order_ok_at_record": true
     },
     {
@@ -503,7 +503,7 @@
       "test_sha256": "3b5d6578c70c647d56e5b665d0d758bcb8dc84233a256bfa21627e9e70acd67d",
       "impl_sha256": "8a642b518a4f1fb3f5935ff341cb0c5c004b197bc96e299083e16e44f209a99b",
       "test_mtime_ns": 1797905344550274000,
-      "impl_mtime_ns": 1798161673697085000,
+      "impl_mtime_ns": 1798161709974205000,
       "order_ok_at_record": true
     },
     {
@@ -539,34 +539,34 @@
       "test_sha256": "91cea6e9ad5a9d255f59ad38f54dea783f21e74460ce969d54fc896c2106e9b0",
       "impl_sha256": "c30382ac1dcbd73843ccd28415a241fa037e74c6fa8c4820f9b3482bf69804f8",
       "test_mtime_ns": 1797905344550274000,
-      "impl_mtime_ns": 1798161673699085000,
+      "impl_mtime_ns": 1798161709975205000,
       "order_ok_at_record": true
     },
     {
       "test": "v2/tests/test_r52_audit_fixes.py",
       "impl": "v2/evidence/audit/claims/CLAIMS-MAP.json",
-      "test_sha256": "966aa12667e4b5620b161ac9e6ef1fe9ee3e33ee66ff07ac6ff61e607436381a",
-      "impl_sha256": "3021f716023a9960055662dec25a2855c95d962796fc6d570dae729ba563ca35",
-      "test_mtime_ns": 1798161085094113000,
-      "impl_mtime_ns": 1798161673695085338,
+      "test_sha256": "29f4a604371326d220d467378cd0f30da1b43f95fa7e96bd507ddae723e96ae6",
+      "impl_sha256": "aaeeeb85e3b507c70b582007c7608ec0df3f2f92a61cc571ee0cc82413b101c2",
+      "test_mtime_ns": 1798161703994901000,
+      "impl_mtime_ns": 1798161709972205000,
       "order_ok_at_record": true
     },
     {
       "test": "v2/tests/test_r52_audit_fixes.py",
       "impl": "v2/tools/claims_audit.py",
-      "test_sha256": "966aa12667e4b5620b161ac9e6ef1fe9ee3e33ee66ff07ac6ff61e607436381a",
+      "test_sha256": "29f4a604371326d220d467378cd0f30da1b43f95fa7e96bd507ddae723e96ae6",
       "impl_sha256": "8a642b518a4f1fb3f5935ff341cb0c5c004b197bc96e299083e16e44f209a99b",
-      "test_mtime_ns": 1798161085094113000,
-      "impl_mtime_ns": 1798161673697085000,
+      "test_mtime_ns": 1798161703994901000,
+      "impl_mtime_ns": 1798161709974205000,
       "order_ok_at_record": true
     },
     {
       "test": "v2/tests/test_r52_audit_fixes.py",
       "impl": "v2/tools/doc_drift_audit.py",
-      "test_sha256": "966aa12667e4b5620b161ac9e6ef1fe9ee3e33ee66ff07ac6ff61e607436381a",
+      "test_sha256": "29f4a604371326d220d467378cd0f30da1b43f95fa7e96bd507ddae723e96ae6",
       "impl_sha256": "c30382ac1dcbd73843ccd28415a241fa037e74c6fa8c4820f9b3482bf69804f8",
-      "test_mtime_ns": 1798161085094113000,
-      "impl_mtime_ns": 1798161673699085000,
+      "test_mtime_ns": 1798161703994901000,
+      "impl_mtime_ns": 1798161709975205000,
       "order_ok_at_record": true
     },
     {
@@ -735,9 +735,9 @@
       "test": "v2/tests/test_terminal_contract.py",
       "impl": "v2/terminal/server.py",
       "test_sha256": "9c841f50972df74ab1e3f59efb0dfc65c18c3c0eaa56984a8e9ce2026479fc3f",
-      "impl_sha256": "a671a1ee6a2d1de2b331331e234db97ae8aa5832ebd2814f851f02e2e8cf12b4",
+      "impl_sha256": "15b108d3e254393dc78555a1b459ac10507ca45f116f56d3659ec158e983844e",
       "test_mtime_ns": 1797905344550274000,
-      "impl_mtime_ns": 1798161085075502000,
+      "impl_mtime_ns": 1798161703990112000,
       "order_ok_at_record": true
     },
     {
@@ -809,7 +809,7 @@
       "test_sha256": "f97d4ce255b2513d0693e4ea8e3fef0983fafd995e648d53b1709821be334777",
       "impl_sha256": "e509020b13f2bdbbd7ac7e9a95225cd0c3acdec702eb544f5f25e24f71177fae",
       "test_mtime_ns": 1798161196494322000,
-      "impl_mtime_ns": 1798161673700085354,
+      "impl_mtime_ns": 1798161673700085000,
       "order_ok_at_record": true
     },
     {
@@ -834,18 +834,18 @@
       "test": "v2/tests/test_engine.py",
       "impl": "v2/core/observer.py",
       "test_sha256": "859de97fd242fc3fcd2a60cfeba9191e4ed1c065013752cae5a2d52b8e3fcd1e",
-      "impl_sha256": "04267f52d57eda092063a890165ec45599af65cbeb044ec50c818850d4429d5f",
+      "impl_sha256": "24b6c275a1e0fdf698b834ee10277fd7d7897fd7daa9ed116728f54ccdb2492f",
       "test_mtime_ns": 1797599962677743000,
-      "impl_mtime_ns": 1798161092745166000,
+      "impl_mtime_ns": 1798161709977205000,
       "order_ok_at_record": true
     },
     {
       "test": "v2/tests/test_r52_audit_fixes.py",
       "impl": "v2/core/engine_ops.py",
-      "test_sha256": "966aa12667e4b5620b161ac9e6ef1fe9ee3e33ee66ff07ac6ff61e607436381a",
+      "test_sha256": "29f4a604371326d220d467378cd0f30da1b43f95fa7e96bd507ddae723e96ae6",
       "impl_sha256": "ee6dfe9b938711b6fc93113bdfa15ec97b1e6fe1e24b7211a507f0d42c1a1f9a",
-      "test_mtime_ns": 1798161085094113000,
-      "impl_mtime_ns": 1798161197891514000,
+      "test_mtime_ns": 1798161703994901000,
+      "impl_mtime_ns": 1798161716895227000,
       "order_ok_at_record": true
     }
   ],
