@@ -1,5 +1,5 @@
 {
-  "generated_at": 1798162543.3469708,
+  "generated_at": 1798162781.5486155,
   "rule": "test mtime_ns <= impl mtime_ns 且双方 sha256 留档；违反由 check 拒绝并定位",
   "entries": [
     {
@@ -8,7 +8,7 @@
       "test_sha256": "32690896b884eaf553dc01f9c0c6e63db816e5137fbd28623c57bc6d79d909c7",
       "impl_sha256": "5c35ce1baf4ee8c3b7ea331e5d07c3a9339c9b2045bc2f09cdec7cfd6941a95b",
       "test_mtime_ns": 1797905344550274000,
-      "impl_mtime_ns": 1798162542427730448,
+      "impl_mtime_ns": 1798162542427730000,
       "order_ok_at_record": true
     },
     {
@@ -17,7 +17,7 @@
       "test_sha256": "b68b4a52020d4ec0847940b857cc367464ded21dae95c3c8b377c581614d7f8e",
       "impl_sha256": "ae054cdb1851169b9034cc62668390ebaa8cecf3e219bbc08c9683e47436d2af",
       "test_mtime_ns": 1797905344550274000,
-      "impl_mtime_ns": 1798162542435730473,
+      "impl_mtime_ns": 1798162542435730000,
       "order_ok_at_record": true
     },
     {
@@ -89,7 +89,7 @@
       "test_sha256": "5fab837fc6e60c712038b7080bf08c2fcd8dfd42915948666f4a525994f0eda5",
       "impl_sha256": "0142aac2bd62ca1494b27d30b64cc3f2acb7a53990d260230fb13534bc1cf3eb",
       "test_mtime_ns": 1797905344550274000,
-      "impl_mtime_ns": 1798162542444730501,
+      "impl_mtime_ns": 1798162542444730000,
       "order_ok_at_record": true
     },
     {
@@ -179,7 +179,7 @@
       "test_sha256": "7b757a60517cf47c5a68ecf458b8b2dee60c12113f1ac896d964ebfca633ed11",
       "impl_sha256": "d0b361a21ede49e9fcc1a974f77a148c547d70b22f5ea66ae9d57ceb7e8311c1",
       "test_mtime_ns": 1797905344550274000,
-      "impl_mtime_ns": 1798162542464730563,
+      "impl_mtime_ns": 1798162542464730000,
       "order_ok_at_record": true
     },
     {
@@ -215,7 +215,7 @@
       "test_sha256": "d0dcca68423ac87096ebaeeebc0fc562e790cc4da982b600cd7593ee7c8023af",
       "impl_sha256": "63297e211786ea41278d8ff74e12796ddf8743eb88ff8ab6a83ebde3dd29a38d",
       "test_mtime_ns": 1797913910123876000,
-      "impl_mtime_ns": 1798162542454730532,
+      "impl_mtime_ns": 1798162542454730000,
       "order_ok_at_record": true
     },
     {
@@ -251,7 +251,7 @@
       "test_sha256": "eba5459268acb6e8e7fdaf3b0c59bcd3d8e331adf78eadd684969725e65818fc",
       "impl_sha256": "cdf63837dbcca6ba4b74aebd15d192d803a7eb155df3c798abbb90c9ef8cdf5e",
       "test_mtime_ns": 1797913557211869000,
-      "impl_mtime_ns": 1798162542457730541,
+      "impl_mtime_ns": 1798162542457730000,
       "order_ok_at_record": true
     },
     {
@@ -278,7 +278,7 @@
       "test_sha256": "e97566d8f95dc019b45766c6563af4896a0c9c502e6061721ebfebac4a887bc4",
       "impl_sha256": "4c36beb969358b928e5ddd2bda7095b50cc0fb509c2a7c8ca720481981db2b86",
       "test_mtime_ns": 1797905344550274000,
-      "impl_mtime_ns": 1798162542461730554,
+      "impl_mtime_ns": 1798162542461730000,
       "order_ok_at_record": true
     },
     {
@@ -395,7 +395,7 @@
       "test_sha256": "5b8cd823d6423ffd2d6cb9342b13f545894ffd6f593f6734c2b2ab1272ca03d6",
       "impl_sha256": "564fd000f17f8a4f566695f40e42c5f92ab79c438c2f2b9ec4349dd451fa1b2d",
       "test_mtime_ns": 1797914553538107000,
-      "impl_mtime_ns": 1798162542407730386,
+      "impl_mtime_ns": 1798162542407730000,
       "order_ok_at_record": true
     },
     {
@@ -449,7 +449,7 @@
       "test_sha256": "3b5d6578c70c647d56e5b665d0d758bcb8dc84233a256bfa21627e9e70acd67d",
       "impl_sha256": "9b6f53fe7b46cb21b45d786c900a16d98a4a08fd3448320b6867b075d063c985",
       "test_mtime_ns": 1797905344550274000,
-      "impl_mtime_ns": 1798162542418730420,
+      "impl_mtime_ns": 1798162542418730000,
       "order_ok_at_record": true
     },
     {
@@ -494,7 +494,7 @@
       "test_sha256": "3b5d6578c70c647d56e5b665d0d758bcb8dc84233a256bfa21627e9e70acd67d",
       "impl_sha256": "8f4dd2baf3a3a6ae322c3b7161ca2f3240c5339600ab4f66994e220da376124a",
       "test_mtime_ns": 1797905344550274000,
-      "impl_mtime_ns": 1798162542455730535,
+      "impl_mtime_ns": 1798162542455730000,
       "order_ok_at_record": true
     },
     {
@@ -854,7 +854,7 @@
       "test_sha256": "7c84aebd64b5fb82eb4447125284c298acf9242a886ed33052b41692f612bcbd",
       "impl_sha256": "003ed947dd9ac1d237760a1c87765c886d2bc704e86711640b3af7752f2ead15",
       "test_mtime_ns": 1797599962662324000,
-      "impl_mtime_ns": 1798162542430730458,
+      "impl_mtime_ns": 1798162542430730000,
       "order_ok_at_record": true
     },
     {
@@ -881,7 +881,7 @@
       "test_sha256": "3032eee74cb58442cf05d1ab2d3ed95d9e2ba12c364ef38c9d980a35fc3da476",
       "impl_sha256": "a3a2821d0f70ae1e3780028b2caa6c85cdd91a09f57af8e7a4aa2652098d7fd2",
       "test_mtime_ns": 1797599962665937000,
-      "impl_mtime_ns": 1798162542412730402,
+      "impl_mtime_ns": 1798162542412730000,
       "order_ok_at_record": true
     },
     {
@@ -890,7 +890,7 @@
       "test_sha256": "5a66231bb91dc57059f6bbe322c0b027e1ab0624a03fd277bd1f3d58d3f5a4bb",
       "impl_sha256": "2e284ad94e92ddb062ae423b9fb8069d9e81ef43dadb86cdb9c0385c6bfeb80e",
       "test_mtime_ns": 1797914553529193000,
-      "impl_mtime_ns": 1798162542465730566,
+      "impl_mtime_ns": 1798162542465730000,
       "order_ok_at_record": true
     },
     {
@@ -899,7 +899,7 @@
       "test_sha256": "3ffa46b037902cc166a083d12ae7aa5084d168b815654d98a42d5d30e44d1ca3",
       "impl_sha256": "edcad6e9d147bb196d3a4bb8f3092268f2a2ea84cfc11e2d43d077a175fe1de1",
       "test_mtime_ns": 1797601526592366000,
-      "impl_mtime_ns": 1798162542462730557,
+      "impl_mtime_ns": 1798162542462730000,
       "order_ok_at_record": true
     },
     {
@@ -935,7 +935,7 @@
       "test_sha256": "ae48a5951f04ad5ebdbed726563e7656662d8ef905ccb4322f772093aaf71223",
       "impl_sha256": "0efd7d1c9dc8163f3a3ac79d908001b32e5ab230f94349640820f84eada9b291",
       "test_mtime_ns": 1797641370914397000,
-      "impl_mtime_ns": 1798162542423730436,
+      "impl_mtime_ns": 1798162542423730000,
       "order_ok_at_record": true
     },
     {
@@ -1052,7 +1052,7 @@
       "test_sha256": "59e33963d3359cb1e06bfee0aad055959b61eda2dbf8331b4fac50750838e69c",
       "impl_sha256": "2101039302cf7abf3de4416b2494cad7da66806423d5ea02a486e80fc4503323",
       "test_mtime_ns": 1797599962706162000,
-      "impl_mtime_ns": 1798162542446730507,
+      "impl_mtime_ns": 1798162542446730000,
       "order_ok_at_record": true
     },
     {
@@ -1061,7 +1061,7 @@
       "test_sha256": "bad041b88f241265b7901e90a17639bfd54a1a8bb64254223018054ca530abd0",
       "impl_sha256": "b2eeca93abfcc98a618dea830e8e5fda5a5cdd2bef0123581ee1c41b2a32c6bd",
       "test_mtime_ns": 1797599962709790000,
-      "impl_mtime_ns": 1798162542448730513,
+      "impl_mtime_ns": 1798162542448730000,
       "order_ok_at_record": true
     },
     {
@@ -1070,7 +1070,7 @@
       "test_sha256": "e546d720a85d93c10ee302dd537ddb4f42a40544b1e446f9dec39cdde8a37975",
       "impl_sha256": "9fd0f78572b95f1ead268e1069aadd787c2516131c0537275297e903e2472a0a",
       "test_mtime_ns": 1797671888229007000,
-      "impl_mtime_ns": 1798162542449730517,
+      "impl_mtime_ns": 1798162542449730000,
       "order_ok_at_record": true
     },
     {
@@ -1152,6 +1152,15 @@
       "impl_sha256": "2e284ad94e92ddb062ae423b9fb8069d9e81ef43dadb86cdb9c0385c6bfeb80e",
       "test_mtime_ns": 1797599962734984000,
       "impl_mtime_ns": 1798162542465730000,
+      "order_ok_at_record": true
+    },
+    {
+      "test": "v2/tests/test_viz_template_check.py",
+      "impl": "v2/runtime/test_registry.py",
+      "test_sha256": "cae9d761a4f3b1e943d556b7e805f7076b38f963aed6782943f8049ed685f856",
+      "impl_sha256": "ce8903956dacc813eef1b10469b4c0911f12e4a0f56ef4b99f585851edeb8646",
+      "test_mtime_ns": 1798162489846951000,
+      "impl_mtime_ns": 1798162780907470000,
       "order_ok_at_record": true
     }
   ],
