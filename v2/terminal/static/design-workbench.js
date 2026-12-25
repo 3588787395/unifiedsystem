@@ -118,6 +118,16 @@
     didFit = true;
     applyTransform();
   }
+  function fitInitial() {
+    fit();
+    if (!nodes.length || zoom >= 0.52) return;
+    zoom = 0.52;
+    const x0 = Math.min(...nodes.map((n) => n.x));
+    const y0 = Math.min(...nodes.map((n) => n.y));
+    panX = 14 - x0 * zoom;
+    panY = 14 - y0 * zoom;
+    applyTransform();
+  }
 
   // ------------------------------------------------------------ 节点与边
   function nodeHeight(n) {
@@ -965,7 +975,7 @@
     layout = normLayout((wbDesigner && wbDesigner.layout) || {});
     // 保留未保存到服务端的本地设计资源
     composeNodes(); renderAll();
-    if (!didFit) setTimeout(() => { fit(); }, 0);
+    if (!didFit) setTimeout(() => { fitInitial(); }, 0);
     // 新发布/新生成的统一体成为当前选中项时，自动平移视口确保卡片可见（不改变缩放与节点坐标）
     setTimeout(() => {
       const n = activeId && nodes.find((x) => x.id === activeId);
@@ -1001,7 +1011,7 @@
   });
   window.addEventListener('wb:opened', () => {
     if (!wbState) loadFromApi();
-    if (!didFit) setTimeout(fit, 30);
+    if (!didFit) setTimeout(fitInitial, 30);
   });
   window.addEventListener('wb:closed', () => { hideMenu(); stopObservePoll(); });
 
@@ -1009,7 +1019,7 @@
     try {
       const st = await postJson('/api/workbench/state');
       const ds = await postJson('/api/workbench/designer');
-      if (st && st.ok) { wbState = st; wbDesigner = ds || {}; layout = normLayout((ds && ds.layout) || {}); composeNodes(); renderAll(); if (!didFit) setTimeout(fit, 0); }
+      if (st && st.ok) { wbState = st; wbDesigner = ds || {}; layout = normLayout((ds && ds.layout) || {}); composeNodes(); renderAll(); if (!didFit) setTimeout(fitInitial, 0); }
     } catch (e) {}
   }
 

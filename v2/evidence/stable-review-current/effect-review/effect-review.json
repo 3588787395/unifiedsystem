@@ -1,7 +1,7 @@
 {
   "schema": "v2.effect-review.v1",
-  "generated_at": "2026-12-26T00:59:59+08:00",
-  "commit": "5dd6f8031237f39ebe0d928cde666d63632dfc75",
+  "generated_at": "2026-12-26T01:23:14+08:00",
+  "commit": "f606fb6c5c5dd2e5db71ca311582158da5467136",
   "instance_id": "effect.review_v1",
   "fresh_runtime": {
     "base_body_count": 17,
@@ -444,16 +444,16 @@
         "base_digest": "fd402b834a1eec9a21029953ccc1e63d812574bd670a12e7d59ac657b92ebcab",
         "artifact": {
           "id": "effect.review_v1",
-          "path": "/tmp/wb-afoc2hgc/artifacts/effect.review_v1.generated.txt",
+          "path": "/tmp/wb-_wtu5n_n/artifacts/effect.review_v1.generated.txt",
           "hash": "8f41faa6424ba3a8e62cf2154ad3a0fb547f38ad45109b3d20aefc241c6c71d8",
           "size": 935,
-          "code_path": "/tmp/wb-afoc2hgc/artifacts/effect.review_v1.generated.py",
+          "code_path": "/tmp/wb-_wtu5n_n/artifacts/effect.review_v1.generated.py",
           "code_hash": "a93c17abf87136ba2c7f7eecd2eff2296983169c66d0ca4c3b7cd69a154d1a67",
           "code_size": 2477
         },
         "artifacts_count": 18,
-        "generated_code": "/tmp/effect-review-fyn99q53/audit/candidates/effect.review_v1/artifacts/effect.review_v1.generated.py",
-        "candidate_dir": "/tmp/effect-review-fyn99q53/audit/candidates/effect.review_v1",
+        "generated_code": "/tmp/effect-review-xhb4p50e/audit/candidates/effect.review_v1/artifacts/effect.review_v1.generated.py",
+        "candidate_dir": "/tmp/effect-review-xhb4p50e/audit/candidates/effect.review_v1",
         "risk": "high",
         "test": {
           "ok": true,
@@ -979,7 +979,7 @@
         "state": "Published",
         "event": {
           "seq": 5,
-          "ts": 1798217991.3049548,
+          "ts": 1798219385.975431,
           "kind": "lifecycle",
           "data": {
             "body_id": "effect.review_v1",
@@ -995,8 +995,8 @@
             "config_digest": "6018f8669c8cc75a3da624eec3bca27c40f825c3e3b87ecb02a9cc2004a5b0a9",
             "version": "1.0.0-release.1"
           },
-          "prev_hash": "2b48b8612c9dbcafa5d3820409d434f3db7b0d35b44ce92b67e47e573d8f0088",
-          "hash": "cbc83e751108d0faa052046511e09a2c1b1511bd78c52180f6214d44c9c4ab1b"
+          "prev_hash": "1c2915f049f8f5a18b4c2a737c5deb030707ba9758f018290d06cb688bd11415",
+          "hash": "160cf89c29520a281911ac3696e468b9c9933d44592ed992fff80e86171ee3f0"
         },
         "risk": "high",
         "approvals": [
@@ -1007,7 +1007,7 @@
         "published_marker": {
           "published": true,
           "config_digest": "6018f8669c8cc75a3da624eec3bca27c40f825c3e3b87ecb02a9cc2004a5b0a9",
-          "ts": 1798217991.3043418,
+          "ts": 1798219385.9746957,
           "body_id": "effect.review_v1",
           "op": "put",
           "risk": "high",
@@ -1019,11 +1019,11 @@
           "version": "1.0.0-release.1",
           "release_notes": "workbench publish",
           "rollback_point": {
-            "id": "rb-1798217991110",
+            "id": "rb-1798219385730",
             "body_id": "effect.review_v1",
             "config_digest": "fd402b834a1eec9a21029953ccc1e63d812574bd670a12e7d59ac657b92ebcab",
-            "path": "/tmp/effect-review-fyn99q53/audit/rollback-points/effect.review_v1/1798217991102",
-            "ts": 1798217991.1100855
+            "path": "/tmp/effect-review-xhb4p50e/audit/rollback-points/effect.review_v1/1798219385721",
+            "ts": 1798219385.730359
           },
           "wizard": [
             {
@@ -1052,11 +1052,11 @@
               "step": "rollback_point",
               "ok": true,
               "rollback_point": {
-                "id": "rb-1798217991110",
+                "id": "rb-1798219385730",
                 "body_id": "effect.review_v1",
                 "config_digest": "fd402b834a1eec9a21029953ccc1e63d812574bd670a12e7d59ac657b92ebcab",
-                "path": "/tmp/effect-review-fyn99q53/audit/rollback-points/effect.review_v1/1798217991102",
-                "ts": 1798217991.1100855
+                "path": "/tmp/effect-review-xhb4p50e/audit/rollback-points/effect.review_v1/1798219385721",
+                "ts": 1798219385.730359
               }
             },
             {
@@ -1090,11 +1090,11 @@
         "version": "1.0.0-release.1",
         "release_notes": "workbench publish",
         "rollback_point": {
-          "id": "rb-1798217991110",
+          "id": "rb-1798219385730",
           "body_id": "effect.review_v1",
           "config_digest": "fd402b834a1eec9a21029953ccc1e63d812574bd670a12e7d59ac657b92ebcab",
-          "path": "/tmp/effect-review-fyn99q53/audit/rollback-points/effect.review_v1/1798217991102",
-          "ts": 1798217991.1100855
+          "path": "/tmp/effect-review-xhb4p50e/audit/rollback-points/effect.review_v1/1798219385721",
+          "ts": 1798219385.730359
         },
         "wizard": [
           {
@@ -1123,11 +1123,11 @@
             "step": "rollback_point",
             "ok": true,
             "rollback_point": {
-              "id": "rb-1798217991110",
+              "id": "rb-1798219385730",
               "body_id": "effect.review_v1",
               "config_digest": "fd402b834a1eec9a21029953ccc1e63d812574bd670a12e7d59ac657b92ebcab",
-              "path": "/tmp/effect-review-fyn99q53/audit/rollback-points/effect.review_v1/1798217991102",
-              "ts": 1798217991.1100855
+              "path": "/tmp/effect-review-xhb4p50e/audit/rollback-points/effect.review_v1/1798219385721",
+              "ts": 1798219385.730359
             }
           },
           {
@@ -1170,12 +1170,12 @@
       "graph_version": 2,
       "state": {
         "window": [
-          102.320365,
-          102.502508,
-          102.948582,
-          103.648009
+          103.648009,
+          104.562324,
+          105.629403,
+          106.770305
         ],
-        "last": 102.854866,
+        "last": 105.15251,
         "count": 5
       },
       "counters": {
@@ -1185,8 +1185,8 @@
       "sink_frames": 2,
       "op_count": 5,
       "last_op": {
-        "seq": 454,
-        "event_id": "Event:454",
+        "seq": 536,
+        "event_id": "Event:536",
         "kind": "BarEvent",
         "subject": "tick_source",
         "body": "effect.review_v1",
@@ -1194,12 +1194,12 @@
         "state_before": {
           "L": {
             "window": [
-              102.383674,
-              102.320365,
-              102.502508,
-              102.948582
+              102.948582,
+              103.648009,
+              104.562324,
+              105.629403
             ],
-            "last": 102.538782,
+            "last": 104.19708,
             "count": 4
           },
           "E": {},
@@ -1211,12 +1211,12 @@
         "state_after": {
           "L": {
             "window": [
-              102.948582,
-              103.648009,
-              104.562324,
-              105.629403
+              105.629403,
+              106.770305,
+              107.897963,
+              108.926768
             ],
-            "last": 104.19708,
+            "last": 107.30611,
             "count": 7
           },
           "E": {},
@@ -1229,41 +1229,41 @@
           "L": {
             "before": {
               "window": [
-                102.383674,
-                102.320365,
-                102.502508,
-                102.948582
-              ],
-              "last": 102.538782,
-              "count": 4
-            },
-            "after": {
-              "window": [
                 102.948582,
                 103.648009,
                 104.562324,
                 105.629403
               ],
               "last": 104.19708,
+              "count": 4
+            },
+            "after": {
+              "window": [
+                105.629403,
+                106.770305,
+                107.897963,
+                108.926768
+              ],
+              "last": 107.30611,
               "count": 7
             }
           }
         },
         "outputs": [
           {
-            "id": "Event:461",
-            "seq": 461,
+            "id": "Event:544",
+            "seq": 544,
             "stream": "factor.effect_review",
             "kind": "FactorEvent",
             "payload": {
               "symbol": "SH000001",
-              "seq": 16,
-              "effect_review": 102.854866,
+              "seq": 19,
+              "effect_review": 105.15251,
               "fill": 4
             }
           }
         ],
-        "elapsed_ms": 0.012
+        "elapsed_ms": 0.0109
       }
     },
     "frames_before_publish": 1,
@@ -1593,7 +1593,7 @@
             }
           },
           {
-            "id": "Event:428",
+            "id": "Event:510",
             "kind": "RenderFrame",
             "subject": "dashboard_view",
             "stream": "dashboard.frames",
@@ -1603,7 +1603,7 @@
             "payload": null
           },
           {
-            "id": "Event:429",
+            "id": "Event:511",
             "kind": "OrderEvent",
             "subject": "exec.order",
             "stream": "exec.order",
@@ -1613,7 +1613,7 @@
             "payload": null
           },
           {
-            "id": "Event:430",
+            "id": "Event:512",
             "kind": "RenderFrame",
             "subject": "dashboard_view",
             "stream": "dashboard.frames",
@@ -1623,7 +1623,7 @@
             "payload": null
           },
           {
-            "id": "Event:431",
+            "id": "Event:513",
             "kind": "PoolEvent",
             "subject": "signal_pool",
             "stream": "pool.signals",
@@ -1633,7 +1633,7 @@
             "payload": null
           },
           {
-            "id": "Event:432",
+            "id": "Event:514",
             "kind": "PoolEvent",
             "subject": "signal_pool",
             "stream": "pool.signals.drain",
@@ -1643,7 +1643,7 @@
             "payload": null
           },
           {
-            "id": "Event:433",
+            "id": "Event:515",
             "kind": "FactorEvent",
             "subject": "effect.review_v1",
             "stream": "factor.effect_review",
@@ -1653,7 +1653,7 @@
             "payload": null
           },
           {
-            "id": "Event:434",
+            "id": "Event:516",
             "kind": "RenderFrame",
             "subject": "dashboard_view",
             "stream": "dashboard.frames",
@@ -1663,7 +1663,7 @@
             "payload": null
           },
           {
-            "id": "Event:435",
+            "id": "Event:517",
             "kind": "RenderFrame",
             "subject": "dashboard_view",
             "stream": "dashboard.frames",
@@ -1673,7 +1673,7 @@
             "payload": null
           },
           {
-            "id": "Event:436",
+            "id": "Event:518",
             "kind": "RenderFrame",
             "subject": "dashboard_view",
             "stream": "dashboard.frames",
@@ -1683,7 +1683,7 @@
             "payload": null
           },
           {
-            "id": "Event:437",
+            "id": "Event:519",
             "kind": "PerformanceEvent",
             "subject": "factor.perf",
             "stream": "factor.perf",
@@ -1693,7 +1693,7 @@
             "payload": null
           },
           {
-            "id": "Event:438",
+            "id": "Event:520",
             "kind": "RenderFrame",
             "subject": "dashboard_view",
             "stream": "dashboard.frames",
@@ -1703,7 +1703,7 @@
             "payload": null
           },
           {
-            "id": "Event:439",
+            "id": "Event:521",
             "kind": "RenderFrame",
             "subject": "dashboard_view",
             "stream": "dashboard.frames",
@@ -1713,7 +1713,7 @@
             "payload": null
           },
           {
-            "id": "State:440",
+            "id": "State:522",
             "kind": "RuntimeSample",
             "subject": "engine",
             "stream": "engine.runtime",
@@ -1723,7 +1723,7 @@
             "payload": null
           },
           {
-            "id": "Timer:441",
+            "id": "Timer:523",
             "kind": "TimerEvent",
             "subject": "delay_feedback",
             "stream": "engine.to_bus",
@@ -1733,7 +1733,7 @@
             "payload": null
           },
           {
-            "id": "Timer:442",
+            "id": "Timer:524",
             "kind": "TimerEvent",
             "subject": "delta.gen",
             "stream": "engine.to_bus",
@@ -1743,7 +1743,7 @@
             "payload": null
           },
           {
-            "id": "Timer:443",
+            "id": "Timer:525",
             "kind": "TimerEvent",
             "subject": "signal_pool",
             "stream": "engine.to_bus",
@@ -1753,7 +1753,7 @@
             "payload": null
           },
           {
-            "id": "Timer:444",
+            "id": "Timer:526",
             "kind": "TimerEvent",
             "subject": "src.signal",
             "stream": "engine.to_bus",
@@ -1763,7 +1763,7 @@
             "payload": null
           },
           {
-            "id": "Timer:445",
+            "id": "Timer:527",
             "kind": "TimerEvent",
             "subject": "tick_source",
             "stream": "engine.to_bus",
@@ -1773,7 +1773,7 @@
             "payload": null
           },
           {
-            "id": "Event:446",
+            "id": "Event:528",
             "kind": "FeedbackEvent",
             "subject": "delay_feedback",
             "stream": "feedback.signal",
@@ -1783,7 +1783,7 @@
             "payload": null
           },
           {
-            "id": "Event:447",
+            "id": "Event:529",
             "kind": "EntityDelta",
             "subject": "delta.gen",
             "stream": "entity.deltas",
@@ -1793,7 +1793,7 @@
             "payload": null
           },
           {
-            "id": "Event:448",
+            "id": "Event:530",
             "kind": "PoolEvent",
             "subject": "signal_pool",
             "stream": "pool.signals",
@@ -1803,7 +1803,7 @@
             "payload": null
           },
           {
-            "id": "Event:449",
+            "id": "Event:531",
             "kind": "PoolEvent",
             "subject": "signal_pool",
             "stream": "pool.signals",
@@ -1813,7 +1813,7 @@
             "payload": null
           },
           {
-            "id": "Event:450",
+            "id": "Event:532",
             "kind": "PoolEvent",
             "subject": "signal_pool",
             "stream": "pool.signals",
@@ -1823,7 +1823,7 @@
             "payload": null
           },
           {
-            "id": "Event:451",
+            "id": "Event:533",
             "kind": "PoolEvent",
             "subject": "signal_pool",
             "stream": "pool.signals",
@@ -1833,7 +1833,7 @@
             "payload": null
           },
           {
-            "id": "Event:452",
+            "id": "Event:534",
             "kind": "PoolEvent",
             "subject": "signal_pool",
             "stream": "pool.signals.drain",
@@ -1843,7 +1843,7 @@
             "payload": null
           },
           {
-            "id": "Event:453",
+            "id": "Event:535",
             "kind": "SignalEvent",
             "subject": "src.signal",
             "stream": "factor.signal",
@@ -1853,7 +1853,7 @@
             "payload": null
           },
           {
-            "id": "Event:454",
+            "id": "Event:536",
             "kind": "BarEvent",
             "subject": "tick_source",
             "stream": "market.bars",
@@ -1863,7 +1863,7 @@
             "payload": null
           },
           {
-            "id": "Event:455",
+            "id": "Event:537",
             "kind": "EntitySnapshot",
             "subject": "materializer",
             "stream": "entity.snapshots",
@@ -1873,7 +1873,7 @@
             "payload": null
           },
           {
-            "id": "Event:456",
+            "id": "Event:538",
             "kind": "RenderFrame",
             "subject": "dashboard_view",
             "stream": "dashboard.frames",
@@ -1883,7 +1883,7 @@
             "payload": null
           },
           {
-            "id": "Event:457",
+            "id": "Event:539",
             "kind": "OrderEvent",
             "subject": "exec.order",
             "stream": "exec.order",
@@ -1893,7 +1893,7 @@
             "payload": null
           },
           {
-            "id": "Event:458",
+            "id": "Event:540",
             "kind": "RenderFrame",
             "subject": "dashboard_view",
             "stream": "dashboard.frames",
@@ -1903,7 +1903,17 @@
             "payload": null
           },
           {
-            "id": "Event:459",
+            "id": "Event:541",
+            "kind": "FactorEvent",
+            "subject": "factor_calc",
+            "stream": "factor.ma20",
+            "queue": null,
+            "consumer": "dashboard_view",
+            "outputs": null,
+            "payload": null
+          },
+          {
+            "id": "Event:542",
             "kind": "PoolEvent",
             "subject": "signal_pool",
             "stream": "pool.signals",
@@ -1913,17 +1923,17 @@
             "payload": null
           },
           {
-            "id": "Event:460",
+            "id": "Event:543",
             "kind": "PoolEvent",
             "subject": "signal_pool",
             "stream": "pool.signals.drain",
             "queue": null,
-            "consumer": "dashboard_view",
+            "consumer": null,
             "outputs": null,
             "payload": null
           },
           {
-            "id": "Event:461",
+            "id": "Event:544",
             "kind": "FactorEvent",
             "subject": "effect.review_v1",
             "stream": "factor.effect_review",
@@ -1933,7 +1943,7 @@
             "payload": null
           },
           {
-            "id": "Event:462",
+            "id": "Event:545",
             "kind": "RenderFrame",
             "subject": "dashboard_view",
             "stream": "dashboard.frames",
@@ -1943,7 +1953,7 @@
             "payload": null
           },
           {
-            "id": "Event:463",
+            "id": "Event:546",
             "kind": "RenderFrame",
             "subject": "dashboard_view",
             "stream": "dashboard.frames",
@@ -1953,7 +1963,7 @@
             "payload": null
           },
           {
-            "id": "Event:464",
+            "id": "Event:547",
             "kind": "RenderFrame",
             "subject": "dashboard_view",
             "stream": "dashboard.frames",
@@ -1963,27 +1973,17 @@
             "payload": null
           },
           {
-            "id": "Event:465",
+            "id": "Event:548",
             "kind": "PerformanceEvent",
             "subject": "factor.perf",
             "stream": "factor.perf",
             "queue": null,
-            "consumer": "delay_feedback",
-            "outputs": null,
-            "payload": null
-          },
-          {
-            "id": "Event:466",
-            "kind": "RenderFrame",
-            "subject": "dashboard_view",
-            "stream": "dashboard.frames",
-            "queue": null,
             "consumer": null,
             "outputs": null,
             "payload": null
           },
           {
-            "id": "Event:467",
+            "id": "Event:549",
             "kind": "RenderFrame",
             "subject": "dashboard_view",
             "stream": "dashboard.frames",
@@ -2439,7 +2439,7 @@
           },
           {
             "id": "Event:1",
-            "ts": 1798217990.0371482,
+            "ts": 1798219385.0892966,
             "seq": 1,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2455,7 +2455,7 @@
           },
           {
             "id": "Event:2",
-            "ts": 1798217990.05156,
+            "ts": 1798219385.097544,
             "seq": 2,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2471,7 +2471,7 @@
           },
           {
             "id": "Event:3",
-            "ts": 1798217990.0605302,
+            "ts": 1798219385.1065707,
             "seq": 3,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2487,7 +2487,7 @@
           },
           {
             "id": "Event:1",
-            "ts": 1798217990.083275,
+            "ts": 1798219385.11592,
             "seq": 1,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2503,7 +2503,7 @@
           },
           {
             "id": "Event:2",
-            "ts": 1798217990.095645,
+            "ts": 1798219385.1218367,
             "seq": 2,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2519,7 +2519,7 @@
           },
           {
             "id": "Event:3",
-            "ts": 1798217990.1045573,
+            "ts": 1798219385.1314182,
             "seq": 3,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2535,7 +2535,7 @@
           },
           {
             "id": "Event:1",
-            "ts": 1798217990.127785,
+            "ts": 1798219385.1402988,
             "seq": 1,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2551,7 +2551,7 @@
           },
           {
             "id": "Event:2",
-            "ts": 1798217990.14033,
+            "ts": 1798219385.1456006,
             "seq": 2,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2567,7 +2567,7 @@
           },
           {
             "id": "Event:3",
-            "ts": 1798217990.1493483,
+            "ts": 1798219385.1547806,
             "seq": 3,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2583,7 +2583,7 @@
           },
           {
             "id": "Event:1",
-            "ts": 1798217990.171779,
+            "ts": 1798219385.1637144,
             "seq": 1,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2599,7 +2599,7 @@
           },
           {
             "id": "Event:1",
-            "ts": 1798217990.201166,
+            "ts": 1798219385.1752443,
             "seq": 1,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2615,7 +2615,7 @@
           },
           {
             "id": "Event:2",
-            "ts": 1798217990.2129824,
+            "ts": 1798219385.1800675,
             "seq": 2,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2631,7 +2631,7 @@
           },
           {
             "id": "Event:3",
-            "ts": 1798217990.2218993,
+            "ts": 1798219385.1892855,
             "seq": 3,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2647,7 +2647,7 @@
           },
           {
             "id": "Event:1",
-            "ts": 1798217990.244465,
+            "ts": 1798219385.197925,
             "seq": 1,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2663,7 +2663,7 @@
           },
           {
             "id": "Event:2",
-            "ts": 1798217990.2563362,
+            "ts": 1798219385.2031138,
             "seq": 2,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2679,7 +2679,7 @@
           },
           {
             "id": "Event:3",
-            "ts": 1798217990.2651768,
+            "ts": 1798219385.2122025,
             "seq": 3,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2695,7 +2695,7 @@
           },
           {
             "id": "Event:1",
-            "ts": 1798217990.2876065,
+            "ts": 1798219385.2209003,
             "seq": 1,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2711,7 +2711,7 @@
           },
           {
             "id": "Event:2",
-            "ts": 1798217990.2993877,
+            "ts": 1798219385.2258222,
             "seq": 2,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2727,7 +2727,7 @@
           },
           {
             "id": "Event:3",
-            "ts": 1798217990.3082767,
+            "ts": 1798219385.2352583,
             "seq": 3,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2743,7 +2743,7 @@
           },
           {
             "id": "Event:1",
-            "ts": 1798217990.330538,
+            "ts": 1798219385.2448277,
             "seq": 1,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2759,7 +2759,7 @@
           },
           {
             "id": "Event:2",
-            "ts": 1798217990.3425772,
+            "ts": 1798219385.2502573,
             "seq": 2,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2775,7 +2775,7 @@
           },
           {
             "id": "Event:3",
-            "ts": 1798217990.3515768,
+            "ts": 1798219385.2591507,
             "seq": 3,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2791,7 +2791,7 @@
           },
           {
             "id": "Event:1",
-            "ts": 1798217990.3736985,
+            "ts": 1798219385.267392,
             "seq": 1,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2807,7 +2807,7 @@
           },
           {
             "id": "Event:2",
-            "ts": 1798217990.3852243,
+            "ts": 1798219385.2719,
             "seq": 2,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2823,7 +2823,7 @@
           },
           {
             "id": "Event:3",
-            "ts": 1798217990.3940506,
+            "ts": 1798219385.2813914,
             "seq": 3,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2839,7 +2839,7 @@
           },
           {
             "id": "Event:1",
-            "ts": 1798217990.417013,
+            "ts": 1798219385.2900217,
             "seq": 1,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2855,7 +2855,7 @@
           },
           {
             "id": "Event:2",
-            "ts": 1798217990.429771,
+            "ts": 1798219385.2962208,
             "seq": 2,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2871,7 +2871,7 @@
           },
           {
             "id": "Event:3",
-            "ts": 1798217990.4324548,
+            "ts": 1798219385.2968552,
             "seq": 3,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2887,7 +2887,7 @@
           },
           {
             "id": "Event:1",
-            "ts": 1798217990.4645698,
+            "ts": 1798219385.3048134,
             "seq": 1,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2903,7 +2903,7 @@
           },
           {
             "id": "Event:2",
-            "ts": 1798217990.4801462,
+            "ts": 1798219385.3145378,
             "seq": 2,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2919,7 +2919,7 @@
           },
           {
             "id": "Event:3",
-            "ts": 1798217990.4894896,
+            "ts": 1798219385.3246121,
             "seq": 3,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2935,7 +2935,7 @@
           },
           {
             "id": "Event:1",
-            "ts": 1798217990.5121334,
+            "ts": 1798219385.3336132,
             "seq": 1,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2951,7 +2951,7 @@
           },
           {
             "id": "Event:2",
-            "ts": 1798217990.523446,
+            "ts": 1798219385.3383195,
             "seq": 2,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2967,7 +2967,7 @@
           },
           {
             "id": "Event:3",
-            "ts": 1798217990.593655,
+            "ts": 1798219385.3667495,
             "seq": 3,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2983,7 +2983,7 @@
           },
           {
             "id": "Event:1",
-            "ts": 1798217990.6162074,
+            "ts": 1798219385.3752854,
             "seq": 1,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -2999,7 +2999,7 @@
           },
           {
             "id": "Event:2",
-            "ts": 1798217990.628102,
+            "ts": 1798219385.3809648,
             "seq": 2,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -3015,7 +3015,7 @@
           },
           {
             "id": "Event:3",
-            "ts": 1798217990.637069,
+            "ts": 1798219385.3902786,
             "seq": 3,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -3031,7 +3031,7 @@
           },
           {
             "id": "Event:1",
-            "ts": 1798217990.6605332,
+            "ts": 1798219385.3985445,
             "seq": 1,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -3047,7 +3047,7 @@
           },
           {
             "id": "Event:2",
-            "ts": 1798217990.6722758,
+            "ts": 1798219385.403578,
             "seq": 2,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -3063,7 +3063,7 @@
           },
           {
             "id": "Event:3",
-            "ts": 1798217990.674798,
+            "ts": 1798219385.404186,
             "seq": 3,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -3079,7 +3079,7 @@
           },
           {
             "id": "Event:1",
-            "ts": 1798217990.6985977,
+            "ts": 1798219385.4123785,
             "seq": 1,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -3095,7 +3095,7 @@
           },
           {
             "id": "Event:2",
-            "ts": 1798217990.7102866,
+            "ts": 1798219385.4175923,
             "seq": 2,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -3111,7 +3111,7 @@
           },
           {
             "id": "Event:3",
-            "ts": 1798217990.7204418,
+            "ts": 1798219385.427169,
             "seq": 3,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -3127,7 +3127,7 @@
           },
           {
             "id": "Event:1",
-            "ts": 1798217990.7429836,
+            "ts": 1798219385.4356415,
             "seq": 1,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -3143,7 +3143,7 @@
           },
           {
             "id": "Event:2",
-            "ts": 1798217990.7549348,
+            "ts": 1798219385.4409702,
             "seq": 2,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -3159,7 +3159,7 @@
           },
           {
             "id": "Event:3",
-            "ts": 1798217990.7637708,
+            "ts": 1798219385.4501195,
             "seq": 3,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -3175,7 +3175,7 @@
           },
           {
             "id": "Event:1",
-            "ts": 1798217990.7858112,
+            "ts": 1798219385.45831,
             "seq": 1,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -3191,7 +3191,7 @@
           },
           {
             "id": "Event:2",
-            "ts": 1798217990.7972603,
+            "ts": 1798219385.4633584,
             "seq": 2,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -3207,7 +3207,7 @@
           },
           {
             "id": "Event:3",
-            "ts": 1798217990.8059516,
+            "ts": 1798219385.4722226,
             "seq": 3,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -3223,7 +3223,7 @@
           },
           {
             "id": "Event:1",
-            "ts": 1798217990.828484,
+            "ts": 1798219385.4804993,
             "seq": 1,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -3239,7 +3239,7 @@
           },
           {
             "id": "Event:2",
-            "ts": 1798217990.8440824,
+            "ts": 1798219385.4853854,
             "seq": 2,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -3255,7 +3255,7 @@
           },
           {
             "id": "Event:3",
-            "ts": 1798217990.8532152,
+            "ts": 1798219385.4949183,
             "seq": 3,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -3271,7 +3271,7 @@
           },
           {
             "id": "Event:1",
-            "ts": 1798217990.8756568,
+            "ts": 1798219385.5033786,
             "seq": 1,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -3287,7 +3287,7 @@
           },
           {
             "id": "Event:2",
-            "ts": 1798217990.892249,
+            "ts": 1798219385.5147612,
             "seq": 2,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -3303,7 +3303,7 @@
           },
           {
             "id": "Event:1",
-            "ts": 1798217990.9143322,
+            "ts": 1798219385.5233703,
             "seq": 1,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -3319,7 +3319,7 @@
           },
           {
             "id": "Event:2",
-            "ts": 1798217990.9305189,
+            "ts": 1798219385.5344489,
             "seq": 2,
             "category": "Event",
             "kind": "TestResultEvent",
@@ -3335,15 +3335,15 @@
           }
         ],
         "frames": 2,
-        "last_digest": "9a6e1ea4a9dff9c655b6067ce39b3f212ae787b9f4f9ab98ba5dbddcc26de20e"
+        "last_digest": "3fa2abfcce631d1fa7270d642dcc107ebe05690614bb15c7bec833c4fbe66865"
       },
       "N": {
         "observation": {
           "limit": 4096,
-          "deliveries": 343,
+          "deliveries": 406,
           "trace": 1,
-          "event_trace": 467,
-          "op_trace": 852,
+          "event_trace": 549,
+          "op_trace": 997,
           "deliveries_truncated": false,
           "trace_truncated": false,
           "event_trace_truncated": false,
@@ -3354,118 +3354,122 @@
         },
         "engine": {
           "meta.self": {
-            "in": 17,
+            "in": 20,
             "out": 4
           },
           "term.display": {
-            "in": 19,
+            "in": 22,
             "out": 0
           },
           "delay_feedback": {
-            "in": 109,
-            "out": 13
+            "in": 127,
+            "out": 16
           },
           "delta.gen": {
-            "in": 94,
-            "out": 17
+            "in": 110,
+            "out": 20
           },
           "signal_pool": {
-            "in": 111,
-            "out": 107
+            "in": 130,
+            "out": 128
           },
           "src.signal": {
-            "in": 107,
-            "out": 15
+            "in": 126,
+            "out": 18
           },
           "test.runner": {
-            "in": 94,
+            "in": 110,
             "out": 0
           },
           "tick_source": {
-            "in": 94,
-            "out": 17
+            "in": 110,
+            "out": 20
           },
           "materializer": {
-            "in": 17,
-            "out": 17
+            "in": 20,
+            "out": 20
           },
           "factor_calc": {
-            "in": 17,
-            "out": 0
+            "in": 20,
+            "out": 1
           },
           "dashboard_view": {
-            "in": 108,
-            "out": 108
+            "in": 128,
+            "out": 128
           },
           "materializer.record": {
-            "in": 17,
+            "in": 20,
             "out": 0
+          },
+          "exec.order": {
+            "in": 18,
+            "out": 18
+          },
+          "factor.perf": {
+            "in": 18,
+            "out": 18
           },
           "workbench.designer": {
             "in": 13,
             "out": 13
           },
-          "exec.order": {
-            "in": 15,
-            "out": 15
-          },
-          "factor.perf": {
-            "in": 15,
-            "out": 15
-          },
           "effect.review_v1": {
             "in": 5,
             "out": 2
+          },
+          "sink.factor": {
+            "in": 1,
+            "out": 0
           }
         },
         "timer": {
           "size": 7,
-          "earliest": 1798217997.3259296,
-          "renewals": 94,
-          "fired": 94,
+          "earliest": 1798219391.993972,
+          "renewals": 110,
+          "fired": 110,
           "rejected": [],
           "running": [
             [
               "meta.self",
               "autovalidate",
-              1798217997.3259296
-            ],
-            [
-              "delay_feedback",
-              "flush_delay",
-              1798217997.382966
-            ],
-            [
-              "signal_pool",
-              "expire_scan",
-              1798217997.382966
-            ],
-            [
-              "meta.self",
-              "autosave",
-              1798218005.8094013
+              1798219391.993972
             ],
             [
               "delta.gen",
               "gen_delta",
-              1798217997.382966
+              1798219392.1188338
+            ],
+            [
+              "delay_feedback",
+              "flush_delay",
+              1798219392.1188338
+            ],
+            [
+              "meta.self",
+              "autosave",
+              1798219398.5759118
             ],
             [
               "src.signal",
               "emit_signal",
-              1798217997.382966
+              1798219392.1188338
+            ],
+            [
+              "signal_pool",
+              "expire_scan",
+              1798219392.1188338
             ],
             [
               "tick_source",
               "pull_bars",
-              1798217997.382966
+              1798219392.1188338
             ]
           ]
         },
         "graph_version": 2,
         "frames": 2,
-        "last_digest": "9a6e1ea4a9dff9c655b6067ce39b3f212ae787b9f4f9ab98ba5dbddcc26de20e",
-        "timer_triggers": 94
+        "last_digest": "3fa2abfcce631d1fa7270d642dcc107ebe05690614bb15c7bec833c4fbe66865",
+        "timer_triggers": 110
       },
       "O": {
         "generated": [
@@ -4797,23 +4801,43 @@
         ],
         "fn_trace": [
           {
+            "body": "exec.order",
+            "fn_calls": 1,
+            "elapsed_ms": 0.0083,
+            "in_kind": "SignalEvent",
+            "out_kinds": [
+              "OrderEvent"
+            ]
+          },
+          {
+            "body": "dashboard_view",
+            "fn_calls": 1,
+            "elapsed_ms": 0.0271,
+            "in_kind": "FeedbackEvent",
+            "out_kinds": [
+              "RenderFrame"
+            ]
+          },
+          {
             "body": "src.signal",
             "fn_calls": 1,
-            "elapsed_ms": 0.0021,
+            "elapsed_ms": 0.0035,
             "in_kind": "FeedbackEvent",
             "out_kinds": []
           },
           {
             "body": "factor_calc",
             "fn_calls": 1,
-            "elapsed_ms": 0.0037,
+            "elapsed_ms": 0.0105,
             "in_kind": "BarEvent",
-            "out_kinds": []
+            "out_kinds": [
+              "FactorEvent"
+            ]
           },
           {
             "body": "signal_pool",
             "fn_calls": 1,
-            "elapsed_ms": 0.009,
+            "elapsed_ms": 0.0096,
             "in_kind": "BarEvent",
             "out_kinds": [
               "PoolEvent",
@@ -4823,7 +4847,7 @@
           {
             "body": "effect.review_v1",
             "fn_calls": 1,
-            "elapsed_ms": 0.012,
+            "elapsed_ms": 0.0109,
             "in_kind": "BarEvent",
             "out_kinds": [
               "FactorEvent"
@@ -4832,7 +4856,7 @@
           {
             "body": "dashboard_view",
             "fn_calls": 1,
-            "elapsed_ms": 0.0209,
+            "elapsed_ms": 0.0244,
             "in_kind": "PoolEvent",
             "out_kinds": [
               "RenderFrame"
@@ -4841,7 +4865,7 @@
           {
             "body": "dashboard_view",
             "fn_calls": 1,
-            "elapsed_ms": 0.048,
+            "elapsed_ms": 0.0306,
             "in_kind": "EntitySnapshot",
             "out_kinds": [
               "RenderFrame"
@@ -4850,14 +4874,14 @@
           {
             "body": "materializer.record",
             "fn_calls": 1,
-            "elapsed_ms": 0.0117,
+            "elapsed_ms": 0.014,
             "in_kind": "EntitySnapshot",
             "out_kinds": []
           },
           {
             "body": "dashboard_view",
             "fn_calls": 1,
-            "elapsed_ms": 0.0214,
+            "elapsed_ms": 0.0228,
             "in_kind": "OrderEvent",
             "out_kinds": [
               "RenderFrame"
@@ -4866,7 +4890,7 @@
           {
             "body": "factor.perf",
             "fn_calls": 1,
-            "elapsed_ms": 0.0128,
+            "elapsed_ms": 0.0187,
             "in_kind": "OrderEvent",
             "out_kinds": [
               "PerformanceEvent"
@@ -4875,41 +4899,91 @@
           {
             "body": "dashboard_view",
             "fn_calls": 1,
-            "elapsed_ms": 0.0191,
-            "in_kind": "PoolEvent",
+            "elapsed_ms": 0.0233,
+            "in_kind": "FactorEvent",
             "out_kinds": [
               "RenderFrame"
             ]
-          },
-          {
-            "body": "dashboard_view",
-            "fn_calls": 1,
-            "elapsed_ms": 0.0348,
-            "in_kind": "PerformanceEvent",
-            "out_kinds": [
-              "RenderFrame"
-            ]
-          },
-          {
-            "body": "delay_feedback",
-            "fn_calls": 1,
-            "elapsed_ms": 0.0045,
-            "in_kind": "PerformanceEvent",
-            "out_kinds": []
           }
         ],
         "op_trace": [
           {
+            "body": "delay_feedback",
+            "kind": "TimerEvent",
+            "stream": "engine.to_bus",
+            "seq": 527,
+            "elapsed_ms": 0.0024,
+            "state_diff": {
+              "L": {
+                "before": {
+                  "tick": 20,
+                  "skipped": 89,
+                  "delay_queue": [
+                    {
+                      "perf_id": 16,
+                      "perf": 1.478477,
+                      "perf_ratio": 0.1,
+                      "due": 21,
+                      "loop": true
+                    }
+                  ],
+                  "enqueued": 17,
+                  "max_depth": 2,
+                  "dequeued": 16
+                },
+                "after": {
+                  "tick": 20,
+                  "skipped": 90,
+                  "delay_queue": [
+                    {
+                      "perf_id": 16,
+                      "perf": 1.478477,
+                      "perf_ratio": 0.1,
+                      "due": 21,
+                      "loop": true
+                    }
+                  ],
+                  "enqueued": 17,
+                  "max_depth": 2,
+                  "dequeued": 16
+                }
+              }
+            },
+            "outputs": []
+          },
+          {
+            "body": "delta.gen",
+            "kind": "TimerEvent",
+            "stream": "engine.to_bus",
+            "seq": 527,
+            "elapsed_ms": 0.0022,
+            "state_diff": {
+              "L": {
+                "before": {
+                  "skipped": 89,
+                  "cursor": 20,
+                  "emitted": 20
+                },
+                "after": {
+                  "skipped": 90,
+                  "cursor": 20,
+                  "emitted": 20
+                }
+              }
+            },
+            "outputs": []
+          },
+          {
             "body": "signal_pool",
             "kind": "TimerEvent",
             "stream": "engine.to_bus",
-            "seq": 445,
-            "elapsed_ms": 0.0016,
+            "seq": 527,
+            "elapsed_ms": 0.0029,
             "state_diff": {
               "_truncated": true,
-              "bytes": 8578,
-              "sha256": "d57daa9143f5e875",
-              "preview": "{\"L\": {\"after\": {\"candidates\": [], \"children\": {\"pool.command.feed.state\": {\"accepted\": 0, \"queued\": [], \"released\": 0}, \"pool.drain.state\": {\"snapshots\": 32}}, \"commands\": [], \"events\": [{\"key\": \"SH000001\", \"op\": \"candidate\"}, {\"key\": null, \"op\": \"snapshot\"}, {\"key\": \"SH000001\", \"op\": \"enter\"}, {\"key\": null, \"op\": \"snapshot\"}, {\"key\": \"SH000001\", \"op\": \"candidate\"}, {\"key\": null, \"op\": \"snapshot\"",
+              "bytes": 10078,
+              "sha256": "084acdaf2494083b",
+              "preview": "{\"L\": {\"after\": {\"candidates\": [], \"children\": {\"pool.command.feed.state\": {\"accepted\": 0, \"queued\": [], \"released\": 0}, \"pool.drain.state\": {\"snapshots\": 38}}, \"commands\": [], \"events\": [{\"key\": \"SH000001\", \"op\": \"candidate\"}, {\"key\": null, \"op\": \"snapshot\"}, {\"key\": \"SH000001\", \"op\": \"enter\"}, {\"key\": null, \"op\": \"snapshot\"}, {\"key\": \"SH000001\", \"op\": \"candidate\"}, {\"key\": null, \"op\": \"snapshot\"",
               "keys": [
                 "L"
               ]
@@ -4920,37 +4994,37 @@
             "body": "src.signal",
             "kind": "TimerEvent",
             "stream": "engine.to_bus",
-            "seq": 445,
-            "elapsed_ms": 0.0014,
+            "seq": 527,
+            "elapsed_ms": 0.0027,
             "state_diff": {
               "L": {
                 "before": {
-                  "skipped": 76,
-                  "tick": 17,
+                  "skipped": 89,
+                  "tick": 20,
                   "pending_feedback": [],
-                  "last_base": 0.965658,
-                  "emitted": 15,
-                  "last_signal": 0.915658,
-                  "closed": 12
+                  "last_base": -0.984065,
+                  "emitted": 18,
+                  "last_signal": -0.934065,
+                  "closed": 15
                 },
                 "after": {
-                  "skipped": 77,
-                  "tick": 17,
+                  "skipped": 90,
+                  "tick": 20,
                   "pending_feedback": [
                     {
-                      "perf_id": 12,
-                      "perf": 0.057319,
-                      "perf_ratio": 0.099999,
+                      "perf_id": 15,
+                      "perf": -1.213593,
+                      "perf_ratio": -0.1,
                       "phase": "延迟",
-                      "released_tick": 17,
-                      "queued_at": 15,
+                      "released_tick": 20,
+                      "queued_at": 18,
                       "lag": 2
                     }
                   ],
-                  "last_base": 0.965658,
-                  "emitted": 15,
-                  "last_signal": 0.915658,
-                  "closed": 13
+                  "last_base": -0.984065,
+                  "emitted": 18,
+                  "last_signal": -0.934065,
+                  "closed": 16
                 }
               }
             },
@@ -4960,8 +5034,8 @@
             "body": "test.runner",
             "kind": "TimerEvent",
             "stream": "engine.to_bus",
-            "seq": 445,
-            "elapsed_ms": 0.0006,
+            "seq": 527,
+            "elapsed_ms": 0.0018,
             "state_diff": {},
             "outputs": []
           },
@@ -4969,33 +5043,33 @@
             "body": "tick_source",
             "kind": "TimerEvent",
             "stream": "engine.to_bus",
-            "seq": 445,
+            "seq": 527,
             "elapsed_ms": 0.0064,
             "state_diff": {
               "L": {
                 "before": {
-                  "skipped": 77,
-                  "cursor": 16,
-                  "emitted": 16
+                  "skipped": 90,
+                  "cursor": 19,
+                  "emitted": 19
                 },
                 "after": {
-                  "skipped": 77,
-                  "cursor": 17,
-                  "emitted": 17
+                  "skipped": 90,
+                  "cursor": 20,
+                  "emitted": 20
                 }
               }
             },
             "outputs": [
               {
-                "id": "Event:454",
-                "seq": 454,
+                "id": "Event:536",
+                "seq": 536,
                 "stream": "market.bars",
                 "kind": "BarEvent",
                 "payload": {
                   "symbol": "SH000001",
-                  "seq": 16,
-                  "price": 103.648009,
-                  "ts": 16000
+                  "seq": 19,
+                  "price": 106.770305,
+                  "ts": 19000
                 }
               }
             ]
@@ -5004,42 +5078,19 @@
             "body": "materializer",
             "kind": "EntityDelta",
             "stream": "entity.deltas",
-            "seq": 447,
-            "elapsed_ms": 0.0346,
+            "seq": 529,
+            "elapsed_ms": 0.0249,
             "state_diff": {
               "L": {
                 "before": {
                   "store": {
-                    "seq": 16,
+                    "seq": 19,
                     "entities": [
                       {
                         "key": "A",
-                        "balance": 297,
-                        "qty": 96,
-                        "last_tag": "t1"
-                      },
-                      {
-                        "key": "B",
-                        "balance": 0,
-                        "qty": 0,
-                        "last_tag": "t6"
-                      }
-                    ]
-                  },
-                  "applied": 16,
-                  "emitted": 16,
-                  "skipped": 0,
-                  "last_seq": 15
-                },
-                "after": {
-                  "store": {
-                    "seq": 17,
-                    "entities": [
-                      {
-                        "key": "A",
-                        "balance": 297,
-                        "qty": 96,
-                        "last_tag": "t1"
+                        "balance": 420,
+                        "qty": 133,
+                        "last_tag": "t4"
                       },
                       {
                         "key": "B",
@@ -5049,40 +5100,63 @@
                       }
                     ]
                   },
-                  "applied": 17,
-                  "emitted": 17,
+                  "applied": 19,
+                  "emitted": 19,
                   "skipped": 0,
-                  "last_seq": 16
+                  "last_seq": 18
+                },
+                "after": {
+                  "store": {
+                    "seq": 20,
+                    "entities": [
+                      {
+                        "key": "A",
+                        "balance": 420,
+                        "qty": 133,
+                        "last_tag": "t4"
+                      },
+                      {
+                        "key": "B",
+                        "balance": 0,
+                        "qty": 0,
+                        "last_tag": "t5"
+                      }
+                    ]
+                  },
+                  "applied": 20,
+                  "emitted": 20,
+                  "skipped": 0,
+                  "last_seq": 19
                 }
               }
             },
             "outputs": [
               {
-                "id": "Event:455",
-                "seq": 455,
+                "id": "Event:537",
+                "seq": 537,
                 "stream": "entity.snapshots",
                 "kind": "EntitySnapshot",
                 "payload": {
                   "schema": "entity.snapshot",
                   "version": "1.0.0",
-                  "seq": 17,
+                  "seq": 20,
                   "count": 2,
-                  "total_balance": 297,
-                  "total_qty": 96,
-                  "mean_balance": 148,
-                  "handover": 28512,
+                  "total_balance": 420,
+                  "total_qty": 133,
+                  "mean_balance": 210,
+                  "handover": 55860,
                   "entities": [
                     {
                       "key": "A",
-                      "balance": 297,
-                      "qty": 96,
-                      "last_tag": "t1"
+                      "balance": 420,
+                      "qty": 133,
+                      "last_tag": "t4"
                     },
                     {
                       "key": "B",
                       "balance": 0,
                       "qty": 0,
-                      "last_tag": "t2"
+                      "last_tag": "t5"
                     }
                   ]
                 }
@@ -5093,28 +5167,28 @@
             "body": "dashboard_view",
             "kind": "SignalEvent",
             "stream": "factor.signal",
-            "seq": 453,
-            "elapsed_ms": 0.0402,
+            "seq": 535,
+            "elapsed_ms": 0.0342,
             "state_diff": {
               "_truncated": true,
-              "bytes": 8234,
-              "sha256": "c71b25442381e99f",
-              "preview": "{\"L\": {\"after\": {\"frames\": 102, \"last_frame\": {\"frame\": 102, \"op\": \"dashboard\", \"pads\": {\"entity\": {\"payload\": {\"count\": 2, \"entities\": [{\"balance\": 297, \"key\": \"A\", \"last_tag\": \"t1\", \"qty\": 96}, {\"balance\": 0, \"key\": \"B\", \"last_tag\": \"t6\", \"qty\": 0}], \"handover\": 28512, \"mean_balance\": 148, \"schema\": \"entity.snapshot\", \"seq\": 16, \"total_balance\": 297, \"total_qty\": 96, \"version\": \"1.0.0\"}, \"seen\":",
+              "bytes": 8246,
+              "sha256": "f0bca55b2d872783",
+              "preview": "{\"L\": {\"after\": {\"frames\": 123, \"last_frame\": {\"frame\": 123, \"op\": \"dashboard\", \"pads\": {\"entity\": {\"payload\": {\"count\": 2, \"entities\": [{\"balance\": 420, \"key\": \"A\", \"last_tag\": \"t4\", \"qty\": 133}, {\"balance\": 0, \"key\": \"B\", \"last_tag\": \"t2\", \"qty\": 0}], \"handover\": 55860, \"mean_balance\": 210, \"schema\": \"entity.snapshot\", \"seq\": 19, \"total_balance\": 420, \"total_qty\": 133, \"version\": \"1.0.0\"}, \"seen",
               "keys": [
                 "L"
               ]
             },
             "outputs": [
               {
-                "id": "Event:456",
-                "seq": 456,
+                "id": "Event:538",
+                "seq": 538,
                 "stream": "dashboard.frames",
                 "kind": "RenderFrame",
                 "payload": {
                   "_truncated": true,
-                  "bytes": 1408,
-                  "sha256": "4fab37d80766f241",
-                  "preview": "{\"frame\": 102, \"op\": \"dashboard\", \"pads\": {\"entity\": {\"payload\": {\"count\": 2, \"entities\": [{\"balance\": 297, \"key\": \"A\", \"last_tag\": \"t1\", \"qty\": 96}, {\"balance\": 0, \"key\": \"B\", \"last_tag\": \"t6\", \"qty\": 0}], \"handover\": 28512, \"mean_balance\": 148, \"schema\": \"entity.snapshot\", \"seq\": 16, \"total_balance\": 297, \"total_qty\": 96, \"version\": \"1.0.0\"}, \"seen\": 16, \"source\": \"materializer\"}, \"feedback\": {\"",
+                  "bytes": 1410,
+                  "sha256": "d0c0e9b47f50d343",
+                  "preview": "{\"frame\": 123, \"op\": \"dashboard\", \"pads\": {\"entity\": {\"payload\": {\"count\": 2, \"entities\": [{\"balance\": 420, \"key\": \"A\", \"last_tag\": \"t4\", \"qty\": 133}, {\"balance\": 0, \"key\": \"B\", \"last_tag\": \"t2\", \"qty\": 0}], \"handover\": 55860, \"mean_balance\": 210, \"schema\": \"entity.snapshot\", \"seq\": 19, \"total_balance\": 420, \"total_qty\": 133, \"version\": \"1.0.0\"}, \"seen\": 19, \"source\": \"materializer\"}, \"feedback\": ",
                   "keys": [
                     "op",
                     "frame",
@@ -5128,33 +5202,33 @@
             "body": "exec.order",
             "kind": "SignalEvent",
             "stream": "factor.signal",
-            "seq": 453,
-            "elapsed_ms": 0.0066,
+            "seq": 535,
+            "elapsed_ms": 0.0083,
             "state_diff": {
               "L": {
                 "before": {
-                  "orders": 14,
-                  "position": 19.02031
+                  "orders": 17,
+                  "position": 10.62054
                 },
                 "after": {
-                  "orders": 15,
-                  "position": 9.86373
+                  "orders": 18,
+                  "position": 19.96119
                 }
               }
             },
             "outputs": [
               {
-                "id": "Event:457",
-                "seq": 457,
+                "id": "Event:539",
+                "seq": 539,
                 "stream": "exec.order",
                 "kind": "OrderEvent",
                 "payload": {
-                  "order_id": "ord-14",
-                  "signal_id": "sig-16",
+                  "order_id": "ord-17",
+                  "signal_id": "sig-19",
                   "phase": "执行",
-                  "side": "sell",
-                  "qty": -9.15658,
-                  "position": 9.86373,
+                  "side": "buy",
+                  "qty": 9.34065,
+                  "position": 19.96119,
                   "loop": true
                 }
               }
@@ -5164,28 +5238,28 @@
             "body": "dashboard_view",
             "kind": "FeedbackEvent",
             "stream": "feedback.signal",
-            "seq": 446,
-            "elapsed_ms": 0.0274,
+            "seq": 528,
+            "elapsed_ms": 0.0271,
             "state_diff": {
               "_truncated": true,
-              "bytes": 8249,
-              "sha256": "9957157239fa1c20",
-              "preview": "{\"L\": {\"after\": {\"frames\": 103, \"last_frame\": {\"frame\": 103, \"op\": \"dashboard\", \"pads\": {\"entity\": {\"payload\": {\"count\": 2, \"entities\": [{\"balance\": 297, \"key\": \"A\", \"last_tag\": \"t1\", \"qty\": 96}, {\"balance\": 0, \"key\": \"B\", \"last_tag\": \"t6\", \"qty\": 0}], \"handover\": 28512, \"mean_balance\": 148, \"schema\": \"entity.snapshot\", \"seq\": 16, \"total_balance\": 297, \"total_qty\": 96, \"version\": \"1.0.0\"}, \"seen\":",
+              "bytes": 8246,
+              "sha256": "20b0fbf5a4c2b09a",
+              "preview": "{\"L\": {\"after\": {\"frames\": 124, \"last_frame\": {\"frame\": 124, \"op\": \"dashboard\", \"pads\": {\"entity\": {\"payload\": {\"count\": 2, \"entities\": [{\"balance\": 420, \"key\": \"A\", \"last_tag\": \"t4\", \"qty\": 133}, {\"balance\": 0, \"key\": \"B\", \"last_tag\": \"t2\", \"qty\": 0}], \"handover\": 55860, \"mean_balance\": 210, \"schema\": \"entity.snapshot\", \"seq\": 19, \"total_balance\": 420, \"total_qty\": 133, \"version\": \"1.0.0\"}, \"seen",
               "keys": [
                 "L"
               ]
             },
             "outputs": [
               {
-                "id": "Event:458",
-                "seq": 458,
+                "id": "Event:540",
+                "seq": 540,
                 "stream": "dashboard.frames",
                 "kind": "RenderFrame",
                 "payload": {
                   "_truncated": true,
-                  "bytes": 1413,
-                  "sha256": "7e977171063e028c",
-                  "preview": "{\"frame\": 103, \"op\": \"dashboard\", \"pads\": {\"entity\": {\"payload\": {\"count\": 2, \"entities\": [{\"balance\": 297, \"key\": \"A\", \"last_tag\": \"t1\", \"qty\": 96}, {\"balance\": 0, \"key\": \"B\", \"last_tag\": \"t6\", \"qty\": 0}], \"handover\": 28512, \"mean_balance\": 148, \"schema\": \"entity.snapshot\", \"seq\": 16, \"total_balance\": 297, \"total_qty\": 96, \"version\": \"1.0.0\"}, \"seen\": 16, \"source\": \"materializer\"}, \"feedback\": {\"",
+                  "bytes": 1410,
+                  "sha256": "1b5e634f2061b39c",
+                  "preview": "{\"frame\": 124, \"op\": \"dashboard\", \"pads\": {\"entity\": {\"payload\": {\"count\": 2, \"entities\": [{\"balance\": 420, \"key\": \"A\", \"last_tag\": \"t4\", \"qty\": 133}, {\"balance\": 0, \"key\": \"B\", \"last_tag\": \"t2\", \"qty\": 0}], \"handover\": 55860, \"mean_balance\": 210, \"schema\": \"entity.snapshot\", \"seq\": 19, \"total_balance\": 420, \"total_qty\": 133, \"version\": \"1.0.0\"}, \"seen\": 19, \"source\": \"materializer\"}, \"feedback\": ",
                   "keys": [
                     "op",
                     "frame",
@@ -5199,37 +5273,37 @@
             "body": "src.signal",
             "kind": "FeedbackEvent",
             "stream": "feedback.signal",
-            "seq": 446,
-            "elapsed_ms": 0.0021,
+            "seq": 528,
+            "elapsed_ms": 0.0035,
             "state_diff": {
               "L": {
                 "before": {
-                  "skipped": 77,
-                  "tick": 17,
+                  "skipped": 90,
+                  "tick": 20,
                   "pending_feedback": [],
-                  "last_base": 0.965658,
-                  "emitted": 15,
-                  "last_signal": 0.915658,
-                  "closed": 12
+                  "last_base": -0.984065,
+                  "emitted": 18,
+                  "last_signal": -0.934065,
+                  "closed": 15
                 },
                 "after": {
-                  "skipped": 77,
-                  "tick": 17,
+                  "skipped": 90,
+                  "tick": 20,
                   "pending_feedback": [
                     {
-                      "perf_id": 12,
-                      "perf": 0.057319,
-                      "perf_ratio": 0.099999,
+                      "perf_id": 15,
+                      "perf": -1.213593,
+                      "perf_ratio": -0.1,
                       "phase": "延迟",
-                      "released_tick": 17,
-                      "queued_at": 15,
+                      "released_tick": 20,
+                      "queued_at": 18,
                       "lag": 2
                     }
                   ],
-                  "last_base": 0.965658,
-                  "emitted": 15,
-                  "last_signal": 0.915658,
-                  "closed": 13
+                  "last_base": -0.984065,
+                  "emitted": 18,
+                  "last_signal": -0.934065,
+                  "closed": 16
                 }
               }
             },
@@ -5239,8 +5313,8 @@
             "body": "factor_calc",
             "kind": "BarEvent",
             "stream": "market.bars",
-            "seq": 454,
-            "elapsed_ms": 0.0037,
+            "seq": 536,
+            "elapsed_ms": 0.0105,
             "state_diff": {
               "L": {
                 "before": {
@@ -5260,9 +5334,12 @@
                     102.383674,
                     102.320365,
                     102.502508,
-                    102.948582
+                    102.948582,
+                    103.648009,
+                    104.562324,
+                    105.629403
                   ],
-                  "count": 16
+                  "count": 19
                 },
                 "after": {
                   "window": [
@@ -5282,51 +5359,68 @@
                     102.320365,
                     102.502508,
                     102.948582,
-                    103.648009
+                    103.648009,
+                    104.562324,
+                    105.629403,
+                    106.770305
                   ],
-                  "count": 17
+                  "count": 20,
+                  "last": 103.328456
                 }
               }
             },
-            "outputs": []
+            "outputs": [
+              {
+                "id": "Event:541",
+                "seq": 541,
+                "stream": "factor.ma20",
+                "kind": "FactorEvent",
+                "payload": {
+                  "symbol": "SH000001",
+                  "seq": 19,
+                  "ma20": 103.328456,
+                  "fill": 20
+                }
+              }
+            ]
           },
           {
             "body": "signal_pool",
             "kind": "BarEvent",
             "stream": "market.bars",
-            "seq": 454,
-            "elapsed_ms": 0.009,
+            "seq": 536,
+            "elapsed_ms": 0.0096,
             "state_diff": {
               "_truncated": true,
-              "bytes": 8686,
-              "sha256": "2a45e3041c02af9c",
-              "preview": "{\"L\": {\"after\": {\"candidates\": [{\"key\": \"SH000001\", \"score\": 10364}], \"children\": {\"pool.command.feed.state\": {\"accepted\": 0, \"queued\": [], \"released\": 0}, \"pool.drain.state\": {\"snapshots\": 33}}, \"commands\": [], \"events\": [{\"key\": \"SH000001\", \"op\": \"candidate\"}, {\"key\": null, \"op\": \"snapshot\"}, {\"key\": \"SH000001\", \"op\": \"enter\"}, {\"key\": null, \"op\": \"snapshot\"}, {\"key\": \"SH000001\", \"op\": \"candidat",
+              "bytes": 10186,
+              "sha256": "b91165614259b160",
+              "preview": "{\"L\": {\"after\": {\"candidates\": [{\"key\": \"SH000001\", \"score\": 10677}], \"children\": {\"pool.command.feed.state\": {\"accepted\": 0, \"queued\": [], \"released\": 0}, \"pool.drain.state\": {\"snapshots\": 39}}, \"commands\": [], \"events\": [{\"key\": \"SH000001\", \"op\": \"candidate\"}, {\"key\": null, \"op\": \"snapshot\"}, {\"key\": \"SH000001\", \"op\": \"enter\"}, {\"key\": null, \"op\": \"snapshot\"}, {\"key\": \"SH000001\", \"op\": \"candidat",
               "keys": [
                 "L"
               ]
             },
             "outputs": [
               {
-                "id": "Event:459",
-                "seq": 459,
+                "id": "Event:542",
+                "seq": 542,
                 "stream": "pool.signals",
                 "kind": "PoolEvent",
                 "payload": {
                   "op": "candidate",
                   "key": "SH000001",
                   "stage": "候选",
-                  "tick": 17,
+                  "tick": 20,
                   "lifted": false
                 }
               },
               {
-                "id": "Event:460",
-                "seq": 460,
+                "id": "Event:543",
+                "seq": 543,
                 "stream": "pool.signals.drain",
                 "kind": "PoolEvent",
                 "payload": {
                   "op": "snapshot",
-                  "tick": 17,
+                  "tick": 20,
                   "size": 3,
                   "capacity": 4,
                   "keys": [
@@ -5347,42 +5441,42 @@
             "body": "effect.review_v1",
             "kind": "BarEvent",
             "stream": "market.bars",
-            "seq": 454,
-            "elapsed_ms": 0.012,
+            "seq": 536,
+            "elapsed_ms": 0.0109,
             "state_diff": {
               "L": {
                 "before": {
                   "window": [
-                    102.383674,
-                    102.320365,
-                    102.502508,
-                    102.948582
+                    102.948582,
+                    103.648009,
+                    104.562324,
+                    105.629403
                   ],
-                  "last": 102.538782,
+                  "last": 104.19708,
                   "count": 4
                 },
                 "after": {
                   "window": [
-                    102.320365,
-                    102.502508,
-                    102.948582,
-                    103.648009
+                    103.648009,
+                    104.562324,
+                    105.629403,
+                    106.770305
                   ],
-                  "last": 102.854866,
+                  "last": 105.15251,
                   "count": 5
                 }
               }
             },
             "outputs": [
               {
-                "id": "Event:461",
-                "seq": 461,
+                "id": "Event:544",
+                "seq": 544,
                 "stream": "factor.effect_review",
                 "kind": "FactorEvent",
                 "payload": {
                   "symbol": "SH000001",
-                  "seq": 16,
-                  "effect_review": 102.854866,
+                  "seq": 19,
+                  "effect_review": 105.15251,
                   "fill": 4
                 }
               }
@@ -5392,28 +5486,28 @@
             "body": "dashboard_view",
             "kind": "PoolEvent",
             "stream": "pool.signals.drain",
-            "seq": 452,
-            "elapsed_ms": 0.0209,
+            "seq": 534,
+            "elapsed_ms": 0.0244,
             "state_diff": {
               "_truncated": true,
-              "bytes": 8264,
-              "sha256": "49a68817bcc40729",
-              "preview": "{\"L\": {\"after\": {\"frames\": 104, \"last_frame\": {\"frame\": 104, \"op\": \"dashboard\", \"pads\": {\"entity\": {\"payload\": {\"count\": 2, \"entities\": [{\"balance\": 297, \"key\": \"A\", \"last_tag\": \"t1\", \"qty\": 96}, {\"balance\": 0, \"key\": \"B\", \"last_tag\": \"t6\", \"qty\": 0}], \"handover\": 28512, \"mean_balance\": 148, \"schema\": \"entity.snapshot\", \"seq\": 16, \"total_balance\": 297, \"total_qty\": 96, \"version\": \"1.0.0\"}, \"seen\":",
+              "bytes": 8246,
+              "sha256": "ba94f76010aad860",
+              "preview": "{\"L\": {\"after\": {\"frames\": 125, \"last_frame\": {\"frame\": 125, \"op\": \"dashboard\", \"pads\": {\"entity\": {\"payload\": {\"count\": 2, \"entities\": [{\"balance\": 420, \"key\": \"A\", \"last_tag\": \"t4\", \"qty\": 133}, {\"balance\": 0, \"key\": \"B\", \"last_tag\": \"t2\", \"qty\": 0}], \"handover\": 55860, \"mean_balance\": 210, \"schema\": \"entity.snapshot\", \"seq\": 19, \"total_balance\": 420, \"total_qty\": 133, \"version\": \"1.0.0\"}, \"seen",
               "keys": [
                 "L"
               ]
             },
             "outputs": [
               {
-                "id": "Event:462",
-                "seq": 462,
+                "id": "Event:545",
+                "seq": 545,
                 "stream": "dashboard.frames",
                 "kind": "RenderFrame",
                 "payload": {
                   "_truncated": true,
-                  "bytes": 1413,
-                  "sha256": "84dfe271c0058cb1",
-                  "preview": "{\"frame\": 104, \"op\": \"dashboard\", \"pads\": {\"entity\": {\"payload\": {\"count\": 2, \"entities\": [{\"balance\": 297, \"key\": \"A\", \"last_tag\": \"t1\", \"qty\": 96}, {\"balance\": 0, \"key\": \"B\", \"last_tag\": \"t6\", \"qty\": 0}], \"handover\": 28512, \"mean_balance\": 148, \"schema\": \"entity.snapshot\", \"seq\": 16, \"total_balance\": 297, \"total_qty\": 96, \"version\": \"1.0.0\"}, \"seen\": 16, \"source\": \"materializer\"}, \"feedback\": {\"",
+                  "bytes": 1410,
+                  "sha256": "a98a339d23992162",
+                  "preview": "{\"frame\": 125, \"op\": \"dashboard\", \"pads\": {\"entity\": {\"payload\": {\"count\": 2, \"entities\": [{\"balance\": 420, \"key\": \"A\", \"last_tag\": \"t4\", \"qty\": 133}, {\"balance\": 0, \"key\": \"B\", \"last_tag\": \"t2\", \"qty\": 0}], \"handover\": 55860, \"mean_balance\": 210, \"schema\": \"entity.snapshot\", \"seq\": 19, \"total_balance\": 420, \"total_qty\": 133, \"version\": \"1.0.0\"}, \"seen\": 19, \"source\": \"materializer\"}, \"feedback\": ",
                   "keys": [
                     "op",
                     "frame",
@@ -5427,28 +5521,28 @@
             "body": "dashboard_view",
             "kind": "EntitySnapshot",
             "stream": "entity.snapshots",
-            "seq": 455,
-            "elapsed_ms": 0.048,
+            "seq": 537,
+            "elapsed_ms": 0.0306,
             "state_diff": {
               "_truncated": true,
-              "bytes": 8264,
-              "sha256": "960cdf8e1c63a717",
-              "preview": "{\"L\": {\"after\": {\"frames\": 105, \"last_frame\": {\"frame\": 105, \"op\": \"dashboard\", \"pads\": {\"entity\": {\"payload\": {\"count\": 2, \"entities\": [{\"balance\": 297, \"key\": \"A\", \"last_tag\": \"t1\", \"qty\": 96}, {\"balance\": 0, \"key\": \"B\", \"last_tag\": \"t2\", \"qty\": 0}], \"handover\": 28512, \"mean_balance\": 148, \"schema\": \"entity.snapshot\", \"seq\": 17, \"total_balance\": 297, \"total_qty\": 96, \"version\": \"1.0.0\"}, \"seen\":",
+              "bytes": 8246,
+              "sha256": "4ff657e909b3ab53",
+              "preview": "{\"L\": {\"after\": {\"frames\": 126, \"last_frame\": {\"frame\": 126, \"op\": \"dashboard\", \"pads\": {\"entity\": {\"payload\": {\"count\": 2, \"entities\": [{\"balance\": 420, \"key\": \"A\", \"last_tag\": \"t4\", \"qty\": 133}, {\"balance\": 0, \"key\": \"B\", \"last_tag\": \"t5\", \"qty\": 0}], \"handover\": 55860, \"mean_balance\": 210, \"schema\": \"entity.snapshot\", \"seq\": 20, \"total_balance\": 420, \"total_qty\": 133, \"version\": \"1.0.0\"}, \"seen",
               "keys": [
                 "L"
               ]
             },
             "outputs": [
               {
-                "id": "Event:463",
-                "seq": 463,
+                "id": "Event:546",
+                "seq": 546,
                 "stream": "dashboard.frames",
                 "kind": "RenderFrame",
                 "payload": {
                   "_truncated": true,
-                  "bytes": 1413,
-                  "sha256": "15cdf6be304fe024",
-                  "preview": "{\"frame\": 105, \"op\": \"dashboard\", \"pads\": {\"entity\": {\"payload\": {\"count\": 2, \"entities\": [{\"balance\": 297, \"key\": \"A\", \"last_tag\": \"t1\", \"qty\": 96}, {\"balance\": 0, \"key\": \"B\", \"last_tag\": \"t2\", \"qty\": 0}], \"handover\": 28512, \"mean_balance\": 148, \"schema\": \"entity.snapshot\", \"seq\": 17, \"total_balance\": 297, \"total_qty\": 96, \"version\": \"1.0.0\"}, \"seen\": 17, \"source\": \"materializer\"}, \"feedback\": {\"",
+                  "bytes": 1410,
+                  "sha256": "af6776524e0e39f8",
+                  "preview": "{\"frame\": 126, \"op\": \"dashboard\", \"pads\": {\"entity\": {\"payload\": {\"count\": 2, \"entities\": [{\"balance\": 420, \"key\": \"A\", \"last_tag\": \"t4\", \"qty\": 133}, {\"balance\": 0, \"key\": \"B\", \"last_tag\": \"t5\", \"qty\": 0}], \"handover\": 55860, \"mean_balance\": 210, \"schema\": \"entity.snapshot\", \"seq\": 20, \"total_balance\": 420, \"total_qty\": 133, \"version\": \"1.0.0\"}, \"seen\": 20, \"source\": \"materializer\"}, \"feedback\": ",
                   "keys": [
                     "op",
                     "frame",
@@ -5462,12 +5556,12 @@
             "body": "materializer.record",
             "kind": "EntitySnapshot",
             "stream": "entity.snapshots",
-            "seq": 455,
-            "elapsed_ms": 0.0117,
+            "seq": 537,
+            "elapsed_ms": 0.014,
             "state_diff": {
               "_truncated": true,
-              "bytes": 9642,
-              "sha256": "2224330b6ffa83b2",
+              "bytes": 11436,
+              "sha256": "37d944ace71f1ae1",
               "preview": "{\"L\": {\"after\": {\"frames\": [\"{\\\"count\\\":1,\\\"entities\\\":[{\\\"balance\\\":-3,\\\"key\\\":\\\"A\\\",\\\"last_tag\\\":\\\"t0\\\",\\\"qty\\\":1}],\\\"handover\\\":-3,\\\"mean_balance\\\":-3,\\\"schema\\\":\\\"entity.snapshot\\\",\\\"seq\\\":1,\\\"total_balance\\\":-3,\\\"total_qty\\\":1,\\\"version\\\":\\\"1.0.0\\\"}\", \"{\\\"count\\\":2,\\\"entities\\\":[{\\\"balance\\\":-3,\\\"key\\\":\\\"A\\\",\\\"last_tag\\\":\\\"t0\\\",\\\"qty\\\":1},{\\\"balance\\\":0,\\\"key\\\":\\\"B\\\",\\\"last_tag\\\":\\\"t1\\\",\\\"qty",
               "keys": [
                 "L"
@@ -5479,28 +5573,28 @@
             "body": "dashboard_view",
             "kind": "OrderEvent",
             "stream": "exec.order",
-            "seq": 457,
-            "elapsed_ms": 0.0214,
+            "seq": 539,
+            "elapsed_ms": 0.0228,
             "state_diff": {
               "_truncated": true,
-              "bytes": 8261,
-              "sha256": "3045894d21a1afbe",
-              "preview": "{\"L\": {\"after\": {\"frames\": 106, \"last_frame\": {\"frame\": 106, \"op\": \"dashboard\", \"pads\": {\"entity\": {\"payload\": {\"count\": 2, \"entities\": [{\"balance\": 297, \"key\": \"A\", \"last_tag\": \"t1\", \"qty\": 96}, {\"balance\": 0, \"key\": \"B\", \"last_tag\": \"t2\", \"qty\": 0}], \"handover\": 28512, \"mean_balance\": 148, \"schema\": \"entity.snapshot\", \"seq\": 17, \"total_balance\": 297, \"total_qty\": 96, \"version\": \"1.0.0\"}, \"seen\":",
+              "bytes": 8246,
+              "sha256": "0be4bb2ae12c5995",
+              "preview": "{\"L\": {\"after\": {\"frames\": 127, \"last_frame\": {\"frame\": 127, \"op\": \"dashboard\", \"pads\": {\"entity\": {\"payload\": {\"count\": 2, \"entities\": [{\"balance\": 420, \"key\": \"A\", \"last_tag\": \"t4\", \"qty\": 133}, {\"balance\": 0, \"key\": \"B\", \"last_tag\": \"t5\", \"qty\": 0}], \"handover\": 55860, \"mean_balance\": 210, \"schema\": \"entity.snapshot\", \"seq\": 20, \"total_balance\": 420, \"total_qty\": 133, \"version\": \"1.0.0\"}, \"seen",
               "keys": [
                 "L"
               ]
             },
             "outputs": [
               {
-                "id": "Event:464",
-                "seq": 464,
+                "id": "Event:547",
+                "seq": 547,
                 "stream": "dashboard.frames",
                 "kind": "RenderFrame",
                 "payload": {
                   "_truncated": true,
-                  "bytes": 1412,
-                  "sha256": "6189a2b35f975064",
-                  "preview": "{\"frame\": 106, \"op\": \"dashboard\", \"pads\": {\"entity\": {\"payload\": {\"count\": 2, \"entities\": [{\"balance\": 297, \"key\": \"A\", \"last_tag\": \"t1\", \"qty\": 96}, {\"balance\": 0, \"key\": \"B\", \"last_tag\": \"t2\", \"qty\": 0}], \"handover\": 28512, \"mean_balance\": 148, \"schema\": \"entity.snapshot\", \"seq\": 17, \"total_balance\": 297, \"total_qty\": 96, \"version\": \"1.0.0\"}, \"seen\": 17, \"source\": \"materializer\"}, \"feedback\": {\"",
+                  "bytes": 1410,
+                  "sha256": "ad171d07416cf3f0",
+                  "preview": "{\"frame\": 127, \"op\": \"dashboard\", \"pads\": {\"entity\": {\"payload\": {\"count\": 2, \"entities\": [{\"balance\": 420, \"key\": \"A\", \"last_tag\": \"t4\", \"qty\": 133}, {\"balance\": 0, \"key\": \"B\", \"last_tag\": \"t5\", \"qty\": 0}], \"handover\": 55860, \"mean_balance\": 210, \"schema\": \"entity.snapshot\", \"seq\": 20, \"total_balance\": 420, \"total_qty\": 133, \"version\": \"1.0.0\"}, \"seen\": 20, \"source\": \"materializer\"}, \"feedback\": ",
                   "keys": [
                     "op",
                     "frame",
@@ -5514,35 +5608,35 @@
             "body": "factor.perf",
             "kind": "OrderEvent",
             "stream": "exec.order",
-            "seq": 457,
-            "elapsed_ms": 0.0128,
+            "seq": 539,
+            "elapsed_ms": 0.0187,
             "state_diff": {
               "L": {
                 "before": {
-                  "perf_id": 14,
-                  "cum": 6.657108,
-                  "last": -2.638244
+                  "perf_id": 17,
+                  "cum": 3.717189,
+                  "last": 1.478477
                 },
                 "after": {
-                  "perf_id": 15,
-                  "cum": 3.452305,
-                  "last": -3.204803
+                  "perf_id": 18,
+                  "cum": 6.986416,
+                  "last": 3.269227
                 }
               }
             },
             "outputs": [
               {
-                "id": "Event:465",
-                "seq": 465,
+                "id": "Event:548",
+                "seq": 548,
                 "stream": "factor.perf",
                 "kind": "PerformanceEvent",
                 "payload": {
-                  "perf_id": 14,
-                  "order_id": "ord-14",
+                  "perf_id": 17,
+                  "order_id": "ord-17",
                   "phase": "绩效",
-                  "perf": -3.204803,
-                  "perf_ratio": -0.1,
-                  "cum": 3.452305,
+                  "perf": 3.269227,
+                  "perf_ratio": 0.1,
+                  "cum": 6.986416,
                   "loop": true
                 }
               }
@@ -5550,30 +5644,30 @@
           },
           {
             "body": "dashboard_view",
-            "kind": "PoolEvent",
-            "stream": "pool.signals.drain",
-            "seq": 460,
-            "elapsed_ms": 0.0191,
+            "kind": "FactorEvent",
+            "stream": "factor.ma20",
+            "seq": 541,
+            "elapsed_ms": 0.0233,
             "state_diff": {
               "_truncated": true,
-              "bytes": 8258,
-              "sha256": "f1b3e44368e4910b",
-              "preview": "{\"L\": {\"after\": {\"frames\": 107, \"last_frame\": {\"frame\": 107, \"op\": \"dashboard\", \"pads\": {\"entity\": {\"payload\": {\"count\": 2, \"entities\": [{\"balance\": 297, \"key\": \"A\", \"last_tag\": \"t1\", \"qty\": 96}, {\"balance\": 0, \"key\": \"B\", \"last_tag\": \"t2\", \"qty\": 0}], \"handover\": 28512, \"mean_balance\": 148, \"schema\": \"entity.snapshot\", \"seq\": 17, \"total_balance\": 297, \"total_qty\": 96, \"version\": \"1.0.0\"}, \"seen\":",
+              "bytes": 8477,
+              "sha256": "e0672a6f9830d340",
+              "preview": "{\"L\": {\"after\": {\"frames\": 128, \"last_frame\": {\"frame\": 128, \"op\": \"dashboard\", \"pads\": {\"entity\": {\"payload\": {\"count\": 2, \"entities\": [{\"balance\": 420, \"key\": \"A\", \"last_tag\": \"t4\", \"qty\": 133}, {\"balance\": 0, \"key\": \"B\", \"last_tag\": \"t5\", \"qty\": 0}], \"handover\": 55860, \"mean_balance\": 210, \"schema\": \"entity.snapshot\", \"seq\": 20, \"total_balance\": 420, \"total_qty\": 133, \"version\": \"1.0.0\"}, \"seen",
               "keys": [
                 "L"
               ]
             },
             "outputs": [
               {
-                "id": "Event:466",
-                "seq": 466,
+                "id": "Event:549",
+                "seq": 549,
                 "stream": "dashboard.frames",
                 "kind": "RenderFrame",
                 "payload": {
                   "_truncated": true,
-                  "bytes": 1412,
-                  "sha256": "481c997ebff3466f",
-                  "preview": "{\"frame\": 107, \"op\": \"dashboard\", \"pads\": {\"entity\": {\"payload\": {\"count\": 2, \"entities\": [{\"balance\": 297, \"key\": \"A\", \"last_tag\": \"t1\", \"qty\": 96}, {\"balance\": 0, \"key\": \"B\", \"last_tag\": \"t2\", \"qty\": 0}], \"handover\": 28512, \"mean_balance\": 148, \"schema\": \"entity.snapshot\", \"seq\": 17, \"total_balance\": 297, \"total_qty\": 96, \"version\": \"1.0.0\"}, \"seen\": 17, \"source\": \"materializer\"}, \"feedback\": {\"",
+                  "bytes": 1471,
+                  "sha256": "f0fce616b2225d11",
+                  "preview": "{\"frame\": 128, \"op\": \"dashboard\", \"pads\": {\"entity\": {\"payload\": {\"count\": 2, \"entities\": [{\"balance\": 420, \"key\": \"A\", \"last_tag\": \"t4\", \"qty\": 133}, {\"balance\": 0, \"key\": \"B\", \"last_tag\": \"t5\", \"qty\": 0}], \"handover\": 55860, \"mean_balance\": 210, \"schema\": \"entity.snapshot\", \"seq\": 20, \"total_balance\": 420, \"total_qty\": 133, \"version\": \"1.0.0\"}, \"seen\": 20, \"source\": \"materializer\"}, \"feedback\": ",
                   "keys": [
                     "op",
                     "frame",
@@ -5582,138 +5676,52 @@
                 }
               }
             ]
-          },
-          {
-            "body": "dashboard_view",
-            "kind": "PerformanceEvent",
-            "stream": "factor.perf",
-            "seq": 465,
-            "elapsed_ms": 0.0348,
-            "state_diff": {
-              "_truncated": true,
-              "bytes": 8258,
-              "sha256": "5ffa3b86bbe99f50",
-              "preview": "{\"L\": {\"after\": {\"frames\": 108, \"last_frame\": {\"frame\": 108, \"op\": \"dashboard\", \"pads\": {\"entity\": {\"payload\": {\"count\": 2, \"entities\": [{\"balance\": 297, \"key\": \"A\", \"last_tag\": \"t1\", \"qty\": 96}, {\"balance\": 0, \"key\": \"B\", \"last_tag\": \"t2\", \"qty\": 0}], \"handover\": 28512, \"mean_balance\": 148, \"schema\": \"entity.snapshot\", \"seq\": 17, \"total_balance\": 297, \"total_qty\": 96, \"version\": \"1.0.0\"}, \"seen\":",
-              "keys": [
-                "L"
-              ]
-            },
-            "outputs": [
-              {
-                "id": "Event:467",
-                "seq": 467,
-                "stream": "dashboard.frames",
-                "kind": "RenderFrame",
-                "payload": {
-                  "_truncated": true,
-                  "bytes": 1412,
-                  "sha256": "429be491a6a3f018",
-                  "preview": "{\"frame\": 108, \"op\": \"dashboard\", \"pads\": {\"entity\": {\"payload\": {\"count\": 2, \"entities\": [{\"balance\": 297, \"key\": \"A\", \"last_tag\": \"t1\", \"qty\": 96}, {\"balance\": 0, \"key\": \"B\", \"last_tag\": \"t2\", \"qty\": 0}], \"handover\": 28512, \"mean_balance\": 148, \"schema\": \"entity.snapshot\", \"seq\": 17, \"total_balance\": 297, \"total_qty\": 96, \"version\": \"1.0.0\"}, \"seen\": 17, \"source\": \"materializer\"}, \"feedback\": {\"",
-                  "keys": [
-                    "op",
-                    "frame",
-                    "pads"
-                  ]
-                }
-              }
-            ]
-          },
-          {
-            "body": "delay_feedback",
-            "kind": "PerformanceEvent",
-            "stream": "factor.perf",
-            "seq": 465,
-            "elapsed_ms": 0.0045,
-            "state_diff": {
-              "L": {
-                "before": {
-                  "tick": 17,
-                  "skipped": 77,
-                  "delay_queue": [
-                    {
-                      "perf_id": 13,
-                      "perf": -2.638244,
-                      "perf_ratio": -0.1,
-                      "due": 18,
-                      "loop": true
-                    }
-                  ],
-                  "enqueued": 14,
-                  "max_depth": 2,
-                  "dequeued": 13
-                },
-                "after": {
-                  "tick": 17,
-                  "skipped": 77,
-                  "delay_queue": [
-                    {
-                      "perf_id": 13,
-                      "perf": -2.638244,
-                      "perf_ratio": -0.1,
-                      "due": 18,
-                      "loop": true
-                    },
-                    {
-                      "perf_id": 14,
-                      "perf": -3.204803,
-                      "perf_ratio": -0.1,
-                      "due": 19,
-                      "loop": true
-                    }
-                  ],
-                  "enqueued": 15,
-                  "max_depth": 2,
-                  "dequeued": 13
-                }
-              }
-            },
-            "outputs": []
           }
         ]
       },
       "T": {
-        "last_digest": "9a6e1ea4a9dff9c655b6067ce39b3f212ae787b9f4f9ab98ba5dbddcc26de20e",
+        "last_digest": "3fa2abfcce631d1fa7270d642dcc107ebe05690614bb15c7bec833c4fbe66865",
         "timer_samples": {
           "size": 7,
-          "earliest": 1798217997.3259296,
-          "renewals": 94,
-          "fired": 94,
+          "earliest": 1798219391.993972,
+          "renewals": 110,
+          "fired": 110,
           "rejected": [],
           "running": [
             [
               "meta.self",
               "autovalidate",
-              1798217997.3259296
-            ],
-            [
-              "delay_feedback",
-              "flush_delay",
-              1798217997.382966
-            ],
-            [
-              "signal_pool",
-              "expire_scan",
-              1798217997.382966
-            ],
-            [
-              "meta.self",
-              "autosave",
-              1798218005.8094013
+              1798219391.993972
             ],
             [
               "delta.gen",
               "gen_delta",
-              1798217997.382966
+              1798219392.1188338
+            ],
+            [
+              "delay_feedback",
+              "flush_delay",
+              1798219392.1188338
+            ],
+            [
+              "meta.self",
+              "autosave",
+              1798219398.5759118
             ],
             [
               "src.signal",
               "emit_signal",
-              1798217997.382966
+              1798219392.1188338
+            ],
+            [
+              "signal_pool",
+              "expire_scan",
+              1798219392.1188338
             ],
             [
               "tick_source",
               "pull_bars",
-              1798217997.382966
+              1798219392.1188338
             ]
           ]
         },
@@ -5738,15 +5746,15 @@
               "S": {},
               "V": {}
             },
-            "snapshot_bytes": 84,
+            "snapshot_bytes": 83,
             "state": {
               "window": [
-                102.320365,
-                102.502508,
-                102.948582,
-                103.648009
+                103.648009,
+                104.562324,
+                105.629403,
+                106.770305
               ],
-              "last": 102.854866,
+              "last": 105.15251,
               "count": 5
             }
           }
@@ -6205,23 +6213,43 @@
       "F": {
         "fn_trace": [
           {
+            "body": "exec.order",
+            "fn_calls": 1,
+            "elapsed_ms": 0.0083,
+            "in_kind": "SignalEvent",
+            "out_kinds": [
+              "OrderEvent"
+            ]
+          },
+          {
+            "body": "dashboard_view",
+            "fn_calls": 1,
+            "elapsed_ms": 0.0271,
+            "in_kind": "FeedbackEvent",
+            "out_kinds": [
+              "RenderFrame"
+            ]
+          },
+          {
             "body": "src.signal",
             "fn_calls": 1,
-            "elapsed_ms": 0.0021,
+            "elapsed_ms": 0.0035,
             "in_kind": "FeedbackEvent",
             "out_kinds": []
           },
           {
             "body": "factor_calc",
             "fn_calls": 1,
-            "elapsed_ms": 0.0037,
+            "elapsed_ms": 0.0105,
             "in_kind": "BarEvent",
-            "out_kinds": []
+            "out_kinds": [
+              "FactorEvent"
+            ]
           },
           {
             "body": "signal_pool",
             "fn_calls": 1,
-            "elapsed_ms": 0.009,
+            "elapsed_ms": 0.0096,
             "in_kind": "BarEvent",
             "out_kinds": [
               "PoolEvent",
@@ -6231,7 +6259,7 @@
           {
             "body": "effect.review_v1",
             "fn_calls": 1,
-            "elapsed_ms": 0.012,
+            "elapsed_ms": 0.0109,
             "in_kind": "BarEvent",
             "out_kinds": [
               "FactorEvent"
@@ -6240,7 +6268,7 @@
           {
             "body": "dashboard_view",
             "fn_calls": 1,
-            "elapsed_ms": 0.0209,
+            "elapsed_ms": 0.0244,
             "in_kind": "PoolEvent",
             "out_kinds": [
               "RenderFrame"
@@ -6249,7 +6277,7 @@
           {
             "body": "dashboard_view",
             "fn_calls": 1,
-            "elapsed_ms": 0.048,
+            "elapsed_ms": 0.0306,
             "in_kind": "EntitySnapshot",
             "out_kinds": [
               "RenderFrame"
@@ -6258,14 +6286,14 @@
           {
             "body": "materializer.record",
             "fn_calls": 1,
-            "elapsed_ms": 0.0117,
+            "elapsed_ms": 0.014,
             "in_kind": "EntitySnapshot",
             "out_kinds": []
           },
           {
             "body": "dashboard_view",
             "fn_calls": 1,
-            "elapsed_ms": 0.0214,
+            "elapsed_ms": 0.0228,
             "in_kind": "OrderEvent",
             "out_kinds": [
               "RenderFrame"
@@ -6274,7 +6302,7 @@
           {
             "body": "factor.perf",
             "fn_calls": 1,
-            "elapsed_ms": 0.0128,
+            "elapsed_ms": 0.0187,
             "in_kind": "OrderEvent",
             "out_kinds": [
               "PerformanceEvent"
@@ -6283,27 +6311,11 @@
           {
             "body": "dashboard_view",
             "fn_calls": 1,
-            "elapsed_ms": 0.0191,
-            "in_kind": "PoolEvent",
+            "elapsed_ms": 0.0233,
+            "in_kind": "FactorEvent",
             "out_kinds": [
               "RenderFrame"
             ]
-          },
-          {
-            "body": "dashboard_view",
-            "fn_calls": 1,
-            "elapsed_ms": 0.0348,
-            "in_kind": "PerformanceEvent",
-            "out_kinds": [
-              "RenderFrame"
-            ]
-          },
-          {
-            "body": "delay_feedback",
-            "fn_calls": 1,
-            "elapsed_ms": 0.0045,
-            "in_kind": "PerformanceEvent",
-            "out_kinds": []
           }
         ]
       }
@@ -6542,7 +6554,7 @@
         "pending_publish": true,
         "candidate_exists": true,
         "active_exists_before_publish": false,
-        "candidate_py": "/tmp/effect-review-fyn99q53/audit/candidates/effect.review_v1/artifacts/effect.review_v1.generated.py"
+        "candidate_py": "/tmp/effect-review-xhb4p50e/audit/candidates/effect.review_v1/artifacts/effect.review_v1.generated.py"
       }
     },
     {
@@ -6567,11 +6579,11 @@
         "apply_requested": true,
         "problems": null,
         "rollback_point": {
-          "id": "rb-1798217991110",
+          "id": "rb-1798219385730",
           "body_id": "effect.review_v1",
           "config_digest": "fd402b834a1eec9a21029953ccc1e63d812574bd670a12e7d59ac657b92ebcab",
-          "path": "/tmp/effect-review-fyn99q53/audit/rollback-points/effect.review_v1/1798217991102",
-          "ts": 1798217991.1100855
+          "path": "/tmp/effect-review-xhb4p50e/audit/rollback-points/effect.review_v1/1798219385721",
+          "ts": 1798219385.730359
         }
       }
     },
@@ -6595,12 +6607,12 @@
           "graph_version": 2,
           "state": {
             "window": [
-              102.320365,
-              102.502508,
-              102.948582,
-              103.648009
+              103.648009,
+              104.562324,
+              105.629403,
+              106.770305
             ],
-            "last": 102.854866,
+            "last": 105.15251,
             "count": 5
           },
           "counters": {
@@ -6610,8 +6622,8 @@
           "sink_frames": 2,
           "op_count": 5,
           "last_op": {
-            "seq": 454,
-            "event_id": "Event:454",
+            "seq": 536,
+            "event_id": "Event:536",
             "kind": "BarEvent",
             "subject": "tick_source",
             "body": "effect.review_v1",
@@ -6619,12 +6631,12 @@
             "state_before": {
               "L": {
                 "window": [
-                  102.383674,
-                  102.320365,
-                  102.502508,
-                  102.948582
+                  102.948582,
+                  103.648009,
+                  104.562324,
+                  105.629403
                 ],
-                "last": 102.538782,
+                "last": 104.19708,
                 "count": 4
               },
               "E": {},
@@ -6636,12 +6648,12 @@
             "state_after": {
               "L": {
                 "window": [
-                  102.948582,
-                  103.648009,
-                  104.562324,
-                  105.629403
+                  105.629403,
+                  106.770305,
+                  107.897963,
+                  108.926768
                 ],
-                "last": 104.19708,
+                "last": 107.30611,
                 "count": 7
               },
               "E": {},
@@ -6654,41 +6666,41 @@
               "L": {
                 "before": {
                   "window": [
-                    102.383674,
-                    102.320365,
-                    102.502508,
-                    102.948582
-                  ],
-                  "last": 102.538782,
-                  "count": 4
-                },
-                "after": {
-                  "window": [
                     102.948582,
                     103.648009,
                     104.562324,
                     105.629403
                   ],
                   "last": 104.19708,
+                  "count": 4
+                },
+                "after": {
+                  "window": [
+                    105.629403,
+                    106.770305,
+                    107.897963,
+                    108.926768
+                  ],
+                  "last": 107.30611,
                   "count": 7
                 }
               }
             },
             "outputs": [
               {
-                "id": "Event:461",
-                "seq": 461,
+                "id": "Event:544",
+                "seq": 544,
                 "stream": "factor.effect_review",
                 "kind": "FactorEvent",
                 "payload": {
                   "symbol": "SH000001",
-                  "seq": 16,
-                  "effect_review": 102.854866,
+                  "seq": 19,
+                  "effect_review": 105.15251,
                   "fill": 4
                 }
               }
             ],
-            "elapsed_ms": 0.012
+            "elapsed_ms": 0.0109
           }
         }
       }
@@ -6837,8 +6849,8 @@
       "name": "07-engine-running.png",
       "caption": "系统引擎运作：新实例已被真实引擎装配并消费行情（画布选中 + 只读观测叠加 + 运行帧）",
       "path": "v2/evidence/stable-review-current/effect-review/07-engine-running.png",
-      "bytes": 326390,
-      "sha256": "b9273befc70de481839bf93dc68c9316531e1ae04b9b31c9b8214fec561823f4"
+      "bytes": 332329,
+      "sha256": "baa680888b683b1ab4648aa66a2b73d8ea3c29b3a3c6e259f2bd3f5806bf0b78"
     }
   ],
   "meta_rejected": [],
