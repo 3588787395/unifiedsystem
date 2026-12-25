@@ -75,6 +75,11 @@ def generate(config: dict[str, Any], definitions: dict[str, dict[str, Any]], out
             raise ValueError("模板自测事件未完整登记到统一测试注册表")
         if any(not e["payload"]["all_ok"] for e in _evs):
             raise ValueError("模板自测 TestResultEvent 存在失败项")
+        _ids = {str(_b.get("id") or "") for _b in config.get("bodies") or [] if isinstance(_b, dict)}
+        for _e in registry_events():
+            _pl = _e.get("payload") if isinstance(_e.get("payload"), dict) else {}
+            if _e.get("kind") == "TestResultEvent" and str(_pl.get("body_id") or "") in _ids and not _pl.get("all_ok"):
+                raise ValueError(f"定义测试 TestResultEvent 存在失败项: {_pl.get('test_id')}")
     """把 meta.self 发出的产物字节落盘（带 GENERATED 头 + 哈希），返回 {id: artifact 元信息}。"""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)

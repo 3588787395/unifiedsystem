@@ -168,3 +168,11 @@ def test_generation_registers_template_selftests_in_unified_registry(tmp_path):
     assert events
     assert all(e["kind"] == "TestResultEvent" and e["payload"].get("all_ok") for e in events)
     assert any(str(e["payload"].get("test_id", "")).startswith("viz_template::") for e in events)
+    from v2.runtime.test_registry import register_test_event
+    from v2.engine.envelope import EnvelopeFactory
+    bad = EnvelopeFactory().make("Event", "TestResultEvent", "factor_calc", {"test_id": "factor_calc::bad", "body_id": "factor_calc", "all_ok": False}, ts=1.0).as_dict()
+    register_test_event(bad)
+    import pytest
+    with pytest.raises(ValueError, match="定义测试 TestResultEvent 存在失败项"):
+        pipeline.generate(config, definitions, tmp_path)
+    reset_test_registry()

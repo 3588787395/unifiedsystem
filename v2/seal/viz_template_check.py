@@ -145,6 +145,8 @@ def template_self_test_events(templates: Any, categories: list[str]) -> list[dic
     events: list[dict[str, Any]] = []
     global _LAST_TEMPLATE_TEST_RESULTS
     _LAST_TEMPLATE_TEST_RESULTS = []
+    from ..runtime.test_registry import discard_test_results
+    discard_test_results(lambda e: str((e.get("payload") or {}).get("test_id", "")).startswith("viz_template::"))
     for cat in sorted(set(categories)):
         res = check_visual_templates(templates, cat)
         payload = {"test_id": f"viz_template::{cat}", "all_ok": bool(res["ok"]), "template": res.get("template"),

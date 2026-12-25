@@ -36,6 +36,8 @@ def execute_definition_tests(config_dir: Path | str, body: dict[str, Any], cases
     factory = EnvelopeFactory()
     base = Path(config_dir)
     body_id = str(body.get("id") or "")
+    from .test_registry import discard_test_results
+    discard_test_results(lambda e: (e.get("payload") or {}).get("body_id") == body_id)
     events: list[dict[str, Any]] = []
     global _LAST_RESULTS
     for case in cases:

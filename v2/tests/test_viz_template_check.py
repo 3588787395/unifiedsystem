@@ -144,3 +144,18 @@ def test_registry_persists_default_jsonl_and_reset_clears(tmp_path, monkeypatch)
         assert Path(path).read_text(encoding="utf-8") == "[]" or len(Path(path).read_text(encoding="utf-8").splitlines()) <= 2
     reset()
     assert regmod._DEFAULT_PATH.read_text(encoding="utf-8") == "" and regmod.registry_events() == []
+
+
+def test_registry_cap_2000_and_workspace_scoped_path():
+    import time as _t
+    import v2.runtime.test_registry as regmod
+    regmod.reset_test_registry()
+    assert regmod._DEFAULT_PATH.parent == Path(regmod.__file__).resolve().parent
+    t0 = _t.perf_counter()
+    for i in range(2005):
+        regmod.register_test_event({"id": f"Event:{i}", "ts": float(i), "seq": i, "category": "Event", "kind": "TestResultEvent", "subject": "s", "payload": {"test_id": "x", "all_ok": True}, "meta": {}})
+    elapsed = _t.perf_counter() - t0
+    assert len(regmod.registry_events()) == 2000 and regmod.registry_events()[0]["seq"] == 5
+    assert len(regmod._DEFAULT_PATH.read_text(encoding="utf-8").splitlines()) == 2000
+    assert elapsed < 5.0
+    regmod.reset_test_registry()
