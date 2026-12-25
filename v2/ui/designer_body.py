@@ -3,15 +3,23 @@
 设计器画布是 state，用户操作是事件，渲染是产出；注册表同构运行在同一 Engine。
 """
 from __future__ import annotations
+import copy, json
 from typing import Any
+
+_FULL_MODULES = {k: True for k in ("subscribe", "produce", "timer", "snapshot", "observe", "view", "ui", "persist", "control")}
 
 
 class DesignerBody:
     id = "workbench.designer"
     role = "设计角色"
     version = "1.0.0"
+    category = "designer"
     subscribe = ["designer.commands"]
     produce = ["designer.render.frames"]
+    timers: list[dict[str, Any]] = []
+    params: dict[str, Any] = {}
+    modules = dict(_FULL_MODULES)
+    ui = {"title": "设计器", "role": "设计角色", "state": {"field": "state"}, "in_port": {"field": "subscribe"}, "out_port": {"field": "produce"}}
 
     def __init__(self, workbench: Any) -> None:
         self.workbench = workbench
@@ -29,13 +37,29 @@ class DesignerBody:
         return body.state, [{"stream": "designer.render.frames", "kind": "DesignerRenderFrame",
                              "payload": result}]
 
+    def snapshot(self) -> bytes:
+        return json.dumps({"version": self.version, "state": self.state}, ensure_ascii=False, sort_keys=True).encode("utf-8")
+
+    def restore(self, data: bytes) -> dict[str, Any]:
+        self.state = json.loads(data.decode("utf-8")).get("state", {})
+        return self.state
+
+    @staticmethod
+    def migrate(old_version: str, state: dict[str, Any]) -> dict[str, Any]:
+        return copy.deepcopy(state)
+
 
 class RegistryBody:
     id = "workbench.registry"
     role = "注册角色"
     version = "1.0.0"
+    category = "registry"
     subscribe = ["registry.commands"]
     produce = ["registry.results"]
+    timers: list[dict[str, Any]] = []
+    params: dict[str, Any] = {}
+    modules = dict(_FULL_MODULES)
+    ui = {"title": "注册表", "role": "注册角色", "state": {"field": "state"}, "in_port": {"field": "subscribe"}, "out_port": {"field": "produce"}}
 
     def __init__(self, workbench: Any) -> None:
         self.workbench = workbench
@@ -49,3 +73,14 @@ class RegistryBody:
         body.state = {"queries": int(body.state.get("queries", 0)) + 1, "last_result": result}
         return body.state, [{"stream": "registry.results", "kind": "RegistryResult",
                              "payload": result}]
+
+    def snapshot(self) -> bytes:
+        return json.dumps({"version": self.version, "state": self.state}, ensure_ascii=False, sort_keys=True).encode("utf-8")
+
+    def restore(self, data: bytes) -> dict[str, Any]:
+        self.state = json.loads(data.decode("utf-8")).get("state", {})
+        return self.state
+
+    @staticmethod
+    def migrate(old_version: str, state: dict[str, Any]) -> dict[str, Any]:
+        return copy.deepcopy(state)

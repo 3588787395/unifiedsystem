@@ -538,6 +538,11 @@ class Workbench:
         self.versions_dir = self.audit_dir / "versions"
         self.meta = meta
         self.auto_publish_policy = auto_publish_policy
+        # TXT-47/36：初始化期预热同引擎设计器统一体，保证配置变更→设计器画布重读在 100ms 预算内
+        try:
+            self._unified_runtime()
+        except Exception:
+            self._unified_cache = None
 
     # ---- 发布策略 / 人类审批 / 候选元数据 ----
     def _candidate_dir(self, body_id: str) -> Path:
@@ -852,23 +857,22 @@ class Workbench:
 
     # ---- TXT-36/57：设计器/注册表作为同引擎统一体 ----
     def _unified_runtime(self) -> dict[str, Any]:
+        """TXT-36/57：设计器/注册表挂入主 runtime.spawn 的同一 Engine/Bus（含业务统一体与元/终端统一体），不另建第二引擎。"""
         if getattr(self, "_unified_cache", None) is not None:
             return self._unified_cache
-        from .engine.bus import Bus
-        from .engine.engine import Engine
-        from .engine.snapshot import SnapshotStore
-        from .engine.timer import TimerHeap
+        from .runtime.spawn import spawn as runtime_spawn
         from .ui.designer_body import DesignerBody, RegistryBody
-        bus = Bus()
+        rt_main = runtime_spawn(config_dir=self.config_dir, artifacts_dir=self.artifacts_dir)
+        engine = rt_main["engine"]; bus = engine.bus
         for name, bp in (("designer.commands", "block"), ("designer.render.frames", "drop"),
                          ("registry.commands", "block"), ("registry.results", "drop")):
-            bus.declare({"name": name, "schema": "json", "payloadSemantics": "snapshot", "backpressure": bp, "capacity": 4096})
-        engine = Engine(bus=bus, timer=TimerHeap(), snapshots=SnapshotStore(), clock=time.time)
+            if name not in getattr(bus, "streams", {}):
+                bus.declare({"name": name, "schema": "json", "payloadSemantics": "snapshot", "backpressure": bp, "capacity": 4096})
         designer = DesignerBody(self); registry = RegistryBody(self)
         engine.add_body(designer); engine.add_body(registry)
         bus.subscribe(designer.id, "designer.commands")
         bus.subscribe(registry.id, "registry.commands")
-        self._unified_cache = {"engine": engine, "bus": bus, "designer": designer, "registry": registry}
+        self._unified_cache = {"engine": engine, "bus": bus, "designer": designer, "registry": registry, "runtime": rt_main}
         return self._unified_cache
 
     def designer_dispatch(self, action: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:

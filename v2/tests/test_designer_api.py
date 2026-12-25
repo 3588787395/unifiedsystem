@@ -78,8 +78,14 @@ def test_designer_and_registry_are_same_engine_unified_bodies(tmp_path):
     assert d["ok"] and d["engine_unified"] is True
     assert {"workbench.designer", "workbench.registry"} <= set(d["engine_bodies"])
     rt = wb._unified_runtime()
-    assert rt["engine"] is rt["engine"]
-    assert rt["engine"].bodies["workbench.designer"].state["last_action"] == "state"
+    eng = rt["engine"]
+    assert {"factor_calc", "dashboard_view", "meta.self", "term.display", "workbench.designer", "workbench.registry"} <= set(eng.bodies)
+    assert "engine.to_bus" in eng.bus.streams
+    des = eng.bodies["workbench.designer"]; reg = eng.bodies["workbench.registry"]
+    assert des.ui and des.modules and hasattr(des, "snapshot") and hasattr(des, "migrate")
+    snap = des.snapshot(); des.restore(snap); assert des.migrate("1.0.0", des.state) == des.state
+    assert reg.ui and reg.modules and hasattr(reg, "snapshot") and hasattr(reg, "migrate")
+    assert des.state["last_action"] == "state"
     # 用户操作经 DesignerCommand 事件进入同一 Engine
     r = wb.designer_dispatch("put", {"body": next(b["raw"] for b in wb.state()["bodies"] if b["id"] == "factor_calc"), "reason": "unified event"})
     assert "ok" in r

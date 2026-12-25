@@ -316,3 +316,18 @@ def test_template_runner_pins_generated_test_runner_artifact(monkeypatch):
         raise AssertionError("应拒绝被篡改的 test.runner 生成产物")
     except RuntimeError as exc:
         assert "主 test.runner 生成产物哈希" in str(exc)
+
+
+def test_template_meta_render_branch_coverage_and_anomaly_boundary_trigger():
+    good = {"t": {"applies_to": ["x"], "slot_schema": {"a": "int"}, "defaults": {"a": 1},
+                  "render": "a if a > 0 else -a", "self_test": "render(a) == 1",
+                  "anomaly_rules": ["a < 0"]}}
+    assert check_visual_templates(good, "x")["ok"] is True
+    bad_branch = {"t": {"applies_to": ["x"], "slot_schema": {"a": "int"}, "defaults": {"a": 1},
+                        "render": "a if a > -100 else a", "self_test": "render(a) == 1"}}
+    errs = check_visual_templates(bad_branch, "x")["errors"]
+    assert "V5" in [e["code"] for e in errs] and any("分支" in e["detail"] for e in errs)
+    bad_rule = {"t": {"applies_to": ["x"], "slot_schema": {"a": "int"}, "defaults": {"a": 1},
+                      "render": "a", "self_test": "render(a) == 1", "anomaly_rules": ["a > 100"]}}
+    errs2 = check_visual_templates(bad_rule, "x")["errors"]
+    assert "V5" in [e["code"] for e in errs2] and any("anomaly_rules" in e["detail"] for e in errs2)

@@ -99,7 +99,7 @@ def check_visual_templates(templates: Any, category: str, params: dict[str, Any]
                         elif isinstance(_v, dict): _mv = {}
                         else: _mv = "x"
                         mutated.append(_eval_st({**_defaults, _k: _mv}, True))
-                    ok_test = any(m is False for m in mutated)
+                    ok_test = bool(mutated) and all(m is False for m in mutated)
         except Exception:
             ok_test = False
     if not ok_test:
@@ -110,31 +110,80 @@ def check_visual_templates(templates: Any, category: str, params: dict[str, Any]
         expected = {"str": str, "int": int, "float": (int, float), "bool": bool, "list": list, "dict": dict}.get(str(typ), None)
         if expected and not isinstance(p[key], expected):
             errors.append({"code": "V6", "detail": f"参数 {key} 类型应为 {typ}"})
-    # 元测试：render 可求值且结果为字符串/数字；anomaly_rules 规则全部可调用且通过
+    # 元测试：生成默认/边界/变异状态集，检查 render 边界求值、分支覆盖与 anomaly_rules 触发
+    _meta_states: list[dict[str, Any]] = [dict(_defaults)]
+    _boundary_by_type = {"str": ["", "__boundary__"], "int": [0, -1], "float": [0.0, -1.5], "bool": [False, True],
+                         "list": [[], [0]], "dict": [{}, {"k": "v"}]}
+    for _k, _typ in slot.items():
+        for _bv in _boundary_by_type.get(str(_typ), []):
+            _meta_states.append({**_defaults, _k: _bv})
+    for _k, _v in _defaults.items():
+        if isinstance(_v, str): _mv = "__mutated__"
+        elif isinstance(_v, bool): _mv = not _v
+        elif isinstance(_v, int): _mv = _v + 1
+        elif isinstance(_v, float): _mv = _v + 1.5
+        elif isinstance(_v, list): _mv = []
+        elif isinstance(_v, dict): _mv = {}
+        else: _mv = "x"
+        _meta_states.append({**_defaults, _k: _mv})
+    _render_ast_base = None
     if not any(e["code"] == "V4" for e in errors) and isinstance(tpl.get("render"), str):
         try:
-            _val = _render()
-            if not isinstance(_val, (str, int, float, bool, list, dict)):
-                errors.append({"code": "V4", "detail": "render 求值结果类型非法"})
-        except Exception as exc:
-            errors.append({"code": "V4", "detail": f"render 元测试求值失败: {exc}"})
+            _render_ast_base = ast.parse(tpl["render"], mode="eval")
+        except SyntaxError:
+            _render_ast_base = None
+    if _render_ast_base is not None:
+        for _idx, _ms in enumerate(_meta_states):
+            try:
+                _val = _mk_render(_ms)()
+                if not isinstance(_val, (str, int, float, bool, list, dict)):
+                    errors.append({"code": "V4", "detail": f"render 边界/变异状态 {_idx} 结果类型非法"})
+            except Exception:
+                continue  # 边界状态可能超出可视域（如空列表下标）；由分支/异常规则元测试继续覆盖
+        _if_tests = [n.test for n in ast.walk(_render_ast_base) if isinstance(n, ast.IfExp)]
+        for _bi, _bt in enumerate(_if_tests):
+            _outs = set()
+            try:
+                _bcode = compile(ast.Expression(_bt), "<render_branch>", "eval")
+                for _ms in _meta_states:
+                    try:
+                        _outs.add(bool(eval(_bcode, {"__builtins__": {}}, {**_safe, **_ms})))
+                    except Exception:
+                        pass
+            except Exception:
+                pass
+            if _outs != {True, False}:
+                errors.append({"code": "V5", "detail": f"render 分支 {_bi} 覆盖率不足（边界/变异状态未同时覆盖真假分支）"})
     _rules = tpl.get("anomaly_rules") or []
     if not isinstance(_rules, list):
         errors.append({"code": "V5", "detail": "anomaly_rules 必须为列表"})
         _rules = []
     for i, rule in enumerate(_rules):
-        ok_rule = False
         if callable(rule):
-            ok_rule = False  # 纯配置禁止可调用规则
-        elif isinstance(rule, str):
-            try:
-                _tree = ast.parse(rule, mode="eval")
-                if not any(isinstance(n, (ast.Call, ast.Attribute, ast.Lambda)) for n in ast.walk(_tree)):
-                    _safe = {"str": str, "int": int, "float": float, "bool": bool, "len": len, "min": min, "max": max, "sum": sum, "sorted": sorted, "round": round, "abs": abs}
-                    ok_rule = bool(eval(compile(_tree, "<anomaly_rule>", "eval"), {"__builtins__": {}}, {**_safe, **p}))
-            except Exception: ok_rule = False
-        if not ok_rule:
-            errors.append({"code": "V5", "detail": f"anomaly_rules[{i}] 元测试未通过"})
+            errors.append({"code": "V5", "detail": f"anomaly_rules[{i}] 禁止可调用规则"})
+            continue
+        if not isinstance(rule, str):
+            errors.append({"code": "V5", "detail": f"anomaly_rules[{i}] 必须为表达式字符串"})
+            continue
+        _ok_eval = True; _triggered = False
+        try:
+            _tree = ast.parse(rule, mode="eval")
+            if any(isinstance(n, (ast.Call, ast.Attribute, ast.Lambda)) for n in ast.walk(_tree)):
+                _ok_eval = False
+            else:
+                _rc = compile(_tree, "<anomaly_rule>", "eval")
+                for _ms in _meta_states:
+                    try:
+                        _rv = eval(_rc, {"__builtins__": {}}, {**_safe, **_ms})
+                        if not isinstance(_rv, bool):
+                            _ok_eval = False; break
+                        _triggered = _triggered or _rv
+                    except Exception:
+                        _ok_eval = False; break
+        except Exception:
+            _ok_eval = False
+        if not _ok_eval or not _triggered:
+            errors.append({"code": "V5", "detail": f"anomaly_rules[{i}] 元测试未通过（需纯表达式且边界/变异状态可触发）"})
     return {"ok": not errors, "errors": errors, "template": tpl.get("name")}
 
 
