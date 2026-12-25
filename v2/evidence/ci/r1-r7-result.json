@@ -2,7 +2,7 @@
   "rules": {
     "R1": {
       "ok": true,
-      "business_bodies": 13,
+      "business_bodies": 15,
       "forbidden_in_core": [],
       "business_without_behavior": [],
       "generated_using_handwritten_factory": [],
@@ -12,19 +12,19 @@
       "ok": true,
       "verify_fresh_mismatch": [],
       "verify_repo_mismatch": [],
-      "pairs_equal": 15,
-      "total": 15
+      "pairs_equal": 17,
+      "total": 17
     },
     "R3": {
       "ok": true,
-      "regenerated": 15,
+      "regenerated": 17,
       "compile_ok": true,
       "source": "BodySpec → MetaBody.render_artifact → pipeline.generate"
     },
     "R4": {
       "ok": true,
-      "resources": 15,
-      "passed": 15,
+      "resources": 17,
+      "passed": 17,
       "protocol_fields": [
         "key",
         "kind",
@@ -230,12 +230,38 @@
             "selfTest",
             "describe"
           ]
+        },
+        "sdk.workbench.designer": {
+          "ok": true,
+          "fields": [
+            "key",
+            "kind",
+            "version",
+            "paramSchema",
+            "provides",
+            "requires",
+            "selfTest",
+            "describe"
+          ]
+        },
+        "sdk.workbench.registry": {
+          "ok": true,
+          "fields": [
+            "key",
+            "kind",
+            "version",
+            "paramSchema",
+            "provides",
+            "requires",
+            "selfTest",
+            "describe"
+          ]
         }
       }
     },
     "R5": {
       "ok": true,
-      "bodies": 15,
+      "bodies": 17,
       "schema_problems": [],
       "formation_ok": true,
       "formation_rules": [],

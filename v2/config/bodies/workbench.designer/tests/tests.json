@@ -1,0 +1,10 @@
+{
+  "schema": "definition-tests.v1",
+  "body_id": "workbench.designer",
+  "definition_version": "1.0.0",
+  "cases": [
+    {"name": "workbench.designer::contract", "kind": "contract", "source": "definition:body.yaml"},
+    {"name": "workbench.designer::snapshot", "kind": "snapshot", "source": "definition:body.yaml"},
+    {"name": "workbench.designer::property", "kind": "property", "source": "definition:body.yaml"}
+  ]
+}

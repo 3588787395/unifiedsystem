@@ -52,6 +52,14 @@ def collect(root: Path = ROOT) -> dict[str, Any]:
     now = [100.0]
     rt = spawn(clock=lambda: now[0], config_dir=cfg_dir, artifacts_dir=art_dir)
     engine = rt["engine"]
+    # 工作台统一体（设计器/注册表）由 Workbench 作为定义 API 宿主绑定，并各驱动一次真实命令事件
+    try:
+        from v2.workbench import Workbench
+        _wb = Workbench(cfg_dir, art_dir, meta=rt["meta"], runtime=rt)
+        _wb.designer_dispatch("render")
+        _wb.registry_dispatch("snapshot")
+    except Exception:
+        pass
     life = rt.get("life_gate") or {}
     life_bodies = life.get("bodies") or {}
     for _ in range(40):

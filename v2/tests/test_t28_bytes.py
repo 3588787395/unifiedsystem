@@ -6,16 +6,16 @@ from v2.tools import t28_compare
 
 def test_all_artifacts_byte_identical_to_regeneration():
     report = t28_compare.compare()
-    assert report["total"] == 15
-    assert report["identical"] == 15, [r for r in report["rows"] if not r["byte_identical"]]
-    assert report["reference_identical"] == 15, [r for r in report["rows"] if not r["reference_identical"]]
+    assert report["total"] == 17
+    assert report["identical"] == 17, [r for r in report["rows"] if not r["byte_identical"]]
+    assert report["reference_identical"] == 17, [r for r in report["rows"] if not r["reference_identical"]]
     assert all(r["hash_self_consistent"] for r in report["rows"])
 
 
 def test_handwritten_reference_encoder_has_resolution():
     config = t28_compare.load_config(t28_compare.CONFIG_DIR)
     ref = t28_compare.reference_encode(t28_compare.CONFIG_DIR)
-    assert len(ref) == 15
+    assert len(ref) == 17
     assert all(not ref[b["id"]].startswith(b"// TAMPERED") for b in config["bodies"])
     mutated = bytearray(ref["tick_source"])
     mutated[100] ^= 1

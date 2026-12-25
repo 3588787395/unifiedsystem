@@ -56,7 +56,7 @@ class V2PytestProtocolBridge(unittest.TestCase):
         self.assertEqual(cp.returncode, 0, cp.stderr[-500:])
         d = json.loads(cp.stdout)
         self.assertTrue(d["runtime_load"]["all_ok"])
-        self.assertEqual(len(d["runtime_load"]["loaded"]), 15)
+        self.assertEqual(len(d["runtime_load"]["loaded"]), 17)
         self.assertTrue(all(d["runtime_load"]["loaded"].values()))
         self.assertFalse(d["engine_participates"])
 

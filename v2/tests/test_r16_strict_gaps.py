@@ -59,7 +59,7 @@ def test_bootstrap_probe_runtime_load_all_ok_and_stage4_in_ci():
     cp = subprocess.run([sys.executable, "-X", "utf8", "v2/tools/bootstrap_probe.py"], cwd=str(ROOT), capture_output=True, text=True, timeout=120)
     assert cp.returncode == 0, cp.stderr[-500:]
     d = json.loads(cp.stdout)
-    assert d["runtime_load"]["all_ok"] is True and len(d["runtime_load"]["loaded"]) == 15
+    assert d["runtime_load"]["all_ok"] is True and len(d["runtime_load"]["loaded"]) == 17
     assert all(d["runtime_load"]["loaded"].values())
     assert d["engine_participates"] is False and d["l1_regen_equal"] is True
     wf = (ROOT / ".github/workflows/v2-seal.yml").read_text(encoding="utf-8")
@@ -92,7 +92,7 @@ def test_loader_prefers_generated_and_never_calls_legacy_factory_for_configured(
     gen_refs = loader._generated_refs()
     builtin = {"meta.generator", "terminal.display"}
     cfg_bodies = load_cfg_bodies()
-    assert len(cfg_bodies) == 15
+    assert len(cfg_bodies) == 17
     for b in cfg_bodies:
         ref = b.get("fn") or ((b.get("contract") or {}).get("fnRef"))
         assert ref in builtin or ref in gen_refs, (b.get("id"), ref)

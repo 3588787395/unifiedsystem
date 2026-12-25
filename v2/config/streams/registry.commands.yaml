@@ -1,0 +1,6 @@
+name: registry.commands
+schema: RegistryCommand
+payloadSemantics: command
+partitionKey: registry
+backpressure: block
+capacity: 4096

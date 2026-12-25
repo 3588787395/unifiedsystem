@@ -356,8 +356,11 @@
       ],
       "config": [
         "v2/config/project.yaml",
+        "v2/config/events/registry_command.yaml",
         "v2/config/events/feedback_event.yaml",
         "v2/config/events/config_change.yaml",
+        "v2/config/events/designer_command.yaml",
+        "v2/config/events/designer_render_frame.yaml",
         "v2/config/events/signal_event.yaml",
         "v2/config/events/runtime_sample.yaml",
         "v2/config/events/entity_snapshot.yaml",
@@ -367,6 +370,7 @@
         "v2/config/events/performance_event.yaml",
         "v2/config/events/factor_event.yaml",
         "v2/config/events/render_frame.yaml",
+        "v2/config/events/registry_result.yaml",
         "v2/config/events/order_event.yaml",
         "v2/config/events/timer_event.yaml",
         "v2/config/events/pool_command.yaml",
@@ -377,14 +381,18 @@
         "v2/config/streams/factor.signal.yaml",
         "v2/config/streams/exec.order.yaml",
         "v2/config/streams/pool.signals.drain.yaml",
+        "v2/config/streams/designer.commands.yaml",
         "v2/config/streams/pool.signals.yaml",
         "v2/config/streams/meta.problems.yaml",
+        "v2/config/streams/registry.results.yaml",
         "v2/config/streams/dashboard.frames.yaml",
+        "v2/config/streams/designer.render.frames.yaml",
         "v2/config/streams/entity.snapshots.yaml",
         "v2/config/streams/test.requests.yaml",
         "v2/config/streams/test.results.yaml",
         "v2/config/streams/meta.config.changes.yaml",
         "v2/config/streams/factor.ma20.yaml",
+        "v2/config/streams/registry.commands.yaml",
         "v2/config/streams/engine.runtime.yaml",
         "v2/config/streams/entity.deltas.yaml",
         "v2/config/streams/meta.bodies.generated.yaml",
@@ -397,6 +405,7 @@
         "v2/config/bodies/materializer/body.yaml",
         "v2/config/bodies/tick_source/body.yaml",
         "v2/config/bodies/term.display/body.yaml",
+        "v2/config/bodies/workbench.designer/body.yaml",
         "v2/config/bodies/signal_pool/body.yaml",
         "v2/config/bodies/exec.order/body.yaml",
         "v2/config/bodies/factor_calc/body.yaml",
@@ -405,6 +414,7 @@
         "v2/config/bodies/meta.self/body.yaml",
         "v2/config/bodies/src.signal/body.yaml",
         "v2/config/bodies/factor.perf/body.yaml",
+        "v2/config/bodies/workbench.registry/body.yaml",
         "v2/config/bodies/dashboard_view/body.yaml",
         "v2/config/bodies/delta.gen/tests/tests.json",
         "v2/config/bodies/delay_feedback/tests/tests.json",
@@ -412,6 +422,7 @@
         "v2/config/bodies/materializer/tests/tests.json",
         "v2/config/bodies/tick_source/tests/tests.json",
         "v2/config/bodies/term.display/tests/tests.json",
+        "v2/config/bodies/workbench.designer/tests/tests.json",
         "v2/config/bodies/signal_pool/tests/tests.json",
         "v2/config/bodies/exec.order/tests/tests.json",
         "v2/config/bodies/factor_calc/tests/tests.json",
@@ -420,6 +431,7 @@
         "v2/config/bodies/meta.self/tests/tests.json",
         "v2/config/bodies/src.signal/tests/tests.json",
         "v2/config/bodies/factor.perf/tests/tests.json",
+        "v2/config/bodies/workbench.registry/tests/tests.json",
         "v2/config/bodies/dashboard_view/tests/tests.json"
       ]
     },
@@ -520,6 +532,18 @@
         "problems": []
       },
       {
+        "path": "v2/config/bodies/workbench.designer/body.yaml",
+        "sha256": "563b679fb2dcb2967eb0dc3b406c306ec40f5cf410f5ce9b642e35c6ab8e21f5",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/bodies/workbench.registry/body.yaml",
+        "sha256": "3e523b87c3d0700a3ac23fda6285229e0c36eedfb7576311555ab22624065782",
+        "ok": true,
+        "problems": []
+      },
+      {
         "path": "v2/config/events/bar_event.yaml",
         "sha256": "db39ca5b2b237579dfdcd01b74464b058b3c386648a2cb090f3e9dac30fd5944",
         "ok": true,
@@ -534,6 +558,18 @@
       {
         "path": "v2/config/events/config_change.yaml",
         "sha256": "d2c436ae0ed09307cd1fb61e92f4fb8f1f7370adc824a70c4b4dd3cf9f466134",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/events/designer_command.yaml",
+        "sha256": "d819f7899ef4fbc19e929eb0d5acf2a70bb1ac6e05887fd54f2745d62a6ffaa4",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/events/designer_render_frame.yaml",
+        "sha256": "d9be2c351c485e141ac3c33571b9b377743ed6208031c32262e0a047a662a71b",
         "ok": true,
         "problems": []
       },
@@ -586,6 +622,18 @@
         "problems": []
       },
       {
+        "path": "v2/config/events/registry_command.yaml",
+        "sha256": "b2e3c93a3347b38e6f88f0e0a64036d7d227c5fe18028e3eb529bbc17cb0539c",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/events/registry_result.yaml",
+        "sha256": "deb5fa55e820d7b889f396b67e97edecc5e25e17988269c79327e135598202ca",
+        "ok": true,
+        "problems": []
+      },
+      {
         "path": "v2/config/events/render_frame.yaml",
         "sha256": "5adb84abdc158f2856f5e8c85f4052acf145f266527d24ca1e1e56d42c808ed2",
         "ok": true,
@@ -618,6 +666,18 @@
       {
         "path": "v2/config/streams/dashboard.frames.yaml",
         "sha256": "b8ff877554cee60ea4b1834d93d069e3860d42c10b2ca07de1e9798cc84f0665",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/streams/designer.commands.yaml",
+        "sha256": "d7bce30344f0f2bcb87398f4c15ee158ea5a6c511774fefc46eabd68ddc7c7ab",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/streams/designer.render.frames.yaml",
+        "sha256": "30e31ffb560633ebaa81f37b54e426c2a621780d96f9d4035200cc0a8625f17c",
         "ok": true,
         "problems": []
       },
@@ -720,6 +780,18 @@
       {
         "path": "v2/config/streams/pool.signals.yaml",
         "sha256": "cd73ee6aa9060621a03ce64b8705c205c4b283989d1597d9c6c2fce507bab4f1",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/streams/registry.commands.yaml",
+        "sha256": "2e6ad26c5da6749aae334c3dab7b0ac7ec8ec0521a0447a10027276e65235961",
+        "ok": true,
+        "problems": []
+      },
+      {
+        "path": "v2/config/streams/registry.results.yaml",
+        "sha256": "a9df1ae8f324633cd494716182125fed5c352be2996a642a124bedcc216dcb10",
         "ok": true,
         "problems": []
       },

@@ -62,13 +62,13 @@ def test_designer_registry_bodies_are_8_protocol_sealed_definitions(tmp_path):
         body_cfg = b.body_config()
         assert isinstance(body_cfg, dict) and body_cfg["id"] == bid
         assert check_derivation(body_cfg, derive(body_cfg)) == [], bid
-    # 阵法校验：两体纳入同一配置后 R1–R18 必须通过
+    # 阵法校验：两体本身即在主配置内，R1–R18 必须通过（不再由 Workbench 临时追加）
     config = load_config(cfg)
-    bodies = list(config.get("bodies") or []) + [eng.bodies[x].body_config() for x in ("workbench.designer", "workbench.registry")]
-    streams = {s["name"] for s in config.get("streams") or []} | {"designer.commands", "designer.render.frames", "registry.commands", "registry.results"}
+    bodies = list(config.get("bodies") or [])
+    assert {"workbench.designer", "workbench.registry"} <= {b.get("id") for b in bodies}
+    streams = {s["name"] for s in config.get("streams") or []}
     report = validate({"bodies": bodies, "streams": config.get("streams") or [],
-                       "external_producers": {**(config.get("external_producers") or {}),
-                                              "designer.commands": "user", "registry.commands": "user"}},
+                       "external_producers": dict(config.get("external_producers") or {})},
                       streams, None, time.time())
     assert report["ok"] is True, report["problems"]
     seal = u.get("seal") or {}

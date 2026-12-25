@@ -23,7 +23,8 @@ def test_p0_1_meta_and_codegen_no_business_or_event_literals():
     for literal in ("SH000001", "factor.ma20", "src.signal", "exec.order", "factor_calc", "ma20"):
         assert literal not in tpl
     cat = json.loads((V2 / "resources" / "behavior_catalog.json").read_text(encoding="utf-8"))
-    assert set(names) == set(cat["handlers"]) and len(set(cat["handlers"].values())) == 12
+    assert set(names) <= set(cat["handlers"]) and len(set(cat["handlers"].values())) == 14
+    assert {"workbench_designer", "workbench_registry"} <= set(cat["handlers"])
     assert cat["defaults"]["tick_source"]["symbol"] == "SH000001"
 
 
@@ -32,14 +33,14 @@ def test_p1_4_operators_budget_and_artifact_counting():
     assert len(src.splitlines()) <= 1277
     from v2.resources import operators
 
-    assert len(operators.RESOURCE_SCHEMAS) == 15
+    assert len(operators.RESOURCE_SCHEMAS) == 17
     assert list(operators.AUX_SCHEMAS) == ["sdk.dashboard.ledger"]
     arts = sorted(p.name for p in (V2 / "artifacts").glob("*.generated.py"))
-    assert len(arts) == 15
+    assert len(arts) == 17
     assert {"meta.self.generated.py", "term.display.generated.py", "test.runner.generated.py"}.issubset(arts)
-    # 12 业务 + 1 test.runner 探针 + 2 常驻内核 = 15
+    # 12 业务 + 2 工作台统一体 + 1 test.runner 探针 + 2 常驻内核 = 17
     business = [n for n in arts if n not in ("meta.self.generated.py", "term.display.generated.py", "test.runner.generated.py")]
-    assert len(business) == 12
+    assert len(business) == 14
 
 
 def test_p1_5_lock_status_json_report_and_reason_classes(monkeypatch, tmp_path):

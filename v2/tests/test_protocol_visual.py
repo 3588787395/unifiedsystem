@@ -22,7 +22,7 @@ def _visual(config=None):
 def test_layout_no_overlap_and_every_port_has_own_row():
     cfg = _load()
     vis = _visual(cfg)
-    assert len(vis["nodes"]) == 15
+    assert len(vis["nodes"]) == 17
     pos = [(n["x"], n["y"]) for n in vis["nodes"]]
     assert len(set(pos)) == len(pos)
     for i, a in enumerate(pos):
@@ -72,7 +72,7 @@ def test_r9_breakpoint_visible_and_rule_targets_highlight_loop():
 def test_external_boundary_ports_and_32_forms():
     vis = _visual()
     ext = {e["stream"]: e for e in vis["external"]}
-    assert set(ext) == {"engine.to_bus", "engine.runtime", "meta.config.changes"}
+    assert set(ext) == {"engine.to_bus", "engine.runtime", "meta.config.changes", "designer.commands", "registry.commands"}
     assert len(ext["engine.to_bus"]["consumers"]) == 6
     assert len(vis["forms"]) == 32
     assert sum(1 for f in vis["forms"] if not f["legal"]) == 2

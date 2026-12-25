@@ -70,8 +70,8 @@ def test_m3_meta_codegen_has_no_concrete_behavior_template_names():
     business_names = ["rolling_indicator", "tick_source", "factor_sink", "delta_source", "recorder", "signal_source", "delay_feedback", "materializer", "dashboard_view", "signal_pool", "exec_order", "factor_perf"]
     assert [n for n in business_names if n in tpl] == []
     catalog = json.loads((ROOT / "v2/resources/behavior_catalog.json").read_text(encoding="utf-8"))
-    assert set(business_names) == set(catalog["handlers"])
-    assert len(set(catalog["handlers"].values())) == len(business_names)
+    assert set(business_names) <= set(catalog["handlers"]) and {"workbench_designer", "workbench_registry"} <= set(catalog["handlers"])
+    assert len(set(catalog["handlers"].values())) == 14
     # R49 P0-2 / R50 P0-1：代码生成器不得内置具体业务默认映射/路径/参数
     import yaml
     for banned in ("factor.ma20", "factor_ma20", "src.signal", "exec.order", "factor_calc", "ma20", "SH000001"):

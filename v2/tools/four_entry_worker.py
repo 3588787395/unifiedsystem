@@ -21,6 +21,12 @@ def digest_dir(cfg: Path):
     return pipeline.config_digest(load_config(cfg))
 
 
+def candidate_art_dir(res: dict, fallback: Path) -> Path:
+    """候选态（待人类发布）下生成产物位于候选目录 artifacts/，与正式产物同源同哈希。"""
+    c = res.get("candidate_dir") if isinstance(res, dict) else None
+    return (Path(c) / "artifacts") if c else fallback
+
+
 def copy_artifact_digest(art: Path, bid: str = "stage4.entry") -> str:
     """产物内容摘要：独立进程重生成后的 generated.py/txt 逐字节哈希。"""
     import hashlib
@@ -65,14 +71,16 @@ def main() -> int:
                             cwd=str(ROOT), capture_output=True, text=True, timeout=120)
         res = json.loads(cp.stdout[cp.stdout.index("{"):]) if "{" in cp.stdout else {"ok": False, "raw": cp.stdout + cp.stderr}
         ok = res.get("ok") is True
-        out = {"entry": "cli", "ok": ok}
+        art = candidate_art_dir(res, art)
+        out = {"entry": "cli", "ok": ok, "candidate_dir": res.get("candidate_dir")}
     elif a.entry == "api":
         port = a.port or 18971
         srv = TerminalServer(ExportSink(), port=port, workbench=Workbench(cfg, art, audit_dir=d / "audit")).start()
         try:
             wait_http(f"http://127.0.0.1:{port}/api/workbench/state")
             st, res = post(f"http://127.0.0.1:{port}/api/workbench/definitions", {"action": "createDefinition", "payload": payload})
-            out = {"entry": "api", "ok": st == 200 and res.get("ok") is True}
+            art = candidate_art_dir(res, art)
+            out = {"entry": "api", "ok": st == 200 and res.get("ok") is True, "candidate_dir": res.get("candidate_dir")}
         finally:
             srv.stop()
     elif a.entry == "ai":
@@ -80,7 +88,8 @@ def main() -> int:
         wb.ai_propose("stage4 entry")
         ai_body = json.loads(json.dumps(body)); ai_body["id"] = "stage4.entry"
         res = wb.definitions_api("createDefinition", {"body": ai_body, "streams": [dict(stream)], "reason": "AI whitelisted adopt"})
-        out = {"entry": "ai", "ok": res.get("ok") is True}
+        art = candidate_art_dir(res, art)
+        out = {"entry": "ai", "ok": res.get("ok") is True, "candidate_dir": res.get("candidate_dir")}
     else:
         port = a.port or 18973
         srv = TerminalServer(ExportSink(), port=port, workbench=Workbench(cfg, art, audit_dir=d / "audit")).start()
@@ -96,7 +105,13 @@ def main() -> int:
                 page.click("#wb-save"); page.wait_for_timeout(2000)
                 txt = page.inner_text("#wb-out")
                 ctx.close(); browser.close()
-            out = {"entry": "ui", "ok": '"ok": true' in txt and (art / "stage4.entry.generated.py").exists(), "out": txt[:160]}
+            try:
+                ui_res = json.loads(txt)
+            except Exception:
+                ui_res = {}
+            art = candidate_art_dir(ui_res, art)
+            out = {"entry": "ui", "ok": ui_res.get("ok") is True and (art / "stage4.entry.generated.py").exists(),
+                   "candidate_dir": ui_res.get("candidate_dir"), "out": txt[:160]}
         finally:
             srv.stop()
     out.update({

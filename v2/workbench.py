@@ -33,7 +33,7 @@ ROOT = Path(__file__).resolve().parent
 DEFAULT_CONFIG_DIR = ROOT / "config"
 DEFAULT_ARTIFACT_DIR = ROOT / "artifacts"
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
-BEHAVIOR_KINDS = ("rolling_indicator", "tick_source", "factor_sink", "delta_source", "recorder", "exec_order", "factor_perf", "signal_source", "delay_feedback", "materializer", "dashboard_view", "signal_pool", "test_runner")
+BEHAVIOR_KINDS = ("rolling_indicator", "tick_source", "factor_sink", "delta_source", "recorder", "exec_order", "factor_perf", "signal_source", "delay_feedback", "materializer", "dashboard_view", "signal_pool", "test_runner", "workbench_designer", "workbench_registry")
 # 各 behavior 生成模板实际消费的 params 键白名单：未知键写入不会生效，必须拒绝（防空壳/静默失效配置）
 BEHAVIOR_ALLOWED_PARAMS: dict[str, frozenset[str]] = {
     "rolling_indicator": frozenset({"window"}),
@@ -49,6 +49,8 @@ BEHAVIOR_ALLOWED_PARAMS: dict[str, frozenset[str]] = {
     "dashboard_view": frozenset({"ma_window", "capacity"}),
     "signal_pool": frozenset({"capacity", "stay"}),
     "test_runner": frozenset(),
+    "workbench_designer": frozenset(),
+    "workbench_registry": frozenset(),
 }
 INDICATORS = ("rsi", "sma", "ema")
 MODULES_DEFAULT = {k: True for k in ("subscribe", "produce", "timer", "snapshot", "observe", "view", "ui", "persist", "control")}
@@ -185,10 +187,10 @@ def validate_behavior(body: dict[str, Any]) -> list[str]:
             errors.append(f"behavior.kind={kind} 必须有 timer（无 timer 永不触发）")
         if not _subscribes_timer(body) and not (kind == "signal_pool" and str(body.get("id") or "").startswith("tpl.")):
             errors.append(f"behavior.kind={kind} 必须订阅 engine.to_bus 的 TimerEvent")
-    inflow_kinds = ("rolling_indicator", "recorder", "factor_sink", "materializer", "dashboard_view", "exec_order", "factor_perf", "test_runner", "signal_pool")
+    inflow_kinds = ("rolling_indicator", "recorder", "factor_sink", "materializer", "dashboard_view", "exec_order", "factor_perf", "test_runner", "signal_pool", "workbench_designer", "workbench_registry")
     if kind in inflow_kinds and not sub:
         errors.append(f"behavior.kind={kind} 必须有 subscribe 输入")
-    outflow_kinds = ("rolling_indicator", "tick_source", "delta_source", "signal_source", "delay_feedback", "signal_pool", "materializer", "dashboard_view", "exec_order", "factor_perf", "test_runner")
+    outflow_kinds = ("rolling_indicator", "tick_source", "delta_source", "signal_source", "delay_feedback", "signal_pool", "materializer", "dashboard_view", "exec_order", "factor_perf", "test_runner", "workbench_designer", "workbench_registry")
     if kind in outflow_kinds and not prod:
         errors.append(f"behavior.kind={kind} 必须有 produce 输出")
     if kind in ("recorder", "factor_sink") and prod:
@@ -307,6 +309,14 @@ def validate_behavior(body: dict[str, Any]) -> list[str]:
                             if isinstance(item, dict) and isinstance(item.get("filter"), dict)]
         if expect_kind not in subscribed_kinds:
             errors.append(f"behavior.kind={kind} 必须订阅 filter.kind={expect_kind} 的事件（当前订阅过滤 {subscribed_kinds}）")
+    elif kind in ("workbench_designer", "workbench_registry"):
+        in_kind = str(b.get("input_kind") or "").strip()
+        sub_kinds = [item.get("filter", {}).get("kind") for item in body.get("subscribe") or []
+                     if isinstance(item, dict) and isinstance(item.get("filter"), dict)]
+        if not in_kind or in_kind not in sub_kinds:
+            errors.append(f"behavior.kind={kind} 的 input_kind={in_kind!r} 必须出现在订阅 filter.kind={sub_kinds} 中（否则事件永不触发）")
+        if not str(b.get("output_kind") or "").strip():
+            errors.append(f"behavior.kind={kind} 必须声明非空 output_kind")
     elif kind == "signal_pool":
         params = body.get("params") if isinstance(body.get("params"), dict) else {}
         _check_int_param(errors, params, "capacity", 1)
@@ -858,35 +868,33 @@ class Workbench:
 
     # ---- TXT-36/57：设计器/注册表作为同引擎统一体 ----
     def _unified_runtime(self) -> dict[str, Any]:
-        """TXT-36/57：设计器/注册表挂入 cmd_run 传入的唯一主 runtime Engine/Bus，不另建第二引擎。
+        """TXT-36/57：设计器/注册表由配置体经元统一体生成产物，spawn 时已与业务体同处唯一主 Engine/Bus。
 
-        两体均由 8 槽装配生成 definition，先过阵法、色身、模板 V1–V6 三层校验再挂入引擎。
+        两体具真实 8 协议 definition、阵法/色身/模板三层结界均须通过；Workbench 仅作为其定义 API 宿主绑定到实例。
         """
         if getattr(self, "_unified_cache", None) is not None:
             return self._unified_cache
         from .runtime.spawn import spawn as runtime_spawn, BoundaryViolation
-        from .ui.designer_body import DesignerBody, RegistryBody
         from .seal.formation import validate as formation_validate
         from .seal.body_form import check_derivation, derive
         from .seal.viz_template_check import check_visual_templates
         rt_main = self.runtime if isinstance(self.runtime, dict) and self.runtime.get("engine") is not None \
             else runtime_spawn(config_dir=self.config_dir, artifacts_dir=self.artifacts_dir)
         engine = rt_main["engine"]; bus = engine.bus
-        designer = DesignerBody(self); registry = RegistryBody(self)
-        extra_streams = (("designer.commands", "block"), ("designer.render.frames", "drop"),
-                         ("registry.commands", "block"), ("registry.results", "drop"))
-        for name, bp in extra_streams:
-            if name not in getattr(bus, "streams", {}):
-                bus.declare({"name": name, "schema": "json", "payloadSemantics": "snapshot", "backpressure": bp, "capacity": 4096})
+        designer = engine.bodies.get("workbench.designer")
+        registry = engine.bodies.get("workbench.registry")
+        if designer is None or registry is None:
+            raise BoundaryViolation("主引擎缺少配置生成的设计器/注册表统一体（workbench.designer/workbench.registry）")
+        designer.workbench = self
+        registry.workbench = self
         config = load_config(self.config_dir)
         declared = {s["name"] for s in (config.get("streams") or []) if isinstance(s, dict) and s.get("name")}
-        declared |= {n for n, _ in extra_streams}
-        bodies = list(config.get("bodies") or []) + [designer.body_config(), registry.body_config()]
-        ext = dict(config.get("external_producers") or {})
-        ext.update({"designer.commands": "user", "registry.commands": "user"})
-        formation = formation_validate({"bodies": bodies, "streams": config.get("streams") or [], "external_producers": ext},
+        bodies = list(config.get("bodies") or [])
+        formation = formation_validate({"bodies": bodies, "streams": config.get("streams") or [],
+                                        "external_producers": dict(config.get("external_producers") or {})},
                                        declared, None, time.time())
-        body_form_ok = all(not check_derivation(c, derive(c)) for c in (designer.body_config(), registry.body_config()))
+        body_cfgs = [designer.body_config(), registry.body_config()]
+        body_form_ok = all(not check_derivation(c, derive(c)) for c in body_cfgs)
         templates = config.get("visual_templates") or {}
         templates_ok = all(check_visual_templates(templates, c)["ok"] for c in ("designer", "registry"))
         seal = {"ok": bool(formation["ok"] and body_form_ok and templates_ok),
@@ -894,9 +902,6 @@ class Workbench:
                 "templates_ok": bool(templates_ok), "problems": formation.get("problems") or []}
         if not seal["ok"]:
             raise BoundaryViolation(f"设计器/注册表统一体未过结界: {seal}")
-        engine.add_body(designer); engine.add_body(registry)
-        bus.subscribe(designer.id, "designer.commands")
-        bus.subscribe(registry.id, "registry.commands")
         self._unified_cache = {"engine": engine, "bus": bus, "designer": designer, "registry": registry,
                                "runtime": rt_main, "seal": seal}
         return self._unified_cache
@@ -2172,6 +2177,13 @@ class Workbench:
                     feed({"kind": "TestRequest", "payload": {"test_id": f"t{i}", "checks": [{"name": "ok", "ok": True}]}})
                 expected_count = 2
                 expected_kind = "TestResultEvent"
+            elif kind in ("workbench_designer", "workbench_registry"):
+                # 定义 API 宿主（Workbench）仅在真实主引擎绑定；隔离自测体无宿主时按协议空转，不伪造渲染结果
+                fk = str(b.get("input_kind") or "").strip()
+                feed({"kind": fk, "payload": {"action": "render", "query": "snapshot", "payload": {}}})
+                zero_output = True
+                expected_count = 0
+                expected_kind = str(b.get("output_kind") or "RenderFrame")
             else:
                 raise ValueError(f"behavior.kind 不支持自测: {kind!r}")
 

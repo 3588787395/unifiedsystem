@@ -9,12 +9,14 @@ from v2.tools.stream_topology import analyze
 from conftest import CONFIG_DIR
 
 
-def test_default_config_all_20_streams_classified_no_dangling():
+def test_default_config_all_streams_classified_no_dangling():
     cfg = load_config(CONFIG_DIR)
     rep = analyze(cfg)
-    assert rep["ok"] is True and rep["total"] == 20 and rep["dangling"] == [], rep
+    assert rep["ok"] is True and rep["total"] == 24 and rep["dangling"] == [], rep
     by = {row["stream"]: row for row in rep["streams"]}
     assert by["dashboard.frames"]["status"] == "bypass_observer" and by["dashboard.frames"]["reason"]
+    for _n in ("designer.render.frames", "registry.results"):
+        assert by[_n]["status"] == "bypass_observer" and by[_n]["reason"], _n
     assert by["test.requests"]["status"] == "external_entry" and by["test.requests"]["reason"]
     for name in ("engine.to_bus", "engine.runtime", "meta.config.changes"):
         assert by[name]["status"] == "external_input" and by[name]["external_producer"]

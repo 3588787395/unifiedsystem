@@ -1,5 +1,5 @@
 {
-  "generated_at": 1797644561.8560567,
+  "generated_at": 1798187144.1560915,
   "ok": true,
   "elided_containers": [],
   "flat_bodies": [
@@ -69,8 +69,23 @@
       "version": "1.0.0"
     },
     {
+      "id": "test.runner",
+      "fn": "sdk.test.runner",
+      "version": "1.0.0"
+    },
+    {
       "id": "tick_source",
       "fn": "sdk.source.tick_bars",
+      "version": "1.0.0"
+    },
+    {
+      "id": "workbench.designer",
+      "fn": "sdk.workbench.designer",
+      "version": "1.0.0"
+    },
+    {
+      "id": "workbench.registry",
+      "fn": "sdk.workbench.registry",
       "version": "1.0.0"
     }
   ],
@@ -184,8 +199,24 @@
       "stream": "meta.problems"
     },
     {
+      "body": "term.display",
+      "stream": "test.results"
+    },
+    {
+      "body": "test.runner",
+      "stream": "engine.to_bus"
+    },
+    {
       "body": "tick_source",
       "stream": "engine.to_bus"
+    },
+    {
+      "body": "workbench.designer",
+      "stream": "designer.commands"
+    },
+    {
+      "body": "workbench.registry",
+      "stream": "registry.commands"
     }
   ],
   "timers": [
@@ -239,7 +270,27 @@
       "payloadSemantics": "snapshot",
       "partitionKey": "none",
       "backpressure": "drop",
-      "capacity": 1024
+      "capacity": 1024,
+      "topologyRole": "bypass_observer",
+      "topologyReason": "视图旁路观测流：dashboard_view 的观测帧只供终端/外部查看，允许丢帧，不驱动业务下游"
+    },
+    {
+      "name": "designer.commands",
+      "schema": "DesignerCommand",
+      "payloadSemantics": "command",
+      "partitionKey": "designer",
+      "backpressure": "block",
+      "capacity": 4096
+    },
+    {
+      "name": "designer.render.frames",
+      "schema": "RenderFrame",
+      "payloadSemantics": "snapshot",
+      "partitionKey": "designer",
+      "backpressure": "drop",
+      "capacity": 4096,
+      "topologyRole": "bypass_observer",
+      "topologyReason": "设计器渲染帧由 Workbench 经总线观测窗口读回（不设统一体消费者），属旁路观察者输出"
     },
     {
       "name": "engine.runtime",
@@ -376,6 +427,42 @@
       "partitionKey": "poolId",
       "backpressure": "block",
       "capacity": 2048
+    },
+    {
+      "name": "registry.commands",
+      "schema": "RegistryCommand",
+      "payloadSemantics": "command",
+      "partitionKey": "registry",
+      "backpressure": "block",
+      "capacity": 4096
+    },
+    {
+      "name": "registry.results",
+      "schema": "RegistryResult",
+      "payloadSemantics": "snapshot",
+      "partitionKey": "registry",
+      "backpressure": "drop",
+      "capacity": 4096,
+      "topologyRole": "bypass_observer",
+      "topologyReason": "注册表查询结果由 Workbench 经总线观测窗口读回（不设统一体消费者），属旁路观察者输出"
+    },
+    {
+      "name": "test.requests",
+      "schema": "TestRequest",
+      "payloadSemantics": "command",
+      "partitionKey": "test",
+      "backpressure": "block",
+      "capacity": 256,
+      "topologyRole": "external_entry",
+      "topologyReason": "外部测试入口声明：外部将 TestRequest 发布到 engine.to_bus，由 test.runner 消费；本流保留入口契约，不新增引擎事件通道"
+    },
+    {
+      "name": "test.results",
+      "schema": "TestResultEvent",
+      "payloadSemantics": "event",
+      "partitionKey": "test",
+      "backpressure": "drop",
+      "capacity": 256
     }
   ],
   "snapshot_slots": [
@@ -392,7 +479,10 @@
     "sink.factor",
     "src.signal",
     "term.display",
-    "tick_source"
+    "test.runner",
+    "tick_source",
+    "workbench.designer",
+    "workbench.registry"
   ],
   "execution_plan": [
     "dashboard_view",
@@ -408,6 +498,9 @@
     "sink.factor",
     "src.signal",
     "term.display",
-    "tick_source"
+    "test.runner",
+    "tick_source",
+    "workbench.designer",
+    "workbench.registry"
   ]
 }

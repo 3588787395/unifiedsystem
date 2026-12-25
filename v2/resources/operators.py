@@ -923,6 +923,40 @@ def make_test_runner() -> Callable[..., Any]:
         state["results"] = results[-32:]
         return state, [{"stream": "test.results", "kind": "TestResultEvent", "payload": {"test_id": str(payload.get("test_id", "test")), "all_ok": all_ok, "total": len(results), "passed": passed, "failed": failed, "results": results, "body_id": getattr(body, "id", "")}}]
     return fn
+def make_workbench_designer() -> Callable[..., Any]:
+    """设计器统一体（TXT-36/57）：画布操作经 DesignerCommand 事件进入，产出 DesignerRenderFrame；业务实现委托 workbench。"""
+    def fn(body: Any, event: dict[str, Any], engine: Any) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+        state = getattr(body, "state", None)
+        if not isinstance(state, dict) or "commands" not in state:
+            state = {"commands": 0, "last_action": "", "last_render": {}}
+        if event.get("kind") != "DesignerCommand":
+            return state, []
+        wb = getattr(body, "workbench", None)
+        if wb is None:
+            return state, []
+        payload = event.get("payload") or {}
+        action = str(payload.get("action") or "")
+        data = payload.get("payload") if isinstance(payload.get("payload"), dict) else {}
+        result = wb._designer_event_action(action, data)
+        state = {"commands": int(state.get("commands", 0)) + 1, "last_action": action, "last_render": result}
+        return state, [{"stream": "designer.render.frames", "kind": "DesignerRenderFrame", "payload": result}]
+    return fn
+def make_workbench_registry() -> Callable[..., Any]:
+    """注册表统一体（TXT-36/57）：查询/登记经 RegistryCommand 事件进入，产出 RegistryResult。"""
+    def fn(body: Any, event: dict[str, Any], engine: Any) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+        state = getattr(body, "state", None)
+        if not isinstance(state, dict) or "queries" not in state:
+            state = {"queries": 0, "last_result": {}}
+        if event.get("kind") != "RegistryCommand":
+            return state, []
+        wb = getattr(body, "workbench", None)
+        if wb is None:
+            return state, []
+        query = str((event.get("payload") or {}).get("query") or "snapshot")
+        result = wb._registry_event_query(query)
+        state = {"queries": int(state.get("queries", 0)) + 1, "last_result": result}
+        return state, [{"stream": "registry.results", "kind": "RegistryResult", "payload": result}]
+    return fn
 def factory(kind: str, params: dict[str, Any]) -> Callable[..., Any]:
     """fnRef → 实现。params 由配置线给（v9.0 §3.2 params：按资源 schema 校验）。"""
     if kind == "sdk.source.tick_bars":
@@ -962,8 +996,14 @@ def factory(kind: str, params: dict[str, Any]) -> Callable[..., Any]:
         return make_dashboard_ledger()
     if kind == "sdk.test.runner":
         return make_test_runner()
+    if kind == "sdk.workbench.designer":
+        return make_workbench_designer()
+    if kind == "sdk.workbench.registry":
+        return make_workbench_registry()
     raise KeyError(f"未注册的业务资源: {kind}")
 RESOURCE_SCHEMAS: dict[str, dict[str, Any]] = {
+    "sdk.workbench.designer": {"provides": {"inputs": ["designer.commands"], "outputs": ["designer.render.frames"]}, "params": {}},
+    "sdk.workbench.registry": {"provides": {"inputs": ["registry.commands"], "outputs": ["registry.results"]}, "params": {}},
     "sdk.test.runner": {
         "provides": {"inputs": ["test.requests"], "outputs": ["test.results"]},
         "params": {},

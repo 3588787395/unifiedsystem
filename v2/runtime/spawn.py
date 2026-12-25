@@ -157,7 +157,7 @@ def spawn(clock: Callable[[], float] | None = None, config_dir: Path | None = No
         if fn_ref:
             # 每个业务体绑定自身生成物与参数，避免同 fn 的不同体共用最后一个生成物/参数
             resolver.bind(fn_ref, loader.lookup_body(body))
-        instances.append(BusinessInstance(assemble(body, resolver)))
+        instances.append(BusinessInstance(assemble(body, resolver), body))
 
     # 第三层结界（生活环境）：在业务体注册进引擎之前同步执行 T1–T7 无副作用探针
     life_report = evaluate_life_gate(config, instances, {c["name"]: c for c in contracts})
@@ -194,5 +194,30 @@ def spawn(clock: Callable[[], float] | None = None, config_dir: Path | None = No
 class BusinessInstance(BodyInstance):
     """业务统一体运行期实例：与元/终端统一体共用同一节点类型 BodyInstance。"""
 
-    def __init__(self, definition: dict[str, Any]) -> None:
+    def __init__(self, definition: dict[str, Any], body_config: dict[str, Any] | None = None) -> None:
         super().__init__(definition, definition["fn"], {})
+        self._body_config = dict(body_config or {})
+
+    def body_config(self) -> dict[str, Any]:
+        """原始配置体（供色身同源复核/定义 API 使用）；未随 spawn 构造时返回空映射。"""
+        return dict(self._body_config)
+
+    @property
+    def ui(self) -> Any:
+        return (self.definition.get("ui") or {}).get("ui")
+
+    @property
+    def modules(self) -> dict[str, bool]:
+        from ..seal.formation_modules import normalize_modules
+        return dict(normalize_modules(self._body_config.get("modules"), str(self.id)))
+
+    def snapshot(self) -> bytes:
+        return self.snapshot_bytes()
+
+    def restore(self, raw: bytes) -> Any:
+        return self.restore_bytes(raw)
+
+    def migrate(self, old_version: str, state: dict[str, Any]) -> dict[str, Any]:
+        """状态迁移：版本未变时深拷贝返回等价状态。"""
+        import copy
+        return copy.deepcopy(state)

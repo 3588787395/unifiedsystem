@@ -1,6 +1,6 @@
 {
   "schema": "six.evidence.v1",
-  "generated_at_unix": 1797945136.8724368,
+  "generated_at_unix": 1798187052.668586,
   "source": "real_system_checks",
   "life_gate_ok": true,
   "bodies": {
@@ -419,6 +419,64 @@
         "counters": {
           "in": 221,
           "out": 40
+        },
+        "life_checks": {
+          "T1": true,
+          "T2": true,
+          "T3": true,
+          "T4": true,
+          "T5": true,
+          "T6": true,
+          "T7": true
+        },
+        "snapshot_ok": true,
+        "reasons": []
+      }
+    },
+    "workbench.designer": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "detail": {
+        "artifact_hash": "4e6d997ffca94efd3cc7538ea100d2eef1db4bc86c20a114d098096cf705326d",
+        "counters": {
+          "in": 1,
+          "out": 1
+        },
+        "life_checks": {
+          "T1": true,
+          "T2": true,
+          "T3": true,
+          "T4": true,
+          "T5": true,
+          "T6": true,
+          "T7": true
+        },
+        "snapshot_ok": true,
+        "reasons": []
+      }
+    },
+    "workbench.registry": {
+      "six": {
+        "C1_产物存在": true,
+        "C2_哈希一致": true,
+        "C3_测试通过": true,
+        "C4_端到端": true,
+        "C5_快照恢复": true,
+        "C6_删除检验": true
+      },
+      "done": true,
+      "detail": {
+        "artifact_hash": "c221eec2ce9c1a4be15c1aadd77044c197e0bfc850bff13e2d95e25344abad33",
+        "counters": {
+          "in": 1,
+          "out": 1
         },
         "life_checks": {
           "T1": true,
