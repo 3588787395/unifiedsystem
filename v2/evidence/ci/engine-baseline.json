@@ -9,5 +9,25 @@
     "v2/core/engine_ops.py",
     "v2/core/state_machine.py",
     "v2/core/hash.py"
+  ],
+  "engine_files": [
+    "v2/engine/__init__.py",
+    "v2/engine/bus.py",
+    "v2/engine/engine.py",
+    "v2/engine/envelope.py",
+    "v2/engine/snapshot.py",
+    "v2/engine/timer.py"
+  ],
+  "frozen_files": [
+    "v2/engine/__init__.py",
+    "v2/engine/bus.py",
+    "v2/engine/engine.py",
+    "v2/engine/envelope.py",
+    "v2/engine/snapshot.py",
+    "v2/engine/timer.py",
+    "v2/core/observer.py",
+    "v2/core/engine_ops.py",
+    "v2/core/state_machine.py",
+    "v2/core/hash.py"
   ]
 }

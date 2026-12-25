@@ -142,14 +142,24 @@ def r5(cfg: dict[str, Any], s: set[str]) -> dict[str, Any]:
 
 
 def r6() -> dict[str, Any]:
-    import hashlib, json as _json
+    import ast, hashlib, json as _json
     core_frozen = ["v2/core/observer.py", "v2/core/engine_ops.py", "v2/core/state_machine.py", "v2/core/hash.py"]
     scope = ["v2/engine", *core_frozen]
-    diff = subprocess.run(["git", "diff", "--name-only", "HEAD", "--", *scope], cwd=str(ROOT), capture_output=True, text=True)
-    untracked = subprocess.run(["git", "ls-files", "--others", "--exclude-standard", "--", *scope], cwd=str(ROOT), capture_output=True, text=True)
-    changed = [x for x in (diff.stdout + untracked.stdout).splitlines() if x.strip()]
+    in_git = (ROOT / ".git").exists() or subprocess.run(["git", "rev-parse", "--is-inside-work-tree"], cwd=str(ROOT), capture_output=True, text=True).returncode == 0
+    changed = []
+    git_note = "checked"
+    if in_git:
+        diff = subprocess.run(["git", "diff", "--name-only", "HEAD", "--", *scope], cwd=str(ROOT), capture_output=True, text=True)
+        untracked = subprocess.run(["git", "ls-files", "--others", "--exclude-standard", "--", *scope], cwd=str(ROOT), capture_output=True, text=True)
+        if diff.returncode != 0 or untracked.returncode != 0:
+            changed.append("git-error")
+        else:
+            changed = [x for x in (diff.stdout + untracked.stdout).splitlines() if x.strip()]
+    else:
+        git_note = "unavailable-non-git; baseline hash enforced"
     bp = ROOT / "v2/evidence/ci/engine-baseline.json"
     baseline_ok = False
+    missing: list[str] = []
     if bp.exists():
         b = _json.loads(bp.read_text(encoding="utf-8"))
         cur = hashlib.sha256()
@@ -158,21 +168,59 @@ def r6() -> dict[str, Any]:
         total_lines = 0
         for rel, q in frozen:
             data = q.read_bytes(); cur.update(rel.encode()); cur.update(data); total_lines += len(data.decode("utf-8").splitlines())
-        import re as _re
-        closure = set(core_frozen)
-        for ep in sorted((ROOT / "v2/engine").glob("*.py")):
-            et = ep.read_text(encoding="utf-8")
-            for m in _re.finditer(r"(?:from\s+\.\.core(?:\.(\w+))?|from\s+v2\.core\.(\w+))", et):
-                name = m.group(1) or m.group(2)
-                if name:
-                    closure.add("v2/core/" + name + ".py")
-        missing = sorted(x for x in closure if x not in core_frozen and (ROOT / x).exists())
+        # AST 解析引擎及已冻结 core 的 v2.core import，递归计算闭包（支持 from ..core import x / import v2.core.x / from .. import core）
+        closure: set[str] = set(core_frozen)
+        queue = list(sorted((ROOT / "v2/engine").glob("*.py")))
+        seen: set[Path] = set()
+
+        def _imported_core(path: Path, parts: list[str]) -> set[str]:
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            pkg = parts[:-1]
+            out: set[str] = set()
+            for node in ast.walk(tree):
+                bases: list[tuple[list[str], list[str]]] = []
+                if isinstance(node, ast.Import):
+                    for al in node.names:
+                        seg = al.name.split(".")
+                        if seg[:2] == ["v2", "core"]:
+                            if len(seg) == 2: out |= {"v2/core/" + q.name for q in (ROOT / "v2/core").glob("*.py")}
+                            else: out.add("v2/core/" + seg[2] + ".py")
+                elif isinstance(node, ast.ImportFrom):
+                    if node.level:
+                        drop = node.level - 1
+                        base = pkg[:len(pkg) - drop] if drop else list(pkg)
+                    else:
+                        base = []
+                    if node.module: base += node.module.split(".")
+                    if base[:2] == ["v2", "core"]:
+                        if len(base) == 2:
+                            for al in node.names:
+                                out.add("v2/core/" + al.name + ".py")
+                        else:
+                            out.add("v2/core/" + base[2] + ".py")
+                    elif base == ["v2"]:
+                        for al in node.names:
+                            if al.name == "core": out |= {"v2/core/" + q.name for q in (ROOT / "v2/core").glob("*.py")}
+            return out
+        while queue:
+            qpath = queue.pop()
+            if qpath in seen or not qpath.exists(): continue
+            seen.add(qpath)
+            rel = str(qpath.relative_to(ROOT)).replace("\\", "/")
+            parts = rel[:-3].split("/")
+            imp = _imported_core(qpath, parts)
+            for cpath in sorted(imp):
+                if cpath not in closure:
+                    missing.append(cpath)
+                cq = ROOT / cpath
+                if cq.exists() and cq not in seen: queue.append(cq)
+        missing = sorted(set(missing))
         baseline_ok = (not missing and cur.hexdigest() == b.get("sha256") and loc_tool.report()["engine"]["lines"] <= int(b.get("engine_lines", 0))
                        and total_lines <= int(b.get("core_scope_lines", 0)))
         if missing: changed.append("engine-core-import-closure:" + ",".join(missing))
         if not baseline_ok: changed.append("engine-baseline.json")
     return {"ok": not changed and baseline_ok, "changed_engine_files": changed,
-            "baseline": "冻结 engine sha256/行数基线 + core import 闭包 + git diff HEAD + untracked"}
+            "baseline": "冻结 engine sha256/行数基线 + AST core import 闭包 + git diff HEAD + untracked", "git_check": git_note}
 
 
 def r7(cfg: dict[str, Any], s: set[str]) -> dict[str, Any]:

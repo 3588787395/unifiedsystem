@@ -6,9 +6,8 @@ monkeypatch 绕过该 runner 生成通过结果。
 """
 from __future__ import annotations
 
-import json
-import os
-import sys
+import hashlib, json, os, sys
+from pathlib import Path
 
 from ..engine.envelope import EnvelopeFactory
 from ..seal.viz_template_check import check_visual_templates
@@ -19,6 +18,9 @@ def main() -> int:
     templates = req.get("templates")
     categories = req.get("categories") or []
     config_digest = str(req.get("config_digest") or "")
+    nonce = str(req.get("nonce") or "")
+    request_digest = hashlib.sha256(f"{nonce}:{config_digest}".encode("utf-8")).hexdigest()
+    runner_sha = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     factory = EnvelopeFactory()
     runner_id = f"viz-test-runner:{os.getpid()}"
     out = []
@@ -32,9 +34,10 @@ def main() -> int:
         }
         env = factory.make("Event", "TestResultEvent", "meta.self", payload, ts=__import__("time").time())
         ev = env.as_dict()
-        ev["meta"] = {"runner_id": runner_id, "config_digest": config_digest}
+        ev["meta"] = {"runner_id": runner_id, "config_digest": config_digest, "runner_sha": runner_sha, "request_digest": request_digest}
         out.append(ev)
-    json.dump({"runner_id": runner_id, "config_digest": config_digest, "events": out}, sys.stdout, ensure_ascii=False)
+    json.dump({"runner_id": runner_id, "config_digest": config_digest, "runner_sha": runner_sha,
+               "nonce": nonce, "request_digest": request_digest, "events": out}, sys.stdout, ensure_ascii=False)
     return 0
 
 

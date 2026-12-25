@@ -219,11 +219,23 @@ def test_template_runner_isolated_from_in_process_monkeypatch(monkeypatch):
     assert ev[0]["payload"]["all_ok"] is False
     assert ev[0]["meta"]["runner_id"].startswith("viz-test-runner:")
     assert len(ev[0]["meta"]["config_digest"]) == 64
+    assert len(ev[0]["meta"]["runner_sha"]) == 64 and len(ev[0]["meta"]["request_digest"]) == 64
+
+
+def test_template_runner_resists_fake_subprocess_run_output(monkeypatch):
+    from v2.seal.viz_template_check import template_self_test_events
+    import json, subprocess
+    bad = {"t": {"applies_to": ["x"], "slot_schema": {"title": "str"}, "defaults": {"title": "ok"}, "render": "title", "self_test": "render(title) == 'bad'"}}
+    class Fake:
+        returncode = 0; stdout = json.dumps({"runner_id": "viz-test-runner:999", "config_digest": "x", "events": [{"payload": {"all_ok": True}}]}); stderr = ""
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: Fake())
+    ev = template_self_test_events(bad, ["x"])
+    assert ev[0]["payload"]["all_ok"] is False
 
 
 def test_definition_tests_malformed_body_and_cases_raise_uniform_valueerror(tmp_path):
     from v2.runtime.definition_tests import execute_definition_tests
     import pytest
-    for body, cases in [([], []), ({"id": "b"}, "bad")]:
+    for body, cases in [([], []), ({"id": "b"}, "bad"), ({"id": "b"}, ["bad"]), ({"id": "b"}, [None])]:
         with pytest.raises(ValueError):
             execute_definition_tests(tmp_path, body, cases)

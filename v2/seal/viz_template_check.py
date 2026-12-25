@@ -154,17 +154,25 @@ def template_self_test_events(templates: Any, categories: list[str]) -> list[dic
     repo_root = Path(__file__).resolve().parents[2]
     env = os.environ.copy()
     env["PYTHONPATH"] = str(repo_root) + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
-    req = json.dumps({"templates": templates, "categories": cats, "config_digest": config_digest}, ensure_ascii=False)
-    proc = subprocess.run([sys.executable, "-m", "v2.runtime.viz_test_runner"], input=req, text=True,
-                          capture_output=True, cwd=str(repo_root), env=env, timeout=60)
-    if proc.returncode != 0:
-        raise RuntimeError(f"模板独立 runner 失败 rc={proc.returncode}: {proc.stderr.strip()[:300]}")
+    nonce = os.urandom(16).hex()
+    request_digest = hashlib.sha256(f"{nonce}:{config_digest}".encode("utf-8")).hexdigest()
+    req = json.dumps({"templates": templates, "categories": cats, "config_digest": config_digest, "nonce": nonce}, ensure_ascii=False)
+    proc = subprocess.Popen([sys.executable, "-m", "v2.runtime.viz_test_runner"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE, text=True, cwd=str(repo_root), env=env)
     try:
-        out = json.loads(proc.stdout)
+        stdout, stderr = proc.communicate(req, timeout=60)
+    except subprocess.TimeoutExpired:
+        proc.kill(); proc.communicate()
+        raise RuntimeError("模板独立 runner 超时")
+    if proc.returncode != 0:
+        raise RuntimeError(f"模板独立 runner 失败 rc={proc.returncode}: {(stderr or '').strip()[:300]}")
+    try:
+        out = json.loads(stdout)
     except Exception as exc:
         raise RuntimeError(f"模板独立 runner 输出非 JSON: {exc}") from exc
-    if not str(out.get("runner_id") or "").startswith("viz-test-runner:") or out.get("config_digest") != config_digest:
-        raise RuntimeError("模板独立 runner 身份或配置摘要校验失败")
+    if not str(out.get("runner_id") or "").startswith("viz-test-runner:") or out.get("config_digest") != config_digest \
+       or out.get("nonce") != nonce or out.get("request_digest") != request_digest or out.get("runner_sha") != runner_sha:
+        raise RuntimeError("模板独立 runner 身份、nonce 或摘要校验失败")
     events = out.get("events") or []
     required = {"id", "ts", "seq", "category", "kind", "subject", "payload", "meta"}
     if len(events) != len(cats):
@@ -173,7 +181,7 @@ def template_self_test_events(templates: Any, categories: list[str]) -> list[dic
         meta = ev.get("meta") if isinstance(ev, dict) else None
         if set(ev) != required or ev.get("kind") != "TestResultEvent" or not isinstance(meta, dict) \
            or meta.get("runner_id") != out.get("runner_id") or meta.get("config_digest") != config_digest \
-           or not ev.get("ts"):
+           or meta.get("runner_sha") != runner_sha or meta.get("request_digest") != request_digest or not ev.get("ts"):
             raise RuntimeError("模板独立 runner 事件信封非法")
     from ..runtime.test_registry import discard_test_results, register_test_event
     discard_test_results(lambda e: str((e.get("payload") or {}).get("test_id", "")).startswith("viz_template::"))
