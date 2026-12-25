@@ -1,9 +1,9 @@
 {
   "schema": "engine-baseline.v1",
-  "sha256": "74eead32e1ed84ff349b38f488e53a04965249bc51094c17b60b3c592dc7f16b",
+  "sha256": "99cd8f2d697956cddaa25cd8a24dd3c25efcb2be09125fe96d9182e797ff2057",
   "engine_lines": 463,
   "note": "引擎代码常数基线；任何变更需显式审批并更新基线",
-  "core_scope_lines": 744,
+  "core_scope_lines": 912,
   "core_scope_files": [
     "v2/engine/__init__.py",
     "v2/engine/bus.py",
@@ -12,6 +12,7 @@
     "v2/engine/snapshot.py",
     "v2/engine/timer.py",
     "v2/core/observer.py",
-    "v2/core/engine_ops.py"
+    "v2/core/engine_ops.py",
+    "v2/core/state_machine.py"
   ]
 }
