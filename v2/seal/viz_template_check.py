@@ -62,8 +62,7 @@ def check_visual_templates(templates: Any, category: str, params: dict[str, Any]
     st = tpl.get("self_test")
     ok_test = False
     if callable(st):
-        try: ok_test = st() is True
-        except Exception: ok_test = False
+        ok_test = False  # 纯配置禁止可调用 self_test（无法静态验证/变异鉴别）
     elif isinstance(st, str):
         try:
             tree = ast.parse(st, mode="eval")
@@ -71,12 +70,21 @@ def check_visual_templates(templates: Any, category: str, params: dict[str, Any]
             if has_runtime_ref and not any(isinstance(n, (ast.Attribute, ast.Lambda)) for n in ast.walk(tree)):
                 _code = compile(tree, "<self_test>", "eval")
                 def _eval_st(_d):
-                    return eval(_code, {"__builtins__": {}}, {**_safe, **_d, "render": _mk_render(_d)}) is True
-                ok_test = _eval_st(_defaults)
+                    try:
+                        return eval(_code, {"__builtins__": {}}, {**_safe, **_d, "render": _mk_render(_d)}) is True
+                    except Exception:
+                        return None
+                ok_test = _eval_st(_defaults) is True
                 if ok_test:
                     mutated = []
                     for _k, _v in _defaults.items():
-                        _mv = "x" if not isinstance(_v, str) else "__mutated__"
+                        if isinstance(_v, str): _mv = "__mutated__"
+                        elif isinstance(_v, bool): _mv = not _v
+                        elif isinstance(_v, int): _mv = _v + 1
+                        elif isinstance(_v, float): _mv = _v + 1.5
+                        elif isinstance(_v, list): _mv = []
+                        elif isinstance(_v, dict): _mv = {}
+                        else: _mv = "x"
                         mutated.append(_eval_st({**_defaults, _k: _mv}))
                     ok_test = any(m is False for m in mutated)
         except Exception:

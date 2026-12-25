@@ -2,7 +2,7 @@ import copy
 from v2.seal.viz_template_check import check_visual_templates
 
 BASE = {"tpl": {"name": "tpl", "applies_to": ["factor"], "slot_schema": {"title": "str", "limit": "int"},
-                "render": "str(title) + str(limit)", "self_test": lambda: True, "defaults": {"title": "x", "limit": 3}}}
+                "render": "str(title) + str(limit)", "self_test": "render(title, limit) == 'x3'", "defaults": {"title": "x", "limit": 3}}}
 
 def test_v1_missing_template():
     r = check_visual_templates({}, "factor"); assert not r["ok"] and r["errors"][0]["code"] == "V1"
@@ -20,8 +20,10 @@ def test_v4_impure_render():
     assert "V4" in [e["code"] for e in check_visual_templates(t, "factor")["errors"]]
 
 def test_v5_selftest_fail():
-    t = copy.deepcopy(BASE); t["tpl"]["self_test"] = lambda: False
+    t = copy.deepcopy(BASE); t["tpl"]["self_test"] = "render(title, limit) == 'bad'"
     assert "V5" in [e["code"] for e in check_visual_templates(t, "factor")["errors"]]
+    t2 = copy.deepcopy(BASE); t2["tpl"]["self_test"] = lambda: True
+    assert "V5" in [e["code"] for e in check_visual_templates(t2, "factor")["errors"]]
 
 def test_v6_param_type_and_missing():
     errs = check_visual_templates(BASE, "factor", {"title": 1})["errors"]
@@ -44,7 +46,7 @@ def test_template_self_test_events_and_meta_tests():
     assert len(ev[0]) == 8 and ev[0]["kind"] == "TestResultEvent" and ev[0]["payload"]["all_ok"] is True
     from v2.seal.viz_template_check import last_template_test_results
     assert last_template_test_results()[0]["test_id"] == "viz_template::factor"
-    bad = copy.deepcopy(BASE); bad["tpl"]["anomaly_rules"] = [lambda p: False]
+    bad = copy.deepcopy(BASE); bad["tpl"]["anomaly_rules"] = ["title == 'never'"]
     ev2 = template_self_test_events(bad, ["factor"])
     assert ev2[0]["payload"]["all_ok"] is False and "V5" in [c["name"] for c in ev2[0]["payload"]["checks"]]
     cfg_bad = copy.deepcopy(BASE); cfg_bad["tpl"]["anomaly_rules"] = ["x < 0"]
@@ -96,3 +98,8 @@ def test_self_test_mutation_discrimination_required():
     assert check_visual_templates(good, "x")["ok"] is True
     blind = {"t": {"applies_to": ["x"], "slot_schema": {"title": "str"}, "defaults": {"title": "ok"}, "render": "title", "self_test": "render(title) == render(title)"}}
     assert check_visual_templates(blind, "x")["ok"] is False
+
+
+def test_numeric_slot_mutation_typeerror_not_misclassified_as_failed_selftest():
+    t = {"t": {"applies_to": ["x"], "slot_schema": {"limit": "int"}, "defaults": {"limit": 3}, "render": "limit + 1", "self_test": "render(limit) == 4"}}
+    assert check_visual_templates(t, "x")["ok"] is True
