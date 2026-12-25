@@ -101,11 +101,10 @@ class MetaBody:
         elif kind == EVENT_KIND_TIMER:
             self.state["管线状态"]["autovalidate"] = event.get("payload", {}).get("ts")
         return self.state, out
-
     # ---------------------------------------------- 1. 处理配置变更
     def _apply_config(self, config: dict[str, Any], event: dict[str, Any]) -> dict[str, Any]:
         from ..seal.body_form import check_derivation
-        report = validate(config, self.declared_streams, None, 0.0)
+        report = validate(config, declared := set(self.declared_streams) | {x.get("name") for x in (config.get("streams") or []) if x.get("name")}, None, 0.0)
         problems = list(report.get("problems") or [])
         for body in config.get("bodies", []) or []:
             if not isinstance(body, dict):
@@ -131,7 +130,7 @@ class MetaBody:
             rec = {"id": bid, "gate": "协议/色身", "reason": "; ".join(f"{p.get('rule')} {p.get('detail')}" for p in problems)[:200], "ts": event.get("ts"), "digest": digest(config)}
             self.state.setdefault("被拦配置", []).append(rec)
             return report
-        self.state["配置库"] = config
+        self.state["配置库"], self.declared_streams = config, declared
         self.state["索引"] = {u.get("id"): {"form": f"F{form_number(u):02d}", "category": u.get("category")} for u in config.get("bodies", [])}
         return report
 

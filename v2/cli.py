@@ -186,7 +186,8 @@ def cmd_run(args: argparse.Namespace) -> int:
     pending_visual: list[bool] = []
     server = TerminalServer(sink, port=args.port, workbench=workbench,
                             on_apply=lambda: pending_apply.append(True),
-                            on_reject=lambda: pending_visual.append(True)).start()
+                            on_reject=lambda: pending_visual.append(True),
+                            terminal=runtime.get("terminal")).start()
     sink.bind_source(meta)  # 界面查询（详情/协议表）的数据源是元统一体，终端只转发
     print(f"显示终端: {server.url()}  (页面 :{args.port} / WebSocket :{server.ws_port})", flush=True)
     engine.publish("meta.config.changes", engine._envelope("Command", "ConfigChange", "meta.self", config, time.time()))

@@ -292,7 +292,8 @@ class TerminalServer:
     """
 
     def __init__(self, sink: ExportSink, host: str = "127.0.0.1", port: int = 8787,
-                 workbench: Any = None, on_apply: Any = None, on_reject: Any = None) -> None:
+                 workbench: Any = None, on_apply: Any = None, on_reject: Any = None,
+                 terminal: Any = None) -> None:
         self.sink = sink
         self.host = host
         self.port = port
@@ -300,6 +301,7 @@ class TerminalServer:
         self.workbench = workbench
         self.on_apply = on_apply
         self.on_reject = on_reject
+        self.terminal = terminal  # 真实 term.display 统一体；/api/debug/entot 读取它的运行期 state
         self._http: http.server.ThreadingHTTPServer | None = None
         self._thread: threading.Thread | None = None
         self._ws_thread: threading.Thread | None = None
@@ -311,7 +313,7 @@ class TerminalServer:
         self._http.on_apply = self.on_apply
         self._http.on_reject = self.on_reject
         self._http.sink = self.sink
-        self._http.terminal = self
+        self._http.terminal = self.terminal if self.terminal is not None else self
         self._thread = threading.Thread(target=self._http.serve_forever, daemon=True)
         self._thread.start()
         self._ws_thread = threading.Thread(target=self._run_ws, daemon=True)

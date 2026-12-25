@@ -219,8 +219,9 @@ class BackpressureEngine(Engine):
     """
 
     def deliver(self) -> int:
+        from ..core.observer import record_op, finalize_batch
         batch = self.bus.next_batch()
-        routed = 0
+        routed, batch_ids = 0, {e.get("id") for _, e in batch}
         for stream_name, event in batch:
             for body_id in tuple(self.bus.subscribers(stream_name)):
                 if body_id not in self.bodies:
@@ -228,25 +229,29 @@ class BackpressureEngine(Engine):
                 body = self.bodies[body_id]
                 count = self.counters.setdefault(body_id, {"in": 0, "out": 0})
                 count["in"] += 1
-                import copy as _copy
+                import copy as _copy, time as _time
                 prev_state = _copy.deepcopy(body.state)
+                _t0 = _time.perf_counter()
                 state, out = body.fn(body, event, self)
+                elapsed_ms = round((_time.perf_counter() - _t0) * 1000.0, 4)
                 state, out = self._state_transition(body_id, body, event, prev_state, state, out)
                 body.state = state
+                observed_outputs = []
                 for out_item in out:
                     out_stream = out_item.get("stream", "")
                     if not out_stream:
                         raise ValueError(f"{body_id} 产出事件缺 stream")
-                    signal = self.publish(
-                        out_stream,
-                        self._envelope(out_item.get("category", "Event"), out_item.get("kind", "Event"), body_id, out_item.get("payload", {}), self.clock(), out_item.get("meta", {})),
-                    )
+                    env = self._envelope(out_item.get("category", "Event"), out_item.get("kind", "Event"), body_id, out_item.get("payload", {}), self.clock(), out_item.get("meta", {}))
+                    signal = self.publish(out_stream, env)
+                    observed_outputs.append({"id": env["id"], "seq": env["seq"], "stream": out_stream, "kind": out_item.get("kind", "Event"), "payload": out_item.get("payload", {})})
                     if signal != "ok":
                         count[signal] = count.get(signal, 0) + 1
                         continue
                     count["out"] += 1
                     self._remember(self.deliveries, {"from": body_id, "stream": out_stream, "kind": out_item.get("kind", "Event")})
+                record_op(self, event, stream_name, body_id, prev_state, state, observed_outputs, elapsed_ms)
                 routed += 1
+        finalize_batch(self, batch_ids)
         return routed
 
     def snapshot(self) -> list[dict[str, Any]]:

@@ -1,6 +1,6 @@
 {
   "evidence": "UI-BROWSER-E2E-R18",
-  "url": "http://127.0.0.1:58673/?ws=58674",
+  "url": "http://127.0.0.1:34301/?ws=34302",
   "headless_chromium": "/usr/local/bin/chromium",
   "all_ok": true,
   "steps": [
@@ -94,7 +94,7 @@
       "detail": {
         "ok": true,
         "pending_publish": true,
-        "candidate_py": "/tmp/ui-e2e-r18-cldqkaed/audit/candidates/probe.ui_r18/artifacts/probe.ui_r18.generated.py",
+        "candidate_py": "/tmp/ui-e2e-r18-ng94qivm/audit/candidates/probe.ui_r18/artifacts/probe.ui_r18.generated.py",
         "candidate_exists": true,
         "active_exists_before_publish": false
       }
@@ -107,11 +107,11 @@
         "problems": null,
         "version": "1.0.0-release.1",
         "rollback_point": {
-          "id": "rb-1798200686435",
+          "id": "rb-1798205561647",
           "body_id": "probe.ui_r18",
           "config_digest": "fd402b834a1eec9a21029953ccc1e63d812574bd670a12e7d59ac657b92ebcab",
-          "path": "/tmp/ui-e2e-r18-cldqkaed/audit/rollback-points/probe.ui_r18/1798200686427",
-          "ts": 1798200686.435285
+          "path": "/tmp/ui-e2e-r18-ng94qivm/audit/rollback-points/probe.ui_r18/1798205561640",
+          "ts": 1798205561.6477215
         },
         "apply_requested": true
       }
@@ -128,17 +128,17 @@
           "click_to_canvas_ms": 3000.0
         },
         "metrics": {
-          "config_change_to_canvas_ms": 41.182,
-          "click_to_response_ms": 2534.0,
-          "click_to_canvas_ms": 2552.0
+          "config_change_to_canvas_ms": 47.259,
+          "click_to_response_ms": 1770.0,
+          "click_to_canvas_ms": 1798.0
         },
         "checks": {
           "config_change_to_canvas_ok": true,
           "click_to_response_ok": true,
           "click_to_canvas_ok": true
         },
-        "config_change_epoch_ms": 1798200686780.8176,
-        "frame_digest": "408e63aa4d9a1c2b50cd2dc108aee493ef547aea1a3ecd18db527f0f4207fb8b",
+        "config_change_epoch_ms": 1798205562034.741,
+        "frame_digest": "ab496073fe5c52d2b1962dd5886fd7d34af37d829b21dcd37c1c553739a3ccc5",
         "hud_before": "图元 615 · 相机 (364, 144) ×0.43 · 帧"
       }
     },
@@ -321,7 +321,7 @@
       "step": "26_next_trigger_readonly_display",
       "ok": true,
       "detail": {
-        "next_trigger_text": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"interval\":1,\"end_time\":\"inf\",\"next_trigger\":1798200691.5873036,\"readonly"
+        "next_trigger_text": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"interval\":1,\"end_time\":\"inf\",\"next_trigger\":1798205566.816735,\"readonly\""
       }
     },
     {
@@ -544,7 +544,7 @@
         "task_ok": true,
         "changeset_ok": true,
         "lock_ok": true,
-        "collab_panel_excerpt": "面板:collab | {\"ok\":true,\"records\":[{\"data\":{\"actor\":\"user\",\"body_id\":\"probe.ui_r18\",\"kind\":\"add_comment\",\"text\":\"R19 browser E2E comment\"},\"hash\":\"01dd5c4417ce77488ef680a0008604b14b2807d516e770d18b155c2faea5d204\",\"kind\":\""
+        "collab_panel_excerpt": "面板:collab | {\"ok\":true,\"records\":[{\"data\":{\"actor\":\"user\",\"body_id\":\"probe.ui_r18\",\"kind\":\"add_comment\",\"text\":\"R19 browser E2E comment\"},\"hash\":\"fdb6542a9593c5281e8f34922402134501b9e193b4ddc53f47e23331cb1d90d9\",\"kind\":\""
       }
     },
     {
@@ -1016,5 +1016,5 @@
       "problems": []
     }
   ],
-  "summary_sha256": "021b1f2bef425d498589a40dc216356d58e7392fcc08f0420df3192f5b42b100"
+  "summary_sha256": "1a25ac54492d8115e7d015445da628dbb3b64e7a5d38f28f92ee634fae58593f"
 }

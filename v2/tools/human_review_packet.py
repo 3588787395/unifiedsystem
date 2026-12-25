@@ -11,6 +11,7 @@ It collects read-only evidence bound to the current commit and emits:
 from __future__ import annotations
 
 import argparse
+import base64
 import csv
 import hashlib
 import html
@@ -28,6 +29,7 @@ OPINIONS_PATH = DEFAULT_OUT / "OPINIONS.json"
 CHECKLIST_DEFAULT = ROOT.parent / "统一体系统v2-设计txt审核清单与金句.md"
 CLAIMS_PATH = ROOT / "v2/evidence/audit/claims/CLAIMS-MAP.json"
 E2E_PATH = ROOT / "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json"
+EFFECT_REL = Path("v2/evidence/stable-review-current/effect-review/effect-review.json")
 
 
 def _sha256(path: Path) -> str:
@@ -108,6 +110,80 @@ def _parse_checklist(path: Path) -> tuple[dict[str, Any], list[dict[str, str]]]:
     return facts, rows
 
 
+def _collect_effect(root: Path) -> dict[str, Any]:
+    """Collect the real UI/engine effect-review run (new instance configured, tested and observed live)."""
+    path = root / EFFECT_REL
+    if not path.exists():
+        return {"present": False, "all_ok": False, "source": str(EFFECT_REL), "note": "未找到 effect-review 实际运行证据"}
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    eng = raw.get("engine") or {}
+    before = eng.get("before") or {}
+    after = eng.get("after") or {}
+    probe = eng.get("entot_probe") or {}
+    cfg = raw.get("config") or {}
+    responses = cfg.get("responses") or {}
+    shots = []
+    for sh in raw.get("screenshots", []) or []:
+        f = path.parent / str(sh.get("name") or "")
+        if f.exists():
+            shots.append({"name": sh.get("name"), "caption": sh.get("caption"),
+                          "sha256": _sha256(f), "bytes": f.stat().st_size,
+                          "file": str(f.relative_to(root))})
+    steps = raw.get("steps") or []
+    vr = responses.get("validate") or {}
+    tr = responses.get("test") or {}
+    pr = responses.get("publish") or {}
+    return {
+        "present": True,
+        "all_ok": bool(raw.get("all_ok")),
+        "instance_id": raw.get("instance_id"),
+        "generated_at": raw.get("generated_at"),
+        "commit": raw.get("commit"),
+        "source": str(path.relative_to(root)),
+        "json_sha256": _sha256(path),
+        "html": str((path.parent / "EFFECT-REVIEW.html").relative_to(root)) if (path.parent / "EFFECT-REVIEW.html").exists() else "",
+        "steps_total": len(steps),
+        "steps_passed": sum(1 for st in steps if st.get("ok")),
+        "steps": [{"step": st.get("step"), "ok": bool(st.get("ok"))} for st in steps],
+        "screenshots_total": len(shots),
+        "screenshots": shots,
+        "base_body_count": (raw.get("fresh_runtime") or {}).get("base_body_count"),
+        "new_instance_created": bool((raw.get("fresh_runtime") or {}).get("new_instance_created")),
+        "config_flow": {
+            "validate_ok": bool(vr.get("ok")), "validate_stage": vr.get("stage"), "validate_rules": vr.get("rules"),
+            "test_ok": bool(tr.get("ok")), "test_inputs": tr.get("inputs"), "test_outputs": tr.get("outputs_count"),
+            "test_layers": [dict(x) for x in (tr.get("layers") or [])],
+            "publish_ok": bool(pr.get("ok")), "publish_version": pr.get("version"),
+            "publish_state": pr.get("state"), "publish_apply_requested": pr.get("apply_requested"),
+        },
+        "engine": {
+            "in_engine": bool(after.get("in_engine")),
+            "body_count_before": before.get("engine_body_count"),
+            "body_count_after": after.get("engine_body_count"),
+            "graph_version_before": before.get("graph_version"),
+            "graph_version_after": after.get("graph_version"),
+            "counters_before": before.get("counters") or {},
+            "counters_after": after.get("counters") or {},
+            "state_before": before.get("state") or {},
+            "state_after": after.get("state") or {},
+            "op_count": after.get("op_count"),
+            "sink_frames_before": before.get("sink_frames"),
+            "sink_frames_after": after.get("sink_frames"),
+            "frames_before_publish": eng.get("frames_before_publish"),
+            "frames_after_publish": eng.get("frames_after_publish"),
+            "entot_frames": (probe.get("E") or {}).get("frames"),
+            "entot_op_trace": len((probe.get("O") or {}).get("op_trace") or []),
+            "entot_counters": (probe.get("N") or {}).get("engine") or {},
+            "entot_slots": list(((probe.get("U") or {}).get("slots") or {}).keys()),
+            "apply_ok": all(bool(x.get("ok")) for x in (eng.get("apply_results") or [])) if eng.get("apply_results") else False,
+            "errors": eng.get("errors") or [],
+        },
+        "meta_rejected_count": len(raw.get("meta_rejected") or []),
+        "meta_rejected": raw.get("meta_rejected") or [],
+        "note": raw.get("note", ""),
+    }
+
+
 def collect_facts(
     root: Path = ROOT,
     checklist_path: Path = CHECKLIST_DEFAULT,
@@ -185,6 +261,7 @@ def collect_facts(
             pass
 
     checklist, checklist_rows = _parse_checklist(checklist_path)
+    effect = _collect_effect(root)
     raw_violations = gate.get("violations", 0)
     violation_count = len(raw_violations) if isinstance(raw_violations, list) else int(raw_violations or 0)
     facts: dict[str, Any] = {
@@ -218,6 +295,7 @@ def collect_facts(
         },
         "ci": {"ok": bool(ci.get("ok")), "summary": ci.get("summary", {})},
         "e2e": e2e,
+        "effect": effect,
         "lock": {
             "status": lock.get("status", "UNKNOWN"),
             "exit_code": lock.get("exit_code", lock.get("_exit")),
@@ -263,6 +341,7 @@ def build_html(facts: dict[str, Any], opinions: list[dict[str, Any]]) -> str:
     oracle = facts["oracle"]
     ci = facts["ci"]
     e2e = facts["e2e"]
+    effect = facts.get("effect") or {"present": False}
 
     def gate_row(name: str, ok: bool, value: str, evidence: str, anchor: str = "") -> str:
         return (
@@ -329,6 +408,9 @@ def build_html(facts: dict[str, Any], opinions: list[dict[str, Any]]) -> str:
         ("Oracle", f"{oracle['generated_count']} 份", "ok" if oracle["ok"] and oracle["mutation_detected"] else "bad", f"mutation={oracle['mutation_detected']}"),
         ("CI R1–R7", "7 / 7" if ci["summary"] and all(ci["summary"].values()) else "未通过", "ok" if ci["summary"] and all(ci["summary"].values()) else "bad", "ci_r1_r7.py"),
         ("浏览器 E2E", f"{e2e.get('passed', 0)} / {e2e.get('steps', 0)}", "ok" if e2e.get("all_ok") else "bad", f"all_ok={e2e.get('all_ok')}"),
+        ("效果审核（实机）", f"{effect.get('steps_passed', 0)} / {effect.get('steps_total', 0)} 步" if effect.get("present") else "未运行",
+         "ok" if effect.get("all_ok") else "bad",
+         f"新实例 {effect.get('instance_id', '—')} · 截图 {effect.get('screenshots_total', 0)} · 被拦 {effect.get('meta_rejected_count', 0)}"),
         ("冻结锁", facts["lock"]["status"], "ok" if lock_ok else "bad", f"{facts['lock']['diff_count']} 文件失配"),
         ("人类审批", "0" if not human_ok else "已签", "bad" if not human_ok else "ok", f"Agent 提交 {facts['human']['agent_commits']}/{facts['human']['recent_commits']}"),
         ("清单待对账", f"{checklist.get('stale_pending_round')} 待轮 · {checklist.get('fail')} 不符合", "bad", f"共 {checklist.get('rows')} 行"),
@@ -340,6 +422,64 @@ def build_html(facts: dict[str, Any], opinions: list[dict[str, Any]]) -> str:
         for label, val, cls, sub in kpi
     )
 
+    eff_steps_html = "".join(
+        f'<tr><td class="mono">{i+1:02d}</td><td>{html.escape(str(st.get("step")))}</td>'
+        f'<td>{_badge(bool(st.get("ok")), "通过", "失败")}</td></tr>'
+        for i, st in enumerate(effect.get("steps", []))
+    ) or '<tr><td colspan="3">尚未运行效果审核</td></tr>'
+    eff_cfg = effect.get("config_flow") or {}
+    eff_eng = effect.get("engine") or {}
+    eff_layer_rows = "".join(
+        f'<tr><td>{html.escape(str(x.get("layer")))}</td><td>{_badge(bool(x.get("ok")), "通过", "失败")}</td>'
+        f'<td class="mono">{html.escape(str(x.get("detail")))}</td></tr>'
+        for x in (eff_cfg.get("test_layers") or [])
+    )
+    eff_shots = []
+    for sh in effect.get("screenshots", []) or []:
+        img_path = ROOT / str(sh.get("file") or "")
+        if not img_path.exists():
+            img_path = Path(str(sh.get("file") or ""))
+        if not img_path.exists():
+            continue
+        b64 = base64.b64encode(img_path.read_bytes()).decode("ascii")
+        eff_shots.append(
+            f'<figure><img src="data:image/png;base64,{b64}" alt="{html.escape(str(sh.get("name")))}">'
+            f'<figcaption><b>{html.escape(str(sh.get("name")))}</b> · {html.escape(str(sh.get("caption") or ""))}'
+            f'<br><span class="mono">sha256 {html.escape(str(sh.get("sha256", ""))[:16])}… · {sh.get("bytes", 0)} bytes</span></figcaption></figure>'
+        )
+    effect_status_badge = _badge(bool(effect.get("all_ok")), f"实机通过 {effect.get('steps_passed', 0)}/{effect.get('steps_total', 0)}", "未通过/未运行")
+    effect_section = f"""
+  <section id="effect-review" class="panel" data-testid="effect-review">
+    <h2>效果审核：真实配置过程 + 真实引擎运作 + 新实例重新测试 {effect_status_badge}</h2>
+    <p class="muted">本区来自隔离临时运行时中的真实 Chromium 界面操作与真实 <code>BackpressureEngine</code> 运行，不使用静态截图或伪造数据；新实例
+      <code>{html.escape(str(effect.get('instance_id') or '—'))}</code>，基础配置体 {_fmt(effect.get('base_body_count'))} → 运行期
+      {_fmt(eff_eng.get('body_count_after'))}，被拦配置 <b>{_fmt(effect.get('meta_rejected_count'))}</b> 条。
+      证据源：<code>{html.escape(str(effect.get('source') or ''))}</code>（sha256 <code>{html.escape(str(effect.get('json_sha256') or '—'))[:16]}…</code>）。</p>
+    <div class="steps">
+      <div class="step"><b>1 · 可视化配置</b>真实工作台空白模板 → 填写 id / fn / window / 订阅 / 产出 / 流契约 → 表单转 JSON；校验
+        {_badge(bool(eff_cfg.get('validate_ok')), '通过', '未通过')}，测试 {_badge(bool(eff_cfg.get('test_ok')), '通过', '未通过')}，
+        发布 {_badge(bool(eff_cfg.get('publish_ok')), str(eff_cfg.get('publish_version') or '通过'), '未通过')}。</div>
+      <div class="step"><b>2 · 生成与发布</b>配置校验后生成候选 <code>.generated.py</code>，经审批发布向导原子切换到活动配置；发布响应状态
+        <code>{html.escape(str(eff_cfg.get('publish_state') or '—'))}</code>，apply_requested=<code>{html.escape(str(eff_cfg.get('publish_apply_requested')))}</code>，
+        热装配 apply_ok=<code>{html.escape(str(eff_eng.get('apply_ok')))}</code>。</div>
+      <div class="step"><b>3 · 真实引擎运作</b>计时器 → <code>tick_source</code> → <code>market.bars</code> → 新实例 → <code>factor.effect_review</code> → sink。
+        in/out <code>{html.escape(json.dumps(eff_eng.get('counters_after') or {}, ensure_ascii=False))}</code>，
+        op_trace=<code>{_fmt(eff_eng.get('op_count'))}</code>，sink_frames <code>{_fmt(eff_eng.get('sink_frames_before'))} → {_fmt(eff_eng.get('sink_frames_after'))}</code>。</div>
+      <div class="step"><b>4 · 新实例测试</b>真实生活环境测试：输入 <code>{_fmt(eff_cfg.get('test_inputs'))}</code> 条合成 BarEvent，输出
+        <code>{_fmt(eff_cfg.get('test_outputs'))}</code> 条；三层 L1/L2/L3 全部真实执行（same_engine）。</div>
+      <div class="step"><b>5 · 画布与观测</b>新实例进入协议汽泡内（非汽泡外红框）；只读观测叠加读取
+        E frames=<code>{_fmt(eff_eng.get('entot_frames'))}</code> / O op_trace=<code>{_fmt(eff_eng.get('entot_op_trace'))}</code> /
+        U slots=<code>{html.escape(json.dumps(eff_eng.get('entot_slots') or [], ensure_ascii=False))}</code>。</div>
+    </div>
+    <h3 style="margin:18px 0 8px;font-size:15px">新实例运行测试（L1/L2/L3）</h3>
+    <table><thead><tr><th>层</th><th>状态</th><th>真实结果</th></tr></thead><tbody>{eff_layer_rows or '<tr><td colspan="3">无测试层数据</td></tr>'}</tbody></table>
+    <h3 style="margin:18px 0 8px;font-size:15px">实机步骤结果（10 步）</h3>
+    <table><thead><tr><th>#</th><th>步骤</th><th>结果</th></tr></thead><tbody>{eff_steps_html}</tbody></table>
+    <h3 style="margin:18px 0 8px;font-size:15px">真实界面截图（内嵌 base64，可直接离线查看）</h3>
+    <div class="shots">{''.join(eff_shots) or '<p class="muted">尚无实机截图：请先运行 v2/tools/effect_review.py。</p>'}</div>
+    <p class="muted">说明：{html.escape(str(effect.get('note') or '效果审核在隔离临时运行时执行，不改仓库配置、不签署、不宣告稳定版。'))}</p>
+  </section>
+"""
     blocker_cards = f"""
     <div class="blockers-grid">
       <div class="blocker-card p0" data-testid="blocker-lock">
@@ -395,6 +535,8 @@ def build_html(facts: dict[str, Any], opinions: list[dict[str, Any]]) -> str:
         ("清单文件", str(checklist.get("path", "")) + (f" · sha256={checklist.get('sha256')}" if checklist.get("sha256") else "")),
         ("claims 台账", "v2/evidence/audit/claims/CLAIMS-MAP.json"),
         ("三轮意见源", "OPINIONS.json"),
+        ("效果审核证据（实机）", str(effect.get("source", "未运行")) +
+         (f" · sha256={effect.get('json_sha256')} · {effect.get('screenshots_total', 0)} 张截图" if effect.get("present") else "")),
     ]
     notes_html = "".join(
         f'<tr><td>{html.escape(k)}</td><td class="mono">{html.escape(v)}</td></tr>' for k, v in evidence_notes
@@ -475,7 +617,11 @@ def build_html(facts: dict[str, Any], opinions: list[dict[str, Any]]) -> str:
   footer {{ color:var(--muted); font-size:12px; margin-top:22px; text-align:center; }}
   .print-btn {{ float:right; background:#1d4ed8; color:white; border:0; border-radius:8px; padding:8px 13px; cursor:pointer; font-size:12px; }}
   .print-btn:hover {{ background:#2563eb; }}
-  @media(max-width:980px) {{ .kpis {{ grid-template-columns:repeat(2,1fr); }} .opinions,.blockers-grid,.form-grid,.steps {{ grid-template-columns:1fr; }} }}
+  .shots {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }}
+  .shots figure {{ margin:0; background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:10px; }}
+  .shots img {{ width:100%; height:auto; border:1px solid var(--line); border-radius:6px; display:block; }}
+  .shots figcaption {{ color:var(--muted); font-size:12px; margin-top:8px; line-height:1.45; }}
+  @media(max-width:980px) {{ .kpis {{ grid-template-columns:repeat(2,1fr); }} .opinions,.blockers-grid,.form-grid,.steps,.shots {{ grid-template-columns:1fr; }} }}
   @media print {{ body {{ background:white; color:#111; }} section.panel,.kpi,.opinion-card,.blocker-card,header.hero {{ background:white; border-color:#999; }} .nav,.print-btn {{ display:none; }} }}
 </style>
 </head>
@@ -497,12 +643,14 @@ def build_html(facts: dict[str, Any], opinions: list[dict[str, Any]]) -> str:
   </header>
 
   <div class="nav">
-    <a href="#kpis">指标总览</a><a href="#gates">门禁看板</a><a href="#opinions">三方意见</a>
+    <a href="#kpis">指标总览</a><a href="#effect-review">效果审核（实机）</a><a href="#gates">门禁看板</a><a href="#opinions">三方意见</a>
     <a href="#blockers">阻断项</a><a href="#evidence">证据与哈希</a><a href="#open-claims">OPEN claims</a>
     <a href="#checklist">清单对账</a><a href="#signoff">人类签署区</a>
   </div>
 
   <section id="kpis" class="kpis" data-testid="kpi-grid">{kpi_html}</section>
+
+  {effect_section}
 
   <section id="gates" class="panel">
     <h2>门禁看板（绑定 {html.escape(facts['commit_short'])}）</h2>
@@ -593,6 +741,21 @@ def build_markdown(facts: dict[str, Any], opinions: list[dict[str, Any]]) -> str
         f"- 冻结锁：`{facts['lock']['status']}`，失配文件 `{facts['lock']['diff_count']}`",
         f"- 人类审批：最近 {facts['human']['recent_commits']} 提交中 Agent {facts['human']['agent_commits']}，人类签署决策 {facts['human']['human_signed_decisions']}",
         f"- 唯一清单：共 {facts['checklist'].get('rows')} 行；待独立轮 {facts['checklist'].get('stale_pending_round')}、部分 {facts['checklist'].get('partial')}、不符合 {facts['checklist'].get('fail')}",
+        f"- 效果审核（实机）：`{(facts.get('effect') or {}).get('steps_passed', 0)}/{(facts.get('effect') or {}).get('steps_total', 0)} 步通过`，"
+        f"`all_ok={(facts.get('effect') or {}).get('all_ok')}`，新实例 `{(facts.get('effect') or {}).get('instance_id')}`，"
+        f"截图 {(facts.get('effect') or {}).get('screenshots_total', 0)} 张，被拦 {(facts.get('effect') or {}).get('meta_rejected_count', 0)} 条",
+        "",
+        "## 效果审核（真实配置过程 / 真实引擎运作 / 新实例重新测试）",
+        "",
+        f"- 证据来源：`{(facts.get('effect') or {}).get('source', '未运行')}` "
+        f"(sha256 `{(facts.get('effect') or {}).get('json_sha256', '—')}`)",
+        f"- 新实例：`{(facts.get('effect') or {}).get('instance_id', '—')}`；配置体 {(facts.get('effect') or {}).get('base_body_count', '—')} → "
+        f"{((facts.get('effect') or {}).get('engine') or {}).get('body_count_after', '—')}；in/out "
+        f"`{((facts.get('effect') or {}).get('engine') or {}).get('counters_after', {})}`；op_trace "
+        f"`{((facts.get('effect') or {}).get('engine') or {}).get('op_count', '—')}`；sink_frames "
+        f"`{((facts.get('effect') or {}).get('engine') or {}).get('sink_frames_before', '—')} → {((facts.get('effect') or {}).get('engine') or {}).get('sink_frames_after', '—')}`",
+        f"- 截图：{', '.join('`' + str(x.get('name')) + '`' for x in ((facts.get('effect') or {}).get('screenshots') or [])) or '无'}",
+        f"- 说明：{(facts.get('effect') or {}).get('note', '')}",
         "",
         "## 三方意见",
         "",
@@ -661,6 +824,20 @@ def generate(
         p = out_dir / name
         if p.exists():
             files[name] = {"sha256": _sha256(p), "bytes": p.stat().st_size}
+    effect_facts = facts.get("effect") or {}
+    if effect_facts.get("present"):
+        for rel in [effect_facts.get("source"), effect_facts.get("html")] + [sh.get("file") for sh in (effect_facts.get("screenshots") or [])]:
+            if not rel:
+                continue
+            p = root / str(rel)
+            if not p.exists() and (out_dir / Path(str(rel)).name).exists():
+                p = out_dir / Path(str(rel)).name
+            if p.exists():
+                try:
+                    key = p.relative_to(out_dir).as_posix()
+                except Exception:
+                    key = f"effect-review/{p.name}"
+                files[key] = {"sha256": _sha256(p), "bytes": p.stat().st_size}
     manifest = {
         "schema": "v2.human-review-packet.v1",
         "generated_at": facts["generated_at"],

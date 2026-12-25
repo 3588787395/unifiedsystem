@@ -37,6 +37,7 @@ def test_human_review_packet_is_visual_bound_and_unsigned(tmp_path):
     for marker in (
         'data-testid="verdict-banner"',
         'data-testid="kpi-grid"',
+        'data-testid="effect-review"',
         'data-testid="gate-lock"',
         'data-testid="gate-human"',
         'data-testid="blocker-lock"',
@@ -59,8 +60,15 @@ def test_human_review_packet_is_visual_bound_and_unsigned(tmp_path):
     assert isinstance(facts["worktree_clean"], bool)
     assert facts["pytest"]["passed"] == 814
     assert facts["gate"]["ok"] is True and facts["gate"]["violations"] == 0
-    assert "0 violations" in html and "172 pairs / 0 violations" in html
+    assert "0 violations" in html and f"{facts['gate']['checked']} pairs / 0 violations" in html
     assert facts["lock"]["status"] in html
+    effect = facts.get("effect") or {}
+    if effect.get("present"):
+        assert effect["all_ok"] is True
+        assert effect["steps_passed"] == effect["steps_total"] >= 8
+        assert effect["screenshots_total"] >= 6
+        assert effect["instance_id"] in html
+        assert "data:image/png;base64," in html
     assert len(facts["claims"]["open_items"]) == facts["claims"]["open"]
     assert f"{facts['checklist']['rows']} 行" in html
     assert '<input name="human_reviewer" value=""' in html
