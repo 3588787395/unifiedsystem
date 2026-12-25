@@ -111,3 +111,11 @@ def test_mutation_exception_counts_as_killed():
         {"t": {"applies_to": ["x"], "slot_schema": {"count": "int"}, "defaults": {"count": 1}, "render": "10 // (count - 2)", "self_test": "render(count) == -10"}},
     ]:
         assert check_visual_templates(t, "x")["ok"] is True
+
+
+def test_malformed_defaults_and_boundary_inputs_do_not_crash():
+    assert check_visual_templates(None, "x")["errors"][0]["code"] == "V1"
+    assert check_visual_templates({"t": "bad"}, "x")["errors"][0]["code"] == "V2"
+    bad = {"t": {"applies_to": ["x"], "slot_schema": {"title": "str"}, "render": "title", "defaults": "bad"}}
+    r = check_visual_templates(bad, "x")
+    assert not r["ok"] and any(e["code"] == "V6" and "defaults" in e["detail"] for e in r["errors"])

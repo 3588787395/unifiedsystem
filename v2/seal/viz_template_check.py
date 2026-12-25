@@ -42,7 +42,14 @@ def check_visual_templates(templates: Any, category: str, params: dict[str, Any]
         slot = slot if isinstance(slot, dict) else {}
     if not _pure_render(tpl.get("render")):
         errors.append({"code": "V4", "detail": "render 非纯函数或包含禁止副作用/无法静态证明"})
-    _defaults = dict(tpl.get("defaults") or {})
+    _raw_defaults = tpl.get("defaults")
+    if _raw_defaults is None:
+        _defaults = {}
+    elif not isinstance(_raw_defaults, dict):
+        errors.append({"code": "V6", "detail": "defaults 必须为对象"})
+        _defaults = {}
+    else:
+        _defaults = dict(_raw_defaults)
     p = dict(_defaults)
     if params: p.update(params)
     _safe = {"str": str, "int": int, "float": float, "bool": bool, "len": len, "min": min, "max": max, "sum": sum, "sorted": sorted, "round": round, "abs": abs}
