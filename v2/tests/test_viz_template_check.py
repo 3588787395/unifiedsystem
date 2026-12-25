@@ -291,3 +291,11 @@ def test_definition_contract_signature_schema_and_property_sequence(tmp_path):
     bad2 = dict(good, state={"invariants": ["open(1)"]})
     with pytest.raises(ValueError):
         execute_definition_tests(tmp_path, bad2, [{"name": "p", "kind": "property"}])
+    bad3 = dict(good, produce=[{"stream": "wrong.stream", "payload": "delta"}])
+    with pytest.raises(ValueError):
+        execute_definition_tests(tmp_path, bad3, [{"name": "p", "kind": "property"}])
+    bad4 = dict(good, fn="sdk.not.registered")
+    with pytest.raises(ValueError):
+        execute_definition_tests(tmp_path, bad4, [{"name": "p", "kind": "property"}])
+    builtin = dict(good, fn="meta.generator")
+    assert execute_definition_tests(tmp_path, builtin, [{"name": "p", "kind": "property"}])[0]["payload"]["all_ok"] is True

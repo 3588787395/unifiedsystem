@@ -62,9 +62,19 @@ def _property_event_sequence(body: dict[str, Any], body_id: str, version: str) -
     except Exception as exc:
         return False, f"属性测试 fn 构造失败: {type(exc).__name__}: {exc}"
     if fn_obj is None:
-        return True, "未注册 SDK fn，静态事件序列不变量通过"
+        _fn_name = str(body.get("fn") or "")
+        if _fn_name in ("meta.generator", "terminal.display"):
+            return True, "内置统一体 fn，静态事件序列不变量通过"
+        return False, f"fn 未注册且不在内置白名单: {_fn_name!r}"
     rng = random.Random(int(hashlib.sha256(f"{body_id}:{version}".encode()).hexdigest()[:16], 16))
     decl_streams = [str(p.get("stream")) for p in (body.get("produce") or []) if isinstance(p, dict) and p.get("stream")]
+    try:
+        from ..resources.operators import RESOURCE_SCHEMAS
+        _schema_outs = set((RESOURCE_SCHEMAS.get(str(body.get("fn") or ""), {}).get("provides") or {}).get("outputs") or [])
+    except Exception:
+        _schema_outs = set()
+    if decl_streams and _schema_outs and not (set(decl_streams) & _schema_outs):
+        return False, f"produce 声明未包含 SDK 输出流: declared={decl_streams} schema={sorted(_schema_outs)}"
     timer_kinds = []
     for sub in body.get("subscribe") or []:
         if isinstance(sub, dict) and isinstance(sub.get("filter"), dict) and sub["filter"].get("kind"):
@@ -86,6 +96,10 @@ def _property_event_sequence(body: dict[str, Any], body_id: str, version: str) -
                     return False, f"产出事件结构非法 seq={i}"
                 if not isinstance(oe.get("stream"), str) or not oe.get("stream").strip():
                     return False, f"产出事件缺少 stream seq={i}"
+                if decl_streams and not _schema_outs and oe.get("stream") not in decl_streams:
+                    return False, f"产出未声明流: {oe.get('stream')!r}"
+                if not isinstance(oe.get("payload"), dict):
+                    return False, f"产出 payload 非对象 seq={i}"
             json.dumps(outs, ensure_ascii=False, sort_keys=True)
     except Exception as exc:
         return False, f"随机事件序列异常: {type(exc).__name__}: {exc}"
