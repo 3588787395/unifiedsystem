@@ -364,8 +364,10 @@ def test_r66_module_switches_change_generated_code_and_viz_gate(tmp_path):
     assert "def build" in part and "UI_DESCRIPTOR" not in part and "VIEW_SCHEMA" in part
     empty, _ = render_code({"id": "x", "fn": "x.fn", "modules": {}}, defn, "g", "1", lambda b: "h")
     assert "def build" in empty and "COMPILED_OFF_MODULES" not in empty
-    listed, _ = render_code({"id": "x", "fn": "x.fn", "modules": ["view", "ui"]}, defn, "g", "1", lambda b: "h")
+    listed, _ = render_code({"id": "x", "fn": "x.fn", "modules": ["produce", "view", "ui"]}, defn, "g", "1", lambda b: "h")
     assert "def build" in listed and "VIEW_SCHEMA" in listed
+    view_only, _ = render_code({"id": "x", "fn": "x.fn", "modules": ["view"]}, defn, "g", "1", lambda b: "h")
+    assert "def build" not in view_only and "FN_REF" not in view_only and "VIEW_SCHEMA" in view_only
     none, _ = render_code({"id": "x", "fn": "x.fn", "modules": []}, defn, "g", "1", lambda b: "h")
     assert "def build" not in none and "COMPILED_OFF_MODULES" in none
 
