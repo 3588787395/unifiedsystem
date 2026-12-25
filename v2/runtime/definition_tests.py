@@ -36,6 +36,10 @@ def execute_definition_tests(config_dir: Path | str, body: dict[str, Any], cases
     from ..engine.envelope import EnvelopeFactory
     factory = EnvelopeFactory()
     base = Path(config_dir)
+    if not isinstance(body, dict):
+        raise ValueError("定义测试 body 必须为对象")
+    if not isinstance(cases, list):
+        raise ValueError("定义测试 cases 必须为列表")
     body_id = str(body.get("id") or "")
     from .test_registry import discard_test_results
     discard_test_results(lambda e: (e.get("payload") or {}).get("body_id") == body_id)

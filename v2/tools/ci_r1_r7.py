@@ -143,7 +143,8 @@ def r5(cfg: dict[str, Any], s: set[str]) -> dict[str, Any]:
 
 def r6() -> dict[str, Any]:
     import hashlib, json as _json
-    scope = ["v2/engine", "v2/core/observer.py", "v2/core/engine_ops.py", "v2/core/state_machine.py"]
+    core_frozen = ["v2/core/observer.py", "v2/core/engine_ops.py", "v2/core/state_machine.py", "v2/core/hash.py"]
+    scope = ["v2/engine", *core_frozen]
     diff = subprocess.run(["git", "diff", "--name-only", "HEAD", "--", *scope], cwd=str(ROOT), capture_output=True, text=True)
     untracked = subprocess.run(["git", "ls-files", "--others", "--exclude-standard", "--", *scope], cwd=str(ROOT), capture_output=True, text=True)
     changed = [x for x in (diff.stdout + untracked.stdout).splitlines() if x.strip()]
@@ -153,15 +154,25 @@ def r6() -> dict[str, Any]:
         b = _json.loads(bp.read_text(encoding="utf-8"))
         cur = hashlib.sha256()
         frozen = [("v2/engine/" + q.name, q) for q in sorted((ROOT / "v2/engine").glob("*.py"))]
-        frozen += [(rel, ROOT / rel) for rel in ("v2/core/observer.py", "v2/core/engine_ops.py", "v2/core/state_machine.py")]
+        frozen += [(rel, ROOT / rel) for rel in core_frozen]
         total_lines = 0
         for rel, q in frozen:
             data = q.read_bytes(); cur.update(rel.encode()); cur.update(data); total_lines += len(data.decode("utf-8").splitlines())
-        baseline_ok = (cur.hexdigest() == b.get("sha256") and loc_tool.report()["engine"]["lines"] <= int(b.get("engine_lines", 0))
+        import re as _re
+        closure = set(core_frozen)
+        for ep in sorted((ROOT / "v2/engine").glob("*.py")):
+            et = ep.read_text(encoding="utf-8")
+            for m in _re.finditer(r"(?:from\s+\.\.core(?:\.(\w+))?|from\s+v2\.core\.(\w+))", et):
+                name = m.group(1) or m.group(2)
+                if name:
+                    closure.add("v2/core/" + name + ".py")
+        missing = sorted(x for x in closure if x not in core_frozen and (ROOT / x).exists())
+        baseline_ok = (not missing and cur.hexdigest() == b.get("sha256") and loc_tool.report()["engine"]["lines"] <= int(b.get("engine_lines", 0))
                        and total_lines <= int(b.get("core_scope_lines", 0)))
+        if missing: changed.append("engine-core-import-closure:" + ",".join(missing))
         if not baseline_ok: changed.append("engine-baseline.json")
     return {"ok": not changed and baseline_ok, "changed_engine_files": changed,
-            "baseline": "冻结 engine sha256/行数基线 + git diff HEAD + untracked"}
+            "baseline": "冻结 engine sha256/行数基线 + core import 闭包 + git diff HEAD + untracked"}
 
 
 def r7(cfg: dict[str, Any], s: set[str]) -> dict[str, Any]:

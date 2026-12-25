@@ -219,3 +219,11 @@ def test_template_runner_isolated_from_in_process_monkeypatch(monkeypatch):
     assert ev[0]["payload"]["all_ok"] is False
     assert ev[0]["meta"]["runner_id"].startswith("viz-test-runner:")
     assert len(ev[0]["meta"]["config_digest"]) == 64
+
+
+def test_definition_tests_malformed_body_and_cases_raise_uniform_valueerror(tmp_path):
+    from v2.runtime.definition_tests import execute_definition_tests
+    import pytest
+    for body, cases in [([], []), ({"id": "b"}, "bad")]:
+        with pytest.raises(ValueError):
+            execute_definition_tests(tmp_path, body, cases)
