@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 _PURE_SAFE = {"str", "int", "float", "bool", "len", "min", "max", "sum", "sorted", "round", "abs"}
-_EXPECTED_RUNNER_SHA = "866f5815b5873c9343e3d8568fd7c12d273c2aa82bcc9da0b0721e90cd7a375b"
+_EXPECTED_RUNNER_SHA = "472ee0b28d4c391583ce900a21dd36b0c5ef04b9208fa416f7d5bf24df613a82"
 
 def _pure_render(render: Any) -> bool:
     # 仅接受可静态验证的纯表达式；任意 callable 无法静态证明纯性，按不通过处理
@@ -217,14 +217,29 @@ def template_self_test_events(templates: Any, categories: list[str], body_checks
            or meta.get("runner_sha") != runner_sha or meta.get("request_digest") != request_digest or not ev.get("ts"):
             raise RuntimeError("模板独立 runner 事件信封非法")
     _brs = out.get("body_results") or []
+    _bevs = out.get("body_events") or []
     if body_checks is not None and (not isinstance(_brs, list) or len(_brs) != len(body_checks)
                                     or [r.get("index") for r in _brs] != list(range(len(body_checks)))):
         raise RuntimeError("模板独立 runner body 检查数量或索引不一致")
+    if body_checks is not None:
+        for _req, _r in zip(body_checks, _brs):
+            if str(_req.get("id") or "") != _r.get("id") or str(_req.get("category") or "default") != _r.get("category"):
+                raise RuntimeError("模板独立 runner body 结果身份与请求不一致")
+        if not isinstance(_bevs, list) or len(_bevs) != len(body_checks):
+            raise RuntimeError("模板独立 runner body 事件数量不一致")
+        for _bev, _r in zip(_bevs, _brs):
+            _bm = _bev.get("meta") if isinstance(_bev, dict) else None
+            if set(_bev) != required or _bev.get("kind") != "TestResultEvent" or not isinstance(_bm, dict) \
+               or _bm.get("runner_id") != out.get("runner_id") or _bm.get("config_digest") != config_digest \
+               or _bm.get("runner_sha") != runner_sha or _bm.get("request_digest") != request_digest \
+               or not _bev.get("ts") or bool((_bev.get("payload") or {}).get("all_ok")) != bool(_r.get("ok")):
+                raise RuntimeError("模板独立 runner body 事件信封非法")
     _LAST_TEMPLATE_BODY_RESULTS = [dict(r) for r in _brs]
     from ..runtime.test_registry import discard_test_results, register_test_event
-    discard_test_results(lambda e: str((e.get("payload") or {}).get("test_id", "")).startswith("viz_template::"))
-    for ev in events:
+    discard_test_results(lambda e: str((e.get("payload") or {}).get("test_id", "")).startswith(("viz_template::", "viz_body::")))
+    for ev in list(events) + list(_bevs):
         register_test_event(ev)
+    for ev in events:
         _LAST_TEMPLATE_TEST_RESULTS.append(dict(ev["payload"]))
     return events
 
