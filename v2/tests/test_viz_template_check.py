@@ -89,3 +89,10 @@ def test_template_and_definition_results_join_same_registry(tmp_path):
     evs = registry_events()
     assert len(evs) == 2 and {e["payload"]["test_id"] for e in evs} == {"viz_template::factor", "c1"}
     assert all(len(e) == 8 and e["kind"] == "TestResultEvent" for e in evs)
+
+
+def test_self_test_mutation_discrimination_required():
+    good = {"t": {"applies_to": ["x"], "slot_schema": {"title": "str"}, "defaults": {"title": "ok"}, "render": "title", "self_test": "render(title) == 'ok'"}}
+    assert check_visual_templates(good, "x")["ok"] is True
+    blind = {"t": {"applies_to": ["x"], "slot_schema": {"title": "str"}, "defaults": {"title": "ok"}, "render": "title", "self_test": "render(title) == render(title)"}}
+    assert check_visual_templates(blind, "x")["ok"] is False

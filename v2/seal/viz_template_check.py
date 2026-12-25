@@ -69,7 +69,16 @@ def check_visual_templates(templates: Any, category: str, params: dict[str, Any]
             tree = ast.parse(st, mode="eval")
             has_runtime_ref = any(isinstance(n, (ast.Call, ast.Name, ast.Attribute)) and (not isinstance(n, ast.Name) or n.id not in {"True", "False", "None"}) for n in ast.walk(tree))
             if has_runtime_ref and not any(isinstance(n, (ast.Attribute, ast.Lambda)) for n in ast.walk(tree)):
-                ok_test = eval(compile(tree, "<self_test>", "eval"), {"__builtins__": {}}, {**_safe, **_defaults, "render": _render_default}) is True
+                _code = compile(tree, "<self_test>", "eval")
+                def _eval_st(_d):
+                    return eval(_code, {"__builtins__": {}}, {**_safe, **_d, "render": _mk_render(_d)}) is True
+                ok_test = _eval_st(_defaults)
+                if ok_test:
+                    mutated = []
+                    for _k, _v in _defaults.items():
+                        _mv = "x" if not isinstance(_v, str) else "__mutated__"
+                        mutated.append(_eval_st({**_defaults, _k: _mv}))
+                    ok_test = any(m is False for m in mutated)
         except Exception:
             ok_test = False
     if not ok_test:
