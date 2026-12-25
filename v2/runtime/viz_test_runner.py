@@ -1,0 +1,42 @@
+"""独立进程模板测试 runner（TXT-126）。
+
+由 stdio 接收 {templates, categories, config_digest}，在独立 Python 进程内执行
+check_visual_templates 并产出正式 8 字段 TestResultEvent。业务进程不能通过
+monkeypatch 绕过该 runner 生成通过结果。
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+
+from ..engine.envelope import EnvelopeFactory
+from ..seal.viz_template_check import check_visual_templates
+
+
+def main() -> int:
+    req = json.loads(sys.stdin.read() or "{}")
+    templates = req.get("templates")
+    categories = req.get("categories") or []
+    config_digest = str(req.get("config_digest") or "")
+    factory = EnvelopeFactory()
+    runner_id = f"viz-test-runner:{os.getpid()}"
+    out = []
+    for cat in sorted(set(categories)):
+        res = check_visual_templates(templates, cat)
+        payload = {
+            "test_id": f"viz_template::{cat}",
+            "all_ok": bool(res["ok"]),
+            "template": res.get("template"),
+            "checks": [{"name": e["code"], "ok": False, "detail": e["detail"]} for e in res["errors"]] or [{"name": "V1-V6", "ok": True}],
+        }
+        env = factory.make("Event", "TestResultEvent", "meta.self", payload, ts=__import__("time").time())
+        ev = env.as_dict()
+        ev["meta"] = {"runner_id": runner_id, "config_digest": config_digest}
+        out.append(ev)
+    json.dump({"runner_id": runner_id, "config_digest": config_digest, "events": out}, sys.stdout, ensure_ascii=False)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

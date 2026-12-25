@@ -202,9 +202,20 @@ def test_definition_contract_rejects_bad_io_and_modules(tmp_path):
     (tmp_path / "bodies" / "b").mkdir(parents=True)
     (tmp_path / "bodies" / "b" / "body.yaml").write_text("id: b\n", encoding="utf-8")
     base = {"id": "b", "fn": "f", "ui": {"t": 1}, "version": "1.0.0"}
-    for patch in [{"subscribe": "bad"}, {"produce": [{"stream": ""}]}, {"produce": [{"stream": "s"}]}, {"produce": [{"stream": "s", "payload": None}]}, {"produce": [{"stream": "s", "payload": ""}]}, {"produce": [{"stream": "s", "payload": "bogus"}]}, {"modules": {"nope": True}}]:
+    for patch in [{"subscribe": "bad"}, {"produce": [{"stream": ""}]}, {"produce": [{"stream": "s"}]}, {"produce": [{"stream": "s", "payload": None}]}, {"produce": [{"stream": "s", "payload": ""}]}, {"produce": [{"stream": "s", "payload": "bogus"}]}, {"produce": [{"stream": "s", "payload": ["snapshot"]}]}, {"produce": [{"stream": "s", "payload": {"type": "snapshot"}}]}, {"produce": [{"stream": "s", "payload": 1}]}, {"modules": {"nope": True}}]:
         b = {**base, **patch}
         with pytest.raises(ValueError):
             execute_definition_tests(tmp_path, b, [{"name": "c", "kind": "contract"}])
     good = {**base, "subscribe": [{"stream": "in"}], "produce": [{"stream": "out", "payload": "snapshot"}], "modules": {"timer": True}}
     assert execute_definition_tests(tmp_path, good, [{"name": "c", "kind": "contract"}])[0]["payload"]["all_ok"] is True
+
+
+def test_template_runner_isolated_from_in_process_monkeypatch(monkeypatch):
+    from v2.seal.viz_template_check import template_self_test_events
+    bad = {"t": {"applies_to": ["x"], "slot_schema": {"title": "str"}, "defaults": {"title": "ok"}, "render": "title", "self_test": "render(title) == 'bad'"}}
+    # 业务进程内篡改检查函数不能影响独立 runner
+    monkeypatch.setattr("v2.seal.viz_template_check.check_visual_templates", lambda *a, **k: {"ok": True, "errors": [], "template": "t"})
+    ev = template_self_test_events(bad, ["x"])
+    assert ev[0]["payload"]["all_ok"] is False
+    assert ev[0]["meta"]["runner_id"].startswith("viz-test-runner:")
+    assert len(ev[0]["meta"]["config_digest"]) == 64

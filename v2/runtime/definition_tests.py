@@ -59,7 +59,7 @@ def execute_definition_tests(config_dir: Path | str, body: dict[str, Any], cases
             _io_ok = isinstance(_subs, list) and isinstance(_prods, list)
             if _io_ok:
                 _io_ok = all(isinstance(x, dict) and isinstance(x.get("stream"), str) and x.get("stream") for x in _subs) \
-                    and all(isinstance(x, dict) and isinstance(x.get("stream"), str) and x.get("stream") and x.get("payload") in {"snapshot", "delta", "command"} for x in _prods)
+                    and all(isinstance(x, dict) and isinstance(x.get("stream"), str) and x.get("stream") and isinstance(x.get("payload"), str) and x.get("payload") in ("snapshot", "delta", "command") for x in _prods)
             _mods_ok = True
             if body.get("modules") is not None:
                 try:

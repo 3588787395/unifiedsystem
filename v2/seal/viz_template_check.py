@@ -1,6 +1,7 @@
 """可视化模板 V1–V6 强制检查（TXT-68 / TXT-126）。"""
 from __future__ import annotations
-import ast, time
+import ast, hashlib, json, os, subprocess, sys, time
+from pathlib import Path
 from typing import Any
 
 _PURE_SAFE = {"str", "int", "float", "bool", "len", "min", "max", "sum", "sorted", "round", "abs"}
@@ -139,24 +140,46 @@ _LAST_TEMPLATE_TEST_RESULTS: list[dict[str, Any]] = []
 
 
 def template_self_test_events(templates: Any, categories: list[str]) -> list[dict[str, Any]]:
-    """通过 EnvelopeFactory 产出正式 8 字段 TestResultEvent，并记录到统一结果登记表。"""
-    from ..engine.envelope import EnvelopeFactory
-    factory = EnvelopeFactory()
-    events: list[dict[str, Any]] = []
+    """通过独立进程 runner 执行模板自测，产出并登记正式 8 字段 TestResultEvent。"""
     global _LAST_TEMPLATE_TEST_RESULTS
     _LAST_TEMPLATE_TEST_RESULTS = []
-    from ..runtime.test_registry import discard_test_results
+    cats = sorted(set(str(c) for c in categories))
+    try:
+        raw = json.dumps({"templates": templates, "categories": cats}, ensure_ascii=False, sort_keys=True)
+    except TypeError as exc:
+        raise ValueError(f"可视化模板不是纯 JSON 配置，拒绝独立 runner: {exc}") from exc
+    config_digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+    runner_path = Path(__file__).resolve().parents[1] / "runtime" / "viz_test_runner.py"
+    runner_sha = hashlib.sha256(runner_path.read_bytes()).hexdigest()
+    repo_root = Path(__file__).resolve().parents[2]
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(repo_root) + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    req = json.dumps({"templates": templates, "categories": cats, "config_digest": config_digest}, ensure_ascii=False)
+    proc = subprocess.run([sys.executable, "-m", "v2.runtime.viz_test_runner"], input=req, text=True,
+                          capture_output=True, cwd=str(repo_root), env=env, timeout=60)
+    if proc.returncode != 0:
+        raise RuntimeError(f"模板独立 runner 失败 rc={proc.returncode}: {proc.stderr.strip()[:300]}")
+    try:
+        out = json.loads(proc.stdout)
+    except Exception as exc:
+        raise RuntimeError(f"模板独立 runner 输出非 JSON: {exc}") from exc
+    if not str(out.get("runner_id") or "").startswith("viz-test-runner:") or out.get("config_digest") != config_digest:
+        raise RuntimeError("模板独立 runner 身份或配置摘要校验失败")
+    events = out.get("events") or []
+    required = {"id", "ts", "seq", "category", "kind", "subject", "payload", "meta"}
+    if len(events) != len(cats):
+        raise RuntimeError("模板独立 runner 事件数量与类别不一致")
+    for ev in events:
+        meta = ev.get("meta") if isinstance(ev, dict) else None
+        if set(ev) != required or ev.get("kind") != "TestResultEvent" or not isinstance(meta, dict) \
+           or meta.get("runner_id") != out.get("runner_id") or meta.get("config_digest") != config_digest \
+           or not ev.get("ts"):
+            raise RuntimeError("模板独立 runner 事件信封非法")
+    from ..runtime.test_registry import discard_test_results, register_test_event
     discard_test_results(lambda e: str((e.get("payload") or {}).get("test_id", "")).startswith("viz_template::"))
-    for cat in sorted(set(categories)):
-        res = check_visual_templates(templates, cat)
-        payload = {"test_id": f"viz_template::{cat}", "all_ok": bool(res["ok"]), "template": res.get("template"),
-                   "checks": [{"name": e["code"], "ok": False, "detail": e["detail"]} for e in res["errors"]] or [{"name": "V1-V6", "ok": True}]}
-        env = factory.make("Event", "TestResultEvent", "meta.self", payload, ts=time.time())
-        _ev = env.as_dict()
-        events.append(_ev)
-        _LAST_TEMPLATE_TEST_RESULTS.append(payload)
-        from ..runtime.test_registry import register_test_event
-        register_test_event(_ev)
+    for ev in events:
+        register_test_event(ev)
+        _LAST_TEMPLATE_TEST_RESULTS.append(dict(ev["payload"]))
     return events
 
 
