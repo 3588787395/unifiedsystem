@@ -3,6 +3,9 @@
 # source: bodies/delta.gen/body.yaml
 # generator: meta.self v1.0.0
 # fnRef: sdk.delta.gen
+COMPILED_MODULES = "['control', 'observe', 'persist', 'produce', 'snapshot', 'subscribe', 'timer', 'ui', 'view']"
+UI_DESCRIPTOR = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"timer\": {\"field\": \"timer\"}, \"title\": \"title\"}"
+VIEW_SCHEMA = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"timer\": {\"field\": \"timer\"}, \"title\": \"title\"}"
 FN_REF = "sdk.delta.gen"
 BEHAVIOR = "delta_source"
 
@@ -20,4 +23,4 @@ def build(params=None):
         n = int(state.get('cursor', 0)); state['cursor'] = n + 1; state['emitted'] = int(state.get('emitted', 0)) + 1
         return state, [{'stream': "entity.deltas", 'kind': "EntityDelta", 'payload': {'seq': n, 'symbol': symbol, **delta_at(n)}}]
     return fn
-# hash: sha256:68d90a9f25f8279f47eb6b9f985aed5b5e82fb1515bf3917fa91f9ed9c2cb944
+# hash: sha256:33633c98a00433fe855ef7f01ffcc43d1c0d2e1675fa8da1945b679617f6ab6e

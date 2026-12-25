@@ -3,6 +3,9 @@
 # source: bodies/src.signal/body.yaml
 # generator: meta.self v1.0.0
 # fnRef: sdk.factor.signal
+COMPILED_MODULES = "['control', 'observe', 'persist', 'produce', 'snapshot', 'subscribe', 'timer', 'ui', 'view']"
+UI_DESCRIPTOR = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"timer\": {\"field\": \"timer\"}, \"title\": \"title\"}"
+VIEW_SCHEMA = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"timer\": {\"field\": \"timer\"}, \"title\": \"title\"}"
 FN_REF = "sdk.factor.signal"
 BEHAVIOR = "signal_source"
 
@@ -27,4 +30,4 @@ def build(params=None):
         seq = int(state.get('emitted', 0)); state['emitted'] = seq + 1; state['last_signal'] = value
         return state, [{'stream': "factor.signal", 'kind': "SignalEvent", 'payload': {'signal_id': 'sig-' + str(n), 'tick': n, 'phase': '信号', 'value': value, 'base': round(base, 6), 'closed_from': closed_from, 'loop': bool(closed_from), 'symbol': symbol}}]
     return fn
-# hash: sha256:2896201bebdc06de8817fc9b3a6873e3f03b9e4ddc75f8313d98beba67047eee
+# hash: sha256:cc9572f6583fb3adf2e4c7b7f2c3f4ce6bd023c6d51dbddd3c175e4a477c1554

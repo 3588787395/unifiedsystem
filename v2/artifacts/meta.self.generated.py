@@ -3,6 +3,9 @@
 # source: bodies/meta.self/body.yaml
 # generator: meta.self v1.0.0
 # fnRef: meta.generator
+COMPILED_MODULES = "['control', 'observe', 'persist', 'produce', 'snapshot', 'subscribe', 'timer', 'ui', 'view']"
+UI_DESCRIPTOR = "{\"children\": {\"field\": \"children\"}, \"fn\": true, \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": true, \"state\": {\"field\": \"state\"}, \"timer\": {\"field\": \"timer\"}, \"title\": true, \"画布\": {\"coordinate\": \"world\", \"layers\": [\"背景\", \"连线\", \"卡片\", \"浮层\"], \"primitives\": [\"矩形\", \"圆角矩形\", \"圆\", \"线段\", \"贝塞尔曲线\", \"文字\", \"进度条\", \"颜色\"], \"size\": \"infinite\"}, \"连线\": {\"particles\": true, \"shape\": \"贝塞尔曲线\"}}"
+VIEW_SCHEMA = "{\"children\": {\"field\": \"children\"}, \"fn\": true, \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": true, \"state\": {\"field\": \"state\"}, \"timer\": {\"field\": \"timer\"}, \"title\": true, \"画布\": {\"coordinate\": \"world\", \"layers\": [\"背景\", \"连线\", \"卡片\", \"浮层\"], \"primitives\": [\"矩形\", \"圆角矩形\", \"圆\", \"线段\", \"贝塞尔曲线\", \"文字\", \"进度条\", \"颜色\"], \"size\": \"infinite\"}, \"连线\": {\"particles\": true, \"shape\": \"贝塞尔曲线\"}}"
 FN_REF = "meta.generator"
 RESIDENT_KERNEL = True
 
@@ -10,4 +13,4 @@ def build(params=None):
     def fn(body, event, engine):
         raise RuntimeError('常驻内核由运行期绑定，不经生成业务算子执行')
     return fn
-# hash: sha256:b6c3d9e1857f16b41ed856cabc672fd2b8a6550df1b0913675514b8be54a7820
+# hash: sha256:b4c21a2c038f72762599c86a49cbda1de338c7508d6383799fc71d433172f948

@@ -3,6 +3,9 @@
 # source: bodies/tick_source/body.yaml
 # generator: meta.self v1.0.0
 # fnRef: sdk.source.tick_bars
+COMPILED_MODULES = "['control', 'observe', 'persist', 'produce', 'snapshot', 'subscribe', 'timer', 'ui', 'view']"
+UI_DESCRIPTOR = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"timer\": {\"field\": \"timer\"}, \"title\": \"title\"}"
+VIEW_SCHEMA = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"timer\": {\"field\": \"timer\"}, \"title\": \"title\"}"
 FN_REF = "sdk.source.tick_bars"
 BEHAVIOR = "tick_source"
 
@@ -20,4 +23,4 @@ def build(params=None):
             return state, [{'stream': "market.bars", 'kind': "BarEvent", 'payload': {'symbol': symbol, 'seq': n, 'price': price(n), 'ts': n * 1000}}]
         return state, []
     return fn
-# hash: sha256:b10b4021840536d16a6ab1e4903876295601eb02c65013de2229fcbb20ff53d2
+# hash: sha256:c3c165e8071b0e3e6a8df5407a2e3fb1ef8234cff9d65f179d8194b77b78c8c2

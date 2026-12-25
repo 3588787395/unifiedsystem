@@ -3,6 +3,9 @@
 # source: bodies/factor.perf/body.yaml
 # generator: meta.self v1.0.0
 # fnRef: sdk.factor.perf
+COMPILED_MODULES = "['control', 'observe', 'persist', 'produce', 'snapshot', 'subscribe', 'timer', 'ui', 'view']"
+UI_DESCRIPTOR = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"title\": \"title\"}"
+VIEW_SCHEMA = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"title\": \"title\"}"
 FN_REF = "sdk.factor.perf"
 BEHAVIOR = "factor_perf"
 
@@ -17,4 +20,4 @@ def build(params=None):
         perf_ratio = round(perf / (abs(qty) * 3.5) if qty else 0.0, 6); seq = int(state.get('perf_id', 0)); state['perf_id'] = seq + 1; state['cum'] = round(float(state.get('cum', 0.0)) + perf, 6); state['last'] = perf
         return state, [{'stream': "factor.perf", 'kind': "PerformanceEvent", 'payload': {'perf_id': seq, 'order_id': payload.get('order_id'), 'phase': '绩效', 'perf': perf, 'perf_ratio': perf_ratio, 'cum': state['cum'], 'loop': bool(payload.get('loop'))}}]
     return fn
-# hash: sha256:fcd9254e1ca5790a5f83f7ea281a367a4780276d962bc121a326733c7a3e3fed
+# hash: sha256:7d02753696d4a808f6f4594e6328e1c0b7fad510a172b4db7b2bc0adbcbe5e09

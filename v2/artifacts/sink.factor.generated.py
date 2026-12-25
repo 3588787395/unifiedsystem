@@ -3,13 +3,16 @@
 # source: bodies/sink.factor/body.yaml
 # generator: meta.self v1.0.0
 # fnRef: sdk.sink.factor_file
+COMPILED_MODULES = "['control', 'persist', 'produce', 'snapshot', 'subscribe', 'timer']"
+UI_DESCRIPTOR = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"title\": \"title\"}"
+VIEW_SCHEMA = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"title\": \"title\"}"
 FN_REF = "sdk.sink.factor_file"
 BEHAVIOR = "factor_sink"
 
 def build(params=None):
     _p = dict(params or {})
     from pathlib import Path
-    import json
+    import json as _json
     raw = Path(str(_p.get('path', "v2/artifacts/factor_ma20.jsonl")))
     if not raw.is_absolute():
         root = next((p for p in Path(__file__).resolve().parents if (p / 'v2/config').is_dir()), Path.cwd()); raw = root / raw
@@ -18,7 +21,7 @@ def build(params=None):
         state = getattr(body, 'state', None)
         if not isinstance(state, dict): state = {'written': 0, 'last': None}
         if event.get('kind') != "FactorEvent": return state, []
-        payload = event.get('payload', {}) or {}; raw.open('a', encoding='utf-8').write(json.dumps(payload, sort_keys=True, separators=(',', ':')) + '\n')
+        payload = event.get('payload', {}) or {}; raw.open('a', encoding='utf-8').write(_json.dumps(payload, sort_keys=True, separators=(',', ':')) + '\n')
         state['written'] = int(state.get('written', 0)) + 1; state['last'] = payload; return state, []
     return fn
-# hash: sha256:d2bbf10dc2c1321a13051181a4c1f51805351c650079ac11446f87e5fcf293d8
+# hash: sha256:c88a83f810416227d666da8668528c514239eeb25766b892c1462dc32d5960b5

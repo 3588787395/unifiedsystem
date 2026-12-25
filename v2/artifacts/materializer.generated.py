@@ -3,6 +3,9 @@
 # source: bodies/materializer/body.yaml
 # generator: meta.self v1.0.0
 # fnRef: sdk.materializer.store
+COMPILED_MODULES = "['control', 'observe', 'persist', 'produce', 'snapshot', 'subscribe', 'timer', 'ui', 'view']"
+UI_DESCRIPTOR = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"title\": \"title\"}"
+VIEW_SCHEMA = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"title\": \"title\"}"
 FN_REF = "sdk.materializer.store"
 BEHAVIOR = "materializer"
 
@@ -40,4 +43,4 @@ def build(params=None):
         if with_meta: out_payload = {**snapshot, 'meta': {'body': str(getattr(body, 'id', '')), 'version': str(getattr(body, 'version', '1.0.0')), 'mode': 'delta→snapshot'}}
         return state, [{'stream': "entity.snapshots", 'kind': "EntitySnapshot", 'payload': out_payload}]
     return fn
-# hash: sha256:795c547d6772b00d6acdb562015b12bdf5dc529555bcc5cde9b57c5e24987d6b
+# hash: sha256:f43e22b04e6bb49bb06e92ecbeba0ccecd06e6fae1dcbebd30d9852cbde37a53

@@ -3,6 +3,9 @@
 # source: bodies/factor_calc/body.yaml
 # generator: meta.self v1.0.0
 # fnRef: sdk.factor.ma20
+COMPILED_MODULES = "['control', 'observe', 'persist', 'produce', 'snapshot', 'subscribe', 'timer', 'ui', 'view']"
+UI_DESCRIPTOR = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"title\": \"title\"}"
+VIEW_SCHEMA = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"title\": \"title\"}"
 FN_REF = "sdk.factor.ma20"
 BEHAVIOR = "rolling_indicator"
 
@@ -37,4 +40,4 @@ def build(params=None):
         state['last'] = result
         return state, [{'stream': "factor.ma20", 'kind': "FactorEvent", 'payload': {'symbol': payload.get('symbol'), 'seq': payload.get('seq'), "ma20": result, 'fill': len(queue)}}]
     return fn
-# hash: sha256:0fb0e535df19e565c3c02748edf3958007f90455d0f0988e11c2512b3b151159
+# hash: sha256:83da7da1b843411ef49f1a0017f3d11766d1b47e4ff01a36bc36bff187067cd9

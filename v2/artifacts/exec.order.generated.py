@@ -3,6 +3,9 @@
 # source: bodies/exec.order/body.yaml
 # generator: meta.self v1.0.0
 # fnRef: sdk.exec.order
+COMPILED_MODULES = "['control', 'observe', 'persist', 'produce', 'snapshot', 'subscribe', 'timer', 'ui', 'view']"
+UI_DESCRIPTOR = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"title\": \"title\"}"
+VIEW_SCHEMA = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"title\": \"title\"}"
 FN_REF = "sdk.exec.order"
 BEHAVIOR = "exec_order"
 
@@ -17,4 +20,4 @@ def build(params=None):
         seq = int(state.get('orders', 0)); state['orders'] = seq + 1; state['position'] = round(float(state.get('position', 0.0)) + qty, 6)
         return state, [{'stream': "exec.order", 'kind': "OrderEvent", 'payload': {'order_id': 'ord-' + str(seq), 'signal_id': payload.get('signal_id'), 'phase': '执行', 'side': 'buy' if qty > 0 else 'sell', 'qty': qty, 'position': state['position'], 'loop': bool(payload.get('loop'))}}]
     return fn
-# hash: sha256:74bf472b149701125e4deac2cf86efa7f6cf47fdd38f75feb824cb13121575f9
+# hash: sha256:e1da499b8a59b2b5c665da7939e7093657b081d138a764e6ee14764e81ac8bf0

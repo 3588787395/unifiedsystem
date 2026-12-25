@@ -3,6 +3,9 @@
 # source: bodies/test.runner/body.yaml
 # generator: meta.self v1.0.0
 # fnRef: sdk.test.runner
+COMPILED_MODULES = "['control', 'observe', 'persist', 'produce', 'snapshot', 'subscribe', 'timer', 'ui', 'view']"
+UI_DESCRIPTOR = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"title\": \"title\"}"
+VIEW_SCHEMA = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"title\": \"title\"}"
 FN_REF = "sdk.test.runner"
 BEHAVIOR = "test_runner"
 
@@ -19,4 +22,4 @@ def build(params=None):
         state['requests'] = int(state.get('requests', 0)) + 1; state['passed'] = int(state.get('passed', 0)) + passed; state['failed'] = int(state.get('failed', 0)) + failed; state['last_all_ok'] = all_ok; state['results'] = results[-32:]
         return state, [{'stream': "test.results", 'kind': "TestResultEvent", 'payload': {'test_id': str(payload.get('test_id', 'test')), 'all_ok': all_ok, 'total': len(results), 'passed': passed, 'failed': failed, 'results': results, 'body_id': getattr(body, 'id', '')}}]
     return fn
-# hash: sha256:ebfec989d76d037cf810de718225e96c04d379a58321570c077397d9c0991847
+# hash: sha256:a55a2ccffd825eb8e2903ce16ccaad2fdca3354bb689d60fa3aa42292c8ef609
