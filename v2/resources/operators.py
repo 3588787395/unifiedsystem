@@ -981,11 +981,11 @@ RESOURCE_SCHEMAS: dict[str, dict[str, Any]] = {
         "params": {"path": {"type": "string", "default": "v2/artifacts/factor_ma20.jsonl"}},
     },
     "sdk.pool.signal": {
-        "provides": {"inputs": [POOL_COMMAND_STREAM, BARS_STREAM, "engine.to_bus"], "outputs": [POOL_STREAM, POOL_DRAIN_STREAM]},
+        "provides": {"inputs": [POOL_COMMAND_STREAM, BARS_STREAM, "engine.to_bus"], "outputs": [POOL_COMMAND_STREAM, POOL_STREAM, POOL_DRAIN_STREAM]},
         "params": {"capacity": {"type": "int", "default": 4}, "stay": {"type": "int", "default": 3}},
     },
     "sdk.pool.timed_delay": {
-        "provides": {"inputs": [POOL_COMMAND_STREAM, "engine.to_bus"], "outputs": [POOL_STREAM]},
+        "provides": {"inputs": [POOL_COMMAND_STREAM, "engine.to_bus"], "outputs": [POOL_COMMAND_STREAM, POOL_STREAM]},
         "params": {"capacity": {"type": "int", "default": 4}, "settle": {"type": "int", "default": 1}},
     },
     "sdk.pool.drain": {

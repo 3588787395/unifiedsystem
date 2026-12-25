@@ -297,5 +297,11 @@ def test_definition_contract_signature_schema_and_property_sequence(tmp_path):
     bad4 = dict(good, fn="sdk.not.registered")
     with pytest.raises(ValueError):
         execute_definition_tests(tmp_path, bad4, [{"name": "p", "kind": "property"}])
-    builtin = dict(good, fn="meta.generator")
+    builtin = dict(good, id="meta.self", fn="meta.generator")
     assert execute_definition_tests(tmp_path, builtin, [{"name": "p", "kind": "property"}])[0]["payload"]["all_ok"] is True
+    fake_builtin = dict(good, id="fake.body", fn="meta.generator")
+    with pytest.raises(ValueError):
+        execute_definition_tests(tmp_path, fake_builtin, [{"name": "p", "kind": "property"}])
+    hybrid = dict(good, produce=[{"stream": "entity.deltas", "payload": "delta"}, {"stream": "wrong.stream", "payload": "delta"}])
+    with pytest.raises(ValueError):
+        execute_definition_tests(tmp_path, hybrid, [{"name": "p", "kind": "property"}])

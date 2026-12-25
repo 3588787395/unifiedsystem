@@ -12,14 +12,23 @@ BEHAVIOR = "test_runner"
 def build(params=None):
     _p = dict(params or {})
     def fresh(): return {'requests': 0, 'passed': 0, 'failed': 0, 'last_all_ok': None, 'results': []}
+    def eval_check(c, payload):
+        if c.get('template_check'):
+            try:
+                from v2.seal.viz_template_check import check_visual_templates
+                r = check_visual_templates(payload.get('templates'), str(c.get('category') or 'default'), c.get('params'))
+                return {'name': str(c.get('name', '')), 'ok': bool(r['ok']), 'errors': r.get('errors') or [], 'template': r.get('template')}
+            except Exception as exc:
+                return {'name': str(c.get('name', '')), 'ok': False, 'errors': [{'code': 'EXC', 'detail': str(exc)}]}
+        return {'name': str(c.get('name', '')), 'ok': bool(c.get('ok'))}
     def fn(body, event, engine):
         state = getattr(body, 'state', None)
         if not isinstance(state, dict) or 'requests' not in state: state = fresh()
         if event.get('kind') != "TestRequest": state['results'] = list(state.get('results', [])); return state, []
         payload = event.get('payload') or {}; checks = list(payload.get('checks') or [])
-        results = [{'name': str(c.get('name', '')), 'ok': bool(c.get('ok'))} for c in checks]
+        results = [eval_check(c, payload) for c in checks]
         passed = sum(1 for r in results if r['ok']); failed = len(results) - passed; all_ok = failed == 0 and len(results) > 0
         state['requests'] = int(state.get('requests', 0)) + 1; state['passed'] = int(state.get('passed', 0)) + passed; state['failed'] = int(state.get('failed', 0)) + failed; state['last_all_ok'] = all_ok; state['results'] = results[-32:]
         return state, [{'stream': "test.results", 'kind': "TestResultEvent", 'payload': {'test_id': str(payload.get('test_id', 'test')), 'all_ok': all_ok, 'total': len(results), 'passed': passed, 'failed': failed, 'results': results, 'body_id': getattr(body, 'id', '')}}]
     return fn
-# hash: sha256:2f655f41557094daeec7515d2f6d9d4ceb7ac65a3fe7e92f043e23dd522d49f8
+# hash: sha256:19c44ac5ad96229e63cac6f467af24d613eb422658e0d399f23e3701bd69fe76

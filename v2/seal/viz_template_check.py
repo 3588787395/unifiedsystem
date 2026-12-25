@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 _PURE_SAFE = {"str", "int", "float", "bool", "len", "min", "max", "sum", "sorted", "round", "abs"}
-_EXPECTED_RUNNER_SHA = "78d5e246865943126ee62c1ca8cd02a9182368536a1130a12a343e25ab083cf6"
+_EXPECTED_RUNNER_SHA = "c4d4d37dfe88be238f36e43544225ce9a2aa688dc432930b64516b5c36a6cde4"
 
 def _pure_render(render: Any) -> bool:
     # 仅接受可静态验证的纯表达式；任意 callable 无法静态证明纯性，按不通过处理
