@@ -73,3 +73,14 @@ def test_port_linter_uses_real_canonical_fields_not_synthetic_only():
     assert {"E-PORT-12", "E-PORT-13", "E-PORT-14", "E-PORT-17"} <= set(rep["codes"])
     cfg["bodies"][0]["processBoundary"] = "container-a"
     assert "E-PORT-17" not in lint_ports(cfg)["codes"]
+
+
+def test_port_linter_body_dict_ports_and_top_level_aliases():
+    from v2.seal.port_linter import lint_ports
+    cfg = {"streams": [{"name": "s.in", "port_direction": "in"}, {"name": "s.t", "role": "timerin"}],
+           "bodies": [{"id": "b", "portType": "quantum",
+                       "subscribe": {"streams": [{"stream": "s.in", "portDirection": "out"}, {"stream": "s.t"}]},
+                       "produce": {"streams": [{"stream": "s.in", "port_direction": "out"}]}}]}
+    rep = lint_ports(cfg)
+    assert "E-PORT-12" in rep["codes"] and "E-PORT-13" in rep["codes"] and "E-PORT-15" in rep["codes"]
+    assert len(rep["problems"]) >= 3
