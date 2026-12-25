@@ -63,15 +63,18 @@ def lint_ports(config: dict[str, Any]) -> dict[str, Any]:
             if (role == "observation" or topo == "bypass_observer") and str(p.get("backpressure") or "") == "block":
                 bad("E-PORT-16", f"{bid}:{st}", "Observation 端口不得改变主路径背压为 block")
     # 4 PoolWrite 单一入口；5 TimerIn 唯一定时器
-    pool_streams = [name for name, s in streams.items() if str(s.get("port_role") or s.get("portRole") or "").lower() == "poolwrite" or str(s.get("port_family") or "").lower() == "pool"]
+    pool_streams = [name for name, s in streams.items() if str(s.get("port_role") or s.get("portRole") or "").lower() == "poolwrite"
+                    or str(s.get("port_family") or s.get("portFamily") or s.get("family") or "").lower() == "pool"
+                    or str(s.get("topologyRole") or "").lower() == "pool"]
     for st in pool_streams:
         writers = [f"{b.get('id')}:{p.get('stream')}" for b in bodies for p in (b.get("produce") or []) if isinstance(p, dict) and p.get("stream") == st]
         if len(writers) > 1:
             bad("E-PORT-08", st, f"PoolWrite 存在多个独立写入口: {writers}")
-    timer_sources = [str(b.get("id")) for b in bodies if b.get("timer_sources") or [t for t in (b.get("timer") or []) if isinstance(t, dict) and t.get("kind") == "timer_source"]]
+    timer_sources = [str(b.get("id")) for b in bodies if b.get("timer_sources") or [t for t in (b.get("timer") or []) if isinstance(t, dict) and (str(t.get("kind") or "").lower() in ("timer_source", "timersource") or t.get("timerSource"))]
+                     or str(b.get("portRole") or b.get("port_role") or "").lower() in ("timersource", "timer_source")]
     for b in bodies:
         for p in (b.get("subscribe") or []):
-            if isinstance(p, dict) and str(p.get("port_role") or p.get("portRole") or (streams.get(str(p.get("stream"))) or {}).get("port_role") or "").lower() == "timerin":
+            if isinstance(p, dict) and (str(p.get("port_role") or p.get("portRole") or (streams.get(str(p.get("stream"))) or {}).get("port_role") or (streams.get(str(p.get("stream"))) or {}).get("topologyRole") or "").lower() in ("timerin", "timer_in")):
                 if len(timer_sources) != 1:
                     bad("E-PORT-15", f"{b.get('id')}:{p.get('stream')}", f"TimerIn 来源不是唯一定时器: {timer_sources}")
     # 7 CrossProcess 缺进程边界

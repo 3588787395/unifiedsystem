@@ -27,6 +27,8 @@ def validate_lifecycle_schema(schema: Any) -> tuple[bool, str]:
     """校验生命周期定义：实体映射唯一；若声明 transitions，则 T 对所有 (e,phi,trigger) 全定义。"""
     if not isinstance(schema, dict):
         return True, ""
+    if isinstance(schema.get("schema"), dict):
+        schema = schema["schema"]  # 接受 {schema:{states/transitions}, version} 包装
     # 实体唯一性：entities 可为 id 列表或 {id: ...} 映射；重复 id 拒绝
     ents = schema.get("entities")
     if isinstance(ents, list):
@@ -34,8 +36,9 @@ def validate_lifecycle_schema(schema: Any) -> tuple[bool, str]:
         if len(ids) != len(set(ids)):
             return False, "实体映射不唯一：重复实体 id"
     elif isinstance(ents, dict):
-        if len(ents.keys()) != len(set(ents.keys())):  # pragma: no cover - dict keys inherently unique
-            return False, "实体映射不唯一"
+        ids = [str(v.get("id")) if isinstance(v, dict) and v.get("id") is not None else str(k) for k, v in ents.items()]
+        if len(ids) != len(set(ids)):
+            return False, "实体映射不唯一：重复实体 id"
     states = schema.get("states") or []
     trans = schema.get("transitions")
     if not states or not isinstance(trans, list) or not trans:

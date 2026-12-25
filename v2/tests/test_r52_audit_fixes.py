@@ -436,3 +436,16 @@ def test_r72_event_trace_no_consumer_and_multi_consumer_lifecycle():
     for e in engine.event_trace:
         if e.get("stream") == "b":
             assert e["status"] == "no_consumer" and e["queue_depth"] == 0
+
+
+def test_r73_spawn_rejects_illegal_lifecycle_schema(tmp_path):
+    import json, shutil, pytest
+    from v2.runtime.spawn import spawn
+    cfg = tmp_path / "config"; shutil.copytree("v2/config", cfg)
+    p = cfg / "bodies" / "factor_calc" / "body.yaml"
+    import yaml
+    b = yaml.safe_load(p.read_text(encoding="utf-8"))
+    b["state"] = {"schema": {"states": ["a", "b"], "events": ["go", "stop"], "transitions": [{"from": "a", "event": "go", "to": "b"}]}, "version": "1.0.0"}
+    p.write_text(yaml.safe_dump(b, allow_unicode=True), encoding="utf-8")
+    with pytest.raises(ValueError, match="生命周期 schema 非法"):
+        spawn(clock=lambda: 1.0, config_dir=cfg, artifacts_dir=tmp_path / "artifacts")

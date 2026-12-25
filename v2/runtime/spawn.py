@@ -95,6 +95,15 @@ def spawn(clock: Callable[[], float] | None = None, config_dir: Path | None = No
     if not _pl["ok"]:
         raise BoundaryViolation("端口协议 linter 拒绝: " + ", ".join(_pl["codes"]))
     from .definition_tests import load_definition_tests, execute_definition_tests, reset_definition_test_results
+    from ..core.state_machine import validate_lifecycle_schema
+    def _check_life(bs):
+        for _x in bs or []:
+            if isinstance(_x, dict):
+                _ok, _why = validate_lifecycle_schema(_x.get("state"))
+                if not _ok:
+                    raise ValueError(f"生命周期 schema 非法 body={_x.get('id')}: {_why}")
+                _check_life(_x.get("children"))
+    _check_life(config.get("bodies"))
     reset_definition_test_results()
     for _b in config.get("bodies", []):
         _bid = str(_b.get("id") or "")

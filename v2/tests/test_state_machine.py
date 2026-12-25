@@ -87,3 +87,9 @@ def test_txt99_terminal_reset_entity_uniqueness_total_function_and_string_invari
     bad = dict(s); bad["transitions"] = [{"from": "pending", "event": "go", "to": "running"}]
     ok, why = validate_lifecycle_schema(bad)
     assert not ok and "未定义" in why
+
+
+def test_txt99_validate_lifecycle_rejects_duplicate_entity_ids_in_dict_mapping():
+    from v2.core.state_machine import validate_lifecycle_schema
+    ok, why = validate_lifecycle_schema({"entities": {"a": {"id": "x"}, "b": {"id": "x"}}})
+    assert not ok and "重复" in why
