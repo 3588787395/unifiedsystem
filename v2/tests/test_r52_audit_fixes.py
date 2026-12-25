@@ -418,6 +418,8 @@ def test_r70_definition_tests_execute_cases_and_spawn_rejects_failed_case(tmp_pa
     from v2.runtime.definition_tests import last_definition_test_results
     all_res = last_definition_test_results()
     assert len(all_res) >= 30 and len({r.get("body_id") for r in all_res}) >= 10
+    assert {"pool.command.feed", "pool.drain"} <= {r.get("body_id") for r in all_res}
+    assert any(r.get("test_id") == "pool.drain::inline_contract" for r in all_res)
 
 
 def test_r71_engine_event_trace_op_trace_and_six_slot_projection():

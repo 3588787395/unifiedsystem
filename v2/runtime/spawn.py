@@ -111,6 +111,15 @@ def spawn(clock: Callable[[], float] | None = None, config_dir: Path | None = No
             _ver = str(_b.get("version")) if _b.get("version") is not None else None
             _cases = load_definition_tests(base_dir, _bid, _ver)
             execute_definition_tests(base_dir, _b, _cases, _ver, keep_results=True)
+    def _run_child_tests(bs):
+        for _p in bs or []:
+            for _ch in _p.get("children") or []:
+                if isinstance(_ch, dict) and _ch.get("id"):
+                    _cv = str(_ch.get("version")) if _ch.get("version") is not None else None
+                    execute_definition_tests(base_dir, _ch, [{"name": f"{_ch['id']}::inline_contract", "kind": "contract"},
+                                                             {"name": f"{_ch['id']}::inline_property", "kind": "property"}], _cv, keep_results=True)
+                    _run_child_tests([_ch])
+    _run_child_tests(config.get("bodies"))
     # R2 资源线检查：fn 必须解析到可调用资源/生成物
     missing_fns = []
     for b in config.get("bodies", []):
