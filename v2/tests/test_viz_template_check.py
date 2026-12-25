@@ -172,3 +172,5 @@ def test_definition_tests_isolated_results_and_real_ts(tmp_path):
         execute_definition_tests(tmp_path, bad_body, [{"name": "bad_case", "kind": "assert", "expr": "False", "expect": True}])
     evs = execute_definition_tests(tmp_path, good_body, [{"name": "good_case", "kind": "contract"}])
     assert evs[0]["ts"] > 0 and [r["test_id"] for r in last_definition_test_results()] == ["good_case"]
+    with pytest.raises(ValueError, match="attr_case"):
+        execute_definition_tests(tmp_path, good_body, [{"name": "attr_case", "kind": "assert", "expr": "body.get('id') == 'good'", "expect": True}])

@@ -1,6 +1,7 @@
 """定义级测试清单加载与版本校验（TXT-12）。"""
 from __future__ import annotations
-import json, time
+import ast, json, time
+import yaml
 from pathlib import Path
 from typing import Any
 
@@ -48,14 +49,26 @@ def execute_definition_tests(config_dir: Path | str, body: dict[str, Any], cases
         ok = False
         detail = ""
         if kind == "contract":
-            ok = bool(body_id and body.get("fn") and isinstance(body.get("ui"), dict) and body["ui"])
-            detail = "body id/fn/ui 必需字段校验"
+            ok = bool(isinstance(body.get("id"), str) and body.get("id") == body_id and isinstance(body.get("fn"), str) and body.get("fn")
+                      and isinstance(body.get("ui"), dict) and body["ui"] and isinstance(body.get("version", "1.0.0"), str)
+                      and (not body.get("category") or isinstance(body.get("category"), str)))
+            detail = "body id/fn/ui/version/category 契约校验"
         elif kind == "snapshot":
-            ok = bool(json.dumps(body, ensure_ascii=False, sort_keys=True) and (base / "bodies" / body_id / "body.yaml").exists())
-            detail = "定义可规范化快照且 body.yaml 存在"
+            sp = base / "bodies" / body_id / "body.yaml"
+            ok = bool(json.dumps(body, ensure_ascii=False, sort_keys=True) and sp.exists())
+            if ok:
+                try:
+                    doc = yaml.safe_load(sp.read_text(encoding="utf-8"))
+                    if isinstance(doc, list): doc = doc[0] if doc else {}
+                    ok = isinstance(doc, dict) and doc.get("id") == body.get("id") and doc.get("fn") == body.get("fn")
+                except Exception:
+                    ok = False
+            detail = "定义可规范化快照且与 body.yaml id/fn 一致"
         elif kind == "property":
-            ok = all(k in body for k in ("id", "fn", "ui")) and isinstance(body.get("version", "1.0.0"), str)
-            detail = "定义基本属性一致性校验"
+            from ..core.state_machine import validate_lifecycle_schema
+            _state_ok, _ = validate_lifecycle_schema(body.get("state")) if body.get("state") is not None else (True, "")
+            ok = all(k in body for k in ("id", "fn", "ui")) and isinstance(body.get("version", "1.0.0"), str) and _state_ok
+            detail = "定义基本属性与生命周期 state schema 校验"
         elif kind == "assert":
             expr = str(case.get("expr") or "")
             expect = case.get("expect", True)
@@ -65,6 +78,8 @@ def execute_definition_tests(config_dir: Path | str, body: dict[str, Any], cases
             except Exception as exc:
                 ok = False; detail = f"{type(exc).__name__}: {exc}"
             if not detail: detail = f"assert {expr} == {expect}"
+            if ok and kind == "assert":
+                ok = not any(isinstance(n, (ast.Attribute, ast.Lambda)) for n in ast.walk(ast.parse(expr or "True", mode="eval")))
         else:
             detail = f"未知测试类型: {kind}"
         payload = {"test_id": str(case.get("name")), "kind": kind, "all_ok": ok, "body_id": body_id, "detail": detail}
