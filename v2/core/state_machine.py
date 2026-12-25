@@ -40,6 +40,8 @@ def validate_lifecycle_schema(schema: Any) -> tuple[bool, str]:
         if len(ids) != len(set(ids)):
             return False, "实体映射不唯一：重复实体 id"
     for inv in schema.get("invariants") or []:
+        if not isinstance(inv, str):
+            return False, "invariant 必须是可静态校验的安全字符串表达式"
         if isinstance(inv, str):
             try:
                 _tree = ast.parse(inv, mode="eval")
@@ -110,6 +112,8 @@ def check_transition(schema: Any, old_state: Any, event_kind: str, new_state: An
     if isinstance(schema.get("schema"), dict):
         schema = schema["schema"]
     for inv in schema.get("invariants") or []:
+        if not isinstance(inv, str):
+            return False, "invariant 必须是可静态校验的安全字符串表达式"
         if isinstance(inv, str):
             try:
                 _tree = ast.parse(inv, mode="eval")

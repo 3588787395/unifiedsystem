@@ -19,7 +19,7 @@ def test_monotonic_regression_rejected():
     assert not ok and ("回退" in why or "终态" in why)
 
 def test_invariant_rejected():
-    sc = {"states": ["a"], "transitions": [["a", "E", "a"]], "events": ["E"], "invariants": [lambda s: s.get("n", 0) >= 0]}
+    sc = {"states": ["a"], "transitions": [["a", "E", "a"]], "events": ["E"], "invariants": ["new_state['n'] >= 0"]}
     ok, why = check_transition(sc, {"phase": "a", "n": 1}, "E", {"phase": "a", "n": -1})
     assert not ok and "invariant" in why
 
@@ -105,3 +105,8 @@ def test_txt99_undeclared_events_still_require_total_definition_and_invariants_s
 def test_txt99_wildcard_only_transition_table_rejected():
     from v2.core.state_machine import validate_lifecycle_schema
     assert validate_lifecycle_schema({"states": ["a", "b"], "transitions": [{"from": "a", "event": "*", "to": "b"}]})[0] is False
+
+
+def test_txt99_callable_invariant_rejected_by_static_lifecycle_validation():
+    from v2.core.state_machine import validate_lifecycle_schema
+    assert validate_lifecycle_schema({"states": ["a"], "transitions": [["a", "E", "a"]], "invariants": [lambda s: True]})[0] is False
