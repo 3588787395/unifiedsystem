@@ -231,7 +231,8 @@ def cmd_run(args: argparse.Namespace) -> int:
                           "op_trace": list(engine.op_trace[-16:]), "event_trace": list(engine.event_trace[-16:]),
                           "port_errors": _pl.get("problems") or [], "ports": _ports, "port_refs": _refs,
                           "fn_trace": [{"body": x.get("body"), "fn_calls": 1, "elapsed_ms": x.get("elapsed_ms"), "in_kind": x.get("kind"), "out_kinds": [o.get("kind") for o in x.get("outputs") or []]} for x in engine.op_trace[-16:]],
-                          "states": {bid: {"slots": list((getattr(inst, "state", {}) or {}).keys()) if isinstance(getattr(inst, "state", None), dict) else [],
+                          "states": {bid: {"slots": ["L", "E", "C", "B", "S", "V"],
+                                           "slot_values": {k: ((getattr(inst, "state", {}) or {}).get(k) if isinstance(getattr(inst, "state", None), dict) and any(x in (getattr(inst, "state", {}) or {}) for x in ("L", "E", "C", "B", "S", "V")) else (getattr(inst, "state", None) if k == "L" else {})) for k in ("L", "E", "C", "B", "S", "V")},
                                            "snapshot_bytes": len(inst.snapshot_bytes()) if hasattr(inst, "snapshot_bytes") else 0,
                                            "state": getattr(inst, "state", None)} for bid, inst in engine.bodies.items()}}
                 engine.publish("engine.runtime", engine._envelope("State", "RuntimeSample", "engine", sample, now))

@@ -399,6 +399,11 @@ def test_r70_definition_tests_execute_cases_and_spawn_rejects_failed_case(tmp_pa
     tp.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
     with pytest.raises(ValueError, match="定义测试失败 factor_calc::assert_fail"):
         spawn(clock=lambda: 1.0, config_dir=cfg, artifacts_dir=tmp_path / "artifacts")
+    shutil.rmtree(cfg); shutil.copytree("v2/config", cfg)
+    spawn(clock=lambda: 1.0, config_dir=cfg, artifacts_dir=tmp_path / "artifacts2")
+    from v2.runtime.definition_tests import last_definition_test_results
+    all_res = last_definition_test_results()
+    assert len(all_res) >= 30 and len({r.get("body_id") for r in all_res}) >= 10
 
 
 def test_r71_engine_event_trace_op_trace_and_six_slot_projection():
@@ -410,5 +415,6 @@ def test_r71_engine_event_trace_op_trace_and_six_slot_projection():
     assert engine.op_trace[-1]["body"] == "b" and engine.op_trace[-1]["outputs"][0]["stream"] == "b"
     assert set(engine.op_trace[-1]["state_before"]) == {"L", "E", "C", "B", "S", "V"}
     assert engine.op_trace[-1]["state_diff"]["L"]["after"] == {"n": 1}
-    ev = engine.event_trace[-1]
-    assert ev["id"] == "Event:1" and ev["queue"] == "bus:a" and ev["consumer"] == "b" and ev["outputs"][0]["kind"] == "Out"
+    ev = next(e for e in reversed(engine.event_trace) if e.get("consumer") == "b" and e.get("status") == "delivered")
+    assert str(ev["id"]).startswith("Event:") and ev["queue"] == "bus:a" and ev["producer"] == "x"
+    assert ev["outputs"][0]["kind"] == "Out" and str(ev["outputs"][0]["id"]).startswith("Event:")

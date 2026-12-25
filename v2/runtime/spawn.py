@@ -94,7 +94,8 @@ def spawn(clock: Callable[[], float] | None = None, config_dir: Path | None = No
     _pl = lint_ports(config)
     if not _pl["ok"]:
         raise BoundaryViolation("端口协议 linter 拒绝: " + ", ".join(_pl["codes"]))
-    from .definition_tests import load_definition_tests, execute_definition_tests
+    from .definition_tests import load_definition_tests, execute_definition_tests, reset_definition_test_results
+    reset_definition_test_results()
     for _b in config.get("bodies", []):
         _bid = str(_b.get("id") or "")
         if _bid:

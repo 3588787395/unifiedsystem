@@ -38,7 +38,6 @@ def execute_definition_tests(config_dir: Path | str, body: dict[str, Any], cases
     body_id = str(body.get("id") or "")
     events: list[dict[str, Any]] = []
     global _LAST_RESULTS
-    _LAST_RESULTS = []
     for case in cases:
         kind = str(case.get("kind") or "")
         ok = False
@@ -70,6 +69,11 @@ def execute_definition_tests(config_dir: Path | str, body: dict[str, Any], cases
     if _failed:
         raise ValueError(f"定义测试失败 {_failed[0].get('test_id')}: {_failed[0].get('detail')}")
     return events
+
+
+def reset_definition_test_results() -> None:
+    global _LAST_RESULTS
+    _LAST_RESULTS = []
 
 
 def last_definition_test_results() -> list[dict[str, Any]]:

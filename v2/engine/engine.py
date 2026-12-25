@@ -82,7 +82,6 @@ class Engine:
                 _diff = {k: {"before": prev_state.get(k) if isinstance(prev_state, dict) else None,
                              "after": state.get(k) if isinstance(state, dict) else None}
                          for k in _slots if not isinstance(prev_state, dict) or not isinstance(state, dict) or prev_state.get(k) != state.get(k)}
-                _outputs = [{"stream": o.get("stream"), "kind": o.get("kind"), "payload": o.get("payload")} for o in out if isinstance(o, dict)]
                 _def_slots = ("L", "E", "C", "B", "S", "V")
                 def _slot_view(st):
                     if isinstance(st, dict) and any(k in st for k in _def_slots):
@@ -90,31 +89,46 @@ class Engine:
                     return {"L": st, "E": {}, "C": {}, "B": {}, "S": {}, "V": {}}
                 _vb, _va = _slot_view(prev_state), _slot_view(state)
                 _slot_diff = {k: {"before": _vb.get(k), "after": _va.get(k)} for k in _def_slots if _vb.get(k) != _va.get(k)}
+                _outputs = []
+                out_item_by_stream = {}
+                for out_item in out:
+                    out_stream = out_item.get("stream", "")
+                    if not out_stream:
+                        raise ValueError(f"{body_id} 产出事件缺 stream")
+                    _env = self._envelope(out_item.get("category", "Event"), out_item.get("kind", "Event"), body_id, out_item.get("payload", {}), self.clock(), out_item.get("meta", {}))
+                    self.publish(out_stream, _env)
+                    _outputs.append({"id": _env["id"], "seq": _env["seq"], "stream": out_stream, "kind": out_item.get("kind", "Event"),
+                                     "payload": out_item.get("payload", {})})
+                    out_item_by_stream[out_stream] = _env["id"]
+                    count["out"] += 1
+                    self._remember(self.deliveries, {"from": body_id, "stream": out_stream, "kind": out_item.get("kind", "Event")})
                 self._remember(self.op_trace, {"seq": event.get("seq"), "event_id": event.get("id"), "kind": event.get("kind"),
                                                "subject": event.get("subject"), "body": body_id, "stream": stream_name,
                                                "state_before": _vb, "state_after": _va,
                                                "state_diff": _slot_diff, "raw_diff": _diff, "outputs": _outputs,
                                                "elapsed_ms": _elapsed_ms})
-                self._remember(self.event_trace, {"id": event.get("id"), "seq": event.get("seq"), "kind": event.get("kind"),
-                                                  "subject": event.get("subject"), "payload": event.get("payload"),
-                                                  "stream": stream_name, "queue": f"bus:{stream_name}", "consumer": body_id,
-                                                  "outputs": _outputs})
-                for out_item in out:
-                    out_stream = out_item.get("stream", "")
-                    if not out_stream:
-                        raise ValueError(f"{body_id} 产出事件缺 stream")
-                    self.publish(
-                        out_stream,
-                        self._envelope(out_item.get("category", "Event"), out_item.get("kind", "Event"), body_id, out_item.get("payload", {}), self.clock(), out_item.get("meta", {})),
-                    )
-                    count["out"] += 1
-                    self._remember(self.deliveries, {"from": body_id, "stream": out_stream, "kind": out_item.get("kind", "Event")})
+                _hit = next((_e for _e in reversed(self.event_trace) if _e.get("id") == event.get("id") and _e.get("status") == "enqueued"), None)
+                if _hit is not None:
+                    _hit.update({"status": "delivered", "consumer": body_id, "outputs": _outputs})
+                else:
+                    self._remember(self.event_trace, {"id": event.get("id"), "seq": event.get("seq"), "kind": event.get("kind"),
+                                                      "subject": event.get("subject"), "payload": event.get("payload"),
+                                                      "stream": stream_name, "queue": f"bus:{stream_name}", "queue_depth": 0,
+                                                      "producer": event.get("subject"), "consumers": [body_id], "status": "delivered",
+                                                      "consumer": body_id, "outputs": _outputs})
                 routed += 1
         return routed
 
     # ================================================= 3. 背压传导（无判断，只登记）
     def publish(self, stream_name: str, envelope: dict[str, Any]) -> str:
         signal = self.bus.publish(stream_name, envelope)
+        _st = self.bus.streams.get(stream_name)
+        self._remember(self.event_trace, {"id": envelope.get("id"), "seq": envelope.get("seq"), "kind": envelope.get("kind"),
+                                          "subject": envelope.get("subject"), "payload": envelope.get("payload"),
+                                          "stream": stream_name, "queue": f"bus:{stream_name}",
+                                          "queue_depth": len(_st.buffer) if _st is not None else 0,
+                                          "producer": envelope.get("subject"), "consumers": list(self.bus.subscribers(stream_name)),
+                                          "status": "enqueued", "outputs": []})
         if signal != "ok":
             self._remember(self.trace, {"seq": envelope["seq"], "kind": "backpressure", "stream": stream_name, "signal": signal})
         return signal
