@@ -247,3 +247,20 @@ def test_template_runner_frozen_sha_rejects_modified_runner(monkeypatch):
     monkeypatch.setattr(m, "_EXPECTED_RUNNER_SHA", "0" * 64)
     with pytest.raises(RuntimeError, match="冻结期望"):
         m.template_self_test_events(BASE, ["factor"])
+
+
+def test_template_runner_resists_popen_monkeypatch(monkeypatch):
+    from v2.seal.viz_template_check import template_self_test_events
+    import json, subprocess
+    bad = {"t": {"applies_to": ["x"], "slot_schema": {"title": "str"}, "defaults": {"title": "ok"}, "render": "title", "self_test": "render(title) == 'bad'"}}
+    class FakeP:
+        def __init__(self, *a, **k):
+            pass
+        def communicate(self, req=None, timeout=None):
+            # 构造一个自洽的伪造输出也不能绕过真实 OS 子进程校验
+            return json.dumps({"runner_id": "viz-test-runner:999", "config_digest": "x", "runner_sha": "0" * 64,
+                               "nonce": "x", "request_digest": "x", "events": []}), ""
+        returncode = 0
+    monkeypatch.setattr(subprocess, "Popen", FakeP)
+    ev = template_self_test_events(bad, ["x"])
+    assert ev[0]["payload"]["all_ok"] is False

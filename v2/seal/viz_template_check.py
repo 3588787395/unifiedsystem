@@ -1,6 +1,6 @@
 """可视化模板 V1–V6 强制检查（TXT-68 / TXT-126）。"""
 from __future__ import annotations
-import ast, hashlib, json, os, subprocess, sys, time
+import ast, hashlib, json, os, subprocess, sys, tempfile, time
 from pathlib import Path
 from typing import Any
 
@@ -160,15 +160,35 @@ def template_self_test_events(templates: Any, categories: list[str]) -> list[dic
     nonce = os.urandom(16).hex()
     request_digest = hashlib.sha256(f"{nonce}:{config_digest}".encode("utf-8")).hexdigest()
     req = json.dumps({"templates": templates, "categories": cats, "config_digest": config_digest, "nonce": nonce}, ensure_ascii=False)
-    proc = subprocess.Popen([sys.executable, "-m", "v2.runtime.viz_test_runner"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                            stderr=subprocess.PIPE, text=True, cwd=str(repo_root), env=env)
-    try:
-        stdout, stderr = proc.communicate(req, timeout=60)
-    except subprocess.TimeoutExpired:
-        proc.kill(); proc.communicate()
-        raise RuntimeError("模板独立 runner 超时")
-    if proc.returncode != 0:
-        raise RuntimeError(f"模板独立 runner 失败 rc={proc.returncode}: {(stderr or '').strip()[:300]}")
+    if hasattr(os, "posix_spawn"):
+        with tempfile.TemporaryDirectory(prefix="viz-runner-") as td:
+            ip = Path(td) / "in.json"; op = Path(td) / "out.json"; ep = Path(td) / "err.txt"
+            ip.write_text(req, encoding="utf-8")
+            with ip.open("r") as fi, op.open("w") as fo, ep.open("w") as fe:
+                actions = [(os.POSIX_SPAWN_DUP2, fi.fileno(), 0), (os.POSIX_SPAWN_DUP2, fo.fileno(), 1), (os.POSIX_SPAWN_DUP2, fe.fileno(), 2)]
+                pid = os.posix_spawn(sys.executable, [sys.executable, "-m", "v2.runtime.viz_test_runner"], env, file_actions=actions)
+            deadline = time.time() + 60.0; status = None
+            while time.time() < deadline:
+                wpid, st = os.waitpid(pid, os.WNOHANG)
+                if wpid == pid:
+                    status = st; break
+                time.sleep(0.01)
+            if status is None:
+                try: os.kill(pid, 9); os.waitpid(pid, 0)
+                except Exception: pass
+                raise RuntimeError("模板独立 runner 超时")
+            rc = os.waitstatus_to_exitcode(status)
+            stdout = op.read_text(encoding="utf-8", errors="replace"); stderr = ep.read_text(encoding="utf-8", errors="replace")
+    else:
+        proc = subprocess.Popen([sys.executable, "-m", "v2.runtime.viz_test_runner"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, text=True, cwd=str(repo_root), env=env)
+        try:
+            stdout, stderr = proc.communicate(req, timeout=60)
+        except subprocess.TimeoutExpired:
+            proc.kill(); proc.communicate(); raise RuntimeError("模板独立 runner 超时")
+        rc = proc.returncode
+    if rc != 0:
+        raise RuntimeError(f"模板独立 runner 失败 rc={rc}: {(stderr or '').strip()[:300]}")
     try:
         out = json.loads(stdout)
     except Exception as exc:

@@ -216,8 +216,10 @@ def r6() -> dict[str, Any]:
                 if cq.exists() and cq not in seen: queue.append(cq)
         missing = sorted(set(missing))
         _actual_files = [rel for rel, _ in frozen]
+        _runner_sha = hashlib.sha256((ROOT / "v2/runtime/viz_test_runner.py").read_bytes()).hexdigest()
         _meta_ok = (b.get("frozen_files") == _actual_files and b.get("core_scope_files") == core_frozen
-                    and b.get("engine_files") == [rel for rel, _ in frozen if rel.startswith("v2/engine/")])
+                    and b.get("engine_files") == [rel for rel, _ in frozen if rel.startswith("v2/engine/")]
+                    and b.get("viz_runner_sha256") == _runner_sha)
         baseline_ok = (not missing and _meta_ok and cur.hexdigest() == b.get("sha256") and loc_tool.report()["engine"]["lines"] <= int(b.get("engine_lines", 0))
                        and total_lines <= int(b.get("core_scope_lines", 0)))
         if missing: changed.append("engine-core-import-closure:" + ",".join(missing))
