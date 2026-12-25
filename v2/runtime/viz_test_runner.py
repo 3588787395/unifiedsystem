@@ -23,6 +23,11 @@ def main() -> int:
     runner_sha = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     factory = EnvelopeFactory()
     runner_id = f"viz-test-runner:{os.getpid()}"
+    body_results = []
+    for i, bc in enumerate(req.get("body_checks") or []):
+        bres = check_visual_templates(templates, str(bc.get("category") or "default"), bc.get("params"))
+        body_results.append({"index": i, "id": str(bc.get("id") or ""), "category": str(bc.get("category") or "default"),
+                             "ok": bool(bres["ok"]), "errors": bres["errors"]})
     out = []
     for cat in sorted(set(categories)):
         res = check_visual_templates(templates, cat)
@@ -37,7 +42,7 @@ def main() -> int:
         ev["meta"] = {"runner_id": runner_id, "config_digest": config_digest, "runner_sha": runner_sha, "request_digest": request_digest}
         out.append(ev)
     json.dump({"runner_id": runner_id, "config_digest": config_digest, "runner_sha": runner_sha,
-               "nonce": nonce, "request_digest": request_digest, "events": out}, sys.stdout, ensure_ascii=False)
+               "nonce": nonce, "request_digest": request_digest, "events": out, "body_results": body_results}, sys.stdout, ensure_ascii=False)
     return 0
 
 

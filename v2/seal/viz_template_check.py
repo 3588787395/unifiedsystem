@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 _PURE_SAFE = {"str", "int", "float", "bool", "len", "min", "max", "sum", "sorted", "round", "abs"}
-_EXPECTED_RUNNER_SHA = "3d9a9fce668ed1346b6ea5401091267b35ef3b327bcc7170bbdeebabb6faae79"
+_EXPECTED_RUNNER_SHA = "866f5815b5873c9343e3d8568fd7c12d273c2aa82bcc9da0b0721e90cd7a375b"
 
 def _pure_render(render: Any) -> bool:
     # 仅接受可静态验证的纯表达式；任意 callable 无法静态证明纯性，按不通过处理
@@ -138,15 +138,19 @@ def check_visual_templates(templates: Any, category: str, params: dict[str, Any]
 
 
 _LAST_TEMPLATE_TEST_RESULTS: list[dict[str, Any]] = []
+_LAST_TEMPLATE_BODY_RESULTS: list[dict[str, Any]] = []
 
 
-def template_self_test_events(templates: Any, categories: list[str]) -> list[dict[str, Any]]:
-    """通过独立进程 runner 执行模板自测，产出并登记正式 8 字段 TestResultEvent。"""
-    global _LAST_TEMPLATE_TEST_RESULTS
-    _LAST_TEMPLATE_TEST_RESULTS = []
+def template_self_test_events(templates: Any, categories: list[str], body_checks: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+    """通过独立进程 runner 执行模板自测与可选 body V1–V6 检查，产出并登记正式 8 字段 TestResultEvent。"""
+    global _LAST_TEMPLATE_TEST_RESULTS, _LAST_TEMPLATE_BODY_RESULTS
+    _LAST_TEMPLATE_TEST_RESULTS = []; _LAST_TEMPLATE_BODY_RESULTS = []
     cats = sorted(set(str(c) for c in categories))
+    _raw_obj = {"templates": templates, "categories": cats}
+    if body_checks is not None:
+        _raw_obj["body_checks"] = body_checks
     try:
-        raw = json.dumps({"templates": templates, "categories": cats}, ensure_ascii=False, sort_keys=True)
+        raw = json.dumps(_raw_obj, ensure_ascii=False, sort_keys=True)
     except TypeError as exc:
         raise ValueError(f"可视化模板不是纯 JSON 配置，拒绝独立 runner: {exc}") from exc
     config_digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()
@@ -159,14 +163,20 @@ def template_self_test_events(templates: Any, categories: list[str]) -> list[dic
     env["PYTHONPATH"] = str(repo_root) + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
     nonce = os.urandom(16).hex()
     request_digest = hashlib.sha256(f"{nonce}:{config_digest}".encode("utf-8")).hexdigest()
-    req = json.dumps({"templates": templates, "categories": cats, "config_digest": config_digest, "nonce": nonce}, ensure_ascii=False)
+    _req_obj = {"templates": templates, "categories": cats, "config_digest": config_digest, "nonce": nonce}
+    if body_checks is not None:
+        _req_obj["body_checks"] = body_checks
+    req = json.dumps(_req_obj, ensure_ascii=False)
+    # -I 隔离用户 site/PYTHONPATH，bootstrap 强制把真实 repo root 放到 sys.path 首位，防止 cwd 伪造 v2 包影子
+    _boot = "import sys,runpy; sys.path.insert(0,sys.argv[1]); runpy.run_module('v2.runtime.viz_test_runner', run_name='__main__')"
+    _cmd = [sys.executable, "-I", "-c", _boot, str(repo_root)]
     if hasattr(os, "posix_spawn"):
         with tempfile.TemporaryDirectory(prefix="viz-runner-") as td:
             ip = Path(td) / "in.json"; op = Path(td) / "out.json"; ep = Path(td) / "err.txt"
             ip.write_text(req, encoding="utf-8")
             with ip.open("r") as fi, op.open("w") as fo, ep.open("w") as fe:
                 actions = [(os.POSIX_SPAWN_DUP2, fi.fileno(), 0), (os.POSIX_SPAWN_DUP2, fo.fileno(), 1), (os.POSIX_SPAWN_DUP2, fe.fileno(), 2)]
-                pid = os.posix_spawn(sys.executable, [sys.executable, "-m", "v2.runtime.viz_test_runner"], env, file_actions=actions)
+                pid = os.posix_spawn(sys.executable, _cmd, env, file_actions=actions)
             deadline = time.time() + 60.0; status = None
             while time.time() < deadline:
                 wpid, st = os.waitpid(pid, os.WNOHANG)
@@ -180,7 +190,7 @@ def template_self_test_events(templates: Any, categories: list[str]) -> list[dic
             rc = os.waitstatus_to_exitcode(status)
             stdout = op.read_text(encoding="utf-8", errors="replace"); stderr = ep.read_text(encoding="utf-8", errors="replace")
     else:
-        proc = subprocess.Popen([sys.executable, "-m", "v2.runtime.viz_test_runner"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        proc = subprocess.Popen(_cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                 stderr=subprocess.PIPE, text=True, cwd=str(repo_root), env=env)
         try:
             stdout, stderr = proc.communicate(req, timeout=60)
@@ -206,6 +216,11 @@ def template_self_test_events(templates: Any, categories: list[str]) -> list[dic
            or meta.get("runner_id") != out.get("runner_id") or meta.get("config_digest") != config_digest \
            or meta.get("runner_sha") != runner_sha or meta.get("request_digest") != request_digest or not ev.get("ts"):
             raise RuntimeError("模板独立 runner 事件信封非法")
+    _brs = out.get("body_results") or []
+    if body_checks is not None and (not isinstance(_brs, list) or len(_brs) != len(body_checks)
+                                    or [r.get("index") for r in _brs] != list(range(len(body_checks)))):
+        raise RuntimeError("模板独立 runner body 检查数量或索引不一致")
+    _LAST_TEMPLATE_BODY_RESULTS = [dict(r) for r in _brs]
     from ..runtime.test_registry import discard_test_results, register_test_event
     discard_test_results(lambda e: str((e.get("payload") or {}).get("test_id", "")).startswith("viz_template::"))
     for ev in events:
@@ -216,3 +231,7 @@ def template_self_test_events(templates: Any, categories: list[str]) -> list[dic
 
 def last_template_test_results() -> list[dict[str, Any]]:
     return list(_LAST_TEMPLATE_TEST_RESULTS)
+
+
+def last_template_body_results() -> list[dict[str, Any]]:
+    return list(_LAST_TEMPLATE_BODY_RESULTS)

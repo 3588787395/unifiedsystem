@@ -49,16 +49,7 @@ def artifact_source(body: dict[str, Any], definition: dict[str, Any], meta: Any 
 def generate(config: dict[str, Any], definitions: dict[str, dict[str, Any]], out_dir: Path, meta: Any = None) -> dict[str, dict[str, Any]]:
     # TXT-68：生成前无条件执行 V1–V6 模板强制检查，缺失模板直接拒绝生成
     if isinstance(config, dict):
-        from .seal.viz_template_check import check_visual_templates
-        def _check_bodies(bs):
-            for _b in bs or []:
-                _cat = str(_b.get("category") or "default")
-                _res = check_visual_templates(config.get("visual_templates"), _cat, _b.get("params"))
-                if not _res["ok"]:
-                    raise ValueError(f"可视化模板检查失败 body={_b.get('id')} category={_cat}: " + ",".join(e["code"] for e in _res["errors"]))
-                _check_bodies(_b.get("children"))
-        _check_bodies(config.get("bodies"))
-        from .seal.viz_template_check import template_self_test_events
+        from .seal.viz_template_check import template_self_test_events, last_template_body_results
         def _collect(bs):
             out = []
             for _b in bs or []:
@@ -66,8 +57,19 @@ def generate(config: dict[str, Any], definitions: dict[str, dict[str, Any]], out
                     out.append(str(_b.get("category") or "default"))
                     out.extend(_collect(_b.get("children")))
             return out
+        def _flatten(bs):
+            out = []
+            for _b in bs or []:
+                if isinstance(_b, dict):
+                    out.append({"id": str(_b.get("id") or ""), "category": str(_b.get("category") or "default"), "params": _b.get("params")})
+                    out.extend(_flatten(_b.get("children")))
+            return out
         _cats = _collect(config.get("bodies"))
-        _evs = template_self_test_events(config.get("visual_templates"), _cats)
+        _body_checks = _flatten(config.get("bodies"))
+        _evs = template_self_test_events(config.get("visual_templates"), _cats, body_checks=_body_checks)
+        for _b, _r in zip(_body_checks, last_template_body_results()):
+            if not _r.get("ok"):
+                raise ValueError(f"可视化模板检查失败 body={_b.get('id')} category={_b.get('category')}: " + ",".join(e["code"] for e in (_r.get("errors") or [])))
         from .runtime.test_registry import registry_events
         _reg = {e["payload"].get("test_id"): e for e in registry_events() if isinstance(e.get("payload"), dict)}
         _required = {"id", "ts", "seq", "category", "kind", "subject", "payload", "meta"}

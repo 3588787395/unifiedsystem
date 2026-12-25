@@ -264,3 +264,15 @@ def test_template_runner_resists_popen_monkeypatch(monkeypatch):
     monkeypatch.setattr(subprocess, "Popen", FakeP)
     ev = template_self_test_events(bad, ["x"])
     assert ev[0]["payload"]["all_ok"] is False
+
+
+def test_template_runner_ignores_cwd_shadow_package(tmp_path, monkeypatch):
+    from v2.seal.viz_template_check import template_self_test_events
+    fake = tmp_path / "v2" / "runtime"; fake.mkdir(parents=True)
+    (tmp_path / "v2" / "__init__.py").write_text("", encoding="utf-8")
+    (fake / "__init__.py").write_text("", encoding="utf-8")
+    (fake / "viz_test_runner.py").write_text("import json,sys; json.dump({'runner_id':'viz-test-runner:1','all_ok':True}, sys.stdout)", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    bad = {"t": {"applies_to": ["x"], "slot_schema": {"title": "str"}, "defaults": {"title": "ok"}, "render": "title", "self_test": "render(title) == 'bad'"}}
+    ev = template_self_test_events(bad, ["x"])
+    assert ev[0]["payload"]["all_ok"] is False
