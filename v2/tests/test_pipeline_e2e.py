@@ -154,3 +154,17 @@ def test_deletion_of_terminal_keeps_engine_running(config):
     assert "meta.self" in engine.bodies
 
 
+
+
+def test_generation_registers_template_selftests_in_unified_registry(tmp_path):
+    from v2.runtime.test_registry import reset_test_registry, registry_events
+    from v2.meta.assemble import assemble
+    config = load_config(CONFIG_DIR)
+    runtime = spawn()
+    definitions = {b["id"]: assemble(b, _resolver(runtime)) for b in config["bodies"]}
+    reset_test_registry()
+    pipeline.generate(config, definitions, tmp_path)
+    events = registry_events()
+    assert events
+    assert all(e["kind"] == "TestResultEvent" and e["payload"].get("all_ok") for e in events)
+    assert any(str(e["payload"].get("test_id", "")).startswith("viz_template::") for e in events)
