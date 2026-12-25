@@ -1,5 +1,5 @@
 {
-  "generated_at": 1798161112.6038287,
+  "generated_at": 1798161198.3807309,
   "rule": "test mtime_ns <= impl mtime_ns 且双方 sha256 留档；违反由 check 拒绝并定位",
   "entries": [
     {
@@ -548,7 +548,7 @@
       "test_sha256": "966aa12667e4b5620b161ac9e6ef1fe9ee3e33ee66ff07ac6ff61e607436381a",
       "impl_sha256": "3021f716023a9960055662dec25a2855c95d962796fc6d570dae729ba563ca35",
       "test_mtime_ns": 1798161085094113000,
-      "impl_mtime_ns": 1798161112122230945,
+      "impl_mtime_ns": 1798161197888514157,
       "order_ok_at_record": true
     },
     {
@@ -806,10 +806,10 @@
     {
       "test": "v2/tests/test_state_machine.py",
       "impl": "v2/core/state_machine.py",
-      "test_sha256": "b65d09860a5efbb1ac3fa92b794784f8c23a55a4f206f1cafd8cefa28b1b761f",
-      "impl_sha256": "54fd5a070b944cdd252177df31ce7114aecf8ac86d39acffdcfb748f318b4020",
-      "test_mtime_ns": 1798160511843572000,
-      "impl_mtime_ns": 1798160889464524000,
+      "test_sha256": "f97d4ce255b2513d0693e4ea8e3fef0983fafd995e648d53b1709821be334777",
+      "impl_sha256": "e509020b13f2bdbbd7ac7e9a95225cd0c3acdec702eb544f5f25e24f71177fae",
+      "test_mtime_ns": 1798161196494322000,
+      "impl_mtime_ns": 1798161197890514164,
       "order_ok_at_record": true
     },
     {
@@ -845,7 +845,7 @@
       "test_sha256": "966aa12667e4b5620b161ac9e6ef1fe9ee3e33ee66ff07ac6ff61e607436381a",
       "impl_sha256": "ee6dfe9b938711b6fc93113bdfa15ec97b1e6fe1e24b7211a507f0d42c1a1f9a",
       "test_mtime_ns": 1798161085094113000,
-      "impl_mtime_ns": 1798161112127230961,
+      "impl_mtime_ns": 1798161197891514167,
       "order_ok_at_record": true
     }
   ],

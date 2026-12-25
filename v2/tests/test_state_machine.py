@@ -1,13 +1,13 @@
 import pytest
 from v2.core.state_machine import check_transition
 
-S = {"states": ["draft", "running", "done"], "transitions": [{"from": "draft", "event": "StartEvent", "to": "running"}, {"from": "running", "event": "DoneEvent", "to": "done"}], "monotonic": True}
+S = {"states": ["draft", "running", "done"], "transitions": [{"from": "draft", "event": "StartEvent", "to": "running"}, {"from": "draft", "event": "DoneEvent", "to": "draft"}, {"from": "running", "event": "StartEvent", "to": "running"}, {"from": "running", "event": "DoneEvent", "to": "done"}, {"from": "done", "event": "StartEvent", "to": "done"}, {"from": "done", "event": "DoneEvent", "to": "done"}], "monotonic": True, "events": ["StartEvent", "DoneEvent"]}
 
 def test_valid_transition():
     assert check_transition(S, {"phase": "draft"}, "StartEvent", {"phase": "running"})[0]
 
 def test_illegal_transition_rejected():
-    ok, why = check_transition(S, {"phase": "draft"}, "DoneEvent", {"phase": "done"})
+    ok, why = check_transition(S, {"phase": "draft"}, "BogusEvent", {"phase": "done"})
     assert not ok and "非法转移" in why
 
 def test_unknown_state_rejected():
@@ -19,7 +19,7 @@ def test_monotonic_regression_rejected():
     assert not ok and ("回退" in why or "终态" in why)
 
 def test_invariant_rejected():
-    sc = {"states": ["a"], "transitions": [["a", "E", "a"]], "invariants": [lambda s: s.get("n", 0) >= 0]}
+    sc = {"states": ["a"], "transitions": [["a", "E", "a"]], "events": ["E"], "invariants": [lambda s: s.get("n", 0) >= 0]}
     ok, why = check_transition(sc, {"phase": "a", "n": 1}, "E", {"phase": "a", "n": -1})
     assert not ok and "invariant" in why
 
@@ -47,7 +47,7 @@ def test_assemble_wrapped_schema_and_inplace_mutation_restored():
     from v2.engine.snapshot import SnapshotStore
     from types import SimpleNamespace
     from v2.meta.assemble import assemble
-    sc = {"states": ["a", "b"], "transitions": [["a", "E", "b"]]}
+    sc = {"states": ["a", "b"], "transitions": [["a", "E", "b"], ["b", "E", "b"]]}
     class R:
         def resolve(self, ref): return lambda b, e, en: (b.state, [])
     d = assemble({"id": "x.y", "version": "1.0.0", "fn": "f", "ui": {}, "state": {"schema": sc, "version": "1.0.0"}, "produce": [{"stream": "s"}]}, R())
@@ -93,3 +93,10 @@ def test_txt99_validate_lifecycle_rejects_duplicate_entity_ids_in_dict_mapping()
     from v2.core.state_machine import validate_lifecycle_schema
     ok, why = validate_lifecycle_schema({"entities": {"a": {"id": "x"}, "b": {"id": "x"}}})
     assert not ok and "重复" in why
+
+
+def test_txt99_undeclared_events_still_require_total_definition_and_invariants_static_safe():
+    from v2.core.state_machine import validate_lifecycle_schema
+    assert not validate_lifecycle_schema({"states": ["a", "b"], "transitions": [["a", "E", "b"]]})[0]
+    assert not validate_lifecycle_schema({"states": ["a"], "transitions": [["a", "E", "a"]], "invariants": ["state.get('x') > 0"]})[0]
+    assert validate_lifecycle_schema({"states": ["a"], "transitions": [["a", "E", "a"]], "invariants": ["new_state['x'] >= 0"]})[0]

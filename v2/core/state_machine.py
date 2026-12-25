@@ -39,27 +39,40 @@ def validate_lifecycle_schema(schema: Any) -> tuple[bool, str]:
         ids = [str(v.get("id")) if isinstance(v, dict) and v.get("id") is not None else str(k) for k, v in ents.items()]
         if len(ids) != len(set(ids)):
             return False, "实体映射不唯一：重复实体 id"
+    for inv in schema.get("invariants") or []:
+        if isinstance(inv, str):
+            try:
+                _tree = ast.parse(inv, mode="eval")
+            except SyntaxError as exc:
+                return False, f"invariant 语法非法: {exc}"
+            if any(isinstance(n, (ast.Call, ast.Attribute, ast.Lambda, ast.Import, ast.ImportFrom)) for n in ast.walk(_tree)):
+                return False, "invariant 不允许调用/属性访问"
+            for n in ast.walk(_tree):
+                if isinstance(n, ast.Name) and n.id not in {"state", "new_state", "old_state", "True", "False", "None"}:
+                    return False, f"invariant 引用未知名称: {n.id}"
     states = schema.get("states") or []
     trans = schema.get("transitions")
     if not states or not isinstance(trans, list) or not trans:
         return True, ""
     events = schema.get("events")
     triggers = schema.get("triggers")
-    if events is None and not schema.get("total"):
-        return True, ""  # 兼容稀疏转移表：未声明事件全集时不要求全定义
     evs = list(events) if isinstance(events, (list, tuple)) else []
     trs = list(triggers) if isinstance(triggers, (list, tuple)) else []
     for t in trans:
         if isinstance(t, dict):
             if t.get("event") not in (None, "*") and t.get("event") not in evs: evs.append(t.get("event"))
             if t.get("trigger") not in (None, "*") and t.get("trigger") not in trs: trs.append(t.get("trigger"))
+        elif isinstance(t, (list, tuple)) and len(t) == 3 and t[1] not in (None, "*") and t[1] not in evs:
+            evs.append(t[1])
     trs = trs or ["*"]
+    if not evs:
+        return True, ""
     defined = set()
     for t in trans:
         if isinstance(t, dict):
             tf, te, ttr = t.get("from"), t.get("event") or t.get("event_kind") or "*", t.get("trigger") or "*"
         elif isinstance(t, (list, tuple)) and len(t) == 3:
-            tf, te, ttr = t
+            tf, te, ttr = t[0], t[1], "*"
         else:
             continue
         if tf == "*": defined.add(("*", te, ttr))
@@ -96,6 +109,17 @@ def check_transition(schema: Any, old_state: Any, event_kind: str, new_state: An
     if not isinstance(schema, dict): return True, ""
     if isinstance(schema.get("schema"), dict):
         schema = schema["schema"]
+    for inv in schema.get("invariants") or []:
+        if isinstance(inv, str):
+            try:
+                _tree = ast.parse(inv, mode="eval")
+            except SyntaxError as exc:
+                return False, f"invariant 语法非法: {exc}"
+            if any(isinstance(n, (ast.Call, ast.Attribute, ast.Lambda, ast.Import, ast.ImportFrom)) for n in ast.walk(_tree)):
+                return False, "invariant 不允许调用/属性访问"
+            for n in ast.walk(_tree):
+                if isinstance(n, ast.Name) and n.id not in {"state", "new_state", "old_state", "True", "False", "None"}:
+                    return False, f"invariant 引用未知名称: {n.id}"
     states = schema.get("states") or []
     trans = schema.get("transitions") or []
     if not states and not trans: return True, ""
