@@ -103,3 +103,11 @@ def test_self_test_mutation_discrimination_required():
 def test_numeric_slot_mutation_typeerror_not_misclassified_as_failed_selftest():
     t = {"t": {"applies_to": ["x"], "slot_schema": {"limit": "int"}, "defaults": {"limit": 3}, "render": "limit + 1", "self_test": "render(limit) == 4"}}
     assert check_visual_templates(t, "x")["ok"] is True
+
+
+def test_mutation_exception_counts_as_killed():
+    for t in [
+        {"t": {"applies_to": ["x"], "slot_schema": {"items": "list"}, "defaults": {"items": [1]}, "render": "items[0]", "self_test": "render(items) == 1"}},
+        {"t": {"applies_to": ["x"], "slot_schema": {"count": "int"}, "defaults": {"count": 1}, "render": "10 // (count - 2)", "self_test": "render(count) == -10"}},
+    ]:
+        assert check_visual_templates(t, "x")["ok"] is True

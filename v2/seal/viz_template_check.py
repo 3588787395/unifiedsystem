@@ -69,11 +69,11 @@ def check_visual_templates(templates: Any, category: str, params: dict[str, Any]
             has_runtime_ref = any(isinstance(n, (ast.Call, ast.Name, ast.Attribute)) and (not isinstance(n, ast.Name) or n.id not in {"True", "False", "None"}) for n in ast.walk(tree))
             if has_runtime_ref and not any(isinstance(n, (ast.Attribute, ast.Lambda)) for n in ast.walk(tree)):
                 _code = compile(tree, "<self_test>", "eval")
-                def _eval_st(_d):
+                def _eval_st(_d, _mut=False):
                     try:
                         return eval(_code, {"__builtins__": {}}, {**_safe, **_d, "render": _mk_render(_d)}) is True
                     except Exception:
-                        return None
+                        return False  # 自测/变异求值抛错均不通过；变异时即视为被杀死
                 ok_test = _eval_st(_defaults) is True
                 if ok_test:
                     mutated = []
@@ -85,7 +85,7 @@ def check_visual_templates(templates: Any, category: str, params: dict[str, Any]
                         elif isinstance(_v, list): _mv = []
                         elif isinstance(_v, dict): _mv = {}
                         else: _mv = "x"
-                        mutated.append(_eval_st({**_defaults, _k: _mv}))
+                        mutated.append(_eval_st({**_defaults, _k: _mv}, True))
                     ok_test = any(m is False for m in mutated)
         except Exception:
             ok_test = False
