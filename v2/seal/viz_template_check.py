@@ -31,7 +31,7 @@ def check_visual_templates(templates: Any, category: str, params: dict[str, Any]
         rows = [dict(v) for v in templates if isinstance(v, dict)]
     if not rows:
         return {"ok": False, "errors": [{"code": "V1", "detail": f"类别 {category} 无可视化模板"}], "template": None}
-    candidates = [t for t in rows if category in (t.get("applies_to") or [])]
+    candidates = [t for t in rows if isinstance(t.get("applies_to"), list) and category in t.get("applies_to")]
     if not candidates:
         return {"ok": False, "errors": [{"code": "V2", "detail": f"模板 applies_to 未包含类别 {category}"}], "template": None}
     tpl = candidates[0]
@@ -51,7 +51,10 @@ def check_visual_templates(templates: Any, category: str, params: dict[str, Any]
     else:
         _defaults = dict(_raw_defaults)
     p = dict(_defaults)
-    if params: p.update(params)
+    if params is not None and not isinstance(params, dict):
+        errors.append({"code": "V6", "detail": "params 必须为对象"})
+    elif params:
+        p.update(params)
     _safe = {"str": str, "int": int, "float": float, "bool": bool, "len": len, "min": min, "max": max, "sum": sum, "sorted": sorted, "round": round, "abs": abs}
     _render_ast = None
     if isinstance(tpl.get("render"), str) and not any(e["code"] == "V4" for e in errors):
@@ -112,11 +115,14 @@ def check_visual_templates(templates: Any, category: str, params: dict[str, Any]
                 errors.append({"code": "V4", "detail": "render 求值结果类型非法"})
         except Exception as exc:
             errors.append({"code": "V4", "detail": f"render 元测试求值失败: {exc}"})
-    for i, rule in enumerate(tpl.get("anomaly_rules") or []):
+    _rules = tpl.get("anomaly_rules") or []
+    if not isinstance(_rules, list):
+        errors.append({"code": "V5", "detail": "anomaly_rules 必须为列表"})
+        _rules = []
+    for i, rule in enumerate(_rules):
         ok_rule = False
         if callable(rule):
-            try: ok_rule = bool(rule(p))
-            except Exception: ok_rule = False
+            ok_rule = False  # 纯配置禁止可调用规则
         elif isinstance(rule, str):
             try:
                 _tree = ast.parse(rule, mode="eval")

@@ -119,3 +119,12 @@ def test_malformed_defaults_and_boundary_inputs_do_not_crash():
     bad = {"t": {"applies_to": ["x"], "slot_schema": {"title": "str"}, "render": "title", "defaults": "bad"}}
     r = check_visual_templates(bad, "x")
     assert not r["ok"] and any(e["code"] == "V6" and "defaults" in e["detail"] for e in r["errors"])
+
+
+def test_params_non_dict_and_callable_anomaly_rule_rejected():
+    t = copy.deepcopy(BASE)
+    assert check_visual_templates(t, "factor", "bad")["errors"][0]["code"] == "V6"
+    bad = copy.deepcopy(BASE); bad["tpl"]["anomaly_rules"] = [lambda p: True]
+    assert "V5" in [e["code"] for e in check_visual_templates(bad, "factor")["errors"]]
+    bad2 = copy.deepcopy(BASE); bad2["tpl"]["applies_to"] = "factor"
+    assert check_visual_templates(bad2, "factor")["errors"][0]["code"] == "V2"
