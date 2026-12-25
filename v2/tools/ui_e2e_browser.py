@@ -155,6 +155,11 @@ def main() -> int:
             with page.expect_response(lambda r: "/api/workbench/collab" in r.url) as ri: page.click("#wb-collab")
             cr = ri.value.json(); responses["collab"] = cr; page.wait_for_timeout(150)
             rec("11_collab_comment", cr.get("ok") is True, {k: cr.get(k) for k in ("ok", "problems")})
+            # 调试浮层只读且点击穿透：expr-run 中心点 elementFromPoint 必须命中按钮自身而非 entot-panel
+            page.locator("#expr-run").scroll_into_view_if_needed(); page.wait_for_timeout(150)
+            _box = page.locator("#expr-run").bounding_box() or {"x": 0, "y": 0, "width": 1, "height": 1}
+            _hit = page.evaluate("([x, y]) => { const el = document.elementFromPoint(x, y); return {id: el && el.id, closest: el && el.closest && el.closest('button') ? el.closest('button').id : null, pe: getComputedStyle(document.getElementById('entot-panel')).pointerEvents}; }", [_box["x"] + _box["width"] / 2, _box["y"] + _box["height"] / 2])
+            rec("11b_entot_panel_click_through", _hit.get("pe") == "none" and _hit.get("closest") == "expr-run", _hit)
             # 表达式试算
             page.fill("#expr-input", "(3+5)*2")
             with page.expect_response(lambda r: "/api/workbench/expr" in r.url) as ri: page.click("#expr-run")
