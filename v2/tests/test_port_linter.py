@@ -59,3 +59,17 @@ def test_canonical_observation_topology_role_blocks():
     c = copy.deepcopy(BASE); c["streams"][0]["topologyRole"] = "bypass_observer"
     c["bodies"][1]["subscribe"][0]["backpressure"] = "block"
     assert "E-PORT-16" in lint_ports(c)["codes"]
+
+
+def test_port_linter_uses_real_canonical_fields_not_synthetic_only():
+    from v2.seal.port_linter import lint_ports
+    cfg = {"streams": [{"name": "s.badfam", "portFamily": "quantum"},
+                       {"name": "s.both", "direction": "both"},
+                       {"name": "s.dirin", "direction": "in"},
+                       {"name": "s.cross", "crossProcess": True}],
+           "bodies": [{"id": "b", "produce": [{"stream": "s.dirin"}, {"stream": "s.cross"}], "subscribe": []}]}
+    rep = lint_ports(cfg)
+    assert not rep["ok"]
+    assert {"E-PORT-12", "E-PORT-13", "E-PORT-14", "E-PORT-17"} <= set(rep["codes"])
+    cfg["bodies"][0]["processBoundary"] = "container-a"
+    assert "E-PORT-17" not in lint_ports(cfg)["codes"]
