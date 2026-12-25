@@ -3,7 +3,7 @@
 # source: bodies/materializer.record/body.yaml
 # generator: meta.self v1.0.0
 # fnRef: sdk.recorder.snapshots
-COMPILED_MODULES = "['control', 'persist', 'produce', 'snapshot', 'subscribe', 'timer']"
+COMPILED_MODULES = "['children', 'control', 'migration', 'observe', 'persist', 'produce', 'snapshot', 'subscribe', 'timer', 'ui', 'view']"
 UI_DESCRIPTOR = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"title\": \"title\"}"
 VIEW_SCHEMA = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"title\": \"title\"}"
 FN_REF = "sdk.recorder.snapshots"
@@ -20,4 +20,4 @@ def build(params=None):
         frames = list(state.get('frames', [])); frames.append(_json.dumps(event.get('payload') or {}, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode('utf-8').decode('utf-8'))
         state['frames'] = frames; state['written'] = int(state.get('written', 0)) + 1; return state, []
     return fn
-# hash: sha256:1ef4be32627f7c500a5e0c1fa73a10e4c213eeec11a9e03a00a1424d6685ea1f
+# hash: sha256:50b785e0d5120ab26b86838a4db2f47b1c6ad3d1d5f02be7a7e5a68d8062cb0d

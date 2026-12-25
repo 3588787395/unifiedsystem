@@ -3,7 +3,7 @@
 # source: bodies/dashboard_view/body.yaml
 # generator: meta.self v1.0.0
 # fnRef: sdk.dashboard.view
-COMPILED_MODULES = "['control', 'observe', 'persist', 'produce', 'snapshot', 'subscribe', 'timer', 'ui', 'view']"
+COMPILED_MODULES = "['children', 'control', 'migration', 'observe', 'persist', 'produce', 'snapshot', 'subscribe', 'timer', 'ui', 'view']"
 UI_DESCRIPTOR = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"title\": \"title\"}"
 VIEW_SCHEMA = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"title\": \"title\"}"
 FN_REF = "sdk.dashboard.view"
@@ -49,4 +49,4 @@ def build(params=None):
         state['frames'] = int(state.get('frames', 0)) + 1; frame_payload = {'op': 'dashboard', 'frame': int(state['frames']), 'pads': {k: dict(v) for k, v in state['pads'].items()}}; state['last_frame'] = frame_payload
         return state, [{'stream': "dashboard.frames", 'kind': "RenderFrame", 'payload': frame_payload}]
     return fn
-# hash: sha256:357213edc34bea006a0447adb9cd05fbe041fab7ff3ea6109e962f10f4bce141
+# hash: sha256:e528c0c9a44db98efaff386a39c9f7cabe3a6331a9ef73390436c74fdfd9d511

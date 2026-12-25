@@ -48,9 +48,8 @@ def render_code(body: dict[str, Any], definition: dict[str, Any], gen_id: str, g
     fn_ref = str((definition.get("contract") or {}).get("fnRef") or body.get("fn") or "")
     q = _q
     lines = ["# GENERATED - DO NOT EDIT", f"# body: {definition.get('id')}@{definition.get('version')}", f"# source: {body.get('source', '')}", f"# generator: {gen_id} v{gen_ver}", f"# fnRef: {fn_ref}"]
-    _mods = body.get("modules") if isinstance(body.get("modules"), dict) else None
-    if _mods is None:
-        _mods = {k: True for k in ("view", "ui", "observe", "persist", "snapshot", "migration", "children", "control", "timer", "api", "test")}
+    from ..seal.formation_modules import normalize_modules
+    _mods = normalize_modules(body.get("modules"), str(body.get("id") or "<render>"))
     _enabled = sorted(k for k, v in _mods.items() if v is not False)
     _off = sorted(k for k, v in _mods.items() if v is False)
     lines.append(f"COMPILED_MODULES = {q(_enabled)}")

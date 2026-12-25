@@ -3,7 +3,7 @@
 # source: bodies/sink.factor/body.yaml
 # generator: meta.self v1.0.0
 # fnRef: sdk.sink.factor_file
-COMPILED_MODULES = "['control', 'persist', 'produce', 'snapshot', 'subscribe', 'timer']"
+COMPILED_MODULES = "['children', 'control', 'migration', 'observe', 'persist', 'produce', 'snapshot', 'subscribe', 'timer', 'ui', 'view']"
 UI_DESCRIPTOR = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"title\": \"title\"}"
 VIEW_SCHEMA = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"title\": \"title\"}"
 FN_REF = "sdk.sink.factor_file"
@@ -24,4 +24,4 @@ def build(params=None):
         payload = event.get('payload', {}) or {}; raw.open('a', encoding='utf-8').write(_json.dumps(payload, sort_keys=True, separators=(',', ':')) + '\n')
         state['written'] = int(state.get('written', 0)) + 1; state['last'] = payload; return state, []
     return fn
-# hash: sha256:c88a83f810416227d666da8668528c514239eeb25766b892c1462dc32d5960b5
+# hash: sha256:1b972a7371dc29aff51bde5d74a109ac5e72624a69033de383d7d88e0d645a2b

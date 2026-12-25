@@ -3,7 +3,7 @@
 # source: bodies/delay_feedback/body.yaml
 # generator: meta.self v1.0.0
 # fnRef: sdk.delay.feedback
-COMPILED_MODULES = "['control', 'observe', 'persist', 'produce', 'snapshot', 'subscribe', 'timer', 'ui', 'view']"
+COMPILED_MODULES = "['children', 'control', 'migration', 'observe', 'persist', 'produce', 'snapshot', 'subscribe', 'timer', 'ui', 'view']"
 UI_DESCRIPTOR = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"timer\": {\"field\": \"timer\"}, \"title\": \"title\"}"
 VIEW_SCHEMA = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"timer\": {\"field\": \"timer\"}, \"title\": \"title\"}"
 FN_REF = "sdk.delay.feedback"
@@ -28,4 +28,4 @@ def build(params=None):
         state['delay_queue'] = [item for item in queue if int(item.get('due', 0)) > tick]; state['dequeued'] = int(state.get('dequeued', 0)) + len(due)
         return state, [{'stream': "feedback.signal", 'kind': "FeedbackEvent", 'payload': {'perf_id': item.get('perf_id'), 'perf': item.get('perf'), 'perf_ratio': item.get('perf_ratio'), 'phase': '延迟', 'released_tick': tick, 'queued_at': int(item.get('due', 0)) - lag, 'lag': lag}} for item in due]
     return fn
-# hash: sha256:d51a42f83116341168b9db1345903fc1060b6abe5b1347f7f42ca6b2b9b2a082
+# hash: sha256:7a1d449058e0176349ba7edf9e29160f014a1132539e2ad2611e29e970628402

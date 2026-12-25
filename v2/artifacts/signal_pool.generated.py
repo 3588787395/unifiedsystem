@@ -3,7 +3,7 @@
 # source: bodies/signal_pool/body.yaml
 # generator: meta.self v1.0.0
 # fnRef: sdk.pool.signal
-COMPILED_MODULES = "['children', 'control', 'observe', 'persist', 'produce', 'snapshot', 'subscribe', 'timer', 'ui', 'view']"
+COMPILED_MODULES = "['children', 'control', 'migration', 'observe', 'persist', 'produce', 'snapshot', 'subscribe', 'timer', 'ui', 'view']"
 UI_DESCRIPTOR = "{\"children\": {\"field\": \"children\"}, \"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"timer\": {\"field\": \"timer\"}, \"title\": \"title\"}"
 VIEW_SCHEMA = "{\"children\": {\"field\": \"children\"}, \"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"timer\": {\"field\": \"timer\"}, \"title\": \"title\"}"
 FN_REF = "sdk.pool.signal"
@@ -75,4 +75,4 @@ def build(params=None):
         if out: out.extend(snap(state, tick)); state['events'].extend({'op': e['payload'].get('op'), 'key': e['payload'].get('key')} for e in out if e['kind'] == "PoolEvent")
         return state, out
     return fn
-# hash: sha256:cbbe56b711f98947315ea28ec4129dec4c09b7d04aa32998d7bc88ecfb9604f8
+# hash: sha256:191fc70547addc9c78656f05896153598569cf2cb9f4c6d51ff918b6bdf1132c
