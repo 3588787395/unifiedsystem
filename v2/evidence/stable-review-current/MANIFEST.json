@@ -1,24 +1,23 @@
 {
   "schema": "v2.human-review-packet.v1",
-  "generated_at": "2026-12-25T21:45:21+08:00",
-  "generated_for_commit": "bf231ab053d5ae2f49ad14de91d46a42b5cea52e",
+  "generated_at": "2026-12-26T00:49:52+08:00",
+  "generated_for_commit": "6d79fa7359248127ac7aa5ca5334a3cee11166ca",
   "status": "DRAFT_UNSIGNED",
   "stable_release_blocked": true,
   "release_label": "RC / 非稳定版",
   "opinion_count": 3,
   "facts": {
     "schema": "v2.human-review-packet.facts.v1",
-    "generated_at": "2026-12-25T21:45:21+08:00",
+    "generated_at": "2026-12-26T00:49:52+08:00",
     "repo": "/home/user/Doubao/chats/38461119290187010/unifiedsystem",
-    "commit_full": "bf231ab053d5ae2f49ad14de91d46a42b5cea52e",
-    "commit_short": "bf231ab",
+    "commit_full": "6d79fa7359248127ac7aa5ca5334a3cee11166ca",
+    "commit_short": "6d79fa7",
     "branch": "main",
-    "worktree_clean": false,
+    "worktree_clean": true,
     "pytest": {
       "passed": 819,
-      "source": "/tmp/v2_r90_audit_full.log",
-      "log": "/tmp/v2_r90_audit_full.log",
-      "tail": "CLEAN_CLONE_EXIT:0"
+      "source": null,
+      "log": "/tmp/pytest_full_r92.log"
     },
     "gate": {
       "ok": true,
@@ -81,7 +80,7 @@
       "all_ok": true,
       "steps": 50,
       "passed": 50,
-      "summary_sha256": "1a25ac54492d8115e7d015445da628dbb3b64e7a5d38f28f92ee634fae58593f",
+      "summary_sha256": "c5dd01e7f8cc42e3909c4a79a3624e87f2d43bca624c78e99e7717d05a99f7d2",
       "source": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
       "highlights": [
         {
@@ -100,16 +99,48 @@
       "present": true,
       "all_ok": true,
       "instance_id": "effect.review_v1",
-      "generated_at": "2026-12-25T21:38:00+08:00",
-      "commit": "bf231ab053d5ae2f49ad14de91d46a42b5cea52e",
+      "generated_at": "2026-12-26T00:46:40+08:00",
+      "commit": "1cc8011b26396eab9ba7705c13c4e5a82b3611ff",
       "source": "v2/evidence/stable-review-current/effect-review/effect-review.json",
-      "json_sha256": "4f068d89e8677a9b1d8b15fd738f1988abeb57ed8007f9da5bceb9a4bd0eac5b",
+      "json_sha256": "d9f928e0bacfa91e9b97d158f299bf7de0ccdd6cdef39d335611f68640579c3f",
       "html": "v2/evidence/stable-review-current/effect-review/EFFECT-REVIEW.html",
-      "steps_total": 10,
-      "steps_passed": 10,
+      "steps_total": 19,
+      "steps_passed": 19,
       "steps": [
         {
           "step": "01_fresh_runtime_ready",
+          "ok": true
+        },
+        {
+          "step": "01a_design_workbench_auto_opened",
+          "ok": true
+        },
+        {
+          "step": "01b_design_select_card_loads_inspector",
+          "ok": true
+        },
+        {
+          "step": "01c_design_drag_node_persists_layout",
+          "ok": true
+        },
+        {
+          "step": "01d_design_zoom_and_fit",
+          "ok": true
+        },
+        {
+          "step": "01e_design_right_click_create_note",
+          "ok": true
+        },
+        {
+          "step": "01f_design_self_loop_rejected_with_reason",
+          "ok": true
+        },
+        {
+          "step": "02a_design_blank_creates_red_draft_on_canvas",
+          "ok": true
+        },
+        {
+          "step": "02b_design_draft_renamed_in_place_red",
           "ok": true
         },
         {
@@ -126,6 +157,10 @@
         },
         {
           "step": "05_config_generate_candidate",
+          "ok": true
+        },
+        {
+          "step": "06b_design_published_turns_green",
           "ok": true
         },
         {
@@ -149,69 +184,97 @@
           "ok": true
         }
       ],
-      "screenshots_total": 9,
+      "screenshots_total": 13,
       "screenshots": [
         {
           "name": "01-fresh-canvas.png",
-          "caption": "全新隔离运行时的初始画布（创建新实例前）",
-          "sha256": "d6f2700f9990e572528454a33893166e0f505ce9518529bd5fdc95ea6fd0eac6",
-          "bytes": 188067,
+          "caption": "全新隔离运行时的初始协议画布（创建新实例前）",
+          "sha256": "50e64d3ac1eea1ac9a8df89469e8e4887d0a4334d7e0a0909dc70e111a8b7c29",
+          "bytes": 317479,
           "file": "v2/evidence/stable-review-current/effect-review/01-fresh-canvas.png"
+        },
+        {
+          "name": "01a-design-workbench.png",
+          "caption": "自由设计工作台首屏：无限画布卡片/端口/连线 + 左侧设计资源库 + 右侧检查器（真实引擎加载）",
+          "sha256": "50e64d3ac1eea1ac9a8df89469e8e4887d0a4334d7e0a0909dc70e111a8b7c29",
+          "bytes": 317479,
+          "file": "v2/evidence/stable-review-current/effect-review/01a-design-workbench.png"
+        },
+        {
+          "name": "01b-design-dragged.png",
+          "caption": "自由画布实测：拖拽 factor_calc 节点，坐标变化且 /api/workbench/layout 已持久化",
+          "sha256": "b53a02894b3b614aee0b93deeec09737aa6c4e9afb9ab7c382a58471a86738b2",
+          "bytes": 317687,
+          "file": "v2/evidence/stable-review-current/effect-review/01b-design-dragged.png"
+        },
+        {
+          "name": "01c-design-context-note.png",
+          "caption": "自由画布实测：右键空白出现新建菜单，新建便签真实落入画布",
+          "sha256": "982ed9d5be9ee5b98234277684d3f9c0b69f9bfd62618a4970bacf4f0e921cf8",
+          "bytes": 321436,
+          "file": "v2/evidence/stable-review-current/effect-review/01c-design-context-note.png"
         },
         {
           "name": "02-config-form.png",
           "caption": "配置工作台：纯配置表单填写新统一体 effect.review_v1（id/fn/参数/订阅/产出）",
-          "sha256": "70a5bfa38b81e8de8dbdb9ddc1823f4baeb38002fdbe4d4a7b0ad7b547c07b6d",
-          "bytes": 299501,
+          "sha256": "73a57ad52b8211ffc2088758b42266ba1f3f60aaf4bfea2ef57399c87fe2ac16",
+          "bytes": 334900,
           "file": "v2/evidence/stable-review-current/effect-review/02-config-form.png"
         },
         {
           "name": "02b-config-json.png",
           "caption": "表单 → JSON：新统一体定义与流契约全部来自配置，无手写代码",
-          "sha256": "58c90daa08221eb80eee1c2996e23fe333dd59d0ddcc21b8ccaf962aa6103517",
-          "bytes": 237368,
+          "sha256": "66c1f22bf30b7c9a4a63c68d61704b75812996fa808b1d71a216bfa3b22f1508",
+          "bytes": 381835,
           "file": "v2/evidence/stable-review-current/effect-review/02b-config-json.png"
         },
         {
           "name": "03-config-validated.png",
           "caption": "配置过程 1：阵法 + 色身 + 算子线校验通过（真实界面返回）",
-          "sha256": "d59956e5a7ebd29678c39d449eaadf801e146a5a94e44f96719fb69150d45c79",
-          "bytes": 254489,
+          "sha256": "6e052aa51bf17ff711af54626e433147e83f321ad89e39dc225d309d50d73168",
+          "bytes": 386590,
           "file": "v2/evidence/stable-review-current/effect-review/03-config-validated.png"
         },
         {
           "name": "04-config-tested.png",
           "caption": "配置过程 2：在真实生活环境运行测试（合成 BarEvent，输出计数）",
-          "sha256": "c4da443f321d0131186d00888517147e05f378b9b7816e197a9d7532b5bbd797",
-          "bytes": 255990,
+          "sha256": "1e48164ed967e3255ec709734a233f0442bca1dd81a5178e79e5f8e0d21a2003",
+          "bytes": 386534,
           "file": "v2/evidence/stable-review-current/effect-review/04-config-tested.png"
         },
         {
           "name": "05-config-generated.png",
           "caption": "配置过程 3：保存 + 生成候选产物（尚未发布，不进入运行期）",
-          "sha256": "e6ed1c5a652b709ec69f041d149cc6402b970015ea3a8910165f98ce719f778f",
-          "bytes": 257148,
+          "sha256": "365e97e00b92f3d100d716bf50d2dbeb7914bd2e6e9c732fd69706a391bf2283",
+          "bytes": 320438,
           "file": "v2/evidence/stable-review-current/effect-review/05-config-generated.png"
         },
         {
           "name": "06-config-published.png",
-          "caption": "配置过程 4：审查 + 发布，产物原子切换到运行期并触发热装配",
-          "sha256": "514bd127ef6bf3bf051800850efb06db86d583d1a70bd339d9cb01ae280173a0",
-          "bytes": 258676,
+          "caption": "配置过程 4：审查 + 发布，产物原子切换到运行期并触发热装配（画布草稿转绿=已发布）",
+          "sha256": "b151b165146dcc600b409f007757c9a873b3dde0e7b82a5a3bc449b4f87a2804",
+          "bytes": 321608,
           "file": "v2/evidence/stable-review-current/effect-review/06-config-published.png"
+        },
+        {
+          "name": "06b-design-published-green.png",
+          "caption": "发布后自由画布：新统一体节点已由红色草稿变为绿色已发布",
+          "sha256": "b151b165146dcc600b409f007757c9a873b3dde0e7b82a5a3bc449b4f87a2804",
+          "bytes": 321608,
+          "file": "v2/evidence/stable-review-current/effect-review/06b-design-published-green.png"
         },
         {
           "name": "08-engine-workbench-instance.png",
           "caption": "发布后配置工作台：新实例位于资源列表，生成产物显示为可执行 .py",
-          "sha256": "34a5d6791c885a5887e099809d39e73d9c97fc4a59cb4394c5f80183983cb694",
-          "bytes": 258664,
+          "sha256": "573cb8cac994ecb4ab76e3457dfd8bc4ef7f2744e994a221751acc06f503acfe",
+          "bytes": 290490,
           "file": "v2/evidence/stable-review-current/effect-review/08-engine-workbench-instance.png"
         },
         {
           "name": "07-engine-running.png",
           "caption": "系统引擎运作：新实例已被真实引擎装配并消费行情（画布选中 + 只读观测叠加 + 运行帧）",
-          "sha256": "68fbcca2a7b1a71556860622c9b91b7758000d70538ee6bdcf6dd42ccb064f5c",
-          "bytes": 342790,
+          "sha256": "18f72dfadb3c25bbec7179a825365ec84a31779b003ddb805126f14dc54e153e",
+          "bytes": 327007,
           "file": "v2/evidence/stable-review-current/effect-review/07-engine-running.png"
         }
       ],
@@ -260,81 +323,81 @@
         "state_before": {},
         "state_after": {
           "window": [
+            102.383674,
+            102.320365,
             102.502508,
-            102.948582,
-            103.648009,
-            104.562324
+            102.948582
           ],
-          "last": 103.415356,
+          "last": 102.538782,
           "count": 5
         },
         "op_count": 5,
         "sink_frames_before": 0,
-        "sink_frames_after": 17,
-        "frames_before_publish": 11,
-        "frames_after_publish": 21,
-        "entot_frames": 19,
+        "sink_frames_after": 2,
+        "frames_before_publish": 1,
+        "frames_after_publish": 2,
+        "entot_frames": 2,
         "entot_op_trace": 20,
         "entot_counters": {
           "meta.self": {
-            "in": 18,
-            "out": 20
+            "in": 17,
+            "out": 4
           },
           "term.display": {
-            "in": 36,
+            "in": 19,
             "out": 0
           },
           "delay_feedback": {
-            "in": 115,
-            "out": 14
+            "in": 103,
+            "out": 12
           },
           "delta.gen": {
-            "in": 99,
-            "out": 18
-          },
-          "signal_pool": {
-            "in": 117,
-            "out": 114
-          },
-          "src.signal": {
-            "in": 113,
+            "in": 89,
             "out": 16
           },
+          "signal_pool": {
+            "in": 105,
+            "out": 100
+          },
+          "src.signal": {
+            "in": 101,
+            "out": 14
+          },
           "test.runner": {
-            "in": 99,
+            "in": 89,
             "out": 0
           },
           "tick_source": {
-            "in": 99,
-            "out": 18
+            "in": 89,
+            "out": 16
           },
           "materializer": {
-            "in": 18,
-            "out": 18
+            "in": 16,
+            "out": 16
           },
           "factor_calc": {
-            "in": 18,
+            "in": 16,
             "out": 0
           },
           "dashboard_view": {
-            "in": 115,
-            "out": 115
+            "in": 101,
+            "out": 101
           },
           "materializer.record": {
-            "in": 18,
+            "in": 16,
             "out": 0
           },
+          "workbench.designer": {
+            "in": 13,
+            "out": 13
+          },
           "exec.order": {
-            "in": 16,
-            "out": 16
+            "in": 14,
+            "out": 14
           },
           "factor.perf": {
-            "in": 16,
-            "out": 16
-          },
-          "workbench.designer": {
-            "in": 9,
-            "out": 9
+            "in": 14,
+            "out": 14
           },
           "effect.review_v1": {
             "in": 5,
@@ -354,7 +417,7 @@
     "lock": {
       "status": "LOCK_MISMATCH",
       "exit_code": 1,
-      "diff_count": 72,
+      "diff_count": 75,
       "diff_preview": [
         "v2/seal/body_form.py",
         "v2/core/engine_ops.py",
@@ -400,12 +463,12 @@
   },
   "files": {
     "HUMAN-REVIEW-PACKET.html": {
-      "sha256": "57d8a3cc3d737db850c52e03ae32ab953cbaa330589bc4c734540068fc98b279",
-      "bytes": 3171516
+      "sha256": "c71e1ba73c579717518d9486be64e80a82252d19443ed62f90dd8c93edb27d05",
+      "bytes": 5830421
     },
     "SUMMARY.md": {
-      "sha256": "9f8711244d7d5d73e1090511087a55b67a42eb66045eaf53213db35af72eec42",
-      "bytes": 6161
+      "sha256": "bd00b00e503a5f5a9085a259f6b473b4309b02f60e1e297b6403312ee67a38ad",
+      "bytes": 6256
     },
     "CHECKLIST-RECONCILIATION.csv": {
       "sha256": "34672a8a564455946532f8abc5ea347c6eacaa555a2eced04a8dbc2f07a05781",
@@ -416,48 +479,64 @@
       "bytes": 6175
     },
     "effect-review/effect-review.json": {
-      "sha256": "4f068d89e8677a9b1d8b15fd738f1988abeb57ed8007f9da5bceb9a4bd0eac5b",
-      "bytes": 3732418
+      "sha256": "d9f928e0bacfa91e9b97d158f299bf7de0ccdd6cdef39d335611f68640579c3f",
+      "bytes": 236531
     },
     "effect-review/EFFECT-REVIEW.html": {
-      "sha256": "3fbf933906b6800e0ae69dc42ef3b6c39896fe4a2ba2c2484949159beae660d4",
-      "bytes": 3153601
+      "sha256": "a1f692ab6f2d643e92a695f819f40e6c2eb6e53f47f81f391acc9cfd99d3a3eb",
+      "bytes": 5814702
     },
     "effect-review/01-fresh-canvas.png": {
-      "sha256": "d6f2700f9990e572528454a33893166e0f505ce9518529bd5fdc95ea6fd0eac6",
-      "bytes": 188067
+      "sha256": "50e64d3ac1eea1ac9a8df89469e8e4887d0a4334d7e0a0909dc70e111a8b7c29",
+      "bytes": 317479
+    },
+    "effect-review/01a-design-workbench.png": {
+      "sha256": "50e64d3ac1eea1ac9a8df89469e8e4887d0a4334d7e0a0909dc70e111a8b7c29",
+      "bytes": 317479
+    },
+    "effect-review/01b-design-dragged.png": {
+      "sha256": "b53a02894b3b614aee0b93deeec09737aa6c4e9afb9ab7c382a58471a86738b2",
+      "bytes": 317687
+    },
+    "effect-review/01c-design-context-note.png": {
+      "sha256": "982ed9d5be9ee5b98234277684d3f9c0b69f9bfd62618a4970bacf4f0e921cf8",
+      "bytes": 321436
     },
     "effect-review/02-config-form.png": {
-      "sha256": "70a5bfa38b81e8de8dbdb9ddc1823f4baeb38002fdbe4d4a7b0ad7b547c07b6d",
-      "bytes": 299501
+      "sha256": "73a57ad52b8211ffc2088758b42266ba1f3f60aaf4bfea2ef57399c87fe2ac16",
+      "bytes": 334900
     },
     "effect-review/02b-config-json.png": {
-      "sha256": "58c90daa08221eb80eee1c2996e23fe333dd59d0ddcc21b8ccaf962aa6103517",
-      "bytes": 237368
+      "sha256": "66c1f22bf30b7c9a4a63c68d61704b75812996fa808b1d71a216bfa3b22f1508",
+      "bytes": 381835
     },
     "effect-review/03-config-validated.png": {
-      "sha256": "d59956e5a7ebd29678c39d449eaadf801e146a5a94e44f96719fb69150d45c79",
-      "bytes": 254489
+      "sha256": "6e052aa51bf17ff711af54626e433147e83f321ad89e39dc225d309d50d73168",
+      "bytes": 386590
     },
     "effect-review/04-config-tested.png": {
-      "sha256": "c4da443f321d0131186d00888517147e05f378b9b7816e197a9d7532b5bbd797",
-      "bytes": 255990
+      "sha256": "1e48164ed967e3255ec709734a233f0442bca1dd81a5178e79e5f8e0d21a2003",
+      "bytes": 386534
     },
     "effect-review/05-config-generated.png": {
-      "sha256": "e6ed1c5a652b709ec69f041d149cc6402b970015ea3a8910165f98ce719f778f",
-      "bytes": 257148
+      "sha256": "365e97e00b92f3d100d716bf50d2dbeb7914bd2e6e9c732fd69706a391bf2283",
+      "bytes": 320438
     },
     "effect-review/06-config-published.png": {
-      "sha256": "514bd127ef6bf3bf051800850efb06db86d583d1a70bd339d9cb01ae280173a0",
-      "bytes": 258676
+      "sha256": "b151b165146dcc600b409f007757c9a873b3dde0e7b82a5a3bc449b4f87a2804",
+      "bytes": 321608
+    },
+    "effect-review/06b-design-published-green.png": {
+      "sha256": "b151b165146dcc600b409f007757c9a873b3dde0e7b82a5a3bc449b4f87a2804",
+      "bytes": 321608
     },
     "effect-review/08-engine-workbench-instance.png": {
-      "sha256": "34a5d6791c885a5887e099809d39e73d9c97fc4a59cb4394c5f80183983cb694",
-      "bytes": 258664
+      "sha256": "573cb8cac994ecb4ab76e3457dfd8bc4ef7f2744e994a221751acc06f503acfe",
+      "bytes": 290490
     },
     "effect-review/07-engine-running.png": {
-      "sha256": "68fbcca2a7b1a71556860622c9b91b7758000d70538ee6bdcf6dd42ccb064f5c",
-      "bytes": 342790
+      "sha256": "18f72dfadb3c25bbec7179a825365ec84a31779b003ddb805126f14dc54e153e",
+      "bytes": 327007
     }
   },
   "note": "本包不签署、不重封锁、不创建稳定版 tag；人类签署前必须完成 P0-1、P0-2 与 P1 对账。"
