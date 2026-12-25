@@ -1,7 +1,8 @@
 """独立进程模板测试 runner（TXT-126）。
 
 加载主配置生成的 `v2/artifacts/test.runner.generated.py`，在独立 Python 进程内装配
-真实 Engine + 主 test.runner 测试统一体，经 engine.to_bus 发布 TestRequest，
+真实 Engine + 主配置 8 槽装配生成的完整 8 协议 test.runner 统一体（BodyInstance：
+definition/state/fn + snapshot_bytes/restore_bytes），经 engine.to_bus 发布 TestRequest，
 由生成产物实际执行模板 V1–V6 / body 检查并产出 test.results TestResultEvent。
 """
 from __future__ import annotations
@@ -14,13 +15,8 @@ from ..engine.bus import Bus
 from ..engine.engine import Engine
 from ..engine.snapshot import SnapshotStore
 from ..engine.timer import TimerHeap
-
-
-class _RunnerBody:
-    def __init__(self, fn: Any) -> None:
-        self.id = "test.runner"
-        self.fn = fn
-        self.state: dict[str, Any] = {}
+from ..meta.assemble import BodyInstance, assemble, flatten
+from ..meta.config_loader import load_config
 
 
 def _load_generated_test_runner(repo_root: Path) -> Any:
@@ -28,6 +24,27 @@ def _load_generated_test_runner(repo_root: Path) -> Any:
     ns: dict[str, Any] = {}
     exec(compile(art.read_text(encoding="utf-8"), str(art), "exec"), ns)
     return ns["build"]({})
+
+
+def _load_runner_body(repo_root: Path, fn: Any) -> BodyInstance:
+    """从主配置 test.runner 的统一体定义 8 槽装配出完整 BodyInstance，不用最小适配体。"""
+    cfg = load_config(repo_root / "v2" / "config")
+    spec = next((b for b in (cfg.get("bodies") or []) if isinstance(b, dict) and b.get("id") == "test.runner"), None)
+    if not isinstance(spec, dict):
+        raise RuntimeError("主配置缺少 test.runner 统一体定义")
+    rows = flatten(assemble(spec, None))
+    row = dict(rows[0])
+    row["fn"] = fn
+    return BodyInstance(row, fn, {})
+
+
+def _body_info(body: BodyInstance) -> dict[str, Any]:
+    d = body.definition or {}
+    return {"id": body.id, "is_body_instance": isinstance(body, BodyInstance),
+            "definition_keys": sorted(d.keys()),
+            "has_snapshot_bytes": callable(getattr(body, "snapshot_bytes", None)),
+            "has_restore_bytes": callable(getattr(body, "restore_bytes", None)),
+            "snapshot_size": len(body.snapshot_bytes())}
 
 
 def main() -> int:
@@ -58,7 +75,7 @@ def main() -> int:
         bus.declare({"name": name, "schema": "json", "payloadSemantics": "snapshot",
                      "backpressure": bp, "capacity": 4096})
     engine = Engine(bus=bus, timer=TimerHeap(), snapshots=SnapshotStore(), clock=time.time)
-    tb = _RunnerBody(_load_generated_test_runner(repo_root))
+    tb = _load_runner_body(repo_root, _load_generated_test_runner(repo_root))
     engine.add_body(tb)
     bus.subscribe(tb.id, "engine.to_bus")
 
@@ -104,8 +121,9 @@ def main() -> int:
         else:
             tpl_events.append(ev)
     json.dump({"runner_id": runner_id, "config_digest": config_digest, "runner_sha": runner_sha,
-               "nonce": nonce, "request_digest": request_digest, "artifact_sha": artifact_sha, "events": tpl_events,
-               "body_results": body_results, "body_events": body_events}, sys.stdout, ensure_ascii=False)
+               "nonce": nonce, "request_digest": request_digest, "artifact_sha": artifact_sha,
+               "runner_body": _body_info(tb),
+               "events": tpl_events, "body_results": body_results, "body_events": body_events}, sys.stdout, ensure_ascii=False)
     return 0
 
 

@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 _PURE_SAFE = {"str", "int", "float", "bool", "len", "min", "max", "sum", "sorted", "round", "abs"}
-_EXPECTED_RUNNER_SHA = "c44cb2466cae3d79fdbad5f2eba2880644fff3fec5a34a2ac6cfbe04932d8981"
+_EXPECTED_RUNNER_SHA = "0a0cb64665077faa3e1659d2606157fefd583ae4e09462b1a2a16944a360d28c"
 _EXPECTED_TEST_RUNNER_ARTIFACT_SHA = "a377ebea12478933487317fac0d847bc4e4eb0adfe8fe8ab299eac1c4e29fce9"
 
 def _pure_render(render: Any) -> bool:
@@ -74,13 +74,20 @@ def check_visual_templates(templates: Any, category: str, params: dict[str, Any]
     _render_default = _mk_render(_defaults)
     st = tpl.get("self_test")
     ok_test = False
+    st_error = ""
     if callable(st):
-        ok_test = False  # 纯配置禁止可调用 self_test（无法静态验证/变异鉴别）
+        st_error = "self_test 禁止可调用对象（无法静态验证/变异鉴别）"
     elif isinstance(st, str):
         try:
             tree = ast.parse(st, mode="eval")
+            calls_render = any(isinstance(n, ast.Call) and isinstance(getattr(n, "func", None), ast.Name) and n.func.id == "render"
+                               for n in ast.walk(tree))
             has_runtime_ref = any(isinstance(n, (ast.Call, ast.Name, ast.Attribute)) and (not isinstance(n, ast.Name) or n.id not in {"True", "False", "None"}) for n in ast.walk(tree))
-            if has_runtime_ref and not any(isinstance(n, (ast.Attribute, ast.Lambda)) for n in ast.walk(tree)):
+            if any(isinstance(n, (ast.Attribute, ast.Lambda)) for n in ast.walk(tree)):
+                st_error = "self_test 禁止属性访问或 lambda"
+            elif not has_runtime_ref or not calls_render:
+                st_error = "self_test 未实际调用 render（无法验证渲染表达式）"
+            else:
                 _code = compile(tree, "<self_test>", "eval")
                 def _eval_st(_d, _mut=False):
                     try:
@@ -103,20 +110,21 @@ def check_visual_templates(templates: Any, category: str, params: dict[str, Any]
         except Exception:
             ok_test = False
     if not ok_test:
-        errors.append({"code": "V5", "detail": "self_test 未实际运行或未返回 True"})
+        errors.append({"code": "V5", "detail": st_error or "self_test 未实际运行或未返回 True"})
     for key, typ in slot.items():
         if key not in p:
             errors.append({"code": "V6", "detail": f"缺少参数 {key}"}); continue
         expected = {"str": str, "int": int, "float": (int, float), "bool": bool, "list": list, "dict": dict}.get(str(typ), None)
         if expected and not isinstance(p[key], expected):
             errors.append({"code": "V6", "detail": f"参数 {key} 类型应为 {typ}"})
-    # 元测试：生成默认/边界/变异状态集，检查 render 边界求值、分支覆盖与 anomaly_rules 触发
+    # 元测试：默认/边界/变异状态集 → render 求值（默认与边界异常必须暴露）、分支覆盖、anomaly_rules 触发
     _meta_states: list[dict[str, Any]] = [dict(_defaults)]
     _boundary_by_type = {"str": ["", "__boundary__"], "int": [0, -1], "float": [0.0, -1.5], "bool": [False, True],
                          "list": [[], [0]], "dict": [{}, {"k": "v"}]}
     for _k, _typ in slot.items():
         for _bv in _boundary_by_type.get(str(_typ), []):
             _meta_states.append({**_defaults, _k: _bv})
+    _n_boundary_end = len(_meta_states)  # 索引 0=默认，1.._n_boundary_end-1=边界，其后=变异
     for _k, _v in _defaults.items():
         if isinstance(_v, str): _mv = "__mutated__"
         elif isinstance(_v, bool): _mv = not _v
@@ -138,8 +146,11 @@ def check_visual_templates(templates: Any, category: str, params: dict[str, Any]
                 _val = _mk_render(_ms)()
                 if not isinstance(_val, (str, int, float, bool, list, dict)):
                     errors.append({"code": "V4", "detail": f"render 边界/变异状态 {_idx} 结果类型非法"})
-            except Exception:
-                continue  # 边界状态可能超出可视域（如空列表下标）；由分支/异常规则元测试继续覆盖
+            except Exception as _exc:
+                if _idx < _n_boundary_end:
+                    _kind = "默认" if _idx == 0 else "边界"
+                    errors.append({"code": "V4", "detail": f"render {_kind}状态 {_idx} 求值异常（不得吞掉）: {type(_exc).__name__}: {_exc}"})
+                # 变异状态求值异常 = 变异被杀死，合法
         _if_tests = [n.test for n in ast.walk(_render_ast_base) if isinstance(n, ast.IfExp)]
         for _bi, _bt in enumerate(_if_tests):
             _outs = set()
@@ -175,26 +186,83 @@ def check_visual_templates(templates: Any, category: str, params: dict[str, Any]
                 for _ms in _meta_states:
                     try:
                         _rv = eval(_rc, {"__builtins__": {}}, {**_safe, **_ms})
-                        if not isinstance(_rv, bool):
-                            _ok_eval = False; break
-                        _triggered = _triggered or _rv
+                    except ZeroDivisionError:
+                        continue  # 边界值（如 capacity=0）除零不代表规则不合法
                     except Exception:
                         _ok_eval = False; break
+                    if not isinstance(_rv, bool):
+                        _ok_eval = False; break
+                    _triggered = _triggered or _rv
         except Exception:
             _ok_eval = False
         if not _ok_eval or not _triggered:
             errors.append({"code": "V5", "detail": f"anomaly_rules[{i}] 元测试未通过（需纯表达式且边界/变异状态可触发）"})
+    # 元测试（显式给定状态）：given_state → render / expected_elements；expected_anomalies → 规则触发集合
+    _given = tpl.get("given_state")
+    _exp_elem = tpl.get("expected_elements")
+    _exp_anom = tpl.get("expected_anomalies")
+    if _given is not None or _exp_elem is not None or _exp_anom is not None:
+        if not isinstance(_given, list) or not _given or any(not isinstance(g, dict) for g in _given):
+            errors.append({"code": "V5", "detail": "given_state 必须为非空状态对象列表"})
+            _given = None
+        if _given is not None:
+            if not isinstance(_exp_elem, list) or len(_exp_elem) != len(_given):
+                errors.append({"code": "V5", "detail": "expected_elements 必须与 given_state 等长"})
+                _exp_elem = None
+            if _exp_anom is not None and (not isinstance(_exp_anom, list) or len(_exp_anom) != len(_given)):
+                errors.append({"code": "V5", "detail": "expected_anomalies 必须与 given_state 等长"})
+                _exp_anom = None
+        if _given is not None:
+            for _gi, _gs in enumerate(_given):
+                _state = {**_defaults, **_gs}
+                if _exp_elem is not None:
+                    try:
+                        _rv = _mk_render(_state)()
+                    except Exception as _exc:
+                        errors.append({"code": "V4", "detail": f"given_state[{_gi}] render 求值异常: {type(_exc).__name__}: {_exc}"})
+                    else:
+                        _want = _exp_elem[_gi]
+                        if isinstance(_want, list):
+                            _text = str(_rv)
+                            if any(str(tok) not in _text for tok in _want):
+                                errors.append({"code": "V5", "detail": f"expected_elements[{_gi}] 未在给定状态渲染结果中出现: {_rv!r}"})
+                        elif _rv != _want:
+                            errors.append({"code": "V5", "detail": f"expected_elements[{_gi}] 期望 {_want!r} 实际 {_rv!r}"})
+                if _exp_anom is not None:
+                    _want_set = _exp_anom[_gi]
+                    if not isinstance(_want_set, list) or any(not isinstance(x, int) or isinstance(x, bool) or x < 0 or x >= len(_rules) for x in _want_set):
+                        errors.append({"code": "V5", "detail": f"expected_anomalies[{_gi}] 必须为合法规则下标列表"})
+                        continue
+                    _got: set[int] = set(); _bad_rule = False
+                    for _ri, _rule in enumerate(_rules):
+                        if not isinstance(_rule, str):
+                            continue
+                        try:
+                            _rc2 = compile(ast.parse(_rule, mode="eval"), "<anomaly_rule>", "eval")
+                            if eval(_rc2, {"__builtins__": {}}, {**_safe, **_state}) is True:
+                                _got.add(_ri)
+                        except ZeroDivisionError:
+                            continue
+                        except Exception:
+                            _bad_rule = True; break
+                    if _bad_rule or _got != set(_want_set):
+                        errors.append({"code": "V5", "detail": f"expected_anomalies[{_gi}] 期望触发 {sorted(_want_set)} 实际 {sorted(_got)}"})
     return {"ok": not errors, "errors": errors, "template": tpl.get("name")}
 
 
 _LAST_TEMPLATE_TEST_RESULTS: list[dict[str, Any]] = []
 _LAST_TEMPLATE_BODY_RESULTS: list[dict[str, Any]] = []
+_LAST_RUNNER_INFO: dict[str, Any] = {}
+
+
+def last_runner_info() -> dict[str, Any]:
+    return dict(_LAST_RUNNER_INFO)
 
 
 def template_self_test_events(templates: Any, categories: list[str], body_checks: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
     """通过独立进程 runner 执行模板自测与可选 body V1–V6 检查，产出并登记正式 8 字段 TestResultEvent。"""
-    global _LAST_TEMPLATE_TEST_RESULTS, _LAST_TEMPLATE_BODY_RESULTS
-    _LAST_TEMPLATE_TEST_RESULTS = []; _LAST_TEMPLATE_BODY_RESULTS = []
+    global _LAST_TEMPLATE_TEST_RESULTS, _LAST_TEMPLATE_BODY_RESULTS, _LAST_RUNNER_INFO
+    _LAST_TEMPLATE_TEST_RESULTS = []; _LAST_TEMPLATE_BODY_RESULTS = []; _LAST_RUNNER_INFO = {}
     cats = sorted(set(str(c) for c in categories))
     _raw_obj = {"templates": templates, "categories": cats}
     if body_checks is not None:
@@ -261,6 +329,13 @@ def template_self_test_events(templates: Any, categories: list[str], body_checks
        or out.get("nonce") != nonce or out.get("request_digest") != request_digest or out.get("runner_sha") != runner_sha \
        or out.get("artifact_sha") != artifact_sha:
         raise RuntimeError("模板独立 runner 身份、nonce 或摘要校验失败")
+    _rb = out.get("runner_body")
+    _req_def_keys = {"id", "role", "version", "contract", "state", "subscribe", "produce", "timer", "ui", "selftest", "fn"}
+    if not isinstance(_rb, dict) or _rb.get("id") != "test.runner" or _rb.get("is_body_instance") is not True \
+       or _rb.get("has_snapshot_bytes") is not True or _rb.get("has_restore_bytes") is not True \
+       or not _req_def_keys <= set(_rb.get("definition_keys") or []):
+        raise RuntimeError("模板独立 runner 未使用完整 8 协议 test.runner 统一体")
+    _LAST_RUNNER_INFO = dict(_rb)
     events = out.get("events") or []
     required = {"id", "ts", "seq", "category", "kind", "subject", "payload", "meta"}
     if len(events) != len(cats):

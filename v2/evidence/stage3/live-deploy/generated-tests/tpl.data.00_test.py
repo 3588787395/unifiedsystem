@@ -3,6 +3,9 @@
 # source: 
 # generator: meta.self v1.0.0
 # fnRef: sdk.tpl.data.00
+COMPILED_MODULES = "['children', 'control', 'migration', 'observe', 'persist', 'produce', 'snapshot', 'subscribe', 'timer', 'ui', 'view']"
+UI_DESCRIPTOR = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"timer\": {\"field\": \"timer\"}, \"title\": \"title\"}"
+VIEW_SCHEMA = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"timer\": {\"field\": \"timer\"}, \"title\": \"title\"}"
 FN_REF = "sdk.tpl.data.00"
 BEHAVIOR = "tick_source"
 
@@ -20,4 +23,4 @@ def build(params=None):
             return state, [{'stream': "result.data.001", 'kind': "BarEvent", 'payload': {'symbol': symbol, 'seq': n, 'price': price(n), 'ts': n * 1000}}]
         return state, []
     return fn
-# hash: sha256:a755bbbb42fb85953168e753eec9f3c1d4438fc771d3104e18bda012fd25ca22
+# hash: sha256:13ca4d53d28330852a4d220a646a2d6991f9b8e3bdb3154dff7f05435e2e4b86

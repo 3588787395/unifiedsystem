@@ -529,7 +529,8 @@ def ensure_definition_tests_file(cfg_dir: Path, body: dict[str, Any]) -> None:
 class Workbench:
     def __init__(self, config_dir: Path | str | None = None, artifacts_dir: Path | str | None = None,
                  audit_dir: Path | str | None = None, meta: Any = None,
-                 auto_publish_policy: dict[str, Any] | None = None) -> None:
+                 auto_publish_policy: dict[str, Any] | None = None,
+                 runtime: dict[str, Any] | None = None) -> None:
         self.config_dir = Path(config_dir) if config_dir else DEFAULT_CONFIG_DIR
         self.artifacts_dir = Path(artifacts_dir) if artifacts_dir else DEFAULT_ARTIFACT_DIR
         self.audit_dir = Path(audit_dir) if audit_dir else self.config_dir.parent / "audit"
@@ -538,11 +539,11 @@ class Workbench:
         self.versions_dir = self.audit_dir / "versions"
         self.meta = meta
         self.auto_publish_policy = auto_publish_policy
-        # TXT-47/36：初始化期预热同引擎设计器统一体，保证配置变更→设计器画布重读在 100ms 预算内
-        try:
-            self._unified_runtime()
-        except Exception:
-            self._unified_cache = None
+        # TXT-36/57：cmd_run 传入唯一主 runtime；只有独立构造（测试/工具）时才自建一次。
+        self.runtime = runtime
+        self._unified_cache: dict[str, Any] | None = None
+        # TXT-47/36：初始化期在设计器统一体挂入主引擎并预热，保证配置变更→画布帧在 100ms 预算内
+        self._unified_runtime()
 
     # ---- 发布策略 / 人类审批 / 候选元数据 ----
     def _candidate_dir(self, body_id: str) -> Path:
@@ -857,22 +858,47 @@ class Workbench:
 
     # ---- TXT-36/57：设计器/注册表作为同引擎统一体 ----
     def _unified_runtime(self) -> dict[str, Any]:
-        """TXT-36/57：设计器/注册表挂入主 runtime.spawn 的同一 Engine/Bus（含业务统一体与元/终端统一体），不另建第二引擎。"""
+        """TXT-36/57：设计器/注册表挂入 cmd_run 传入的唯一主 runtime Engine/Bus，不另建第二引擎。
+
+        两体均由 8 槽装配生成 definition，先过阵法、色身、模板 V1–V6 三层校验再挂入引擎。
+        """
         if getattr(self, "_unified_cache", None) is not None:
             return self._unified_cache
-        from .runtime.spawn import spawn as runtime_spawn
+        from .runtime.spawn import spawn as runtime_spawn, BoundaryViolation
         from .ui.designer_body import DesignerBody, RegistryBody
-        rt_main = runtime_spawn(config_dir=self.config_dir, artifacts_dir=self.artifacts_dir)
+        from .seal.formation import validate as formation_validate
+        from .seal.body_form import check_derivation, derive
+        from .seal.viz_template_check import check_visual_templates
+        rt_main = self.runtime if isinstance(self.runtime, dict) and self.runtime.get("engine") is not None \
+            else runtime_spawn(config_dir=self.config_dir, artifacts_dir=self.artifacts_dir)
         engine = rt_main["engine"]; bus = engine.bus
-        for name, bp in (("designer.commands", "block"), ("designer.render.frames", "drop"),
-                         ("registry.commands", "block"), ("registry.results", "drop")):
+        designer = DesignerBody(self); registry = RegistryBody(self)
+        extra_streams = (("designer.commands", "block"), ("designer.render.frames", "drop"),
+                         ("registry.commands", "block"), ("registry.results", "drop"))
+        for name, bp in extra_streams:
             if name not in getattr(bus, "streams", {}):
                 bus.declare({"name": name, "schema": "json", "payloadSemantics": "snapshot", "backpressure": bp, "capacity": 4096})
-        designer = DesignerBody(self); registry = RegistryBody(self)
+        config = load_config(self.config_dir)
+        declared = {s["name"] for s in (config.get("streams") or []) if isinstance(s, dict) and s.get("name")}
+        declared |= {n for n, _ in extra_streams}
+        bodies = list(config.get("bodies") or []) + [designer.body_config(), registry.body_config()]
+        ext = dict(config.get("external_producers") or {})
+        ext.update({"designer.commands": "user", "registry.commands": "user"})
+        formation = formation_validate({"bodies": bodies, "streams": config.get("streams") or [], "external_producers": ext},
+                                       declared, None, time.time())
+        body_form_ok = all(not check_derivation(c, derive(c)) for c in (designer.body_config(), registry.body_config()))
+        templates = config.get("visual_templates") or {}
+        templates_ok = all(check_visual_templates(templates, c)["ok"] for c in ("designer", "registry"))
+        seal = {"ok": bool(formation["ok"] and body_form_ok and templates_ok),
+                "formation_ok": bool(formation["ok"]), "body_form_ok": bool(body_form_ok),
+                "templates_ok": bool(templates_ok), "problems": formation.get("problems") or []}
+        if not seal["ok"]:
+            raise BoundaryViolation(f"设计器/注册表统一体未过结界: {seal}")
         engine.add_body(designer); engine.add_body(registry)
         bus.subscribe(designer.id, "designer.commands")
         bus.subscribe(registry.id, "registry.commands")
-        self._unified_cache = {"engine": engine, "bus": bus, "designer": designer, "registry": registry, "runtime": rt_main}
+        self._unified_cache = {"engine": engine, "bus": bus, "designer": designer, "registry": registry,
+                               "runtime": rt_main, "seal": seal}
         return self._unified_cache
 
     def designer_dispatch(self, action: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:

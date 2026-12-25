@@ -3,6 +3,9 @@
 # source: 
 # generator: meta.self v1.0.0
 # fnRef: sdk.tpl.pos.02
+COMPILED_MODULES = "['children', 'control', 'migration', 'observe', 'persist', 'produce', 'snapshot', 'subscribe', 'timer', 'ui', 'view']"
+UI_DESCRIPTOR = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"title\": \"title\"}"
+VIEW_SCHEMA = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"title\": \"title\"}"
 FN_REF = "sdk.tpl.pos.02"
 BEHAVIOR = "dashboard_view"
 
@@ -11,7 +14,7 @@ def build(params=None):
     window = max(1, int(_p.get('ma_window', 5))); cap = max(1, int(_p.get('capacity', 6)))
     pads_order = ('pad0',)
     pad_map = {'FactorEvent': 'pad0'}
-    import json
+    import json as _json
     pad_sources = {'pad0': 'input'}
     pool_pad = ''
     def fresh(): return {'ledger': {}, 'frames': 0, 'seen': 0, 'skipped': 0, 'pads': {n: {'seen': 0, 'source': pad_sources.get(n, ''), 'payload': None} for n in pads_order}, 'last_frame': None}
@@ -40,10 +43,10 @@ def build(params=None):
         if pad is not None and stream_name and stream_name != allowed.get(kind): pad = None
         if pad is None: state['skipped'] = int(state.get('skipped', 0)) + 1; return state, []
         state['seen'] = int(state.get('seen', 0)) + 1; cell = {'seen': int(state['pads'][pad]['seen']) + 1, 'source': source, 'payload': payload}; state['pads'][pad] = cell
-        ledger = dict(state['ledger']); key = stream_name or allowed.get(kind) or ('<unknown:' + str(kind) + '>'); entry = dict(ledger.get(key) or {'count': 0, 'last': ''}); entry['count'] = int(entry['count']) + 1; entry['last'] = json.dumps(payload, sort_keys=True, separators=(',', ':'), ensure_ascii=False); ledger[key] = entry; state['ledger'] = ledger
+        ledger = dict(state['ledger']); key = stream_name or allowed.get(kind) or ('<unknown:' + str(kind) + '>'); entry = dict(ledger.get(key) or {'count': 0, 'last': ''}); entry['count'] = int(entry['count']) + 1; entry['last'] = _json.dumps(payload, sort_keys=True, separators=(',', ':'), ensure_ascii=False); ledger[key] = entry; state['ledger'] = ledger
         if pool_pad and pad == pool_pad and isinstance(payload.get('items'), list):
             items = list(payload['items']); panel = {'size': len(items), 'capacity': cap, 'keys': [i['key'] for i in items], 'stages': [i['stage'] for i in items]}; cell['payload'] = {**payload, 'panel': panel}; state['pads'][pad] = cell
         state['frames'] = int(state.get('frames', 0)) + 1; frame_payload = {'op': 'dashboard', 'frame': int(state['frames']), 'pads': {k: dict(v) for k, v in state['pads'].items()}}; state['last_frame'] = frame_payload
         return state, [{'stream': "result.pos.076", 'kind': "RenderFrame", 'payload': frame_payload}]
     return fn
-# hash: sha256:3ee62e84776a8178068a40a05f8c977c0883e0b9cb3f039c4f0ef5d5a07425d3
+# hash: sha256:2f4611eb6a33b92eb6cdf42adf12a247b1db1e0b45aa275bfc8991e26cd43a6d

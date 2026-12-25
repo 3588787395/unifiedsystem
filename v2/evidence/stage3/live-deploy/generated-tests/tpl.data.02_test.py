@@ -3,6 +3,9 @@
 # source: 
 # generator: meta.self v1.0.0
 # fnRef: sdk.tpl.data.02
+COMPILED_MODULES = "['children', 'control', 'migration', 'observe', 'persist', 'produce', 'snapshot', 'subscribe', 'timer', 'ui', 'view']"
+UI_DESCRIPTOR = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"title\": \"title\"}"
+VIEW_SCHEMA = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"title\": \"title\"}"
 FN_REF = "sdk.tpl.data.02"
 BEHAVIOR = "rolling_indicator"
 
@@ -37,4 +40,4 @@ def build(params=None):
         state['last'] = result
         return state, [{'stream': "result.data.003", 'kind': "FactorEvent", 'payload': {'symbol': payload.get('symbol'), 'seq': payload.get('seq'), "v003": result, 'fill': len(queue)}}]
     return fn
-# hash: sha256:3ee28a35e4c5016dfd5c08227cfd74b4083d4800382150a95c545258a15d3079
+# hash: sha256:677abb99ccace501f0d64107f12b9c514f91b1b08db10ca38a17223b5364634c

@@ -3,6 +3,9 @@
 # source: 
 # generator: meta.self v1.0.0
 # fnRef: sdk.tpl.feat.02
+COMPILED_MODULES = "['children', 'control', 'migration', 'observe', 'persist', 'produce', 'snapshot', 'subscribe', 'timer', 'ui', 'view']"
+UI_DESCRIPTOR = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"timer\": {\"field\": \"timer\"}, \"title\": \"title\"}"
+VIEW_SCHEMA = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"timer\": {\"field\": \"timer\"}, \"title\": \"title\"}"
 FN_REF = "sdk.tpl.feat.02"
 BEHAVIOR = "signal_source"
 
@@ -27,4 +30,4 @@ def build(params=None):
         seq = int(state.get('emitted', 0)); state['emitted'] = seq + 1; state['last_signal'] = value
         return state, [{'stream': "result.feat.022", 'kind': "SignalEvent", 'payload': {'signal_id': 'sig-' + str(n), 'tick': n, 'phase': '信号', 'value': value, 'base': round(base, 6), 'closed_from': closed_from, 'loop': bool(closed_from), 'symbol': symbol}}]
     return fn
-# hash: sha256:d8f49aba25ceb40081f5f0e63d1bcf119cfa7ba5adc321d7b5a66002faa2465e
+# hash: sha256:371061b2aa4d04ae384c7a519f280e8381774ab47ccde696cd679dea962b7c32

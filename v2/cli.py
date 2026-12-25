@@ -181,7 +181,7 @@ def cmd_run(args: argparse.Namespace) -> int:
 
     from v2.workbench import Workbench, hot_sync
 
-    workbench = Workbench(config_dir, artifact_dir, meta=meta)
+    workbench = Workbench(config_dir, artifact_dir, meta=meta, runtime=runtime)
     pending_apply: list[bool] = []
     pending_visual: list[bool] = []
     server = TerminalServer(sink, port=args.port, workbench=workbench,

@@ -6,7 +6,7 @@
       "engine",
       "meta"
     ],
-    "core_file_count": 22,
+    "core_file_count": 24,
     "core_files": [
       {
         "group": "engine",
@@ -23,8 +23,8 @@
       {
         "group": "engine",
         "path": "v2/engine/engine.py",
-        "sha256": "dcc22277640685fa8a7c3083e079114e4e63f63d17c2d1518f7d6a866ee5a7b0",
-        "lines": 207
+        "sha256": "4c36beb969358b928e5ddd2bda7095b50cc0fb509c2a7c8ca720481981db2b86",
+        "lines": 180
       },
       {
         "group": "engine",
@@ -59,8 +59,8 @@
       {
         "group": "meta",
         "path": "v2/meta/canvas.py",
-        "sha256": "5d7545eda0ea246019ec07eec0c924f774b3ce7dc75a5f091d695cbf1ce6625e",
-        "lines": 119
+        "sha256": "2e284ad94e92ddb062ae423b9fb8069d9e81ef43dadb86cdb9c0385c6bfeb80e",
+        "lines": 118
       },
       {
         "group": "meta",
@@ -94,6 +94,12 @@
       },
       {
         "group": "meta",
+        "path": "v2/core/engine_ops.py",
+        "sha256": "ee6dfe9b938711b6fc93113bdfa15ec97b1e6fe1e24b7211a507f0d42c1a1f9a",
+        "lines": 58
+      },
+      {
+        "group": "meta",
         "path": "v2/core/hash.py",
         "sha256": "0efd7d1c9dc8163f3a3ac79d908001b32e5ab230f94349640820f84eada9b291",
         "lines": 23
@@ -106,6 +112,12 @@
       },
       {
         "group": "meta",
+        "path": "v2/core/observer.py",
+        "sha256": "bc20ac442d9acece3d2bd9d50f4abbfdfb868e725e122aed86588ed11fa0eb33",
+        "lines": 63
+      },
+      {
+        "group": "meta",
         "path": "v2/core/protocol.py",
         "sha256": "9b6f53fe7b46cb21b45d786c900a16d98a4a08fd3448320b6867b075d063c985",
         "lines": 218
@@ -113,8 +125,8 @@
       {
         "group": "meta",
         "path": "v2/core/state_machine.py",
-        "sha256": "f85424ea2d4832cd50cb0e4a22cce37cd5da40bab063b6c2bce783f72150c748",
-        "lines": 40
+        "sha256": "0bf8b1e7d40f69e5955912fbeeb7687d45fa47f3b9ba478ad001ac434a907114",
+        "lines": 168
       },
       {
         "group": "meta",
@@ -228,7 +240,7 @@
       },
       {
         "path": "v2/meta/canvas.py",
-        "sha256": "5d7545eda0ea246019ec07eec0c924f774b3ce7dc75a5f091d695cbf1ce6625e",
+        "sha256": "2e284ad94e92ddb062ae423b9fb8069d9e81ef43dadb86cdb9c0385c6bfeb80e",
         "imports": [
           "__future__",
           "typing",
@@ -306,8 +318,10 @@
     "ok": true,
     "lines": {
       "code": [
+        "v2/core/engine_ops.py",
         "v2/core/hash.py",
         "v2/core/invariants.py",
+        "v2/core/observer.py",
         "v2/core/protocol.py",
         "v2/core/state_machine.py",
         "v2/engine/__init__.py",
@@ -597,7 +611,7 @@
       },
       {
         "path": "v2/config/project.yaml",
-        "sha256": "669816be1c3ba475689fb651db2c33e293722c841a852f1b19ca37853379d6ee",
+        "sha256": "296a48b31f1e8fd9aee2062ffc677bcab10cc61c3059c596043337f4c5675ed0",
         "ok": true,
         "problems": []
       },

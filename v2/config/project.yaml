@@ -7,6 +7,7 @@ targets:
   - ui-package
 
 # TXT-68：所有类别必须具备可视化模板，生成前强制 V1–V6
+# TXT-126：真实模板自带 given_state / expected_elements / expected_anomalies 元测试与 anomaly_rules
 visual_templates:
   default_console:
     applies_to:
@@ -30,3 +31,58 @@ visual_templates:
       title: 默认视图
     render: "title"
     self_test: "render(title) == '默认视图'"
+    anomaly_rules:
+      - "title == ''"
+    given_state:
+      - {title: 默认视图}
+      - {title: ""}
+    expected_elements:
+      - ["默认视图"]
+      - [""]
+    expected_anomalies:
+      - []
+      - [0]
+  designer_canvas:
+    applies_to:
+      - designer
+    slot_schema:
+      title: str
+      slots: int
+    defaults:
+      title: 设计器
+      slots: 8
+    render: "title + ':' + str(slots) + ('!' if slots > 0 else '')"
+    self_test: "render(title, slots) == '设计器:8!'"
+    anomaly_rules:
+      - "slots == 0"
+    given_state:
+      - {title: 空态, slots: 0}
+      - {title: 设计器, slots: 8}
+    expected_elements:
+      - ["空态", "0"]
+      - ["设计器", "8", "!"]
+    expected_anomalies:
+      - [0]
+      - []
+  registry_table:
+    applies_to:
+      - registry
+    slot_schema:
+      title: str
+      rows: int
+    defaults:
+      title: 注册表
+      rows: 12
+    render: "title + '×' + str(rows) if rows > 0 else title + '(空)'"
+    self_test: "render(title, rows) == '注册表×12'"
+    anomaly_rules:
+      - "rows == 0"
+    given_state:
+      - {title: 注册表, rows: 0}
+      - {title: 注册表, rows: 3}
+    expected_elements:
+      - ["注册表", "空"]
+      - ["注册表", "3"]
+    expected_anomalies:
+      - [0]
+      - []

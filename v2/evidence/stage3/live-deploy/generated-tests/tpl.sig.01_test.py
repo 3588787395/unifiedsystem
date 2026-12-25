@@ -3,6 +3,9 @@
 # source: 
 # generator: meta.self v1.0.0
 # fnRef: sdk.tpl.sig.01
+COMPILED_MODULES = "['children', 'control', 'migration', 'observe', 'persist', 'produce', 'snapshot', 'subscribe', 'timer', 'ui', 'view']"
+UI_DESCRIPTOR = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"timer\": {\"field\": \"timer\"}, \"title\": \"title\"}"
+VIEW_SCHEMA = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"timer\": {\"field\": \"timer\"}, \"title\": \"title\"}"
 FN_REF = "sdk.tpl.sig.01"
 BEHAVIOR = "signal_pool"
 
@@ -72,4 +75,4 @@ def build(params=None):
         if out: out.extend(snap(state, tick)); state['events'].extend({'op': e['payload'].get('op'), 'key': e['payload'].get('key')} for e in out if e['kind'] == "PoolEvent")
         return state, out
     return fn
-# hash: sha256:3d447307b856d9833bf2f57da4406b64dbfa3a835cf94bb8c124033810f66403
+# hash: sha256:e7690cad8ca37f501874a08d76df81133fa452d8395b8c742d32aa05267d3def

@@ -3,6 +3,9 @@
 # source: 
 # generator: meta.self v1.0.0
 # fnRef: sdk.tpl.clean.02
+COMPILED_MODULES = "['children', 'control', 'migration', 'observe', 'persist', 'produce', 'snapshot', 'subscribe', 'timer', 'ui', 'view']"
+UI_DESCRIPTOR = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"title\": \"title\"}"
+VIEW_SCHEMA = "{\"fn\": \"fn\", \"in_port\": {\"field\": \"subscribe\"}, \"out_port\": {\"field\": \"produce\"}, \"role\": \"role\", \"state\": {\"field\": \"state\"}, \"title\": \"title\"}"
 FN_REF = "sdk.tpl.clean.02"
 BEHAVIOR = "materializer"
 
@@ -40,4 +43,4 @@ def build(params=None):
         if with_meta: out_payload = {**snapshot, 'meta': {'body': str(getattr(body, 'id', '')), 'version': str(getattr(body, 'version', '1.0.0')), 'mode': 'delta→snapshot'}}
         return state, [{'stream': "result.clean.013", 'kind': "EntitySnapshot", 'payload': out_payload}]
     return fn
-# hash: sha256:d39cd5eff6ad8e19d6b2a99c60b79096968611455f496048dd69a469b76cd485
+# hash: sha256:15ce85a9ba41b030e830fe17fb5f6666fcbef9563a72056893a15e0af9aefb2e

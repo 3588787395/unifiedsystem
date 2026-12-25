@@ -32,7 +32,7 @@ def main() -> int:
     shutil.copytree(ROOT / "v2/config", cfg_dir); art_dir.mkdir()
     runtime = spawn(clock=lambda: time.time(), config_dir=cfg_dir, artifacts_dir=art_dir)
     engine, meta, sink = runtime["engine"], runtime["meta"], runtime["sink"]
-    wb = Workbench(cfg_dir, art_dir, meta=meta)
+    wb = Workbench(cfg_dir, art_dir, meta=meta, runtime=runtime)
     stop = threading.Event(); errors = []; apply_results = []; last_change = {"ms": 0.0}
     def on_apply():
         try:

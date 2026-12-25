@@ -106,12 +106,14 @@ def test_numeric_slot_mutation_typeerror_not_misclassified_as_failed_selftest():
     assert check_visual_templates(t, "x")["ok"] is True
 
 
-def test_mutation_exception_counts_as_killed():
-    for t in [
-        {"t": {"applies_to": ["x"], "slot_schema": {"items": "list"}, "defaults": {"items": [1]}, "render": "items[0]", "self_test": "render(items) == 1"}},
-        {"t": {"applies_to": ["x"], "slot_schema": {"count": "int"}, "defaults": {"count": 1}, "render": "10 // (count - 2)", "self_test": "render(count) == -10"}},
-    ]:
-        assert check_visual_templates(t, "x")["ok"] is True
+def test_mutation_exception_counts_as_killed_but_boundary_crash_rejected():
+    # 变异状态求值异常 = 变异被杀死（合法）
+    crash_mut = {"t": {"applies_to": ["x"], "slot_schema": {"count": "int"}, "defaults": {"count": 1}, "render": "10 // (count - 2)", "self_test": "render(count) == -10"}}
+    assert check_visual_templates(crash_mut, "x")["ok"] is True
+    # 边界状态（空列表）求值异常不得被 continue 吞掉：模板必须自己处理边界
+    crash_boundary = {"t": {"applies_to": ["x"], "slot_schema": {"items": "list"}, "defaults": {"items": [1]}, "render": "items[0]", "self_test": "render(items) == 1"}}
+    r = check_visual_templates(crash_boundary, "x")
+    assert r["ok"] is False and "V4" in [e["code"] for e in r["errors"]]
 
 
 def test_malformed_defaults_and_boundary_inputs_do_not_crash():
