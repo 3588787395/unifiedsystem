@@ -244,14 +244,14 @@
     "R6": {
       "ok": true,
       "changed_engine_files": [],
-      "baseline": "git diff HEAD -- v2/engine + untracked under v2/engine"
+      "baseline": "冻结 engine sha256/行数基线 + git diff HEAD + untracked"
     },
     "R7": {
       "ok": true,
       "meta_lines": 660,
       "meta_budget": 660,
       "meta_over": false,
-      "engine_lines": 538,
+      "engine_lines": 463,
       "budget_constant": "engine 行数为常数；meta ≤660",
       "business_names_in_meta": [],
       "extra_template_does_not_change_meta_lines": true

@@ -94,6 +94,8 @@ def _entity_ids(state: Any) -> list[str] | None:
 def check_transition(schema: Any, old_state: Any, event_kind: str, new_state: Any) -> tuple[bool, str]:
     """返回 (合法?, 原因)。未声明 states/transitions 时保持兼容直接通过。"""
     if not isinstance(schema, dict): return True, ""
+    if isinstance(schema.get("schema"), dict):
+        schema = schema["schema"]
     states = schema.get("states") or []
     trans = schema.get("transitions") or []
     if not states and not trans: return True, ""

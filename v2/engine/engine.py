@@ -61,9 +61,9 @@ class Engine:
 
     # ================================================= 2. 事件投递
     def deliver(self) -> int:
+        from ..core.observer import record_op, finalize_batch
         batch = self.bus.next_batch()
-        routed = 0
-        _batch_ids = {e.get("id") for _, e in batch}
+        routed, batch_ids = 0, {e.get("id") for _, e in batch}
         for stream_name, event in batch:
             for body_id in tuple(self.bus.subscribers(stream_name)):
                 if body_id not in self.bodies:
@@ -71,112 +71,49 @@ class Engine:
                 body = self.bodies[body_id]
                 count = self.counters.setdefault(body_id, {"in": 0, "out": 0})
                 count["in"] += 1
-                import copy as _copy
+                import copy as _copy, time as _time
                 prev_state = _copy.deepcopy(body.state)
-                import time as _time
                 _t0 = _time.perf_counter()
                 state, out = body.fn(body, event, self)
-                _elapsed_ms = round((_time.perf_counter() - _t0) * 1000.0, 4)
+                elapsed_ms = round((_time.perf_counter() - _t0) * 1000.0, 4)
                 state, out = self._state_transition(body_id, body, event, prev_state, state, out)
                 body.state = state
-                _slots = ("L", "E", "C", "B", "S", "V")
-                _diff = {k: {"before": prev_state.get(k) if isinstance(prev_state, dict) else None,
-                             "after": state.get(k) if isinstance(state, dict) else None}
-                         for k in _slots if not isinstance(prev_state, dict) or not isinstance(state, dict) or prev_state.get(k) != state.get(k)}
-                _def_slots = ("L", "E", "C", "B", "S", "V")
-                def _slot_view(st):
-                    if isinstance(st, dict) and any(k in st for k in _def_slots):
-                        return {k: st.get(k) for k in _def_slots}
-                    return {"L": st, "E": {}, "C": {}, "B": {}, "S": {}, "V": {}}
-                _vb, _va = _slot_view(prev_state), _slot_view(state)
-                _slot_diff = {k: {"before": _vb.get(k), "after": _va.get(k)} for k in _def_slots if _vb.get(k) != _va.get(k)}
-                _outputs = []
-                out_item_by_stream = {}
+                outputs = []
                 for out_item in out:
                     out_stream = out_item.get("stream", "")
                     if not out_stream:
                         raise ValueError(f"{body_id} 产出事件缺 stream")
-                    _env = self._envelope(out_item.get("category", "Event"), out_item.get("kind", "Event"), body_id, out_item.get("payload", {}), self.clock(), out_item.get("meta", {}))
-                    self.publish(out_stream, _env)
-                    _outputs.append({"id": _env["id"], "seq": _env["seq"], "stream": out_stream, "kind": out_item.get("kind", "Event"),
-                                     "payload": out_item.get("payload", {})})
-                    out_item_by_stream[out_stream] = _env["id"]
+                    env = self._envelope(out_item.get("category", "Event"), out_item.get("kind", "Event"), body_id, out_item.get("payload", {}), self.clock(), out_item.get("meta", {}))
+                    self.publish(out_stream, env)
+                    outputs.append({"id": env["id"], "seq": env["seq"], "stream": out_stream, "kind": out_item.get("kind", "Event"), "payload": out_item.get("payload", {})})
                     count["out"] += 1
                     self._remember(self.deliveries, {"from": body_id, "stream": out_stream, "kind": out_item.get("kind", "Event")})
-                self._remember(self.op_trace, {"seq": event.get("seq"), "event_id": event.get("id"), "kind": event.get("kind"),
-                                               "subject": event.get("subject"), "body": body_id, "stream": stream_name,
-                                               "state_before": _vb, "state_after": _va,
-                                               "state_diff": _slot_diff, "raw_diff": _diff, "outputs": _outputs,
-                                               "elapsed_ms": _elapsed_ms})
-                _hit = next((_e for _e in reversed(self.event_trace) if _e.get("id") == event.get("id")), None)
-                if _hit is not None:
-                    _hit.setdefault("deliveries", []).append({"consumer": body_id, "outputs": _outputs, "ts": self.clock()})
-                    _hit.update({"status": "delivered", "consumer": body_id, "outputs": _outputs})
-                else:
-                    self._remember(self.event_trace, {"id": event.get("id"), "seq": event.get("seq"), "kind": event.get("kind"),
-                                                      "subject": event.get("subject"), "payload": event.get("payload"),
-                                                      "stream": stream_name, "queue": f"bus:{stream_name}", "queue_depth": 0,
-                                                      "producer": event.get("subject"), "consumers": [body_id], "status": "delivered",
-                                                      "consumer": body_id, "outputs": _outputs,
-                                                      "deliveries": [{"consumer": body_id, "outputs": _outputs, "ts": self.clock()}]})
+                record_op(self, event, stream_name, body_id, prev_state, state, outputs, elapsed_ms)
                 routed += 1
-        for _rec in reversed(self.event_trace):
-            if _rec.get("id") in _batch_ids and _rec.get("status") not in ("dropped",):
-                _dels = _rec.get("deliveries") or []
-                _rec["status"] = "delivered" if _dels else "no_consumer"
-                _rec["queue_depth"] = 0
+        finalize_batch(self, batch_ids)
         return routed
 
     # ================================================= 3. 背压传导（无判断，只登记）
     def publish(self, stream_name: str, envelope: dict[str, Any]) -> str:
+        from ..core.observer import record_publish
         signal = self.bus.publish(stream_name, envelope)
-        _st = self.bus.streams.get(stream_name)
-        _subj = str(envelope.get("subject") or "")
-        _producer = f"body:{_subj}" if _subj in self.bodies else (_subj or "unknown")
-        _status = "dropped" if signal == "drop" else ("blocked" if signal not in ("ok",) else "enqueued")
-        self._remember(self.event_trace, {"id": envelope.get("id"), "seq": envelope.get("seq"), "kind": envelope.get("kind"),
-                                          "subject": envelope.get("subject"), "payload": envelope.get("payload"),
-                                          "stream": stream_name, "queue": f"bus:{stream_name}",
-                                          "queue_depth": len(_st.buffer) if _st is not None else 0,
-                                          "producer": _producer, "consumers": list(self.bus.subscribers(stream_name)),
-                                          "status": _status, "signal": signal, "ts": self.clock(), "deliveries": [], "outputs": []})
+        record_publish(self, stream_name, envelope, signal)
         if signal != "ok":
             self._remember(self.trace, {"seq": envelope["seq"], "kind": "backpressure", "stream": stream_name, "signal": signal})
         return signal
 
     # ================================================= 4. 字节级树形快照
     def snapshot(self) -> list[dict[str, Any]]:
-        out: list[dict[str, Any]] = []
-        for body_id, body in self.bodies.items():
-            # 引擎不解析 state：只接受统一体自持状态给出的 bytes
-            raw = body.snapshot_bytes() if hasattr(body, "snapshot_bytes") else json.dumps(body.state, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
-            out.append(self.snapshots.put(body_id, raw, str(body.version)))
-        return out
+        from ..core.engine_ops import snapshot
+        return snapshot(self)
 
     def _decode_body_snapshots(self) -> dict[str, Any]:
-        planned: dict[str, Any] = {}
-        for body_id, body in self.bodies.items():
-            meta = self.snapshots.meta(body_id)
-            if str(meta.get("version")) != str(body.version):
-                raise ValueError(f"快照版本不匹配: {body_id} 快照={meta.get('version')} 实例={body.version}")
-            planned[body_id] = self.snapshots.get(body_id)  # 原样 bytes，引擎不解析
-        return planned
+        from ..core.engine_ops import decode
+        return decode(self)
 
     def restore(self) -> dict[str, Any]:
-        planned = self._decode_body_snapshots()
-        # 两阶段：先全量只读校验（不修改任何 body），任一损坏/缺快照则整体失败保持原状态
-        for body_id, body in self.bodies.items():
-            raw = planned[body_id]
-            if hasattr(body, "preview_restore_bytes"):
-                body.preview_restore_bytes(raw)
-            else:
-                json.loads(raw.decode("utf-8"))
-        restored: dict[str, Any] = {}
-        for body_id, body in self.bodies.items():
-            raw = planned[body_id]
-            restored[body_id] = body.restore_bytes(raw) if hasattr(body, "restore_bytes") else json.loads(raw.decode("utf-8"))
-            if not hasattr(body, "restore_bytes"): body.state = restored[body_id]
-        return restored
+        from ..core.engine_ops import restore
+        return restore(self)
 
     # ================================================= 5. 图版本切换（唯一变更点）
     def switch_graph_version(self, reason: str) -> int:
@@ -209,23 +146,8 @@ class Engine:
 
     # ================================================= 信封
     def _state_transition(self, body_id: str, body: Any, event: dict[str, Any], prev_state: Any, state: Any, out: Any) -> tuple[Any, Any]:
-        """TXT-63：声明 S/T 时拒绝非法转移，保持原 state 并产出 StateRejectEvent。"""
-        _schema = (getattr(body, "definition", {}) or {}).get("state")
-        if isinstance(_schema, dict) and isinstance(_schema.get("schema"), dict):
-            _schema = _schema.get("schema")
-        if not (isinstance(_schema, dict) and (_schema.get("transitions") or _schema.get("states"))):
-            return state, out
-        from ..core.state_machine import check_transition
-        _ok, _why = check_transition(_schema, prev_state, str(event.get("kind") or ""), state)
-        if _ok:
-            return state, out
-        _prods = ((getattr(body, "definition", {}) or {}).get("produce") or {})
-        _streams = _prods.get("streams", []) if isinstance(_prods, dict) else (_prods or [])
-        _st = next((str(x.get("stream")) for x in _streams if isinstance(x, dict) and x.get("stream")), "")
-        if _st:
-            out = list(out) + [{"stream": _st, "kind": "StateRejectEvent", "payload": {"body_id": body_id, "event": event.get("kind"), "from": prev_state, "to": state, "reason": _why}}]
-        self._remember(self.trace, {"seq": event.get("seq"), "kind": "StateRejectEvent", "body": body_id, "reason": _why})
-        return prev_state, out
+        from ..core.engine_ops import apply_transition
+        return apply_transition(self, body_id, body, event, prev_state, state, out)
 
     def _envelope(self, category: str, kind: str, subject: str, payload: dict[str, Any], ts: float, meta: dict[str, Any] | None = None) -> dict[str, Any]:
         env = self.envelopes.make(category, kind, subject, payload, ts, meta)

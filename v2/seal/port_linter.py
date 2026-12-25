@@ -71,7 +71,8 @@ def lint_ports(config: dict[str, Any]) -> dict[str, Any]:
         if len(writers) > 1:
             bad("E-PORT-08", st, f"PoolWrite 存在多个独立写入口: {writers}")
     timer_sources = [str(b.get("id")) for b in bodies if b.get("timer_sources") or [t for t in (b.get("timer") or []) if isinstance(t, dict) and (str(t.get("kind") or "").lower() in ("timer_source", "timersource") or t.get("timerSource"))]
-                     or str(b.get("portRole") or b.get("port_role") or "").lower() in ("timersource", "timer_source")]
+                     or str(b.get("portRole") or b.get("port_role") or b.get("topologyRole") or "").lower() in ("timersource", "timer_source")
+                     or bool(b.get("timerSource") or b.get("timer_source"))]
     for b in bodies:
         for p in (b.get("subscribe") or []):
             if isinstance(p, dict) and (str(p.get("port_role") or p.get("portRole") or (streams.get(str(p.get("stream"))) or {}).get("port_role") or (streams.get(str(p.get("stream"))) or {}).get("topologyRole") or "").lower() in ("timerin", "timer_in")):
