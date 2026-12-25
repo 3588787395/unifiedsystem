@@ -64,3 +64,13 @@ def test_self_test_constant_true_rejected_and_render_expression_executed():
 def test_self_test_uses_template_defaults_not_call_params():
     t = {"t": {"name": "t", "applies_to": ["x"], "slot_schema": {"title": "str"}, "defaults": {"title": "ok"}, "render": "title", "self_test": "render(title) == 'ok'"}}
     assert check_visual_templates(t, "x", {"title": "custom-user-title"})["ok"] is True
+
+
+def test_template_and_definition_results_share_unified_registry(tmp_path):
+    from v2.seal.viz_template_check import template_self_test_events
+    from v2.runtime.test_registry import registry_events, reset_test_registry
+    reset_test_registry()
+    ev = template_self_test_events(BASE, ["factor"])
+    reg = registry_events()
+    assert len(reg) == 1 and reg[0]["id"] == ev[0]["id"] and len(reg[0]) == 8
+    assert reg[0]["kind"] == "TestResultEvent"

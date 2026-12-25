@@ -63,8 +63,11 @@ def execute_definition_tests(config_dir: Path | str, body: dict[str, Any], cases
         else:
             detail = f"未知测试类型: {kind}"
         payload = {"test_id": str(case.get("name")), "kind": kind, "all_ok": ok, "body_id": body_id, "detail": detail}
-        events.append(factory.make("Event", "TestResultEvent", body_id or "definition.tests", payload, ts=0.0).as_dict())
+        _ev = factory.make("Event", "TestResultEvent", body_id or "definition.tests", payload, ts=0.0).as_dict()
+        events.append(_ev)
         _LAST_RESULTS.append(payload)
+        from .test_registry import register_test_event
+        register_test_event(_ev)
     _failed = [r for r in _LAST_RESULTS if not r.get("all_ok")]
     if _failed:
         raise ValueError(f"定义测试失败 {_failed[0].get('test_id')}: {_failed[0].get('detail')}")

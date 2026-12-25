@@ -141,6 +141,7 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
             st = getattr(term, "state", {}) if term is not None else {}
             from ..seal.viz_template_check import last_template_test_results
             from ..runtime.definition_tests import last_definition_test_results
+            from ..runtime.test_registry import registry_events
             rt = st.get("runtime") if isinstance(st.get("runtime"), dict) else {}
             events = []
             for i, t in enumerate(list(st.get("tests") or [])[-200:]):
@@ -154,7 +155,7 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
                                "stream": "meta.self.tests", "queue": "pipeline.generate", "consumer": "meta.self"})
             events.extend(list(rt.get("event_trace") or []))
             self._json({"ok": True,
-                        "E": {"events": events, "template_tests": last_template_test_results(), "definition_tests": last_definition_test_results(), "frames": st.get("frames", 0), "last_digest": st.get("last_digest", "")},
+                        "E": {"events": events, "template_tests": last_template_test_results(), "definition_tests": last_definition_test_results(), "test_registry": registry_events(), "frames": st.get("frames", 0), "last_digest": st.get("last_digest", "")},
                         "N": {"engine": rt.get("counters") or {}, "timer": rt.get("timer"), "graph_version": rt.get("graph_version"), "frames": st.get("frames", 0), "last_digest": st.get("last_digest", ""), "timer_triggers": (rt.get("timer") or {}).get("fired") if isinstance(rt.get("timer"), dict) else None},
                         "O": {"generated": list(st.get("generated") or [])[:16], "fn_trace": rt.get("fn_trace") or [], "op_trace": rt.get("op_trace") or []},
                         "T": {"last_digest": st.get("last_digest", ""), "timer_samples": rt.get("timer"), "registered": (rt.get("timer") or {}).get("registered") if isinstance(rt.get("timer"), dict) else None},
