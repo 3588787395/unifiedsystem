@@ -305,3 +305,14 @@ def test_definition_contract_signature_schema_and_property_sequence(tmp_path):
     hybrid = dict(good, produce=[{"stream": "entity.deltas", "payload": "delta"}, {"stream": "wrong.stream", "payload": "delta"}])
     with pytest.raises(ValueError):
         execute_definition_tests(tmp_path, hybrid, [{"name": "p", "kind": "property"}])
+
+
+def test_template_runner_pins_generated_test_runner_artifact(monkeypatch):
+    from v2.seal import viz_template_check as v
+    monkeypatch.setattr(v, "_EXPECTED_TEST_RUNNER_ARTIFACT_SHA", "0" * 64)
+    bad = {"t": {"applies_to": ["x"], "slot_schema": {"title": "str"}, "defaults": {"title": "ok"}, "render": "title", "self_test": "render(title) == 'bad'"}}
+    try:
+        v.template_self_test_events(bad, ["x"])
+        raise AssertionError("应拒绝被篡改的 test.runner 生成产物")
+    except RuntimeError as exc:
+        assert "主 test.runner 生成产物哈希" in str(exc)

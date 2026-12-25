@@ -50,7 +50,7 @@ def _validate_signature_schema(sig: Any) -> bool:
     return True
 
 
-def _property_event_sequence(body: dict[str, Any], body_id: str, version: str) -> tuple[bool, str]:
+def _property_event_sequence(body: dict[str, Any], body_id: str, version: str, config_dir: Path | str | None = None) -> tuple[bool, str]:
     """确定性随机事件序列属性测试：调用已注册 SDK fn，检查状态可序列化、产出流已声明。"""
     import hashlib, random
     from types import SimpleNamespace
@@ -69,13 +69,22 @@ def _property_event_sequence(body: dict[str, Any], body_id: str, version: str) -
         return False, f"fn 未注册或 body 与内置白名单不匹配: fn={_fn_name!r} body={body_id!r}"
     rng = random.Random(int(hashlib.sha256(f"{body_id}:{version}".encode()).hexdigest()[:16], 16))
     decl_streams = [str(p.get("stream")) for p in (body.get("produce") or []) if isinstance(p, dict) and p.get("stream")]
+    mapped_streams: set[str] = set()
+    if config_dir:
+        try:
+            for sp in (Path(config_dir) / "streams").glob("*.yaml"):
+                doc = yaml.safe_load(sp.read_text(encoding="utf-8")) or {}
+                if isinstance(doc, dict) and doc.get("name"):
+                    mapped_streams.add(str(doc["name"]))
+        except Exception:
+            mapped_streams = set()
     try:
         from ..resources.operators import RESOURCE_SCHEMAS
         _schema_outs = set((RESOURCE_SCHEMAS.get(str(body.get("fn") or ""), {}).get("provides") or {}).get("outputs") or [])
     except Exception:
         _schema_outs = set()
     if decl_streams and _schema_outs:
-        _bad_decl = [s for s in decl_streams if s not in _schema_outs]
+        _bad_decl = [s for s in decl_streams if s not in _schema_outs and s not in mapped_streams]
         if _bad_decl:
             return False, f"produce 声明含 SDK 未声明输出流: bad={_bad_decl} schema={sorted(_schema_outs)}"
     timer_kinds = []
@@ -178,7 +187,7 @@ def execute_definition_tests(config_dir: Path | str, body: dict[str, Any], cases
             from ..core.state_machine import validate_lifecycle_schema
             _state_ok, _ = validate_lifecycle_schema(body.get("state")) if body.get("state") is not None else (True, "")
             ok = all(k in body for k in ("id", "fn", "ui")) and isinstance(body.get("version", "1.0.0"), str) and _state_ok
-            _seq_ok, _seq_detail = _property_event_sequence(body, body_id, str(body.get("version", "1.0.0")))
+            _seq_ok, _seq_detail = _property_event_sequence(body, body_id, str(body.get("version", "1.0.0")), base)
             ok = ok and _seq_ok
             detail = "定义基本属性与生命周期 state schema 校验；" + _seq_detail
         elif kind == "assert":

@@ -5,7 +5,8 @@ from pathlib import Path
 from typing import Any
 
 _PURE_SAFE = {"str", "int", "float", "bool", "len", "min", "max", "sum", "sorted", "round", "abs"}
-_EXPECTED_RUNNER_SHA = "c4d4d37dfe88be238f36e43544225ce9a2aa688dc432930b64516b5c36a6cde4"
+_EXPECTED_RUNNER_SHA = "c44cb2466cae3d79fdbad5f2eba2880644fff3fec5a34a2ac6cfbe04932d8981"
+_EXPECTED_TEST_RUNNER_ARTIFACT_SHA = "a377ebea12478933487317fac0d847bc4e4eb0adfe8fe8ab299eac1c4e29fce9"
 
 def _pure_render(render: Any) -> bool:
     # 仅接受可静态验证的纯表达式；任意 callable 无法静态证明纯性，按不通过处理
@@ -159,11 +160,15 @@ def template_self_test_events(templates: Any, categories: list[str], body_checks
     if runner_sha != _EXPECTED_RUNNER_SHA:
         raise RuntimeError("模板独立 runner 文件哈希与冻结期望不一致")
     repo_root = Path(__file__).resolve().parents[2]
+    artifact_path = repo_root / "v2" / "artifacts" / "test.runner.generated.py"
+    artifact_sha = hashlib.sha256(artifact_path.read_bytes()).hexdigest()
+    if artifact_sha != _EXPECTED_TEST_RUNNER_ARTIFACT_SHA:
+        raise RuntimeError("主 test.runner 生成产物哈希与冻结期望不一致")
     env = os.environ.copy()
     env["PYTHONPATH"] = str(repo_root) + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
     nonce = os.urandom(16).hex()
-    request_digest = hashlib.sha256(f"{nonce}:{config_digest}".encode("utf-8")).hexdigest()
-    _req_obj = {"templates": templates, "categories": cats, "config_digest": config_digest, "nonce": nonce}
+    request_digest = hashlib.sha256(f"{nonce}:{config_digest}:{artifact_sha}".encode("utf-8")).hexdigest()
+    _req_obj = {"templates": templates, "categories": cats, "config_digest": config_digest, "nonce": nonce, "artifact_sha": artifact_sha}
     if body_checks is not None:
         _req_obj["body_checks"] = body_checks
     req = json.dumps(_req_obj, ensure_ascii=False)
@@ -204,7 +209,8 @@ def template_self_test_events(templates: Any, categories: list[str], body_checks
     except Exception as exc:
         raise RuntimeError(f"模板独立 runner 输出非 JSON: {exc}") from exc
     if not str(out.get("runner_id") or "").startswith("viz-test-runner:") or out.get("config_digest") != config_digest \
-       or out.get("nonce") != nonce or out.get("request_digest") != request_digest or out.get("runner_sha") != runner_sha:
+       or out.get("nonce") != nonce or out.get("request_digest") != request_digest or out.get("runner_sha") != runner_sha \
+       or out.get("artifact_sha") != artifact_sha:
         raise RuntimeError("模板独立 runner 身份、nonce 或摘要校验失败")
     events = out.get("events") or []
     required = {"id", "ts", "seq", "category", "kind", "subject", "payload", "meta"}
@@ -214,7 +220,8 @@ def template_self_test_events(templates: Any, categories: list[str], body_checks
         meta = ev.get("meta") if isinstance(ev, dict) else None
         if set(ev) != required or ev.get("kind") != "TestResultEvent" or not isinstance(meta, dict) \
            or meta.get("runner_id") != out.get("runner_id") or meta.get("config_digest") != config_digest \
-           or meta.get("runner_sha") != runner_sha or meta.get("request_digest") != request_digest or not ev.get("ts"):
+           or meta.get("runner_sha") != runner_sha or meta.get("request_digest") != request_digest \
+           or meta.get("artifact_sha") != artifact_sha or not ev.get("ts"):
             raise RuntimeError("模板独立 runner 事件信封非法")
     _brs = out.get("body_results") or []
     _bevs = out.get("body_events") or []
@@ -231,7 +238,7 @@ def template_self_test_events(templates: Any, categories: list[str], body_checks
             _bm = _bev.get("meta") if isinstance(_bev, dict) else None
             if set(_bev) != required or _bev.get("kind") != "TestResultEvent" or not isinstance(_bm, dict) \
                or _bm.get("runner_id") != out.get("runner_id") or _bm.get("config_digest") != config_digest \
-               or _bm.get("runner_sha") != runner_sha or _bm.get("request_digest") != request_digest \
+               or _bm.get("runner_sha") != runner_sha or _bm.get("request_digest") != request_digest or _bm.get("artifact_sha") != artifact_sha \
                or not _bev.get("ts") or bool((_bev.get("payload") or {}).get("all_ok")) != bool(_r.get("ok")) \
                or str((_bev.get("payload") or {}).get("test_id") or "") != f"viz_body::{_r.get('id')}::{_r.get('category')}":
                 raise RuntimeError("模板独立 runner body 事件信封非法")

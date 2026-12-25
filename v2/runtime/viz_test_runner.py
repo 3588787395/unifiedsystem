@@ -36,10 +36,14 @@ def main() -> int:
     categories = sorted(set(str(c) for c in (req.get("categories") or [])))
     config_digest = str(req.get("config_digest") or "")
     nonce = str(req.get("nonce") or "")
-    request_digest = hashlib.sha256(f"{nonce}:{config_digest}".encode("utf-8")).hexdigest()
     runner_sha = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     runner_id = f"viz-test-runner:{os.getpid()}"
     repo_root = Path(__file__).resolve().parents[2]
+    artifact_path = repo_root / "v2" / "artifacts" / "test.runner.generated.py"
+    artifact_sha = hashlib.sha256(artifact_path.read_bytes()).hexdigest()
+    if artifact_sha != str(req.get("artifact_sha") or ""):
+        raise RuntimeError("主 test.runner 生成产物哈希与请求不一致")
+    request_digest = hashlib.sha256(f"{nonce}:{config_digest}:{artifact_sha}".encode("utf-8")).hexdigest()
 
     checks: list[dict[str, Any]] = []
     for cat in categories:
@@ -71,7 +75,8 @@ def main() -> int:
         for raw in raws:
             ev = dict(raw)
             ev["meta"] = {"runner_id": runner_id, "config_digest": config_digest,
-                          "runner_sha": runner_sha, "request_digest": request_digest}
+                          "runner_sha": runner_sha, "request_digest": request_digest,
+                          "artifact_sha": artifact_sha}
             pl = dict(raw.get("payload") or {})
             res = (pl.get("results") or [{}])[0]
             ok = bool(res.get("ok"))
@@ -99,7 +104,7 @@ def main() -> int:
         else:
             tpl_events.append(ev)
     json.dump({"runner_id": runner_id, "config_digest": config_digest, "runner_sha": runner_sha,
-               "nonce": nonce, "request_digest": request_digest, "events": tpl_events,
+               "nonce": nonce, "request_digest": request_digest, "artifact_sha": artifact_sha, "events": tpl_events,
                "body_results": body_results, "body_events": body_events}, sys.stdout, ensure_ascii=False)
     return 0
 

@@ -892,7 +892,12 @@ class Workbench:
         return dict(rows[-1].get("payload") or {})
 
     def _designer_event_action(self, action: str, payload: dict[str, Any]) -> dict[str, Any]:
-        if action == "state":
+        # 事件 payload 为 FrozenDict，进入配置写路径前转换为普通纯数据
+        try:
+            payload = json.loads(json.dumps(payload, ensure_ascii=False))
+        except Exception:
+            payload = {}
+        if action in ("state", "render"):
             return self._designer_state_raw()
         if action == "put":
             return self.put_body(payload)

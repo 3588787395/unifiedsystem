@@ -218,7 +218,7 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
                     self.server.on_reject()
                     result["visual_sync"] = True
             elif path == "/api/workbench/body":
-                result = wb.put_body(data)
+                result = wb.designer_dispatch("put", data)
                 if result.get("ok"):
                     result["pending_publish"] = True
                 elif callable(getattr(self.server, "on_reject", None)):
@@ -231,14 +231,15 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
             elif path == "/api/workbench/apply":
                 result = wb.apply_existing()
             elif path == "/api/workbench/publish":
-                result = wb.publish_body(str(data.get("id") or ""), reason=str(data.get("reason") or "publish"),
-                                         approvals=data.get("approvals"), release_type=str(data.get("release_type") or "candidate"), release_notes=data.get("release_notes"))
+                result = wb.designer_dispatch("publish", {"body_id": str(data.get("id") or ""), "reason": str(data.get("reason") or "publish"),
+                                                          "approvals": data.get("approvals"), "release_type": str(data.get("release_type") or "candidate"),
+                                                          "release_notes": data.get("release_notes")})
                 if result.get("ok") and callable(getattr(self.server, "on_apply", None)):
                     self.server.on_apply()
                     result["apply_requested"] = True
             elif path == "/api/workbench/rollback":
-                result = wb.rollback_body(str(data.get("id") or ""), reason=str(data.get("reason") or "rollback"),
-                                          approvals=data.get("approvals"))
+                result = wb.designer_dispatch("rollback", {"body_id": str(data.get("id") or ""), "reason": str(data.get("reason") or "rollback"),
+                                                           "approvals": data.get("approvals")})
                 if result.get("ok") and callable(getattr(self.server, "on_apply", None)):
                     self.server.on_apply()
                     result["apply_requested"] = True

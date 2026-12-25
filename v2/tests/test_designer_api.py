@@ -93,3 +93,33 @@ def test_designer_and_registry_are_same_engine_unified_bodies(tmp_path):
     stats = rt["engine"].stats()
     assert stats["counters"]["workbench.designer"]["in"] >= 2
     assert stats["counters"]["workbench.registry"]["in"] == 1
+
+
+def test_designer_render_and_put_event_payload_and_http_write_route(tmp_path):
+    import urllib.error
+    cfg, art = tmp_path/"config", tmp_path/"artifacts"
+    shutil.copytree(ROOT/"config", cfg); shutil.copytree(ROOT/"artifacts", art)
+    wb = Workbench(cfg, art)
+    r = wb.designer_dispatch("render")
+    assert r["ok"] is True and r["slots"]
+    body = json.loads(json.dumps(next(b["raw"] for b in wb.state()["bodies"] if b["id"] == "factor_calc")))
+    body["params"]["window"] = 21
+    put = wb.designer_dispatch("put", {"body": body, "reason": "event put"})
+    assert put["ok"] is True, put
+    sink = ExportSink()
+    base = 21320
+    srv = TerminalServer(sink, port=base, workbench=wb).start()
+    try:
+        req = urllib.request.Request(f"http://127.0.0.1:{base}/api/workbench/publish",
+                                     data=json.dumps({"id": "factor_calc", "reason": "http event"}).encode(),
+                                     headers={"Content-Type": "application/json"}, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                out = json.loads(resp.read().decode())
+        except urllib.error.HTTPError as e:
+            out = json.loads(e.read().decode())
+        assert out.get("ok") is False
+        rt = wb._unified_runtime()
+        assert rt["engine"].bodies["workbench.designer"].state["commands"] >= 3
+    finally:
+        srv.stop() if hasattr(srv, "stop") else None
