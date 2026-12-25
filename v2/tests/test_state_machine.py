@@ -16,7 +16,7 @@ def test_unknown_state_rejected():
 
 def test_monotonic_regression_rejected():
     ok, why = check_transition(S, {"phase": "done"}, "StartEvent", {"phase": "running"})
-    assert not ok and "回退" in why
+    assert not ok and ("回退" in why or "终态" in why)
 
 def test_invariant_rejected():
     sc = {"states": ["a"], "transitions": [["a", "E", "a"]], "invariants": [lambda s: s.get("n", 0) >= 0]}
@@ -62,3 +62,28 @@ def test_assemble_wrapped_schema_and_inplace_mutation_restored():
     eng.deliver()
     assert b.state == {"phase": "a"}
     assert any(x.get("kind") == "StateRejectEvent" for x in eng.trace)
+
+
+def test_txt99_terminal_reset_entity_uniqueness_total_function_and_string_invariant():
+    from v2.core.state_machine import check_transition, validate_lifecycle_schema
+    s = {"states": ["pending", "running", "done"], "monotonic": True, "events": ["go", "finish", "reset"],
+         "transitions": [{"from": "pending", "event": "go", "to": "running"},
+                         {"from": "running", "event": "finish", "to": "done"},
+                         {"from": "done", "event": "reset", "to": "pending"},
+                         {"from": "pending", "event": "*", "to": "pending"},
+                         {"from": "running", "event": "*", "to": "running"},
+                         {"from": "done", "event": "*", "to": "done"}],
+         "invariants": ["state['ok'] is True"], "entities": ["e1", "e2"]}
+    assert validate_lifecycle_schema(s) == (True, "")
+    assert check_transition(s, {"phase": "pending", "ok": True}, "go", {"phase": "running", "ok": True})[0]
+    assert check_transition(s, {"phase": "running", "ok": True}, "finish", {"phase": "done", "ok": True})[0]
+    ok, why = check_transition(s, {"phase": "done"}, "go", {"phase": "running"})
+    assert not ok and "终态" in why
+    assert check_transition(s, {"phase": "done", "ok": True}, "Reset", {"phase": "pending", "ok": True})[0]
+    ok, why = check_transition(s, {"phase": "pending", "ok": True}, "go", {"phase": "running", "ok": True, "entities": [{"id": "x"}, {"id": "x"}]})
+    assert not ok and "不唯一" in why
+    ok, why = check_transition(s, {"phase": "pending", "ok": True}, "go", {"phase": "running", "ok": False})
+    assert not ok and "invariant" in why
+    bad = dict(s); bad["transitions"] = [{"from": "pending", "event": "go", "to": "running"}]
+    ok, why = validate_lifecycle_schema(bad)
+    assert not ok and "未定义" in why
