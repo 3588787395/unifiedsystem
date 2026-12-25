@@ -63,6 +63,7 @@ class Engine:
     def deliver(self) -> int:
         batch = self.bus.next_batch()
         routed = 0
+        _batch_ids = {e.get("id") for _, e in batch}
         for stream_name, event in batch:
             for body_id in tuple(self.bus.subscribers(stream_name)):
                 if body_id not in self.bodies:
@@ -107,28 +108,38 @@ class Engine:
                                                "state_before": _vb, "state_after": _va,
                                                "state_diff": _slot_diff, "raw_diff": _diff, "outputs": _outputs,
                                                "elapsed_ms": _elapsed_ms})
-                _hit = next((_e for _e in reversed(self.event_trace) if _e.get("id") == event.get("id") and _e.get("status") == "enqueued"), None)
+                _hit = next((_e for _e in reversed(self.event_trace) if _e.get("id") == event.get("id")), None)
                 if _hit is not None:
+                    _hit.setdefault("deliveries", []).append({"consumer": body_id, "outputs": _outputs, "ts": self.clock()})
                     _hit.update({"status": "delivered", "consumer": body_id, "outputs": _outputs})
                 else:
                     self._remember(self.event_trace, {"id": event.get("id"), "seq": event.get("seq"), "kind": event.get("kind"),
                                                       "subject": event.get("subject"), "payload": event.get("payload"),
                                                       "stream": stream_name, "queue": f"bus:{stream_name}", "queue_depth": 0,
                                                       "producer": event.get("subject"), "consumers": [body_id], "status": "delivered",
-                                                      "consumer": body_id, "outputs": _outputs})
+                                                      "consumer": body_id, "outputs": _outputs,
+                                                      "deliveries": [{"consumer": body_id, "outputs": _outputs, "ts": self.clock()}]})
                 routed += 1
+        for _rec in reversed(self.event_trace):
+            if _rec.get("id") in _batch_ids and _rec.get("status") not in ("dropped",):
+                _dels = _rec.get("deliveries") or []
+                _rec["status"] = "delivered" if _dels else "no_consumer"
+                _rec["queue_depth"] = 0
         return routed
 
     # ================================================= 3. 背压传导（无判断，只登记）
     def publish(self, stream_name: str, envelope: dict[str, Any]) -> str:
         signal = self.bus.publish(stream_name, envelope)
         _st = self.bus.streams.get(stream_name)
+        _subj = str(envelope.get("subject") or "")
+        _producer = f"body:{_subj}" if _subj in self.bodies else (_subj or "unknown")
+        _status = "dropped" if signal == "drop" else ("blocked" if signal not in ("ok",) else "enqueued")
         self._remember(self.event_trace, {"id": envelope.get("id"), "seq": envelope.get("seq"), "kind": envelope.get("kind"),
                                           "subject": envelope.get("subject"), "payload": envelope.get("payload"),
                                           "stream": stream_name, "queue": f"bus:{stream_name}",
                                           "queue_depth": len(_st.buffer) if _st is not None else 0,
-                                          "producer": envelope.get("subject"), "consumers": list(self.bus.subscribers(stream_name)),
-                                          "status": "enqueued", "outputs": []})
+                                          "producer": _producer, "consumers": list(self.bus.subscribers(stream_name)),
+                                          "status": _status, "signal": signal, "ts": self.clock(), "deliveries": [], "outputs": []})
         if signal != "ok":
             self._remember(self.trace, {"seq": envelope["seq"], "kind": "backpressure", "stream": stream_name, "signal": signal})
         return signal

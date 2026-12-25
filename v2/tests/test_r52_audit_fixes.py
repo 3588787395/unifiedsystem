@@ -418,3 +418,21 @@ def test_r71_engine_event_trace_op_trace_and_six_slot_projection():
     ev = next(e for e in reversed(engine.event_trace) if e.get("consumer") == "b" and e.get("status") == "delivered")
     assert str(ev["id"]).startswith("Event:") and ev["queue"] == "bus:a" and ev["producer"] == "x"
     assert ev["outputs"][0]["kind"] == "Out" and str(ev["outputs"][0]["id"]).startswith("Event:")
+
+
+def test_r72_event_trace_no_consumer_and_multi_consumer_lifecycle():
+    from v2.tests.test_engine import _engine, Recorder
+    engine = _engine()
+    b1 = Recorder("b1", [], produce="b"); b2 = Recorder("b2", [], produce="b")
+    engine.add_body(b1); engine.add_body(b2)
+    engine.bus.subscribe("b1", "a"); engine.bus.subscribe("b2", "a")
+    engine.publish("a", engine._envelope("Event", "Seed", "x", {}, 0.0)); engine.deliver()
+    rec = next(e for e in engine.event_trace if e.get("id") == "Event:1")
+    assert rec["status"] == "delivered" and len(rec["deliveries"]) == 2
+    assert {d["consumer"] for d in rec["deliveries"]} == {"b1", "b2"} and rec["queue_depth"] == 0
+    assert rec["producer"] == "x" and rec["queue_depth"] == 0
+    # 无消费者输出事件在排空后标记 no_consumer，不再停留在 enqueued
+    engine.deliver()
+    for e in engine.event_trace:
+        if e.get("stream") == "b":
+            assert e["status"] == "no_consumer" and e["queue_depth"] == 0
