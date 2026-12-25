@@ -27,3 +27,8 @@ def registry_payloads() -> list[dict[str, Any]]:
 
 def reset_test_registry() -> None:
     _RESULTS.clear()
+    path = os.environ.get("V2_TEST_REGISTRY_PATH")
+    if path:
+        p = Path(path)
+        if p.exists():
+            p.write_text("", encoding="utf-8")
