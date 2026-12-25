@@ -143,7 +143,7 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
             from ..runtime.definition_tests import last_definition_test_results
             rt = st.get("runtime") if isinstance(st.get("runtime"), dict) else {}
             events = []
-            for i, t in enumerate(list(st.get("tests") or [])[-16:]):
+            for i, t in enumerate(list(st.get("tests") or [])[-200:]):
                 events.append({"id": t.get("event_id") or f"test:{i}", "kind": t.get("kind") or "TestResultEvent", "subject": t.get("subject") or t.get("body_id") or "test",
                                "payload": t, "stream": "test.results", "queue": "terminal.tests", "consumer": "term.display", "outputs": []})
             for i, t in enumerate(last_definition_test_results()[-16:]):
@@ -152,7 +152,7 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
             for i, t in enumerate(last_template_test_results()[-16:]):
                 events.append({"id": f"template:{i}", "kind": "TestResultEvent", "subject": "meta.self", "payload": t,
                                "stream": "meta.self.tests", "queue": "pipeline.generate", "consumer": "meta.self"})
-            events.extend(list(rt.get("event_trace") or [])[-16:])
+            events.extend(list(rt.get("event_trace") or [])[-200:])
             self._json({"ok": True,
                         "E": {"events": events, "template_tests": last_template_test_results(), "definition_tests": last_definition_test_results(), "frames": st.get("frames", 0), "last_digest": st.get("last_digest", "")},
                         "N": {"engine": rt.get("counters") or {}, "timer": rt.get("timer"), "graph_version": rt.get("graph_version"), "frames": st.get("frames", 0), "last_digest": st.get("last_digest", ""), "timer_triggers": (rt.get("timer") or {}).get("fired") if isinstance(rt.get("timer"), dict) else None},

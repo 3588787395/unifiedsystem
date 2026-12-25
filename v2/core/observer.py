@@ -36,7 +36,11 @@ def record_op(engine: Any, event: dict[str, Any], stream: str, body_id: str, pre
     delivery = {"consumer": body_id, "outputs": outputs, "ts": engine.clock()}
     if rec is not None:
         rec.setdefault("deliveries", []).append(delivery)
-        rec.update({"status": "delivered", "consumer": body_id, "outputs": outputs})
+        merged = list(rec.get("outputs") or []) + list(outputs)
+        by_consumer = dict(rec.get("outputs_by_consumer") or {})
+        by_consumer[body_id] = list(by_consumer.get(body_id) or []) + list(outputs)
+        rec.update({"status": "delivered", "consumer": body_id, "outputs": merged,
+                    "outputs_by_consumer": by_consumer})
     else:
         engine._remember(engine.event_trace, {
             "id": event.get("id"), "seq": event.get("seq"), "kind": event.get("kind"),
