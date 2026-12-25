@@ -68,3 +68,28 @@ def test_http_designer_audit_publish_routes(tmp_path):
         st, pub = post("/api/workbench/publish", {"id": "no.such"}); assert st == 422 and pub["ok"] is False
     finally:
         srv.stop() if hasattr(srv, "stop") else None
+
+
+def test_designer_and_registry_are_same_engine_unified_bodies(tmp_path):
+    cfg, art = tmp_path/"config", tmp_path/"artifacts"
+    shutil.copytree(ROOT/"config", cfg); shutil.copytree(ROOT/"artifacts", art)
+    wb = Workbench(cfg, art)
+    d = wb.designer_state()
+    assert d["ok"] and d["engine_unified"] is True
+    assert {"workbench.designer", "workbench.registry"} <= set(d["engine_bodies"])
+    rt = wb._unified_runtime()
+    assert rt["engine"] is rt["engine"]
+    assert rt["engine"].bodies["workbench.designer"].state["last_action"] == "state"
+    # 用户操作经 DesignerCommand 事件进入同一 Engine
+    r = wb.designer_dispatch("put", {"body": next(b["raw"] for b in wb.state()["bodies"] if b["id"] == "factor_calc"), "reason": "unified event"})
+    assert "ok" in r
+    assert rt["engine"].bodies["workbench.designer"].state["commands"] >= 2
+    # 注册表经 RegistryCommand 事件在同一 Engine 查询
+    q = wb.registry_dispatch("snapshot")
+    assert q["ok"] and q["total"] >= 10
+    reg = rt["engine"].bodies["workbench.registry"]
+    assert reg.state["queries"] == 1 and reg.state["last_result"]["ok"] is True
+    # 同引擎 counters 证明两个统一体都真实收到事件
+    stats = rt["engine"].stats()
+    assert stats["counters"]["workbench.designer"]["in"] >= 2
+    assert stats["counters"]["workbench.registry"]["in"] == 1

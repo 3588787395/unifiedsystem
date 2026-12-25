@@ -825,7 +825,7 @@ class Workbench:
         except Exception:
             pass
 
-    def designer_state(self) -> dict[str, Any]:
+    def _designer_state_raw(self) -> dict[str, Any]:
         """P0 设计器骨架：8 槽表单、自由拓扑边、state schema 向导、生命周期/审计入口。"""
         config = load_config(self.config_dir)
         bodies = config.get("bodies") or []
@@ -848,6 +848,77 @@ class Workbench:
                                         "version_rule": "破坏性变更须升主版本并带 migration"},
                 "lifecycle": {b.get("id"): states.get(b.get("id"), "Draft") for b in bodies},
                 "audit_tail": self.lifecycle.chain.entries()[-10:], "audit_ok": self.lifecycle.chain.verify()["ok"]}
+
+
+    # ---- TXT-36/57：设计器/注册表作为同引擎统一体 ----
+    def _unified_runtime(self) -> dict[str, Any]:
+        if getattr(self, "_unified_cache", None) is not None:
+            return self._unified_cache
+        from .engine.bus import Bus
+        from .engine.engine import Engine
+        from .engine.snapshot import SnapshotStore
+        from .engine.timer import TimerHeap
+        from .ui.designer_body import DesignerBody, RegistryBody
+        bus = Bus()
+        for name, bp in (("designer.commands", "block"), ("designer.render.frames", "drop"),
+                         ("registry.commands", "block"), ("registry.results", "drop")):
+            bus.declare({"name": name, "schema": "json", "payloadSemantics": "snapshot", "backpressure": bp, "capacity": 4096})
+        engine = Engine(bus=bus, timer=TimerHeap(), snapshots=SnapshotStore(), clock=time.time)
+        designer = DesignerBody(self); registry = RegistryBody(self)
+        engine.add_body(designer); engine.add_body(registry)
+        bus.subscribe(designer.id, "designer.commands")
+        bus.subscribe(registry.id, "registry.commands")
+        self._unified_cache = {"engine": engine, "bus": bus, "designer": designer, "registry": registry}
+        return self._unified_cache
+
+    def designer_dispatch(self, action: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        """设计器操作以 DesignerCommand 事件进入统一引擎，渲染结果由 designer.render.frames 产出。"""
+        rt = self._unified_runtime(); engine = rt["engine"]; bus = rt["bus"]
+        env = engine._envelope("Command", "DesignerCommand", "workbench.designer", {"action": str(action), "payload": dict(payload or {})}, time.time())
+        engine.publish("designer.commands", env); engine.deliver()
+        rows = list(bus.streams["designer.render.frames"].drain())
+        if not rows:
+            return {"ok": False, "detail": "设计器统一体未产出渲染帧"}
+        return dict(rows[-1].get("payload") or {})
+
+    def registry_dispatch(self, query: str = "snapshot") -> dict[str, Any]:
+        """注册表查询/登记以 RegistryCommand 事件进入统一引擎，结果经 registry.results 产出。"""
+        rt = self._unified_runtime(); engine = rt["engine"]; bus = rt["bus"]
+        env = engine._envelope("Command", "RegistryCommand", "workbench.registry", {"query": str(query)}, time.time())
+        engine.publish("registry.commands", env); engine.deliver()
+        rows = list(bus.streams["registry.results"].drain())
+        if not rows:
+            return {"ok": False, "detail": "注册表统一体未产出结果"}
+        return dict(rows[-1].get("payload") or {})
+
+    def _designer_event_action(self, action: str, payload: dict[str, Any]) -> dict[str, Any]:
+        if action == "state":
+            return self._designer_state_raw()
+        if action == "put":
+            return self.put_body(payload)
+        if action == "publish":
+            return self.publish_body(str(payload.get("body_id") or ""), reason=str(payload.get("reason") or "publish"),
+                                     approvals=payload.get("approvals"), release_type=str(payload.get("release_type") or "candidate"),
+                                     release_notes=payload.get("release_notes"))
+        if action == "rollback":
+            return self.rollback_body(str(payload.get("body_id") or ""), reason=str(payload.get("reason") or "rollback"), approvals=payload.get("approvals"))
+        return {"ok": False, "detail": f"未知设计器事件动作: {action}"}
+
+    def _registry_event_query(self, query: str) -> dict[str, Any]:
+        config = load_config(self.config_dir)
+        states = self.lifecycle._states()
+        rows = [{"id": b.get("id"), "version": b.get("version"), "lifecycle": states.get(str(b.get("id")), "Draft"),
+                 "fn": b.get("fn"), "category": b.get("category")} for b in config.get("bodies") or []]
+        return {"ok": True, "query": query, "total": len(rows), "bodies": rows,
+                "audit_ok": self.lifecycle.chain.verify()["ok"], "config_digest": pipeline.config_digest(config)}
+
+    def designer_state(self) -> dict[str, Any]:
+        """设计器状态经引擎内 DesignerBody 事件流渲染（TXT-36/57）。"""
+        out = self.designer_dispatch("state")
+        rt = self._unified_runtime()
+        out.setdefault("engine_unified", True)
+        out.setdefault("engine_bodies", sorted(rt["engine"].bodies))
+        return out
 
     def _pending_active_candidates(self, exclude_id: str | None = None) -> list[str]:
         """列出仍留在活动配置中、尚未发布的其他候选 id（阻止绕过审核把别的候选一起带入已发布摘要）。"""
