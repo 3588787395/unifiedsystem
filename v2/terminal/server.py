@@ -144,7 +144,7 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
             from ..runtime.test_registry import registry_events
             rt = st.get("runtime") if isinstance(st.get("runtime"), dict) else {}
             events = []
-            for i, t in enumerate(list(st.get("tests") or [])[-200:]):
+            for i, t in enumerate(list(st.get("tests") or [])):
                 events.append({"id": t.get("event_id") or f"test:{i}", "kind": t.get("kind") or "TestResultEvent", "subject": t.get("subject") or t.get("body_id") or "test",
                                "payload": t, "stream": "test.results", "queue": "terminal.tests", "consumer": "term.display", "outputs": []})
             for i, t in enumerate(last_definition_test_results()):

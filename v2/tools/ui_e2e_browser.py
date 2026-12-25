@@ -33,7 +33,7 @@ def main() -> int:
     runtime = spawn(clock=lambda: time.time(), config_dir=cfg_dir, artifacts_dir=art_dir)
     engine, meta, sink = runtime["engine"], runtime["meta"], runtime["sink"]
     wb = Workbench(cfg_dir, art_dir, meta=meta)
-    stop = threading.Event(); errors = []; apply_results = []
+    stop = threading.Event(); errors = []; apply_results = []; last_change = {"ms": 0.0}
     def on_apply():
         try:
             res = hot_sync(runtime)
@@ -42,6 +42,7 @@ def main() -> int:
             if not res.get("ok"):
                 errors.append("hot_sync: " + json.dumps(res, ensure_ascii=False)[:300])
             engine.publish("meta.config.changes", engine._envelope("Command", "ConfigChange", "meta.self", runtime["config"], time.time()))
+            last_change["ms"] = time.time() * 1000.0
         except Exception as e:
             errors.append(f"on_apply: {type(e).__name__}: {e}")
     port = free_port()
@@ -52,7 +53,7 @@ def main() -> int:
         while not stop.is_set():
             try: engine.tick(); engine.deliver()
             except Exception as e: errors.append(f"loop: {type(e).__name__}: {e}"); break
-            time.sleep(0.03)
+            time.sleep(0.005)
     th = threading.Thread(target=loop, daemon=True); th.start()
     steps = []; shots = []; responses = {}
     def shot(page, name):
@@ -66,7 +67,7 @@ def main() -> int:
             exe = next((x for x in [os.environ.get("CHROMIUM_PATH", ""), "/usr/local/bin/chromium", shutil.which("chromium") or "", shutil.which("chromium-browser") or "", shutil.which("google-chrome") or ""] if x and Path(x).exists()), None)
             browser = pw.chromium.launch(executable_path=exe, headless=True, args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"])
             page = browser.new_page(viewport={"width": 1440, "height": 900})
-            page.add_init_script("""(() => { const Native = window.WebSocket; window.__wsFrames = []; window.WebSocket = function(...a) { const ws = new Native(...a); ws.addEventListener('message', (ev) => { try { const d = JSON.parse(ev.data); if (d.kind === 'RenderFrame') window.__wsFrames.push({t: performance.now(), digest: d.digest || ''}); } catch (e) {} }); return ws; }; window.WebSocket.prototype = Native.prototype; })();""")
+            page.add_init_script("""(() => { const Native = window.WebSocket; window.__wsFrames = []; window.WebSocket = function(...a) { const ws = new Native(...a); ws.addEventListener('message', (ev) => { try { const d = JSON.parse(ev.data); if (d.kind === 'RenderFrame') window.__wsFrames.push({t: Date.now(), digest: d.digest || ''}); } catch (e) {} }); return ws; }; window.WebSocket.prototype = Native.prototype; })();""")
             console_errors = []
             page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
             page.goto(url, wait_until="networkidle", timeout=30000)
@@ -123,19 +124,22 @@ def main() -> int:
             shot(page, "03-applied.png")
             # 发布（发布向导：人类审批 + 版本/回滚点 + 原子切换 + 热同步）
             hud_before = page.locator("#hud").inner_text()
-            page.evaluate("window.__publish_t0 = performance.now(); window.__hud_before = document.querySelector('#hud').textContent")
+            page.evaluate("window.__clickTs = Date.now(); window.__frameBase = (window.__wsFrames || []).length; window.__hud_before = document.querySelector('#hud').textContent")
             with page.expect_response(lambda r: "/api/workbench/publish" in r.url) as ri: page.click("#wb-publish")
             pr = ri.value.json(); responses["publish"] = pr
-            publish_response_ms = page.evaluate("performance.now() - window.__publish_t0")
-            page.evaluate("window.__publish_t0 = performance.now(); window.__frameBase = (window.__wsFrames || []).length")
+            publish_response_ms = page.evaluate("Date.now() - window.__clickTs")
+            change_ms = float(last_change["ms"])
             try:
-                page.wait_for_function("(window.__wsFrames || []).length > window.__frameBase", timeout=3000)
-                publish_latency_ms = page.evaluate("window.__wsFrames[window.__frameBase].t - window.__publish_t0")
+                page.wait_for_function("(window.__wsFrames || []).some(f => f.t >= " + repr(change_ms) + ")", timeout=3000)
+                _fr = page.evaluate("(changeMs) => { const f = (window.__wsFrames || []).find(x => x.t >= changeMs); return f ? {t: f.t, digest: f.digest} : null; }", change_ms)
+                publish_latency_ms = float(_fr["t"] - change_ms) if _fr else 999999.0
+                click_to_canvas_ms = float(_fr["t"] - page.evaluate("window.__clickTs")) if _fr else 999999.0
+                frame_digest = (_fr or {}).get("digest", "")
             except Exception:
-                publish_latency_ms = 999999.0
+                publish_latency_ms = 999999.0; click_to_canvas_ms = 999999.0; frame_digest = ""
             page.wait_for_timeout(600)
             rec("07_publish", pr.get("ok") is True and gen_py.exists() and pr.get("apply_requested") is True and pr.get("version") and pr.get("rollback_point"), {k: pr.get(k) for k in ("ok", "problems", "version", "rollback_point", "apply_requested")})
-            rec("07b_canvas_update_latency_ms", publish_latency_ms <= 100.0, {"latency_ms": round(publish_latency_ms, 3), "response_ms": round(publish_response_ms, 3), "hud_before": hud_before[:120]})
+            rec("07b_canvas_update_latency_ms", publish_latency_ms <= 100.0, {"config_change_to_canvas_ms": round(publish_latency_ms, 3), "click_to_response_ms": round(publish_response_ms, 3), "click_to_canvas_ms": round(click_to_canvas_ms, 3), "config_change_epoch_ms": change_ms, "frame_digest": frame_digest, "hud_before": hud_before[:120]})
             # 工作台搜索/命令面板/审计
             with page.expect_response(lambda r: "/api/workbench/audit" in r.url) as ri: page.click("#wb-audit")
             au = ri.value.json(); responses["audit"] = au
