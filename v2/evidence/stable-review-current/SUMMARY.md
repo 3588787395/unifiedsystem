@@ -1,8 +1,8 @@
 # 统一体系统 v2 · 人类审核包（DRAFT / UNSIGNED）
 
-- 绑定候选提交：`6d79fa7359248127ac7aa5ca5334a3cee11166ca`（`main`）
-- 工作树 clean：`True`
-- 生成时间：2026-12-26T00:49:52+08:00
+- 绑定候选提交：`5dd6f8031237f39ebe0d928cde666d63632dfc75`（`main`）
+- 工作树 clean：`False`
+- 生成时间：2026-12-26T01:00:11+08:00
 - 状态：**DRAFT / 未签署** · 发布标签：**RC / 非稳定版**
 - 稳定版放行结论：**阻塞（3 / 3 意见不同意现在直接标为稳定版）**
 
@@ -21,7 +21,7 @@
 
 ## 效果审核（真实配置过程 / 真实引擎运作 / 新实例重新测试）
 
-- 证据来源：`v2/evidence/stable-review-current/effect-review/effect-review.json` (sha256 `d9f928e0bacfa91e9b97d158f299bf7de0ccdd6cdef39d335611f68640579c3f`)
+- 证据来源：`v2/evidence/stable-review-current/effect-review/effect-review.json` (sha256 `0658e61491d0e86f5d34e55b1509b6483431665e9a153f8b1c43f2be1beddac5`)
 - 新实例：`effect.review_v1`；配置体 17 → 18；in/out `{'in': 5, 'out': 2}`；op_trace `5`；sink_frames `0 → 2`
 - 截图：`01-fresh-canvas.png`, `01a-design-workbench.png`, `01b-design-dragged.png`, `01c-design-context-note.png`, `02-config-form.png`, `02b-config-json.png`, `03-config-validated.png`, `04-config-tested.png`, `05-config-generated.png`, `06-config-published.png`, `06b-design-published-green.png`, `08-engine-workbench-instance.png`, `07-engine-running.png`
 - 说明：效果审核在隔离临时配置/产物目录执行；未修改仓库配置、未签署、未重封锁、未宣告稳定版。临时运行时发布向导中的 human:effect-reviewer 仅为隔离环境测试输入，不写入仓库，也不构成人类稳定版审批。
