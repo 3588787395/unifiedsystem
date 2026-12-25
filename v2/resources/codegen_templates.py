@@ -64,6 +64,10 @@ def render_code(body: dict[str, Any], definition: dict[str, Any], gen_id: str, g
         lines.append(f"OBSERVE_SPEC = {q(_json.dumps(body.get('observe'), ensure_ascii=False, sort_keys=True))}")
     if _mods.get("persist") is not False and isinstance(body.get("persist"), dict):
         lines.append(f"PERSIST_SPEC = {q(_json.dumps(body.get('persist'), ensure_ascii=False, sort_keys=True))}")
+    if _mods is not None and all(v is False for v in _mods.values()):
+        code_body = "\n".join(lines + ["# core disabled by module switches"]) + "\n"
+        h = sha_fn(code_body.encode("utf-8"))
+        return code_body + f"# hash: sha256:{h}\n", h
     b = body.get("behavior") if isinstance(body.get("behavior"), dict) else None
     kind = b.get("kind") if b else None
     handler = _BEHAVIOR_HANDLERS.get(str(kind or ""), "")

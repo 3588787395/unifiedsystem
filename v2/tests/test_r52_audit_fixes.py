@@ -356,6 +356,10 @@ def test_r66_module_switches_change_generated_code_and_viz_gate(tmp_path):
     code_off, _ = render_code(body, defn, "g", "1", lambda b: "h")
     assert code_on != code_off and "UI_DESCRIPTOR" in code_on and "UI_DESCRIPTOR" not in code_off and "VIEW_SCHEMA" not in code_off and "COMPILED_OFF_MODULES" in code_off
     assert not check_visual_templates({"t": {"applies_to": ["factor"], "slot_schema": {"a": "str"}, "render": "a", "self_test": True}}, "other")["ok"]
+    all_off = {k: False for k in ("view", "ui", "observe", "persist", "snapshot", "migration", "children", "control", "timer", "api", "test")}
+    code_zero, _ = render_code({"id": "x", "fn": "x.fn", "modules": all_off}, defn, "g", "1", lambda b: "h")
+    assert "FN_REF" not in code_zero and "BEHAVIOR" not in code_zero and "def build" not in code_zero
+    assert "COMPILED_OFF_MODULES" in code_zero and len(code_zero.splitlines()) < 15
 
 
 def test_r69_rollback_syncs_definition_tests_version(tmp_path):
