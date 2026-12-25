@@ -38,7 +38,9 @@ def record_op(engine: Any, event: dict[str, Any], stream: str, body_id: str, pre
     delivery = {"consumer": body_id, "outputs": outputs, "ts": engine.clock()}
     if rec is not None:
         rec.setdefault("deliveries", []).append(delivery)
-        rec.setdefault("depth_timeline", []).append({"phase": "delivered", "consumer": body_id, "depth": rec.get("queue_depth", 0), "ts": engine.clock()})
+        _st = engine.bus.streams.get(str(event.get("stream") or rec.get("stream") or ""))
+        _cur_depth = len(_st.buffer) if _st is not None else 0
+        rec.setdefault("depth_timeline", []).append({"phase": "delivered", "consumer": body_id, "depth": _cur_depth, "ts": engine.clock()})
         merged = list(rec.get("outputs") or []) + list(outputs)
         by_consumer = dict(rec.get("outputs_by_consumer") or {})
         by_consumer[body_id] = list(by_consumer.get(body_id) or []) + list(outputs)

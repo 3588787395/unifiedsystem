@@ -100,3 +100,8 @@ def test_txt99_undeclared_events_still_require_total_definition_and_invariants_s
     assert not validate_lifecycle_schema({"states": ["a", "b"], "transitions": [["a", "E", "b"]]})[0]
     assert not validate_lifecycle_schema({"states": ["a"], "transitions": [["a", "E", "a"]], "invariants": ["state.get('x') > 0"]})[0]
     assert validate_lifecycle_schema({"states": ["a"], "transitions": [["a", "E", "a"]], "invariants": ["new_state['x'] >= 0"]})[0]
+
+
+def test_txt99_wildcard_only_transition_table_rejected():
+    from v2.core.state_machine import validate_lifecycle_schema
+    assert validate_lifecycle_schema({"states": ["a", "b"], "transitions": [{"from": "a", "event": "*", "to": "b"}]})[0] is False

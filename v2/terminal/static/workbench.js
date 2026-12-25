@@ -109,7 +109,7 @@
     const summary = `E=${(E.events||[]).length}/frames=${E.frames||0} N=${JSON.stringify(N.engine||{})} O=${(O.op_trace||O.generated||[]).length} T=${T.last_digest||'-'} U=${Object.keys(U.slots||{}).length} P=${(P.ports||[]).length}/${(P.refs||[]).length} F=${(F.fn_trace||[]).length}`;
     const set = (id, txt) => { if ($(id)) $(id).textContent = txt; };
     set('entot-summary', summary); set('observe-data', summary);
-    set('entot-E', 'E 事件：' + (E.events||[]).slice(-4).map(e => `${e.id||'-'} ${e.kind||'-'} ${e.subject||'-'} -> ${e.stream||'-'}/${e.consumer||'-'}`).join(' | '));
+    set('entot-E', 'E 事件：' + (E.events||[]).map(e => `${e.id||'-'} ${e.kind||'-'} ${e.subject||'-'} -> ${e.stream||'-'}/${e.consumer||'-'}`).join(' | '));
     set('entot-N', 'N 引擎：frames=' + (N.frames||0) + ' graph=' + (N.graph_version||'-') + ' timer=' + JSON.stringify(N.timer||null) + ' counters=' + JSON.stringify(N.engine||{}));
     set('entot-O', 'O 算子：' + (O.op_trace||[]).slice(-4).map(x => `${x.body||'-'}:${x.kind||'-'} ${x.elapsed_ms||0}ms`).join(' | ') + ' generated=' + (O.generated||[]).length);
     set('entot-T', 'T 定时器：heap=' + JSON.stringify(T.timer_samples||null) + ' digest=' + (T.last_digest||'-'));

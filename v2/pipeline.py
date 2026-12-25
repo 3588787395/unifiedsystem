@@ -59,7 +59,14 @@ def generate(config: dict[str, Any], definitions: dict[str, dict[str, Any]], out
                 _check_bodies(_b.get("children"))
         _check_bodies(config.get("bodies"))
         from .seal.viz_template_check import template_self_test_events
-        _cats = [str(b.get("category") or "default") for b in (config.get("bodies") or []) if isinstance(b, dict)]
+        def _collect(bs):
+            out = []
+            for _b in bs or []:
+                if isinstance(_b, dict):
+                    out.append(str(_b.get("category") or "default"))
+                    out.extend(_collect(_b.get("children")))
+            return out
+        _cats = _collect(config.get("bodies"))
         _evs = template_self_test_events(config.get("visual_templates"), _cats)
         if any(not e["payload"]["all_ok"] for e in _evs):
             raise ValueError("模板自测 TestResultEvent 存在失败项")

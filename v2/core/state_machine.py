@@ -66,7 +66,7 @@ def validate_lifecycle_schema(schema: Any) -> tuple[bool, str]:
             evs.append(t[1])
     trs = trs or ["*"]
     if not evs:
-        return True, ""
+        return False, "状态机转移表仅含通配符，无法证明事件全集 T 全定义"
     defined = set()
     for t in trans:
         if isinstance(t, dict):

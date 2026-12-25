@@ -42,18 +42,23 @@ def check_visual_templates(templates: Any, category: str, params: dict[str, Any]
         slot = slot if isinstance(slot, dict) else {}
     if not _pure_render(tpl.get("render")):
         errors.append({"code": "V4", "detail": "render 非纯函数或包含禁止副作用/无法静态证明"})
-    p = dict(tpl.get("defaults") or {})
+    _defaults = dict(tpl.get("defaults") or {})
+    p = dict(_defaults)
     if params: p.update(params)
     _safe = {"str": str, "int": int, "float": float, "bool": bool, "len": len, "min": min, "max": max, "sum": sum, "sorted": sorted, "round": round, "abs": abs}
     _render_ast = None
     if isinstance(tpl.get("render"), str) and not any(e["code"] == "V4" for e in errors):
         try: _render_ast = ast.parse(tpl["render"], mode="eval")
         except SyntaxError: _render_ast = None
-    def _render(*args, **kw):
-        if _render_ast is None: raise ValueError("render 无效")
-        vals = {**_safe, **p, **kw}
-        for key, val in zip(list(slot), args): vals[key] = val
-        return eval(compile(_render_ast, "<render>", "eval"), {"__builtins__": {}}, vals)
+    def _mk_render(base):
+        def _render(*args, **kw):
+            if _render_ast is None: raise ValueError("render 无效")
+            vals = {**_safe, **base, **kw}
+            for key, val in zip(list(slot), args): vals[key] = val
+            return eval(compile(_render_ast, "<render>", "eval"), {"__builtins__": {}}, vals)
+        return _render
+    _render = _mk_render(p)
+    _render_default = _mk_render(_defaults)
     st = tpl.get("self_test")
     ok_test = False
     if callable(st):
@@ -64,7 +69,7 @@ def check_visual_templates(templates: Any, category: str, params: dict[str, Any]
             tree = ast.parse(st, mode="eval")
             has_runtime_ref = any(isinstance(n, (ast.Call, ast.Name, ast.Attribute)) and (not isinstance(n, ast.Name) or n.id not in {"True", "False", "None"}) for n in ast.walk(tree))
             if has_runtime_ref and not any(isinstance(n, (ast.Attribute, ast.Lambda)) for n in ast.walk(tree)):
-                ok_test = eval(compile(tree, "<self_test>", "eval"), {"__builtins__": {}}, {**_safe, **p, "render": _render}) is True
+                ok_test = eval(compile(tree, "<self_test>", "eval"), {"__builtins__": {}}, {**_safe, **_defaults, "render": _render_default}) is True
         except Exception:
             ok_test = False
     if not ok_test:

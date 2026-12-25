@@ -228,7 +228,7 @@ def cmd_run(args: argparse.Namespace) -> int:
                 from .seal.port_linter import lint_ports
                 _pl = lint_ports(_cfg)
                 sample = {"counters": engine.counters, "timer": engine.timer.stats(), "graph_version": engine.graph_version,
-                          "op_trace": list(engine.op_trace[-16:]), "event_trace": list(engine.event_trace[-64:]),
+                          "op_trace": list(engine.op_trace[-16:]), "event_trace": list(engine.event_trace),
                           "port_errors": _pl.get("problems") or [], "ports": _ports, "port_refs": _refs,
                           "fn_trace": [{"body": x.get("body"), "fn_calls": 1, "elapsed_ms": x.get("elapsed_ms"), "in_kind": x.get("kind"), "out_kinds": [o.get("kind") for o in x.get("outputs") or []]} for x in engine.op_trace[-16:]],
                           "states": {bid: {"slots": ["L", "E", "C", "B", "S", "V"],

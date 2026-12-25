@@ -143,17 +143,22 @@ def r5(cfg: dict[str, Any], s: set[str]) -> dict[str, Any]:
 
 def r6() -> dict[str, Any]:
     import hashlib, json as _json
-    diff = subprocess.run(["git", "diff", "--name-only", "HEAD", "--", "v2/engine"], cwd=str(ROOT), capture_output=True, text=True)
-    untracked = subprocess.run(["git", "ls-files", "--others", "--exclude-standard", "v2/engine"], cwd=str(ROOT), capture_output=True, text=True)
+    scope = ["v2/engine", "v2/core/observer.py", "v2/core/engine_ops.py"]
+    diff = subprocess.run(["git", "diff", "--name-only", "HEAD", "--", *scope], cwd=str(ROOT), capture_output=True, text=True)
+    untracked = subprocess.run(["git", "ls-files", "--others", "--exclude-standard", "--", *scope], cwd=str(ROOT), capture_output=True, text=True)
     changed = [x for x in (diff.stdout + untracked.stdout).splitlines() if x.strip()]
     bp = ROOT / "v2/evidence/ci/engine-baseline.json"
     baseline_ok = False
     if bp.exists():
         b = _json.loads(bp.read_text(encoding="utf-8"))
         cur = hashlib.sha256()
-        for q in sorted((ROOT / "v2/engine").glob("*.py")):
-            cur.update(q.name.encode()); cur.update(q.read_bytes())
-        baseline_ok = cur.hexdigest() == b.get("sha256") and loc_tool.report()["engine"]["lines"] <= int(b.get("engine_lines", 0))
+        frozen = [("v2/engine/" + q.name, q) for q in sorted((ROOT / "v2/engine").glob("*.py"))]
+        frozen += [(rel, ROOT / rel) for rel in ("v2/core/observer.py", "v2/core/engine_ops.py")]
+        total_lines = 0
+        for rel, q in frozen:
+            data = q.read_bytes(); cur.update(rel.encode()); cur.update(data); total_lines += len(data.decode("utf-8").splitlines())
+        baseline_ok = (cur.hexdigest() == b.get("sha256") and loc_tool.report()["engine"]["lines"] <= int(b.get("engine_lines", 0))
+                       and total_lines <= int(b.get("core_scope_lines", 0)))
         if not baseline_ok: changed.append("engine-baseline.json")
     return {"ok": not changed and baseline_ok, "changed_engine_files": changed,
             "baseline": "冻结 engine sha256/行数基线 + git diff HEAD + untracked"}

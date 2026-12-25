@@ -59,3 +59,8 @@ def test_self_test_constant_true_rejected_and_render_expression_executed():
     assert check_visual_templates({"t": {"applies_to": ["x"], "slot_schema": {"title": "str"}, "defaults": {"title": "ok"}, "render": "title", "self_test": "True"}}, "x")["ok"] is False
     assert check_visual_templates({"t": {"applies_to": ["x"], "slot_schema": {"title": "str"}, "defaults": {"title": "ok"}, "render": "title", "self_test": "render(title) == 'ok'"}}, "x")["ok"] is True
     assert check_visual_templates({"t": {"applies_to": ["x"], "slot_schema": {"title": "str"}, "defaults": {"title": "ok"}, "render": "title", "self_test": "render(title) == 'bad'"}}, "x")["ok"] is False
+
+
+def test_self_test_uses_template_defaults_not_call_params():
+    t = {"t": {"name": "t", "applies_to": ["x"], "slot_schema": {"title": "str"}, "defaults": {"title": "ok"}, "render": "title", "self_test": "render(title) == 'ok'"}}
+    assert check_visual_templates(t, "x", {"title": "custom-user-title"})["ok"] is True
