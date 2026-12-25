@@ -232,7 +232,8 @@ def template_self_test_events(templates: Any, categories: list[str], body_checks
             if set(_bev) != required or _bev.get("kind") != "TestResultEvent" or not isinstance(_bm, dict) \
                or _bm.get("runner_id") != out.get("runner_id") or _bm.get("config_digest") != config_digest \
                or _bm.get("runner_sha") != runner_sha or _bm.get("request_digest") != request_digest \
-               or not _bev.get("ts") or bool((_bev.get("payload") or {}).get("all_ok")) != bool(_r.get("ok")):
+               or not _bev.get("ts") or bool((_bev.get("payload") or {}).get("all_ok")) != bool(_r.get("ok")) \
+               or str((_bev.get("payload") or {}).get("test_id") or "") != f"viz_body::{_r.get('id')}::{_r.get('category')}":
                 raise RuntimeError("模板独立 runner body 事件信封非法")
     _LAST_TEMPLATE_BODY_RESULTS = [dict(r) for r in _brs]
     from ..runtime.test_registry import discard_test_results, register_test_event

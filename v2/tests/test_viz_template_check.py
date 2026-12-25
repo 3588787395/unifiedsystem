@@ -276,3 +276,18 @@ def test_template_runner_ignores_cwd_shadow_package(tmp_path, monkeypatch):
     bad = {"t": {"applies_to": ["x"], "slot_schema": {"title": "str"}, "defaults": {"title": "ok"}, "render": "title", "self_test": "render(title) == 'bad'"}}
     ev = template_self_test_events(bad, ["x"])
     assert ev[0]["payload"]["all_ok"] is False
+
+
+def test_definition_contract_signature_schema_and_property_sequence(tmp_path):
+    import pytest
+    from v2.runtime.definition_tests import execute_definition_tests
+    good = {"id": "x", "fn": "sdk.delta.gen", "ui": {"title": "t"}, "version": "1.0.0",
+            "contract": {"signature": {"inputs": [{"stream": "engine.to_bus", "schema": {"type": "object"}}], "outputs": ["entity.deltas"]}},
+            "subscribe": [{"stream": "engine.to_bus"}], "produce": [{"stream": "entity.deltas", "payload": "delta"}]}
+    execute_definition_tests(tmp_path, good, [{"name": "c", "kind": "contract"}, {"name": "p", "kind": "property"}])
+    bad = dict(good, contract={"signature": {"inputs": "not-list", "outputs": []}})
+    with pytest.raises(ValueError):
+        execute_definition_tests(tmp_path, bad, [{"name": "c", "kind": "contract"}])
+    bad2 = dict(good, state={"invariants": ["open(1)"]})
+    with pytest.raises(ValueError):
+        execute_definition_tests(tmp_path, bad2, [{"name": "p", "kind": "property"}])

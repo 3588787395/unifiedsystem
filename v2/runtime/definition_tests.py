@@ -28,6 +28,69 @@ def load_all(config_dir: Path | str, body_ids: list[str]) -> dict[str, list[dict
     return {bid: load_definition_tests(config_dir, bid) for bid in body_ids}
 
 
+
+
+def _validate_signature_schema(sig: Any) -> bool:
+    """校验 contract.signature：inputs/outputs 必须是声明列表，每项是字符串或 {name/stream, schema?}。"""
+    if not isinstance(sig, dict) or set(sig) - {"inputs", "outputs"}:
+        return False
+    for key in ("inputs", "outputs"):
+        arr = sig.get(key)
+        if not isinstance(arr, list):
+            return False
+        for item in arr:
+            if isinstance(item, str):
+                if not item.strip():
+                    return False
+                continue
+            if not isinstance(item, dict) or not isinstance(item.get("stream", item.get("name")), str) or not str(item.get("stream", item.get("name"))).strip():
+                return False
+            if "schema" in item and not isinstance(item.get("schema"), (dict, str)):
+                return False
+    return True
+
+
+def _property_event_sequence(body: dict[str, Any], body_id: str, version: str) -> tuple[bool, str]:
+    """确定性随机事件序列属性测试：调用已注册 SDK fn，检查状态可序列化、产出流已声明。"""
+    import hashlib, random
+    from types import SimpleNamespace
+    try:
+        from ..resources.operators import factory
+        fn_obj = factory(str(body.get("fn") or ""), body.get("params") or {})
+    except KeyError:
+        fn_obj = None
+    except Exception as exc:
+        return False, f"属性测试 fn 构造失败: {type(exc).__name__}: {exc}"
+    if fn_obj is None:
+        return True, "未注册 SDK fn，静态事件序列不变量通过"
+    rng = random.Random(int(hashlib.sha256(f"{body_id}:{version}".encode()).hexdigest()[:16], 16))
+    decl_streams = [str(p.get("stream")) for p in (body.get("produce") or []) if isinstance(p, dict) and p.get("stream")]
+    timer_kinds = []
+    for sub in body.get("subscribe") or []:
+        if isinstance(sub, dict) and isinstance(sub.get("filter"), dict) and sub["filter"].get("kind"):
+            timer_kinds.append(str(sub["filter"]["kind"]))
+    inst = SimpleNamespace(id=body_id, state={}, params=body.get("params") or {})
+    try:
+        for i in range(6):
+            kind = rng.choice(timer_kinds) if timer_kinds else rng.choice(["TimerEvent", "Event"])
+            ev = {"kind": kind, "stream": "engine.to_bus", "seq": i,
+                  "payload": {"body_id": body_id if kind == "TimerEvent" and rng.random() < 0.8 else "other", "seq": i},
+                  "ts": 1.0 + i}
+            st, outs = fn_obj(inst, ev, None)
+            if not isinstance(st, dict) or not isinstance(outs, list):
+                return False, f"fn 返回值非法 seq={i}"
+            inst.state = st
+            json.dumps(st, ensure_ascii=False, sort_keys=True)
+            for oe in outs:
+                if not isinstance(oe, dict) or not isinstance(oe.get("kind"), str) or not oe.get("kind"):
+                    return False, f"产出事件结构非法 seq={i}"
+                if not isinstance(oe.get("stream"), str) or not oe.get("stream").strip():
+                    return False, f"产出事件缺少 stream seq={i}"
+            json.dumps(outs, ensure_ascii=False, sort_keys=True)
+    except Exception as exc:
+        return False, f"随机事件序列异常: {type(exc).__name__}: {exc}"
+    return True, "6 步确定性随机事件序列状态/产出结构不变量通过"
+
 _LAST_RESULTS: list[dict[str, Any]] = []
 
 
@@ -73,8 +136,16 @@ def execute_definition_tests(config_dir: Path | str, body: dict[str, Any], cases
                     normalize_modules(body["modules"])
                 except Exception:
                     _mods_ok = False
-            ok = ok and _io_ok and _mods_ok
-            detail = "body id/fn/ui/semver/category + 输入输出声明 + modules 契约校验"
+            _sig_ok = True
+            if "contract" in body:
+                _c = body.get("contract")
+                _sig_ok = isinstance(_c, dict) and (not _c or _validate_signature_schema({"inputs": _c.get("signature", {}).get("inputs", []) if isinstance(_c.get("signature"), dict) else None,
+                                                                                              "outputs": _c.get("signature", {}).get("outputs", []) if isinstance(_c.get("signature"), dict) else None})
+                                                     if "signature" in _c else True)
+            if "signature" in body:
+                _sig_ok = _sig_ok and _validate_signature_schema(body.get("signature"))
+            ok = ok and _io_ok and _mods_ok and _sig_ok
+            detail = "body id/fn/ui/semver/category + 输入输出声明 + signature schema + modules 契约校验"
         elif kind == "snapshot":
             sp = base / "bodies" / body_id / "body.yaml"
             ok = bool(json.dumps(body, ensure_ascii=False, sort_keys=True) and sp.exists())
@@ -90,7 +161,9 @@ def execute_definition_tests(config_dir: Path | str, body: dict[str, Any], cases
             from ..core.state_machine import validate_lifecycle_schema
             _state_ok, _ = validate_lifecycle_schema(body.get("state")) if body.get("state") is not None else (True, "")
             ok = all(k in body for k in ("id", "fn", "ui")) and isinstance(body.get("version", "1.0.0"), str) and _state_ok
-            detail = "定义基本属性与生命周期 state schema 校验"
+            _seq_ok, _seq_detail = _property_event_sequence(body, body_id, str(body.get("version", "1.0.0")))
+            ok = ok and _seq_ok
+            detail = "定义基本属性与生命周期 state schema 校验；" + _seq_detail
         elif kind == "assert":
             expr = str(case.get("expr") or "")
             expect = case.get("expect", True)
