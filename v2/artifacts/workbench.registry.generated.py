@@ -19,8 +19,9 @@ def build(params=None):
         wb = getattr(body, 'workbench', None)
         if wb is None: return state, []
         query = str((event.get('payload') or {}).get('query') or 'snapshot')
-        result = wb._registry_event_query(query)
+        from v2.resources.workbench_ops import registry_event_query
+        result = registry_event_query(wb, query)
         state = {'queries': int(state.get('queries', 0)) + 1, 'last_result': result}
         return state, [{'stream': "registry.results", 'kind': "RegistryResult", 'payload': result}]
     return fn
-# hash: sha256:5da5b8611030f5690208fcd9714ea1a3620ed947ea7accc6f1c823b58f7794ea
+# hash: sha256:705600e783c6337a5cc25fee43049545e69ac3cec9ba7e48367e20b549947038

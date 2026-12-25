@@ -19,8 +19,9 @@ def build(params=None):
         wb = getattr(body, 'workbench', None)
         if wb is None: return state, []
         p = event.get('payload') or {}; action = str(p.get('action') or ''); data = p.get('payload') if isinstance(p.get('payload'), dict) else {}
-        result = wb._designer_event_action(action, data)
+        from v2.resources.workbench_ops import designer_event_action
+        result = designer_event_action(wb, action, data)
         state = {'commands': int(state.get('commands', 0)) + 1, 'last_action': action, 'last_render': result}
         return state, [{'stream': "designer.render.frames", 'kind': "DesignerRenderFrame", 'payload': result}]
     return fn
-# hash: sha256:aa8757c514345371959f99504f2ba691fb055e7b8c4123bded771eb486e26c67
+# hash: sha256:a3d925ad86af0c441e69927fdee6aeac51ca059f15a30b6eba716751b344dd39

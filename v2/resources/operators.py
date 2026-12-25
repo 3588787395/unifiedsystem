@@ -937,7 +937,8 @@ def make_workbench_designer() -> Callable[..., Any]:
         payload = event.get("payload") or {}
         action = str(payload.get("action") or "")
         data = payload.get("payload") if isinstance(payload.get("payload"), dict) else {}
-        result = wb._designer_event_action(action, data)
+        from .workbench_ops import designer_event_action
+        result = designer_event_action(wb, action, data)
         state = {"commands": int(state.get("commands", 0)) + 1, "last_action": action, "last_render": result}
         return state, [{"stream": "designer.render.frames", "kind": "DesignerRenderFrame", "payload": result}]
     return fn
@@ -953,7 +954,8 @@ def make_workbench_registry() -> Callable[..., Any]:
         if wb is None:
             return state, []
         query = str((event.get("payload") or {}).get("query") or "snapshot")
-        result = wb._registry_event_query(query)
+        from .workbench_ops import registry_event_query
+        result = registry_event_query(wb, query)
         state = {"queries": int(state.get("queries", 0)) + 1, "last_result": result}
         return state, [{"stream": "registry.results", "kind": "RegistryResult", "payload": result}]
     return fn

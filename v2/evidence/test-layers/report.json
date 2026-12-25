@@ -276,6 +276,13 @@
           "case_count": 5
         },
         {
+          "file": "test_r57_audit_fixes.py",
+          "sha256": "2942b73377f9957d400e0f22fc53b752ee618238a4120cbfb81a8b7b9c580e69",
+          "mtime_ns": 1798192239896182000,
+          "bytes": 3530,
+          "case_count": 3
+        },
+        {
           "file": "test_state_machine.py",
           "sha256": "8af0e044574a2ca160a53e9851785143ebb3ce9bb7a8b0528fb8a220fa98ecdd",
           "mtime_ns": 1798163152391292000,
@@ -297,7 +304,7 @@
           "case_count": 31
         }
       ],
-      "cases": 263
+      "cases": 266
     },
     "L4": {
       "name": "白盒",
@@ -973,6 +980,13 @@
       "case_count": 5
     },
     {
+      "file": "test_r57_audit_fixes.py",
+      "sha256": "2942b73377f9957d400e0f22fc53b752ee618238a4120cbfb81a8b7b9c580e69",
+      "mtime_ns": 1798192239896182000,
+      "bytes": 3530,
+      "case_count": 3
+    },
+    {
       "file": "test_r9_ui_backend.py",
       "sha256": "fe8df966488edae3e2d63de312ccca1cad6f0420c90b6975b3f2ba96be649f89",
       "mtime_ns": 1797914107348024000,
@@ -1397,6 +1411,11 @@
         "test": "test_r56_audit_fixes.py",
         "sha256": "5146bc60dfe7aa720d0d35215db7d0d5e85eb7e0a322b8a21ce4b9fd5ae8edcf",
         "mtime_ns": 1798189690701483000
+      },
+      {
+        "test": "test_r57_audit_fixes.py",
+        "sha256": "2942b73377f9957d400e0f22fc53b752ee618238a4120cbfb81a8b7b9c580e69",
+        "mtime_ns": 1798192239896182000
       },
       {
         "test": "test_r9_ui_backend.py",
