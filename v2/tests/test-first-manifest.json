@@ -1,5 +1,5 @@
 {
-  "generated_at": 1798161198.3807309,
+  "generated_at": 1798161674.1610923,
   "rule": "test mtime_ns <= impl mtime_ns 且双方 sha256 留档；违反由 check 拒绝并定位",
   "entries": [
     {
@@ -312,9 +312,9 @@
       "test": "v2/tests/test_r24_static_gates.py",
       "impl": "v2/evidence/p2-e/golden-vectors.json",
       "test_sha256": "8187f2190d272b3e353a4a3c8ecc10222adfb1688c6f42191756ae6c66e0fde5",
-      "impl_sha256": "607766d26e195c0801f6b67ae2c07a7a585026680e7954e3d85415dc7d26809a",
+      "impl_sha256": "15e4a0c9176913b9df6d4128e52947c80f0afdd781e88c92bb5d49806346f422",
       "test_mtime_ns": 1797908383822725000,
-      "impl_mtime_ns": 1798105779426708000,
+      "impl_mtime_ns": 1798161666994013000,
       "order_ok_at_record": true
     },
     {
@@ -503,7 +503,7 @@
       "test_sha256": "3b5d6578c70c647d56e5b665d0d758bcb8dc84233a256bfa21627e9e70acd67d",
       "impl_sha256": "8a642b518a4f1fb3f5935ff341cb0c5c004b197bc96e299083e16e44f209a99b",
       "test_mtime_ns": 1797905344550274000,
-      "impl_mtime_ns": 1798161112123230000,
+      "impl_mtime_ns": 1798161673697085000,
       "order_ok_at_record": true
     },
     {
@@ -539,7 +539,7 @@
       "test_sha256": "91cea6e9ad5a9d255f59ad38f54dea783f21e74460ce969d54fc896c2106e9b0",
       "impl_sha256": "c30382ac1dcbd73843ccd28415a241fa037e74c6fa8c4820f9b3482bf69804f8",
       "test_mtime_ns": 1797905344550274000,
-      "impl_mtime_ns": 1798161112125230000,
+      "impl_mtime_ns": 1798161673699085000,
       "order_ok_at_record": true
     },
     {
@@ -548,7 +548,7 @@
       "test_sha256": "966aa12667e4b5620b161ac9e6ef1fe9ee3e33ee66ff07ac6ff61e607436381a",
       "impl_sha256": "3021f716023a9960055662dec25a2855c95d962796fc6d570dae729ba563ca35",
       "test_mtime_ns": 1798161085094113000,
-      "impl_mtime_ns": 1798161197888514157,
+      "impl_mtime_ns": 1798161673695085338,
       "order_ok_at_record": true
     },
     {
@@ -557,7 +557,7 @@
       "test_sha256": "966aa12667e4b5620b161ac9e6ef1fe9ee3e33ee66ff07ac6ff61e607436381a",
       "impl_sha256": "8a642b518a4f1fb3f5935ff341cb0c5c004b197bc96e299083e16e44f209a99b",
       "test_mtime_ns": 1798161085094113000,
-      "impl_mtime_ns": 1798161112123230000,
+      "impl_mtime_ns": 1798161673697085000,
       "order_ok_at_record": true
     },
     {
@@ -566,7 +566,7 @@
       "test_sha256": "966aa12667e4b5620b161ac9e6ef1fe9ee3e33ee66ff07ac6ff61e607436381a",
       "impl_sha256": "c30382ac1dcbd73843ccd28415a241fa037e74c6fa8c4820f9b3482bf69804f8",
       "test_mtime_ns": 1798161085094113000,
-      "impl_mtime_ns": 1798161112125230000,
+      "impl_mtime_ns": 1798161673699085000,
       "order_ok_at_record": true
     },
     {
@@ -809,7 +809,7 @@
       "test_sha256": "f97d4ce255b2513d0693e4ea8e3fef0983fafd995e648d53b1709821be334777",
       "impl_sha256": "e509020b13f2bdbbd7ac7e9a95225cd0c3acdec702eb544f5f25e24f71177fae",
       "test_mtime_ns": 1798161196494322000,
-      "impl_mtime_ns": 1798161197890514164,
+      "impl_mtime_ns": 1798161673700085354,
       "order_ok_at_record": true
     },
     {
@@ -845,7 +845,7 @@
       "test_sha256": "966aa12667e4b5620b161ac9e6ef1fe9ee3e33ee66ff07ac6ff61e607436381a",
       "impl_sha256": "ee6dfe9b938711b6fc93113bdfa15ec97b1e6fe1e24b7211a507f0d42c1a1f9a",
       "test_mtime_ns": 1798161085094113000,
-      "impl_mtime_ns": 1798161197891514167,
+      "impl_mtime_ns": 1798161197891514000,
       "order_ok_at_record": true
     }
   ],
