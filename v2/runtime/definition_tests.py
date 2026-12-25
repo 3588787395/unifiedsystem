@@ -55,7 +55,20 @@ def execute_definition_tests(config_dir: Path | str, body: dict[str, Any], cases
                       and isinstance(body.get("ui"), dict) and body["ui"]
                       and isinstance(_ver, str) and re.match(r"^\d+\.\d+\.\d+$", _ver)
                       and (not body.get("category") or isinstance(body.get("category"), str)))
-            detail = "body id/fn/ui/semver/category 契约校验"
+            _subs = body.get("subscribe", []); _prods = body.get("produce", [])
+            _io_ok = isinstance(_subs, list) and isinstance(_prods, list)
+            if _io_ok:
+                _io_ok = all(isinstance(x, dict) and isinstance(x.get("stream"), str) and x.get("stream") for x in _subs) \
+                    and all(isinstance(x, dict) and isinstance(x.get("stream"), str) and x.get("stream") and "payload" in x for x in _prods)
+            _mods_ok = True
+            if body.get("modules") is not None:
+                try:
+                    from ..seal.formation import normalize_modules
+                    normalize_modules(body["modules"])
+                except Exception:
+                    _mods_ok = False
+            ok = ok and _io_ok and _mods_ok
+            detail = "body id/fn/ui/semver/category + 输入输出声明 + modules 契约校验"
         elif kind == "snapshot":
             sp = base / "bodies" / body_id / "body.yaml"
             ok = bool(json.dumps(body, ensure_ascii=False, sort_keys=True) and sp.exists())

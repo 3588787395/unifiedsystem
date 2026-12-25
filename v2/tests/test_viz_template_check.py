@@ -194,3 +194,17 @@ def test_definition_contract_rejects_empty_and_assert_blocks_before_eval(tmp_pat
     with pytest.raises(ValueError, match="trap_case"):
         execute_definition_tests(tmp_path, body, [{"name": "trap_case", "kind": "assert", "expr": "body.trap", "expect": True}])
     assert hits == []
+
+
+def test_definition_contract_rejects_bad_io_and_modules(tmp_path):
+    from v2.runtime.definition_tests import execute_definition_tests
+    import pytest
+    (tmp_path / "bodies" / "b").mkdir(parents=True)
+    (tmp_path / "bodies" / "b" / "body.yaml").write_text("id: b\n", encoding="utf-8")
+    base = {"id": "b", "fn": "f", "ui": {"t": 1}, "version": "1.0.0"}
+    for patch in [{"subscribe": "bad"}, {"produce": [{"stream": ""}]}, {"produce": [{"stream": "s"}]}, {"modules": {"nope": True}}]:
+        b = {**base, **patch}
+        with pytest.raises(ValueError):
+            execute_definition_tests(tmp_path, b, [{"name": "c", "kind": "contract"}])
+    good = {**base, "subscribe": [{"stream": "in"}], "produce": [{"stream": "out", "payload": "x"}], "modules": {"timer": True}}
+    assert execute_definition_tests(tmp_path, good, [{"name": "c", "kind": "contract"}])[0]["payload"]["all_ok"] is True
