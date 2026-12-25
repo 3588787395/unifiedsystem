@@ -127,7 +127,7 @@ def _meta_template(**over):
          "render": "str(a) + b if a > 0 else b", "self_test": "render(a, b) == '1x'",
          "anomaly_rules": ["a == 0"],
          "given_state": [{"a": 0, "b": "z"}, {"a": 2, "b": "q"}],
-         "expected_elements": [["z"], ["2", "q"]],
+         "expected_elements": [["z"], ["2q"]],
          "expected_anomalies": [[0], []]}
     t.update(over)
     return {"m": t}
@@ -137,7 +137,7 @@ def test_given_state_expected_elements_expected_anomalies_meta_tests():
     good = _meta_template()
     r = check_visual_templates(good, "x")
     assert r["ok"] is True, r
-    wrong_elem = _meta_template(expected_elements=[["z"], ["9", "q"]])
+    wrong_elem = _meta_template(expected_elements=[["z"], ["9q"]])
     r2 = check_visual_templates(wrong_elem, "x")
     assert r2["ok"] is False and any(e["code"] == "V5" and "expected_elements" in e["detail"] for e in r2["errors"]), r2
     wrong_anom = _meta_template(expected_anomalies=[[], []])

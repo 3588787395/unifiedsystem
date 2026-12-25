@@ -226,8 +226,9 @@ def cmd_run(args: argparse.Namespace) -> int:
                             for _p in (_b.get(_k) or []):
                                 if isinstance(_p, dict): _refs.append({"body": _b.get("id"), "kind": _k, "stream": _p.get("stream")})
                 from .seal.port_linter import lint_ports
+                from .runtime.observation_window import observation_window
                 _pl = lint_ports(_cfg)
-                sample = {"counters": engine.counters, "timer": engine.timer.stats(), "graph_version": engine.graph_version,
+                sample = {"observation": observation_window(engine), "counters": engine.counters, "timer": engine.timer.stats(), "graph_version": engine.graph_version,
                           "op_trace": list(engine.op_trace), "event_trace": list(engine.event_trace),
                           "port_errors": _pl.get("problems") or [], "ports": _ports, "port_refs": _refs,
                           "fn_trace": [{"body": x.get("body"), "fn_calls": 1, "elapsed_ms": x.get("elapsed_ms"), "in_kind": x.get("kind"), "out_kinds": [o.get("kind") for o in x.get("outputs") or []]} for x in engine.op_trace],

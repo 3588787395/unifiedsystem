@@ -158,7 +158,12 @@ def test_registry_cap_2000_and_workspace_scoped_path():
         regmod.register_test_event({"id": f"Event:{i}", "ts": float(i), "seq": i, "category": "Event", "kind": "TestResultEvent", "subject": "s", "payload": {"test_id": "x", "all_ok": True}, "meta": {}})
     elapsed = _t.perf_counter() - t0
     assert len(regmod.registry_events()) == 2000 and regmod.registry_events()[0]["seq"] == 5
+    # overflow 摊销压缩：文件行数上界 cap+slack；显式压缩后精确回落到 2000 条且尾部一致
+    assert len(regmod._DEFAULT_PATH.read_text(encoding="utf-8").splitlines()) == 2005
+    assert 2005 <= regmod._MAX_EVENTS + regmod._COMPACT_SLACK
+    regmod.compact_test_registry()
     assert len(regmod._DEFAULT_PATH.read_text(encoding="utf-8").splitlines()) == 2000
+    assert [r["seq"] for r in regmod._load()[:2]] == [5, 6]
     assert elapsed < 5.0
     regmod.reset_test_registry()
 

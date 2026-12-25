@@ -21,6 +21,24 @@ from v2.workbench import Workbench, hot_sync
 EVID = ROOT / "v2/evidence/ui-e2e-r18"
 
 
+
+CONFIG_CHANGE_GUARD_MS = 100.0
+CLICK_RESPONSE_GUARD_MS = 3000.0
+CLICK_CANVAS_GUARD_MS = 3000.0
+
+
+def latency_guard_report(config_change_to_canvas_ms: float, click_to_response_ms: float, click_to_canvas_ms: float) -> dict:
+    """TXT-47：配置变更→画布 100ms 与 click→response / click→canvas 护栏同表双报，任一超限整项失败。"""
+    guards = {"config_change_to_canvas_ms": CONFIG_CHANGE_GUARD_MS, "click_to_response_ms": CLICK_RESPONSE_GUARD_MS,
+              "click_to_canvas_ms": CLICK_CANVAS_GUARD_MS}
+    metrics = {"config_change_to_canvas_ms": round(float(config_change_to_canvas_ms), 3),
+               "click_to_response_ms": round(float(click_to_response_ms), 3),
+               "click_to_canvas_ms": round(float(click_to_canvas_ms), 3)}
+    checks = {"config_change_to_canvas_ok": metrics["config_change_to_canvas_ms"] <= CONFIG_CHANGE_GUARD_MS,
+              "click_to_response_ok": metrics["click_to_response_ms"] <= CLICK_RESPONSE_GUARD_MS,
+              "click_to_canvas_ok": metrics["click_to_canvas_ms"] <= CLICK_CANVAS_GUARD_MS}
+    return {"ok": all(checks.values()), "same_table_dual_report": True, "guards": guards, "metrics": metrics, "checks": checks}
+
 def free_port() -> int:
     s = socket.socket(); s.bind(("127.0.0.1", 0)); p = s.getsockname()[1]; s.close(); return p
 
@@ -139,7 +157,8 @@ def main() -> int:
                 publish_latency_ms = 999999.0; click_to_canvas_ms = 999999.0; frame_digest = ""
             page.wait_for_timeout(600)
             rec("07_publish", pr.get("ok") is True and gen_py.exists() and pr.get("apply_requested") is True and pr.get("version") and pr.get("rollback_point"), {k: pr.get(k) for k in ("ok", "problems", "version", "rollback_point", "apply_requested")})
-            rec("07b_canvas_update_latency_ms", publish_latency_ms <= 100.0, {"config_change_to_canvas_ms": round(publish_latency_ms, 3), "click_to_response_ms": round(publish_response_ms, 3), "click_to_canvas_ms": round(click_to_canvas_ms, 3), "config_change_epoch_ms": change_ms, "frame_digest": frame_digest, "hud_before": hud_before[:120]})
+            _guard = latency_guard_report(publish_latency_ms, publish_response_ms, click_to_canvas_ms)
+            rec("07b_canvas_update_latency_ms", _guard["ok"], {**_guard, "config_change_epoch_ms": change_ms, "frame_digest": frame_digest, "hud_before": hud_before[:120]})
             # 工作台搜索/命令面板/审计
             with page.expect_response(lambda r: "/api/workbench/audit" in r.url) as ri: page.click("#wb-audit")
             au = ri.value.json(); responses["audit"] = au

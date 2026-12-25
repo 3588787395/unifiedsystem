@@ -5,6 +5,8 @@ from pathlib import Path
 from typing import Any
 
 _MAX_EVENTS = 2000
+# overflow 摊销压缩：文件允许短暂超出 cap 到 cap+slack，超过阈值再一次性原子压缩，避免每条全量重写
+_COMPACT_SLACK = 64
 _SCOPE_DIR = Path(__file__).resolve().parent
 _DEFAULT_PATH = Path(os.environ.get("V2_TEST_REGISTRY_PATH") or (_SCOPE_DIR / ".test-registry.jsonl"))
 
@@ -25,6 +27,16 @@ def _load() -> list[dict[str, Any]]:
 
 _RESULTS: list[dict[str, Any]] = _load()
 _HANDLES: dict[Path, Any] = {}
+_FILE_LINES: dict[Path, int] = {}
+
+
+def _line_count(path: Path) -> int:
+    if not path.exists():
+        return 0
+    try:
+        return sum(1 for line in path.read_text(encoding="utf-8").splitlines() if line.strip())
+    except Exception:
+        return 0
 
 
 def _close_handle(path: Path) -> None:
@@ -40,6 +52,7 @@ def _persist(path: Path) -> None:
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text("".join(json.dumps(e, ensure_ascii=False, sort_keys=True) + "\n" for e in _RESULTS), encoding="utf-8")
     tmp.replace(path)
+    _FILE_LINES[path] = len(_RESULTS)
 
 
 def register_test_event(event: dict[str, Any]) -> None:
@@ -54,13 +67,24 @@ def register_test_event(event: dict[str, Any]) -> None:
         paths.append(Path(path))
     for p in paths:
         p.parent.mkdir(parents=True, exist_ok=True)
-        if overflow:
+        cur = _FILE_LINES.get(p)
+        if cur is None:
+            cur = _line_count(p); _FILE_LINES[p] = cur
+        if overflow and cur + 1 > _MAX_EVENTS + _COMPACT_SLACK:
             _persist(p)
         else:
             fh = _HANDLES.get(p)
             if fh is None or fh.closed:
                 fh = p.open("a", encoding="utf-8"); _HANDLES[p] = fh
             fh.write(json.dumps(event, ensure_ascii=False, sort_keys=True) + "\n"); fh.flush()
+            _FILE_LINES[p] = cur + 1
+
+
+def compact_test_registry() -> None:
+    """显式原子压缩注册表文件到最新 _MAX_EVENTS 条（与内存视图一致）。"""
+    for p in (_DEFAULT_PATH, Path(os.environ.get("V2_TEST_REGISTRY_PATH")) if os.environ.get("V2_TEST_REGISTRY_PATH") else None):
+        if p is not None:
+            _persist(p)
 
 
 def discard_test_results(predicate) -> None:
@@ -82,12 +106,15 @@ def registry_payloads() -> list[dict[str, Any]]:
 
 def reset_test_registry() -> None:
     _RESULTS.clear()
+    _FILE_LINES.clear()
     _close_handle(_DEFAULT_PATH)
     _DEFAULT_PATH.parent.mkdir(parents=True, exist_ok=True)
     _DEFAULT_PATH.write_text("", encoding="utf-8")
+    _FILE_LINES[_DEFAULT_PATH] = 0
     path = os.environ.get("V2_TEST_REGISTRY_PATH")
     if path:
         p = Path(path)
         _close_handle(p)
         if p.exists():
             p.write_text("", encoding="utf-8")
+        _FILE_LINES[p] = 0

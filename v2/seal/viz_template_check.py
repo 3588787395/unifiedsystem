@@ -24,6 +24,17 @@ def _pure_render(render: Any) -> bool:
                 return False
     return True
 
+def _expected_element_ok(text: str, tok: Any) -> bool:
+    """expected_elements 精确元素匹配：词按完整词边界（词字符边界）命中，标点按字面命中，空 token 仅匹配空渲染；禁止子串误命中。"""
+    import re as _re
+    tok = str(tok)
+    if tok == "":
+        return text == ""
+    left = r"(?<!\w)" if _re.match(r"\w", tok) else ""
+    right = r"(?!\w)" if _re.search(r"\w$", tok) else ""
+    return _re.search(left + _re.escape(tok) + right, text) is not None
+
+
 def check_visual_templates(templates: Any, category: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
     """对某类别执行 V1–V6；任一失败返回 code 与定位，调用方必须拒绝生成。"""
     errors: list[dict[str, str]] = []
@@ -224,8 +235,8 @@ def check_visual_templates(templates: Any, category: str, params: dict[str, Any]
                         _want = _exp_elem[_gi]
                         if isinstance(_want, list):
                             _text = str(_rv)
-                            if any(str(tok) not in _text for tok in _want):
-                                errors.append({"code": "V5", "detail": f"expected_elements[{_gi}] 未在给定状态渲染结果中出现: {_rv!r}"})
+                            if any(not _expected_element_ok(_text, tok) for tok in _want):
+                                errors.append({"code": "V5", "detail": f"expected_elements[{_gi}] 未在给定状态渲染结果中精确出现: {_rv!r}"})
                         elif _rv != _want:
                             errors.append({"code": "V5", "detail": f"expected_elements[{_gi}] 期望 {_want!r} 实际 {_rv!r}"})
                 if _exp_anom is not None:
@@ -259,10 +270,9 @@ def last_runner_info() -> dict[str, Any]:
     return dict(_LAST_RUNNER_INFO)
 
 
-def template_self_test_events(templates: Any, categories: list[str], body_checks: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
-    """通过独立进程 runner 执行模板自测与可选 body V1–V6 检查，产出并登记正式 8 字段 TestResultEvent。"""
-    global _LAST_TEMPLATE_TEST_RESULTS, _LAST_TEMPLATE_BODY_RESULTS, _LAST_RUNNER_INFO
-    _LAST_TEMPLATE_TEST_RESULTS = []; _LAST_TEMPLATE_BODY_RESULTS = []; _LAST_RUNNER_INFO = {}
+def _execute_template_self_tests(templates: Any, categories: list[str], body_checks: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    """执行独立 runner 并返回本次运行自包含结果（events/body_results 带 run_digest，不依赖模块全局）。"""
+    runner_info: dict[str, Any] = {}
     cats = sorted(set(str(c) for c in categories))
     _raw_obj = {"templates": templates, "categories": cats}
     if body_checks is not None:
@@ -328,18 +338,31 @@ def template_self_test_events(templates: Any, categories: list[str], body_checks
     checked = validate_runner_output(out, cats=cats, config_digest=config_digest, nonce=nonce,
                                      request_digest=request_digest, runner_sha=runner_sha, artifact_sha=artifact_sha,
                                      body_checks=body_checks)
-    _LAST_RUNNER_INFO = dict(checked["runner_body"])
+    runner_info = dict(checked["runner_body"])
     events = checked["events"]
-    _brs = checked["body_results"]
+    _brs = [dict(r, run_digest=request_digest, config_digest=config_digest) for r in checked["body_results"]]
     _bevs = checked["body_events"]
-    _LAST_TEMPLATE_BODY_RESULTS = [dict(r) for r in _brs]
     from ..runtime.test_registry import discard_test_results, register_test_event
     discard_test_results(lambda e: str((e.get("payload") or {}).get("test_id", "")).startswith(("viz_template::", "viz_body::")))
     for ev in list(events) + list(_bevs):
         register_test_event(ev)
-    for ev in events:
-        _LAST_TEMPLATE_TEST_RESULTS.append(dict(ev["payload"]))
-    return events
+    return {"events": events, "body_results": _brs, "body_events": _bevs, "runner_info": runner_info,
+            "config_digest": config_digest, "request_digest": request_digest}
+
+
+def run_template_self_tests(templates: Any, categories: list[str], body_checks: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    """本次模板自测的完整自包含结果（供 pipeline 直接消费，不经模块全局传递）。"""
+    return _execute_template_self_tests(templates, categories, body_checks=body_checks)
+
+
+def template_self_test_events(templates: Any, categories: list[str], body_checks: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+    """通过独立进程 runner 执行模板自测与可选 body V1–V6 检查，产出并登记正式 8 字段 TestResultEvent。"""
+    global _LAST_TEMPLATE_TEST_RESULTS, _LAST_TEMPLATE_BODY_RESULTS, _LAST_RUNNER_INFO
+    run = _execute_template_self_tests(templates, categories, body_checks=body_checks)
+    _LAST_RUNNER_INFO = dict(run["runner_info"])
+    _LAST_TEMPLATE_BODY_RESULTS = [dict(r) for r in run["body_results"]]
+    _LAST_TEMPLATE_TEST_RESULTS = [dict(ev["payload"]) for ev in run["events"]]
+    return run["events"]
 
 
 def last_template_test_results() -> list[dict[str, Any]]:
