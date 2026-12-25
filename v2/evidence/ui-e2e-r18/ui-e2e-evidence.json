@@ -1,6 +1,6 @@
 {
   "evidence": "UI-BROWSER-E2E-R18",
-  "url": "http://127.0.0.1:40137/?ws=40138",
+  "url": "http://127.0.0.1:48225/?ws=48226",
   "headless_chromium": "/usr/local/bin/chromium",
   "all_ok": true,
   "steps": [
@@ -94,7 +94,7 @@
       "detail": {
         "ok": true,
         "pending_publish": true,
-        "candidate_py": "/tmp/ui-e2e-r18-6p6856hg/audit/candidates/probe.ui_r18/artifacts/probe.ui_r18.generated.py",
+        "candidate_py": "/tmp/ui-e2e-r18-v5bd2ztc/audit/candidates/probe.ui_r18/artifacts/probe.ui_r18.generated.py",
         "candidate_exists": true,
         "active_exists_before_publish": false
       }
@@ -107,11 +107,11 @@
         "problems": null,
         "version": "1.0.0-release.1",
         "rollback_point": {
-          "id": "rb-1798057102436",
+          "id": "rb-1798161998396",
           "body_id": "probe.ui_r18",
-          "config_digest": "fa2c5710798ce999f8975113dc7dc2d647bce9921c1b758d859939a0674f7067",
-          "path": "/tmp/ui-e2e-r18-6p6856hg/audit/rollback-points/probe.ui_r18/1798057102430",
-          "ts": 1798057102.4360251
+          "config_digest": "6a818e0c7fc30f64fd13fdbd68443fb2d6bcd08c30e5a81f62b6fcaff48e6699",
+          "path": "/tmp/ui-e2e-r18-v5bd2ztc/audit/rollback-points/probe.ui_r18/1798161998388",
+          "ts": 1798161998.3965335
         },
         "apply_requested": true
       }
@@ -209,7 +209,7 @@
       "ok": true,
       "detail": {
         "ok": true,
-        "hash": "750043c9530e3e44db4ae26161959f12f856f5f1ea38613e404c3c012cc129e4",
+        "hash": "3f2bfe825c701252fd9e88db6cbd932a27e5f49aa3271acf5626ff7618bfbed1",
         "keys": [
           "code",
           "hash",
@@ -242,7 +242,7 @@
           "audit",
           "collab"
         ],
-        "status": "体:16 | 校验:通过 | 测试:通过 | 生成哈希:750043c9530e | 发布:Published"
+        "status": "体:16 | 校验:通过 | 测试:通过 | 生成哈希:3f2bfe825c70 | 发布:Published"
       }
     },
     {
@@ -271,7 +271,7 @@
       "step": "26_next_trigger_readonly_display",
       "ok": true,
       "detail": {
-        "next_trigger_text": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"interval\":1,\"end_time\":\"inf\",\"next_trigger\":1798057110.1353002,\"readonly"
+        "next_trigger_text": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"interval\":1,\"end_time\":\"inf\",\"next_trigger\":1798162003.5420392,\"readonly"
       }
     },
     {
@@ -350,7 +350,7 @@
           {
             "layer": "L1 编译",
             "ok": true,
-            "detail": "generated 1889 bytes"
+            "detail": "generated 2412 bytes"
           },
           {
             "layer": "L2 行为",
@@ -432,9 +432,9 @@
         "baseline": "生成 diff 无差异",
         "cache_present": true,
         "diff_lines": "定义 diff 18 行差异L3 -   \"role\": \"浏览器E2E测试体\",",
-        "gen_diff": "生成 diff 2 行差异L11 -     window_n = int(_p.get('window', 5))",
+        "gen_diff": "生成 diff 2 行差异L14 -     window_n = int(_p.get('window', 5))",
         "risk": "风险标记 medium(定义有变更未应用) 审计风险: [{\"seq\":12,\"kind\":\"lifecycle\",\"risk\":\"high\"},{\"seq\":14,\"kind\":\"change\",\"risk\":\"high\"}]",
-        "tests": "测试结果 {\"ok\":true,\"inputs\":30,\"outputs_count\":26,\"layers\":[{\"layer\":\"L1 编译\",\"ok\":true,\"detail\":\"generated 1889 bytes\"},{\"layer\":\"L2 行为\",\"ok\":true,\"detail\":\"same e",
+        "tests": "测试结果 {\"ok\":true,\"inputs\":30,\"outputs_count\":26,\"layers\":[{\"layer\":\"L1 编译\",\"ok\":true,\"detail\":\"generated 2412 bytes\"},{\"layer\":\"L2 行为\",\"ok\":true,\"detail\":\"same e",
         "v2_applied": true
       }
     },
@@ -478,7 +478,7 @@
         "task_ok": true,
         "changeset_ok": true,
         "lock_ok": true,
-        "collab_panel_excerpt": "面板:collab | {\"ok\":true,\"records\":[{\"data\":{\"actor\":\"user\",\"body_id\":\"probe.ui_r18\",\"kind\":\"add_comment\",\"text\":\"R19 browser E2E comment\"},\"hash\":\"bdb2c1ed9507113ee1404fb85a7c7d22c50532ade77f5bd6dd59eaed87d0c990\",\"kind\":\""
+        "collab_panel_excerpt": "面板:collab | {\"ok\":true,\"records\":[{\"data\":{\"actor\":\"user\",\"body_id\":\"probe.ui_r18\",\"kind\":\"add_comment\",\"text\":\"R19 browser E2E comment\"},\"hash\":\"caa34663086208992037a419084247c7d5e38878a63f85e474f87405631e06fe\",\"kind\":\""
       }
     },
     {
@@ -725,7 +725,7 @@
     },
     "artifact_preview": {
       "ok": true,
-      "hash": "750043c9530e3e44db4ae26161959f12f856f5f1ea38613e404c3c012cc129e4"
+      "hash": "3f2bfe825c701252fd9e88db6cbd932a27e5f49aa3271acf5626ff7618bfbed1"
     },
     "edge_self_loop": {
       "ok": false,
@@ -927,5 +927,5 @@
       "problems": []
     }
   ],
-  "summary_sha256": "c2615e55a650b213219aba711864de217ad99c8191688171d22df41017d96101"
+  "summary_sha256": "b578ccb1cab9abba86acb97acf4a7ef3191b1d39bac4c0327535006e81026c86"
 }
