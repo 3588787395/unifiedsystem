@@ -239,3 +239,11 @@ def test_definition_tests_malformed_body_and_cases_raise_uniform_valueerror(tmp_
     for body, cases in [([], []), ({"id": "b"}, "bad"), ({"id": "b"}, ["bad"]), ({"id": "b"}, [None])]:
         with pytest.raises(ValueError):
             execute_definition_tests(tmp_path, body, cases)
+
+
+def test_template_runner_frozen_sha_rejects_modified_runner(monkeypatch):
+    import pytest
+    import v2.seal.viz_template_check as m
+    monkeypatch.setattr(m, "_EXPECTED_RUNNER_SHA", "0" * 64)
+    with pytest.raises(RuntimeError, match="冻结期望"):
+        m.template_self_test_events(BASE, ["factor"])

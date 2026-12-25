@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 
 _PURE_SAFE = {"str", "int", "float", "bool", "len", "min", "max", "sum", "sorted", "round", "abs"}
+_EXPECTED_RUNNER_SHA = "3d9a9fce668ed1346b6ea5401091267b35ef3b327bcc7170bbdeebabb6faae79"
 
 def _pure_render(render: Any) -> bool:
     # 仅接受可静态验证的纯表达式；任意 callable 无法静态证明纯性，按不通过处理
@@ -151,6 +152,8 @@ def template_self_test_events(templates: Any, categories: list[str]) -> list[dic
     config_digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()
     runner_path = Path(__file__).resolve().parents[1] / "runtime" / "viz_test_runner.py"
     runner_sha = hashlib.sha256(runner_path.read_bytes()).hexdigest()
+    if runner_sha != _EXPECTED_RUNNER_SHA:
+        raise RuntimeError("模板独立 runner 文件哈希与冻结期望不一致")
     repo_root = Path(__file__).resolve().parents[2]
     env = os.environ.copy()
     env["PYTHONPATH"] = str(repo_root) + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
