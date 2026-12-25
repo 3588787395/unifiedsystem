@@ -1,0 +1,165 @@
+{
+  "schema": "v2.human-review-packet.v1",
+  "generated_at": "2026-12-25T20:46:45+08:00",
+  "generated_for_commit": "27604f3a23890edccf635e782fa11976da27530a",
+  "status": "DRAFT_UNSIGNED",
+  "stable_release_blocked": true,
+  "release_label": "RC / 非稳定版",
+  "opinion_count": 3,
+  "facts": {
+    "schema": "v2.human-review-packet.facts.v1",
+    "generated_at": "2026-12-25T20:46:45+08:00",
+    "repo": "/home/user/Doubao/chats/38461119290187010/unifiedsystem",
+    "commit_full": "27604f3a23890edccf635e782fa11976da27530a",
+    "commit_short": "27604f3",
+    "branch": "main",
+    "worktree_clean": true,
+    "pytest": {
+      "passed": 816,
+      "source": "/tmp/v2_r89_audit_full.log",
+      "log": "/tmp/v2_r89_audit_full.log",
+      "tail": "816 passed in 262.14s (0:04:22)"
+    },
+    "gate": {
+      "ok": true,
+      "checked": 172,
+      "violations": 0,
+      "exit": 0
+    },
+    "claims": {
+      "ok": true,
+      "total": 404,
+      "pass": 400,
+      "open": 4,
+      "fail": 0,
+      "issues": 0,
+      "open_items": [
+        {
+          "id": 40,
+          "title": "放行前 ≥2 互异非作者人类签名且外部参照完成",
+          "verdict": "OPEN",
+          "note": ""
+        },
+        {
+          "id": 42,
+          "title": "外部参照方/黄金向量有外部来源与可核验收据",
+          "verdict": "OPEN",
+          "note": ""
+        },
+        {
+          "id": 44,
+          "title": "probe pure_config true/blockers=[]；固定 reviewer+人类终审",
+          "verdict": "OPEN",
+          "note": ""
+        },
+        {
+          "id": 69,
+          "title": "变更申请单含 diff/理由/影响面与人类书面批准证据",
+          "verdict": "OPEN",
+          "note": ""
+        }
+      ]
+    },
+    "oracle": {
+      "ok": true,
+      "generated_count": 17,
+      "mutation_detected": true
+    },
+    "ci": {
+      "ok": true,
+      "summary": {
+        "R1": true,
+        "R2": true,
+        "R3": true,
+        "R4": true,
+        "R5": true,
+        "R6": true,
+        "R7": true
+      }
+    },
+    "e2e": {
+      "all_ok": true,
+      "steps": 50,
+      "passed": 50,
+      "summary_sha256": "021b1f2bef425d498589a40dc216356d58e7392fcc08f0420df3192f5b42b100",
+      "source": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
+      "highlights": [
+        {
+          "step": "18_ai_propose_and_reject",
+          "ok": true,
+          "detail": "{'ok': True, 'text': '已拒绝', 'meta': '理由: 按自然语言描述「sma」套用滚动指标模板并仅生成配置提案 | 影响: {\"new_body\":\"ai.sma\",\"new_stream\":\"factor.ai.sma\",\"changed_fields\":[\"id\",\"fn\",\"behavior.output_stream\",\"behavior.output_f', 'highlight': '画布高亮: ai.sma → factor.ai.s"
+        },
+        {
+          "step": "34a_review_actions_gate",
+          "ok": true,
+          "detail": "{'request_changes': {'ok': True, 'status': 'request_changes', 'gate_ready': False}, 'approve': {'ok': True, 'status': 'approved', 'gate_ready': True}}"
+        }
+      ]
+    },
+    "lock": {
+      "status": "LOCK_MISMATCH",
+      "exit_code": 1,
+      "diff_count": 71,
+      "diff_preview": [
+        "v2/seal/body_form.py",
+        "v2/core/engine_ops.py",
+        "v2/core/observer.py",
+        "v2/core/protocol.py",
+        "v2/core/state_machine.py",
+        "v2/engine/bus.py",
+        "v2/engine/engine.py",
+        "v2/engine/envelope.py",
+        "v2/seal/formation.py",
+        "v2/meta/assemble.py",
+        "v2/meta/canvas.py",
+        "v2/meta/config_loader.py"
+      ],
+      "reason_class": "disk_changed_lock_not_resealed",
+      "reason_zh": "磁盘已改而锁未重封"
+    },
+    "human": {
+      "recent_commits": 30,
+      "agent_commits": 30,
+      "human_commits": 0,
+      "pending_approvals": 0,
+      "decisions_total": 49,
+      "agent_approved_decisions": 25,
+      "human_signed_decisions": 0,
+      "formal_human_signoff": false
+    },
+    "checklist": {
+      "exists": true,
+      "path": "/home/user/Doubao/chats/38461119290187010/统一体系统v2-设计txt审核清单与金句.md",
+      "sha256": "fca9f44d429987a9e72fd477f7ac36fd34f647d4a8bc1831cf0c591f882a3485",
+      "rows": 219,
+      "pass": 18,
+      "basic": 67,
+      "partial": 63,
+      "fail": 10,
+      "stale_pending_round": 60,
+      "malformed": 1,
+      "non_pass": 201
+    },
+    "stable_release_blocked": true,
+    "release_label": "RC / 非稳定版"
+  },
+  "files": {
+    "HUMAN-REVIEW-PACKET.html": {
+      "sha256": "3bb61826e46ec3abba61856278fec2be905dcda28cfafcdd30f2b9cdd4387b9f",
+      "bytes": 26500
+    },
+    "SUMMARY.md": {
+      "sha256": "5e8957ff5154045cb70bea2da7a5dedb046e2b620152deb9fe2193236f8334c8",
+      "bytes": 5135
+    },
+    "CHECKLIST-RECONCILIATION.csv": {
+      "sha256": "34672a8a564455946532f8abc5ea347c6eacaa555a2eced04a8dbc2f07a05781",
+      "bytes": 70581
+    },
+    "OPINIONS.json": {
+      "sha256": "d288061fd241a8b648b4078dc1856a3c744da8e3d6bf51fb9ab98b3022d82435",
+      "bytes": 6175
+    }
+  },
+  "note": "本包不签署、不重封锁、不创建稳定版 tag；人类签署前必须完成 P0-1、P0-2 与 P1 对账。"
+}

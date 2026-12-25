@@ -1,0 +1,220 @@
+txt_id,title,last_status,classification,columns
+TXT-01,声明优先｜默认配置生成，手写逃生口默认关闭,部分（P2）：人类审批过滤/默认关闭成立；advanced 体仍进入生成管线。,partial,9
+TXT-02,声明优先｜单一事实源、定义即数据、生成即产物、产物不可手改,符合：GENERATED/hash 头、手改拦截与重生成哈希校验成立。,pass,9
+TXT-03,单一管线｜任何入口不得绕过管线或直接写生成物,符合：skip_static 已移除；缺 ui 探针失败；主入口走 validate/generate/life。,pass,9
+TXT-04,四入口等同构｜UI/CLI/AI/API 产生同一 GeneratorConfigEvent，同管线，无入口专用配置,基本符合：四入口最终落同一 Workbench；未复跑四入口同哈希端到端。,basic,9
+TXT-05,三结界｜阵法→色身→生活环境逐层串联，任一层不过即“不存在”,部分（P1-3）：候选隔离与三层顺序成立；T4 已补上下游 schema 兼容、T7 已补回测/实盘双时间源序列对照（17e5aa1）。,partial,9
+TXT-06,三结界上锁｜AI 只能改配置，不能改结界代码；预提交钩子拒绝越权,部分（P0）：AI 写入口规则加强；但 HEAD 受保护文件无新的人类审批与锁更新。,partial,9
+TXT-07,八字段｜事件信封固定 8 字段，字段名不可增删,符合：Envelope 固定 8 字段。,pass,9
+TXT-08,八字段/事件契约｜事件 payload 一经构造不可修改，状态变化只能由新事件表达,符合：Frozen 信封/Bus push 冻结；探针修改抛 TypeError。,pass,9
+TXT-09,八字段｜统一体完备定义恰 8 字段，ui 必填且覆盖全部已填字段,符合：8 字段/REQUIRED_FIELDS/ui 必填成立。,pass,9
+TXT-10,单向或延迟环｜事件图是有向 DAG，反馈环必须由显式延迟统一体打断,基本符合：静态环/延迟规则存在；未构造全部反馈负例。,basic,9
+TXT-11,单向｜禁止双向端口，双向语义必须拆成成对单向流,符合：仅 subscribe/produce 有向流，无双向端口。,pass,9
+TXT-12,发布审批｜测试结果写回注册表作为发布门禁，测试失败阻断发布,"部分（P1/P2）：efc4afe 已修 payload 枚举；c57c329 修不可哈希 payload；5ee6fdf 统一顶层 body/cases；fdbf6f1 修 cases 元素非 dict；f0282d6 clean 复核 manifest 130 pairs/gate ok、viz 27 passed、r52+viz+pipeline 58 passed、10 文件 118 passed、CI R1–R7 全 true、spawn 49 结果/17 body 全 ok。残留 P0 LOCK_MISMATCH 51 与全 Agent 提交无人类审批；P1 TXT-126 仍非独立 TestBody、TXT-36/57 外挂；P2 定义测试相对原设计仍偏浅（contract 未校验 signature/输入输出 schema、property 仅 lifecycle schema 未做随机事件序列不变量）、注册表 overflow 全量重写、TXT-54/102、TXT-68、TXT-47 click 口径、R6 审批、TXT-59/117 逐模块证据等（独立复审 HEAD f0282d6）。 独立复审 HEAD 6599573（clean 归档）：signature schema 与确定种子 6 步随机事件序列已落地——15 个配置体定义测试全通过，其中 13 个已注册 SDK fn 真实调用并校验 state/产出/JSON 可序列化，2 个内置（meta.generator/terminal.display）静态通过；坏 inputs 非 list、schema bool、signature 额外顶层键均被拒；坏 lifecycle invariant 仍被拒。新发现 P2：`_property_event_sequence` 收集 `decl_streams` 后从未使用，probe 用 `sdk.delta.gen` + `produce=[wrong.stream]` 仍返回 True，与 docstring“产出流已声明”不符；任意未注册 fn（如 `sdk.not.registered`）在 contract+property 下静默 PASS，未区分内置 fn 与拼写错误；产出事件仅校验 dict/kind/stream 非空，未验完整信封；新测试未覆盖上述负例。原 P1 两项缺口（signature schema、随机序列）已补，TXT-12 设计差异降为 P2 待补；残留 P0 LOCK_MISMATCH 51 与全 Agent 无人类审批未变。 独立复审 HEAD 8736588（clean 归档）：TXT-12 已修单流不对齐与未注册 fn——单 `produce=[wrong.stream]` 被拒、`sdk.not.registered` 被拒、`meta.generator`/`terminal.display` 白名单静态通过、输出 payload 非 dict 被拒；新负例/正例测试在库。新发现残留 P2：流校验仅要求 `decl_streams` 与 `_schema_outs` 有交集，随后 `if decl_streams and not _schema_outs` 才逐事件查 stream，导致 hybrid `produce=[entity.deltas, wrong.stream]` 仍通过，独立 monkeypatch 探针（schema_out=declared.stream，实际产 `bogus.stream`）也返回 True；即“产出 stream/payload 结构校验”对已知 schema 的 SDK fn 未逐事件绑定 stream；内置白名单仅按 fn 字符串，不绑定 body_id/category；输出事件仍只查 kind/stream/payload dict，未验完整信封；新增测试未覆盖 hybrid/实际输出流错配。 独立复审 HEAD 7a1e03f（clean 归档）：`test_pure_config_workbench.py::test_signal_pool_template_uses_body_streams_and_child_ids` FAILED：自定义流 `probe.poolx.events` 的子体沿用 `fn=sdk.pool.timed_delay`，被 8736588 的 schema 相交校验以 `produce 声明未包含 SDK 输出流: declared=['probe.poolx.events'] schema=['pool.signals']` 拒绝，导致 `put_body` life_test 失败；parent 8736588 同样复现；说明纯配置自定义流扩展与 schema 硬编码冲突，属 P1 回归；需允许经 streams/映射声明的重命名流或调整 schema 相交校验范围，并补回归。 独立复审 HEAD 70c0724（clean 归档）：TXT-12 修复已验证——hybrid `produce=[entity.deltas, wrong.stream]` 被拒、伪内置 `id=fake.body,fn=meta.generator` 被拒、真实 `id=meta.self,fn=meta.generator` 通过、`sdk.not.registered` 被拒；但上轮 P1 回归仍在：`test_pure_config_workbench.py::test_signal_pool_template_uses_body_streams_and_child_ids` 仍 FAILED（自定义子体流 `probe.poolx.events` 被 `produce 声明含 SDK 未声明输出流` 拒绝，`put_body` life_test 失败），parent 8736588/7a1e03f 已复现，70c0724 增加 POOL_COMMAND_STREAM 输出仍未覆盖重命名流；需支持 streams 映射/重命名或调整 schema 校验范围。 独立复审 HEAD ef6815d（clean 归档）：`_property_event_sequence` 读取 `config/streams/*.yaml` 声明流映射，允许 `probe.poolx.events` 等重命名流；`test_pure_config_workbench.py` 全通过（含 `test_signal_pool_template_uses_body_streams_and_child_ids`），95 passed 总集通过，wrong.stream 未声明仍拒（新 hybrid 负例在无 streams 的 tmp_path 仍拒绝）；TXT-12 回归已修。残留 P2：映射为全局 streams 名称白名单而非按 body/端口绑定，任意 config 已声明流可被其他 body 产出；hybrid/实际输出错配、body_events 篡改仍无负例。",partial,9
+TXT-13,发布审批｜发布向导按固定步骤过门禁并留回滚点/标签/审计，未过门禁红色阻断,基本符合：发布向导版本/迁移/门禁/回滚点/说明/确认/审计已实现；HTTP 已转发 release_notes、拒发不占版本号（6df6279）；前端向导展示仍缺。,basic,9
+TXT-14,正式人类放行｜AI 不写产物；改元统一体/引擎/8 不变量需 ≥2 人审批；不得绕校验,不符合（P0）：新规则拒 AI 审批；但 25 个 approved DECISION 仍为 AI 审批，R58 受保护改动无人类审批。,fail,9
+TXT-15,正式人类放行｜自锁只提高理解门槛不保证正确，方案正确需人工审查+测试+回滚+时间验证,部分（P0/P2）：发布/回滚有测试与回滚点；名册可选、无签名校验，治理未闭环。,partial,9
+TXT-16,六件事｜完成只看六项系统证据，不看 AI 声明；缺一项标红未完成,基本符合（残留 P2）：六证据真实运行引擎；但静态 evidence 可伪造/过期（P2-11）。,basic,9
+TXT-17,测试统一体｜测试不是外部工具，而是同构统一体，同引擎/同事件/产出 TestResultEvent，开发前置,基本符合：TestResultEvent、stub≤100、测试统一体骨架存在。,basic,9
+TXT-18,可视化数据真实｜画布只读配置与事件，界面只渲染渲染帧，数据来自引擎不可伪造,基本符合：终端只搬运帧/事件，未发现第二数据通道。,basic,9
+TXT-19,可视化字段真实｜配置字段与画布元素一一对应，缺 ui 生成失败，无真实数据标红不算完成,基本符合：R6/R7 + 六证据 C4；依赖六证据完整性。,basic,9
+TXT-20,单内核｜手写核心只有引擎与元统一体，无第三系统；画布=元统一体 ui、渲染=其 fn、终端=引擎输出端消费者,不符合（P1）：Workbench/HTTP/前端仍为外挂设计状态。,fail,9
+TXT-21,四入口/双目标同构｜UI 包与无 UI 脚本同源、同契约、同引擎、同事件，快照互通,部分（P2）：运行期去 view 对照存在；已补 UI 包/无 UI 脚本双目标生成（fb1c07d）；双向快照互通仍待补。,partial,9
+TXT-22,快照回放｜引擎不持业务状态、不解析 state、字节级树形存取、定时器堆不快照；回放=state 快照+事件重放,符合：Engine 按 bytes 快照，两阶段只读恢复，timer heap 不快照。,pass,9
+TXT-23,回测与实盘同构｜同一事件驱动循环，只换事件源与执行适配器,部分（P1-3）：共用 Engine 循环；无回测/实盘适配器对照。,partial,9
+TXT-24,内核与冻结｜8 不变量/8 协议/装配规则/事件信封/流契约/定时注册/快照槽/资源协议冻结；元统一体实现受控,不符合（P0）：锁状态 LOCK_MISMATCH 21 文件，33 份 decisions 不过新规则。,fail,9
+TXT-25,八条铁律 R1–R8｜体间只经事件流、禁共享可变状态、唯一定时器、产物不可手改、新增业务不改核心、删除检验,基本符合：R1–R8 实现/测试存在，关键负例通过。,basic,9
+TXT-26,形式化不变量 I1–I14｜单引擎/唯一签名/无业务状态/不感知角色/独立快照/单定时器/先续订后发布/不等待/订阅唯一/内聚/折叠等价/消除等价/重放确定/背压有界,基本符合：I1–I14 多数有对应实现/测试；缺统一映射表但无反例。,basic,15
+TXT-27,阵法/静态协议校验｜≤300 行纯函数，逐条 R1–R16 失败即返回，不依赖 AI/运行时，AI 不能改且改动需 ≥2 人审批,部分（P2）：formation.py 300 行、未知 fn 拒绝；但含辅助 formation_modules.py 共 447 行（P2-10）。,partial,9
+TXT-28,色身｜模板 ui 完整继承，可扩展不可删；继承后不能为空；数据来源=配置+引擎事件,基本符合：模板继承/删除报错探针通过；缺配置级模板实体引用。,basic,9
+TXT-29,生活环境｜T1–T7 测试规则：契约/快照/属性/集成/删除/回放一致/定时序列一致，任一违反标记未完成,部分（P1-3）：no-op timer/缺上游检测已补；T4 补契约兼容检查、T7 补双时间源相对序列状态对照（17e5aa1）；真实运行期上下游流集成仍待加强。,partial,9
+TXT-30,可视化强制交付｜每个交付物必须同时交付功能、业务可视化和调试可视化，缺一不通过,部分（P2）：已增 `/api/debug/entot` 与 `window.__debugENTOT` 只读调试入口（d8dd7c9）；完成门禁联动仍待补。,partial,9
+TXT-31,可视化验收｜必须写明可观察面板与字段，不得使用“理解正确”等软标准,部分（P2）：有 DOM/API 断言；已补只读调试接口字段（d8dd7c9）；专项验收断言仍待补。,partial,9
+TXT-32,容器硬约束｜容器是统一体形态，纯组织容器编译期零成本消除，有功能容器独立 state/快照/版本,基本符合：纯组织容器消除/E-PORT-10 覆盖。,basic,9
+TXT-33,可视化硬约束｜消费同一批引擎事件/快照，视觉动画不改回测状态，无纯装饰、无第二图形语法,基本符合：终端消费引擎帧/事件，单一图元模型。,basic,9
+TXT-34,统一体可视化｜统一体卡片是唯一节点语法，禁止为端口/函数/六槽另发明图形体系,基本符合：统一体卡片为唯一节点语法。,basic,9
+TXT-35,设计器语义边界｜linter 拦截共享可变状态、无延迟环、自建定时、next_trigger、第二引擎；层/流程不是结构,部分（P2）：环/延迟/timer 规则有；共享状态等逐项负例未全。,partial,9
+TXT-36,设计器即统一体｜非外挂工具/第二引擎/第二数据通道，画布=state、操作=事件、渲染=产出,"rollback` 已改经 `designer_dispatch` 事件层（新增测试通过）。但 **仍不符合 P1**：`_unified_runtime()` 仍是 Workbench 内第二 Engine/Bus（bodies 仅 workbench.designer/workbench.registry，streams 仅 4 条手写流，无业务统一体/engine.to_bus）；DesignerBody/RegistryBody 仍为手写最小类（仅 id/role/version/subscribe/produce/state/fn，无 ui/timers/params/modules/快照/版本/迁移）；其余 workbench 写路由仍未全部事件化；缺主配置/元统一体生成。 第74轮独立复审（HEAD 2976f0b，clean 归档）：定向改善已核实——Workbench._unified_runtime() 改为调用 v2.runtime.spawn.spawn()，其返回引擎包含 factor_calc/dashboard_view/meta.self/term.display 与 engine.to_bus，两 body 增加 ui/params/modules/timers/category 与 snapshot/restore/migrate，test_designer_api 通过。但仍不符合 P1：1) cmd_run 先 spawn() 生成终端主 runtime，再构造 Workbench，而 Workbench.__init__ 又调用 spawn() 生成另一 Engine/Bus；独立探针 same_engine_as_cmd_run_spawn=False，designer_dispatch('state') 仅使 Workbench 引擎计数 in/out=1，主 runtime 引擎 counters 不变，生产路径仍是第二套引擎/第二事件总线；2) DesignerBody/RegistryBody 为手写类，无 definition，未过阵法/色身/生活环境/模板 V1–V6，snapshot()/restore() 不是引擎实际调用的 snapshot_bytes/restore_bytes，migrate 仅单测直接调用，modules 为全 True 静态字典、timers/params 为空、ui 为硬编码，属装饰性 8 属性而非同构统一体；3) HTTP delete/test/apply/definitions/edge/layout/refactor/collab/dsl/autofix/undo/redo 等写路由仍直接调用 Workbench 方法，未全部事件化。TXT-36 仍不符合 P1。 第75轮修复（59e853b）：`cmd_run` 将主 `spawn()` runtime 传入 `Workbench(runtime=...)`，`_unified_runtime()` 直接复用该主 Engine/Bus；DesignerBody/RegistryBody 经 `assemble()` 生成真实 definition 并先过阵法/色身/模板 V1–V6 结界（失败抛 BoundaryViolation），补齐 `snapshot_bytes/restore_bytes/migrate/body_config`；独立复审 HEAD 59e853b（clean 归档）：主引擎同一实例成立（same_engine=true，17 bodies 含 factor_calc/dashboard_view/meta.self/test.runner 与两工作台体），`designer_dispatch('render')` 经主引擎事件流返回 8 槽且主引擎 counters +1，快照 bytes 恢复通过，seal.ok=true；**仍不符合 P1**：DesignerBody/RegistryBody 仍是 `v2/ui/designer_body.py` 手写类（无 config/bodies/designer 与 registry、无 meta 生成产物），非元统一体生成产物；HTTP 写路由 delete/test/apply/definitions/edge/layout/refactor/collab/dsl/expr/autofix/ai_propose/ai_decide/undo/redo 仍直接调用 Workbench 方法未事件化。 第77轮修复（8049cbc）：`server.py` 全部工作台 HTTP POST 写路由（validate/body/delete/test/apply/publish/rollback/definitions/edge/layout/refactor/collab/artifact/dsl/expr/autofix/ai_propose/ai_decision/undo/redo）统一改经 `wb.designer_dispatch(action, data)` 进入主引擎 DesignerCommand 事件流，`_designer_event_action` 补齐对应动作；独立复审 HEAD 8049cbc（clean 归档）：`do_POST` 直接写方法调用 0 处、designer_dispatch 20 处；validate/layout/expr 三次派发使主引擎 workbench.designer 计数器 +3；**仍不符合 P1**：DesignerBody/RegistryBody 实现仍是 `v2/ui/designer_body.py` 手写类，无 designer/registry 配置体与元统一体生成产物。",malformed_or_other,13
+TXT-37,三条线分离｜代码线常数、资源线/配置线随业务增长，业务增长永不增长元统一体代码,基本符合：三线分离，meta 无具体业务名。,basic,9
+TXT-38,元统一体体积预算｜完整元统一体代码线 ≤900 行，新增算子/模板/schema/形态行数 diff=0，静态扫描无具体内容,基本符合：有效非空非注释约 742≤900（原始 913 含空行注释）。,basic,9
+TXT-39,配置三条铁律｜只引用资源不内联实现、只声明组合不描述过程、只含数据不含任意逻辑,基本符合：配置为数据/引用；受限 expr_eval。,basic,9
+TXT-40,元统一体自举｜B1–B4 四个可执行判据：种子生成 L1、L1 生成 L1′、行为等价、自描述 schema 可校验自身,符合：B1–B4 与回滚测试/证据覆盖。,pass,9
+TXT-41,种子与里程碑门禁｜种子核心 ≤800 行、自举不过不进入后续阶段、引擎不变、每阶段有回滚点,基本符合：种子回滚树一致与阶段门禁证据存在。,basic,9
+TXT-42,引擎不变判据｜扩展点只有“新增统一体、替换流实现”，任何要求改引擎的新需求即抽象错误,基本符合：引擎无业务类型分支/缓存。,basic,9
+TXT-43,统一体完备性｜自描述、自运行、自持状态、自声明协作、自注册定时、自包含子体、生命周期完备、零包装,符合：BodyInstance 显式生命周期与 bytes 快照通过。,pass,9
+TXT-44,八种固定协议｜FP1 身份/FP2 契约/FP3 状态/FP4 订阅/FP5 产出/FP6 定时/FP7 描述/FP8 自测，字段集合不因类型改变,部分（P2）：8 字段固定；FP8 自测由 test.runner 外部绑定。,partial,9
+TXT-45,默认接入｜所有组件天生拥有 8 槽；必填 FP1/FP2/FP7/FP8，其余按需零开销；元统一体不按组件类型装配,部分（P2）：必填/ ui 校验成立；FP8 无字段。,partial,9
+TXT-46,可视化两层模型｜共性层固定继承、个性层模板插槽、两层纯函数、缺模板即拒绝生成、AI 只填配置不画图,部分（P2）：模板继承函数级实现；缺独立可视化模板资源层与缺模板拒绝。,partial,9
+TXT-47,配置→画布同步｜配置变更事件驱动画布 100ms 内更新，三层是同一 ui 字段的三个阶段,基本符合（P2）：81c9035 以服务端 on_apply 发布 ConfigChange 后 epoch ms 为起点、浏览器 WS Date.now 接收 RenderFrame 为终点，配置变更事件→画布 35.29ms≤100ms（clean 复跑 39.823ms），并如实记录 click_to_response=846ms、click_to_canvas=802ms（clean 复跑 1021/967ms）；残留：计时起点在 hot_sync/publish 之后，若按点击/配置应用到画布口径则 >100ms，验收边界需固定（独立复审 HEAD 81c9035）。 第74轮复查（HEAD 2976f0b）：Workbench 初始化期调用 _unified_runtime() 预热并吞掉异常，实测 init 0.413s、首次 designer_dispatch('state') 54.9ms；但预热的是 Workbench 新建的第二个 spawn 引擎，不是 cmd_run 中消费 ConfigChange 并产出 RenderFrame 的主 runtime 引擎，因此该改动不改变配置变更→画布 100ms 路径；本轮未新增配置变更→画布时延断言。TXT-47 仍维持 P2（ConfigChange→canvas 已测 35–40ms，click→canvas 约 1s、计时起点口径未固定）。 第75轮修复（59e853b）：新增主引擎 `ConfigChange→RenderFrame ≤100ms` 实测（`test_main_engine_config_change_to_render_frame_within_100ms`，预热 1 次后 3 样本全部≤100ms）；但 click→canvas 端到端护栏口径仍未与本指标同表双报（P2 残留）。,basic,9
+TXT-48,族/周期唯一映射｜端口数唯一确定族，children 嵌套深度唯一确定周期，可双向核验,符合：深度→周期、端口数→族映射与测试通过。,pass,9
+TXT-49,结界层次修正｜最外无穷画布→第一层协议汽泡→第二层色身→第三层生活环境，不符合即不存在,基本符合：结界嵌套顺序与 boundary 测试通过。,basic,9
+TXT-50,协议三重空间｜静态⊃动态⊃演化嵌套约束；静态违背生成不出、动态违背运行时报错、演化违背变更被拒,基本符合：三空间实现存在；治理/生活语义缺口见上。,basic,9
+TXT-51,演化跨子空间｜演化只经配置变更、必须原子全成/全回滚、必须记录 diff+理由+测试结果+风险标记,符合：候选隔离、原子发布、回滚和审计探针通过。,pass,9
+TXT-52,协议即数据｜协议可换表示（元驱动/表驱动/bit 位），三种表示语义等价，换编码不换协议,部分（P2）：三表示测试为字段存在性投影，未验证解析/生成产物等价。,partial,9
+TXT-53,协议自测门禁｜协议统一体须经测试统一体自测：合法成功、非法失败且报错正确、三种表示一致、递归检查正确，自测通过才可用,部分（P2）：合法/非法/递归/三表示测试已补；协议自测门禁未完整证明。,partial,9
+TXT-54,调试可视化 E/N/O/T｜事件全链路、引擎每迭代、body fn 调用、定时器堆必须可见,基本符合（P2）：700e355 已取消 CLI op_trace/fn_trace [-16:]、81c9035 已移除 server /api/debug/entot tests[-200:]；CLI/前端事件与测试结果全量；残留 engine OBSERVATION_LIMIT=4096 仍为唯一滑动窗口（独立复审 700e355/f27301c）。,basic,9
+TXT-55,设计时硬约束｜错误配置期暴露，DSL 须 schema+linter，提升/降合留语义差异，引擎扩展点仅两个,部分（P2）：提升/降合语义记录缺失（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-56,端口协议 linter｜未注册族/方向错/sem 不匹配/PoolWrite 非单入口/TimerIn 非唯一/Observation 改背压/CrossProcess 缺边界/双向端口必须拦下,基本符合（P2）：2e39fa4 支持 subscribe/produce dict(streams/ports) 及 portFamily/portDirection/portRole/topologyRole/crossProcess/processBoundary 与 body 顶层别名；独立探针 dict+别名命中 E-PORT-12/13/14/15/16/17/08，test_port_linter 14 passed；残留 timer source 仅存在性等边界（独立复审 HEAD d3b86e0）。,basic,9
+TXT-57,同构定理｜任何可命名功能单元都是统一体；不存在设计器/监控/看板层，只有统一体树+引擎,不符合（P1）：设计器/看板非引擎内统一体（独立审核基于 f9fcfc8；后续提交待复审） 独立复审 HEAD 7a1e03f（clean 归档）：同构要求仅部分满足（两 body 共享同一个新建 Engine、可收事件/产出事件），但该 Engine 是 Workbench 内部第二套 Engine，bodies 仅两个工作台体、streams 仅 4 条手写流（designer.commands/designer.render.frames/registry.commands/registry.results），未与因子/池/看板等业务统一体同一引擎、同一批事件；body 缺 timers/ui/params/快照/版本/迁移/配置生成；HTTP 写路由仍绕过事件层；因此 TXT-57 仍不符合 P1。 独立复审 HEAD ef6815d（clean 归档）：render/put/HTTP 三写路由事件化局部修复已验证，但同构要求仍未满足：两个工作台体仅共享同一个新建的独立 Engine，未与因子/池/看板等业务统一体同一引擎、同一批事件；手写 body 缺 timers/ui/params/快照/版本/迁移/配置生成；TXT-57 仍不符合 P1。 第74轮独立复审（HEAD 2976f0b）：Workbench 自己的 spawn 引擎已含业务体与 engine.to_bus，较上轮前进，但生产 cmd_run 中主 runtime 与 Workbench 仍为两个 spawn 实例（探针 same_engine_as_cmd_run_spawn=False；dispatch 后主引擎 counters 不变），因此不是“运行在同一引擎、消费同一批事件”；Designer/Registry 仍为手写后注入类，无 definition、未过三层结界，snapshot/restore 名称与引擎协议 snapshot_bytes/restore_bytes 不符，migrate 未接入版本迁移路径，modules/ui/params/timers 为静态声明，未达到七项同构与同签名契约；多写路由未事件化。TXT-57 仍不符合 P1。 独立复审 HEAD 59e853b（clean 归档）：两体已与全部业务统一体共处 cmd_run 主 Engine/Bus，具真实 definition、ui/subscribe/produce/state 与 bytes 快照协议，阵法/色身/模板三层结界实测通过；**仍不符合 P1**：实现载体仍是手写类而非配置+元统一体生成（无 designer/registry 配置与 generated 产物），HTTP 多数写路由仍为旁路直调。 独立复审 HEAD 8049cbc（clean 归档）：全部 HTTP 写路由已收口到设计器统一体事件流（直调 0 处），写操作经主引擎计数器实测 +3；**仍不符合 P1**：两体仍为手写类而非配置+元统一体生成，需以资源线新增 behavior 由生成产物替代。,fail,9
+TXT-58,元统一体边界｜任何“内容”都不进元统一体代码，只保留“变换”,基本符合（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-59,11 模块开关｜可选填充、零成本关闭：编译期不生成、运行时无字段、引擎侧无条目，与 8 协议正交,基本符合（P2）：7891c29 无 produce/subscribe 时零行为；timer-only 列表与仅 timer 开启的显式 11 键 dict 探针均 9 行无 def build/FN_REF/BEHAVIOR，归一一致；残留仍未逐模块验证引擎侧无条目/运行时无字段（独立复审 700e355/f27301c）。,basic,9
+TXT-60,固定协议耦合计｜元统一体代码 ≤660 行；新增组件不改元统一体/设计器/校验器/测试器,符合（独立审核基于 f9fcfc8；后续提交待复审）,pass,9
+TXT-61,个性可视化完整性｜插槽非空/来自模板 render/来自真实 state+事件/anomaly_rules 已注册；为空标“可视化不完整”不算完成,部分（P1）：可视化完整性P1–P4未实现（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-62,异常标红规则｜有输入无输出 3s、定时空转、下游断流、state 缺失、测试失败、倒计时超期触发红/黄告警,符合（独立审核基于 f9fcfc8；后续提交待复审）,pass,9
+TXT-63,动态状态空间｜state 沿转移关系 T 变化，非法转移拒绝且 state 不变并产出 StateRejectEvent；仅 SDK 原语可写,不符合（P1，f9fcfc8）；R65 2e9d66f已接入状态机待复审（独立审核基于 f9fcfc8；后续提交待复审）,fail,9
+TXT-64,统一体硬约束｜扁平 body 表、递归在父 fn 内、引擎只调顶层；角色非节点类型，内部直访为内聚,基本符合（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-65,观测叠加｜默认关闭、R 开关、只读消费同一批引擎事件/快照、纯视觉动画不改回测状态、不是监控台,部分（P2）：仅摘要观测文本（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-66,种子核心｜唯一不可再约手写部分 ≤800 行，只含最小自举子集；L1 自举后冻结不改,基本符合（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-67,FP7/FP8 最小要求｜描述至少 id+空 paramSchema 且设计器依赖；自测至少契约可调用且发布门禁依赖,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-68,可视化模板强制检查｜V1–V6 任一不过拒绝生成；没有模板不能生成，不得先生成再补可视化,基本符合（P2）：b5bd17e/b37a581 已修 malformed defaults/params/applies_to/anomaly_rules：defaults 非对象→V6、params 非对象→V6、applies_to 非 list→V2、callable anomaly_rule→V5、anomaly_rules 非 list→V5、templates None/非 dict 项→V1/V2，均不崩溃；残留仍为通用 default_console 未按类别专属模板（独立复审 HEAD 1d85165）。,basic,9
+TXT-69,可视化数据来源｜计数/state/最近输出/耗时/倒计时/测试/问题/异常各归引擎、事件流、定时器、测试/校验统一体,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-70,性质涌现｜电子排布不是个数限制；给定 8 字段配置，化合价/稳定性/反应性自然确定，不需额外定义,部分（P2）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-71,快照空间 S1–S6｜字节级存取、含 state+version+hash、恢复校验 hash、缺 migration/子体快照拒绝、重放字节一致,部分（P2）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-72,统一体协议 R1–R8｜id 唯一、fn 签名、流已声明、timer 合法、children 递归、ui 覆盖与不可为空、state 必有 ui state 区,基本符合（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-73,平衡原则｜叶子优先、id 唯一、同层子体分散、层容量上限、8 字段饱和、提升/降合；超出告警可验证,部分（P2）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-74,阵法 R1–R16｜id 唯一、签名/效果、流/定时/递归/ui、双向延迟、深度≤4、层容量、哈希一致、32形态、键合、泡利、洪特；任一违反生成失败,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-75,引擎唯一与极简｜一个引擎/事件循环/签名，只做五件事，代码行数常数，禁止“多引擎+调度器”,符合（独立审核基于 f9fcfc8；后续提交待复审）,pass,9
+TXT-76,八字段完备性证明｜全部对外能力只能来自 8 字段，不存在第 9 字段；权限/日志/监控/事务/生命周期/组合/显示均有归属,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-77,审查模式｜三栏定义 diff/生成 diff/风险标记+测试结果，操作批准/拒绝/要求修改/指派；人只审查 diff 与结果，不审查生成代码,部分（P2）（独立审核基于 f9fcfc8；后续提交待复审）,partial,11
+TXT-78,测试统一体可复现｜被测版本/测试版本/测试数据/测试环境/结果哈希五要素齐备时，重跑结果字节一致,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-79,无 UI 脚本边界｜只含业务统一体树/引擎流快照/事件流契约/启动入口；不含设计器/渲染/输入源/看板日志/UI 依赖,部分（P2）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-80,注册表也是统一体｜RegistryBody 同引擎运行，维护索引/依赖图/状态并产出事件，不是外挂服务,不符合（P1）：无RegistryBody（独立审核基于 f9fcfc8；后续提交待复审）,fail,9
+TXT-81,元统一体禁止清单 B1–B10｜禁止具体算子/模板/schema/流名、类型分支、内容解析、全局可变状态、业务规则、运行时遍历、直调引擎内部,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-82,自由画布验收 14 条｜空白任意拓扑、层可删不改语义、任意 DAG+延迟环、统一卡片语法、linter 全拦截、观测只读、发布可回滚,部分（P2）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-83,事件流 E1–E8｜载荷语义不可变、delta 基线、线性一次、幂等、seq 顺序、扇出共享不可改、背压强制、无延迟双向环拒绝启动,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-84,统一体八元组与六槽｜Body=id/state/subscribe/produce/timers/fn/version/meta，state=L/E/C/B/S/V,部分（P1）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-85,六槽语义固定｜L 本层业务状态/E 实体状态与生命周期/C 子体/B 绑定表/S 统计/V 视图，不得增减改名混用,不符合（P1）：六槽未实现（独立审核基于 f9fcfc8；后续提交待复审）,fail,9
+TXT-86,fn 固定五段｜收（仅分类）/路（按 B 槽路由）/调（折叠态直调子体）/算（本层计算）/发（合并并按 produce 发出）,部分（P1）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-87,引擎只调顶层且不解析内部｜引擎不解析六槽/五段/角色，签名唯一 `(S×ℰ)->(S×ℰ)`，行数常数,符合（独立审核基于 f9fcfc8；后续提交待复审）,pass,9
+TXT-88,B 槽预展开｜B 槽是配置数据不参与业务快照，构造期展开固定跳转表，运行时只查表不每事件判断,部分（P2）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-89,收段边界｜只做批内分类（kind/subject/category），不得业务计算、不得改 state、不得产出事件,部分（P2）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-90,发段边界｜按 produce 声明产出不得发未声明流，背压在此传导，不返回 next_trigger，不产出未声明端口,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-91,状态更新与流出语义归属｜更新原语由 SDK 受控，载荷语义由流契约声明，桥接由物化统一体完成，一致性靠事件溯源+幂等键,不符合（P1）：SDK更新原语缺失（独立审核基于 f9fcfc8；后续提交待复审）,fail,9
+TXT-92,时间推进原则｜唯一定时器注册→先续订再发 TimerEvent→统一体消费不续订不返 next_trigger；回测/实盘只换时间源适配器,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-93,激活与计算分离｜订阅到达仅激活 fn，是否产出由事件与自身 state 决定；池事件默认只更新视图不触发重算，频率靠过滤+背压不靠引擎节流,部分（P2）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-94,统一体为基本构件｜算子/池只是角色描述，所有形态是统一体组合；折叠默认/展开按需，提升降合重构须显式记录语义变化,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-95,唯一定时器自闭环｜先 push(next) 再 publish TimerEvent；不调用统一体/不等待/不感知耗时，不返回 next_trigger，堆不快照,符合（独立审核基于 f9fcfc8；后续提交待复审）,pass,9
+TXT-96,统一体形式定义｜八元组 id/role/S/C/sub/prod/Tm/f，角色由 C 与状态机约束，引擎不读 role,部分（P2）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-97,折叠/展开/纯组织形式约束｜折叠子体无独立订阅定时且仅由父 fn 调用；展开子体独立；纯组织 S/prod/Tm/Hist 空且 f=forward,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-98,"定时器六不变式｜唯一堆/next<=end/按(next,seq)有序/自续约/先续订后发布/不等待",基本符合（独立审核基于 f9fcfc8；后续提交待复审）,basic,13
+TXT-99,"生命周期三不变式｜阶段单调不再接受非 Reset、实体状态唯一、状态机 T 对所有(e,φ,trigger)全定义",基本符合（P2）：fdeb3f6 拒绝 callable invariants（validate_lifecycle_schema 与 check_transition 均返回 False），wildcard-only 拒绝、字符串 invariant 通过；700e355 将 core/state_machine.py 纳入 R6 基线（sha 99cd8f2d…、912 行匹配）（独立复审 700e355/f27301c）。,basic,9
+TXT-100,引擎硬约束｜一个引擎/循环/签名，行数常数，不分派角色、不解析 state、不持业务状态，唯一时先续订再发布且不返回 next_trigger,符合（独立审核基于 f9fcfc8；后续提交待复审）,pass,9
+TXT-101,可视化验收 V5-1..10｜同视图、同卡片语法、嵌套面板、同事件快照、动画不影响回测、容器可区分可追溯、定时器真实、暂停冻结、容器对外单 I/O,部分（P1）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-102,调试可视化 U/P/F 类｜六槽实时状态、端口定义/族/匹配/错误码/迁移、函数族调用轨迹与耗时,基本符合（P2）：700e355 取消 CLI op_trace/fn_trace [-16:]，81c9035 移除 server tests 截断，CLI/前端全量；残留引擎 4096 滑动窗口（独立复审 700e355/f27301c）。,basic,9
+TXT-103,统一体完备判据｜自描述/自运行/自持状态/自声明协作/自注册定时/自包含子体/自描述生命周期/零包装,部分（P2）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-104,引擎视野边界｜引擎只看 id/字节 state slot/订阅表/产出事件/定时注册/fn 引用；不看 role 语义、state 内容、子体结构、UI/日志/看板、模块语义,基本符合（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-105,模块依赖 linter｜subscribe 关且 timers 关仅允许内聚子体；children 开必须有子体；view→produce、ui→view、snapshot→state schema、migration→version+迁移、observe→produce、control→subscribe,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-106,AI 协作界面约束｜自然语言→patch 预览→画布高亮→测试结果→采纳/拒绝；显示理由/影响/风险；不暴露直接写产物，AI 仅调用 Definition API 受限子集,部分（P2）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-107,零 YAML/CLI 依赖与多入口一致性｜全部定义/操作界面可达，YAML/CLI 为补充；多入口同操作结果一致、卡片语法与 diff 视图贯穿全流程,部分（P2）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-108,Definition API 唯一入口｜create/update/delete/validate/test/generate/publish 同组 API，强制乐观锁/schema/linter/生成一致性/测试门禁/审计,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-109,测试分层｜契约/快照/属性/模块/集成/回放/生成一致性/删除检验，按定义变更、模块变更、依赖变更、提交与发布前触发,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-110,AI 权限与修改流程｜AI 只能白名单工具调 Definition API；禁止写产物/快照/绕校验/改引擎/改注册表内部；改走临时分支+全校验+报告+人工审查+失败回滚,部分（P1）（独立审核基于 f9fcfc8；后续提交待复审）,partial,10
+TXT-111,元统一体六件通用事｜G1 配置加载解释/G2 资源加载/G3 通用组合器/G4 通用渲染器/G5 通用校验器/G6 通用管线；代码量常数且不识业务语义,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-112,资源单元统一结构｜key/kind/version/schema/body/requires/provides/tests；元统一体只读元数据，body 由渲染器消费不解释语义,部分（P2）（独立审核基于 f9fcfc8；后续提交待复审）,partial,17
+TXT-113,删除检验与影响分析｜删 BodySpec/资源需检查引用者；改资源列受影响 BodySpec+生成物；均在通用校验器完成、规则来自规则库,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-114,元统一体自配置四层｜C1 模块开关/C2 state schema/C3 fn 引用策略均由 L1 生成，C4 元层配置 schema 自身由 L1 自描述；四层齐才算可配置,部分（P2）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-115,第一公理｜系统只有引擎+统一体；输入/输出/算子/池/看板/日志/动态图/设计画布/编译器/监控层全部同构为统一体,部分（P1）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-116,第三公理｜统一体是唯一节点类型，非包装层；有 id/role/version/contract/state/modules，可递归，角色与折叠展开均非类型切换,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-117,第六公理｜设计期最大化分散、编译期最大化固化可哈希、运行时扁平无查找无分支；运行时不跑配置树而跑执行计划,基本符合（P2）：7891c29 无 produce/subscribe 时零行为；timer-only 列表/显式 11 键 dict 均 9 行无 build/FN_REF/BEHAVIOR；view-only 10 行含 VIEW_SCHEMA；全关/[] 9 行；残余逐模块引擎侧条目未验证（独立复审 700e355/f27301c）。,basic,9
+TXT-118,阶段门禁｜每阶段有评审门禁，未过不进下一阶段；S1 自举不过不进入 S2，是硬门禁,符合（独立审核基于 f9fcfc8；后续提交待复审）,pass,9
+TXT-119,FP1–FP6 精确结构｜身份不可空；契约可空实现；状态 schema/slot/version/migration；订阅 streams/filter/backpressure；产出 payload/deltaBaseline；定时 specs/controlPolicy,部分（P2）（独立审核基于 f9fcfc8；后续提交待复审）,partial,13
+TXT-120,协议完备判据｜任何统一体都能表达为 8 个协议的填充组合，且不存在无法用 8 协议表达的统一体,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-121,四个入口一个生成器｜UI/CLI/AI/API 都是同一元统一体入口、同一配置 schema/校验管线/生成管线；任何入口产生同一种 GeneratorConfigEvent,部分（P2）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-122,无并列系统｜没有设计器系统/运维系统/AI 系统/集成系统，只有元统一体+四个入口；入口再多只有一个生成器,不符合（P1）（独立审核基于 f9fcfc8；后续提交待复审）,fail,9
+TXT-123,AI 能做/不能做｜可读/写 BodySpec/资源/模板但走 Definition API 原子提交；禁止直接写产物、改元统一体/引擎/8 不变量、绕过校验，核心改动需 ≥2 人审批,部分（P1/P0）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-124,AI 原子事务｜读→改一处→schema+linter→生成+测试→通过提交/失败回滚；无“写到一半”，干预=改配置进入队列不中断,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-125,共性可视 15 元素｜所有统一体至少显示 C1–C15（身份/端口计数/定时/测试/描述/state 容器/契约/问题/模块灰显/折叠/锚点/快照版本/异常红框）且可追溯数据来源,部分（P1）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-126,模板测试与元测试｜每个可视化模板有 self_test 由测试统一体跑，失败不可用；元测试做变异/边界/覆盖率检查 render 与 anomaly_rules,"部分（P1）：c57c329 迁独立 runner；fdbf6f1 加 nonce/request_digest/runner_sha/Popen；c9b26d8 固定 _EXPECTED_RUNNER_SHA；f0282d6 改用 os.posix_spawn + 临时文件重定向，FakePopen monkeypatch 不影响真实 OS runner（探针坏模板 all_ok=False），runner sha 写入 engine-baseline 的 viz_runner_sha256 并由 R6 fail-closed（篡改 runner 或 baseline 该字段均 R6=False）；clean f0282d6 viz 27 passed、r52+viz+pipeline 58 passed、10 文件 118 passed、CI R1–R7 全 true。新发现 P2：posix_spawn 分支未固定子进程 cwd 且以 -m 启动，独立探针在当前 cwd 放入伪造 v2/runtime/viz_test_runner.py（真实 runner 未改、无 monkeypatch）后 template_self_test_events 仍 PASS all_ok=True；应改用 -I/绝对路径 bootstrap 将 repo_root 置于 sys.path[0] 或固定 cwd；Windows 无 posix_spawn 时走 Popen 回退仍属同进程可篡改边界；_EXPECTED_RUNNER_SHA 与 baseline 均由 Agent 可改，仍依赖人类信任锚。残留 P0 LOCK_MISMATCH 51 与全 Agent 提交无人类审批；P1 仍非引擎内 TestBody（runner 直接调 check_visual_templates，pipeline 仍在业务进程直接调 check_visual_templates 做 V1-V6）、缺边界/分支/覆盖率元测试，TXT-36/57 外挂；P2 上述 cwd 影子绕过/Popen 回退、overflow 全量重写、TXT-54/102、TXT-68、TXT-47 click 口径、R6 基线无人类审批、TXT-59/117 证据等（独立复审 HEAD f0282d6）。 独立复审 HEAD 75f23e0（clean 归档）：cwd 伪造 v2 影子探针被 `-I` bootstrap 阻断（坏模板 all_ok=False），FakePopen 仍被 posix_spawn 忽略，篡改 runner 抛 RuntimeError 且 R6 false，篡改 baseline `viz_runner_sha256` 后 R6 false；runner sha `866f5815b5873c9343e3d8568fd7c12d273c2aa82bcc9da0b0721e90cd7a375b` 与 `_EXPECTED_RUNNER_SHA`、baseline 一致；`pipeline.py` 已无直接 `check_visual_templates` 调用，坏 category 探针经 runner `body_results` 抛 `ValueError`（V2 阻断）。但新发现 P1（证据链）：`CLAIMS-MAP.json` 中 1197/1197 条 evidence `path` 与 316 条 `source_quote_list` 被 sha256 串替换，`test_claims_map_expanded_to_404_with_lists_and_evidence_hashes` FAILED（r52+viz+pipeline 1 failed / 58 passed；10 文件 1 failed / 118 passed）；TXT-126 仍非引擎 TestBody、缺独立边界/分支/覆盖率元测试等 P1 未变。 独立复审 HEAD f0263f2（clean 归档）：上轮 P1 证据链回归已修——CLAIMS-MAP 的 404 条 `source_quote_list` 与 1197 条 evidence `path` 已精确恢复到 `75f23e0^`（证据条目与 parent 差异 0），`claims_audit.audit_map`=ok True/404/0 issue；r52+viz+pipeline 59 passed、10 文件 119 passed、manifest 130 pairs/gate ok、CI R1–R7 全 true。TXT-126 新增 `body_events` 为正式 8 键 TestResultEvent：独立探针确认 pipeline 坏 category 被 V2 拒绝后统一注册表含 28 事件（17 条 `viz_body::`，16 ok/1 failed，失败事件带 runner_id/config_digest/runner_sha/request_digest），runner sha `472ee0b28d4c391583ce900a21dd36b0c5ef04b9208fa416f7d5bf24df613a82` 三处一致；cwd 影子/FakePopen/篡改 runner（RuntimeError+R6 false）/篡改 baseline（R6 false）均复测通过。**新发现 P2**：本提交未新增测试文件，`v2/tests` 无 `viz_body`/`body_events` 引用，新绑定校验缺负例回归；父进程校验了 `body_results` 的 id/category 与 `body_event.payload.all_ok`，但未校验 `body_event.payload.test_id` 与请求 id/category 绑定（功能门禁仍用 `body_results`，但证据事件可能被标错 test_id）。**残留 P0**：LOCK_MISMATCH 51、`7cdbc10..f0263f2` 的 `v2/locks` diff=0、最近 20 提交均 Agent；**残留 P1**：TXT-126 仍非引擎内 TestBody、缺边界/分支/覆盖率元测试，TXT-36/57 外挂，TXT-12 偏浅；既有 P2 未变。 独立复审 HEAD 6599573（clean 归档）：父进程已显式校验 `body_event.payload.test_id == f""viz_body::{id}::{category}""`，同时继续校验 index/长度、请求 id/category、meta 与 payload.all_ok 绑定；clean `viz 29 passed、r52+viz+pipeline 60 passed、10 文件 120 passed`、manifest 130 pairs/0 violations、CI R1–R7 全 true、工作树 clean。残留 P2：仍未新增 body_events test_id/meta/all_ok 篡改负例回归测试；其余 P0/P1/P2 未变。 独立复审 HEAD 8736588（clean 归档）：TXT-126 runner 已改为独立进程内装配真实 `Engine` + `TemplateTestBody`（id=meta.self），通过 TestRequest → Engine.deliver → TestResultEvent 事件流执行，不再手写 8 键事件；probe 坏 category 被 V2 拒绝后注册表 28 事件（17 body，均 8 键、subject=meta.self、1 failed）；runner sha `78d5e246865943126ee62c1ca8cd02a9182368536a1130a12a343e25ab083cf6` 三处一致，篡改 runner 抛 RuntimeError 且 R6 false，篡改 baseline 后 R6 false；clean viz 29 passed、r52+viz+pipeline 60 passed、10 文件 120 passed、manifest 130 pairs、CI R1–R7 true。残留 P1：`TemplateTestBody` 仍是 runner 内手写本地最小类（仅 id/state/fn，手工 declare/subscribe、直接使用 `engine._envelope` 与 `bus.streams[...]` 内部接口），非主配置/元统一体生成的 8 协议 `test.runner` 测试统一体（配置 test.runner 走 engine.to_bus，runner 自建 test.requests 拓扑），且缺独立边界/分支/覆盖率元测试。 独立复审 HEAD 70c0724（clean 归档）：runner 已加载主配置生成的 `v2/artifacts/test.runner.generated.py`（id=test.runner，经真实 Engine/engine.to_bus 执行）并走 TestRequest→生成 test.runner→TestResultEvent，runner sha `c4d4d37dfe88be238f36e43544225ce9a2aa688dc432930b64516b5c36a6cde4` 与 `_EXPECTED_RUNNER_SHA`/baseline 一致，r52+viz+pipeline+designer 64 passed；但**新发现 P1（防自证）**：生成产物 `test.runner.generated.py` 未纳入 `_EXPECTED_RUNNER_SHA`、engine-baseline/R6 或 request_digest 校验，独立探针仅篡改该产物令 eval_check 恒 ok=True（runner 文件未改），坏模板 `template_self_test_events` 返回 `all_ok=True` 且 `runner_sha` 不变，模板测试可被旁路伪造；runner 仍是独立进程内用最小 `_RunnerBody` 适配器（仅 id/fn/state）装配生成 fn，非主配置 runtime 完整 8 协议 test.runner；缺独立边界/分支/覆盖率元测试。 独立复审 HEAD ef6815d（clean 归档）：生成产物 `v2/artifacts/test.runner.generated.py` sha `a377ebea...` 已固定到 `_EXPECTED_TEST_RUNNER_ARTIFACT_SHA`、baseline `test_runner_artifact_sha256` 与 R6，且纳入 request_digest/事件 meta；独立篡改生成产物探针在启动前抛 `RuntimeError 主 test.runner 生成产物哈希与冻结期望不一致`，篡改 artifact 或 baseline artifact sha 后 R6 均 false，runner sha `c44cb246...` 与常量/baseline 一致；pure_config+r52+pipeline+viz+designer 95 passed、manifest 131 pairs、CI R1–R7 true、干净。残留 P1（TXT-126）：仍缺模板元测试（变异/边界/覆盖率）与主 runtime 完整 8 协议 test.runner 统一体，runner 仍用最小 `_RunnerBody` 适配器与独立微型 Engine。 第74轮独立复审（HEAD 2976f0b，clean 归档）：定向修复已核实——self_test 变异改为所有默认字段逐一必须杀死；新增默认/边界/变异状态 render 求值与类型检查、ast.IfExp 真假分支覆盖、anomaly_rules 纯表达式且须被触发；分支与规则负例测试通过。但 TXT-126 仍为 P1：1) 新增回归——默认/边界/变异 render 求值异常被 except Exception: continue 吞掉，独立探针 render='1 / 0' 且 self_test='a == 1' 返回 ok=True/errors=[]，不可用模板可过 V1–V6（上轮默认 render 抛错会报 V4）；2) anomaly_rules 对每个硬编码状态要求全为 bool 且不抛错，边界 capacity=0 使合法规则 'size / capacity > 0.7' 被 V5 误杀（P2）；边界集仅单字段 0/-1/空值，无法覆盖一般定义域；3) 原设计 name/given_state/expected_elements/expected_anomalies 结构仍未实现，self_test 仍是表达式字符串；4) 唯一真实模板 default_console 仍为 render='title' 无分支无 anomaly_rules，新元测试主要靠合成模板；5) runner 仍以最小 _RunnerBody 装配微型 Engine，非主 runtime 完整 8 协议 test.runner，模板元测试非测试统一体执行。TXT-126 仍为部分/P1。 第75轮修复（59e853b）：render 默认/边界状态求值异常不再 `continue` 吞掉，改为 V4（`1/0` 与 `items[0]` 边界均拒绝）；self_test 必须实际调用 `render(`；实现 `given_state/expected_elements/expected_anomalies` 元测试（等长/下标/渲染元素/规则触发集合，错误抛 V5、状态求值异常抛 V4）；anomaly_rules 边界除零不再误杀（`size / capacity > 0.7` 通过）；独立 runner 改为从主配置 test.runner 定义经 `assemble`+`BodyInstance` 装配完整 8 协议体并校验 definition_keys/snapshot_bytes/restore_bytes；project.yaml 新增 designer_canvas/registry_table 及 default_console 的元测试。独立复审 HEAD 59e853b（clean 归档）：render `1/0` 与不调用 render 的 self_test 探针均 ok=False；4 类别模板 runner all_ok=true；runner_body={is_body_instance:true, definition_keys 11 键, has_snapshot_bytes/restore_bytes:true}。**残留 P2**：body_events 篡改负例、hybrid/实际输出流错配负例、body_results 仍经全局传递、expected_elements 采用子串包含判定。 第77轮修复（8049cbc）：校验逻辑抽为 `validate_runner_output()`，补 body_events 篡改负例测试（all_ok/test_id/meta/多余键/runner_body 快照能力均抛 RuntimeError）；`_property_event_sequence` 重命名流映射改为按 body 命名空间前缀绑定（`probe.poolx.*` 允许，`market.bars` 混入 produce 拒绝）；独立复审 HEAD 8049cbc（clean 归档）：runner_valid 返回 test.runner、篡改 body_events all_ok 被拒、hybrid `produce=[entity.deltas, market.bars]` 被拒、合法 delta.gen 随机序列通过、4 类别 runner all_ok=true。**残留 P2**：body_results 全局传递、expected_elements 子串判定、注册表 overflow 全量重写、OBSERVATION_LIMIT 4096。",partial,9
+TXT-127,UI 四约束 U1–U4｜ui 必填/模板继承不可删/功能字段与 ui 元素一一对应/运行时无数据标红并标未完成,部分（P1）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-128,测试必须是统一体｜消除四断裂：同引擎、同构 8 协议、产出 TestResultEvent、有元测试自身可测,部分（P1）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-129,自愈六约束｜必须留审计/有次数上限/有回退点/不修改配置/需测试统一体验证/关键自愈需人工确认,不符合（P1）：自愈六约束未实现（独立审核基于 f9fcfc8；后续提交待复审）,fail,9
+TXT-130,元测试递归基线｜测试统一体需元测试；最小元测试桩手写常数 ≤100 行、只验已知正/错输入、不递归测试自己；完整元测试由元统一体生成,部分（P2）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-131,结构强制优于规则强制｜ui 必填、无 ui 拒绝生成、无卡片=能力不存在；AI 跳不过可视化,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-132,人判断完成的动作｜扫画布全绿/看红点原因/看绿色统一体进度；不看 AI 文字声明，5 秒判断单统一体、5 分钟判断系统,部分（P2）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-133,八条公理｜系统只有引擎与统一体；引擎五件事常数；统一体唯一节点；5↔8 对称；唯一手写元统一体；设计分散/编译固化/运行扁平；元体自举；完备新增组件 diff=0,部分（P1）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-134,八项不变量定义｜骨架 6 项/8 协议/装配规则/事件信封 8 字段/流契约/定时注册/快照槽/资源协议固定,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-135,数据交互唯一方式｜运行期只走事件流，主动取数靠定时源，反馈环显式延迟，横截面/时序/点查靠订阅+state 视图，编译期数据不进事件流,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-136,八项不变量互锁表｜骨架 6 项/8 协议/装配规则/事件信封 8 字段/流契约 6 字段/定时注册 4 字段/快照槽/资源协议 8 方法,部分（P2）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-137,元自锁与信任根｜8 不变量/协议/引擎/CI 规则冻结需≥2人审批，最小元测试桩≤100行；最小自锁基线≤200行保护冻结、不递归自己，需≥2人+独立仓库+审计,部分（P0/P1）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-138,八隅体饱和与同位素｜id/fn/ui 必填、state/subscribe/produce/timer/children 按需，8 字段齐备且 R1–R8 通过=稳定；同类别不同参数=同位素且 fn 签名一致,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-139,AI 学习的全部定律表｜元素定义 8 字段、化合价 subscribe+produce、周期 children 深度、键规则、反应规则、周期律、三原则；引擎/测试/自锁/可视化/数百约束不需 AI 记,部分（P2）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-140,三层准确含义表｜无穷画布=元统一体 ui 最外容器；协议汽泡=画布最大区域第一道门；色身=汽泡内中等区域第二道门；生活环境=色身内最小区域第三道门,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-141,八字段性质推导表｜化合价=subscribe+produce；方向性；记忆性=state；主动性=timer；复杂度=children 深度；内聚性=children 数/总数；稳定性=8字段饱和；反应性=fn 成本；惰性=无端口+无timer+无children,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-142,不需要额外定义角色｜给定 8 字段配置角色自动涌现：有 state+timer+端口=池，无 state+有端口=算子，无 subscribe+有 produce+timer=源，有 children=复合,部分（P2）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-143,定时空间 T1–T8｜注册合法/先续订后发布/不等待/不返回 next_trigger/唯一堆/时间源适配器可换/堆不快照,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-144,动态跨子空间 X1–X4｜状态转移只在 fn 内、事件只在 fn 返回时产出、定时只发 TimerEvent 不直调 fn、快照只在引擎指定时点；违例拒绝且无法绕过,部分（P1）；R65状态机待复审（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-145,新增空间 N1–N6｜新统一体须符合静态协议+测试统一体（契约/快照/属性/集成/删除/回放/定时序列）、不破坏键合、不超层容量、不重复 id、有 ui；违反生成器拒绝,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-146,删除空间 D1′–D5′｜删前删除检验/检查引用上游/检查反馈环不留断环/删后卡片连线消失/软删除先归档可恢复，硬删除需审批,部分（P2）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-147,重构空间 R1′–R6′｜折叠前子体须已测试；展开后重跑键合；提升/降合记录语义差异；重构前后端到端等价或差异审批；重构后重跑测试,部分（P2）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-148,版本空间 V1–V6｜state schema 语义化版本；破坏性升主版本+migration；非破坏升次版本；迁移可回放可测；迁移不丢数据；旧快照遇新 schema 先迁移无 migration 拒绝,部分（P1/P2）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-149,回滚空间 B1–B5｜发布前记录配置版本+产物哈希+快照版本回滚点；回滚=切回上一版配置+重新生成+恢复快照；回滚后重跑测试；不跨破坏性变更除非反向 migration；进审计,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-150,阵法验证 15 测试｜合法通过，R1–R14/R16 负例逐条报对应规则，15 个测试全过阵法才有效,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-151,三结界串联必需性｜三层串行必经不可跳过；AI 跳过任一层=没有完成状态=统一体在系统中不存在；输出均结构化可定位,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-152,结界审计｜每次结界代码改动记录谁/何时/改什么/为什么；改动后重跑故意违规测试确认有效；进审计时间线,部分（P1）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-153,元统一体 fn 三职责｜更新配置库/解释配置生成增量渲染帧/生成统一体；渲染是 fn 第 2 步非独立组件，输入配置+上次渲染状态输出增量帧且不依赖 AI,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-154,显示终端不是统一体｜IO（画像素）不是统一体，是引擎输出端外部消费者；行情源对称是输入端外部生产者,部分（P2）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-155,AI 唯一动作按表填｜只填 id/fn/state/subscribe/produce/timer/children/ui，填完提交生成器检查，通过生成失败报错；不记引擎/协议细节/测试六件事/自锁/可视化内部,部分（P2）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-156,人怎么检查 AI｜看画布绿/红、协议表每行当前值与一致性、8 bit 视图、递归子体视图；不读代码看协议表可知 AI 做对没有,部分（P2）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-157,id/fn 精确规格｜id 为 namespace.name 全局唯一不可变，缺失生成失败；fn 签名固定、仅可改 state/产 events，禁 IO/全局变量/调其他统一体，效果不符测试失败,部分（P1）（独立审核基于 f9fcfc8；后续提交待复审）,partial,9
+TXT-158,state/subscribe/produce 精确规格｜state 有则 schema+version 否则拒绝；subscribe 流已声明且循环须延迟；produce payload 三选一、delta 必带 deltaBaseline、运行时禁切换,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,13
+TXT-159,timer/children/ui 精确规格｜timer interval>0/end_time>now 禁 next_trigger；children 子体递归合规且不超深度容量；ui 必填覆盖已填字段可继承扩展不可删模板元素，无真实数据标红不算完成,基本符合（P2）（独立审核基于 f9fcfc8；后续提交待复审）,basic,9
+TXT-160,可视化强制检查清单,—（待第2轮独立复审）,pending_independent_round,9
+TXT-161,统一体业务可视化强制检查,—（待第2轮独立复审）,pending_independent_round,9
+TXT-162,界面完整度矩阵全可达｜任一项“否”本规格不通过,—（待第2轮独立复审）,pending_independent_round,9
+TXT-163,全生命周期状态机｜状态转换只能经 API 且写审计,—（待第2轮独立复审）,pending_independent_round,9
+TXT-164,模块零成本关闭的准确含义,—（待第2轮独立复审）,pending_independent_round,9
+TXT-165,测试统一体前置｜先备测试再开发而非开发完补测,—（待第2轮独立复审）,pending_independent_round,9
+TXT-166,画布统一体同步边界｜只读配置与事件、不读代码、不做业务计算,—（待第2轮独立复审）,pending_independent_round,9
+TXT-167,容器即算子与零成本消除｜纯组织消除、有功能容器独立快照,—（待第2轮独立复审）,pending_independent_round,9
+TXT-168,fn 固定原语与硬禁令｜不得自造更新/定时/跨体访问/next_trigger,—（待第2轮独立复审）,pending_independent_round,9
+TXT-169,折叠/展开对外等价｜由验收测试验证、不由口头保证,—（待第2轮独立复审）,pending_independent_round,9
+TXT-170,默认接入三条规则｜协议插槽与模块开关正交、无类型特判,—（待第2轮独立复审）,pending_independent_round,9
+TXT-171,手写 BodyDefinition 逃生口规则｜默认关闭、绕过入口即缺陷,—（待第2轮独立复审）,pending_independent_round,9
+TXT-172,三层可视化纯函数｜AI 只选模板填参数，不得改 f_common/render,—（待第2轮独立复审）,pending_independent_round,9
+TXT-173,功能字段固定位置｜缺字段位置留空/显示“—”不消失不隐藏,—（待第2轮独立复审）,pending_independent_round,9
+TXT-174,CI 强制门禁 R1–R12｜任一失败即合并/发布失败,—（待第2轮独立复审）,pending_independent_round,9
+TXT-175,合法程序空间为三重交集｜任何修改至少被一层拦截,—（待第2轮独立复审）,pending_independent_round,9
+TXT-176,化学键=流契约｜共价延迟、金属扇出计数、氢键过滤可验证,—（待第2轮独立复审）,pending_independent_round,9
+TXT-177,化合价键合检查与稳定性判定｜不饱和生成失败即不存在,—（待第2轮独立复审）,pending_independent_round,9
+TXT-178,三空间嵌套与完整性｜静态是动态前提、动态是演化前提、无协议外空间,—（待第2轮独立复审）,pending_independent_round,9
+TXT-179,三空间结构性拒绝表｜违背不是警告而是拒绝/不存在,—（待第2轮独立复审）,pending_independent_round,9
+TXT-180,色身继承与派生器实现｜常数核心≤200行、纯函数、不依赖AI、不可擅改,—（待第2轮独立复审）,pending_independent_round,9
+TXT-181,生活环境实现约束｜断言来自模板Resource、AI不能改、结果来自引擎,—（待第2轮独立复审）,pending_independent_round,9
+TXT-182,元统一体 ui 即画布本身｜世界坐标无边界、不存在独立画布统一体,—（待第2轮独立复审）,pending_independent_round,9
+TXT-183,资源线“半外置”｜与代码线解耦但受控分发，用户可引用不可篡改,—（待第2轮独立复审）,pending_independent_round,9
+TXT-184,实施原则 P4–P10｜任务可验证、图是验收物、逃生口默认关、引擎不变、可回滚,—（待第2轮独立复审）,pending_independent_round,9
+TXT-185,设计器同构分解｜设计画布+渲染+输入源+校验+编译全是统一体、无专用调度,—（待第2轮独立复审）,pending_independent_round,9
+TXT-186,自由拓扑 linter 禁止清单｜共享状态/直环/自建定时/第二引擎/引擎分派,—（待第2轮独立复审）,pending_independent_round,9
+TXT-187,AI 不是必需｜删除 AI 系统仍可人工配置运行,—（待第2轮独立复审）,pending_independent_round,9
+TXT-188,架构与引擎无状态负面清单｜禁多引擎/类型分派/共享状态/运行时热改,—（待第2轮独立复审）,pending_independent_round,9
+TXT-189,职责归属判据｜事件/SDK/池state/统一体/引擎边界清晰,—（待第2轮独立复审）,pending_independent_round,9
+TXT-190,引擎只持四类基础设施状态｜业务状态全在 S_b,—（待第2轮独立复审）,pending_independent_round,9
+TXT-191,引擎 5 件事与统一体 8 协议对称映射,—（待第2轮独立复审）,pending_independent_round,9
+TXT-192,验证层次与触发矩阵｜每层有明确触发时机,—（待第2轮独立复审）,pending_independent_round,9
+TXT-193,协议可替换｜换协议=换 state schema=换模板统一体，不动引擎,—（待第2轮独立复审）,pending_independent_round,9
+TXT-194,32 种形态封顶与 F00/F16 非法｜不存在第 33 种,—（待第2轮独立复审）,pending_independent_round,9
+TXT-195,层容量精确表｜K2/L8/M18/N32，超出生成失败不是告警,—（待第2轮独立复审）,pending_independent_round,9
+TXT-196,生成流程 8 步｜每步明确检查、AI 只填 8 字段,—（待第2轮独立复审）,pending_independent_round,9
+TXT-197,演化跨子空间 Y1–Y4｜只走配置、原子、可追溯、按风险人审,—（待第2轮独立复审）,pending_independent_round,9
+TXT-198,三结界串联流程｜阵法→色身→产物→生活环境，失败分别返回定位,—（待第2轮独立复审）,pending_independent_round,9
+TXT-199,唯一源两种编译目标｜不存在“UI 版定义”和“脚本版定义”,—（待第2轮独立复审）,pending_independent_round,9
+TXT-200,生成确定性契约｜同定义+同生成器版本→同字节+哈希头+生成标记,—（待第2轮独立复审）,pending_independent_round,9
+TXT-201,产物不可手改头部协议｜唯一正确做法是改定义再重新生成,—（待第2轮独立复审）,pending_independent_round,9
+TXT-202,配置三层结构｜Project→Composition→BodySpec 原子配置单元,—（待第2轮独立复审）,pending_independent_round,9
+TXT-203,三层可视化继承结构｜L0 固定层/L1 类别模板/L2 实例参数权限明确,—（待第2轮独立复审）,pending_independent_round,9
+TXT-204,五层测试能力｜黑盒/镜像/注入/白盒/时间旅行,—（待第2轮独立复审）,pending_independent_round,9
+TXT-205,定时器契约细化｜Control 改周期/取消、子体定时、确定序、TimerIn 禁自建,—（待第2轮独立复审）,pending_independent_round,9
+TXT-206,绑定表契约｜B 槽配置非状态、四类绑定、图版本切换禁热改、禁按名称分派,—（待第2轮独立复审）,pending_independent_round,9
+TXT-207,可视化验收总表 VU-01–VU-24｜每步必须通过、错端口码与热点零分配,—（待第2轮独立复审）,pending_independent_round,9
+TXT-208,界面与逻辑分离架构保证｜UI 只消费 RenderSnapshot、不计算不碰业务 state,—（待第2轮独立复审）,pending_independent_round,9
+TXT-209,五层互锁总览｜编译类型/链接符号哈希签名/测试属性自举元测试/运行断言/CI人工,—（待第2轮独立复审）,pending_independent_round,9
+TXT-210,自查自纠闭环｜检测→诊断→决策→执行→验证，全链路审计,—（待第2轮独立复审）,pending_independent_round,9
+TXT-211,自愈能力分级｜重试/降级/隔离/回滚/告警/暂停六档适用场景,—（待第2轮独立复审）,pending_independent_round,9
+TXT-212,引擎只认识四类对象｜不认识角色/界面/渲染，改引擎需求即抽象错误,—（待第2轮独立复审）,pending_independent_round,9
+TXT-213,引擎与元统一体对称结论｜两边都是常数核心+参数+编译期确定性,—（待第2轮独立复审）,pending_independent_round,9
+TXT-214,可视化禁止表示方法｜禁同心环/分离双图/三段桥接/通用图论/环当统一体/池当独立结构,—（待第2轮独立复审）,pending_independent_round,9
+TXT-215,协议的自约束 P1–P6｜协议本身是统一体、受演化协议与最高审批约束,—（待第2轮独立复审）,pending_independent_round,9
+TXT-216,生活环境失败映射 L2–L9｜各类故障对应测试失败且不信 AI 声明,—（待第2轮独立复审）,pending_independent_round,9
+TXT-217,完备性与简洁性联合验收 C1–C15｜模块关闭无残留、双目标同源、可迁移可离线,—（待第2轮独立复审）,pending_independent_round,9
+TXT-218,生成面板只读｜产物预览带 GENERATED 头，界面不存在手改入口,—（待第2轮独立复审）,pending_independent_round,9
+TXT-219,简洁性验收 12 条｜设计器/看板/日志同构，删除设计器仍可编译运行,—（待第2轮独立复审）,pending_independent_round,9

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>统一体系统 v2 · 人类审核包 · 27604f3</title>
+<style>
+  :root { --bg:#0b1220; --panel:#111c2f; --panel2:#16233a; --text:#e6edf7; --muted:#91a4c0;
+          --ok:#34d399; --ok-bg:rgba(52,211,153,.12); --bad:#f87171; --bad-bg:rgba(248,113,113,.14);
+          --warn:#fbbf24; --warn-bg:rgba(251,191,36,.14); --line:#26364f; --accent:#60a5fa; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif; line-height:1.55; }
+  .wrap { max-width:1320px; margin:0 auto; padding:28px 22px 64px; }
+  header.hero { background:linear-gradient(135deg,#111c2f,#172642); border:1px solid var(--line); border-radius:16px; padding:24px 28px; }
+  .eyebrow { color:var(--accent); font-size:12px; letter-spacing:.14em; text-transform:uppercase; }
+  h1 { margin:6px 0 8px; font-size:28px; }
+  .meta { color:var(--muted); font-size:13px; }
+  .verdict-banner { margin:18px 0 0; border:1px solid rgba(248,113,113,.55); background:var(--bad-bg); border-radius:12px; padding:16px 18px; }
+  .verdict-banner .big { font-size:21px; font-weight:700; color:#fecaca; }
+  .verdict-banner .sub { color:#fbd5d5; margin-top:5px; font-size:13px; }
+  .nav { display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 6px; }
+  .nav a { color:var(--text); text-decoration:none; background:var(--panel); border:1px solid var(--line); padding:6px 11px; border-radius:999px; font-size:12px; }
+  .nav a:hover { border-color:var(--accent); }
+  .kpis { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin:18px 0 0; }
+  .kpi { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; border-top-width:4px; }
+  .kpi.ok { border-top-color:var(--ok); } .kpi.bad { border-top-color:var(--bad); } .kpi.warn { border-top-color:var(--warn); }
+  .kpi-label { color:var(--muted); font-size:12px; }
+  .kpi-value { font-size:19px; font-weight:800; margin:4px 0; word-break:break-word; }
+  .kpi-sub { color:var(--muted); font-size:11px; word-break:break-word; }
+  section.panel { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px 22px; margin-top:18px; }
+  section.panel h2 { margin:0 0 12px; font-size:18px; }
+  .badge { display:inline-block; border-radius:999px; padding:2px 10px; font-size:11px; font-weight:700; letter-spacing:.02em; white-space:nowrap; }
+  .badge.ok { color:var(--ok); background:var(--ok-bg); border:1px solid rgba(52,211,153,.4); }
+  .badge.bad { color:var(--bad); background:var(--bad-bg); border:1px solid rgba(248,113,113,.45); }
+  .badge.warn { color:var(--warn); background:var(--warn-bg); border:1px solid rgba(251,191,36,.4); }
+  .badge.neutral { color:#cbd5e1; background:rgba(148,163,184,.12); border:1px solid var(--line); }
+  .bar { height:8px; border-radius:999px; background:#0a1322; overflow:hidden; margin:8px 0; border:1px solid var(--line); }
+  .bar > i { display:block; height:100%; background:linear-gradient(90deg,#34d399,#22d3ee); width:0; }
+  .bar.red > i { background:linear-gradient(90deg,#fb7185,#f59e0b); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-size:12px; font-weight:600; }
+  .mono, code { font-family:Consolas,"SFMono-Regular",Menlo,monospace; font-size:12px; }
+  .muted { color:var(--muted); }
+  .opinions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+  .opinion-card { background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .opinion-head { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
+  .opinion-head h3 { margin:0; font-size:15px; }
+  .verdict-zh { font-weight:700; color:#fde68a; margin:8px 0; font-size:13px; }
+  .opinion-card h4 { margin:12px 0 4px; font-size:12px; color:var(--accent); }
+  .opinion-card ul { margin:0; padding-left:17px; font-size:12.5px; }
+  .opinion-card li { margin:4px 0; }
+  .opinion-card ul.blockers li { color:#fecaca; }
+  .blockers-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .blocker-card { border-radius:12px; padding:14px 16px; border:1px solid var(--line); background:var(--panel2); position:relative; }
+  .blocker-card.p0 { border-left:5px solid var(--bad); }
+  .blocker-card.p1 { border-left:5px solid var(--warn); }
+  .blocker-card h3 { margin:6px 0 6px; font-size:15px; }
+  .blocker-card p { margin:5px 0; font-size:13px; }
+  .tag { font-size:11px; font-weight:800; color:#fecaca; background:var(--bad-bg); padding:2px 8px; border-radius:6px; }
+  .blocker-card.p1 .tag { color:#fde68a; background:var(--warn-bg); }
+  .steps { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; }
+  .step { background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:12px; font-size:12.5px; }
+  .step b { display:block; color:var(--accent); margin-bottom:4px; }
+  .unsigned-warning { background:var(--warn-bg); border:1px dashed rgba(251,191,36,.55); color:#fde68a; border-radius:10px; padding:11px 13px; margin-bottom:14px; font-size:13px; }
+  .form-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+  label { display:block; color:var(--muted); font-size:12px; }
+  input, select, textarea { width:100%; margin-top:5px; background:#0b1526; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:9px 10px; font-size:13px; }
+  label.full { margin-top:12px; }
+  label.check { display:flex; gap:8px; align-items:flex-start; margin-top:12px; color:var(--text); }
+  label.check input { width:auto; margin-top:3px; }
+  footer { color:var(--muted); font-size:12px; margin-top:22px; text-align:center; }
+  .print-btn { float:right; background:#1d4ed8; color:white; border:0; border-radius:8px; padding:8px 13px; cursor:pointer; font-size:12px; }
+  .print-btn:hover { background:#2563eb; }
+  @media(max-width:980px) { .kpis { grid-template-columns:repeat(2,1fr); } .opinions,.blockers-grid,.form-grid,.steps { grid-template-columns:1fr; } }
+  @media print { body { background:white; color:#111; } section.panel,.kpi,.opinion-card,.blocker-card,header.hero { background:white; border-color:#999; } .nav,.print-btn { display:none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <button class="print-btn" onclick="window.print()">打印 / 保存 PDF</button>
+    <div class="eyebrow">Unified System v2 · Human Review Packet</div>
+    <h1>人类审核包：稳定版候选（RC）· 当前<b>不放行</b></h1>
+    <div class="meta">
+      绑定候选提交 <code>27604f3a23890edccf635e782fa11976da27530a</code>（main）·
+      工作树 clean=<b>True</b> · 生成时间 2026-12-25T20:46:45+08:00<br>
+      状态：<b>DRAFT / UNSIGNED（未签署）</b> · 发布标签：<b>RC / 非稳定版</b> · 本包不构成人类审批，不代签任何字段。
+    </div>
+    <div class="verdict-banner" data-testid="verdict-banner">
+      <div class="big">稳定版放行结论：阻塞（3 / 3 意见均不同意现在直接标为稳定版）</div>
+      <div class="sub">工程侧验证信号较强（全量测试 816 passed、manifest 172 对 0 违规、E2E 50/50），但 P0 锁失配、无人类审批与 P1 台账未对账未闭环；只能保持 RC，不得标稳定版或创建稳定版 tag。</div>
+    </div>
+  </header>
+
+  <div class="nav">
+    <a href="#kpis">指标总览</a><a href="#gates">门禁看板</a><a href="#opinions">三方意见</a>
+    <a href="#blockers">阻断项</a><a href="#evidence">证据与哈希</a><a href="#open-claims">OPEN claims</a>
+    <a href="#checklist">清单对账</a><a href="#signoff">人类签署区</a>
+  </div>
+
+  <section id="kpis" class="kpis" data-testid="kpi-grid"><div class="kpi neutral"><div class="kpi-label">候选提交</div><div class="kpi-value">27604f3</div><div class="kpi-sub">branch main · clean=True</div></div><div class="kpi ok"><div class="kpi-label">全量测试</div><div class="kpi-value">816 passed</div><div class="kpi-sub">/tmp/v2_r89_audit_full.log</div></div><div class="kpi ok"><div class="kpi-label">Manifest</div><div class="kpi-value">172 / 0</div><div class="kpi-sub">pairs / violations</div></div><div class="kpi warn"><div class="kpi-label">Claims</div><div class="kpi-value">400 / 404</div><div class="kpi-sub">4 open · 0 fail</div></div><div class="kpi ok"><div class="kpi-label">Oracle</div><div class="kpi-value">17 份</div><div class="kpi-sub">mutation=True</div></div><div class="kpi ok"><div class="kpi-label">CI R1–R7</div><div class="kpi-value">7 / 7</div><div class="kpi-sub">ci_r1_r7.py</div></div><div class="kpi ok"><div class="kpi-label">浏览器 E2E</div><div class="kpi-value">50 / 50</div><div class="kpi-sub">all_ok=True</div></div><div class="kpi bad"><div class="kpi-label">冻结锁</div><div class="kpi-value">LOCK_MISMATCH</div><div class="kpi-sub">71 文件失配</div></div><div class="kpi bad"><div class="kpi-label">人类审批</div><div class="kpi-value">0</div><div class="kpi-sub">Agent 提交 30/30</div></div><div class="kpi bad"><div class="kpi-label">清单待对账</div><div class="kpi-value">60 待轮 · 10 不符合</div><div class="kpi-sub">共 219 行</div></div></section>
+
+  <section id="gates" class="panel">
+    <h2>门禁看板（绑定 27604f3）</h2>
+    <div class="bar red"><i style="width:8%"></i></div>
+    <p class="muted" style="font-size:12px">工程绿灯不代表治理绿灯：红色门禁（锁 / 人类审批 / claims / 清单）必须由人类裁决并签署。</p>
+    <table>
+      <thead><tr><th>门禁</th><th>状态</th><th>结果</th><th>证据来源</th></tr></thead>
+      <tbody><tr data-testid="gate-pytest"><td>全量测试（clean clone / pytest）</td><td><span class="badge ok">PASS</span></td><td>816 passed</td><td class="mono">/tmp/v2_r89_audit_full.log</td></tr><tr data-testid="gate-manifest"><td>test-first manifest 门禁</td><td><span class="badge ok">PASS</span></td><td>172 pairs / 0 violations</td><td class="mono">test_first_gate.py check</td></tr><tr data-testid="gate-claims"><td>claims 审核台账</td><td><span class="badge bad">BLOCKED</span></td><td>400/404 pass, 4 open, 0 fail</td><td class="mono">claims_audit.py --json</td></tr><tr data-testid="gate-oracle"><td>独立 oracle / mutation</td><td><span class="badge ok">PASS</span></td><td>17 份, mutation=True</td><td class="mono">independent_oracle.py</td></tr><tr data-testid="gate-ci"><td>CI R1–R7</td><td><span class="badge ok">PASS</span></td><td>R1–R7 全 true</td><td class="mono">ci_r1_r7.py</td></tr><tr data-testid="gate-e2e"><td>浏览器 E2E</td><td><span class="badge ok">PASS</span></td><td>50/50 步 all_ok=True</td><td class="mono">v2/evidence/ui-e2e-r18/ui-e2e-evidence.json</td></tr><tr data-testid="gate-lock"><td>冻结锁 v2/locks</td><td><span class="badge bad">BLOCKED</span></td><td>LOCK_MISMATCH · 71 文件失配</td><td class="mono">lock.py status --json</td></tr><tr data-testid="gate-human"><td>人类正式审批</td><td><span class="badge bad">BLOCKED</span></td><td>近 30 提交中 Agent 30 · 人类签署 0</td><td class="mono">git log + v2/locks/decisions</td></tr><tr data-testid="gate-checklist"><td>唯一清单行级对账</td><td><span class="badge bad">BLOCKED</span></td><td>共 219 行 · 待独立轮 60 · 部分 63 · 不符合 10</td><td class="mono">CHECKLIST-RECONCILIATION.csv</td></tr></tbody>
+    </table>
+  </section>
+
+  <section id="opinions" class="panel">
+    <h2>三方稳定版意见（对当前转稳定版的独立判断）</h2>
+    <div class="opinions"><article class="opinion-card" data-testid="opinion-card"><div class="opinion-head"><h3>导师决策代理</h3><span class="badge warn">CONDITIONAL_RC_ONLY</span></div><p class="verdict-zh">有条件：不同意现在直接转稳定版；可有条件同意进入稳定版候选（RC）</p><p class="muted">工程验证信号已较强，但稳定版不仅是测试通过，更是治理状态；LOCK_MISMATCH、无人类审批、清单/claims 未对账前只能保持 RC。</p><h4>核心理由</h4><ul><li>clean clone 全量 814 passed、manifest 171 pairs gate ok、claims 404（400 pass/4 open/0 fail）、oracle 17 份 mutation=true、CI R1–R7 全 true，说明主路径和核心不变量自动化保障较强。</li><li>TXT-77 审查四操作、TXT-106 AI patch 预览/画布高亮/测试结果闭环支持候选可用。</li><li>LOCK_MISMATCH 说明冻结边界与磁盘事实不一致；全部提交为 Agent 且无人类审批，没有形成正式人类放行证据链。</li><li>唯一清单旧行级状态待对账、claims 4 个 open 未逐条定性和人工确认，对外发布口径不可审计。</li></ul><h4>阻断项</h4><ul class="blockers"><li>P0-1 锁不一致：v2/locks 未由人类基于最终提交更新，LOCK_MISMATCH 未清除。</li><li>P0-2 无人类正式审批：全部提交为 Agent 身份，缺少人类维护者正式批准记录。</li><li>P0-3 清单/claims 对账未闭环：旧行级状态与 HEAD 不一致，4 个 open 未完成逐条定性和人工确认。</li></ul><h4>放行条件</h4><ul><li>固定最终候选提交，由人类维护者更新并复封 v2/locks/seal.lock.json 及审批记录，使锁校验 exit 0，无 pending approval、无 LOCK_MISMATCH。</li><li>由指定人类维护者审查最终 diff、814 项测试结果、CI 证据、残余风险与回滚路径，形成不可代签的审批记录并绑定提交哈希、锁哈希与 RC 版本号。</li><li>唯一清单状态对账到最终 HEAD；4 个 open 项逐条关闭或由人类明确记录为可接受偏差及理由、责任人、复审期限。</li><li>从最终干净 clone 复跑并归档 814 passed、manifest gate、claims、oracle/mutation、CI R1–R7，核对产物哈希、回滚点、发布说明与 RC 基线。</li><li>封版前所有自动构建只产出 RC/internal-test 标记，稳定版 tag 由人类审批流程创建或批准。</li></ul></article><article class="opinion-card" data-testid="opinion-card"><div class="opinion-head"><h3>固定独立审核代理</h3><span class="badge bad">DISAGREE</span></div><p class="verdict-zh">不同意当前转为稳定版</p><p class="muted">实现与测试证据较强，但稳定版要求被批准的代码 = 被锁定的代码 = 被独立审核的代码，当前治理信任链未闭合。</p><h4>核心理由</h4><ul><li>clean clone 814 passed、manifest 171 pairs 0 violations、claims 400 pass/4 open/0 fail、oracle 17 mutation=true、CI R1–R7 全 true、E2E 50 步全通过。</li><li>测试通过只能证明覆盖范围内行为符合预期，不能自动证明设计全部符合、审核全部闭环、锁基线经过人类批准。</li><li>仅由 Agent 提交并维护锁和清单无法形成人类信任锚，Agent 不得自行宣布稳定版。</li></ul><h4>阻断项</h4><ul class="blockers"><li>P0-1 锁失配：只读核对 HEAD 返回 LOCK_MISMATCH，失配文件 70 个，v2/locks 未随实现更新。</li><li>P0-2 无人类审批：最近 30 个提交作者全为 Agent &lt;agent@local&gt;。</li><li>P1-1 唯一清单仍有 60 行旧“待第2轮独立复审”等状态未对账。</li><li>P1-2 claims 仍有 4 项 open，未明确处置。</li><li>P1-3 稳定版证据尚未形成绑定固定提交、可复跑、经人类签署的审核包。</li></ul><h4>放行条件</h4><ul><li>冻结目标 commit，整理 v2/locks diff/理由/影响面并取得人类批准后重封锁，独立复核 lock.py status 通过且锁与工作树一致。</li><li>对 60 行旧状态逐条核对，写明 TXT 编号、最新独立复审轮次、HEAD、符合/部分符合/不符合及证据位置；唯一清单与 .bak 字节一致并记录 sha256。</li><li>4 个 open claims 逐项列出，能修则修复关闭；不能立即关闭的由人类书面接受并说明风险边界、责任归属、期限；最终 0 open 或已有明确人类接受记录。</li><li>形成包含确切 commit、clean clone/archive 记录、全量测试、manifest、claims、oracle、CI、E2E、关键产物 sha256、锁审批单、清单哈希、独立审核结论与人类签署的稳定审核包。</li><li>发布后从 clean clone 再次复跑并比对提交哈希与全部证据哈希，确认无漂移。</li></ul></article><article class="opinion-card" data-testid="opinion-card"><div class="opinion-head"><h3>主代理 / 实现总控</h3><span class="badge bad">DISAGREE</span></div><p class="verdict-zh">不同意当前标为稳定版，建议维持稳定候选/RC</p><p class="muted">814 项测试与 E2E 证明实现质量较强，但均属 Agent 侧证据，不能替代人类审批、锁信任锚与审核台账对账。</p><h4>核心理由</h4><ul><li>当前 814 passed、171 对 test-first、E2E 50 步与 TXT-77/TXT-106 闭环足以支持“可继续验证的 RC”。</li><li>LOCK_MISMATCH、全部 Agent 提交、清单旧状态与 4 个 open claims 尚未闭环，不能用测试全绿覆盖治理门禁。</li><li>P0 锁重封与人类审批只能提交材料由人类签署，代理不得代签或伪造。</li></ul><h4>阻断项</h4><ul class="blockers"><li>P0 人类审批与 v2/locks 重封未完成。</li><li>P1 唯一清单旧行级状态未对账、claims 4 open 未显式裁决。</li><li>稳定版证据需绑定当前确切 commit 并形成可视化人类审核包。</li></ul><h4>放行条件</h4><ul><li>保持 RC/非稳定版标记，不创建或覆盖稳定版 tag。</li><li>提交可视化人类审核包与清单对账工作表，逐项展示绿灯/红灯与证据哈希。</li><li>完成清单逐行对账和 open claims 处置后，由人类签署重封锁与最终放行。</li><li>封版后 clean clone 复跑并比对哈希。</li></ul></article></div>
+  </section>
+
+  <section id="blockers" class="panel">
+    <h2>阻断项（P0 必须先由人类清零；代理只提交材料）</h2>
+    
+    <div class="blockers-grid">
+      <div class="blocker-card p0" data-testid="blocker-lock">
+        <span class="tag">P0-1</span><h3>冻结锁不一致 · LOCK_MISMATCH</h3>
+        <p>磁盘受控文件相对 <code>v2/locks/seal.lock.json</code> 有 <b>71</b> 个文件差异；锁未由人类基于最终候选提交更新重封。</p>
+        <p class="muted">处置：冻结最终 commit → 导出 diff / 理由 / 影响面 → 人类批准 → 重封锁 → 独立复核 <code>lock.py status</code> exit 0。</p>
+      </div>
+      <div class="blocker-card p0" data-testid="blocker-human">
+        <span class="tag">P0-2</span><h3>无人类正式审批</h3>
+        <p>最近 30 个提交作者全为 Agent；<b>0</b> 份人类签署决策；待审批项 0。</p>
+        <p class="muted">处置：由人类维护者审查最终 diff、测试证据、风险与回滚路径，签署审批记录并绑定 commit 哈希与锁哈希（禁止 AI 代签）。</p>
+      </div>
+      <div class="blocker-card p1" data-testid="blocker-claims">
+        <span class="tag">P1-1</span><h3>Claims 仍有 4 项 OPEN</h3>
+        <p>均为人类签名 / 外部参照 / 固定 reviewer 终审 / 书面批准类事项，代理不可自行关闭。</p>
+        <p class="muted">处置：逐条关闭，或由人类书面记录可接受偏差、风险边界、责任人与复审期限。</p>
+      </div>
+      <div class="blocker-card p1" data-testid="blocker-checklist">
+        <span class="tag">P1-2</span><h3>唯一清单旧行级状态未对账</h3>
+        <p>共 219 行：待独立轮 60、部分符合 63、不符合 10、基本符合 67、符合 18。</p>
+        <p class="muted">处置：按随附 <code>CHECKLIST-RECONCILIATION.csv</code> 逐行核对并写回最新复审轮次 / HEAD / 证据位置。</p>
+      </div>
+      <div class="blocker-card p1" data-testid="blocker-evidence">
+        <span class="tag">P1-3</span><h3>稳定版证据尚未获人类签署放行</h3>
+        <p>本包绑定候选提交 <code>27604f3</code> 与全部证据哈希，处于 <b>DRAFT / UNSIGNED</b>；最终封版需 clean clone 复跑并比对哈希。</p>
+      </div>
+    </div>
+    
+  </section>
+
+  <section id="conditions" class="panel">
+    <h2>转稳定版的 5 个必要条件（审核单）</h2>
+    <div class="steps">
+      <div class="step"><b>1 · 锁与基线一致</b>冻结最终 commit；人类批准后重封 <code>v2/locks/seal.lock.json</code>；<code>lock.py status</code> exit 0，记录锁 sha256。</div>
+      <div class="step"><b>2 · 人类正式审批</b>指定人类维护者审查最终 diff、测试、CI、风险与回滚路径，签署记录绑定 commit / 锁哈希 / RC 版本号。</div>
+      <div class="step"><b>3 · 台账与 claims 清零</b>唯一清单逐行对账到 HEAD；4 个 open 项逐条关闭，或由人类书面记录可接受偏差与期限。</div>
+      <div class="step"><b>4 · 封版复现</b>最终干净 clone 复跑全量测试、manifest、claims、oracle/mutation、CI R1–R7，归档产物哈希与回滚点。</div>
+      <div class="step"><b>5 · 标签与权限隔离</b>封版前只产出 RC / internal-test；稳定版 tag 仅由人类审批流程创建或批准，Agent 不得自建或覆盖。</div>
+    </div>
+  </section>
+
+  <section id="evidence" class="panel">
+    <h2>证据绑定（关键产物哈希随 MANIFEST.json 提供）</h2>
+    <table><tbody><tr><td>全量 pytest 日志</td><td class="mono">/tmp/v2_r89_audit_full.log</td></tr><tr><td>E2E 证据</td><td class="mono">v2/evidence/ui-e2e-r18/ui-e2e-evidence.json · summary_sha256=021b1f2bef425d498589a40dc216356d58e7392fcc08f0420df3192f5b42b100</td></tr><tr><td>清单文件</td><td class="mono">/home/user/Doubao/chats/38461119290187010/统一体系统v2-设计txt审核清单与金句.md · sha256=fca9f44d429987a9e72fd477f7ac36fd34f647d4a8bc1831cf0c591f882a3485</td></tr><tr><td>claims 台账</td><td class="mono">v2/evidence/audit/claims/CLAIMS-MAP.json</td></tr><tr><td>三轮意见源</td><td class="mono">OPINIONS.json</td></tr></tbody></table>
+    <p class="muted">MANIFEST.json 记录本包所有文件的 sha256 / bytes、结构化 facts，以及绑定候选提交；任何证据变化都会导致哈希不一致。</p>
+  </section>
+
+  <section id="open-claims" class="panel" data-testid="open-claims">
+    <h2>OPEN claims（4 项，代理不可自行关闭）</h2>
+    <table><thead><tr><th>ID</th><th>要求（摘要）</th><th>判定</th></tr></thead><tbody><tr><td class="mono">#40</td><td>放行前 ≥2 互异非作者人类签名且外部参照完成</td><td><span class="badge warn">OPEN</span></td></tr><tr><td class="mono">#42</td><td>外部参照方/黄金向量有外部来源与可核验收据</td><td><span class="badge warn">OPEN</span></td></tr><tr><td class="mono">#44</td><td>probe pure_config true/blockers=[]；固定 reviewer+人类终审</td><td><span class="badge warn">OPEN</span></td></tr><tr><td class="mono">#69</td><td>变更申请单含 diff/理由/影响面与人类书面批准证据</td><td><span class="badge warn">OPEN</span></td></tr></tbody></table>
+    <p class="muted">来源：<code>v2/evidence/audit/claims/CLAIMS-MAP.json</code>（400 PASS / 4 OPEN / 0 FAIL）。</p>
+  </section>
+
+  <section id="checklist" class="panel" data-testid="checklist-recon">
+    <h2>唯一清单对账概览（共 219 行）</h2>
+    <table>
+      <thead><tr><th>分类</th><th>行数</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>符合</td><td>18</td><td>最新行级状态为“符合”</td></tr>
+        <tr><td>基本符合</td><td>67</td><td>需在逐行对账时确认是否可转“符合”</td></tr>
+        <tr><td>部分符合</td><td>63</td><td>历史遗留行级状态，需逐条复核</td></tr>
+        <tr><td>不符合</td><td>10</td><td class="bad-text">含 P0/P1 历史差异，需逐条裁决</td></tr>
+        <tr><td>待独立复审轮</td><td>60</td><td class="bad-text">仍为“待第 N 轮独立复审”，独立审核指出的 60 行即此项</td></tr>
+        <tr><td>其他 / 异常</td><td>1</td><td>需人工查看原文</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">逐行工作表见同目录 <code>CHECKLIST-RECONCILIATION.csv</code>（含 TXT 编号、标题、当前最后状态与分类）。清单 sha256：<code>fca9f44d429987a9e72fd477f7ac36fd34f647d4a8bc1831cf0c591f882a3485</code>。</p>
+  </section>
+
+  
+    <section id="signoff" class="panel" data-testid="signoff-form">
+      <h2>人类终审签署区（必须由人类填写；当前空置，禁止 AI 代签）</h2>
+      <div class="unsigned-warning">本审核包为 <b>DRAFT / 未签署</b>。以下字段全部留空，等待人类审核者填写。</div>
+      <div class="form-grid">
+        <label>人类审核者姓名<input name="human_reviewer" value="" autocomplete="off" placeholder="请人类填写"></label>
+        <label>角色 / 组织<input name="human_role" value="" autocomplete="off" placeholder="请人类填写"></label>
+        <label>审核日期<input name="review_date" value="" autocomplete="off" placeholder="YYYY-MM-DD"></label>
+        <label>绑定候选提交<input name="bound_commit" value="27604f3" readonly></label>
+        <label>审批结论
+          <select name="decision"><option value="">— 请人类选择 —</option><option>批准进入稳定版</option><option>批准为 RC 继续整改</option><option>拒绝</option></select>
+        </label>
+        <label>重封后锁文件 sha256<input name="lock_sha256" value="" autocomplete="off" placeholder="人类重封锁后填写"></label>
+      </div>
+      <label class="full">签署意见与附加条件<textarea name="comments" rows="4" placeholder="请人类填写签署意见"></textarea></label>
+      <label class="check"><input type="checkbox" name="human_confirm" value=""> 本人确认以上审核由人类完成，且已阅读 P0 / P1 阻断项与残余风险。</label>
+      <p class="muted">签署前请先完成：P0-1 锁重封、P0-2 人类审批、P1-1 claims 处置、P1-2 清单对账、P1-3 最终 clean clone 复跑。</p>
+    </section>
+    
+
+  <footer>Unified System v2 · 人类审核包 · 仅作为人类决策材料，不构成审批、不构成稳定版发布。生成工具：v2/tools/human_review_packet.py</footer>
+</div>
+</body>
+</html>
