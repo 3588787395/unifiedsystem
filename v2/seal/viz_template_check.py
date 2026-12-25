@@ -42,6 +42,18 @@ def check_visual_templates(templates: Any, category: str, params: dict[str, Any]
         slot = slot if isinstance(slot, dict) else {}
     if not _pure_render(tpl.get("render")):
         errors.append({"code": "V4", "detail": "render 非纯函数或包含禁止副作用/无法静态证明"})
+    p = dict(tpl.get("defaults") or {})
+    if params: p.update(params)
+    _safe = {"str": str, "int": int, "float": float, "bool": bool, "len": len, "min": min, "max": max, "sum": sum, "sorted": sorted, "round": round, "abs": abs}
+    _render_ast = None
+    if isinstance(tpl.get("render"), str) and not any(e["code"] == "V4" for e in errors):
+        try: _render_ast = ast.parse(tpl["render"], mode="eval")
+        except SyntaxError: _render_ast = None
+    def _render(*args, **kw):
+        if _render_ast is None: raise ValueError("render 无效")
+        vals = {**_safe, **p, **kw}
+        for key, val in zip(list(slot), args): vals[key] = val
+        return eval(compile(_render_ast, "<render>", "eval"), {"__builtins__": {}}, vals)
     st = tpl.get("self_test")
     ok_test = False
     if callable(st):
@@ -50,14 +62,13 @@ def check_visual_templates(templates: Any, category: str, params: dict[str, Any]
     elif isinstance(st, str):
         try:
             tree = ast.parse(st, mode="eval")
-            if not any(isinstance(n, (ast.Call, ast.Attribute)) for n in ast.walk(tree)):
-                ok_test = eval(compile(tree, "<self_test>", "eval"), {"__builtins__": {}}, {}) is True
+            has_runtime_ref = any(isinstance(n, (ast.Call, ast.Name, ast.Attribute)) and (not isinstance(n, ast.Name) or n.id not in {"True", "False", "None"}) for n in ast.walk(tree))
+            if has_runtime_ref and not any(isinstance(n, (ast.Attribute, ast.Lambda)) for n in ast.walk(tree)):
+                ok_test = eval(compile(tree, "<self_test>", "eval"), {"__builtins__": {}}, {**_safe, **p, "render": _render}) is True
         except Exception:
             ok_test = False
     if not ok_test:
         errors.append({"code": "V5", "detail": "self_test 未实际运行或未返回 True"})
-    p = dict(tpl.get("defaults") or {})
-    if params: p.update(params)
     for key, typ in slot.items():
         if key not in p:
             errors.append({"code": "V6", "detail": f"缺少参数 {key}"}); continue
@@ -67,8 +78,7 @@ def check_visual_templates(templates: Any, category: str, params: dict[str, Any]
     # 元测试：render 可求值且结果为字符串/数字；anomaly_rules 规则全部可调用且通过
     if not any(e["code"] == "V4" for e in errors) and isinstance(tpl.get("render"), str):
         try:
-            _safe = {"str": str, "int": int, "float": float, "bool": bool, "len": len, "min": min, "max": max, "sum": sum, "sorted": sorted, "round": round, "abs": abs}
-            _val = eval(compile(ast.parse(tpl["render"], mode="eval"), "<render>", "eval"), {"__builtins__": {}}, {**_safe, **p})
+            _val = _render()
             if not isinstance(_val, (str, int, float, bool, list, dict)):
                 errors.append({"code": "V4", "detail": "render 求值结果类型非法"})
         except Exception as exc:

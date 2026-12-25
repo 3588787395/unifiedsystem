@@ -49,3 +49,13 @@ def test_template_self_test_events_and_meta_tests():
     assert ev2[0]["payload"]["all_ok"] is False and "V5" in [c["name"] for c in ev2[0]["payload"]["checks"]]
     cfg_bad = copy.deepcopy(BASE); cfg_bad["tpl"]["anomaly_rules"] = ["x < 0"]
     assert "V5" in [e["code"] for e in check_visual_templates(cfg_bad, "factor")["errors"]]
+
+
+def test_self_test_constant_true_rejected_and_render_expression_executed():
+    from v2.meta.config_loader import load_config
+    cfg = load_config("v2/config")
+    tpl = cfg["visual_templates"]["default_console"]
+    assert tpl["self_test"] != "True" and "render(" in tpl["self_test"]
+    assert check_visual_templates({"t": {"applies_to": ["x"], "slot_schema": {"title": "str"}, "defaults": {"title": "ok"}, "render": "title", "self_test": "True"}}, "x")["ok"] is False
+    assert check_visual_templates({"t": {"applies_to": ["x"], "slot_schema": {"title": "str"}, "defaults": {"title": "ok"}, "render": "title", "self_test": "render(title) == 'ok'"}}, "x")["ok"] is True
+    assert check_visual_templates({"t": {"applies_to": ["x"], "slot_schema": {"title": "str"}, "defaults": {"title": "ok"}, "render": "title", "self_test": "render(title) == 'bad'"}}, "x")["ok"] is False

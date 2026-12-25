@@ -29,4 +29,4 @@ visual_templates:
     defaults:
       title: 默认视图
     render: "title"
-    self_test: "True"
+    self_test: "render(title) == '默认视图'"
