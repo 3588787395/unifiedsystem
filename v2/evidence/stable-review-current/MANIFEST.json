@@ -1,28 +1,28 @@
 {
   "schema": "v2.human-review-packet.v1",
-  "generated_at": "2026-12-25T20:46:45+08:00",
-  "generated_for_commit": "27604f3a23890edccf635e782fa11976da27530a",
+  "generated_at": "2026-12-25T21:45:21+08:00",
+  "generated_for_commit": "bf231ab053d5ae2f49ad14de91d46a42b5cea52e",
   "status": "DRAFT_UNSIGNED",
   "stable_release_blocked": true,
   "release_label": "RC / 非稳定版",
   "opinion_count": 3,
   "facts": {
     "schema": "v2.human-review-packet.facts.v1",
-    "generated_at": "2026-12-25T20:46:45+08:00",
+    "generated_at": "2026-12-25T21:45:21+08:00",
     "repo": "/home/user/Doubao/chats/38461119290187010/unifiedsystem",
-    "commit_full": "27604f3a23890edccf635e782fa11976da27530a",
-    "commit_short": "27604f3",
+    "commit_full": "bf231ab053d5ae2f49ad14de91d46a42b5cea52e",
+    "commit_short": "bf231ab",
     "branch": "main",
-    "worktree_clean": true,
+    "worktree_clean": false,
     "pytest": {
-      "passed": 816,
-      "source": "/tmp/v2_r89_audit_full.log",
-      "log": "/tmp/v2_r89_audit_full.log",
-      "tail": "816 passed in 262.14s (0:04:22)"
+      "passed": 819,
+      "source": "/tmp/v2_r90_audit_full.log",
+      "log": "/tmp/v2_r90_audit_full.log",
+      "tail": "CLEAN_CLONE_EXIT:0"
     },
     "gate": {
       "ok": true,
-      "checked": 172,
+      "checked": 175,
       "violations": 0,
       "exit": 0
     },
@@ -81,7 +81,7 @@
       "all_ok": true,
       "steps": 50,
       "passed": 50,
-      "summary_sha256": "021b1f2bef425d498589a40dc216356d58e7392fcc08f0420df3192f5b42b100",
+      "summary_sha256": "1a25ac54492d8115e7d015445da628dbb3b64e7a5d38f28f92ee634fae58593f",
       "source": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
       "highlights": [
         {
@@ -96,10 +96,265 @@
         }
       ]
     },
+    "effect": {
+      "present": true,
+      "all_ok": true,
+      "instance_id": "effect.review_v1",
+      "generated_at": "2026-12-25T21:38:00+08:00",
+      "commit": "bf231ab053d5ae2f49ad14de91d46a42b5cea52e",
+      "source": "v2/evidence/stable-review-current/effect-review/effect-review.json",
+      "json_sha256": "4f068d89e8677a9b1d8b15fd738f1988abeb57ed8007f9da5bceb9a4bd0eac5b",
+      "html": "v2/evidence/stable-review-current/effect-review/EFFECT-REVIEW.html",
+      "steps_total": 10,
+      "steps_passed": 10,
+      "steps": [
+        {
+          "step": "01_fresh_runtime_ready",
+          "ok": true
+        },
+        {
+          "step": "02_new_instance_form_to_json",
+          "ok": true
+        },
+        {
+          "step": "03_config_validate",
+          "ok": true
+        },
+        {
+          "step": "04_config_test",
+          "ok": true
+        },
+        {
+          "step": "05_config_generate_candidate",
+          "ok": true
+        },
+        {
+          "step": "06_config_publish",
+          "ok": true
+        },
+        {
+          "step": "07_engine_new_instance_consumes_bars",
+          "ok": true
+        },
+        {
+          "step": "08_engine_frames_advance",
+          "ok": true
+        },
+        {
+          "step": "09_ui_instance_visible",
+          "ok": true
+        },
+        {
+          "step": "10_no_engine_errors",
+          "ok": true
+        }
+      ],
+      "screenshots_total": 9,
+      "screenshots": [
+        {
+          "name": "01-fresh-canvas.png",
+          "caption": "全新隔离运行时的初始画布（创建新实例前）",
+          "sha256": "d6f2700f9990e572528454a33893166e0f505ce9518529bd5fdc95ea6fd0eac6",
+          "bytes": 188067,
+          "file": "v2/evidence/stable-review-current/effect-review/01-fresh-canvas.png"
+        },
+        {
+          "name": "02-config-form.png",
+          "caption": "配置工作台：纯配置表单填写新统一体 effect.review_v1（id/fn/参数/订阅/产出）",
+          "sha256": "70a5bfa38b81e8de8dbdb9ddc1823f4baeb38002fdbe4d4a7b0ad7b547c07b6d",
+          "bytes": 299501,
+          "file": "v2/evidence/stable-review-current/effect-review/02-config-form.png"
+        },
+        {
+          "name": "02b-config-json.png",
+          "caption": "表单 → JSON：新统一体定义与流契约全部来自配置，无手写代码",
+          "sha256": "58c90daa08221eb80eee1c2996e23fe333dd59d0ddcc21b8ccaf962aa6103517",
+          "bytes": 237368,
+          "file": "v2/evidence/stable-review-current/effect-review/02b-config-json.png"
+        },
+        {
+          "name": "03-config-validated.png",
+          "caption": "配置过程 1：阵法 + 色身 + 算子线校验通过（真实界面返回）",
+          "sha256": "d59956e5a7ebd29678c39d449eaadf801e146a5a94e44f96719fb69150d45c79",
+          "bytes": 254489,
+          "file": "v2/evidence/stable-review-current/effect-review/03-config-validated.png"
+        },
+        {
+          "name": "04-config-tested.png",
+          "caption": "配置过程 2：在真实生活环境运行测试（合成 BarEvent，输出计数）",
+          "sha256": "c4da443f321d0131186d00888517147e05f378b9b7816e197a9d7532b5bbd797",
+          "bytes": 255990,
+          "file": "v2/evidence/stable-review-current/effect-review/04-config-tested.png"
+        },
+        {
+          "name": "05-config-generated.png",
+          "caption": "配置过程 3：保存 + 生成候选产物（尚未发布，不进入运行期）",
+          "sha256": "e6ed1c5a652b709ec69f041d149cc6402b970015ea3a8910165f98ce719f778f",
+          "bytes": 257148,
+          "file": "v2/evidence/stable-review-current/effect-review/05-config-generated.png"
+        },
+        {
+          "name": "06-config-published.png",
+          "caption": "配置过程 4：审查 + 发布，产物原子切换到运行期并触发热装配",
+          "sha256": "514bd127ef6bf3bf051800850efb06db86d583d1a70bd339d9cb01ae280173a0",
+          "bytes": 258676,
+          "file": "v2/evidence/stable-review-current/effect-review/06-config-published.png"
+        },
+        {
+          "name": "08-engine-workbench-instance.png",
+          "caption": "发布后配置工作台：新实例位于资源列表，生成产物显示为可执行 .py",
+          "sha256": "34a5d6791c885a5887e099809d39e73d9c97fc4a59cb4394c5f80183983cb694",
+          "bytes": 258664,
+          "file": "v2/evidence/stable-review-current/effect-review/08-engine-workbench-instance.png"
+        },
+        {
+          "name": "07-engine-running.png",
+          "caption": "系统引擎运作：新实例已被真实引擎装配并消费行情（画布选中 + 只读观测叠加 + 运行帧）",
+          "sha256": "68fbcca2a7b1a71556860622c9b91b7758000d70538ee6bdcf6dd42ccb064f5c",
+          "bytes": 342790,
+          "file": "v2/evidence/stable-review-current/effect-review/07-engine-running.png"
+        }
+      ],
+      "base_body_count": 17,
+      "new_instance_created": true,
+      "config_flow": {
+        "validate_ok": true,
+        "validate_stage": "validated",
+        "validate_rules": [],
+        "test_ok": true,
+        "test_inputs": 30,
+        "test_outputs": 27,
+        "test_layers": [
+          {
+            "layer": "L1 编译",
+            "ok": true,
+            "detail": "generated 2444 bytes"
+          },
+          {
+            "layer": "L2 行为",
+            "ok": true,
+            "detail": "same engine delivered 30 synthetic events (rolling_indicator)"
+          },
+          {
+            "layer": "L3 输出",
+            "ok": true,
+            "detail": "expected 27 outputs, actual 27; test.runner all_ok=True"
+          }
+        ],
+        "publish_ok": true,
+        "publish_version": "1.0.0-release.1",
+        "publish_state": "Published",
+        "publish_apply_requested": true
+      },
+      "engine": {
+        "in_engine": true,
+        "body_count_before": 17,
+        "body_count_after": 18,
+        "graph_version_before": 1,
+        "graph_version_after": 2,
+        "counters_before": {},
+        "counters_after": {
+          "in": 5,
+          "out": 2
+        },
+        "state_before": {},
+        "state_after": {
+          "window": [
+            102.502508,
+            102.948582,
+            103.648009,
+            104.562324
+          ],
+          "last": 103.415356,
+          "count": 5
+        },
+        "op_count": 5,
+        "sink_frames_before": 0,
+        "sink_frames_after": 17,
+        "frames_before_publish": 11,
+        "frames_after_publish": 21,
+        "entot_frames": 19,
+        "entot_op_trace": 20,
+        "entot_counters": {
+          "meta.self": {
+            "in": 18,
+            "out": 20
+          },
+          "term.display": {
+            "in": 36,
+            "out": 0
+          },
+          "delay_feedback": {
+            "in": 115,
+            "out": 14
+          },
+          "delta.gen": {
+            "in": 99,
+            "out": 18
+          },
+          "signal_pool": {
+            "in": 117,
+            "out": 114
+          },
+          "src.signal": {
+            "in": 113,
+            "out": 16
+          },
+          "test.runner": {
+            "in": 99,
+            "out": 0
+          },
+          "tick_source": {
+            "in": 99,
+            "out": 18
+          },
+          "materializer": {
+            "in": 18,
+            "out": 18
+          },
+          "factor_calc": {
+            "in": 18,
+            "out": 0
+          },
+          "dashboard_view": {
+            "in": 115,
+            "out": 115
+          },
+          "materializer.record": {
+            "in": 18,
+            "out": 0
+          },
+          "exec.order": {
+            "in": 16,
+            "out": 16
+          },
+          "factor.perf": {
+            "in": 16,
+            "out": 16
+          },
+          "workbench.designer": {
+            "in": 9,
+            "out": 9
+          },
+          "effect.review_v1": {
+            "in": 5,
+            "out": 2
+          }
+        },
+        "entot_slots": [
+          "effect.review_v1"
+        ],
+        "apply_ok": true,
+        "errors": []
+      },
+      "meta_rejected_count": 0,
+      "meta_rejected": [],
+      "note": "效果审核在隔离临时配置/产物目录执行；未修改仓库配置、未签署、未重封锁、未宣告稳定版。临时运行时发布向导中的 human:effect-reviewer 仅为隔离环境测试输入，不写入仓库，也不构成人类稳定版审批。"
+    },
     "lock": {
       "status": "LOCK_MISMATCH",
       "exit_code": 1,
-      "diff_count": 71,
+      "diff_count": 72,
       "diff_preview": [
         "v2/seal/body_form.py",
         "v2/core/engine_ops.py",
@@ -130,7 +385,7 @@
     "checklist": {
       "exists": true,
       "path": "/home/user/Doubao/chats/38461119290187010/统一体系统v2-设计txt审核清单与金句.md",
-      "sha256": "fca9f44d429987a9e72fd477f7ac36fd34f647d4a8bc1831cf0c591f882a3485",
+      "sha256": "b394076d9a2132cb37eac960738321aefb7b83f5d8cbc4e7ff1b6ca2f5144370",
       "rows": 219,
       "pass": 18,
       "basic": 67,
@@ -145,12 +400,12 @@
   },
   "files": {
     "HUMAN-REVIEW-PACKET.html": {
-      "sha256": "3bb61826e46ec3abba61856278fec2be905dcda28cfafcdd30f2b9cdd4387b9f",
-      "bytes": 26500
+      "sha256": "57d8a3cc3d737db850c52e03ae32ab953cbaa330589bc4c734540068fc98b279",
+      "bytes": 3171516
     },
     "SUMMARY.md": {
-      "sha256": "5e8957ff5154045cb70bea2da7a5dedb046e2b620152deb9fe2193236f8334c8",
-      "bytes": 5135
+      "sha256": "9f8711244d7d5d73e1090511087a55b67a42eb66045eaf53213db35af72eec42",
+      "bytes": 6161
     },
     "CHECKLIST-RECONCILIATION.csv": {
       "sha256": "34672a8a564455946532f8abc5ea347c6eacaa555a2eced04a8dbc2f07a05781",
@@ -159,6 +414,50 @@
     "OPINIONS.json": {
       "sha256": "d288061fd241a8b648b4078dc1856a3c744da8e3d6bf51fb9ab98b3022d82435",
       "bytes": 6175
+    },
+    "effect-review/effect-review.json": {
+      "sha256": "4f068d89e8677a9b1d8b15fd738f1988abeb57ed8007f9da5bceb9a4bd0eac5b",
+      "bytes": 3732418
+    },
+    "effect-review/EFFECT-REVIEW.html": {
+      "sha256": "3fbf933906b6800e0ae69dc42ef3b6c39896fe4a2ba2c2484949159beae660d4",
+      "bytes": 3153601
+    },
+    "effect-review/01-fresh-canvas.png": {
+      "sha256": "d6f2700f9990e572528454a33893166e0f505ce9518529bd5fdc95ea6fd0eac6",
+      "bytes": 188067
+    },
+    "effect-review/02-config-form.png": {
+      "sha256": "70a5bfa38b81e8de8dbdb9ddc1823f4baeb38002fdbe4d4a7b0ad7b547c07b6d",
+      "bytes": 299501
+    },
+    "effect-review/02b-config-json.png": {
+      "sha256": "58c90daa08221eb80eee1c2996e23fe333dd59d0ddcc21b8ccaf962aa6103517",
+      "bytes": 237368
+    },
+    "effect-review/03-config-validated.png": {
+      "sha256": "d59956e5a7ebd29678c39d449eaadf801e146a5a94e44f96719fb69150d45c79",
+      "bytes": 254489
+    },
+    "effect-review/04-config-tested.png": {
+      "sha256": "c4da443f321d0131186d00888517147e05f378b9b7816e197a9d7532b5bbd797",
+      "bytes": 255990
+    },
+    "effect-review/05-config-generated.png": {
+      "sha256": "e6ed1c5a652b709ec69f041d149cc6402b970015ea3a8910165f98ce719f778f",
+      "bytes": 257148
+    },
+    "effect-review/06-config-published.png": {
+      "sha256": "514bd127ef6bf3bf051800850efb06db86d583d1a70bd339d9cb01ae280173a0",
+      "bytes": 258676
+    },
+    "effect-review/08-engine-workbench-instance.png": {
+      "sha256": "34a5d6791c885a5887e099809d39e73d9c97fc4a59cb4394c5f80183983cb694",
+      "bytes": 258664
+    },
+    "effect-review/07-engine-running.png": {
+      "sha256": "68fbcca2a7b1a71556860622c9b91b7758000d70538ee6bdcf6dd42ccb064f5c",
+      "bytes": 342790
     }
   },
   "note": "本包不签署、不重封锁、不创建稳定版 tag；人类签署前必须完成 P0-1、P0-2 与 P1 对账。"

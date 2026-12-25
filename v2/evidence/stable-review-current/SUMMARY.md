@@ -1,22 +1,30 @@
 # 统一体系统 v2 · 人类审核包（DRAFT / UNSIGNED）
 
-- 绑定候选提交：`27604f3a23890edccf635e782fa11976da27530a`（`main`）
-- 工作树 clean：`True`
-- 生成时间：2026-12-25T20:46:45+08:00
+- 绑定候选提交：`bf231ab053d5ae2f49ad14de91d46a42b5cea52e`（`main`）
+- 工作树 clean：`False`
+- 生成时间：2026-12-25T21:45:21+08:00
 - 状态：**DRAFT / 未签署** · 发布标签：**RC / 非稳定版**
 - 稳定版放行结论：**阻塞（3 / 3 意见不同意现在直接标为稳定版）**
 
 ## 门禁事实
 
-- 全量 pytest：`816 passed`（来源：/tmp/v2_r89_audit_full.log）
-- manifest gate：`172 pairs / 0 violations`
+- 全量 pytest：`819 passed`（来源：/tmp/v2_r90_audit_full.log）
+- manifest gate：`175 pairs / 0 violations`
 - claims：`400/404 pass, 4 open, 0 fail`
 - oracle：`17 份, mutation=True`
 - CI：`{'R1': True, 'R2': True, 'R3': True, 'R4': True, 'R5': True, 'R6': True, 'R7': True}`
 - E2E：`50/50 all_ok=True`
-- 冻结锁：`LOCK_MISMATCH`，失配文件 `71`
+- 冻结锁：`LOCK_MISMATCH`，失配文件 `72`
 - 人类审批：最近 30 提交中 Agent 30，人类签署决策 0
 - 唯一清单：共 219 行；待独立轮 60、部分 63、不符合 10
+- 效果审核（实机）：`10/10 步通过`，`all_ok=True`，新实例 `effect.review_v1`，截图 9 张，被拦 0 条
+
+## 效果审核（真实配置过程 / 真实引擎运作 / 新实例重新测试）
+
+- 证据来源：`v2/evidence/stable-review-current/effect-review/effect-review.json` (sha256 `4f068d89e8677a9b1d8b15fd738f1988abeb57ed8007f9da5bceb9a4bd0eac5b`)
+- 新实例：`effect.review_v1`；配置体 17 → 18；in/out `{'in': 5, 'out': 2}`；op_trace `5`；sink_frames `0 → 17`
+- 截图：`01-fresh-canvas.png`, `02-config-form.png`, `02b-config-json.png`, `03-config-validated.png`, `04-config-tested.png`, `05-config-generated.png`, `06-config-published.png`, `08-engine-workbench-instance.png`, `07-engine-running.png`
+- 说明：效果审核在隔离临时配置/产物目录执行；未修改仓库配置、未签署、未重封锁、未宣告稳定版。临时运行时发布向导中的 human:effect-reviewer 仅为隔离环境测试输入，不写入仓库，也不构成人类稳定版审批。
 
 ## 三方意见
 
