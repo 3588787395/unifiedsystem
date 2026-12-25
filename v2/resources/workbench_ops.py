@@ -18,6 +18,12 @@ def designer_event_action(host: Any, action: str, payload: dict[str, Any]) -> di
         payload = {}
     if action in ("state", "render"):
         return host._designer_state_raw()
+    if action == "review":
+        return host.review_action(str(payload.get("id") or payload.get("body_id") or ""), str(payload.get("action") or ""),
+                                  actor=str(payload.get("actor") or "reviewer"), reason=str(payload.get("reason") or ""),
+                                  assignee=str(payload.get("assignee") or ""))
+    if action == "review_state":
+        return host.review_state(str(payload.get("id") or payload.get("body_id") or ""))
     if action == "put":
         return host.put_body(payload)
     if action == "publish":

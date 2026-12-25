@@ -224,8 +224,12 @@ def main() -> int:
             page.fill("#ai-prompt", "sma")
             with page.expect_response(lambda r: "/api/workbench/ai_propose" in r.url) as ri: page.click("#ai-propose")
             ai = ri.value.json(); responses["ai_propose"] = ai; page.wait_for_timeout(150)
-            page.click("#ai-reject"); page.wait_for_timeout(150)
-            rec("18_ai_propose_and_reject", ai.get("ok") is True and "已拒绝" in page.locator("#ai-proposal").inner_text(), {"ok": ai.get("ok"), "text": page.locator("#ai-proposal").inner_text()[:80]})
+            ai_meta = page.locator("#ai-meta").inner_text()
+            page.click("#ai-detail"); page.wait_for_timeout(100); ai_detail = page.locator("#ai-meta").inner_text()
+            with page.expect_response(lambda r: "/api/workbench/ai_decision" in r.url) as ri: page.click("#ai-reject")
+            ai_rej = ri.value.json(); responses["ai_reject"] = ai_rej; page.wait_for_timeout(150)
+            rec("18_ai_propose_and_reject", ai.get("ok") is True and "已拒绝" in page.locator("#ai-proposal").inner_text() and "理由" in ai_meta and "风险" in ai_meta and "rationale" in ai_detail and ai_rej.get("ok") is True and ai_rej.get("decision") == "rejected",
+                {"ok": ai.get("ok"), "text": page.locator("#ai-proposal").inner_text()[:80], "meta": ai_meta[:120], "detail": ai_detail[:120], "reject_audited": ai_rej.get("ok")})
             # 19 一键修复/校验建议（H9）
             with page.expect_response(lambda r: "/api/workbench/autofix" in r.url) as ri: page.click("#wb-autofix")
             af = ri.value.json(); responses["autofix"] = af; page.wait_for_timeout(120)
@@ -377,6 +381,15 @@ def main() -> int:
             page.fill("#f-role", "回滚前临时角色R29"); page.click("#wb-build"); page.wait_for_timeout(120)
             rec("34_h12_review_same_screen_diff_risk_tests", ap2.get("ok") is True and ap2.get("pending_publish") is True and cache_present and ("行差异" in dd_txt) and ("行差异" in gd_txt) and ("风险标记" in rk_txt) and ("测试结果" in ts_txt),
                 {"baseline": rev_base[:120], "cache_present": cache_present, "diff_lines": dd_txt.splitlines()[0][:120], "gen_diff": gd_txt.splitlines()[0][:120], "risk": rk_txt[:160], "tests": ts_txt[:160], "v2_applied": ap2.get("ok")})
+            # 34a TXT-77 审查四操作：要求修改阻断门禁 -> 批准解除门禁，均经主引擎事件流并写审计
+            page.select_option("#review-action", "request_changes"); page.fill("#review-actor", "reviewer-a"); page.fill("#review-reason", "E2E 要求补充说明")
+            with page.expect_response(lambda r: "/api/workbench/review_action" in r.url) as ri: page.click("#wb-review-action")
+            rv_block = ri.value.json(); responses["review_request_changes"] = rv_block; page.wait_for_timeout(150)
+            page.select_option("#review-action", "approve"); page.fill("#review-reason", "E2E 审查通过")
+            with page.expect_response(lambda r: "/api/workbench/review_action" in r.url) as ri: page.click("#wb-review-action")
+            rv_ok = ri.value.json(); responses["review_approve"] = rv_ok; page.wait_for_timeout(150)
+            rec("34a_review_actions_gate", rv_block.get("ok") is True and rv_block.get("gate_ready") is False and rv_block.get("status") == "request_changes" and rv_ok.get("ok") is True and rv_ok.get("gate_ready") is True and rv_ok.get("status") == "approved",
+                {"request_changes": {"ok": rv_block.get("ok"), "status": rv_block.get("status"), "gate_ready": rv_block.get("gate_ready")}, "approve": {"ok": rv_ok.get("ok"), "status": rv_ok.get("status"), "gate_ready": rv_ok.get("gate_ready")}})
             # 第二版候选经发布向导生效，形成可回滚的版本历史
             with page.expect_response(lambda r: "/api/workbench/publish" in r.url) as ri: page.click("#wb-publish")
             pr2 = ri.value.json(); responses["publish_v2"] = pr2; page.wait_for_timeout(700)
@@ -435,7 +448,7 @@ def main() -> int:
             comp = ri.value.json(); page.wait_for_timeout(120)
             with page.expect_response(lambda r: "/api/workbench/views" in r.url) as ri: page.click("#wb-views")
             views = ri.value.json(); page.wait_for_timeout(120)
-            required_controls = ["#wb-new", "#wb-new-blank", "#wb-save", "#wb-apply", "#wb-validate", "#wb-test", "#wb-publish", "#wb-rollback", "#wb-audit", "#wb-undo", "#wb-redo", "#wb-preview", "#wb-autofix", "#wb-collab", "#wb-refactor", "#wb-delete", "#dsl-export", "#dsl-import", "#wb-compile", "#wb-views", "#wb-review", "#edge-add", "#layer-add", "#wz-add", "#wb-stream-draft", "#expr-run", "#batch-apply", "#ref-apply-inline"]
+            required_controls = ["#wb-new", "#wb-new-blank", "#wb-save", "#wb-apply", "#wb-validate", "#wb-test", "#wb-publish", "#wb-rollback", "#wb-audit", "#wb-undo", "#wb-redo", "#wb-preview", "#wb-autofix", "#wb-collab", "#wb-refactor", "#wb-delete", "#dsl-export", "#dsl-import", "#wb-compile", "#wb-views", "#wb-review", "#wb-review-action", "#wb-review-state", "#ai-detail", "#ai-meta", "#edge-add", "#layer-add", "#wz-add", "#wb-stream-draft", "#expr-run", "#batch-apply", "#ref-apply-inline"]
             missing_controls = [sel for sel in required_controls if page.locator(sel).count() == 0]
             cmds = json.loads(page.evaluate("fetch('/api/workbench/commands').then(r=>r.text())"))
             api_ops = page.locator("#api-ops .api-op"); api_list = [api_ops.nth(i).get_attribute("data-api") for i in range(api_ops.count())]
@@ -497,7 +510,8 @@ def main() -> int:
             with page.expect_response(lambda r: "/api/workbench/ai_propose" in r.url) as ri: page.click("#ai-propose")
             ai_r30_reject = ri.value.json(); page.wait_for_timeout(100)
             digest_before_reject = _cfg_digest(load_config(cfg_dir))
-            page.click("#ai-reject"); page.wait_for_timeout(250)
+            with page.expect_response(lambda r: "/api/workbench/ai_decision" in r.url) as ri: page.click("#ai-reject")
+            ai_r30_rej_resp = ri.value.json(); page.wait_for_timeout(250)
             digest_after_reject = _cfg_digest(load_config(cfg_dir))
             rejected_in_cfg = "ai.r30reject" in {b.get("id") for b in (load_config(cfg_dir).get("bodies") or [])}
             # 采纳生成的候选须经人类审批发布，避免后续发布/删除被其他未发布候选拦截

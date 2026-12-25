@@ -1,6 +1,6 @@
 {
   "evidence": "UI-BROWSER-E2E-R18",
-  "url": "http://127.0.0.1:45813/?ws=45814",
+  "url": "http://127.0.0.1:50099/?ws=50100",
   "headless_chromium": "/usr/local/bin/chromium",
   "all_ok": true,
   "steps": [
@@ -94,7 +94,7 @@
       "detail": {
         "ok": true,
         "pending_publish": true,
-        "candidate_py": "/tmp/ui-e2e-r18-6gkxdh9v/audit/candidates/probe.ui_r18/artifacts/probe.ui_r18.generated.py",
+        "candidate_py": "/tmp/ui-e2e-r18-tsb81gsk/audit/candidates/probe.ui_r18/artifacts/probe.ui_r18.generated.py",
         "candidate_exists": true,
         "active_exists_before_publish": false
       }
@@ -107,11 +107,11 @@
         "problems": null,
         "version": "1.0.0-release.1",
         "rollback_point": {
-          "id": "rb-1798193740838",
+          "id": "rb-1798195596601",
           "body_id": "probe.ui_r18",
           "config_digest": "fd402b834a1eec9a21029953ccc1e63d812574bd670a12e7d59ac657b92ebcab",
-          "path": "/tmp/ui-e2e-r18-6gkxdh9v/audit/rollback-points/probe.ui_r18/1798193740829",
-          "ts": 1798193740.838036
+          "path": "/tmp/ui-e2e-r18-tsb81gsk/audit/rollback-points/probe.ui_r18/1798195596595",
+          "ts": 1798195596.6019516
         },
         "apply_requested": true
       }
@@ -128,16 +128,16 @@
           "click_to_canvas_ms": 3000.0
         },
         "metrics": {
-          "config_change_to_canvas_ms": 28.485,
-          "click_to_response_ms": 1594.0,
-          "click_to_canvas_ms": 1563.0
+          "config_change_to_canvas_ms": 32.149,
+          "click_to_response_ms": 1767.0,
+          "click_to_canvas_ms": 1734.0
         },
         "checks": {
           "config_change_to_canvas_ok": true,
           "click_to_response_ok": true,
           "click_to_canvas_ok": true
         },
-        "config_change_epoch_ms": 1798193741169.5154,
+        "config_change_epoch_ms": 1798195596936.851,
         "frame_digest": "408e63aa4d9a1c2b50cd2dc108aee493ef547aea1a3ecd18db527f0f4207fb8b",
         "hud_before": "图元 615 · 相机 (364, 144) ×0.43 · 帧"
       }
@@ -227,7 +227,10 @@
       "ok": true,
       "detail": {
         "ok": true,
-        "text": "已拒绝"
+        "text": "已拒绝",
+        "meta": "理由: 按自然语言描述「sma」套用滚动指标模板并仅生成配置提案 | 影响: {\"new_body\":\"ai.sma\",\"new_stream\":\"factor.ai.sma\",\"changed_fields\":[\"id\",\"fn\",\"be",
+        "detail": "{ \"rationale\": { \"prompt\": \"sma\", \"template\": \"rolling_indicator\", \"why\": \"按自然语言描述「sma」套用滚动指标模板并仅生成配置提案\" }, \"impact\": { ",
+        "reject_audited": true
       }
     },
     {
@@ -306,7 +309,7 @@
       "step": "26_next_trigger_readonly_display",
       "ok": true,
       "detail": {
-        "next_trigger_text": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"interval\":1,\"end_time\":\"inf\",\"next_trigger\":1798193746.0198793,\"readonly"
+        "next_trigger_text": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"interval\":1,\"end_time\":\"inf\",\"next_trigger\":1798195601.8272052,\"readonly"
       }
     },
     {
@@ -468,9 +471,25 @@
         "cache_present": true,
         "diff_lines": "定义 diff 18 行差异L3 -   \"role\": \"浏览器E2E测试体\",",
         "gen_diff": "生成 diff 2 行差异L14 -     window_n = int(_p.get('window', 5))",
-        "risk": "风险标记 medium(定义有变更未应用) 审计风险: [{\"seq\":12,\"kind\":\"lifecycle\",\"risk\":\"high\"},{\"seq\":14,\"kind\":\"change\",\"risk\":\"high\"}]",
+        "risk": "风险标记 medium(定义有变更未应用) 审计风险: [{\"seq\":13,\"kind\":\"lifecycle\",\"risk\":\"high\"},{\"seq\":15,\"kind\":\"change\",\"risk\":\"high\"}]",
         "tests": "测试结果 {\"ok\":true,\"inputs\":30,\"outputs_count\":26,\"layers\":[{\"layer\":\"L1 编译\",\"ok\":true,\"detail\":\"generated 2412 bytes\"},{\"layer\":\"L2 行为\",\"ok\":true,\"detail\":\"same e",
         "v2_applied": true
+      }
+    },
+    {
+      "step": "34a_review_actions_gate",
+      "ok": true,
+      "detail": {
+        "request_changes": {
+          "ok": true,
+          "status": "request_changes",
+          "gate_ready": false
+        },
+        "approve": {
+          "ok": true,
+          "status": "approved",
+          "gate_ready": true
+        }
       }
     },
     {
@@ -501,7 +520,7 @@
       "detail": {
         "filter": "rollback",
         "filtered_count": 7,
-        "jump_seq": "26",
+        "jump_seq": "29",
         "jump_found": "1",
         "jump_excerpt": "{\"data\":{\"body_id\":\"probe.ui_r18\",\"from\":\"aa8caf7c483e\",\"reason\":\"workbench rollback\",\"test_result\":{\"atomic_publish\":true,\"life_gate\":true,\"ok\":true},\"to\":\"ef7"
       }
@@ -513,7 +532,7 @@
         "task_ok": true,
         "changeset_ok": true,
         "lock_ok": true,
-        "collab_panel_excerpt": "面板:collab | {\"ok\":true,\"records\":[{\"data\":{\"actor\":\"user\",\"body_id\":\"probe.ui_r18\",\"kind\":\"add_comment\",\"text\":\"R19 browser E2E comment\"},\"hash\":\"144b16a8158963eda873ddd2723c18a3dc19fbbcee206fd6fbcc4763809ab530\",\"kind\":\""
+        "collab_panel_excerpt": "面板:collab | {\"ok\":true,\"records\":[{\"data\":{\"actor\":\"user\",\"body_id\":\"probe.ui_r18\",\"kind\":\"add_comment\",\"text\":\"R19 browser E2E comment\"},\"hash\":\"94472c9807d5c694de455a9a4dd2a8c1cf58a18b8de746529c33e23a9f09dc9b\",\"kind\":\""
       }
     },
     {
@@ -756,6 +775,9 @@
     "ai_propose": {
       "ok": true
     },
+    "ai_reject": {
+      "ok": true
+    },
     "autofix": {
       "ok": true,
       "problems": []
@@ -788,6 +810,12 @@
       "ok": false
     },
     "apply_v2": {
+      "ok": true
+    },
+    "review_request_changes": {
+      "ok": true
+    },
+    "review_approve": {
       "ok": true
     },
     "publish_v2": {
@@ -976,5 +1004,5 @@
       "problems": []
     }
   ],
-  "summary_sha256": "0429e5a96255db2690228402525307b9b8a204ff26e0444edeb3ae6344c49b33"
+  "summary_sha256": "18a16e27ac4aa55a9a20cc8baffda8711ddcfcd3a52c7c2e3b7c14b17c5ba705"
 }

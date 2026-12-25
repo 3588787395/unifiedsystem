@@ -153,9 +153,10 @@
   $('dsl-export').onclick = async () => { const r = await api('/api/workbench/dsl'); if (r.ok) $('dsl-text').value = r.yaml; };
   $('dsl-import').onclick = async () => { const r = await api('/api/workbench/dsl', { action: 'import', payload: { yaml: $('dsl-text').value } }); print(r, r.ok); if (r.ok) await refresh(); };
   $('batch-apply').onclick = async () => { let rows; try { rows = JSON.parse($('batch-text').value); } catch (e) { print('批量 JSON 非法', false); return; } const results = []; for (const row of rows) results.push(await api('/api/workbench/definitions', { action: 'updateDefinition', payload: row })); print({ ok: results.every(x => x.ok), results: results.map(x => ({ id: x.id, ok: x.ok })) }, results.every(x => x.ok)); await refresh(); };
-  $('ai-propose').onclick = async () => { const r = await api('/api/workbench/ai_propose', { prompt: $('ai-prompt').value }); window._aiProposal = r; $('ai-proposal').textContent = r.ok ? r.proposal.body.id : JSON.stringify(r); };
+  $('ai-propose').onclick = async () => { const r = await api('/api/workbench/ai_propose', { prompt: $('ai-prompt').value }); window._aiProposal = r; $('ai-proposal').textContent = r.ok ? r.proposal.body.id : JSON.stringify(r); $('ai-meta').textContent = r.ok ? ('理由: ' + (r.rationale ? r.rationale.why : '') + ' | 影响: ' + JSON.stringify(r.impact) + ' | 风险: ' + JSON.stringify(r.risk)) : ''; };
+  if ($('ai-detail')) $('ai-detail').onclick = () => { const r = window._aiProposal; $('ai-meta').textContent = r ? JSON.stringify({rationale: r.rationale || (r.proposal || {}).rationale, impact: r.impact || (r.proposal || {}).impact, risk: r.risk || (r.proposal || {}).risk, whitelist: r.whitelist || []}, null, 2) : '暂无提案'; };
   $('ai-adopt').onclick = async () => { const r = window._aiProposal || await api('/api/workbench/ai_propose', { prompt: $('ai-prompt').value || 'sma' }); if (!r.ok) return print(r, false); const res = await api('/api/workbench/definitions', { action: 'validateDefinition', payload: r.proposal }); if (!res.ok) return print(res, false); const saved = await api('/api/workbench/definitions', { action: 'createDefinition', payload: { body: r.proposal.body, streams: [r.proposal.stream] } }); print(saved, saved.ok); if (saved.ok) await refresh(); };
-  $('ai-reject').onclick = () => { window._aiProposal = null; $('ai-proposal').textContent = '已拒绝'; print({ ok: true, ai_rejected: true }, true); };
+  $('ai-reject').onclick = async () => { const r = window._aiProposal; window._aiProposal = null; $('ai-proposal').textContent = '已拒绝'; const res = await api('/api/workbench/ai_decision', { decision: 'reject', proposal: r ? r.proposal : null, actor: 'user', reason: '界面拒绝' }); $('ai-meta').textContent = JSON.stringify({rejected: true, audited: res.ok, body_id: res.body_id || null, mutates_config: res.mutates_config}); print(res, res.ok); };
 
   // --- R29 UI completeness: module impact confirm, state wizard, stream draft, refactor menu, review/compile/views/audit filter ---
   const MODULE_IMPACT = {subscribe:'关闭订阅：不再接收上游事件流，相关校验/测试不可通过',produce:'关闭产出：不生成下游流与发布产物',timer:'关闭定时：next_trigger 定时触发停用',snapshot:'关闭快照：运行期快照/回放不包含本统一体',ui:'关闭 UI：本统一体的视图渲染停用'};
@@ -237,6 +238,16 @@
     el.dataset.review = '1';
   }
   if ($('wb-review')) $('wb-review').onclick = renderReview;
+  if ($('wb-review-action')) $('wb-review-action').onclick = async () => {
+    const r = await api('/api/workbench/review_action', { id: $('f-id').value.trim(), action: $('review-action').value, actor: $('review-actor').value || 'reviewer', reason: $('review-reason').value, assignee: $('review-assignee').value });
+    $('review-status').textContent = JSON.stringify({ ok: r.ok, status: r.status, gate_ready: r.gate_ready, problems: r.problems || [] });
+    $('review-status').dataset.ok = r.ok ? '1' : '0'; print(r, r.ok);
+  };
+  if ($('wb-review-state')) $('wb-review-state').onclick = async () => {
+    const r = await api('/api/workbench/review?id=' + encodeURIComponent($('f-id').value.trim()));
+    $('review-status').textContent = JSON.stringify({ ok: r.ok, status: r.status, gate_ready: r.gate_ready, latest: r.latest || null });
+    $('review-status').dataset.ok = r.ok ? '1' : '0'; print(r, r.ok);
+  };
   if ($('audit-filter-btn')) $('audit-filter-btn').onclick = async () => {
     const q = ($('audit-filter-q').value || '').trim().toLowerCase(), r = await api('/api/workbench/audit');
     const rows = (r.timeline || []).filter(x => !q || JSON.stringify(x).toLowerCase().includes(q));

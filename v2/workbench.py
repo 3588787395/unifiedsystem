@@ -1070,6 +1070,11 @@ class Workbench:
         active_digest = pipeline.config_digest(active_cfg)
         if cand.get("base_digest") != active_digest:
             return {"ok": False, "problems": [{"rule": "A1", "where": body_id, "detail": "活动配置基线已变化，候选已过期，需重新生成并测试"}]}
+        rv = self.review_state(body_id)
+        if rv.get("ok") and not rv.get("gate_ready"):
+            return {"ok": False, "stage": "review",
+                    "problems": [{"rule": "WB-RV", "where": body_id, "detail": f"审查状态 {rv.get('status')}，禁止发布，需先批准"}],
+                    "review": rv}
         cand_cfg_dir = cand_dir / "config"; cand_art = cand_dir / "artifacts"
         checked = self._validate_dir(cand_cfg_dir)
         if not checked["ok"]:
@@ -1214,6 +1219,58 @@ class Workbench:
     def audit_state(self) -> dict[str, Any]:
         return {"ok": True, "states": self.lifecycle._states(), "timeline": self.lifecycle.chain.entries(),
                 "chain": self.lifecycle.chain.verify()}
+
+    def _review_known(self, body_id: str) -> bool:
+        if not body_id:
+            return False
+        cfg = load_config(self.config_dir)
+        return any(b.get("id") == body_id for b in cfg.get("bodies") or []) or self._load_candidate(body_id) is not None
+
+    def review_state(self, body_id: str) -> dict[str, Any]:
+        """TXT-77 审查状态：最近一次 review 审计记录决定状态与发布门禁（无记录=待审但不阻断）。"""
+        body_id = str(body_id or "")
+        if not self._review_known(body_id):
+            return {"ok": False, "body_id": body_id, "problems": [{"rule": "WB-RV", "where": body_id, "detail": "统一体不存在"}]}
+        history = []
+        for e in self.lifecycle.chain.entries("review"):
+            d = e.get("data") or {}
+            if str(d.get("body_id") or "") != body_id:
+                continue
+            history.append({"seq": e.get("seq"), "action": d.get("action"), "actor": d.get("actor"),
+                            "reason": d.get("reason"), "assignee": d.get("assignee"), "ts": d.get("ts")})
+        latest = history[-1] if history else None
+        if latest is None:
+            status, gate_ready = "unreviewed", True
+        elif latest["action"] == "approve":
+            status, gate_ready = "approved", True
+        elif latest["action"] == "reject":
+            status, gate_ready = "rejected", False
+        elif latest["action"] == "request_changes":
+            status, gate_ready = "request_changes", False
+        else:
+            status, gate_ready = "assigned", False
+        return {"ok": True, "body_id": body_id, "status": status, "gate_ready": gate_ready, "latest": latest,
+                "actor": (latest or {}).get("actor"), "assignee": (latest or {}).get("assignee") or "",
+                "reason": (latest or {}).get("reason") or "", "history": history}
+
+    def review_action(self, body_id: str, action: str, actor: str = "reviewer", reason: str = "", assignee: str = "") -> dict[str, Any]:
+        """TXT-77 审查四操作：批准/拒绝/要求修改/指派；仅写审计并驱动发布门禁，不直接改配置或产物。"""
+        body_id = str(body_id or ""); action = str(action or "").strip().lower()
+        actor = str(actor or "reviewer").strip() or "reviewer"
+        reason = str(reason or "").strip(); assignee = str(assignee or "").strip()
+        allowed = ("approve", "reject", "request_changes", "assign")
+        if action not in allowed:
+            return {"ok": False, "problems": [{"rule": "WB-RV", "where": body_id, "detail": f"未知审查操作: {action}，允许 {allowed}"}]}
+        if not self._review_known(body_id):
+            return {"ok": False, "problems": [{"rule": "WB-RV", "where": body_id, "detail": "统一体不存在"}]}
+        if action in ("reject", "request_changes") and not reason:
+            return {"ok": False, "problems": [{"rule": "WB-RV", "where": body_id, "detail": f"审查操作 {action} 必须提供理由"}]}
+        if action == "assign" and not assignee:
+            return {"ok": False, "problems": [{"rule": "WB-RV", "where": body_id, "detail": "指派必须提供 assignee"}]}
+        ev = self.lifecycle.chain.append("review", {"body_id": body_id, "action": action, "actor": actor,
+                                                     "reason": reason, "assignee": assignee, "ts": time.time()})
+        st = self.review_state(body_id)
+        return {**st, "event": ev, "mutates_config": False}
 
     def rollback_body(self, body_id: str, reason: str = "rollback", approvals: Any = None) -> dict[str, Any]:
         """A5 回滚：历史版本作为隔离候选，经同一发布向导审批/门禁后原子切回。"""
@@ -1520,6 +1577,7 @@ class Workbench:
         return out
 
     def ai_propose(self, prompt: str = "") -> dict[str, Any]:
+        prompt = str(prompt or "")
         t = copy.deepcopy(self.templates()["rolling_indicator"])
         body = t["body"]
         suffix = re.sub(r"[^a-z0-9]", "", prompt.lower())[:8] or "probe"
@@ -1527,7 +1585,15 @@ class Workbench:
         body["behavior"]["output_stream"] = f"factor.ai.{suffix}"; body["behavior"]["output_field"] = "value"
         body["produce"] = [{"stream": body["behavior"]["output_stream"], "payload": "snapshot"}]
         t["stream"]["name"] = body["behavior"]["output_stream"]
-        return {"ok": True, "proposal": {"body": body, "stream": t["stream"], "streams": [t["stream"]]}, "whitelist": ["readDefinition", "searchDefinitions", "proposeDefinition", "validateDefinition", "testDefinition", "generatePreview"]}
+        rationale = {"prompt": prompt, "template": "rolling_indicator", "why": f"按自然语言描述「{prompt or 'sma'}」套用滚动指标模板并仅生成配置提案"}
+        impact = {"new_body": body["id"], "new_stream": t["stream"]["name"],
+                  "changed_fields": ["id", "fn", "behavior.output_stream", "behavior.output_field", "produce", "stream.name"],
+                  "mutates_config": False, "mutates_artifact": False, "requires_review": True}
+        risk = {"level": "medium", "items": ["新增配置体与事件流，需通过阵法/色身/生活环境三层结界", "采纳后仍是未发布候选，须人类审批并走发布向导"], "requires_human_approval": True}
+        return {"ok": True, "proposal": {"body": body, "stream": t["stream"], "streams": [t["stream"]],
+                                         "rationale": rationale, "impact": impact, "risk": risk},
+                "rationale": rationale, "impact": impact, "risk": risk,
+                "whitelist": ["readDefinition", "searchDefinitions", "proposeDefinition", "validateDefinition", "testDefinition", "generatePreview"]}
 
     def ai_decide(self, decision: str = "reject", proposal: dict[str, Any] | None = None, actor: str = "user", reason: str = "") -> dict[str, Any]:
         """H17 AI 建议采纳/拒绝后端入口：只允许经 Definition API 改定义；拒绝绝不改配置。"""
@@ -1535,8 +1601,11 @@ class Workbench:
         prop = proposal or {}
         before = pipeline.config_digest(load_config(self.config_dir))
         if d in ("reject", "deny", "dismiss"):
-            ev = self.lifecycle.chain.append("ai_decision", {"decision": "rejected", "actor": actor, "reason": reason, "mutates_config": False})
-            return {"ok": True, "decision": "rejected", "mutates_config": False, "config_unchanged": before == pipeline.config_digest(load_config(self.config_dir)), "event": ev}
+            body_id = str((prop.get("body") or {}).get("id") or "") if isinstance(prop, dict) else ""
+            ev = self.lifecycle.chain.append("ai_decision", {"decision": "rejected", "actor": actor, "reason": reason,
+                                                             "body_id": body_id, "mutates_config": False})
+            return {"ok": True, "decision": "rejected", "body_id": body_id, "mutates_config": False,
+                    "config_unchanged": before == pipeline.config_digest(load_config(self.config_dir)), "event": ev}
         if d in ("adopt", "accept", "approve"):
             if not prop:
                 prop = self.ai_propose(str(reason or "ai"))["proposal"]
