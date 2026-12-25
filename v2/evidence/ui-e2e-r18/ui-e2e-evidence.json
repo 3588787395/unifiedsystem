@@ -1,6 +1,6 @@
 {
   "evidence": "UI-BROWSER-E2E-R18",
-  "url": "http://127.0.0.1:48225/?ws=48226",
+  "url": "http://127.0.0.1:39879/?ws=39880",
   "headless_chromium": "/usr/local/bin/chromium",
   "all_ok": true,
   "steps": [
@@ -94,7 +94,7 @@
       "detail": {
         "ok": true,
         "pending_publish": true,
-        "candidate_py": "/tmp/ui-e2e-r18-v5bd2ztc/audit/candidates/probe.ui_r18/artifacts/probe.ui_r18.generated.py",
+        "candidate_py": "/tmp/ui-e2e-r18-nryaf079/audit/candidates/probe.ui_r18/artifacts/probe.ui_r18.generated.py",
         "candidate_exists": true,
         "active_exists_before_publish": false
       }
@@ -107,13 +107,22 @@
         "problems": null,
         "version": "1.0.0-release.1",
         "rollback_point": {
-          "id": "rb-1798161998396",
+          "id": "rb-1798162334181",
           "body_id": "probe.ui_r18",
           "config_digest": "6a818e0c7fc30f64fd13fdbd68443fb2d6bcd08c30e5a81f62b6fcaff48e6699",
-          "path": "/tmp/ui-e2e-r18-v5bd2ztc/audit/rollback-points/probe.ui_r18/1798161998388",
-          "ts": 1798161998.3965335
+          "path": "/tmp/ui-e2e-r18-nryaf079/audit/rollback-points/probe.ui_r18/1798162334174",
+          "ts": 1798162334.1815448
         },
         "apply_requested": true
+      }
+    },
+    {
+      "step": "07b_canvas_update_latency_ms",
+      "ok": true,
+      "detail": {
+        "latency_ms": 61,
+        "response_ms": 846.7,
+        "hud_before": "图元 575 · 相机 (405, 159) ×0.55 · 帧"
       }
     },
     {
@@ -271,7 +280,7 @@
       "step": "26_next_trigger_readonly_display",
       "ok": true,
       "detail": {
-        "next_trigger_text": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"interval\":1,\"end_time\":\"inf\",\"next_trigger\":1798162003.5420392,\"readonly"
+        "next_trigger_text": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"interval\":1,\"end_time\":\"inf\",\"next_trigger\":1798162339.6206443,\"readonly"
       }
     },
     {
@@ -478,7 +487,7 @@
         "task_ok": true,
         "changeset_ok": true,
         "lock_ok": true,
-        "collab_panel_excerpt": "面板:collab | {\"ok\":true,\"records\":[{\"data\":{\"actor\":\"user\",\"body_id\":\"probe.ui_r18\",\"kind\":\"add_comment\",\"text\":\"R19 browser E2E comment\"},\"hash\":\"caa34663086208992037a419084247c7d5e38878a63f85e474f87405631e06fe\",\"kind\":\""
+        "collab_panel_excerpt": "面板:collab | {\"ok\":true,\"records\":[{\"data\":{\"actor\":\"user\",\"body_id\":\"probe.ui_r18\",\"kind\":\"add_comment\",\"text\":\"R19 browser E2E comment\"},\"hash\":\"3ebf8fcabf66cea2c0dc17f6a208119bab5bed22cc00ca22d8b521dd0b281b15\",\"kind\":\""
       }
     },
     {
@@ -927,5 +936,5 @@
       "problems": []
     }
   ],
-  "summary_sha256": "b578ccb1cab9abba86acb97acf4a7ef3191b1d39bac4c0327535006e81026c86"
+  "summary_sha256": "34beeea6d78a900a539e6aee2f1ffbb3e2691a44141b99ea016dab52b9ef1d22"
 }

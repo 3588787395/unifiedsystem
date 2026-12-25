@@ -257,7 +257,7 @@ def cmd_run(args: argparse.Namespace) -> int:
                             now,
                         ),
                     )
-            time.sleep(0.05)
+            time.sleep(0.01)
     except KeyboardInterrupt:
         server.stop()
         return 0

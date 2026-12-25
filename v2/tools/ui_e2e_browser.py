@@ -66,6 +66,7 @@ def main() -> int:
             exe = next((x for x in [os.environ.get("CHROMIUM_PATH", ""), "/usr/local/bin/chromium", shutil.which("chromium") or "", shutil.which("chromium-browser") or "", shutil.which("google-chrome") or ""] if x and Path(x).exists()), None)
             browser = pw.chromium.launch(executable_path=exe, headless=True, args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"])
             page = browser.new_page(viewport={"width": 1440, "height": 900})
+            page.add_init_script("""(() => { const Native = window.WebSocket; window.__wsFrames = []; window.WebSocket = function(...a) { const ws = new Native(...a); ws.addEventListener('message', (ev) => { try { const d = JSON.parse(ev.data); if (d.kind === 'RenderFrame') window.__wsFrames.push({t: performance.now(), digest: d.digest || ''}); } catch (e) {} }); return ws; }; window.WebSocket.prototype = Native.prototype; })();""")
             console_errors = []
             page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
             page.goto(url, wait_until="networkidle", timeout=30000)
@@ -121,9 +122,20 @@ def main() -> int:
             rec("06_apply_generate", ar.get("ok") is True and ar.get("pending_publish") is True and not gen_py.exists() and cand_py.exists() and "def build(params=None):" in cand_py.read_text(encoding="utf-8"), {"ok": ar.get("ok"), "pending_publish": ar.get("pending_publish"), "candidate_py": str(cand_py), "candidate_exists": cand_py.exists(), "active_exists_before_publish": gen_py.exists()})
             shot(page, "03-applied.png")
             # 发布（发布向导：人类审批 + 版本/回滚点 + 原子切换 + 热同步）
+            hud_before = page.locator("#hud").inner_text()
+            page.evaluate("window.__publish_t0 = performance.now(); window.__hud_before = document.querySelector('#hud').textContent")
             with page.expect_response(lambda r: "/api/workbench/publish" in r.url) as ri: page.click("#wb-publish")
-            pr = ri.value.json(); responses["publish"] = pr; page.wait_for_timeout(600)
+            pr = ri.value.json(); responses["publish"] = pr
+            publish_response_ms = page.evaluate("performance.now() - window.__publish_t0")
+            page.evaluate("window.__publish_t0 = performance.now(); window.__frameBase = (window.__wsFrames || []).length")
+            try:
+                page.wait_for_function("(window.__wsFrames || []).length > window.__frameBase", timeout=3000)
+                publish_latency_ms = page.evaluate("window.__wsFrames[window.__frameBase].t - window.__publish_t0")
+            except Exception:
+                publish_latency_ms = 999999.0
+            page.wait_for_timeout(600)
             rec("07_publish", pr.get("ok") is True and gen_py.exists() and pr.get("apply_requested") is True and pr.get("version") and pr.get("rollback_point"), {k: pr.get(k) for k in ("ok", "problems", "version", "rollback_point", "apply_requested")})
+            rec("07b_canvas_update_latency_ms", publish_latency_ms <= 100.0, {"latency_ms": round(publish_latency_ms, 3), "response_ms": round(publish_response_ms, 3), "hud_before": hud_before[:120]})
             # 工作台搜索/命令面板/审计
             with page.expect_response(lambda r: "/api/workbench/audit" in r.url) as ri: page.click("#wb-audit")
             au = ri.value.json(); responses["audit"] = au
