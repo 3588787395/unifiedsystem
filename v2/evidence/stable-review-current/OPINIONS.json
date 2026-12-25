@@ -1,0 +1,81 @@
+{
+  "schema": "v2.stable-review-current.opinions.v1",
+  "collected_at": "2026-12-25",
+  "current_code_commit": "f5302c8",
+  "opinions": [
+    {
+      "role": "导师决策代理",
+      "agent_id": "o_000bLRTX9Lw",
+      "verdict": "CONDITIONAL_RC_ONLY",
+      "verdict_zh": "有条件：不同意现在直接转稳定版；可有条件同意进入稳定版候选（RC）",
+      "summary": "工程验证信号已较强，但稳定版不仅是测试通过，更是治理状态；LOCK_MISMATCH、无人类审批、清单/claims 未对账前只能保持 RC。",
+      "reasons": [
+        "clean clone 全量 814 passed、manifest 171 pairs gate ok、claims 404（400 pass/4 open/0 fail）、oracle 17 份 mutation=true、CI R1–R7 全 true，说明主路径和核心不变量自动化保障较强。",
+        "TXT-77 审查四操作、TXT-106 AI patch 预览/画布高亮/测试结果闭环支持候选可用。",
+        "LOCK_MISMATCH 说明冻结边界与磁盘事实不一致；全部提交为 Agent 且无人类审批，没有形成正式人类放行证据链。",
+        "唯一清单旧行级状态待对账、claims 4 个 open 未逐条定性和人工确认，对外发布口径不可审计。"
+      ],
+      "blockers": [
+        "P0-1 锁不一致：v2/locks 未由人类基于最终提交更新，LOCK_MISMATCH 未清除。",
+        "P0-2 无人类正式审批：全部提交为 Agent 身份，缺少人类维护者正式批准记录。",
+        "P0-3 清单/claims 对账未闭环：旧行级状态与 HEAD 不一致，4 个 open 未完成逐条定性和人工确认。"
+      ],
+      "conditions": [
+        "固定最终候选提交，由人类维护者更新并复封 v2/locks/seal.lock.json 及审批记录，使锁校验 exit 0，无 pending approval、无 LOCK_MISMATCH。",
+        "由指定人类维护者审查最终 diff、814 项测试结果、CI 证据、残余风险与回滚路径，形成不可代签的审批记录并绑定提交哈希、锁哈希与 RC 版本号。",
+        "唯一清单状态对账到最终 HEAD；4 个 open 项逐条关闭或由人类明确记录为可接受偏差及理由、责任人、复审期限。",
+        "从最终干净 clone 复跑并归档 814 passed、manifest gate、claims、oracle/mutation、CI R1–R7，核对产物哈希、回滚点、发布说明与 RC 基线。",
+        "封版前所有自动构建只产出 RC/internal-test 标记，稳定版 tag 由人类审批流程创建或批准。"
+      ]
+    },
+    {
+      "role": "固定独立审核代理",
+      "agent_id": "o_000bBfP5VeO",
+      "verdict": "DISAGREE",
+      "verdict_zh": "不同意当前转为稳定版",
+      "summary": "实现与测试证据较强，但稳定版要求被批准的代码 = 被锁定的代码 = 被独立审核的代码，当前治理信任链未闭合。",
+      "reasons": [
+        "clean clone 814 passed、manifest 171 pairs 0 violations、claims 400 pass/4 open/0 fail、oracle 17 mutation=true、CI R1–R7 全 true、E2E 50 步全通过。",
+        "测试通过只能证明覆盖范围内行为符合预期，不能自动证明设计全部符合、审核全部闭环、锁基线经过人类批准。",
+        "仅由 Agent 提交并维护锁和清单无法形成人类信任锚，Agent 不得自行宣布稳定版。"
+      ],
+      "blockers": [
+        "P0-1 锁失配：只读核对 HEAD 返回 LOCK_MISMATCH，失配文件 70 个，v2/locks 未随实现更新。",
+        "P0-2 无人类审批：最近 30 个提交作者全为 Agent <agent@local>。",
+        "P1-1 唯一清单仍有 60 行旧“待第2轮独立复审”等状态未对账。",
+        "P1-2 claims 仍有 4 项 open，未明确处置。",
+        "P1-3 稳定版证据尚未形成绑定固定提交、可复跑、经人类签署的审核包。"
+      ],
+      "conditions": [
+        "冻结目标 commit，整理 v2/locks diff/理由/影响面并取得人类批准后重封锁，独立复核 lock.py status 通过且锁与工作树一致。",
+        "对 60 行旧状态逐条核对，写明 TXT 编号、最新独立复审轮次、HEAD、符合/部分符合/不符合及证据位置；唯一清单与 .bak 字节一致并记录 sha256。",
+        "4 个 open claims 逐项列出，能修则修复关闭；不能立即关闭的由人类书面接受并说明风险边界、责任归属、期限；最终 0 open 或已有明确人类接受记录。",
+        "形成包含确切 commit、clean clone/archive 记录、全量测试、manifest、claims、oracle、CI、E2E、关键产物 sha256、锁审批单、清单哈希、独立审核结论与人类签署的稳定审核包。",
+        "发布后从 clean clone 再次复跑并比对提交哈希与全部证据哈希，确认无漂移。"
+      ]
+    },
+    {
+      "role": "主代理 / 实现总控",
+      "agent_id": "main_agent",
+      "verdict": "DISAGREE",
+      "verdict_zh": "不同意当前标为稳定版，建议维持稳定候选/RC",
+      "summary": "814 项测试与 E2E 证明实现质量较强，但均属 Agent 侧证据，不能替代人类审批、锁信任锚与审核台账对账。",
+      "reasons": [
+        "当前 814 passed、171 对 test-first、E2E 50 步与 TXT-77/TXT-106 闭环足以支持“可继续验证的 RC”。",
+        "LOCK_MISMATCH、全部 Agent 提交、清单旧状态与 4 个 open claims 尚未闭环，不能用测试全绿覆盖治理门禁。",
+        "P0 锁重封与人类审批只能提交材料由人类签署，代理不得代签或伪造。"
+      ],
+      "blockers": [
+        "P0 人类审批与 v2/locks 重封未完成。",
+        "P1 唯一清单旧行级状态未对账、claims 4 open 未显式裁决。",
+        "稳定版证据需绑定当前确切 commit 并形成可视化人类审核包。"
+      ],
+      "conditions": [
+        "保持 RC/非稳定版标记，不创建或覆盖稳定版 tag。",
+        "提交可视化人类审核包与清单对账工作表，逐项展示绿灯/红灯与证据哈希。",
+        "完成清单逐行对账和 open claims 处置后，由人类签署重封锁与最终放行。",
+        "封版后 clean clone 复跑并比对哈希。"
+      ]
+    }
+  ]
+}

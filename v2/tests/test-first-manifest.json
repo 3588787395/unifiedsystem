@@ -1,5 +1,5 @@
 {
-  "generated_at": 1798196860.7270732,
+  "generated_at": 1798199629.1625447,
   "rule": "test mtime_ns <= impl mtime_ns 且双方 sha256 留档；违反由 check 拒绝并定位",
   "entries": [
     {
@@ -321,9 +321,9 @@
       "test": "v2/tests/test_layers_report.py",
       "impl": "v2/tools/test_layers_report.py",
       "test_sha256": "e3ddacb6384dade853240b5b63a13f6de6becd326ef56723b684cc18d7154bde",
-      "impl_sha256": "1902444a413553be7cbbad53ef08f670b9ba20347d5ef354fba25ebe009405ef",
+      "impl_sha256": "a7d4dbb8d5d7e6125af27fe590d20d645bb8a828a254ae88000ddbeca574f9a4",
       "test_mtime_ns": 1797905344550274000,
-      "impl_mtime_ns": 1798196854768658000,
+      "impl_mtime_ns": 1798199629135443000,
       "order_ok_at_record": true
     },
     {
@@ -870,9 +870,9 @@
       "test": "v2/tests/test_r53_audit_fixes.py",
       "impl": "v2/tools/test_layers_report.py",
       "test_sha256": "42e4b6960b7a30cdb7409ec05c503961e472a6bd73b6ac9d35079acf9f0ebf6b",
-      "impl_sha256": "1902444a413553be7cbbad53ef08f670b9ba20347d5ef354fba25ebe009405ef",
+      "impl_sha256": "a7d4dbb8d5d7e6125af27fe590d20d645bb8a828a254ae88000ddbeca574f9a4",
       "test_mtime_ns": 1798189853386249000,
-      "impl_mtime_ns": 1798196854768658000,
+      "impl_mtime_ns": 1798199629135443000,
       "order_ok_at_record": true
     },
     {
@@ -1365,9 +1365,9 @@
       "test": "v2/tests/test_unittest_protocol_bridge.py",
       "impl": "v2/tools/test_layers_report.py",
       "test_sha256": "cecd752671ed7844fdeb4b1dfe962a4ba0bdc1703f1f369f9982b6a1e9cf95bf",
-      "impl_sha256": "1902444a413553be7cbbad53ef08f670b9ba20347d5ef354fba25ebe009405ef",
+      "impl_sha256": "a7d4dbb8d5d7e6125af27fe590d20d645bb8a828a254ae88000ddbeca574f9a4",
       "test_mtime_ns": 1798186389787586000,
-      "impl_mtime_ns": 1798196854768658000,
+      "impl_mtime_ns": 1798199629135443000,
       "order_ok_at_record": true
     },
     {
@@ -1539,6 +1539,15 @@
       "impl_sha256": "2eff456c4b7ba2d2530df070aacef5a0c6175e5396b67a634c2f9e5243b27269",
       "test_mtime_ns": 1798196717311748000,
       "impl_mtime_ns": 1798196779455369000,
+      "order_ok_at_record": true
+    },
+    {
+      "test": "v2/tests/test_r60_audit_fixes.py",
+      "impl": "v2/tools/human_review_packet.py",
+      "test_sha256": "d73df643e27aa7768c84ba9417797e1027f3aa6526be27e398da916dbd37e79d",
+      "impl_sha256": "460260255b804312359d2188413919725d9c5e5cc5c3a98cfc068fa69ef57151",
+      "test_mtime_ns": 1798202496374627000,
+      "impl_mtime_ns": 1798202496449292000,
       "order_ok_at_record": true
     }
   ],
