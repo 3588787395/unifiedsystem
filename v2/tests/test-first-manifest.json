@@ -1,5 +1,5 @@
 {
-  "generated_at": 1798160322.9756699,
+  "generated_at": 1798160362.7893057,
   "rule": "test mtime_ns <= impl mtime_ns 且双方 sha256 留档；违反由 check 拒绝并定位",
   "entries": [
     {
@@ -278,7 +278,7 @@
       "test_sha256": "e97566d8f95dc019b45766c6563af4896a0c9c502e6061721ebfebac4a887bc4",
       "impl_sha256": "1c0d101af03614fc885e5e0d25e72c8ac5deb004e16538ca4a0907fa4adf4e2d",
       "test_mtime_ns": 1797905344550274000,
-      "impl_mtime_ns": 1798160322623898245,
+      "impl_mtime_ns": 1798160322623898000,
       "order_ok_at_record": true
     },
     {
@@ -548,7 +548,7 @@
       "test_sha256": "0dc553c6ccdce6463db4bf5f5b466aa1aa5c61c95f626c6855c123af2388e2c2",
       "impl_sha256": "53e1760fe9bd6e0384b29034729f31e58beb4784fd59dfee2c54ddfdf222bc91",
       "test_mtime_ns": 1798160307246735000,
-      "impl_mtime_ns": 1798160322625898250,
+      "impl_mtime_ns": 1798160322625898000,
       "order_ok_at_record": true
     },
     {
@@ -575,7 +575,7 @@
       "test_sha256": "fe8df966488edae3e2d63de312ccca1cad6f0420c90b6975b3f2ba96be649f89",
       "impl_sha256": "1ccf9f53593629aa4ca0f52fdfe76231f4078bb9b0f58e2e74ccff2e6806d568",
       "test_mtime_ns": 1797914107348024000,
-      "impl_mtime_ns": 1798160322628898259,
+      "impl_mtime_ns": 1798160322628898000,
       "order_ok_at_record": true
     },
     {
@@ -801,6 +801,33 @@
       "impl_sha256": "ae054cdb1851169b9034cc62668390ebaa8cecf3e219bbc08c9683e47436d2af",
       "test_mtime_ns": 1797908441357089000,
       "impl_mtime_ns": 1798105779648708000,
+      "order_ok_at_record": true
+    },
+    {
+      "test": "v2/tests/test_state_machine.py",
+      "impl": "v2/core/state_machine.py",
+      "test_sha256": "4c250b73e99384637bb75e553a62e31c565e8073c0656e470d02f57a58e01835",
+      "impl_sha256": "faafe55e4351293bb48306a584b876a80a735630ac4190ab6e03e90dc890b8a7",
+      "test_mtime_ns": 1798158892887279000,
+      "impl_mtime_ns": 1798160362429012440,
+      "order_ok_at_record": true
+    },
+    {
+      "test": "v2/tests/test_port_linter.py",
+      "impl": "v2/seal/port_linter.py",
+      "test_sha256": "8844943ff5f4f0d49e9cf30b65c31e43e5646354b7eee2fa285c3c8eed9780fc",
+      "impl_sha256": "f081be016f15c151d679656847892eac95bf79afede76cc068cceb7fc3260af6",
+      "test_mtime_ns": 1798158969197218000,
+      "impl_mtime_ns": 1798160362430012443,
+      "order_ok_at_record": true
+    },
+    {
+      "test": "v2/tests/test_viz_template_check.py",
+      "impl": "v2/seal/viz_template_check.py",
+      "test_sha256": "7fd143291047e294a22a30dec2ad6bd0c1e11cf2ab5d4e6f95170b85b368e334",
+      "impl_sha256": "273c6de4cde5065b6c2e250d9cd637a3bffc11af096e9570febfd7919caa4f6a",
+      "test_mtime_ns": 1798121772873933000,
+      "impl_mtime_ns": 1798160362432012449,
       "order_ok_at_record": true
     }
   ],
