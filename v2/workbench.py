@@ -937,6 +937,51 @@ class Workbench:
                                      release_notes=payload.get("release_notes"))
         if action == "rollback":
             return self.rollback_body(str(payload.get("body_id") or ""), reason=str(payload.get("reason") or "rollback"), approvals=payload.get("approvals"))
+        # TXT-36/57：其余 HTTP 写路由同样作为 DesignerCommand 进入主引擎事件流，不再旁路直调
+        if action == "validate":
+            return self.validate_payload(payload)
+        if action == "delete":
+            return self.delete_body(str(payload.get("id") or ""))
+        if action == "test":
+            return self.test_body(payload.get("body") or payload, streams=payload.get("streams"))
+        if action == "apply":
+            return self.apply_existing()
+        if action == "definitions":
+            act = str(payload.get("action") or "")
+            pl = dict(payload.get("payload") or {})
+            if act == "publishDefinition":
+                return self.publish_body(str(pl.get("id") or ""), reason=str(pl.get("reason") or "publish"),
+                                         approvals=pl.get("approvals"), release_type=str(pl.get("release_type") or "candidate"))
+            return self.definitions_api(act, pl)
+        if action == "connect":
+            return self.connect(str(payload.get("from") or ""), str(payload.get("to") or ""), payload.get("stream"))
+        if action == "layout":
+            if payload.get("action") == "add_layer":
+                return self.add_layer(str(payload.get("name") or ""), "add")
+            if payload.get("action") == "delete_layer":
+                return self.add_layer(str(payload.get("name") or ""), "delete")
+            return self.save_layout(payload)
+        if action == "refactor":
+            return self.refactor(str(payload.get("id") or ""), str(payload.get("op") or ""), str(payload.get("reason") or ""))
+        if action == "collab":
+            return self.collab(str(payload.get("action") or "list"), payload.get("payload") or {})
+        if action == "artifact":
+            return self.artifact_code(str(payload.get("id") or ""))
+        if action == "dsl":
+            return self.dsl(str(payload.get("action") or "export"), payload.get("payload") or {})
+        if action == "expr":
+            return self.expr_eval(str(payload.get("expression") or ""))
+        if action == "autofix":
+            return self.autofix(payload)
+        if action == "ai_propose":
+            return self.ai_propose(str(payload.get("prompt") or ""))
+        if action == "ai_decide":
+            return self.ai_decide(str(payload.get("decision") or "reject"), payload.get("proposal"),
+                                  actor=str(payload.get("actor") or "user"), reason=str(payload.get("reason") or ""))
+        if action == "undo":
+            return self.undo(actor=str(payload.get("actor") or "user"))
+        if action == "redo":
+            return self.redo(actor=str(payload.get("actor") or "user"))
         return {"ok": False, "detail": f"未知设计器事件动作: {action}"}
 
     def _registry_event_query(self, query: str) -> dict[str, Any]:

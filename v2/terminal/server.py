@@ -213,7 +213,7 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
             return
         try:
             if path == "/api/workbench/validate":
-                result = wb.validate_payload(data)
+                result = wb.designer_dispatch("validate", data)
                 if not result.get("ok") and callable(getattr(self.server, "on_reject", None)):
                     self.server.on_reject()
                     result["visual_sync"] = True
@@ -225,11 +225,11 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
                     self.server.on_reject()
                     result["visual_sync"] = True
             elif path == "/api/workbench/delete":
-                result = wb.delete_body(str(data.get("id") or ""))
+                result = wb.designer_dispatch("delete", data)
             elif path == "/api/workbench/test":
-                result = wb.test_body(data.get("body") or data, streams=data.get("streams"))
+                result = wb.designer_dispatch("test", data)
             elif path == "/api/workbench/apply":
-                result = wb.apply_existing()
+                result = wb.designer_dispatch("apply", data)
             elif path == "/api/workbench/publish":
                 result = wb.designer_dispatch("publish", {"body_id": str(data.get("id") or ""), "reason": str(data.get("reason") or "publish"),
                                                           "approvals": data.get("approvals"), "release_type": str(data.get("release_type") or "candidate"),
@@ -244,43 +244,34 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
                     self.server.on_apply()
                     result["apply_requested"] = True
             elif path == "/api/workbench/definitions":
-                act = str(data.get("action") or "")
-                payload = dict(data.get("payload") or {})
-                if act == "publishDefinition":
-                    result = wb.publish_body(str(payload.get("id") or ""), reason=str(payload.get("reason") or "publish"),
-                                             approvals=payload.get("approvals"), release_type=str(payload.get("release_type") or "candidate"))
-                else:
-                    result = wb.definitions_api(act, payload)
-                if result.get("ok") and act == "publishDefinition" and callable(getattr(self.server, "on_apply", None)):
+                result = wb.designer_dispatch("definitions", data)
+                if result.get("ok") and str(data.get("action") or "") == "publishDefinition" and callable(getattr(self.server, "on_apply", None)):
                     self.server.on_apply()
                     result["apply_requested"] = True
             elif path == "/api/workbench/edge":
-                result = wb.connect(str(data.get("from") or ""), str(data.get("to") or ""), data.get("stream"))
+                result = wb.designer_dispatch("connect", data)
             elif path == "/api/workbench/layout":
-                if data.get("action") == "add_layer": result = wb.add_layer(str(data.get("name") or ""), "add")
-                elif data.get("action") == "delete_layer": result = wb.add_layer(str(data.get("name") or ""), "delete")
-                else: result = wb.save_layout(data)
+                result = wb.designer_dispatch("layout", data)
             elif path == "/api/workbench/refactor":
-                result = wb.refactor(str(data.get("id") or ""), str(data.get("op") or ""), str(data.get("reason") or ""))
+                result = wb.designer_dispatch("refactor", data)
             elif path == "/api/workbench/collab":
-                result = wb.collab(str(data.get("action") or "list"), data.get("payload") or {})
+                result = wb.designer_dispatch("collab", data)
             elif path == "/api/workbench/artifact":
-                result = wb.artifact_code(str(data.get("id") or ""))
+                result = wb.designer_dispatch("artifact", data)
             elif path == "/api/workbench/dsl":
-                dact = str(data.get("action") or "export")
-                result = wb.dsl(dact, data.get("payload") or {})
+                result = wb.designer_dispatch("dsl", data)
             elif path == "/api/workbench/expr":
-                result = wb.expr_eval(str(data.get("expression") or ""))
+                result = wb.designer_dispatch("expr", data)
             elif path == "/api/workbench/autofix":
-                result = wb.autofix(data)
+                result = wb.designer_dispatch("autofix", data)
             elif path == "/api/workbench/ai_propose":
-                result = wb.ai_propose(str(data.get("prompt") or ""))
+                result = wb.designer_dispatch("ai_propose", data)
             elif path == "/api/workbench/ai_decision":
-                result = wb.ai_decide(str(data.get("decision") or "reject"), data.get("proposal"), actor=str(data.get("actor") or "user"), reason=str(data.get("reason") or ""))
+                result = wb.designer_dispatch("ai_decide", data)
             elif path == "/api/workbench/undo":
-                result = wb.undo(actor=str(data.get("actor") or "user"))
+                result = wb.designer_dispatch("undo", data)
             elif path == "/api/workbench/redo":
-                result = wb.redo(actor=str(data.get("actor") or "user"))
+                result = wb.designer_dispatch("redo", data)
             else:
                 self._json({"ok": False, "detail": "unknown endpoint"}, 404)
                 return

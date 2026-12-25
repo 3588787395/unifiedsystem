@@ -84,7 +84,11 @@ def _property_event_sequence(body: dict[str, Any], body_id: str, version: str, c
     except Exception:
         _schema_outs = set()
     if decl_streams and _schema_outs:
-        _bad_decl = [s for s in decl_streams if s not in _schema_outs and s not in mapped_streams]
+        # 映射/重命名流按 body 命名空间绑定（父前缀或自身前缀 + "."），拒绝把其他已声明流塞进 produce
+        _parts = body_id.split(".")
+        _ns = tuple(".".join(_parts[:k]) + "." for k in range(2, len(_parts) + 1)) if len(_parts) >= 2 else ()
+        _bad_decl = [s for s in decl_streams
+                     if s not in _schema_outs and not (s in mapped_streams and s.startswith(_ns))]
         if _bad_decl:
             return False, f"produce 声明含 SDK 未声明输出流: bad={_bad_decl} schema={sorted(_schema_outs)}"
     timer_kinds = []

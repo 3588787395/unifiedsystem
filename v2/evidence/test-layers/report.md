@@ -24,7 +24,7 @@
 - `test_meta_generation.py` — 3 用例，sha256 `49c38d12346f16d6…`，mtime_ns `1797671857195472000`
 - `test_compile_elimination.py` — 9 用例，sha256 `3ffa46b037902cc1…`，mtime_ns `1797601526592366000`
 
-## L3 注入（22 文件 / 250 用例）
+## L3 注入（23 文件 / 254 用例）
 
 - `test_formation_block.py` — 22 用例，sha256 `4d143429eebf29bb…`，mtime_ns `1797599962684389000`
 - `test_env_rules.py` — 12 用例，sha256 `b3c46260d6c6eee7…`，mtime_ns `1797599962681043000`
@@ -45,6 +45,7 @@
 - `test_r51_audit_fixes.py` — 6 用例，sha256 `91cea6e9ad5a9d25…`，mtime_ns `1797905344550274000`
 - `test_r52_audit_fixes.py` — 21 用例，sha256 `b0f0d5c01dfb244b…`，mtime_ns `1798165028793240000`
 - `test_r53_audit_fixes.py` — 10 用例，sha256 `e5b01f34a6d3c237…`，mtime_ns `1798178190671988000`
+- `test_r54_audit_fixes.py` — 4 用例，sha256 `733ddfd349d00ecb…`，mtime_ns `1798183319795706000`
 - `test_state_machine.py` — 12 用例，sha256 `8af0e044574a2ca1…`，mtime_ns `1798163152391292000`
 - `test_port_linter.py` — 14 用例，sha256 `31e6721f90e29725…`，mtime_ns `1798161837855398000`
 - `test_viz_template_check.py` — 31 用例，sha256 `47bd1dbbc5565dc0…`，mtime_ns `1798177947499102000`

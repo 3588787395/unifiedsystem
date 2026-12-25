@@ -325,47 +325,13 @@ def template_self_test_events(templates: Any, categories: list[str], body_checks
         out = json.loads(stdout)
     except Exception as exc:
         raise RuntimeError(f"模板独立 runner 输出非 JSON: {exc}") from exc
-    if not str(out.get("runner_id") or "").startswith("viz-test-runner:") or out.get("config_digest") != config_digest \
-       or out.get("nonce") != nonce or out.get("request_digest") != request_digest or out.get("runner_sha") != runner_sha \
-       or out.get("artifact_sha") != artifact_sha:
-        raise RuntimeError("模板独立 runner 身份、nonce 或摘要校验失败")
-    _rb = out.get("runner_body")
-    _req_def_keys = {"id", "role", "version", "contract", "state", "subscribe", "produce", "timer", "ui", "selftest", "fn"}
-    if not isinstance(_rb, dict) or _rb.get("id") != "test.runner" or _rb.get("is_body_instance") is not True \
-       or _rb.get("has_snapshot_bytes") is not True or _rb.get("has_restore_bytes") is not True \
-       or not _req_def_keys <= set(_rb.get("definition_keys") or []):
-        raise RuntimeError("模板独立 runner 未使用完整 8 协议 test.runner 统一体")
-    _LAST_RUNNER_INFO = dict(_rb)
-    events = out.get("events") or []
-    required = {"id", "ts", "seq", "category", "kind", "subject", "payload", "meta"}
-    if len(events) != len(cats):
-        raise RuntimeError("模板独立 runner 事件数量与类别不一致")
-    for ev in events:
-        meta = ev.get("meta") if isinstance(ev, dict) else None
-        if set(ev) != required or ev.get("kind") != "TestResultEvent" or not isinstance(meta, dict) \
-           or meta.get("runner_id") != out.get("runner_id") or meta.get("config_digest") != config_digest \
-           or meta.get("runner_sha") != runner_sha or meta.get("request_digest") != request_digest \
-           or meta.get("artifact_sha") != artifact_sha or not ev.get("ts"):
-            raise RuntimeError("模板独立 runner 事件信封非法")
-    _brs = out.get("body_results") or []
-    _bevs = out.get("body_events") or []
-    if body_checks is not None and (not isinstance(_brs, list) or len(_brs) != len(body_checks)
-                                    or [r.get("index") for r in _brs] != list(range(len(body_checks)))):
-        raise RuntimeError("模板独立 runner body 检查数量或索引不一致")
-    if body_checks is not None:
-        for _req, _r in zip(body_checks, _brs):
-            if str(_req.get("id") or "") != _r.get("id") or str(_req.get("category") or "default") != _r.get("category"):
-                raise RuntimeError("模板独立 runner body 结果身份与请求不一致")
-        if not isinstance(_bevs, list) or len(_bevs) != len(body_checks):
-            raise RuntimeError("模板独立 runner body 事件数量不一致")
-        for _bev, _r in zip(_bevs, _brs):
-            _bm = _bev.get("meta") if isinstance(_bev, dict) else None
-            if set(_bev) != required or _bev.get("kind") != "TestResultEvent" or not isinstance(_bm, dict) \
-               or _bm.get("runner_id") != out.get("runner_id") or _bm.get("config_digest") != config_digest \
-               or _bm.get("runner_sha") != runner_sha or _bm.get("request_digest") != request_digest or _bm.get("artifact_sha") != artifact_sha \
-               or not _bev.get("ts") or bool((_bev.get("payload") or {}).get("all_ok")) != bool(_r.get("ok")) \
-               or str((_bev.get("payload") or {}).get("test_id") or "") != f"viz_body::{_r.get('id')}::{_r.get('category')}":
-                raise RuntimeError("模板独立 runner body 事件信封非法")
+    checked = validate_runner_output(out, cats=cats, config_digest=config_digest, nonce=nonce,
+                                     request_digest=request_digest, runner_sha=runner_sha, artifact_sha=artifact_sha,
+                                     body_checks=body_checks)
+    _LAST_RUNNER_INFO = dict(checked["runner_body"])
+    events = checked["events"]
+    _brs = checked["body_results"]
+    _bevs = checked["body_events"]
     _LAST_TEMPLATE_BODY_RESULTS = [dict(r) for r in _brs]
     from ..runtime.test_registry import discard_test_results, register_test_event
     discard_test_results(lambda e: str((e.get("payload") or {}).get("test_id", "")).startswith(("viz_template::", "viz_body::")))
@@ -382,3 +348,58 @@ def last_template_test_results() -> list[dict[str, Any]]:
 
 def last_template_body_results() -> list[dict[str, Any]]:
     return list(_LAST_TEMPLATE_BODY_RESULTS)
+
+
+_ENVELOPE_KEYS = {"id", "ts", "seq", "category", "kind", "subject", "payload", "meta"}
+_RUNNER_DEF_KEYS = {"id", "role", "version", "contract", "state", "subscribe", "produce", "timer", "ui", "selftest", "fn"}
+
+
+def validate_runner_output(out: Any, *, cats: list[str], config_digest: str, nonce: str,
+                           request_digest: str, runner_sha: str, artifact_sha: str,
+                           body_checks: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    """校验独立 runner 输出（身份/摘要/完整 8 协议 test.runner/事件信封/body 事件与结果绑定）。
+
+    任一字段被篡改（含 body_events 的 all_ok/test_id/meta/多余键）均抛 RuntimeError，不接受静默通过。
+    """
+    if not isinstance(out, dict):
+        raise RuntimeError("模板独立 runner 输出必须为对象")
+    if not str(out.get("runner_id") or "").startswith("viz-test-runner:") or out.get("config_digest") != config_digest \
+       or out.get("nonce") != nonce or out.get("request_digest") != request_digest or out.get("runner_sha") != runner_sha \
+       or out.get("artifact_sha") != artifact_sha:
+        raise RuntimeError("模板独立 runner 身份、nonce 或摘要校验失败")
+    rb = out.get("runner_body")
+    if not isinstance(rb, dict) or rb.get("id") != "test.runner" or rb.get("is_body_instance") is not True \
+       or rb.get("has_snapshot_bytes") is not True or rb.get("has_restore_bytes") is not True \
+       or not _RUNNER_DEF_KEYS <= set(rb.get("definition_keys") or []):
+        raise RuntimeError("模板独立 runner 未使用完整 8 协议 test.runner 统一体")
+    events = out.get("events") or []
+    if not isinstance(events, list) or len(events) != len(cats):
+        raise RuntimeError("模板独立 runner 事件数量与类别不一致")
+    for ev in events:
+        meta = ev.get("meta") if isinstance(ev, dict) else None
+        if not isinstance(ev, dict) or set(ev) != _ENVELOPE_KEYS or ev.get("kind") != "TestResultEvent" or not isinstance(meta, dict) \
+           or meta.get("runner_id") != out.get("runner_id") or meta.get("config_digest") != config_digest \
+           or meta.get("runner_sha") != runner_sha or meta.get("request_digest") != request_digest \
+           or meta.get("artifact_sha") != artifact_sha or not ev.get("ts"):
+            raise RuntimeError("模板独立 runner 事件信封非法")
+    brs = out.get("body_results") or []
+    bevs = out.get("body_events") or []
+    if body_checks is not None:
+        if not isinstance(brs, list) or len(brs) != len(body_checks) or any(not isinstance(r, dict) for r in brs) \
+           or [r.get("index") for r in brs] != list(range(len(body_checks))):
+            raise RuntimeError("模板独立 runner body 检查数量或索引不一致")
+        for req, r in zip(body_checks, brs):
+            if str(req.get("id") or "") != r.get("id") or str(req.get("category") or "default") != r.get("category"):
+                raise RuntimeError("模板独立 runner body 结果身份与请求不一致")
+        if not isinstance(bevs, list) or len(bevs) != len(body_checks):
+            raise RuntimeError("模板独立 runner body 事件数量不一致")
+        for bev, r in zip(bevs, brs):
+            bm = bev.get("meta") if isinstance(bev, dict) else None
+            bp = bev.get("payload") if isinstance(bev, dict) else None
+            if not isinstance(bev, dict) or set(bev) != _ENVELOPE_KEYS or bev.get("kind") != "TestResultEvent" or not isinstance(bm, dict) \
+               or bm.get("runner_id") != out.get("runner_id") or bm.get("config_digest") != config_digest \
+               or bm.get("runner_sha") != runner_sha or bm.get("request_digest") != request_digest or bm.get("artifact_sha") != artifact_sha \
+               or not bev.get("ts") or not isinstance(bp, dict) or bool(bp.get("all_ok")) != bool(r.get("ok")) \
+               or str(bp.get("test_id") or "") != f"viz_body::{r.get('id')}::{r.get('category')}":
+                raise RuntimeError("模板独立 runner body 事件信封非法")
+    return {"runner_body": dict(rb), "events": events, "body_results": brs, "body_events": bevs}
