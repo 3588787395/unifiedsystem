@@ -141,9 +141,25 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
             st = getattr(term, "state", {}) if term is not None else {}
             from ..seal.viz_template_check import last_template_test_results
             from ..runtime.definition_tests import last_definition_test_results
-            self._json({"ok": True, "E": {"events": list(st.get("tests") or [])[-16:], "template_tests": last_template_test_results(), "definition_tests": last_definition_test_results(), "frames": st.get("frames", 0)},
-                        "N": {"engine": st.get("runtime") or {}}, "O": {"generated": list(st.get("generated") or [])[:16]},
-                        "T": {"last_digest": st.get("last_digest", ""), "timer_samples": (st.get("runtime") or {}).get("timers") if isinstance(st.get("runtime"), dict) else None}})
+            rt = st.get("runtime") if isinstance(st.get("runtime"), dict) else {}
+            events = []
+            for i, t in enumerate(list(st.get("tests") or [])[-16:]):
+                events.append({"id": t.get("event_id") or f"test:{i}", "kind": t.get("kind") or "TestResultEvent", "subject": t.get("subject") or t.get("body_id") or "test",
+                               "payload": t, "stream": "test.results", "queue": "terminal.tests", "consumer": "term.display", "outputs": []})
+            for i, t in enumerate(last_definition_test_results()[-16:]):
+                events.append({"id": t.get("event_id") or f"definition:{i}", "kind": "TestResultEvent", "subject": t.get("body_id"), "payload": t,
+                               "stream": "definition.tests", "queue": "spawn.gate", "consumer": t.get("body_id"), "outputs": []})
+            for i, t in enumerate(last_template_test_results()[-16:]):
+                events.append({"id": f"template:{i}", "kind": "TestResultEvent", "subject": "meta.self", "payload": t,
+                               "stream": "meta.self.tests", "queue": "pipeline.generate", "consumer": "meta.self"})
+            self._json({"ok": True,
+                        "E": {"events": events, "template_tests": last_template_test_results(), "definition_tests": last_definition_test_results(), "frames": st.get("frames", 0), "last_digest": st.get("last_digest", "")},
+                        "N": {"engine": rt.get("counters") or {}, "timer": rt.get("timer"), "graph_version": rt.get("graph_version"), "frames": st.get("frames", 0), "last_digest": st.get("last_digest", ""), "timer_triggers": (rt.get("timer") or {}).get("fired") if isinstance(rt.get("timer"), dict) else None},
+                        "O": {"generated": list(st.get("generated") or [])[:16], "fn_trace": rt.get("fn_trace") or [], "op_trace": rt.get("op_trace") or []},
+                        "T": {"last_digest": st.get("last_digest", ""), "timer_samples": rt.get("timer"), "registered": (rt.get("timer") or {}).get("registered") if isinstance(rt.get("timer"), dict) else None},
+                        "U": {"slots": rt.get("states") or {}},
+                        "P": {"ports": rt.get("ports") or [], "refs": rt.get("port_refs") or [], "errors": []},
+                        "F": {"fn_trace": rt.get("fn_trace") or []}})
             return
         if path == "/api/canvas/boundary":
             src = getattr(getattr(self.server, "sink", None), "source", None)

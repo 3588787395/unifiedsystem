@@ -44,6 +44,7 @@ class Engine:
         self.counters: dict[str, dict[str, int]] = {}
         self.trace: list[dict[str, Any]] = []
         self.deliveries: list[dict[str, Any]] = []
+        self.op_trace: list[dict[str, Any]] = []
 
     # ================================================= 1. 唯一定时器
     def tick(self) -> int:
@@ -70,9 +71,22 @@ class Engine:
                 count["in"] += 1
                 import copy as _copy
                 prev_state = _copy.deepcopy(body.state)
+                import time as _time
+                _t0 = _time.perf_counter()
                 state, out = body.fn(body, event, self)
+                _elapsed_ms = round((_time.perf_counter() - _t0) * 1000.0, 4)
                 state, out = self._state_transition(body_id, body, event, prev_state, state, out)
                 body.state = state
+                _slots = ("L", "E", "C", "B", "S", "V")
+                _diff = {k: {"before": prev_state.get(k) if isinstance(prev_state, dict) else None,
+                             "after": state.get(k) if isinstance(state, dict) else None}
+                         for k in _slots if not isinstance(prev_state, dict) or not isinstance(state, dict) or prev_state.get(k) != state.get(k)}
+                self._remember(self.op_trace, {"seq": event.get("seq"), "event_id": event.get("id"), "kind": event.get("kind"),
+                                               "subject": event.get("subject"), "body": body_id, "stream": stream_name,
+                                               "state_before": {k: prev_state.get(k) for k in _slots} if isinstance(prev_state, dict) else prev_state,
+                                               "state_after": {k: state.get(k) for k in _slots} if isinstance(state, dict) else state,
+                                               "state_diff": _diff, "outputs": [{"stream": o.get("stream"), "kind": o.get("kind")} for o in out if isinstance(o, dict)],
+                                               "elapsed_ms": _elapsed_ms})
                 for out_item in out:
                     out_stream = out_item.get("stream", "")
                     if not out_stream:

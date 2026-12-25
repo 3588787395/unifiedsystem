@@ -215,7 +215,22 @@ def cmd_run(args: argparse.Namespace) -> int:
             if tick % 10 == 0:
                 now = engine.clock()
                 # 运行时样本回到元统一体：in/out 计数来自引擎，不是画布猜的
-                sample = {"counters": engine.counters, "timer": engine.timer.stats(), "graph_version": engine.graph_version}
+                _cfg = runtime.get("config") or {}
+                _ports = [{"name": s.get("name"), "family": s.get("portFamily") or s.get("port_family"), "direction": s.get("direction"),
+                           "role": s.get("topologyRole"), "backpressure": s.get("backpressure")}
+                          for s in (_cfg.get("streams") or []) if isinstance(s, dict)]
+                _refs = []
+                for _b in (_cfg.get("bodies") or []):
+                    if isinstance(_b, dict):
+                        for _k in ("subscribe", "produce"):
+                            for _p in (_b.get(_k) or []):
+                                if isinstance(_p, dict): _refs.append({"body": _b.get("id"), "kind": _k, "stream": _p.get("stream")})
+                sample = {"counters": engine.counters, "timer": engine.timer.stats(), "graph_version": engine.graph_version,
+                          "op_trace": list(engine.op_trace[-16:]), "ports": _ports, "port_refs": _refs,
+                          "fn_trace": [{"body": x.get("body"), "fn_calls": 1, "elapsed_ms": x.get("elapsed_ms"), "in_kind": x.get("kind"), "out_kinds": [o.get("kind") for o in x.get("outputs") or []]} for x in engine.op_trace[-16:]],
+                          "states": {bid: {"slots": list((getattr(inst, "state", {}) or {}).keys()) if isinstance(getattr(inst, "state", None), dict) else [],
+                                           "snapshot_bytes": len(inst.snapshot_bytes()) if hasattr(inst, "snapshot_bytes") else 0,
+                                           "state": getattr(inst, "state", None)} for bid, inst in engine.bodies.items()}}
                 engine.publish("engine.runtime", engine._envelope("State", "RuntimeSample", "engine", sample, now))
                 # 统一体观测样本（V10 详情：state 快照 / 最近事件 / 异常）——来自真实运行对象
                 # 走 engine.runtime（元统一体已订阅的运行期通道），不发到渲染帧流

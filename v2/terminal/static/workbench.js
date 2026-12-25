@@ -104,7 +104,20 @@
   }
   async function refresh() {
     state = await api('/api/workbench/state'); designer = await api('/api/workbench/designer');
-    try { const dbg = await api('/api/debug/entot'); if (dbg && dbg.ok) { const summary = `E=${(dbg.E.events||[]).length}/frames=${dbg.E.frames} N=${JSON.stringify(dbg.N.engine||{})} O=${(dbg.O.generated||[]).length} T=${dbg.T.last_digest||'-'}`; if ($('observe-data')) $('observe-data').textContent = summary; if ($('entot-summary')) $('entot-summary').textContent = summary; if ($('observe-overlay') && $('observe-overlay').style.display !== 'none') $('observe-overlay').dataset.updated = String(Date.now()); } } catch (e) {}
+    try { const dbg = await api('/api/debug/entot'); if (dbg && dbg.ok) {
+    const E = dbg.E || {}, N = dbg.N || {}, O = dbg.O || {}, T = dbg.T || {}, U = dbg.U || {}, P = dbg.P || {}, F = dbg.F || {};
+    const summary = `E=${(E.events||[]).length}/frames=${E.frames||0} N=${JSON.stringify(N.engine||{})} O=${(O.op_trace||O.generated||[]).length} T=${T.last_digest||'-'} U=${Object.keys(U.slots||{}).length} P=${(P.ports||[]).length}/${(P.refs||[]).length} F=${(F.fn_trace||[]).length}`;
+    const set = (id, txt) => { if ($(id)) $(id).textContent = txt; };
+    set('entot-summary', summary); set('observe-data', summary);
+    set('entot-E', 'E 事件：' + (E.events||[]).slice(-4).map(e => `${e.id||'-'} ${e.kind||'-'} ${e.subject||'-'} -> ${e.stream||'-'}/${e.consumer||'-'}`).join(' | '));
+    set('entot-N', 'N 引擎：frames=' + (N.frames||0) + ' graph=' + (N.graph_version||'-') + ' timer=' + JSON.stringify(N.timer||null) + ' counters=' + JSON.stringify(N.engine||{}));
+    set('entot-O', 'O 算子：' + (O.op_trace||[]).slice(-4).map(x => `${x.body||'-'}:${x.kind||'-'} ${x.elapsed_ms||0}ms`).join(' | ') + ' generated=' + (O.generated||[]).length);
+    set('entot-T', 'T 定时器：heap=' + JSON.stringify(T.timer_samples||null) + ' digest=' + (T.last_digest||'-'));
+    set('entot-U', 'U 六槽：' + Object.entries(U.slots||{}).slice(0,4).map(([k,v]) => `${k}[${(v.slots||[]).join(',')||'-'}] ${v.snapshot_bytes||0}B`).join(' | '));
+    set('entot-P', 'P 端口：' + (P.ports||[]).slice(0,4).map(x => `${x.name||'-'}:${x.family||'-'}/${x.direction||'-'}/${x.role||'-'}`).join(' | ') + ' errors=' + (P.errors||[]).length);
+    set('entot-F', 'F 函数：' + (F.fn_trace||[]).slice(-4).map(x => `${x.body||'-'}<-${x.in_kind||'-'} ${x.elapsed_ms||0}ms out=${(x.out_kinds||[]).join(',')}`).join(' | '));
+    if ($('observe-overlay') && $('observe-overlay').style.display !== 'none') $('observe-overlay').dataset.updated = String(Date.now());
+  } } catch (e) {}
     if (state && state.ok) { renderSide(); status(); if (designer.ok) renderDesigner(); } else print(state, false);
     if ($('api-ops')) { const cmds = await api('/api/workbench/commands'); if (cmds && cmds.ok) { $('api-ops').innerHTML = cmds.commands.map(c => `<span class="api-op" data-api="${c.api}" data-cmd-id="${c.id}" data-action="${c.action || ''}">${c.title} ${c.method} ${c.api}</span>`).join(' | '); $('api-ops').dataset.count = String(cmds.commands.length); } }
   }
