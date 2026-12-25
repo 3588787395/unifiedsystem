@@ -70,8 +70,9 @@ def generate(config: dict[str, Any], definitions: dict[str, dict[str, Any]], out
         _evs = template_self_test_events(config.get("visual_templates"), _cats)
         from .runtime.test_registry import registry_events
         _reg = {e["payload"].get("test_id"): e for e in registry_events() if isinstance(e.get("payload"), dict)}
-        if any(_reg.get(e["payload"]["test_id"], {}).get("payload") != e["payload"] for e in _evs):
-            raise ValueError("模板自测事件未登记到统一测试注册表")
+        _required = {"id", "ts", "seq", "category", "kind", "subject", "payload", "meta"}
+        if any(set(e) != _required or _reg.get(e["payload"]["test_id"]) != e for e in _evs):
+            raise ValueError("模板自测事件未完整登记到统一测试注册表")
         if any(not e["payload"]["all_ok"] for e in _evs):
             raise ValueError("模板自测 TestResultEvent 存在失败项")
     """把 meta.self 发出的产物字节落盘（带 GENERATED 头 + 哈希），返回 {id: artifact 元信息}。"""

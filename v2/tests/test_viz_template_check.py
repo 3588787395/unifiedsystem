@@ -1,4 +1,5 @@
-import copy
+import copy, os
+from pathlib import Path
 from v2.seal.viz_template_check import check_visual_templates
 
 BASE = {"tpl": {"name": "tpl", "applies_to": ["factor"], "slot_schema": {"title": "str", "limit": "int"},
@@ -128,3 +129,18 @@ def test_params_non_dict_and_callable_anomaly_rule_rejected():
     assert "V5" in [e["code"] for e in check_visual_templates(bad, "factor")["errors"]]
     bad2 = copy.deepcopy(BASE); bad2["tpl"]["applies_to"] = "factor"
     assert check_visual_templates(bad2, "factor")["errors"][0]["code"] == "V2"
+
+
+def test_registry_persists_default_jsonl_and_reset_clears(tmp_path, monkeypatch):
+    import importlib
+    import v2.runtime.test_registry as regmod
+    from v2.seal.viz_template_check import template_self_test_events
+    reset = regmod.reset_test_registry; reset()
+    ev = template_self_test_events(BASE, ["factor"])
+    assert ev[0]["ts"] > 0 and len(ev[0]) == 8 and len(set(ev[0])) == 8
+    assert regmod._DEFAULT_PATH.exists() and ev[0]["id"] in regmod._DEFAULT_PATH.read_text(encoding="utf-8")
+    path = os.environ.get("V2_TEST_REGISTRY_PATH")
+    if path:
+        assert Path(path).read_text(encoding="utf-8") == "[]" or len(Path(path).read_text(encoding="utf-8").splitlines()) <= 2
+    reset()
+    assert regmod._DEFAULT_PATH.read_text(encoding="utf-8") == "" and regmod.registry_events() == []

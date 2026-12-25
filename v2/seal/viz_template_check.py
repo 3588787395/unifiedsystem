@@ -1,6 +1,6 @@
 """可视化模板 V1–V6 强制检查（TXT-68 / TXT-126）。"""
 from __future__ import annotations
-import ast
+import ast, time
 from typing import Any
 
 _PURE_SAFE = {"str", "int", "float", "bool", "len", "min", "max", "sum", "sorted", "round", "abs"}
@@ -149,7 +149,7 @@ def template_self_test_events(templates: Any, categories: list[str]) -> list[dic
         res = check_visual_templates(templates, cat)
         payload = {"test_id": f"viz_template::{cat}", "all_ok": bool(res["ok"]), "template": res.get("template"),
                    "checks": [{"name": e["code"], "ok": False, "detail": e["detail"]} for e in res["errors"]] or [{"name": "V1-V6", "ok": True}]}
-        env = factory.make("Event", "TestResultEvent", "meta.self", payload, ts=0.0)
+        env = factory.make("Event", "TestResultEvent", "meta.self", payload, ts=time.time())
         _ev = env.as_dict()
         events.append(_ev)
         _LAST_TEMPLATE_TEST_RESULTS.append(payload)
