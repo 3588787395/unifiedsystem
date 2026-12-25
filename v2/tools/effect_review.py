@@ -187,16 +187,111 @@ def run(out_dir: Path = DEFAULT_OUT, instance_id: str = "effect.review_v1") -> d
             console_errors: list[str] = []
             page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
             page.goto(url, wait_until="networkidle", timeout=30000)
-            page.wait_for_timeout(900)
+            page.wait_for_timeout(600)
             rec("01_fresh_runtime_ready", page.locator("#c").is_visible() and page.locator("#btn-workbench").is_visible() and len(bodies_before) > 0,
                 {"base_body_count": len(bodies_before), "hud": page.locator("#hud").inner_text()})
-            shot(page, "01-fresh-canvas.png", "全新隔离运行时的初始画布（创建新实例前）")
+            shot(page, "01-fresh-canvas.png", "全新隔离运行时的初始协议画布（创建新实例前）")
 
-            page.click("#btn-workbench")
-            page.wait_for_selector("#wb-overlay", state="visible", timeout=8000)
-            page.wait_for_timeout(350)
-            page.click("#wb-new-blank")
+            # ===== 自由设计工作台（自动打开）：真实画布交互，不是静态展示 =====
+            page.wait_for_selector("#wb-overlay", state="visible", timeout=15000)
+            page.wait_for_selector("#design-center", state="visible", timeout=8000)
+            page.wait_for_function("() => window.__designDebug && window.__designDebug.nodes.length >= 15", timeout=25000)
+            page.wait_for_timeout(500)
+            d0 = page.evaluate("""() => ({
+                nodes: window.__designDebug.nodes.length,
+                edges: window.__designDebug.edges.length,
+                cards: document.querySelectorAll('.dw-node').length,
+                green: document.querySelectorAll('.dw-node.dw-green').length,
+                red: document.querySelectorAll('.dw-node.dw-red').length,
+                zoom: window.__designDebug.view.zoom,
+                toolbar: !!document.getElementById('design-topbar'),
+                inspector: !!document.getElementById('wb-main'),
+                resourceLib: (document.getElementById('dw-res-list') || {}).textContent || '',
+                title: (document.getElementById('wb-head') || {}).innerText || '',
+            })""")
+            rec("01a_design_workbench_auto_opened",
+                page.locator("#design-center").is_visible() and d0["nodes"] >= 15 and d0["cards"] == d0["nodes"]
+                and (d0["green"] + d0["red"]) == d0["nodes"]
+                and d0["toolbar"] and d0["inspector"] and "自由设计工作台" in d0["title"],
+                {"nodes": d0["nodes"], "edges": d0["edges"], "cards": d0["cards"], "green": d0["green"], "red": d0["red"],
+                 "zoom": round(d0["zoom"], 3), "resource_lib_has_templates": "模板" in d0["resourceLib"] or len(d0["resourceLib"]) > 0,
+                 "title": d0["title"].split("\n")[0]})
+            shot(page, "01a-design-workbench.png", "自由设计工作台首屏：无限画布卡片/端口/连线 + 左侧设计资源库 + 右侧检查器（真实引擎加载）")
+
+            # 点选画布卡片 → 右侧检查器真实载入该统一体
+            page.locator(".dw-node[data-node-id='factor_calc'] .dw-head").click()
+            page.wait_for_timeout(250)
+            sel = page.evaluate("() => ({id: document.getElementById('f-id').value, label: document.getElementById('wb-active-label').innerText, active: window.__designDebug.view.activeId})")
+            rec("01b_design_select_card_loads_inspector", sel.get("id") == "factor_calc" and sel.get("active") == "factor_calc" and "factor_calc" in sel.get("label", ""), sel)
+
+            # 拖拽卡片 → 位置变化并 debounce 写回 /api/workbench/layout
+            box = page.locator(".dw-node[data-node-id='factor_calc'] .dw-head").bounding_box()
+            before_pos = page.evaluate("() => window.__designDebug.nodes.find(n => n.id === 'factor_calc')")
+            page.mouse.move(box["x"] + box["width"] / 2, box["y"] + 14)
+            page.mouse.down()
+            page.mouse.move(box["x"] + box["width"] / 2 + 96, box["y"] + 76, steps=8)
+            page.mouse.up()
+            page.wait_for_timeout(1100)
+            after_pos = page.evaluate("() => window.__designDebug.nodes.find(n => n.id === 'factor_calc')")
+            saved_layout = page.evaluate("async () => await (await fetch('/api/workbench/layout')).json()")
+            saved_pos = (saved_layout.get("positions") or {}).get("factor_calc")
+            moved = bool(after_pos and (abs(after_pos["x"] - before_pos["x"]) > 20 or abs(after_pos["y"] - before_pos["y"]) > 20))
+            persisted = bool(saved_pos and abs(float(saved_pos.get("x", 0)) - float(after_pos["x"])) <= 2 and abs(float(saved_pos.get("y", 0)) - float(after_pos["y"])) <= 2)
+            rec("01c_design_drag_node_persists_layout", moved and persisted,
+                {"before": before_pos, "after": after_pos, "saved_pos": saved_pos, "moved": moved, "persisted": persisted})
+            shot(page, "01b-design-dragged.png", "自由画布实测：拖拽 factor_calc 节点，坐标变化且 /api/workbench/layout 已持久化")
+
+            # 缩放按钮真实改变视图
+            z0 = page.evaluate("() => window.__designDebug.view.zoom")
+            page.click("#dw-zoom-in")
             page.wait_for_timeout(200)
+            z1 = page.evaluate("() => window.__designDebug.view.zoom")
+            page.click("#dw-fit")
+            page.wait_for_timeout(250)
+            rec("01d_design_zoom_and_fit", z1 > z0 + 0.02, {"zoom_before": round(z0, 3), "zoom_after": round(z1, 3)})
+
+            # 右键空白 → 菜单 → 新建便签（真实输入并出现在画布）
+            notes_before = page.locator(".dw-note").count()
+            pt = page.evaluate("""() => { const st = document.getElementById('design-stage'); const r = st.getBoundingClientRect();
+                for (let y = r.bottom - 70; y > r.top + 45; y -= 60) for (let x = r.right - 70; x > r.left + 35; x -= 70) {
+                    const el = document.elementFromPoint(x, y); if (el === st || el.id === 'design-world') return {x, y}; }
+                return {x: r.right - 24, y: r.bottom - 24}; }""")
+            page.mouse.click(pt["x"], pt["y"], button="right")
+            page.wait_for_timeout(200)
+            menu_items = page.locator("#design-context .dw-mi:visible").count()
+            note_btn = page.locator("#design-context .dw-mi[data-dw-act='new-note']")
+            if note_btn.count():
+                note_btn.click()
+            else:
+                page.keyboard.press("Escape")
+                page.click("#dw-add-note")
+            page.wait_for_selector("#dw-dialog.open", timeout=3000)
+            page.fill("#dw-dlg-input", "效果审核便签：右键/工具栏新建，拖拽可移动")
+            page.click("#dw-dlg-ok")
+            page.wait_for_timeout(300)
+            notes_after = page.locator(".dw-note").count()
+            rec("01e_design_right_click_create_note", menu_items >= 5 and notes_after == notes_before + 1,
+                {"context_menu_items": menu_items, "notes_before": notes_before, "notes_after": notes_after, "click_point": pt})
+            shot(page, "01c-design-context-note.png", "自由画布实测：右键空白出现新建菜单，新建便签真实落入画布")
+
+            # 端口点击自环 → 必须被真实拒绝并给出原因（无后端改动）
+            pair = page.evaluate("""() => { for (const n of document.querySelectorAll('.dw-node')) {
+                if (n.querySelector('.dw-socket.in') && n.querySelector('.dw-socket.out')) return n.dataset.nodeId; } return null; }""")
+            loop_ok = False
+            if pair:
+                page.locator(f".dw-node[data-node-id=\"{pair}\"] .dw-socket.out").first.click()
+                page.wait_for_timeout(150)
+                page.locator(f".dw-node[data-node-id=\"{pair}\"] .dw-socket.in").first.click()
+                page.wait_for_timeout(200)
+                loop_tip = page.locator("#design-tip").inner_text()
+                loop_ok = "直接自环必须插入显式延迟统一体" in loop_tip
+            rec("01f_design_self_loop_rejected_with_reason", loop_ok, {"node": pair, "tip": page.locator("#design-tip").inner_text()})
+
+            page.click("#wb-new-blank")
+            page.wait_for_timeout(250)
+            draft0 = page.evaluate("() => ({drafts: window.__designDebug.view.drafts.slice(), cards: document.querySelectorAll('.dw-node.draft').length, id: document.getElementById('f-id').value})")
+            rec("02a_design_blank_creates_red_draft_on_canvas", len(draft0["drafts"]) >= 1 and draft0["cards"] >= 1 and draft0["id"] == "blank.op",
+                {"drafts": draft0["drafts"], "draft_cards": draft0["cards"], "inspector_id": draft0["id"]})
             vals = {
                 "#f-id": instance_id, "#f-fn": "sdk.factor.effect_review", "#f-window": "4",
                 "#f-out": "factor.effect_review", "#f-outf": "effect_review", "#f-role": "效果审核新实例",
@@ -210,8 +305,11 @@ def run(out_dir: Path = DEFAULT_OUT, instance_id: str = "effect.review_v1") -> d
             tpl["name"] = "factor.effect_review"
             page.fill("#wb-stream-json", json.dumps(tpl, ensure_ascii=False))
             page.click("#wb-build")
-            page.wait_for_timeout(300)
+            page.wait_for_timeout(400)
             built = json.loads(page.locator("#wb-body-json").input_value())
+            draft_node = page.evaluate("(id) => { const el = document.querySelector('.dw-node[data-node-id=\"' + id + '\"]'); return el ? {id: el.dataset.nodeId, draft: el.dataset.draft, badge: el.querySelector('.dw-badge').innerText, cls: el.className} : null; }", instance_id)
+            rec("02b_design_draft_renamed_in_place_red", bool(draft_node) and draft_node.get("draft") == "1" and "草稿" in draft_node.get("badge", ""),
+                {"node": draft_node, "drafts": page.evaluate("() => window.__designDebug.view.drafts.slice()")})
             scroll_to(page, "#f-id")
             shot(page, "02-config-form.png", "配置工作台：纯配置表单填写新统一体 effect.review_v1（id/fn/参数/订阅/产出）")
             scroll_to(page, "#wb-body-json")
@@ -253,7 +351,18 @@ def run(out_dir: Path = DEFAULT_OUT, instance_id: str = "effect.review_v1") -> d
             snap_rejected("after_publish")
             publish_click_ms = page.evaluate("Date.now() - window.__publishClickTs")
             page.wait_for_timeout(700)
-            scroll_to(page, "#wb-out", "end"); shot(page, "06-config-published.png", "配置过程 4：审查 + 发布，产物原子切换到运行期并触发热装配")
+            try:
+                page.wait_for_function("(id) => { const el = document.querySelector('.dw-node[data-node-id=\"' + id + '\"]'); return !!el && el.dataset.draft === '0' && !!el.querySelector('.dw-badge.ok'); }", arg=instance_id, timeout=6000)
+            except Exception:
+                pass
+            pub_node = page.evaluate("(id) => { const el = document.querySelector('.dw-node[data-node-id=\"' + id + '\"]'); return el ? {id: el.dataset.nodeId, draft: el.dataset.draft, badge: el.querySelector('.dw-badge').innerText, cls: el.className} : null; }", instance_id)
+            rec("06b_design_published_turns_green", bool(pub_node) and pub_node.get("draft") == "0" and "已发布" in pub_node.get("badge", "") and "dw-green" in pub_node.get("cls", ""),
+                {"node": pub_node, "drafts": page.evaluate("() => window.__designDebug.view.drafts.slice()")})
+            scroll_to(page, "#wb-out", "end"); shot(page, "06-config-published.png", "配置过程 4：审查 + 发布，产物原子切换到运行期并触发热装配（画布草稿转绿=已发布）")
+            try:
+                page.locator("#design-stage").scroll_into_view_if_needed(); shot(page, "06b-design-published-green.png", "发布后自由画布：新统一体节点已由红色草稿变为绿色已发布")
+            except Exception:
+                pass
             rec("06_config_publish", pr.get("ok") is True and gen_py.exists() and pr.get("apply_requested") is True,
                 {k: pr.get(k) for k in ("ok", "version", "apply_requested", "problems", "rollback_point")})
 

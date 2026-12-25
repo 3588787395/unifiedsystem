@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import copy
 import difflib
 import hashlib
@@ -16,6 +17,7 @@ import sys
 import re
 import shutil
 import tempfile
+import threading
 import time
 import ast
 import hashlib
@@ -553,6 +555,8 @@ class Workbench:
         # TXT-36/57：cmd_run 传入唯一主 runtime；只有独立构造（测试/工具）时才自建一次。
         self.runtime = runtime
         self._unified_cache: dict[str, Any] | None = None
+        # 同一 Workbench 的设计器/注册表命令经共享统一引擎串行派发，避免并发请求互相抢排事件/渲染帧
+        self._dispatch_lock = threading.RLock()
         # TXT-47/36：初始化期在设计器统一体挂入主引擎并预热，保证配置变更→画布帧在 100ms 预算内
         self._unified_runtime()
 
@@ -908,24 +912,47 @@ class Workbench:
         return self._unified_cache
 
     def designer_dispatch(self, action: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
-        """设计器操作以 DesignerCommand 事件进入统一引擎，渲染结果由 designer.render.frames 产出。"""
+        """设计器操作以 DesignerCommand 事件进入统一引擎，渲染结果由 designer.render.frames 产出。
+
+        与后台 tick 线程共用同一 Engine/Bus；投递批次会 drain 全部流，因此派发全程持有引擎投递锁，
+        保证 publish → deliver → 取帧期间没有其他线程抢走本次输出帧或被重复投递。
+        """
         rt = self._unified_runtime(); engine = rt["engine"]; bus = rt["bus"]
-        env = engine._envelope("Command", "DesignerCommand", "workbench.designer", {"action": str(action), "payload": dict(payload or {})}, time.time())
-        engine.publish("designer.commands", env); engine.deliver()
-        rows = list(bus.streams["designer.render.frames"].drain())
-        if not rows:
-            return {"ok": False, "detail": "设计器统一体未产出渲染帧"}
-        return dict(rows[-1].get("payload") or {})
+        elock = getattr(engine, "_deliver_lock", None)
+        with (elock if elock is not None else contextlib.nullcontext()):
+            with self._dispatch_lock:
+                stream = bus.streams["designer.render.frames"]
+                try: stream.drain()
+                except Exception: pass
+                env = engine._envelope("Command", "DesignerCommand", "workbench.designer", {"action": str(action), "payload": dict(payload or {})}, time.time())
+                engine.publish("designer.commands", env)
+                try: engine.deliver()
+                except Exception: pass
+                rows = list(stream.drain())
+                for row in reversed(rows):
+                    out = dict(row.get("payload") or {})
+                    if str(action) in ("state", "render") and ("slots" not in out or "topology" not in out):
+                        continue
+                    return out
+                return {"ok": False, "detail": "设计器统一体未产出渲染帧"}
 
     def registry_dispatch(self, query: str = "snapshot") -> dict[str, Any]:
         """注册表查询/登记以 RegistryCommand 事件进入统一引擎，结果经 registry.results 产出。"""
         rt = self._unified_runtime(); engine = rt["engine"]; bus = rt["bus"]
-        env = engine._envelope("Command", "RegistryCommand", "workbench.registry", {"query": str(query)}, time.time())
-        engine.publish("registry.commands", env); engine.deliver()
-        rows = list(bus.streams["registry.results"].drain())
-        if not rows:
-            return {"ok": False, "detail": "注册表统一体未产出结果"}
-        return dict(rows[-1].get("payload") or {})
+        elock = getattr(engine, "_deliver_lock", None)
+        with (elock if elock is not None else contextlib.nullcontext()):
+            with self._dispatch_lock:
+                stream = bus.streams["registry.results"]
+                try: stream.drain()
+                except Exception: pass
+                env = engine._envelope("Command", "RegistryCommand", "workbench.registry", {"query": str(query)}, time.time())
+                engine.publish("registry.commands", env)
+                try: engine.deliver()
+                except Exception: pass
+                rows = list(stream.drain())
+                if rows:
+                    return dict(rows[-1].get("payload") or {})
+                return {"ok": False, "detail": "注册表统一体未产出结果"}
 
     def registry_rows(self) -> list[dict[str, Any]]:
         """注册表视图行（公开只读定义 API，供资源线 RegistryCommand 算子消费）。"""
@@ -1407,13 +1434,22 @@ class Workbench:
     def layout_state(self) -> dict[str, Any]:
         p = self._layout_path()
         if p.exists():
-            return json.loads(p.read_text(encoding="utf-8"))
-        return {"layers": [], "layout": "free", "observe_overlay": False}
+            data = json.loads(p.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                data.setdefault("layers", [])
+                data.setdefault("layout", "free")
+                data.setdefault("observe_overlay", False)
+                data.setdefault("positions", {})
+                data.setdefault("edges", [])
+                data.setdefault("resources", {})
+                return data
+        return {"layers": [], "layout": "free", "observe_overlay": False,
+                "positions": {}, "edges": [], "resources": {}}
 
     def save_layout(self, payload: dict[str, Any]) -> dict[str, Any]:
         self.audit_dir.mkdir(parents=True, exist_ok=True)
         cur = self.layout_state()
-        for k in ("layers", "layout", "observe_overlay"):
+        for k in ("layers", "layout", "observe_overlay", "positions", "edges", "resources"):
             if k in payload:
                 cur[k] = payload[k]
         self._layout_path().write_text(json.dumps(cur, ensure_ascii=False, indent=2), encoding="utf-8")

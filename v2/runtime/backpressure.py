@@ -12,7 +12,9 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import threading
 from collections import deque
 from typing import Any
 
@@ -211,14 +213,121 @@ class BackpressureBus(Bus):
         self.backpressure = bp
 
 
+_TRACE_LIMIT_KEYS = ("payload", "state_before", "state_after", "state_diff", "outputs", "outputs_by_consumer", "deliveries")
+_TRACE_VALUE_LIMIT = 1200
+
+
+def _summarize_trace_value(value: Any, limit: int = _TRACE_VALUE_LIMIT) -> Any:
+    """大状态/配置只留摘要（小对象原样保留）：观测账本有界，条目本身也必须轻量。"""
+    try:
+        raw = json.dumps(value, ensure_ascii=False, sort_keys=True, default=str)
+    except Exception:
+        return str(value)[:limit]
+    if len(raw) <= limit:
+        return value
+    keys = list(value.keys())[:24] if isinstance(value, dict) else None
+    row = {"_truncated": True, "bytes": len(raw), "sha256": hashlib.sha256(raw.encode("utf-8", "replace")).hexdigest()[:16],
+           "preview": raw[: max(160, limit // 3)]}
+    if keys is not None:
+        row["keys"] = keys
+    return row
+
+
+def _compact_output_list(value: Any) -> Any:
+    """输出列表保持 list 形状（CLI/详情按列表遍历），只压缩每项里的大 payload。"""
+    if not isinstance(value, list):
+        return _summarize_trace_value(value)
+    out = []
+    for x in value[:64]:
+        if isinstance(x, dict):
+            row = dict(x)
+            for k in ("payload", "state", "output", "value"):
+                if k in row:
+                    row[k] = _summarize_trace_value(row[k])
+            out.append(row)
+        else:
+            out.append(_summarize_trace_value(x))
+    return out
+
+
+def _compact_outputs_by_consumer(value: Any) -> Any:
+    if not isinstance(value, dict):
+        return _summarize_trace_value(value)
+    return {str(k): _compact_output_list(v) for k, v in list(value.items())[:64]}
+
+
+def _compact_deliveries(value: Any) -> Any:
+    if not isinstance(value, list):
+        return _summarize_trace_value(value)
+    out = []
+    for x in value[:64]:
+        if isinstance(x, dict):
+            row = dict(x)
+            if "outputs" in row:
+                row["outputs"] = _compact_output_list(row["outputs"])
+            out.append(row)
+        else:
+            out.append(_summarize_trace_value(x))
+    return out
+
+
+def _trace_item(item: Any) -> Any:
+    if not isinstance(item, dict):
+        return item
+    out = None
+    for key in _TRACE_LIMIT_KEYS:
+        if key not in item:
+            continue
+        val = item.get(key)
+        if key == "outputs":
+            compact = _compact_output_list(val)
+        elif key == "deliveries":
+            compact = _compact_deliveries(val)
+        elif key == "outputs_by_consumer":
+            compact = _compact_outputs_by_consumer(val)
+        else:
+            compact = _summarize_trace_value(val)
+        if compact is not val:
+            if out is None:
+                out = dict(item)
+            out[key] = compact
+    if out is None:
+        return item
+    # 多消费者事件的时间线也可能很长：保留首尾，仍可核对深度变化
+    tl = out.get("depth_timeline")
+    if isinstance(tl, list) and len(tl) > 64:
+        out["depth_timeline"] = tl[:16] + [{"_truncated": len(tl) - 32}] + tl[-16:]
+    return out
+
+
 class BackpressureEngine(Engine):
     """不修改 `engine/engine.py`：在运行时子类里追加
     (1) out 只记真实进队列的投递，block/drop 另计；
     (2) 快照树包含总线队列（BUS_SNAPSHOT_ID）；
-    (3) stats 暴露 trace / 背压信号。
+    (3) stats 暴露 trace / 背压信号；
+    (4) 观测账本条目只保留小状态原文、大状态摘要，防止常驻内存随运行时长膨胀。
     """
 
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self._deliver_lock = threading.RLock()
+
+    def __getstate__(self) -> dict[str, Any]:
+        d = self.__dict__.copy(); d.pop("_deliver_lock", None); return d
+
+    def __setstate__(self, d: dict[str, Any]) -> None:
+        self.__dict__.update(d); self._deliver_lock = threading.RLock()
+
+    def _remember(self, bucket: list[dict[str, Any]], item: dict[str, Any]) -> None:
+        super()._remember(bucket, _trace_item(item))
+
     def deliver(self) -> int:
+        # 与 HTTP/设计器派发线程共享同一引擎：投递批次消费流（next_batch 会 drain 全部流）必须串行，
+        # 否则后台 tick 线程可能抢走 designer.render.frames 等输出帧或重复投递同一批事件。
+        with self._deliver_lock:
+            return self._deliver_once()
+
+    def _deliver_once(self) -> int:
         from ..core.observer import record_op, finalize_batch
         batch = self.bus.next_batch()
         routed, batch_ids = 0, {e.get("id") for _, e in batch}

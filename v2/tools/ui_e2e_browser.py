@@ -86,8 +86,15 @@ def main() -> int:
             browser = pw.chromium.launch(executable_path=exe, headless=True, args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"])
             page = browser.new_page(viewport={"width": 1440, "height": 900})
             page.add_init_script("""(() => { const Native = window.WebSocket; window.__wsFrames = []; window.WebSocket = function(...a) { const ws = new Native(...a); ws.addEventListener('message', (ev) => { try { const d = JSON.parse(ev.data); if (d.kind === 'RenderFrame') window.__wsFrames.push({t: Date.now(), digest: d.digest || ''}); } catch (e) {} }); return ws; }; window.WebSocket.prototype = Native.prototype; })();""")
-            console_errors = []
+            console_errors = []; api_errors = []
             page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
+            def _on_resp(r):
+                try:
+                    if "/api/" in r.url and r.status >= 400:
+                        api_errors.append({"status": r.status, "url": r.url, "body": r.text()[:500]})
+                except Exception:
+                    pass
+            page.on("response", _on_resp)
             page.goto(url, wait_until="networkidle", timeout=30000)
             page.wait_for_timeout(800)
             rec("01_page_load_canvas", page.locator("#c").is_visible() and page.locator("#btn-workbench").is_visible(), page.locator("#hud").inner_text())
@@ -127,7 +134,7 @@ def main() -> int:
             # 校验
             with page.expect_response(lambda r: "/api/workbench/validate" in r.url) as ri: page.click("#wb-validate")
             vr = ri.value.json(); responses["validate"] = vr; page.wait_for_timeout(200)
-            rec("04_validate", vr.get("ok") is True, {k: vr.get(k) for k in ("ok", "problems")})
+            rec("04_validate", vr.get("ok") is True, {k: vr.get(k) for k in ("ok", "problems", "detail", "stage")})
             shot(page, "02-validated.png")
             # 测试
             with page.expect_response(lambda r: "/api/workbench/test" in r.url) as ri: page.click("#wb-test")
@@ -210,11 +217,11 @@ def main() -> int:
             lr = ri.value.json(); responses["layout"] = lr; page.wait_for_timeout(350)
             # 加层后可删除层（WB2：层/泳道为可选视觉组织）
             del_btn = page.locator("#layer-list button[data-del-layer='E2E层']")
-            del_ok = False
-            if del_btn.count():
+            del_ok = False; del_resp = None; del_count = del_btn.count()
+            if del_count:
                 with page.expect_response(lambda r: "/api/workbench/layout" in r.url) as ri: del_btn.first.click()
-                del_ok = ri.value.json().get("ok") is True
-            rec("16_layout_add_layer", lr.get("ok") is True and del_ok, {**{k: lr.get(k) for k in ("ok", "problems")}, "delete_layer_ok": del_ok})
+                del_resp = ri.value.json(); del_ok = del_resp.get("ok") is True
+            rec("16_layout_add_layer", lr.get("ok") is True and del_ok, {**{k: lr.get(k) for k in ("ok", "problems", "detail")}, "delete_layer_ok": del_ok, "del_btn_count": del_count, "del_resp": {k: del_resp.get(k) for k in ("ok", "detail", "problems")} if isinstance(del_resp, dict) else None, "layer_html": page.locator("#layer-list").inner_html()[:200], "designer_keys": page.evaluate("Object.keys(window.__wbDesigner||{}).slice(0,8)")})
             # 重构记录
             page.fill("#f-ref-reason", "R19 E2E refactor record")
             with page.expect_response(lambda r: "/api/workbench/refactor" in r.url) as ri: page.click("#wb-refactor")
@@ -252,7 +259,7 @@ def main() -> int:
                 page.click(f"#bottom-panel button[data-tab='{tab}']"); page.wait_for_timeout(120)
                 tab_texts[tab] = page.locator("#bottom-content").inner_text()[:120]
             sb = page.locator("#status-bar").inner_text()
-            rec("22_bottom_tabs_and_status_bar", all(bool(v) for v in tab_texts.values()) and ("校验:" in sb and "测试:" in sb and "生成哈希:" in sb), {"tabs": list(tab_texts), "status": sb[:160]})
+            rec("22_bottom_tabs_and_status_bar", all(bool(v) for v in tab_texts.values()) and ("校验:" in sb and "测试:" in sb and "生成哈希:" in sb), {"tabs": list(tab_texts), "tab_texts": {k: v[:50] for k, v in tab_texts.items()}, "has_next_triggers": page.evaluate("!!(window.__wbDesigner && 'next_triggers' in window.__wbDesigner)"), "status": sb[:160]})
             # 23 侧栏/底栏面板折叠与恢复（H22）
             page.click("#btn-collapse-side"); page.wait_for_timeout(100); hidden_side = not page.locator("#wb-side").is_visible()
             page.click("#btn-collapse-side"); page.wait_for_timeout(100); shown_side = page.locator("#wb-side").is_visible()
@@ -369,19 +376,23 @@ def main() -> int:
                 {"without_migration": {"ok": mig_r1.get("ok"), "problems": (mig_r1.get("problems") or [])[:2]}, "with_major_and_migration": {"ok": mig_r2.get("ok")}})
             # 34 H12 审查同屏 diff/风险/测试；并准备第二版供回滚
             art_v1_hash = hashlib.sha256(gen_py.read_bytes()).hexdigest()
-            page.click("#wb-review"); page.wait_for_timeout(500)
+            with page.expect_response(lambda r: "/api/workbench/audit" in r.url):
+                page.click("#wb-review")
+            page.wait_for_timeout(350)
             rev_base = page.locator("#review-gen-diff").inner_text()
             cache_present = bool(page.evaluate("Object.keys(window._reviewCode || {}).length"))
             page.fill("#f-role", "回滚前临时角色R29"); page.fill("#f-window", "6"); page.click("#wb-build"); page.wait_for_timeout(150)
             with page.expect_response(lambda r: "/api/workbench/body" in r.url) as ri: page.click("#wb-apply")
             ap2 = ri.value.json(); responses["apply_v2"] = ap2; page.wait_for_timeout(700)
-            page.fill("#f-role", "审查草稿角色R29"); page.click("#wb-build"); page.wait_for_timeout(150)
-            page.click("#wb-review"); page.wait_for_timeout(600)
+            page.fill("#f-role", "审查草稿角色R29"); page.click("#wb-build"); page.wait_for_timeout(200)
+            with page.expect_response(lambda r: "/api/workbench/audit" in r.url):
+                page.click("#wb-review")
+            page.wait_for_timeout(350)
             dd_txt = page.locator("#review-def-diff").inner_text(); gd_txt = page.locator("#review-gen-diff").inner_text()
             rk_txt = page.locator("#review-risk").inner_text(); ts_txt = page.locator("#review-tests").inner_text()
             page.fill("#f-role", "回滚前临时角色R29"); page.click("#wb-build"); page.wait_for_timeout(120)
             rec("34_h12_review_same_screen_diff_risk_tests", ap2.get("ok") is True and ap2.get("pending_publish") is True and cache_present and ("行差异" in dd_txt) and ("行差异" in gd_txt) and ("风险标记" in rk_txt) and ("测试结果" in ts_txt),
-                {"baseline": rev_base[:120], "cache_present": cache_present, "diff_lines": dd_txt.splitlines()[0][:120], "gen_diff": gd_txt.splitlines()[0][:120], "risk": rk_txt[:160], "tests": ts_txt[:160], "v2_applied": ap2.get("ok")})
+                {"baseline": rev_base[:120], "cache_present": cache_present, "diff_lines": dd_txt.splitlines()[0][:120], "gen_diff": gd_txt.splitlines()[0][:160], "risk": rk_txt[:160], "tests": ts_txt[:160], "v2_applied": ap2.get("ok"), "ap2_detail": ap2.get("detail")})
             # 34a TXT-77 审查四操作：要求修改阻断门禁 -> 批准解除门禁，均经主引擎事件流并写审计
             page.select_option("#review-action", "request_changes"); page.fill("#review-actor", "reviewer-a"); page.fill("#review-reason", "E2E 要求补充说明")
             with page.expect_response(lambda r: "/api/workbench/review_action" in r.url) as ri: page.click("#wb-review-action")
@@ -434,7 +445,7 @@ def main() -> int:
             page.click("#bottom-panel button[data-tab='collab']"); page.wait_for_timeout(250)
             collab_txt = page.locator("#bottom-content").inner_text()
             rec("37_h16_collab_task_changeset_lock", ct.get("ok") is True and cc.get("ok") is True and cl.get("ok") is True and all(k in collab_txt for k in ("add_task", "add_changeset", "set_lock")),
-                {"task_ok": ct.get("ok"), "changeset_ok": cc.get("ok"), "lock_ok": cl.get("ok"), "collab_panel_excerpt": collab_txt[:220]})
+                {"task_ok": ct.get("ok"), "changeset_ok": cc.get("ok"), "lock_ok": cl.get("ok"), "task_detail": ct.get("detail"), "cc_detail": cc.get("detail"), "lock_detail": cl.get("detail"), "collab_panel_excerpt": collab_txt[:220]})
             # 38 H23 同一卡片语法贯穿所有模式
             modes = ["design", "validate", "generate", "test", "review", "publish", "observe"]
             mode_obs = {}
@@ -525,7 +536,7 @@ def main() -> int:
             digest_after_adopt = _cfg_digest(load_config(cfg_dir))
             adopted_in_cfg = "ai.r30ai" in {b.get("id") for b in (load_config(cfg_dir).get("bodies") or [])}
             rec("43_h17_ai_adopt_definition_api_reject_zero_change", ai_r30.get("ok") is True and adopt.get("ok") is True and adopt.get("pending_publish") is True and adopt_pub.get("ok") is True and digest_after_adopt != digest_before_ai and adopted_in_cfg and ai_r30_reject.get("ok") is True and digest_after_reject == digest_before_reject and not rejected_in_cfg,
-                {"adopt": {"ok": adopt.get("ok"), "pending_publish": adopt.get("pending_publish"), "published": adopt_pub.get("ok"), "digest_changed": digest_after_adopt != digest_before_ai, "in_config": adopted_in_cfg}, "reject": {"digest_unchanged": digest_after_reject == digest_before_reject, "in_config": rejected_in_cfg}})
+                {"adopt": {"ok": adopt.get("ok"), "detail": adopt.get("detail"), "pending_publish": adopt.get("pending_publish"), "stage": adopt.get("stage"), "problems": adopt.get("problems"), "published": adopt_pub.get("ok"), "digest_changed": digest_after_adopt != digest_before_ai, "in_config": adopted_in_cfg}, "reject": {"digest_unchanged": digest_after_reject == digest_before_reject, "in_config": rejected_in_cfg}})
             shot(page, "05-extended-controls.png")
             # 关闭工作台，检查运行期引擎与画布帧
             page.click("#wb-head-close"); page.wait_for_timeout(700)
@@ -534,7 +545,9 @@ def main() -> int:
             rec("10_engine_consumes_new_body", alive and frames > 0, {"in_engine": alive, "sink_frames": frames, "config_digest": runtime.get("config_digest") if isinstance(runtime, dict) else None})
             shot(page, "04-canvas-after-apply.png")
             # 24 删除统一体：真实 UI 按钮 → 引擎热同步移除 → 画布/卡片消失
-            page.click("#btn-workbench"); page.wait_for_selector("#wb-overlay", state="visible", timeout=8000); page.wait_for_timeout(400)
+            page.click("#btn-workbench"); page.wait_for_selector("#wb-overlay", state="visible", timeout=8000); page.wait_for_timeout(700)
+            if page.locator(".item[data-id='probe.ui_r18']").count():
+                page.locator(".item[data-id='probe.ui_r18']").click(); page.wait_for_timeout(250)
             sel_id = page.locator("#f-id").input_value()
             with page.expect_response(lambda r: "/api/workbench/definitions" in r.url) as ri: page.click("#wb-delete")
             dl = ri.value.json(); responses["delete"] = dl; page.wait_for_timeout(400)
@@ -543,7 +556,7 @@ def main() -> int:
             dp = ri.value.json(); responses["delete_publish"] = dp; page.wait_for_timeout(900)
             rec("24b_delete_publish", dp.get("ok") is True, {k: dp.get(k) for k in ("ok", "state", "problems")})
             gone = "probe.ui_r18" not in engine.bodies
-            rec("24_delete_removes_from_engine", sel_id == "probe.ui_r18" and dl.get("ok") is True and gone, {"selected": sel_id, "ok": dl.get("ok"), "gone": gone, "apply_requested": dl.get("apply_requested")})
+            rec("24_delete_removes_from_engine", sel_id == "probe.ui_r18" and dl.get("ok") is True and gone, {"selected": sel_id, "ok": dl.get("ok"), "gone": gone, "apply_requested": dl.get("apply_requested"), "stage": dl.get("stage"), "problems": dl.get("problems"), "id": dl.get("id"), "detail": dl.get("detail")})
             page.click("#wb-head-close"); page.wait_for_timeout(600)
             shot(page, "06-canvas-after-delete.png")
             browser.close()
@@ -557,7 +570,7 @@ def main() -> int:
     ok = all(s["ok"] for s in steps) and not errors
     out = {"evidence": "UI-BROWSER-E2E-R18", "url": url, "headless_chromium": "/usr/local/bin/chromium", "all_ok": ok,
            "steps": steps, "screenshots": shots, "responses_summary": {k: {kk: v.get(kk) for kk in ("ok", "outputs_count", "hash", "problems") if kk in v} for k, v in responses.items()},
-           "engine_errors": errors, "apply_results": apply_results}
+           "engine_errors": errors, "api_errors": api_errors, "console_errors": console_errors, "apply_results": apply_results}
     out["summary_sha256"] = hashlib.sha256(json.dumps(out, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
     (EVID / "ui-e2e-evidence.json").write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"all_ok": ok, "steps": [(s["step"], s["ok"]) for s in steps], "errors": errors}, ensure_ascii=False))

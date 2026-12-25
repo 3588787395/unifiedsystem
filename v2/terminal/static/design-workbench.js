@@ -1,0 +1,1031 @@
+/** design-workbench.js — 统一体系统 v2 自由设计工作台（纯配置界面，不手写代码）。
+ *
+ *  - 无限自由画布：滚轮缩放、拖拽平移、适应、自由/网格/树/环/力导向布局
+ *  - 统一体卡片：角色 / 端口 / state 摘要 / 状态色（绿=完成 红=未完成）/ 草稿
+ *  - 端口拖线：输出端口 → 输入端口，调用 /api/workbench/edge（反馈环必须显式延迟体）
+ *  - 右键空白：新建统一体 / 事件 / 流 / 函数 / 分组 / 层 / 便签
+ *  - 右键卡片：折叠 / 展开 / 提升 / 降合 / 复制 / 删除
+ *  - 左侧资源库拖入画布创建统一体草稿；检查器复用 workbench.js 的纯配置表单
+ *  - 命令面板 Ctrl+K、布局快捷键 1–5、R 切换只读观测叠加
+ *  - 所有节点位置 / 连线 / 设计资源写回 /api/workbench/layout（由设计器统一体处理）
+ */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const stage = $('design-stage'), world = $('design-world'), svg = $('design-edges');
+  const nodesEl = $('design-nodes'), groupsEl = $('design-groups'), notesEl = $('design-notes');
+  const menuEl = $('design-context'), tipEl = $('design-tip'), statusEl = $('design-status');
+  const modeBanner = $('dw-mode-banner'), emptyHint = $('design-empty-hint');
+  if (!stage || !world || !svg) return;
+
+  const esc = (s) => String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const clone = (x) => JSON.parse(JSON.stringify(x === undefined ? null : x));
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const sanitize = (s) => String(s || '').replace(/[^A-Za-z0-9_]/g, '_').replace(/^_+|_+$/g, '') || 'op';
+  const NODE_W = 236, PORT_Y0 = 81, PORT_STEP = 20, NODE_HEAD = 42;
+
+  let wbState = null, wbDesigner = null;
+  let layout = normLayout({});
+  let nodes = [], edges = [];
+  const drafts = new Map();
+  const posCache = {};
+  const collapsed = new Set();
+  let activeId = null;
+  let zoom = 1, panX = 40, panY = 30;
+  let panning = null, dragging = null, wiring = null, armedOut = null, noteDrag = null;
+  let pendingCreatePos = null, didFit = false, movedDuringDown = false;
+  let saveChain = Promise.resolve(), posTimer = null, resTimer = null, observeTimer = null;
+  let mode = 'design', uidSeq = 1;
+  let dlgResolve = null;
+
+  function normRes(r) {
+    r = r && typeof r === 'object' ? r : {};
+    ['events', 'streams', 'functions', 'groups', 'notes'].forEach((k) => { if (!Array.isArray(r[k])) r[k] = []; });
+    return r;
+  }
+  function normLayout(d) {
+    d = d && typeof d === 'object' ? d : {};
+    return {
+      layers: Array.isArray(d.layers) ? d.layers : [],
+      layout: d.layout || 'free',
+      observe_overlay: !!d.observe_overlay,
+      positions: d.positions && typeof d.positions === 'object' ? d.positions : {},
+      edges: Array.isArray(d.edges) ? d.edges : [],
+      resources: normRes(d.resources),
+    };
+  }
+
+  async function postJson(path, data) {
+    const opts = data === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) };
+    const r = await fetch(path, opts);
+    try { return await r.json(); } catch (e) { return { ok: false, detail: 'bad json' }; }
+  }
+
+  function tip(text, cls) {
+    if (!tipEl) return;
+    tipEl.textContent = text;
+    tipEl.className = 'show ' + (cls || '');
+    clearTimeout(tipEl._t);
+    tipEl._t = setTimeout(() => { tipEl.className = ''; }, 3200);
+  }
+  function outPrint(obj, ok) {
+    if (window.__wbPrint) window.__wbPrint(obj, ok);
+    else if (obj && obj.problems && obj.problems.length) tip(obj.problems[0].detail || '操作失败', 'bad');
+  }
+  function streamsOf(body, kind) {
+    const arr = (body && body[kind]) || [];
+    return arr.map((x) => (typeof x === 'string' ? x : (x && x.stream))).filter(Boolean);
+  }
+  function activeIds() { return new Set(((wbState && wbState.bodies) || []).map((b) => b.id)); }
+  function uniqueDraftId(base) {
+    let id = base || 'blank.op', n = 2;
+    while (activeIds().has(id) || drafts.has(id)) { id = (base || 'blank.op') + '.' + n++; }
+    return id;
+  }
+
+  // ------------------------------------------------------------ 视图坐标
+  function applyTransform() {
+    world.style.transform = `translate(${panX.toFixed(1)}px, ${panY.toFixed(1)}px) scale(${zoom.toFixed(4)})`;
+    world.classList.toggle('low-zoom', zoom < 0.85);
+    const z = $('dw-zoom'); if (z) z.textContent = Math.round(zoom * 100) + '%';
+  }
+  function toWorld(clientX, clientY) {
+    const r = stage.getBoundingClientRect();
+    return { x: (clientX - r.left - panX) / zoom, y: (clientY - r.top - panY) / zoom };
+  }
+  function visibleCenterWorld() {
+    const r = stage.getBoundingClientRect();
+    return toWorld(r.left + r.width / 2, r.top + r.height / 2);
+  }
+  function zoomAt(factor, cx, cy) {
+    const r = stage.getBoundingClientRect();
+    const px = cx === undefined ? r.width / 2 : cx, py = cy === undefined ? r.height / 2 : cy;
+    const wx = (px - panX) / zoom, wy = (py - panY) / zoom;
+    zoom = clamp(zoom * factor, 0.22, 2.6);
+    panX = px - wx * zoom; panY = py - wy * zoom;
+    applyTransform();
+  }
+  function fit() {
+    if (!nodes.length) { zoom = 1; panX = 40; panY = 30; applyTransform(); return; }
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    nodes.forEach((n) => { x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x + NODE_W); y1 = Math.max(y1, n.y + nodeHeight(n)); });
+    layout.resources.groups.forEach((g) => { x0 = Math.min(x0, g.x || 0); y0 = Math.min(y0, g.y || 0); x1 = Math.max(x1, (g.x || 0) + (g.w || 300)); y1 = Math.max(y1, (g.y || 0) + (g.h || 200)); });
+    layout.resources.notes.forEach((nt) => { x0 = Math.min(x0, nt.x || 0); y0 = Math.min(y0, nt.y || 0); x1 = Math.max(x1, (nt.x || 0) + 190); y1 = Math.max(y1, (nt.y || 0) + 90); });
+    const r = stage.getBoundingClientRect();
+    const w = Math.max(60, x1 - x0 + 80), h = Math.max(60, y1 - y0 + 80);
+    zoom = clamp(Math.min((r.width - 30) / w, (r.height - 30) / h), 0.22, 1.35);
+    panX = (r.width - (x1 - x0) * zoom) / 2 - x0 * zoom;
+    panY = (r.height - (y1 - y0) * zoom) / 2 - y0 * zoom;
+    didFit = true;
+    applyTransform();
+  }
+
+  // ------------------------------------------------------------ 节点与边
+  function nodeHeight(n) {
+    if (collapsed.has(n.id)) return 52;
+    const inp = streamsOf(n.body, 'subscribe').length, outp = streamsOf(n.body, 'produce').length;
+    return Math.max(132, 78 + Math.max(inp, outp, 2) * PORT_STEP + 24);
+  }
+  function gridPos(idx) {
+    const cols = 6;
+    return { x: 80 + (idx % cols) * 300, y: 90 + Math.floor(idx / cols) * 190 };
+  }
+  const PACK_COLS = 3, PACK_GAP_X = 292, PACK_GAP_Y = 26, PACK_X0 = 70, PACK_Y0 = 70;
+  function packUnpositioned(items, fixed) {
+    const colY = Array.from({ length: PACK_COLS }, () => PACK_Y0);
+    const colX = (c) => PACK_X0 + c * PACK_GAP_X;
+    fixed.forEach((u) => { for (let c = 0; c < PACK_COLS; c++) { if (u.x < colX(c) + NODE_W + 20 && u.x + u.w + 20 > colX(c)) colY[c] = Math.max(colY[c], u.y + u.h + PACK_GAP_Y); } });
+    const placed = [];
+    items.forEach((it) => {
+      let best = 0;
+      for (let c = 1; c < PACK_COLS; c++) if (colY[c] < colY[best]) best = c;
+      const x = colX(best), y = colY[best];
+      placed.push({ x, y });
+      colY[best] = y + nodeHeight(it) + PACK_GAP_Y;
+    });
+    return placed;
+  }
+  function composeNodes() {
+    nodes = [];
+    const act = activeIds();
+    drafts.forEach((d, key) => { if (act.has(key)) { drafts.delete(key); return; } nodes.push({ id: key, body: d.body || {}, draft: true, x: d.x, y: d.y }); });
+    const fixed = nodes.map((n) => ({ x: n.x, y: n.y, w: NODE_W, h: nodeHeight(n) }));
+    const positioned = [], unpositioned = [];
+    ((wbState && wbState.bodies) || []).forEach((b) => {
+      const raw = b.raw ? clone(b.raw) : { id: b.id, role: b.role, fn: b.fn, subscribe: b.subscribe, produce: b.produce, state: { schema: '' }, behavior: b.behavior, params: b.params };
+      const lp = layout.positions[b.id] || posCache[b.id];
+      const x = lp ? Number(lp.x) : NaN, y = lp ? Number(lp.y) : NaN;
+      const item = { id: b.id, body: raw, draft: false, x, y };
+      if (Number.isFinite(x) && Number.isFinite(y)) { positioned.push(item); fixed.push({ x, y, w: NODE_W, h: nodeHeight(item) }); }
+      else unpositioned.push(item);
+    });
+    const coords = packUnpositioned(unpositioned, fixed);
+    unpositioned.forEach((n, i) => { n.x = Math.round(coords[i].x); n.y = Math.round(coords[i].y); posCache[n.id] = { x: n.x, y: n.y }; });
+    positioned.forEach((n) => { n.x = Math.round(n.x); n.y = Math.round(n.y); posCache[n.id] = { x: n.x, y: n.y }; });
+    nodes = nodes.concat(unpositioned, positioned);
+  }
+  function bodyStatus(n) {
+    if (n.draft) return { cls: 'draft', dot: 'dw-red', label: '草稿·未完成' };
+    const art = ((wbState && wbState.artifacts) || []).some((a) => a.name === n.id + '.generated.py' && a.executable);
+    const lc = wbDesigner && wbDesigner.lifecycle ? wbDesigner.lifecycle[n.id] : '';
+    if (lc === 'Published') return { cls: 'ok', dot: 'dw-green', label: '已发布' };
+    if (lc === 'Tested') return { cls: 'ok', dot: 'dw-green', label: '已测试' };
+    if (art) return { cls: 'ok', dot: 'dw-green', label: '已生成' };
+    return { cls: 'bad', dot: 'dw-red', label: '未完成' };
+  }
+  function nodeHtml(n) {
+    const b = n.body || {}, inp = streamsOf(b, 'subscribe'), outp = streamsOf(b, 'produce');
+    const co = collapsed.has(n.id), h = nodeHeight(n), st = bodyStatus(n);
+    let htm = `<div class="dw-node ${st.dot} ${n.draft ? 'draft' : ''} ${activeId === n.id ? 'active' : ''} ${co ? 'collapsed' : ''}" data-node-id="${esc(n.id)}" data-draft="${n.draft ? 1 : 0}" data-fn="${esc(b.fn || '')}" data-role="${esc(b.role || '')}" style="left:${n.x}px;top:${n.y}px;width:${NODE_W}px;height:${h}px">`;
+    htm += `<div class="dw-head" title="拖拽移动 · 单击选中 · 双击折叠 · 右键更多"><div><div class="dw-title">${esc(n.id)}</div><div class="dw-sub">${esc(b.role || '统一体')} · ${esc(b.fn || '—')}</div></div><span class="dw-badge ${st.cls}">${st.label}</span></div>`;
+    if (!inp.length) htm += `<div class="dw-prow in" style="top:${PORT_Y0 - 9}px;color:#52647e">○ 无输入</div>`;
+    inp.forEach((s, i) => {
+      htm += `<div class="dw-prow in" style="top:${PORT_Y0 - 9 + i * PORT_STEP}px" title="输入端口 ${esc(s)}"><span class="dw-socket in" data-node="${esc(n.id)}" data-kind="in" data-stream="${esc(s)}"></span><span class="dw-plabel">${esc(s)}</span></div>`;
+    });
+    if (!outp.length) htm += `<div class="dw-prow out" style="top:${PORT_Y0 - 9}px;color:#52647e">无输出 ●</div>`;
+    outp.forEach((s, i) => {
+      htm += `<div class="dw-prow out" style="top:${PORT_Y0 - 9 + i * PORT_STEP}px" title="输出端口 ${esc(s)}（按住拖动到目标输入端口）"><span class="dw-plabel">${esc(s)}</span><span class="dw-socket out" data-node="${esc(n.id)}" data-kind="out" data-stream="${esc(s)}"></span></div>`;
+    });
+    const stSchema = (b.state && b.state.schema) || ((b.state && b.state.fields) ? (b.state.fields || []).join(',') : '—');
+    const ver = (b.state && b.state.version) || '';
+    const kids = (b.children || []).length;
+    htm += `<div class="dw-state" title="state ${esc(stSchema)}">state ${esc(stSchema)}${ver ? ' v' + esc(ver) : ''} · in ${inp.length}/out ${outp.length}${kids ? ' · 子体 ' + kids : ''}</div></div>`;
+    return htm;
+  }
+  function renderNodes() {
+    nodesEl.innerHTML = nodes.map(nodeHtml).join('');
+    updateArmClass();
+  }
+  function portPoint(node, kind, stream) {
+    if (collapsed.has(node.id)) return { x: kind === 'out' ? node.x + NODE_W : node.x, y: node.y + 26 };
+    const arr = streamsOf(node.body, kind === 'in' ? 'subscribe' : 'produce');
+    let idx = arr.indexOf(stream);
+    if (idx < 0) idx = 0;
+    return { x: kind === 'out' ? node.x + NODE_W : node.x, y: node.y + PORT_Y0 + idx * PORT_STEP };
+  }
+  function pathD(a, b) {
+    const dx = Math.max(42, Math.abs(b.x - a.x) * 0.45);
+    return `M ${a.x.toFixed(1)} ${a.y.toFixed(1)} C ${(a.x + dx).toFixed(1)} ${a.y.toFixed(1)}, ${(b.x - dx).toFixed(1)} ${b.y.toFixed(1)}, ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+  }
+  function renderEdges() {
+    const byId = new Map(nodes.map((n) => [n.id, n]));
+    const producer = new Map();
+    nodes.forEach((n) => streamsOf(n.body, 'produce').forEach((s) => { if (!producer.has(s)) producer.set(s, []); producer.get(s).push(n); }));
+    const list = [], seen = new Set();
+    nodes.forEach((n) => {
+      streamsOf(n.body, 'subscribe').forEach((s) => {
+        const ps = producer.get(s) || [];
+        if (!ps.length) {
+          const k = 'ext|' + s + '|' + n.id;
+          if (!seen.has(k)) { seen.add(k); list.push({ from: null, to: n.id, stream: s, external: true, broken: !(((wbState && wbState.streams) || []).some((x) => x.name === s)) }); }
+        } else {
+          ps.forEach((p) => {
+            if (p.id === n.id) return;
+            const k = p.id + '|' + n.id + '|' + s;
+            if (!seen.has(k)) { seen.add(k); list.push({ from: p.id, to: n.id, stream: s }); }
+          });
+        }
+      });
+    });
+    (layout.edges || []).forEach((e) => {
+      if (!e || !e.from || !e.to || !byId.has(e.from) || !byId.has(e.to)) return;
+      const k = e.from + '|' + e.to + '|' + (e.stream || '');
+      if (!seen.has(k)) { seen.add(k); list.push({ from: e.from, to: e.to, stream: e.stream || '' }); }
+    });
+    edges = list;
+    let htm = '<defs><marker id="dw-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#5b8def"/></marker><marker id="dw-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#e74c3c"/></marker><marker id="dw-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#4cc38a"/></marker></defs>';
+    list.forEach((e, i) => {
+      const toN = byId.get(e.to); if (!toN) return;
+      const b = portPoint(toN, 'in', e.stream);
+      let a, marker = 'dw-arrow', cls = '';
+      if (e.from && byId.has(e.from)) { a = portPoint(byId.get(e.from), 'out', e.stream); }
+      else { a = { x: toN.x - 58, y: b.y }; cls = e.broken ? 'broken' : 'external'; marker = e.broken ? 'dw-arrow-red' : 'dw-arrow-green'; }
+      const d = pathD(a, b);
+      htm += `<path class="dw-edge-line ${cls}" data-edge="${i}" data-from="${esc(e.from || 'external')}" data-to="${esc(e.to)}" data-stream="${esc(e.stream)}" d="${d}" marker-end="url(#${marker})"><title>${esc((e.from || '外部') + ' → ' + e.to + ' · ' + e.stream)}</title></path>`;
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 - 4;
+      htm += `<text class="dw-edge-label" x="${mx.toFixed(1)}" y="${my.toFixed(1)}" text-anchor="middle">${esc(String(e.stream).slice(0, 28))}</text>`;
+    });
+    if (wiring) htm += `<path class="dw-edge-temp" d="${pathD(wiring.start, wiring.cur)}" />`;
+    svg.innerHTML = htm;
+  }
+  function renderGroups() {
+    groupsEl.innerHTML = (layout.resources.groups || []).map((g) =>
+      `<div class="dw-group" data-group="${esc(g.name)}" style="left:${g.x || 60}px;top:${g.y || 60}px;width:${g.w || 300}px;height:${g.h || 200}px"><span>${esc(g.name || '分组')}</span></div>`).join('');
+  }
+  function renderNotes() {
+    notesEl.innerHTML = (layout.resources.notes || []).map((nt, i) =>
+      `<div class="dw-note" data-note-index="${i}" style="left:${nt.x || 120}px;top:${nt.y || 120}px"><b>便签 · 双击编辑</b>${esc(nt.text || '')}</div>`).join('');
+  }
+  function updateArmClass() {
+    document.querySelectorAll('.dw-socket.armed').forEach((el) => el.classList.remove('armed'));
+    if (armedOut) {
+      const el = document.querySelector(`.dw-socket.out[data-node="${cssEsc(armedOut.from)}"][data-stream="${cssEsc(armedOut.stream)}"]`);
+      if (el) el.classList.add('armed');
+    }
+  }
+  function cssEsc(s) { return (window.CSS && CSS.escape) ? CSS.escape(String(s)) : String(s).replace(/["\\]/g, '\\$&'); }
+
+  // ------------------------------------------------------------ 状态 / 资源库
+  function renderResources() {
+    const anchor = $('dw-res-anchor'); if (!anchor) return;
+    const r = layout.resources;
+    let htm = '<h4>设计资源（拖入画布）</h4><div id="dw-res-list">';
+    htm += '<div class="dw-res-section">模板</div><div class="dw-res" draggable="true" data-res-kind="template" data-res-name="rolling_indicator">滚动指标统一体（SMA/RSI/EMA）</div>';
+    htm += '<div class="dw-res-section">事件字典 ' + r.events.length + '</div>';
+    r.events.forEach((e) => { htm += `<div class="dw-res" draggable="true" data-res-kind="event" data-res-name="${esc(e.name)}" data-res-json="${esc(encodeURIComponent(JSON.stringify(e)))}">事件 · ${esc(e.name)}${e.payload ? ' · ' + esc(String(e.payload).slice(0, 18)) : ''}</div>`; });
+    htm += '<div class="dw-res-section">流契约 ' + r.streams.length + '</div>';
+    r.streams.forEach((s) => { htm += `<div class="dw-res" draggable="true" data-res-kind="stream" data-res-name="${esc(s.name)}" data-res-json="${esc(encodeURIComponent(JSON.stringify(s)))}">流 · ${esc(s.name)}</div>`; });
+    htm += '<div class="dw-res-section">函数 / 表达式 ' + r.functions.length + '</div>';
+    r.functions.forEach((f) => { htm += `<div class="dw-res" draggable="true" data-res-kind="function" data-res-name="${esc(f.name)}" data-res-json="${esc(encodeURIComponent(JSON.stringify(f)))}">fn · ${esc(f.name)} = ${esc(f.expression || '')}</div>`; });
+    htm += '<div class="dw-res-section">分组 / 便签</div>';
+    r.groups.forEach((g) => { htm += `<div class="dw-res" draggable="true" data-res-kind="group" data-res-name="${esc(g.name)}" data-res-json="${esc(encodeURIComponent(JSON.stringify(g)))}">分组 · ${esc(g.name)}</div>`; });
+    r.notes.forEach((nt, i) => { htm += `<div class="dw-res" draggable="true" data-res-kind="note" data-res-name="note${i}" data-res-json="${esc(encodeURIComponent(JSON.stringify(nt)))}">便签 · ${esc(String(nt.text || '').slice(0, 20))}</div>`; });
+    htm += '<div class="dw-res-section">层 / 泳道 ' + layout.layers.length + '</div>';
+    layout.layers.forEach((l) => {
+      const name = typeof l === 'string' ? l : l.name;
+      htm += `<div class="dw-res" data-res-kind="layer" data-res-name="${esc(name)}" style="cursor:default">层 · ${esc(name)} <span class="dw-del-layer" data-layer="${esc(name)}" title="删除层（不改语义）" style="float:right;color:#e74c3c;cursor:pointer">×</span></div>`;
+    });
+    htm += '</div>';
+    anchor.innerHTML = htm;
+  }
+  function renderStatus() {
+    if (!statusEl) return;
+    const st = wbState || {}, ds = wbDesigner || {};
+    const ok = wbState && wbState.pure_config_ready;
+    const modeLabel = { design: '设计', validate: '校验', generate: '生成', test: '测试', review: '审查', publish: '发布', observe: '观测（只读）' }[mode] || mode;
+    const counts = `体 ${nodes.length}（草稿 ${drafts.size}）· 流 ${edges.length} · 层 ${layout.layers.length} · 模式 ${modeLabel}`;
+    statusEl.innerHTML = `<span class="${ok ? 'st-ok' : 'st-bad'}">${ok ? '● 可执行产物齐全' : '● 缺少可执行产物'}</span><span>${esc(counts)}</span><span>${activeId ? '选中: ' + esc(activeId) : '未选中'}</span><span>${esc((st.streams || []).length + ' 流契约 · ' + ((st.events || []).length) + ' 事件')}</span><span>${layout.layout || 'free'} 布局</span>`;
+    const mini = $('dw-mini-status'); if (mini) mini.textContent = `${nodes.length} 体 · ${edges.length} 边 · ${layout.layers.length} 层`;
+    const lbl = $('wb-active-label'); if (lbl) lbl.textContent = activeId ? activeId + (drafts.has(activeId) ? '（草稿）' : '') : '未选择统一体';
+    if (emptyHint) emptyHint.classList.toggle('show', nodes.length === 0);
+  }
+  function renderAll() {
+    if (!wbState) return;
+    layout = normLayout(layout);
+    composeNodes();
+    renderNodes(); renderGroups(); renderNotes(); renderEdges(); renderResources(); renderStatus(); applyTransform();
+  }
+  function renderSelection() {
+    document.querySelectorAll('.dw-node').forEach((el) => el.classList.toggle('active', el.dataset.nodeId === activeId));
+    renderStatus();
+  }
+
+  // ------------------------------------------------------------ 持久化
+  function positionsSnapshot() {
+    const p = {};
+    nodes.forEach((n) => { p[n.id] = { x: Math.round(n.x), y: Math.round(n.y) }; });
+    drafts.forEach((d, k) => { p[k] = { x: Math.round(d.x), y: Math.round(d.y) }; });
+    Object.keys(posCache).forEach((k) => { if (!p[k]) p[k] = { x: Math.round(posCache[k].x), y: Math.round(posCache[k].y) }; });
+    return p;
+  }
+  function queueLayout(patch) {
+    saveChain = saveChain.then(async () => {
+      const r = await postJson('/api/workbench/layout', patch);
+      if (r && r.ok) layout = normLayout(r);
+      return r;
+    }).catch((e) => ({ ok: false, detail: String(e) }));
+  }
+  function savePositions() {
+    clearTimeout(posTimer);
+    posTimer = setTimeout(() => { queueLayout({ positions: positionsSnapshot() }); }, 120);
+  }
+  function saveResources() {
+    clearTimeout(resTimer);
+    resTimer = setTimeout(() => { queueLayout({ resources: clone(layout.resources) }); }, 80);
+  }
+  function applyLocalPositions() {
+    const p = positionsSnapshot();
+    Object.assign(layout.positions, p);
+  }
+
+  // ------------------------------------------------------------ 节点操作
+  function selectNode(id, loadForm) {
+    activeId = id || null;
+    renderSelection();
+    if (id && loadForm && window.__wbSelect) window.__wbSelect(id);
+  }
+  function createDraft(body, stream, pos) {
+    body = clone(body || { id: 'blank.op' });
+    const act = activeIds();
+    let id = String(body.id || 'blank.op');
+    if (body.id === 'blank.op' || act.has(id) || drafts.has(id)) {
+      if (body.id === 'blank.op') id = uniqueDraftId('blank.op');
+      else if (act.has(id) || drafts.has(id)) id = uniqueDraftId(id + '.copy');
+    }
+    body.id = id;
+    if (!body.role) body.role = '自定义统一体';
+    const c = pos ? { x: pos.x, y: pos.y } : (() => { const w = visibleCenterWorld(); return { x: Math.round(w.x - NODE_W / 2), y: Math.round(w.y - 60) }; })();
+    // 避免与已有卡片重叠：围绕落点搜索空位
+    const hNew = nodeHeight({ id, body });
+    const occ = nodes.map((n) => ({ x: n.x, y: n.y, h: nodeHeight(n) })).concat([...drafts.values()].map((d) => ({ x: d.x, y: d.y, h: nodeHeight({ id, body: d.body }) })));
+    const clash = (x, y) => occ.some((o) => x < o.x + NODE_W + 26 && x + NODE_W + 26 > o.x && y < o.y + o.h + 22 && y + hNew + 22 > o.y);
+    let x = Math.round(c.x), y = Math.round(c.y), found = !clash(x, y);
+    for (let ring = 1; ring < 14 && !found; ring++) {
+      const cand = [[292 * ring, 0], [-292 * ring, 0], [0, 210 * ring], [0, -210 * ring], [292 * ring, 210 * ring], [-292 * ring, 210 * ring], [292 * ring, -210 * ring], [-292 * ring, -210 * ring]];
+      for (const [dx, dy] of cand) { const nx = Math.round(c.x + dx), ny = Math.round(c.y + dy); if (!clash(nx, ny)) { x = nx; y = ny; found = true; break; } }
+    }
+    drafts.set(id, { body, stream: stream || null, x, y });
+    posCache[id] = { x, y };
+    activeId = id;
+    if (window.__wbLoadBody) window.__wbLoadBody(body, stream || null);
+    renderAll();
+    savePositions();
+    tip('已创建统一体草稿 ' + id + '：在右侧检查器填写配置，然后校验 → 测试 → 保存/发布', 'ok');
+    return id;
+  }
+  function uniqueTemplateBody(tag) {
+    let n = ++uidSeq, id = tag === 'op' ? 'user.op.' + n : 'user.op.' + tag + n;
+    while (activeIds().has(id) || drafts.has(id)) { n = ++uidSeq; id = tag === 'op' ? 'user.op.' + n : 'user.op.' + tag + n; }
+    const san = sanitize(id), tpl = (wbState && wbState.templates && wbState.templates.rolling_indicator) || {};
+    const b = clone(tpl.body || {});
+    b.id = id; b.role = '自定义统一体'; b.fn = 'sdk.factor.' + san;
+    b.params = { window: 4 };
+    b.state = { schema: 'factor.' + san, version: '1.0.0', fields: ['window', 'last', 'count'] };
+    b.subscribe = [{ stream: 'market.bars', filter: null, backpressure: 'block' }];
+    b.produce = [{ stream: 'factor.' + san, payload: 'snapshot' }];
+    b.behavior = { kind: 'rolling_indicator', indicator: 'sma', window: 4, trigger_kind: 'BarEvent', input_field: 'price', output_stream: 'factor.' + san, output_kind: 'FactorEvent', output_field: 'value' };
+    b.ui = { title: 'title', role: 'role', fn: 'fn', state: { field: 'state' }, in_port: { field: 'subscribe' }, out_port: { field: 'produce' } };
+    b.pos = { x: 0, y: 0, slot: 1 };
+    const stream = { name: 'factor.' + san, schema: 'Factor', payloadSemantics: 'snapshot', partitionKey: 'symbol', backpressure: 'block', capacity: 4096 };
+    return { body: b, stream };
+  }
+  async function connectPorts(from, to, stream) {
+    if (!from || !to) return false;
+    if (from === to) { tip('直接自环必须插入显式延迟统一体（sdk.delay.feedback）', 'bad'); return false; }
+    const r = await postJson('/api/workbench/edge', { from, to, stream: stream || undefined });
+    if (r && r.ok) {
+      tip(`连线成功 ${from} → ${to} · ${(r.edge && r.edge.stream) || stream}` + (r.pending_publish ? '（候选待发布）' : ''), 'ok');
+      outPrint(r, true);
+      if (window.__wbRefresh) await window.__wbRefresh();
+      else { layout.edges = r.edges || layout.edges; renderAll(); }
+      return true;
+    } else {
+      const msg = ((r && r.problems && r.problems[0] && r.problems[0].detail) || (r && r.detail) || '连线被拒绝');
+      tip('连线被拒绝: ' + msg, 'bad');
+      outPrint(r, false);
+      return false;
+    }
+  }
+
+  // ------------------------------------------------------------ 菜单 / 对话框
+  function showMenu(items, clientX, clientY, target, worldPos) {
+    const r = stage.getBoundingClientRect();
+    menuEl.innerHTML = items.map((it) => it.sep ? '<div class="dw-mi-sep"></div>' : `<div class="dw-mi ${it.danger ? 'danger' : ''}" data-dw-act="${esc(it.act)}">${esc(it.label)}</div>`).join('');
+    menuEl.style.display = 'block';
+    menuEl._target = target || null; menuEl._world = worldPos || null;
+    const mw = 210, mh = Math.min(420, items.length * 28 + 12);
+    menuEl.style.left = clamp(clientX - r.left, 4, Math.max(4, r.width - mw - 4)) + 'px';
+    menuEl.style.top = clamp(clientY - r.top, 4, Math.max(4, r.height - mh - 4)) + 'px';
+  }
+  function hideMenu() { menuEl.style.display = 'none'; menuEl._target = null; }
+  function askDialog(title, value, placeholder) {
+    const dlg = $('dw-dialog'), inp = $('dw-dlg-input');
+    return new Promise((resolve) => {
+      dlgResolve = resolve;
+      $('dw-dlg-title').textContent = title;
+      inp.value = value || ''; inp.placeholder = placeholder || '';
+      dlg.classList.add('open'); dlg.setAttribute('aria-hidden', 'false');
+      setTimeout(() => { inp.focus(); inp.select(); }, 20);
+    });
+  }
+  function closeDialog(val) {
+    const dlg = $('dw-dialog'); dlg.classList.remove('open'); dlg.setAttribute('aria-hidden', 'true');
+    if (dlgResolve) { const r = dlgResolve; dlgResolve = null; r(val); }
+  }
+  async function promptText(title, value, placeholder) {
+    const r = await askDialog(title, value, placeholder);
+    return r === null || r === undefined ? null : String(r).trim();
+  }
+
+  function nodeMenu(id, clientX, clientY) {
+    const isDraft = drafts.has(id);
+    const items = [
+      { act: 'fold', label: '折叠 fold' }, { act: 'expand', label: '展开 expand' },
+      { act: 'promote', label: '提升 promote' }, { act: 'demote', label: '降合 demote' },
+      { sep: true },
+      { act: 'copy', label: '复制为草稿' }, { act: 'snapshot', label: '查看生成物/快照' },
+      { sep: true }, { act: 'delete', label: '删除该统一体', danger: true },
+    ];
+    showMenu(items, clientX, clientY, { kind: 'node', id, isDraft });
+  }
+  function blankMenu(clientX, clientY, worldPos) {
+    showMenu([
+      { act: 'new-body', label: '＋ 新建统一体（草稿卡片）' },
+      { act: 'new-stream', label: '＋ 新建流契约' },
+      { act: 'new-event', label: '＋ 新建事件' },
+      { act: 'new-function', label: '＋ 新建函数 / 表达式' },
+      { sep: true },
+      { act: 'new-group', label: '＋ 新建分组' },
+      { act: 'new-layer', label: '＋ 新建层 / 泳道' },
+      { act: 'new-note', label: '＋ 新建便签' },
+      { sep: true },
+      { act: 'fit', label: '适应全部内容' },
+      { act: 'layout-grid', label: '自动网格布局' },
+    ], clientX, clientY, { kind: 'blank' }, worldPos);
+  }
+  async function handleMenuAction(act, target, worldPos) {
+    if (act === 'new-body') {
+      pendingCreatePos = worldPos || null;
+      const btn = $('wb-new-blank'); if (btn) btn.click();
+      return;
+    }
+    if (act === 'new-stream') {
+      const name = await promptText('新建流契约', 'stream.user_' + (++uidSeq), '流名称（如 factor.my_signal）');
+      if (!name) return;
+      if (layout.resources.streams.some((s) => s.name === name) || ((wbState && wbState.streams) || []).some((s) => s.name === name)) { tip('流已存在: ' + name, 'bad'); return; }
+      layout.resources.streams.push({ name, schema: 'Factor', payloadSemantics: 'snapshot', partitionKey: 'symbol', backpressure: 'block', capacity: 4096, draft: true });
+      saveResources(); renderAll(); tip('已创建流契约 ' + name + '（可拖入画布创建统一体）', 'ok'); return;
+    }
+    if (act === 'new-event') {
+      const name = await promptText('新建事件', 'event.user_' + (++uidSeq), '事件名称（如 BarEvent）');
+      if (!name) return;
+      layout.resources.events.push({ name, payload: '{}', draft: true });
+      saveResources(); renderAll(); tip('已创建事件 ' + name, 'ok'); return;
+    }
+    if (act === 'new-function') {
+      const name = await promptText('新建函数', 'fn.user_' + (++uidSeq), '函数名（如 fma）');
+      if (!name) return;
+      const expr = await promptText('函数表达式', 'round(window * 1.5, 2)', '如 round(window*1.5,2)');
+      if (expr === null) return;
+      layout.resources.functions.push({ name, expression: expr || '', draft: true });
+      saveResources(); renderAll(); tip('已创建函数 ' + name + ' = ' + (expr || ''), 'ok'); return;
+    }
+    if (act === 'new-group') {
+      const name = await promptText('新建分组', '分组 ' + (++uidSeq), '分组名称');
+      if (!name) return;
+      const p = worldPos || visibleCenterWorld();
+      layout.resources.groups.push({ name, x: Math.round((p.x || 60) - 40), y: Math.round((p.y || 60) - 30), w: 340, h: 240 });
+      saveResources(); renderAll(); tip('已创建分组 ' + name, 'ok'); return;
+    }
+    if (act === 'new-layer') {
+      const name = await promptText('新建层 / 泳道', '层 ' + (++uidSeq), '层/泳道名称（删除不改语义）');
+      if (!name) return;
+      const r = await postJson('/api/workbench/layout', { action: 'add_layer', name });
+      if (r && r.ok) { layout = normLayout(r); renderAll(); if (window.__wbRefresh) window.__wbRefresh(); tip('已创建层 ' + name, 'ok'); }
+      else { tip('创建层失败', 'bad'); }
+      return;
+    }
+    if (act === 'new-note') {
+      const text = await promptText('新建便签', '', '便签内容');
+      if (!text) return;
+      const p = worldPos || visibleCenterWorld();
+      layout.resources.notes.push({ text, x: Math.round(p.x || 120), y: Math.round(p.y || 120) });
+      saveResources(); renderAll(); tip('已创建便签', 'ok'); return;
+    }
+    if (act === 'fit') { fit(); return; }
+    if (act === 'layout-grid') { applyAutoLayout('grid'); return; }
+    if (!target || target.kind !== 'node') return;
+    const id = target.id;
+    if (act === 'fold' || act === 'expand' || act === 'promote' || act === 'demote') {
+      if (act === 'fold' || act === 'expand') { if (act === 'fold') collapsed.add(id); else collapsed.delete(id); renderAll(); }
+      const reason = await promptText('重构操作 ' + act, '画布重构: ' + act, '重构理由（必填）');
+      if (!reason) { tip('已取消（未提交重构记录）', ''); return; }
+      const r = await postJson('/api/workbench/refactor', { id, op: act, reason });
+      if (r && r.ok) { tip('重构记录已提交: ' + act + ' ' + id, 'ok'); outPrint(r, true); if (window.__wbRefresh) window.__wbRefresh(); }
+      else { tip('重构被拒绝: ' + (((r && r.problems && r.problems[0] && r.problems[0].detail) || '')), 'bad'); outPrint(r, false); }
+      return;
+    }
+    if (act === 'copy') {
+      const n = nodes.find((x) => x.id === id); if (!n) return;
+      const { body, stream } = uniqueTemplateBody('copy');
+      body.role = n.body.role || body.role; body.fn = n.body.fn || body.fn;
+      // 保留原参数/订阅/产出但改成唯一 id/流/schema，避免与原体冲突
+      body.params = clone(n.body.params || body.params); body.behavior = clone(n.body.behavior || body.behavior);
+      if (body.behavior) body.behavior.output_stream = stream.name;
+      body.subscribe = clone(n.body.subscribe || body.subscribe);
+      body.produce = [{ stream: stream.name, payload: 'snapshot' }];
+      createDraft(body, stream, { x: n.x + 36, y: n.y + 34 });
+      return;
+    }
+    if (act === 'snapshot') {
+      const r = await postJson('/api/workbench/artifact', { id });
+      if (r && r.ok) { outPrint({ ok: true, id, hash: r.hash, readonly: r.readonly, head: String(r.code || '').slice(0, 240) }, true); tip('已读取生成物快照 ' + id + ' · hash ' + String(r.hash || '').slice(0, 12), 'ok'); }
+      else { outPrint(r, false); tip('该统一体尚无生成物快照（未完成）', 'bad'); }
+      return;
+    }
+    if (act === 'delete') {
+      const n = nodes.find((x) => x.id === id);
+      if (target.isDraft) {
+        drafts.delete(id); delete posCache[id]; collapsed.delete(id);
+        if (activeId === id) activeId = null;
+        savePositions(); renderAll(); tip('已删除草稿 ' + id, 'ok'); return;
+      }
+      const ok = await askDialog('确认删除统一体 ' + id + '？（高风险，会进入定义 API / 审计）', '确认删除 ' + id, '输入「确认删除 ' + id + '」');
+      if (ok !== '确认删除 ' + id) { tip('已取消删除', ''); return; }
+      const r = await postJson('/api/workbench/definitions', { action: 'deleteDefinition', payload: { id } });
+      if (r && r.ok) { tip('删除已提交: ' + id, 'ok'); outPrint(r, true); if (window.__wbRefresh) window.__wbRefresh(); }
+      else { tip('删除被拒绝', 'bad'); outPrint(r, false); }
+      return;
+    }
+  }
+
+  // ------------------------------------------------------------ 自动布局
+  function applyAutoLayout(kind) {
+    if (!nodes.length) return;
+    layout.layout = kind;
+    if (kind === 'grid') {
+      const colY = Array.from({ length: PACK_COLS }, () => PACK_Y0);
+      nodes.forEach((n) => {
+        let best = 0; for (let c = 1; c < PACK_COLS; c++) if (colY[c] < colY[best]) best = c;
+        n.x = PACK_X0 + best * PACK_GAP_X; n.y = colY[best]; colY[best] = n.y + nodeHeight(n) + PACK_GAP_Y;
+        posCache[n.id] = { x: n.x, y: n.y };
+      });
+    } else if (kind === 'tree') {
+      const byId = new Map(nodes.map((n) => [n.id, n]));
+      const indeg = new Map(nodes.map((n) => [n.id, 0]));
+      edges.forEach((e) => { if (e.from && byId.has(e.from) && indeg.has(e.to)) indeg.set(e.to, indeg.get(e.to) + 1); });
+      const level = new Map(); nodes.filter((n) => (indeg.get(n.id) || 0) === 0).forEach((n) => level.set(n.id, 0));
+      nodes.forEach((n) => { if (!level.has(n.id)) level.set(n.id, 0); });
+      for (let it = 0; it < nodes.length; it++) edges.forEach((e) => { if (e.from && level.has(e.from)) level.set(e.to, Math.max(level.get(e.to) || 0, level.get(e.from) + 1)); });
+      const buckets = new Map();
+      nodes.forEach((n) => { const d = level.get(n.id) || 0; if (!buckets.has(d)) buckets.set(d, []); buckets.get(d).push(n); });
+      buckets.forEach((arr, d) => arr.forEach((n, i) => { n.x = 70 + d * 310; n.y = 80 + i * 175; posCache[n.id] = { x: n.x, y: n.y }; }));
+    } else if (kind === 'ring') {
+      const n = nodes.length, cx = 620, cy = 480, rad = Math.max(220, n * 48);
+      nodes.forEach((nd, i) => { const a = (Math.PI * 2 * i) / n - Math.PI / 2; nd.x = Math.round(cx + Math.cos(a) * rad - NODE_W / 2); nd.y = Math.round(cy + Math.sin(a) * rad - 60); posCache[nd.id] = { x: nd.x, y: nd.y }; });
+    } else if (kind === 'force') {
+      const n = nodes.length, cx = 600, cy = 460, rad = 160 + n * 18;
+      nodes.forEach((nd, i) => { const a = i * 2.399963; const r = rad * Math.sqrt((i + 1) / n); nd.x = Math.round(cx + Math.cos(a) * r - NODE_W / 2); nd.y = Math.round(cy + Math.sin(a) * r - 50); posCache[nd.id] = { x: nd.x, y: nd.y }; });
+    }
+    drafts.forEach((d, k) => { const nd = nodes.find((n) => n.id === k); if (nd) { d.x = nd.x; d.y = nd.y; } });
+    renderNodes(); renderEdges(); fit(); savePositions();
+    tip('已应用布局: ' + ({ grid: '网格', tree: '树', ring: '环形', force: '力导向', free: '自由' }[kind] || kind), 'ok');
+  }
+
+  // ------------------------------------------------------------ 指针交互
+  function startWiring(sockEl, ev) {
+    const from = sockEl.dataset.node, stream = sockEl.dataset.stream;
+    const n = nodes.find((x) => x.id === from); if (!n) return;
+    const p = portPoint(n, 'out', stream);
+    wiring = { from, stream, start: p, cur: { x: p.x, y: p.y }, moved: false, sx: ev.clientX, sy: ev.clientY };
+    armedOut = { from, stream };
+    stage.classList.add('wiring');
+    updateArmClass();
+    renderEdges();
+  }
+  function onPointerDown(ev) {
+    if (ev.button !== 0) return;
+    const t = ev.target;
+    if (t.closest('.dw-socket')) {
+      const sock = t.closest('.dw-socket');
+      ev.preventDefault(); ev.stopPropagation();
+      if (sock.dataset.kind === 'out') { startWiring(sock, ev); return; }
+      if (sock.dataset.kind === 'in') {
+        if (armedOut) {
+          const from = armedOut.from, stream = armedOut.stream;
+          wiring = null; armedOut = null; stage.classList.remove('wiring'); updateArmClass(); renderEdges();
+          connectPorts(from, sock.dataset.node, stream || sock.dataset.stream);
+        } else { tip('先按住/点击一个输出端口，再点击目标输入端口完成连线', ''); }
+        return;
+      }
+    }
+    if (t.closest('.dw-note')) {
+      const el = t.closest('.dw-note'); const idx = parseInt(el.dataset.noteIndex, 10);
+      const nt = layout.resources.notes[idx]; if (!nt) return;
+      const w = toWorld(ev.clientX, ev.clientY);
+      noteDrag = { idx, dx: w.x - (nt.x || 0), dy: w.y - (nt.y || 0), moved: false };
+      ev.preventDefault(); return;
+    }
+    const nodeEl = t.closest('.dw-node');
+    if (nodeEl) {
+      const id = nodeEl.dataset.nodeId; const n = nodes.find((x) => x.id === id); if (!n) return;
+      if (armedOut) {
+        const from = armedOut.from, stream = armedOut.stream;
+        armedOut = null; updateArmClass(); renderEdges();
+        connectPorts(from, id, stream);
+        return;
+      }
+      selectNode(id, true);
+      if (t.closest('.dw-head')) {
+        const w = toWorld(ev.clientX, ev.clientY);
+        dragging = { id, dx: w.x - n.x, dy: w.y - n.y, sx: ev.clientX, sy: ev.clientY, moved: false };
+        ev.preventDefault();
+      }
+      return;
+    }
+    if (t.closest('#design-context') || t.closest('#dw-dialog')) return;
+    hideMenu();
+    panning = { sx: ev.clientX, sy: ev.clientY, px: panX, py: panY, moved: false };
+    stage.classList.add('panning');
+    ev.preventDefault();
+  }
+  function onPointerMove(ev) {
+    if (panning) {
+      const dx = ev.clientX - panning.sx, dy = ev.clientY - panning.sy;
+      if (Math.abs(dx) + Math.abs(dy) > 3) panning.moved = true;
+      panX = panning.px + dx; panY = panning.py + dy; applyTransform(); return;
+    }
+    if (dragging) {
+      const n = nodes.find((x) => x.id === dragging.id); if (!n) return;
+      const w = toWorld(ev.clientX, ev.clientY);
+      if (Math.abs(ev.clientX - dragging.sx) + Math.abs(ev.clientY - dragging.sy) > 3) dragging.moved = true;
+      n.x = Math.round(w.x - dragging.dx); n.y = Math.round(w.y - dragging.dy);
+      const el = document.querySelector(`.dw-node[data-node-id="${cssEsc(n.id)}"]`);
+      if (el) { el.style.left = n.x + 'px'; el.style.top = n.y + 'px'; }
+      const d = drafts.get(n.id); if (d) { d.x = n.x; d.y = n.y; }
+      posCache[n.id] = { x: n.x, y: n.y };
+      renderEdges(); return;
+    }
+    if (noteDrag) {
+      const nt = layout.resources.notes[noteDrag.idx]; if (!nt) return;
+      const w = toWorld(ev.clientX, ev.clientY);
+      nt.x = Math.round(w.x - noteDrag.dx); nt.y = Math.round(w.y - noteDrag.dy); noteDrag.moved = true;
+      const el = document.querySelector(`.dw-note[data-note-index="${noteDrag.idx}"]`);
+      if (el) { el.style.left = nt.x + 'px'; el.style.top = nt.y + 'px'; }
+      return;
+    }
+    if (wiring) {
+      const w = toWorld(ev.clientX, ev.clientY);
+      wiring.cur = w;
+      if (Math.abs(ev.clientX - wiring.sx) + Math.abs(ev.clientY - wiring.sy) > 4) wiring.moved = true;
+      renderEdges(); return;
+    }
+  }
+  async function onPointerUp(ev) {
+    if (panning) {
+      const moved = panning.moved; panning = null; stage.classList.remove('panning');
+      if (!moved) { /* 空白点击：清空选中 */ selectNode(null, false); }
+      return;
+    }
+    if (dragging) {
+      const moved = dragging.moved, id = dragging.id; dragging = null;
+      if (moved) {
+        applyLocalPositions(); savePositions();
+      } else {
+        const el = document.querySelector(`.dw-node[data-node-id="${cssEsc(id)}"]`);
+        if (el) selectNode(id, true);
+      }
+      return;
+    }
+    if (noteDrag) {
+      const moved = noteDrag.moved; noteDrag = null;
+      if (moved) saveResources();
+      return;
+    }
+    if (wiring) {
+      const w = wiring; wiring = null; stage.classList.remove('wiring');
+      const el = document.elementFromPoint(ev.clientX, ev.clientY);
+      const inSock = el && el.closest ? el.closest('.dw-socket.in') : null;
+      const targetNode = el && el.closest ? el.closest('.dw-node') : null;
+      if (inSock && w.moved) {
+        armedOut = null; updateArmClass(); renderEdges();
+        await connectPorts(w.from, inSock.dataset.node, w.stream);
+      } else if (targetNode && w.moved && targetNode.dataset.nodeId !== w.from) {
+        armedOut = null; updateArmClass(); renderEdges();
+        await connectPorts(w.from, targetNode.dataset.nodeId, w.stream);
+      } else {
+        renderEdges(); updateArmClass();
+        if (w.moved) { armedOut = null; updateArmClass(); }
+        else { tip('已选中输出端口 ' + w.stream + '（' + w.from + '），点击目标输入端口完成连线', ''); }
+      }
+    }
+  }
+
+  // ------------------------------------------------------------ 拖放资源创建
+  function onDragOver(ev) { ev.preventDefault(); stage.classList.add('drop-hot'); if (ev.dataTransfer) ev.dataTransfer.dropEffect = 'copy'; }
+  function onDrop(ev) {
+    ev.preventDefault(); stage.classList.remove('drop-hot');
+    const pos = toWorld(ev.clientX, ev.clientY);
+    let bodyId = '';
+    try { bodyId = ev.dataTransfer.getData('application/x-dw-body'); } catch (e) {}
+    if (bodyId && wbState) {
+      const b = (wbState.bodies || []).find((x) => x.id === bodyId); if (!b) return;
+      const { body, stream } = uniqueTemplateBody('copy');
+      body.role = b.role || body.role; body.fn = b.fn || body.fn;
+      if (b.params) body.params = clone(b.params);
+      if (b.behavior) { body.behavior = clone(b.behavior); body.behavior.output_stream = stream.name; }
+      if (b.subscribe) body.subscribe = clone(b.subscribe);
+      body.produce = [{ stream: stream.name, payload: 'snapshot' }];
+      createDraft(body, stream, { x: Math.round(pos.x - NODE_W / 2), y: Math.round(pos.y - 40) });
+      return;
+    }
+    let res = null;
+    try { const raw = ev.dataTransfer.getData('application/x-dw-res'); if (raw) res = JSON.parse(raw); } catch (e) {}
+    if (!res) return;
+    if (res.kind === 'template') {
+      const { body, stream } = uniqueTemplateBody('op');
+      createDraft(body, stream, { x: Math.round(pos.x - NODE_W / 2), y: Math.round(pos.y - 40) });
+    } else if (res.kind === 'stream') {
+      const { body, stream } = uniqueTemplateBody('stream');
+      body.subscribe = [{ stream: res.name, filter: null, backpressure: 'block' }];
+      body.role = '流消费者 · ' + res.name;
+      createDraft(body, stream, { x: Math.round(pos.x - NODE_W / 2), y: Math.round(pos.y - 40) });
+    } else if (res.kind === 'function') {
+      const { body, stream } = uniqueTemplateBody('fn');
+      body.params = Object.assign({}, body.params || {}, { expression: res.expression || '' });
+      body.role = '函数统一体 · ' + res.name;
+      createDraft(body, stream, { x: Math.round(pos.x - NODE_W / 2), y: Math.round(pos.y - 40) });
+    } else if (res.kind === 'event') {
+      layout.resources.notes.push({ text: '事件字典: ' + res.name + (res.payload ? ' ' + res.payload : ''), x: Math.round(pos.x), y: Math.round(pos.y) });
+      saveResources(); renderAll();
+    } else if (res.kind === 'note') {
+      const obj = res.data || { text: '便签' }; layout.resources.notes.push({ text: obj.text || '便签', x: Math.round(pos.x), y: Math.round(pos.y) });
+      saveResources(); renderAll();
+    } else if (res.kind === 'group') {
+      layout.resources.groups.push({ name: res.name || '分组', x: Math.round(pos.x), y: Math.round(pos.y), w: 340, h: 240 });
+      saveResources(); renderAll();
+    } else if (res.kind === 'layer') {
+      tip('层在左侧资源库中管理；删除层不改语义', '');
+    }
+  }
+
+  // ------------------------------------------------------------ 模式 / 观测
+  function setMode(md) {
+    mode = md || 'design';
+    const labels = {
+      design: '设计模式 · 自由画布（拖拽/连线/右键新建/右侧纯配置检查器）',
+      validate: '校验模式 · 点击右侧「1 校验」查看阵法/色身/算子线问题；问题面板在底部',
+      generate: '生成模式 · 点击右侧「3 保存并生成产物」或「配置期编译预览」',
+      test: '测试模式 · 点击右侧「2 测试」在真实生活环境运行合成 BarEvent',
+      review: '审查模式 · 点击右侧「审查同屏 diff/风险/测试」核对差异',
+      publish: '发布模式 · 填写人类审批人后点击「5 审查 + 发布」；未审批不会发布',
+      observe: '观测模式 · 只读观测叠加（默认关闭；仅消费引擎事件与快照）',
+    };
+    modeBanner.textContent = labels[mode] || labels.design;
+    modeBanner.classList.add('show');
+    stage.dataset.mode = mode;
+    const ov = $('observe-overlay');
+    if (mode === 'observe') {
+      if (ov) ov.style.display = 'block';
+      const t = $('observe-toggle'); if (t && !t.checked) { t.checked = true; }
+      startObservePoll();
+    } else {
+      if (ov) ov.style.display = 'none';
+      const t = $('observe-toggle'); if (t && t.checked) { t.checked = false; }
+      stopObservePoll();
+    }
+    renderStatus();
+  }
+  async function refreshObserve() {
+    if (mode !== 'observe') return;
+    try {
+      const r = await postJson('/api/debug/entot');
+      if (r && r.ok) {
+        const E = r.E || {}, N = r.N || {}, U = r.U || {};
+        const txt = `帧 ${E.frames || 0} · 引擎 ${JSON.stringify(N.engine || {})} · 槽 ${Object.keys(U.slots || {}).length} · 摘要 ${String(E.last_digest || '').slice(0, 12)}`;
+        const el = $('observe-data'); if (el) el.textContent = txt;
+        const mini = $('dw-mini-status'); if (mini && mode === 'observe') mini.textContent = '只读观测 · ' + txt;
+      }
+    } catch (e) {}
+  }
+  function startObservePoll() { stopObservePoll(); refreshObserve(); observeTimer = setInterval(refreshObserve, 1200); }
+  function stopObservePoll() { if (observeTimer) { clearInterval(observeTimer); observeTimer = null; } }
+
+  // ------------------------------------------------------------ 事件绑定
+  stage.addEventListener('pointerdown', onPointerDown);
+  window.addEventListener('pointermove', onPointerMove);
+  window.addEventListener('pointerup', onPointerUp);
+  stage.addEventListener('wheel', (ev) => {
+    ev.preventDefault();
+    const r = stage.getBoundingClientRect();
+    zoomAt(ev.deltaY < 0 ? 1.12 : 1 / 1.12, ev.clientX - r.left, ev.clientY - r.top);
+  }, { passive: false });
+  stage.addEventListener('scroll', () => {}, { passive: true });
+
+  stage.addEventListener('contextmenu', (ev) => {
+    ev.preventDefault();
+    const t = ev.target;
+    const nodeEl = t.closest('.dw-node');
+    if (nodeEl) { nodeMenu(nodeEl.dataset.nodeId, ev.clientX, ev.clientY); return; }
+    const noteEl = t.closest('.dw-note');
+    if (noteEl) {
+      const idx = parseInt(noteEl.dataset.noteIndex, 10);
+      showMenu([{ act: 'edit-note', label: '编辑便签' }, { sep: true }, { act: 'delete-note', label: '删除便签', danger: true }], ev.clientX, ev.clientY, { kind: 'note', idx });
+      return;
+    }
+    blankMenu(ev.clientX, ev.clientY, toWorld(ev.clientX, ev.clientY));
+  });
+  menuEl.addEventListener('click', async (ev) => {
+    const it = ev.target.closest('.dw-mi'); if (!it) return;
+    const act = it.dataset.dwAct, target = menuEl._target, wp = menuEl._world;
+    hideMenu();
+    if (target && target.kind === 'note') {
+      const idx = target.idx, nt = layout.resources.notes[idx]; if (!nt) return;
+      if (act === 'delete-note') { layout.resources.notes.splice(idx, 1); saveResources(); renderAll(); tip('便签已删除', 'ok'); }
+      if (act === 'edit-note') {
+        const text = await promptText('编辑便签', nt.text || '', '便签内容'); if (text === null) return;
+        nt.text = text; saveResources(); renderAll();
+      }
+      return;
+    }
+    handleMenuAction(act, target, wp);
+  });
+  document.addEventListener('pointerdown', (ev) => { if (!ev.target.closest('#design-context')) hideMenu(); }, true);
+
+  // 双击便签编辑 / 双击卡片头折叠
+  nodesEl.addEventListener('dblclick', (ev) => {
+    const head = ev.target.closest('.dw-head'); if (!head) return;
+    const nodeEl = head.closest('.dw-node'); if (!nodeEl) return;
+    const id = nodeEl.dataset.nodeId;
+    if (collapsed.has(id)) collapsed.delete(id); else collapsed.add(id);
+    renderAll();
+  });
+  notesEl.addEventListener('dblclick', async (ev) => {
+    const noteEl = ev.target.closest('.dw-note'); if (!noteEl) return;
+    const idx = parseInt(noteEl.dataset.noteIndex, 10), nt = layout.resources.notes[idx]; if (!nt) return;
+    const text = await promptText('编辑便签', nt.text || '', '便签内容'); if (text === null) return;
+    nt.text = text; saveResources(); renderAll();
+  });
+
+  // 资源库拖拽
+  const side = $('wb-side');
+  if (side) {
+    side.addEventListener('dragstart', (ev) => {
+      const t = ev.target.closest ? ev.target.closest('.dw-res') : null;
+      if (t && ev.dataTransfer) {
+        try { ev.dataTransfer.setData('application/x-dw-res', JSON.stringify({ kind: t.dataset.resKind, name: t.dataset.resName, data: t.dataset.resJson ? JSON.parse(decodeURIComponent(t.dataset.resJson)) : null })); } catch (e) {}
+      }
+      const item = ev.target.closest ? ev.target.closest('.item') : null;
+      if (item && ev.dataTransfer) { try { ev.dataTransfer.setData('application/x-dw-body', item.dataset.id); } catch (e) {} }
+    }, true);
+    side.addEventListener('click', async (ev) => {
+      const del = ev.target.closest ? ev.target.closest('.dw-del-layer') : null;
+      if (del) {
+        ev.preventDefault(); ev.stopPropagation();
+        const name = del.dataset.layer;
+        const r = await postJson('/api/workbench/layout', { action: 'delete_layer', name });
+        if (r && r.ok) { layout = normLayout(r); renderAll(); if (window.__wbRefresh) window.__wbRefresh(); tip('已删除层 ' + name + '（不改语义）', 'ok'); }
+        return;
+      }
+      const r = ev.target.closest ? ev.target.closest('.dw-res') : null;
+      if (r && r.dataset.resKind !== 'layer' && r.dataset.resKind !== 'template') {
+        tip('拖入右侧画布可在落点创建对应设计对象', '');
+      }
+    });
+  }
+  stage.addEventListener('dragover', onDragOver);
+  stage.addEventListener('dragleave', () => stage.classList.remove('drop-hot'));
+  stage.addEventListener('drop', onDrop);
+
+  // 顶部按钮
+  $('dw-fit').onclick = fit;
+  $('dw-zoom-in').onclick = () => zoomAt(1.2);
+  $('dw-zoom-out').onclick = () => zoomAt(1 / 1.2);
+  $('dw-cmd').onclick = () => { const b = $('cmd-palette-btn'); if (b) b.click(); };
+  const addAtCenter = (act) => handleMenuAction(act, { kind: 'blank' }, visibleCenterWorld());
+  $('dw-add-body').onclick = () => addAtCenter('new-body');
+  $('dw-add-stream').onclick = () => addAtCenter('new-stream');
+  $('dw-add-event').onclick = () => addAtCenter('new-event');
+  $('dw-add-fn').onclick = () => addAtCenter('new-function');
+  $('dw-add-group').onclick = () => addAtCenter('new-group');
+  $('dw-add-layer').onclick = () => addAtCenter('new-layer');
+  $('dw-add-note').onclick = () => addAtCenter('new-note');
+
+  // 对话框按钮 / 键盘
+  $('dw-dlg-ok').onclick = () => closeDialog($('dw-dlg-input').value);
+  $('dw-dlg-cancel').onclick = () => closeDialog(null);
+  $('dw-dlg-input').addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); closeDialog($('dw-dlg-input').value); }
+    if (ev.key === 'Escape') { ev.preventDefault(); closeDialog(null); }
+  });
+
+  document.addEventListener('keydown', (ev) => {
+    const tag = (ev.target && ev.target.tagName ? ev.target.tagName : '').toLowerCase();
+    const editing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k') {
+      ev.preventDefault(); const b = $('cmd-palette-btn'); if (b) b.click(); return;
+    }
+    if (editing) return;
+    if (ev.key === 'Escape') { hideMenu(); wiring = null; armedOut = null; stage.classList.remove('wiring'); updateArmClass(); renderEdges(); return; }
+    if (ev.key.toLowerCase() === 'r') {
+      const md = mode === 'observe' ? 'design' : 'observe';
+      const btn = document.querySelector(`#mode-bar button[data-mode="${md}"]`); if (btn) btn.click(); return;
+    }
+    if (['1', '2', '3', '4', '5'].includes(ev.key)) {
+      const map = { '1': 'free', '2': 'grid', '3': 'tree', '4': 'ring', '5': 'force' };
+      const kind = map[ev.key];
+      if (kind === 'free') tip('自由布局：拖拽任意卡片到任意位置（位置自动保存）', 'ok');
+      else applyAutoLayout(kind);
+    }
+  });
+
+  // 表单 → JSON 后同步草稿 id（不丢画布位置）
+  const buildBtn = $('wb-build');
+  if (buildBtn) buildBtn.addEventListener('click', () => {
+    setTimeout(() => {
+      try {
+        const body = JSON.parse(($('wb-body-json') || {}).value || '{}');
+        if (!body || !body.id) return;
+        if (drafts.has(activeId) && activeId !== body.id) {
+          const d = drafts.get(activeId); const oldKey = activeId;
+          drafts.delete(oldKey); delete posCache[oldKey]; collapsed.delete(oldKey);
+          d.body = body; drafts.set(body.id, d); posCache[body.id] = { x: d.x, y: d.y };
+          if (activeId === oldKey) activeId = body.id;
+          savePositions(); renderAll();
+        } else if (drafts.has(body.id)) {
+          drafts.get(body.id).body = body;
+        }
+      } catch (e) {}
+    }, 0);
+  });
+
+  // 与 workbench.js 同步
+  window.addEventListener('wb:state', (ev) => {
+    const d = ev.detail || {};
+    wbState = d.state; wbDesigner = d.designer || {};
+    layout = normLayout((wbDesigner && wbDesigner.layout) || {});
+    // 保留未保存到服务端的本地设计资源
+    composeNodes(); renderAll();
+    if (!didFit) setTimeout(() => { fit(); }, 0);
+    // 新发布/新生成的统一体成为当前选中项时，自动平移视口确保卡片可见（不改变缩放与节点坐标）
+    setTimeout(() => {
+      const n = activeId && nodes.find((x) => x.id === activeId);
+      const st = $('design-stage');
+      if (!n || !st) return;
+      const r = st.getBoundingClientRect();
+      const sx = n.x * zoom + panX, sy = n.y * zoom + panY;
+      const w = NODE_W * zoom, h = nodeHeight(n) * zoom;
+      if (sx < 20 || sx + w > r.width - 20 || sy < 20 || sy + h > r.height - 20) {
+        panX = Math.round(r.width / 2 - (n.x + NODE_W / 2) * zoom);
+        panY = Math.round(r.height / 2 - (n.y + nodeHeight(n) / 2) * zoom);
+        applyTransform();
+      }
+    }, 0);
+  });
+  window.addEventListener('wb:layout', (ev) => {
+    const lay = (ev.detail && ev.detail.layout) || null;
+    if (lay) { layout = normLayout(lay); renderAll(); }
+  });
+  window.addEventListener('wb:active', (ev) => {
+    const id = (ev.detail && ev.detail.id) || null;
+    activeId = id && (activeIds().has(id) || drafts.has(id)) ? id : null;
+    renderSelection();
+  });
+  window.addEventListener('wb:draft', (ev) => {
+    const d = ev.detail || {};
+    const pos = pendingCreatePos; pendingCreatePos = null;
+    createDraft(d.body, d.stream || null, pos);
+  });
+  window.addEventListener('wb:mode', (ev) => {
+    setMode((ev.detail && ev.detail.mode) || 'design');
+    if (mode === 'observe') refreshObserve();
+  });
+  window.addEventListener('wb:opened', () => {
+    if (!wbState) loadFromApi();
+    if (!didFit) setTimeout(fit, 30);
+  });
+  window.addEventListener('wb:closed', () => { hideMenu(); stopObservePoll(); });
+
+  async function loadFromApi() {
+    try {
+      const st = await postJson('/api/workbench/state');
+      const ds = await postJson('/api/workbench/designer');
+      if (st && st.ok) { wbState = st; wbDesigner = ds || {}; layout = normLayout((ds && ds.layout) || {}); composeNodes(); renderAll(); if (!didFit) setTimeout(fit, 0); }
+    } catch (e) {}
+  }
+
+  // 初始：默认就是设计工作台（设计模式）；用户关闭后回协议画布
+  setMode('design');
+  setTimeout(async () => {
+    if (window.openWorkbench) await window.openWorkbench();
+    else await loadFromApi();
+  }, 20);
+
+  // 自动化 / 调试入口（真实操作，不绕过引擎）
+  window.__designDebug = {
+    get nodes() { return nodes.map((n) => ({ id: n.id, x: n.x, y: n.y, draft: n.draft, subscribe: streamsOf(n.body, 'subscribe'), produce: streamsOf(n.body, 'produce') })); },
+    get edges() { return edges.map((e) => ({ from: e.from, to: e.to, stream: e.stream, external: !!e.external })); },
+    get layout() { return layout; },
+    get view() { return { zoom, panX, panY, mode, activeId, drafts: [...drafts.keys()] }; },
+    fit, zoomAt, setMode, connectPorts, applyAutoLayout, selectNode: (id) => selectNode(id, true),
+  };
+})();

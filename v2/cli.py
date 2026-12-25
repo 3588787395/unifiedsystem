@@ -213,7 +213,7 @@ def cmd_run(args: argparse.Namespace) -> int:
             engine.tick()
             engine.deliver()
             tick += 1
-            if tick % 10 == 0:
+            if tick % 50 == 0:
                 now = engine.clock()
                 # 运行时样本回到元统一体：in/out 计数来自引擎，不是画布猜的
                 _cfg = runtime.get("config") or {}
@@ -226,17 +226,34 @@ def cmd_run(args: argparse.Namespace) -> int:
                         for _k in ("subscribe", "produce"):
                             for _p in (_b.get(_k) or []):
                                 if isinstance(_p, dict): _refs.append({"body": _b.get("id"), "kind": _k, "stream": _p.get("stream")})
-                from .seal.port_linter import lint_ports
-                from .runtime.observation_window import observation_window
+                from v2.seal.port_linter import lint_ports
+                from v2.runtime.observation_window import observation_window
                 _pl = lint_ports(_cfg)
+                _ops = list(engine.op_trace)[-20:]
+                _evs = list(engine.event_trace)[-40:]
+                def _brief(st):
+                    if not isinstance(st, dict):
+                        return st
+                    try:
+                        if len(json.dumps(st, ensure_ascii=False, default=str)) <= 1500:
+                            return st
+                    except Exception:
+                        pass
+                    return {"_truncated": True, "keys": list(st)[:12]}
+                def _slot_values(st):
+                    if not isinstance(st, dict):
+                        return {}
+                    if any(x in st for x in ("L", "E", "C", "B", "S", "V")):
+                        return {k: _brief(st.get(k, {})) for k in ("L", "E", "C", "B", "S", "V")}
+                    return {"L": _brief(st)}
                 sample = {"observation": observation_window(engine), "counters": engine.counters, "timer": engine.timer.stats(), "graph_version": engine.graph_version,
-                          "op_trace": list(engine.op_trace), "event_trace": list(engine.event_trace),
+                          "op_trace": _ops, "event_trace": _evs,
                           "port_errors": _pl.get("problems") or [], "ports": _ports, "port_refs": _refs,
-                          "fn_trace": [{"body": x.get("body"), "fn_calls": 1, "elapsed_ms": x.get("elapsed_ms"), "in_kind": x.get("kind"), "out_kinds": [o.get("kind") for o in x.get("outputs") or []]} for x in engine.op_trace],
+                          "fn_trace": [{"body": x.get("body"), "fn_calls": 1, "elapsed_ms": x.get("elapsed_ms"), "in_kind": x.get("kind"), "out_kinds": [o.get("kind") for o in x.get("outputs") or []]} for x in _ops],
                           "states": {bid: {"slots": ["L", "E", "C", "B", "S", "V"],
-                                           "slot_values": {k: ((getattr(inst, "state", {}) or {}).get(k) if isinstance(getattr(inst, "state", None), dict) and any(x in (getattr(inst, "state", {}) or {}) for x in ("L", "E", "C", "B", "S", "V")) else (getattr(inst, "state", None) if k == "L" else {})) for k in ("L", "E", "C", "B", "S", "V")},
+                                           "slot_values": _slot_values(getattr(inst, "state", None)),
                                            "snapshot_bytes": len(inst.snapshot_bytes()) if hasattr(inst, "snapshot_bytes") else 0,
-                                           "state": getattr(inst, "state", None)} for bid, inst in engine.bodies.items()}}
+                                           "state": _brief(getattr(inst, "state", None))} for bid, inst in engine.bodies.items()}}
                 engine.publish("engine.runtime", engine._envelope("State", "RuntimeSample", "engine", sample, now))
                 # 统一体观测样本（V10 详情：state 快照 / 最近事件 / 异常）——来自真实运行对象
                 # 走 engine.runtime（元统一体已订阅的运行期通道），不发到渲染帧流

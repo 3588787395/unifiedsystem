@@ -88,10 +88,41 @@
   <div id="entot-T">T 定时器：-</div><div id="entot-U">U 六槽：-</div><div id="entot-P">P 端口：-</div><div id="entot-F">F 函数：-</div>
 </div>
 <div id="wb-overlay">
-    <div id="wb-head"><div><b>配置工作台</b><span class="hint">编辑 → 校验 → 测试 → 生成 → 应用（全程写配置，不手写代码）</span></div><button id="wb-head-close">✕ 关闭</button></div>
+    <div id="wb-head"><div><b>统一体系统 v2 · 自由设计工作台（配置工作台）</b><span class="hint">设计画布（拖拽移动 / 端口拖线 / 右键新建）→ 校验 → 测试 → 生成 → 发布（全程写配置，不手写代码）</span></div><button id="wb-head-close">✕ 关闭并返回协议画布</button></div>
     <div id="wb-body">
       <div id="wb-side"></div>
+      <div id="design-center">
+        <div id="design-topbar">
+          <span class="dw-brand">自由设计画布</span>
+          <button id="dw-add-body">＋ 统一体</button>
+          <button id="dw-add-stream">＋ 流</button>
+          <button id="dw-add-event">＋ 事件</button>
+          <button id="dw-add-fn">＋ 函数</button>
+          <button id="dw-add-group">＋ 分组</button>
+          <button id="dw-add-layer">＋ 层</button>
+          <button id="dw-add-note">＋ 便签</button>
+          <span class="dw-sep"></span>
+          <button id="dw-fit">适应</button>
+          <button id="dw-zoom-out">－</button><span id="dw-zoom">100%</span><button id="dw-zoom-in">＋</button>
+          <button id="dw-cmd">命令 Ctrl+K</button>
+          <span id="dw-mini-status">加载中…</span>
+        </div>
+        <div id="design-stage" tabindex="0">
+          <div id="design-world">
+            <svg id="design-edges" width="4000" height="3000" aria-hidden="true"></svg>
+            <div id="design-groups"></div>
+            <div id="design-nodes"></div>
+            <div id="design-notes"></div>
+          </div>
+          <div id="design-empty-hint">空白自由画布 · 拖入左侧资源 / 右键空白新建 / 拖端口连线 / 右键卡片操作</div>
+          <div id="dw-mode-banner"></div>
+          <div id="design-tip"></div>
+          <div id="design-context" class="dw-menu" style="display:none"></div>
+        </div>
+        <div id="design-status">设计模式 · 体 0 · 流 0 · 层 0</div>
+      </div>
       <div id="wb-main">
+        <div id="wb-inspector-head"><b>检查器 / 统一体配置</b><span id="wb-active-label">未选择统一体</span></div>
         <div id="wb-form">
           <label>id<input id="f-id" /></label>
           <label>fnRef<input id="f-fn" /></label>
@@ -151,11 +182,13 @@
       </div>
     </div>
   </div>
+  <div id="dw-dialog" aria-hidden="true"><div class="dw-dlg-box"><div id="dw-dlg-title">输入</div><textarea id="dw-dlg-input" rows="3"></textarea><div class="dw-dlg-actions"><button id="dw-dlg-ok" type="button">确定</button><button id="dw-dlg-cancel" type="button">取消</button></div></div></div>
   <div id="design-overlay">
     <div id="design-view"></div>
   </div>
   <script src="design-view.js"></script>
   <script src="workbench.js"></script>
+  <script src="design-workbench.js"></script>
   <script src="terminal.js"></script>
 </body>
 </html>

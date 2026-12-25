@@ -79,7 +79,6 @@ class MetaBody:
                 out.append({"stream": PROBLEM_STREAM, "kind": EVENT_KIND_PROBLEM, "payload": {"ok": False, "rules": rules, "problems": problems, "config_digest": digest(config)}})
         elif kind == "RuntimeSample":
             self.state["运行"] = event.get("payload", {})
-            out.append({"stream": FRAME_STREAM, "kind": "RenderFrame", "payload": self._frame()})
         elif kind == "EvidenceUpdate":
             self.state["证据"].update(event.get("payload", {}).get("bodies", {}))
             out.append({"stream": FRAME_STREAM, "kind": "RenderFrame", "payload": self._frame()})
@@ -97,7 +96,6 @@ class MetaBody:
                 self.state["异常"][bid] = payload["anomaly"]
             elif bid in self.state["异常"]:
                 self.state["异常"].pop(bid, None)
-            out.append({"stream": FRAME_STREAM, "kind": "RenderFrame", "payload": self._frame()})
         elif kind == EVENT_KIND_TIMER:
             self.state["管线状态"]["autovalidate"] = event.get("payload", {}).get("ts")
         return self.state, out

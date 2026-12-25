@@ -1,7 +1,7 @@
 """A1–A6 演化/版本/审计链：生命周期状态机、原子变更记录、回滚、migration 门禁、哈希链审计。"""
 from __future__ import annotations
 
-import fcntl
+from ._fcntl_compat import fcntl
 import hashlib
 import json
 import os

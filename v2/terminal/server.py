@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import http.server
 import json
+import math
 import threading
 from pathlib import Path
 from typing import Any
@@ -20,20 +21,77 @@ FRAME_KIND = "RenderFrame"
 
 
 class ExportSink:
-    """渲染帧出口：终端自身只登记收到的帧，不做任何加工。"""
+    """渲染帧出口：终端自身只登记收到的帧，不做任何加工。
+
+    帧历史有界（默认 128 帧），并维护图元索引，避免全量 RenderFrame 无界堆积；
+    WebSocket 广播采用 latest-wins 合并，慢客户端不会拖垮服务线程。
+    """
+
+    MAX_FRAMES = 128
 
     def __init__(self) -> None:
         self.frames: list[dict[str, Any]] = []
+        self.frames_seen: int = 0
+        self.primitives: dict[str, dict[str, Any]] = {}
         self.clients: set[Any] = set()
         self.loop: asyncio.AbstractEventLoop | None = None
         self.offline: bool = True
+        self._lock = threading.Lock()
+        self._pending_payload: str | None = None
+        self._scheduled: bool = False
+
+    def __getstate__(self) -> dict[str, Any]:
+        state = self.__dict__.copy()
+        state.pop("_lock", None)
+        state["loop"] = None
+        state["clients"] = set()
+        state["_scheduled"] = False
+        state["_pending_payload"] = None
+        return state
+
+    def __setstate__(self, state: dict[str, Any]) -> None:
+        self.__dict__.update(state)
+        self._lock = threading.Lock()
+
+    def _apply_frame(self, frame: dict[str, Any]) -> None:
+        for op in frame.get("ops", []) or []:
+            kind = op.get("op")
+            if kind in ("add", "update"):
+                prim = op.get("primitive")
+                if isinstance(prim, dict) and prim.get("id") is not None:
+                    self.primitives[str(prim["id"])] = prim
+            elif kind == "remove":
+                self.primitives.pop(str(op.get("id")), None)
 
     def on_frame(self, frame: dict[str, Any]) -> None:
+        self._apply_frame(frame)
         self.frames.append(frame)
+        if len(self.frames) > self.MAX_FRAMES:
+            del self.frames[: len(self.frames) - self.MAX_FRAMES]
+        self.frames_seen += 1
         if self.offline or self.loop is None:
             return
         payload = json.dumps({"kind": FRAME_KIND, "ops": frame.get("ops", []), "digest": frame.get("digest", "")}, ensure_ascii=False)
-        asyncio.run_coroutine_threadsafe(self._broadcast(payload), self.loop)
+        with self._lock:
+            self._pending_payload = payload
+            if self._scheduled:
+                return
+            self._scheduled = True
+        try:
+            asyncio.run_coroutine_threadsafe(self._flush_latest(), self.loop)
+        except Exception:
+            with self._lock:
+                self._scheduled = False
+
+    async def _flush_latest(self) -> None:
+        while True:
+            with self._lock:
+                payload = self._pending_payload
+                self._pending_payload = None
+                if payload is None:
+                    self._scheduled = False
+                    return
+            await self._broadcast(payload)
 
     async def _broadcast(self, payload: str) -> None:
         dead = []
@@ -45,11 +103,15 @@ class ExportSink:
         for client in dead:
             self.clients.discard(client)
 
+    def primitives_snapshot(self) -> list[dict[str, Any]]:
+        with self._lock:
+            return list(self.primitives.values())
+
     def collate(self, runtime: dict[str, Any]) -> dict[str, Any]:
         """终端的 fn：订阅渲染帧 + 运行时样本，产出终端视图事件（不计算，只搬运）。"""
         return {
             "kind": FRAME_KIND,
-            "frames_seen": len(self.frames),
+            "frames_seen": self.frames_seen,
             "runtime_keys": sorted(runtime),
         }
 
@@ -121,8 +183,18 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *_args: Any) -> None:  # 静默
         return
 
+    @staticmethod
+    def _finite(value: Any) -> Any:
+        if isinstance(value, float) and (math.isnan(value) or math.isinf(value)):
+            return None
+        if isinstance(value, dict):
+            return {k: _StaticHandler._finite(v) for k, v in value.items()}
+        if isinstance(value, (list, tuple)):
+            return [_StaticHandler._finite(v) for v in value]
+        return value
+
     def _json(self, result: dict[str, Any], status: int = 200) -> None:
-        raw = json.dumps(result, ensure_ascii=False).encode("utf-8")
+        raw = json.dumps(self._finite(result), ensure_ascii=False, allow_nan=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(raw)))
@@ -155,8 +227,20 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
                 events.append({"id": f"template:{i}", "kind": "TestResultEvent", "subject": "meta.self", "payload": t,
                                "stream": "meta.self.tests", "queue": "pipeline.generate", "consumer": "meta.self"})
             events.extend(list(rt.get("event_trace") or []))
+            def _brief_ev(e: Any) -> dict[str, Any]:
+                out = {k: e.get(k) for k in ("id", "kind", "subject", "stream", "queue", "consumer", "outputs")}
+                pl = e.get("payload")
+                try:
+                    if len(json.dumps(pl, ensure_ascii=False, default=str)) <= 300:
+                        out["payload"] = pl
+                    elif isinstance(pl, dict):
+                        out["payload"] = {"_keys": list(pl)[:10], "ok": pl.get("ok"), "all_ok": pl.get("all_ok")}
+                except Exception:
+                    out["payload"] = None
+                return out
+            brief_events = [_brief_ev(e) for e in events[-60:]]
             self._json({"ok": True,
-                        "E": {"events": events, "template_tests": last_template_test_results(), "definition_tests": last_definition_test_results(), "test_registry": registry_events(), "frames": st.get("frames", 0), "last_digest": st.get("last_digest", "")},
+                        "E": {"events": brief_events, "template_tests": last_template_test_results(), "definition_tests": last_definition_test_results(), "test_registry": registry_events(), "frames": st.get("frames", 0), "last_digest": st.get("last_digest", "")},
                         "N": {"observation": observation_window_from_sample(rt), "engine": rt.get("counters") or {}, "timer": rt.get("timer"), "graph_version": rt.get("graph_version"), "frames": st.get("frames", 0), "last_digest": st.get("last_digest", ""), "timer_triggers": (rt.get("timer") or {}).get("fired") if isinstance(rt.get("timer"), dict) else None},
                         "O": {"generated": list(st.get("generated") or [])[:16], "fn_trace": rt.get("fn_trace") or [], "op_trace": rt.get("op_trace") or []},
                         "T": {"last_digest": st.get("last_digest", ""), "timer_samples": rt.get("timer"), "registered": (rt.get("timer") or {}).get("registered") if isinstance(rt.get("timer"), dict) else None},
@@ -354,15 +438,8 @@ class TerminalServer:
             self.sink.loop = None
 
     def all_primitives(self) -> list[dict[str, Any]]:
-        """首屏同步：把已投递的帧按顺序重放成当前图元集合（只搬运，不计算）。"""
-        state: dict[str, dict[str, Any]] = {}
-        for frame in self.sink.frames:
-            for op in frame.get("ops", []):
-                if op.get("op") in ("add", "update"):
-                    state[op["primitive"]["id"]] = op["primitive"]
-                elif op.get("op") == "remove":
-                    state.pop(op.get("id"), None)
-        return list(state.values())
+        """首屏同步：返回按帧增量维护的当前图元集合（只搬运，不计算）。"""
+        return self.sink.primitives_snapshot()
 
     def url(self) -> str:
         return f"http://{self.host}:{self.port}/?ws={self.ws_port}"
