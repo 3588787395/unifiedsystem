@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import difflib
 import hashlib
 import json
 import math
@@ -1579,6 +1580,7 @@ class Workbench:
     def ai_propose(self, prompt: str = "") -> dict[str, Any]:
         prompt = str(prompt or "")
         t = copy.deepcopy(self.templates()["rolling_indicator"])
+        baseline = copy.deepcopy(t)
         body = t["body"]
         suffix = re.sub(r"[^a-z0-9]", "", prompt.lower())[:8] or "probe"
         body["id"] = f"ai.{suffix}"; body["fn"] = f"sdk.factor.ai_{suffix}"
@@ -1590,10 +1592,34 @@ class Workbench:
                   "changed_fields": ["id", "fn", "behavior.output_stream", "behavior.output_field", "produce", "stream.name"],
                   "mutates_config": False, "mutates_artifact": False, "requires_review": True}
         risk = {"level": "medium", "items": ["新增配置体与事件流，需通过阵法/色身/生活环境三层结界", "采纳后仍是未发布候选，须人类审批并走发布向导"], "requires_human_approval": True}
-        return {"ok": True, "proposal": {"body": body, "stream": t["stream"], "streams": [t["stream"]],
-                                         "rationale": rationale, "impact": impact, "risk": risk},
-                "rationale": rationale, "impact": impact, "risk": risk,
-                "whitelist": ["readDefinition", "searchDefinitions", "proposeDefinition", "validateDefinition", "testDefinition", "generatePreview"]}
+        try:
+            b1 = yaml.safe_dump({"body": baseline["body"], "stream": baseline["stream"]}, allow_unicode=True, sort_keys=True).splitlines()
+            b2 = yaml.safe_dump({"body": body, "stream": t["stream"]}, allow_unicode=True, sort_keys=True).splitlines()
+            patch_preview = list(difflib.unified_diff(b1, b2, fromfile="template/rolling_indicator", tofile=body["id"], lineterm=""))
+        except Exception:
+            patch_preview = []
+        raw_val = self.validate_payload({"body": body, "streams": [t["stream"]]})
+        validation = {"ok": bool(raw_val.get("ok")), "rules": raw_val.get("rules"),
+                      "problems": (raw_val.get("problems") or [])[:2], "operator_layer": raw_val.get("operator_layer")}
+        if validation["ok"]:
+            raw_test = self.test_body(body, [t["stream"]])
+            test_result = {"ok": bool(raw_test.get("ok")), "outputs_count": raw_test.get("outputs_count"),
+                           "inputs": raw_test.get("inputs"), "expected_outputs": raw_test.get("expected_outputs"),
+                           "same_engine": raw_test.get("same_engine"), "runner_id": raw_test.get("runner_id"),
+                           "stage": raw_test.get("stage"), "rules": raw_test.get("rules"),
+                           "problems": (raw_test.get("problems") or [])[:2]}
+        else:
+            test_result = {"ok": False, "skipped": True, "detail": "validation failed"}
+        canvas_highlight = {"action": "add_card_and_edge", "body_id": body["id"], "streams": [t["stream"]["name"]],
+                            "highlight": True, "preview": True}
+        proposal = {"body": body, "stream": t["stream"], "streams": [t["stream"]],
+                    "rationale": rationale, "impact": impact, "risk": risk,
+                    "patch_preview": patch_preview, "canvas_highlight": canvas_highlight,
+                    "validation": validation, "test_result": test_result}
+        return {"ok": True, "proposal": proposal, "rationale": rationale, "impact": impact, "risk": risk,
+                "patch_preview": patch_preview, "canvas_highlight": canvas_highlight,
+                "validation": validation, "test_result": test_result,
+                "whitelist": ["readDefinition", "searchDefinitions", "proposeDefinition", "previewPatch", "highlightCanvas", "validateDefinition", "testDefinition", "generatePreview"]}
 
     def ai_decide(self, decision: str = "reject", proposal: dict[str, Any] | None = None, actor: str = "user", reason: str = "") -> dict[str, Any]:
         """H17 AI 建议采纳/拒绝后端入口：只允许经 Definition API 改定义；拒绝绝不改配置。"""

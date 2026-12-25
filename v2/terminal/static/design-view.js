@@ -5,6 +5,7 @@
 (function () {
   const NS = 'http://www.w3.org/2000/svg';
   const COLORS = { blue: '#4b6bff', amber: '#e0b341', red: '#e74c3c', green: '#2ecc71' };
+  let selectFn = null;
 
   function el(tag, cls, text) {
     const n = document.createElement(tag);
@@ -27,6 +28,7 @@
       container.innerHTML = '<div class="pdv-empty">协议可视化数据未下发（table.visual 缺失）。</div>';
       return;
     }
+    selectFn = select;
     container.innerHTML = '';
     const root = el('div', 'pdv-root');
     const top = el('div', 'pdv-top');
@@ -636,5 +638,5 @@
     }
   }
 
-  window.ProtocolDesignView = { mount };
+  window.ProtocolDesignView = { mount, highlightNode: (id) => { if (!selectFn || !id) return false; selectFn({ type: 'node', id }); return true; } };
 })();

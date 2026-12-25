@@ -225,11 +225,12 @@ def main() -> int:
             with page.expect_response(lambda r: "/api/workbench/ai_propose" in r.url) as ri: page.click("#ai-propose")
             ai = ri.value.json(); responses["ai_propose"] = ai; page.wait_for_timeout(150)
             ai_meta = page.locator("#ai-meta").inner_text()
+            ai_hl = page.locator("#ai-canvas-highlight").inner_text()
             page.click("#ai-detail"); page.wait_for_timeout(100); ai_detail = page.locator("#ai-meta").inner_text()
             with page.expect_response(lambda r: "/api/workbench/ai_decision" in r.url) as ri: page.click("#ai-reject")
             ai_rej = ri.value.json(); responses["ai_reject"] = ai_rej; page.wait_for_timeout(150)
-            rec("18_ai_propose_and_reject", ai.get("ok") is True and "已拒绝" in page.locator("#ai-proposal").inner_text() and "理由" in ai_meta and "风险" in ai_meta and "rationale" in ai_detail and ai_rej.get("ok") is True and ai_rej.get("decision") == "rejected",
-                {"ok": ai.get("ok"), "text": page.locator("#ai-proposal").inner_text()[:80], "meta": ai_meta[:120], "detail": ai_detail[:120], "reject_audited": ai_rej.get("ok")})
+            rec("18_ai_propose_and_reject", ai.get("ok") is True and "已拒绝" in page.locator("#ai-proposal").inner_text() and "理由" in ai_meta and "风险" in ai_meta and "patch" in ai_meta and "测试" in ai_meta and "画布高亮" in ai_hl and bool(ai.get("patch_preview")) and (ai.get("test_result") or {}).get("ok") is True and "rationale" in ai_detail and "patch_preview" in ai_detail and ai_rej.get("ok") is True and ai_rej.get("decision") == "rejected",
+                {"ok": ai.get("ok"), "text": page.locator("#ai-proposal").inner_text()[:80], "meta": ai_meta[:160], "highlight": ai_hl[:120], "detail": ai_detail[:120], "test_result": ai.get("test_result"), "reject_audited": ai_rej.get("ok")})
             # 19 一键修复/校验建议（H9）
             with page.expect_response(lambda r: "/api/workbench/autofix" in r.url) as ri: page.click("#wb-autofix")
             af = ri.value.json(); responses["autofix"] = af; page.wait_for_timeout(120)
@@ -448,7 +449,7 @@ def main() -> int:
             comp = ri.value.json(); page.wait_for_timeout(120)
             with page.expect_response(lambda r: "/api/workbench/views" in r.url) as ri: page.click("#wb-views")
             views = ri.value.json(); page.wait_for_timeout(120)
-            required_controls = ["#wb-new", "#wb-new-blank", "#wb-save", "#wb-apply", "#wb-validate", "#wb-test", "#wb-publish", "#wb-rollback", "#wb-audit", "#wb-undo", "#wb-redo", "#wb-preview", "#wb-autofix", "#wb-collab", "#wb-refactor", "#wb-delete", "#dsl-export", "#dsl-import", "#wb-compile", "#wb-views", "#wb-review", "#wb-review-action", "#wb-review-state", "#ai-detail", "#ai-meta", "#edge-add", "#layer-add", "#wz-add", "#wb-stream-draft", "#expr-run", "#batch-apply", "#ref-apply-inline"]
+            required_controls = ["#wb-new", "#wb-new-blank", "#wb-save", "#wb-apply", "#wb-validate", "#wb-test", "#wb-publish", "#wb-rollback", "#wb-audit", "#wb-undo", "#wb-redo", "#wb-preview", "#wb-autofix", "#wb-collab", "#wb-refactor", "#wb-delete", "#dsl-export", "#dsl-import", "#wb-compile", "#wb-views", "#wb-review", "#wb-review-action", "#wb-review-state", "#ai-detail", "#ai-meta", "#ai-canvas-highlight", "#edge-add", "#layer-add", "#wz-add", "#wb-stream-draft", "#expr-run", "#batch-apply", "#ref-apply-inline"]
             missing_controls = [sel for sel in required_controls if page.locator(sel).count() == 0]
             cmds = json.loads(page.evaluate("fetch('/api/workbench/commands').then(r=>r.text())"))
             api_ops = page.locator("#api-ops .api-op"); api_list = [api_ops.nth(i).get_attribute("data-api") for i in range(api_ops.count())]
