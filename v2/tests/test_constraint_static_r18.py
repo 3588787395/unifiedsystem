@@ -77,7 +77,7 @@ def test_m3_meta_codegen_has_no_concrete_behavior_template_names():
     for banned in ("factor.ma20", "factor_ma20", "src.signal", "exec.order", "factor_calc", "ma20", "SH000001"):
         assert banned not in tpl, f"codegen_templates 仍内置业务名/默认参数: {banned}"
     meta_srcs = "\n".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "v2/meta").glob("*.py")))
-    assert re.findall(r"\b[A-Z][A-Za-z0-9_]*Event\b", meta_srcs) == []
+    assert set(re.findall(r"\b[A-Z][A-Za-z0-9_]*Event\b", meta_srcs)) <= {"ControlEvent"}, "元统一体仅允许协议级 ControlEvent，不得含业务事件名"
     dash = yaml.safe_load((ROOT / "v2/config/bodies/dashboard_view/body.yaml").read_text(encoding="utf-8"))
     beh = dash["behavior"]
     assert beh["pad_map"]["FactorEvent"] == "ma20" and beh["stream_sources"]["factor.ma20"] == "factor_calc"

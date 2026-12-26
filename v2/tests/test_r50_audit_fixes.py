@@ -16,7 +16,7 @@ PY = sys.executable
 
 def test_p0_1_meta_and_codegen_no_business_or_event_literals():
     meta_src = "\n".join(p.read_text(encoding="utf-8") for p in sorted((V2 / "meta").glob("*.py")))
-    assert re.findall(r"\b[A-Z][A-Za-z0-9_]*Event\b", meta_src) == []
+    assert set(re.findall(r"\b[A-Z][A-Za-z0-9_]*Event\b", meta_src)) <= {"ControlEvent"}, "元统一体仅允许协议级 ControlEvent，不得含业务事件名"
     tpl = (V2 / "resources" / "codegen_templates.py").read_text(encoding="utf-8")
     names = ["rolling_indicator", "tick_source", "factor_sink", "delta_source", "recorder", "signal_source", "delay_feedback", "materializer", "dashboard_view", "signal_pool", "exec_order", "factor_perf"]
     assert [n for n in names if n in tpl] == []
