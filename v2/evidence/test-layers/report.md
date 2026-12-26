@@ -41,7 +41,7 @@
 - `test_stream_name_safety.py` — 3 用例，sha256 `fbbe1294fa297f2c…`，mtime_ns `1797905344550274000`
 - `test_workbench_engine_test_body.py` — 3 用例，sha256 `d99820fab78b8557…`，mtime_ns `1797908441357089000`
 - `test_r49_strict_audit_fixes.py` — 7 用例，sha256 `7ba8e9734c69becc…`，mtime_ns `1797905344550274000`
-- `test_r50_audit_fixes.py` — 7 用例，sha256 `7c2f2b55b342409a…`，mtime_ns `1798185639720512000`
+- `test_r50_audit_fixes.py` — 7 用例，sha256 `8cf823484c2e7de9…`，mtime_ns `1798291200073571000`
 - `test_r51_audit_fixes.py` — 6 用例，sha256 `91cea6e9ad5a9d25…`，mtime_ns `1797905344550274000`
 - `test_r52_audit_fixes.py` — 21 用例，sha256 `b0f0d5c01dfb244b…`，mtime_ns `1798165028793240000`
 - `test_r53_audit_fixes.py` — 10 用例，sha256 `42e4b6960b7a30cd…`，mtime_ns `1798189853386249000`
@@ -90,7 +90,7 @@
 - `test_stage3_live_and_stage4_independent.py` — 8 用例，sha256 `50d42678ec33bf1e…`，mtime_ns `1798185639743638000`
 - `test_determinism_strong_assertions.py` — 3 用例，sha256 `ae48a5951f04ad5e…`，mtime_ns `1797641370914397000`
 - `test_r16_strict_gaps.py` — 6 用例，sha256 `baa7f91bfd48fb42…`，mtime_ns `1798185639692241000`
-- `test_constraint_static_r18.py` — 10 用例，sha256 `e0619bbd4567314b…`，mtime_ns `1798186389777589000`
+- `test_constraint_static_r18.py` — 10 用例，sha256 `0669c9c9687d156a…`，mtime_ns `1798290804108267000`
 - `test_progress_board_r19.py` — 1 用例，sha256 `dc786411ae6836f2…`，mtime_ns `1798185639677932000`
 - `test_r20_governance_gates.py` — 3 用例，sha256 `d50e56e9f28d3fa6…`，mtime_ns `1798185639695460000`
 - `test_r21_remaining_static.py` — 6 用例，sha256 `12b3d606e73541ef…`，mtime_ns `1798185639704253000`
