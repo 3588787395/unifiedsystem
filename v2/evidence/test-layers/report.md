@@ -57,7 +57,7 @@
 - `test_port_linter.py` — 14 用例，sha256 `31e6721f90e29725…`，mtime_ns `1798161837855398000`
 - `test_viz_template_check.py` — 31 用例，sha256 `7d8476b476cc0707…`，mtime_ns `1798189616275335000`
 
-## L4 白盒（40 文件 / 356 用例）
+## L4 白盒（41 文件 / 365 用例）
 
 - `test_engine.py` — 12 用例，sha256 `859de97fd242fc3f…`，mtime_ns `1797599962677743000`
 - `test_stage2_fullspace.py` — 15 用例，sha256 `7b4cc0cb227f9ca4…`，mtime_ns `1797601359405581000`
@@ -98,7 +98,8 @@
 - `test_r23_t1_test_body.py` — 3 用例，sha256 `3a0e8a03c0d06ca1…`，mtime_ns `1797905344550274000`
 - `test_r24_static_gates.py` — 5 用例，sha256 `40ca58b484d069d7…`，mtime_ns `1798185639707131000`
 - `test_r95_design_canvas_gaps.py` — 4 用例，sha256 `53a09480abb3263f…`，mtime_ns `1798261369622934000`
-- `test_r96_control_and_history.py` — 8 用例，sha256 `93bd641bac12239b…`，mtime_ns `1798270112236972000`
+- `test_r96_control_and_history.py` — 8 用例，sha256 `891cccfb5b639a42…`，mtime_ns `1798276940423321000`
+- `test_r97_hot_update_and_timer.py` — 9 用例，sha256 `488c3ea0cf8869bd…`，mtime_ns `1798277066920877000`
 
 ## L5 时间旅行（3 文件 / 55 用例）
 
