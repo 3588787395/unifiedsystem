@@ -44,6 +44,7 @@
   // 完整画布编辑历史：位置/布局/资源/草稿/折叠/多选，统一由 pushHistory 入栈
   const layoutPast = [], layoutFuture = [];
   const runtimeControl = {}; // R96 运行期 ControlEvent 可见证据：id -> {enabled,backlog_depth,dropped,replayed,capacity}
+  const liveValidation = {}; // R99 H9 编辑即校验：id -> {ok, problems}（卡片角标即时显示问题）
   const runtimeTimers = {};
 
   function normRes(r) {
@@ -262,6 +263,8 @@
   function nodeHtml(n) {
     const b = n.body || {}, inp = streamsOf(b, 'subscribe'), outp = streamsOf(b, 'produce');
     const co = collapsed.has(n.id), h = nodeHeight(n), st = bodyStatus(n);
+    const lv = liveValidation[n.id];
+    const liveBadge = (lv && !lv.ok) ? `<span class="dw-live-badge" title="编辑即校验：${esc((lv.problems || []).map((p) => (p.rule || '') + ' ' + (p.detail || '')).join('；').slice(0, 180))}">实时问题 ${(lv.problems || []).length}</span>` : '';
     const dis = (layout.resources.disabled || []).includes(n.id);
     const badge = dis ? { cls: 'disabled', label: '已禁用' } : st;
     const rc = runtimeControl[n.id];
@@ -272,8 +275,8 @@
       const rcDetail = `ControlEvent 运行态：enabled=${rc.enabled} backlog=${rc.backlog_depth || 0} dropped=${rc.dropped || 0} replayed=${rc.replayed || 0} hot_updates=${hotN}`;
       if (rcLabel) rcBadge = `<span class="dw-ctrl-badge" title="${esc(rcDetail)}">${esc(rcLabel)}</span>`;
     }
-    let htm = `<div class="dw-node ${st.dot} ${n.draft ? 'draft' : ''} ${dis ? 'disabled' : ''} ${activeId === n.id ? 'active' : ''} ${multiSelected.has(n.id) ? 'multi-selected' : ''} ${co ? 'collapsed' : ''}" data-node-id="${esc(n.id)}" data-draft="${n.draft ? 1 : 0}" data-fn="${esc(b.fn || '')}" data-role="${esc(b.role || '')}" style="left:${n.x}px;top:${n.y}px;width:${NODE_W}px;height:${h}px">`;
-    htm += `<div class="dw-head" title="拖拽移动 · 单击选中 · 双击折叠 · 右键更多"><div><div class="dw-title">${esc(n.id)}</div><div class="dw-sub">${esc(b.role || '统一体')} · ${esc(b.fn || '—')}</div></div><span class="dw-badge ${badge.cls}">${badge.label}</span>${rcBadge}</div>`;
+    let htm = `<div class="dw-node ${st.dot} ${n.draft ? 'draft' : ''} ${dis ? 'disabled' : ''} ${(lv && !lv.ok) ? 'has-live-issue' : ''} ${activeId === n.id ? 'active' : ''} ${multiSelected.has(n.id) ? 'multi-selected' : ''} ${co ? 'collapsed' : ''}" data-node-id="${esc(n.id)}" data-draft="${n.draft ? 1 : 0}" data-fn="${esc(b.fn || '')}" data-role="${esc(b.role || '')}" style="left:${n.x}px;top:${n.y}px;width:${NODE_W}px;height:${h}px">`;
+    htm += `<div class="dw-head" title="拖拽移动 · 单击选中 · 双击折叠 · 右键更多"><div><div class="dw-title">${esc(n.id)}</div><div class="dw-sub">${esc(b.role || '统一体')} · ${esc(b.fn || '—')}</div></div><span class="dw-badge ${badge.cls}">${badge.label}</span>${liveBadge}${rcBadge}</div>`;
     if (!inp.length) htm += `<div class="dw-prow in" style="top:${PORT_Y0 - 9}px;color:#52647e">○ 无输入</div>`;
     inp.forEach((s, i) => {
       htm += `<div class="dw-prow in" style="top:${PORT_Y0 - 9 + i * PORT_STEP}px" title="输入端口 ${esc(s)}"><span class="dw-socket in" data-node="${esc(n.id)}" data-kind="in" data-stream="${esc(s)}"></span><span class="dw-plabel">${esc(s)}</span></div>`;
@@ -1586,11 +1589,17 @@
   }, 20);
 
   // 自动化 / 调试入口（真实操作，不绕过引擎）
+  window.addEventListener('wb:live-validate', (ev) => {
+    const d = ev.detail || {}; if (!d.id) return;
+    liveValidation[d.id] = { ok: !!d.ok, problems: Array.isArray(d.problems) ? d.problems : [] };
+    renderAll();
+  });
   window.__designDebug = {
     tip: (t, cls) => tip(t, cls || ''),
     fitWithFeedback: () => { fit(); announceView('已适应自由设计画布 · ' + Math.round(zoom * 100) + '%'); },
     zoomWithFeedback: (factor) => { zoomAt(factor); announceView('设计画布缩放 · ' + Math.round(zoom * 100) + '%'); },
     get nodes() { return nodes.map((n) => ({ id: n.id, x: n.x, y: n.y, draft: n.draft, subscribe: streamsOf(n.body, 'subscribe'), produce: streamsOf(n.body, 'produce'), params: clone((n.body && n.body.params) || {}), timer: clone((n.body && (n.body.timer && n.body.timer.specs || n.body.timer)) || []) })); },
+    get liveValidation() { return clone(liveValidation); },
     get edges() { return edges.map((e) => ({ from: e.from, to: e.to, stream: e.stream, external: !!e.external })); },
     get layout() { return layout; },
     get view() { return { zoom, panX, panY, mode, activeId, drafts: [...drafts.keys()], selected: [...multiSelected], history: layoutPast.length, future: layoutFuture.length, spaceHeld, marquee: !!marquee, disabled: [...(layout.resources.disabled || [])], control: clone(runtimeControl), zoomLimits: { min: ZOOM_MIN, max: ZOOM_MAX } }; },

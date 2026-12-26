@@ -53,6 +53,8 @@
     $('f-timer').value = (b.timer || []).map(x => `${x.interval || ''},${x.kind || ''},${x.end_time || 'inf'}`).join(';');
     $('f-children').value = (b.children || []).map(x => x.id || x).join(',');
     document.querySelectorAll('#wb-form input[data-mod]').forEach(cb => { cb.checked = !b.modules || b.modules[cb.dataset.mod] !== false; });
+    document.querySelectorAll('.wb-live-invalid').forEach((el) => el.classList.remove('wb-live-invalid'));
+    const lvReset = $('wb-live-status'); if (lvReset) { lvReset.textContent = '实时校验：编辑字段后自动校验并标红'; lvReset.dataset.ok = ''; lvReset.classList.remove('ok', 'bad'); }
     window.dispatchEvent(new CustomEvent('wb:active', { detail: { id: window.__wbActiveId } }));
   }
   function syncFromFields() {
@@ -201,7 +203,63 @@
   $('wb-redo').onclick = () => { if (!redoStack.length) { print({ ok: false, detail: '没有可重做的操作：先点一次「撤销」' }, false); return; } undoStack.push(bodyEdit.value); bodyEdit.value = redoStack.pop(); print({ ok: true, detail: '已重做一步（检查器已恢复到下一版 JSON）' }, true); };
   $('wb-refactor').onclick = async () => { const p = payload(); const op = $('f-ref-op').value, reason = $('f-ref-reason').value; const r = await api('/api/workbench/refactor', { id: p.body.id, op, reason }); print(r, r.ok); };
   $('wb-collab').onclick = async () => { const p = payload(); if (!p) return; const text = $('f-collab-text').value; const act = ($('collab-kind') && $('collab-kind').value) || 'add_comment'; const actor = ($('collab-actor') && $('collab-actor').value) || 'user'; const extra = act === 'set_lock' ? { locked: true, lock_mode: 'locked' } : {}; const r = await api('/api/workbench/collab', { action: act, payload: { body_id: p.body.id, text, actor, ...extra } }); print(r, r.ok); };
-  $('wb-validate').onclick = async () => { const p = payload(); if (!p) return; const r = await api('/api/workbench/validate', p); lastValidate = r; print(r, r.ok); status(); };
+  $('wb-validate').onclick = async () => { const p = payload(); if (!p) return; const r = await api('/api/workbench/validate', p); lastValidate = r; print(r, r.ok); renderLiveValidation(r); status(); };
+  // R99 H9：检查器编辑即校验（真实 POST /api/workbench/validate），字段级错误即时标红 + 卡片角标即时显示问题
+  let liveValidateSeq = 0;
+  let liveValidateTimer = null;
+  function liveFieldElements(p) {
+    const rule = String(p.rule || ''), where = String(p.where || '').toLowerCase(), detail = String(p.detail || '').toLowerCase();
+    const all = where + ' ' + detail;
+    const out = [];
+    const addLabel = (el) => { const t = el ? (el.closest('label') || el) : null; if (t && !out.includes(t)) out.push(t); };
+    if (rule === 'R7' || /(^|[^a-z])ui([^a-z]|$)/.test(all) || where.includes('ui')) {
+      const cb = document.querySelector('#f-modules input[data-mod="ui"]');
+      if (cb) addLabel(cb.closest('label') || cb); else addLabel($('f-out'));
+    }
+    if (/window/.test(all)) addLabel($('f-window'));
+    if (/state|schema|字段|版本/.test(all)) addLabel($('f-state-schema'));
+    if (/(^|[^a-z])fn([^a-z]|$)/.test(all)) addLabel($('f-fn'));
+    if (/stream|流|subscribe|订阅|输入/.test(all)) { addLabel($('f-subscribe')); addLabel($('f-produce')); addLabel($('f-out')); addLabel($('stream-json') || $('wb-stream-json')); }
+    if (/produce|产出|output/.test(all)) addLabel($('f-produce'));
+    if (/timer|定时|周期/.test(all)) addLabel($('f-timer'));
+    if (!out.length) addLabel($('f-id'));
+    return out;
+  }
+  function renderLiveValidation(r) {
+    document.querySelectorAll('.wb-live-invalid').forEach((el) => el.classList.remove('wb-live-invalid'));
+    const probs = (r && r.problems) || [];
+    probs.forEach((p) => liveFieldElements(p).forEach((el) => el.classList.add('wb-live-invalid')));
+    const el = $('wb-live-status');
+    if (el) {
+      el.dataset.ok = (r && r.ok) ? '1' : '0';
+      el.dataset.problems = String(probs.length);
+      el.classList.toggle('ok', !!(r && r.ok));
+      el.classList.toggle('bad', !(r && r.ok));
+      el.textContent = (r && r.ok) ? '实时校验：通过（0 问题）' : ('实时校验：' + probs.length + ' 项问题 · ' + probs.map((p) => (p.rule || '') + ' ' + (p.where || '') + '：' + (p.detail || '')).join('；').slice(0, 280));
+    }
+    window.dispatchEvent(new CustomEvent('wb:live-validate', { detail: { id: (r && r.body && r.body.id) || ($('f-id') && $('f-id').value) || '', ok: !!(r && r.ok), problems: probs } }));
+  }
+  async function runLiveValidation() {
+    const p = payload(); if (!p) return;
+    const my = ++liveValidateSeq;
+    const el = $('wb-live-status'); if (el) { el.textContent = '实时校验中…'; el.dataset.ok = ''; el.classList.remove('ok', 'bad'); }
+    const r = await api('/api/workbench/validate', p);
+    if (my !== liveValidateSeq) return;
+    lastValidate = r; renderLiveValidation(r); status();
+  }
+  const liveForm = $('wb-form');
+  if (liveForm) {
+    const onLiveEdit = (ev) => {
+      const t = ev.target;
+      if (!t || !t.matches || !t.matches('input, select')) return;
+      if (!window.__wbActiveId || !$('f-id') || !$('f-id').value.trim()) return;
+      clearTimeout(liveValidateTimer);
+      const el = $('wb-live-status'); if (el) { el.textContent = '实时校验中…'; el.dataset.ok = ''; el.classList.remove('ok', 'bad'); }
+      liveValidateTimer = setTimeout(() => { const built = syncFromFields(); if (!built) return; runLiveValidation(); }, 260);
+    };
+    liveForm.addEventListener('input', onLiveEdit);
+    liveForm.addEventListener('change', onLiveEdit);
+  }
   $('wb-test').onclick = async () => { const p = payload(); if (!p) return; const r = await api('/api/workbench/test', p); lastTest = r; print(r, r.ok); status(); };
   $('wb-save').onclick = async () => { const p = payload(); if (!p) return; const r = await api('/api/workbench/body', p); print(r, r.ok); if (r.ok) { lastArtifact = await api('/api/workbench/artifact', { id: r.id }); refreshSoon(180); } status(); };
   $('wb-apply').onclick = async () => { const p = payload(); if (!p) return; p.apply = true; const r = await api('/api/workbench/body', p); print(r, r.ok); if (r.ok) { lastArtifact = await api('/api/workbench/artifact', { id: r.id }); refreshSoon(450); } status(); };
