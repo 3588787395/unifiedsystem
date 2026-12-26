@@ -94,7 +94,8 @@
 - 真实引擎/新实例运行验证：**6/6 PASS**（`verify_engine_r96.py`，证据 `v2/evidence/stable-review-current/engine-verify-r96.json`）：独立临时实例真实 `engine.step()` 禁用后积压 8、in 不增长；启用回放 8/产出 8；二次独立 spawn 17 体正常消费；新统一体候选创建+生成候选产物；`deleteDefinition` 撤销/重做真实恢复配置
 - 强制可视化录屏：**32/32 步通过，errors=[]**；H.264 / yuv420p / 1440x900 / 25fps，500.28s；URL `https://aka.doubaocdn.com/s/EqGtwvbmhq`；`visual-grammar/visual-grammar.json` 绑定代码提交 `d45ab97`；新增实机步骤包含运行期禁用/积压/ControlEvent、撤销启用回放、卡片徽标、Definition API 批量候选 + 两次后端 undo + 两次 redo
 - 审核包：`HUMAN-REVIEW-PACKET.html` / `SUMMARY.md` / `MANIFEST.json` 重建（仍为 DRAFT_UNSIGNED / RC / 非稳定版）
-- Windows 同步与本地 Edge 复验：待同步后由 `verify_local_r96.py` 在 Windows 本地 Edge 实测写回（脚本已覆盖缩放/小地图/空格平移/框选/多选连线/禁用积压/撤销回放/redo/问题/拖动历史/页面无错误）
+- Windows 同步与本地 Edge 复验：**10/10 PASS，page_errors=[]**（`verify_local_r96.py` 真实 msedge headless 访问 `http://127.0.0.1:8787/`；覆盖 5%–400% 缩放、小地图绘制/点击平移、空格仅平移视图、框选、多选连线真实 `/api/workbench/edge`、右键完整菜单、运行期禁用积压→撤销回放→redo 禁用、查看问题真实 API、拖动完整画布 undo/redo、页面无错误；证据在 `C:\Users\admin\DoubaoWork\chats\2026-12-25\new-chat\local-evidence\R96-windows`）
+- Windows 复验发现并修复真实竞态（R96 fix 提交）：撤销/重做中 `restoreCanvasSnapshot` 的运行期 control 同步未等待即 `persistCanvasState`，慢响应下旧布局响应会覆盖 redo 后的 `disabled` 状态；修复为收集 `ctrlPromises` 并在 undo/redo 中 `await restoreCanvasSnapshot` 后再持久化，补静态契约断言后 R96 定向 **8 passed in 22.43s**、manifest 205/0 违规、Windows Edge 10/10。
 - 治理门禁：P0 人类审批仍待人类签署；LOCK_MISMATCH、claims 4 OPEN（#40/#42/#44/#69）客观存在，未代签/未伪造 seal；不以此停止 R96 代码迭代。
 
 ## 五、结论
