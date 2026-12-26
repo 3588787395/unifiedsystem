@@ -610,11 +610,24 @@
   function showProblemsPanel(id, r) {
     const probs = (r && r.problems) || [];
     const ok = !!(r && r.ok);
-    const lines = ['统一体: ' + id, '校验结果: ' + (ok ? '通过' : '未通过'), '问题数: ' + probs.length];
-    probs.slice(0, 20).forEach((p, i) => lines.push(`${i + 1}. [${(p && p.rule) || '?'}] ${(p && p.where) || ''} ${(p && p.detail) || ''}`));
-    ((r && r.warnings) || []).slice(0, 8).forEach((w, i) => lines.push('warning ' + (i + 1) + ': ' + w));
     const bc = $('bottom-content');
-    if (bc) { bc.dataset.tab = 'issues'; bc.textContent = lines.join('\n'); }
+    if (bc) {
+      bc.dataset.tab = 'issues';
+      const head = `<div class="issue-head">统一体: ${esc(id)} · 校验结果: ${ok ? '通过' : '未通过'} · 问题数: ${probs.length} · 双击问题行定位到对应检查器字段/画布卡片</div>`;
+      const rows = probs.slice(0, 20).map((p, i) => {
+        const key = (window.__wbProblemFieldKey && window.__wbProblemFieldKey(p)) || 'id';
+        const sug = (window.__wbSuggestionForProblem && window.__wbSuggestionForProblem(p)) || '按规则提示修正对应字段后重新校验';
+        return `<div class="issue-row" data-idx="${i}" data-field-key="${esc(key)}" data-rule="${esc(p.rule || '')}" title="双击定位到对应字段/画布卡片"><div class="issue-line"><span class="issue-idx">${i + 1}</span><span class="issue-rule">${esc(p.rule || '?')}</span> ${esc(p.where || '')} · ${esc(p.detail || '')}</div><div class="issue-suggest">建议：${esc(sug)}</div></div>`;
+      }).join('');
+      const warn = ((r && r.warnings) || []).slice(0, 8).map((w, i) => `<div class="issue-warn">warning ${i + 1}: ${esc(w)}</div>`).join('');
+      bc.innerHTML = head + (rows || '<div class="issue-ok">校验通过：0 问题</div>') + warn;
+      bc.querySelectorAll('.issue-row').forEach((row) => {
+        row.ondblclick = (ev) => {
+          ev.preventDefault(); row.classList.add('located');
+          window.dispatchEvent(new CustomEvent('wb:locate-issue', { detail: { id, problem: probs[Number(row.dataset.idx)] || {} } }));
+        };
+      });
+    }
     document.body.classList.remove('bottom-collapsed');
     document.querySelectorAll('#bottom-panel button[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === 'issues'));
     return { ok, problems: probs };
@@ -1589,6 +1602,14 @@
   }, 20);
 
   // 自动化 / 调试入口（真实操作，不绕过引擎）
+  window.addEventListener('wb:locate-issue', (ev) => {
+    const d = ev.detail || {}; const id = d.id || activeId;
+    const dv = $('design-overlay'); if (dv && getComputedStyle(dv).display === 'none') dv.style.display = 'flex';
+    setMode('design'); if (window.__wbSetModeBar) window.__wbSetModeBar('design');
+    const n = id ? nodes.find((x) => x.id === id) : null;
+    if (n) { selectNode(id, true); centerViewOn(n.x + NODE_W / 2, n.y + 40); renderAll(); }
+    if (window.__wbFocusIssue) window.__wbFocusIssue(d.problem || {});
+  });
   window.addEventListener('wb:live-validate', (ev) => {
     const d = ev.detail || {}; if (!d.id) return;
     liveValidation[d.id] = { ok: !!d.ok, problems: Array.isArray(d.problems) ? d.problems : [] };

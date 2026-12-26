@@ -245,3 +245,16 @@ body.wb-open.mode-observe #observe-overlay {
 .wb-live-invalid { outline: 2px solid #e74c3c !important; outline-offset: 1px; border-radius: 4px; background: #3a171a66 !important; }
 .dw-node.has-live-issue { border-color: #e74c3c !important; box-shadow: 0 0 0 1px #e74c3c88, 0 6px 20px #0008; }
 .dw-live-badge { flex: 0 0 auto; font-size: 9px; padding: 2px 5px; border-radius: 4px; border: 1px solid #a33b3b; color: #ffb3b3; background: #2a1215; margin-left: 4px; white-space: nowrap; }
+
+/* R99 H9 问题面板：结构化问题行、修复建议、双击定位 */
+.issue-head { color: #9fb2cf; margin-bottom: 5px; font-size: 10.5px; }
+.issue-row { cursor: pointer; padding: 4px 7px; margin: 3px 0; border: 1px solid #263b58; border-radius: 5px; background: #0d1829; line-height: 1.45; }
+.issue-row:hover { border-color: #5b8def; background: #12233c; }
+.issue-row.located { border-color: #f0c36b; background: #2a2412; }
+.issue-line { color: #d9e2f0; }
+.issue-idx { display: inline-block; min-width: 16px; color: #8ea2c0; }
+.issue-rule { color: #ffb3b3; font-weight: bold; }
+.issue-where { color: #9fd0ff; }
+.issue-suggest { color: #8fe0a8; margin-top: 2px; font-size: 10px; }
+.issue-warn { color: #f0c36b; margin-top: 3px; }
+.wb-loc-focus { outline-width: 3px !important; box-shadow: 0 0 0 3px #f0c36b66; }

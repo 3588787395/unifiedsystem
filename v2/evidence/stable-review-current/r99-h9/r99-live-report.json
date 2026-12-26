@@ -29,7 +29,29 @@
       }
     },
     {
-      "name": "r99_02_live_ok_clears_field_marks_and_card_badge",
+      "name": "r99_02_issue_panel_shows_suggestion_and_dblclick_locates_field_and_card",
+      "ok": true,
+      "detail": {
+        "issue": {
+          "count": 1,
+          "text": "1WB payload · behavior.window 必须 >= 2; params.window 必须是 >=2 的整数（当前 1）\n建议：把「窗口(window)」改为 >=2 的整数（如 20），与 behavior.window/params.window 保持一致",
+          "suggest": "建议：把「窗口(window)」改为 >=2 的整数（如 20），与 behavior.window/params.window 保持一致",
+          "fieldKey": "window"
+        },
+        "locate": {
+          "located": true,
+          "activeId": "factor_calc",
+          "overlayDisplay": "flex",
+          "focusCls": "wb-live-invalid wb-loc-focus",
+          "inputId": "f-window",
+          "status": "已定位问题字段：window（规则 WB）",
+          "statusLocated": "window",
+          "rowText": "1WB payload · behavior.window 必须 >= 2; params.window 必须是 >=2 的整数（当前 1）\n建议：把「窗口(window)」改为 >=2 的整数（如 20），与 behavior.window/params.window 保持一致"
+        }
+      }
+    },
+    {
+      "name": "r99_03_live_ok_clears_field_marks_and_card_badge",
       "ok": true,
       "detail": {
         "state": {
@@ -47,17 +69,17 @@
           "nodeCls": "dw-node dw-green    active multi-selected ",
           "liveBadge": ""
         },
-        "validate_requests": 2
+        "validate_requests": 4
       }
     },
     {
-      "name": "r99_03_no_page_errors",
+      "name": "r99_04_no_page_errors",
       "ok": true,
       "detail": []
     }
   ],
   "page_errors": [],
-  "passed": 3,
-  "total": 3,
+  "passed": 4,
+  "total": 4,
   "all_ok": true
 }

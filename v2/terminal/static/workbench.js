@@ -260,6 +260,59 @@
     liveForm.addEventListener('input', onLiveEdit);
     liveForm.addEventListener('change', onLiveEdit);
   }
+  function problemFieldKey(p) {
+    const rule = String((p && p.rule) || ''), all = (String((p && p.where) || '') + ' ' + String((p && p.detail) || '')).toLowerCase();
+    if (rule === 'R7' || /(^|[^a-z])ui([^a-z]|$)/.test(all) || all.includes('ui')) return 'ui';
+    if (/window/.test(all)) return 'window';
+    if (/state|schema|字段|版本/.test(all)) return 'state';
+    if (/(^|[^a-z])fn([^a-z]|$)/.test(all)) return 'fn';
+    if (/timer|定时|周期/.test(all)) return 'timer';
+    if (/stream|流|subscribe|订阅|produce|产出/.test(all)) return 'stream';
+    return 'id';
+  }
+  function suggestionForProblem(p) {
+    const rule = String((p && p.rule) || ''), key = problemFieldKey(p), detail = String((p && p.detail) || '');
+    if (key === 'ui') return '在「模块」区勾选 UI（无 ui 不生成）；或删除不适用于该行为的 UI 声明后再校验';
+    if (key === 'window') return '把「窗口(window)」改为 >=2 的整数（如 20），与 behavior.window/params.window 保持一致';
+    if (key === 'stream') return '确认输入/输出流契约已声明；缺失流可点击「一键修复（补流声明）」生成候选并重新校验';
+    if (key === 'fn') return '检查函数名 fn 是否与行为/模板匹配（如 sdk.factor.rsi14），修正后重新校验';
+    if (key === 'state') return '检查状态 schema/版本/字段声明，确保字段名与行为产出字段一致';
+    if (key === 'timer') return '检查定时器周期/订阅（engine.to_bus / TimerEvent），确保定时器有触发条件';
+    if (rule === 'WB' || /payload/.test(String((p && p.where) || ''))) return '修正检查器字段后等待实时校验自动通过，或点击「1 校验」复验';
+    return '按规则提示修正对应字段后重新校验；不会自动绕过发布门禁';
+  }
+  function renderIssueRows(el, id, probs) {
+    if (!el) return;
+    const bid = id || window.__wbActiveId || '';
+    el.innerHTML = '<div class="issue-head">问题列表 · 双击问题行定位到对应检查器字段/画布卡片</div>' + (probs || []).map((p, i) => {
+      const key = problemFieldKey(p);
+      return `<div class="issue-row" data-idx="${i}" data-field-key="${key}" data-rule="${esc(p.rule || '')}" data-where="${esc(p.where || '')}" title="双击定位到对应字段/画布卡片">`
+        + `<div class="issue-line"><span class="issue-idx">${i + 1}</span><span class="issue-rule">${esc(p.rule || '?')}</span> <span class="issue-where">${esc(p.where || '')}</span> · ${esc(p.detail || p.message || '')}</div>`
+        + `<div class="issue-suggest">建议：${esc(suggestionForProblem(p))}</div></div>`;
+    }).join('');
+    el.querySelectorAll('.issue-row').forEach((row) => {
+      row.ondblclick = (ev) => { ev.preventDefault(); row.classList.add('located'); locateIssue(bid, (probs || [])[Number(row.dataset.idx)] || {}); };
+    });
+  }
+  function locateIssue(id, p) {
+    const bid = id || window.__wbActiveId || '';
+    window.dispatchEvent(new CustomEvent('wb:locate-issue', { detail: { id: bid, problem: p || {} } }));
+  }
+  window.__wbProblemFieldKey = problemFieldKey;
+  window.__wbSuggestionForProblem = suggestionForProblem;
+  window.__wbFocusIssue = (p) => {
+    document.querySelectorAll('.wb-loc-focus').forEach((el) => el.classList.remove('wb-loc-focus'));
+    const els = liveFieldElements(p || {});
+    els.forEach((el) => { el.classList.add('wb-live-invalid', 'wb-loc-focus'); });
+    if (els[0]) {
+      els[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
+      const inp = els[0].querySelector('input,textarea,select');
+      if (inp) inp.focus();
+    }
+    const st = $('wb-live-status');
+    if (st) { st.textContent = '已定位问题字段：' + problemFieldKey(p || {}) + '（规则 ' + ((p && p.rule) || '?') + '）'; st.dataset.located = problemFieldKey(p || {}); }
+    return els.length;
+  };
   $('wb-test').onclick = async () => { const p = payload(); if (!p) return; const r = await api('/api/workbench/test', p); lastTest = r; print(r, r.ok); status(); };
   $('wb-save').onclick = async () => { const p = payload(); if (!p) return; const r = await api('/api/workbench/body', p); print(r, r.ok); if (r.ok) { lastArtifact = await api('/api/workbench/artifact', { id: r.id }); refreshSoon(180); } status(); };
   $('wb-apply').onclick = async () => { const p = payload(); if (!p) return; p.apply = true; const r = await api('/api/workbench/body', p); print(r, r.ok); if (r.ok) { lastArtifact = await api('/api/workbench/artifact', { id: r.id }); refreshSoon(450); } status(); };
@@ -268,7 +321,19 @@
   $('wb-rollback').onclick = async () => { const p = payload(); if (!p) return; const r = await api('/api/workbench/rollback', { id: p.body.id, reason: 'workbench rollback', approvals: humanApprovals() }); print(r, r.ok); if (r.ok) refreshSoon(800); };
   $('wb-audit').onclick = async () => { const r = await api('/api/workbench/audit'); renderBottom('audit', r); print(r, r.ok); };
   $('wb-delete').onclick = async () => { const p = payload(); if (!p) return; const r = await api('/api/workbench/definitions', { action: 'deleteDefinition', payload: { id: p.body.id } }); print(r, r.ok); if (r.ok) refreshSoon(450); };
-  $('wb-autofix').onclick = async () => { const p = payload(); if (!p) return; const r = await api('/api/workbench/autofix', p); if (r.ok) { bodyEdit.value = JSON.stringify(r.body, null, 2); const want = ((r.body || {}).produce || [])[0] && r.body.produce[0].stream; const st = (r.streams || []).find(x => x.name === want) || (r.streams || [])[0] || {}; streamEdit.value = JSON.stringify(st, null, 2); } lastValidate = r; print({ ok: r.ok, fixed_streams: r.fixed_streams, problems: r.problems, streams_count: (r.streams || []).length }, r.ok); };
+  $('wb-autofix').onclick = async () => {
+    const p = payload(); if (!p) return;
+    const r = await api('/api/workbench/autofix', p);
+    if (r.ok) {
+      bodyEdit.value = JSON.stringify(r.body, null, 2);
+      const want = ((r.body || {}).produce || [])[0] && r.body.produce[0].stream;
+      const st = (r.streams || []).find(x => x.name === want) || (r.streams || [])[0] || {};
+      streamEdit.value = JSON.stringify(st, null, 2);
+    }
+    lastValidate = r; renderLiveValidation(r); status();
+    print({ ok: r.ok, fixed_streams: r.fixed_streams, problems: r.problems, remaining_problems: r.remaining_problems || [], streams_count: (r.streams || []).length, candidate_only: true, requires_publish_gate: true }, r.ok);
+    toast(r.ok ? ('已生成安全修复候选（补流: ' + ((r.fixed_streams || []).join(', ') || '无') + '）；候选未落盘、未绕过校验/测试/发布门禁') : ('一键修复未完全解决：' + ((r.problems || []).length) + ' 项问题仍待修正'), r.ok);
+  };
   $('wb-preview').onclick = async () => { const p = payload(); if (!p) return; const r = await api('/api/workbench/artifact', { id: p.body.id }); lastArtifact = r; print(r, r.ok); renderBottom('artifacts', r); status(); };
   $('edge-add').onclick = async () => { const r = await api('/api/workbench/edge', { from: $('edge-from').value, to: $('edge-to').value, stream: $('edge-stream').value || undefined }); print(r, r.ok); if (r.ok) refreshSoon(120); };
   $('layer-add').onclick = async () => { const r = await api('/api/workbench/layout', { action: 'add_layer', name: $('layer-name').value || '层' }); print(r, r.ok); if (r.ok) applyLayoutResult(r); };
@@ -531,7 +596,12 @@
   };
   function renderBottom(tab, data) {
     const el = $('bottom-content'); if (!el) return; el.dataset.tab = tab || '';
-    if (tab === 'issues') el.textContent = lastValidate ? ((lastValidate.problems || []).length ? JSON.stringify(lastValidate.problems, null, 2) : '校验通过：0 问题') : '尚未校验：点击右侧「1 校验」或顶部「校验」阶段。';
+    if (tab === 'issues') {
+      const probs = lastValidate ? (lastValidate.problems || []) : null;
+      if (!probs) el.textContent = '尚未校验：点击右侧「1 校验」或顶部「校验」阶段。';
+      else if (!probs.length) { el.dataset.tab = 'issues'; el.innerHTML = '<div class="issue-head">校验通过：0 问题</div>'; }
+      else renderIssueRows(el, window.__wbActiveId || (lastValidate.body && lastValidate.body.id) || '', probs);
+    }
     else if (tab === 'tests') el.textContent = lastTest ? JSON.stringify(lastTest, null, 2) : '尚未测试：点击右侧「2 测试」或顶部「测试」阶段。';
     else if (tab === 'artifacts') el.textContent = data ? JSON.stringify({ head: data.head, hash: data.hash, readonly: data.readonly }) : JSON.stringify((state ? state.artifacts : []).slice(0, 5));
     else if (tab === 'timers') { const prims = Array.isArray(data) ? data : ((data && data.primitives) || []); const fr = prims.find(p => p && p.id === 'runtime.timer.frame'); if (fr && Array.isArray(fr.details) && fr.details.length) el.textContent = fr.details.join('\n') + '\n\n—— 设计器 next_triggers（配置）——\n' + (designer ? JSON.stringify(designer.next_triggers || [], null, 2) : '设计器尚未加载。'); else el.textContent = designer ? JSON.stringify(designer.next_triggers || [], null, 2) : '设计器尚未加载。'; }
