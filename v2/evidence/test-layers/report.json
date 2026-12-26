@@ -514,8 +514,8 @@
         },
         {
           "file": "test_unittest_protocol_bridge.py",
-          "sha256": "98573c532dcaffc95bf3845e25eb4b16504b6ba0faebfffed7f14a355298c845",
-          "mtime_ns": 1798305268771560000,
+          "sha256": "716684e06163fa066739857803f0b7beb894281478e779f5f54d44de47b26e07",
+          "mtime_ns": 1798309930871376000,
           "bytes": 5709,
           "case_count": 11
         },
@@ -644,9 +644,16 @@
           "mtime_ns": 1798305806179424000,
           "bytes": 11811,
           "case_count": 7
+        },
+        {
+          "file": "test_r101_property_provider.py",
+          "sha256": "c2e203302ada944ca1c18ccfefa629a4b3ab1567d679e997bb14653968f09f3b",
+          "mtime_ns": 1798309930850896000,
+          "bytes": 2634,
+          "case_count": 1
         }
       ],
-      "cases": 379
+      "cases": 380
     },
     "L5": {
       "name": "时间旅行",
@@ -957,6 +964,13 @@
       "mtime_ns": 1798305806179424000,
       "bytes": 11811,
       "case_count": 7
+    },
+    {
+      "file": "test_r101_property_provider.py",
+      "sha256": "c2e203302ada944ca1c18ccfefa629a4b3ab1567d679e997bb14653968f09f3b",
+      "mtime_ns": 1798309930850896000,
+      "bytes": 2634,
+      "case_count": 1
     },
     {
       "file": "test_r16_strict_gaps.py",
@@ -1282,8 +1296,8 @@
     },
     {
       "file": "test_unittest_protocol_bridge.py",
-      "sha256": "98573c532dcaffc95bf3845e25eb4b16504b6ba0faebfffed7f14a355298c845",
-      "mtime_ns": 1798305268771560000,
+      "sha256": "716684e06163fa066739857803f0b7beb894281478e779f5f54d44de47b26e07",
+      "mtime_ns": 1798309930871376000,
       "bytes": 5709,
       "case_count": 11
     },
@@ -1504,6 +1518,11 @@
         "test": "test_r100_protocol_properties.py",
         "sha256": "bd1787808a69be3b4c93b98c824526f675ba2c734d81c70e5cfbfb6cf7a5d850",
         "mtime_ns": 1798305806179424000
+      },
+      {
+        "test": "test_r101_property_provider.py",
+        "sha256": "c2e203302ada944ca1c18ccfefa629a4b3ab1567d679e997bb14653968f09f3b",
+        "mtime_ns": 1798309930850896000
       },
       {
         "test": "test_r16_strict_gaps.py",
@@ -1737,8 +1756,8 @@
       },
       {
         "test": "test_unittest_protocol_bridge.py",
-        "sha256": "98573c532dcaffc95bf3845e25eb4b16504b6ba0faebfffed7f14a355298c845",
-        "mtime_ns": 1798305268771560000
+        "sha256": "716684e06163fa066739857803f0b7beb894281478e779f5f54d44de47b26e07",
+        "mtime_ns": 1798309930871376000
       },
       {
         "test": "test_viz_template_check.py",

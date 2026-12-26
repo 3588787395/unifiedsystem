@@ -1,5 +1,5 @@
 {
-  "generated_at": 1798307519.4888904,
+  "generated_at": 1798309931.0715983,
   "rule": "test mtime_ns <= impl mtime_ns 且双方 sha256 留档；违反由 check 拒绝并定位",
   "entries": [
     {
@@ -321,9 +321,9 @@
       "test": "v2/tests/test_layers_report.py",
       "impl": "v2/tools/test_layers_report.py",
       "test_sha256": "e5bfcb9e12a885c888737fdd8073ab88272ad737a5f31098ab27684a46ddcfaa",
-      "impl_sha256": "fe0d06bc04ad57fae0a9b23449959a22bdfdeb6c44b7a91e02a02ada1b870c56",
+      "impl_sha256": "f15105205b73719ef5c1894c8992fd2a66664e3e4a964e3a593272f2a5431996",
       "test_mtime_ns": 1798250907953041000,
-      "impl_mtime_ns": 1798305298285972137,
+      "impl_mtime_ns": 1798309930972231603,
       "order_ok_at_record": true
     },
     {
@@ -870,9 +870,9 @@
       "test": "v2/tests/test_r53_audit_fixes.py",
       "impl": "v2/tools/test_layers_report.py",
       "test_sha256": "42e4b6960b7a30cdb7409ec05c503961e472a6bd73b6ac9d35079acf9f0ebf6b",
-      "impl_sha256": "fe0d06bc04ad57fae0a9b23449959a22bdfdeb6c44b7a91e02a02ada1b870c56",
+      "impl_sha256": "f15105205b73719ef5c1894c8992fd2a66664e3e4a964e3a593272f2a5431996",
       "test_mtime_ns": 1798189853386249000,
-      "impl_mtime_ns": 1798305298285972000,
+      "impl_mtime_ns": 1798309930972231000,
       "order_ok_at_record": true
     },
     {
@@ -1358,7 +1358,7 @@
       "test_sha256": "50d42678ec33bf1e153ea4cddb819b71889c8e53cf3d7f97a6aa0cb35ce16525",
       "impl_sha256": "91b023b3e52b9f0cf401f3a6b2750e7d51e6f1a844fbb2e0a838cc587bbbddb9",
       "test_mtime_ns": 1798185639743638000,
-      "impl_mtime_ns": 1798305298317972091,
+      "impl_mtime_ns": 1798309930968231608,
       "order_ok_at_record": true
     },
     {
@@ -1367,7 +1367,7 @@
       "test_sha256": "50d42678ec33bf1e153ea4cddb819b71889c8e53cf3d7f97a6aa0cb35ce16525",
       "impl_sha256": "0cce8ee7948173ec60b44badcf11dd6e274eed199014d591c969b2fa308ad999",
       "test_mtime_ns": 1798185639743638000,
-      "impl_mtime_ns": 1798305298312972098,
+      "impl_mtime_ns": 1798309930979231592,
       "order_ok_at_record": true
     },
     {
@@ -1562,37 +1562,37 @@
     {
       "test": "v2/tests/test_unittest_protocol_bridge.py",
       "impl": "v2/tools/bootstrap_probe.py",
-      "test_sha256": "98573c532dcaffc95bf3845e25eb4b16504b6ba0faebfffed7f14a355298c845",
+      "test_sha256": "716684e06163fa066739857803f0b7beb894281478e779f5f54d44de47b26e07",
       "impl_sha256": "63e78e9628d026ca7f9d111af532eddd33144186cbaa22582193b8e5f8c6f99b",
-      "test_mtime_ns": 1798305268771560000,
-      "impl_mtime_ns": 1798305298308972104,
+      "test_mtime_ns": 1798309930871376000,
+      "impl_mtime_ns": 1798309930991231575,
       "order_ok_at_record": true
     },
     {
       "test": "v2/tests/test_unittest_protocol_bridge.py",
       "impl": "v2/tools/stage3_live_deploy.py",
-      "test_sha256": "98573c532dcaffc95bf3845e25eb4b16504b6ba0faebfffed7f14a355298c845",
+      "test_sha256": "716684e06163fa066739857803f0b7beb894281478e779f5f54d44de47b26e07",
       "impl_sha256": "91b023b3e52b9f0cf401f3a6b2750e7d51e6f1a844fbb2e0a838cc587bbbddb9",
-      "test_mtime_ns": 1798305268771560000,
-      "impl_mtime_ns": 1798305298317972000,
+      "test_mtime_ns": 1798309930871376000,
+      "impl_mtime_ns": 1798309930968231000,
       "order_ok_at_record": true
     },
     {
       "test": "v2/tests/test_unittest_protocol_bridge.py",
       "impl": "v2/tools/stage4_independent.py",
-      "test_sha256": "98573c532dcaffc95bf3845e25eb4b16504b6ba0faebfffed7f14a355298c845",
+      "test_sha256": "716684e06163fa066739857803f0b7beb894281478e779f5f54d44de47b26e07",
       "impl_sha256": "0cce8ee7948173ec60b44badcf11dd6e274eed199014d591c969b2fa308ad999",
-      "test_mtime_ns": 1798305268771560000,
-      "impl_mtime_ns": 1798305298312972000,
+      "test_mtime_ns": 1798309930871376000,
+      "impl_mtime_ns": 1798309930979231000,
       "order_ok_at_record": true
     },
     {
       "test": "v2/tests/test_unittest_protocol_bridge.py",
       "impl": "v2/tools/test_layers_report.py",
-      "test_sha256": "98573c532dcaffc95bf3845e25eb4b16504b6ba0faebfffed7f14a355298c845",
-      "impl_sha256": "fe0d06bc04ad57fae0a9b23449959a22bdfdeb6c44b7a91e02a02ada1b870c56",
-      "test_mtime_ns": 1798305268771560000,
-      "impl_mtime_ns": 1798305298285972000,
+      "test_sha256": "716684e06163fa066739857803f0b7beb894281478e779f5f54d44de47b26e07",
+      "impl_sha256": "f15105205b73719ef5c1894c8992fd2a66664e3e4a964e3a593272f2a5431996",
+      "test_mtime_ns": 1798309930871376000,
+      "impl_mtime_ns": 1798309930972231000,
       "order_ok_at_record": true
     },
     {
@@ -1951,8 +1951,8 @@
       "impl": "v2/seal/properties.py",
       "test_sha256": "bd1787808a69be3b4c93b98c824526f675ba2c734d81c70e5cfbfb6cf7a5d850",
       "test_mtime_ns": 1798305806179424000,
-      "impl_sha256": "e247d7434a004840234eeb80ff9b3b4c5996def19d7fbd69cd2ae5023ed88174",
-      "impl_mtime_ns": 1798307519471748017,
+      "impl_sha256": "f3b330b40d8c2610f9d6a2860071eb22ea54a47f2330776380903acb6ba3c7c1",
+      "impl_mtime_ns": 1798309930984231585,
       "order_ok_at_record": true
     },
     {
@@ -2007,6 +2007,15 @@
       "test_mtime_ns": 1798305806179424000,
       "impl_sha256": "6e438383dbb7f34aa60d05a632c55220ffaa7031345bad05c00bf1e181bd2f53",
       "impl_mtime_ns": 1798305824087209000,
+      "order_ok_at_record": true
+    },
+    {
+      "test": "v2/tests/test_r101_property_provider.py",
+      "impl": "v2/seal/properties.py",
+      "test_sha256": "c2e203302ada944ca1c18ccfefa629a4b3ab1567d679e997bb14653968f09f3b",
+      "test_mtime_ns": 1798309930850896000,
+      "impl_sha256": "f3b330b40d8c2610f9d6a2860071eb22ea54a47f2330776380903acb6ba3c7c1",
+      "impl_mtime_ns": 1798309930984231000,
       "order_ok_at_record": true
     }
   ],

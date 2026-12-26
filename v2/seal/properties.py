@@ -86,7 +86,29 @@ def _estimate_reactivity(body: dict[str, Any], complexity: int) -> dict[str, Any
     return {"score": score, "level": level}
 
 
-def properties_of(body: dict[str, Any]) -> dict[str, Any]:
+# v25.0 V11：性质推导器可替换，替换后协议语义（校验 ok/problems/形态）不变；性质只是视图不是本体
+_PROPERTY_PROVIDER = {"current": "builtin"}
+_PROPERTY_PROVIDERS: dict[str, Any] = {}
+
+
+def register_property_provider(name: str, fn: Any) -> None:
+    """注册可替换的性质推导器（纯函数：输入深拷贝配置，输出性质字段映射）。"""
+    if not name or not callable(fn):
+        raise ValueError("provider name/fn invalid")
+    _PROPERTY_PROVIDERS[str(name)] = fn
+
+
+def use_property_provider(name: str = "builtin") -> None:
+    if name != "builtin" and name not in _PROPERTY_PROVIDERS:
+        raise KeyError(f"unknown property provider: {name}")
+    _PROPERTY_PROVIDER["current"] = str(name)
+
+
+def current_property_provider() -> str:
+    return _PROPERTY_PROVIDER["current"]
+
+
+def _builtin_properties(body: dict[str, Any]) -> dict[str, Any]:
     """输入 8 字段配置，输出性质集合 + 自洽性检查（v25.0 §4.2 纯函数）。"""
     if not isinstance(body, dict):
         return {"ok": False, "consistent": False, "reasons": ["配置不是对象"], "role": "非法",
@@ -297,6 +319,30 @@ def bonds_of(config: dict[str, Any]) -> dict[str, Any]:
     counts = {t: sum(1 for b in bonds if b["type"] == t) for t in BOND_TYPES}
     return {"ok": not violations, "bonds": bonds, "counts": counts, "violations": violations,
             "types": list(BOND_TYPES), "streams": len(stream_cfg), "bodies": len(by_id)}
+
+
+def properties_of(body: dict[str, Any], provider: str | None = None) -> dict[str, Any]:
+    """性质推导入口（v25 V11）：默认内置推导器；可替换推导器只覆盖性质视图，校验语义保持不变。"""
+    base = _builtin_properties(body)
+    name = provider if provider is not None else _PROPERTY_PROVIDER["current"]
+    if name != "builtin":
+        fn = _PROPERTY_PROVIDERS.get(name)
+        if not callable(fn):
+            raise KeyError(f"unknown property provider: {name}")
+        alt = fn(_deepcopy_input(body))
+        if not isinstance(alt, dict):
+            raise TypeError("property provider must return dict")
+        merged = {**base, **alt, "provider": name, "builtin_consistent": base.get("consistent"),
+                  "builtin_role": base.get("role")}
+        return merged
+    out = dict(base)
+    out["provider"] = "builtin"
+    return out
+
+
+def _deepcopy_input(body: Any) -> Any:
+    import copy
+    return copy.deepcopy(body)
 
 
 # 兼容公开别名（性质/键派生公开名）
