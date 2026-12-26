@@ -1,0 +1,3924 @@
+{
+  "buttons": [
+    {
+      "idx": 0,
+      "id": "btn-protocol",
+      "text": "协议可视化 · R1–R16 / 32 形态",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": false,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": true,
+      "inResource": false
+    },
+    {
+      "idx": 1,
+      "id": "btn-gate",
+      "text": "闸门 / 开关",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": false,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": true,
+      "inResource": false
+    },
+    {
+      "idx": 2,
+      "id": "btn-workbench",
+      "text": "配置工作台 · 纯配置",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": false,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": true,
+      "inResource": false
+    },
+    {
+      "idx": 3,
+      "id": "mode-design",
+      "text": "设计",
+      "tag": "BUTTON",
+      "cls": "active",
+      "inWb": false,
+      "inMode": true,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 4,
+      "id": "mode-validate",
+      "text": "校验",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": false,
+      "inMode": true,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 5,
+      "id": "mode-generate",
+      "text": "生成",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": false,
+      "inMode": true,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 6,
+      "id": "mode-test",
+      "text": "测试",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": false,
+      "inMode": true,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 7,
+      "id": "mode-review",
+      "text": "审查",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": false,
+      "inMode": true,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 8,
+      "id": "mode-publish",
+      "text": "发布",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": false,
+      "inMode": true,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 9,
+      "id": "mode-observe",
+      "text": "观测",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": false,
+      "inMode": true,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 10,
+      "id": "btn-fit-view",
+      "text": "适应画布",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": false,
+      "inMode": true,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 11,
+      "id": "btn-zoom-in",
+      "text": "＋",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": false,
+      "inMode": true,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 12,
+      "id": "btn-zoom-out",
+      "text": "－",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": false,
+      "inMode": true,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 13,
+      "id": "btn-entot-panel",
+      "text": "调试 ENOT",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": false,
+      "inMode": true,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 14,
+      "id": "cmd-palette-btn",
+      "text": "命令面板",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": false,
+      "inMode": true,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 15,
+      "id": "btn-collapse-side",
+      "text": "折叠左栏",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": false,
+      "inMode": true,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 16,
+      "id": "btn-collapse-bottom",
+      "text": "折叠底栏",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": false,
+      "inMode": true,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 17,
+      "id": "tab-issues",
+      "text": "问题",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": false,
+      "inMode": false,
+      "inBottom": true,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 18,
+      "id": "tab-tests",
+      "text": "测试",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": false,
+      "inMode": false,
+      "inBottom": true,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 19,
+      "id": "tab-diff",
+      "text": "定义diff",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": false,
+      "inMode": false,
+      "inBottom": true,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 20,
+      "id": "tab-artifacts",
+      "text": "产物",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": false,
+      "inMode": false,
+      "inBottom": true,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 21,
+      "id": "tab-timers",
+      "text": "定时器堆",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": false,
+      "inMode": false,
+      "inBottom": true,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 22,
+      "id": "tab-snapshot",
+      "text": "快照差异",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": false,
+      "inMode": false,
+      "inBottom": true,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 23,
+      "id": "tab-audit",
+      "text": "审计",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": false,
+      "inMode": false,
+      "inBottom": true,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 24,
+      "id": "tab-collab",
+      "text": "协作",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": false,
+      "inMode": false,
+      "inBottom": true,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 25,
+      "id": "audit-filter-btn",
+      "text": "筛选",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": false,
+      "inMode": false,
+      "inBottom": true,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 26,
+      "id": "audit-jump-btn",
+      "text": "跳转",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": false,
+      "inMode": false,
+      "inBottom": true,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 27,
+      "id": "ai-propose",
+      "text": "建议",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": false,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": true,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 28,
+      "id": "ai-detail",
+      "text": "详情",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": false,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": true,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 29,
+      "id": "ai-adopt",
+      "text": "采纳",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": false,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": true,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 30,
+      "id": "ai-reject",
+      "text": "拒绝",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": false,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": true,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 31,
+      "id": "wb-head-close",
+      "text": "✕ 关闭并返回协议画布",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 32,
+      "id": "wb-new",
+      "text": "+ 新指标统一体（模板）",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 33,
+      "id": "wb-new-blank",
+      "text": "+ 空白统一体",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 34,
+      "id": "dw-add-body",
+      "text": "＋ 统一体",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 35,
+      "id": "dw-add-stream",
+      "text": "＋ 流",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 36,
+      "id": "dw-add-event",
+      "text": "＋ 事件",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 37,
+      "id": "dw-add-fn",
+      "text": "＋ 函数",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 38,
+      "id": "dw-add-group",
+      "text": "＋ 分组",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 39,
+      "id": "dw-add-layer",
+      "text": "＋ 层",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 40,
+      "id": "dw-add-note",
+      "text": "＋ 便签",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 41,
+      "id": "dw-fit",
+      "text": "适应",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 42,
+      "id": "dw-zoom-out",
+      "text": "－",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 43,
+      "id": "dw-zoom-in",
+      "text": "＋",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 44,
+      "id": "dw-cmd",
+      "text": "命令 Ctrl+K",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 45,
+      "id": "",
+      "text": "身份",
+      "tag": "BUTTON",
+      "cls": "active",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 46,
+      "id": "",
+      "text": "契约",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 47,
+      "id": "",
+      "text": "状态",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 48,
+      "id": "",
+      "text": "订阅",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 49,
+      "id": "",
+      "text": "产出",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 50,
+      "id": "",
+      "text": "定时",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 51,
+      "id": "",
+      "text": "描述",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 52,
+      "id": "",
+      "text": "自测",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 53,
+      "id": "wz-add",
+      "text": "向导添加字段",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 54,
+      "id": "edge-add",
+      "text": "新增拓扑连线",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 55,
+      "id": "layer-add",
+      "text": "加层",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 56,
+      "id": "wb-build",
+      "text": "表单 → JSON",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 57,
+      "id": "wb-refresh",
+      "text": "刷新列表",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 58,
+      "id": "wb-stream-draft",
+      "text": "自动草稿流契约",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 59,
+      "id": "wb-validate",
+      "text": "1 校验（阵法+色身+算子线）",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 60,
+      "id": "wb-autofix",
+      "text": "一键修复（补流声明）",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 61,
+      "id": "wb-preview",
+      "text": "预览生成物",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 62,
+      "id": "wb-test",
+      "text": "2 测试（合成 BarEvent）",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 63,
+      "id": "wb-save",
+      "text": "3 保存并生成产物",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 64,
+      "id": "wb-apply",
+      "text": "4 保存 + 生成 + 应用到运行期",
+      "tag": "BUTTON",
+      "cls": "primary",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 65,
+      "id": "wb-publish",
+      "text": "5 审查 + 发布",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 66,
+      "id": "wb-compile",
+      "text": "配置期编译预览",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 67,
+      "id": "wb-views",
+      "text": "运行态只读镜像",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 68,
+      "id": "wb-review",
+      "text": "审查同屏 diff/风险/测试",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 69,
+      "id": "wb-review-action",
+      "text": "提交审查操作",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 70,
+      "id": "wb-review-state",
+      "text": "读取审查门禁",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 71,
+      "id": "wb-rollback",
+      "text": "回滚上一版",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 72,
+      "id": "wb-audit",
+      "text": "审计时间线",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 73,
+      "id": "wb-undo",
+      "text": "撤销",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 74,
+      "id": "wb-redo",
+      "text": "重做",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 75,
+      "id": "wb-refactor",
+      "text": "重构记录",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 76,
+      "id": "wb-collab",
+      "text": "协作评论/任务/变更集/锁定",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 77,
+      "id": "wb-delete",
+      "text": "删除该统一体",
+      "tag": "BUTTON",
+      "cls": "danger",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 78,
+      "id": "dsl-export",
+      "text": "导出 YAML",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 79,
+      "id": "dsl-import",
+      "text": "导入 YAML",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 80,
+      "id": "expr-run",
+      "text": "试算",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    },
+    {
+      "idx": 81,
+      "id": "batch-apply",
+      "text": "批量编辑应用",
+      "tag": "BUTTON",
+      "cls": "",
+      "inWb": true,
+      "inMode": false,
+      "inBottom": false,
+      "inAi": false,
+      "inToolbar": false,
+      "inResource": false
+    }
+  ],
+  "results": [
+    {
+      "button": "btn-protocol",
+      "id": "btn-protocol",
+      "toast": {
+        "text": "已请求协议可视化（R1–R16 / 32 形态）并打开设计界面",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=136 · N 引擎体=16 · O 算子=20 · T 定时器=57344fbc06f24736eae12c1d5f09ac78e646cd99fe2f5cd3a849277492659b08 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "toolbar",
+      "found": true,
+      "blocked": false,
+      "topEl": "btn-protocol",
+      "reactive": true,
+      "changed": [
+        "bodyHash",
+        "toast"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "btn-gate",
+      "id": "btn-gate",
+      "toast": {
+        "text": "闸门/开关覆盖：已显示 · gate 图元 18 个",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=148 · N 引擎体=16 · O 算子=20 · T 定时器=85dff034eb10b3df042eae688c75129cffd835a5b4ef9328e044e89814c1176d · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "toolbar",
+      "found": true,
+      "blocked": false,
+      "topEl": "btn-gate",
+      "reactive": true,
+      "changed": [
+        "wbVisible",
+        "wbBody",
+        "designStatus",
+        "bodyHash",
+        "toast",
+        "bodyCls",
+        "visibleText"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "btn-workbench",
+      "id": "btn-workbench",
+      "toast": {
+        "text": "配置工作台已打开 · 自由设计画布 / 检查器 / 资源库 / 底栏",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=165 · N 引擎体=16 · O 算子=20 · T 定时器=4ec08f7fdb14e9a2b7af55b37dbb00c6f57576efccccdbcc307ef9672f230b9d · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "toolbar",
+      "found": true,
+      "blocked": false,
+      "topEl": "btn-workbench",
+      "reactive": true,
+      "changed": [
+        "observe",
+        "bodyHash",
+        "toast",
+        "entot"
+      ],
+      "requests": [
+        [
+          "GET",
+          "http://127.0.0.1:42163/api/workbench/state"
+        ],
+        [
+          "GET",
+          "http://127.0.0.1:42163/api/workbench/designer"
+        ],
+        [
+          "GET",
+          "http://127.0.0.1:42163/api/debug/entot"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "mode-design",
+      "id": "mode-design",
+      "toast": {
+        "text": "设计阶段 · 自由设计画布已就绪（17 个统一体节点，可拖拽/连线/右键/检查器编辑）",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=170 · N 引擎体=16 · O 算子=20 · T 定时器=bc6f24c22a35334e38ffd33a09b2257daf31782a04ecea668627c274de32cf4d · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "mode",
+      "found": true,
+      "blocked": false,
+      "topEl": "mode-design",
+      "reactive": true,
+      "changed": [
+        "status",
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "模式:设计 | 体:17",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "mode-validate",
+      "id": "mode-validate",
+      "toast": {
+        "text": "成功 · {\"ok\":true,\"stage\":\"validated\",\"rules\":[],\"problems\":[]}",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": {
+        "mode": "validate",
+        "ok": "1",
+        "text": "校验阶段 · 阵法/色身/算子线\n通过\n校验通过：0 个问题\n规则命中: 无"
+      },
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=181 · N 引擎体=16 · O 算子=20 · T 定时器=69bdd0dc50faac626bdd2a3b1c72d9d651dafa639924db28a157b236d97f1302 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "mode",
+      "found": true,
+      "blocked": false,
+      "topEl": "mode-validate",
+      "reactive": true,
+      "changed": [
+        "wbOut",
+        "status",
+        "bottom",
+        "designStatus",
+        "bodyHash",
+        "mode",
+        "active",
+        "toast",
+        "stage",
+        "visibleText"
+      ],
+      "requests": [
+        [
+          "POST",
+          "http://127.0.0.1:42163/api/workbench/validate"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "{\n  \"ok\": true,\n  \"stage\": \"validated\",\n  \"rules\": [],\n  \"problems\": []\n}",
+      "status_after": "模式:校验 | 体:17",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "mode-generate",
+      "id": "mode-generate",
+      "toast": {
+        "text": "成功 · {\"ok\":true,\"mode\":\"compile_time_compiler\",\"readonly\":false,\"mutates_config\":false,\"config_unchanged\":true,\"config_digest\":\"fd402b834a1eec9a21029953ccc1e63d812574bd670a12e7d59ac657b",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": {
+        "mode": "generate",
+        "ok": "1",
+        "text": "生成阶段 · 配置期编译预览（只读生成物）\n通过\nmode: \"compile_time_compiler\"\nreadonly: false\nmutates_config: false\nconfig_unchanged: true\nconfig_digest: \"fd402b834a1eec9a21029953ccc1e63d812574bd670a12e7d59ac657b92ebcab\"\nplan: {\"ok\":true,\"elided_containers\":[],\"flat_bodies\":[{\"id\":\"dashboard_view\",\"fn\":\"sdk.dashboard.view\",\"v\n未修改引擎/业务代码；生成结果来自真实 /api/workbench/compile"
+      },
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=192 · N 引擎体=16 · O 算子=20 · T 定时器=66894b82bae424c4f26348fe07789a6a22ecc64f8bcc8b6bea66ea927bfb272c · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "mode",
+      "found": true,
+      "blocked": false,
+      "topEl": "mode-generate",
+      "reactive": true,
+      "changed": [
+        "wbOut",
+        "status",
+        "bottom",
+        "designStatus",
+        "bodyHash",
+        "mode",
+        "active",
+        "toast",
+        "stage",
+        "visibleText"
+      ],
+      "requests": [
+        [
+          "GET",
+          "http://127.0.0.1:42163/api/workbench/compile"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "{\n  \"ok\": true,\n  \"mode\": \"compile_time_compiler\",\n  \"readonly\": false,\n  \"mutates_config\": false,\n  \"config_unchanged\": true,\n  \"config_digest\": \"fd402b834a1eec9a21029953ccc1e63d812574bd670a12e7d59ac657b92ebcab\",\n  \"pla",
+      "status_after": "模式:生成 | 体:17",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "mode-test",
+      "id": "mode-test",
+      "toast": {
+        "text": "成功 · {\"ok\":true,\"inputs\":30,\"behavior\":\"rolling_indicator\",\"expected_outputs\":17,\"outputs_count\":17,\"layers\":[{\"layer\":\"L1 编译\",\"ok\":true,\"detail\":\"generated 2408 bytes\"},{\"layer\":\"L2 行为",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": {
+        "mode": "test",
+        "ok": "1",
+        "text": "测试阶段 · 真实生活环境运行（合成 BarEvent）\n通过\nok=true\ninputs=30\noutputs_count=17\nlayers=[{\"layer\":\"L1 编译\",\"ok\":true,\"detail\":\"generated 2408 bytes\"},{\"layer\":\"L2 行为\",\"ok\":true,\"detail\":\"same engine delivered 30 synthetic events (rolling_indicator)\"},{\"layer\":\"L3 输出\",\"ok\":true,\"detail\":\"expected 17 outputs, actual 17; test.runner all_ok=True\"}]\n测试结果同步写入底栏「测试」页签"
+      },
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=203 · N 引擎体=16 · O 算子=20 · T 定时器=4cfc550cdf5543876e179ed3a86dd7d6e66dce75d5b60a033fa00b080322cce3 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "mode",
+      "found": true,
+      "blocked": false,
+      "topEl": "mode-test",
+      "reactive": true,
+      "changed": [
+        "wbOut",
+        "status",
+        "bottom",
+        "designStatus",
+        "bodyHash",
+        "mode",
+        "active",
+        "toast",
+        "stage",
+        "visibleText"
+      ],
+      "requests": [
+        [
+          "POST",
+          "http://127.0.0.1:42163/api/workbench/test"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "{\n  \"ok\": true,\n  \"inputs\": 30,\n  \"behavior\": \"rolling_indicator\",\n  \"expected_outputs\": 17,\n  \"outputs_count\": 17,\n  \"layers\": [\n    {\n      \"layer\": \"L1 编译\",\n      \"ok\": true,\n      \"detail\": \"generated 2408 bytes\"\n   ",
+      "status_after": "模式:测试 | 体:17",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "mode-review",
+      "id": "mode-review",
+      "toast": {
+        "text": "审查阶段：定义 diff / 风险 / 测试已刷新",
+        "shown": true,
+        "ok": "0"
+      },
+      "stage": {
+        "mode": "review",
+        "ok": "0",
+        "text": "审查阶段 · 同屏 diff / 风险 / 测试\n未通过\nid=probe.rsi14\nstatus=\"-\"\ngate_ready=false\nlatest=null\n定义 diff、生成 diff、风险标记与测试结果已写入底栏"
+      },
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=214 · N 引擎体=16 · O 算子=20 · T 定时器=f80b41c61162e11b8086494d2fdfbdf1612750fb28b23c757ba77e1e9e07f68e · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "mode",
+      "found": true,
+      "blocked": false,
+      "topEl": "mode-review",
+      "reactive": true,
+      "changed": [
+        "status",
+        "bottom",
+        "designStatus",
+        "bodyHash",
+        "mode",
+        "active",
+        "toast",
+        "stage",
+        "visibleText"
+      ],
+      "requests": [
+        [
+          "POST",
+          "http://127.0.0.1:42163/api/workbench/artifact"
+        ],
+        [
+          "GET",
+          "http://127.0.0.1:42163/api/workbench/audit"
+        ],
+        [
+          "GET",
+          "http://127.0.0.1:42163/api/workbench/review?id=probe.rsi14"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "模式:审查 | 体:17",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "mode-publish",
+      "id": "mode-publish",
+      "toast": {
+        "text": "发布阶段：门禁尚未就绪",
+        "shown": true,
+        "ok": "0"
+      },
+      "stage": {
+        "mode": "publish",
+        "ok": "0",
+        "text": "发布阶段 · 人类审批门禁\n未通过\n发布门禁尚未就绪（只展示真实门禁，不自动发布）。\nstatus=\"-\"\nlatest=null\n需先完成审查批准并填写人类审批人；禁止 Agent 自签"
+      },
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=225 · N 引擎体=16 · O 算子=20 · T 定时器=b7afb9e2d808c471b33fef089e42a1c1db0008854088e4ffb63f5009442d79fb · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "mode",
+      "found": true,
+      "blocked": false,
+      "topEl": "mode-publish",
+      "reactive": true,
+      "changed": [
+        "status",
+        "designStatus",
+        "bodyHash",
+        "mode",
+        "active",
+        "toast",
+        "stage",
+        "visibleText"
+      ],
+      "requests": [
+        [
+          "GET",
+          "http://127.0.0.1:42163/api/workbench/review?id=probe.rsi14"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "模式:发布 | 体:17",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "mode-observe",
+      "id": "mode-observe",
+      "toast": {
+        "text": "观测阶段：只读 ENOT 叠加已刷新",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": {
+        "mode": "observe",
+        "ok": "1",
+        "text": "观测阶段 · 只读叠加（同一事件源）\n通过\n帧 242 · 事件 60 · 引擎体 16 · 六槽 17 · 端口 24 · 函数追踪 12 · 摘要 aecf818ae9bcb878\nE/N/O/T/U/P/F 实时只读；不修改设计模型\n数据来自同一引擎事件源；ENOT 面板可单独展开查看七类明细"
+      },
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=242 · N 引擎体=16 · O 算子=20 · T 定时器=aecf818ae9bcb878d6d7df01251805e72122ae409dd6dd41692b2d4632a14332 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "mode",
+      "found": true,
+      "blocked": false,
+      "topEl": "mode-observe",
+      "reactive": true,
+      "changed": [
+        "status",
+        "observe",
+        "observeVisible",
+        "wbBody",
+        "designStatus",
+        "bodyHash",
+        "mode",
+        "active",
+        "toast",
+        "stage",
+        "entot",
+        "bodyCls",
+        "visibleText"
+      ],
+      "requests": [
+        [
+          "GET",
+          "http://127.0.0.1:42163/api/debug/entot"
+        ],
+        [
+          "GET",
+          "http://127.0.0.1:42163/api/debug/entot"
+        ],
+        [
+          "GET",
+          "http://127.0.0.1:42163/api/debug/entot"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "模式:观测 | 体:17",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "btn-fit-view",
+      "id": "btn-fit-view",
+      "toast": {
+        "text": "已适应自由设计画布 · 52%",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=248 · N 引擎体=16 · O 算子=20 · T 定时器=9132e90dfbbda6c0d31432dabd3b501a10f013548502b2b29e702ab27cb84d14 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "mode",
+      "found": true,
+      "blocked": false,
+      "topEl": "btn-fit-view",
+      "reactive": true,
+      "changed": [
+        "wbBody",
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "btn-zoom-in",
+      "id": "btn-zoom-in",
+      "toast": {
+        "text": "设计画布缩放 · 62%",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=260 · N 引擎体=16 · O 算子=20 · T 定时器=c573e193b94cbcf3f8e633d9779bbf2869ff94dc89609b5dab76a64381caf9f0 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "mode",
+      "found": true,
+      "blocked": false,
+      "topEl": "btn-zoom-in",
+      "reactive": true,
+      "changed": [
+        "wbBody",
+        "dwZoom",
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "btn-zoom-out",
+      "id": "btn-zoom-out",
+      "toast": {
+        "text": "设计画布缩放 · 43%",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=272 · N 引擎体=16 · O 算子=20 · T 定时器=246e6749ca60fe4524c1fc1c138da9fe96543531b7d0313274e9aec355282d7a · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "mode",
+      "found": true,
+      "blocked": false,
+      "topEl": "btn-zoom-out",
+      "reactive": true,
+      "changed": [
+        "wbBody",
+        "dwZoom",
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "btn-entot-panel",
+      "id": "btn-entot-panel",
+      "toast": {
+        "text": "ENOT 调试面板已展开 · E/N/O/T/U/P/F 实时只读数据",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": true,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  \nE 事件=60 frames=288 · N 引擎体=16 · O 算子=20 · T 定时器=ac6b9694098501c7b61fb101b10c9149dd33b85b33e577d68c83fef7ac32e1c3 · U 六槽=17 · P 端口=24/50 · F 函数=12\n\n  \nE 事件：definition:35 TestResultEvent src.signal -> definition.tests"
+      },
+      "area": "mode",
+      "found": true,
+      "blocked": false,
+      "topEl": "btn-entot-panel",
+      "reactive": true,
+      "changed": [
+        "observe",
+        "bodyHash",
+        "toast",
+        "entot",
+        "bodyCls",
+        "visibleText"
+      ],
+      "requests": [
+        [
+          "GET",
+          "http://127.0.0.1:42163/api/debug/entot"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "cmd-palette-btn",
+      "id": "cmd-palette-btn",
+      "toast": {
+        "text": "",
+        "shown": false,
+        "ok": ""
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=294 · N 引擎体=16 · O 算子=20 · T 定时器=7c9c077d12599f4358086200657fd5d9c9a2fad01798ef5a529068905375f323 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "mode",
+      "found": true,
+      "blocked": false,
+      "topEl": "cmd-palette-btn",
+      "reactive": true,
+      "changed": [
+        "cmdVisible",
+        "bodyHash",
+        "visibleText"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": true
+    },
+    {
+      "button": "btn-collapse-side",
+      "id": "btn-collapse-side",
+      "toast": {
+        "text": "自由设计工作台 · 左栏（我的统一体/资源库）已折叠",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=306 · N 引擎体=16 · O 算子=20 · T 定时器=b340b622422288c1281f748c121c6cc149a0e0dff18e832521d5995875383a9f · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "mode",
+      "found": true,
+      "blocked": false,
+      "topEl": "btn-collapse-side",
+      "reactive": true,
+      "changed": [
+        "wbBody",
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "btn-collapse-bottom",
+      "id": "btn-collapse-bottom",
+      "toast": {
+        "text": "底部面板已折叠（标签仍留条可展开）",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=317 · N 引擎体=16 · O 算子=20 · T 定时器=8381e900e8f7a1766fc9e4c4f02b883d0833b5d634e4c007c72fa513dad1f127 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "mode",
+      "found": true,
+      "blocked": false,
+      "topEl": "btn-collapse-bottom",
+      "reactive": true,
+      "changed": [
+        "bodyHash",
+        "toast",
+        "bottomH",
+        "bodyCls",
+        "visibleText"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "tab-issues",
+      "id": "tab-issues",
+      "toast": {
+        "text": "底栏 · 问题 已打开",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=328 · N 引擎体=16 · O 算子=20 · T 定时器=3cf053490a3ebabdf0ea4e0a577e3bcf45f865e4b574eb34f5c1a8c19d0fa33d · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "bottom",
+      "found": true,
+      "blocked": false,
+      "topEl": "tab-issues",
+      "reactive": true,
+      "changed": [
+        "bottom",
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "tab-tests",
+      "id": "tab-tests",
+      "toast": {
+        "text": "底栏 · 测试 已打开",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=339 · N 引擎体=16 · O 算子=20 · T 定时器=bf1ea7614e7555d8122289104a3201836b0bcd6e2299ed7c00e5fe71c9f5dbcf · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "bottom",
+      "found": true,
+      "blocked": false,
+      "topEl": "tab-tests",
+      "reactive": true,
+      "changed": [
+        "bottom",
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "tab-diff",
+      "id": "tab-diff",
+      "toast": {
+        "text": "底栏 · 定义diff 已刷新（同屏 diff/风险/测试）",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=350 · N 引擎体=16 · O 算子=20 · T 定时器=d4a1b620a87241f81944837d948b5b7ae00cfdb3779c191a3b9d9accc8ca0fc6 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "bottom",
+      "found": true,
+      "blocked": false,
+      "topEl": "tab-diff",
+      "reactive": true,
+      "changed": [
+        "bottom",
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [
+        [
+          "POST",
+          "http://127.0.0.1:42163/api/workbench/artifact"
+        ],
+        [
+          "GET",
+          "http://127.0.0.1:42163/api/workbench/audit"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "tab-artifacts",
+      "id": "tab-artifacts",
+      "toast": {
+        "text": "底栏 · 产物 已打开",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=362 · N 引擎体=16 · O 算子=20 · T 定时器=b5b2d1a36aac6f0ee5577a69d2d1cf2485d80f9e27da465d5efde73f23ef1490 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "bottom",
+      "found": true,
+      "blocked": false,
+      "topEl": "tab-artifacts",
+      "reactive": true,
+      "changed": [
+        "bottom",
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "tab-timers",
+      "id": "tab-timers",
+      "toast": {
+        "text": "底栏 · 定时器堆 已打开",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=373 · N 引擎体=16 · O 算子=20 · T 定时器=7cc8ad86967b5fb9994bffa3c71274e500d6e1c9af00fb09779bf139f041f59f · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "bottom",
+      "found": true,
+      "blocked": false,
+      "topEl": "tab-timers",
+      "reactive": true,
+      "changed": [
+        "bottom",
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [
+        [
+          "GET",
+          "http://127.0.0.1:42163/api/canvas/primitives"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "tab-snapshot",
+      "id": "tab-snapshot",
+      "toast": {
+        "text": "底栏 · 快照差异 已打开",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=385 · N 引擎体=16 · O 算子=20 · T 定时器=a7f6e0165b848d460be7f062a10812a0d0981ed24c280a7df94ad368fe34eacc · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "bottom",
+      "found": true,
+      "blocked": false,
+      "topEl": "tab-snapshot",
+      "reactive": true,
+      "changed": [
+        "bottom",
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [
+        [
+          "GET",
+          "http://127.0.0.1:42163/api/workbench/layout"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "tab-audit",
+      "id": "tab-audit",
+      "toast": {
+        "text": "底栏 · 审计 已打开",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=397 · N 引擎体=16 · O 算子=20 · T 定时器=768c0637e84acf252cef80b8eaf18987c041cd37b938e31c65c7da908cdfb696 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "bottom",
+      "found": true,
+      "blocked": false,
+      "topEl": "tab-audit",
+      "reactive": true,
+      "changed": [
+        "bottom",
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [
+        [
+          "GET",
+          "http://127.0.0.1:42163/api/workbench/audit"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "tab-collab",
+      "id": "tab-collab",
+      "toast": {
+        "text": "底栏 · 协作 已打开",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=408 · N 引擎体=16 · O 算子=20 · T 定时器=c2d37a0ff0a78a427ee8572330d80f55e6e8687f99891ff3f49122513ecca7c7 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "bottom",
+      "found": true,
+      "blocked": false,
+      "topEl": "tab-collab",
+      "reactive": true,
+      "changed": [
+        "bottom",
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [
+        [
+          "GET",
+          "http://127.0.0.1:42163/api/workbench/collab"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "audit-filter-btn",
+      "id": "audit-filter-btn",
+      "toast": {
+        "text": "",
+        "shown": false,
+        "ok": ""
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=420 · N 引擎体=16 · O 算子=20 · T 定时器=37c7464167e83840ec2f95fd1621575ad6358838a20aea783e65f0afea1efa71 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "bottom",
+      "found": true,
+      "blocked": false,
+      "topEl": "audit-filter-btn",
+      "reactive": true,
+      "changed": [
+        "bottom",
+        "bodyHash",
+        "visibleText"
+      ],
+      "requests": [
+        [
+          "GET",
+          "http://127.0.0.1:42163/api/workbench/audit"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "audit-jump-btn",
+      "id": "audit-jump-btn",
+      "toast": {
+        "text": "",
+        "shown": false,
+        "ok": ""
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=431 · N 引擎体=16 · O 算子=20 · T 定时器=6a0d206c37e9b0b96612ad57ecfe2b227aab2b2d9dc3a445156ff7d57ffd70dd · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "bottom",
+      "found": true,
+      "blocked": false,
+      "topEl": "audit-jump-btn",
+      "reactive": true,
+      "changed": [
+        "bottom",
+        "bodyHash",
+        "visibleText"
+      ],
+      "requests": [
+        [
+          "GET",
+          "http://127.0.0.1:42163/api/workbench/audit"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "ai-propose",
+      "id": "ai-propose",
+      "toast": {
+        "text": "AI 提案已生成：ai.probe · patch 42 项 · 测试 ok=true",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=441 · N 引擎体=16 · O 算子=20 · T 定时器=6dfe190b782f4e973a2d928e2d9f27312e86f6ecd246986c8afe506f21caeed2 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "ai",
+      "found": true,
+      "blocked": false,
+      "topEl": "ai-propose",
+      "reactive": true,
+      "changed": [
+        "aiMeta",
+        "aiProp",
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [
+        [
+          "POST",
+          "http://127.0.0.1:42163/api/workbench/ai_propose"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "ai-detail",
+      "id": "ai-detail",
+      "toast": {
+        "text": "暂无 AI 提案：请先点击「建议」生成",
+        "shown": true,
+        "ok": "0"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=451 · N 引擎体=16 · O 算子=20 · T 定时器=7b0b29c5a8f87558548ae03cc274bf880438cdc3e767f3e95de5ae6239b2741b · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "ai",
+      "found": true,
+      "blocked": false,
+      "topEl": "ai-detail",
+      "reactive": true,
+      "changed": [
+        "aiMeta",
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "ai-adopt",
+      "id": "ai-adopt",
+      "toast": {
+        "text": "",
+        "shown": false,
+        "ok": ""
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=462 · N 引擎体=16 · O 算子=20 · T 定时器=9863561dbcff241f0b4708c84d1f333e57f87dec235c84ac7db8ffa97faf62c7 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "ai",
+      "found": true,
+      "blocked": false,
+      "topEl": "ai-adopt",
+      "reactive": true,
+      "changed": [],
+      "requests": [
+        [
+          "POST",
+          "http://127.0.0.1:42163/api/workbench/ai_propose"
+        ],
+        [
+          "POST",
+          "http://127.0.0.1:42163/api/workbench/definitions"
+        ],
+        [
+          "POST",
+          "http://127.0.0.1:42163/api/workbench/definitions"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "ai-reject",
+      "id": "ai-reject",
+      "toast": {
+        "text": "暂无 AI 提案可拒绝",
+        "shown": true,
+        "ok": "0"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=470 · N 引擎体=16 · O 算子=20 · T 定时器=4280f44acad45dbf1a962d26da3263412dcf6013da91cc2e61a84cca1ba19f06 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "ai",
+      "found": true,
+      "blocked": false,
+      "topEl": "ai-reject",
+      "reactive": true,
+      "changed": [
+        "status",
+        "observe",
+        "wbBody",
+        "designStatus",
+        "dwZoom",
+        "bodyHash",
+        "mode",
+        "toast",
+        "entot",
+        "visibleText"
+      ],
+      "requests": [
+        [
+          "GET",
+          "http://127.0.0.1:42163/api/debug/entot"
+        ],
+        [
+          "GET",
+          "http://127.0.0.1:42163/api/workbench/commands"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "wb-head-close",
+      "id": "wb-head-close",
+      "toast": {
+        "text": "已返回协议画布（自由设计工作台已收起）",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=475 · N 引擎体=16 · O 算子=20 · T 定时器=2b25270c20f2fa1b7d77fc28558c39eb49154019582a7f598c4ed9cb12ba6af3 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": false,
+      "topEl": "wb-head-close",
+      "reactive": true,
+      "changed": [
+        "wbVisible",
+        "wbBody",
+        "designStatus",
+        "bodyHash",
+        "toast",
+        "bodyCls",
+        "visibleText"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "wb-new",
+      "id": "wb-new",
+      "toast": {
+        "text": "已载入纯配置模板",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=486 · N 引擎体=16 · O 算子=20 · T 定时器=f49e117b64bee09d140fc180964548830b5a80b919a19c6643d72eca8f6699ac · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": false,
+      "topEl": "wb-new",
+      "reactive": true,
+      "changed": [
+        "wbOut",
+        "wbBody",
+        "designStatus",
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [
+        [
+          "POST",
+          "http://127.0.0.1:42163/api/workbench/layout"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "已载入纯配置模板",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "wb-new-blank",
+      "id": "wb-new-blank",
+      "toast": {
+        "text": "空白统一体已载入（可任意改拓扑/槽位）",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=498 · N 引擎体=16 · O 算子=20 · T 定时器=b4ae0e91494343734012d4258108e15a63b3fc2fd3aff223e27b980b75ed17b2 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": false,
+      "topEl": "wb-new-blank",
+      "reactive": true,
+      "changed": [
+        "wbOut",
+        "wbBody",
+        "designStatus",
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [
+        [
+          "POST",
+          "http://127.0.0.1:42163/api/workbench/layout"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "空白统一体已载入（可任意改拓扑/槽位）",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "dw-add-body",
+      "id": "dw-add-body",
+      "toast": {
+        "text": "空白统一体已载入（可任意改拓扑/槽位）",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=509 · N 引擎体=16 · O 算子=20 · T 定时器=428a8ee11732ac7e7bd8aa1d6042d54de04e0ba8b42799eabda5ee3a69e6686d · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": false,
+      "topEl": "dw-add-body",
+      "reactive": true,
+      "changed": [
+        "wbOut",
+        "wbBody",
+        "designStatus",
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [
+        [
+          "POST",
+          "http://127.0.0.1:42163/api/workbench/layout"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "空白统一体已载入（可任意改拓扑/槽位）",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "dw-add-stream",
+      "id": "dw-add-stream",
+      "toast": {
+        "text": "",
+        "shown": false,
+        "ok": ""
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=520 · N 引擎体=16 · O 算子=20 · T 定时器=6c0d1e55b98fd789c24b3afeab2079575505f54684920e7487d0872b5ad45aa0 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": false,
+      "topEl": "dw-add-stream",
+      "reactive": true,
+      "changed": [
+        "dlgVisible",
+        "bodyHash"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": true,
+      "cmd": false
+    },
+    {
+      "button": "dw-add-event",
+      "id": "dw-add-event",
+      "toast": {
+        "text": "",
+        "shown": false,
+        "ok": ""
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=531 · N 引擎体=16 · O 算子=20 · T 定时器=654b6d54a56299d407d9b7b4faa5de8ab1f357b5c655f141add9e84dc42e8ffa · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": false,
+      "topEl": "dw-add-event",
+      "reactive": true,
+      "changed": [
+        "dlgVisible",
+        "bodyHash"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": true,
+      "cmd": false
+    },
+    {
+      "button": "dw-add-fn",
+      "id": "dw-add-fn",
+      "toast": {
+        "text": "",
+        "shown": false,
+        "ok": ""
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=542 · N 引擎体=16 · O 算子=20 · T 定时器=b6b01380e9bf51e484ebc29d8987469302b88a03da874393ba0af932fad82cff · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": false,
+      "topEl": "dw-add-fn",
+      "reactive": true,
+      "changed": [
+        "dlgVisible",
+        "bodyHash"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": true,
+      "cmd": false
+    },
+    {
+      "button": "dw-add-group",
+      "id": "dw-add-group",
+      "toast": {
+        "text": "",
+        "shown": false,
+        "ok": ""
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=553 · N 引擎体=16 · O 算子=20 · T 定时器=202e0771966dab8baf15700ef658aae0e8cd3ca6c5eb37bb98b548aad34b8ac1 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": false,
+      "topEl": "dw-add-group",
+      "reactive": true,
+      "changed": [
+        "dlgVisible",
+        "bodyHash"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": true,
+      "cmd": false
+    },
+    {
+      "button": "dw-add-layer",
+      "id": "dw-add-layer",
+      "toast": {
+        "text": "",
+        "shown": false,
+        "ok": ""
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=565 · N 引擎体=16 · O 算子=20 · T 定时器=9e87d3819a6adbe2989e292d33932197a58ce3bacb10c07cbe2259541c1cabf2 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": false,
+      "topEl": "dw-add-layer",
+      "reactive": true,
+      "changed": [
+        "dlgVisible",
+        "bodyHash"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": true,
+      "cmd": false
+    },
+    {
+      "button": "dw-add-note",
+      "id": "dw-add-note",
+      "toast": {
+        "text": "",
+        "shown": false,
+        "ok": ""
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=576 · N 引擎体=16 · O 算子=20 · T 定时器=06c430e9ae41858ba96489b9336c8ac27ad8cb9bd53b4e98ba7b6ecfd8100f0e · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": false,
+      "topEl": "dw-add-note",
+      "reactive": true,
+      "changed": [
+        "dlgVisible",
+        "bodyHash"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": true,
+      "cmd": false
+    },
+    {
+      "button": "dw-fit",
+      "id": "dw-fit",
+      "toast": {
+        "text": "已适应自由设计画布 · 52%",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=587 · N 引擎体=16 · O 算子=20 · T 定时器=9b41d3615a4dc3eea330179be7d5ecbd2ccb5129cf757ecbb204d1457f7a8d6c · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": false,
+      "topEl": "dw-fit",
+      "reactive": true,
+      "changed": [
+        "wbBody",
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "dw-zoom-out",
+      "id": "dw-zoom-out",
+      "toast": {
+        "text": "设计画布缩小 · 43%",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=599 · N 引擎体=16 · O 算子=20 · T 定时器=06bbed8b17a6c7d6ce00c04d70fbc2a930693c171e1591d50af80ef106352aac · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": false,
+      "topEl": "dw-zoom-out",
+      "reactive": true,
+      "changed": [
+        "wbBody",
+        "dwZoom",
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "dw-zoom-in",
+      "id": "dw-zoom-in",
+      "toast": {
+        "text": "设计画布放大 · 62%",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=610 · N 引擎体=16 · O 算子=20 · T 定时器=95cd3e8454654c42513e233b0b1762f8c62efb73926908fedfc3ed60ed7b9639 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": false,
+      "topEl": "dw-zoom-in",
+      "reactive": true,
+      "changed": [
+        "wbBody",
+        "dwZoom",
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "dw-cmd",
+      "id": "dw-cmd",
+      "toast": {
+        "text": "",
+        "shown": false,
+        "ok": ""
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=621 · N 引擎体=16 · O 算子=20 · T 定时器=684c7cbf7b63a8aa6cbf97eb0dd6233e94cd6bf76f120a9ccb02a81ce83807c2 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": false,
+      "topEl": "dw-cmd",
+      "reactive": true,
+      "changed": [
+        "cmdVisible",
+        "bodyHash",
+        "visibleText"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": true
+    },
+    {
+      "button": "身份",
+      "id": "",
+      "toast": {
+        "text": "检查器 · 身份：定位 id / 函数 / 角色（3 个控件已定位）",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=633 · N 引擎体=16 · O 算子=20 · T 定时器=fc69047540fc67c8db1139ac694005c95c7ebcc1d84d920e66a623983b2b03dc · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": false,
+      "topEl": "BUTTON",
+      "reactive": true,
+      "changed": [
+        "bodyHash",
+        "toast"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "契约",
+      "id": "",
+      "toast": {
+        "text": "检查器 · 契约：函数表达式 / 产出契约 / 拓扑连线（8 个控件已定位）",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=645 · N 引擎体=16 · O 算子=20 · T 定时器=ec6666755769464f3b69039e6695933f06232030715529243c10e51bc11bdf0e · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": false,
+      "topEl": "BUTTON",
+      "reactive": true,
+      "changed": [
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "状态",
+      "id": "",
+      "toast": {
+        "text": "检查器 · 状态：State Schema / 字段向导 / 版本（7 个控件已定位）",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=656 · N 引擎体=16 · O 算子=20 · T 定时器=9977f657d99ce29fadf1459e5eaba3f8acd46a4b09d3d6dce8b41472bfd509db · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": false,
+      "topEl": "BUTTON",
+      "reactive": true,
+      "changed": [
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "订阅",
+      "id": "",
+      "toast": {
+        "text": "检查器 · 订阅：订阅流与过滤契约（1 个控件已定位）",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=668 · N 引擎体=16 · O 算子=20 · T 定时器=08209afcc44e129b5eef87d6a304f75c891f6ed1d259ab98c8cdb097398f0d60 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": false,
+      "topEl": "BUTTON",
+      "reactive": true,
+      "changed": [
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "产出",
+      "id": "",
+      "toast": {
+        "text": "检查器 · 产出：产出流 / 嵌套子体（2 个控件已定位）",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=679 · N 引擎体=16 · O 算子=20 · T 定时器=98edd87ccd77475035ce49682d46b020b2834f0e5284e1b2c0764001a0e38d5c · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": false,
+      "topEl": "BUTTON",
+      "reactive": true,
+      "changed": [
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "定时",
+      "id": "",
+      "toast": {
+        "text": "检查器 · 定时：定时契约 / next_trigger（2 个控件已定位）",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=691 · N 引擎体=16 · O 算子=20 · T 定时器=1ec815742d30ddec24013bf728ecc50dbfd059e207cd74f55222fc24ce81d2f6 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": false,
+      "topEl": "BUTTON",
+      "reactive": true,
+      "changed": [
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "描述",
+      "id": "",
+      "toast": {
+        "text": "检查器 · 描述：图层 / 重构 / 协作 / 只读观测（8 个控件已定位）",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=702 · N 引擎体=16 · O 算子=20 · T 定时器=adec9c1c762e5f89ef15896c429f173f286156054b31c48546598c50dca81ba2 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": false,
+      "topEl": "BUTTON",
+      "reactive": true,
+      "changed": [
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "自测",
+      "id": "",
+      "toast": {
+        "text": "检查器 · 自测：构建 JSON / 校验 / 测试 / 预览（6 个控件已定位）",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=713 · N 引擎体=16 · O 算子=20 · T 定时器=ec86d3d968b30769314f3ee670ca9510c26fd2becf4483664f854e783f65ac05 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": false,
+      "topEl": "BUTTON",
+      "reactive": true,
+      "changed": [
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "wz-add",
+      "id": "wz-add",
+      "toast": {
+        "text": "",
+        "shown": false,
+        "ok": ""
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=724 · N 引擎体=16 · O 算子=20 · T 定时器=201f999554586f052510b0af17fd61e0d684dc62edfdc5ba044c9ad9a9a454d7 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": false,
+      "topEl": "wz-add",
+      "reactive": true,
+      "changed": [
+        "bodyHash",
+        "visibleText"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "edge-add",
+      "id": "edge-add",
+      "toast": {
+        "text": "失败 · WB3 @edge 端点不存在 · {\"ok\":false,\"problems\":[{\"rule\":\"WB3\",\"where\":\"edge\",\"detail\":\"端点不存在\"}]}",
+        "shown": true,
+        "ok": "0"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=736 · N 引擎体=16 · O 算子=20 · T 定时器=9a64fb89a371f9c4cfca4319f58d504822ce47a4f54125a63eff66bb1f4eaed1 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": true,
+      "topEl": "audit-jump-seq",
+      "reactive": true,
+      "changed": [
+        "wbOut",
+        "bodyHash",
+        "toast"
+      ],
+      "requests": [
+        [
+          "POST",
+          "http://127.0.0.1:42163/api/workbench/edge"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "{\n  \"ok\": false,\n  \"problems\": [\n    {\n      \"rule\": \"WB3\",\n      \"where\": \"edge\",\n      \"detail\": \"端点不存在\"\n    }\n  ]\n}",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "layer-add",
+      "id": "layer-add",
+      "toast": {
+        "text": "成功 · {\"ok\":true,\"layers\":[{\"name\":\"层\"}],\"layout\":\"free\",\"observe_overlay\":false,\"positions\":{\"blank.op\":{\"x\":1006,\"y\":629},\"dashboard_view\":{\"x\":70,\"y\":70},\"delay_feedback\":{\"x\":362,\"y\"",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=747 · N 引擎体=16 · O 算子=20 · T 定时器=419004edda4dc42de9ccd4c2815ff381ac69ace593903b366812be1a9190f9c4 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": true,
+      "topEl": "",
+      "reactive": true,
+      "changed": [
+        "wbOut",
+        "wbBody",
+        "designStatus",
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [
+        [
+          "POST",
+          "http://127.0.0.1:42163/api/workbench/layout"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "{\n  \"ok\": true,\n  \"layers\": [\n    {\n      \"name\": \"层\"\n    }\n  ],\n  \"layout\": \"free\",\n  \"observe_overlay\": false,\n  \"positions\": {\n    \"blank.op\": {\n      \"x\": 1006,\n      \"y\": 629\n    },\n    \"dashboard_view\": {\n      \"x\"",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "wb-build",
+      "id": "wb-build",
+      "toast": {
+        "text": "成功 · {\"ok\":true,\"synced\":\"probe.rsi14\"}",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=758 · N 引擎体=16 · O 算子=20 · T 定时器=3ac62aede0b45d3a9782e78505efbf75083cb3be7a5517f83ae22ffeac8c95c6 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": true,
+      "topEl": "",
+      "reactive": true,
+      "changed": [
+        "wbOut",
+        "bodyHash",
+        "toast"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "{\n  \"ok\": true,\n  \"synced\": \"probe.rsi14\"\n}",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "wb-refresh",
+      "id": "wb-refresh",
+      "toast": {
+        "text": "",
+        "shown": false,
+        "ok": ""
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=775 · N 引擎体=16 · O 算子=20 · T 定时器=e98fe95e83f1cff10e488620fbf4b0ad9c2316648fde3269954a16b480debdc2 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": true,
+      "topEl": "",
+      "reactive": true,
+      "changed": [
+        "observe",
+        "bodyHash",
+        "entot"
+      ],
+      "requests": [
+        [
+          "GET",
+          "http://127.0.0.1:42163/api/workbench/state"
+        ],
+        [
+          "GET",
+          "http://127.0.0.1:42163/api/workbench/designer"
+        ],
+        [
+          "GET",
+          "http://127.0.0.1:42163/api/debug/entot"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "wb-stream-draft",
+      "id": "wb-stream-draft",
+      "toast": {
+        "text": "成功 · {\"ok\":true,\"stream_contract_draft\":{\"name\":\"factor.rsi14\",\"schema\":\"Factor\",\"payloadSemantics\":\"snapshot\",\"partitionKey\":\"symbol\",\"backpressure\":\"block\",\"capacity\":4096,\"draft\":tru",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=780 · N 引擎体=16 · O 算子=20 · T 定时器=6b0534412dc35c926492eaa96fde036493538e2fdfa19ff5157c09fec7e57571 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": true,
+      "topEl": "",
+      "reactive": true,
+      "changed": [
+        "wbOut",
+        "bodyHash",
+        "toast"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "{\n  \"ok\": true,\n  \"stream_contract_draft\": {\n    \"name\": \"factor.rsi14\",\n    \"schema\": \"Factor\",\n    \"payloadSemantics\": \"snapshot\",\n    \"partitionKey\": \"symbol\",\n    \"backpressure\": \"block\",\n    \"capacity\": 4096,\n    \"d",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "wb-validate",
+      "id": "wb-validate",
+      "toast": {
+        "text": "失败 · R3 @probe.rsi14 引用未声明流: factor.rsi14 · {\"ok\":false,\"stage\":\"validated\",\"rules\":[\"R3\"],\"problems\":[{\"rule\":\"R3\",\"where\":\"probe.rsi14\",\"detail\":\"引用未声明流: factor.rsi14\"}],\"operator_layer\":{\"ok\":true,\"errors\":[],\"checked\":18",
+        "shown": true,
+        "ok": "0"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=792 · N 引擎体=16 · O 算子=20 · T 定时器=8a4f18daab353bcc1f37ed78222fc0fec9869824601930bc0403bbda3b5aea95 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": true,
+      "topEl": "",
+      "reactive": true,
+      "changed": [
+        "wbOut",
+        "status",
+        "bodyHash",
+        "term",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [
+        [
+          "POST",
+          "http://127.0.0.1:42163/api/workbench/validate"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "{\n  \"ok\": false,\n  \"stage\": \"validated\",\n  \"rules\": [\n    \"R3\"\n  ],\n  \"problems\": [\n    {\n      \"rule\": \"R3\",\n      \"where\": \"probe.rsi14\",\n      \"detail\": \"引用未声明流: factor.rsi14\"\n    }\n  ],\n  \"operator_layer\": {\n    \"ok\"",
+      "status_after": "体:17 | 校验:失败 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "wb-autofix",
+      "id": "wb-autofix",
+      "toast": {
+        "text": "成功 · {\"ok\":true,\"fixed_streams\":[\"factor.rsi14\"],\"problems\":[],\"streams_count\":25}",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=803 · N 引擎体=16 · O 算子=20 · T 定时器=d1639a6b002ef3af70a3ca2fa6e0cf9aef210d5d2127c6e12201d683c7bf5854 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": true,
+      "topEl": "",
+      "reactive": true,
+      "changed": [
+        "wbOut",
+        "bodyHash",
+        "toast"
+      ],
+      "requests": [
+        [
+          "POST",
+          "http://127.0.0.1:42163/api/workbench/autofix"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "{\n  \"ok\": true,\n  \"fixed_streams\": [\n    \"factor.rsi14\"\n  ],\n  \"problems\": [],\n  \"streams_count\": 25\n}",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "wb-preview",
+      "id": "wb-preview",
+      "toast": {
+        "text": "失败 · {\"ok\":false,\"detail\":\"产物不存在\"}",
+        "shown": true,
+        "ok": "0"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=814 · N 引擎体=16 · O 算子=20 · T 定时器=07b59b6b96760ae86de801d858e5f9296b053bfd169171457a12ab85f17492df · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": true,
+      "topEl": "",
+      "reactive": true,
+      "changed": [
+        "wbOut",
+        "bottom",
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [
+        [
+          "POST",
+          "http://127.0.0.1:42163/api/workbench/artifact"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "{\n  \"ok\": false,\n  \"detail\": \"产物不存在\"\n}",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "wb-test",
+      "id": "wb-test",
+      "toast": {
+        "text": "失败 · R3 @probe.rsi14 引用未声明流: factor.rsi14 · {\"ok\":false,\"stage\":\"validate\",\"rules\":[\"R3\"],\"problems\":[{\"rule\":\"R3\",\"where\":\"probe.rsi14\",\"detail\":\"引用未声明流: factor.rsi14\"}],\"operator_layer\":{\"ok\":true,\"errors\":[],\"checked\":18}",
+        "shown": true,
+        "ok": "0"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=824 · N 引擎体=16 · O 算子=20 · T 定时器=0763cd5af85b289c6363bc35fb1e8912c59c932c4a5110a85e9eeca0a27d0a12 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": true,
+      "topEl": "",
+      "reactive": true,
+      "changed": [
+        "wbOut",
+        "status",
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [
+        [
+          "POST",
+          "http://127.0.0.1:42163/api/workbench/test"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "{\n  \"ok\": false,\n  \"stage\": \"validate\",\n  \"rules\": [\n    \"R3\"\n  ],\n  \"problems\": [\n    {\n      \"rule\": \"R3\",\n      \"where\": \"probe.rsi14\",\n      \"detail\": \"引用未声明流: factor.rsi14\"\n    }\n  ],\n  \"operator_layer\": {\n    \"ok\":",
+      "status_after": "体:17 | 校验:待机 | 测试:失败 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "wb-save",
+      "id": "wb-save",
+      "toast": {
+        "text": "失败 · R3 @probe.rsi14 引用未声明流: factor.rsi14 · {\"ok\":false,\"stage\":\"validate\",\"rules\":[\"R3\"],\"problems\":[{\"rule\":\"R3\",\"where\":\"probe.rsi14\",\"detail\":\"引用未声明流: factor.rsi14\"}],\"operator_layer\":{\"ok\":true,\"errors\":[],\"checked\":18}",
+        "shown": true,
+        "ok": "0"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=835 · N 引擎体=16 · O 算子=20 · T 定时器=07f783c52a4ac1e44e00fea4562f246743bfee8d1b5d4afe52d0fea29d0785c3 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": true,
+      "topEl": "",
+      "reactive": true,
+      "changed": [
+        "wbOut",
+        "bodyHash",
+        "toast"
+      ],
+      "requests": [
+        [
+          "POST",
+          "http://127.0.0.1:42163/api/workbench/body"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "{\n  \"ok\": false,\n  \"stage\": \"validate\",\n  \"rules\": [\n    \"R3\"\n  ],\n  \"problems\": [\n    {\n      \"rule\": \"R3\",\n      \"where\": \"probe.rsi14\",\n      \"detail\": \"引用未声明流: factor.rsi14\"\n    }\n  ],\n  \"operator_layer\": {\n    \"ok\":",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "wb-apply",
+      "id": "wb-apply",
+      "toast": {
+        "text": "失败 · R3 @probe.rsi14 引用未声明流: factor.rsi14 · {\"ok\":false,\"stage\":\"validate\",\"rules\":[\"R3\"],\"problems\":[{\"rule\":\"R3\",\"where\":\"probe.rsi14\",\"detail\":\"引用未声明流: factor.rsi14\"}],\"operator_layer\":{\"ok\":true,\"errors\":[],\"checked\":18}",
+        "shown": true,
+        "ok": "0"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=848 · N 引擎体=16 · O 算子=20 · T 定时器=b99b726ad517c91ce08fcb512a9c318c9d59bb0817af0ee7f6ca2e832133145e · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": true,
+      "topEl": "",
+      "reactive": true,
+      "changed": [
+        "wbOut",
+        "bodyHash",
+        "toast"
+      ],
+      "requests": [
+        [
+          "POST",
+          "http://127.0.0.1:42163/api/workbench/body"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "{\n  \"ok\": false,\n  \"stage\": \"validate\",\n  \"rules\": [\n    \"R3\"\n  ],\n  \"problems\": [\n    {\n      \"rule\": \"R3\",\n      \"where\": \"probe.rsi14\",\n      \"detail\": \"引用未声明流: factor.rsi14\"\n    }\n  ],\n  \"operator_layer\": {\n    \"ok\":",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "wb-publish",
+      "id": "wb-publish",
+      "toast": {
+        "text": "失败 · A1 @probe.rsi14 无候选测试记录，禁止发布 · {\"ok\":false,\"problems\":[{\"rule\":\"A1\",\"where\":\"probe.rsi14\",\"detail\":\"无候选测试记录，禁止发布\"}]}",
+        "shown": true,
+        "ok": "0"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=860 · N 引擎体=16 · O 算子=20 · T 定时器=fe43dcfdf71363d23c34f2248ac649a32291716ee9b9907cfd117e87f6d5eb9c · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": true,
+      "topEl": "",
+      "reactive": true,
+      "changed": [
+        "wbOut",
+        "bodyHash",
+        "toast"
+      ],
+      "requests": [
+        [
+          "POST",
+          "http://127.0.0.1:42163/api/workbench/publish"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "{\n  \"ok\": false,\n  \"problems\": [\n    {\n      \"rule\": \"A1\",\n      \"where\": \"probe.rsi14\",\n      \"detail\": \"无候选测试记录，禁止发布\"\n    }\n  ]\n}",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "wb-compile",
+      "id": "wb-compile",
+      "toast": {
+        "text": "成功 · {\"ok\":true,\"mode\":\"compile_time_compiler\",\"readonly\":false,\"mutates_config\":false,\"config_unchanged\":true,\"config_digest\":\"fd402b834a1eec9a21029953ccc1e63d812574bd670a12e7d59ac657b",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=871 · N 引擎体=16 · O 算子=20 · T 定时器=81e36dcae7750894b10b74deba99d36eb0e333d627600ac381441a61e6a47beb · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": true,
+      "topEl": "",
+      "reactive": true,
+      "changed": [
+        "wbOut",
+        "bottom",
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [
+        [
+          "GET",
+          "http://127.0.0.1:42163/api/workbench/compile"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "{\n  \"ok\": true,\n  \"mode\": \"compile_time_compiler\",\n  \"readonly\": false,\n  \"mutates_config\": false,\n  \"config_unchanged\": true,\n  \"config_digest\": \"fd402b834a1eec9a21029953ccc1e63d812574bd670a12e7d59ac657b92ebcab\",\n  \"pla",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "wb-views",
+      "id": "wb-views",
+      "toast": {
+        "text": "成功 · {\"ok\":true,\"mode\":\"runtime_readonly_mirror\",\"readonly\":true,\"mutates_config\":false,\"view_bodies\":[\"dashboard_view\"],\"behavior_kinds\":[\"dashboard_view\",\"delay_feedback\",\"delta_sourc",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=881 · N 引擎体=16 · O 算子=20 · T 定时器=880f9266c55567c174f395e6eb543fbc45b1d04a23c34be3c8e939779c16efc7 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": true,
+      "topEl": "",
+      "reactive": true,
+      "changed": [
+        "wbOut",
+        "bottom",
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [
+        [
+          "GET",
+          "http://127.0.0.1:42163/api/workbench/views"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "{\n  \"ok\": true,\n  \"mode\": \"runtime_readonly_mirror\",\n  \"readonly\": true,\n  \"mutates_config\": false,\n  \"view_bodies\": [\n    \"dashboard_view\"\n  ],\n  \"behavior_kinds\": [\n    \"dashboard_view\",\n    \"delay_feedback\",\n    \"delt",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "wb-review",
+      "id": "wb-review",
+      "toast": {
+        "text": "",
+        "shown": false,
+        "ok": ""
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=891 · N 引擎体=16 · O 算子=20 · T 定时器=d2812ba136070c6aa1fbfa0cc8916bb53cf9b8b715eb77905b6898ebc851a0e8 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": true,
+      "topEl": "",
+      "reactive": true,
+      "changed": [
+        "bottom",
+        "bodyHash",
+        "visibleText"
+      ],
+      "requests": [
+        [
+          "POST",
+          "http://127.0.0.1:42163/api/workbench/artifact"
+        ],
+        [
+          "GET",
+          "http://127.0.0.1:42163/api/workbench/audit"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "wb-review-action",
+      "id": "wb-review-action",
+      "toast": {
+        "text": "失败 · WB-RV 统一体不存在 · {\"ok\":false,\"problems\":[{\"rule\":\"WB-RV\",\"where\":\"\",\"detail\":\"统一体不存在\"}]}",
+        "shown": true,
+        "ok": "0"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=903 · N 引擎体=16 · O 算子=20 · T 定时器=7024bd730e6dd19d1490a126fbe0b94377b3596030d19f6693e4c9c34e4df1ab · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": true,
+      "topEl": "",
+      "reactive": true,
+      "changed": [
+        "wbOut",
+        "bodyHash",
+        "toast"
+      ],
+      "requests": [
+        [
+          "POST",
+          "http://127.0.0.1:42163/api/workbench/review_action"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "{\n  \"ok\": false,\n  \"problems\": [\n    {\n      \"rule\": \"WB-RV\",\n      \"where\": \"\",\n      \"detail\": \"统一体不存在\"\n    }\n  ]\n}",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "wb-review-state",
+      "id": "wb-review-state",
+      "toast": {
+        "text": "失败 · WB-RV 统一体不存在 · {\"ok\":false,\"body_id\":\"\",\"problems\":[{\"rule\":\"WB-RV\",\"where\":\"\",\"detail\":\"统一体不存在\"}]}",
+        "shown": true,
+        "ok": "0"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=915 · N 引擎体=16 · O 算子=20 · T 定时器=fd82d7b738f9ea8e5c959a150dc8ffa5d553a1e0d84c1791207a3fb7e7a30bc6 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": true,
+      "topEl": "",
+      "reactive": true,
+      "changed": [
+        "wbOut",
+        "bodyHash",
+        "toast"
+      ],
+      "requests": [
+        [
+          "GET",
+          "http://127.0.0.1:42163/api/workbench/review?id="
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "{\n  \"ok\": false,\n  \"body_id\": \"\",\n  \"problems\": [\n    {\n      \"rule\": \"WB-RV\",\n      \"where\": \"\",\n      \"detail\": \"统一体不存在\"\n    }\n  ]\n}",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "wb-rollback",
+      "id": "wb-rollback",
+      "toast": {
+        "text": "失败 · A5 @probe.rsi14 无历史版本 · {\"ok\":false,\"problems\":[{\"rule\":\"A5\",\"where\":\"probe.rsi14\",\"detail\":\"无历史版本\"}]}",
+        "shown": true,
+        "ok": "0"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=926 · N 引擎体=16 · O 算子=20 · T 定时器=1d97b254e7754c84950e530d08d66a953f12f556d86d453393fe788e077533a0 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": true,
+      "topEl": "",
+      "reactive": true,
+      "changed": [
+        "wbOut",
+        "bodyHash",
+        "toast"
+      ],
+      "requests": [
+        [
+          "POST",
+          "http://127.0.0.1:42163/api/workbench/rollback"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "{\n  \"ok\": false,\n  \"problems\": [\n    {\n      \"rule\": \"A5\",\n      \"where\": \"probe.rsi14\",\n      \"detail\": \"无历史版本\"\n    }\n  ]\n}",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "wb-audit",
+      "id": "wb-audit",
+      "toast": {
+        "text": "成功 · {\"ok\":true,\"states\":{\"ai.sma\":\"Tested\"},\"timeline\":[{\"data\":{\"actor\":\"ai\",\"body_id\":\"ai.sma\",\"diff\":\"--- ai.sma:before\\n+++ ai.sma:after\\n@@ -1 +1,78 @@\\n-{}+{\\n+  \\\"behavior\\\": {\\",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=938 · N 引擎体=16 · O 算子=20 · T 定时器=73787aab88dcf9f1c490ad774d582ecd024fd05b6e4e5346aef08d3c3a9efc49 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": true,
+      "topEl": "",
+      "reactive": true,
+      "changed": [
+        "wbOut",
+        "bottom",
+        "bodyHash",
+        "toast",
+        "visibleText"
+      ],
+      "requests": [
+        [
+          "GET",
+          "http://127.0.0.1:42163/api/workbench/audit"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "{\n  \"ok\": true,\n  \"states\": {\n    \"ai.sma\": \"Tested\"\n  },\n  \"timeline\": [\n    {\n      \"data\": {\n        \"actor\": \"ai\",\n        \"body_id\": \"ai.sma\",\n        \"diff\": \"--- ai.sma:before\\n+++ ai.sma:after\\n@@ -1 +1,78 @@\\n-{",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "wb-undo",
+      "id": "wb-undo",
+      "toast": {
+        "text": "失败 · {\"ok\":false,\"detail\":\"没有可撤销的操作：先编辑检查器并点「表单 → JSON」\"}",
+        "shown": true,
+        "ok": "0"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=950 · N 引擎体=16 · O 算子=20 · T 定时器=59a4bdf406df90aa680e8d2c5d903ca96b2597538c303ac154bf53176538dffb · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": true,
+      "topEl": "",
+      "reactive": true,
+      "changed": [
+        "wbOut",
+        "bodyHash",
+        "toast"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "{\n  \"ok\": false,\n  \"detail\": \"没有可撤销的操作：先编辑检查器并点「表单 → JSON」\"\n}",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "wb-redo",
+      "id": "wb-redo",
+      "toast": {
+        "text": "失败 · {\"ok\":false,\"detail\":\"没有可重做的操作：先点一次「撤销」\"}",
+        "shown": true,
+        "ok": "0"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=962 · N 引擎体=16 · O 算子=20 · T 定时器=d9b0c947a3808e149c660cf4637aeca1afc25967a75fc1c0c50d7d10478623bc · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": true,
+      "topEl": "",
+      "reactive": true,
+      "changed": [
+        "wbOut",
+        "bodyHash",
+        "toast"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "{\n  \"ok\": false,\n  \"detail\": \"没有可重做的操作：先点一次「撤销」\"\n}",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "wb-refactor",
+      "id": "wb-refactor",
+      "toast": {
+        "text": "失败 · WB7 @probe.rsi14 重构必须提供合法操作与理由 · {\"ok\":false,\"problems\":[{\"rule\":\"WB7\",\"where\":\"probe.rsi14\",\"detail\":\"重构必须提供合法操作与理由\"}]}",
+        "shown": true,
+        "ok": "0"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=972 · N 引擎体=16 · O 算子=20 · T 定时器=a42ce2659f5afb4ee742b0282d407151118dd643f38870d3784f1072f055d8bb · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": true,
+      "topEl": "",
+      "reactive": true,
+      "changed": [
+        "wbOut",
+        "bodyHash",
+        "toast"
+      ],
+      "requests": [
+        [
+          "POST",
+          "http://127.0.0.1:42163/api/workbench/refactor"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "{\n  \"ok\": false,\n  \"problems\": [\n    {\n      \"rule\": \"WB7\",\n      \"where\": \"probe.rsi14\",\n      \"detail\": \"重构必须提供合法操作与理由\"\n    }\n  ]\n}",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "wb-collab",
+      "id": "wb-collab",
+      "toast": {
+        "text": "成功 · {\"ok\":true,\"event\":{\"seq\":5,\"ts\":1798252006.126685,\"kind\":\"collab\",\"data\":{\"kind\":\"add_comment\",\"body_id\":\"probe.rsi14\",\"text\":\"\",\"actor\":\"user\"},\"prev_hash\":\"415affa3a6f3f03a4a905",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=983 · N 引擎体=16 · O 算子=20 · T 定时器=969943aea02f54e847cda42415735b8c53b84d04f81462095b88ea55d41a0d13 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": true,
+      "topEl": "",
+      "reactive": true,
+      "changed": [
+        "wbOut",
+        "bodyHash",
+        "toast"
+      ],
+      "requests": [
+        [
+          "POST",
+          "http://127.0.0.1:42163/api/workbench/collab"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "{\n  \"ok\": true,\n  \"event\": {\n    \"seq\": 5,\n    \"ts\": 1798252006.126685,\n    \"kind\": \"collab\",\n    \"data\": {\n      \"kind\": \"add_comment\",\n      \"body_id\": \"probe.rsi14\",\n      \"text\": \"\",\n      \"actor\": \"user\"\n    },\n    ",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "wb-delete",
+      "id": "wb-delete",
+      "toast": {
+        "text": "失败 · WB @probe.rsi14 不存在 · {\"ok\":false,\"problems\":[{\"rule\":\"WB\",\"where\":\"probe.rsi14\",\"detail\":\"不存在\"}]}",
+        "shown": true,
+        "ok": "0"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=995 · N 引擎体=16 · O 算子=20 · T 定时器=fe2a1eecf7c8d4f73e7834dd5940bf34ff2317f05e0773c9ead24d1e590dd252 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": true,
+      "topEl": "",
+      "reactive": true,
+      "changed": [
+        "wbOut",
+        "bodyHash",
+        "toast"
+      ],
+      "requests": [
+        [
+          "POST",
+          "http://127.0.0.1:42163/api/workbench/definitions"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "{\n  \"ok\": false,\n  \"problems\": [\n    {\n      \"rule\": \"WB\",\n      \"where\": \"probe.rsi14\",\n      \"detail\": \"不存在\"\n    }\n  ]\n}",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "dsl-export",
+      "id": "dsl-export",
+      "toast": {
+        "text": "YAML 已导出到 DSL 文本框（1194 行）",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=1006 · N 引擎体=16 · O 算子=20 · T 定时器=1e97349eff8f68f4871b428be232561dd5c81f6e583e337699d5d6ff9e131a03 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/s"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": true,
+      "topEl": "",
+      "reactive": true,
+      "changed": [
+        "bodyHash",
+        "toast"
+      ],
+      "requests": [
+        [
+          "GET",
+          "http://127.0.0.1:42163/api/workbench/dsl"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "dsl-import",
+      "id": "dsl-import",
+      "toast": {
+        "text": "失败 · {\"ok\":false,\"detail\":\"YAML 必须包含 bodies 列表\"}",
+        "shown": true,
+        "ok": "0"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=1018 · N 引擎体=16 · O 算子=20 · T 定时器=8a1a42cc5292b5669fe3266698f7afc9a70660defab0012a0155d0b5f324ccee · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/s"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": true,
+      "topEl": "",
+      "reactive": true,
+      "changed": [
+        "wbOut",
+        "bodyHash",
+        "toast"
+      ],
+      "requests": [
+        [
+          "POST",
+          "http://127.0.0.1:42163/api/workbench/dsl"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "{\n  \"ok\": false,\n  \"detail\": \"YAML 必须包含 bodies 列表\"\n}",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "expr-run",
+      "id": "expr-run",
+      "toast": {
+        "text": "表达式试算失败：{\"ok\":false,\"detail\":\"invalid syntax (<unknown>, line 0)\"}",
+        "shown": true,
+        "ok": "0"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=1030 · N 引擎体=16 · O 算子=20 · T 定时器=d763dd6cb7929fbce8a74b1738abd23d295ee512cf3cfcb14d6488fe5656b07d · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/s"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": true,
+      "topEl": "",
+      "reactive": true,
+      "changed": [
+        "bodyHash",
+        "toast"
+      ],
+      "requests": [
+        [
+          "POST",
+          "http://127.0.0.1:42163/api/workbench/expr"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "batch-apply",
+      "id": "batch-apply",
+      "toast": {
+        "text": "批量 JSON 非法",
+        "shown": true,
+        "ok": "0"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=1041 · N 引擎体=16 · O 算子=20 · T 定时器=08a120501de72da262d4d10582d3d706c5422fa13d66f3c6b66a540cdff03ae6 · U 六槽=17 · P 端口=24/50 · F 函数=12\n  E 事件：definition:36 TestResultEvent src.signal -> definition.tests/s"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": true,
+      "topEl": "",
+      "reactive": true,
+      "changed": [
+        "wbOut",
+        "bodyHash",
+        "toast"
+      ],
+      "requests": [],
+      "errors": [],
+      "wbOut_after": "批量 JSON 非法",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "schema": "v2.interaction-audit.v1",
+  "generated_at": "2026-12-26T10:30:10+0800",
+  "commit": "0f77d65",
+  "buttons": {
+    "total": 82,
+    "reactive": 82,
+    "dead": 0,
+    "dead_items": [],
+    "source": "ui-audit/button-audit.json"
+  },
+  "protocol": {
+    "total": 60,
+    "reactive": 60,
+    "dead": 0,
+    "dead_items": [],
+    "source": "ui-audit/protocol-audit.json",
+    "page_errors": []
+  },
+  "interaction": {
+    "steps_total": 26,
+    "steps_passed": 26,
+    "page_errors": [],
+    "source": "interaction-r93/interaction-report.json"
+  },
+  "screenshots": [
+    {
+      "name": "01-workbench-initial.png",
+      "caption": "初始自由设计工作台：17 节点 / 7 阶段按钮可点 / 8 检查器页签 / 8 底栏页签 / 深色画布与检查器"
+    },
+    {
+      "name": "02-stage-validate.png",
+      "caption": "顶部“校验”阶段：真实 POST /api/workbench/validate，结果卡显示“校验通过 0 问题”与规则命中"
+    },
+    {
+      "name": "03-stage-observe.png",
+      "caption": "顶部“观测”阶段：只读叠加读取同一引擎事件源，摘要与 ENOT 实时数据"
+    },
+    {
+      "name": "04-enot-panel.png",
+      "caption": "顶部“调试 ENOT”：只读浮层展开可见 E/N/O/T/U/P/F 七类实时明细，按钮切换为“收起 ENOT”"
+    },
+    {
+      "name": "05-bottom-timers-expanded.png",
+      "caption": "双击底栏“定时器堆”最大化：显示运行期 TimerHeap 快照（注册/已触发/最早到期/剩余倒计时）"
+    },
+    {
+      "name": "06-terminal-gate.png",
+      "caption": "关闭工作台后点击“闸门/开关”：终端画布真实显示 gate 图元并按真实数据计数"
+    },
+    {
+      "name": "07-protocol-view.png",
+      "caption": "协议设计界面：位于顶栏之下/底栏之上，左右栏、规则 R1–R16、缩放适应按钮均有真实反馈"
+    },
+    {
+      "name": "00c-inspector-8-tabs-timer.png",
+      "caption": "录屏实机：检查器“定时”页签命中控件并聚焦 f-timer，底部反馈条显示“2 个控件已定位”"
+    },
+    {
+      "name": "00d-bottom-timers-maximized.png",
+      "caption": "录屏实机：底栏最大化 48vh 后直接显示真实 TimerHeap 文本（7 项/已触发/最早/倒计时）"
+    },
+    {
+      "name": "09a-stage-validate.png",
+      "caption": "录屏实机：顶部校验阶段真实请求并显示结果卡（新统一体 effect.review_v1）"
+    },
+    {
+      "name": "09b-stage-test.png",
+      "caption": "录屏实机：顶部测试阶段真实运行生活环境测试并显示输出计数与各层结果"
+    },
+    {
+      "name": "09c-stage-generate.png",
+      "caption": "录屏实机：顶部生成阶段真实调用配置期编译预览（只读生成物字段）"
+    },
+    {
+      "name": "09d-stage-observe.png",
+      "caption": "录屏实机：顶部观测阶段只读叠加实时摘要，不修改设计模型"
+    },
+    {
+      "name": "09e-enot-panel.png",
+      "caption": "录屏实机：ENOT 只读浮层展开 E/N/O/T/U/P/F 七类实时明细"
+    }
+  ],
+  "notes": [
+    "R93 修复：协议设计 overlay 从 top:0 改为 top:38px / bottom:底栏高度，不再遮住顶部模式条与底栏；顶栏适应/缩放/ENOT/闸门按当前可见视图路由。",
+    "R93 修复：7 个模式阶段按钮改为真实工作阶段，分别调用 /api/workbench/validate、/compile、/test、/review、/api/debug/entot，并在画布内 #stage-result 显示真实结果。",
+    "R93 修复：检查器 8 协议页签（身份/契约/状态/订阅/产出/定时/描述/自测）点击后滚动定位、聚焦首个控件、黄色命中描边并给出可见反馈。",
+    "R93 修复：底栏 8 页签可点，支持拖拽高度（56–420px）、双击标签最大化 48vh、折叠恢复；定时器堆页签读取 /api/canvas/primitives 真实运行期 TimerHeap（修复该接口回退 sink 快照）。",
+    "R93 修复：ENOT 面板默认隐藏、按钮真实展开/收起可见七类实时数据；保留只读点击穿透（pointer-events:none），不阻断画布/表单操作。",
+    "R93 修复：撤销/重做空栈、DSL 导出、表达式试算、资源库添加、AI 提案详情/采纳/拒绝等原先静默或只打印折叠 JSON 的控件，均给出可见 toast/失败原因。",
+    "R93 修复：协议设计界面内部筛选/规则/形态/外部端口/缩放/适应/关闭均给出可见反馈与真实内容变化。"
+  ],
+  "note": "本证据全部来自真实 Chromium 逐控件点击与页面重载隔离审计，不使用静态扫描或伪造数据；不签署、不宣告稳定版。"
+}
