@@ -10,6 +10,8 @@ import colorsys
 import hashlib
 from typing import Any
 
+from ..seal.properties import derive_properties
+
 CARD_W = 280.0
 CARD_H = 210.0
 COL_STEP = 350.0
@@ -733,6 +735,8 @@ def route_edges(
         eid = path["id"]
         width = 2.6 if broken or loop else 1.8
         flow = int(path.get("particles") or 0)
+        src_body = by_id.get(path.get("src")) or {}
+        react_score = int(((derive_properties(src_body).get("reactivity") or {}).get("score")) or 0)
         sem = str(path.get("sem") or path.get("payload") or "snapshot").lower()
         marker = path.get("event_marker", "circle")
         family_marker = path.get("family_marker", "circle")
@@ -744,7 +748,8 @@ def route_edges(
                                       port_family=path.get("family", "Normal"), sem=sem,
                                       event_kind=path.get("event_kind", ""), event_marker=marker)}
         label_meta = {**edge_meta, "flow": flow, "backpressure": path.get("backpressure", ""),
-                      "payload": path.get("payload", ""), "link_kind": path.get("kind", "")}
+                      "payload": path.get("payload", ""), "link_kind": path.get("kind", ""),
+                      "reactivity": react_score}
         for i in range(len(pts) - 1):
             ax, ay = pts[i]
             bx, by = pts[i + 1]
@@ -756,7 +761,8 @@ def route_edges(
             pcolour = schema_colour(path["stream"], schema)
             # 每条有流量的边至少 2 个、最多 3 个粒子：形状/颜色/速度仍随事件与流量真实变化，同时控制帧图元数
             count = 1 + min(flow, 2)
-            speed = 0.10 + min(flow, 20) * 0.012
+            # v25.0 V14：反应性（源 fn/外围成本）真实反映为粒子速度；流速仍来自真实流量
+            speed = round(0.10 + min(flow, 20) * 0.012 + min(react_score, 30) * 0.004, 6)
             radius = 3.6 + min(flow, 6) * 0.22
             base_phase = (flow * 0.137) % 1.0
             for k in range(count):

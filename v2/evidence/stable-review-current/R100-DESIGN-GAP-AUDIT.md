@@ -78,3 +78,12 @@
   - `v2/terminal/static/design-workbench.js`：边渲染读取 `wbState.chemistry.bonds`，为内部边写 `data-bond`、`bond-covalent/ionic/metallic/hydrogen/coordinate` class 与 title 中文键型；`workbench.css` 五色键型样式（真实流契约→分子结构图键型）。
 - 测试：`test_r100_protocol_properties.py` 新增 2 条（合成五键型+无延迟共价键 CHEM-R9 拦截+有延迟通过+金属扇出数；真实 Workbench.state chemistry 与画布边静态契约），R100+R99 共 **9 passed**。
 - 真实 Chromium probe 扩为 **5/5 PASS，page_errors=[]**：真实接口 `chemistry.ok=true, bonds=23, types=五类`；DOM 20 条画布内部边带真实 `data-bond`（氢键/配位键/金属键/离子键），外部/子体边不误标，边 class 与五色 CSS 生效；测试截图 `04` 更新。
+
+### R100-GAP-4 · v25.0 V14 反应性=粒子速度 + v20.0 氢键过滤声明校验
+
+- 设计依据：`docs/deepseek_txt_20261212_25e7c7.txt` V14（反应性=粒子速度）；`docs/deepseek_txt_20261212_200115.txt` §3 氢键“过滤条件在流契约声明”。
+- 实现：
+  - `v2/ui/canvas_design.py`：`route_edges()` 对每条内部流读取真实源统一体 `derive_properties(src).reactivity.score`，粒子速度 = `0.10 + min(flow,20)*0.012 + min(reactivity,30)*0.004`，同流量下高反应性源粒子更快；label/段图元带 `reactivity` 供详情显示；保持既有真实流量驱动与 v18 粒子契约（22 条 UI 可视化测试通过）。
+  - `v2/terminal/static/terminal.js`：连线详情显示真实 `particle_speed`（有则用）与“源反应性 N”，不再只显示旧流量公式。
+  - `v2/seal/properties.py`：`derive_bonds()` 对氢键订阅过滤条件校验必须是带非空 `kind` 的声明对象，否则产出 `CHEM-FILTER` 违规（不改现有合法 `{kind: ...}` 配置）。
+- 测试：`test_r100_protocol_properties.py` 新增反应性→粒子速度差异/公式/label 契约测试与 `CHEM-FILTER` 拦截测试，合计 7 条；与 `test_ui_visualization.py` 共 **23 passed**。

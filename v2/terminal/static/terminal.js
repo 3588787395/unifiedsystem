@@ -473,7 +473,7 @@ window.__terminalDebug = () => ({
     if (p.backpressure || p.port_bp) lines.push({ k: '背压约束', v: `${p.port_bp || p.backpressure}（端口边框：block 粗实 / drop 虚 / buffer 双环）` });
     if (p.stream) lines.push({ k: '流契约', v: String(p.stream) });
     if (p.src || p.dst) lines.push({ k: '方向', v: `${p.src || '?'} → ${p.dst || '?'}` });
-    if (p.flow !== undefined) lines.push({ k: '实时流量', v: `${p.flow} 条（粒子速度 ${(0.10 + Math.min(Number(p.flow) || 0, 20) * 0.012).toFixed(2)}）` });
+    if (p.flow !== undefined) lines.push({ k: '实时流量', v: `${p.flow} 条（粒子速度 ${(p.particle_speed !== undefined ? Number(p.particle_speed) : (0.10 + Math.min(Number(p.flow) || 0, 20) * 0.012) + Math.min(Number(p.reactivity) || 0, 30) * 0.004).toFixed(2)}${p.reactivity !== undefined ? ' · 源反应性 ' + p.reactivity : ''}）` });
     if (p.payload) lines.push({ k: '载荷语义', v: String(p.payload) });
     if (p.link_kind) lines.push({ k: '连线类型', v: String(p.link_kind) });
     if (p.dash) lines.push({ k: '线型', v: `dash ${JSON.stringify(p.dash)}（sem=${p.sem || 'snapshot/断流'}）` });

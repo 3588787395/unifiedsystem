@@ -259,13 +259,21 @@ def derive_bonds(config: dict[str, Any]) -> dict[str, Any]:
                     continue
                 sub_filter = item.get("filter") if isinstance(item, dict) else None
                 bid_key = (pid, sid, stream, "")
+                vrule, vdetail = "", ""
                 if mutual(pid, sid):
                     btype = "共价键"
                     ok = _has_delay(pbody) or _has_delay(by_id[sid])
+                    if not ok:
+                        vrule = "CHEM-R9"
+                        vdetail = f"共价键 ({stream}) 缺少显式延迟/缓冲统一体打断（params.delay>0 且 timer）"
                 elif str((pbody.get("behavior") or {}).get("kind") or "") == "materializer":
                     btype, ok = "配位键", True
                 elif sub_filter not in (None, {}, []):
-                    btype, ok = "氢键", True
+                    btype = "氢键"
+                    ok = isinstance(sub_filter, dict) and isinstance(sub_filter.get("kind"), str) and bool(sub_filter["kind"].strip())
+                    if not ok:
+                        vrule = "CHEM-FILTER"
+                        vdetail = f"氢键 ({stream}) 过滤条件未在每个订阅端口声明合法 kind（filter 必须为带 kind 的声明对象）"
                 elif len(plain_ids) > 1 and len(producers) == 1:
                     btype, ok = "金属键", True
                 else:
@@ -285,8 +293,7 @@ def derive_bonds(config: dict[str, Any]) -> dict[str, Any]:
                     row["delay_from"] = pid if _has_delay(pbody) else (sid if _has_delay(by_id[sid]) else None)
                 bonds.append(row)
                 if not ok:
-                    violations.append({"rule": "CHEM-R9", "where": f"{pid}|{sid}",
-                                       "detail": f"{btype} ({stream}) 缺少显式延迟/缓冲统一体打断（params.delay>0 且 timer）"})
+                    violations.append({"rule": vrule or "CHEM", "where": f"{pid}|{sid}", "detail": vdetail})
     counts = {t: sum(1 for b in bonds if b["type"] == t) for t in BOND_TYPES}
     return {"ok": not violations, "bonds": bonds, "counts": counts, "violations": violations,
             "types": list(BOND_TYPES), "streams": len(stream_cfg), "bodies": len(by_id)}

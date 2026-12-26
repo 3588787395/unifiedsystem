@@ -140,6 +140,10 @@ def test_r100_v20_derive_five_bond_types_and_covalent_delay_violation():
     assert metal["fanout"] == 2
     assert any(x["type"] == "配位键" and x.get("materializer") == "chem.mat" for x in res["bonds"])
     assert res["ok"] is True
+    # 氢键过滤条件必须是带 kind 的声明对象；非法 filter 明确拦截
+    bad_h = _body(id="chem.badh", subscribe=[{"stream": "fan.out", "filter": {"predicate": "x"}}])
+    bad_h_res = derive_bonds({"bodies": [fan_src, n1, n2, bad_h], "streams": streams})
+    assert bad_h_res["ok"] is False and any(v["rule"] == "CHEM-FILTER" for v in bad_h_res["violations"])
 
 
 def test_r100_v20_real_state_chemistry_and_canvas_edge_bond_visualization(tmp_path):
@@ -160,3 +164,29 @@ def test_r100_v20_real_state_chemistry_and_canvas_edge_bond_visualization(tmp_pa
     assert "wbState.chemistry" in dw and "data-bond" in dw and "'covalent'" in dw and "bond-coordinate" in css
     for cls in ("bond-covalent", "bond-ionic", "bond-metallic", "bond-hydrogen", "bond-coordinate"):
         assert ".dw-edge-line." + cls in css
+
+
+def test_r100_v25_reactivity_drives_real_particle_speed():
+    """v25 V14：反应性（源统一体结构成本）真实反映在流向粒子速度，同一流量下高反应性更快。"""
+    from v2.ui.canvas_design import route_edges
+    ui = {"title": "title", "role": "role", "fn": "fn"}
+    low = {"id": "r.low", "fn": "x", "ui": ui, "produce": [{"stream": "flow.x"}]}
+    high = {"id": "r.high", "fn": "x", "ui": ui, "produce": [{"stream": "flow.x"}],
+            "state": {"schema": "s", "version": "1.0.0"}, "timer": [{"kind": "tick", "interval": 1, "end_time": "inf"}],
+            "children": [{"id": "r.child", "fn": "x", "ui": ui, "produce": [{"stream": "flow.x"}]}]}
+    sink1 = {"id": "r.sink1", "fn": "x", "ui": ui, "subscribe": [{"stream": "flow.x"}]}
+    sink2 = {"id": "r.sink2", "fn": "x", "ui": ui, "subscribe": [{"stream": "flow.x"}]}
+    bodies = [low, high, sink1, sink2]
+    pos = {"r.low": (0.0, 0.0), "r.high": (0.0, 200.0), "r.sink1": (360.0, 0.0), "r.sink2": (360.0, 200.0)}
+    edges = [
+        {"src": "r.low", "dst": "r.sink1", "stream": "flow.x", "particles": 4},
+        {"src": "r.high", "dst": "r.sink2", "stream": "flow.x", "particles": 4},
+    ]
+    prims = route_edges(edges, bodies, pos, [], stream_meta={"flow.x": {"name": "flow.x", "schema": "T", "payloadSemantics": "snapshot", "backpressure": "block"}})
+    parts = {p["src"]: p for p in prims if p.get("animate") == "flow" and p.get("src")}
+    assert parts["r.low"]["particle_speed"] < parts["r.high"]["particle_speed"]
+    assert parts["r.high"]["particle_speed"] == round(0.10 + min(4, 20) * 0.012 + min(derive_properties(high)["reactivity"]["score"], 30) * 0.004, 6)
+    labels = [p for p in prims if p.get("flow") == 4 and p.get("reactivity") is not None]
+    assert labels and {x["reactivity"] for x in labels} == {derive_properties(low)["reactivity"]["score"], derive_properties(high)["reactivity"]["score"]}
+    js = (ROOT / "terminal" / "static" / "terminal.js").read_text(encoding="utf-8")
+    assert "源反应性" in js and "p.particle_speed !== undefined" in js
