@@ -220,3 +220,59 @@ def bounds(positions: dict[str, tuple[float, float]], prims: list[dict[str, Any]
     if runtime_bottom:
         y1 = max(y1, runtime_bottom + 18.0)
     return {"x": x0, "y": y0, "w": max(x1 - x0, 600.0), "h": max(y1 - y0, 400.0)}
+
+
+
+def merge_runtime_sample(state: dict, payload: dict) -> dict:
+    """R98: RuntimeSample 替换 state['运行'] 时保留 meta 已消费的运行期控制投影。"""
+    prev = state.get("运行") if isinstance(state, dict) else None
+    merged = dict(payload or {})
+    if isinstance(prev, dict) and "control" in prev:
+        merged["control"] = prev["control"]
+    return merged
+
+
+def on_timer_event(state: dict, event: dict) -> None:
+    """R98: meta.self 订阅 engine.to_bus 后只将自身 autovalidate 定时事件计入管线状态。"""
+    pay = event.get("payload") or {}
+    if str(pay.get("body_id") or event.get("subject") or "") == "meta.self" and str(pay.get("kind") or "") == "autovalidate":
+        state.setdefault("管线状态", {})["autovalidate"] = pay.get("ts")
+
+
+def consume_control_event(state: dict, event: dict) -> None:
+    """R98: 元统一体真实消费 ControlEvent（v7.0 L79 / cat=Ctrl），投影到运行态并保留最近历史。"""
+    pay = event.get("payload") or {}
+    target = str(pay.get("target") or event.get("subject") or "")
+    action = str(pay.get("action") or "")
+    if not target or not action:
+        return
+    run = state.setdefault("运行", {})
+    if not isinstance(run, dict):
+        run = state["运行"] = {}
+    controls = run.setdefault("control", {})
+    if not isinstance(controls, dict):
+        controls = run["control"] = {}
+    entry = controls.setdefault(target, {"enabled": True, "history": []})
+    if action == "disable":
+        entry["enabled"] = False
+    elif action == "enable":
+        entry["enabled"] = True
+    entry["last_action"] = action
+    entry["last_ts"] = event.get("ts")
+    entry["last_reason"] = str(pay.get("reason") or "")
+    if isinstance(pay.get("merged_params"), dict):
+        entry["params"] = dict(pay.get("merged_params") or {})
+    if isinstance(pay.get("timer"), dict):
+        entry["timer"] = dict(pay.get("timer") or {})
+    if "applied" in pay:
+        entry["applied"] = bool(pay.get("applied"))
+    if "timer_applied" in pay:
+        entry["timer_applied"] = bool(pay.get("timer_applied"))
+    history = entry.setdefault("history", [])
+    history.append({"action": action, "ts": event.get("ts"), "seq": event.get("seq"),
+                    "applied": pay.get("applied"), "timer_applied": pay.get("timer_applied")})
+    del history[:-12]
+    ring = state.setdefault("最近事件", {}).setdefault(target, [])
+    ring.append({"category": event.get("category", "Control"), "kind": event.get("kind", "ControlEvent"),
+                 "action": action, "ts": event.get("ts"), "seq": event.get("seq")})
+    del ring[:-8]

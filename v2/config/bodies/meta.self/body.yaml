@@ -30,6 +30,9 @@ subscribe:
   - stream: engine.runtime
     filter: null
     backpressure: drop
+  - stream: engine.to_bus
+    filter: null
+    backpressure: block
 
 produce:
   - stream: meta.render.frames

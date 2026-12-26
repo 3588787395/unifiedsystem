@@ -80,9 +80,11 @@ class MetaBody:
                     if p.get("rule") and p["rule"] not in rules:
                         rules.append(p["rule"])
                 out.append({"stream": PROBLEM_STREAM, "kind": EVENT_KIND_PROBLEM, "payload": {"ok": False, "rules": rules, "problems": problems, "config_digest": digest(config)}})
+        elif kind == "ControlEvent":
+            runtime_viz.consume_control_event(self.state, event); out.append({"stream": FRAME_STREAM, "kind": "RenderFrame", "payload": self._frame()})
         elif kind == "RuntimeSample":
-            self.state["运行"] = event.get("payload", {})
             # v18.0 V3/V4/V11/V14/V19：真实运行期样本到达时，in/out 计数、state 填充、定时倒计时与异常必须同步重绘
+            self.state["运行"] = runtime_viz.merge_runtime_sample(self.state, event.get("payload", {}))
             try:
                 self._runtime_ts = float(event.get("ts") or 0.0)
             except Exception:
@@ -108,7 +110,7 @@ class MetaBody:
             elif bid in self.state["异常"]:
                 self.state["异常"].pop(bid, None)
         elif kind == EVENT_KIND_TIMER:
-            self.state["管线状态"]["autovalidate"] = event.get("payload", {}).get("ts")
+            runtime_viz.on_timer_event(self.state, event)
         return self.state, out
     # ---------------------------------------------- 1. 处理配置变更
     def _apply_config(self, config: dict[str, Any], event: dict[str, Any]) -> dict[str, Any]:

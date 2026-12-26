@@ -1666,7 +1666,24 @@ class Workbench:
                                                     "detail": f"未知布局类型: {payload.get('layout')!r}（仅支持 free/grid/tree/ring/force）"}]}
             for k in ("layers", "layout", "observe_overlay", "positions", "edges", "resources"):
                 if k in payload:
-                    cur[k] = payload[k]
+                    cur[k] = copy.deepcopy(payload[k]) if k == "resources" else payload[k]
+            # R98 实机根因：旧 /layout 全量 resources 写可能晚于 control 落盘并覆盖 disabled。
+            # 对已有显式运行态控制记录的活动体，以 ControlPlane 为唯一真源收敛 disabled，防止陈旧写回退。
+            if "resources" in payload and isinstance(cur.get("resources"), dict):
+                plane = getattr(self, "_control", None)
+                if plane is not None:
+                    res = dict(cur["resources"])
+                    arr = list(res.get("disabled") or [])
+                    active_ids = set((getattr(plane.engine, "bodies", {}) or {}).keys())
+                    with plane.lock:
+                        states = {bid: bool(st.get("enabled", True)) for bid, st in plane.states.items() if bid in active_ids}
+                    for bid, enabled in states.items():
+                        if enabled:
+                            arr = [x for x in arr if x != bid]
+                        elif bid not in arr:
+                            arr.append(bid)
+                    res["disabled"] = arr
+                    cur["resources"] = res
             lp = self._layout_path()
             tmp = lp.with_name(f".{lp.name}.{os.getpid()}.{threading.get_ident()}.tmp")
             tmp.write_text(json.dumps(cur, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -251,3 +251,35 @@ def test_control_and_layout_concurrent_writes_are_atomic_no_json_error(tmp_path)
         assert isinstance(json.loads((td / "audit" / "layout.json").read_text(encoding="utf-8")), dict)
     finally:
         shutil.rmtree(td, ignore_errors=True)
+
+
+
+def test_r98_stale_layout_resources_write_cannot_overwrite_runtime_control_disabled(tmp_path):
+    """R98 真实根因：旧 /layout resources 写晚于 control 到达时，disabled 必须向运行态真源收敛。"""
+    cfg, art = tmp_path / "config", tmp_path / "artifacts"
+    shutil.copytree(ROOT / "config", cfg); shutil.copytree(ROOT / "artifacts", art)
+    rt = spawn(clock=lambda: 100.0, config_dir=cfg, artifacts_dir=art)
+    wb = Workbench(cfg, art, audit_dir=tmp_path / "audit", meta=rt["meta"], runtime=rt)
+    assert wb.control({"action": "disable", "id": "factor_calc", "reason": "r98 race"})["ok"]
+    stale = {"events": [], "streams": [], "functions": [], "groups": [], "notes": [], "disabled": []}
+    r = wb.save_layout({"resources": stale, "positions": {"factor_calc": {"x": 11, "y": 22}}})
+    assert r["ok"] and "factor_calc" in r["resources"]["disabled"]
+    assert "factor_calc" in wb.layout_state()["resources"]["disabled"]
+    assert wb.layout_state()["positions"]["factor_calc"] == {"x": 11, "y": 22}
+    assert wb.control({"action": "enable", "id": "factor_calc", "reason": "r98 race"})["ok"]
+    stale["disabled"] = ["factor_calc"]
+    r2 = wb.save_layout({"resources": stale})
+    assert r2["ok"] and "factor_calc" not in r2["resources"]["disabled"]
+    assert "factor_calc" not in wb.layout_state()["resources"]["disabled"]
+
+
+def test_r98_canvas_control_refreshes_resources_after_await_and_ignores_stale_layout_responses():
+    js = (ROOT / "terminal" / "static" / "design-workbench.js").read_text(encoding="utf-8")
+    assert "const disArr = layout.resources.disabled" not in js, "禁止跨 await 复用旧数组引用"
+    assert "const curRes = layout.resources || (layout.resources = {});" in js
+    assert "recordHistory(beforeSnap);" in js
+    assert "let layoutWriteSeq = 0;" in js
+    assert "const writeSeq = ++layoutWriteSeq;" in js
+    assert "if (r && r.ok && writeSeq === layoutWriteSeq)" in js, "旧 /layout 响应不得覆盖较新的本地布局"
+    assert "layoutWriteSeq += 1; // 使在途旧 /layout 响应失效" in js
+    assert "queueLayout({ positions: positionsSnapshot(), resources: clone(layout.resources) });" in js

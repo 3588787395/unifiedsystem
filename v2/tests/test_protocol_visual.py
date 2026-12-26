@@ -73,7 +73,8 @@ def test_external_boundary_ports_and_32_forms():
     vis = _visual()
     ext = {e["stream"]: e for e in vis["external"]}
     assert set(ext) == {"engine.to_bus", "engine.runtime", "meta.config.changes", "designer.commands", "registry.commands"}
-    assert len(ext["engine.to_bus"]["consumers"]) == 6
+    assert len(ext["engine.to_bus"]["consumers"]) == 7
+    assert any(c.get("node") == "meta.self" for c in ext["engine.to_bus"]["consumers"])
     assert len(vis["forms"]) == 32
     assert sum(1 for f in vis["forms"] if not f["legal"]) == 2
 

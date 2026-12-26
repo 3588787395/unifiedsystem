@@ -38,6 +38,7 @@
   let spaceHeld = false, marquee = null, miniDrag = false;
   let pendingCreatePos = null, didFit = false, movedDuringDown = false;
   let saveChain = Promise.resolve(), posTimer = null, resTimer = null, observeTimer = null;
+  let layoutWriteSeq = 0;
   let mode = 'design', uidSeq = 1;
   let dlgResolve = null;
   // 完整画布编辑历史：位置/布局/资源/草稿/折叠/多选，统一由 pushHistory 入栈
@@ -434,9 +435,11 @@
     return p;
   }
   function queueLayout(patch) {
+    const writeSeq = ++layoutWriteSeq;
     saveChain = saveChain.then(async () => {
       const r = await postJson('/api/workbench/layout', patch);
-      if (r && r.ok) { layout = normLayout(r); syncLayoutControls(); }
+      // R98 根因：旧响应晚到不得回写覆盖较新的本地 layout（例如 disable/undo 后的状态）
+      if (r && r.ok && writeSeq === layoutWriteSeq) { layout = normLayout(r); syncLayoutControls(); }
       return r;
     }).catch((e) => ({ ok: false, detail: String(e) }));
     return saveChain;
@@ -717,18 +720,23 @@
       return;
     }
     if (act === 'disable') {
-      const disArr = layout.resources.disabled || (layout.resources.disabled = []);
-      const willDisable = disArr.indexOf(id) < 0;
+      const willDisable = (layout.resources.disabled || []).indexOf(id) < 0;
+      const beforeSnap = canvasSnapshot();
       const r = await postJson('/api/workbench/control', { action: willDisable ? 'disable' : 'enable', id, reason: '画布右键运行期控制' });
       if (!r || r.ok === false) {
         const why = ((r && r.problems && r.problems[0] && r.problems[0].detail) || (r && r.detail) || '运行期控制被拒绝');
         tip('运行期控制失败: ' + why, 'bad'); outPrint(r, false); return;
       }
-      pushHistory();
-      if (willDisable) { if (disArr.indexOf(id) < 0) disArr.push(id); }
-      else { const ix = disArr.indexOf(id); if (ix >= 0) disArr.splice(ix, 1); }
+      // 控制响应返回后重新读取 layout.resources，禁止复用 await 前的旧数组引用（R98 根因）
+      const curRes = layout.resources || (layout.resources = {});
+      const curArr = Array.isArray(curRes.disabled) ? curRes.disabled : (curRes.disabled = []);
+      if (willDisable) { if (curArr.indexOf(id) < 0) curArr.push(id); }
+      else { const ix = curArr.indexOf(id); if (ix >= 0) curArr.splice(ix, 1); }
+      recordHistory(beforeSnap);
       rememberRuntimeControl(id, r);
-      saveResources(); renderAll();
+      clearTimeout(posTimer); clearTimeout(resTimer);
+      queueLayout({ positions: positionsSnapshot(), resources: clone(layout.resources) });
+      renderAll();
       if (willDisable && r.runtime !== false) scheduleRuntimeRefresh(id, 900);
       const extra = r.runtime === false ? '（未发布候选，仅画布）' : (willDisable ? ' · 积压 ' + (r.backlog_depth || 0) : ' · 回放 ' + (r.replayed || 0) + ' 条积压');
       outPrint(r, true);
@@ -883,6 +891,7 @@
   }
   function restoreCanvasSnapshot(snap) {
     const ctrlPromises = [];
+    layoutWriteSeq += 1; // 使在途旧 /layout 响应失效，避免覆盖本次恢复的本地快照
     const prevDisabled = new Set((layout.resources && layout.resources.disabled) || []);
     layout = normLayout(clone((snap && snap.layout) || {}));
     const nextDisabled = new Set((layout.resources && layout.resources.disabled) || []);
@@ -907,6 +916,7 @@
   }
   async function undoLayout() {
     if (!layoutPast.length) { tip('没有可撤销的画布编辑', ''); return; }
+    clearTimeout(posTimer); clearTimeout(resTimer);
     layoutFuture.push(canvasSnapshot());
     const snap = layoutPast.pop();
     await restoreCanvasSnapshot(snap);
@@ -915,6 +925,7 @@
   }
   async function redoLayout() {
     if (!layoutFuture.length) { tip('没有可重做的画布编辑', ''); return; }
+    clearTimeout(posTimer); clearTimeout(resTimer);
     layoutPast.push(canvasSnapshot());
     const snap = layoutFuture.pop();
     await restoreCanvasSnapshot(snap);

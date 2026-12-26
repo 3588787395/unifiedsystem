@@ -21,7 +21,7 @@
       "form": "F15",
       "fn": "meta.generator",
       "effects": ["StateUpdate", "EventProduce"],
-      "subscribe": [{ "stream": "meta.config.changes" }, { "stream": "engine.runtime" }],
+      "subscribe": [{ "stream": "meta.config.changes" }, { "stream": "engine.runtime" }, { "stream": "engine.to_bus" }],
       "produce": [
         { "stream": "meta.render.frames", "payload": "snapshot" },
         { "stream": "meta.bodies.generated", "payload": "snapshot" },
