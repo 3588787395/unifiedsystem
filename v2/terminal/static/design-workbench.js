@@ -277,8 +277,10 @@
       const rcDetail = `ControlEvent 运行态：enabled=${rc.enabled} backlog=${rc.backlog_depth || 0} dropped=${rc.dropped || 0} replayed=${rc.replayed || 0} hot_updates=${hotN}`;
       if (rcLabel) rcBadge = `<span class="dw-ctrl-badge" title="${esc(rcDetail)}">${esc(rcLabel)}</span>`;
     }
-    let htm = `<div class="dw-node ${st.dot} ${n.draft ? 'draft' : ''} ${dis ? 'disabled' : ''} ${(lv && !lv.ok) ? 'has-live-issue' : ''} ${pr ? (pr.stability ? 'props-stable' : 'props-unstable') : ''} ${activeId === n.id ? 'active' : ''} ${multiSelected.has(n.id) ? 'multi-selected' : ''} ${co ? 'collapsed' : ''}" data-node-id="${esc(n.id)}" data-draft="${n.draft ? 1 : 0}" data-fn="${esc(b.fn || '')}" data-role="${esc(b.role || '')}" style="left:${n.x}px;top:${n.y}px;width:${NODE_W}px;height:${h}px">`;
-    htm += `<div class="dw-head" title="拖拽移动 · 单击选中 · 双击折叠 · 右键更多"><div><div class="dw-title">${esc(n.id)}</div><div class="dw-sub">${esc(b.role || '统一体')} · ${esc(b.fn || '—')}</div></div><span class="dw-badge ${badge.cls}">${badge.label}</span>${liveBadge}${rcBadge}</div>`;
+    // v25.0 V13：AI/人只填配置，角色由性质自动确定；画布以推导角色为准，配置 role 仅作未推导前回退
+    const roleText = (pr && pr.role) || b.role || '统一体';
+    let htm = `<div class="dw-node ${st.dot} ${n.draft ? 'draft' : ''} ${dis ? 'disabled' : ''} ${(lv && !lv.ok) ? 'has-live-issue' : ''} ${pr ? (pr.stability ? 'props-stable' : 'props-unstable') : ''} ${activeId === n.id ? 'active' : ''} ${multiSelected.has(n.id) ? 'multi-selected' : ''} ${co ? 'collapsed' : ''}" data-node-id="${esc(n.id)}" data-draft="${n.draft ? 1 : 0}" data-fn="${esc(b.fn || '')}" data-role="${esc(roleText)}" data-derived-role="${esc((pr && pr.role) || '')}" style="left:${n.x}px;top:${n.y}px;width:${NODE_W}px;height:${h}px">`;
+    htm += `<div class="dw-head" title="拖拽移动 · 单击选中 · 双击折叠 · 右键更多"><div><div class="dw-title">${esc(n.id)}</div><div class="dw-sub">${esc(roleText)} · ${esc(b.fn || '—')}</div></div><span class="dw-badge ${badge.cls}">${badge.label}</span>${liveBadge}${rcBadge}</div>`;
     if (propBadge) htm += `<div class="dw-props-row">${propBadge}</div>`;
     if (!inp.length) htm += `<div class="dw-prow in" style="top:${PORT_Y0 - 9}px;color:#52647e">○ 无输入</div>`;
     inp.forEach((s, i) => {

@@ -1933,10 +1933,11 @@ class Workbench:
         bodies = []
         for b in config.get("bodies", []):
             raw = {k: v for k, v in b.items() if k not in ("source", "_declared_fields")}
-            bodies.append({"id": b.get("id"), "role": b.get("role"), "fn": b.get("fn"),
+            _pr = derive_properties(raw)
+            bodies.append({"id": b.get("id"), "role": b.get("role"), "derived_role": _pr.get("role"), "role_source": "derived", "fn": b.get("fn"),
                            "version": b.get("version"), "behavior": b.get("behavior"),
                            "params": b.get("params"), "subscribe": b.get("subscribe"), "produce": b.get("produce"),
-                           "pos": b.get("pos"), "has_ui": bool(b.get("ui")), "properties": derive_properties(raw), "raw": raw})
+                           "pos": b.get("pos"), "has_ui": bool(b.get("ui")), "properties": _pr, "raw": raw})
         arts = []
         for p in sorted(self.artifacts_dir.glob("*.generated.*")):
             arts.append({"name": p.name, "size": p.stat().st_size, "executable": p.suffix == ".py"})
