@@ -1,0 +1,158 @@
+{
+  "ok": true,
+  "checks": {
+    "fresh_instance_boot": {
+      "bodies": 17,
+      "counter": {
+        "in": 11,
+        "out": 0
+      },
+      "ok": true
+    },
+    "hot_update_active_fn_real_output": {
+      "ok": true,
+      "event": {
+        "id": "Control:256",
+        "seq": 256,
+        "category": "Control",
+        "payload": {
+          "action": "hot_update",
+          "target": "factor_calc",
+          "reason": "R97 engine verify",
+          "actor": "workbench",
+          "ts": 1012.0,
+          "params": {
+            "window": 2
+          },
+          "merged_params": {
+            "window": 2
+          },
+          "timer": null,
+          "timer_applied": false,
+          "applied": true
+        }
+      },
+      "fn_rebuilt": true,
+      "params": {
+        "window": 2
+      },
+      "output": {
+        "symbol": "SH000001",
+        "seq": 11,
+        "ma20": 102.844786,
+        "fill": 2
+      },
+      "counters": {
+        "in": 12,
+        "out": 1
+      },
+      "state_window_len": 2,
+      "state_before_window_len": 11
+    },
+    "disabled_hot_update_used_by_replay": {
+      "ok": true,
+      "disabled": {
+        "backlog": 2,
+        "dropped": 0
+      },
+      "hot": {
+        "applied": true,
+        "enabled": false
+      },
+      "enable": {
+        "replayed": 2,
+        "outputs": 2,
+        "errors": []
+      },
+      "fills": [
+        3
+      ],
+      "params": {
+        "window": 3
+      }
+    },
+    "timer_hot_retime_real_firings": {
+      "ok": true,
+      "old_interval": 1.0,
+      "new_entry": [
+        "tick_source",
+        "pull_bars",
+        5.0,
+        1020.0
+      ],
+      "fired": [
+        1020.0,
+        1025.0,
+        1030.0,
+        1035.0,
+        1040.0
+      ],
+      "gaps": [
+        5.0,
+        5.0,
+        5.0,
+        5.0
+      ],
+      "next_trigger": {
+        "body": "tick_source",
+        "kind": "pull_bars",
+        "interval": 5,
+        "end_time": "inf",
+        "next_trigger": 1020.0,
+        "next_trigger_source": "timer_heap",
+        "runtime_scheduled": true,
+        "readonly": true
+      },
+      "event_payload": {
+        "action": "hot_update",
+        "target": "tick_source",
+        "reason": "R97 timer",
+        "actor": "workbench",
+        "ts": 1015.0,
+        "params": {},
+        "merged_params": {
+          "base": 100.0,
+          "drift": 0.35,
+          "wave": 2.4,
+          "symbol": "SH000001"
+        },
+        "timer": {
+          "pull_bars": 5
+        },
+        "timer_applied": true,
+        "applied": true
+      }
+    },
+    "invalid_hot_update_atomic": {
+      "ok": true,
+      "bad_params": [
+        {
+          "rule": "WB-CTRL-PARAM",
+          "where": "factor_calc",
+          "detail": "热更新参数重建失败: ValueError: invalid literal for int() with base 10: 'bad'"
+        }
+      ],
+      "bad_timer": [
+        {
+          "rule": "WB-CTRL-TIMER",
+          "where": "tick_source",
+          "detail": "定时周期必须是正有限数: pull_bars=-1"
+        }
+      ],
+      "params": {
+        "window": 3
+      }
+    },
+    "second_fresh_spawn": {
+      "bodies": 17,
+      "counter": {
+        "in": 9,
+        "out": 0
+      },
+      "ok": true
+    }
+  },
+  "errors": [],
+  "ts": 1798279068.6971858,
+  "instance": "fresh temp instance R97"
+}

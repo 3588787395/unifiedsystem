@@ -1,7 +1,7 @@
 {
   "schema": "v2.interaction-audit.v1",
-  "generated_at": "2026-12-26T16:43:46+0800",
-  "commit": "d45ab97",
+  "generated_at": "2026-12-26T19:00:50+0800",
+  "commit": "06ace6e",
   "buttons": {
     "total": 82,
     "reactive": 82,
@@ -18,10 +18,10 @@
     "page_errors": []
   },
   "interaction": {
-    "steps_total": 67,
-    "steps_passed": 67,
+    "steps_total": 73,
+    "steps_passed": 73,
     "page_errors": [],
-    "source": "interaction-r93/interaction-report.json + interaction-r94/interaction-report.json + interaction-r95/interaction-report.json + interaction-r96/interaction-report.json",
+    "source": "interaction-r93/interaction-report.json + interaction-r94/interaction-report.json + interaction-r95/interaction-report.json + interaction-r96/interaction-report.json + interaction-r97/r97-report.json",
     "r93": {
       "steps_passed": 26,
       "steps_total": 26
@@ -37,14 +37,25 @@
     "r96": {
       "steps_passed": 15,
       "steps_total": 15
+    },
+    "r97": {
+      "steps_passed": 6,
+      "steps_total": 6
     }
+  },
+  "r97_interaction": {
+    "steps_total": 6,
+    "steps_passed": 6,
+    "page_errors": [],
+    "source": "interaction-r97/r97-report.json",
+    "control_http": 3
   },
   "r96_interaction": {
     "steps_total": 15,
     "steps_passed": 15,
     "page_errors": [],
     "source": "interaction-r96/interaction-report.json",
-    "control_http": 5
+    "control_http": 6
   },
   "r94_interaction": {
     "steps_total": 12,
@@ -162,6 +173,18 @@
     {
       "name": "08-insert-child-candidate.png",
       "caption": "R95 实机：插入子体调用真实 Definition API，返回候选 pending_publish（不绕过发布门禁）"
+    },
+    {
+      "name": "29-r97-hot-update-factor.png",
+      "caption": "R97 实机：右键热更新参数，真实重建活动 factor_calc fn 闭包（window 20→2），body/definition/画布同步并显示“热更 1”徽标"
+    },
+    {
+      "name": "30-r97-hot-update-timer.png",
+      "caption": "R97 实机：H7 动态改周期，右键 hot_update timer 真实注销并重注册唯一 TimerHeap（pull_bars 1→5），只读 next_trigger 来自真实堆"
+    },
+    {
+      "name": "31-r97-hot-update-rejected.png",
+      "caption": "R97 实机：非法热更新 window=\"bad-video\" 原子拒绝 WB-CTRL-PARAM，活动 fn/参数/徽标/ControlEvent 历史均不变"
     }
   ],
   "notes": [
@@ -179,7 +202,10 @@
     "R95 修复：多选连线（批量工具条 #dw-batch-wire 与 Shift 拖端口）走真实 /api/workbench/edge；右键卡片补齐 禁用/启用、查看问题（真实 validateDefinition 底栏问题面板）、插入子体（真实 updateDefinition 候选 pending_publish）。",
     "R95 修复：撤销/重做升级为完整画布编辑栈，覆盖节点/群组拖拽、自动布局、布局切换、便签/分组/流/事件/函数/层、草稿起草与删除、折叠、禁用、批量折叠/对齐/成组等。",
     "R96 修复：ControlEvent 进入真实运行期语义——引擎层禁用门闸拦截 fn 执行并把事件放入有界积压（容量满按背压/丢弃策略淘汰最旧并计数），启用时在引擎投递锁下恢复原 fn、按序回放积压并发布真实产出与计数；Control 类 ControlEvent 发布到 engine.to_bus；control 模块关闭（M11）拒绝控制事件；画布卡片显示积压/回放运行态徽标。",
-    "R96 修复：后端 connect、deleteDefinition、createDefinition/updateDefinition（含批量 patch 的单次调用）纳入服务端可逆事务历史，撤销/重做恢复配置文本 + 布局/边 + 候选区。"
+    "R96 修复：后端 connect、deleteDefinition、createDefinition/updateDefinition（含批量 patch 的单次调用）纳入服务端可逆事务历史，撤销/重做恢复配置文本 + 布局/边 + 候选区。",
+    "R97 修复：ControlEvent hot_update 从“仅登记覆盖项”升级为真实重建活动实例 fn 参数闭包（资源线 lookup_body 按实例生成物+合并参数重建；禁用态重建门闸内原 fn，启用回放使用新参数；失败原子返回 WB-CTRL-PARAM）。",
+    "R97 修复：H7 动态改周期经 hot_update timer 真实注销/重注册唯一 TimerHeap（保留其它统一体调度、校验周期正有限数、失败不改堆），/api/workbench/designer 只读 next_trigger 改为读取真实堆调度并在热更新后立即反映。",
+    "R97 UI：右键菜单新增“热更新参数/周期 hot_update”，对话框支持 params/timer JSON，真实 HTTP 响应驱动卡片本地参数同步与“热更 N”运行态徽标，非法结果不脏写。"
   ],
   "note": "本证据全部来自真实 Chromium 逐控件点击与页面重载隔离审计，不使用静态扫描或伪造数据；不签署、不宣告稳定版。"
 }
