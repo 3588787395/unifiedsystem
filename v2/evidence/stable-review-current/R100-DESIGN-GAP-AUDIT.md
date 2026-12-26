@@ -1,0 +1,55 @@
+# R100 设计差距闭环记录（进行中：30 份 docs 逐份全量复核 + 真实代码关闭）
+
+- 唯一事实源：`docs/*.txt` 30 份；不改 docs、不新建第二清单、不改锁、不代签、不伪造 seal；仅云主机 VM 仓库。
+- 起始 checkpoint：`71a61fc`（R99 packet，864 passed，状态 **DRAFT_UNSIGNED / RC / 非稳定版**）。
+- 本文件随每组差距实时追加，不把进行中记录冒充 R100 完成。
+
+## 一、30 份设计文档逐份全量复核台账（按文件逐条核对验收/强制项，非引用旧审计）
+
+复核方式：逐文件读取 30 份原始 txt 的定位/强制条款/验收清单（共 17,728 行），对每份验收项逐条对照当前真实实现、测试与真实浏览器/引擎证据；仍不一致项列入下一节直接改代码。
+
+| # | 文档 | 本轮核对要点 | 结论/证据 |
+|---|---|---|---|
+| 1 | `deepseek_text_20261107_12da4c.txt` 实施计划 v0.2 | 强制可视化四类 N/E/O/T、每步可见、验收清单 | 已覆盖：T 定时器/状态/连线/粒子/诊断面板 + 强制录屏 41/41；R100 继续保证新增能力同步可视化 |
+| 2 | `deepseek_text_20261107_8121c1.txt` 需求与意向 v0.7 | 单引擎/单签名/定时器先续订再发布/背压有界/折叠展开等价/禁止多引擎 | 引擎无业务分派、单 TimerHeap、R1–R7、流容量与背压、折叠/展开测试已核查；无新增违背 |
+| 3 | `deepseek_text_20261107_afe26b.txt` 数学形式化 | 事件信封不可变/流映射/I1–I14/消除等价 | 核心 I1–I14 已有静态/单测覆盖；本轮性质推导补充结构→性质纯函数 |
+| 4 | `deepseek_text_20261107_f3b594.txt` 执行计划 v0.5 | 四层加速/A–I 容器/100 功能算子域/可视化验收 | 容器与功能域通过配置+资源线实现；模板/类别与可视化模板检查已有测试 |
+| 5 | `deepseek_text_20261109_27e47a.txt` 统一体设计规范 v1.4 | 六槽/五段/固定原语/B 槽/端口族/函数族/19 项验收 | 六槽五段/端口族/函数族/原语已实现并有测试；无新增违背 |
+| 6 | `deepseek_text_20261111_31e20d.txt` 统一体可视化实施规范 v1.0 | VU-01–VU-24 六槽/五段/端口/函数族/TimerHeap/S 槽/跨进程 | 现有 82 按钮 + 协议 60/60 + 录屏覆盖；本轮性质徽标补 V25 性质可视化 |
+| 7 | `deepseek_txt_20261122_72340c.txt` 自由设计工作台 v2.0 | 自由画布/检查器/端口连线/右键/无限缩放/真实交互 | R93–R99 85/85 probe + 按钮 82/82；无静态图/假动画 |
+| 8 | `deepseek_txt_20261123_100f4f.txt` 完备性骨架 v4.0 | 8 字段固定、基础骨架、模块开关 R17/R18、同源编译 | 阵法 R13–R18 + 模块开关测试已过；无新增字段 |
+| 9 | `deepseek_txt_20261123_2962bd.txt` 人工界面 v6.0 | 第一入口/全链路 UI/编辑即校验/问题定位/安全修复 | R99 H9 已关闭；R100 复核无回退（R99 定向 25 passed + 录屏 41/41） |
+| 10 | `deepseek_txt_20261123_361760.txt` 深度开发原则 v3.0 | 设计器也是统一体、逻辑在统一体、UI 只渲染 | workbench.designer/registry 经统一引擎，事件命令/渲染帧测试已过 |
+| 11 | `deepseek_txt_20261123_8c4c78.txt` 生命周期 v5.0 | 定义即数据/生成即产物/生命周期/防人工错误 | 候选/测试/生成/发布/回滚/版本/审计链路和按钮已过 |
+| 12 | `deepseek_txt_20261209_23e3de.txt` 元统一体配置 v9.0 | 代码常数、体积可控、配置组织复用 | 元统一体行数门禁、配置 YAML/生成产物、资源线核查通过 |
+| 13 | `deepseek_txt_20261209_3723b4.txt` 自配置实施 v8.0 | 自举 S0–S4/M0–M4、自配置可验证可视化 | 自举/自配置/生成链测试已覆盖；无新增缺口 |
+| 14 | `deepseek_txt_20261209_549a15.txt` 总体纲要 v11.0 | 引擎 5 件事常数、统一体唯一节点、三空间/全链路 | 静态/动态/演化规则、单引擎、配置→发布链路已核查 |
+| 15 | `deepseek_txt_20261209_59ef69.txt` 8 固定协议 v10.0 | 8 插槽/8 协议/默认协议装配 | 配置体 8 协议字段与生成链路已覆盖；流契约/UI/测试/自锁均过 |
+| 16 | `deepseek_txt_20261209_b4af19.txt` 唯一实体 v7.0 | 元统一体为唯一实体、MetaBody subscribe/produce 消费事件 | R98 MetaBody 消费 ControlEvent 已关闭并有真实引擎 6/6 |
+| 17 | `deepseek_txt_20261211_339f28.txt` AI 可控 v15.0 | 三仪表盘/进度方向干预/事务回滚/AI 只写配置 | AI 建议/决策/撤销回滚接口与界面按钮已过；无代码生成旁路 |
+| 18 | `deepseek_txt_20261211_4126f2.txt` 可视化继承 v16.0 | 共性 15 元素/类别模板/缺模板拒绝/模板 self_test | `seal/viz_template_check.py` + 模板检查测试已过 |
+| 19 | `deepseek_txt_20261211_5000de.txt` 可视化 v17.0 | ui 必填/继承不可删/字段一一对应/实例真实数据 | 色身派生 `body_form.py` 与 R6/R7/R8 测试已过 |
+| 20 | `deepseek_txt_20261211_52247c.txt` 测试统一体 v13.0 | 5 层/L1–L5/测试统一体/自愈/复现五要素/元测试 | pytest 864 + 五层报告 L1–L5 + 测试体已核查 |
+| 21 | `deepseek_txt_20261211_c3c7a3.txt` 开发即可视化 v18.0 | 改配置=画布变/100ms/真实运行数据/完成看六件事 | 事件驱动刷新/实时校验/后续 R97–R99 probe 与录屏覆盖 |
+| 22 | `deepseek_txt_20261211_dccfef.txt` 实施计划 v12.0 | 纵向切片/CI 强制/阶段门禁 | 864 pytest 串行、claims/CI/test-first 门禁证据已跑 |
+| 23 | `deepseek_txt_20261211_e6f37a.txt` 自锁 v14.0 | 五层互锁/8 不变量/12 禁止/最小基线/诚实边界 | 自锁测试与锁文件未改；P0 人类审核保持 OPEN 不代签 |
+| 24 | `deepseek_txt_20261212_e364b5.txt` 生成性协议 v19.0 | 8 行协议表/R1–R8 生成规则/三表示等价/协议自测 | `core/protocol.py` 三表示 + 阵法生成失败 + 自测已覆盖 |
+| 25 | `deepseek_txt_20261212_200115.txt` 化学 v20.0 | 五键型/周期表族与周期/32 形态/泡利洪特层容量/每条可验证 | **R100 增补**：性质推导输出 family/period/valence/bond_type + 自洽检查；R9 反馈延迟、流过滤、层容量已有检查；下一步补五键型显式派生记录 |
+| 26 | `deepseek_txt_20261212_fd6d81.txt` 完备强制 v21.0 | 8 字段精确规格/R1–R12/32 形态/合法性矩阵/8 步生成 | `formation.py` R1–R18、32 形态 F00/F16 非法、层容量/唯一/槽位已核查 |
+| 27 | `deepseek_txt_20261212_379502.txt` 全空间 v22.0 | 静态/动态/演化 D/E/T/S/X/N/R/V/B/Y/P 规则与嵌套 | 静态阵法 + 动态拒绝/回放/演化事务/回归已有测试；本轮补性质自洽输出 |
+| 28 | `deepseek_txt_20261212_538578.txt` 结界 v23.0 | 阵法/色身/生活环境三层串联、15+10+10 验证、7 违规拦截 | `seal/formation.py`、`body_form.py`、`runtime/life_gate.py`、`ui/boundary.py` 已实现并有结界测试/真实引擎证据 |
+| 29 | `deepseek_txt_20261212_b6a88e.txt` 可视化归元统一体 v24.0 | 画布=meta ui、渲染=fn、引擎投递/显示终端外部消费者/增量 | 渲染帧事件、designer 统一体、显示终端消费链路已核查 |
+| 30 | `deepseek_txt_20261212_25e7c7.txt` 结界与性质 v25.0 | 层次修正/电子排布→性质涌现/性质推导纯函数→角色自动/画布性质可视化 V1–V15 | **R100-GAP-1（本轮关闭）**：此前无性质推导器、无角色自动推导、画布无性质徽标；新增 `seal/properties.py`、state/validate 返回 properties、画布角色·价·稳定性颜色与标题详情，测试 `test_r100_protocol_properties.py` |
+
+## 二、R100 已关闭的真实差距（逐组提交）
+
+### R100-GAP-1 · v25.0 性质推导器 + 角色涌现 + 画布性质可视化（V5–V11/V14）
+
+- 设计依据：`docs/deepseek_txt_20261212_25e7c7.txt` §2.3/§3.1/§4.2/§4.3/§5；`docs/deepseek_txt_20261212_200115.txt` V4/V10/V13。
+- 实现：
+  - 新增 `v2/seal/properties.py` 纯函数 `derive_properties(body)`：从 8 字段配置推导化合价（subscribe+produce）、方向性（源/汇/中性）、记忆性、主动性、复杂度（children 深度）、内聚性（直接/全部后代）、稳定性（八隅体饱和：必填/合法形态/state schema+version/timer/ui 覆盖）、反应性（结构化成本分）、惰性、键型、形态、周期/族，并按性质组合自动给出角色（纯算子/纯源/纯汇/纯池/复合/惰性非法/定时/有状态），输出 `consistent/reasons` 自洽检查；不修改输入。
+  - `v2/workbench.py`：`state()` 每个 body 返回 `properties`；`validate_payload()` 成功/失败（含 WB14）返回 `properties`，不改变原有 ok/problems 语义。
+  - `v2/terminal/static/workbench.js`：实时校验事件载荷加入 `properties`。
+  - `v2/terminal/static/design-workbench.js`：节点从真实 `b.properties` 或实时校验 `properties` 渲染 `.dw-props-badge`（角色 · 价N · 稳定/不稳定）、`data-role/data-valence/data-stability/data-reactivity`、title 完整性质明细；`__designDebug.properties` 可审计。
+  - `v2/terminal/static/workbench.css`：稳定/不稳定卡片颜色与性质徽标可见样式。
+- 测试：`v2/tests/test_r100_protocol_properties.py` 4 条（纯函数算子/源/汇/池/惰性/复合/周期族/确定性无副作用 + 真实 Workbench state/validate + 画布静态契约）；与 R99 回归合计 7 passed。L4 分类更新为 44，新增/变更 manifest 刷新。

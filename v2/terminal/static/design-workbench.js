@@ -242,7 +242,7 @@
       const raw = b.raw ? clone(b.raw) : { id: b.id, role: b.role, fn: b.fn, subscribe: b.subscribe, produce: b.produce, state: { schema: '' }, behavior: b.behavior, params: b.params };
       const lp = layout.positions[b.id] || posCache[b.id];
       const x = lp ? Number(lp.x) : NaN, y = lp ? Number(lp.y) : NaN;
-      const item = { id: b.id, body: raw, draft: false, x, y };
+      const item = { id: b.id, body: raw, properties: b.properties || (raw && raw.properties) || null, draft: false, x, y };
       if (Number.isFinite(x) && Number.isFinite(y)) { positioned.push(item); fixed.push({ x, y, w: NODE_W, h: nodeHeight(item) }); }
       else unpositioned.push(item);
     });
@@ -265,6 +265,8 @@
     const co = collapsed.has(n.id), h = nodeHeight(n), st = bodyStatus(n);
     const lv = liveValidation[n.id];
     const liveBadge = (lv && !lv.ok) ? `<span class="dw-live-badge" title="编辑即校验：${esc((lv.problems || []).map((p) => (p.rule || '') + ' ' + (p.detail || '')).join('；').slice(0, 180))}">实时问题 ${(lv.problems || []).length}</span>` : '';
+    const pr = (lv && lv.properties) || n.properties || null;
+    const propBadge = pr ? `<span class="dw-props-badge ${pr.stability ? 'props-stable' : 'props-unstable'}" data-role="${esc(pr.role || '')}" data-valence="${esc(String(pr.valence ?? 0))}" data-stability="${pr.stability ? '1' : '0'}" data-reactivity="${esc((pr.reactivity || {}).level || '')}" title="协议性质推导（v25）：角色=${esc(pr.role)} 化合价=${esc(String(pr.valence))} 方向=${esc(pr.direction_label)} 记忆=${pr.memory ? '有' : '无'} 主动=${pr.initiative ? '有' : '无'} 复杂度=${esc(String(pr.complexity))} 内聚=${esc(String(pr.cohesion))} 稳定=${pr.stability ? '是' : '否'} 反应性=${esc((pr.reactivity || {}).level || '?')}(${esc(String((pr.reactivity || {}).score ?? 0))}) 键型=${esc(pr.bond_type)} 周期=${esc(pr.period)} 族=${esc(String(pr.family))}">${esc(pr.role)} · 价${esc(String(pr.valence))} · ${pr.stability ? '稳定' : '不稳定'}</span>` : '';
     const dis = (layout.resources.disabled || []).includes(n.id);
     const badge = dis ? { cls: 'disabled', label: '已禁用' } : st;
     const rc = runtimeControl[n.id];
@@ -275,8 +277,9 @@
       const rcDetail = `ControlEvent 运行态：enabled=${rc.enabled} backlog=${rc.backlog_depth || 0} dropped=${rc.dropped || 0} replayed=${rc.replayed || 0} hot_updates=${hotN}`;
       if (rcLabel) rcBadge = `<span class="dw-ctrl-badge" title="${esc(rcDetail)}">${esc(rcLabel)}</span>`;
     }
-    let htm = `<div class="dw-node ${st.dot} ${n.draft ? 'draft' : ''} ${dis ? 'disabled' : ''} ${(lv && !lv.ok) ? 'has-live-issue' : ''} ${activeId === n.id ? 'active' : ''} ${multiSelected.has(n.id) ? 'multi-selected' : ''} ${co ? 'collapsed' : ''}" data-node-id="${esc(n.id)}" data-draft="${n.draft ? 1 : 0}" data-fn="${esc(b.fn || '')}" data-role="${esc(b.role || '')}" style="left:${n.x}px;top:${n.y}px;width:${NODE_W}px;height:${h}px">`;
+    let htm = `<div class="dw-node ${st.dot} ${n.draft ? 'draft' : ''} ${dis ? 'disabled' : ''} ${(lv && !lv.ok) ? 'has-live-issue' : ''} ${pr ? (pr.stability ? 'props-stable' : 'props-unstable') : ''} ${activeId === n.id ? 'active' : ''} ${multiSelected.has(n.id) ? 'multi-selected' : ''} ${co ? 'collapsed' : ''}" data-node-id="${esc(n.id)}" data-draft="${n.draft ? 1 : 0}" data-fn="${esc(b.fn || '')}" data-role="${esc(b.role || '')}" style="left:${n.x}px;top:${n.y}px;width:${NODE_W}px;height:${h}px">`;
     htm += `<div class="dw-head" title="拖拽移动 · 单击选中 · 双击折叠 · 右键更多"><div><div class="dw-title">${esc(n.id)}</div><div class="dw-sub">${esc(b.role || '统一体')} · ${esc(b.fn || '—')}</div></div><span class="dw-badge ${badge.cls}">${badge.label}</span>${liveBadge}${rcBadge}</div>`;
+    if (propBadge) htm += `<div class="dw-props-row">${propBadge}</div>`;
     if (!inp.length) htm += `<div class="dw-prow in" style="top:${PORT_Y0 - 9}px;color:#52647e">○ 无输入</div>`;
     inp.forEach((s, i) => {
       htm += `<div class="dw-prow in" style="top:${PORT_Y0 - 9 + i * PORT_STEP}px" title="输入端口 ${esc(s)}"><span class="dw-socket in" data-node="${esc(n.id)}" data-kind="in" data-stream="${esc(s)}"></span><span class="dw-plabel">${esc(s)}</span></div>`;
@@ -1612,7 +1615,7 @@
   });
   window.addEventListener('wb:live-validate', (ev) => {
     const d = ev.detail || {}; if (!d.id) return;
-    liveValidation[d.id] = { ok: !!d.ok, problems: Array.isArray(d.problems) ? d.problems : [] };
+    liveValidation[d.id] = { ok: !!d.ok, problems: Array.isArray(d.problems) ? d.problems : [], properties: d.properties || null };
     renderAll();
   });
   window.__designDebug = {
@@ -1621,6 +1624,7 @@
     zoomWithFeedback: (factor) => { zoomAt(factor); announceView('设计画布缩放 · ' + Math.round(zoom * 100) + '%'); },
     get nodes() { return nodes.map((n) => ({ id: n.id, x: n.x, y: n.y, draft: n.draft, subscribe: streamsOf(n.body, 'subscribe'), produce: streamsOf(n.body, 'produce'), params: clone((n.body && n.body.params) || {}), timer: clone((n.body && (n.body.timer && n.body.timer.specs || n.body.timer)) || []) })); },
     get liveValidation() { return clone(liveValidation); },
+    get properties() { return Object.fromEntries(nodes.map((n) => [n.id, (liveValidation[n.id] && liveValidation[n.id].properties) || n.properties || null])); },
     get edges() { return edges.map((e) => ({ from: e.from, to: e.to, stream: e.stream, external: !!e.external })); },
     get layout() { return layout; },
     get view() { return { zoom, panX, panY, mode, activeId, drafts: [...drafts.keys()], selected: [...multiSelected], history: layoutPast.length, future: layoutFuture.length, spaceHeld, marquee: !!marquee, disabled: [...(layout.resources.disabled || [])], control: clone(runtimeControl), zoomLimits: { min: ZOOM_MIN, max: ZOOM_MAX } }; },

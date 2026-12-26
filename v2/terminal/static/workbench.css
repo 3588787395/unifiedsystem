@@ -258,3 +258,11 @@ body.wb-open.mode-observe #observe-overlay {
 .issue-suggest { color: #8fe0a8; margin-top: 2px; font-size: 10px; }
 .issue-warn { color: #f0c36b; margin-top: 3px; }
 .wb-loc-focus { outline-width: 3px !important; box-shadow: 0 0 0 3px #f0c36b66; }
+
+/* R100 v25 性质推导可视化：角色 · 化合价 · 稳定性（卡片颜色） · 反应性 */
+.dw-props-row { padding: 0 8px 4px 8px; display: flex; justify-content: flex-end; }
+.dw-props-badge { font-size: 9px; padding: 1px 5px; border-radius: 4px; border: 1px solid #4b6b98; color: #bfe0ff; background: #0e2138; white-space: nowrap; }
+.dw-props-badge.props-stable { border-color: #2f9b6b; color: #9bf0c8; background: #0c2a1f; }
+.dw-props-badge.props-unstable { border-color: #b94b4b; color: #ffb3b3; background: #2a1215; }
+.dw-node.props-stable { box-shadow: 0 0 0 1px rgba(47, 155, 107, .45), 0 8px 20px rgba(0, 0, 0, .35); }
+.dw-node.props-unstable { box-shadow: 0 0 0 1px rgba(185, 75, 75, .65), 0 8px 20px rgba(0, 0, 0, .35); }

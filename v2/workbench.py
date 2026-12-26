@@ -33,6 +33,7 @@ from .meta.assemble import assemble
 from .meta.config_loader import declared_streams, load_config
 from .meta.meta_body import MetaBody
 from .resources import operators
+from .seal.properties import derive_properties
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_CONFIG_DIR = ROOT / "config"
@@ -1935,7 +1936,7 @@ class Workbench:
             bodies.append({"id": b.get("id"), "role": b.get("role"), "fn": b.get("fn"),
                            "version": b.get("version"), "behavior": b.get("behavior"),
                            "params": b.get("params"), "subscribe": b.get("subscribe"), "produce": b.get("produce"),
-                           "pos": b.get("pos"), "has_ui": bool(b.get("ui")), "raw": raw})
+                           "pos": b.get("pos"), "has_ui": bool(b.get("ui")), "properties": derive_properties(raw), "raw": raw})
         arts = []
         for p in sorted(self.artifacts_dir.glob("*.generated.*")):
             arts.append({"name": p.name, "size": p.stat().st_size, "executable": p.suffix == ".py"})
@@ -1988,6 +1989,7 @@ class Workbench:
                 raise ValueError(f"streams 含重复 name: {sorted({n for n in names if names.count(n) > 1})}")
         except Exception as exc:
             return {"ok": False, "problems": [{"rule": "WB", "where": "payload", "detail": str(exc)}], "warnings": []}
+        properties = derive_properties(body)
         # WB14：破坏性 state 字段变更（删除字段）必须有主版本升级 + migration
         try:
             existing_path = self.config_dir / "bodies" / body["id"] / "body.yaml"
@@ -2004,7 +2006,7 @@ class Workbench:
                 if removed and new_major <= old_major and not new_state.get("migration"):
                     return {"ok": False, "stage": "validated", "rules": [], "problems": [
                         {"rule": "WB14", "where": "state", "detail": f"破坏性删除字段 {removed} 必须升主版本并提供 migration（当前 {old_ver}->{new_ver}）"}],
-                        "operator_layer": {}, "forms": {}, "body": body,
+                        "operator_layer": {}, "forms": {}, "body": body, "properties": properties,
                         "warnings": [f"WB14 破坏性变更缺少 migration: removed={removed}"]}
         except Exception:
             pass
@@ -2019,7 +2021,8 @@ class Workbench:
             checked = self._validate_dir(work_cfg)
             res = {"ok": checked["ok"], "stage": "validated", "rules": checked["rules"],
                    "problems": checked["problems"], "operator_layer": checked["operator_layer"],
-                   "forms": checked["forms"], "body": body, "warnings": checked.get("warnings", [])}
+                   "forms": checked["forms"], "body": body, "properties": properties,
+                   "warnings": checked.get("warnings", [])}
             if not res["ok"]: self._record_reject(payload, "协议/色身", res)
             return res
         finally:
