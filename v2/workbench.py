@@ -1449,6 +1449,9 @@ class Workbench:
     def save_layout(self, payload: dict[str, Any]) -> dict[str, Any]:
         self.audit_dir.mkdir(parents=True, exist_ok=True)
         cur = self.layout_state()
+        if "layout" in payload and payload.get("layout") not in ("free", "grid", "tree", "ring", "force"):
+            return {"ok": False, "problems": [{"rule": "WB-LAYOUT", "where": "layout",
+                                                "detail": f"未知布局类型: {payload.get('layout')!r}（仅支持 free/grid/tree/ring/force）"}]}
         for k in ("layers", "layout", "observe_overlay", "positions", "edges", "resources"):
             if k in payload:
                 cur[k] = payload[k]

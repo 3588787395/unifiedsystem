@@ -215,22 +215,33 @@ class BackpressureBus(Bus):
 
 _TRACE_LIMIT_KEYS = ("payload", "state_before", "state_after", "state_diff", "outputs", "outputs_by_consumer", "deliveries")
 _TRACE_VALUE_LIMIT = 1200
+# 同一次投递里，同一个大 payload 会先进入 event_trace 再进入 op_trace 的 outputs；
+# 观测账本必须保留截断摘要，但没必要对同一个只读对象重复 json.dumps（159KB 渲染帧重复两次约 5ms）。
+# 仅在一次 deliver 内复用（结束后清空），不跨投递缓存，避免状态变更导致摘要陈旧或长持大对象。
+_TRACE_SUMMARY_CACHE: dict[tuple[int, int], tuple[Any, Any]] = {}
 
 
 def _summarize_trace_value(value: Any, limit: int = _TRACE_VALUE_LIMIT) -> Any:
     """大状态/配置只留摘要（小对象原样保留）：观测账本有界，条目本身也必须轻量。"""
+    ck = (id(value), limit)
+    hit = _TRACE_SUMMARY_CACHE.get(ck)
+    if hit is not None and hit[0] is value:
+        return hit[1]
     try:
         raw = json.dumps(value, ensure_ascii=False, sort_keys=True, default=str)
     except Exception:
         return str(value)[:limit]
     if len(raw) <= limit:
-        return value
-    keys = list(value.keys())[:24] if isinstance(value, dict) else None
-    row = {"_truncated": True, "bytes": len(raw), "sha256": hashlib.sha256(raw.encode("utf-8", "replace")).hexdigest()[:16],
-           "preview": raw[: max(160, limit // 3)]}
-    if keys is not None:
-        row["keys"] = keys
-    return row
+        out: Any = value
+    else:
+        keys = list(value.keys())[:24] if isinstance(value, dict) else None
+        out = {"_truncated": True, "bytes": len(raw), "sha256": hashlib.sha256(raw.encode("utf-8", "replace")).hexdigest()[:16],
+               "preview": raw[: max(160, limit // 3)]}
+        if keys is not None:
+            out["keys"] = keys
+    if isinstance(value, (dict, list)) and len(_TRACE_SUMMARY_CACHE) < 32:
+        _TRACE_SUMMARY_CACHE[ck] = (value, out)
+    return out
 
 
 def _compact_output_list(value: Any) -> Any:
@@ -271,6 +282,37 @@ def _compact_deliveries(value: Any) -> Any:
     return out
 
 
+def _compact_slot_state(value: Any) -> Any:
+    """逐槽压缩 state_before/state_after，使同一大状态对象在 state_diff 中可复用摘要。
+
+    小状态原样保留；大状态每个槽单独变摘要（仍保持 L/E/C/B/S/V 槽结构，不丢差异定位能力）。
+    """
+    if isinstance(value, dict):
+        return {str(k): _summarize_trace_value(v) for k, v in list(value.items())[:32]}
+    return _summarize_trace_value(value)
+
+
+def _compact_state_diff(value: Any) -> Any:
+    """逐槽压缩 diff 的 before/after：复用同一次投递已算过的 state_before/after 摘要。
+
+    小状态保持原值（差异语义不变）；大状态的 before/after 分别变摘要，避免把两份完整大状态再次 json.dumps。
+    """
+    if not isinstance(value, dict):
+        return _summarize_trace_value(value)
+    out: dict[str, Any] = {}
+    for k, v in list(value.items())[:64]:
+        if isinstance(v, dict) and ("before" in v or "after" in v):
+            row = dict(v)
+            if "before" in row:
+                row["before"] = _summarize_trace_value(row["before"])
+            if "after" in row:
+                row["after"] = _summarize_trace_value(row["after"])
+            out[str(k)] = row
+        else:
+            out[str(k)] = _summarize_trace_value(v)
+    return out
+
+
 def _trace_item(item: Any) -> Any:
     if not isinstance(item, dict):
         return item
@@ -285,6 +327,10 @@ def _trace_item(item: Any) -> Any:
             compact = _compact_deliveries(val)
         elif key == "outputs_by_consumer":
             compact = _compact_outputs_by_consumer(val)
+        elif key == "state_diff":
+            compact = _compact_state_diff(val)
+        elif key in ("state_before", "state_after"):
+            compact = _compact_slot_state(val)
         else:
             compact = _summarize_trace_value(val)
         if compact is not val:
@@ -325,7 +371,11 @@ class BackpressureEngine(Engine):
         # 与 HTTP/设计器派发线程共享同一引擎：投递批次消费流（next_batch 会 drain 全部流）必须串行，
         # 否则后台 tick 线程可能抢走 designer.render.frames 等输出帧或重复投递同一批事件。
         with self._deliver_lock:
-            return self._deliver_once()
+            _TRACE_SUMMARY_CACHE.clear()
+            try:
+                return self._deliver_once()
+            finally:
+                _TRACE_SUMMARY_CACHE.clear()
 
     def _deliver_once(self) -> int:
         from ..core.observer import record_op, finalize_batch
@@ -352,7 +402,9 @@ class BackpressureEngine(Engine):
                         raise ValueError(f"{body_id} 产出事件缺 stream")
                     env = self._envelope(out_item.get("category", "Event"), out_item.get("kind", "Event"), body_id, out_item.get("payload", {}), self.clock(), out_item.get("meta", {}))
                     signal = self.publish(out_stream, env)
-                    observed_outputs.append({"id": env["id"], "seq": env["seq"], "stream": out_stream, "kind": out_item.get("kind", "Event"), "payload": out_item.get("payload", {})})
+                    # 观测账本引用事件实际入队的那份 payload（与 event_trace 同一对象），
+                    # 便于一次投递内复用截断摘要且避免额外持有旧的业务 payload 引用。
+                    observed_outputs.append({"id": env["id"], "seq": env["seq"], "stream": out_stream, "kind": out_item.get("kind", "Event"), "payload": env["payload"]})
                     if signal != "ok":
                         count[signal] = count.get(signal, 0) + 1
                         continue

@@ -50,6 +50,10 @@
 #design-topbar .dw-brand { color: #9ec5ff; font-weight: bold; margin-right: 4px; }
 #design-topbar .dw-sep { width: 1px; align-self: stretch; background: #22314a; margin: 0 2px; }
 #design-topbar button { padding: 3px 7px !important; font-size: 11px !important; border-radius: 4px !important; }
+#design-topbar .dw-layout-pick { display: inline-flex; align-items: center; gap: 3px; color: #8ea2c0; font-size: 11px; }
+#design-topbar .dw-layout-pick select { padding: 2px 4px; font-size: 11px; border-radius: 4px; background: #0c1524; color: #d6deeb; border: 1px solid #22314a; }
+#dw-batch-tools { display: inline-flex; align-items: center; gap: 4px; padding: 2px 5px; border: 1px solid #f0b429; border-radius: 6px; background: #1a1608; color: #f0b429; font-size: 11px; }
+#dw-batch-tools[hidden] { display: none !important; }
 #dw-zoom { color: #8ea2c0; min-width: 38px; text-align: center; font-size: 11px; }
 #dw-mini-status { margin-left: auto; color: #7f8ea8; font-size: 10.5px; padding-left: 8px; }
 #design-stage { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; outline: none; cursor: grab;
@@ -73,6 +77,7 @@
 .dw-node { position: absolute; box-sizing: border-box; width: 236px; background: #0e1a2b; border: 1px solid #2b3a52; border-radius: 10px; color: #c8d4e6; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); user-select: none; overflow: visible; }
 .dw-node:hover { border-color: #3d5d8a; box-shadow: 0 8px 22px rgba(0, 0, 0, .5); }
 .dw-node.active { border-color: #5b8def; box-shadow: 0 0 0 2px rgba(91, 141, 239, .3), 0 8px 22px rgba(0, 0, 0, .5); }
+.dw-node.multi-selected { outline: 2px solid #f0b429; outline-offset: 2px; box-shadow: 0 0 0 4px rgba(240, 180, 41, .18), 0 8px 22px rgba(0, 0, 0, .5); }
 .dw-node.draft { border-style: dashed; border-color: #e0b341; }
 .dw-node.dw-red { border-left: 4px solid #e74c3c; }
 .dw-node.dw-green { border-left: 4px solid #2ecc71; }

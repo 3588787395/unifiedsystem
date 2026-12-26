@@ -113,9 +113,13 @@
           <button id="dw-add-layer">＋ 层</button>
           <button id="dw-add-note">＋ 便签</button>
           <span class="dw-sep"></span>
+          <label class="dw-layout-pick">布局 <select id="dw-layout-kind" aria-label="画布布局"><option value="free">自由</option><option value="grid">网格</option><option value="tree">树</option><option value="ring">环形</option><option value="force">力导向</option></select></label>
+          <button id="dw-layout-undo" title="撤销自动布局（Ctrl+Z）">↶ 撤销布局</button><button id="dw-layout-redo" title="重做自动布局（Ctrl+Shift+Z）">↷ 重做布局</button>
+          <span class="dw-sep"></span>
           <button id="dw-fit">适应</button>
           <button id="dw-zoom-out">－</button><span id="dw-zoom">100%</span><button id="dw-zoom-in">＋</button>
           <button id="dw-cmd">命令 Ctrl+K</button>
+          <span id="dw-batch-tools" data-testid="batch-tools" hidden><span id="dw-batch-count">已选 0</span><button id="dw-batch-fold" title="批量折叠所选统一体">折叠</button><button id="dw-batch-expand">展开</button><button id="dw-batch-align">对齐</button><button id="dw-batch-group">成组</button><button id="dw-batch-patch" title="用 JSON 补丁批量修改所选统一体的 role/params/subscribe 等">批量参数/订阅</button><button id="dw-batch-clear">清除多选</button></span>
           <span id="dw-mini-status">加载中…</span>
         </div>
         <div id="design-stage" tabindex="0">
@@ -198,7 +202,7 @@
       </div>
     </div>
   </div>
-  <div id="dw-dialog" aria-hidden="true"><div class="dw-dlg-box"><div id="dw-dlg-title">输入</div><textarea id="dw-dlg-input" rows="3"></textarea><div class="dw-dlg-actions"><button id="dw-dlg-ok" type="button">确定</button><button id="dw-dlg-cancel" type="button">取消</button></div></div></div>
+  <div id="dw-dialog" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="dw-dlg-title"><div class="dw-dlg-box"><div id="dw-dlg-title">输入</div><textarea id="dw-dlg-input" rows="3"></textarea><div class="dw-dlg-actions"><button id="dw-dlg-ok" type="button">确定</button><button id="dw-dlg-cancel" type="button">取消</button></div></div></div>
   <div id="design-overlay">
     <div id="design-view"></div>
   </div>

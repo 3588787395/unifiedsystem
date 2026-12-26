@@ -24,11 +24,13 @@
   const NODE_W = 236, PORT_Y0 = 81, PORT_STEP = 20, NODE_HEAD = 42;
 
   let wbState = null, wbDesigner = null;
+  const LAYOUT_KINDS = ['free', 'grid', 'tree', 'ring', 'force'];
   let layout = normLayout({});
   let nodes = [], edges = [];
   const drafts = new Map();
   const posCache = {};
   const collapsed = new Set();
+  let multiSelected = new Set();
   let activeId = null;
   let zoom = 1, panX = 40, panY = 30;
   let panning = null, dragging = null, wiring = null, armedOut = null, noteDrag = null;
@@ -36,6 +38,7 @@
   let saveChain = Promise.resolve(), posTimer = null, resTimer = null, observeTimer = null;
   let mode = 'design', uidSeq = 1;
   let dlgResolve = null;
+  const layoutPast = [], layoutFuture = [];
 
   function normRes(r) {
     r = r && typeof r === 'object' ? r : {};
@@ -46,7 +49,7 @@
     d = d && typeof d === 'object' ? d : {};
     return {
       layers: Array.isArray(d.layers) ? d.layers : [],
-      layout: d.layout || 'free',
+      layout: LAYOUT_KINDS.includes(d.layout) ? d.layout : 'free',
       observe_overlay: !!d.observe_overlay,
       positions: d.positions && typeof d.positions === 'object' ? d.positions : {},
       edges: Array.isArray(d.edges) ? d.edges : [],
@@ -61,6 +64,7 @@
   }
 
   function tip(text, cls) {
+    if (window.__uiToast) window.__uiToast(text, cls === 'ok');
     if (!tipEl) return;
     tipEl.textContent = text;
     tipEl.className = 'show ' + (cls || '');
@@ -185,7 +189,7 @@
   function nodeHtml(n) {
     const b = n.body || {}, inp = streamsOf(b, 'subscribe'), outp = streamsOf(b, 'produce');
     const co = collapsed.has(n.id), h = nodeHeight(n), st = bodyStatus(n);
-    let htm = `<div class="dw-node ${st.dot} ${n.draft ? 'draft' : ''} ${activeId === n.id ? 'active' : ''} ${co ? 'collapsed' : ''}" data-node-id="${esc(n.id)}" data-draft="${n.draft ? 1 : 0}" data-fn="${esc(b.fn || '')}" data-role="${esc(b.role || '')}" style="left:${n.x}px;top:${n.y}px;width:${NODE_W}px;height:${h}px">`;
+    let htm = `<div class="dw-node ${st.dot} ${n.draft ? 'draft' : ''} ${activeId === n.id ? 'active' : ''} ${multiSelected.has(n.id) ? 'multi-selected' : ''} ${co ? 'collapsed' : ''}" data-node-id="${esc(n.id)}" data-draft="${n.draft ? 1 : 0}" data-fn="${esc(b.fn || '')}" data-role="${esc(b.role || '')}" style="left:${n.x}px;top:${n.y}px;width:${NODE_W}px;height:${h}px">`;
     htm += `<div class="dw-head" title="拖拽移动 · 单击选中 · 双击折叠 · 右键更多"><div><div class="dw-title">${esc(n.id)}</div><div class="dw-sub">${esc(b.role || '统一体')} · ${esc(b.fn || '—')}</div></div><span class="dw-badge ${st.cls}">${st.label}</span></div>`;
     if (!inp.length) htm += `<div class="dw-prow in" style="top:${PORT_Y0 - 9}px;color:#52647e">○ 无输入</div>`;
     inp.forEach((s, i) => {
@@ -312,10 +316,30 @@
     if (!wbState) return;
     layout = normLayout(layout);
     composeNodes();
-    renderNodes(); renderGroups(); renderNotes(); renderEdges(); renderResources(); renderStatus(); applyTransform();
+    renderNodes(); renderGroups(); renderNotes(); renderEdges(); renderResources(); renderStatus(); updateBatchTools(); syncLayoutControls(); applyTransform();
+  }
+  function syncLayoutControls() {
+    const sel = $('dw-layout-kind');
+    if (sel) sel.value = LAYOUT_KINDS.includes(layout.layout) ? layout.layout : 'free';
+    const undo = $('dw-layout-undo'), redo = $('dw-layout-redo');
+    if (undo) undo.disabled = layoutPast.length === 0;
+    if (redo) redo.disabled = layoutFuture.length === 0;
+  }
+  function updateBatchTools() {
+    const valid = new Set(nodes.map((n) => n.id));
+    [...multiSelected].forEach((id) => { if (!valid.has(id)) multiSelected.delete(id); });
+    const box = $('dw-batch-tools');
+    if (box) box.hidden = multiSelected.size < 2;
+    const cnt = $('dw-batch-count');
+    if (cnt) cnt.textContent = '已选 ' + multiSelected.size;
   }
   function renderSelection() {
-    document.querySelectorAll('.dw-node').forEach((el) => el.classList.toggle('active', el.dataset.nodeId === activeId));
+    document.querySelectorAll('.dw-node').forEach((el) => {
+      const id = el.dataset.nodeId;
+      el.classList.toggle('active', id === activeId);
+      el.classList.toggle('multi-selected', multiSelected.has(id));
+    });
+    updateBatchTools();
     renderStatus();
   }
 
@@ -330,9 +354,10 @@
   function queueLayout(patch) {
     saveChain = saveChain.then(async () => {
       const r = await postJson('/api/workbench/layout', patch);
-      if (r && r.ok) layout = normLayout(r);
+      if (r && r.ok) { layout = normLayout(r); syncLayoutControls(); }
       return r;
     }).catch((e) => ({ ok: false, detail: String(e) }));
+    return saveChain;
   }
   function savePositions() {
     clearTimeout(posTimer);
@@ -348,7 +373,22 @@
   }
 
   // ------------------------------------------------------------ 节点操作
-  function selectNode(id, loadForm) {
+  function toggleMultiSelect(id) {
+    if (!id) return;
+    if (multiSelected.has(id)) multiSelected.delete(id); else multiSelected.add(id);
+    if (multiSelected.size) activeId = id;
+    renderSelection();
+    if (window.__wbSelect && id && multiSelected.has(id)) window.__wbSelect(id);
+  }
+  function selectNode(id, loadForm, additive) {
+    if (additive && id) { toggleMultiSelect(id); return; }
+    if (id && multiSelected.has(id) && multiSelected.size > 1) {
+      // 点已多选成员不塌缩，保持可整体拖动/批量操作
+      activeId = id; renderSelection();
+      if (loadForm && window.__wbSelect) window.__wbSelect(id);
+      return;
+    }
+    multiSelected = new Set(id ? [id] : []);
     activeId = id || null;
     renderSelection();
     if (id && loadForm && window.__wbSelect) window.__wbSelect(id);
@@ -568,9 +608,47 @@
     }
   }
 
-  // ------------------------------------------------------------ 自动布局
+  // ------------------------------------------------------------ 自动布局 / 布局撤销
+  function syncPosCacheFrom(pos) {
+    Object.keys(pos || {}).forEach((k) => { if (pos[k] && Number.isFinite(Number(pos[k].x)) && Number.isFinite(Number(pos[k].y))) posCache[k] = { x: Math.round(Number(pos[k].x)), y: Math.round(Number(pos[k].y)) }; });
+    drafts.forEach((d, k) => { if (pos && pos[k]) { d.x = Math.round(Number(pos[k].x)); d.y = Math.round(Number(pos[k].y)); } });
+  }
+  function applyLayoutSnapshot(kind, pos) {
+    layout.layout = LAYOUT_KINDS.includes(kind) ? kind : 'free';
+    layout.positions = clone(pos || {});
+    if (drafts.size && layout.positions) drafts.forEach((d, k) => { if (layout.positions[k]) { d.x = layout.positions[k].x; d.y = layout.positions[k].y; } });
+    syncPosCacheFrom(layout.positions);
+    renderAll();
+    fit();
+    syncLayoutControls();
+  }
+  async function persistLayoutKind(kind, pos) {
+    clearTimeout(posTimer);
+    const r = await queueLayout({ layout: kind, positions: pos });
+    return r;
+  }
+  async function undoLayout() {
+    if (!layoutPast.length) { tip('没有可撤销的自动布局', ''); return; }
+    layoutFuture.push({ layout: layout.layout, positions: clone(positionsSnapshot()) });
+    const snap = layoutPast.pop();
+    applyLayoutSnapshot(snap.layout, snap.positions);
+    await persistLayoutKind(layout.layout, positionsSnapshot());
+    tip('已撤销自动布局 → ' + ({ grid: '网格', tree: '树', ring: '环形', force: '力导向', free: '自由' }[layout.layout] || layout.layout), 'ok');
+  }
+  async function redoLayout() {
+    if (!layoutFuture.length) { tip('没有可重做的自动布局', ''); return; }
+    layoutPast.push({ layout: layout.layout, positions: clone(positionsSnapshot()) });
+    const snap = layoutFuture.pop();
+    applyLayoutSnapshot(snap.layout, snap.positions);
+    await persistLayoutKind(layout.layout, positionsSnapshot());
+    tip('已重做自动布局 → ' + ({ grid: '网格', tree: '树', ring: '环形', force: '力导向', free: '自由' }[layout.layout] || layout.layout), 'ok');
+  }
   function applyAutoLayout(kind) {
-    if (!nodes.length) return;
+    if (!LAYOUT_KINDS.includes(kind)) kind = 'free';
+    if (!nodes.length) { layout.layout = kind; syncLayoutControls(); return; }
+    layoutPast.push({ layout: layout.layout, positions: clone(positionsSnapshot()) });
+    if (layoutPast.length > 20) layoutPast.shift();
+    layoutFuture.length = 0;
     layout.layout = kind;
     if (kind === 'grid') {
       const colY = Array.from({ length: PACK_COLS }, () => PACK_Y0);
@@ -580,12 +658,26 @@
         posCache[n.id] = { x: n.x, y: n.y };
       });
     } else if (kind === 'tree') {
+      // BFS 分层：每个节点只访问一次，环/反馈边不再反复抬高 level 造成 x 爆炸
       const byId = new Map(nodes.map((n) => [n.id, n]));
+      const adj = new Map(nodes.map((n) => [n.id, []]));
       const indeg = new Map(nodes.map((n) => [n.id, 0]));
-      edges.forEach((e) => { if (e.from && byId.has(e.from) && indeg.has(e.to)) indeg.set(e.to, indeg.get(e.to) + 1); });
-      const level = new Map(); nodes.filter((n) => (indeg.get(n.id) || 0) === 0).forEach((n) => level.set(n.id, 0));
+      edges.forEach((e) => { if (e.from && e.to && byId.has(e.from) && byId.has(e.to)) { adj.get(e.from).push(e.to); indeg.set(e.to, (indeg.get(e.to) || 0) + 1); } });
+      const level = new Map(), visited = new Set(), queue = [], cycleNodes = new Set();
+      nodes.filter((n) => (indeg.get(n.id) || 0) === 0).forEach((n) => { level.set(n.id, 0); visited.add(n.id); queue.push(n.id); });
+      for (let q = 0; q < queue.length; q++) {
+        const cur = queue[q];
+        for (const nb of adj.get(cur) || []) {
+          if (visited.has(nb)) { if ((level.get(nb) || 0) <= (level.get(cur) || 0)) cycleNodes.add(nb); continue; }
+          visited.add(nb); level.set(nb, (level.get(cur) || 0) + 1); queue.push(nb);
+        }
+      }
+      // 仍有未访问节点：它们处于环/强连通分量，统一放到最后一层，避免进入无界松弛
+      nodes.forEach((n) => { if (!visited.has(n.id)) cycleNodes.add(n.id); });
+      let maxLevel = 0; level.forEach((v) => { maxLevel = Math.max(maxLevel, v); });
+      const cycleLevel = Math.min(maxLevel + 1, Math.max(1, nodes.length - 1));
+      cycleNodes.forEach((id) => { visited.add(id); level.set(id, cycleLevel); });
       nodes.forEach((n) => { if (!level.has(n.id)) level.set(n.id, 0); });
-      for (let it = 0; it < nodes.length; it++) edges.forEach((e) => { if (e.from && level.has(e.from)) level.set(e.to, Math.max(level.get(e.to) || 0, level.get(e.from) + 1)); });
       const buckets = new Map();
       nodes.forEach((n) => { const d = level.get(n.id) || 0; if (!buckets.has(d)) buckets.set(d, []); buckets.get(d).push(n); });
       buckets.forEach((arr, d) => arr.forEach((n, i) => { n.x = 70 + d * 310; n.y = 80 + i * 175; posCache[n.id] = { x: n.x, y: n.y }; }));
@@ -595,10 +687,67 @@
     } else if (kind === 'force') {
       const n = nodes.length, cx = 600, cy = 460, rad = 160 + n * 18;
       nodes.forEach((nd, i) => { const a = i * 2.399963; const r = rad * Math.sqrt((i + 1) / n); nd.x = Math.round(cx + Math.cos(a) * r - NODE_W / 2); nd.y = Math.round(cy + Math.sin(a) * r - 50); posCache[nd.id] = { x: nd.x, y: nd.y }; });
+    } else {
+      nodes.forEach((nd) => { posCache[nd.id] = { x: nd.x, y: nd.y }; });
     }
     drafts.forEach((d, k) => { const nd = nodes.find((n) => n.id === k); if (nd) { d.x = nd.x; d.y = nd.y; } });
-    renderNodes(); renderEdges(); fit(); savePositions();
+    layout.positions = positionsSnapshot();
+    renderAll();
+    fit();
+    syncLayoutControls();
+    persistLayoutKind(kind, positionsSnapshot());
     tip('已应用布局: ' + ({ grid: '网格', tree: '树', ring: '环形', force: '力导向', free: '自由' }[kind] || kind), 'ok');
+  }
+
+  // ------------------------------------------------------------ 多选批量操作
+  function selectedNodes() { return nodes.filter((n) => multiSelected.has(n.id)); }
+  function batchFold(expand) {
+    const sel = selectedNodes(); if (sel.length < 2) return;
+    sel.forEach((n) => { if (expand) collapsed.delete(n.id); else collapsed.add(n.id); });
+    renderAll();
+    tip((expand ? '已批量展开 ' : '已批量折叠 ') + sel.length + ' 个统一体', 'ok');
+  }
+  function batchAlign() {
+    const sel = selectedNodes(); if (sel.length < 2) return;
+    const minX = Math.min(...sel.map((n) => n.x));
+    sel.forEach((n) => { n.x = minX; posCache[n.id] = { x: n.x, y: n.y }; const d = drafts.get(n.id); if (d) d.x = n.x; });
+    layout.positions = positionsSnapshot();
+    renderAll(); savePositions();
+    tip('已对齐 ' + sel.length + ' 个统一体到 x=' + minX, 'ok');
+  }
+  function batchGroup() {
+    const sel = selectedNodes(); if (sel.length < 2) return;
+    const x0 = Math.min(...sel.map((n) => n.x)) - 24, y0 = Math.min(...sel.map((n) => n.y)) - 32;
+    const x1 = Math.max(...sel.map((n) => n.x + NODE_W)) + 24, y1 = Math.max(...sel.map((n) => n.y + nodeHeight(n))) + 24;
+    const name = '分组 ' + ((layout.resources.groups || []).length + 1);
+    layout.resources.groups.push({ name, x: Math.round(x0), y: Math.round(y0), w: Math.round(x1 - x0), h: Math.round(y1 - y0) });
+    saveResources(); renderAll();
+    tip('已将 ' + sel.length + ' 个统一体成组为「' + name + '」', 'ok');
+  }
+  async function applyBatchPatch() {
+    const sel = selectedNodes(); if (sel.length < 2) return;
+    const raw = await promptText('批量参数/订阅 JSON 补丁', '{"params":{}}', 'JSON 对象，如 {"params":{"window":10},"subscribe":[...]}');
+    if (raw === null) return;
+    let patch; try { patch = JSON.parse(raw); } catch (e) { tip('批量补丁不是合法 JSON：' + e.message, 'bad'); return; }
+    if (!patch || typeof patch !== 'object' || Array.isArray(patch)) { tip('批量补丁必须是 JSON 对象', 'bad'); return; }
+    const results = [];
+    for (const n of sel) {
+      if (n.draft) { Object.assign(n.body, clone(patch)); const d = drafts.get(n.id); if (d) d.body = n.body; results.push({ id: n.id, ok: true, draft: true }); continue; }
+      const entry = (wbState && wbState.bodies || []).find((b) => b.id === n.id);
+      if (!entry || !entry.raw) { results.push({ id: n.id, ok: false, detail: '无 raw 配置' }); continue; }
+      const body = clone(entry.raw);
+      Object.keys(patch).forEach((k) => {
+        if (k === 'params' && patch[k] && typeof patch[k] === 'object' && !Array.isArray(patch[k])) body.params = Object.assign({}, body.params || {}, clone(patch[k]));
+        else body[k] = clone(patch[k]);
+      });
+      const r = await postJson('/api/workbench/definitions', { action: 'updateDefinition', payload: { body, reason: '画布多选批量修改' } });
+      results.push({ id: n.id, ok: !!(r && r.ok), pending_publish: !!(r && r.pending_publish), problems: (r && r.problems) || [] });
+    }
+    if (window.__wbRefresh) await window.__wbRefresh();
+    const okCount = results.filter((x) => x.ok).length;
+    const pending = results.filter((x) => x.pending_publish).length;
+    if (window.__wbPrint) window.__wbPrint({ ok: okCount === results.length, results }, okCount === results.length);
+    tip('批量修改完成：' + okCount + '/' + results.length + ' 成功' + (pending ? '（' + pending + ' 项为候选，待审查发布）' : '') + ' · Definition API 事件流', okCount ? 'ok' : 'bad');
   }
 
   // ------------------------------------------------------------ 指针交互
@@ -644,10 +793,18 @@
         connectPorts(from, id, stream);
         return;
       }
-      selectNode(id, true);
+      const additive = !!(ev.shiftKey || ev.metaKey || ev.ctrlKey);
+      if (additive) {
+        selectNode(id, true, true);
+        ev.preventDefault();
+        return;
+      }
+      selectNode(id, true, false);
       if (t.closest('.dw-head')) {
         const w = toWorld(ev.clientX, ev.clientY);
-        dragging = { id, dx: w.x - n.x, dy: w.y - n.y, sx: ev.clientX, sy: ev.clientY, moved: false };
+        const group = [...multiSelected].map((mid) => { const nn = nodes.find((x) => x.id === mid); return nn ? { id: mid, ox: nn.x, oy: nn.y } : null; }).filter(Boolean);
+        if (!group.some((g) => g.id === id)) group.push({ id, ox: n.x, oy: n.y });
+        dragging = { id, group, dx: w.x - n.x, dy: w.y - n.y, sx: ev.clientX, sy: ev.clientY, moved: false };
         ev.preventDefault();
       }
       return;
@@ -668,11 +825,17 @@
       const n = nodes.find((x) => x.id === dragging.id); if (!n) return;
       const w = toWorld(ev.clientX, ev.clientY);
       if (Math.abs(ev.clientX - dragging.sx) + Math.abs(ev.clientY - dragging.sy) > 3) dragging.moved = true;
-      n.x = Math.round(w.x - dragging.dx); n.y = Math.round(w.y - dragging.dy);
-      const el = document.querySelector(`.dw-node[data-node-id="${cssEsc(n.id)}"]`);
-      if (el) { el.style.left = n.x + 'px'; el.style.top = n.y + 'px'; }
-      const d = drafts.get(n.id); if (d) { d.x = n.x; d.y = n.y; }
-      posCache[n.id] = { x: n.x, y: n.y };
+      const nx = Math.round(w.x - dragging.dx), ny = Math.round(w.y - dragging.dy);
+      const base = dragging.group.find((g) => g.id === dragging.id) || { ox: n.x, oy: n.y };
+      const ddx = nx - base.ox, ddy = ny - base.oy;
+      dragging.group.forEach((g) => {
+        const nd = nodes.find((x) => x.id === g.id); if (!nd) return;
+        nd.x = g.ox + ddx; nd.y = g.oy + ddy;
+        const el = document.querySelector(`.dw-node[data-node-id="${cssEsc(nd.id)}"]`);
+        if (el) { el.style.left = nd.x + 'px'; el.style.top = nd.y + 'px'; }
+        const d = drafts.get(nd.id); if (d) { d.x = nd.x; d.y = nd.y; }
+        posCache[nd.id] = { x: nd.x, y: nd.y };
+      });
       renderEdges(); return;
     }
     if (noteDrag) {
@@ -923,10 +1086,24 @@
   $('dw-add-group').onclick = () => addAtCenter('new-group');
   $('dw-add-layer').onclick = () => addAtCenter('new-layer');
   $('dw-add-note').onclick = () => addAtCenter('new-note');
+  const layoutSel = $('dw-layout-kind');
+  if (layoutSel) layoutSel.onchange = () => applyAutoLayout(layoutSel.value);
+  const layoutUndoBtn = $('dw-layout-undo'), layoutRedoBtn = $('dw-layout-redo');
+  if (layoutUndoBtn) layoutUndoBtn.onclick = () => undoLayout();
+  if (layoutRedoBtn) layoutRedoBtn.onclick = () => redoLayout();
+  const bindBatch = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+  bindBatch('dw-batch-fold', () => batchFold(false));
+  bindBatch('dw-batch-expand', () => batchFold(true));
+  bindBatch('dw-batch-align', batchAlign);
+  bindBatch('dw-batch-group', batchGroup);
+  bindBatch('dw-batch-patch', applyBatchPatch);
+  bindBatch('dw-batch-clear', () => { multiSelected = new Set(); renderSelection(); tip('已清除多选', 'ok'); });
 
   // 对话框按钮 / 键盘
   $('dw-dlg-ok').onclick = () => closeDialog($('dw-dlg-input').value);
   $('dw-dlg-cancel').onclick = () => closeDialog(null);
+  const dlgEl = $('dw-dialog');
+  if (dlgEl) dlgEl.addEventListener('pointerdown', (ev) => { if (ev.target === dlgEl) closeDialog(null); });
   $('dw-dlg-input').addEventListener('keydown', (ev) => {
     if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); closeDialog($('dw-dlg-input').value); }
     if (ev.key === 'Escape') { ev.preventDefault(); closeDialog(null); }
@@ -935,10 +1112,19 @@
   document.addEventListener('keydown', (ev) => {
     const tag = (ev.target && ev.target.tagName ? ev.target.tagName : '').toLowerCase();
     const editing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    if (ev.key === 'Escape' && $('dw-dialog') && $('dw-dialog').classList.contains('open')) {
+      ev.preventDefault(); closeDialog(null); return;
+    }
     if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k') {
       ev.preventDefault(); const b = $('cmd-palette-btn'); if (b) b.click(); return;
     }
     if (editing) return;
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') {
+      ev.preventDefault();
+      if (ev.shiftKey) redoLayout(); else undoLayout();
+      return;
+    }
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'y') { ev.preventDefault(); redoLayout(); return; }
     if (ev.key === 'Escape') { hideMenu(); wiring = null; armedOut = null; stage.classList.remove('wiring'); updateArmClass(); renderEdges(); return; }
     if (ev.key.toLowerCase() === 'r') {
       const md = mode === 'observe' ? 'design' : 'observe';
@@ -946,9 +1132,7 @@
     }
     if (['1', '2', '3', '4', '5'].includes(ev.key)) {
       const map = { '1': 'free', '2': 'grid', '3': 'tree', '4': 'ring', '5': 'force' };
-      const kind = map[ev.key];
-      if (kind === 'free') tip('自由布局：拖拽任意卡片到任意位置（位置自动保存）', 'ok');
-      else applyAutoLayout(kind);
+      applyAutoLayout(map[ev.key]);
     }
   });
 
@@ -1002,6 +1186,7 @@
   window.addEventListener('wb:active', (ev) => {
     const id = (ev.detail && ev.detail.id) || null;
     activeId = id && (activeIds().has(id) || drafts.has(id)) ? id : null;
+    if (activeId && !multiSelected.has(activeId)) multiSelected = new Set([activeId]);
     renderSelection();
   });
   window.addEventListener('wb:draft', (ev) => {
@@ -1042,7 +1227,8 @@
     get nodes() { return nodes.map((n) => ({ id: n.id, x: n.x, y: n.y, draft: n.draft, subscribe: streamsOf(n.body, 'subscribe'), produce: streamsOf(n.body, 'produce') })); },
     get edges() { return edges.map((e) => ({ from: e.from, to: e.to, stream: e.stream, external: !!e.external })); },
     get layout() { return layout; },
-    get view() { return { zoom, panX, panY, mode, activeId, drafts: [...drafts.keys()] }; },
-    fit, zoomAt, setMode, connectPorts, applyAutoLayout, selectNode: (id) => selectNode(id, true),
+    get view() { return { zoom, panX, panY, mode, activeId, drafts: [...drafts.keys()], selected: [...multiSelected], history: layoutPast.length, future: layoutFuture.length }; },
+    fit, zoomAt, setMode, connectPorts, applyAutoLayout, undoLayout, redoLayout, selectNode: (id) => selectNode(id, true),
+    toggleMultiSelect, batchFold, batchAlign, batchGroup, applyBatchPatch,
   };
 })();
