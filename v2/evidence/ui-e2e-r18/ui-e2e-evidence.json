@@ -1,6 +1,6 @@
 {
   "evidence": "UI-BROWSER-E2E-R18",
-  "url": "http://127.0.0.1:49395/?ws=49396",
+  "url": "http://127.0.0.1:39087/?ws=39088",
   "headless_chromium": "/usr/local/bin/chromium",
   "all_ok": true,
   "steps": [
@@ -96,7 +96,7 @@
       "detail": {
         "ok": true,
         "pending_publish": true,
-        "candidate_py": "/tmp/ui-e2e-r18-kzc8_54w/audit/candidates/probe.ui_r18/artifacts/probe.ui_r18.generated.py",
+        "candidate_py": "/tmp/ui-e2e-r18-ky10zo51/audit/candidates/probe.ui_r18/artifacts/probe.ui_r18.generated.py",
         "candidate_exists": true,
         "active_exists_before_publish": false
       }
@@ -109,11 +109,11 @@
         "problems": null,
         "version": "1.0.0-release.1",
         "rollback_point": {
-          "id": "rb-1798258845071",
+          "id": "rb-1798271997698",
           "body_id": "probe.ui_r18",
           "config_digest": "fd402b834a1eec9a21029953ccc1e63d812574bd670a12e7d59ac657b92ebcab",
-          "path": "/tmp/ui-e2e-r18-kzc8_54w/audit/rollback-points/probe.ui_r18/1798258845064",
-          "ts": 1798258845.0718606
+          "path": "/tmp/ui-e2e-r18-ky10zo51/audit/rollback-points/probe.ui_r18/1798271997691",
+          "ts": 1798271997.6985762
         },
         "apply_requested": true
       }
@@ -130,16 +130,16 @@
           "click_to_canvas_ms": 3000.0
         },
         "metrics": {
-          "config_change_to_canvas_ms": 44.908,
-          "click_to_response_ms": 1784.0,
-          "click_to_canvas_ms": 1803.0
+          "config_change_to_canvas_ms": 42.038,
+          "click_to_response_ms": 2474.0,
+          "click_to_canvas_ms": 2492.0
         },
         "checks": {
           "config_change_to_canvas_ok": true,
           "click_to_response_ok": true,
           "click_to_canvas_ok": true
         },
-        "config_change_epoch_ms": 1798258845465.0923,
+        "config_change_epoch_ms": 1798271998044.9624,
         "frame_digest": "86cf8922df88b1d9b7e1cdff143efcfb48007f678375e579a7d04eab1c352584",
         "hud_before": "图元 635 · 相机 (159, 170) ×0.38 · 帧 "
       }
@@ -352,7 +352,7 @@
       "step": "26_next_trigger_readonly_display",
       "ok": true,
       "detail": {
-        "next_trigger_text": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"interval\":1,\"end_time\":\"inf\",\"next_trigger\":1798258847.3925366,\"readonly"
+        "next_trigger_text": "[{\"body\":\"delay_feedback\",\"kind\":\"flush_delay\",\"interval\":1,\"end_time\":\"inf\",\"next_trigger\":1798271999.976374,\"readonly\""
       }
     },
     {
@@ -902,27 +902,27 @@
   "api_errors": [
     {
       "status": 422,
-      "url": "http://127.0.0.1:49395/api/workbench/edge",
+      "url": "http://127.0.0.1:39087/api/workbench/edge",
       "body": "{\"ok\": false, \"problems\": [{\"rule\": \"WB3\", \"where\": \"edge\", \"detail\": \"直接自环必须插入延迟统一体\"}]}"
     },
     {
       "status": 422,
-      "url": "http://127.0.0.1:49395/api/workbench/refactor",
+      "url": "http://127.0.0.1:39087/api/workbench/refactor",
       "body": "{\"ok\": false, \"problems\": [{\"rule\": \"WB7\", \"where\": \"probe.ui_r18\", \"detail\": \"重构必须提供合法操作与理由\"}]}"
     },
     {
       "status": 422,
-      "url": "http://127.0.0.1:49395/api/workbench/test",
+      "url": "http://127.0.0.1:39087/api/workbench/test",
       "body": "{\"ok\": false, \"detail\": {\"input\": {\"kind\": \"behavior\"}, \"expected\": {\"executable\": true}, \"actual\": {\"error\": \"ValueError: behavior.kind 不支持: 'unknown_kind_h10'（支持 ('rolling_indicator', 'tick_source', 'factor_sink', 'delta_source', 'recorder', 'exec_order', 'factor_perf', 'signal_source', 'delay_feedback', 'materializer', 'dashboard_view', 'signal_pool', 'test_runner', 'workbench_designer', 'workbench_registry')）\"}, \"diff\": [\"exception: ValueError: behavior.kind 不支持: 'unknown_kind_h10'（支持 ('roll"
     },
     {
       "status": 422,
-      "url": "http://127.0.0.1:49395/api/workbench/validate",
+      "url": "http://127.0.0.1:39087/api/workbench/validate",
       "body": "{\"ok\": false, \"stage\": \"validated\", \"rules\": [], \"problems\": [{\"rule\": \"WB14\", \"where\": \"state\", \"detail\": \"破坏性删除字段 ['count'] 必须升主版本并提供 migration（当前 1.0.0->1.0.0）\"}], \"operator_layer\": {}, \"forms\": {}, \"body\": {\"id\": \"probe.ui_r18\", \"role\": \"浏览器E2E测试体\", \"fn\": \"sdk.factor.ui_r18\", \"params\": {\"window\": 5, \"expression\": \"round(window*1.5,2)\"}, \"state\": {\"schema\": \"factor.ui_r18\", \"version\": \"1.0.0\", \"fields\": [\"window\", \"last\"]}, \"subscribe\": [{\"stream\": \"market.bars\", \"filter\": null, \"backpressure"
     },
     {
       "status": 422,
-      "url": "http://127.0.0.1:49395/api/workbench/validate",
+      "url": "http://127.0.0.1:39087/api/workbench/validate",
       "body": "{\"ok\": false, \"stage\": \"validated\", \"rules\": [\"R3\", \"R14\"], \"problems\": [{\"rule\": \"R3\", \"where\": \"probe.ui_r18\", \"detail\": \"引用未声明流: factor.r30_missing\"}, {\"rule\": \"R14\", \"where\": \"factor_calc\", \"detail\": \"订阅的流 factor.ui_r18 未声明或缺上游产出者\"}], \"operator_layer\": {\"ok\": true, \"errors\": [], \"checked\": 18}, \"forms\": {\"dashboard_view\": \"F28\", \"delay_feedback\": \"F30\", \"delta.gen\": \"F30\", \"exec.order\": \"F28\", \"factor.perf\": \"F28\", \"factor_calc\": \"F28\", \"materializer\": \"F28\", \"materializer.record\": \"F24\", \"m"
     }
   ],
@@ -1092,5 +1092,5 @@
       "problems": []
     }
   ],
-  "summary_sha256": "65ade31b4a997925d308146c41984f8f129ee5fd27b7e07ecdb0a7e2f97e1721"
+  "summary_sha256": "58a21235cd40a6a2c625cab3d543c32ce49cebfa415c89c97d86895d3802d5c7"
 }

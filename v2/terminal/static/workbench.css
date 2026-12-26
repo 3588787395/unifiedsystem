@@ -234,3 +234,6 @@ body.wb-open.mode-observe #observe-overlay {
 #mode-bar button.tool-active { background: #17305a; border-color: #5b8def; color: #fff; }
 /* 协议设计界面不得盖住顶部模式栏与底部面板：所有阶段入口始终可达 */
 #design-overlay { top: 38px !important; bottom: var(--bottom-h, 112px) !important; }
+
+/* R96 ControlEvent 运行态可见徽标 */
+.dw-ctrl-badge { flex: 0 0 auto; font-size: 9px; padding: 2px 5px; border-radius: 4px; border: 1px solid #3b6ea8; color: #9fd0ff; background: #10233a; margin-left: 4px; white-space: nowrap; }

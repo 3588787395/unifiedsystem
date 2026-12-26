@@ -42,6 +42,8 @@
   let dlgResolve = null;
   // 完整画布编辑历史：位置/布局/资源/草稿/折叠/多选，统一由 pushHistory 入栈
   const layoutPast = [], layoutFuture = [];
+  const runtimeControl = {}; // R96 运行期 ControlEvent 可见证据：id -> {enabled,backlog_depth,dropped,replayed,capacity}
+  const runtimeTimers = {};
 
   function normRes(r) {
     r = r && typeof r === 'object' ? r : {};
@@ -261,8 +263,15 @@
     const co = collapsed.has(n.id), h = nodeHeight(n), st = bodyStatus(n);
     const dis = (layout.resources.disabled || []).includes(n.id);
     const badge = dis ? { cls: 'disabled', label: '已禁用' } : st;
+    const rc = runtimeControl[n.id];
+    let rcBadge = '';
+    if (rc) {
+      const rcLabel = dis ? ((rc.backlog_depth || 0) > 0 ? `积压 ${rc.backlog_depth}` : '运行态禁用') : ((rc.replayed || 0) > 0 ? `已恢复 回放${rc.replayed}` : '');
+      const rcDetail = `ControlEvent 运行态：enabled=${rc.enabled} backlog=${rc.backlog_depth || 0} dropped=${rc.dropped || 0} replayed=${rc.replayed || 0}`;
+      if (rcLabel) rcBadge = `<span class="dw-ctrl-badge" title="${esc(rcDetail)}">${esc(rcLabel)}</span>`;
+    }
     let htm = `<div class="dw-node ${st.dot} ${n.draft ? 'draft' : ''} ${dis ? 'disabled' : ''} ${activeId === n.id ? 'active' : ''} ${multiSelected.has(n.id) ? 'multi-selected' : ''} ${co ? 'collapsed' : ''}" data-node-id="${esc(n.id)}" data-draft="${n.draft ? 1 : 0}" data-fn="${esc(b.fn || '')}" data-role="${esc(b.role || '')}" style="left:${n.x}px;top:${n.y}px;width:${NODE_W}px;height:${h}px">`;
-    htm += `<div class="dw-head" title="拖拽移动 · 单击选中 · 双击折叠 · 右键更多"><div><div class="dw-title">${esc(n.id)}</div><div class="dw-sub">${esc(b.role || '统一体')} · ${esc(b.fn || '—')}</div></div><span class="dw-badge ${badge.cls}">${badge.label}</span></div>`;
+    htm += `<div class="dw-head" title="拖拽移动 · 单击选中 · 双击折叠 · 右键更多"><div><div class="dw-title">${esc(n.id)}</div><div class="dw-sub">${esc(b.role || '统一体')} · ${esc(b.fn || '—')}</div></div><span class="dw-badge ${badge.cls}">${badge.label}</span>${rcBadge}</div>`;
     if (!inp.length) htm += `<div class="dw-prow in" style="top:${PORT_Y0 - 9}px;color:#52647e">○ 无输入</div>`;
     inp.forEach((s, i) => {
       htm += `<div class="dw-prow in" style="top:${PORT_Y0 - 9 + i * PORT_STEP}px" title="输入端口 ${esc(s)}"><span class="dw-socket in" data-node="${esc(n.id)}" data-kind="in" data-stream="${esc(s)}"></span><span class="dw-plabel">${esc(s)}</span></div>`;
@@ -706,12 +715,22 @@
       return;
     }
     if (act === 'disable') {
+      const disArr = layout.resources.disabled || (layout.resources.disabled = []);
+      const willDisable = disArr.indexOf(id) < 0;
+      const r = await postJson('/api/workbench/control', { action: willDisable ? 'disable' : 'enable', id, reason: '画布右键运行期控制' });
+      if (!r || r.ok === false) {
+        const why = ((r && r.problems && r.problems[0] && r.problems[0].detail) || (r && r.detail) || '运行期控制被拒绝');
+        tip('运行期控制失败: ' + why, 'bad'); outPrint(r, false); return;
+      }
       pushHistory();
-      const arr = layout.resources.disabled || (layout.resources.disabled = []);
-      const idx = arr.indexOf(id);
-      if (idx >= 0) arr.splice(idx, 1); else arr.push(id);
+      if (willDisable) { if (disArr.indexOf(id) < 0) disArr.push(id); }
+      else { const ix = disArr.indexOf(id); if (ix >= 0) disArr.splice(ix, 1); }
+      rememberRuntimeControl(id, r);
       saveResources(); renderAll();
-      tip((idx >= 0 ? '已启用 ' : '已禁用 ') + id, 'ok');
+      if (willDisable && r.runtime !== false) scheduleRuntimeRefresh(id, 900);
+      const extra = r.runtime === false ? '（未发布候选，仅画布）' : (willDisable ? ' · 积压 ' + (r.backlog_depth || 0) : ' · 回放 ' + (r.replayed || 0) + ' 条积压');
+      outPrint(r, true);
+      tip((willDisable ? '已禁用（运行态+画布） ' : '已启用（运行态+画布） ') + id + extra, 'ok');
       return;
     }
     if (act === 'problems') {
@@ -799,8 +818,33 @@
     syncLayoutControls();
   }
   function pushHistory() { recordHistory(canvasSnapshot()); }
+  function rememberRuntimeControl(id, r) {
+    if (!r || r.ok !== true) return;
+    clearTimeout(runtimeTimers[id]);
+    runtimeControl[id] = { enabled: r.enabled !== false, backlog_depth: Number(r.backlog_depth || 0), dropped: Number(r.dropped || 0), replayed: Number(r.replayed || 0), capacity: r.capacity || null };
+  }
+  function scheduleRuntimeRefresh(id, ms = 900) {
+    clearTimeout(runtimeTimers[id]);
+    runtimeTimers[id] = setTimeout(() => { refreshRuntimeControl(id); }, ms);
+  }
+  async function refreshRuntimeControl(id) {
+    try {
+      const res = await fetch('/api/workbench/control?id=' + encodeURIComponent(id));
+      const j = await res.json();
+      if (j && j.ok) { rememberRuntimeControl(id, j); renderAll(); }
+      return j;
+    } catch (e) { return null; }
+  }
+  function queueRuntimeControl(action, id) {
+    window.__ctrlChain = (window.__ctrlChain || Promise.resolve()).then(() => postJson('/api/workbench/control', { action, id, reason: '画布历史撤销/重做' })).then((r) => { rememberRuntimeControl(id, r); renderAll(); return r; }).catch(() => null);
+    return window.__ctrlChain;
+  }
   function restoreCanvasSnapshot(snap) {
+    const prevDisabled = new Set((layout.resources && layout.resources.disabled) || []);
     layout = normLayout(clone((snap && snap.layout) || {}));
+    const nextDisabled = new Set((layout.resources && layout.resources.disabled) || []);
+    for (const id of prevDisabled) if (!nextDisabled.has(id)) queueRuntimeControl('enable', id);
+    for (const id of nextDisabled) if (!prevDisabled.has(id)) queueRuntimeControl('disable', id);
     drafts.clear();
     ((snap && snap.drafts) || []).forEach((d) => {
       if (!d || !d.id) return;
@@ -1494,7 +1538,7 @@
     get nodes() { return nodes.map((n) => ({ id: n.id, x: n.x, y: n.y, draft: n.draft, subscribe: streamsOf(n.body, 'subscribe'), produce: streamsOf(n.body, 'produce') })); },
     get edges() { return edges.map((e) => ({ from: e.from, to: e.to, stream: e.stream, external: !!e.external })); },
     get layout() { return layout; },
-    get view() { return { zoom, panX, panY, mode, activeId, drafts: [...drafts.keys()], selected: [...multiSelected], history: layoutPast.length, future: layoutFuture.length, spaceHeld, marquee: !!marquee, disabled: [...(layout.resources.disabled || [])], zoomLimits: { min: ZOOM_MIN, max: ZOOM_MAX } }; },
+    get view() { return { zoom, panX, panY, mode, activeId, drafts: [...drafts.keys()], selected: [...multiSelected], history: layoutPast.length, future: layoutFuture.length, spaceHeld, marquee: !!marquee, disabled: [...(layout.resources.disabled || [])], control: clone(runtimeControl), zoomLimits: { min: ZOOM_MIN, max: ZOOM_MAX } }; },
     get minimap() { const cv = $('dw-minimap-canvas'); return cv ? Object.assign({ width: cv.width, height: cv.height }, cv._mm || {}) : null; },
     fit, zoomAt, setMode, connectPorts, applyAutoLayout, undoLayout, redoLayout, selectNode: (id) => selectNode(id, true),
     toggleMultiSelect, batchFold, batchAlign, batchGroup, applyBatchPatch, batchWire, batchWireTo, pushHistory,

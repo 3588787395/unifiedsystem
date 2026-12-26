@@ -12,6 +12,7 @@ import copy
 import difflib
 import hashlib
 import json
+import os
 import math
 import sys
 import re
@@ -20,6 +21,7 @@ import tempfile
 import threading
 import time
 import ast
+import base64
 import hashlib
 from pathlib import Path
 from typing import Any
@@ -554,9 +556,12 @@ class Workbench:
         self.auto_publish_policy = auto_publish_policy
         # TXT-36/57：cmd_run 传入唯一主 runtime；只有独立构造（测试/工具）时才自建一次。
         self.runtime = runtime
+        self._control = None
         self._unified_cache: dict[str, Any] | None = None
         # 同一 Workbench 的设计器/注册表命令经共享统一引擎串行派发，避免并发请求互相抢排事件/渲染帧
         self._dispatch_lock = threading.RLock()
+        # 布局/控制面并发读写保护（control 与 /api/workbench/layout 可由不同 HTTP 线程并发到达）
+        self._layout_lock = threading.RLock()
         # TXT-47/36：初始化期在设计器统一体挂入主引擎并预热，保证配置变更→画布帧在 100ms 预算内
         self._unified_runtime()
 
@@ -764,21 +769,86 @@ class Workbench:
             except OSError:
                 pass
 
-    def _commit_history(self, op: str, body_id: str, before: dict[str, str]) -> None:
+    # ---- 可逆事务快照：配置文本 + 布局/边 + 候选区（R96 扩展到定义级 API）----
+    def _capture_history_state(self) -> dict[str, Any]:
+        state: dict[str, Any] = {"config": self._capture_config_texts(), "candidates": {}}
+        lp = self._layout_path()
+        with self._layout_lock:
+            state["layout"] = lp.read_text(encoding="utf-8") if lp.exists() else None
+        cd = self.audit_dir / "candidates"
+        if cd.is_dir():
+            for f in sorted(cd.rglob("*")):
+                if f.is_file() and f.stat().st_size <= 5_000_000:
+                    state["candidates"][f.relative_to(cd).as_posix()] = base64.b64encode(f.read_bytes()).decode("ascii")
+        return state
+
+    def _restore_candidates(self, snapshot: dict[str, str]) -> None:
+        cd = self.audit_dir / "candidates"
+        if cd.exists():
+            shutil.rmtree(cd, ignore_errors=True)
+        for rel, raw in (snapshot or {}).items():
+            if not isinstance(rel, str) or not isinstance(raw, str):
+                continue
+            target = cd / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(base64.b64decode(raw))
+
+    @staticmethod
+    def _history_entry_state(snapshot: Any) -> dict[str, Any]:
+        """识别新格式快照（含 layout/candidates 以及 op 元数据）与旧格式（仅 config 文本）。"""
+        if isinstance(snapshot, dict) and isinstance(snapshot.get("config"), dict) and (
+                "layout" in snapshot or "candidates" in snapshot) and ("op" in snapshot or "id" in snapshot):
+            return {"config": snapshot["config"], "layout": snapshot.get("layout"),
+                    "candidates": snapshot.get("candidates") if isinstance(snapshot.get("candidates"), dict) else {}, "new": True}
+        if isinstance(snapshot, dict) and isinstance(snapshot.get("config"), dict) and "op" not in snapshot and "id" not in snapshot and "ts" not in snapshot:
+            # 旧格式 entry["config"]: 纯 config rel->text
+            return {"config": snapshot, "new": False}
+        return {"config": snapshot if isinstance(snapshot, dict) else {}, "new": False}
+
+    def _restore_history_state(self, state: dict[str, Any]) -> None:
+        self._restore_config_texts(state.get("config") or {})
+        if not state.get("new"):
+            return
+        lp = self._layout_path()
+        with self._layout_lock:
+            if state.get("layout") is None:
+                if lp.exists():
+                    lp.unlink()
+            else:
+                lp.parent.mkdir(parents=True, exist_ok=True)
+                tmp = lp.with_name(f".{lp.name}.{os.getpid()}.{threading.get_ident()}.restore.tmp")
+                tmp.write_text(str(state.get("layout") or ""), encoding="utf-8")
+                os.replace(tmp, lp)
+        if "candidates" in state:
+            self._restore_candidates(state.get("candidates") or {})
+
+    def _commit_history(self, op: str, body_id: str, before: dict[str, Any]) -> None:
         hist = self._history()
-        hist["undo"].append({"op": op, "id": body_id, "ts": time.time(), "config": before})
+        is_new = isinstance(before, dict) and isinstance(before.get("config"), dict) and "layout" in before and "candidates" in before
+        entry: dict[str, Any] = {"op": op, "id": body_id, "ts": time.time()}
+        if is_new:
+            entry.update({"config": before["config"], "layout": before.get("layout"),
+                          "candidates": before.get("candidates") or {}, "transaction": True})
+        else:
+            entry["config"] = before
+        hist["undo"].append(entry)
         hist["undo"] = hist["undo"][-30:]
         hist["redo"] = []
         self._save_history(hist)
 
-    def _apply_history_snapshot(self, snapshot: dict[str, str]) -> tuple[bool, dict[str, Any]]:
-        current = self._capture_config_texts()
-        self._restore_config_texts(snapshot)
+    def _record_transaction(self, op: str, body_id: str, before: dict[str, Any]) -> None:
+        """定义级 API 的可逆事务记录入口（connect / deleteDefinition / 批量 patch 等）。"""
+        self._commit_history(op, body_id, before)
+
+    def _apply_history_snapshot(self, snapshot: Any) -> tuple[bool, dict[str, Any]]:
+        state = self._history_entry_state(snapshot)
+        current = self._capture_history_state()
+        self._restore_history_state(state)
         try:
             cfg = load_config(self.config_dir)
             checked = self._validate_dir(self.config_dir)
             if not checked["ok"]:
-                self._restore_config_texts(current)
+                self._restore_history_state(current)
                 return False, {"ok": False, "stage": "validate", "problems": checked["problems"]}
             self._generate(cfg)
             # 清理被撤销新增体遗留的产物
@@ -789,7 +859,7 @@ class Workbench:
                     p.unlink()
             return True, {"ok": True, "digest": pipeline.config_digest(cfg), "bodies": len(cfg["bodies"])}
         except Exception as exc:
-            self._restore_config_texts(current)
+            self._restore_history_state(current)
             return False, {"ok": False, "stage": "generate", "problems": [{"rule": "A5", "where": "history", "detail": f"{type(exc).__name__}: {exc}"}]}
 
     def undo(self, actor: str = "user") -> dict[str, Any]:
@@ -797,15 +867,17 @@ class Workbench:
         if not hist["undo"]:
             return {"ok": False, "problems": [{"rule": "WB21", "where": "undo", "detail": "没有可撤销操作"}]}
         entry = hist["undo"].pop()
-        current = self._capture_config_texts()
-        ok, res = self._apply_history_snapshot(entry["config"])
+        current = self._capture_history_state()
+        ok, res = self._apply_history_snapshot(entry)
         if not ok:
             hist["undo"].append(entry); self._save_history(hist)
             return res
-        hist["redo"].append({"op": entry.get("op"), "id": entry.get("id"), "ts": time.time(), "config": current})
+        hist["redo"].append({"op": entry.get("op"), "id": entry.get("id"), "ts": time.time(),
+                             "config": current["config"], "layout": current.get("layout"),
+                             "candidates": current.get("candidates") or {}, "transaction": True})
         self._save_history(hist)
         ev = self.lifecycle.chain.append("undo", {"body_id": entry.get("id"), "actor": actor, "op": entry.get("op"), **res})
-        return {"ok": True, "stage": "undone", "id": entry.get("id"), **res, "event": ev,
+        return {"ok": True, "stage": "undone", "id": entry.get("id"), "op": entry.get("op"), **res, "event": ev,
                 "undo_remaining": len(hist["undo"]), "redo_remaining": len(hist["redo"])}
 
     def redo(self, actor: str = "user") -> dict[str, Any]:
@@ -813,16 +885,18 @@ class Workbench:
         if not hist["redo"]:
             return {"ok": False, "problems": [{"rule": "WB21", "where": "redo", "detail": "没有可重做操作"}]}
         entry = hist["redo"].pop()
-        current = self._capture_config_texts()
-        ok, res = self._apply_history_snapshot(entry["config"])
+        current = self._capture_history_state()
+        ok, res = self._apply_history_snapshot(entry)
         if not ok:
             hist["redo"].append(entry); self._save_history(hist)
             return res
-        hist["undo"].append({"op": entry.get("op"), "id": entry.get("id"), "ts": time.time(), "config": current})
+        hist["undo"].append({"op": entry.get("op"), "id": entry.get("id"), "ts": time.time(),
+                             "config": current["config"], "layout": current.get("layout"),
+                             "candidates": current.get("candidates") or {}, "transaction": True})
         hist["undo"] = hist["undo"][-30:]
         self._save_history(hist)
         ev = self.lifecycle.chain.append("redo", {"body_id": entry.get("id"), "actor": actor, "op": entry.get("op"), **res})
-        return {"ok": True, "stage": "redone", "id": entry.get("id"), **res, "event": ev,
+        return {"ok": True, "stage": "redone", "id": entry.get("id"), "op": entry.get("op"), **res, "event": ev,
                 "undo_remaining": len(hist["undo"]), "redo_remaining": len(hist["redo"])}
 
     def _push_version(self, body_id: str, text: str | None = None) -> None:
@@ -1194,7 +1268,7 @@ class Workbench:
             wizard_steps.append({"step": "rollback_point", "ok": True, "rollback_point": rb_point})
             wizard_steps.append({"step": "release_notes", "ok": True, "release_notes": notes})
             wizard_steps.append({"step": "confirm", "ok": True, "approvals": distinct, "policy_used": policy_used})
-            before_texts = self._capture_config_texts()
+            before_texts = self._capture_history_state()
             if cand.get("op") == "put" and old_body is not None:
                 self._push_version(body_id)
             try:
@@ -1409,54 +1483,131 @@ class Workbench:
                 "config_unchanged": before == after, "config_digest": before, "plan": plan}
 
     # ---- 只读视图 ----
+    # ---- R96 运行期控制面（ControlEvent：引擎层禁用/启用/积压恢复/热更新）----
+    def runtime_control_plane(self):
+        if self._control is None:
+            engine = (self.runtime or {}).get("engine") if isinstance(self.runtime, dict) else None
+            if engine is None:
+                return None
+            from .runtime.control import ControlPlane
+            self._control = ControlPlane(engine)
+            try:
+                setattr(engine, "_control_plane", self._control)
+            except Exception:
+                pass
+        return self._control
+
+    def _set_layout_disabled(self, body_id: str, disabled: bool) -> None:
+        with self._layout_lock:
+            st = self.layout_state()
+            res = dict(st.get("resources") or {})
+            arr = list(res.get("disabled") or [])
+            if disabled and body_id not in arr:
+                arr.append(body_id)
+            if not disabled:
+                arr = [x for x in arr if x != body_id]
+            res["disabled"] = arr
+            self.save_layout({"resources": res})
+
+    def control(self, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        data = payload or {}
+        action = str(data.get("action") or "status").strip().lower()
+        bid = str(data.get("id") or data.get("body_id") or "")
+        reason = str(data.get("reason") or "画布运行期控制")
+        actor = str(data.get("actor") or "workbench")
+        plane = self.runtime_control_plane()
+        if action in ("status", "list"):
+            if plane is None:
+                return {"ok": True, "runtime": False, "bodies": {}, "control_events": [], "layout_disabled": list((self.layout_state().get("resources") or {}).get("disabled") or [])}
+            out = plane.status(bid or None)
+            out["layout_disabled"] = list((self.layout_state().get("resources") or {}).get("disabled") or [])
+            return out
+        if plane is None:
+            return {"ok": False, "problems": [{"rule": "WB-CTRL", "where": bid, "detail": "当前 Workbench 未绑定主运行期 runtime，无法执行真实运行态控制"}]}
+        engine = plane.engine
+        if action in ("disable", "enable"):
+            body = (getattr(engine, "bodies", {}) or {}).get(bid)
+            if body is None:
+                cfg_ids = {str(b.get("id")) for b in load_config(self.config_dir).get("bodies", []) if isinstance(b, dict)}
+                if bid in cfg_ids:
+                    self._set_layout_disabled(bid, action == "disable")
+                    return {"ok": True, "runtime": False, "pending": True, "id": bid, "enabled": action != "disable",
+                            "layout_only": True, "detail": "统一体尚未进入活动运行期（候选/草稿），仅记录画布禁用状态，发布后再进运行期控制"}
+                return {"ok": False, "runtime": True, "problems": [{"rule": "WB-CTRL", "where": bid, "detail": "统一体不存在"}]}
+            res = plane.disable(bid, reason=reason, actor=actor, capacity=data.get("capacity")) if action == "disable" else plane.enable(bid, reason=reason, actor=actor)
+            if res.get("ok"):
+                self._set_layout_disabled(bid, action == "disable")
+            return res
+        if action == "hot_update":
+            if bid not in (getattr(engine, "bodies", {}) or {}):
+                return {"ok": False, "runtime": True, "problems": [{"rule": "WB-CTRL", "where": bid, "detail": "统一体不存在于运行期"}]}
+            return plane.hot_update(bid, params=data.get("params") or {}, reason=reason, actor=actor)
+        return {"ok": False, "problems": [{"rule": "WB-CTRL", "where": action, "detail": "未知控制动作（支持 status/list/disable/enable/hot_update）"}]}
+
     # ---- Definition API 统一入口（UI / CLI / AI / HTTP 共用）----
     def definitions_api(self, action: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
         data = payload or {}
+        before_state = self._capture_history_state() if action in ("createDefinition", "updateDefinition", "deleteDefinition") else None
+        result: dict[str, Any] | None = None
         if action in ("createDefinition", "updateDefinition"):
-            return self.put_body(data)
-        if action == "deleteDefinition":
-            return self.delete_body(str(data.get("id") or ""))
-        if action == "validateDefinition":
-            return self.validate_payload(data)
-        if action == "testDefinition":
-            return self.test_body(data.get("body") or data, streams=(data.get("streams") if isinstance(data, dict) else None))
-        if action == "generateArtifacts":
-            return self.put_body(data) if data.get("body") else self.apply_existing()
-        if action == "publishDefinition":
-            return self.publish_body(str(data.get("id") or ""), reason=str(data.get("reason") or "publish"),
-                                     approvals=data.get("approvals"), release_type=str(data.get("release_type") or "candidate"))
-        return {"ok": False, "problems": [{"rule": "API", "where": action, "detail": "未知 Definition API 动作"}]}
+            result = self.put_body(data)
+        elif action == "deleteDefinition":
+            result = self.delete_body(str(data.get("id") or ""))
+        elif action == "validateDefinition":
+            result = self.validate_payload(data)
+        elif action == "testDefinition":
+            result = self.test_body(data.get("body") or data, streams=(data.get("streams") if isinstance(data, dict) else None))
+        elif action == "generateArtifacts":
+            result = self.put_body(data) if data.get("body") else self.apply_existing()
+        elif action == "publishDefinition":
+            result = self.publish_body(str(data.get("id") or ""), reason=str(data.get("reason") or "publish"),
+                                       approvals=data.get("approvals"), release_type=str(data.get("release_type") or "candidate"))
+        else:
+            result = {"ok": False, "problems": [{"rule": "API", "where": action, "detail": "未知 Definition API 动作"}]}
+        if before_state is not None and isinstance(result, dict) and result.get("ok") is True:
+            bid = str(data.get("id") or ((data.get("body") or {}).get("id") if isinstance(data.get("body"), dict) else "") or "")
+            self._record_transaction(f"definition:{action}", bid, before_state)
+            result = {**result, "history_recorded": True, "history_op": f"definition:{action}"}
+        return result
 
     # ---- 布局/层/连线/重构/协作/DSL/表达式 ----
     def _layout_path(self) -> Path:
         return self.audit_dir / "layout.json"
 
     def layout_state(self) -> dict[str, Any]:
-        p = self._layout_path()
-        if p.exists():
-            data = json.loads(p.read_text(encoding="utf-8"))
-            if isinstance(data, dict):
-                data.setdefault("layers", [])
-                data.setdefault("layout", "free")
-                data.setdefault("observe_overlay", False)
-                data.setdefault("positions", {})
-                data.setdefault("edges", [])
-                data.setdefault("resources", {})
-                return data
-        return {"layers": [], "layout": "free", "observe_overlay": False,
-                "positions": {}, "edges": [], "resources": {}}
+        with self._layout_lock:
+            p = self._layout_path()
+            if p.exists():
+                try:
+                    data = json.loads(p.read_text(encoding="utf-8"))
+                except Exception:
+                    data = None
+                if isinstance(data, dict):
+                    data.setdefault("layers", [])
+                    data.setdefault("layout", "free")
+                    data.setdefault("observe_overlay", False)
+                    data.setdefault("positions", {})
+                    data.setdefault("edges", [])
+                    data.setdefault("resources", {})
+                    return data
+            return {"layers": [], "layout": "free", "observe_overlay": False,
+                    "positions": {}, "edges": [], "resources": {}}
 
     def save_layout(self, payload: dict[str, Any]) -> dict[str, Any]:
-        self.audit_dir.mkdir(parents=True, exist_ok=True)
-        cur = self.layout_state()
-        if "layout" in payload and payload.get("layout") not in ("free", "grid", "tree", "ring", "force"):
-            return {"ok": False, "problems": [{"rule": "WB-LAYOUT", "where": "layout",
-                                                "detail": f"未知布局类型: {payload.get('layout')!r}（仅支持 free/grid/tree/ring/force）"}]}
-        for k in ("layers", "layout", "observe_overlay", "positions", "edges", "resources"):
-            if k in payload:
-                cur[k] = payload[k]
-        self._layout_path().write_text(json.dumps(cur, ensure_ascii=False, indent=2), encoding="utf-8")
-        return {"ok": True, **cur}
+        with self._layout_lock:
+            self.audit_dir.mkdir(parents=True, exist_ok=True)
+            cur = self.layout_state()
+            if "layout" in payload and payload.get("layout") not in ("free", "grid", "tree", "ring", "force"):
+                return {"ok": False, "problems": [{"rule": "WB-LAYOUT", "where": "layout",
+                                                    "detail": f"未知布局类型: {payload.get('layout')!r}（仅支持 free/grid/tree/ring/force）"}]}
+            for k in ("layers", "layout", "observe_overlay", "positions", "edges", "resources"):
+                if k in payload:
+                    cur[k] = payload[k]
+            lp = self._layout_path()
+            tmp = lp.with_name(f".{lp.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+            tmp.write_text(json.dumps(cur, ensure_ascii=False, indent=2), encoding="utf-8")
+            os.replace(tmp, lp)
+            return {"ok": True, **cur}
 
     def add_layer(self, name: str, action: str = "add") -> dict[str, Any]:
         st = self.layout_state(); layers = list(st.get("layers") or [])
@@ -1483,6 +1634,7 @@ class Workbench:
 
     def connect(self, from_id: str, to_id: str, stream: str | None = None) -> dict[str, Any]:
         """自由拓扑连线：任意 DAG 可连；发现反馈环时必须含显式 delay_feedback 体，否则拒绝。"""
+        before_state = self._capture_history_state()
         cfg = load_config(self.config_dir)
         bodies = {b["id"]: b for b in cfg["bodies"]}
         if from_id not in bodies or to_id not in bodies:
@@ -1533,11 +1685,16 @@ class Workbench:
             if not change.get("ok"):
                 return {"ok": False, "problems": change.get("problems") or [{"rule": "WB3", "where": "edge", "detail": "连线配置变更未通过管线"}]}
         edges = list(self.layout_state().get("edges") or [])
-        if edge not in edges: edges.append(edge)
-        self.save_layout({"edges": edges})
+        edge_added = edge not in edges
+        if edge_added:
+            edges.append(edge)
+            self.save_layout({"edges": edges})
+        if change is not None or edge_added:
+            self._record_transaction("connect", f"{from_id}->{to_id}", before_state)
         return {"ok": True, "edge": edge, "cycle": cycle, "edges": edges, "already_configured": already,
                 "config_digest": pipeline.config_digest(load_config(self.config_dir)),
-                "pending_publish": bool(change), "candidate": change}
+                "pending_publish": bool(change), "candidate": change,
+                "history_recorded": bool(change is not None or edge_added), "history_op": "connect"}
 
     def artifact_code(self, body_id: str) -> dict[str, Any]:
         # 审查同屏：未发布候选优先展示候选产物（与实际变更一致），发布后展示活动产物。

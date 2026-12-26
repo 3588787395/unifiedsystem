@@ -259,7 +259,7 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
             src = getattr(getattr(self.server, "sink", None), "source", None)
             self._json(src.boundary_state() if src is not None and hasattr(src, "boundary_state") else {"ok": False, "detail": "无元统一体数据源"})
             return
-        if path in ("/api/workbench/state", "/api/workbench/config", "/api/workbench/designer", "/api/workbench/audit", "/api/workbench/layout", "/api/workbench/collab", "/api/workbench/dsl", "/api/workbench/views", "/api/workbench/search", "/api/workbench/commands", "/api/workbench/compile", "/api/workbench/review"):
+        if path in ("/api/workbench/state", "/api/workbench/config", "/api/workbench/designer", "/api/workbench/audit", "/api/workbench/layout", "/api/workbench/collab", "/api/workbench/dsl", "/api/workbench/views", "/api/workbench/search", "/api/workbench/commands", "/api/workbench/compile", "/api/workbench/review", "/api/workbench/control"):
             from urllib.parse import parse_qs, urlparse
             qs = parse_qs(urlparse(self.path).query)
             wb = getattr(self.server, "workbench", None)
@@ -285,6 +285,8 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
                 self._json(wb.compile_state())
             elif path == "/api/workbench/review":
                 self._json(wb.designer_dispatch("review_state", {"id": (qs.get("id") or [""])[0]}))
+            elif path == "/api/workbench/control":
+                self._json(wb.control({"action": "status", "id": (qs.get("id") or [""])[0]}))
             else:
                 self._json(wb.state())
             return
@@ -337,6 +339,8 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
                 if result.get("ok") and callable(getattr(self.server, "on_apply", None)):
                     self.server.on_apply()
                     result["apply_requested"] = True
+            elif path == "/api/workbench/control":
+                result = wb.control(data)
             elif path == "/api/workbench/definitions":
                 result = wb.designer_dispatch("definitions", data)
                 if result.get("ok") and str(data.get("action") or "") == "publishDefinition" and callable(getattr(self.server, "on_apply", None)):
