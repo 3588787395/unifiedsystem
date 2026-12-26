@@ -157,7 +157,7 @@
           ],
           "cls": true,
           "badge": "已禁用",
-          "toast": "已禁用 factor_calc"
+          "toast": "已禁用（运行态+画布） factor_calc · 积压 0"
         },
         "undo": {
           "disabled": [],
@@ -518,16 +518,16 @@
       "base_digest": "fd402b834a1eec9a21029953ccc1e63d812574bd670a12e7d59ac657b92ebcab",
       "artifact": {
         "id": "factor_calc",
-        "path": "/tmp/wb-2i13disz/artifacts/factor_calc.generated.txt",
+        "path": "/home/user/Doubao/chats/38461967124903170/video-work/tmp/wb-xpcl5k4c/artifacts/factor_calc.generated.txt",
         "hash": "c2277aed9cb6df70924fe68aadb57b773096c0e82a4c854af4aa0c7dca3d4932",
         "size": 929,
-        "code_path": "/tmp/wb-2i13disz/artifacts/factor_calc.generated.py",
+        "code_path": "/home/user/Doubao/chats/38461967124903170/video-work/tmp/wb-xpcl5k4c/artifacts/factor_calc.generated.py",
         "code_hash": "fe22d027f8c6ea424fcea8fb3cfa85f97005339b08a2eb95244b828dcf5e05c8",
         "code_size": 2514
       },
       "artifacts_count": 17,
-      "generated_code": "/tmp/forced-visual-demo-b7k378e2/audit/candidates/factor_calc/artifacts/factor_calc.generated.py",
-      "candidate_dir": "/tmp/forced-visual-demo-b7k378e2/audit/candidates/factor_calc",
+      "generated_code": "/home/user/Doubao/chats/38461967124903170/video-work/tmp/forced-visual-demo-fzw1oi1k/audit/candidates/factor_calc/artifacts/factor_calc.generated.py",
+      "candidate_dir": "/home/user/Doubao/chats/38461967124903170/video-work/tmp/forced-visual-demo-fzw1oi1k/audit/candidates/factor_calc",
       "risk": "high",
       "test": {
         "ok": true,
@@ -1029,7 +1029,9 @@
             "workbench.registry"
           ]
         }
-      }
+      },
+      "history_recorded": true,
+      "history_op": "definition:updateDefinition"
     }
   ],
   "edge_responses": [
@@ -1051,7 +1053,9 @@
       "already_configured": true,
       "config_digest": "fd402b834a1eec9a21029953ccc1e63d812574bd670a12e7d59ac657b92ebcab",
       "pending_publish": false,
-      "candidate": null
+      "candidate": null,
+      "history_recorded": true,
+      "history_op": "connect"
     }
   ],
   "passed": 14,

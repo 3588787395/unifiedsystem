@@ -1,0 +1,102 @@
+{
+  "ok": true,
+  "checks": {
+    "fresh_instance_boot": {
+      "bodies": [
+        "dashboard_view",
+        "delay_feedback",
+        "delta.gen",
+        "exec.order",
+        "factor.perf",
+        "factor_calc",
+        "materializer",
+        "materializer.record",
+        "meta.self",
+        "signal_pool",
+        "sink.factor",
+        "src.signal",
+        "term.display",
+        "test.runner",
+        "tick_source",
+        "workbench.designer",
+        "workbench.registry"
+      ],
+      "factor_calc_before": {
+        "in": 29,
+        "out": 10
+      },
+      "tick_source": {
+        "in": 166,
+        "out": 30
+      },
+      "ok": true
+    },
+    "runtime_disable_backlog": {
+      "disable_ok": true,
+      "runtime": true,
+      "enabled": false,
+      "backlog_depth": 8,
+      "dropped": 0,
+      "queued_total": 8,
+      "fn_is_gate": true,
+      "in_before": 29,
+      "in_after_disabled": 29,
+      "control_event": "Control",
+      "ok": true
+    },
+    "runtime_enable_replay": {
+      "enable_ok": true,
+      "enabled": true,
+      "replayed": 8,
+      "outputs": 8,
+      "errors": [],
+      "fn_restored_name": "fn",
+      "fn_is_gate": false,
+      "in_after": 37,
+      "out_after": 18,
+      "backlog_depth": 0,
+      "control_categories": [
+        "Control",
+        "Control"
+      ],
+      "ok": true
+    },
+    "runtime_hot_update": {
+      "ok": true,
+      "hot_updates": [
+        {
+          "ts": 1038.0,
+          "params": {
+            "window": 5
+          },
+          "reason": "R96 fresh hot",
+          "actor": "workbench"
+        }
+      ]
+    },
+    "new_instance_real_engine": {
+      "create_ok": true,
+      "pending": true,
+      "generate_ok": true,
+      "candidate_artifact_exists": true,
+      "second_spawn_bodies": 17,
+      "second_spawn_factor_in": 7,
+      "second_spawn_tick_out": 8,
+      "ok": true
+    },
+    "definition_transaction_undo_redo": {
+      "delete_ok": true,
+      "history_op": "definition:deleteDefinition",
+      "undo_ok": true,
+      "undo_op": "definition:deleteDefinition",
+      "restored_after_undo": true,
+      "redo_ok": true,
+      "redo_op": "definition:deleteDefinition",
+      "restored_after_redo": true,
+      "ok": true
+    }
+  },
+  "errors": [],
+  "ts": 1798270378.7573502,
+  "instance": "fresh temp instance"
+}

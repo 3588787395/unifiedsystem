@@ -1,7 +1,7 @@
 {
   "schema": "v2.interaction-audit.v1",
-  "generated_at": "2026-12-26T13:41:20+0800",
-  "commit": "4bd7525",
+  "generated_at": "2026-12-26T16:43:46+0800",
+  "commit": "d45ab97",
   "buttons": {
     "total": 82,
     "reactive": 82,
@@ -18,10 +18,10 @@
     "page_errors": []
   },
   "interaction": {
-    "steps_total": 52,
-    "steps_passed": 52,
+    "steps_total": 67,
+    "steps_passed": 67,
     "page_errors": [],
-    "source": "interaction-r93/interaction-report.json + interaction-r94/interaction-report.json + interaction-r95/interaction-report.json",
+    "source": "interaction-r93/interaction-report.json + interaction-r94/interaction-report.json + interaction-r95/interaction-report.json + interaction-r96/interaction-report.json",
     "r93": {
       "steps_passed": 26,
       "steps_total": 26
@@ -33,7 +33,18 @@
     "r95": {
       "steps_passed": 14,
       "steps_total": 14
+    },
+    "r96": {
+      "steps_passed": 15,
+      "steps_total": 15
     }
+  },
+  "r96_interaction": {
+    "steps_total": 15,
+    "steps_passed": 15,
+    "page_errors": [],
+    "source": "interaction-r96/interaction-report.json",
+    "control_http": 5
   },
   "r94_interaction": {
     "steps_total": 12,
@@ -142,7 +153,7 @@
     },
     {
       "name": "06-node-disabled.png",
-      "caption": "R95 实机：右键禁用后卡片进入已禁用视觉状态，可撤销/重做"
+      "caption": "R96 实机：右键禁用走真实 ControlEvent 运行态控制，卡片显示已禁用 + 积压 N 运行态徽标，可撤销/重做并真实回放积压"
     },
     {
       "name": "07-view-problems.png",
@@ -166,7 +177,9 @@
     "R94 修复：V10 25ms 性能门禁通过 runtime/backpressure 观测账本一次投递内复用同 payload 摘要并对大状态逐槽截断，未改动 v2/engine 核心（R6 保持 true）。",
     "R95 修复：设计工作台/协议设计视图/运行画布缩放统一到 5%–400%；新增真实绘制小地图（点击定位视口）、空白框选 marquee（Shift 追加）、空格+拖拽平移（中键同样平移）。",
     "R95 修复：多选连线（批量工具条 #dw-batch-wire 与 Shift 拖端口）走真实 /api/workbench/edge；右键卡片补齐 禁用/启用、查看问题（真实 validateDefinition 底栏问题面板）、插入子体（真实 updateDefinition 候选 pending_publish）。",
-    "R95 修复：撤销/重做升级为完整画布编辑栈，覆盖节点/群组拖拽、自动布局、布局切换、便签/分组/流/事件/函数/层、草稿起草与删除、折叠、禁用、批量折叠/对齐/成组等。"
+    "R95 修复：撤销/重做升级为完整画布编辑栈，覆盖节点/群组拖拽、自动布局、布局切换、便签/分组/流/事件/函数/层、草稿起草与删除、折叠、禁用、批量折叠/对齐/成组等。",
+    "R96 修复：ControlEvent 进入真实运行期语义——引擎层禁用门闸拦截 fn 执行并把事件放入有界积压（容量满按背压/丢弃策略淘汰最旧并计数），启用时在引擎投递锁下恢复原 fn、按序回放积压并发布真实产出与计数；Control 类 ControlEvent 发布到 engine.to_bus；control 模块关闭（M11）拒绝控制事件；画布卡片显示积压/回放运行态徽标。",
+    "R96 修复：后端 connect、deleteDefinition、createDefinition/updateDefinition（含批量 patch 的单次调用）纳入服务端可逆事务历史，撤销/重做恢复配置文本 + 布局/边 + 候选区。"
   ],
   "note": "本证据全部来自真实 Chromium 逐控件点击与页面重载隔离审计，不使用静态扫描或伪造数据；不签署、不宣告稳定版。"
 }
