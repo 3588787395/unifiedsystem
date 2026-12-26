@@ -77,8 +77,8 @@
       {
         "group": "meta",
         "path": "v2/meta/meta_body.py",
-        "sha256": "290f87f8ae7756f7d9455f80cfb775894cbbf3f38947c00d7985b747fa4ccaa3",
-        "lines": 380
+        "sha256": "3a38b9f145d17c7a446d258c14b7a6a47caf4be47e6dca29e029c8a1fa22ff07",
+        "lines": 382
       },
       {
         "group": "meta",
@@ -181,7 +181,7 @@
     "files": [
       {
         "path": "v2/meta/meta_body.py",
-        "sha256": "290f87f8ae7756f7d9455f80cfb775894cbbf3f38947c00d7985b747fa4ccaa3",
+        "sha256": "3a38b9f145d17c7a446d258c14b7a6a47caf4be47e6dca29e029c8a1fa22ff07",
         "imports": [
           "__future__",
           "json",
@@ -193,6 +193,7 @@
           "v2.meta.core.protocol",
           "v2.meta.seal.body_form",
           "v2.meta.seal.formation",
+          "v2.meta.seal.properties",
           "v2.meta.ui",
           "v2.meta.ui.protocol_visual"
         ]

@@ -72,7 +72,7 @@
         "drag": 178,
         "collapsed": 38,
         "restored": 178,
-        "timers_head": "唯一定计时器堆 TimerHeap: 注册 7 项 · 已触发 254 · 续订 254 · 最早 next 1798305944.6991456 · rejected 0 · 最近 TimerEvent: tick_source #3935\n▶ 最早 · ◷ delay_feedback · fl"
+        "timers_head": "唯一定计时器堆 TimerHeap: 注册 7 项 · 已触发 254 · 续订 254 · 最早 next 1798327191.757013 · rejected 0 · 最近 TimerEvent: tick_source·pull_bars @1798327190.8s\n▶ 最早 · ◷ d"
       }
     },
     {
@@ -336,17 +336,17 @@
           "Problem": [
             "triangle"
           ],
-          "BarEvent": [
-            "circle"
-          ],
-          "EntityDelta": [
-            "hex"
-          ],
           "PoolEvent": [
             "star"
           ],
           "EntitySnapshot": [
             "hexring"
+          ],
+          "BarEvent": [
+            "circle"
+          ],
+          "EntityDelta": [
+            "hex"
           ],
           "PoolCommand": [
             "pentagon"
@@ -440,17 +440,17 @@
           "Problem": [
             "triangle"
           ],
-          "BarEvent": [
-            "circle"
-          ],
-          "EntityDelta": [
-            "hex"
-          ],
           "PoolEvent": [
             "star"
           ],
           "EntitySnapshot": [
             "hexring"
+          ],
+          "BarEvent": [
+            "circle"
+          ],
+          "EntityDelta": [
+            "hex"
           ],
           "PoolCommand": [
             "pentagon"
@@ -493,8 +493,8 @@
           "w": 1257.3160347310143,
           "h": 35.92331527802898
         },
-        "title": "引擎主循环 tick→deliver: 循环 #9118 · 投递累计 16203 · 图版本 v2 · 挂载体 18 ｜ 背压: queued 1 · dropped 0 · hits 0 · streams 25",
-        "last_op": "最近 fn 调用: term.display · BodyObservation · 0.004ms → 产出 — ｜ 观测账本: op_trace 4096/4096 · event_trace 4096/4096 · saturated True",
+        "title": "引擎主循环 tick→deliver: 循环 #2704 · 投递累计 12352 · 图版本 v2 · 挂载体 18 ｜ 背压: queued 9 · dropped 0 · hits 0 · streams 25",
+        "last_op": "最近 fn 调用: delay_feedback · PerformanceEvent · 0.0059ms → 产出 — ｜ 观测账本: op_trace 4096/4096 · event_trace 4096/4096 · saturated True",
         "heartbeat": {
           "animate": "pulse",
           "running": true,
@@ -502,11 +502,11 @@
         },
         "arrows": 5,
         "details": [
-          "引擎主循环 tick→deliver: 循环 #9118 · 投递累计 16203 · 图版本 v2 · 挂载体 18",
-          "背压: queued 1 · dropped 0 · hits 0 · streams 25",
-          "最近 fn 调用: term.display · BodyObservation · 0.004ms → 产出 —",
+          "引擎主循环 tick→deliver: 循环 #2704 · 投递累计 12352 · 图版本 v2 · 挂载体 18",
+          "背压: queued 9 · dropped 0 · hits 0 · streams 25",
+          "最近 fn 调用: delay_feedback · PerformanceEvent · 0.0059ms → 产出 —",
           "观测账本: op_trace 4096/4096 · event_trace 4096/4096 · saturated True",
-          "定时触发累计: fired 1049 · renewals 1049 · heap size 7"
+          "定时触发累计: fired 1027 · renewals 1027 · heap size 7"
         ]
       }
     },
@@ -514,7 +514,7 @@
       "step": "engine_panel_click_shows_loop_bus_observation_timer_details",
       "ok": true,
       "detail": {
-        "snippet": "runtime.engine.frame | 引擎主循环 tick→deliver | 循环 #9175 · 投递累计 16369 · 图版本 v2 · 挂载体 18 | 背压 | queued 1 · dropped 0 · hits 0 · streams 25 | 最近 fn 调用 | term.display · BodyObservation · 0.0034ms → 产出 — | 观测账本 | op_trace 4096/4096 · event_trace 4096/4096 · saturated True | 定时触发累计 | fired 1060 · renewals 1060 · heap size 7 | 颜色 | #29b6f6 | 尺寸 | 1680 × 48 | 图层 | 浮层 | 形状 | 圆角矩形 | 图元 id | runtime.engine.frame"
+        "snippet": "runtime.engine.frame | 引擎主循环 tick→deliver | 循环 #2707 · 投递累计 12415 · 图版本 v2 · 挂载体 18 | 背压 | queued 13 · dropped 0 · hits 0 · streams 25 | 最近 fn 调用 | delay_feedback · PerformanceEvent · 0.0058ms → 产出 — | 观测账本 | op_trace 4096/4096 · event_trace 4096/4096 · saturated True | 定时触发累计 | fired 1032 · renewals 1032 · heap size 7 | 颜色 | #29b6f6 | 尺寸 | 1680 × 48 | 图层 | 浮层 | 形状 | 圆角矩形 | 图元 id | runtime.engine.frame"
       }
     },
     {
@@ -527,15 +527,15 @@
           "w": 645.2019304038608,
           "h": 46.85394970789942
         },
-        "title": "唯一定计时器堆 TimerHeap: 注册 7 项 · 已触发 1155 · 续订 1155 · 最早 next 1798306203.2857244 · rejected 0 · 最近 TimerEvent: tick_source·pull_bars @1798306202.3s",
+        "title": "唯一定计时器堆 TimerHeap: 注册 7 项 · 已触发 1117 · 续订 1117 · 最早 next 1798327424.4775276 · rejected 0 · 最近 TimerEvent: tick_source #13381",
         "rows": {
-          "runtime.timer.row.delay_feedback.flush_delay": "▶ 最早 · delay_feedback · flush_delay  next=1798306203.29  剩余 0.1s  interval=1.0s  end=∞",
-          "runtime.timer.row.delta.gen.gen_delta": "◷ delta.gen · gen_delta  next=1798306203.29  剩余 0.1s  interval=1.0s  end=∞",
-          "runtime.timer.row.signal_pool.expire_scan": "◷ signal_pool · expire_scan  next=1798306203.29  剩余 0.1s  interval=1.0s  end=∞",
-          "runtime.timer.row.src.signal.emit_signal": "◷ src.signal · emit_signal  next=1798306203.29  剩余 0.1s  interval=1.0s  end=∞",
-          "runtime.timer.row.tick_source.pull_bars": "◷ tick_source · pull_bars  next=1798306203.29  剩余 0.1s  interval=1.0s  end=∞",
-          "runtime.timer.row.meta.self.autovalidate": "◷ meta.self · autovalidate  next=1798306203.67  剩余 0.5s  interval=2.0s  end=∞",
-          "runtime.timer.row.meta.self.autosave": "◷ meta.self · autosave  next=1798306221.69  剩余 18.5s  interval=30.0s  end=∞"
+          "runtime.timer.row.delay_feedback.flush_delay": "◷ delay_feedback · flush_delay  next=1798327425.18  剩余 0.7s  interval=1.0s  end=∞",
+          "runtime.timer.row.delta.gen.gen_delta": "◷ delta.gen · gen_delta  next=1798327425.18  剩余 0.7s  interval=1.0s  end=∞",
+          "runtime.timer.row.signal_pool.expire_scan": "◷ signal_pool · expire_scan  next=1798327425.18  剩余 0.7s  interval=1.0s  end=∞",
+          "runtime.timer.row.src.signal.emit_signal": "◷ src.signal · emit_signal  next=1798327425.18  剩余 0.7s  interval=1.0s  end=∞",
+          "runtime.timer.row.tick_source.pull_bars": "◷ tick_source · pull_bars  next=1798327425.18  剩余 0.7s  interval=1.0s  end=∞",
+          "runtime.timer.row.meta.self.autovalidate": "▶ 最早 · meta.self · autovalidate  next=1798327424.48  剩余 0.0s  interval=2.0s  end=∞",
+          "runtime.timer.row.meta.self.autosave": "◷ meta.self · autosave  next=1798327443.76  剩余 19.3s  interval=30.0s  end=∞"
         },
         "earliest": {
           "x": 399.9237998475997,
@@ -548,12 +548,12 @@
         "running_rings": 6,
         "countdown_live": true,
         "sample_before": [
-          "▶ 最早 · delay_feedback · flush_delay  next=1798306201.26  剩余 0.4s  interval=1.0s  end=∞",
-          "◷ delta.gen · gen_delta  next=1798306201.26  剩余 0.4s  interval=1.0s  end=∞"
+          "◷ delay_feedback · flush_delay  next=1798327422.50  剩余 0.4s  interval=1.0s  end=∞",
+          "◷ delta.gen · gen_delta  next=1798327422.50  剩余 0.4s  interval=1.0s  end=∞"
         ],
         "sample_after": [
-          "▶ 最早 · delay_feedback · flush_delay  next=1798306203.29  剩余 0.1s  interval=1.0s  end=∞",
-          "◷ delta.gen · gen_delta  next=1798306203.29  剩余 0.1s  interval=1.0s  end=∞"
+          "◷ delay_feedback · flush_delay  next=1798327425.18  剩余 0.7s  interval=1.0s  end=∞",
+          "◷ delta.gen · gen_delta  next=1798327425.18  剩余 0.7s  interval=1.0s  end=∞"
         ]
       }
     },
@@ -561,21 +561,21 @@
       "step": "timer_panel_click_shows_heap_entries_interval_end_recent_event",
       "ok": true,
       "detail": {
-        "snippet": "runtime.timer.frame | 唯一定计时器堆 TimerHeap | 注册 7 项 · 已触发 1172 · 续订 1172 · 最早 next 1798306206.3980749 · rejected 0 · 最近 TimerEvent: meta.self #18167 | 运行事实 | ▶ 最早 · ◷ delay_feedback · flush_delay next=1798306206.40 剩余 0.1s interval=1.0s end=∞ | 运行事实 | ◷ delta.gen · gen_delta next=1798306206.40 剩余 0.1s interval=1.0s end=∞ | 运行事实 | ◷ signal_pool · expire_scan next=1798306206.40 剩余 0.1s interval=1.0s end=∞ | 运行事实 | ◷ src.signal · emit_signal next=1798306206.40 剩余 0.1s interval=1.0s end=∞ | 运行事实 | ◷ tick_source · pull_bar"
+        "snippet": "runtime.timer.frame | 唯一定计时器堆 TimerHeap | 注册 7 项 · 已触发 1134 · 续订 1134 · 最早 next 1798327428.5574439 · rejected 0 · 最近 TimerEvent: tick_source #13580 | 运行事实 | ▶ 最早 · ◷ meta.self · autovalidate next=1798327428.56 剩余 0.3s interval=2.0s end=∞ | 运行事实 | ◷ delay_feedback · flush_delay next=1798327428.83 剩余 0.6s interval=1.0s end=∞ | 运行事实 | ◷ delta.gen · gen_delta next=1798327428.83 剩余 0.6s interval=1.0s end=∞ | 运行事实 | ◷ signal_pool · expire_scan next=1798327428.83 剩余 0.6s interval=1.0s end=∞ | 运行事实 | ◷ src.signal · emit_si"
       }
     },
     {
       "step": "card_detail_shows_six_state_props",
       "ok": true,
       "detail": {
-        "snippet": "factor_calc\n形态\nF28 有状态算子\n角色\n算子\nfn\nsdk.factor.ma20\nin / out\n238 / 219\n输入端口 market.bars\nBar · BarEvent · 族Normal(circle) · sem=snapshot · 背压=block\n输出端口 factor.ma20\nFactor · FactorEve"
+        "snippet": "factor_calc\n形态\nF28 有状态算子\n角色\n算子\nfn\nsdk.factor.ma20\nin / out\n227 / 208\n输入端口 market.bars\nBar · BarEvent · 族Normal(circle) · sem=snapshot · 背压=block\n输出端口 factor.ma20\nFactor · FactorEve"
       }
     },
     {
       "step": "card_detail_lists_port_schema_event_family_sem_backpressure",
       "ok": true,
       "detail": {
-        "snippet": "factor_calc\n形态\nF28 有状态算子\n角色\n算子\nfn\nsdk.factor.ma20\nin / out\n238 / 219\n输入端口 market.bars\nBar · BarEvent · 族Normal(circle) · sem=snapshot · 背压=block\n输出端口 factor.ma20\nFactor · FactorEvent · 族Normal(circle) · sem=snapshot · 背压=block\nC1产物\n✓ 通过\nC2哈希\n✓ 通过\nC3测试\n✓ 通过\nC4端到端\n✓ 通过\nC5快照\n✓ 通过\nC6删除\n✓ 通过\n产物\nartifacts/factor_calc.generated.txt\n产物哈希\n4e212adecb75ffe2714f321a…\n已投"
+        "snippet": "factor_calc\n形态\nF28 有状态算子\n角色\n算子\nfn\nsdk.factor.ma20\nin / out\n227 / 208\n输入端口 market.bars\nBar · BarEvent · 族Normal(circle) · sem=snapshot · 背压=block\n输出端口 factor.ma20\nFactor · FactorEvent · 族Normal(circle) · sem=snapshot · 背压=block\nC1产物\n✓ 通过\nC2哈希\n✓ 通过\nC3测试\n✓ 通过\nC4端到端\n✓ 通过\nC5快照\n✓ 通过\nC6删除\n✓ 通过\n产物\nartifacts/factor_calc.generated.txt\n产物哈希\n4e212adecb75ffe2714f321a…\n已投"
       }
     },
     {
@@ -585,7 +585,7 @@
         "target": {
           "id": "link.factor_calc->dashboard_view",
           "stream": "factor.ma20",
-          "flow": 223,
+          "flow": 211,
           "x": 768.7946252451105,
           "y": 652.9681666446531
         },
@@ -615,7 +615,7 @@
       "step": "protocol_inspector_shows_family_sem_bp_event",
       "ok": true,
       "detail": {
-        "snippet": "signal_pool\n池 · F31 复合全能力\n六件事全过\nfn\nsdk.pool.signal\ncounters\nin 1625 / out 1723\nstate\npool.signals v1.0.0\ntimer\nexpire_scan@1s\nchildren\n0\n输入端口（点击流名高亮连线）\n● Bar·market.bars\nBarEvent · sem=snapshot · 族Normal · 背压block\n○ Env·engine.to_bus\nTimerEvent · sem=command ·"
+        "snippet": "signal_pool\n池 · F31 复合全能力\n六件事全过\nfn\nsdk.pool.signal\ncounters\nin 1554 / out 1636\nstate\npool.signals v1.0.0\ntimer\nexpire_scan@1s\nchildren\n0\n输入端口（点击流名高亮连线）\n● Bar·market.bars\nBarEvent · sem=snapshot · 族Normal · 背压block\n○ Env·engine.to_bus\nTimerEvent · sem=command ·"
       }
     },
     {
@@ -630,20 +630,20 @@
       "ok": true,
       "detail": {
         "counters": {
-          "in": 247,
-          "out": 244
+          "in": 230,
+          "out": 227
         },
         "state": {
           "window": [
-            229.447157,
-            229.626996,
-            229.561674,
-            229.296912
+            222.799997,
+            223.019045,
+            222.988302,
+            222.749683
           ],
-          "last": 229.483185,
-          "count": 247
+          "last": 222.889257,
+          "count": 230
         },
-        "panel": "effect.review_v1\n形态\nF28 有状态算子\n角色\n强制可视化新实例\nfn\nsdk.factor.effect_review\nin / out\n179 / 176\n输入端口 market.bars\nBar · BarEvent · 族Normal(circle) · sem=snapshot · 背压=b"
+        "panel": "effect.review_v1\n形态\nF28 有状态算子\n角色\n强制可视化新实例\nfn\nsdk.factor.effect_review\nin / out\n165 / 162\n输入端口 market.bars\nBar · BarEvent · 族Normal(circle) · sem=snapshot · 背压=b"
       }
     },
     {
@@ -661,12 +661,12 @@
           "ok": true,
           "id": "factor_calc",
           "enabled": false,
-          "backlog_depth": 1,
+          "backlog_depth": 2,
           "capacity": 64,
           "dropped": 0,
-          "queued_total": 1,
+          "queued_total": 2,
           "replayed": 0,
-          "disabled_at": 1798306318.16554,
+          "disabled_at": 1798327547.6943474,
           "enabled_at": null,
           "reason": "画布右键运行期控制",
           "hot_updates": [],
@@ -675,12 +675,12 @@
           ]
         },
         "disabled_event": {
-          "id": "Control:27398",
-          "seq": 27398,
+          "id": "Control:19528",
+          "seq": 19528,
           "category": "Control",
           "action": "disable"
         },
-        "badge_disabled": "积压 2",
+        "badge_disabled": "积压 3",
         "fn_disabled": "gate",
         "enabled": {
           "ok": true,
@@ -691,15 +691,15 @@
           "dropped": 0,
           "queued_total": 6,
           "replayed": 6,
-          "disabled_at": 1798306318.16554,
-          "enabled_at": 1798306324.6628492,
+          "disabled_at": 1798327547.6943474,
+          "enabled_at": 1798327555.1951878,
           "reason": "画布历史撤销/重做",
           "hot_updates": [],
           "layout_disabled": []
         },
         "enabled_event": {
-          "id": "Control:27897",
-          "seq": 27897,
+          "id": "Control:19897",
+          "seq": 19897,
           "category": "Control",
           "action": "enable",
           "replayed": 6
@@ -712,7 +712,7 @@
       "step": "r96_definition_level_undo_redo_real_http",
       "ok": true,
       "detail": {
-        "batch_tip": "已适应自由设计画布 · 44%",
+        "batch_tip": "批量修改完成：2/2 成功（2 项为候选，待审查发布） · Definition API 事件流",
         "defs": [
           {
             "ok": true,
@@ -781,7 +781,7 @@
         },
         "badge": "热更 1",
         "hot_updates_last": {
-          "ts": 1798306506.3051403,
+          "ts": 1798327664.4156735,
           "params": {
             "window": 2
           },
@@ -795,8 +795,8 @@
           "applied": true
         },
         "event": {
-          "id": "Control:29702",
-          "seq": 29702,
+          "id": "Control:21160",
+          "seq": 21160,
           "category": "Control",
           "action": "hot_update",
           "applied": true
@@ -821,7 +821,7 @@
             "tick_source",
             "pull_bars",
             5.0,
-            1798306518.7646978
+            1798327678.2645237
           ]
         ],
         "timer_specs": [
@@ -837,14 +837,14 @@
             "kind": "pull_bars",
             "interval": 5,
             "end_time": "inf",
-            "next_trigger": 1798306518.7646978,
+            "next_trigger": 1798327678.2645237,
             "next_trigger_source": "timer_heap",
             "runtime_scheduled": true,
             "readonly": true
           }
         ],
         "hot_updates_last": {
-          "ts": 1798306513.7646978,
+          "ts": 1798327673.2645237,
           "params": {},
           "merged_params": {
             "base": 100,
@@ -905,35 +905,35 @@
           "history": [
             {
               "action": "disable",
-              "ts": 1798306318.1655526,
-              "seq": 27398,
+              "ts": 1798327547.6943588,
+              "seq": 19528,
               "applied": null,
               "timer_applied": null
             },
             {
               "action": "enable",
-              "ts": 1798306324.664344,
-              "seq": 27897,
+              "ts": 1798327555.1964011,
+              "seq": 19897,
               "applied": null,
               "timer_applied": null
             },
             {
               "action": "hot_update",
-              "ts": 1798306506.3723395,
-              "seq": 29702,
+              "ts": 1798327664.4740827,
+              "seq": 21160,
               "applied": true,
               "timer_applied": false
             },
             {
               "action": "disable",
-              "ts": 1798306529.052468,
-              "seq": 31397,
+              "ts": 1798327690.095278,
+              "seq": 22255,
               "applied": null,
               "timer_applied": null
             }
           ],
           "last_action": "disable",
-          "last_ts": 1798306529.052468,
+          "last_ts": 1798327690.095278,
           "last_reason": "画布右键运行期控制",
           "params": {
             "window": 2
@@ -943,12 +943,12 @@
         },
         "meta_counters": {
           "before": {
-            "in": 21069,
-            "out": 1741
+            "in": 13138,
+            "out": 1028
           },
           "after": {
-            "in": 21150,
-            "out": 1748
+            "in": 13171,
+            "out": 1032
           }
         }
       }
@@ -998,36 +998,36 @@
           "history": [
             {
               "action": "disable",
-              "ts": 1798306318.1655526,
-              "seq": 27398,
+              "ts": 1798327547.6943588,
+              "seq": 19528,
               "applied": null,
               "timer_applied": null
             },
             {
               "action": "enable",
-              "ts": 1798306324.664344,
-              "seq": 27897,
+              "ts": 1798327555.1964011,
+              "seq": 19897,
               "applied": null,
               "timer_applied": null
             },
             {
               "action": "hot_update",
-              "ts": 1798306506.3723395,
-              "seq": 29702,
+              "ts": 1798327664.4740827,
+              "seq": 21160,
               "applied": true,
               "timer_applied": false
             },
             {
               "action": "disable",
-              "ts": 1798306529.052468,
-              "seq": 31397,
+              "ts": 1798327690.095278,
+              "seq": 22255,
               "applied": null,
               "timer_applied": null
             },
             {
               "action": "enable",
-              "ts": 1798306538.9655788,
-              "seq": 32103,
+              "ts": 1798327701.14216,
+              "seq": 22737,
               "applied": null,
               "timer_applied": null
             }
@@ -1095,7 +1095,8 @@
               "period": 1,
               "layer": "K",
               "family": 1,
-              "layers_total": 4
+              "layers_total": 4,
+              "provider": "builtin"
             }
           },
           "effect.review_v1": {
@@ -1134,7 +1135,8 @@
               "period": 1,
               "layer": "K",
               "family": 1,
-              "layers_total": 4
+              "layers_total": 4,
+              "provider": "builtin"
             }
           },
           "factor_calc": {
@@ -1233,7 +1235,8 @@
               "period": 1,
               "layer": "K",
               "family": 1,
-              "layers_total": 4
+              "layers_total": 4,
+              "provider": "builtin"
             }
           },
           "effect.review_v1": {
@@ -1272,7 +1275,8 @@
               "period": 1,
               "layer": "K",
               "family": 1,
-              "layers_total": 4
+              "layers_total": 4,
+              "provider": "builtin"
             }
           },
           "factor_calc": {
@@ -1311,7 +1315,8 @@
               "period": 1,
               "layer": "K",
               "family": 1,
-              "layers_total": 4
+              "layers_total": 4,
+              "provider": "builtin"
             }
           }
         }
@@ -1365,7 +1370,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "delay_feedback": {
             "ok": false,
@@ -1402,7 +1408,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "delta.gen": {
             "ok": true,
@@ -1437,7 +1444,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "effect.review_v1": {
             "ok": true,
@@ -1472,7 +1480,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "exec.order": {
             "ok": true,
@@ -1507,7 +1516,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "factor.perf": {
             "ok": true,
@@ -1542,7 +1552,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "factor_calc": {
             "ok": true,
@@ -1577,7 +1588,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "materializer": {
             "ok": true,
@@ -1612,7 +1624,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "materializer.record": {
             "ok": true,
@@ -1647,7 +1660,8 @@
             "period": 1,
             "layer": "K",
             "family": 0,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "meta.self": {
             "ok": true,
@@ -1682,7 +1696,8 @@
             "period": 1,
             "layer": "K",
             "family": 3,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "signal_pool": {
             "ok": true,
@@ -1717,7 +1732,8 @@
             "period": 2,
             "layer": "L",
             "family": 3,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "sink.factor": {
             "ok": true,
@@ -1752,7 +1768,8 @@
             "period": 1,
             "layer": "K",
             "family": 0,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "src.signal": {
             "ok": false,
@@ -1789,7 +1806,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "term.display": {
             "ok": true,
@@ -1824,7 +1842,8 @@
             "period": 1,
             "layer": "K",
             "family": 0,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "test.runner": {
             "ok": true,
@@ -1859,7 +1878,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "tick_source": {
             "ok": true,
@@ -1894,7 +1914,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "workbench.designer": {
             "ok": true,
@@ -1929,7 +1950,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "workbench.registry": {
             "ok": true,
@@ -1964,7 +1986,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           }
         },
         "bondEdges": 33,
@@ -2025,7 +2048,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "delay_feedback": {
             "ok": false,
@@ -2062,7 +2086,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "delta.gen": {
             "ok": true,
@@ -2097,7 +2122,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "effect.review_v1": {
             "ok": true,
@@ -2132,7 +2158,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "exec.order": {
             "ok": true,
@@ -2167,7 +2194,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "factor.perf": {
             "ok": true,
@@ -2202,7 +2230,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "factor_calc": {
             "ok": true,
@@ -2237,7 +2266,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "materializer": {
             "ok": true,
@@ -2272,7 +2302,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "materializer.record": {
             "ok": true,
@@ -2307,7 +2338,8 @@
             "period": 1,
             "layer": "K",
             "family": 0,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "meta.self": {
             "ok": true,
@@ -2342,7 +2374,8 @@
             "period": 1,
             "layer": "K",
             "family": 3,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "signal_pool": {
             "ok": true,
@@ -2377,7 +2410,8 @@
             "period": 2,
             "layer": "L",
             "family": 3,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "sink.factor": {
             "ok": true,
@@ -2412,7 +2446,8 @@
             "period": 1,
             "layer": "K",
             "family": 0,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "src.signal": {
             "ok": false,
@@ -2449,7 +2484,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "term.display": {
             "ok": true,
@@ -2484,7 +2520,8 @@
             "period": 1,
             "layer": "K",
             "family": 0,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "test.runner": {
             "ok": true,
@@ -2519,7 +2556,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "tick_source": {
             "ok": true,
@@ -2554,7 +2592,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "workbench.designer": {
             "ok": true,
@@ -2589,7 +2628,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "workbench.registry": {
             "ok": true,
@@ -2624,7 +2664,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           }
         },
         "bondEdges": 33,
@@ -2685,7 +2726,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "delay_feedback": {
             "ok": false,
@@ -2722,7 +2764,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "delta.gen": {
             "ok": true,
@@ -2757,7 +2800,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "effect.review_v1": {
             "ok": true,
@@ -2792,7 +2836,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "exec.order": {
             "ok": true,
@@ -2827,7 +2872,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "factor.perf": {
             "ok": true,
@@ -2862,7 +2908,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "factor_calc": {
             "ok": true,
@@ -2897,7 +2944,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "materializer": {
             "ok": true,
@@ -2932,7 +2980,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "materializer.record": {
             "ok": true,
@@ -2967,7 +3016,8 @@
             "period": 1,
             "layer": "K",
             "family": 0,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "meta.self": {
             "ok": true,
@@ -3002,7 +3052,8 @@
             "period": 1,
             "layer": "K",
             "family": 3,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "signal_pool": {
             "ok": true,
@@ -3037,7 +3088,8 @@
             "period": 2,
             "layer": "L",
             "family": 3,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "sink.factor": {
             "ok": true,
@@ -3072,7 +3124,8 @@
             "period": 1,
             "layer": "K",
             "family": 0,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "src.signal": {
             "ok": false,
@@ -3109,7 +3162,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "term.display": {
             "ok": true,
@@ -3144,7 +3198,8 @@
             "period": 1,
             "layer": "K",
             "family": 0,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "test.runner": {
             "ok": true,
@@ -3179,7 +3234,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "tick_source": {
             "ok": true,
@@ -3214,7 +3270,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "workbench.designer": {
             "ok": true,
@@ -3249,7 +3306,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           },
           "workbench.registry": {
             "ok": true,
@@ -3284,7 +3342,8 @@
             "period": 1,
             "layer": "K",
             "family": 1,
-            "layers_total": 4
+            "layers_total": 4,
+            "provider": "builtin"
           }
         },
         "bondEdges": 33,
@@ -3301,7 +3360,7 @@
       "step": "final_runtime_alive_and_updating",
       "ok": true,
       "detail": {
-        "samples": 1954,
+        "samples": 1131,
         "particles": 63,
         "cards": 18,
         "state_bars": 2,
@@ -3371,7 +3430,7 @@
   ],
   "errors": [],
   "stats": {
-    "samples": 1963,
+    "samples": 1135,
     "frames": 0,
     "applies": 1,
     "verified": {

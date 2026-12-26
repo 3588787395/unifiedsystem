@@ -1,0 +1,70 @@
+{
+  "steps": [
+    {
+      "name": "r101_01_state_properties_use_builtin_provider_and_canvas_renders",
+      "ok": true,
+      "detail": {
+        "bodies": 17,
+        "providers": [
+          "builtin"
+        ],
+        "allConsistent": true,
+        "chemOk": true,
+        "bonds": 23,
+        "domBadges": 17,
+        "role": "有状态统一体",
+        "text": "有状态统一体 · 价2 · 稳定",
+        "debugProvider": "builtin",
+        "liveProvider": null,
+        "debugRole": "有状态统一体"
+      }
+    },
+    {
+      "name": "r101_02_live_validate_provider_path_rederives_role_to_pool_and_keeps_builtin_semantics",
+      "ok": true,
+      "detail": {
+        "bodies": 17,
+        "providers": [
+          "builtin"
+        ],
+        "allConsistent": true,
+        "chemOk": true,
+        "bonds": 23,
+        "domBadges": 17,
+        "role": "纯池",
+        "text": "纯池 · 价2 · 稳定",
+        "debugProvider": "builtin",
+        "liveProvider": "builtin",
+        "debugRole": "纯池"
+      }
+    },
+    {
+      "name": "r101_03_clear_restores_role_with_builtin_provider_semantics",
+      "ok": true,
+      "detail": {
+        "bodies": 17,
+        "providers": [
+          "builtin"
+        ],
+        "allConsistent": true,
+        "chemOk": true,
+        "bonds": 23,
+        "domBadges": 17,
+        "role": "有状态统一体",
+        "text": "有状态统一体 · 价2 · 稳定",
+        "debugProvider": "builtin",
+        "liveProvider": "builtin",
+        "debugRole": "有状态统一体"
+      }
+    },
+    {
+      "name": "r101_04_no_page_errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "page_errors": [],
+  "passed": 4,
+  "total": 4,
+  "all_ok": true
+}

@@ -1,7 +1,7 @@
 {
   "schema": "v2.interaction-audit.v1",
-  "generated_at": "2026-12-27T02:30:18+0800",
-  "commit": "5c139a1",
+  "generated_at": "2026-12-27T07:58:33+0800",
+  "commit": "44e0c29",
   "buttons": {
     "total": 82,
     "reactive": 82,
@@ -18,10 +18,10 @@
     "page_errors": []
   },
   "interaction": {
-    "steps_total": 90,
-    "steps_passed": 90,
+    "steps_total": 94,
+    "steps_passed": 94,
     "page_errors": [],
-    "source": "interaction-r93/interaction-report.json + interaction-r94/interaction-report.json + interaction-r95/interaction-report.json + interaction-r96/interaction-report.json + interaction-r97/r97-report.json + interaction-r98/r98-interaction-report.json + interaction-r99/r99-live-report.json + interaction-r100/r100-properties-report.json",
+    "source": "interaction-r93/interaction-report.json + interaction-r94/interaction-report.json + interaction-r95/interaction-report.json + interaction-r96/interaction-report.json + interaction-r97/r97-report.json + interaction-r98/r98-interaction-report.json + interaction-r99/r99-live-report.json + interaction-r100/r100-properties-report.json + interaction-r101/r101-provider-report.json",
     "r93": {
       "steps_passed": 26,
       "steps_total": 26
@@ -53,7 +53,18 @@
     "r100": {
       "steps_passed": 5,
       "steps_total": 5
+    },
+    "r101": {
+      "steps_passed": 4,
+      "steps_total": 4
     }
+  },
+  "r101_interaction": {
+    "steps_total": 4,
+    "steps_passed": 4,
+    "page_errors": [],
+    "source": "interaction-r101/r101-provider-report.json",
+    "all_ok": true
   },
   "r100_interaction": {
     "steps_total": 5,
@@ -290,6 +301,18 @@
     {
       "name": "03-r100-props-live-restored.png",
       "caption": "R100 探针：清空 timer 后实时恢复有状态角色"
+    },
+    {
+      "name": "01-r101-provider-state.png",
+      "caption": "R101 探针：state.properties 全部走内置 provider，画布徽标与性质一致"
+    },
+    {
+      "name": "02-r101-provider-live-pool.png",
+      "caption": "R101 探针：编辑 timer 实时校验经 provider 入口重算纯池，builtin 语义保持"
+    },
+    {
+      "name": "03-r101-provider-restored.png",
+      "caption": "R101 探针：清空 timer 恢复有状态角色，provider=builtin"
     }
   ],
   "notes": [
@@ -313,7 +336,8 @@
     "R97 UI：右键菜单新增“热更新参数/周期 hot_update”，对话框支持 params/timer JSON，真实 HTTP 响应驱动卡片本地参数同步与“热更 N”运行态徽标，非法结果不脏写。",
     "R98 修复：Control 与 /api/workbench/layout 并发/陈旧响应不再覆盖 disabled 展示与落盘（layoutWriteSeq 代际保护 + enable/disable/undo/redo 立即同步 resources；后端 save_layout 对显式运行态控制按 ControlPlane 收敛）。",
     "R98 修复：meta.self 增加 engine.to_bus 订阅并真实消费 ControlEvent（启用/禁用/热更新），RuntimeSample 通过 merge_runtime_sample 保留 运行.control 投影。",
-    "R100 设计：v25 性质推导器纯函数（8 字段→价/方向/记忆/主动/复杂度/内聚/稳定/反应性/角色/自洽），state/validate 返回 properties，画布卡片显示角色·价·稳定性颜色；v20 五键型由真实流契约推导并渲染到连线边 data-bond；反应性真实驱动粒子速度；清空检查器字段真实清空数组。"
+    "R100 设计：v25 性质推导器纯函数（8 字段→价/方向/记忆/主动/复杂度/内聚/稳定/反应性/角色/自洽），state/validate 返回 properties，画布卡片显示角色·价·稳定性颜色；v20 五键型由真实流契约推导并渲染到连线边 data-bond；反应性真实驱动粒子速度；清空检查器字段真实清空数组。",
+    "R101 设计：v25 4.2 性质推导器纳入元统一体 fn —— MetaBody 接受 ConfigChange 后真实产出 state.性质 与 state.键合；性质推导器支持 provider 注入替换，替换只覆盖性质视图，内置协议语义(builtin_consistent/builtin_role)保持不变。"
   ],
   "note": "本证据全部来自真实 Chromium 逐控件点击与页面重载隔离审计，不使用静态扫描或伪造数据；不签署、不宣告稳定版。"
 }
