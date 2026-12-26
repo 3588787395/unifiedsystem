@@ -335,6 +335,8 @@
       if (!seen.has(k)) { seen.add(k); list.push({ from: e.from, to: e.to, stream: e.stream || '' }); }
     });
     edges = list;
+    const bondMap = {};
+    (((wbState && wbState.chemistry) || {}).bonds || []).forEach((bd) => { bondMap[bd.from + '|' + bd.to + '|' + bd.stream] = bd; });
     let htm = '<defs><marker id="dw-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#5b8def"/></marker><marker id="dw-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#e74c3c"/></marker><marker id="dw-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#4cc38a"/></marker></defs>';
     list.forEach((e, i) => {
       const toN = byId.get(e.to); if (!toN) return;
@@ -342,8 +344,11 @@
       let a, marker = 'dw-arrow', cls = '';
       if (e.from && byId.has(e.from)) { a = portPoint(byId.get(e.from), 'out', e.stream); }
       else { a = { x: toN.x - 58, y: b.y }; cls = e.broken ? 'broken' : 'external'; marker = e.broken ? 'dw-arrow-red' : 'dw-arrow-green'; }
+      const bd = e.from ? bondMap[e.from + '|' + e.to + '|' + e.stream] : null;
+      const btype = bd ? bd.type : '';
+      if (btype) cls += ' bond-' + ({ '共价键': 'covalent', '离子键': 'ionic', '金属键': 'metallic', '氢键': 'hydrogen', '配位键': 'coordinate' }[btype] || 'ionic');
       const d = pathD(a, b);
-      htm += `<path class="dw-edge-line ${cls}" data-edge="${i}" data-from="${esc(e.from || 'external')}" data-to="${esc(e.to)}" data-stream="${esc(e.stream)}" d="${d}" marker-end="url(#${marker})"><title>${esc((e.from || '外部') + ' → ' + e.to + ' · ' + e.stream)}</title></path>`;
+      htm += `<path class="dw-edge-line ${cls}" data-edge="${i}" data-from="${esc(e.from || 'external')}" data-to="${esc(e.to)}" data-stream="${esc(e.stream)}" data-bond="${esc(btype)}" d="${d}" marker-end="url(#${marker})"><title>${esc((e.from || '外部') + ' → ' + e.to + ' · ' + e.stream + (btype ? ' · ' + btype + '（v20 化学键）' : ''))}</title></path>`;
       const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 - 4;
       htm += `<text class="dw-edge-label" x="${mx.toFixed(1)}" y="${my.toFixed(1)}" text-anchor="middle">${esc(String(e.stream).slice(0, 28))}</text>`;
     });

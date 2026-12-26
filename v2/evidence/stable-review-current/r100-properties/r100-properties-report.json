@@ -192,13 +192,310 @@
       }
     },
     {
-      "name": "r100_04_no_page_errors",
+      "name": "r100_04_canvas_edges_render_v20_five_bond_semantics",
+      "ok": true,
+      "detail": {
+        "api": {
+          "ok": true,
+          "bonds": [
+            {
+              "from": "delta.gen",
+              "to": "materializer",
+              "stream": "entity.deltas",
+              "type": "氢键",
+              "ok": true,
+              "filter": {
+                "kind": "EntityDelta"
+              }
+            },
+            {
+              "from": "materializer",
+              "to": "dashboard_view",
+              "stream": "entity.snapshots",
+              "type": "配位键",
+              "ok": true,
+              "materializer": "materializer"
+            },
+            {
+              "from": "materializer",
+              "to": "materializer.record",
+              "stream": "entity.snapshots",
+              "type": "配位键",
+              "ok": true,
+              "materializer": "materializer"
+            },
+            {
+              "from": "exec.order",
+              "to": "dashboard_view",
+              "stream": "exec.order",
+              "type": "氢键",
+              "ok": true,
+              "filter": {
+                "kind": "OrderEvent"
+              }
+            },
+            {
+              "from": "exec.order",
+              "to": "factor.perf",
+              "stream": "exec.order",
+              "type": "氢键",
+              "ok": true,
+              "filter": {
+                "kind": "OrderEvent"
+              }
+            },
+            {
+              "from": "factor_calc",
+              "to": "dashboard_view",
+              "stream": "factor.ma20",
+              "type": "氢键",
+              "ok": true,
+              "filter": {
+                "kind": "FactorEvent"
+              }
+            },
+            {
+              "from": "factor_calc",
+              "to": "sink.factor",
+              "stream": "factor.ma20",
+              "type": "氢键",
+              "ok": true,
+              "filter": {
+                "kind": "FactorEvent"
+              }
+            },
+            {
+              "from": "factor.perf",
+              "to": "dashboard_view",
+              "stream": "factor.perf",
+              "type": "氢键",
+              "ok": true,
+              "filter": {
+                "kind": "PerformanceEvent"
+              }
+            },
+            {
+              "from": "factor.perf",
+              "to": "delay_feedback",
+              "stream": "factor.perf",
+              "type": "氢键",
+              "ok": true,
+              "filter": {
+                "kind": "PerformanceEvent"
+              }
+            },
+            {
+              "from": "src.signal",
+              "to": "dashboard_view",
+              "stream": "factor.signal",
+              "type": "氢键",
+              "ok": true,
+              "filter": {
+                "kind": "SignalEvent"
+              }
+            },
+            {
+              "from": "src.signal",
+              "to": "exec.order",
+              "stream": "factor.signal",
+              "type": "氢键",
+              "ok": true,
+              "filter": {
+                "kind": "SignalEvent"
+              }
+            },
+            {
+              "from": "delay_feedback",
+              "to": "dashboard_view",
+              "stream": "feedback.signal",
+              "type": "氢键",
+              "ok": true,
+              "filter": {
+                "kind": "FeedbackEvent"
+              }
+            },
+            {
+              "from": "delay_feedback",
+              "to": "src.signal",
+              "stream": "feedback.signal",
+              "type": "氢键",
+              "ok": true,
+              "filter": {
+                "kind": "FeedbackEvent"
+              }
+            },
+            {
+              "from": "tick_source",
+              "to": "factor_calc",
+              "stream": "market.bars",
+              "type": "金属键",
+              "ok": true,
+              "fanout": 2
+            },
+            {
+              "from": "tick_source",
+              "to": "signal_pool",
+              "stream": "market.bars",
+              "type": "金属键",
+              "ok": true,
+              "fanout": 2
+            },
+            {
+              "from": "meta.self",
+              "to": "term.display",
+              "stream": "meta.bodies.generated",
+              "type": "离子键",
+              "ok": true
+            },
+            {
+              "from": "meta.self",
+              "to": "term.display",
+              "stream": "meta.problems",
+              "type": "离子键",
+              "ok": true
+            },
+            {
+              "from": "meta.self",
+              "to": "term.display",
+              "stream": "meta.render.frames",
+              "type": "离子键",
+              "ok": true
+            },
+            {
+              "from": "signal_pool",
+              "to": "pool.drain",
+              "stream": "pool.signals",
+              "type": "氢键",
+              "ok": true,
+              "filter": {
+                "kind": "PoolEvent"
+              }
+            },
+            {
+              "from": "pool.command.feed",
+              "to": "pool.drain",
+              "stream": "pool.signals",
+              "type": "氢键",
+              "ok": true,
+              "filter": {
+                "kind": "PoolEvent"
+              }
+            },
+            {
+              "from": "signal_pool",
+              "to": "pool.command.feed",
+              "stream": "pool.signals.commands",
+              "type": "氢键",
+              "ok": true,
+              "filter": {
+                "kind": "PoolCommand"
+              }
+            },
+            {
+              "from": "signal_pool",
+              "to": "dashboard_view",
+              "stream": "pool.signals.drain",
+              "type": "氢键",
+              "ok": true,
+              "filter": {
+                "kind": "PoolEvent"
+              }
+            },
+            {
+              "from": "test.runner",
+              "to": "term.display",
+              "stream": "test.results",
+              "type": "离子键",
+              "ok": true
+            }
+          ],
+          "counts": {
+            "共价键": 0,
+            "离子键": 4,
+            "金属键": 2,
+            "氢键": 15,
+            "配位键": 2
+          },
+          "violations": [],
+          "types": [
+            "共价键",
+            "离子键",
+            "金属键",
+            "氢键",
+            "配位键"
+          ],
+          "streams": 24,
+          "bodies": 19
+        },
+        "edgeTotal": 32,
+        "labeled": 20,
+        "sample": [
+          {
+            "bond": "氢键",
+            "from": "factor_calc",
+            "to": "dashboard_view",
+            "cls": "dw-edge-line  bond-hydrogen"
+          },
+          {
+            "bond": "氢键",
+            "from": "signal_pool",
+            "to": "dashboard_view",
+            "cls": "dw-edge-line  bond-hydrogen"
+          },
+          {
+            "bond": "配位键",
+            "from": "materializer",
+            "to": "dashboard_view",
+            "cls": "dw-edge-line  bond-coordinate"
+          },
+          {
+            "bond": "氢键",
+            "from": "src.signal",
+            "to": "dashboard_view",
+            "cls": "dw-edge-line  bond-hydrogen"
+          },
+          {
+            "bond": "氢键",
+            "from": "exec.order",
+            "to": "dashboard_view",
+            "cls": "dw-edge-line  bond-hydrogen"
+          },
+          {
+            "bond": "氢键",
+            "from": "factor.perf",
+            "to": "dashboard_view",
+            "cls": "dw-edge-line  bond-hydrogen"
+          },
+          {
+            "bond": "氢键",
+            "from": "delay_feedback",
+            "to": "dashboard_view",
+            "cls": "dw-edge-line  bond-hydrogen"
+          },
+          {
+            "bond": "氢键",
+            "from": "factor.perf",
+            "to": "delay_feedback",
+            "cls": "dw-edge-line  bond-hydrogen"
+          }
+        ],
+        "types": [
+          "氢键",
+          "配位键",
+          "金属键",
+          "离子键"
+        ],
+        "cssBond": "rgb(91, 141, 239)"
+      }
+    },
+    {
+      "name": "r100_05_no_page_errors",
       "ok": true,
       "detail": []
     }
   ],
   "page_errors": [],
-  "passed": 4,
-  "total": 4,
+  "passed": 5,
+  "total": 5,
   "all_ok": true
 }

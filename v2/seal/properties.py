@@ -192,3 +192,101 @@ def derive_properties(body: dict[str, Any]) -> dict[str, Any]:
         "family": family,
         "layers_total": len(LAYERS),
     }
+
+
+# ---------------------------------------------------------------- v20.0 化学键派生
+BOND_TYPES = ("共价键", "离子键", "金属键", "氢键", "配位键")
+
+
+def _flatten_bodies(bodies: list[Any]) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+
+    def walk(node: Any) -> None:
+        if not isinstance(node, dict):
+            return
+        out.append(node)
+        for child in _as_list(node.get("children")):
+            walk(child)
+
+    for b in bodies:
+        walk(b)
+    return out
+
+
+def _has_delay(body: dict[str, Any]) -> bool:
+    params = body.get("params") if isinstance(body.get("params"), dict) else {}
+    delay = params.get("delay")
+    return bool(isinstance(delay, (int, float)) and not isinstance(delay, bool) and delay > 0 and _as_list(body.get("timer")))
+
+
+def derive_bonds(config: dict[str, Any]) -> dict[str, Any]:
+    """v20.0 §3 化学键 = 流契约：从真实 produce/subscribe/filter/materializer/delay 推导五类键并校验。"""
+    bodies = _flatten_bodies(list(config.get("bodies") or []))
+    by_id = {str(b.get("id") or ""): b for b in bodies if b.get("id")}
+    stream_cfg = {str(s.get("name")): s for s in (config.get("streams") or []) if isinstance(s, dict) and s.get("name")}
+    produces: dict[str, list[str]] = {}
+    subs: dict[str, list[tuple[str, Any]]] = {}
+    for bid, body in by_id.items():
+        for item in _as_list(body.get("produce")):
+            name = str(item.get("stream") if isinstance(item, dict) else item)
+            if name:
+                produces.setdefault(name, []).append(bid)
+        for item in _as_list(body.get("subscribe")):
+            name = str(item.get("stream") if isinstance(item, dict) else item)
+            if name:
+                subs.setdefault(name, []).append((bid, item))
+
+    def mutual(a: str, b: str) -> bool:
+        if a == b:
+            return False
+        a_sub = {str(x.get("stream") if isinstance(x, dict) else x) for x in _as_list(by_id[a].get("subscribe"))}
+        b_sub = {str(x.get("stream") if isinstance(x, dict) else x) for x in _as_list(by_id[b].get("subscribe"))}
+        a_prod = {str(x.get("stream") if isinstance(x, dict) else x) for x in _as_list(by_id[a].get("produce"))}
+        b_prod = {str(x.get("stream") if isinstance(x, dict) else x) for x in _as_list(by_id[b].get("produce"))}
+        return bool((a_sub & b_prod) and (b_sub & a_prod))
+
+    bonds: list[dict[str, Any]] = []
+    violations: list[dict[str, str]] = []
+    seen: set[tuple[str, str, str, str]] = set()
+    for stream in sorted(set(produces) | set(subs)):
+        producers = produces.get(stream, [])
+        consumers = subs.get(stream, [])
+        plain_ids = [sid for sid, item in consumers if not (isinstance(item, dict) and item.get("filter") not in (None, {}, []))]
+        for pid in producers:
+            pbody = by_id[pid]
+            for sid, item in consumers:
+                if sid == pid:
+                    continue
+                sub_filter = item.get("filter") if isinstance(item, dict) else None
+                bid_key = (pid, sid, stream, "")
+                if mutual(pid, sid):
+                    btype = "共价键"
+                    ok = _has_delay(pbody) or _has_delay(by_id[sid])
+                elif str((pbody.get("behavior") or {}).get("kind") or "") == "materializer":
+                    btype, ok = "配位键", True
+                elif sub_filter not in (None, {}, []):
+                    btype, ok = "氢键", True
+                elif len(plain_ids) > 1 and len(producers) == 1:
+                    btype, ok = "金属键", True
+                else:
+                    btype, ok = "离子键", True
+                key = (pid, sid, stream, btype)
+                if key in seen:
+                    continue
+                seen.add(key)
+                row = {"from": pid, "to": sid, "stream": stream, "type": btype, "ok": bool(ok)}
+                if btype == "金属键":
+                    row["fanout"] = len(plain_ids)
+                if btype == "氢键":
+                    row["filter"] = sub_filter
+                if btype == "配位键":
+                    row["materializer"] = pid
+                if btype == "共价键":
+                    row["delay_from"] = pid if _has_delay(pbody) else (sid if _has_delay(by_id[sid]) else None)
+                bonds.append(row)
+                if not ok:
+                    violations.append({"rule": "CHEM-R9", "where": f"{pid}|{sid}",
+                                       "detail": f"{btype} ({stream}) 缺少显式延迟/缓冲统一体打断（params.delay>0 且 timer）"})
+    counts = {t: sum(1 for b in bonds if b["type"] == t) for t in BOND_TYPES}
+    return {"ok": not violations, "bonds": bonds, "counts": counts, "violations": violations,
+            "types": list(BOND_TYPES), "streams": len(stream_cfg), "bodies": len(by_id)}

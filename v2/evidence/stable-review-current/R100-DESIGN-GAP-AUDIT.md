@@ -63,3 +63,18 @@
   2. 点选 `factor_calc`，检查器填 `timer=2,tick` → 实时校验响应重算性质，卡片徽标切换为 **纯池 · 价2 · 稳定**，`initiative=true`，标题/class 同步；
   3. 清空 `#f-timer` → 实时重算回 **有状态统一体**，`initiative=false`，验证字段清空真实生效；
   4. 无 pageerror。
+
+### R100-GAP-3 · v20.0 五类化学键派生 + 分子结构边语义可视化（V5/V12/V13/V14）
+
+- 设计依据：`docs/deepseek_txt_20261212_200115.txt` §3（共价/离子/金属/氢/配位五种键与精确规则）、§8 验证表、V5/V12/V13/V14。
+- 实现：
+  - `v2/seal/properties.py` 新增纯函数 `derive_bonds(config)`：从真实 `produce/subscribe/filter/materializer/params.delay+timer` 推导全部流契约键型：
+    - 共价键：双向订阅（A↔B），必须有显式延迟/缓冲统一体（`params.delay>0` 且有 timer），否则产出 `CHEM-R9` 违规；记录 `delay_from`；
+    - 离子键：单向投递（只发/只收）；
+    - 金属键：单源多无过滤订阅者扇出，记录 `fanout`；
+    - 氢键：订阅声明 filter，记录 filter 条件；
+    - 配位键：`behavior.kind=materializer` 中介转换载荷语义，记录 materializer。
+  - `v2/workbench.py` `state()` 返回 `chemistry = derive_bonds(config)`（真实键清单/计数/违规/五类类型）。
+  - `v2/terminal/static/design-workbench.js`：边渲染读取 `wbState.chemistry.bonds`，为内部边写 `data-bond`、`bond-covalent/ionic/metallic/hydrogen/coordinate` class 与 title 中文键型；`workbench.css` 五色键型样式（真实流契约→分子结构图键型）。
+- 测试：`test_r100_protocol_properties.py` 新增 2 条（合成五键型+无延迟共价键 CHEM-R9 拦截+有延迟通过+金属扇出数；真实 Workbench.state chemistry 与画布边静态契约），R100+R99 共 **9 passed**。
+- 真实 Chromium probe 扩为 **5/5 PASS，page_errors=[]**：真实接口 `chemistry.ok=true, bonds=23, types=五类`；DOM 20 条画布内部边带真实 `data-bond`（氢键/配位键/金属键/离子键），外部/子体边不误标，边 class 与五色 CSS 生效；测试截图 `04` 更新。

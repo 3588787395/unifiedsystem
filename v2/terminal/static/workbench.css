@@ -266,3 +266,10 @@ body.wb-open.mode-observe #observe-overlay {
 .dw-props-badge.props-unstable { border-color: #b94b4b; color: #ffb3b3; background: #2a1215; }
 .dw-node.props-stable { box-shadow: 0 0 0 1px rgba(47, 155, 107, .45), 0 8px 20px rgba(0, 0, 0, .35); }
 .dw-node.props-unstable { box-shadow: 0 0 0 1px rgba(185, 75, 75, .65), 0 8px 20px rgba(0, 0, 0, .35); }
+
+/* R100 v20.0 化学键可视化：流契约边 = 分子结构图键型 */
+.dw-edge-line.bond-covalent { stroke: #f0c453; }
+.dw-edge-line.bond-ionic { stroke: #5b8def; }
+.dw-edge-line.bond-metallic { stroke: #c78bff; }
+.dw-edge-line.bond-hydrogen { stroke: #5fe0d0; }
+.dw-edge-line.bond-coordinate { stroke: #ff9a5a; }
