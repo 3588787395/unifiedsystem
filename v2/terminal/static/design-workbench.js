@@ -267,7 +267,7 @@
     let rcBadge = '';
     if (rc) {
       const hotN = Number((rc.hot_updates && rc.hot_updates.length) || rc.hot_count || 0);
-      const rcLabel = dis ? ((rc.backlog_depth || 0) > 0 ? `积压 ${rc.backlog_depth}` : '运行态禁用') : ((rc.replayed || 0) > 0 ? `已恢复 回放${rc.replayed}` : (hotN > 0 ? `热更 ${hotN}` : ''));
+      const rcLabel = dis ? ((rc.backlog_depth || 0) > 0 ? `积压 ${rc.backlog_depth}` : '运行态禁用') : (hotN > 0 ? `热更 ${hotN}` : ((rc.replayed || 0) > 0 ? `已恢复 回放${rc.replayed}` : ''));
       const rcDetail = `ControlEvent 运行态：enabled=${rc.enabled} backlog=${rc.backlog_depth || 0} dropped=${rc.dropped || 0} replayed=${rc.replayed || 0} hot_updates=${hotN}`;
       if (rcLabel) rcBadge = `<span class="dw-ctrl-badge" title="${esc(rcDetail)}">${esc(rcLabel)}</span>`;
     }
@@ -869,12 +869,16 @@
     try {
       const res = await fetch('/api/workbench/control?id=' + encodeURIComponent(id));
       const j = await res.json();
-      if (j && j.ok) { rememberRuntimeControl(id, j); renderAll(); }
+      if (j && j.ok) {
+        rememberRuntimeControl(id, j); renderAll();
+        // R97 实机发现：禁用期间真实积压会持续增长，徽标必须周期读取真实运行期而非只在禁用瞬间读一次
+        if (j.enabled === false) scheduleRuntimeRefresh(id, 900);
+      }
       return j;
     } catch (e) { return null; }
   }
   function queueRuntimeControl(action, id) {
-    window.__ctrlChain = (window.__ctrlChain || Promise.resolve()).then(() => postJson('/api/workbench/control', { action, id, reason: '画布历史撤销/重做' })).then((r) => { rememberRuntimeControl(id, r); renderAll(); return r; }).catch(() => null);
+    window.__ctrlChain = (window.__ctrlChain || Promise.resolve()).then(() => postJson('/api/workbench/control', { action, id, reason: '画布历史撤销/重做' })).then((r) => { rememberRuntimeControl(id, r); if (r && r.enabled === false) scheduleRuntimeRefresh(id, 900); renderAll(); return r; }).catch(() => null);
     return window.__ctrlChain;
   }
   function restoreCanvasSnapshot(snap) {

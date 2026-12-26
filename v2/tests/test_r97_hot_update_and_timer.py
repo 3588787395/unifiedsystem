@@ -174,7 +174,7 @@ def test_r97_static_contracts_ui_hot_update_and_real_control_plane():
     assert "heap.unregister(bid)" in ctrl and "heap.register(bid" in ctrl
     assert "act: 'hot-update'" in js and "热更新参数/周期 hot_update" in js
     assert "action: 'hot_update'" in js and "payload.timer = obj.timer" in js
-    assert "hotN > 0 ? `热更 ${hotN}`" in js
+    assert "hotN > 0 ? `热更 ${hotN}`" in js and "if (j.enabled === false) scheduleRuntimeRefresh(id, 900);" in js
     assert "hot_updates: Array.isArray(r.hot_updates)" in js
 
 
