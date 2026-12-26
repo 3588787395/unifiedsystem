@@ -26,10 +26,12 @@ DEFAULT_BACKLOG_CAPACITY = 64
 class ControlPlane:
     """绑定到单个 Engine 的运行期控制面（不侵入 Engine 源码）。"""
 
-    def __init__(self, engine: Any, capacity: int = DEFAULT_BACKLOG_CAPACITY, history_limit: int = 256) -> None:
+    def __init__(self, engine: Any, capacity: int = DEFAULT_BACKLOG_CAPACITY, history_limit: int = 256,
+                 rebuild_fn: Any = None) -> None:
         if isinstance(capacity, bool) or not isinstance(capacity, int) or capacity <= 0:
             raise ValueError("ControlPlane capacity 必须是正整数")
         self.engine = engine
+        self.rebuild_fn = rebuild_fn
         self.default_capacity = capacity
         self.history_limit = history_limit
         self.states: dict[str, dict[str, Any]] = {}
@@ -251,11 +253,13 @@ class ControlPlane:
             return {"ok": True, "runtime": True, "id": bid, **self._public(st), "replayed": replayed,
                     "outputs": outputs, "errors": errors, "event": ev}
 
-    def hot_update(self, body_id: str, params: dict[str, Any] | None = None, reason: str = "", actor: str = "control") -> dict[str, Any]:
-        """ControlEvent 热更新：校验 control 模块后发布 Control 类事件并登记运行期覆盖项。
+    def hot_update(self, body_id: str, params: dict[str, Any] | None = None, reason: str = "", actor: str = "control",
+                   timer: dict[str, Any] | None = None) -> dict[str, Any]:
+        """ControlEvent 热更新：校验 control 模块后发布 Control 类事件并真实重建活动实例参数闭包。
 
-        不重写冻结引擎：覆盖项记录在控制面/统一体 definition 的 control_overrides，供运行期观测与后续重建读取；
-        当前活动实例的生成函数闭包不重建，真实参数生效仍需走候选→发布管线。
+        R97 起不再只登记 control_overrides：若构造时提供 rebuild_fn(body, merged_params)->fn，
+        则合并旧参数与新参数、重建运行期 fn 并切换 BodyInstance.fn；禁用态下重建的是门闸内保存的
+        原始 fn，启用回放时直接使用新参数闭包。重建失败时返回 WB-CTRL-PARAM 且不改动活动实例。
         """
         bid = str(body_id or "")
         body = self._body(bid)
@@ -268,12 +272,107 @@ class ControlPlane:
             params = {}
         if not isinstance(params, dict):
             return {"ok": False, "runtime": True, "problems": [{"rule": "WB-CTRL", "where": bid, "detail": "热更新 params 必须是对象"}]}
+        if timer is not None and not isinstance(timer, dict):
+            return {"ok": False, "runtime": True, "problems": [{"rule": "WB-CTRL", "where": bid, "detail": "热更新 timer 必须是 {kind: interval} 对象"}]}
         with self.lock:
             now = float(self.engine.clock())
+            timer_applied = False
+            timer_specs_now: list[dict[str, Any]] | None = None
+            if timer:
+                if not self._modules(body).get("timer", True):
+                    return {"ok": False, "runtime": True, "applied": False, "timer_applied": False,
+                            "problems": [{"rule": "WB-CTRL-TERM", "where": bid,
+                                          "detail": "统一体 timer 模块已关闭（M6），拒绝动态改周期"}]}
+                try:
+                    def_timer = (body.definition.get("timer") if isinstance(getattr(body, "definition", None), dict) else None) or {}
+                    specs = [dict(x) for x in (def_timer.get("specs") or []) if isinstance(x, dict)]
+                except Exception:
+                    specs = []
+                by_kind = {str(x.get("kind")): x for x in specs if x.get("kind")}
+                for kind, iv in timer.items():
+                    if str(kind) not in by_kind:
+                        return {"ok": False, "runtime": True, "applied": False, "timer_applied": False,
+                                "problems": [{"rule": "WB-CTRL-TIMER", "where": bid,
+                                              "detail": f"定时规格不存在: {kind}（可用: {sorted(by_kind)}）"}]}
+                    if isinstance(iv, bool) or not isinstance(iv, (int, float)) or not (float(iv) > 0) or float(iv) == float("inf"):
+                        return {"ok": False, "runtime": True, "applied": False, "timer_applied": False,
+                                "problems": [{"rule": "WB-CTRL-TIMER", "where": bid,
+                                              "detail": f"定时周期必须是正有限数: {kind}={iv!r}"}]}
+                heap = getattr(self.engine, "timer", None)
+                if heap is None or not hasattr(heap, "unregister") or not hasattr(heap, "register"):
+                    return {"ok": False, "runtime": True, "applied": False, "timer_applied": False,
+                            "problems": [{"rule": "WB-CTRL-TIMER", "where": bid, "detail": "引擎定时器堆不可用"}]}
+                for kind, iv in timer.items():
+                    by_kind[str(kind)]["interval"] = iv
+                # 先移除旧条目，再按新周期注册（不触碰冻结的 v2/engine/timer.py）
+                heap.unregister(bid)
+                for spec in specs:
+                    end = float("inf") if spec.get("end_time") == "inf" else float(spec["end_time"])
+                    if not heap.register(bid, str(spec["kind"]), float(spec["interval"]), end, now):
+                        return {"ok": False, "runtime": True, "applied": False, "timer_applied": False,
+                                "problems": [{"rule": "WB-CTRL-TIMER", "where": bid,
+                                              "detail": f"定时器重新注册被拒绝: {spec.get('kind')}"}]}
+                timer_specs_now = specs
+                timer_applied = True
             st = self.states.setdefault(bid, {"backlog": deque(), "capacity": self._capacity_for(body, None), "dropped": 0,
                                                "queued_total": 0, "replayed": 0, "hot_updates": [], "enabled": True,
                                                "disabled_at": None, "enabled_at": None, "original_fn": body.fn})
-            upd = {"ts": now, "params": copy.deepcopy(params), "reason": str(reason or ""), "actor": str(actor or "control")}
+            old_params: dict[str, Any] = {}
+            try:
+                cfg = body.body_config() if hasattr(body, "body_config") else {}
+                if isinstance(cfg, dict) and isinstance(cfg.get("params"), dict):
+                    old_params.update(cfg["params"])
+            except Exception:
+                pass
+            try:
+                if isinstance(getattr(body, "definition", None), dict) and isinstance(body.definition.get("params"), dict):
+                    old_params.update(body.definition["params"])
+            except Exception:
+                pass
+            merged = dict(old_params)
+            merged.update(copy.deepcopy(params))
+            applied = False
+            rebuilt = None
+            if callable(self.rebuild_fn):
+                try:
+                    rebuilt = self.rebuild_fn(body, merged)
+                    if not callable(rebuilt):
+                        raise TypeError("rebuild_fn 未返回可调用 fn")
+                    applied = True
+                except Exception as exc:
+                    return {"ok": False, "runtime": True, "applied": False,
+                            "problems": [{"rule": "WB-CTRL-PARAM", "where": bid,
+                                          "detail": f"热更新参数重建失败: {type(exc).__name__}: {exc}"}]}
+            elif hasattr(body, "rebuild_params") and callable(getattr(body, "rebuild_params")):
+                try:
+                    rebuilt = body.rebuild_params(merged)
+                    applied = callable(rebuilt)
+                except Exception as exc:
+                    return {"ok": False, "runtime": True, "applied": False,
+                            "problems": [{"rule": "WB-CTRL-PARAM", "where": bid,
+                                          "detail": f"热更新参数重建失败: {type(exc).__name__}: {exc}"}]}
+            if timer_applied and timer_specs_now is not None:
+                try:
+                    if isinstance(getattr(body, "definition", None), dict):
+                        body.definition.setdefault("timer", {})["specs"] = copy.deepcopy(timer_specs_now)
+                    if hasattr(body, "_body_config") and isinstance(body._body_config, dict):
+                        body._body_config["timer"] = copy.deepcopy(timer_specs_now)
+                except Exception:
+                    pass
+            if applied and rebuilt is not None:
+                disabled = not bool(st.get("enabled", True))
+                st["original_fn"] = rebuilt
+                body.fn = self._make_gate(bid, rebuilt) if disabled else rebuilt
+                try:
+                    if hasattr(body, "_body_config") and isinstance(body._body_config, dict):
+                        body._body_config["params"] = dict(merged)
+                    if isinstance(getattr(body, "definition", None), dict):
+                        body.definition["params"] = dict(merged)
+                except Exception:
+                    pass
+            upd = {"ts": now, "params": copy.deepcopy(params), "merged_params": copy.deepcopy(merged),
+                   "timer": copy.deepcopy(timer) if timer else None, "timer_applied": bool(timer_applied),
+                   "reason": str(reason or ""), "actor": str(actor or "control"), "applied": bool(applied)}
             st.setdefault("hot_updates", []).append(upd)
             st["hot_updates"] = st["hot_updates"][-20:]
             try:
@@ -283,9 +382,14 @@ class ControlPlane:
                         body.definition["control_overrides"].update(copy.deepcopy(params))
             except Exception:
                 pass
-            ev = self._emit("hot_update", bid, reason, actor, {"params": copy.deepcopy(params)})
+            ev = self._emit("hot_update", bid, reason, actor, {"params": copy.deepcopy(params),
+                                                               "merged_params": copy.deepcopy(merged),
+                                                               "timer": copy.deepcopy(timer) if timer else None,
+                                                               "timer_applied": bool(timer_applied),
+                                                               "applied": bool(applied)})
             st["last_event"] = ev
             return {"ok": True, "runtime": True, "id": bid, "enabled": bool(st.get("enabled", True)),
+                    "applied": bool(applied), "timer_applied": bool(timer_applied), "params": dict(merged),
                     "hot_updates": list(st["hot_updates"]), "event": ev}
 
 

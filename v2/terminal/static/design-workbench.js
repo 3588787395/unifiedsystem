@@ -266,8 +266,9 @@
     const rc = runtimeControl[n.id];
     let rcBadge = '';
     if (rc) {
-      const rcLabel = dis ? ((rc.backlog_depth || 0) > 0 ? `积压 ${rc.backlog_depth}` : '运行态禁用') : ((rc.replayed || 0) > 0 ? `已恢复 回放${rc.replayed}` : '');
-      const rcDetail = `ControlEvent 运行态：enabled=${rc.enabled} backlog=${rc.backlog_depth || 0} dropped=${rc.dropped || 0} replayed=${rc.replayed || 0}`;
+      const hotN = Number((rc.hot_updates && rc.hot_updates.length) || rc.hot_count || 0);
+      const rcLabel = dis ? ((rc.backlog_depth || 0) > 0 ? `积压 ${rc.backlog_depth}` : '运行态禁用') : ((rc.replayed || 0) > 0 ? `已恢复 回放${rc.replayed}` : (hotN > 0 ? `热更 ${hotN}` : ''));
+      const rcDetail = `ControlEvent 运行态：enabled=${rc.enabled} backlog=${rc.backlog_depth || 0} dropped=${rc.dropped || 0} replayed=${rc.replayed || 0} hot_updates=${hotN}`;
       if (rcLabel) rcBadge = `<span class="dw-ctrl-badge" title="${esc(rcDetail)}">${esc(rcLabel)}</span>`;
     }
     let htm = `<div class="dw-node ${st.dot} ${n.draft ? 'draft' : ''} ${dis ? 'disabled' : ''} ${activeId === n.id ? 'active' : ''} ${multiSelected.has(n.id) ? 'multi-selected' : ''} ${co ? 'collapsed' : ''}" data-node-id="${esc(n.id)}" data-draft="${n.draft ? 1 : 0}" data-fn="${esc(b.fn || '')}" data-role="${esc(b.role || '')}" style="left:${n.x}px;top:${n.y}px;width:${NODE_W}px;height:${h}px">`;
@@ -577,6 +578,7 @@
       { act: 'insert-child', label: '插入子体' },
       { sep: true },
       { act: 'disable', label: dis ? '启用 enable' : '禁用 disable' },
+      { act: 'hot-update', label: '热更新参数/周期 hot_update' },
       { act: 'copy', label: '复制为草稿' },
       { act: 'snapshot', label: '查看生成物/快照' },
       { act: 'problems', label: '查看问题' },
@@ -733,6 +735,41 @@
       tip((willDisable ? '已禁用（运行态+画布） ' : '已启用（运行态+画布） ') + id + extra, 'ok');
       return;
     }
+    if (act === 'hot-update') {
+      const n = nodes.find((x) => x.id === id);
+      const rawBody = (n && (n.body || {})) || {};
+      const timerNow = {};
+      ((rawBody.timer && rawBody.timer.specs) || rawBody.timer || []).forEach((t) => { if (t && t.kind) timerNow[t.kind] = t.interval; });
+      const suggested = JSON.stringify({ params: clone(rawBody.params || {}), timer: timerNow });
+      const raw = await promptText('热更新参数/定时周期 JSON（params 对象 / timer {kind: interval}）', suggested, '{"params":{"window":10},"timer":{"pull_bars":2}}');
+      if (!raw) { tip('已取消热更新', ''); return; }
+      let obj;
+      try { obj = JSON.parse(raw); } catch (e) { tip('热更新 JSON 解析失败: ' + e.message, 'bad'); return; }
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) { tip('热更新内容必须是 JSON 对象', 'bad'); return; }
+      const hasEnvelope = Object.prototype.hasOwnProperty.call(obj, 'params') || Object.prototype.hasOwnProperty.call(obj, 'timer');
+      const payload = { action: 'hot_update', id, params: hasEnvelope ? (obj.params || {}) : obj, reason: '画布右键热更新' };
+      if (hasEnvelope && obj.timer && typeof obj.timer === 'object') payload.timer = obj.timer;
+      const r = await postJson('/api/workbench/control', payload);
+      if (!r || r.ok === false) {
+        const why = ((r && r.problems && r.problems[0] && r.problems[0].detail) || (r && r.detail) || '热更新被拒绝');
+        outPrint(r, false); tip('热更新失败: ' + why, 'bad'); return;
+      }
+      // 开发即可视化：运行期热更新成功后，本地画布卡片立即反映真实生效参数/周期（renderAll 从 wbState 重建节点）
+      const hn = nodes.find((x) => x.id === id);
+      const he = ((wbState && wbState.bodies) || []).find((b) => b.id === id);
+      [hn && hn.body, he && (he.raw || he)].filter(Boolean).forEach((hb) => {
+        if (r.applied === true) hb.params = Object.assign({}, hb.params || {}, r.params || payload.params || {});
+        if (r.timer_applied === true && payload.timer) {
+          const specs = (hb.timer && hb.timer.specs) || hb.timer || [];
+          specs.forEach((t) => { if (t && Object.prototype.hasOwnProperty.call(payload.timer, t.kind)) t.interval = payload.timer[t.kind]; });
+        }
+      });
+      if (he && r.applied === true) he.params = Object.assign({}, he.params || {}, r.params || payload.params || {});
+      rememberRuntimeControl(id, r);
+      renderAll(); outPrint(r, true);
+      tip(`已热更新 ${id} · 参数生效=${r.applied === true} 周期生效=${r.timer_applied === true}`, 'ok');
+      return;
+    }
     if (act === 'problems') {
       const n = nodes.find((x) => x.id === id); if (!n) return;
       const entry = ((wbState && wbState.bodies) || []).find((b) => b.id === id);
@@ -821,7 +858,8 @@
   function rememberRuntimeControl(id, r) {
     if (!r || r.ok !== true) return;
     clearTimeout(runtimeTimers[id]);
-    runtimeControl[id] = { enabled: r.enabled !== false, backlog_depth: Number(r.backlog_depth || 0), dropped: Number(r.dropped || 0), replayed: Number(r.replayed || 0), capacity: r.capacity || null };
+    const prev = runtimeControl[id] || {};
+    runtimeControl[id] = Object.assign({}, prev, { enabled: r.enabled !== false, backlog_depth: Number(r.backlog_depth !== undefined ? r.backlog_depth : (prev.backlog_depth || 0)), dropped: Number(r.dropped !== undefined ? r.dropped : (prev.dropped || 0)), replayed: Number(r.replayed !== undefined ? r.replayed : (prev.replayed || 0)), capacity: r.capacity || prev.capacity || null, hot_updates: Array.isArray(r.hot_updates) ? r.hot_updates : (prev.hot_updates || []) });
   }
   function scheduleRuntimeRefresh(id, ms = 900) {
     clearTimeout(runtimeTimers[id]);
@@ -1537,7 +1575,7 @@
     tip: (t, cls) => tip(t, cls || ''),
     fitWithFeedback: () => { fit(); announceView('已适应自由设计画布 · ' + Math.round(zoom * 100) + '%'); },
     zoomWithFeedback: (factor) => { zoomAt(factor); announceView('设计画布缩放 · ' + Math.round(zoom * 100) + '%'); },
-    get nodes() { return nodes.map((n) => ({ id: n.id, x: n.x, y: n.y, draft: n.draft, subscribe: streamsOf(n.body, 'subscribe'), produce: streamsOf(n.body, 'produce') })); },
+    get nodes() { return nodes.map((n) => ({ id: n.id, x: n.x, y: n.y, draft: n.draft, subscribe: streamsOf(n.body, 'subscribe'), produce: streamsOf(n.body, 'produce'), params: clone((n.body && n.body.params) || {}), timer: clone((n.body && (n.body.timer && n.body.timer.specs || n.body.timer)) || []) })); },
     get edges() { return edges.map((e) => ({ from: e.from, to: e.to, stream: e.stream, external: !!e.external })); },
     get layout() { return layout; },
     get view() { return { zoom, panX, panY, mode, activeId, drafts: [...drafts.keys()], selected: [...multiSelected], history: layoutPast.length, future: layoutFuture.length, spaceHeld, marquee: !!marquee, disabled: [...(layout.resources.disabled || [])], control: clone(runtimeControl), zoomLimits: { min: ZOOM_MIN, max: ZOOM_MAX } }; },

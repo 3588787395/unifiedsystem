@@ -930,10 +930,53 @@ class Workbench:
                               for s in (b.get(kind) or []) if isinstance(s, dict)]}
         states = self.lifecycle._states()
         next_trigger = []
+        # R97：next_trigger 只读槽优先反映真实运行期唯一 TimerHeap 的当前调度（含 Control hot_update 改周期），
+        # 只有未加载运行期时才回退到配置静态估算。
+        rt = self.runtime if isinstance(self.runtime, dict) else {}
+        rt_engine = rt.get("engine")
+        rt_clock = None
+        heap_sched: dict[tuple[str, str], dict[str, Any]] = {}
+        if rt_engine is not None:
+            try:
+                rt_clock = rt_engine.clock()
+            except Exception:
+                rt_clock = None
+            try:
+                for item in list(getattr(getattr(rt_engine, "timer", None), "_heap", []) or []):
+                    if isinstance(item, tuple) and len(item) >= 6:
+                        _next, _seq, _bid, _kind, _iv, _end = item[:6]
+                        prev = heap_sched.get((str(_bid), str(_kind)))
+                        if prev is None or float(_next) < float(prev["next_trigger"]):
+                            heap_sched[(str(_bid), str(_kind))] = {"next_trigger": float(_next), "interval": float(_iv),
+                                                                  "end_time": "inf" if float(_end) == float("inf") else float(_end)}
+            except Exception:
+                heap_sched = {}
         for b in bodies:
+            bid = str(b.get("id") or "")
+            rt_timers = []
+            try:
+                rt_body = (getattr(rt_engine, "bodies", {}) or {}).get(bid) if rt_engine is not None else None
+                if rt_body is not None and isinstance(getattr(rt_body, "definition", None), dict):
+                    rt_timers = ((rt_body.definition.get("timer") or {}).get("specs") or [])
+            except Exception:
+                rt_timers = []
+            rt_by_kind = {str(x.get("kind")): x for x in rt_timers if isinstance(x, dict) and x.get("kind")}
             for t in b.get("timer") or []:
-                next_trigger.append({"body": b.get("id"), "kind": t.get("kind"), "interval": t.get("interval"),
-                                     "end_time": t.get("end_time"), "next_trigger": time.time() + float(t.get("interval") or 1), "readonly": True})
+                kind = str(t.get("kind") or "")
+                live = rt_by_kind.get(kind) or {}
+                interval = live.get("interval", t.get("interval"))
+                end_time = live.get("end_time", t.get("end_time"))
+                hs = heap_sched.get((bid, kind))
+                if hs is not None:
+                    next_ts = hs["next_trigger"]
+                    source = "timer_heap"
+                else:
+                    base = float(rt_clock) if isinstance(rt_clock, (int, float)) else time.time()
+                    next_ts = base + float(interval or 1)
+                    source = "static_fallback"
+                next_trigger.append({"body": bid, "kind": kind, "interval": interval, "end_time": end_time,
+                                     "next_trigger": next_ts, "next_trigger_source": source,
+                                     "runtime_scheduled": hs is not None, "readonly": True})
         return {"ok": True, "slots": ["id", "fn", "state", "subscribe", "produce", "timer", "children", "ui"],
                 "topology": topology, "streams": [s.get("name") for s in config.get("streams") or []],
                 "next_triggers": next_trigger, "layout": self.layout_state(), "collab": self.collab("list"),
@@ -1490,7 +1533,26 @@ class Workbench:
             if engine is None:
                 return None
             from .runtime.control import ControlPlane
-            self._control = ControlPlane(engine)
+            runtime = self.runtime if isinstance(self.runtime, dict) else {}
+
+            def _rebuild_hot_fn(body, merged_params):
+                loader = runtime.get("loader")
+                if loader is None:
+                    raise RuntimeError("运行期资源加载器不可用，无法重建热更新 fn")
+                cfg: dict[str, Any] = {}
+                try:
+                    if hasattr(body, "body_config"):
+                        cfg = dict(body.body_config() or {})
+                except Exception:
+                    cfg = {}
+                if not cfg:
+                    cfg = {"id": getattr(body, "id", ""), "fn": (getattr(body, "definition", {}) or {}).get("fn", "")}
+                cfg["params"] = dict(merged_params or {})
+                if isinstance(getattr(body, "definition", None), dict) and body.definition.get("behavior") is not None:
+                    cfg["behavior"] = body.definition.get("behavior")
+                return loader.lookup_body(cfg)
+
+            self._control = ControlPlane(engine, rebuild_fn=_rebuild_hot_fn)
             try:
                 setattr(engine, "_control_plane", self._control)
             except Exception:
@@ -1541,7 +1603,9 @@ class Workbench:
         if action == "hot_update":
             if bid not in (getattr(engine, "bodies", {}) or {}):
                 return {"ok": False, "runtime": True, "problems": [{"rule": "WB-CTRL", "where": bid, "detail": "统一体不存在于运行期"}]}
-            return plane.hot_update(bid, params=data.get("params") or {}, reason=reason, actor=actor)
+            timer = data.get("timer")
+            return plane.hot_update(bid, params=data.get("params") or {}, reason=reason, actor=actor,
+                                    timer=timer if isinstance(timer, dict) else None)
         return {"ok": False, "problems": [{"rule": "WB-CTRL", "where": action, "detail": "未知控制动作（支持 status/list/disable/enable/hot_update）"}]}
 
     # ---- Definition API 统一入口（UI / CLI / AI / HTTP 共用）----

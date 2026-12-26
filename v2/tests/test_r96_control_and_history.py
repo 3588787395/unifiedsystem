@@ -109,12 +109,15 @@ def test_workbench_control_api_really_toggles_running_engine_and_layout():
         assert engine.bodies["factor_calc"].fn is not orig_fn
         assert "factor_calc" in wb.control({"action": "status"})["layout_disabled"]
         assert wb.control({"action": "status", "id": "factor_calc"})["enabled"] is False
-        # hot update emits ControlEvent and records override while disabled is preserved
+        # hot update emits ControlEvent and rebuilds the pending original fn while disabled
         h = wb.control({"action": "hot_update", "id": "factor_calc", "params": {"window": 7}, "reason": "r96 hot"})
-        assert h["ok"] and h["event"]["event"]["category"] == "Control" and h["event"]["event"]["payload"]["action"] == "hot_update"
+        assert h["ok"] and h["applied"] is True and h["timer_applied"] is False
+        assert h["event"]["event"]["category"] == "Control" and h["event"]["event"]["payload"]["action"] == "hot_update"
+        assert h["event"]["event"]["payload"]["applied"] is True
         e = wb.control({"action": "enable", "id": "factor_calc", "reason": "r96 recover"})
         assert e["ok"] and e["runtime"] is True and e["enabled"] is True and e["replayed"] == 0
-        assert engine.bodies["factor_calc"].fn is orig_fn
+        assert engine.bodies["factor_calc"].fn is not orig_fn, "hot update must swap in rebuilt parameter closure"
+        assert engine.bodies["factor_calc"].body_config()["params"]["window"] == 7
         assert "factor_calc" not in wb.control({"action": "status"})["layout_disabled"]
     finally:
         shutil.rmtree(td, ignore_errors=True)
