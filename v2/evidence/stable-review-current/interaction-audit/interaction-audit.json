@@ -1,7 +1,7 @@
 {
   "schema": "v2.interaction-audit.v1",
-  "generated_at": "2026-12-26T12:29:10+0800",
-  "commit": "25c627ce67853b8298a10f59d0debe5480d84184",
+  "generated_at": "2026-12-26T13:41:20+0800",
+  "commit": "4bd7525",
   "buttons": {
     "total": 82,
     "reactive": 82,
@@ -18,10 +18,10 @@
     "page_errors": []
   },
   "interaction": {
-    "steps_total": 38,
-    "steps_passed": 38,
+    "steps_total": 52,
+    "steps_passed": 52,
     "page_errors": [],
-    "source": "interaction-r93/interaction-report.json + interaction-r94/interaction-report.json",
+    "source": "interaction-r93/interaction-report.json + interaction-r94/interaction-report.json + interaction-r95/interaction-report.json",
     "r93": {
       "steps_passed": 26,
       "steps_total": 26
@@ -29,6 +29,10 @@
     "r94": {
       "steps_passed": 12,
       "steps_total": 12
+    },
+    "r95": {
+      "steps_passed": 14,
+      "steps_total": 14
     }
   },
   "r94_interaction": {
@@ -36,6 +40,12 @@
     "steps_passed": 12,
     "page_errors": [],
     "source": "interaction-r94/interaction-report.json"
+  },
+  "r95_interaction": {
+    "steps_total": 14,
+    "steps_passed": 14,
+    "page_errors": [],
+    "source": "interaction-r95/interaction-report.json"
   },
   "screenshots": [
     {
@@ -109,6 +119,38 @@
     {
       "name": "04-batch-patch-candidate.png",
       "caption": "R94 实机：批量 JSON 补丁走真实 Definition API，返回候选 pending_publish 且不绕过发布门禁"
+    },
+    {
+      "name": "01-zoom-min-5pct.png",
+      "caption": "R95 实机：真实滚轮缩放到达设计下限 5%（顶栏显示 5%）"
+    },
+    {
+      "name": "02-zoom-max-400pct.png",
+      "caption": "R95 实机：真实滚轮缩放到达设计上限 400%（顶栏显示 400%）"
+    },
+    {
+      "name": "03-minimap-viewport.png",
+      "caption": "R95 实机：右下角小地图真实绘制节点/视口框，点击小地图移动视口"
+    },
+    {
+      "name": "04-marquee-selected.png",
+      "caption": "R95 实机：空白拖拽框选 marquee 命中卡片并显示批量工具条"
+    },
+    {
+      "name": "05-context-menu-r95.png",
+      "caption": "R95 实机：右键卡片完整菜单含 插入子体/禁用/查看问题/快照/删除"
+    },
+    {
+      "name": "06-node-disabled.png",
+      "caption": "R95 实机：右键禁用后卡片进入已禁用视觉状态，可撤销/重做"
+    },
+    {
+      "name": "07-view-problems.png",
+      "caption": "R95 实机：查看问题调用真实 validateDefinition，底栏问题页显示真实校验结果"
+    },
+    {
+      "name": "08-insert-child-candidate.png",
+      "caption": "R95 实机：插入子体调用真实 Definition API，返回候选 pending_publish（不绕过发布门禁）"
     }
   ],
   "notes": [
@@ -121,7 +163,10 @@
     "R93 修复：协议设计界面内部筛选/规则/形态/外部端口/缩放/适应/关闭均给出可见反馈与真实内容变化。",
     "R94 修复：自由设计工作台树布局对有反馈环的图改为 BFS+visited，节点坐标不再被推到 10000+；布局切换保存 {layout,positions}，顶栏提供可见布局选择器与撤销/重做，关闭重开保持布局；",
     "R94 修复：Shift/Ctrl 多选统一体、整组拖拽、批量折叠/展开/对齐/成组，以及批量 JSON 补丁真实调用 /api/workbench/definitions 返回候选 pending_publish（不绕过发布门禁）；对话框点遮罩与任意焦点 ESC 均可关闭且不误建便签；",
-    "R94 修复：V10 25ms 性能门禁通过 runtime/backpressure 观测账本一次投递内复用同 payload 摘要并对大状态逐槽截断，未改动 v2/engine 核心（R6 保持 true）。"
+    "R94 修复：V10 25ms 性能门禁通过 runtime/backpressure 观测账本一次投递内复用同 payload 摘要并对大状态逐槽截断，未改动 v2/engine 核心（R6 保持 true）。",
+    "R95 修复：设计工作台/协议设计视图/运行画布缩放统一到 5%–400%；新增真实绘制小地图（点击定位视口）、空白框选 marquee（Shift 追加）、空格+拖拽平移（中键同样平移）。",
+    "R95 修复：多选连线（批量工具条 #dw-batch-wire 与 Shift 拖端口）走真实 /api/workbench/edge；右键卡片补齐 禁用/启用、查看问题（真实 validateDefinition 底栏问题面板）、插入子体（真实 updateDefinition 候选 pending_publish）。",
+    "R95 修复：撤销/重做升级为完整画布编辑栈，覆盖节点/群组拖拽、自动布局、布局切换、便签/分组/流/事件/函数/层、草稿起草与删除、折叠、禁用、批量折叠/对齐/成组等。"
   ],
   "note": "本证据全部来自真实 Chromium 逐控件点击与页面重载隔离审计，不使用静态扫描或伪造数据；不签署、不宣告稳定版。"
 }

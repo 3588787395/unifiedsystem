@@ -1,0 +1,1059 @@
+{
+  "steps": [
+    {
+      "name": "r95_01_zoom_5pct_to_400pct_wheel",
+      "ok": true,
+      "detail": {
+        "min": {
+          "zoom": 0.05,
+          "label": "5%",
+          "limits": {
+            "min": 0.05,
+            "max": 4
+          }
+        },
+        "max": {
+          "zoom": 4,
+          "label": "400%",
+          "limits": {
+            "min": 0.05,
+            "max": 4
+          }
+        }
+      }
+    },
+    {
+      "name": "r95_02_minimap_drawn_and_click_pans",
+      "ok": true,
+      "detail": {
+        "mini": {
+          "visible": true,
+          "rect": {
+            "x": 648,
+            "y": 604.5,
+            "w": 222,
+            "h": 142
+          },
+          "colored": 7736,
+          "mm": {
+            "width": 220,
+            "height": 140,
+            "x0": -275.7169974115617,
+            "y0": -79.04227782571186,
+            "x1": 1235.7169974115616,
+            "y1": 1261.0422778257118,
+            "scale": 0.09551636085961634,
+            "ox": 37.816662567491534,
+            "oy": 6,
+            "W": 220,
+            "H": 140
+          }
+        },
+        "pan": [
+          {
+            "x": 101.08556149732621,
+            "y": -0.49465240641708874
+          },
+          {
+            "x": 398.48867117869884,
+            "y": 113.05926219919786
+          }
+        ]
+      }
+    },
+    {
+      "name": "r95_03_space_hold_pans_only_view",
+      "ok": true,
+      "detail": {
+        "held": {
+          "held": true,
+          "cls": true
+        },
+        "before": {
+          "x": 101.08556149732621,
+          "y": -0.49465240641708874
+        },
+        "after": {
+          "x": 197.0855614973262,
+          "y": 57.50534759358291
+        }
+      }
+    },
+    {
+      "name": "r95_04_marquee_selects_intersected_nodes",
+      "ok": true,
+      "detail": {
+        "start": {
+          "x": 194,
+          "y": 183.593505859375
+        },
+        "target": {
+          "x": 382.97674560546875,
+          "y": 337.593505859375
+        },
+        "mid": {
+          "disp": "block",
+          "w": 94.4884,
+          "h": 77
+        },
+        "result": {
+          "selected": [
+            "dashboard_view",
+            "factor_calc"
+          ],
+          "count": 2,
+          "toast": "框选 2 个统一体",
+          "hidden": false
+        }
+      }
+    },
+    {
+      "name": "r95_05_shift_marquee_adds_selection",
+      "ok": true,
+      "detail": {
+        "selected": [
+          "dashboard_view",
+          "factor_calc",
+          "delay_feedback",
+          "delta.gen"
+        ],
+        "toast": "框选 4 个统一体（Shift 追加）"
+      }
+    },
+    {
+      "name": "r95_06_multiselect_wire_button_calls_real_edge_api",
+      "ok": true,
+      "detail": {
+        "selected": [
+          "factor_calc",
+          "dashboard_view"
+        ],
+        "tip": "多选连线：1/1 个来源 → dashboard_view",
+        "edges": [
+          {
+            "ok": true,
+            "edge": {
+              "from": "factor_calc",
+              "to": "dashboard_view",
+              "stream": "factor.ma20"
+            },
+            "already": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "r95_07_context_menu_has_full_entries",
+      "ok": true,
+      "detail": "折叠 fold | 展开 expand | 提升 promote | 降合 demote | 插入子体 | 禁用 disable | 复制为草稿 | 查看生成物/快照 | 查看问题 | 删除该统一体"
+    },
+    {
+      "name": "r95_08_disable_toggle_and_history",
+      "ok": true,
+      "detail": {
+        "disable": {
+          "disabled": [
+            "factor_calc"
+          ],
+          "cls": true,
+          "badge": "已禁用",
+          "toast": "已禁用 factor_calc"
+        },
+        "undo": {
+          "disabled": [],
+          "cls": false,
+          "toast": "已撤销画布编辑 → 自由"
+        },
+        "redo": {
+          "disabled": [
+            "factor_calc"
+          ],
+          "cls": true,
+          "toast": "已重做画布编辑 → 自由"
+        }
+      }
+    },
+    {
+      "name": "r95_09_view_problems_real_validation",
+      "ok": true,
+      "detail": {
+        "panel_tab": "issues",
+        "head": "统一体: factor_calc | 校验结果: 通过 | 问题数: 0",
+        "toast": "校验通过: factor_calc · 0 项"
+      }
+    },
+    {
+      "name": "r95_10_insert_child_real_definition_candidate",
+      "ok": true,
+      "detail": {
+        "toast": "已插入子体 child.r95.browser → factor_calc（候选待审查发布）",
+        "state": "state factor.window20 v1.0.0 · in 1/out 1",
+        "sub_ids": [
+          "child.r95.browser"
+        ],
+        "resp": {
+          "ok": true,
+          "pending_publish": true
+        }
+      }
+    },
+    {
+      "name": "r95_11_drag_undo_redo_full_positions",
+      "ok": true,
+      "detail": {
+        "before": {
+          "x": 70,
+          "y": 338
+        },
+        "after": {
+          "x": 210,
+          "y": 422
+        },
+        "undo": {
+          "x": 70,
+          "y": 338
+        },
+        "redo": {
+          "x": 210,
+          "y": 422
+        }
+      }
+    },
+    {
+      "name": "r95_12_note_resource_undo_redo",
+      "ok": true,
+      "detail": {
+        "notes": [
+          0,
+          1,
+          0,
+          1
+        ],
+        "undo": "已撤销画布编辑 → 自由",
+        "redo": "已重做画布编辑 → 自由"
+      }
+    },
+    {
+      "name": "r95_13_layout_dropdown_undo_redo",
+      "ok": true,
+      "detail": {
+        "undo": {
+          "kind": "free",
+          "sel": "free"
+        },
+        "redo": {
+          "kind": "grid",
+          "sel": "grid"
+        }
+      }
+    },
+    {
+      "name": "r95_14_no_page_errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "page_errors": [],
+  "definition_responses": [
+    {
+      "ok": true,
+      "stage": "validated",
+      "rules": [],
+      "problems": [],
+      "operator_layer": {
+        "ok": true,
+        "errors": [],
+        "checked": 17
+      },
+      "forms": {
+        "dashboard_view": "F28",
+        "delay_feedback": "F30",
+        "delta.gen": "F30",
+        "exec.order": "F28",
+        "factor.perf": "F28",
+        "factor_calc": "F28",
+        "materializer": "F28",
+        "materializer.record": "F24",
+        "meta.self": "F30",
+        "signal_pool": "F31",
+        "pool.command.feed": "F28",
+        "pool.drain": "F24",
+        "sink.factor": "F24",
+        "src.signal": "F30",
+        "term.display": "F24",
+        "test.runner": "F28",
+        "tick_source": "F30",
+        "workbench.designer": "F28",
+        "workbench.registry": "F28"
+      },
+      "body": {
+        "id": "factor_calc",
+        "role": "算子",
+        "version": "1.0.0",
+        "category": "operator",
+        "fn": "sdk.factor.ma20",
+        "effects": [
+          "StateUpdate",
+          "EventProduce"
+        ],
+        "modules": {
+          "subscribe": true,
+          "produce": true,
+          "timer": true,
+          "snapshot": true,
+          "observe": true,
+          "view": true,
+          "ui": true,
+          "persist": true,
+          "control": true
+        },
+        "params": {
+          "window": 20
+        },
+        "state": {
+          "schema": "factor.window20",
+          "version": "1.0.0",
+          "fields": [
+            "window",
+            "last",
+            "count"
+          ]
+        },
+        "subscribe": [
+          {
+            "stream": "market.bars",
+            "filter": null,
+            "backpressure": "block"
+          }
+        ],
+        "produce": [
+          {
+            "stream": "factor.ma20",
+            "payload": "snapshot"
+          }
+        ],
+        "timer": [],
+        "children": [],
+        "pos": {
+          "x": 560,
+          "y": 200,
+          "slot": 1
+        },
+        "behavior": {
+          "kind": "rolling_indicator",
+          "indicator": "sma",
+          "window": 20,
+          "trigger_kind": "BarEvent",
+          "input_field": "price",
+          "output_stream": "factor.ma20",
+          "output_kind": "FactorEvent",
+          "output_field": "ma20"
+        },
+        "ui": {
+          "title": "title",
+          "role": "role",
+          "fn": "fn",
+          "state": {
+            "field": "state"
+          },
+          "in_port": {
+            "field": "subscribe"
+          },
+          "out_port": {
+            "field": "produce"
+          }
+        }
+      },
+      "warnings": []
+    },
+    {
+      "ok": true,
+      "stage": "tested",
+      "id": "factor_calc",
+      "body": {
+        "id": "factor_calc",
+        "role": "算子",
+        "version": "1.0.0",
+        "category": "operator",
+        "fn": "sdk.factor.ma20",
+        "effects": [
+          "StateUpdate",
+          "EventProduce"
+        ],
+        "modules": {
+          "subscribe": true,
+          "produce": true,
+          "timer": true,
+          "snapshot": true,
+          "observe": true,
+          "view": true,
+          "ui": true,
+          "persist": true,
+          "control": true
+        },
+        "params": {
+          "window": 20
+        },
+        "state": {
+          "schema": "factor.window20",
+          "version": "1.0.0",
+          "fields": [
+            "window",
+            "last",
+            "count"
+          ]
+        },
+        "subscribe": [
+          {
+            "stream": "market.bars",
+            "filter": null,
+            "backpressure": "block"
+          }
+        ],
+        "produce": [
+          {
+            "stream": "factor.ma20",
+            "payload": "snapshot"
+          }
+        ],
+        "timer": [],
+        "children": [
+          {
+            "id": "child.r95.browser",
+            "role": "内聚子体 · factor_calc",
+            "version": "1.0.0",
+            "category": "sink",
+            "fn": "sdk.recorder.snapshots",
+            "effects": [
+              "StateUpdate"
+            ],
+            "modules": {
+              "subscribe": true,
+              "produce": true,
+              "timer": true,
+              "snapshot": true,
+              "persist": true,
+              "control": true
+            },
+            "params": {
+              "kind": "EntitySnapshot"
+            },
+            "state": {
+              "schema": "entity.record",
+              "version": "1.0.0",
+              "fields": [
+                "frames",
+                "written",
+                "skipped"
+              ]
+            },
+            "subscribe": [
+              {
+                "stream": "entity.snapshots",
+                "filter": {
+                  "kind": "EntitySnapshot"
+                },
+                "backpressure": "block"
+              }
+            ],
+            "produce": [],
+            "timer": [],
+            "children": [],
+            "pos": {
+              "x": 0,
+              "y": 0,
+              "slot": 1
+            },
+            "ui": {
+              "title": "title",
+              "role": "role",
+              "fn": "fn",
+              "state": {
+                "field": "state"
+              },
+              "in_port": {
+                "field": "subscribe"
+              }
+            },
+            "behavior": {
+              "kind": "recorder"
+            }
+          }
+        ],
+        "pos": {
+          "x": 560,
+          "y": 200,
+          "slot": 1
+        },
+        "behavior": {
+          "kind": "rolling_indicator",
+          "indicator": "sma",
+          "window": 20,
+          "trigger_kind": "BarEvent",
+          "input_field": "price",
+          "output_stream": "factor.ma20",
+          "output_kind": "FactorEvent",
+          "output_field": "ma20"
+        },
+        "ui": {
+          "title": "title",
+          "role": "role",
+          "fn": "fn",
+          "state": {
+            "field": "state"
+          },
+          "in_port": {
+            "field": "subscribe"
+          },
+          "out_port": {
+            "field": "produce"
+          },
+          "children": {
+            "field": "children"
+          }
+        }
+      },
+      "pending_publish": true,
+      "config_digest": "58cd98f9dd76de05a82d1a7d63d9fae0db0308919a6accfd5e33b8a72c1b2fe3",
+      "base_digest": "fd402b834a1eec9a21029953ccc1e63d812574bd670a12e7d59ac657b92ebcab",
+      "artifact": {
+        "id": "factor_calc",
+        "path": "/tmp/wb-2i13disz/artifacts/factor_calc.generated.txt",
+        "hash": "c2277aed9cb6df70924fe68aadb57b773096c0e82a4c854af4aa0c7dca3d4932",
+        "size": 929,
+        "code_path": "/tmp/wb-2i13disz/artifacts/factor_calc.generated.py",
+        "code_hash": "fe22d027f8c6ea424fcea8fb3cfa85f97005339b08a2eb95244b828dcf5e05c8",
+        "code_size": 2514
+      },
+      "artifacts_count": 17,
+      "generated_code": "/tmp/forced-visual-demo-b7k378e2/audit/candidates/factor_calc/artifacts/factor_calc.generated.py",
+      "candidate_dir": "/tmp/forced-visual-demo-b7k378e2/audit/candidates/factor_calc",
+      "risk": "high",
+      "test": {
+        "ok": true,
+        "behavior": {
+          "ok": true,
+          "inputs": 30,
+          "behavior": "rolling_indicator",
+          "expected_outputs": 11,
+          "outputs_count": 11,
+          "layers": [
+            {
+              "layer": "L1 编译",
+              "ok": true,
+              "detail": "generated 2486 bytes"
+            },
+            {
+              "layer": "L2 行为",
+              "ok": true,
+              "detail": "same engine delivered 30 synthetic events (rolling_indicator)"
+            },
+            {
+              "layer": "L3 输出",
+              "ok": true,
+              "detail": "expected 11 outputs, actual 11; test.runner all_ok=True"
+            }
+          ],
+          "last": {
+            "seq": 30,
+            "stream": "factor.ma20",
+            "kind": "FactorEvent",
+            "payload": {
+              "symbol": "TEST",
+              "seq": 30,
+              "ma20": 110.75,
+              "fill": 20
+            }
+          },
+          "code_bytes": 2486,
+          "same_engine": true,
+          "runner_id": "test.probe.contract",
+          "runner": {
+            "id": "test.probe.contract",
+            "state": {
+              "requests": 1,
+              "passed": 5,
+              "failed": 0,
+              "last_all_ok": true,
+              "results": [
+                {
+                  "name": "output_streams_declared",
+                  "ok": true
+                },
+                {
+                  "name": "output_stream_matches_produce",
+                  "ok": true
+                },
+                {
+                  "name": "output_kind",
+                  "ok": true
+                },
+                {
+                  "name": "output_count",
+                  "ok": true
+                },
+                {
+                  "name": "state_side_effects",
+                  "ok": true
+                }
+              ]
+            }
+          },
+          "test_result_event": {
+            "test_id": "factor_calc",
+            "all_ok": true,
+            "total": 5,
+            "passed": 5,
+            "failed": 0,
+            "results": [
+              {
+                "name": "output_streams_declared",
+                "ok": true
+              },
+              {
+                "name": "output_stream_matches_produce",
+                "ok": true
+              },
+              {
+                "name": "output_kind",
+                "ok": true
+              },
+              {
+                "name": "output_count",
+                "ok": true
+              },
+              {
+                "name": "state_side_effects",
+                "ok": true
+              }
+            ]
+          },
+          "engine_counters": {
+            "factor_calc": {
+              "in": 30,
+              "out": 11
+            },
+            "test.probe.contract": {
+              "in": 1,
+              "out": 1
+            }
+          },
+          "engine_stats": {
+            "loop": 0,
+            "graph_version": 1,
+            "delivered": 31,
+            "bodies": [
+              "factor_calc",
+              "test.probe.contract"
+            ],
+            "counters": {
+              "factor_calc": {
+                "in": 30,
+                "out": 11
+              },
+              "test.probe.contract": {
+                "in": 1,
+                "out": 1
+              }
+            },
+            "timer": {
+              "size": 0,
+              "earliest": null,
+              "renewals": 0,
+              "fired": 0,
+              "rejected": []
+            },
+            "streams": {
+              "engine.to_bus": {
+                "sent": 1,
+                "dropped": 0,
+                "backpressure": 0,
+                "queued": 0
+              },
+              "test.results": {
+                "sent": 1,
+                "dropped": 0,
+                "backpressure": 0,
+                "queued": 0
+              },
+              "market.bars": {
+                "sent": 30,
+                "dropped": 0,
+                "backpressure": 0,
+                "queued": 0
+              },
+              "factor.ma20": {
+                "sent": 11,
+                "dropped": 0,
+                "backpressure": 0,
+                "queued": 0
+              }
+            }
+          },
+          "checks": [
+            {
+              "name": "output_streams_declared",
+              "ok": true
+            },
+            {
+              "name": "output_stream_matches_produce",
+              "ok": true
+            },
+            {
+              "name": "output_kind",
+              "ok": true
+            },
+            {
+              "name": "output_count",
+              "ok": true
+            },
+            {
+              "name": "state_side_effects",
+              "ok": true
+            }
+          ],
+          "window": 20
+        },
+        "life_gate": {
+          "ok": true,
+          "life_gate": {
+            "ok": true,
+            "layer": "生活环境",
+            "checks": {
+              "T1": {
+                "ok": true,
+                "problems": []
+              },
+              "T2": {
+                "ok": true,
+                "problems": []
+              },
+              "T3": {
+                "ok": true,
+                "problems": []
+              },
+              "T4": {
+                "ok": true,
+                "problems": []
+              },
+              "T5": {
+                "ok": true,
+                "problems": []
+              },
+              "T6": {
+                "ok": true,
+                "problems": []
+              },
+              "T7": {
+                "ok": true,
+                "problems": []
+              }
+            },
+            "bodies": {
+              "meta.self": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "meta.self"
+              },
+              "term.display": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "term.display"
+              },
+              "dashboard_view": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "dashboard_view"
+              },
+              "delay_feedback": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "delay_feedback"
+              },
+              "delta.gen": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "delta.gen"
+              },
+              "exec.order": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "exec.order"
+              },
+              "factor.perf": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "factor.perf"
+              },
+              "factor_calc": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "factor_calc"
+              },
+              "materializer": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "materializer"
+              },
+              "materializer.record": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "materializer.record"
+              },
+              "signal_pool": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "signal_pool"
+              },
+              "sink.factor": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "sink.factor"
+              },
+              "src.signal": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "src.signal"
+              },
+              "test.runner": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "test.runner"
+              },
+              "tick_source": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "tick_source"
+              },
+              "workbench.designer": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "workbench.designer"
+              },
+              "workbench.registry": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "workbench.registry"
+              }
+            },
+            "config_id": "default"
+          },
+          "same_engine": true,
+          "bodies": [
+            "dashboard_view",
+            "delay_feedback",
+            "delta.gen",
+            "exec.order",
+            "factor.perf",
+            "factor_calc",
+            "materializer",
+            "materializer.record",
+            "meta.self",
+            "signal_pool",
+            "sink.factor",
+            "src.signal",
+            "term.display",
+            "test.runner",
+            "tick_source",
+            "workbench.designer",
+            "workbench.registry"
+          ]
+        }
+      }
+    }
+  ],
+  "edge_responses": [
+    {
+      "ok": true,
+      "edge": {
+        "from": "factor_calc",
+        "to": "dashboard_view",
+        "stream": "factor.ma20"
+      },
+      "cycle": false,
+      "edges": [
+        {
+          "from": "factor_calc",
+          "to": "dashboard_view",
+          "stream": "factor.ma20"
+        }
+      ],
+      "already_configured": true,
+      "config_digest": "fd402b834a1eec9a21029953ccc1e63d812574bd670a12e7d59ac657b92ebcab",
+      "pending_publish": false,
+      "candidate": null
+    }
+  ],
+  "passed": 14,
+  "total": 14
+}
