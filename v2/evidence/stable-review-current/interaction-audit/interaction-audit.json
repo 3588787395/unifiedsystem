@@ -1,7 +1,7 @@
 {
   "schema": "v2.interaction-audit.v1",
-  "generated_at": "2026-12-26T22:40:25+0800",
-  "commit": "a1ebbee",
+  "generated_at": "2026-12-27T00:25:20+0800",
+  "commit": "c863fc4",
   "buttons": {
     "total": 82,
     "reactive": 82,
@@ -18,10 +18,10 @@
     "page_errors": []
   },
   "interaction": {
-    "steps_total": 81,
-    "steps_passed": 81,
+    "steps_total": 85,
+    "steps_passed": 85,
     "page_errors": [],
-    "source": "interaction-r93/interaction-report.json + interaction-r94/interaction-report.json + interaction-r95/interaction-report.json + interaction-r96/interaction-report.json + interaction-r97/r97-report.json + interaction-r98/r98-interaction-report.json",
+    "source": "interaction-r93/interaction-report.json + interaction-r94/interaction-report.json + interaction-r95/interaction-report.json + interaction-r96/interaction-report.json + interaction-r97/r97-report.json + interaction-r98/r98-interaction-report.json + interaction-r99/r99-live-report.json",
     "r93": {
       "steps_passed": 26,
       "steps_total": 26
@@ -45,7 +45,18 @@
     "r98": {
       "steps_passed": 8,
       "steps_total": 8
+    },
+    "r99": {
+      "steps_passed": 4,
+      "steps_total": 4
     }
+  },
+  "r99_interaction": {
+    "steps_total": 4,
+    "steps_passed": 4,
+    "page_errors": [],
+    "source": "interaction-r99/r99-live-report.json",
+    "all_ok": true
   },
   "r98_interaction": {
     "steps_total": 8,
@@ -220,6 +231,30 @@
     {
       "name": "03-r98-undoredo-menu-enable.png",
       "caption": "R98 探针：禁用→撤销→重做后画布/运行态/菜单“启用 enable”一致"
+    },
+    {
+      "name": "35-r99-live-validation-error-field-card.png",
+      "caption": "R99 实机 H9：检查器 window=1 真实触发 validate，字段标红，画布卡片出现 has-live-issue 与“实时问题 1”角标"
+    },
+    {
+      "name": "36-r99-issue-panel-suggestion-locate.png",
+      "caption": "R99 实机 H9：问题面板含规则/位置/详情/修复建议；双击问题行定位并聚焦 factor_calc 的 f-window 字段与画布卡片"
+    },
+    {
+      "name": "37-r99-live-validation-ok-cleared.png",
+      "caption": "R99 实机 H9：window 改回 20 后真实 validate 通过，字段标红、卡片问题角标与 liveValidation 状态即时清除"
+    },
+    {
+      "name": "01-r99-live-error-field-card.png",
+      "caption": "R99 探针：实时校验错误字段+卡片角标"
+    },
+    {
+      "name": "02-r99-live-ok-clears-field-card.png",
+      "caption": "R99 探针：修正后清除字段标红与卡片角标"
+    },
+    {
+      "name": "03-r99-issue-panel-suggestion-locate.png",
+      "caption": "R99 探针：问题面板建议与双击定位字段/卡片"
     }
   ],
   "notes": [

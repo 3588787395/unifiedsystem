@@ -1,0 +1,85 @@
+{
+  "steps": [
+    {
+      "name": "r99_01_live_input_validate_marks_window_field_and_card_badge",
+      "ok": true,
+      "detail": {
+        "state": {
+          "ok": "0",
+          "problems": "1",
+          "text": "实时校验：1 项问题 · WB payload：behavior.window 必须 >= 2; params.window 必须是 >=2 的整数（当前 1）",
+          "marked": 1,
+          "windowLabelMarked": true,
+          "live": {
+            "factor_calc": {
+              "ok": false,
+              "problems": [
+                {
+                  "rule": "WB",
+                  "where": "payload",
+                  "detail": "behavior.window 必须 >= 2; params.window 必须是 >=2 的整数（当前 1）"
+                }
+              ]
+            }
+          },
+          "nodeCls": "dw-node dw-green   has-live-issue active multi-selected ",
+          "liveBadge": "实时问题 1"
+        },
+        "validate_requests": 1
+      }
+    },
+    {
+      "name": "r99_02_issue_panel_shows_suggestion_and_dblclick_locates_field_and_card",
+      "ok": true,
+      "detail": {
+        "issue": {
+          "count": 1,
+          "text": "1WB payload · behavior.window 必须 >= 2; params.window 必须是 >=2 的整数（当前 1）\n建议：把「窗口(window)」改为 >=2 的整数（如 20），与 behavior.window/params.window 保持一致",
+          "suggest": "建议：把「窗口(window)」改为 >=2 的整数（如 20），与 behavior.window/params.window 保持一致",
+          "fieldKey": "window"
+        },
+        "locate": {
+          "located": true,
+          "activeId": "factor_calc",
+          "overlayDisplay": "flex",
+          "focusCls": "wb-live-invalid wb-loc-focus",
+          "inputId": "f-window",
+          "status": "已定位问题字段：window（规则 WB）",
+          "statusLocated": "window",
+          "rowText": "1WB payload · behavior.window 必须 >= 2; params.window 必须是 >=2 的整数（当前 1）\n建议：把「窗口(window)」改为 >=2 的整数（如 20），与 behavior.window/params.window 保持一致"
+        }
+      }
+    },
+    {
+      "name": "r99_03_live_ok_clears_field_marks_and_card_badge",
+      "ok": true,
+      "detail": {
+        "state": {
+          "ok": "1",
+          "problems": "0",
+          "text": "实时校验：通过（0 问题）",
+          "marked": 0,
+          "windowLabelMarked": false,
+          "live": {
+            "factor_calc": {
+              "ok": true,
+              "problems": []
+            }
+          },
+          "nodeCls": "dw-node dw-green    active multi-selected ",
+          "liveBadge": ""
+        },
+        "validate_requests": 4
+      }
+    },
+    {
+      "name": "r99_04_no_page_errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "page_errors": [],
+  "passed": 4,
+  "total": 4,
+  "all_ok": true
+}
