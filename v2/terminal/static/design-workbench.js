@@ -805,19 +805,22 @@
     }
     renderStatus();
   }
-  async function refreshObserve() {
-    if (mode !== 'observe') return;
+  async function refreshObserve(force) {
+    if (!force && mode !== 'observe') return '';
     try {
-      const r = await postJson('/api/debug/entot');
+      const r = (window.__wbRefreshEntot ? await window.__wbRefreshEntot() : await postJson('/api/debug/entot'));
       if (r && r.ok) {
-        const E = r.E || {}, N = r.N || {}, U = r.U || {};
-        const txt = `帧 ${E.frames || 0} · 引擎 ${JSON.stringify(N.engine || {})} · 槽 ${Object.keys(U.slots || {}).length} · 摘要 ${String(E.last_digest || '').slice(0, 12)}`;
+        const E = r.E || {}, N = r.N || {}, U = r.U || {}, P = r.P || {}, F = r.F || {};
+        const txt = `帧 ${E.frames || 0} · 事件 ${(E.events || []).length} · 引擎体 ${Object.keys(N.engine || {}).length} · 六槽 ${Object.keys(U.slots || {}).length} · 端口 ${(P.ports || []).length} · 函数 ${(F.fn_trace || []).length} · 摘要 ${String(E.last_digest || '').slice(0, 16)}`;
         const el = $('observe-data'); if (el) el.textContent = txt;
-        const mini = $('dw-mini-status'); if (mini && mode === 'observe') mini.textContent = '只读观测 · ' + txt;
+        const mini = $('dw-mini-status'); if (mini && (mode === 'observe' || force)) mini.textContent = '只读观测 · ' + txt;
+        return txt;
       }
     } catch (e) {}
+    return '';
   }
-  function startObservePoll() { stopObservePoll(); refreshObserve(); observeTimer = setInterval(refreshObserve, 1200); }
+  window.__wbRefreshObserve = async () => { const txt = await refreshObserve(true); if (window.__uiToast) window.__uiToast('观测叠加已刷新 · ' + (txt || '无数据'), !!txt); return txt; };
+  function startObservePoll() { stopObservePoll(); refreshObserve(); observeTimer = setInterval(() => refreshObserve(), 1200); }
   function stopObservePoll() { if (observeTimer) { clearInterval(observeTimer); observeTimer = null; } }
 
   // ------------------------------------------------------------ 事件绑定
@@ -907,9 +910,10 @@
   stage.addEventListener('drop', onDrop);
 
   // 顶部按钮
-  $('dw-fit').onclick = fit;
-  $('dw-zoom-in').onclick = () => zoomAt(1.2);
-  $('dw-zoom-out').onclick = () => zoomAt(1 / 1.2);
+  const announceView = (msg) => { const mini = $('dw-mini-status'); if (mini) mini.textContent = msg; tip(msg, 'ok'); if (window.__uiToast) window.__uiToast(msg, true); };
+  $('dw-fit').onclick = () => { fit(); announceView('已适应自由设计画布 · ' + Math.round(zoom * 100) + '%'); };
+  $('dw-zoom-in').onclick = () => { zoomAt(1.2); announceView('设计画布放大 · ' + Math.round(zoom * 100) + '%'); };
+  $('dw-zoom-out').onclick = () => { zoomAt(1 / 1.2); announceView('设计画布缩小 · ' + Math.round(zoom * 100) + '%'); };
   $('dw-cmd').onclick = () => { const b = $('cmd-palette-btn'); if (b) b.click(); };
   const addAtCenter = (act) => handleMenuAction(act, { kind: 'blank' }, visibleCenterWorld());
   $('dw-add-body').onclick = () => addAtCenter('new-body');
@@ -1032,6 +1036,9 @@
 
   // 自动化 / 调试入口（真实操作，不绕过引擎）
   window.__designDebug = {
+    tip: (t, cls) => tip(t, cls || ''),
+    fitWithFeedback: () => { fit(); announceView('已适应自由设计画布 · ' + Math.round(zoom * 100) + '%'); },
+    zoomWithFeedback: (factor) => { zoomAt(factor); announceView('设计画布缩放 · ' + Math.round(zoom * 100) + '%'); },
     get nodes() { return nodes.map((n) => ({ id: n.id, x: n.x, y: n.y, draft: n.draft, subscribe: streamsOf(n.body, 'subscribe'), produce: streamsOf(n.body, 'produce') })); },
     get edges() { return edges.map((e) => ({ from: e.from, to: e.to, stream: e.stream, external: !!e.external })); },
     get layout() { return layout; },

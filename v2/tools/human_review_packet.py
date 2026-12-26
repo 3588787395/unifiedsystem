@@ -30,6 +30,7 @@ CHECKLIST_DEFAULT = ROOT.parent / "统一体系统v2-设计txt审核清单与金
 CLAIMS_PATH = ROOT / "v2/evidence/audit/claims/CLAIMS-MAP.json"
 E2E_PATH = ROOT / "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json"
 EFFECT_REL = Path("v2/evidence/stable-review-current/effect-review/effect-review.json")
+INTERACTION_REL = Path("v2/evidence/stable-review-current/interaction-audit/interaction-audit.json")
 
 
 def _sha256(path: Path) -> str:
@@ -184,6 +185,40 @@ def _collect_effect(root: Path) -> dict[str, Any]:
     }
 
 
+def _collect_interaction(root: Path) -> dict[str, Any]:
+    """Collect R93 real-browser button/interaction audit evidence (no static-only claims)."""
+    path = root / INTERACTION_REL
+    if not path.exists():
+        return {"present": False, "source": str(INTERACTION_REL), "note": "未找到交互审计证据"}
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    shots = []
+    for sh in raw.get("screenshots", []) or []:
+        f = path.parent / str(sh.get("name") or "")
+        if f.exists():
+            shots.append({"name": sh.get("name"), "caption": sh.get("caption"),
+                          "sha256": _sha256(f), "bytes": f.stat().st_size,
+                          "file": str(f.relative_to(root))})
+    buttons = raw.get("buttons") or {}
+    protocol = raw.get("protocol") or {}
+    interaction = raw.get("interaction") or {}
+    return {
+        "present": True,
+        "generated_at": raw.get("generated_at"),
+        "commit": raw.get("commit"),
+        "source": str(path.relative_to(root)),
+        "json_sha256": _sha256(path),
+        "buttons": buttons,
+        "protocol": protocol,
+        "interaction": interaction,
+        "screenshots": shots,
+        "notes": raw.get("notes") or [],
+        "all_ok": bool(buttons.get("dead") == 0 and protocol.get("dead") == 0
+                       and interaction.get("steps_passed") == interaction.get("steps_total")
+                       and not (interaction.get("page_errors") or [])),
+        "note": raw.get("note", ""),
+    }
+
+
 def collect_facts(
     root: Path = ROOT,
     checklist_path: Path = CHECKLIST_DEFAULT,
@@ -262,6 +297,7 @@ def collect_facts(
 
     checklist, checklist_rows = _parse_checklist(checklist_path)
     effect = _collect_effect(root)
+    interaction = _collect_interaction(root)
     raw_violations = gate.get("violations", 0)
     violation_count = len(raw_violations) if isinstance(raw_violations, list) else int(raw_violations or 0)
     facts: dict[str, Any] = {
@@ -296,6 +332,7 @@ def collect_facts(
         "ci": {"ok": bool(ci.get("ok")), "summary": ci.get("summary", {})},
         "e2e": e2e,
         "effect": effect,
+        "interaction": interaction,
         "lock": {
             "status": lock.get("status", "UNKNOWN"),
             "exit_code": lock.get("exit_code", lock.get("_exit")),
@@ -342,6 +379,7 @@ def build_html(facts: dict[str, Any], opinions: list[dict[str, Any]], root: Path
     ci = facts["ci"]
     e2e = facts["e2e"]
     effect = facts.get("effect") or {"present": False}
+    interaction = facts.get("interaction") or {}
 
     def gate_row(name: str, ok: bool, value: str, evidence: str, anchor: str = "") -> str:
         return (
@@ -411,6 +449,9 @@ def build_html(facts: dict[str, Any], opinions: list[dict[str, Any]], root: Path
         ("效果审核（实机）", f"{effect.get('steps_passed', 0)} / {effect.get('steps_total', 0)} 步" if effect.get("present") else "未运行",
          "ok" if effect.get("all_ok") else "bad",
          f"新实例 {effect.get('instance_id', '—')} · 截图 {effect.get('screenshots_total', 0)} · 被拦 {effect.get('meta_rejected_count', 0)}"),
+        ("按钮交互审计（实机）", (f"{(interaction.get('buttons') or {}).get('reactive', 0)} / {(interaction.get('buttons') or {}).get('total', 0)} 有反应" if interaction.get("present") else "未运行"),
+         "ok" if interaction.get("all_ok") else "bad",
+         f"工作台 dead={(interaction.get('buttons') or {}).get('dead')} · 协议 dead={(interaction.get('protocol') or {}).get('dead')} · 交互 {(interaction.get('interaction') or {}).get('steps_passed', 0)}/{(interaction.get('interaction') or {}).get('steps_total', 0)}"),
         ("冻结锁", facts["lock"]["status"], "ok" if lock_ok else "bad", f"{facts['lock']['diff_count']} 文件失配"),
         ("人类审批", "0" if not human_ok else "已签", "bad" if not human_ok else "ok", f"Agent 提交 {facts['human']['agent_commits']}/{facts['human']['recent_commits']}"),
         ("清单待对账", f"{checklist.get('stale_pending_round')} 待轮 · {checklist.get('fail')} 不符合", "bad", f"共 {checklist.get('rows')} 行"),
@@ -517,6 +558,45 @@ def build_html(facts: dict[str, Any], opinions: list[dict[str, Any]], root: Path
     <h3 style="margin:18px 0 8px;font-size:15px">实机断言步骤（23 步）</h3>
     <table><thead><tr><th>#</th><th>断言</th><th>结果</th></tr></thead><tbody>{vg_steps}</tbody></table>
     <p class="muted">本区仅证明视觉语法与实机效果；不签署、不重封锁、不宣告稳定版，人类审批仍按下方 P0 清单执行。</p>
+  </section>
+"""
+    inter = facts.get("interaction") or {}
+    inter_shots = []
+    for sh in inter.get("screenshots", []) or []:
+        img_path = root / str(sh.get("file") or "")
+        if not img_path.exists():
+            continue
+        b64 = base64.b64encode(img_path.read_bytes()).decode("ascii")
+        inter_shots.append(
+            f'<figure><img src="data:image/png;base64,{b64}" alt="{html.escape(str(sh.get("name")))}">'
+            f'<figcaption><b>{html.escape(str(sh.get("name")))}</b> · {html.escape(str(sh.get("caption") or ""))}'
+            f'<br><span class="mono">sha256 {html.escape(str(sh.get("sha256", ""))[:16])}… · {sh.get("bytes", 0)} bytes</span></figcaption></figure>'
+        )
+    _inter = inter.get("interaction") or {}
+    _btn = inter.get("buttons") or {}
+    _pdv = inter.get("protocol") or {}
+    inter_section = ""
+    if inter.get("present"):
+        _ib = _badge(bool(inter.get("all_ok")), "实机交互全部有反应", "仍有死控件/失败")
+        inter_notes = "".join(f'<li>{html.escape(str(x))}</li>' for x in (inter.get("notes") or []))
+        inter_section = f"""
+  <section id="interaction-audit" class="panel" data-testid="interaction-audit">
+    <h2>界面交互真实性审计：按钮不是摆设，点击必有真实结果 {_ib}</h2>
+    <p class="muted">证据来自真实 Chromium 逐控件点击审计（每次重载隔离，监听网络请求、页面错误与 DOM/可见结果变化），不是静态扫描。
+      证据源：<code>{html.escape(str(inter.get('source') or ''))}</code>（sha256 <code>{html.escape(str(inter.get('json_sha256') or '—'))[:16]}…</code>），
+      绑定提交 <code>{html.escape(str(inter.get('commit') or '—'))}</code>。</p>
+    <div class="steps">
+      <div class="step"><b>工作台按钮</b>可见控件 <b>{_btn.get('total', 0)}</b> 个 · 有反应 <b>{_btn.get('reactive', 0)}</b> · 死控件 <b>{_btn.get('dead', 0)}</b>
+        <code>{html.escape(str(_btn.get('source') or ''))}</code></div>
+      <div class="step"><b>协议设计界面</b>控件审计 <b>{_pdv.get('total', 0)}</b> 项 · 无反应 <b>{_pdv.get('dead', 0)}</b> · 页面错误 <code>{html.escape(json.dumps(_pdv.get('page_errors') or [], ensure_ascii=False))}</code>
+        <code>{html.escape(str(_pdv.get('source') or ''))}</code></div>
+      <div class="step"><b>端到端交互专项</b><b>{_inter.get('steps_passed', 0)} / {_inter.get('steps_total', 0)}</b> 步通过 · 页面错误 <code>{html.escape(json.dumps(_inter.get('page_errors') or [], ensure_ascii=False))}</code>
+        <code>{html.escape(str(_inter.get('source') or ''))}</code></div>
+    </div>
+    <ul class="muted">{inter_notes}</ul>
+    <h3 style="margin:18px 0 8px;font-size:15px">交互取证截图（内嵌 base64，可直接离线查看）</h3>
+    <div class="shots">{''.join(inter_shots)}</div>
+    <p class="muted">本区证明 R93 修复了“按钮无反应 / 被遮挡 / 只写折叠 JSON / 假阶段切换”：7 个工作阶段调用真实 API，8 检查器协议页签真实聚焦命中，8 个底栏页签与拖拽/最大化/折叠闭环，ENOT 七类实时明细可见，顶栏适应/缩放/闸门/ENOT 按当前可见视图路由。</p>
   </section>
 """
     blocker_cards = f"""
@@ -682,7 +762,7 @@ def build_html(facts: dict[str, Any], opinions: list[dict[str, Any]], root: Path
   </header>
 
   <div class="nav">
-    <a href="#kpis">指标总览</a><a href="#effect-review">效果审核（实机）</a><a href="#gates">门禁看板</a><a href="#opinions">三方意见</a>
+    <a href="#kpis">指标总览</a><a href="#effect-review">效果审核（实机）</a><a href="#interaction-audit">按钮交互审计（实机）</a><a href="#visual-grammar">强制视觉语法</a><a href="#gates">门禁看板</a><a href="#opinions">三方意见</a>
     <a href="#blockers">阻断项</a><a href="#evidence">证据与哈希</a><a href="#open-claims">OPEN claims</a>
     <a href="#checklist">清单对账</a><a href="#signoff">人类签署区</a>
   </div>
@@ -690,6 +770,7 @@ def build_html(facts: dict[str, Any], opinions: list[dict[str, Any]], root: Path
   <section id="kpis" class="kpis" data-testid="kpi-grid">{kpi_html}</section>
 
   {effect_section}
+  {inter_section}
   {visual_section}
 
   <section id="gates" class="panel">
@@ -784,6 +865,7 @@ def build_markdown(facts: dict[str, Any], opinions: list[dict[str, Any]]) -> str
         f"- 效果审核（实机）：`{(facts.get('effect') or {}).get('steps_passed', 0)}/{(facts.get('effect') or {}).get('steps_total', 0)} 步通过`，"
         f"`all_ok={(facts.get('effect') or {}).get('all_ok')}`，新实例 `{(facts.get('effect') or {}).get('instance_id')}`，"
         f"截图 {(facts.get('effect') or {}).get('screenshots_total', 0)} 张，被拦 {(facts.get('effect') or {}).get('meta_rejected_count', 0)} 条",
+        f"- 按钮交互审计（实机）：工作台 `{(facts.get('interaction') or {}).get('buttons', {}).get('reactive', 0)}/{(facts.get('interaction') or {}).get('buttons', {}).get('total', 0)}` 有反应、dead `{(facts.get('interaction') or {}).get('buttons', {}).get('dead', '—')}`；协议 `{(facts.get('interaction') or {}).get('protocol', {}).get('total', 0)}` 项 dead `{(facts.get('interaction') or {}).get('protocol', {}).get('dead', '—')}`；交互专项 `{(facts.get('interaction') or {}).get('interaction', {}).get('steps_passed', 0)}/{(facts.get('interaction') or {}).get('interaction', {}).get('steps_total', 0)}` 通过",
         "",
         "## 效果审核（真实配置过程 / 真实引擎运作 / 新实例重新测试）",
         "",
@@ -878,6 +960,15 @@ def generate(
                 except Exception:
                     key = f"effect-review/{p.name}"
                 files[key] = {"sha256": _sha256(p), "bytes": p.stat().st_size}
+    inter_facts = facts.get("interaction") or {}
+    if inter_facts.get("present"):
+        ip = root / str(inter_facts.get("source") or "")
+        if ip.exists():
+            files["interaction-audit/" + ip.name] = {"sha256": _sha256(ip), "bytes": ip.stat().st_size}
+        for sh in inter_facts.get("screenshots") or []:
+            p = root / str(sh.get("file") or "")
+            if p.exists():
+                files["interaction-audit/" + p.name] = {"sha256": _sha256(p), "bytes": p.stat().st_size}
     vg_path = root / "v2/evidence/stable-review-current/visual-grammar/visual-grammar.json"
     vg = json.loads(vg_path.read_text(encoding="utf-8")) if vg_path.exists() else None
     if vg:

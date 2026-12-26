@@ -68,6 +68,15 @@ def test_human_review_packet_is_visual_bound_and_unsigned(tmp_path):
         assert effect["steps_passed"] == effect["steps_total"] >= 8
         assert effect["screenshots_total"] >= 6
         assert effect["instance_id"] in html
+    inter = facts.get("interaction") or {}
+    if inter.get("present"):
+        assert 'data-testid="interaction-audit"' in html
+        assert inter["all_ok"] is True
+        assert inter["buttons"]["dead"] == 0 and inter["buttons"]["total"] >= 50
+        assert inter["protocol"]["dead"] == 0
+        assert inter["interaction"]["steps_passed"] == inter["interaction"]["steps_total"] >= 20
+        assert "按钮交互审计（实机）" in summary
+        assert "interaction-audit/" + inter["source"].split("/")[-1] in manifest["files"]
         assert "data:image/png;base64," in html
     assert len(facts["claims"]["open_items"]) == facts["claims"]["open"]
     assert f"{facts['checklist']['rows']} 行" in html

@@ -23,6 +23,7 @@
   function mount(container, table, options) {
     options = options || {};
     if (!container) return;
+    const notify = (msg, ok) => { if (window.__uiToast) window.__uiToast(msg, ok !== false); };
     const vis = (table && table.visual) || null;
     if (!vis || !Array.isArray(vis.nodes)) {
       container.innerHTML = '<div class="pdv-empty">协议可视化数据未下发（table.visual 缺失）。</div>';
@@ -39,7 +40,7 @@
     top.append(title, stats, zoom);
     if (options.onClose) {
       const close = el('button', 'pdv-btn pdv-close', '✕ 返回画布');
-      close.onclick = options.onClose;
+      close.onclick = () => { options.onClose(); notify('已关闭协议设计界面，返回工作台/协议画布', true); };
       top.append(close);
     }
     const body = el('div', 'pdv-body');
@@ -103,7 +104,7 @@
     [['all', '全部'], ['loop', 'R9 闭环'], ['broken', '断流'], ['green', '仅绿卡']].forEach(([k, label]) => {
       const b = el('button', 'pdv-btn' + (k === 'all' ? ' active' : ''), label);
       b.dataset.filter = k;
-      b.onclick = () => { state.filter = k; filters.querySelectorAll('button').forEach(x => x.classList.toggle('active', x.dataset.filter === k)); applyHighlight(); };
+      b.onclick = () => { state.filter = k; filters.querySelectorAll('button').forEach(x => x.classList.toggle('active', x.dataset.filter === k)); applyHighlight(); notify('协议设计筛选：' + label + '（' + ((vis.nodes || []).length) + ' 统一体 / ' + ((vis.edges || []).length) + ' 连线）', true); };
       filters.append(b);
     });
     filterBox.append(filters);
@@ -136,7 +137,7 @@
     (vis.external || []).forEach((ext) => {
       const row = el('div', 'pdv-ext'); row.dataset.ext = ext.id;
       row.append(el('code', '', ext.stream), el('span', '', (ext.consumers || []).length + ' 消费'));
-      row.onclick = () => select({ type: 'external', id: ext.id });
+      row.onclick = () => { select({ type: 'external', id: ext.id }); notify('已选中外部边界端口：' + ext.stream + ' · ' + (ext.consumers || []).length + ' 个消费者', true); };
       extList.append(row);
     });
     extBox.append(extList); left.append(extBox);
@@ -147,7 +148,7 @@
     (vis.rules || []).forEach((r) => {
       const b = el('button', 'pdv-rule', r.id + ' · ' + r.name);
       b.title = r.id + ' ' + r.name; b.dataset.rule = r.id;
-      b.onclick = () => { if (state.rule === r.id) select(null); else select({ type: 'rule', id: r.id }); };
+      b.onclick = () => { if (state.rule === r.id) { select(null); notify('已取消规则高亮：' + r.id, true); } else { select({ type: 'rule', id: r.id }); notify('已高亮规则 ' + r.id + ' · ' + r.name, true); } };
       rulesWrap.append(b);
     });
     ruleBox.append(rulesWrap); left.append(ruleBox);
@@ -161,7 +162,7 @@
       const b = el('button', 'pdv-form' + (f.legal ? '' : ' illegal') + (formCount[f.form] ? ' has' : ''), f.form.replace('F', ''));
       b.title = f.form + ' ' + f.name + (f.legal ? '' : '（非法）') + ' · ' + (formCount[f.form] || 0) + ' 个体';
       b.dataset.form = f.form;
-      b.onclick = () => { if (state.form === f.form) select(null); else select({ type: 'form', id: f.form }); };
+      b.onclick = () => { if (state.form === f.form) { select(null); notify('已取消形态高亮：' + f.form, true); } else { select({ type: 'form', id: f.form }); notify('已高亮协议形态 ' + f.form + ' · ' + f.name + ' · ' + (formCount[f.form] || 0) + ' 个体', true); } };
       formsWrap.append(b);
     });
     formBox.append(formsWrap); left.append(formBox);
@@ -426,9 +427,9 @@
     });
     svg.addEventListener('pointerup', () => { drag = null; svg.classList.remove('dragging'); });
     svg.addEventListener('click', () => select(null));
-    zoom.querySelector('[data-act=in]').onclick = () => zoomAt(1.2);
-    zoom.querySelector('[data-act=out]').onclick = () => zoomAt(1 / 1.2);
-    btnFit.onclick = fit;
+    zoom.querySelector('[data-act=in]').onclick = () => { zoomAt(1.2); notify('协议设计界面放大 · zoom ' + state.transform.k.toFixed(2) + '×', true); };
+    zoom.querySelector('[data-act=out]').onclick = () => { zoomAt(1 / 1.2); notify('协议设计界面缩小 · zoom ' + state.transform.k.toFixed(2) + '×', true); };
+    btnFit.onclick = () => { fit(); notify('协议设计界面已适应全部内容 · zoom ' + state.transform.k.toFixed(2) + '×', true); };
 
     // ------------- selection / highlight / inspector
     function connectedEdges(id) {

@@ -208,7 +208,11 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path == "/api/canvas/primitives":
             term = getattr(self.server, "terminal", None)
-            prims = term.all_primitives() if term is not None and hasattr(term, "all_primitives") else []
+            if term is not None and hasattr(term, "all_primitives"):
+                prims = term.all_primitives()
+            else:
+                sink = getattr(self.server, "sink", None)
+                prims = sink.primitives_snapshot() if sink is not None and hasattr(sink, "primitives_snapshot") else []
             self._json({"ok": True, "count": len(prims), "primitives": prims})
             return
         if path == "/api/debug/entot":

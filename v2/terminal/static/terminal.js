@@ -93,6 +93,8 @@ window.__terminalDebug = () => ({
     timer_ring_values: [...prims.values()].filter((p) => p.shape === '定时器环').map((p) => ({ id: p.id, value: p.value, running: !!p.running, kind: p.kind || '', remaining: p.remaining })),
     engine_box: (() => { const p = prims.get('runtime.engine.frame'); return p ? { x: p.x * cam.z + cam.x, y: p.y * cam.z + cam.y, w: (p.w || 0) * cam.z, h: (p.h || 0) * cam.z } : null; })(),
     timer_box: (() => { const p = prims.get('runtime.timer.frame'); return p ? { x: p.x * cam.z + cam.x, y: p.y * cam.z + cam.y, w: (p.w || 0) * cam.z, h: (p.h || 0) * cam.z } : null; })(),
+    gate_shown: !!showGate,
+    gate_primitives: [...prims.values()].filter((p) => p.id && p.id.startsWith('gate.')).length,
   });
 
   function apply(op) {
@@ -559,12 +561,9 @@ window.__terminalDebug = () => ({
     redraw();
   });
 
-  document.getElementById('btn-fit-view')?.addEventListener('click', () => { autoFit = false; fitScene(); redraw(); });
-  document.getElementById('btn-entot-panel')?.addEventListener('click', () => {
-    const el = document.getElementById('entot-panel'); if (!el) return;
-    el.style.display = (el.style.display === 'none') ? 'block' : 'none';
-    if (el.style.display === 'none' && window.__wbRefresh) { /* keep state polling intact */ }
-  });
+  function workbenchOpen() { return document.body.classList.contains('wb-open'); }
+  function protocolOverlayOpen() { return !!(designOverlay && getComputedStyle(designOverlay).display !== 'none'); }
+  function toast(msg, ok) { if (window.__uiToast) window.__uiToast(msg, ok); else { const h = document.getElementById('hud'); if (h) h.textContent = msg; } }
   function zoomAround(factor) {
     const mx = window.innerWidth / 2, my = window.innerHeight / 2;
     autoFit = false;
@@ -573,18 +572,48 @@ window.__terminalDebug = () => ({
     cam.z = Math.max(0.2, Math.min(3.0, cam.z * factor));
     redraw();
   }
-  document.getElementById('btn-zoom-in')?.addEventListener('click', () => zoomAround(1.18));
-  document.getElementById('btn-zoom-out')?.addEventListener('click', () => zoomAround(1 / 1.18));
+  function fitTerminal() { autoFit = false; fitScene(); redraw(); }
+  document.getElementById('btn-fit-view')?.addEventListener('click', () => {
+    if (protocolOverlayOpen()) { const b = document.querySelector('#design-view [data-act="fit"]'); if (b) { b.click(); toast('协议设计界面 · 已适应全部内容', true); return; } }
+    if (workbenchOpen()) { const d = window.__designDebug; if (d && d.fitWithFeedback) d.fitWithFeedback(); else if (d) d.fit(); return; }
+    fitTerminal(); toast('协议画布 · 已适应全部内容（缩放 ' + cam.z.toFixed(2) + '×）', true);
+  });
+  document.getElementById('btn-entot-panel')?.addEventListener('click', async () => {
+    const btn = document.getElementById('btn-entot-panel');
+    const show = !document.body.classList.contains('entot-visible');
+    document.body.classList.toggle('entot-visible', show);
+    if (btn) { btn.classList.toggle('tool-active', show); btn.setAttribute('aria-pressed', show ? 'true' : 'false'); btn.textContent = show ? '收起 ENOT' : '调试 ENOT'; }
+    if (show && window.__wbRefreshEntot) { try { await window.__wbRefreshEntot(); } catch (e) {} }
+    toast(show ? 'ENOT 调试面板已展开 · E/N/O/T/U/P/F 实时只读数据' : 'ENOT 调试面板已折叠', true);
+  });
+  document.getElementById('btn-zoom-in')?.addEventListener('click', () => {
+    if (protocolOverlayOpen()) { const b = document.querySelector('#design-view [data-act="in"]'); if (b) { b.click(); toast('协议设计界面 · 已放大', true); return; } }
+    if (workbenchOpen()) { const d = window.__designDebug; if (d && d.zoomWithFeedback) d.zoomWithFeedback(1.2); else if (d) d.zoomAt(1.2); return; }
+    zoomAround(1.18); toast('协议画布 · 已放大（缩放 ' + cam.z.toFixed(2) + '×）', true);
+  });
+  document.getElementById('btn-zoom-out')?.addEventListener('click', () => {
+    if (protocolOverlayOpen()) { const b = document.querySelector('#design-view [data-act="out"]'); if (b) { b.click(); toast('协议设计界面 · 已缩小', true); return; } }
+    if (workbenchOpen()) { const d = window.__designDebug; if (d && d.zoomWithFeedback) d.zoomWithFeedback(1 / 1.2); else if (d) d.zoomAt(1 / 1.2); return; }
+    zoomAround(1 / 1.18); toast('协议画布 · 已缩小（缩放 ' + cam.z.toFixed(2) + '×）', true);
+  });
   document.getElementById('btn-protocol').addEventListener('click', () => {
-    if (sock && sock.readyState === WebSocket.OPEN) sock.send(JSON.stringify({ type: 'protocol-table' }));
+    if (sock && sock.readyState === WebSocket.OPEN) { sock.send(JSON.stringify({ type: 'protocol-table' })); toast('已请求协议可视化（R1–R16 / 32 形态）并打开设计界面', true); }
+    else toast('协议可视化数据通道尚未连接，请稍候重试', false);
   });
   const designClose = document.getElementById('btn-design-close');
-  if (designClose) designClose.addEventListener('click', () => { if (designOverlay) designOverlay.style.display = 'none'; });
-  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && designOverlay) designOverlay.style.display = 'none'; });
-  document.getElementById('btn-gate').addEventListener('click', () => { showGate = !showGate; redraw(); });
+  if (designClose) designClose.addEventListener('click', () => { if (designOverlay) designOverlay.style.display = 'none'; toast('已关闭协议可视化，返回协议画布', true); });
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && designOverlay) { designOverlay.style.display = 'none'; } });
+  document.getElementById('btn-gate').addEventListener('click', () => {
+    if (protocolOverlayOpen() && designOverlay) designOverlay.style.display = 'none';
+    if (workbenchOpen()) { const c = document.getElementById('wb-head-close'); if (c) c.click(); }
+    showGate = !showGate; redraw();
+    const all = [...prims.values()].filter((p) => p.id && p.id.startsWith('gate.')).length;
+    const btn = document.getElementById('btn-gate'); if (btn) { btn.classList.toggle('tool-active', showGate); btn.setAttribute('aria-pressed', showGate ? 'true' : 'false'); }
+    toast((showGate ? '闸门/开关覆盖：已显示' : '闸门/开关覆盖：已隐藏') + ' · gate 图元 ' + all + ' 个' + (showGate && all === 0 ? '（当前场景无 gate 图元；工作台已收起）' : ''), true);
+  });
+  window.__terminalView = { fit: fitTerminal, zoomIn: () => zoomAround(1.18), zoomOut: () => zoomAround(1 / 1.18), state: () => ({ camera: { ...cam }, showGate, workbenchOpen: workbenchOpen() }) };
   const wbBtn = document.getElementById('btn-workbench');
-  if (wbBtn) wbBtn.addEventListener('click', () => { if (window.openWorkbench) window.openWorkbench(); });
-  document.getElementById('btn-close').addEventListener('click', () => { detail = null; panel.style.display = 'none'; });
+  if (wbBtn) wbBtn.addEventListener('click', async () => { if (window.openWorkbench) { await window.openWorkbench(); toast('配置工作台已打开 · 自由设计画布 / 检查器 / 资源库 / 底栏', true); } });  document.getElementById('btn-close').addEventListener('click', () => { detail = null; panel.style.display = 'none'; });
 
   window.addEventListener('resize', resize);
   resize();

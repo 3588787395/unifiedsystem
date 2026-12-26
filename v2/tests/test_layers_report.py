@@ -12,6 +12,7 @@ def test_all_five_layers_populated_and_no_unclassified_tests():
         assert report["layers"][layer]["files"], layer
         assert report["layers"][layer]["cases"] >= 1
     assert report["unclassified"] == []
+    assert "test_ui_interaction_completeness.py" in [f["file"] for f in report["layers"]["L4"]["files"]]
     assert "sha256" in report["test_first"]["entries"][0]
     assert "mtime_ns" in report["test_first"]["entries"][0]
 

@@ -141,3 +141,83 @@ body.wb-open #resource-panel, body.wb-open #entot-panel, body.wb-open #hud { dis
 #f-modules input[type="checkbox"] { width: auto; }
 #wb-form label:has(> #observe-toggle) { width: 100%; flex-direction: row; align-items: center; gap: 6px; }
 #wb-form input[type="checkbox"] { width: auto; }
+
+/* ---------- R93：真实交互反馈 / 阶段视图 / ENOT / 可调底栏 / 检查器页签 ---------- */
+body { --bottom-h: 112px; }
+#bottom-panel {
+  position: fixed; left: 180px; right: 0; bottom: 0; z-index: 50;
+  height: var(--bottom-h); box-sizing: border-box; max-height: none !important;
+  background: #0c1524; border-top: 1px solid #22314a; padding: 10px 8px 5px;
+  display: flex; flex-direction: column; gap: 4px; overflow: hidden;
+}
+#bottom-resize { position: absolute; left: 0; right: 0; top: 0; height: 7px; cursor: ns-resize; background: #22314a66; }
+#bottom-resize:hover { background: #5b8def88; }
+#bottom-tabs { flex: 0 0 auto; display: flex; gap: 4px; align-items: center; overflow-x: auto; white-space: nowrap; }
+#bottom-tabs button { padding: 2px 7px; font: 11px Consolas, "Microsoft YaHei", monospace; }
+#bottom-tabs button.active { border-color: #5b8def; color: #fff; }
+#bottom-content { flex: 1 1 auto; display: block; overflow: auto; max-width: none !important; max-height: none !important; margin-left: 2px !important; padding: 3px 5px; white-space: pre-wrap; word-break: break-word; color: #b9c8dd; font: 11px/1.45 Consolas, monospace; }
+body.bottom-collapsed { --bottom-h: 38px; }
+body.bottom-collapsed #bottom-content, body.bottom-collapsed #bottom-resize { display: none !important; }
+body.bottom-max { --bottom-h: 48vh; }
+#wb-overlay { bottom: calc(var(--bottom-h) + 4px); }
+#wb-overlay.side-collapsed #wb-body { grid-template-columns: 0 minmax(0, 1fr) 328px; }
+#wb-overlay.side-collapsed #wb-side { display: none; }
+#resource-panel.collapsed { display: none !important; }
+
+#entot-panel {
+  display: none; position: fixed; left: 196px; right: 242px; bottom: calc(var(--bottom-h) + 10px);
+  max-width: none; max-height: 230px; overflow: hidden; pointer-events: none !important; z-index: 160;
+  background: #02070ef2; color: #c8d4e6; border: 1px solid #3b82f6; border-radius: 7px;
+  padding: 8px 10px; font: 11px/1.5 Consolas, "Microsoft YaHei", monospace; white-space: pre-wrap;
+  box-shadow: 0 10px 28px #000a;
+}
+body.entot-visible #entot-panel { display: block !important; }
+body.wb-open.entot-visible #entot-panel { right: 690px; font-size: 10.5px; max-height: 170px; }
+#entot-summary { color: #9ec5ff; margin-bottom: 3px; }
+#entot-panel > div:not(#entot-summary) { border-top: 1px dotted #22314a; padding-top: 2px; margin-top: 2px; }
+
+body.wb-open.mode-observe #observe-overlay {
+  display: block !important; z-index: 150; top: auto; bottom: calc(var(--bottom-h, 112px) + 12px); left: 196px; right: auto; width: 460px; max-width: calc(100vw - 720px);
+  background: #02070ef2; color: #c8d4e6; border: 1px solid #3b82f6; border-radius: 7px;
+  padding: 8px 10px; font: 11px/1.5 Consolas, "Microsoft YaHei", monospace; white-space: pre-wrap;
+}
+
+#ui-toast {
+  position: fixed; top: auto; bottom: calc(var(--bottom-h, 112px) + 20px); left: 50%; transform: translate(-50%, 8px); z-index: 500;
+  max-width: 74vw; padding: 7px 14px; border-radius: 8px; pointer-events: none;
+  background: #0b1a2cf2; color: #d6deeb; border: 1px solid #3d5d8a;
+  font: 12px/1.45 Consolas, "Microsoft YaHei", monospace; box-shadow: 0 8px 24px #0009;
+  opacity: 0; transition: opacity .14s, transform .14s; white-space: pre-wrap; word-break: break-word;
+}
+#ui-toast.show { opacity: 1; transform: translate(-50%, 0); }
+#ui-toast.ok { border-color: #2e7d54; color: #9ff0bd; }
+#ui-toast.bad { border-color: #a33b3b; color: #ffb3b3; }
+
+#stage-result {
+  position: absolute; right: 12px; top: 46px; z-index: 9; width: min(430px, 44vw);
+  max-height: min(52%, 360px); overflow: auto; background: #0b1728f2; color: #c8d4e6;
+  border: 1px solid #3d5d8a; border-radius: 9px; padding: 9px 11px;
+  font: 11px/1.5 Consolas, "Microsoft YaHei", monospace; box-shadow: 0 10px 28px #000a;
+}
+#stage-result[hidden] { display: none !important; }
+#stage-result[data-ok="1"] { border-color: #2e7d54; }
+#stage-result[data-ok="0"] { border-color: #a33b3b; }
+#stage-result .sr-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #f2f5fa; font-weight: bold; margin-bottom: 4px; }
+#stage-result .sr-badge { padding: 1px 6px; border-radius: 4px; border: 1px solid #2b3a52; font-weight: normal; }
+#stage-result[data-ok="1"] .sr-badge { color: #7ff0aa; border-color: #2e7d54; }
+#stage-result[data-ok="0"] .sr-badge { color: #ff9b9b; border-color: #7a3030; }
+#stage-result .sr-body { white-space: pre-wrap; word-break: break-word; }
+#stage-result .sr-meta { color: #8ea2c0; margin-top: 5px; font-size: 10.5px; }
+
+#wb-insp-tabs {
+  position: sticky; top: -8px; z-index: 6; background: #0a1220f2; padding: 5px 0 4px;
+  display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #1c2a3f;
+}
+#wb-insp-tabs button { padding: 2px 6px !important; font-size: 10.5px !important; }
+#wb-insp-tabs button.active { border-color: #5b8def !important; background: #17305a !important; color: #fff !important; }
+#wb-insp-tab-desc { flex: 1 0 100%; color: #8ea2c0; font-size: 10.5px; }
+.insp-hit { outline: 2px solid #5b8def; outline-offset: 2px; border-radius: 4px; background: #14233b66; }
+#mode-bar button.active, #mode-bar button[aria-pressed="true"] { background: #1b3a68; border-color: #5b8def; color: #fff; }
+#mode-bar button.tool-active { background: #17305a; border-color: #5b8def; color: #fff; }
+/* 协议设计界面不得盖住顶部模式栏与底部面板：所有阶段入口始终可达 */
+#design-overlay { top: 38px !important; bottom: var(--bottom-h, 112px) !important; }

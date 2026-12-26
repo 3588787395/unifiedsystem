@@ -4,7 +4,29 @@
   const side = $('wb-side'), bodyEdit = $('wb-body-json'), streamEdit = $('wb-stream-json'), out = $('wb-out');
   let state = null, designer = null; const undoStack = [], redoStack = [];
   let lastTest = null, lastValidate = null, lastArtifact = null, refreshSeq = 0, refreshTimer = null, sideSig = '';
-  const print = (obj, ok) => { const text = typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2); out.innerHTML = `<div class="${ok === false ? 'bad' : ok ? 'ok' : ''}">${text.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</div>`; };
+  const toast = (msg, ok) => {
+    const el = $('ui-toast'); if (!el) return;
+    const text = typeof msg === 'string' ? msg : JSON.stringify(msg);
+    el.textContent = text.length > 420 ? text.slice(0, 417) + '…' : text;
+    el.dataset.ok = ok === false ? '0' : ok === true ? '1' : '';
+    el.classList.toggle('ok', ok === true); el.classList.toggle('bad', ok === false);
+    el.classList.add('show'); clearTimeout(window.__uiToastTimer);
+    window.__uiToastTimer = setTimeout(() => el.classList.remove('show'), 3600);
+  };
+  window.__uiToast = toast;
+  const brief = (obj, ok) => {
+    if (typeof obj === 'string') return obj;
+    if (ok === false) {
+      const p = (obj && obj.problems && obj.problems[0]) || null;
+      return '失败' + (p ? ` · ${p.rule || ''}${p.where ? ' @' + p.where : ''}${p.detail ? ' ' + p.detail : ''}` : '') + ' · ' + JSON.stringify(obj).slice(0, 180);
+    }
+    return (ok === true ? '成功 · ' : '') + JSON.stringify(obj).slice(0, 180);
+  };
+  const print = (obj, ok) => {
+    const text = typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2);
+    out.innerHTML = `<div class="${ok === false ? 'bad' : ok ? 'ok' : ''}">${text.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</div>`;
+    toast(brief(obj, ok), ok);
+  };
   async function api(path, data) {
     try {
       const res = await fetch(path, data === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
@@ -130,25 +152,35 @@
     if (refreshTimer) clearTimeout(refreshTimer);
     refreshTimer = setTimeout(() => { refreshTimer = null; refresh().catch(() => {}); }, Math.max(30, ms || 250));
   }
+  let lastEntot = null;
+  window.__wbRefreshEntot = async function () {
+    try {
+      const dbg = await api('/api/debug/entot'); if (!dbg || !dbg.ok) return lastEntot;
+      lastEntot = dbg;
+      const E = dbg.E || {}, N = dbg.N || {}, O = dbg.O || {}, T = dbg.T || {}, U = dbg.U || {}, P = dbg.P || {}, F = dbg.F || {};
+      const nEng = Object.keys(N.engine || {}).length;
+      const summary = `E 事件=${(E.events||[]).length} frames=${E.frames||0} · N 引擎体=${nEng} · O 算子=${(O.op_trace||O.generated||[]).length} · T 定时器=${T.last_digest||'-'} · U 六槽=${Object.keys(U.slots||{}).length} · P 端口=${(P.ports||[]).length}/${(P.refs||[]).length} · F 函数=${(F.fn_trace||[]).length}`;
+      const obsShort = `帧 ${E.frames||0} · 事件 ${(E.events||[]).length} · 引擎体 ${nEng} · 六槽 ${Object.keys(U.slots||{}).length} · 端口 ${(P.ports||[]).length} · 函数追踪 ${(F.fn_trace||[]).length} · 摘要 ${String(E.last_digest||'').slice(0,16)}`;
+      const set = (id, txt) => { if ($(id)) $(id).textContent = txt; };
+      set('entot-summary', summary); set('observe-data', obsShort);
+      set('entot-E', 'E 事件：' + (E.events||[]).map(e => `${e.id||'-'} ${e.kind||'-'} ${e.subject||'-'} -> ${e.stream||'-'}/${e.consumer||'-'}`).join(' | '));
+      set('entot-N', 'N 引擎：frames=' + (N.frames||0) + ' graph=' + (N.graph_version||'-') + ' timer=' + JSON.stringify(N.timer||null) + ' counters=' + JSON.stringify(N.engine||{}));
+      set('entot-O', 'O 算子：' + (O.op_trace||[]).slice(-4).map(x => `${x.body||'-'}:${x.kind||'-'} ${x.elapsed_ms||0}ms`).join(' | ') + ' generated=' + (O.generated||[]).length);
+      set('entot-T', 'T 定时器：heap=' + JSON.stringify(T.timer_samples||null) + ' digest=' + (T.last_digest||'-'));
+      set('entot-U', 'U 六槽：' + Object.entries(U.slots||{}).map(([k,v]) => `${k}[${(v.slots||[]).join(',')||'-'}] ${v.snapshot_bytes||0}B vals=${JSON.stringify(v.slot_values||{})}`).join(' | '));
+      set('entot-P', 'P 端口：' + (P.ports||[]).slice(0,4).map(x => `${x.name||'-'}:${x.family||'-'}/${x.direction||'-'}/${x.role||'-'}`).join(' | ') + ' errors=' + JSON.stringify((P.errors||[]).slice(-4)));
+      set('entot-F', 'F 函数：' + (F.fn_trace||[]).slice(-4).map(x => `${x.body||'-'}<-${x.in_kind||'-'} ${x.elapsed_ms||0}ms out=${(x.out_kinds||[]).join(',')}`).join(' | '));
+      try { window.__wbEntotPayload = dbg; } catch (e) {}
+      if ($('entot-panel')) $('entot-panel').dataset.updated = String(Date.now());
+      return dbg;
+    } catch (e) { return lastEntot; }
+  };
   async function refresh() {
     const my = ++refreshSeq;
     const [stRes, dsRes] = await Promise.all([api('/api/workbench/state'), api('/api/workbench/designer')]);
     if (my !== refreshSeq) return;
     state = stRes; designer = dsRes;
-    try { const dbg = await api('/api/debug/entot'); if (dbg && dbg.ok) {
-    const E = dbg.E || {}, N = dbg.N || {}, O = dbg.O || {}, T = dbg.T || {}, U = dbg.U || {}, P = dbg.P || {}, F = dbg.F || {};
-    const summary = `E=${(E.events||[]).length}/frames=${E.frames||0} N=${JSON.stringify(N.engine||{})} O=${(O.op_trace||O.generated||[]).length} T=${T.last_digest||'-'} U=${Object.keys(U.slots||{}).length} P=${(P.ports||[]).length}/${(P.refs||[]).length} F=${(F.fn_trace||[]).length}`;
-    const set = (id, txt) => { if ($(id)) $(id).textContent = txt; };
-    set('entot-summary', summary); set('observe-data', summary);
-    set('entot-E', 'E 事件：' + (E.events||[]).map(e => `${e.id||'-'} ${e.kind||'-'} ${e.subject||'-'} -> ${e.stream||'-'}/${e.consumer||'-'}`).join(' | '));
-    set('entot-N', 'N 引擎：frames=' + (N.frames||0) + ' graph=' + (N.graph_version||'-') + ' timer=' + JSON.stringify(N.timer||null) + ' counters=' + JSON.stringify(N.engine||{}));
-    set('entot-O', 'O 算子：' + (O.op_trace||[]).slice(-4).map(x => `${x.body||'-'}:${x.kind||'-'} ${x.elapsed_ms||0}ms`).join(' | ') + ' generated=' + (O.generated||[]).length);
-    set('entot-T', 'T 定时器：heap=' + JSON.stringify(T.timer_samples||null) + ' digest=' + (T.last_digest||'-'));
-    set('entot-U', 'U 六槽：' + Object.entries(U.slots||{}).map(([k,v]) => `${k}[${(v.slots||[]).join(',')||'-'}] ${v.snapshot_bytes||0}B vals=${JSON.stringify(v.slot_values||{})}`).join(' | '));
-    set('entot-P', 'P 端口：' + (P.ports||[]).slice(0,4).map(x => `${x.name||'-'}:${x.family||'-'}/${x.direction||'-'}/${x.role||'-'}`).join(' | ') + ' errors=' + JSON.stringify((P.errors||[]).slice(-4)));
-    set('entot-F', 'F 函数：' + (F.fn_trace||[]).slice(-4).map(x => `${x.body||'-'}<-${x.in_kind||'-'} ${x.elapsed_ms||0}ms out=${(x.out_kinds||[]).join(',')}`).join(' | '));
-    if ($('observe-overlay') && $('observe-overlay').style.display !== 'none') $('observe-overlay').dataset.updated = String(Date.now());
-  } } catch (e) {}
+    await window.__wbRefreshEntot();
     if (state && state.ok) { renderSide(); status(); if (designer.ok) renderDesigner(); } else print(state, false);
     window.__wbState = state; window.__wbDesigner = designer;
     window.dispatchEvent(new CustomEvent('wb:state', { detail: { state, designer } }));
@@ -163,10 +195,10 @@
     $('layer-list').querySelectorAll('button').forEach(b => b.onclick = async () => { const r = await api('/api/workbench/layout', { action: 'delete_layer', name: b.dataset.delLayer }); applyLayoutResult(r); });
   }
   $('wb-refresh').onclick = refresh;
-  $('wb-head-close').onclick = () => { overlay.style.display = 'none'; document.body.classList.remove('wb-open'); window.dispatchEvent(new CustomEvent('wb:closed')); };
+  $('wb-head-close').onclick = () => { overlay.style.display = 'none'; document.body.classList.remove('wb-open'); window.dispatchEvent(new CustomEvent('wb:closed')); toast('已返回协议画布（自由设计工作台已收起）', true); };
   $('wb-build').onclick = () => { undoStack.push(bodyEdit.value); redoStack.length = 0; const r = syncFromFields(); if (r) { localStorage.setItem('wb-autosave', bodyEdit.value); print({ ok: true, synced: r.body.id }, true); } };
-  $('wb-undo').onclick = () => { if (!undoStack.length) return; redoStack.push(bodyEdit.value); bodyEdit.value = undoStack.pop(); print('已撤销', true); };
-  $('wb-redo').onclick = () => { if (!redoStack.length) return; undoStack.push(bodyEdit.value); bodyEdit.value = redoStack.pop(); print('已重做', true); };
+  $('wb-undo').onclick = () => { if (!undoStack.length) { print({ ok: false, detail: '没有可撤销的操作：先编辑检查器并点「表单 → JSON」' }, false); return; } redoStack.push(bodyEdit.value); bodyEdit.value = undoStack.pop(); print({ ok: true, detail: '已撤销一步（检查器已回退到上一版 JSON）' }, true); };
+  $('wb-redo').onclick = () => { if (!redoStack.length) { print({ ok: false, detail: '没有可重做的操作：先点一次「撤销」' }, false); return; } undoStack.push(bodyEdit.value); bodyEdit.value = redoStack.pop(); print({ ok: true, detail: '已重做一步（检查器已恢复到下一版 JSON）' }, true); };
   $('wb-refactor').onclick = async () => { const p = payload(); const op = $('f-ref-op').value, reason = $('f-ref-reason').value; const r = await api('/api/workbench/refactor', { id: p.body.id, op, reason }); print(r, r.ok); };
   $('wb-collab').onclick = async () => { const p = payload(); if (!p) return; const text = $('f-collab-text').value; const act = ($('collab-kind') && $('collab-kind').value) || 'add_comment'; const actor = ($('collab-actor') && $('collab-actor').value) || 'user'; const extra = act === 'set_lock' ? { locked: true, lock_mode: 'locked' } : {}; const r = await api('/api/workbench/collab', { action: act, payload: { body_id: p.body.id, text, actor, ...extra } }); print(r, r.ok); };
   $('wb-validate').onclick = async () => { const p = payload(); if (!p) return; const r = await api('/api/workbench/validate', p); lastValidate = r; print(r, r.ok); status(); };
@@ -183,14 +215,23 @@
   $('edge-add').onclick = async () => { const r = await api('/api/workbench/edge', { from: $('edge-from').value, to: $('edge-to').value, stream: $('edge-stream').value || undefined }); print(r, r.ok); if (r.ok) refreshSoon(120); };
   $('layer-add').onclick = async () => { const r = await api('/api/workbench/layout', { action: 'add_layer', name: $('layer-name').value || '层' }); print(r, r.ok); if (r.ok) applyLayoutResult(r); };
   $('observe-toggle').onchange = async () => { const on = $('observe-toggle').checked; $('observe-overlay').style.display = on ? 'block' : 'none'; await api('/api/workbench/layout', { observe_overlay: on }); };
-  $('expr-run').onclick = async () => { const r = await api('/api/workbench/expr', { expression: $('expr-input').value }); $('expr-result').textContent = JSON.stringify(r); };
-  $('dsl-export').onclick = async () => { const r = await api('/api/workbench/dsl'); if (r.ok) $('dsl-text').value = r.yaml; };
+  $('expr-run').onclick = async () => { const r = await api('/api/workbench/expr', { expression: $('expr-input').value }); $('expr-result').textContent = JSON.stringify(r); toast(r.ok ? ('表达式试算：' + ($('expr-input').value || '') + ' → ' + JSON.stringify(r.value !== undefined ? r.value : r)) : ('表达式试算失败：' + JSON.stringify(r).slice(0, 160)), r.ok === true); };
+  $('dsl-export').onclick = async () => { const r = await api('/api/workbench/dsl'); if (r.ok) { $('dsl-text').value = r.yaml; toast('YAML 已导出到 DSL 文本框（' + String(r.yaml || '').split('\n').length + ' 行）', true); } else toast('YAML 导出失败：' + JSON.stringify(r).slice(0, 180), false); };
   $('dsl-import').onclick = async () => { const r = await api('/api/workbench/dsl', { action: 'import', payload: { yaml: $('dsl-text').value } }); print(r, r.ok); if (r.ok) refreshSoon(120); };
   $('batch-apply').onclick = async () => { let rows; try { rows = JSON.parse($('batch-text').value); } catch (e) { print('批量 JSON 非法', false); return; } const results = []; for (const row of rows) results.push(await api('/api/workbench/definitions', { action: 'updateDefinition', payload: row })); print({ ok: results.every(x => x.ok), results: results.map(x => ({ id: x.id, ok: x.ok })) }, results.every(x => x.ok)); await refresh(); };
-  $('ai-propose').onclick = async () => { const r = await api('/api/workbench/ai_propose', { prompt: $('ai-prompt').value }); window._aiProposal = r; $('ai-proposal').textContent = r.ok ? r.proposal.body.id : JSON.stringify(r); const patch = r.ok ? (r.patch_preview || []).slice(0, 4).join(' ; ') : ''; const tr = r.ok ? JSON.stringify({ ok: (r.test_result || {}).ok, outputs_count: (r.test_result || {}).outputs_count, same_engine: (r.test_result || {}).same_engine }) : ''; $('ai-meta').textContent = r.ok ? ('理由: ' + (r.rationale ? r.rationale.why : '') + ' | 影响: ' + JSON.stringify(r.impact) + ' | 风险: ' + JSON.stringify(r.risk) + ' | patch: ' + patch + ' | 测试: ' + tr) : ''; const hl = r.ok ? r.canvas_highlight : null; const hEl = $('ai-canvas-highlight'); if (hl && hEl) { hEl.textContent = '画布高亮: ' + hl.body_id + ' → ' + (hl.streams || []).join(',') + ' (' + hl.action + ')'; hEl.classList.add('active'); hEl.dataset.body = hl.body_id; window.__aiHighlight = hl; if (window.ProtocolDesignView && window.ProtocolDesignView.highlightNode) window.ProtocolDesignView.highlightNode(hl.body_id); } else if (hEl) { hEl.textContent = ''; hEl.classList.remove('active'); window.__aiHighlight = null; } };
-  if ($('ai-detail')) $('ai-detail').onclick = () => { const r = window._aiProposal; $('ai-meta').textContent = r ? JSON.stringify({rationale: r.rationale || (r.proposal || {}).rationale, impact: r.impact || (r.proposal || {}).impact, risk: r.risk || (r.proposal || {}).risk, patch_preview: r.patch_preview || (r.proposal || {}).patch_preview, canvas_highlight: r.canvas_highlight || (r.proposal || {}).canvas_highlight, validation: r.validation || (r.proposal || {}).validation, test_result: r.test_result || (r.proposal || {}).test_result, whitelist: r.whitelist || []}, null, 2) : '暂无提案'; };
-  $('ai-adopt').onclick = async () => { const r = window._aiProposal || await api('/api/workbench/ai_propose', { prompt: $('ai-prompt').value || 'sma' }); if (!r.ok) return print(r, false); const res = await api('/api/workbench/definitions', { action: 'validateDefinition', payload: r.proposal }); if (!res.ok) return print(res, false); const saved = await api('/api/workbench/definitions', { action: 'createDefinition', payload: { body: r.proposal.body, streams: [r.proposal.stream] } }); print(saved, saved.ok); if (saved.ok) refreshSoon(150); };
-  $('ai-reject').onclick = async () => { const r = window._aiProposal; window._aiProposal = null; $('ai-proposal').textContent = '已拒绝'; const res = await api('/api/workbench/ai_decision', { decision: 'reject', proposal: r ? r.proposal : null, actor: 'user', reason: '界面拒绝' }); $('ai-meta').textContent = JSON.stringify({rejected: true, audited: res.ok, body_id: res.body_id || null, mutates_config: res.mutates_config}); print(res, res.ok); };
+  $('ai-propose').onclick = async () => {
+    const r = await api('/api/workbench/ai_propose', { prompt: $('ai-prompt').value }); window._aiProposal = r;
+    $('ai-proposal').textContent = r.ok ? r.proposal.body.id : JSON.stringify(r);
+    const patch = r.ok ? (r.patch_preview || []).slice(0, 4).join(' ; ') : '';
+    const tr = r.ok ? JSON.stringify({ ok: (r.test_result || {}).ok, outputs_count: (r.test_result || {}).outputs_count, same_engine: (r.test_result || {}).same_engine }) : '';
+    $('ai-meta').textContent = r.ok ? ('理由: ' + (r.rationale ? r.rationale.why : '') + ' | 影响: ' + JSON.stringify(r.impact) + ' | 风险: ' + JSON.stringify(r.risk) + ' | patch: ' + patch + ' | 测试: ' + tr) : JSON.stringify(r);
+    const hl = r.ok ? r.canvas_highlight : null; const hEl = $('ai-canvas-highlight');
+    if (hl && hEl) { hEl.textContent = '画布高亮: ' + hl.body_id + ' → ' + (hl.streams || []).join(',') + ' (' + hl.action + ')'; hEl.classList.add('active'); hEl.dataset.body = hl.body_id; window.__aiHighlight = hl; if (window.ProtocolDesignView && window.ProtocolDesignView.highlightNode) window.ProtocolDesignView.highlightNode(hl.body_id); } else if (hEl) { hEl.textContent = ''; hEl.classList.remove('active'); window.__aiHighlight = null; }
+    toast(r.ok ? ('AI 提案已生成：' + r.proposal.body.id + ' · patch ' + (r.patch_preview || []).length + ' 项 · 测试 ok=' + ((r.test_result || {}).ok === true)) : ('AI 建议失败：' + JSON.stringify(r).slice(0, 180)), r.ok === true);
+  };
+  if ($('ai-detail')) $('ai-detail').onclick = () => { const r = window._aiProposal; if (!r) { $('ai-meta').textContent = '暂无提案（先在输入框描述算子并点击「建议」）'; toast('暂无 AI 提案：请先点击「建议」生成', false); return; } $('ai-meta').textContent = JSON.stringify({rationale: r.rationale || (r.proposal || {}).rationale, impact: r.impact || (r.proposal || {}).impact, risk: r.risk || (r.proposal || {}).risk, patch_preview: r.patch_preview || (r.proposal || {}).patch_preview, canvas_highlight: r.canvas_highlight || (r.proposal || {}).canvas_highlight, validation: r.validation || (r.proposal || {}).validation, test_result: r.test_result || (r.proposal || {}).test_result, whitelist: r.whitelist || []}, null, 2); toast('AI 提案详情已展开（含 patch/校验/测试/风险）', true); };
+  $('ai-adopt').onclick = async () => { const r = window._aiProposal || await api('/api/workbench/ai_propose', { prompt: $('ai-prompt').value || 'sma' }); if (!r.ok) return print(r, false); const res = await api('/api/workbench/definitions', { action: 'validateDefinition', payload: r.proposal }); if (!res.ok) return print(res, false); const saved = await api('/api/workbench/definitions', { action: 'createDefinition', payload: { body: r.proposal.body, streams: [r.proposal.stream] } }); print(saved, saved.ok); if (saved.ok) { toast('AI 提案已采纳并创建定义：' + (r.proposal.body.id || ''), true); refreshSoon(150); } };
+  $('ai-reject').onclick = async () => { const r = window._aiProposal; if (!r) { toast('暂无 AI 提案可拒绝', false); return; } window._aiProposal = null; $('ai-proposal').textContent = '已拒绝'; const res = await api('/api/workbench/ai_decision', { decision: 'reject', proposal: r ? r.proposal : null, actor: 'user', reason: '界面拒绝' }); $('ai-meta').textContent = JSON.stringify({rejected: true, audited: res.ok, body_id: res.body_id || null, mutates_config: res.mutates_config}); print(res, res.ok); toast('AI 提案已拒绝' + (res.ok ? '并记入审计' : '（审计记录失败）'), res.ok === true); };
 
   // --- R29 UI completeness: module impact confirm, state wizard, stream draft, refactor menu, review/compile/views/audit filter ---
   const MODULE_IMPACT = {subscribe:'关闭订阅：不再接收上游事件流，相关校验/测试不可通过',produce:'关闭产出：不生成下游流与发布产物',timer:'关闭定时：next_trigger 定时触发停用',snapshot:'关闭快照：运行期快照/回放不包含本统一体',ui:'关闭 UI：本统一体的视图渲染停用'};
@@ -225,6 +266,7 @@
     $('f-state-fields').value = cur.join(',');
     stateWizardTypes[name] = typ;
     $('wz-preview').textContent = JSON.stringify({ schema: $('f-state-schema').value, version: $('f-state-version').value, types: stateWizardTypes, fields: cur });
+    toast('状态向导已添加字段 ' + name + '（' + typ + '）；当前字段: ' + cur.join(', '), true);
   };
   if ($('wb-stream-draft')) $('wb-stream-draft').onclick = () => {
     let b = {}; try { b = JSON.parse($('wb-body-json').value || '{}'); } catch (e) { print('JSON 无法解析', false); return; }
@@ -303,36 +345,208 @@
   $('cmd-close').onclick = () => { cmdOverlay.style.display = 'none'; };
   let cmdSeq = 0;
   cmdInput.oninput = async () => { const q = cmdInput.value.trim(), my = ++cmdSeq; const sr = q ? await api('/api/workbench/search?q=' + encodeURIComponent(q)) : { results: [] }; const cr = await api('/api/workbench/commands'); if (my !== cmdSeq) return; const hits = ((sr && sr.results) || []).slice(0, 20); const cmds = ((cr && cr.commands) || []).filter(c => !q || JSON.stringify(c).toLowerCase().includes(q.toLowerCase())).slice(0, 16); cmdResults.innerHTML = hits.map(x => `<div class="cmd-hit" data-id="${x.id}" data-kind="${x.kind}">[${x.kind}] ${x.id}</div>`).join('') + cmds.map(c => `<div class="cmd-cmd" data-cmd="${c.id}" data-api="${c.api}">[命令] ${c.title} ${c.api}</div>`).join(''); cmdResults.querySelectorAll('.cmd-hit').forEach(el => el.onclick = () => { cmdOverlay.style.display = 'none'; const body = state && state.bodies.find(b => b.id === el.dataset.id); if (body) { fillForm(JSON.parse(JSON.stringify(body.raw)), null); print('已定位 ' + body.id, true); } else print({ located_kind: el.dataset.kind, id: el.dataset.id }, true); }); cmdResults.querySelectorAll('.cmd-cmd').forEach(el => el.onclick = async () => { cmdOverlay.style.display = 'none'; const map = {create:'#wb-new',validate:'#wb-validate',test:'#wb-test',apply:'#wb-apply',publish:'#wb-publish',rollback:'#wb-rollback',undo:'#wb-undo',redo:'#wb-redo',compile:'#wb-compile',views:'#wb-views',audit:'#wb-audit',collab:'#wb-collab',ai:'#ai-propose',refactor:'#wb-refactor'}; const sel = map[el.dataset.cmd]; if (sel && $(sel.slice(1))) { print({ command: el.dataset.cmd, api: el.dataset.api, dispatched: sel }, true); $(sel.slice(1)).click(); } else if (el.dataset.cmd === 'search') { print({ command: 'search', api: el.dataset.api, dispatched: 'search' }, true); } else { print({ command: el.dataset.cmd, api: el.dataset.api, dispatched: 'layout' }, true); } }); };
-  document.querySelectorAll('#mode-bar button[data-mode]').forEach(btn => btn.onclick = () => {
-    const md = btn.dataset.mode;
+  const esc = (x) => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  function setModeBar(md) {
     overlay.dataset.mode = md;
-    document.querySelectorAll('#mode-bar button[data-mode]').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('#mode-bar button[data-mode]').forEach(b => {
+      const on = b.dataset.mode === md;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
     document.body.classList.toggle('mode-observe', md === 'observe');
+  }
+  function renderStage(md, title, ok, body, meta) {
+    const el = $('stage-result'); if (!el) return;
+    if (!md || md === 'design') { el.hidden = true; el.innerHTML = ''; el.removeAttribute('data-mode'); el.removeAttribute('data-ok'); window.__wbLastStage = null; return; }
+    el.hidden = false; el.dataset.mode = md; el.dataset.ok = ok === true ? '1' : ok === false ? '0' : '';
+    const badge = ok === true ? '通过' : ok === false ? '未通过' : '已执行';
+    el.innerHTML = `<div class="sr-head"><span>${esc(title)}</span><span class="sr-badge">${badge}</span></div><div class="sr-body">${esc(body || '')}</div>` + (meta ? `<div class="sr-meta">${esc(meta)}</div>` : '');
+    window.__wbLastStage = { mode: md, ok: ok === true ? 'pass' : ok === false ? 'fail' : 'info', title, body: body || '', meta: meta || '' };
+  }
+  async function runStage(md) {
+    if (md === 'design') {
+      renderStage('design');
+      const n = (window.__designDebug && window.__designDebug.nodes || []).length;
+      toast('设计阶段 · 自由设计画布已就绪（' + n + ' 个统一体节点，可拖拽/连线/右键/检查器编辑）', true);
+      return;
+    }
+    if (md === 'validate') {
+      const p = payload(); if (!p) { renderStage(md, '校验阶段 · 阵法/色身/算子线', false, '当前检查器 JSON 无法解析，无法校验'); return; }
+      const r = await api('/api/workbench/validate', p); lastValidate = r; renderBottom('issues');
+      print({ ok: r.ok, stage: r.stage, rules: r.rules || [], problems: r.problems || [] }, r.ok);
+      const probs = r.problems || [];
+      const body = r.ok ? '校验通过：0 个问题' : probs.map(x => `${x.rule || '?'} ${x.where || ''} ${x.detail || x.message || ''}`.trim()).join('\n') || JSON.stringify(r).slice(0, 450);
+      renderStage(md, '校验阶段 · 阵法/色身/算子线', r.ok === true, body, '规则命中: ' + ((r.rules || []).join(', ') || '无'));
+      return;
+    }
+    if (md === 'generate') {
+      const r = await api('/api/workbench/compile'); renderBottom('compile', r); print(r, r.ok === true);
+      const rows = Object.keys(r || {}).filter(k => k !== 'ok').slice(0, 8).map(k => `${k}: ${Array.isArray(r[k]) ? ('[' + r[k].length + ' 项]') : JSON.stringify(r[k]).slice(0, 100)}`).join('\n');
+      renderStage(md, '生成阶段 · 配置期编译预览（只读生成物）', r.ok === true, rows || JSON.stringify(r).slice(0, 450), '未修改引擎/业务代码；生成结果来自真实 /api/workbench/compile');
+      return;
+    }
+    if (md === 'test') {
+      const p = payload(); if (!p) { renderStage(md, '测试阶段 · 真实生活环境运行', false, '当前检查器 JSON 无法解析，无法测试'); return; }
+      const r = await api('/api/workbench/test', p); lastTest = r; renderBottom('tests'); print(r, r.ok === true);
+      const lines = [`ok=${r.ok === true}`, `inputs=${r.inputs === undefined ? '-' : r.inputs}`, `outputs_count=${r.outputs_count === undefined ? '-' : r.outputs_count}`];
+      if (r.layers) lines.push('layers=' + JSON.stringify(r.layers).slice(0, 360));
+      if (r.detail) lines.push('detail=' + String(r.detail).slice(0, 260));
+      renderStage(md, '测试阶段 · 真实生活环境运行（合成 BarEvent）', r.ok === true, lines.join('\n'), '测试结果同步写入底栏「测试」页签');
+      return;
+    }
+    if (md === 'review') {
+      await renderReview();
+      const revId = (payload() && payload().body && payload().body.id) || ($('f-id').value || '').trim();
+      const rev = await api('/api/workbench/review?id=' + encodeURIComponent(revId));
+      const lines = [`id=${revId || '-'}`, `status=${JSON.stringify(rev.status === undefined ? '-' : rev.status)}`, `gate_ready=${rev.gate_ready === true}`, 'latest=' + JSON.stringify(rev.latest || null).slice(0, 360)];
+      renderStage(md, '审查阶段 · 同屏 diff / 风险 / 测试', rev.ok === true, lines.join('\n'), '定义 diff、生成 diff、风险标记与测试结果已写入底栏');
+      toast('审查阶段：定义 diff / 风险 / 测试已刷新', rev.ok === true);
+      return;
+    }
+    if (md === 'publish') {
+      const revId = (payload() && payload().body && payload().body.id) || ($('f-id').value || '').trim();
+      const rev = await api('/api/workbench/review?id=' + encodeURIComponent(revId));
+      const ready = rev.gate_ready === true;
+      const body = ready
+        ? '发布门禁已就绪。填写人类审批人 human:姓名 后，点击右侧「5 审查 + 发布」执行发布；阶段切换本身不会代替人类审批。'
+        : '发布门禁尚未就绪（只展示真实门禁，不自动发布）。\nstatus=' + JSON.stringify(rev.status === undefined ? '-' : rev.status) + '\nlatest=' + JSON.stringify(rev.latest || null).slice(0, 360);
+      renderStage(md, '发布阶段 · 人类审批门禁', ready, body, '需先完成审查批准并填写人类审批人；禁止 Agent 自签');
+      toast('发布阶段：门禁' + (ready ? '已就绪，等待人类审批人' : '尚未就绪'), ready);
+      return;
+    }
+    if (md === 'observe') {
+      const dbg = await window.__wbRefreshEntot();
+      const obsShort = ($('observe-data') && $('observe-data').textContent) || (window.__wbRefreshObserve ? await window.__wbRefreshObserve() : '') || '观测数据已刷新';
+      renderStage(md, '观测阶段 · 只读叠加（同一事件源）', true, obsShort + '\nE/N/O/T/U/P/F 实时只读；不修改设计模型', '数据来自同一引擎事件源；ENOT 面板可单独展开查看七类明细');
+      toast('观测阶段：只读 ENOT 叠加已刷新', true);
+      return;
+    }
+  }
+  document.querySelectorAll('#mode-bar button[data-mode]').forEach(btn => btn.onclick = async () => {
+    const md = btn.dataset.mode;
+    const dv = $('design-overlay'); if (dv && getComputedStyle(dv).display !== 'none') dv.style.display = 'none';
+    if (!document.body.classList.contains('wb-open') || overlay.style.display === 'none') {
+      if (window.openWorkbench) await window.openWorkbench();
+    }
+    setModeBar(md);
     status('模式:' + btn.textContent + ' | 体:' + (state ? state.bodies.length : 0)); renderModeCards(md);
     window.dispatchEvent(new CustomEvent('wb:mode', { detail: { mode: md } }));
+    await runStage(md);
   });
-  $('btn-collapse-side').onclick = () => { side.style.display = side.style.display === 'none' ? 'block' : 'none'; };
-  $('btn-collapse-bottom').onclick = () => { $('bottom-panel').style.display = $('bottom-panel').style.display === 'none' ? 'block' : 'none'; };
+  window.__wbRunStage = runStage;
+  window.__wbSetModeBar = setModeBar;
+
+  const collapseSide = $('btn-collapse-side');
+  if (collapseSide) collapseSide.onclick = () => {
+    const dv = $('design-overlay'); const pvOpen = !!(dv && getComputedStyle(dv).display !== 'none');
+    if (pvOpen) {
+      const root = document.querySelector('#design-view .pdv-root'); if (!root) return;
+      const on = root.classList.toggle('pdv-left-hidden');
+      collapseSide.textContent = on ? '展开左栏' : '折叠左栏'; collapseSide.setAttribute('aria-pressed', on ? 'true' : 'false'); collapseSide.classList.toggle('tool-active', on);
+      toast('协议设计界面 · 左栏（筛选/结界/规则/形态/外部端口）已' + (on ? '折叠' : '展开'), true);
+      return;
+    }
+    const inWb = document.body.classList.contains('wb-open') && overlay.style.display !== 'none';
+    if (inWb) {
+      const on = overlay.classList.toggle('side-collapsed');
+      collapseSide.textContent = on ? '展开左栏' : '折叠左栏'; collapseSide.setAttribute('aria-pressed', on ? 'true' : 'false'); collapseSide.classList.toggle('tool-active', on);
+      toast('自由设计工作台 · 左栏（我的统一体/资源库）已' + (on ? '折叠' : '展开'), true);
+    } else {
+      const rp = $('resource-panel'); if (!rp) return;
+      const on = rp.classList.toggle('collapsed');
+      collapseSide.textContent = on ? '展开左栏' : '折叠左栏'; collapseSide.setAttribute('aria-pressed', on ? 'true' : 'false'); collapseSide.classList.toggle('tool-active', on);
+      toast('协议画布 · 资源库左栏已' + (on ? '折叠' : '展开'), true);
+    }
+  };
+  const collapseBottom = $('btn-collapse-bottom');
+  if (collapseBottom) collapseBottom.onclick = () => {
+    const collapsed = document.body.classList.toggle('bottom-collapsed');
+    if (collapsed) {
+      const cur = getComputedStyle(document.body).getPropertyValue('--bottom-h').trim();
+      if (cur && cur !== '38px') document.body.dataset.prevBottom = cur;
+      document.body.style.setProperty('--bottom-h', '38px');
+    } else {
+      document.body.style.setProperty('--bottom-h', document.body.dataset.prevBottom || '112px');
+    }
+    document.body.classList.remove('bottom-max');
+    collapseBottom.textContent = collapsed ? '展开底栏' : '折叠底栏'; collapseBottom.setAttribute('aria-pressed', collapsed ? 'true' : 'false'); collapseBottom.classList.toggle('tool-active', collapsed);
+    toast('底部面板已' + (collapsed ? '折叠（标签仍留条可展开）' : '展开'), true);
+  };
   function renderBottom(tab, data) {
-    const el = $('bottom-content');
-    if (tab === 'issues') el.textContent = JSON.stringify(lastValidate ? lastValidate.problems : []);
-    else if (tab === 'tests') el.textContent = JSON.stringify(lastTest || {});
+    const el = $('bottom-content'); if (!el) return; el.dataset.tab = tab || '';
+    if (tab === 'issues') el.textContent = lastValidate ? ((lastValidate.problems || []).length ? JSON.stringify(lastValidate.problems, null, 2) : '校验通过：0 问题') : '尚未校验：点击右侧「1 校验」或顶部「校验」阶段。';
+    else if (tab === 'tests') el.textContent = lastTest ? JSON.stringify(lastTest, null, 2) : '尚未测试：点击右侧「2 测试」或顶部「测试」阶段。';
     else if (tab === 'artifacts') el.textContent = data ? JSON.stringify({ head: data.head, hash: data.hash, readonly: data.readonly }) : JSON.stringify((state ? state.artifacts : []).slice(0, 5));
-    else if (tab === 'timers') el.textContent = JSON.stringify(designer ? designer.next_triggers : []);
-    else if (tab === 'audit') el.textContent = JSON.stringify((data && data.timeline || []).slice(-5));
-    else el.textContent = '面板:' + tab + ' | ' + JSON.stringify(data || { bodies: state ? state.bodies.length : 0 });
+    else if (tab === 'timers') { const prims = Array.isArray(data) ? data : ((data && data.primitives) || []); const fr = prims.find(p => p && p.id === 'runtime.timer.frame'); if (fr && Array.isArray(fr.details) && fr.details.length) el.textContent = fr.details.join('\n') + '\n\n—— 设计器 next_triggers（配置）——\n' + (designer ? JSON.stringify(designer.next_triggers || [], null, 2) : '设计器尚未加载。'); else el.textContent = designer ? JSON.stringify(designer.next_triggers || [], null, 2) : '设计器尚未加载。'; }
+    else if (tab === 'audit') el.textContent = JSON.stringify((data && data.timeline || []).slice(-5), null, 2);
+    else el.textContent = '面板:' + tab + ' | ' + JSON.stringify(data || { bodies: state ? state.bodies.length : 0 }, null, 2);
   }
-  document.querySelectorAll('#bottom-panel button[data-tab]').forEach(btn => btn.onclick = async () => {
-    const tab = btn.dataset.tab; let data = null;
-    if (tab === 'audit') data = await api('/api/workbench/audit');
-    else if (tab === 'collab') data = await api('/api/workbench/collab');
-    else if (tab === 'diff') { await renderReview(); return; }
-    else if (tab === 'snapshot') data = await api('/api/workbench/layout');
-    else if (tab === 'artifacts' && lastArtifact) data = lastArtifact;
-    renderBottom(tab, data);
+  document.querySelectorAll('#bottom-panel button[data-tab]').forEach(btn => {
+    btn.onclick = async () => {
+      const tab = btn.dataset.tab; let data = null;
+      document.querySelectorAll('#bottom-panel button[data-tab]').forEach(b => b.classList.toggle('active', b === btn));
+      if (tab === 'audit') data = await api('/api/workbench/audit');
+      else if (tab === 'collab') data = await api('/api/workbench/collab');
+      else if (tab === 'diff') { await renderReview(); const el = $('bottom-content'); if (el) el.dataset.tab = 'diff'; toast('底栏 · 定义diff 已刷新（同屏 diff/风险/测试）', true); return; }
+      else if (tab === 'snapshot') data = await api('/api/workbench/layout');
+      else if (tab === 'timers') data = await api('/api/canvas/primitives');
+      else if (tab === 'artifacts' && lastArtifact) data = lastArtifact;
+      renderBottom(tab, data);
+      toast('底栏 · ' + btn.textContent.trim() + ' 已打开', true);
+    };
+    btn.ondblclick = () => { const max = document.body.classList.toggle('bottom-max'); toast(max ? '底栏已最大化（48vh）；双击标签恢复' : '底栏已恢复用户高度；拖拽顶边可继续调整', true); };
   });
+  const resizeHandle = $('bottom-resize');
+  if (resizeHandle) {
+    let drag = null;
+    const curH = () => parseInt(getComputedStyle(document.body).getPropertyValue('--bottom-h'), 10) || 112;
+    resizeHandle.addEventListener('pointerdown', ev => { ev.preventDefault(); drag = { y: ev.clientY, h: curH() }; document.body.classList.remove('bottom-collapsed', 'bottom-max'); });
+    window.addEventListener('pointermove', ev => { if (!drag) return; const h = Math.max(56, Math.min(420, drag.h + (drag.y - ev.clientY))); document.body.style.setProperty('--bottom-h', h + 'px'); });
+    window.addEventListener('pointerup', () => { if (!drag) return; drag = null; try { localStorage.setItem('wb-bottom-h', curH() + 'px'); } catch (e) {} toast('底部面板高度已调整为 ' + curH() + 'px', true); });
+    const savedH = localStorage.getItem('wb-bottom-h'); if (savedH) document.body.style.setProperty('--bottom-h', savedH);
+  }
+
+  // 检查器 8 协议页签：不隐藏任何字段（保持全协议可编辑/既有入口可达），点击即定位、聚焦并高亮该协议字段组
+  const INSP_TABS = {
+    identity: { label: '身份', fields: ['f-id', 'f-fn', 'f-role'], desc: '定位 id / 函数 / 角色' },
+    contract: { label: '契约', fields: ['f-expr', 'f-out', 'f-outf', 'edge-from', 'edge-to', 'edge-stream', 'edge-add', 'edge-list'], desc: '函数表达式 / 产出契约 / 拓扑连线' },
+    state: { label: '状态', fields: ['f-state-schema', 'f-state-version', 'f-state-fields', 'wz-field', 'wz-type', 'wz-add', 'wz-preview'], desc: 'State Schema / 字段向导 / 版本' },
+    subscribe: { label: '订阅', fields: ['f-subscribe'], desc: '订阅流与过滤契约' },
+    produce: { label: '产出', fields: ['f-produce', 'f-children'], desc: '产出流 / 嵌套子体' },
+    timer: { label: '定时', fields: ['f-timer', 'next-trigger'], desc: '定时契约 / next_trigger' },
+    description: { label: '描述', fields: ['layer-name', 'layer-add', 'f-ref-op', 'f-ref-reason', 'collab-kind', 'collab-actor', 'f-collab-text', 'observe-toggle'], desc: '图层 / 重构 / 协作 / 只读观测' },
+    selftest: { label: '自测', fields: ['wb-build', 'wb-refresh', 'wb-stream-draft', 'wb-validate', 'wb-test', 'wb-preview'], desc: '构建 JSON / 校验 / 测试 / 预览' },
+  };
+  function selectInspTab(tabKey, doToast) {
+    const cfg = INSP_TABS[tabKey]; if (!cfg) return;
+    const bar = $('wb-insp-tabs');
+    bar.querySelectorAll('button[data-insp-tab]').forEach(b => { const on = b.dataset.inspTab === tabKey; b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    bar.dataset.activeTab = tabKey;
+    const desc = $('wb-insp-tab-desc'); if (desc) desc.textContent = cfg.label + ' · ' + cfg.desc;
+    const targets = cfg.fields.map(id => $(id)).filter(Boolean);
+    if (doToast) {
+      document.querySelectorAll('.insp-hit').forEach(el => el.classList.remove('insp-hit'));
+      targets.forEach(el => (el.closest('label') || el).classList.add('insp-hit'));
+      const first = targets[0];
+      if (first) {
+        first.scrollIntoView({ block: 'center', inline: 'nearest' });
+        if (/^(INPUT|SELECT|TEXTAREA)$/.test(first.tagName) && !first.disabled) first.focus();
+      }
+      clearTimeout(selectInspTab._t); selectInspTab._t = setTimeout(() => document.querySelectorAll('.insp-hit').forEach(el => el.classList.remove('insp-hit')), 2200);
+    }
+    if (doToast) toast('检查器 · ' + cfg.label + '：' + cfg.desc + '（' + targets.length + ' 个控件已定位）', true);
+  }
+  const inspBar = $('wb-insp-tabs');
+  if (inspBar) inspBar.querySelectorAll('button[data-insp-tab]').forEach(b => b.onclick = () => selectInspTab(b.dataset.inspTab, true));
+  window.__wbSelectInspTab = selectInspTab;
+
+  function refreshSideModeInit() {
+    setModeBar(overlay.dataset.mode || 'design');
+    const cur = (overlay.dataset.mode || 'design');
+    if (cur === 'design') renderStage('design');
+    if (inspBar) selectInspTab('identity', false);
+  }
   const saved = localStorage.getItem('wb-autosave'); if (saved && !bodyEdit.value) bodyEdit.value = saved;
-  window.openWorkbench = async function () { overlay.style.display = 'flex'; document.body.classList.add('wb-open'); await refresh(); window.dispatchEvent(new CustomEvent('wb:opened')); };
+  window.openWorkbench = async function () { overlay.style.display = 'flex'; document.body.classList.add('wb-open'); await refresh(); refreshSideModeInit(); window.dispatchEvent(new CustomEvent('wb:opened')); };
   window.__wbSelect = (id) => { const el = [...side.querySelectorAll('.item')].find(x => x.dataset.id === id); if (el) el.click(); };
   window.__wbLoadBody = (body, stream) => fillForm(body, stream);
   window.__wbGetPayload = payload;

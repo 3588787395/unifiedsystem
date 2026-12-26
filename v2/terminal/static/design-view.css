@@ -115,3 +115,5 @@
 .pdv-bdrow.bad { border-color: #7c2d2d; background: #2b0d0d; } .pdv-bdrow.bad span { color: #ff9d9d; }
 .pdv-bdrow.warn span { color: #e0b341; }
 .pdv-bd-rule { cursor: pointer; }
+
+.pdv-root.pdv-left-hidden .pdv-left { display: none !important; }
