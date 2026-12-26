@@ -193,6 +193,11 @@ def test_r96_ui_control_contract_uses_real_runtime_api_and_visible_badge():
     assert "/api/workbench/control" in js
     assert "rememberRuntimeControl" in js and "dw-ctrl-badge" in js
     assert "积压 " in js and "已恢复 回放" in js
+    assert "const ctrlPromises = [];" in js
+    assert "ctrlPromises.push(queueRuntimeControl('enable', id))" in js
+    assert "ctrlPromises.push(queueRuntimeControl('disable', id))" in js
+    assert "return Promise.all(ctrlPromises);" in js
+    assert 'await restoreCanvasSnapshot(snap);' in js
     assert ".dw-ctrl-badge" in css
     srv = (ROOT / "terminal" / "server.py").read_text(encoding="utf-8")
     assert '"/api/workbench/control"' in srv

@@ -840,11 +840,12 @@
     return window.__ctrlChain;
   }
   function restoreCanvasSnapshot(snap) {
+    const ctrlPromises = [];
     const prevDisabled = new Set((layout.resources && layout.resources.disabled) || []);
     layout = normLayout(clone((snap && snap.layout) || {}));
     const nextDisabled = new Set((layout.resources && layout.resources.disabled) || []);
-    for (const id of prevDisabled) if (!nextDisabled.has(id)) queueRuntimeControl('enable', id);
-    for (const id of nextDisabled) if (!prevDisabled.has(id)) queueRuntimeControl('disable', id);
+    for (const id of prevDisabled) if (!nextDisabled.has(id)) ctrlPromises.push(queueRuntimeControl('enable', id));
+    for (const id of nextDisabled) if (!prevDisabled.has(id)) ctrlPromises.push(queueRuntimeControl('disable', id));
     drafts.clear();
     ((snap && snap.drafts) || []).forEach((d) => {
       if (!d || !d.id) return;
@@ -856,6 +857,7 @@
     Object.keys(posCache).forEach((k) => delete posCache[k]);
     syncPosCacheFrom(layout.positions || {});
     composeNodes(); renderAll(); syncLayoutControls();
+    return Promise.all(ctrlPromises);
   }
   async function persistCanvasState() {
     clearTimeout(posTimer); clearTimeout(resTimer);
@@ -865,7 +867,7 @@
     if (!layoutPast.length) { tip('没有可撤销的画布编辑', ''); return; }
     layoutFuture.push(canvasSnapshot());
     const snap = layoutPast.pop();
-    restoreCanvasSnapshot(snap);
+    await restoreCanvasSnapshot(snap);
     await persistCanvasState();
     tip('已撤销画布编辑 → ' + ({ grid: '网格', tree: '树', ring: '环形', force: '力导向', free: '自由' }[layout.layout] || layout.layout), 'ok');
   }
@@ -873,7 +875,7 @@
     if (!layoutFuture.length) { tip('没有可重做的画布编辑', ''); return; }
     layoutPast.push(canvasSnapshot());
     const snap = layoutFuture.pop();
-    restoreCanvasSnapshot(snap);
+    await restoreCanvasSnapshot(snap);
     await persistCanvasState();
     tip('已重做画布编辑 → ' + ({ grid: '网格', tree: '树', ring: '环形', force: '力导向', free: '自由' }[layout.layout] || layout.layout), 'ok');
   }
