@@ -57,7 +57,7 @@
 - `test_port_linter.py` — 14 用例，sha256 `31e6721f90e29725…`，mtime_ns `1798161837855398000`
 - `test_viz_template_check.py` — 31 用例，sha256 `7d8476b476cc0707…`，mtime_ns `1798189616275335000`
 
-## L4 白盒（44 文件 / 376 用例）
+## L4 白盒（44 文件 / 379 用例）
 
 - `test_engine.py` — 12 用例，sha256 `859de97fd242fc3f…`，mtime_ns `1797599962677743000`
 - `test_stage2_fullspace.py` — 15 用例，sha256 `7b4cc0cb227f9ca4…`，mtime_ns `1797601359405581000`
@@ -102,7 +102,7 @@
 - `test_r97_hot_update_and_timer.py` — 9 用例，sha256 `9f808dbc9cc3d6d5…`，mtime_ns `1798280273557099000`
 - `test_r98_meta_control_event.py` — 2 用例，sha256 `426d24233361c7fb…`，mtime_ns `1798290121629878000`
 - `test_r99_h9_live_validation.py` — 3 用例，sha256 `d3c4330c2a0ec3ce…`，mtime_ns `1798296830924061000`
-- `test_r100_protocol_properties.py` — 4 用例，sha256 `2189f5e5c669b618…`，mtime_ns `1798305207005712000`
+- `test_r100_protocol_properties.py` — 7 用例，sha256 `bd1787808a69be3b…`，mtime_ns `1798305806179424000`
 
 ## L5 时间旅行（3 文件 / 55 用例）
 

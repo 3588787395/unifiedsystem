@@ -19,10 +19,11 @@
                   "where": "payload",
                   "detail": "behavior.window 必须 >= 2; params.window 必须是 >=2 的整数（当前 1）"
                 }
-              ]
+              ],
+              "properties": null
             }
           },
-          "nodeCls": "dw-node dw-green   has-live-issue active multi-selected ",
+          "nodeCls": "dw-node dw-green   has-live-issue props-stable active multi-selected ",
           "liveBadge": "实时问题 1"
         },
         "validate_requests": 1
@@ -63,10 +64,45 @@
           "live": {
             "factor_calc": {
               "ok": true,
-              "problems": []
+              "problems": [],
+              "properties": {
+                "ok": true,
+                "consistent": true,
+                "reasons": [],
+                "role": "有状态统一体",
+                "valence": 2,
+                "ports": {
+                  "in": 1,
+                  "out": 1
+                },
+                "direction": "neutral",
+                "direction_label": "中性和",
+                "memory": true,
+                "initiative": false,
+                "complexity": 0,
+                "cohesion": 0,
+                "stability": true,
+                "saturation": {
+                  "ok": true,
+                  "filled": 6,
+                  "reasons": []
+                },
+                "reactivity": {
+                  "score": 6,
+                  "level": "medium"
+                },
+                "inert": false,
+                "bond_type": "共价键（双向，需延迟打断）",
+                "form": "F28",
+                "form_label": "有状态算子",
+                "period": 1,
+                "layer": "K",
+                "family": 1,
+                "layers_total": 4
+              }
             }
           },
-          "nodeCls": "dw-node dw-green    active multi-selected ",
+          "nodeCls": "dw-node dw-green    props-stable active multi-selected ",
           "liveBadge": ""
         },
         "validate_requests": 4

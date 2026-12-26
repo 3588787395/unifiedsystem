@@ -1,7 +1,7 @@
 {
   "schema": "v2.interaction-audit.v1",
-  "generated_at": "2026-12-27T00:25:20+0800",
-  "commit": "c863fc4",
+  "generated_at": "2026-12-27T02:30:18+0800",
+  "commit": "5c139a1",
   "buttons": {
     "total": 82,
     "reactive": 82,
@@ -18,10 +18,10 @@
     "page_errors": []
   },
   "interaction": {
-    "steps_total": 85,
-    "steps_passed": 85,
+    "steps_total": 90,
+    "steps_passed": 90,
     "page_errors": [],
-    "source": "interaction-r93/interaction-report.json + interaction-r94/interaction-report.json + interaction-r95/interaction-report.json + interaction-r96/interaction-report.json + interaction-r97/r97-report.json + interaction-r98/r98-interaction-report.json + interaction-r99/r99-live-report.json",
+    "source": "interaction-r93/interaction-report.json + interaction-r94/interaction-report.json + interaction-r95/interaction-report.json + interaction-r96/interaction-report.json + interaction-r97/r97-report.json + interaction-r98/r98-interaction-report.json + interaction-r99/r99-live-report.json + interaction-r100/r100-properties-report.json",
     "r93": {
       "steps_passed": 26,
       "steps_total": 26
@@ -49,7 +49,18 @@
     "r99": {
       "steps_passed": 4,
       "steps_total": 4
+    },
+    "r100": {
+      "steps_passed": 5,
+      "steps_total": 5
     }
+  },
+  "r100_interaction": {
+    "steps_total": 5,
+    "steps_passed": 5,
+    "page_errors": [],
+    "source": "interaction-r100/r100-properties-report.json",
+    "all_ok": true
   },
   "r99_interaction": {
     "steps_total": 4,
@@ -255,6 +266,30 @@
     {
       "name": "03-r99-issue-panel-suggestion-locate.png",
       "caption": "R99 探针：问题面板建议与双击定位字段/卡片"
+    },
+    {
+      "name": "38-r100-properties-and-bond-edges.png",
+      "caption": "R100 实机 v25/v20：18/18 画布卡片显示性质徽标（角色·价2·稳定性颜色/完整性质明细 title）；内部边显示五类化学键语义"
+    },
+    {
+      "name": "39-r100-live-timer-role-pool.png",
+      "caption": "R100 实机 v25：检查器填 timer=2,tick 实时 validate 重算性质，factor_calc 角色自动变为“纯池”"
+    },
+    {
+      "name": "40-r100-live-clear-restores-stateful.png",
+      "caption": "R100 实机 v25：清空 timer 字段真实清空 b.timer=[]，实时重算角色恢复“有状态统一体”"
+    },
+    {
+      "name": "01-r100-props-all-cards.png",
+      "caption": "R100 探针：API state properties 与 17 张画布卡片性质徽标一致"
+    },
+    {
+      "name": "02-r100-props-live-timer-pool.png",
+      "caption": "R100 探针：编辑 timer 后实时重算纯池/主动性"
+    },
+    {
+      "name": "03-r100-props-live-restored.png",
+      "caption": "R100 探针：清空 timer 后实时恢复有状态角色"
     }
   ],
   "notes": [
@@ -277,7 +312,8 @@
     "R97 修复：H7 动态改周期经 hot_update timer 真实注销/重注册唯一 TimerHeap（保留其它统一体调度、校验周期正有限数、失败不改堆），/api/workbench/designer 只读 next_trigger 改为读取真实堆调度并在热更新后立即反映。",
     "R97 UI：右键菜单新增“热更新参数/周期 hot_update”，对话框支持 params/timer JSON，真实 HTTP 响应驱动卡片本地参数同步与“热更 N”运行态徽标，非法结果不脏写。",
     "R98 修复：Control 与 /api/workbench/layout 并发/陈旧响应不再覆盖 disabled 展示与落盘（layoutWriteSeq 代际保护 + enable/disable/undo/redo 立即同步 resources；后端 save_layout 对显式运行态控制按 ControlPlane 收敛）。",
-    "R98 修复：meta.self 增加 engine.to_bus 订阅并真实消费 ControlEvent（启用/禁用/热更新），RuntimeSample 通过 merge_runtime_sample 保留 运行.control 投影。"
+    "R98 修复：meta.self 增加 engine.to_bus 订阅并真实消费 ControlEvent（启用/禁用/热更新），RuntimeSample 通过 merge_runtime_sample 保留 运行.control 投影。",
+    "R100 设计：v25 性质推导器纯函数（8 字段→价/方向/记忆/主动/复杂度/内聚/稳定/反应性/角色/自洽），state/validate 返回 properties，画布卡片显示角色·价·稳定性颜色；v20 五键型由真实流契约推导并渲染到连线边 data-bond；反应性真实驱动粒子速度；清空检查器字段真实清空数组。"
   ],
   "note": "本证据全部来自真实 Chromium 逐控件点击与页面重载隔离审计，不使用静态扫描或伪造数据；不签署、不宣告稳定版。"
 }

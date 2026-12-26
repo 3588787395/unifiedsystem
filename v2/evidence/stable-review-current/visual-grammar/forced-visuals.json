@@ -72,7 +72,7 @@
         "drag": 178,
         "collapsed": 38,
         "restored": 178,
-        "timers_head": "唯一定计时器堆 TimerHeap: 注册 7 项 · 已触发 259 · 续订 259 · 最早 next 1798298354.5233777 · rejected 0 · 最近 TimerEvent: tick_source #3999\n▶ 最早 · ◷ meta.self · autoval"
+        "timers_head": "唯一定计时器堆 TimerHeap: 注册 7 项 · 已触发 254 · 续订 254 · 最早 next 1798305944.6991456 · rejected 0 · 最近 TimerEvent: tick_source #3935\n▶ 最早 · ◷ delay_feedback · fl"
       }
     },
     {
@@ -224,7 +224,7 @@
           "id": "effect.review_v1",
           "draft": "0",
           "badge": "已发布",
-          "cls": "dw-node dw-green    active  "
+          "cls": "dw-node dw-green    props-stable active  "
         },
         "artifact": true,
         "six": {
@@ -336,17 +336,17 @@
           "Problem": [
             "triangle"
           ],
-          "PoolEvent": [
-            "star"
-          ],
-          "EntitySnapshot": [
-            "hexring"
-          ],
           "BarEvent": [
             "circle"
           ],
           "EntityDelta": [
             "hex"
+          ],
+          "PoolEvent": [
+            "star"
+          ],
+          "EntitySnapshot": [
+            "hexring"
           ],
           "PoolCommand": [
             "pentagon"
@@ -440,17 +440,17 @@
           "Problem": [
             "triangle"
           ],
-          "PoolEvent": [
-            "star"
-          ],
-          "EntitySnapshot": [
-            "hexring"
-          ],
           "BarEvent": [
             "circle"
           ],
           "EntityDelta": [
             "hex"
+          ],
+          "PoolEvent": [
+            "star"
+          ],
+          "EntitySnapshot": [
+            "hexring"
           ],
           "PoolCommand": [
             "pentagon"
@@ -493,8 +493,8 @@
           "w": 1257.3160347310143,
           "h": 35.92331527802898
         },
-        "title": "引擎主循环 tick→deliver: 循环 #8336 · 投递累计 16494 · 图版本 v2 · 挂载体 18 ｜ 背压: queued 10 · dropped 0 · hits 0 · streams 25",
-        "last_op": "最近 fn 调用: dashboard_view · PoolEvent · 0.0337ms → 产出 RenderFrame ｜ 观测账本: op_trace 4096/4096 · event_trace 4096/4096 · saturated True",
+        "title": "引擎主循环 tick→deliver: 循环 #9118 · 投递累计 16203 · 图版本 v2 · 挂载体 18 ｜ 背压: queued 1 · dropped 0 · hits 0 · streams 25",
+        "last_op": "最近 fn 调用: term.display · BodyObservation · 0.004ms → 产出 — ｜ 观测账本: op_trace 4096/4096 · event_trace 4096/4096 · saturated True",
         "heartbeat": {
           "animate": "pulse",
           "running": true,
@@ -502,11 +502,11 @@
         },
         "arrows": 5,
         "details": [
-          "引擎主循环 tick→deliver: 循环 #8336 · 投递累计 16494 · 图版本 v2 · 挂载体 18",
-          "背压: queued 10 · dropped 0 · hits 0 · streams 25",
-          "最近 fn 调用: dashboard_view · PoolEvent · 0.0337ms → 产出 RenderFrame",
+          "引擎主循环 tick→deliver: 循环 #9118 · 投递累计 16203 · 图版本 v2 · 挂载体 18",
+          "背压: queued 1 · dropped 0 · hits 0 · streams 25",
+          "最近 fn 调用: term.display · BodyObservation · 0.004ms → 产出 —",
           "观测账本: op_trace 4096/4096 · event_trace 4096/4096 · saturated True",
-          "定时触发累计: fired 1069 · renewals 1069 · heap size 7"
+          "定时触发累计: fired 1049 · renewals 1049 · heap size 7"
         ]
       }
     },
@@ -514,7 +514,7 @@
       "step": "engine_panel_click_shows_loop_bus_observation_timer_details",
       "ok": true,
       "detail": {
-        "snippet": "runtime.engine.frame | 引擎主循环 tick→deliver | 循环 #8369 · 投递累计 16675 · 图版本 v2 · 挂载体 18 | 背压 | queued 0 · dropped 0 · hits 0 · streams 25 | 最近 fn 调用 | term.display · RenderFrame · 0.1047ms → 产出 — | 观测账本 | op_trace 4096/4096 · event_trace 4096/4096 · saturated True | 定时触发累计 | fired 1080 · renewals 1080 · heap size 7 | 颜色 | #29b6f6 | 尺寸 | 1680 × 48 | 图层 | 浮层 | 形状 | 圆角矩形 | 图元 id | runtime.engine.frame"
+        "snippet": "runtime.engine.frame | 引擎主循环 tick→deliver | 循环 #9175 · 投递累计 16369 · 图版本 v2 · 挂载体 18 | 背压 | queued 1 · dropped 0 · hits 0 · streams 25 | 最近 fn 调用 | term.display · BodyObservation · 0.0034ms → 产出 — | 观测账本 | op_trace 4096/4096 · event_trace 4096/4096 · saturated True | 定时触发累计 | fired 1060 · renewals 1060 · heap size 7 | 颜色 | #29b6f6 | 尺寸 | 1680 × 48 | 图层 | 浮层 | 形状 | 圆角矩形 | 图元 id | runtime.engine.frame"
       }
     },
     {
@@ -527,15 +527,15 @@
           "w": 645.2019304038608,
           "h": 46.85394970789942
         },
-        "title": "唯一定计时器堆 TimerHeap: 注册 7 项 · 已触发 1175 · 续订 1175 · 最早 next 1798298620.1379213 · rejected 0 · 最近 TimerEvent: meta.self·autovalidate @1798298619.1s",
+        "title": "唯一定计时器堆 TimerHeap: 注册 7 项 · 已触发 1155 · 续订 1155 · 最早 next 1798306203.2857244 · rejected 0 · 最近 TimerEvent: tick_source·pull_bars @1798306202.3s",
         "rows": {
-          "runtime.timer.row.delay_feedback.flush_delay": "▶ 最早 · delay_feedback · flush_delay  next=1798298620.14  剩余 0.1s  interval=1.0s  end=∞",
-          "runtime.timer.row.delta.gen.gen_delta": "◷ delta.gen · gen_delta  next=1798298620.14  剩余 0.1s  interval=1.0s  end=∞",
-          "runtime.timer.row.signal_pool.expire_scan": "◷ signal_pool · expire_scan  next=1798298620.14  剩余 0.1s  interval=1.0s  end=∞",
-          "runtime.timer.row.src.signal.emit_signal": "◷ src.signal · emit_signal  next=1798298620.14  剩余 0.1s  interval=1.0s  end=∞",
-          "runtime.timer.row.tick_source.pull_bars": "◷ tick_source · pull_bars  next=1798298620.14  剩余 0.1s  interval=1.0s  end=∞",
-          "runtime.timer.row.meta.self.autovalidate": "◷ meta.self · autovalidate  next=1798298621.14  剩余 1.1s  interval=2.0s  end=∞",
-          "runtime.timer.row.meta.self.autosave": "◷ meta.self · autosave  next=1798298636.54  剩余 16.5s  interval=30.0s  end=∞"
+          "runtime.timer.row.delay_feedback.flush_delay": "▶ 最早 · delay_feedback · flush_delay  next=1798306203.29  剩余 0.1s  interval=1.0s  end=∞",
+          "runtime.timer.row.delta.gen.gen_delta": "◷ delta.gen · gen_delta  next=1798306203.29  剩余 0.1s  interval=1.0s  end=∞",
+          "runtime.timer.row.signal_pool.expire_scan": "◷ signal_pool · expire_scan  next=1798306203.29  剩余 0.1s  interval=1.0s  end=∞",
+          "runtime.timer.row.src.signal.emit_signal": "◷ src.signal · emit_signal  next=1798306203.29  剩余 0.1s  interval=1.0s  end=∞",
+          "runtime.timer.row.tick_source.pull_bars": "◷ tick_source · pull_bars  next=1798306203.29  剩余 0.1s  interval=1.0s  end=∞",
+          "runtime.timer.row.meta.self.autovalidate": "◷ meta.self · autovalidate  next=1798306203.67  剩余 0.5s  interval=2.0s  end=∞",
+          "runtime.timer.row.meta.self.autosave": "◷ meta.self · autosave  next=1798306221.69  剩余 18.5s  interval=30.0s  end=∞"
         },
         "earliest": {
           "x": 399.9237998475997,
@@ -548,12 +548,12 @@
         "running_rings": 6,
         "countdown_live": true,
         "sample_before": [
-          "▶ 最早 · delay_feedback · flush_delay  next=1798298618.06  剩余 0.5s  interval=1.0s  end=∞",
-          "◷ delta.gen · gen_delta  next=1798298618.06  剩余 0.5s  interval=1.0s  end=∞"
+          "▶ 最早 · delay_feedback · flush_delay  next=1798306201.26  剩余 0.4s  interval=1.0s  end=∞",
+          "◷ delta.gen · gen_delta  next=1798306201.26  剩余 0.4s  interval=1.0s  end=∞"
         ],
         "sample_after": [
-          "▶ 最早 · delay_feedback · flush_delay  next=1798298620.14  剩余 0.1s  interval=1.0s  end=∞",
-          "◷ delta.gen · gen_delta  next=1798298620.14  剩余 0.1s  interval=1.0s  end=∞"
+          "▶ 最早 · delay_feedback · flush_delay  next=1798306203.29  剩余 0.1s  interval=1.0s  end=∞",
+          "◷ delta.gen · gen_delta  next=1798306203.29  剩余 0.1s  interval=1.0s  end=∞"
         ]
       }
     },
@@ -561,21 +561,21 @@
       "step": "timer_panel_click_shows_heap_entries_interval_end_recent_event",
       "ok": true,
       "detail": {
-        "snippet": "runtime.timer.frame | 唯一定计时器堆 TimerHeap | 注册 7 项 · 已触发 1197 · 续订 1197 · 最早 next 1798298624.3391201 · rejected 0 · 最近 TimerEvent: tick_source #18479 | 运行事实 | ▶ 最早 · ◷ delay_feedback · flush_delay next=1798298624.34 剩余 0.7s interval=1.0s end=∞ | 运行事实 | ◷ delta.gen · gen_delta next=1798298624.34 剩余 0.7s interval=1.0s end=∞ | 运行事实 | ◷ signal_pool · expire_scan next=1798298624.34 剩余 0.7s interval=1.0s end=∞ | 运行事实 | ◷ src.signal · emit_signal next=1798298624.34 剩余 0.7s interval=1.0s end=∞ | 运行事实 | ◷ tick_source · pull_b"
+        "snippet": "runtime.timer.frame | 唯一定计时器堆 TimerHeap | 注册 7 项 · 已触发 1172 · 续订 1172 · 最早 next 1798306206.3980749 · rejected 0 · 最近 TimerEvent: meta.self #18167 | 运行事实 | ▶ 最早 · ◷ delay_feedback · flush_delay next=1798306206.40 剩余 0.1s interval=1.0s end=∞ | 运行事实 | ◷ delta.gen · gen_delta next=1798306206.40 剩余 0.1s interval=1.0s end=∞ | 运行事实 | ◷ signal_pool · expire_scan next=1798306206.40 剩余 0.1s interval=1.0s end=∞ | 运行事实 | ◷ src.signal · emit_signal next=1798306206.40 剩余 0.1s interval=1.0s end=∞ | 运行事实 | ◷ tick_source · pull_bar"
       }
     },
     {
       "step": "card_detail_shows_six_state_props",
       "ok": true,
       "detail": {
-        "snippet": "factor_calc\n形态\nF28 有状态算子\n角色\n算子\nfn\nsdk.factor.ma20\nin / out\n241 / 222\n输入端口 market.bars\nBar · BarEvent · 族Normal(circle) · sem=snapshot · 背压=block\n输出端口 factor.ma20\nFactor · FactorEve"
+        "snippet": "factor_calc\n形态\nF28 有状态算子\n角色\n算子\nfn\nsdk.factor.ma20\nin / out\n238 / 219\n输入端口 market.bars\nBar · BarEvent · 族Normal(circle) · sem=snapshot · 背压=block\n输出端口 factor.ma20\nFactor · FactorEve"
       }
     },
     {
       "step": "card_detail_lists_port_schema_event_family_sem_backpressure",
       "ok": true,
       "detail": {
-        "snippet": "factor_calc\n形态\nF28 有状态算子\n角色\n算子\nfn\nsdk.factor.ma20\nin / out\n241 / 222\n输入端口 market.bars\nBar · BarEvent · 族Normal(circle) · sem=snapshot · 背压=block\n输出端口 factor.ma20\nFactor · FactorEvent · 族Normal(circle) · sem=snapshot · 背压=block\nC1产物\n✓ 通过\nC2哈希\n✓ 通过\nC3测试\n✓ 通过\nC4端到端\n✓ 通过\nC5快照\n✓ 通过\nC6删除\n✓ 通过\n产物\nartifacts/factor_calc.generated.txt\n产物哈希\n4e212adecb75ffe2714f321a…\n已投"
+        "snippet": "factor_calc\n形态\nF28 有状态算子\n角色\n算子\nfn\nsdk.factor.ma20\nin / out\n238 / 219\n输入端口 market.bars\nBar · BarEvent · 族Normal(circle) · sem=snapshot · 背压=block\n输出端口 factor.ma20\nFactor · FactorEvent · 族Normal(circle) · sem=snapshot · 背压=block\nC1产物\n✓ 通过\nC2哈希\n✓ 通过\nC3测试\n✓ 通过\nC4端到端\n✓ 通过\nC5快照\n✓ 通过\nC6删除\n✓ 通过\n产物\nartifacts/factor_calc.generated.txt\n产物哈希\n4e212adecb75ffe2714f321a…\n已投"
       }
     },
     {
@@ -585,7 +585,7 @@
         "target": {
           "id": "link.factor_calc->dashboard_view",
           "stream": "factor.ma20",
-          "flow": 225,
+          "flow": 223,
           "x": 768.7946252451105,
           "y": 652.9681666446531
         },
@@ -615,7 +615,7 @@
       "step": "protocol_inspector_shows_family_sem_bp_event",
       "ok": true,
       "detail": {
-        "snippet": "signal_pool\n池 · F31 复合全能力\n六件事全过\nfn\nsdk.pool.signal\ncounters\nin 1646 / out 1743\nstate\npool.signals v1.0.0\ntimer\nexpire_scan@1s\nchildren\n0\n输入端口（点击流名高亮连线）\n● Bar·market.bars\nBarEvent · sem=snapshot · 族Normal · 背压block\n○ Env·engine.to_bus\nTimerEvent · sem=command ·"
+        "snippet": "signal_pool\n池 · F31 复合全能力\n六件事全过\nfn\nsdk.pool.signal\ncounters\nin 1625 / out 1723\nstate\npool.signals v1.0.0\ntimer\nexpire_scan@1s\nchildren\n0\n输入端口（点击流名高亮连线）\n● Bar·market.bars\nBarEvent · sem=snapshot · 族Normal · 背压block\n○ Env·engine.to_bus\nTimerEvent · sem=command ·"
       }
     },
     {
@@ -630,20 +630,20 @@
       "ok": true,
       "detail": {
         "counters": {
-          "in": 242,
-          "out": 239
+          "in": 247,
+          "out": 244
         },
         "state": {
           "window": [
-            228.306116,
-            229.003424,
             229.447157,
-            229.626996
+            229.626996,
+            229.561674,
+            229.296912
           ],
-          "last": 229.095923,
-          "count": 242
+          "last": 229.483185,
+          "count": 247
         },
-        "panel": "effect.review_v1\n形态\nF28 有状态算子\n角色\n强制可视化新实例\nfn\nsdk.factor.effect_review\nin / out\n177 / 174\n输入端口 market.bars\nBar · BarEvent · 族Normal(circle) · sem=snapshot · 背压=b"
+        "panel": "effect.review_v1\n形态\nF28 有状态算子\n角色\n强制可视化新实例\nfn\nsdk.factor.effect_review\nin / out\n179 / 176\n输入端口 market.bars\nBar · BarEvent · 族Normal(circle) · sem=snapshot · 背压=b"
       }
     },
     {
@@ -666,7 +666,7 @@
           "dropped": 0,
           "queued_total": 1,
           "replayed": 0,
-          "disabled_at": 1798298735.294331,
+          "disabled_at": 1798306318.16554,
           "enabled_at": null,
           "reason": "画布右键运行期控制",
           "hot_updates": [],
@@ -675,8 +675,8 @@
           ]
         },
         "disabled_event": {
-          "id": "Control:27574",
-          "seq": 27574,
+          "id": "Control:27398",
+          "seq": 27398,
           "category": "Control",
           "action": "disable"
         },
@@ -691,15 +691,15 @@
           "dropped": 0,
           "queued_total": 6,
           "replayed": 6,
-          "disabled_at": 1798298735.294331,
-          "enabled_at": 1798298741.9884214,
+          "disabled_at": 1798306318.16554,
+          "enabled_at": 1798306324.6628492,
           "reason": "画布历史撤销/重做",
           "hot_updates": [],
           "layout_disabled": []
         },
         "enabled_event": {
-          "id": "Control:28097",
-          "seq": 28097,
+          "id": "Control:27897",
+          "seq": 27897,
           "category": "Control",
           "action": "enable",
           "replayed": 6
@@ -781,7 +781,7 @@
         },
         "badge": "热更 1",
         "hot_updates_last": {
-          "ts": 1798298923.354705,
+          "ts": 1798306506.3051403,
           "params": {
             "window": 2
           },
@@ -795,8 +795,8 @@
           "applied": true
         },
         "event": {
-          "id": "Control:29944",
-          "seq": 29944,
+          "id": "Control:29702",
+          "seq": 29702,
           "category": "Control",
           "action": "hot_update",
           "applied": true
@@ -821,7 +821,7 @@
             "tick_source",
             "pull_bars",
             5.0,
-            1798298936.440178
+            1798306518.7646978
           ]
         ],
         "timer_specs": [
@@ -837,14 +837,14 @@
             "kind": "pull_bars",
             "interval": 5,
             "end_time": "inf",
-            "next_trigger": 1798298936.440178,
+            "next_trigger": 1798306518.7646978,
             "next_trigger_source": "timer_heap",
             "runtime_scheduled": true,
             "readonly": true
           }
         ],
         "hot_updates_last": {
-          "ts": 1798298931.440178,
+          "ts": 1798306513.7646978,
           "params": {},
           "merged_params": {
             "base": 100,
@@ -905,35 +905,35 @@
           "history": [
             {
               "action": "disable",
-              "ts": 1798298735.2943428,
-              "seq": 27574,
+              "ts": 1798306318.1655526,
+              "seq": 27398,
               "applied": null,
               "timer_applied": null
             },
             {
               "action": "enable",
-              "ts": 1798298741.989635,
-              "seq": 28097,
+              "ts": 1798306324.664344,
+              "seq": 27897,
               "applied": null,
               "timer_applied": null
             },
             {
               "action": "hot_update",
-              "ts": 1798298923.4020386,
-              "seq": 29944,
+              "ts": 1798306506.3723395,
+              "seq": 29702,
               "applied": true,
               "timer_applied": false
             },
             {
               "action": "disable",
-              "ts": 1798298947.3199039,
-              "seq": 31673,
+              "ts": 1798306529.052468,
+              "seq": 31397,
               "applied": null,
               "timer_applied": null
             }
           ],
           "last_action": "disable",
-          "last_ts": 1798298947.3199039,
+          "last_ts": 1798306529.052468,
           "last_reason": "画布右键运行期控制",
           "params": {
             "window": 2
@@ -943,12 +943,12 @@
         },
         "meta_counters": {
           "before": {
-            "in": 21294,
-            "out": 1759
+            "in": 21069,
+            "out": 1741
           },
           "after": {
-            "in": 21356,
-            "out": 1766
+            "in": 21150,
+            "out": 1748
           }
         }
       }
@@ -990,7 +990,7 @@
         "api": {
           "enabled": true,
           "layout_disabled": [],
-          "replayed": 7
+          "replayed": 8
         },
         "meta_control": {
           "enabled": true,
@@ -998,36 +998,36 @@
           "history": [
             {
               "action": "disable",
-              "ts": 1798298735.2943428,
-              "seq": 27574,
+              "ts": 1798306318.1655526,
+              "seq": 27398,
               "applied": null,
               "timer_applied": null
             },
             {
               "action": "enable",
-              "ts": 1798298741.989635,
-              "seq": 28097,
+              "ts": 1798306324.664344,
+              "seq": 27897,
               "applied": null,
               "timer_applied": null
             },
             {
               "action": "hot_update",
-              "ts": 1798298923.4020386,
-              "seq": 29944,
+              "ts": 1798306506.3723395,
+              "seq": 29702,
               "applied": true,
               "timer_applied": false
             },
             {
               "action": "disable",
-              "ts": 1798298947.3199039,
-              "seq": 31673,
+              "ts": 1798306529.052468,
+              "seq": 31397,
               "applied": null,
               "timer_applied": null
             },
             {
               "action": "enable",
-              "ts": 1798298956.894155,
-              "seq": 32349,
+              "ts": 1798306538.9655788,
+              "seq": 32103,
               "applied": null,
               "timer_applied": null
             }
@@ -1044,7 +1044,7 @@
         "problems": "1",
         "marked": 1,
         "labelCls": "wb-live-invalid",
-        "nodeCls": "dw-node dw-green   has-live-issue active multi-selected ",
+        "nodeCls": "dw-node dw-green   has-live-issue props-stable active multi-selected ",
         "liveBadge": "实时问题 1",
         "live": {
           "effect.bad_ui": {
@@ -1055,11 +1055,87 @@
                 "where": "effect.bad_ui",
                 "detail": "缺 ui（结构强制：无 ui 不生成）"
               }
-            ]
+            ],
+            "properties": {
+              "ok": false,
+              "consistent": false,
+              "reasons": [
+                "缺必填字段 ui",
+                "ui 缺失或为空"
+              ],
+              "role": "有状态统一体",
+              "valence": 2,
+              "ports": {
+                "in": 1,
+                "out": 1
+              },
+              "direction": "neutral",
+              "direction_label": "中性和",
+              "memory": true,
+              "initiative": false,
+              "complexity": 0,
+              "cohesion": 0,
+              "stability": false,
+              "saturation": {
+                "ok": false,
+                "filled": 5,
+                "reasons": [
+                  "缺必填字段 ui",
+                  "ui 缺失或为空"
+                ]
+              },
+              "reactivity": {
+                "score": 6,
+                "level": "medium"
+              },
+              "inert": false,
+              "bond_type": "共价键（双向，需延迟打断）",
+              "form": "F28",
+              "form_label": "有状态算子",
+              "period": 1,
+              "layer": "K",
+              "family": 1,
+              "layers_total": 4
+            }
           },
           "effect.review_v1": {
             "ok": true,
-            "problems": []
+            "problems": [],
+            "properties": {
+              "ok": true,
+              "consistent": true,
+              "reasons": [],
+              "role": "有状态统一体",
+              "valence": 2,
+              "ports": {
+                "in": 1,
+                "out": 1
+              },
+              "direction": "neutral",
+              "direction_label": "中性和",
+              "memory": true,
+              "initiative": false,
+              "complexity": 0,
+              "cohesion": 0,
+              "stability": true,
+              "saturation": {
+                "ok": true,
+                "filled": 6,
+                "reasons": []
+              },
+              "reactivity": {
+                "score": 6,
+                "level": "medium"
+              },
+              "inert": false,
+              "bond_type": "共价键（双向，需延迟打断）",
+              "form": "F28",
+              "form_label": "有状态算子",
+              "period": 1,
+              "layer": "K",
+              "family": 1,
+              "layers_total": 4
+            }
           },
           "factor_calc": {
             "ok": false,
@@ -1069,7 +1145,8 @@
                 "where": "payload",
                 "detail": "behavior.window 必须 >= 2; params.window 必须是 >=2 的整数（当前 1）"
               }
-            ]
+            ],
+            "properties": null
           }
         }
       }
@@ -1105,7 +1182,7 @@
         "problems": "0",
         "marked": 0,
         "labelCls": "wb-loc-focus",
-        "nodeCls": "dw-node dw-green    active multi-selected ",
+        "nodeCls": "dw-node dw-green    props-stable active multi-selected ",
         "liveBadge": "",
         "live": {
           "effect.bad_ui": {
@@ -1116,24 +1193,2115 @@
                 "where": "effect.bad_ui",
                 "detail": "缺 ui（结构强制：无 ui 不生成）"
               }
-            ]
+            ],
+            "properties": {
+              "ok": false,
+              "consistent": false,
+              "reasons": [
+                "缺必填字段 ui",
+                "ui 缺失或为空"
+              ],
+              "role": "有状态统一体",
+              "valence": 2,
+              "ports": {
+                "in": 1,
+                "out": 1
+              },
+              "direction": "neutral",
+              "direction_label": "中性和",
+              "memory": true,
+              "initiative": false,
+              "complexity": 0,
+              "cohesion": 0,
+              "stability": false,
+              "saturation": {
+                "ok": false,
+                "filled": 5,
+                "reasons": [
+                  "缺必填字段 ui",
+                  "ui 缺失或为空"
+                ]
+              },
+              "reactivity": {
+                "score": 6,
+                "level": "medium"
+              },
+              "inert": false,
+              "bond_type": "共价键（双向，需延迟打断）",
+              "form": "F28",
+              "form_label": "有状态算子",
+              "period": 1,
+              "layer": "K",
+              "family": 1,
+              "layers_total": 4
+            }
           },
           "effect.review_v1": {
             "ok": true,
-            "problems": []
+            "problems": [],
+            "properties": {
+              "ok": true,
+              "consistent": true,
+              "reasons": [],
+              "role": "有状态统一体",
+              "valence": 2,
+              "ports": {
+                "in": 1,
+                "out": 1
+              },
+              "direction": "neutral",
+              "direction_label": "中性和",
+              "memory": true,
+              "initiative": false,
+              "complexity": 0,
+              "cohesion": 0,
+              "stability": true,
+              "saturation": {
+                "ok": true,
+                "filled": 6,
+                "reasons": []
+              },
+              "reactivity": {
+                "score": 6,
+                "level": "medium"
+              },
+              "inert": false,
+              "bond_type": "共价键（双向，需延迟打断）",
+              "form": "F28",
+              "form_label": "有状态算子",
+              "period": 1,
+              "layer": "K",
+              "family": 1,
+              "layers_total": 4
+            }
           },
           "factor_calc": {
             "ok": true,
-            "problems": []
+            "problems": [],
+            "properties": {
+              "ok": true,
+              "consistent": true,
+              "reasons": [],
+              "role": "有状态统一体",
+              "valence": 2,
+              "ports": {
+                "in": 1,
+                "out": 1
+              },
+              "direction": "neutral",
+              "direction_label": "中性和",
+              "memory": true,
+              "initiative": false,
+              "complexity": 0,
+              "cohesion": 0,
+              "stability": true,
+              "saturation": {
+                "ok": true,
+                "filled": 6,
+                "reasons": []
+              },
+              "reactivity": {
+                "score": 6,
+                "level": "medium"
+              },
+              "inert": false,
+              "bond_type": "共价键（双向，需延迟打断）",
+              "form": "F28",
+              "form_label": "有状态算子",
+              "period": 1,
+              "layer": "K",
+              "family": 1,
+              "layers_total": 4
+            }
           }
         }
+      }
+    },
+    {
+      "step": "r100_v25_property_badges_and_v20_bond_edges",
+      "ok": true,
+      "detail": {
+        "nodes": 18,
+        "badges": 18,
+        "role": "有状态统一体",
+        "valence": "2",
+        "stability": "1",
+        "text": "有状态统一体 · 价2 · 稳定",
+        "title": "协议性质推导（v25）：角色=有状态统一体 化合价=2 方向=中性和 记忆=有 主动=无 复杂度=0 内聚=0 稳定=是 反应性=medium(6) 键型=共价键（双向，需延迟打断） 周期=1 族=1",
+        "nodeCls": "dw-node dw-green    props-stable active multi-selected ",
+        "props": {
+          "dashboard_view": {
+            "ok": false,
+            "consistent": false,
+            "reasons": [
+              "方向性=汇但 produce 非空"
+            ],
+            "role": "有状态统一体",
+            "valence": 8,
+            "ports": {
+              "in": 7,
+              "out": 1
+            },
+            "direction": "sink",
+            "direction_label": "汇倾向",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 6,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 18,
+              "level": "high"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F28",
+            "form_label": "有状态算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "delay_feedback": {
+            "ok": false,
+            "consistent": false,
+            "reasons": [
+              "方向性=汇但 produce 非空"
+            ],
+            "role": "纯池",
+            "valence": 3,
+            "ports": {
+              "in": 2,
+              "out": 1
+            },
+            "direction": "sink",
+            "direction_label": "汇倾向",
+            "memory": true,
+            "initiative": true,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 7,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 10,
+              "level": "high"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F30",
+            "form_label": "有状态定时算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "delta.gen": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "纯池",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": true,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 7,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 8,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F30",
+            "form_label": "有状态定时算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "effect.review_v1": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 6,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 6,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F28",
+            "form_label": "有状态算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "exec.order": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 6,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 6,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F28",
+            "form_label": "有状态算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "factor.perf": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 6,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 6,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F28",
+            "form_label": "有状态算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "factor_calc": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 6,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 6,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F28",
+            "form_label": "有状态算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "materializer": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 6,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 6,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F28",
+            "form_label": "有状态算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "materializer.record": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 1,
+            "ports": {
+              "in": 1,
+              "out": 0
+            },
+            "direction": "sink",
+            "direction_label": "汇倾向",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 5,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 4,
+              "level": "low"
+            },
+            "inert": false,
+            "bond_type": "单向外键",
+            "form": "F24",
+            "form_label": "状态汇",
+            "period": 1,
+            "layer": "K",
+            "family": 0,
+            "layers_total": 4
+          },
+          "meta.self": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "纯池",
+            "valence": 6,
+            "ports": {
+              "in": 3,
+              "out": 3
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": true,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 7,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 16,
+              "level": "high"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F30",
+            "form_label": "有状态定时算子",
+            "period": 1,
+            "layer": "K",
+            "family": 3,
+            "layers_total": 4
+          },
+          "signal_pool": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "复合",
+            "valence": 6,
+            "ports": {
+              "in": 3,
+              "out": 3
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": true,
+            "complexity": 1,
+            "cohesion": 1,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 8,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 19,
+              "level": "high"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F31",
+            "form_label": "复合全能力",
+            "period": 2,
+            "layer": "L",
+            "family": 3,
+            "layers_total": 4
+          },
+          "sink.factor": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 1,
+            "ports": {
+              "in": 1,
+              "out": 0
+            },
+            "direction": "sink",
+            "direction_label": "汇倾向",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 5,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 4,
+              "level": "low"
+            },
+            "inert": false,
+            "bond_type": "单向外键",
+            "form": "F24",
+            "form_label": "状态汇",
+            "period": 1,
+            "layer": "K",
+            "family": 0,
+            "layers_total": 4
+          },
+          "src.signal": {
+            "ok": false,
+            "consistent": false,
+            "reasons": [
+              "方向性=汇但 produce 非空"
+            ],
+            "role": "纯池",
+            "valence": 3,
+            "ports": {
+              "in": 2,
+              "out": 1
+            },
+            "direction": "sink",
+            "direction_label": "汇倾向",
+            "memory": true,
+            "initiative": true,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 7,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 10,
+              "level": "high"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F30",
+            "form_label": "有状态定时算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "term.display": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 5,
+            "ports": {
+              "in": 5,
+              "out": 0
+            },
+            "direction": "sink",
+            "direction_label": "汇倾向",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 5,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 12,
+              "level": "high"
+            },
+            "inert": false,
+            "bond_type": "单向外键",
+            "form": "F24",
+            "form_label": "状态汇",
+            "period": 1,
+            "layer": "K",
+            "family": 0,
+            "layers_total": 4
+          },
+          "test.runner": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 6,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 6,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F28",
+            "form_label": "有状态算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "tick_source": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "纯池",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": true,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 7,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 8,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F30",
+            "form_label": "有状态定时算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "workbench.designer": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 6,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 6,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F28",
+            "form_label": "有状态算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "workbench.registry": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 6,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 6,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F28",
+            "form_label": "有状态算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          }
+        },
+        "bondEdges": 33,
+        "bondTypes": [
+          "氢键",
+          "配位键",
+          "金属键",
+          "离子键"
+        ],
+        "sampleTitle": "factor_calc → dashboard_view · factor.ma20 · 氢键（v20 化学键）"
+      }
+    },
+    {
+      "step": "r100_live_edit_rederives_role_to_pool",
+      "ok": true,
+      "detail": {
+        "nodes": 18,
+        "badges": 18,
+        "role": "纯池",
+        "valence": "2",
+        "stability": "1",
+        "text": "纯池 · 价2 · 稳定",
+        "title": "协议性质推导（v25）：角色=纯池 化合价=2 方向=中性和 记忆=有 主动=有 复杂度=0 内聚=0 稳定=是 反应性=medium(8) 键型=共价键（双向，需延迟打断） 周期=1 族=1",
+        "nodeCls": "dw-node dw-green    props-stable active multi-selected ",
+        "props": {
+          "dashboard_view": {
+            "ok": false,
+            "consistent": false,
+            "reasons": [
+              "方向性=汇但 produce 非空"
+            ],
+            "role": "有状态统一体",
+            "valence": 8,
+            "ports": {
+              "in": 7,
+              "out": 1
+            },
+            "direction": "sink",
+            "direction_label": "汇倾向",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 6,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 18,
+              "level": "high"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F28",
+            "form_label": "有状态算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "delay_feedback": {
+            "ok": false,
+            "consistent": false,
+            "reasons": [
+              "方向性=汇但 produce 非空"
+            ],
+            "role": "纯池",
+            "valence": 3,
+            "ports": {
+              "in": 2,
+              "out": 1
+            },
+            "direction": "sink",
+            "direction_label": "汇倾向",
+            "memory": true,
+            "initiative": true,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 7,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 10,
+              "level": "high"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F30",
+            "form_label": "有状态定时算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "delta.gen": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "纯池",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": true,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 7,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 8,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F30",
+            "form_label": "有状态定时算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "effect.review_v1": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 6,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 6,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F28",
+            "form_label": "有状态算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "exec.order": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 6,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 6,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F28",
+            "form_label": "有状态算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "factor.perf": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 6,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 6,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F28",
+            "form_label": "有状态算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "factor_calc": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "纯池",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": true,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 7,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 8,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F30",
+            "form_label": "有状态定时算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "materializer": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 6,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 6,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F28",
+            "form_label": "有状态算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "materializer.record": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 1,
+            "ports": {
+              "in": 1,
+              "out": 0
+            },
+            "direction": "sink",
+            "direction_label": "汇倾向",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 5,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 4,
+              "level": "low"
+            },
+            "inert": false,
+            "bond_type": "单向外键",
+            "form": "F24",
+            "form_label": "状态汇",
+            "period": 1,
+            "layer": "K",
+            "family": 0,
+            "layers_total": 4
+          },
+          "meta.self": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "纯池",
+            "valence": 6,
+            "ports": {
+              "in": 3,
+              "out": 3
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": true,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 7,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 16,
+              "level": "high"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F30",
+            "form_label": "有状态定时算子",
+            "period": 1,
+            "layer": "K",
+            "family": 3,
+            "layers_total": 4
+          },
+          "signal_pool": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "复合",
+            "valence": 6,
+            "ports": {
+              "in": 3,
+              "out": 3
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": true,
+            "complexity": 1,
+            "cohesion": 1,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 8,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 19,
+              "level": "high"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F31",
+            "form_label": "复合全能力",
+            "period": 2,
+            "layer": "L",
+            "family": 3,
+            "layers_total": 4
+          },
+          "sink.factor": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 1,
+            "ports": {
+              "in": 1,
+              "out": 0
+            },
+            "direction": "sink",
+            "direction_label": "汇倾向",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 5,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 4,
+              "level": "low"
+            },
+            "inert": false,
+            "bond_type": "单向外键",
+            "form": "F24",
+            "form_label": "状态汇",
+            "period": 1,
+            "layer": "K",
+            "family": 0,
+            "layers_total": 4
+          },
+          "src.signal": {
+            "ok": false,
+            "consistent": false,
+            "reasons": [
+              "方向性=汇但 produce 非空"
+            ],
+            "role": "纯池",
+            "valence": 3,
+            "ports": {
+              "in": 2,
+              "out": 1
+            },
+            "direction": "sink",
+            "direction_label": "汇倾向",
+            "memory": true,
+            "initiative": true,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 7,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 10,
+              "level": "high"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F30",
+            "form_label": "有状态定时算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "term.display": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 5,
+            "ports": {
+              "in": 5,
+              "out": 0
+            },
+            "direction": "sink",
+            "direction_label": "汇倾向",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 5,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 12,
+              "level": "high"
+            },
+            "inert": false,
+            "bond_type": "单向外键",
+            "form": "F24",
+            "form_label": "状态汇",
+            "period": 1,
+            "layer": "K",
+            "family": 0,
+            "layers_total": 4
+          },
+          "test.runner": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 6,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 6,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F28",
+            "form_label": "有状态算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "tick_source": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "纯池",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": true,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 7,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 8,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F30",
+            "form_label": "有状态定时算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "workbench.designer": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 6,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 6,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F28",
+            "form_label": "有状态算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "workbench.registry": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 6,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 6,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F28",
+            "form_label": "有状态算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          }
+        },
+        "bondEdges": 33,
+        "bondTypes": [
+          "氢键",
+          "配位键",
+          "金属键",
+          "离子键"
+        ],
+        "sampleTitle": "factor_calc → dashboard_view · factor.ma20 · 氢键（v20 化学键）"
+      }
+    },
+    {
+      "step": "r100_live_clear_rederives_back",
+      "ok": true,
+      "detail": {
+        "nodes": 18,
+        "badges": 18,
+        "role": "有状态统一体",
+        "valence": "2",
+        "stability": "1",
+        "text": "有状态统一体 · 价2 · 稳定",
+        "title": "协议性质推导（v25）：角色=有状态统一体 化合价=2 方向=中性和 记忆=有 主动=无 复杂度=0 内聚=0 稳定=是 反应性=medium(6) 键型=共价键（双向，需延迟打断） 周期=1 族=1",
+        "nodeCls": "dw-node dw-green    props-stable active multi-selected ",
+        "props": {
+          "dashboard_view": {
+            "ok": false,
+            "consistent": false,
+            "reasons": [
+              "方向性=汇但 produce 非空"
+            ],
+            "role": "有状态统一体",
+            "valence": 8,
+            "ports": {
+              "in": 7,
+              "out": 1
+            },
+            "direction": "sink",
+            "direction_label": "汇倾向",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 6,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 18,
+              "level": "high"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F28",
+            "form_label": "有状态算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "delay_feedback": {
+            "ok": false,
+            "consistent": false,
+            "reasons": [
+              "方向性=汇但 produce 非空"
+            ],
+            "role": "纯池",
+            "valence": 3,
+            "ports": {
+              "in": 2,
+              "out": 1
+            },
+            "direction": "sink",
+            "direction_label": "汇倾向",
+            "memory": true,
+            "initiative": true,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 7,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 10,
+              "level": "high"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F30",
+            "form_label": "有状态定时算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "delta.gen": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "纯池",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": true,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 7,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 8,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F30",
+            "form_label": "有状态定时算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "effect.review_v1": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 6,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 6,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F28",
+            "form_label": "有状态算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "exec.order": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 6,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 6,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F28",
+            "form_label": "有状态算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "factor.perf": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 6,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 6,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F28",
+            "form_label": "有状态算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "factor_calc": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 6,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 6,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F28",
+            "form_label": "有状态算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "materializer": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 6,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 6,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F28",
+            "form_label": "有状态算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "materializer.record": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 1,
+            "ports": {
+              "in": 1,
+              "out": 0
+            },
+            "direction": "sink",
+            "direction_label": "汇倾向",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 5,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 4,
+              "level": "low"
+            },
+            "inert": false,
+            "bond_type": "单向外键",
+            "form": "F24",
+            "form_label": "状态汇",
+            "period": 1,
+            "layer": "K",
+            "family": 0,
+            "layers_total": 4
+          },
+          "meta.self": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "纯池",
+            "valence": 6,
+            "ports": {
+              "in": 3,
+              "out": 3
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": true,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 7,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 16,
+              "level": "high"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F30",
+            "form_label": "有状态定时算子",
+            "period": 1,
+            "layer": "K",
+            "family": 3,
+            "layers_total": 4
+          },
+          "signal_pool": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "复合",
+            "valence": 6,
+            "ports": {
+              "in": 3,
+              "out": 3
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": true,
+            "complexity": 1,
+            "cohesion": 1,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 8,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 19,
+              "level": "high"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F31",
+            "form_label": "复合全能力",
+            "period": 2,
+            "layer": "L",
+            "family": 3,
+            "layers_total": 4
+          },
+          "sink.factor": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 1,
+            "ports": {
+              "in": 1,
+              "out": 0
+            },
+            "direction": "sink",
+            "direction_label": "汇倾向",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 5,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 4,
+              "level": "low"
+            },
+            "inert": false,
+            "bond_type": "单向外键",
+            "form": "F24",
+            "form_label": "状态汇",
+            "period": 1,
+            "layer": "K",
+            "family": 0,
+            "layers_total": 4
+          },
+          "src.signal": {
+            "ok": false,
+            "consistent": false,
+            "reasons": [
+              "方向性=汇但 produce 非空"
+            ],
+            "role": "纯池",
+            "valence": 3,
+            "ports": {
+              "in": 2,
+              "out": 1
+            },
+            "direction": "sink",
+            "direction_label": "汇倾向",
+            "memory": true,
+            "initiative": true,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 7,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 10,
+              "level": "high"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F30",
+            "form_label": "有状态定时算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "term.display": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 5,
+            "ports": {
+              "in": 5,
+              "out": 0
+            },
+            "direction": "sink",
+            "direction_label": "汇倾向",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 5,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 12,
+              "level": "high"
+            },
+            "inert": false,
+            "bond_type": "单向外键",
+            "form": "F24",
+            "form_label": "状态汇",
+            "period": 1,
+            "layer": "K",
+            "family": 0,
+            "layers_total": 4
+          },
+          "test.runner": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 6,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 6,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F28",
+            "form_label": "有状态算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "tick_source": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "纯池",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": true,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 7,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 8,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F30",
+            "form_label": "有状态定时算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "workbench.designer": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 6,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 6,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F28",
+            "form_label": "有状态算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          },
+          "workbench.registry": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 6,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 6,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F28",
+            "form_label": "有状态算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          }
+        },
+        "bondEdges": 33,
+        "bondTypes": [
+          "氢键",
+          "配位键",
+          "金属键",
+          "离子键"
+        ],
+        "sampleTitle": "factor_calc → dashboard_view · factor.ma20 · 氢键（v20 化学键）"
       }
     },
     {
       "step": "final_runtime_alive_and_updating",
       "ok": true,
       "detail": {
-        "samples": 1899,
+        "samples": 1954,
         "particles": 63,
         "cards": 18,
         "state_bars": 2,
@@ -1196,11 +3364,14 @@
     "35-r99-live-validation-error-field-card.png",
     "36-r99-issue-panel-suggestion-locate.png",
     "37-r99-live-validation-ok-cleared.png",
+    "38-r100-properties-and-bond-edges.png",
+    "39-r100-live-timer-role-pool.png",
+    "40-r100-live-clear-restores-stateful.png",
     "25-final.png"
   ],
   "errors": [],
   "stats": {
-    "samples": 1902,
+    "samples": 1963,
     "frames": 0,
     "applies": 1,
     "verified": {

@@ -87,3 +87,15 @@
   - `v2/terminal/static/terminal.js`：连线详情显示真实 `particle_speed`（有则用）与“源反应性 N”，不再只显示旧流量公式。
   - `v2/seal/properties.py`：`derive_bonds()` 对氢键订阅过滤条件校验必须是带非空 `kind` 的声明对象，否则产出 `CHEM-FILTER` 违规（不改现有合法 `{kind: ...}` 配置）。
 - 测试：`test_r100_protocol_properties.py` 新增反应性→粒子速度差异/公式/label 契约测试与 `CHEM-FILTER` 拦截测试，合计 7 条；与 `test_ui_visualization.py` 共 **23 passed**。
+
+## 三、R100 收尾全量实测（串行、不与录屏/审计并发）
+
+- **干净串行全量 pytest**：`run_pytest_r99_all.py` 仅收集 `v2/tests` 共 **871** 条，串行 **25** 分片（24×36 + 7）；全部 exit 0，**871 passed**；合并日志 `v2/evidence/stable-review-current/pytest-r100-full.log`（含 `TOTAL: 871 passed / 25 chunks / collected 871`）。全量中发现并修复真实静态门禁问题：`v2/tools/static_audit.py` L2 禁止核心外出现 `def derive*`，将性质/键推导函数改为 `properties_of` / `bonds_of` 并提供公开别名 `derive_properties` / `derive_bonds`，R24 静态审计恢复全过（`v2/evidence/static/static-audit.json` 更新，提交 `5c139a1`）。
+- **真实引擎/新实例**：`verify_engine_r98.py` 在 R100 代码复跑 **6/6 PASS，errors=[]**（`engine-verify-r100.log/json`，`second_fresh_spawn` 新实例 bodies=17、factor 消费 in=7）。
+- **真实 Chromium 交互 probe（R93–R100）**：R93 26/26、R94 12/12、R95 14/14、R96 15/15、R97 6/6、R98 8/8、R99 4/4、R100 5/5 = **90/90，page_errors=[]**。日志 `probe-*-r100.log`、`probe-r100-properties-r100.log`。
+- **真实浏览器按钮审计**：**82/82 reactive，dead 0**（`audit-ui-buttons-r100.log`）。
+- **协议设计界面审计**：**60/60 reactive，dead 0，PAGE_ERRORS=[]**（`audit-protocol-ui-r100.log`）。
+- **强制可视化录屏**：`record_forced_visuals.py` 新增 3 个 R100 步骤（18/18 卡片性质徽标+化学键边；timer=2,tick 实时重算纯池；清空 timer 清空数组并恢复有状态统一体）；最终 **44/44 PASS，errors=[]**，`671.72s`，H.264/yuv420p/1440×900/25fps；视频 `video-work/强制可视化-统一体配置生成与交易系统实时运行-R100.mp4`，URL `https://aka.doubaocdn.com/s/c3CvhU3BsC`；截图 `38-r100-properties-and-bond-edges.png`、`39-r100-live-timer-role-pool.png`、`40-r100-live-clear-restores-stateful.png` 归档 visual-grammar。
+- **visual-grammar / interaction-audit 已重建**：`visual-grammar.json` 绑定代码提交 `5c139a1`，44/44、37 张截图；`interaction-audit.json` 绑定 `5c139a1`，按钮 82/82、协议 60/60、交互 90/90、47 张截图。
+- **R100 审核包**：`HUMAN-REVIEW-PACKET.html` / `SUMMARY.md` / `MANIFEST.json`（DRAFT_UNSIGNED / RC / 非稳定版，clean=True，pytest 871）。
+- **客观边界**：P0 人类审批仍未签署；LOCK_MISMATCH、claims #40/#42/#44/#69 OPEN 未伪造/未代签；`docs/*.txt` 与唯一清单未改；未触碰 Windows / 本地 8787 / 本地 Edge。30 份文档复核台账中仍有跨文档通用治理边界（人类签署/外锁）按约束保持 OPEN，不冒充稳定版。

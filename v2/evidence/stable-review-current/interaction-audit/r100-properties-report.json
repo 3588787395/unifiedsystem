@@ -1,0 +1,501 @@
+{
+  "steps": [
+    {
+      "name": "r100_01_api_state_and_all_canvas_cards_show_derived_properties",
+      "ok": true,
+      "detail": {
+        "dom": {
+          "nodes": 17,
+          "withBadge": 17,
+          "role": "有状态统一体",
+          "valence": "2",
+          "stability": "1",
+          "reactivity": "medium",
+          "text": "有状态统一体 · 价2 · 稳定",
+          "title": "协议性质推导（v25）：角色=有状态统一体 化合价=2 方向=中性和 记忆=有 主动=无 复杂度=0 内聚=0 稳定=是 反应性=medium(6) 键型=共价键（双向，需延迟打断） 周期=1 族=1",
+          "nodeCls": "dw-node dw-green    props-stable   ",
+          "props": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 6,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 6,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F28",
+            "form_label": "有状态算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          }
+        },
+        "api_state_properties": {
+          "ok": true,
+          "consistent": true,
+          "reasons": [],
+          "role": "有状态统一体",
+          "valence": 2,
+          "ports": {
+            "in": 1,
+            "out": 1
+          },
+          "direction": "neutral",
+          "direction_label": "中性和",
+          "memory": true,
+          "initiative": false,
+          "complexity": 0,
+          "cohesion": 0,
+          "stability": true,
+          "saturation": {
+            "ok": true,
+            "filled": 6,
+            "reasons": []
+          },
+          "reactivity": {
+            "score": 6,
+            "level": "medium"
+          },
+          "inert": false,
+          "bond_type": "共价键（双向，需延迟打断）",
+          "form": "F28",
+          "form_label": "有状态算子",
+          "period": 1,
+          "layer": "K",
+          "family": 1,
+          "layers_total": 4
+        }
+      }
+    },
+    {
+      "name": "r100_02_edit_timer_field_live_validate_rederives_role_to_pool",
+      "ok": true,
+      "detail": {
+        "dom": {
+          "nodes": 17,
+          "withBadge": 17,
+          "role": "纯池",
+          "valence": "2",
+          "stability": "1",
+          "reactivity": "medium",
+          "text": "纯池 · 价2 · 稳定",
+          "title": "协议性质推导（v25）：角色=纯池 化合价=2 方向=中性和 记忆=有 主动=有 复杂度=0 内聚=0 稳定=是 反应性=medium(8) 键型=共价键（双向，需延迟打断） 周期=1 族=1",
+          "nodeCls": "dw-node dw-green    props-stable active multi-selected ",
+          "props": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "纯池",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": true,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 7,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 8,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F30",
+            "form_label": "有状态定时算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          }
+        }
+      }
+    },
+    {
+      "name": "r100_03_clear_timer_rederives_back_to_stateful_role",
+      "ok": true,
+      "detail": {
+        "dom": {
+          "nodes": 17,
+          "withBadge": 17,
+          "role": "有状态统一体",
+          "valence": "2",
+          "stability": "1",
+          "reactivity": "medium",
+          "text": "有状态统一体 · 价2 · 稳定",
+          "title": "协议性质推导（v25）：角色=有状态统一体 化合价=2 方向=中性和 记忆=有 主动=无 复杂度=0 内聚=0 稳定=是 反应性=medium(6) 键型=共价键（双向，需延迟打断） 周期=1 族=1",
+          "nodeCls": "dw-node dw-green    props-stable active multi-selected ",
+          "props": {
+            "ok": true,
+            "consistent": true,
+            "reasons": [],
+            "role": "有状态统一体",
+            "valence": 2,
+            "ports": {
+              "in": 1,
+              "out": 1
+            },
+            "direction": "neutral",
+            "direction_label": "中性和",
+            "memory": true,
+            "initiative": false,
+            "complexity": 0,
+            "cohesion": 0,
+            "stability": true,
+            "saturation": {
+              "ok": true,
+              "filled": 6,
+              "reasons": []
+            },
+            "reactivity": {
+              "score": 6,
+              "level": "medium"
+            },
+            "inert": false,
+            "bond_type": "共价键（双向，需延迟打断）",
+            "form": "F28",
+            "form_label": "有状态算子",
+            "period": 1,
+            "layer": "K",
+            "family": 1,
+            "layers_total": 4
+          }
+        }
+      }
+    },
+    {
+      "name": "r100_04_canvas_edges_render_v20_five_bond_semantics",
+      "ok": true,
+      "detail": {
+        "api": {
+          "ok": true,
+          "bonds": [
+            {
+              "from": "delta.gen",
+              "to": "materializer",
+              "stream": "entity.deltas",
+              "type": "氢键",
+              "ok": true,
+              "filter": {
+                "kind": "EntityDelta"
+              }
+            },
+            {
+              "from": "materializer",
+              "to": "dashboard_view",
+              "stream": "entity.snapshots",
+              "type": "配位键",
+              "ok": true,
+              "materializer": "materializer"
+            },
+            {
+              "from": "materializer",
+              "to": "materializer.record",
+              "stream": "entity.snapshots",
+              "type": "配位键",
+              "ok": true,
+              "materializer": "materializer"
+            },
+            {
+              "from": "exec.order",
+              "to": "dashboard_view",
+              "stream": "exec.order",
+              "type": "氢键",
+              "ok": true,
+              "filter": {
+                "kind": "OrderEvent"
+              }
+            },
+            {
+              "from": "exec.order",
+              "to": "factor.perf",
+              "stream": "exec.order",
+              "type": "氢键",
+              "ok": true,
+              "filter": {
+                "kind": "OrderEvent"
+              }
+            },
+            {
+              "from": "factor_calc",
+              "to": "dashboard_view",
+              "stream": "factor.ma20",
+              "type": "氢键",
+              "ok": true,
+              "filter": {
+                "kind": "FactorEvent"
+              }
+            },
+            {
+              "from": "factor_calc",
+              "to": "sink.factor",
+              "stream": "factor.ma20",
+              "type": "氢键",
+              "ok": true,
+              "filter": {
+                "kind": "FactorEvent"
+              }
+            },
+            {
+              "from": "factor.perf",
+              "to": "dashboard_view",
+              "stream": "factor.perf",
+              "type": "氢键",
+              "ok": true,
+              "filter": {
+                "kind": "PerformanceEvent"
+              }
+            },
+            {
+              "from": "factor.perf",
+              "to": "delay_feedback",
+              "stream": "factor.perf",
+              "type": "氢键",
+              "ok": true,
+              "filter": {
+                "kind": "PerformanceEvent"
+              }
+            },
+            {
+              "from": "src.signal",
+              "to": "dashboard_view",
+              "stream": "factor.signal",
+              "type": "氢键",
+              "ok": true,
+              "filter": {
+                "kind": "SignalEvent"
+              }
+            },
+            {
+              "from": "src.signal",
+              "to": "exec.order",
+              "stream": "factor.signal",
+              "type": "氢键",
+              "ok": true,
+              "filter": {
+                "kind": "SignalEvent"
+              }
+            },
+            {
+              "from": "delay_feedback",
+              "to": "dashboard_view",
+              "stream": "feedback.signal",
+              "type": "氢键",
+              "ok": true,
+              "filter": {
+                "kind": "FeedbackEvent"
+              }
+            },
+            {
+              "from": "delay_feedback",
+              "to": "src.signal",
+              "stream": "feedback.signal",
+              "type": "氢键",
+              "ok": true,
+              "filter": {
+                "kind": "FeedbackEvent"
+              }
+            },
+            {
+              "from": "tick_source",
+              "to": "factor_calc",
+              "stream": "market.bars",
+              "type": "金属键",
+              "ok": true,
+              "fanout": 2
+            },
+            {
+              "from": "tick_source",
+              "to": "signal_pool",
+              "stream": "market.bars",
+              "type": "金属键",
+              "ok": true,
+              "fanout": 2
+            },
+            {
+              "from": "meta.self",
+              "to": "term.display",
+              "stream": "meta.bodies.generated",
+              "type": "离子键",
+              "ok": true
+            },
+            {
+              "from": "meta.self",
+              "to": "term.display",
+              "stream": "meta.problems",
+              "type": "离子键",
+              "ok": true
+            },
+            {
+              "from": "meta.self",
+              "to": "term.display",
+              "stream": "meta.render.frames",
+              "type": "离子键",
+              "ok": true
+            },
+            {
+              "from": "signal_pool",
+              "to": "pool.drain",
+              "stream": "pool.signals",
+              "type": "氢键",
+              "ok": true,
+              "filter": {
+                "kind": "PoolEvent"
+              }
+            },
+            {
+              "from": "pool.command.feed",
+              "to": "pool.drain",
+              "stream": "pool.signals",
+              "type": "氢键",
+              "ok": true,
+              "filter": {
+                "kind": "PoolEvent"
+              }
+            },
+            {
+              "from": "signal_pool",
+              "to": "pool.command.feed",
+              "stream": "pool.signals.commands",
+              "type": "氢键",
+              "ok": true,
+              "filter": {
+                "kind": "PoolCommand"
+              }
+            },
+            {
+              "from": "signal_pool",
+              "to": "dashboard_view",
+              "stream": "pool.signals.drain",
+              "type": "氢键",
+              "ok": true,
+              "filter": {
+                "kind": "PoolEvent"
+              }
+            },
+            {
+              "from": "test.runner",
+              "to": "term.display",
+              "stream": "test.results",
+              "type": "离子键",
+              "ok": true
+            }
+          ],
+          "counts": {
+            "共价键": 0,
+            "离子键": 4,
+            "金属键": 2,
+            "氢键": 15,
+            "配位键": 2
+          },
+          "violations": [],
+          "types": [
+            "共价键",
+            "离子键",
+            "金属键",
+            "氢键",
+            "配位键"
+          ],
+          "streams": 24,
+          "bodies": 19
+        },
+        "edgeTotal": 32,
+        "labeled": 20,
+        "sample": [
+          {
+            "bond": "氢键",
+            "from": "factor_calc",
+            "to": "dashboard_view",
+            "cls": "dw-edge-line  bond-hydrogen"
+          },
+          {
+            "bond": "氢键",
+            "from": "signal_pool",
+            "to": "dashboard_view",
+            "cls": "dw-edge-line  bond-hydrogen"
+          },
+          {
+            "bond": "配位键",
+            "from": "materializer",
+            "to": "dashboard_view",
+            "cls": "dw-edge-line  bond-coordinate"
+          },
+          {
+            "bond": "氢键",
+            "from": "src.signal",
+            "to": "dashboard_view",
+            "cls": "dw-edge-line  bond-hydrogen"
+          },
+          {
+            "bond": "氢键",
+            "from": "exec.order",
+            "to": "dashboard_view",
+            "cls": "dw-edge-line  bond-hydrogen"
+          },
+          {
+            "bond": "氢键",
+            "from": "factor.perf",
+            "to": "dashboard_view",
+            "cls": "dw-edge-line  bond-hydrogen"
+          },
+          {
+            "bond": "氢键",
+            "from": "delay_feedback",
+            "to": "dashboard_view",
+            "cls": "dw-edge-line  bond-hydrogen"
+          },
+          {
+            "bond": "氢键",
+            "from": "factor.perf",
+            "to": "delay_feedback",
+            "cls": "dw-edge-line  bond-hydrogen"
+          }
+        ],
+        "types": [
+          "氢键",
+          "配位键",
+          "金属键",
+          "离子键"
+        ],
+        "cssBond": "rgb(91, 141, 239)"
+      }
+    },
+    {
+      "name": "r100_05_no_page_errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "page_errors": [],
+  "passed": 5,
+  "total": 5,
+  "all_ok": true
+}
