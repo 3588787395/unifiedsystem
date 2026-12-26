@@ -514,7 +514,7 @@ def build_html(facts: dict[str, Any], opinions: list[dict[str, Any]], root: Path
     </div>
     <h3 style="margin:18px 0 8px;font-size:15px">新实例运行测试（L1/L2/L3）</h3>
     <table><thead><tr><th>层</th><th>状态</th><th>真实结果</th></tr></thead><tbody>{eff_layer_rows or '<tr><td colspan="3">无测试层数据</td></tr>'}</tbody></table>
-    <h3 style="margin:18px 0 8px;font-size:15px">实机步骤结果（10 步）</h3>
+    <h3 style="margin:18px 0 8px;font-size:15px">实机步骤结果（{len(effect.get('steps') or [])} 步）</h3>
     <table><thead><tr><th>#</th><th>步骤</th><th>结果</th></tr></thead><tbody>{eff_steps_html}</tbody></table>
     <h3 style="margin:18px 0 8px;font-size:15px">真实界面截图（内嵌 base64，可直接离线查看）</h3>
     <div class="shots">{''.join(eff_shots) or '<p class="muted">尚无实机截图：请先运行 v2/tools/effect_review.py。</p>'}</div>
@@ -555,7 +555,7 @@ def build_html(facts: dict[str, Any], opinions: list[dict[str, Any]], root: Path
     <table><thead><tr><th>强制视觉维度</th><th>落地的可区分编码（同值同形同色，异值必异）</th></tr></thead><tbody>{grammar_rows}</tbody></table>
     <h3 style="margin:18px 0 8px;font-size:15px">实机视觉语法截图（内嵌 base64，可直接离线查看）</h3>
     <div class="shots">{''.join(vg_shots)}</div>
-    <h3 style="margin:18px 0 8px;font-size:15px">实机断言步骤（23 步）</h3>
+    <h3 style="margin:18px 0 8px;font-size:15px">实机断言步骤（{len(vg.get('assertion_steps') or [])} 步）</h3>
     <table><thead><tr><th>#</th><th>断言</th><th>结果</th></tr></thead><tbody>{vg_steps}</tbody></table>
     <p class="muted">本区仅证明视觉语法与实机效果；不签署、不重封锁、不宣告稳定版，人类审批仍按下方 P0 清单执行。</p>
   </section>
