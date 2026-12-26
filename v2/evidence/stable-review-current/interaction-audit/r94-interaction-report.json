@@ -1,0 +1,1423 @@
+{
+  "steps": [
+    {
+      "name": "r94_01_layout_selector_visible",
+      "ok": true,
+      "detail": {
+        "kind": "free",
+        "selector": "free",
+        "nodes": 17,
+        "undoDisabled": true,
+        "toolbarVisible": true,
+        "batchHidden": true
+      }
+    },
+    {
+      "name": "r94_02_tree_layout_bounded_persisted",
+      "ok": true,
+      "detail": {
+        "kind": "tree",
+        "maxX": 1000,
+        "minX": 70,
+        "maxY": 955,
+        "selector": "tree",
+        "history": 1,
+        "undoDisabled": false,
+        "redoDisabled": true
+      }
+    },
+    {
+      "name": "r94_03_layout_undo_redo_real",
+      "ok": true,
+      "detail": {
+        "undo": {
+          "kind": "free",
+          "selector": "free",
+          "future": 1,
+          "undoDisabled": true,
+          "redoDisabled": false,
+          "toast": "已撤销自动布局 → 自由"
+        },
+        "redo": {
+          "kind": "tree",
+          "selector": "tree",
+          "maxX": 1000,
+          "future": 0,
+          "toast": "已重做自动布局 → 树"
+        }
+      }
+    },
+    {
+      "name": "r94_04_close_reopen_preserves_layout",
+      "ok": true,
+      "detail": {
+        "closed": {
+          "disp": "none",
+          "terminal": true
+        },
+        "reopen": {
+          "kind": "tree",
+          "selector": "tree",
+          "maxX": 1000,
+          "disp": "flex"
+        }
+      }
+    },
+    {
+      "name": "r94_05_multiselect_shift_click",
+      "ok": true,
+      "detail": {
+        "selected": [
+          "factor_calc",
+          "delta.gen"
+        ],
+        "count": "已选 2",
+        "hidden": false,
+        "cls": 2
+      }
+    },
+    {
+      "name": "r94_06_batch_fold_expand",
+      "ok": true,
+      "detail": {
+        "before": 0,
+        "folded": 2,
+        "expanded": 0,
+        "toast": "已批量展开 2 个统一体"
+      }
+    },
+    {
+      "name": "r94_07_batch_align_group",
+      "ok": true,
+      "detail": {
+        "before": [
+          {
+            "id": "delta.gen",
+            "x": 70,
+            "y": 80
+          },
+          {
+            "id": "factor_calc",
+            "x": 380,
+            "y": 80
+          }
+        ],
+        "after": [
+          {
+            "id": "delta.gen",
+            "x": 70,
+            "y": 80
+          },
+          {
+            "id": "factor_calc",
+            "x": 70,
+            "y": 80
+          }
+        ],
+        "groups": [
+          0,
+          1
+        ],
+        "toast": "已将 2 个统一体成组为「分组 1」"
+      }
+    },
+    {
+      "name": "r94_08_multiselect_group_drag",
+      "ok": true,
+      "detail": {
+        "before": [
+          {
+            "id": "delta.gen",
+            "x": 70,
+            "y": 80
+          },
+          {
+            "id": "factor_calc",
+            "x": 70,
+            "y": 80
+          }
+        ],
+        "after": [
+          {
+            "id": "delta.gen",
+            "x": 214,
+            "y": 167
+          },
+          {
+            "id": "factor_calc",
+            "x": 214,
+            "y": 167
+          }
+        ],
+        "deltas": [
+          [
+            144,
+            87
+          ],
+          [
+            144,
+            87
+          ]
+        ]
+      }
+    },
+    {
+      "name": "r94_09_batch_patch_definition_api",
+      "ok": true,
+      "detail": {
+        "tip": "批量修改完成：2/2 成功（2 项为候选，待审查发布） · Definition API 事件流",
+        "responses": [
+          {
+            "id": "delta.gen",
+            "ok": true,
+            "pending_publish": true
+          },
+          {
+            "id": "factor_calc",
+            "ok": true,
+            "pending_publish": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "r94_10_dialog_backdrop_escape_no_leak",
+      "ok": true,
+      "detail": {
+        "open": "open",
+        "after_backdrop": "",
+        "after_esc_unfocused": "",
+        "notes": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "r94_11_clear_multiselect",
+      "ok": true,
+      "detail": {
+        "selected": [],
+        "hidden": true
+      }
+    },
+    {
+      "name": "r94_12_no_page_errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "page_errors": [],
+  "definition_responses": [
+    {
+      "ok": true,
+      "stage": "tested",
+      "id": "delta.gen",
+      "body": {
+        "id": "delta.gen",
+        "role": "R94批量候选角色",
+        "version": "1.0.0",
+        "category": "source",
+        "fn": "sdk.delta.gen",
+        "effects": [
+          "StateUpdate",
+          "EventProduce"
+        ],
+        "modules": {
+          "subscribe": true,
+          "produce": true,
+          "timer": true,
+          "snapshot": true,
+          "observe": true,
+          "view": true,
+          "ui": true,
+          "persist": true,
+          "control": true
+        },
+        "params": {
+          "symbol": "SH000001"
+        },
+        "state": {
+          "schema": "entity.cursor",
+          "version": "1.0.0",
+          "fields": [
+            "cursor",
+            "emitted",
+            "skipped"
+          ]
+        },
+        "subscribe": [
+          {
+            "stream": "engine.to_bus",
+            "filter": {
+              "kind": "TimerEvent"
+            },
+            "backpressure": "block"
+          }
+        ],
+        "produce": [
+          {
+            "stream": "entity.deltas",
+            "payload": "delta",
+            "deltaBaseline": {
+              "kind": "EntitySnapshot",
+              "ref": "entity.store"
+            }
+          }
+        ],
+        "timer": [
+          {
+            "kind": "gen_delta",
+            "interval": 1,
+            "end_time": "inf"
+          }
+        ],
+        "children": [],
+        "pos": {
+          "x": 160,
+          "y": 800,
+          "slot": 0
+        },
+        "ui": {
+          "title": "title",
+          "role": "role",
+          "fn": "fn",
+          "state": {
+            "field": "state"
+          },
+          "in_port": {
+            "field": "subscribe"
+          },
+          "out_port": {
+            "field": "produce"
+          },
+          "timer": {
+            "field": "timer"
+          }
+        },
+        "behavior": {
+          "kind": "delta_source",
+          "input_kind": "TimerEvent",
+          "output_kind": "EntityDelta"
+        }
+      },
+      "pending_publish": true,
+      "config_digest": "5fcbca4dc746be1871b3a800c623db16be0bfa6b65d5c2f6e3a20e96d1b5fd77",
+      "base_digest": "fd402b834a1eec9a21029953ccc1e63d812574bd670a12e7d59ac657b92ebcab",
+      "artifact": {
+        "id": "delta.gen",
+        "path": "/tmp/wb-4cg82ltq/artifacts/delta.gen.generated.txt",
+        "hash": "707b39b1ee93757bb83714d95097782c030d232ae8e3118ca432f96a1b2e0852",
+        "size": 1054,
+        "code_path": "/tmp/wb-4cg82ltq/artifacts/delta.gen.generated.py",
+        "code_hash": "004607fb65f15cf249acff468f8a56f23623a30dd2cf6a1f28dea680423b535b",
+        "code_size": 1866
+      },
+      "artifacts_count": 17,
+      "generated_code": "/tmp/forced-visual-demo-u43utckx/audit/candidates/delta.gen/artifacts/delta.gen.generated.py",
+      "candidate_dir": "/tmp/forced-visual-demo-u43utckx/audit/candidates/delta.gen",
+      "risk": "low",
+      "test": {
+        "ok": true,
+        "behavior": {
+          "ok": true,
+          "inputs": 4,
+          "behavior": "delta_source",
+          "expected_outputs": 3,
+          "outputs_count": 3,
+          "layers": [
+            {
+              "layer": "L1 编译",
+              "ok": true,
+              "detail": "generated 1840 bytes"
+            },
+            {
+              "layer": "L2 行为",
+              "ok": true,
+              "detail": "same engine delivered 4 synthetic events (delta_source)"
+            },
+            {
+              "layer": "L3 输出",
+              "ok": true,
+              "detail": "expected 3 outputs, actual 3; test.runner all_ok=True"
+            }
+          ],
+          "last": {
+            "seq": 3,
+            "stream": "entity.deltas",
+            "kind": "EntityDelta",
+            "payload": {
+              "seq": 2,
+              "symbol": "SH000001",
+              "entity": "C",
+              "op": "remove",
+              "delta": {
+                "balance": 11,
+                "qty": 5,
+                "tag": "t2"
+              }
+            }
+          },
+          "code_bytes": 1840,
+          "same_engine": true,
+          "runner_id": "test.probe.contract",
+          "runner": {
+            "id": "test.probe.contract",
+            "state": {
+              "requests": 1,
+              "passed": 5,
+              "failed": 0,
+              "last_all_ok": true,
+              "results": [
+                {
+                  "name": "output_streams_declared",
+                  "ok": true
+                },
+                {
+                  "name": "output_stream_matches_produce",
+                  "ok": true
+                },
+                {
+                  "name": "output_kind",
+                  "ok": true
+                },
+                {
+                  "name": "output_count",
+                  "ok": true
+                },
+                {
+                  "name": "state_side_effects",
+                  "ok": true
+                }
+              ]
+            }
+          },
+          "test_result_event": {
+            "test_id": "delta.gen",
+            "all_ok": true,
+            "total": 5,
+            "passed": 5,
+            "failed": 0,
+            "results": [
+              {
+                "name": "output_streams_declared",
+                "ok": true
+              },
+              {
+                "name": "output_stream_matches_produce",
+                "ok": true
+              },
+              {
+                "name": "output_kind",
+                "ok": true
+              },
+              {
+                "name": "output_count",
+                "ok": true
+              },
+              {
+                "name": "state_side_effects",
+                "ok": true
+              }
+            ]
+          },
+          "engine_counters": {
+            "delta.gen": {
+              "in": 5,
+              "out": 3
+            },
+            "test.probe.contract": {
+              "in": 5,
+              "out": 1
+            }
+          },
+          "engine_stats": {
+            "loop": 0,
+            "graph_version": 1,
+            "delivered": 5,
+            "bodies": [
+              "delta.gen",
+              "test.probe.contract"
+            ],
+            "counters": {
+              "delta.gen": {
+                "in": 5,
+                "out": 3
+              },
+              "test.probe.contract": {
+                "in": 5,
+                "out": 1
+              }
+            },
+            "timer": {
+              "size": 0,
+              "earliest": null,
+              "renewals": 0,
+              "fired": 0,
+              "rejected": []
+            },
+            "streams": {
+              "engine.to_bus": {
+                "sent": 5,
+                "dropped": 0,
+                "backpressure": 0,
+                "queued": 0
+              },
+              "test.results": {
+                "sent": 1,
+                "dropped": 0,
+                "backpressure": 0,
+                "queued": 0
+              },
+              "entity.deltas": {
+                "sent": 3,
+                "dropped": 0,
+                "backpressure": 0,
+                "queued": 0
+              }
+            }
+          },
+          "checks": [
+            {
+              "name": "output_streams_declared",
+              "ok": true
+            },
+            {
+              "name": "output_stream_matches_produce",
+              "ok": true
+            },
+            {
+              "name": "output_kind",
+              "ok": true
+            },
+            {
+              "name": "output_count",
+              "ok": true
+            },
+            {
+              "name": "state_side_effects",
+              "ok": true
+            }
+          ]
+        },
+        "life_gate": {
+          "ok": true,
+          "life_gate": {
+            "ok": true,
+            "layer": "生活环境",
+            "checks": {
+              "T1": {
+                "ok": true,
+                "problems": []
+              },
+              "T2": {
+                "ok": true,
+                "problems": []
+              },
+              "T3": {
+                "ok": true,
+                "problems": []
+              },
+              "T4": {
+                "ok": true,
+                "problems": []
+              },
+              "T5": {
+                "ok": true,
+                "problems": []
+              },
+              "T6": {
+                "ok": true,
+                "problems": []
+              },
+              "T7": {
+                "ok": true,
+                "problems": []
+              }
+            },
+            "bodies": {
+              "meta.self": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "meta.self"
+              },
+              "term.display": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "term.display"
+              },
+              "dashboard_view": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "dashboard_view"
+              },
+              "delay_feedback": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "delay_feedback"
+              },
+              "delta.gen": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "delta.gen"
+              },
+              "exec.order": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "exec.order"
+              },
+              "factor.perf": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "factor.perf"
+              },
+              "factor_calc": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "factor_calc"
+              },
+              "materializer": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "materializer"
+              },
+              "materializer.record": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "materializer.record"
+              },
+              "signal_pool": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "signal_pool"
+              },
+              "sink.factor": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "sink.factor"
+              },
+              "src.signal": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "src.signal"
+              },
+              "test.runner": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "test.runner"
+              },
+              "tick_source": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "tick_source"
+              },
+              "workbench.designer": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "workbench.designer"
+              },
+              "workbench.registry": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "workbench.registry"
+              }
+            },
+            "config_id": "default"
+          },
+          "same_engine": true,
+          "bodies": [
+            "dashboard_view",
+            "delay_feedback",
+            "delta.gen",
+            "exec.order",
+            "factor.perf",
+            "factor_calc",
+            "materializer",
+            "materializer.record",
+            "meta.self",
+            "signal_pool",
+            "sink.factor",
+            "src.signal",
+            "term.display",
+            "test.runner",
+            "tick_source",
+            "workbench.designer",
+            "workbench.registry"
+          ]
+        }
+      }
+    },
+    {
+      "ok": true,
+      "stage": "tested",
+      "id": "factor_calc",
+      "body": {
+        "id": "factor_calc",
+        "role": "R94批量候选角色",
+        "version": "1.0.0",
+        "category": "operator",
+        "fn": "sdk.factor.ma20",
+        "effects": [
+          "StateUpdate",
+          "EventProduce"
+        ],
+        "modules": {
+          "subscribe": true,
+          "produce": true,
+          "timer": true,
+          "snapshot": true,
+          "observe": true,
+          "view": true,
+          "ui": true,
+          "persist": true,
+          "control": true
+        },
+        "params": {
+          "window": 20
+        },
+        "state": {
+          "schema": "factor.window20",
+          "version": "1.0.0",
+          "fields": [
+            "window",
+            "last",
+            "count"
+          ]
+        },
+        "subscribe": [
+          {
+            "stream": "market.bars",
+            "filter": null,
+            "backpressure": "block"
+          }
+        ],
+        "produce": [
+          {
+            "stream": "factor.ma20",
+            "payload": "snapshot"
+          }
+        ],
+        "timer": [],
+        "children": [],
+        "pos": {
+          "x": 560,
+          "y": 200,
+          "slot": 1
+        },
+        "behavior": {
+          "kind": "rolling_indicator",
+          "indicator": "sma",
+          "window": 20,
+          "trigger_kind": "BarEvent",
+          "input_field": "price",
+          "output_stream": "factor.ma20",
+          "output_kind": "FactorEvent",
+          "output_field": "ma20"
+        },
+        "ui": {
+          "title": "title",
+          "role": "role",
+          "fn": "fn",
+          "state": {
+            "field": "state"
+          },
+          "in_port": {
+            "field": "subscribe"
+          },
+          "out_port": {
+            "field": "produce"
+          }
+        }
+      },
+      "pending_publish": true,
+      "config_digest": "252c6182213f1b2e18497fc3252159c6a29aa3f77bafd40621ef8881291eb977",
+      "base_digest": "fd402b834a1eec9a21029953ccc1e63d812574bd670a12e7d59ac657b92ebcab",
+      "artifact": {
+        "id": "factor_calc",
+        "path": "/tmp/wb-9z3h9tmn/artifacts/factor_calc.generated.txt",
+        "hash": "6edc7638392f6534ef8ea9143ab224043d74294995833b8dcad714f1e3e520bf",
+        "size": 893,
+        "code_path": "/tmp/wb-9z3h9tmn/artifacts/factor_calc.generated.py",
+        "code_hash": "22c774b658cd8ddfdb7ada91fdd5c073102cbf1eda2f60ea8300642b67514a6f",
+        "code_size": 2432
+      },
+      "artifacts_count": 17,
+      "generated_code": "/tmp/forced-visual-demo-u43utckx/audit/candidates/factor_calc/artifacts/factor_calc.generated.py",
+      "candidate_dir": "/tmp/forced-visual-demo-u43utckx/audit/candidates/factor_calc",
+      "risk": "low",
+      "test": {
+        "ok": true,
+        "behavior": {
+          "ok": true,
+          "inputs": 30,
+          "behavior": "rolling_indicator",
+          "expected_outputs": 11,
+          "outputs_count": 11,
+          "layers": [
+            {
+              "layer": "L1 编译",
+              "ok": true,
+              "detail": "generated 2404 bytes"
+            },
+            {
+              "layer": "L2 行为",
+              "ok": true,
+              "detail": "same engine delivered 30 synthetic events (rolling_indicator)"
+            },
+            {
+              "layer": "L3 输出",
+              "ok": true,
+              "detail": "expected 11 outputs, actual 11; test.runner all_ok=True"
+            }
+          ],
+          "last": {
+            "seq": 30,
+            "stream": "factor.ma20",
+            "kind": "FactorEvent",
+            "payload": {
+              "symbol": "TEST",
+              "seq": 30,
+              "ma20": 110.75,
+              "fill": 20
+            }
+          },
+          "code_bytes": 2404,
+          "same_engine": true,
+          "runner_id": "test.probe.contract",
+          "runner": {
+            "id": "test.probe.contract",
+            "state": {
+              "requests": 1,
+              "passed": 5,
+              "failed": 0,
+              "last_all_ok": true,
+              "results": [
+                {
+                  "name": "output_streams_declared",
+                  "ok": true
+                },
+                {
+                  "name": "output_stream_matches_produce",
+                  "ok": true
+                },
+                {
+                  "name": "output_kind",
+                  "ok": true
+                },
+                {
+                  "name": "output_count",
+                  "ok": true
+                },
+                {
+                  "name": "state_side_effects",
+                  "ok": true
+                }
+              ]
+            }
+          },
+          "test_result_event": {
+            "test_id": "factor_calc",
+            "all_ok": true,
+            "total": 5,
+            "passed": 5,
+            "failed": 0,
+            "results": [
+              {
+                "name": "output_streams_declared",
+                "ok": true
+              },
+              {
+                "name": "output_stream_matches_produce",
+                "ok": true
+              },
+              {
+                "name": "output_kind",
+                "ok": true
+              },
+              {
+                "name": "output_count",
+                "ok": true
+              },
+              {
+                "name": "state_side_effects",
+                "ok": true
+              }
+            ]
+          },
+          "engine_counters": {
+            "factor_calc": {
+              "in": 30,
+              "out": 11
+            },
+            "test.probe.contract": {
+              "in": 1,
+              "out": 1
+            }
+          },
+          "engine_stats": {
+            "loop": 0,
+            "graph_version": 1,
+            "delivered": 31,
+            "bodies": [
+              "factor_calc",
+              "test.probe.contract"
+            ],
+            "counters": {
+              "factor_calc": {
+                "in": 30,
+                "out": 11
+              },
+              "test.probe.contract": {
+                "in": 1,
+                "out": 1
+              }
+            },
+            "timer": {
+              "size": 0,
+              "earliest": null,
+              "renewals": 0,
+              "fired": 0,
+              "rejected": []
+            },
+            "streams": {
+              "engine.to_bus": {
+                "sent": 1,
+                "dropped": 0,
+                "backpressure": 0,
+                "queued": 0
+              },
+              "test.results": {
+                "sent": 1,
+                "dropped": 0,
+                "backpressure": 0,
+                "queued": 0
+              },
+              "market.bars": {
+                "sent": 30,
+                "dropped": 0,
+                "backpressure": 0,
+                "queued": 0
+              },
+              "factor.ma20": {
+                "sent": 11,
+                "dropped": 0,
+                "backpressure": 0,
+                "queued": 0
+              }
+            }
+          },
+          "checks": [
+            {
+              "name": "output_streams_declared",
+              "ok": true
+            },
+            {
+              "name": "output_stream_matches_produce",
+              "ok": true
+            },
+            {
+              "name": "output_kind",
+              "ok": true
+            },
+            {
+              "name": "output_count",
+              "ok": true
+            },
+            {
+              "name": "state_side_effects",
+              "ok": true
+            }
+          ],
+          "window": 20
+        },
+        "life_gate": {
+          "ok": true,
+          "life_gate": {
+            "ok": true,
+            "layer": "生活环境",
+            "checks": {
+              "T1": {
+                "ok": true,
+                "problems": []
+              },
+              "T2": {
+                "ok": true,
+                "problems": []
+              },
+              "T3": {
+                "ok": true,
+                "problems": []
+              },
+              "T4": {
+                "ok": true,
+                "problems": []
+              },
+              "T5": {
+                "ok": true,
+                "problems": []
+              },
+              "T6": {
+                "ok": true,
+                "problems": []
+              },
+              "T7": {
+                "ok": true,
+                "problems": []
+              }
+            },
+            "bodies": {
+              "meta.self": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "meta.self"
+              },
+              "term.display": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "term.display"
+              },
+              "dashboard_view": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "dashboard_view"
+              },
+              "delay_feedback": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "delay_feedback"
+              },
+              "delta.gen": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "delta.gen"
+              },
+              "exec.order": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "exec.order"
+              },
+              "factor.perf": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "factor.perf"
+              },
+              "factor_calc": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "factor_calc"
+              },
+              "materializer": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "materializer"
+              },
+              "materializer.record": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "materializer.record"
+              },
+              "signal_pool": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "signal_pool"
+              },
+              "sink.factor": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "sink.factor"
+              },
+              "src.signal": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "src.signal"
+              },
+              "test.runner": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "test.runner"
+              },
+              "tick_source": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "tick_source"
+              },
+              "workbench.designer": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "workbench.designer"
+              },
+              "workbench.registry": {
+                "ok": true,
+                "checks": {
+                  "T1": true,
+                  "T2": true,
+                  "T3": true,
+                  "T4": true,
+                  "T5": true,
+                  "T6": true,
+                  "T7": true
+                },
+                "problems": [],
+                "failed": [],
+                "id": "workbench.registry"
+              }
+            },
+            "config_id": "default"
+          },
+          "same_engine": true,
+          "bodies": [
+            "dashboard_view",
+            "delay_feedback",
+            "delta.gen",
+            "exec.order",
+            "factor.perf",
+            "factor_calc",
+            "materializer",
+            "materializer.record",
+            "meta.self",
+            "signal_pool",
+            "sink.factor",
+            "src.signal",
+            "term.display",
+            "test.runner",
+            "tick_source",
+            "workbench.designer",
+            "workbench.registry"
+          ]
+        }
+      }
+    }
+  ],
+  "passed": 12,
+  "total": 12
+}

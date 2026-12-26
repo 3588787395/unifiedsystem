@@ -1,7 +1,7 @@
 {
   "schema": "v2.interaction-audit.v1",
-  "generated_at": "2026-12-26T10:30:10+0800",
-  "commit": "0f77d65",
+  "generated_at": "2026-12-26T12:29:10+0800",
+  "commit": "25c627ce67853b8298a10f59d0debe5480d84184",
   "buttons": {
     "total": 82,
     "reactive": 82,
@@ -18,10 +18,24 @@
     "page_errors": []
   },
   "interaction": {
-    "steps_total": 26,
-    "steps_passed": 26,
+    "steps_total": 38,
+    "steps_passed": 38,
     "page_errors": [],
-    "source": "interaction-r93/interaction-report.json"
+    "source": "interaction-r93/interaction-report.json + interaction-r94/interaction-report.json",
+    "r93": {
+      "steps_passed": 26,
+      "steps_total": 26
+    },
+    "r94": {
+      "steps_passed": 12,
+      "steps_total": 12
+    }
+  },
+  "r94_interaction": {
+    "steps_total": 12,
+    "steps_passed": 12,
+    "page_errors": [],
+    "source": "interaction-r94/interaction-report.json"
   },
   "screenshots": [
     {
@@ -79,6 +93,22 @@
     {
       "name": "09e-enot-panel.png",
       "caption": "录屏实机：ENOT 只读浮层展开 E/N/O/T/U/P/F 七类实时明细"
+    },
+    {
+      "name": "01-layout-selector-initial.png",
+      "caption": "R94 实机：顶栏可见布局选择器（当前 free）、撤销/重做与初始画布"
+    },
+    {
+      "name": "02-tree-layout-applied.png",
+      "caption": "R94 实机：选择树布局后环图不爆炸（maxX<=1600）、布局类型持久化"
+    },
+    {
+      "name": "03-multi-select-batch-toolbar.png",
+      "caption": "R94 实机：Shift 多选两个统一体并显示批量工具条（折叠/展开/对齐/成组/批量补丁）"
+    },
+    {
+      "name": "04-batch-patch-candidate.png",
+      "caption": "R94 实机：批量 JSON 补丁走真实 Definition API，返回候选 pending_publish 且不绕过发布门禁"
     }
   ],
   "notes": [
@@ -88,7 +118,10 @@
     "R93 修复：底栏 8 页签可点，支持拖拽高度（56–420px）、双击标签最大化 48vh、折叠恢复；定时器堆页签读取 /api/canvas/primitives 真实运行期 TimerHeap（修复该接口回退 sink 快照）。",
     "R93 修复：ENOT 面板默认隐藏、按钮真实展开/收起可见七类实时数据；保留只读点击穿透（pointer-events:none），不阻断画布/表单操作。",
     "R93 修复：撤销/重做空栈、DSL 导出、表达式试算、资源库添加、AI 提案详情/采纳/拒绝等原先静默或只打印折叠 JSON 的控件，均给出可见 toast/失败原因。",
-    "R93 修复：协议设计界面内部筛选/规则/形态/外部端口/缩放/适应/关闭均给出可见反馈与真实内容变化。"
+    "R93 修复：协议设计界面内部筛选/规则/形态/外部端口/缩放/适应/关闭均给出可见反馈与真实内容变化。",
+    "R94 修复：自由设计工作台树布局对有反馈环的图改为 BFS+visited，节点坐标不再被推到 10000+；布局切换保存 {layout,positions}，顶栏提供可见布局选择器与撤销/重做，关闭重开保持布局；",
+    "R94 修复：Shift/Ctrl 多选统一体、整组拖拽、批量折叠/展开/对齐/成组，以及批量 JSON 补丁真实调用 /api/workbench/definitions 返回候选 pending_publish（不绕过发布门禁）；对话框点遮罩与任意焦点 ESC 均可关闭且不误建便签；",
+    "R94 修复：V10 25ms 性能门禁通过 runtime/backpressure 观测账本一次投递内复用同 payload 摘要并对大状态逐槽截断，未改动 v2/engine 核心（R6 保持 true）。"
   ],
   "note": "本证据全部来自真实 Chromium 逐控件点击与页面重载隔离审计，不使用静态扫描或伪造数据；不签署、不宣告稳定版。"
 }
