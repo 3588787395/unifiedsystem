@@ -53,3 +53,13 @@
   - `v2/terminal/static/design-workbench.js`：节点从真实 `b.properties` 或实时校验 `properties` 渲染 `.dw-props-badge`（角色 · 价N · 稳定/不稳定）、`data-role/data-valence/data-stability/data-reactivity`、title 完整性质明细；`__designDebug.properties` 可审计。
   - `v2/terminal/static/workbench.css`：稳定/不稳定卡片颜色与性质徽标可见样式。
 - 测试：`v2/tests/test_r100_protocol_properties.py` 4 条（纯函数算子/源/汇/池/惰性/复合/周期族/确定性无副作用 + 真实 Workbench state/validate + 画布静态契约）；与 R99 回归合计 7 passed。L4 分类更新为 44，新增/变更 manifest 刷新。
+
+### R100-GAP-2 · 检查器清空字段真实清空（实测暴露） + 真实 Chromium 性质可视化 probe
+
+- 真实 probe 首次暴露：`zone` 检查器把 `#f-timer` 清空后，`syncFromFields()` 旧逻辑只在非空时写 `b.timer`，旧 timer 残留导致性质仍推导为“纯池”、校验仍按旧配置；同类 `subscribe/produce/children/role` 清空均有残留。
+- 修复：`v2/terminal/static/workbench.js` 的 `syncFromFields()` 对 `subscribe/produce/timer/children` 无条件写数组（空即 `[]`），`role` 清空即 `delete b.role`；随后真实 `POST /api/workbench/validate` 重新推导性质。
+- 真实 Chromium `video-work/probe_r100_properties.py`：**4/4 PASS，page_errors=[]**（报告/截图/日志归档 `r100-properties/`）：
+  1. `/api/workbench/state` 的 17 个 body 全部带真实 `properties`；画布 17/17 卡片出现 `.dw-props-badge`（`factor_calc` = 有状态统一体 · 价2 · 稳定，`data-stability=1`，title 含完整性质明细），DOM 与接口性质一致；
+  2. 点选 `factor_calc`，检查器填 `timer=2,tick` → 实时校验响应重算性质，卡片徽标切换为 **纯池 · 价2 · 稳定**，`initiative=true`，标题/class 同步；
+  3. 清空 `#f-timer` → 实时重算回 **有状态统一体**，`initiative=false`，验证字段清空真实生效；
+  4. 无 pageerror。

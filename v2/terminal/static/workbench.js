@@ -69,18 +69,19 @@
     b.state = Object.assign({}, b.state || {}, { schema: $('f-state-schema').value.trim() || ('factor.' + id.replace(/\./g, '_')), version: $('f-state-version').value.trim() || '1.0.0', fields: sf.length ? sf : ['window', 'last', 'count'] });
     b.modules = {}; document.querySelectorAll('#wb-form input[data-mod]').forEach(cb => { b.modules[cb.dataset.mod] = cb.checked; });
     const sub = $('f-subscribe').value.split(',').map(x => x.trim()).filter(Boolean);
-    if (sub.length) b.subscribe = sub.map(x => ({ stream: x, filter: null, backpressure: 'block' }));
+    b.subscribe = sub.map(x => ({ stream: x, filter: null, backpressure: 'block' }));
     const pro = $('f-produce').value.split(',').map(x => x.trim()).filter(Boolean);
-    if (pro.length) b.produce = pro.map(x => ({ stream: x, payload: 'snapshot' }));
+    b.produce = pro.map(x => ({ stream: x, payload: 'snapshot' }));
+    // 清空字段必须真实清空配置（R100 实测发现旧值残留会让性质/校验仍按旧 timer 计算）
     const tim = $('f-timer').value.trim();
-    if (tim) b.timer = tim.split(';').map(x => { const a = x.split(','); return { interval: parseFloat(a[0] || '1'), kind: a[1] || 'tick', end_time: a[2] || 'inf' }; });
+    b.timer = tim ? tim.split(';').map(x => { const a = x.split(','); return { interval: parseFloat(a[0] || '1'), kind: a[1] || 'tick', end_time: a[2] || 'inf' }; }) : [];
     const kids = $('f-children').value.split(',').map(x => x.trim()).filter(Boolean);
-    if (kids.length) b.children = kids.map(x => ({ id: x }));
+    b.children = kids.map(x => ({ id: x }));
     if (outStream) {
       b.behavior = Object.assign({ kind: 'rolling_indicator', trigger_kind: 'BarEvent', input_field: 'price', output_kind: 'FactorEvent' }, b.behavior || {}, { indicator: ind, window: win, output_stream: outStream, output_field: outField });
       if (!(b.produce || []).some(x => x.stream === outStream)) b.produce = (b.produce || []).concat([{ stream: outStream, payload: 'snapshot' }]);
     }
-    const role = $('f-role').value.trim(); if (role) b.role = role;
+    const role = $('f-role').value.trim(); if (role) b.role = role; else delete b.role;
     // 设计纲要：ui 必填且覆盖所有已填功能字段；表单构建 JSON 时同步生成 ui（不再依赖后端静默补齐）
     const builtUi = { title: 'title', role: 'role', fn: 'fn' };
     if (b.state && Object.keys(b.state).length) builtUi.state = { field: 'state' };

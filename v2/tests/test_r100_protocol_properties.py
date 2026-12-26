@@ -101,3 +101,6 @@ def test_r100_v25_canvas_renders_derived_properties_badge_and_stability_color():
     assert "properties: b.properties" in dw and "properties: (r && r.properties)" in wb
     assert "get properties()" in dw
     assert ".dw-props-badge" in css and ".dw-node.props-stable" in css and ".dw-node.props-unstable" in css
+    # 清空检查器字段必须真实清空数组（否则 timer/children/端口残留导致性质推导与校验失真）
+    assert "b.timer = tim ?" in wb and ": [];" in wb
+    assert "b.subscribe = sub.map" in wb and "b.produce = pro.map" in wb and "b.children = kids.map" in wb
