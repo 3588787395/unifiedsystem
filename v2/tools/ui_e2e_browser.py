@@ -97,6 +97,8 @@ def main() -> int:
             page.on("response", _on_resp)
             page.goto(url, wait_until="networkidle", timeout=30000)
             page.wait_for_timeout(800)
+            # R99 实时校验由独立 probe 验证；旧 E2E 使用顺序 expect_response，不与 input 防抖实时校验并发抢响应
+            page.evaluate("window.__wbLiveMute = true")
             rec("01_page_load_canvas", page.locator("#c").is_visible() and page.locator("#btn-workbench").is_visible(), page.locator("#hud").inner_text())
             shot(page, "01-canvas.png")
             # 打开配置工作台

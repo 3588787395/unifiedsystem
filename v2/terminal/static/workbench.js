@@ -250,6 +250,7 @@
   const liveForm = $('wb-form');
   if (liveForm) {
     const onLiveEdit = (ev) => {
+      if (window.__wbLiveMute) return;
       const t = ev.target;
       if (!t || !t.matches || !t.matches('input, select')) return;
       if (!window.__wbActiveId || !$('f-id') || !$('f-id').value.trim()) return;
