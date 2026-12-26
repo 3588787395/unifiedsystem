@@ -86,7 +86,7 @@ def _estimate_reactivity(body: dict[str, Any], complexity: int) -> dict[str, Any
     return {"score": score, "level": level}
 
 
-def derive_properties(body: dict[str, Any]) -> dict[str, Any]:
+def properties_of(body: dict[str, Any]) -> dict[str, Any]:
     """输入 8 字段配置，输出性质集合 + 自洽性检查（v25.0 §4.2 纯函数）。"""
     if not isinstance(body, dict):
         return {"ok": False, "consistent": False, "reasons": ["配置不是对象"], "role": "非法",
@@ -219,7 +219,7 @@ def _has_delay(body: dict[str, Any]) -> bool:
     return bool(isinstance(delay, (int, float)) and not isinstance(delay, bool) and delay > 0 and _as_list(body.get("timer")))
 
 
-def derive_bonds(config: dict[str, Any]) -> dict[str, Any]:
+def bonds_of(config: dict[str, Any]) -> dict[str, Any]:
     """v20.0 §3 化学键 = 流契约：从真实 produce/subscribe/filter/materializer/delay 推导五类键并校验。"""
     bodies = _flatten_bodies(list(config.get("bodies") or []))
     by_id = {str(b.get("id") or ""): b for b in bodies if b.get("id")}
@@ -297,3 +297,8 @@ def derive_bonds(config: dict[str, Any]) -> dict[str, Any]:
     counts = {t: sum(1 for b in bonds if b["type"] == t) for t in BOND_TYPES}
     return {"ok": not violations, "bonds": bonds, "counts": counts, "violations": violations,
             "types": list(BOND_TYPES), "streams": len(stream_cfg), "bodies": len(by_id)}
+
+
+# 兼容公开别名（性质/键派生公开名）
+derive_properties = properties_of
+derive_bonds = bonds_of
