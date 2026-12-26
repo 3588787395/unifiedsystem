@@ -12,7 +12,7 @@ import json
 from ..core.hash import canonical, digest, sha256_bytes
 from ..core.protocol import EVENT_KIND_PROBLEM, EVENT_KIND_TIMER, form_label, form_number, form_table
 from ..seal.body_form import derive
-from ..seal.formation import validate
+from ..seal.formation import validate; from ..seal.properties import bonds_of, properties_of
 from . import canvas as cv
 from .assemble import assemble, flatten
 from ..ui import canvas_design as design
@@ -56,7 +56,7 @@ class MetaBody:
         # 否则「画布画出了从来没被配置过的东西」，证据链断在元统一体自己的 state 里。
         self.projection: dict[str, Any] = {}
         self._runtime_ts: float = 0.0
-        self.state: dict[str, Any] = {"配置库": {}, "索引": {}, "变更历史": [], "渲染状态": {}, "管线状态": {}, "证据": {}, "运行": {}, "快照": {}, "最近事件": {}, "异常": {}, "被拦配置": []}
+        self.state: dict[str, Any] = {"配置库": {}, "索引": {}, "变更历史": [], "渲染状态": {}, "管线状态": {}, "证据": {}, "运行": {}, "快照": {}, "最近事件": {}, "异常": {}, "被拦配置": [], "性质": {}, "键合": {}}
 
     # ============================================================ fn（三件事）
     def fn(self, body: Any, event: dict[str, Any], engine: Any) -> tuple[dict[str, Any], list[dict[str, Any]]]:
@@ -143,6 +143,8 @@ class MetaBody:
             return report
         self.state["配置库"], self.declared_streams = config, declared
         self.state["索引"] = {u.get("id"): {"form": f"F{form_number(u):02d}", "category": u.get("category")} for u in config.get("bodies", [])}
+        # v25.0 §4.2：性质推导器是元统一体 fn 的一部分，配置可用后由 fn 真实产出性质集合与键合
+        self.state["性质"] = {str(u.get("id")): properties_of(u) for u in config.get("bodies", []) if isinstance(u, dict)}; self.state["键合"] = bonds_of(config)
         return report
 
     # ---------------------------------------------- 2. 解释配置 → 渲染帧

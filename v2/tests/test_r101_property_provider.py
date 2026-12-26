@@ -49,3 +49,21 @@ def test_r101_v25_v11_property_provider_is_replaceable_and_semantics_stay_builti
     assert current_property_provider() == "builtin"
     restored = derive_properties(body)
     assert restored["provider"] == "builtin" and restored["role"] == "纯算子" and "view_note" not in restored
+
+
+def test_r101_v25_4_2_meta_body_fn_derives_properties_and_bonds_from_accepted_config():
+    from pathlib import Path
+    from v2.meta.config_loader import load_config, declared_streams
+    from v2.meta.meta_body import MetaBody
+    root = Path(__file__).resolve().parents[2]
+    cfg = load_config(root / "v2" / "config")
+    meta = MetaBody(resolver=None, declared_streams=declared_streams(cfg))
+    state, out = meta.fn(None, {"kind": "ConfigChange", "payload": cfg}, None)
+    assert state["管线状态"]["valid"] is True
+    assert out and out[0]["kind"] == "RenderFrame"
+    props = state["性质"]
+    assert len(props) == len(cfg["bodies"]) and props["factor_calc"]["role"] == "有状态统一体"
+    assert props["factor_calc"]["valence"] == 2 and props["factor_calc"]["consistent"] is True
+    chem = state["键合"]
+    assert chem["ok"] is True and chem["bonds"] and set(chem["types"]) == {"共价键", "离子键", "金属键", "氢键", "配位键"}
+    assert chem["counts"]["配位键"] >= 1
