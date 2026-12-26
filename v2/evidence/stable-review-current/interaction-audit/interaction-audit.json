@@ -1,7 +1,7 @@
 {
   "schema": "v2.interaction-audit.v1",
-  "generated_at": "2026-12-26T19:00:50+0800",
-  "commit": "06ace6e",
+  "generated_at": "2026-12-26T22:40:25+0800",
+  "commit": "a1ebbee",
   "buttons": {
     "total": 82,
     "reactive": 82,
@@ -18,10 +18,10 @@
     "page_errors": []
   },
   "interaction": {
-    "steps_total": 73,
-    "steps_passed": 73,
+    "steps_total": 81,
+    "steps_passed": 81,
     "page_errors": [],
-    "source": "interaction-r93/interaction-report.json + interaction-r94/interaction-report.json + interaction-r95/interaction-report.json + interaction-r96/interaction-report.json + interaction-r97/r97-report.json",
+    "source": "interaction-r93/interaction-report.json + interaction-r94/interaction-report.json + interaction-r95/interaction-report.json + interaction-r96/interaction-report.json + interaction-r97/r97-report.json + interaction-r98/r98-interaction-report.json",
     "r93": {
       "steps_passed": 26,
       "steps_total": 26
@@ -41,7 +41,18 @@
     "r97": {
       "steps_passed": 6,
       "steps_total": 6
+    },
+    "r98": {
+      "steps_passed": 8,
+      "steps_total": 8
     }
+  },
+  "r98_interaction": {
+    "steps_total": 8,
+    "steps_passed": 8,
+    "page_errors": [],
+    "source": "interaction-r98/r98-interaction-report.json",
+    "all_ok": true
   },
   "r97_interaction": {
     "steps_total": 6,
@@ -55,7 +66,7 @@
     "steps_passed": 15,
     "page_errors": [],
     "source": "interaction-r96/interaction-report.json",
-    "control_http": 6
+    "control_http": 8
   },
   "r94_interaction": {
     "steps_total": 12,
@@ -185,6 +196,30 @@
     {
       "name": "31-r97-hot-update-rejected.png",
       "caption": "R97 实机：非法热更新 window=\"bad-video\" 原子拒绝 WB-CTRL-PARAM，活动 fn/参数/徽标/ControlEvent 历史均不变"
+    },
+    {
+      "name": "32-r98-disabled-sync-meta-control.png",
+      "caption": "R98 实机：UI 禁用后画布 view/DOM/徽标与后端运行态、落盘 layout 同步；meta.self 真实订阅并消费 ControlEvent 写入 运行.control 投影"
+    },
+    {
+      "name": "33-r98-stale-layout-cannot-erase-disabled.png",
+      "caption": "R98 实机：陈旧全量 layout 写 resources.disabled=[] 被后端按 ControlPlane 状态收敛，不能擦除运行态禁用与画布展示"
+    },
+    {
+      "name": "34-r98-enabled-sync-meta-control.png",
+      "caption": "R98 实机：真实 UI 启用后运行态/画布/落盘/MetaBody 投影一致，MetaBody 真实消费 enable 更新 history"
+    },
+    {
+      "name": "01-r98-disabled.png",
+      "caption": "R98 探针：禁用后 view.disabled/DOM class/徽标/API layout_disabled 同步"
+    },
+    {
+      "name": "02-r98-reload-still-disabled.png",
+      "caption": "R98 探针：刷新页面后仍显示禁用（持久化而非局部状态）"
+    },
+    {
+      "name": "03-r98-undoredo-menu-enable.png",
+      "caption": "R98 探针：禁用→撤销→重做后画布/运行态/菜单“启用 enable”一致"
     }
   ],
   "notes": [
@@ -205,7 +240,9 @@
     "R96 修复：后端 connect、deleteDefinition、createDefinition/updateDefinition（含批量 patch 的单次调用）纳入服务端可逆事务历史，撤销/重做恢复配置文本 + 布局/边 + 候选区。",
     "R97 修复：ControlEvent hot_update 从“仅登记覆盖项”升级为真实重建活动实例 fn 参数闭包（资源线 lookup_body 按实例生成物+合并参数重建；禁用态重建门闸内原 fn，启用回放使用新参数；失败原子返回 WB-CTRL-PARAM）。",
     "R97 修复：H7 动态改周期经 hot_update timer 真实注销/重注册唯一 TimerHeap（保留其它统一体调度、校验周期正有限数、失败不改堆），/api/workbench/designer 只读 next_trigger 改为读取真实堆调度并在热更新后立即反映。",
-    "R97 UI：右键菜单新增“热更新参数/周期 hot_update”，对话框支持 params/timer JSON，真实 HTTP 响应驱动卡片本地参数同步与“热更 N”运行态徽标，非法结果不脏写。"
+    "R97 UI：右键菜单新增“热更新参数/周期 hot_update”，对话框支持 params/timer JSON，真实 HTTP 响应驱动卡片本地参数同步与“热更 N”运行态徽标，非法结果不脏写。",
+    "R98 修复：Control 与 /api/workbench/layout 并发/陈旧响应不再覆盖 disabled 展示与落盘（layoutWriteSeq 代际保护 + enable/disable/undo/redo 立即同步 resources；后端 save_layout 对显式运行态控制按 ControlPlane 收敛）。",
+    "R98 修复：meta.self 增加 engine.to_bus 订阅并真实消费 ControlEvent（启用/禁用/热更新），RuntimeSample 通过 merge_runtime_sample 保留 运行.control 投影。"
   ],
   "note": "本证据全部来自真实 Chromium 逐控件点击与页面重载隔离审计，不使用静态扫描或伪造数据；不签署、不宣告稳定版。"
 }

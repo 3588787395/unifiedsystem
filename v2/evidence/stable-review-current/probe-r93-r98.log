@@ -1,0 +1,27 @@
+PASS 01_initial_workbench_tabs :: {'nodes': 17, 'tabs': ['身份', '契约', '状态', '订阅', '产出', '定时', '描述', '自测'], 'activeTab': 'identity', 'toast': '', 'modeActive': ['设计']}
+PASS 02_inspector_tab_timer :: {'active': 'timer', 'desc': '定时 · 定时契约 / next_trigger', 'focus': 'f-timer', 'hit': 2, 'toast': '检查器 · 定时：定时契约 / next_trigger（2 个控件已定位）'}
+PASS 03_stage_validate :: {'hidden': False, 'mode': 'validate', 'ok': '1', 'text': '校验阶段 · 阵法/色身/算子线\n通过\n校验通过：0 个问题\n规则命中: 无', 'toast': '成功 · {"ok":true,"stage":"validated","rules":[],"problems":[]}', 'toastShown': True, 'observeVisible': False,
+PASS 03_stage_generate :: {'hidden': False, 'mode': 'generate', 'ok': '1', 'text': '生成阶段 · 配置期编译预览（只读生成物）\n通过\nmode: "compile_time_compiler"\nreadonly: false\nmutates_config: false\nconfig_unchanged: true\nconfig_digest: "0e5ed9cc67bc62d23ac40fa8
+PASS 03_stage_test :: {'hidden': False, 'mode': 'test', 'ok': '1', 'text': '测试阶段 · 真实生活环境运行（合成 BarEvent）\n通过\nok=true\ninputs=30\noutputs_count=17\nlayers=[{"layer":"L1 编译","ok":true,"detail":"generated 2408 bytes"},{"layer":"L2 行为","ok":true
+PASS 03_stage_review :: {'hidden': False, 'mode': 'review', 'ok': '0', 'text': '审查阶段 · 同屏 diff / 风险 / 测试\n未通过\nid=probe.rsi14\nstatus="-"\ngate_ready=false\nlatest=null\n定义 diff、生成 diff、风险标记与测试结果已写入底栏', 'toast': '审查阶段：定义 diff / 风险 / 测试已刷新', 'to
+PASS 03_stage_publish :: {'hidden': False, 'mode': 'publish', 'ok': '0', 'text': '发布阶段 · 人类审批门禁\n未通过\n发布门禁尚未就绪（只展示真实门禁，不自动发布）。\nstatus="-"\nlatest=null\n需先完成审查批准并填写人类审批人；禁止 Agent 自签', 'toast': '发布阶段：门禁尚未就绪', 'toastShown': True, 'observeVisible':
+PASS 03_stage_observe :: {'hidden': False, 'mode': 'observe', 'ok': '1', 'text': '观测阶段 · 只读叠加（同一事件源）\n通过\n帧 167 · 事件 60 · 引擎体 16 · 六槽 17 · 端口 24 · 函数追踪 12 · 摘要 0cf7bd82639af1ee\nE/N/O/T/U/P/F 实时只读；不修改设计模型\n数据来自同一引擎事件源；ENOT 面板可单独展开查看七类明细', 'toast
+PASS 04_enot_panel_real_data :: {'visible': True, 'rect': {'x': 196, 'y': 590, 'width': 554, 'height': 188, 'top': 590, 'right': 750, 'bottom': 778, 'left': 196}, 'btn': '收起 ENOT', 'sample': {'entot-summary': 'E 事件=60 frames=177 · N 引擎体=16 · O 算子=20 · 
+PASS 05_top_fit_zoom_workbench :: {'z0': '52%', 'z1': '62%', 'z2': '52%', 'toast': '已适应自由设计画布 · 52%'}
+PASS 06_dw_fit_feedback :: 已适应自由设计画布 · 52%
+PASS 07_bottom_tab_timers :: {'tab': 'timers', 'text': '唯一定计时器堆 TimerHeap: 注册 7 项 · 已触发 221 · 续订 221 · 最早 next 1798293788.484864 · rejected 0 · 最近 TimerEvent: tick_source·pull_bars @1798293787.5s\n▶ 最早 · ◷ meta.self · autovalidate  next=', 'toast': 
+PASS 08_bottom_dblclick_maximize :: {'h0': '112px', 'hmax': '432px', 'hrest': '112px'}
+PASS 09_bottom_drag_resize :: {'h0': '112px', 'hdrag': '185px', 'toast': '底部面板高度已调整为 185px'}
+PASS 10_collapse_bottom :: {'collapsed': '38px', 'restored': '185px', 'label': '展开底栏'}
+PASS 11_collapse_side_workbench :: {'collapsed': 'none', 'restored': 'block', 'label': '展开左栏'}
+PASS 12_undo_feedback :: 失败 · {"ok":false,"detail":"没有可撤销的操作：先编辑检查器并点「表单 → JSON」"}
+PASS 13_wb_close_returns_terminal :: 已返回协议画布（自由设计工作台已收起）
+PASS 14_terminal_enot_visible :: {'visible': True, 'btn': '收起 ENOT', 'text': 'E 事件=60 frames=236 · N 引擎体=16 · O 算子=20 · T 定时器=006be3b7c38d74ce812eed6c5b9dec34c13bd879ddfd5259b676aa7a8dd83d10 · U 六槽=17 · P 端口=24/51 · F 函数=12'}
+PASS 15_gate_toggle_real :: {'toast': '闸门/开关覆盖：已显示 · gate 图元 18 个', 'gate': True, 'gp': 18}
+PASS 16_protocol_overlay_below_topbar_above_bottom :: {'open': True, 'pdv': True, 'top': 0, 'ovTop': 38, 'ovBottom': 715, 'bottomH': '185px', 'nodes': 17}
+PASS 17_protocol_top_zoom :: {'before': 'translate(134.58 76.97) scale(0.3349)', 'after': 'translate(73.90 29.41) scale(0.4019)', 'toast': '协议设计界面 · 已放大'}
+PASS 18_protocol_top_collapse_left :: none
+PASS 19_protocol_rule_click :: {'active': ['全部', 'R1 · id 全局唯一'], 'right': 'R1 · id 全局唯一\n目标：17 个统一体 · 0 条连线\nR1 id 全局唯一\n已高亮该规则覆盖的节点/连线；点击空白处清除。\n命中统一体\ndashboard_view\n节点\ndelay_feedback\n节点\ndelta.gen\n节点\nexec.order\n节点\nfactor.perf\n节点\nfactor_ca
+PASS 20_protocol_close :: 已关闭协议设计界面，返回工作台/协议画布
+PASS 21_no_page_errors :: []
+SUMMARY 26/26 page_errors=[]
