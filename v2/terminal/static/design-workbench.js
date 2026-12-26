@@ -22,6 +22,7 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const sanitize = (s) => String(s || '').replace(/[^A-Za-z0-9_]/g, '_').replace(/^_+|_+$/g, '') || 'op';
   const NODE_W = 236, PORT_Y0 = 81, PORT_STEP = 20, NODE_HEAD = 42;
+  const ZOOM_MIN = 0.05, ZOOM_MAX = 4.0;
 
   let wbState = null, wbDesigner = null;
   const LAYOUT_KINDS = ['free', 'grid', 'tree', 'ring', 'force'];
@@ -34,15 +35,17 @@
   let activeId = null;
   let zoom = 1, panX = 40, panY = 30;
   let panning = null, dragging = null, wiring = null, armedOut = null, noteDrag = null;
+  let spaceHeld = false, marquee = null, miniDrag = false;
   let pendingCreatePos = null, didFit = false, movedDuringDown = false;
   let saveChain = Promise.resolve(), posTimer = null, resTimer = null, observeTimer = null;
   let mode = 'design', uidSeq = 1;
   let dlgResolve = null;
+  // 完整画布编辑历史：位置/布局/资源/草稿/折叠/多选，统一由 pushHistory 入栈
   const layoutPast = [], layoutFuture = [];
 
   function normRes(r) {
     r = r && typeof r === 'object' ? r : {};
-    ['events', 'streams', 'functions', 'groups', 'notes'].forEach((k) => { if (!Array.isArray(r[k])) r[k] = []; });
+    ['events', 'streams', 'functions', 'groups', 'notes', 'disabled'].forEach((k) => { if (!Array.isArray(r[k])) r[k] = []; });
     return r;
   }
   function normLayout(d) {
@@ -91,6 +94,7 @@
     world.style.transform = `translate(${panX.toFixed(1)}px, ${panY.toFixed(1)}px) scale(${zoom.toFixed(4)})`;
     world.classList.toggle('low-zoom', zoom < 0.85);
     const z = $('dw-zoom'); if (z) z.textContent = Math.round(zoom * 100) + '%';
+    renderMinimap();
   }
   function toWorld(clientX, clientY) {
     const r = stage.getBoundingClientRect();
@@ -104,7 +108,7 @@
     const r = stage.getBoundingClientRect();
     const px = cx === undefined ? r.width / 2 : cx, py = cy === undefined ? r.height / 2 : cy;
     const wx = (px - panX) / zoom, wy = (py - panY) / zoom;
-    zoom = clamp(zoom * factor, 0.22, 2.6);
+    zoom = clamp(zoom * factor, ZOOM_MIN, ZOOM_MAX);
     panX = px - wx * zoom; panY = py - wy * zoom;
     applyTransform();
   }
@@ -116,7 +120,7 @@
     layout.resources.notes.forEach((nt) => { x0 = Math.min(x0, nt.x || 0); y0 = Math.min(y0, nt.y || 0); x1 = Math.max(x1, (nt.x || 0) + 190); y1 = Math.max(y1, (nt.y || 0) + 90); });
     const r = stage.getBoundingClientRect();
     const w = Math.max(60, x1 - x0 + 80), h = Math.max(60, y1 - y0 + 80);
-    zoom = clamp(Math.min((r.width - 30) / w, (r.height - 30) / h), 0.22, 1.35);
+    zoom = clamp(Math.min((r.width - 30) / w, (r.height - 30) / h), ZOOM_MIN, 1.35);
     panX = (r.width - (x1 - x0) * zoom) / 2 - x0 * zoom;
     panY = (r.height - (y1 - y0) * zoom) / 2 - y0 * zoom;
     didFit = true;
@@ -131,6 +135,72 @@
     panX = 14 - x0 * zoom;
     panY = 14 - y0 * zoom;
     applyTransform();
+  }
+
+  // ------------------------------------------------------------ 小地图 / 视口定位
+  function renderMinimap() {
+    const cv = $('dw-minimap-canvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d'); if (!ctx) return;
+    const W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#08111d'; ctx.fillRect(0, 0, W, H);
+    const r = stage.getBoundingClientRect();
+    const vx0 = -panX / zoom, vy0 = -panY / zoom, vw = (r.width || 1) / zoom, vh = (r.height || 1) / zoom;
+    let x0 = vx0, y0 = vy0, x1 = vx0 + vw, y1 = vy0 + vh;
+    nodes.forEach((n) => { x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x + NODE_W); y1 = Math.max(y1, n.y + nodeHeight(n)); });
+    (layout.resources.groups || []).forEach((g) => { x0 = Math.min(x0, g.x || 0); y0 = Math.min(y0, g.y || 0); x1 = Math.max(x1, (g.x || 0) + (g.w || 300)); y1 = Math.max(y1, (g.y || 0) + (g.h || 200)); });
+    (layout.resources.notes || []).forEach((nt) => { x0 = Math.min(x0, nt.x || 0); y0 = Math.min(y0, nt.y || 0); x1 = Math.max(x1, (nt.x || 0) + 190); y1 = Math.max(y1, (nt.y || 0) + 90); });
+    const pad = 80;
+    x0 -= pad; y0 -= pad; x1 += pad; y1 += pad;
+    const spanX = Math.max(120, x1 - x0), spanY = Math.max(80, y1 - y0);
+    const scale = Math.min((W - 12) / spanX, (H - 12) / spanY);
+    const ox = (W - spanX * scale) / 2, oy = (H - spanY * scale) / 2;
+    const tx = (v) => ox + (v - x0) * scale, ty = (v) => oy + (v - y0) * scale;
+    cv._mm = { x0, y0, x1, y1, scale, ox, oy, W, H };
+    (layout.resources.groups || []).forEach((g) => {
+      ctx.fillStyle = 'rgba(91,111,143,.16)'; ctx.strokeStyle = '#5b6f8f'; ctx.lineWidth = 1;
+      const gx = tx(g.x || 0), gy = ty(g.y || 0), gw = Math.max(1, (g.w || 300) * scale), gh = Math.max(1, (g.h || 200) * scale);
+      ctx.fillRect(gx, gy, gw, gh); ctx.strokeRect(gx, gy, gw, gh);
+    });
+    nodes.forEach((n) => {
+      const dis = (layout.resources.disabled || []).includes(n.id);
+      ctx.fillStyle = n.draft ? '#e0b341' : (dis ? '#7a6420' : (multiSelected.has(n.id) ? '#f0b429' : (n.id === activeId ? '#8fb7ff' : '#3d7bd9')));
+      ctx.fillRect(tx(n.x), ty(n.y), Math.max(2, NODE_W * scale), Math.max(2, nodeHeight(n) * scale));
+    });
+    (layout.resources.notes || []).forEach((nt) => {
+      ctx.fillStyle = '#b08a2e'; ctx.fillRect(tx(nt.x || 0), ty(nt.y || 0), Math.max(2, 190 * scale), Math.max(2, 90 * scale));
+    });
+    ctx.strokeStyle = '#7ff0aa'; ctx.lineWidth = 1.5;
+    ctx.strokeRect(tx(vx0), ty(vy0), Math.max(2, vw * scale), Math.max(2, vh * scale));
+  }
+  function centerViewOn(wx, wy) {
+    const r = stage.getBoundingClientRect();
+    panX = r.width / 2 - wx * zoom; panY = r.height / 2 - wy * zoom;
+    applyTransform();
+  }
+  function initMinimap() {
+    const el = $('dw-minimap'), cv = $('dw-minimap-canvas');
+    if (!el || !cv) return;
+    const moveTo = (ev) => {
+      const t = cv._mm; if (!t) return;
+      const r = cv.getBoundingClientRect();
+      const mx = (ev.clientX - r.left) * (cv.width / Math.max(1, r.width));
+      const my = (ev.clientY - r.top) * (cv.height / Math.max(1, r.height));
+      const wx = clamp((mx - t.ox) / t.scale + t.x0, t.x0, t.x1);
+      const wy = clamp((my - t.oy) / t.scale + t.y0, t.y0, t.y1);
+      centerViewOn(wx, wy);
+    };
+    el.addEventListener('pointerdown', (ev) => {
+      if (ev.button !== 0) return;
+      ev.preventDefault(); ev.stopPropagation(); miniDrag = true;
+      try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
+      moveTo(ev);
+    });
+    el.addEventListener('pointermove', (ev) => { if (!miniDrag) return; ev.preventDefault(); ev.stopPropagation(); moveTo(ev); });
+    el.addEventListener('pointerup', (ev) => { if (!miniDrag) return; miniDrag = false; ev.preventDefault(); ev.stopPropagation(); });
+    el.addEventListener('pointercancel', () => { miniDrag = false; });
+    el.addEventListener('wheel', (ev) => { ev.preventDefault(); }, { passive: false });
   }
 
   // ------------------------------------------------------------ 节点与边
@@ -189,8 +259,10 @@
   function nodeHtml(n) {
     const b = n.body || {}, inp = streamsOf(b, 'subscribe'), outp = streamsOf(b, 'produce');
     const co = collapsed.has(n.id), h = nodeHeight(n), st = bodyStatus(n);
-    let htm = `<div class="dw-node ${st.dot} ${n.draft ? 'draft' : ''} ${activeId === n.id ? 'active' : ''} ${multiSelected.has(n.id) ? 'multi-selected' : ''} ${co ? 'collapsed' : ''}" data-node-id="${esc(n.id)}" data-draft="${n.draft ? 1 : 0}" data-fn="${esc(b.fn || '')}" data-role="${esc(b.role || '')}" style="left:${n.x}px;top:${n.y}px;width:${NODE_W}px;height:${h}px">`;
-    htm += `<div class="dw-head" title="拖拽移动 · 单击选中 · 双击折叠 · 右键更多"><div><div class="dw-title">${esc(n.id)}</div><div class="dw-sub">${esc(b.role || '统一体')} · ${esc(b.fn || '—')}</div></div><span class="dw-badge ${st.cls}">${st.label}</span></div>`;
+    const dis = (layout.resources.disabled || []).includes(n.id);
+    const badge = dis ? { cls: 'disabled', label: '已禁用' } : st;
+    let htm = `<div class="dw-node ${st.dot} ${n.draft ? 'draft' : ''} ${dis ? 'disabled' : ''} ${activeId === n.id ? 'active' : ''} ${multiSelected.has(n.id) ? 'multi-selected' : ''} ${co ? 'collapsed' : ''}" data-node-id="${esc(n.id)}" data-draft="${n.draft ? 1 : 0}" data-fn="${esc(b.fn || '')}" data-role="${esc(b.role || '')}" style="left:${n.x}px;top:${n.y}px;width:${NODE_W}px;height:${h}px">`;
+    htm += `<div class="dw-head" title="拖拽移动 · 单击选中 · 双击折叠 · 右键更多"><div><div class="dw-title">${esc(n.id)}</div><div class="dw-sub">${esc(b.role || '统一体')} · ${esc(b.fn || '—')}</div></div><span class="dw-badge ${badge.cls}">${badge.label}</span></div>`;
     if (!inp.length) htm += `<div class="dw-prow in" style="top:${PORT_Y0 - 9}px;color:#52647e">○ 无输入</div>`;
     inp.forEach((s, i) => {
       htm += `<div class="dw-prow in" style="top:${PORT_Y0 - 9 + i * PORT_STEP}px" title="输入端口 ${esc(s)}"><span class="dw-socket in" data-node="${esc(n.id)}" data-kind="in" data-stream="${esc(s)}"></span><span class="dw-plabel">${esc(s)}</span></div>`;
@@ -394,6 +466,7 @@
     if (id && loadForm && window.__wbSelect) window.__wbSelect(id);
   }
   function createDraft(body, stream, pos) {
+    pushHistory();
     body = clone(body || { id: 'blank.op' });
     const act = activeIds();
     let id = String(body.id || 'blank.op');
@@ -488,11 +561,16 @@
 
   function nodeMenu(id, clientX, clientY) {
     const isDraft = drafts.has(id);
+    const dis = (layout.resources.disabled || []).includes(id);
     const items = [
       { act: 'fold', label: '折叠 fold' }, { act: 'expand', label: '展开 expand' },
       { act: 'promote', label: '提升 promote' }, { act: 'demote', label: '降合 demote' },
+      { act: 'insert-child', label: '插入子体' },
       { sep: true },
-      { act: 'copy', label: '复制为草稿' }, { act: 'snapshot', label: '查看生成物/快照' },
+      { act: 'disable', label: dis ? '启用 enable' : '禁用 disable' },
+      { act: 'copy', label: '复制为草稿' },
+      { act: 'snapshot', label: '查看生成物/快照' },
+      { act: 'problems', label: '查看问题' },
       { sep: true }, { act: 'delete', label: '删除该统一体', danger: true },
     ];
     showMenu(items, clientX, clientY, { kind: 'node', id, isDraft });
@@ -512,6 +590,53 @@
       { act: 'layout-grid', label: '自动网格布局' },
     ], clientX, clientY, { kind: 'blank' }, worldPos);
   }
+  function showProblemsPanel(id, r) {
+    const probs = (r && r.problems) || [];
+    const ok = !!(r && r.ok);
+    const lines = ['统一体: ' + id, '校验结果: ' + (ok ? '通过' : '未通过'), '问题数: ' + probs.length];
+    probs.slice(0, 20).forEach((p, i) => lines.push(`${i + 1}. [${(p && p.rule) || '?'}] ${(p && p.where) || ''} ${(p && p.detail) || ''}`));
+    ((r && r.warnings) || []).slice(0, 8).forEach((w, i) => lines.push('warning ' + (i + 1) + ': ' + w));
+    const bc = $('bottom-content');
+    if (bc) { bc.dataset.tab = 'issues'; bc.textContent = lines.join('\n'); }
+    document.body.classList.remove('bottom-collapsed');
+    document.querySelectorAll('#bottom-panel button[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === 'issues'));
+    return { ok, problems: probs };
+  }
+  async function insertChildTo(id) {
+    const n = nodes.find((x) => x.id === id); if (!n) return;
+    const childId = (await promptText('插入子体到 ' + id + '（内聚，不画流线）', 'child.' + sanitize(id), '子体 id（唯一）')) || '';
+    if (!childId) return;
+    if (!/^[A-Za-z0-9_.-]+$/.test(childId) || activeIds().has(childId) || drafts.has(childId)) { tip('子体 id 非法或已存在: ' + childId, 'bad'); return; }
+    const before = canvasSnapshot();
+    const leaf = (((wbState && wbState.bodies) || []).find((b) => b.id === 'materializer.record') || ((wbState && wbState.bodies) || []).find((b) => b.raw && !((b.raw.children || []).length)));
+    const tpl = (wbState && wbState.templates && wbState.templates.rolling_indicator && wbState.templates.rolling_indicator.body) || {};
+    const base = clone((leaf && leaf.raw) || tpl || {});
+    base.id = childId; base.role = '内聚子体 · ' + id; base.version = base.version || '1.0.0';
+    base.pos = { x: 0, y: 0, slot: 1 }; base.children = [];
+    const addTo = (body) => { body.children = Array.isArray(body.children) ? body.children : []; body.children.push(clone(base)); body.ui = (body.ui && typeof body.ui === 'object') ? body.ui : {}; body.ui.children = { field: 'children' }; };
+    if (n.draft) {
+      const d = drafts.get(id); if (!d) return;
+      recordHistory(before);
+      const body = clone(d.body || {}); addTo(body); d.body = body; n.body = body;
+      renderAll(); savePositions();
+      tip('已插入子体 ' + childId + ' → ' + id + '（草稿内聚）', 'ok');
+      return;
+    }
+    const entry = ((wbState && wbState.bodies) || []).find((b) => b.id === id);
+    if (!entry || !entry.raw) { tip('缺少 ' + id + ' 的原始配置，无法插入子体', 'bad'); return; }
+    const body = clone(entry.raw); addTo(body);
+    const r = await postJson('/api/workbench/definitions', { action: 'updateDefinition', payload: { body, reason: '画布右键插入子体 ' + childId } });
+    if (r && r.ok) {
+      recordHistory(before);
+      outPrint(r, true);
+      tip('已插入子体 ' + childId + ' → ' + id + '（候选待审查发布）', 'ok');
+      if (window.__wbRefresh) await window.__wbRefresh();
+      renderAll();
+    } else {
+      outPrint(r, false);
+      tip('插入子体被拒绝: ' + (((r && r.problems && r.problems[0] && r.problems[0].detail) || '')), 'bad');
+    }
+  }
   async function handleMenuAction(act, target, worldPos) {
     if (act === 'new-body') {
       pendingCreatePos = worldPos || null;
@@ -522,12 +647,14 @@
       const name = await promptText('新建流契约', 'stream.user_' + (++uidSeq), '流名称（如 factor.my_signal）');
       if (!name) return;
       if (layout.resources.streams.some((s) => s.name === name) || ((wbState && wbState.streams) || []).some((s) => s.name === name)) { tip('流已存在: ' + name, 'bad'); return; }
+      pushHistory();
       layout.resources.streams.push({ name, schema: 'Factor', payloadSemantics: 'snapshot', partitionKey: 'symbol', backpressure: 'block', capacity: 4096, draft: true });
       saveResources(); renderAll(); tip('已创建流契约 ' + name + '（可拖入画布创建统一体）', 'ok'); return;
     }
     if (act === 'new-event') {
       const name = await promptText('新建事件', 'event.user_' + (++uidSeq), '事件名称（如 BarEvent）');
       if (!name) return;
+      pushHistory();
       layout.resources.events.push({ name, payload: '{}', draft: true });
       saveResources(); renderAll(); tip('已创建事件 ' + name, 'ok'); return;
     }
@@ -536,6 +663,7 @@
       if (!name) return;
       const expr = await promptText('函数表达式', 'round(window * 1.5, 2)', '如 round(window*1.5,2)');
       if (expr === null) return;
+      pushHistory();
       layout.resources.functions.push({ name, expression: expr || '', draft: true });
       saveResources(); renderAll(); tip('已创建函数 ' + name + ' = ' + (expr || ''), 'ok'); return;
     }
@@ -543,14 +671,16 @@
       const name = await promptText('新建分组', '分组 ' + (++uidSeq), '分组名称');
       if (!name) return;
       const p = worldPos || visibleCenterWorld();
+      pushHistory();
       layout.resources.groups.push({ name, x: Math.round((p.x || 60) - 40), y: Math.round((p.y || 60) - 30), w: 340, h: 240 });
       saveResources(); renderAll(); tip('已创建分组 ' + name, 'ok'); return;
     }
     if (act === 'new-layer') {
       const name = await promptText('新建层 / 泳道', '层 ' + (++uidSeq), '层/泳道名称（删除不改语义）');
       if (!name) return;
+      const beforeLayer = canvasSnapshot();
       const r = await postJson('/api/workbench/layout', { action: 'add_layer', name });
-      if (r && r.ok) { layout = normLayout(r); renderAll(); if (window.__wbRefresh) window.__wbRefresh(); tip('已创建层 ' + name, 'ok'); }
+      if (r && r.ok) { recordHistory(beforeLayer); layout = normLayout(r); renderAll(); if (window.__wbRefresh) window.__wbRefresh(); tip('已创建层 ' + name, 'ok'); }
       else { tip('创建层失败', 'bad'); }
       return;
     }
@@ -558,6 +688,7 @@
       const text = await promptText('新建便签', '', '便签内容');
       if (!text) return;
       const p = worldPos || visibleCenterWorld();
+      pushHistory();
       layout.resources.notes.push({ text, x: Math.round(p.x || 120), y: Math.round(p.y || 120) });
       saveResources(); renderAll(); tip('已创建便签', 'ok'); return;
     }
@@ -566,7 +697,7 @@
     if (!target || target.kind !== 'node') return;
     const id = target.id;
     if (act === 'fold' || act === 'expand' || act === 'promote' || act === 'demote') {
-      if (act === 'fold' || act === 'expand') { if (act === 'fold') collapsed.add(id); else collapsed.delete(id); renderAll(); }
+      if (act === 'fold' || act === 'expand') { pushHistory(); if (act === 'fold') collapsed.add(id); else collapsed.delete(id); renderAll(); }
       const reason = await promptText('重构操作 ' + act, '画布重构: ' + act, '重构理由（必填）');
       if (!reason) { tip('已取消（未提交重构记录）', ''); return; }
       const r = await postJson('/api/workbench/refactor', { id, op: act, reason });
@@ -574,6 +705,26 @@
       else { tip('重构被拒绝: ' + (((r && r.problems && r.problems[0] && r.problems[0].detail) || '')), 'bad'); outPrint(r, false); }
       return;
     }
+    if (act === 'disable') {
+      pushHistory();
+      const arr = layout.resources.disabled || (layout.resources.disabled = []);
+      const idx = arr.indexOf(id);
+      if (idx >= 0) arr.splice(idx, 1); else arr.push(id);
+      saveResources(); renderAll();
+      tip((idx >= 0 ? '已启用 ' : '已禁用 ') + id, 'ok');
+      return;
+    }
+    if (act === 'problems') {
+      const n = nodes.find((x) => x.id === id); if (!n) return;
+      const entry = ((wbState && wbState.bodies) || []).find((b) => b.id === id);
+      const raw = clone(n.draft ? (n.body || {}) : ((entry && entry.raw) || n.body || {}));
+      const r = await postJson('/api/workbench/definitions', { action: 'validateDefinition', payload: { body: raw, streams: (wbState && wbState.streams) || [] } });
+      const res = showProblemsPanel(id, r);
+      outPrint(r, res.ok);
+      tip((res.ok ? '校验通过: ' : '发现问题: ') + id + ' · ' + res.problems.length + ' 项', res.ok ? 'ok' : 'bad');
+      return;
+    }
+    if (act === 'insert-child') { await insertChildTo(id); return; }
     if (act === 'copy') {
       const n = nodes.find((x) => x.id === id); if (!n) return;
       const { body, stream } = uniqueTemplateBody('copy');
@@ -595,7 +746,9 @@
     if (act === 'delete') {
       const n = nodes.find((x) => x.id === id);
       if (target.isDraft) {
+        pushHistory();
         drafts.delete(id); delete posCache[id]; collapsed.delete(id);
+        multiSelected.delete(id);
         if (activeId === id) activeId = null;
         savePositions(); renderAll(); tip('已删除草稿 ' + id, 'ok'); return;
       }
@@ -627,28 +780,63 @@
     const r = await queueLayout({ layout: kind, positions: pos });
     return r;
   }
+  // ------------------------------------------------------------ 完整画布编辑历史
+  function canvasSnapshot() {
+    const snapLayout = clone(layout);
+    snapLayout.positions = positionsSnapshot();
+    return {
+      layout: snapLayout,
+      drafts: [...drafts.entries()].map(([id, d]) => ({ id, body: clone(d.body || {}), stream: clone(d.stream || null), x: Math.round(d.x), y: Math.round(d.y) })),
+      collapsed: [...collapsed],
+      activeId,
+      multiSelected: [...multiSelected],
+    };
+  }
+  function recordHistory(snap) {
+    layoutPast.push(snap || canvasSnapshot());
+    if (layoutPast.length > 50) layoutPast.shift();
+    layoutFuture.length = 0;
+    syncLayoutControls();
+  }
+  function pushHistory() { recordHistory(canvasSnapshot()); }
+  function restoreCanvasSnapshot(snap) {
+    layout = normLayout(clone((snap && snap.layout) || {}));
+    drafts.clear();
+    ((snap && snap.drafts) || []).forEach((d) => {
+      if (!d || !d.id) return;
+      drafts.set(d.id, { body: clone(d.body || {}), stream: d.stream ? clone(d.stream) : null, x: Math.round(Number(d.x) || 0), y: Math.round(Number(d.y) || 0) });
+    });
+    collapsed.clear(); ((snap && snap.collapsed) || []).forEach((id) => collapsed.add(id));
+    activeId = snap && snap.activeId && (activeIds().has(snap.activeId) || drafts.has(snap.activeId)) ? snap.activeId : null;
+    multiSelected = new Set(((snap && snap.multiSelected) || []).filter((id) => activeIds().has(id) || drafts.has(id)));
+    Object.keys(posCache).forEach((k) => delete posCache[k]);
+    syncPosCacheFrom(layout.positions || {});
+    composeNodes(); renderAll(); syncLayoutControls();
+  }
+  async function persistCanvasState() {
+    clearTimeout(posTimer); clearTimeout(resTimer);
+    return queueLayout({ layout: layout.layout, positions: positionsSnapshot(), resources: clone(layout.resources), edges: clone(layout.edges) });
+  }
   async function undoLayout() {
-    if (!layoutPast.length) { tip('没有可撤销的自动布局', ''); return; }
-    layoutFuture.push({ layout: layout.layout, positions: clone(positionsSnapshot()) });
+    if (!layoutPast.length) { tip('没有可撤销的画布编辑', ''); return; }
+    layoutFuture.push(canvasSnapshot());
     const snap = layoutPast.pop();
-    applyLayoutSnapshot(snap.layout, snap.positions);
-    await persistLayoutKind(layout.layout, positionsSnapshot());
-    tip('已撤销自动布局 → ' + ({ grid: '网格', tree: '树', ring: '环形', force: '力导向', free: '自由' }[layout.layout] || layout.layout), 'ok');
+    restoreCanvasSnapshot(snap);
+    await persistCanvasState();
+    tip('已撤销画布编辑 → ' + ({ grid: '网格', tree: '树', ring: '环形', force: '力导向', free: '自由' }[layout.layout] || layout.layout), 'ok');
   }
   async function redoLayout() {
-    if (!layoutFuture.length) { tip('没有可重做的自动布局', ''); return; }
-    layoutPast.push({ layout: layout.layout, positions: clone(positionsSnapshot()) });
+    if (!layoutFuture.length) { tip('没有可重做的画布编辑', ''); return; }
+    layoutPast.push(canvasSnapshot());
     const snap = layoutFuture.pop();
-    applyLayoutSnapshot(snap.layout, snap.positions);
-    await persistLayoutKind(layout.layout, positionsSnapshot());
-    tip('已重做自动布局 → ' + ({ grid: '网格', tree: '树', ring: '环形', force: '力导向', free: '自由' }[layout.layout] || layout.layout), 'ok');
+    restoreCanvasSnapshot(snap);
+    await persistCanvasState();
+    tip('已重做画布编辑 → ' + ({ grid: '网格', tree: '树', ring: '环形', force: '力导向', free: '自由' }[layout.layout] || layout.layout), 'ok');
   }
   function applyAutoLayout(kind) {
     if (!LAYOUT_KINDS.includes(kind)) kind = 'free';
     if (!nodes.length) { layout.layout = kind; syncLayoutControls(); return; }
-    layoutPast.push({ layout: layout.layout, positions: clone(positionsSnapshot()) });
-    if (layoutPast.length > 20) layoutPast.shift();
-    layoutFuture.length = 0;
+    pushHistory();
     layout.layout = kind;
     if (kind === 'grid') {
       const colY = Array.from({ length: PACK_COLS }, () => PACK_Y0);
@@ -703,12 +891,14 @@
   function selectedNodes() { return nodes.filter((n) => multiSelected.has(n.id)); }
   function batchFold(expand) {
     const sel = selectedNodes(); if (sel.length < 2) return;
+    pushHistory();
     sel.forEach((n) => { if (expand) collapsed.delete(n.id); else collapsed.add(n.id); });
     renderAll();
     tip((expand ? '已批量展开 ' : '已批量折叠 ') + sel.length + ' 个统一体', 'ok');
   }
   function batchAlign() {
     const sel = selectedNodes(); if (sel.length < 2) return;
+    pushHistory();
     const minX = Math.min(...sel.map((n) => n.x));
     sel.forEach((n) => { n.x = minX; posCache[n.id] = { x: n.x, y: n.y }; const d = drafts.get(n.id); if (d) d.x = n.x; });
     layout.positions = positionsSnapshot();
@@ -717,6 +907,7 @@
   }
   function batchGroup() {
     const sel = selectedNodes(); if (sel.length < 2) return;
+    pushHistory();
     const x0 = Math.min(...sel.map((n) => n.x)) - 24, y0 = Math.min(...sel.map((n) => n.y)) - 32;
     const x1 = Math.max(...sel.map((n) => n.x + NODE_W)) + 24, y1 = Math.max(...sel.map((n) => n.y + nodeHeight(n))) + 24;
     const name = '分组 ' + ((layout.resources.groups || []).length + 1);
@@ -730,6 +921,7 @@
     if (raw === null) return;
     let patch; try { patch = JSON.parse(raw); } catch (e) { tip('批量补丁不是合法 JSON：' + e.message, 'bad'); return; }
     if (!patch || typeof patch !== 'object' || Array.isArray(patch)) { tip('批量补丁必须是 JSON 对象', 'bad'); return; }
+    pushHistory();
     const results = [];
     for (const n of sel) {
       if (n.draft) { Object.assign(n.body, clone(patch)); const d = drafts.get(n.id); if (d) d.body = n.body; results.push({ id: n.id, ok: true, draft: true }); continue; }
@@ -750,6 +942,27 @@
     tip('批量修改完成：' + okCount + '/' + results.length + ' 成功' + (pending ? '（' + pending + ' 项为候选，待审查发布）' : '') + ' · Definition API 事件流', okCount ? 'ok' : 'bad');
   }
 
+  async function batchWireTo(targetId, explicitSources) {
+    const all = explicitSources || selectedNodes();
+    const sources = all.filter((n) => n.id !== targetId);
+    if (!sources.length) return 0;
+    let ok = 0, tried = 0;
+    for (const src of sources) {
+      const outs = streamsOf(src.body, 'produce');
+      if (!outs.length) continue;
+      tried++;
+      const done = await connectPorts(src.id, targetId, outs[0]);
+      if (done) ok++;
+    }
+    tip('多选连线：' + ok + '/' + Math.max(1, tried) + ' 个来源 → ' + targetId, ok ? 'ok' : 'bad');
+    return ok;
+  }
+  async function batchWire() {
+    const sel = selectedNodes(); if (sel.length < 2) { tip('多选连线至少需要选中 2 个统一体', 'bad'); return 0; }
+    const targetId = (activeId && multiSelected.has(activeId)) ? activeId : sel[sel.length - 1].id;
+    return batchWireTo(targetId, sel);
+  }
+
   // ------------------------------------------------------------ 指针交互
   function startWiring(sockEl, ev) {
     const from = sockEl.dataset.node, stream = sockEl.dataset.stream;
@@ -762,8 +975,14 @@
     renderEdges();
   }
   function onPointerDown(ev) {
-    if (ev.button !== 0) return;
     const t = ev.target;
+    if (ev.button === 1 || (ev.button === 0 && spaceHeld)) {
+      hideMenu();
+      panning = { sx: ev.clientX, sy: ev.clientY, px: panX, py: panY, moved: false };
+      stage.classList.add('panning');
+      ev.preventDefault(); return;
+    }
+    if (ev.button !== 0) return;
     if (t.closest('.dw-socket')) {
       const sock = t.closest('.dw-socket');
       ev.preventDefault(); ev.stopPropagation();
@@ -781,7 +1000,7 @@
       const el = t.closest('.dw-note'); const idx = parseInt(el.dataset.noteIndex, 10);
       const nt = layout.resources.notes[idx]; if (!nt) return;
       const w = toWorld(ev.clientX, ev.clientY);
-      noteDrag = { idx, dx: w.x - (nt.x || 0), dy: w.y - (nt.y || 0), moved: false };
+      noteDrag = { idx, dx: w.x - (nt.x || 0), dy: w.y - (nt.y || 0), moved: false, before: canvasSnapshot() };
       ev.preventDefault(); return;
     }
     const nodeEl = t.closest('.dw-node');
@@ -804,18 +1023,41 @@
         const w = toWorld(ev.clientX, ev.clientY);
         const group = [...multiSelected].map((mid) => { const nn = nodes.find((x) => x.id === mid); return nn ? { id: mid, ox: nn.x, oy: nn.y } : null; }).filter(Boolean);
         if (!group.some((g) => g.id === id)) group.push({ id, ox: n.x, oy: n.y });
-        dragging = { id, group, dx: w.x - n.x, dy: w.y - n.y, sx: ev.clientX, sy: ev.clientY, moved: false };
+        dragging = { id, group, dx: w.x - n.x, dy: w.y - n.y, sx: ev.clientX, sy: ev.clientY, moved: false, before: canvasSnapshot() };
         ev.preventDefault();
       }
       return;
     }
-    if (t.closest('#design-context') || t.closest('#dw-dialog')) return;
+    if (t.closest('#design-context') || t.closest('#dw-dialog') || t.closest('#dw-minimap')) return;
     hideMenu();
-    panning = { sx: ev.clientX, sy: ev.clientY, px: panX, py: panY, moved: false };
-    stage.classList.add('panning');
+    const sr = stage.getBoundingClientRect();
+    const mEl = $('dw-marquee');
+    marquee = { sx: ev.clientX, sy: ev.clientY, moved: false, additive: !!(ev.shiftKey || ev.metaKey || ev.ctrlKey), base: new Set(multiSelected), el: mEl };
+    if (mEl) { mEl.style.display = 'block'; mEl.style.left = (ev.clientX - sr.left) + 'px'; mEl.style.top = (ev.clientY - sr.top) + 'px'; mEl.style.width = '0px'; mEl.style.height = '0px'; }
+    stage.classList.add('marqueeing');
     ev.preventDefault();
   }
   function onPointerMove(ev) {
+    if (marquee) {
+      const sr = stage.getBoundingClientRect();
+      const dx = ev.clientX - marquee.sx, dy = ev.clientY - marquee.sy;
+      if (Math.abs(dx) + Math.abs(dy) > 3) marquee.moved = true;
+      const left = Math.min(ev.clientX, marquee.sx) - sr.left, top = Math.min(ev.clientY, marquee.sy) - sr.top;
+      const w = Math.abs(dx), h = Math.abs(dy);
+      if (marquee.el) { marquee.el.style.left = left + 'px'; marquee.el.style.top = top + 'px'; marquee.el.style.width = w + 'px'; marquee.el.style.height = h + 'px'; }
+      if (marquee.moved) {
+        const sel = new Set(marquee.additive ? marquee.base : []);
+        const mx1 = left + w, my1 = top + h;
+        nodes.forEach((n) => {
+          const nx = panX + n.x * zoom, ny = panY + n.y * zoom, nw = NODE_W * zoom, nh = nodeHeight(n) * zoom;
+          if (nx < mx1 && nx + nw > left && ny < my1 && ny + nh > top) sel.add(n.id);
+        });
+        multiSelected = sel;
+        activeId = sel.size ? [...sel][sel.size - 1] : null;
+        renderSelection();
+      }
+      return;
+    }
     if (panning) {
       const dx = ev.clientX - panning.sx, dy = ev.clientY - panning.sy;
       if (Math.abs(dx) + Math.abs(dy) > 3) panning.moved = true;
@@ -824,7 +1066,7 @@
     if (dragging) {
       const n = nodes.find((x) => x.id === dragging.id); if (!n) return;
       const w = toWorld(ev.clientX, ev.clientY);
-      if (Math.abs(ev.clientX - dragging.sx) + Math.abs(ev.clientY - dragging.sy) > 3) dragging.moved = true;
+      if (!dragging.moved && Math.abs(ev.clientX - dragging.sx) + Math.abs(ev.clientY - dragging.sy) > 3) { dragging.moved = true; recordHistory(dragging.before); }
       const nx = Math.round(w.x - dragging.dx), ny = Math.round(w.y - dragging.dy);
       const base = dragging.group.find((g) => g.id === dragging.id) || { ox: n.x, oy: n.y };
       const ddx = nx - base.ox, ddy = ny - base.oy;
@@ -841,7 +1083,8 @@
     if (noteDrag) {
       const nt = layout.resources.notes[noteDrag.idx]; if (!nt) return;
       const w = toWorld(ev.clientX, ev.clientY);
-      nt.x = Math.round(w.x - noteDrag.dx); nt.y = Math.round(w.y - noteDrag.dy); noteDrag.moved = true;
+      if (!noteDrag.moved) { noteDrag.moved = true; recordHistory(noteDrag.before); }
+      nt.x = Math.round(w.x - noteDrag.dx); nt.y = Math.round(w.y - noteDrag.dy);
       const el = document.querySelector(`.dw-note[data-note-index="${noteDrag.idx}"]`);
       if (el) { el.style.left = nt.x + 'px'; el.style.top = nt.y + 'px'; }
       return;
@@ -854,6 +1097,14 @@
     }
   }
   async function onPointerUp(ev) {
+    if (marquee) {
+      const m = marquee; marquee = null;
+      stage.classList.remove('marqueeing');
+      if (m.el) m.el.style.display = 'none';
+      if (!m.moved) { selectNode(null, false); }
+      else { renderSelection(); tip('框选 ' + multiSelected.size + ' 个统一体' + (m.additive ? '（Shift 追加）' : ''), 'ok'); }
+      return;
+    }
     if (panning) {
       const moved = panning.moved; panning = null; stage.classList.remove('panning');
       if (!moved) { /* 空白点击：清空选中 */ selectNode(null, false); }
@@ -884,7 +1135,11 @@
         await connectPorts(w.from, inSock.dataset.node, w.stream);
       } else if (targetNode && w.moved && targetNode.dataset.nodeId !== w.from) {
         armedOut = null; updateArmClass(); renderEdges();
-        await connectPorts(w.from, targetNode.dataset.nodeId, w.stream);
+        if ((ev.shiftKey || ev.metaKey || ev.ctrlKey) && multiSelected.size > 1 && multiSelected.has(w.from)) {
+          await batchWireTo(targetNode.dataset.nodeId, selectedNodes());
+        } else {
+          await connectPorts(w.from, targetNode.dataset.nodeId, w.stream);
+        }
       } else {
         renderEdges(); updateArmClass();
         if (w.moved) { armedOut = null; updateArmClass(); }
@@ -990,6 +1245,10 @@
   stage.addEventListener('pointerdown', onPointerDown);
   window.addEventListener('pointermove', onPointerMove);
   window.addEventListener('pointerup', onPointerUp);
+  window.addEventListener('keyup', (ev) => { if (ev.code === 'Space') { spaceHeld = false; stage.classList.remove('space-pan'); } });
+  window.addEventListener('blur', () => { spaceHeld = false; stage.classList.remove('space-pan'); });
+  window.addEventListener('resize', () => applyTransform());
+  initMinimap();
   stage.addEventListener('wheel', (ev) => {
     ev.preventDefault();
     const r = stage.getBoundingClientRect();
@@ -1016,10 +1275,10 @@
     hideMenu();
     if (target && target.kind === 'note') {
       const idx = target.idx, nt = layout.resources.notes[idx]; if (!nt) return;
-      if (act === 'delete-note') { layout.resources.notes.splice(idx, 1); saveResources(); renderAll(); tip('便签已删除', 'ok'); }
+      if (act === 'delete-note') { pushHistory(); layout.resources.notes.splice(idx, 1); saveResources(); renderAll(); tip('便签已删除', 'ok'); }
       if (act === 'edit-note') {
         const text = await promptText('编辑便签', nt.text || '', '便签内容'); if (text === null) return;
-        nt.text = text; saveResources(); renderAll();
+        pushHistory(); nt.text = text; saveResources(); renderAll();
       }
       return;
     }
@@ -1032,6 +1291,7 @@
     const head = ev.target.closest('.dw-head'); if (!head) return;
     const nodeEl = head.closest('.dw-node'); if (!nodeEl) return;
     const id = nodeEl.dataset.nodeId;
+    pushHistory();
     if (collapsed.has(id)) collapsed.delete(id); else collapsed.add(id);
     renderAll();
   });
@@ -1039,7 +1299,7 @@
     const noteEl = ev.target.closest('.dw-note'); if (!noteEl) return;
     const idx = parseInt(noteEl.dataset.noteIndex, 10), nt = layout.resources.notes[idx]; if (!nt) return;
     const text = await promptText('编辑便签', nt.text || '', '便签内容'); if (text === null) return;
-    nt.text = text; saveResources(); renderAll();
+    pushHistory(); nt.text = text; saveResources(); renderAll();
   });
 
   // 资源库拖拽
@@ -1058,8 +1318,9 @@
       if (del) {
         ev.preventDefault(); ev.stopPropagation();
         const name = del.dataset.layer;
+        const beforeLayer = canvasSnapshot();
         const r = await postJson('/api/workbench/layout', { action: 'delete_layer', name });
-        if (r && r.ok) { layout = normLayout(r); renderAll(); if (window.__wbRefresh) window.__wbRefresh(); tip('已删除层 ' + name + '（不改语义）', 'ok'); }
+        if (r && r.ok) { recordHistory(beforeLayer); layout = normLayout(r); renderAll(); if (window.__wbRefresh) window.__wbRefresh(); tip('已删除层 ' + name + '（不改语义）', 'ok'); }
         return;
       }
       const r = ev.target.closest ? ev.target.closest('.dw-res') : null;
@@ -1096,6 +1357,7 @@
   bindBatch('dw-batch-expand', () => batchFold(true));
   bindBatch('dw-batch-align', batchAlign);
   bindBatch('dw-batch-group', batchGroup);
+  bindBatch('dw-batch-wire', () => batchWire());
   bindBatch('dw-batch-patch', applyBatchPatch);
   bindBatch('dw-batch-clear', () => { multiSelected = new Set(); renderSelection(); tip('已清除多选', 'ok'); });
 
@@ -1119,6 +1381,11 @@
       ev.preventDefault(); const b = $('cmd-palette-btn'); if (b) b.click(); return;
     }
     if (editing) return;
+    if (ev.code === 'Space' && !($('dw-dialog') && $('dw-dialog').classList.contains('open'))) {
+      ev.preventDefault();
+      if (!spaceHeld) { spaceHeld = true; stage.classList.add('space-pan'); }
+      return;
+    }
     if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') {
       ev.preventDefault();
       if (ev.shiftKey) redoLayout(); else undoLayout();
@@ -1227,8 +1494,9 @@
     get nodes() { return nodes.map((n) => ({ id: n.id, x: n.x, y: n.y, draft: n.draft, subscribe: streamsOf(n.body, 'subscribe'), produce: streamsOf(n.body, 'produce') })); },
     get edges() { return edges.map((e) => ({ from: e.from, to: e.to, stream: e.stream, external: !!e.external })); },
     get layout() { return layout; },
-    get view() { return { zoom, panX, panY, mode, activeId, drafts: [...drafts.keys()], selected: [...multiSelected], history: layoutPast.length, future: layoutFuture.length }; },
+    get view() { return { zoom, panX, panY, mode, activeId, drafts: [...drafts.keys()], selected: [...multiSelected], history: layoutPast.length, future: layoutFuture.length, spaceHeld, marquee: !!marquee, disabled: [...(layout.resources.disabled || [])], zoomLimits: { min: ZOOM_MIN, max: ZOOM_MAX } }; },
+    get minimap() { const cv = $('dw-minimap-canvas'); return cv ? Object.assign({ width: cv.width, height: cv.height }, cv._mm || {}) : null; },
     fit, zoomAt, setMode, connectPorts, applyAutoLayout, undoLayout, redoLayout, selectNode: (id) => selectNode(id, true),
-    toggleMultiSelect, batchFold, batchAlign, batchGroup, applyBatchPatch,
+    toggleMultiSelect, batchFold, batchAlign, batchGroup, applyBatchPatch, batchWire, batchWireTo, pushHistory,
   };
 })();

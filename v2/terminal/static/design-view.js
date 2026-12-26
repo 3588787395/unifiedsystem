@@ -390,7 +390,7 @@
         y1 = bb.y - 156 + Math.max((bb.h || 600) + 220, 720);
       }
       const w = x1 - x0, h = y1 - y0;
-      const k = Math.max(0.22, Math.min((r.width - 24) / w, (r.height - 24) / h));
+      const k = Math.max(0.05, Math.min(4.0, Math.min((r.width - 24) / w, (r.height - 24) / h)));
       state.transform = { k, tx: (r.width - w * k) / 2 - x0 * k, ty: (r.height - h * k) / 2 - y0 * k };
       applyTransform();
     }
@@ -403,7 +403,7 @@
       const r = svg.getBoundingClientRect();
       const x = cx === undefined ? r.width / 2 : cx, y = cy === undefined ? r.height / 2 : cy;
       const t = state.transform;
-      const k2 = Math.max(0.2, Math.min(3.5, t.k * factor));
+      const k2 = Math.max(0.05, Math.min(4.0, t.k * factor));
       const ratio = k2 / t.k;
       state.transform = { k: k2, tx: x - (x - t.tx) * ratio, ty: y - (y - t.ty) * ratio };
       applyTransform();

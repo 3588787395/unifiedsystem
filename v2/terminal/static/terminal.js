@@ -333,7 +333,7 @@ window.__terminalDebug = () => ({
     const top = 86;
     const bottom = 58;
     const W = Math.max(320, window.innerWidth - left - 16), H = Math.max(240, window.innerHeight - top - bottom);
-    cam.z = Math.max(0.25, Math.min(1.5, Math.min(W / (maxX - minX), H / (maxY - minY))));
+    cam.z = Math.max(0.05, Math.min(4.0, Math.min(1.5, Math.min(W / (maxX - minX), H / (maxY - minY)))));
     cam.x = left - minX * cam.z;
     cam.y = top - minY * cam.z;
   }
@@ -527,7 +527,7 @@ window.__terminalDebug = () => ({
     const mx = e.clientX, my = e.clientY;
     cam.x = mx - (mx - cam.x) * factor;
     cam.y = my - (my - cam.y) * factor;
-    cam.z *= factor;
+    cam.z = Math.max(0.05, Math.min(4.0, cam.z * factor));
     redraw();
   }, { passive: false });
 
@@ -569,7 +569,7 @@ window.__terminalDebug = () => ({
     autoFit = false;
     cam.x = mx - (mx - cam.x) * factor;
     cam.y = my - (my - cam.y) * factor;
-    cam.z = Math.max(0.2, Math.min(3.0, cam.z * factor));
+    cam.z = Math.max(0.05, Math.min(4.0, cam.z * factor));
     redraw();
   }
   function fitTerminal() { autoFit = false; fitScene(); redraw(); }

@@ -62,6 +62,12 @@
   background-size: 24px 24px, 120px 120px, 120px 120px; }
 #design-stage.panning { cursor: grabbing; }
 #design-stage.wiring { cursor: crosshair; }
+#design-stage.space-pan { cursor: grab; }
+#design-stage.marqueeing { cursor: crosshair; }
+#dw-marquee { position: absolute; z-index: 16; border: 1px dashed #f0b429; background: rgba(240, 180, 41, .12); pointer-events: none; }
+#dw-minimap { position: absolute; right: 12px; bottom: 12px; z-index: 22; width: 220px; height: 140px; border: 1px solid #2b3a52; border-radius: 8px; background: #08111dee; box-shadow: 0 8px 24px rgba(0,0,0,.55); overflow: hidden; cursor: pointer; }
+#dw-minimap-canvas { display: block; width: 220px; height: 140px; }
+#dw-minimap-label { position: absolute; left: 6px; top: 4px; color: #8ea2c0; font-size: 10px; pointer-events: none; }
 #design-world { position: absolute; left: 0; top: 0; width: 4000px; height: 3000px; transform-origin: 0 0; }
 #design-edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 #design-edges .dw-edge-line { fill: none; stroke: #5b8def; stroke-width: 2; opacity: .9; }
@@ -79,6 +85,8 @@
 .dw-node.active { border-color: #5b8def; box-shadow: 0 0 0 2px rgba(91, 141, 239, .3), 0 8px 22px rgba(0, 0, 0, .5); }
 .dw-node.multi-selected { outline: 2px solid #f0b429; outline-offset: 2px; box-shadow: 0 0 0 4px rgba(240, 180, 41, .18), 0 8px 22px rgba(0, 0, 0, .5); }
 .dw-node.draft { border-style: dashed; border-color: #e0b341; }
+.dw-node.disabled { opacity: .55; border-color: #8a6d1d; background: #171a20; }
+.dw-badge.disabled { color: #ffd166; border-color: #7a6420; background: #2a2310; }
 .dw-node.dw-red { border-left: 4px solid #e74c3c; }
 .dw-node.dw-green { border-left: 4px solid #2ecc71; }
 .dw-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 42px; box-sizing: border-box; padding: 5px 9px; background: #13233a; border-radius: 9px 9px 0 0; cursor: move; }

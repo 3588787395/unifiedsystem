@@ -596,7 +596,7 @@ def build_html(facts: dict[str, Any], opinions: list[dict[str, Any]], root: Path
     <ul class="muted">{inter_notes}</ul>
     <h3 style="margin:18px 0 8px;font-size:15px">交互取证截图（内嵌 base64，可直接离线查看）</h3>
     <div class="shots">{''.join(inter_shots)}</div>
-    <p class="muted">本区证明 R93 修复了“按钮无反应 / 被遮挡 / 只写折叠 JSON / 假阶段切换”：7 个工作阶段调用真实 API，8 检查器协议页签真实聚焦命中，8 个底栏页签与拖拽/最大化/折叠闭环，ENOT 七类实时明细可见，顶栏适应/缩放/闸门/ENOT 按当前可见视图路由。</p>
+    <p class="muted">本区证明 R93–R95 修复了“按钮无反应 / 被遮挡 / 只写折叠 JSON / 假阶段切换 / 画布交互缺口”：7 个工作阶段调用真实 API，8 检查器协议页签真实聚焦命中，8 个底栏页签与拖拽/最大化/折叠闭环，ENOT 七类实时明细可见；R95 进一步实机验证 5%–400% 缩放、小地图定位、空格平移、框选 marquee（Shift 追加）、多选连线、右键禁用/查看问题/插入子体候选、以及完整画布编辑历史撤销/重做。</p>
   </section>
 """
     blocker_cards = f"""
