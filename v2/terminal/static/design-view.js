@@ -55,9 +55,13 @@
     svg.append(viewport);
     stage.append(svg);
     const legend = el('div', 'pdv-legend');
+    const GLYPH = { circle: '●', ring: '○', diamond: '◆', triangle: '▲', square: '■', cross: '✕', hex: '⬢', hexring: '⬡', star: '✶', pentagon: '⬟', timer_ring: '◷', dash_ring: '◌', double_ring: '◍', diverge: '»', converge: '«' };
     (vis.legend || []).forEach((it) => {
       const span = el('span');
-      const dot = el('i'); dot.style.background = it.color; span.append(dot, document.createTextNode(it.label));
+      const dot = el('i');
+      if (it.sem) { dot.style.background = 'transparent'; dot.style.width = '18px'; dot.style.height = '0'; dot.style.borderTop = '2px dashed ' + it.color; dot.style.borderRadius = '0'; }
+      else { dot.style.background = 'transparent'; dot.style.width = '12px'; dot.style.color = it.color; dot.style.fontSize = '12px'; dot.style.lineHeight = '12px'; dot.textContent = GLYPH[it.marker] || '●'; }
+      span.append(dot, document.createTextNode(it.label));
       legend.append(span);
     });
     stage.append(legend);
@@ -211,8 +215,52 @@
     const nodeEls = new Map();
     const edgeEls = new Map();
     const portEls = new Map(); // `${node}:${kind}:${stream}` -> element
-
-    const markerFor = (e) => e.broken ? 'url(#arrow-red)' : e.kind === 'self' ? 'url(#arrow-purple)' : e.kind === 'back' ? 'url(#arrow-amber)' : 'url(#arrow-blue)';
+    const arrowCache = new Set(['arrow-blue', 'arrow-amber', 'arrow-red', 'arrow-purple']);
+    const ensureArrow = (color) => {
+      const c = String(color || COLORS.blue).replace('#', '');
+      const id = 'arrow-s' + c;
+      if (!arrowCache.has(id)) {
+        arrowCache.add(id);
+        const m = svgEl('marker', { id, viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '7', markerHeight: '7', orient: 'auto-start-reverse' });
+        m.append(svgEl('path', { d: 'M 0 1 L 9 5 L 0 9 z', fill: color }));
+        defs.append(m);
+      }
+      return 'url(#' + id + ')';
+    };
+    const markerFor = (e) => e.broken ? 'url(#arrow-red)' : ensureArrow(e.schema_color || COLORS.blue);
+    function svgMarker(marker, cx, cy, r, color) {
+      const out = [];
+      const poly = (pts, fill, stroke, sw, dash) => svgEl('polygon', { points: pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '), fill: fill || 'none', stroke: stroke || 'none', 'stroke-width': sw || 1, 'stroke-dasharray': dash || '' });
+      if (marker === 'square') out.push(svgEl('rect', { x: cx - r, y: cy - r, width: r * 2, height: r * 2, fill: color, stroke: color, 'stroke-width': 1 }));
+      else if (marker === 'ring' || marker === 'timer_ring') {
+        out.push(svgEl('circle', { cx, cy, r: r * 1.05, fill: 'none', stroke: color, 'stroke-width': 1.9 }));
+        if (marker === 'timer_ring') out.push(svgEl('path', { d: `M ${cx} ${cy} L ${cx} ${cy - r * 0.7} M ${cx} ${cy} L ${cx + r * 0.5} ${cy + r * 0.25}`, stroke: color, 'stroke-width': 1.3, fill: 'none' }));
+      } else if (marker === 'dash_ring') out.push(svgEl('circle', { cx, cy, r: r * 1.05, fill: 'none', stroke: color, 'stroke-width': 1.7, 'stroke-dasharray': '2 2' }));
+      else if (marker === 'double_ring') { out.push(svgEl('circle', { cx, cy, r: r * 1.25, fill: 'none', stroke: color, 'stroke-width': 1.6 })); out.push(svgEl('circle', { cx, cy, r: r * 0.55, fill: color })); }
+      else if (marker === 'diamond') out.push(poly([[cx, cy - r * 1.3], [cx + r * 1.2, cy], [cx, cy + r * 1.3], [cx - r * 1.2, cy]], color));
+      else if (marker === 'triangle') out.push(poly([[cx, cy - r * 1.35], [cx + r * 1.2, cy + r], [cx - r * 1.2, cy + r]], color));
+      else if (marker === 'hex' || marker === 'hexring') out.push(poly(Array.from({ length: 6 }, (_, i) => { const a = Math.PI / 6 + i * Math.PI / 3; return [cx + Math.cos(a) * r * 1.2, cy + Math.sin(a) * r * 1.2]; }), marker === 'hex' ? color : 'none', marker === 'hexring' ? color : 'none', 1.7));
+      else if (marker === 'star') out.push(poly(Array.from({ length: 10 }, (_, i) => { const rad = i % 2 ? r * 0.55 : r * 1.35; const a = -Math.PI / 2 + i * Math.PI / 5; return [cx + Math.cos(a) * rad, cy + Math.sin(a) * rad]; }), color));
+      else if (marker === 'pentagon') out.push(poly(Array.from({ length: 5 }, (_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 5; return [cx + Math.cos(a) * r * 1.2, cy + Math.sin(a) * r * 1.2]; }), color));
+      else if (marker === 'cross') out.push(svgEl('path', { d: `M ${cx - r} ${cy - r} L ${cx + r} ${cy + r} M ${cx + r} ${cy - r} L ${cx - r} ${cy + r}`, stroke: color, 'stroke-width': 2, fill: 'none' }));
+      else if (marker === 'diverge') out.push(svgEl('path', { d: `M ${cx - r * 0.9} ${cy - r * 0.9} L ${cx + r * 0.1} ${cy} L ${cx - r * 0.9} ${cy + r * 0.9} M ${cx - r * 0.15} ${cy - r * 0.9} L ${cx + r * 0.9} ${cy} L ${cx - r * 0.15} ${cy + r * 0.9}`, stroke: color, 'stroke-width': 1.8, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+      else if (marker === 'converge') out.push(svgEl('path', { d: `M ${cx + r * 0.9} ${cy - r * 0.9} L ${cx - r * 0.1} ${cy} L ${cx + r * 0.9} ${cy + r * 0.9} M ${cx + r * 0.15} ${cy - r * 0.9} L ${cx - r * 0.9} ${cy} L ${cx + r * 0.15} ${cy + r * 0.9}`, stroke: color, 'stroke-width': 1.8, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+      else out.push(svgEl('circle', { cx, cy, r, fill: color }));
+      return out;
+    }
+    function socketEl(x, y, p, kind) {
+      const g = svgEl('g', { class: 'pdv-socket ' + kind, 'data-node': p.node, 'data-stream': p.stream, 'data-kind': kind, 'data-family': p.port_family || 'Normal' });
+      const color = p.schema_color || COLORS.blue;
+      const r = 4.2;
+      const bp = String(p.bp || p.backpressure || 'block');
+      const ringR = 7.2;
+      if (bp === 'drop') g.append(svgEl('circle', { cx: x, cy: y, r: ringR, fill: 'none', stroke: color, 'stroke-width': 1.2, 'stroke-dasharray': '2 2' }));
+      else if (bp === 'buffer') { g.append(svgEl('circle', { cx: x, cy: y, r: ringR, fill: 'none', stroke: color, 'stroke-width': 1.1 })); g.append(svgEl('circle', { cx: x, cy: y, r: ringR + 2, fill: 'none', stroke: color, 'stroke-width': 1.0, 'stroke-dasharray': '1.6 1.8' })); }
+      else g.append(svgEl('circle', { cx: x, cy: y, r: ringR, fill: 'none', stroke: color, 'stroke-width': 1.5 }));
+      svgMarker(p.marker || 'circle', x, y, r, color).forEach(e => g.append(e));
+      g.append(svgEl('circle', { cx: x, cy: y, r: 10, fill: 'transparent' }));
+      return g;
+    }
     const labelRects = [];
     function placeLabel(lx, ly, lw) {
       for (const [dx, dy] of [[0, 0], [0, -14], [0, 13], [26, 0], [-26, 0], [0, 25], [0, -26], [48, -13], [-48, -13]]) {
@@ -229,6 +277,12 @@
       const d = pts.map((p, i) => (i ? 'L ' : 'M ') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
       const hit = svgEl('path', { class: 'pdv-edge-hit', d });
       const line = svgEl('path', { class: 'pdv-edge-line', d, 'marker-end': markerFor(e) });
+      const ecol = e.broken ? COLORS.red : (e.schema_color || COLORS.blue);
+      line.style.stroke = ecol;
+      line.style.strokeWidth = (e.broken || e.kind === 'back' || e.kind === 'self') ? '2.6px' : '1.8px';
+      line.style.strokeDasharray = e.broken ? '6 4' : ((e.line_dash || []).join(' '));
+      line.dataset.schema = e.schema || ''; line.dataset.eventKind = e.event_kind || ''; line.dataset.sem = e.sem || '';
+      g.dataset.schema = e.schema || ''; g.dataset.eventKind = e.event_kind || ''; g.dataset.sem = e.sem || '';
       g.append(line, hit);
       // label at longest segment
       let best = 0, bestLen = -1;
@@ -238,19 +292,22 @@
       }
       if (pts.length >= 2) {
         const midx = (pts[best][0] + pts[best + 1][0]) / 2, midy = (pts[best][1] + pts[best + 1][1]) / 2;
-        const label = e.broken ? '✕ 断流 ' + e.stream : (e.kind === 'back' ? 'R9 闭环 · ' + e.stream : (e.kind === 'self' ? '自环 · ' + e.stream : e.stream));
-        const lw = Math.min(160, Math.max(40, label.length * 5.4 + 12));
+        const stag = (e.schema_short ? e.schema_short + '·' : '') + e.stream;
+        const label = e.broken ? '✕ 断流 ' + stag : (e.kind === 'back' ? 'R9 闭环[' + stag + '/' + (e.sem || 'snapshot') + ']' : (e.kind === 'self' ? '自环[' + stag + ']' : stag));
+        const lw = Math.min(200, Math.max(40, label.length * 5.5 + 12));
         let [lx, ly] = placeLabel(midx - lw / 2, Math.abs(pts[best + 1][1] - pts[best][1]) < 2 ? midy - 14 : midy - 7, lw);
         const lg = svgEl('g', { class: 'pdv-edge-label' });
         const rect = svgEl('rect', { x: lx, y: ly, width: lw, height: 13, rx: 2 });
+        rect.style.stroke = ecol; rect.style.fill = '#07101b';
         const txt = svgEl('text', { x: lx + 5, y: ly + 10 });
+        txt.style.fill = ecol;
         txt.textContent = label;
         lg.append(rect, txt);
         lg.addEventListener('click', (ev) => { ev.stopPropagation(); select({ type: 'edge', id: e.id }); });
         g.append(lg);
       }
       g.addEventListener('click', (ev) => { ev.stopPropagation(); select({ type: 'edge', id: e.id }); });
-      const tt = svgEl('title'); tt.textContent = `${e.src} → ${e.dst} · ${e.stream}` + (e.broken ? '（断流）' : '');
+      const tt = svgEl('title'); tt.textContent = `${e.src} → ${e.dst} · ${e.stream} · 类型=${e.schema || '?'} · 事件=${e.event_kind || '?'} · sem=${e.sem || '?'} · 背压=${e.backpressure || '?'}` + (e.broken ? '（断流）' : '');
       g.append(tt);
       edgeLayer.append(g);
       edgeEls.set(e.id, g);
@@ -265,6 +322,14 @@
       const formTxt = svgEl('text', { class: 'pdv-form-text', x: n.x + n.w - 35, y: n.y + 22 }); formTxt.textContent = n.form;
       const dot = svgEl('circle', { cx: n.x + n.w - 16, cy: n.y + 36, r: 4, fill: n.status === 'green' ? '#2ecc71' : n.status === 'red' ? '#e74c3c' : '#6b7787' });
       g.append(title, role, formTag, formTxt, dot);
+      const primary = (n.out_ports || []).find(p => p.schema) || (n.in_ports || []).find(p => p.schema);
+      if (primary) {
+        g.append(svgEl('rect', { x: n.x + 4, y: n.y + 1.5, width: n.w - 8, height: 3, rx: 1, fill: primary.schema_color }));
+        g.append(svgEl('rect', { x: n.x + n.w - 132, y: n.y + 9, width: 56, height: 15, rx: 3, fill: '#0a111b', stroke: primary.schema_color, 'stroke-width': 1 }));
+        const st = svgEl('text', { x: n.x + n.w - 104, y: n.y + 20, fill: primary.schema_color, 'font-size': 8, 'text-anchor': 'middle', 'font-weight': 700 });
+        st.textContent = primary.schema_short || (primary.schema || '').slice(0, 7);
+        g.append(st);
+      }
       // breakpoint badge
       if (n.breakpoint) {
         const bg = svgEl('rect', { class: 'pdv-bp-box', x: n.x + n.w - 96, y: n.y - 15, width: 94, height: 16, rx: 3 });
@@ -280,18 +345,22 @@
       if (!inP.length) { const t = svgEl('text', { class: 'pdv-port-in', x: n.x + 12, y: startY + 3 }); t.textContent = '○ 无输入'; t.style.fill = '#4a5568'; g.append(t); }
       inP.slice(0, 7).forEach((p, i) => {
         const cy = startY + i * 19;
-        const sock = svgEl('circle', { class: 'pdv-socket in', cx: n.x, cy, r: 4, 'data-node': n.id, 'data-stream': p.stream, 'data-kind': 'in' });
+        const sock = socketEl(n.x, cy, { ...p, node: n.id }, 'in');
         sock.addEventListener('click', (ev) => { ev.stopPropagation(); select({ type: 'port', id: n.id + '|in|' + p.stream, node: n.id, stream: p.stream, kind: 'in' }); });
-        const tx = svgEl('text', { class: 'pdv-port-in', x: n.x + 10, y: cy + 3.5 }); tx.textContent = clip(p.stream, 17);
+        const ptitle = svgEl('title'); ptitle.textContent = `输入 ${p.stream} · 类型=${p.schema || '?'} · 事件=${p.event_kind || '?'} · 族=${p.port_family || 'Normal'}(${p.marker || 'circle'}) · sem=${p.sem || '?'} · 背压=${p.bp || p.backpressure || '?'}`;
+        sock.append(ptitle);
+        const tx = svgEl('text', { class: 'pdv-port-in', x: n.x + 11, y: cy + 3.5 }); tx.textContent = clip(p.stream, 20); if (p.schema_color) tx.style.fill = p.schema_color;
         g.append(sock, tx);
         portEls.set(n.id + '|in|' + p.stream, sock);
       });
       if (!outP.length) { const t = svgEl('text', { class: 'pdv-port-out', x: n.x + n.w - 12, y: startY + 3 }); t.textContent = '无输出 ●'; t.style.fill = '#4a5568'; g.append(t); }
       outP.slice(0, 7).forEach((p, i) => {
         const cy = startY + i * 19;
-        const sock = svgEl('circle', { class: 'pdv-socket out', cx: n.x + n.w, cy, r: 4, 'data-node': n.id, 'data-stream': p.stream, 'data-kind': 'out' });
+        const sock = socketEl(n.x + n.w, cy, { ...p, node: n.id }, 'out');
         sock.addEventListener('click', (ev) => { ev.stopPropagation(); select({ type: 'port', id: n.id + '|out|' + p.stream, node: n.id, stream: p.stream, kind: 'out' }); });
-        const tx = svgEl('text', { class: 'pdv-port-out', x: n.x + n.w - 10, y: cy + 3.5 }); tx.textContent = clip(p.stream, 17);
+        const ptitle = svgEl('title'); ptitle.textContent = `输出 ${p.stream} · 类型=${p.schema || '?'} · 事件=${p.event_kind || '?'} · 族=${p.port_family || 'Normal'}(${p.marker || 'circle'}) · sem=${p.sem || '?'} · 背压=${p.bp || p.backpressure || '?'}`;
+        sock.append(ptitle);
+        const tx = svgEl('text', { class: 'pdv-port-out', x: n.x + n.w - 11, y: cy + 3.5, 'text-anchor': 'end' }); tx.textContent = clip(p.stream, 20); if (p.schema_color) tx.style.fill = p.schema_color;
         g.append(sock, tx);
         portEls.set(n.id + '|out|' + p.stream, sock);
       });
@@ -504,7 +573,7 @@
         const inList = el('div', 'pdv-portlist');
         (n.in_ports || []).forEach(p => {
           const row = el('div', 'pdv-portrow');
-          row.append(el('code', '', `○ ${p.stream}`), el('span', '', p.backpressure + (p.external ? ' · 外部' : '')));
+          row.append(el('code', '', `${GLYPH[p.marker] || '●'} ${p.schema_short ? p.schema_short + '·' : ''}${p.stream}`), el('span', '', `${p.event_kind || '?'} · sem=${p.sem || '?'} · 族${p.port_family || 'Normal'} · 背压${p.bp || p.backpressure || '?'}${p.external ? ' · 外部' : ''}`));
           row.onclick = () => select({ type: 'port', id: n.id + '|in|' + p.stream, node: n.id, stream: p.stream, kind: 'in' });
           inList.append(row);
         });
@@ -514,7 +583,7 @@
         const outList = el('div', 'pdv-portlist');
         (n.out_ports || []).forEach(p => {
           const row = el('div', 'pdv-portrow');
-          row.append(el('code', '', `${p.stream} ●`), el('span', '', (p.consumers || []).length + ' 消费'));
+          row.append(el('code', '', `${p.schema_short ? p.schema_short + '·' : ''}${p.stream} ${GLYPH[p.marker] || '●'}`), el('span', '', `${p.event_kind || '?'} · sem=${p.sem || '?'} · 族${p.port_family || 'Normal'} · 背压${p.bp || p.backpressure || '?'} · ${(p.consumers || []).length} 消费`));
           row.onclick = () => select({ type: 'port', id: n.id + '|out|' + p.stream, node: n.id, stream: p.stream, kind: 'out' });
           outList.append(row);
         });
@@ -538,6 +607,10 @@
         box.append(chips);
         kv(dl, '来源端口', `${e.src} · #${e.src_port + 1}`);
         kv(dl, '目的端口', `${e.dst} · #${e.dst_port + 1}`);
+        kv(dl, '数据类型', e.schema || '—');
+        kv(dl, '事件种类', `${e.event_kind || '—'}（粒子 ${e.event_marker || 'circle'}，线色 ${e.schema_color || '—'}）`);
+        kv(dl, '端口族', `${e.port_family || '—'}（标记 ${e.port_marker || 'circle'}）`);
+        kv(dl, 'sem / 线型', `${e.sem || e.payload || '—'}（${JSON.stringify(e.line_dash || null)}）`);
         kv(dl, 'payload', e.payload || '—');
         kv(dl, 'backpressure', e.backpressure || '—');
         kv(dl, '路由', e.kind === 'back' ? '底部回环（延迟打断后回注）' : (e.kind === 'self' ? '自环回流' : '正交避障'));

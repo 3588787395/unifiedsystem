@@ -68,9 +68,10 @@ def gate_panel_primitives(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
-def card_primitives(body: dict[str, Any], ui_state: dict[str, Any], pos: tuple[float, float], status: dict[str, Any]) -> list[dict[str, Any]]:
-    """一张卡片 = 一个统一体；布局与端口栏委托给 ui.canvas_design。"""
-    return design.card_primitives(body, ui_state, pos, status, SIX_LABELS)
+def card_primitives(body: dict[str, Any], ui_state: dict[str, Any], pos: tuple[float, float], status: dict[str, Any],
+                    stream_meta: dict[str, dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+    """一张卡片 = 一个统一体；布局与端口栏委托给 ui.canvas_design（含 schema/端口族/事件视觉语法）。"""
+    return design.card_primitives(body, ui_state, pos, status, SIX_LABELS, stream_meta=stream_meta)
 
 
 def broken_link_primitives(src: str, stream: str, a: tuple[float, float]) -> list[dict[str, Any]]:

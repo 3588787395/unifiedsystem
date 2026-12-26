@@ -1,27 +1,27 @@
 {
   "schema": "v2.human-review-packet.v1",
-  "generated_at": "2026-12-26T01:25:07+08:00",
-  "generated_for_commit": "2dbaf621db83b0a9e7e05bd391e95bc2891dd459",
+  "generated_at": "2026-12-26T06:04:28+08:00",
+  "generated_for_commit": "a0aad5f6f7b1b372ac69ee087f97be57534232b9",
   "status": "DRAFT_UNSIGNED",
   "stable_release_blocked": true,
   "release_label": "RC / 非稳定版",
   "opinion_count": 3,
   "facts": {
     "schema": "v2.human-review-packet.facts.v1",
-    "generated_at": "2026-12-26T01:25:07+08:00",
+    "generated_at": "2026-12-26T06:04:28+08:00",
     "repo": "/home/user/Doubao/chats/38461119290187010/unifiedsystem",
-    "commit_full": "2dbaf621db83b0a9e7e05bd391e95bc2891dd459",
-    "commit_short": "2dbaf62",
+    "commit_full": "a0aad5f6f7b1b372ac69ee087f97be57534232b9",
+    "commit_short": "a0aad5f",
     "branch": "main",
     "worktree_clean": false,
     "pytest": {
-      "passed": 819,
+      "passed": 825,
       "source": null,
-      "log": "/tmp/pytest_full_r92.log"
+      "log": "/tmp/pytest-full.log"
     },
     "gate": {
       "ok": true,
-      "checked": 175,
+      "checked": 181,
       "violations": 0,
       "exit": 0
     },
@@ -80,7 +80,7 @@
       "all_ok": true,
       "steps": 50,
       "passed": 50,
-      "summary_sha256": "98d3dc66b852acbe7ebccd21e81241823c7d251e3e8d56d10db629ac8fc4872a",
+      "summary_sha256": "a8ed5453000f3ff14a86305c7236c009298aa9c18e2b67c192b28edaa3b1d896",
       "source": "v2/evidence/ui-e2e-r18/ui-e2e-evidence.json",
       "highlights": [
         {
@@ -417,7 +417,7 @@
     "lock": {
       "status": "LOCK_MISMATCH",
       "exit_code": 1,
-      "diff_count": 75,
+      "diff_count": 80,
       "diff_preview": [
         "v2/seal/body_form.py",
         "v2/core/engine_ops.py",
@@ -463,11 +463,11 @@
   },
   "files": {
     "HUMAN-REVIEW-PACKET.html": {
-      "sha256": "580fa19eac355b79b9e0fb0a4375e9ee44ac092bea1bee401a9f4e757684aa39",
-      "bytes": 5705087
+      "sha256": "8be6ea93213e0bf67389f2b5d08428c4049bbcf5fb87d56b252b9f3a2dbe798d",
+      "bytes": 9819945
     },
     "SUMMARY.md": {
-      "sha256": "808d509ff0254e16a6db450cb212907cc7a3d9ac1e28e58a80878fad247f0e1e",
+      "sha256": "b3d8227ffaaa0cd7dbe7046ae09e90f31fdcabf59a3727ec48fd3234af1c4adf",
       "bytes": 6257
     },
     "CHECKLIST-RECONCILIATION.csv": {
@@ -537,6 +537,54 @@
     "effect-review/07-engine-running.png": {
       "sha256": "6493335fb954f8db3c113ba2916a0e4e5778b1ec763af7752b3e4802f2c250ad",
       "bytes": 326767
+    },
+    "visual-grammar/10-main-18-cards.png": {
+      "sha256": "80b21bea204a9cca226ed6a37e88cce5bfc727eff9eb87c5eac836dc5f3dbe51",
+      "bytes": 265800
+    },
+    "visual-grammar/10b-visual-legend.png": {
+      "sha256": "fb82ad908674210b422e3c7f17d65c1aaf2574dcfe847a82b2d0b5913532a00f",
+      "bytes": 284003
+    },
+    "visual-grammar/10c-port-event-grammar.png": {
+      "sha256": "9e608d11be3d3d2f6744c65cd2cc1d1224b4b1694656f675fe48a39303e06c1a",
+      "bytes": 297960
+    },
+    "visual-grammar/09-published-green-workbench.png": {
+      "sha256": "14410ca106181d2cc258be85801e3ee9c9cc0dd5f28a4690cb347bea2e8a08e1",
+      "bytes": 365231
+    },
+    "visual-grammar/14-edge-detail.png": {
+      "sha256": "6258c7f4af1f83c0126b85e92bb3ddfea2708fa27f74aa04d6ff293f9d5d7401",
+      "bytes": 306939
+    },
+    "visual-grammar/17-protocol-node.png": {
+      "sha256": "5d7e272fa30c6cdf9af9d59ab2ad30c7f3dda3e7cc549bc7d7bf6f7ba17e9453",
+      "bytes": 394391
+    },
+    "visual-grammar/20-trading-live-1.png": {
+      "sha256": "25b15b1204b8a32c6ad0f836a7d26a28e260b1e8d651fec731b1e66726112171",
+      "bytes": 246729
+    },
+    "visual-grammar/21-trading-live-2.png": {
+      "sha256": "fec7d702723a17b2543cad2a537a2f00bf816caf5ca215e6fab89a295facd9ad",
+      "bytes": 247169
+    },
+    "visual-grammar/22-new-instance-live-1.png": {
+      "sha256": "945d5e095a57eb6f4da4c519ac952764d5ecb4e98acad3ba20696fe8c07e90c6",
+      "bytes": 339099
+    },
+    "visual-grammar/23-new-instance-live-2.png": {
+      "sha256": "9089a2188e94ce13f4f9f342f238bbb51d47e306edb2c84a502664bf13004dec",
+      "bytes": 333608
+    },
+    "visual-grammar/visual-grammar.json": {
+      "sha256": "fa359f378fd4c0cb52e9e276afb67e8def9eaf75d29cca5a82d4542ff88d1efe",
+      "bytes": 15080
+    },
+    "visual-grammar/forced-visuals.json": {
+      "sha256": "97570036ff24986ea0a00303689a6790cfd6cc1cd5697648160d10933f957937",
+      "bytes": 13364
     }
   },
   "note": "本包不签署、不重封锁、不创建稳定版 tag；人类签署前必须完成 P0-1、P0-2 与 P1 对账。"

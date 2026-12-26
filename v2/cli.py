@@ -210,8 +210,7 @@ def cmd_run(args: argparse.Namespace) -> int:
                     print(f"配置热应用: {applied}", flush=True)
                 except Exception as exc:
                     print(f"配置热应用失败: {type(exc).__name__}: {exc}", flush=True)
-            engine.tick()
-            engine.deliver()
+            engine.step()
             tick += 1
             if tick % 50 == 0:
                 now = engine.clock()
@@ -246,7 +245,9 @@ def cmd_run(args: argparse.Namespace) -> int:
                     if any(x in st for x in ("L", "E", "C", "B", "S", "V")):
                         return {k: _brief(st.get(k, {})) for k in ("L", "E", "C", "B", "S", "V")}
                     return {"L": _brief(st)}
-                sample = {"observation": observation_window(engine), "counters": engine.counters, "timer": engine.timer.stats(), "graph_version": engine.graph_version,
+                from v2.runtime.observation_window import engine_overview, timer_stats
+                sample = {"now": now, "observation": observation_window(engine), "counters": engine.counters, "timer": timer_stats(engine), "graph_version": engine.graph_version,
+                          "engine": engine_overview(engine),
                           "op_trace": _ops, "event_trace": _evs,
                           "port_errors": _pl.get("problems") or [], "ports": _ports, "port_refs": _refs,
                           "fn_trace": [{"body": x.get("body"), "fn_calls": 1, "elapsed_ms": x.get("elapsed_ms"), "in_kind": x.get("kind"), "out_kinds": [o.get("kind") for o in x.get("outputs") or []]} for x in _ops],

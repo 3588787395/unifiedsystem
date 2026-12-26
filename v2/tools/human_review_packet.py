@@ -330,7 +330,7 @@ def _fmt(v: Any) -> str:
     return "—" if v is None else html.escape(str(v))
 
 
-def build_html(facts: dict[str, Any], opinions: list[dict[str, Any]]) -> str:
+def build_html(facts: dict[str, Any], opinions: list[dict[str, Any]], root: Path = ROOT) -> str:
     pytest_passed = facts["pytest"].get("passed")
     pytest_ok = pytest_passed is not None and pytest_passed >= 814
     lock_ok = facts["lock"]["status"] == "LOCK_OK"
@@ -478,6 +478,45 @@ def build_html(facts: dict[str, Any], opinions: list[dict[str, Any]]) -> str:
     <h3 style="margin:18px 0 8px;font-size:15px">真实界面截图（内嵌 base64，可直接离线查看）</h3>
     <div class="shots">{''.join(eff_shots) or '<p class="muted">尚无实机截图：请先运行 v2/tools/effect_review.py。</p>'}</div>
     <p class="muted">说明：{html.escape(str(effect.get('note') or '效果审核在隔离临时运行时执行，不改仓库配置、不签署、不宣告稳定版。'))}</p>
+  </section>
+"""
+    vg_path = root / "v2/evidence/stable-review-current/visual-grammar/visual-grammar.json"
+    vg = json.loads(vg_path.read_text(encoding="utf-8")) if vg_path.exists() else None
+    visual_section = ""
+    if vg:
+        vg_badge = _badge(bool(vg.get("all_ok")), f"实机断言 {vg.get('steps_passed', 0)}/{vg.get('steps_total', 0)}", "未通过")
+        vg_shots = []
+        for sh in vg.get("screenshots") or []:
+            img_path = root / "v2/evidence/stable-review-current" / str(sh.get("file"))
+            if not img_path.exists():
+                continue
+            b64 = base64.b64encode(img_path.read_bytes()).decode("ascii")
+            vg_shots.append(
+                f'<figure><img src="data:image/png;base64,{b64}" alt="{html.escape(str(sh.get("name")))}">'
+                f'<figcaption><b>{html.escape(str(sh.get("name")))}</b><br><span class="mono">sha256 {html.escape(str(sh.get("sha256", ""))[:16])}… · {sh.get("bytes", 0)} bytes</span></figcaption></figure>'
+            )
+        grammar_rows = "".join(
+            f"<tr><td><b>{html.escape(k)}</b></td><td>{html.escape(str(v))}</td></tr>"
+            for k, v in (vg.get("grammar") or {}).items()
+        )
+        vg_steps = "".join(
+            f'<tr><td>{i + 1}</td><td><code>{html.escape(str(st.get("step")))}</code></td>'
+            f'<td>{_badge(bool(st.get("ok")), "通过", "未通过")}</td></tr>'
+            for i, st in enumerate(vg.get("assertion_steps") or [])
+        )
+        visual_section = f"""
+  <section id="visual-grammar" class="panel" data-testid="visual-grammar">
+    <h2>强制可视化语法实证：数据类型 / 端口约束 / 事件种类 三维差异 {vg_badge}</h2>
+    <p class="muted">来自真实 Chromium 界面的实机录屏与断言：新统一体配置生成 → 校验 → 测试 → 发布 → 18 卡实时运行 → 新实例消费行情；
+      录屏时长 <b>{html.escape(str(vg.get('duration_s')))}s</b>（{html.escape(str(vg.get('codec')))}），
+      <a href="{html.escape(str(vg.get('video_url') or ''))}">打开实机可视化视频</a>。
+      断言记录：<code>visual-grammar/visual-grammar.json</code> 与 <code>visual-grammar/forced-visuals.json</code>。</p>
+    <table><thead><tr><th>强制视觉维度</th><th>落地的可区分编码（同值同形同色，异值必异）</th></tr></thead><tbody>{grammar_rows}</tbody></table>
+    <h3 style="margin:18px 0 8px;font-size:15px">实机视觉语法截图（内嵌 base64，可直接离线查看）</h3>
+    <div class="shots">{''.join(vg_shots)}</div>
+    <h3 style="margin:18px 0 8px;font-size:15px">实机断言步骤（23 步）</h3>
+    <table><thead><tr><th>#</th><th>断言</th><th>结果</th></tr></thead><tbody>{vg_steps}</tbody></table>
+    <p class="muted">本区仅证明视觉语法与实机效果；不签署、不重封锁、不宣告稳定版，人类审批仍按下方 P0 清单执行。</p>
   </section>
 """
     blocker_cards = f"""
@@ -651,6 +690,7 @@ def build_html(facts: dict[str, Any], opinions: list[dict[str, Any]]) -> str:
   <section id="kpis" class="kpis" data-testid="kpi-grid">{kpi_html}</section>
 
   {effect_section}
+  {visual_section}
 
   <section id="gates" class="panel">
     <h2>门禁看板（绑定 {html.escape(facts['commit_short'])}）</h2>
@@ -805,7 +845,7 @@ def generate(
     if dst_op.resolve() != op_path.resolve():
         dst_op.write_text(json.dumps(opinions_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    html_text = build_html(facts, opinions)
+    html_text = build_html(facts, opinions, root=root)
     md_text = build_markdown(facts, opinions)
 
     csv_path = out_dir / "CHECKLIST-RECONCILIATION.csv"
@@ -838,6 +878,16 @@ def generate(
                 except Exception:
                     key = f"effect-review/{p.name}"
                 files[key] = {"sha256": _sha256(p), "bytes": p.stat().st_size}
+    vg_path = root / "v2/evidence/stable-review-current/visual-grammar/visual-grammar.json"
+    vg = json.loads(vg_path.read_text(encoding="utf-8")) if vg_path.exists() else None
+    if vg:
+        for sh in vg.get("screenshots") or []:
+            p = root / "v2/evidence/stable-review-current" / str(sh.get("file") or "")
+            if p.exists():
+                files["visual-grammar/" + p.name] = {"sha256": _sha256(p), "bytes": p.stat().st_size}
+        for extra in (vg_path, vg_path.parent / "forced-visuals.json"):
+            if extra.exists():
+                files["visual-grammar/" + extra.name] = {"sha256": _sha256(extra), "bytes": extra.stat().st_size}
     manifest = {
         "schema": "v2.human-review-packet.v1",
         "generated_at": facts["generated_at"],

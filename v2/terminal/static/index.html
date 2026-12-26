@@ -14,8 +14,18 @@
       font: 12px/1.4 Consolas, "Microsoft YaHei", monospace; pointer-events: none;
     }
     #toolbar {
-      position: fixed; right: 220px; top: 42px; display: flex; gap: 8px; z-index: 10;
+      position: fixed; left: 196px; right: auto; top: 48px; display: flex; gap: 8px; z-index: 50;
     }
+    /* 顶部模式栏必须单行，不能换行盖住协议/闸门/工作台工具栏与资源库 */
+    #mode-bar {
+      flex-wrap: nowrap !important; overflow-x: auto; overflow-y: hidden; align-items: center;
+      height: 38px; box-sizing: border-box; white-space: nowrap;
+    }
+    #mode-bar > * { flex: 0 0 auto; }
+    #mode-bar > #status-bar {
+      flex: 1 1 auto; min-width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    #resource-panel { top: 48px !important; }
     #toolbar button {
       background: #16202f; color: #c8d4e6; border: 1px solid #2b3a52;
       border-radius: 6px; padding: 6px 12px; cursor: pointer;
@@ -23,7 +33,7 @@
     }
     #toolbar button:hover { background: #1f2c3f; border-color: #3d5273; }
     #panel {
-      position: fixed; right: 12px; top: 52px; width: 420px; max-height: 76vh; overflow: auto;
+      position: fixed; right: 12px; top: 118px; width: 420px; max-height: 74vh; overflow: auto;
       display: none; background: #0e1622ee; border: 1px solid #2b3a52; border-radius: 8px;
       color: #c8d4e6; font: 12px/1.6 Consolas, "Microsoft YaHei", monospace; padding: 10px 12px;
     }
@@ -74,6 +84,7 @@
   <div id="mode-bar" data-testid="mode-bar" style="position:fixed;left:0;right:0;top:0;z-index:95;background:#0c1524;display:flex;gap:6px;padding:4px;border-bottom:1px solid #22314a">
   <span>项目/版本: unifiedsystem v2</span>
   <button data-mode="design">设计</button><button data-mode="validate">校验</button><button data-mode="generate">生成</button><button data-mode="test">测试</button><button data-mode="review">审查</button><button data-mode="publish">发布</button><button data-mode="observe">观测</button>
+  <button id="btn-fit-view" title="适应全部内容">适应画布</button><button id="btn-zoom-in" title="放大">＋</button><button id="btn-zoom-out" title="缩小">－</button><button id="btn-entot-panel" title="显示/隐藏只读调试面板">调试 ENOT</button>
   <button id="cmd-palette-btn">命令面板</button><span id="status-bar">待机</span>
   <button id="btn-collapse-side">折叠左栏</button><button id="btn-collapse-bottom">折叠底栏</button>
 </div>

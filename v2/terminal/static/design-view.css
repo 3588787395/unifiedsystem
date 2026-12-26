@@ -12,7 +12,7 @@
 .pdv-btn.active { background: #1b3a5c; border-color: #5b8def; color: #fff; }
 .pdv-body { flex: 1 1 auto; display: flex; min-height: 0; }
 .pdv-left { flex: 0 0 218px; overflow: auto; padding: 10px; background: #0a111c; border-right: 1px solid #1c2a40; }
-.pdv-right { flex: 0 0 250px; overflow: auto; padding: 12px; background: #0a111c; border-left: 1px solid #1c2a40; }
+.pdv-right { flex: 0 0 300px; overflow: auto; padding: 12px; background: #0a111c; border-left: 1px solid #1c2a40; }
 .pdv-stage { flex: 1 1 auto; position: relative; min-width: 0; background: radial-gradient(circle at 50% 40%, #0b1422 0%, #070b12 72%); overflow: hidden; }
 .pdv-sec { margin-bottom: 12px; }
 .pdv-h { color: #e8eef8; font-weight: bold; font-size: 11px; margin: 8px 0 6px; display: flex; align-items: center; justify-content: space-between; }
@@ -97,10 +97,10 @@
 .pdv-chip.port { color: #9ec5ff; border-color: #314e7a; }
 .pdv-chip:hover { border-color: #5b8def; }
 .pdv-portlist { display: flex; flex-direction: column; gap: 3px; margin: 4px 0 10px; }
-.pdv-portrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; border: 1px solid #1f2e45; border-radius: 4px; padding: 2px 6px; background: #0c1624; font-size: 10.5px; cursor: pointer; }
+.pdv-portrow { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 2px 6px; border: 1px solid #1f2e45; border-radius: 4px; padding: 3px 6px; background: #0c1624; font-size: 10.5px; cursor: pointer; }
 .pdv-portrow:hover, .pdv-portrow.active { border-color: #5b8def; background: #12233a; }
-.pdv-portrow code { color: #b9cce8; }
-.pdv-portrow span { color: #6f83a2; font-size: 9.5px; white-space: nowrap; }
+.pdv-portrow code { color: #b9cce8; flex: 1 1 100%; word-break: break-all; }
+.pdv-portrow span { color: #9bb0cc; font-size: 9.5px; white-space: normal; line-height: 1.35; }
 .pdv-sep { height: 1px; background: #1d2b40; margin: 10px 0; }
 .pdv-note { color: #8ea2c0; font-size: 11px; line-height: 1.6; }
 .pdv-rule-detail { background: #0e1828; border: 1px solid #2b3a52; border-radius: 6px; padding: 8px; margin-bottom: 8px; }

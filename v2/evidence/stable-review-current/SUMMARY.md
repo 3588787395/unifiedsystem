@@ -1,20 +1,20 @@
 # 统一体系统 v2 · 人类审核包（DRAFT / UNSIGNED）
 
-- 绑定候选提交：`2dbaf621db83b0a9e7e05bd391e95bc2891dd459`（`main`）
+- 绑定候选提交：`a0aad5f6f7b1b372ac69ee087f97be57534232b9`（`main`）
 - 工作树 clean：`False`
-- 生成时间：2026-12-26T01:25:07+08:00
+- 生成时间：2026-12-26T06:04:28+08:00
 - 状态：**DRAFT / 未签署** · 发布标签：**RC / 非稳定版**
 - 稳定版放行结论：**阻塞（3 / 3 意见不同意现在直接标为稳定版）**
 
 ## 门禁事实
 
-- 全量 pytest：`819 passed`（来源：—）
-- manifest gate：`175 pairs / 0 violations`
+- 全量 pytest：`825 passed`（来源：—）
+- manifest gate：`181 pairs / 0 violations`
 - claims：`400/404 pass, 4 open, 0 fail`
 - oracle：`17 份, mutation=True`
 - CI：`{'R1': True, 'R2': True, 'R3': True, 'R4': True, 'R5': True, 'R6': True, 'R7': True}`
 - E2E：`50/50 all_ok=True`
-- 冻结锁：`LOCK_MISMATCH`，失配文件 `75`
+- 冻结锁：`LOCK_MISMATCH`，失配文件 `80`
 - 人类审批：最近 30 提交中 Agent 30，人类签署决策 0
 - 唯一清单：共 219 行；待独立轮 60、部分 63、不符合 10
 - 效果审核（实机）：`19/19 步通过`，`all_ok=True`，新实例 `effect.review_v1`，截图 13 张，被拦 0 条

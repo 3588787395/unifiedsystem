@@ -64,7 +64,9 @@
     if ((b.produce || []).length) builtUi.out_port = { field: 'produce' };
     if ((b.timer || []).length) builtUi.timer = { field: 'timer' };
     if ((b.children || []).length) builtUi.children = { field: 'children' };
-    b.ui = builtUi;
+    // 模块勾选必须真实生效：关闭 UI 时不生成 ui（后端 R7 结构强制将拒绝该配置，不能悄悄补齐）
+    const uiBox = document.querySelector('#wb-form input[data-mod="ui"]');
+    if (uiBox && !uiBox.checked) delete b.ui; else b.ui = builtUi;
     if (s) s.name = s.name || outStream;
     bodyEdit.value = JSON.stringify(b, null, 2); streamEdit.value = s ? JSON.stringify(s, null, 2) : '';
     return { body: b, streams: s && s.name ? [s] : [] };

@@ -84,7 +84,7 @@ def run(out_dir: Path = DEFAULT_OUT, instance_id: str = "effect.review_v1") -> d
             now = engine.clock()
             cfg_now = runtime.get("config") or {}
             from v2.seal.port_linter import lint_ports
-            from v2.runtime.observation_window import observation_window
+            from v2.runtime.observation_window import observation_window, engine_overview, timer_stats
             ports = [{"name": st.get("name"), "family": st.get("portFamily") or st.get("port_family"),
                       "direction": st.get("direction"), "role": st.get("topologyRole"),
                       "backpressure": st.get("backpressure")}
@@ -106,8 +106,8 @@ def run(out_dir: Path = DEFAULT_OUT, instance_id: str = "effect.review_v1") -> d
                     "snapshot_bytes": len(inst.snapshot_bytes()) if hasattr(inst, "snapshot_bytes") else 0,
                     "state": getattr(inst, "state", None),
                 }
-            sample = {"observation": observation_window(engine), "counters": engine.counters,
-                      "timer": engine.timer.stats(), "graph_version": engine.graph_version,
+            sample = {"now": now, "observation": observation_window(engine), "counters": engine.counters,
+                      "timer": timer_stats(engine), "graph_version": engine.graph_version, "engine": engine_overview(engine),
                       "op_trace": op_trim, "event_trace": ev_trim,
                       "port_errors": lint.get("problems") or [], "ports": ports, "port_refs": refs,
                       "fn_trace": [{"body": x.get("body"), "fn_calls": 1, "elapsed_ms": x.get("elapsed_ms"),
@@ -122,7 +122,7 @@ def run(out_dir: Path = DEFAULT_OUT, instance_id: str = "effect.review_v1") -> d
         ticks = 0
         while not stop.is_set():
             try:
-                engine.tick(); engine.deliver()
+                engine.step()
                 ticks += 1
                 if ticks % 200 == 1:
                     publish_runtime_sample()

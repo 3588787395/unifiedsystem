@@ -37,17 +37,67 @@
 
   // 只读调试快照：供真实交互走查断言画布图元与结界同步（不参与绘制/不读配置）
   window.__debugENTOT = () => fetch('/api/debug/entot').then((r) => r.json());
-  window.__terminalDebug = () => ({
+  const VSTYLE_KEYS = ['schema', 'schema_color', 'marker', 'bp', 'port_family', 'sem', 'event_kind', 'event_marker'];
+  function applyVStyle(p) {
+    if (p && p.vstyle && !p.__vstyle) {
+      const parts = String(p.vstyle).split('|');
+      VSTYLE_KEYS.forEach((k, i) => { if (parts[i] && p[k] === undefined) p[k] = parts[i]; });
+      p.__vstyle = true;
+    }
+    return p;
+  }
+  function legendRows() {
+    const sh = prims.get('bubble.legend.sheet');
+    return ((sh && sh.rows) || []).map((r) => {
+      const [x, y, size, weight, color, legend_kind, legend_marker, legend_sem, ...rest] = String(r).split('|');
+      return { x: +x, y: +y, size: +size, weight, color, legend_kind, legend_marker, legend_sem, text: rest.join('|') };
+    });
+  }
+window.__terminalDebug = () => ({
     count: prims.size,
     cards: [...prims.values()].filter((p) => p.id && p.id.startsWith('card.') && p.id.endsWith('.frame')).length,
+    red_cards: [...prims.values()].filter((p) => p.id && p.id.startsWith('card.') && p.id.endsWith('.warn')).length,
     bubble: [...prims.values()].filter((p) => p.id && p.id.startsWith('bubble.')).map((p) => ({ id: p.id, text: p.text || p.label || '' })),
     blocked: [...prims.values()].filter((p) => p.id && p.id.startsWith('blocked.')).map((p) => ({ id: p.id, text: p.text || '' })),
     rule_chips: [...prims.values()].filter((p) => p.id && p.id.startsWith('bubble.protocol.rule.') && p.id.endsWith('.text')).length,
+    particles: [...prims.values()].filter((p) => p.animate === 'flow' && p.particle_path).length,
+    schema_colors: (() => { const m = {}; for (const p of prims.values()) { const sc = p.schema || (p.id && p.id.endsWith('.data.strip') ? p.id : ''); if (!sc) continue; const c = p.schema_color || p.color || ''; if (!c) continue; (m[sc] = m[sc] || { colors: [], count: 0 }); if (!m[sc].colors.includes(c)) m[sc].colors.push(c); m[sc].count += 1; } return m; })(),
+    event_kinds: (() => { const m = {}; for (const p of prims.values()) { if (p.animate !== 'flow') continue; const k = p.event_kind || ''; if (!k) continue; (m[k] = m[k] || { markers: [], count: 0, colors: [] }); const mk = p.marker || p.event_marker || 'circle'; if (!m[k].markers.includes(mk)) m[k].markers.push(mk); const c = p.schema_color || p.color || ''; if (c && !m[k].colors.includes(c)) m[k].colors.push(c); m[k].count += 1; } return m; })(),
+    port_families: (() => { const m = {}; for (const p of prims.values()) { if (p.animate === 'flow' || p.shape !== '圆') continue; const f = p.port_family || ''; if (!f) continue; const mk = p.marker || 'circle'; (m[f] = m[f] || { markers: [], count: 0 }); if (!m[f].markers.includes(mk)) m[f].markers.push(mk); m[f].count += 1; } return m; })(),
+    port_bps: (() => { const m = {}; for (const p of prims.values()) { if (!p.bp) continue; if (p.animate === 'flow') continue; m[p.bp] = (m[p.bp] || 0) + 1; } return m; })(),
+    sem_lines: (() => { const m = {}; for (const p of prims.values()) { if (p.shape !== '线段' || !p.id || (!p.id.startsWith('link.') && !p.id.startsWith('bubble.legend.'))) continue; const sem = p.sem || ''; if (!sem) continue; m[sem] = (m[sem] || 0) + 1; } return m; })(),
+    legend_texts: legendRows().map((it) => it.text || ''),
+    legend_marks: legendRows().filter((it) => it.legend_kind).length,
+    legend_box: (() => { const p = prims.get('bubble.legend.bg'); return p ? { x: p.x * cam.z + cam.x, y: p.y * cam.z + cam.y, w: (p.w || 0) * cam.z, h: (p.h || 0) * cam.z } : null; })(),
+    port_markers: [...prims.values()].filter((p) => p.id && (p.id.endsWith('.dot') || p.id.startsWith('port.')) && p.port_family).reduce((m, p) => { const k = p.port_family + ':' + (p.marker || 'circle'); m[k] = (m[k] || 0) + 1; return m; }, {}),
+    state_bars: [...prims.values()].filter((p) => p.shape === '进度条' && p.id && p.id.endsWith('.state.bar')).length,
+    timer_bars: [...prims.values()].filter((p) => p.shape === '进度条' && p.id && p.id.endsWith('.timer.bar')).length,
+    live_counters: [...prims.values()].filter((p) => p.id && p.id.endsWith('.counts')).map((p) => ({ id: p.id, text: p.text || '' })).slice(0, 20),
+    camera: { x: cam.x, y: cam.y, z: cam.z },
+    card_boxes: Object.fromEntries([...cardIndex.entries()].map(([k, r]) => [k, { x: r.x * cam.z + cam.x, y: r.y * cam.z + cam.y, w: r.w * cam.z, h: r.h * cam.z }])),
+    link_points: [...prims.values()].filter((p) => p.id && p.id.startsWith('link.') && p.shape === '线段').map((p) => ({ id: p.id, stream: p.stream || '', flow: p.flow, x: ((p.x + (p.x2 !== undefined ? p.x2 : p.x)) / 2) * cam.z + cam.x, y: ((p.y + (p.y2 !== undefined ? p.y2 : p.y)) / 2) * cam.z + cam.y })).slice(0, 80),
+    blocked_boxes: [...prims.values()].filter((p) => p.id && p.id.startsWith('blocked.') && p.id.endsWith('.box')).map((p) => ({ id: p.id, x: p.x * cam.z + cam.x, y: p.y * cam.z + cam.y, w: (p.w || 0) * cam.z, h: (p.h || 0) * cam.z })),
+    engine_frame: prims.has('runtime.engine.frame'),
+    engine_title: (prims.get('runtime.engine.title') || {}).text || '',
+    engine_last_op: (prims.get('runtime.engine.last_op') || {}).text || '',
+    engine_heartbeat: (() => { const p = prims.get('runtime.engine.heartbeat'); return p ? { animate: p.animate || '', running: !!p.running, color: p.color || '' } : null; })(),
+    engine_arrows: [...prims.values()].filter((p) => p.id && p.id.startsWith('runtime.engine.call.')).length,
+    engine_details: (prims.get('runtime.engine.frame') || {}).details || [],
+    timer_frame: prims.has('runtime.timer.frame'),
+    timer_title: (prims.get('runtime.timer.title') || {}).text || '',
+    timer_rows: [...prims.values()].filter((p) => p.id && p.id.startsWith('runtime.timer.row.')).map((p) => ({ id: p.id, text: p.text || '', y: p.y })),
+    timer_earliest: (() => { const p = prims.get('runtime.timer.earliest.box'); return p ? { x: p.x * cam.z + cam.x, y: p.y * cam.z + cam.y, w: (p.w || 0) * cam.z, h: (p.h || 0) * cam.z, stroke: p.stroke || '' } : null; })(),
+    timer_details: (prims.get('runtime.timer.frame') || {}).details || [],
+    timer_rings: [...prims.values()].filter((p) => p.shape === '定时器环').length,
+    timer_running_rings: [...prims.values()].filter((p) => p.shape === '定时器环' && p.running).length,
+    timer_ring_values: [...prims.values()].filter((p) => p.shape === '定时器环').map((p) => ({ id: p.id, value: p.value, running: !!p.running, kind: p.kind || '', remaining: p.remaining })),
+    engine_box: (() => { const p = prims.get('runtime.engine.frame'); return p ? { x: p.x * cam.z + cam.x, y: p.y * cam.z + cam.y, w: (p.w || 0) * cam.z, h: (p.h || 0) * cam.z } : null; })(),
+    timer_box: (() => { const p = prims.get('runtime.timer.frame'); return p ? { x: p.x * cam.z + cam.x, y: p.y * cam.z + cam.y, w: (p.w || 0) * cam.z, h: (p.h || 0) * cam.z } : null; })(),
   });
 
   function apply(op) {
     if (op.op === 'add' || op.op === 'update') {
-      prims.set(op.primitive.id, op.primitive);
+      prims.set(op.primitive.id, applyVStyle(op.primitive));
     } else if (op.op === 'remove') {
       prims.delete(op.id);
     } else if (op.op === 'move') {
@@ -70,6 +120,79 @@
     ctx.fillText(p.text || '', sx, sy);
   }
 
+  function drawLegendSheet(p, z) {
+    for (const it of legendRows()) {
+      const [sx, sy] = toScreen(it.x, it.y);
+      ctx.font = `${it.weight || 'normal'} ${(it.size || 10.6) * z * devicePixelRatio}px "Consolas", "Microsoft YaHei", monospace`;
+      ctx.fillStyle = it.color || '#c8d4e6'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText(it.text || '', sx, sy);
+    }
+  }
+
+  // 事件种类/端口族形状绘制：同一 kind/family 同形，不同 kind/family 不同形（ctx 已按像素坐标）
+  function markerPath(ctx, marker, cx, cy, r) {
+    ctx.beginPath();
+    if (marker === 'diamond') {
+      ctx.moveTo(cx, cy - r * 1.25); ctx.lineTo(cx + r * 1.15, cy); ctx.lineTo(cx, cy + r * 1.25); ctx.lineTo(cx - r * 1.15, cy); ctx.closePath();
+    } else if (marker === 'triangle') {
+      ctx.moveTo(cx, cy - r * 1.3); ctx.lineTo(cx + r * 1.18, cy + r * 0.95); ctx.lineTo(cx - r * 1.18, cy + r * 0.95); ctx.closePath();
+    } else if (marker === 'square') {
+      const q = r * 0.92; ctx.rect(cx - q, cy - q, q * 2, q * 2);
+    } else if (marker === 'hex' || marker === 'hexring') {
+      for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; const x = cx + Math.cos(a) * r * 1.18, y = cy + Math.sin(a) * r * 1.18; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); } ctx.closePath();
+    } else if (marker === 'star') {
+      for (let i = 0; i < 10; i++) { const rad = i % 2 ? r * 0.56 : r * 1.28; const a = -Math.PI / 2 + i * Math.PI / 5; const x = cx + Math.cos(a) * rad, y = cy + Math.sin(a) * rad; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); } ctx.closePath();
+    } else if (marker === 'pentagon') {
+      for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * 2 * Math.PI / 5; const x = cx + Math.cos(a) * r * 1.15, y = cy + Math.sin(a) * r * 1.15; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); } ctx.closePath();
+    } else {
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    }
+  }
+
+  function drawMarker(ctx, p, cx, cy, r, z) {
+    const marker = p.marker || 'circle';
+    const color = p.color || p.schema_color || '#6ea8ff';
+    const outlineOnly = ['ring', 'hexring', 'timer_ring', 'dash_ring', 'double_ring', 'cross', 'diverge', 'converge'].includes(marker);
+    const lw = Math.max(1.2, r * (p.animate === 'flow' ? 0.48 : 0.52));
+    ctx.save();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    // 端口背压约束边框：block 粗实框 / drop 虚框 / buffer 双环（粒子不画）
+    if (p.bp && p.animate !== 'flow') {
+      const rr = r + Math.max(2.2, r * 0.55);
+      ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+      ctx.strokeStyle = color; ctx.lineWidth = Math.max(1.0, 1.35 * z);
+      if (String(p.bp) === 'drop') ctx.setLineDash([Math.max(2, 2.4 * z), Math.max(2, 2.0 * z)]);
+      else if (String(p.bp) === 'buffer') { ctx.lineWidth = Math.max(0.9, 1.1 * z); ctx.stroke(); ctx.beginPath(); ctx.arc(cx, cy, rr + Math.max(1.6, 1.7 * z), 0, Math.PI * 2); ctx.setLineDash([Math.max(1.5, 1.8 * z), Math.max(1.5, 1.8 * z)]); }
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+    if (marker === 'ring' || marker === 'hexring' || marker === 'double_ring') {
+      ctx.strokeStyle = color; ctx.lineWidth = lw;
+      if (marker === 'double_ring') { ctx.beginPath(); ctx.arc(cx, cy, r * 1.18, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(cx, cy, r * 0.58, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill(); }
+      else { markerPath(ctx, marker, cx, cy, r); ctx.stroke(); }
+    } else if (marker === 'timer_ring') {
+      ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.beginPath(); ctx.arc(cx, cy, r * 1.1, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy - r * 0.72); ctx.moveTo(cx, cy); ctx.lineTo(cx + r * 0.55, cy + r * 0.2); ctx.stroke();
+    } else if (marker === 'dash_ring') {
+      ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.setLineDash([Math.max(1.6, r * 0.55), Math.max(1.4, r * 0.42)]);
+      ctx.beginPath(); ctx.arc(cx, cy, r * 1.02, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    } else if (marker === 'cross') {
+      ctx.strokeStyle = color; ctx.lineWidth = lw; const q = r * 0.82;
+      ctx.beginPath(); ctx.moveTo(cx - q, cy - q); ctx.lineTo(cx + q, cy + q); ctx.moveTo(cx + q, cy - q); ctx.lineTo(cx - q, cy + q); ctx.stroke();
+    } else if (marker === 'diverge') {
+      ctx.strokeStyle = color; ctx.lineWidth = lw; const q = r * 0.92;
+      ctx.beginPath(); ctx.moveTo(cx - q * 0.2, cy - q); ctx.lineTo(cx + q * 0.85, cy); ctx.lineTo(cx - q * 0.2, cy + q);
+      ctx.moveTo(cx - q * 0.95, cy - q); ctx.lineTo(cx + q * 0.1, cy); ctx.lineTo(cx - q * 0.95, cy + q); ctx.stroke();
+    } else if (marker === 'converge') {
+      ctx.strokeStyle = color; ctx.lineWidth = lw; const q = r * 0.92;
+      ctx.beginPath(); ctx.moveTo(cx - q * 0.85, cy - q); ctx.lineTo(cx + q * 0.2, cy); ctx.lineTo(cx - q * 0.85, cy + q);
+      ctx.moveTo(cx + q * 0.1, cy - q); ctx.lineTo(cx - q * 0.68, cy); ctx.lineTo(cx + q * 0.1, cy + q); ctx.stroke();
+    } else {
+      markerPath(ctx, marker, cx, cy, r); ctx.fillStyle = color; ctx.fill();
+    }
+    if (p.stroke && marker === 'circle') { ctx.strokeStyle = p.stroke; ctx.lineWidth = (p.strokeWidth || 1) * z; ctx.stroke(); }
+    ctx.restore();
+  }
+
   function draw(p) {
     if (!showGate && p.id && p.id.startsWith('gate.')) return;  // 覆盖面板由工具栏按钮控制显隐
     const [sx, sy] = toScreen(p.x, p.y);
@@ -85,7 +208,7 @@
         ctx.arcTo(sx, sy, sx + w, sy, r);
         ctx.closePath();
         if (p.color) { ctx.fillStyle = p.color; ctx.fill(); }
-        if (p.stroke) { ctx.strokeStyle = p.stroke; ctx.lineWidth = (p.strokeWidth || 1) * z; ctx.stroke(); }
+        if (p.stroke) { ctx.strokeStyle = p.stroke; ctx.lineWidth = (p.strokeWidth || 1) * z; if (p.dash) ctx.setLineDash(p.dash.map(v => v * z)); ctx.stroke(); ctx.setLineDash([]); }
         if (p.label && !p.hideLabel) drawText({ x: p.x + 3, y: p.y + 3, text: p.label }, 9, p.labelColor || '#070b12', 'bold');
         break;
       }
@@ -96,11 +219,31 @@
         break;
       }
       case '圆': {
-        ctx.beginPath();
-        ctx.arc(sx, sy, Math.max(1, (p.r || 3) * z), 0, Math.PI * 2);
-        ctx.fillStyle = p.color || '#6ea8ff';
-        ctx.fill();
-        if (p.stroke) { ctx.strokeStyle = p.stroke; ctx.lineWidth = (p.strokeWidth || 1) * z; ctx.stroke(); }
+        if (p.animate === 'pulse') {
+          // 引擎心跳：真实 RuntimeSample 活跃时由终端绘制的脉动环（不参与业务判断）
+          const ph = (performance.now() / 1000) % 1;
+          ctx.save(); ctx.strokeStyle = p.color || '#29b6f6';
+          ctx.globalAlpha = 1 - ph; ctx.lineWidth = 1.6 * z;
+          ctx.beginPath(); ctx.arc(sx, sy, Math.max(2, (p.r || 8) * z) * (1 + ph * 0.9), 0, Math.PI * 2); ctx.stroke();
+          ctx.globalAlpha = 1; ctx.fillStyle = p.color || '#29b6f6';
+          ctx.beginPath(); ctx.arc(sx, sy, Math.max(1.5, (p.r || 8) * z * 0.45), 0, Math.PI * 2); ctx.fill();
+          ctx.restore(); break;
+        }
+        let cx = sx, cy = sy;
+        if (p.animate === 'flow' && Array.isArray(p.particle_path) && p.particle_path.length > 1) {
+          // 纯视觉动画：沿元统一体给出的折线路径循环流动（相位/速度均由渲染帧下发的真实流量决定）
+          const pts = p.particle_path;
+          const t = (((p.particle_phase || 0) + (performance.now() / 1000) * (p.particle_speed || 0.1)) % 1 + 1) % 1;
+          let total = 0; const seg = [];
+          for (let i = 0; i < pts.length - 1; i++) { const d = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); seg.push(d); total += d; }
+          let remain = t * (total || 1); let qx = pts[0][0], qy = pts[0][1];
+          for (let i = 0; i < seg.length; i++) {
+            if (remain <= seg[i] || i === seg.length - 1) { const u = seg[i] ? Math.min(1, remain / seg[i]) : 0; qx = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * u; qy = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * u; break; }
+            remain -= seg[i];
+          }
+          [cx, cy] = toScreen(qx, qy);
+        }
+        drawMarker(ctx, p, cx, cy, Math.max(1.2, (p.r || 3) * z), z);
         break;
       }
       case '贝塞尔曲线': {
@@ -126,8 +269,30 @@
         ctx.stroke(); ctx.setLineDash([]);
         break;
       }
+      case '箭头': {
+        const [sx2, sy2] = toScreen(p.x2 || 0, p.y2 || 0);
+        const dx = sx2 - sx, dy = sy2 - sy, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len, hs = 6 * z;
+        ctx.save(); ctx.strokeStyle = p.stroke || '#29b6f6'; ctx.fillStyle = p.stroke || '#29b6f6'; ctx.lineWidth = (p.strokeWidth || 1.2) * z;
+        if (p.dash) ctx.setLineDash(p.dash.map(v => v * z));
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx2 - ux * hs * 0.8, sy2 - uy * hs * 0.8); ctx.stroke(); ctx.setLineDash([]);
+        ctx.beginPath(); ctx.moveTo(sx2, sy2); ctx.lineTo(sx2 - ux * hs - uy * hs * 0.55, sy2 - uy * hs + ux * hs * 0.55); ctx.lineTo(sx2 - ux * hs + uy * hs * 0.55, sy2 - uy * hs - ux * hs * 0.55); ctx.closePath(); ctx.fill();
+        ctx.restore(); break;
+      }
+      case '定时器环': {
+        const r = Math.max(3, (p.r || 9) * z), v = Math.max(0, Math.min(1, Number(p.value) || 0));
+        ctx.save(); ctx.lineCap = 'round';
+        ctx.strokeStyle = '#26364d'; ctx.lineWidth = Math.max(2, 2.8 * z);
+        ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = p.running ? (p.color || '#e0b341') : '#7a6a3a'; ctx.lineWidth = Math.max(2.2, 3.2 * z);
+        if (!p.running) ctx.setLineDash([Math.max(2, 2.4 * z), Math.max(2, 2.0 * z)]);
+        ctx.beginPath(); ctx.arc(sx, sy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * v); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = p.running ? (p.color || '#e0b341') : '#8a7a4d';
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + Math.cos(-Math.PI / 2 + Math.PI * 2 * v) * r * 0.62, sy + Math.sin(-Math.PI / 2 + Math.PI * 2 * v) * r * 0.62); ctx.lineTo(sx, sy); ctx.fill();
+        ctx.beginPath(); ctx.arc(sx, sy, Math.max(1.2, 1.8 * z), 0, Math.PI * 2); ctx.fill();
+        ctx.restore(); break;
+      }
       case '文字':
-        drawText(p, p.size, p.color, p.weight, p.align);
+        if (p.rows) drawLegendSheet(p, z); else drawText(p, p.size, p.color, p.weight, p.align);
         break;
       case '进度条': {
         const w = (p.w || 0) * z, h = (p.h || 6) * z;
@@ -186,6 +351,18 @@
     }
     for (const p of layerOrder()) draw(p);
     hud.textContent = `图元 ${prims.size} · 相机 (${cam.x.toFixed(0)}, ${cam.y.toFixed(0)}) ×${cam.z.toFixed(2)} · 帧 ${frameDigest.slice(0, 12)}`;
+    ensureParticleAnimation();
+  }
+
+  let animTimer = null;
+  function ensureParticleAnimation() {
+    if (animTimer !== null) return;
+    animTimer = setInterval(() => {
+      if (document.hidden) return;
+      for (const p of prims.values()) {
+        if ((p.animate === 'flow' && Array.isArray(p.particle_path)) || p.animate === 'pulse') { redraw(); break; }
+      }
+    }, 50);
   }
 
   // ---------------------------------------------------------------- 卡片详情（纯展示）
@@ -270,11 +447,34 @@
   }
 
   function showPrimitive(p) {
+    if (p && p.id && p.id.startsWith('link.')) {
+      const eid = p.id.replace(/\.seg\.\d+$/, '');
+      const merged = Object.assign({}, p);
+      for (const q of [prims.get(eid), prims.get(eid + '.label')]) if (q) Object.assign(merged, q);
+      p = merged;
+    }
     const lines = [];
+    for (const d of (p.details || [])) {
+      const i = String(d).indexOf(':');
+      if (i > 0) lines.push({ k: String(d).slice(0, i), v: String(d).slice(i + 1).trim() });
+      else lines.push({ k: '运行事实', v: String(d) });
+    }
+    if (p.shape === '定时器环') {
+      lines.push({ k: '定时器', v: `${p.kind || '—'} · 剩余 ${p.remaining === null || p.remaining === undefined ? '—' : Number(p.remaining).toFixed(1) + 's'} / interval ${p.interval === null || p.interval === undefined ? '—' : Number(p.interval).toFixed(1) + 's'} · ${p.running ? '运行倒计时中' : '已配置待触发'}` });
+      lines.push({ k: '环填充', v: `${Math.round((Number(p.value) || 0) * 100)}%（弧形=剩余时间比例，实线=运行中，虚线=待触发）` });
+    }
     if (p.stroke || p.color) lines.push({ k: '颜色', v: String(p.stroke || p.color) });
+    if (p.schema) lines.push({ k: '数据类型', v: `${p.schema}（同 schema 同色；色值 ${p.schema_color || p.stroke || p.color || ''}）` });
+    if (p.event_kind) lines.push({ k: '事件种类', v: `${p.event_kind}（粒子/标记形状 ${p.event_marker || p.marker || 'circle'}）` });
+    if (p.port_family) lines.push({ k: '端口族', v: `${p.port_family}（标记 ${p.port_marker || p.marker || 'circle'}）` });
+    if (p.sem) lines.push({ k: '流语义 sem', v: String(p.sem) });
+    if (p.backpressure || p.port_bp) lines.push({ k: '背压约束', v: `${p.port_bp || p.backpressure}（端口边框：block 粗实 / drop 虚 / buffer 双环）` });
     if (p.stream) lines.push({ k: '流契约', v: String(p.stream) });
     if (p.src || p.dst) lines.push({ k: '方向', v: `${p.src || '?'} → ${p.dst || '?'}` });
-    if (p.dash) lines.push({ k: '断点', v: '红色虚线 / 断口标记' });
+    if (p.flow !== undefined) lines.push({ k: '实时流量', v: `${p.flow} 条（粒子速度 ${(0.10 + Math.min(Number(p.flow) || 0, 20) * 0.012).toFixed(2)}）` });
+    if (p.payload) lines.push({ k: '载荷语义', v: String(p.payload) });
+    if (p.link_kind) lines.push({ k: '连线类型', v: String(p.link_kind) });
+    if (p.dash) lines.push({ k: '线型', v: `dash ${JSON.stringify(p.dash)}（sem=${p.sem || 'snapshot/断流'}）` });
     if (p.w) lines.push({ k: '尺寸', v: `${Math.round(p.w)} × ${Math.round(p.h)}` });
     if (p.text) lines.push({ k: '文字', v: p.text });
     if (p.layer) lines.push({ k: '图层', v: p.layer });
@@ -302,7 +502,7 @@
         redraw();
       } else if (data.kind === 'Snapshot') {
         prims.clear();
-        for (const p of data.primitives) prims.set(p.id, p);
+        for (const p of data.primitives) prims.set(p.id, applyVStyle(p));
         frameDigest = data.digest || '';
         rebuildCardIndex();
         if (autoFit && prims.size > 10) { fitScene(); autoFit = false; }
@@ -359,6 +559,22 @@
     redraw();
   });
 
+  document.getElementById('btn-fit-view')?.addEventListener('click', () => { autoFit = false; fitScene(); redraw(); });
+  document.getElementById('btn-entot-panel')?.addEventListener('click', () => {
+    const el = document.getElementById('entot-panel'); if (!el) return;
+    el.style.display = (el.style.display === 'none') ? 'block' : 'none';
+    if (el.style.display === 'none' && window.__wbRefresh) { /* keep state polling intact */ }
+  });
+  function zoomAround(factor) {
+    const mx = window.innerWidth / 2, my = window.innerHeight / 2;
+    autoFit = false;
+    cam.x = mx - (mx - cam.x) * factor;
+    cam.y = my - (my - cam.y) * factor;
+    cam.z = Math.max(0.2, Math.min(3.0, cam.z * factor));
+    redraw();
+  }
+  document.getElementById('btn-zoom-in')?.addEventListener('click', () => zoomAround(1.18));
+  document.getElementById('btn-zoom-out')?.addEventListener('click', () => zoomAround(1 / 1.18));
   document.getElementById('btn-protocol').addEventListener('click', () => {
     if (sock && sock.readyState === WebSocket.OPEN) sock.send(JSON.stringify({ type: 'protocol-table' }));
   });

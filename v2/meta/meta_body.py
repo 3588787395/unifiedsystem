@@ -12,11 +12,13 @@ import json
 from ..core.hash import canonical, digest, sha256_bytes
 from ..core.protocol import EVENT_KIND_PROBLEM, EVENT_KIND_TIMER, form_label, form_number, form_table
 from ..seal.body_form import derive
-from ..seal.formation import normalize_modules, validate
+from ..seal.formation import validate
 from . import canvas as cv
 from .assemble import assemble, flatten
 from ..ui import canvas_design as design
+from ..ui import meta_overlay as overlay
 from ..ui import boundary
+from ..ui import runtime_visual as runtime_viz
 from ..ui.protocol_visual import build_protocol_visual
 
 CONFIG_EVENT = "ConfigChange"
@@ -53,6 +55,7 @@ class MetaBody:
         # 与 state["配置库"] 分开——后者是**运行期事件**驱动的，没收到配置变更事件就必须是空的，
         # 否则「画布画出了从来没被配置过的东西」，证据链断在元统一体自己的 state 里。
         self.projection: dict[str, Any] = {}
+        self._runtime_ts: float = 0.0
         self.state: dict[str, Any] = {"配置库": {}, "索引": {}, "变更历史": [], "渲染状态": {}, "管线状态": {}, "证据": {}, "运行": {}, "快照": {}, "最近事件": {}, "异常": {}, "被拦配置": []}
 
     # ============================================================ fn（三件事）
@@ -79,6 +82,14 @@ class MetaBody:
                 out.append({"stream": PROBLEM_STREAM, "kind": EVENT_KIND_PROBLEM, "payload": {"ok": False, "rules": rules, "problems": problems, "config_digest": digest(config)}})
         elif kind == "RuntimeSample":
             self.state["运行"] = event.get("payload", {})
+            # v18.0 V3/V4/V11/V14/V19：真实运行期样本到达时，in/out 计数、state 填充、定时倒计时与异常必须同步重绘
+            try:
+                self._runtime_ts = float(event.get("ts") or 0.0)
+            except Exception:
+                self._runtime_ts = 0.0
+            frame = self._frame()
+            if frame.get("ops"):
+                out.append({"stream": FRAME_STREAM, "kind": "RenderFrame", "payload": frame})
         elif kind == "EvidenceUpdate":
             self.state["证据"].update(event.get("payload", {}).get("bodies", {}))
             out.append({"stream": FRAME_STREAM, "kind": "RenderFrame", "payload": self._frame()})
@@ -142,11 +153,15 @@ class MetaBody:
         config = self.state["配置库"] or self.projection or {}
         bodies = config.get("bodies") or []
         tests = self.state.get("证据", {})
-        runtime = self.state.get("运行", {}).get("counters", {})
+        runtime_full = self.state.get("运行", {}) if isinstance(self.state.get("运行"), dict) else {}
+        runtime = runtime_full.get("counters", {})
+        runtime_states = runtime_full.get("states") or {}
+        timer_running = ((runtime_full.get("timer") or {}).get("running") or []) if isinstance(runtime_full.get("timer"), dict) else []
         positions: dict[str, tuple[float, float]] = design.layout_positions(bodies)
         report = self.state.get("管线状态", {}).get("formation") or validate(config, self.declared_streams, None, 0.0)
         cycle_nodes, _back = design.graph_cycles(bodies)
         break_nodes = design.breakpoint_nodes(bodies, cycle_nodes)
+        streams_by_name = {str(s.get("name")): s for s in (config.get("streams") or []) if isinstance(s, dict) and s.get("name")}
         prims: list[dict[str, Any]] = []
         for index, body in enumerate(bodies):
             bid = body.get("id", f"<{index}>")
@@ -163,6 +178,8 @@ class MetaBody:
             elif not green:
                 failed = [k for k, ok in six.items() if not ok]
                 red_reason = "六件事未过: " + ",".join(sorted(failed))
+            # 实时 state 摘要 + 定时倒计时由 UI 派生（v18.0 V4/V11）
+            status_rt = overlay.runtime_status(body, bid, runtime_states, timer_running, self._runtime_ts)
             status = {
                 "green": green,
                 "verified": verified,
@@ -181,13 +198,16 @@ class MetaBody:
                 # v17.0 §4.3 异常（带严重度），由运行时判据算出，画布只画
                 "anomaly": anomaly,
                 "breakpoint": bid in break_nodes,
+                **status_rt,
             }
-            prims.extend(cv.card_primitives(body, ui_state, positions[bid], status))
+            prims.extend(cv.card_primitives(body, ui_state, positions[bid], status, stream_meta=streams_by_name))
+        # 引擎主循环 / TimerHeap / 卡片定时器环（真实 RuntimeSample 字段；缺样本时显示等待态）
+        prims.extend(runtime_viz.panels(runtime_full, bodies, positions, self._runtime_ts))
 
         # 进度 = 绿色统一体数 / 总数（U3，v18.0 §7.3 / V19「系统计算」）
         # 人看这一行就知道整体完成度；数字由元统一体从证据算出，不是终端猜的。
         total = len(bodies)
-        done = sum(1 for b in bodies if _is_green(tests.get(b.get("id", ""), {})))
+        done = sum(1 for b in bodies if overlay.is_green(tests.get(b.get("id", ""), {})))
         prims.append(
             cv.primitive(
                 "progress.board",
@@ -214,17 +234,20 @@ class MetaBody:
             for stream in anomaly.get("streams") or []
         }
         edges: list[dict[str, Any]] = []
+        bodies_by_id = {str(b.get("id", "")): b for b in bodies}
         for body in bodies:
             dst = str(body.get("id", ""))
             for item in body.get("subscribe") or []:
                 stream = item.get("stream", "")
                 src = produced_by.get(stream)
                 if src and dst in positions and src in positions:
-                    edges.append({"src": src, "dst": dst, "stream": stream, "particles": self.state["运行"].get("counters", {}).get(src, {}).get("out", 0), "payload": item.get("payload", ""), "backpressure": item.get("backpressure", "")})
+                    contract = streams_by_name.get(str(stream)) or {}
+                    particles = self.state["运行"].get("counters", {}).get(src, {}).get("out", 0)
+                    edges.append(overlay.edge_row(src, dst, stream, item, contract, bodies_by_id.get(dst), particles))
         subscribed = {it.get("stream", "") for b in bodies for it in (b.get("subscribe") or [])}
         orphans = [s for s in sorted(broken) if s not in subscribed and produced_by.get(s)]
-        links = design.route_edges(edges, bodies, positions, orphans, show_labels=False)
-        bounds = _bounds(positions, prims)
+        links = design.route_edges(edges, bodies, positions, orphans, show_labels=False, stream_meta=streams_by_name)
+        bounds = runtime_viz.bounds(positions, prims, cv.CARD_W, cv.CARD_H)
         gate_cfg = self.state.get("管线状态", {}).get("checked_config") or config
         prims.extend(cv.gate_panel_primitives(_gate_rows(gate_cfg, self.declared_streams)))
         model = boundary.build_model(config, report, tests, list(self.state.get("被拦配置") or []))
@@ -286,6 +309,10 @@ class MetaBody:
 
         纯派生（读 state 里的配置/证据/运行），不做新计算——终端只画。
         """
+        cfg_t = self.state["配置库"] or self.projection or {}
+        rt_detail = overlay.runtime_detail(body_id, self.state.get("运行") or {}, cfg_t.get("bodies") or [], self._runtime_ts)
+        if rt_detail is not None:
+            return rt_detail
         body = next((b for b in (self.state["配置库"] or {}).get("bodies", []) if b.get("id") == body_id), None)
         evidence = (self.state.get("证据") or {}).get(body_id) or {}
         counters = (self.state.get("运行") or {}).get("counters", {}).get(body_id, {})
@@ -294,6 +321,9 @@ class MetaBody:
             return {"kind": "Detail", "id": body_id, "lines": [{"k": "错误", "v": "配置中无此统一体", "cls": "bad"}]}
         lines.append({"k": "形态", "v": f"F{form_number(body):02d} {form_label(form_number(body))}"}); lines.append({"k": "角色", "v": str(body.get("role") or "—")})
         lines.append({"k": "fn", "v": str(body.get("fn") or "—")}); lines.append({"k": "in / out", "v": f"{counters.get('in', 0)} / {counters.get('out', 0)}"})
+        cfg_now = self.state["配置库"] or self.projection or {}
+        contracts_now = {str(c.get("name")): c for c in (cfg_now.get("streams") or []) if isinstance(c, dict)}
+        lines.extend(overlay.port_detail_lines(body, contracts_now))
         six = evidence.get("six") or {}
         for name, label in cv.SIX_LABELS:
             passed = six.get(name)
@@ -307,27 +337,18 @@ class MetaBody:
         # U2（v18.0 §6.2 V10「点开卡片」六项）：补齐 state / 事件 / 异常 / 测试 / 配置来源
         lines.append({"k": "— 配置来源 —", "v": str(body.get("source") or "—")}); state_obj = body.get("state")
         if state_obj: lines.append({"k": "state schema", "v": f"{state_obj.get('schema')} v{state_obj.get('version')}"})
+        lines.extend(overlay.live_state_line(self.state.get("运行") or {}, body_id))
+        ports_n = len(body.get("subscribe") or []) + len(body.get("produce") or [])
+        green_n = bool(six) and all(six.values())
+        lines.append({"k": "性质", "v": f"化合价(端口)={ports_n} · 稳定性={'绿(全过)' if green_n else '需关注'} · 反应性={counters.get('out', 0)} 次产出"})
         live = (self.state.get("快照") or {}).get(body_id)
         lines.append({"k": "state 快照", "v": (live if live else "未初始化（无快照）"), "cls": "" if live else "bad"})
         recent = (self.state.get("最近事件") or {}).get(body_id) or []
         lines.append({"k": "最近事件", "v": f"{len(recent)} 条" + (f"：{' | '.join(recent[-3:])}" if recent else "")})
-        anomaly = (self.state.get("异常") or {}).get(body_id)
-        if anomaly:
-            lines.append({"k": "异常原因", "v": f"[{anomaly.get('severity')}] {anomaly.get('message')}", "cls": "bad" if anomaly.get("severity") == "错误" else "warn"})
-            # v18.0 §6.2「点开异常红框」五项：什么异常 / 持续多久 / 最近输入 / 最近输出 / 建议检查什么
-            triggered = [name for name, on in (anomaly.get("rules") or {}).items() if on]
-            lines.append({"k": "异常规则", "v": ", ".join(triggered) or "—", "cls": "bad"})
-            since, now = anomaly.get("since"), anomaly.get("now")
-            held = f"{float(now) - float(since):.1f}s" if since is not None and now is not None else "—（本条规则无时间维度）"
-            lines.append({"k": "持续多久", "v": held})
-            lines.append({"k": "最近输入", "v": str(anomaly.get("in", 0))})
-            lines.append({"k": "最近输出", "v": str(anomaly.get("out", 0))})
-            lines.append({"k": "建议检查", "v": str(anomaly.get("hint") or "—"), "cls": "warn"})
-        else:
-            lines.append({"k": "异常原因", "v": "无", "cls": "ok"})
+        lines.extend(overlay.anomaly_detail_lines((self.state.get("异常") or {}).get(body_id)))
         test_detail = evidence.get("detail", {}).get("tests")
         lines.append({"k": "测试详情", "v": str(test_detail) if test_detail else ("通过" if evidence.get("test_ok") else "未记录"), "cls": "ok" if evidence.get("test_ok") else "bad"})
-        lines.append({"k": "— 连线 —", "v": ", ".join(_refs(body.get("subscribe"))) or "—（无输入）"})
+        lines.append({"k": "— 连线 —", "v": ", ".join(overlay.refs(body.get("subscribe"))) or "—（无输入）"})
         lines.append({"k": "— 异常红框 —", "v": str(evidence.get("detail", {}).get("red_reason") or "无" ), "cls": "bad" if evidence.get("detail", {}).get("red_reason") else ""})
         return {"kind": "Detail", "id": body_id, "lines": lines}
 
@@ -350,43 +371,8 @@ class MetaBody:
         return {"kind": "ProtocolTable", "table": {"rules": rules, "forms": forms, "visual": visual}}
 
 
-def _refs(items: Any) -> list[str]:
-    if not isinstance(items, list):
-        return []
-    return [i.get("stream", "") if isinstance(i, dict) else str(i) for i in items]
-
-
-def _is_green(evidence: dict[str, Any]) -> bool:
-    """六件事全过 = 绿卡（进度分子的唯一判据，v18.0 §7.3）。"""
-    six = evidence.get("six") or {}
-    return bool(six) and all(six.values())
-
-
-def _modules_on(body: dict[str, Any]) -> dict[str, bool]:
-    """逐体 M1–M11 开关：把 `modules` 块归一化为**词键**（缺省 / 缺项一律视为开，防御式读取）。
-
-    返回键为词键（subscribe/produce/…），与配置块及 normalize_modules 规范一致；
-    M1–M11 只是显示标签，不参与查表，避免 M 码 / 词键错配导致 chip 恒为全开。
-    """
-    try:
-        return dict(normalize_modules(body.get("modules"), body.get("id") or "<unknown>"))
-    except ValueError:
-        return {word: True for _, word in cv.MODULE_LABELS}
-
-
 def _gate_rows(config: dict[str, Any], declared: set[str]) -> list[dict[str, Any]]:
     """同步闸门/协议行：对配置跑 formation.validate，逐体取形态号与过/不过。"""
     report = validate(config, declared, None, 0.0)
     failed = {p.get("where") for p in report["problems"]}
-    return [{"id": b.get("id", ""), "form": f"F{form_number(b):02d}", "pass": b.get("id", "") not in failed, "modules": _modules_on(b)} for b in config.get("bodies") or []]
-
-
-def _bounds(positions: dict[str, tuple[float, float]], prims: list[dict[str, Any]]) -> dict[str, float]:
-    if not positions:
-        return {"x": 60.0, "y": 60.0, "w": 900.0, "h": 520.0}
-    xs = [p[0] for p in positions.values()]
-    ys = [p[1] for p in positions.values()]
-    x0, y0 = min(xs) - 16, min(ys) - 74
-    x1 = max(xs) + cv.CARD_W + 16
-    y1 = max(ys) + cv.CARD_H + 104
-    return {"x": x0, "y": y0, "w": max(x1 - x0, 600.0), "h": max(y1 - y0, 400.0)}
+    return [{"id": b.get("id", ""), "form": f"F{form_number(b):02d}", "pass": b.get("id", "") not in failed, "modules": overlay.modules_on(b)} for b in config.get("bodies") or []]

@@ -57,7 +57,7 @@
 - `test_port_linter.py` — 14 用例，sha256 `31e6721f90e29725…`，mtime_ns `1798161837855398000`
 - `test_viz_template_check.py` — 31 用例，sha256 `7d8476b476cc0707…`，mtime_ns `1798189616275335000`
 
-## L4 白盒（36 文件 / 327 用例）
+## L4 白盒（36 文件 / 334 用例）
 
 - `test_engine.py` — 12 用例，sha256 `859de97fd242fc3f…`，mtime_ns `1797599962677743000`
 - `test_stage2_fullspace.py` — 15 用例，sha256 `7b4cc0cb227f9ca4…`，mtime_ns `1797601359405581000`
@@ -66,8 +66,8 @@
 - `test_materializer.py` — 11 用例，sha256 `deee7c85550d0929…`，mtime_ns `1797599962702374000`
 - `test_dashboard_view.py` — 28 用例，sha256 `1ebd65f8c1cf26de…`，mtime_ns `1798185639757204000`
 - `test_protocol_visual.py` — 7 用例，sha256 `cedb9529709198a7…`，mtime_ns `1798185639685098000`
-- `test_ui_visualization.py` — 9 用例，sha256 `e271f3c00ca68be5…`，mtime_ns `1797599962734984000`
-- `test_terminal_contract.py` — 5 用例，sha256 `9c841f50972df74a…`，mtime_ns `1797905344550274000`
+- `test_ui_visualization.py` — 15 用例，sha256 `4a30559608b7da09…`，mtime_ns `1798241731903423000`
+- `test_terminal_contract.py` — 6 用例，sha256 `958f78889f0c8432…`，mtime_ns `1798235109285816000`
 - `test_st2_six_names.py` — 3 用例，sha256 `56a6be1ba939c7c6…`，mtime_ns `1798185639727010000`
 - `test_governance.py` — 17 用例，sha256 `d5a174836c736c4d…`，mtime_ns `1797599962695023000`
 - `test_lock_rework.py` — 45 用例，sha256 `30c73488ef9aebd9…`，mtime_ns `1797599962698797000`

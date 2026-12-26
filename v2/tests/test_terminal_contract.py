@@ -44,3 +44,15 @@ def test_terminal_body_consumes_test_results_as_observation():
     _, out = body.fn(None, {"kind": "TestResultEvent", "payload": payload}, None)
     assert out == []
     assert body.state["tests"] == [payload]
+
+
+def test_terminal_sink_coalesces_frames_without_dropping_delta_ops():
+    """慢客户端合并多帧时 ops 必须按序累积，不能只保留最后一帧导致差分链缺 add/remove。"""
+    sink = terminal_server.ExportSink()
+    sink.offline = False; sink.loop = object(); sink._scheduled = True
+    sink.on_frame({"ops": [{"op": "add", "primitive": {"id": "card.a.frame"}}], "digest": "f1"})
+    sink.on_frame({"ops": [{"op": "add", "primitive": {"id": "card.b.frame"}},
+                           {"op": "remove", "id": "old.x"}], "digest": "f2"})
+    assert [op["op"] for op in sink._pending_ops] == ["add", "add", "remove"]
+    assert [op.get("primitive", {}).get("id") for op in sink._pending_ops[:2]] == ["card.a.frame", "card.b.frame"]
+    assert sink._pending_digest == "f2"

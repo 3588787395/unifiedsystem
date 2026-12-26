@@ -58,24 +58,48 @@ def build_protocol_visual(
         for i, item in enumerate(body.get("subscribe") or []):
             s = _stream(item)
             sm = stream_meta.get(s, {})
+            schema = str(sm.get("schema") or "")
+            sem = item.get("payload") or sm.get("payloadSemantics") or sm.get("payload_semantics") or "snapshot"
+            bp = item.get("backpressure") or sm.get("backpressure") or "block"
+            pstyle = design.port_style(s, schema, sem, bp, "in", body, sm, item if isinstance(item, dict) else None)
             in_ports.append({
                 "i": i,
                 "stream": s,
-                "backpressure": item.get("backpressure") or sm.get("backpressure") or "block",
+                "backpressure": bp,
                 "filter": item.get("filter") or {},
                 "external": s not in produced,
                 "producer": produced.get(s, ""),
+                "schema": schema,
+                "schema_short": design.schema_short(schema),
+                "schema_color": pstyle["schema_color"],
+                "sem": pstyle["sem"],
+                "event_kind": pstyle["event_kind"],
+                "port_family": pstyle["family"],
+                "marker": pstyle["marker"],
+                "bp": pstyle["bp"],
             })
         out_ports = []
         for i, item in enumerate(body.get("produce") or []):
             s = _stream(item)
             sm = stream_meta.get(s, {})
+            schema = str(sm.get("schema") or "")
+            sem = item.get("payload") or sm.get("payloadSemantics") or sm.get("payload_semantics") or "snapshot"
+            bp = item.get("backpressure") or sm.get("backpressure") or "block"
+            pstyle = design.port_style(s, schema, sem, bp, "out", body, sm, item if isinstance(item, dict) else None)
             out_ports.append({
                 "i": i,
                 "stream": s,
-                "payload": item.get("payload") or sm.get("payloadSemantics") or "",
-                "backpressure": sm.get("backpressure") or "",
+                "payload": sem,
+                "backpressure": bp,
                 "consumers": [str(b.get("id")) for b in bodies for it in (b.get("subscribe") or []) if _stream(it) == s],
+                "schema": schema,
+                "schema_short": design.schema_short(schema),
+                "schema_color": pstyle["schema_color"],
+                "sem": pstyle["sem"],
+                "event_kind": pstyle["event_kind"],
+                "port_family": pstyle["family"],
+                "marker": pstyle["marker"],
+                "bp": pstyle["bp"],
             })
         timer = body.get("timer") or []
         nodes.append({
@@ -119,7 +143,7 @@ def build_protocol_visual(
                 "payload": item.get("payload") or sm.get("payloadSemantics") or "",
                 "backpressure": item.get("backpressure") or sm.get("backpressure") or "block",
             })
-    paths = design.route_paths(edge_specs, bodies, positions)
+    paths = design.route_paths(edge_specs, bodies, positions, stream_meta=stream_meta)
     edges: list[dict[str, Any]] = []
     used_ids: dict[str, int] = {}
     for path, spec in zip(paths, edge_specs):
@@ -143,6 +167,15 @@ def build_protocol_visual(
             "dst_port": path["dst_port"],
             "payload": spec.get("payload", ""),
             "backpressure": spec.get("backpressure", ""),
+            "schema": path.get("schema", ""),
+            "schema_short": design.schema_short(path.get("schema", "")),
+            "schema_color": path.get("schema_color", ""),
+            "event_kind": path.get("event_kind", ""),
+            "event_marker": path.get("event_marker", "circle"),
+            "sem": path.get("sem", "snapshot"),
+            "line_dash": design.SEM_DASH.get(str(path.get("sem") or "snapshot")),
+            "port_family": path.get("family", "Normal"),
+            "port_marker": path.get("family_marker", "circle"),
             "rules": edge_rules,
             "ports": {"from": {"node": path["src"], "index": path["src_port"]}, "to": {"node": path["dst"], "index": path["dst_port"]}},
         })
@@ -244,8 +277,12 @@ def build_protocol_visual(
             "forms": len(forms),
         },
         "legend": [
-            {"key": "port", "label": "端口断点（每条流独立插口）", "color": "#6ea8ff"},
-            {"key": "r9", "label": "R9 延迟打断点（闭环）", "color": "#e0b341"},
-            {"key": "broken", "label": "断流断口（红色虚线 + ✕）", "color": "#e74c3c"},
+            {"key": "port", "label": "端口断点（每条流独立插口）", "color": "#6ea8ff", "marker": "circle"},
+            {"key": "r9", "label": "R9 延迟打断点（闭环）", "color": "#e0b341", "marker": "diamond"},
+            {"key": "broken", "label": "断流断口（红色虚线 + ✕）", "color": "#e74c3c", "marker": "cross"},
+            {"key": "schema", "label": "颜色=数据类型（同 schema 同色）", "color": "#a78bfa", "marker": "circle"},
+            {"key": "kind", "label": "形状=事件种类（粒子同形）", "color": "#38bdf8", "marker": "diamond"},
+            {"key": "family", "label": "端口标记=端口族（●标准 ◎定时 ◇池读 ◈池写 ■控制 ◌观测 ◍跨进程）", "color": "#c8d4e6", "marker": "ring"},
+            {"key": "sem", "label": "线型 sem：实线 snapshot / 点线 delta / 虚线 command / 点划线 event", "color": "#c8d4e6", "sem": "command"},
         ],
     }

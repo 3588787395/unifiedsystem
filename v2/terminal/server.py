@@ -24,7 +24,7 @@ class ExportSink:
     """渲染帧出口：终端自身只登记收到的帧，不做任何加工。
 
     帧历史有界（默认 128 帧），并维护图元索引，避免全量 RenderFrame 无界堆积；
-    WebSocket 广播采用 latest-wins 合并，慢客户端不会拖垮服务线程。
+    WebSocket 广播采用合并发送：慢客户端积压的多帧 ops 按序合并、不丢任何 add/update/remove，避免差分链断裂。
     """
 
     MAX_FRAMES = 128
@@ -37,7 +37,8 @@ class ExportSink:
         self.loop: asyncio.AbstractEventLoop | None = None
         self.offline: bool = True
         self._lock = threading.Lock()
-        self._pending_payload: str | None = None
+        self._pending_ops: list[dict[str, Any]] = []
+        self._pending_digest: str = ""
         self._scheduled: bool = False
 
     def __getstate__(self) -> dict[str, Any]:
@@ -46,7 +47,8 @@ class ExportSink:
         state["loop"] = None
         state["clients"] = set()
         state["_scheduled"] = False
-        state["_pending_payload"] = None
+        state["_pending_ops"] = []
+        state["_pending_digest"] = ""
         return state
 
     def __setstate__(self, state: dict[str, Any]) -> None:
@@ -71,9 +73,9 @@ class ExportSink:
         self.frames_seen += 1
         if self.offline or self.loop is None:
             return
-        payload = json.dumps({"kind": FRAME_KIND, "ops": frame.get("ops", []), "digest": frame.get("digest", "")}, ensure_ascii=False)
         with self._lock:
-            self._pending_payload = payload
+            self._pending_ops.extend(frame.get("ops", []) or [])
+            self._pending_digest = str(frame.get("digest", ""))
             if self._scheduled:
                 return
             self._scheduled = True
@@ -86,11 +88,12 @@ class ExportSink:
     async def _flush_latest(self) -> None:
         while True:
             with self._lock:
-                payload = self._pending_payload
-                self._pending_payload = None
-                if payload is None:
+                if not self._pending_ops:
                     self._scheduled = False
                     return
+                ops, digest = self._pending_ops, self._pending_digest
+                self._pending_ops, self._pending_digest = [], ""
+            payload = json.dumps({"kind": FRAME_KIND, "ops": ops, "digest": digest}, ensure_ascii=False)
             await self._broadcast(payload)
 
     async def _broadcast(self, payload: str) -> None:
