@@ -1,7 +1,7 @@
 {
   "schema": "v2.interaction-audit.v1",
-  "generated_at": "2026-12-27T07:58:33+0800",
-  "commit": "44e0c29",
+  "generated_at": "2026-12-27T09:06:08+0800",
+  "commit": "bc9c5b2",
   "buttons": {
     "total": 82,
     "reactive": 82,
@@ -18,10 +18,10 @@
     "page_errors": []
   },
   "interaction": {
-    "steps_total": 94,
-    "steps_passed": 94,
+    "steps_total": 99,
+    "steps_passed": 99,
     "page_errors": [],
-    "source": "interaction-r93/interaction-report.json + interaction-r94/interaction-report.json + interaction-r95/interaction-report.json + interaction-r96/interaction-report.json + interaction-r97/r97-report.json + interaction-r98/r98-interaction-report.json + interaction-r99/r99-live-report.json + interaction-r100/r100-properties-report.json + interaction-r101/r101-provider-report.json",
+    "source": "interaction-r93/interaction-report.json + interaction-r94/interaction-report.json + interaction-r95/interaction-report.json + interaction-r96/interaction-report.json + interaction-r97/r97-report.json + interaction-r98/r98-interaction-report.json + interaction-r99/r99-live-report.json + interaction-r100/r100-properties-report.json + interaction-r101/r101-provider-report.json + interaction-r102/r102-derived-role-report.json",
     "r93": {
       "steps_passed": 26,
       "steps_total": 26
@@ -57,7 +57,18 @@
     "r101": {
       "steps_passed": 4,
       "steps_total": 4
+    },
+    "r102": {
+      "steps_passed": 5,
+      "steps_total": 5
     }
+  },
+  "r102_interaction": {
+    "steps_total": 5,
+    "steps_passed": 5,
+    "page_errors": [],
+    "source": "interaction-r102/r102-derived-role-report.json",
+    "all_ok": true
   },
   "r101_interaction": {
     "steps_total": 4,
@@ -313,6 +324,18 @@
     {
       "name": "03-r101-provider-restored.png",
       "caption": "R101 探针：清空 timer 恢复有状态角色，provider=builtin"
+    },
+    {
+      "name": "01-r102-derived-role-state.png",
+      "caption": "R102 探针：state 全部 body derived_role/role_source=derived，画布 role/徽标/dw-sub 均以推导角色为权威"
+    },
+    {
+      "name": "02-r102-derived-role-live-pool.png",
+      "caption": "R102 探针：仅填 timer=2,tick（不填 role）实时校验，卡片角色自动变为纯池且 sub/data-role 同步"
+    },
+    {
+      "name": "03-r102-derived-role-restored.png",
+      "caption": "R102 探针：清空 timer 后自动恢复有状态统一体，配置原 role 仅回退"
     }
   ],
   "notes": [
