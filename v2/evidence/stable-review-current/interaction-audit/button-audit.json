@@ -1079,7 +1079,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=142 · N 引擎体=16 · O 算子=20 · T 定时器=b77e2a93ec326f0d9222d0a6784c3cde0627b242fc1fd463c3a4335b735cfd66 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=130 · N 引擎体=16 · O 算子=20 · T 定时器=2b45267e28471c9dc00b14183779bf323042a57ff69d80e8148de20b7d1ec45c · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "toolbar",
       "found": true,
@@ -1108,7 +1108,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=150 · N 引擎体=16 · O 算子=20 · T 定时器=a6a5f845409bfa4971e1e84e23ddccb2900958ee18bdf84d9d6641c707511358 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=138 · N 引擎体=16 · O 算子=20 · T 定时器=cd048fb4e07599957e1016cc1846d50185109dfc5c95b77aa5e244d4a102fc3d · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "toolbar",
       "found": true,
@@ -1142,7 +1142,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=159 · N 引擎体=16 · O 算子=20 · T 定时器=b6cddf814052e3c78a5d88b20d431f10e1adab64685439a6400846aab86ecedc · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=147 · N 引擎体=16 · O 算子=20 · T 定时器=fb281eb396e8ac454f772fa2726731fc4a06caeca524e567531d613e5f1fecf1 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "toolbar",
       "found": true,
@@ -1153,11 +1153,11 @@
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/workbench/state"
+          "http://127.0.0.1:39875/api/workbench/state"
         ],
         [
           "GET",
-          "http://127.0.0.1:52741/api/workbench/designer"
+          "http://127.0.0.1:39875/api/workbench/designer"
         ]
       ],
       "errors": [],
@@ -1177,7 +1177,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=165 · N 引擎体=16 · O 算子=20 · T 定时器=4371cb8c8acb4111c6e83bd88e148614b9bd6716e03a28b332a059f1c7fae2da · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=153 · N 引擎体=16 · O 算子=20 · T 定时器=4cb68b35570a44e53c6b25e4b9d148a54cc65884e3eea8e72e22f537232d6fc7 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "mode",
       "found": true,
@@ -1208,7 +1208,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=172 · N 引擎体=16 · O 算子=20 · T 定时器=3dbe7a36500df043965926c2a612d2923294fb3d95edfa65a6379158095f73de · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=160 · N 引擎体=16 · O 算子=20 · T 定时器=db142bf82fd905bd7db05888359d42b7088e689ca24ada99b3bf220f1484b2d8 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "mode",
       "found": true,
@@ -1226,7 +1226,7 @@
       "requests": [
         [
           "POST",
-          "http://127.0.0.1:52741/api/workbench/validate"
+          "http://127.0.0.1:39875/api/workbench/validate"
         ]
       ],
       "errors": [],
@@ -1246,7 +1246,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=178 · N 引擎体=16 · O 算子=20 · T 定时器=fe935c6c12b06ef563f8aaac972c99e55b6fcd6ac6009b273cca2c64baa82641 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=166 · N 引擎体=16 · O 算子=20 · T 定时器=a58d542b81c02ce2bbf304baf61952d50eec8f90406f28c931f9491255761e1f · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "mode",
       "found": true,
@@ -1264,7 +1264,7 @@
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/workbench/compile"
+          "http://127.0.0.1:39875/api/workbench/compile"
         ]
       ],
       "errors": [],
@@ -1284,7 +1284,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=183 · N 引擎体=16 · O 算子=20 · T 定时器=e219e68e54e65b9c885ba347062717efe52ff1222792029b4b3be5c73cecb5f9 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=171 · N 引擎体=16 · O 算子=20 · T 定时器=6a7266708a7fc74ea583f71f3cf694b5ddc89157d73b81157c9203211ab6f6e6 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "mode",
       "found": true,
@@ -1302,7 +1302,7 @@
       "requests": [
         [
           "POST",
-          "http://127.0.0.1:52741/api/workbench/test"
+          "http://127.0.0.1:39875/api/workbench/test"
         ]
       ],
       "errors": [],
@@ -1322,7 +1322,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=188 · N 引擎体=16 · O 算子=20 · T 定时器=9ff9273ba0e4ed2fcbccb985f2eb14b3255be7ad81d50f968a007125c4b7a739 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=177 · N 引擎体=16 · O 算子=20 · T 定时器=a1eee6555c30e68e666e155c726926192b1ef9adcc5508ee33dd02b8f7135285 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "mode",
       "found": true,
@@ -1341,15 +1341,15 @@
       "requests": [
         [
           "POST",
-          "http://127.0.0.1:52741/api/workbench/artifact"
+          "http://127.0.0.1:39875/api/workbench/artifact"
         ],
         [
           "GET",
-          "http://127.0.0.1:52741/api/workbench/audit"
+          "http://127.0.0.1:39875/api/workbench/audit"
         ],
         [
           "GET",
-          "http://127.0.0.1:52741/api/workbench/review?id=probe.rsi14"
+          "http://127.0.0.1:39875/api/workbench/review?id=probe.rsi14"
         ]
       ],
       "errors": [],
@@ -1369,7 +1369,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=191 · N 引擎体=16 · O 算子=20 · T 定时器=98ca2184c1a5e7d033912ff8d4978d127d7dafd070b2876f762d53d21a7ff06b · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=180 · N 引擎体=16 · O 算子=20 · T 定时器=4fba211175f1ca37ab4f0fd1e8ea628caec2bccc1bf8b6b590269a34910d84a4 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "mode",
       "found": true,
@@ -1387,7 +1387,7 @@
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/workbench/review?id=probe.rsi14"
+          "http://127.0.0.1:39875/api/workbench/review?id=probe.rsi14"
         ]
       ],
       "errors": [],
@@ -1407,11 +1407,11 @@
       "stage": {
         "mode": "observe",
         "ok": "1",
-        "text": "观测阶段 · 只读叠加（同一事件源）\n通过\n帧 203 · 事件 60 · 引擎体 16 · 六槽 17 · 端口 24 · 函数追踪 12 · 摘要 ca658428e5b892ce\nE/N/O/T/U/P/F 实时只读；不修改设计模型\n数据来自同一引擎事件源；ENOT 面板可单独展开查看七类明细"
+        "text": "观测阶段 · 只读叠加（同一事件源）\n通过\n帧 191 · 事件 60 · 引擎体 16 · 六槽 17 · 端口 24 · 函数追踪 12 · 摘要 409879e5f7a7b048\nE/N/O/T/U/P/F 实时只读；不修改设计模型\n数据来自同一引擎事件源；ENOT 面板可单独展开查看七类明细"
       },
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=203 · N 引擎体=16 · O 算子=20 · T 定时器=ca658428e5b892ceb977a86b7171b98eaa780b42abd9c6debcae3ea04fa0aed5 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=191 · N 引擎体=16 · O 算子=20 · T 定时器=409879e5f7a7b0488dbda4a7fd6b246b5d970617b515d7b40ce97d3a06a8e38e · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "mode",
       "found": true,
@@ -1436,15 +1436,15 @@
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/debug/entot"
         ],
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/debug/entot"
         ],
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],
@@ -1464,7 +1464,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=208 · N 引擎体=16 · O 算子=20 · T 定时器=14c89687a415a685f7177014c24cba671abdfb632183728db2f7da261ab7d524 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=194 · N 引擎体=16 · O 算子=20 · T 定时器=3a163b983805c77c1a52d2ce6c336629ba644cca624ca12e26257954966f58f6 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "mode",
       "found": true,
@@ -1495,7 +1495,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=214 · N 引擎体=16 · O 算子=20 · T 定时器=14b8619dbad32e2126f0cb1f3bf60fda9fc07a3fcc74f7d4fe61918f7eb0556a · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=202 · N 引擎体=16 · O 算子=20 · T 定时器=4dbbb4016eee8b7a8140e30744c5c151fb3dd824235ab5c3859c0d7a3bbc8642 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "mode",
       "found": true,
@@ -1527,7 +1527,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=222 · N 引擎体=16 · O 算子=20 · T 定时器=4d5a82ceef79ba347e83f8bbd3792db6de82ca6118fda9c22e4c80114fad6e74 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=211 · N 引擎体=16 · O 算子=20 · T 定时器=345d54f39781676666161b6bb850f4707a21eab3c0ce8d77d4e817b965c50516 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "mode",
       "found": true,
@@ -1559,7 +1559,7 @@
       "stage": null,
       "entot": {
         "visible": true,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  \nE 事件=60 frames=235 · N 引擎体=16 · O 算子=20 · T 定时器=f12658dc1f905d8789334a21bcd06f01590971052454e23aed335a2b9cb16bf9 · U 六槽=17 · P 端口=24/51 · F 函数=12\n\n  \nE 事件：definition:35 TestResultEvent src.signal -> definition.tests"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  \nE 事件=60 frames=224 · N 引擎体=16 · O 算子=20 · T 定时器=f27eed88a9981b3373f8baf7539f7d9ab5692f6b33231930aa04ccfb780274f0 · U 六槽=17 · P 端口=24/51 · F 函数=12\n\n  \nE 事件：definition:35 TestResultEvent src.signal -> definition.tests"
       },
       "area": "mode",
       "found": true,
@@ -1577,7 +1577,7 @@
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],
@@ -1597,7 +1597,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=239 · N 引擎体=16 · O 算子=20 · T 定时器=7c02ecf250140b497c21e9d11bd0f0e41d993bbd092ec54ced25686625aa710c · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=228 · N 引擎体=16 · O 算子=20 · T 定时器=a9b8f6620b94850f0918a6917e57a9be589b58d806158e0fd1165826860a3ea0 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "mode",
       "found": true,
@@ -1627,7 +1627,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=247 · N 引擎体=16 · O 算子=20 · T 定时器=6e902b3f4108c7d0ba9e88d49e2e6d748c93c6e7c1b76c2be0b02f7d51c2bdca · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=237 · N 引擎体=16 · O 算子=20 · T 定时器=c0707a74d99a2864ee8049a7f8906362e2502625ff035c5aab2c2f26f18c9fe5 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "mode",
       "found": true,
@@ -1658,7 +1658,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=256 · N 引擎体=16 · O 算子=20 · T 定时器=3cf865f39448b09bfd4f4c524d6eba52d54676f9568ccf7d00ca20527d31f638 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=245 · N 引擎体=16 · O 算子=20 · T 定时器=8b544f830deecf340bdfe00814e3be8f320678ac3e66e4f63d71b2246ebd2db2 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "mode",
       "found": true,
@@ -1690,7 +1690,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=264 · N 引擎体=16 · O 算子=20 · T 定时器=750cc974552270f610ee10fecf42c37c0571024147a81392887dbccf20f78ac0 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=253 · N 引擎体=16 · O 算子=20 · T 定时器=a19cc65753a047ddb66bdc437656146ebefac5ba0f077051b3b6069da8aa03bd · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "bottom",
       "found": true,
@@ -1721,7 +1721,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=272 · N 引擎体=16 · O 算子=20 · T 定时器=86bc614ee47e53f1026050e3b53be63c9e325ccd4f84448829c2fa29dc7f83cf · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=262 · N 引擎体=16 · O 算子=20 · T 定时器=38ae7cf420bdab86dd13d85bd74138d75a3e99494d9c1aad0e6004be6f25cc52 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "bottom",
       "found": true,
@@ -1745,34 +1745,29 @@
       "button": "tab-diff",
       "id": "tab-diff",
       "toast": {
-        "text": "底栏 · 定义diff 已刷新（同屏 diff/风险/测试）",
-        "shown": true,
-        "ok": "1"
+        "text": "",
+        "shown": false,
+        "ok": ""
       },
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=281 · N 引擎体=16 · O 算子=20 · T 定时器=0d1720aa68276a8b84f11a717af1e92bb30b118cfde0c44ee1a17d05adb6a5e5 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=270 · N 引擎体=16 · O 算子=20 · T 定时器=5e7275cbb051764b940c90e531f241e5814e96e55439f0916de7a775bdd24aac · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "bottom",
       "found": true,
       "blocked": false,
       "topEl": "tab-diff",
       "reactive": true,
-      "changed": [
-        "bottom",
-        "bodyHash",
-        "toast",
-        "visibleText"
-      ],
+      "changed": [],
       "requests": [
         [
           "POST",
-          "http://127.0.0.1:52741/api/workbench/artifact"
+          "http://127.0.0.1:39875/api/workbench/artifact"
         ],
         [
           "GET",
-          "http://127.0.0.1:52741/api/workbench/audit"
+          "http://127.0.0.1:39875/api/workbench/audit"
         ]
       ],
       "errors": [],
@@ -1792,7 +1787,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=289 · N 引擎体=16 · O 算子=20 · T 定时器=7f3cec1d426ea1a6ff024e3d0797a85bdd35d7b7aeefdaa231585c559e1da95f · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=278 · N 引擎体=16 · O 算子=20 · T 定时器=e4a35e75ada4a0d456a179788eb7ed191386fa9b3b10029abffccf7d6a737f1d · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "bottom",
       "found": true,
@@ -1823,7 +1818,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=298 · N 引擎体=16 · O 算子=20 · T 定时器=d0c9a8f80c034a83fd8903a58da0126c2f65a69fed0a9fd19c57f6fa229c2873 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=286 · N 引擎体=16 · O 算子=20 · T 定时器=fbc0c2b5a40e9f26d077c7a8394103a01f7b0b206d132b74576204736dd0b752 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "bottom",
       "found": true,
@@ -1839,7 +1834,7 @@
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/canvas/primitives"
+          "http://127.0.0.1:39875/api/canvas/primitives"
         ]
       ],
       "errors": [],
@@ -1859,7 +1854,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=306 · N 引擎体=16 · O 算子=20 · T 定时器=686c3dd8bea50bcecb008ef316766ac3ddbb8b859302f2495252bba25a05da74 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=294 · N 引擎体=16 · O 算子=20 · T 定时器=6d59b7019626619ac56c06d3e35140d865efbe7772b566d3c96f9dac88ea15cb · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "bottom",
       "found": true,
@@ -1875,7 +1870,7 @@
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/workbench/layout"
+          "http://127.0.0.1:39875/api/workbench/layout"
         ]
       ],
       "errors": [],
@@ -1895,7 +1890,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=314 · N 引擎体=16 · O 算子=20 · T 定时器=9d2b5aa58aab6d316611e903232e91ce34799e783bd23aa70bf9b33e9ee8e9de · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=303 · N 引擎体=16 · O 算子=20 · T 定时器=e53c081822998961f7c93c04788fd3ec44cec67682d7b2d4aa56b8715a63bfc1 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "bottom",
       "found": true,
@@ -1911,7 +1906,7 @@
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/workbench/audit"
+          "http://127.0.0.1:39875/api/workbench/audit"
         ]
       ],
       "errors": [],
@@ -1931,7 +1926,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=322 · N 引擎体=16 · O 算子=20 · T 定时器=03f607fc0164469c596415297b659a06deb1627d8fa3c4895a92b5be3922087e · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=311 · N 引擎体=16 · O 算子=20 · T 定时器=18ecdc70f04cd0257887610aeac75aedddfaca07af904a86d43abac35b93cf3d · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "bottom",
       "found": true,
@@ -1947,7 +1942,7 @@
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/workbench/collab"
+          "http://127.0.0.1:39875/api/workbench/collab"
         ]
       ],
       "errors": [],
@@ -1967,7 +1962,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=331 · N 引擎体=16 · O 算子=20 · T 定时器=dd6b5f399b081fa106e78ad76e74c7f2c3133014d13dc772c904865602421a50 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=319 · N 引擎体=16 · O 算子=20 · T 定时器=471390f7d863d322910de38d80a373815e32331abbb20e6c28c81dd220c657b5 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "bottom",
       "found": true,
@@ -1982,7 +1977,7 @@
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/workbench/audit"
+          "http://127.0.0.1:39875/api/workbench/audit"
         ]
       ],
       "errors": [],
@@ -2002,7 +1997,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=340 · N 引擎体=16 · O 算子=20 · T 定时器=f144ed5079dc3dc73e8fc91a2f0793e5be87801fdd598ed70e75831fbfe9444c · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=328 · N 引擎体=16 · O 算子=20 · T 定时器=ea79acc936aa7d109195a94479f1e65a3181254015c3c8ea00317d4b76fc6ffa · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "bottom",
       "found": true,
@@ -2017,7 +2012,7 @@
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/workbench/audit"
+          "http://127.0.0.1:39875/api/workbench/audit"
         ]
       ],
       "errors": [],
@@ -2037,7 +2032,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=348 · N 引擎体=16 · O 算子=20 · T 定时器=9bac70be2758b3a31108bb2a32ef02c6fdfcad674179f171b4e42344ebad466e · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=335 · N 引擎体=16 · O 算子=20 · T 定时器=5bc98f5d9b5ad4c59e7257163238e3b6a9819c27d59a0bb6a6154c78d6c815ef · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "ai",
       "found": true,
@@ -2048,7 +2043,7 @@
       "requests": [
         [
           "POST",
-          "http://127.0.0.1:52741/api/workbench/ai_propose"
+          "http://127.0.0.1:39875/api/workbench/ai_propose"
         ]
       ],
       "errors": [],
@@ -2068,7 +2063,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=355 · N 引擎体=16 · O 算子=20 · T 定时器=f3a5ebe59889d9927207478763c1070a59a794fb5a6abb8234eeedbdde9206dd · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=342 · N 引擎体=16 · O 算子=20 · T 定时器=772003dfd606bd78b5af19135dc141265ad52d5a3f1d01c46894895566a4c887 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "ai",
       "found": true,
@@ -2078,7 +2073,6 @@
       "changed": [
         "aiMeta",
         "bodyHash",
-        "mode",
         "toast",
         "visibleText"
       ],
@@ -2100,7 +2094,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=362 · N 引擎体=16 · O 算子=20 · T 定时器=73cccb8ec09ceefa34872757cdfa6bcbcf43fd9099cb060af6e02245ac5cbd18 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=347 · N 引擎体=16 · O 算子=20 · T 定时器=e29867c5f7005f44d6fd895e7f4368c89c38f0fff1cbf2842845a30555ae3a87 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "ai",
       "found": true,
@@ -2111,7 +2105,7 @@
       "requests": [
         [
           "POST",
-          "http://127.0.0.1:52741/api/workbench/ai_propose"
+          "http://127.0.0.1:39875/api/workbench/ai_propose"
         ]
       ],
       "errors": [],
@@ -2131,7 +2125,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=366 · N 引擎体=16 · O 算子=20 · T 定时器=29df06d6a1ba47c5efcd82e0fe605bdcb2b039ca297f026befa1def2dd68a97a · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=352 · N 引擎体=16 · O 算子=20 · T 定时器=174aa67b6b36357ec54a923176de2cf14e5c474c61f84cd2503504af0d2fbd99 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "ai",
       "found": true,
@@ -2140,7 +2134,6 @@
       "reactive": true,
       "changed": [
         "bodyHash",
-        "mode",
         "toast"
       ],
       "requests": [],
@@ -2161,7 +2154,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=379 · N 引擎体=16 · O 算子=20 · T 定时器=f3600a6345c6ed48c30ba2f4cd12118ef5558445d0e22cc8fb2b3dcf05d89b8a · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=363 · N 引擎体=16 · O 算子=20 · T 定时器=e44dff733ce2d287a34ba65451f5e83d76d05e847f9a2aa165a7ef7d3f835a36 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -2197,7 +2190,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=389 · N 引擎体=16 · O 算子=20 · T 定时器=ce99b567894c4a72a2019c1d1cf3a7fcf60cf3d50d1fcb78d627e14a44bc5714 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=373 · N 引擎体=16 · O 算子=20 · T 定时器=e914ce0a79ff0d218f4f64c9563557321ff95c797488b68bf568617cae240259 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -2219,11 +2212,11 @@
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/debug/entot"
         ],
         [
           "POST",
-          "http://127.0.0.1:52741/api/workbench/layout"
+          "http://127.0.0.1:39875/api/workbench/layout"
         ]
       ],
       "errors": [],
@@ -2236,14 +2229,14 @@
       "button": "wb-new-blank",
       "id": "wb-new-blank",
       "toast": {
-        "text": "配置工作台已打开 · 自由设计画布 / 检查器 / 资源库 / 底栏",
+        "text": "空白统一体已载入（可任意改拓扑/槽位）",
         "shown": true,
         "ok": "1"
       },
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=400 · N 引擎体=16 · O 算子=20 · T 定时器=5e7e0e548df80ec1e37cd997be0ea5a9699cc81fa3cff251d45018669d43dd64 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=378 · N 引擎体=16 · O 算子=20 · T 定时器=55aa6216e3f196a2a9c0826241273c1a6f621343ee74ff86729da86d38bd8baf · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -2252,24 +2245,22 @@
       "reactive": true,
       "changed": [
         "wbOut",
-        "observe",
         "wbBody",
         "designStatus",
         "bodyHash",
         "toast",
-        "entot",
         "dwNodes",
         "dwEdges",
         "visibleText"
       ],
       "requests": [
         [
-          "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "POST",
+          "http://127.0.0.1:39875/api/workbench/layout"
         ],
         [
-          "POST",
-          "http://127.0.0.1:52741/api/workbench/layout"
+          "GET",
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],
@@ -2289,7 +2280,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=410 · N 引擎体=16 · O 算子=20 · T 定时器=d4a78f68be0e579859035064f071ba50105dd1b90c88451d742bd08a6bfbee74 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=394 · N 引擎体=16 · O 算子=20 · T 定时器=026a4cac778701c2987adf2873beb1c50ef9699e62b9dc0854b6795f7d19ed80 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -2311,7 +2302,7 @@
       "requests": [
         [
           "POST",
-          "http://127.0.0.1:52741/api/workbench/layout"
+          "http://127.0.0.1:39875/api/workbench/layout"
         ]
       ],
       "errors": [],
@@ -2331,7 +2322,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=420 · N 引擎体=16 · O 算子=20 · T 定时器=cceda4f671f456d5c2db7420db30bc4cb368f77c99589b5d77910e73f1022c7b · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=406 · N 引擎体=16 · O 算子=20 · T 定时器=7d2d0ba857a85fb15699f5d35f5a3566c785e42cf923e397958f91501a0f7f06 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -2348,7 +2339,7 @@
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],
@@ -2368,7 +2359,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=430 · N 引擎体=16 · O 算子=20 · T 定时器=47570abd7a855572c182b27d719191b10b04a69a7c2402329990b1a03c7e4043 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=416 · N 引擎体=16 · O 算子=20 · T 定时器=6021992ab995ae2a6079ddee1c71ed40952a5dfc8ff170081d88072be407cbbb · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -2385,7 +2376,7 @@
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],
@@ -2405,7 +2396,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=440 · N 引擎体=16 · O 算子=20 · T 定时器=8a7760762e81adb79ee5bde38e4a89d6206a81f7eab0681cbcdc8427ee773d31 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=426 · N 引擎体=16 · O 算子=20 · T 定时器=fae918d09290a5de847a73f957cd2edeb9ac795ffc1e1db04b8fd6e97794aed3 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -2437,7 +2428,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=450 · N 引擎体=16 · O 算子=20 · T 定时器=6dbdb34b2dcebb6edee22137f08e6f34aa8f2b3c27dda0a54fc5c68ea311b473 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=437 · N 引擎体=16 · O 算子=20 · T 定时器=06b8318ed11f38e19cd6f8b46b9b2dfed6898e8e954d935d6b5ece67b610cdbd · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -2454,7 +2445,7 @@
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],
@@ -2474,7 +2465,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=458 · N 引擎体=16 · O 算子=20 · T 定时器=120f39d2bc17bfccd986f4fc18f4e26e4b812b31077854589845813aa667cc18 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=449 · N 引擎体=16 · O 算子=20 · T 定时器=34f2c06c941f58754feb32ad7ac0f8cd035f109c916a685b633e7ebc1828b2fa · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -2488,7 +2479,12 @@
         "toast",
         "entot"
       ],
-      "requests": [],
+      "requests": [
+        [
+          "GET",
+          "http://127.0.0.1:39875/api/debug/entot"
+        ]
+      ],
       "errors": [],
       "wbOut_after": "就绪。",
       "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
@@ -2499,14 +2495,14 @@
       "button": "dw-add-note",
       "id": "dw-add-note",
       "toast": {
-        "text": "",
-        "shown": false,
-        "ok": ""
+        "text": "配置工作台已打开 · 自由设计画布 / 检查器 / 资源库 / 底栏",
+        "shown": true,
+        "ok": "1"
       },
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=462 · N 引擎体=16 · O 算子=20 · T 定时器=0585859ed5cb08948b951421ac0efce2a67513502da50d1424391dc3d5cdba7c · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=460 · N 引擎体=16 · O 算子=20 · T 定时器=f31de04f5516de9f26c82922099795e4c9b6ecc6328fcfc349f64e1b0c5f461e · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -2514,10 +2510,18 @@
       "topEl": "dw-add-note",
       "reactive": true,
       "changed": [
+        "observe",
         "dlgVisible",
-        "bodyHash"
+        "bodyHash",
+        "toast",
+        "entot"
       ],
-      "requests": [],
+      "requests": [
+        [
+          "GET",
+          "http://127.0.0.1:39875/api/debug/entot"
+        ]
+      ],
       "errors": [],
       "wbOut_after": "就绪。",
       "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
@@ -2528,14 +2532,14 @@
       "button": "dw-fit",
       "id": "dw-fit",
       "toast": {
-        "text": "已适应自由设计画布 · 52%",
+        "text": "配置工作台已打开 · 自由设计画布 / 检查器 / 资源库 / 底栏",
         "shown": true,
         "ok": "1"
       },
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=470 · N 引擎体=16 · O 算子=20 · T 定时器=71b792acea22135ef71210f2b11a4bad20f015671440f8bf2c87c6774c09fd41 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=469 · N 引擎体=16 · O 算子=20 · T 定时器=c7ebe87383b4e11f8695bb04237d27cac7ccd99d787caa7393dbe7795d11c888 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -2543,15 +2547,16 @@
       "topEl": "B",
       "reactive": true,
       "changed": [
-        "wbBody",
+        "observe",
         "bodyHash",
         "toast",
+        "entot",
         "visibleText"
       ],
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],
@@ -2571,7 +2576,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=485 · N 引擎体=16 · O 算子=20 · T 定时器=10584343f5cf3b7e1be6280420d22adedff5c8a91e079705781b2afe9e658039 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=481 · N 引擎体=16 · O 算子=20 · T 定时器=12d825643bd07fb5dfec1a7d22888958c3614fe08ffed1324f7bb0e309bf65a3 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -2590,7 +2595,7 @@
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],
@@ -2603,14 +2608,14 @@
       "button": "dw-zoom-in",
       "id": "dw-zoom-in",
       "toast": {
-        "text": "配置工作台已打开 · 自由设计画布 / 检查器 / 资源库 / 底栏",
+        "text": "设计画布放大 · 62%",
         "shown": true,
         "ok": "1"
       },
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=495 · N 引擎体=16 · O 算子=20 · T 定时器=e4b0b9b811873c70bdf7101c5a3d12537e714e3a9c99f44f3fb7385dee4e3aad · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=484 · N 引擎体=16 · O 算子=20 · T 定时器=6da2f1e630ff6347ab6dedc800444c5da4c08cb23a8bf28d8679b4d016f0be66 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -2618,18 +2623,16 @@
       "topEl": "wb-inspector-head",
       "reactive": true,
       "changed": [
-        "observe",
         "wbBody",
         "dwZoom",
         "bodyHash",
         "toast",
-        "entot",
         "visibleText"
       ],
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],
@@ -2649,7 +2652,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=506 · N 引擎体=16 · O 算子=20 · T 定时器=1d75d6dedb7bc96567118c127aa9cfa7cf2142d19ff574f17db76fba904c834e · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=501 · N 引擎体=16 · O 算子=20 · T 定时器=7ee4b1878b4456331f329e856119ab28822376614863f10fdb4ba9d65a2a7150 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -2667,7 +2670,7 @@
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],
@@ -2687,7 +2690,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=516 · N 引擎体=16 · O 算子=20 · T 定时器=d92df008ab5d766261ec07f3f34040454a5b456fb92a70bf7dba455fbcca5880 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=510 · N 引擎体=16 · O 算子=20 · T 定时器=466aea1d9e12833f6e9780b4b769bae1b4f398462fa9862f97f6c9afbb7a47bc · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -2703,7 +2706,7 @@
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],
@@ -2723,7 +2726,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=525 · N 引擎体=16 · O 算子=20 · T 定时器=679e3879c4c6a753b61fbc41bf8e62964edbde5080bcb85d0d530a6dca97704b · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=520 · N 引擎体=16 · O 算子=20 · T 定时器=02efdcd6c346e44a0ab99ba20b209ccc79a161167718fcaab54f454367b9321a · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -2736,7 +2739,12 @@
         "toast",
         "entot"
       ],
-      "requests": [],
+      "requests": [
+        [
+          "GET",
+          "http://127.0.0.1:39875/api/debug/entot"
+        ]
+      ],
       "errors": [],
       "wbOut_after": "就绪。",
       "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
@@ -2754,7 +2762,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=535 · N 引擎体=16 · O 算子=20 · T 定时器=d1e4958ea673bdb8e74c1cbcd2d31f92c8d473ebbbc13dde6a8c5f3c317e6d03 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=524 · N 引擎体=16 · O 算子=20 · T 定时器=1fd38e1012700bcbfcb1d47cd19becc588a2d0ccb7f35072b058d99880907b88 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -2762,13 +2770,16 @@
       "topEl": "BUTTON",
       "reactive": true,
       "changed": [
-        "observe",
         "bodyHash",
         "toast",
-        "entot",
         "visibleText"
       ],
-      "requests": [],
+      "requests": [
+        [
+          "GET",
+          "http://127.0.0.1:39875/api/debug/entot"
+        ]
+      ],
       "errors": [],
       "wbOut_after": "就绪。",
       "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
@@ -2786,7 +2797,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=546 · N 引擎体=16 · O 算子=20 · T 定时器=779d23fedb65825a10047288ae45ad8c27a841b848453405bb6cf59baf7c0ae0 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=539 · N 引擎体=16 · O 算子=20 · T 定时器=c30282e9ffd6e56f10b1417a7de4f8160e3d5c101ac938bbcc16f5dfc69d5b41 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -2799,12 +2810,7 @@
         "toast",
         "entot"
       ],
-      "requests": [
-        [
-          "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
-        ]
-      ],
+      "requests": [],
       "errors": [],
       "wbOut_after": "就绪。",
       "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
@@ -2822,7 +2828,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=557 · N 引擎体=16 · O 算子=20 · T 定时器=522f8aa04b2ace27f29e346ddc141075d2016ad4abc55152293afbb25f51b271 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=549 · N 引擎体=16 · O 算子=20 · T 定时器=f205805a998a7728d655c17f572056a45f217f20733fe5e58c7da629ee6954eb · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -2838,7 +2844,7 @@
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],
@@ -2858,7 +2864,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=567 · N 引擎体=16 · O 算子=20 · T 定时器=34659a969d9c3b83dd9bf7d5e1608be6e368f91e865da47043ccf2faf4952932 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=558 · N 引擎体=16 · O 算子=20 · T 定时器=3aa38ae1e3ca89b33d9de5f1dafe96e18c5bed82f103ecb678c0d230363c2b16 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -2874,7 +2880,7 @@
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],
@@ -2894,7 +2900,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=579 · N 引擎体=16 · O 算子=20 · T 定时器=ffc77f52ac0ad6defceb423249f436fbdb196310ccc46ac79dbcc972b4d937f3 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=569 · N 引擎体=16 · O 算子=20 · T 定时器=68c599eb1259fcdc3478f890190662b7c7bd0e2faa89a626f4b811c2a76987b9 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -2910,7 +2916,7 @@
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],
@@ -2923,14 +2929,14 @@
       "button": "自测",
       "id": "",
       "toast": {
-        "text": "配置工作台已打开 · 自由设计画布 / 检查器 / 资源库 / 底栏",
+        "text": "检查器 · 自测：构建 JSON / 校验 / 测试 / 预览（6 个控件已定位）",
         "shown": true,
         "ok": "1"
       },
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=588 · N 引擎体=16 · O 算子=20 · T 定时器=ff00a2d07d49cd4730f33c6935c2c94dfc236a84b260fa86b1f55a5cc0217947 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=572 · N 引擎体=16 · O 算子=20 · T 定时器=c98659be66868e7e04c37820ce4732f5af1dc3d59d76e340d6f95687d554d608 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -2938,15 +2944,14 @@
       "topEl": "BUTTON",
       "reactive": true,
       "changed": [
-        "observe",
         "bodyHash",
         "toast",
-        "entot"
+        "visibleText"
       ],
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],
@@ -2966,7 +2971,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=598 · N 引擎体=16 · O 算子=20 · T 定时器=7a2f2ba293ba9251b9a21d720da603828c02c8eaa355dc1beaa7aaafb474190e · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=587 · N 引擎体=16 · O 算子=20 · T 定时器=4172cda7bc5741160788275929e27390d41122fda40a09104892ea0ec00fb0bd · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -2974,10 +2979,18 @@
       "topEl": "wz-add",
       "reactive": true,
       "changed": [
+        "observe",
         "bodyHash",
+        "toast",
+        "entot",
         "visibleText"
       ],
-      "requests": [],
+      "requests": [
+        [
+          "GET",
+          "http://127.0.0.1:39875/api/debug/entot"
+        ]
+      ],
       "errors": [],
       "wbOut_after": "就绪。",
       "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
@@ -2995,7 +3008,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=608 · N 引擎体=16 · O 算子=20 · T 定时器=6f48f35a8a421f22fd5e4b69222839644b8f889aaa5fee15975fd04c4415812d · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=597 · N 引擎体=16 · O 算子=20 · T 定时器=f52888d4a7ad6bf03ff2b9f888519b329868b4358b39cdc6616dd7cfd421bc1c · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -3011,7 +3024,11 @@
       "requests": [
         [
           "POST",
-          "http://127.0.0.1:52741/api/workbench/edge"
+          "http://127.0.0.1:39875/api/workbench/edge"
+        ],
+        [
+          "GET",
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],
@@ -3024,14 +3041,14 @@
       "button": "layer-add",
       "id": "layer-add",
       "toast": {
-        "text": "成功 · {\"ok\":true,\"layers\":[{\"name\":\"层\"}],\"layout\":\"free\",\"observe_overlay\":false,\"positions\":{\"blank.op\":{\"x\":1006,\"y\":629},\"dashboard_view\":{\"x\":70,\"y\":70},\"delay_feedback\":{\"x\":362,\"y\"",
+        "text": "配置工作台已打开 · 自由设计画布 / 检查器 / 资源库 / 底栏",
         "shown": true,
         "ok": "1"
       },
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=613 · N 引擎体=16 · O 算子=20 · T 定时器=97f3d1fa61805d59cb3a7a941dc31717b77562b290919cee46e39e46d266f156 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=603 · N 引擎体=16 · O 算子=20 · T 定时器=73eede82189add8d7f026284c5d7a4502e29e1f2b5f89fb0316ba3e27c1eed2f · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -3051,7 +3068,11 @@
       "requests": [
         [
           "POST",
-          "http://127.0.0.1:52741/api/workbench/layout"
+          "http://127.0.0.1:39875/api/workbench/layout"
+        ],
+        [
+          "GET",
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],
@@ -3071,7 +3092,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=623 · N 引擎体=16 · O 算子=20 · T 定时器=89cd64a4bfa3d08681ce03e85558911c8449a81a1d47884054704fd9a08e72bd · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=612 · N 引擎体=16 · O 算子=20 · T 定时器=f7dd02117b0142f4fbc01960761de954d451ee388ae20670f0b4d635bc458fb1 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -3088,7 +3109,7 @@
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],
@@ -3108,7 +3129,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=634 · N 引擎体=16 · O 算子=20 · T 定时器=bc7f820fd00f785c121ed717ec3658f3578e9edffb4b48b6b40f2b7dde5d7aa0 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=616 · N 引擎体=16 · O 算子=20 · T 定时器=e08445759edca574bbb3ecdc020a376f72174306ac13fe1520cf5f53c1f950e9 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -3116,23 +3137,17 @@
       "topEl": "",
       "reactive": true,
       "changed": [
-        "observe",
         "bodyHash",
-        "toast",
-        "entot"
+        "toast"
       ],
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/workbench/state"
         ],
         [
           "GET",
-          "http://127.0.0.1:52741/api/workbench/state"
-        ],
-        [
-          "GET",
-          "http://127.0.0.1:52741/api/workbench/designer"
+          "http://127.0.0.1:39875/api/workbench/designer"
         ]
       ],
       "errors": [],
@@ -3152,7 +3167,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=642 · N 引擎体=16 · O 算子=20 · T 定时器=7dde8cb27470af04fc9d0c82618db4f94fb82aa8ed7315e19272acb38e600bc9 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=631 · N 引擎体=16 · O 算子=20 · T 定时器=b4693cfa2beca2460204d33f7a1d58488a44f6383858e5ecae26014fff691c28 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -3166,12 +3181,7 @@
         "toast",
         "entot"
       ],
-      "requests": [
-        [
-          "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
-        ]
-      ],
+      "requests": [],
       "errors": [],
       "wbOut_after": "{\n  \"ok\": true,\n  \"stream_contract_draft\": {\n    \"name\": \"factor.rsi14\",\n    \"schema\": \"Factor\",\n    \"payloadSemantics\": \"snapshot\",\n    \"partitionKey\": \"symbol\",\n    \"backpressure\": \"block\",\n    \"capacity\": 4096,\n    \"d",
       "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
@@ -3182,29 +3192,34 @@
       "button": "wb-validate",
       "id": "wb-validate",
       "toast": {
-        "text": "",
-        "shown": false,
-        "ok": ""
+        "text": "配置工作台已打开 · 自由设计画布 / 检查器 / 资源库 / 底栏",
+        "shown": true,
+        "ok": "1"
       },
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=646 · N 引擎体=16 · O 算子=20 · T 定时器=6ba9d43fefb5161626dfcdae9a8a1dff98bc9cbe46239e0f05b04c0361e17638 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=643 · N 引擎体=16 · O 算子=20 · T 定时器=58d9f24508677cf34a9001678d4d5d828b26b9ff66cb9f47b491fa938ab19e11 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
       "blocked": true,
       "topEl": "",
       "reactive": true,
-      "changed": [],
+      "changed": [
+        "observe",
+        "bodyHash",
+        "toast",
+        "entot"
+      ],
       "requests": [
         [
           "POST",
-          "http://127.0.0.1:52741/api/workbench/validate"
+          "http://127.0.0.1:39875/api/workbench/validate"
         ],
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],
@@ -3224,7 +3239,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=659 · N 引擎体=16 · O 算子=20 · T 定时器=20d66730ed5f21c681008e1e1a97d912d09a1c2ccdf20553a2d4fc845bff2b2f · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=647 · N 引擎体=16 · O 算子=20 · T 定时器=0abcd4860e8e5c5da20a177267a3bb9b788c2854030f98f2473e35b623ca23ec · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -3239,12 +3254,12 @@
       ],
       "requests": [
         [
-          "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "POST",
+          "http://127.0.0.1:39875/api/workbench/autofix"
         ],
         [
-          "POST",
-          "http://127.0.0.1:52741/api/workbench/autofix"
+          "GET",
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],
@@ -3257,39 +3272,33 @@
       "button": "wb-preview",
       "id": "wb-preview",
       "toast": {
-        "text": "失败 · {\"ok\":false,\"detail\":\"产物不存在\"}",
-        "shown": true,
-        "ok": "0"
+        "text": "",
+        "shown": false,
+        "ok": ""
       },
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=661 · N 引擎体=16 · O 算子=20 · T 定时器=88a174ddb29ca9a447a546197b64ecb01de5f8c86c55c16d0688d9748ff4d0ca · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=649 · N 引擎体=16 · O 算子=20 · T 定时器=453c6982abc847aaee4d298676b35147a9fd2f5a6812ca334c95571dc9043ba4 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
       "blocked": true,
       "topEl": "",
       "reactive": true,
-      "changed": [
-        "wbOut",
-        "bottom",
-        "bodyHash",
-        "toast",
-        "visibleText"
-      ],
+      "changed": [],
       "requests": [
         [
           "POST",
-          "http://127.0.0.1:52741/api/workbench/artifact"
+          "http://127.0.0.1:39875/api/workbench/artifact"
         ],
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],
-      "wbOut_after": "{\n  \"ok\": false,\n  \"detail\": \"产物不存在\"\n}",
+      "wbOut_after": "就绪。",
       "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
       "dialog": false,
       "cmd": false
@@ -3305,7 +3314,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=676 · N 引擎体=16 · O 算子=20 · T 定时器=08c9fcca51438e5ce5008c4353e82e64cfb1d5d89c002c911437d2cda4a9ab0d · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=662 · N 引擎体=16 · O 算子=20 · T 定时器=9f7a080576c97714c5517944c0a3f3bdfa792bd8a1058782c20ee91a7e333987 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -3321,11 +3330,7 @@
       "requests": [
         [
           "POST",
-          "http://127.0.0.1:52741/api/workbench/test"
-        ],
-        [
-          "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/workbench/test"
         ]
       ],
       "errors": [],
@@ -3345,7 +3350,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=682 · N 引擎体=16 · O 算子=20 · T 定时器=6a93088491166841402f7eaa59da60443f1ec45ba38faac2293d9038dab899cc · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=669 · N 引擎体=16 · O 算子=20 · T 定时器=e0b75588cea298149bb864cadcf217c6f2d27a756384f652f4fb90b6b48bd3b0 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -3361,11 +3366,11 @@
       "requests": [
         [
           "POST",
-          "http://127.0.0.1:52741/api/workbench/body"
+          "http://127.0.0.1:39875/api/workbench/body"
         ],
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],
@@ -3385,7 +3390,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=689 · N 引擎体=16 · O 算子=20 · T 定时器=751f100456d2bd6fbaee53380de764cdb708ecb02dd8a903ca6468d07d6618dd · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=674 · N 引擎体=16 · O 算子=20 · T 定时器=5f2bce072143ecbc526a62c61512c3a30d340d8d511d29e12db2ff0cb2b5189e · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -3401,11 +3406,11 @@
       "requests": [
         [
           "POST",
-          "http://127.0.0.1:52741/api/workbench/body"
+          "http://127.0.0.1:39875/api/workbench/body"
         ],
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],
@@ -3425,7 +3430,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=694 · N 引擎体=16 · O 算子=20 · T 定时器=e6b19d18b0f702880c70c1bedfc36ebe78b1d387191c9c57e1f41e8fb6b328c1 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=680 · N 引擎体=16 · O 算子=20 · T 定时器=b591d779ccb056ebdd7fbf2e69039fd01dda000d89d44e52b0d6f970e86c74d8 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -3440,12 +3445,12 @@
       ],
       "requests": [
         [
-          "POST",
-          "http://127.0.0.1:52741/api/workbench/publish"
+          "GET",
+          "http://127.0.0.1:39875/api/debug/entot"
         ],
         [
-          "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "POST",
+          "http://127.0.0.1:39875/api/workbench/publish"
         ]
       ],
       "errors": [],
@@ -3465,7 +3470,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=704 · N 引擎体=16 · O 算子=20 · T 定时器=3352ae5468a6ac776acfdab2f1de21950169e949c919eb15652b278a086eb646 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=690 · N 引擎体=16 · O 算子=20 · T 定时器=1d19b15b06fef77d6f24e700a0154bc7974edc387c02c8087f3c63391dd041f9 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -3481,11 +3486,11 @@
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/workbench/compile"
+          "http://127.0.0.1:39875/api/workbench/compile"
         ],
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],
@@ -3498,29 +3503,34 @@
       "button": "wb-views",
       "id": "wb-views",
       "toast": {
-        "text": "",
-        "shown": false,
-        "ok": ""
+        "text": "配置工作台已打开 · 自由设计画布 / 检查器 / 资源库 / 底栏",
+        "shown": true,
+        "ok": "1"
       },
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=708 · N 引擎体=16 · O 算子=20 · T 定时器=8d376d7fc6488e65b79a72b3824e842f90d65c64180b366a140dd27ac29fd965 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=699 · N 引擎体=16 · O 算子=20 · T 定时器=92942d119708e05e74aea69b2a6c06fce9885136ddc3ec60657722026d3ad859 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
       "blocked": true,
       "topEl": "",
       "reactive": true,
-      "changed": [],
+      "changed": [
+        "observe",
+        "bodyHash",
+        "toast",
+        "entot"
+      ],
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/workbench/views"
+          "http://127.0.0.1:39875/api/workbench/views"
         ],
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],
@@ -3540,7 +3550,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=723 · N 引擎体=16 · O 算子=20 · T 定时器=db6dddf56dc8c8ad14ece4d865fd81a4d2a8e601b420853a526c87cc0b93c6d2 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=709 · N 引擎体=16 · O 算子=20 · T 定时器=d392d1da42a2d55f13c115e099b1b7fe3f6f08955a59f09408879707663e8b28 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -3555,16 +3565,16 @@
       ],
       "requests": [
         [
+          "GET",
+          "http://127.0.0.1:39875/api/debug/entot"
+        ],
+        [
           "POST",
-          "http://127.0.0.1:52741/api/workbench/artifact"
+          "http://127.0.0.1:39875/api/workbench/artifact"
         ],
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
-        ],
-        [
-          "GET",
-          "http://127.0.0.1:52741/api/workbench/audit"
+          "http://127.0.0.1:39875/api/workbench/audit"
         ]
       ],
       "errors": [],
@@ -3577,29 +3587,39 @@
       "button": "wb-review-action",
       "id": "wb-review-action",
       "toast": {
-        "text": "",
-        "shown": false,
-        "ok": ""
+        "text": "失败 · WB-RV 统一体不存在 · {\"ok\":false,\"problems\":[{\"rule\":\"WB-RV\",\"where\":\"\",\"detail\":\"统一体不存在\"}]}",
+        "shown": true,
+        "ok": "0"
       },
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=726 · N 引擎体=16 · O 算子=20 · T 定时器=0ba0ac40ba3422fe651aceafb846926cc24ad97992eca35d10aa7f39b27bc053 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=718 · N 引擎体=16 · O 算子=20 · T 定时器=5b7b0f09142bfb9af886773cc15dcbfa7e94a87edfdbbb20ac4d68ae32688a92 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
       "blocked": true,
       "topEl": "",
       "reactive": true,
-      "changed": [],
+      "changed": [
+        "wbOut",
+        "observe",
+        "bodyHash",
+        "toast",
+        "entot"
+      ],
       "requests": [
         [
+          "GET",
+          "http://127.0.0.1:39875/api/debug/entot"
+        ],
+        [
           "POST",
-          "http://127.0.0.1:52741/api/workbench/review_action"
+          "http://127.0.0.1:39875/api/workbench/review_action"
         ]
       ],
       "errors": [],
-      "wbOut_after": "就绪。",
+      "wbOut_after": "{\n  \"ok\": false,\n  \"problems\": [\n    {\n      \"rule\": \"WB-RV\",\n      \"where\": \"\",\n      \"detail\": \"统一体不存在\"\n    }\n  ]\n}",
       "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
       "dialog": false,
       "cmd": false
@@ -3608,82 +3628,6 @@
       "button": "wb-review-state",
       "id": "wb-review-state",
       "toast": {
-        "text": "失败 · WB-RV 统一体不存在 · {\"ok\":false,\"body_id\":\"\",\"problems\":[{\"rule\":\"WB-RV\",\"where\":\"\",\"detail\":\"统一体不存在\"}]}",
-        "shown": true,
-        "ok": "0"
-      },
-      "stage": null,
-      "entot": {
-        "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=743 · N 引擎体=16 · O 算子=20 · T 定时器=a05f29c20f2271a1dd62669e9fa7c30c1d16e63d0a7ec66809ae732909e5463a · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
-      },
-      "area": "wb",
-      "found": true,
-      "blocked": true,
-      "topEl": "",
-      "reactive": true,
-      "changed": [
-        "wbOut",
-        "observe",
-        "bodyHash",
-        "toast",
-        "entot"
-      ],
-      "requests": [
-        [
-          "GET",
-          "http://127.0.0.1:52741/api/workbench/review?id="
-        ]
-      ],
-      "errors": [],
-      "wbOut_after": "{\n  \"ok\": false,\n  \"body_id\": \"\",\n  \"problems\": [\n    {\n      \"rule\": \"WB-RV\",\n      \"where\": \"\",\n      \"detail\": \"统一体不存在\"\n    }\n  ]\n}",
-      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
-      "dialog": false,
-      "cmd": false
-    },
-    {
-      "button": "wb-rollback",
-      "id": "wb-rollback",
-      "toast": {
-        "text": "失败 · A5 @probe.rsi14 无历史版本 · {\"ok\":false,\"problems\":[{\"rule\":\"A5\",\"where\":\"probe.rsi14\",\"detail\":\"无历史版本\"}]}",
-        "shown": true,
-        "ok": "0"
-      },
-      "stage": null,
-      "entot": {
-        "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=747 · N 引擎体=16 · O 算子=20 · T 定时器=8755804b632792730c9a5928d508f0d304371d0c8d7b54e36ec6381330dcc6ed · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
-      },
-      "area": "wb",
-      "found": true,
-      "blocked": true,
-      "topEl": "",
-      "reactive": true,
-      "changed": [
-        "wbOut",
-        "bodyHash",
-        "toast"
-      ],
-      "requests": [
-        [
-          "POST",
-          "http://127.0.0.1:52741/api/workbench/rollback"
-        ],
-        [
-          "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
-        ]
-      ],
-      "errors": [],
-      "wbOut_after": "{\n  \"ok\": false,\n  \"problems\": [\n    {\n      \"rule\": \"A5\",\n      \"where\": \"probe.rsi14\",\n      \"detail\": \"无历史版本\"\n    }\n  ]\n}",
-      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
-      "dialog": false,
-      "cmd": false
-    },
-    {
-      "button": "wb-audit",
-      "id": "wb-audit",
-      "toast": {
         "text": "配置工作台已打开 · 自由设计画布 / 检查器 / 资源库 / 底栏",
         "shown": true,
         "ok": "1"
@@ -3691,7 +3635,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=765 · N 引擎体=16 · O 算子=20 · T 定时器=e224e9f356ef76723bcf22b6496cf050926adabf136a3595cde1dea2cb734995 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=728 · N 引擎体=16 · O 算子=20 · T 定时器=127ddb9eb77fbc3bfa823525bc800314a695dc74dcbab2932a19aede57bdd311 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -3707,11 +3651,11 @@
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/workbench/review?id="
         ],
         [
           "GET",
-          "http://127.0.0.1:52741/api/workbench/audit"
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],
@@ -3721,17 +3665,57 @@
       "cmd": false
     },
     {
-      "button": "wb-undo",
-      "id": "wb-undo",
+      "button": "wb-rollback",
+      "id": "wb-rollback",
       "toast": {
-        "text": "失败 · {\"ok\":false,\"detail\":\"没有可撤销的操作：先编辑检查器并点「表单 → JSON」\"}",
+        "text": "配置工作台已打开 · 自由设计画布 / 检查器 / 资源库 / 底栏",
         "shown": true,
-        "ok": "0"
+        "ok": "1"
       },
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=768 · N 引擎体=16 · O 算子=20 · T 定时器=10fb5fde4a6b1810b9cc97701bc297f6ef9262f701650e2e5c4b6fa15b5dc5af · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=737 · N 引擎体=16 · O 算子=20 · T 定时器=dfd73fa4c85997c2b98fec35e7a3d0856521e2698fbd1c38473dbd7c60752a9a · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": true,
+      "topEl": "",
+      "reactive": true,
+      "changed": [
+        "observe",
+        "bodyHash",
+        "toast",
+        "entot"
+      ],
+      "requests": [
+        [
+          "POST",
+          "http://127.0.0.1:39875/api/workbench/rollback"
+        ],
+        [
+          "GET",
+          "http://127.0.0.1:39875/api/debug/entot"
+        ]
+      ],
+      "errors": [],
+      "wbOut_after": "就绪。",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "wb-audit",
+      "id": "wb-audit",
+      "toast": {
+        "text": "成功 · {\"ok\":true,\"states\":{},\"timeline\":[],\"chain\":{\"ok\":true,\"count\":0,\"problems\":[]}}",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=746 · N 引擎体=16 · O 算子=20 · T 定时器=462f412e0825b29afda89bd32829c8d78418aab3800a6c9aa0e79150b999c466 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -3740,15 +3724,55 @@
       "reactive": true,
       "changed": [
         "wbOut",
+        "bottom",
+        "observe",
         "bodyHash",
-        "toast"
+        "toast",
+        "entot",
+        "visibleText"
       ],
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/workbench/audit"
+        ],
+        [
+          "GET",
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
+      "errors": [],
+      "wbOut_after": "{\n  \"ok\": true,\n  \"states\": {},\n  \"timeline\": [],\n  \"chain\": {\n    \"ok\": true,\n    \"count\": 0,\n    \"problems\": []\n  }\n}",
+      "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
+      "dialog": false,
+      "cmd": false
+    },
+    {
+      "button": "wb-undo",
+      "id": "wb-undo",
+      "toast": {
+        "text": "配置工作台已打开 · 自由设计画布 / 检查器 / 资源库 / 底栏",
+        "shown": true,
+        "ok": "1"
+      },
+      "stage": null,
+      "entot": {
+        "visible": false,
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=756 · N 引擎体=16 · O 算子=20 · T 定时器=fd95441c6c6fd4749f34ac5cab4cb967d6d4d5a7598ae377d8a6446d31e56905 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+      },
+      "area": "wb",
+      "found": true,
+      "blocked": true,
+      "topEl": "",
+      "reactive": true,
+      "changed": [
+        "wbOut",
+        "observe",
+        "bodyHash",
+        "toast",
+        "entot"
+      ],
+      "requests": [],
       "errors": [],
       "wbOut_after": "{\n  \"ok\": false,\n  \"detail\": \"没有可撤销的操作：先编辑检查器并点「表单 → JSON」\"\n}",
       "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
@@ -3766,7 +3790,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=785 · N 引擎体=16 · O 算子=20 · T 定时器=7f70f518648398beb0c56ce22716ddc9a29d7bb599413d4797a757d8d9ce2de2 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=766 · N 引擎体=16 · O 算子=20 · T 定时器=d8a3c88564c107ffd89141e00164bb22348ac308f99774d8353a0c8d1b496b25 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -3783,7 +3807,7 @@
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],
@@ -3796,14 +3820,14 @@
       "button": "wb-refactor",
       "id": "wb-refactor",
       "toast": {
-        "text": "失败 · WB7 @probe.rsi14 重构必须提供合法操作与理由 · {\"ok\":false,\"problems\":[{\"rule\":\"WB7\",\"where\":\"probe.rsi14\",\"detail\":\"重构必须提供合法操作与理由\"}]}",
+        "text": "配置工作台已打开 · 自由设计画布 / 检查器 / 资源库 / 底栏",
         "shown": true,
-        "ok": "0"
+        "ok": "1"
       },
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=795 · N 引擎体=16 · O 算子=20 · T 定时器=73ed84f16e48262c04ef36b6ee5bd52fbffaaa0dc723dd0a861bcdab6b712d62 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=777 · N 引擎体=16 · O 算子=20 · T 定时器=256cac68cba92154b003137c3c0c961b30dcb66580a35663628c9745fa6cc8cb · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -3811,7 +3835,6 @@
       "topEl": "",
       "reactive": true,
       "changed": [
-        "wbOut",
         "observe",
         "bodyHash",
         "toast",
@@ -3819,16 +3842,16 @@
       ],
       "requests": [
         [
-          "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "POST",
+          "http://127.0.0.1:39875/api/workbench/refactor"
         ],
         [
-          "POST",
-          "http://127.0.0.1:52741/api/workbench/refactor"
+          "GET",
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],
-      "wbOut_after": "{\n  \"ok\": false,\n  \"problems\": [\n    {\n      \"rule\": \"WB7\",\n      \"where\": \"probe.rsi14\",\n      \"detail\": \"重构必须提供合法操作与理由\"\n    }\n  ]\n}",
+      "wbOut_after": "就绪。",
       "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
       "dialog": false,
       "cmd": false
@@ -3837,39 +3860,33 @@
       "button": "wb-collab",
       "id": "wb-collab",
       "toast": {
-        "text": "成功 · {\"ok\":true,\"event\":{\"seq\":1,\"ts\":1798368419.037624,\"kind\":\"collab\",\"data\":{\"kind\":\"add_comment\",\"body_id\":\"probe.rsi14\",\"text\":\"\",\"actor\":\"user\"},\"prev_hash\":\"000000000000000000000",
-        "shown": true,
-        "ok": "1"
+        "text": "",
+        "shown": false,
+        "ok": ""
       },
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=806 · N 引擎体=16 · O 算子=20 · T 定时器=bb11866c76a7811d417b1b7c4aa749a3aca41a29116bdb075e4e8039180d93d5 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=780 · N 引擎体=16 · O 算子=20 · T 定时器=beac934589e68a1b80563bbb0dd4d74865ae024686676ea0b5bbd235d1eb4743 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
       "blocked": true,
       "topEl": "",
       "reactive": true,
-      "changed": [
-        "wbOut",
-        "observe",
-        "bodyHash",
-        "toast",
-        "entot"
-      ],
+      "changed": [],
       "requests": [
         [
           "POST",
-          "http://127.0.0.1:52741/api/workbench/collab"
+          "http://127.0.0.1:39875/api/workbench/collab"
         ],
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],
-      "wbOut_after": "{\n  \"ok\": true,\n  \"event\": {\n    \"seq\": 1,\n    \"ts\": 1798368419.037624,\n    \"kind\": \"collab\",\n    \"data\": {\n      \"kind\": \"add_comment\",\n      \"body_id\": \"probe.rsi14\",\n      \"text\": \"\",\n      \"actor\": \"user\"\n    },\n    ",
+      "wbOut_after": "就绪。",
       "status_after": "体:17 | 校验:待机 | 测试:待机 | 生成哈希:- | 发布:Draft",
       "dialog": false,
       "cmd": false
@@ -3885,7 +3902,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=814 · N 引擎体=16 · O 算子=20 · T 定时器=f1c654a8973c64a6a4d1e1e84d52b64742518651527d1114da412f3a05772b42 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=795 · N 引擎体=16 · O 算子=20 · T 定时器=5cf6cc4418a0451c12c596824e8f53175a03b9a03cbb7278c9d853fc9a1648ba · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -3901,11 +3918,11 @@
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/debug/entot"
         ],
         [
           "POST",
-          "http://127.0.0.1:52741/api/workbench/definitions"
+          "http://127.0.0.1:39875/api/workbench/definitions"
         ]
       ],
       "errors": [],
@@ -3918,34 +3935,25 @@
       "button": "dsl-export",
       "id": "dsl-export",
       "toast": {
-        "text": "配置工作台已打开 · 自由设计画布 / 检查器 / 资源库 / 底栏",
-        "shown": true,
-        "ok": "1"
+        "text": "",
+        "shown": false,
+        "ok": ""
       },
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=819 · N 引擎体=16 · O 算子=20 · T 定时器=5457987cc9d5901112b369f8f26104cc928277414b93c66d0f96847fbae1c529 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=797 · N 引擎体=16 · O 算子=20 · T 定时器=623a2e858362210b98f6701c1786394bac0ffddc12e9d393ae211e00cba606ce · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
       "blocked": true,
       "topEl": "",
       "reactive": true,
-      "changed": [
-        "observe",
-        "bodyHash",
-        "toast",
-        "entot"
-      ],
+      "changed": [],
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/workbench/dsl"
-        ],
-        [
-          "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/workbench/dsl"
         ]
       ],
       "errors": [],
@@ -3965,7 +3973,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=829 · N 引擎体=16 · O 算子=20 · T 定时器=f56ea13d8af7673526dbb952ab323a34a482092f6dac344a2db8052f6546f858 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=807 · N 引擎体=16 · O 算子=20 · T 定时器=607531bed48e01487e93b449186d6e1777c48d1264dea38cd0d9f7217f5b2cd5 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -3982,11 +3990,11 @@
       "requests": [
         [
           "POST",
-          "http://127.0.0.1:52741/api/workbench/dsl"
+          "http://127.0.0.1:39875/api/workbench/dsl"
         ],
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],
@@ -4006,7 +4014,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=839 · N 引擎体=16 · O 算子=20 · T 定时器=8f7330384ff47890099062892d7a97551d74938ae5fa271c4761d6c5e9b45a27 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=819 · N 引擎体=16 · O 算子=20 · T 定时器=606df19177608408e9fa42c687e6739b3dbcdfa36315841e5439cba539d4a057 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -4022,11 +4030,11 @@
       "requests": [
         [
           "POST",
-          "http://127.0.0.1:52741/api/workbench/expr"
+          "http://127.0.0.1:39875/api/workbench/expr"
         ],
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],
@@ -4046,7 +4054,7 @@
       "stage": null,
       "entot": {
         "visible": false,
-        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=849 · N 引擎体=16 · O 算子=20 · T 定时器=7472a9a0f88eedfe607e9140c0fedee7a52fa7877750c36588c9f315d85bce40 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
+        "text": "E/N/O/T/U/P/F 调试（只读）：\n  E 事件=60 frames=830 · N 引擎体=16 · O 算子=20 · T 定时器=e21c024047a4cf59bbe9dd45e4fc842903b72d12e59ec8541cbf6590583526a0 · U 六槽=17 · P 端口=24/51 · F 函数=12\n  E 事件：definition:35 TestResultEvent src.signal -> definition.tests/sr"
       },
       "area": "wb",
       "found": true,
@@ -4063,7 +4071,7 @@
       "requests": [
         [
           "GET",
-          "http://127.0.0.1:52741/api/debug/entot"
+          "http://127.0.0.1:39875/api/debug/entot"
         ]
       ],
       "errors": [],

@@ -172,13 +172,13 @@
           ],
           "cls": true,
           "badge": "已禁用",
-          "ctrlBadge": "积压 1",
+          "ctrlBadge": "积压 2",
           "toast": "已禁用（运行态+画布） factor_calc · 积压 0"
         },
         "undo": {
           "disabled": [],
           "cls": false,
-          "ctrlBadge": "已恢复 回放2",
+          "ctrlBadge": "已恢复 回放3",
           "toast": "已撤销画布编辑 → 自由"
         },
         "redo": {
@@ -213,6 +213,11 @@
             200,
             true,
             true
+          ],
+          [
+            200,
+            true,
+            null
           ]
         ]
       }
@@ -251,34 +256,40 @@
             true,
             true,
             null
+          ],
+          [
+            200,
+            true,
+            null,
+            null
           ]
         ],
         "disabled": {
           "enabled": false,
-          "backlog_depth": 1,
+          "backlog_depth": 2,
           "dropped": 0,
-          "queued_total": 1
+          "queued_total": 2
         },
         "fn_dis": "gate",
         "fn_is_gate": true,
         "fn_restored": true,
         "counters": [
           {
-            "in": 58,
-            "out": 39
+            "in": 57,
+            "out": 38
           },
           {
-            "in": 59,
-            "out": 40
+            "in": 57,
+            "out": 38
           },
           {
-            "in": 62,
-            "out": 43
+            "in": 60,
+            "out": 41
           }
         ],
         "enabled": {
           "enabled": true,
-          "replayed": 2,
+          "replayed": 3,
           "outputs": null,
           "errors": null
         },
@@ -899,16 +910,16 @@
       "base_digest": "0e5ed9cc67bc62d23ac40fa82b0ab248e79e807af0681272ca4998afe3b13148",
       "artifact": {
         "id": "factor_calc",
-        "path": "/home/user/Doubao/chats/38461967124903170/video-work/tmp/wb-85y67yci/artifacts/factor_calc.generated.txt",
+        "path": "/home/user/Doubao/chats/38461967124903170/video-work/tmp/wb-x_tbm0v_/artifacts/factor_calc.generated.txt",
         "hash": "c2277aed9cb6df70924fe68aadb57b773096c0e82a4c854af4aa0c7dca3d4932",
         "size": 929,
-        "code_path": "/home/user/Doubao/chats/38461967124903170/video-work/tmp/wb-85y67yci/artifacts/factor_calc.generated.py",
+        "code_path": "/home/user/Doubao/chats/38461967124903170/video-work/tmp/wb-x_tbm0v_/artifacts/factor_calc.generated.py",
         "code_hash": "fe22d027f8c6ea424fcea8fb3cfa85f97005339b08a2eb95244b828dcf5e05c8",
         "code_size": 2514
       },
       "artifacts_count": 17,
-      "generated_code": "/home/user/Doubao/chats/38461967124903170/video-work/tmp/forced-visual-demo-8sbjta9i/audit/candidates/factor_calc/artifacts/factor_calc.generated.py",
-      "candidate_dir": "/home/user/Doubao/chats/38461967124903170/video-work/tmp/forced-visual-demo-8sbjta9i/audit/candidates/factor_calc",
+      "generated_code": "/home/user/Doubao/chats/38461967124903170/video-work/tmp/forced-visual-demo-yuczy51b/audit/candidates/factor_calc/artifacts/factor_calc.generated.py",
+      "candidate_dir": "/home/user/Doubao/chats/38461967124903170/video-work/tmp/forced-visual-demo-yuczy51b/audit/candidates/factor_calc",
       "risk": "high",
       "test": {
         "ok": true,
@@ -1453,23 +1464,23 @@
         "dropped": 0,
         "queued_total": 0,
         "replayed": 0,
-        "disabled_at": 1798367355.20494,
+        "disabled_at": 1798385550.5952938,
         "enabled_at": null,
         "reason": "画布右键运行期控制",
         "hot_updates": [],
         "event": {
           "action": "disable",
           "target": "factor_calc",
-          "ts": 1798367355.2049522,
+          "ts": 1798385550.5953062,
           "extra": {
             "backlog_capacity": 64
           },
-          "id": "Control:5102",
-          "seq": 5102,
+          "id": "Control:5005",
+          "seq": 5005,
           "event": {
-            "id": "Control:5102",
-            "ts": 1798367355.2049522,
-            "seq": 5102,
+            "id": "Control:5005",
+            "ts": 1798385550.5953062,
+            "seq": 5005,
             "category": "Control",
             "kind": "ControlEvent",
             "subject": "factor_calc",
@@ -1478,34 +1489,13 @@
               "target": "factor_calc",
               "reason": "画布右键运行期控制",
               "actor": "workbench",
-              "ts": 1798367355.2049522,
+              "ts": 1798385550.5953062,
               "backlog_capacity": 64
             },
             "meta": {}
           },
           "signal": "ok"
         }
-      }
-    },
-    {
-      "method": "GET",
-      "status": 200,
-      "body": {
-        "ok": true,
-        "id": "factor_calc",
-        "enabled": false,
-        "backlog_depth": 1,
-        "capacity": 64,
-        "dropped": 0,
-        "queued_total": 1,
-        "replayed": 0,
-        "disabled_at": 1798367355.20494,
-        "enabled_at": null,
-        "reason": "画布右键运行期控制",
-        "hot_updates": [],
-        "layout_disabled": [
-          "factor_calc"
-        ]
       }
     },
     {
@@ -1520,7 +1510,7 @@
         "dropped": 0,
         "queued_total": 2,
         "replayed": 0,
-        "disabled_at": 1798367355.20494,
+        "disabled_at": 1798385550.5952938,
         "enabled_at": null,
         "reason": "画布右键运行期控制",
         "hot_updates": [],
@@ -1530,124 +1520,124 @@
       }
     },
     {
-      "method": "POST",
-      "status": 200,
-      "body": {
-        "ok": true,
-        "runtime": true,
-        "id": "factor_calc",
-        "enabled": true,
-        "backlog_depth": 0,
-        "capacity": 64,
-        "dropped": 0,
-        "queued_total": 2,
-        "replayed": 2,
-        "disabled_at": 1798367355.20494,
-        "enabled_at": 1798367357.7549398,
-        "reason": "画布历史撤销/重做",
-        "hot_updates": [],
-        "outputs": 2,
-        "errors": [],
-        "event": {
-          "action": "enable",
-          "target": "factor_calc",
-          "ts": 1798367357.755411,
-          "extra": {
-            "replayed": 2,
-            "outputs": 2,
-            "errors": []
-          },
-          "id": "Control:5305",
-          "seq": 5305,
-          "event": {
-            "id": "Control:5305",
-            "ts": 1798367357.755411,
-            "seq": 5305,
-            "category": "Control",
-            "kind": "ControlEvent",
-            "subject": "factor_calc",
-            "payload": {
-              "action": "enable",
-              "target": "factor_calc",
-              "reason": "画布历史撤销/重做",
-              "actor": "workbench",
-              "ts": 1798367357.755411,
-              "replayed": 2,
-              "outputs": 2,
-              "errors": []
-            },
-            "meta": {}
-          },
-          "signal": "ok"
-        }
-      }
-    },
-    {
-      "method": "POST",
-      "status": 200,
-      "body": {
-        "ok": true,
-        "runtime": true,
-        "id": "factor_calc",
-        "enabled": false,
-        "backlog_depth": 0,
-        "capacity": 64,
-        "dropped": 0,
-        "queued_total": 2,
-        "replayed": 2,
-        "disabled_at": 1798367358.546461,
-        "enabled_at": 1798367357.7549398,
-        "reason": "画布历史撤销/重做",
-        "hot_updates": [],
-        "event": {
-          "action": "disable",
-          "target": "factor_calc",
-          "ts": 1798367358.5464725,
-          "extra": {
-            "backlog_capacity": 64
-          },
-          "id": "Control:5388",
-          "seq": 5388,
-          "event": {
-            "id": "Control:5388",
-            "ts": 1798367358.5464725,
-            "seq": 5388,
-            "category": "Control",
-            "kind": "ControlEvent",
-            "subject": "factor_calc",
-            "payload": {
-              "action": "disable",
-              "target": "factor_calc",
-              "reason": "画布历史撤销/重做",
-              "actor": "workbench",
-              "ts": 1798367358.5464725,
-              "backlog_capacity": 64
-            },
-            "meta": {}
-          },
-          "signal": "ok"
-        }
-      }
-    },
-    {
       "method": "GET",
       "status": 200,
       "body": {
         "ok": true,
         "id": "factor_calc",
         "enabled": false,
-        "backlog_depth": 1,
+        "backlog_depth": 3,
         "capacity": 64,
         "dropped": 0,
         "queued_total": 3,
-        "replayed": 2,
-        "disabled_at": 1798367358.546461,
-        "enabled_at": 1798367357.7549398,
-        "reason": "画布历史撤销/重做",
+        "replayed": 0,
+        "disabled_at": 1798385550.5952938,
+        "enabled_at": null,
+        "reason": "画布右键运行期控制",
         "hot_updates": [],
         "layout_disabled": [
           "factor_calc"
         ]
+      }
+    },
+    {
+      "method": "POST",
+      "status": 200,
+      "body": {
+        "ok": true,
+        "runtime": true,
+        "id": "factor_calc",
+        "enabled": true,
+        "backlog_depth": 0,
+        "capacity": 64,
+        "dropped": 0,
+        "queued_total": 3,
+        "replayed": 3,
+        "disabled_at": 1798385550.5952938,
+        "enabled_at": 1798385553.0045507,
+        "reason": "画布历史撤销/重做",
+        "hot_updates": [],
+        "outputs": 3,
+        "errors": [],
+        "event": {
+          "action": "enable",
+          "target": "factor_calc",
+          "ts": 1798385553.005168,
+          "extra": {
+            "replayed": 3,
+            "outputs": 3,
+            "errors": []
+          },
+          "id": "Control:5216",
+          "seq": 5216,
+          "event": {
+            "id": "Control:5216",
+            "ts": 1798385553.005168,
+            "seq": 5216,
+            "category": "Control",
+            "kind": "ControlEvent",
+            "subject": "factor_calc",
+            "payload": {
+              "action": "enable",
+              "target": "factor_calc",
+              "reason": "画布历史撤销/重做",
+              "actor": "workbench",
+              "ts": 1798385553.005168,
+              "replayed": 3,
+              "outputs": 3,
+              "errors": []
+            },
+            "meta": {}
+          },
+          "signal": "ok"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "status": 200,
+      "body": {
+        "ok": true,
+        "runtime": true,
+        "id": "factor_calc",
+        "enabled": false,
+        "backlog_depth": 0,
+        "capacity": 64,
+        "dropped": 0,
+        "queued_total": 3,
+        "replayed": 3,
+        "disabled_at": 1798385553.9235406,
+        "enabled_at": 1798385553.0045507,
+        "reason": "画布历史撤销/重做",
+        "hot_updates": [],
+        "event": {
+          "action": "disable",
+          "target": "factor_calc",
+          "ts": 1798385553.9235516,
+          "extra": {
+            "backlog_capacity": 64
+          },
+          "id": "Control:5286",
+          "seq": 5286,
+          "event": {
+            "id": "Control:5286",
+            "ts": 1798385553.9235516,
+            "seq": 5286,
+            "category": "Control",
+            "kind": "ControlEvent",
+            "subject": "factor_calc",
+            "payload": {
+              "action": "disable",
+              "target": "factor_calc",
+              "reason": "画布历史撤销/重做",
+              "actor": "workbench",
+              "ts": 1798385553.9235516,
+              "backlog_capacity": 64
+            },
+            "meta": {}
+          },
+          "signal": "ok"
+        }
       }
     },
     {
@@ -1660,10 +1650,10 @@
         "backlog_depth": 2,
         "capacity": 64,
         "dropped": 0,
-        "queued_total": 4,
-        "replayed": 2,
-        "disabled_at": 1798367358.546461,
-        "enabled_at": 1798367357.7549398,
+        "queued_total": 5,
+        "replayed": 3,
+        "disabled_at": 1798385553.9235406,
+        "enabled_at": 1798385553.0045507,
         "reason": "画布历史撤销/重做",
         "hot_updates": [],
         "layout_disabled": [
@@ -1682,29 +1672,29 @@
         "backlog_depth": 0,
         "capacity": 64,
         "dropped": 0,
-        "queued_total": 4,
-        "replayed": 2,
-        "disabled_at": 1798367358.546461,
-        "enabled_at": 1798367360.9234543,
+        "queued_total": 6,
+        "replayed": 3,
+        "disabled_at": 1798385553.9235406,
+        "enabled_at": 1798385556.0124784,
         "reason": "画布右键运行期控制",
         "hot_updates": [],
-        "outputs": 2,
+        "outputs": 3,
         "errors": [],
         "event": {
           "action": "enable",
           "target": "factor_calc",
-          "ts": 1798367360.9240448,
+          "ts": 1798385556.0130978,
           "extra": {
-            "replayed": 2,
-            "outputs": 2,
+            "replayed": 3,
+            "outputs": 3,
             "errors": []
           },
-          "id": "Control:5579",
-          "seq": 5579,
+          "id": "Control:5477",
+          "seq": 5477,
           "event": {
-            "id": "Control:5579",
-            "ts": 1798367360.9240448,
-            "seq": 5579,
+            "id": "Control:5477",
+            "ts": 1798385556.0130978,
+            "seq": 5477,
             "category": "Control",
             "kind": "ControlEvent",
             "subject": "factor_calc",
@@ -1713,15 +1703,34 @@
               "target": "factor_calc",
               "reason": "画布右键运行期控制",
               "actor": "workbench",
-              "ts": 1798367360.9240448,
-              "replayed": 2,
-              "outputs": 2,
+              "ts": 1798385556.0130978,
+              "replayed": 3,
+              "outputs": 3,
               "errors": []
             },
             "meta": {}
           },
           "signal": "ok"
         }
+      }
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "body": {
+        "ok": true,
+        "id": "factor_calc",
+        "enabled": true,
+        "backlog_depth": 0,
+        "capacity": 64,
+        "dropped": 0,
+        "queued_total": 6,
+        "replayed": 6,
+        "disabled_at": 1798385553.9235406,
+        "enabled_at": 1798385556.0124784,
+        "reason": "画布右键运行期控制",
+        "hot_updates": [],
+        "layout_disabled": []
       }
     }
   ],

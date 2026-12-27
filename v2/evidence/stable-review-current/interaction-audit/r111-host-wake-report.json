@@ -1,0 +1,30 @@
+{
+  "steps": [
+    {
+      "name": "r111_01_http_activity_periodically_publishes_real_runtime_samples",
+      "ok": true,
+      "detail": {
+        "before": "{'frames': {'ok': True, 'E': {'events': [{'id': 'definition:35', 'kind': 'TestResultEvent', 'subject': 'src.signal', 'stream': 'definition.tests', 'queue': 'spawn.gate', 'consumer'",
+        "after": "{'frames': {'ok': True, 'E': {'events': [{'id': 'definition:35', 'kind': 'TestResultEvent', 'subject': 'src.signal', 'stream': 'definition.tests', 'queue': 'spawn.gate', 'consumer'"
+      }
+    },
+    {
+      "name": "r111_02_workbench_state_api_reachable_after_activity_wake",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "bodies": 17,
+        "has_props": true
+      }
+    },
+    {
+      "name": "r111_03_no_page_errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "page_errors": [],
+  "passed": 3,
+  "total": 3,
+  "all_ok": true
+}
