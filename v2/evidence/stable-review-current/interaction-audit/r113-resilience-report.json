@@ -1,0 +1,129 @@
+{
+  "steps": [
+    {
+      "name": "r113_01_real_engine_checkpoint_restored_into_fresh_instance",
+      "ok": true,
+      "detail": {
+        "checkpoint_bodies": 18,
+        "restored": 17,
+        "marker": "persisted-v1",
+        "verify": {
+          "ok": true,
+          "bodies": 18,
+          "ts": 1798399075.3325274
+        }
+      }
+    },
+    {
+      "name": "r113_02_real_sqlite_trade_ledger_fills_idempotent_and_reopen",
+      "ok": true,
+      "detail": {
+        "account": {
+          "cash": 99478.0,
+          "initial_cash": 100000.0,
+          "positions": {
+            "600000.SH": 60.0
+          },
+          "fills": 2
+        },
+        "reopen_positions": {
+          "600000.SH": 60.0
+        },
+        "duplicate": {
+          "ok": true,
+          "duplicate": true,
+          "fill_id": "f1"
+        }
+      }
+    },
+    {
+      "name": "r113_03_external_env_bridge_validates_persists_and_dedups_across_reopen",
+      "ok": true,
+      "detail": {
+        "first": {
+          "accepted": 1,
+          "rejected": 2
+        },
+        "reopen": {
+          "accepted": 0,
+          "duplicates": [
+            "e1"
+          ]
+        }
+      }
+    },
+    {
+      "name": "r113_04_single_body_fault_isolated_others_alive_and_recover_resumes",
+      "ok": true,
+      "detail": {
+        "faults": {
+          "meta.self": 0,
+          "term.display": 0,
+          "dashboard_view": 0,
+          "delay_feedback": 0,
+          "delta.gen": 0,
+          "exec.order": 0,
+          "factor.perf": 0,
+          "factor_calc": 2,
+          "materializer": 0,
+          "materializer.record": 0,
+          "signal_pool": 0,
+          "sink.factor": 0,
+          "src.signal": 0,
+          "test.runner": 0,
+          "tick_source": 0,
+          "workbench.designer": 0,
+          "workbench.registry": 0
+        },
+        "isolated": [
+          "factor_calc"
+        ],
+        "bad_calls": 2,
+        "good_calls_after_recover": 1,
+        "other_bodies_alive": true
+      }
+    },
+    {
+      "name": "r113_05_lifecycle_retires_stale_faulty_reinstates_and_learning_writeback_candidate",
+      "ok": true,
+      "detail": {
+        "retired": [
+          "factor_calc",
+          "src.signal"
+        ],
+        "reinstated": true,
+        "after": [
+          "src.signal"
+        ],
+        "proposal": {
+          "ok": true,
+          "id": "a3b0cab8291f",
+          "status": "APPLIED"
+        },
+        "problems": null
+      }
+    },
+    {
+      "name": "r113_06_real_browser_workbench_live_17_bodies_and_7_generation_targets",
+      "ok": true,
+      "detail": {
+        "nodes": 17,
+        "bodies": 17,
+        "targets": [
+          "sdk-skeleton",
+          "library",
+          "headless-script",
+          "ui-package",
+          "execution-plan",
+          "test-stub",
+          "docs"
+        ],
+        "page_errors": []
+      }
+    }
+  ],
+  "page_errors": [],
+  "passed": 6,
+  "total": 6,
+  "all_ok": true
+}

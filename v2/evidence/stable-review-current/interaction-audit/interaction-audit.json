@@ -1,7 +1,7 @@
 {
   "schema": "v2.interaction-audit.v1",
-  "generated_at": "2026-12-28T01:28:05+0800",
-  "commit": "3b99839",
+  "generated_at": "2026-12-28T03:31:09+0800",
+  "commit": "11d298b",
   "buttons": {
     "total": 82,
     "reactive": 82,
@@ -18,10 +18,10 @@
     "page_errors": []
   },
   "interaction": {
-    "steps_total": 128,
-    "steps_passed": 128,
+    "steps_total": 134,
+    "steps_passed": 134,
     "page_errors": [],
-    "source": "interaction-r93/interaction-report.json + interaction-r94/interaction-report.json + interaction-r95/interaction-report.json + interaction-r96/interaction-report.json + interaction-r97/r97-report.json + interaction-r98/r98-interaction-report.json + interaction-r99/r99-live-report.json + interaction-r100/r100-properties-report.json + interaction-r101/r101-provider-report.json + interaction-r102/r102-derived-role-report.json + interaction-r104/r104-live-chemistry-report.json + interaction-r105/r105-valence-ports-report.json + interaction-r106/r106-all-properties-report.json + interaction-r107/r107-artifact-hash-report.json + interaction-r108/r108-generation-targets-report.json + interaction-r109/r109-target-preview-report.json + interaction-r110/r110-hash-compare-report.json + interaction-r111/r111-host-wake-report.json + interaction-r112/r112-all-targets-report.json",
+    "source": "interaction-r93/interaction-report.json + interaction-r94/interaction-report.json + interaction-r95/interaction-report.json + interaction-r96/interaction-report.json + interaction-r97/r97-report.json + interaction-r98/r98-interaction-report.json + interaction-r99/r99-live-report.json + interaction-r100/r100-properties-report.json + interaction-r101/r101-provider-report.json + interaction-r102/r102-derived-role-report.json + interaction-r104/r104-live-chemistry-report.json + interaction-r105/r105-valence-ports-report.json + interaction-r106/r106-all-properties-report.json + interaction-r107/r107-artifact-hash-report.json + interaction-r108/r108-generation-targets-report.json + interaction-r109/r109-target-preview-report.json + interaction-r110/r110-hash-compare-report.json + interaction-r111/r111-host-wake-report.json + interaction-r112/r112-all-targets-report.json + interaction-r113/r113-resilience-report.json",
     "r93": {
       "steps_passed": 26,
       "steps_total": 26
@@ -97,6 +97,10 @@
     "r112": {
       "steps_passed": 4,
       "steps_total": 4
+    },
+    "r113": {
+      "steps_passed": 6,
+      "steps_total": 6
     }
   },
   "r107_interaction": {
@@ -448,6 +452,10 @@
     {
       "name": "01-r112-all-targets.png",
       "caption": "R112 探针：7 类生成目标全部可选，artifacts 返回名称/大小/哈希/生成器版本与 GENERATED 只读预览"
+    },
+    {
+      "name": "01-r113-resilience.png",
+      "caption": "R113 探针：真实引擎/新实例/Chromium：持久恢复、SQLite 成交账本、外部环境桥、单体故障隔离、学习回写与死亡退役，工作台 17 体与 7 生成目标实时可达"
     }
   ],
   "notes": [
