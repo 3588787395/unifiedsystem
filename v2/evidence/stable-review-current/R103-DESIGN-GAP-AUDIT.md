@@ -1,0 +1,14 @@
+# R103 设计差距闭环记录（CHECKPOINT：真实代码已落，收尾证据待补齐）
+
+- 起始 packet：`c199258`（R102：full pytest 878、engine 6/6、buttons 82/82、protocol 60/60、probes 99/99、video 44/44、DRAFT_UNSIGNED/RC/非稳定版）。
+- 唯一事实源：`docs/*.txt` 30 份；不改 docs/唯一清单、不重封 locks、不代签、不伪造 seal；仅云主机 VM 仓库。
+
+## R103-GAP-1 · v20/v25 V11：键合违规（共价键无延迟 CHEM-R9、非法 filter CHEM-FILTER）必须阻止生成与元统一体接收
+
+- 复核发现：R100 的 `bonds_of(config)` 能推导五键型并输出 `violations`（共价双向流无显式延迟→CHEM-R9；订阅 filter 非法→CHEM-FILTER），`Workbench.state()["chemistry"]` 与画布边也能展示，但 `Workbench._generate()` 只检查性质稳定性，未检查键合违规；`MetaBody._apply_config()` 同样只记录 `键合`，未将其作为配置拒绝条件——导致稳定但键合违规的配置可绕过上层直接生成，元统一体也可能接收。与 v25 V11“方向性决定键型”及 v20 键规则硬约束不一致。
+- 实现：
+  - `v2/workbench.py` `_generate()` 在稳定性门之后调用 `bonds_of(cfg)`；`ok=false` 时抛 `ValueError("V20 键合违规禁止生成（V11 方向性决定键型）: ...")`，不写任何生成产物；apply/publish/candidate 全部生成路径共用此门。
+  - `v2/meta/meta_body.py` `_apply_config()` 将 `bonds_of(config).violations` 追加为问题（保留原 CHEM-R9/CHEM-FILTER 规则、where 与详情前缀“键合违规禁止存在”），配置被拒并进入被拦列表、不更新配置库/性质库/键合库；保持 meta 660 行 ≤660。
+- 测试：`v2/tests/test_r103_bond_gate.py` 2 条：构造稳定但无延迟共价双流（`unstable_bodies==[]`、`bonds_of.ok=false` 且含 CHEM-R9），真实 `Workbench._generate` 抛 V20 错误且无生成文件；真实 `MetaBody.fn(ConfigChange)` 拒绝、问题含 CHEM-R9“键合违规禁止存在”、性质库未污染；与 R102/R101/R100 定向 14 passed。
+- 元数据：L4 新增 `test_r103_bond_gate.py`（L4=48）；bridge 期望更新；manifest 刷新；meta LOC 660/660；CI R1–R7 true。
+- Checkpoint 状态：代码+定向测试已提交；R103 全量串行 pytest、真实引擎/新实例、按钮/协议审计、R93–R103 probe、强制可视化录屏、visual-grammar/interaction-audit 与 R103 packet 尚未执行，不冒充 R103 闭环。

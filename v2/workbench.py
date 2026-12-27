@@ -2052,6 +2052,10 @@ class Workbench:
         _unstable = unstable_bodies(cfg)
         if _unstable:
             raise ValueError(f"V25 稳定性=false 禁止生成（V11 稳定性决定能否存在）: {_unstable}")
+        from .seal.properties import bonds_of
+        _chem = bonds_of(cfg)
+        if not _chem.get("ok"):
+            raise ValueError(f"V20 键合违规禁止生成（V11 方向性决定键型）: {_chem.get('violations')}")
         meta = MetaBody(resolver=None, declared_streams=declared_streams(cfg))
         definitions = {b["id"]: assemble(b, None) for b in cfg.get("bodies", [])}
         return pipeline.generate(cfg, definitions, Path(out_dir) if out_dir is not None else self.artifacts_dir, meta=meta)

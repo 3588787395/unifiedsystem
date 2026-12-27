@@ -116,7 +116,7 @@ class MetaBody:
     def _apply_config(self, config: dict[str, Any], event: dict[str, Any]) -> dict[str, Any]:
         from ..seal.body_form import check_derivation
         report = validate(config, declared := set(self.declared_streams) | {x.get("name") for x in (config.get("streams") or []) if x.get("name")}, None, 0.0)
-        problems = list(report.get("problems") or []); problems += [{"rule": "V25", "where": x["id"], "detail": "稳定性=false 禁止存在: " + ";".join(x["reasons"])} for x in unstable_bodies(config)]
+        problems = list(report.get("problems") or []); problems += [{"rule": "V25", "where": x["id"], "detail": "稳定性=false 禁止存在: " + ";".join(x["reasons"])} for x in unstable_bodies(config)]; problems += [{"rule": str(x.get("rule") or "V20"), "where": str(x.get("where") or "键合"), "detail": "键合违规禁止存在: " + str(x.get("detail") or "")} for x in (bonds_of(config).get("violations") or [])]
         for body in config.get("bodies", []) or []:
             if not isinstance(body, dict):
                 continue

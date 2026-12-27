@@ -57,7 +57,7 @@
 - `test_port_linter.py` — 14 用例，sha256 `31e6721f90e29725…`，mtime_ns `1798161837855398000`
 - `test_viz_template_check.py` — 31 用例，sha256 `7d8476b476cc0707…`，mtime_ns `1798189616275335000`
 
-## L4 白盒（47 文件 / 386 用例）
+## L4 白盒（48 文件 / 388 用例）
 
 - `test_engine.py` — 12 用例，sha256 `859de97fd242fc3f…`，mtime_ns `1797599962677743000`
 - `test_stage2_fullspace.py` — 15 用例，sha256 `7b4cc0cb227f9ca4…`，mtime_ns `1797601359405581000`
@@ -84,7 +84,7 @@
 - `test_stage3_stage4_growth.py` — 5 用例，sha256 `dced4ec7544c645e…`，mtime_ns `1797905344550274000`
 - `test_r9_ui_backend.py` — 4 用例，sha256 `fe8df966488edae3…`，mtime_ns `1797914107348024000`
 - `test_boundary_visual_sync.py` — 5 用例，sha256 `98aa37c95acab9b3…`，mtime_ns `1798185639759864000`
-- `test_unittest_protocol_bridge.py` — 11 用例，sha256 `2ce431f53c0286ac…`，mtime_ns `1798331022894453000`
+- `test_unittest_protocol_bridge.py` — 11 用例，sha256 `e69bcfbb350ab9b2…`，mtime_ns `1798333644422709000`
 - `test_audit_concurrency_persistence.py` — 4 用例，sha256 `32690896b884eaf5…`，mtime_ns `1797905344550274000`
 - `test_h_wb_backend_depth.py` — 9 用例，sha256 `e1fb387981642fa5…`，mtime_ns `1797914058485611000`
 - `test_stage3_live_and_stage4_independent.py` — 8 用例，sha256 `50d42678ec33bf1e…`，mtime_ns `1798185639743638000`
@@ -106,6 +106,7 @@
 - `test_r101_property_provider.py` — 2 用例，sha256 `a929378d1fc4d8d4…`，mtime_ns `1798330923208106000`
 - `test_r102_role_derived.py` — 2 用例，sha256 `675a40ea829c1e02…`，mtime_ns `1798329567282811000`
 - `test_r102_stability_gate.py` — 3 用例，sha256 `664fc64245552a3e…`，mtime_ns `1798330923211196000`
+- `test_r103_bond_gate.py` — 2 用例，sha256 `0b2b3d7a57b2292d…`，mtime_ns `1798333627695629000`
 
 ## L5 时间旅行（3 文件 / 55 用例）
 
