@@ -1,7 +1,7 @@
 {
   "schema": "v2.interaction-audit.v1",
-  "generated_at": "2026-12-27T09:49:26+0800",
-  "commit": "99aae91",
+  "generated_at": "2026-12-27T10:49:59+0800",
+  "commit": "75f2d6d",
   "buttons": {
     "total": 82,
     "reactive": 82,
@@ -18,10 +18,10 @@
     "page_errors": []
   },
   "interaction": {
-    "steps_total": 99,
-    "steps_passed": 99,
+    "steps_total": 103,
+    "steps_passed": 103,
     "page_errors": [],
-    "source": "interaction-r93/interaction-report.json + interaction-r94/interaction-report.json + interaction-r95/interaction-report.json + interaction-r96/interaction-report.json + interaction-r97/r97-report.json + interaction-r98/r98-interaction-report.json + interaction-r99/r99-live-report.json + interaction-r100/r100-properties-report.json + interaction-r101/r101-provider-report.json + interaction-r102/r102-derived-role-report.json",
+    "source": "interaction-r93/interaction-report.json + interaction-r94/interaction-report.json + interaction-r95/interaction-report.json + interaction-r96/interaction-report.json + interaction-r97/r97-report.json + interaction-r98/r98-interaction-report.json + interaction-r99/r99-live-report.json + interaction-r100/r100-properties-report.json + interaction-r101/r101-provider-report.json + interaction-r102/r102-derived-role-report.json + interaction-r104/r104-live-chemistry-report.json",
     "r93": {
       "steps_passed": 26,
       "steps_total": 26
@@ -61,7 +61,18 @@
     "r102": {
       "steps_passed": 5,
       "steps_total": 5
+    },
+    "r104": {
+      "steps_passed": 4,
+      "steps_total": 4
     }
+  },
+  "r104_interaction": {
+    "steps_total": 4,
+    "steps_passed": 4,
+    "page_errors": [],
+    "source": "interaction-r104/r104-live-chemistry-report.json",
+    "all_ok": true
   },
   "r102_interaction": {
     "steps_total": 5,
@@ -336,6 +347,14 @@
     {
       "name": "03-r102-derived-role-restored.png",
       "caption": "R102 探针：清空 timer 后自动恢复有状态统一体，配置原 role 仅回退"
+    },
+    {
+      "name": "01-r104-live-chemistry.png",
+      "caption": "R104 探针：编辑即校验返回真实 chemistry，画布边以 liveChemistry 即时渲染五类键型（32 条带 data-bond 边）"
+    },
+    {
+      "name": "02-r104-live-chemistry-restored.png",
+      "caption": "R104 探针：清空 timer 恢复角色后 liveChemistry 仍有效、边键型保持真实"
     }
   ],
   "notes": [

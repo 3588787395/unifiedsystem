@@ -1,0 +1,66 @@
+{
+  "steps": [
+    {
+      "name": "r104_01_live_validate_chemistry_reaches_canvas_bond_edges",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "bonds": 23,
+        "types": [
+          "共价键",
+          "离子键",
+          "金属键",
+          "氢键",
+          "配位键"
+        ],
+        "violations": [],
+        "bondDom": 32,
+        "sample": {
+          "from": "delta.gen",
+          "to": "materializer",
+          "stream": "entity.deltas",
+          "type": "氢键",
+          "ok": true,
+          "filter": {
+            "kind": "EntityDelta"
+          }
+        },
+        "badge": "纯池"
+      }
+    },
+    {
+      "name": "r104_02_validate_api_exposes_chemistry_contract",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "chemOk": true,
+        "bonds": 23,
+        "types": [
+          "共价键",
+          "离子键",
+          "金属键",
+          "氢键",
+          "配位键"
+        ]
+      }
+    },
+    {
+      "name": "r104_03_after_clear_live_chemistry_stays_valid_and_edges_visible",
+      "ok": true,
+      "detail": {
+        "badge": "有状态统一体",
+        "chemOk": true,
+        "bonds": 23
+      }
+    },
+    {
+      "name": "r104_04_no_page_errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "page_errors": [],
+  "passed": 4,
+  "total": 4,
+  "all_ok": true
+}
