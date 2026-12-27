@@ -1,0 +1,33 @@
+{
+  "steps": [
+    {
+      "name": "r107_01_artifact_preview_readonly_and_hash_match_true",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "readonly": true,
+        "hash": "22c774b658cd8ddfdb7ada91fdd5c073102cbf1eda2f60ea8300642b67514a6f",
+        "computed": "22c774b658cd8ddfdb7ada91fdd5c073102cbf1eda2f60ea8300642b67514a6f",
+        "match": true,
+        "codeLen": 2432
+      }
+    },
+    {
+      "name": "r107_02_preview_button_returns_hash_compare_payload",
+      "ok": true,
+      "detail": {
+        "log_has_match": true,
+        "log_len": 2916
+      }
+    },
+    {
+      "name": "r107_03_no_page_errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "page_errors": [],
+  "passed": 3,
+  "total": 3,
+  "all_ok": true
+}

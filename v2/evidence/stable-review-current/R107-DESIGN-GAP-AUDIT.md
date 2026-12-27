@@ -1,4 +1,4 @@
-# R107 设计差距复核与结构化清单审计（CHECKPOINT）
+# R107 设计差距复核与结构化清单审计（已收尾：1 个真实差距 + 全量真实证据）
 
 - 起始 packet：`992619b`（R106：full pytest 885、engine 6/6、buttons 82/82、protocol 60/60、probes 109/109、video 44/44、DRAFT_UNSIGNED/RC/非稳定版）。
 - 事实源：`docs/*.txt` 30 份；未改 docs、未改唯一 219 条清单及 `.bak`、未新建第二份 TXT 逐字金句清单；仅云主机 VM 仓库。
@@ -12,7 +12,7 @@
 - 实现：`v2/workbench.py` `artifact_code()` 解析末行哈希声明后剥离该行，对实际正文重新计算 `computed_hash = sha256(content)`，返回 `computed_hash` 与 `hash_match = bool(digest) and digest == computed_hash`，保持 `readonly=true`；`v2/terminal/static/workbench.js` 产物面板展示 `head/hash/computed_hash/hash_match/readonly`。
 - 测试：`v2/tests/test_r107_artifact_hash.py` 2 条：真实 Workbench 对 `factor_calc` 产物返回只读、hash==computed_hash 且 hash_match=true；篡改正文后 hash_match=false 且 hash!=computed_hash；前端静态契约包含 computed_hash/hash_match/readonly；与 R106 回归 3 passed。
 - 元数据：L4 新增 `test_r107_artifact_hash.py`（L4=52），bridge 期望更新，manifest 刷新；meta LOC 660/660；CI R1–R7 true。
-- Checkpoint 状态：代码+定向测试已提交；R107 全量/引擎/probe/录屏/审核包待收尾，不冒充 R107 闭环。
+- 收尾状态：见第三节；代码提交 `bcf703f`。
 
 ## 二、30 份 `docs/*.txt` 复核清单表（R107）
 
@@ -543,3 +543,17 @@
 
 
 
+
+
+## 三、R107 收尾全量实测（串行、不与录屏/审计并发）
+
+- **干净串行全量 pytest：887 passed / 25 分片**（收集 887，25 分片全 exit 0），日志 `v2/evidence/stable-review-current/pytest-r107-full.log`（含 `TOTAL: 887 passed / 25 chunks / collected 887`）。
+- **治理门禁**：L1 12 / L2 3 / L3 30 / L4 52 / L5 3，unclassified []；test-first manifest 243 entries / 0 violations；claims 400 PASS / 4 OPEN / 0 FAIL；CI R1–R7 true；meta LOC 660/660。
+- **真实引擎/新实例**：`verify_engine_r98.py` R107 复跑 **6/6 PASS，errors=[]**（`engine-verify-r107.log/json`，含 second_fresh_spawn）。
+- **真实 Chromium 交互 probe（R93–R107）**：R93 26 + R94 12 + R95 14 + R96 15 + R97 6 + R98 8 + R99 4 + R100 5 + R101 4 + R102 5 + R104 4 + R105 4 + R106 2 + R107 3 = **112/112，page_errors=[]**；R107 新 probe 实测产物预览 API 返回 `ok=true, readonly=true, hash==computed_hash, hash_match=true`，点击预览按钮输出含 hash_match/computed_hash，无 pageerror。
+- **真实浏览器按钮审计**：**82/82 reactive，dead 0**（`audit-ui-buttons-r107.log`）。
+- **协议设计界面审计**：**60/60 reactive，dead 0，PAGE_ERRORS=[]**（`audit-protocol-ui-r107.log`）。
+- **强制可视化录屏（R107 代码）**：44/44 PASS，errors=[]，`569.04s`，H.264/yuv420p/1440×900/25fps，33MB；URL `https://aka.doubaocdn.com/s/pUdAxgt6zt`。
+- **visual-grammar / interaction-audit**：visual-grammar 44/44、37 截图、绑定 `bcf703f`；interaction-audit 按钮 82/82、协议 60/60、交互 112/112、绑定 `bcf703f`。
+- **R107 审核包**：重建 `HUMAN-REVIEW-PACKET.html` / `SUMMARY.md` / `MANIFEST.json`（DRAFT_UNSIGNED / RC / 非稳定版，工作树 clean，pytest 887），绑定 R107 证据提交后单独提交 packet。
+- **客观边界**：P0 人类审批未签署、LOCK_MISMATCH、claims #40/#42/#44/#69 OPEN，未代签/未伪造 seal；未改 docs/唯一清单及 `.bak`；未触碰 Windows/本地 8787/本地 Edge；第 2 节为 30 份文档验收条目结构化复核表；不宣称 30 份文档全部业务细节达到稳定版，继续进入 R108。

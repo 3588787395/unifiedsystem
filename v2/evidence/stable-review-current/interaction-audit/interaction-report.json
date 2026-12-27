@@ -44,7 +44,7 @@
         "toast": "成功 · {\"ok\":true,\"stage\":\"validated\",\"rules\":[],\"problems\":[]}",
         "toastShown": true,
         "observeVisible": false,
-        "observeText": "帧 125 · 事件 60 · 引擎体 16 · 六槽 17 · 端口 24 · 函数追踪 12 · 摘要 6615e9745cc985a1"
+        "observeText": "帧 125 · 事件 60 · 引擎体 16 · 六槽 17 · 端口 24 · 函数追踪 12 · 摘要 4fb13881086c7ff1"
       }
     },
     {
@@ -58,7 +58,7 @@
         "toast": "成功 · {\"ok\":true,\"mode\":\"compile_time_compiler\",\"readonly\":false,\"mutates_config\":false,\"config_unchanged\":true,\"config_digest\":\"0e5ed9cc67bc62d23ac40fa82b0ab248e79e807af0681272ca4998afe",
         "toastShown": true,
         "observeVisible": false,
-        "observeText": "帧 125 · 事件 60 · 引擎体 16 · 六槽 17 · 端口 24 · 函数追踪 12 · 摘要 6615e9745cc985a1"
+        "observeText": "帧 125 · 事件 60 · 引擎体 16 · 六槽 17 · 端口 24 · 函数追踪 12 · 摘要 4fb13881086c7ff1"
       }
     },
     {
@@ -72,7 +72,7 @@
         "toast": "成功 · {\"ok\":true,\"inputs\":30,\"behavior\":\"rolling_indicator\",\"expected_outputs\":17,\"outputs_count\":17,\"layers\":[{\"layer\":\"L1 编译\",\"ok\":true,\"detail\":\"generated 2408 bytes\"},{\"layer\":\"L2 行为",
         "toastShown": true,
         "observeVisible": false,
-        "observeText": "帧 125 · 事件 60 · 引擎体 16 · 六槽 17 · 端口 24 · 函数追踪 12 · 摘要 6615e9745cc985a1"
+        "observeText": "帧 125 · 事件 60 · 引擎体 16 · 六槽 17 · 端口 24 · 函数追踪 12 · 摘要 4fb13881086c7ff1"
       }
     },
     {
@@ -86,7 +86,7 @@
         "toast": "审查阶段：定义 diff / 风险 / 测试已刷新",
         "toastShown": true,
         "observeVisible": false,
-        "observeText": "帧 125 · 事件 60 · 引擎体 16 · 六槽 17 · 端口 24 · 函数追踪 12 · 摘要 6615e9745cc985a1"
+        "observeText": "帧 125 · 事件 60 · 引擎体 16 · 六槽 17 · 端口 24 · 函数追踪 12 · 摘要 4fb13881086c7ff1"
       }
     },
     {
@@ -100,7 +100,7 @@
         "toast": "发布阶段：门禁尚未就绪",
         "toastShown": true,
         "observeVisible": false,
-        "observeText": "帧 125 · 事件 60 · 引擎体 16 · 六槽 17 · 端口 24 · 函数追踪 12 · 摘要 6615e9745cc985a1"
+        "observeText": "帧 125 · 事件 60 · 引擎体 16 · 六槽 17 · 端口 24 · 函数追踪 12 · 摘要 4fb13881086c7ff1"
       }
     },
     {
@@ -110,11 +110,11 @@
         "hidden": false,
         "mode": "observe",
         "ok": "1",
-        "text": "观测阶段 · 只读叠加（同一事件源）\n通过\n帧 171 · 事件 60 · 引擎体 16 · 六槽 17 · 端口 24 · 函数追踪 12 · 摘要 5c28157658aceac9\nE/N/O/T/U/P/F 实时只读；不修改设计模型\n数据来自同一引擎事件源；ENOT 面板可单独展开查看七类明细",
+        "text": "观测阶段 · 只读叠加（同一事件源）\n通过\n帧 170 · 事件 60 · 引擎体 16 · 六槽 17 · 端口 24 · 函数追踪 12 · 摘要 07c0181fa6b9cdd0\nE/N/O/T/U/P/F 实时只读；不修改设计模型\n数据来自同一引擎事件源；ENOT 面板可单独展开查看七类明细",
         "toast": "观测阶段：只读 ENOT 叠加已刷新",
         "toastShown": true,
         "observeVisible": true,
-        "observeText": "帧 171 · 事件 60 · 引擎体 16 · 六槽 17 · 端口 24 · 函数追踪 12 · 摘要 5c28157658aceac9"
+        "observeText": "帧 170 · 事件 60 · 引擎体 16 · 六槽 17 · 端口 24 · 函数追踪 12 · 摘要 07c0181fa6b9cdd0"
       }
     },
     {
@@ -134,14 +134,14 @@
         },
         "btn": "收起 ENOT",
         "sample": {
-          "entot-summary": "E 事件=60 frames=179 · N 引擎体=16 · O 算子=20 · T 定时器=72b03e582749b50e50062930ee7e38cc1faced48c0",
+          "entot-summary": "E 事件=60 frames=179 · N 引擎体=16 · O 算子=20 · T 定时器=d66d20dd9f3bc8667bd1e4153a4532378f06e5af29",
           "entot-E": "E 事件：definition:35 TestResultEvent src.signal -> definition.tests/src.signal | definition:",
-          "entot-N": "N 引擎：frames=179 graph=1 timer={\"size\":7,\"earliest\":1798347003.9405773,\"renewals\":205,\"fire",
-          "entot-O": "O 算子：sink.factor:FactorEvent 6.0322ms | dashboard_view:PoolEvent 0.0368ms | dashboard_view",
-          "entot-T": "T 定时器：heap={\"size\":7,\"earliest\":1798347003.9405773,\"renewals\":205,\"fired\":205,\"rejected\":[",
-          "entot-U": "U 六槽：meta.self[L,E,C,B,S,V] 172471B vals={\"L\":{\"_truncated\":true,\"keys\":[\"配置库\",\"索引\",\"变更历史\"",
+          "entot-N": "N 引擎：frames=179 graph=1 timer={\"size\":7,\"earliest\":1798349963.1447377,\"renewals\":205,\"fire",
+          "entot-O": "O 算子：term.display:BodyObservation 0.0062ms | meta.self:BodyObservation 0.0074ms | term.dis",
+          "entot-T": "T 定时器：heap={\"size\":7,\"earliest\":1798349963.1447377,\"renewals\":205,\"fired\":205,\"rejected\":[",
+          "entot-U": "U 六槽：meta.self[L,E,C,B,S,V] 187396B vals={\"L\":{\"_truncated\":true,\"keys\":[\"配置库\",\"索引\",\"变更历史\"",
           "entot-P": "P 端口：dashboard.frames:-/-/bypass_observer | designer.commands:-/-/- | designer.render.fram",
-          "entot-F": "F 函数：sink.factor<-FactorEvent 6.0322ms out= | dashboard_view<-PoolEvent 0.0368ms out=Rende"
+          "entot-F": "F 函数：term.display<-BodyObservation 0.0062ms out= | meta.self<-BodyObservation 0.0074ms out"
         }
       }
     },
@@ -165,7 +165,7 @@
       "ok": true,
       "detail": {
         "tab": "timers",
-        "text": "唯一定计时器堆 TimerHeap: 注册 7 项 · 已触发 221 · 续订 221 · 最早 next 1798347006.7620754 · rejected 0 · 最近 TimerEvent: tick_source·pull_bars @1798347006.1s\n▶ 最早 · ◷ meta.self · autovalidate  next",
+        "text": "唯一定计时器堆 TimerHeap: 注册 7 项 · 已触发 227 · 续订 227 · 最早 next 1798349967.256545 · rejected 0 · 最近 TimerEvent: tick_source #3429\n▶ 最早 · ◷ delay_feedback · flush_delay  next=1798349967.26  ",
         "toast": "底栏 · 定时器堆 已打开"
       }
     },
@@ -221,7 +221,7 @@
       "detail": {
         "visible": true,
         "btn": "收起 ENOT",
-        "text": "E 事件=60 frames=240 · N 引擎体=16 · O 算子=20 · T 定时器=bab63eb9687f1936b248f99722d41f83adc28d3217de78d37f05ff8816ba8ac0 · U 六槽=17 · P 端口=24/51 · F 函数=12"
+        "text": "E 事件=60 frames=240 · N 引擎体=16 · O 算子=20 · T 定时器=444fbb57bf9b549afffe2dd48014aeb87f19fd2bd24933d2b3d7d08f46c4805c · U 六槽=17 · P 端口=24/51 · F 函数=12"
       }
     },
     {
