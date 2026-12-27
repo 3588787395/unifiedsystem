@@ -1800,6 +1800,22 @@ class Workbench:
         return {"ok": True, "id": body_id, "head": head, "hash": digest, "computed_hash": computed,
                 "hash_match": bool(digest) and digest == computed, "code": code, "readonly": True}
 
+    def compile_targets(self) -> dict[str, Any]:
+        """H11/TXT-21 生成目标选择：真实双目标编译 ui-package 与 headless-script，同一配置/定义。"""
+        cfg = load_config(self.config_dir)
+        defs = {b["id"]: assemble(b, None) for b in cfg.get("bodies", [])}
+        tmp = Path(tempfile.mkdtemp(prefix="wb-targets-"))
+        try:
+            res = pipeline.generate_targets(cfg, defs, tmp / "targets")
+            def summary(td: dict[str, Any]) -> dict[str, Any]:
+                files = sorted(p.name for p in (Path(td["out_dir"]) if isinstance(td, dict) and td.get("out_dir") else tmp / "x").glob("*")) if isinstance(td, dict) else []
+                return {"bodies": sorted((td or {}).keys()) if isinstance(td, dict) else [], "files": files}
+            return {"ok": True, "targets": res["targets"], "same_definition": res["same_definition"], "difference": res["difference"],
+                    "ui-package": summary(res.get("ui-package")), "headless-script": summary(res.get("headless-script")),
+                    "selectable": ["all", "ui-package", "headless-script"]}
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
     def dsl(self, action: str = "export", payload: dict[str, Any] | None = None) -> dict[str, Any]:
         data = payload or {}
         if action == "export":

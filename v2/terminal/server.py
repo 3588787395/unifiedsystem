@@ -259,7 +259,7 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
             src = getattr(getattr(self.server, "sink", None), "source", None)
             self._json(src.boundary_state() if src is not None and hasattr(src, "boundary_state") else {"ok": False, "detail": "无元统一体数据源"})
             return
-        if path in ("/api/workbench/state", "/api/workbench/config", "/api/workbench/designer", "/api/workbench/audit", "/api/workbench/layout", "/api/workbench/collab", "/api/workbench/dsl", "/api/workbench/views", "/api/workbench/search", "/api/workbench/commands", "/api/workbench/compile", "/api/workbench/review", "/api/workbench/control"):
+        if path in ("/api/workbench/state", "/api/workbench/config", "/api/workbench/designer", "/api/workbench/audit", "/api/workbench/layout", "/api/workbench/collab", "/api/workbench/dsl", "/api/workbench/views", "/api/workbench/search", "/api/workbench/commands", "/api/workbench/compile", "/api/workbench/targets", "/api/workbench/review", "/api/workbench/control"):
             from urllib.parse import parse_qs, urlparse
             qs = parse_qs(urlparse(self.path).query)
             wb = getattr(self.server, "workbench", None)
@@ -283,6 +283,8 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
                 self._json(wb.command_palette())
             elif path == "/api/workbench/compile":
                 self._json(wb.compile_state())
+            elif path == "/api/workbench/targets":
+                self._json(wb.compile_targets())
             elif path == "/api/workbench/review":
                 self._json(wb.designer_dispatch("review_state", {"id": (qs.get("id") or [""])[0]}))
             elif path == "/api/workbench/control":
