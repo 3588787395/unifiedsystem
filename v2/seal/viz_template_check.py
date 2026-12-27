@@ -292,6 +292,8 @@ def _execute_template_self_tests(templates: Any, categories: list[str], body_che
     if artifact_sha != _EXPECTED_TEST_RUNNER_ARTIFACT_SHA:
         raise RuntimeError("主 test.runner 生成产物哈希与冻结期望不一致")
     env = os.environ.copy()
+    env["PYTHONUTF8"] = "1"
+    env["PYTHONIOENCODING"] = "utf-8"
     env["PYTHONPATH"] = str(repo_root) + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
     nonce = os.urandom(16).hex()
     request_digest = hashlib.sha256(f"{nonce}:{config_digest}:{artifact_sha}".encode("utf-8")).hexdigest()
@@ -301,7 +303,7 @@ def _execute_template_self_tests(templates: Any, categories: list[str], body_che
     req = json.dumps(_req_obj, ensure_ascii=False)
     # -I 隔离用户 site/PYTHONPATH，bootstrap 强制把真实 repo root 放到 sys.path 首位，防止 cwd 伪造 v2 包影子
     _boot = "import sys,runpy; sys.path.insert(0,sys.argv[1]); runpy.run_module('v2.runtime.viz_test_runner', run_name='__main__')"
-    _cmd = [sys.executable, "-I", "-c", _boot, str(repo_root)]
+    _cmd = [sys.executable, "-I", "-X", "utf8", "-c", _boot, str(repo_root)]
     if hasattr(os, "posix_spawn"):
         with tempfile.TemporaryDirectory(prefix="viz-runner-") as td:
             ip = Path(td) / "in.json"; op = Path(td) / "out.json"; ep = Path(td) / "err.txt"
@@ -323,7 +325,8 @@ def _execute_template_self_tests(templates: Any, categories: list[str], body_che
             stdout = op.read_text(encoding="utf-8", errors="replace"); stderr = ep.read_text(encoding="utf-8", errors="replace")
     else:
         proc = subprocess.Popen(_cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                stderr=subprocess.PIPE, text=True, cwd=str(repo_root), env=env)
+                                stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace",
+                                cwd=str(repo_root), env=env)
         try:
             stdout, stderr = proc.communicate(req, timeout=60)
         except subprocess.TimeoutExpired:

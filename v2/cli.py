@@ -12,6 +12,7 @@ import argparse
 import ast
 import json
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -156,6 +157,18 @@ def cmd_render(_args: argparse.Namespace) -> int:
     return 0
 
 
+def _host_wait_plan(engine: Any, now: float, active: bool, next_sample: float, pending_dirty: bool) -> dict[str, Any]:
+    """事件驱动宿主等待计划：仅在队列/定时器/热应用/实时采样确有工作时运行，空闲睡到最近截止。"""
+    queued = any(len(s.buffer) > 0 for s in engine.bus.streams.values())
+    due = engine.timer.earliest() <= now
+    do_sample = bool(active and next_sample > 0 and now >= next_sample)
+    deadline = engine.timer.earliest()
+    if active and next_sample > 0:
+        deadline = min(deadline, next_sample)
+    return {"has_work": bool(pending_dirty or queued or due), "queued": queued, "due": due,
+            "do_sample": do_sample, "deadline": deadline, "delay": deadline - now}
+
+
 def cmd_run(args: argparse.Namespace) -> int:
     from v2.terminal.server import TerminalServer
 
@@ -184,17 +197,31 @@ def cmd_run(args: argparse.Namespace) -> int:
     workbench = Workbench(config_dir, artifact_dir, meta=meta, runtime=runtime)
     pending_apply: list[bool] = []
     pending_visual: list[bool] = []
+    wake = threading.Event()
+
+    def _wake_apply() -> None:
+        pending_apply.append(True)
+        wake.set()
+
+    def _wake_visual() -> None:
+        pending_visual.append(True)
+        wake.set()
+
     server = TerminalServer(sink, port=args.port, workbench=workbench,
-                            on_apply=lambda: pending_apply.append(True),
-                            on_reject=lambda: pending_visual.append(True),
+                            on_apply=_wake_apply,
+                            on_reject=_wake_visual,
+                            on_wake=wake.set,
                             terminal=runtime.get("terminal")).start()
     sink.bind_source(meta)  # 界面查询（详情/协议表）的数据源是元统一体，终端只转发
     print(f"显示终端: {server.url()}  (页面 :{args.port} / WebSocket :{server.ws_port})", flush=True)
     engine.publish("meta.config.changes", engine._envelope("Command", "ConfigChange", "meta.self", config, time.time()))
     tick = 0
     watch: dict[str, dict[str, Any]] = {}  # 每体的跨采样计时（判据 1 的 3s、判据 6 的超期）
+    next_sample = 0.0
     try:
         while True:
+            wake.clear()
+            pending_dirty = bool(pending_visual or pending_apply)
             if pending_visual:
                 # 仅被拦配置变化：无需重载引擎，直接让元统一体按当前配置/被拦态重算并推送帧
                 pending_visual.clear()
@@ -210,9 +237,20 @@ def cmd_run(args: argparse.Namespace) -> int:
                     print(f"配置热应用: {applied}", flush=True)
                 except Exception as exc:
                     print(f"配置热应用失败: {type(exc).__name__}: {exc}", flush=True)
-            engine.step()
-            tick += 1
-            if tick % 50 == 0:
+            now = engine.clock()
+            has_clients = bool(getattr(sink, "clients", None))
+            active = has_clients or server.activity_age() < 5.0
+            if active and next_sample <= 0:
+                next_sample = now + 0.5
+            plan = _host_wait_plan(engine, now, active, next_sample, pending_dirty)
+            do_sample = plan["do_sample"]
+            if do_sample:
+                next_sample = now + 0.5
+            has_work = plan["has_work"]
+            if has_work:
+                engine.step()
+                tick += 1
+            if do_sample:
                 now = engine.clock()
                 # 运行时样本回到元统一体：in/out 计数来自引擎，不是画布猜的
                 _cfg = runtime.get("config") or {}
@@ -277,7 +315,12 @@ def cmd_run(args: argparse.Namespace) -> int:
                             now,
                         ),
                     )
-            time.sleep(0.01)
+            if not (has_work or do_sample):
+                delay = plan["delay"] if plan["deadline"] == engine.timer.earliest() else min(plan["deadline"], engine.timer.earliest()) - engine.clock()
+                if delay > 0:
+                    wake.wait(delay)
+                else:
+                    wake.wait(0.001)
     except KeyboardInterrupt:
         server.stop()
         return 0

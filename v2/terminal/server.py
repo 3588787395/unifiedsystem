@@ -11,6 +11,7 @@ import http.server
 import json
 import math
 import threading
+import time
 from pathlib import Path
 from typing import Any
 
@@ -205,6 +206,9 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(raw)
 
     def do_GET(self) -> None:  # noqa: N802
+        note = getattr(self.server, "note_activity", None)
+        if callable(note):
+            note()
         path = self.path.split("?")[0]
         if path == "/api/canvas/primitives":
             term = getattr(self.server, "terminal", None)
@@ -295,6 +299,9 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
         super().do_GET()
 
     def do_POST(self) -> None:  # noqa: N802
+        note = getattr(self.server, "note_activity", None)
+        if callable(note):
+            note()
         path = self.path.split("?")[0]
         if not path.startswith("/api/workbench/"):
             self._json({"ok": False, "detail": "unknown endpoint"}, 404)
@@ -390,7 +397,7 @@ class TerminalServer:
 
     def __init__(self, sink: ExportSink, host: str = "127.0.0.1", port: int = 8787,
                  workbench: Any = None, on_apply: Any = None, on_reject: Any = None,
-                 terminal: Any = None) -> None:
+                 terminal: Any = None, on_wake: Any = None) -> None:
         self.sink = sink
         self.host = host
         self.port = port
@@ -398,10 +405,28 @@ class TerminalServer:
         self.workbench = workbench
         self.on_apply = on_apply
         self.on_reject = on_reject
+        self.on_wake = on_wake
         self.terminal = terminal  # 真实 term.display 统一体；/api/debug/entot 读取它的运行期 state
         self._http: http.server.ThreadingHTTPServer | None = None
         self._thread: threading.Thread | None = None
         self._ws_thread: threading.Thread | None = None
+        self.last_activity = 0.0
+        self._activity_lock = threading.Lock()
+
+    def note_activity(self) -> None:
+        """标记外部交互；仅用于在活跃交互期恢复运行期观测采样，不改变引擎语义。"""
+        with self._activity_lock:
+            self.last_activity = time.monotonic()
+        if callable(self.on_wake):
+            self.on_wake()
+
+    def activity_age(self) -> float:
+        with self._activity_lock:
+            return time.monotonic() - self.last_activity
+
+    def _wake_driver(self) -> None:
+        if callable(self.on_wake):
+            self.on_wake()
 
     def start(self) -> "TerminalServer":
         handler = lambda *a, **kw: _StaticHandler(*a, directory=str(STATIC), **kw)  # noqa: E731
@@ -411,6 +436,7 @@ class TerminalServer:
         self._http.on_reject = self.on_reject
         self._http.sink = self.sink
         self._http.terminal = self.terminal if self.terminal is not None else self
+        self._http.note_activity = self.note_activity
         self._thread = threading.Thread(target=self._http.serve_forever, daemon=True)
         self._thread.start()
         self._ws_thread = threading.Thread(target=self._run_ws, daemon=True)
@@ -429,6 +455,7 @@ class TerminalServer:
 
         async def handler(websocket: Any, *_a: Any) -> None:
             self.sink.clients.add(websocket)
+            self._wake_driver()
             try:
                 await websocket.send(json.dumps({"kind": "Snapshot", "primitives": self.all_primitives(), "digest": ""}, ensure_ascii=False))
                 async for message in websocket:
@@ -440,6 +467,7 @@ class TerminalServer:
                 pass
             finally:
                 self.sink.clients.discard(websocket)
+                self._wake_driver()
 
         async def main() -> None:
             async with websockets.serve(handler, self.host, self.ws_port):
