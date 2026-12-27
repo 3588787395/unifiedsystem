@@ -1,24 +1,24 @@
 # 统一体系统 v2 · 人类审核包（DRAFT / UNSIGNED）
 
-- 绑定候选提交：`50efcf92377676205d780bb2a85ba450dd9af07b`（`main`）
+- 绑定候选提交：`7d22609d97dee3a6d3c1e606e0a128b3ed0f0582`（`main`）
 - 工作树 clean：`True`
-- 生成时间：2026-12-28T01:29:03+08:00
+- 生成时间：2026-12-28T03:32:09+08:00
 - 状态：**DRAFT / 未签署** · 发布标签：**RC / 非稳定版**
 - 稳定版放行结论：**阻塞（3 / 3 意见不同意现在直接标为稳定版）**
 
 ## 门禁事实
 
-- 全量 pytest：`901 passed`（来源：—）
-- manifest gate：`254 pairs / 0 violations`
+- 全量 pytest：`907 passed`（来源：—）
+- manifest gate：`258 pairs / 0 violations`
 - claims：`400/404 pass, 4 open, 0 fail`
 - oracle：`17 份, mutation=True`
 - CI：`{'R1': True, 'R2': True, 'R3': True, 'R4': True, 'R5': True, 'R6': True, 'R7': True}`
 - E2E：`50/50 all_ok=True`
-- 冻结锁：`LOCK_MISMATCH`，失配文件 `84`
+- 冻结锁：`LOCK_MISMATCH`，失配文件 `85`
 - 人类审批：最近 30 提交中 Agent 30，人类签署决策 0
 - 唯一清单：共 219 行；待独立轮 60、部分 63、不符合 10
 - 效果审核（实机）：`19/19 步通过`，`all_ok=True`，新实例 `effect.review_v1`，截图 13 张，被拦 0 条
-- 按钮交互审计（实机）：工作台 `82/82` 有反应、dead `0`；协议 `60` 项 dead `0`；交互专项 `128/128` 通过
+- 按钮交互审计（实机）：工作台 `82/82` 有反应、dead `0`；协议 `60` 项 dead `0`；交互专项 `134/134` 通过
 
 ## 效果审核（真实配置过程 / 真实引擎运作 / 新实例重新测试）
 
