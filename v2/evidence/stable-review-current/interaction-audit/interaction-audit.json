@@ -1,7 +1,7 @@
 {
   "schema": "v2.interaction-audit.v1",
-  "generated_at": "2026-12-27T12:34:23+0800",
-  "commit": "dafd029",
+  "generated_at": "2026-12-27T13:18:13+0800",
+  "commit": "dced050",
   "buttons": {
     "total": 82,
     "reactive": 82,
@@ -18,10 +18,10 @@
     "page_errors": []
   },
   "interaction": {
-    "steps_total": 107,
-    "steps_passed": 107,
+    "steps_total": 109,
+    "steps_passed": 109,
     "page_errors": [],
-    "source": "interaction-r93/interaction-report.json + interaction-r94/interaction-report.json + interaction-r95/interaction-report.json + interaction-r96/interaction-report.json + interaction-r97/r97-report.json + interaction-r98/r98-interaction-report.json + interaction-r99/r99-live-report.json + interaction-r100/r100-properties-report.json + interaction-r101/r101-provider-report.json + interaction-r102/r102-derived-role-report.json + interaction-r104/r104-live-chemistry-report.json + interaction-r105/r105-valence-ports-report.json",
+    "source": "interaction-r93/interaction-report.json + interaction-r94/interaction-report.json + interaction-r95/interaction-report.json + interaction-r96/interaction-report.json + interaction-r97/r97-report.json + interaction-r98/r98-interaction-report.json + interaction-r99/r99-live-report.json + interaction-r100/r100-properties-report.json + interaction-r101/r101-provider-report.json + interaction-r102/r102-derived-role-report.json + interaction-r104/r104-live-chemistry-report.json + interaction-r105/r105-valence-ports-report.json + interaction-r106/r106-all-properties-report.json",
     "r93": {
       "steps_passed": 26,
       "steps_total": 26
@@ -69,7 +69,18 @@
     "r105": {
       "steps_passed": 4,
       "steps_total": 4
+    },
+    "r106": {
+      "steps_passed": 2,
+      "steps_total": 2
     }
+  },
+  "r106_interaction": {
+    "steps_total": 2,
+    "steps_passed": 2,
+    "page_errors": [],
+    "source": "interaction-r106/r106-all-properties-report.json",
+    "all_ok": true
   },
   "r105_interaction": {
     "steps_total": 4,
@@ -378,6 +389,10 @@
     {
       "name": "03-r105-valence-restored.png",
       "caption": "R105 探针：清空恢复后 factor_calc 价2=端口2 仍一致"
+    },
+    {
+      "name": "01-r106-all-properties.png",
+      "caption": "R106 探针：/api/workbench/state all_properties=19（含2嵌套子体属性），画布17顶层卡片保持"
     }
   ],
   "notes": [

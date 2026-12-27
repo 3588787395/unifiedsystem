@@ -1,4 +1,4 @@
-# R106 设计差距复核与结构化清单审计（CHECKPOINT）
+# R106 设计差距复核与结构化清单审计（已收尾：1 个真实差距 + 全量真实证据）
 
 - 起始 packet：`92c8029`（R105：full pytest 884、engine 6/6、buttons 82/82、protocol 60/60、probes 107/107、video 44/44、DRAFT_UNSIGNED/RC/非稳定版）。
 - 事实源：`docs/*.txt` 30 份；未改 docs、未改唯一 219 条清单及 `.bak`、未新建第二份 TXT 逐字金句清单；仅云主机 VM 仓库。
@@ -12,7 +12,7 @@
 - 实现：`v2/workbench.py` 引入 `all_properties`；`state()` 响应新增 `all_properties`（19 个统一体的完整性质，顶层与嵌套同源推导；`bodies` 仍保留 17 顶层以维持画布卡片与既有 probe 计数）。
 - 测试：`v2/tests/test_r106_nested_state_properties.py`：真实 `Workbench.state()` `bodies=17`、`all_properties=19`、含两个嵌套子体、全部 provider=builtin 且有 role/stability/valence；顶层 body 与 all_properties 对应角色/稳定性一致；`pool.drain` 角色=有状态统一体；R105 回归共 2 passed。
 - 元数据：L4 新增 `test_r106_nested_state_properties.py`（L4=51），bridge 期望更新，manifest 刷新；meta LOC 660/660；CI R1–R7 true。
-- Checkpoint 状态：代码+定向测试已提交；R106 全量/引擎/probe/录屏/审核包待收尾，不冒充 R106 闭环。
+- 收尾状态：见第三节；代码提交 `dced050`。
 
 ## 二、30 份 `docs/*.txt` 复核清单表（R106）
 
@@ -541,3 +541,17 @@
 > 说明：上表每行来自对应文档验收段落的实际行号原文（长行截取 180 字符并转义表格竖线），逐条记录状态/代码/证据/下一步；无“只引用上一轮结论”的空行。R105 起点基线为 R104 packet `b85cb64`；R105 代码改动集中在 `design-workbench.js` 与新增测试，其余各项由 R105 收尾全量 pytest、真实引擎/新实例、按钮 82、协议 60、R93–R105 probe、强制可视化录屏与视觉/交互审计重新实测复核。
 
 
+
+
+## 三、R106 收尾全量实测（串行、不与录屏/审计并发）
+
+- **干净串行全量 pytest：885 passed / 25 分片**（收集 885，25 分片全 exit 0），日志 `v2/evidence/stable-review-current/pytest-r106-full.log`（含 `TOTAL: 885 passed / 25 chunks / collected 885`）。
+- **治理门禁**：L1 12 / L2 3 / L3 30 / L4 51 / L5 3，unclassified []；test-first manifest 241 entries / 0 violations；claims 400 PASS / 4 OPEN / 0 FAIL；CI R1–R7 true；meta LOC 660/660。
+- **真实引擎/新实例**：`verify_engine_r98.py` R106 复跑 **6/6 PASS，errors=[]**（`engine-verify-r106.log/json`，含 second_fresh_spawn）。
+- **真实 Chromium 交互 probe（R93–R106）**：R93 26 + R94 12 + R95 14 + R96 15 + R97 6 + R98 8 + R99 4 + R100 5 + R101 4 + R102 5 + R104 4 + R105 4 + R106 2 = **109/109，page_errors=[]**；R106 新 probe 实测 `/api/workbench/state` all_properties=19（含 pool.command.feed/pool.drain，全部 provider=builtin 且 role/stability/valence 齐全），顶层 bodies=17、画布 17 卡片不破坏。
+- **真实浏览器按钮审计**：**82/82 reactive，dead 0**（`audit-ui-buttons-r106.log`）。
+- **协议设计界面审计**：**60/60 reactive，dead 0，PAGE_ERRORS=[]**（`audit-protocol-ui-r106.log`）。
+- **强制可视化录屏（R106 代码）**：44/44 PASS，errors=[]，`576.80s`，H.264/yuv420p/1440×900/25fps，34MB；URL `https://aka.doubaocdn.com/s/aAPWKANDyn`。
+- **visual-grammar / interaction-audit**：visual-grammar 44/44、37 截图、绑定 `dced050`；interaction-audit 按钮 82/82、协议 60/60、交互 109/109、绑定 `dced050`。
+- **R106 审核包**：重建 `HUMAN-REVIEW-PACKET.html` / `SUMMARY.md` / `MANIFEST.json`（DRAFT_UNSIGNED / RC / 非稳定版，工作树 clean，pytest 885），绑定 R106 证据提交后单独提交 packet。
+- **客观边界**：P0 人类审批未签署、LOCK_MISMATCH、claims #40/#42/#44/#69 OPEN，未代签/未伪造 seal；未改 docs/唯一清单及 `.bak`；未触碰 Windows/本地 8787/本地 Edge；第 2 节为 30 份文档验收条目结构化复核表；不宣称 30 份文档全部业务细节达到稳定版，继续进入 R107。

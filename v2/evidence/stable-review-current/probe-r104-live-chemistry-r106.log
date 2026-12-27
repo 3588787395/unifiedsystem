@@ -1,0 +1,5 @@
+PASS r104_01_live_validate_chemistry_reaches_canvas_bond_edges :: {'ok': True, 'bonds': 23, 'types': ['共价键', '离子键', '金属键', '氢键', '配位键'], 'violations': [], 'bondDom': 32, 'sample': {'from': 'delta.gen', 'to': 'materializer', 'stream': 'entity.deltas', 'type': '氢键', 'ok': True, 'filter': {'kind': 'EntityDelta'}}, 'badge': '纯池'}
+PASS r104_02_validate_api_exposes_chemistry_contract :: {'ok': True, 'chemOk': True, 'bonds': 23, 'types': ['共价键', '离子键', '金属键', '氢键', '配位键']}
+PASS r104_03_after_clear_live_chemistry_stays_valid_and_edges_visible :: {'badge': '有状态统一体', 'chemOk': True, 'bonds': 23}
+PASS r104_04_no_page_errors :: []
+R104_PROBE 4/4 ok=True page_errors=0

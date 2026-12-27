@@ -1,0 +1,13 @@
+PASS r94_01_layout_selector_visible :: {'kind': 'free', 'selector': 'free', 'nodes': 17, 'undoDisabled': True, 'toolbarVisible': True, 'batchHidden': True}
+PASS r94_02_tree_layout_bounded_persisted :: {'kind': 'tree', 'maxX': 1000, 'minX': 70, 'maxY': 955, 'selector': 'tree', 'history': 1, 'undoDisabled': False, 'redoDisabled': True}
+PASS r94_03_layout_undo_redo_real :: {'undo': {'kind': 'free', 'selector': 'free', 'future': 1, 'undoDisabled': True, 'redoDisabled': False, 'toast': '已撤销画布编辑 → 自由'}, 'redo': {'kind': 'tree', 'selector': 'tree', 'maxX': 1000, 'future': 0, 'toast': '已重做画布编辑 → 树'}}
+PASS r94_04_close_reopen_preserves_layout :: {'closed': {'disp': 'none', 'terminal': True}, 'reopen': {'kind': 'tree', 'selector': 'tree', 'maxX': 1000, 'disp': 'flex'}}
+PASS r94_05_multiselect_shift_click :: {'selected': ['factor_calc', 'delta.gen'], 'count': '已选 2', 'hidden': False, 'cls': 2}
+PASS r94_06_batch_fold_expand :: {'before': 0, 'folded': 2, 'expanded': 0, 'toast': '已批量展开 2 个统一体'}
+PASS r94_07_batch_align_group :: {'before': [{'id': 'delta.gen', 'x': 70, 'y': 80}, {'id': 'factor_calc', 'x': 380, 'y': 80}], 'after': [{'id': 'delta.gen', 'x': 70, 'y': 80}, {'id': 'factor_calc', 'x': 70, 'y': 80}], 'groups': [0, 1], 'toast': '已将 2 个统一体成组为「分组 1」'}
+PASS r94_08_multiselect_group_drag :: {'before': [{'id': 'delta.gen', 'x': 70, 'y': 80}, {'id': 'factor_calc', 'x': 70, 'y': 80}], 'after': [{'id': 'delta.gen', 'x': 214, 'y': 167}, {'id': 'factor_calc', 'x': 214, 'y': 167}], 'deltas': [(144, 87), (144, 87)]}
+PASS r94_09_batch_patch_definition_api :: {'tip': '批量修改完成：2/2 成功（2 项为候选，待审查发布） · Definition API 事件流', 'responses': [{'id': 'delta.gen', 'ok': True, 'pending_publish': True}, {'id': 'factor_calc', 'ok': True, 'pending_publish': True}]}
+PASS r94_10_dialog_backdrop_escape_no_leak :: {'open': 'open', 'after_backdrop': '', 'after_esc_unfocused': '', 'notes': [0, 0]}
+PASS r94_11_clear_multiselect :: {'selected': [], 'hidden': True}
+PASS r94_12_no_page_errors :: []
+SUMMARY 12/12 page_errors=[]
