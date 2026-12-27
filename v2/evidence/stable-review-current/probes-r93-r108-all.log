@@ -1,0 +1,150 @@
+=== probe_interactions_r93.py
+PASS 01_initial_workbench_tabs :: {'nodes': 17, 'tabs': ['身份', '契约', '状态', '订阅', '产出', '定时', '描述', '自测'], 'activeTab': 'identity', 'toast': '', 'modeActive': ['设计']}
+PASS 02_inspector_tab_timer :: {'active': 'timer', 'desc': '定时 · 定时契约 / next_trigger', 'focus': 'f-timer', 'hit': 2, 'toast': '检查器 · 定时：定时契约 / next_trigger（2 个控件已定位）'}
+PASS 03_stage_validate :: {'hidden': False, 'mode': 'validate', 'ok': '1', 'text': '校验阶段 · 阵法/色身/算子线\n通过\n校验通过：0 个问题\n规则命中: 无', 'toast': '成功 · {"ok":true,"stage":"validated","rules":[],"problems":[]}', 'toastShown': True, 'observeVisible': False,
+PASS 03_stage_generate :: {'hidden': False, 'mode': 'generate', 'ok': '1', 'text': '生成阶段 · 配置期编译预览（只读生成物）\n通过\nmode: "compile_time_compiler"\nreadonly: false\nmutates_config: false\nconfig_unchanged: true\nconfig_digest: "0e5ed9cc67bc62d23ac40fa8
+PASS 03_stage_test :: {'hidden': False, 'mode': 'test', 'ok': '1', 'text': '测试阶段 · 真实生活环境运行（合成 BarEvent）\n通过\nok=true\ninputs=30\noutputs_count=17\nlayers=[{"layer":"L1 编译","ok":true,"detail":"generated 2408 bytes"},{"layer":"L2 行为","ok":true
+PASS 03_stage_review :: {'hidden': False, 'mode': 'review', 'ok': '0', 'text': '审查阶段 · 同屏 diff / 风险 / 测试\n未通过\nid=probe.rsi14\nstatus="-"\ngate_ready=false\nlatest=null\n定义 diff、生成 diff、风险标记与测试结果已写入底栏', 'toast': '审查阶段：定义 diff / 风险 / 测试已刷新', 'to
+PASS 03_stage_publish :: {'hidden': False, 'mode': 'publish', 'ok': '0', 'text': '发布阶段 · 人类审批门禁\n未通过\n发布门禁尚未就绪（只展示真实门禁，不自动发布）。\nstatus="-"\nlatest=null\n需先完成审查批准并填写人类审批人；禁止 Agent 自签', 'toast': '发布阶段：门禁尚未就绪', 'toastShown': True, 'observeVisible':
+PASS 03_stage_observe :: {'hidden': False, 'mode': 'observe', 'ok': '1', 'text': '观测阶段 · 只读叠加（同一事件源）\n通过\n帧 175 · 事件 60 · 引擎体 16 · 六槽 17 · 端口 24 · 函数追踪 12 · 摘要 5be932283f878649\nE/N/O/T/U/P/F 实时只读；不修改设计模型\n数据来自同一引擎事件源；ENOT 面板可单独展开查看七类明细', 'toast
+PASS 04_enot_panel_real_data :: {'visible': True, 'rect': {'x': 196, 'y': 590, 'width': 554, 'height': 188, 'top': 590, 'right': 750, 'bottom': 778, 'left': 196}, 'btn': '收起 ENOT', 'sample': {'entot-summary': 'E 事件=60 frames=181 · N 引擎体=16 · O 算子=20 · 
+PASS 05_top_fit_zoom_workbench :: {'z0': '52%', 'z1': '62%', 'z2': '52%', 'toast': '已适应自由设计画布 · 52%'}
+PASS 06_dw_fit_feedback :: 已适应自由设计画布 · 52%
+PASS 07_bottom_tab_timers :: {'tab': 'timers', 'text': '唯一定计时器堆 TimerHeap: 注册 7 项 · 已触发 232 · 续订 232 · 最早 next 1798353854.4920785 · rejected 0 · 最近 TimerEvent: tick_source·pull_bars @1798353853.5s\n▶ 最早 · ◷ meta.self · autovalidate  next', 'toast': 
+PASS 08_bottom_dblclick_maximize :: {'h0': '112px', 'hmax': '432px', 'hrest': '112px'}
+PASS 09_bottom_drag_resize :: {'h0': '112px', 'hdrag': '185px', 'toast': '底部面板高度已调整为 185px'}
+PASS 10_collapse_bottom :: {'collapsed': '38px', 'restored': '185px', 'label': '展开底栏'}
+PASS 11_collapse_side_workbench :: {'collapsed': 'none', 'restored': 'block', 'label': '展开左栏'}
+PASS 12_undo_feedback :: 失败 · {"ok":false,"detail":"没有可撤销的操作：先编辑检查器并点「表单 → JSON」"}
+PASS 13_wb_close_returns_terminal :: 已返回协议画布（自由设计工作台已收起）
+PASS 14_terminal_enot_visible :: {'visible': True, 'btn': '收起 ENOT', 'text': 'E 事件=60 frames=235 · N 引擎体=16 · O 算子=20 · T 定时器=307806da04d6d33616b36bbc5a155dee9273cb2adad8611dc7af0593876f077c · U 六槽=17 · P 端口=24/51 · F 函数=12'}
+PASS 15_gate_toggle_real :: {'toast': '闸门/开关覆盖：已显示 · gate 图元 18 个', 'gate': True, 'gp': 18}
+PASS 16_protocol_overlay_below_topbar_above_bottom :: {'open': True, 'pdv': True, 'top': 0, 'ovTop': 38, 'ovBottom': 715, 'bottomH': '185px', 'nodes': 17}
+PASS 17_protocol_top_zoom :: {'before': 'translate(134.58 76.97) scale(0.3349)', 'after': 'translate(73.90 29.41) scale(0.4019)', 'toast': '协议设计界面 · 已放大'}
+PASS 18_protocol_top_collapse_left :: none
+PASS 19_protocol_rule_click :: {'active': ['全部', 'R1 · id 全局唯一'], 'right': 'R1 · id 全局唯一\n目标：17 个统一体 · 0 条连线\nR1 id 全局唯一\n已高亮该规则覆盖的节点/连线；点击空白处清除。\n命中统一体\ndashboard_view\n节点\ndelay_feedback\n节点\ndelta.gen\n节点\nexec.order\n节点\nfactor.perf\n节点\nfactor_ca
+PASS 20_protocol_close :: 已关闭协议设计界面，返回工作台/协议画布
+PASS 21_no_page_errors :: []
+SUMMARY 26/26 page_errors=[]
+RC:0
+=== probe_interactions_r94.py
+PASS r94_01_layout_selector_visible :: {'kind': 'free', 'selector': 'free', 'nodes': 17, 'undoDisabled': True, 'toolbarVisible': True, 'batchHidden': True}
+PASS r94_02_tree_layout_bounded_persisted :: {'kind': 'tree', 'maxX': 1000, 'minX': 70, 'maxY': 955, 'selector': 'tree', 'history': 1, 'undoDisabled': False, 'redoDisabled': True}
+PASS r94_03_layout_undo_redo_real :: {'undo': {'kind': 'free', 'selector': 'free', 'future': 1, 'undoDisabled': True, 'redoDisabled': False, 'toast': '已撤销画布编辑 → 自由'}, 'redo': {'kind': 'tree', 'selector': 'tree', 'maxX': 1000, 'future': 0, 'toast': '已重做画布编辑 → 树'}}
+PASS r94_04_close_reopen_preserves_layout :: {'closed': {'disp': 'none', 'terminal': True}, 'reopen': {'kind': 'tree', 'selector': 'tree', 'maxX': 1000, 'disp': 'flex'}}
+PASS r94_05_multiselect_shift_click :: {'selected': ['factor_calc', 'delta.gen'], 'count': '已选 2', 'hidden': False, 'cls': 2}
+PASS r94_06_batch_fold_expand :: {'before': 0, 'folded': 2, 'expanded': 0, 'toast': '已批量展开 2 个统一体'}
+PASS r94_07_batch_align_group :: {'before': [{'id': 'delta.gen', 'x': 70, 'y': 80}, {'id': 'factor_calc', 'x': 380, 'y': 80}], 'after': [{'id': 'delta.gen', 'x': 70, 'y': 80}, {'id': 'factor_calc', 'x': 70, 'y': 80}], 'groups': [0, 1], 'toast': '已将 2 个统一体成组为「分组 1」'}
+PASS r94_08_multiselect_group_drag :: {'before': [{'id': 'delta.gen', 'x': 70, 'y': 80}, {'id': 'factor_calc', 'x': 70, 'y': 80}], 'after': [{'id': 'delta.gen', 'x': 214, 'y': 167}, {'id': 'factor_calc', 'x': 214, 'y': 167}], 'deltas': [(144, 87), (144, 87)]}
+PASS r94_09_batch_patch_definition_api :: {'tip': '批量修改完成：2/2 成功（2 项为候选，待审查发布） · Definition API 事件流', 'responses': [{'id': 'delta.gen', 'ok': True, 'pending_publish': True}, {'id': 'factor_calc', 'ok': True, 'pending_publish': True}]}
+PASS r94_10_dialog_backdrop_escape_no_leak :: {'open': 'open', 'after_backdrop': '', 'after_esc_unfocused': '', 'notes': [0, 0]}
+PASS r94_11_clear_multiselect :: {'selected': [], 'hidden': True}
+PASS r94_12_no_page_errors :: []
+SUMMARY 12/12 page_errors=[]
+RC:0
+=== probe_interactions_r95.py
+PASS r95_01_zoom_5pct_to_400pct_wheel :: {'min': {'zoom': 0.05, 'label': '5%', 'limits': {'min': 0.05, 'max': 4}}, 'max': {'zoom': 4, 'label': '400%', 'limits': {'min': 0.05, 'max': 4}}}
+PASS r95_02_minimap_drawn_and_click_pans :: {'mini': {'visible': True, 'rect': {'x': 648, 'y': 604.5, 'w': 222, 'h': 142}, 'colored': 7736, 'mm': {'width': 220, 'height': 140, 'x0': -275.7169974115617, 'y0': -79.04227782571186, 'x1': 1235.7169974115616, 'y1': 1261.0422778257118, 'scale': 0.09551636085961634, 'ox': 37.816662567491534, 'oy': 6, 'W': 220, 'H': 140}
+PASS r95_03_space_hold_pans_only_view :: {'held': {'held': True, 'cls': True}, 'before': {'x': 101.08556149732621, 'y': -0.49465240641708874}, 'after': {'x': 197.0855614973262, 'y': 57.50534759358291}}
+PASS r95_04_marquee_selects_intersected_nodes :: {'start': {'x': 194, 'y': 183.593505859375}, 'target': {'x': 382.97674560546875, 'y': 337.593505859375}, 'mid': {'disp': 'block', 'w': 94.4884, 'h': 77}, 'result': {'selected': ['dashboard_view', 'factor_calc'], 'count': 2, 'toast': '框选 2 个统一体', 'hidden': False}}
+PASS r95_05_shift_marquee_adds_selection :: {'selected': ['dashboard_view', 'factor_calc', 'delay_feedback', 'delta.gen'], 'toast': '框选 4 个统一体（Shift 追加）'}
+PASS r95_06_multiselect_wire_button_calls_real_edge_api :: {'selected': ['factor_calc', 'dashboard_view'], 'tip': '多选连线：1/1 个来源 → dashboard_view', 'edges': [{'ok': True, 'edge': {'from': 'factor_calc', 'to': 'dashboard_view', 'stream': 'factor.ma20'}, 'already': True}]}
+PASS r95_07_context_menu_has_full_entries :: 折叠 fold | 展开 expand | 提升 promote | 降合 demote | 插入子体 | 禁用 disable | 热更新参数/周期 hot_update | 复制为草稿 | 查看生成物/快照 | 查看问题 | 删除该统一体
+PASS r95_08_disable_toggle_and_history :: {'disable': {'disabled': ['factor_calc'], 'cls': True, 'badge': '已禁用', 'toast': '已禁用（运行态+画布） factor_calc · 积压 0'}, 'undo': {'disabled': [], 'cls': False, 'toast': '已撤销画布编辑 → 自由'}, 'redo': {'disabled': ['factor_calc'], 'cls': True, 'toast': '已重做画布编辑 → 自由'}}
+PASS r95_09_view_problems_real_validation :: {'panel_tab': 'issues', 'head': '统一体: factor_calc · 校验结果: 通过 · 问题数: 0 · 双击问题行定位到对应检查器字段/画布卡片校验通过：0 问题', 'toast': '校验通过: factor_calc · 0 项'}
+PASS r95_10_insert_child_real_definition_candidate :: {'toast': '已插入子体 child.r95.browser → factor_calc（候选待审查发布）', 'state': 'state factor.window20 v1.0.0 · in 1/out 1', 'sub_ids': ['child.r95.browser'], 'resp': {'ok': True, 'pending_publish': True}}
+PASS r95_11_drag_undo_redo_full_positions :: {'before': {'x': 70, 'y': 338}, 'after': {'x': 210, 'y': 422}, 'undo': {'x': 70, 'y': 338}, 'redo': {'x': 210, 'y': 422}}
+PASS r95_12_note_resource_undo_redo :: {'notes': [0, 1, 0, 1], 'undo': '已撤销画布编辑 → 自由', 'redo': '已重做画布编辑 → 自由'}
+PASS r95_13_layout_dropdown_undo_redo :: {'undo': {'kind': 'free', 'sel': 'free'}, 'redo': {'kind': 'grid', 'sel': 'grid'}}
+PASS r95_14_no_page_errors :: []
+SUMMARY 14/14 page_errors=[]
+RC:0
+=== probe_interactions_r96.py
+PASS r96_01_zoom_5pct_to_400pct_wheel :: {'min': {'zoom': 0.05, 'label': '5%', 'limits': {'min': 0.05, 'max': 4}}, 'max': {'zoom': 4, 'label': '400%', 'limits': {'min': 0.05, 'max': 4}}}
+PASS r96_02_minimap_drawn_and_click_pans :: {'mini': {'visible': True, 'rect': {'x': 648, 'y': 604.5, 'w': 222, 'h': 142}, 'colored': 7736, 'mm': {'width': 220, 'height': 140, 'x0': -275.7169974115617, 'y0': -79.04227782571186, 'x1': 1235.7169974115616, 'y1': 1261.0422778257118, 'scale': 0.09551636085961634, 'ox': 37.816662567491534, 'oy': 6, 'W': 220, 'H': 140}
+PASS r96_03_space_hold_pans_only_view :: {'held': {'held': True, 'cls': True}, 'before': {'x': 101.08556149732621, 'y': -0.49465240641708874}, 'after': {'x': 197.0855614973262, 'y': 57.50534759358291}}
+PASS r96_04_marquee_selects_intersected_nodes :: {'start': {'x': 194, 'y': 183.593505859375}, 'target': {'x': 382.97674560546875, 'y': 337.593505859375}, 'mid': {'disp': 'block', 'w': 94.4884, 'h': 77}, 'result': {'selected': ['dashboard_view', 'factor_calc'], 'count': 2, 'toast': '框选 2 个统一体', 'hidden': False}}
+PASS r96_05_shift_marquee_adds_selection :: {'selected': ['dashboard_view', 'factor_calc', 'delay_feedback', 'delta.gen'], 'toast': '框选 4 个统一体（Shift 追加）'}
+PASS r96_06_multiselect_wire_button_calls_real_edge_api :: {'selected': ['factor_calc', 'dashboard_view'], 'tip': '多选连线：1/1 个来源 → dashboard_view', 'wire_visible': True, 'wire_diag': {'hidden': False, 'count': 1, 'rect': {'x': 959.5, 'y': 122, 'width': 60, 'height': 24, 'top': 122, 'right': 1019.5, 'bottom': 146, 'left': 959.5}}, 'edges': [{'ok': True, 'edge': {'from': 'factor_
+PASS r96_07_context_menu_has_full_entries :: 折叠 fold | 展开 expand | 提升 promote | 降合 demote | 插入子体 | 禁用 disable | 热更新参数/周期 hot_update | 复制为草稿 | 查看生成物/快照 | 查看问题 | 删除该统一体
+PASS r96_08_disable_toggle_and_history :: {'disable': {'disabled': ['factor_calc'], 'cls': True, 'badge': '已禁用', 'ctrlBadge': '积压 1', 'toast': '已禁用（运行态+画布） factor_calc · 积压 0'}, 'undo': {'disabled': [], 'cls': False, 'ctrlBadge': '已恢复 回放2', 'toast': '已撤销画布编辑 → 自由'}, 'redo': {'disabled': ['factor_calc'], 'cls': True, 'toast': '已重做画布编辑 → 自由'}, 'control_http': [(
+PASS r96_08b_control_runtime_disable_backlog_enable_undo_redo :: {'http': [(200, True, True, None), (200, True, None, None), (200, True, None, None), (200, True, True, None), (200, True, True, None), (200, True, None, None)], 'disabled': {'enabled': False, 'backlog_depth': 1, 'dropped': 0, 'queued_total': 1}, 'fn_dis': 'gate', 'fn_is_gate': True, 'fn_restored': True, 'counters': [{'
+PASS r96_09_view_problems_real_validation :: {'panel_tab': 'issues', 'head': '统一体: factor_calc · 校验结果: 通过 · 问题数: 0 · 双击问题行定位到对应检查器字段/画布卡片校验通过：0 问题', 'toast': '校验通过: factor_calc · 0 项'}
+PASS r96_10_insert_child_real_definition_candidate :: {'toast': '已插入子体 child.r95.browser → factor_calc（候选待审查发布）', 'state': 'state factor.window20 v1.0.0 · in 1/out 1', 'sub_ids': ['child.r95.browser'], 'resp': {'ok': True, 'pending_publish': True}}
+PASS r96_11_drag_undo_redo_full_positions :: {'before': {'x': 70, 'y': 338}, 'after': {'x': 210, 'y': 422}, 'undo': {'x': 70, 'y': 338}, 'redo': {'x': 210, 'y': 422}}
+PASS r96_12_note_resource_undo_redo :: {'notes': [0, 1, 0, 1], 'undo': '已撤销画布编辑 → 自由', 'redo': '已重做画布编辑 → 自由'}
+PASS r96_13_layout_dropdown_undo_redo :: {'undo': {'kind': 'free', 'sel': 'free'}, 'redo': {'kind': 'grid', 'sel': 'grid'}}
+PASS r96_14_no_page_errors :: []
+SUMMARY 15/15 page_errors=[]
+RC:0
+=== probe_interactions_r97.py
+PASS r97_01_context_menu_has_hot_update_entry :: 折叠 fold | 展开 expand | 提升 promote | 降合 demote | 插入子体 | 禁用 disable | 热更新参数/周期 hot_update | 复制为草稿 | 查看生成物/快照 | 查看问题 | 删除该统一体
+PASS r97_02_ui_hot_update_rebuilds_real_factor_fn_and_badge :: {'dialog': {'open': True, 'title': '热更新参数/定时周期 JSON（params 对象 / timer {kind: interval}）', 'suggested': '{"params":{"window":20},"timer":{}}'}, 'http': {'status': 200, 'ok': True, 'applied': True, 'params': {'window': 2}}, 'body_params': {'window': 2}, 'state': {'toast': '已热更新 factor_calc · 参数生效=true 周期生效=false', 'badge': '热更 1', 'out': '', 'localParams': {'window': 2}}, 'hot_updates': 1}
+PASS r97_03_invalid_hot_update_rejected_atomically :: {'http': {'ok': False, 'problems': [{'rule': 'WB-CTRL-PARAM', 'where': 'factor_calc', 'detail': "热更新参数重建失败: ValueError: invalid literal for int() with base 10: 'bad-type'"}]}, 'fn_unchanged': True, 'params': {'window': 2}, 'state': {'toast': "热更新失败: 热更新参数重建失败: ValueError: invalid literal for int() with base 10: 'bad-type'", 'badge': '热更 1'}}
+PASS r97_04_ui_hot_update_retimes_real_timer_and_next_trigger :: {'http': {'ok': True, 'timer_applied': True, 'params': {'base': 100.0, 'drift': 0.35, 'wave': 2.4, 'symbol': 'SH000001'}}, 'timer_entries': [['tick_source', 'pull_bars', 5.0, 1798354207.6904495]], 'next_trigger': [{'body': 'tick_source', 'kind': 'pull_bars', 'interval': 5, 'end_time': 'inf', 'next_trigger': 1798354207.6904495, 'next_trigger_source': 'timer_heap', 'runtime_scheduled': True, 'readonly': True}], 'dialog
+PASS r97_05_control_get_exposes_real_hot_update_history :: {'enabled': True, 'hot_updates': [{'ts': 1798354202.6904495, 'params': {}, 'merged_params': {'base': 100, 'drift': 0.35, 'wave': 2.4, 'symbol': 'SH000001'}, 'timer': {'pull_bars': 5}, 'timer_applied': True, 'reason': '画布右键热更新', 'actor': 'workbench', 'applied': True}]}
+PASS r97_06_no_page_errors :: []
+R97_PROBE 6/6 ok=True page_errors=0
+RC:0
+=== probe_interactions_r98.py
+=== probe_r99_live_validation.py
+PASS r99_01_live_input_validate_marks_window_field_and_card_badge :: {'state': {'ok': '0', 'problems': '1', 'text': '实时校验：1 项问题 · WB payload：behavior.window 必须 >= 2; params.window 必须是 >=2 的整数（当前 1）', 'marked': 1, 'windowLabelMarked': True, 'live': {'factor_calc': {'ok': False, 'problems': [{'rule': 'WB', 'where': 'payload', 'detail': 'behavior.window 必须 >= 2; params.window 必须是 >=2 的整数（当前 1）'}], 'properties': None}}, 'nodeCls': 'dw-node dw-green   has-live-issue props-stable  active mu
+PASS r99_02_issue_panel_shows_suggestion_and_dblclick_locates_field_and_card :: {'issue': {'count': 1, 'text': '1WB payload · behavior.window 必须 >= 2; params.window 必须是 >=2 的整数（当前 1）\n建议：把「窗口(window)」改为 >=2 的整数（如 20），与 behavior.window/params.window 保持一致', 'suggest': '建议：把「窗口(window)」改为 >=2 的整数（如 20），与 behavior.window/params.window 保持一致', 'fieldKey': 'window'}, 'locate': {'located': True, 'activeId': 'factor_calc', 'overlayDisplay': 'flex', 'focusCls': 'wb-live-invalid wb-loc-focus', 'inputId': '
+PASS r99_03_live_ok_clears_field_marks_and_card_badge :: {'state': {'ok': '1', 'problems': '0', 'text': '实时校验：通过（0 问题）', 'marked': 0, 'windowLabelMarked': False, 'live': {'factor_calc': {'ok': True, 'problems': [], 'properties': {'ok': True, 'consistent': True, 'reasons': [], 'role': '有状态统一体', 'valence': 2, 'ports': {'in': 1, 'out': 1}, 'direction': 'neutral', 'direction_label': '中性和', 'memory': True, 'initiative': False, 'complexity': 0, 'cohesion': 0, 'stability': True, 
+PASS r99_04_no_page_errors :: []
+R99_PROBE 4/4 ok=True page_errors=0
+RC:0
+=== probe_r100_properties.py
+PASS r100_01_api_state_and_all_canvas_cards_show_derived_properties :: {'dom': {'nodes': 17, 'withBadge': 17, 'role': '有状态统一体', 'valence': '2', 'stability': '1', 'reactivity': 'medium', 'text': '有状态统一体 · 价2 · 稳定', 'title': '协议性质推导（v25）：角色=有状态统一体 化合价=2 方向=中性和 记忆=有 主动=无 复杂度=0 内聚=0 稳定=是 反应性=medium(6) 键型=共价键（双向，需延迟打断） 周期=1 族=1', 'nodeCls': 'dw-node dw-green    props-stable    ', 'props': {'ok': True, 'consistent': True, 'reasons': [], 'role': '有状态统一体', 'valence': 2, 'ports': {'in': 1, 'out': 1}, 'direction': 'neutral', 'direction
+PASS r100_02_edit_timer_field_live_validate_rederives_role_to_pool :: {'dom': {'nodes': 17, 'withBadge': 17, 'role': '纯池', 'valence': '2', 'stability': '1', 'reactivity': 'medium', 'text': '纯池 · 价2 · 稳定', 'title': '协议性质推导（v25）：角色=纯池 化合价=2 方向=中性和 记忆=有 主动=有 复杂度=0 内聚=0 稳定=是 反应性=medium(8) 键型=共价键（双向，需延迟打断） 周期=1 族=1', 'nodeCls': 'dw-node dw-green    props-stable  active multi-selected ', 'props': {'ok': True, 'consistent': True, 'reasons': [], 'role': '纯池', 'valence': 2, 'ports': {'in': 1, 'out': 1}, 'direction': 'neutral', 'direc
+PASS r100_03_clear_timer_rederives_back_to_stateful_role :: {'dom': {'nodes': 17, 'withBadge': 17, 'role': '有状态统一体', 'valence': '2', 'stability': '1', 'reactivity': 'medium', 'text': '有状态统一体 · 价2 · 稳定', 'title': '协议性质推导（v25）：角色=有状态统一体 化合价=2 方向=中性和 记忆=有 主动=无 复杂度=0 内聚=0 稳定=是 反应性=medium(6) 键型=共价键（双向，需延迟打断） 周期=1 族=1', 'nodeCls': 'dw-node dw-green    props-stable  active multi-selected ', 'props': {'ok': True, 'consistent': True, 'reasons': [], 'role': '有状态统一体', 'valence': 2, 'ports': {'in': 1, 'out': 1}, 'direction': '
+PASS r100_04_canvas_edges_render_v20_five_bond_semantics :: {'api': {'ok': True, 'bonds': [{'from': 'delta.gen', 'to': 'materializer', 'stream': 'entity.deltas', 'type': '氢键', 'ok': True, 'filter': {'kind': 'EntityDelta'}}, {'from': 'materializer', 'to': 'dashboard_view', 'stream': 'entity.snapshots', 'type': '配位键', 'ok': True, 'materializer': 'materializer'}, {'from': 'materializer', 'to': 'materializer.record', 'stream': 'entity.snapshots', 'type': '配位键', 'ok': True, 'materializer': 'materializer'}, {'from': 'exe
+PASS r100_05_no_page_errors :: []
+R100_PROBE 5/5 ok=True page_errors=0
+RC:0
+=== probe_r101_provider.py
+PASS r101_01_state_properties_use_builtin_provider_and_canvas_renders :: {'bodies': 17, 'providers': ['builtin'], 'allConsistent': True, 'chemOk': True, 'bonds': 23, 'domBadges': 17, 'role': '有状态统一体', 'text': '有状态统一体 · 价2 · 稳定', 'debugProvider': 'builtin', 'liveProvider': None, 'debugRole': '有状态统一体'}
+PASS r101_02_live_validate_provider_path_rederives_role_to_pool_and_keeps_builtin_semantics :: {'bodies': 17, 'providers': ['builtin'], 'allConsistent': True, 'chemOk': True, 'bonds': 23, 'domBadges': 17, 'role': '纯池', 'text': '纯池 · 价2 · 稳定', 'debugProvider': 'builtin', 'liveProvider': 'builtin', 'debugRole': '纯池'}
+PASS r101_03_clear_restores_role_with_builtin_provider_semantics :: {'bodies': 17, 'providers': ['builtin'], 'allConsistent': True, 'chemOk': True, 'bonds': 23, 'domBadges': 17, 'role': '有状态统一体', 'text': '有状态统一体 · 价2 · 稳定', 'debugProvider': 'builtin', 'liveProvider': 'builtin', 'debugRole': '有状态统一体'}
+PASS r101_04_no_page_errors :: []
+R101_PROBE 4/4 ok=True page_errors=0
+RC:0
+=== probe_r102_derived_role.py
+PASS r102_01_state_all_bodies_derived_role_and_canvas_authoritative :: {'bodies': 17, 'allSourceDerived': True, 'allDerivedMatchDom': True, 'domNodes': 17, 'rawRole': '算子', 'derivedRole': '有状态统一体', 'badgeRole': '有状态统一体', 'sub': '有状态统一体 · sdk.factor.ma20', 'nodeRole': '有状态统一体', 'domDerived': '有状态统一体', 'streams': [{'name': 'dashboard.frames', 'schema': 'RenderFrame', 'payloadSemantics': 'snapshot', 'partitionKey': 'none', 'backpressure': 'drop', 'capacity': 1024, 'topologyRole': 'bypass_observer', 'topologyReason': '视图旁路观测流：dashboard_view 的观测帧只供终端
+PASS r102_02_live_edit_rederives_role_and_canvas_sub_follows_without_role_edit :: {'bodies': 17, 'allSourceDerived': True, 'allDerivedMatchDom': False, 'domNodes': 17, 'rawRole': '算子', 'derivedRole': '有状态统一体', 'badgeRole': '纯池', 'sub': '纯池 · sdk.factor.ma20', 'nodeRole': '纯池', 'domDerived': '纯池', 'streams': [{'name': 'dashboard.frames', 'schema': 'RenderFrame', 'payloadSemantics': 'snapshot', 'partitionKey': 'none', 'backpressure': 'drop', 'capacity': 1024, 'topologyRole': 'bypass_observer', 'topologyReason': '视图旁路观测流：dashboard_view 的观测帧只供终端/外部查看，允许丢帧，不驱动业
+PASS r102_03_clear_timer_restores_derived_role_and_canvas :: {'bodies': 17, 'allSourceDerived': True, 'allDerivedMatchDom': True, 'domNodes': 17, 'rawRole': '算子', 'derivedRole': '有状态统一体', 'badgeRole': '有状态统一体', 'sub': '有状态统一体 · sdk.factor.ma20', 'nodeRole': '有状态统一体', 'domDerived': '有状态统一体', 'streams': [{'name': 'dashboard.frames', 'schema': 'RenderFrame', 'payloadSemantics': 'snapshot', 'partitionKey': 'none', 'backpressure': 'drop', 'capacity': 1024, 'topologyRole': 'bypass_observer', 'topologyReason': '视图旁路观测流：dashboard_view 的观测帧只供终端
+PASS r102_04_api_validate_without_role_field_still_ok_and_derives_role :: {'status': 200, 'ok': True, 'problems': [], 'propRole': '有状态统一体', 'propStable': True, 'hasRoleField': True, 'valence': 2}
+PASS r102_05_no_page_errors :: []
+R102_PROBE 5/5 ok=True page_errors=0
+RC:0
+=== probe_r104_live_chemistry.py
+PASS r104_01_live_validate_chemistry_reaches_canvas_bond_edges :: {'ok': True, 'bonds': 23, 'types': ['共价键', '离子键', '金属键', '氢键', '配位键'], 'violations': [], 'bondDom': 32, 'sample': {'from': 'delta.gen', 'to': 'materializer', 'stream': 'entity.deltas', 'type': '氢键', 'ok': True, 'filter': {'kind': 'EntityDelta'}}, 'badge': '纯池'}
+PASS r104_02_validate_api_exposes_chemistry_contract :: {'ok': True, 'chemOk': True, 'bonds': 23, 'types': ['共价键', '离子键', '金属键', '氢键', '配位键']}
+PASS r104_03_after_clear_live_chemistry_stays_valid_and_edges_visible :: {'badge': '有状态统一体', 'chemOk': True, 'bonds': 23}
+PASS r104_04_no_page_errors :: []
+R104_PROBE 4/4 ok=True page_errors=0
+RC:0
+=== probe_r105_valence_ports.py
+PASS r105_01_all_cards_valence_equals_rendered_ports_and_badge :: {'count': 17, 'allOk': True, 'bad': [], 'sample': {'id': 'factor_calc', 'valence': '2', 'ports': 2, 'sockets': 2, 'ok': '1', 'badge': '2', 'mismatch': False}}
+PASS r105_02_live_edit_keeps_valence_port_consistency :: {'count': 17, 'allOk': True, 'bad': [], 'sample': {'id': 'factor_calc', 'valence': '2', 'ports': 2, 'sockets': 2, 'ok': '1', 'badge': '2', 'mismatch': False}}
+PASS r105_03_clear_restores_consistency :: {'count': 17, 'allOk': True, 'bad': [], 'sample': {'id': 'factor_calc', 'valence': '2', 'ports': 2, 'sockets': 2, 'ok': '1', 'badge': '2', 'mismatch': False}}
+PASS r105_04_no_page_errors :: []
+R105_PROBE 4/4 ok=True page_errors=0
+RC:0
+=== probe_r106_all_properties.py
+PASS r106_01_state_all_properties_nested_19_and_canvas_17 :: {'bodies': 17, 'ap': 19, 'hasNested': True, 'nestedRole': '有状态统一体', 'allBuiltin': True, 'dom': 17}
+PASS r106_02_no_page_errors :: []
+R106_PROBE 2/2 ok=True page_errors=0
+RC:0
+=== probe_r107_artifact_hash.py
+PASS r107_01_artifact_preview_readonly_and_hash_match_true :: {'ok': True, 'readonly': True, 'hash': '22c774b658cd8ddfdb7ada91fdd5c073102cbf1eda2f60ea8300642b67514a6f', 'computed': '22c774b658cd8ddfdb7ada91fdd5c073102cbf1eda2f60ea8300642b67514a6f', 'match': True, 'codeLen': 2432}
+PASS r107_02_preview_button_returns_hash_compare_payload :: {'log_has_match': True, 'log_len': 2916}
+PASS r107_03_no_page_errors :: []
+R107_PROBE 3/3 ok=True page_errors=0
+RC:0
+=== probe_r108_generation_targets.py
+PASS r108_01_targets_api_real_dual_compile_same_definition :: {'ok': True, 'targets': ['ui-package', 'headless-script'], 'same': True, 'selectable': ['all', 'ui-package', 'headless-script'], 'uiBodies': 17, 'headBodies': 16}
+PASS r108_02_ui_select_headless_script_calls_real_api_and_prints_selection :: {'len': 603, 'has_target': True, 'has_head': True}
+PASS r108_03_no_page_errors :: []
+R108_PROBE 3/3 ok=True page_errors=0
+RC:0

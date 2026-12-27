@@ -1,0 +1,41 @@
+{
+  "steps": [
+    {
+      "name": "r108_01_targets_api_real_dual_compile_same_definition",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "targets": [
+          "ui-package",
+          "headless-script"
+        ],
+        "same": true,
+        "selectable": [
+          "all",
+          "ui-package",
+          "headless-script"
+        ],
+        "uiBodies": 17,
+        "headBodies": 16
+      }
+    },
+    {
+      "name": "r108_02_ui_select_headless_script_calls_real_api_and_prints_selection",
+      "ok": true,
+      "detail": {
+        "len": 603,
+        "has_target": true,
+        "has_head": true
+      }
+    },
+    {
+      "name": "r108_03_no_page_errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "page_errors": [],
+  "passed": 3,
+  "total": 3,
+  "all_ok": true
+}
