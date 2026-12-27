@@ -2048,6 +2048,10 @@ class Workbench:
                 "problems": problems, "operator_layer": op, "config": cfg, "warnings": composite_warnings(cfg)}
 
     def _generate(self, cfg: dict[str, Any], out_dir: Path | None = None) -> dict[str, Any]:
+        from .seal.properties import unstable_bodies
+        _unstable = unstable_bodies(cfg)
+        if _unstable:
+            raise ValueError(f"V25 稳定性=false 禁止生成（V11 稳定性决定能否存在）: {_unstable}")
         meta = MetaBody(resolver=None, declared_streams=declared_streams(cfg))
         definitions = {b["id"]: assemble(b, None) for b in cfg.get("bodies", [])}
         return pipeline.generate(cfg, definitions, Path(out_dir) if out_dir is not None else self.artifacts_dir, meta=meta)

@@ -62,7 +62,7 @@ def test_r101_v25_4_2_meta_body_fn_derives_properties_and_bonds_from_accepted_co
     assert state["管线状态"]["valid"] is True
     assert out and out[0]["kind"] == "RenderFrame"
     props = state["性质"]
-    assert len(props) == len(cfg["bodies"]) and props["factor_calc"]["role"] == "有状态统一体"
+    assert len(props) == 19 and len(cfg["bodies"]) == 17 and "pool.drain" in props and props["factor_calc"]["role"] == "有状态统一体"
     assert props["factor_calc"]["valence"] == 2 and props["factor_calc"]["consistent"] is True
     chem = state["键合"]
     assert chem["ok"] is True and chem["bonds"] and set(chem["types"]) == {"共价键", "离子键", "金属键", "氢键", "配位键"}

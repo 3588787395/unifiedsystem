@@ -348,3 +348,33 @@ def _deepcopy_input(body: Any) -> Any:
 # 兼容公开别名（性质/键派生公开名）
 derive_properties = properties_of
 derive_bonds = bonds_of
+
+
+def unstable_bodies(config: dict[str, Any]) -> list[dict[str, Any]]:
+    """v25 V11：稳定性=false 的统一体不得存在/生成；递归检查 bodies/children。"""
+    out: list[dict[str, Any]] = []
+    def walk(items: Any) -> None:
+        for b in items or []:
+            if not isinstance(b, dict):
+                continue
+            pr = properties_of(b)
+            if not pr.get("stability"):
+                out.append({"id": str(b.get("id") or "<anon>"), "reasons": list(pr.get("reasons") or [])})
+            walk(b.get("children"))
+    if isinstance(config, dict):
+        walk(config.get("bodies"))
+    return out
+
+
+def all_properties(config: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """v25 V12/V13：结构→配置→性质→角色在顶层与嵌套 children 全层级同一抽象。"""
+    out: dict[str, dict[str, Any]] = {}
+    def walk(items: Any) -> None:
+        for b in items or []:
+            if not isinstance(b, dict):
+                continue
+            out[str(b.get("id") or "<anon>")] = properties_of(b)
+            walk(b.get("children"))
+    if isinstance(config, dict):
+        walk(config.get("bodies"))
+    return out

@@ -13,3 +13,22 @@
 - 测试：`v2/tests/test_r102_role_derived.py` 2 条（去掉 factor_calc 的 role 字段后真实 `validate_payload` 仍 ok 且 properties.role=有状态统一体；state 每体 derived_role=properties.role/role_source=derived；画布静态契约使用推导角色与 data-derived-role）；与 R100/R99 回归共 12 passed。
 - 元数据：L4 分类新增 `test_r102_role_derived.py`，L4=46；bridged 期望更新；manifest gate 刷新。
 - Checkpoint 状态：代码+定向测试已落并提交；R102 全量串行 pytest、真实引擎/新实例、按钮/协议审计、R93–R102 probe、强制可视化录屏、visual-grammar/interaction-audit 与 R102 packet 尚未执行，不冒充 R102 闭环。
+
+## R102-GAP-2 · v25.0 V11：稳定性=false → 不得存在/生成（真实生成器与元统一体双硬门）
+
+- R102 复核发现：`Workbench._generate()` 直接进入 `pipeline.generate`，未强制检查 `properties.stability`；一个八隅体不饱和（如 timer end_time 非法）配置绕过上层 `validate_payload` 直达生成器时仍会产出 `generated.py`；`MetaBody._apply_config` 仅用阵法 validate + 色身 check，未把性质稳定性作为显式接收条件。
+- 实现：
+  - `v2/seal/properties.py` 新增纯函数 `unstable_bodies(config)`：递归检查 bodies/children，输出不稳定 id 与八隅体不饱和原因。
+  - `v2/workbench.py` `_generate()` 入口先检查 `unstable_bodies(cfg)`，非空直接 `ValueError("V25 稳定性=false 禁止生成（V11 稳定性决定能否存在）: ...")`，不写任何生成产物；所有 apply/publish/candidate 生成路径共用 `_generate` 受保护。
+  - `v2/meta/meta_body.py` `_apply_config()` 把 `unstable_bodies(config)` 作为 `V25` 问题并入报告，`valid=false` 并进入被拦配置列表、不更新配置库/性质库（meta 保持 660 行 ≤660）。
+- 测试：`v2/tests/test_r102_stability_gate.py` 前 2 条：真实 Workbench `_generate` 对不稳定配置抛错且无 `generated.py`，合法配置正常产出；真实 `MetaBody.fn(ConfigChange)` 拒绝不稳定配置、问题 `rule=V25`、性质库未污染。
+
+## R102-GAP-3 · v25.0 V11/V12：性质推导必须覆盖嵌套 children 全层级
+
+- R102 复核发现：`MetaBody.state()["性质"]` 只对顶层 17 个 body 推导，配置中 `signal_pool` 的 2 个嵌套子体（`pool.command.feed`、`pool.drain`）未进入性质集合；稳定性门也只查顶层，嵌套子体不稳定会漏过。
+- 实现：
+  - `v2/seal/properties.py` 新增纯函数 `all_properties(config)`，递归 bodies/children 产出 19 个统一体的性质（顶层 17 + 嵌套 2），同一抽象“结构→配置→性质→角色”贯通嵌套层级。
+  - `MetaBody` 的 `性质` 改为 `all_properties(config)`；稳定性门统一用递归 `unstable_bodies(config)`；嵌套子体不稳定同样以 `V25` 拒绝且 `where=子体 id`。
+- 测试：`test_r102_stability_gate.py` 第 3 条（19 个性质、含 `pool.drain`；嵌套子体清空 fn 后递归门捕获并真实 MetaBody 拒绝、问题定位到子体 id）；R101 测试同步期望 19 个性质（17 顶层 + 2 嵌套）。
+- 真实 Chromium：`video-work/probe_r102_derived_role.py` **5/5 PASS、page_errors=[]**（报告 `interaction-r102/r102-derived-role-report.json`）：state 17 个 body 全部 `role_source=derived`/`derived_role=properties.role`/画布 data-role/data-derived-role/徽标/dw-sub 一致；仅编辑 timer=2,tick 后画布自动变“纯池”；清空恢复“有状态统一体”；对去 role 的 body 调 `/api/workbench/validate` ok=true 且自动推导角色；原配置 role=算子 与推导角色分离。
+- 元数据：L4 新增 `test_r102_stability_gate.py`（L4=47）；manifest 231 entries/0 violations；CI R1–R7 true；meta LOC 660/660。

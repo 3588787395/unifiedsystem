@@ -12,7 +12,7 @@ import json
 from ..core.hash import canonical, digest, sha256_bytes
 from ..core.protocol import EVENT_KIND_PROBLEM, EVENT_KIND_TIMER, form_label, form_number, form_table
 from ..seal.body_form import derive
-from ..seal.formation import validate; from ..seal.properties import bonds_of, properties_of
+from ..seal.formation import validate; from ..seal.properties import bonds_of, properties_of, all_properties, unstable_bodies
 from . import canvas as cv
 from .assemble import assemble, flatten
 from ..ui import canvas_design as design
@@ -116,7 +116,7 @@ class MetaBody:
     def _apply_config(self, config: dict[str, Any], event: dict[str, Any]) -> dict[str, Any]:
         from ..seal.body_form import check_derivation
         report = validate(config, declared := set(self.declared_streams) | {x.get("name") for x in (config.get("streams") or []) if x.get("name")}, None, 0.0)
-        problems = list(report.get("problems") or [])
+        problems = list(report.get("problems") or []); problems += [{"rule": "V25", "where": x["id"], "detail": "稳定性=false 禁止存在: " + ";".join(x["reasons"])} for x in unstable_bodies(config)]
         for body in config.get("bodies", []) or []:
             if not isinstance(body, dict):
                 continue
@@ -144,7 +144,7 @@ class MetaBody:
         self.state["配置库"], self.declared_streams = config, declared
         self.state["索引"] = {u.get("id"): {"form": f"F{form_number(u):02d}", "category": u.get("category")} for u in config.get("bodies", [])}
         # v25.0 §4.2：性质推导器是元统一体 fn 的一部分，配置可用后由 fn 真实产出性质集合与键合
-        self.state["性质"] = {str(u.get("id")): properties_of(u) for u in config.get("bodies", []) if isinstance(u, dict)}; self.state["键合"] = bonds_of(config)
+        self.state["性质"] = all_properties(config); self.state["键合"] = bonds_of(config)
         return report
 
     # ---------------------------------------------- 2. 解释配置 → 渲染帧
