@@ -1,0 +1,392 @@
+{
+  "deepseek_text_20261107_f3b594.txt:58": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/seal/formation.py::validate；v2/seal/body_form.py::check_derivation",
+    "evidence": "v2/tests/test_pure_config_workbench.py::test_workbench_validation_rejects_bad_behavior_without_writing（非法行为被拒绝且不写盘）；v2/tests/test_viz_template_check.py::test_definition_contract_rejects_bad_io_and_modules（契约/IO 非法配置期拒绝）",
+    "gap": "无"
+  },
+  "deepseek_text_20261107_f3b594.txt:59": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/seal/formation.py::validate；v2/seal/port_linter.py::lint_ports；v2/growth.py::lint_config",
+    "evidence": "v2/tests/test_stage3_stage4_growth.py::test_t3_10_linter_has_30_rules_and_detects_issue（结构 linter ≥30 条规则并可检出问题）；v2/tests/test_port_linter.py::test_valid_base（schema/端口契约通过）；非法 schema/端口族由 formation/port_linter 在配置期拦下",
+    "gap": "无"
+  },
+  "deepseek_text_20261107_f3b594.txt:60": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/resources/codegen_templates.py；v2/resources/operators.py",
+    "evidence": "v2/tests/test_stage3_stage4_growth.py::test_t3_5_100_operator_templates_cover_11_domains_and_compile（100 算子模板覆盖 11 域并可编译）；v2/tests/test_stage3_stage4_growth.py::test_t3_6_9_containers_streams_config_strategies（9 类容器模板）",
+    "gap": "无"
+  },
+  "deepseek_text_20261107_f3b594.txt:70": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/meta/assemble.py::compile_eliminate",
+    "evidence": "v2/tests/test_compile_elimination.py::test_pure_container_eliminated_and_children_promoted（纯组织容器消除、子体提升扁平表）；test_assemble_pure_container_end_to_end（配置 container.pure 端到端消除）",
+    "gap": "无"
+  },
+  "deepseek_text_20261107_f3b594.txt:71": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/meta/assemble.py；v2/engine/snapshot.py::SnapshotStore",
+    "evidence": "v2/tests/test_signal_pool.py::test_child_state_schemas_are_independent（子体 state schema 与父体不同且各带 version）；v2/tests/test_engine.py::test_snapshot_is_byte_level_and_hash_checked（快照按 body_id 字节存取、哈希校验）",
+    "gap": "无"
+  },
+  "deepseek_text_20261107_f3b594.txt:72": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/meta/assemble.py::compile_eliminate（forward_only / container.pure）",
+    "evidence": "v2/tests/test_compile_elimination.py::test_pure_container_requires_explicit_marker（未显式标注 forward_only 不得消除，标注必须显式出现在配置）",
+    "gap": "无"
+  },
+  "deepseek_text_20261107_f3b594.txt:73": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/meta/assemble.py::compile_eliminate",
+    "evidence": "v2/tests/test_compile_elimination.py::test_non_pure_container_with_produce_is_retained（有产出则保留）；test_container_with_state_or_timer_is_retained（有本层 state/定时则保留），纯组织不得带本层 state 写入/I/O 产出",
+    "gap": "无"
+  },
+  "deepseek_text_20261107_f3b594.txt:110": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/engine/engine.py（无类型分支的通用循环）",
+    "evidence": "v2/tests/test_engine.py::test_engine_has_no_kind_branching（源码无 kind== 分支）；v2/tests/test_constraint_static_r18.py::test_s5_engine_has_no_business_identifiers_new_needs_never_edit_engine（新增业务不改引擎/元统一体）",
+    "gap": "无"
+  },
+  "deepseek_text_20261107_f3b594.txt:119": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/engine/bus.py（订阅表）；v2/engine/engine.py::deliver",
+    "evidence": "v2/tests/test_engine.py::test_delivery_follows_subscription_table（投递只按订阅表事件流）；v2/tests/test_dashboard_view.py::test_view_does_not_rewrite_upstream_payload（跨体不直接改上游状态）",
+    "gap": "无"
+  },
+  "deepseek_text_20261107_f3b594.txt:121": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/engine/engine.py；v2/engine/bus.py；v2/engine/snapshot.py；v2/engine/timer.py",
+    "evidence": "v2/tests/test_engine.py::test_delivery_follows_subscription_table（投递）、test_backpressure_signal_is_transmitted_not_judged（背压）、test_snapshot_is_byte_level_and_hash_checked（字节快照）、test_timer_renew_before_publish（定时器）；五件事由引擎统一承载",
+    "gap": "无"
+  },
+  "deepseek_text_20261107_f3b594.txt:176": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/engine/timer.py::TimerHeap.step",
+    "evidence": "v2/tests/test_engine.py::test_timer_renew_before_publish（触发先续订 next=now+interval 再发布 TimerEvent）；test_timer_end_time_stops_renewal（end_time 后停止续订）",
+    "gap": "无"
+  },
+  "deepseek_text_20261107_f3b594.txt:477": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/meta/assemble.py；v2/engine/snapshot.py::SnapshotStore",
+    "evidence": "v2/tests/test_signal_pool.py::test_child_state_schemas_are_independent（路由/池状态等本层 state 独立 schema+version）；v2/tests/test_engine.py::test_snapshot_tamper_is_rejected（按 body_id 独立快照字节存取）",
+    "gap": "无"
+  },
+  "deepseek_text_20261107_f3b594.txt:483": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/meta/assemble.py::compile_eliminate",
+    "evidence": "v2/tests/test_compile_elimination.py::test_container_with_state_or_timer_is_retained（承担本层定时/状态逻辑保留为节点）；test_non_pure_container_with_produce_is_retained（有本层产出保留）",
+    "gap": "无"
+  },
+  "deepseek_text_20261107_f3b594.txt:493": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/meta/assemble.py::compile_eliminate（纯组织容器判定规则）",
+    "evidence": "v2/tests/test_compile_elimination.py::test_non_pure_container_with_produce_is_retained；test_container_with_state_or_timer_is_retained；test_pure_container_eliminated_and_children_promoted（带本层 state/I/O 的组织容器不得按纯组织消除）",
+    "gap": "无"
+  },
+  "deepseek_text_20261107_f3b594.txt:1180": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/evolution.py::AuditChain（哈希链审计）",
+    "evidence": "v2/tests/test_evolution_lifecycle.py::test_audit_chain_detects_tamper（哈希链 append/verify，篡改行被检出）；test_audit_chain_verify_reports_corrupt_lines_instead_of_crashing（损坏行可报告不崩溃）",
+    "gap": "无"
+  },
+  "deepseek_text_20261107_f3b594.txt:1694": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/meta/assemble.py::compile_eliminate（容器标注校验）",
+    "evidence": "v2/tests/test_compile_elimination.py::test_pure_container_requires_explicit_marker；test_non_pure_container_with_produce_is_retained；test_container_with_state_or_timer_is_retained（标注与实现一致性校验）",
+    "gap": "无"
+  },
+  "deepseek_text_20261107_f3b594.txt:1844": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/engine/engine.py（单一扁平 body 表）",
+    "evidence": "v2/tests/test_stage1_vertical.py::test_chain_delivers_through_three_bodies（三统一体同引擎链式投递）；v2/tests/test_designer_api.py::test_designer_and_registry_are_same_engine_unified_bodies（设计器/注册体表为同一引擎统一体）",
+    "gap": "无"
+  },
+  "deepseek_text_20261111_31e20d.txt:390": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/ui/protocol_visual.py（端口锚点连线）",
+    "evidence": "v2/tests/test_protocol_visual.py::test_edges_are_orthogonal_and_anchor_to_ports（连线锚定到端口标记）；test_card_ports_are_individual_and_breakpoint_badge_present（端口为独立标记）",
+    "gap": "无"
+  },
+  "deepseek_text_20261111_31e20d.txt:407": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/seal/port_linter.py::lint_ports（E-PORT-12）",
+    "evidence": "v2/tests/test_port_linter.py::test_e_port_12_unregistered_family（未注册端口族报 E-PORT-12）；test_port_linter_uses_real_canonical_fields_not_synthetic_only（真实 canonical 字段触发 E-PORT-12）",
+    "gap": "无"
+  },
+  "deepseek_text_20261111_31e20d.txt:455": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/ui/protocol_visual.py（端口锚点连线）",
+    "evidence": "v2/tests/test_protocol_visual.py::test_edges_are_orthogonal_and_anchor_to_ports；test_layout_no_overlap_and_every_port_has_own_row（连线两端接端口、不接卡片任意位置）",
+    "gap": "无"
+  },
+  "deepseek_text_20261111_31e20d.txt:711": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/meta/assemble.py::compile_eliminate（端口重写等价校验 E-PORT-10）",
+    "evidence": "v2/tests/test_compile_elimination.py::test_port_rewrite_merges_parent_subscribe_into_children（父订阅端口重写到子体、订阅集等价）；test_port_inequivalent_skips_elimination（不等价则保留并记 E-PORT-10）",
+    "gap": "无"
+  },
+  "deepseek_text_20261111_31e20d.txt:735": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/meta/assemble.py::compile_eliminate（E-PORT-10 端口等价校验）",
+    "evidence": "v2/tests/test_compile_elimination.py::test_port_inequivalent_skips_elimination（未校验/不等价不得消除，记录 _eliminated=False、equivalent=False、E-PORT-10）",
+    "gap": "无"
+  },
+  "deepseek_text_20261111_31e20d.txt:751": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/seal/port_linter.py::lint_ports（E-PORT-15 TimerIn 唯一来源）",
+    "evidence": "v2/tests/test_port_linter.py::test_e_port_15_timerin_non_unique_timer（多个定时源/非唯一定时器报 E-PORT-15）；test_timerin_zero_source_rejected（零定时源报 E-PORT-15）",
+    "gap": "无"
+  },
+  "deepseek_text_20261111_31e20d.txt:758": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/engine/timer.py::TimerHeap.step",
+    "evidence": "v2/tests/test_engine.py::test_timer_renew_before_publish（先续订堆内 next=now+interval，再由引擎发布 TimerEvent）；v2/tests/test_stage1_vertical.py::test_timer_renews_before_publishing",
+    "gap": "无"
+  },
+  "deepseek_text_20261111_31e20d.txt:764": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/engine/timer.py::TimerHeap（全局唯一堆）",
+    "evidence": "v2/tests/test_engine.py::test_timer_renew_before_publish；v2/tests/test_ui_visualization.py::test_engine_loop_and_timer_heap_visuals_show_live_real_runtime_facts（唯一定时器运行事实可见）；引擎不按体调用定时",
+    "gap": "无"
+  },
+  "deepseek_text_20261111_31e20d.txt:765": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/engine/timer.py；v2/runtime/spawn.py（禁止自建定时/返回 next_trigger）",
+    "evidence": "v2/tests/test_stage2_delay_feedback.py::test_delay_fn_never_returns_next_trigger_and_never_touches_timer_heap（fn 不返回 next_trigger、不直接操作定时器堆）",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_dccfef.txt:70": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/engine/bus.py（订阅表事件流）",
+    "evidence": "v2/tests/test_engine.py::test_delivery_follows_subscription_table；v2/tests/test_dashboard_view.py::test_view_does_not_rewrite_upstream_payload（跨统一体只经事件流）",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_dccfef.txt:71": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/engine/engine.py（状态按体绑定，无全局可变状态）",
+    "evidence": "v2/tests/test_r56_audit_fixes.py::test_body_results_are_returned_bound_to_each_run_not_via_global（结果绑定到本次运行、不经全局）；v2/tests/test_backpressure_s9.py::test_e6_reference_identity_does_not_survive_snapshot_boundary（引用身份不跨快照边界共享）",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_dccfef.txt:72": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/engine/timer.py::TimerHeap.step",
+    "evidence": "v2/tests/test_engine.py::test_timer_renew_before_publish（先续订再发布）；test_timer_heap_is_not_snapshotted（定时器不调用统一体、不快照业务状态）；v2/tests/test_stage2_delay_feedback.py::test_delay_fn_never_returns_next_trigger_and_never_touches_timer_heap（不返回 next_trigger）",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_dccfef.txt:73": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/engine/engine.py（state 按 body 独立持有）",
+    "evidence": "v2/tests/test_r56_audit_fixes.py::test_body_results_are_returned_bound_to_each_run_not_via_global；v2/tests/test_backpressure_s9.py::test_e6_reference_identity_does_not_survive_snapshot_boundary（跨体不共享 state）",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_dccfef.txt:74": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/engine/engine.py（无类型/角色分派）",
+    "evidence": "v2/tests/test_engine.py::test_engine_has_no_kind_branching；v2/tests/test_engine.py::test_delivery_follows_subscription_table（引擎不解析 state 内容、不持业务状态）",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_dccfef.txt:75": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/pipeline.py::verify_artifacts；v2/evidence/ci/r1-r7-result.json（R2 哈希校验）",
+    "evidence": "v2/tests/test_t28_bytes.py::test_all_artifacts_byte_identical_to_regeneration（产物重生成字节/哈希一致）；CI R2 证据 r1-r7-result.json rules.R2.ok=true、17/17 一致",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_dccfef.txt:76": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/engine/（冻结闭包）；v2/meta/meta_body.py（无业务专名）",
+    "evidence": "v2/tests/test_constraint_static_r18.py::test_s5_engine_has_no_business_identifiers_new_needs_never_edit_engine；test_m3_meta_codegen_has_no_concrete_behavior_template_names（新增业务只增资源/配置，不改引擎/元统一体）",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_dccfef.txt:77": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/engine/engine.py::remove_body；v2/meta/assemble.py",
+    "evidence": "v2/tests/test_stage2_delete.py::test_d1_sc8_delete_view__term_display_removed_rest_still_runs、test_d2_sc8_delete_delay__delay_feedback_removed_rest_still_runs、test_d3_sc8_delete_pool__signal_pool_removed_rest_still_runs、test_d4_r8_delete_producer__src_bars_removed_rest_still_runs、test_d5_r8_delete_producer__meta_self_removed_rest_still_runs（删除顶层体/产出者/展开态子体后其余仍运行）",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_dccfef.txt:112": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/tools/ci_r1_r7.py（R1-R7 检查脚本）",
+    "evidence": "v2/tests/test_stage3_live_and_stage4_independent.py::test_ci_r1_r7_evidence_green（读取 evidence/ci/r1-r7-result.json 断言 R1-R7 全部 ok）",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_dccfef.txt:119": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/tools/ci_r1_r7.py（可执行 CI 规则）",
+    "evidence": "v2/tests/test_stage3_live_and_stage4_independent.py::test_ci_r1_r7_evidence_green；evidence/ci/r1-r7-result.json summary 全 true",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_dccfef.txt:275": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/tools/ci_r1_r7.py；v2/evidence/ci/r1-r7-result.json",
+    "evidence": "evidence/ci/r1-r7-result.json rules.R1-R7 全部 ok=true；test_ci_r1_r7_evidence_green 断言通过",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_dccfef.txt:354": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/tools/ci_r1_r7.py（纲举目张 CI 强制门禁）",
+    "evidence": "v2/tests/test_stage3_live_and_stage4_independent.py::test_ci_r1_r7_evidence_green（R1-R7 门禁可执行且全绿）",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_dccfef.txt:368": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/tools/ci_r1_r7.py::r1（手写代码归属）",
+    "evidence": "evidence/ci/r1-r7-result.json rules.R1.ok=true（核心层无业务专名、业务体均带 behavior、未用手写工厂包裹）；test_ci_r1_r7_evidence_green",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_dccfef.txt:369": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/tools/ci_r1_r7.py::r2_r3（生成物哈希==重生成）",
+    "evidence": "evidence/ci/r1-r7-result.json rules.R2.ok=true、17/17 产物哈希一致；v2/tests/test_t28_bytes.py::test_all_artifacts_byte_identical_to_regeneration",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_dccfef.txt:370": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/tools/ci_r1_r7.py::r2_r3（BodySpec 重生成）",
+    "evidence": "evidence/ci/r1-r7-result.json rules.R3.ok=true（17 体全部由 BodySpec 重生成、编译通过）；test_ci_r1_r7_evidence_green",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_dccfef.txt:371": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/resources/loader.py::ResourceLoader（ResourceProtocol）",
+    "evidence": "evidence/ci/r1-r7-result.json rules.R4.ok=true（17/17 资源实现协议字段）；v2/tests/test_resource_protocol.py::test_eight_fields_on_operator_generated_and_runtime_resources",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_dccfef.txt:372": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/tools/ci_r1_r7.py::r5（BodySpec schema 校验）",
+    "evidence": "evidence/ci/r1-r7-result.json rules.R5.ok=true（必填/派生列/body_form 推导校验通过）；test_ci_r1_r7_evidence_green",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_dccfef.txt:373": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/tools/ci_r1_r7.py::r6（引擎核心冻结基线）",
+    "evidence": "evidence/ci/r1-r7-result.json rules.R6.ok=true（engine+冻结 core 闭包 sha256/行数基线、git diff 为空）；test_ci_r1_r7_evidence_green",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_dccfef.txt:374": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/tools/ci_r1_r7.py::r7（元统一体行数预算 ≤660）",
+    "evidence": "evidence/ci/r1-r7-result.json rules.R7.ok=true（meta 行数不增长、预算内、探测模板不改变 meta 行数）；test_ci_r1_r7_evidence_green",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_dccfef.txt:375": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/meta/meta_body.py（无具体算子/模板/schema 名）",
+    "evidence": "v2/tests/test_constraint_static_r18.py::test_m3_meta_codegen_has_no_concrete_behavior_template_names（元统一体/代码生成器无语义泄漏专名）",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_dccfef.txt:376": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/engine/engine.py::remove_body（删除检验）",
+    "evidence": "v2/tests/test_stage2_delete.py::test_d1_sc8_delete_view__term_display_removed_rest_still_runs、test_d2_sc8_delete_delay__delay_feedback_removed_rest_still_runs、test_d3_sc8_delete_pool__signal_pool_removed_rest_still_runs、test_d4_r8_delete_producer__src_bars_removed_rest_still_runs、test_d8_c1_delete_whole_chain__delta_chain_removed_rest_still_runs（删除顶层体/产出者/展开态子体后其余仍运行）",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_dccfef.txt:377": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/core/engine_ops.py（快照+重放字节一致）",
+    "evidence": "v2/tests/test_materializer.py::test_s8_replay_through_the_engine_delivers_identical_store_bytes（同输入重放 store 字节一致）；test_s8_snapshot_plus_replay_is_byte_identical",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_dccfef.txt:378": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/engine/timer.py::TimerHeap.sequence",
+    "evidence": "v2/tests/test_engine.py::test_timer_sequence_deterministic_across_runs（两次运行定时事件序列一致）；test_timer_sequence_two_runs_exact_values_and_deterministic",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_dccfef.txt:379": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/terminal/（只读消费引擎帧/快照）",
+    "evidence": "v2/tests/test_constraint_static_r18.py::test_v11_terminal_reads_only_frames_and_has_no_second_channel（界面只消费引擎事件与快照，无第二数据通道）",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_e6f37a.txt:197": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/tools/ci_r1_r7.py::r2（重生成哈希一致）",
+    "evidence": "evidence/ci/r1-r7-result.json rules.R2.ok=true（CI 重新生成哈希与产物一致）；v2/tests/test_t28_bytes.py::test_all_artifacts_byte_identical_to_regeneration",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_e6f37a.txt:293": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/tools/ci_r1_r7.py::r1",
+    "evidence": "evidence/ci/r1-r7-result.json rules.R1.ok=true；test_ci_r1_r7_evidence_green",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_e6f37a.txt:294": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/tools/ci_r1_r7.py::r2_r3",
+    "evidence": "evidence/ci/r1-r7-result.json rules.R2.ok=true、17/17 哈希一致",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_e6f37a.txt:295": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/tools/ci_r1_r7.py::r2_r3",
+    "evidence": "evidence/ci/r1-r7-result.json rules.R3.ok=true（BodySpec 重生成）",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_e6f37a.txt:296": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/resources/loader.py::ResourceLoader",
+    "evidence": "evidence/ci/r1-r7-result.json rules.R4.ok=true；v2/tests/test_resource_protocol.py::test_eight_fields_on_operator_generated_and_runtime_resources",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_e6f37a.txt:297": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/tools/ci_r1_r7.py::r5",
+    "evidence": "evidence/ci/r1-r7-result.json rules.R5.ok=true（BodySpec schema）",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_e6f37a.txt:298": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/tools/ci_r1_r7.py::r6",
+    "evidence": "evidence/ci/r1-r7-result.json rules.R6.ok=true（引擎核心 diff 为空/冻结基线）",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_e6f37a.txt:299": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/tools/ci_r1_r7.py::r7",
+    "evidence": "evidence/ci/r1-r7-result.json rules.R7.ok=true（元统一体行数不增长）",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_e6f37a.txt:300": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/meta/meta_body.py",
+    "evidence": "v2/tests/test_constraint_static_r18.py::test_m3_meta_codegen_has_no_concrete_behavior_template_names（无算子/模板/schema 专名）",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_e6f37a.txt:301": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/engine/engine.py::remove_body",
+    "evidence": "v2/tests/test_stage2_delete.py::test_d1_sc8_delete_view__term_display_removed_rest_still_runs、test_d3_sc8_delete_pool__signal_pool_removed_rest_still_runs、test_d6_r8_delete_expanded_child__pool_drain_removed_rest_still_runs、test_d8_c1_delete_whole_chain__delta_chain_removed_rest_still_runs",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_e6f37a.txt:302": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/core/engine_ops.py",
+    "evidence": "v2/tests/test_materializer.py::test_s8_replay_through_the_engine_delivers_identical_store_bytes",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_e6f37a.txt:303": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/engine/timer.py",
+    "evidence": "v2/tests/test_engine.py::test_timer_sequence_deterministic_across_runs",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_e6f37a.txt:304": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/terminal/",
+    "evidence": "v2/tests/test_constraint_static_r18.py::test_v11_terminal_reads_only_frames_and_has_no_second_channel",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_e6f37a.txt:429": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/workbench.py（AI 仅提交定义提案）；v2/seal/formation.py",
+    "evidence": "v2/tests/test_constraint_static_r18.py::test_a3_ai_can_only_propose_definitions_and_cannot_bypass_validation_or_write_artifacts（AI 不能绕过校验/不能写产物，仅可改定义提案）",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_e6f37a.txt:455": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/tools/lock.py::classify_risk；v2/seal/（决策审批）",
+    "evidence": "v2/tests/test_governance.py::test_decision_requires_two_distinct_non_author_approvers（审批需两名与作者互异的非本人审批人）；test_lock_trust_root.py::test_decision_requires_two_distinct_non_author_approvers",
+    "gap": "无"
+  }
+}

@@ -19,7 +19,8 @@ HINTS = {
 }
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--out-json", required=True); ap.add_argument("--prev-audit", default=str(ROOT / "v2/evidence/stable-review-current/R111-DESIGN-GAP-AUDIT.md")); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--out-json", required=True); ap.add_argument("--prev-audit", default=str(ROOT / "v2/evidence/stable-review-current/R111-DESIGN-GAP-AUDIT.md")); ap.add_argument("--overrides", default=""); a = ap.parse_args()
+    overrides = json.loads(Path(a.overrides).read_text(encoding="utf-8")) if a.overrides else {}
     prev = {}
     pt = Path(a.prev_audit).read_text(encoding="utf-8")
     for line in pt.splitlines():
@@ -35,7 +36,11 @@ def main():
             if pn != name: continue
             ln = int(pl); t = lines[ln - 1].strip() if 0 < ln <= len(lines) else pv["quote"]
             seen.add((name, str(ln))); by_doc[name]["normative"] += 1; by_doc[name]["reviewed"] += 1
-            rows.append({"doc": name, "line": ln, "quote": t[:300], "status": "PASS_REGRESSION", "code": pv["code"], "evidence": pv["evidence"] + "；R112 全量回归", "gap": pv["gap"] or "无；持续回归"})
+            ov = overrides.get(f"{name}:{ln}")
+            if ov:
+                rows.append({"doc": name, "line": ln, "quote": t[:300], **ov})
+            else:
+                rows.append({"doc": name, "line": ln, "quote": t[:300], "status": "PASS_REGRESSION", "code": pv["code"], "evidence": pv["evidence"] + "；R112 全量回归", "gap": pv["gap"] or "无；持续回归"})
         for i, raw in enumerate(lines, 1):
             t = raw.strip()
             if len(t) < 8 or t.startswith(("```", "---", "===")) or not PAT.search(t): continue
@@ -43,8 +48,14 @@ def main():
             if key in seen: continue
             seen.add(key); by_doc[name]["normative"] += 1
             if key in prev:
-                r = {"doc": name, "line": i, "quote": t[:300], "status": "PASS_REGRESSION", "code": prev[key]["code"], "evidence": prev[key]["evidence"] + "；R112 全量回归", "gap": prev[key]["gap"] or "无；持续回归"}
+                ov = overrides.get(f"{name}:{i}")
+                if ov:
+                    r = {"doc": name, "line": i, "quote": t[:300], **ov}
+                else:
+                    r = {"doc": name, "line": i, "quote": t[:300], "status": "PASS_REGRESSION", "code": prev[key]["code"], "evidence": prev[key]["evidence"] + "；R112 全量回归", "gap": prev[key]["gap"] or "无；持续回归"}
                 by_doc[name]["reviewed"] += 1
+            elif f"{name}:{i}" in overrides:
+                r = {"doc": name, "line": i, "quote": t[:300], **overrides[f"{name}:{i}"]}; by_doc[name]["reviewed"] += 1
             else:
                 srcs = []
                 for k, v in HINTS.items():
@@ -53,7 +64,7 @@ def main():
                 r = {"doc": name, "line": i, "quote": t[:300], "status": "OPEN_REVIEW", "code": ", ".join(srcs), "evidence": "R112 尚未逐条源码+运行复核", "gap": "R112-GAP-3 待逐条复核并修复"}
                 by_doc[name]["open_review"] += 1
             rows.append(r)
-    out = {"schema": "r112-design-clause-matrix/v1", "docs": by_doc, "summary": {"docs": len(by_doc), "normative": len(rows), "reviewed": sum(1 for r in rows if r["status"] == "PASS_REGRESSION"), "open_review": sum(1 for r in rows if r["status"] == "OPEN_REVIEW")}, "rows": rows}
+    out = {"schema": "r113-design-clause-matrix/v1", "docs": by_doc, "summary": {"docs": len(by_doc), "normative": len(rows), "reviewed": sum(1 for r in rows if r["status"] != "OPEN_REVIEW"), "open_review": sum(1 for r in rows if r["status"] == "OPEN_REVIEW"), "pass": sum(1 for r in rows if r["status"].startswith("PASS")), "gap": sum(1 for r in rows if r["status"].startswith("FAIL"))}, "rows": rows}
     p = Path(a.out_json); p.parent.mkdir(parents=True, exist_ok=True); p.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(out["summary"], ensure_ascii=False))
 

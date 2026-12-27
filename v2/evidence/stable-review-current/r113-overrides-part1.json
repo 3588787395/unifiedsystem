@@ -1,0 +1,170 @@
+{
+ "deepseek_text_20261109_27e47a.txt:204": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/port_linter.py::lint_ports (E-PORT-14 双向端口)",
+  "evidence": "v2/tests/test_port_linter.py::test_e_port_14_bidirectional；lint_ports 对 both/bidirectional/inout 方向报 E-PORT-14",
+  "gap": "无"
+ },
+ "deepseek_text_20261109_27e47a.txt:269": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/body_form.py（subscribe→in_port、produce→out_port 派生）",
+  "evidence": "v2/tests/test_body_form.py::test_c1_subscribe_derives_in_port, test_c2_produce_derives_out_port",
+  "gap": "无"
+ },
+ "deepseek_text_20261109_27e47a.txt:525": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/engine/snapshot.py::SnapshotStore；v2/meta/assemble.py",
+  "evidence": "v2/tests/test_materializer.py::test_s8_snapshot_plus_replay_is_byte_identical, test_s8_replay_through_the_engine_delivers_identical_store_bytes；折叠/回放等价由字节级验收测试验证",
+  "gap": "无"
+ },
+ "deepseek_text_20261109_27e47a.txt:526": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/meta/assemble.py 纯组织消除 + v2/seal/formation.py::compile_eliminate",
+  "evidence": "v2/tests/test_compile_elimination.py::test_port_rewrite_merges_parent_subscribe_into_children, test_port_inequivalent_skips_elimination",
+  "gap": "无"
+ },
+ "deepseek_text_20261109_27e47a.txt:527": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/meta/assemble.py 等价性门禁（不等价保留为有功能容器）",
+  "evidence": "v2/tests/test_compile_elimination.py::test_non_pure_container_with_produce_is_retained, test_container_with_state_or_timer_is_retained, test_port_inequivalent_skips_elimination",
+  "gap": "无"
+ },
+ "deepseek_text_20261109_27e47a.txt:552": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/port_linter.py::lint_ports (E-PORT-15 TimerIn 来源)",
+  "evidence": "v2/tests/test_port_linter.py::test_e_port_15_timerin_non_unique_timer",
+  "gap": "无"
+ },
+ "deepseek_text_20261109_27e47a.txt:668": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/engine/engine.py::Engine（投递只按订阅表，无 kind/role 分派）",
+  "evidence": "v2/tests/test_engine.py::test_engine_has_no_kind_branching（源码断言无 kind== 分派）",
+  "gap": "无"
+ },
+ "deepseek_text_20261109_27e47a.txt:1052": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/meta/assemble.py 端口重写等价校验",
+  "evidence": "v2/tests/test_compile_elimination.py::test_port_rewrite_merges_parent_subscribe_into_children, test_port_inequivalent_skips_elimination",
+  "gap": "无"
+ },
+ "deepseek_text_20261109_27e47a.txt:1053": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/meta/assemble.py 不等价不得消除",
+  "evidence": "v2/tests/test_compile_elimination.py::test_port_inequivalent_skips_elimination, test_non_pure_container_with_produce_is_retained",
+  "gap": "无"
+ },
+ "deepseek_text_20261109_27e47a.txt:1176": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/engine/engine.py（不读端口角色/kind 做分派）",
+  "evidence": "v2/tests/test_engine.py::test_engine_has_no_kind_branching",
+  "gap": "无"
+ },
+ "deepseek_text_20261109_27e47a.txt:1177": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/port_linter.py::lint_ports (E-PORT-03 载荷语义)",
+  "evidence": "v2/tests/test_port_linter.py::test_e_port_03_sem_mismatch",
+  "gap": "无"
+ },
+ "deepseek_text_20261109_27e47a.txt:1180": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/meta/assemble.py 消除前端口等价校验",
+  "evidence": "v2/tests/test_compile_elimination.py::test_port_inequivalent_skips_elimination",
+  "gap": "无"
+ },
+ "deepseek_text_20261109_27e47a.txt:1394": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/port_linter.py::lint_ports (E-PORT-12 未注册族)",
+  "evidence": "v2/tests/test_port_linter.py::test_e_port_12_unregistered_family",
+  "gap": "无"
+ },
+ "deepseek_text_20261109_27e47a.txt:1414": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/properties.py::derive_properties（角色由配置推导，非两类节点）",
+  "evidence": "v2/tests/test_r102_role_derived.py::test_r102_v25_v13_role_not_required_in_config_validate_and_state_expose_derived_role",
+  "gap": "无"
+ },
+ "deepseek_text_20261109_27e47a.txt:1420": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/engine/timer.py::TimerHeap（续订在堆内完成，fn 不返回 next_trigger）",
+  "evidence": "v2/tests/test_engine.py::test_timer_renew_before_publish；v2/resources/operators.py 各 fn 不返回 next_trigger；v2/tests/test_r97_hot_update_and_timer.py::test_designer_next_trigger_reports_live_timer_heap_and_follows_hot_retime（只读展示）",
+  "gap": "无"
+ },
+ "deepseek_text_20261109_27e47a.txt:1421": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/engine/timer.py::step（只回发 TimerEvent 载荷，不调用 body.fn、不等待结果）",
+  "evidence": "v2/tests/test_engine.py::test_timer_renew_before_publish；engine.tick 仅 publish 载荷",
+  "gap": "无"
+ },
+ "deepseek_text_20261109_27e47a.txt:1422": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/meta/assemble.py::_pure_marker / compile_eliminate（纯组织容器须 S=∅、无定时、无产出）",
+  "evidence": "v2/tests/test_compile_elimination.py::test_non_pure_container_with_produce_is_retained, test_container_with_state_or_timer_is_retained, test_pure_container_requires_explicit_marker",
+  "gap": "无"
+ },
+ "deepseek_text_20261109_27e47a.txt:1430": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/core/state_machine.py::check_transition（池角色以生命周期状态机表达，非独立数据结构）",
+  "evidence": "v2/tests/test_state_machine.py::test_valid_transition, test_illegal_transition_rejected, test_monotonic_regression_rejected, test_invariant_rejected",
+  "gap": "无"
+ },
+ "deepseek_text_20261109_27e47a.txt:1431": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/engine/timer.py::TimerHeap.snapshot_state（显式拒绝快照）",
+  "evidence": "v2/tests/test_engine.py::test_timer_heap_is_not_snapshotted",
+  "gap": "无"
+ },
+ "deepseek_text_20261109_27e47a.txt:1435": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/engine/engine.py（无 kind/role 优先级分派）",
+  "evidence": "v2/tests/test_engine.py::test_engine_has_no_kind_branching",
+  "gap": "无"
+ },
+ "deepseek_text_20261109_27e47a.txt:1449": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/port_linter.py::lint_ports (E-PORT-03)",
+  "evidence": "v2/tests/test_port_linter.py::test_e_port_03_sem_mismatch",
+  "gap": "无"
+ },
+ "deepseek_text_20261109_27e47a.txt:1452": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/meta/assemble.py 端口等价校验",
+  "evidence": "v2/tests/test_compile_elimination.py::test_port_inequivalent_skips_elimination",
+  "gap": "无"
+ },
+ "deepseek_text_20261109_27e47a.txt:1454": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/port_linter.py (E-PORT-12)",
+  "evidence": "v2/tests/test_port_linter.py::test_e_port_12_unregistered_family",
+  "gap": "无"
+ },
+ "deepseek_text_20261109_27e47a.txt:1455": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/port_linter.py (E-PORT-14)",
+  "evidence": "v2/tests/test_port_linter.py::test_e_port_14_bidirectional",
+  "gap": "无"
+ },
+ "deepseek_text_20261109_27e47a.txt:1456": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/port_linter.py (E-PORT-16 Observation 背压)",
+  "evidence": "v2/tests/test_port_linter.py::test_e_port_16_observation_changes_backpressure",
+  "gap": "无"
+ },
+ "deepseek_text_20261109_27e47a.txt:1457": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/port_linter.py (E-PORT-15 TimerIn 来源 / E-PORT-17 CrossProcess 边界)",
+  "evidence": "v2/tests/test_port_linter.py::test_e_port_15_timerin_non_unique_timer, test_e_port_17_crossprocess_missing_boundary",
+  "gap": "无"
+ },
+ "deepseek_text_20261109_27e47a.txt:1579": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/port_linter.py (E-PORT-12 注册表存在性)",
+  "evidence": "v2/tests/test_port_linter.py::test_e_port_12_unregistered_family",
+  "gap": "无"
+ },
+ "deepseek_text_20261109_27e47a.txt:1582": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/port_linter.py (E-PORT-16/15/17)",
+  "evidence": "v2/tests/test_port_linter.py::test_e_port_16_observation_changes_backpressure, test_e_port_15_timerin_non_unique_timer, test_e_port_17_crossprocess_missing_boundary",
+  "gap": "无"
+ }
+}

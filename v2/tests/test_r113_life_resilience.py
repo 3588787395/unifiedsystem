@@ -1,6 +1,6 @@
 """R113 生命系统韧性：外部环境接入、真实成交账本、单体故障隔离、持久化崩溃恢复、学习回写/死亡退役。"""
 from __future__ import annotations
-import shutil
+import json, shutil
 from pathlib import Path
 from v2.runtime.spawn import spawn
 from v2.workbench import Workbench
@@ -22,6 +22,9 @@ def test_r113_persistent_recovery_crash_restore_real_engine(tmp_path):
     assert e2.bodies[body.id].state.get("r113_marker") == "crash-recovered"
     # 新进程重新打开日志仍可校验
     assert PersistentRecovery(ledger).verify_latest()["ok"] is True
+    # 账本位于外部 runtime，冻结引擎源码不得持有共享可变账本（F-ENG-13 / 17.19）
+    eng_src = (V2 / "engine" / "engine.py").read_text(encoding="utf-8")
+    assert "TradeLedger" not in eng_src and "sqlite3" not in eng_src
 
 
 def test_r113_trade_ledger_real_fills_persist_and_idempotent(tmp_path):
@@ -44,13 +47,18 @@ def test_r113_external_environment_bridge_dedup_and_boundary(tmp_path):
     r2 = b.pull(lambda: batch); assert r2["accepted_count"] == 0 and r2["duplicates"] == ["e1"]
     b2 = ExternalEnvironmentBridge({"market.bars", "order.status"}, inbox); r3 = b2.pull(lambda: batch)
     assert r3["accepted_count"] == 0 and r3["duplicates"] == ["e1"]
+    # 订单/成交类不可丢端口必须阻塞或告警（F-STR-04 / 17.16）
+    order_contract = (V2 / "config" / "streams" / "exec.order.yaml").read_text(encoding="utf-8")
+    assert "backpressure: block" in order_contract or "backpressure: alert" in order_contract
 
 
 def test_r113_fault_isolator_real_engine_single_body_isolated_and_recovered(tmp_path):
     env = spawn(config_dir=V2 / "config", artifacts_dir=V2 / "artifacts"); e = env["engine"]
-    victim = e.bodies["factor_calc"]; healthy = victim.fn; calls = {"n": 0}
+    victim = e.bodies["factor_calc"]; healthy = victim.fn; calls = {"n": 0}; good_calls = {"n": 0}
     def bad(b, ev, eng):
         calls["n"] += 1; raise RuntimeError("injected single-body fault")
+    def good(b, ev, eng):
+        good_calls["n"] += 1; return healthy(b, ev, eng)
     victim.fn = bad
     iso = FaultIsolator(max_faults=2); assert iso.install(e)["wrapped"] >= 17
     def pulse(i):
@@ -64,9 +72,9 @@ def test_r113_fault_isolator_real_engine_single_body_isolated_and_recovered(tmp_
     before = calls["n"]
     for i in range(6, 10): pulse(i)
     assert calls["n"] == before  # 隔离后不再调用故障体
-    rec = iso.recover("factor_calc", healthy); assert rec["ok"]
+    rec = iso.recover("factor_calc", good); assert rec["ok"]
     assert "factor_calc" not in iso.status()["isolated"]
-    pulse(20); assert calls["n"] == before and iso.status()["isolated"] == []
+    pulse(20); assert calls["n"] == before and good_calls["n"] >= 1 and iso.status()["isolated"] == []
 
 
 def test_r113_supervisor_retire_reinstate_and_learning_writeback(tmp_path):
@@ -81,7 +89,19 @@ def test_r113_supervisor_retire_reinstate_and_learning_writeback(tmp_path):
     cfg = tmp_path / "config"; art = tmp_path / "artifacts"; shutil.copytree(V2 / "config", cfg); shutil.copytree(V2 / "artifacts", art)
     wb = Workbench(cfg, art, audit_dir=tmp_path / "audit")
     res = sup.apply_proposal(prop["id"], wb)
-    assert res["ok"] is False or res["status"] in ("APPLIED", "REJECTED")
-    assert sup.data["proposals"][0]["status"] in ("APPLIED", "REJECTED")
+    assert res["ok"] is True and res["status"] == "APPLIED" and sup.data["proposals"][0]["status"] == "APPLIED"
+    # 真实回写进入 Workbench 候选区，活动配置不被绕过
+    assert (res.get("result") or {}).get("ok") is True and wb.state()["ok"] is True
     # 重开持久化状态保留
     assert LifecycleSupervisor(p, stale_after=30).data["proposals"][0]["id"] == prop["id"]
+
+
+def test_r113_test_registry_atomic_persist_uses_unique_tmp_and_survives_concurrency(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+    from v2.runtime import test_registry
+    path = tmp_path / "registry.jsonl"
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        list(ex.map(lambda i: test_registry._persist(path), range(24)))
+    rows = [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
+    assert isinstance(rows, list) and all(isinstance(r, dict) for r in rows)
+    assert not list(tmp_path.glob("registry.jsonl.*.tmp"))

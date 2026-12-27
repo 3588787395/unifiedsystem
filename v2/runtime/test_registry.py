@@ -49,9 +49,17 @@ def _close_handle(path: Path) -> None:
 def _persist(path: Path) -> None:
     _close_handle(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text("".join(json.dumps(e, ensure_ascii=False, sort_keys=True) + "\n" for e in _RESULTS), encoding="utf-8")
-    tmp.replace(path)
+    data = "".join(json.dumps(e, ensure_ascii=False, sort_keys=True) + "\n" for e in _RESULTS)
+    fd, tmp_name = tempfile.mkstemp(prefix=path.name + ".", suffix=".tmp", dir=str(path.parent))
+    tmp = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(data); fh.flush(); os.fsync(fh.fileno())
+        os.replace(tmp, path)
+    finally:
+        if tmp.exists():
+            try: tmp.unlink()
+            except OSError: pass
     _FILE_LINES[path] = len(_RESULTS)
 
 

@@ -1,0 +1,590 @@
+{
+ "deepseek_txt_20261212_379502.txt:55": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate（R1 全局 id 唯一，含子体）",
+  "evidence": "v2/tests/test_formation_block.py::test_duplicate_id（两顶层同 id 拒绝并报 R1）；test_all_sixteen_rules_registered",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_379502.txt:56": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate（R2 fn 存在/类型/可调用资源/效果声明 ∈ StateUpdate,EventProduce）；v2/runtime/life_gate.py::_invoke（签名二元组校验）",
+  "evidence": "v2/tests/test_formation_block.py::test_missing_fn；v2/tests/test_life_gate.py::test_contract_exception_and_bad_shape_rejected",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_379502.txt:57": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate（R3 subscribe/produce 流必须在 declared_streams 内）",
+  "evidence": "v2/tests/test_formation_block.py::test_undeclared_stream（引用 bar.ghost 报 R3）",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_379502.txt:58": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate（R4 interval>0、end_time>now 或 inf）",
+  "evidence": "v2/tests/test_formation_block.py::test_timer_interval_zero；test_timer_end_time_past",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_379502.txt:60": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate（R6 ui 覆盖已填字段 fields_of-covered 差集）",
+  "evidence": "v2/tests/test_formation_block.py::test_ui_missing_field_coverage（去掉 out_port 报 R6）",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_379502.txt:61": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate（R7 ui 非空/非缺省）",
+  "evidence": "v2/tests/test_formation_block.py::test_missing_ui；test_empty_ui",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_379502.txt:62": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate（有 state 则 covered 含 state 区）；v2/seal/body_form.py::derive",
+  "evidence": "v2/tests/test_formation_block.py::test_state_without_schema；v2/tests/test_body_form.py::test_c4_state_derives_state_region",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_379502.txt:63": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate（R9 双向订阅需 params.delay>0 且 timer 打断）",
+  "evidence": "v2/tests/test_stage2_delay_feedback.py::test_r9_fires_when_the_delay_edge_is_short_circuited；test_whole_config_passes_formation_including_r9",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_379502.txt:64": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate（R10 depth>MAX_DEPTH=4 拒绝）；v2/core/protocol.py::MAX_DEPTH",
+  "evidence": "v2/tests/test_formation_block.py::test_depth_over_4（嵌套 5 层报 R10）",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_379502.txt:65": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate（R11 子体数 ≤ CAPACITY_BY_DEPTH K:2/L:8/M:18/N:32）",
+  "evidence": "v2/tests/test_formation_block.py::test_children_over_capacity（K 层 3 子体报 R11）",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_379502.txt:66": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/pipeline.py::verify_artifacts（现存产物字节 == meta.self 重生成字节）；v2/seal/formation.py::validate（R12 哈希不一致标记）",
+  "evidence": "v2/tests/test_r107_artifact_hash.py::test_r107_artifact_preview_readonly_hash_compare_and_tamper_detection；test_r107_artifact_ui_surfaces_hash_match_and_readonly",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_379502.txt:99": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/core/state_machine.py::validate_lifecycle_schema（states/transitions/T 全定义校验）",
+  "evidence": "v2/tests/test_state_machine.py::test_valid_transition；test_txt99_validate_lifecycle_rejects_duplicate_entity_ids_in_dict_mapping",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_379502.txt:107": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/core/state_machine.py::check_transition（monotonic 回退拒绝）；v2/core/engine_ops.py::apply_transition（拒绝转移）",
+  "evidence": "v2/tests/test_state_machine.py::test_monotonic_regression_rejected",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_379502.txt:141": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate（R9 无延迟双向环拒绝实例化）；v2/runtime/spawn.py::gate 在注册进引擎前调用",
+  "evidence": "v2/tests/test_stage2_delay_feedback.py::test_r9_fires_when_the_delay_edge_is_short_circuited；v2/tests/test_life_gate.py::test_default_spawn_reports_life_gate_all_checks_true",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_379502.txt:221": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/runtime/spawn.py::gate → v2/seal/formation.py::validate（R1–R16+形态+键合）",
+  "evidence": "v2/tests/test_formation_block.py::test_legal_config_passes；v2/tests/test_stage2_fullspace.py::test_legal_form_passes_formation",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_379502.txt:223": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/runtime/definition_tests.py::execute_definition_tests（契约/快照/属性/assert）；v2/runtime/life_gate.py::evaluate（T1–T7 探针）",
+  "evidence": "v2/tests/test_life_gate.py::test_default_spawn_reports_life_gate_all_checks_true；v2/tests/test_evolution_lifecycle.py::test_a5_rollback_recorded_and_restores_body 末尾回滚后 test_body 通过",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_379502.txt:226": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate（R14 键合合法性：订阅流须有上游产出者或外部源）",
+  "evidence": "v2/tests/test_formation_block.py::test_bonding_no_upstream；v2/tests/test_r103_bond_gate.py::test_r103_v20_bond_violation_is_stable_but_blocks_generation",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_379502.txt:228": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate（R10/R11 深度与容量）",
+  "evidence": "v2/tests/test_formation_block.py::test_depth_over_4；test_children_over_capacity",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_379502.txt:230": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate（R1/R15 重复 id）",
+  "evidence": "v2/tests/test_formation_block.py::test_duplicate_id；test_child_duplicate_id",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_379502.txt:232": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/body_form.py::derive/check_derivation（ui 元素由配置派生，画布可见）",
+  "evidence": "v2/tests/test_body_form.py::test_c1_subscribe_derives_in_port；test_c2_produce_derives_out_port；test_c5_timer_derives_badge",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_379502.txt:238": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/runtime/life_gate.py::evaluate T5（逐体删除后余下配置复校 + 余下实例探针可运行）",
+  "evidence": "v2/tests/test_stage2_delete.py::test_d1_sc8_delete_view__term_display_removed_rest_still_runs；test_d2_sc8_delete_delay__delay_feedback_removed_rest_still_runs；test_d3_sc8_delete_pool__signal_pool_removed_rest_still_runs",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_379502.txt:241": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate（deleting 模式默认分支：上游被删时下游走空输入不视为非法）；v2/runtime/life_gate.py T5",
+  "evidence": "v2/tests/test_stage2_delete.py::test_d4_r8_delete_producer__src_bars_removed_rest_still_runs；test_d5_r8_delete_producer__meta_self_removed_rest_still_runs",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_379502.txt:274": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/meta/assemble.py（state.version 透传）；v2/runtime/definition_tests.py（semver ^\\d+\\.\\d+\\.\\d+ 校验）",
+  "evidence": "v2/tests/test_evolution_lifecycle.py::test_a6_destructive_schema_requires_major_and_migration；definition_tests contract 用例 semver 断言",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_379502.txt:276": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/evolution.py::schema_change_gate（破坏性删字段须升主版本且带 migration）",
+  "evidence": "v2/tests/test_evolution_lifecycle.py::test_a6_destructive_schema_requires_major_and_migration（无主版本/无 migration 拒绝，齐备则通过）",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_379502.txt:277": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/evolution.py::schema_change_gate（破坏性变更主版本 +1 且必须有 migration，否则拒绝）",
+  "evidence": "v2/tests/test_evolution_lifecycle.py::test_a6_destructive_schema_requires_major_and_migration（migration=None/主版本未升均拒绝）",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_379502.txt:287": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/evolution.py::restore_snapshot（旧快照遇新 schema，无 migration 拒绝恢复）",
+  "evidence": "v2/tests/test_evolution_lifecycle.py::test_a6_destructive_schema_requires_major_and_migration（restore_snapshot 无 migration 拒绝、带 migration 通过）",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_379502.txt:290": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/evolution.py::schema_change_gate / restore_snapshot（违反 V2/V6 被版本门禁拒绝）",
+  "evidence": "v2/tests/test_evolution_lifecycle.py::test_a6_destructive_schema_requires_major_and_migration",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_379502.txt:299": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/workbench.py::rollback_body（回滚后 test_body 重跑）；v2/evolution.py::record_rollback",
+  "evidence": "v2/tests/test_evolution_lifecycle.py::test_a5_rollback_recorded_and_restores_body（回滚后调用 wb.test_body 断言通过）",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_379502.txt:309": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/workbench.py（候选隔离：审批前活动配置保持原文）；v2/evolution.py::LifecycleStore",
+  "evidence": "v2/tests/test_evolution_lifecycle.py::test_a1_lifecycle_only_via_api_and_audited；test_a5_rollback_recorded_and_restores_body（put_body 后 body.yaml 仍为原文）",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_379502.txt:312": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/workbench.py::hot_update/publish_body（候选隔离 + 失败不写活动配置）；v2/runtime/control.py::hot_update",
+  "evidence": "v2/tests/test_r97_hot_update_and_timer.py::test_hot_update_invalid_params_rejected_atomically；v2/tests/test_evolution_lifecycle.py::test_a2_change_record_diff_reason_test_risk_and_atomic_rollback",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_379502.txt:315": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/evolution.py::LifecycleStore.record_change（diff+reason+test_result+risk 入哈希链）",
+  "evidence": "v2/tests/test_evolution_lifecycle.py::test_a2_change_record_diff_reason_test_risk_and_atomic_rollback；test_audit_chain_detects_tamper",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_379502.txt:318": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/tools/lock.py::classify_risk/_decision_problems（高/中风险 ≥2 名互异非作者，低风险自动）",
+  "evidence": "v2/tests/test_r20_governance_gates.py::test_a4_risk_tiered_approval_routing；v2/tests/test_governance.py::test_seal_refuses_any_sealed_change_without_approval",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:5": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/runtime/spawn.py::spawn（gate 阵法 → check_derivation 色身 → evaluate_life_gate 生活环境，串行不可绕过）",
+  "evidence": "v2/tests/test_life_gate.py::test_spawn_enforces_life_gate_before_registering_bad_fn；test_default_spawn_reports_life_gate_all_checks_true",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:11": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/runtime/spawn.py::gate/check_derivation/evaluate 三层串行；未过层抛 BoundaryViolation",
+  "evidence": "v2/tests/test_boundary_visual_sync.py::test_boundary_failed_rule_red_and_illegal_body_blocked；v2/tests/test_life_gate.py::test_default_spawn_reports_life_gate_all_checks_true",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:54": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate R1",
+  "evidence": "v2/tests/test_formation_block.py::test_duplicate_id",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:55": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate R2；v2/runtime/life_gate.py::_invoke",
+  "evidence": "v2/tests/test_formation_block.py::test_missing_fn；v2/tests/test_life_gate.py::test_contract_exception_and_bad_shape_rejected",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:56": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate R3",
+  "evidence": "v2/tests/test_formation_block.py::test_undeclared_stream",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:57": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate R4",
+  "evidence": "v2/tests/test_formation_block.py::test_timer_interval_zero；test_timer_end_time_past",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:59": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate R6",
+  "evidence": "v2/tests/test_formation_block.py::test_ui_missing_field_coverage",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:60": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate R7",
+  "evidence": "v2/tests/test_formation_block.py::test_missing_ui；test_empty_ui",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:61": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate R8；v2/seal/body_form.py::derive",
+  "evidence": "v2/tests/test_body_form.py::test_c4_state_derives_state_region；v2/tests/test_formation_block.py::test_state_without_schema",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:62": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate R9",
+  "evidence": "v2/tests/test_stage2_delay_feedback.py::test_r9_fires_when_the_delay_edge_is_short_circuited",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:63": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate R10",
+  "evidence": "v2/tests/test_formation_block.py::test_depth_over_4",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:64": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate R11",
+  "evidence": "v2/tests/test_formation_block.py::test_children_over_capacity",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:65": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/pipeline.py::verify_artifacts；v2/seal/formation.py R12",
+  "evidence": "v2/tests/test_r107_artifact_hash.py::test_r107_artifact_preview_readonly_hash_compare_and_tamper_detection",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:73": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/core/protocol.py::form_number/form_is_legal；v2/seal/formation.py R13 形态判据",
+  "evidence": "v2/tests/test_formation_block.py::test_form_f00；test_form_f16；v2/tests/test_stage2_fullspace.py::test_exactly_two_illegal_forms",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:74": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate R14 键合",
+  "evidence": "v2/tests/test_formation_block.py::test_bonding_no_upstream；v2/tests/test_r103_bond_gate.py::test_r103_v20_bond_violation_is_stable_but_blocks_generation",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:75": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate R15 泡利（含父子/兄弟子体）",
+  "evidence": "v2/tests/test_formation_block.py::test_child_duplicate_id；test_child_duplicate_of_parent_id",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:76": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate R16 洪特槽位不重叠",
+  "evidence": "v2/tests/test_formation_block.py::test_hund_slot_overlap",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:85": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/tools/lock.py（seal 白名单/审批门禁）；v2/seal/escape_gate.py",
+  "evidence": "v2/tests/test_governance.py::test_seal_refuses_any_sealed_change_without_approval；v2/tests/test_r20_governance_gates.py::test_s6_handwritten_escape_gate_default_off_and_audit_artifacts",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:89": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/tests/test_formation_block.py 18 个故意违规用例对应 P1–P15 阵法验证",
+  "evidence": "v2/tests/test_formation_block.py::test_legal_config_passes（P1）；test_duplicate_id（P2）；test_undeclared_stream（P4）；test_timer_interval_zero（P5）；test_ui_missing_field_coverage 等",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:95": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "R1 重复 id 拒绝",
+  "evidence": "v2/tests/test_formation_block.py::test_duplicate_id（报 R1）",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:97": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "R3 引用未声明流",
+  "evidence": "v2/tests/test_formation_block.py::test_undeclared_stream（报 R3）",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:98": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "R4 timer interval=0",
+  "evidence": "v2/tests/test_formation_block.py::test_timer_interval_zero（报 R4）",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:100": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "R7 ui 为空",
+  "evidence": "v2/tests/test_formation_block.py::test_empty_ui（报 R7）",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:101": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "R8 有 state 无 state 区",
+  "evidence": "v2/tests/test_body_form.py::test_c4_state_derives_state_region；v2/seal/formation.py:212",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:102": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "R9 双向订阅无延迟",
+  "evidence": "v2/tests/test_stage2_delay_feedback.py::test_r9_fires_when_the_delay_edge_is_short_circuited",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:103": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "R10 嵌套 5 层",
+  "evidence": "v2/tests/test_formation_block.py::test_depth_over_4（报 R10）",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:104": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "R11 子体超容量",
+  "evidence": "v2/tests/test_formation_block.py::test_children_over_capacity（报 R11）",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:105": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "R12 手改产物",
+  "evidence": "v2/tests/test_r107_artifact_hash.py::test_r107_artifact_preview_readonly_hash_compare_and_tamper_detection",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:106": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "R13 字段组合不在 32 形态",
+  "evidence": "v2/tests/test_formation_block.py::test_form_f00；test_form_f16",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:107": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "R14 非法键合",
+  "evidence": "v2/tests/test_formation_block.py::test_bonding_no_upstream",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:108": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "R16 同层子体重叠",
+  "evidence": "v2/tests/test_formation_block.py::test_hund_slot_overlap",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:145": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/body_form.py::check_derivation（继承后色身为空 → 失败）；模板元素不可删除",
+  "evidence": "v2/tests/test_body_form.py::test_c8_inheritance_keeps_template_elements；test_c10_missing_element_fails_generation",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:153": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/tools/lock.py 派生器代码 seal 保护 + 审批",
+  "evidence": "v2/tests/test_governance.py::test_seal_refuses_any_sealed_change_without_approval",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:183": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/runtime/life_gate.py::evaluate（未过生活环境 → 标记未完成，存在但不可用）；spawn 抛 LifeGateViolation",
+  "evidence": "v2/tests/test_life_gate.py::test_contract_exception_and_bad_shape_rejected；test_hidden_nondeterminism_rejected_by_snapshot_check",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:260": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/runtime/spawn.py 三层串行，缺层即 BoundaryViolation，无旁路",
+  "evidence": "v2/tests/test_life_gate.py::test_spawn_enforces_life_gate_before_registering_bad_fn；v2/tests/test_constraint_static_r18.py::test_a3_ai_can_only_propose_definitions_and_cannot_bypass_validation_or_write_artifacts",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:281": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/tools/lock.py / v2/seal/escape_gate.py 结界代码上锁",
+  "evidence": "v2/tests/test_governance.py::test_hook_is_installed_and_chainable；test_ci_workflow_exists_and_runs_lock",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:296": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/tools/lock.py 阵法/色身/测试统一体代码 seal 保护；预提交钩子",
+  "evidence": "v2/tests/test_governance.py::test_seal_refuses_any_sealed_change_without_approval；v2/tests/test_lock_outside_files.py",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:413": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/runtime/spawn.py 无旁路：未过阵法/色身/生活环境不允许注册进引擎",
+  "evidence": "v2/tests/test_constraint_static_r18.py::test_a3_ai_can_only_propose_definitions_and_cannot_bypass_validation_or_write_artifacts",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:432": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/runtime/spawn.py 三层结界串联（阵法→色身→生活环境）",
+  "evidence": "v2/tests/test_life_gate.py::test_default_spawn_reports_life_gate_all_checks_true",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_538578.txt:435": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py、v2/seal/body_form.py、v2/runtime/life_gate.py 手写常数核心；配置经结界进入系统",
+  "evidence": "v2/tests/test_formation_block.py；v2/tests/test_body_form.py；v2/tests/test_life_gate.py",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_fd6d81.txt:22": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate（state 须含 schema+version）",
+  "evidence": "v2/tests/test_formation_block.py::test_state_without_schema",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_fd6d81.txt:27": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate R6；v2/seal/body_form.py::derive",
+  "evidence": "v2/tests/test_formation_block.py::test_ui_missing_field_coverage；v2/tests/test_body_form.py::test_c10b_configured_field_requires_element_coverage",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_fd6d81.txt:61": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate（无 schema 的 state 拒绝）",
+  "evidence": "v2/tests/test_formation_block.py::test_state_without_schema",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_fd6d81.txt:62": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate（无 version 的 state 拒绝）；v2/meta/assemble.py 透传 version",
+  "evidence": "v2/seal/formation.py:181-182；v2/tests/test_formation_block.py::test_state_without_schema",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_fd6d81.txt:70": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate R3 subscribe 流已声明",
+  "evidence": "v2/tests/test_formation_block.py::test_undeclared_stream",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_fd6d81.txt:74": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate R9 循环订阅需延迟打断",
+  "evidence": "v2/tests/test_stage2_delay_feedback.py::test_r9_fires_when_the_delay_edge_is_short_circuited",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_fd6d81.txt:78": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate R3 produce 流已声明",
+  "evidence": "v2/tests/test_formation_block.py::test_undeclared_stream",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_fd6d81.txt:79": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate（payload ∈ snapshot/delta/command）；v2/core/protocol.py::PAYLOAD_SEMANTICS",
+  "evidence": "v2/seal/formation.py:170-172；v2/tests/test_stage2_fullspace.py::test_legal_form_passes_formation",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_fd6d81.txt:99": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate R10 深度；v2/core/protocol.py::MAX_DEPTH=4",
+  "evidence": "v2/tests/test_formation_block.py::test_depth_over_4",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_fd6d81.txt:104": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate R6 ui 覆盖",
+  "evidence": "v2/tests/test_formation_block.py::test_ui_missing_field_coverage",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_fd6d81.txt:116": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate R1",
+  "evidence": "v2/tests/test_formation_block.py::test_duplicate_id",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_fd6d81.txt:117": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate R2 效果声明",
+  "evidence": "v2/tests/test_formation_block.py::test_missing_fn；v2/core/protocol.py::FN_EFFECTS",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_fd6d81.txt:118": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate R3",
+  "evidence": "v2/tests/test_formation_block.py::test_undeclared_stream",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_fd6d81.txt:119": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate R4",
+  "evidence": "v2/tests/test_formation_block.py::test_timer_interval_zero",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_fd6d81.txt:121": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate R6",
+  "evidence": "v2/tests/test_formation_block.py::test_ui_missing_field_coverage",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_fd6d81.txt:122": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate R7",
+  "evidence": "v2/tests/test_formation_block.py::test_empty_ui",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_fd6d81.txt:123": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate R8",
+  "evidence": "v2/tests/test_body_form.py::test_c4_state_derives_state_region",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_fd6d81.txt:124": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate R9",
+  "evidence": "v2/tests/test_stage2_delay_feedback.py::test_r9_fires_when_the_delay_edge_is_short_circuited",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_fd6d81.txt:125": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate R10 深度 K:1/L:2/M:3/N:4，MAX_DEPTH=4",
+  "evidence": "v2/tests/test_formation_block.py::test_depth_over_4",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_fd6d81.txt:126": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate R11 单层容量 K:2/L:8/M:18/N:32",
+  "evidence": "v2/tests/test_formation_block.py::test_children_over_capacity",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_fd6d81.txt:127": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/pipeline.py::verify_artifacts R12 不可手改",
+  "evidence": "v2/tests/test_r107_artifact_hash.py::test_r107_artifact_preview_readonly_hash_compare_and_tamper_detection",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_fd6d81.txt:181": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate R14 键合矩阵（离子/共价/合流/扇出）",
+  "evidence": "v2/tests/test_formation_block.py::test_bonding_no_upstream；v2/tests/test_r103_bond_gate.py::test_r103_v20_bond_violation_is_stable_but_blocks_generation",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_fd6d81.txt:214": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate R1/R15 全局 id 唯一（含不同父体子体）",
+  "evidence": "v2/tests/test_formation_block.py::test_child_duplicate_id；test_child_duplicate_of_parent_id",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_fd6d81.txt:247": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/meta/assemble.py::assemble（第 9 字段 AssemblyError）；v2/core/protocol.py FIELD_ORDER 固定 8 字段",
+  "evidence": "v2/tests/test_formation_block.py::test_ninth_field_is_impossible",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_fd6d81.txt:269": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/seal/formation.py::validate（R1–R16+形态+键合+容量+泡利+洪特 汇总校验）",
+  "evidence": "v2/tests/test_formation_block.py::test_legal_config_passes；v2/tests/test_stage2_fullspace.py::test_legal_form_passes_formation",
+  "gap": "无"
+ },
+ "deepseek_txt_20261212_fd6d81.txt:311": {
+  "status": "PASS_R113_CLAUSE_AUDIT",
+  "code": "v2/runtime/definition_tests.py::execute_definition_tests 失败即抛错；测试失败不标记完成",
+  "evidence": "v2/runtime/definition_tests.py:220-222；v2/tests/test_life_gate.py::test_undeclared_output_stream_rejected",
+  "gap": "无"
+ }
+}

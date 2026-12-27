@@ -1,0 +1,290 @@
+{
+  "deepseek_txt_20261122_72340c.txt:64": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/workbench.py::Workbench.runtime_views / layout_state",
+    "evidence": "v2/tests/test_h_wb_backend_depth.py::test_compile_time_compiler_vs_runtime_readonly_mirror 断言 runtime_readonly_mirror readonly=True 且 mutates_config=False；workbench.layout_state() 默认 observe_overlay=False、layout='free'，观测叠加默认关闭。R112 全量回归 901 passed。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261122_72340c.txt:137": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/workbench.py::Workbench.layout_state / save_layout / add_layer",
+    "evidence": "v2/tests/test_r94_design_ui_gaps.py::test_r94_backend_save_layout_roundtrips_kind_and_positions 断言布局可存 free/positions 自由坐标；body 定义无“层”必填字段，层/泳道仅为可选视觉手段（add_layer 可增删）。R112 全量回归。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261122_72340c.txt:141": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/seal/formation.py::validate(R9)；v2/ui/canvas_design.py::graph_cycles",
+    "evidence": "v2/tests/test_stage2_delay_feedback.py::test_r9_fires_when_the_delay_edge_is_short_circuited 构造无延迟双向直连，R9 必报；v2/tests/test_protocol_visual.py::test_r9_breakpoint_visible_and_rule_targets_highlight_loop 断言画布闭环被检测、R9 延迟打断点徽章与回边高亮。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261122_72340c.txt:173": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/meta/assemble.py::compile_eliminate；v2/seal/formation.py",
+    "evidence": "v2/tests/test_compile_elimination.py::test_pure_container_requires_explicit_marker（未标注 forward_only 不消除）与 test_pure_container_eliminated_and_children_promoted（纯组织容器编译期移除、子体提升、端口等价重写）；纯组织容器无 state/timer/produce，满足“不得本层 state 写入/本层 I/O”。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261122_72340c.txt:223": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/workbench.py::Workbench.runtime_views / layout_state",
+    "evidence": "v2/tests/test_h_wb_backend_depth.py::test_compile_time_compiler_vs_runtime_readonly_mirror 断言运行态只读镜像 readonly=True；观测数据仅由 observe_overlay（默认 False）切换出现，设计工具为默认底部面板。R112 全量回归。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261122_72340c.txt:230": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/seal/formation.py::validate(R9)；v2/seal/properties.py::bonds_of(CHEM-R9)",
+    "evidence": "v2/tests/test_stage2_delay_feedback.py::test_r9_fires_when_the_delay_edge_is_short_circuited；v2/tests/test_r103_bond_gate.py::test_r103_v20_bond_violation_is_stable_but_blocks_generation 断言共价/反馈环缺显式延迟体时阻断生成。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261122_72340c.txt:241": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/engine/engine.py::Engine.deliver",
+    "evidence": "v2/tests/test_engine.py::test_engine_has_no_kind_branching 断言引擎源码无 kind== 分支；v2/tests/test_constraint_static_r18.py::test_s5_engine_has_no_business_identifiers_new_needs_never_edit_engine 断言引擎六文件固定、无业务统一体/算子/流名；引擎按订阅表统一调用 body.fn，不按角色/类型分派。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261122_72340c.txt:245": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/engine/engine.py::Engine.deliver；v2/engine/bus.py",
+    "evidence": "v2/tests/test_engine.py::test_delivery_follows_subscription_table 断言投递只跟随订阅表（拓扑）；引擎源码无层/顺序概念，执行顺序由拓扑与延迟体决定。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261123_100f4f.txt:12": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/seal/formation_modules.py；v2/meta/assemble.py",
+    "evidence": "v2/tests/test_module_switch.py::test_default_all_modules_on_and_fields_preserved、test_modules_is_metadata_not_ninth_runtime_field、test_s14_all_off_removes_module_data_at_compile_time 证明骨架恒定、模块零成本关闭，统一体=固定骨架+可开关模块。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261123_100f4f.txt:13": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/workbench.py::Workbench（编译目标选择）",
+    "evidence": "v2/tests/test_r108_generation_targets.py::test_r108_h11_generation_targets_real_dual_compile_and_same_definition 断言 same_definition=True、difference=['view','ui']，factor_calc 同时进入 ui-package 与 headless-script；v2/tests/test_r112_generation_all_targets.py 复核七目标真实生成。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261123_100f4f.txt:168": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/seal/formation_modules.py::MODULE_DEP/MODULE_REQ；v2/seal/formation.py",
+    "evidence": "v2/tests/test_module_switch.py::test_seven_hard_dependencies_fire_r18 参数化覆盖 children=on 未声明子体 → R18（children 开→必须有子体声明，子体同规格由 R10/R11/R16 约束）。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261123_100f4f.txt:169": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/seal/formation_modules.py::MODULE_DEP",
+    "evidence": "test_seven_hard_dependencies_fire_r18 用例 (view=True, produce=False) 必报 R18：view 开→必须 produce 开（视图产出渲染快照）。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261123_100f4f.txt:170": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/seal/formation_modules.py::MODULE_DEP",
+    "evidence": "test_seven_hard_dependencies_fire_r18 用例 (ui=True, view=False) 必报 R18：ui 开→必须 view 开。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261123_100f4f.txt:171": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/seal/formation_modules.py::MODULE_REQ",
+    "evidence": "test_seven_hard_dependencies_fire_r18 用例 (snapshot=True) 缺 state.schema 必报 R18：snapshot 开→必须有 state schema（或显式空 schema）。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261123_100f4f.txt:172": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/seal/formation_modules.py::MODULE_REQ",
+    "evidence": "test_seven_hard_dependencies_fire_r18 用例 (migration=True) 缺 state.version 必报 R18：migration 开→必须有 version 与迁移声明。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261123_100f4f.txt:173": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/seal/formation_modules.py::MODULE_DEP",
+    "evidence": "test_seven_hard_dependencies_fire_r18 用例 (observe=True, produce=False) 必报 R18：observe 开→必须 produce 开（指标是事件）。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261123_100f4f.txt:174": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/seal/formation_modules.py::MODULE_DEP",
+    "evidence": "test_seven_hard_dependencies_fire_r18 用例 (control=True, subscribe=False) 必报 R18：control 开→必须 subscribe 开（Control 是事件）。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261123_2962bd.txt:28": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/workbench.py；v2/terminal/static/index.html/workbench.js",
+    "evidence": "v2/tests/test_ui_interaction_completeness.py::test_top_bar_has_all_stage_controls_feedback_surface_and_inspector_tabs 断言 7 阶段(design/validate/generate/test/review/publish/observe)、8 底部页签、检查器页签与反馈面齐备；v2/tests/test_h_wb_backend_depth.py::test_backend_collaboration_multirole_persisted 覆盖评论/任务/变更集/锁定；审查四操作见 test_r58。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261123_2962bd.txt:185": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/workbench.py::Workbench.review_action",
+    "evidence": "v2/tests/test_r58_audit_fixes.py::test_review_actions_audit_and_publish_gate 覆盖 approve/reject/request_changes/assign 四操作：缺理由/缺指派人被拒、门禁 gate_ready 随状态翻转、审计链可追溯，且 mutates_config=False。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261123_361760.txt:87": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/engine/engine.py；v2/tests/test_constraint_static_r18.py",
+    "evidence": "v2/tests/test_constraint_static_r18.py::test_s5_engine_has_no_business_identifiers_new_needs_never_edit_engine 断言引擎六文件固定、无业务名；v2/tests/test_engine.py::test_engine_has_no_kind_branching 断言无类型分支；新增业务只改配置/生成物，不改引擎。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261123_8c4c78.txt:33": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/workbench.py::Workbench.ai_propose / ai_decide",
+    "evidence": "v2/tests/test_r58_audit_fixes.py::test_ai_proposal_has_rationale_impact_risk_and_audited_reject 断言 AI 提案含 rationale/impact/risk/patch_preview/validation/test_result，拒绝时 mutates_config=False、config_unchanged；采纳仅经 definitions_api（Definition API），不自由编辑产物。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261123_8c4c78.txt:225": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/engine/engine.py；v2/core/hash.py；v2/meta/assemble.py",
+    "evidence": "v2/tests/test_determinism_strong_assertions.py::test_replay_two_fresh_engines_bytes_and_frames_identical 断言两次从零回放投递/state 字节/渲染帧 ops/trace 逐字节一致；test_timer_sequence_two_runs_exact_values_and_deterministic 断言定时序列两次完全一致；产物哈希见 R12/R107。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261123_8c4c78.txt:280": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/workbench.py::Workbench.ai_decide / definitions_api",
+    "evidence": "AI 不能直接写产物/改快照库/绕过校验/改引擎/改注册表内部：v2/tests/test_r58_audit_fixes.py::test_ai_proposal_has_rationale_impact_risk_and_audited_reject 拒绝不改配置；采纳走 definitions_api；引擎冻结由 test_s5 与 test_engine_has_no_kind_branching 保证；产物手改被 R107 哈希比对检测。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261123_8c4c78.txt:302": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/workbench.py::Workbench.ai_propose（whitelist）",
+    "evidence": "v2/tests/test_r58_audit_fixes.py::test_ai_proposal_has_rationale_impact_risk_and_audited_reject 断言 whitelist 非空且含 generatePreview 等 Definition API 受限子集；AI 不暴露自由文本编辑代码入口。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261123_8c4c78.txt:316": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/seal/formation.py::R12；v2/workbench.py::Workbench.artifact_code",
+    "evidence": "v2/tests/test_r107_artifact_hash.py::test_r107_artifact_preview_readonly_hash_compare_and_tamper_detection 断言哈希=64、hash_match=True，篡改后 hash_match=False；formation R12 对产物哈希与重生成不一致报规则号。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261123_8c4c78.txt:317": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/locks/；v2/workbench.py::review_action",
+    "evidence": "v2/tests/test_governance.py::test_seal_refuses_any_sealed_change_without_approval 断言封印文件无审批单拒绝变更；test_decision_requires_two_distinct_non_author_approvers 要求两名非作者审批；定义变更经审查/审批门禁（review_action approve 才 gate_ready），禁止直接改主干的工程门禁由 seal/CI 校验。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261123_8c4c78.txt:318": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/workbench.py::_migration_check；v2/evolution.py",
+    "evidence": "v2/tests/test_evolution_lifecycle.py::test_a6_destructive_schema_requires_major_and_migration 断言删除字段时未升主版本或缺 migration 判 False；主版本升级且带 migration 才通过（语义化版本+迁移）。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261123_8c4c78.txt:319": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/evolution.py::restore_snapshot；v2/workbench.py::_migration_check",
+    "evidence": "test_a6_destructive_schema_requires_major_and_migration 同时断言：快照恢复缺 migration 被拒、带 migration 可回放；迁移声明随定义版本化，回放路径有门禁与测试。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261123_8c4c78.txt:321": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/terminal/server.py（/api/workbench/* 路由）；v2/workbench.py",
+    "evidence": "v2/tests/test_pure_config_workbench.py::test_workbench_http_api_and_apply_callback 断言所有写操作经 /api/workbench/validate|test|body|publish|apply 等同一 Definition API 管线；server 路由非 /api/workbench/ 不进入写入口，无旁路写生成物。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_339f28.txt:57": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/workbench.py::ai_propose/ai_decide",
+    "evidence": "v2/tests/test_r58_audit_fixes.py::test_ai_proposal_has_rationale_impact_risk_and_audited_reject 覆盖允许项（读定义/经 Definition API 写配置/资源/模板）与禁止项（不直写产物、拒绝不改配置）；AI 提案走受限白名单工具。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_339f28.txt:282": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/terminal/server.py::TerminalBody/ExportSink",
+    "evidence": "v2/tests/test_terminal_contract.py::test_terminal_source_has_no_config_access（终端源码禁 yaml/load_config/meta 导入）、test_terminal_body_subscribes_but_never_produces（fn 输出 out==[]）、test_terminal_collate_does_not_compute（只登记 RenderFrame，不计算）；界面层不访问业务 state、不调用统一体。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_339f28.txt:306": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/terminal/server.py::TerminalBody；v2/engine/engine.py::render_frames",
+    "evidence": "v2/tests/test_terminal_contract.py::test_terminal_collate_does_not_compute 断言输出 kind=RenderFrame、frames_seen=0；test_ui_visualization.py::test_runtime_sample_emits_live_frame_with_particles_state_bar_and_timer_countdown 断言界面只消费渲染帧；界面不自行计算业务展示数据。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_5000de.txt:64": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/seal/body_form.py（derive/check_derivation）",
+    "evidence": "v2/tests/test_body_form.py::test_c8_inheritance_keeps_template_elements（继承保留模板元素集）、test_c9_ui_extension_is_allowed（可新增扩展元素）；规则：具体统一体可扩展 ui，不能删除模板 ui 元素。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_5000de.txt:65": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/seal/formation.py::R7",
+    "evidence": "v2/tests/test_formation_block.py::test_empty_ui 断言 ui={} 被 R7 拦下（ui 为空→生成失败）；test_missing_ui 覆盖 ui 缺省。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_5000de.txt:239": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/seal/formation.py::R7",
+    "evidence": "v2/tests/test_formation_block.py::test_missing_ui 断言模板统一体缺 ui → R7 拒绝生成（该类不能生成）；test_empty_ui 复核空 ui 拒绝。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_5000de.txt:243": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/seal/body_form.py；v2/seal/formation.py::R6",
+    "evidence": "v2/tests/test_body_form.py::test_c10_missing_element_fails_generation（字段删除后元素悬空即失败）、test_c10b_configured_field_requires_element_coverage（配了字段缺对应 ui 元素 R6 拦下）、test_extension_pointing_to_missing_field_fails；继承元素不可删，只能扩展。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_52247c.txt:34": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/runtime/spawn.py；v2/meta/config_loader.py（test.runner）",
+    "evidence": "v2/tests/test_r23_t1_test_body.py::test_t1_test_runner_registered_as_eight_field_body_in_config（8 字段、role=测试器）与 test_t1_test_body_consumes_same_engine_batch_and_produces_test_result_event（同引擎批次、产出 TestResultEvent，非外部脚本）证明测试是统一体、跑在同一引擎。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_52247c.txt:238": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/runtime/resilience.py::FaultIsolator/LifecycleSupervisor",
+    "evidence": "v2/tests/test_r113_life_resilience.py::test_r113_fault_isolator_real_engine_single_body_isolated_and_recovered 断言 history[0] 含异常类型/信息且可追溯；test_r113_supervisor_retire_reinstate_and_learning_writeback 断言退役/提案记录带 ts/reason 并持久化重开保留，自愈动作可追溯。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_c3c7a3.txt:36": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/seal/formation.py::R7",
+    "evidence": "v2/tests/test_formation_block.py::test_missing_ui / test_empty_ui 断言无 ui 或空 ui 生成失败；映射（配置→画布）由结构强制，产物可事后补而映射不能事后补——无 ui 即无卡片即无该能力。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_c3c7a3.txt:129": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/seal/formation.py::R7/R6",
+    "evidence": "结构强制：test_missing_ui/test_empty_ui 拒绝无 ui 统一体；test_c10b_configured_field_requires_element_coverage 拒绝字段配了 ui 缺元素。规则强制（事后补可视化）被结构强制取代，AI 无法跳过。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_c3c7a3.txt:159": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/seal/body_form.py；v2/seal/formation.py::R6",
+    "evidence": "v2/tests/test_body_form.py::test_every_function_field_has_an_element（subscribe/produce/timer/children 均有对应元素）、test_c10b_configured_field_requires_element_coverage、test_c7_absent_field_shows_dash_and_grey（元素缺字段显示—标灰）；功能字段与 ui 元素同时存在或同时不存在。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261211_c3c7a3.txt:282": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/workbench.py::ai_propose/ai_decide",
+    "evidence": "v2/tests/test_r58_audit_fixes.py::test_ai_proposal_has_rationale_impact_risk_and_audited_reject 覆盖 AI 可做（改配置走 API 原子提交/只读资源）与禁止（直写产物/改元统一体/改引擎/跳 ui/伪造画布数据）；拒绝路径 config_unchanged。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261212_200115.txt:92": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/seal/formation.py::R9",
+    "evidence": "v2/tests/test_stage2_delay_feedback.py::test_r9_fires_when_the_delay_edge_is_short_circuited 断言双向订阅缺显式延迟打断时 R9 必报。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261212_200115.txt:100": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/seal/formation.py::R9；v2/seal/properties.py::CHEM-R9",
+    "evidence": "v2/tests/test_r103_bond_gate.py::test_r103_v20_bond_violation_is_stable_but_blocks_generation 断言共价键缺延迟统一体阻断生成；test_r103_v20_bond_violation_rejected_by_meta_body_event 复核事件链路拒绝。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261212_200115.txt:204": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/seal/formation.py::R1/R15",
+    "evidence": "v2/tests/test_formation_block.py::test_duplicate_id（顶层同 id → R1）与 test_child_duplicate_of_parent_id（父子同 id → R15）断言 id 唯一、同 id 不可重复。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261212_200115.txt:263": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/seal/properties.py::bonds_of；v2/seal/formation.py::R9",
+    "evidence": "v2/tests/test_r103_bond_gate.py 两条用例断言双向订阅（共价键）必须有延迟统一体打断；R9 对无延迟双向环阻断生成。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261212_b6a88e.txt:13": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/meta/meta_body.py（meta.self）；v2/engine/engine.py；v2/terminal/server.py",
+    "evidence": "v2/tests/test_constraint_static_r18.py::test_v6_canvas_is_meta_ui_field_with_world_infinite_layers_primitives 断言画布归 meta.self 的 ui 字段；test_s5 断言引擎固定六文件；v2/tests/test_terminal_contract.py 断言终端是外部消费者；手写核心仅引擎+元统一体，无第三个新系统。",
+    "gap": "无"
+  },
+  "deepseek_txt_20261212_b6a88e.txt:282": {
+    "status": "PASS_R113_CLAUSE_AUDIT",
+    "code": "v2/terminal/server.py::TerminalBody/ExportSink",
+    "evidence": "v2/tests/test_terminal_contract.py::test_terminal_source_has_no_config_access、test_terminal_body_subscribes_but_never_produces、test_terminal_sink_only_records_frames 断言显示终端只做 IO（画像素/登记帧），不计算、不产出、不读配置；统一体不做 IO 的铁律由终端外部消费者身份落实。",
+    "gap": "无"
+  }
+}
