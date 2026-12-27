@@ -2023,7 +2023,7 @@ class Workbench:
             res = {"ok": checked["ok"], "stage": "validated", "rules": checked["rules"],
                    "problems": checked["problems"], "operator_layer": checked["operator_layer"],
                    "forms": checked["forms"], "body": body, "properties": properties,
-                   "warnings": checked.get("warnings", [])}
+                   "chemistry": checked.get("chemistry"), "warnings": checked.get("warnings", [])}
             if not res["ok"]: self._record_reject(payload, "协议/色身", res)
             return res
         finally:
@@ -2038,14 +2038,17 @@ class Workbench:
         problems = list(result["formation"]["problems"]) + list(result["body_form_problems"]) + list(extra)
         for err in op.get("errors") or []:
             problems.append({"rule": "R2", "where": "operator", "detail": str(err)})
+        chem = derive_bonds(cfg)
+        for v in chem.get("violations") or []:
+            problems.append({"rule": str(v.get("rule") or "V20"), "where": str(v.get("where") or "键合"), "detail": "键合违规: " + str(v.get("detail") or "")})
         rules = list(result["formation"]["rules"])
         if op.get("errors") and "R2" not in rules:
             rules.append("R2")
-        for item in extra:
+        for item in extra + list(chem.get("violations") or []):
             if item["rule"] not in rules:
                 rules.append(item["rule"])
-        return {"ok": bool(result["ok"] and op["ok"] and not extra), "rules": rules, "forms": result["formation"]["forms"],
-                "problems": problems, "operator_layer": op, "config": cfg, "warnings": composite_warnings(cfg)}
+        return {"ok": bool(result["ok"] and op["ok"] and not extra and chem.get("ok")), "rules": rules, "forms": result["formation"]["forms"],
+                "problems": problems, "operator_layer": op, "config": cfg, "chemistry": chem, "warnings": composite_warnings(cfg)}
 
     def _generate(self, cfg: dict[str, Any], out_dir: Path | None = None) -> dict[str, Any]:
         from .seal.properties import unstable_bodies

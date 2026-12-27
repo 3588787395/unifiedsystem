@@ -24,7 +24,7 @@
   const NODE_W = 236, PORT_Y0 = 81, PORT_STEP = 20, NODE_HEAD = 42;
   const ZOOM_MIN = 0.05, ZOOM_MAX = 4.0;
 
-  let wbState = null, wbDesigner = null;
+  let wbState = null, wbDesigner = null, liveChemistry = null;
   const LAYOUT_KINDS = ['free', 'grid', 'tree', 'ring', 'force'];
   let layout = normLayout({});
   let nodes = [], edges = [];
@@ -338,7 +338,7 @@
     });
     edges = list;
     const bondMap = {};
-    (((wbState && wbState.chemistry) || {}).bonds || []).forEach((bd) => { bondMap[bd.from + '|' + bd.to + '|' + bd.stream] = bd; });
+    (((liveChemistry || (wbState && wbState.chemistry)) || {}).bonds || []).forEach((bd) => { bondMap[bd.from + '|' + bd.to + '|' + bd.stream] = bd; });
     let htm = '<defs><marker id="dw-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#5b8def"/></marker><marker id="dw-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#e74c3c"/></marker><marker id="dw-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="#4cc38a"/></marker></defs>';
     list.forEach((e, i) => {
       const toN = byId.get(e.to); if (!toN) return;
@@ -1623,6 +1623,7 @@
   window.addEventListener('wb:live-validate', (ev) => {
     const d = ev.detail || {}; if (!d.id) return;
     liveValidation[d.id] = { ok: !!d.ok, problems: Array.isArray(d.problems) ? d.problems : [], properties: d.properties || null };
+    if (d.chemistry) liveChemistry = d.chemistry;
     renderAll();
   });
   window.__designDebug = {
@@ -1631,6 +1632,7 @@
     zoomWithFeedback: (factor) => { zoomAt(factor); announceView('设计画布缩放 · ' + Math.round(zoom * 100) + '%'); },
     get nodes() { return nodes.map((n) => ({ id: n.id, x: n.x, y: n.y, draft: n.draft, subscribe: streamsOf(n.body, 'subscribe'), produce: streamsOf(n.body, 'produce'), params: clone((n.body && n.body.params) || {}), timer: clone((n.body && (n.body.timer && n.body.timer.specs || n.body.timer)) || []) })); },
     get liveValidation() { return clone(liveValidation); },
+    get liveChemistry() { return clone(liveChemistry); },
     get properties() { return Object.fromEntries(nodes.map((n) => [n.id, (liveValidation[n.id] && liveValidation[n.id].properties) || n.properties || null])); },
     get edges() { return edges.map((e) => ({ from: e.from, to: e.to, stream: e.stream, external: !!e.external })); },
     get layout() { return layout; },

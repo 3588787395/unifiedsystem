@@ -238,7 +238,7 @@
       el.classList.toggle('bad', !(r && r.ok));
       el.textContent = (r && r.ok) ? '实时校验：通过（0 问题）' : ('实时校验：' + probs.length + ' 项问题 · ' + probs.map((p) => (p.rule || '') + ' ' + (p.where || '') + '：' + (p.detail || '')).join('；').slice(0, 280));
     }
-    window.dispatchEvent(new CustomEvent('wb:live-validate', { detail: { id: (r && r.body && r.body.id) || ($('f-id') && $('f-id').value) || '', ok: !!(r && r.ok), problems: probs, properties: (r && r.properties) || null } }));
+    window.dispatchEvent(new CustomEvent('wb:live-validate', { detail: { id: (r && r.body && r.body.id) || ($('f-id') && $('f-id').value) || '', ok: !!(r && r.ok), problems: probs, properties: (r && r.properties) || null, chemistry: (r && r.chemistry) || null } }));
   }
   async function runLiveValidation() {
     const p = payload(); if (!p) return;
