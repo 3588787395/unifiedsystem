@@ -1790,9 +1790,15 @@ class Workbench:
         code = p.read_text(encoding="utf-8")
         head = code.splitlines()[0] if code else ""
         digest = ""
+        content = code
         for line in code.splitlines():
-            if line.startswith("# hash: sha256:"): digest = line.split(":", 2)[-1].strip()
-        return {"ok": True, "id": body_id, "head": head, "hash": digest, "code": code, "readonly": True}
+            if line.startswith("# hash: sha256:"):
+                digest = line.split(":", 2)[-1].strip()
+                marker = line + "\n"
+                content = code[:-len(marker)] if code.endswith(marker) else code.replace(line + "\n", "", 1)
+        computed = hashlib.sha256(content.encode("utf-8")).hexdigest()
+        return {"ok": True, "id": body_id, "head": head, "hash": digest, "computed_hash": computed,
+                "hash_match": bool(digest) and digest == computed, "code": code, "readonly": True}
 
     def dsl(self, action: str = "export", payload: dict[str, Any] | None = None) -> dict[str, Any]:
         data = payload or {}

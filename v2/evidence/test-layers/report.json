@@ -514,8 +514,8 @@
         },
         {
           "file": "test_unittest_protocol_bridge.py",
-          "sha256": "7dacd8912e611d9de7f2dd54ad829ae0e066f34e5de8ee383809ed15ab481175",
-          "mtime_ns": 1798346117359870000,
+          "sha256": "3a7161013dad1526f01be8eaf0a50966853eabce83dfaccf3b36882384f33796",
+          "mtime_ns": 1798349006894188000,
           "bytes": 5709,
           "case_count": 11
         },
@@ -693,9 +693,16 @@
           "mtime_ns": 1798346104884197000,
           "bytes": 1032,
           "case_count": 1
+        },
+        {
+          "file": "test_r107_artifact_hash.py",
+          "sha256": "1ba46a110eb6a7fcf950c0d6b93de1a327ec7db018ab9c3ca62f26f211f30e65",
+          "mtime_ns": 1798348993203187000,
+          "bytes": 1340,
+          "case_count": 2
         }
       ],
-      "cases": 393
+      "cases": 395
     },
     "L5": {
       "name": "时间旅行",
@@ -1057,6 +1064,13 @@
       "case_count": 1
     },
     {
+      "file": "test_r107_artifact_hash.py",
+      "sha256": "1ba46a110eb6a7fcf950c0d6b93de1a327ec7db018ab9c3ca62f26f211f30e65",
+      "mtime_ns": 1798348993203187000,
+      "bytes": 1340,
+      "case_count": 2
+    },
+    {
       "file": "test_r16_strict_gaps.py",
       "sha256": "baa7f91bfd48fb426b5619c0bfa5dd2adf9bda642e8853128a538c8fec7ee549",
       "mtime_ns": 1798185639692241000,
@@ -1380,8 +1394,8 @@
     },
     {
       "file": "test_unittest_protocol_bridge.py",
-      "sha256": "7dacd8912e611d9de7f2dd54ad829ae0e066f34e5de8ee383809ed15ab481175",
-      "mtime_ns": 1798346117359870000,
+      "sha256": "3a7161013dad1526f01be8eaf0a50966853eabce83dfaccf3b36882384f33796",
+      "mtime_ns": 1798349006894188000,
       "bytes": 5709,
       "case_count": 11
     },
@@ -1639,6 +1653,11 @@
         "mtime_ns": 1798346104884197000
       },
       {
+        "test": "test_r107_artifact_hash.py",
+        "sha256": "1ba46a110eb6a7fcf950c0d6b93de1a327ec7db018ab9c3ca62f26f211f30e65",
+        "mtime_ns": 1798348993203187000
+      },
+      {
         "test": "test_r16_strict_gaps.py",
         "sha256": "baa7f91bfd48fb426b5619c0bfa5dd2adf9bda642e8853128a538c8fec7ee549",
         "mtime_ns": 1798185639692241000
@@ -1870,8 +1889,8 @@
       },
       {
         "test": "test_unittest_protocol_bridge.py",
-        "sha256": "7dacd8912e611d9de7f2dd54ad829ae0e066f34e5de8ee383809ed15ab481175",
-        "mtime_ns": 1798346117359870000
+        "sha256": "3a7161013dad1526f01be8eaf0a50966853eabce83dfaccf3b36882384f33796",
+        "mtime_ns": 1798349006894188000
       },
       {
         "test": "test_viz_template_check.py",

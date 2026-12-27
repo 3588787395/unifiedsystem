@@ -605,7 +605,7 @@
       else renderIssueRows(el, window.__wbActiveId || (lastValidate.body && lastValidate.body.id) || '', probs);
     }
     else if (tab === 'tests') el.textContent = lastTest ? JSON.stringify(lastTest, null, 2) : '尚未测试：点击右侧「2 测试」或顶部「测试」阶段。';
-    else if (tab === 'artifacts') el.textContent = data ? JSON.stringify({ head: data.head, hash: data.hash, readonly: data.readonly }) : JSON.stringify((state ? state.artifacts : []).slice(0, 5));
+    else if (tab === 'artifacts') el.textContent = data ? JSON.stringify({ head: data.head, hash: data.hash, computed_hash: data.computed_hash, hash_match: data.hash_match, readonly: data.readonly }) : JSON.stringify((state ? state.artifacts : []).slice(0, 5));
     else if (tab === 'timers') { const prims = Array.isArray(data) ? data : ((data && data.primitives) || []); const fr = prims.find(p => p && p.id === 'runtime.timer.frame'); if (fr && Array.isArray(fr.details) && fr.details.length) el.textContent = fr.details.join('\n') + '\n\n—— 设计器 next_triggers（配置）——\n' + (designer ? JSON.stringify(designer.next_triggers || [], null, 2) : '设计器尚未加载。'); else el.textContent = designer ? JSON.stringify(designer.next_triggers || [], null, 2) : '设计器尚未加载。'; }
     else if (tab === 'audit') el.textContent = JSON.stringify((data && data.timeline || []).slice(-5), null, 2);
     else el.textContent = '面板:' + tab + ' | ' + JSON.stringify(data || { bodies: state ? state.bodies.length : 0 }, null, 2);
