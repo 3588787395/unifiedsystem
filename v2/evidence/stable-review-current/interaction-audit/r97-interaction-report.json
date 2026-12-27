@@ -79,7 +79,7 @@
             "tick_source",
             "pull_bars",
             5.0,
-            1798354207.6904495
+            1798361412.803878
           ]
         ],
         "next_trigger": [
@@ -88,7 +88,7 @@
             "kind": "pull_bars",
             "interval": 5,
             "end_time": "inf",
-            "next_trigger": 1798354207.6904495,
+            "next_trigger": 1798361412.803878,
             "next_trigger_source": "timer_heap",
             "runtime_scheduled": true,
             "readonly": true
@@ -108,7 +108,7 @@
         "enabled": true,
         "hot_updates": [
           {
-            "ts": 1798354202.6904495,
+            "ts": 1798361407.803878,
             "params": {},
             "merged_params": {
               "base": 100,
@@ -149,7 +149,7 @@
         },
         "hot_updates": [
           {
-            "ts": 1798354195.5437016,
+            "ts": 1798361400.580429,
             "params": {
               "window": 2
             },
@@ -166,7 +166,7 @@
         "event": {
           "action": "hot_update",
           "target": "factor_calc",
-          "ts": 1798354195.566651,
+          "ts": 1798361400.5865955,
           "extra": {
             "params": {
               "window": 2
@@ -178,12 +178,12 @@
             "timer_applied": false,
             "applied": true
           },
-          "id": "Control:2489",
-          "seq": 2489,
+          "id": "Control:2453",
+          "seq": 2453,
           "event": {
-            "id": "Control:2489",
-            "ts": 1798354195.566651,
-            "seq": 2489,
+            "id": "Control:2453",
+            "ts": 1798361400.5865955,
+            "seq": 2453,
             "category": "Control",
             "kind": "ControlEvent",
             "subject": "factor_calc",
@@ -192,7 +192,7 @@
               "target": "factor_calc",
               "reason": "画布右键热更新",
               "actor": "workbench",
-              "ts": 1798354195.566651,
+              "ts": 1798361400.5865955,
               "params": {
                 "window": 2
               },
@@ -241,7 +241,7 @@
         },
         "hot_updates": [
           {
-            "ts": 1798354202.6904495,
+            "ts": 1798361407.803878,
             "params": {},
             "merged_params": {
               "base": 100.0,
@@ -261,7 +261,7 @@
         "event": {
           "action": "hot_update",
           "target": "tick_source",
-          "ts": 1798354202.714329,
+          "ts": 1798361407.8255548,
           "extra": {
             "params": {},
             "merged_params": {
@@ -276,12 +276,12 @@
             "timer_applied": true,
             "applied": true
           },
-          "id": "Control:3026",
-          "seq": 3026,
+          "id": "Control:3075",
+          "seq": 3075,
           "event": {
-            "id": "Control:3026",
-            "ts": 1798354202.714329,
-            "seq": 3026,
+            "id": "Control:3075",
+            "ts": 1798361407.8255548,
+            "seq": 3075,
             "category": "Control",
             "kind": "ControlEvent",
             "subject": "tick_source",
@@ -290,7 +290,7 @@
               "target": "tick_source",
               "reason": "画布右键热更新",
               "actor": "workbench",
-              "ts": 1798354202.714329,
+              "ts": 1798361407.8255548,
               "params": {},
               "merged_params": {
                 "base": 100.0,

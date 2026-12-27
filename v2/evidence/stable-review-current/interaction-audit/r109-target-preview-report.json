@@ -1,0 +1,57 @@
+{
+  "steps": [
+    {
+      "name": "r109_01_both_targets_real_readonly_preview_hash_match_and_headless_view_elision",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "ui": {
+          "files": 34,
+          "all_match": true,
+          "preview": {
+            "id": "factor_calc",
+            "head": "# GENERATED - DO NOT EDIT",
+            "hash": "22c774b658cd8ddfdb7ada91fdd5c073102cbf1eda2f60ea8300642b67514a6f",
+            "computed_hash": "22c774b658cd8ddfdb7ada91fdd5c073102cbf1eda2f60ea8300642b67514a6f",
+            "hash_match": true,
+            "readonly": true,
+            "code_len": 2432
+          }
+        },
+        "head": {
+          "files": 32,
+          "all_match": true,
+          "preview": {
+            "id": "factor_calc",
+            "head": "# GENERATED - DO NOT EDIT",
+            "hash": "22c774b658cd8ddfdb7ada91fdd5c073102cbf1eda2f60ea8300642b67514a6f",
+            "computed_hash": "22c774b658cd8ddfdb7ada91fdd5c073102cbf1eda2f60ea8300642b67514a6f",
+            "hash_match": true,
+            "readonly": true,
+            "code_len": 2432
+          }
+        },
+        "uiHasView": true,
+        "headHasView": false
+      }
+    },
+    {
+      "name": "r109_02_ui_target_selection_prints_real_preview_hash_match_readonly",
+      "ok": true,
+      "detail": {
+        "len": 2260,
+        "has_hash": true,
+        "readonly": true
+      }
+    },
+    {
+      "name": "r109_03_no_page_errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "page_errors": [],
+  "passed": 3,
+  "total": 3,
+  "all_ok": true
+}

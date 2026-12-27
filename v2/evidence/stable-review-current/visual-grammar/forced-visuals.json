@@ -72,7 +72,7 @@
         "drag": 178,
         "collapsed": 38,
         "restored": 178,
-        "timers_head": "唯一定计时器堆 TimerHeap: 注册 7 项 · 已触发 238 · 续订 238 · 最早 next 1798356190.7108202 · rejected 0 · 最近 TimerEvent: tick_source·pull_bars @1798356189.7s\n▶ 最早 · ◷ "
+        "timers_head": "唯一定计时器堆 TimerHeap: 注册 7 项 · 已触发 238 · 续订 238 · 最早 next 1798362202.8529747 · rejected 0 · 最近 TimerEvent: meta.self #3268\n▶ 最早 · ◷ delay_feedback · flus"
       }
     },
     {
@@ -493,8 +493,8 @@
           "w": 1257.3160347310143,
           "h": 35.92331527802898
         },
-        "title": "引擎主循环 tick→deliver: 循环 #2339 · 投递累计 10584 · 图版本 v2 · 挂载体 18 ｜ 背压: queued 9 · dropped 0 · hits 0 · streams 25",
-        "last_op": "最近 fn 调用: delay_feedback · PerformanceEvent · 0.0061ms → 产出 — ｜ 观测账本: op_trace 4096/4096 · event_trace 4096/4096 · saturated True",
+        "title": "引擎主循环 tick→deliver: 循环 #2208 · 投递累计 11163 · 图版本 v2 · 挂载体 18 ｜ 背压: queued 11 · dropped 0 · hits 0 · streams 25",
+        "last_op": "最近 fn 调用: dashboard_view · PoolEvent · 0.0324ms → 产出 RenderFrame ｜ 观测账本: op_trace 4096/4096 · event_trace 4096/4096 · saturated True",
         "heartbeat": {
           "animate": "pulse",
           "running": true,
@@ -502,11 +502,11 @@
         },
         "arrows": 5,
         "details": [
-          "引擎主循环 tick→deliver: 循环 #2339 · 投递累计 10584 · 图版本 v2 · 挂载体 18",
-          "背压: queued 9 · dropped 0 · hits 0 · streams 25",
-          "最近 fn 调用: delay_feedback · PerformanceEvent · 0.0061ms → 产出 —",
+          "引擎主循环 tick→deliver: 循环 #2208 · 投递累计 11163 · 图版本 v2 · 挂载体 18",
+          "背压: queued 11 · dropped 0 · hits 0 · streams 25",
+          "最近 fn 调用: dashboard_view · PoolEvent · 0.0324ms → 产出 RenderFrame",
           "观测账本: op_trace 4096/4096 · event_trace 4096/4096 · saturated True",
-          "定时触发累计: fired 888 · renewals 888 · heap size 7"
+          "定时触发累计: fired 963 · renewals 963 · heap size 7"
         ]
       }
     },
@@ -514,7 +514,7 @@
       "step": "engine_panel_click_shows_loop_bus_observation_timer_details",
       "ok": true,
       "detail": {
-        "snippet": "runtime.engine.frame | 引擎主循环 tick→deliver | 循环 #2342 · 投递累计 10659 · 图版本 v2 · 挂载体 18 | 背压 | queued 11 · dropped 0 · hits 0 · streams 25 | 最近 fn 调用 | dashboard_view · PoolEvent · 0.0349ms → 产出 RenderFrame | 观测账本 | op_trace 4096/4096 · event_trace 4096/4096 · saturated True | 定时触发累计 | fired 894 · renewals 894 · heap size 7 | 颜色 | #29b6f6 | 尺寸 | 1680 × 48 | 图层 | 浮层 | 形状 | 圆角矩形 | 图元 id | runtime.engine.frame"
+        "snippet": "runtime.engine.frame | 引擎主循环 tick→deliver | 循环 #2212 · 投递累计 11251 · 图版本 v2 · 挂载体 18 | 背压 | queued 6 · dropped 0 · hits 0 · streams 25 | 最近 fn 调用 | dashboard_view · PoolEvent · 0.0366ms → 产出 RenderFrame | 观测账本 | op_trace 4096/4096 · event_trace 4096/4096 · saturated True | 定时触发累计 | fired 969 · renewals 969 · heap size 7 | 颜色 | #29b6f6 | 尺寸 | 1680 × 48 | 图层 | 浮层 | 形状 | 圆角矩形 | 图元 id | runtime.engine.frame"
       }
     },
     {
@@ -527,15 +527,15 @@
           "w": 645.2019304038608,
           "h": 46.85394970789942
         },
-        "title": "唯一定计时器堆 TimerHeap: 注册 7 项 · 已触发 967 · 续订 967 · 最早 next 1798356395.1799834 · rejected 0 · 最近 TimerEvent: meta.self #11468",
+        "title": "唯一定计时器堆 TimerHeap: 注册 7 项 · 已触发 1064 · 续订 1064 · 最早 next 1798362435.8984723 · rejected 0 · 最近 TimerEvent: tick_source #12196",
         "rows": {
-          "runtime.timer.row.delay_feedback.flush_delay": "▶ 最早 · delay_feedback · flush_delay  next=1798356395.18  剩余 0.0s  interval=1.0s  end=∞",
-          "runtime.timer.row.delta.gen.gen_delta": "◷ delta.gen · gen_delta  next=1798356395.18  剩余 0.0s  interval=1.0s  end=∞",
-          "runtime.timer.row.signal_pool.expire_scan": "◷ signal_pool · expire_scan  next=1798356395.18  剩余 0.0s  interval=1.0s  end=∞",
-          "runtime.timer.row.src.signal.emit_signal": "◷ src.signal · emit_signal  next=1798356395.18  剩余 0.0s  interval=1.0s  end=∞",
-          "runtime.timer.row.tick_source.pull_bars": "◷ tick_source · pull_bars  next=1798356395.18  剩余 0.0s  interval=1.0s  end=∞",
-          "runtime.timer.row.meta.self.autovalidate": "◷ meta.self · autovalidate  next=1798356396.54  剩余 1.4s  interval=2.0s  end=∞",
-          "runtime.timer.row.meta.self.autosave": "◷ meta.self · autosave  next=1798356396.77  剩余 1.6s  interval=30.0s  end=∞"
+          "runtime.timer.row.delay_feedback.flush_delay": "▶ 最早 · delay_feedback · flush_delay  next=1798362435.90  剩余 0.6s  interval=1.0s  end=∞",
+          "runtime.timer.row.delta.gen.gen_delta": "◷ delta.gen · gen_delta  next=1798362435.90  剩余 0.6s  interval=1.0s  end=∞",
+          "runtime.timer.row.signal_pool.expire_scan": "◷ signal_pool · expire_scan  next=1798362435.90  剩余 0.6s  interval=1.0s  end=∞",
+          "runtime.timer.row.src.signal.emit_signal": "◷ src.signal · emit_signal  next=1798362435.90  剩余 0.6s  interval=1.0s  end=∞",
+          "runtime.timer.row.tick_source.pull_bars": "◷ tick_source · pull_bars  next=1798362435.90  剩余 0.6s  interval=1.0s  end=∞",
+          "runtime.timer.row.meta.self.autovalidate": "◷ meta.self · autovalidate  next=1798362436.90  剩余 1.6s  interval=2.0s  end=∞",
+          "runtime.timer.row.meta.self.autosave": "◷ meta.self · autosave  next=1798362452.79  剩余 17.5s  interval=30.0s  end=∞"
         },
         "earliest": {
           "x": 399.9237998475997,
@@ -548,12 +548,12 @@
         "running_rings": 6,
         "countdown_live": true,
         "sample_before": [
-          "▶ 最早 · delay_feedback · flush_delay  next=1798356394.06  剩余 0.8s  interval=1.0s  end=∞",
-          "◷ delta.gen · gen_delta  next=1798356394.06  剩余 0.8s  interval=1.0s  end=∞"
+          "▶ 最早 · delay_feedback · flush_delay  next=1798362433.77  剩余 0.4s  interval=1.0s  end=∞",
+          "◷ delta.gen · gen_delta  next=1798362433.77  剩余 0.4s  interval=1.0s  end=∞"
         ],
         "sample_after": [
-          "▶ 最早 · delay_feedback · flush_delay  next=1798356395.18  剩余 0.0s  interval=1.0s  end=∞",
-          "◷ delta.gen · gen_delta  next=1798356395.18  剩余 0.0s  interval=1.0s  end=∞"
+          "▶ 最早 · delay_feedback · flush_delay  next=1798362435.90  剩余 0.6s  interval=1.0s  end=∞",
+          "◷ delta.gen · gen_delta  next=1798362435.90  剩余 0.6s  interval=1.0s  end=∞"
         ]
       }
     },
@@ -561,21 +561,21 @@
       "step": "timer_panel_click_shows_heap_entries_interval_end_recent_event",
       "ok": true,
       "detail": {
-        "snippet": "runtime.timer.frame | 唯一定计时器堆 TimerHeap | 注册 7 项 · 已触发 979 · 续订 979 · 最早 next 1798356397.7238948 · rejected 0 · 最近 TimerEvent: meta.self #11600 | 运行事实 | ▶ 最早 · ◷ delay_feedback · flush_delay next=1798356397.72 剩余 0.1s interval=1.0s end=∞ | 运行事实 | ◷ delta.gen · gen_delta next=1798356397.72 剩余 0.1s interval=1.0s end=∞ | 运行事实 | ◷ signal_pool · expire_scan next=1798356397.72 剩余 0.1s interval=1.0s end=∞ | 运行事实 | ◷ src.signal · emit_signal next=1798356397.72 剩余 0.1s interval=1.0s end=∞ | 运行事实 | ◷ tick_source · pull_bars "
+        "snippet": "runtime.timer.frame | 唯一定计时器堆 TimerHeap | 注册 7 项 · 已触发 1075 · 续订 1075 · 最早 next 1798362439.0062382 · rejected 0 · 最近 TimerEvent: tick_source #12326 | 运行事实 | ▶ 最早 · ◷ delay_feedback · flush_delay next=1798362439.01 剩余 0.4s interval=1.0s end=∞ | 运行事实 | ◷ delta.gen · gen_delta next=1798362439.01 剩余 0.4s interval=1.0s end=∞ | 运行事实 | ◷ signal_pool · expire_scan next=1798362439.01 剩余 0.4s interval=1.0s end=∞ | 运行事实 | ◷ src.signal · emit_signal next=1798362439.01 剩余 0.4s interval=1.0s end=∞ | 运行事实 | ◷ tick_source · pull_b"
       }
     },
     {
       "step": "card_detail_shows_six_state_props",
       "ok": true,
       "detail": {
-        "snippet": "factor_calc\n形态\nF28 有状态算子\n角色\n算子\nfn\nsdk.factor.ma20\nin / out\n196 / 177\n输入端口 market.bars\nBar · BarEvent · 族Normal(circle) · sem=snapshot · 背压=block\n输出端口 factor.ma20\nFactor · FactorEve"
+        "snippet": "factor_calc\n形态\nF28 有状态算子\n角色\n算子\nfn\nsdk.factor.ma20\nin / out\n218 / 199\n输入端口 market.bars\nBar · BarEvent · 族Normal(circle) · sem=snapshot · 背压=block\n输出端口 factor.ma20\nFactor · FactorEve"
       }
     },
     {
       "step": "card_detail_lists_port_schema_event_family_sem_backpressure",
       "ok": true,
       "detail": {
-        "snippet": "factor_calc\n形态\nF28 有状态算子\n角色\n算子\nfn\nsdk.factor.ma20\nin / out\n196 / 177\n输入端口 market.bars\nBar · BarEvent · 族Normal(circle) · sem=snapshot · 背压=block\n输出端口 factor.ma20\nFactor · FactorEvent · 族Normal(circle) · sem=snapshot · 背压=block\nC1产物\n✓ 通过\nC2哈希\n✓ 通过\nC3测试\n✓ 通过\nC4端到端\n✓ 通过\nC5快照\n✓ 通过\nC6删除\n✓ 通过\n产物\nartifacts/factor_calc.generated.txt\n产物哈希\n4e212adecb75ffe2714f321a…\n已投"
+        "snippet": "factor_calc\n形态\nF28 有状态算子\n角色\n算子\nfn\nsdk.factor.ma20\nin / out\n218 / 199\n输入端口 market.bars\nBar · BarEvent · 族Normal(circle) · sem=snapshot · 背压=block\n输出端口 factor.ma20\nFactor · FactorEvent · 族Normal(circle) · sem=snapshot · 背压=block\nC1产物\n✓ 通过\nC2哈希\n✓ 通过\nC3测试\n✓ 通过\nC4端到端\n✓ 通过\nC5快照\n✓ 通过\nC6删除\n✓ 通过\n产物\nartifacts/factor_calc.generated.txt\n产物哈希\n4e212adecb75ffe2714f321a…\n已投"
       }
     },
     {
@@ -585,7 +585,7 @@
         "target": {
           "id": "link.factor_calc->dashboard_view",
           "stream": "factor.ma20",
-          "flow": 180,
+          "flow": 202,
           "x": 768.7946252451105,
           "y": 652.9681666446531
         },
@@ -615,7 +615,7 @@
       "step": "protocol_inspector_shows_family_sem_bp_event",
       "ok": true,
       "detail": {
-        "snippet": "signal_pool\n池 · F31 复合全能力\n六件事全过\nfn\nsdk.pool.signal\ncounters\nin 1338 / out 1406\nstate\npool.signals v1.0.0\ntimer\nexpire_scan@1s\nchildren\n0\n输入端口（点击流名高亮连线）\n● Bar·market.bars\nBarEvent · sem=snapshot · 族Normal · 背压block\n○ Env·engine.to_bus\nTimerEvent · sem=command ·"
+        "snippet": "signal_pool\n池 · F31 复合全能力\n六件事全过\nfn\nsdk.pool.signal\ncounters\nin 1479 / out 1559\nstate\npool.signals v1.0.0\ntimer\nexpire_scan@1s\nchildren\n0\n输入端口（点击流名高亮连线）\n● Bar·market.bars\nBarEvent · sem=snapshot · 族Normal · 背压block\n○ Env·engine.to_bus\nTimerEvent · sem=command ·"
       }
     },
     {
@@ -630,20 +630,20 @@
       "ok": true,
       "detail": {
         "counters": {
-          "in": 199,
-          "out": 196
+          "in": 217,
+          "out": 214
         },
         "state": {
           "window": [
-            202.065172,
-            202.824464,
-            203.784722,
-            204.878766
+            215.624364,
+            216.146804,
+            216.405389,
+            216.410182
           ],
-          "last": 203.388281,
-          "count": 199
+          "last": 216.146685,
+          "count": 217
         },
-        "panel": "effect.review_v1\n形态\nF28 有状态算子\n角色\n强制可视化新实例\nfn\nsdk.factor.effect_review\nin / out\n141 / 138\n输入端口 market.bars\nBar · BarEvent · 族Normal(circle) · sem=snapshot · 背压=b"
+        "panel": "effect.review_v1\n形态\nF28 有状态算子\n角色\n强制可视化新实例\nfn\nsdk.factor.effect_review\nin / out\n159 / 156\n输入端口 market.bars\nBar · BarEvent · 族Normal(circle) · sem=snapshot · 背压=b"
       }
     },
     {
@@ -661,12 +661,12 @@
           "ok": true,
           "id": "factor_calc",
           "enabled": false,
-          "backlog_depth": 1,
+          "backlog_depth": 2,
           "capacity": 64,
           "dropped": 0,
-          "queued_total": 1,
+          "queued_total": 2,
           "replayed": 0,
-          "disabled_at": 1798356498.696064,
+          "disabled_at": 1798362549.9138987,
           "enabled_at": null,
           "reason": "画布右键运行期控制",
           "hot_updates": [],
@@ -675,8 +675,8 @@
           ]
         },
         "disabled_event": {
-          "id": "Control:16649",
-          "seq": 16649,
+          "id": "Control:17646",
+          "seq": 17646,
           "category": "Control",
           "action": "disable"
         },
@@ -689,22 +689,22 @@
           "backlog_depth": 0,
           "capacity": 64,
           "dropped": 0,
-          "queued_total": 5,
-          "replayed": 5,
-          "disabled_at": 1798356498.696064,
-          "enabled_at": 1798356504.6861863,
+          "queued_total": 6,
+          "replayed": 6,
+          "disabled_at": 1798362549.9138987,
+          "enabled_at": 1798362555.4134343,
           "reason": "画布历史撤销/重做",
           "hot_updates": [],
           "layout_disabled": []
         },
         "enabled_event": {
-          "id": "Control:16941",
-          "seq": 16941,
+          "id": "Control:17909",
+          "seq": 17909,
           "category": "Control",
           "action": "enable",
-          "replayed": 5
+          "replayed": 6
         },
-        "badge_enabled": "已恢复 回放5",
+        "badge_enabled": "已恢复 回放6",
         "fn_enabled": "fn"
       }
     },
@@ -781,7 +781,7 @@
         },
         "badge": "热更 1",
         "hot_updates_last": {
-          "ts": 1798356606.6754444,
+          "ts": 1798362670.8566792,
           "params": {
             "window": 2
           },
@@ -795,8 +795,8 @@
           "applied": true
         },
         "event": {
-          "id": "Control:18044",
-          "seq": 18044,
+          "id": "Control:19042",
+          "seq": 19042,
           "category": "Control",
           "action": "hot_update",
           "applied": true
@@ -821,7 +821,7 @@
             "tick_source",
             "pull_bars",
             5.0,
-            1798356619.3238075
+            1798362684.3555567
           ]
         ],
         "timer_specs": [
@@ -837,14 +837,14 @@
             "kind": "pull_bars",
             "interval": 5,
             "end_time": "inf",
-            "next_trigger": 1798356619.3238075,
+            "next_trigger": 1798362684.3555567,
             "next_trigger_source": "timer_heap",
             "runtime_scheduled": true,
             "readonly": true
           }
         ],
         "hot_updates_last": {
-          "ts": 1798356614.3238075,
+          "ts": 1798362679.3555567,
           "params": {},
           "merged_params": {
             "base": 100,
@@ -905,35 +905,35 @@
           "history": [
             {
               "action": "disable",
-              "ts": 1798356498.696082,
-              "seq": 16649,
+              "ts": 1798362549.9139187,
+              "seq": 17646,
               "applied": null,
               "timer_applied": null
             },
             {
               "action": "enable",
-              "ts": 1798356504.6876628,
-              "seq": 16941,
+              "ts": 1798362555.4146411,
+              "seq": 17909,
               "applied": null,
               "timer_applied": null
             },
             {
               "action": "hot_update",
-              "ts": 1798356606.7432158,
-              "seq": 18044,
+              "ts": 1798362670.9436774,
+              "seq": 19042,
               "applied": true,
               "timer_applied": false
             },
             {
               "action": "disable",
-              "ts": 1798356628.6733155,
-              "seq": 18943,
+              "ts": 1798362693.759631,
+              "seq": 19960,
               "applied": null,
               "timer_applied": null
             }
           ],
           "last_action": "disable",
-          "last_ts": 1798356628.6733155,
+          "last_ts": 1798362693.759631,
           "last_reason": "画布右键运行期控制",
           "params": {
             "window": 2
@@ -943,12 +943,12 @@
         },
         "meta_counters": {
           "before": {
-            "in": 11059,
-            "out": 863
+            "in": 11434,
+            "out": 884
           },
           "after": {
-            "in": 11094,
-            "out": 867
+            "in": 11472,
+            "out": 888
           }
         }
       }
@@ -990,7 +990,7 @@
         "api": {
           "enabled": true,
           "layout_disabled": [],
-          "replayed": 7
+          "replayed": 8
         },
         "meta_control": {
           "enabled": true,
@@ -998,36 +998,36 @@
           "history": [
             {
               "action": "disable",
-              "ts": 1798356498.696082,
-              "seq": 16649,
+              "ts": 1798362549.9139187,
+              "seq": 17646,
               "applied": null,
               "timer_applied": null
             },
             {
               "action": "enable",
-              "ts": 1798356504.6876628,
-              "seq": 16941,
+              "ts": 1798362555.4146411,
+              "seq": 17909,
               "applied": null,
               "timer_applied": null
             },
             {
               "action": "hot_update",
-              "ts": 1798356606.7432158,
-              "seq": 18044,
+              "ts": 1798362670.9436774,
+              "seq": 19042,
               "applied": true,
               "timer_applied": false
             },
             {
               "action": "disable",
-              "ts": 1798356628.6733155,
-              "seq": 18943,
+              "ts": 1798362693.759631,
+              "seq": 19960,
               "applied": null,
               "timer_applied": null
             },
             {
               "action": "enable",
-              "ts": 1798356638.2273118,
-              "seq": 19296,
+              "ts": 1798362702.5862691,
+              "seq": 20279,
               "applied": null,
               "timer_applied": null
             }
@@ -3360,7 +3360,7 @@
       "step": "final_runtime_alive_and_updating",
       "ok": true,
       "detail": {
-        "samples": 943,
+        "samples": 964,
         "particles": 63,
         "cards": 18,
         "state_bars": 2,
@@ -3430,7 +3430,7 @@
   ],
   "errors": [],
   "stats": {
-    "samples": 948,
+    "samples": 968,
     "frames": 0,
     "applies": 1,
     "verified": {
