@@ -33,7 +33,7 @@ from .meta.assemble import assemble
 from .meta.config_loader import declared_streams, load_config
 from .meta.meta_body import MetaBody
 from .resources import operators
-from .seal.properties import derive_bonds, derive_properties
+from .seal.properties import derive_bonds, derive_properties, all_properties
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_CONFIG_DIR = ROOT / "config"
@@ -1952,7 +1952,7 @@ class Workbench:
                 "cli_write_commands": ["config-put", "config-delete", "config-list", "config-test", "config-apply", "config-publish"],
                 "config_dir": str(self.config_dir), "artifacts_dir": str(self.artifacts_dir),
                 "project": config.get("project"), "streams": config.get("streams"), "events": config.get("events"),
-                "bodies": bodies, "artifacts": arts, "chemistry": derive_bonds(config), "generated_refs": sorted(set(generated_refs)),
+                "bodies": bodies, "all_properties": all_properties(config), "artifacts": arts, "chemistry": derive_bonds(config), "generated_refs": sorted(set(generated_refs)),
                 "legacy_resources": sorted(operators.RESOURCE_SCHEMAS), "behavior_kinds": list(BEHAVIOR_KINDS),
                 "indicators": list(INDICATORS), "templates": self.templates()}
 
