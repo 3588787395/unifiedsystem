@@ -1,15 +1,15 @@
 # 统一体系统 v2 · 人类审核包（DRAFT / UNSIGNED）
 
-- 绑定候选提交：`79913f4f3807f5b642af25757bb17e1ec327fb88`（`main`）
+- 绑定候选提交：`08c2d58a7fa39a647817b978c42f0ccb76f3f12b`（`main`）
 - 工作树 clean：`True`
-- 生成时间：2026-12-27T09:06:32+08:00
+- 生成时间：2026-12-27T09:49:50+08:00
 - 状态：**DRAFT / 未签署** · 发布标签：**RC / 非稳定版**
 - 稳定版放行结论：**阻塞（3 / 3 意见不同意现在直接标为稳定版）**
 
 ## 门禁事实
 
-- 全量 pytest：`878 passed`（来源：—）
-- manifest gate：`231 pairs / 0 violations`
+- 全量 pytest：`880 passed`（来源：—）
+- manifest gate：`234 pairs / 0 violations`
 - claims：`400/404 pass, 4 open, 0 fail`
 - oracle：`17 份, mutation=True`
 - CI：`{'R1': True, 'R2': True, 'R3': True, 'R4': True, 'R5': True, 'R6': True, 'R7': True}`
