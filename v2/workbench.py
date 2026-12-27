@@ -1805,9 +1805,15 @@ class Workbench:
         cfg = load_config(self.config_dir)
         defs = {b["id"]: assemble(b, None) for b in cfg.get("bodies", [])}
         tmp = Path(tempfile.mkdtemp(prefix="wb-targets-"))
+        hist_path = self.audit_dir / "target-history.json"
+        try:
+            old_hist = json.loads(hist_path.read_text(encoding="utf-8")) if hist_path.exists() else {}
+        except Exception:
+            old_hist = {}
         try:
             res = pipeline.generate_targets(cfg, defs, tmp / "targets")
-            def summary(td: dict[str, Any]) -> dict[str, Any]:
+            new_hist: dict[str, Any] = {}
+            def summary(td: dict[str, Any], target: str = "") -> dict[str, Any]:
                 rows = [v for v in (td or {}).values() if isinstance(v, dict) and v.get("code_path")]
                 out_dir = Path(rows[0]["code_path"]).parent if rows else tmp / "missing"
                 all_match, preview = True, None
@@ -1826,12 +1832,31 @@ class Workbench:
                         preview = {"id": row.get("id"), "head": code.splitlines()[0] if code else "",
                                    "hash": digest, "computed_hash": computed, "hash_match": match,
                                    "readonly": True, "code_len": len(code)}
-                return {"bodies": sorted((td or {}).keys()) if isinstance(td, dict) else [],
-                        "files": sorted(p.name for p in out_dir.glob("*.generated.*")) if out_dir.exists() else [],
-                        "all_hash_match": all_match, "preview": preview}
-            return {"ok": True, "targets": res["targets"], "same_definition": res["same_definition"], "difference": res["difference"],
-                    "ui-package": summary(res.get("ui-package")), "headless-script": summary(res.get("headless-script")),
-                    "selectable": ["all", "ui-package", "headless-script"]}
+                files = sorted(p.name for p in out_dir.glob("*.generated.*")) if out_dir.exists() else []
+                hashes = {name: hashlib.sha256((out_dir / name).read_bytes()).hexdigest() for name in files}
+                digest_now = hashlib.sha256(json.dumps(hashes, sort_keys=True).encode("utf-8")).hexdigest()
+                prev = (old_hist.get(target) or {}).get("hashes") or {}
+                changed = sorted(k for k in hashes if k in prev and hashes[k] != prev[k])
+                added = sorted(k for k in hashes if k not in prev)
+                removed = sorted(k for k in prev if k not in hashes)
+                cmp = {"first_run": not bool(prev), "same_as_last": bool(prev) and hashes == prev,
+                       "changed": changed, "added": added, "removed": removed,
+                       "unchanged": len(hashes) - len(changed) - len(added),
+                       "previous_digest": (old_hist.get(target) or {}).get("digest"), "current_digest": digest_now,
+                       "total": len(hashes)}
+                if hashes:
+                    new_hist[target] = {"hashes": hashes, "digest": digest_now}
+                return {"bodies": sorted((td or {}).keys()) if isinstance(td, dict) else [], "files": files,
+                        "all_hash_match": all_match, "preview": preview, "hash_compare": cmp}
+            out = {"ok": True, "targets": res["targets"], "same_definition": res["same_definition"], "difference": res["difference"],
+                   "ui-package": summary(res.get("ui-package"), "ui-package"), "headless-script": summary(res.get("headless-script"), "headless-script"),
+                   "selectable": ["all", "ui-package", "headless-script"]}
+            if new_hist:
+                hist_path.parent.mkdir(parents=True, exist_ok=True)
+                tmp_h = hist_path.with_suffix(".tmp")
+                tmp_h.write_text(json.dumps(new_hist, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+                tmp_h.replace(hist_path)
+            return out
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
