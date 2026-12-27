@@ -1808,8 +1808,27 @@ class Workbench:
         try:
             res = pipeline.generate_targets(cfg, defs, tmp / "targets")
             def summary(td: dict[str, Any]) -> dict[str, Any]:
-                files = sorted(p.name for p in (Path(td["out_dir"]) if isinstance(td, dict) and td.get("out_dir") else tmp / "x").glob("*")) if isinstance(td, dict) else []
-                return {"bodies": sorted((td or {}).keys()) if isinstance(td, dict) else [], "files": files}
+                rows = [v for v in (td or {}).values() if isinstance(v, dict) and v.get("code_path")]
+                out_dir = Path(rows[0]["code_path"]).parent if rows else tmp / "missing"
+                all_match, preview = True, None
+                for row in rows:
+                    code = Path(row["code_path"]).read_text(encoding="utf-8")
+                    digest, content = "", code
+                    for line in code.splitlines():
+                        if line.startswith("# hash: sha256:"):
+                            digest = line.split(":", 2)[-1].strip()
+                            marker = line + "\n"
+                            content = code[:-len(marker)] if code.endswith(marker) else code.replace(line + "\n", "", 1)
+                    computed = hashlib.sha256(content.encode("utf-8")).hexdigest()
+                    match = bool(digest) and digest == computed
+                    all_match = all_match and match
+                    if row.get("id") == "factor_calc" or preview is None:
+                        preview = {"id": row.get("id"), "head": code.splitlines()[0] if code else "",
+                                   "hash": digest, "computed_hash": computed, "hash_match": match,
+                                   "readonly": True, "code_len": len(code)}
+                return {"bodies": sorted((td or {}).keys()) if isinstance(td, dict) else [],
+                        "files": sorted(p.name for p in out_dir.glob("*.generated.*")) if out_dir.exists() else [],
+                        "all_hash_match": all_match, "preview": preview}
             return {"ok": True, "targets": res["targets"], "same_definition": res["same_definition"], "difference": res["difference"],
                     "ui-package": summary(res.get("ui-package")), "headless-script": summary(res.get("headless-script")),
                     "selectable": ["all", "ui-package", "headless-script"]}
