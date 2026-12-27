@@ -1,7 +1,7 @@
 {
   "schema": "v2.interaction-audit.v1",
-  "generated_at": "2026-12-27T10:49:59+0800",
-  "commit": "75f2d6d",
+  "generated_at": "2026-12-27T12:34:23+0800",
+  "commit": "dafd029",
   "buttons": {
     "total": 82,
     "reactive": 82,
@@ -18,10 +18,10 @@
     "page_errors": []
   },
   "interaction": {
-    "steps_total": 103,
-    "steps_passed": 103,
+    "steps_total": 107,
+    "steps_passed": 107,
     "page_errors": [],
-    "source": "interaction-r93/interaction-report.json + interaction-r94/interaction-report.json + interaction-r95/interaction-report.json + interaction-r96/interaction-report.json + interaction-r97/r97-report.json + interaction-r98/r98-interaction-report.json + interaction-r99/r99-live-report.json + interaction-r100/r100-properties-report.json + interaction-r101/r101-provider-report.json + interaction-r102/r102-derived-role-report.json + interaction-r104/r104-live-chemistry-report.json",
+    "source": "interaction-r93/interaction-report.json + interaction-r94/interaction-report.json + interaction-r95/interaction-report.json + interaction-r96/interaction-report.json + interaction-r97/r97-report.json + interaction-r98/r98-interaction-report.json + interaction-r99/r99-live-report.json + interaction-r100/r100-properties-report.json + interaction-r101/r101-provider-report.json + interaction-r102/r102-derived-role-report.json + interaction-r104/r104-live-chemistry-report.json + interaction-r105/r105-valence-ports-report.json",
     "r93": {
       "steps_passed": 26,
       "steps_total": 26
@@ -65,7 +65,18 @@
     "r104": {
       "steps_passed": 4,
       "steps_total": 4
+    },
+    "r105": {
+      "steps_passed": 4,
+      "steps_total": 4
     }
+  },
+  "r105_interaction": {
+    "steps_total": 4,
+    "steps_passed": 4,
+    "page_errors": [],
+    "source": "interaction-r105/r105-valence-ports-report.json",
+    "all_ok": true
   },
   "r104_interaction": {
     "steps_total": 4,
@@ -355,6 +366,18 @@
     {
       "name": "02-r104-live-chemistry-restored.png",
       "caption": "R104 探针：清空 timer 恢复角色后 liveChemistry 仍有效、边键型保持真实"
+    },
+    {
+      "name": "01-r105-valence-ports.png",
+      "caption": "R105 探针：17/17 卡片化合价=端口数=data-valence/data-port-count/socket 数/徽标一致"
+    },
+    {
+      "name": "02-r105-valence-live-edit.png",
+      "caption": "R105 探针：实时编辑 timer 后端口与价一致性保持"
+    },
+    {
+      "name": "03-r105-valence-restored.png",
+      "caption": "R105 探针：清空恢复后 factor_calc 价2=端口2 仍一致"
     }
   ],
   "notes": [

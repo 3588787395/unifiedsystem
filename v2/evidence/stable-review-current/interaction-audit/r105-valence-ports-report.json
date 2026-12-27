@@ -1,0 +1,67 @@
+{
+  "steps": [
+    {
+      "name": "r105_01_all_cards_valence_equals_rendered_ports_and_badge",
+      "ok": true,
+      "detail": {
+        "count": 17,
+        "allOk": true,
+        "bad": [],
+        "sample": {
+          "id": "factor_calc",
+          "valence": "2",
+          "ports": 2,
+          "sockets": 2,
+          "ok": "1",
+          "badge": "2",
+          "mismatch": false
+        }
+      }
+    },
+    {
+      "name": "r105_02_live_edit_keeps_valence_port_consistency",
+      "ok": true,
+      "detail": {
+        "count": 17,
+        "allOk": true,
+        "bad": [],
+        "sample": {
+          "id": "factor_calc",
+          "valence": "2",
+          "ports": 2,
+          "sockets": 2,
+          "ok": "1",
+          "badge": "2",
+          "mismatch": false
+        }
+      }
+    },
+    {
+      "name": "r105_03_clear_restores_consistency",
+      "ok": true,
+      "detail": {
+        "count": 17,
+        "allOk": true,
+        "bad": [],
+        "sample": {
+          "id": "factor_calc",
+          "valence": "2",
+          "ports": 2,
+          "sockets": 2,
+          "ok": "1",
+          "badge": "2",
+          "mismatch": false
+        }
+      }
+    },
+    {
+      "name": "r105_04_no_page_errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "page_errors": [],
+  "passed": 4,
+  "total": 4,
+  "all_ok": true
+}

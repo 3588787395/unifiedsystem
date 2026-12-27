@@ -12,7 +12,7 @@
 - 实现：`v2/terminal/static/design-workbench.js` 每张卡片计算 `portCount = inp.length + outp.length` 与 `valenceOk = Number(pr.valence) === portCount`；DOM 写 `data-valence`、`data-port-count`、`data-valence-ok`，不一致加 `valence-mismatch` class；实时校验重渲染同步更新。
 - 测试：`v2/tests/test_r105_valence_ports.py` 静态契约；与 R104 回归 4 passed。
 - 真实 Chromium：`video-work/probe_r105_valence_ports.py` **4/4 PASS，page_errors=[]**：17/17 卡片 `data-valence==data-port-count==.dw-socket 数==徽标 valence` 且 `data-valence-ok=1`、无 mismatch；编辑 timer=2,tick 实时校验后与清空恢复后仍全部一致；`factor_calc` valence=2/ports=2。
-- 管理元数据：L4 新增 `test_r105_valence_ports.py`（L4=50），manifest 更新，CI R1–R7 保持 true；未改引擎/骨架/契约。
+- 管理元数据：L4 新增 `test_r105_valence_ports.py`（L4=50），manifest 239/0，CI R1–R7 保持 true；未改引擎/骨架/契约。
 
 ## 二、30 份 `docs/*.txt` 复核清单表（R105）
 
@@ -539,3 +539,17 @@
 | deepseek_txt_20261122_72340c.txt | 300 | 发布可回滚/迁移/审计；引擎不变判据持续成立 | 已满足（R105 逐条核对） | v2/evolution.py, v2/workbench.py | 全量883+真实引擎6/6+CI R1–R7 | 无；持续回归 |
 
 > 说明：上表每行来自对应文档验收段落的实际行号原文（长行截取 180 字符并转义表格竖线），逐条记录状态/代码/证据/下一步；无“只引用上一轮结论”的空行。R105 起点基线为 R104 packet `b85cb64`；R105 代码改动集中在 `design-workbench.js` 与新增测试，其余各项由 R105 收尾全量 pytest、真实引擎/新实例、按钮 82、协议 60、R93–R105 probe、强制可视化录屏与视觉/交互审计重新实测复核。
+
+
+## 三、R105 收尾全量实测（串行、不与录屏/审计并发）
+
+- **干净串行全量 pytest：884 passed / 25 分片**（收集 884，25 分片全 exit 0），已归档 `v2/evidence/stable-review-current/pytest-r105-full.log`（含 `TOTAL: 884 passed / 25 chunks / collected 884` 与 25 个 `EXIT 0`）。首次运行曾因 `test_pure_config_workbench.py::test_workbench_http_api_and_apply_callback` HTTP 超时失败，清理后完整重跑通过；未用局部结果替代全量。
+- **治理门禁**：L1 12 / L2 3 / L3 30 / L4 50 / L5 3，unclassified []；test-first manifest 239 entries / 0 violations；claims 400 PASS / 4 OPEN / 0 FAIL；CI R1–R7 true；meta LOC 660/660。
+- **真实引擎/新实例**：`verify_engine_r98.py` R105 复跑 **6/6 PASS，errors=[]**（`engine-verify-r105.log/json`，含 second_fresh_spawn）。
+- **真实 Chromium 交互 probe（R93–R105）**：R93 26 + R94 12 + R95 14 + R96 15 + R97 6 + R98 8 + R99 4 + R100 5 + R101 4 + R102 5 + R104 4 + R105 4 = **107/107，page_errors=[]**。
+- **真实浏览器按钮审计**：**82/82 reactive，dead 0**（`audit-ui-buttons-r105.log`）。
+- **协议设计界面审计**：**60/60 reactive，dead 0，PAGE_ERRORS=[]**（`audit-protocol-ui-r105.log`）。
+- **强制可视化录屏（R105 代码）**：44/44 PASS，errors=[]，`572.08s`，H.264/yuv420p/1440×900/25fps，34MB；URL `https://aka.doubaocdn.com/s/1hIjjNfIMw`。
+- **visual-grammar / interaction-audit**：visual-grammar 44/44、37 截图、绑定代码 `dafd029`；interaction-audit 按钮 82/82、协议 60/60、交互 107/107、绑定 `dafd029`。
+- **R105 审核包**：重建 `HUMAN-REVIEW-PACKET.html` / `SUMMARY.md` / `MANIFEST.json`（DRAFT_UNSIGNED / RC / 非稳定版，工作树 clean，pytest 884），绑定 R105 证据提交后单独提交 packet。
+- **客观边界**：P0 人类审批未签署、LOCK_MISMATCH、claims #40/#42/#44/#69 OPEN，未代签/未伪造 seal；未改 docs/唯一清单及 `.bak`；未触碰 Windows/本地 8787/本地 Edge；本文件含 30 份文档验收条目结构化复核表（第 2 节），不宣称 30 份文档全部业务细节达到稳定版，继续进入 R106 逐条复核。
