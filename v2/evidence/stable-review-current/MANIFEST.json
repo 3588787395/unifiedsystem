@@ -1,27 +1,27 @@
 {
   "schema": "v2.human-review-packet.v1",
-  "generated_at": "2026-12-27T12:34:42+08:00",
-  "generated_for_commit": "ba7e6459db1dcce461bb0a77997baca7ee7062a8",
+  "generated_at": "2026-12-27T13:18:28+08:00",
+  "generated_for_commit": "f147f55145f4cfa18f16f6b0e1bc0ee959669c51",
   "status": "DRAFT_UNSIGNED",
   "stable_release_blocked": true,
   "release_label": "RC / 非稳定版",
   "opinion_count": 3,
   "facts": {
     "schema": "v2.human-review-packet.facts.v1",
-    "generated_at": "2026-12-27T12:34:42+08:00",
+    "generated_at": "2026-12-27T13:18:28+08:00",
     "repo": "/home/user/Doubao/chats/38461119290187010/unifiedsystem",
-    "commit_full": "ba7e6459db1dcce461bb0a77997baca7ee7062a8",
-    "commit_short": "ba7e645",
+    "commit_full": "f147f55145f4cfa18f16f6b0e1bc0ee959669c51",
+    "commit_short": "f147f55",
     "branch": "main",
     "worktree_clean": true,
     "pytest": {
-      "passed": 884,
+      "passed": 885,
       "source": null,
-      "log": "v2/evidence/stable-review-current/pytest-r105-full.log"
+      "log": "v2/evidence/stable-review-current/pytest-r106-full.log"
     },
     "gate": {
       "ok": true,
-      "checked": 239,
+      "checked": 241,
       "violations": 0,
       "exit": 0
     },
@@ -416,10 +416,10 @@
     },
     "interaction": {
       "present": true,
-      "generated_at": "2026-12-27T12:34:23+0800",
-      "commit": "dafd029",
+      "generated_at": "2026-12-27T13:18:13+0800",
+      "commit": "dced050",
       "source": "v2/evidence/stable-review-current/interaction-audit/interaction-audit.json",
-      "json_sha256": "e70438315cec1276b299ac3aa131203db872a8c94db4afd57e346fdbc9bd67cc",
+      "json_sha256": "afd6d4b5a6c5f5a4389f04b877488f4523144f2fb81885c50ef28656ce254a3a",
       "buttons": {
         "total": 82,
         "reactive": 82,
@@ -436,10 +436,10 @@
         "page_errors": []
       },
       "interaction": {
-        "steps_total": 107,
-        "steps_passed": 107,
+        "steps_total": 109,
+        "steps_passed": 109,
         "page_errors": [],
-        "source": "interaction-r93/interaction-report.json + interaction-r94/interaction-report.json + interaction-r95/interaction-report.json + interaction-r96/interaction-report.json + interaction-r97/r97-report.json + interaction-r98/r98-interaction-report.json + interaction-r99/r99-live-report.json + interaction-r100/r100-properties-report.json + interaction-r101/r101-provider-report.json + interaction-r102/r102-derived-role-report.json + interaction-r104/r104-live-chemistry-report.json + interaction-r105/r105-valence-ports-report.json",
+        "source": "interaction-r93/interaction-report.json + interaction-r94/interaction-report.json + interaction-r95/interaction-report.json + interaction-r96/interaction-report.json + interaction-r97/r97-report.json + interaction-r98/r98-interaction-report.json + interaction-r99/r99-live-report.json + interaction-r100/r100-properties-report.json + interaction-r101/r101-provider-report.json + interaction-r102/r102-derived-role-report.json + interaction-r104/r104-live-chemistry-report.json + interaction-r105/r105-valence-ports-report.json + interaction-r106/r106-all-properties-report.json",
         "r93": {
           "steps_passed": 26,
           "steps_total": 26
@@ -487,414 +487,425 @@
         "r105": {
           "steps_passed": 4,
           "steps_total": 4
+        },
+        "r106": {
+          "steps_passed": 2,
+          "steps_total": 2
         }
       },
       "screenshots": [
         {
           "name": "01-workbench-initial.png",
           "caption": "初始自由设计工作台：17 节点 / 7 阶段按钮可点 / 8 检查器页签 / 8 底栏页签 / 深色画布与检查器",
-          "sha256": "a88ae6ab568c0c6928fa7f7df24bb780bc3d7c87f9e71cc4804844c8edb0bb8e",
-          "bytes": 319937,
+          "sha256": "0317725c5c56ddce04c420f9086ca33c57757e28b7c3deb2ace6c8fad8405001",
+          "bytes": 319976,
           "file": "v2/evidence/stable-review-current/interaction-audit/01-workbench-initial.png"
         },
         {
           "name": "02-stage-validate.png",
           "caption": "顶部“校验”阶段：真实 POST /api/workbench/validate，结果卡显示“校验通过 0 问题”与规则命中",
-          "sha256": "3383e259b3e278628f5e80cd1c037c842c382b220f44b387df6095ac0de69da0",
-          "bytes": 335227,
+          "sha256": "7a16c6d5968881b0ea3f2451c99e4869d9d14b6636c6691102a83cf8f50429c1",
+          "bytes": 335340,
           "file": "v2/evidence/stable-review-current/interaction-audit/02-stage-validate.png"
         },
         {
           "name": "03-stage-observe.png",
           "caption": "顶部“观测”阶段：只读叠加读取同一引擎事件源，摘要与 ENOT 实时数据",
-          "sha256": "8c10cd767cf6327458689ce3162c7d8771092b229bc119cab05bbcbfd01ef147",
-          "bytes": 362399,
+          "sha256": "b140a3d13c2d61b352b0c8ab8b454659ba0ea0d7cc1499288074d1461e8d1409",
+          "bytes": 362282,
           "file": "v2/evidence/stable-review-current/interaction-audit/03-stage-observe.png"
         },
         {
           "name": "04-enot-panel.png",
           "caption": "顶部“调试 ENOT”：只读浮层展开可见 E/N/O/T/U/P/F 七类实时明细，按钮切换为“收起 ENOT”",
-          "sha256": "a8a51b3dc4fc0dbe5f8436729069653f87cc927f23bb737190fe2cf50fc91ad3",
-          "bytes": 368383,
+          "sha256": "d6b08e40a3ee520497d06c06fc8e3d3820bdd2b0726c28ff924f4dd5cda61714",
+          "bytes": 368317,
           "file": "v2/evidence/stable-review-current/interaction-audit/04-enot-panel.png"
         },
         {
           "name": "05-bottom-timers-expanded.png",
           "caption": "双击底栏“定时器堆”最大化：显示运行期 TimerHeap 快照（注册/已触发/最早到期/剩余倒计时）",
-          "sha256": "014eb28e9432eb6ce9432326080e99d33b4fd9f6948891e1e62a3d1faad95ce2",
-          "bytes": 373989,
+          "sha256": "cd68e86a4d4920a7e8bbf3aa8f00588779f8a5fb2118c5a7beb0e24ec3bd6a22",
+          "bytes": 374696,
           "file": "v2/evidence/stable-review-current/interaction-audit/05-bottom-timers-expanded.png"
         },
         {
           "name": "06-terminal-gate.png",
           "caption": "关闭工作台后点击“闸门/开关”：终端画布真实显示 gate 图元并按真实数据计数",
-          "sha256": "fd65df82ef323837e177d4c3b75b8b8bb59ff275b6c6adba3354e0ef418e41fd",
-          "bytes": 328359,
+          "sha256": "a9926785a9a9b9b812fbad74c86249c2f75cc3afda98522cd66d763726a32650",
+          "bytes": 328691,
           "file": "v2/evidence/stable-review-current/interaction-audit/06-terminal-gate.png"
         },
         {
           "name": "07-protocol-view.png",
           "caption": "协议设计界面：位于顶栏之下/底栏之上，左右栏、规则 R1–R16、缩放适应按钮均有真实反馈",
-          "sha256": "6b90e2ef3a3fc133545bef6c5d4067072ff88d45eceb8f405e53b0e1d5f74fd9",
-          "bytes": 407963,
+          "sha256": "49c48b5b5698ac2ce4d53b6a36328bdff0a0c97794d13974332ebf4e35819992",
+          "bytes": 408257,
           "file": "v2/evidence/stable-review-current/interaction-audit/07-protocol-view.png"
         },
         {
           "name": "00c-inspector-8-tabs-timer.png",
           "caption": "录屏实机：检查器“定时”页签命中控件并聚焦 f-timer，底部反馈条显示“2 个控件已定位”",
-          "sha256": "1c6325cade230900e13b9f3d48746c40cb9312b65627f3a9e6581d63fb94aebb",
-          "bytes": 363271,
+          "sha256": "940e6de7e800aa490a7527aa95d4d56be1628d31bd4eb33c940c5cb444ff3a2f",
+          "bytes": 363268,
           "file": "v2/evidence/stable-review-current/interaction-audit/00c-inspector-8-tabs-timer.png"
         },
         {
           "name": "00d-bottom-timers-maximized.png",
           "caption": "录屏实机：底栏最大化 48vh 后直接显示真实 TimerHeap 文本（7 项/已触发/最早/倒计时）",
-          "sha256": "d8285a12505d971229e8a30801942a109a7b7d9a2996e73b6c65c0a3f841a3ee",
-          "bytes": 323385,
+          "sha256": "8feee882c9afc76a387c4014087f32a301fbcfa25a214b6cec1f7479df0a8d83",
+          "bytes": 323185,
           "file": "v2/evidence/stable-review-current/interaction-audit/00d-bottom-timers-maximized.png"
         },
         {
           "name": "09a-stage-validate.png",
           "caption": "录屏实机：顶部校验阶段真实请求并显示结果卡（新统一体 effect.review_v1）",
-          "sha256": "1c2e5d7bb6461888b5289d9a4a6a38a6ff8472910fb2e5f7a9d843a0f2f382df",
-          "bytes": 357737,
+          "sha256": "1578ba5f66731c31af0fe4540e33ec496bda15ca687a8b27864af819e31bf432",
+          "bytes": 357538,
           "file": "v2/evidence/stable-review-current/interaction-audit/09a-stage-validate.png"
         },
         {
           "name": "09b-stage-test.png",
           "caption": "录屏实机：顶部测试阶段真实运行生活环境测试并显示输出计数与各层结果",
-          "sha256": "a182e00c28a791016b959e19e369f8681db11bb487b8e48bdf009f92d16cd410",
-          "bytes": 394108,
+          "sha256": "c2001b0d8f685a993411484c60bc3e15a32da0baeab41c702eb7a3e5aac8b324",
+          "bytes": 394028,
           "file": "v2/evidence/stable-review-current/interaction-audit/09b-stage-test.png"
         },
         {
           "name": "09c-stage-generate.png",
           "caption": "录屏实机：顶部生成阶段真实调用配置期编译预览（只读生成物字段）",
-          "sha256": "3357d9346f9873833d2fe19a4285e6a794a2c1a628c034c77bfc1630f4eb15f1",
-          "bytes": 399835,
+          "sha256": "c4dba76a7e5750ee5a61e5ac82a66211f8629e5078717251221c798fb858422f",
+          "bytes": 399283,
           "file": "v2/evidence/stable-review-current/interaction-audit/09c-stage-generate.png"
         },
         {
           "name": "09d-stage-observe.png",
           "caption": "录屏实机：顶部观测阶段只读叠加实时摘要，不修改设计模型",
-          "sha256": "784870d62f46f49f82fd12b4d9538cc3830ce91c9c5247ba80590cb2692ebe5e",
-          "bytes": 379911,
+          "sha256": "839c80f998c2cb4d841c6acd846d5e31066998cefa96d4d2d32979037f39cc2f",
+          "bytes": 379822,
           "file": "v2/evidence/stable-review-current/interaction-audit/09d-stage-observe.png"
         },
         {
           "name": "09e-enot-panel.png",
           "caption": "录屏实机：ENOT 只读浮层展开 E/N/O/T/U/P/F 七类实时明细",
-          "sha256": "2100694b2a39b15b755c0a4c850c4d767a88e34b8eef426d83bf770e29472303",
-          "bytes": 415021,
+          "sha256": "93ffa318ea972f6a7eb17c10f414819b89ab233cc6047d4a43b87643b31d56ea",
+          "bytes": 415636,
           "file": "v2/evidence/stable-review-current/interaction-audit/09e-enot-panel.png"
         },
         {
           "name": "01-layout-selector-initial.png",
           "caption": "R94 实机：顶栏可见布局选择器（当前 free）、撤销/重做与初始画布",
-          "sha256": "c06ef031797e179d72ddf498cd543537013bf4f4c49688c3f5923c8627500a06",
-          "bytes": 319987,
+          "sha256": "b8a5748cce8eeb52c9fd26b0e7dc86a4b36b105a9003c02ac49684e4d1da35a7",
+          "bytes": 319989,
           "file": "v2/evidence/stable-review-current/interaction-audit/01-layout-selector-initial.png"
         },
         {
           "name": "02-tree-layout-applied.png",
           "caption": "R94 实机：选择树布局后环图不爆炸（maxX<=1600）、布局类型持久化",
-          "sha256": "17f20317a59e86707d5b2f176f5a0c4c509994222ceebdc0eddef4ec60e085c9",
-          "bytes": 327946,
+          "sha256": "724e1b451b72a439895ee347d3c114d3f63e4e394c4cd08fb80477b3b2c75137",
+          "bytes": 327954,
           "file": "v2/evidence/stable-review-current/interaction-audit/02-tree-layout-applied.png"
         },
         {
           "name": "03-multi-select-batch-toolbar.png",
           "caption": "R94 实机：Shift 多选两个统一体并显示批量工具条（折叠/展开/对齐/成组/批量补丁）",
-          "sha256": "f44bc6fdf1bcd51deb89caa72b0b277562567fdd187d61eab718c646726028bc",
-          "bytes": 331857,
+          "sha256": "b96304b9d7fab1ee6571a9cd69c01a150a5c050bcaaf3a04e3176183e3f4fba8",
+          "bytes": 331760,
           "file": "v2/evidence/stable-review-current/interaction-audit/03-multi-select-batch-toolbar.png"
         },
         {
           "name": "04-batch-patch-candidate.png",
           "caption": "R94 实机：批量 JSON 补丁走真实 Definition API，返回候选 pending_publish 且不绕过发布门禁",
-          "sha256": "df447e1a46c24f25458559a1037c397ac112932d3dadfe46c6945efbbe6d4518",
-          "bytes": 338754,
+          "sha256": "4cd8c0adebb5e15bda402260786a28b24e524d1daa27d127f30cac145a78222e",
+          "bytes": 338650,
           "file": "v2/evidence/stable-review-current/interaction-audit/04-batch-patch-candidate.png"
         },
         {
           "name": "01-zoom-min-5pct.png",
           "caption": "R95 实机：真实滚轮缩放到达设计下限 5%（顶栏显示 5%）",
-          "sha256": "395bf90e2e1f34375b1be713f9e84fbc84b105e1e2c837a289b77e20a284ff27",
-          "bytes": 200213,
+          "sha256": "7634087eb25b0c09cb2267d4966020d70f20cf510c4d9bb8ce0768ff37b5b9b1",
+          "bytes": 200210,
           "file": "v2/evidence/stable-review-current/interaction-audit/01-zoom-min-5pct.png"
         },
         {
           "name": "02-zoom-max-400pct.png",
           "caption": "R95 实机：真实滚轮缩放到达设计上限 400%（顶栏显示 400%）",
-          "sha256": "1c140f62574c59ef1bf0f230419bcc9e8c23adb8857bd34099736a640e6d9ce5",
-          "bytes": 235723,
+          "sha256": "29bc6706b321f1786888651b9e03ee2feeac47693b4081a8265910fe4899fe45",
+          "bytes": 235721,
           "file": "v2/evidence/stable-review-current/interaction-audit/02-zoom-max-400pct.png"
         },
         {
           "name": "03-minimap-viewport.png",
           "caption": "R95 实机：右下角小地图真实绘制节点/视口框，点击小地图移动视口",
-          "sha256": "7c8c6500063b0932fc0b00479fd41afded6bcf1ace517476ebf1a64c3eaec926",
-          "bytes": 265992,
+          "sha256": "05b67426cfc9659d249186f150e1357f58a074cc1a3a32cacf6e9511876db1ef",
+          "bytes": 265998,
           "file": "v2/evidence/stable-review-current/interaction-audit/03-minimap-viewport.png"
         },
         {
           "name": "04-marquee-selected.png",
           "caption": "R95 实机：空白拖拽框选 marquee 命中卡片并显示批量工具条",
-          "sha256": "4fe8366a4d4e27c013b73eb58ac7cd393b627ab373628c01218f5e0109792143",
-          "bytes": 326077,
+          "sha256": "fee9dcb419084939f544c1a667bb93c65a59ded7353de537e14c0d35bc112e94",
+          "bytes": 326086,
           "file": "v2/evidence/stable-review-current/interaction-audit/04-marquee-selected.png"
         },
         {
           "name": "05-context-menu-r95.png",
           "caption": "R95 实机：右键卡片完整菜单含 插入子体/禁用/查看问题/快照/删除",
-          "sha256": "b003983da567bb6a73be1d50010301e6963eb0da9c5a7a749e07652dd8c59e8d",
-          "bytes": 335552,
+          "sha256": "1fb9daf02b38d7ce6add5fc13a5cbaf37536b1fd65a9ffa9dad9593ae3fe4a2e",
+          "bytes": 335621,
           "file": "v2/evidence/stable-review-current/interaction-audit/05-context-menu-r95.png"
         },
         {
           "name": "06-node-disabled.png",
           "caption": "R96 实机：右键禁用走真实 ControlEvent 运行态控制，卡片显示已禁用 + 积压 N 运行态徽标，可撤销/重做并真实回放积压",
-          "sha256": "5864f336c1b10f5f9969087f197568035c30fdeb37b70a60ba762e869b7c602e",
-          "bytes": 331149,
+          "sha256": "7308abb19505ce7ec00f97c20e8f3db9ef0cbf231e24521e02b669487493aec6",
+          "bytes": 331155,
           "file": "v2/evidence/stable-review-current/interaction-audit/06-node-disabled.png"
         },
         {
           "name": "07-view-problems.png",
           "caption": "R95 实机：查看问题调用真实 validateDefinition，底栏问题页显示真实校验结果",
-          "sha256": "6e45957b1f82442dcc0e2b648f806eb1a82a23b01a25a5c4dcf0be40ba1cce38",
-          "bytes": 338358,
+          "sha256": "352658b33e625ab2ce7914f162d4a289f7cda233512e98d1c84f068872483600",
+          "bytes": 338353,
           "file": "v2/evidence/stable-review-current/interaction-audit/07-view-problems.png"
         },
         {
           "name": "08-insert-child-candidate.png",
           "caption": "R95 实机：插入子体调用真实 Definition API，返回候选 pending_publish（不绕过发布门禁）",
-          "sha256": "755a7eb7578e5ae3d22528f702c19f118382b0647ad3286e6fe8c665ac0ebb88",
-          "bytes": 342789,
+          "sha256": "67d4a4587bde5692b586ece95e8bfd2dd6596b16be404a3f01d434980609c0e1",
+          "bytes": 342796,
           "file": "v2/evidence/stable-review-current/interaction-audit/08-insert-child-candidate.png"
         },
         {
           "name": "29-r97-hot-update-factor.png",
           "caption": "R97 实机：右键热更新参数，真实重建活动 factor_calc fn 闭包（window 20→2），body/definition/画布同步并显示“热更 1”徽标",
-          "sha256": "daa2152b74e06b0fdb8fd16975b7d8566116dc92879401d3be1917d915481a50",
-          "bytes": 482226,
+          "sha256": "d0e98a001291f718e1f6980a55931fb5a1530fc49c62a24bbb6054da07eef3cd",
+          "bytes": 482479,
           "file": "v2/evidence/stable-review-current/interaction-audit/29-r97-hot-update-factor.png"
         },
         {
           "name": "30-r97-hot-update-timer.png",
           "caption": "R97 实机：H7 动态改周期，右键 hot_update timer 真实注销并重注册唯一 TimerHeap（pull_bars 1→5），只读 next_trigger 来自真实堆",
-          "sha256": "a46ff38a731e7a2d741683bbd15570763592de7ea46a7008342cb1757d444945",
-          "bytes": 478369,
+          "sha256": "7e21d79e8fa34c0a5f22f2e7da11df81dfa7fbcefa781b730f6d375db319869c",
+          "bytes": 478642,
           "file": "v2/evidence/stable-review-current/interaction-audit/30-r97-hot-update-timer.png"
         },
         {
           "name": "31-r97-hot-update-rejected.png",
           "caption": "R97 实机：非法热更新 window=\"bad-video\" 原子拒绝 WB-CTRL-PARAM，活动 fn/参数/徽标/ControlEvent 历史均不变",
-          "sha256": "5d9652f8dffa5e548f396514a082419b86c64b3dbd097f7bf3c63351e2f5b44e",
-          "bytes": 464318,
+          "sha256": "a2b6c642b7e68d1eebd1349e3c0c1b5bb7b6e60b1b045eda73598e53e54fce62",
+          "bytes": 457984,
           "file": "v2/evidence/stable-review-current/interaction-audit/31-r97-hot-update-rejected.png"
         },
         {
           "name": "32-r98-disabled-sync-meta-control.png",
           "caption": "R98 实机：UI 禁用后画布 view/DOM/徽标与后端运行态、落盘 layout 同步；meta.self 真实订阅并消费 ControlEvent 写入 运行.control 投影",
-          "sha256": "4fe89bd3eee8eaf130ba80fe9d505154956772ed4f60d0b39f5743269e032b9e",
-          "bytes": 478851,
+          "sha256": "ff115db2c6dd32cb5dafd9105b264660356b5e34ecacbb6c80012491203aa66d",
+          "bytes": 475974,
           "file": "v2/evidence/stable-review-current/interaction-audit/32-r98-disabled-sync-meta-control.png"
         },
         {
           "name": "33-r98-stale-layout-cannot-erase-disabled.png",
           "caption": "R98 实机：陈旧全量 layout 写 resources.disabled=[] 被后端按 ControlPlane 状态收敛，不能擦除运行态禁用与画布展示",
-          "sha256": "f3f40bd3e91660dbd0948ffa3c48a0025768a505291c0c8453477ab57840ad8c",
-          "bytes": 458392,
+          "sha256": "9e089210013bdc697b4c7326759f4863bb3c62234d1487257cf3b62b2697fe5f",
+          "bytes": 458758,
           "file": "v2/evidence/stable-review-current/interaction-audit/33-r98-stale-layout-cannot-erase-disabled.png"
         },
         {
           "name": "34-r98-enabled-sync-meta-control.png",
           "caption": "R98 实机：真实 UI 启用后运行态/画布/落盘/MetaBody 投影一致，MetaBody 真实消费 enable 更新 history",
-          "sha256": "4d4cd6b6042a2cdb50b128a6a99dc209180b179086ce5384ac1e35593e9a1efa",
-          "bytes": 461029,
+          "sha256": "3f443fdb1082e00926eafa2a5ba6aec3e7286beca23f6599d93d291a16626678",
+          "bytes": 468848,
           "file": "v2/evidence/stable-review-current/interaction-audit/34-r98-enabled-sync-meta-control.png"
         },
         {
           "name": "01-r98-disabled.png",
           "caption": "R98 探针：禁用后 view.disabled/DOM class/徽标/API layout_disabled 同步",
-          "sha256": "aa724252675d69087628ea35f4e47cb57c432b650188550f8ecfd95c4cf1c58d",
-          "bytes": 329733,
+          "sha256": "0debfa87797e54a7e21a5a1ee36fde87036d3864ec9ee379ba3aa993fb4c5a98",
+          "bytes": 329734,
           "file": "v2/evidence/stable-review-current/interaction-audit/01-r98-disabled.png"
         },
         {
           "name": "02-r98-reload-still-disabled.png",
           "caption": "R98 探针：刷新页面后仍显示禁用（持久化而非局部状态）",
-          "sha256": "3fa630c8c156d9e98b1bc806cc06fe3e7e1eaec956606c259c96facb9c1f9cc3",
-          "bytes": 329456,
+          "sha256": "c67905612631d9743737b5eaf2a419bb54e73cb78cbc3464310ef3708b39fc20",
+          "bytes": 329439,
           "file": "v2/evidence/stable-review-current/interaction-audit/02-r98-reload-still-disabled.png"
         },
         {
           "name": "03-r98-undoredo-menu-enable.png",
           "caption": "R98 探针：禁用→撤销→重做后画布/运行态/菜单“启用 enable”一致",
-          "sha256": "09ec6cb6feb875c191ef37089700e9599db1abe820abb3e55cabf0ff5864f42f",
-          "bytes": 329061,
+          "sha256": "40bb29039f6748422108de935659958f3dc49d5f48c8fb182655fd55cf7e8fb0",
+          "bytes": 329036,
           "file": "v2/evidence/stable-review-current/interaction-audit/03-r98-undoredo-menu-enable.png"
         },
         {
           "name": "35-r99-live-validation-error-field-card.png",
           "caption": "R99 实机 H9：检查器 window=1 真实触发 validate，字段标红，画布卡片出现 has-live-issue 与“实时问题 1”角标",
-          "sha256": "1c13d416f2be1766a98fa5fd2999acd47d0a9f88bfe95b5b03449bbac7283f9b",
-          "bytes": 440092,
+          "sha256": "0aa1b80e54ceba16a7f578e2ecc90b138e2ee63ef8761063331bdbe02ef35c85",
+          "bytes": 440944,
           "file": "v2/evidence/stable-review-current/interaction-audit/35-r99-live-validation-error-field-card.png"
         },
         {
           "name": "36-r99-issue-panel-suggestion-locate.png",
           "caption": "R99 实机 H9：问题面板含规则/位置/详情/修复建议；双击问题行定位并聚焦 factor_calc 的 f-window 字段与画布卡片",
-          "sha256": "f348ff041cfcdc4bb1716f0eb984efbb0bdbb6e2ae780dcfddc1223b97073192",
-          "bytes": 415841,
+          "sha256": "6f0eb43d9d9574a2b9ab104d063cbfd24499f64f097593915896e26bc15cc98f",
+          "bytes": 415855,
           "file": "v2/evidence/stable-review-current/interaction-audit/36-r99-issue-panel-suggestion-locate.png"
         },
         {
           "name": "37-r99-live-validation-ok-cleared.png",
           "caption": "R99 实机 H9：window 改回 20 后真实 validate 通过，字段标红、卡片问题角标与 liveValidation 状态即时清除",
-          "sha256": "969b13a0dea0fcdc8860fff91707ee87c553d731a16378b17c2d5fd53121c177",
-          "bytes": 395118,
+          "sha256": "d5b9f13fab6eb44cd731bd2bc357a8e4831376c7f3a392d5184d46257e0b1c77",
+          "bytes": 395747,
           "file": "v2/evidence/stable-review-current/interaction-audit/37-r99-live-validation-ok-cleared.png"
         },
         {
           "name": "01-r99-live-error-field-card.png",
           "caption": "R99 探针：实时校验错误字段+卡片角标",
-          "sha256": "b7d08412c827c7115b9822cc02f5c6736141268947e1f1a35295aba7bd7cbd77",
-          "bytes": 332440,
+          "sha256": "98b987cd41d565620b1e8c1c81978f5b833152c1afcfb27e5349939ca4816e02",
+          "bytes": 332436,
           "file": "v2/evidence/stable-review-current/interaction-audit/01-r99-live-error-field-card.png"
         },
         {
           "name": "02-r99-live-ok-clears-field-card.png",
           "caption": "R99 探针：修正后清除字段标红与卡片角标",
-          "sha256": "4d6aec98d80fa9cc3792e5967c6b03c52e92ca968debbce46d6480ca719c3340",
-          "bytes": 309564,
+          "sha256": "60aebcbdd3d18dd91320c8d56ee291c2f59dca4ba709ecb6683c84c850a8de98",
+          "bytes": 309559,
           "file": "v2/evidence/stable-review-current/interaction-audit/02-r99-live-ok-clears-field-card.png"
         },
         {
           "name": "03-r99-issue-panel-suggestion-locate.png",
           "caption": "R99 探针：问题面板建议与双击定位字段/卡片",
-          "sha256": "6c779c8de7a22af1ae277e98025340493f3fc80534e25432f28c6112b823ae3f",
-          "bytes": 72895,
+          "sha256": "87cc6be374f6c67c01d572154fbb8b46b7d97387d52613d10bb0787fd2c5d265",
+          "bytes": 72896,
           "file": "v2/evidence/stable-review-current/interaction-audit/03-r99-issue-panel-suggestion-locate.png"
         },
         {
           "name": "38-r100-properties-and-bond-edges.png",
           "caption": "R100 实机 v25/v20：18/18 画布卡片显示性质徽标（角色·价2·稳定性颜色/完整性质明细 title）；内部边显示五类化学键语义",
-          "sha256": "50b4d4200d07e934811c2acaa568e1afc7a8d600c7b94b9efe40ae3295d3b72c",
-          "bytes": 434470,
+          "sha256": "7667c1b9b9497a8733cbbcd7947ab9e63919068e01f16138050e8ff5d0c4e7b6",
+          "bytes": 434962,
           "file": "v2/evidence/stable-review-current/interaction-audit/38-r100-properties-and-bond-edges.png"
         },
         {
           "name": "39-r100-live-timer-role-pool.png",
           "caption": "R100 实机 v25：检查器填 timer=2,tick 实时 validate 重算性质，factor_calc 角色自动变为“纯池”",
-          "sha256": "cbd1f7162b7cb85567e43d3f5439ab334897c0d627800f87d9b53e8b6dc85aaa",
-          "bytes": 404561,
+          "sha256": "8bf1bb2682af8de8a75095654cec73dc6f9f93d1f462542f93c9335088e00533",
+          "bytes": 405043,
           "file": "v2/evidence/stable-review-current/interaction-audit/39-r100-live-timer-role-pool.png"
         },
         {
           "name": "40-r100-live-clear-restores-stateful.png",
           "caption": "R100 实机 v25：清空 timer 字段真实清空 b.timer=[]，实时重算角色恢复“有状态统一体”",
-          "sha256": "cb40dca07598a9faf6493dc33feb226441c5403963409591ef500b548efe62d2",
-          "bytes": 403309,
+          "sha256": "a3f9a139a742f9dc7bbeb576268280e4f2d4280e647e20181a1c3c1e3b7a367b",
+          "bytes": 403933,
           "file": "v2/evidence/stable-review-current/interaction-audit/40-r100-live-clear-restores-stateful.png"
         },
         {
           "name": "01-r100-props-all-cards.png",
           "caption": "R100 探针：API state properties 与 17 张画布卡片性质徽标一致",
-          "sha256": "e522f6985e3485568f1a52b8ab07337b6e3f96de73bbfcb7ad31874abfadf86c",
-          "bytes": 325730,
+          "sha256": "6c027b366480ec487cf60c97ac441aa0acdb45cfe6b99a5a3db8207d5d21d724",
+          "bytes": 325830,
           "file": "v2/evidence/stable-review-current/interaction-audit/01-r100-props-all-cards.png"
         },
         {
           "name": "02-r100-props-live-timer-pool.png",
           "caption": "R100 探针：编辑 timer 后实时重算纯池/主动性",
-          "sha256": "d9397277ffae3f61b6fc69c06da2974b3a4d21f869323b57ecd919f589fcbfb7",
+          "sha256": "d181b08b864aa294365b1b471c13a1ea05c2bfff5f786ee1297006293ccb7421",
           "bytes": 319535,
           "file": "v2/evidence/stable-review-current/interaction-audit/02-r100-props-live-timer-pool.png"
         },
         {
           "name": "03-r100-props-live-restored.png",
           "caption": "R100 探针：清空 timer 后实时恢复有状态角色",
-          "sha256": "5e3ffd4e33beebf78ceec133d666a4354da086d6d24b1582f143508e3bd5289a",
-          "bytes": 319290,
+          "sha256": "6def7afbf4245c257425baba8de4d676e98972bd748e59e8cf2c4e0df20d53a4",
+          "bytes": 319370,
           "file": "v2/evidence/stable-review-current/interaction-audit/03-r100-props-live-restored.png"
         },
         {
           "name": "01-r101-provider-state.png",
           "caption": "R101 探针：state.properties 全部走内置 provider，画布徽标与性质一致",
-          "sha256": "87fd7da4c899d4c9473334248df434b18fcadaa6ef69f9a11f93620dfaf1ecbc",
-          "bytes": 325834,
+          "sha256": "7423a49d8014421329f2de99a0fd44108dd79a3b089b0f78d712fff948c4ba27",
+          "bytes": 325738,
           "file": "v2/evidence/stable-review-current/interaction-audit/01-r101-provider-state.png"
         },
         {
           "name": "02-r101-provider-live-pool.png",
           "caption": "R101 探针：编辑 timer 实时校验经 provider 入口重算纯池，builtin 语义保持",
-          "sha256": "7e09b0ef3b22b58864cfaa5c770c903ce4460142edc3361701e865638970637f",
-          "bytes": 319481,
+          "sha256": "c0b8bc4af9eecc485d8d741cccb93aacbbb691fa40d6232c930b8d3add608d93",
+          "bytes": 319486,
           "file": "v2/evidence/stable-review-current/interaction-audit/02-r101-provider-live-pool.png"
         },
         {
           "name": "03-r101-provider-restored.png",
           "caption": "R101 探针：清空 timer 恢复有状态角色，provider=builtin",
-          "sha256": "35937d6ad957aed2a9bb751365f621e392db234392c369831e8ee18cdc2fa4a6",
-          "bytes": 319311,
+          "sha256": "222cd7dcf73b9c720c65a692ead0056100fa8b68e05c2e5c84314885015f67bd",
+          "bytes": 319112,
           "file": "v2/evidence/stable-review-current/interaction-audit/03-r101-provider-restored.png"
         },
         {
           "name": "01-r102-derived-role-state.png",
           "caption": "R102 探针：state 全部 body derived_role/role_source=derived，画布 role/徽标/dw-sub 均以推导角色为权威",
-          "sha256": "c23db42c74eb3147be381d1308f1b9bcafaafc388ed2e31a34d130d3442fd01f",
-          "bytes": 325732,
+          "sha256": "86789ebb0aa42c1666af4fdb96b72e1b35e1e06bbadb73ea9cb1cd63e0a23950",
+          "bytes": 325731,
           "file": "v2/evidence/stable-review-current/interaction-audit/01-r102-derived-role-state.png"
         },
         {
           "name": "02-r102-derived-role-live-pool.png",
           "caption": "R102 探针：仅填 timer=2,tick（不填 role）实时校验，卡片角色自动变为纯池且 sub/data-role 同步",
-          "sha256": "de272be23ffe2c522c7c53af5a62c3e7722148c2ce763c7bee1b77c5378c4ef9",
-          "bytes": 319408,
+          "sha256": "d75a506f0a05a2dce9175e72486e1c4fc52c0cc856124d91e4499ef74c864041",
+          "bytes": 319404,
           "file": "v2/evidence/stable-review-current/interaction-audit/02-r102-derived-role-live-pool.png"
         },
         {
           "name": "03-r102-derived-role-restored.png",
           "caption": "R102 探针：清空 timer 后自动恢复有状态统一体，配置原 role 仅回退",
-          "sha256": "f36a1703cb24b27d77f50e2f6dfa0c14c3df21b3aa8eaee3127f12f74bbdcb0b",
-          "bytes": 319113,
+          "sha256": "aca253b86804ee5c663ebcd0e1a355597cfaaef7ded18304c53dc8d30256c0ad",
+          "bytes": 319111,
           "file": "v2/evidence/stable-review-current/interaction-audit/03-r102-derived-role-restored.png"
         },
         {
           "name": "01-r104-live-chemistry.png",
           "caption": "R104 探针：编辑即校验返回真实 chemistry，画布边以 liveChemistry 即时渲染五类键型（32 条带 data-bond 边）",
-          "sha256": "aa8b9afd96c4f159e48146a4b0dcb52d9449b9f5aa64da49aba7b318913ba9dc",
-          "bytes": 319517,
+          "sha256": "4e50555cecec8007c0b6bf028a8fcf59789c92ea3a81fc2321ea7bdf4f0c08e6",
+          "bytes": 319449,
           "file": "v2/evidence/stable-review-current/interaction-audit/01-r104-live-chemistry.png"
         },
         {
           "name": "02-r104-live-chemistry-restored.png",
           "caption": "R104 探针：清空 timer 恢复角色后 liveChemistry 仍有效、边键型保持真实",
-          "sha256": "3a07ca75bac9c08aca0e2892868728d47610a10b3f4c7b810cfb6e528f8c1308",
-          "bytes": 319174,
+          "sha256": "87a07c6f612f6635c0d3213fbd65d327d3e74e46f1a4769012d5e2b86a21a7a9",
+          "bytes": 319164,
           "file": "v2/evidence/stable-review-current/interaction-audit/02-r104-live-chemistry-restored.png"
         },
         {
           "name": "01-r105-valence-ports.png",
           "caption": "R105 探针：17/17 卡片化合价=端口数=data-valence/data-port-count/socket 数/徽标一致",
-          "sha256": "c5910b1fe19d2083c4e533c925bffbc354c723e40817739563f85e3d86c63472",
-          "bytes": 325873,
+          "sha256": "2f385e24853eedd603a90f80b166302f8dcfbd0490aa2aef658b00c03673697b",
+          "bytes": 325827,
           "file": "v2/evidence/stable-review-current/interaction-audit/01-r105-valence-ports.png"
         },
         {
           "name": "02-r105-valence-live-edit.png",
           "caption": "R105 探针：实时编辑 timer 后端口与价一致性保持",
-          "sha256": "ed87b21ed25165f7dde1759e87c1b50b1c72a59f31205ac371db9ad43be79200",
-          "bytes": 319513,
+          "sha256": "ac712994463cdcdb5f39c8b30c3a2eaf00bcb6df727481217a5f9d5c05af2632",
+          "bytes": 319452,
           "file": "v2/evidence/stable-review-current/interaction-audit/02-r105-valence-live-edit.png"
         },
         {
           "name": "03-r105-valence-restored.png",
           "caption": "R105 探针：清空恢复后 factor_calc 价2=端口2 仍一致",
-          "sha256": "60530f453085b4f53fc34932a37703d2aac0843e388b7762e81c892b56d03998",
-          "bytes": 319294,
+          "sha256": "156a50df5f3855330496215139a050f0b4ff46af15d3a8feba01964af47cb0e5",
+          "bytes": 319298,
           "file": "v2/evidence/stable-review-current/interaction-audit/03-r105-valence-restored.png"
+        },
+        {
+          "name": "01-r106-all-properties.png",
+          "caption": "R106 探针：/api/workbench/state all_properties=19（含2嵌套子体属性），画布17顶层卡片保持",
+          "sha256": "09ff45c8792af9812e30ba69e69cd2f4c012d041d0e962e5423af79187ee2d89",
+          "bytes": 319995,
+          "file": "v2/evidence/stable-review-current/interaction-audit/01-r106-all-properties.png"
         }
       ],
       "notes": [
@@ -973,11 +984,11 @@
   },
   "files": {
     "HUMAN-REVIEW-PACKET.html": {
-      "sha256": "41d39382d180965b40230337934316c16ac82818df872b0ce698660f606756c7",
-      "bytes": 51447636
+      "sha256": "988e967f364381866355866b43a02df6f16c3a5b3c1b0ed0bc76882e31bb7230",
+      "bytes": 51890438
     },
     "SUMMARY.md": {
-      "sha256": "5d4fb332d368a93996ce188a63e2436188f73184c2e2f135fe39e615fefc9dcd",
+      "sha256": "dcc048ccef04f54406d362f2910b8863a067bc4add4f502f27b11e8a596a4932",
       "bytes": 6390
     },
     "CHECKLIST-RECONCILIATION.csv": {
@@ -1049,396 +1060,400 @@
       "bytes": 256568
     },
     "interaction-audit/interaction-audit.json": {
-      "sha256": "e70438315cec1276b299ac3aa131203db872a8c94db4afd57e346fdbc9bd67cc",
-      "bytes": 19976
+      "sha256": "afd6d4b5a6c5f5a4389f04b877488f4523144f2fb81885c50ef28656ce254a3a",
+      "bytes": 20464
     },
     "interaction-audit/01-workbench-initial.png": {
-      "sha256": "a88ae6ab568c0c6928fa7f7df24bb780bc3d7c87f9e71cc4804844c8edb0bb8e",
-      "bytes": 319937
+      "sha256": "0317725c5c56ddce04c420f9086ca33c57757e28b7c3deb2ace6c8fad8405001",
+      "bytes": 319976
     },
     "interaction-audit/02-stage-validate.png": {
-      "sha256": "3383e259b3e278628f5e80cd1c037c842c382b220f44b387df6095ac0de69da0",
-      "bytes": 335227
+      "sha256": "7a16c6d5968881b0ea3f2451c99e4869d9d14b6636c6691102a83cf8f50429c1",
+      "bytes": 335340
     },
     "interaction-audit/03-stage-observe.png": {
-      "sha256": "8c10cd767cf6327458689ce3162c7d8771092b229bc119cab05bbcbfd01ef147",
-      "bytes": 362399
+      "sha256": "b140a3d13c2d61b352b0c8ab8b454659ba0ea0d7cc1499288074d1461e8d1409",
+      "bytes": 362282
     },
     "interaction-audit/04-enot-panel.png": {
-      "sha256": "a8a51b3dc4fc0dbe5f8436729069653f87cc927f23bb737190fe2cf50fc91ad3",
-      "bytes": 368383
+      "sha256": "d6b08e40a3ee520497d06c06fc8e3d3820bdd2b0726c28ff924f4dd5cda61714",
+      "bytes": 368317
     },
     "interaction-audit/05-bottom-timers-expanded.png": {
-      "sha256": "014eb28e9432eb6ce9432326080e99d33b4fd9f6948891e1e62a3d1faad95ce2",
-      "bytes": 373989
+      "sha256": "cd68e86a4d4920a7e8bbf3aa8f00588779f8a5fb2118c5a7beb0e24ec3bd6a22",
+      "bytes": 374696
     },
     "interaction-audit/06-terminal-gate.png": {
-      "sha256": "fd65df82ef323837e177d4c3b75b8b8bb59ff275b6c6adba3354e0ef418e41fd",
-      "bytes": 328359
+      "sha256": "a9926785a9a9b9b812fbad74c86249c2f75cc3afda98522cd66d763726a32650",
+      "bytes": 328691
     },
     "interaction-audit/07-protocol-view.png": {
-      "sha256": "6b90e2ef3a3fc133545bef6c5d4067072ff88d45eceb8f405e53b0e1d5f74fd9",
-      "bytes": 407963
+      "sha256": "49c48b5b5698ac2ce4d53b6a36328bdff0a0c97794d13974332ebf4e35819992",
+      "bytes": 408257
     },
     "interaction-audit/00c-inspector-8-tabs-timer.png": {
-      "sha256": "1c6325cade230900e13b9f3d48746c40cb9312b65627f3a9e6581d63fb94aebb",
-      "bytes": 363271
+      "sha256": "940e6de7e800aa490a7527aa95d4d56be1628d31bd4eb33c940c5cb444ff3a2f",
+      "bytes": 363268
     },
     "interaction-audit/00d-bottom-timers-maximized.png": {
-      "sha256": "d8285a12505d971229e8a30801942a109a7b7d9a2996e73b6c65c0a3f841a3ee",
-      "bytes": 323385
+      "sha256": "8feee882c9afc76a387c4014087f32a301fbcfa25a214b6cec1f7479df0a8d83",
+      "bytes": 323185
     },
     "interaction-audit/09a-stage-validate.png": {
-      "sha256": "1c2e5d7bb6461888b5289d9a4a6a38a6ff8472910fb2e5f7a9d843a0f2f382df",
-      "bytes": 357737
+      "sha256": "1578ba5f66731c31af0fe4540e33ec496bda15ca687a8b27864af819e31bf432",
+      "bytes": 357538
     },
     "interaction-audit/09b-stage-test.png": {
-      "sha256": "a182e00c28a791016b959e19e369f8681db11bb487b8e48bdf009f92d16cd410",
-      "bytes": 394108
+      "sha256": "c2001b0d8f685a993411484c60bc3e15a32da0baeab41c702eb7a3e5aac8b324",
+      "bytes": 394028
     },
     "interaction-audit/09c-stage-generate.png": {
-      "sha256": "3357d9346f9873833d2fe19a4285e6a794a2c1a628c034c77bfc1630f4eb15f1",
-      "bytes": 399835
+      "sha256": "c4dba76a7e5750ee5a61e5ac82a66211f8629e5078717251221c798fb858422f",
+      "bytes": 399283
     },
     "interaction-audit/09d-stage-observe.png": {
-      "sha256": "784870d62f46f49f82fd12b4d9538cc3830ce91c9c5247ba80590cb2692ebe5e",
-      "bytes": 379911
+      "sha256": "839c80f998c2cb4d841c6acd846d5e31066998cefa96d4d2d32979037f39cc2f",
+      "bytes": 379822
     },
     "interaction-audit/09e-enot-panel.png": {
-      "sha256": "2100694b2a39b15b755c0a4c850c4d767a88e34b8eef426d83bf770e29472303",
-      "bytes": 415021
+      "sha256": "93ffa318ea972f6a7eb17c10f414819b89ab233cc6047d4a43b87643b31d56ea",
+      "bytes": 415636
     },
     "interaction-audit/01-layout-selector-initial.png": {
-      "sha256": "c06ef031797e179d72ddf498cd543537013bf4f4c49688c3f5923c8627500a06",
-      "bytes": 319987
+      "sha256": "b8a5748cce8eeb52c9fd26b0e7dc86a4b36b105a9003c02ac49684e4d1da35a7",
+      "bytes": 319989
     },
     "interaction-audit/02-tree-layout-applied.png": {
-      "sha256": "17f20317a59e86707d5b2f176f5a0c4c509994222ceebdc0eddef4ec60e085c9",
-      "bytes": 327946
+      "sha256": "724e1b451b72a439895ee347d3c114d3f63e4e394c4cd08fb80477b3b2c75137",
+      "bytes": 327954
     },
     "interaction-audit/03-multi-select-batch-toolbar.png": {
-      "sha256": "f44bc6fdf1bcd51deb89caa72b0b277562567fdd187d61eab718c646726028bc",
-      "bytes": 331857
+      "sha256": "b96304b9d7fab1ee6571a9cd69c01a150a5c050bcaaf3a04e3176183e3f4fba8",
+      "bytes": 331760
     },
     "interaction-audit/04-batch-patch-candidate.png": {
-      "sha256": "df447e1a46c24f25458559a1037c397ac112932d3dadfe46c6945efbbe6d4518",
-      "bytes": 338754
+      "sha256": "4cd8c0adebb5e15bda402260786a28b24e524d1daa27d127f30cac145a78222e",
+      "bytes": 338650
     },
     "interaction-audit/01-zoom-min-5pct.png": {
-      "sha256": "395bf90e2e1f34375b1be713f9e84fbc84b105e1e2c837a289b77e20a284ff27",
-      "bytes": 200213
+      "sha256": "7634087eb25b0c09cb2267d4966020d70f20cf510c4d9bb8ce0768ff37b5b9b1",
+      "bytes": 200210
     },
     "interaction-audit/02-zoom-max-400pct.png": {
-      "sha256": "1c140f62574c59ef1bf0f230419bcc9e8c23adb8857bd34099736a640e6d9ce5",
-      "bytes": 235723
+      "sha256": "29bc6706b321f1786888651b9e03ee2feeac47693b4081a8265910fe4899fe45",
+      "bytes": 235721
     },
     "interaction-audit/03-minimap-viewport.png": {
-      "sha256": "7c8c6500063b0932fc0b00479fd41afded6bcf1ace517476ebf1a64c3eaec926",
-      "bytes": 265992
+      "sha256": "05b67426cfc9659d249186f150e1357f58a074cc1a3a32cacf6e9511876db1ef",
+      "bytes": 265998
     },
     "interaction-audit/04-marquee-selected.png": {
-      "sha256": "4fe8366a4d4e27c013b73eb58ac7cd393b627ab373628c01218f5e0109792143",
-      "bytes": 326077
+      "sha256": "fee9dcb419084939f544c1a667bb93c65a59ded7353de537e14c0d35bc112e94",
+      "bytes": 326086
     },
     "interaction-audit/05-context-menu-r95.png": {
-      "sha256": "b003983da567bb6a73be1d50010301e6963eb0da9c5a7a749e07652dd8c59e8d",
-      "bytes": 335552
+      "sha256": "1fb9daf02b38d7ce6add5fc13a5cbaf37536b1fd65a9ffa9dad9593ae3fe4a2e",
+      "bytes": 335621
     },
     "interaction-audit/06-node-disabled.png": {
-      "sha256": "5864f336c1b10f5f9969087f197568035c30fdeb37b70a60ba762e869b7c602e",
-      "bytes": 331149
+      "sha256": "7308abb19505ce7ec00f97c20e8f3db9ef0cbf231e24521e02b669487493aec6",
+      "bytes": 331155
     },
     "interaction-audit/07-view-problems.png": {
-      "sha256": "6e45957b1f82442dcc0e2b648f806eb1a82a23b01a25a5c4dcf0be40ba1cce38",
-      "bytes": 338358
+      "sha256": "352658b33e625ab2ce7914f162d4a289f7cda233512e98d1c84f068872483600",
+      "bytes": 338353
     },
     "interaction-audit/08-insert-child-candidate.png": {
-      "sha256": "755a7eb7578e5ae3d22528f702c19f118382b0647ad3286e6fe8c665ac0ebb88",
-      "bytes": 342789
+      "sha256": "67d4a4587bde5692b586ece95e8bfd2dd6596b16be404a3f01d434980609c0e1",
+      "bytes": 342796
     },
     "interaction-audit/29-r97-hot-update-factor.png": {
-      "sha256": "daa2152b74e06b0fdb8fd16975b7d8566116dc92879401d3be1917d915481a50",
-      "bytes": 482226
+      "sha256": "d0e98a001291f718e1f6980a55931fb5a1530fc49c62a24bbb6054da07eef3cd",
+      "bytes": 482479
     },
     "interaction-audit/30-r97-hot-update-timer.png": {
-      "sha256": "a46ff38a731e7a2d741683bbd15570763592de7ea46a7008342cb1757d444945",
-      "bytes": 478369
+      "sha256": "7e21d79e8fa34c0a5f22f2e7da11df81dfa7fbcefa781b730f6d375db319869c",
+      "bytes": 478642
     },
     "interaction-audit/31-r97-hot-update-rejected.png": {
-      "sha256": "5d9652f8dffa5e548f396514a082419b86c64b3dbd097f7bf3c63351e2f5b44e",
-      "bytes": 464318
+      "sha256": "a2b6c642b7e68d1eebd1349e3c0c1b5bb7b6e60b1b045eda73598e53e54fce62",
+      "bytes": 457984
     },
     "interaction-audit/32-r98-disabled-sync-meta-control.png": {
-      "sha256": "4fe89bd3eee8eaf130ba80fe9d505154956772ed4f60d0b39f5743269e032b9e",
-      "bytes": 478851
+      "sha256": "ff115db2c6dd32cb5dafd9105b264660356b5e34ecacbb6c80012491203aa66d",
+      "bytes": 475974
     },
     "interaction-audit/33-r98-stale-layout-cannot-erase-disabled.png": {
-      "sha256": "f3f40bd3e91660dbd0948ffa3c48a0025768a505291c0c8453477ab57840ad8c",
-      "bytes": 458392
+      "sha256": "9e089210013bdc697b4c7326759f4863bb3c62234d1487257cf3b62b2697fe5f",
+      "bytes": 458758
     },
     "interaction-audit/34-r98-enabled-sync-meta-control.png": {
-      "sha256": "4d4cd6b6042a2cdb50b128a6a99dc209180b179086ce5384ac1e35593e9a1efa",
-      "bytes": 461029
+      "sha256": "3f443fdb1082e00926eafa2a5ba6aec3e7286beca23f6599d93d291a16626678",
+      "bytes": 468848
     },
     "interaction-audit/01-r98-disabled.png": {
-      "sha256": "aa724252675d69087628ea35f4e47cb57c432b650188550f8ecfd95c4cf1c58d",
-      "bytes": 329733
+      "sha256": "0debfa87797e54a7e21a5a1ee36fde87036d3864ec9ee379ba3aa993fb4c5a98",
+      "bytes": 329734
     },
     "interaction-audit/02-r98-reload-still-disabled.png": {
-      "sha256": "3fa630c8c156d9e98b1bc806cc06fe3e7e1eaec956606c259c96facb9c1f9cc3",
-      "bytes": 329456
+      "sha256": "c67905612631d9743737b5eaf2a419bb54e73cb78cbc3464310ef3708b39fc20",
+      "bytes": 329439
     },
     "interaction-audit/03-r98-undoredo-menu-enable.png": {
-      "sha256": "09ec6cb6feb875c191ef37089700e9599db1abe820abb3e55cabf0ff5864f42f",
-      "bytes": 329061
+      "sha256": "40bb29039f6748422108de935659958f3dc49d5f48c8fb182655fd55cf7e8fb0",
+      "bytes": 329036
     },
     "interaction-audit/35-r99-live-validation-error-field-card.png": {
-      "sha256": "1c13d416f2be1766a98fa5fd2999acd47d0a9f88bfe95b5b03449bbac7283f9b",
-      "bytes": 440092
+      "sha256": "0aa1b80e54ceba16a7f578e2ecc90b138e2ee63ef8761063331bdbe02ef35c85",
+      "bytes": 440944
     },
     "interaction-audit/36-r99-issue-panel-suggestion-locate.png": {
-      "sha256": "f348ff041cfcdc4bb1716f0eb984efbb0bdbb6e2ae780dcfddc1223b97073192",
-      "bytes": 415841
+      "sha256": "6f0eb43d9d9574a2b9ab104d063cbfd24499f64f097593915896e26bc15cc98f",
+      "bytes": 415855
     },
     "interaction-audit/37-r99-live-validation-ok-cleared.png": {
-      "sha256": "969b13a0dea0fcdc8860fff91707ee87c553d731a16378b17c2d5fd53121c177",
-      "bytes": 395118
+      "sha256": "d5b9f13fab6eb44cd731bd2bc357a8e4831376c7f3a392d5184d46257e0b1c77",
+      "bytes": 395747
     },
     "interaction-audit/01-r99-live-error-field-card.png": {
-      "sha256": "b7d08412c827c7115b9822cc02f5c6736141268947e1f1a35295aba7bd7cbd77",
-      "bytes": 332440
+      "sha256": "98b987cd41d565620b1e8c1c81978f5b833152c1afcfb27e5349939ca4816e02",
+      "bytes": 332436
     },
     "interaction-audit/02-r99-live-ok-clears-field-card.png": {
-      "sha256": "4d6aec98d80fa9cc3792e5967c6b03c52e92ca968debbce46d6480ca719c3340",
-      "bytes": 309564
+      "sha256": "60aebcbdd3d18dd91320c8d56ee291c2f59dca4ba709ecb6683c84c850a8de98",
+      "bytes": 309559
     },
     "interaction-audit/03-r99-issue-panel-suggestion-locate.png": {
-      "sha256": "6c779c8de7a22af1ae277e98025340493f3fc80534e25432f28c6112b823ae3f",
-      "bytes": 72895
+      "sha256": "87cc6be374f6c67c01d572154fbb8b46b7d97387d52613d10bb0787fd2c5d265",
+      "bytes": 72896
     },
     "interaction-audit/38-r100-properties-and-bond-edges.png": {
-      "sha256": "50b4d4200d07e934811c2acaa568e1afc7a8d600c7b94b9efe40ae3295d3b72c",
-      "bytes": 434470
+      "sha256": "7667c1b9b9497a8733cbbcd7947ab9e63919068e01f16138050e8ff5d0c4e7b6",
+      "bytes": 434962
     },
     "interaction-audit/39-r100-live-timer-role-pool.png": {
-      "sha256": "cbd1f7162b7cb85567e43d3f5439ab334897c0d627800f87d9b53e8b6dc85aaa",
-      "bytes": 404561
+      "sha256": "8bf1bb2682af8de8a75095654cec73dc6f9f93d1f462542f93c9335088e00533",
+      "bytes": 405043
     },
     "interaction-audit/40-r100-live-clear-restores-stateful.png": {
-      "sha256": "cb40dca07598a9faf6493dc33feb226441c5403963409591ef500b548efe62d2",
-      "bytes": 403309
+      "sha256": "a3f9a139a742f9dc7bbeb576268280e4f2d4280e647e20181a1c3c1e3b7a367b",
+      "bytes": 403933
     },
     "interaction-audit/01-r100-props-all-cards.png": {
-      "sha256": "e522f6985e3485568f1a52b8ab07337b6e3f96de73bbfcb7ad31874abfadf86c",
-      "bytes": 325730
+      "sha256": "6c027b366480ec487cf60c97ac441aa0acdb45cfe6b99a5a3db8207d5d21d724",
+      "bytes": 325830
     },
     "interaction-audit/02-r100-props-live-timer-pool.png": {
-      "sha256": "d9397277ffae3f61b6fc69c06da2974b3a4d21f869323b57ecd919f589fcbfb7",
+      "sha256": "d181b08b864aa294365b1b471c13a1ea05c2bfff5f786ee1297006293ccb7421",
       "bytes": 319535
     },
     "interaction-audit/03-r100-props-live-restored.png": {
-      "sha256": "5e3ffd4e33beebf78ceec133d666a4354da086d6d24b1582f143508e3bd5289a",
-      "bytes": 319290
+      "sha256": "6def7afbf4245c257425baba8de4d676e98972bd748e59e8cf2c4e0df20d53a4",
+      "bytes": 319370
     },
     "interaction-audit/01-r101-provider-state.png": {
-      "sha256": "87fd7da4c899d4c9473334248df434b18fcadaa6ef69f9a11f93620dfaf1ecbc",
-      "bytes": 325834
+      "sha256": "7423a49d8014421329f2de99a0fd44108dd79a3b089b0f78d712fff948c4ba27",
+      "bytes": 325738
     },
     "interaction-audit/02-r101-provider-live-pool.png": {
-      "sha256": "7e09b0ef3b22b58864cfaa5c770c903ce4460142edc3361701e865638970637f",
-      "bytes": 319481
+      "sha256": "c0b8bc4af9eecc485d8d741cccb93aacbbb691fa40d6232c930b8d3add608d93",
+      "bytes": 319486
     },
     "interaction-audit/03-r101-provider-restored.png": {
-      "sha256": "35937d6ad957aed2a9bb751365f621e392db234392c369831e8ee18cdc2fa4a6",
-      "bytes": 319311
+      "sha256": "222cd7dcf73b9c720c65a692ead0056100fa8b68e05c2e5c84314885015f67bd",
+      "bytes": 319112
     },
     "interaction-audit/01-r102-derived-role-state.png": {
-      "sha256": "c23db42c74eb3147be381d1308f1b9bcafaafc388ed2e31a34d130d3442fd01f",
-      "bytes": 325732
+      "sha256": "86789ebb0aa42c1666af4fdb96b72e1b35e1e06bbadb73ea9cb1cd63e0a23950",
+      "bytes": 325731
     },
     "interaction-audit/02-r102-derived-role-live-pool.png": {
-      "sha256": "de272be23ffe2c522c7c53af5a62c3e7722148c2ce763c7bee1b77c5378c4ef9",
-      "bytes": 319408
+      "sha256": "d75a506f0a05a2dce9175e72486e1c4fc52c0cc856124d91e4499ef74c864041",
+      "bytes": 319404
     },
     "interaction-audit/03-r102-derived-role-restored.png": {
-      "sha256": "f36a1703cb24b27d77f50e2f6dfa0c14c3df21b3aa8eaee3127f12f74bbdcb0b",
-      "bytes": 319113
+      "sha256": "aca253b86804ee5c663ebcd0e1a355597cfaaef7ded18304c53dc8d30256c0ad",
+      "bytes": 319111
     },
     "interaction-audit/01-r104-live-chemistry.png": {
-      "sha256": "aa8b9afd96c4f159e48146a4b0dcb52d9449b9f5aa64da49aba7b318913ba9dc",
-      "bytes": 319517
+      "sha256": "4e50555cecec8007c0b6bf028a8fcf59789c92ea3a81fc2321ea7bdf4f0c08e6",
+      "bytes": 319449
     },
     "interaction-audit/02-r104-live-chemistry-restored.png": {
-      "sha256": "3a07ca75bac9c08aca0e2892868728d47610a10b3f4c7b810cfb6e528f8c1308",
-      "bytes": 319174
+      "sha256": "87a07c6f612f6635c0d3213fbd65d327d3e74e46f1a4769012d5e2b86a21a7a9",
+      "bytes": 319164
     },
     "interaction-audit/01-r105-valence-ports.png": {
-      "sha256": "c5910b1fe19d2083c4e533c925bffbc354c723e40817739563f85e3d86c63472",
-      "bytes": 325873
+      "sha256": "2f385e24853eedd603a90f80b166302f8dcfbd0490aa2aef658b00c03673697b",
+      "bytes": 325827
     },
     "interaction-audit/02-r105-valence-live-edit.png": {
-      "sha256": "ed87b21ed25165f7dde1759e87c1b50b1c72a59f31205ac371db9ad43be79200",
-      "bytes": 319513
+      "sha256": "ac712994463cdcdb5f39c8b30c3a2eaf00bcb6df727481217a5f9d5c05af2632",
+      "bytes": 319452
     },
     "interaction-audit/03-r105-valence-restored.png": {
-      "sha256": "60530f453085b4f53fc34932a37703d2aac0843e388b7762e81c892b56d03998",
-      "bytes": 319294
+      "sha256": "156a50df5f3855330496215139a050f0b4ff46af15d3a8feba01964af47cb0e5",
+      "bytes": 319298
+    },
+    "interaction-audit/01-r106-all-properties.png": {
+      "sha256": "09ff45c8792af9812e30ba69e69cd2f4c012d041d0e962e5423af79187ee2d89",
+      "bytes": 319995
     },
     "visual-grammar/09-published-green-workbench.png": {
-      "sha256": "f1e78bb1e7e259d82309c93d58109ef25a210e5902b9ed232d0dc67610460da0",
-      "bytes": 365652
+      "sha256": "c6d6ff6fc3b65d6d9e1dd7f0034ded0cc877851036faf6747c26cc5656c478c7",
+      "bytes": 366064
     },
     "visual-grammar/10b-visual-legend.png": {
-      "sha256": "6b27eb9d9b707a99d61302c24db0ac64f05fb8b242b741bbb29962d4b97ea538",
-      "bytes": 269894
+      "sha256": "380180f1ed07a787ca78a58accb76a38e28b3983ab97808631d9af81c5acdd6f",
+      "bytes": 269866
     },
     "visual-grammar/10c-port-event-grammar.png": {
-      "sha256": "cbc48c4ba4f48b179d88ea8d494efa57f4be02d3a66ff403c99828c8a3135965",
-      "bytes": 275708
+      "sha256": "db1d0860b7ab97d80f7c05deb3cebd03ac9e79fe3baf42c1ba1ac80758158614",
+      "bytes": 275318
     },
     "visual-grammar/10d-engine-loop-zoom.png": {
-      "sha256": "b302b709772bc97798e7000aa042e705d2d5d80250c785fbf6505edf03d11aae",
-      "bytes": 320557
+      "sha256": "dc56b067182850f6d4edf747672198cfb1e8065f6afadab8fb53fd3c0966ab81",
+      "bytes": 319644
     },
     "visual-grammar/10e-engine-detail.png": {
-      "sha256": "3bb445b4ddfe5a1a344135d474954beede4e06a1ddb055d13967d94fee6d3a65",
-      "bytes": 356124
+      "sha256": "28fbc594db7d6f4ee8f1905684169bdada1ebad4fdedddb5f309388d3cbcd812",
+      "bytes": 356941
     },
     "visual-grammar/10f-timer-heap-zoom.png": {
-      "sha256": "729f3d72edf0a0c1d1084166046c89cfa9b22546f08b4bb3e71e47700b6d35f9",
-      "bytes": 214120
+      "sha256": "d3eeebabc7be44499d0b8cf28e78cbc5039d4943942d07370448796b5845867d",
+      "bytes": 213645
     },
     "visual-grammar/10g-timer-detail.png": {
-      "sha256": "5230a8e14c5027aacbbb0822c0bb26270b6fe7a4b21476b7aaf833ce1c771661",
-      "bytes": 298598
+      "sha256": "944c6ae7ef4cd11d7b0bb1c7582cc7aeccbeed74891a42bc238c4b148b0c8801",
+      "bytes": 301235
     },
     "visual-grammar/10h-timer-ring-card.png": {
-      "sha256": "c0cb414a80ea9fe3ba8b5de49713e2b1ac6e57b5976a1e9b4cace384c814fef6",
-      "bytes": 342377
+      "sha256": "dfc1c4a68d9e542fffa85f731a2700ad90b0045295ca0444d59868a954641c55",
+      "bytes": 342704
     },
     "visual-grammar/10-main-18-cards.png": {
-      "sha256": "704b93e733da09d2ce76b22cc5d7c0aeb6678126a7a01f8eb4ebd01b4cb05a06",
-      "bytes": 273893
+      "sha256": "3364e2d19e22c25818cbbfc0514b726e06b2c76f22e5c95f34e6cdd562960227",
+      "bytes": 274262
     },
     "visual-grammar/14-edge-detail.png": {
-      "sha256": "564de2d2d422de9119e9f358bcc12e2f9ee11c85f20c0998729d8aedd857572f",
-      "bytes": 291055
+      "sha256": "eae7ff36470c88590a913e4f3ab6d92c553e0f0ba04a1f1c0324b1c061c109ae",
+      "bytes": 291211
     },
     "visual-grammar/17-protocol-node.png": {
-      "sha256": "6115c14c0e1c9af10b67bd768bbd3998b90bc73c7e7c1196c698c11a4acc3218",
-      "bytes": 363102
+      "sha256": "cf9b8a13854c3336ae1a9858dbc1f57f6ccea2d10cc0348dac3d7a18e3b600c2",
+      "bytes": 363110
     },
     "visual-grammar/20-trading-live-1.png": {
-      "sha256": "29c6f315c25319b98339dc2e0c885337aafc95042853b9bacebb1f825e3ab53d",
-      "bytes": 259840
+      "sha256": "095a6a399860baac9af31f471f0907aef1d297f60fb2d37f055a3996dd49569f",
+      "bytes": 259683
     },
     "visual-grammar/21-trading-live-2.png": {
-      "sha256": "51605e09540ca12a7aa4811c705aa6359094cb9a4918023c3442a80c51a96a30",
-      "bytes": 260359
+      "sha256": "d52ad22463b617b54857f6ea904783db9d7d2fb8d1c647ceb822753d053f190e",
+      "bytes": 260346
     },
     "visual-grammar/22-new-instance-live-1.png": {
-      "sha256": "7ccd2a68d672217a2fa82ea4e7b9204cda518d2725820b85e25291f115fbec52",
-      "bytes": 325025
+      "sha256": "144d0fd8afa91789e6bb57deaaaa6c5688d2c950e904475c6fd1d4f3b4e43c4f",
+      "bytes": 324677
     },
     "visual-grammar/23-new-instance-live-2.png": {
-      "sha256": "54f8c2068a875cd030c5c5288afcda64bb0cee78ef2233014bca28085bd37b33",
-      "bytes": 318787
+      "sha256": "6f048740779b5c7839d2133814be8af5cd74f11b2e2fbc9cd967883914adbbae",
+      "bytes": 319826
     },
     "visual-grammar/00c-inspector-8-tabs-timer.png": {
-      "sha256": "1c6325cade230900e13b9f3d48746c40cb9312b65627f3a9e6581d63fb94aebb",
-      "bytes": 363271
+      "sha256": "940e6de7e800aa490a7527aa95d4d56be1628d31bd4eb33c940c5cb444ff3a2f",
+      "bytes": 363268
     },
     "visual-grammar/00d-bottom-timers-maximized.png": {
-      "sha256": "d8285a12505d971229e8a30801942a109a7b7d9a2996e73b6c65c0a3f841a3ee",
-      "bytes": 323385
+      "sha256": "8feee882c9afc76a387c4014087f32a301fbcfa25a214b6cec1f7479df0a8d83",
+      "bytes": 323185
     },
     "visual-grammar/09a-stage-validate.png": {
-      "sha256": "1c2e5d7bb6461888b5289d9a4a6a38a6ff8472910fb2e5f7a9d843a0f2f382df",
-      "bytes": 357737
+      "sha256": "1578ba5f66731c31af0fe4540e33ec496bda15ca687a8b27864af819e31bf432",
+      "bytes": 357538
     },
     "visual-grammar/09b-stage-test.png": {
-      "sha256": "a182e00c28a791016b959e19e369f8681db11bb487b8e48bdf009f92d16cd410",
-      "bytes": 394108
+      "sha256": "c2001b0d8f685a993411484c60bc3e15a32da0baeab41c702eb7a3e5aac8b324",
+      "bytes": 394028
     },
     "visual-grammar/09c-stage-generate.png": {
-      "sha256": "3357d9346f9873833d2fe19a4285e6a794a2c1a628c034c77bfc1630f4eb15f1",
-      "bytes": 399835
+      "sha256": "c4dba76a7e5750ee5a61e5ac82a66211f8629e5078717251221c798fb858422f",
+      "bytes": 399283
     },
     "visual-grammar/09d-stage-observe.png": {
-      "sha256": "784870d62f46f49f82fd12b4d9538cc3830ce91c9c5247ba80590cb2692ebe5e",
-      "bytes": 379911
+      "sha256": "839c80f998c2cb4d841c6acd846d5e31066998cefa96d4d2d32979037f39cc2f",
+      "bytes": 379822
     },
     "visual-grammar/09e-enot-panel.png": {
-      "sha256": "2100694b2a39b15b755c0a4c850c4d767a88e34b8eef426d83bf770e29472303",
-      "bytes": 415021
+      "sha256": "93ffa318ea972f6a7eb17c10f414819b89ab233cc6047d4a43b87643b31d56ea",
+      "bytes": 415636
     },
     "visual-grammar/26-r96-runtime-disable-backlog.png": {
-      "sha256": "6ba2803d7ee1734c284cdcdfba1d6ba6308ac6454aa1608a9f95437e3f3aed8b",
-      "bytes": 488440
+      "sha256": "2cc42c345bb79374d2889ffff1410082617160ef98555a244a8fcf4608124972",
+      "bytes": 488969
     },
     "visual-grammar/27-r96-runtime-enable-replay.png": {
-      "sha256": "e9328eabe13386041714c35be5959e928b429e5fd40a1b1bba5249b0a7883ff6",
-      "bytes": 491599
+      "sha256": "5e7bc02aeded4511306b914593ac0fd2e5d91bd4f344dbabd285e1603e7a6b6d",
+      "bytes": 494211
     },
     "visual-grammar/28-r96-definition-undo-redo.png": {
-      "sha256": "96dcac9cd2e6d6a2dd15b171ec5aa9625801aa150bc4bfc50e91b621c4c519bd",
-      "bytes": 479680
+      "sha256": "506feeddf550efd71ebbe872b3505ccb83f0f0aeca3a7c265f2821d390be359b",
+      "bytes": 479893
     },
     "visual-grammar/29-r97-hot-update-factor.png": {
-      "sha256": "daa2152b74e06b0fdb8fd16975b7d8566116dc92879401d3be1917d915481a50",
-      "bytes": 482226
+      "sha256": "d0e98a001291f718e1f6980a55931fb5a1530fc49c62a24bbb6054da07eef3cd",
+      "bytes": 482479
     },
     "visual-grammar/30-r97-hot-update-timer.png": {
-      "sha256": "a46ff38a731e7a2d741683bbd15570763592de7ea46a7008342cb1757d444945",
-      "bytes": 478369
+      "sha256": "7e21d79e8fa34c0a5f22f2e7da11df81dfa7fbcefa781b730f6d375db319869c",
+      "bytes": 478642
     },
     "visual-grammar/31-r97-hot-update-rejected.png": {
-      "sha256": "5d9652f8dffa5e548f396514a082419b86c64b3dbd097f7bf3c63351e2f5b44e",
-      "bytes": 464318
+      "sha256": "a2b6c642b7e68d1eebd1349e3c0c1b5bb7b6e60b1b045eda73598e53e54fce62",
+      "bytes": 457984
     },
     "visual-grammar/32-r98-disabled-sync-meta-control.png": {
-      "sha256": "4fe89bd3eee8eaf130ba80fe9d505154956772ed4f60d0b39f5743269e032b9e",
-      "bytes": 478851
+      "sha256": "ff115db2c6dd32cb5dafd9105b264660356b5e34ecacbb6c80012491203aa66d",
+      "bytes": 475974
     },
     "visual-grammar/33-r98-stale-layout-cannot-erase-disabled.png": {
-      "sha256": "f3f40bd3e91660dbd0948ffa3c48a0025768a505291c0c8453477ab57840ad8c",
-      "bytes": 458392
+      "sha256": "9e089210013bdc697b4c7326759f4863bb3c62234d1487257cf3b62b2697fe5f",
+      "bytes": 458758
     },
     "visual-grammar/34-r98-enabled-sync-meta-control.png": {
-      "sha256": "4d4cd6b6042a2cdb50b128a6a99dc209180b179086ce5384ac1e35593e9a1efa",
-      "bytes": 461029
+      "sha256": "3f443fdb1082e00926eafa2a5ba6aec3e7286beca23f6599d93d291a16626678",
+      "bytes": 468848
     },
     "visual-grammar/35-r99-live-validation-error-field-card.png": {
-      "sha256": "1c13d416f2be1766a98fa5fd2999acd47d0a9f88bfe95b5b03449bbac7283f9b",
-      "bytes": 440092
+      "sha256": "0aa1b80e54ceba16a7f578e2ecc90b138e2ee63ef8761063331bdbe02ef35c85",
+      "bytes": 440944
     },
     "visual-grammar/36-r99-issue-panel-suggestion-locate.png": {
-      "sha256": "f348ff041cfcdc4bb1716f0eb984efbb0bdbb6e2ae780dcfddc1223b97073192",
-      "bytes": 415841
+      "sha256": "6f0eb43d9d9574a2b9ab104d063cbfd24499f64f097593915896e26bc15cc98f",
+      "bytes": 415855
     },
     "visual-grammar/37-r99-live-validation-ok-cleared.png": {
-      "sha256": "969b13a0dea0fcdc8860fff91707ee87c553d731a16378b17c2d5fd53121c177",
-      "bytes": 395118
+      "sha256": "d5b9f13fab6eb44cd731bd2bc357a8e4831376c7f3a392d5184d46257e0b1c77",
+      "bytes": 395747
     },
     "visual-grammar/38-r100-properties-and-bond-edges.png": {
-      "sha256": "50b4d4200d07e934811c2acaa568e1afc7a8d600c7b94b9efe40ae3295d3b72c",
-      "bytes": 434470
+      "sha256": "7667c1b9b9497a8733cbbcd7947ab9e63919068e01f16138050e8ff5d0c4e7b6",
+      "bytes": 434962
     },
     "visual-grammar/39-r100-live-timer-role-pool.png": {
-      "sha256": "cbd1f7162b7cb85567e43d3f5439ab334897c0d627800f87d9b53e8b6dc85aaa",
-      "bytes": 404561
+      "sha256": "8bf1bb2682af8de8a75095654cec73dc6f9f93d1f462542f93c9335088e00533",
+      "bytes": 405043
     },
     "visual-grammar/40-r100-live-clear-restores-stateful.png": {
-      "sha256": "cb40dca07598a9faf6493dc33feb226441c5403963409591ef500b548efe62d2",
-      "bytes": 403309
+      "sha256": "a3f9a139a742f9dc7bbeb576268280e4f2d4280e647e20181a1c3c1e3b7a367b",
+      "bytes": 403933
     },
     "visual-grammar/visual-grammar.json": {
-      "sha256": "e2a98da36b3cc0b405087245704c5e7d0046df5a0f885d672f40500b06199611",
-      "bytes": 108082
+      "sha256": "c78e8315eab0e48ff3a46c563bfa8d4fe42ee38cbba6aa44ca446c529070f0a4",
+      "bytes": 108089
     },
     "visual-grammar/forced-visuals.json": {
-      "sha256": "0689d27ea1bc22c6d2a8dfa7aef48785fdf3c26fb0934c06e29c539c80bdcb07",
-      "bytes": 100497
+      "sha256": "9f10dbe1c30862be13ec58aa71e53feb89f126c08f976fba6706e454ebd9623b",
+      "bytes": 100504
     }
   },
   "note": "本包不签署、不重封锁、不创建稳定版 tag；人类签署前必须完成 P0-1、P0-2 与 P1 对账。"
