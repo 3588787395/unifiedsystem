@@ -1,0 +1,149 @@
+{
+  "steps": [
+    {
+      "name": "r110_01_two_real_compiles_compare_hashes_against_last_generation_both_targets",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "first": {
+          "ui-package": {
+            "first_run": true,
+            "same_as_last": false,
+            "changed": [],
+            "added": [
+              "dashboard_view.generated.py",
+              "dashboard_view.generated.txt",
+              "delay_feedback.generated.py",
+              "delay_feedback.generated.txt",
+              "delta.gen.generated.py",
+              "delta.gen.generated.txt",
+              "exec.order.generated.py",
+              "exec.order.generated.txt",
+              "factor.perf.generated.py",
+              "factor.perf.generated.txt",
+              "factor_calc.generated.py",
+              "factor_calc.generated.txt",
+              "materializer.generated.py",
+              "materializer.generated.txt",
+              "materializer.record.generated.py",
+              "materializer.record.generated.txt",
+              "meta.self.generated.py",
+              "meta.self.generated.txt",
+              "signal_pool.generated.py",
+              "signal_pool.generated.txt",
+              "sink.factor.generated.py",
+              "sink.factor.generated.txt",
+              "src.signal.generated.py",
+              "src.signal.generated.txt",
+              "term.display.generated.py",
+              "term.display.generated.txt",
+              "test.runner.generated.py",
+              "test.runner.generated.txt",
+              "tick_source.generated.py",
+              "tick_source.generated.txt",
+              "workbench.designer.generated.py",
+              "workbench.designer.generated.txt",
+              "workbench.registry.generated.py",
+              "workbench.registry.generated.txt"
+            ],
+            "removed": [],
+            "unchanged": 0,
+            "previous_digest": null,
+            "current_digest": "99587cc09c27d80aedf966f1b38e7bfeac10dd094505b884fb4c8d2881eb0b0c",
+            "total": 34
+          },
+          "headless-script": {
+            "first_run": true,
+            "same_as_last": false,
+            "changed": [],
+            "added": [
+              "delay_feedback.generated.py",
+              "delay_feedback.generated.txt",
+              "delta.gen.generated.py",
+              "delta.gen.generated.txt",
+              "exec.order.generated.py",
+              "exec.order.generated.txt",
+              "factor.perf.generated.py",
+              "factor.perf.generated.txt",
+              "factor_calc.generated.py",
+              "factor_calc.generated.txt",
+              "materializer.generated.py",
+              "materializer.generated.txt",
+              "materializer.record.generated.py",
+              "materializer.record.generated.txt",
+              "meta.self.generated.py",
+              "meta.self.generated.txt",
+              "signal_pool.generated.py",
+              "signal_pool.generated.txt",
+              "sink.factor.generated.py",
+              "sink.factor.generated.txt",
+              "src.signal.generated.py",
+              "src.signal.generated.txt",
+              "term.display.generated.py",
+              "term.display.generated.txt",
+              "test.runner.generated.py",
+              "test.runner.generated.txt",
+              "tick_source.generated.py",
+              "tick_source.generated.txt",
+              "workbench.designer.generated.py",
+              "workbench.designer.generated.txt",
+              "workbench.registry.generated.py",
+              "workbench.registry.generated.txt"
+            ],
+            "removed": [],
+            "unchanged": 0,
+            "previous_digest": null,
+            "current_digest": "07442a937df23d0d0af6ae81bb3abf239a217156fbfd632f9094e7f1f08e80ea",
+            "total": 32
+          }
+        },
+        "second": {
+          "ui-package": {
+            "first_run": false,
+            "same_as_last": true,
+            "changed": [],
+            "added": [],
+            "removed": [],
+            "unchanged": 34,
+            "previous_digest": "99587cc09c27d80aedf966f1b38e7bfeac10dd094505b884fb4c8d2881eb0b0c",
+            "current_digest": "99587cc09c27d80aedf966f1b38e7bfeac10dd094505b884fb4c8d2881eb0b0c",
+            "total": 34
+          },
+          "headless-script": {
+            "first_run": false,
+            "same_as_last": true,
+            "changed": [],
+            "added": [],
+            "removed": [],
+            "unchanged": 32,
+            "previous_digest": "07442a937df23d0d0af6ae81bb3abf239a217156fbfd632f9094e7f1f08e80ea",
+            "current_digest": "07442a937df23d0d0af6ae81bb3abf239a217156fbfd632f9094e7f1f08e80ea",
+            "total": 32
+          }
+        },
+        "files": {
+          "ui-package": 34,
+          "headless-script": 32
+        }
+      }
+    },
+    {
+      "name": "r110_02_ui_target_selection_prints_real_hash_compare_same_as_last",
+      "ok": true,
+      "detail": {
+        "len": 2541,
+        "hash_compare": true,
+        "same": true
+      }
+    },
+    {
+      "name": "r110_03_no_page_errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "page_errors": [],
+  "passed": 3,
+  "total": 3,
+  "all_ok": true
+}
