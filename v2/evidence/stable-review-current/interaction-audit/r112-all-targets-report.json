@@ -1,0 +1,112 @@
+{
+  "steps": [
+    {
+      "name": "r112_01_api_all_7_targets_with_artifacts_name_size_hash_generator_version",
+      "ok": true,
+      "detail": {
+        "gen": "meta.self v1.0.0",
+        "summary": {
+          "sdk-skeleton": [
+            2,
+            {
+              "name": "client.generated.py",
+              "size": 7880,
+              "hash": "7c0dbb8032060d98344b9b9a68eae4812189c62ac097ed8c017568f7a052b91c",
+              "generator_version": "meta.self v1.0.0"
+            }
+          ],
+          "library": [
+            18,
+            {
+              "name": "__init__.generated.py",
+              "size": 1693,
+              "hash": "2f7435ca468697b6010a6031e12c4afaa6a3b1e10dfd666128258d0d46e83943",
+              "generator_version": "meta.self v1.0.0"
+            }
+          ],
+          "headless-script": [
+            32,
+            {
+              "name": "delay_feedback.generated.py",
+              "size": 2803,
+              "hash": "5fbbc125f5c207410c7ac9195fb1ff212c3b0a3024b33090c3b1e55407366737",
+              "generator_version": "meta.self v1.0.0"
+            }
+          ],
+          "ui-package": [
+            34,
+            {
+              "name": "dashboard_view.generated.py",
+              "size": 4525,
+              "hash": "869db7aac292093ae406c2657f314ce2e5948757c2f02f3fcb4ad726d36eb7a8",
+              "generator_version": "meta.self v1.0.0"
+            }
+          ],
+          "execution-plan": [
+            1,
+            {
+              "name": "execution-plan.generated.json",
+              "size": 3638,
+              "hash": "380d43168668c5fe62eccfb5150c3f7773159c08943bc2755132fe3cca7c7e41",
+              "generator_version": "meta.self v1.0.0"
+            }
+          ],
+          "test-stub": [
+            1,
+            {
+              "name": "test_generated.generated.py",
+              "size": 2624,
+              "hash": "688871939137c07098038361069561af9301fae513c345efda3b22272248d08b",
+              "generator_version": "meta.self v1.0.0"
+            }
+          ],
+          "docs": [
+            1,
+            {
+              "name": "docs.generated.md",
+              "size": 1952,
+              "hash": "1c7026a6c262d60e7e38151fa652a37201079d1c86b6a2389c9c32c6e9beafc2",
+              "generator_version": "meta.self v1.0.0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "r112_02_ui_selector_exposes_all_7_targets",
+      "ok": true,
+      "detail": [
+        "all",
+        "sdk-skeleton",
+        "library",
+        "headless-script",
+        "ui-package",
+        "execution-plan",
+        "test-stub",
+        "docs"
+      ]
+    },
+    {
+      "name": "r112_03_ui_each_target_selection_prints_real_artifacts_and_generated_preview",
+      "ok": true,
+      "detail": {
+        "sdk-skeleton": true,
+        "library": true,
+        "headless-script": true,
+        "ui-package": true,
+        "execution-plan": true,
+        "test-stub": true,
+        "docs": true
+      }
+    },
+    {
+      "name": "r112_04_no_page_errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "page_errors": [],
+  "passed": 4,
+  "total": 4,
+  "all_ok": true
+}

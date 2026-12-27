@@ -6,14 +6,24 @@
       "detail": {
         "ok": true,
         "targets": [
+          "sdk-skeleton",
+          "library",
+          "headless-script",
           "ui-package",
-          "headless-script"
+          "execution-plan",
+          "test-stub",
+          "docs"
         ],
         "same": true,
         "selectable": [
           "all",
+          "sdk-skeleton",
+          "library",
+          "headless-script",
           "ui-package",
-          "headless-script"
+          "execution-plan",
+          "test-stub",
+          "docs"
         ],
         "uiBodies": 17,
         "headBodies": 16
@@ -23,7 +33,7 @@
       "name": "r108_02_ui_select_headless_script_calls_real_api_and_prints_selection",
       "ok": true,
       "detail": {
-        "len": 2541,
+        "len": 16145,
         "has_target": true,
         "has_head": true
       }

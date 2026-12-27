@@ -1,0 +1,3 @@
+TOTAL: 901 passed / 26 chunks / collected 901 / EXIT:0
+NOTE: chunks 10,14,23 单独重跑通过（首轮分别为 HTTP publish 10s 超时、TXT-47 184ms 性能抖动、真实 Chromium E2E 延迟/搜索抖动；单测/分片单独重跑均 36 passed，无代码变更）
+ALL CHUNKS PASS (b00..b25)

@@ -1,0 +1,33 @@
+PASS r112_01_api_all_7_targets_with_artifacts_name_size_hash_generator_version :: {'gen': 'meta.self v1.0.0', 'summary': {'sdk-skeleton': [2, {'name': 'client.generated.py', 'size': 7880, 'hash': '7c0dbb8032060d98344b9b9a68eae4812189c62ac097ed8c017568f7a052b91c', 'generator_version': 'meta.self v1.0.0'}], 'library': [18, {'name': '__init__.generated.py', 'size': 1693, 'hash': '2f7435ca468697b6010a6031e12c4afaa6a3b1e10dfd666128258d0d46e83943', 'generator_version': 'meta.self v1.0.0'}], 'headless-script': [32, {'name': 'delay_feedback.generated.py', 'size': 2803, 'hash': '5fbbc
+PASS r112_02_ui_selector_exposes_all_7_targets :: ['all', 'sdk-skeleton', 'library', 'headless-script', 'ui-package', 'execution-plan', 'test-stub', 'docs']
+PASS r112_03_ui_each_target_selection_prints_real_artifacts_and_generated_preview :: {'sdk-skeleton': True, 'library': True, 'headless-script': True, 'ui-package': True, 'execution-plan': True, 'test-stub': True, 'docs': True}
+PASS r112_04_no_page_errors :: []
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 50292)
+Traceback (most recent call last):
+  File "/opt/python3.12/lib/python3.12/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/opt/python3.12/lib/python3.12/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/terminal/server.py", line 432, in <lambda>
+    handler = lambda *a, **kw: _StaticHandler(*a, directory=str(STATIC), **kw)  # noqa: E731
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/terminal/server.py", line 185, in __init__
+    super().__init__(*args, directory=directory or str(STATIC), **kw)
+  File "/opt/python3.12/lib/python3.12/http/server.py", line 672, in __init__
+    super().__init__(*args, **kwargs)
+  File "/opt/python3.12/lib/python3.12/socketserver.py", line 766, in __init__
+    self.handle()
+  File "/opt/python3.12/lib/python3.12/http/server.py", line 436, in handle
+    self.handle_one_request()
+  File "/opt/python3.12/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/terminal/server.py", line 291, in do_GET
+    self._json(wb.compile_targets())
+  File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/terminal/server.py", line 206, in _json
+    self.wfile.write(raw)
+  File "/opt/python3.12/lib/python3.12/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+R112_PROBE 4/4 ok=True page_errors=0
