@@ -158,10 +158,32 @@ def ui_state_has_no_data(body: dict[str, Any], derived: dict[str, Any]) -> bool:
         return False
     return is_empty(body.get("state")) and not body.get("timer")
 
+def _target_generator_meta(meta: Any = None, config: dict[str, Any] | None = None) -> Any:
+    return _meta_generator(meta, config)
+
+
+def _write_generated_file(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8", newline="")
+
+
 def generate_targets(config: dict[str, Any], definitions: dict[str, dict[str, Any]], out_root: Path, meta: Any = None) -> dict[str, Any]:
-    """TXT-21 双目标编译：同一配置/定义生成 ui-package 与 headless-script 两套产物；无 UI 只消模块 view/ui。"""
+    """TXT-21：同一配置/定义真实生成 7 类目标（sdk-skeleton/library/headless-script/ui-package/execution-plan/test-stub/docs）。"""
     import copy as _copy
+    import json as _json
+    import re as _re
+
     out_root = Path(out_root)
+    gm = _target_generator_meta(meta, config)
+    gid = str(getattr(gm, "id", "meta.self") or "meta.self")
+    gver = str(getattr(gm, "version", "1.0.0") or "1.0.0")
+    gen_line = f"{gid} v{gver}"
+    bodies = list(config.get("bodies", []) or [])
+    streams = list(config.get("streams", []) or [])
+    events = list(config.get("events", []) or [])
+    body_ids = [str(b.get("id", "")) for b in bodies if b.get("id")]
+    stream_by_name = {str(s.get("name", "")): s for s in streams if s.get("name")}
+
     ui = generate(_copy.deepcopy(config), _copy.deepcopy(definitions), out_root / "ui-package", meta=meta)
     head_cfg = _copy.deepcopy(config)
     head_cfg["bodies"] = [b for b in head_cfg.get("bodies", []) if str(b.get("category") or "") != "view"]
@@ -169,6 +191,84 @@ def generate_targets(config: dict[str, Any], definitions: dict[str, dict[str, An
     view_ids = {str(b.get("id")) for b in config.get("bodies", []) if str(b.get("category") or "") == "view"}
     head_defs = {k: v for k, v in head_defs.items() if k not in view_ids}
     head = generate(head_cfg, head_defs, out_root / "headless-script", meta=meta)
-    return {"ok": True, "targets": ["ui-package", "headless-script"], "ui-package": ui, "headless-script": head,
-            "same_definition": True, "difference": ["view", "ui"]}
+    head_ids = [str(b.get("id", "")) for b in head_cfg.get("bodies", []) if b.get("id")]
 
+    sdk_dir = out_root / "sdk-skeleton"
+    sdk_lines = [
+        "# GENERATED - DO NOT EDIT", f"# generator: {gen_line}", "# target: sdk-skeleton",
+        f'"""Generated SDK skeleton for {len(body_ids)} bodies, {len(streams)} streams, {len(events)} events."""',
+        "from __future__ import annotations", "from dataclasses import dataclass", "from typing import Any, Callable", "",
+        f"GENERATOR_VERSION = {gen_line!r}", "",
+    ]
+    for sname in sorted(stream_by_name):
+        cls = "".join(part.capitalize() for part in _re.split(r"[^0-9A-Za-z]+", sname) if part) or "Stream"
+        sdk_lines += ["@dataclass", f"class {cls}Event:", "    stream: str = " + repr(sname), "    payload: dict[str, Any] | None = None", ""]
+    sdk_lines += ["class UnifiedClient:", "    def __init__(self, transport: Callable[..., Any] | None = None):", "        self.transport = transport", ""]
+    for sname in sorted(stream_by_name):
+        meth = _re.sub(r"[^0-9A-Za-z_]", "_", sname).replace("-", "_").lower() or "stream"
+        sdk_lines += [f"    def emit_{meth}(self, payload: dict[str, Any] | None = None) -> dict[str, Any]:", f"        return {{'stream': {sname!r}, 'payload': payload, 'transport': bool(self.transport)}}", ""]
+    _write_generated_file(sdk_dir / "client.generated.py", "\n".join(sdk_lines) + "\n")
+    sdk_index = {"generated": "GENERATED - DO NOT EDIT", "generator_version": gen_line, "target": "sdk-skeleton",
+                 "bodies": body_ids, "streams": [{"name": n, "schema": (stream_by_name[n] or {}).get("schema", "Snapshot")} for n in sorted(stream_by_name)],
+                 "events": [str(e.get("name") or e.get("kind") or e) if isinstance(e, dict) else str(e) for e in events]}
+    _write_generated_file(sdk_dir / "sdk-index.generated.json", _json.dumps(sdk_index, ensure_ascii=False, indent=2) + "\n")
+
+    lib_dir = out_root / "library"
+    for row in head.values():
+        src = Path(row["code_path"])
+        _write_generated_file(lib_dir / src.name, src.read_text(encoding="utf-8"))
+    init_lines = ["# GENERATED - DO NOT EDIT", f"# generator: {gen_line}", "# target: library", '"""Generated library package exports."""', "import runpy", "from pathlib import Path", "_HERE = Path(__file__).resolve().parent", "", "__all__ = [" + ", ".join(repr(f"m_{bid}") for bid in head_ids) + "]", ""]
+    for bid in head_ids:
+        init_lines += [f"m_{bid} = runpy.run_path(str(_HERE / {bid + '.generated.py'!r}))"]
+    _write_generated_file(lib_dir / "__init__.generated.py", "\n".join(init_lines) + "\n")
+    lib_manifest = {"generated": "GENERATED - DO NOT EDIT", "generator_version": gen_line, "target": "library", "modules": head_ids, "ui_excluded": sorted(view_ids)}
+    _write_generated_file(lib_dir / "library-manifest.generated.json", _json.dumps(lib_manifest, ensure_ascii=False, indent=2) + "\n")
+
+    producer = {}
+    for b in head_cfg.get("bodies", []):
+        bid = str(b.get("id", ""))
+        for item in b.get("produce") or []:
+            st = item.get("stream") if isinstance(item, dict) else str(item)
+            if st: producer.setdefault(st, bid)
+    deps = {bid: set() for bid in head_ids}
+    for b in head_cfg.get("bodies", []):
+        bid = str(b.get("id", ""))
+        for item in b.get("subscribe") or []:
+            st = item.get("stream") if isinstance(item, dict) else str(item)
+            src = producer.get(st)
+            if src and src != bid and src in deps: deps[bid].add(src)
+    order, remaining = [], set(head_ids)
+    while remaining:
+        ready = sorted(x for x in remaining if not (deps[x] & remaining))
+        if not ready: ready = sorted(remaining)
+        order.extend(ready); remaining -= set(ready)
+    plan = {"generated": "GENERATED - DO NOT EDIT", "generator_version": gen_line, "target": "execution-plan",
+            "order": order, "bodies": head_ids,
+            "subscriptions": {bid: [str((it or {}).get("stream") if isinstance(it, dict) else it) for it in (b.get("subscribe") or [])] for b in head_cfg.get("bodies", []) for bid in [str(b.get("id", ""))]},
+            "timers": [{"body": bid, "timer": b.get("timer")} for b in head_cfg.get("bodies", []) for bid in [str(b.get("id", ""))] if b.get("timer")],
+            "streams": sorted(stream_by_name)}
+    _write_generated_file(out_root / "execution-plan" / "execution-plan.generated.json", _json.dumps(plan, ensure_ascii=False, indent=2) + "\n")
+
+    ts_lines = ["# GENERATED - DO NOT EDIT", f"# generator: {gen_line}", "# target: test-stub", "import pytest", "", f"BODY_IDS = {head_ids!r}", f"STREAM_NAMES = {sorted(stream_by_name)!r}", "", "def test_generated_body_count_and_unique_ids():", "    assert BODY_IDS and len(BODY_IDS) == len(set(BODY_IDS))", "", "def test_generated_stream_contracts():", "    assert isinstance(STREAM_NAMES, list)", ""]
+    for bid in head_ids:
+        safe = _re.sub(r"[^0-9A-Za-z_]", "_", bid)
+        ts_lines += [f"def test_generated_body_{safe}_declares_definition():", f"    assert {bid!r} in BODY_IDS", ""]
+    _write_generated_file(out_root / "test-stub" / "test_generated.generated.py", "\n".join(ts_lines) + "\n")
+
+    md = ["<!-- GENERATED - DO NOT EDIT -->", f"<!-- generator: {gen_line} -->", "# Generated System Documentation", "", f"- generator: {gen_line}", f"- bodies: {len(body_ids)}", f"- streams: {len(stream_by_name)}", f"- events: {len(events)}", "", "## Bodies", "", "| id | category | version |", "|---|---|---|"]
+    for b in bodies:
+        md.append(f"| {b.get('id','')} | {b.get('category','')} | {b.get('version','')} |")
+    md += ["", "## Streams", "", "| name | schema |", "|---|---|"]
+    for n in sorted(stream_by_name): md.append(f"| {n} | {(stream_by_name[n] or {}).get('schema','Snapshot')} |")
+    md += ["", "## Execution Order", "", " → ".join(order), ""]
+    _write_generated_file(out_root / "docs" / "docs.generated.md", "\n".join(md) + "\n")
+
+    targets = ["sdk-skeleton", "library", "headless-script", "ui-package", "execution-plan", "test-stub", "docs"]
+    return {"ok": True, "targets": targets, "ui-package": ui, "headless-script": head,
+            "sdk-skeleton": {"bodies": body_ids, "files": ["client.generated.py", "sdk-index.generated.json"]},
+            "library": {"bodies": head_ids, "files": [f"{x}.generated.py" for x in head_ids] + ["__init__.generated.py", "library-manifest.generated.json"]},
+            "execution-plan": {"bodies": head_ids, "files": ["execution-plan.generated.json"]},
+            "test-stub": {"bodies": head_ids, "files": ["test_generated.generated.py"]},
+            "docs": {"bodies": body_ids, "files": ["docs.generated.md"]},
+            "same_definition": True, "difference": ["view", "ui"], "generator_version": gen_line,
+            "out_dirs": {t: str(out_root / t) for t in targets}}

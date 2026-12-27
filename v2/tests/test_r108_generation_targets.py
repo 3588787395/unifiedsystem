@@ -12,9 +12,9 @@ def test_r108_h11_generation_targets_real_dual_compile_and_same_definition():
     wb = Workbench(ROOT / "config", ROOT / "artifacts")
     r = wb.compile_targets()
     assert r["ok"] is True
-    assert r["targets"] == ["ui-package", "headless-script"]
+    assert r["targets"] == ["sdk-skeleton", "library", "headless-script", "ui-package", "execution-plan", "test-stub", "docs"]
     assert r["same_definition"] is True and r["difference"] == ["view", "ui"]
-    assert r["selectable"] == ["all", "ui-package", "headless-script"]
+    assert r["selectable"] == ["all", "sdk-skeleton", "library", "headless-script", "ui-package", "execution-plan", "test-stub", "docs"]
     assert "factor_calc" in r["ui-package"]["bodies"] and "factor_calc" in r["headless-script"]["bodies"]
 
 

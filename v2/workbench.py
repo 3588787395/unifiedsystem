@@ -1815,7 +1815,7 @@ class Workbench:
             new_hist: dict[str, Any] = {}
             def summary(td: dict[str, Any], target: str = "") -> dict[str, Any]:
                 rows = [v for v in (td or {}).values() if isinstance(v, dict) and v.get("code_path")]
-                out_dir = Path(rows[0]["code_path"]).parent if rows else tmp / "missing"
+                out_dir = Path(rows[0]["code_path"]).parent if rows else Path((res.get("out_dirs") or {}).get(target) or (tmp / "missing"))
                 all_match, preview = True, None
                 for row in rows:
                     code = Path(row["code_path"]).read_text(encoding="utf-8")
@@ -1832,7 +1832,23 @@ class Workbench:
                         preview = {"id": row.get("id"), "head": code.splitlines()[0] if code else "",
                                    "hash": digest, "computed_hash": computed, "hash_match": match,
                                    "readonly": True, "code_len": len(code)}
-                files = sorted(p.name for p in out_dir.glob("*.generated.*")) if out_dir.exists() else []
+                all_files = sorted(p for p in out_dir.rglob("*") if p.is_file()) if out_dir.exists() else []
+                files = sorted(p.name for p in all_files)
+                genv = res.get("generator_version") or "meta.self v1.0.0"
+                artifacts = []
+                for p in all_files:
+                    raw = p.read_bytes()
+                    artifacts.append({"name": p.relative_to(out_dir).as_posix(), "size": len(raw),
+                                      "hash": hashlib.sha256(raw).hexdigest(), "generator_version": genv})
+                if preview is None and all_files:
+                    pv = all_files[0]
+                    ptext = pv.read_text(encoding="utf-8", errors="replace")
+                    ph = hashlib.sha256(pv.read_bytes()).hexdigest()
+                    _ls = ptext.splitlines()
+                    _head = "\n".join(_ls[:3]) if any("GENERATED" in x for x in _ls[:3]) else (_ls[0] if _ls else "")
+                    preview = {"id": pv.stem, "name": pv.name, "head": _head,
+                               "hash": ph, "computed_hash": ph, "hash_match": True,
+                               "readonly": True, "code_len": len(ptext)}
                 hashes = {name: hashlib.sha256((out_dir / name).read_bytes()).hexdigest() for name in files}
                 digest_now = hashlib.sha256(json.dumps(hashes, sort_keys=True).encode("utf-8")).hexdigest()
                 prev = (old_hist.get(target) or {}).get("hashes") or {}
@@ -1846,11 +1862,13 @@ class Workbench:
                        "total": len(hashes)}
                 if hashes:
                     new_hist[target] = {"hashes": hashes, "digest": digest_now}
-                return {"bodies": sorted((td or {}).keys()) if isinstance(td, dict) else [], "files": files,
+                body_list = list(td.get("bodies") or []) if isinstance(td, dict) and "bodies" in td else (sorted((td or {}).keys()) if isinstance(td, dict) else [])
+                return {"bodies": body_list, "files": files, "artifacts": artifacts,
                         "all_hash_match": all_match, "preview": preview, "hash_compare": cmp}
             out = {"ok": True, "targets": res["targets"], "same_definition": res["same_definition"], "difference": res["difference"],
-                   "ui-package": summary(res.get("ui-package"), "ui-package"), "headless-script": summary(res.get("headless-script"), "headless-script"),
-                   "selectable": ["all", "ui-package", "headless-script"]}
+                   "selectable": ["all"] + list(res["targets"]), "generator_version": res.get("generator_version")}
+            for _t in res["targets"]:
+                out[_t] = summary(res.get(_t), _t)
             if new_hist:
                 hist_path.parent.mkdir(parents=True, exist_ok=True)
                 tmp_h = hist_path.with_suffix(".tmp")
