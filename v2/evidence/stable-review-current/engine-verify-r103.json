@@ -1,0 +1,174 @@
+{
+  "ok": true,
+  "checks": {
+    "meta_subscribes_control_stream": {
+      "ok": true,
+      "subscribers_to_bus": [
+        "meta.self",
+        "delay_feedback",
+        "delta.gen",
+        "signal_pool",
+        "src.signal",
+        "test.runner",
+        "tick_source"
+      ],
+      "bodies": 17
+    },
+    "meta_consumes_real_control_disable": {
+      "ok": true,
+      "control": {
+        "enabled": true,
+        "history": [
+          {
+            "action": "disable",
+            "ts": 2008.0,
+            "seq": 150,
+            "applied": null,
+            "timer_applied": null
+          },
+          {
+            "action": "hot_update",
+            "ts": 2012.0,
+            "seq": 258,
+            "applied": true,
+            "timer_applied": false
+          },
+          {
+            "action": "enable",
+            "ts": 2013.0,
+            "seq": 291,
+            "applied": null,
+            "timer_applied": null
+          }
+        ],
+        "last_action": "enable",
+        "last_ts": 2013.0,
+        "last_reason": "R98 enable replay",
+        "params": {
+          "window": 3
+        },
+        "applied": true,
+        "timer_applied": false
+      },
+      "counters_before": {
+        "in": 44,
+        "out": 0
+      },
+      "counters_after": {
+        "in": 50,
+        "out": 1
+      }
+    },
+    "stale_layout_write_cannot_clear_disabled": {
+      "ok": true,
+      "save_layout_disabled": [
+        "factor_calc"
+      ],
+      "status": {
+        "enabled": false,
+        "backlog_depth": 1,
+        "layout_disabled": [
+          "factor_calc"
+        ]
+      }
+    },
+    "disabled_hot_and_replay_with_meta_projection": {
+      "ok": true,
+      "backlog": 4,
+      "hot": {
+        "applied": true,
+        "timer_applied": false
+      },
+      "enable": {
+        "replayed": 5,
+        "outputs": 5,
+        "errors": []
+      },
+      "fills": [
+        3
+      ],
+      "meta_control": {
+        "enabled": true,
+        "history": [
+          {
+            "action": "disable",
+            "ts": 2008.0,
+            "seq": 150,
+            "applied": null,
+            "timer_applied": null
+          },
+          {
+            "action": "hot_update",
+            "ts": 2012.0,
+            "seq": 258,
+            "applied": true,
+            "timer_applied": false
+          },
+          {
+            "action": "enable",
+            "ts": 2013.0,
+            "seq": 291,
+            "applied": null,
+            "timer_applied": null
+          }
+        ],
+        "last_action": "enable",
+        "last_ts": 2013.0,
+        "last_reason": "R98 enable replay",
+        "params": {
+          "window": 3
+        },
+        "applied": true,
+        "timer_applied": false
+      }
+    },
+    "meta_control_projection_survives_runtime_sample": {
+      "ok": true,
+      "preserved": {
+        "enabled": true,
+        "history": [
+          {
+            "action": "disable",
+            "ts": 2008.0,
+            "seq": 150,
+            "applied": null,
+            "timer_applied": null
+          },
+          {
+            "action": "hot_update",
+            "ts": 2012.0,
+            "seq": 258,
+            "applied": true,
+            "timer_applied": false
+          },
+          {
+            "action": "enable",
+            "ts": 2013.0,
+            "seq": 291,
+            "applied": null,
+            "timer_applied": null
+          }
+        ],
+        "last_action": "enable",
+        "last_ts": 2013.0,
+        "last_reason": "R98 enable replay",
+        "params": {
+          "window": 3
+        },
+        "applied": true,
+        "timer_applied": false
+      }
+    },
+    "second_fresh_spawn": {
+      "ok": true,
+      "bodies": 17,
+      "factor_counter": {
+        "in": 7,
+        "out": 0
+      }
+    }
+  },
+  "errors": [],
+  "ts": 1798335357.1809103,
+  "instance": "fresh temp instance R98"
+}

@@ -1,0 +1,15 @@
+PASS r95_01_zoom_5pct_to_400pct_wheel :: {'min': {'zoom': 0.05, 'label': '5%', 'limits': {'min': 0.05, 'max': 4}}, 'max': {'zoom': 4, 'label': '400%', 'limits': {'min': 0.05, 'max': 4}}}
+PASS r95_02_minimap_drawn_and_click_pans :: {'mini': {'visible': True, 'rect': {'x': 648, 'y': 604.5, 'w': 222, 'h': 142}, 'colored': 7736, 'mm': {'width': 220, 'height': 140, 'x0': -275.7169974115617, 'y0': -79.04227782571186, 'x1': 1235.7169974115616, 'y1': 1261.0422778257118, 'scale': 0.09551636085961634, 'ox': 37.816662567491534, 'oy': 6, 'W': 220, 'H': 140}
+PASS r95_03_space_hold_pans_only_view :: {'held': {'held': True, 'cls': True}, 'before': {'x': 101.08556149732621, 'y': -0.49465240641708874}, 'after': {'x': 197.0855614973262, 'y': 57.50534759358291}}
+PASS r95_04_marquee_selects_intersected_nodes :: {'start': {'x': 194, 'y': 183.593505859375}, 'target': {'x': 382.97674560546875, 'y': 337.593505859375}, 'mid': {'disp': 'block', 'w': 94.4884, 'h': 77}, 'result': {'selected': ['dashboard_view', 'factor_calc'], 'count': 2, 'toast': '框选 2 个统一体', 'hidden': False}}
+PASS r95_05_shift_marquee_adds_selection :: {'selected': ['dashboard_view', 'factor_calc', 'delay_feedback', 'delta.gen'], 'toast': '框选 4 个统一体（Shift 追加）'}
+PASS r95_06_multiselect_wire_button_calls_real_edge_api :: {'selected': ['factor_calc', 'dashboard_view'], 'tip': '多选连线：1/1 个来源 → dashboard_view', 'edges': [{'ok': True, 'edge': {'from': 'factor_calc', 'to': 'dashboard_view', 'stream': 'factor.ma20'}, 'already': True}]}
+PASS r95_07_context_menu_has_full_entries :: 折叠 fold | 展开 expand | 提升 promote | 降合 demote | 插入子体 | 禁用 disable | 热更新参数/周期 hot_update | 复制为草稿 | 查看生成物/快照 | 查看问题 | 删除该统一体
+PASS r95_08_disable_toggle_and_history :: {'disable': {'disabled': ['factor_calc'], 'cls': True, 'badge': '已禁用', 'toast': '已禁用（运行态+画布） factor_calc · 积压 0'}, 'undo': {'disabled': [], 'cls': False, 'toast': '已撤销画布编辑 → 自由'}, 'redo': {'disabled': ['factor_calc'], 'cls': True, 'toast': '已重做画布编辑 → 自由'}}
+PASS r95_09_view_problems_real_validation :: {'panel_tab': 'issues', 'head': '统一体: factor_calc · 校验结果: 通过 · 问题数: 0 · 双击问题行定位到对应检查器字段/画布卡片校验通过：0 问题', 'toast': '校验通过: factor_calc · 0 项'}
+PASS r95_10_insert_child_real_definition_candidate :: {'toast': '已插入子体 child.r95.browser → factor_calc（候选待审查发布）', 'state': 'state factor.window20 v1.0.0 · in 1/out 1', 'sub_ids': ['child.r95.browser'], 'resp': {'ok': True, 'pending_publish': True}}
+PASS r95_11_drag_undo_redo_full_positions :: {'before': {'x': 70, 'y': 338}, 'after': {'x': 210, 'y': 422}, 'undo': {'x': 70, 'y': 338}, 'redo': {'x': 210, 'y': 422}}
+PASS r95_12_note_resource_undo_redo :: {'notes': [0, 1, 0, 1], 'undo': '已撤销画布编辑 → 自由', 'redo': '已重做画布编辑 → 自由'}
+PASS r95_13_layout_dropdown_undo_redo :: {'undo': {'kind': 'free', 'sel': 'free'}, 'redo': {'kind': 'grid', 'sel': 'grid'}}
+PASS r95_14_no_page_errors :: []
+SUMMARY 14/14 page_errors=[]
