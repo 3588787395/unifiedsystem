@@ -271,6 +271,30 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
             result = build_debug_panels(rt if isinstance(rt, dict) else {}, selected_body=body, prefs=default_panel_prefs(production))
             self._json({"ok": True, **result})
             return
+        # 活的生命系统说明书：实时 AST 映射（只读）
+        if path in ("/api/living-system/overview", "/api/living-system/functions", "/api/living-system/function"):
+            from urllib.parse import parse_qs, urlparse
+            from .. import living_system as life
+            qs = parse_qs(urlparse(self.path).query)
+            try:
+                if path == "/api/living-system/overview":
+                    force = (qs.get("refresh") or ["0"])[0] in ("1", "true", "True")
+                    self._json(life.overview(force=force))
+                elif path == "/api/living-system/functions":
+                    self._json(life.query_functions(
+                        q=(qs.get("q") or [""])[0],
+                        ring=(qs.get("ring") or [""])[0],
+                        tier=(qs.get("tier") or [""])[0],
+                        status=(qs.get("status") or [""])[0],
+                        improvement=(qs.get("improvement") or [""])[0],
+                        page=(qs.get("page") or ["1"])[0],
+                        page_size=(qs.get("page_size") or ["50"])[0],
+                    ))
+                else:
+                    self._json(life.function_detail((qs.get("id") or [""])[0]))
+            except Exception as exc:
+                self._json({"ok": False, "detail": f"生命系统说明书生成失败: {type(exc).__name__}: {exc}"}, 500)
+            return
         if path == "/api/canvas/boundary":
             src = getattr(getattr(self.server, "sink", None), "source", None)
             self._json(src.boundary_state() if src is not None and hasattr(src, "boundary_state") else {"ok": False, "detail": "无元统一体数据源"})

@@ -6,6 +6,7 @@
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="design-view.css" />
   <link rel="stylesheet" href="workbench.css" />
+  <link rel="stylesheet" href="living-system.css" />
   <style>
     html, body { margin: 0; height: 100%; background: #070b12; overflow: hidden; }
     canvas { display: block; cursor: grab; }
@@ -85,7 +86,7 @@
   <span>项目/版本: unifiedsystem v2</span>
   <button data-mode="design" id="mode-design" class="active" aria-pressed="true">设计</button><button data-mode="validate" id="mode-validate" aria-pressed="false">校验</button><button data-mode="generate" id="mode-generate" aria-pressed="false">生成</button><button data-mode="test" id="mode-test" aria-pressed="false">测试</button><button data-mode="review" id="mode-review" aria-pressed="false">审查</button><button data-mode="publish" id="mode-publish" aria-pressed="false">发布</button><button data-mode="observe" id="mode-observe" aria-pressed="false">观测</button>
   <button id="btn-fit-view" title="适应当前可见工作视图">适应画布</button><button id="btn-zoom-in" title="放大当前可见工作视图">＋</button><button id="btn-zoom-out" title="缩小当前可见工作视图">－</button><button id="btn-entot-panel" title="显示/隐藏只读 ENOT 调试面板" aria-pressed="false">调试 ENOT</button>
-  <button id="cmd-palette-btn">命令面板</button><span id="status-bar">待机</span>
+  <button id="btn-living-manual" data-testid="btn-living-manual" title="活的生命系统说明书：全部函数与十环自动对应">生命说明书</button><button id="cmd-palette-btn">命令面板</button><span id="status-bar">待机</span>
   <button id="btn-collapse-side" aria-pressed="false">折叠左栏</button><button id="btn-collapse-bottom" aria-pressed="false">折叠底栏</button>
 </div>
 <div id="resource-panel" style="position:fixed;left:0;top:34px;width:180px;bottom:0;z-index:40;background:#0b1320;color:#c8d4e6;overflow:auto;padding:6px"><b>资源库</b><div id="resource-content">统一体/事件/流/函数/模板</div></div>
@@ -220,9 +221,41 @@
     <div id="design-view"></div>
   </div>
   <div id="ui-toast" data-testid="ui-toast" role="status" aria-live="polite"></div>
+  <div id="life-overlay" data-testid="life-overlay" aria-hidden="true">
+    <div id="life-head">
+      <div class="life-title"><b>活的生命系统说明书</b><span id="life-subtitle">正在读取真实源码与架构模型…</span></div>
+      <div class="life-head-actions">
+        <button id="life-refresh" title="重新扫描当前仓库 Python AST">重新扫描</button>
+        <button id="life-close">✕ 关闭</button>
+      </div>
+    </div>
+    <div id="life-summary" data-testid="life-summary"></div>
+    <div id="life-tabs" role="tablist">
+      <button class="life-tab active" data-life-tab="handbook">系统说明书</button>
+      <button class="life-tab" data-life-tab="cycle">生命循环系统</button>
+      <button class="life-tab" data-life-tab="arch">系统架构图</button>
+      <button class="life-tab" data-life-tab="funcs">全部函数与生命对应</button>
+      <button class="life-tab" data-life-tab="constraints">约束成就</button>
+      <button class="life-tab" data-life-tab="improve">可完善与精简</button>
+    </div>
+    <div id="life-body">
+      <aside id="life-rings" data-testid="life-rings"></aside>
+      <main id="life-main">
+        <section class="life-tab-panel active" id="life-panel-handbook"></section>
+        <section class="life-tab-panel" id="life-panel-cycle"></section>
+        <section class="life-tab-panel" id="life-panel-arch"></section>
+        <section class="life-tab-panel" id="life-panel-funcs"></section>
+        <section class="life-tab-panel" id="life-panel-constraints"></section>
+        <section class="life-tab-panel" id="life-panel-improve"></section>
+      </main>
+      <aside id="life-detail" data-testid="life-detail"><div class="life-empty">点击任一函数，查看职责、约束成就、调用方/被调用方与所属生命环。</div></aside>
+      <div id="life-boot"><span class="life-spinner"></span><span id="life-boot-text">正在扫描真实仓库并计算生命系统说明书…</span></div>
+    </div>
+  </div>
   <script src="design-view.js"></script>
   <script src="workbench.js"></script>
   <script src="design-workbench.js"></script>
   <script src="terminal.js"></script>
+  <script src="living-system.js"></script>
 </body>
 </html>
