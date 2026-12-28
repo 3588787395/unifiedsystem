@@ -87,7 +87,9 @@ class Canvas:
             if pid not in nxt:
                 ops.append({"op": "remove", "id": pid})
         self.primitives = nxt
-        return {"kind": "RenderFrame", "ops": ops, "primitives": len(nxt), "digest": digest(next_primitives)}
+        import hashlib, json as _json
+        raw = _json.dumps(next_primitives, ensure_ascii=False, sort_keys=False, separators=(",", ":")).encode("utf-8")
+        return {"kind": "RenderFrame", "ops": ops, "primitives": len(nxt), "digest": hashlib.sha256(raw).hexdigest()}
 
     def full(self) -> dict[str, Any]:
         return {"kind": "RenderFrame", "ops": [{"op": "add", "primitive": p} for p in self.primitives.values()], "primitives": len(self.primitives)}

@@ -68,9 +68,10 @@ class MetaBody:
             generated = {"generated": [], "problems": []}
             if report.get("ok"):
                 generated = self._generated()
-            out.append({"stream": FRAME_STREAM, "kind": "RenderFrame", "payload": self._frame()})
+            from ..engine.envelope import FrozenDict
+            out.append({"stream": FRAME_STREAM, "kind": "RenderFrame", "payload": FrozenDict(self._frame())})
             if report.get("ok"):
-                out.append({"stream": GENERATED_STREAM, "kind": "BodiesGenerated", "payload": generated})
+                out.append({"stream": GENERATED_STREAM, "kind": "BodiesGenerated", "payload": FrozenDict(generated)})
             problems = list(report.get("problems") or [])
             for item in generated.get("problems") or []:
                 problems.append({"rule": "ASSEMBLE", "where": str(item.get("id") or ""), "detail": str(item.get("detail") or "")})
@@ -81,7 +82,8 @@ class MetaBody:
                         rules.append(p["rule"])
                 out.append({"stream": PROBLEM_STREAM, "kind": EVENT_KIND_PROBLEM, "payload": {"ok": False, "rules": rules, "problems": problems, "config_digest": digest(config)}})
         elif kind == "ControlEvent":
-            runtime_viz.consume_control_event(self.state, event); out.append({"stream": FRAME_STREAM, "kind": "RenderFrame", "payload": self._frame()})
+            from ..engine.envelope import FrozenDict
+            runtime_viz.consume_control_event(self.state, event); out.append({"stream": FRAME_STREAM, "kind": "RenderFrame", "payload": FrozenDict(self._frame())})
         elif kind == "RuntimeSample":
             # v18.0 V3/V4/V11/V14/V19：真实运行期样本到达时，in/out 计数、state 填充、定时倒计时与异常必须同步重绘
             self.state["运行"] = runtime_viz.merge_runtime_sample(self.state, event.get("payload", {}))
@@ -91,10 +93,12 @@ class MetaBody:
                 self._runtime_ts = 0.0
             frame = self._frame()
             if frame.get("ops"):
-                out.append({"stream": FRAME_STREAM, "kind": "RenderFrame", "payload": frame})
+                from ..engine.envelope import FrozenDict
+                out.append({"stream": FRAME_STREAM, "kind": "RenderFrame", "payload": FrozenDict(frame)})
         elif kind == "EvidenceUpdate":
             self.state["证据"].update(event.get("payload", {}).get("bodies", {}))
-            out.append({"stream": FRAME_STREAM, "kind": "RenderFrame", "payload": self._frame()})
+            from ..engine.envelope import FrozenDict
+            out.append({"stream": FRAME_STREAM, "kind": "RenderFrame", "payload": FrozenDict(self._frame())})
         elif kind == "BodyObservation":
             # 统一体观测样本（快照摘要 / 最近事件 / 异常），供 V10 详情面板
             payload = event.get("payload", {})
@@ -116,13 +120,16 @@ class MetaBody:
     def _apply_config(self, config: dict[str, Any], event: dict[str, Any]) -> dict[str, Any]:
         from ..seal.body_form import check_derivation
         report = validate(config, declared := set(self.declared_streams) | {x.get("name") for x in (config.get("streams") or []) if x.get("name")}, None, 0.0)
-        problems = list(report.get("problems") or []); problems += [{"rule": "V25", "where": x["id"], "detail": "稳定性=false 禁止存在: " + ";".join(x["reasons"])} for x in unstable_bodies(config)]; problems += [{"rule": str(x.get("rule") or "V20"), "where": str(x.get("where") or "键合"), "detail": "键合违规禁止存在: " + str(x.get("detail") or "")} for x in (bonds_of(config).get("violations") or [])]
+        bonds_obj = bonds_of(config)
+        problems = list(report.get("problems") or []); problems += [{"rule": "V25", "where": x["id"], "detail": "稳定性=false 禁止存在: " + ";".join(x["reasons"])} for x in unstable_bodies(config)]; problems += [{"rule": str(x.get("rule") or "V20"), "where": str(x.get("where") or "键合"), "detail": "键合违规禁止存在: " + str(x.get("detail") or "")} for x in (bonds_obj.get("violations") or [])]
+        derive_cache: dict[int, Any] = {}
         for body in config.get("bodies", []) or []:
             if not isinstance(body, dict):
                 continue
             bid = str(body.get("id") or "<anon>")
             try:
-                errs = check_derivation(body, derive(body))
+                derived = derive(body); derive_cache[id(body)] = derived
+                errs = check_derivation(body, derived)
             except Exception as exc:
                 errs = [f"色身派生异常: {exc}"]
             for err in errs:
@@ -142,9 +149,11 @@ class MetaBody:
             self.state.setdefault("被拦配置", []).append(rec)
             return report
         self.state["配置库"], self.declared_streams = config, declared
+        self._derived_config = config
+        self._derived_cache = derive_cache
         self.state["索引"] = {u.get("id"): {"form": f"F{form_number(u):02d}", "category": u.get("category")} for u in config.get("bodies", [])}
         # v25.0 §4.2：性质推导器是元统一体 fn 的一部分，配置可用后由 fn 真实产出性质集合与键合
-        self.state["性质"] = all_properties(config); self.state["键合"] = bonds_of(config)
+        self.state["性质"] = all_properties(config); self.state["键合"] = bonds_obj
         return report
 
     # ---------------------------------------------- 2. 解释配置 → 渲染帧
@@ -169,7 +178,10 @@ class MetaBody:
         prims: list[dict[str, Any]] = []
         for index, body in enumerate(bodies):
             bid = body.get("id", f"<{index}>")
-            ui_state = derive(body)
+            if getattr(self, "_derived_config", None) is config and id(body) in getattr(self, "_derived_cache", {}):
+                ui_state = self._derived_cache[id(body)]
+            else:
+                ui_state = derive(body)
             evidence = tests.get(bid, {})
             counters = runtime.get(bid, {})
             six = evidence.get("six") or {}
@@ -253,8 +265,9 @@ class MetaBody:
         links = design.route_edges(edges, bodies, positions, orphans, show_labels=False, stream_meta=streams_by_name)
         bounds = runtime_viz.bounds(positions, prims, cv.CARD_W, cv.CARD_H)
         gate_cfg = self.state.get("管线状态", {}).get("checked_config") or config
-        prims.extend(cv.gate_panel_primitives(_gate_rows(gate_cfg, self.declared_streams)))
-        model = boundary.build_model(config, report, tests, list(self.state.get("被拦配置") or []))
+        prims.extend(cv.gate_panel_primitives(_gate_rows(gate_cfg, self.declared_streams, report if gate_cfg is config else None)))
+        derived_cache = self._derived_cache if getattr(self, "_derived_config", None) is config else None
+        model = boundary.build_model(config, report, tests, list(self.state.get("被拦配置") or []), derived_cache=derived_cache)
         return boundary.boundary_primitives(bounds, model) + links + prims
 
     # ---------------------------------------------- 3. 生成统一体
@@ -265,7 +278,7 @@ class MetaBody:
         from .codegen import render_code
         return render_code(body, definition, self.id, self.version, sha256_bytes)
 
-    def render_artifact(self, body: dict[str, Any], definition: dict[str, Any]) -> dict[str, str]:
+    def _artifact_source(self, body: dict[str, Any], definition: dict[str, Any]) -> tuple[str, str, dict[str, Any]]:
         payload = self.artifact_payload(body, definition)
         source = "\n".join([
             "// GENERATED - DO NOT EDIT",
@@ -276,7 +289,10 @@ class MetaBody:
             canonical(payload).decode("utf-8"),
             "",
         ])
-        body_hash = sha256_bytes(source.encode("utf-8"))
+        return source, sha256_bytes(source.encode("utf-8")), payload
+
+    def render_artifact(self, body: dict[str, Any], definition: dict[str, Any]) -> dict[str, str]:
+        source, body_hash, payload = self._artifact_source(body, definition)
         code, code_hash = self._code_source(body, definition)
         return {"source": source, "hash": body_hash, "content": source + f"hash: sha256:{body_hash}\n", "code": code, "code_hash": code_hash}
 
@@ -294,10 +310,9 @@ class MetaBody:
         for body in config.get("bodies", []):
             try:
                 definition = assemble(body, self.resolver)
-                emitted = self.render_artifact(body, definition)
-                payload = self.artifact_payload(body, definition)
-                artifacts[definition["id"]] = {"id": definition["id"], "version": definition["version"], "hash": emitted["hash"], "artifact": emitted["source"]}
-                definitions.append({"id": definition["id"], "version": definition["version"], "flat": len(flatten(definition)), **payload, "hash": emitted["hash"], "artifact": emitted["source"]})
+                source, body_hash, payload = self._artifact_source(body, definition)
+                artifacts[definition["id"]] = {"id": definition["id"], "version": definition["version"], "hash": body_hash, "artifact": source}
+                definitions.append({"id": definition["id"], "version": definition["version"], "flat": len(flatten(definition)), **payload, "hash": body_hash, "artifact": source})
             except Exception as exc:  # 装配失败即问题事件，不静默
                 problems.append({"id": body.get("id"), "detail": str(exc)})
         self.state["管线状态"].update({"generated": definitions, "problems": problems, "artifacts": artifacts})
@@ -375,8 +390,8 @@ class MetaBody:
         return {"kind": "ProtocolTable", "table": {"rules": rules, "forms": forms, "visual": visual}}
 
 
-def _gate_rows(config: dict[str, Any], declared: set[str]) -> list[dict[str, Any]]:
-    """同步闸门/协议行：对配置跑 formation.validate，逐体取形态号与过/不过。"""
-    report = validate(config, declared, None, 0.0)
+def _gate_rows(config: dict[str, Any], declared: set[str], report: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    """同步闸门/协议行：对配置跑 formation.validate（可复用当前配置已算报告），逐体取形态号与过/不过。"""
+    report = report if report is not None else validate(config, declared, None, 0.0)
     failed = {p.get("where") for p in report["problems"]}
     return [{"id": b.get("id", ""), "form": f"F{form_number(b):02d}", "pass": b.get("id", "") not in failed, "modules": overlay.modules_on(b)} for b in config.get("bodies") or []]

@@ -726,6 +726,7 @@ def route_edges(
         placed.append((lx - 2, ly - 2, lx + lw + 2, ly + 14))
         return lx, ly
 
+    react_cache: dict[str, int] = {}
     for path in paths:
         pts = path["points"]
         broken = path["broken"]
@@ -735,8 +736,11 @@ def route_edges(
         eid = path["id"]
         width = 2.6 if broken or loop else 1.8
         flow = int(path.get("particles") or 0)
-        src_body = by_id.get(path.get("src")) or {}
-        react_score = int(((derive_properties(src_body).get("reactivity") or {}).get("score")) or 0)
+        src_id = str(path.get("src") or "")
+        if src_id not in react_cache:
+            src_body = by_id.get(src_id) or {}
+            react_cache[src_id] = int(((derive_properties(src_body).get("reactivity") or {}).get("score")) or 0)
+        react_score = react_cache[src_id]
         sem = str(path.get("sem") or path.get("payload") or "snapshot").lower()
         marker = path.get("event_marker", "circle")
         family_marker = path.get("family_marker", "circle")

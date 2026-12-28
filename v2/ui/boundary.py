@@ -12,7 +12,7 @@ from . import canvas_design as design
 
 
 def build_model(config: dict[str, Any], report: dict[str, Any], evidence: dict[str, Any] | None = None,
-                rejected: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+                rejected: list[dict[str, Any]] | None = None, derived_cache: dict[int, Any] | None = None) -> dict[str, Any]:
     """从真实配置/阵法报告/色身派生/测试证据构建结界三层模型。"""
     bodies = list(config.get("bodies") or [])
     evidence = evidence or {}
@@ -30,7 +30,7 @@ def build_model(config: dict[str, Any], report: dict[str, Any], evidence: dict[s
     legal_nums = {f["form"] for f in form_table() if f.get("legal")}
     for b in bodies:
         bid = str(b.get("id") or "<anon>")
-        derived = derive(b)
+        derived = derived_cache.get(id(b)) if derived_cache is not None and id(b) in derived_cache else derive(b)
         derr = check_derivation(b, derived)
         fno = f"F{form_number(b):02d}"
         used_forms[fno] = used_forms.get(fno, 0) + 1
