@@ -23,7 +23,7 @@ def test_p0_1_meta_and_codegen_no_business_or_event_literals():
     for literal in ("SH000001", "factor.ma20", "src.signal", "exec.order", "factor_calc", "ma20"):
         assert literal not in tpl
     cat = json.loads((V2 / "resources" / "behavior_catalog.json").read_text(encoding="utf-8"))
-    assert set(names) <= set(cat["handlers"]) and len(set(cat["handlers"].values())) == 14
+    assert set(names) <= set(cat["handlers"]) and len(set(cat["handlers"].values())) == len(cat["handlers"]) and len(cat["handlers"]) >= 14
     assert {"workbench_designer", "workbench_registry"} <= set(cat["handlers"])
     assert cat["defaults"]["tick_source"]["symbol"] == "SH000001"
 

@@ -1,0 +1,8 @@
+name: registry.results
+schema: RegistryResult
+payloadSemantics: snapshot
+partitionKey: registry
+backpressure: drop
+capacity: 4096
+topologyRole: bypass_observer
+topologyReason: "注册表查询结果由 Workbench 经总线观测窗口读回（不设统一体消费者），属旁路观察者输出"

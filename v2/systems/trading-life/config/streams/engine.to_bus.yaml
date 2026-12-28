@@ -1,0 +1,6 @@
+name: engine.to_bus
+schema: Envelope
+payloadSemantics: command
+partitionKey: bodyId
+backpressure: block
+capacity: 8192

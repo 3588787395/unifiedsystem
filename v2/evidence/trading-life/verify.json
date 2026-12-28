@@ -1,0 +1,428 @@
+{
+  "round": "R117",
+  "checks": {
+    "pure_config_pipeline_check": true,
+    "operator_layer_check": true,
+    "stream_contract_clean": true,
+    "repo_artifacts_hash_verified": true,
+    "regen_bytes_identical": true,
+    "no_handwritten_py_in_config": true,
+    "no_handwritten_escape_in_bodies": true,
+    "life_gate_all_true": true,
+    "trading_chain_alive": true,
+    "accounting_identity_exact": true,
+    "pnl_closes_within_cent": true,
+    "feedback_explicit_delay_2_ticks": true,
+    "living_manual_zero_orphans_and_duplicates": true
+  },
+  "all_ok": true,
+  "states": {
+    "market_feed": {
+      "cursor": 90,
+      "emitted": 90,
+      "skipped": 138
+    },
+    "factor_ma": {
+      "window": [
+        129.608483,
+        129.182372,
+        128.857279,
+        128.707522,
+        128.788118
+      ],
+      "last": 129.028755,
+      "count": 90
+    },
+    "alpha_signal": {
+      "last_price": 128.788118,
+      "last_ma": 129.028755,
+      "symbol": "SH000001",
+      "seq": 89,
+      "side": -1,
+      "last_side": -1,
+      "emitted": 10,
+      "crossings": 10,
+      "last_signal": -0.002669
+    },
+    "risk_gate": {
+      "equity": 100604.971663,
+      "position": -67.8571,
+      "pending": 0.0,
+      "drawdown": 0.003515,
+      "total_return": 0.00605,
+      "win_rate": 0.4375,
+      "trades": 16,
+      "fills": 29,
+      "size_scale": 0.71875,
+      "halted": false,
+      "orders": 10,
+      "approved": 10,
+      "rejected": 0,
+      "last_order": "ord-9",
+      "last_reason": ""
+    },
+    "order_book": {
+      "orders": {
+        "ord-0": {
+          "order_id": "ord-0",
+          "signal_id": "sig-0",
+          "symbol": "SH000001",
+          "side": "buy",
+          "qty": 100.0,
+          "signed_qty": 100.0,
+          "remaining": 0.0,
+          "filled": 100.0,
+          "avg_price": 104.285977,
+          "status": "FILLED",
+          "reason": "",
+          "created_tick": 0,
+          "age": 1,
+          "fills": 2
+        },
+        "ord-1": {
+          "order_id": "ord-1",
+          "signal_id": "sig-1",
+          "symbol": "SH000001",
+          "side": "sell",
+          "qty": 200.0,
+          "signed_qty": -200.0,
+          "remaining": 0.0,
+          "filled": 200.0,
+          "avg_price": 102.547104,
+          "status": "FILLED",
+          "reason": "",
+          "created_tick": 0,
+          "age": 3,
+          "fills": 4
+        },
+        "ord-2": {
+          "order_id": "ord-2",
+          "signal_id": "sig-2",
+          "symbol": "SH000001",
+          "side": "buy",
+          "qty": 150.0,
+          "signed_qty": 150.0,
+          "remaining": 0.0,
+          "filled": 150.0,
+          "avg_price": 104.665552,
+          "status": "FILLED",
+          "reason": "",
+          "created_tick": 0,
+          "age": 2,
+          "fills": 3
+        },
+        "ord-3": {
+          "order_id": "ord-3",
+          "signal_id": "sig-3",
+          "symbol": "SH000001",
+          "side": "sell",
+          "qty": 100.0,
+          "signed_qty": -100.0,
+          "remaining": 0.0,
+          "filled": 100.0,
+          "avg_price": 109.742238,
+          "status": "FILLED",
+          "reason": "",
+          "created_tick": 0,
+          "age": 1,
+          "fills": 2
+        },
+        "ord-4": {
+          "order_id": "ord-4",
+          "signal_id": "sig-4",
+          "symbol": "SH000001",
+          "side": "buy",
+          "qty": 110.0,
+          "signed_qty": 110.0,
+          "remaining": 0.0,
+          "filled": 110.0,
+          "avg_price": 111.038143,
+          "status": "FILLED",
+          "reason": "",
+          "created_tick": 0,
+          "age": 2,
+          "fills": 3
+        },
+        "ord-5": {
+          "order_id": "ord-5",
+          "signal_id": "sig-5",
+          "symbol": "SH000001",
+          "side": "sell",
+          "qty": 118.3333,
+          "signed_qty": -118.3333,
+          "remaining": 0.0,
+          "filled": 118.3333,
+          "avg_price": 116.180458,
+          "status": "FILLED",
+          "reason": "",
+          "created_tick": 0,
+          "age": 2,
+          "fills": 3
+        },
+        "ord-6": {
+          "order_id": "ord-6",
+          "signal_id": "sig-6",
+          "symbol": "SH000001",
+          "side": "buy",
+          "qty": 127.0833,
+          "signed_qty": 127.0833,
+          "remaining": 0.0,
+          "filled": 127.0833,
+          "avg_price": 117.977606,
+          "status": "FILLED",
+          "reason": "",
+          "created_tick": 0,
+          "age": 2,
+          "fills": 3
+        },
+        "ord-7": {
+          "order_id": "ord-7",
+          "signal_id": "sig-7",
+          "symbol": "SH000001",
+          "side": "sell",
+          "qty": 133.75,
+          "signed_qty": -133.75,
+          "remaining": 0.0,
+          "filled": 133.75,
+          "avg_price": 122.658438,
+          "status": "FILLED",
+          "reason": "",
+          "created_tick": 0,
+          "age": 2,
+          "fills": 3
+        },
+        "ord-8": {
+          "order_id": "ord-8",
+          "signal_id": "sig-8",
+          "symbol": "SH000001",
+          "side": "buy",
+          "qty": 135.8333,
+          "signed_qty": 135.8333,
+          "remaining": 0.0,
+          "filled": 135.8333,
+          "avg_price": 123.857484,
+          "status": "FILLED",
+          "reason": "",
+          "created_tick": 0,
+          "age": 2,
+          "fills": 3
+        },
+        "ord-9": {
+          "order_id": "ord-9",
+          "signal_id": "sig-9",
+          "symbol": "SH000001",
+          "side": "sell",
+          "qty": 138.6904,
+          "signed_qty": -138.6904,
+          "remaining": 0.0,
+          "filled": 138.6904,
+          "avg_price": 129.180678,
+          "status": "FILLED",
+          "reason": "",
+          "created_tick": 0,
+          "age": 2,
+          "fills": 3
+        }
+      },
+      "active": [],
+      "last_price": 128.788118,
+      "symbol": "SH000001",
+      "next_fill": 29,
+      "fills": 29,
+      "partial_fills": 19,
+      "canceled": 0,
+      "rejected": 0,
+      "filled_qty": 1313.6903,
+      "canceled_qty": 0.0,
+      "last_fill": {
+        "fill_id": "fill-28",
+        "order_id": "ord-9",
+        "signal_id": "sig-9",
+        "symbol": "SH000001",
+        "side": "sell",
+        "qty": 38.6904,
+        "signed_qty": -38.6904,
+        "price": 128.79285,
+        "fee": 1.494914,
+        "value": 4983.046898,
+        "seq": 87,
+        "ts": 87000,
+        "status": "FILLED"
+      },
+      "skipped": 0
+    },
+    "position_account": {
+      "cash": 109348.85293,
+      "position": -67.8571,
+      "avg_cost": 128.932514,
+      "realized_pnl": 644.780488,
+      "fees": 44.913878,
+      "fills": 29,
+      "turnover": 149712.927962,
+      "last_price": 128.788118,
+      "equity": 100609.664728,
+      "peak_equity": 100692.145752,
+      "max_drawdown": 0.003515,
+      "unrealized_pnl": 9.798294,
+      "wins": 7,
+      "losses": 9,
+      "win_rate": 0.4375,
+      "total_return": 0.006097
+    },
+    "performance_monitor": {
+      "perf_id": 119,
+      "snapshots": 119,
+      "equity": 100609.664728,
+      "position": -67.8571,
+      "max_drawdown": 0.003515,
+      "total_return": 0.006097,
+      "win_rate": 0.4375,
+      "trades": 16,
+      "wins": 7,
+      "losses": 9,
+      "realized_pnl": 644.780488,
+      "fees": 44.913878,
+      "fills": 29,
+      "turnover": 149712.927962,
+      "last_perf": {
+        "perf_id": 118,
+        "equity": 100609.664728,
+        "position": -67.8571,
+        "max_drawdown": 0.003515,
+        "total_return": 0.006097,
+        "win_rate": 0.4375,
+        "trades": 16,
+        "wins": 7,
+        "losses": 9,
+        "realized_pnl": 644.780488,
+        "fees": 44.913878,
+        "fills": 29,
+        "turnover": 149712.927962,
+        "seq": 89,
+        "ts": 89000
+      }
+    },
+    "feedback_delay": {
+      "tick": 90,
+      "queue": [
+        {
+          "due": 91,
+          "queued_tick": 89,
+          "payload": {
+            "perf_id": 117,
+            "equity": 100615.133739,
+            "position": -67.8571,
+            "max_drawdown": 0.003515,
+            "total_return": 0.006151,
+            "win_rate": 0.4375,
+            "trades": 16,
+            "wins": 7,
+            "losses": 9,
+            "realized_pnl": 644.780488,
+            "fees": 44.913878,
+            "fills": 29,
+            "turnover": 149712.927962,
+            "seq": 88,
+            "ts": 88000
+          }
+        },
+        {
+          "due": 92,
+          "queued_tick": 90,
+          "payload": {
+            "perf_id": 118,
+            "equity": 100609.664728,
+            "position": -67.8571,
+            "max_drawdown": 0.003515,
+            "total_return": 0.006097,
+            "win_rate": 0.4375,
+            "trades": 16,
+            "wins": 7,
+            "losses": 9,
+            "realized_pnl": 644.780488,
+            "fees": 44.913878,
+            "fills": 29,
+            "turnover": 149712.927962,
+            "seq": 89,
+            "ts": 89000
+          }
+        }
+      ],
+      "enqueued": 119,
+      "dequeued": 117,
+      "overflow": 0,
+      "skipped": 138,
+      "released": 117,
+      "last_feedback": {
+        "perf_id": 116,
+        "equity": 100604.971663,
+        "position": -67.8571,
+        "max_drawdown": 0.003515,
+        "total_return": 0.00605,
+        "win_rate": 0.4375,
+        "trades": 16,
+        "wins": 7,
+        "losses": 9,
+        "realized_pnl": 644.780488,
+        "fees": 44.913878,
+        "fills": 29,
+        "turnover": 149712.927962,
+        "seq": 87,
+        "ts": 87000,
+        "released_tick": 90,
+        "queued_tick": 88,
+        "delay_ticks": 2
+      }
+    }
+  },
+  "life_gate": {
+    "T1": {
+      "ok": true,
+      "problems": []
+    },
+    "T2": {
+      "ok": true,
+      "problems": []
+    },
+    "T3": {
+      "ok": true,
+      "problems": []
+    },
+    "T4": {
+      "ok": true,
+      "problems": []
+    },
+    "T5": {
+      "ok": true,
+      "problems": []
+    },
+    "T6": {
+      "ok": true,
+      "problems": []
+    },
+    "T7": {
+      "ok": true,
+      "problems": []
+    }
+  },
+  "living_manual": {
+    "modules": 903,
+    "functions": 7042,
+    "mapped": 7042,
+    "orphans": 0,
+    "redundant_candidates": 0,
+    "duplicate_definitions": 0,
+    "life_process": [
+      42,
+      42
+    ]
+  },
+  "source_hashes": {
+    "v2/resources/behavior_catalog.json": "7ca0d2e0801c6430afbce4e8c5092e8c2308867f56d302648169fdb1c62b8aad",
+    "v2/resources/codegen_templates.py": "c40f1c4050aeac407a18ceb00da32c1a231c610105c55ea4e0c867e7256aff66",
+    "v2/workbench.py": "171558467706b2176f965798b3a8e7073979300475d0e0eb79573ba6c752845e",
+    "v2/runtime/definition_tests.py": "e0dc5624af902bbf5089b27c511ebda91cbfe98855895bd3f0e1a37d41421516",
+    "v2/systems/trading-life/config/project.yaml": "26bde2eb1bf712f539bbff638ada88d423c3993e529d5e2709a5bda084ca74b0",
+    "v2/tests/test_trading_life_system.py": "e7b2901539a997c3b54f6c3a13c813a2757807638c007e8fcd3eb78ba5966e31"
+  }
+}

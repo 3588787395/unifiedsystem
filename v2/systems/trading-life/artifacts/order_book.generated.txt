@@ -1,0 +1,7 @@
+// GENERATED - DO NOT EDIT
+// body: order_book@1.0.0
+// source: bodies/order_book/body.yaml
+// generator: meta.self v1.0.0
+
+{"children":[],"definition":{"contract":{"effects":["StateUpdate","EventProduce"],"fnRef":"sdk.trade.orderbook"},"id":"order_book","produce":{"streams":[{"payload":"snapshot","stream":"exec.fills"}]},"role":"订单簿与撮合","selftest":{"suite":["contract","snapshot","property"]},"state":{"migration":null,"schema":"trade.orderbook","version":"1.0.0"},"subscribe":{"streams":[{"backpressure":"block","filter":{"kind":"OrderEvent"},"stream":"trade.orders"},{"backpressure":"block","filter":{"kind":"BarEvent"},"stream":"market.bars"}]},"timer":null,"ui":{"paramSchema":{"cancel_after":8,"fee_rate":0.0003,"liquidity_cap":50,"slippage_bps":5.0},"ui":{"fn":true,"in_port":{"field":"subscribe"},"out_port":{"field":"produce"},"role":true,"state":{"field":"state"},"title":true}},"version":"1.0.0"},"source":"bodies/order_book/body.yaml"}
+hash: sha256:8f35afa08e73ea85a1cce4cb283140e70478e09e040427786aec50b61764fe75

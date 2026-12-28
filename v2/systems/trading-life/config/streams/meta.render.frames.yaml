@@ -1,0 +1,7 @@
+# 流契约 · 渲染帧（元统一体 fn 第 2 步的产出，<25ms 链路）
+name: meta.render.frames
+schema: RenderFrame
+payloadSemantics: snapshot
+partitionKey: none
+backpressure: drop
+capacity: 64

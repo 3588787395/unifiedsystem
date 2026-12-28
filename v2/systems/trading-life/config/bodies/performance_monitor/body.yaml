@@ -1,0 +1,66 @@
+id: performance_monitor
+role: 绩效评估
+version: 1.0.0
+category: view
+fn: sdk.trade.perf
+effects:
+- StateUpdate
+- EventProduce
+modules:
+  subscribe: true
+  produce: true
+  timer: true
+  snapshot: true
+  observe: true
+  view: true
+  ui: true
+  persist: true
+  control: true
+params: {}
+state:
+  schema: trade.performance
+  version: 1.0.0
+  fields:
+  - perf_id
+  - snapshots
+  - equity
+  - position
+  - max_drawdown
+  - total_return
+  - win_rate
+  - trades
+  - wins
+  - losses
+  - realized_pnl
+  - fees
+  - fills
+  - turnover
+  - last_perf
+subscribe:
+- stream: trade.account
+  filter:
+    kind: AccountEvent
+  backpressure: block
+produce:
+- stream: trade.performance
+  payload: snapshot
+timer: []
+children: []
+pos:
+  x: 1200
+  y: 200
+  slot: 6
+ui:
+  title: true
+  role: true
+  fn: true
+  state:
+    field: state
+  in_port:
+    field: subscribe
+  out_port:
+    field: produce
+behavior:
+  kind: performance_metrics
+  input_kind: AccountEvent
+  output_kind: PerformanceEvent

@@ -1,0 +1,7 @@
+// GENERATED - DO NOT EDIT
+// body: risk_gate@1.0.0
+// source: bodies/risk_gate/body.yaml
+// generator: meta.self v1.0.0
+
+{"children":[],"definition":{"contract":{"effects":["StateUpdate","EventProduce"],"fnRef":"sdk.trade.risk"},"id":"risk_gate","produce":{"streams":[{"payload":"snapshot","stream":"trade.orders"}]},"role":"风控与下单","selftest":{"suite":["contract","snapshot","property"]},"state":{"migration":null,"schema":"trade.risk","version":"1.0.0"},"subscribe":{"streams":[{"backpressure":"block","filter":{"kind":"SignalEvent"},"stream":"trade.signals"},{"backpressure":"block","filter":{"kind":"FeedbackEvent"},"stream":"feedback.performance"}]},"timer":null,"ui":{"paramSchema":{"max_drawdown_stop":0.05,"max_exposure_ratio":0.8,"max_position":100,"min_size_scale":0.25},"ui":{"fn":true,"in_port":{"field":"subscribe"},"out_port":{"field":"produce"},"role":true,"state":{"field":"state"},"title":true}},"version":"1.0.0"},"source":"bodies/risk_gate/body.yaml"}
+hash: sha256:4fb65f22285a40d19ee6c9cb409dbf02583136fa35c0003fbf74301954f5a633

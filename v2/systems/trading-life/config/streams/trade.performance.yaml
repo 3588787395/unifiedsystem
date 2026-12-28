@@ -1,0 +1,7 @@
+# 活交易链流契约 · trade.performance
+name: trade.performance
+schema: Performance
+payloadSemantics: snapshot
+partitionKey: symbol
+backpressure: block
+capacity: 1024

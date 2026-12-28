@@ -1,0 +1,59 @@
+id: factor_ma
+role: 因子算子
+version: 1.0.0
+category: operator
+fn: sdk.trade.ma
+effects:
+- StateUpdate
+- EventProduce
+modules:
+  subscribe: true
+  produce: true
+  timer: true
+  snapshot: true
+  observe: true
+  view: true
+  ui: true
+  persist: true
+  control: true
+params:
+  window: 5
+state:
+  schema: trade.ma5
+  version: 1.0.0
+  fields:
+  - window
+  - last
+  - count
+subscribe:
+- stream: market.bars
+  filter: null
+  backpressure: block
+produce:
+- stream: factor.ma
+  payload: snapshot
+timer: []
+children: []
+pos:
+  x: 300
+  y: 200
+  slot: 1
+ui:
+  title: true
+  role: true
+  fn: true
+  state:
+    field: state
+  in_port:
+    field: subscribe
+  out_port:
+    field: produce
+behavior:
+  kind: rolling_indicator
+  indicator: sma
+  window: 5
+  trigger_kind: BarEvent
+  input_field: price
+  output_stream: factor.ma
+  output_kind: FactorEvent
+  output_field: ma

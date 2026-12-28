@@ -1,0 +1,7 @@
+kind: RuntimeSample
+category: State
+schema: RuntimeSample
+version: 1.0.0
+# 引擎自身发布的会话事件（in/out 计数、定时器堆、图版本）
+producer: engine
+streams: [engine.runtime]

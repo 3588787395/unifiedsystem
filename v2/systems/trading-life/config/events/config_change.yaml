@@ -1,0 +1,8 @@
+# 事件字典（F-EVT-08）：每个 kind 有 schema 与版本
+kind: ConfigChange
+category: Command
+schema: body[8]
+version: 1.0.0
+# 登记上游生产者：CLI/UI/API 入口把配置变更发布到 meta.config.changes
+producer: engine
+streams: [meta.config.changes]

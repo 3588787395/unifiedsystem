@@ -195,6 +195,514 @@ def render_code(body: dict[str, Any], definition: dict[str, Any], gen_id: str, g
         if not _wr_in:
             raise ValueError(f"{kind} 缺少 input_kind/subscribe.filter.kind 配置")
         lines += ["def build(params=None):", "    _p = dict(params or {})", "    def fresh(): return {'queries': 0, 'last_result': {}}", "    def fn(body, event, engine):", "        state = getattr(body, 'state', None)", "        if not isinstance(state, dict) or 'queries' not in state: state = fresh()", f"        if event.get('kind') != {q(_wr_in)}: return state, []", "        wb = getattr(body, 'workbench', None)", "        if wb is None: return state, []", "        query = str((event.get('payload') or {}).get('query') or 'snapshot')", "        from v2.resources.workbench_ops import registry_event_query", "        result = registry_event_query(wb, query)", "        state = {'queries': int(state.get('queries', 0)) + 1, 'last_result': result}", f"        return state, [{{'stream': __OUT__, 'kind': {q(_wr_out)}, 'payload': result}}]", "    return fn"]
+    elif handler == "h15":
+        (_ts_in, _ts_fac, _ts_fld, _ts_outk) = _need_spec(b, "input_kind", "factor_kind", "factor_field", "output_kind", body=body, kind=kind)
+        _tpl = r"""def build(params=None):
+    _p = dict(params or {})
+    def fresh():
+        return {"last_price": None, "last_ma": None, "symbol": "", "seq": -1, "side": 0, "last_side": 0, "emitted": 0, "crossings": 0, "last_signal": 0.0}
+    def fn(body, event, engine):
+        state = getattr(body, "state", None)
+        if not isinstance(state, dict) or "emitted" not in state:
+            state = fresh()
+        kind = event.get("kind")
+        payload = event.get("payload") or {}
+        if kind == __TS_IN__:
+            try:
+                price = float(payload.get("price", 0.0))
+            except Exception:
+                return state, []
+            state["last_price"] = price
+            if payload.get("symbol") is not None:
+                state["symbol"] = str(payload.get("symbol"))
+            try:
+                state["seq"] = int(payload.get("seq", state.get("seq", -1)))
+            except Exception:
+                state["seq"] = int(state.get("seq", -1) or -1)
+            ma = state.get("last_ma")
+            if ma is None or price <= 0 or float(ma) <= 0:
+                return state, []
+            ma = float(ma)
+            side = 1 if price > ma else (-1 if price < ma else 0)
+            if side == 0:
+                return state, []
+            if side == int(state.get("last_side") or 0):
+                return state, []
+            emitted = int(state.get("emitted") or 0)
+            strength = round((price - ma) / ma, 6)
+            state["side"] = side
+            state["last_side"] = side
+            state["emitted"] = emitted + 1
+            state["crossings"] = int(state.get("crossings") or 0) + 1
+            state["last_signal"] = strength
+            return state, [{"stream": __OUT__, "kind": __TS_OUTK__, "payload": {
+                "signal_id": "sig-" + str(emitted), "symbol": state.get("symbol") or "",
+                "seq": int(state.get("seq") or 0), "side": "buy" if side > 0 else "sell",
+                "target": side, "price": price, "ma": ma, "strength": strength, "ts": payload.get("ts", 0.0)}}]
+        if kind == __TS_FAC__:
+            try:
+                state["last_ma"] = float(payload.get(__TS_FIELD__, 0.0))
+            except Exception:
+                return state, []
+            if payload.get("symbol") is not None and not state.get("symbol"):
+                state["symbol"] = str(payload.get("symbol"))
+            return state, []
+        return state, []
+    return fn
+"""
+        lines += _tpl.splitlines()
+        lines = [ln.replace("__TS_IN__", q(_ts_in)).replace("__TS_FAC__", q(_ts_fac)).replace("__TS_FIELD__", q(_ts_fld)).replace("__TS_OUTK__", q(_ts_outk)) for ln in lines]
+    elif handler == "h16":
+        (_rg_in, _rg_fb, _rg_outk) = _need_spec(b, "input_kind", "feedback_kind", "output_kind", body=body, kind=kind)
+        _rg_vals = {
+            "MAXPOS": params.get("max_position", defaults.get("max_position")),
+            "EXPO": params.get("max_exposure_ratio", defaults.get("max_exposure_ratio")),
+            "DD": params.get("max_drawdown_stop", defaults.get("max_drawdown_stop")),
+            "SCALE": params.get("min_size_scale", defaults.get("min_size_scale")),
+        }
+        if any(v is None for v in _rg_vals.values()):
+            raise ValueError(f"{kind} 缺少风控参数 max_position/max_exposure_ratio/max_drawdown_stop/min_size_scale")
+        _tpl = r"""def build(params=None):
+    _p = dict(params or {})
+    max_position = max(1.0, float(_p.get("max_position", __RG_MAXPOS__)))
+    max_exposure = max(0.0, float(_p.get("max_exposure_ratio", __RG_EXPO__)))
+    max_dd = max(0.0, float(_p.get("max_drawdown_stop", __RG_DD__)))
+    min_scale = max(0.0, min(1.0, float(_p.get("min_size_scale", __RG_SCALE__))))
+    def fresh():
+        return {"equity": 0.0, "position": 0.0, "pending": 0.0, "drawdown": 0.0, "total_return": 0.0, "win_rate": 0.0, "trades": 0, "fills": 0, "size_scale": 1.0, "halted": False, "orders": 0, "approved": 0, "rejected": 0, "last_order": "", "last_reason": ""}
+    def fn(body, event, engine):
+        state = getattr(body, "state", None)
+        if not isinstance(state, dict) or "orders" not in state:
+            state = fresh()
+        kind = event.get("kind")
+        payload = event.get("payload") or {}
+        if kind == __RG_FB__:
+            for key in ("equity", "position", "total_return", "win_rate"):
+                if key in payload and payload.get(key) is not None:
+                    try:
+                        state[key] = float(payload.get(key))
+                    except Exception:
+                        pass
+            dd_raw = payload.get("drawdown", payload.get("max_drawdown"))
+            if dd_raw is not None:
+                try:
+                    state["drawdown"] = float(dd_raw)
+                except Exception:
+                    pass
+            for key in ("trades", "fills"):
+                if key in payload and payload.get(key) is not None:
+                    try:
+                        state[key] = int(payload.get(key))
+                    except Exception:
+                        pass
+            state["pending"] = 0.0
+            if int(state.get("trades") or 0) > 0:
+                state["size_scale"] = round(max(min_scale, min(1.0, 0.5 + 0.5 * float(state.get("win_rate") or 0.0))), 6)
+            dd = float(state.get("drawdown") or 0.0)
+            if max_dd > 0 and dd >= max_dd:
+                state["halted"] = True
+            elif dd <= max_dd * 0.4:
+                state["halted"] = False
+            return state, []
+        if kind != __RG_IN__:
+            return state, []
+        ord_seq = int(state.get("orders") or 0)
+        try:
+            price = float(payload.get("price", 0.0))
+        except Exception:
+            price = 0.0
+        try:
+            target_sign = int(payload.get("target", 1 if payload.get("side") == "buy" else -1))
+        except Exception:
+            target_sign = 0
+        if target_sign not in (1, -1):
+            target_sign = 0
+        equity = float(state.get("equity") or 0.0)
+        eff_pos = float(state.get("position") or 0.0) + float(state.get("pending") or 0.0)
+        scale = float(state.get("size_scale") or 1.0)
+        reason = ""
+        delta = 0.0
+        target_pos = 0.0
+        if state.get("halted"):
+            reason = "drawdown_stop"
+        elif price <= 0:
+            reason = "invalid_price"
+        elif target_sign == 0:
+            reason = "invalid_signal"
+        else:
+            target_pos = round(target_sign * max_position * scale, 6)
+            delta = round(target_pos - eff_pos, 6)
+            if abs(delta) < 1e-9:
+                reason = "no_delta"
+            elif abs(delta) > 2.0 * max_position:
+                delta = (1.0 if delta > 0 else -1.0) * 2.0 * max_position
+            if not reason and equity > 0 and max_exposure > 0:
+                allowed = int((max_exposure * equity) // price) if price > 0 else 0
+                if abs(delta) > allowed:
+                    if allowed <= 0:
+                        reason = "exposure_limit"
+                    else:
+                        delta = (1.0 if delta > 0 else -1.0) * float(allowed)
+            if not reason and abs(delta) < 1e-9:
+                reason = "no_delta"
+        side = "buy" if delta >= 0 else "sell"
+        order_id = "ord-" + str(ord_seq)
+        state["orders"] = ord_seq + 1
+        state["last_order"] = order_id
+        if reason:
+            state["rejected"] = int(state.get("rejected") or 0) + 1
+            state["last_reason"] = reason
+            status = "REJECTED"
+            qty = 0.0
+            signed = 0.0
+        else:
+            state["approved"] = int(state.get("approved") or 0) + 1
+            state["last_reason"] = ""
+            state["pending"] = round(float(state.get("pending") or 0.0) + delta, 6)
+            status = "NEW"
+            qty = round(abs(delta), 6)
+            signed = delta
+        return state, [{"stream": __OUT__, "kind": __RG_OUTK__, "payload": {
+            "order_id": order_id, "signal_id": payload.get("signal_id"), "symbol": payload.get("symbol") or "",
+            "side": side, "qty": qty, "signed_qty": signed, "price": price, "status": status, "reason": reason,
+            "target_position": target_pos, "signal_seq": payload.get("seq"), "risk_seq": ord_seq}}]
+    return fn
+"""
+        lines += _tpl.splitlines()
+        lines = [ln.replace("__RG_IN__", q(_rg_in)).replace("__RG_FB__", q(_rg_fb)).replace("__RG_OUTK__", q(_rg_outk))
+                  .replace("__RG_MAXPOS__", repr(_rg_vals["MAXPOS"])).replace("__RG_EXPO__", repr(_rg_vals["EXPO"]))
+                  .replace("__RG_DD__", repr(_rg_vals["DD"])).replace("__RG_SCALE__", repr(_rg_vals["SCALE"])) for ln in lines]
+    elif handler == "h17":
+        (_ob_in, _ob_bar, _ob_outk) = _need_spec(b, "input_kind", "bar_kind", "output_kind", body=body, kind=kind)
+        _ob_vals = {
+            "CAP": params.get("liquidity_cap", defaults.get("liquidity_cap")),
+            "SLIP": params.get("slippage_bps", defaults.get("slippage_bps")),
+            "FEE": params.get("fee_rate", defaults.get("fee_rate")),
+            "CANCEL": params.get("cancel_after", defaults.get("cancel_after")),
+        }
+        if any(v is None for v in _ob_vals.values()):
+            raise ValueError(f"{kind} 缺少撮合参数 liquidity_cap/slippage_bps/fee_rate/cancel_after")
+        _tpl = r"""def build(params=None):
+    _p = dict(params or {})
+    liq_cap = max(1.0, float(_p.get("liquidity_cap", __OB_CAP__)))
+    slip_bps = max(0.0, float(_p.get("slippage_bps", __OB_SLIP__)))
+    fee_rate = max(0.0, float(_p.get("fee_rate", __OB_FEE__)))
+    cancel_after = max(1, int(_p.get("cancel_after", __OB_CANCEL__)))
+    def fresh():
+        return {"orders": {}, "active": [], "last_price": 0.0, "symbol": "", "next_fill": 0, "fills": 0, "partial_fills": 0, "canceled": 0, "rejected": 0, "filled_qty": 0.0, "canceled_qty": 0.0, "last_fill": None, "skipped": 0}
+    def fn(body, event, engine):
+        state = getattr(body, "state", None)
+        if not isinstance(state, dict) or "active" not in state:
+            state = fresh()
+        kind = event.get("kind")
+        payload = event.get("payload") or {}
+        if kind == __OB_IN__:
+            status = str(payload.get("status") or "NEW").upper()
+            oid = str(payload.get("order_id") or ("ord-" + str(len(state.get("orders") or {}))))
+            try:
+                qty = abs(float(payload.get("qty", 0.0)))
+                signed = float(payload.get("signed_qty", qty if payload.get("side") == "buy" else -qty))
+            except Exception:
+                state["skipped"] = int(state.get("skipped") or 0) + 1
+                return state, []
+            rec = {"order_id": oid, "signal_id": payload.get("signal_id"),
+                   "symbol": str(payload.get("symbol") or state.get("symbol") or ""),
+                   "side": str(payload.get("side") or ("buy" if signed >= 0 else "sell")),
+                   "qty": round(qty, 6), "signed_qty": signed, "remaining": round(qty, 6), "filled": 0.0,
+                   "avg_price": 0.0, "status": status, "reason": str(payload.get("reason") or ""),
+                   "created_tick": 0, "age": 0, "fills": 0}
+            orders = dict(state.get("orders") or {})
+            active = list(state.get("active") or [])
+            if status == "NEW":
+                if qty <= 0:
+                    rec["status"] = "REJECTED"
+                    rec["reason"] = "zero_qty"
+                    state["rejected"] = int(state.get("rejected") or 0) + 1
+                else:
+                    rec["status"] = "ACKED"
+                    active.append(oid)
+            elif status == "REJECTED":
+                rec["status"] = "REJECTED"
+                state["rejected"] = int(state.get("rejected") or 0) + 1
+            else:
+                state["skipped"] = int(state.get("skipped") or 0) + 1
+            orders[oid] = rec
+            state["orders"] = orders
+            state["active"] = active
+            return state, []
+        if kind != __OB_BAR__:
+            return state, []
+        try:
+            price = float(payload.get("price", state.get("last_price") or 0.0))
+        except Exception:
+            price = float(state.get("last_price") or 0.0)
+        if price <= 0:
+            return state, []
+        state["last_price"] = price
+        if payload.get("symbol") is not None:
+            state["symbol"] = str(payload.get("symbol"))
+        orders = dict(state.get("orders") or {})
+        active = list(state.get("active") or [])
+        remain_active = []
+        outs = []
+        slip = slip_bps / 10000.0
+        for oid in active:
+            rec = dict(orders.get(oid) or {})
+            if not rec or rec.get("status") not in ("ACKED", "PARTIAL"):
+                continue
+            remaining = float(rec.get("remaining") or 0.0)
+            fill_qty = min(remaining, liq_cap)
+            if fill_qty <= 0:
+                continue
+            side = rec.get("side")
+            exec_price = price * (1.0 + slip) if side == "buy" else price * (1.0 - slip)
+            fill_value = round(fill_qty * exec_price, 6)
+            fee = round(fill_value * fee_rate, 6)
+            nfill = int(state.get("next_fill") or 0)
+            new_remaining = round(remaining - fill_qty, 6)
+            prev_filled = float(rec.get("filled") or 0.0)
+            filled = round(prev_filled + fill_qty, 6)
+            rec["avg_price"] = round((float(rec.get("avg_price") or 0.0) * prev_filled + exec_price * fill_qty) / filled, 6)
+            rec["filled"] = filled
+            rec["remaining"] = new_remaining
+            rec["fills"] = int(rec.get("fills") or 0) + 1
+            status = "FILLED" if new_remaining <= 1e-9 else "PARTIAL"
+            rec["status"] = status
+            signed_qty = fill_qty if side == "buy" else -fill_qty
+            state["next_fill"] = nfill + 1
+            state["fills"] = int(state.get("fills") or 0) + 1
+            state["filled_qty"] = round(float(state.get("filled_qty") or 0.0) + fill_qty, 6)
+            if status == "PARTIAL":
+                state["partial_fills"] = int(state.get("partial_fills") or 0) + 1
+                rec["age"] = int(rec.get("age") or 0) + 1
+                if int(rec.get("age") or 0) >= cancel_after:
+                    rec["status"] = "CANCELED"
+                    rec["reason"] = "cancel_after_ticks"
+                    state["canceled"] = int(state.get("canceled") or 0) + 1
+                    state["canceled_qty"] = round(float(state.get("canceled_qty") or 0.0) + new_remaining, 6)
+                    rec["remaining"] = 0.0
+                else:
+                    remain_active.append(oid)
+            fill = {"fill_id": "fill-" + str(nfill), "order_id": oid, "signal_id": rec.get("signal_id"),
+                    "symbol": rec.get("symbol") or state.get("symbol") or "", "side": side,
+                    "qty": round(fill_qty, 6), "signed_qty": round(signed_qty, 6),
+                    "price": round(exec_price, 6), "fee": fee, "value": fill_value,
+                    "seq": payload.get("seq", 0), "ts": payload.get("ts", 0.0), "status": status}
+            state["last_fill"] = fill
+            orders[oid] = rec
+            outs.append({"stream": __OUT__, "kind": __OB_OUTK__, "payload": fill})
+        state["orders"] = orders
+        state["active"] = remain_active
+        return state, outs
+    return fn
+"""
+        lines += _tpl.splitlines()
+        lines = [ln.replace("__OB_IN__", q(_ob_in)).replace("__OB_BAR__", q(_ob_bar)).replace("__OB_OUTK__", q(_ob_outk))
+                  .replace("__OB_CAP__", repr(_ob_vals["CAP"])).replace("__OB_SLIP__", repr(_ob_vals["SLIP"]))
+                  .replace("__OB_FEE__", repr(_ob_vals["FEE"])).replace("__OB_CANCEL__", repr(_ob_vals["CANCEL"])) for ln in lines]
+    elif handler == "h18":
+        (_pa_in, _pa_bar, _pa_outk) = _need_spec(b, "input_kind", "bar_kind", "output_kind", body=body, kind=kind)
+        _pa_cash = params.get("initial_cash", defaults.get("initial_cash"))
+        if _pa_cash is None:
+            raise ValueError(f"{kind} 缺少初始资金参数 initial_cash")
+        _tpl = r"""def build(params=None):
+    _p = dict(params or {})
+    initial_cash = float(_p.get("initial_cash", __PA_CASH__))
+    def fresh():
+        return {"cash": initial_cash, "position": 0.0, "avg_cost": 0.0, "realized_pnl": 0.0, "fees": 0.0, "fills": 0, "turnover": 0.0, "last_price": 0.0, "equity": initial_cash, "peak_equity": initial_cash, "max_drawdown": 0.0, "unrealized_pnl": 0.0, "wins": 0, "losses": 0, "win_rate": 0.0, "total_return": 0.0}
+    def mark(state):
+        price = float(state.get("last_price") or 0.0)
+        pos = float(state.get("position") or 0.0)
+        avg = float(state.get("avg_cost") or 0.0)
+        cash = float(state.get("cash") or 0.0)
+        eq = round(cash + pos * price, 6)
+        peak = max(float(state.get("peak_equity") or initial_cash), eq)
+        dd = round((peak - eq) / peak, 6) if peak > 0 else 0.0
+        state["equity"] = eq
+        state["peak_equity"] = round(peak, 6)
+        state["max_drawdown"] = round(max(float(state.get("max_drawdown") or 0.0), dd), 6)
+        state["unrealized_pnl"] = round((price - avg) * pos, 6) if abs(pos) > 1e-9 else 0.0
+        state["total_return"] = round(eq / initial_cash - 1.0, 6) if initial_cash > 0 else 0.0
+        wins = int(state.get("wins") or 0)
+        losses = int(state.get("losses") or 0)
+        state["win_rate"] = round(wins / (wins + losses), 6) if (wins + losses) > 0 else 0.0
+    def emit(state, payload):
+        return [{"stream": __OUT__, "kind": __PA_OUTK__, "payload": {
+            "cash": state["cash"], "position": state["position"], "avg_cost": state["avg_cost"],
+            "realized_pnl": state["realized_pnl"], "unrealized_pnl": state["unrealized_pnl"],
+            "fees": state["fees"], "fills": state["fills"], "turnover": state["turnover"],
+            "last_price": state["last_price"], "equity": state["equity"], "peak_equity": state["peak_equity"],
+            "max_drawdown": state["max_drawdown"], "total_return": state["total_return"],
+            "wins": state["wins"], "losses": state["losses"], "win_rate": state["win_rate"],
+            "seq": payload.get("seq", 0), "ts": payload.get("ts", 0.0)}}]
+    def fn(body, event, engine):
+        state = getattr(body, "state", None)
+        if not isinstance(state, dict) or "equity" not in state:
+            state = fresh()
+        kind = event.get("kind")
+        payload = event.get("payload") or {}
+        if kind == __PA_IN__:
+            try:
+                signed_qty = float(payload.get("signed_qty", 0.0))
+                price = float(payload.get("price", 0.0))
+                fee = float(payload.get("fee", 0.0) or 0.0)
+            except Exception:
+                return state, []
+            if abs(signed_qty) < 1e-12 or price <= 0:
+                return state, []
+            prev_pos = float(state.get("position") or 0.0)
+            avg = float(state.get("avg_cost") or 0.0)
+            realized = 0.0
+            if abs(prev_pos) < 1e-12 or (prev_pos > 0) == (signed_qty > 0):
+                new_pos = prev_pos + signed_qty
+                avg = (abs(prev_pos) * avg + abs(signed_qty) * price) / abs(new_pos) if abs(new_pos) > 1e-12 else 0.0
+            else:
+                close_qty = min(abs(signed_qty), abs(prev_pos))
+                direction = 1.0 if prev_pos > 0 else -1.0
+                realized = (price - avg) * close_qty * direction
+                state["realized_pnl"] = round(float(state.get("realized_pnl") or 0.0) + realized, 6)
+                if realized > 1e-12:
+                    state["wins"] = int(state.get("wins") or 0) + 1
+                elif realized < -1e-12:
+                    state["losses"] = int(state.get("losses") or 0) + 1
+                new_pos = prev_pos + signed_qty
+                if abs(new_pos) < 1e-12:
+                    new_pos = 0.0
+                    avg = 0.0
+                elif (new_pos > 0) != (prev_pos > 0):
+                    avg = price
+            state["position"] = round(new_pos, 6)
+            state["avg_cost"] = round(avg, 6)
+            state["cash"] = round(float(state.get("cash") or 0.0) - signed_qty * price - fee, 6)
+            state["fees"] = round(float(state.get("fees") or 0.0) + fee, 6)
+            state["fills"] = int(state.get("fills") or 0) + 1
+            state["turnover"] = round(float(state.get("turnover") or 0.0) + abs(signed_qty) * price, 6)
+            if float(state.get("last_price") or 0.0) <= 0:
+                state["last_price"] = price
+            mark(state)
+            return state, emit(state, payload)
+        if kind == __PA_BAR__:
+            try:
+                price = float(payload.get("price", 0.0))
+            except Exception:
+                return state, []
+            if price > 0:
+                state["last_price"] = price
+            mark(state)
+            return state, emit(state, payload)
+        return state, []
+    return fn
+"""
+        lines += _tpl.splitlines()
+        lines = [ln.replace("__PA_IN__", q(_pa_in)).replace("__PA_BAR__", q(_pa_bar)).replace("__PA_OUTK__", q(_pa_outk))
+                  .replace("__PA_CASH__", repr(_pa_cash)) for ln in lines]
+    elif handler == "h19":
+        (_pm_in, _pm_outk) = _need_spec(b, "input_kind", "output_kind", body=body, kind=kind)
+        _tpl = r"""def build(params=None):
+    _p = dict(params or {})
+    def fresh():
+        return {"perf_id": 0, "snapshots": 0, "equity": 0.0, "position": 0.0, "max_drawdown": 0.0, "total_return": 0.0, "win_rate": 0.0, "trades": 0, "wins": 0, "losses": 0, "realized_pnl": 0.0, "fees": 0.0, "fills": 0, "turnover": 0.0, "last_perf": {}}
+    def fn(body, event, engine):
+        state = getattr(body, "state", None)
+        if not isinstance(state, dict) or "perf_id" not in state:
+            state = fresh()
+        if event.get("kind") != __PM_IN__:
+            return state, []
+        payload = event.get("payload") or {}
+        def _f(key, default=0.0):
+            try:
+                return float(payload.get(key) if payload.get(key) is not None else default)
+            except Exception:
+                return float(default)
+        def _i(key, default=0):
+            try:
+                return int(payload.get(key) if payload.get(key) is not None else default)
+            except Exception:
+                return int(default)
+        pid = int(state.get("perf_id") or 0)
+        wins = _i("wins", 0)
+        losses = _i("losses", 0)
+        state["perf_id"] = pid + 1
+        state["snapshots"] = int(state.get("snapshots") or 0) + 1
+        state["equity"] = round(_f("equity", 0.0), 6)
+        state["position"] = round(_f("position", 0.0), 6)
+        state["max_drawdown"] = round(_f("max_drawdown", 0.0), 6)
+        state["total_return"] = round(_f("total_return", 0.0), 6)
+        state["win_rate"] = round(_f("win_rate", 0.0), 6)
+        state["wins"] = wins
+        state["losses"] = losses
+        state["trades"] = wins + losses
+        state["realized_pnl"] = round(_f("realized_pnl", 0.0), 6)
+        state["fees"] = round(_f("fees", 0.0), 6)
+        state["fills"] = _i("fills", 0)
+        state["turnover"] = round(_f("turnover", 0.0), 6)
+        perf = {"perf_id": pid, "equity": state["equity"], "position": state["position"],
+                "max_drawdown": state["max_drawdown"], "total_return": state["total_return"],
+                "win_rate": state["win_rate"], "trades": state["trades"], "wins": wins, "losses": losses,
+                "realized_pnl": state["realized_pnl"], "fees": state["fees"], "fills": state["fills"],
+                "turnover": state["turnover"], "seq": payload.get("seq", 0), "ts": payload.get("ts", 0.0)}
+        state["last_perf"] = perf
+        return state, [{"stream": __OUT__, "kind": __PM_OUTK__, "payload": perf}]
+    return fn
+"""
+        lines += _tpl.splitlines()
+        lines = [ln.replace("__PM_IN__", q(_pm_in)).replace("__PM_OUTK__", q(_pm_outk)) for ln in lines]
+    elif handler == "h20":
+        (_ed_in, _ed_timer, _ed_outk) = _need_spec(b, "input_kind", "timer_kind", "output_kind", body=body, kind=kind)
+        _ed_delay = params.get("delay", defaults.get("delay"))
+        _ed_cap = params.get("capacity", defaults.get("capacity"))
+        if _ed_delay is None or _ed_cap is None:
+            raise ValueError(f"{kind} 缺少延迟参数 delay/capacity")
+        _tpl = r"""def build(params=None):
+    _p = dict(params or {})
+    lag = max(1, int(_p.get("delay", __ED_DELAY__)))
+    cap = max(1, int(_p.get("capacity", __ED_CAP__)))
+    def fresh():
+        return {"tick": 0, "queue": [], "enqueued": 0, "dequeued": 0, "overflow": 0, "skipped": 0, "released": 0, "last_feedback": {}}
+    def fn(body, event, engine):
+        state = getattr(body, "state", None)
+        if not isinstance(state, dict) or "queue" not in state:
+            state = fresh()
+        kind = event.get("kind")
+        payload = event.get("payload") or {}
+        if kind == __ED_IN__:
+            q = list(state.get("queue") or [])
+            if len(q) >= cap:
+                state["overflow"] = int(state.get("overflow") or 0) + 1
+                return state, []
+            tick = int(state.get("tick") or 0)
+            q.append({"due": tick + lag, "queued_tick": tick, "payload": dict(payload)})
+            state["queue"] = q
+            state["enqueued"] = int(state.get("enqueued") or 0) + 1
+            return state, []
+        if kind != __ED_TIMER__:
+            return state, []
+        if str(payload.get("body_id") or "") != str(getattr(body, "id", "")):
+            state["skipped"] = int(state.get("skipped") or 0) + 1
+            return state, []
+        tick = int(state.get("tick") or 0) + 1
+        state["tick"] = tick
+        q = list(state.get("queue") or [])
+        due = [it for it in q if int((it or {}).get("due", 0)) <= tick]
+        if not due:
+            return state, []
+        state["queue"] = [it for it in q if int((it or {}).get("due", 0)) > tick]
+        outs = []
+        for it in due:
+            p = dict((it or {}).get("payload") or {})
+            p["released_tick"] = tick
+            p["queued_tick"] = int((it or {}).get("queued_tick") or 0)
+            p["delay_ticks"] = lag
+            state["dequeued"] = int(state.get("dequeued") or 0) + 1
+            state["released"] = int(state.get("released") or 0) + 1
+            state["last_feedback"] = p
+            outs.append({"stream": __OUT__, "kind": __ED_OUTK__, "payload": p})
+        return state, outs
+    return fn
+"""
+        lines += _tpl.splitlines()
+        lines = [ln.replace("__ED_IN__", q(_ed_in)).replace("__ED_TIMER__", q(_ed_timer)).replace("__ED_OUTK__", q(_ed_outk))
+                  .replace("__ED_DELAY__", repr(_ed_delay)).replace("__ED_CAP__", repr(_ed_cap)) for ln in lines]
     elif fn_ref in ("meta.generator", "terminal.display"):
         lines += [f"FN_REF = {q(fn_ref)}", "RESIDENT_KERNEL = True", "", "def build(params=None):", "    def fn(body, event, engine):", "        raise RuntimeError('常驻内核由运行期绑定，不经生成业务算子执行')", "    return fn"]
     else:

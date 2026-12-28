@@ -1,0 +1,50 @@
+# 参数组 · 设计器统一体（TXT-36/57）：画布是 state，用户操作是 DesignerCommand 事件，渲染是 DesignerRenderFrame 产出。
+id: workbench.designer
+role: 设计角色
+version: 1.0.0
+category: designer
+fn: sdk.workbench.designer
+effects: [StateUpdate, EventProduce]
+modules:
+  subscribe: true
+  produce: true
+  timer: true
+  snapshot: true
+  observe: true
+  view: true
+  ui: true
+  persist: true
+  control: true
+params: {}
+
+state:
+  schema: workbench.designer.state
+  version: 1.0.0
+  fields: [commands, last_action, last_render]
+
+subscribe:
+  - stream: designer.commands
+    filter: {kind: DesignerCommand}
+    backpressure: block
+
+produce:
+  - stream: designer.render.frames
+    payload: snapshot
+
+timer: []
+children: []
+
+pos: { x: 40, y: 80, slot: 0 }
+
+ui:
+  title: title
+  role: role
+  fn: fn
+  state: { field: state }
+  in_port: { field: subscribe }
+  out_port: { field: produce }
+
+behavior:
+  kind: workbench_designer
+  input_kind: DesignerCommand
+  output_kind: DesignerRenderFrame

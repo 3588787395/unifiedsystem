@@ -39,7 +39,7 @@ ROOT = Path(__file__).resolve().parent
 DEFAULT_CONFIG_DIR = ROOT / "config"
 DEFAULT_ARTIFACT_DIR = ROOT / "artifacts"
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
-BEHAVIOR_KINDS = ("rolling_indicator", "tick_source", "factor_sink", "delta_source", "recorder", "exec_order", "factor_perf", "signal_source", "delay_feedback", "materializer", "dashboard_view", "signal_pool", "test_runner", "workbench_designer", "workbench_registry")
+BEHAVIOR_KINDS = ("rolling_indicator", "tick_source", "factor_sink", "delta_source", "recorder", "exec_order", "factor_perf", "signal_source", "delay_feedback", "materializer", "dashboard_view", "signal_pool", "test_runner", "workbench_designer", "workbench_registry", "trading_signal", "risk_gate", "order_book", "position_account", "performance_metrics", "event_delay")
 # 各 behavior 生成模板实际消费的 params 键白名单：未知键写入不会生效，必须拒绝（防空壳/静默失效配置）
 BEHAVIOR_ALLOWED_PARAMS: dict[str, frozenset[str]] = {
     "rolling_indicator": frozenset({"window"}),
@@ -57,6 +57,12 @@ BEHAVIOR_ALLOWED_PARAMS: dict[str, frozenset[str]] = {
     "test_runner": frozenset(),
     "workbench_designer": frozenset(),
     "workbench_registry": frozenset(),
+    "trading_signal": frozenset(),
+    "risk_gate": frozenset({"max_position", "max_exposure_ratio", "max_drawdown_stop", "min_size_scale"}),
+    "order_book": frozenset({"liquidity_cap", "slippage_bps", "fee_rate", "cancel_after"}),
+    "position_account": frozenset({"initial_cash"}),
+    "performance_metrics": frozenset(),
+    "event_delay": frozenset({"delay", "capacity"}),
 }
 INDICATORS = ("rsi", "sma", "ema")
 MODULES_DEFAULT = {k: True for k in ("subscribe", "produce", "timer", "snapshot", "observe", "view", "ui", "persist", "control")}
@@ -187,16 +193,16 @@ def validate_behavior(body: dict[str, Any]) -> list[str]:
     prod = _stream_names(body.get("produce"))
     timers = body.get("timer") if isinstance(body.get("timer"), list) else []
     # 每类 behavior 的最低能力契约：结构合法但永远无法产出的配置必须拒绝（防空壳）
-    timer_kinds = ("tick_source", "delta_source", "signal_source", "delay_feedback", "signal_pool")
+    timer_kinds = ("tick_source", "delta_source", "signal_source", "delay_feedback", "signal_pool", "event_delay")
     if kind in timer_kinds:
         if not timers:
             errors.append(f"behavior.kind={kind} 必须有 timer（无 timer 永不触发）")
         if not _subscribes_timer(body) and not (kind == "signal_pool" and str(body.get("id") or "").startswith("tpl.")):
             errors.append(f"behavior.kind={kind} 必须订阅 engine.to_bus 的 TimerEvent")
-    inflow_kinds = ("rolling_indicator", "recorder", "factor_sink", "materializer", "dashboard_view", "exec_order", "factor_perf", "test_runner", "signal_pool", "workbench_designer", "workbench_registry")
+    inflow_kinds = ("rolling_indicator", "recorder", "factor_sink", "materializer", "dashboard_view", "exec_order", "factor_perf", "test_runner", "signal_pool", "workbench_designer", "workbench_registry", "trading_signal", "risk_gate", "order_book", "position_account", "performance_metrics", "event_delay")
     if kind in inflow_kinds and not sub:
         errors.append(f"behavior.kind={kind} 必须有 subscribe 输入")
-    outflow_kinds = ("rolling_indicator", "tick_source", "delta_source", "signal_source", "delay_feedback", "signal_pool", "materializer", "dashboard_view", "exec_order", "factor_perf", "test_runner", "workbench_designer", "workbench_registry")
+    outflow_kinds = ("rolling_indicator", "tick_source", "delta_source", "signal_source", "delay_feedback", "signal_pool", "materializer", "dashboard_view", "exec_order", "factor_perf", "test_runner", "workbench_designer", "workbench_registry", "trading_signal", "risk_gate", "order_book", "position_account", "performance_metrics", "event_delay")
     if kind in outflow_kinds and not prod:
         errors.append(f"behavior.kind={kind} 必须有 produce 输出")
     if kind in ("recorder", "factor_sink") and prod:
@@ -323,6 +329,49 @@ def validate_behavior(body: dict[str, Any]) -> list[str]:
             errors.append(f"behavior.kind={kind} 的 input_kind={in_kind!r} 必须出现在订阅 filter.kind={sub_kinds} 中（否则事件永不触发）")
         if not str(b.get("output_kind") or "").strip():
             errors.append(f"behavior.kind={kind} 必须声明非空 output_kind")
+    elif kind in ("trading_signal", "risk_gate", "order_book", "position_account", "performance_metrics", "event_delay"):
+        params = body.get("params") if isinstance(body.get("params"), dict) else {}
+        sub_kinds = [item.get("filter", {}).get("kind") for item in body.get("subscribe") or []
+                     if isinstance(item, dict) and isinstance(item.get("filter"), dict)]
+        required_keys = {
+            "trading_signal": ("input_kind", "factor_kind", "factor_field", "output_kind"),
+            "risk_gate": ("input_kind", "feedback_kind", "output_kind"),
+            "order_book": ("input_kind", "bar_kind", "output_kind"),
+            "position_account": ("input_kind", "bar_kind", "output_kind"),
+            "performance_metrics": ("input_kind", "output_kind"),
+            "event_delay": ("input_kind", "timer_kind", "output_kind"),
+        }[kind]
+        for key in required_keys:
+            if not str(b.get(key) or "").strip():
+                errors.append(f"behavior.kind={kind} 必须声明非空 behavior.{key}")
+            elif key.endswith("_kind") and key != "output_kind" and str(b.get(key)) not in sub_kinds:
+                errors.append(f"behavior.kind={kind} 的 behavior.{key}={b.get(key)!r} 必须出现在订阅 filter.kind={sub_kinds} 中（否则永不触发）")
+        if kind == "risk_gate":
+            _check_int_param(errors, params, "max_position", 1)
+            for key in ("max_exposure_ratio", "max_drawdown_stop", "min_size_scale"):
+                _check_number_param(errors, params, key)
+            if _is_number(params.get("max_exposure_ratio")) and not (0.0 <= float(params["max_exposure_ratio"]) <= 1.0):
+                errors.append("params.max_exposure_ratio 必须在 [0, 1]")
+            if _is_number(params.get("max_drawdown_stop")) and not (0.0 <= float(params["max_drawdown_stop"]) <= 1.0):
+                errors.append("params.max_drawdown_stop 必须在 [0, 1]")
+            if _is_number(params.get("min_size_scale")) and not (0.0 <= float(params["min_size_scale"]) <= 1.0):
+                errors.append("params.min_size_scale 必须在 [0, 1]")
+        elif kind == "order_book":
+            _check_int_param(errors, params, "liquidity_cap", 1)
+            _check_int_param(errors, params, "cancel_after", 1)
+            for key in ("slippage_bps", "fee_rate"):
+                _check_number_param(errors, params, key)
+            if _is_number(params.get("slippage_bps")) and float(params["slippage_bps"]) < 0:
+                errors.append("params.slippage_bps 不能为负")
+            if _is_number(params.get("fee_rate")) and float(params["fee_rate"]) < 0:
+                errors.append("params.fee_rate 不能为负")
+        elif kind == "position_account":
+            _check_number_param(errors, params, "initial_cash")
+            if _is_number(params.get("initial_cash")) and float(params["initial_cash"]) <= 0:
+                errors.append("params.initial_cash 必须 > 0")
+        elif kind == "event_delay":
+            _check_int_param(errors, params, "delay", 1)
+            _check_int_param(errors, params, "capacity", 1)
     elif kind == "signal_pool":
         params = body.get("params") if isinstance(body.get("params"), dict) else {}
         _check_int_param(errors, params, "capacity", 1)

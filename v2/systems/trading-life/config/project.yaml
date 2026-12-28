@@ -1,0 +1,42 @@
+namespace: v2.trading-life
+version: 0.1.0
+generated_by: meta.self
+targets:
+- headless-script
+- ui-package
+visual_templates:
+  default_console:
+    applies_to:
+    - delay
+    - exec
+    - generator
+    - materializer
+    - operator
+    - pool
+    - sink
+    - source
+    - terminal
+    - tester
+    - view
+    - designer
+    - registry
+    - default
+    - factor
+    - other
+    slot_schema:
+      title: str
+    defaults:
+      title: 默认视图
+    render: title
+    self_test: render(title) == '默认视图'
+    anomaly_rules:
+    - title == ''
+    given_state:
+    - title: 默认视图
+    - title: ''
+    expected_elements:
+    - - 默认视图
+    - - ''
+    expected_anomalies:
+    - []
+    - - 0

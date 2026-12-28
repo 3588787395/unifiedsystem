@@ -1,0 +1,22 @@
+{
+  "schema": "definition-tests.v1",
+  "body_id": "order_book",
+  "definition_version": "1.0.0",
+  "cases": [
+    {
+      "name": "order_book::contract",
+      "kind": "contract",
+      "source": "definition:body.yaml"
+    },
+    {
+      "name": "order_book::snapshot",
+      "kind": "snapshot",
+      "source": "definition:body.yaml"
+    },
+    {
+      "name": "order_book::property",
+      "kind": "property",
+      "source": "definition:body.yaml"
+    }
+  ]
+}

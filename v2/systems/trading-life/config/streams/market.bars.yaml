@@ -1,0 +1,7 @@
+# 活交易链流契约 · market.bars
+name: market.bars
+schema: Bar
+payloadSemantics: snapshot
+partitionKey: symbol
+backpressure: block
+capacity: 4096

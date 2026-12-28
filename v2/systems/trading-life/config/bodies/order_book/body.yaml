@@ -1,0 +1,73 @@
+id: order_book
+role: 订单簿与撮合
+version: 1.0.0
+category: exec
+fn: sdk.trade.orderbook
+effects:
+- StateUpdate
+- EventProduce
+modules:
+  subscribe: true
+  produce: true
+  timer: true
+  snapshot: true
+  observe: true
+  view: true
+  ui: true
+  persist: true
+  control: true
+params:
+  liquidity_cap: 50
+  slippage_bps: 5.0
+  fee_rate: 0.0003
+  cancel_after: 8
+state:
+  schema: trade.orderbook
+  version: 1.0.0
+  fields:
+  - orders
+  - active
+  - last_price
+  - symbol
+  - next_fill
+  - fills
+  - partial_fills
+  - canceled
+  - rejected
+  - filled_qty
+  - canceled_qty
+  - last_fill
+  - skipped
+subscribe:
+- stream: trade.orders
+  filter:
+    kind: OrderEvent
+  backpressure: block
+- stream: market.bars
+  filter:
+    kind: BarEvent
+  backpressure: block
+produce:
+- stream: exec.fills
+  payload: snapshot
+timer: []
+children: []
+pos:
+  x: 840
+  y: 200
+  slot: 4
+ui:
+  title: true
+  role: true
+  fn: true
+  state:
+    field: state
+  in_port:
+    field: subscribe
+  out_port:
+    field: produce
+behavior:
+  kind: order_book
+  input_kind: OrderEvent
+  bar_kind: BarEvent
+  output_kind: FillEvent

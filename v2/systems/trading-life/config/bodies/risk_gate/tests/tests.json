@@ -1,0 +1,22 @@
+{
+  "schema": "definition-tests.v1",
+  "body_id": "risk_gate",
+  "definition_version": "1.0.0",
+  "cases": [
+    {
+      "name": "risk_gate::contract",
+      "kind": "contract",
+      "source": "definition:body.yaml"
+    },
+    {
+      "name": "risk_gate::snapshot",
+      "kind": "snapshot",
+      "source": "definition:body.yaml"
+    },
+    {
+      "name": "risk_gate::property",
+      "kind": "property",
+      "source": "definition:body.yaml"
+    }
+  ]
+}

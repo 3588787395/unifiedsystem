@@ -1,0 +1,6 @@
+name: designer.commands
+schema: DesignerCommand
+payloadSemantics: command
+partitionKey: designer
+backpressure: block
+capacity: 4096

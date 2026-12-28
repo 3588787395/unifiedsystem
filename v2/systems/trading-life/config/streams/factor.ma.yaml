@@ -1,0 +1,7 @@
+# 活交易链流契约 · factor.ma
+name: factor.ma
+schema: Factor
+payloadSemantics: snapshot
+partitionKey: symbol
+backpressure: block
+capacity: 1024

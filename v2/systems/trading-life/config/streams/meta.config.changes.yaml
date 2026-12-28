@@ -1,0 +1,7 @@
+# 流契约 · 元统一体配置变更（写入 = 配置线，唯一入口）
+name: meta.config.changes
+schema: body[8]
+payloadSemantics: command
+partitionKey: bodyId
+backpressure: block
+capacity: 4096

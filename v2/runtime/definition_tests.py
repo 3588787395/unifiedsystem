@@ -61,6 +61,25 @@ def _property_event_sequence(body: dict[str, Any], body_id: str, version: str, c
         fn_obj = None
     except Exception as exc:
         return False, f"属性测试 fn 构造失败: {type(exc).__name__}: {exc}"
+    if fn_obj is None and config_dir and str(body.get("fn") or "") not in ("meta.generator", "terminal.display"):
+        # 纯配置新增算子：行为 DSL 生成产物按 body.id 加载（不要求手写 operators.factory 注册条目）
+        try:
+            from types import SimpleNamespace as _SN
+            from ..resources.loader import ResourceLoader
+            _cfg = Path(config_dir).resolve()
+            for _cand in (_cfg.parent / "artifacts", _cfg / "artifacts"):
+                if _cand.is_dir() and (_cand / f"{body_id}.generated.py").exists():
+                    _loader = ResourceLoader({}, artifacts_dir=_cand)
+                    fn_obj = _loader.lookup_body(body)
+                    break
+            if fn_obj is not None:
+                _probe = SimpleNamespace(id=body_id, state={}, params=body.get("params") or {})
+                _st, _o = fn_obj(_probe, {"kind": "__DefinitionProbe__", "payload": {}}, None)
+                if not isinstance(_st, dict) or not isinstance(_o, list):
+                    return False, f"生成产物属性探针返回值非法: {type(_st).__name__}/{type(_o).__name__}"
+                json.dumps(_st, ensure_ascii=False, sort_keys=True)
+        except Exception as exc:
+            return False, f"属性测试生成产物加载失败: {type(exc).__name__}: {exc}"
     if fn_obj is None:
         _fn_name = str(body.get("fn") or "")
         _builtin = {"meta.generator": {"meta.self"}, "terminal.display": {"term.display"}}

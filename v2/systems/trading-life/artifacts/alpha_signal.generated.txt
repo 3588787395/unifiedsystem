@@ -1,0 +1,7 @@
+// GENERATED - DO NOT EDIT
+// body: alpha_signal@1.0.0
+// source: bodies/alpha_signal/body.yaml
+// generator: meta.self v1.0.0
+
+{"children":[],"definition":{"contract":{"effects":["StateUpdate","EventProduce"],"fnRef":"sdk.trade.alpha"},"id":"alpha_signal","produce":{"streams":[{"payload":"snapshot","stream":"trade.signals"}]},"role":"信号生成","selftest":{"suite":["contract","snapshot","property"]},"state":{"migration":null,"schema":"trade.signal","version":"1.0.0"},"subscribe":{"streams":[{"backpressure":"block","filter":{"kind":"BarEvent"},"stream":"market.bars"},{"backpressure":"block","filter":{"kind":"FactorEvent"},"stream":"factor.ma"}]},"timer":null,"ui":{"paramSchema":{},"ui":{"fn":true,"in_port":{"field":"subscribe"},"out_port":{"field":"produce"},"role":true,"state":{"field":"state"},"title":true}},"version":"1.0.0"},"source":"bodies/alpha_signal/body.yaml"}
+hash: sha256:38e84db6dffc63ef4e65ac031d9a7edb00a86669c56b2c66030d5b72d6fedb1c
