@@ -4,9 +4,9 @@
   "resolve_commit": "git rev-parse stable-candidate-r57^{commit}",
   "scope": "R57 audit fixes: 承接 VERDICT-100 可闭环项 R100-05/06/07/09/11/12——audit README 登记 VERDICT-100、R100-06 clean-clone 复跑基线刷新（L1=12/L2=3/L3=30/L4=62/L5=3、pytest 990、锁失配如实记录）、R100-07 连线双口径（API topology.edges 35 vs 视图连接线 22；默认 51/33）、R100-09 删除 operators 三服务旧兼容 factory 条目并保持 G5 legacy=0、R100-11 前端 9 静态文件分层/边界静态检查（物理拆分未实施如实登记）、R100-05 Chromium H/WB/VIZ 真实回放证据 `v2/evidence/h-wb-r119-20261229/`；R100-08/10 冻结核心改动待人类书面审批；稳定版仍 FAIL。",
   "seal_lock_sha256": "a7aeaaf93d61d0d411753c5c8b2afb41ea06b1861ecd574389a0270831574e48",
-  "manifest_sha256": "dd31132a3bfabb462e394cf888e4fe1da6efebe45c945811f4bdd279524501e4",
+  "manifest_sha256": "27ed67ceea6eb501f1fc240a41a1034b083d87dac1c0995c89b4172004a7bfb8",
   "manifest_file": "v2/evidence/stable-review/MANIFEST.json",
-  "reproduce_expected_sha256": "9cfd6528e9162afdea06dea9c34abde8c56892b9514136f3a02938443c3af8b0",
+  "reproduce_expected_sha256": "964502d78ef9bf1326484abf2b423e758e938290bfd22f2a9dbaa5c17d42392c",
   "hosted_archive": null,
   "invalidated_by": [
     "any commit not reachable from candidate tag",
