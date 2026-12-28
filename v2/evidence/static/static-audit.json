@@ -6,7 +6,7 @@
       "engine",
       "meta"
     ],
-    "core_file_count": 24,
+    "core_file_count": 25,
     "core_files": [
       {
         "group": "engine",
@@ -59,8 +59,8 @@
       {
         "group": "meta",
         "path": "v2/meta/canvas.py",
-        "sha256": "bc7a2ee671a86e320e7de74b98382536876d8d65177d5d1d66d6e8acdc9337dc",
-        "lines": 93
+        "sha256": "42f89526c0fd03b85717b78f35fcce98791d570d91538dece8e0c4ce33e41d4f",
+        "lines": 95
       },
       {
         "group": "meta",
@@ -77,14 +77,20 @@
       {
         "group": "meta",
         "path": "v2/meta/meta_body.py",
-        "sha256": "d52c1f78f00988d49adc6319fc32205667cddae9fdbe2f561b72fbbd182173f5",
-        "lines": 382
+        "sha256": "4cabab20816112899d8bb78b1b3b499246a5e1d600bf4a2d24d8ecdc034cd2db",
+        "lines": 397
       },
       {
         "group": "meta",
         "path": "v2/meta/resolver.py",
         "sha256": "5e2053214467c5d7dfeaaab9b2c7e4827be2eb4ce0ca83641c627be44bb7ae99",
         "lines": 41
+      },
+      {
+        "group": "meta",
+        "path": "v2/meta/runtime.py",
+        "sha256": "929286ab202be706431e63898efc303874fddac6471d58b7e186b57b05301597",
+        "lines": 8
       },
       {
         "group": "meta",
@@ -181,7 +187,7 @@
     "files": [
       {
         "path": "v2/meta/meta_body.py",
-        "sha256": "d52c1f78f00988d49adc6319fc32205667cddae9fdbe2f561b72fbbd182173f5",
+        "sha256": "4cabab20816112899d8bb78b1b3b499246a5e1d600bf4a2d24d8ecdc034cd2db",
         "imports": [
           "__future__",
           "json",
@@ -191,6 +197,7 @@
           "v2.meta.codegen",
           "v2.meta.core.hash",
           "v2.meta.core.protocol",
+          "v2.meta.engine.envelope",
           "v2.meta.seal.body_form",
           "v2.meta.seal.formation",
           "v2.meta.seal.properties",
@@ -241,9 +248,11 @@
       },
       {
         "path": "v2/meta/canvas.py",
-        "sha256": "bc7a2ee671a86e320e7de74b98382536876d8d65177d5d1d66d6e8acdc9337dc",
+        "sha256": "42f89526c0fd03b85717b78f35fcce98791d570d91538dece8e0c4ce33e41d4f",
         "imports": [
           "__future__",
+          "hashlib",
+          "json",
           "typing",
           "v2.meta.core.hash",
           "v2.meta.ui"
@@ -320,6 +329,7 @@
         "v2/meta/config_loader.py",
         "v2/meta/meta_body.py",
         "v2/meta/resolver.py",
+        "v2/meta/runtime.py",
         "v2/seal/__init__.py",
         "v2/seal/body_form.py",
         "v2/seal/escape_gate.py",

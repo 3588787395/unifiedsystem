@@ -84,7 +84,7 @@
 - `test_stage3_stage4_growth.py` — 5 用例，sha256 `dced4ec7544c645e…`，mtime_ns `1797905344550274000`
 - `test_r9_ui_backend.py` — 4 用例，sha256 `fe8df966488edae3…`，mtime_ns `1797914107348024000`
 - `test_boundary_visual_sync.py` — 5 用例，sha256 `98aa37c95acab9b3…`，mtime_ns `1798185639759864000`
-- `test_unittest_protocol_bridge.py` — 11 用例，sha256 `55acb812327c1e60…`，mtime_ns `1798394778204696000`
+- `test_unittest_protocol_bridge.py` — 11 用例，sha256 `0b24298efdca973d…`，mtime_ns `1798417878850286000`
 - `test_audit_concurrency_persistence.py` — 4 用例，sha256 `32690896b884eaf5…`，mtime_ns `1797905344550274000`
 - `test_h_wb_backend_depth.py` — 9 用例，sha256 `e1fb387981642fa5…`，mtime_ns `1797914058485611000`
 - `test_stage3_live_and_stage4_independent.py` — 8 用例，sha256 `50d42678ec33bf1e…`，mtime_ns `1798185639743638000`

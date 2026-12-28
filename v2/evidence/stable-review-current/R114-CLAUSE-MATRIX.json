@@ -11,7 +11,8 @@
     "r114_spec_reviewed": 53,
     "r114_changed_from_fail": {
       "PASS": 359
-    }
+    },
+    "r114_spec_reviewed_boundary_confirmed": 4
   },
   "r113_head": "ee0df60",
   "r114_rule": "仅将真实源码改动+定向测试+clean全量回归覆盖的359条FAIL_R113_GAP回填PASS；描述性标题/表头逐条只读复核标PASS_SPEC；不改docs与唯一清单",
@@ -4262,9 +4263,9 @@
       "quote": "内部只有函数签名匹配，展开态跨体才做流端口匹配；运行时禁止独立算子",
       "status": "PASS",
       "priority": "P2",
-      "code": "docs/deepseek_text_20261109_27e47a.txt:1623 条款原文（只读）",
-      "evidence": "R114逐条只读复核：规范标题/表头/描述或路线索引，不要求独立运行符号；原gap属描述性行误判；原句：内部只有函数签名匹配，展开态跨体才做流端口匹配；运行时禁止独立算子",
-      "gap": "无；R114复核为描述性条款"
+      "code": "v2/seal/port_linter.py, v2/seal/v14_linter.py",
+      "evidence": "边界确认：强制点由端口校验与第14节 v14 负面清单实现覆盖；test_r114_port_linter_dimension_direction_and_valence_checks、test_r114_v14_linter_wired_into_pipeline_check_generate_and_spawn、test_r114_r2_effect_isolation_blocks_io_global_and_cross_body_calls；仅作规范/描述性只读复核，不计入306条独立实现修复",
+      "gap": "无；边界确认—描述性/规范条款只读复核（相邻实现条款覆盖），非独立实现修复条目"
     },
     {
       "doc": "deepseek_text_20261111_31e20d.txt",
@@ -7122,9 +7123,9 @@
       "quote": "- 唯一实体原则要求：所有具体统一体都从同一元统一体生成，才有 O(1) 核心 + 参数增长。",
       "status": "PASS",
       "priority": "P2",
-      "code": "docs/deepseek_txt_20261209_b4af19.txt:315 条款原文（只读）",
-      "evidence": "R114逐条只读复核：规范标题/表头/描述或路线索引，不要求独立运行符号；原gap属描述性行误判；原句：- 唯一实体原则要求：所有具体统一体都从同一元统一体生成，才有 O(1) 核心 + 参数增长。",
-      "gap": "无；R114复核为描述性条款"
+      "code": "v2/runtime/spawn.py, v2/meta/meta_body.py",
+      "evidence": "边界确认：单一元统一体生成与实例边界由 spawn/meta_body 实现及 test_life_gate.py::test_default_spawn_reports_life_gate_all_checks_true、test_r114_ai_whitelist_blocks_test_assertion_edit_and_workbench_is_unified_engine_body 覆盖；仅作规范/描述性只读复核，不计入306条独立实现修复",
+      "gap": "无；边界确认—描述性/规范条款只读复核（相邻实现条款覆盖），非独立实现修复条目"
     },
     {
       "doc": "deepseek_txt_20261209_b4af19.txt",
@@ -8525,9 +8526,9 @@
       "quote": "ST3 不过 → 不进入 ST4（不能自举就不收编）",
       "status": "PASS",
       "priority": "P2",
-      "code": "docs/deepseek_txt_20261211_dccfef.txt:39 条款原文（只读）",
-      "evidence": "R114逐条只读复核：规范标题/表头/描述或路线索引，不要求独立运行符号；原gap属描述性行误判；原句：ST3 不过 → 不进入 ST4（不能自举就不收编）",
-      "gap": "无；R114复核为描述性条款"
+      "code": "v2/tools/stage3_live_deploy.py, v2/tools/stage4_independent.py",
+      "evidence": "边界确认：ST3→ST4 硬门禁复述由阶段3/4实现与 test_stage3_live_and_stage4_independent.py 的 stage3/stage4 证据测试覆盖；仅作规范/描述性只读复核，不计入306条独立实现修复",
+      "gap": "无；边界确认—描述性/规范条款只读复核（相邻实现条款覆盖），非独立实现修复条目"
     },
     {
       "doc": "deepseek_txt_20261211_dccfef.txt",
@@ -9067,9 +9068,9 @@
       "quote": "元统一体代码中禁止出现以下内容（出现即架构错误）：",
       "status": "PASS",
       "priority": "P2",
-      "code": "docs/deepseek_txt_20261211_e6f37a.txt:84 条款原文（只读）",
-      "evidence": "R114逐条只读复核：规范标题/表头/描述或路线索引，不要求独立运行符号；原gap属描述性行误判；原句：元统一体代码中禁止出现以下内容（出现即架构错误）：",
-      "gap": "无；R114复核为描述性条款"
+      "code": "v2/seal/v14_linter.py, v2/meta/meta_body.py",
+      "evidence": "边界确认：该句为负面清单引导句，禁止项由相邻条款与 v14_linter 门禁实现及 test_r114_v14_linter_wired_into_pipeline_check_generate_and_spawn、test_r114_r2_effect_isolation_blocks_io_global_and_cross_body_calls 覆盖；仅作规范/描述性只读复核，不计入306条独立实现修复",
+      "gap": "无；边界确认—描述性/规范条款只读复核（相邻实现条款覆盖），非独立实现修复条目"
     },
     {
       "doc": "deepseek_txt_20261211_e6f37a.txt",
