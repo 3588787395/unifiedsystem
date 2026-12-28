@@ -1,0 +1,144 @@
+{
+  "evidence": "LIVING-SYSTEM-UI-VERIFY",
+  "url": "http://127.0.0.1:25200/index.html",
+  "ok": true,
+  "checks": {
+    "summary_pass": true,
+    "ten_ring_cards": true,
+    "sidebar_has_all_rings": true,
+    "handbook_contains_manual_statement": true,
+    "ring_detail_ls03": true,
+    "function_detail_has_calls": true,
+    "cycle_has_10_nodes": true,
+    "cycle_has_10_edges": true,
+    "cycle_play_advances": true,
+    "cycle_toggle_text": true,
+    "cycle_pause_works": true,
+    "arch_has_tiers": true,
+    "arch_has_rings": true,
+    "arch_has_links": true,
+    "arch_click_filters_runtime": true,
+    "funcs_reset_all": true,
+    "funcs_search_single": true,
+    "engine_step_detail": true,
+    "constraints_99_rows": true,
+    "constraint_group_filters": true,
+    "improve_cards_present": true,
+    "improve_click_filters_funcs": true,
+    "refresh_reloads_real_scan": true
+  },
+  "details": {
+    "summary": "真实模块 888 类 334 函数/方法/闭包 6966 已对应生命环 6966 游离函数 0 十环 10 约束成就 99 自动映射完备 PASS ✓ 全函数有环 ✓ 零游离 ✓ 环计数=函数总数 ✓ 十环完整 ✓ 循环闭合 ✓ 约束存在 ✓ 架构连接存在",
+    "cycle_status": [
+      "当前第 1/10 环：LS-01 边界与选择通透 · 854 个真实函数",
+      "当前第 2/10 环：LS-02 能量与代谢 · 270 个真实函数"
+    ],
+    "runtime_filter_count": "共 2497 个函数 · 第 1/100 页",
+    "improve_filter_count": "共 55 个函数 · 第 1/3 页"
+  },
+  "errors": [],
+  "console_errors_relevant": [],
+  "console_errors_all": [
+    "console:error: WebSocket connection to 'ws://127.0.0.1:25200/ws' failed: Error during WebSocket handshake: Unexpected response code: 404",
+    "console:error: WebSocket connection to 'ws://127.0.0.1:25200/ws' failed: Error during WebSocket handshake: Unexpected response code: 404",
+    "console:error: WebSocket connection to 'ws://127.0.0.1:25200/ws' failed: Error during WebSocket handshake: Unexpected response code: 404",
+    "console:error: WebSocket connection to 'ws://127.0.0.1:25200/ws' failed: Error during WebSocket handshake: Unexpected response code: 404",
+    "console:error: WebSocket connection to 'ws://127.0.0.1:25200/ws' failed: Error during WebSocket handshake: Unexpected response code: 404",
+    "console:error: WebSocket connection to 'ws://127.0.0.1:25200/ws' failed: Error during WebSocket handshake: Unexpected response code: 404",
+    "console:error: WebSocket connection to 'ws://127.0.0.1:25200/ws' failed: Error during WebSocket handshake: Unexpected response code: 404",
+    "console:error: WebSocket connection to 'ws://127.0.0.1:25200/ws' failed: Error during WebSocket handshake: Unexpected response code: 404",
+    "console:error: WebSocket connection to 'ws://127.0.0.1:25200/ws' failed: Error during WebSocket handshake: Unexpected response code: 404",
+    "console:error: WebSocket connection to 'ws://127.0.0.1:25200/ws' failed: Error during WebSocket handshake: Unexpected response code: 404",
+    "console:error: WebSocket connection to 'ws://127.0.0.1:25200/ws' failed: Error during WebSocket handshake: Unexpected response code: 404",
+    "console:error: WebSocket connection to 'ws://127.0.0.1:25200/ws' failed: Error during WebSocket handshake: Unexpected response code: 404",
+    "console:error: WebSocket connection to 'ws://127.0.0.1:25200/ws' failed: Error during WebSocket handshake: Unexpected response code: 404",
+    "console:error: WebSocket connection to 'ws://127.0.0.1:25200/ws' failed: Error during WebSocket handshake: Unexpected response code: 404",
+    "console:error: WebSocket connection to 'ws://127.0.0.1:25200/ws' failed: Error during WebSocket handshake: Unexpected response code: 404"
+  ],
+  "screenshots": [
+    "v2/evidence/living-system/01-handbook.png",
+    "v2/evidence/living-system/02-ring-and-function.png",
+    "v2/evidence/living-system/03-life-cycle.png",
+    "v2/evidence/living-system/04-architecture.png",
+    "v2/evidence/living-system/05-functions-detail.png",
+    "v2/evidence/living-system/06-constraints.png",
+    "v2/evidence/living-system/07-improvements.png"
+  ],
+  "overview": {
+    "stats": {
+      "modules": 888,
+      "classes": 334,
+      "functions": 6966,
+      "mapped": 6966,
+      "orphans": 0,
+      "missing": 0,
+      "by_tier": {
+        "runtime": 2497,
+        "tools": 327,
+        "tests": 3087,
+        "evidence": 1055
+      },
+      "by_ring": {
+        "LS-01": 854,
+        "LS-02": 270,
+        "LS-03": 307,
+        "LS-04": 80,
+        "LS-05": 1167,
+        "LS-06": 53,
+        "LS-07": 46,
+        "LS-08": 3773,
+        "LS-09": 20,
+        "LS-10": 396
+      },
+      "by_status": {
+        "核心流程": 2408,
+        "验证/代际保真": 3087,
+        "治理/证据支撑": 327,
+        "冗余候选": 3,
+        "支持流程": 86,
+        "证据归档（非运行）": 1055
+      },
+      "improvement_functions": 112,
+      "redundant_candidates": 3,
+      "baseline_redundant_cleaned": 5,
+      "constraints": 99,
+      "parse_errors": 0,
+      "mapping_basis": {
+        "自动规则：回测与代际验证": 19,
+        "自动规则：主体定义生成体": 474,
+        "自动规则：配置与定义边界": 466,
+        "自动规则：运行体默认边界": 299,
+        "自动规则：记忆与遗传": 25,
+        "自动规则：能量与代谢": 17,
+        "自动规则：繁殖与生成": 19,
+        "自动规则：内稳态与节律": 26,
+        "自动规则：公式与算子代谢": 204,
+        "自动规则：感知与信号": 106,
+        "自动规则：死亡与退役": 8,
+        "自动规则：演化与治理": 43,
+        "自动规则：修复与韧性": 25,
+        "自动规则：测试与代际验证": 2014,
+        "自动规则：治理与审查工具": 63,
+        "架构基线匹配": 3091,
+        "自动规则：系统自感知说明书": 20,
+        "自动规则：继承同模块主环": 29,
+        "自动规则：边界与选择": 12,
+        "自动规则：免疫与完整性": 6
+      }
+    },
+    "completeness": {
+      "complete": true,
+      "checks": {
+        "all_functions_have_ring": true,
+        "no_orphans": true,
+        "ring_sum_equals_total": true,
+        "ten_rings_complete": true,
+        "cycle_closed": true,
+        "constraints_present": true,
+        "architecture_links_present": true
+      },
+      "orphans": []
+    }
+  },
+  "at": "2026-12-28 13:57:15"
+}

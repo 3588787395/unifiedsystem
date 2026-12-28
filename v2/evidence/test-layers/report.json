@@ -514,8 +514,8 @@
         },
         {
           "file": "test_unittest_protocol_bridge.py",
-          "sha256": "0b24298efdca973d49aa376e33fd814662049f20ad0fda685dbc52dd3ec7d5a5",
-          "mtime_ns": 1798417878850286000,
+          "sha256": "37e0f924e0d2e27cd30c8d3478cf779c7c004b45d88691bd349fcf5a0ca92c3c",
+          "mtime_ns": 1798437068397670000,
           "bytes": 5709,
           "case_count": 11
         },
@@ -756,9 +756,16 @@
           "mtime_ns": 1798409742918900000,
           "bytes": 56189,
           "case_count": 36
+        },
+        {
+          "file": "test_living_system.py",
+          "sha256": "7acfc473d99efffcd529e346a8154fbdadbd243fec8e1b2aaffafdd2b997a662",
+          "mtime_ns": 1798434067628004000,
+          "bytes": 7259,
+          "case_count": 6
         }
       ],
-      "cases": 459
+      "cases": 465
     },
     "L5": {
       "name": "时间旅行",
@@ -978,6 +985,13 @@
       "mtime_ns": 1797905344550274000,
       "bytes": 5717,
       "case_count": 8
+    },
+    {
+      "file": "test_living_system.py",
+      "sha256": "7acfc473d99efffcd529e346a8154fbdadbd243fec8e1b2aaffafdd2b997a662",
+      "mtime_ns": 1798434067628004000,
+      "bytes": 7259,
+      "case_count": 6
     },
     {
       "file": "test_lock_outside_files.py",
@@ -1506,8 +1520,8 @@
     },
     {
       "file": "test_unittest_protocol_bridge.py",
-      "sha256": "0b24298efdca973d49aa376e33fd814662049f20ad0fda685dbc52dd3ec7d5a5",
-      "mtime_ns": 1798417878850286000,
+      "sha256": "37e0f924e0d2e27cd30c8d3478cf779c7c004b45d88691bd349fcf5a0ca92c3c",
+      "mtime_ns": 1798437068397670000,
       "bytes": 5709,
       "case_count": 11
     },
@@ -1663,6 +1677,11 @@
         "test": "test_life_gate.py",
         "sha256": "7b757a60517cf47c5a68ecf458b8b2dee60c12113f1ac896d964ebfca633ed11",
         "mtime_ns": 1797905344550274000
+      },
+      {
+        "test": "test_living_system.py",
+        "sha256": "7acfc473d99efffcd529e346a8154fbdadbd243fec8e1b2aaffafdd2b997a662",
+        "mtime_ns": 1798434067628004000
       },
       {
         "test": "test_lock_outside_files.py",
@@ -2041,8 +2060,8 @@
       },
       {
         "test": "test_unittest_protocol_bridge.py",
-        "sha256": "0b24298efdca973d49aa376e33fd814662049f20ad0fda685dbc52dd3ec7d5a5",
-        "mtime_ns": 1798417878850286000
+        "sha256": "37e0f924e0d2e27cd30c8d3478cf779c7c004b45d88691bd349fcf5a0ca92c3c",
+        "mtime_ns": 1798437068397670000
       },
       {
         "test": "test_viz_template_check.py",
