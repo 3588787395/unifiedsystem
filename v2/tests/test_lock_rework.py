@@ -22,7 +22,7 @@ V2 = Path(__file__).resolve().parents[1]
 
 # ---------------------------------------------------------------- 隔离夹具
 @pytest.fixture()
-def sandbox(tmp_path, monkeypatch):
+def sandbox(tmp_path, monkeypatch, lock_tree):
     """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
 
     R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
@@ -491,7 +491,7 @@ def _baseline(monkeypatch, data: dict) -> None:
 
 
 # ================================================================ R21（VERDICT-09：基线必须来自被审对象之外）
-def test_r21_verify_fails_closed_without_baseline(tmp_path, monkeypatch):
+def test_r21_verify_fails_closed_without_baseline(tmp_path, monkeypatch, lock_tree):
     """R21 验收：无 V2_BASELINE_LOCK → verify 返回 1 并明示缺少可信基线（不再默默取 HEAD）。
 
     不用 sandbox 夹具（它会注入基线）——本条测的正是「没有基线」这一状态。

@@ -13,6 +13,8 @@
     "accounting_identity_exact": true,
     "pnl_closes_within_cent": true,
     "feedback_explicit_delay_2_ticks": true,
+    "backpressure_s9_all_policies_and_recovery": true,
+    "deletion_runtime_probe_all_ok": true,
     "living_manual_zero_orphans_and_duplicates": true
   },
   "all_ok": true,
@@ -405,10 +407,234 @@
       "problems": []
     }
   },
+  "backpressure": {
+    "ok": true,
+    "policies": {
+      "block": {
+        "ok": true,
+        "trigger_stats": {
+          "pushed": 3,
+          "sent": 3,
+          "dropped": 0,
+          "blocked": 2,
+          "promoted": 2,
+          "overflow": 0,
+          "backpressure": 2,
+          "queued": 0,
+          "pending": 0,
+          "capacity": 1,
+          "pending_capacity": 8,
+          "policy": "block"
+        },
+        "recovered_stats": {
+          "pushed": 3,
+          "sent": 3,
+          "dropped": 0,
+          "blocked": 2,
+          "promoted": 2,
+          "overflow": 0,
+          "backpressure": 2,
+          "queued": 0,
+          "pending": 0,
+          "capacity": 1,
+          "pending_capacity": 8,
+          "policy": "block"
+        },
+        "drain_deliver_calls": 3,
+        "consumed_after_first": 3,
+        "consumed_final": 6,
+        "final_stats": {
+          "pushed": 6,
+          "sent": 6,
+          "dropped": 0,
+          "blocked": 4,
+          "promoted": 4,
+          "overflow": 0,
+          "backpressure": 4,
+          "queued": 0,
+          "pending": 0,
+          "capacity": 1,
+          "pending_capacity": 8,
+          "policy": "block"
+        },
+        "semantics": "alert 按既有 S9 契约与 block 同路径暂存 pending_block（不静默丢件），恢复后提升"
+      },
+      "drop": {
+        "ok": true,
+        "trigger_stats": {
+          "pushed": 3,
+          "sent": 1,
+          "dropped": 2,
+          "blocked": 0,
+          "promoted": 0,
+          "overflow": 0,
+          "backpressure": 2,
+          "queued": 0,
+          "pending": 0,
+          "capacity": 1,
+          "pending_capacity": 8,
+          "policy": "drop"
+        },
+        "recovered_stats": {
+          "pushed": 3,
+          "sent": 1,
+          "dropped": 2,
+          "blocked": 0,
+          "promoted": 0,
+          "overflow": 0,
+          "backpressure": 2,
+          "queued": 0,
+          "pending": 0,
+          "capacity": 1,
+          "pending_capacity": 8,
+          "policy": "drop"
+        },
+        "drain_deliver_calls": 1,
+        "consumed_after_first": 1,
+        "consumed_final": 2,
+        "final_stats": {
+          "pushed": 6,
+          "sent": 2,
+          "dropped": 4,
+          "blocked": 0,
+          "promoted": 0,
+          "overflow": 0,
+          "backpressure": 4,
+          "queued": 0,
+          "pending": 0,
+          "capacity": 1,
+          "pending_capacity": 8,
+          "policy": "drop"
+        },
+        "semantics": "alert 按既有 S9 契约与 block 同路径暂存 pending_block（不静默丢件），恢复后提升"
+      },
+      "alert": {
+        "ok": true,
+        "trigger_stats": {
+          "pushed": 3,
+          "sent": 3,
+          "dropped": 0,
+          "blocked": 2,
+          "promoted": 2,
+          "overflow": 0,
+          "backpressure": 2,
+          "queued": 0,
+          "pending": 0,
+          "capacity": 1,
+          "pending_capacity": 8,
+          "policy": "alert"
+        },
+        "recovered_stats": {
+          "pushed": 3,
+          "sent": 3,
+          "dropped": 0,
+          "blocked": 2,
+          "promoted": 2,
+          "overflow": 0,
+          "backpressure": 2,
+          "queued": 0,
+          "pending": 0,
+          "capacity": 1,
+          "pending_capacity": 8,
+          "policy": "alert"
+        },
+        "drain_deliver_calls": 3,
+        "consumed_after_first": 3,
+        "consumed_final": 6,
+        "final_stats": {
+          "pushed": 6,
+          "sent": 6,
+          "dropped": 0,
+          "blocked": 4,
+          "promoted": 4,
+          "overflow": 0,
+          "backpressure": 4,
+          "queued": 0,
+          "pending": 0,
+          "capacity": 1,
+          "pending_capacity": 8,
+          "policy": "alert"
+        },
+        "semantics": "alert 按既有 S9 契约与 block 同路径暂存 pending_block（不静默丢件），恢复后提升"
+      }
+    },
+    "note": "block/alert 背压时事件进入 pending_block 迟到不丢；drop 精确丢弃并计入 dropped；三策略推入=已发+待发+丢弃守恒，恢复后可继续生产。"
+  },
+  "deletion_probe": {
+    "trading_life": {
+      "ok": true,
+      "before": {
+        "market_feed_emitted": 20,
+        "factor_ma_count": 20,
+        "business_present": [
+          "alpha_signal",
+          "factor_ma",
+          "feedback_delay",
+          "market_feed",
+          "order_book",
+          "performance_monitor",
+          "position_account",
+          "risk_gate"
+        ]
+      },
+      "after_remove_business_body": {
+        "factor_ma_absent": true,
+        "market_feed_emitted": 30,
+        "business_present": [
+          "alpha_signal",
+          "feedback_delay",
+          "market_feed",
+          "order_book",
+          "performance_monitor",
+          "position_account",
+          "risk_gate"
+        ],
+        "accounting_identity_exact": true,
+        "feed_advanced_by": 10
+      },
+      "after_remove_top_producer": {
+        "market_feed_absent": true,
+        "business_present": [
+          "alpha_signal",
+          "feedback_delay",
+          "order_book",
+          "performance_monitor",
+          "position_account",
+          "risk_gate"
+        ],
+        "accounting_identity_exact": true,
+        "remaining_count": 6
+      }
+    },
+    "default_pool_body": {
+      "ok": true,
+      "before_count": 17,
+      "after_count": 16,
+      "after": [
+        "dashboard_view",
+        "delay_feedback",
+        "delta.gen",
+        "exec.order",
+        "factor.perf",
+        "factor_calc",
+        "materializer",
+        "materializer.record",
+        "meta.self",
+        "sink.factor",
+        "src.signal",
+        "term.display",
+        "test.runner",
+        "tick_source",
+        "workbench.designer",
+        "workbench.registry"
+      ]
+    },
+    "ok": true
+  },
   "living_manual": {
-    "modules": 903,
-    "functions": 7042,
-    "mapped": 7042,
+    "modules": 813,
+    "functions": 7020,
+    "mapped": 7020,
     "orphans": 0,
     "redundant_candidates": 0,
     "duplicate_definitions": 0,
@@ -423,6 +649,6 @@
     "v2/workbench.py": "171558467706b2176f965798b3a8e7073979300475d0e0eb79573ba6c752845e",
     "v2/runtime/definition_tests.py": "e0dc5624af902bbf5089b27c511ebda91cbfe98855895bd3f0e1a37d41421516",
     "v2/systems/trading-life/config/project.yaml": "26bde2eb1bf712f539bbff638ada88d423c3993e529d5e2709a5bda084ca74b0",
-    "v2/tests/test_trading_life_system.py": "e7b2901539a997c3b54f6c3a13c813a2757807638c007e8fcd3eb78ba5966e31"
+    "v2/tests/test_trading_life_system.py": "ceca983e25217f89fed4f8b4de8985aeae08e0dd2b2dbeb8290b4817ce32857b"
   }
 }

@@ -1,0 +1,3099 @@
+........................................................................ [  7%]
+........................................................................ [ 14%]
+.............................................................F.FFFFFFF.. [ 22%]
+.F....F..........................................EEEEEEEEEEEEE.EEEEEEEEE [ 29%]
+EEEEEEEEEEE...EEEEEEEEEFEEEEEEEEEE...................................... [ 37%]
+........................................................................ [ 44%]
+........................................................................ [ 51%]
+.....................................................FF....FF...F....... [ 59%]
+..F..................................................................... [ 66%]
+........................................................................ [ 74%]
+........................................................................ [ 81%]
+........................................................................ [ 88%]
+........................................................................ [ 96%]
+...................FF...............                                     [100%]
+==================================== ERRORS ====================================
+_______ ERROR at setup of test_verify_accepts_approved_out_of_group_file _______
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_verify_accepts_approved_o0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e075f6000>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_outside_files.py:27: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+_______ ERROR at setup of test_verify_rejects_out_of_group_hash_mismatch _______
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_verify_rejects_out_of_gro0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e07843140>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_outside_files.py:27: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+__ ERROR at setup of test_verify_rejects_out_of_group_missing_file_undeclared __
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_verify_rejects_out_of_gro1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e075f4350>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_outside_files.py:27: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+_ ERROR at setup of test_verify_glob_expansion_requires_hash_per_matched_file __
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_verify_glob_expansion_req0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e079d9430>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_outside_files.py:27: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+_________ ERROR at setup of test_seal_accepts_multiple_decisions_union _________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_seal_accepts_multiple_dec0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e079da4e0>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_outside_files.py:27: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+___ ERROR at setup of test_seal_multi_decision_still_rejects_uncovered_file ____
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_seal_multi_decision_still0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e07919a00>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_outside_files.py:27: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+__ ERROR at setup of test_r1_every_group_requires_approval_to_seal[body_form] __
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r1_every_group_requires_a0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e075f7bf0>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+____ ERROR at setup of test_r1_every_group_requires_approval_to_seal[core] _____
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r1_every_group_requires_a1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e079db5c0>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+___ ERROR at setup of test_r1_every_group_requires_approval_to_seal[engine] ____
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r1_every_group_requires_a2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e06bdbbc0>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+__ ERROR at setup of test_r1_every_group_requires_approval_to_seal[formation] __
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r1_every_group_requires_a3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e06bdbdd0>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+____ ERROR at setup of test_r1_every_group_requires_approval_to_seal[meta] _____
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r1_every_group_requires_a4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e079da3f0>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+__ ERROR at setup of test_r1_every_group_requires_approval_to_seal[terminal] ___
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r1_every_group_requires_a5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e06bd8440>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+__ ERROR at setup of test_r1_every_group_requires_approval_to_seal[test_stub] __
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r1_every_group_requires_a6')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e06bd9a30>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+____ ERROR at setup of test_r1_seal_reads_frozen_as_single_source_of_truth _____
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r1_seal_reads_frozen_as_s0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e06bd9b20>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+___________ ERROR at setup of test_r8_empty_sha256_after_is_rejected ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r8_empty_sha256_after_is_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e06bd94c0>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+_____________ ERROR at setup of test_r8_malformed_hash_is_rejected _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r8_malformed_hash_is_reje0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e079d8950>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+__________ ERROR at setup of test_r8_chinese_placeholder_is_rejected ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r8_chinese_placeholder_is0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e07901bb0>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+_ ERROR at setup of test_r8_missing_entry_for_one_of_several_files_is_rejected _
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r8_missing_entry_for_one_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e077cd640>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+_ ERROR at setup of test_r2_verify_rejects_one_person_approval_even_when_no_pending _
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r2_verify_rejects_one_per0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e079da720>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+____________ ERROR at setup of test_r2_verify_rejects_self_approval ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r2_verify_rejects_self_ap0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e079da120>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+__________ ERROR at setup of test_r2_verify_rejects_same_person_twice __________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r2_verify_rejects_same_pe0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e077cc8c0>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+___________ ERROR at setup of test_r2_verify_accepts_valid_approval ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r2_verify_accepts_valid_a0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e077b34d0>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+_______ ERROR at setup of test_r2_verify_ignores_pending_decision_rules ________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r2_verify_ignores_pending0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e077cc8c0>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+______ ERROR at setup of test_r3_resolve_refuses_when_decision_is_pending ______
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r3_resolve_refuses_when_d0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e077cf500>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+__________ ERROR at setup of test_r3_resolve_refuses_unknown_decision __________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r3_resolve_refuses_unknow0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e07902810>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+_____ ERROR at setup of test_r3_resolve_refuses_invalid_approved_decision ______
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r3_resolve_refuses_invali0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e06bd90a0>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+_______ ERROR at setup of test_r3_tamper_then_resolve_cannot_reach_green _______
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r3_tamper_then_resolve_ca0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e079d8950>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+_______ ERROR at setup of test_r4_r6_4_legitimate_approval_path_succeeds _______
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r4_r6_4_legitimate_approv0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e077ce420>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+____ ERROR at setup of test_r4_decision_path_is_relative_to_v2_not_doubled _____
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r4_decision_path_is_relat0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e06bda450>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+_______ ERROR at setup of test_seal_refuses_file_outside_decision_scope ________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_seal_refuses_file_outside0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e077b13d0>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+_____ ERROR at setup of test_r5_hook_rejects_files_outside_decision_scope ______
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r5_hook_rejects_files_out0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e077cfe90>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+______ ERROR at setup of test_r5_hook_rejects_missing_hash_even_in_scope _______
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r5_hook_rejects_missing_h0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e077cc8c0>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+_____________ ERROR at setup of test_r5_hook_rejects_hash_mismatch _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r5_hook_rejects_hash_mism0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e077b0c20>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+____ ERROR at setup of test_r13_verify_rejects_content_no_decision_approved ____
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r13_verify_rejects_conten0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e06b91580>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+_ ERROR at setup of test_r13_verify_accepts_content_approved_by_matching_decision _
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r13_verify_accepts_conten0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e077b05c0>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+___ ERROR at setup of test_r13_verify_rejects_when_approved_file_was_deleted ___
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r13_verify_rejects_when_a0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e077b00e0>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+_ ERROR at setup of test_r13_verify_rejects_empty_hash_when_it_is_the_only_decision _
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r13_verify_rejects_empty_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e06b58470>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+_ ERROR at setup of test_r17_second_legitimate_change_does_not_red_on_old_decision _
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r17_second_legitimate_cha0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e06b935f0>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+____ ERROR at setup of test_r17_reverting_to_old_content_is_still_approved _____
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r17_reverting_to_old_cont0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e06b58e90>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+_________ ERROR at setup of test_r17_handwritten_lock_attack_is_caught _________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r17_handwritten_lock_atta0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e06b5a840>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+_ ERROR at setup of test_r17_approved_decision_with_empty_changed_files_is_invalid _
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r17_approved_decision_wit0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e06b90b00>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+___ ERROR at setup of test_r17_unchanged_files_are_not_subject_to_hash_check ___
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r17_unchanged_files_are_n0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e06b91c40>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+____ ERROR at setup of test_r21_baseline_from_env_file_enables_delta_check _____
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r21_baseline_from_env_fil0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e06b92c00>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+___ ERROR at setup of test_r20_zero_approval_plus_handwritten_lock_is_caught ___
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r20_zero_approval_plus_ha0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e06b53a40>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+____________ ERROR at setup of test_r20_approved_lock_change_passes ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r20_approved_lock_change_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e06b509b0>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+_____ ERROR at setup of test_r20_lock_addition_without_approval_is_caught ______
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r20_lock_addition_without0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e06b53860>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+_____ ERROR at setup of test_r20_lock_deletion_without_approval_is_caught ______
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r20_lock_deletion_without0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e06b88a10>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+___________ ERROR at setup of test_r20_declared_deletion_is_allowed ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r20_declared_deletion_is_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e06b88e00>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+____________ ERROR at setup of test_r20_missing_git_is_fail_closed _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r20_missing_git_is_fail_c0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e06b886e0>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+__________ ERROR at setup of test_r20_first_commit_treats_all_as_new ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r20_first_commit_treats_a0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e06b92fc0>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+______ ERROR at setup of test_r6_6_verify_exit_2_whenever_pending_exists _______
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r6_6_verify_exit_2_whenev0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e06b8bf80>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+_______ ERROR at setup of test_lock_tamper_takes_precedence_over_pending _______
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_lock_tamper_takes_precede0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e06b8b530>
+
+    @pytest.fixture()
+    def sandbox(tmp_path, monkeypatch):
+        """一套与仓库隔离的锁/审批单/待审批清单，结界文件仍指向真实 v2/（只读哈希）。
+    
+        R21 之后 verify 需要显式基线：夹具默认把「夹具建立时的磁盘状态」作为基线注入，
+        使得后续测试对 scan 的改动（_tamper / sync_lock）自然表现为「锁差量」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+=================================== FAILURES ===================================
+_______________________ test_verify_exit_2_when_pending ________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_verify_exit_2_when_pendin0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e0777f3b0>
+
+    def test_verify_exit_2_when_pending(tmp_path, monkeypatch):
+        """R6-6：无条件断言。在隔离环境里固定造一个待审批项，退出码必须是 2。
+    
+        原版本写成 `if pending: ... else: ...`，依赖仓库当时的状态 ——
+        待审批清空后这条测试就不再验证任何东西（审核 VERDICT-04 §1.14）。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+>       baseline = lock.scan()  # R21：基线须显式声明（这里以夹具建立时的磁盘状态为可信基线）
+                   ^^^^^^^^^^^
+
+v2/tests/test_governance.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907573748')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907573748'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+_______ test_seal_refuses_any_sealed_change_without_approval[body_form] ________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_seal_refuses_any_sealed_c0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e076f7770>
+group = 'body_form'
+
+    @pytest.mark.parametrize("group", sorted(lock.SEALED))
+    def test_seal_refuses_any_sealed_change_without_approval(tmp_path, monkeypatch, group):
+        """七组逐个：改动后无审批单 seal 必须拒绝。原版本只测 core/（R1 缺陷的测试镜像）。"""
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING.json")
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_governance.py:57: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907573748')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907573748'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+__________ test_seal_refuses_any_sealed_change_without_approval[core] __________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_seal_refuses_any_sealed_c1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e0777c830>
+group = 'core'
+
+    @pytest.mark.parametrize("group", sorted(lock.SEALED))
+    def test_seal_refuses_any_sealed_change_without_approval(tmp_path, monkeypatch, group):
+        """七组逐个：改动后无审批单 seal 必须拒绝。原版本只测 core/（R1 缺陷的测试镜像）。"""
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING.json")
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_governance.py:57: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907573748')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907573748'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+_________ test_seal_refuses_any_sealed_change_without_approval[engine] _________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_seal_refuses_any_sealed_c2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e0777d160>
+group = 'engine'
+
+    @pytest.mark.parametrize("group", sorted(lock.SEALED))
+    def test_seal_refuses_any_sealed_change_without_approval(tmp_path, monkeypatch, group):
+        """七组逐个：改动后无审批单 seal 必须拒绝。原版本只测 core/（R1 缺陷的测试镜像）。"""
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING.json")
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_governance.py:57: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907573748')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907573748'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+_______ test_seal_refuses_any_sealed_change_without_approval[formation] ________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_seal_refuses_any_sealed_c3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e0777fa40>
+group = 'formation'
+
+    @pytest.mark.parametrize("group", sorted(lock.SEALED))
+    def test_seal_refuses_any_sealed_change_without_approval(tmp_path, monkeypatch, group):
+        """七组逐个：改动后无审批单 seal 必须拒绝。原版本只测 core/（R1 缺陷的测试镜像）。"""
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING.json")
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_governance.py:57: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907573748')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907573748'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+__________ test_seal_refuses_any_sealed_change_without_approval[meta] __________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_seal_refuses_any_sealed_c4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e0777ff50>
+group = 'meta'
+
+    @pytest.mark.parametrize("group", sorted(lock.SEALED))
+    def test_seal_refuses_any_sealed_change_without_approval(tmp_path, monkeypatch, group):
+        """七组逐个：改动后无审批单 seal 必须拒绝。原版本只测 core/（R1 缺陷的测试镜像）。"""
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING.json")
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_governance.py:57: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907573748')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907573748'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+________ test_seal_refuses_any_sealed_change_without_approval[terminal] ________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_seal_refuses_any_sealed_c5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e0777f260>
+group = 'terminal'
+
+    @pytest.mark.parametrize("group", sorted(lock.SEALED))
+    def test_seal_refuses_any_sealed_change_without_approval(tmp_path, monkeypatch, group):
+        """七组逐个：改动后无审批单 seal 必须拒绝。原版本只测 core/（R1 缺陷的测试镜像）。"""
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING.json")
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_governance.py:57: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907573748')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907573748'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+_______ test_seal_refuses_any_sealed_change_without_approval[test_stub] ________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_seal_refuses_any_sealed_c6')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e0777ffb0>
+group = 'test_stub'
+
+    @pytest.mark.parametrize("group", sorted(lock.SEALED))
+    def test_seal_refuses_any_sealed_change_without_approval(tmp_path, monkeypatch, group):
+        """七组逐个：改动后无审批单 seal 必须拒绝。原版本只测 core/（R1 缺陷的测试镜像）。"""
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING.json")
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_governance.py:57: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907573748')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907573748'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+___________________ test_staged_sealed_uses_repo_root_prefix ___________________
+
+    def test_staged_sealed_uses_repo_root_prefix():
+        """路径基准回归：lock 路径相对 v2/，git 相对仓库根，必须加前缀才能匹配。
+    
+        首版钩子正是漏了这一步，暂存 core/invariants.py 却报“无结界文件改动”。
+        """
+        import inspect
+    
+        source = inspect.getsource(verify_staged.staged_sealed)
+        assert "ROOT.name" in source or "v2/" in source, "未做路径基准转换"
+        # 实际构造：把一个已知的结界文件喂进去，必须被识别
+>       sealed = lock.scan()
+                 ^^^^^^^^^^^
+
+v2/tests/test_governance.py:133: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907573788')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907573788'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+__________________ test_verify_fails_closed_without_baseline ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_verify_fails_closed_witho0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e07555580>
+
+    def test_verify_fails_closed_without_baseline(tmp_path, monkeypatch):
+        """R24 对照：本文件里用 verify() 的测试族依赖注入基线——
+    
+        必须有一条「显式清空基线 → EXIT=1」的对照，防止夹具默认注入
+        系统性掩盖「生产缺基线时 fail-closed」。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       lock.LOCK.write_text(json.dumps(lock.scan()), encoding="utf-8")
+                                        ^^^^^^^^^^^
+
+v2/tests/test_governance.py:173: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907573788')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907573788'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+________________ test_r21_verify_fails_closed_without_baseline _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_r21_verify_fails_closed_w0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e06b92630>
+
+    def test_r21_verify_fails_closed_without_baseline(tmp_path, monkeypatch):
+        """R21 验收：无 V2_BASELINE_LOCK → verify 返回 1 并明示缺少可信基线（不再默默取 HEAD）。
+    
+        不用 sandbox 夹具（它会注入基线）——本条测的正是「没有基线」这一状态。
+        """
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+        # 锁文件须存在且与磁盘一致——否则 verify 在一致性检查就返回，走不到基线检查
+>       lock.LOCK.write_text(json.dumps(lock.scan(), indent=2), encoding="utf-8")
+                                        ^^^^^^^^^^^
+
+v2/tests/test_lock_rework.py:504: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907574644'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+_____________ test_lock_tracks_out_of_seven_group_production_files _____________
+
+    def test_lock_tracks_out_of_seven_group_production_files():
+>       tracked = lock.scan().get(lock.TRACKED_GROUP, {})
+                  ^^^^^^^^^^^
+
+v2/tests/test_r49_strict_audit_fixes.py:56: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907580674')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907580674'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+______________ test_seal_refuses_tracked_change_without_approval _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_seal_refuses_tracked_chan0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e06a3b770>
+
+    def test_seal_refuses_tracked_change_without_approval(tmp_path, monkeypatch):
+        monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+        monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING.json")
+        monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+        lock.DECISIONS.mkdir()
+>       baseline = lock.scan()
+                   ^^^^^^^^^^^
+
+v2/tests/test_r49_strict_audit_fixes.py:69: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2/tools/lock.py:131: in scan
+    tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                                         ^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907580674')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907580674'
+
+/opt/python3.12/lib/python3.12/pathlib.py:1013: OSError
+_____________ test_p1_5_lock_status_json_report_and_reason_classes _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e06a39af0>
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_p1_5_lock_status_json_rep0')
+
+    def test_p1_5_lock_status_json_report_and_reason_classes(monkeypatch, tmp_path):
+        sys.path.insert(0, str(V2 / "tools"))
+        import lock
+    
+        # 磁盘已改而锁未重封
+        monkeypatch.setattr(lock, "verify", lambda: (1, ["core/core/protocol.py"]))
+        monkeypatch.setattr(lock, "diff_against_lock", lambda *a, **k: {"core": ["core/protocol.py"]})
+        rep = lock.status_report()
+        assert rep["exit_code"] == 1 and rep["reason_class"] == "disk_changed_lock_not_resealed"
+        assert rep["reason_zh"] == "磁盘已改而锁未重封" and "v2/core/protocol.py" in rep["diff_files"]
+        # 锁已重封但改动无审批单
+        monkeypatch.setattr(lock, "verify", lambda: (1, ["tracked/config/bodies/x/body.yaml: 锁的变化未经批准"]))
+        monkeypatch.setattr(lock, "diff_against_lock", lambda *a, **k: {})
+        monkeypatch.setattr(lock, "_baseline_delta_rows", lambda: [{"group": "tracked", "file": "config/bodies/x/body.yaml", "status": "modified", "before_sha256": "a", "after_sha256": "b"}])
+        rep2 = lock.status_report()
+        assert rep2["reason_class"] == "lock_resealed_without_approval" and "锁已重封但改动无审批单" == rep2["reason_zh"]
+        assert "v2/config/bodies/x/body.yaml" in rep2["diff_files"]
+        # 缺少基线 fail-closed
+        monkeypatch.setattr(lock, "verify", lambda: (1, ["锁差量检查无法进行：缺少可信基线"]))
+        rep3 = lock.status_report()
+        assert rep3["reason_class"] == "baseline_missing"
+        # 待审批流程态与一致态
+        monkeypatch.setattr(lock, "verify", lambda: (2, ["待审批: X"]))
+        assert lock.status_report()["reason_class"] == "pending_approval"
+        monkeypatch.setattr(lock, "verify", lambda: (0, []))
+        ok = lock.status_report()
+        assert ok["exit_code"] == 0 and ok["reason_class"] == "ok" and ok["diff_files"] == []
+        # CLI --json 输出可解析且字段齐全
+        proc = subprocess.run([PY, str(V2 / "tools" / "lock.py"), "status", "--json"], capture_output=True, text=True)
+>       data = json.loads(proc.stdout)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+v2/tests/test_r50_audit_fixes.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/python3.12/lib/python3.12/json/__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/json/decoder.py:338: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.decoder.JSONDecoder object at 0x7f0e08da0050>, s = '', idx = 0
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+            obj, end = self.scan_once(s, idx)
+        except StopIteration as err:
+>           raise JSONDecodeError("Expecting value", s, err.value) from None
+E           json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+/opt/python3.12/lib/python3.12/json/decoder.py:356: JSONDecodeError
+____________________ test_p1_6_progress_archive_four_files _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_p1_6_progress_archive_fou0')
+
+    def test_p1_6_progress_archive_four_files(tmp_path):
+        out_root = tmp_path / "archives"
+        proc = subprocess.run([PY, str(V2 / "tools" / "progress_archive.py"), "--round", "r-test", "--worktree", "--out-root", str(out_root)], capture_output=True, text=True)
+>       assert proc.returncode == 0, proc.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/tools/progress_archive.py", line 148, in <module>
+E             raise SystemExit(main())
+E                              ^^^^^^
+E           File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/tools/progress_archive.py", line 77, in main
+E             files, source = _snapshot(None if ns.worktree else ns.ref)
+E                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/tools/progress_archive.py", line 47, in _snapshot
+E             data = (REPO / rel).read_bytes()
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/opt/python3.12/lib/python3.12/pathlib.py", line 1019, in read_bytes
+E             with self.open(mode='rb') as f:
+E                  ^^^^^^^^^^^^^^^^^^^^
+E           File "/opt/python3.12/lib/python3.12/pathlib.py", line 1013, in open
+E             return io.open(self, mode, buffering, encoding, errors, newline)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         OSError: [Errno 116] Stale file handle: '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907580674'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/python3.12/bin/python3', '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/tool... 116] Stale file handle: \'/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.fuse38482907580674\'\n').returncode
+
+v2/tests/test_r50_audit_fixes.py:83: AssertionError
+______________________ test_doc_drift_audit_real_repo_ok _______________________
+
+    def test_doc_drift_audit_real_repo_ok():
+        import doc_drift_audit as dda
+    
+        rep = dda.check_repo(ROOT)
+>       assert rep["ok"], rep["issues"]
+E       AssertionError: ['audit README 未收录 VERDICT-97', 'audit README 未收录 VERDICT-98', 'audit README 未收录 VERDICT-99', 'VERDICT 缺 MANIFEST.json: VERDICT-99-program-audit']
+E       assert False
+
+v2/tests/test_r51_audit_fixes.py:18: AssertionError
+___________ test_doc_drift_verdict_dirs_dynamic_and_tamper_detected ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_doc_drift_verdict_dirs_dy0')
+
+    def test_doc_drift_verdict_dirs_dynamic_and_tamper_detected(tmp_path):
+        sys.path.insert(0, str(V2 / "tools"))
+        import doc_drift_audit as dda
+    
+        root = tmp_path / "repo"
+        d = root / "v2" / "evidence" / "audit" / "VERDICT-79-r52-post-fix"
+        d.mkdir(parents=True)
+        report = d / "report.md"
+        report.write_text("ok", encoding="utf-8")
+        man = {"files": [{"file": "v2/evidence/audit/VERDICT-79-r52-post-fix/report.md", "sha256": _sha(report)}]}
+        (d / "MANIFEST.json").write_text(json.dumps(man), encoding="utf-8")
+        assert dda.check_verdict_dir(d, root) == []
+        report.write_text("tampered", encoding="utf-8")
+        assert any("hash" in x for x in dda.check_verdict_dir(d, root))
+        # 真实仓库动态扫描必须覆盖 75/76/77/78/82
+        rep = dda.check_repo(ROOT)
+>       assert rep["ok"], rep["issues"]
+E       AssertionError: ['audit README 未收录 VERDICT-97', 'audit README 未收录 VERDICT-98', 'audit README 未收录 VERDICT-99', 'VERDICT 缺 MANIFEST.json: VERDICT-99-program-audit']
+E       assert False
+
+v2/tests/test_r52_audit_fixes.py:166: AssertionError
+____________ test_registry_persists_default_jsonl_and_reset_clears _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_registry_persists_default0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f0e066c8440>
+
+    def test_registry_persists_default_jsonl_and_reset_clears(tmp_path, monkeypatch):
+        import importlib
+        import v2.runtime.test_registry as regmod
+        from v2.seal.viz_template_check import template_self_test_events
+        reset = regmod.reset_test_registry; reset()
+        ev = template_self_test_events(BASE, ["factor"])
+        assert ev[0]["ts"] > 0 and len(ev[0]) == 8 and len(set(ev[0])) == 8
+        assert regmod._DEFAULT_PATH.exists() and ev[0]["id"] in regmod._DEFAULT_PATH.read_text(encoding="utf-8")
+        path = os.environ.get("V2_TEST_REGISTRY_PATH")
+        if path:
+            assert Path(path).read_text(encoding="utf-8") == "[]" or len(Path(path).read_text(encoding="utf-8").splitlines()) <= 2
+        reset()
+>       assert regmod._DEFAULT_PATH.read_text(encoding="utf-8") == "" and regmod.registry_events() == []
+E       assert ('{"category":...946.648273}\n' == ''
+E         
+E         + {"category": "Event", "id": "Event:2", "kind": "TestResultEvent", "meta": {}, "payload": {"all_ok": true, "body_id": "factor.perf", "detail": "定义可规范化快照且与 body.yaml id/fn 一致", "kind": "snapshot", "test_id": "factor.perf::snapshot"}, "seq": 2, "subject": "factor.perf", "ts": 1798460946.648273})
+
+v2/tests/test_viz_template_check.py:148: AssertionError
+_______________ test_registry_cap_2000_and_workspace_scoped_path _______________
+
+    def test_registry_cap_2000_and_workspace_scoped_path():
+        import time as _t
+        import v2.runtime.test_registry as regmod
+        regmod.reset_test_registry()
+        assert regmod._DEFAULT_PATH.parent == Path(regmod.__file__).resolve().parent
+        t0 = _t.perf_counter()
+        for i in range(2005):
+            regmod.register_test_event({"id": f"Event:{i}", "ts": float(i), "seq": i, "category": "Event", "kind": "TestResultEvent", "subject": "s", "payload": {"test_id": "x", "all_ok": True}, "meta": {}})
+        elapsed = _t.perf_counter() - t0
+        assert len(regmod.registry_events()) == 2000 and regmod.registry_events()[0]["seq"] == 5
+        # overflow 摊销压缩：文件行数上界 cap+slack；显式压缩后精确回落到 2000 条且尾部一致
+>       assert len(regmod._DEFAULT_PATH.read_text(encoding="utf-8").splitlines()) == 2005
+E       assert 88 == 2005
+E        +  where 88 = len(['{"category": "Event", "id": "Event:1", "kind": "TestResultEvent", "meta": {}, "payload": {"all_ok": true, "body_id":..."kind": "contract", "test_id": "view.two::contract"}, "seq": 1, "subject": "view.two", "ts": 1798460556.0343864}', ...])
+E        +    where ['{"category": "Event", "id": "Event:1", "kind": "TestResultEvent", "meta": {}, "payload": {"all_ok": true, "body_id":..."kind": "contract", "test_id": "view.two::contract"}, "seq": 1, "subject": "view.two", "ts": 1798460556.0343864}', ...] = <built-in method splitlines of str object at 0x69262d0>()
+E        +      where <built-in method splitlines of str object at 0x69262d0> = '{"category": "Event", "id": "Event:1", "kind": "TestResultEvent", "meta": {}, "payload": {"all_ok": true, "body_id": ... "property", "test_id": "pool.drain::inline_property"}, "seq": 2, "subject": "pool.drain", "ts": 1798460947.0872993}\n'.splitlines
+E        +        where '{"category": "Event", "id": "Event:1", "kind": "TestResultEvent", "meta": {}, "payload": {"all_ok": true, "body_id": ... "property", "test_id": "pool.drain::inline_property"}, "seq": 2, "subject": "pool.drain", "ts": 1798460947.0872993}\n' = read_text(encoding='utf-8')
+E        +          where read_text = PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.test-registry.jsonl').read_text
+E        +            where PosixPath('/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/.test-registry.jsonl') = <module 'v2.runtime.test_registry' from '/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/runtime/test_registry.py'>._DEFAULT_PATH
+
+v2/tests/test_viz_template_check.py:162: AssertionError
+=========================== short test summary info ============================
+FAILED v2/tests/test_governance.py::test_verify_exit_2_when_pending - OSError...
+FAILED v2/tests/test_governance.py::test_seal_refuses_any_sealed_change_without_approval[body_form]
+FAILED v2/tests/test_governance.py::test_seal_refuses_any_sealed_change_without_approval[core]
+FAILED v2/tests/test_governance.py::test_seal_refuses_any_sealed_change_without_approval[engine]
+FAILED v2/tests/test_governance.py::test_seal_refuses_any_sealed_change_without_approval[formation]
+FAILED v2/tests/test_governance.py::test_seal_refuses_any_sealed_change_without_approval[meta]
+FAILED v2/tests/test_governance.py::test_seal_refuses_any_sealed_change_without_approval[terminal]
+FAILED v2/tests/test_governance.py::test_seal_refuses_any_sealed_change_without_approval[test_stub]
+FAILED v2/tests/test_governance.py::test_staged_sealed_uses_repo_root_prefix
+FAILED v2/tests/test_governance.py::test_verify_fails_closed_without_baseline
+FAILED v2/tests/test_lock_rework.py::test_r21_verify_fails_closed_without_baseline
+FAILED v2/tests/test_r49_strict_audit_fixes.py::test_lock_tracks_out_of_seven_group_production_files
+FAILED v2/tests/test_r49_strict_audit_fixes.py::test_seal_refuses_tracked_change_without_approval
+FAILED v2/tests/test_r50_audit_fixes.py::test_p1_5_lock_status_json_report_and_reason_classes
+FAILED v2/tests/test_r50_audit_fixes.py::test_p1_6_progress_archive_four_files
+FAILED v2/tests/test_r51_audit_fixes.py::test_doc_drift_audit_real_repo_ok - ...
+FAILED v2/tests/test_r52_audit_fixes.py::test_doc_drift_verdict_dirs_dynamic_and_tamper_detected
+FAILED v2/tests/test_viz_template_check.py::test_registry_persists_default_jsonl_and_reset_clears
+FAILED v2/tests/test_viz_template_check.py::test_registry_cap_2000_and_workspace_scoped_path
+ERROR v2/tests/test_lock_outside_files.py::test_verify_accepts_approved_out_of_group_file
+ERROR v2/tests/test_lock_outside_files.py::test_verify_rejects_out_of_group_hash_mismatch
+ERROR v2/tests/test_lock_outside_files.py::test_verify_rejects_out_of_group_missing_file_undeclared
+ERROR v2/tests/test_lock_outside_files.py::test_verify_glob_expansion_requires_hash_per_matched_file
+ERROR v2/tests/test_lock_outside_files.py::test_seal_accepts_multiple_decisions_union
+ERROR v2/tests/test_lock_outside_files.py::test_seal_multi_decision_still_rejects_uncovered_file
+ERROR v2/tests/test_lock_rework.py::test_r1_every_group_requires_approval_to_seal[body_form]
+ERROR v2/tests/test_lock_rework.py::test_r1_every_group_requires_approval_to_seal[core]
+ERROR v2/tests/test_lock_rework.py::test_r1_every_group_requires_approval_to_seal[engine]
+ERROR v2/tests/test_lock_rework.py::test_r1_every_group_requires_approval_to_seal[formation]
+ERROR v2/tests/test_lock_rework.py::test_r1_every_group_requires_approval_to_seal[meta]
+ERROR v2/tests/test_lock_rework.py::test_r1_every_group_requires_approval_to_seal[terminal]
+ERROR v2/tests/test_lock_rework.py::test_r1_every_group_requires_approval_to_seal[test_stub]
+ERROR v2/tests/test_lock_rework.py::test_r1_seal_reads_frozen_as_single_source_of_truth
+ERROR v2/tests/test_lock_rework.py::test_r8_empty_sha256_after_is_rejected - ...
+ERROR v2/tests/test_lock_rework.py::test_r8_malformed_hash_is_rejected - OSEr...
+ERROR v2/tests/test_lock_rework.py::test_r8_chinese_placeholder_is_rejected
+ERROR v2/tests/test_lock_rework.py::test_r8_missing_entry_for_one_of_several_files_is_rejected
+ERROR v2/tests/test_lock_rework.py::test_r2_verify_rejects_one_person_approval_even_when_no_pending
+ERROR v2/tests/test_lock_rework.py::test_r2_verify_rejects_self_approval - OS...
+ERROR v2/tests/test_lock_rework.py::test_r2_verify_rejects_same_person_twice
+ERROR v2/tests/test_lock_rework.py::test_r2_verify_accepts_valid_approval - O...
+ERROR v2/tests/test_lock_rework.py::test_r2_verify_ignores_pending_decision_rules
+ERROR v2/tests/test_lock_rework.py::test_r3_resolve_refuses_when_decision_is_pending
+ERROR v2/tests/test_lock_rework.py::test_r3_resolve_refuses_unknown_decision
+ERROR v2/tests/test_lock_rework.py::test_r3_resolve_refuses_invalid_approved_decision
+ERROR v2/tests/test_lock_rework.py::test_r3_tamper_then_resolve_cannot_reach_green
+ERROR v2/tests/test_lock_rework.py::test_r4_r6_4_legitimate_approval_path_succeeds
+ERROR v2/tests/test_lock_rework.py::test_r4_decision_path_is_relative_to_v2_not_doubled
+ERROR v2/tests/test_lock_rework.py::test_seal_refuses_file_outside_decision_scope
+ERROR v2/tests/test_lock_rework.py::test_r5_hook_rejects_files_outside_decision_scope
+ERROR v2/tests/test_lock_rework.py::test_r5_hook_rejects_missing_hash_even_in_scope
+ERROR v2/tests/test_lock_rework.py::test_r5_hook_rejects_hash_mismatch - OSEr...
+ERROR v2/tests/test_lock_rework.py::test_r13_verify_rejects_content_no_decision_approved
+ERROR v2/tests/test_lock_rework.py::test_r13_verify_accepts_content_approved_by_matching_decision
+ERROR v2/tests/test_lock_rework.py::test_r13_verify_rejects_when_approved_file_was_deleted
+ERROR v2/tests/test_lock_rework.py::test_r13_verify_rejects_empty_hash_when_it_is_the_only_decision
+ERROR v2/tests/test_lock_rework.py::test_r17_second_legitimate_change_does_not_red_on_old_decision
+ERROR v2/tests/test_lock_rework.py::test_r17_reverting_to_old_content_is_still_approved
+ERROR v2/tests/test_lock_rework.py::test_r17_handwritten_lock_attack_is_caught
+ERROR v2/tests/test_lock_rework.py::test_r17_approved_decision_with_empty_changed_files_is_invalid
+ERROR v2/tests/test_lock_rework.py::test_r17_unchanged_files_are_not_subject_to_hash_check
+ERROR v2/tests/test_lock_rework.py::test_r21_baseline_from_env_file_enables_delta_check
+ERROR v2/tests/test_lock_rework.py::test_r20_zero_approval_plus_handwritten_lock_is_caught
+ERROR v2/tests/test_lock_rework.py::test_r20_approved_lock_change_passes - OS...
+ERROR v2/tests/test_lock_rework.py::test_r20_lock_addition_without_approval_is_caught
+ERROR v2/tests/test_lock_rework.py::test_r20_lock_deletion_without_approval_is_caught
+ERROR v2/tests/test_lock_rework.py::test_r20_declared_deletion_is_allowed - O...
+ERROR v2/tests/test_lock_rework.py::test_r20_missing_git_is_fail_closed - OSE...
+ERROR v2/tests/test_lock_rework.py::test_r20_first_commit_treats_all_as_new
+ERROR v2/tests/test_lock_rework.py::test_r6_6_verify_exit_2_whenever_pending_exists
+ERROR v2/tests/test_lock_rework.py::test_lock_tamper_takes_precedence_over_pending
+19 failed, 901 passed, 52 errors in 1142.92s (0:19:02)

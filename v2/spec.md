@@ -37,7 +37,7 @@
 
 | 项 | 选择 | 理由 |
 |---|---|---|
-| 语言 | **Python 3.11.7**（`D:\Python\python.exe`） | 本机已装；既有实现亦 Python，便于对照；`hashlib/json` 原生支持字节级哈希 |
+| 语言 | **Python 3.11+**（支持矩阵 3.11 / 3.12；本地 Windows 实跑 3.11.7，云主机实跑 3.12.11） | 既有实现亦 Python，便于对照；`hashlib/json` 原生支持字节级哈希；CI 矩阵覆盖 3.11 与 3.12 |
 | 测试 | **pytest 9.0.3** | 已装；测试统一体以 pytest 承载 |
 | 配置解析 | **PyYAML 6.0.3** | 已装；配置线用 YAML |
 | 确定性哈希 | `json.dumps(sort_keys=True, separators=(',',':'))` + `sha256` | 字节级、与平台无关 |

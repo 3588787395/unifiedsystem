@@ -1,0 +1,240 @@
+{
+  "schema": "v2.docs.handwritten_ownership.v1",
+  "note": "手写模块归属表（ARCH-01/04/06/07/11/12、M-06/M-07）：每条生产/生成 py 文件必须且只能归入以下类别之一；常数核心七组与 tools/lock.py 的 SEALED 完全一致，改动需人类双签审批；资源线/运行时支撑线/治理工具线为受控变更流程（候选隔离→测试→审计→tracked 锁组逐文件批准）。",
+  "constant_core_groups": {
+    "engine": "engine",
+    "core": "core",
+    "meta": "meta",
+    "formation": "seal/formation.py",
+    "body_form": "seal/body_form.py",
+    "test_stub": "tests/stub.py",
+    "terminal": "terminal"
+  },
+  "constant_core_budget": {
+    "engine": "常数（行数不随业务增长，仅常数 5 件事）",
+    "meta": "≤660 行",
+    "formation": "≤300 行",
+    "body_form": "≤200 行",
+    "test_stub": "≤100 行",
+    "seed": "≤800 行（seeds/seed_core.py + core/invariants.py + core/protocol.py，经 tools/loc.py 统计）"
+  },
+  "categories": [
+    {
+      "category": "常数核心·引擎",
+      "pattern": "engine/*.py",
+      "change_process": "七组结界锁 + 人类双签审批（ARCH-04）"
+    },
+    {
+      "category": "常数核心·协议/不变量",
+      "pattern": "core/*.py",
+      "change_process": "七组结界锁 + 人类双签审批（ARCH-04）"
+    },
+    {
+      "category": "常数核心·元统一体",
+      "pattern": "meta/*.py",
+      "change_process": "七组结界锁 + 人类双签审批（ARCH-04）"
+    },
+    {
+      "category": "常数核心·阵法",
+      "pattern": "seal/formation.py",
+      "change_process": "七组结界锁 + 人类双签审批"
+    },
+    {
+      "category": "常数核心·色身",
+      "pattern": "seal/body_form.py",
+      "change_process": "七组结界锁 + 人类双签审批"
+    },
+    {
+      "category": "常数核心·最小元测试桩",
+      "pattern": "tests/stub.py",
+      "change_process": "七组结界锁 + 人类双签审批"
+    },
+    {
+      "category": "常数核心·显示终端与设计工作台前端",
+      "pattern": "terminal/**",
+      "change_process": "七组结界锁（terminal 组覆盖 server.py 与 static/terminal.js、design-workbench.js、design-view.js、workbench.js、workbench.css、living-system.js、living-system.css、index.html）；显示终端 terminal.js 为常数渲染层，其余为工作台/说明书前端层，同受锁与 E2E/视觉回归约束（ARCH-11）"
+    },
+    {
+      "category": "种子配置线",
+      "pattern": "seeds/*.py",
+      "change_process": "资源线受控变更（loc.py ≤800 行），不属七组锁；不作为常驻内核或业务算子"
+    },
+    {
+      "category": "生成业务体产物（禁止手改）",
+      "pattern": "artifacts/*.generated.py",
+      "change_process": "禁止手写；仅由 pipeline.generate / 元统一体按配置生成并校验 GENERATED 头+哈希"
+    },
+    {
+      "category": "生成业务体产物（禁止手改）",
+      "pattern": "systems/**/artifacts/*.generated.py",
+      "change_process": "禁止手写；仅由 pipeline.generate / 元统一体按配置生成并校验 GENERATED 头+哈希"
+    },
+    {
+      "category": "资源线（行为模板/算子/加载器/工作台操作）",
+      "pattern": "resources/*.py",
+      "change_process": "资源线受控变更（tracked 锁组 + 候选隔离 + 测试 + 审计）；禁新增手写业务体/factory 条目（CI R1）"
+    },
+    {
+      "category": "运行时支撑线（事件驱动引擎加载/背压/测试/观测/韧性）",
+      "pattern": "runtime/*.py",
+      "change_process": "运行时支撑线受控变更（tracked 锁组）；不承载业务分支，不改变引擎 5 件事边界"
+    },
+    {
+      "category": "入口/工作台/演化/增长/流水线（应用层）",
+      "pattern": "v2/cli.py",
+      "change_process": "tracked 锁组逐文件批准"
+    },
+    {
+      "category": "入口/工作台/演化/增长/流水线（应用层）",
+      "pattern": "workbench.py",
+      "change_process": "tracked 锁组逐文件批准"
+    },
+    {
+      "category": "入口/工作台/演化/增长/流水线（应用层）",
+      "pattern": "pipeline.py",
+      "change_process": "tracked 锁组逐文件批准"
+    },
+    {
+      "category": "入口/工作台/演化/增长/流水线（应用层）",
+      "pattern": "evolution.py",
+      "change_process": "tracked 锁组逐文件批准"
+    },
+    {
+      "category": "入口/工作台/演化/增长/流水线（应用层）",
+      "pattern": "growth.py",
+      "change_process": "tracked 锁组逐文件批准"
+    },
+    {
+      "category": "入口/工作台/演化/增长/流水线（应用层）",
+      "pattern": "cli.py",
+      "change_process": "tracked 锁组逐文件批准"
+    },
+    {
+      "category": "应用层包/兼容辅助",
+      "pattern": "__init__.py",
+      "change_process": "tracked/常规测试约束"
+    },
+    {
+      "category": "应用层包/兼容辅助",
+      "pattern": "_fcntl_compat.py",
+      "change_process": "常规测试约束"
+    },
+    {
+      "category": "钩子安装工具",
+      "pattern": "hooks/*.py",
+      "change_process": "治理工具线（受控变更）"
+    },
+    {
+      "category": "生命说明书与架构抽取",
+      "pattern": "living_system/*.py",
+      "change_process": "治理工具线（受控变更，实时代码扫描说明书）"
+    },
+    {
+      "category": "UI 协议可视化/画布派生线",
+      "pattern": "ui/*.py",
+      "change_process": "tracked 锁组 ui；纯派生视图不计算业务/不直读业务 state"
+    },
+    {
+      "category": "结界规则校验工具线（非常数核心）",
+      "pattern": "seal/port_registry.py",
+      "change_process": "治理工具线：候选隔离→测试→审计；规则码须登记 seal/rule_codes.json（ARCH-09）"
+    },
+    {
+      "category": "结界规则校验工具线（非常数核心）",
+      "pattern": "seal/port_linter.py",
+      "change_process": "治理工具线：候选隔离→测试→审计；规则码登记 seal/rule_codes.json"
+    },
+    {
+      "category": "结界规则校验工具线（非常数核心）",
+      "pattern": "seal/properties.py",
+      "change_process": "治理工具线：候选隔离→测试→审计；规则码登记 seal/rule_codes.json"
+    },
+    {
+      "category": "结界规则校验工具线（非常数核心）",
+      "pattern": "seal/v14_linter.py",
+      "change_process": "治理工具线：候选隔离→测试→审计；规则码登记 seal/rule_codes.json"
+    },
+    {
+      "category": "结界规则校验工具线（非常数核心）",
+      "pattern": "seal/viz_template_check.py",
+      "change_process": "治理工具线：候选隔离→测试→审计；规则码登记 seal/rule_codes.json"
+    },
+    {
+      "category": "结界规则校验工具线（非常数核心）",
+      "pattern": "seal/formation_modules.py",
+      "change_process": "阵法辅助纯函数；随 formation 调用，改动测试+审计"
+    },
+    {
+      "category": "结界规则校验工具线（非常数核心）",
+      "pattern": "seal/escape_gate.py",
+      "change_process": "治理工具线：S6 逃生口默认关闭，需人类双签审批"
+    },
+    {
+      "category": "结界规则校验工具线（非常数核心）",
+      "pattern": "seal/__init__.py",
+      "change_process": "包标记"
+    },
+    {
+      "category": "治理工具线（验证/审计/锁/证据）",
+      "pattern": "tools/*.py",
+      "change_process": "tracked 锁组 tools；锁/治理脚本改动须测试+审计，不改变业务语义"
+    }
+  ],
+  "resident_kernel": {
+    "bodies": [
+      "meta.self",
+      "term.display"
+    ],
+    "count": 2,
+    "definition": "仅 meta.self（fnRef meta.generator）与 term.display（fnRef terminal.display）为常驻内核实例：由 ResourceLoader._builtin 直接绑定，不经业务算子工厂；其 .generated.py 仅保留账本与 RESIDENT_KERNEL=True 标记。其余生成体（12 个业务体 + workbench.designer / workbench.registry / test.runner 工作台/测试服务生成体）均由 BodySpec behavior DSL 经元统一体生成可执行 fn，不得冒充常驻内核。",
+    "service_generated_bodies": [
+      "workbench.designer",
+      "workbench.registry",
+      "test.runner"
+    ],
+    "boundary_note": "主配置 17 体 = 12 业务体 + 2 常驻内核 + 3 工作台/测试服务生成体；trading-life 12 体 = 8 业务体 + 2 常驻内核 + 2 工作台服务生成体（无 workbench 集成的 test.runner 时也可运行）。"
+  },
+  "frontend": {
+    "terminal_constant_renderer": "terminal/static/terminal.js（常数渲染层：只应用图元/画布 2D/发 UserInputEvent，不读配置不访问业务 state）",
+    "design_workbench_layer": "terminal/static/design-workbench.js、design-view.js、workbench.js、workbench.css、index.html（设计工作台前端层，经 HTTP API 交互，不建立第二数据通道）",
+    "living_manual_layer": "terminal/static/living-system.js、living-system.css（生命说明书前端层，只读 overview 接口）",
+    "lock_and_budget": "全部前端静态文件随 terminal 锁组（七组结界之一）上锁；行数按 loc/报告观测，不新增手写业务核心。"
+  },
+  "engine_boundary": "引擎保持 5 件事常数（事件投递/定时/快照/哈希/循环）与事件驱动语义；运行期支撑（背压/观测/韧性/加载）位于 runtime/ 与 resources/，不进入 engine/；元统一体可保留最小 kind 投影（meta 层），引擎不做业务 kind/role 分派（v14 NO-ENGINE-DISPATCH 规则）。资源线不反向依赖引擎内部业务分支。",
+  "body_classes": {
+    "resident_kernel": [
+      "meta.self",
+      "term.display"
+    ],
+    "service_generated_bodies": [
+      "workbench.designer",
+      "workbench.registry",
+      "test.runner"
+    ],
+    "business_generated_bodies": [
+      "dashboard_view",
+      "delay_feedback",
+      "delta.gen",
+      "exec.order",
+      "factor_calc",
+      "factor.perf",
+      "materializer",
+      "materializer.record",
+      "signal_pool",
+      "sink.factor",
+      "src.signal",
+      "tick_source"
+    ],
+    "note": "17=2+3+12；spec §6.5 的 12 业务生成体即 business_generated_bodies，额外 3 体为工作台/测试服务生成体，不是常驻内核"
+  },
+  "overview_endpoint": {
+    "classification": "design_time_read_only_source_view",
+    "api": [
+      "/api/living-system/overview",
+      "/api/living-system/functions",
+      "/api/living-system/function"
+    ],
+    "runtime_channel": false,
+    "cache": "/tmp/v2-living-manual-cache/<sha1>.pkl"
+  }
+}

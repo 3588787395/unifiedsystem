@@ -1,0 +1,388 @@
+{
+  "schema": "v2.verdict.recommendations.v1",
+  "verdict_id": "VERDICT-99-program-audit",
+  "reviewer": "fixed-independent-reviewer (唯一固定独立审核工程师，未由组织者/主代理代审)",
+  "baseline": {
+    "repo": "/home/user/Doubao/chats/38461119290187010/unifiedsystem",
+    "head": "10548298b56376f0baf2df6132d2af9438666e8c",
+    "head_label": "R117 活交易链提交",
+    "audited_at": "2026-12-28 (UTC+8)"
+  },
+  "gate_measurements": {
+    "pytest": {"passed": 901, "failed": 19, "errors": 52, "skipped": 0, "xfail": 0, "duration_s": 1142.92, "note": "全量 v2/tests 实跑；15 项 FAILED 与 52 ERROR 为沙箱 FUSE stale handle(Errno116) 环境误报；4 项为真实断言失败（见 P1-1/P1-2）"},
+    "ci_r1_r7": {"R1": true, "R2": true, "R3": true, "R4": true, "R5": true, "R6": true, "R7": true, "ok": true},
+    "claims": {"total": 404, "pass": 400, "open": 4, "fail": 0, "open_ids": [40, 42, 44, 69]},
+    "test_first": {"checked": 279, "violations": 0, "ok": true},
+    "test_layers": {"L1": 12, "L2": 3, "L3": 30, "L4": 62, "L5": 3, "unclassified": []},
+    "loc": {"engine": 463, "meta": 599, "seed": 200, "formation": 235, "body_form": 132, "stub": 27, "all_ok": true},
+    "independence": {"ok": true, "decisions_checked": 49, "issues": []},
+    "verify_trading_life": {"all_ok": true, "equity": 100609.664728, "fills": 29, "living_modules": 903, "living_functions": 7042, "mapped": 7042, "orphans": 0, "duplicate_definitions": 0, "life_process": [42, 42], "bodies": 12, "T1_T7": true},
+    "workbench_api": {"bodies": 12, "edges": 35, "streams": 18, "events": 16, "http": 200, "pageerror": 0, "console_error": 0},
+    "lock": {"no_baseline_exit": 1, "with_baseline_exit": 1, "result": "LOCK_MISMATCH", "diff_files_with_baseline": 97, "diff_files_note": "97 项差异文件中含 1 项临时注册表残留 v2/runtime/.test-registry.jsonl（未跟踪）；理由分类 disk_changed_lock_not_resealed", "decisions": {"approved": 40, "pending": 8, "rejected": 1}, "pending_approvals_items": 0}
+  },
+  "issues": [
+    {
+      "id": "P0-1",
+      "priority": "P0",
+      "title": "阶段 2 锁与人类书面审批未闭环；稳定版/阶段 2 放行未签",
+      "problem": "带基线运行 lock.py status 仍以 exit 1 LOCK_MISMATCH 退出，差异文件 97 项（其中 1 项为未跟踪临时注册表残留 .test-registry.jsonl）；8 份决策仍为 pending，PENDING-APPROVALS 项为 0；未见 2 名互异非作者人类审批人记录。阶段 2 重封与稳定版放行不满足硬门禁，当前不得宣布阶段通过或放行。",
+      "source_basis": {
+        "doc": "v2/spec.md §10 锁门禁；v2/docs/4-审核规范.md §12.3 设计阶段锁治理口径；v2/tasks.md 阶段 0 结界上锁；S6 逃生口闸门 v2/seal/escape_gate.py",
+        "excerpt": "§12.3：锁未正确造好、未经人类审核、未启用；不得伪造审批或执行 seal；进入正式阶段验收前须由人类终审按规范办理。",
+        "constraint_ref": "任务书阶段 0 结界上锁；§10 锁门禁"
+      },
+      "evidence": {
+        "files": ["v2/evidence/audit/VERDICT-99-program-audit/rerun/lock-baseline.log", "v2/evidence/audit/VERDICT-99-program-audit/rerun/lock-nobaseline.log", "v2/locks/PENDING-APPROVALS.json", "v2/locks/decisions/"],
+        "commands": ["V2_BASELINE_LOCK=v2/evidence/r24/base-lock-before-r24.json python3 -X utf8 v2/tools/lock.py status", "python3 -X utf8 v2/tools/lock.py status"],
+        "observed": "两方式 exit=1 LOCK_MISMATCH，差异文件 97 项（含 1 项临时残留 v2/runtime/.test-registry.jsonl，未跟踪）；pending 决策：A-form-bit-order、B-ui-forced、C-module-switch、D-s9-backpressure、E-lock-tooling-t28-naming、F-restated、G-terminal、H-stage2-consolidated；1 份 rejected(AB-r50)；PENDING-APPROVALS.items=[]",
+        "evidence_path": "v2/evidence/audit/VERDICT-99-program-audit/rerun/lock-baseline.log"
+      },
+      "impact": "阻断阶段 2 终审与阶段 3 启动；稳定版不得发布；界面/业务铺开不得在锁闭环前以手写代码绕过纯配置门禁。",
+      "owner": "人类终审 + 变更申请责任面（研发/架构）；reviewer 不代签",
+      "remediation_steps": [
+        "按规范整理 97 项差异文件（剔除未跟踪临时残留后逐项归类）的 diff＋理由＋影响面，形成变更申请",
+        "每项 pending 决策补齐 2 名互异非作者人类审批人的书面审批记录，回填 decisions/approvers",
+        "人类终审确认后再执行重封 seal；reviewer 仅复核证据，不代签、不执行 seal",
+        "重封后复跑 lock.py status，记录 exit=0 LOCK_OK 实测"
+      ],
+      "acceptance_criteria": "lock.py status（带基线）exit=0、reason_class=ok、diff_files=[]；8 份 pending 决策均有有效人类审批记录或被驳回；PENDING-APPROVALS 清零；无伪造审批。",
+      "reentry": "V2_BASELINE_LOCK=v2/evidence/r24/base-lock-before-r24.json python3 -X utf8 v2/tools/lock.py status；python3 -X utf8 v2/tools/claims_audit.py --json",
+      "status": "未闭环 / 后续阶段（人类审批）"
+    },
+    {
+      "id": "P0-2",
+      "priority": "P0",
+      "title": "外部独立参照向量（T2-8 / G1/G2 黄金向量）仍 OPEN，未保留独立外部实现对照",
+      "problem": "external-ref 外部参照核验状态为 WAITING_EXTERNAL_INPUT、ok=false，未提供外部独立参照向量，未生成占位黄金值；claims #40/#42/#44/#69 持续 OPEN。T2-8 字节一致/独立黄金向量保留这一硬门禁未完成。",
+      "source_basis": {
+        "doc": "v2/spec.md §12.2 T2-8 字节一致；P2-e 外部独立参照；v2/docs/4-审核规范.md §12.1 因果层级",
+        "excerpt": "external-verification.json：未提供外部独立参照向量；不生成占位黄金值，P2-e G1/G2 维持 open。",
+        "constraint_ref": "T2-8；P2-e G1/G2"
+      },
+      "evidence": {
+        "files": ["v2/evidence/p2-e/external-ref/external-verification.json", "v2/evidence/audit/VERDICT-99-program-audit/rerun/claims.json"],
+        "commands": ["python3 -X utf8 v2/tools/claims_audit.py --json"],
+        "observed": "external-verification.status=WAITING_EXTERNAL_INPUT, ok=false, golden_placeholder_generated=false, inputs_id=t28+scenario-b.v1；claims 4 OPEN 全部指向 p2-e/external-ref",
+        "evidence_path": "v2/evidence/p2-e/external-ref/external-verification.json"
+      },
+      "impact": "阶段 2/4 独立对照证据缺口；任何“字节一致/等价比对”结论目前仅由内部手写 vs 生成等价性支撑，缺外部黄金锚点。",
+      "owner": "外部/独立参照提供方 + 研发；reviewer 不生成占位黄金值",
+      "remediation_steps": [
+        "由非本实现作者的外部独立方按 inputs-and-spec/inputs.json 与 specs.json 产出独立参照向量",
+        "通过 verify_external_vectors.py 校验外部向量 schema 与数值，落 external-vectors.json",
+        "claims #40/#42/#44/#69 由 OPEN 转 PASS 并留证据",
+        "确认跨环境 determinism（second-oracle）与主参照一致"
+      ],
+      "acceptance_criteria": "external-verification.ok=true；external-vectors.json 存在且通过 schema/数值校验；4 条 OPEN claims 转 PASS 或被规范驳回；无占位黄金值。",
+      "reentry": "python3 -X utf8 v2/tools/claims_audit.py --json；cat v2/evidence/p2-e/external-ref/external-verification.json",
+      "status": "未覆盖 / 后续阶段（外部输入）"
+    },
+    {
+      "id": "P0-3",
+      "priority": "P0",
+      "title": "全量门禁在本审核环境非绿：19 failed / 52 errors（含 4 项真实断言失败）",
+      "problem": "全量 pytest 实跑 1142.92s，结果 901 passed / 19 failed / 52 errors。其中 15 项 FAILED 与 52 ERROR 归因于沙箱 FUSE stale file handle（Errno116）导致 lock.scan/read_bytes 崩溃，属环境不可复现；但 r51/r52 doc_drift 与 viz_template_check 共 4 项为真实断言失败（见 P1-1/P1-2）。全量门禁不能在本环境认证为绿。",
+      "source_basis": {
+        "doc": "v2/docs/4-审核规范.md §11.1 审核依据：材料自洽/截图好看不能替代需求符合性；§11.5 不符合项必须列出",
+        "excerpt": "不得以 lock.py status/seal 作为程序设计/实现阶段门禁；测试全绿不等于设计达标，但门禁失败必须如实记录。",
+        "constraint_ref": "CI R1–R7；全量回归"
+      },
+      "evidence": {
+        "files": ["v2/evidence/audit/VERDICT-99-program-audit/rerun/pytest-full.log"],
+        "commands": ["python3 -m pytest v2/tests -q"],
+        "observed": "19 failed, 901 passed, 52 errors in 1142.92s；Errno116/Stale file handle 出现 67 次；真实失败：test_r51::test_doc_drift_audit_real_repo_ok、test_r52::test_doc_drift_verdict_dirs_dynamic_and_tamper_detected、test_viz_template_check ×2",
+        "evidence_path": "v2/evidence/audit/VERDICT-99-program-audit/rerun/pytest-full.log"
+      },
+      "impact": "门禁未绿即阻断放行；锁相关用例在普通文件系统下是否转绿需在干净环境复跑确认。",
+      "owner": "研发（测试基础设施 + 台账修复）；环境侧由审核环境管理员",
+      "remediation_steps": [
+        "先修复 P1-1 台账与 P1-2 注册表隔离问题",
+        "在干净本地/CI 文件系统（无 FUSE stale 句柄）复跑全量 pytest，记录完整 passed/failed/skipped/xfail",
+        "对锁相关用例补强文件树注入（见 P2-4），降低环境 FS 噪声敏感性",
+        "复跑结果留档，作为阶段终审输入"
+      ],
+      "acceptance_criteria": "干净环境全量 pytest 0 failed / 0 error；skipped/xfail 为 0；4 项当前真实失败转绿；锁相关用例不再因单文件读取故障整体崩溃。",
+      "reentry": "python3 -m pytest v2/tests -q；对照 v2/evidence/audit/VERDICT-99-program-audit/rerun/pytest-full.log",
+      "status": "部分 / 已在本环境实测复现失败"
+    },
+    {
+      "id": "P1-1",
+      "priority": "P1",
+      "title": "审核台账 README 未收录 VERDICT-97/98/99；VERDICT-99 缺 MANIFEST（台账缺口）",
+      "problem": "doc_drift 审计报：audit README 未收录 VERDICT-97、VERDICT-98、VERDICT-99，且 VERDICT-99-program-audit 缺 MANIFEST.json。VERDICT-99 MANIFEST 由本轮落盘后消除；VERDICT-97/98 的 README 收录为既存台账缺口，需补录并核对字节/哈希绑定。",
+      "source_basis": {
+        "doc": "v2/docs/4-审核规范.md §11.6 合格进步封存备份；§11.4 进度记录；R51/R52 审计台账自检",
+        "excerpt": "test_r51:18 assert rep['ok'], rep['issues'] → ['audit README 未收录 VERDICT-97','未收录 VERDICT-98','未收录 VERDICT-99','VERDICT 缺 MANIFEST.json: VERDICT-99-program-audit']",
+        "constraint_ref": "doc_drift 台账一致性"
+      },
+      "evidence": {
+        "files": ["v2/tests/test_r51_audit_fixes.py:18", "v2/tests/test_r52_audit_fixes.py:166", "v2/evidence/audit/README.md"],
+        "commands": ["python3 -m pytest v2/tests/test_r51_audit_fixes.py v2/tests/test_r52_audit_fixes.py -q"],
+        "observed": "README 仅列至 VERDICT-96；97/98/99 未登记；本轮 MANIFEST.json 随结论落盘补齐",
+        "evidence_path": "v2/evidence/audit/VERDICT-99-program-audit/rerun/pytest-full.log"
+      },
+      "impact": "证据链可追溯性下降；doc_drift 门禁持续报红；历史裁决与本轮结论无法在台账中串接。",
+      "owner": "审核台账维护面（研发/文档）",
+      "remediation_steps": [
+        "在 v2/evidence/audit/README.md 补登 VERDICT-97-r117、VERDICT-98-design-sublimation、VERDICT-99-program-audit 的目录与结论文件名",
+        "为 97/98 目录核对/补齐 MANIFEST.json（files+bytes+sha256），与目录内实际文件绑定",
+        "复跑 r51/r52 doc_drift 用例确认 issues 为空"
+      ],
+      "acceptance_criteria": "r51/r52 doc_drift rep['ok']=true、issues=[]；97/98/99 均在 README 与 MANIFEST 中可回读；哈希与字节数一致。",
+      "reentry": "python3 -m pytest v2/tests/test_r51_audit_fixes.py v2/tests/test_r52_audit_fixes.py -q",
+      "status": "部分（99 本轮补齐；97/98 待补录）"
+    },
+    {
+      "id": "P1-2",
+      "priority": "P1",
+      "title": "测试注册表默认 jsonl 跨用例残留，reset() 后持久化文件未彻底清空（测试隔离缺陷）",
+      "problem": "test_viz_template_check 两例失败：reset() 后默认路径 .test-registry.jsonl 仍残留前序用例事件（88 行），断言空文件 / 2005 行压缩上限失败。现象为跨测试文件共享同一仓库内默认 jsonl，且 reset 后缓冲/句柄/持久化截断未彻底一致，导致全量串行运行顺序相关失败。",
+      "source_basis": {
+        "doc": "v2/spec.md 测试层 L1–L5 隔离；纯配置门禁 §13.2 测试环节真实可跑",
+        "excerpt": "test_viz_template_check.py:148 assert regmod._DEFAULT_PATH.read_text()=='' 失败；:162 期望 2005 行实得 88 行",
+        "constraint_ref": "测试隔离 / 无顺序依赖"
+      },
+      "evidence": {
+        "files": ["v2/runtime/test_registry.py:115-127", "v2/tests/test_viz_template_check.py:148", "v2/tests/test_viz_template_check.py:162"],
+        "commands": ["python3 -m pytest v2/tests/test_viz_template_check.py -q", "python3 -m pytest v2/tests -q"],
+        "observed": "残留事件含 view.two、pool.drain 等其他用例；文件 v2/runtime/.test-registry.jsonl 为本轮 pytest 生成（未跟踪），23145 字节",
+        "evidence_path": "v2/evidence/audit/VERDICT-99-program-audit/rerun/pytest-full.log"
+      },
+      "impact": "全量回归非绿；测试结果受执行顺序影响；注册表事件可能被跨用例误读，污染生命周期观测证据。",
+      "owner": "测试基础设施维护面",
+      "remediation_steps": [
+        "在测试夹具内为每用例注入独立 V2_TEST_REGISTRY_PATH（tmp_path），不写仓库内默认文件",
+        "核查 reset_test_registry：关闭并删除句柄、清空内存缓冲、再截断持久化文件，确保 reset 后 _persist 不会回写旧缓冲",
+        "确认 2000 行压缩/上限逻辑在隔离路径下可被稳定触发，补一条隔离路径下的上限用例",
+        "复跑全量套件确认两例转绿且无顺序依赖"
+      ],
+      "acceptance_criteria": "test_viz_template_check 两例在隔离夹具下通过；全量串行与单文件运行结果一致；仓库内默认 jsonl 不在测试运行后残留业务事件。",
+      "reentry": "python3 -m pytest v2/tests/test_viz_template_check.py -q；python3 -m pytest v2/tests -q",
+      "status": "已定位 / 待修复"
+    },
+    {
+      "id": "P1-3",
+      "priority": "P1",
+      "title": "托管 CI / v2-seal 成功证据停留在旧提交，未在当前 HEAD 1054829 复跑",
+      "problem": "托管 CI 与 v2-seal 最近一次记录结论 success，但 head_sha=7dd77b26（2026-12-19），早于当前 R117 HEAD 1054829；远端绿证不覆盖 HEAD，不能作为当前版本通过托管 CI 的证据。",
+      "source_basis": {
+        "doc": "v2/tasks.md 阶段 3 CI R1–R7 托管；§13.4 阶段 3 启动前门禁",
+        "excerpt": "v2-seal-run.json: conclusion=success, head_sha=7dd77b26..., created_at=2026-12-19T11:47:55Z；CI-run.json 同 sha",
+        "constraint_ref": "托管 CI v2-seal"
+      },
+      "evidence": {
+        "files": ["v2/evidence/r24/hosted/v2-seal-run.json", "v2/evidence/r24/hosted/CI-run.json", "v2/evidence/r24/hosted/v2-seal-jobs.json"],
+        "commands": ["查看 .github/workflows/ci.yml、v2-seal.yml 最近 run"],
+        "observed": "seal job conclusion=success；但 sha 与 HEAD 不一致；当前 HEAD 无托管成功记录",
+        "evidence_path": "v2/evidence/r24/hosted/"
+      },
+      "impact": "R117 累计改动未在托管流水线验证；阶段收口前缺少对 HEAD 的绿证。",
+      "owner": "CI/运维 + 研发",
+      "remediation_steps": [
+        "在托管平台对 HEAD 1054829 触发 CI 与 v2-seal workflow",
+        "记录新 run 的 id/head_sha/conclusion/job 结论到 hosted 证据目录",
+        "若 v2-seal 因未审批失败，按 P0-1 走完人类审批后再重跑"
+      ],
+      "acceptance_criteria": "hosted 证据中存在 head_sha=1054829... 的 CI 与 v2-seal run，conclusion=success；job 日志可回读。",
+      "reentry": "cat v2/evidence/r24/hosted/CI-run.json；cat v2/evidence/r24/hosted/v2-seal-run.json",
+      "status": "未覆盖 / 后续阶段"
+    },
+    {
+      "id": "P1-4",
+      "priority": "P1",
+      "title": "S9 背压在活交易链上的触发/恢复未被证据覆盖；决策 D-s9 仍 pending",
+      "problem": "DECISION-D-s9-backpressure 状态 pending；trading-life verify.json 未记录背压命中（block/drop/alert 任一策略触发与后续恢复）。背压策略在真实负载下的行为与恢复缺证据闭环。",
+      "source_basis": {
+        "doc": "v2/spec.md S9 背压；协议背压策略 block/drop/alert；任务书阶段 2 语义 S1–S15",
+        "excerpt": "verify.json 无 backpressure/block/drop/alert 字段；DECISION-D-s9-backpressure.status=pending",
+        "constraint_ref": "S9 背压"
+      },
+      "evidence": {
+        "files": ["v2/locks/decisions/DECISION-D-s9-backpressure.json", "v2/evidence/trading-life/verify.json", "v2/runtime/backpressure.py"],
+        "commands": ["python3 -X utf8 v2/tools/verify_trading_life.py"],
+        "observed": "活链 fills=29、equity 100609.66 精确，但未见背压场景注入；背压命中计数/恢复状态未进证据",
+        "evidence_path": "v2/evidence/trading-life/verify.json"
+      },
+      "impact": "背压作为流控核心语义，在高负载/阻塞下的正确性未被实证；可能存在静默丢弃或无限阻塞而未被发现。",
+      "owner": "研发（交易链/运行时）",
+      "remediation_steps": [
+        "在活链测试中注入可控背压场景（慢消费者/队列堆积），分别覆盖 block/drop/alert",
+        "记录命中策略、计数、超时与恢复后继续产出的证据",
+        "D-s9 决策按审批流程闭环；将背压观测纳入 verify 证据"
+      ],
+      "acceptance_criteria": "verify 证据含背压三策略至少各一次触发与恢复记录；计数/状态可回读；D-s9 决策状态闭环。",
+      "reentry": "python3 -X utf8 v2/tools/verify_trading_life.py；cat v2/locks/decisions/DECISION-D-s9-backpressure.json",
+      "status": "未覆盖 / 后续阶段"
+    },
+    {
+      "id": "P1-5",
+      "priority": "P1",
+      "title": "界面真实交互未逐项驱动（本 headless 审核仅核验加载/无 pageerror）",
+      "problem": "本轮在 headless Chromium 核验：HTTP 200、0 pageerror、0 console error、DOM 显示“体:12”、协议可视化 R1–R16/32 形态；但拖拽连线、右键新建、检查器编辑、纯配置新增算子端到端（创建→校验→测试→生成→应用→画布可见）未在本次审核中逐项真实驱动。属核验限制，需后续 e2e 覆盖，不得以加载成功替代交互符合性。",
+      "source_basis": {
+        "doc": "v2/spec.md §13.2 界面纯配置闭环；H1–H25 工作台验收 14 条（后续阶段目标）；v2/docs/4-审核规范.md §11.7 元统一体 UI 即设计界面",
+        "excerpt": "browser-check: status=200, pageerrors=[], console_error=[]；browser-dom: has_body12=true, svg/canvas=3；未执行拖拽/右键/连线/编辑动作",
+        "constraint_ref": "工作台 v2.0 交互验收"
+      },
+      "evidence": {
+        "files": ["v2/evidence/audit/VERDICT-99-program-audit/rerun/browser-check.json", "v2/evidence/audit/VERDICT-99-program-audit/rerun/browser-dom.json", "v2/evidence/audit/VERDICT-99-program-audit/rerun/api-state.json", "v2/evidence/audit/VERDICT-99-program-audit/rerun/api-designer.json"],
+        "commands": ["curl /api/workbench/state、/api/workbench/designer", "Playwright headless 加载页面并捕获 pageerror/console"],
+        "observed": "API bodies=12、edges=35；页面真实渲染；交互动作未驱动",
+        "evidence_path": "v2/evidence/audit/VERDICT-99-program-audit/rerun/browser-dom.json"
+      },
+      "impact": "界面交互符合性存在未覆盖风险；纯配置闭环端到端尚未由本次独立审核实证。",
+      "owner": "前端/工作台研发 + 测试",
+      "remediation_steps": [
+        "补 e2e 用例覆盖：拖拽端口连线、右键新建体、检查器改字段、删除/撤销/重做",
+        "走通纯配置新增一个算子端到端：校验→测试→生成哈希→应用→画布可见，且 engine/meta/core diff=0",
+        "录屏/截图绑定到证据，供人工终审复核"
+      ],
+      "acceptance_criteria": "e2e 覆盖工作台验收清单；纯配置新增算子端到端真实可见；无按钮无响应/死链；证据可回读。",
+      "reentry": "python3 -m pytest v2/tests/test_ui_e2e_browser.py v2/tests/test_pure_config_workbench.py -q；Playwright 走查脚本",
+      "status": "部分（加载/渲染已验证；深度交互未覆盖）"
+    },
+    {
+      "id": "P2-1",
+      "priority": "P2",
+      "title": "锁工具 scan 缺单文件读取容错，单文件故障拖垮整次状态报告",
+      "problem": "lock.py scan 对单文件 read_bytes 无 per-file 容错；FUSE stale handle(Errno116) 使子进程崩溃、stdout 为空并触发 JSONDecodeError，整次锁状态报告不可用。建议单文件读取失败归类为不可读/跳过，不中断整次扫描。",
+      "source_basis": {
+        "doc": "锁工具健壮性；fail-closed 语义应区分“未审批变更”与“工具不可读”",
+        "excerpt": "v2/tools/lock.py:126/131 read_bytes 位于列表推导；异常向外传播导致状态报告空",
+        "constraint_ref": "锁状态报告容错"
+      },
+      "evidence": {
+        "files": ["v2/tools/lock.py:123-144", "v2/tests/test_r50_audit_fixes.py::test_p1_5_lock_status_json_report_and_reason_classes"],
+        "commands": ["python3 -X utf8 v2/tools/lock.py status"],
+        "observed": "沙箱内 52 ERROR + 若干 FAILED 均为 stale handle；p1_5 出现 JSONDecodeError（stdout 空）",
+        "evidence_path": "v2/evidence/audit/VERDICT-99-program-audit/rerun/pytest-full.log"
+      },
+      "impact": "环境/文件系统噪声会放大为锁门禁误报；状态报告可用性弱。",
+      "owner": "工具链研发",
+      "remediation_steps": [
+        "scan 内对单文件 read_bytes 包 try/except，记录不可读文件清单与原因",
+        "状态报告对不可读文件单独 reason_class，不输出空 JSON",
+        "补一条虚拟文件树/坏文件的单测"
+      ],
+      "acceptance_criteria": "单文件不可读时仍输出完整 JSON 报告与 reason_class；不再出现 stdout 空导致的 JSONDecodeError。",
+      "reentry": "python3 -X utf8 v2/tools/lock.py status；pytest v2/tests/test_r50_audit_fixes.py",
+      "status": "建议项"
+    },
+    {
+      "id": "P2-2",
+      "priority": "P2",
+      "title": "reproduce-expected 仍绑定旧候选 stable-candidate-r56，四入口重生成强度证据待刷新",
+      "problem": "stable-review/reproduce-expected.json 状态 captured_from_commit=stable-candidate-r56，命令与前提未随 R117 HEAD 更新；四入口独立重生成字节一致/强度保留证据需在当前 HEAD 复核刷新。",
+      "source_basis": {
+        "doc": "v2/spec.md 阶段 4 自举收口 T4：四入口同哈希、管线门禁；§12.2 阶段 4",
+        "excerpt": "reproduce-expected.json: status=captured, captured_from_commit=stable-candidate-r56",
+        "constraint_ref": "T4 四入口一致"
+      },
+      "evidence": {
+        "files": ["v2/evidence/stable-review/reproduce-expected.json"],
+        "commands": ["cat v2/evidence/stable-review/reproduce-expected.json"],
+        "observed": "候选绑定旧版本；当前 HEAD 未重跑复现脚本",
+        "evidence_path": "v2/evidence/stable-review/reproduce-expected.json"
+      },
+      "impact": "稳定版复现基线过时；阶段 4 收口证据不连续。",
+      "owner": "研发/测试",
+      "remediation_steps": [
+        "在干净克隆上按 reproduce.sh 对 HEAD 复跑四入口生成",
+        "刷新 expected 哈希/字节与命令前提，记录新候选 commit",
+        "比对四入口产物哈希一致"
+      ],
+      "acceptance_criteria": "reproduce-expected 绑定当前 HEAD 候选；四入口产物哈希一致；复现脚本在干净克隆通过。",
+      "reentry": "bash v2/evidence/stable-review/reproduce.sh；cat v2/evidence/stable-review/reproduce-expected.json",
+      "status": "未覆盖 / 后续阶段"
+    },
+    {
+      "id": "P2-3",
+      "priority": "P2",
+      "title": "运行时 Python 版本口径与 spec 记录不一致（3.12.11 vs 3.11.7）",
+      "problem": "本环境 Python 3.12.11，spec/任务书口径记录 3.11.7；版本差异未在证据中登记，可能影响复现与依赖行为判定。",
+      "source_basis": {
+        "doc": "v2/spec.md 运行环境；requirements.txt",
+        "excerpt": "环境实测 python3 --version=Python 3.12.11；spec 记录 3.11.7",
+        "constraint_ref": "运行环境一致性"
+      },
+      "evidence": {
+        "files": ["v2/requirements.txt"],
+        "commands": ["python3 --version"],
+        "observed": "3.12.11；未在本审核中做 3.11.7 对照运行",
+        "evidence_path": "本轮审核环境记录"
+      },
+      "impact": "复现环境不可比；个别依赖在 3.12 行为差异未排除。",
+      "owner": "研发/环境",
+      "remediation_steps": [
+        "对齐 spec 记录的 Python 版本，或在说明/CI 中登记实测版本并锁定依赖",
+        "在 3.11.7 与 3.12 各跑一次关键回归，确认无版本相关失败"
+      ],
+      "acceptance_criteria": "spec/CI 与实际运行版本一致或差异已登记；关键回归在两版本均通过。",
+      "reentry": "python3 --version；python3 -m pytest v2/tests -q",
+      "status": "建议项"
+    },
+    {
+      "id": "P2-4",
+      "priority": "P2",
+      "title": "锁相关用例夹具仍扫真实仓库，隔离性弱，易受环境 FS 噪声影响",
+      "problem": "test_lock_rework/test_lock_outside_files/test_governance 等夹具 monkeypatch 了 LOCK/PENDING/DECISIONS 路径，但锁 scan 仍遍历真实仓库目录，环境 FS 异常（stale 句柄）即整体 ERROR。建议夹具注入虚拟文件树，scan 不触达真实仓库。",
+      "source_basis": {
+        "doc": "测试层隔离；§11.1 审核可复现",
+        "excerpt": "52 ERROR 集中在 test_lock_rework(46) 与 test_lock_outside_files(6)，均为真实仓库 scan 触发",
+        "constraint_ref": "测试隔离 / 可复现"
+      },
+      "evidence": {
+        "files": ["v2/tests/test_lock_rework.py", "v2/tests/test_lock_outside_files.py", "v2/tests/test_governance.py"],
+        "commands": ["python3 -m pytest v2/tests/test_lock_rework.py v2/tests/test_lock_outside_files.py -q"],
+        "observed": "夹具未隔离文件树；Errno116 直接导致 ERROR",
+        "evidence_path": "v2/evidence/audit/VERDICT-99-program-audit/rerun/pytest-full.log"
+      },
+      "impact": "测试在不同环境/FS 下结果不稳定；CI 易出现环境性红。",
+      "owner": "测试基础设施",
+      "remediation_steps": [
+        "将 scan 路径抽象为可注入文件树，夹具构造内存/临时目录虚拟树",
+        "锁工具与测试均不依赖真实仓库布局",
+        "补夹具隔离后的回归用例"
+      ],
+      "acceptance_criteria": "锁测试在空/虚拟文件树下通过；不遍历真实仓库；环境 FS 异常不再导致 ERROR。",
+      "reentry": "python3 -m pytest v2/tests/test_lock_rework.py v2/tests/test_lock_outside_files.py v2/tests/test_governance.py -q",
+      "status": "建议项"
+    },
+    {
+      "id": "P2-5",
+      "priority": "P2",
+      "title": "流计数口径需对齐：截图/证据“22 流”与 API 实测 streams=18",
+      "problem": "R117 证据截图/描述口径为 22 流，而 /api/workbench/state 实测 streams=18、events=16、edges=35。需说明流计数口径（流定义 vs 端口/端点引用），避免证据数字与运行态不一致被误读为伪造。",
+      "source_basis": {
+        "doc": "§13.2 证据与运行态绑定一致；§11.7 可视化审核包",
+        "excerpt": "api-state: streams=18, events=16；verify 截图标题口径 22 流",
+        "constraint_ref": "证据-运行态一致性"
+      },
+      "evidence": {
+        "files": ["v2/evidence/audit/VERDICT-99-program-audit/rerun/api-state.json", "v2/evidence/trading-life/01-live-canvas.png", "v2/evidence/trading-life/verify.json"],
+        "commands": ["curl /api/workbench/state"],
+        "observed": "18 个流定义；edges=35 端点引用；截图 22 流口径未在证据中解释",
+        "evidence_path": "v2/evidence/audit/VERDICT-99-program-audit/rerun/api-state.json"
+      },
+      "impact": "证据数字歧义；人工终审可能误判为运行态与截图不符。",
+      "owner": "文档/可视化",
+      "remediation_steps": [
+        "在证据说明中明确流计数口径（定义数/端点引用数/事件数）",
+        "使截图标题与 API 字段一一对应或注明换算关系"
+      ],
+      "acceptance_criteria": "证据中流/事件/连线计数口径与 API 实测可逐项对上；无歧义数字。",
+      "reentry": "curl /api/workbench/state；对照 v2/evidence/trading-life/verify.json",
+      "status": "建议项"
+    }
+  ],
+  "positive_findings": [
+    "引擎/元统一体/协议/纯配置链/单通道静态取证一致：引擎 5 件事无业务 kind 分支；协议 8 字段、R1–R16、32 形态、层容量 K2/L8/M18/N32、深度≤4 与设计一致。",
+    "纯配置边界：配置目录无 .py；body.yaml 无 advanced/code；生成产物无 operators.factory import，带 GENERATED 头与 fnRef；definition_tests 优先加载生成产物，回退内置静态探针，返回 dict/list 且 JSON 可序列化。",
+    "冻结核心组（engine/core/meta/terminal）无交易体名硬编码；业务体名仅出现在配置/资源/生成产物。",
+    "测试无 skip/xfail 装饰器（检索到的 skip/xfail 均为状态字段名或自检用例）；无空断言。",
+    "R117 专项独立复跑：behavior_catalog 20 handlers，h15–h20（trading_signal/risk_gate/order_book/position_account/performance_metrics/event_delay）在位；codegen_templates 六模板在位；trading-life 12 体；verify all_ok=true，账本恒等式精确、fills=29、equity=100609.664728、orphans=0、dups=0、life_process 42-42、T1–T7 全 true；6 个 source_hash 与磁盘逐一 MATCH。",
+    "主配置 17 体冻结；S6 逃生口默认关闭，需 2 名互异非作者人类审批。",
+    "claims 404=400 PASS/4 OPEN/0 FAIL；test-first 279 对 0 违规；test-layers L1=12/L2=3/L3=30/L4=62/L5=3 无 unclassified；loc 六项预算全达标；independence 49 decisions 0 issues；CI R1–R7 全 true。",
+    "工作台 API 实测 bodies=12、edges=35；headless 浏览器 HTTP 200、0 pageerror、0 console error，DOM 显示体:12 与协议可视化 R1–R16/32 形态。"
+  ]
+}

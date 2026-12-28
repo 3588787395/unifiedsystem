@@ -18,6 +18,8 @@ BUDGETS: dict[str, tuple[int | None, str]] = {
     "formation": (300, "阵法校验器 ≤300 行"),
     "body_form": (200, "色身派生器 ≤200 行"),
     "stub": (100, "最小元测试桩 ≤100 行"),
+    "core_aux": (None, "核心辅助常数模块（六槽/状态机/观测/引擎操作/哈希）：常数，不随业务增长"),
+    "terminal": (None, "显示终端服务端：写一次不改（前端静态文件按归属表由锁组覆盖）"),
 }
 
 FILES: dict[str, list[str]] = {
@@ -27,6 +29,8 @@ FILES: dict[str, list[str]] = {
     "formation": [str(ROOT / "seal" / "formation.py")],
     "body_form": [str(ROOT / "seal" / "body_form.py")],
     "stub": [str(ROOT / "tests" / "stub.py")],
+    "core_aux": [str(ROOT / "core" / f) for f in ("six_slot.py", "state_machine.py", "observer.py", "engine_ops.py", "hash.py")],
+    "terminal": [str(ROOT / "terminal" / "server.py")],
 }
 
 

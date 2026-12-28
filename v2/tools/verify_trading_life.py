@@ -36,6 +36,164 @@ def sha(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
+class _BpProducer:
+    def __init__(self, bid: str, out_stream: str, n: int) -> None:
+        self.id = bid
+        self.version = "1.0.0"
+        self.state: dict = {}
+        self.out_stream = out_stream
+        self.n = n
+
+    def fn(self, body, event, engine):  # noqa: ANN001, ANN201
+        return self.state, [{"stream": self.out_stream, "kind": "Out", "payload": {"i": i}} for i in range(self.n)]
+
+
+class _BpConsumer:
+    def __init__(self, bid: str) -> None:
+        self.id = bid
+        self.version = "1.0.0"
+        self.state: dict = {}
+        self.seen = 0
+
+    def fn(self, body, event, engine):  # noqa: ANN001, ANN201
+        self.seen += 1
+        return self.state, []
+
+
+def backpressure_probe() -> dict:
+    """P1-4 / S9：在受控活链路上分别注入 block/drop/alert 背压，记录命中、账目、超时与恢复后继续产出。"""
+    from v2.engine.snapshot import SnapshotStore
+    from v2.engine.timer import TimerHeap
+    from v2.runtime.backpressure import BackpressureBus, BackpressureEngine
+
+    rows = {}
+    ok_all = True
+    for policy in ("block", "drop", "alert"):
+        bus = BackpressureBus()
+        bus.declare({"name": "seed", "schema": "S", "payloadSemantics": "snapshot"})
+        bus.declare({"name": "tiny", "schema": "T", "payloadSemantics": "snapshot", "capacity": 1,
+                     "backpressure": policy, "pendingCapacity": 8})
+        eng = BackpressureEngine(bus=bus, timer=TimerHeap(), snapshots=SnapshotStore(), clock=lambda: 0.0)
+        prod = _BpProducer("prod", "tiny", 3)
+        cons = _BpConsumer("cons")
+        eng.add_body(prod)
+        eng.add_body(cons)
+        bus.subscribe("prod", "seed")
+        bus.subscribe("cons", "tiny")
+        eng.publish("seed", eng._envelope("Event", "Go", "seed", {}, 0.0))
+        eng.deliver()
+        first = dict(bus.stats()["tiny"])
+        # 恢复期：继续 deliver 直至队列/pending 排空（有界等待避免死循环）
+        drained_steps = 0
+        for _ in range(8):
+            if first["pending"] == 0 and first["queued"] == 0:
+                break
+            eng.deliver()
+            drained_steps += 1
+            first = dict(bus.stats()["tiny"])
+        after = dict(bus.stats()["tiny"])
+        # 恢复后继续生产：再点火一次，确认链路仍可继续产出
+        consumed_before = cons.seen
+        eng.publish("seed", eng._envelope("Event", "Go", "seed", {}, 0.0))
+        eng.deliver()
+        for _ in range(8):
+            st = bus.stats()["tiny"]
+            if st["pending"] == 0 and st["queued"] == 0:
+                break
+            eng.deliver()
+        final = dict(bus.stats()["tiny"])
+        expected_consumed = 2 if policy == "drop" else 6
+        row_ok = (
+            first["backpressure"] >= 1
+            and after["pending"] == 0 and after["queued"] == 0
+            and (after["dropped"] == 2 if policy == "drop" else after["blocked"] >= 2)
+            and after["sent"] + after["pending"] + after["dropped"] == after["pushed"]
+            and cons.seen > 0
+            and final["pushed"] == after["pushed"] + 3 and final["pending"] == 0
+            and cons.seen == expected_consumed
+        )
+        ok_all = ok_all and row_ok
+        rows[policy] = {
+            "ok": row_ok, "trigger_stats": first, "recovered_stats": after,
+            "drain_deliver_calls": drained_steps, "consumed_after_first": consumed_before,
+            "consumed_final": cons.seen, "final_stats": final,
+            "semantics": "alert 按既有 S9 契约与 block 同路径暂存 pending_block（不静默丢件），恢复后提升",
+        }
+    return {"ok": ok_all, "policies": rows,
+            "note": "block/alert 背压时事件进入 pending_block 迟到不丢；drop 精确丢弃并计入 dropped；三策略推入=已发+待发+丢弃守恒，恢复后可继续生产。"}
+
+
+def deletion_probe(cfg_dir: Path, art_dir: Path) -> dict:
+    """ARCH-08：12 体运行期移除业务体/顶层产出者/池体后，其余体继续运行且账目恒等。"""
+    from v2.engine.engine import remove_body
+    from v2.runtime.spawn import spawn as _spawn
+
+    out: dict = {}
+    clock = [0.0]
+    rt = _spawn(clock=lambda: clock[0], config_dir=cfg_dir, artifacts_dir=art_dir)
+    eng = rt["engine"]
+
+    def run_ticks(n: int) -> None:
+        for _ in range(n):
+            clock[0] += 1.0
+            for _ in range(12):
+                eng.step()
+
+    run_ticks(20)
+    before = {
+        "market_feed_emitted": eng.bodies["market_feed"].state["emitted"],
+        "factor_ma_count": eng.bodies["factor_ma"].state["count"],
+        "business_present": sorted(b for b in BUSINESS if b in eng.bodies),
+    }
+    removed_leaf = remove_body(eng, "factor_ma")
+    run_ticks(10)
+    acct = eng.bodies["position_account"].state
+    identity_after_leaf = abs(acct["equity"] - (acct["cash"] + acct["position"] * acct["last_price"])) < 1e-6
+    after_leaf = {
+        "factor_ma_absent": "factor_ma" not in eng.bodies,
+        "market_feed_emitted": eng.bodies["market_feed"].state["emitted"],
+        "business_present": sorted(b for b in BUSINESS if b in eng.bodies),
+        "accounting_identity_exact": identity_after_leaf,
+        "feed_advanced_by": eng.bodies["market_feed"].state["emitted"] - before["market_feed_emitted"],
+    }
+    removed_top = remove_body(eng, "market_feed")
+    run_ticks(5)
+    acct2 = eng.bodies["position_account"].state
+    identity_after_top = abs(acct2["equity"] - (acct2["cash"] + acct2["position"] * acct2["last_price"])) < 1e-6
+    after_top = {
+        "market_feed_absent": "market_feed" not in eng.bodies,
+        "business_present": sorted(b for b in BUSINESS if b in eng.bodies),
+        "accounting_identity_exact": identity_after_top,
+        "remaining_count": len([b for b in BUSINESS if b in eng.bodies]),
+    }
+    ok = (
+        bool(removed_leaf) and bool(removed_top)
+        and after_leaf["factor_ma_absent"] and after_leaf["feed_advanced_by"] == 10
+        and after_leaf["business_present"] == sorted(b for b in BUSINESS if b != "factor_ma")
+        and after_leaf["accounting_identity_exact"]
+        and after_top["market_feed_absent"] and after_top["remaining_count"] == 6
+        and after_top["accounting_identity_exact"]
+    )
+    out["trading_life"] = {"ok": ok, "before": before, "after_remove_business_body": after_leaf,
+                           "after_remove_top_producer": after_top}
+    # 展开态池体：默认主配置中的 signal_pool 删除后其余体继续稳定运行
+    rt3 = _spawn(clock=lambda: 1.0)
+    eng3 = rt3["engine"]
+    for _ in range(5):
+        eng3.step()
+    pool_before = sorted(eng3.bodies)
+    removed_pool = remove_body(eng3, "signal_pool")
+    for _ in range(5):
+        eng3.step()
+    pool_after = sorted(eng3.bodies)
+    out["default_pool_body"] = {
+        "ok": bool(removed_pool) and "signal_pool" not in pool_after and len(pool_after) == len(pool_before) - 1,
+        "before_count": len(pool_before), "after_count": len(pool_after), "after": pool_after,
+    }
+    out["ok"] = bool(ok and out["default_pool_body"]["ok"])
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true")
@@ -90,6 +248,10 @@ def main(argv: list[str] | None = None) -> int:
             st["feedback_delay"]["last_feedback"].get("delay_ticks") == 2
             and st["feedback_delay"]["last_feedback"].get("released_tick", 0) - st["feedback_delay"]["last_feedback"].get("queued_tick", 0) == 2
         )
+        bp = backpressure_probe()
+        dp = deletion_probe(cfg_dir, art_dir)
+        checks["backpressure_s9_all_policies_and_recovery"] = bool(bp["ok"])
+        checks["deletion_runtime_probe_all_ok"] = bool(dp["ok"])
         ov = manual.overview(ROOT, force=True)
         checks["living_manual_zero_orphans_and_duplicates"] = (
             ov["stats"]["orphans"] == 0 and ov["stats"]["mapped"] == ov["stats"]["functions"]
@@ -101,6 +263,8 @@ def main(argv: list[str] | None = None) -> int:
             "all_ok": all(checks.values()),
             "states": st,
             "life_gate": rt["life_gate"]["checks"],
+            "backpressure": bp,
+            "deletion_probe": dp,
             "living_manual": {
                 "modules": ov["stats"]["modules"], "functions": ov["stats"]["functions"],
                 "mapped": ov["stats"]["mapped"], "orphans": ov["stats"]["orphans"],

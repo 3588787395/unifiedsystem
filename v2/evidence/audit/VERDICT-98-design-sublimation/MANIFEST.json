@@ -1,0 +1,35 @@
+{
+  "schema": "v2.verdict.manifest.v1",
+  "verdict": 98,
+  "subject": "设计文档完整升华稿独立复核（docs/ 30 份原文 + 99 约束 + 审核规范 §11/§12/§13）",
+  "status_note": "升华稿独立复核 PASS（P0=0/P1=1/P2=7 非阻断）；不等于阶段 2 锁启用、不等于人类终审签署；未 seal、未 commit/reset/checkout、未代签",
+  "audit_target": {
+    "file": "设计文档完整升华版.md",
+    "bytes": 113088,
+    "lines": 568,
+    "chars": 48802,
+    "sha256": "67b0977625d8a40b530ad151d378e5681e7b1a46abfc15e5dea224029fc88504"
+  },
+  "files": [
+    {
+      "file": "v2/evidence/audit/VERDICT-98-design-sublimation/统一体系统v2-设计文档升华稿独立复核结论.md",
+      "bytes": 8386,
+      "sha256": "430b5f2a5632e20e4cf4a1909c3047ba665fb470e7a2f0f39abb6be4354b6fb7"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-98-design-sublimation/rerun/coverage-matrix.json",
+      "bytes": 12261,
+      "sha256": "3f8b9b5c233faf2edcce0e8290854c5392a5935d1880deac02b5acb13c961958"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-98-design-sublimation/rerun/source-spot-check.json",
+      "bytes": 10024,
+      "sha256": "33059ec89b265123c8b48f2deeb8217453134bc443ed6fea3dff03a510c23445"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-98-design-sublimation/rerun/issues.json",
+      "bytes": 8841,
+      "sha256": "72cf79f31af59914148f440cb798aed359204260025cd05c7603b484a7f24607"
+    }
+  ]
+}

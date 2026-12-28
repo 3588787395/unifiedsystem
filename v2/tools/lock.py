@@ -112,7 +112,7 @@ REQUIRED_DECISION_FIELDS: tuple[str, ...] = (
 def _files(entry: str) -> list[Path]:
     path = ROOT / entry
     if path.is_dir():
-        return sorted(p for p in path.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
+        return _dir_files(entry, path)
     return [path]
 
 
@@ -123,12 +123,12 @@ def _rel(path: Path) -> str:
 def scan() -> dict[str, dict[str, str]]:
     out: dict[str, dict[str, str]] = {}
     for name, entry in SEALED.items():
-        out[name] = {_rel(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in _files(entry)}
+        out[name] = _hash_group(name, _files(entry))
     tracked: dict[str, str] = {}
     for entry in TRACKED_FILES.values():
         for path in _files(entry):
             if path.is_file():
-                tracked[_rel(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+                tracked[_rel(path)] = _hash_file(TRACKED_GROUP, path)
     out[TRACKED_GROUP] = dict(sorted(tracked.items()))
     return out
 
@@ -343,12 +343,12 @@ def verify() -> tuple[int, list[str]]:
     R2：CI 实际跑的是这条路径，所以审批单规则（2 人 / 互异 / 非作者）
     必须在这里执行——只放在 `seal --decision` 里等于没执行。
     """
-    problems: list[str] = []
+    SCAN_ISSUES.clear(); problems: list[str] = []
     for group, files in diff_against_lock().items():
         for rel in files:
             problems.append(f"{group}/{rel}")
-    if problems:
-        return 1, problems
+    if problems or _scan_problems():
+        return 1, problems + _scan_problems()
 
     # R13/R17（审核 VERDICT-06 §1.5、VERDICT-07 R17）：校验「每个文件的当前内容被某一张
     # approved 单批准过」。
@@ -616,6 +616,31 @@ def status_report() -> dict[str, Any]:
     disk_diff = diff_against_lock()
     disk_rows = _split_disk_diff(disk_diff)
     diff_files: list[str] = []
+    if SCAN_ISSUES:
+        unreadable = [dict(item) for item in SCAN_ISSUES]
+        rows = [{"group": item.get("group") or "", "file": item.get("file") or "",
+                 "status": "unreadable", "error": item.get("error")} for item in unreadable]
+        diff_files = []
+        for item in unreadable:
+            f = "v2/" + str(item.get("file") or "")
+            if f not in diff_files:
+                diff_files.append(f)
+        for r in disk_rows:
+            f = ("v2/" + r["file"]) if r["group"] != "__nolock__" else "v2/locks/seal.lock.json"
+            if f not in diff_files and not any(f.endswith(str(u.get("file") or "")) for u in unreadable):
+                diff_files.append(f)
+        return {
+            "exit_code": 1,
+            "status": "LOCK_MISMATCH",
+            "diff_files": diff_files,
+            "diffs": rows,
+            "groups": sorted({str(r.get("group")) for r in rows if r.get("group")}),
+            "reason_class": "unreadable_files",
+            "reason_zh": "扫描期存在不可读文件（IO/环境），无法判定锁是否一致",
+            "recommended_action": "先恢复不可读文件/文件系统可见性，再重跑锁校验；不得据此宣称锁通过",
+            "problems": problems,
+            "unreadable_files": unreadable,
+        }
     if disk_rows:
         diff_files = [("v2/" + r["file"]) if r["group"] != "__nolock__" else "v2/locks/seal.lock.json" for r in disk_rows]
         reason_class, reason_zh = "disk_changed_lock_not_resealed", "磁盘已改而锁未重封"
@@ -651,6 +676,7 @@ def status_report() -> dict[str, Any]:
         "reason_zh": reason_zh,
         "recommended_action": action,
         "problems": problems,
+        "unreadable_files": [],
     }
 
 
@@ -726,7 +752,56 @@ def main(argv: list[str]) -> int:
     return 0
 
 
+# ---------------------------------------------------------------- 扫描容错辅助（P2-1/P2-4）
+# 扫描期不可读文件（IO/FUSE stale 等环境故障）：逐文件容错记录，不拖垮整次报告（VERDICT-99 P2-1）
+SCAN_ISSUES: list[dict[str, str]] = []
+
+
+def _is_transient(rel_path: Path) -> bool:
+    """运行期临时/隐藏残留（.test-registry.jsonl、.fuse*、*.tmp）不属于锁范围（P1-1/P2-1 审计发现）。"""
+    if "__pycache__" in rel_path.parts:
+        return True
+    if any(part.startswith(".") for part in rel_path.parts):
+        return True
+    return rel_path.suffix in (".pyc", ".tmp", ".swp")
+
+
+def _dir_files(entry: str, path: Path) -> list[Path]:
+    try:
+        candidates = sorted(path.rglob("*"))
+    except OSError as exc:
+        SCAN_ISSUES.append({"group": "", "file": entry, "error": f"{type(exc).__name__}: {exc}"})
+        return []
+    return [p for p in candidates if p.is_file() and not _is_transient(p.relative_to(ROOT))]
+
+
+def _read_bytes(path: Path) -> bytes:
+    return path.read_bytes()
+
+
+def _hash_file(group: str, path: Path) -> str:
+    rel = _rel(path)
+    try:
+        return hashlib.sha256(_read_bytes(path)).hexdigest()
+    except OSError as exc:
+        SCAN_ISSUES.append({"group": group, "file": rel, "error": f"{type(exc).__name__}: {exc}"})
+        return ""
+
+
+def _hash_group(name: str, paths: list[Path]) -> dict[str, str]:
+    rows: dict[str, str] = {}
+    for p in paths:
+        rel = _rel(p)
+        try:
+            rows[rel] = hashlib.sha256(_read_bytes(p)).hexdigest()
+        except OSError as exc:
+            SCAN_ISSUES.append({"group": name, "file": rel, "error": f"{type(exc).__name__}: {exc}"})
+    return rows
+
+
+def _scan_problems() -> list[str]:
+    return [f"不可读文件: {item['group']}/{item['file']}: {item['error']}" for item in SCAN_ISSUES]
+
+
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
-
-

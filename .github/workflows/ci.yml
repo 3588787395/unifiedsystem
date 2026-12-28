@@ -18,6 +18,9 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
     steps:
       - name: 检出仓库
         uses: actions/checkout@v4
@@ -25,7 +28,7 @@ jobs:
       - name: 配置 Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: ${{ matrix.python-version }}
 
       - name: 全量测试（unittest discover，UTF-8 模式）
         run: PYTHONUTF8=1 python -X utf8 -m unittest discover -s tests -v

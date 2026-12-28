@@ -1,0 +1,105 @@
+{
+  "schema": "v2.verdict.manifest.v1",
+  "verdict_id": "VERDICT-99-program-audit",
+  "head": "10548298b56376f0baf2df6132d2af9438666e8c",
+  "generated_at": "2026-12-28T12:42:31.088475+00:00",
+  "reviewer": "fixed-independent-reviewer",
+  "file_count": 19,
+  "files": [
+    {
+      "file": "v2/evidence/audit/VERDICT-99-program-audit/rerun/api-config.json",
+      "bytes": 47195,
+      "sha256": "dc275e3e8d8a1c86ed6ff862cf21b785bdd9dc4d2fe826b504b1376810bc3b4d"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-99-program-audit/rerun/api-designer.json",
+      "bytes": 6450,
+      "sha256": "258d31f80872165d3b6e4c8b32567fd14ed56c9afba96dacd0a17c9629b19a98"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-99-program-audit/rerun/api-state.json",
+      "bytes": 47195,
+      "sha256": "dc275e3e8d8a1c86ed6ff862cf21b785bdd9dc4d2fe826b504b1376810bc3b4d"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-99-program-audit/rerun/browser-check.json",
+      "bytes": 178,
+      "sha256": "4639b7695b22f0fe4ef16da71aa90f25eef8890aa3e5db096db5e92009f94662"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-99-program-audit/rerun/browser-dom.json",
+      "bytes": 502,
+      "sha256": "54c02562462c7bfa18b0814b249d4117bee750d846bfcdeef9d761593883cdd5"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-99-program-audit/rerun/ci-r1-r7.log",
+      "bytes": 148,
+      "sha256": "422e061f1bcafee86e609359daf168c6353e6d2d62f4f9fff278733ac4c3d8bd"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-99-program-audit/rerun/claims.json",
+      "bytes": 60876,
+      "sha256": "70aaebad55dc98364c59dfdb52f26d2efd187989778fc7404b4daa804c49eaf5"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-99-program-audit/rerun/independence.log",
+      "bytes": 52,
+      "sha256": "d599aea90fd633b148a91cd301bdba7a87cf42cfdcae4ff99c1f0f1844b5e285"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-99-program-audit/rerun/loc.log",
+      "bytes": 471,
+      "sha256": "96ca953f323ac3187f18b99af4d4a6288e78e5bfe244232751c1fe1bdbaf9fb8"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-99-program-audit/rerun/lock-baseline.log",
+      "bytes": 7938,
+      "sha256": "46cd7a6e59dd2961c5940c9a4ce6bf0556a6b4eecd27c45ccfc68e79cb5adcaf"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-99-program-audit/rerun/lock-nobaseline.log",
+      "bytes": 7938,
+      "sha256": "46cd7a6e59dd2961c5940c9a4ce6bf0556a6b4eecd27c45ccfc68e79cb5adcaf"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-99-program-audit/rerun/pytest-full.log",
+      "bytes": 164681,
+      "sha256": "5a7ab8ccaa989dcdfadfb429ecb9a55fe65f9304f980153fa29ef041bff299e3"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-99-program-audit/rerun/r117-static.log",
+      "bytes": 398,
+      "sha256": "23d122f224b1d6866a48a0e0df678ffa3f37095139d397b942d27beaa923a123"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-99-program-audit/rerun/recommendations.json",
+      "bytes": 31334,
+      "sha256": "8e15e8e1429b520a8e6f5c7014519ff97cd4459bcfd6b2d30f1f8dd7ddf6a9d7"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-99-program-audit/rerun/test-first.log",
+      "bytes": 114103,
+      "sha256": "d8dfe81e48326f0cc37a15b3f3bed3c24f3d90254562a4172de29db6399dda18"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-99-program-audit/rerun/test-layers.json",
+      "bytes": 93,
+      "sha256": "e9609db10bf1d3872c560759e2fda7019ac777d56e8ec2db11de6b813747c335"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-99-program-audit/rerun/verify-trading-life.log",
+      "bytes": 234,
+      "sha256": "97a7f814644156c04ae30c44ae393d20be100fe7a3c2008c44093c631388274c"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-99-program-audit/rerun/workbench-server.log",
+      "bytes": 2708,
+      "sha256": "e0ed372415aa8c929f540c3bec06501a8ef9963155b36276e0824657a6cca392"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-99-program-audit/统一体系统v2-整体程序严格独立审核结论.md",
+      "bytes": 12595,
+      "sha256": "ca9d5067e0efc4552bbcb8a6689e995192f699eaaa7d4d9c00a792527d4fb5e8"
+    }
+  ]
+}

@@ -87,3 +87,71 @@ def run_validate(cfg: dict, streams: set[str] | None = None) -> dict:
 def spawned():
     return spawn()
 
+# ---------------------------------------------------------------- 跨用例隔离夹具
+@pytest.fixture(autouse=True)
+def isolate_test_registry(tmp_path, monkeypatch):
+    """每个用例独立注册表路径：默认路径与 V2_TEST_REGISTRY_PATH 都注入 tmp_path。
+
+    防止完整套件运行时其他用例/后台线程写入仓库默认 `.test-registry.jsonl`，
+    造成 reset 后仍有残留或上限用例读到脏行数（VERDICT-99 P1-2）。
+    """
+    import v2.runtime.test_registry as regmod
+
+    registry_path = tmp_path / "registry.jsonl"
+    monkeypatch.setattr(regmod, "_DEFAULT_PATH", registry_path)
+    monkeypatch.setenv("V2_TEST_REGISTRY_PATH", str(registry_path))
+    regmod.reset_test_registry()
+    yield
+    regmod.reset_test_registry()
+
+
+_VIRTUAL_LOCK_ROOT: Path | None = None
+
+
+def _build_virtual_lock_root() -> Path:
+    """把锁组/追踪组文件复制到只读虚拟临时树，锁用例不再扫真实仓库（VERDICT-99 P2-4）。"""
+    import shutil
+    import tempfile
+    from v2.tools import lock
+
+    root = Path(tempfile.mkdtemp(prefix="v2-lock-sandbox-")) / "v2"
+    entries = list(lock.SEALED.values()) + list(lock.TRACKED_FILES.values())
+    for entry in entries:
+        src = ROOT / entry
+        if src.is_dir():
+            for f in sorted(src.rglob("*")):
+                rel = f.relative_to(ROOT)
+                if not f.is_file() or "__pycache__" in rel.parts or any(part.startswith(".") for part in rel.parts):
+                    continue
+                if f.suffix in (".pyc", ".tmp", ".swp"):
+                    continue
+                dst = root / rel
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(f, dst)
+        elif src.is_file():
+            dst = root / entry
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, dst)
+    return root
+
+
+@pytest.fixture()
+def lock_tree(monkeypatch):
+    """注入只读虚拟文件树给 lock.py；测试对缺文件/不可读的变异都在 tmp 中完成。"""
+    from v2.tools import lock
+
+    global _VIRTUAL_LOCK_ROOT
+    if _VIRTUAL_LOCK_ROOT is None or not _VIRTUAL_LOCK_ROOT.exists():
+        _VIRTUAL_LOCK_ROOT = _build_virtual_lock_root()
+    monkeypatch.setattr(lock, "ROOT", _VIRTUAL_LOCK_ROOT)
+    return _VIRTUAL_LOCK_ROOT
+
+
+@pytest.fixture(autouse=True)
+def reset_lock_scan_issues():
+    """避免某用例模拟不可读文件后，SCAN_ISSUES 残留污染后续 monkeypatch/scanner 用例。"""
+    from v2.tools import lock
+
+    lock.SCAN_ISSUES.clear()
+    yield
+    lock.SCAN_ISSUES.clear()

@@ -134,25 +134,28 @@ def test_params_non_dict_and_callable_anomaly_rule_rejected():
 
 
 def test_registry_persists_default_jsonl_and_reset_clears(tmp_path, monkeypatch):
-    import importlib
     import v2.runtime.test_registry as regmod
     from v2.seal.viz_template_check import template_self_test_events
     reset = regmod.reset_test_registry; reset()
     ev = template_self_test_events(BASE, ["factor"])
     assert ev[0]["ts"] > 0 and len(ev[0]) == 8 and len(set(ev[0])) == 8
+    # conftest 自动隔离夹具把默认路径与 env 路径都注入 tmp_path，仓库内默认文件不再被用例污染
+    assert regmod._DEFAULT_PATH.parent.parent == tmp_path or str(regmod._DEFAULT_PATH).startswith(str(tmp_path))
     assert regmod._DEFAULT_PATH.exists() and ev[0]["id"] in regmod._DEFAULT_PATH.read_text(encoding="utf-8")
     path = os.environ.get("V2_TEST_REGISTRY_PATH")
-    if path:
-        assert Path(path).read_text(encoding="utf-8") == "[]" or len(Path(path).read_text(encoding="utf-8").splitlines()) <= 2
+    assert path and str(path).startswith(str(tmp_path))
+    assert len(Path(path).read_text(encoding="utf-8").splitlines()) <= 2
     reset()
     assert regmod._DEFAULT_PATH.read_text(encoding="utf-8") == "" and regmod.registry_events() == []
 
 
-def test_registry_cap_2000_and_workspace_scoped_path():
+def test_registry_cap_2000_and_workspace_scoped_path(tmp_path, monkeypatch):
     import time as _t
     import v2.runtime.test_registry as regmod
     regmod.reset_test_registry()
-    assert regmod._DEFAULT_PATH.parent == Path(regmod.__file__).resolve().parent
+    monkeypatch.delenv("V2_TEST_REGISTRY_PATH", raising=False)
+    assert regmod._resolve_default_path() == Path(regmod.__file__).resolve().parent / ".test-registry.jsonl"
+    assert str(regmod._DEFAULT_PATH).startswith(str(tmp_path)), "回归：用例必须写隔离 tmp 路径，不得写仓库默认文件"
     t0 = _t.perf_counter()
     for i in range(2005):
         regmod.register_test_event({"id": f"Event:{i}", "ts": float(i), "seq": i, "category": "Event", "kind": "TestResultEvent", "subject": "s", "payload": {"test_id": "x", "all_ok": True}, "meta": {}})
@@ -166,6 +169,27 @@ def test_registry_cap_2000_and_workspace_scoped_path():
     assert [r["seq"] for r in regmod._load()[:2]] == [5, 6]
     assert elapsed < 5.0
     regmod.reset_test_registry()
+
+
+def test_registry_cross_test_residue_does_not_leak_into_next_case():
+    """P1-2：本用例与前后用例共享进程时，默认注册表必须是「本用例开始即空」且只含本用例写入。"""
+    import v2.runtime.test_registry as regmod
+    assert regmod.registry_events() == [], "上一个用例的事件残留到了当前用例"
+    regmod.register_test_event({"id": "Event:probe", "ts": 1.0, "seq": 0, "category": "Event", "kind": "TestResultEvent", "subject": "s", "payload": {"test_id": "probe", "all_ok": True}, "meta": {}})
+    assert [e["id"] for e in regmod.registry_events()] == ["Event:probe"]
+
+
+def test_registry_reset_truncates_both_default_and_env_paths(tmp_path, monkeypatch):
+    import v2.runtime.test_registry as regmod
+    ext = tmp_path / "external-registry.jsonl"
+    monkeypatch.setenv("V2_TEST_REGISTRY_PATH", str(ext))
+    regmod.reset_test_registry()
+    regmod.register_test_event({"id": "Event:1", "ts": 1.0, "seq": 0, "category": "Event", "kind": "TestResultEvent", "subject": "s", "payload": {"test_id": "x", "all_ok": True}, "meta": {}})
+    assert regmod._DEFAULT_PATH.read_text(encoding="utf-8").strip() and ext.read_text(encoding="utf-8").strip()
+    regmod.reset_test_registry()
+    assert regmod._DEFAULT_PATH.read_text(encoding="utf-8") == ""
+    assert ext.read_text(encoding="utf-8") == ""
+    assert regmod.registry_events() == []
 
 
 def test_definition_tests_isolated_results_and_real_ts(tmp_path):

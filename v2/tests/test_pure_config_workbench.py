@@ -640,3 +640,45 @@ def test_fixed_consumer_filter_and_params_type_validation(tmp_workbench):
         b["params"] = ["bad"]
         val = wb.validate_payload({"body": b})
         assert val["ok"] is False and any("params" in str(p.get("detail", "")) for p in val.get("problems", [])), (name, val)
+
+def test_g5_current_publish_gate_snapshot_and_delete_flow(tmp_path):
+    """ARCH-07 回归：G5 现行流程必须是 put→publish→hot_sync；含真实快照恢复与删除后它体继续跑。"""
+    cfg_dir = tmp_path / "config"
+    art_dir = tmp_path / "artifacts"
+    shutil.copytree(CONFIG, cfg_dir)
+    art_dir.mkdir()
+    wb = Workbench(cfg_dir, art_dir)
+    runtime = spawn(clock=lambda: 1.0, config_dir=cfg_dir, artifacts_dir=art_dir)
+    body, stream = _template(wb)
+    assert wb.put_body({"body": body, "streams": [stream], "test": True})["ok"]
+    assert not (art_dir / "probe.rsi14.generated.py").exists()
+    # 候选未发布：hot_sync 不得静默应用；发布后才能进入活动配置
+    pre = hot_sync(runtime)
+    assert "probe.rsi14" not in runtime["engine"].bodies and "probe.rsi14" not in pre.get("changed", [])
+    assert wb.publish_body("probe.rsi14", approvals=APPROVALS)["ok"]
+    hot = hot_sync(runtime)
+    assert hot.get("ok") and "probe.rsi14" in hot.get("changed", [])
+    eng = runtime["engine"]
+    for i in range(20):
+        eng.publish("market.bars", eng._envelope("Event", "BarEvent", "tick_source", {"symbol": "X", "seq": i, "price": 100 + i}, 1.0))
+    eng.deliver()
+    assert eng.bodies["probe.rsi14"].state["count"] == 20
+    # 真实快照/恢复：推进到 25 后恢复回 20
+    eng.snapshot()
+    for i in range(20, 25):
+        eng.publish("market.bars", eng._envelope("Event", "BarEvent", "tick_source", {"symbol": "X", "seq": i, "price": 100 + i}, 1.0))
+    eng.deliver()
+    assert eng.bodies["probe.rsi14"].state["count"] == 25
+    eng.restore()
+    assert eng.bodies["probe.rsi14"].state["count"] == 20
+    # 删除它别的还能跑：delete→publish→hot_sync 后 probe 移除，factor_calc 继续消费真实数据
+    before_other = eng.bodies["factor_calc"].state.get("count")
+    assert wb.delete_body("probe.rsi14")["ok"]
+    assert wb.publish_body("probe.rsi14", approvals=APPROVALS)["ok"]
+    assert hot_sync(runtime).get("ok")
+    assert "probe.rsi14" not in eng.bodies and "factor_calc" in eng.bodies
+    for i in range(25, 30):
+        eng.publish("market.bars", eng._envelope("Event", "BarEvent", "tick_source", {"symbol": "X", "seq": i, "price": 100 + i}, 1.0))
+    eng.deliver()
+    assert eng.bodies["factor_calc"].state.get("count") >= before_other
+

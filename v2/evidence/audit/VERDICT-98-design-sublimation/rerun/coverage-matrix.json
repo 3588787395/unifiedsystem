@@ -1,0 +1,56 @@
+{
+  "schema": "v2.verdict.coverage-matrix.v1",
+  "audit_target": "设计文档完整升华版.md",
+  "audit_target_bytes": 113088,
+  "audit_target_lines": 568,
+  "audit_target_chars": 48802,
+  "audit_target_sha256": "67b0977625d8a40b530ad151d378e5681e7b1a46abfc15e5dea224029fc88504",
+  "basis": "docs/ 30 份原文（11 背景 v0.2–v1.4 + 19 现行 v7.0–v25.0）；v2/docs/2-约束总表.md 99 条；v2/docs/4-审核规范.md §11/§12/§13",
+  "coverage_legend": {
+    "充分": "核心机制/约束/验收在正文章节被体系性展开并带来源标注",
+    "基本充分": "主线机制已覆盖，但存在子规则/编号/阈值层面的省略（见问题表）",
+    "背景已吸收": "背景文档的早期构想被现行体系吸收，仅在演进叙述与附录中定位，未作为现行约束重复展开（符合 §12.1 背景取业务语义）"
+  },
+  "background_docs": [
+    {"file": "docs/deepseek_text_20261107_12da4c.txt", "version": "v0.2", "title": "实施计划（功能与可视化同步强制交付）", "sublimation_ref": "§14.1 L460；附录表 L534", "coverage": "背景已吸收", "conclusion": "可视化同步强制交付原则经 v1.0/v11.0 承接；早期里程碑清单未保留，属正确下沉。无现行约束遗漏。"},
+    {"file": "docs/deepseek_text_20261107_8121c1.txt", "version": "v0.7", "title": "需求与意向文档", "sublimation_ref": "§14.1 L460；§15.3 L490；附录 L535", "coverage": "背景已吸收", "conclusion": "硬约束/术语/未决项源头在演进叙述与边界段定位；开放问题按现行口径收敛并显式声明不代为补齐。"},
+    {"file": "docs/deepseek_text_20261107_afe26b.txt", "version": "无显式版本（依 v0.7/v0.5）", "title": "完整数学形式化", "sublimation_ref": "§14.1 L460；附录 L536", "coverage": "背景已吸收", "conclusion": "状态集合 S、转移关系 T⊆S×Event×S、事件结构形式化依据在 §4.3 以 v22.0 现行口径呈现；形式化文档本身未独立成章。"},
+    {"file": "docs/deepseek_text_20261107_f3b594.txt", "version": "v0.5", "title": "执行计划文档", "sublimation_ref": "§14.1 L460；§14.2 L462；§14.3 L470；附录 L537", "coverage": "背景已吸收", "conclusion": "里程碑、容器分类 A–I、100 算子清单下沉为资源线扩展项，不再作为节点类型；与 §14.3 裁决一致。"},
+    {"file": "docs/deepseek_text_20261109_27e47a.txt", "version": "v1.4", "title": "统一体设计规范（函数公式清单+四层加速）", "sublimation_ref": "§14.1 L460；附录 L538；六槽五段/族别见 §11.2–11.3", "coverage": "背景已吸收", "conclusion": "统一体结构、端口族、禁止项、族别契约被 v11.0/v12.0 继承；注意族别与状态机英文标签的出处标注错位（见 P2-5）。"},
+    {"file": "docs/deepseek_text_20261111_31e20d.txt", "version": "v1.0", "title": "统一体可视化实施规范", "sublimation_ref": "§11.1–11.3 L334–354；附录 L539", "coverage": "充分", "conclusion": "业务/调试两层可视化、强制视觉语法、E/N/O/T/U/P/F 七类调试视图、六槽五段、四层加速均在正文展开。"},
+    {"file": "docs/deepseek_txt_20261122_72340c.txt", "version": "v2.0", "title": "可视化设计器·自由设计工作台", "sublimation_ref": "§11.4 L358；§14.1 L460；附录 L540", "coverage": "背景已吸收", "conclusion": "自由画布定位被 v6.0/v24.0 归位；四条创建路径在 §11.4 承接。"},
+    {"file": "docs/deepseek_txt_20261123_100f4f.txt", "version": "v4.0", "title": "完备性/基础骨架/模块开关", "sublimation_ref": "§14.1 L460；§14.2 L462；附录 L541", "coverage": "背景已吸收", "conclusion": "六项骨架、模块开关、UI/无 UI 双目标成为 v11.0/v12.0 恒定骨架与模块清单。"},
+    {"file": "docs/deepseek_txt_20261123_2962bd.txt", "version": "v6.0", "title": "人工操作界面·人机协作主入口", "sublimation_ref": "§7.3 L232；§11.6 L370–380；附录 L542", "coverage": "充分", "conclusion": "第一入口定位与 H1–H25 界面完整度矩阵逐项展开（H1–H25 共 25 项，与原文计数一致）。"},
+    {"file": "docs/deepseek_txt_20261123_361760.txt", "version": "v3.0", "title": "设计器深度开发原则", "sublimation_ref": "§11.4 L358；§14.1 L460；附录 L543", "coverage": "背景已吸收", "conclusion": "设计器也是统一体、同构、自由拓扑原则被 v15.0/v24.0 归位承接。"},
+    {"file": "docs/deepseek_txt_20261123_8c4c78.txt", "version": "v5.0", "title": "全生命周期·定义即数据·生成即产物·AI 防错", "sublimation_ref": "§14.1 L460；§14.2 L462；附录 L544", "coverage": "背景已吸收", "conclusion": "定义即数据、生成即产物、AI 只改定义的早期定义被 v11.0 收入生成链与状态机。"}
+  ],
+  "current_docs": [
+    {"file": "docs/deepseek_txt_20261209_b4af19.txt", "version": "v7.0", "title": "唯一实体原则·元统一体/生成器", "sublimation_ref": "§5.1 L153–155；§5.2 L170；§5.5 L190；§7.1 L224；附录 L550", "coverage": "充分", "conclusion": "唯一手写统一体、O(1)+参数、四入口、L3 逃生口 advanced:true 默认关闭、L4 严禁均覆盖。"},
+    {"file": "docs/deepseek_txt_20261209_3723b4.txt", "version": "v8.0", "title": "元统一体自配置·可验证可视化实施计划", "sublimation_ref": "§5.4 L182–186；附录 L551", "coverage": "基本充分", "conclusion": "C1–C4 自配置四层、B1–B4 自举判据、种子核心 ≤800 行冻结均覆盖；B3 的 N≥20 配置比对面额未载（P2-1）。"},
+    {"file": "docs/deepseek_txt_20261209_23e3de.txt", "version": "v9.0", "title": "元统一体配置体系·体积控制", "sublimation_ref": "§6.1–6.4 L198–216；附录 L552", "coverage": "充分", "conclusion": "三线分离、五类资源库、三配置铁律、六类复用、O(1)/O(N)/O(M) 体积证明、早期 ≤900 行预算被 v10/v11 ≤660 收敛均覆盖。"},
+    {"file": "docs/deepseek_txt_20261209_59ef69.txt", "version": "v10.0", "title": "固定协议体系·8 种基础协议", "sublimation_ref": "§3.1 L67；§3.2 L71–75；附录 L553", "coverage": "充分", "conclusion": "FP1–FP8 插槽、空状态/必填分组、固定协议组合器（填槽替代理解片段）、≤660 行覆盖，与原文逐条一致。"},
+    {"file": "docs/deepseek_txt_20261209_549a15.txt", "version": "v11.0", "title": "总体设计纲要", "sublimation_ref": "贯穿第一–十六篇", "coverage": "充分", "conclusion": "体系目标三层、六项骨架、L0–L5 层次、六件通用事 G1–G6、完备性八条、四入口同源、生命周期状态机、E1–E20 验收均覆盖。"},
+    {"file": "docs/deepseek_txt_20261211_dccfef.txt", "version": "v12.0", "title": "详细实施计划", "sublimation_ref": "§2.1；§4.7；§13.2；§13.3", "coverage": "充分", "conclusion": "A1–A8 公理、I1–I8 不变量、R1–R8 铁律、CI R1–R12 门禁、ST0–ST6 阶段地图、C1–C6、S1–S15 语义均与原文一致。"},
+    {"file": "docs/deepseek_txt_20261211_52247c.txt", "version": "v13.0", "title": "测试统一体·检测即统一体·自查自纠", "sublimation_ref": "§8.1–8.6 L252–276；附录 L556", "coverage": "充分", "conclusion": "测试第一公民、五层 L1–L5、十二类测试、自愈六级及约束、元测试六方法、最小元测试桩 ≤100 行覆盖；测试统一体本体 ≤300 行预算未载（P1-1）。"},
+    {"file": "docs/deepseek_txt_20261211_e6f37a.txt", "version": "v14.0", "title": "元统一体·自锁防改", "sublimation_ref": "§9.1–9.4 L284–304；附录 L557", "coverage": "充分", "conclusion": "五层互锁 L1–L5、禁止清单 B1–B12、程序空间三重交集、约束密度 ≥1.0、≥2/≥1 人审批、元自锁基线 ≤200 行、90%/10% 与 95/90/95/5 口径均与原文一致。"},
+    {"file": "docs/deepseek_txt_20261211_339f28.txt", "version": "v15.0", "title": "AI 可控开发·配置驱动·可观察可干预", "sublimation_ref": "§10.1–10.4 L312–326；附录 L558", "coverage": "充分", "conclusion": "AI 能/不能边界、原子事务与干预排队、三仪表盘、界面 L5→L1 分层、界面只消费 RenderSnapshotEvent 不计算覆盖。"},
+    {"file": "docs/deepseek_txt_20261211_4126f2.txt", "version": "v16.0", "title": "可视化分层·共性继承+个性插槽", "sublimation_ref": "§11.5 L364；§14.2 L466；附录 L559", "coverage": "背景已吸收", "conclusion": "共性/个性分层概念已被 v17.0 收敛退役，升华稿按版本演进定位，未把退役名词当现行约束，处理正确。"},
+    {"file": "docs/deepseek_txt_20261211_5000de.txt", "version": "v17.0", "title": "可视化规格（更新 v16.0）", "sublimation_ref": "§11.5 L364；附录 L560", "coverage": "基本充分", "conclusion": "共性=模板 ui、个性=继承扩展、不再单列新名词已覆盖；异常标红六规则（V5）未展开（P2-3）。"},
+    {"file": "docs/deepseek_txt_20261211_c3c7a3.txt", "version": "v18.0", "title": "开发即可视化·强制同步（合并 v15+v17）", "sublimation_ref": "§11.2 L338；§11.4 L360；附录 L561", "coverage": "充分", "conclusion": "合并 v15+v17、配置—画布同一事件强制同步、无第二配置副本覆盖。"},
+    {"file": "docs/deepseek_txt_20261212_e364b5.txt", "version": "v19.0", "title": "协议·生成性约束", "sublimation_ref": "§3.3 L79–81；§12.3 L410；附录 L562", "coverage": "充分", "conclusion": "8 字段模型、id/fn 签名与纯函数约束、三条生成性原则（加法/乘法/平衡）、0.618/0.382 递归收敛覆盖。"},
+    {"file": "docs/deepseek_txt_20261212_200115.txt", "version": "v20.0", "title": "化学·精确协议", "sublimation_ref": "§12.1–12.2 L398–406；附录 L563", "coverage": "充分", "conclusion": "四组精确对应、原子结构映射、八隅体、五种化学键（共价/离子/金属/氢/配位）、反应方程式映射逐项一致。"},
+    {"file": "docs/deepseek_txt_20261212_fd6d81.txt", "version": "v21.0", "title": "协议·完备强制", "sublimation_ref": "§3.6 L93–95；§12.3 L410；附录 L564", "coverage": "充分", "conclusion": "2⁵=32 形态、F00/F16 非法、30 合法、键合合法性、R10 深度/R11 容量 K:2/L:8/M:18/N:32、泡利/洪特覆盖。"},
+    {"file": "docs/deepseek_txt_20261212_379502.txt", "version": "v22.0", "title": "协议·全空间约束", "sublimation_ref": "§4.3 L121–123；§4.6 L139–141；附录 L565", "coverage": "充分", "conclusion": "静态/动态/演化三空间及嵌套、E1–E8 事件规则、D1–D5 状态转移、演化 N1–N3 规则覆盖；破坏性 schema 变更迁移门禁未显式写出（P2-6）。"},
+    {"file": "docs/deepseek_txt_20261212_538578.txt", "version": "v23.0", "title": "结界空间·实施规划", "sublimation_ref": "§11.7 L384–386；§11.8 L390；附录 L566", "coverage": "基本充分", "conclusion": "三道门、完成六件事、结界代码上锁与 ≥2 人审批覆盖；阵法≤300/色身≤200/测试统一体≤300 预算、色身 C1–C10、生活 T1–T7、故意违规≥7 未展开（P1-1、P2-4）。"},
+    {"file": "docs/deepseek_txt_20261212_b6a88e.txt", "version": "v24.0", "title": "可视化·归入元统一体", "sublimation_ref": "§11.5 L364–366；§11.6 L380；附录 L567", "coverage": "充分", "conclusion": "画布=元统一体 ui、渲染=fn 第 2 步、显示终端=引擎输出端外部消费者、手写核心仍为两个覆盖；<25ms 时延口径未载（P2-2）。"},
+    {"file": "docs/deepseek_txt_20261212_25e7c7.txt", "version": "v25.0", "title": "结界空间·修正与性质涌现（修正 v23.0）", "sublimation_ref": "§11.7 L386；§12.4 L414–416；§14.3 L470；附录 L568", "coverage": "充分", "conclusion": "协议在外最大修正、性质由结构涌现、角色由性质组合、协议=性质推导器、三条链贯通均覆盖，版本冲突按最高版本裁决正确。"}
+  ],
+  "coverage_summary": {
+    "total": 30,
+    "充分": 17,
+    "基本充分": 5,
+    "背景已吸收": 8,
+    "current_docs_all_substantively_covered": true,
+    "current_doc_core_missing": []
+  }
+}

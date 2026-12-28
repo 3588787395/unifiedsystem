@@ -403,7 +403,7 @@
     const st = wbState || {}, ds = wbDesigner || {};
     const ok = wbState && wbState.pure_config_ready;
     const modeLabel = { design: '设计', validate: '校验', generate: '生成', test: '测试', review: '审查', publish: '发布', observe: '观测（只读）' }[mode] || mode;
-    const counts = `体 ${nodes.length}（草稿 ${drafts.size}）· 流 ${edges.length} · 层 ${layout.layers.length} · 模式 ${modeLabel}`;
+    const counts = `体 ${nodes.length}（草稿 ${drafts.size}）· 连线 ${edges.length} · 层 ${layout.layers.length} · 模式 ${modeLabel}`;
     statusEl.innerHTML = `<span class="${ok ? 'st-ok' : 'st-bad'}">${ok ? '● 可执行产物齐全' : '● 缺少可执行产物'}</span><span>${esc(counts)}</span><span>${activeId ? '选中: ' + esc(activeId) : '未选中'}</span><span>${esc((st.streams || []).length + ' 流契约 · ' + ((st.events || []).length) + ' 事件')}</span><span>${layout.layout || 'free'} 布局</span>`;
     const mini = $('dw-mini-status'); if (mini) mini.textContent = `${nodes.length} 体 · ${edges.length} 边 · ${layout.layers.length} 层`;
     const lbl = $('wb-active-label'); if (lbl) lbl.textContent = activeId ? activeId + (drafts.has(activeId) ? '（草稿）' : '') : '未选择统一体';

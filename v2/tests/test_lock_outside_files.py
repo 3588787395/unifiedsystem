@@ -19,7 +19,7 @@ V2 = Path(__file__).resolve().parents[1]
 
 
 @pytest.fixture()
-def sandbox(tmp_path, monkeypatch):
+def sandbox(tmp_path, monkeypatch, lock_tree):
     monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
     monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING-APPROVALS.json")
     monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
@@ -128,3 +128,29 @@ def test_seal_multi_decision_still_rejects_uncovered_file(sandbox, monkeypatch):
     monkeypatch.setattr(lock, "scan", lambda: tampered)
     _write("B", ["v2/engine/timer.py"], {"v2/engine/timer.py": "1" * 64})
     assert lock.seal(None, ["B"]) == 1
+
+def test_status_report_degrades_single_unreadable_file(tmp_path, monkeypatch, lock_tree):
+    """VERDICT-99 P2-1：单文件不可读时仍输出完整可解析报告，不被拖垮成空输出。"""
+    monkeypatch.setattr(lock, "LOCK", tmp_path / "seal.lock.json")
+    monkeypatch.setattr(lock, "PENDING", tmp_path / "PENDING.json")
+    monkeypatch.setattr(lock, "DECISIONS", tmp_path / "decisions")
+    lock.DECISIONS.mkdir()
+    lock.LOCK.write_text(json.dumps(lock.scan(), indent=2), encoding="utf-8")
+    orig = lock._read_bytes
+
+    def boom(path):
+        if path.name == "hash.py":
+            raise OSError("simulated stale handle")
+        return orig(path)
+
+    monkeypatch.setattr(lock, "_read_bytes", boom)
+    code, problems = lock.verify()
+    assert code == 1 and any("不可读文件" in p and "core/hash.py" in p for p in problems), problems
+    rep = lock.status_report()
+    json.dumps(rep)
+    assert rep["exit_code"] == 1 and rep["status"] == "LOCK_MISMATCH"
+    assert rep["reason_class"] == "unreadable_files" and "不可读" in rep["reason_zh"]
+    assert any("core/hash.py" in f for f in rep["diff_files"])
+    assert rep["unreadable_files"] and rep["unreadable_files"][0]["file"] == "core/hash.py"
+    assert rep["problems"], "不可读时不得输出空 JSON/空问题清单"
+

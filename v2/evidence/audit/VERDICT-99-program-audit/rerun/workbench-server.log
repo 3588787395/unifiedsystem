@@ -1,0 +1,44 @@
+显示终端: http://127.0.0.1:27680/?ws=27681  (页面 :27680 / WebSocket :27681)
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 43534)
+Traceback (most recent call last):
+  File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/terminal/server.py", line 282, in do_GET
+    self._json(life.overview(force=force))
+  File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/terminal/server.py", line 206, in _json
+    self.wfile.write(raw)
+  File "/opt/python3.12/lib/python3.12/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/python3.12/lib/python3.12/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/opt/python3.12/lib/python3.12/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/terminal/server.py", line 469, in <lambda>
+    handler = lambda *a, **kw: _StaticHandler(*a, directory=str(STATIC), **kw)  # noqa: E731
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/terminal/server.py", line 185, in __init__
+    super().__init__(*args, directory=directory or str(STATIC), **kw)
+  File "/opt/python3.12/lib/python3.12/http/server.py", line 672, in __init__
+    super().__init__(*args, **kwargs)
+  File "/opt/python3.12/lib/python3.12/socketserver.py", line 766, in __init__
+    self.handle()
+  File "/opt/python3.12/lib/python3.12/http/server.py", line 436, in handle
+    self.handle_one_request()
+  File "/opt/python3.12/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/terminal/server.py", line 297, in do_GET
+    self._json({"ok": False, "detail": f"生命系统说明书生成失败: {type(exc).__name__}: {exc}"}, 500)
+  File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/terminal/server.py", line 205, in _json
+    self.end_headers()
+  File "/opt/python3.12/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/opt/python3.12/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/opt/python3.12/lib/python3.12/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------

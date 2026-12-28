@@ -1,0 +1,55 @@
+........................................................................ [  7%]
+........................................................................ [ 14%]
+........................................................................ [ 22%]
+........................................................................ [ 29%]
+........................................................................ [ 37%]
+........................................................................ [ 44%]
+........................................................................ [ 51%]
+................................................................F....... [ 59%]
+..F..................................................................... [ 66%]
+........................................................................ [ 74%]
+........................................................................ [ 81%]
+........................................................................ [ 88%]
+........................................................................ [ 96%]
+....................................                                     [100%]
+=================================== FAILURES ===================================
+______________________ test_doc_drift_audit_real_repo_ok _______________________
+
+    def test_doc_drift_audit_real_repo_ok():
+        import doc_drift_audit as dda
+    
+        rep = dda.check_repo(ROOT)
+>       assert rep["ok"], rep["issues"]
+E       AssertionError: ['audit README 未收录 VERDICT-97', 'VERDICT 缺 MANIFEST.json: VERDICT-97-r117']
+E       assert False
+
+v2/tests/test_r51_audit_fixes.py:18: AssertionError
+___________ test_doc_drift_verdict_dirs_dynamic_and_tamper_detected ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-0/test_doc_drift_verdict_dirs_dy0')
+
+    def test_doc_drift_verdict_dirs_dynamic_and_tamper_detected(tmp_path):
+        sys.path.insert(0, str(V2 / "tools"))
+        import doc_drift_audit as dda
+    
+        root = tmp_path / "repo"
+        d = root / "v2" / "evidence" / "audit" / "VERDICT-79-r52-post-fix"
+        d.mkdir(parents=True)
+        report = d / "report.md"
+        report.write_text("ok", encoding="utf-8")
+        man = {"files": [{"file": "v2/evidence/audit/VERDICT-79-r52-post-fix/report.md", "sha256": _sha(report)}]}
+        (d / "MANIFEST.json").write_text(json.dumps(man), encoding="utf-8")
+        assert dda.check_verdict_dir(d, root) == []
+        report.write_text("tampered", encoding="utf-8")
+        assert any("hash" in x for x in dda.check_verdict_dir(d, root))
+        # 真实仓库动态扫描必须覆盖 75/76/77/78/82
+        rep = dda.check_repo(ROOT)
+>       assert rep["ok"], rep["issues"]
+E       AssertionError: ['audit README 未收录 VERDICT-97', 'VERDICT 缺 MANIFEST.json: VERDICT-97-r117']
+E       assert False
+
+v2/tests/test_r52_audit_fixes.py:166: AssertionError
+=========================== short test summary info ============================
+FAILED v2/tests/test_r51_audit_fixes.py::test_doc_drift_audit_real_repo_ok - ...
+FAILED v2/tests/test_r52_audit_fixes.py::test_doc_drift_verdict_dirs_dynamic_and_tamper_detected
+2 failed, 970 passed in 1490.14s (0:24:50)

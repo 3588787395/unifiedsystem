@@ -136,3 +136,20 @@ def test_workbench_reject_written_to_meta_and_valid_put_changes_model(tmp_path):
     assert m2["protocol"]["inside"] == len(new_cfg["bodies"]) == m["protocol"]["inside"] + 1
     prims = {p["id"]: p for p in boundary.boundary_primitives({"x": 14, "y": 66, "w": 1700, "h": 650}, m2)}
     assert f"可见 {m2['body']['count']} 体" in prims["bubble.body.title"]["text"]
+
+def test_cold_start_bind_source_and_config_change_first_frame_and_boundary_ok():
+    """M-05：冷启动真实装配链路——bind_source(meta) + 首条 ConfigChange 后产出首帧且边界态 ok。"""
+    from v2.runtime.spawn import spawn
+
+    rt = spawn(clock=lambda: 1.0)
+    eng, sink, meta, cfg = rt["engine"], rt["sink"], rt["meta"], rt["config"]
+    assert len(sink.frames) == 0 and len(sink.primitives) == 0
+    assert meta.boundary_state().get("ok") is True
+    sink.bind_source(meta)
+    eng.publish("meta.config.changes", eng._envelope("Command", "ConfigChange", "meta.self", cfg, 1.0))
+    for _ in range(5):
+        eng.step()
+    assert len(sink.frames) >= 1 and len(sink.primitives) > 0, "首条 ConfigChange 后必须渲染首帧/图元"
+    st = meta.boundary_state()
+    assert st.get("ok") is True and st.get("canvas") and st.get("body") and st.get("life")
+

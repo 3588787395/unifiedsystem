@@ -8,7 +8,14 @@ _MAX_EVENTS = 2000
 # overflow 摊销压缩：文件允许短暂超出 cap 到 cap+slack，超过阈值再一次性原子压缩，避免每条全量重写
 _COMPACT_SLACK = 64
 _SCOPE_DIR = Path(__file__).resolve().parent
-_DEFAULT_PATH = Path(os.environ.get("V2_TEST_REGISTRY_PATH") or (_SCOPE_DIR / ".test-registry.jsonl"))
+
+
+def _resolve_default_path() -> Path:
+    """默认持久化路径：优先 V2_TEST_REGISTRY_PATH，否则工作区 runtime/.test-registry.jsonl。"""
+    return Path(os.environ.get("V2_TEST_REGISTRY_PATH") or (_SCOPE_DIR / ".test-registry.jsonl"))
+
+
+_DEFAULT_PATH = _resolve_default_path()
 
 
 def _load() -> list[dict[str, Any]]:
@@ -90,18 +97,21 @@ def register_test_event(event: dict[str, Any]) -> None:
 
 def compact_test_registry() -> None:
     """显式原子压缩注册表文件到最新 _MAX_EVENTS 条（与内存视图一致）。"""
-    for p in (_DEFAULT_PATH, Path(os.environ.get("V2_TEST_REGISTRY_PATH")) if os.environ.get("V2_TEST_REGISTRY_PATH") else None):
-        if p is not None:
-            _persist(p)
+    paths = [_DEFAULT_PATH]
+    env_path = os.environ.get("V2_TEST_REGISTRY_PATH")
+    if env_path and Path(env_path) != _DEFAULT_PATH:
+        paths.append(Path(env_path))
+    for p in paths:
+        _persist(p)
 
 
 def discard_test_results(predicate) -> None:
     """移除不再适用的旧测试结果（如重跑某 body/模板类别），持久化新视图。"""
     _RESULTS[:] = [e for e in _RESULTS if not predicate(e)]
     _persist(_DEFAULT_PATH)
-    path = os.environ.get("V2_TEST_REGISTRY_PATH")
-    if path and Path(path) != _DEFAULT_PATH:
-        _persist(Path(path))
+    env_path = os.environ.get("V2_TEST_REGISTRY_PATH")
+    if env_path and Path(env_path) != _DEFAULT_PATH:
+        _persist(Path(env_path))
 
 
 def registry_events() -> list[dict[str, Any]]:

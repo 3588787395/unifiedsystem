@@ -1,0 +1,93 @@
+{
+  "schema": "v2.verdict.manifest.v1",
+  "verdict": 97,
+  "subject": "R117 活交易链纯配置活交易系统独立复核（提交 1054829）",
+  "status_note": "R117 程序/内部证据复核 PASS（P0=0/P1=0/P2=4 非阻断）；稳定版放行/人类审批 FAIL 未签；非人类签署，未 seal、未代签",
+  "files": [
+    {
+      "file": "v2/evidence/audit/VERDICT-97-r117/rerun/api-designer.json",
+      "bytes": 6449,
+      "sha256": "5b07991830f6bc8a5d8c29c4cf4431791e84d5dcbb899014907a6c6e62065b8c"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-97-r117/rerun/api-state.json",
+      "bytes": 47195,
+      "sha256": "dc275e3e8d8a1c86ed6ff862cf21b785bdd9dc4d2fe826b504b1376810bc3b4d"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-97-r117/rerun/ci-r1-r7.stdout",
+      "bytes": 148,
+      "sha256": "422e061f1bcafee86e609359daf168c6353e6d2d62f4f9fff278733ac4c3d8bd"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-97-r117/rerun/claims.json",
+      "bytes": 60876,
+      "sha256": "70aaebad55dc98364c59dfdb52f26d2efd187989778fc7404b4daa804c49eaf5"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-97-r117/rerun/independence.log",
+      "bytes": 52,
+      "sha256": "d599aea90fd633b148a91cd301bdba7a87cf42cfdcae4ff99c1f0f1844b5e285"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-97-r117/rerun/loc.json",
+      "bytes": 471,
+      "sha256": "96ca953f323ac3187f18b99af4d4a6288e78e5bfe244232751c1fe1bdbaf9fb8"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-97-r117/rerun/lock-status.json",
+      "bytes": 20264,
+      "sha256": "8df65fead9fdc9e908ad6a914272a903caa592104ee74f9e5dd21c56f272fca3"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-97-r117/rerun/pytest-full.log",
+      "bytes": 3174,
+      "sha256": "9032bb9ff920ad4a507d40e680960019ca07121faea2b0b0084d29f85ded425b"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-97-r117/rerun/pytest-static.log",
+      "bytes": 100,
+      "sha256": "4fdd23dfbceafc6f2b296695ea462d8243e45ffb464b5e1cd7bf41d00fedc6e6"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-97-r117/rerun/pytest-trading-life.log",
+      "bytes": 100,
+      "sha256": "8a5b01304c178682152888f782b846fefd650de20b9e9b109a258cb940ead715"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-97-r117/rerun/server-run.log",
+      "bytes": 83,
+      "sha256": "f78cdd03d08eae5001e3eced528a7cb0ee00a1294500627226535e415319d26a"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-97-r117/rerun/test-first-gate.log",
+      "bytes": 114103,
+      "sha256": "d8dfe81e48326f0cc37a15b3f3bed3c24f3d90254562a4172de29db6399dda18"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-97-r117/rerun/test-layers.json",
+      "bytes": 93,
+      "sha256": "e9609db10bf1d3872c560759e2fda7019ac777d56e8ec2db11de6b813747c335"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-97-r117/rerun/tracked-baseline.sha256",
+      "bytes": 447624,
+      "sha256": "96655cbbb177e9a57483ef347cfaaccba12e68b0251b61ee51e58d31bd999f46"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-97-r117/rerun/verify-rerun.json",
+      "bytes": 10938,
+      "sha256": "64bcc7bdaa463fd2b12d0aadd832c2c433e5f53bde84f53f2ea0e465b7163b72"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-97-r117/rerun/verify-rerun.stdout",
+      "bytes": 234,
+      "sha256": "97a7f814644156c04ae30c44ae393d20be100fe7a3c2008c44093c631388274c"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-97-r117/统一体系统v2-R117独立复核结论.md",
+      "bytes": 17078,
+      "sha256": "c0ed83c94c4e3d6d690e3d129f42e10855a2c0e4a67869db4b3c4bf2c49a13cd"
+    }
+  ]
+}

@@ -238,7 +238,29 @@ class _Scanner(ast.NodeVisitor):
         self.generic_visit(node)
 
 
+def _git_py_files(root: Path) -> list[Path] | None:
+    """Git 仓库快路径：`git ls-files -- '*.py'` 只取已跟踪源码（毫秒级）。
+
+    非 Git 目录（临时 mini 仓库/审查夹具）返回 None，回退 os.walk。
+    未被跟踪的临时/审计脚本不属于生产说明书范围（VERDICT-99 M-04 性能边界）。
+    """
+    if not (root / ".git").exists():
+        return None
+    try:
+        import subprocess
+        out = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "--", "*.py"],
+                             capture_output=True, timeout=30, check=True).stdout.decode("utf-8")
+    except Exception:
+        return None
+    files = [root / rel for rel in out.split("\0") if rel]
+    files = [p for p in files if not any(part in EXCLUDE_PARTS for part in p.relative_to(root).parts)]
+    return sorted((p for p in files if p.is_file()), key=lambda x: x.as_posix())
+
+
 def _iter_py_files(root: Path) -> list[Path]:
+    fast = _git_py_files(root)
+    if fast is not None:
+        return fast
     files: list[Path] = []
     import os
     for dirpath, dirnames, filenames in os.walk(root):
@@ -682,6 +704,33 @@ def scan_root(root: Path, model: dict[str, Any] | None = None) -> dict[str, Any]
 
 
 def _signature(root: Path) -> tuple[Any, ...]:
+    """缓存签名：Git 仓库用「索引 blob sha + 工作区未暂存改动 stat」，跨 clean clone 稳定且毫秒级。"""
+    if (root / ".git").exists():
+        try:
+            import subprocess
+            idx = subprocess.run(["git", "-C", str(root), "ls-files", "-s", "-z", "--", "*.py"],
+                                 capture_output=True, timeout=30, check=True).stdout.decode("utf-8")
+            rows = []
+            for entry in idx.split("\0"):
+                if not entry:
+                    continue
+                meta, rel = entry.split("\t", 1)
+                if any(part in EXCLUDE_PARTS for part in Path(rel).parts):
+                    continue
+                parts = meta.split()
+                rows.append((rel, parts[1] if len(parts) > 1 else ""))
+            diff = subprocess.run(["git", "-C", str(root), "diff", "--name-only", "-z", "--", "*.py"],
+                                  capture_output=True, timeout=30, check=True).stdout.decode("utf-8")
+            extra = []
+            for rel in sorted(x for x in diff.split("\0") if x):
+                try:
+                    st = (root / rel).stat()
+                    extra.append((rel, st.st_mtime_ns, st.st_size))
+                except OSError:
+                    extra.append((rel, "missing", 0))
+            return (tuple(sorted(rows)), tuple(extra))
+        except Exception:
+            pass
     sig = []
     for p in _iter_py_files(root):
         try:
@@ -692,15 +741,46 @@ def _signature(root: Path) -> tuple[Any, ...]:
     return tuple(sig)
 
 
+def _disk_cache_path(root: Path, sig: tuple[Any, ...]) -> Path | None:
+    """进程外扫描缓存（/tmp，非仓库文件）：同一签名下冷启动 overview 直接命中，避免 HTTP 超时。"""
+    try:
+        import tempfile
+        key = hashlib.sha1((str(root) + "|" + repr(sig)).encode("utf-8")).hexdigest()
+        d = Path(tempfile.gettempdir()) / "v2-living-manual-cache"
+        d.mkdir(parents=True, exist_ok=True)
+        return d / f"{key}.pkl"
+    except Exception:
+        return None
+
+
 def get_manual(root: Path | None = None, force: bool = False) -> dict[str, Any]:
+    import pickle
     root = Path(root).resolve() if root is not None else ROOT
     sig = _signature(root)
     with _LOCK:
         if not force and _CACHE["data"] is not None and _CACHE["sig"] == sig:
             return _CACHE["data"]
+        cp = _disk_cache_path(root, sig)
+        if not force and cp is not None and cp.is_file():
+            try:
+                cached = pickle.loads(cp.read_bytes())
+                if isinstance(cached, dict) and cached.get("root") == str(root) and "_functions" in cached:
+                    _CACHE["sig"] = sig
+                    _CACHE["data"] = cached
+                    return cached
+            except Exception:
+                pass
         data = scan_root(root)
         _CACHE["sig"] = sig
         _CACHE["data"] = data
+        if cp is not None:
+            try:
+                import os
+                tmp = cp.with_suffix(f".{os.getpid()}.tmp")
+                tmp.write_bytes(pickle.dumps(data, protocol=pickle.HIGHEST_PROTOCOL))
+                os.replace(tmp, cp)
+            except Exception:
+                pass
         return data
 
 

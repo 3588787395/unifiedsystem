@@ -228,3 +228,33 @@ def test_r116_query_by_files_and_frontend_tokens(monkeypatch, tmp_path):
     css = (ROOT / "v2/terminal/static/living-system.css").read_text(encoding="utf-8")
     for token in (".life-subtab", ".life-step", ".life-wx-grid", ".life-mini-btn"):
         assert token in css, token
+
+def test_overview_repeated_calls_use_cache_and_do_not_rescan(monkeypatch):
+    """M-04：overview 二次调用命中缓存（不重扫 AST），避免 /api/living-system/overview 冷启动超时。"""
+    import time as _t
+    ov1 = life.overview(force=True)
+    called = []
+
+    def boom(*_a, **_k):
+        called.append(1)
+        raise AssertionError("非 refresh 请求不应触发全量 AST 重扫")
+
+    monkeypatch.setattr(life_manual, "scan_root", boom)
+    t0 = _t.perf_counter()
+    ov2 = life.overview()
+    elapsed = _t.perf_counter() - t0
+    assert ov2["ok"] and ov2["stats"]["modules"] == ov1["stats"]["modules"]
+    assert called == [] and elapsed < 2.0
+
+
+def test_overview_cold_start_after_disk_cache_miss_stays_within_5s(monkeypatch, tmp_path):
+    """M-04：即使进程内缓存为空，磁盘缓存/快速 git 清单路径也能在 5s 冒烟窗口内返回。"""
+    import time as _t
+    life_manual._CACHE["sig"] = None
+    life_manual._CACHE["data"] = None
+    t0 = _t.perf_counter()
+    ov = life.overview()
+    elapsed = _t.perf_counter() - t0
+    assert ov["ok"] and ov["stats"]["modules"] > 500
+    assert elapsed < 5.0, f"overview 冷启动耗时 {elapsed:.2f}s 超过 5s 冒烟窗口"
+
