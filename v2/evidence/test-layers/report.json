@@ -353,9 +353,9 @@
         },
         {
           "file": "test_stage2_delay_feedback.py",
-          "sha256": "bf0332d4d0b14d34d484091880ceb84ce3e292ec99c0565f055397c619f5107a",
-          "mtime_ns": 1797628665492774000,
-          "bytes": 34461,
+          "sha256": "7a33f5032b687e6f62cdc198633180f414adc28c0084dfcda71e00fbe9b4e7d4",
+          "mtime_ns": 1798408414008320000,
+          "bytes": 34765,
           "case_count": 34
         },
         {
@@ -367,9 +367,9 @@
         },
         {
           "file": "test_materializer.py",
-          "sha256": "deee7c85550d09299ed0f3fe260213fbc413004176ec9f52e5b321938b486a99",
-          "mtime_ns": 1797599962702374000,
-          "bytes": 17537,
+          "sha256": "43d9e79326f4501c901b20d1be79c7b6ced8393bcf6a6e76fbdfbae56d02d37d",
+          "mtime_ns": 1798407842691210000,
+          "bytes": 17596,
           "case_count": 11
         },
         {
@@ -486,9 +486,9 @@
         },
         {
           "file": "test_designer_api.py",
-          "sha256": "837d0a87a8c95eb06bafd038601e9fafd662396024a0ce00bcd6c287dd3fa1c5",
-          "mtime_ns": 1798176579280884000,
-          "bytes": 7015,
+          "sha256": "afbc69341d037e2736c4d9effaa36cc65f810a288ce462f2b558eb52995c834e",
+          "mtime_ns": 1798410431238804000,
+          "bytes": 6977,
           "case_count": 5
         },
         {
@@ -742,25 +742,39 @@
           "mtime_ns": 1798395776227034000,
           "bytes": 7023,
           "case_count": 6
+        },
+        {
+          "file": "test_r114_six_slot_contract.py",
+          "sha256": "4618b31dc60f1a07c6c92796b6dc1d22fa484787e1b9861615b214eab8df25b9",
+          "mtime_ns": 1798408385615402000,
+          "bytes": 10521,
+          "case_count": 8
+        },
+        {
+          "file": "test_r114_features_and_governance.py",
+          "sha256": "573d9fa7827ac1fe318c46eee2afef221a34f2248c4702dd745d69386c3771a6",
+          "mtime_ns": 1798409742918900000,
+          "bytes": 56189,
+          "case_count": 36
         }
       ],
-      "cases": 415
+      "cases": 459
     },
     "L5": {
       "name": "时间旅行",
       "files": [
         {
           "file": "test_materializer.py",
-          "sha256": "deee7c85550d09299ed0f3fe260213fbc413004176ec9f52e5b321938b486a99",
-          "mtime_ns": 1797599962702374000,
-          "bytes": 17537,
+          "sha256": "43d9e79326f4501c901b20d1be79c7b6ced8393bcf6a6e76fbdfbae56d02d37d",
+          "mtime_ns": 1798407842691210000,
+          "bytes": 17596,
           "case_count": 11
         },
         {
           "file": "test_stage2_delay_feedback.py",
-          "sha256": "bf0332d4d0b14d34d484091880ceb84ce3e292ec99c0565f055397c619f5107a",
-          "mtime_ns": 1797628665492774000,
-          "bytes": 34461,
+          "sha256": "7a33f5032b687e6f62cdc198633180f414adc28c0084dfcda71e00fbe9b4e7d4",
+          "mtime_ns": 1798408414008320000,
+          "bytes": 34765,
           "case_count": 34
         },
         {
@@ -855,9 +869,9 @@
     },
     {
       "file": "test_designer_api.py",
-      "sha256": "837d0a87a8c95eb06bafd038601e9fafd662396024a0ce00bcd6c287dd3fa1c5",
-      "mtime_ns": 1798176579280884000,
-      "bytes": 7015,
+      "sha256": "afbc69341d037e2736c4d9effaa36cc65f810a288ce462f2b558eb52995c834e",
+      "mtime_ns": 1798410431238804000,
+      "bytes": 6977,
       "case_count": 5
     },
     {
@@ -988,9 +1002,9 @@
     },
     {
       "file": "test_materializer.py",
-      "sha256": "deee7c85550d09299ed0f3fe260213fbc413004176ec9f52e5b321938b486a99",
-      "mtime_ns": 1797599962702374000,
-      "bytes": 17537,
+      "sha256": "43d9e79326f4501c901b20d1be79c7b6ced8393bcf6a6e76fbdfbae56d02d37d",
+      "mtime_ns": 1798407842691210000,
+      "bytes": 17596,
       "case_count": 11
     },
     {
@@ -1153,6 +1167,20 @@
       "mtime_ns": 1798395776227034000,
       "bytes": 7023,
       "case_count": 6
+    },
+    {
+      "file": "test_r114_features_and_governance.py",
+      "sha256": "573d9fa7827ac1fe318c46eee2afef221a34f2248c4702dd745d69386c3771a6",
+      "mtime_ns": 1798409742918900000,
+      "bytes": 56189,
+      "case_count": 36
+    },
+    {
+      "file": "test_r114_six_slot_contract.py",
+      "sha256": "4618b31dc60f1a07c6c92796b6dc1d22fa484787e1b9861615b214eab8df25b9",
+      "mtime_ns": 1798408385615402000,
+      "bytes": 10521,
+      "case_count": 8
     },
     {
       "file": "test_r16_strict_gaps.py",
@@ -1380,9 +1408,9 @@
     },
     {
       "file": "test_stage2_delay_feedback.py",
-      "sha256": "bf0332d4d0b14d34d484091880ceb84ce3e292ec99c0565f055397c619f5107a",
-      "mtime_ns": 1797628665492774000,
-      "bytes": 34461,
+      "sha256": "7a33f5032b687e6f62cdc198633180f414adc28c0084dfcda71e00fbe9b4e7d4",
+      "mtime_ns": 1798408414008320000,
+      "bytes": 34765,
       "case_count": 34
     },
     {
@@ -1558,8 +1586,8 @@
       },
       {
         "test": "test_designer_api.py",
-        "sha256": "837d0a87a8c95eb06bafd038601e9fafd662396024a0ce00bcd6c287dd3fa1c5",
-        "mtime_ns": 1798176579280884000
+        "sha256": "afbc69341d037e2736c4d9effaa36cc65f810a288ce462f2b558eb52995c834e",
+        "mtime_ns": 1798410431238804000
       },
       {
         "test": "test_determinism_strong_assertions.py",
@@ -1653,8 +1681,8 @@
       },
       {
         "test": "test_materializer.py",
-        "sha256": "deee7c85550d09299ed0f3fe260213fbc413004176ec9f52e5b321938b486a99",
-        "mtime_ns": 1797599962702374000
+        "sha256": "43d9e79326f4501c901b20d1be79c7b6ced8393bcf6a6e76fbdfbae56d02d37d",
+        "mtime_ns": 1798407842691210000
       },
       {
         "test": "test_meta_generation.py",
@@ -1770,6 +1798,16 @@
         "test": "test_r113_life_resilience.py",
         "sha256": "6557c1c0c3802d40277c7fc0cf97769991ea40948e21daae165e9df01a1a8b4f",
         "mtime_ns": 1798395776227034000
+      },
+      {
+        "test": "test_r114_features_and_governance.py",
+        "sha256": "573d9fa7827ac1fe318c46eee2afef221a34f2248c4702dd745d69386c3771a6",
+        "mtime_ns": 1798409742918900000
+      },
+      {
+        "test": "test_r114_six_slot_contract.py",
+        "sha256": "4618b31dc60f1a07c6c92796b6dc1d22fa484787e1b9861615b214eab8df25b9",
+        "mtime_ns": 1798408385615402000
       },
       {
         "test": "test_r16_strict_gaps.py",
@@ -1933,8 +1971,8 @@
       },
       {
         "test": "test_stage2_delay_feedback.py",
-        "sha256": "bf0332d4d0b14d34d484091880ceb84ce3e292ec99c0565f055397c619f5107a",
-        "mtime_ns": 1797628665492774000
+        "sha256": "7a33f5032b687e6f62cdc198633180f414adc28c0084dfcda71e00fbe9b4e7d4",
+        "mtime_ns": 1798408414008320000
       },
       {
         "test": "test_stage2_delete.py",

@@ -1,0 +1,308 @@
+VISIBLE_BUTTONS 82
+BTN btn-protocol | toolbar
+BTN btn-gate | toolbar
+BTN btn-workbench | toolbar
+BTN mode-design | mode
+BTN mode-validate | mode
+BTN mode-generate | mode
+BTN mode-test | mode
+BTN mode-review | mode
+BTN mode-publish | mode
+BTN mode-observe | mode
+BTN btn-fit-view | mode
+BTN btn-zoom-in | mode
+BTN btn-zoom-out | mode
+BTN btn-entot-panel | mode
+BTN cmd-palette-btn | mode
+BTN btn-collapse-side | mode
+BTN btn-collapse-bottom | mode
+BTN tab-issues | bottom
+BTN tab-tests | bottom
+BTN tab-diff | bottom
+BTN tab-artifacts | bottom
+BTN tab-timers | bottom
+BTN tab-snapshot | bottom
+BTN tab-audit | bottom
+BTN tab-collab | bottom
+BTN audit-filter-btn | bottom
+BTN audit-jump-btn | bottom
+BTN ai-propose | ai
+BTN ai-detail | ai
+BTN ai-adopt | ai
+BTN ai-reject | ai
+BTN wb-head-close | wb
+BTN wb-new | wb
+BTN wb-new-blank | wb
+BTN dw-add-body | wb
+BTN dw-add-stream | wb
+BTN dw-add-event | wb
+BTN dw-add-fn | wb
+BTN dw-add-group | wb
+BTN dw-add-layer | wb
+BTN dw-add-note | wb
+BTN dw-fit | wb
+BTN dw-zoom-out | wb
+BTN dw-zoom-in | wb
+BTN dw-cmd | wb
+BTN 身份 | wb
+BTN 契约 | wb
+BTN 状态 | wb
+BTN 订阅 | wb
+BTN 产出 | wb
+BTN 定时 | wb
+BTN 描述 | wb
+BTN 自测 | wb
+BTN wz-add | wb
+BTN edge-add | wb
+BTN layer-add | wb
+BTN wb-build | wb
+BTN wb-refresh | wb
+BTN wb-stream-draft | wb
+BTN wb-validate | wb
+BTN wb-autofix | wb
+BTN wb-preview | wb
+BTN wb-test | wb
+BTN wb-save | wb
+BTN wb-apply | wb
+BTN wb-publish | wb
+BTN wb-compile | wb
+BTN wb-views | wb
+BTN wb-review | wb
+BTN wb-review-action | wb
+BTN wb-review-state | wb
+BTN wb-rollback | wb
+BTN wb-audit | wb
+BTN wb-undo | wb
+BTN wb-redo | wb
+BTN wb-refactor | wb
+BTN wb-collab | wb
+BTN wb-delete | wb
+BTN dsl-export | wb
+BTN dsl-import | wb
+BTN expr-run | wb
+BTN batch-apply | wb
+REACTIVE btn-protocol [toolbar] changed=bodyHash,toast req=0 err=0 out=就绪。
+REACTIVE btn-gate [toolbar] changed=wbVisible,wbBody,designStatus,bodyHash,toast,bodyCls,visibleText req=0 err=0 out=就绪。
+REACTIVE btn-workbench [toolbar] changed=observe,bodyHash,toast,entot req=4 err=0 out=就绪。
+REACTIVE mode-design [mode] changed=status,bodyHash,toast,visibleText req=0 err=0 out=就绪。
+REACTIVE mode-validate [mode] changed=wbOut,status,bottom,designStatus,bodyHash,mode,active,toast,stage,visibleText req=1 err=0 out={   "ok": true,   "stage": "validated",   "rules": [],   "problems": [] }
+REACTIVE mode-generate [mode] changed=status,designStatus,bodyHash,mode,active,visibleText req=1 err=0 out=就绪。
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 34462)
+Traceback (most recent call last):
+  File "/opt/python3.12/lib/python3.12/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/opt/python3.12/lib/python3.12/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/terminal/server.py", line 444, in <lambda>
+    handler = lambda *a, **kw: _StaticHandler(*a, directory=str(STATIC), **kw)  # noqa: E731
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/terminal/server.py", line 185, in __init__
+    super().__init__(*args, directory=directory or str(STATIC), **kw)
+  File "/opt/python3.12/lib/python3.12/http/server.py", line 672, in __init__
+    super().__init__(*args, **kwargs)
+  File "/opt/python3.12/lib/python3.12/socketserver.py", line 766, in __init__
+    self.handle()
+  File "/opt/python3.12/lib/python3.12/http/server.py", line 436, in handle
+    self.handle_one_request()
+  File "/opt/python3.12/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/terminal/server.py", line 301, in do_GET
+    self._json(wb.compile_state())
+  File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/terminal/server.py", line 206, in _json
+    self.wfile.write(raw)
+  File "/opt/python3.12/lib/python3.12/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+REACTIVE mode-test [mode] changed=wbOut,status,bottom,designStatus,bodyHash,mode,active,toast,stage,visibleText req=1 err=0 out={   "ok": true,   "inputs": 30,   "behavior": "rolling_indicator",   "expected_o
+REACTIVE mode-review [mode] changed=status,bottom,designStatus,bodyHash,mode,active,toast,stage,visibleText req=3 err=0 out=就绪。
+REACTIVE mode-publish [mode] changed=status,designStatus,bodyHash,mode,active,toast,stage,visibleText req=1 err=0 out=就绪。
+REACTIVE mode-observe [mode] changed=status,observe,observeVisible,wbBody,designStatus,bodyHash,mode,active,toast,stage,entot,bodyCls,visibleText req=6 err=0 out=就绪。
+REACTIVE btn-fit-view [mode] changed=wbBody,bodyHash,toast,visibleText req=0 err=0 out=就绪。
+REACTIVE btn-zoom-in [mode] changed=wbBody,dwZoom,bodyHash,toast,visibleText req=0 err=0 out=就绪。
+REACTIVE btn-zoom-out [mode] changed=wbBody,dwZoom,bodyHash,toast,visibleText req=0 err=0 out=就绪。
+REACTIVE btn-entot-panel [mode] changed=observe,bodyHash,toast,entot,bodyCls,visibleText req=2 err=0 out=就绪。
+REACTIVE cmd-palette-btn [mode] changed=cmdVisible,bodyHash,visibleText req=0 err=0 out=就绪。
+REACTIVE btn-collapse-side [mode] changed=wbBody,bodyHash,toast,visibleText req=0 err=0 out=就绪。
+REACTIVE btn-collapse-bottom [mode] changed=bodyHash,toast,bottomH,bodyCls,visibleText req=0 err=0 out=就绪。
+REACTIVE tab-issues [bottom] changed=bottom,bodyHash,toast,visibleText req=0 err=0 out=就绪。
+REACTIVE tab-tests [bottom] changed=bottom,bodyHash,toast,visibleText req=0 err=0 out=就绪。
+REACTIVE tab-diff [bottom] changed=bottom,bodyHash,toast,visibleText req=2 err=0 out=就绪。
+REACTIVE tab-artifacts [bottom] changed=bottom,bodyHash,toast,visibleText req=0 err=0 out=就绪。
+REACTIVE tab-timers [bottom] changed=bottom,bodyHash,toast,visibleText req=1 err=0 out=就绪。
+REACTIVE tab-snapshot [bottom] changed=bottom,bodyHash,toast,visibleText req=1 err=0 out=就绪。
+REACTIVE tab-audit [bottom] changed=bottom,bodyHash,toast,visibleText req=1 err=0 out=就绪。
+REACTIVE tab-collab [bottom] changed=bottom,bodyHash,toast,visibleText req=1 err=0 out=就绪。
+REACTIVE audit-filter-btn [bottom] changed=bottom,bodyHash,visibleText req=1 err=0 out=就绪。
+REACTIVE audit-jump-btn [bottom] changed=bottom,bodyHash,visibleText req=1 err=0 out=就绪。
+REACTIVE ai-propose [ai] changed=aiMeta,aiProp,bodyHash,toast,visibleText req=1 err=0 out=就绪。
+REACTIVE ai-detail [ai] changed=aiMeta,bodyHash,toast,visibleText req=0 err=0 out=就绪。
+REACTIVE ai-adopt [ai] changed= req=2 err=0 out=就绪。
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 36668)
+Traceback (most recent call last):
+  File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/terminal/server.py", line 399, in do_POST
+    self._json(result, 200 if result.get("ok") else 422)
+  File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/terminal/server.py", line 206, in _json
+    self.wfile.write(raw)
+  File "/opt/python3.12/lib/python3.12/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/python3.12/lib/python3.12/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/opt/python3.12/lib/python3.12/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/terminal/server.py", line 444, in <lambda>
+    handler = lambda *a, **kw: _StaticHandler(*a, directory=str(STATIC), **kw)  # noqa: E731
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/terminal/server.py", line 185, in __init__
+    super().__init__(*args, directory=directory or str(STATIC), **kw)
+  File "/opt/python3.12/lib/python3.12/http/server.py", line 672, in __init__
+    super().__init__(*args, **kwargs)
+  File "/opt/python3.12/lib/python3.12/socketserver.py", line 766, in __init__
+    self.handle()
+  File "/opt/python3.12/lib/python3.12/http/server.py", line 436, in handle
+    self.handle_one_request()
+  File "/opt/python3.12/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/terminal/server.py", line 401, in do_POST
+    self._json({"ok": False, "detail": f"{type(exc).__name__}: {exc}"}, 500)
+  File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/terminal/server.py", line 205, in _json
+    self.end_headers()
+  File "/opt/python3.12/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/opt/python3.12/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/opt/python3.12/lib/python3.12/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+REACTIVE ai-reject [ai] changed=bodyHash,toast req=0 err=0 out=就绪。
+REACTIVE wb-head-close [wb] changed=wbVisible,wbBody,designStatus,bodyHash,toast,bodyCls,visibleText req=0 err=0 out=就绪。
+REACTIVE wb-new [wb] changed=wbOut,wbBody,designStatus,bodyHash,toast,dwNodes,dwEdges,visibleText req=1 err=0 out=已载入纯配置模板
+REACTIVE wb-new-blank [wb] changed=wbOut,wbBody,designStatus,bodyHash,toast,dwNodes,dwEdges,visibleText req=1 err=0 out=空白统一体已载入（可任意改拓扑/槽位）
+REACTIVE dw-add-body [wb] changed=wbOut,wbBody,designStatus,bodyHash,toast,dwNodes,dwEdges,visibleText req=1 err=0 out=空白统一体已载入（可任意改拓扑/槽位）
+REACTIVE dw-add-stream [wb] changed=dlgVisible,bodyHash req=0 err=0 out=就绪。
+REACTIVE dw-add-event [wb] changed=dlgVisible,bodyHash req=0 err=0 out=就绪。
+REACTIVE dw-add-fn [wb] changed=dlgVisible,bodyHash req=0 err=0 out=就绪。
+REACTIVE dw-add-group [wb] changed=dlgVisible,bodyHash req=0 err=0 out=就绪。
+REACTIVE dw-add-layer [wb] changed=dlgVisible,bodyHash req=0 err=0 out=就绪。
+REACTIVE dw-add-note [wb] changed=dlgVisible,bodyHash req=0 err=0 out=就绪。
+REACTIVE dw-fit [wb] changed=wbBody,bodyHash,toast,visibleText req=0 err=0 BLOCKED:True top=B out=就绪。
+REACTIVE dw-zoom-out [wb] changed=wbBody,dwZoom,bodyHash,toast,visibleText req=0 err=0 BLOCKED:True top=B out=就绪。
+REACTIVE dw-zoom-in [wb] changed=wbBody,dwZoom,bodyHash,toast,visibleText req=0 err=0 BLOCKED:True top=wb-inspector-head out=就绪。
+REACTIVE dw-cmd [wb] changed=cmdVisible,bodyHash,visibleText req=0 err=0 BLOCKED:True top=wb-inspector-head out=就绪。
+REACTIVE 身份 [wb] changed=bodyHash,toast req=0 err=0 out=就绪。
+REACTIVE 契约 [wb] changed=bodyHash,toast,visibleText req=0 err=0 out=就绪。
+REACTIVE 状态 [wb] changed=bodyHash,toast,visibleText req=0 err=0 out=就绪。
+REACTIVE 订阅 [wb] changed=bodyHash,toast,visibleText req=0 err=0 out=就绪。
+REACTIVE 产出 [wb] changed=bodyHash,toast,visibleText req=0 err=0 out=就绪。
+REACTIVE 定时 [wb] changed=bodyHash,toast,visibleText req=0 err=0 out=就绪。
+REACTIVE 描述 [wb] changed=bodyHash,toast,visibleText req=0 err=0 out=就绪。
+REACTIVE 自测 [wb] changed=bodyHash,toast,visibleText req=0 err=0 out=就绪。
+REACTIVE wz-add [wb] changed=bodyHash,visibleText req=0 err=0 out=就绪。
+REACTIVE edge-add [wb] changed=wbOut,bodyHash,toast req=1 err=0 BLOCKED:True top=bottom-content out={   "ok": false,   "problems": [     {       "rule": "WB3",       "where": "edge
+REACTIVE layer-add [wb] changed=wbOut,wbBody,designStatus,bodyHash,toast,visibleText req=1 err=0 BLOCKED:True top= out={   "ok": true,   "layers": [     {       "name": "层"     }   ],   "layout": "fr
+REACTIVE wb-build [wb] changed=wbOut,bodyHash,toast req=0 err=0 BLOCKED:True top= out={   "ok": true,   "synced": "probe.rsi14" }
+REACTIVE wb-refresh [wb] changed=observe,entot req=4 err=0 BLOCKED:True top= out=就绪。
+REACTIVE wb-stream-draft [wb] changed=wbOut,bodyHash,toast req=0 err=0 BLOCKED:True top= out={   "ok": true,   "stream_contract_draft": {     "name": "factor.rsi14",     "sc
+REACTIVE wb-validate [wb] changed=wbOut,status,bodyHash,toast,visibleText req=1 err=0 BLOCKED:True top= out={   "ok": false,   "stage": "validated",   "rules": [     "R3"   ],   "problems"
+REACTIVE wb-autofix [wb] changed=wbOut,status,bodyHash,toast,visibleText req=1 err=0 BLOCKED:True top= out={   "ok": true,   "fixed_streams": [     "factor.rsi14"   ],   "problems": [],  
+REACTIVE wb-preview [wb] changed=wbOut,bottom,bodyHash,toast,visibleText req=1 err=0 BLOCKED:True top= out={   "ok": false,   "detail": "产物不存在" }
+REACTIVE wb-test [wb] changed=wbOut,status,bodyHash,toast,visibleText req=1 err=0 BLOCKED:True top= out={   "ok": false,   "stage": "validate",   "rules": [     "R3"   ],   "problems":
+REACTIVE wb-save [wb] changed=wbOut,bodyHash,toast req=1 err=0 BLOCKED:True top= out={   "ok": false,   "stage": "validate",   "rules": [     "R3"   ],   "problems":
+REACTIVE wb-apply [wb] changed= req=1 err=0 BLOCKED:True top= out=就绪。
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 33122)
+Traceback (most recent call last):
+  File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/terminal/server.py", line 399, in do_POST
+    self._json(result, 200 if result.get("ok") else 422)
+  File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/terminal/server.py", line 206, in _json
+    self.wfile.write(raw)
+  File "/opt/python3.12/lib/python3.12/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/python3.12/lib/python3.12/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/opt/python3.12/lib/python3.12/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/terminal/server.py", line 444, in <lambda>
+    handler = lambda *a, **kw: _StaticHandler(*a, directory=str(STATIC), **kw)  # noqa: E731
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/terminal/server.py", line 185, in __init__
+    super().__init__(*args, directory=directory or str(STATIC), **kw)
+  File "/opt/python3.12/lib/python3.12/http/server.py", line 672, in __init__
+    super().__init__(*args, **kwargs)
+  File "/opt/python3.12/lib/python3.12/socketserver.py", line 766, in __init__
+    self.handle()
+  File "/opt/python3.12/lib/python3.12/http/server.py", line 436, in handle
+    self.handle_one_request()
+  File "/opt/python3.12/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/terminal/server.py", line 401, in do_POST
+    self._json({"ok": False, "detail": f"{type(exc).__name__}: {exc}"}, 500)
+  File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/terminal/server.py", line 205, in _json
+    self.end_headers()
+  File "/opt/python3.12/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/opt/python3.12/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/opt/python3.12/lib/python3.12/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+REACTIVE wb-publish [wb] changed=wbOut,bodyHash,toast req=1 err=0 BLOCKED:True top= out={   "ok": false,   "problems": [     {       "rule": "A1",       "where": "probe
+REACTIVE wb-compile [wb] changed= req=1 err=0 BLOCKED:True top= out=就绪。
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 51318)
+Traceback (most recent call last):
+  File "/opt/python3.12/lib/python3.12/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/opt/python3.12/lib/python3.12/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/terminal/server.py", line 444, in <lambda>
+    handler = lambda *a, **kw: _StaticHandler(*a, directory=str(STATIC), **kw)  # noqa: E731
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/terminal/server.py", line 185, in __init__
+    super().__init__(*args, directory=directory or str(STATIC), **kw)
+  File "/opt/python3.12/lib/python3.12/http/server.py", line 672, in __init__
+    super().__init__(*args, **kwargs)
+  File "/opt/python3.12/lib/python3.12/socketserver.py", line 766, in __init__
+    self.handle()
+  File "/opt/python3.12/lib/python3.12/http/server.py", line 436, in handle
+    self.handle_one_request()
+  File "/opt/python3.12/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/terminal/server.py", line 301, in do_GET
+    self._json(wb.compile_state())
+  File "/home/user/Doubao/chats/38461119290187010/unifiedsystem/v2/terminal/server.py", line 206, in _json
+    self.wfile.write(raw)
+  File "/opt/python3.12/lib/python3.12/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+REACTIVE wb-views [wb] changed=wbOut,bottom,bodyHash,toast,visibleText req=1 err=0 BLOCKED:True top= out={   "ok": true,   "mode": "runtime_readonly_mirror",   "readonly": true,   "muta
+REACTIVE wb-review [wb] changed=bottom,bodyHash,visibleText req=2 err=0 BLOCKED:True top= out=就绪。
+REACTIVE wb-review-action [wb] changed=wbOut,bodyHash,toast req=1 err=0 BLOCKED:True top= out={   "ok": false,   "problems": [     {       "rule": "WB-RV",       "where": "",
+REACTIVE wb-review-state [wb] changed=wbOut,bodyHash,toast req=1 err=0 BLOCKED:True top= out={   "ok": false,   "body_id": "",   "problems": [     {       "rule": "WB-RV",  
+REACTIVE wb-rollback [wb] changed=wbOut,bodyHash,toast req=1 err=0 BLOCKED:True top= out={   "ok": false,   "problems": [     {       "rule": "A5",       "where": "probe
+REACTIVE wb-audit [wb] changed=wbOut,bottom,bodyHash,toast,visibleText req=1 err=0 BLOCKED:True top= out={   "ok": true,   "states": {},   "timeline": [],   "chain": {     "ok": true,  
+REACTIVE wb-undo [wb] changed=wbOut,bodyHash,toast req=0 err=0 BLOCKED:True top= out={   "ok": false,   "detail": "没有可撤销的操作：先编辑检查器并点「表单 → JSON」" }
+REACTIVE wb-redo [wb] changed=wbOut,bodyHash,toast req=0 err=0 BLOCKED:True top= out={   "ok": false,   "detail": "没有可重做的操作：先点一次「撤销」" }
+REACTIVE wb-refactor [wb] changed=wbOut,bodyHash,toast req=1 err=0 BLOCKED:True top= out={   "ok": false,   "problems": [     {       "rule": "WB7",       "where": "prob
+REACTIVE wb-collab [wb] changed=wbOut,bodyHash,toast req=1 err=0 BLOCKED:True top= out={   "ok": true,   "event": {     "seq": 1,     "ts": 1798418215.8913014,     "ki
+REACTIVE wb-delete [wb] changed=wbOut,bodyHash,toast req=1 err=0 BLOCKED:True top= out={   "ok": false,   "problems": [     {       "rule": "WB",       "where": "probe
+REACTIVE dsl-export [wb] changed=bodyHash,toast req=1 err=0 BLOCKED:True top= out=就绪。
+REACTIVE dsl-import [wb] changed=wbOut,bodyHash,toast req=1 err=0 BLOCKED:True top= out={   "ok": false,   "detail": "YAML 必须包含 bodies 列表" }
+REACTIVE expr-run [wb] changed=bodyHash,toast req=1 err=0 BLOCKED:True top= out=就绪。
+REACTIVE batch-apply [wb] changed=wbOut,bodyHash,toast req=0 err=0 BLOCKED:True top= out=批量 JSON 非法
+SUMMARY total 82 reactive 82 dead 0 dead: []

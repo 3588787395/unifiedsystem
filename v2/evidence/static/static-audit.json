@@ -59,8 +59,8 @@
       {
         "group": "meta",
         "path": "v2/meta/canvas.py",
-        "sha256": "49b204a9f2db30f7646c903d3bd770bbae4f1952b1f74fb892b3e45af5cdfe20",
-        "lines": 119
+        "sha256": "bc7a2ee671a86e320e7de74b98382536876d8d65177d5d1d66d6e8acdc9337dc",
+        "lines": 93
       },
       {
         "group": "meta",
@@ -85,12 +85,6 @@
         "path": "v2/meta/resolver.py",
         "sha256": "5e2053214467c5d7dfeaaab9b2c7e4827be2eb4ce0ca83641c627be44bb7ae99",
         "lines": 41
-      },
-      {
-        "group": "meta",
-        "path": "v2/meta/runtime.py",
-        "sha256": "d42b80431147c03565d4ea2b934619f94eb9ab8bc51be018cf7cc6cdddc2545a",
-        "lines": 77
       },
       {
         "group": "meta",
@@ -124,6 +118,12 @@
       },
       {
         "group": "meta",
+        "path": "v2/core/six_slot.py",
+        "sha256": "ac202191705286be8c3d4c3cba45483a8cb8f545817483fba10136f0473a8238",
+        "lines": 488
+      },
+      {
+        "group": "meta",
         "path": "v2/core/state_machine.py",
         "sha256": "0bf8b1e7d40f69e5955912fbeeb7687d45fa47f3b9ba478ad001ac434a907114",
         "lines": 168
@@ -131,8 +131,8 @@
       {
         "group": "meta",
         "path": "v2/seal/formation.py",
-        "sha256": "a433b3044f3266ad36a840fd54eb0c496a49e877b55d20a640d6f24642eec275",
-        "lines": 300
+        "sha256": "6c9b5ffa7cba8f0aee54dfec4b589c707fd5a0037f6be23afbf09c1953f327e5",
+        "lines": 299
       },
       {
         "group": "meta",
@@ -241,30 +241,12 @@
       },
       {
         "path": "v2/meta/canvas.py",
-        "sha256": "49b204a9f2db30f7646c903d3bd770bbae4f1952b1f74fb892b3e45af5cdfe20",
+        "sha256": "bc7a2ee671a86e320e7de74b98382536876d8d65177d5d1d66d6e8acdc9337dc",
         "imports": [
           "__future__",
           "typing",
           "v2.meta.core.hash",
           "v2.meta.ui"
-        ]
-      },
-      {
-        "path": "v2/meta/runtime.py",
-        "sha256": "d42b80431147c03565d4ea2b934619f94eb9ab8bc51be018cf7cc6cdddc2545a",
-        "imports": [
-          "__future__",
-          "typing",
-          "v2.meta.assemble",
-          "v2.meta.core.hash",
-          "v2.meta.engine.bus",
-          "v2.meta.engine.engine",
-          "v2.meta.engine.snapshot",
-          "v2.meta.engine.timer",
-          "v2.meta.meta_body",
-          "v2.meta.resolver",
-          "v2.meta.seeds.seed_core",
-          "v2.meta.terminal.server"
         ]
       }
     ],
@@ -294,7 +276,6 @@
       "v2.meta.canvas",
       "v2.meta.meta_body",
       "v2.meta.resolver",
-      "v2.meta.runtime",
       "v2.resources.codegen_templates",
       "v2.resources.loader",
       "v2.resources.operators",
@@ -324,6 +305,7 @@
         "v2/core/invariants.py",
         "v2/core/observer.py",
         "v2/core/protocol.py",
+        "v2/core/six_slot.py",
         "v2/core/state_machine.py",
         "v2/engine/__init__.py",
         "v2/engine/bus.py",
@@ -338,14 +320,15 @@
         "v2/meta/config_loader.py",
         "v2/meta/meta_body.py",
         "v2/meta/resolver.py",
-        "v2/meta/runtime.py",
         "v2/seal/__init__.py",
         "v2/seal/body_form.py",
         "v2/seal/escape_gate.py",
         "v2/seal/formation.py",
         "v2/seal/formation_modules.py",
         "v2/seal/port_linter.py",
+        "v2/seal/port_registry.py",
         "v2/seal/properties.py",
+        "v2/seal/v14_linter.py",
         "v2/seal/viz_template_check.py",
         "v2/seeds/__init__.py",
         "v2/seeds/seed_core.py"

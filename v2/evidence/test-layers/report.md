@@ -57,13 +57,13 @@
 - `test_port_linter.py` — 14 用例，sha256 `31e6721f90e29725…`，mtime_ns `1798161837855398000`
 - `test_viz_template_check.py` — 31 用例，sha256 `7d8476b476cc0707…`，mtime_ns `1798189616275335000`
 
-## L4 白盒（58 文件 / 415 用例）
+## L4 白盒（60 文件 / 459 用例）
 
 - `test_engine.py` — 12 用例，sha256 `859de97fd242fc3f…`，mtime_ns `1797599962677743000`
 - `test_stage2_fullspace.py` — 15 用例，sha256 `7b4cc0cb227f9ca4…`，mtime_ns `1797601359405581000`
-- `test_stage2_delay_feedback.py` — 34 用例，sha256 `bf0332d4d0b14d34…`，mtime_ns `1797628665492774000`
+- `test_stage2_delay_feedback.py` — 34 用例，sha256 `7a33f5032b687e6f…`，mtime_ns `1798408414008320000`
 - `test_signal_pool.py` — 25 用例，sha256 `5bc1a72ca3c431f5…`，mtime_ns `1797601359385699000`
-- `test_materializer.py` — 11 用例，sha256 `deee7c85550d0929…`，mtime_ns `1797599962702374000`
+- `test_materializer.py` — 11 用例，sha256 `43d9e79326f4501c…`，mtime_ns `1798407842691210000`
 - `test_dashboard_view.py` — 28 用例，sha256 `1ebd65f8c1cf26de…`，mtime_ns `1798185639757204000`
 - `test_protocol_visual.py` — 7 用例，sha256 `d56c309f4bc8ece7…`，mtime_ns `1798290041312891000`
 - `test_ui_visualization.py` — 15 用例，sha256 `4a30559608b7da09…`，mtime_ns `1798241731903423000`
@@ -80,7 +80,7 @@
 - `test_constraint_table_count.py` — 2 用例，sha256 `540975108fa118d0…`，mtime_ns `1797628380583195000`
 - `test_layers_report.py` — 2 用例，sha256 `e5bfcb9e12a885c8…`，mtime_ns `1798250907953041000`
 - `test_evolution_lifecycle.py` — 5 用例，sha256 `0debc23b9a0d40d4…`，mtime_ns `1798105738859356000`
-- `test_designer_api.py` — 5 用例，sha256 `837d0a87a8c95eb0…`，mtime_ns `1798176579280884000`
+- `test_designer_api.py` — 5 用例，sha256 `afbc69341d037e27…`，mtime_ns `1798410431238804000`
 - `test_stage3_stage4_growth.py` — 5 用例，sha256 `dced4ec7544c645e…`，mtime_ns `1797905344550274000`
 - `test_r9_ui_backend.py` — 4 用例，sha256 `fe8df966488edae3…`，mtime_ns `1797914107348024000`
 - `test_boundary_visual_sync.py` — 5 用例，sha256 `98aa37c95acab9b3…`，mtime_ns `1798185639759864000`
@@ -117,11 +117,13 @@
 - `test_r111_host_scheduler.py` — 5 用例，sha256 `9ccb13ab84a9e0ca…`，mtime_ns `1798384207755914000`
 - `test_r112_generation_all_targets.py` — 3 用例，sha256 `cfe9a34dfac79d98…`，mtime_ns `1798387709799555000`
 - `test_r113_life_resilience.py` — 6 用例，sha256 `6557c1c0c3802d40…`，mtime_ns `1798395776227034000`
+- `test_r114_six_slot_contract.py` — 8 用例，sha256 `4618b31dc60f1a07…`，mtime_ns `1798408385615402000`
+- `test_r114_features_and_governance.py` — 36 用例，sha256 `573d9fa7827ac1fe…`，mtime_ns `1798409742918900000`
 
 ## L5 时间旅行（3 文件 / 55 用例）
 
-- `test_materializer.py` — 11 用例，sha256 `deee7c85550d0929…`，mtime_ns `1797599962702374000`
-- `test_stage2_delay_feedback.py` — 34 用例，sha256 `bf0332d4d0b14d34…`，mtime_ns `1797628665492774000`
+- `test_materializer.py` — 11 用例，sha256 `43d9e79326f4501c…`，mtime_ns `1798407842691210000`
+- `test_stage2_delay_feedback.py` — 34 用例，sha256 `7a33f5032b687e6f…`，mtime_ns `1798408414008320000`
 - `test_pipeline_e2e.py` — 10 用例，sha256 `32495df9bb30823a…`，mtime_ns `1798164567621063000`
 
 ## 先测后开发规则
