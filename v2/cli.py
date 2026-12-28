@@ -62,52 +62,9 @@ def _definitions(config: dict, runtime: dict) -> dict:
 
 
 def _operator_layer_check(config: dict, operators_path: Path | None = None) -> dict:
-    """Validate the operator module and every configured factory reference."""
-    operators_path = operators_path or ROOT / "resources" / "operators.py"
-    try:
-        source = operators_path.read_text(encoding="utf-8")
-        tree = ast.parse(source, filename=str(operators_path))
-    except (OSError, SyntaxError, UnicodeError) as exc:
-        return {"ok": False, "errors": [f"算子模块无法读取或解析: {exc}"], "checked": 0}
-
-    top_level_functions = {node.name for node in tree.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))}
-    if "factory" not in top_level_functions:
-        return {"ok": False, "errors": ["算子模块缺少 factory 入口"], "checked": 0}
-
-    try:
-        from v2.resources import operators
-    except Exception as exc:
-        return {"ok": False, "errors": [f"算子模块导入失败: {type(exc).__name__}: {exc}"], "checked": 0}
-
-    errors: list[str] = []
-    checked = 0
-    stack = list(config.get("bodies", []))
-    while stack:
-        node = stack.pop()
-        if isinstance(node, list):
-            stack.extend(node)
-            continue
-        if not isinstance(node, dict):
-            continue
-        stack.extend(node.get("children") or [])
-        ref = node.get("fn")
-        if not isinstance(ref, str) or not ref or ref == "fn" or ref in ("meta.generator", "terminal.display"):
-            continue
-        checked += 1
-        if node.get("behavior") is not None:
-            from v2.workbench import validate_behavior
-
-            errors.extend(f"{node.get('id', '<unknown>')}: {e}" for e in validate_behavior(node))
-            continue
-        try:
-            implementation = operators.factory(ref, dict(node.get("params") or {}))
-            if not callable(implementation):
-                errors.append(f"{node.get('id', '<unknown>')}: {ref} 未返回可调用实现")
-        except Exception as exc:
-            errors.append(f"{node.get('id', '<unknown>')}: {ref}: {type(exc).__name__}: {exc}")
-
-    return {"ok": not errors, "errors": errors, "checked": checked}
-
+    """薄适配：唯一实现位于 workbench.operator_layer_check。"""
+    from v2.workbench import operator_layer_check
+    return operator_layer_check(config, operators_path or ROOT / "resources" / "operators.py")
 
 def cmd_check(_args: argparse.Namespace) -> int:
     config = _load()
@@ -292,7 +249,7 @@ def cmd_run(args: argparse.Namespace) -> int:
                           "states": {bid: {"slots": ["L", "E", "C", "B", "S", "V"],
                                            "slot_values": _slot_values(getattr(inst, "state", None)),
                                            "snapshot_bytes": len(inst.snapshot_bytes()) if hasattr(inst, "snapshot_bytes") else 0,
-                                           "state": _brief(getattr(inst, "state", None))} for bid, inst in engine.bodies.items()}}
+                                           "state": _brief((getattr(inst, "state", None).legacy_view() if hasattr(getattr(inst, "state", None), "legacy_view") else getattr(inst, "state", None)))} for bid, inst in engine.bodies.items()}}
                 engine.publish("engine.runtime", engine._envelope("State", "RuntimeSample", "engine", sample, now))
                 # 统一体观测样本（V10 详情：state 快照 / 最近事件 / 异常）——来自真实运行对象
                 # 走 engine.runtime（元统一体已订阅的运行期通道），不发到渲染帧流

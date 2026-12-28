@@ -64,14 +64,15 @@ def scan_l10(root: Path = ROOT) -> dict[str, Any]:
 
 
 # ---------------- M4 元统一体依赖白名单 ----------------
-META_CORE_FILES = ["meta_body.py", "assemble.py", "codegen.py", "resolver.py", "config_loader.py", "canvas.py", "runtime.py"]
+# R114 冗余清理：旧 v2/meta/runtime.py（build_engine/spawn 遗留）已删除，元核心为 6 文件
+META_CORE_FILES = ["meta_body.py", "assemble.py", "codegen.py", "resolver.py", "config_loader.py", "canvas.py"]
 META_ALLOWED = {
     "__future__", "typing", "json", "pathlib", "yaml", "time", "os", "sys", "re", "hashlib", "collections", "dataclasses",
     "v2.core.invariants", "v2.core.protocol", "v2.core.hash", "v2.seal.formation", "v2.seal.body_form",
     "v2.resources.codegen_templates", "v2.resources.operators", "v2.resources.loader",
     "v2.engine.bus", "v2.engine.engine", "v2.engine.envelope", "v2.engine.snapshot", "v2.engine.timer",
     "v2.seeds.seed_core", "v2.terminal.server", "v2.ui.canvas_design", "v2.ui.boundary", "v2.ui.protocol_visual",
-    "v2.meta", "v2.meta.canvas", "v2.meta.assemble", "v2.meta.resolver", "v2.meta.meta_body", "v2.meta.runtime",
+    "v2.meta", "v2.meta.canvas", "v2.meta.assemble", "v2.meta.resolver", "v2.meta.meta_body",
 }
 META_ALLOWED_PREFIXES = ("v2.meta.", "v2.core.", "v2.ui.")
 

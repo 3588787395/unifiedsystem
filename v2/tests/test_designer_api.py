@@ -33,23 +33,25 @@ def test_static_ui_has_designer_slots_and_actions():
     assert "/api/workbench/publish" in js and "/api/workbench/rollback" in js and "/api/workbench/audit" in js
 
 
+def _free_base():
+    for base in range(19100, 21000, 2):
+        socks = []
+        try:
+            for off in (0, 1):
+                so = socket.socket(); so.bind(("127.0.0.1", base + off)); socks.append(so)
+            return base
+        except OSError:
+            pass
+        finally:
+            for so in socks: so.close()
+    raise RuntimeError("no free port pair")
+
+
 def test_http_designer_audit_publish_routes(tmp_path):
     cfg, art = tmp_path/"config", tmp_path/"artifacts"
     shutil.copytree(ROOT/"config", cfg); shutil.copytree(ROOT/"artifacts", art)
     wb = Workbench(cfg, art)
     sink = ExportSink()
-    def _free_base():
-        for base in range(19100, 21000, 2):
-            socks = []
-            try:
-                for off in (0, 1):
-                    so = socket.socket(); so.bind(("127.0.0.1", base + off)); socks.append(so)
-                return base
-            except OSError:
-                pass
-            finally:
-                for so in socks: so.close()
-        raise RuntimeError("no free port pair")
     base = _free_base()
     srv = TerminalServer(sink, port=base, workbench=wb).start()
     try:
@@ -113,14 +115,14 @@ def test_designer_render_and_put_event_payload_and_http_write_route(tmp_path):
     put = wb.designer_dispatch("put", {"body": body, "reason": "event put"})
     assert put["ok"] is True, put
     sink = ExportSink()
-    base = 21320
+    base = _free_base()
     srv = TerminalServer(sink, port=base, workbench=wb).start()
     try:
         req = urllib.request.Request(f"http://127.0.0.1:{base}/api/workbench/publish",
                                      data=json.dumps({"id": "factor_calc", "reason": "http event"}).encode(),
                                      headers={"Content-Type": "application/json"}, method="POST")
         try:
-            with urllib.request.urlopen(req, timeout=5) as resp:
+            with urllib.request.urlopen(req, timeout=20) as resp:
                 out = json.loads(resp.read().decode())
         except urllib.error.HTTPError as e:
             out = json.loads(e.read().decode())

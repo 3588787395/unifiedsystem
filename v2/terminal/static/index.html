@@ -97,6 +97,16 @@
   <div id="entot-summary">-</div>
   <div id="entot-E">E 事件：-</div><div id="entot-N">N 引擎：-</div><div id="entot-O">O 算子：-</div>
   <div id="entot-T">T 定时器：-</div><div id="entot-U">U 六槽：-</div><div id="entot-P">P 端口：-</div><div id="entot-F">F 函数：-</div>
+  <div id="entot-details" data-testid="debug-panels">
+    <details data-debug-panel="EventTracer" open><summary>EventTracer 事件追踪</summary><pre id="entot-panel-EventTracer">-</pre></details>
+    <details data-debug-panel="EngineLoop"><summary>EngineLoop 引擎主循环</summary><pre id="entot-panel-EngineLoop">-</pre></details>
+    <details data-debug-panel="TimerHeap"><summary>TimerHeap 唯一定时器</summary><pre id="entot-panel-TimerHeap">-</pre></details>
+    <details data-debug-panel="BodyInspector"><summary>BodyInspector 统一体检查器</summary><pre id="entot-panel-BodyInspector">-</pre></details>
+    <details data-debug-panel="SixSlotViewer"><summary>SixSlotViewer 六槽视图</summary><pre id="entot-panel-SixSlotViewer">-</pre></details>
+    <details data-debug-panel="PortInspector"><summary>PortInspector 端口检查器</summary><pre id="entot-panel-PortInspector">-</pre></details>
+    <details data-debug-panel="FunctionTracer"><summary>FunctionTracer 函数追踪</summary><pre id="entot-panel-FunctionTracer">-</pre></details>
+    <details data-debug-panel="SnapshotViewer"><summary>SnapshotViewer 快照查看器</summary><pre id="entot-panel-SnapshotViewer">-</pre></details>
+  </div>
 </div>
 <div id="wb-overlay">
     <div id="wb-head"><div><b>统一体系统 v2 · 自由设计工作台（配置工作台）</b><span class="hint">设计画布（拖拽移动 / 端口拖线 / 右键新建）→ 校验 → 测试 → 生成 → 发布（全程写配置，不手写代码）</span></div><button id="wb-head-close">✕ 关闭并返回协议画布</button></div>

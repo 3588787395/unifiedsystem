@@ -174,6 +174,14 @@
       set('entot-P', 'P 端口：' + (P.ports||[]).slice(0,4).map(x => `${x.name||'-'}:${x.family||'-'}/${x.direction||'-'}/${x.role||'-'}`).join(' | ') + ' errors=' + JSON.stringify((P.errors||[]).slice(-4)));
       set('entot-F', 'F 函数：' + (F.fn_trace||[]).slice(-4).map(x => `${x.body||'-'}<-${x.in_kind||'-'} ${x.elapsed_ms||0}ms out=${(x.out_kinds||[]).join(',')}`).join(' | '));
       try { window.__wbEntotPayload = dbg; } catch (e) {}
+      try {
+        const pan = await fetch('/api/debug/panels' + (O && O.op_trace && O.op_trace.length ? ('?body=' + encodeURIComponent(O.op_trace[O.op_trace.length - 1].body || '')) : '')).then(r => r.json());
+        for (const p of (pan.panels || [])) {
+          const el = $('entot-panel-' + p.id);
+          if (el) el.textContent = JSON.stringify({title: p.title, collapsed: p.collapsed, fields: p.fields, data: p.data}).slice(0, 3000);
+        }
+        if ($('entot-details')) $('entot-details').dataset.updated = String(Date.now());
+      } catch (e) {}
       if ($('entot-panel')) $('entot-panel').dataset.updated = String(Date.now());
       return dbg;
     } catch (e) { return lastEntot; }

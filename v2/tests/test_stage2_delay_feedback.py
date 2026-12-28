@@ -51,6 +51,16 @@ def loop_engine(clock: list[float] | None = None):
     return runtime, engine
 
 
+def _legacy_state(raw_txt):
+    data = json.loads(raw_txt)
+    if isinstance(data, dict) and {"L", "E", "C", "B", "S", "V"} <= set(data):
+        merged = {}
+        for slot in ("L", "E", "C", "B", "S", "V"):
+            merged.update(data.get(slot) or {})
+        return merged
+    return data
+
+
 def run(ticks: int, rounds: int = 4):
     """每刻度把引擎推进 rounds 轮（引擎单轮只投递一个批次）。"""
     clock = [0.0]
@@ -208,7 +218,7 @@ def test_s2_no_event_before_due():
 def test_s2_dequeue_happens_exactly_on_due_tick():
     """S2 后半：入队后第 delay 拍才出队，之前每拍都是 0。"""
     _runtime, engine, states = run(5)
-    per_tick = [json.loads(s[DELAY_ID]).get("dequeued", 0) for s in states]
+    per_tick = [_legacy_state(s[DELAY_ID]).get("dequeued", 0) for s in states]
     assert per_tick == [0, 0, 0, 0, 1], per_tick
     state = engine.bodies[DELAY_ID].state
     assert state["enqueued"] == 3 and state["dequeued"] == 1, state
@@ -351,7 +361,7 @@ def test_sc4_replay_byte_identical():
     _r1, _e1, s1 = run(15)
     _r2, _e2, s2 = run(15)
     assert s1 == s2
-    assert json.loads(s1[-1][DELAY_ID])["dequeued"] > 0
+    assert _legacy_state(s1[-1][DELAY_ID])["dequeued"] > 0
 
 
 def test_sc4_snapshot_carries_inflight_delay():

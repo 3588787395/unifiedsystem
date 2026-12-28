@@ -13,21 +13,6 @@ MODULE_EFFECTS = {"observe": "Observe", "control": "Control"}
 OFF_MARKERS = ("snapshot", "view", "persist")
 
 
-def _module_switches(node: dict[str, Any], nid: str, fail: Any) -> dict[str, bool] | None:
-    """读取 modules 块；只保留**显式声明**的键（未声明键默认开，不触发依赖违约）。"""
-    raw = node.get("modules")
-    if raw is None:
-        return None
-    try:
-        table = normalize_modules(raw, nid)
-    except ValueError as exc:
-        fail("R17", nid, str(exc))
-        return {}
-    keys = raw if isinstance(raw, list) else list(raw)
-    explicit = {_word_key(key, nid) for key in keys}
-    return {key: value for key, value in table.items() if key in explicit}
-
-
 def _word_key(key: Any, where: str) -> str:
     word = MODULE_CODES.get(key, key if key in MODULE_KEYS else ("timer" if key == "timers" else ""))
     if not word:

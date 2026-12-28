@@ -259,6 +259,18 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
                         "P": {"ports": rt.get("ports") or [], "refs": rt.get("port_refs") or [], "errors": rt.get("port_errors") or []},
                         "F": {"fn_trace": rt.get("fn_trace") or []}})
             return
+        if path == "/api/debug/panels":
+            from urllib.parse import parse_qs, urlparse
+            from ..runtime.debug_panels import build_debug_panels, default_panel_prefs
+            qs = parse_qs(urlparse(self.path).query)
+            body = (qs.get("body") or [None])[0]
+            production = (qs.get("production") or ["0"])[0] in ("1", "true", "True")
+            term = getattr(self.server, "terminal", None)
+            st = getattr(term, "state", {}) if term is not None else {}
+            rt = st.get("runtime") if isinstance(st, dict) else None
+            result = build_debug_panels(rt if isinstance(rt, dict) else {}, selected_body=body, prefs=default_panel_prefs(production))
+            self._json({"ok": True, **result})
+            return
         if path == "/api/canvas/boundary":
             src = getattr(getattr(self.server, "sink", None), "source", None)
             self._json(src.boundary_state() if src is not None and hasattr(src, "boundary_state") else {"ok": False, "detail": "无元统一体数据源"})

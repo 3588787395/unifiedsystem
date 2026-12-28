@@ -26,6 +26,14 @@ def check(
 
     clock_now = _time.time() if use_current_time else now
     formation = validate(config, streams, list(hashes_only or []), clock_now)
+    from .seal.v14_linter import lint_v14_config
+    _v14 = lint_v14_config(config)
+    if not _v14["ok"]:
+        for _p in _v14["problems"]:
+            formation["problems"].append({"rule": _p["code"], "where": _p.get("body") or "", "detail": _p.get("detail") or ""})
+            if _p["code"] not in formation["rules"]:
+                formation["rules"].append(_p["code"])
+        formation["ok"] = False
     bodies: dict[str, Any] = {}
     problems: list[dict[str, Any]] = []
     for body in config.get("bodies", []):
@@ -47,6 +55,10 @@ def artifact_source(body: dict[str, Any], definition: dict[str, Any], meta: Any 
 
 
 def generate(config: dict[str, Any], definitions: dict[str, dict[str, Any]], out_dir: Path, meta: Any = None) -> dict[str, dict[str, Any]]:
+    from .seal.v14_linter import lint_v14_config
+    _v14 = lint_v14_config(config)
+    if not _v14["ok"]:
+        raise ValueError("v1.4 负面清单门禁拒绝生成: " + ",".join(_v14["codes"]))
     # TXT-68：生成前无条件执行 V1–V6 模板强制检查，缺失模板直接拒绝生成
     if isinstance(config, dict):
         from .seal.viz_template_check import run_template_self_tests

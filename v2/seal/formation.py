@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from .formation_modules import (
-    MODULE_DEP, MODULE_EFFECTS, MODULE_KEYS, MODULE_REQ, OFF_MARKERS, _module_switches, normalize_modules,
+    MODULE_DEP, MODULE_EFFECTS, MODULE_KEYS, MODULE_REQ, OFF_MARKERS, _module_switches, normalize_modules, is_empty,
     _refs, _topology, fields_of, ui_present, walk,
 )
 from ..core.protocol import (
@@ -53,9 +53,6 @@ def compile_eliminate(definition: dict[str, Any], modules: dict[str, bool]) -> d
     return definition
 
 
-
-def is_empty(value: Any) -> bool:
-    return value is None or value == [] or value == {}
 
 
 _DEFAULT_KNOWN: set[str] | None = None
@@ -200,6 +197,8 @@ def validate(
             ui = node.get("ui")
             covered = ui_present(node)
             if ui is None:
+                if parent:
+                    fail("R5", nid, f"子体不符合协议（缺 ui）：父体 {parent} 生成失败")
                 fail("R7", nid, "缺 ui（结构强制：无 ui 不生成）")
             elif not isinstance(ui, dict):
                 fail("R6", nid, "ui 类型错误")

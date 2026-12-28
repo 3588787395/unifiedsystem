@@ -70,6 +70,10 @@ def gate(config: dict[str, Any], now: float) -> None:
     for body in config.get("bodies", []):
         for problem in check_derivation(body, derive(body)):
             raise BoundaryViolation(f"配置未过色身：{body.get('id')} {problem}")
+    from ..seal.v14_linter import lint_v14_config
+    _v14 = lint_v14_config(config)
+    if not _v14["ok"]:
+        raise BoundaryViolation("v1.4 负面清单门禁拒绝: " + ",".join(_v14["codes"]))
 
 
 def spawn(clock: Callable[[], float] | None = None, config_dir: Path | None = None, artifacts_dir: Path | None = None) -> dict[str, Any]:
@@ -90,6 +94,10 @@ def spawn(clock: Callable[[], float] | None = None, config_dir: Path | None = No
     config = load_config(base_dir)
     # 候选隔离：活动配置只会在原子发布后才写入；不需要在启动路径扫描候选草稿。
     gate(config, engine.clock() or time.time())
+    from ..seal.v14_linter import lint_v14_config
+    _v14 = lint_v14_config(config)
+    if not _v14["ok"]:
+        raise BoundaryViolation("v1.4 负面清单门禁拒绝: " + ",".join(_v14["codes"]))
     from ..seal.port_linter import lint_ports
     _pl = lint_ports(config)
     if not _pl["ok"]:
@@ -195,7 +203,8 @@ class BusinessInstance(BodyInstance):
     """业务统一体运行期实例：与元/终端统一体共用同一节点类型 BodyInstance。"""
 
     def __init__(self, definition: dict[str, Any], body_config: dict[str, Any] | None = None) -> None:
-        super().__init__(definition, definition["fn"], {})
+        from ..core.six_slot import SixSlotState
+        super().__init__(definition, definition["fn"], SixSlotState(owner=str(definition.get("id") or "")))
         self._body_config = dict(body_config or {})
 
     def body_config(self) -> dict[str, Any]:
@@ -214,8 +223,27 @@ class BusinessInstance(BodyInstance):
     def snapshot(self) -> bytes:
         return self.snapshot_bytes()
 
+    def preview_restore_bytes(self, raw: bytes) -> Any:
+        import json as _json
+        from ..core.six_slot import SixSlotState, SLOT_NAMES
+        if not isinstance(raw, (bytes, bytearray)):
+            raise TypeError("快照恢复只接受 bytes")
+        data = _json.loads(bytes(raw).decode("utf-8"))
+        if isinstance(data, dict) and set(data) == set(SLOT_NAMES):
+            return SixSlotState(data, owner=str(self.id))
+        return data
+
+    def restore_bytes(self, raw: bytes) -> Any:
+        self.state = self.preview_restore_bytes(raw)
+        return self.state
+
     def restore(self, raw: bytes) -> Any:
         return self.restore_bytes(raw)
+
+    def destroy(self) -> bool:
+        from ..core.six_slot import SixSlotState
+        self.state = SixSlotState(owner=str(self.id))
+        return True
 
     def migrate(self, old_version: str, state: dict[str, Any]) -> dict[str, Any]:
         """状态迁移：版本未变时深拷贝返回等价状态。"""

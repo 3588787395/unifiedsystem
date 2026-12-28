@@ -186,7 +186,8 @@ def test_s8_snapshot_plus_replay_is_byte_identical():
     feed(first, steps[:6])
     # 引擎快照口径：json.dumps(state, sort_keys=True, separators=(",",":"))
     snapshot_bytes = canonical(first.state)
-    snapshot_store = json.loads(snapshot_bytes.decode("utf-8"))["store"]
+    _snap = json.loads(snapshot_bytes.decode("utf-8"))
+    snapshot_store = _snap.get("store", (_snap.get("E") or {}).get("store"))
 
     resumed = mat_instance()
     feed(resumed, [{"kind": "EntitySnapshot", "payload": snapshot_store}] + steps[6:])

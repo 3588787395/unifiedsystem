@@ -36,11 +36,6 @@ SIX_LABELS: tuple[tuple[str, str], ...] = (
 MODULE_LABELS = tuple(zip("M1 M2 M3 M4 M5 M6 M7 M8 M9 M10 M11".split(), "subscribe produce timer children snapshot migration observe view ui persist control".split()))
 
 
-def layout(index: int) -> tuple[float, float]:
-    """单卡默认位（兼容旧调用）；整图排布用 design.layout_positions。"""
-    return design.X0 + (index % 4) * design.COL_STEP, design.Y0 + (index // 4) * design.ROW_STEP
-
-
 def primitive(pid: str, layer: str, shape: str, x: float, y: float, **kw: Any) -> dict[str, Any]:
     item = {"id": pid, "layer": layer, "shape": shape, "x": x, "y": y}
     item.update(kw)
@@ -72,27 +67,6 @@ def card_primitives(body: dict[str, Any], ui_state: dict[str, Any], pos: tuple[f
                     stream_meta: dict[str, dict[str, Any]] | None = None) -> list[dict[str, Any]]:
     """一张卡片 = 一个统一体；布局与端口栏委托给 ui.canvas_design（含 schema/端口族/事件视觉语法）。"""
     return design.card_primitives(body, ui_state, pos, status, SIX_LABELS, stream_meta=stream_meta)
-
-
-def broken_link_primitives(src: str, stream: str, a: tuple[float, float]) -> list[dict[str, Any]]:
-    """兼容旧调用：无下游断流画红虚线与断口。"""
-    x1, y1 = a[0] + CARD_W, a[1] + CARD_H / 2
-    return [
-        primitive(f"broken.{src}->{stream}", "连线", "线段", x1, y1, x2=x1 + 46, y2=y1, stroke="#e74c3c", strokeWidth=2.4, dash=[6, 4]),
-        primitive(f"broken.{src}->{stream}.text", "浮层", "文字", x1 + 4, y1 - 18, text=f"✖ 断流 {stream}", size=9, color="#e74c3c"),
-    ]
-
-
-def link_primitives(src: str, dst: str, a: tuple[float, float], b: tuple[float, float], particles: int, broken: bool = False) -> list[dict[str, Any]]:
-    """单条连线兼容包装（整图连线用 design.route_edges 做正交避障）。"""
-    x1, y1 = a[0] + CARD_W, a[1] + CARD_H / 2
-    x2, y2 = b[0], b[1] + CARD_H / 2
-    cx = (x1 + x2) / 2
-    stroke = "#e74c3c" if broken else "#4b6bff"
-    return [
-        primitive(f"link.{src}->{dst}", "连线", "贝塞尔曲线", x1, y1, x2=x2, y2=y2, c1x=cx, c1y=y1, c2x=cx, c2y=y2, stroke=stroke, strokeWidth=2.4 if broken else 1.5 + min(particles, 8) * 0.3),
-        primitive(f"particle.{src}->{dst}", "连线", "圆", cx, (y1 + y2) / 2, r=3 + min(particles, 6), color="#e74c3c" if broken else "#6ea8ff"),
-    ]
 
 
 class Canvas:

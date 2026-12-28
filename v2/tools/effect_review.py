@@ -104,7 +104,7 @@ def run(out_dir: Path = DEFAULT_OUT, instance_id: str = "effect.review_v1") -> d
                     "slots": ["L", "E", "C", "B", "S", "V"],
                     "slot_values": {k: (getattr(inst, "state", {}) or {}).get(k, {}) for k in ("L", "E", "C", "B", "S", "V")},
                     "snapshot_bytes": len(inst.snapshot_bytes()) if hasattr(inst, "snapshot_bytes") else 0,
-                    "state": getattr(inst, "state", None),
+                    "state": (getattr(inst, "state", None).legacy_view() if hasattr(getattr(inst, "state", None), "legacy_view") else getattr(inst, "state", None)),
                 }
             sample = {"now": now, "observation": observation_window(engine), "counters": engine.counters,
                       "timer": timer_stats(engine), "graph_version": engine.graph_version, "engine": engine_overview(engine),

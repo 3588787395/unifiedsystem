@@ -185,7 +185,12 @@ body.bottom-max { --bottom-h: 48vh; }
   box-shadow: 0 10px 28px #000a;
 }
 body.entot-visible #entot-panel { display: block !important; }
-body.wb-open.entot-visible #entot-panel { right: 690px; font-size: 10.5px; max-height: 170px; }
+/* R114：右侧 8 个调试面板必须可真实点击展开/折叠并可滚动查看完整字段；其余空白区域仍保持只读穿透 */
+#entot-panel #entot-details, #entot-panel details, #entot-panel summary, #entot-panel pre { pointer-events: auto !important; }
+#entot-panel details { margin: 2px 0; }
+#entot-panel summary { cursor: pointer; color: #9ec5ff; }
+#entot-panel pre { margin: 2px 0 4px; max-height: 150px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
+body.wb-open.entot-visible #entot-panel { right: 690px; font-size: 10.5px; max-height: min(46vh, 430px); overflow: auto; }
 #entot-summary { color: #9ec5ff; margin-bottom: 3px; }
 #entot-panel > div:not(#entot-summary) { border-top: 1px dotted #22314a; padding-top: 2px; margin-top: 2px; }
 

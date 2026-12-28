@@ -39,6 +39,9 @@ def _is_number(value: Any) -> bool:
 
 
 def _invoke(fn: Any, definition: dict[str, Any], state: Any, event: dict[str, Any]) -> tuple[Any, Any]:
+    from ..core.six_slot import SixSlotState, SLOT_NAMES
+    if isinstance(state, dict) and set(state) == set(SLOT_NAMES) and not isinstance(state, SixSlotState):
+        state = SixSlotState(state)
     probe = _ProbeBody(definition, copy.deepcopy(state))
     result = fn(probe, copy.deepcopy(event), None)
     if not isinstance(result, (tuple, list)) or len(result) != 2:

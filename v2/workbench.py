@@ -495,7 +495,17 @@ def stream_contract_problems(config: dict[str, Any]) -> list[dict[str, Any]]:
     return problems
 
 
-def operator_layer_check(config: dict[str, Any]) -> dict[str, Any]:
+def operator_layer_check(config: dict[str, Any], operators_path: Path | None = None) -> dict[str, Any]:
+    """唯一算子层入口（cli 仅薄适配）：解析/入口/注册/行为参数校验。"""
+    operators_path = Path(operators_path) if operators_path is not None else Path(__file__).resolve().parent / "resources" / "operators.py"
+    try:
+        source = operators_path.read_text(encoding="utf-8")
+        tree = ast.parse(source, filename=str(operators_path))
+    except (OSError, SyntaxError, UnicodeError) as exc:
+        return {"ok": False, "errors": [f"算子模块无法读取或解析: {exc}"], "checked": 0}
+    top_level_functions = {node.name for node in tree.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))}
+    if "factory" not in top_level_functions:
+        return {"ok": False, "errors": ["算子模块缺少 factory 入口"], "checked": 0}
     errors: list[str] = []
     checked = 0
     stack = list(config.get("bodies", []))
@@ -512,10 +522,17 @@ def operator_layer_check(config: dict[str, Any]) -> dict[str, Any]:
             continue
         checked += 1
         if node.get("behavior") is not None:
-            errors.extend(f"{node.get('id')}: {e}" for e in validate_behavior(node))
+            errors.extend(f"{node.get('id', '<unknown>')}: {e}" for e in validate_behavior(node))
             continue
         if ref not in operators.RESOURCE_SCHEMAS:
-            errors.append(f"{node.get('id')}: {ref} 未注册（需手写 operator 或提供 behavior 纯配置描述）")
+            errors.append(f"{node.get('id', '<unknown>')}: {ref}: KeyError: 未注册")
+            continue
+        try:
+            implementation = operators.factory(ref, dict(node.get("params") or {}))
+            if not callable(implementation):
+                errors.append(f"{node.get('id', '<unknown>')}: {ref} 未返回可调用实现")
+        except Exception as exc:
+            errors.append(f"{node.get('id', '<unknown>')}: {ref}: {type(exc).__name__}: {exc}")
     return {"ok": not errors, "errors": errors, "checked": checked}
 
 
@@ -2125,13 +2142,28 @@ class Workbench:
         chem = derive_bonds(cfg)
         for v in chem.get("violations") or []:
             problems.append({"rule": str(v.get("rule") or "V20"), "where": str(v.get("where") or "键合"), "detail": "键合违规: " + str(v.get("detail") or "")})
+
         rules = list(result["formation"]["rules"])
         if op.get("errors") and "R2" not in rules:
             rules.append("R2")
         for item in extra + list(chem.get("violations") or []):
             if item["rule"] not in rules:
                 rules.append(item["rule"])
-        return {"ok": bool(result["ok"] and op["ok"] and not extra and chem.get("ok")), "rules": rules, "forms": result["formation"]["forms"],
+        # v1.4 17.9 / L5：纯组织容器不得写本层 L/E/S 槽（含声明本层 state）；违规进入被拦配置红框与日志
+        def _pure_violations(rows: list[dict[str, Any]]) -> None:
+            for b in rows or []:
+                if not isinstance(b, dict):
+                    continue
+                cont = b.get("container") if isinstance(b.get("container"), dict) else {}
+                adv = b.get("advanced") if isinstance(b.get("advanced"), dict) else {}
+                pure = bool(cont.get("pure") or cont.get("pure_organizer") or adv.get("forward_only") is True)
+                if pure and b.get("state"):
+                    problems.append({"rule": "L5", "where": str(b.get("id") or ""), "detail": "L5: 纯组织容器不得有本层 state 写入"})
+                    if "L5" not in rules: rules.append("L5")
+                _pure_violations(b.get("children") or [])
+        _pure_violations(cfg.get("bodies") or [])
+        l5_ok = not any(p.get("rule") == "L5" for p in problems)
+        return {"ok": bool(result["ok"] and op["ok"] and not extra and chem.get("ok") and l5_ok), "rules": rules, "forms": result["formation"]["forms"],
                 "problems": problems, "operator_layer": op, "config": cfg, "chemistry": chem, "warnings": composite_warnings(cfg)}
 
     def _generate(self, cfg: dict[str, Any], out_dir: Path | None = None) -> dict[str, Any]:
