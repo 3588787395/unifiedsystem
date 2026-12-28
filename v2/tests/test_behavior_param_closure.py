@@ -17,7 +17,7 @@ def _config_body(name: str) -> dict:
 
 def test_unknown_params_rejected_for_all_13_behavior_kinds(tmp_path):
     cfg = tmp_path / "config"; art = tmp_path / "artifacts"
-    shutil.copytree(CONFIG_DIR, cfg); art.mkdir()
+    shutil.copytree(CONFIG_DIR, cfg); shutil.copytree(CONFIG_DIR.parent / "artifacts", art)
     wb = Workbench(cfg, art)
     names = ["factor_calc", "tick_source", "sink.factor", "delta.gen", "materializer.record", "src.signal",
              "delay_feedback", "materializer", "dashboard_view", "signal_pool", "exec.order", "factor.perf", "test.runner"]
@@ -38,7 +38,7 @@ def test_unknown_params_rejected_for_all_13_behavior_kinds(tmp_path):
 
 def test_previously_silent_ignored_params_are_rejected(tmp_path):
     cfg = tmp_path / "config"; art = tmp_path / "artifacts"
-    shutil.copytree(CONFIG_DIR, cfg); art.mkdir()
+    shutil.copytree(CONFIG_DIR, cfg); shutil.copytree(CONFIG_DIR.parent / "artifacts", art)
     wb = Workbench(cfg, art)
     cases = [("exec.order", "qty"), ("factor.perf", "latency"), ("test.runner", "retries"), ("dashboard_view", "extra")]
     for i, (name, key) in enumerate(cases):
@@ -50,7 +50,7 @@ def test_previously_silent_ignored_params_are_rejected(tmp_path):
 
 def test_allowed_params_still_pass(tmp_path):
     cfg = tmp_path / "config"; art = tmp_path / "artifacts"
-    shutil.copytree(CONFIG_DIR, cfg); art.mkdir()
+    shutil.copytree(CONFIG_DIR, cfg); shutil.copytree(CONFIG_DIR.parent / "artifacts", art)
     wb = Workbench(cfg, art)
     b = _config_body("delay_feedback"); b["id"] = "probe.delay_ok"; b["fn"] = "verify.delay_ok"
     b["params"] = {"delay": 3, "capacity": 6}

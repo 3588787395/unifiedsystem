@@ -104,6 +104,50 @@ def test_loader_prefers_generated_and_never_calls_legacy_factory_for_configured(
     assert "from v2.resources.operators import factory" not in src
 
 
+def test_service_generated_bodies_have_no_legacy_factory_fallback(tmp_path):
+    """R100-09/ARCH-03：三服务体在 operators.py 无同名 factory 条目，缺生成物时 loader 拒绝回落。"""
+    from v2.meta.config_loader import load_config
+    from v2.resources import operators
+    from v2.resources.loader import ResourceLoader
+    refs = ("sdk.workbench.designer", "sdk.workbench.registry", "sdk.test.runner")
+    src = (ROOT / "v2/resources/operators.py").read_text(encoding="utf-8")
+    for ref in refs:
+        assert ref not in operators.RESOURCE_SCHEMAS, ref
+        try:
+            operators.factory(ref, {})
+        except KeyError:
+            pass
+        else:
+            raise AssertionError(f"legacy factory 仍可构造 {ref}")
+        assert ref not in src, ref
+    bodies = {b["id"]: b for b in load_config(ROOT / "v2/config")["bodies"]}
+    loader = ResourceLoader({"meta": type("M", (), {"fn": lambda *a, **k: None})(),
+                             "terminal": type("T", (), {"fn": lambda *a, **k: None})()},
+                            artifacts_dir=tmp_path)
+    for bid in ("workbench.designer", "workbench.registry", "test.runner"):
+        body = bodies[bid]
+        assert body.get("behavior") is not None
+        try:
+            loader.lookup_body(body)
+        except KeyError:
+            pass
+        else:
+            raise AssertionError(f"缺生成物时 {bid} 不得回落到手写 factory")
+        try:
+            loader.lookup(body["fn"])
+        except KeyError:
+            pass
+        else:
+            raise AssertionError(f"缺生成物时 lookup({body['fn']}) 不得回落到手写 factory")
+    # 有生成物时三服务仍须提供完整 ResourceProtocol（R4 门禁）且 selfTest 通过，不因删除旧兼容 schema 失配
+    repo_loader = ResourceLoader({"meta": type("M", (), {"fn": lambda *a, **k: None})(),
+                                  "terminal": type("T", (), {"fn": lambda *a, **k: None})()},
+                                 artifacts_dir=ROOT / "v2/artifacts")
+    for ref in refs:
+        row = repo_loader.resource_protocol(ref)
+        assert set(row) == set(ResourceLoader.PROTOCOL_FIELDS) and row["selfTest"] is True, ref
+
+
 def load_cfg_bodies():
     from v2.meta.config_loader import load_config
     return load_config(ROOT / "v2/config")["bodies"]

@@ -333,8 +333,12 @@ def assert_still_compiles_and_runs(config: dict[str, Any], deleted: str, base: d
             # 常驻资源由编排层直接绑定，不经 factory（同 loader.py L17-20）
             resolved[body_id] = lambda *a, **k: None
             continue
-        assert fn_ref in operators.RESOURCE_SCHEMAS, f"{body_id} 的 fn={fn_ref} 不在资源线 RESOURCE_SCHEMAS 里"
-        resolved[body_id] = operators.factory(fn_ref, params)
+        if fn_ref in operators.RESOURCE_SCHEMAS:
+            resolved[body_id] = operators.factory(fn_ref, params)
+        else:
+            # R100-09：服务体等生成资源已不再登记旧兼容 factory；按当前资源线走生成产物加载（缺产物则拒绝）。
+            _loader = ResourceLoader({}, artifacts_dir=CONFIG_DIR.parent / "artifacts")
+            resolved[body_id] = _loader.lookup(fn_ref)
         assert callable(resolved[body_id]), (body_id, fn_ref)
     assert resolved, "剩余统一体为空：删除检验需要至少一个统一体仍能跑"
 

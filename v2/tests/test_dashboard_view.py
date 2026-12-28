@@ -347,7 +347,13 @@ def test_every_fn_resolves_through_factory() -> None:
             if ref in ("meta.generator", "terminal.display"):
                 resolved[node["id"]] = True  # 常驻资源由编排层绑定（loader.py L17-20）
                 continue
-            fn = operators.factory(ref, dict(node.get("params") or {}))
+            if ref in operators.RESOURCE_SCHEMAS:
+                fn = operators.factory(ref, dict(node.get("params") or {}))
+            else:
+                # R100-09：服务体生成资源无旧兼容 factory 条目，按当前资源线加载生成产物（缺产物拒绝）。
+                from v2.resources.loader import ResourceLoader
+                _loader = ResourceLoader({}, artifacts_dir=ROOT / "v2/artifacts")
+                fn = _loader.lookup(ref)
             resolved[node["id"]] = callable(fn)
     assert all(resolved.values()), resolved
     assert resolved[VIEW] is True

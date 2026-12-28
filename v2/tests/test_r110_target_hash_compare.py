@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def _wb(tmp_path: Path) -> Workbench:
     shutil.copytree(ROOT / "config", tmp_path / "config")
+    shutil.copytree(ROOT / "artifacts", tmp_path / "artifacts")
     return Workbench(tmp_path / "config", tmp_path / "artifacts", tmp_path / "audit")
 
 

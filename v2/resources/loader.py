@@ -124,8 +124,13 @@ class ResourceLoader:
                 if line.startswith("BEHAVIOR = "):
                     import json
                     b = json.loads(line[11:])
-                    schema = {"params": {"window": {"type": "int", "default": b.get("window")}},
-                              "provides": {"inputs": [b.get("input_field")], "outputs": [b.get("output_stream")]}}
+                    if isinstance(b, dict):
+                        schema = {"params": {"window": {"type": "int", "default": b.get("window")}},
+                                  "provides": {"inputs": [b.get("input_field")], "outputs": [b.get("output_stream")]}}
+                    else:
+                        # 服务体生成物的 BEHAVIOR 是行为名（如 workbench_designer），非窗口参数字典；
+                        # 无旧手写 schema 可回落时按通用生成资源描述，不伪造参数/端口。
+                        schema = {"params": {}, "provides": {}}
                     break
             version = "1.0"
         else:

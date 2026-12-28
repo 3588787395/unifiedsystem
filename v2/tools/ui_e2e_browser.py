@@ -48,6 +48,9 @@ def main() -> int:
     tmp = Path(tempfile.mkdtemp(prefix="ui-e2e-r18-"))
     cfg_dir, art_dir = tmp / "config", tmp / "artifacts"
     shutil.copytree(ROOT / "v2/config", cfg_dir); art_dir.mkdir()
+    # R100-09：服务体已无旧兼容 factory 条目，临时工作区须带基座三服务生成产物；历史业务体仍允许 legacy 回落（由 fixture 按需带全量产物）。
+    for _svc in ("test.runner", "workbench.designer", "workbench.registry"):
+        shutil.copy2(ROOT / "v2/artifacts" / f"{_svc}.generated.py", art_dir / f"{_svc}.generated.py")
     runtime = spawn(clock=lambda: time.time(), config_dir=cfg_dir, artifacts_dir=art_dir)
     engine, meta, sink = runtime["engine"], runtime["meta"], runtime["sink"]
     wb = Workbench(cfg_dir, art_dir, meta=meta, runtime=runtime)

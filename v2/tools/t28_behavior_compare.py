@@ -112,8 +112,8 @@ def compare() -> dict[str, Any]:
     rows = []
     for b in cfg.get("bodies", []):
         kind = (b.get("behavior") or {}).get("kind")
-        if not kind or kind in ("workbench_designer", "workbench_registry"):
-            continue  # 工作台宿主体：实现委托 Workbench 定义 API，无手写业务基线可比
+        if not kind or kind in ("workbench_designer", "workbench_registry", "test_runner"):
+            continue  # 工作台/测试服务生成体：实现委托 Workbench 定义 API，R100-09 已删除同名旧兼容 factory 条目，无手写业务基线可比
         bid = b["id"]
         row: dict[str, Any] = {"id": bid, "behavior_kind": kind, "legacy_fn": b.get("fn")}
         td = tempfile.TemporaryDirectory(prefix="t28beh-")

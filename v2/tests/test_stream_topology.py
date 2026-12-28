@@ -65,7 +65,7 @@ def test_exception_without_reason_or_unknown_role_is_rejected():
 def test_topology_metadata_survives_workbench_normalize_stream(tmp_path):
     from v2.workbench import Workbench
     cfg = tmp_path / "config"; art = tmp_path / "artifacts"
-    shutil.copytree(CONFIG_DIR, cfg); art.mkdir()
+    shutil.copytree(CONFIG_DIR, cfg); shutil.copytree(CONFIG_DIR.parent / "artifacts", art)
     wb = Workbench(cfg, art)
     checked = wb._validate_dir(cfg)
     assert checked["ok"] is True

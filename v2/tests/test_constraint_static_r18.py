@@ -121,20 +121,21 @@ def test_a3_ai_can_only_propose_definitions_and_cannot_bypass_validation_or_writ
     from v2.pipeline import config_digest
     from v2.meta.config_loader import load_config
     cfg, art = tmp_path / "config", tmp_path / "artifacts"
-    shutil.copytree(ROOT / "v2/config", cfg); art.mkdir()
+    shutil.copytree(ROOT / "v2/config", cfg); shutil.copytree(ROOT / "v2/artifacts", art)
+    before_art = sorted(p.name for p in art.glob("*.generated.py"))
     wb = Workbench(cfg, art)
     before = config_digest(load_config(cfg))
     # 合法提案只作为建议，未采纳不改任何文件
     prop = wb.ai_propose("sma")["proposal"]
     after_prop = config_digest(load_config(cfg))
-    assert before == after_prop and not list(art.glob("*.generated.py"))
+    assert before == after_prop and sorted(p.name for p in art.glob("*.generated.py")) == before_art
     # 拒绝：不改配置/不写产物
     rj = wb.ai_decide("reject", prop, actor="ai", reason="test")
     assert rj["ok"] and rj["mutates_config"] is False and config_digest(load_config(cfg)) == before
     # 恶意采纳：缺 8 槽/非法形态/AI 试图写产物或越权改核心路径 → 校验拒绝，配置不变、零产物
     evil = {"body": {"id": "evil.ai", "fn": "sdk.evil", "behavior": {"kind": "rolling_indicator"}, "artifact_path": "v2/meta/meta_body.py"}, "streams": []}
     bad = wb.ai_decide("adopt", evil, actor="ai", reason="bypass attempt")
-    assert bad.get("ok") is False and config_digest(load_config(cfg)) == before and not list(art.glob("*.generated.py"))
+    assert bad.get("ok") is False and config_digest(load_config(cfg)) == before and sorted(p.name for p in art.glob("*.generated.py")) == before_art
     # ai_decide 实现只经 Definition API，不直接写产物/元/引擎
     src = (ROOT / "v2/workbench.py").read_text(encoding="utf-8")
     block = src.split("def ai_decide", 1)[1].split("def runtime_views", 1)[0]

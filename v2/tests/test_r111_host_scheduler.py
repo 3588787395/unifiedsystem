@@ -95,6 +95,7 @@ def test_r111_cmd_run_host_loop_uses_wake_event_and_real_activity_not_busy_sleep
 def test_r111_real_cli_run_idle_cpu_low_and_http_activity_wakes_then_clean_exit(tmp_path):
     import os, shutil, signal, subprocess, sys
     shutil.copytree(ROOT / "config", tmp_path / "config")
+    shutil.copytree(ROOT / "artifacts", tmp_path / "artifacts")
     port = _free_port()
     env = os.environ.copy(); env["PYTHONPATH"] = str(ROOT.parent)
     p = subprocess.Popen([sys.executable, "-m", "v2.cli", "run", "--port", str(port),

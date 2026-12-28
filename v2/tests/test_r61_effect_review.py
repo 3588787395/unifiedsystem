@@ -47,7 +47,7 @@ def test_meta_config_change_accepts_newly_declared_stream(tmp_path):
     from v2.workbench import Workbench, hot_sync
 
     cfg = tmp_path / "config"; art = tmp_path / "artifacts"
-    shutil.copytree(CONFIG, cfg); art.mkdir()
+    shutil.copytree(CONFIG, cfg); shutil.copytree(CONFIG.parent / "artifacts", art)
     rt = spawn(clock=time.time, config_dir=cfg, artifacts_dir=art)
     engine, meta = rt["engine"], rt["meta"]
     wb = Workbench(cfg, art, meta=meta, runtime=rt)
@@ -75,7 +75,7 @@ def test_backpressure_deliver_records_op_and_event_traces(tmp_path):
     from v2.runtime.spawn import spawn
 
     cfg = tmp_path / "config"; art = tmp_path / "artifacts"
-    shutil.copytree(CONFIG, cfg); art.mkdir()
+    shutil.copytree(CONFIG, cfg); shutil.copytree(CONFIG.parent / "artifacts", art)
     rt = spawn(clock=time.time, config_dir=cfg, artifacts_dir=art)
     engine = rt["engine"]
     engine.publish("meta.config.changes", engine._envelope("Command", "ConfigChange", "meta.self", rt["config"], time.time()))

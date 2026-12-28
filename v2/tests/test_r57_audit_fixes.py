@@ -26,7 +26,9 @@ def test_generated_workbench_bodies_import_resource_line_ops():
     assert "from v2.resources.workbench_ops import registry_event_query" in rp
     assert "result = registry_event_query(wb, query)" in rp
     ops_src = (ROOT / "v2/resources/operators.py").read_text(encoding="utf-8")
-    assert "designer_event_action" in ops_src and "registry_event_query" in ops_src
+    # R100-09/ARCH-03：旧同名兼容 factory 条目已删除，三服务体的实现只来自生成产物与 workbench_ops
+    for removed in ("sdk.workbench.designer", "sdk.workbench.registry", "sdk.test.runner"):
+        assert removed not in ops_src, removed
     # 资源模块真实存在且可独立 import，不反向依赖 workbench（避免循环依赖）
     mod_src = (ROOT / "v2/resources/workbench_ops.py").read_text(encoding="utf-8")
     assert "import" in mod_src and "from ..workbench" not in mod_src and "v2.workbench" not in mod_src
@@ -37,7 +39,7 @@ def test_resource_line_ops_drive_workbench_event_flow_with_public_host_api_only(
     from v2.workbench import Workbench
     tmp = Path(tempfile.mkdtemp())
     try:
-        c = tmp / "config"; a = tmp / "artifacts"; shutil.copytree(ROOT / "v2/config", c); a.mkdir()
+        c = tmp / "config"; a = tmp / "artifacts"; shutil.copytree(ROOT / "v2/config", c); shutil.copytree(ROOT / "v2/artifacts", a)
         wb = Workbench(c, a)
         out = designer_event_action(wb, "state", {})
         assert isinstance(out, dict) and out.get("ok") is True and out.get("slots") and isinstance(out.get("topology"), dict)

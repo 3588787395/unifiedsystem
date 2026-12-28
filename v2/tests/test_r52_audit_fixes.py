@@ -278,6 +278,7 @@ def test_txt47_config_change_reflected_in_designer_canvas_within_100ms(tmp_path)
     """TXT-47 可观察验收：配置字段变更后重新读取设计器状态并生成画布数据，耗时 ≤100ms 且字段已更新。"""
     import shutil as _sh, time as _t, yaml as _yaml
     cfg = tmp_path / "config"; _sh.copytree(V2 / "config", cfg)
+    _sh.copytree(V2 / "artifacts", tmp_path / "artifacts")
     wb = Workbench(cfg, tmp_path / "artifacts", audit_dir=tmp_path / "audit")
     body_path = cfg / "bodies" / "factor_calc" / "body.yaml"
     doc = _yaml.safe_load(body_path.read_text(encoding="utf-8"))
@@ -336,6 +337,7 @@ def test_r61_spawn_requires_definition_tests_and_version(tmp_path):
     import shutil, pytest
     from v2.runtime.spawn import spawn
     cfg = tmp_path / "config"; shutil.copytree("v2/config", cfg)
+    shutil.copytree("v2/artifacts", tmp_path / "artifacts")
     shutil.rmtree(cfg / "bodies" / "factor_calc" / "tests")
     with pytest.raises(ValueError, match="缺少定义测试清单"):
         spawn(clock=lambda: 1.0, config_dir=cfg, artifacts_dir=tmp_path / "artifacts")
@@ -407,6 +409,7 @@ def test_r70_definition_tests_execute_cases_and_spawn_rejects_failed_case(tmp_pa
         execute_definition_tests(cfg, body, cases, "1.0.0")
     # 注入真实配置并让 spawn 执行失败用例，必须拒绝装配
     shutil.rmtree(cfg); shutil.copytree("v2/config", cfg)
+    shutil.copytree("v2/artifacts", tmp_path / "artifacts")
     tp = cfg / "bodies" / "factor_calc" / "tests" / "tests.json"
     d = json.loads(tp.read_text(encoding="utf-8"))
     d["cases"].append({"name": "factor_calc::assert_fail", "kind": "assert", "expr": "False", "expect": True})
@@ -414,6 +417,7 @@ def test_r70_definition_tests_execute_cases_and_spawn_rejects_failed_case(tmp_pa
     with pytest.raises(ValueError, match="定义测试失败 factor_calc::assert_fail"):
         spawn(clock=lambda: 1.0, config_dir=cfg, artifacts_dir=tmp_path / "artifacts")
     shutil.rmtree(cfg); shutil.copytree("v2/config", cfg)
+    shutil.copytree("v2/artifacts", tmp_path / "artifacts2")
     spawn(clock=lambda: 1.0, config_dir=cfg, artifacts_dir=tmp_path / "artifacts2")
     from v2.runtime.definition_tests import last_definition_test_results
     all_res = last_definition_test_results()
@@ -461,6 +465,7 @@ def test_r73_spawn_rejects_illegal_lifecycle_schema(tmp_path):
     import json, shutil, pytest
     from v2.runtime.spawn import spawn
     cfg = tmp_path / "config"; shutil.copytree("v2/config", cfg)
+    shutil.copytree("v2/artifacts", tmp_path / "artifacts")
     p = cfg / "bodies" / "factor_calc" / "body.yaml"
     import yaml
     b = yaml.safe_load(p.read_text(encoding="utf-8"))

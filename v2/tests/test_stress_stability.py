@@ -29,7 +29,7 @@ def _run_until_quiet(engine, max_steps: int = 80) -> int:
 def test_workbench_validate_and_test_body_fuzz_never_crash(tmp_path):
     import shutil
     cfg = tmp_path / "config"; art = tmp_path / "artifacts"
-    shutil.copytree(CONFIG_DIR, cfg); art.mkdir()
+    shutil.copytree(CONFIG_DIR, cfg); shutil.copytree(CONFIG_DIR.parent / "artifacts", art)
     wb = Workbench(cfg, art)
     tpl = wb.templates()["rolling_indicator"]
     base_body = json.loads(json.dumps(tpl["body"])); base_stream = json.loads(json.dumps(tpl["stream"]))
@@ -166,7 +166,7 @@ def test_life_gate_fuzz_instances_never_raise():
 def test_wrong_nested_field_types_are_structured_rejects_not_crashes(tmp_path):
     import shutil
     cfg = tmp_path / "config"; art = tmp_path / "artifacts"
-    shutil.copytree(CONFIG_DIR, cfg); art.mkdir()
+    shutil.copytree(CONFIG_DIR, cfg); shutil.copytree(CONFIG_DIR.parent / "artifacts", art)
     wb = Workbench(cfg, art)
     base = json.loads(json.dumps(wb.templates()["rolling_indicator"]))
     mutations = [

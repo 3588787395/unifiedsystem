@@ -704,6 +704,7 @@ def test_r114_l5_pure_organizer_with_local_state_is_rejected_with_fixed_log_and_
     from v2.workbench import Workbench
     cfg_dir = tmp_path / "config"
     shutil.copytree("v2/config", cfg_dir)
+    shutil.copytree("v2/artifacts", tmp_path / "artifacts")
     # 复用真实 factor_calc 定义，仅加纯组织标注：含本层 state → L5 必须拦截并记入被拦配置
     p = cfg_dir / "bodies" / "factor_calc" / "body.yaml"
     body = yaml.safe_load(p.read_text(encoding="utf-8"))
@@ -851,7 +852,7 @@ def test_r114_ai_whitelist_blocks_test_assertion_edit_and_workbench_is_unified_e
     assert wl.check("freeform.patch", "code_edit")["ok"] is False
     with pytest.raises(PolicyViolation, match="测试断言"):
         AIWhitelist.guard_code_edit("v2/resources/definition_tests/tests.json", "{}")
-    wb = Workbench(config_dir=tmp_path / "unused", artifacts_dir=tmp_path / "artifacts") if False else Workbench(artifacts_dir=tmp_path / "artifacts")
+    wb = Workbench()
     rt = wb._unified_runtime()
     engine = rt["engine"]
     designer = rt["designer"]; registry = rt["registry"]

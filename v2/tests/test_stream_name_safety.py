@@ -13,7 +13,7 @@ from conftest import CONFIG_DIR
 
 def _wb(tmp_path):
     cfg = tmp_path / "config"; art = tmp_path / "artifacts"
-    shutil.copytree(CONFIG_DIR, cfg); art.mkdir()
+    shutil.copytree(CONFIG_DIR, cfg); shutil.copytree(CONFIG_DIR.parent / "artifacts", art)
     return Workbench(cfg, art), cfg
 
 

@@ -39,8 +39,9 @@ def test_handwritten_legacy_vs_generated_behavior_equivalence():
     """T2-8 行为等价：手写基线（operators.py baseline 函数）vs 生成实现，逐事件 state/outputs 比对。"""
     from v2.tools import t28_behavior_compare
     res = t28_behavior_compare.compare()
-    assert res["total"] == 13
-    assert res["matched"] == 13, [r["id"] for r in res["rows"] if not r["matched"]]
+    # R100-09：test.runner（服务体）同名旧兼容 factory 条目已删除，行为等价对照仅覆盖仍有手写基线的 12 体。
+    assert res["total"] == 12
+    assert res["matched"] == 12, [r["id"] for r in res["rows"] if not r["matched"]]
     assert res["all_equivalent"] is True
     assert all(r["events_compared"] >= 12 for r in res["rows"])
     # 唯一规范化项有明确记录（生成体多带 schema 声明的 last:null），不是静默忽略

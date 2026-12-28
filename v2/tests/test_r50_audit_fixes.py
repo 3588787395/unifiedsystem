@@ -33,7 +33,11 @@ def test_p1_4_operators_budget_and_artifact_counting():
     assert len(src.splitlines()) <= 1277
     from v2.resources import operators
 
-    assert len(operators.RESOURCE_SCHEMAS) == 17
+    # R100-09/ARCH-03：三服务体的同名旧兼容条目（workbench.designer/registry、test.runner）
+    # 已从手写 factory/RESOURCE_SCHEMAS 删除；剩余 14 项为历史业务算子基线元数据，运行期业务体全部走生成产物。
+    assert len(operators.RESOURCE_SCHEMAS) == 14
+    for removed in ("sdk.workbench.designer", "sdk.workbench.registry", "sdk.test.runner"):
+        assert removed not in operators.RESOURCE_SCHEMAS, removed
     assert list(operators.AUX_SCHEMAS) == ["sdk.dashboard.ledger"]
     arts = sorted(p.name for p in (V2 / "artifacts").glob("*.generated.py"))
     assert len(arts) == 17

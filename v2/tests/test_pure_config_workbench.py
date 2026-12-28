@@ -31,7 +31,8 @@ def tmp_workbench(tmp_path):
     cfg = tmp_path / "config"
     art = tmp_path / "artifacts"
     shutil.copytree(CONFIG, cfg)
-    art.mkdir()
+    # 纯配置运行期：生成产物是配置体的运行实现，临时配置必须随附产物（不再依赖手写 factory 回落）
+    shutil.copytree(ARTIFACTS, art)
     return Workbench(cfg, art), cfg, art
 
 
@@ -123,7 +124,7 @@ def test_hot_sync_adds_body_and_engine_computes_rsi(tmp_path):
     cfg_dir = tmp_path / "config"
     art_dir = tmp_path / "artifacts"
     shutil.copytree(CONFIG, cfg_dir)
-    art_dir.mkdir()
+    shutil.copytree(ARTIFACTS, art_dir)
     wb = Workbench(cfg_dir, art_dir)
     runtime = spawn(clock=lambda: 1.0, config_dir=cfg_dir, artifacts_dir=art_dir)
     assert "probe.rsi14" not in runtime["engine"].bodies
@@ -212,7 +213,7 @@ def test_pure_config_canvas_frame_contains_new_card(tmp_path):
     cfg_dir = tmp_path / "config"
     art_dir = tmp_path / "artifacts"
     shutil.copytree(CONFIG, cfg_dir)
-    art_dir.mkdir()
+    shutil.copytree(ARTIFACTS, art_dir)
     wb = Workbench(cfg_dir, art_dir)
     runtime = spawn(clock=lambda: 1.0, config_dir=cfg_dir, artifacts_dir=art_dir)
     body, stream = _template(wb)
@@ -646,7 +647,7 @@ def test_g5_current_publish_gate_snapshot_and_delete_flow(tmp_path):
     cfg_dir = tmp_path / "config"
     art_dir = tmp_path / "artifacts"
     shutil.copytree(CONFIG, cfg_dir)
-    art_dir.mkdir()
+    shutil.copytree(ARTIFACTS, art_dir)
     wb = Workbench(cfg_dir, art_dir)
     runtime = spawn(clock=lambda: 1.0, config_dir=cfg_dir, artifacts_dir=art_dir)
     body, stream = _template(wb)

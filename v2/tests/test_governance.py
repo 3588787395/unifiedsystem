@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 
+from v2.meta.config_loader import load_config
 from v2.tools import lock, verify_staged
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -363,4 +364,150 @@ def test_living_overview_endpoint_is_design_time_source_view_only():
     assert not any(m.startswith(("v2.engine", "v2.runtime", "v2.meta", "v2.core")) or m in {"v2.engine", "v2.runtime", "v2.meta"} for m in mods), mods
     doc = (REPO_ROOT / "v2/docs/5-手写模块归属表.md").read_text(encoding="utf-8")
     assert "/api/living-system/overview" in doc and "设计期只读源码视图" in doc and "第二运行期数据通道" in doc
+
+
+# ---------------------------------------------------------------- R100-07 两套连线口径
+def _stream_edge_counts(cfg_dir: Path) -> dict[str, int]:
+    """从实际配置复算两套连线口径。
+
+    端口级口径对齐 `workbench.py::_designer_state_raw`（每体每个 subscribe/produce 端口一条边，
+    slot=kind）；体级视图口径对齐 `design-workbench.js::renderEdges`（按 producer 归并，
+    无 producer 的 subscribe 记 external 线）。
+    """
+    cfg = load_config(cfg_dir)
+    bodies = cfg["bodies"]
+    subscribe = produce = 0
+    producer: dict[str, list] = {}
+    subs: list[tuple] = []
+    for b in bodies:
+        for s in (b.get("subscribe") or []):
+            if isinstance(s, dict):
+                subscribe += 1
+                subs.append((b.get("id"), s.get("stream")))
+        for s in (b.get("produce") or []):
+            if isinstance(s, dict):
+                produce += 1
+                producer.setdefault(s.get("stream"), []).append(b.get("id"))
+    seen: set = set()
+    external = internal = 0
+    for bid, stream in subs:
+        peers = [p for p in producer.get(stream, []) if p != bid]
+        if not peers:
+            key = ("ext", stream, bid)
+            if key not in seen:
+                seen.add(key)
+                external += 1
+        else:
+            for p in peers:
+                key = (p, bid, stream)
+                if key not in seen:
+                    seen.add(key)
+                    internal += 1
+    return {
+        "bodies": len(bodies),
+        "streams": len(cfg["streams"]),
+        "events": len(cfg["events"]),
+        "port_total": subscribe + produce,
+        "port_subscribe": subscribe,
+        "port_produce": produce,
+        "view_total": external + internal,
+        "view_external": external,
+        "view_internal": internal,
+    }
+
+
+def test_topology_edges_split_into_port_level_and_body_level_view_lines():
+    """R100-07/P2-5：端口级 API topology.edges 与体级设计视图连接线是两套口径，须分别计数回表。"""
+    ownership = json.loads((REPO_ROOT / "v2/docs/handwritten_ownership.json").read_text(encoding="utf-8"))
+    gold = ownership["stream_edge_counts"]
+    cases = {
+        "default": REPO_ROOT / "v2" / "config",
+        "trading_life": REPO_ROOT / "v2" / "systems" / "trading-life" / "config",
+    }
+    for key, cfg_dir in cases.items():
+        actual = _stream_edge_counts(cfg_dir)
+        g = gold[key]
+        assert actual["bodies"] == g["bodies"], (key, actual)
+        assert actual["streams"] == g["streams"], (key, actual)
+        assert actual["events"] == g["events"], (key, actual)
+        pe = g["port_level_topology_edges"]
+        assert actual["port_total"] == pe["total"], (key, actual, pe)
+        assert actual["port_subscribe"] == pe["subscribe"], (key, actual, pe)
+        assert actual["port_produce"] == pe["produce"], (key, actual, pe)
+        vl = g["body_level_view_lines"]
+        assert actual["view_total"] == vl["total"], (key, actual, vl)
+        assert actual["view_external"] == vl["external"], (key, actual, vl)
+        assert actual["view_internal"] == vl["internal"], (key, actual, vl)
+    doc = (REPO_ROOT / "v2/docs/5-手写模块归属表.md").read_text(encoding="utf-8")
+    for token in ("端口级", "体级", "topology.edges", "renderEdges", "external"):
+        assert token in doc, token
+    # 文档不得再笼统把交易链路视图连线写成“连线数 = 22”而不区分口径
+    assert "设计视图连线数 = 22" not in doc
+
+
+# ---------------------------------------------------------------- R100-11 前端静态边界
+def test_frontend_static_files_owned_by_terminal_and_match_layer_table():
+    """R100-11：9 个静态文件全部入 terminal 锁组，分层清单与归属表/JSON 一一对应。"""
+    ownership = json.loads((REPO_ROOT / "v2/docs/handwritten_ownership.json").read_text(encoding="utf-8"))
+    static_dir = REPO_ROOT / "v2" / "terminal" / "static"
+    static_files = sorted(
+        p.relative_to(REPO_ROOT / "v2").as_posix()
+        for p in static_dir.rglob("*")
+        if p.is_file() and p.suffix in (".js", ".html", ".css") and "__pycache__" not in p.parts
+    )
+    fe = ownership["frontend"]
+    layer_files = sorted(f for layer in fe["layers"].values() for f in layer["files"])
+    assert layer_files == static_files, (layer_files, static_files)
+    # 全部静态文件必须在 terminal 锁组扫描集合内
+    scanned_terminal = set(lock.scan()["terminal"])
+    missing = [f for f in static_files if f not in scanned_terminal]
+    assert missing == [], missing
+    by_layer = {name: set(layer["files"]) for name, layer in fe["layers"].items()}
+    assert by_layer["renderer"] == {"terminal/static/terminal.js"}
+    assert by_layer["living_manual"] == {"terminal/static/living-system.js", "terminal/static/living-system.css"}
+    expected_workbench = {
+        "terminal/static/design-workbench.js", "terminal/static/design-view.js",
+        "terminal/static/workbench.js", "terminal/static/design-view.css",
+        "terminal/static/workbench.css", "terminal/static/index.html",
+    }
+    assert by_layer["design_workbench"] == expected_workbench
+    doc = (REPO_ROOT / "v2/docs/5-手写模块归属表.md").read_text(encoding="utf-8")
+    for token in ("常数渲染层", "设计工作台前端层", "生命说明书前端层", "物理拆分"):
+        assert token in doc, token
+
+
+def test_frontend_backend_access_only_through_allowed_api_paths():
+    """R100-11：前端后端访问只经允许的既有 API 路径；无外部域、无第二数据通道、无 XHR。"""
+    import re as _re
+
+    ownership = json.loads((REPO_ROOT / "v2/docs/handwritten_ownership.json").read_text(encoding="utf-8"))
+    allowed = ownership["frontend"]["allowed_api_prefixes"]
+    static_dir = REPO_ROOT / "v2" / "terminal" / "static"
+    api_re = _re.compile(r"/api/[A-Za-z0-9_/.-]+")
+    ext_url_re = _re.compile(r"['\"](https?://[^'\"]+)['\"]")
+    ws_files: list[str] = []
+    problems: list[str] = []
+    for p in sorted(static_dir.rglob("*")):
+        if not p.is_file() or p.suffix not in (".js", ".html"):
+            continue
+        text = p.read_text(encoding="utf-8")
+        rel = p.name
+        for lit in api_re.findall(text):
+            if not any(lit.startswith(pre) for pre in allowed):
+                problems.append(f"{rel}: 未允许的 API 路径 {lit}")
+        for url in ext_url_re.findall(text):
+            if "www.w3.org/2000/svg" not in url:  # SVG XML 命名空间，非网络访问
+                problems.append(f"{rel}: 外部绝对 URL {url}")
+        if "XMLHttpRequest" in text:
+            problems.append(f"{rel}: 使用 XMLHttpRequest")
+        if "new WebSocket" in text:
+            ws_files.append(rel)
+            for m in _re.finditer(r"new WebSocket\(([^)]*)\)", text):
+                arg = m.group(1)
+                if "location.hostname" not in arg and "location.host" not in arg:
+                    problems.append(f"{rel}: 外部 WebSocket {arg}")
+        for m in _re.findall(r"fetch\(\s*['\"](https?://[^'\"]+)", text):
+            problems.append(f"{rel}: 外部 fetch {m}")
+    assert ws_files == ["terminal.js"], ws_files
+    assert problems == [], problems
 

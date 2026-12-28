@@ -196,9 +196,65 @@
   },
   "frontend": {
     "terminal_constant_renderer": "terminal/static/terminal.js（常数渲染层：只应用图元/画布 2D/发 UserInputEvent，不读配置不访问业务 state）",
-    "design_workbench_layer": "terminal/static/design-workbench.js、design-view.js、workbench.js、workbench.css、index.html（设计工作台前端层，经 HTTP API 交互，不建立第二数据通道）",
+    "design_workbench_layer": "terminal/static/design-workbench.js、design-view.js、workbench.js、design-view.css、workbench.css、index.html（设计工作台前端层，经 HTTP API 交互，不建立第二数据通道）",
     "living_manual_layer": "terminal/static/living-system.js、living-system.css（生命说明书前端层，只读 overview 接口）",
-    "lock_and_budget": "全部前端静态文件随 terminal 锁组（七组结界之一）上锁；行数按 loc/报告观测，不新增手写业务核心。"
+    "physical_split": false,
+    "layers": {
+      "renderer": {
+        "description": "常数渲染层：只应用图元/Canvas 2D/发 UserInputEvent，不读配置、不访问业务 state（V7/V8/V9/V11）",
+        "files": ["terminal/static/terminal.js"]
+      },
+      "design_workbench": {
+        "description": "设计工作台前端层：仅经 HTTP API（/api/workbench/*、/api/canvas/*）交互，不建立第二数据通道",
+        "files": ["terminal/static/design-workbench.js", "terminal/static/design-view.js", "terminal/static/workbench.js", "terminal/static/design-view.css", "terminal/static/workbench.css", "terminal/static/index.html"]
+      },
+      "living_manual": {
+        "description": "生命说明书前端层：只读 /api/living-system/* 设计期只读源码视图",
+        "files": ["terminal/static/living-system.js", "terminal/static/living-system.css"]
+      }
+    },
+    "allowed_api_prefixes": ["/api/workbench/", "/api/canvas/", "/api/living-system", "/api/debug/"],
+    "same_origin_ws": "terminal/static/terminal.js 唯一持有同-origin WebSocket /ws（渲染帧通道）；无外部域、无第二运行期数据通道。",
+    "boundary_note": "V7–V11 物理拆分未实施：9 个静态文件仍在 terminal/static/ 共享 terminal 锁组；上表只是文件归属分层，由 test_governance.py 静态边界检查钉住；未做物理拆分，不得谎称已拆。",
+    "lock_and_budget": "全部 9 个静态文件随 terminal 锁组（七组结界之一）上锁；行数按 loc/报告观测，不新增手写业务核心。"
+  },
+  "stream_edge_counts": {
+    "default": {
+      "config_dir": "v2/config",
+      "bodies": 17,
+      "streams": 24,
+      "events": 19,
+      "port_level_topology_edges": {
+        "total": 51,
+        "subscribe": 33,
+        "produce": 18,
+        "source": "/api/workbench/designer 返回的 topology.edges（workbench.py::_designer_state_raw：每体每个 subscribe/produce 端口各生成一条端口级边，slot=kind）"
+      },
+      "body_level_view_lines": {
+        "total": 33,
+        "external": 13,
+        "internal": 20,
+        "source": "design-workbench.js::renderEdges 生成的体级 producer→consumer 连接线（无 producer 的 subscribe 生成 external 线），状态栏“连线 N”口径"
+      }
+    },
+    "trading_life": {
+      "config_dir": "v2/systems/trading-life/config",
+      "bodies": 12,
+      "streams": 18,
+      "events": 16,
+      "port_level_topology_edges": {
+        "total": 35,
+        "subscribe": 22,
+        "produce": 13,
+        "source": "/api/workbench/designer 返回的 topology.edges（workbench.py::_designer_state_raw：每体每个 subscribe/produce 端口各生成一条端口级边，slot=kind）"
+      },
+      "body_level_view_lines": {
+        "total": 22,
+        "external": 8,
+        "internal": 14,
+        "source": "design-workbench.js::renderEdges 生成的体级 producer→consumer 连接线（无 producer 的 subscribe 生成 external 线），状态栏“连线 N”口径"
+      }
+    }
   },
   "engine_boundary": "引擎保持 5 件事常数（事件投递/定时/快照/哈希/循环）与事件驱动语义；运行期支撑（背压/观测/韧性/加载）位于 runtime/ 与 resources/，不进入 engine/；元统一体可保留最小 kind 投影（meta 层），引擎不做业务 kind/role 分派（v14 NO-ENGINE-DISPATCH 规则）。资源线不反向依赖引擎内部业务分支。",
   "body_classes": {

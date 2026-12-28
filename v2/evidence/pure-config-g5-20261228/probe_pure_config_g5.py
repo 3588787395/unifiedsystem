@@ -125,6 +125,38 @@ def main() -> int:
             tamper_rejected = True
     finally:
         shutil.rmtree(tmp_t, ignore_errors=True)
+    # R100-09/ARCH-03：三服务体的同名旧兼容 factory 条目已删除；缺生成物时 loader 必须拒绝而非回落
+    from v2.resources import operators as _ops
+    service_refs = ("sdk.workbench.designer", "sdk.workbench.registry", "sdk.test.runner")
+    service_factory_removed = all(ref not in _ops.RESOURCE_SCHEMAS for ref in service_refs)
+    for ref in service_refs:
+        try:
+            _ops.factory(ref, {})
+        except KeyError:
+            pass
+        else:
+            service_factory_removed = False
+    loader_fallback_removed = True
+    tmp_nf = Path(tempfile.mkdtemp(prefix="g5-nofb-"))
+    try:
+        empty_loader = ResourceLoader({"meta": rt["meta"], "terminal": rt["terminal"]}, artifacts_dir=tmp_nf)
+        by_id = {b["id"]: b for b in cfg["bodies"]}
+        for bid in ("workbench.designer", "workbench.registry", "test.runner"):
+            body = by_id[bid]
+            try:
+                empty_loader.lookup_body(body)
+            except KeyError:
+                pass
+            else:
+                loader_fallback_removed = False
+            try:
+                empty_loader.lookup(body["fn"])
+            except KeyError:
+                pass
+            else:
+                loader_fallback_removed = False
+    finally:
+        shutil.rmtree(tmp_nf, ignore_errors=True)
     out["g4_runtime"] = {
         "business_total": len(business_ids), "standalone_count": len(standalone), "standalone": standalone,
         "legacy_fallback_count": len(legacy), "legacy_fallback": legacy,
@@ -133,6 +165,8 @@ def main() -> int:
         "runtime_actual": runtime_rows,
         "generated_hash_tamper_rejected": tamper_rejected,
         "operators_schemas_count": len(__import__("v2.resources.operators", fromlist=["RESOURCE_SCHEMAS"]).RESOURCE_SCHEMAS),
+        "service_factory_fallback_removed": service_factory_removed,
+        "loader_factory_fallback_removed_for_services": loader_fallback_removed,
         "operators_lines": len((ROOT / "v2/resources/operators.py").read_text(encoding="utf-8").splitlines()),
     }
     # ---- G5 纯配置新增算子端到端六件事（现行发布流程）----
@@ -230,6 +264,8 @@ def main() -> int:
     if out["g3_generated"]["compile_ok"] < 17 or out["g3_generated"]["header_hash_ok"] < 17 or out["g3_generated"]["standalone_has_fn"] < 12: blockers.append("G3 生成可执行产物失败")
     if out["g4_runtime"]["all_business_depend_on_handwritten"] or not out["g4_runtime"]["generated_hash_tamper_rejected"]: blockers.append("G4 运行期生成化/哈希校验失败")
     if out["g4_runtime"]["legacy_fallback_count"] > 0: blockers.append(f"G4 仍有 {out['g4_runtime']['legacy_fallback_count']} 个 legacy 回落: {out['g4_runtime']['legacy_fallback']}")
+    if not out["g4_runtime"]["service_factory_fallback_removed"]: blockers.append("G4 三服务体旧兼容 operators.factory 条目未删除")
+    if not out["g4_runtime"]["loader_factory_fallback_removed_for_services"]: blockers.append("G4 三服务体缺生成物时 loader 仍回落手写 factory")
     g5 = out["g5_pure_config_e2e"]
     if not all([g5[k] for k in ("validate_ok", "synthetic_test_ok", "put_ok", "staged_isolated_before_publish", "publish_ok",
                                  "hot_sync_ok", "canvas_card_visible", "six_1_artifact_exists", "six_2_regen_identical",

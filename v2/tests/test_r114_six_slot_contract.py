@@ -199,7 +199,12 @@ def fn(body, event, engine):
 
 def test_r114_real_engine_business_states_are_six_slot_and_traces_canonical(tmp_path):
     from v2.runtime.spawn import BusinessInstance, spawn
-    rt = spawn(clock=lambda: 1.0, artifacts_dir=tmp_path / "artifacts")
+    import shutil
+    _art = tmp_path / "artifacts"; _art.mkdir()
+    # R100-09：临时装配带基座三服务生成产物；历史业务体仍走 legacy 回落，保留六槽契约验证语义。
+    for _svc in ("test.runner", "workbench.designer", "workbench.registry"):
+        shutil.copy2(Path(__file__).resolve().parents[2] / "v2" / "artifacts" / f"{_svc}.generated.py", _art / f"{_svc}.generated.py")
+    rt = spawn(clock=lambda: 1.0, artifacts_dir=_art)
     eng = rt["engine"]
     business = [b for b in eng.bodies.values() if isinstance(b, BusinessInstance)]
     assert business and len(business) >= 15
