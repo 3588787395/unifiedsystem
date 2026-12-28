@@ -287,6 +287,7 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
                         tier=(qs.get("tier") or [""])[0],
                         status=(qs.get("status") or [""])[0],
                         improvement=(qs.get("improvement") or [""])[0],
+                        files=(qs.get("files") or [""])[0],
                         page=(qs.get("page") or ["1"])[0],
                         page_size=(qs.get("page_size") or ["50"])[0],
                     ))

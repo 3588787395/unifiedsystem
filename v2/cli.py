@@ -61,15 +61,12 @@ def _definitions(config: dict, runtime: dict) -> dict:
     return {body["id"]: assemble(body, resolver) for body in config.get("bodies", [])}
 
 
-def _operator_layer_check(config: dict, operators_path: Path | None = None) -> dict:
-    """薄适配：唯一实现位于 workbench.operator_layer_check。"""
-    from v2.workbench import operator_layer_check
-    return operator_layer_check(config, operators_path or ROOT / "resources" / "operators.py")
-
 def cmd_check(_args: argparse.Namespace) -> int:
+    from v2.workbench import operator_layer_check  # 唯一实现，无第二层包装
+
     config = _load()
     result = pipeline.check(config, declared_streams(config), use_current_time=True)
-    operator_layer = _operator_layer_check(config)
+    operator_layer = operator_layer_check(config, ROOT / "resources" / "operators.py")
     ok = result["ok"] and operator_layer["ok"]
     print(json.dumps({"ok": ok, "rules": result["formation"]["rules"], "forms": result["formation"]["forms"], "problems": result["formation"]["problems"] + result["body_form_problems"], "operator_layer": operator_layer}, ensure_ascii=False, indent=2))
     return 0 if ok else 1

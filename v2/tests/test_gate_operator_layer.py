@@ -5,13 +5,14 @@ from argparse import Namespace
 from pathlib import Path
 
 from v2 import cli
+from v2.workbench import operator_layer_check
 
 
 def test_operator_layer_rejects_syntax_damage(tmp_path: Path) -> None:
     damaged = tmp_path / "operators.py"
     damaged.write_text("def factory(:\n    pass\n", encoding="utf-8")
 
-    result = cli._operator_layer_check({"bodies": []}, damaged)
+    result = operator_layer_check({"bodies": []}, damaged)
 
     assert result["ok"] is False
     assert result["checked"] == 0
@@ -22,14 +23,14 @@ def test_operator_layer_rejects_missing_factory(tmp_path: Path) -> None:
     damaged = tmp_path / "operators.py"
     damaged.write_text("def make_thing():\n    return lambda: None\n", encoding="utf-8")
 
-    result = cli._operator_layer_check({"bodies": []}, damaged)
+    result = operator_layer_check({"bodies": []}, damaged)
 
     assert result["ok"] is False
     assert result["errors"] == ["算子模块缺少 factory 入口"]
 
 
 def test_operator_layer_rejects_unknown_configured_fn() -> None:
-    result = cli._operator_layer_check(
+    result = operator_layer_check(
         {"bodies": [{"id": "bad-body", "fn": "sdk.definitely.not.registered"}]}
     )
 

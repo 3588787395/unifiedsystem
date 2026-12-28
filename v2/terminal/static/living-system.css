@@ -170,3 +170,37 @@
   #life-body { grid-template-columns: 190px minmax(0, 1fr); }
   #life-detail { grid-column: 1 / -1; max-height: 190px; }
 }
+/* R116：生命原理（三界五蕴四大/五行生克/LC-LF）、42 步主链与文件筛选 */
+.life-badge.ok { background: #12362a; color: #7fe0b5; }
+.life-badge.bad { background: #3a1c1c; color: #ff9f9f; }
+.life-mini-btn { display: inline-block; padding: 1px 6px; border-radius: 3px; border: 1px solid #2c517f; background: #102640; color: #9fc9ff; font-size: 10px; cursor: pointer; }
+.life-mini-btn:hover { border-color: #5b9cf5; color: #d8e9ff; }
+.life-subtabs { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 8px; }
+.life-subtab { padding: 3px 9px; border-radius: 5px; border: 1px solid #223a5b; background: #0d1b2e; color: #9bb3d3; font-size: 11px; cursor: pointer; }
+.life-subtab:hover { border-color: #4b79bd; }
+.life-subtab.active { border-color: #5b9cf5; background: #16325a; color: #e7f1ff; font-weight: 600; }
+.life-principle-card { margin: 0; }
+.life-kvline { display: grid; grid-template-columns: 112px 1fr; gap: 4px 8px; padding: 3px 0; border-bottom: 1px dashed #16283f; font-size: 11px; }
+.life-kvline .k { color: #7d92ae; }
+.life-kvline .v { color: #cddbee; word-break: break-word; }
+.life-kvline .v code, .life-principle-table code, .life-principle-row code { font-family: Consolas, monospace; font-size: 10px; color: #8fc1ff; background: #0e2138; padding: 0 3px; border-radius: 3px; }
+.life-principle-table td { vertical-align: top; font-size: 11px; }
+.life-principle-table th { white-space: nowrap; }
+.life-principle-row { padding: 6px 8px; border-bottom: 1px solid #16263c; }
+.life-principle-row:hover { background: #0f1e33; }
+.life-wx-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 10px; align-items: start; }
+.life-lclf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.life-lclf-grid h4 { color: #dbe9fb; margin: 4px 0 6px; font-size: 12px; }
+.life-process-list { max-height: 300px; overflow: auto; margin-top: 6px; border: 1px solid #182b44; border-radius: 5px; }
+.life-step { display: flex; align-items: center; gap: 7px; padding: 4px 8px; border-bottom: 1px solid #14243a; font-size: 11px; cursor: pointer; }
+.life-step:hover { background: #10203a; }
+.life-step .n { width: 22px; color: #7d92ae; font-family: Consolas, monospace; }
+.life-step .ls { display: inline-block; min-width: 42px; padding: 1px 4px; border-radius: 3px; background: #15304b; color: #84c2ff; font-size: 10px; text-align: center; }
+.life-step .q { color: #e2ecfa; font-family: Consolas, monospace; min-width: 150px; }
+.life-step .f { color: #7f94b0; font-family: Consolas, monospace; font-size: 10px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.life-step .stage { color: #8ea5c4; font-size: 10px; white-space: nowrap; }
+.life-step.done { opacity: .6; }
+.life-step.active { background: #16325a; outline: 1px solid #5b9cf5; }
+@media (max-width: 1180px) {
+  .life-wx-grid, .life-lclf-grid { grid-template-columns: 1fr; }
+}

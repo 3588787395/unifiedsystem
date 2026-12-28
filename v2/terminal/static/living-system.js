@@ -8,15 +8,18 @@
   const CHECK_NAMES = {
     all_functions_have_ring: '全函数有环', no_orphans: '零游离', ring_sum_equals_total: '环计数=函数总数',
     ten_rings_complete: '十环完整', cycle_closed: '循环闭合', constraints_present: '约束存在', architecture_links_present: '架构连接存在',
+    no_redundant_candidates: '零冗余候选', no_duplicate_definitions: '零重复定义', life_process_resolved: '42步主链可解析', arch_model_complete: '生命原理模型完整',
   };
   const S = {
     data: null, tab: 'handbook', ring: '', tier: '', status: '', q: '', imp: false,
     page: 1, pageSize: 25, funcs: null, cycleIndex: 0, cycleTimer: null, playing: false,
     constraintGroup: '', reqSeq: 0, loadingOverview: false,
+    files: [], archTab: 'realms', archPhase: '', processIndex: 0, processTimer: null, playingProcess: false,
   };
 
   const $ = (id) => document.getElementById(id);
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const md = (v) => esc(v).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
   const pct = (n, total) => total > 0 ? Math.round((n / total) * 1000) / 10 : 0;
   const fmtTime = (ts) => { try { return new Date(ts * 1000).toLocaleString('zh-CN', { hour12: false }); } catch (e) { return '-'; } };
   const shortFile = (f) => String(f || '').replace(/^v2\//, '');
@@ -46,6 +49,7 @@
     overlay.classList.remove('open');
     overlay.setAttribute('aria-hidden', 'true');
     stopCycle();
+    stopProcess();
   }
 
   function stopCycle() {
@@ -119,6 +123,8 @@
       `<div class="life-metric"><span class="k">函数/方法/闭包</span><span class="v">${st.functions}</span></div>`,
       `<div class="life-metric"><span class="k">已对应生命环</span><span class="v ok">${st.mapped}</span></div>`,
       `<div class="life-metric"><span class="k">游离函数</span><span class="v ${st.orphans ? 'warn' : 'ok'}">${st.orphans}</span></div>`,
+      `<div class="life-metric"><span class="k">重复定义 / 冗余候选</span><span class="v ${(st.duplicate_definitions || st.redundant_candidates) ? 'warn' : 'ok'}">${st.duplicate_definitions || 0} / ${st.redundant_candidates || 0}</span></div>`,
+      `<div class="life-metric"><span class="k">42步主链可解析</span><span class="v ${st.life_process_resolved === st.life_process_total ? 'ok' : 'warn'}">${st.life_process_resolved || 0}/${st.life_process_total || 0}</span></div>`,
       `<div class="life-metric"><span class="k">十环</span><span class="v">${(d.life_rings || []).length}</span></div>`,
       `<div class="life-metric"><span class="k">约束成就</span><span class="v">${(d.constraints || []).length}</span></div>`,
       `<div class="life-metric"><span class="k">自动映射完备</span><span class="v ${comp.complete ? 'ok' : 'warn'}">${comp.complete ? 'PASS' : '待修复'}</span></div>`,
@@ -172,6 +178,11 @@
         <h3>这是系统自己的说明书</h3>
         <p class="life-muted">本页不是静态截图或手写目录：后端实时遍历仓库全部 Python 文件，解析真实 AST 得到模块、类、函数/方法/闭包及调用关系，再把每个函数自动对应到生命十环、约束成就与可完善项。新增函数会自动归类，删除函数立即从本书消失，保证“无零散、无游离”。</p>
         <div class="life-chips">${basisHtml}</div>
+      </div>
+      <div class="life-card" data-testid="life-principle-quick">
+        <h3>生命原理速览（架构文档 v3.0：为什么是这套生命系统）</h3>
+        <p class="life-muted">本系统以“三界（欲·色·无色）— 五蕴（色受想行识）— 四大（地水火风）— 阴阳五行（木火土金水）— LC-13 存在条件 / LF-15 功能特征 — 十环”为生命架构；每个原理表格行都自动绑定当前仓库的真实函数，点击即可下钻到函数清单。</p>
+        <div class="life-chips">${ARCH_TABS.map(([k, label]) => `<span class="life-chip" data-open-arch="${k}">${esc(label)} →</span>`).join('')}</div>
       </div>
       <div class="life-card">
         <h3>十环总览（点击任意环查看职责、约束成就与真实函数）</h3>
@@ -236,7 +247,8 @@
   }
 
   function cycleNodeRadius(n, maxN) {
-    return 16 + Math.sqrt(Math.max(0, n) / Math.max(1, maxN)) * 12;
+    // 最小半径 24：环内只放环编号，环名与函数数放在环下方两行，避免圆内文字重叠
+    return 24 + Math.sqrt(Math.max(0, n) / Math.max(1, maxN)) * 12;
   }
 
   function renderCycle() {
@@ -263,12 +275,11 @@
     }).join('');
     const nodeHtml = nodes.map((n, i) => {
       const p = pos[n.code], rad = cycleNodeRadius(n.function_count, maxN), color = RING_COLORS[i % RING_COLORS.length];
-      const label = n.name.length > 7 ? n.name.slice(0, 7) + '…' : n.name;
       return `<g class="life-node" data-ring-pick="${esc(n.code)}" data-cycle-node="${esc(n.code)}">
         <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${rad.toFixed(1)}" fill="#0d1d33" stroke="${color}" stroke-width="2"/>
-        <text x="${p.x.toFixed(1)}" y="${(p.y - 4).toFixed(1)}" text-anchor="middle" fill="${color}" font-size="11" font-weight="700">${esc(n.code)}</text>
-        <text x="${p.x.toFixed(1)}" y="${(p.y + 10).toFixed(1)}" text-anchor="middle" fill="#dbe8fa" font-size="10">${esc(label)}</text>
-        <text x="${p.x.toFixed(1)}" y="${(p.y + rad + 13).toFixed(1)}" text-anchor="middle" fill="#7fd8b7" font-size="10">${n.function_count} 函数</text>
+        <text x="${p.x.toFixed(1)}" y="${(p.y + 4).toFixed(1)}" text-anchor="middle" fill="${color}" font-size="11" font-weight="700">${esc(n.code)}</text>
+        <text x="${p.x.toFixed(1)}" y="${(p.y + rad + 13).toFixed(1)}" text-anchor="middle" fill="#dbe8fa" font-size="10">${esc(n.name)}</text>
+        <text x="${p.x.toFixed(1)}" y="${(p.y + rad + 26).toFixed(1)}" text-anchor="middle" fill="#7fd8b7" font-size="10">${n.function_count} 函数</text>
       </g>`;
     }).join('');
     const listHtml = nodes.map((n) => `<div class="life-ring-card" data-ring-pick="${esc(n.code)}" style="padding:7px 8px">
@@ -298,11 +309,13 @@
         </div>
         <div class="life-cycle-detail" id="life-cycle-detail"></div>
         <div class="life-cycle-grid" style="margin-top:6px">${listHtml}</div>
-      </div>`;
+      </div>
+      <div id="life-process-box" data-testid="life-process-box"></div>`;
     S.cycleIndex = Math.max(0, nodes.findIndex((n) => n.code === S.ring));
     if (S.cycleIndex < 0) S.cycleIndex = 0;
     updateCycleFrame();
     if (S.ring) S.cycleIndex = Math.max(0, nodes.findIndex((n) => n.code === S.ring));
+    renderProcess();
   }
 
   function updateCycleFrame() {
@@ -346,6 +359,91 @@
     S.cycleIndex = (S.cycleIndex + delta + nodes.length) % nodes.length;
     const code = nodes[S.cycleIndex].code;
     selectRing(code, { keepCycle: true });
+  }
+
+  function processSteps() {
+    return (S.data && S.data.life_process && S.data.life_process.steps) || [];
+  }
+
+  function stopProcess() {
+    if (S.processTimer) { clearInterval(S.processTimer); S.processTimer = null; }
+    S.playingProcess = false;
+    const btn = $('life-process-toggle');
+    if (btn) btn.textContent = '▶ 播放生命主链';
+  }
+
+  function startProcess() {
+    const steps = processSteps();
+    if (!steps.length) return;
+    if (S.processTimer) { clearInterval(S.processTimer); S.processTimer = null; }
+    S.playingProcess = true;
+    const btn = $('life-process-toggle');
+    if (btn) btn.textContent = '⏸ 暂停生命主链';
+    S.processTimer = setInterval(() => {
+      if (!S.playingProcess) return;
+      S.processIndex = (S.processIndex + 1) % steps.length;
+      updateProcessFrame();
+    }, 700);
+  }
+
+  function advanceProcess(delta) {
+    const steps = processSteps();
+    if (!steps.length) return;
+    S.processIndex = ((S.processIndex + delta) % steps.length + steps.length) % steps.length;
+    updateProcessFrame();
+  }
+
+  function updateProcessFrame() {
+    const d = S.data;
+    if (!d || !d.life_process) return;
+    const steps = d.life_process.steps || [];
+    if (!steps.length) return;
+    const idx = ((S.processIndex % steps.length) + steps.length) % steps.length;
+    S.processIndex = idx;
+    const st = steps[idx];
+    document.querySelectorAll('#life-process-list .life-step').forEach((el) => {
+      const i = parseInt(el.dataset.processStep, 10);
+      el.classList.toggle('active', i === idx);
+      el.classList.toggle('done', i < idx);
+    });
+    const active = document.querySelector('#life-process-list .life-step.active');
+    if (active && active.scrollIntoView) { try { active.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+    const status = $('life-process-status');
+    if (status) status.textContent = `第 ${idx + 1}/${steps.length} 步 · ${st.stage} · ${st.qualname}（${st.primary_ls} ${st.life_system}）· ${st.file}:${st.line}`;
+  }
+
+  function renderProcess() {
+    const d = S.data;
+    if (!d) return;
+    const lp = d.life_process || { steps: [], total: 0, resolved: 0 };
+    const loops = (d.arch_model && d.arch_model.five_loops) || [];
+    const box = $('life-process-box');
+    if (!box) return;
+    const rows = (lp.steps || []).map((st, i) => `<div class="life-step" data-process-step="${i}" data-testid="life-process-step">
+        <span class="n">${String(st.step).padStart(2, '0')}</span>
+        <span class="ls" data-ring-pick="${esc(st.primary_ls)}">${esc(st.primary_ls)}</span>
+        <span class="q">${esc(st.qualname)}</span>
+        <span class="f">${esc(st.file)}:${st.line}</span>
+        <span class="stage">${esc(st.stage)} · ${esc(st.life_system)}</span>
+        ${st.exists ? '<span class="life-badge ok">存在</span>' : '<span class="life-badge bad">缺失</span>'}
+        ${st.function_id ? `<button class="life-mini-btn" data-fn-id="${esc(st.function_id)}">详情</button>` : ''}
+      </div>`).join('');
+    box.innerHTML = `
+      <div class="life-card">
+        <h3>一次完整生命循环 · 42 步真实主链（架构文档附-3.1，逐条绑定当前真实函数）</h3>
+        <div class="life-cycle-controls">
+          <button class="life-btn" id="life-process-toggle">▶ 播放生命主链</button>
+          <button class="life-btn" data-process-delta="-1">← 上一步</button>
+          <button class="life-btn" data-process-delta="1">下一步 →</button>
+          <button class="life-btn" data-process-step="0">↺ 回到第 1 步</button>
+          <span class="life-cycle-status" id="life-process-status">已解析 ${lp.resolved}/${lp.total} 步</span>
+        </div>
+        <div class="life-process-list" id="life-process-list">${rows || '<div class="life-empty">无主链数据</div>'}</div>
+      </div>
+      <div class="life-card"><h3>生命五环（架构文档 §5.3.3）</h3>
+        <div class="life-chips">${loops.map((l) => `<span class="life-chip">${esc(l.key)} · ${esc(l.lc_lf)} · ${esc(l.desc)}</span>`).join('')}</div>
+      </div>`;
+    updateProcessFrame();
   }
 
   function renderArch() {
@@ -410,7 +508,131 @@
         </svg></div>
         <div class="life-muted" style="margin-top:8px">共 ${links.length} 条层级→生命环连接；合计 ${d.stats.functions} 个函数、${d.stats.classes} 个类、${d.stats.modules} 个模块；无游离函数（0）。</div>
       </div>
-      <div class="life-grid-rings">${tierCards}</div>`;
+      <div class="life-grid-rings">${tierCards}</div>
+      <div class="life-card" id="life-arch-principle" data-testid="life-arch-principle" style="margin-top:10px">
+        <h3>生命原理 · 三界五蕴四大 · 阴阳五行 · 存在条件与功能特征（架构文档 v3.0 表格 ↔ 真实函数）</h3>
+        <div class="life-subtabs" id="life-arch-subtabs"></div>
+        <div id="life-arch-detail" data-testid="life-arch-detail"></div>
+      </div>`;
+    renderArchPrinciple();
+  }
+
+  const ARCH_TABS = [
+    ['realms', '三界（欲·色·无色）'], ['skandhas', '五蕴（色受想行识）'], ['elements', '四大（地水火风）'],
+    ['phases', '阴阳五行 · 生克制化'], ['yinyang', '阴阳十四对'], ['lclf', 'LC-13 / LF-15'],
+  ];
+
+  function archFilesBtn(row) {
+    const files = (row && row._files) || [];
+    const n = (row && row._func_count) || 0;
+    if (!files.length || !n) return '';
+    return `<button class="life-mini-btn" data-arch-files="${esc(files.join(','))}">查看 ${n} 个真实函数 →</button>`;
+  }
+
+  function archKvLines(row, skip) {
+    const skipSet = new Set((skip || []).concat(['_files', '_func_count']));
+    return Object.keys(row || {}).filter((k) => !skipSet.has(k) && row[k]).map((k) =>
+      `<div class="life-kvline"><span class="k">${esc(k)}</span><span class="v">${md(row[k])}</span></div>`).join('');
+  }
+
+  function phaseColor(ch) {
+    return { '木': '#43c59e', '火': '#ef7b63', '土': '#d8b25a', '金': '#c8d4e6', '水': '#4f9cff' }[ch] || '#5b9cff';
+  }
+
+  function renderArchPrinciple() {
+    const d = S.data;
+    const box = $('life-arch-detail');
+    const tabsBox = $('life-arch-subtabs');
+    if (!d || !box || !tabsBox) return;
+    const am = d.arch_model || {};
+    tabsBox.innerHTML = ARCH_TABS.map(([k, label]) => `<button class="life-subtab ${S.archTab === k ? 'active' : ''}" data-arch-tab="${k}">${esc(label)}</button>`).join('');
+    let html = '';
+    if (S.archTab === 'realms') {
+      const rows = am.realms || [];
+      if (!rows.length) html = '<div class="life-empty">无三界数据</div>';
+      else {
+        const cols = Object.keys(rows[0]).filter((k) => !k.startsWith('_') && k !== '维度');
+        html = `<div class="life-table-wrap"><table class="life-table life-principle-table"><thead><tr><th>维度</th>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}<th>真实函数</th></tr></thead><tbody>` +
+          rows.map((r) => `<tr><td><b>${md(r['维度'] || '')}</b></td>${cols.map((c) => `<td>${md(r[c] || '')}</td>`).join('')}<td>${archFilesBtn(r)}</td></tr>`).join('') + '</tbody></table></div>';
+      }
+    } else if (S.archTab === 'skandhas') {
+      html = `<div class="life-grid-rings">` + (am.skandhas || []).map((r) => `<div class="life-card life-principle-card">
+        <div class="life-imp-head"><b>${md(r['五蕴'] || '')}</b><span class="n">${esc(r['L0–L5 落点'] || '')}</span></div>
+        ${archKvLines(r, ['五蕴'])}${archFilesBtn(r)}</div>`).join('') + `</div>`;
+    } else if (S.archTab === 'elements') {
+      html = `<div class="life-grid-rings">` + (am.elements || []).map((r) => `<div class="life-card life-principle-card">
+        <div class="life-imp-head"><b>${md(r['四大'] || '')}</b><span class="n">${esc(r['本义'] || '')}</span></div>
+        ${archKvLines(r, ['四大', '本义'])}${archFilesBtn(r)}</div>`).join('') + `</div>`;
+    } else if (S.archTab === 'yinyang') {
+      const rows = am.yin_yang || [];
+      html = `<div class="life-table-wrap"><table class="life-table life-principle-table"><thead><tr><th>#</th><th>阴侧（静/常/藏/守）</th><th>阳侧（动/变/显/发）</th><th>互根关系</th><th>平衡判据（可度量）</th><th>失衡病与系统症状</th><th>真实函数</th></tr></thead><tbody>` +
+        rows.map((r) => `<tr><td>${esc(r['#'] || '')}</td><td>${md(r['阴侧（静/常/藏/守）'] || '')}</td><td>${md(r['阳侧（动/变/显/发）'] || '')}</td><td>${md(r['互根关系'] || '')}</td><td>${md(r['平衡判据（可度量）'] || '')}</td><td>${md(r['失衡病与系统症状'] || '')}</td><td>${archFilesBtn(r)}</td></tr>`).join('') + '</tbody></table></div>';
+    } else if (S.archTab === 'phases') {
+      const rows = am.five_phases || [];
+      const sheng = am.sheng || [];
+      const ke = am.ke || [];
+      const chars = rows.map((r) => String(r['五行'] || '').trim().charAt(0)).filter(Boolean);
+      const W = 660, H = 372, cx = W / 2, cy = H / 2 + 6, R = 128;
+      const pos = {};
+      chars.forEach((ch, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / chars.length; pos[ch] = { x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R }; });
+      const curve = (a, b, bend) => {
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        const dx = mx - cx, dy = my - cy;
+        return `M ${a.x.toFixed(1)} ${a.y.toFixed(1)} Q ${(mx + dx * bend).toFixed(1)} ${(my + dy * bend).toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+      };
+      const edgeHtml = chars.map((ch, i) => {
+        const a = pos[ch], b = pos[chars[(i + 1) % chars.length]], c = pos[chars[(i + 2) % chars.length]];
+        return `<path class="life-sheng-edge" d="${curve(a, b, -0.18)}" fill="none" stroke="#3fd0a4" stroke-width="2.4" marker-end="url(#life-wx-arrow)"><title>相生：${esc(ch)}生${esc(chars[(i + 1) % chars.length])}</title></path>` +
+          `<path class="life-ke-edge" d="${curve(a, c, 0.06)}" fill="none" stroke="#ef7b63" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#life-wx-arrow)"><title>相克：${esc(ch)}克${esc(chars[(i + 2) % chars.length])}</title></path>`;
+      }).join('');
+      const nodeHtml = chars.map((ch) => {
+        const p = pos[ch], col = phaseColor(ch);
+        const on = (S.archPhase || chars[0]) === ch;
+        return `<g class="life-node" data-arch-phase="${esc(ch)}" data-testid="life-phase-node">
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${on ? 30 : 27}" fill="${on ? '#183457' : '#0d1d33'}" stroke="${col}" stroke-width="${on ? 3.5 : 2}"/>
+          <text x="${p.x.toFixed(1)}" y="${(p.y + 6).toFixed(1)}" text-anchor="middle" fill="${col}" font-size="20" font-weight="700">${esc(ch)}</text>
+        </g>`;
+      }).join('');
+      const cur = S.archPhase || chars[0] || '';
+      const curRow = rows.find((r) => String(r['五行'] || '').trim().charAt(0) === cur) || rows[0] || {};
+      html = `<div class="life-wx-grid">
+          <div class="life-svg-wrap"><svg id="life-wuxing-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="五行生克制化图" data-testid="life-wuxing-svg">
+            <defs>
+              <marker id="life-wx-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#7fd8b7"/></marker>
+            </defs>
+            <text x="${cx}" y="20" text-anchor="middle" fill="#8fa8cb" font-size="11">实线绿 = 相生（顺时针）· 虚线红 = 相克（隔位）· 点击五行查看真实函数</text>
+            ${edgeHtml}${nodeHtml}
+          </svg></div>
+          <div class="life-card life-principle-card" style="margin:0">
+            <div class="life-imp-head"><b>${md(curRow['五行'] || '')}</b><span class="n">${esc(curRow['系统域'] || '')}</span></div>
+            ${archKvLines(curRow, ['五行'])}${archFilesBtn(curRow)}
+          </div>
+        </div>
+        <h4 style="margin:10px 0 4px">相生 · 五条链路（S1–S5）</h4>
+        <div class="life-table-wrap"><table class="life-table life-principle-table"><thead><tr><th>#</th><th>相生</th><th>链路（因 → 果）</th><th>接口 / 模块落点</th><th>数据 / 事件</th><th>可观测证据</th><th>真实函数</th></tr></thead><tbody>` +
+        sheng.map((r) => `<tr><td>${esc(r['#'] || '')}</td><td><b>${esc(r['相生'] || '')}</b></td><td>${md(r['链路（因 → 果）'] || '')}</td><td>${md(r['接口 / 模块落点'] || '')}</td><td>${md(r['数据 / 事件'] || '')}</td><td>${md(r['可观测证据 / 判据'] || '')}</td><td>${archFilesBtn(r)}</td></tr>`).join('') + `</tbody></table></div>
+        <h4 style="margin:10px 0 4px">相克 · 五条链路（K1–K5）</h4>
+        <div class="life-table-wrap"><table class="life-table life-principle-table"><thead><tr><th>#</th><th>相克</th><th>被克对象</th><th>现实系统语义</th><th>门禁 / 机制落点</th><th>过度克之病</th><th>真实函数</th></tr></thead><tbody>` +
+        ke.map((r) => `<tr><td>${esc(r['#'] || '')}</td><td><b>${esc(r['相克'] || '')}</b></td><td>${md(r['被克对象'] || '')}</td><td>${md(r['现实系统语义'] || '')}</td><td>${md(r['门禁 / 机制落点'] || '')}</td><td>${md(r['过度克之病'] || '')}</td><td>${archFilesBtn(r)}</td></tr>`).join('') + '</tbody></table></div>';
+    } else if (S.archTab === 'lclf') {
+      const lcs = am.lc || [];
+      const lfs = am.lf || [];
+      const idx = d.lc_lf_index || {};
+      const ringChips = (id) => ((idx[id] && idx[id].rings) || []).map((rc) => `<span class="life-chip" data-ring-pick="${esc(rc)}">${esc(rc)}</span>`).join('') || '<span class="life-muted">—</span>';
+      const lcHtml = lcs.map((r) => `<div class="life-principle-row">
+        <div class="life-imp-head"><b>${esc(r['LC ID'] || '')} ${md(r['条件'] || '')}</b><span class="n">${esc(r['层级'] || '')}</span></div>
+        <div class="life-muted" style="font-size:11px">${md(r['定义'] || '')}</div>
+        <div class="life-chips">承载环：${ringChips(r['LC ID'])}</div></div>`).join('');
+      const lfHtml = lfs.map((r) => `<div class="life-principle-row">
+        <div class="life-imp-head"><b>${esc(r['LF ID'] || '')} ${md(r['特征/能力'] || '')}</b><span class="n">${esc(r['依附 LC'] || '')}</span></div>
+        <div class="life-muted" style="font-size:11px">${md(r['定义与可观察表现'] || '')}</div>
+        <div class="life-chips">承载环：${ringChips(r['LF ID'])}</div></div>`).join('');
+      html = `<div class="life-lclf-grid">
+        <div><h4>存在条件 LC-13（活着一刻也不能缺）</h4>${lcHtml}</div>
+        <div><h4>功能特征 LF-15（活着必然在做的事）</h4>${lfHtml}</div>
+      </div>`;
+    }
+    box.innerHTML = html;
   }
 
   function renderConstraints() {
@@ -419,7 +641,7 @@
     const cs = d.constraints || [];
     const groups = {};
     cs.forEach((c) => {
-      const key = c.group_name || c.group || '未分组';
+      const key = c.group || c.group_name || '未分组';
       if (!groups[key]) groups[key] = { name: key, count: 0, rings: new Set(), items: [] };
       groups[key].count++; groups[key].rings.add(c.primary_ls); groups[key].items.push(c);
     });
@@ -469,9 +691,9 @@
         <p class="life-muted">${imps.length} 类可完善项，共 ${d.stats.improvement_functions} 个函数；点击“筛选这类函数”直达函数表，点击函数 ID 看职责与调用关系。</p>
         ${impHtml || '<div class="life-empty">暂无显式可完善项</div>'}
       </div>
-      <div class="life-card"><h3>基线冗余候选复核（当前源码：${red.length} 个 · 均被真实调用，收口保留）</h3>
-        <p class="life-muted">这 ${red.length} 个函数曾进入架构基线“合并候选”，当前仍被真实函数调用，属于薄适配或公共判定，不是游离代码；点击查看真实调用方。</p>${redHtml}</div>
-      <div class="life-card"><h4>基线历史：R114 已清理的冗余候选（${cleaned.length} 个，不在当前源码中）</h4>
+      <div class="life-card"><h3>冗余候选复核（当前源码：${red.length} 个）</h3>
+        <p class="life-muted">${red.length ? '以下函数仍被标记为合并候选，请点开核查调用方。' : '当前源码中没有冗余候选函数（R116 已删除 CLI 薄适配并复核收拢其余条目）；基线历史中清理的 ' + cleaned.length + ' 个条目保留在下方备查。'}</p>${redHtml}</div>
+      <div class="life-card"><h4>基线历史：已清理/收拢的冗余候选（${cleaned.length} 个，不在当前源码中）</h4>
         ${cleaned.length ? cleaned.map((r) => `<div class="life-muted" style="font-size:11px;padding:2px 0">✓ ${esc(r.file)}:{r.line} · ${esc(r.qualname)}（${esc(r.status || '冗余候选')}）</div>`).join('') : '<div class="life-muted">无历史清理记录</div>'}
       </div>`;
   }
@@ -496,6 +718,7 @@
           <button class="life-btn" id="life-func-reset">重置</button>
           <span class="life-func-count" id="life-func-count">加载中…</span>
         </div>
+        <div class="life-chips" id="life-func-files-chip"></div>
         <div class="life-table-wrap" id="life-func-table"><div class="life-empty">加载中…</div></div>
         <div class="life-pager" id="life-func-pager"></div>
       </div>`;
@@ -508,6 +731,10 @@
     const tier = $('life-func-tier'); if (tier) tier.value = S.tier || '';
     const st = $('life-func-status'); if (st) st.value = S.status || '';
     const imp = $('life-func-imp'); if (imp) imp.checked = !!S.imp;
+    const fc = $('life-func-files-chip');
+    if (fc) fc.innerHTML = (S.files && S.files.length)
+      ? `<span class="life-chip">仅显示来源文件筛选：${S.files.length} 个文件 <button class="life-mini-btn" id="life-files-clear">清除文件筛选</button></span>`
+      : '';
   }
 
   function readFuncControls() {
@@ -525,7 +752,7 @@
     if (table) table.innerHTML = '<div class="life-loading"><span class="life-spinner"></span>查询真实函数映射…</div>';
     const params = new URLSearchParams({
       q: S.q || '', ring: S.ring || '', tier: S.tier || '', status: S.status || '',
-      improvement: S.imp ? '1' : '', page: String(S.page), page_size: String(S.pageSize),
+      improvement: S.imp ? '1' : '', files: (S.files || []).join(','), page: String(S.page), page_size: String(S.pageSize),
     });
     try {
       const res = await getJSON(API + '/functions?' + params.toString());
@@ -567,6 +794,9 @@
       loadFunctions();
     } else if (tab === 'cycle') {
       updateCycleFrame();
+      updateProcessFrame();
+    } else if (tab === 'arch') {
+      renderArchPrinciple();
     } else if (tab === 'constraints') {
       renderConstraints();
     } else if (tab === 'improve') {
@@ -674,6 +904,27 @@
         if (S.playing) stopCycle(); else startCycle();
         return;
       }
+      if (t.closest('#life-process-toggle')) {
+        if (S.playingProcess) stopProcess(); else startProcess();
+        return;
+      }
+      const pd = t.closest('[data-process-delta]');
+      if (pd) { stopProcess(); advanceProcess(parseInt(pd.dataset.processDelta, 10) || 0); return; }
+      const ps = t.closest('.life-step[data-process-step]');
+      if (ps && !t.closest('[data-fn-id]')) { stopProcess(); S.processIndex = parseInt(ps.dataset.processStep, 10) || 0; updateProcessFrame(); return; }
+      const at = t.closest('[data-arch-tab]');
+      if (at && at.dataset.archTab) { S.archTab = at.dataset.archTab; renderArchPrinciple(); return; }
+      const ap = t.closest('[data-arch-phase]');
+      if (ap && ap.dataset.archPhase) { S.archPhase = ap.dataset.archPhase; renderArchPrinciple(); return; }
+      const af = t.closest('[data-arch-files]');
+      if (af && af.dataset.archFiles) {
+        S.files = af.dataset.archFiles.split(',').filter(Boolean);
+        S.q = ''; S.ring = ''; S.tier = ''; S.status = ''; S.imp = false; S.page = 1;
+        renderRings(); setTab('funcs'); syncFuncControls(); loadFunctions(); return;
+      }
+      const openArch = t.closest('[data-open-arch]');
+      if (openArch && openArch.dataset.openArch) { S.archTab = openArch.dataset.openArch; setTab('arch'); renderArchPrinciple(); return; }
+      if (t.closest('#life-files-clear')) { S.files = []; S.page = 1; syncFuncControls(); loadFunctions(); return; }
       const step = t.closest('[data-cycle-step]');
       if (step) { stopCycle(); advanceCycle(parseInt(step.dataset.cycleStep, 10) || 0); return; }
       const pageBtn = t.closest('[data-page]');
@@ -689,7 +940,7 @@
       }
       const fq = t.closest('[data-func-q]');
       if (fq && fq.dataset.funcQ) {
-        S.q = fq.dataset.funcQ; S.ring = ''; S.tier = ''; S.status = ''; S.imp = false; S.page = 1;
+        S.q = fq.dataset.funcQ; S.files = []; S.ring = ''; S.tier = ''; S.status = ''; S.imp = false; S.page = 1;
         renderRings(); setTab('funcs'); syncFuncControls(); loadFunctions(); return;
       }
       const goto = t.closest('[data-goto-funcs]');
@@ -717,7 +968,7 @@
       }
       if (t.closest('#life-func-apply')) { readFuncControls(); S.page = 1; loadFunctions(); return; }
       if (t.closest('#life-func-reset')) {
-        S.q = ''; S.ring = ''; S.tier = ''; S.status = ''; S.imp = false; S.page = 1;
+        S.q = ''; S.ring = ''; S.tier = ''; S.status = ''; S.imp = false; S.files = []; S.page = 1;
         syncFuncControls(); renderRings(); loadFunctions(); return;
       }
     });

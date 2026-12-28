@@ -10,6 +10,7 @@ from __future__ import annotations
 import ast
 import hashlib
 import json
+import re
 import threading
 import time
 from collections import Counter, defaultdict
@@ -17,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 MODEL_PATH = Path(__file__).resolve().parent / "life_model.json"
+ARCH_PATH = Path(__file__).resolve().parent / "life_architecture.json"
 ROOT = Path(__file__).resolve().parents[2]
 EXCLUDE_PARTS = {".git", "__pycache__", ".pytest_cache", ".trae", "node_modules", ".venv", ".mypy_cache"}
 TIER_LABELS = {
@@ -35,6 +37,7 @@ TIER_STATUS = {
 _LOCK = threading.Lock()
 _CACHE: dict[str, Any] = {"sig": None, "data": None}
 _MODEL_CACHE: dict[str, Any] | None = None
+_ARCH_CACHE: dict[str, Any] | None = None
 
 
 def _load_model() -> dict[str, Any]:
@@ -42,6 +45,13 @@ def _load_model() -> dict[str, Any]:
     if _MODEL_CACHE is None:
         _MODEL_CACHE = json.loads(MODEL_PATH.read_text(encoding="utf-8"))
     return _MODEL_CACHE
+
+
+def _load_arch() -> dict[str, Any]:
+    global _ARCH_CACHE
+    if _ARCH_CACHE is None:
+        _ARCH_CACHE = json.loads(ARCH_PATH.read_text(encoding="utf-8"))
+    return _ARCH_CACHE
 
 
 def _tier_for(rel: str) -> str:
@@ -65,10 +75,60 @@ def _group_for(rel: str) -> str:
     return parts[0] if len(parts) > 1 else "root"
 
 
+# 根目录旧构型（经典统一体系统）与 R114 新增模块的明确归档：
+# 每个文件按真实职责落到生命环，不落“默认兜底”，避免把整仓函数粗放归到同一环。
+_MODULE_HINTS: dict[str, tuple[str, str]] = {
+    "run.py": ("LS-10", "自动规则：系统服务与工作台入口"),
+    "engine/core.py": ("LS-02", "自动规则：引擎核心循环"),
+    "engine/envelope.py": ("LS-03", "自动规则：事件信封与信号"),
+    "engine/trace.py": ("LS-03", "自动规则：运行追踪信号"),
+    "engine/time_source.py": ("LS-04", "自动规则：时间源与节律"),
+    "engine/store.py": ("LS-05", "自动规则：事件存储记忆"),
+    "engine/body.py": ("LS-05", "自动规则：状态字节序列化记忆"),
+    "runtime/streams.py": ("LS-04", "自动规则：流与背压内稳"),
+    "runtime/partition.py": ("LS-04", "自动规则：分区调度内稳"),
+    "runtime/fault.py": ("LS-07", "自动规则：故障隔离韧性"),
+    "plan/meta_proto_mini_engine.py": ("LS-02", "自动规则：引擎原型代谢"),
+    "market/tdx.py": ("LS-01", "自动规则：外部行情摄入边界"),
+    "hooks/verify_staged.py": ("LS-10", "自动规则：暂存校验治理"),
+    "hooks/install.py": ("LS-06", "自动规则：保护锁免疫"),
+    "fixtures.py": ("LS-08", "自动规则：示例夹具验证"),
+    "v2/core/six_slot.py": ("LS-01", "自动规则：六槽状态契约边界"),
+    "v2/runtime/refactor_gates.py": ("LS-06", "自动规则：重构演化门禁免疫"),
+    "bodies/business.py": ("LS-02", "自动规则：业务代谢算子链"),
+    "bodies/pool_demo.py": ("LS-02", "自动规则：池演示代谢"),
+    "bodies/demo.py": ("LS-02", "自动规则：演示业务代谢"),
+    "bodies/delay.py": ("LS-04", "自动规则：延迟反馈内稳"),
+    "bodies/designer.py": ("LS-10", "自动规则：设计器治理"),
+    "bodies/collab.py": ("LS-10", "自动规则：协作治理"),
+    "bodies/ai_gateway.py": ("LS-10", "自动规则：AI 网关治理"),
+    "bodies/registry.py": ("LS-10", "自动规则：注册表治理"),
+    "bodies/definition_browser.py": ("LS-03", "自动规则：定义浏览感知"),
+    "bodies/view.py": ("LS-03", "自动规则：视图感知"),
+    "bodies/monitor.py": ("LS-03", "自动规则：监控感知"),
+    "bodies/replay.py": ("LS-03", "自动规则：回放感知"),
+    "bodies/audit.py": ("LS-05", "自动规则：审计记忆"),
+    "bodies/gate.py": ("LS-06", "自动规则：门禁免疫"),
+    "bodies/tester.py": ("LS-08", "自动规则：测试验证繁殖"),
+    "bodies/generator.py": ("LS-08", "自动规则：生成繁殖"),
+    "config/designer.py": ("LS-10", "自动规则：配置设计器治理"),
+    "config/cli.py": ("LS-10", "自动规则：配置 CLI 治理"),
+    "config/linter.py": ("LS-06", "自动规则：配置校验免疫"),
+    "config/safefixes.py": ("LS-06", "自动规则：安全修复免疫"),
+    "config/xvalidate.py": ("LS-06", "自动规则：交叉校验免疫"),
+    "config/generate.py": ("LS-08", "自动规则：配置生成繁殖"),
+    "config/migration.py": ("LS-08", "自动规则：配置迁移繁殖"),
+    "config/testing.py": ("LS-08", "自动规则：配置测试验证"),
+}
+
+
 def _auto_ring(rel: str, tier: str, qualname: str) -> tuple[str, str]:
     """确定性自动归类：无基线时按真实路径职责落到生命环，保证绝不会游离。"""
     p = rel.replace("\\", "/").lower()
     q = qualname.lower()
+    hint = _MODULE_HINTS.get(p)
+    if hint:
+        return hint
     if tier == "tests":
         return "LS-08", "自动规则：测试与代际验证"
     if tier == "evidence":
@@ -88,7 +148,7 @@ def _auto_ring(rel: str, tier: str, qualname: str) -> tuple[str, str]:
         (("ai_", "review", "governance", "claims", "human_review"), "LS-10", "自动规则：演化与治理"),
     )
     if p.startswith("bodies/"):
-        return "LS-08", "自动规则：主体定义生成体"
+        return "LS-02", "自动规则：业务算子代谢"
     if p.startswith("config/"):
         return "LS-01", "自动规则：配置与定义边界"
     if p.startswith("formulas/") or p.startswith("sdk/"):
@@ -202,6 +262,129 @@ def _baseline_indexes(model: dict[str, Any]) -> tuple[dict[str, Any], dict[tuple
     for v in by_qual.values():
         v.sort(key=lambda x: int(x.get("line") or 0))
     return mods, by_name, by_qual
+
+
+_REF_RE = re.compile(r"`([^`]+)`")
+_LS_ID_RE = re.compile(r"(LC-\d{2}|LF-\d{2})")
+
+
+def _ref_tokens(value: Any) -> list[str]:
+    """从架构文档单元格中取出反引号里的真实代码路径（去掉 ::符号 与 :行号）。"""
+    out: list[str] = []
+    for m in _REF_RE.findall(str(value or "")):
+        t = m.strip().split("::", 1)[0].strip()
+        t = re.sub(r":\d+(?:-\d+)?$", "", t)
+        if not t or t.startswith("http"):
+            continue
+        if "/" in t or t.endswith(".py"):
+            out.append(t.lstrip("./"))
+    return out
+
+
+def _resolve_token_files(tokens: list[str], module_files: set[str]) -> list[str]:
+    found: set[str] = set()
+    for t in tokens:
+        if t in module_files:
+            found.add(t)
+            continue
+        if "/" in t:
+            for f in module_files:
+                if f.startswith(t):
+                    found.add(f)
+    return sorted(found)
+
+
+def _build_arch_view(arch: dict[str, Any], modules: list[dict[str, Any]], functions: list[dict[str, Any]]) -> dict[str, Any]:
+    """把架构文档表格与原仓真实模块/函数自动绑定：每行附 _files 与 _func_count。"""
+    module_files = {m["file"] for m in modules}
+    per_file: Counter[str] = Counter(f["file"] for f in functions)
+    out: dict[str, Any] = {}
+    for key, val in arch.items():
+        if key.startswith("_"):
+            continue
+        if isinstance(val, list) and val and isinstance(val[0], dict):
+            rows = []
+            for row in val:
+                toks: list[str] = []
+                for v in row.values():
+                    if isinstance(v, str):
+                        toks.extend(_ref_tokens(v))
+                files = _resolve_token_files(toks, module_files)
+                rows.append({**row, "_files": files[:40], "_func_count": int(sum(per_file.get(f, 0) for f in files))})
+            out[key] = rows
+        else:
+            out[key] = val
+    return out
+
+
+def _build_lc_lf_index(model: dict[str, Any], ring_defs: list[dict[str, Any]]) -> dict[str, Any]:
+    """LC-01…13 / LF-01…15 → 承载它们生命环（来自各环 lc_lf 字段）。"""
+    index: dict[str, dict[str, Any]] = {}
+    for rid in [f"LC-{i:02d}" for i in range(1, 14)] + [f"LF-{i:02d}" for i in range(1, 16)]:
+        index[rid] = {"id": rid, "rings": []}
+    for r in ring_defs:
+        ids = _LS_ID_RE.findall(str(r.get("lc_lf") or ""))
+        for cid in ids:
+            if cid in index:
+                index[cid]["rings"].append(r["code"])
+    return index
+
+
+def _resolve_life_process(model: dict[str, Any], functions: list[dict[str, Any]], rings: dict[str, Any]) -> dict[str, Any]:
+    """42 步关键链路（架构文档附-3.1）逐条绑定当前仓库真实函数；函数若被删除/改名如实记 exists=false。"""
+    by_id = {f["id"]: f for f in functions}
+    by_file_q: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+    by_file_name: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+    for f in functions:
+        by_file_q[(f["file"], f["qualname"])].append(f)
+        by_file_name[(f["file"], f["name"])].append(f)
+    steps: list[dict[str, Any]] = []
+    resolved = 0
+    for s in model.get("key_chain", []):
+        fid = str(s.get("id") or "")
+        f = by_id.get(fid)
+        basis = "id"
+        if f is None or f.get("file") != s.get("file"):
+            cand = by_file_q.get((str(s.get("file") or ""), str(s.get("qualname") or "")))
+            if not cand:
+                cand = by_file_name.get((str(s.get("file") or ""), str(s.get("qualname") or "").split(".")[-1]))
+            f = cand[0] if cand else None
+            basis = "file+qualname"
+        if f is not None:
+            resolved += 1
+        ls = str(f.get("primary_ls")) if f else str(s.get("primary_ls") or "")
+        steps.append({
+            "step": int(s.get("step") or len(steps) + 1),
+            "stage": str(s.get("stage") or ""),
+            "doc_file": str(s.get("file") or ""),
+            "doc_qualname": str(s.get("qualname") or ""),
+            "exists": f is not None,
+            "found_by": basis if f is not None else "",
+            "function_id": f.get("id") if f else "",
+            "file": f.get("file") if f else str(s.get("file") or ""),
+            "qualname": f.get("qualname") if f else str(s.get("qualname") or ""),
+            "name": f.get("name") if f else str(s.get("qualname") or "").split(".")[-1],
+            "line": f.get("line") if f else 0,
+            "signature": f.get("signature") if f else "",
+            "doc": _doc_line(f.get("doc") or "") if f else "",
+            "primary_ls": ls,
+            "life_system": str(f.get("life_system")) if f else str((rings.get(ls) or {}).get("name") or ""),
+        })
+    steps.sort(key=lambda x: x["step"])
+    return {"steps": steps, "total": len(steps), "resolved": resolved, "all_resolved": resolved == len(steps) and len(steps) > 0}
+
+
+def _duplicate_definitions(functions: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """同一文件内完全同签名（同名同参数）的重复定义 = 残留零散。属性 getter/setter 签名不同，不算重复。"""
+    seen: dict[tuple[str, str, str], dict[str, Any]] = {}
+    dups: list[dict[str, Any]] = []
+    for f in functions:
+        key = (f["file"], f["qualname"], str(f.get("signature") or ""))
+        if key in seen:
+            dups.append({"file": f["file"], "qualname": f["qualname"], "line": f["line"], "first_line": seen[key]["line"], "signature": f.get("signature") or ""})
+        else:
+            seen[key] = f
+    return dups
 
 
 def _doc_line(doc: str, limit: int = 110) -> str:
@@ -441,6 +624,10 @@ def scan_root(root: Path, model: dict[str, Any] | None = None) -> dict[str, Any]
 
     mapped = sum(1 for f in functions if f.get("primary_ls") in rings)
     sum_ring_counts = sum(ring_counts.values())
+    dup_defs = _duplicate_definitions(functions)
+    arch_view = _build_arch_view(_load_arch(), modules, functions)
+    lc_lf_index = _build_lc_lf_index(model, ring_defs)
+    life_process = _resolve_life_process(model, functions, rings)
     checks = {
         "all_functions_have_ring": mapped == len(functions),
         "no_orphans": len(orphan_list) == 0,
@@ -449,7 +636,18 @@ def scan_root(root: Path, model: dict[str, Any] | None = None) -> dict[str, Any]
         "cycle_closed": len(cycle_edges) == 10 and all(e["source"] in rings and e["target"] in rings for e in cycle_edges),
         "constraints_present": len(constraints) > 0,
         "architecture_links_present": len(links) > 0,
+        "no_redundant_candidates": len(redundant) == 0,
+        "no_duplicate_definitions": len(dup_defs) == 0,
     }
+    if Path(root).resolve() == ROOT.resolve():
+        # 这两项只对完整仓库（default ROOT）有意义；迷你夹具仓不参与架构主链/文档完备判据
+        checks["life_process_resolved"] = life_process["all_resolved"]
+        checks["arch_model_complete"] = (
+            len(arch_view.get("realms") or []) >= 3 and len(arch_view.get("skandhas") or []) == 5
+            and len(arch_view.get("elements") or []) == 4 and len(arch_view.get("five_phases") or []) == 5
+            and len(arch_view.get("yin_yang") or []) == 14 and len(arch_view.get("lc") or []) == 13
+            and len(arch_view.get("lf") or []) == 15
+        )
     stats = {
         "modules": len(modules), "classes": len(classes), "functions": len(functions),
         "mapped": mapped, "orphans": len(orphan_list), "missing": len(functions) - mapped,
@@ -462,6 +660,12 @@ def scan_root(root: Path, model: dict[str, Any] | None = None) -> dict[str, Any]
         "constraints": len(constraints),
         "parse_errors": len(parse_errors),
         "mapping_basis": dict(Counter(f["mapping_basis"] for f in functions)),
+        "duplicate_definitions": len(dup_defs),
+        "life_process_total": life_process["total"],
+        "life_process_resolved": life_process["resolved"],
+        "arch_lc": len(arch_view.get("lc") or []),
+        "arch_lf": len(arch_view.get("lf") or []),
+        "arch_linked_rows": sum(1 for k in ("realms", "skandhas", "elements", "five_phases", "sheng", "ke", "lc", "lf") for r in (arch_view.get(k) or []) if r.get("_func_count", 0) > 0),
     }
     return {
         "scanned_at": time.time(), "root": str(root), "model_schema": model.get("schema_version"),
@@ -471,6 +675,8 @@ def scan_root(root: Path, model: dict[str, Any] | None = None) -> dict[str, Any]
         "cycle": {"nodes": cycle_nodes, "edges": cycle_edges},
         "improvements": improvements, "redundant": redundant, "redundant_cleaned": baseline_redundant_cleaned,
         "parse_errors": parse_errors[:20],
+        "duplicate_definitions": dup_defs,
+        "arch_model": arch_view, "lc_lf_index": lc_lf_index, "life_process": life_process,
         "_modules": modules, "_classes": classes, "_functions": functions,
     }
 
@@ -530,23 +736,30 @@ def overview(root: Path | None = None, force: bool = False) -> dict[str, Any]:
         "redundant": d["redundant"],
         "redundant_cleaned": d["redundant_cleaned"],
         "parse_errors": d["parse_errors"],
+        "duplicate_definitions": d["duplicate_definitions"],
+        "arch_model": d["arch_model"],
+        "lc_lf_index": d["lc_lf_index"],
+        "life_process": d["life_process"],
     }
 
 
 def query_functions(root: Path | None = None, q: str = "", ring: str = "", tier: str = "",
-                    status: str = "", improvement: str = "", page: int = 1, page_size: int = 50) -> dict[str, Any]:
+                    status: str = "", improvement: str = "", files: str = "", page: int = 1, page_size: int = 50) -> dict[str, Any]:
     d = get_manual(root)
     funcs = d["_functions"]
     ql = (q or "").strip().lower()
     ring = (ring or "").strip()
     tier = (tier or "").strip()
     status = (status or "").strip()
+    file_set = {x.strip() for x in str(files or "").split(",") if x.strip()}
     imp_flag = str(improvement or "").strip().lower() in ("1", "true", "yes", "improved", "has")
     filtered = []
     for f in funcs:
         if ring and f.get("primary_ls") != ring:
             continue
         if tier and f.get("tier") != tier:
+            continue
+        if file_set and f.get("file") not in file_set:
             continue
         if status and f.get("status") != status:
             continue
