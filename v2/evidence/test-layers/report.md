@@ -117,7 +117,7 @@
 - `test_r111_host_scheduler.py` — 5 用例，sha256 `85b911caf5bbde46…`，mtime_ns `1798476919106379000`
 - `test_r112_generation_all_targets.py` — 3 用例，sha256 `cfe9a34dfac79d98…`，mtime_ns `1798387709799555000`
 - `test_r113_life_resilience.py` — 6 用例，sha256 `6557c1c0c3802d40…`，mtime_ns `1798395776227034000`
-- `test_r114_six_slot_contract.py` — 8 用例，sha256 `4618b31dc60f1a07…`，mtime_ns `1798408385615402000`
+- `test_r114_six_slot_contract.py` — 8 用例，sha256 `ca57c14958008afc…`，mtime_ns `1798481053165749000`
 - `test_r114_features_and_governance.py` — 36 用例，sha256 `ac37c708eef75ed1…`，mtime_ns `1798476737984648000`
 - `test_living_system.py` — 12 用例，sha256 `d3435d4e7ff9bab7…`，mtime_ns `1798464300253637000`
 - `test_trading_life_system.py` — 11 用例，sha256 `ceca983e25217f89…`，mtime_ns `1798464545240538000`
