@@ -486,6 +486,7 @@ requirements:
   - 删除 test_runner 后 designer/validator/renderer 仍正常处理后续事件
   - 工作台启动与每次配置变更把画布模型经 UserInputEvent 投递进同一引擎的 8 协议统一体，designer→validator→renderer→dashboard→log→dynamic_graph
     级联更新并在界面协议面板显示真实计数
+  - 工作台每次配置变更在同一引擎上依次驱动设计/校验/编译/渲染/看板/日志/动态图/测试 8 个协议体，8 体均产生真实事件输入输出并可观察计数
   negative_scenarios:
   - 模型缺 ui 时 validator 报 VAL-UI-01；删除 test_runner 后测试结果不再产出但不影响设计器/校验器执行
   expected_observable: 8 协议统一体以统一签名 fn(state, events) 在同一 Engine 中运行并经事件总线级联；移除测试器不影响被测/设计器/校验器执行

@@ -43,6 +43,8 @@ def test_workbench_operations_cascade_through_eight_protocol_bodies_in_same_engi
     assert after["dashboard_frames"] > before["dashboard_frames"]
     assert after["log_total"] > before["log_total"]
     assert after["dynamic_graph_frames"] > before["dynamic_graph_frames"]
+    assert after["compiler_compiles"] > before["compiler_compiles"]
+    assert after["test_requests"] > before["test_requests"]
     # designer state 是真实画布模型；位置与参数来自最新配置，不是前端本地状态
     model = after["bodies"]["designer"]["model"]
     g1 = next(b for b in model["bodies"] if b["id"] == "g1")

@@ -141,6 +141,17 @@ class WorkbenchSession(InterfaceOpsMixin):
                 "subject": "workbench", "meta": {"stream": "design.user_input"},
                 "payload": {"op": "sync", "model": model, "revision": self.change_seq},
             })
+            # 同一引擎上同时驱动编译与测试协议体，使 8 体链路每次变更都完整级联。
+            eng.publish("design.compile_request", {
+                "id": f"ui-compile-{seq}", "seq": seq, "category": "Event", "kind": "CompileRequest",
+                "subject": "workbench", "meta": {"stream": "design.compile_request"},
+                "payload": {"model": model, "revision": self.change_seq},
+            })
+            eng.publish("design.test_request", {
+                "id": f"ui-test-{seq}", "seq": seq, "category": "Event", "kind": "TestRequest",
+                "subject": "workbench", "meta": {"stream": "design.test_request"},
+                "payload": {"model": model, "revision": self.change_seq},
+            })
             self._protocol_rt["dispatch"](tick=False)
             self._protocol_sync_err = None
         except Exception as exc:
@@ -239,14 +250,15 @@ class WorkbenchSession(InterfaceOpsMixin):
             self.change_seq += 1
             self.changed_at_ms = time.time() * 1000.0
             st = self.state()
+            # 先同步渲染帧与 8 协议统一体，再广播 SSE，避免客户端刷新时读到旧 revision。
+            self._sync_render_config()
+            self._sync_protocol_config()
             msg = {"type": "state", "seq": self.change_seq, "event_ts_ms": self.changed_at_ms, "state": st}
             for q in list(self._subs):
                 try:
                     q.put_nowait(msg)
                 except Exception:
                     pass
-        self._sync_render_config()
-        self._sync_protocol_config()
         return st
 
     # ------------------------------------------------------------ 配置/计划/运行视图
