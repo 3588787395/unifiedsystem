@@ -4,9 +4,9 @@
   "resolve_commit": "git rev-parse stable-candidate-r60^{commit}",
   "scope": "R60 audit fixes: 承接 VERDICT-103-r59-program-audit 与 mentor-r59-audit-20261229 可工程闭环项——N1/M59-03 G5 探针改读三层新路径并递归扫描静态 JS、隔离重跑刷新结果+防漂移 pytest；N2/M59-08 活动文档旧扁平 prose 修正；M59-04 checklist/tasks 改真实 LOCK_MISMATCH 106 口径；M59-05 pointer 口径冲突修正；M59-09 lock.py 锁红不短路审批覆盖对照+测试；N3 V10 探针预热/多批采样/首跑尖峰恢复；audit README 登记 VERDICT-103 与导师 R59 审核原件；刷新 claims/test_first/test-layers/reproduce 基线与哈希链；全量 pytest 993 passed、0 failed/0 error 与正式门禁全绿；冻结核心/人类审批/外部向量/托管 CI 不越权不代签；稳定版仍 FAIL。",
   "seal_lock_sha256": "a7aeaaf93d61d0d411753c5c8b2afb41ea06b1861ecd574389a0270831574e48",
-  "manifest_sha256": "9132004b7818b432d2d1a70afeb6eca171887714b26681b04008753d02bf8c92",
+  "manifest_sha256": "e7aac32e0934ab6212ded874dfd2da16f177fc0a2b8000d108ffc538de1c28bf",
   "manifest_file": "v2/evidence/stable-review/MANIFEST.json",
-  "reproduce_expected_sha256": "23cd9eb21291c3d73cef721e20a536c53289e2215868466becf9e44eb7a28817",
+  "reproduce_expected_sha256": "1a446049a1722b455dc1a27aa3a817284cb3fd06111ff5110f2554955d9c6a1a",
   "hosted_archive": null,
   "invalidated_by": [
     "any commit not reachable from the candidate tag, except designated archive-only descendant commits whose diff against the candidate tag touches only v2/evidence/progress-archives/<round>/ (approved archive chain, e.g. r59 HEAD 67abc44ad06e8a91e4742040876eff518126f2ff for stable-candidate-r59; same rule applies to r60 archive-only HEAD)",
@@ -41,6 +41,6 @@
   "r58_archive_note": "r58 归档以候选 tag stable-candidate-r58 为源由 progress_archive.py 生成，SEAL-MANIFEST.resolved_commit 机械等于 git rev-parse stable-candidate-r58^{commit}；tar 对 tag 树除归档目录外逐文件 sha256 0 mismatch，不含 .pytest_cache、seal_lock_unchanged=true、mutated_approvals_or_seal=false；归档重录提交是 tag 的仅归档子提交，不移动 tag；最终以磁盘 SEAL-MANIFEST/ARCHIVE.sha256 实测为准。",
   "r59_note": "R59: 登记 VERDICT-102；清理 FUSE 运行期残留；P2-2 前端三层物理拆分实施（physical_split=true，9 文件迁移，活动引用/归属表/测试/test-first 同步，历史原件与锁/审批不改）；刷新 claims/test_first/test-layers/reproduce 链；全量 pytest 991 passed、门禁全绿；稳定版 FAIL（人类终审/外部 G1G2/R59 托管 CI/冻结核心人类审批仍开放）。",
   "r59_archive_note": "r59 归档以候选 tag stable-candidate-r59 为源由 progress_archive.py 生成，SEAL-MANIFEST.resolved_commit 机械等于 git rev-parse stable-candidate-r59^{commit}；tar 对 tag 树除归档目录外逐文件 sha256 0 mismatch，不含 .pytest_cache、seal_lock_unchanged=true、mutated_approvals_or_seal=false；归档重录提交是 tag 的仅归档子提交，不移动 tag；最终以磁盘 SEAL-MANIFEST/ARCHIVE.sha256 实测为准。",
-  "r60_note": "R60: 修复 VERDICT-103 N1/N2/N3 与 mentor M59-03/04/05/08/09；G5 探针三层新路径+隔离重跑+防漂移 pytest；活动 prose 旧路径清理；checklist/tasks 真实 LOCK_MISMATCH 106；pointer 口径修正；lock.py 锁红 approval_coverage 对照；V10 预热/多批采样/尖峰恢复；audit README 登记 VERDICT-103/mentor-r59-audit（原件不改）；全量 pytest 993 passed；稳定版 FAIL（人类/外部/托管 CI/冻结核心审批仍开放）。",
+  "r60_note": "R60: 修复 VERDICT-103 N1/N2/N3 与 mentor M59-03/04/05/08/09；G5 探针三层新路径+隔离重跑+防漂移 pytest；活动 prose 旧路径清理；checklist/tasks 真实 LOCK_MISMATCH 106；pointer 口径修正；lock.py 锁红 approval_coverage 对照；V10 预热/多批采样/尖峰恢复；audit README 登记 VERDICT-103/mentor-r59-audit（原件不改）；全量 pytest 993 passed；稳定版 FAIL（人类/外部/托管 CI/冻结核心审批仍开放）。 clean-clone c530c354 实测 993 passed/407.82s，V10 首批尖峰 33.17ms 于第2批恢复（15.63ms max），lock 106 项。",
   "r60_archive_note": "r60 归档以候选 tag stable-candidate-r60 为源由 progress_archive.py 生成，SEAL-MANIFEST.resolved_commit 机械等于 git rev-parse stable-candidate-r60^{commit}；tar 对 tag 树除归档目录外逐文件 sha256 0 mismatch，不含 .pytest_cache、seal_lock_unchanged=true、mutated_approvals_or_seal=false；归档重录提交是 tag 的仅归档子提交，不移动 tag；最终以磁盘 SEAL-MANIFEST/ARCHIVE.sha256 实测为准。"
 }

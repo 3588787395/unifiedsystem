@@ -83,6 +83,7 @@
   - tracked/runtime/trading_data.py (新增)
   - tracked/runtime/viz_test_runner.py (新增)
   - tracked/tools/ci_r1_r7.py
+  - tracked/tools/doc_drift_audit.py
   - tracked/tools/docs_clause_matrix.py (新增)
   - tracked/tools/effect_review.py (新增)
   - tracked/tools/four_entry_worker.py
@@ -96,6 +97,7 @@
   - tracked/tools/t28_behavior_compare.py
   - tracked/tools/test_layers_report.py
   - tracked/tools/ui_e2e_browser.py
+  - tracked/tools/v10_latency_probe.py
   - tracked/tools/verify_living_system.py (新增)
   - tracked/tools/verify_trading_life.py (新增)
   - tracked/ui/boundary.py
@@ -122,7 +124,7 @@ independence_rc=0
 {"status": "WAITING_EXTERNAL_INPUT", "ok": false, "checks_total": null, "passed": null, "failed": null}
 external_ref_rc=0
 == V10 probe ==
-{"limit_ms": 25.0, "median_ms": <measured>, "p95_ms": <measured>, "max_ms": <measured>, "all_under_limit": true, "rounds": 30, "attempts_used": 1, "transient_spikes_recovered": false}
+{"limit_ms": 25.0, "median_ms": <measured>, "p95_ms": <measured>, "max_ms": <measured>, "all_under_limit": true, "rounds": 30, "attempts_used": 2, "transient_spikes_recovered": true, "first_attempt_all_under_limit": false, "first_attempt_max_ms": <measured>, "first_attempt_spike_recovered": true, "median_of_attempt_medians_ms": <measured>}
 v10_rc=0
 == full pytest (about 3 min) ==
 ........................................................................ [  7%]
@@ -138,7 +140,8 @@ v10_rc=0
 ........................................................................ [ 79%]
 ........................................................................ [ 87%]
 ........................................................................ [ 94%]
-.......................................................                  [100%]
-991 passed in <time>
+.........................................................                [100%]
+993 passed in <time>
 pytest_rc=0
+RC=0
 rc=0
