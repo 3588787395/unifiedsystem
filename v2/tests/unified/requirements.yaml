@@ -824,6 +824,8 @@ requirements:
     完全一致，生命周期六态审计按入口来源记录
   - 定义修改/删除返回 diff、理由、影响分析与风险标记并写入审计；Draft 内容变更同步 payload_digest，已发布/已校验后的修改新开 Draft
     版本，禁止复用旧版本测试证据
+  - CLI 子命令 v2/cli.py definition、HTTP 入口 v2/terminal/server.py /api/definition 与旧
+    four_entry_worker 均薄委托到同一 Definition API/事务/生命周期，不再走旧业务 Python 生成链
   negative_scenarios:
   - 缺失 Program 资源/参数违反 paramSchema 时 validate 返回 ok=False 与结构化 code/where/layer，generate
     拒绝产出
@@ -840,6 +842,7 @@ requirements:
   - v2/tests/unified/test_p5_four_entry.py::test_four_entries_independent_processes_same_hashes_and_lifecycle_source
   - v2/tests/unified/test_p5_four_entry.py::test_definition_api_rejects_skip_ai_forbidden_and_direct_publish
   - v2/tests/unified/test_p5_four_entry.py::test_definition_change_reports_diff_impact_risks_and_post_publish_edit_opens_new_draft
+  - v2/tests/unified/test_p5_four_entry.py::test_cli_terminal_and_legacy_worker_all_route_through_definition_api
   status: implemented
 - requirement_id: RQ-UI-REAL-WORKBENCH-001
   doc: docs/deepseek_txt_20261123_2962bd.txt

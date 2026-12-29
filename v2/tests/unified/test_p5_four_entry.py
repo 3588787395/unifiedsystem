@@ -123,3 +123,60 @@ def test_definition_change_reports_diff_impact_risks_and_post_publish_edit_opens
     assert any("删除定义" in x for x in d["change"]["risks"])
     assert d["lifecycle"]["state"] == "Archived"
     assert any(a["action"] == "definition_delete" for a in s.audit("definition_delete")["rows"])
+
+
+def _free_port_pair():
+    import socket
+    for port in range(22000, 26000):
+        socks = []
+        try:
+            for p in (port, port + 1):
+                s = socket.socket(); s.bind(("127.0.0.1", p)); socks.append(s)
+            return port
+        except OSError:
+            continue
+        finally:
+            for s in socks:
+                s.close()
+    raise RuntimeError("no free port pair")
+
+
+def test_cli_terminal_and_legacy_worker_all_route_through_definition_api(tmp_path):
+    import types
+    import urllib.request
+    from v2.terminal.server import ExportSink, TerminalServer
+    payload = {"body_id": "g1", "patch": {"params": {"limit": 7}}}
+    pf = tmp_path / "payload.json"; pf.write_text(json.dumps(payload), encoding="utf-8")
+    # 1) v2/cli.py definition
+    cfg1 = tmp_path / "cfg-cli"; _cfg(cfg1)
+    cp = subprocess.run([sys.executable, str(ROOT / "v2/cli.py"), "definition", "--config-dir", str(cfg1),
+                         "--payload-file", str(pf)], cwd=str(ROOT), capture_output=True, text=True, timeout=120)
+    assert cp.returncode == 0, cp.stdout[-400:] + cp.stderr[-400:]
+    out1 = json.loads(cp.stdout.strip().splitlines()[-1])
+    assert out1["ok"] is True and out1["source"] == "cli"
+    assert out1["lifecycle"]["state"] == "Published"
+    assert all(a["source"] == "cli" for a in out1["lifecycle"]["history"])
+    # 2) terminal/server.py /api/definition
+    cfg2 = tmp_path / "cfg-http"; _cfg(cfg2)
+    port = _free_port_pair()
+    srv = TerminalServer(ExportSink(), port=port, workbench=types.SimpleNamespace(config_dir=cfg2)).start()
+    try:
+        url = f"http://127.0.0.1:{port}/api/definition"
+        req = urllib.request.Request(url, data=json.dumps({**payload, "method": "runPipeline", "source": "api",
+                                                           "actor": "http-user"}).encode("utf-8"),
+                                     headers={"Content-Type": "application/json"}, method="POST")
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            out2 = json.loads(resp.read().decode("utf-8"))
+        assert out2["ok"] is True and out2["source"] == "api"
+        assert out2["lifecycle"]["state"] == "Published"
+        assert all(a["source"] == "api" for a in out2["lifecycle"]["history"])
+    finally:
+        srv.stop()
+    # 3) legacy tools/four_entry_worker.py now delegates to unified Definition API pipeline
+    cfg3 = tmp_path / "cfg-worker"; _cfg(cfg3)
+    cp2 = subprocess.run([sys.executable, str(ROOT / "v2/tools/four_entry_worker.py"), "--entry", "cli",
+                          "--config-dir", str(cfg3), "--payload-file", str(pf)],
+                         cwd=str(ROOT), capture_output=True, text=True, timeout=120)
+    assert cp2.returncode == 0, cp2.stdout[-400:] + cp2.stderr[-400:]
+    out3 = json.loads(cp2.stdout.strip().splitlines()[-1])
+    assert out3["ok"] is True and out3["lifecycle"]["state"] == "Published"

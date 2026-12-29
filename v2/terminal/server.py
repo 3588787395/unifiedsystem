@@ -343,7 +343,7 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
         if callable(note):
             note()
         path = self.path.split("?")[0]
-        if not path.startswith("/api/workbench/"):
+        if not path.startswith("/api/workbench/") and path != "/api/definition":
             self._json({"ok": False, "detail": "unknown endpoint"}, 404)
             return
         wb = getattr(self.server, "workbench", None)
@@ -357,6 +357,23 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
             self._json({"ok": False, "detail": f"JSON 解析失败: {exc}"}, 400)
             return
         try:
+            if path == "/api/definition":
+                from ..meta.definition_api import DefinitionAPI
+                from ..tools.program_workbench_app import DEFAULT_PROGRAMS, WorkbenchSession
+                lock = getattr(self.server, "_definition_lock", None)
+                if lock is None:
+                    lock = threading.Lock()
+                    self.server._definition_lock = lock
+                with lock:
+                    sess = getattr(self.server, "definition_session", None)
+                    if sess is None:
+                        sess = WorkbenchSession(Path(wb.config_dir), programs_dir=DEFAULT_PROGRAMS)
+                        self.server.definition_session = sess
+                    api = DefinitionAPI(sess, source=str(data.get("source") or "api"),
+                                        actor=str(data.get("actor") or "terminal-user"))
+                    result = api.call(str(data.get("method") or "runPipeline"), data)
+                self._json(result, 200 if result.get("ok") else 422)
+                return
             if path == "/api/workbench/validate":
                 result = wb.designer_dispatch("validate", data)
                 if not result.get("ok") and callable(getattr(self.server, "on_reject", None)):

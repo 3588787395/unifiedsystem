@@ -412,9 +412,35 @@ def _hint(rules: dict[str, bool]) -> str:
     return "；".join(hints)
 
 
+
+def cmd_definition(args: argparse.Namespace) -> int:
+    """P5 统一 CLI 入口：经 Definition API 走同一事务/生命周期，不再走旧业务生成链。"""
+    from v2.meta.definition_api import DefinitionAPI
+    from v2.tools.program_workbench_app import DEFAULT_PROGRAMS, WorkbenchSession
+    payload = {}
+    if getattr(args, "payload_file", None):
+        payload = json.loads(Path(args.payload_file).read_text(encoding="utf-8"))
+    if getattr(args, "body_id", None):
+        payload["body_id"] = args.body_id
+    method = str(payload.pop("method", None) or getattr(args, "method", None) or "runPipeline")
+    cfg = Path(args.config_dir) if getattr(args, "config_dir", None) else CONFIG_DIR
+    session = WorkbenchSession(cfg, programs_dir=DEFAULT_PROGRAMS)
+    api = DefinitionAPI(session, source="cli", actor="cli")
+    res = api.call(method, payload)
+    res.setdefault("source", "cli")
+    print(json.dumps(res, ensure_ascii=False))
+    return 0 if res.get("ok") else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="v2", description="统一体系统 v2 驾驶舱")
     sub = parser.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("definition", help="经统一 Definition API 执行定义管线")
+    p.add_argument("--config-dir", default=None)
+    p.add_argument("--payload-file", default=None)
+    p.add_argument("--method", default="runPipeline")
+    p.add_argument("--body-id", default=None)
+    p.set_defaults(fn=cmd_definition)
     for name, fn in (("check", cmd_check), ("apply", cmd_apply), ("verify", cmd_verify), ("render", cmd_render), ("run", cmd_run)):
         p = sub.add_parser(name)
         if name == "run":
