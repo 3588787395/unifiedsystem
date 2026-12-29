@@ -4,9 +4,9 @@
   "resolve_commit": "git rev-parse stable-candidate-r61^{commit}",
   "scope": "R61 audit fixes: 承接 VERDICT-104-r60-final 可工程闭环项——P2-NOTE-1 spec.md:268 历史快照末尾跨层当前口径注记（不改写历史事实/引文，404 条金句行号精确）；P2-NOTE-2 lock.py 无基线优先 reason_class=baseline_missing（缺可信基线无法比对，fail-closed exit=1）并保留并列磁盘差量口径（reason_detail.disk_change_reason_class=disk_changed_lock_not_resealed），checklist/tasks 措辞统一并补回归/CLI 测试；P2-LIM-2 本机 Chromium 完整走查证据 v2/evidence/h-wb-r61-20261229/（H 25/25、WB 14/14、VIZ 4/4、console/page error 0、exit 0；lead 侧最新证据，不冒充 reviewer 独立回放）；audit README 登记 VERDICT-104 原件/MANIFEST/rerun 入仓（原件不改字节）；刷新 claims/test_first/test-layers/reproduce 基线与哈希链；全量 pytest 994 passed、0 failed/0 error 与正式门禁全绿；冻结核心/人类审批/外部向量/托管 CI 不越权不代签；稳定版仍 FAIL。",
   "seal_lock_sha256": "a7aeaaf93d61d0d411753c5c8b2afb41ea06b1861ecd574389a0270831574e48",
-  "manifest_sha256": "b34e61233f8f5b09eb431ad5261187a007956a2f8429d6f6ca43fa1d964cff18",
+  "manifest_sha256": "f878d7ff5f263896badbece9dad2df2da66c9795c8f420eee4eb865f01638246",
   "manifest_file": "v2/evidence/stable-review/MANIFEST.json",
-  "reproduce_expected_sha256": "f00e83a65bd263f3ee8f721958fb53188bc8177dc718e3c16329cd1191a860e1",
+  "reproduce_expected_sha256": "362a291b887715ace90179f04bb511160dbea96dc9f6e5f895d8adce0e984804",
   "hosted_archive": null,
   "invalidated_by": [
     "any commit not reachable from the candidate tag, except designated archive-only descendant commits whose diff against the candidate tag touches only v2/evidence/progress-archives/<round>/ (approved archive chain, e.g. r60 archive-only HEAD 0d33bad940a1e957e65343e1c985e149b05693bb for stable-candidate-r60; same rule applies to r61 archive-only HEAD)",

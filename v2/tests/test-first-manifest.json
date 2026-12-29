@@ -1,5 +1,5 @@
 {
-  "generated_at": 1798538348.8740056,
+  "generated_at": 1798539942.0294292,
   "rule": "test mtime_ns <= impl mtime_ns 且双方 sha256 留档；违反由 check 拒绝并定位",
   "entries": [
     {
@@ -1023,9 +1023,9 @@
       "test": "v2/tests/test_r33_delivery_packets.py",
       "impl": "v2/evidence/stable-review/STABLE-HUMAN-REVIEW-PACKET.md",
       "test_sha256": "07f296b1a2cb123f7edf0be710dbbc7468899f665e3332698b3211ecf9843312",
-      "impl_sha256": "3211b4191f7d6c78e11d90d93eafb8d816f6823e090b9cfabbcff7727a33d8ce",
+      "impl_sha256": "782ce348bb8a45eb0b14c112c9015c2efd3979ce1d535f9808ad999a5638ae3b",
       "test_mtime_ns": 1797905344550274000,
-      "impl_mtime_ns": 1798538252973542000,
+      "impl_mtime_ns": 1798539917176375000,
       "order_ok_at_record": true
     },
     {
@@ -1257,9 +1257,9 @@
       "test": "v2/tests/test_r52_audit_fixes.py",
       "impl": "v2/evidence/audit/claims/CLAIMS-MAP.json",
       "test_sha256": "6db4267a35d3cfe90d3d1b86f9d9c90dffbb31c99a77af880544ed3bb6391a85",
-      "impl_sha256": "4755d54363ec2729e2e7b61b5f9f3eee9c8d3e0f24fe7f99ef00156b3f8aeec4",
+      "impl_sha256": "da47449dd2077f211e7b99da296511a4a684347828392006cbf47ff7152d386d",
       "test_mtime_ns": 1798476959756838000,
-      "impl_mtime_ns": 1798538281460511000,
+      "impl_mtime_ns": 1798539940908135000,
       "order_ok_at_record": true
     },
     {
