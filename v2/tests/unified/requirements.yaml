@@ -622,7 +622,7 @@ requirements:
   test_ids:
   - v2/tests/unified/test_arch_gate.py::test_core_boundary_artifact_hash_and_delete_check_really_reject
   status: not-implemented
-  gap_note: 自锁机制/核心基线/人类审批尚未启用；arch_gate 仅薄门禁
+  gap_note: 最小自锁基线模块/核心哈希基线/arch_gate self-lock 五层自动检查已实现并通过（RQ-LOCK-BASELINE-AUTO-001）；高风险核心变更的 L5 人类审批和 ≥2 人签署尚未完成，不代签
 - requirement_id: RQ-DOC-TXT-20261212-200115
   doc: docs/deepseek_txt_20261212_200115.txt
   line_start: 21
@@ -827,4 +827,25 @@ requirements:
     侧栏 #structures 文本包含 events/functions/groups/layers/notes'
   test_ids:
   - v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
+  status: implemented
+- requirement_id: RQ-LOCK-BASELINE-AUTO-001
+  doc: docs/deepseek_txt_20261211_e6f37a.txt
+  line_start: 462
+  line_end: 466
+  quote: 元自锁本身也需要保护。这会无限递归。解法：最小自锁基线。 ... 规模 ≤200 行
+  architecture_capability: 最小自锁基线（158 行，≤200）：L1 冻结类型锁（6 骨架/8 协议/11 模块/8 信封/4 定时/8 资源方法）、L2 核心哈希基线+meta import 白名单+B 禁止清单扫描、L3
+    行为证据目录检查、L4 运行时信封/定时断言；L5 人工审批如实标 pending 不代签
+  behavior_scenarios:
+  - 真实仓库 run_self_lock 返回 failures=[]、approval_pending=true、uncovered 含 L5 人工审批未完成
+  - arch_gate self-lock 输出 GateReport 且通过；基线覆盖 15 个核心文件哈希
+  negative_scenarios:
+  - 篡改 v2/core/protocol.py 一字节 → L2 哈希基线拒绝
+  - meta_body 新增 from ..seal 越界依赖被 L2 import 白名单拒绝
+  - 业务 kind/exec/eval 文本被 B 禁止清单命中
+  - 8 协议加 FP9 → L1 类型锁拒绝；缺字段事件被 L4 运行时断言拦截
+  expected_observable: self_lock.run_self_lock dict 含 checks/failures/approval_pending；篡改临时副本根目录时对应层返回明确失败文本；人工审批不伪造成通过
+  test_ids:
+  - v2/tests/unified/test_p5_self_lock.py::test_real_repo_self_lock_passes_auto_layers_and_reports_human_approval_pending
+  - v2/tests/unified/test_p5_self_lock.py::test_tampered_baseline_and_forbidden_meta_are_rejected
+  - v2/tests/unified/test_p5_self_lock.py::test_l1_type_lock_and_l4_runtime_assertion_detect_tamper
   status: implemented

@@ -314,7 +314,7 @@ def run_test_evidence(root: Path = ROOT, run: bool = True) -> dict[str, Any]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="arch_gate.py")
     ap.add_argument("stage", choices=["requirements", "core-boundary", "artifact-hash", "delete-check",
-                                      "zero-core-diff", "test-evidence"])
+                                      "zero-core-diff", "test-evidence", "self-lock"])
     ap.add_argument("--root", default=str(ROOT))
     ap.add_argument("--no-run", action="store_true")
     args = ap.parse_args(argv)
@@ -329,8 +329,13 @@ def main(argv: list[str] | None = None) -> int:
         report = run_delete_check(root)
     elif args.stage == "zero-core-diff":
         report = run_zero_core_diff(root)
-    else:
+    elif args.stage == "test-evidence":
         report = run_test_evidence(root, run=not args.no_run)
+    elif args.stage == "self-lock":
+        if str(root) not in sys.path:
+            sys.path.insert(0, str(root))
+        from v2.seal.self_lock import run_self_lock
+        report = run_self_lock(root)
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0 if not report["failures"] else 1
 
