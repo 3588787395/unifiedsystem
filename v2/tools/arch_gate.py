@@ -167,6 +167,26 @@ def run_requirements(root: Path = ROOT) -> dict[str, Any]:
     uncovered = sorted(d.name for d in docs if d.name not in covered_docs)
     if uncovered:
         failures.append(f"30 份 docs 未全覆盖：仍有 {len(uncovered)} 份未登记")
+    # 无孤儿测试：v2/tests/unified/test_*.py 的每个行为测试必须挂接至少一条需求
+    referenced = set()
+    for row in rows:
+        if isinstance(row, dict):
+            for tid in (row.get("test_ids") or []):
+                if isinstance(tid, str) and "::" in tid:
+                    referenced.add(tid)
+    all_tests: set[str] = set()
+    # arch_gate 自身的门禁自测不是设计要求行为测试，不挂需求（否则 test-evidence 递归执行自身）
+    gate_self_tests = {"test_arch_gate.py"}
+    for tp in sorted((root / "v2" / "tests" / "unified").glob("test_*.py")):
+        if tp.name in gate_self_tests:
+            continue
+        relp = tp.relative_to(root).as_posix()
+        for m in re.finditer(r"^def (test_[A-Za-z0-9_]+)\s*\(", tp.read_text(encoding="utf-8"), flags=re.M):
+            all_tests.add(f"{relp}::{m.group(1)}")
+    orphans = sorted(all_tests - referenced)
+    if orphans:
+        failures.append(f"孤儿测试未被任何需求条目挂接: {orphans[:5]}（共 {len(orphans)} 个）")
+    checks.append({"name": "orphan_tests", "count": len(orphans)})
     # 错误码表校验
     rc_path = root / "v2" / "seal" / "rule_codes.json"
     if not rc_path.exists():

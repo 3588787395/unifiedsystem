@@ -60,7 +60,7 @@ def generate_packet(root: Path = ROOT, out_dir: Path | None = None,
     reports = collect_gate_reports(root, stages)
     req_report = reports.get("requirements") or arch_gate.run_requirements(root)
     req_checks = req_report.get("checks") or []
-    counts = next((c for c in req_checks if "count" in c), {})
+    counts = next((c for c in req_checks if c.get("name") == "requirements_count"), {})
     uncovered = sorted({u for r in reports.values() for u in (r.get("uncovered_clauses") or [])})
     failures = {k: list(v.get("failures") or []) for k, v in reports.items() if v.get("failures")}
     approval_pending = any("L5" in str(u) or "人工审批" in str(u) for u in uncovered)

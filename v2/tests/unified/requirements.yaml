@@ -44,6 +44,7 @@ requirements:
   - 传入其他 body 所有的 SixSlotState 被 owner 校验拒绝
   test_ids:
   - v2/tests/unified/test_p1_effects.py::test_execute_does_not_mutate_input_state_and_write_is_owner_checked
+  - v2/tests/unified/test_p1_effects.py::test_undeclared_state_field_rejected
   status: implemented
   expected_observable: 解释器经固定原语更新 L/S/C 槽并返回新状态，调用方旧状态不被回写
 - requirement_id: RQ-SIXSLOT-PRIMITIVES-001
@@ -59,6 +60,7 @@ requirements:
   test_ids:
   - v2/tests/unified/test_p1_interpreter.py::test_folded_call_child_uses_c_slot_and_persists_child_state
   - v2/tests/unified/test_p1_effects.py::test_for_each_bound_rejects_oversized_list
+  - v2/tests/unified/test_p1_interpreter.py::test_window_max_keeps_latest_three_and_emit_reads_state
   status: implemented
   expected_observable: put/inc/append/stat_inc/transition/emit/call_child 由解释器执行并留下可观察事件/状态
 - requirement_id: RQ-PORT-DECLARED-001
@@ -119,6 +121,7 @@ requirements:
   test_ids:
   - v2/tests/unified/test_p1_program_resource.py::test_library_exposes_resource_protocol_eight_fields_and_compiles
   - v2/tests/unified/test_p1_program_resource.py::test_resource_compile_rejects_output_not_provided
+  - v2/tests/unified/test_p1_effects.py::test_params_schema_type_required_and_range
   status: implemented
   expected_observable: 加载 operator.window_guard.yaml 得到 8 方法协议视图，声明式程序按 paramSchema
     校验后编译
@@ -136,6 +139,8 @@ requirements:
   - v2/tests/unified/test_p2_compiler.py::test_depth_and_layer_capacity_rejected
   - v2/tests/unified/test_p2_compiler.py::test_duplicate_global_id_rejected
   - v2/tests/unified/test_p2_config_tree.py::test_loads_recursive_children_directories_and_keeps_paths
+  - v2/tests/unified/test_p2_config_tree.py::test_child_id_defaults_to_child_directory_name
+  - v2/tests/unified/test_p2_config_tree.py::test_inline_children_and_children_dir_conflict_rejected
   status: implemented
   expected_observable: 配置目录递归 children 加载后经编译器保留层级并可安装运行（折叠子体在父 C 槽）
 - requirement_id: RQ-REFACTOR-FOLD-EXPAND-001
@@ -159,6 +164,7 @@ requirements:
   - v2/tests/unified/test_p2_compiler.py::test_pure_container_uncovered_parent_subscription_rejected
   - v2/tests/unified/test_p2_compiler.py::test_pure_container_with_state_timer_or_produce_rejected
   - v2/tests/unified/test_p2_config_to_runtime.py::test_config_tree_directory_end_to_end_runs_real_engine
+  - v2/tests/unified/test_p2_compiler.py::test_forward_map_to_unsubscribed_child_rejected
   status: implemented
   expected_observable: 同时含折叠/展开子体的父体产出 2 个运行单元，折叠子体 state_slot 为 C.<id>，展开子体独立注册
 - requirement_id: RQ-TIMER-T1-T7-001
@@ -179,6 +185,7 @@ requirements:
   - v2/tests/unified/test_p2_timer.py::test_update_is_atomic_and_rejects_invalid_without_mutating
   - v2/tests/unified/test_p2_timer.py::test_timer_heap_snapshot_explicitly_rejected
   - v2/tests/unified/test_p2_program_engine.py::test_timer_spec_installed_and_tick_routes_timer_event_to_program
+  - v2/tests/unified/test_p1_interpreter.py::test_timer_event_drains_explicit_queue_not_input_event
   status: implemented
   expected_observable: 触发后堆中已有 next=now+interval，step 不等待；next>end_time 不再续订
 - requirement_id: RQ-VERSION-MIGRATION-001
@@ -196,6 +203,7 @@ requirements:
   - v2/tests/unified/test_p2_snapshot_migration.py::test_multi_step_migration_runs_in_order_and_is_replayable
   - v2/tests/unified/test_p2_snapshot_migration.py::test_missing_intermediate_step_cycle_and_no_progress_rejected
   - v2/tests/unified/test_p2_snapshot_migration.py::test_current_version_skips_migrations_and_rejects_downgrade
+  - v2/tests/unified/test_p2_snapshot_migration.py::test_legacy_callable_migrates_directly_and_bad_entry_rejected
   status: implemented
   expected_observable: 1.0→2.0→3.0 按序执行，两次恢复字节一致；当前版本直接解码跳过迁移
 - requirement_id: RQ-PROGRAM-ENGINE-INTEGRATION-001
@@ -217,6 +225,7 @@ requirements:
   - v2/tests/unified/test_p2_program_engine.py::test_snapshot_and_restore_roundtrip_uses_bytes_and_preserves_version
   - v2/tests/unified/test_p2_program_engine.py::test_install_is_all_or_nothing_on_bad_stream_contract_or_duplicate
   - v2/tests/unified/test_p2_config_to_runtime.py::test_config_tree_directory_end_to_end_runs_real_engine
+  - v2/tests/unified/test_p2_compiler.py::test_compile_is_deterministic_and_plan_immutable
   status: implemented
   expected_observable: 配置目录声明式 program 安装后真实事件流更新六槽状态并产出 out 事件；快照字节往返恢复
 - requirement_id: RQ-EVENT-BUS-E1-E8-001
@@ -517,6 +526,7 @@ requirements:
   - v2/tests/unified/test_p4_lifecycle.py::test_skip_and_backward_transitions_rejected_without_state_change
   - v2/tests/unified/test_p4_lifecycle.py::test_missing_or_false_evidence_rejected_atomic
   - v2/tests/unified/test_p4_config_transaction.py::test_candidate_isolation_validation_atomic_publish_and_rollback
+  - v2/tests/unified/test_p4_lifecycle.py::test_invalid_source_duplicate_draft_and_unknown_item_rejected
   status: implemented
 - requirement_id: RQ-DOC-TXT-20261209-23E3DE
   doc: docs/deepseek_txt_20261209_23e3de.txt
@@ -670,6 +680,7 @@ requirements:
   expected_observable: 核心改动必须经门禁与基线审批
   test_ids:
   - v2/tests/unified/test_arch_gate.py::test_core_boundary_artifact_hash_and_delete_check_really_reject
+  - v2/tests/unified/test_p5_review_packet.py::test_review_packet_is_unsigned_and_binds_current_commit_and_real_gates
   status: not-implemented
   gap_note: 最小自锁基线模块/核心哈希基线/arch_gate self-lock 五层自动检查已实现并通过（RQ-LOCK-BASELINE-AUTO-001）；高风险核心变更的
     L5 人类审批和 ≥2 人签署尚未完成，不代签

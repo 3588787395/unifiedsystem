@@ -45,6 +45,12 @@ def test_requirements_gate_rejects_missing_docs_and_fake_quote(tmp_path):
     (root / "v2" / "tests" / "unified" / "requirements.yaml").write_text(yaml.safe_dump(req, allow_unicode=True), encoding="utf-8")
     report3 = arch_gate.run_requirements(root)
     assert any("测试函数不存在" in f for f in report3["failures"])
+    # 孤儿测试（存在但未被任何需求挂接）→ 拒绝
+    req["requirements"][0]["test_ids"] = ["v2/tests/unified/t.py::test_x"]
+    (root / "v2" / "tests" / "unified" / "requirements.yaml").write_text(yaml.safe_dump(req, allow_unicode=True), encoding="utf-8")
+    (root / "v2" / "tests" / "unified" / "test_orphan.py").write_text("def test_orphan():\n    assert True\n", encoding="utf-8")
+    report4 = arch_gate.run_requirements(root)
+    assert any("孤儿测试" in f and "test_orphan" in f for f in report4["failures"])
 
 
 def test_core_boundary_artifact_hash_and_delete_check_really_reject(tmp_path):
