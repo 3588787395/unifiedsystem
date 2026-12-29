@@ -393,7 +393,7 @@ class BackpressureEngine(Engine):
                 _t0 = _time.perf_counter()
                 state, out = body.fn(body, event, self)
                 elapsed_ms = round((_time.perf_counter() - _t0) * 1000.0, 4)
-                state, out = self._state_transition(body_id, body, event, prev_state, state, out)
+                state, out = self.observer.transition(self, body_id, body, event, prev_state, state, out)
                 body.state = state
                 observed_outputs = []
                 for out_item in out:

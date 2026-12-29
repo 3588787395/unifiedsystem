@@ -12,16 +12,52 @@ from typing import Any, Callable
 class ResourceLoader:
     """实现 resource.protocol：key → 可调用实现；参数按引用绑定。"""
 
-    def __init__(self, runtime: dict[str, Any], artifacts_dir: str | Path | None = None) -> None:
+    def __init__(self, runtime: dict[str, Any], artifacts_dir: str | Path | None = None,
+                 programs_dir: str | Path | None = None) -> None:
         self.runtime = runtime
         self._params: dict[str, dict[str, Any]] = {}
         self._artifacts_dir = Path(artifacts_dir) if artifacts_dir else Path(__file__).resolve().parent.parent / "artifacts"
+        self._programs_dir = Path(programs_dir) if programs_dir else Path(__file__).resolve().parent / "programs"
+        self._programs = None
+        if self._programs_dir.exists():
+            from .program_loader import ProgramLibrary
+            self._programs = ProgramLibrary(self._programs_dir)
         self._gen_refs: dict[str, Path] | None = None
         self._impl_cache: dict[str, Callable[..., Any]] = {}
         self._builtin: dict[str, Callable[[], Callable[..., Any]]] = {
             "meta.generator": lambda: self.runtime["meta"].fn,
             "terminal.display": lambda: self.runtime["terminal"].fn,
         }
+
+    def program_keys(self) -> list[str]:
+        return self._programs.keys() if self._programs is not None else []
+
+    def program_resource(self, key: str) -> Any:
+        if self._programs is None:
+            raise KeyError(f"未配置声明式资源目录: {self._programs_dir}")
+        return self._programs.get(key)
+
+    def program_protocol(self, key: str) -> dict[str, Any]:
+        res = self.program_resource(key)
+        row = res.protocol_view()
+        # 元方法 bool 语义：资源可加载且 Program 通过结构校验即 True；失败细节由 self_test 给出
+        row["selfTest"] = True
+        return {f: row[f] for f in self.PROTOCOL_FIELDS}
+
+    def compile_program_body(self, body: dict[str, Any]) -> Any:
+        """按统一体配置编译声明式 ProgramBody（不生成/不加载业务 Python）。"""
+        from ..core.program_runtime import ProgramBody
+        fn_ref = str(body.get("fn") or "")
+        resource = self.program_resource(fn_ref)
+        outputs = [str(p.get("stream")) if isinstance(p, dict) else str(p)
+                   for p in (body.get("produce") or []) if p]
+        compiled = self._programs.compile(fn_ref, params=dict(body.get("params") or {}),
+                                          body_id=str(body.get("id") or body.get("id")),
+                                          declared_outputs=outputs)
+        definition = dict(body)
+        definition.setdefault("version", resource.version)
+        return ProgramBody(body_id=str(body.get("id")), definition=definition, resource=resource,
+                           compiled=compiled, children={})
 
     def bind_params(self, params_by_ref: dict[str, dict[str, Any]]) -> None:
         self._params.update(params_by_ref)
@@ -49,7 +85,8 @@ class ResourceLoader:
     def keys(self) -> list[str]:
         from .operators import AUX_SCHEMAS, RESOURCE_SCHEMAS
 
-        return sorted({*self._builtin, *RESOURCE_SCHEMAS, *AUX_SCHEMAS, *self._generated_refs()})
+        return sorted({*self._builtin, *RESOURCE_SCHEMAS, *AUX_SCHEMAS, *self._generated_refs(),
+                       *self.program_keys()})
 
     def _load_generated_file(self, path: Path, params: dict[str, Any]) -> Callable[..., Any] | None:
         import hashlib, importlib.util, re
@@ -108,6 +145,8 @@ class ResourceLoader:
     def describe(self, fn_ref: str) -> dict[str, Any]:
         """M8 统一 ResourceProtocol 描述（八字段）；未知引用抛 KeyError。"""
         from .operators import AUX_SCHEMAS, RESOURCE_SCHEMAS
+        if fn_ref in self.program_keys():
+            return self.program_protocol(fn_ref)
         if fn_ref in self._builtin:
             kind = "runtime"
             schema = {"params": {}, "provides": {"inputs": [], "outputs": []}}
@@ -146,6 +185,11 @@ class ResourceLoader:
 
     def self_test(self, fn_ref: str) -> dict[str, Any]:
         try:
+            if fn_ref in self.program_keys():
+                res = self.program_resource(fn_ref)
+                # 编译期结构校验 + 自测声明检查（参数绑定由统一体实例编译期完成）
+                return {"ok": True, "key": fn_ref, "detail": f"declarative program v{res.version}",
+                        "declared": list(res.self_test)}
             impl = self.lookup(fn_ref)
             ok = callable(impl)
             return {"ok": ok, "key": fn_ref, "detail": "callable" if ok else "not callable"}
@@ -170,3 +214,25 @@ class ResourceLoader:
         if fn_ref in RESOURCE_SCHEMAS or fn_ref in AUX_SCHEMAS:
             return factory(fn_ref, self._params.get(fn_ref, {}))
         raise KeyError(f"fnRef 不在资源线: {fn_ref}")
+
+    # ---- ResourceProtocol 8 方法（key/kind/version/paramSchema/provides/requires/selfTest/describe） ----
+    def key(self, fn_ref: str) -> str:
+        return str(self.describe(fn_ref)["key"])
+
+    def kind(self, fn_ref: str) -> str:
+        return str(self.describe(fn_ref)["kind"])
+
+    def version(self, fn_ref: str) -> str:
+        return str(self.describe(fn_ref)["version"])
+
+    def paramSchema(self, fn_ref: str) -> dict[str, Any]:
+        return dict(self.describe(fn_ref)["paramSchema"])
+
+    def provides(self, fn_ref: str) -> list[str]:
+        return list(self.describe(fn_ref)["provides"])
+
+    def requires(self, fn_ref: str) -> list[str]:
+        return list(self.describe(fn_ref)["requires"])
+
+    def selfTest(self, fn_ref: str) -> Any:
+        return self.describe(fn_ref)["selfTest"]

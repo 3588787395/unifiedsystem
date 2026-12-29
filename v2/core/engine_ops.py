@@ -4,9 +4,17 @@ import json
 from typing import Any
 
 
+def _module_enabled(body: Any, name: str) -> bool:
+    definition = getattr(body, "definition", None)
+    modules = definition.get("modules") if isinstance(definition, dict) else None
+    return not (isinstance(modules, dict) and modules.get(name) is False)
+
+
 def snapshot(engine: Any) -> list[dict[str, Any]]:
     out = []
     for body_id, body in engine.bodies.items():
+        if not _module_enabled(body, "snapshot"):
+            continue
         raw = body.snapshot_bytes() if hasattr(body, "snapshot_bytes") else json.dumps(body.state, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
         out.append(engine.snapshots.put(body_id, raw, str(body.version)))
     return out
@@ -14,7 +22,12 @@ def snapshot(engine: Any) -> list[dict[str, Any]]:
 
 def decode(engine: Any) -> dict[str, Any]:
     planned: dict[str, Any] = {}
+    required = [bid for bid, body in engine.bodies.items() if _module_enabled(body, "snapshot")]
+    if hasattr(engine.snapshots, "validate_tree"):
+        engine.snapshots.validate_tree(required)
     for body_id, body in engine.bodies.items():
+        if not _module_enabled(body, "snapshot"):
+            continue
         meta = engine.snapshots.meta(body_id)
         if str(meta.get("version")) != str(body.version):
             raise ValueError(f"快照版本不匹配: {body_id} 快照={meta.get('version')} 实例={body.version}")
@@ -25,6 +38,8 @@ def decode(engine: Any) -> dict[str, Any]:
 def restore(engine: Any) -> dict[str, Any]:
     planned = decode(engine)
     for body_id, body in engine.bodies.items():
+        if not _module_enabled(body, "snapshot"):
+            continue
         raw = planned[body_id]
         if hasattr(body, "preview_restore_bytes"):
             body.preview_restore_bytes(raw)
@@ -32,6 +47,8 @@ def restore(engine: Any) -> dict[str, Any]:
             json.loads(raw.decode("utf-8"))
     restored: dict[str, Any] = {}
     for body_id, body in engine.bodies.items():
+        if not _module_enabled(body, "snapshot"):
+            continue
         raw = planned[body_id]
         restored[body_id] = body.restore_bytes(raw) if hasattr(body, "restore_bytes") else json.loads(raw.decode("utf-8"))
         if not hasattr(body, "restore_bytes"):

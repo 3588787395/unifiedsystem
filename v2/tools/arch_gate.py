@@ -1,0 +1,339 @@
+"""统一架构门禁（P0 薄门禁，不复制旧审计堆）。
+
+子命令：
+    requirements     需求追溯全量/原文/测试存在性检查（30 份 docs 未覆盖会如实失败）
+    core-boundary    核心白名单/行数预算/依赖方向/业务名扫描
+    artifact-hash    生成物哈希与不可手改检查
+    delete-check     P4 删除检验（旧业务模板/枚举/生成物是否仍存在）
+    zero-core-diff   核心目录相对基线是否有改动（配置/资源提交应为 0）
+    test-evidence    运行 requirements 中登记的行为测试（真实 pytest，不跑静态/截图）
+每个子命令输出 GateReport JSON；只以真实检查结果退出，不伪造通过。
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[2]
+DOCS_DIR = ROOT / "docs"
+REQUIREMENTS = ROOT / "v2" / "tests" / "unified" / "requirements.yaml"
+RULE_CODES = ROOT / "v2" / "seal" / "rule_codes.json"
+
+CORE_FILES = [
+    "v2/core/program_schema.py", "v2/core/interpreter.py", "v2/core/compiler.py",
+    "v2/core/program_runtime.py", "v2/core/snapshot_codec.py",
+    "v2/engine/engine.py", "v2/engine/bus.py", "v2/engine/timer.py", "v2/engine/snapshot.py",
+]
+CORE_DIFF_PATHS = ["v2/core", "v2/engine"]
+BANNED_BUSINESS = re.compile(
+    r"(behavior\.kind|BEHAVIOR_KINDS|BEHAVIOR_ALLOWED_PARAMS|trading|"
+    r"codegen_templates|operators\.factory|RESOURCE_SCHEMAS|AUX_SCHEMAS|exec\(compile\()")
+META_FORBIDDEN_IMPORTS = re.compile(
+    r"(from\s+\.+seal|import\s+.*\bseal\b|from\s+\.+ui|import\s+.*\bui\b|meta\.codegen|codegen)")
+ENGINE_FORBIDDEN = {
+    "state_schema_parse": re.compile(r"apply_transition|check_transition|state_transition|state\.schema|get\(['\"]state['\"]\)"),
+    "observer": re.compile(r"record_op|finalize_batch|record_publish"),
+    "render": re.compile(r"RENDER_STREAM|render_frames"),
+}
+DELETED_REQUIRED_ABSENT = [
+    "v2/resources/codegen_templates.py",
+    "v2/resources/behavior_catalog.json",
+    "v2/resources/operators.py",
+]
+
+
+def _evidence_hash(report: dict[str, Any]) -> str:
+    return hashlib.sha256(json.dumps(report, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def _finish(stage: str, checks: list[dict[str, Any]], failures: list[str],
+            uncovered: list[str] | None = None) -> dict[str, Any]:
+    report = {"stage": stage, "checks": checks, "failures": failures,
+              "uncovered_clauses": uncovered or []}
+    report["evidence_hash"] = _evidence_hash(report)
+    return report
+
+
+def _load_yaml(path: Path) -> Any:
+    import yaml
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+
+def _normalise(text: str) -> str:
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def run_requirements(root: Path = ROOT) -> dict[str, Any]:
+    req_path = root / "v2" / "tests" / "unified" / "requirements.yaml"
+    failures: list[str] = []
+    checks: list[dict[str, Any]] = []
+    docs = sorted((root / "docs").glob("*.txt"))
+    if not req_path.exists():
+        return _finish("requirements", [], ["缺少 requirements.yaml"], [d.name for d in docs])
+    try:
+        data = _load_yaml(req_path)
+    except Exception as exc:
+        return _finish("requirements", [], [f"requirements.yaml 解析失败: {exc}"], [d.name for d in docs])
+    if not isinstance(data, dict) or data.get("schema") != "unified-architecture-requirements/1":
+        failures.append("requirements schema 非法")
+    rows = data.get("requirements") if isinstance(data, dict) else None
+    if not isinstance(rows, list) or not rows:
+        return _finish("requirements", checks, [*failures, "无需求条目"], [d.name for d in docs])
+    covered_docs: set[str] = set()
+    not_implemented: list[str] = []
+    seen_ids: set[str] = set()
+    for i, row in enumerate(rows):
+        rid = row.get("requirement_id") if isinstance(row, dict) else None
+        prefix = f"requirements[{i}]({rid or '?'})"
+        if not isinstance(row, dict):
+            failures.append(f"{prefix} 非对象"); continue
+        if not isinstance(rid, str) or not rid:
+            failures.append(f"{prefix} 缺 requirement_id"); continue
+        if rid in seen_ids:
+            failures.append(f"{prefix} requirement_id 重复")
+        seen_ids.add(rid)
+        for field in ("doc", "architecture_capability", "test_ids", "status", "expected_observable"):
+            if not row.get(field):
+                failures.append(f"{prefix} 缺 {field}")
+        if row.get("status") not in ("implemented", "not-implemented", "architecture-supported"):
+            failures.append(f"{prefix} 非法 status={row.get('status')!r}")
+        if row.get("status") == "implemented":
+            if not row.get("behavior_scenarios") or not row.get("negative_scenarios"):
+                failures.append(f"{prefix} implemented 缺行为/负向场景")
+        elif row.get("status") == "not-implemented":
+            not_implemented.append(rid)
+        doc_rel = str(row.get("doc") or "")
+        doc_file = root / doc_rel
+        if not doc_file.exists() or doc_file.parent != root / "docs":
+            failures.append(f"{prefix} doc 不存在或不在 docs/: {doc_rel}")
+            continue
+        covered_docs.add(doc_file.name)
+        lines = doc_file.read_text(encoding="utf-8").splitlines()
+        ls, le = row.get("line_start"), row.get("line_end")
+        if not isinstance(ls, int) or not isinstance(le, int) or ls < 1 or le < ls or le > len(lines):
+            failures.append(f"{prefix} 行号范围非法: {ls}-{le} (文档 {len(lines)} 行)")
+            continue
+        snippet = _normalise("\n".join(lines[ls - 1:le]))
+        quote = str(row.get("quote") or "")
+        if not quote.strip():
+            failures.append(f"{prefix} 缺 quote")
+        else:
+            parts = [p.strip() for p in re.split(r"\.\.\.|…", quote) if p.strip()]
+            missing = [p for p in parts if _normalise(p) not in snippet]
+            if missing:
+                failures.append(f"{prefix} quote 非原文或超出范围: {missing[0][:60]!r}")
+        tids = row.get("test_ids") or []
+        if not isinstance(tids, list) or not tids:
+            failures.append(f"{prefix} test_ids 必须为非空数组")
+        else:
+            for tid in tids:
+                if not isinstance(tid, str) or "::" not in tid:
+                    failures.append(f"{prefix} 非法 test_id: {tid!r}"); continue
+                rel, fn = tid.split("::", 1)
+                tp = root / rel
+                if not tp.exists():
+                    failures.append(f"{prefix} 测试文件不存在: {rel}"); continue
+                src = tp.read_text(encoding="utf-8")
+                if re.search(r"def\s+" + re.escape(fn) + r"\s*\(", src) is None:
+                    failures.append(f"{prefix} 测试函数不存在: {tid}")
+    uncovered = sorted(d.name for d in docs if d.name not in covered_docs)
+    if uncovered:
+        failures.append(f"30 份 docs 未全覆盖：仍有 {len(uncovered)} 份未登记")
+    # 错误码表校验
+    rc_path = root / "v2" / "seal" / "rule_codes.json"
+    if not rc_path.exists():
+        failures.append("缺少 rule_codes.json")
+    else:
+        try:
+            rc = json.loads(rc_path.read_text(encoding="utf-8"))
+            codes = rc.get("codes") or []
+            for c in codes:
+                if c.get("layer") not in rc.get("layers", []):
+                    failures.append(f"错误码层级非法: {c.get('code')}")
+                if c.get("minimal_test") and "::" in c["minimal_test"]:
+                    rel, fn = c["minimal_test"].split("::", 1)
+                    tp = root / rel
+                    if not tp.exists() or not re.search(r"def\s+" + re.escape(fn) + r"\s*\(", tp.read_text(encoding="utf-8")):
+                        failures.append(f"错误码最小负向测试不存在: {c.get('code')} -> {c['minimal_test']}")
+        except Exception as exc:
+            failures.append(f"rule_codes.json 解析失败: {exc}")
+    checks.append({"name": "doc_coverage", "total_docs": len(docs), "covered": len(docs) - len(uncovered)})
+    checks.append({"name": "requirements_count", "count": len(rows),
+                   "implemented": sum(1 for r in rows if isinstance(r, dict) and r.get("status") == "implemented"),
+                   "not_implemented": len(not_implemented)})
+    return _finish("requirements", checks, failures, uncovered + not_implemented)
+
+
+def _line_count(path: Path) -> int:
+    return len(path.read_text(encoding="utf-8").splitlines())
+
+
+def run_core_boundary(root: Path = ROOT) -> dict[str, Any]:
+    failures: list[str] = []
+    checks: list[dict[str, Any]] = []
+    total_core_lines = 0
+    for rel in CORE_FILES:
+        p = root / rel
+        if not p.exists():
+            failures.append(f"核心文件不存在: {rel}"); continue
+        text = p.read_text(encoding="utf-8")
+        n = len(text.splitlines())
+        total_core_lines += n
+        checks.append({"file": rel, "lines": n})
+        for m in BANNED_BUSINESS.finditer(text):
+            line_no = text[:m.start()].count("\n") + 1
+            failures.append(f"{rel}:{line_no} 疑似业务/旧生成禁止项: {m.group(0)!r}")
+    meta = root / "v2" / "meta" / "meta_body.py"
+    if meta.exists():
+        text = meta.read_text(encoding="utf-8")
+        n = len(text.splitlines())
+        checks.append({"file": "v2/meta/meta_body.py", "lines": n})
+        if n > 660:
+            failures.append(f"meta_body.py 行数 {n} 超过 660")
+        for m in META_FORBIDDEN_IMPORTS.finditer(text):
+            failures.append(f"meta_body.py 越界依赖: {m.group(0)!r}")
+    engine = root / "v2" / "engine" / "engine.py"
+    if engine.exists():
+        text = engine.read_text(encoding="utf-8")
+        for label, pat in ENGINE_FORBIDDEN.items():
+            if pat.search(text):
+                failures.append(f"engine.py 仍含禁止职责: {label}")
+    checks.append({"name": "core_total_lines", "lines": total_core_lines})
+    # 核心白名单：v2/core 新文件必须登记
+    core_dir = root / "v2" / "core"
+    if core_dir.exists():
+        allowed = {Path(f).name for f in CORE_FILES if f.startswith("v2/core/")}
+        # 旧核心文件只读白名单（非本轮新增）
+        legacy = {p.name for p in core_dir.glob("*.py")} - {
+            "program_schema.py", "interpreter.py", "compiler.py", "program_runtime.py", "snapshot_codec.py"
+        }
+        for p in sorted(core_dir.glob("*.py")):
+            if p.name not in allowed and p.name not in legacy:
+                failures.append(f"未登记核心文件: v2/core/{p.name}")
+    return _finish("core-boundary", checks, failures)
+
+
+def run_artifact_hash(root: Path = ROOT) -> dict[str, Any]:
+    failures: list[str] = []
+    checks: list[dict[str, Any]] = []
+    art = root / "v2" / "artifacts"
+    marker = "# hash: sha256:"
+    if art.exists():
+        for p in sorted(art.glob("*.generated.py")):
+            text = p.read_text(encoding="utf-8")
+            if marker not in text:
+                failures.append(f"生成物缺哈希头: {p.name}"); continue
+            body, recorded = text.rsplit(marker, 1)
+            actual = hashlib.sha256(body.encode("utf-8")).hexdigest()
+            if actual != recorded.strip():
+                failures.append(f"生成物哈希不符/疑似手改: {p.name}")
+            else:
+                checks.append({"file": str(p.relative_to(root)), "hash_ok": True})
+    forbidden = [rel for rel in ("v2/resources/codegen_templates.py", "v2/meta/codegen.py")
+                 if (root / rel).exists()]
+    if forbidden:
+        failures.append(f"仍存在业务 Python 生成器: {forbidden}")
+    return _finish("artifact-hash", checks, failures)
+
+
+def run_delete_check(root: Path = ROOT) -> dict[str, Any]:
+    failures: list[str] = []
+    checks: list[dict[str, Any]] = []
+    for rel in DELETED_REQUIRED_ABSENT:
+        exists = (root / rel).exists()
+        checks.append({"path": rel, "should_exist": False, "exists": exists})
+        if exists:
+            failures.append(f"P4 待删除旧业务路径仍存在: {rel}")
+    wb = root / "v2" / "workbench.py"
+    if wb.exists():
+        text = wb.read_text(encoding="utf-8")
+        for name in ("BEHAVIOR_KINDS", "BEHAVIOR_ALLOWED_PARAMS", "exec(compile("):
+            if name in text:
+                failures.append(f"workbench.py 仍含 {name}")
+    codegen = root / "v2" / "resources" / "codegen_templates.py"
+    if codegen.exists():
+        text = codegen.read_text(encoding="utf-8")
+        if "_BEHAVIOR_HANDLERS" in text or "def render_code" in text:
+            failures.append("codegen_templates.py 仍含业务模板 render_code/_BEHAVIOR_HANDLERS")
+    return _finish("delete-check", checks, failures)
+
+
+def run_zero_core_diff(root: Path = ROOT, base_ref: str = "HEAD") -> dict[str, Any]:
+    failures: list[str] = []
+    checks: list[dict[str, Any]] = []
+    try:
+        out = subprocess.run(["git", "-C", str(root), "status", "--porcelain", "--", *CORE_DIFF_PATHS],
+                             capture_output=True, text=True, timeout=30)
+        changed = [line.strip() for line in out.stdout.splitlines() if line.strip()]
+        checks.append({"base_ref": base_ref, "changed_core_paths": changed})
+        if changed:
+            failures.append(f"核心目录存在未提交/已修改文件: {changed}")
+    except Exception as exc:
+        failures.append(f"git 检查失败: {exc}")
+    return _finish("zero-core-diff", checks, failures)
+
+
+def run_test_evidence(root: Path = ROOT, run: bool = True) -> dict[str, Any]:
+    failures: list[str] = []
+    checks: list[dict[str, Any]] = []
+    req = run_requirements(root)
+    if req["failures"] and all("未全覆盖" not in f for f in req["failures"]):
+        # 追溯静态错误直接阻断
+        failures.extend(req["failures"])
+    data = _load_yaml(REQUIREMENTS) if REQUIREMENTS.exists() else {}
+    files: list[str] = []
+    for row in data.get("requirements") or []:
+        if row.get("status") != "implemented":
+            continue
+        for tid in row.get("test_ids") or []:
+            rel = tid.split("::", 1)[0]
+            if rel not in files:
+                files.append(rel)
+    files = [f for f in files if (root / f).exists()]
+    if not files:
+        failures.append("无可运行的需求行为测试")
+    else:
+        if run:
+            proc = subprocess.run([sys.executable, "-m", "pytest", "-q", *files],
+                                  cwd=str(root), capture_output=True, text=True, timeout=300)
+            checks.append({"pytest_files": files, "returncode": proc.returncode,
+                           "tail": (proc.stdout + proc.stderr).splitlines()[-3:]})
+            if proc.returncode != 0:
+                failures.append(f"需求行为测试失败: {files}")
+        else:
+            checks.append({"pytest_files": files, "run": False})
+    return _finish("test-evidence", checks, failures)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="arch_gate.py")
+    ap.add_argument("stage", choices=["requirements", "core-boundary", "artifact-hash", "delete-check",
+                                      "zero-core-diff", "test-evidence"])
+    ap.add_argument("--root", default=str(ROOT))
+    ap.add_argument("--no-run", action="store_true")
+    args = ap.parse_args(argv)
+    root = Path(args.root)
+    if args.stage == "requirements":
+        report = run_requirements(root)
+    elif args.stage == "core-boundary":
+        report = run_core_boundary(root)
+    elif args.stage == "artifact-hash":
+        report = run_artifact_hash(root)
+    elif args.stage == "delete-check":
+        report = run_delete_check(root)
+    elif args.stage == "zero-core-diff":
+        report = run_zero_core_diff(root)
+    else:
+        report = run_test_evidence(root, run=not args.no_run)
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 0 if not report["failures"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

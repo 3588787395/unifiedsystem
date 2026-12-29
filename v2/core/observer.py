@@ -61,3 +61,33 @@ def finalize_batch(engine: Any, batch_ids: set[Any]) -> None:
             rec["status"] = "delivered" if (rec.get("deliveries") or []) else "no_consumer"
             rec.setdefault("depth_timeline", []).append({"phase": "dequeued", "depth": 0, "ts": engine.clock()})
             rec["queue_depth"] = 0
+
+
+RENDER_STREAM = "meta.render.frames"
+
+
+class DefaultObserver:
+    """默认调试观察器：把引擎的可选观测/旧态守卫委托出核心，不改变投递语义。"""
+
+    def publish(self, engine: Any, stream: str, envelope: dict[str, Any], signal: str) -> None:
+        record_publish(engine, stream, envelope, signal)
+
+    def delivered(self, engine: Any, event: dict[str, Any], stream: str, body_id: str,
+                  prev_state: Any, state: Any, outputs: list[dict[str, Any]], elapsed_ms: float) -> None:
+        record_op(engine, event, stream, body_id, prev_state, state, outputs, elapsed_ms)
+
+    def batch(self, engine: Any, batch_ids: set[Any]) -> None:
+        finalize_batch(engine, batch_ids)
+
+    def transition(self, engine: Any, body_id: str, body: Any, event: dict[str, Any],
+                   prev_state: Any, state: Any, out: Any) -> tuple[Any, Any]:
+        if getattr(body, "handles_own_transitions", False):
+            return state, out
+        from .engine_ops import apply_transition
+        return apply_transition(engine, body_id, body, event, prev_state, state, out)
+
+
+def frame_view(engine: Any) -> list[dict[str, Any]]:
+    frames: list[dict[str, Any]] = []
+    engine.bus.walk(lambda name, event: frames.append(event["payload"]) if name == RENDER_STREAM else None)
+    return frames

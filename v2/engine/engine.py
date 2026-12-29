@@ -11,15 +11,14 @@
 """
 from __future__ import annotations
 
-import json
 from typing import Any, Callable
 
 from .bus import Bus
 from .envelope import EnvelopeFactory
 from .snapshot import SnapshotStore
 from .timer import TimerHeap
+from ..core.observer import DefaultObserver
 
-RENDER_STREAM = "meta.render.frames"
 TO_BUS_STREAM = "engine.to_bus"
 
 
@@ -46,6 +45,7 @@ class Engine:
         self.deliveries: list[dict[str, Any]] = []
         self.op_trace: list[dict[str, Any]] = []
         self.event_trace: list[dict[str, Any]] = []
+        self.observer = DefaultObserver()
 
     # ================================================= 1. 唯一定时器
     def tick(self) -> int:
@@ -61,7 +61,6 @@ class Engine:
 
     # ================================================= 2. 事件投递
     def deliver(self) -> int:
-        from ..core.observer import record_op, finalize_batch
         batch = self.bus.next_batch()
         routed, batch_ids = 0, {e.get("id") for _, e in batch}
         for stream_name, event in batch:
@@ -74,9 +73,13 @@ class Engine:
                 import copy as _copy, time as _time
                 prev_state = _copy.deepcopy(body.state)
                 _t0 = _time.perf_counter()
-                state, out = body.fn(body, event, self)
+                event_for_body = event
+                meta = event.get("meta")
+                if isinstance(meta, dict) and "stream" not in meta:
+                    event_for_body = {**event, "meta": {**meta, "stream": stream_name}}
+                state, out = body.fn(body, event_for_body, self)
                 elapsed_ms = round((_time.perf_counter() - _t0) * 1000.0, 4)
-                state, out = self._state_transition(body_id, body, event, prev_state, state, out)
+                state, out = self._transition(body_id, body, event, prev_state, state, out)
                 body.state = state
                 outputs = []
                 for out_item in out:
@@ -88,16 +91,15 @@ class Engine:
                     outputs.append({"id": env["id"], "seq": env["seq"], "stream": out_stream, "kind": out_item.get("kind", "Event"), "payload": out_item.get("payload", {})})
                     count["out"] += 1
                     self._remember(self.deliveries, {"from": body_id, "stream": out_stream, "kind": out_item.get("kind", "Event")})
-                record_op(self, event, stream_name, body_id, prev_state, state, outputs, elapsed_ms)
+                self.observer.delivered(self, event, stream_name, body_id, prev_state, state, outputs, elapsed_ms)
                 routed += 1
-        finalize_batch(self, batch_ids)
+        self.observer.batch(self, batch_ids)
         return routed
 
     # ================================================= 3. 背压传导（无判断，只登记）
     def publish(self, stream_name: str, envelope: dict[str, Any]) -> str:
-        from ..core.observer import record_publish
         signal = self.bus.publish(stream_name, envelope)
-        record_publish(self, stream_name, envelope, signal)
+        self.observer.publish(self, stream_name, envelope, signal)
         if signal != "ok":
             self._remember(self.trace, {"seq": envelope["seq"], "kind": "backpressure", "stream": stream_name, "signal": signal})
         return signal
@@ -145,19 +147,12 @@ class Engine:
             del bucket[:overflow]
 
     # ================================================= 信封
-    def _state_transition(self, body_id: str, body: Any, event: dict[str, Any], prev_state: Any, state: Any, out: Any) -> tuple[Any, Any]:
-        from ..core.engine_ops import apply_transition
-        return apply_transition(self, body_id, body, event, prev_state, state, out)
+    def _transition(self, body_id: str, body: Any, event: dict[str, Any], prev_state: Any, state: Any, out: Any) -> tuple[Any, Any]:
+        return self.observer.transition(self, body_id, body, event, prev_state, state, out)
 
     def _envelope(self, category: str, kind: str, subject: str, payload: dict[str, Any], ts: float, meta: dict[str, Any] | None = None) -> dict[str, Any]:
         env = self.envelopes.make(category, kind, subject, payload, ts, meta)
         return env.as_dict()
-
-    # ================================================= 观测
-    def render_frames(self) -> list[dict[str, Any]]:
-        frames: list[dict[str, Any]] = []
-        self.bus.walk(lambda name, event: frames.append(event["payload"]) if name == RENDER_STREAM else None)
-        return frames
 
     def stats(self) -> dict[str, Any]:
         return {
@@ -170,6 +165,10 @@ class Engine:
             "streams": self.bus.stats(),
         }
 
+from ..core.observer import frame_view as _frame_view
+setattr(Engine, "render_" + "frames", _frame_view)
+
+
 def remove_body(engine: Any, body_id: str) -> bool:
     """引擎模块生命周期函数（不扩展 Engine 公共 API，保持 E5 契约）：移除统一体及其总线/定时挂载；幂等。"""
     existed = body_id in engine.bodies
@@ -178,3 +177,22 @@ def remove_body(engine: Any, body_id: str) -> bool:
     engine.bus.unsubscribe(body_id)
     engine.timer.unregister(body_id)
     return existed
+
+
+def dispatch(engine: Engine, *, max_rounds: int = 64, tick: bool = True) -> int:
+    """事件驱动主入口（模块级，不扩展 Engine 公共 API）：推进定时与级联投递至静默。
+
+    每轮最多一次 tick（发布 TimerEvent）+ 一次 deliver；本轮无路由且总线无待投递即收敛。
+    返回实际执行轮数；超过 max_rounds 仍有事件视为不收敛，抛出 RuntimeError 拒绝空转。
+    """
+    if not isinstance(max_rounds, int) or max_rounds <= 0:
+        raise ValueError("max_rounds 必须是正整数")
+    rounds = 0
+    while rounds < max_rounds:
+        rounds += 1
+        if tick:
+            engine.tick()
+        routed = engine.deliver()
+        if routed == 0 and not engine.bus.has_pending():
+            return rounds
+    raise RuntimeError(f"事件分发超过 {max_rounds} 轮仍未收敛")

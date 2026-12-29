@@ -1,0 +1,82 @@
+"""P0：arch_gate 薄门禁真拒绝：缺文档/原文不符/核心越界/生成物篡改/待删业务路径。"""
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+import yaml
+
+from v2.tools import arch_gate
+
+
+def _root(tmp_path):
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "v2" / "tests" / "unified").mkdir(parents=True)
+    (tmp_path / "v2" / "seal").mkdir(parents=True)
+    return tmp_path
+
+
+def test_requirements_gate_rejects_missing_docs_and_fake_quote(tmp_path):
+    root = _root(tmp_path)
+    (root / "docs" / "a.txt").write_text("规则 A  第一条\n规则 B  第二条\n", encoding="utf-8")
+    (root / "docs" / "b.txt").write_text("未登记文档\n", encoding="utf-8")
+    (root / "v2" / "seal" / "rule_codes.json").write_text(json.dumps({"schema": "x", "layers": ["LOAD"], "codes": []}), encoding="utf-8")
+    tfile = root / "v2" / "tests" / "unified" / "t.py"
+    tfile.write_text("def test_x():\n    assert True\n", encoding="utf-8")
+    req = {"schema": "unified-architecture-requirements/1", "requirements": [{
+        "requirement_id": "R1", "doc": "docs/a.txt", "line_start": 1, "line_end": 1,
+        "quote": "规则 A 第一条", "architecture_capability": "cap",
+        "behavior_scenarios": ["ok"], "negative_scenarios": ["bad"],
+        "expected_observable": "ok observable",
+        "test_ids": ["v2/tests/unified/t.py::test_x"], "status": "implemented"}]}
+    (root / "v2" / "tests" / "unified" / "requirements.yaml").write_text(yaml.safe_dump(req, allow_unicode=True), encoding="utf-8")
+    report = arch_gate.run_requirements(root)
+    assert report["uncovered_clauses"] == ["b.txt"]
+    assert any("未全覆盖" in f for f in report["failures"])
+    # quote 非原文 → 拒绝
+    req["requirements"][0]["quote"] = "不存在的话"
+    (root / "v2" / "tests" / "unified" / "requirements.yaml").write_text(yaml.safe_dump(req, allow_unicode=True), encoding="utf-8")
+    report2 = arch_gate.run_requirements(root)
+    assert any("quote 非原文" in f for f in report2["failures"])
+    # 缺测试函数 → 拒绝
+    req["requirements"][0]["quote"] = "规则 A 第一条"
+    req["requirements"][0]["test_ids"] = ["v2/tests/unified/t.py::test_missing"]
+    (root / "v2" / "tests" / "unified" / "requirements.yaml").write_text(yaml.safe_dump(req, allow_unicode=True), encoding="utf-8")
+    report3 = arch_gate.run_requirements(root)
+    assert any("测试函数不存在" in f for f in report3["failures"])
+
+
+def test_core_boundary_artifact_hash_and_delete_check_really_reject(tmp_path):
+    root = _root(tmp_path)
+    (root / "v2" / "core").mkdir()
+    (root / "v2" / "engine").mkdir()
+    (root / "v2" / "meta").mkdir()
+    (root / "v2" / "resources").mkdir()
+    (root / "v2" / "artifacts").mkdir()
+    (root / "v2" / "core" / "program_schema.py").write_text("# ok\n", encoding="utf-8")
+    (root / "v2" / "engine" / "engine.py").write_text("def f():\n    apply_transition()\n", encoding="utf-8")
+    (root / "v2" / "meta" / "meta_body.py").write_text("from ..seal import x\n", encoding="utf-8")
+    (root / "v2" / "resources" / "codegen_templates.py").write_text("def render_code():\n    pass\n", encoding="utf-8")
+    (root / "v2" / "artifacts" / "bad.generated.py").write_text("print(1)\n", encoding="utf-8")
+    boundary = arch_gate.run_core_boundary(root)
+    assert any("engine.py 仍含禁止职责" in f for f in boundary["failures"])
+    assert any("meta_body.py 越界依赖" in f for f in boundary["failures"])
+    art = arch_gate.run_artifact_hash(root)
+    assert any("生成物缺哈希头" in f for f in art["failures"])
+    # 正确哈希头通过（但业务生成器仍存在 → 仍失败）
+    body = "print(2)\n"
+    good = body + "# hash: sha256:" + hashlib.sha256(body.encode()).hexdigest()
+    (root / "v2" / "artifacts" / "bad.generated.py").write_text(good, encoding="utf-8")
+    art2 = arch_gate.run_artifact_hash(root)
+    assert not any("哈希不符" in f for f in art2["failures"])
+    run_delete = arch_gate.run_delete_check(root)
+    assert any("codegen_templates.py" in f for f in run_delete["failures"])
+
+
+def test_test_evidence_uses_real_pytest_and_rejects_static_only():
+    report = arch_gate.run_test_evidence(arch_gate.ROOT, run=True)
+    # 当前 requirements 记录的行为测试必须真实跑通（未覆盖文档只在 requirements 阶段报）
+    assert report["failures"] == [], report["failures"]
+    assert report["checks"][0]["returncode"] == 0
+    assert report["checks"][0]["pytest_files"]

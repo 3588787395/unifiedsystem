@@ -32,9 +32,7 @@ def load_config(root: Path) -> dict[str, Any]:
     streams = [_load(p) for p in sorted((root / "streams").glob("*.yaml"))] if (root / "streams").exists() else []
     bodies: list[dict[str, Any]] = []
     for path in sorted((root / "bodies").glob("*/body.yaml")):
-        body = _load(path)
-        body.setdefault("source", str(path.relative_to(root)))
-        bodies.append(_normalise(body, path))
+        bodies.append(_load_body_node(path.parent, root))
     # S6：默认关闭手写逃生口；只有 advanced:true + 有效审批记录才放行
     from ..seal.escape_gate import enforce_bodies
     enforce_bodies(root, bodies)
@@ -62,8 +60,30 @@ def external_producers(events: list[dict[str, Any]]) -> dict[str, str]:
     return out
 
 
+def _load_body_node(body_dir: Path, root: Path) -> dict[str, Any]:
+    """递归加载配置树：bodies/<key>/body.yaml 与 bodies/<key>/children/<child>/body.yaml。
+
+    目录子体与内联 children 不允许同时出现（否则结构二义，加载即拒绝）。
+    """
+    path = body_dir / "body.yaml"
+    body = _load(path)
+    body.setdefault("source", str(path.relative_to(root)))
+    children_dir = body_dir / "children"
+    if children_dir.is_dir():
+        if body.get("children"):
+            raise ValueError(f"配置体 {path.relative_to(root)} 同时声明内联 children 与 children/ 子目录")
+        child_nodes: list[dict[str, Any]] = []
+        for child_body_file in sorted(children_dir.glob("*/body.yaml")):
+            child_nodes.append(_load_body_node(child_body_file.parent, root))
+        if child_nodes:
+            body["children"] = child_nodes
+    return _normalise(body, path)
+
+
 def _normalise(body: dict[str, Any], path: Path) -> dict[str, Any]:
     """补默认值 + 记录“声明字段集合”，供装配时检测第 9 字段。"""
+    if "_declared_fields" in body:
+        return body
     declared = set(body)
     body.setdefault("id", path.parent.name)
     body.setdefault("version", "1.0.0")

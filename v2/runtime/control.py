@@ -134,7 +134,13 @@ class ControlPlane:
         t0 = time.perf_counter()
         state, out = original_fn(body, event, engine)
         elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 4)
-        state, out = engine._state_transition(body_id, body, event, prev_state, state, out)
+        observer = getattr(engine, "observer", None)
+        if observer is not None and hasattr(observer, "transition"):
+            state, out = observer.transition(engine, body_id, body, event, prev_state, state, out)
+        elif hasattr(engine, "_transition"):
+            state, out = engine._transition(body_id, body, event, prev_state, state, out)
+        else:
+            state, out = engine._state_transition(body_id, body, event, prev_state, state, out)
         body.state = state
         outputs: list[dict[str, Any]] = []
         published = 0

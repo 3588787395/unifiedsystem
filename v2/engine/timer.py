@@ -64,6 +64,50 @@ class TimerHeap:
             heapq.heapify(self._heap)
         return removed
 
+    def cancel(self, body_id: str, kind: str | None = None) -> int:
+        """按 (body_id, kind) 取消定时条目；kind 为空时等价 unregister（幂等）。"""
+        if not isinstance(body_id, str) or not body_id:
+            return 0
+        if kind is None:
+            return self.unregister(body_id)
+        if not isinstance(kind, str) or not kind:
+            return 0
+        before = len(self._heap)
+        self._heap[:] = [item for item in self._heap if not (item[2] == body_id and item[3] == kind)]
+        removed = before - len(self._heap)
+        if removed:
+            heapq.heapify(self._heap)
+        return removed
+
+    def update(self, body_id: str, kind: str, *, interval: float | None = None,
+               end_time: float | None = None, now: float) -> bool:
+        """按 (body_id, kind) 原子更新周期/截止时间；非法参数不改动堆（返回 False）。
+
+        新下一次触发时刻 = now + interval（与 hot_update 真实的 now 时钟语义一致）；
+        找不到条目或任一参数非法时整次更新失败，原条目保持不动。
+        """
+        if not isinstance(body_id, str) or not body_id or not isinstance(kind, str) or not kind:
+            return False
+        matches = [item for item in self._heap if item[2] == body_id and item[3] == kind]
+        if not matches:
+            return False
+        old = matches[0]
+        new_iv = old[4] if interval is None else self._number(interval)
+        new_et = old[5] if end_time is None else self._number(end_time)
+        nw = self._number(now)
+        if new_iv is None or not math.isfinite(new_iv) or new_iv <= 0:
+            return False
+        if new_et is None or new_et == float("-inf") or nw is None or not math.isfinite(nw):
+            return False
+        if new_et != INF and new_et <= nw:
+            return False
+        # 先校验完成，再替换；失败原子性不依赖调用方
+        self._heap[:] = [item for item in self._heap if not (item[2] == body_id and item[3] == kind)]
+        self._seq += 1
+        heapq.heappush(self._heap, (nw + new_iv, self._seq, body_id, kind, new_iv, new_et))
+        heapq.heapify(self._heap)
+        return True
+
     # ---- 触发 ----
     def earliest(self) -> float:
         return self._heap[0][0] if self._heap else INF

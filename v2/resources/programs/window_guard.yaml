@@ -1,0 +1,65 @@
+key: operator.window_guard
+kind: OperatorResource
+version: 1.0.0
+provides: [out]
+requires: [in]
+selfTest:
+  - name: rejects_at_or_above_limit
+    description: 输入值 >= limit 时守卫拒绝，状态不变并产出 ProblemEvent
+  - name: keeps_latest_three
+    description: 输入 1,2,3,4 后窗口保持 [2,3,4] 并输出 count/total
+describe: 中性窗口聚合声明式程序（不依赖业务算子/生成 Python）
+program:
+  version: 1
+  paramSchema:
+    limit:
+      type: int
+      required: true
+      min: 1
+  stateSchema:
+    L:
+      count:
+        type: int
+        default: 0
+      window:
+        type: list
+        default: []
+    S:
+      emitted:
+        type: int
+        default: 0
+  handlers:
+    - when:
+        stream: in
+        kind: sample
+      do:
+        - op: guard
+          expr:
+            op: lt
+            args:
+              - event: payload.value
+              - param: limit
+        - op: inc
+          path: L.count
+          expr:
+            event: payload.value
+        - op: append
+          path: L.window
+          expr:
+            event: payload.value
+          max: 3
+        - op: stat_inc
+          name: emitted
+          delta: 1
+        - op: emit
+          stream: out
+          kind: sample
+          payload:
+            dict:
+              count:
+                state: L.count
+              total:
+                op: sum
+                args:
+                  - state: L.window
+  timers: []
