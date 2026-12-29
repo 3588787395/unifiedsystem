@@ -561,12 +561,52 @@ class WorkbenchSession(InterfaceOpsMixin):
         st = self._publish_change()
         return {"ok": st["validation"]["ok"], "issues": st["validation"]["issues"], "state": st}
 
-    def update_body(self, body_id: str, patch: dict[str, Any]) -> dict[str, Any]:
+    @staticmethod
+    def _merge_field(base: Any, current: Any, local: Any, path: str, conflicts: list[dict[str, Any]],
+                     force: bool = False) -> Any:
+        """三路合并：本地未改字段保留服务端最新值；同字段冲突默认保留服务端并报告。"""
+        if isinstance(base, dict) and isinstance(current, dict) and isinstance(local, dict):
+            # 只返回本地补丁实际触及的字段，避免把服务端其它字段再次覆盖回本地旧值。
+            out: dict[str, Any] = {}
+            for key in sorted(local.keys()):
+                sub = f"{path}.{key}" if path else str(key)
+                if key in base or key in current:
+                    out[key] = WorkbenchSession._merge_field(base.get(key), current.get(key), local[key], sub, conflicts, force)
+                else:
+                    out[key] = copy.deepcopy(local[key])
+            return out
+        local_changed = local != base
+        server_changed = current != base
+        if not local_changed:
+            return copy.deepcopy(current)
+        if server_changed and current != local:
+            conflicts.append({"field": path, "base": copy.deepcopy(base), "local": copy.deepcopy(local),
+                              "server": copy.deepcopy(current), "resolution": "local_wins" if force else "kept_server"})
+            return copy.deepcopy(local if force else current)
+        return copy.deepcopy(local)
+
+    def _merge_stale_patch(self, base_body: dict[str, Any], current_body: dict[str, Any], patch: dict[str, Any],
+                           force: bool = False) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+        conflicts: list[dict[str, Any]] = []
+        merged = self._merge_field(base_body, current_body, patch, "", conflicts, force=force)
+        return (merged if isinstance(merged, dict) else {}), conflicts
+
+    def update_body(self, body_id: str, patch: dict[str, Any], base_seq: int | None = None,
+                    base_body: dict[str, Any] | None = None, force: bool = False) -> dict[str, Any]:
         self._push_undo()
         cfg = self._safe_cfg()
         body = next((b for b in cfg.get("bodies") or [] if b.get("id") == body_id), None)
         if body is None:
             return {"ok": False, "issues": [f"统一体不存在: {body_id}"], "state": self.state()}
+        merged = False
+        conflicts: list[dict[str, Any]] = []
+        if base_seq is not None and int(base_seq) != self.change_seq:
+            if not isinstance(base_body, dict):
+                return {"ok": False, "issues": ["编辑基线已过期：缺少 base_body，无法三路合并"],
+                        "conflict": True, "conflicts": [{"field": "*", "base_seq": base_seq, "current_seq": self.change_seq}],
+                        "state": self.state()}
+            patch, conflicts = self._merge_stale_patch(base_body, _clean(copy.deepcopy(body)), patch, force=force)
+            merged = True
         body = _clean(copy.deepcopy(body))
         if isinstance(patch.get("params"), dict):
             body.setdefault("params", {}).update(patch["params"])
@@ -598,7 +638,11 @@ class WorkbenchSession(InterfaceOpsMixin):
         except Exception as exc:
             return {"ok": False, "issues": [f"{type(exc).__name__}: {exc}"], "state": self.state()}
         st = self._publish_change()
-        return {"ok": st["validation"]["ok"], "issues": st["validation"]["issues"], "state": st}
+        out = {"ok": st["validation"]["ok"], "issues": st["validation"]["issues"], "state": st}
+        if merged:
+            out["merged"] = True
+            out["conflicts"] = conflicts
+        return out
 
     def create_body(self, payload: dict[str, Any]) -> dict[str, Any]:
         self._push_undo()
@@ -887,7 +931,9 @@ def make_handler(session: WorkbenchSession):
             elif self.path == "/api/body-op":
                 out = session.body_op(str(data.get("op") or ""), data.get("id"), data)
             elif self.path == "/api/update":
-                out = session.update_body(str(data.get("id")), data.get("patch") or {})
+                out = session.update_body(str(data.get("id")), data.get("patch") or {},
+                                          base_seq=data.get("base_seq"), base_body=data.get("base_body"),
+                                          force=bool(data.get("force", False)))
             elif self.path == "/api/body-def":
                 out = session.replace_definition(str(data.get("id") or ""), str(data.get("yaml") or ""))
             elif self.path == "/api/delete":

@@ -97,7 +97,7 @@ header h1{font-size:15px;margin:0 12px 0 0;color:#93c5fd}button{background:#1e3a
 <div id="search-overlay"><input id="search-input" placeholder="全局搜索统一体/流/资源/审计… (Esc 关闭)"><div id="search-results"></div></div>
 <script>
 const $=id=>document.getElementById(id); let S={bodies:[],streams:[],plan:{units:[],subscriptions:[]},validation:{},runtime:{}};
-let selected=null, panX=0, panY=0, zoom=1;
+let selected=null, panX=0, panY=0, zoom=1, editBase=null, editBaseSeq=0;
 function schemaColor(schema){let h=0;for(const c of String(schema||'none'))h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 75% 62%)`}
 function portClass(bp){return bp==='drop'?'drop':bp==='alert'?'alert':'block'}
 function eventShape(stream){const s=String(stream||'');let h=0;for(const c of s)h=(h*17+c.charCodeAt(0))%3;return ['●','▲','◆'][h]}
@@ -162,7 +162,7 @@ function renderEngine(){const r=S.runtime||{}; const states=r.states||{};
 }
 function renderProblems(){const p=(S.validation?.issues||[]); $('problems').textContent=p.length?p.join('\n'):'';}
 function renderStructures(){const d=S.design||{}; $('structures').textContent='设计元素：\n'+['events','functions','groups','layers','notes'].map(k=>`${k}: ${(d[k]||[]).join(', ')||'—'}`).join('\n')}
-function select(id){selected=id; render(S);}
+function select(id){ if(id!==selected||!editBase){ const b=bodyById(id); editBase=b?JSON.parse(JSON.stringify(b)):null; editBaseSeq=S.change_seq||0; } selected=id; render(S);}
 function canvasPoint(clientX,clientY){const rect=$('canvas-wrap').getBoundingClientRect();return {x:Math.round((clientX-rect.left-panX)/zoom),y:Math.round((clientY-rect.top-panY)/zoom)}}
 document.addEventListener('click',e=>{ $('ctxmenu').style.display='none'; const card=e.target.closest('.card'); if(card && selected!==card.dataset.id) select(card.dataset.id); });
 $('btn-validate').onclick=()=>api('/api/state').then(st=>{render(st); setStatus(st.validation.ok?'校验通过':'校验失败');});
@@ -170,7 +170,7 @@ $('btn-run').onclick=async()=>{const r=await api('/api/run',{value:Number($('sam
 $('btn-publish').onclick=async()=>{const r=await api('/api/publish',{}); if(!r.ok) alert((r.issues||[]).join('\n')); render(r.state); };
 $('btn-rollback').onclick=async()=>{const r=await api('/api/rollback',{}); if(!r.ok) alert((r.issues||[]).join('\n')); render(r.state); };
 $('btn-new').onclick=async()=>{const r=await api('/api/body',{new:true,pos:{x:80+ (S.bodies||[]).length*260,y:70}}); render(r.state); selected=(r.state.bodies||[]).slice(-1)[0]?.id; if(selected)render(r.state);};
-$('btn-apply').onclick=async()=>{ if(!selected)return; const mods={}; document.querySelectorAll('#mods-edit input[data-mod]').forEach(c=>mods[c.dataset.mod]=c.checked); let timer=[]; try{timer=JSON.parse($('inp-timer').value||'[]')}catch(e){$('problems').textContent='定时 JSON 非法: '+e; return;} const stateTxt=$('inp-state')?$('inp-state').value:''; let state=undefined; if(stateTxt){try{state=JSON.parse(stateTxt)}catch(e){$('problems').textContent='state schema 非法: '+e; return;}} const patch={name:$('inp-title').value,params:{limit:Number($('inp-limit').value)},subscribe_stream:$('inp-sub').value,backpressure:$('inp-bp').value,produce_stream:$('inp-prod').value,modules:mods,timer}; if(state)patch.state=state; const r=await api('/api/update',{id:selected,patch}); render(r.state); if(!r.ok) $('problems').textContent=(r.issues||[]).join('\n'); };
+$('btn-apply').onclick=async()=>{ if(!selected)return; const mods={}; document.querySelectorAll('#mods-edit input[data-mod]').forEach(c=>mods[c.dataset.mod]=c.checked); let timer=[]; try{timer=JSON.parse($('inp-timer').value||'[]')}catch(e){$('problems').textContent='定时 JSON 非法: '+e; return;} const stateTxt=$('inp-state')?$('inp-state').value:''; let state=undefined; if(stateTxt){try{state=JSON.parse(stateTxt)}catch(e){$('problems').textContent='state schema 非法: '+e; return;}} const patch={name:$('inp-title').value,params:{limit:Number($('inp-limit').value)},subscribe_stream:$('inp-sub').value,backpressure:$('inp-bp').value,produce_stream:$('inp-prod').value,modules:mods,timer}; if(state)patch.state=state; const r=await api('/api/update',{id:selected,patch,base_seq:editBaseSeq,base_body:editBase}); render(r.state); const nb=bodyById(selected); editBase=nb?JSON.parse(JSON.stringify(nb)):null; editBaseSeq=r.state?.change_seq||editBaseSeq; if(r.ok){ if(r.conflicts&&r.conflicts.length) $('problems').textContent='已三方合并；同字段冲突保留服务端: '+r.conflicts.map(c=>c.field).join(', '); } else $('problems').textContent=(r.issues||[]).join('\n'); };
 $('btn-apply-dsl').onclick=async()=>{ if(!selected)return; const r=await api('/api/body-def',{id:selected,yaml:$('inp-dsl').value}); render(r.state); if(!r.ok) $('problems').textContent=(r.issues||[]).join('\n'); };
 $('btn-delete').onclick=async()=>{ if(!selected)return; const r=await api('/api/delete',{id:selected}); selected=null; render(r.state); };
 // 无限画布平移/缩放

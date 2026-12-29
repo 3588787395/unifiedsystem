@@ -462,6 +462,7 @@ requirements:
   - 检查器模块开关 11 项、定时 JSON、DSL/JSON 双向编辑写回隔离候选；发布/回滚走配置事务与原测试
   - 工作台启动与每次配置变更把画布模型经 UserInputEvent 投递进同一引擎的 8 协议统一体，designer→validator→renderer→dashboard→log→dynamic_graph
     级联更新并在界面协议面板显示真实计数
+  - 检查器表单编辑携带 base_seq/base_body 与服务端变更三方合并：不同字段保留双方修改，同字段冲突保留服务端并在界面报告冲突字段
   negative_scenarios:
   - DSL 非法 YAML 拒绝且不触碰活动配置；无可撤销/可重做操作返回失败；候选非法不得发布
   expected_observable: 配置候选经事务验证后原子发布并可回滚；生成/审查/测试/审计/协作/AI/搜索/撤销/布局面板在真实浏览器中可用
@@ -472,6 +473,7 @@ requirements:
   - v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
   - v2/tests/unified/test_p6_protocol_runtime_integration.py::test_workbench_operations_cascade_through_eight_protocol_bodies_in_same_engine
   - v2/tests/unified/test_p6_protocol_runtime_integration.py::test_real_browser_shows_live_protocol_unified_body_panel_synced_with_edits
+  - v2/tests/unified/test_p6_human_interface.py::test_workbench_three_way_merge_keeps_local_nonconflict_and_reports_conflicts
   status: implemented
 - requirement_id: RQ-DOC-TXT-20261123-361760
   doc: docs/deepseek_txt_20261123_361760.txt

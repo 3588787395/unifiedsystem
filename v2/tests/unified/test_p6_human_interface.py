@@ -153,3 +153,32 @@ def test_real_browser_workflow_panels_search_ai_collab_and_layout(tmp_path):
             browser.close()
     finally:
         server.shutdown(); server.server_close()
+
+
+def test_workbench_three_way_merge_keeps_local_nonconflict_and_reports_conflicts(tmp_path):
+    _cfg(tmp_path)
+    s = WorkbenchSession(tmp_path, programs_dir=PROGRAMS)
+    base = next(b for b in s._safe_cfg()["bodies"] if b["id"] == "g1")
+    base_seq = s.change_seq
+    # 另一端先改 params.limit
+    assert s.update_body("g1", {"params": {"limit": 9}})["ok"] is True
+    # 本地基于旧基线同时改标题与 limit：标题应合并成功，同字段冲突保留服务端并报告
+    r = s.update_body("g1", {"name": "本地标题", "params": {"limit": 99}},
+                      base_seq=base_seq, base_body=base)
+    assert r["ok"] is True and r.get("merged") is True
+    body = next(b for b in s._safe_cfg()["bodies"] if b["id"] == "g1")
+    assert body["ui"]["title"] == "本地标题" and body["params"]["limit"] == 9
+    assert any(c["field"] == "params.limit" and c["resolution"] == "kept_server" and c["local"] == 99
+               for c in r["conflicts"])
+    # 双方改不同字段：无冲突合并
+    base2 = next(b for b in s._safe_cfg()["bodies"] if b["id"] == "g1")
+    seq2 = s.change_seq
+    assert s.update_body("g1", {"params": {"limit": 12}})["ok"] is True
+    r2 = s.update_body("g1", {"name": "标题二"}, base_seq=seq2, base_body=base2)
+    assert r2["ok"] is True and r2["merged"] is True and r2["conflicts"] == []
+    body2 = next(b for b in s._safe_cfg()["bodies"] if b["id"] == "g1")
+    assert body2["ui"]["title"] == "标题二" and body2["params"]["limit"] == 12
+    # 过期基线缺 base_body：显式拒绝，不静默覆盖
+    r3 = s.update_body("g1", {"name": "x"}, base_seq=base_seq)
+    assert r3["ok"] is False and r3.get("conflict") is True
+    assert next(b for b in s._safe_cfg()["bodies"] if b["id"] == "g1")["ui"]["title"] == "标题二"
