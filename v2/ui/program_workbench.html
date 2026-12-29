@@ -61,7 +61,7 @@ async function api(path,data){const r=await fetch(path,{method:data===undefined?
 function setStatus(msg){$('status').textContent=msg}
 async function refresh(){const st=await api('/api/state');render(st)}
 function render(st){
- S=st; const b=S.bodies||[]; if(selected&&!b.some(x=>x.id===selected)) selected=null;
+ S=st; const b=S.canvas_bodies||S.bodies||[]; if(selected&&!b.some(x=>x.id===selected)) selected=null;
  const canvas=$('canvas'); [...canvas.querySelectorAll('.card')].forEach(e=>e.remove());
  let idx=0; for(const body of b){
   const d=document.createElement('div'); d.className='card'+(selected===body.id?' selected':''); d.dataset.id=body.id;

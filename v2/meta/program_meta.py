@@ -122,6 +122,7 @@ class ProgramMeta:
                 "folded_children": sorted((unit.get("folded_children") or {}).keys()),
                 "effective_produce": unit["effective_produce"],
                 "modules": definition.get("modules"),
+                "ui": definition.get("ui"),
             })
         streams = [{k: contract.get(k) for k in sorted(contract)} for _, contract in sorted(checked["contracts"].items())]
         manifest = {
@@ -131,6 +132,7 @@ class ProgramMeta:
             "subscriptions": list(plan.subscriptions), "timers": list(plan.timers),
             "port_maps": list(plan.port_maps), "eliminations": list(plan.eliminations),
             "streams": streams,
+            "views": [u["id"] for u in units if (u.get("modules") or {}).get("view", True)],
         }
         data = canonical(manifest)
         artifact_hash = hashlib.sha256(data).hexdigest()

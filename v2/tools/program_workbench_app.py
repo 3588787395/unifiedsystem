@@ -81,6 +81,8 @@ class WorkbenchSession:
         return {
             "config_dir": str(self.config_dir),
             "bodies": _clean(cfg.get("bodies") or []),
+            "canvas_bodies": [b for b in _clean(cfg.get("bodies") or []) if not (isinstance(b, dict) and isinstance(b.get("modules"), dict) and (b["modules"].get("ui") is False or b["modules"].get("view") is False))],
+            "runtime_view_bodies": [b.get("id") for b in (cfg.get("bodies") or []) if isinstance(b, dict) and not (isinstance(b.get("modules"), dict) and b.get("modules", {}).get("view") is False)],
             "streams": _clean(cfg.get("streams") or []),
             "events": _clean(cfg.get("events") or []),
             "validation": {"ok": bool(report.get("ok")), "issues": self.last_issue,
@@ -196,18 +198,23 @@ class WorkbenchSession:
                 if isinstance(obj, list):
                     return [snap_state(x) for x in obj]
                 return obj
-            states = {bid: snap_state(body.state) for bid, body in eng.bodies.items()}
+            def _visible(body: Any) -> bool:
+                mods = (getattr(body, "definition", None) or {}).get("modules") if isinstance(getattr(body, "definition", None), dict) else None
+                return not (isinstance(mods, dict) and (mods.get("view") is False or mods.get("observe") is False))
+            states = {bid: snap_state(body.state) for bid, body in eng.bodies.items() if _visible(body)}
+            visible_counters = {bid: c for bid, c in eng.counters.items() if bid in states}
+            visible_traces = [rec for rec in eng.event_trace if any(d.get("consumer") in states for d in (rec.get("deliveries") or [])) or rec.get("subject") in states]
             self.runtime = rt
             self.runtime_view = {
                 "loop_count": eng.loop_count, "graph_version": eng.graph_version,
                 "rounds": rounds, "plan_hash": rt["plan"].plan_hash,
                 "states": states,
-                "counters": copy.deepcopy(eng.counters),
+                "counters": copy.deepcopy(visible_counters),
                 "timer": eng.timer.stats(),
                 "timer_entries": list(eng.timer._heap) if hasattr(eng.timer, "_heap") else [],
-                "deliveries": len(eng.event_trace),
+                "deliveries": len(visible_traces),
                 "outputs": out_events,
-                "trace_tail": copy.deepcopy(eng.event_trace[-8:]),
+                "trace_tail": copy.deepcopy(visible_traces[-8:]),
                 "snapshot_ids": [s["body_id"] for s in eng.snapshot()],
             }
         except Exception as exc:

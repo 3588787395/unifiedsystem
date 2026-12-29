@@ -399,19 +399,30 @@ requirements:
   gap_note: 后端折叠/展开编译语义已有；P4/P6 工作台真实界面右键/提升/降合交互尚未落地
 - requirement_id: RQ-DOC-TXT-20261123-100F4F
   doc: docs/deepseek_txt_20261123_100f4f.txt
-  line_start: 140
-  line_end: 140
-  quote: M1    subscribe     无订阅；不被任何事件激活；不占订阅表条目
-  architecture_capability: 11 模块开关零成本关闭：关闭模块在配置、计划、运行时中都不生成
+  line_start: 138
+  line_end: 150
+  quote: 编号  模块          开关关闭时的效果 ... M11   control       不接受启用/禁用/热更新 Control 事件
+  architecture_capability: M1–M11 模块开关零成本关闭：M1–M5 配置/计划/快照节点不生成，M6 migration 关闭拒绝声明并剥离迁移，M7 observe 关闭不计指标/不落观测轨迹，M8 view
+    关闭不进渲染视图，M9 ui 关闭不进 UI 编译且禁止声明 ui，M10 persist 关闭不占快照树节点，M11 control 关闭忽略 ControlEvent
   behavior_scenarios:
-  - 编译器只安装启用/有内容的端口、订阅和定时条目
+  - 默认 11 模块全开；M1/M2/M3/M4/M5 关闭时订阅/产出/定时/子体/快照条目为零
+  - M6 migration=false 拒绝声明 migration；M7 observe=false 真实投递仍执行但无 counters/op_trace/deliveries
+  - M8 view=false 不进工作台 runtime states/views；M9 ui=false 不进 canvas_bodies 且 manifest.ui=None
+  - M10 persist=false engine.snapshot()/restore() 不含该体；M11 control=false 收到 ControlEvent 状态不变、无产出；control=true 则状态+1并产出 ack
   negative_scenarios:
-  - 关闭模块不得留空壳由运行时判断
-  expected_observable: 编译器只安装启用/有内容的端口、订阅和定时条目
+  - 关闭模块仍声明订阅/产出/定时/子体/ui/migration 均报 CMP-MOD-01
+  - M9 ui 关闭但声明 ui 报 CMP-MOD-01
+  - M11 control 关闭时 ControlEvent 不得改变状态或产生事件
+  expected_observable: 计划/清单/引擎计数/追踪/快照树/工作台画布与运行视图/ControlEvent 输出均随模块开关真实变化，不是运行时空壳判断
   test_ids:
-  - v2/tests/unified/test_p2_compiler.py::test_compile_is_deterministic_and_plan_immutable
-  status: not-implemented
-  gap_note: 编译器已实现 M1–M6 配置/计划/快照零成本关闭；M7 observe/M8 view/M9 ui/M10 persist/M11 control 的运行时零成本联动仍未验证
+  - v2/tests/unified/test_p3_modules.py::test_default_modules_all_on_and_disabled_omit_plan_entries
+  - v2/tests/unified/test_p3_modules.py::test_disabled_module_with_declared_content_rejected
+  - v2/tests/unified/test_p3_modules.py::test_snapshot_module_off_has_zero_snapshot_slots_and_restore_skips
+  - v2/tests/unified/test_p3_modules.py::test_m6_migration_off_rejects_and_strips_migration
+  - v2/tests/unified/test_p3_modules.py::test_m7_observe_off_produces_no_counters_or_traces
+  - v2/tests/unified/test_p3_modules.py::test_m8_m9_ui_and_view_off_not_compiled_into_workbench_views
+  - v2/tests/unified/test_p3_modules.py::test_m10_m11_persist_off_skips_snapshots_and_control_off_ignores_control_event
+  status: implemented
 - requirement_id: RQ-DOC-TXT-20261123-2962BD
   doc: docs/deepseek_txt_20261123_2962bd.txt
   line_start: 16

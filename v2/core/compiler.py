@@ -319,6 +319,8 @@ def _normalize_modules(node: dict[str, Any], where: str) -> dict[str, bool]:
         st = node.get("state")
         if isinstance(st, dict) and st.get("migration"):
             _fail("CMP-MOD-01", where, "migration 模块已关闭，仍声明 state.migration")
+    if not out["ui"] and node.get("ui") is not None:
+        _fail("CMP-MOD-01", where, "ui 模块已关闭，仍声明 ui")
     return out
 
 
@@ -332,16 +334,20 @@ def _normalize_body(node: dict[str, Any], where: str) -> dict[str, Any]:
     children = node.get("children") or []
     if not isinstance(children, list):
         _fail("CMP-NEST-01", where, "children 必须是数组")
+    modules = _normalize_modules(node, where)
+    state_def = copy.deepcopy(node.get("state")) if _state_present(node) else None
+    if isinstance(state_def, dict) and not modules["migration"]:
+        state_def.pop("migration", None)
     definition = {
         "id": bid,
         "version": node.get("version", "1.0.0"),
         "fn": copy.deepcopy(node.get("fn")),
-        "state": copy.deepcopy(node.get("state")) if _state_present(node) else None,
+        "state": state_def,
         "subscribe": _port_items(node, "subscribe", where),
         "produce": _port_items(node, "produce", where),
         "timer": _timers(node, where),
-        "ui": copy.deepcopy(node.get("ui")),
-        "modules": _normalize_modules(node, where),
+        "ui": copy.deepcopy(node.get("ui")) if modules["ui"] else None,
+        "modules": modules,
         "container": copy.deepcopy(node.get("container")),
         "params": copy.deepcopy(node.get("params")),
         "forward_map": copy.deepcopy(node.get("forward_map")),

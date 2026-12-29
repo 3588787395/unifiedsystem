@@ -10,10 +10,14 @@ def _module_enabled(body: Any, name: str) -> bool:
     return not (isinstance(modules, dict) and modules.get(name) is False)
 
 
+def _snapshot_enabled(body: Any) -> bool:
+    return _module_enabled(body, "snapshot") and _module_enabled(body, "persist")
+
+
 def snapshot(engine: Any) -> list[dict[str, Any]]:
     out = []
     for body_id, body in engine.bodies.items():
-        if not _module_enabled(body, "snapshot"):
+        if not _snapshot_enabled(body):
             continue
         raw = body.snapshot_bytes() if hasattr(body, "snapshot_bytes") else json.dumps(body.state, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
         out.append(engine.snapshots.put(body_id, raw, str(body.version)))
@@ -22,11 +26,11 @@ def snapshot(engine: Any) -> list[dict[str, Any]]:
 
 def decode(engine: Any) -> dict[str, Any]:
     planned: dict[str, Any] = {}
-    required = [bid for bid, body in engine.bodies.items() if _module_enabled(body, "snapshot")]
+    required = [bid for bid, body in engine.bodies.items() if _snapshot_enabled(body)]
     if hasattr(engine.snapshots, "validate_tree"):
         engine.snapshots.validate_tree(required)
     for body_id, body in engine.bodies.items():
-        if not _module_enabled(body, "snapshot"):
+        if not _snapshot_enabled(body):
             continue
         meta = engine.snapshots.meta(body_id)
         if str(meta.get("version")) != str(body.version):
@@ -38,7 +42,7 @@ def decode(engine: Any) -> dict[str, Any]:
 def restore(engine: Any) -> dict[str, Any]:
     planned = decode(engine)
     for body_id, body in engine.bodies.items():
-        if not _module_enabled(body, "snapshot"):
+        if not _snapshot_enabled(body):
             continue
         raw = planned[body_id]
         if hasattr(body, "preview_restore_bytes"):
@@ -47,7 +51,7 @@ def restore(engine: Any) -> dict[str, Any]:
             json.loads(raw.decode("utf-8"))
     restored: dict[str, Any] = {}
     for body_id, body in engine.bodies.items():
-        if not _module_enabled(body, "snapshot"):
+        if not _snapshot_enabled(body):
             continue
         raw = planned[body_id]
         restored[body_id] = body.restore_bytes(raw) if hasattr(body, "restore_bytes") else json.loads(raw.decode("utf-8"))

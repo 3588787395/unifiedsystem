@@ -22,6 +22,12 @@ from ..core.observer import DefaultObserver
 TO_BUS_STREAM = "engine.to_bus"
 
 
+def _module_on(body: Any, name: str) -> bool:
+    definition = getattr(body, "definition", None)
+    modules = definition.get("modules") if isinstance(definition, dict) else None
+    return not (isinstance(modules, dict) and modules.get(name) is False)
+
+
 class Engine:
     OBSERVATION_LIMIT = 4096
 
@@ -68,8 +74,10 @@ class Engine:
                 if body_id not in self.bodies:
                     raise KeyError(f"订阅者未注册统一体: {body_id}")
                 body = self.bodies[body_id]
-                count = self.counters.setdefault(body_id, {"in": 0, "out": 0})
-                count["in"] += 1
+                obs = _module_on(body, "observe")
+                count = self.counters.setdefault(body_id, {"in": 0, "out": 0}) if obs else {"in": 0, "out": 0}
+                if obs:
+                    count["in"] += 1
                 import copy as _copy, time as _time
                 prev_state = _copy.deepcopy(body.state)
                 _t0 = _time.perf_counter()
@@ -89,9 +97,11 @@ class Engine:
                     env = self._envelope(out_item.get("category", "Event"), out_item.get("kind", "Event"), body_id, out_item.get("payload", {}), self.clock(), out_item.get("meta", {}))
                     self.publish(out_stream, env)
                     outputs.append({"id": env["id"], "seq": env["seq"], "stream": out_stream, "kind": out_item.get("kind", "Event"), "payload": out_item.get("payload", {})})
-                    count["out"] += 1
-                    self._remember(self.deliveries, {"from": body_id, "stream": out_stream, "kind": out_item.get("kind", "Event")})
-                self.observer.delivered(self, event, stream_name, body_id, prev_state, state, outputs, elapsed_ms)
+                    if obs:
+                        count["out"] += 1
+                        self._remember(self.deliveries, {"from": body_id, "stream": out_stream, "kind": out_item.get("kind", "Event")})
+                if obs:
+                    self.observer.delivered(self, event, stream_name, body_id, prev_state, state, outputs, elapsed_ms)
                 routed += 1
         self.observer.batch(self, batch_ids)
         return routed

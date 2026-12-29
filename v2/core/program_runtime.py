@@ -55,6 +55,9 @@ class ProgramBody:
 
     # ---- 引擎统一体旧适配签名（只做委托，不含业务判断） ----
     def fn(self, body: Any, event: dict[str, Any], engine: Any) -> tuple[SixSlotState, list[dict[str, Any]]]:
+        modules = self.definition.get("modules") if isinstance(self.definition, dict) else None
+        if isinstance(modules, dict) and modules.get("control") is False and isinstance(event, dict) and event.get("kind") == "ControlEvent":
+            return self.state, []
         ev = event
         meta = event.get("meta") if isinstance(event, dict) else None
         if isinstance(meta, dict) and "stream" not in meta and isinstance(event.get("stream"), str):
