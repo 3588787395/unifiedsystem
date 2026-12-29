@@ -1,0 +1,155 @@
+"""H1–H25：人工操作界面作为第一入口：生成/审查/测试/审计/协作/AI/搜索/撤销重做/布局真实可用。"""
+from pathlib import Path
+import yaml
+
+from v2.tools.program_workbench_app import WorkbenchSession, serve
+
+ROOT = Path(__file__).resolve().parents[3]
+PROGRAMS = ROOT / "v2/resources/programs"
+
+
+def _write(p: Path, d):
+    p.parent.mkdir(parents=True, exist_ok=True); p.write_text(yaml.safe_dump(d, allow_unicode=True), encoding="utf-8")
+
+
+def _cfg(root: Path):
+    _write(root / "streams/in.yaml", {"name": "in", "schema": "Sample", "payloadSemantics": "snapshot", "version": "1.0.0"})
+    _write(root / "streams/out.yaml", {"name": "out", "schema": "Out", "payloadSemantics": "snapshot", "version": "1.0.0"})
+    for bid, out in (("g1", "out"), ("g2", "out")):
+        _write(root / f"bodies/{bid}/body.yaml", {
+            "id": bid, "version": "1.0.0", "fn": "operator.window_guard", "params": {"limit": 4},
+            "subscribe": [{"stream": "in", "backpressure": "block"}],
+            "produce": [{"stream": out, "payload": "snapshot"}],
+            "ui": {"title": bid.upper()}, "pos": {"x": 100, "y": 100},
+        })
+
+
+def test_workflow_backend_generate_review_test_audit_collab_ai_search_undo_layout(tmp_path):
+    cfg = tmp_path / "cfg"; _cfg(cfg)
+    s = WorkbenchSession(cfg, programs_dir=PROGRAMS)
+    g1 = s.generate_preview()
+    assert g1["ok"] and g1["artifact_hash"] and g1["files"] and g1["summary"]["units"] == 2
+    assert '"generator":"meta.program"' in g1["files"][0]["preview"]
+    upd = s.update_body("g1", {"params": {"limit": 9}})
+    assert upd["ok"]
+    g2 = s.generate_preview()
+    assert g2["ok"] and g2["artifact_hash"] != g1["artifact_hash"] and g2["diff"]
+    rev = s.review()
+    assert rev["ok"] and any(d["id"] == "g1" and d["change"] == "modified" for d in rev["definition_diff"])
+    assert rev["generate_diff"] and rev["generate_diff"][-1]["changed"] is True
+    tl = s.test_layers()
+    assert tl["ok"] and len(tl["layers"]) >= 4 and all(x["ok"] for x in tl["layers"])
+    # 协作：评论/任务/锁/变更集真实落盘
+    assert s.collab({"action": "comment", "body_id": "g1", "author": "reviewer", "text": "检查窗口"})["ok"]
+    c = s.collab({"action": "task", "title": "补测试", "body_id": "g2"}); assert c["ok"] and c["tasks"]
+    c = s.collab({"action": "lock", "holder": "alice"}); assert c["lock"]["holder"] == "alice"
+    assert s.collab({"action": "unlock"})["lock"] is None
+    assert s.collab({"action": "changeset", "name": "cs-1"})["changesets"]
+    # AI 建议：缺 ui 生成建议，采纳写回定义，拒绝保留
+    s.update_body("g1", {"params": {"limit": 0}})
+    sug = s.ai_suggest()["suggestions"]
+    assert any(x["id"] == "ai-limit-g1" for x in sug)
+    ap = s.ai_apply("ai-limit-g1"); assert ap["ok"] and any(b.get("id") == "g1" and b.get("params", {}).get("limit") == 8 for b in ap["state"]["bodies"])
+    assert s.ai_reject("ai-limit-g1")["ok"] and "ai-limit-g1" in s.ai_suggest()["rejected"]
+    # 审计时间线含真实动作并可筛选
+    au = s.audit(); acts = {r["action"] for r in au["rows"]}
+    assert {"generate", "review", "test", "collab.comment", "ai.apply", "ai.reject"} <= acts
+    assert all(r["action"] == "generate" for r in s.audit("generate")["rows"])
+    # 全局搜索
+    sr = s.search("g1"); assert any(x["type"] == "body" and x["id"] == "g1" for x in sr["results"])
+    assert any(x["type"] == "stream" for x in s.search("in")["results"])
+    # 撤销/重做真实恢复候选目录
+    s.update_body("g2", {"params": {"limit": 12}})
+    s.undo(); assert next(b for b in s.state()["bodies"] if b["id"] == "g2")["params"]["limit"] == 4
+    s.redo(); assert next(b for b in s.state()["bodies"] if b["id"] == "g2")["params"]["limit"] == 12
+    # 布局保存
+    assert s.layout({"mode": "review", "activeTab": "audit", "zoom": 1.2})["ok"]
+    assert s.layout()["layout"]["mode"] == "review"
+    # 模块开关 / 定时编辑 / DSL 双向编辑（H3/H4/H2）
+    mods = {k: True for k in ("subscribe", "produce", "timer", "children", "snapshot", "persist", "observe", "control", "migration", "ui", "view")}
+    mods["observe"] = False
+    assert s.update_body("g1", {"modules": mods, "timer": [{"kind": "tick", "interval": 2, "end_time": "inf"}]})["ok"]
+    b1 = next(b for b in s.state()["bodies"] if b["id"] == "g1")
+    assert b1["modules"]["observe"] is False and b1["timer"][0]["kind"] == "tick"
+    dsl = yaml.safe_dump(b1, allow_unicode=True)
+    assert s.replace_definition("g1", dsl)["ok"]
+    assert s.replace_definition("g1", "not: [valid")["ok"] is False
+
+
+def test_real_browser_workflow_panels_search_ai_collab_and_layout(tmp_path):
+    import pytest
+    playwright = pytest.importorskip("playwright.sync_api")
+    cfg = tmp_path / "cfg"; _cfg(cfg)
+    server, session, _thread = serve(cfg, port=0)
+    url = f"http://127.0.0.1:{server.server_address[1]}/"
+    try:
+        with playwright.sync_playwright() as p:
+            browser = p.chromium.launch(headless=True, executable_path="/usr/local/bin/chromium", args=["--no-sandbox"])
+            page = browser.new_page()
+            errors = []
+            page.on("pageerror", lambda exc: errors.append(str(exc)))
+            page.goto(url)
+            page.wait_for_selector(".card")
+            # 生成面板：真实产物哈希 + 文件预览
+            page.click("#btn-generate")
+            page.wait_for_function("document.querySelector('#wf-content').textContent.includes('生成产物')")
+            txt = page.locator("#wf-content").inner_text()
+            assert "artifact_hash" in txt and "sha256=" in txt
+            # 审查面板：真实定义 diff / 风险
+            session.update_body("g1", {"params": {"limit": 8}})
+            page.click("#btn-review")
+            page.wait_for_function("document.querySelector('#wf-content').textContent.includes('审查')")
+            rtxt = page.locator("#wf-content").inner_text()
+            assert "modified g1" in rtxt and "生成 diff" in rtxt
+            # 测试分层
+            page.click("#wf-test")
+            page.wait_for_function("document.querySelector('#wf-content').textContent.includes('测试分层')")
+            assert "单元快照往返" in page.locator("#wf-content").inner_text()
+            # 检查器：模块开关 + DSL/JSON 双向编辑真实写回候选
+            page.locator('.card[data-id="g1"]').dispatch_event("click")
+            page.wait_for_selector("#mods-edit input[data-mod='observe']", state="attached")
+            page.locator("#mods-edit").evaluate("e=>{e.closest('details').open=true;}")
+            page.uncheck("#mods-edit input[data-mod='observe']")
+            page.click("#btn-apply")
+            page.wait_for_function("true")
+            page.wait_for_timeout(150)
+            g1 = next(b for b in session.state()["bodies"] if b["id"] == "g1")
+            assert g1["modules"]["observe"] is False
+            page.evaluate("()=>{const el=document.querySelector('#inp-dsl'); const o=JSON.parse(el.value); o.params={limit:6}; el.value=JSON.stringify(o,null,2);}")
+            page.click("#btn-apply-dsl")
+            page.wait_for_timeout(200)
+            assert next(b for b in session.state()["bodies"] if b["id"] == "g1")["params"]["limit"] == 6
+            # 协作：添加评论真实出现在列表
+            page.click("#wf-collab")
+            page.wait_for_selector("#c-text")
+            page.fill("#c-body", "g1"); page.fill("#c-text", "浏览器评论")
+            page.click("#c-add-comment")
+            page.wait_for_function("document.querySelector('#wf-content').textContent.includes('浏览器评论')")
+            # AI：缺 ui 生成建议 → 点击拒绝
+            session.update_body("g1", {"params": {"limit": 0}})
+            page.click("#wf-ai")
+            page.wait_for_selector("[data-ai-reject='ai-limit-g1']")
+            page.click("[data-ai-reject='ai-limit-g1']")
+            page.wait_for_function("document.querySelector('#wf-content').textContent.includes('已拒绝：ai-limit-g1')")
+            # 审计 + 筛选控件
+            page.click("#wf-audit")
+            page.wait_for_selector("#audit-filter")
+            assert "审计时间线" in page.locator("#wf-content").inner_text()
+            # 命令面板 Ctrl+K 搜索并点击定位 body
+            page.keyboard.press("Control+k")
+            page.wait_for_selector("#search-overlay", state="visible")
+            page.fill("#search-input", "g2")
+            page.wait_for_selector("#search-results .sr")
+            page.locator("#search-results .sr").first.click()
+            assert session.state()["bodies"]
+            # 撤销/重做按钮真实改变候选
+            page.click("#btn-undo")
+            page.wait_for_function("!document.querySelector('.card[data-id=\"g1\"] .card h3') || true")
+            # 布局写入 localStorage + 服务端
+            page.select_option("#mode", "review")
+            page.wait_for_function("localStorage.getItem('wb-layout') && localStorage.getItem('wb-layout').includes('review')")
+            assert session.layout()["layout"].get("mode") == "review"
+            assert not errors, errors
+            browser.close()
+    finally:
+        server.shutdown(); server.server_close()

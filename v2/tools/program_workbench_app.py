@@ -23,6 +23,7 @@ import yaml
 
 from v2.meta.config_loader import load_config, stream_contracts
 from v2.meta.config_transaction import ConfigTransaction
+from v2.meta.interface_ops import InterfaceOpsMixin
 from v2.runtime.program_spawn import spawn_program
 
 DEFAULT_PROGRAMS = Path(__file__).resolve().parent.parent / "resources" / "programs"
@@ -38,7 +39,7 @@ def _clean(node: Any) -> Any:
     return node
 
 
-class WorkbenchSession:
+class WorkbenchSession(InterfaceOpsMixin):
     def __init__(self, config_dir: str | Path, programs_dir: str | Path | None = None) -> None:
         self.config_dir = Path(config_dir).resolve()
         self.programs_dir = Path(programs_dir).resolve() if programs_dir else DEFAULT_PROGRAMS
@@ -60,6 +61,7 @@ class WorkbenchSession:
         self.last_render_frame: dict[str, Any] = {"ops": [], "frame_no": 0, "revision": None}
         self._frame_subs: list[queue.Queue] = []
         self._frame_lock = threading.Lock()
+        self._ensure_ui()
         self._sync_render_config()
 
     def subscribe_frames(self) -> queue.Queue:
@@ -150,6 +152,8 @@ class WorkbenchSession:
         return data
 
     def _publish_change(self) -> dict[str, Any]:
+        self._ensure_ui()
+        self._audit_event("change", {"seq": self.change_seq + 1})
         with self._sub_lock:
             self.change_seq += 1
             self.changed_at_ms = time.time() * 1000.0
@@ -246,6 +250,7 @@ class WorkbenchSession:
         return out
 
     def create_artifact(self, kind: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        self._push_undo()
         """右键空白新建：统一体/事件/流/函数/分组/层/便签均落到隔离候选配置目录的真实文件。"""
         payload = payload or {}
         if kind == "body":
@@ -306,6 +311,7 @@ class WorkbenchSession:
         self.candidate.write_body(_clean(copy.deepcopy(body)))
 
     def body_op(self, op: str, body_id: str | None = None, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        self._push_undo()
         payload = payload or {}
         cfg = self._safe_cfg()
         bodies = cfg.get("bodies") or []
@@ -451,6 +457,7 @@ class WorkbenchSession:
         return self.state()
 
     def upsert_body(self, body: dict[str, Any]) -> dict[str, Any]:
+        self._push_undo()
         if not isinstance(body, dict) or not str(body.get("id") or ""):
             return {"ok": False, "issues": ["body.id 必填"]}
         try:
@@ -461,6 +468,7 @@ class WorkbenchSession:
         return {"ok": st["validation"]["ok"], "issues": st["validation"]["issues"], "state": st}
 
     def update_body(self, body_id: str, patch: dict[str, Any]) -> dict[str, Any]:
+        self._push_undo()
         cfg = self._safe_cfg()
         body = next((b for b in cfg.get("bodies") or [] if b.get("id") == body_id), None)
         if body is None:
@@ -470,6 +478,14 @@ class WorkbenchSession:
             body.setdefault("params", {}).update(patch["params"])
         if "name" in patch:
             body.setdefault("ui", {})["title"] = patch["name"]
+        if isinstance(patch.get("ui"), dict):
+            body.setdefault("ui", {}).update(patch["ui"])
+        if isinstance(patch.get("modules"), dict):
+            body.setdefault("modules", {}).update(patch["modules"])
+        if "timer" in patch and isinstance(patch["timer"], list):
+            body["timer"] = patch["timer"]
+        if "state" in patch and isinstance(patch["state"], dict):
+            body["state"] = patch["state"]
         if "subscribe_stream" in patch:
             subs = list(body.get("subscribe") or [])
             if subs:
@@ -491,6 +507,7 @@ class WorkbenchSession:
         return {"ok": st["validation"]["ok"], "issues": st["validation"]["issues"], "state": st}
 
     def create_body(self, payload: dict[str, Any]) -> dict[str, Any]:
+        self._push_undo()
         bid = str(payload.get("id") or "").strip()
         if not bid:
             n = len(self._safe_cfg().get("bodies") or []) + 1
@@ -509,6 +526,7 @@ class WorkbenchSession:
         return self.upsert_body(body)
 
     def delete_body(self, body_id: str) -> dict[str, Any]:
+        self._push_undo()
         cfg = self._safe_cfg()
         if not any(b.get("id") == body_id for b in cfg.get("bodies") or []):
             return {"ok": False, "issues": [f"统一体不存在: {body_id}"], "state": self.state()}
@@ -603,6 +621,54 @@ class WorkbenchSession:
         return {"ok": bool(res.get("ok")), "issues": [], "state": self._publish_change()}
 
 
+
+    # ---------------- 人机协作工作流入口（H1–H25） ----------------
+    def replace_definition(self, body_id: str, text: str) -> dict[str, Any]:
+        try:
+            data = yaml.safe_load(text)
+        except Exception as exc:
+            return {"ok": False, "issues": [f"DSL/JSON 解析失败: {exc}"], "state": self.state()}
+        if not isinstance(data, dict) or data.get("id") != body_id:
+            return {"ok": False, "issues": ["DSL 必须为对象且 id 与当前选中一致"], "state": self.state()}
+        return self.upsert_body(data)
+
+    def generate_workbench(self) -> dict[str, Any]:
+        return self.generate_preview()
+
+    def review_workbench(self) -> dict[str, Any]:
+        return self.review()
+
+    def test_workbench(self) -> dict[str, Any]:
+        return self.test_layers()
+
+    def audit_workbench(self, action: str | None = None) -> dict[str, Any]:
+        return self.audit(action)
+
+    def collab_workbench(self, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        return self.collab(payload)
+
+    def ai_suggest_workbench(self) -> dict[str, Any]:
+        return self.ai_suggest()
+
+    def ai_apply_workbench(self, sid: str) -> dict[str, Any]:
+        return self.ai_apply(sid)
+
+    def ai_reject_workbench(self, sid: str) -> dict[str, Any]:
+        return self.ai_reject(sid)
+
+    def search_workbench(self, q: str) -> dict[str, Any]:
+        return self.search(q)
+
+    def layout_workbench(self, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        return self.layout(payload)
+
+    def undo_workbench(self) -> dict[str, Any]:
+        return self.undo()
+
+    def redo_workbench(self) -> dict[str, Any]:
+        return self.redo()
+
+
 def make_handler(session: WorkbenchSession):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, fmt, *args):
@@ -659,6 +725,26 @@ def make_handler(session: WorkbenchSession):
                 self._json(session.boundary())
             elif self.path == "/api/bootstrap":
                 self._json(session.bootstrap())
+            elif self.path.startswith("/api/generate"):
+                self._json(session.generate_workbench())
+            elif self.path.startswith("/api/review"):
+                self._json(session.review_workbench())
+            elif self.path.startswith("/api/test-layers"):
+                self._json(session.test_workbench())
+            elif self.path.startswith("/api/audit"):
+                from urllib.parse import parse_qs, urlparse
+                qs = parse_qs(urlparse(self.path).query)
+                self._json(session.audit_workbench((qs.get("action") or [None])[0]))
+            elif self.path.startswith("/api/collab"):
+                self._json(session.collab_workbench())
+            elif self.path.startswith("/api/ai/suggest"):
+                self._json(session.ai_suggest_workbench())
+            elif self.path.startswith("/api/search"):
+                from urllib.parse import parse_qs, urlparse
+                qs = parse_qs(urlparse(self.path).query)
+                self._json(session.search_workbench((qs.get("q") or [""])[0]))
+            elif self.path.startswith("/api/layout"):
+                self._json(session.layout_workbench())
             elif self.path == "/api/events":
                 self.send_response(200)
                 self.send_header("Content-Type", "text/event-stream; charset=utf-8")
@@ -700,12 +786,26 @@ def make_handler(session: WorkbenchSession):
                 out = session.body_op(str(data.get("op") or ""), data.get("id"), data)
             elif self.path == "/api/update":
                 out = session.update_body(str(data.get("id")), data.get("patch") or {})
+            elif self.path == "/api/body-def":
+                out = session.replace_definition(str(data.get("id") or ""), str(data.get("yaml") or ""))
             elif self.path == "/api/delete":
                 out = session.delete_body(str(data.get("id")))
             elif self.path == "/api/run":
                 out = session.run(data)
             elif self.path == "/api/publish":
                 out = session.publish()
+            elif self.path == "/api/collab":
+                out = session.collab_workbench(data)
+            elif self.path == "/api/ai/apply":
+                out = session.ai_apply_workbench(str(data.get("id") or ""))
+            elif self.path == "/api/ai/reject":
+                out = session.ai_reject_workbench(str(data.get("id") or ""))
+            elif self.path == "/api/undo":
+                out = session.undo_workbench()
+            elif self.path == "/api/redo":
+                out = session.redo_workbench()
+            elif self.path == "/api/layout":
+                out = session.layout_workbench(data)
             elif self.path == "/api/rollback":
                 out = session.rollback(data.get("token"))
             else:

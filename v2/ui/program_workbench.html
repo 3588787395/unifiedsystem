@@ -10,6 +10,14 @@
 #completion-panel{white-space:pre-wrap;font-size:10px;background:#0f172a;border:1px solid #334155;border-radius:6px;padding:6px;margin-top:8px;color:#cbd5e1}
 #boundary-panel{margin-top:8px;font-size:10px}
 #bootstrap-panel{white-space:pre-wrap;font-size:10px;background:#0f172a;border:1px solid #334155;border-radius:6px;padding:6px;margin-top:8px;color:#cbd5e1}
+#workflow-panel{height:168px;background:#0b1220;border-top:1px solid #334155;padding:5px;display:flex;flex-direction:column;gap:4px;font-size:11px}
+.wf-tabs{display:flex;gap:4px;flex-wrap:wrap;align-items:center}.wf-tabs button{padding:3px 8px;font-size:11px}.wf-tabs button.active{background:#2563eb}
+#wf-content{flex:1;overflow:auto;background:#111827;border:1px solid #1e293b;border-radius:6px;padding:6px;white-space:pre-wrap}
+#search-overlay{position:fixed;left:25%;top:12%;width:50%;background:#111827;border:1px solid #3b82f6;border-radius:8px;padding:10px;z-index:120;display:none;box-shadow:0 8px 30px #000a}
+#search-input{width:100%;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:5px;padding:7px;font-size:14px}
+#search-results{margin-top:8px;max-height:280px;overflow:auto;font-size:12px}.sr{padding:5px;border-bottom:1px solid #1e293b;cursor:pointer}.sr:hover{background:#1e3a8a}
+.collab-row{display:flex;gap:4px;margin:4px 0}.collab-row input{flex:1;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:4px;padding:4px}
+.ai-card{border:1px solid #475569;border-radius:6px;padding:5px;margin:4px 0;background:#0f172a}
 .boundary-layer{border:2px solid #475569;border-radius:10px;padding:6px;margin-top:5px}
 .boundary-canvas{border-color:#38bdf8;background:#0b1220}
 .boundary-protocol{border-color:#a78bfa;background:#15102a}
@@ -49,12 +57,19 @@ header h1{font-size:15px;margin:0 12px 0 0;color:#93c5fd}button{background:#1e3a
 <button id="btn-validate">校验</button><button id="btn-run">运行样本</button>
 <input id="sample-value" type="number" value="3" style="width:60px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:4px;padding:5px">
 <button id="btn-publish">发布</button><button id="btn-rollback">回滚</button>
-<button id="btn-new">新建统一体</button><span id="status">加载中…</span></header>
+<button id="btn-new">新建统一体</button>
+<select id="mode" title="工作阶段"><option value="design">设计</option><option value="validate">校验</option><option value="test">测试</option><option value="generate">生成</option><option value="review">审查</option><option value="publish">发布</option><option value="observe">观测</option></select>
+<button id="btn-generate">生成</button><button id="btn-review">审查</button><button id="btn-undo">撤销</button><button id="btn-redo">重做</button><button id="btn-search">搜索 Ctrl+K</button>
+<span id="status">加载中…</span></header>
 <div id="main">
  <aside id="palette"><b>资源（拖入画布）</b><div class="res" draggable="true" data-res="operator.window_guard"><div>operator.window_guard</div><div class="meta">OperatorResource v1.0.0</div></div>
  <div id="structures" class="meta" style="margin-top:8px;white-space:pre-wrap"></div>
  <div class="meta">画布：滚轮缩放，空白拖拽平移，右键新建；卡片可拖拽/右键删除。</div></aside>
  <div id="center"><div id="canvas-wrap"><div id="canvas"><svg id="links"></svg></div></div>
+  <div id="workflow-panel">
+   <div class="wf-tabs"><button id="wf-test" data-tab="test" class="active">测试</button><button id="wf-generate">生成产物</button><button id="wf-review">审查</button><button id="wf-audit" data-tab="audit">审计</button><button id="wf-collab" data-tab="collab">协作</button><button id="wf-ai" data-tab="ai">AI 建议</button><button id="wf-publish" data-tab="publish">发布/回滚</button></div>
+   <div id="wf-content">点击“测试/生成/审查/审计/协作/AI 建议”查看真实结果</div>
+  </div>
   <div id="engine-panel"><section id="eng-loop">引擎未运行</section><section id="eng-timer">定时器堆：—</section><section id="eng-out">输出：—</section></div></div>
  <aside id="inspector"><b>检查器</b><div id="no-sel" class="meta">点击卡片选择统一体</div>
   <div id="form" style="display:none">
@@ -65,7 +80,10 @@ header h1{font-size:15px;margin:0 12px 0 0;color:#93c5fd}button{background:#1e3a
    <label>订阅流</label><input id="inp-sub">
    <label>背压策略</label><select id="inp-bp"><option>block</option><option>drop</option><option>alert</option></select>
    <label>产出流</label><input id="inp-prod">
-   <div style="margin-top:10px;display:flex;gap:6px"><button id="btn-apply">应用修改</button><button id="btn-delete">删除</button></div>
+   <details style="margin-top:8px"><summary>模块开关（11）</summary><div id="mods-edit" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px"></div></details>
+   <label>定时注册（JSON 数组）</label><textarea id="inp-timer" rows="2" style="width:100%;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:4px"></textarea>
+   <label>定义 DSL/JSON（双向编辑）</label><textarea id="inp-dsl" rows="5" style="width:100%;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:4px"></textarea>
+   <div style="margin-top:10px;display:flex;gap:6px"><button id="btn-apply">应用修改</button><button id="btn-apply-dsl">应用 DSL</button><button id="btn-delete">删除</button></div>
    <div id="problems"></div>
   </div>
   <div id="op-result" class="meta">操作结果：—</div>
@@ -74,6 +92,7 @@ header h1{font-size:15px;margin:0 12px 0 0;color:#93c5fd}button{background:#1e3a
   <pre id="bootstrap-panel" class="meta">自举 B1–B4：—</pre></aside>
 </div><div id="ctxmenu"><div id="ctx-blank"><div class="ctxitem" id="ctx-new">新建统一体</div><div class="ctxitem" id="ctx-event">新建事件</div><div class="ctxitem" id="ctx-stream">新建流</div><div class="ctxitem" id="ctx-function">新建函数</div><div class="ctxitem" id="ctx-group">新建分组</div><div class="ctxitem" id="ctx-layer">新建层</div><div class="ctxitem" id="ctx-note">新建便签</div></div>
 <div id="ctx-card" style="display:none"><div class="ctxitem" id="ctx-card-fold">折叠/展开</div><div class="ctxitem" id="ctx-card-promote">提升为复合统一体</div><div class="ctxitem" id="ctx-card-demote">降合</div><div class="ctxitem" id="ctx-card-copy">复制</div><div class="ctxitem" id="ctx-card-disable">禁用/启用</div><div class="ctxitem" id="ctx-card-snapshot">查看快照</div><div class="ctxitem" id="ctx-card-problems">查看问题</div><div class="ctxitem" id="ctx-card-child">插入子体</div><div class="ctxitem" id="ctx-card-del">删除</div></div></div>
+<div id="search-overlay"><input id="search-input" placeholder="全局搜索统一体/流/资源/审计… (Esc 关闭)"><div id="search-results"></div></div>
 <script>
 const $=id=>document.getElementById(id); let S={bodies:[],streams:[],plan:{units:[],subscriptions:[]},validation:{},runtime:{}};
 let selected=null, panX=0, panY=0, zoom=1;
@@ -127,6 +146,10 @@ function drawLinks(){const svg=$('links'); svg.innerHTML=''; const byId={}; for(
  }
 }
 function renderInspector(){const b=selected?bodyById(selected):null; $('no-sel').style.display=b?'none':'block'; $('form').style.display=b?'block':'none'; if(!b)return;
+ const MODS=['subscribe','produce','timer','children','snapshot','persist','observe','control','migration','ui','view']; const curMods=b.modules||{};
+ if($('mods-edit')) $('mods-edit').innerHTML=MODS.map(k=>`<label style="display:inline-flex;gap:2px;width:auto"><input type="checkbox" data-mod="${k}" ${curMods[k]===false?'':'checked'}>${k}</label>`).join('');
+ if($('inp-timer')) $('inp-timer').value=JSON.stringify(b.timer||[]);
+ if($('inp-dsl')) $('inp-dsl').value=JSON.stringify(b,null,2);
  $('inp-id').value=b.id; $('inp-title').value=b.ui?.title||b.id; $('inp-fn').value=b.fn; $('inp-limit').value=b.params?.limit??'';
  $('inp-sub').value=b.subscribe?.[0]?.stream||''; $('inp-bp').value=b.subscribe?.[0]?.backpressure||'block'; $('inp-prod').value=b.produce?.[0]?.stream||'';
 }
@@ -145,15 +168,16 @@ $('btn-run').onclick=async()=>{const r=await api('/api/run',{value:Number($('sam
 $('btn-publish').onclick=async()=>{const r=await api('/api/publish',{}); if(!r.ok) alert((r.issues||[]).join('\n')); render(r.state); };
 $('btn-rollback').onclick=async()=>{const r=await api('/api/rollback',{}); if(!r.ok) alert((r.issues||[]).join('\n')); render(r.state); };
 $('btn-new').onclick=async()=>{const r=await api('/api/body',{new:true,pos:{x:80+ (S.bodies||[]).length*260,y:70}}); render(r.state); selected=(r.state.bodies||[]).slice(-1)[0]?.id; if(selected)render(r.state);};
-$('btn-apply').onclick=async()=>{ if(!selected)return; const patch={name:$('inp-title').value,params:{limit:Number($('inp-limit').value)},subscribe_stream:$('inp-sub').value,backpressure:$('inp-bp').value,produce_stream:$('inp-prod').value}; const r=await api('/api/update',{id:selected,patch}); render(r.state); if(!r.ok) $('problems').textContent=(r.issues||[]).join('\n'); };
+$('btn-apply').onclick=async()=>{ if(!selected)return; const mods={}; document.querySelectorAll('#mods-edit input[data-mod]').forEach(c=>mods[c.dataset.mod]=c.checked); let timer=[]; try{timer=JSON.parse($('inp-timer').value||'[]')}catch(e){$('problems').textContent='定时 JSON 非法: '+e; return;} const stateTxt=$('inp-state')?$('inp-state').value:''; let state=undefined; if(stateTxt){try{state=JSON.parse(stateTxt)}catch(e){$('problems').textContent='state schema 非法: '+e; return;}} const patch={name:$('inp-title').value,params:{limit:Number($('inp-limit').value)},subscribe_stream:$('inp-sub').value,backpressure:$('inp-bp').value,produce_stream:$('inp-prod').value,modules:mods,timer}; if(state)patch.state=state; const r=await api('/api/update',{id:selected,patch}); render(r.state); if(!r.ok) $('problems').textContent=(r.issues||[]).join('\n'); };
+$('btn-apply-dsl').onclick=async()=>{ if(!selected)return; const r=await api('/api/body-def',{id:selected,yaml:$('inp-dsl').value}); render(r.state); if(!r.ok) $('problems').textContent=(r.issues||[]).join('\n'); };
 $('btn-delete').onclick=async()=>{ if(!selected)return; const r=await api('/api/delete',{id:selected}); selected=null; render(r.state); };
 // 无限画布平移/缩放
 const wrap=$('canvas-wrap'); let dragging=false, sx=0, sy=0, px0=0, py0=0;
 wrap.addEventListener('pointerdown',e=>{ if(e.target.closest('.card'))return; dragging=true; sx=e.clientX; sy=e.clientY; px0=panX; py0=panY; });
 window.addEventListener('pointermove',e=>{ if(dragging){panX=px0+e.clientX-sx; panY=py0+e.clientY-sy; applyTransform();} });
-window.addEventListener('pointerup',()=>dragging=false);
+window.addEventListener('pointerup',()=>{if(dragging){dragging=false;saveLayout();}});
 function applyTransform(){$('canvas').style.transform=`translate(${panX}px,${panY}px) scale(${zoom})`;}
-wrap.addEventListener('wheel',e=>{e.preventDefault(); const factor=e.deltaY<0?1.1:0.9; zoom=Math.max(.3,Math.min(2.5,zoom*factor)); applyTransform();},{passive:false});
+wrap.addEventListener('wheel',e=>{e.preventDefault(); const factor=e.deltaY<0?1.1:0.9; zoom=Math.max(.3,Math.min(2.5,zoom*factor)); applyTransform(); saveLayout();},{passive:false});
 // 卡片拖拽 + 右键菜单
 let dragCard=null, cardOffset=null, cardPos=null;
 wrap.addEventListener('pointerdown',e=>{const c=e.target.closest('.card'); if(!c)return; dragCard=c; const p=canvasPoint(e.clientX,e.clientY); const b=bodyById(c.dataset.id); cardPos={... (b.pos||{x:parseInt(c.style.left)||80,y:parseInt(c.style.top)||80})}; cardOffset={x:p.x-cardPos.x,y:p.y-cardPos.y};});
@@ -179,7 +203,39 @@ wrap.addEventListener('drop',async e=>{e.preventDefault(); const res=e.dataTrans
 async function refreshBootstrap(){ try{ const b=await api('/api/bootstrap'); $('bootstrap-panel').textContent='自举 '+(b.ok?'✅闭环通过':'❌未通过')+' · seed '+b.seed_lines+' 行\n'+['B1','B2','B3','B4'].map(k=>`${k} ${b[k]?.ok?'✅':'❌'}`).join(' ')+' · '+['C1','C2','C3','C4'].map(k=>`${k} ${b.layers?.[k]?'✅':'❌'}`).join(' '); return b; }catch(e){ return null; } }
 async function refreshBoundary(){ try{ const d=await api('/api/boundary'); const L=Object.fromEntries((d.layers||[]).map(x=>[x.id,x])); const tag=(k,name)=>{const x=L[k]||{};return `<div class="bl-head">${name} ${x.ok?'✅通过':(x.skipped?'⏭跳过':'❌失败')}</div>`+(x.problems&&x.problems.length?`<div class="meta">${x.problems.map(p=>`${p.rule}: ${p.detail}`).join('<br>')}</div>`:'');}; $('boundary-panel').innerHTML=`<div id="boundary-canvas" class="boundary-layer boundary-canvas">无穷画布（元统一体 ui）${d.passed?' · 全部通过':' · 未通过'}<div class="boundary-layer boundary-protocol ${L.protocol?.ok?'ok':'bad'}">${tag('protocol','协议汽泡（第一层·最大）')}<div class="boundary-layer boundary-color ${L.colorbody?.ok?'ok':'bad'}">${tag('colorbody','色身（第二层·中）')}<div class="boundary-layer boundary-life ${L.life?.ok?'ok':'bad'}">${tag('life','生活环境（第三层·内）')}</div></div></div></div>`; return d; }catch(e){ return null; } }
 async function refreshCompletion(){ try{ const c=await api('/api/completion'); $('completion-panel').textContent='完成六件事 '+(c.ok?'全绿':'未完成')+'\n'+(c.checks||[]).map(x=>`${x.id} ${x.ok?'✅':'❌'} ${x.name} · ${x.detail||''}`).join('\n'); return c; }catch(e){ return null; } }
+
+// ---- 工作流：模式/底部标签/搜索/AI/协作/审计/生成/审查/测试/撤销重做/布局保存 ----
+let activeTab='test', mode='design', lastSearch=[];
+function saveLayout(){ const lay={mode,activeTab,zoom,panX,panY}; try{localStorage.setItem('wb-layout',JSON.stringify(lay));}catch(e){} api('/api/layout',lay).catch(()=>{}); }
+function applyMode(m){ mode=m; $('mode').value=m; if(m==='generate') runGenerate(); else if(m==='review') runReview(); else if(m==='test'||m==='validate') runTest(); else if(m==='observe') setTab('test'); else if(m==='publish') setTab('publish'); saveLayout(); }
+function setTab(t){ activeTab=t; document.querySelectorAll('.wf-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t)); if(t==='audit') runAudit(); else if(t==='collab') runCollab(); else if(t==='ai') runAI(); else if(t==='publish') runPublishPanel(); saveLayout(); }
+function renderStateIfAny(r){ if(r&&r.state) render(r.state); }
+async function runGenerate(){ const r=await api('/api/generate'); renderStateIfAny(r); if(!r.ok){ $('wf-content').textContent='生成失败：'+(r.issues||[]).join('; '); return r; } $('wf-content').innerHTML=`<b>生成产物</b> · artifact_hash=<code>${r.artifact_hash}</code> · plan ${r.plan_hash} · units ${r.summary.units} streams ${r.summary.streams} views ${r.summary.views}\n文件 ${r.files.map(f=>`${f.name} (${f.bytes}B sha256=${f.sha256})`).join(', ')}\n生成 diff:\n${r.diff.join('\n')||'（首次生成或无变化）'}\n预览:\n${r.files[0]?.preview||''}`; return r; }
+async function runReview(){ const r=await api('/api/review'); renderStateIfAny(r); $('wf-content').innerHTML=`<b>审查</b> · ${r.ok?'校验通过':'校验未通过'}\n定义 diff:\n${(r.definition_diff||[]).map(d=>`${d.change} ${d.id}${d.diff?'\n'+d.diff.join('\n'):''}`).join('\n')||'（与活动配置一致）'}\n生成 diff:\n${JSON.stringify(r.generate_diff||[])}\n风险标记:\n${(r.risks||[]).join('\n')||'无'}`; return r; }
+async function runTest(){ const r=await api('/api/test-layers'); renderStateIfAny(r); $('wf-content').innerHTML=`<b>测试分层</b> · ${r.ok?'✅全部通过':'❌存在失败'}\n${(r.layers||[]).map(x=>`${x.ok?'✅':'❌'} [${x.layer}] ${x.name} · ${x.detail}`).join('\n')}`; return r; }
+async function runAudit(){ const flt=$('audit-filter')?$('audit-filter').value:''; const r=await api('/api/audit'+(flt?'?action='+encodeURIComponent(flt):'')); $('wf-content').innerHTML=`<b>审计时间线</b> 共 ${r.total} 条 <select id="audit-filter"><option value="">全部</option>${(r.actions||[]).map(a=>`<option ${a===flt?'selected':''}>${a}</option>`).join('')}</select>\n${(r.rows||[]).slice().reverse().map(x=>`#${x.seq} ${x.action} ${JSON.stringify(x.detail)}`).join('\n')}`; const f=$('audit-filter'); if(f) f.onchange=()=>runAudit(); return r; }
+async function runCollab(){ const r=await api('/api/collab'); $('wf-content').innerHTML=`<b>协作</b> · 锁：${r.lock?r.lock.holder:'未锁定'}\n<div class="collab-row"><input id="c-body" placeholder="统一体 id"><input id="c-author" value="用户" placeholder="作者"><input id="c-text" placeholder="评论"><button id="c-add-comment">添加评论</button></div><div class="collab-row"><input id="c-task" placeholder="任务标题"><button id="c-add-task">新建任务</button><button id="c-lock">锁定</button><button id="c-unlock">解锁</button><button id="c-changeset">生成变更集</button></div><div id="c-lists"><b>评论</b>：${(r.comments||[]).map(x=>`\n${x.id} [${x.body_id||'-'}] ${x.author}: ${x.text}`).join('')||'无'}\n<b>任务</b>：${(r.tasks||[]).map(x=>`\n${x.id} ${x.title} ${x.status} ${x.body_id||''}`).join('')||'无'}\n<b>变更集</b>：${JSON.stringify(r.changesets||[])}</div>`; const post=async(body)=>{const q=await api('/api/collab',body); renderStateIfAny(q); runCollab();}; $('c-add-comment').onclick=()=>post({action:'comment',body_id:$('c-body').value,author:$('c-author').value,text:$('c-text').value}); $('c-add-task').onclick=()=>post({action:'task',title:$('c-task').value,body_id:$('c-body').value}); $('c-lock').onclick=()=>post({action:'lock',holder:$('c-author').value}); $('c-unlock').onclick=()=>post({action:'unlock'}); $('c-changeset').onclick=()=>post({action:'changeset',name:$('c-task').value}); return r; }
+async function runAI(){ const r=await api('/api/ai/suggest'); $('wf-content').innerHTML=`<b>AI 辅助建议</b>（仅改定义，由人采纳/拒绝）\n${(r.suggestions||[]).map(x=>`<div class="ai-card"><b>${x.title}</b> <span class="meta">${x.reason}</span><div>${JSON.stringify(x.patch)}</div><button data-ai-apply="${x.id}">采纳</button> <button data-ai-reject="${x.id}">拒绝</button></div>`).join('')||'暂无建议'}\n已拒绝：${(r.rejected||[]).join(', ')||'无'}`; $('wf-content').querySelectorAll('[data-ai-apply]').forEach(b=>b.onclick=async()=>{const q=await api('/api/ai/apply',{id:b.dataset.aiApply}); renderStateIfAny(q); runAI();}); $('wf-content').querySelectorAll('[data-ai-reject]').forEach(b=>b.onclick=async()=>{const q=await api('/api/ai/reject',{id:b.dataset.aiReject}); renderStateIfAny(q); runAI();}); return r; }
+async function runPublishPanel(){ const st=await api('/api/state'); const hist=await api('/api/audit?action=publish'); $('wf-content').innerHTML=`<b>发布向导</b> · 当前版本 ${S.last_token||'未发布'} · 校验${(S.validation?.ok)?'✅通过':'❌失败'}\n门禁：校验→测试→生成→完成六件事→发布\n<button id="wf-do-publish">发布当前候选</button> <button id="wf-do-rollback">一键回滚到回滚点</button>\n回滚点历史：${(hist.rows||[]).length?hist.rows.map(x=>x.detail.token||'').join(', '):'无'}`; $('wf-do-publish').onclick=async()=>{const q=await api('/api/publish',{}); if(!q.ok)$('wf-content').textContent='发布失败：'+(q.issues||[]).join('; '); else {render(q.state); setStatus('已发布 token='+q.token);} runPublishPanel();}; $('wf-do-rollback').onclick=async()=>{const q=await api('/api/rollback',{}); if(!q.ok)$('wf-content').textContent='回滚失败：'+(q.issues||[]).join('; '); else render(q.state); runPublishPanel();}; return st; }
+async function runSearch(){ const q=$('search-input').value; const r=await api('/api/search?q='+encodeURIComponent(q)); lastSearch=r.results||[]; $('search-results').innerHTML=lastSearch.map((x,i)=>`<div class="sr" data-i="${i}">[${x.type}] ${x.label}</div>`).join('')||'<div class="meta">无匹配</div>'; $('search-results').querySelectorAll('.sr').forEach(el=>el.onclick=()=>{ const x=lastSearch[Number(el.dataset.i)]; $('search-overlay').style.display='none'; if(x.type==='body'){selected=x.id; render(S);} else if(x.type==='audit'){ setTab('audit'); } }); }
+$('btn-search').onclick=()=>{ $('search-overlay').style.display='block'; $('search-input').focus(); runSearch(); };
+$('search-input').oninput=runSearch;
+document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){ e.preventDefault(); $('btn-search').click(); } else if(e.key==='Escape'){ $('search-overlay').style.display='none'; } });
+$('btn-generate').onclick=()=>{ setTab('generate'); runGenerate(); };
+$('btn-review').onclick=()=>{ setTab('review'); runReview(); };
+$('btn-undo').onclick=async()=>{ const r=await api('/api/undo',{}); renderStateIfAny(r); if(!r.ok) $('op-result').textContent=(r.issues||[]).join('\n'); };
+$('btn-redo').onclick=async()=>{ const r=await api('/api/redo',{}); renderStateIfAny(r); if(!r.ok) $('op-result').textContent=(r.issues||[]).join('\n'); };
+$('mode').onchange=()=>applyMode($('mode').value);
+$('wf-test').onclick=()=>{ setTab('test'); runTest(); };
+$('wf-generate').onclick=()=>{ setTab('generate'); runGenerate(); };
+$('wf-review').onclick=()=>{ setTab('review'); runReview(); };
+$('wf-audit').onclick=()=>{ setTab('audit'); runAudit(); };
+$('wf-collab').onclick=()=>{ setTab('collab'); runCollab(); };
+$('wf-ai').onclick=()=>{ setTab('ai'); runAI(); };
+$('wf-publish').onclick=()=>{ setTab('publish'); runPublishPanel(); };
+
+try{const lay=JSON.parse(localStorage.getItem('wb-layout')||'null'); if(lay){mode=lay.mode||'design';activeTab=lay.activeTab||'test';zoom=lay.zoom||1;panX=lay.panX||0;panY=lay.panY||0;$('mode').value=mode;}}catch(e){}
 const es=new EventSource('/api/events');
 es.onmessage=e=>{ const m=JSON.parse(e.data); const t=Date.now(); if(!m.state) return; const r0=performance.now(); render(m.state); const renderMs=performance.now()-r0; window.__renderPerf={seq:m.seq,event_ts_ms:m.event_ts_ms,render_ts:t,latency_ms:Math.max(0,t-m.event_ts_ms),render_ms:renderMs}; refreshCompletion(); refreshBoundary(); refreshBootstrap(); };
-refresh().then(()=>{refreshCompletion();refreshBoundary();refreshBootstrap();}).catch(()=>{});
+refresh().then(()=>{applyTransform(); refreshCompletion();refreshBoundary();refreshBootstrap(); if(mode==='generate')runGenerate(); else if(mode==='review')runReview(); else if(mode==='test'||mode==='validate')runTest();}).catch(()=>{});
 </script></body></html>

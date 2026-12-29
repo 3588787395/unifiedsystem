@@ -1,0 +1,123 @@
+streams:
+  - {name: engine.to_bus, schema: Event, payloadSemantics: command, backpressure: block, capacity: 4096}
+  - {name: design.user_input, schema: UserInputEvent, payloadSemantics: command, backpressure: block, capacity: 1024}
+  - {name: design.model_changed, schema: ModelChangedEvent, payloadSemantics: snapshot, backpressure: block, capacity: 1024}
+  - {name: design.problem, schema: ProblemEvent, payloadSemantics: snapshot, backpressure: block, capacity: 1024}
+  - {name: design.compile_request, schema: CompileRequest, payloadSemantics: command, backpressure: block, capacity: 1024}
+  - {name: design.execution_plan, schema: ExecutionPlanEvent, payloadSemantics: snapshot, backpressure: block, capacity: 1024}
+  - {name: design.test_request, schema: TestRequest, payloadSemantics: command, backpressure: block, capacity: 1024}
+  - {name: design.test_result, schema: TestResultEvent, payloadSemantics: snapshot, backpressure: block, capacity: 1024}
+  - {name: design.runtime_event, schema: RuntimeEvent, payloadSemantics: snapshot, backpressure: drop, capacity: 1024}
+  - {name: design.render_snapshot, schema: RenderSnapshotEvent, payloadSemantics: snapshot, backpressure: drop, capacity: 1024}
+  - {name: design.dashboard_snapshot, schema: RenderSnapshotEvent, payloadSemantics: snapshot, backpressure: drop, capacity: 1024}
+  - {name: design.log_record, schema: LogRecordEvent, payloadSemantics: snapshot, backpressure: drop, capacity: 1024}
+  - {name: design.dynamic_graph, schema: DynamicGraphEvent, payloadSemantics: snapshot, backpressure: drop, capacity: 1024}
+bodies:
+  - id: designer
+    role: 设计角色
+    version: 1.0.0
+    fn: protocol.designer
+    state: {schema: designer.state, version: 1.0.0, fields: [model, revision, undo, redo, autosave_count]}
+    subscribe:
+      - {stream: design.user_input, backpressure: block}
+      - {stream: engine.to_bus, filter: {kind: TimerEvent}, backpressure: block}
+    produce: [{stream: design.model_changed, payload: snapshot}]
+    timer: [{kind: design.autosave, interval: 5, end_time: "inf"}]
+    ui: {title: 设计画布, role: 设计角色}
+    params: {}
+    children: []
+  - id: validator
+    role: 校验器
+    version: 1.0.0
+    fn: protocol.validator
+    state: {schema: validator.state, version: 1.0.0, fields: [checks, problems, model_revision]}
+    subscribe: [{stream: design.model_changed, backpressure: block}]
+    produce: [{stream: design.problem, payload: snapshot}]
+    timer: []
+    ui: {title: 校验器, role: 校验器}
+    params: {}
+    children: []
+  - id: compiler
+    role: 编译器
+    version: 1.0.0
+    fn: protocol.compiler
+    state: {schema: compiler.state, version: 1.0.0, fields: [compiles, last_plan_hash]}
+    subscribe: [{stream: design.compile_request, backpressure: block}]
+    produce: [{stream: design.execution_plan, payload: snapshot}]
+    timer: []
+    ui: {title: 编译器, role: 编译器}
+    params: {}
+    children: []
+  - id: renderer
+    role: 渲染器
+    version: 1.0.0
+    fn: protocol.renderer
+    state: {schema: renderer.state, version: 1.0.0, fields: [snapshots, last]}
+    subscribe:
+      - {stream: design.model_changed, backpressure: block}
+      - {stream: design.execution_plan, backpressure: block}
+      - {stream: design.test_result, backpressure: block}
+      - {stream: design.problem, backpressure: block}
+    produce: [{stream: design.render_snapshot, payload: snapshot}]
+    timer: []
+    ui: {title: 渲染器, role: 渲染器}
+    params: {}
+    children: []
+  - id: dashboard
+    role: 视图角色
+    version: 1.0.0
+    fn: protocol.dashboard
+    state: {schema: dashboard.state, version: 1.0.0, fields: [metrics, frames]}
+    subscribe:
+      - {stream: design.render_snapshot, backpressure: drop}
+      - {stream: design.problem, backpressure: block}
+      - {stream: design.execution_plan, backpressure: block}
+      - {stream: design.test_result, backpressure: block}
+    produce: [{stream: design.dashboard_snapshot, payload: snapshot}]
+    timer: []
+    ui: {title: 看板, role: 视图角色}
+    params: {}
+    children: []
+  - id: log
+    role: 视图角色
+    version: 1.0.0
+    fn: protocol.log
+    state: {schema: log.state, version: 1.0.0, fields: [buffer, total]}
+    subscribe:
+      - {stream: design.model_changed, backpressure: block}
+      - {stream: design.problem, backpressure: block}
+      - {stream: design.execution_plan, backpressure: block}
+      - {stream: design.test_request, backpressure: block}
+      - {stream: design.test_result, backpressure: block}
+      - {stream: design.runtime_event, backpressure: drop}
+    produce: [{stream: design.log_record, payload: snapshot}]
+    timer: []
+    ui: {title: 日志, role: 视图角色}
+    params: {}
+    children: []
+  - id: dynamic_graph
+    role: 视图角色
+    version: 1.0.0
+    fn: protocol.dynamic_graph
+    state: {schema: dynamic_graph.state, version: 1.0.0, fields: [frames, layout, particles]}
+    subscribe:
+      - {stream: design.model_changed, backpressure: block}
+      - {stream: design.execution_plan, backpressure: block}
+      - {stream: design.runtime_event, backpressure: drop}
+      - {stream: design.problem, backpressure: block}
+    produce: [{stream: design.dynamic_graph, payload: snapshot}]
+    timer: []
+    ui: {title: 动态图, role: 视图角色}
+    params: {}
+    children: []
+  - id: test_runner
+    role: 测试器
+    version: 1.0.0
+    fn: protocol.test_runner
+    state: {schema: test_runner.state, version: 1.0.0, fields: [requests, passed, failed, results]}
+    subscribe: [{stream: design.test_request, backpressure: block}]
+    produce: [{stream: design.test_result, payload: snapshot}]
+    timer: []
+    ui: {title: 测试器, role: 测试器}
+    params: {}
+    children: []

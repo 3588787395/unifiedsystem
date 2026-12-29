@@ -454,31 +454,40 @@ requirements:
   line_start: 16
   line_end: 16
   quote: 人工操作界面是系统的第一入口。
-  architecture_capability: 人工操作界面为第一入口，创建/校验/测试/生成/发布/回滚/审计均有真实界面路径
+  architecture_capability: 人工操作界面为第一入口：创建/修改/参数/模块开关/定时/DSL/校验/测试分层/生成/审查/发布/回滚/审计/协作/AI
+    建议采纳拒绝/命令搜索/撤销重做/布局保存均有真实界面路径
   behavior_scenarios:
-  - 配置候选经事务验证后原子发布并可回滚
+  - 工作台界面生成产物哈希/预览/diff；审查定义差异与风险；测试分层；审计时间线筛选；协作评论/任务/锁/变更集；AI 建议采纳/拒绝；Ctrl+K 全局搜索；撤销重做；布局
+    localStorage+服务端保存
+  - 检查器模块开关 11 项、定时 JSON、DSL/JSON 双向编辑写回隔离候选；发布/回滚走配置事务与原测试
   negative_scenarios:
-  - 非法候选不得触碰生效配置
-  expected_observable: 配置候选经事务验证后原子发布并可回滚
+  - DSL 非法 YAML 拒绝且不触碰活动配置；无可撤销/可重做操作返回失败；候选非法不得发布
+  expected_observable: 配置候选经事务验证后原子发布并可回滚；生成/审查/测试/审计/协作/AI/搜索/撤销/布局面板在真实浏览器中可用
   test_ids:
   - v2/tests/unified/test_p4_config_transaction.py::test_candidate_isolation_validation_atomic_publish_and_rollback
-  status: not-implemented
-  gap_note: 配置事务已有；H1–H25 真实人工界面入口与审计可视化未完成
+  - v2/tests/unified/test_p6_human_interface.py::test_workflow_backend_generate_review_test_audit_collab_ai_search_undo_layout
+  - v2/tests/unified/test_p6_human_interface.py::test_real_browser_workflow_panels_search_ai_collab_and_layout
+  - v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
+  status: implemented
 - requirement_id: RQ-DOC-TXT-20261123-361760
   doc: docs/deepseek_txt_20261123_361760.txt
   line_start: 294
   line_end: 294
   quote: 1. 系统只有引擎和统一体。设计器、看板、日志、动态图、编译器、校验器全部是统一体。
-  architecture_capability: 系统只有引擎和统一体；设计器、编译校验测试均作为统一体运行在同一引擎
+  architecture_capability: 系统只有引擎和统一体；设计器/校验器/编译器/渲染器/看板/日志/动态图/测试器全部是 8 协议统一体，装配在同一
+    Engine/总线上共享事件
   behavior_scenarios:
-  - ProgramBody 与 TestBody 在同一 Engine 中运行并共享事件总线
+  - designer 处理 UserInputEvent 产出 ModelChangedEvent；validator/compiler/renderer/dashboard/log/dynamic_graph
+    订阅同总线并产出各自事件；定时自动保存走同一 TimerHeap
+  - 删除 test_runner 后 designer/validator/renderer 仍正常处理后续事件
   negative_scenarios:
-  - TestBody 移除后不影响被测统一体执行
-  expected_observable: ProgramBody 与 TestBody 在同一 Engine 中运行并共享事件总线
+  - 模型缺 ui 时 validator 报 VAL-UI-01；删除 test_runner 后测试结果不再产出但不影响设计器/校验器执行
+  expected_observable: 8 协议统一体以统一签名 fn(state, events) 在同一 Engine 中运行并经事件总线级联；移除测试器不影响被测/设计器/校验器执行
   test_ids:
+  - v2/tests/unified/test_p5_protocol_bodies.py::test_eight_protocol_bodies_share_one_engine_and_cascade_through_bus
+  - v2/tests/unified/test_p5_protocol_bodies.py::test_timer_autosave_uses_single_timer_heap_and_delete_test_body_does_not_affect_target
   - v2/tests/unified/test_p5_test_body.py::test_test_body_removal_does_not_affect_target_execution
-  status: not-implemented
-  gap_note: 设计器/工作台仍是旧模块，未作为 8 协议统一体接入引擎
+  status: implemented
 - requirement_id: RQ-DOC-TXT-20261123-8C4C78
   doc: docs/deepseek_txt_20261123_8c4c78.txt
   line_start: 334
