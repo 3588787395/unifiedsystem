@@ -521,14 +521,15 @@ requirements:
   quote: 本计划进一步要求：元统一体本身也是可配置的，并且是可自举的。
   architecture_capability: 元统一体可自配置、可自举（种子核心→L1→L1′→S→L1）
   behavior_scenarios:
-  - 种子核心生成 L1 且行为等价
+  - seed→L1→L1′ revision递增且行为签名一致；20配置行为矩阵全等；S校验L1零错误、缺ui报错、重配置行为一致；工作台/bootstrap面板返回B1-B4与C1-C4
   negative_scenarios:
-  - 不得以手写扩展替代自举闭环
-  expected_observable: 种子核心生成 L1 且行为等价
+  - 缺ui/modules缺开关被schema拒绝；种子行数>800则报告失败
+  expected_observable: 种子核心≤800行生成L1；L1生成L1′；20配置下L1/L1′产物哈希一致；L1自描述schema S校验自身配置且重配置L1行为不变；C1–C4层报告；界面显示B1–B4状态
   test_ids:
-  - v2/tests/unified/test_p3_program_spawn.py::test_spawn_program_from_config_dir_real_engine
-  status: not-implemented
-  gap_note: B1–B4 自举桩/L1′行为比对/自配置 schema 闭环尚未实现
+  - v2/tests/unified/test_p5_meta_bootstrap.py::test_seed_core_under_800_lines_generates_l1_and_l1_prime
+  - v2/tests/unified/test_p5_meta_bootstrap.py::test_b3_l1_vs_l1_prime_behavior_equal_on_20_configs
+  - v2/tests/unified/test_p5_meta_bootstrap.py::test_b4_schema_self_describes_l1_validates_reconfig_and_reports_layers
+  status: implemented
 - requirement_id: RQ-DOC-TXT-20261209-59EF69
   doc: docs/deepseek_txt_20261209_59ef69.txt
   line_start: 32

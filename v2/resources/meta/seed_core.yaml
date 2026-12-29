@@ -1,0 +1,59 @@
+version: "L0"
+skeleton: [id, role, version, contract, state, modules]
+templates:
+  meta:
+    id: meta
+    role: 生成角色
+    version: "1.0.0"
+    contract: {signature: "fn(state, events) -> (state, events)"}
+    state:
+      schema: MetaState
+      fields:
+        config_library: map
+        index: list
+        history: list
+        render_state: map
+    fn: meta.fn
+    subscribe: [ConfigChanged, RuntimeEvent]
+    produce: [RenderFrameEvent, BodyGenerationEvent]
+    timer: [autosave, autovalidate]
+    children: []
+    ui:
+      canvas: {size: infinite, coords: world, layers: [background, links, cards, overlay]}
+      card: {inherits: template.ui}
+      link: {style: bezier, particle: true}
+      primitives: [rect, roundrect, circle, line, bezier, text, progress, color]
+    modules:
+      subscribe: true
+      produce: true
+      timer: true
+      children: true
+      snapshot: true
+      persist: true
+      observe: true
+      control: true
+      migration: true
+      ui: true
+      view: true
+    generator:
+      revision: 1
+      bodyTemplate:
+        version: "1.0.0"
+        ui: {}
+        modules:
+          subscribe: true
+          produce: true
+          timer: true
+          children: true
+          snapshot: true
+          persist: true
+          observe: true
+          control: true
+          migration: true
+          ui: true
+          view: true
+      selfTemplate: {revision_bump: 1}
+  config_schema:
+    required: [id, role, version, state, fn, subscribe, produce, timer, children, ui, modules]
+    optional: [contract, generator, fn_policy, seed_version]
+    module_keys: [subscribe, produce, timer, children, snapshot, persist, observe, control, migration, ui, view]

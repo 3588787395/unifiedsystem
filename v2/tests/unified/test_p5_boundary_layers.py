@@ -94,6 +94,8 @@ def test_boundary_ui_shows_canvas_protocol_colorbody_life_nesting_and_properties
             txt = page.locator("#boundary-panel").inner_text()
             assert "无穷画布" in txt and "协议汽泡" in txt and "色身" in txt and "生活环境" in txt
             assert "全部通过" in txt or "通过" in txt
+            page.wait_for_function("document.querySelector('#bootstrap-panel').textContent.includes('B1 ✅')")
+            assert "闭环通过" in page.locator("#bootstrap-panel").inner_text()
             # 性质涌现展示在卡片上（化合价/方向/记忆/主动/稳定/角色）
             card = page.locator('.card[data-id="g1"]')
             assert "化合价" in card.inner_text() and "稳定" in card.inner_text()

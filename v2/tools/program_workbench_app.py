@@ -132,6 +132,12 @@ class WorkbenchSession:
         self._completion_key = key
         return data
 
+    def bootstrap(self) -> dict[str, Any]:
+        if getattr(self, "_bootstrap_cache", None) is None:
+            from ..meta.seed import bootstrap_report
+            self._bootstrap_cache = bootstrap_report()
+        return self._bootstrap_cache
+
     def boundary(self) -> dict[str, Any]:
         report = self.candidate.validate()
         key = (self.change_seq, str(report.get("plan_hash") or ""))
@@ -651,6 +657,8 @@ def make_handler(session: WorkbenchSession):
                 self._json(session.completion())
             elif self.path == "/api/boundary":
                 self._json(session.boundary())
+            elif self.path == "/api/bootstrap":
+                self._json(session.bootstrap())
             elif self.path == "/api/events":
                 self.send_response(200)
                 self.send_header("Content-Type", "text/event-stream; charset=utf-8")

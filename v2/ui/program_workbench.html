@@ -9,6 +9,7 @@
 #op-result{white-space:pre-wrap;font-size:11px;background:#0f172a;border:1px solid #334155;border-radius:6px;padding:6px;margin-top:8px;max-height:180px;overflow:auto;color:#cbd5e1}
 #completion-panel{white-space:pre-wrap;font-size:10px;background:#0f172a;border:1px solid #334155;border-radius:6px;padding:6px;margin-top:8px;color:#cbd5e1}
 #boundary-panel{margin-top:8px;font-size:10px}
+#bootstrap-panel{white-space:pre-wrap;font-size:10px;background:#0f172a;border:1px solid #334155;border-radius:6px;padding:6px;margin-top:8px;color:#cbd5e1}
 .boundary-layer{border:2px solid #475569;border-radius:10px;padding:6px;margin-top:5px}
 .boundary-canvas{border-color:#38bdf8;background:#0b1220}
 .boundary-protocol{border-color:#a78bfa;background:#15102a}
@@ -69,7 +70,8 @@ header h1{font-size:15px;margin:0 12px 0 0;color:#93c5fd}button{background:#1e3a
   </div>
   <div id="op-result" class="meta">操作结果：—</div>
   <pre id="completion-panel" class="meta">完成六件事：—</pre>
-  <div id="boundary-panel" class="meta">结界：—</div></aside>
+  <div id="boundary-panel" class="meta">结界：—</div>
+  <pre id="bootstrap-panel" class="meta">自举 B1–B4：—</pre></aside>
 </div><div id="ctxmenu"><div id="ctx-blank"><div class="ctxitem" id="ctx-new">新建统一体</div><div class="ctxitem" id="ctx-event">新建事件</div><div class="ctxitem" id="ctx-stream">新建流</div><div class="ctxitem" id="ctx-function">新建函数</div><div class="ctxitem" id="ctx-group">新建分组</div><div class="ctxitem" id="ctx-layer">新建层</div><div class="ctxitem" id="ctx-note">新建便签</div></div>
 <div id="ctx-card" style="display:none"><div class="ctxitem" id="ctx-card-fold">折叠/展开</div><div class="ctxitem" id="ctx-card-promote">提升为复合统一体</div><div class="ctxitem" id="ctx-card-demote">降合</div><div class="ctxitem" id="ctx-card-copy">复制</div><div class="ctxitem" id="ctx-card-disable">禁用/启用</div><div class="ctxitem" id="ctx-card-snapshot">查看快照</div><div class="ctxitem" id="ctx-card-problems">查看问题</div><div class="ctxitem" id="ctx-card-child">插入子体</div><div class="ctxitem" id="ctx-card-del">删除</div></div></div>
 <script>
@@ -174,9 +176,10 @@ $('ctx-card-del').onclick=async()=>{if(selected){const r=await api('/api/delete'
 $('palette').addEventListener('dragstart',e=>{e.dataTransfer.setData('text/resource',e.target.dataset.res||'operator.window_guard')});
 wrap.addEventListener('dragover',e=>e.preventDefault());
 wrap.addEventListener('drop',async e=>{e.preventDefault(); const res=e.dataTransfer.getData('text/resource')||'operator.window_guard'; const p=canvasPoint(e.clientX,e.clientY); const r=await api('/api/body',{new:true,pos:p}); render(r.state);});
+async function refreshBootstrap(){ try{ const b=await api('/api/bootstrap'); $('bootstrap-panel').textContent='自举 '+(b.ok?'✅闭环通过':'❌未通过')+' · seed '+b.seed_lines+' 行\n'+['B1','B2','B3','B4'].map(k=>`${k} ${b[k]?.ok?'✅':'❌'}`).join(' ')+' · '+['C1','C2','C3','C4'].map(k=>`${k} ${b.layers?.[k]?'✅':'❌'}`).join(' '); return b; }catch(e){ return null; } }
 async function refreshBoundary(){ try{ const d=await api('/api/boundary'); const L=Object.fromEntries((d.layers||[]).map(x=>[x.id,x])); const tag=(k,name)=>{const x=L[k]||{};return `<div class="bl-head">${name} ${x.ok?'✅通过':(x.skipped?'⏭跳过':'❌失败')}</div>`+(x.problems&&x.problems.length?`<div class="meta">${x.problems.map(p=>`${p.rule}: ${p.detail}`).join('<br>')}</div>`:'');}; $('boundary-panel').innerHTML=`<div id="boundary-canvas" class="boundary-layer boundary-canvas">无穷画布（元统一体 ui）${d.passed?' · 全部通过':' · 未通过'}<div class="boundary-layer boundary-protocol ${L.protocol?.ok?'ok':'bad'}">${tag('protocol','协议汽泡（第一层·最大）')}<div class="boundary-layer boundary-color ${L.colorbody?.ok?'ok':'bad'}">${tag('colorbody','色身（第二层·中）')}<div class="boundary-layer boundary-life ${L.life?.ok?'ok':'bad'}">${tag('life','生活环境（第三层·内）')}</div></div></div></div>`; return d; }catch(e){ return null; } }
 async function refreshCompletion(){ try{ const c=await api('/api/completion'); $('completion-panel').textContent='完成六件事 '+(c.ok?'全绿':'未完成')+'\n'+(c.checks||[]).map(x=>`${x.id} ${x.ok?'✅':'❌'} ${x.name} · ${x.detail||''}`).join('\n'); return c; }catch(e){ return null; } }
 const es=new EventSource('/api/events');
-es.onmessage=e=>{ const m=JSON.parse(e.data); const t=Date.now(); if(!m.state) return; const r0=performance.now(); render(m.state); const renderMs=performance.now()-r0; window.__renderPerf={seq:m.seq,event_ts_ms:m.event_ts_ms,render_ts:t,latency_ms:Math.max(0,t-m.event_ts_ms),render_ms:renderMs}; refreshCompletion(); refreshBoundary(); };
-refresh().then(()=>{refreshCompletion();refreshBoundary();}).catch(()=>{});
+es.onmessage=e=>{ const m=JSON.parse(e.data); const t=Date.now(); if(!m.state) return; const r0=performance.now(); render(m.state); const renderMs=performance.now()-r0; window.__renderPerf={seq:m.seq,event_ts_ms:m.event_ts_ms,render_ts:t,latency_ms:Math.max(0,t-m.event_ts_ms),render_ms:renderMs}; refreshCompletion(); refreshBoundary(); refreshBootstrap(); };
+refresh().then(()=>{refreshCompletion();refreshBoundary();refreshBootstrap();}).catch(()=>{});
 </script></body></html>
