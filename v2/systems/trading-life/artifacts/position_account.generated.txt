@@ -1,7 +1,0 @@
-// GENERATED - DO NOT EDIT
-// body: position_account@1.0.0
-// source: bodies/position_account/body.yaml
-// generator: meta.self v1.0.0
-
-{"children":[],"definition":{"contract":{"effects":["StateUpdate","EventProduce"],"fnRef":"sdk.trade.account"},"id":"position_account","produce":{"streams":[{"payload":"snapshot","stream":"trade.account"}]},"role":"成交账本与持仓账户","selftest":{"suite":["contract","snapshot","property"]},"state":{"migration":null,"schema":"trade.account","version":"1.0.0"},"subscribe":{"streams":[{"backpressure":"block","filter":{"kind":"FillEvent"},"stream":"exec.fills"},{"backpressure":"block","filter":{"kind":"BarEvent"},"stream":"market.bars"}]},"timer":null,"ui":{"paramSchema":{"initial_cash":100000.0},"ui":{"fn":true,"in_port":{"field":"subscribe"},"out_port":{"field":"produce"},"role":true,"state":{"field":"state"},"title":true}},"version":"1.0.0"},"source":"bodies/position_account/body.yaml"}
-hash: sha256:b9fd5c563d3e1be496030c4fa71400db722cdeb8f9d095be142006a340e27c82

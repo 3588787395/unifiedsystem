@@ -1,7 +1,0 @@
-// GENERATED - DO NOT EDIT
-// body: factor_ma@1.0.0
-// source: bodies/factor_ma/body.yaml
-// generator: meta.self v1.0.0
-
-{"children":[],"definition":{"contract":{"effects":["StateUpdate","EventProduce"],"fnRef":"sdk.trade.ma"},"id":"factor_ma","produce":{"streams":[{"payload":"snapshot","stream":"factor.ma"}]},"role":"因子算子","selftest":{"suite":["contract","snapshot","property"]},"state":{"migration":null,"schema":"trade.ma5","version":"1.0.0"},"subscribe":{"streams":[{"backpressure":"block","filter":null,"stream":"market.bars"}]},"timer":null,"ui":{"paramSchema":{"window":5},"ui":{"fn":true,"in_port":{"field":"subscribe"},"out_port":{"field":"produce"},"role":true,"state":{"field":"state"},"title":true}},"version":"1.0.0"},"source":"bodies/factor_ma/body.yaml"}
-hash: sha256:e300d28524a40c171fe881d8d2de17d2dfb4fa5b7f4d61afe5efbe0700f04753

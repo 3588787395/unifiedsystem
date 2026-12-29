@@ -1,7 +1,0 @@
-// GENERATED - DO NOT EDIT
-// body: workbench.registry@1.0.0
-// source: bodies/workbench.registry/body.yaml
-// generator: meta.self v1.0.0
-
-{"children":[],"definition":{"contract":{"effects":["StateUpdate","EventProduce"],"fnRef":"sdk.workbench.registry"},"id":"workbench.registry","produce":{"streams":[{"payload":"snapshot","stream":"registry.results"}]},"role":"注册角色","selftest":{"suite":["contract","snapshot","property"]},"state":{"migration":null,"schema":"workbench.registry.state","version":"1.0.0"},"subscribe":{"streams":[{"backpressure":"block","filter":{"kind":"RegistryCommand"},"stream":"registry.commands"}]},"timer":null,"ui":{"paramSchema":{},"ui":{"fn":"fn","in_port":{"field":"subscribe"},"out_port":{"field":"produce"},"role":"role","state":{"field":"state"},"title":"title"}},"version":"1.0.0"},"source":"bodies/workbench.registry/body.yaml"}
-hash: sha256:24220d21333258a20352f70fbc05c284e00126bb71a209ad4fd1cbe09ca76348

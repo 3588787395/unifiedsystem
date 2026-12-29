@@ -55,6 +55,7 @@ DELETED_REQUIRED_ABSENT = [
     "v2/resources/codegen_templates.py",
     "v2/resources/behavior_catalog.json",
     "v2/resources/operators.py",
+    "v2/pipeline.py",
 ]
 
 
@@ -271,6 +272,12 @@ def run_delete_check(root: Path = ROOT) -> dict[str, Any]:
         text = codegen.read_text(encoding="utf-8")
         if "_BEHAVIOR_HANDLERS" in text or "def render_code" in text:
             failures.append("codegen_templates.py 仍含业务模板 render_code/_BEHAVIOR_HANDLERS")
+    active_art = [p for p in (root / "v2" / "artifacts").glob("*.generated.py") if p.is_file()] if (root / "v2" / "artifacts").exists() else []
+    sys_art = sorted((root / "v2" / "systems").glob("*/artifacts/*.generated.py")) if (root / "v2" / "systems").exists() else []
+    active_generated = sorted(active_art + sys_art)
+    checks.append({"active_generated_py": [str(x.relative_to(root)) for x in active_generated]})
+    if active_generated:
+        failures.append(f"活动产物目录仍存在旧业务 .generated.py: {[str(x.relative_to(root)) for x in active_generated]}")
     return _finish("delete-check", checks, failures)
 
 

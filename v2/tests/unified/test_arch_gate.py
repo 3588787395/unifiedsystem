@@ -72,6 +72,7 @@ def test_core_boundary_artifact_hash_and_delete_check_really_reject(tmp_path):
     assert not any("哈希不符" in f for f in art2["failures"])
     run_delete = arch_gate.run_delete_check(root)
     assert any("codegen_templates.py" in f for f in run_delete["failures"])
+    assert any("旧业务 .generated.py" in f for f in run_delete["failures"])
 
 
 def test_test_evidence_uses_real_pytest_and_rejects_static_only():

@@ -1,7 +1,0 @@
-// GENERATED - DO NOT EDIT
-// body: performance_monitor@1.0.0
-// source: bodies/performance_monitor/body.yaml
-// generator: meta.self v1.0.0
-
-{"children":[],"definition":{"contract":{"effects":["StateUpdate","EventProduce"],"fnRef":"sdk.trade.perf"},"id":"performance_monitor","produce":{"streams":[{"payload":"snapshot","stream":"trade.performance"}]},"role":"绩效评估","selftest":{"suite":["contract","snapshot","property"]},"state":{"migration":null,"schema":"trade.performance","version":"1.0.0"},"subscribe":{"streams":[{"backpressure":"block","filter":{"kind":"AccountEvent"},"stream":"trade.account"}]},"timer":null,"ui":{"paramSchema":{},"ui":{"fn":true,"in_port":{"field":"subscribe"},"out_port":{"field":"produce"},"role":true,"state":{"field":"state"},"title":true}},"version":"1.0.0"},"source":"bodies/performance_monitor/body.yaml"}
-hash: sha256:9d0b95ad8cbfc0af21f31a5ea716ac543c9fddbf49d76dbf800dc8f51d18c6d0
