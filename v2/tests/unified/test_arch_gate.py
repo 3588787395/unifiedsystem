@@ -80,3 +80,19 @@ def test_test_evidence_uses_real_pytest_and_rejects_static_only():
     assert report["failures"] == [], report["failures"]
     assert report["checks"][0]["returncode"] == 0
     assert report["checks"][0]["pytest_files"]
+
+
+def test_behavior_gate_requires_real_test_files_and_supports_no_run(tmp_path):
+    root = _root(tmp_path)
+    report = arch_gate.run_behavior(root, run=False)
+    assert report["stage"] == "behavior"
+    assert any("缺少测试文件" in f for f in report["failures"])
+    # 放齐测试文件后 --no-run 通过（真实执行由 arch_gate behavior 命令完成）
+    for paths in arch_gate.BEHAVIOR_CATEGORIES.values():
+        for rel in paths:
+            p = root / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text("def test_placeholder(): pass\n", encoding="utf-8")
+    ok = arch_gate.run_behavior(root, run=False)
+    assert ok["failures"] == []
+    assert ok["checks"][-1]["run"] is False

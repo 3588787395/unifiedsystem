@@ -7,6 +7,7 @@
     delete-check     P4 删除检验（旧业务模板/枚举/生成物是否仍存在）
     zero-core-diff   核心目录相对基线是否有改动（配置/资源提交应为 0）
     test-evidence    运行 requirements 中登记的行为测试（真实 pytest，不跑静态/截图）
+    behavior         P7 行为门禁：TestBody/回放/定时/删除检验/四入口同源/真实 Chromium UI E2E
 每个子命令输出 GateReport JSON；只以真实检查结果退出，不伪造通过。
 """
 from __future__ import annotations
@@ -40,6 +41,15 @@ ENGINE_FORBIDDEN = {
     "state_schema_parse": re.compile(r"apply_transition|check_transition|state_transition|state\.schema|get\(['\"]state['\"]\)"),
     "observer": re.compile(r"record_op|finalize_batch|record_publish"),
     "render": re.compile(r"RENDER_STREAM|render_frames"),
+}
+BEHAVIOR_CATEGORIES = {
+    "test_body": ["v2/tests/unified/test_p5_test_body.py"],
+    "replay": ["v2/tests/unified/test_p5_test_body.py", "v2/tests/unified/test_p2_snapshot_migration.py"],
+    "timer": ["v2/tests/unified/test_p2_timer.py", "v2/tests/unified/test_p5_protocol_bodies.py"],
+    "delete_check": ["v2/tests/unified/test_p5_test_body.py", "v2/tests/unified/test_p5_protocol_bodies.py"],
+    "four_entry": ["v2/tests/unified/test_p5_four_entry.py"],
+    "ui_e2e": ["v2/tests/unified/test_p6_workbench_ui.py", "v2/tests/unified/test_p6_human_interface.py",
+               "v2/tests/unified/test_p6_sync_and_completion.py", "v2/tests/unified/test_p6_protocol_runtime_integration.py"],
 }
 DELETED_REQUIRED_ABSENT = [
     "v2/resources/codegen_templates.py",
@@ -311,10 +321,38 @@ def run_test_evidence(root: Path = ROOT, run: bool = True) -> dict[str, Any]:
     return _finish("test-evidence", checks, failures)
 
 
+def run_behavior(root: Path = ROOT, run: bool = True) -> dict[str, Any]:
+    """P7：走真实行为测试（TestBody/回放/定时/删除/四入口/UI E2E），不接受静态证据。"""
+    failures: list[str] = []
+    checks: list[dict[str, Any]] = []
+    files: list[str] = []
+    for category, paths in BEHAVIOR_CATEGORIES.items():
+        missing = [rel for rel in paths if not (root / rel).exists()]
+        checks.append({"category": category, "files": paths, "missing": missing})
+        if missing:
+            failures.append(f"behavior 类别 {category} 缺少测试文件: {missing}")
+        for rel in paths:
+            if rel not in files and (root / rel).exists():
+                files.append(rel)
+    if not files:
+        failures.append("无可运行的行为测试")
+        return _finish("behavior", checks, failures)
+    if not run:
+        checks.append({"name": "behavior_pytest", "files": files, "run": False})
+        return _finish("behavior", checks, failures)
+    proc = subprocess.run([sys.executable, "-m", "pytest", "-q", *files],
+                          cwd=str(root), capture_output=True, text=True, timeout=300)
+    tail = (proc.stdout + proc.stderr).splitlines()[-4:]
+    checks.append({"name": "behavior_pytest", "files": files, "returncode": proc.returncode, "tail": tail})
+    if proc.returncode != 0:
+        failures.append(f"P7 行为测试失败: {tail[-1] if tail else 'pytest error'}")
+    return _finish("behavior", checks, failures)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="arch_gate.py")
     ap.add_argument("stage", choices=["requirements", "core-boundary", "artifact-hash", "delete-check",
-                                      "zero-core-diff", "test-evidence", "self-lock"])
+                                      "zero-core-diff", "test-evidence", "self-lock", "behavior"])
     ap.add_argument("--root", default=str(ROOT))
     ap.add_argument("--no-run", action="store_true")
     args = ap.parse_args(argv)
@@ -331,6 +369,8 @@ def main(argv: list[str] | None = None) -> int:
         report = run_zero_core_diff(root)
     elif args.stage == "test-evidence":
         report = run_test_evidence(root, run=not args.no_run)
+    elif args.stage == "behavior":
+        report = run_behavior(root, run=not args.no_run)
     elif args.stage == "self-lock":
         if str(root) not in sys.path:
             sys.path.insert(0, str(root))
