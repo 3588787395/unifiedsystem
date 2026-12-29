@@ -187,6 +187,40 @@ def run_requirements(root: Path = ROOT) -> dict[str, Any]:
     if orphans:
         failures.append(f"孤儿测试未被任何需求条目挂接: {orphans[:5]}（共 {len(orphans)} 个）")
     checks.append({"name": "orphan_tests", "count": len(orphans)})
+    # 拒绝假满足：测试文件禁止 skip/xfail，且每个 test_* 函数必须有断言或 pytest.raises
+    import ast as _ast
+    integrity_issues: list[str] = []
+    for tp in sorted((root / "v2" / "tests" / "unified").glob("test_*.py")):
+        relp = tp.relative_to(root).as_posix()
+        tsrc = tp.read_text(encoding="utf-8")
+        try:
+            import io as _io, tokenize as _tokenize
+            code_only = "".join(
+                tok.string for tok in _tokenize.generate_tokens(_io.StringIO(tsrc).readline)
+                if tok.type not in (_tokenize.STRING, _tokenize.COMMENT)
+            )
+        except Exception:
+            code_only = tsrc
+        if re.search(r"@pytest\.mark\.(?:skip|skipif|xfail)\b|\bpytest\.(?:skip|xfail)\s*\(|^pytestmark\s*=", code_only, flags=re.M):
+            integrity_issues.append(f"{relp}: 禁止 skip/xfail 标记")
+        try:
+            tree = _ast.parse(tsrc)
+        except SyntaxError as exc:
+            integrity_issues.append(f"{relp}: 语法错误 {exc}")
+            continue
+        for node in _ast.walk(tree):
+            if isinstance(node, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and node.name.startswith("test_"):
+                has_assert = any(isinstance(x, _ast.Assert) for x in _ast.walk(node))
+                has_raises = any(
+                    isinstance(x, _ast.Call) and isinstance(x.func, _ast.Attribute)
+                    and x.func.attr in ("raises", "warns", "fail")
+                    for x in _ast.walk(node)
+                )
+                if not has_assert and not has_raises:
+                    integrity_issues.append(f"{relp}::{node.name}: 测试无断言")
+    if integrity_issues:
+        failures.append(f"测试真实性门禁拒绝: {integrity_issues[:5]}（共 {len(integrity_issues)} 处）")
+    checks.append({"name": "test_integrity", "issues": len(integrity_issues)})
     # 错误码表校验
     rc_path = root / "v2" / "seal" / "rule_codes.json"
     if not rc_path.exists():

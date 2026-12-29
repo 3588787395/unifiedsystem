@@ -51,6 +51,13 @@ def test_requirements_gate_rejects_missing_docs_and_fake_quote(tmp_path):
     (root / "v2" / "tests" / "unified" / "test_orphan.py").write_text("def test_orphan():\n    assert True\n", encoding="utf-8")
     report4 = arch_gate.run_requirements(root)
     assert any("孤儿测试" in f and "test_orphan" in f for f in report4["failures"])
+    # skip/xfail 与无断言测试 → 拒绝（拒绝假满足）
+    (root / "v2" / "tests" / "unified" / "test_orphan.py").unlink()
+    bad = root / "v2" / "tests" / "unified" / "test_bad.py"
+    bad.write_text("import pytest\n\n@pytest.mark.skip\ndef test_skip():\n    assert True\n\ndef test_noassert():\n    pass\n", encoding="utf-8")
+    report5 = arch_gate.run_requirements(root)
+    assert any("禁止 skip/xfail" in f for f in report5["failures"])
+    assert any("测试无断言" in f for f in report5["failures"])
 
 
 def test_core_boundary_artifact_hash_and_delete_check_really_reject(tmp_path):
