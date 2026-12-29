@@ -1,0 +1,125 @@
+{
+  "schema": "v2.review-matrix.v1",
+  "rows": [
+    {
+      "item": "提交链 / tag / 差量核验",
+      "verdict": "PASS",
+      "evidence": "父链 fe01d83 → fd8c86d → 6d4e01a → 67abc44；tag stable-candidate-r59=6d4e01a；stable-candidate-r58=4f4456c 未移动；fd8c86d→6d4e01a 仅证据/基线/哈希链；6d4e01a→67abc44 仅 r59 归档四件套。"
+    },
+    {
+      "item": "冻结核心边界",
+      "verdict": "PASS",
+      "evidence": "git diff --stat fe01d83 67abc44 -- v2/engine v2/meta v2/seeds v2/core v2/seal 为空；非冻结改动为 docs/ownership.json/server.py/viewport.py/life_architecture.json/static 迁移/测试路径适配/tools。"
+    },
+    {
+      "item": "前端三层物理拆分（磁盘/路由/引用）",
+      "verdict": "PASS",
+      "evidence": "9 文件三层迁移、无旧扁平残留；server.py 仅新增 /、/index.html → design_workbench/index.html；index.html 引用全部新层路径；HTTP 探针 9 新资源 200、8 旧路径 404。"
+    },
+    {
+      "item": "归属表 / JSON / 锁组 / 静态边界测试一致",
+      "verdict": "PASS",
+      "evidence": "ownership.json physical_split=true；test_governance 精确集合断言三层文件并要求入 terminal 锁组；5-归属表.md 含三层标题与物理拆分标记。"
+    },
+    {
+      "item": "测试弱化核查",
+      "verdict": "PASS",
+      "evidence": "测试目录 diff 无 skip/xfail/mark 新增；test_governance assert 数 88→88；各测试文件 assert 计数前后一致；改动均为路径迁移适配，断言强度保留。"
+    },
+    {
+      "item": "VERDICT-102 台账与 MANIFEST",
+      "verdict": "PASS",
+      "evidence": "README 登记 101/102；102 目录 33 文件 MANIFEST 0 bad/0 miss；干净树 doc_drift issues=0。"
+    },
+    {
+      "item": "历史裁决完整性（97/98/99/100/101/102）",
+      "verdict": "PASS",
+      "evidence": "逐文件 bytes+sha256 复核：97(17)/98(4)/99(19)/100(27)/101(38)/102(33) 0 bad/0 miss。"
+    },
+    {
+      "item": "FUSE / 运行期残留",
+      "verdict": "PASS",
+      "evidence": "无 .fuse* 残留；_is_transient 排除隐藏/临时/缓存；锁扫描 unreadable=0。"
+    },
+    {
+      "item": "r59 归档四件套 / 哈希链",
+      "verdict": "PASS",
+      "evidence": "tar 6,182,546B/sha15515a90…/2991 文件；SEAL-MANIFEST dbe62bda…；seal before/after a7aeaaf9…48 未变、mutated=false；pointer 三哈希与磁盘一致；归一化基线 6885B sha 一致；tar vs 树仅 1 处运行期证据 DIFF（已还原）。"
+    },
+    {
+      "item": "全量 pytest（干净树等价）",
+      "verdict": "PASS",
+      "evidence": "工作树 987 passed/4 failed；隔离在途目录后 3 台账/doc 用例与 1 e2e 负载敏感用例均 passed；干净树等价 991 passed/0 failed。"
+    },
+    {
+      "item": "CI R1–R7",
+      "verdict": "PASS",
+      "evidence": "R1–R7 全 true，ok=true。"
+    },
+    {
+      "item": "claims 审计",
+      "verdict": "PASS",
+      "evidence": "404 total / 400 PASS / 4 OPEN(#40,#42,#44,#69) / 0 FAIL。"
+    },
+    {
+      "item": "test-first gate",
+      "verdict": "PASS",
+      "evidence": "279 checked / 0 violations。"
+    },
+    {
+      "item": "分层报告",
+      "verdict": "PASS",
+      "evidence": "L1=12/L2=3/L3=30/L4=62/L5=3，unclassified=[]。"
+    },
+    {
+      "item": "loc 行数门禁",
+      "verdict": "PASS",
+      "evidence": "8 组全 OK（engine473/meta599/seed200/formation235/body_form132/stub27/core_aux656/terminal458）。"
+    },
+    {
+      "item": "independence 决策检查",
+      "verdict": "PASS",
+      "evidence": "49 decisions / 0 issues。"
+    },
+    {
+      "item": "交易-生命系统映射",
+      "verdict": "PASS",
+      "evidence": "all_ok；equity100609.664728；fills29；modules817/functions7040/mapped7040/orphans0/dup0/life_process42/42。"
+    },
+    {
+      "item": "外部向量",
+      "verdict": "OPEN",
+      "evidence": "WAITING_EXTERNAL_INPUT，ok=false，rc0（外部阻塞，不计通过）。"
+    },
+    {
+      "item": "V10 时延探针",
+      "verdict": "PASS-观察",
+      "evidence": "工作树 median15.41/p9521.40/max24.52 all under；克隆首跑一次 26.57 尖峰，复跑回落；见 N3。"
+    },
+    {
+      "item": "API 实测（state/designer/overview/静态）",
+      "verdict": "PASS",
+      "evidence": "state bodies17/streams24/events19；designer 8 slots/engine_bodies17；overview life_rings10/constraints99/parse_errors0/dup0；静态 200/旧 404。"
+    },
+    {
+      "item": "新发现缺陷 N1：G5 探针旧路径",
+      "verdict": "FAIL-OPEN",
+      "evidence": "probe_pure_config_g5.py:60-65 FileNotFoundError rc=1；未被 pytest 调用；committed 结果件陈旧；定级 P1。"
+    },
+    {
+      "item": "新发现缺陷 N2：散文文档旧路径",
+      "verdict": "FAIL-OPEN",
+      "evidence": "spec.md/tasks.md/5-归属表/ownership change_process 残留旧扁平名；机器可读层与磁盘正确；定级 P2。"
+    },
+    {
+      "item": "核验限制：克隆全量 pytest",
+      "verdict": "LIMIT",
+      "evidence": "克隆仅跑快速门禁；全量 991/0 来自工作树；P2-LIM-1。"
+    },
+    {
+      "item": "核验限制：独立 Chromium 回放",
+      "verdict": "LIMIT",
+      "evidence": "未独立回放浏览器；依赖记录 run1 + HTTP/API 探针；P2-LIM-2。"
+    }
+  ]
+}

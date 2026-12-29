@@ -1,0 +1,191 @@
+{
+  "schema": "v2.verdict.manifest.v1",
+  "verdict": "VERDICT-103-r59-program-audit",
+  "round": "R59",
+  "candidate_tag": "stable-candidate-r59",
+  "resolved_commit": "6d4e01aba4a5057c94cc553765540d0015c85e62",
+  "head_commit": "67abc44ad06e8a91e4742040876eff518126f2ff",
+  "created_at": "2026-12-29",
+  "files": [
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/ci-r1-r7.log",
+      "bytes": 148,
+      "sha256": "422e061f1bcafee86e609359daf168c6353e6d2d62f4f9fff278733ac4c3d8bd"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/claims.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/claims.json",
+      "bytes": 60876,
+      "sha256": "70aaebad55dc98364c59dfdb52f26d2efd187989778fc7404b4daa804c49eaf5"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/clean-clone-external.log",
+      "bytes": 104,
+      "sha256": "d37ba20cb53b55731557c9fc5255e322b53e4c5f273cf54fdbe5b2b5b551c713"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/clean-clone-independence.log",
+      "bytes": 52,
+      "sha256": "d599aea90fd633b148a91cd301bdba7a87cf42cfdcae4ff99c1f0f1844b5e285"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/clean-clone-layers.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/clean-clone-layers.json",
+      "bytes": 93,
+      "sha256": "e9609db10bf1d3872c560759e2fda7019ac777d56e8ec2db11de6b813747c335"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/clean-clone-lock.log",
+      "bytes": 4918,
+      "sha256": "8836106cb7e0f5242f6ad5c693fbbdd18c3cbc7349979994cf78ba24a2a0f932"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/clean-clone-unittest.log",
+      "bytes": 99,
+      "sha256": "d7d207b8409f76442bb7267921ba2e1ed3bc031e25d02cb6de137ecfbd383f93"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/clean-clone-v10.log",
+      "bytes": 176,
+      "sha256": "ea9d35d52f9378d783e49760c904ef532dce2aae447107574b5f2622df6779b8"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/doc-drift-clean.json",
+      "bytes": 2241,
+      "sha256": "9beacff6c61e10d9de6329cdc072a0f4413ff99e86bc085cdf481d369ae3c1b7"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/doc-drift.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/doc-drift.json",
+      "bytes": 2353,
+      "sha256": "dd822e2093d006a529d2ba67d888fa61159cf122b4f215b5b73b839df2b5b8d3"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/external-ref.log",
+      "bytes": 104,
+      "sha256": "d37ba20cb53b55731557c9fc5255e322b53e4c5f273cf54fdbe5b2b5b551c713"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/g5-probe.err",
+      "bytes": 1102,
+      "sha256": "f31f87d1dae5213b873c58047d100ce920d5e05cfd7d74f0fa9973ebcfbc8384"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/g5-probe.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/g5-result-independent.json",
+      "bytes": 9913,
+      "sha256": "2aae7a6c3883c4705d55e37afd4c013be158d879d8fae0ab817591d63acf4516"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/http-probe.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/http-probe.json",
+      "bytes": 2361,
+      "sha256": "3deee666479b2dd82a625f7fea6c9ae98433b4dd18314d4b98bbfea25058185f"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/independence.log",
+      "bytes": 52,
+      "sha256": "d599aea90fd633b148a91cd301bdba7a87cf42cfdcae4ff99c1f0f1844b5e285"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/loc.log",
+      "bytes": 768,
+      "sha256": "b856018b45a3d29142e2e83dc4d859dc6ede51a1aec0f8666293c111bc00a9c2"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/lock-baseline.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/lock-baseline.json",
+      "bytes": 22157,
+      "sha256": "0e6e04e89c9650da2da22035274f68fc04a5440a1567943b4e3414410ebd35b7"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/lock-nobaseline.log",
+      "bytes": 8809,
+      "sha256": "9bcbd0b18d5682acce48eb81bf37d752f0dc4b92fd9d3c07445147c73deea867"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/pytest-full.log",
+      "bytes": 5937,
+      "sha256": "4a780c3be07082daa5732cd25075235524f814dca3d39fac9ad246bc35aa0a71"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/recommendations.json",
+      "bytes": 20985,
+      "sha256": "fe4d5d4c776cb074ebad316329cd995ff2b17b89774f1a0d3338155f02c9cff1"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/rerun-doc-ledger.log",
+      "bytes": 98,
+      "sha256": "dfe30a79fb22c4e7136263c2e3a1b407739cad5f2a9d78a68484faabe3fc65c6"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/rerun-e2e-budget.log",
+      "bytes": 99,
+      "sha256": "9c7bcbc9982f13b9b2cf7e80d555b2cc2d240303168bca130262aeb8084fb4cd"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/review-matrix.json",
+      "bytes": 5383,
+      "sha256": "2135a84b7b792a473e0912a7a2a27d6940a8c60c795ea0a0e77cc5839905f284"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/test-first.log",
+      "bytes": 114847,
+      "sha256": "73eaaa5cc08fdcb9f7a049473599ef6313f8ba6ef087b7eac65b77c9b5e3bf6f"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/test-layers.err",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/test-layers.json",
+      "bytes": 93,
+      "sha256": "e9609db10bf1d3872c560759e2fda7019ac777d56e8ec2db11de6b813747c335"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/unittest.log",
+      "bytes": 99,
+      "sha256": "b2a855045a14a4cf6938040d52ab995df7f4c720c066f7dde258a7e605b224f2"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/v10-probe.log",
+      "bytes": 174,
+      "sha256": "f33fb179983eeef26e7b2c06d9b42150b94d7d09e1f1fbd9c6da5881faa98cb7"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/rerun/verify-trading-life.log",
+      "bytes": 234,
+      "sha256": "9d11eee8ad550ec9d4a2c9d41d278bace75e06521680100d35b0e9702d3070ee"
+    },
+    {
+      "file": "v2/evidence/audit/VERDICT-103-r59-program-audit/统一体系统v2-R59候选严格独立审核结论.md",
+      "bytes": 11926,
+      "sha256": "4d0b76840305796480420fdacb1dd655eea51d2c97971babbe5aff52f69809f5"
+    }
+  ]
+}

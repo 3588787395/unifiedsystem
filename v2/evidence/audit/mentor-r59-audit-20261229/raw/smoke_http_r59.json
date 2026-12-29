@@ -1,0 +1,95 @@
+{
+  "port": 57405,
+  "bodies": [
+    "dashboard_view",
+    "delay_feedback",
+    "delta.gen",
+    "exec.order",
+    "factor.perf",
+    "factor_calc",
+    "materializer",
+    "materializer.record",
+    "meta.self",
+    "signal_pool",
+    "sink.factor",
+    "src.signal",
+    "term.display",
+    "test.runner",
+    "tick_source",
+    "workbench.designer",
+    "workbench.registry"
+  ],
+  "pages": {
+    "/": {
+      "status": 200,
+      "bytes": 24777,
+      "is_design_index": true
+    },
+    "/index.html": {
+      "status": 200,
+      "bytes": 24777,
+      "is_design_index": true
+    },
+    "/design_workbench/index.html": {
+      "status": 200,
+      "bytes": 24777,
+      "is_design_index": true
+    },
+    "/index.html?x=1": {
+      "status": 200,
+      "bytes": 24777,
+      "is_design_index": true
+    }
+  },
+  "assets": {
+    "/design_workbench/design-view.css": {
+      "status": 200,
+      "bytes": 9513
+    },
+    "/design_workbench/workbench.css": {
+      "status": 200,
+      "bytes": 24033
+    },
+    "/living_manual/living-system.css": {
+      "status": 200,
+      "bytes": 15052
+    },
+    "/design_workbench/design-view.js": {
+      "status": 200,
+      "bytes": 50467
+    },
+    "/design_workbench/workbench.js": {
+      "status": 200,
+      "bytes": 66740
+    },
+    "/design_workbench/design-workbench.js": {
+      "status": 200,
+      "bytes": 99528
+    },
+    "/renderer/terminal.js": {
+      "status": 200,
+      "bytes": 39922
+    },
+    "/living_manual/living-system.js": {
+      "status": 200,
+      "bytes": 61813
+    }
+  },
+  "endpoints": {
+    "/api/workbench/state": {
+      "status": 200,
+      "bytes": 69079,
+      "ok": true
+    },
+    "/api/canvas/primitives": {
+      "status": 200,
+      "bytes": 42,
+      "ok": true
+    },
+    "/api/living-system/overview": {
+      "status": 200,
+      "bytes": 245783,
+      "ok": true
+    }
+  }
+}

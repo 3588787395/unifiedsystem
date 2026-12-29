@@ -683,3 +683,30 @@ def test_g5_current_publish_gate_snapshot_and_delete_flow(tmp_path):
     eng.deliver()
     assert eng.bodies["factor_calc"].state.get("count") >= before_other
 
+
+
+def test_g5_probe_g2_uses_three_layer_static_paths_and_result_matches_current_tree():
+    """VERDICT-103 N1 / M59-03 防漂移：G5 探针必须读 R59 三层新路径、递归 JS、结果件与当前树一致。"""
+    import importlib.util
+    probe_path = ROOT / "v2/evidence/pure-config-g5-20261228/probe_pure_config_g5.py"
+    src = probe_path.read_text(encoding="utf-8")
+    assert 'terminal/static/index.html' not in src and 'static/workbench.js' not in src
+    spec = importlib.util.spec_from_file_location("probe_pure_config_g5_under_test", probe_path)
+    mod = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(mod)
+    current = mod.collect_g2_ui(ROOT)
+    assert current["entry_html"] == "v2/terminal/static/design_workbench/index.html"
+    assert current["entry_workbench_js"] == "v2/terminal/static/design_workbench/workbench.js"
+    assert current["button"] is True and current["overlay"] is True and current["ui_api_route_parity"] is True
+    expected_js = [
+        "v2/terminal/static/design_workbench/design-view.js",
+        "v2/terminal/static/design_workbench/design-workbench.js",
+        "v2/terminal/static/design_workbench/workbench.js",
+        "v2/terminal/static/living_manual/living-system.js",
+        "v2/terminal/static/renderer/terminal.js",
+    ]
+    assert current["js_files_scanned"] == expected_js
+    ev = json.loads((probe_path.parent / "probe-result-g5.json").read_text(encoding="utf-8"))
+    assert ev["pure_config_ready"] is True and ev["blockers"] == []
+    assert ev["g2_ui"] == current

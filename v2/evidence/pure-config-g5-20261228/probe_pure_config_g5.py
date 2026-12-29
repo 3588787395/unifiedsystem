@@ -46,6 +46,30 @@ def tree_hashes() -> dict[str, str]:
     return out
 
 
+def collect_g2_ui(root: Path | None = None) -> dict:
+    """G2 界面闭环检查：按 R59 三层物理拆分后的活动路径静态核对（不启动服务、不写文件）。"""
+    base = Path(root) if root is not None else ROOT
+    static_root = base / "v2/terminal/static"
+    idx = (static_root / "design_workbench/index.html").read_text(encoding="utf-8")
+    js = (static_root / "design_workbench/workbench.js").read_text(encoding="utf-8")
+    srv = (base / "v2/terminal/server.py").read_text(encoding="utf-8")
+    js_files = sorted(static_root.rglob("*.js"))
+    all_static = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in js_files)
+    ui_calls = sorted(set(__import__("re").findall(r"/api/workbench/[a-z]+", all_static)))
+    server_routes = sorted(set(__import__("re").findall(r"/api/workbench/[a-z]+", srv)))
+    return {
+        "button": 'id="btn-workbench"' in idx, "overlay": 'id="wb-overlay"' in idx,
+        "ui_calls": ui_calls,
+        "server_routes": server_routes,
+        "js_files_scanned": sorted(p.relative_to(base).as_posix() for p in js_files),
+        "entry_html": "v2/terminal/static/design_workbench/index.html",
+        "entry_workbench_js": "v2/terminal/static/design_workbench/workbench.js",
+        "browser_e2e_covered_in_repo_tests": sorted(p.name for p in (base / "v2/tests").glob("test_*workbench*.py")),
+        "frontend_tests_present": any("e2e" in p.name or "workbench" in p.name for p in (base / "v2/tests").glob("test_*.py")),
+        "ui_api_route_parity": set(ui_calls) <= set(server_routes),
+    }
+
+
 def main() -> int:
     out: dict = {}
     before = tree_hashes()
@@ -56,22 +80,7 @@ def main() -> int:
         "commands": {c: (c in cli_src) for c in ("config-list", "config-put", "config-delete", "config-test", "config-apply")},
         "config_list_ok": bool(cli_list.get("ok", True)), "pure_config_ready": cli_list.get("pure_config_ready"),
     }
-    # ---- G2 界面闭环（真实 E2E 代码路径存在 + 旧浏览器证据目录）----
-    idx = (ROOT / "v2/terminal/static/index.html").read_text(encoding="utf-8")
-    js = (ROOT / "v2/terminal/static/workbench.js").read_text(encoding="utf-8")
-    srv = (ROOT / "v2/terminal/server.py").read_text(encoding="utf-8")
-    all_static = "\n".join(p.read_text(encoding="utf-8", errors="replace")
-                          for p in sorted((ROOT / "v2/terminal/static").glob("*.js")))
-    ui_calls = sorted(set(__import__("re").findall(r"/api/workbench/[a-z]+", all_static)))
-    server_routes = sorted(set(__import__("re").findall(r"/api/workbench/[a-z]+", srv)))
-    out["g2_ui"] = {
-        "button": 'id="btn-workbench"' in idx, "overlay": 'id="wb-overlay"' in idx,
-        "ui_calls": ui_calls,
-        "server_routes": server_routes,
-        "browser_e2e_covered_in_repo_tests": sorted(p.name for p in (ROOT / "v2/tests").glob("test_*workbench*.py")),
-        "frontend_tests_present": any("e2e" in p.name or "workbench" in p.name for p in (ROOT / "v2/tests").glob("test_*.py")),
-        "ui_api_route_parity": set(ui_calls) <= set(server_routes),
-    }
+    out["g2_ui"] = collect_g2_ui()
     # ---- G3 生成可执行代码 ----
     arts = sorted((ROOT / "v2/artifacts").glob("*.generated.py"))
     compile_ok, header_ok, fn_ok = 0, 0, 0

@@ -1,0 +1,105 @@
+结界校验失败：
+  - engine/engine/bus.py
+  - engine/engine/engine.py
+  - engine/engine/envelope.py
+  - core/core/engine_ops.py (新增)
+  - core/core/observer.py (新增)
+  - core/core/protocol.py
+  - core/core/six_slot.py (新增)
+  - core/core/state_machine.py (新增)
+  - meta/meta/assemble.py
+  - meta/meta/canvas.py
+  - meta/meta/config_loader.py
+  - meta/meta/meta_body.py
+  - meta/meta/runtime.py
+  - formation/seal/formation.py
+  - body_form/seal/body_form.py
+  - terminal/terminal/server.py
+  - terminal/terminal/static/design_workbench/design-view.css (新增)
+  - terminal/terminal/static/design_workbench/design-view.js (新增)
+  - terminal/terminal/static/design_workbench/design-workbench.js (新增)
+  - terminal/terminal/static/design_workbench/index.html (新增)
+  - terminal/terminal/static/design_workbench/workbench.css (新增)
+  - terminal/terminal/static/design_workbench/workbench.js (新增)
+  - terminal/terminal/static/living_manual/living-system.css (新增)
+  - terminal/terminal/static/living_manual/living-system.js (新增)
+  - terminal/terminal/static/renderer/terminal.js (新增)
+  - terminal/terminal/static/design-view.css (删除)
+  - terminal/terminal/static/design-view.js (删除)
+  - terminal/terminal/static/index.html (删除)
+  - terminal/terminal/static/terminal.js (删除)
+  - terminal/terminal/static/workbench.css (删除)
+  - terminal/terminal/static/workbench.js (删除)
+  - tracked/cli.py
+  - tracked/config/bodies/dashboard_view/tests/tests.json (新增)
+  - tracked/config/bodies/delay_feedback/tests/tests.json (新增)
+  - tracked/config/bodies/delta.gen/tests/tests.json (新增)
+  - tracked/config/bodies/exec.order/tests/tests.json (新增)
+  - tracked/config/bodies/factor.perf/tests/tests.json (新增)
+  - tracked/config/bodies/factor_calc/tests/tests.json (新增)
+  - tracked/config/bodies/materializer.record/tests/tests.json (新增)
+  - tracked/config/bodies/materializer/tests/tests.json (新增)
+  - tracked/config/bodies/meta.self/body.yaml
+  - tracked/config/bodies/meta.self/tests/tests.json (新增)
+  - tracked/config/bodies/signal_pool/tests/tests.json (新增)
+  - tracked/config/bodies/sink.factor/tests/tests.json (新增)
+  - tracked/config/bodies/src.signal/tests/tests.json (新增)
+  - tracked/config/bodies/term.display/tests/tests.json (新增)
+  - tracked/config/bodies/test.runner/tests/tests.json (新增)
+  - tracked/config/bodies/tick_source/tests/tests.json (新增)
+  - tracked/config/bodies/workbench.designer/body.yaml (新增)
+  - tracked/config/bodies/workbench.designer/tests/tests.json (新增)
+  - tracked/config/bodies/workbench.registry/body.yaml (新增)
+  - tracked/config/bodies/workbench.registry/tests/tests.json (新增)
+  - tracked/config/events/designer_command.yaml (新增)
+  - tracked/config/events/designer_render_frame.yaml (新增)
+  - tracked/config/events/registry_command.yaml (新增)
+  - tracked/config/events/registry_result.yaml (新增)
+  - tracked/config/project.yaml
+  - tracked/config/streams/designer.commands.yaml (新增)
+  - tracked/config/streams/designer.render.frames.yaml (新增)
+  - tracked/config/streams/registry.commands.yaml (新增)
+  - tracked/config/streams/registry.results.yaml (新增)
+  - tracked/evolution.py
+  - tracked/pipeline.py
+  - tracked/resources/behavior_catalog.json
+  - tracked/resources/codegen_templates.py
+  - tracked/resources/loader.py
+  - tracked/resources/operators.py
+  - tracked/resources/workbench_ops.py (新增)
+  - tracked/runtime/backpressure.py
+  - tracked/runtime/control.py (新增)
+  - tracked/runtime/debug_panels.py (新增)
+  - tracked/runtime/definition_tests.py (新增)
+  - tracked/runtime/governance.py (新增)
+  - tracked/runtime/life_gate.py
+  - tracked/runtime/observation_window.py (新增)
+  - tracked/runtime/refactor_gates.py (新增)
+  - tracked/runtime/resilience.py (新增)
+  - tracked/runtime/spawn.py
+  - tracked/runtime/test_registry.py (新增)
+  - tracked/runtime/trading_data.py (新增)
+  - tracked/runtime/viz_test_runner.py (新增)
+  - tracked/tools/ci_r1_r7.py
+  - tracked/tools/docs_clause_matrix.py (新增)
+  - tracked/tools/effect_review.py (新增)
+  - tracked/tools/four_entry_worker.py
+  - tracked/tools/h2_cli_exhaustive.py
+  - tracked/tools/human_review_packet.py (新增)
+  - tracked/tools/loc.py
+  - tracked/tools/lock.py
+  - tracked/tools/progress_board.py
+  - tracked/tools/six_evidence.py (新增)
+  - tracked/tools/static_audit.py
+  - tracked/tools/t28_behavior_compare.py
+  - tracked/tools/test_layers_report.py
+  - tracked/tools/ui_e2e_browser.py
+  - tracked/tools/verify_living_system.py (新增)
+  - tracked/tools/verify_trading_life.py (新增)
+  - tracked/ui/boundary.py
+  - tracked/ui/canvas_design.py
+  - tracked/ui/meta_overlay.py (新增)
+  - tracked/ui/protocol_visual.py
+  - tracked/ui/runtime_visual.py (新增)
+  - tracked/ui/viewport.py (新增)
+  - tracked/workbench.py

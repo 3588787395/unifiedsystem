@@ -1,0 +1,205 @@
+{
+ "head": "67abc44ad06e8a91e4742040876eff518126f2ff",
+ "tag": "stable-candidate-r59",
+ "tag_commit": "6d4e01aba4a5057c94cc553765540d0015c85e62",
+ "tag_type": "commit",
+ "source_commit": "fd8c86d00bf69d036fb1f3414fa9d2686f30fcb0",
+ "archive_commit": "67abc44ad06e8a91e4742040876eff518126f2ff",
+ "chain": [
+  "67abc44 R59: 重录 progress-archives/r59 四件套（仅归档子提交，不移动 tag）",
+  "6d4e01a R59: 重录 clean-clone 复跑基线并同步哈希链",
+  "fd8c86d R59 audit fixes: close VERDICT-102 actionable items (P2-2 frontend split, FUSE cleanup, evidence sync)",
+  "fe01d83 R58: 重录 progress-archives/r58 四件套（仅归档子提交，不移动 tag）"
+ ],
+ "frozen_touched_by_source_commit": [
+  "\"v2/docs/5-\\346\\211\\213\\345\\206\\231\\346\\250\\241\\345\\235\\227\\345\\275\\222\\345\\261\\236\\350\\241\\250.md\"",
+  "\"v2/docs/6-\\345\\211\\215\\347\\253\\257\\347\\211\\251\\347\\220\\206\\346\\213\\206\\345\\210\\206\\346\\226\\271\\346\\241\\210.md\"",
+  "v2/docs/handwritten_ownership.json",
+  "v2/evidence/audit/R59-remediation-20261229/NOTES.md",
+  "v2/evidence/audit/README.md",
+  "v2/evidence/audit/VERDICT-102-r58-final/MANIFEST.json",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/api-default-designer.json",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/api-default-state.json",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/api-tl-designer.json",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/api-tl-overview.json",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/api-tl-state.json",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/ci-r1-r7.log",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/claims.err",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/claims.json",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/doc-drift.err",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/doc-drift.json",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/external-ref.log",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/g5-probe.err",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/g5-probe.stdout",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/g5-result-independent.json",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/independence.log",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/independent-replay1-checklist.json",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/independent-replay1-server.log",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/independent-replay1-walkthrough.json",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/issues.json",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/loc.log",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/lock-baseline.err",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/lock-baseline.json",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/lock-nobaseline.log",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/pytest-full.log",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/rerun-affected.log",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/review-matrix.json",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/test-first.log",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/test-layers.err",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/test-layers.json",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/unittest.log",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/v10-probe.log",
+  "v2/evidence/audit/VERDICT-102-r58-final/rerun/verify-trading-life.log",
+  "\"v2/evidence/audit/VERDICT-102-r58-final/\\347\\273\\237\\344\\270\\200\\344\\275\\223\\347\\263\\273\\347\\273\\237v2-R58\\346\\234\\200\\347\\273\\210\\345\\200\\231\\351\\200\\211\\347\\213\\254\\347\\253\\213\\345\\244\\215\\346\\240\\270\\347\\273\\223\\350\\256\\272.md\"",
+  "v2/evidence/audit/claims/CLAIMS-MAP.json",
+  "v2/evidence/h-wb-r119-20261229/r59-rerun/run1/H-WB-walkthrough.json",
+  "v2/evidence/h-wb-r119-20261229/r59-rerun/run1/H-WB-walkthrough.png",
+  "v2/evidence/h-wb-r119-20261229/r59-rerun/run1/VIZ-boundary-blocked.png",
+  "v2/evidence/h-wb-r119-20261229/r59-rerun/run1/VIZ-boundary-protocol.png",
+  "v2/evidence/h-wb-r119-20261229/r59-rerun/run1/checklist.json",
+  "v2/evidence/h-wb-r119-20261229/r59-rerun/run1/exit_code.txt",
+  "v2/evidence/h-wb-r119-20261229/r59-rerun/run1/run.err",
+  "v2/evidence/h-wb-r119-20261229/r59-rerun/run1/run.log",
+  "v2/evidence/h-wb-r119-20261229/r59-rerun/run1/server.log",
+  "v2/evidence/progress-archives/r59/ARCHIVE.sha256",
+  "v2/evidence/progress-archives/r59/RESTORE.md",
+  "v2/evidence/progress-archives/r59/SEAL-MANIFEST.json",
+  "v2/evidence/progress-archives/r59/unifiedsystem-r59-progress.tar.gz",
+  "v2/evidence/stable-review/CANDIDATE-POINTER.json",
+  "v2/evidence/stable-review/KNOWN-RESIDUALS.md",
+  "v2/evidence/stable-review/MANIFEST.json",
+  "v2/evidence/stable-review/STABLE-HUMAN-REVIEW-PACKET.md",
+  "v2/evidence/stable-review/reproduce-expected.json",
+  "v2/evidence/test-layers/report.json",
+  "v2/evidence/test-layers/report.md",
+  "v2/evidence/test-layers/test-first.json",
+  "v2/living_system/life_architecture.json",
+  "v2/tasks.md",
+  "v2/terminal/server.py",
+  "v2/terminal/static/design_workbench/design-view.css",
+  "v2/terminal/static/design_workbench/design-view.js",
+  "v2/terminal/static/design_workbench/design-workbench.js",
+  "v2/terminal/static/design_workbench/index.html",
+  "v2/terminal/static/design_workbench/workbench.css",
+  "v2/terminal/static/design_workbench/workbench.js",
+  "v2/terminal/static/living_manual/living-system.css",
+  "v2/terminal/static/living_manual/living-system.js",
+  "v2/terminal/static/renderer/terminal.js",
+  "v2/tests/test-first-manifest.json",
+  "v2/tests/test_constraint_static_r18.py",
+  "v2/tests/test_designer_api.py",
+  "v2/tests/test_gate_switch_viz.py",
+  "v2/tests/test_governance.py",
+  "v2/tests/test_living_system.py",
+  "v2/tests/test_protocol_visual.py",
+  "v2/tests/test_r100_protocol_properties.py",
+  "v2/tests/test_r102_role_derived.py",
+  "v2/tests/test_r104_validate_chemistry.py",
+  "v2/tests/test_r105_valence_ports.py",
+  "v2/tests/test_r107_artifact_hash.py",
+  "v2/tests/test_r108_generation_targets.py",
+  "v2/tests/test_r109_target_preview_hash.py",
+  "v2/tests/test_r112_generation_all_targets.py",
+  "v2/tests/test_r114_features_and_governance.py",
+  "v2/tests/test_r58_audit_fixes.py",
+  "v2/tests/test_r59_audit_fixes.py",
+  "v2/tests/test_r94_design_ui_gaps.py",
+  "v2/tests/test_r95_design_canvas_gaps.py",
+  "v2/tests/test_r96_control_and_history.py",
+  "v2/tests/test_r97_hot_update_and_timer.py",
+  "v2/tests/test_r99_h9_live_validation.py",
+  "v2/tests/test_r9_ui_backend.py",
+  "v2/tests/test_ui_interaction_completeness.py",
+  "v2/tests/test_ui_visualization.py",
+  "v2/tools/docs_clause_matrix.py",
+  "v2/tools/h2_cli_exhaustive.py",
+  "v2/ui/viewport.py"
+ ],
+ "hash_chain": {
+  "seal_lock": {
+   "expected": "a7aeaaf93d61d0d411753c5c8b2afb41ea06b1861ecd574389a0270831574e48",
+   "actual": "a7aeaaf93d61d0d411753c5c8b2afb41ea06b1861ecd574389a0270831574e48",
+   "match": true
+  },
+  "manifest": {
+   "expected": "93e534922d60cf93e44b02cf9d2b0e96c99721521ef122c09a7484398e0da869",
+   "actual": "93e534922d60cf93e44b02cf9d2b0e96c99721521ef122c09a7484398e0da869",
+   "match": true
+  },
+  "reproduce_expected": {
+   "expected": "87d595af7cae87575ca2ecc7fa7bbb97445e3051c3edbc6f96fb346a9af7e0c7",
+   "actual": "87d595af7cae87575ca2ecc7fa7bbb97445e3051c3edbc6f96fb346a9af7e0c7",
+   "match": true
+  }
+ },
+ "manifest_entries": 13,
+ "manifest_mismatch": [],
+ "archive": {
+  "resolved_commit": "6d4e01aba4a5057c94cc553765540d0015c85e62",
+  "files": 2991,
+  "seal_lock_unchanged": true,
+  "mutated_approvals_or_seal": false,
+  "archive_sha256": "15515a90796dad35954e462ba3b51bfaae7530c1ac8cbf4db3ce6a7edde17175",
+  "tar_actual_sha256": "15515a90796dad35954e462ba3b51bfaae7530c1ac8cbf4db3ce6a7edde17175"
+ },
+ "tar_vs_disk": {
+  "files_ok": 2991,
+  "missing": 0,
+  "mismatch": [],
+  "note": "复核时主仓已由组织者 git restore --source=HEAD 还原并发 pytest 写出的证据文件（含 h-wb/V10-latency.json 及 stage3/ui-e2e 8 件），tracked 修改=0、diff --stat HEAD 为空；重解包比对 2991 文件 0 缺失 0 mismatch。首轮比对曾见 V10-latency.json 单点 mismatch，系审核期间并发 pytest(PID 30696) 写入、非候选树漂移，还原后已消除。"
+ },
+ "decisions": {
+  "total": 49,
+  "by_status": {
+   "pending": 8,
+   "approved": 40,
+   "rejected": 1
+  },
+  "pending": [
+   {
+    "id": "DECISION-A-form-bit-order",
+    "title": "v2/core/protocol.py 统一体 32 形态编号位序修复",
+    "approvers": []
+   },
+   {
+    "id": "DECISION-B-ui-forced-visualization",
+    "title": "UI 强制可视化：六件事逐项上卡 + 详情 + 协议表视图 + 六条运行时异常可视化",
+    "approvers": []
+   },
+   {
+    "id": "DECISION-C-module-switch-syncviz",
+    "title": "模块开关 M1–M11 编译期消除 + 纯组织容器 S12 编译期消除 + 闸门/开关同步可视化",
+    "approvers": []
+   },
+   {
+    "id": "DECISION-D-s9-backpressure",
+    "title": "S9 背压信号透传实现（运行时流替换：runtime/backpressure.py 子类；冻结 engine/ 零改动）",
+    "approvers": []
+   },
+   {
+    "id": "DECISION-E-lock-tooling-t28-naming",
+    "title": "lock.py 七组外文件判定/规范化/多单重封 + T2-8 字节比对器 + ST2 六体命名落地（tick_source/factor_calc）",
+    "approvers": []
+   },
+   {
+    "id": "DECISION-F-restated-hashes-for-b-c-outside-files",
+    "title": "B/C 单未声明哈希或已被后续变更叠加的文件的当前哈希重述（不改变 B/C 授权范围，不伪造审批）",
+    "approvers": []
+   },
+   {
+    "id": "DECISION-G-terminal-server-carveout",
+    "title": "terminal/server.py 独立审批单（B 单因 engine/timer.py 回退锁基线而 stale，B 不批准；仅就 server.py 当前哈希单列）",
+    "approvers": []
+   },
+   {
+    "id": "DECISION-H-stage2-current-consolidated",
+    "title": "阶段 2 当前工作树合并审批单（lock.py/S9/六体命名/T2-8/meta.self 真实产物生成，覆盖全部当前字节）",
+    "approvers": []
+   }
+  ]
+ },
+ "verdict102": {
+  "tracked": 34,
+  "diff_vs_head": []
+ }
+}

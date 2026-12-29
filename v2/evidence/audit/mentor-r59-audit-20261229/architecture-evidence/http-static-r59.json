@@ -1,0 +1,114 @@
+{
+  "port": 35109,
+  "static_root": "/tmp/r59_audit_arch/repo/v2/terminal/static",
+  "routes": {
+    "/": {
+      "status": 200,
+      "bytes": 24777,
+      "expect": 200,
+      "ok": true
+    },
+    "/index.html": {
+      "status": 200,
+      "bytes": 24777,
+      "expect": 200,
+      "ok": true
+    },
+    "/design_workbench/index.html": {
+      "status": 200,
+      "bytes": 24777,
+      "expect": 200,
+      "ok": true
+    },
+    "/renderer/terminal.js": {
+      "status": 200,
+      "bytes": 39922,
+      "expect": 200,
+      "ok": true
+    },
+    "/design_workbench/design-workbench.js": {
+      "status": 200,
+      "bytes": 99528,
+      "expect": 200,
+      "ok": true
+    },
+    "/design_workbench/design-view.js": {
+      "status": 200,
+      "bytes": 50467,
+      "expect": 200,
+      "ok": true
+    },
+    "/design_workbench/workbench.js": {
+      "status": 200,
+      "bytes": 66740,
+      "expect": 200,
+      "ok": true
+    },
+    "/design_workbench/design-view.css": {
+      "status": 200,
+      "bytes": 9513,
+      "expect": 200,
+      "ok": true
+    },
+    "/design_workbench/workbench.css": {
+      "status": 200,
+      "bytes": 24033,
+      "expect": 200,
+      "ok": true
+    },
+    "/living_manual/living-system.js": {
+      "status": 200,
+      "bytes": 61813,
+      "expect": 200,
+      "ok": true
+    },
+    "/living_manual/living-system.css": {
+      "status": 200,
+      "bytes": 15052,
+      "expect": 200,
+      "ok": true
+    },
+    "/workbench.js": {
+      "status": 404,
+      "expect": 404,
+      "ok": true
+    },
+    "/design-workbench.js": {
+      "status": 404,
+      "expect": 404,
+      "ok": true
+    },
+    "/design-view.js": {
+      "status": 404,
+      "expect": 404,
+      "ok": true
+    },
+    "/living-system.js": {
+      "status": 404,
+      "expect": 404,
+      "ok": true
+    },
+    "/living-system.css": {
+      "status": 404,
+      "expect": 404,
+      "ok": true
+    },
+    "/terminal.js": {
+      "status": 404,
+      "expect": 404,
+      "ok": true
+    }
+  },
+  "_index_refs": [
+    "/design_workbench/design-view.css",
+    "/design_workbench/design-view.js",
+    "/design_workbench/design-workbench.js",
+    "/design_workbench/workbench.css",
+    "/design_workbench/workbench.js",
+    "/living_manual/living-system.css",
+    "/living_manual/living-system.js",
+    "/renderer/terminal.js",
+    "data:,"
+  ],
+  "_index_uses_old_flat": false
+}

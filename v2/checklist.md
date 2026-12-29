@@ -2,10 +2,10 @@
 
 > 每条都必须由**系统证据**证明（pytest 输出 / 引擎事件日志 / CI 行数报告 / 画布截图），不接受“已完成”的口头声明。
 
-> **时效声明（2026-12-21，R52 复核）**：本清单勾选是**阶段 0 通过时点**的记录，锁状态以本段当前事实为准。
+> **时效声明（2026-12-29，R60 复核）**：本清单勾选是**阶段 0 通过时点**的记录，锁状态以本段当前事实为准。
 > 当前锁事实（由 `doc_drift_audit.py` 校验）：带可信基线 `V2_BASELINE_LOCK=v2/evidence/r24/base-lock-before-r24.json python v2/tools/lock.py status --json`
-> 实测 `LOCK_OK / exit_code=0 / reason_class=ok / diff_files=[]`；当前 `v2/locks/seal.lock.json` sha256 = `a7aeaaf93d61d0d411753c5c8b2afb41ea06b1861ecd574389a0270831574e48`（R56 以 DECISION-AW 双 AI 审批重封后值；上一封存 51d69be8…）。
-> 不带基线时按设计 fail-closed `baseline_missing` exit 1。历史快照：2026-12-18 曾实测 `exit 1 / 8 MISMATCH`（含 `engine/timer.py`），仅作历史记录，不代表当前状态。
+> 实测 `LOCK_MISMATCH / exit_code=1 / reason_class=disk_changed_lock_not_resealed / diff_files=106 项`（新增 60 / 修改 40 / 删除 6；磁盘已改而锁未重封，待人类审批与重封，不得记为锁通过）；当前 `v2/locks/seal.lock.json` sha256 = `a7aeaaf93d61d0d411753c5c8b2afb41ea06b1861ecd574389a0270831574e48`（R56 以 DECISION-AW 双 AI 审批重封后值，R57–R60 未重封）。
+> 不带基线时按设计 fail-closed `baseline_missing` exit 1。历史快照：2026-12-18 曾实测 `exit 1 / 8 MISMATCH`（含 `engine/timer.py`）；2026-12-21 R51/R52 的锁一致记录仅为历史时点，不代表当前状态（当前为上述 LOCK_MISMATCH 106 项）。
 > 造锁与用锁是两件事，见 `v2/spec.md` §10；AI 内部封存不替代人类终审与稳定版放行。
 
 ## A. 行数常数（spec §9 P0-1）
@@ -77,7 +77,7 @@
 ## F. 上锁与无伪造（P0-6、P0-8）
 
 - [x] `locks/seal.lock.json` 覆盖引擎/元统一体/阵法/色身/测试桩/显示终端（现行七组：另含 `core/`）文件
-- [x] 磁盘 sha256 与锁文件一致（用锁校验 `python v2/tools/lock.py status --json`；口径见 `spec.md` §10）——**2026-12-21 R51 带基线实测 LOCK_OK / exit_code=0 / diff_files=[]；2026-12-18 的 exit 1 / 8 MISMATCH 为历史时点**
+- [x] 磁盘 sha256 与锁文件一致（用锁校验 `python v2/tools/lock.py status --json`；口径见 `spec.md` §10）——**当前（2026-12-29 R60）带基线实测 LOCK_MISMATCH / exit_code=1 / reason_class=disk_changed_lock_not_resealed / diff_files=106 项（磁盘已改锁未重封，待人类审批与重封，不计为通过）；2026-12-21 R51 的锁一致记录仅为历史快照；2026-12-18 的 exit 1 / 8 MISMATCH 为历史时点**
 - [x] 显示终端源码内无配置读取、无 state 访问、无业务计算
 - [x] 显示终端像素全部来自 RenderFrameEvent（事件日志与帧操作逐条对账）
 - [x] 画布上的汽泡层次（协议汽泡最大、色身中、生活环境内）可见

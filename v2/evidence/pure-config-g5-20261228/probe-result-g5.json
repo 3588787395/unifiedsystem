@@ -72,6 +72,15 @@
       "/api/workbench/validate",
       "/api/workbench/views"
     ],
+    "js_files_scanned": [
+      "v2/terminal/static/design_workbench/design-view.js",
+      "v2/terminal/static/design_workbench/design-workbench.js",
+      "v2/terminal/static/design_workbench/workbench.js",
+      "v2/terminal/static/living_manual/living-system.js",
+      "v2/terminal/static/renderer/terminal.js"
+    ],
+    "entry_html": "v2/terminal/static/design_workbench/index.html",
+    "entry_workbench_js": "v2/terminal/static/design_workbench/workbench.js",
     "browser_e2e_covered_in_repo_tests": [
       "test_pure_config_workbench.py",
       "test_workbench_engine_test_body.py"

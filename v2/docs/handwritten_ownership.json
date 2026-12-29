@@ -52,7 +52,7 @@
     {
       "category": "常数核心·显示终端与设计工作台前端",
       "pattern": "terminal/**",
-      "change_process": "七组结界锁（terminal 组覆盖 server.py 与 static/terminal.js、design-workbench.js、design-view.js、workbench.js、workbench.css、living-system.js、living-system.css、index.html）；显示终端 terminal.js 为常数渲染层，其余为工作台/说明书前端层，同受锁与 E2E/视觉回归约束（ARCH-11）"
+      "change_process": "七组结界锁（terminal 组覆盖 server.py 与 static/renderer/terminal.js、static/design_workbench/{index.html,design-workbench.js,design-view.js,workbench.js,design-view.css,workbench.css}、static/living_manual/{living-system.js,living-system.css}，三层共 9 个静态文件）；renderer/terminal.js 为常数渲染层，design_workbench 为设计工作台前端层，living_manual 为生命说明书前端层，同受锁与 E2E/视觉回归约束（ARCH-11）"
     },
     {
       "category": "种子配置线",
@@ -252,7 +252,7 @@
         "total": 33,
         "external": 13,
         "internal": 20,
-        "source": "design-workbench.js::renderEdges 生成的体级 producer→consumer 连接线（无 producer 的 subscribe 生成 external 线），状态栏“连线 N”口径"
+        "source": "design_workbench/design-workbench.js::renderEdges 生成的体级 producer→consumer 连接线（无 producer 的 subscribe 生成 external 线），状态栏“连线 N”口径"
       }
     },
     "trading_life": {
@@ -270,7 +270,7 @@
         "total": 22,
         "external": 8,
         "internal": 14,
-        "source": "design-workbench.js::renderEdges 生成的体级 producer→consumer 连接线（无 producer 的 subscribe 生成 external 线），状态栏“连线 N”口径"
+        "source": "design_workbench/design-workbench.js::renderEdges 生成的体级 producer→consumer 连接线（无 producer 的 subscribe 生成 external 线），状态栏“连线 N”口径"
       }
     }
   },

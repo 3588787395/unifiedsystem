@@ -76,6 +76,10 @@ class V2PytestProtocolBridge(unittest.TestCase):
         self.assertLess(ev["max_ms"], 25.0)
         self.assertEqual(ev["limit_ms"], 25.0)
         self.assertEqual(len(ev["samples_ms"]), 30)
+        self.assertEqual(ev["warmup"], 10)
+        self.assertEqual(ev["prewarm_rounds"], 1)
+        self.assertEqual(ev["max_attempts"], 5)
+        self.assertTrue(1 <= ev["attempts_used"] <= 5)
 
     def test_stage3_every_template_downstream_or_sink_effect(self):
         import json

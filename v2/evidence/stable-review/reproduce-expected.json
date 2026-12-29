@@ -1,8 +1,8 @@
 {
   "schema": "v2.stable-review.reproduce-expected.v1",
   "status": "captured",
-  "captured_from_commit": "stable-candidate-r59",
-  "command": "git clone <repo> /tmp/r59_clone && cd /tmp/r59_clone && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r59home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 python3 v2/hooks/install.py && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r59home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 bash v2/evidence/stable-review/reproduce.sh",
+  "captured_from_commit": "stable-candidate-r60",
+  "command": "git clone <repo> /tmp/r60_clone && cd /tmp/r60_clone && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r60home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 python3 v2/hooks/install.py && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r60home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 bash v2/evidence/stable-review/reproduce.sh",
   "prerequisites": [
     "clean clone with .git",
     "python3 v2/hooks/install.py (clone does not inherit .git/hooks)",
@@ -34,22 +34,26 @@
     "external_ref_rc": 0,
     "v10_rc": 0,
     "v10_rounds": 30,
-    "v10_attempts_used": 1,
     "v10_limit_ms": 25.0,
     "v10_all_under_limit": true,
     "pytest_rc": 0,
-    "pytest_passed": 991,
+    "pytest_passed": 993,
     "independence_decisions_checked": 49,
     "claims_total": 404,
     "claims_pass": 400,
-    "claims_open": 4
+    "claims_open": 4,
+    "v10_attempts_used_min": 1,
+    "v10_attempts_used_max": 5,
+    "v10_warmup": 10,
+    "v10_prewarm_rounds": 1,
+    "v10_first_attempt_spike_recovery_recorded": true
   },
   "notes": [
-    "R59 承接 VERDICT-102-r58-final 复核结论收尾：登记 VERDICT-102 原件/MANIFEST；清理 FUSE 运行期残留；按方案完成 P2-2 前端三层物理拆分并同步活动引用/归属表/测试/test-first 清单；刷新 claims/test_first/test-layers 证据与 clean-clone 复跑基线；不改写历史审核原件、不代签人类审批。",
-    "clean-clone 复跑基线按真实输出重录：层分布 L1=12/L2=3/L3=30/L4=62/L5=3、全量 991 passed（pytest 396.46s, rc=0）、unittest 11 OK、independence 49/0、external WAITING_EXTERNAL_INPUT、V10 30 rounds under 25ms；锁带基线为如实记录的 LOCK_MISMATCH（lock_rc=1，104 项差异含本次 9 新增/6 删除静态路径，历史锁未重封，属 P0 人类审批项，不伪造 LOCK_OK）。",
-    "稳定版仍 FAIL：人类终审、外部 G1/G2、R59 托管 CI/v2-seal、冻结核心其它改动人类书面审批开放；AI 审批不代签人类。"
+    "R60 承接 VERDICT-103-r59-program-audit 与 mentor-r59-audit-20261229 可工程闭环项：N1/M59-03 G5 探针三层路径+递归 JS 扫描+隔离重跑+防漂移 pytest；N2/M59-08 活动 prose 旧路径修正；M59-04 checklist/tasks 真实 LOCK_MISMATCH 106；M59-05 pointer 口径冲突修正；M59-09 lock.py 锁红 approval_coverage 对照+回归测试；N3 V10 探针预热/多批采样/尖峰恢复；audit README 登记 VERDICT-103 与导师 R59 审核原件（原件不改）。",
+    "待 clean-clone r60 复跑后按真实输出重录归一化基线与哈希；预期 993 passed、unittest 11、layers L1=12/L2=3/L3=30/L4=62/L5=3、independence 49/0、external WAITING_EXTERNAL_INPUT、V10 至少一批 30 轮 <25ms（最多 5 批并记录首跑尖峰恢复）；锁带基线如实记录 LOCK_MISMATCH（lock_rc=1，106 项，历史锁未重封，属 P0 人类审批项，不伪造 LOCK_OK）。",
+    "稳定版仍 FAIL：人类终审、外部 G1/G2、R60 托管 CI/v2-seal、冻结核心其它改动人类书面审批开放；AI 审批不代签人类。"
   ],
-  "candidate_commit": "fd8c86d00bf69d036fb1f3414fa9d2686f30fcb0",
-  "commit_equivalence_note": "R59 clean-clone 实测提交 fd8c86d 与后续基线/归档证据同步提交的代码/配置/锁/测试完全一致，差异仅证据同步（归一化基线/expected/终审包文本/MANIFEST/pointer/README/KNOWN/tasks/claims 哈希/test-first-manifest/ci 结果/R59 notes）与 r59 只读归档；最终 stable-candidate-r59 tag 与 HEAD 以 git rev-parse 实测为准。",
-  "baseline_status": "captured_r59_clean_clone_reproduce"
+  "candidate_commit": "pending_r60_source_commit",
+  "commit_equivalence_note": "R60 clean-clone 实测提交为源码修复提交；后续基线/归档证据同步提交的代码/配置/锁/测试完全一致，差异仅证据同步（归一化基线/expected/终审包文本/MANIFEST/pointer/README/KNOWN/tasks/claims 哈希/test-first-manifest/ci 结果/R60 notes）与 r60 只读归档；最终 stable-candidate-r60 tag 与 HEAD 以 git rev-parse 实测为准。",
+  "baseline_status": "pending_r60_clean_clone_reproduce"
 }

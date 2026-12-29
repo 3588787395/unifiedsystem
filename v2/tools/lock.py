@@ -348,7 +348,7 @@ def verify() -> tuple[int, list[str]]:
         for rel in files:
             problems.append(f"{group}/{rel}")
     if problems or _scan_problems():
-        return 1, problems + _scan_problems()
+        LAST_APPROVAL_COVERAGE[:] = approval_coverage(_split_disk_diff(diff_against_lock())); return 1, problems + _scan_problems()  # M59-09
 
     # R13/R17（审核 VERDICT-06 §1.5、VERDICT-07 R17）：校验「每个文件的当前内容被某一张
     # approved 单批准过」。
@@ -640,6 +640,7 @@ def status_report() -> dict[str, Any]:
             "recommended_action": "先恢复不可读文件/文件系统可见性，再重跑锁校验；不得据此宣称锁通过",
             "problems": problems,
             "unreadable_files": unreadable,
+            "approval_coverage": approval_coverage(rows),
         }
     if disk_rows:
         diff_files = [("v2/" + r["file"]) if r["group"] != "__nolock__" else "v2/locks/seal.lock.json" for r in disk_rows]
@@ -677,6 +678,7 @@ def status_report() -> dict[str, Any]:
         "recommended_action": action,
         "problems": problems,
         "unreadable_files": [],
+        "approval_coverage": approval_coverage(diffs) if diffs else [],
     }
 
 
@@ -801,6 +803,71 @@ def _hash_group(name: str, paths: list[Path]) -> dict[str, str]:
 
 def _scan_problems() -> list[str]:
     return [f"不可读文件: {item['group']}/{item['file']}: {item['error']}" for item in SCAN_ISSUES]
+
+
+LAST_APPROVAL_COVERAGE: list[dict[str, Any]] = []
+
+
+def approval_coverage(rows: list[dict[str, Any]], current: dict[str, dict[str, str]] | None = None) -> list[dict[str, Any]]:
+    """只读产出「差量文件 → 命中的 approved 审批单 / 未命中」对照（M59-09）。
+
+    锁红时 verify() 不得再短路这项治理可见性；只做覆盖对照，不改变任何 exit 0/1/2 判定语义。
+    """
+    current = current or scan()
+    decisions = _decisions()
+    valid_approved = [
+        d for d in decisions
+        if d.get("status") == "approved" and decision_files(d) and not _decision_problems(d)
+    ]
+
+    def _sealed_rel(rel: str) -> bool:
+        for entry in SEALED.values():
+            base = entry.rstrip("/")
+            if (ROOT / entry).is_dir() or entry.endswith("/"):
+                if rel == base or rel.startswith(base + "/"):
+                    return True
+            elif rel == base:
+                return True
+        return False
+
+    def disk_hash(rel: str) -> str | None:
+        found = next((current[g].get(rel) for g in current if rel in current[g]), None)
+        if found is not None:
+            return found
+        if _sealed_rel(rel):
+            return None
+        path = ROOT / rel
+        if path.is_file():
+            return hashlib.sha256(path.read_bytes()).hexdigest()
+        return None
+
+    out: list[dict[str, Any]] = []
+    for row in rows:
+        rel = str(row.get("file") or "")
+        if not rel:
+            continue
+        matched = [d for d in decisions if d.get("status") == "approved" and rel in decision_files(d)]
+        matched_valid = [d for d in valid_approved if rel in decision_files(d)]
+        hash_ok: list[str] = []
+        for d in matched_valid:
+            if row.get("status") == "deleted" or disk_hash(rel) is None:
+                if _declares_deletion(d, rel):
+                    hash_ok.append(str(d.get("id")))
+            else:
+                declared = _declared_hash(d, rel)
+                if _is_sha256(declared) and declared == disk_hash(rel):
+                    hash_ok.append(str(d.get("id")))
+        out.append({
+            "file": rel,
+            "group": row.get("group") or "",
+            "status": row.get("status") or "modified",
+            "approved_decision_ids": sorted(str(d.get("id")) for d in matched),
+            "valid_approved_decision_ids": sorted(str(d.get("id")) for d in matched_valid),
+            "hash_matched_decision_ids": sorted(hash_ok),
+            "covered": bool(hash_ok),
+            "reason": "covered_by_approved_decision" if hash_ok else ("approved_decision_hash_stale" if matched else "no_approved_decision"),
+        })
+    return out
 
 
 if __name__ == "__main__":

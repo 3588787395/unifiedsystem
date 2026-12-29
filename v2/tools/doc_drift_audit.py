@@ -37,10 +37,10 @@ def check_checklist_text(text: str, seal_hash: str) -> list[str]:
     block = m.group(0) if m else text
     if "LOCK_OK" not in block or "exit_code=0" not in block:
         issues.append("checklist 当前锁事实缺少 LOCK_OK / exit_code=0 实测口径")
-    for ln in text.splitlines():
-        if "当前实测" in ln and "exit 1" in ln and not any(k in ln for k in ("历史", "曾", "此前")):
-            issues.append("checklist 仍保留把 exit 1 写成当前实测的过期表述")
+    issues = _r60_checklist(text, block, issues)
+    # R60 M59-04：当前锁口径由 _r60_checklist 校验（L32-L39 保留历史引文原样、下方引文行号不变）
     return issues
+
 
 
 def check_tasks_text(text: str, candidate_tag: str) -> list[str]:
@@ -49,7 +49,7 @@ def check_tasks_text(text: str, candidate_tag: str) -> list[str]:
         issues.append(f"tasks.md 未出现当前候选 tag `{candidate_tag}`")
     if "无 `tick_source`/`factor_calc`" in text or "**2/6 命名未按 v12" in text:
         issues.append("tasks.md 仍保留 tick_source/factor_calc 命名缺口过期表述")
-    return issues
+    return _r60_tasks(text, issues)
 
 
 def check_archive_coverage(archives_root: Path, start_round: int, end_round: int) -> list[str]:
@@ -291,6 +291,38 @@ def check_review_docs(pkg: Path, candidate_tag: str = "stable-candidate-r52") ->
         if not current_lines:
             issues.append(f"{name} 缺 independence {n}/0 当前口径")
     return issues
+
+
+
+def _r60_checklist(text: str, block: str, issues: list[str]) -> list[str]:
+    """R60 M59-04：锁事实当前口径校验（保留旧 LOCK_OK 行仅作历史引文，不再作为当前通过条件）。"""
+    old_issue = "checklist 当前锁事实缺少 LOCK_OK / exit_code=0 实测口径"
+    out = [x for x in issues if x != old_issue]
+    for token in ("LOCK_MISMATCH", "exit_code=1", "reason_class=disk_changed_lock_not_resealed"):
+        if token not in block:
+            out.append(f"checklist 当前锁事实缺少真实实测口径: {token}")
+    if not re.search(r"diff_files=\d+\s*项", block):
+        out.append("checklist 当前锁事实缺少真实实测口径: diff_files=<非零数> 项")
+    hist_words = ("历史", "曾", "此前", "快照")
+    for ln in text.splitlines():
+        if ("LOCK_OK" in ln or "exit_code=0" in ln) and not any(k in ln for k in hist_words):
+            out.append("checklist 仍把旧 LOCK_OK / exit_code=0 写成当前锁事实（应标注为历史快照或删除）")
+        if "当前实测" in ln and "exit 1" in ln and not any(k in ln for k in hist_words):
+            out.append("checklist 仍保留把 exit 1 写成当前实测的过期表述")
+    return out
+
+
+def _r60_tasks(text: str, issues: list[str]) -> list[str]:
+    """R60 M59-04：tasks.md 当前真实锁口径校验。"""
+    out = list(issues)
+    if not re.search(r"diff_files=\d+\s*项", text):
+        out.append("tasks.md 未登记当前真实锁事实: diff_files=<非零数> 项")
+    hist_words = ("历史", "曾", "此前", "快照", "旧时点")
+    for ln in text.splitlines():
+        if ("LOCK_OK" in ln or ("exit_code=0" in ln and "lock" in ln.lower())) and not any(k in ln for k in hist_words):
+            out.append("tasks.md 仍把旧 LOCK_OK / exit_code=0 写成当前锁事实（应标注历史或改为 LOCK_MISMATCH exit 1）")
+    return out
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

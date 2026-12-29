@@ -1,0 +1,128 @@
+{
+ "port": 19200,
+ "http": {
+  "/": {
+   "status": 200,
+   "len": 24777,
+   "has_dwb": true
+  },
+  "/index.html": {
+   "status": 200,
+   "len": 24777,
+   "has_dwb": true
+  }
+ },
+ "static_new": {
+  "/design_workbench/index.html": {
+   "status": 200,
+   "len": 24777
+  },
+  "/design_workbench/workbench.js": {
+   "status": 200,
+   "len": 66740
+  },
+  "/design_workbench/design-view.js": {
+   "status": 200,
+   "len": 50467
+  },
+  "/design_workbench/design-workbench.js": {
+   "status": 200,
+   "len": 99528
+  },
+  "/design_workbench/design-view.css": {
+   "status": 200,
+   "len": 9513
+  },
+  "/design_workbench/workbench.css": {
+   "status": 200,
+   "len": 24033
+  },
+  "/renderer/terminal.js": {
+   "status": 200,
+   "len": 39922
+  },
+  "/living_manual/living-system.js": {
+   "status": 200,
+   "len": 61813
+  },
+  "/living_manual/living-system.css": {
+   "status": 200,
+   "len": 15052
+  }
+ },
+ "static_old": {
+  "/terminal.js": {
+   "status": 404
+  },
+  "/workbench.js": {
+   "status": 404
+  },
+  "/design-view.js": {
+   "status": 404
+  },
+  "/design-workbench.js": {
+   "status": 404
+  },
+  "/living-system.js": {
+   "status": 404
+  },
+  "/living-system.css": {
+   "status": 404
+  },
+  "/workbench.css": {
+   "status": 404
+  },
+  "/design-view.css": {
+   "status": 404
+  }
+ },
+ "api": {
+  "/api/workbench/state": {
+   "status": 200,
+   "keys": {
+    "ok": true,
+    "pure_config_ready": true,
+    "ui_write_workbench": true,
+    "cli_write_commands": 6,
+    "config_dir": "/tmp/ep103-http-6wr32nr6/config",
+    "artifacts_dir": "/tmp/ep103-http-6wr32nr6/artifacts",
+    "streams": 24,
+    "events": 19,
+    "bodies": 17,
+    "artifacts": 34,
+    "generated_refs": 17,
+    "legacy_resources": 14,
+    "behavior_kinds": 21,
+    "indicators": 3
+   }
+  },
+  "/api/workbench/designer": {
+   "status": 200,
+   "keys": {
+    "ok": true,
+    "slots": 8,
+    "streams": 24,
+    "next_triggers": 7,
+    "behavior_kinds": 21,
+    "audit_tail": 0,
+    "audit_ok": true,
+    "engine_unified": true,
+    "engine_bodies": 17
+   }
+  },
+  "/api/living-system/overview": {
+   "status": 200,
+   "keys": {
+    "ok": true,
+    "root": "/home/user/Doubao/chats/38461119290187010/unifiedsystem",
+    "life_rings": 10,
+    "constraints": 99,
+    "improvements": 18,
+    "redundant": 0,
+    "redundant_cleaned": 6,
+    "parse_errors": 0,
+    "duplicate_definitions": 0
+   }
+  }
+ }
+}

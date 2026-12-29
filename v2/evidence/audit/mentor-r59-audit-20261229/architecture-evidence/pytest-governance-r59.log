@@ -1,0 +1,44 @@
+...................FF..F.........                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_hook_is_installed_and_chainable _____________________
+
+    def test_hook_is_installed_and_chainable():
+        git_dir = REPO_ROOT / ".git" / "hooks"
+>       assert (git_dir / "pre-commit").exists(), "pre-commit 未安装"
+E       AssertionError: pre-commit 未安装
+E       assert False
+E        +  where False = exists()
+E        +    where exists = (PosixPath('/tmp/r59_audit_arch/repo/.git/hooks') / 'pre-commit').exists
+
+v2/tests/test_governance.py:192: AssertionError
+__________________________ test_v2_is_tracked_by_git ___________________________
+
+    def test_v2_is_tracked_by_git():
+        """v2/ 必须在版本控制内 —— 否则任何审核都没有 diff 可看。"""
+        import subprocess
+    
+        out = subprocess.run(["git", "ls-files", "v2"], cwd=REPO_ROOT, capture_output=True, text=True).stdout
+        tracked = [line for line in out.splitlines() if line.strip()]
+>       assert len(tracked) > 50, f"v2/ 仅 {len(tracked)} 个文件被跟踪"
+E       AssertionError: v2/ 仅 0 个文件被跟踪
+E       assert 0 > 50
+E        +  where 0 = len([])
+
+v2/tests/test_governance.py:206: AssertionError
+___________ test_audit_verdict_ledger_readme_and_manifests_complete ____________
+
+    def test_audit_verdict_ledger_readme_and_manifests_complete():
+        """P1-1：README 收录全部 VERDICT（含 97/98/99），每个 VERDICT MANIFEST 哈希可回读。"""
+        from v2.tools import doc_drift_audit as dda
+    
+        rep = dda.check_repo(REPO_ROOT)
+>       assert rep["ok"], rep["issues"]
+E       AssertionError: ['audit README 未收录 VERDICT-103', 'VERDICT 缺 MANIFEST.json: VERDICT-103-r59-program-audit']
+E       assert False
+
+v2/tests/test_governance.py:234: AssertionError
+=========================== short test summary info ============================
+FAILED v2/tests/test_governance.py::test_hook_is_installed_and_chainable - As...
+FAILED v2/tests/test_governance.py::test_v2_is_tracked_by_git - AssertionErro...
+FAILED v2/tests/test_governance.py::test_audit_verdict_ledger_readme_and_manifests_complete
+3 failed, 30 passed in 2.75s

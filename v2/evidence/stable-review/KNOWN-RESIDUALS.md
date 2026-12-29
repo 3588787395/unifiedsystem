@@ -69,3 +69,15 @@
 - **已修复（台账/工作树）**：`VERDICT-102-r58-final` 原件/MANIFEST 已入仓并在 `v2/evidence/audit/README.md` 登记（doc_drift 0 issues）；清理 reviewer 遗留 `v2.cli run --port 27690` 进程持有的未跟踪 FUSE 运行期残留 `v2/runtime/.fuse38482907617735`（不在任何证据 MANIFEST，非有效证据）。
 - **仍未关闭（仅人类/外部/冻结核心）**：P0-1 阶段2锁 LOCK_MISMATCH（实测 104 项差异，含本次 9 新增/6 删除静态路径；未重封，不伪造 LOCK_OK）；P0-2 人类终审双签空白；P1-1 外部 G1/G2 `WAITING_EXTERNAL_INPUT`；P1-2 托管 CI/v2-seal 未跑；P1-3 R59 修复后独立复核待固定 reviewer；P1-4 ARCH-02/ARCH-05 冻结核心结构耦合待人类书面审批；P2-3-LIM reviewer 未独立再跑 clean clone（本轮 clean-clone 由主树执行，原件在 stable-review 基线）。
 - **验证边界**：全量 pytest **991 passed**、0 failed/0 error，正式门禁全绿（ci R1–R7、loc、doc_drift、report_consistency、independence 49/0、static_audit、claims 404=400 PASS/0 FAIL/4 OPEN、test_first 279/0）；稳定版仍 FAIL，测试全绿不等于人类终审或阶段 4 通过。
+
+## R60 VERDICT-103 / 导师 R59 审核可闭环修复与仍未关闭项（2026-12-29）
+
+- **已修复（N1/M59-03）**：`v2/evidence/pure-config-g5-20261228/probe_pure_config_g5.py` 改读三层新路径 `design_workbench/index.html`、`design_workbench/workbench.js`、`renderer/terminal.js` 等，静态 JS 用 `rglob("*.js")` 递归收集（5 个新路径）；工作树复制到隔离副本 `/tmp/r60_g5_iso` 重跑 rc=0、`pure_config_ready=true`、`blockers=[]`，结果刷新 `probe-result-g5.json`；`test_pure_config_workbench.py` 新增防漂移测试钉住探针无旧路径、递归扫描精确 5 JS 且结果与当前树一致。
+- **已修复（N2/M59-08）**：`v2/spec.md` 活动 prose（L46/L82-83 等）、`v2/tasks.md:44`、`v2/docs/5-手写模块归属表.md`、`handwritten_ownership.json` 的 `change_process`/`source` 旧扁平静态文件名改为三层路径；`spec.md` 中金句 #381 引用的 L221-L223（含旧 `static/terminal.js` 行）作为历史引文原文保留，并在紧随的 L224 加注当前三层活动路径与说明；2026-12-21 历史快照原文保留并加注不代表当前，历史 sealed 快照/审核原件未改。
+- **已修复（M59-04）**：`checklist.md`/`tasks.md` 旧 LOCK_OK exit 0 基线口径改为当前真实 `LOCK_MISMATCH / exit_code=1 / reason_class=disk_changed_lock_not_resealed / diff_files=106 项`（新增 60/修改 40/删除 6；R59 为 104，R60 修改 tracked 工具 `doc_drift_audit.py`/`v10_latency_probe.py` 后为 106，如实登记，不伪通过）；`doc_drift_audit.py` 规则同步防止旧 LOCK_OK 写成当前，测试夹具同步。
+- **已修复（M59-05）**：`CANDIDATE-POINTER.json` `p0c_fix_note` 与 `hosted_archive=null` 口径一致（不声称 hosted CI 已跑/无 hosted-head equality）；`invalidated_by` 明确排除 tag 的合法仅归档子提交（如 r59 HEAD `67abc44`）。
+- **已修复（M59-09）**：`v2/tools/lock.py` 新增只读 `approval_coverage`，锁红/`verify()` 早退路径也逐差量文件给出 approved 单命中/未命中对照并在 `status --json` 输出；exit 0/1/2 判定语义不变；`test_lock_rework.py` 新增锁红覆盖回归测试。
+- **已改进（N3）**：`v10_latency_probe.py` 增加 1 次不计时冷启动预热、每批预热 10 轮、最多 5 批采样，记录 `first_attempt_all_under_limit`、`first_attempt_max_ms`、`first_attempt_spike_recovered`、`transient_spikes_recovered`、`attempt_medians_ms`、`median_of_attempt_medians_ms`；验收仍要求至少一批 30/30 <25ms；测试与基线口径同步。
+- **台账**：`v2/evidence/audit/README.md` 登记 VERDICT-103 与 `mentor-r59-audit-20261229/`（含导师 M59-01…M59-12 与架构 ARCH59-01…06），审核原件字节未改；R60 未重封 `seal.lock.json`、未代签人类审批、未伪造外部向量/托管 CI。
+- **仍未关闭（仅人类/外部/冻结核心）**：P0-1 阶段2锁 LOCK_MISMATCH 106 项（磁盘已改锁未重封）；P0-2 人类终审双签空白；P1-1 外部 G1/G2 `WAITING_EXTERNAL_INPUT`；P1-2 R60 托管 CI/v2-seal 未跑；P1-3 R60 修复后待固定 reviewer 复核；P1-4 ARCH-02/ARCH-05 冻结核心结构耦合待人类书面审批；P2-LIM clean-clone 全量 pytest/独立 Chromium 回放限制如实保留。
+- **验证边界**：全量 pytest **993 passed**、0 failed/0 error，正式门禁全绿（ci R1–R7、loc、doc_drift、report_consistency、independence 49/0、static_audit、claims 404=400 PASS/0 FAIL/4 OPEN、test_first 279/0）；稳定版仍 FAIL，测试全绿不等于人类终审或阶段 4 通过。

@@ -25,7 +25,7 @@ def test_checklist_text_rejects_stale_or_wrong_seal_hash():
 
     real_hash = "90edc26fc994b21a0a0ca936252baf1fc1db414fd1a412c6399f9d9ab6bc6de4"
     good = (
-        "> 当前锁事实（由 doc_drift_audit.py 校验）：带可信基线实测 `LOCK_OK / exit_code=0 / reason_class=ok / diff_files=[]`；"
+        "> 当前锁事实（由 doc_drift_audit.py 校验）：带可信基线实测 `LOCK_MISMATCH / exit_code=1 / reason_class=disk_changed_lock_not_resealed / diff_files=106 项`；"
         f"当前 `v2/locks/seal.lock.json` sha256 = `{real_hash}`。\n"
     )
     assert dda.check_checklist_text(good, real_hash) == []
@@ -43,7 +43,7 @@ def test_tasks_text_rejects_old_naming_gap_and_missing_current_tag():
     tag = "stable-candidate-r51"
     issues = dda.check_tasks_text("当前候选 `stable-candidate-r50`；**无 `tick_source`/`factor_calc`**", tag)
     assert len(issues) >= 2, issues
-    ok = f"当前候选基线为 `{tag}`；原 2/6 命名缺口已关闭（tick_source/factor_calc 已存在）。"
+    ok = f"当前候选基线为 `{tag}`；LOCK_MISMATCH / exit_code=1 / diff_files=106 项；原 2/6 命名缺口已关闭（tick_source/factor_calc 已存在）。"
     assert dda.check_tasks_text(ok, tag) == []
 
 

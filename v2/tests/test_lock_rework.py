@@ -620,3 +620,32 @@ def test_lock_tamper_takes_precedence_over_pending(sandbox, monkeypatch):
     _tamper("engine", "engine/engine.py", monkeypatch)
     lock.register_pending({"id": "P", "decision": "D", "title": "t"})
     assert lock.verify()[0] == 1
+
+
+# ================================================================ M59-09
+def test_m59_09_verify_and_status_emit_approval_coverage_when_lock_red(sandbox, monkeypatch):
+    """M59-09：锁红时 R13/R17 审批覆盖对照不得被提前 return 1 短路；exit 语义不变。"""
+    target = "0" * 64
+    _write_decision("M59COV", changed_files=["v2/core/hash.py"], sha256_after={"v2/core/hash.py": target})
+    _tamper("core", "core/hash.py", monkeypatch)
+    code, problems = lock.verify()
+    assert code == 1 and any("core/hash.py" in p for p in problems), problems
+    # verify() 红态也已只读产出覆盖对照
+    cov = {row["file"]: row for row in lock.LAST_APPROVAL_COVERAGE}
+    assert cov["core/hash.py"]["covered"] is True
+    assert cov["core/hash.py"]["hash_matched_decision_ids"] == ["M59COV"]
+    # status --json 报告同样携带每差量文件的对照，且红态判定不变
+    rep = lock.status_report()
+    assert rep["exit_code"] == 1 and rep["status"] == "LOCK_MISMATCH"
+    assert rep["reason_class"] == "disk_changed_lock_not_resealed"
+    cov2 = {row["file"]: row for row in rep["approval_coverage"]}
+    assert cov2["core/hash.py"]["covered"] is True
+    assert cov2["core/hash.py"]["reason"] == "covered_by_approved_decision"
+    # 另一处无任何 approved 单的差量必须如实标未命中
+    _tamper("engine", "engine/engine.py", monkeypatch)
+    rep2 = lock.status_report()
+    assert rep2["exit_code"] == 1 and rep2["status"] == "LOCK_MISMATCH"
+    cov3 = {row["file"]: row for row in rep2["approval_coverage"]}
+    assert cov3["engine/engine.py"]["covered"] is False
+    assert cov3["engine/engine.py"]["reason"] == "no_approved_decision"
+    assert cov3["engine/engine.py"]["approved_decision_ids"] == []

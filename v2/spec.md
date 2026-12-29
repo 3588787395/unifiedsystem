@@ -43,7 +43,7 @@
 | 确定性哈希 | `json.dumps(sort_keys=True, separators=(',',':'))` + `sha256` | 字节级、与平台无关 |
 | 画布数据面 | 元统一体 `fn` 产出渲染帧事件 → 引擎投递 → 显示终端 | v24.0 §3 |
 | 显示终端传输 | **WebSocket**（`websockets 16.0`，已装） | 浏览器画布实时接收渲染帧 |
-| 浏览器端 | 单个 `static/terminal.js`（Canvas 2D，只画图元，无业务逻辑） | v24.0 §7.2“写一次，永不改” |
+| 浏览器端 | 常数渲染层 `static/renderer/terminal.js`（Canvas 2D，只画图元，无业务逻辑）；设计工作台/说明书见 `static/design_workbench/` 与 `static/living_manual/`（三层物理拆分） | v24.0 §7.2“写一次，永不改” |
 | 截图证据 | `playwright 1.60.0` + `pytest-playwright`（已装） | 每阶段交付画布截图 |
 | 依赖声明 | `v2/requirements.txt` 锁定上述已装版本 | 一键启动可复现 |
 
@@ -79,8 +79,8 @@ v2/
     test_bodies.py               # 测试统一体（8 协议同构）
   terminal/
     server.py                    # 显示终端：引擎输出端消费者
-    static/index.html
-    static/terminal.js
+    static/design_workbench/index.html   # 设计工作台层：design_workbench/{index.html,workbench.js,design-workbench.js,design-view.js,*.css}
+    static/renderer/terminal.js          # 常数渲染层 terminal.js；living_manual/{living-system.js,living-system.css}
   seeds/
     meta.json                    # 种子核心 ≤800 行（种子配置）
   config/                        # 配置线（我唯一可写的地方）
@@ -221,7 +221,7 @@ ui:        无穷画布（世界坐标、视口、层级 背景→连线→卡�
 - 传输：WebSocket；帧格式 `{ops:[{op:add|update|remove|move, id, shape, x, y, w, h, color, text, ...}]}`。
 - 浏览器：`static/terminal.js` —— 只做三件事：应用图元操作、画 Canvas 2D、发 UserInputEvent（缩放/平移/点击）。
 - **代码常数**：接收渲染帧 → 画像素；不计算、不读配置、不访问业务 state（V7/V8/V9/V11）。
-- 相机：世界坐标 ↔ 屏幕坐标；滚轮缩放、拖拽平移；无穷画布靠视口裁剪。
+- 相机：世界坐标 ↔ 屏幕坐标；滚轮缩放、拖拽平移；无穷画布靠视口裁剪。（R60/M59-08 活动口径：浏览器渲染层已物理拆分为 `static/renderer/terminal.js`；设计工作台 `static/design_workbench/*`、生命说明书 `static/living_manual/*` 为同受锁独立前端层，不建第二数据通道；上一条浏览器行的 `static/terminal.js` 为金句 #381 历史引文原文保留，当前实际入口与路径见 `v2/docs/5-手写模块归属表.md`）
 
 ## 8. 阶段 0 的配置产物（证明配置即可运行）
 
@@ -266,7 +266,7 @@ ui:        无穷画布（世界坐标、视口、层级 背景→连线→卡�
 6. 用语：不得只写“锁红”了事，也不得把用锁校验失败直接写成“阶段 0 失败 / 实现违规 / 锁坏了”。须写清三件事：用锁校验 exit 几、差异文件有哪些、差异是“磁盘已改而锁未重封”还是“锁已重封但改动无审批单”。前者是待封存/待复验状态，后者才是治理拦截。
 
 **当前事实（2026-12-21 复核；2026-12-18 的 8 MISMATCH/3 pending 仅作历史）**：带基线 `V2_BASELINE_LOCK=v2/evidence/r24/base-lock-before-r24.json python v2/tools/lock.py status` → LOCK_OK exit 0；`PENDING-APPROVALS.json` items=[]；HEAD 4b394f1 七组封存哈希与锁一致；工作树 `terminal/static/workbench.js` 经 DECISION-V（AI 内部审批，非人类）seal，低风险 workbench/spawn 经 DECISION-W 登记。不带基线时按设计 fail-closed exit 1。阶段 2/稳定版仍受外部 G1/G2、固定 reviewer、人类终审阻断。
-
+> 注：上一段为 2026-12-21 历史快照原文，不代表当前锁/路径状态；当前活动静态布局见本节与三层归属表，当前锁事实见 `v2/checklist.md` / `v2/tasks.md` / `CANDIDATE-POINTER.json`（R60：带基线 LOCK_MISMATCH exit 1 / 106 项，磁盘已改锁未重封）。
 ## ADDED Requirements
 
 ### Requirement: 结界先行且不可绕过
