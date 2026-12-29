@@ -113,6 +113,15 @@ class WorkbenchSession:
             out[kind] = sorted(p.stem for p in d.glob("*.yaml")) if d.is_dir() else []
         events = root / "events"
         out["events"] = sorted(p.stem for p in events.glob("*.yaml")) if events.is_dir() else []
+        log = root / "design-log.jsonl"
+        rows: list[dict[str, Any]] = []
+        if log.is_file():
+            for line in log.read_text(encoding="utf-8").splitlines():
+                try:
+                    rows.append(json.loads(line))
+                except Exception:
+                    continue
+        out["refactor_log"] = rows
         return out
 
     def create_artifact(self, kind: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -150,6 +159,168 @@ class WorkbenchSession:
         target.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
         st = self.state()
         return {"ok": True, "issues": [], "artifact": {"kind": kind, "name": name}, "state": st}
+
+    # ------------------------------------------------------------ 卡片右键操作
+    def _log_refactor(self, op: str, body_id: str, **extra: Any) -> None:
+        row = {"op": op, "body_id": body_id, **extra}
+        log = self.candidate.dir / "design-log.jsonl"
+        with log.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+    @staticmethod
+    def _find_in_tree(bodies: list[dict[str, Any]], body_id: str) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
+        def walk(nodes: list[dict[str, Any]], parent: dict[str, Any] | None):
+            for b in nodes or []:
+                if not isinstance(b, dict):
+                    continue
+                if b.get("id") == body_id:
+                    return b, parent
+                got = walk(b.get("children") or [], b)
+                if got[0] is not None:
+                    return got
+            return None, None
+        return walk(bodies, None)
+
+    def _write_body_tree(self, body: dict[str, Any]) -> None:
+        self.candidate.write_body(_clean(copy.deepcopy(body)))
+
+    def body_op(self, op: str, body_id: str | None = None, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        payload = payload or {}
+        cfg = self._safe_cfg()
+        bodies = cfg.get("bodies") or []
+        if op == "view_problems":
+            issues = list(self.last_issue)
+            mine = [i for i in issues if body_id and str(body_id) in i] or issues
+            return {"ok": True, "issues": [], "detail": {"body_id": body_id, "problems": mine or ["无问题"]}, "state": self.state()}
+        if not body_id:
+            return {"ok": False, "issues": ["缺少 body_id"], "state": self.state()}
+        body, parent = self._find_in_tree(bodies, body_id)
+        if body is None:
+            return {"ok": False, "issues": [f"统一体不存在: {body_id}"], "state": self.state()}
+        root = body
+        for top in bodies:
+            if top is body or self._find_in_tree([top], body_id)[0] is not None:
+                root = top
+                break
+        detail: dict[str, Any] = {}
+        if op == "view_snapshot":
+            rt = (self.runtime_view.get("states") or {}).get(body_id) or {}
+            detail = {"body_id": body_id, "version": body.get("version", "1.0.0"),
+                      "snapshot_version": (body.get("state") or {}).get("version") if isinstance(body.get("state"), dict) else body.get("version", "1.0.0"),
+                      "state": rt, "counters": (self.runtime_view.get("counters") or {}).get(body_id) or {}}
+            return {"ok": True, "issues": [], "detail": detail, "state": self.state()}
+        if op in ("fold", "expand", "toggle_fold"):
+            ui = dict(body.get("ui") or {})
+            folded = bool(ui.get("folded"))
+            ui["folded"] = (not folded) if op == "toggle_fold" else (op == "fold")
+            body["ui"] = ui
+            self._write_body_tree(root)
+            self._log_refactor(op, body_id, folded=ui["folded"], replay_compatible=True)
+            return {"ok": True, "issues": [], "detail": {"folded": ui["folded"]}, "state": self.state()}
+        if op in ("disable", "enable", "toggle_disabled"):
+            ui = dict(body.get("ui") or {})
+            dis = bool(ui.get("disabled"))
+            ui["disabled"] = (not dis) if op == "toggle_disabled" else (op == "disable")
+            body["ui"] = ui
+            self._write_body_tree(root)
+            self._log_refactor(op, body_id, disabled=ui["disabled"])
+            return {"ok": True, "issues": [], "detail": {"disabled": ui["disabled"]}, "state": self.state()}
+        if op == "copy":
+            idx = 1
+            existing_ids = set()
+            def collect(nodes):
+                for n in nodes or []:
+                    if isinstance(n, dict):
+                        existing_ids.add(n.get("id")); collect(n.get("children") or [])
+            collect(bodies)
+            new_id = f"{body_id}.copy{idx}"
+            while new_id in existing_ids:
+                idx += 1; new_id = f"{body_id}.copy{idx}"
+            clone = _clean(copy.deepcopy(body))
+            def rename(node, new_root_id="", suffix=""):
+                if not isinstance(node, dict):
+                    return
+                old = node.get("id")
+                node["id"] = new_root_id if old == body_id else f"{old}.copy{idx}"
+                if isinstance(node.get("source"), str):
+                    node.pop("source", None)
+                node["ui"] = {**(node.get("ui") if isinstance(node.get("ui"), dict) else {}),
+                              "title": f"{(node.get('ui') or {}).get('title') or old} 副本"}
+                for ch in node.get("children") or []:
+                    rename(ch)
+            clone["id"] = body_id
+            rename(clone, new_id)
+            # 避免复制后与源共享同输出流导致多生产者歧义：副本默认保留订阅/产出，交由校验如实反馈
+            clone["pos"] = {"x": float((body.get("pos") or {}).get("x", 80)) + 40,
+                            "y": float((body.get("pos") or {}).get("y", 80)) + 40}
+            self._write_body_tree(clone)
+            self._log_refactor("copy", body_id, copy_id=new_id, replay_compatible=True)
+            return {"ok": True, "issues": [], "detail": {"copy_id": new_id}, "state": self.state()}
+        if op == "promote":
+            idx = 1
+            existing_ids = {b.get("id") for b in bodies if isinstance(b, dict)}
+            new_id = f"promoted.{idx}"
+            while new_id in existing_ids:
+                idx += 1; new_id = f"promoted.{idx}"
+            sub = _clean(copy.deepcopy(body))
+            subs = [dict(x) for x in (sub.get("subscribe") or []) if isinstance(x, dict)]
+            if not subs:
+                return {"ok": False, "issues": ["提升需要统一体存在订阅端口（纯组织容器 forward_map 等价）"], "state": self.state()}
+            fm = [{"from": s["stream"], "to_child": body_id} for s in subs]
+            wrapper = {
+                "id": new_id, "version": "1.0.0", "container": {"pure": True},
+                "subscribe": subs, "forward_map": fm, "children": [sub],
+                "ui": {"title": f"复合 {new_id}"}, "pos": dict(body.get("pos") or {"x": 80, "y": 80}),
+            }
+            # 替换顶层节点：删除源顶层目录，写入复合父体
+            if parent is None:
+                import shutil
+                src_dir = self.candidate.dir / "bodies" / body_id
+                if src_dir.is_dir():
+                    shutil.rmtree(src_dir)
+                self._write_body_tree(wrapper)
+            else:
+                siblings = parent.get("children") or []
+                parent["children"] = [wrapper if s is body else s for s in siblings]
+                self._write_body_tree(root)
+            self._log_refactor("promote", body_id, parent=new_id, semantic_diff="内聚为纯组织复合体（forward_map 等价）",
+                               replay_compatible=True)
+            return {"ok": True, "issues": [], "detail": {"promoted_id": new_id}, "state": self.state()}
+        if op == "demote":
+            kids = [k for k in (body.get("children") or []) if isinstance(k, dict)]
+            if not kids:
+                return {"ok": False, "issues": ["降合需要复合统一体包含子体"], "state": self.state()}
+            for k in kids:
+                self._write_body_tree(k)
+            if parent is None:
+                import shutil
+                target = self.candidate.dir / "bodies" / body_id
+                if target.is_dir():
+                    shutil.rmtree(target)
+            else:
+                parent["children"] = [c for c in (parent.get("children") or []) if c is not body]
+                self._write_body_tree(root)
+            self._log_refactor("demote", body_id, children=[k.get("id") for k in kids],
+                               semantic_diff="解耦子体回顶层统一体，保留原契约", replay_compatible=True)
+            return {"ok": True, "issues": [], "detail": {"children": [k.get("id") for k in kids]}, "state": self.state()}
+        if op == "insert_child":
+            kids = list(body.get("children") or [])
+            n = len(kids) + 1
+            cid = f"{body_id}.child.{n}"
+            child = {
+                "id": cid, "fn": "operator.window_guard", "version": "1.0.0", "params": {"limit": 2},
+                "produce": [{"stream": "out", "payload": "snapshot"}],
+                "ui": {"title": f"子体 {cid}"},
+            }
+            kids.append(child)
+            body["children"] = kids
+            ui = dict(body.get("ui") or {})
+            ui["folded"] = False
+            body["ui"] = ui
+            self._write_body_tree(root)
+            self._log_refactor("insert_child", body_id, child_id=cid)
+            return {"ok": True, "issues": [], "detail": {"child_id": cid}, "state": self.state()}
+        return {"ok": False, "issues": [f"未知卡片操作: {op}"], "state": self.state()}
 
     # ------------------------------------------------------------ 编辑/动作
     def _write_body(self, body: dict[str, Any]) -> dict[str, Any]:
@@ -348,6 +519,8 @@ def make_handler(session: WorkbenchSession):
                     out = session.create_body(data) if data.get("new") else session.upsert_body(data)
             elif self.path == "/api/create":
                 out = session.create_artifact(str(data.get("kind") or "body"), data)
+            elif self.path == "/api/body-op":
+                out = session.body_op(str(data.get("op") or ""), data.get("id"), data)
             elif self.path == "/api/update":
                 out = session.update_body(str(data.get("id")), data.get("patch") or {})
             elif self.path == "/api/delete":

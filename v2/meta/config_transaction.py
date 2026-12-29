@@ -47,8 +47,10 @@ class Candidate:
         path = self.dir / "bodies" / body["id"] / "body.yaml"
         path.parent.mkdir(parents=True, exist_ok=True)
         raw = copy.deepcopy(body)
-        child_rows = children if children is not None else body.get("children")
-        if children is not None:
+        # 内联 children 保持内联；显式传 children 列表时以独立子目录落盘
+        explicit_children = children is not None
+        child_rows = children if explicit_children else None
+        if explicit_children:
             raw.pop("children", None)
         path.write_text(yaml.safe_dump(raw, allow_unicode=True, sort_keys=False), encoding="utf-8")
         if child_rows:

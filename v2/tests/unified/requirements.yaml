@@ -411,14 +411,16 @@ requirements:
   quote: 右键空白          新建统一体/事件/流/函数/分组/层/便签
   architecture_capability: 自由设计工作台右键创建/提升/降合/复制/删除等路径产出同一配置定义
   behavior_scenarios:
-  - 折叠与展开真实改变编译计划与运行单元
+  - 折叠/展开写入 ui.folded 并改变卡片子体区显示；插入子体进入折叠子体编译；提升为纯组织复合体并生成 elimination；降合恢复顶层；复制/禁用/查看快照/问题均返回真实状态
   negative_scenarios:
-  - 不得只改浏览器本地 collapsed 或写日志
-  expected_observable: 折叠与展开真实改变编译计划与运行单元
+  - 不存在/先决条件不满足的操作返回失败且不改配置；提纯容器不等价或复制 id 冲突必须拒绝或改名
+  expected_observable: 右键空白七类新建；右键卡片折叠/展开、提升/降合（强制重构日志）、复制、禁用/启用、查看快照/问题、插入子体、删除均真实修改候选配置并反映到计划/画布
   test_ids:
   - v2/tests/unified/test_p2_compiler.py::test_folded_child_is_in_parent_c_slot_while_expanded_child_is_unit
-  status: not-implemented
-  gap_note: 右键空白七类新建已由 RQ-UI-CONTEXT-CREATE-001 覆盖；本行余下折叠/展开/提升/降合/复制/禁用/查看快照/查看问题/插入子体等卡片右键完整交互仍待补齐
+  - v2/tests/unified/test_p6_card_context_ops.py::test_fold_disable_snapshot_problems_copy
+  - v2/tests/unified/test_p6_card_context_ops.py::test_insert_child_promote_demote_and_refactor_log
+  - v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
+  status: implemented
 - requirement_id: RQ-DOC-TXT-20261123-100F4F
   doc: docs/deepseek_txt_20261123_100f4f.txt
   line_start: 138

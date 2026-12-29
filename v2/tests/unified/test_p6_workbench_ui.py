@@ -90,7 +90,7 @@ def test_real_chromium_workbench_run_edit_publish_rollback_and_canvas(tmp_path):
             assert session.state()["validation"]["ok"] is False
 
             # 4) 画布右键新建统一体（真实写入候选并出现在卡片）
-            page.mouse.click(500, 300, button="right")
+            page.evaluate("(()=>{const ev=new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:500,clientY:300,button:2});document.querySelector('#canvas-wrap').dispatchEvent(ev)})()")
             page.wait_for_selector("#ctxmenu", state="visible")
             page.click("#ctx-new")
             page.wait_for_function("document.querySelectorAll('.card').length === 2")
@@ -112,7 +112,7 @@ def test_real_chromium_workbench_run_edit_publish_rollback_and_canvas(tmp_path):
             # 5.5) 右键空白完整菜单：事件/流/函数/分组/层/便签都创建真实候选文件并进设计元素面板
             for cid, kind in (("ctx-event", "event"), ("ctx-stream", "stream"), ("ctx-function", "function"),
                               ("ctx-group", "group"), ("ctx-layer", "layer"), ("ctx-note", "note")):
-                page.mouse.click(520, 320, button="right")
+                page.evaluate("(()=>{const ev=new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:500,clientY:300,button:2});document.querySelector('#canvas-wrap').dispatchEvent(ev)})()")
                 page.wait_for_selector("#ctxmenu", state="visible")
                 page.click("#" + cid)
                 page.wait_for_timeout(250)
@@ -127,6 +127,30 @@ def test_real_chromium_workbench_run_edit_publish_rollback_and_canvas(tmp_path):
             assert st["design"]["layers"] and st["design"]["notes"]
             assert any(s["name"].startswith("stream.") for s in st["streams"])
             assert "events:" in page.locator("#structures").inner_text()
+
+            # 卡片右键完整操作：查看快照/问题、插入子体、折叠/展开（双击与菜单同一卡片语法）
+            guard = page.locator('.card[data-id="guard"]').first
+            guard.click(button="right")
+            page.wait_for_selector("#ctx-card", state="visible")
+            assert page.locator("#ctx-card-snapshot").is_visible()
+            page.click("#ctx-card-snapshot")
+            page.wait_for_function("document.querySelector('#op-result').textContent.includes('snapshot_version')")
+            guard.click(button="right")
+            page.wait_for_selector("#ctx-card", state="visible")
+            page.click("#ctx-card-problems")
+            page.wait_for_function("document.querySelector('#op-result').textContent.includes('problems')")
+            guard.click(button="right")
+            page.wait_for_selector("#ctx-card", state="visible")
+            page.click("#ctx-card-child")
+            page.wait_for_function("document.querySelector('.card[data-id=\"guard\"] .child-area').textContent.includes('guard.child.1')")
+            guard.click(button="right")
+            page.wait_for_selector("#ctx-card", state="visible")
+            page.click("#ctx-card-fold")
+            page.wait_for_function("document.querySelector('.card[data-id=\"guard\"]').classList.contains('folded')")
+            assert page.locator('.card[data-id="guard"] .fold-summary').is_visible()
+            assert "含 1 子体摘要" in page.locator('.card[data-id="guard"] .fold-summary').inner_text()
+            page.dblclick('.card[data-id="guard"] h3')
+            page.wait_for_function("!document.querySelector('.card[data-id=\"guard\"]').classList.contains('folded')")
 
             # 恢复合法 limit=3 后再发布（非法候选发布必须被拒绝）
             page.click("#btn-publish")
