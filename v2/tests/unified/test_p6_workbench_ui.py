@@ -47,7 +47,27 @@ def test_real_chromium_workbench_run_edit_publish_rollback_and_canvas(tmp_path):
             page.click("#btn-run")
             page.wait_for_function("document.querySelector('#eng-out').textContent.includes('count')")
             assert "count" in page.locator("#eng-out").inner_text()
+            assert "guard→sample" in page.locator("#eng-out").inner_text()
             assert "window" in page.locator(".state-summary").inner_text()
+            # 强制视觉语法：schema 颜色、背压端口形状、事件标记、引擎/定时器/输出面板都来自真实数据
+            assert page.locator(".state-summary").evaluate("e=>getComputedStyle(e.closest('.card')).borderColor") != ""
+            assert page.locator(".port.block").count() >= 1
+            assert page.locator(".port.block").first.evaluate("e=>getComputedStyle(e).borderStyle") == "solid"
+            in_txt = page.locator(".ports").inner_text()
+            assert any(mark in in_txt for mark in ("●", "▲", "◆"))
+            assert "loop=" in page.locator("#eng-loop").inner_text()
+            assert "guard: L=" in page.locator("#eng-loop").inner_text()
+            assert "定时器堆" in page.locator("#eng-timer").inner_text() and "fired=" in page.locator("#eng-timer").inner_text()
+            # 背压约束不同 → 端口标记形状/线型立即改变（非静态）
+            page.click(".card")
+            page.select_option("#inp-bp", "alert")
+            page.click("#btn-apply")
+            page.wait_for_selector(".port.alert")
+            assert page.locator(".port.alert").first.evaluate("e=>getComputedStyle(e).borderStyle") == "dotted"
+            page.click(".card")
+            page.select_option("#inp-bp", "block")
+            page.click("#btn-apply")
+            page.wait_for_selector(".port.block")
 
             # 2) 检查器真实编辑 limit=3 → 校验通过 → plan_hash 改变
             old_hash = session.state()["validation"]["plan_hash"]
@@ -84,7 +104,26 @@ def test_real_chromium_workbench_run_edit_publish_rollback_and_canvas(tmp_path):
             page.click("#btn-apply")
             page.wait_for_function("document.querySelector('#status').textContent.includes('校验:通过')")
 
-            # 6) 发布 + 回滚真实原子换目录
+            # 5.5) 右键空白完整菜单：事件/流/函数/分组/层/便签都创建真实候选文件并进设计元素面板
+            for cid, kind in (("ctx-event", "event"), ("ctx-stream", "stream"), ("ctx-function", "function"),
+                              ("ctx-group", "group"), ("ctx-layer", "layer"), ("ctx-note", "note")):
+                page.mouse.click(520, 320, button="right")
+                page.wait_for_selector("#ctxmenu", state="visible")
+                page.click("#" + cid)
+                page.wait_for_timeout(250)
+                page.wait_for_timeout(200)
+                st = page.evaluate("fetch('/api/state').then(r=>r.json())")
+                if kind == "event":
+                    assert st["design"]["events"]
+                elif kind == "stream":
+                    assert any(s["name"].startswith("stream.") for s in st["streams"])
+            st = page.evaluate("fetch('/api/state').then(r=>r.json())")
+            assert st["design"]["events"] and st["design"]["functions"] and st["design"]["groups"]
+            assert st["design"]["layers"] and st["design"]["notes"]
+            assert any(s["name"].startswith("stream.") for s in st["streams"])
+            assert "events:" in page.locator("#structures").inner_text()
+
+            # 恢复合法 limit=3 后再发布（非法候选发布必须被拒绝）
             page.click("#btn-publish")
             page.wait_for_function("document.querySelector('#status').textContent.includes('token:') && !document.querySelector('#status').textContent.includes('token:—')")
             assert session.last_token

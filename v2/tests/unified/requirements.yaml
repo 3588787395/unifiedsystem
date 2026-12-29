@@ -372,16 +372,17 @@ requirements:
   line_start: 8
   line_end: 8
   quote: 强制原则：可视化是每一步的强制交付物。功能实现了但看不见统一体内部行为、
-  architecture_capability: 可视化强制交付：业务可视化与调试可视化覆盖真实事件/状态/定时器
+  architecture_capability: 工作台强制可视化：真实运行结果显示六槽 state/计数/状态条/输出事件；数据类型(schema)颜色、背压约束端口形状/线型、事件标记、引擎循环/定时器堆/输出面板全部由真实配置与引擎数据派生
   behavior_scenarios:
-  - 真实运行后渲染帧反映事件流与状态
+  - 'Chromium 运行样本后引擎面板显示 guard: L=... 与 guard→sample 输出，定时器面板显示 fired；端口按 backpressure=block 渲染 solid 形状'
+  - 检查器把背压改为 alert 后端口立即变 dotted；改回 block 恢复 solid
   negative_scenarios:
-  - 不得用静态截图/假动画冒充
-  expected_observable: 真实运行后渲染帧反映事件流与状态
+  - 不允许静态截图或假动画：DOM 状态/端口形状/输出必须在真实校验、编辑、运行后随 API 数据变化
+  expected_observable: 'Chromium E2E 断言 .port.block computed borderStyle=solid、.port.alert=dotted、事件标记属于 ●/▲/◆、#eng-loop 含
+    guard: L=、#eng-out 含 guard→sample、#eng-timer 含 fired='
   test_ids:
-  - v2/tests/unified/test_p2_compiler.py::test_compile_is_deterministic_and_plan_immutable
-  status: not-implemented
-  gap_note: P6 真正的前端强制视觉语法/引擎定时器可视化/Chromium E2E 未完成
+  - v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
+  status: implemented
 - requirement_id: RQ-DOC-TXT-20261122-72340C
   doc: docs/deepseek_txt_20261122_72340c.txt
   line_start: 155
@@ -396,7 +397,7 @@ requirements:
   test_ids:
   - v2/tests/unified/test_p2_compiler.py::test_folded_child_is_in_parent_c_slot_while_expanded_child_is_unit
   status: not-implemented
-  gap_note: 后端折叠/展开编译语义已有；P4/P6 工作台真实界面右键/提升/降合交互尚未落地
+  gap_note: 右键空白七类新建已由 RQ-UI-CONTEXT-CREATE-001 覆盖；本行余下折叠/展开/提升/降合/复制/禁用/查看快照/查看问题/插入子体等卡片右键完整交互仍待补齐
 - requirement_id: RQ-DOC-TXT-20261123-100F4F
   doc: docs/deepseek_txt_20261123_100f4f.txt
   line_start: 138
@@ -809,4 +810,21 @@ requirements:
   - v2/tests/unified/test_p4_resource_declarative_boundary.py::test_workbench_rejects_behavior_kind_and_checks_declarative_resources
   - v2/tests/unified/test_p4_resource_declarative_boundary.py::test_resource_loader_only_serves_declarative_programs_and_rejects_legacy_refs
   - v2/tests/unified/test_p4_resource_declarative_boundary.py::test_meta_body_facade_has_no_forbidden_imports
+  status: implemented
+- requirement_id: RQ-UI-CONTEXT-CREATE-001
+  doc: docs/deepseek_txt_20261122_72340c.txt
+  line_start: 155
+  line_end: 155
+  quote: 右键空白          新建统一体/事件/流/函数/分组/层/便签
+  architecture_capability: 工作台右键空白完整菜单：新建统一体/事件/流/函数/分组/层/便签七类均由隔离候选目录真实文件创建，并在设计元素面板可见
+  behavior_scenarios:
+  - Chromium 右键画布依次点击 ctx-new/ctx-event/ctx-stream/ctx-function/ctx-group/ctx-layer/ctx-note
+  - 新统一体生成可校验卡片；事件/函数/分组/层/便签落盘 candidate 目录并在 /api/state design 与侧栏显示；新流进入 streams 并在画布契约列表出现
+  negative_scenarios:
+  - 未知新建类型或非法名称（含路径穿越 .. / \\）被拒绝且不写文件
+  - 右键菜单项不得只隐藏不创建真实文件
+  expected_observable: '/api/create 返回 artifact 与更新后的 state；candidate 对应 events/streams/functions/groups/layers/notes 文件存在；Chromium
+    侧栏 #structures 文本包含 events/functions/groups/layers/notes'
+  test_ids:
+  - v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
   status: implemented

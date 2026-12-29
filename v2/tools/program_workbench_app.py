@@ -85,12 +85,59 @@ class WorkbenchSession:
             "runtime_view_bodies": [b.get("id") for b in (cfg.get("bodies") or []) if isinstance(b, dict) and not (isinstance(b.get("modules"), dict) and b.get("modules", {}).get("view") is False)],
             "streams": _clean(cfg.get("streams") or []),
             "events": _clean(cfg.get("events") or []),
+            "design": self._design_artifacts(),
             "validation": {"ok": bool(report.get("ok")), "issues": self.last_issue,
                            "plan_hash": report.get("plan_hash")},
             "plan": self._plan_view(report),
             "runtime": self.runtime_view,
             "last_token": self.last_token,
         }
+
+    def _design_artifacts(self) -> dict[str, list[str]]:
+        root = self.candidate.dir
+        out: dict[str, list[str]] = {}
+        for kind, sub in (("functions", "functions"), ("groups", "groups"), ("layers", "layers"), ("notes", "notes")):
+            d = root / sub
+            out[kind] = sorted(p.stem for p in d.glob("*.yaml")) if d.is_dir() else []
+        events = root / "events"
+        out["events"] = sorted(p.stem for p in events.glob("*.yaml")) if events.is_dir() else []
+        return out
+
+    def create_artifact(self, kind: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        """右键空白新建：统一体/事件/流/函数/分组/层/便签均落到隔离候选配置目录的真实文件。"""
+        payload = payload or {}
+        if kind == "body":
+            return self.create_body(payload)
+        dirs = {"event": (Path("events"), "ev"), "stream": (Path("streams"), "stream"),
+                "function": (Path("functions"), "fn"), "group": (Path("groups"), "group"),
+                "layer": (Path("layers"), "layer"), "note": (Path("notes"), "note")}
+        if kind not in dirs:
+            return {"ok": False, "issues": [f"未知新建类型: {kind}"], "state": self.state()}
+        sub, prefix = dirs[kind]
+        existing = sorted((self.candidate.dir / sub).glob("*.yaml")) if (self.candidate.dir / sub).is_dir() else []
+        n = len(existing) + 1
+        name = str(payload.get("name") or f"{prefix}.{n}").strip()
+        if not name or "/" in name or "\\" in name or ".." in name:
+            return {"ok": False, "issues": ["名称非法"], "state": self.state()}
+        target = self.candidate.dir / sub / f"{name}.yaml"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if kind == "event":
+            data = {"kind": name, "category": "Event", "streams": [], "payload": {"type": "object"}}
+        elif kind == "stream":
+            data = {"name": name, "schema": "Sample", "payloadSemantics": "snapshot",
+                    "version": "1.0.0", "backpressure": "block", "capacity": 1024}
+        elif kind == "function":
+            data = {"name": name, "kind": "OperatorResource", "version": "1.0.0",
+                    "params": {}, "program": "声明式 Program 资源草稿（无业务 Python）"}
+        elif kind == "group":
+            data = {"name": name, "members": [], "pos": payload.get("pos") or {"x": 100, "y": 100}}
+        elif kind == "layer":
+            data = {"name": name, "order": n, "visible": True}
+        else:
+            data = {"name": name, "text": str(payload.get("text") or "便签"), "pos": payload.get("pos") or {"x": 100, "y": 100}}
+        target.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        st = self.state()
+        return {"ok": True, "issues": [], "artifact": {"kind": kind, "name": name}, "state": st}
 
     # ------------------------------------------------------------ 编辑/动作
     def _write_body(self, body: dict[str, Any]) -> dict[str, Any]:
@@ -191,7 +238,8 @@ class WorkbenchSession:
             out_events: list[dict[str, Any]] = []
             for rec in eng.event_trace:
                 for delivery in (rec.get("deliveries") or []):
-                    out_events.extend(delivery.get("outputs") or [])
+                    for item in (delivery.get("outputs") or []):
+                        out_events.append({**item, "subject": delivery.get("consumer") or rec.get("subject")})
             def snap_state(obj: Any) -> Any:
                 if isinstance(obj, dict):
                     return {k: snap_state(v) for k, v in obj.items() if k not in ("owner",)}
@@ -286,6 +334,8 @@ def make_handler(session: WorkbenchSession):
                     out = session.update_body(str(data["id"]), data.get("patch") or {})
                 else:
                     out = session.create_body(data) if data.get("new") else session.upsert_body(data)
+            elif self.path == "/api/create":
+                out = session.create_artifact(str(data.get("kind") or "body"), data)
             elif self.path == "/api/update":
                 out = session.update_body(str(data.get("id")), data.get("patch") or {})
             elif self.path == "/api/delete":
