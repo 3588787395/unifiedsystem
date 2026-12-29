@@ -623,6 +623,12 @@ class WorkbenchSession(InterfaceOpsMixin):
 
 
     # ---------------- 人机协作工作流入口（H1–H25） ----------------
+    def definition_call(self, payload: dict[str, Any]) -> dict[str, Any]:
+        from ..meta.definition_api import DefinitionAPI
+        api = DefinitionAPI(self, source=str(payload.get("source") or "api"), actor=str(payload.get("actor") or "user"))
+        method = str(payload.get("method") or "getLifecycle")
+        return api.call(method, payload)
+
     def replace_definition(self, body_id: str, text: str) -> dict[str, Any]:
         try:
             data = yaml.safe_load(text)
@@ -794,6 +800,8 @@ def make_handler(session: WorkbenchSession):
                 out = session.run(data)
             elif self.path == "/api/publish":
                 out = session.publish()
+            elif self.path == "/api/definition":
+                out = session.definition_call(data)
             elif self.path == "/api/collab":
                 out = session.collab_workbench(data)
             elif self.path == "/api/ai/apply":

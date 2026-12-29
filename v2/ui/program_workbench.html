@@ -67,7 +67,7 @@ header h1{font-size:15px;margin:0 12px 0 0;color:#93c5fd}button{background:#1e3a
  <div class="meta">画布：滚轮缩放，空白拖拽平移，右键新建；卡片可拖拽/右键删除。</div></aside>
  <div id="center"><div id="canvas-wrap"><div id="canvas"><svg id="links"></svg></div></div>
   <div id="workflow-panel">
-   <div class="wf-tabs"><button id="wf-test" data-tab="test" class="active">测试</button><button id="wf-generate">生成产物</button><button id="wf-review">审查</button><button id="wf-audit" data-tab="audit">审计</button><button id="wf-collab" data-tab="collab">协作</button><button id="wf-ai" data-tab="ai">AI 建议</button><button id="wf-publish" data-tab="publish">发布/回滚</button></div>
+   <div class="wf-tabs"><button id="wf-test" data-tab="test" class="active">测试</button><button id="wf-generate">生成产物</button><button id="wf-review">审查</button><button id="wf-audit" data-tab="audit">审计</button><button id="wf-collab" data-tab="collab">协作</button><button id="wf-ai" data-tab="ai">AI 建议</button><button id="wf-publish" data-tab="publish">发布/回滚</button><button id="wf-def" data-tab="definition">定义 API</button></div>
    <div id="wf-content">点击“测试/生成/审查/审计/协作/AI 建议”查看真实结果</div>
   </div>
   <div id="engine-panel"><section id="eng-loop">引擎未运行</section><section id="eng-timer">定时器堆：—</section><section id="eng-out">输出：—</section></div></div>
@@ -208,7 +208,9 @@ async function refreshCompletion(){ try{ const c=await api('/api/completion'); $
 let activeTab='test', mode='design', lastSearch=[];
 function saveLayout(){ const lay={mode,activeTab,zoom,panX,panY}; try{localStorage.setItem('wb-layout',JSON.stringify(lay));}catch(e){} api('/api/layout',lay).catch(()=>{}); }
 function applyMode(m){ mode=m; $('mode').value=m; if(m==='generate') runGenerate(); else if(m==='review') runReview(); else if(m==='test'||m==='validate') runTest(); else if(m==='observe') setTab('test'); else if(m==='publish') setTab('publish'); saveLayout(); }
-function setTab(t){ activeTab=t; document.querySelectorAll('.wf-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t)); if(t==='audit') runAudit(); else if(t==='collab') runCollab(); else if(t==='ai') runAI(); else if(t==='publish') runPublishPanel(); saveLayout(); }
+function setTab(t){ activeTab=t; document.querySelectorAll('.wf-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t)); if(t==='audit') runAudit(); else if(t==='collab') runCollab(); else if(t==='ai') runAI(); else if(t==='publish') runPublishPanel(); else if(t==='definition') showDefinitionPanel(); saveLayout(); }
+function showDefinitionPanel(){ const bid=(S.bodies&&S.bodies[0]&&S.bodies[0].id)||''; $('wf-content').innerHTML=`<b>Definition API 六态管线</b>（UI/CLI/AI/API 四入口同源，全部经同一 API/事务）<div class="collab-row"><input id="def-body" value="${bid}" placeholder="body id"><input id="def-limit" type="number" placeholder="limit"></div><div class="collab-row"><button id="btn-def-run">运行六态管线</button><button id="btn-def-archive">归档</button></div><div id="def-result" class="meta">状态：未运行</div>`; $('btn-def-run').onclick=runDefinitionPipeline; $('btn-def-archive').onclick=async()=>{const r=await api('/api/definition',{method:'archiveDefinition',id:$('def-body').value,reason:'ui archive',source:'ui',actor:'ui-user'}); $('def-result').textContent=JSON.stringify(r,null,2);}; }
+async function runDefinitionPipeline(){ const bid=$('def-body').value; const lim=$('def-limit').value; const patch={}; if(lim!=='') patch.params={limit:Number(lim)}; const r=await api('/api/definition',{method:'runPipeline',body_id:bid,patch,source:'ui',actor:'ui-user'}); window.__defResult=r; if(r.state) render(r.state); $('def-result').textContent='状态：'+(r.ok?'✅管线通过':'❌失败')+'\n'+JSON.stringify({plan_hash:r.plan_hash,artifact_hash:r.artifact_hash,lifecycle:r.lifecycle,token:r.token,issues:r.issues},null,2); return r; }
 function renderStateIfAny(r){ if(r&&r.state) render(r.state); }
 async function runGenerate(){ const r=await api('/api/generate'); renderStateIfAny(r); if(!r.ok){ $('wf-content').textContent='生成失败：'+(r.issues||[]).join('; '); return r; } $('wf-content').innerHTML=`<b>生成产物</b> · artifact_hash=<code>${r.artifact_hash}</code> · plan ${r.plan_hash} · units ${r.summary.units} streams ${r.summary.streams} views ${r.summary.views}\n文件 ${r.files.map(f=>`${f.name} (${f.bytes}B sha256=${f.sha256})`).join(', ')}\n生成 diff:\n${r.diff.join('\n')||'（首次生成或无变化）'}\n预览:\n${r.files[0]?.preview||''}`; return r; }
 async function runReview(){ const r=await api('/api/review'); renderStateIfAny(r); $('wf-content').innerHTML=`<b>审查</b> · ${r.ok?'校验通过':'校验未通过'}\n定义 diff:\n${(r.definition_diff||[]).map(d=>`${d.change} ${d.id}${d.diff?'\n'+d.diff.join('\n'):''}`).join('\n')||'（与活动配置一致）'}\n生成 diff:\n${JSON.stringify(r.generate_diff||[])}\n风险标记:\n${(r.risks||[]).join('\n')||'无'}`; return r; }
@@ -233,6 +235,7 @@ $('wf-audit').onclick=()=>{ setTab('audit'); runAudit(); };
 $('wf-collab').onclick=()=>{ setTab('collab'); runCollab(); };
 $('wf-ai').onclick=()=>{ setTab('ai'); runAI(); };
 $('wf-publish').onclick=()=>{ setTab('publish'); runPublishPanel(); };
+$('wf-def').onclick=()=>{ setTab('definition'); showDefinitionPanel(); };
 
 try{const lay=JSON.parse(localStorage.getItem('wb-layout')||'null'); if(lay){mode=lay.mode||'design';activeTab=lay.activeTab||'test';zoom=lay.zoom||1;panX=lay.panX||0;panY=lay.panY||0;$('mode').value=mode;}}catch(e){}
 const es=new EventSource('/api/events');

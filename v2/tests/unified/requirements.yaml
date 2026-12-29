@@ -812,16 +812,23 @@ requirements:
     .plan.json 不含 .py
   - test 在隔离真实 Engine 安装计划，快照往返字节一致且 remove_body 后全部移除干净
   - pipeline 依 validate→generate→test 顺序返回各阶段结果
+  - 四入口独立进程（含真实浏览器 UI）执行同一 update→validate→generate→test→publish 管线，plan_hash/artifact_hash/config_digest
+    完全一致，生命周期六态审计按入口来源记录
   negative_scenarios:
   - 缺失 Program 资源/参数违反 paramSchema 时 validate 返回 ok=False 与结构化 code/where/layer，generate
     拒绝产出
   - 配置候选发布后可用独立事务 token 回滚到发布前字节
+  - 生命周期跳级（未 Validated 直接 Generated、未 Tested 直接 Published）拒绝；AI 入口触及 core/engine/artifact/exec
+    白名单字段返回结构化拒绝
   expected_observable: ProgramMeta.validate/generate/test/pipeline 结构化 dict、确定性 canonical
-    JSON 产物文件、ConfigTransaction 候选隔离发布与回滚
+    JSON 产物；ConfigTransaction 候选隔离发布/回滚；UI/CLI/AI/API 四入口独立进程经同一 Definition API/生命周期产出同
+    plan/artifact/config 哈希
   test_ids:
   - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
   - v2/tests/unified/test_p3_program_meta.py::test_validate_reports_structured_problems_for_missing_resource_and_bad_params
   - v2/tests/unified/test_p3_program_meta.py::test_generate_hash_changes_with_config_and_publish_candidate_is_isolated
+  - v2/tests/unified/test_p5_four_entry.py::test_four_entries_independent_processes_same_hashes_and_lifecycle_source
+  - v2/tests/unified/test_p5_four_entry.py::test_definition_api_rejects_skip_ai_forbidden_and_direct_publish
   status: implemented
 - requirement_id: RQ-UI-REAL-WORKBENCH-001
   doc: docs/deepseek_txt_20261123_2962bd.txt
