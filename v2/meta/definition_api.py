@@ -49,30 +49,116 @@ class DefinitionAPI:
         body = next((b for b in cfg.get("bodies") or [] if isinstance(b, dict) and b.get("id") == body_id), None)
         return copy.deepcopy(body) if body else None
 
+    @staticmethod
+    def _version_no(key: str, body_id: str) -> int:
+        if key == body_id:
+            return 1
+        prefix = f"{body_id}@v"
+        if key.startswith(prefix):
+            try:
+                return int(key[len(prefix):])
+            except ValueError:
+                return 0
+        return 0
+
+    def _active_key(self, body_id: str) -> str | None:
+        store = self._store()
+        keys = [k for k in store.keys() if k == body_id or k.startswith(f"{body_id}@v")]
+        if not keys:
+            return None
+        return max(keys, key=lambda k: self._version_no(k, body_id))
+
+    def _active_state(self, body_id: str) -> str | None:
+        key = self._active_key(body_id)
+        return None if key is None else self._store().state(key)
+
     def _ensure_draft(self, body_id: str) -> dict[str, Any]:
         store = self._store()
-        if store.state(body_id) is None:
+        key = self._active_key(body_id)
+        if key is None:
             body = self._current_body(body_id)
             if body is None:
                 raise LifecycleError("GOV-LIFE-01", f"统一体不存在，无法登记 Draft: {body_id}")
             store.draft(body_id, body, actor=self.actor, source=self.source)
-        return store.get(body_id) or {}
+            return store.get(body_id) or {}
+        return store.get(key) or {}
+
+    def _new_draft_version(self, body_id: str, previous_state: str) -> dict[str, Any]:
+        """已校验/发布/归档后的修改必须开启新版本 Draft，旧版本的验证与发布证据不得复用。"""
+        store = self._store()
+        key = self._active_key(body_id)
+        version = self._version_no(key, body_id) + 1 if key else 1
+        new_key = body_id if key is None else f"{body_id}@v{version}"
+        body = self._current_body(body_id)
+        if body is None:
+            raise LifecycleError("GOV-LIFE-01", f"统一体不存在，无法登记新的 Draft: {body_id}")
+        store.draft(new_key, body, actor=self.actor, source=self.source)
+        return store.get(new_key) or {}
 
     def _transition_if(self, body_id: str, target: str, evidence: dict[str, Any]) -> dict[str, Any]:
         store = self._store()
-        cur = store.state(body_id)
+        key = self._active_key(body_id)
+        cur = store.state(key) if key else None
         if cur not in STATES:
             raise LifecycleError("GOV-LIFE-01", f"生命周期不存在: {body_id}")
         idx_cur, idx_tgt = STATES.index(cur), STATES.index(target)
         if idx_tgt <= idx_cur:
-            return store.get(body_id) or {}
+            return store.get(key) or {}
         # 不允许跳级：必须恰好下一态
-        store.transition(body_id, target, evidence, actor=self.actor, source=self.source)
-        return store.get(body_id) or {}
+        store.transition(key, target, evidence, actor=self.actor, source=self.source)
+        return store.get(key) or {}
 
     def _lifecycle_view(self, body_id: str) -> dict[str, Any]:
         store = self._store()
-        return {"state": store.state(body_id), "history": store.history(body_id)}
+        key = self._active_key(body_id)
+        if key is None:
+            return {"state": None, "history": [], "version": None, "item_id": None}
+        return {"state": store.state(key), "history": store.history(key),
+                "version": self._version_no(key, body_id), "item_id": key}
+
+    def _change_report(self, action: str, body_id: str, before: dict[str, Any] | None,
+                       after: dict[str, Any] | None, *, reason: str,
+                       before_state: dict[str, Any], after_state: dict[str, Any],
+                       lifecycle_before: str | None, lifecycle_after: str | None) -> dict[str, Any]:
+        keys = sorted(set((before or {}).keys()) | set((after or {}).keys()))
+        diff: list[dict[str, Any]] = []
+        for k in keys:
+            bv = (before or {}).get(k); av = (after or {}).get(k)
+            if bv != av:
+                diff.append({"field": k, "before": copy.deepcopy(bv), "after": copy.deepcopy(av)})
+        before_ok = before_state.get("validation") or {}
+        after_ok = after_state.get("validation") or {}
+        links = list(after_state.get("plan", {}).get("subscriptions") or [])
+        touched = [x for x in links if x.get("body_id") == body_id or (before or {}).get("id") == body_id]
+        risks: list[str] = []
+        if action == "delete":
+            risks.append("删除定义需确认生产引用与回滚点")
+        if after is not None:
+            if not after.get("ui"):
+                risks.append("缺少 ui 描述")
+            if before is not None and (before.get("subscribe") != after.get("subscribe") or before.get("produce") != after.get("produce")):
+                risks.append("端口/流契约发生变化")
+            if before is not None and (before.get("params") != after.get("params")):
+                risks.append("参数变化需重新校验/测试")
+        if not after_ok.get("ok", True):
+            risks.append("当前候选校验未通过")
+        if before_state.get("last_token") and action in ("update", "delete"):
+            risks.append("已发布版本变更，需要新版本重走生命周期")
+        return {
+            "action": action,
+            "body_id": body_id,
+            "reason": reason or action,
+            "diff": diff,
+            "impact": {
+                "plan_hash_before": before_ok.get("plan_hash"),
+                "plan_hash_after": after_ok.get("plan_hash"),
+                "lifecycle_before": lifecycle_before,
+                "lifecycle_after": lifecycle_after,
+                "affected_subscriptions": touched,
+                "config_change_seq": after_state.get("change_seq"),
+            },
+            "risks": risks,
+        }
 
     def _check_ai_payload(self, payload: Any) -> str | None:
         if self.source != "agent":
@@ -101,20 +187,57 @@ class DefinitionAPI:
             self._store().draft(bid, body, actor=self.actor, source=self.source)
         return {**res, "lifecycle": self._lifecycle_view(bid)}
 
-    def updateDefinition(self, body_id: str, patch: dict[str, Any]) -> dict[str, Any]:
-        ai_err = self._check_ai_payload(patch)
+    def updateDefinition(self, body_id: str, patch: dict[str, Any], reason: str = "") -> dict[str, Any]:
+        ai_err = self._check_ai_payload({"patch": patch, "reason": reason})
         if ai_err:
             return {"ok": False, "issues": [ai_err], "lifecycle": self._lifecycle_view(body_id)}
         if not isinstance(patch, dict) or set(patch) - ALLOWED_PATCH_KEYS:
             extra = sorted(set(patch) - ALLOWED_PATCH_KEYS) if isinstance(patch, dict) else []
             return {"ok": False, "issues": [f"patch 字段不在白名单: {extra}"], "lifecycle": self._lifecycle_view(body_id)}
-        self._ensure_draft(body_id)
+        before_body = self._current_body(body_id)
+        before_life = self._lifecycle_view(body_id)
+        before_state = self.session.state()
         res = self.session.update_body(body_id, patch)
-        return {**res, "lifecycle": self._lifecycle_view(body_id)}
+        if res.get("ok"):
+            after_body = self._current_body(body_id)
+            if before_life["state"] is None:
+                self._ensure_draft(body_id)
+            elif before_life["state"] == "Draft":
+                self._store().amend_draft(before_life["item_id"], after_body, actor=self.actor, source=self.source)
+            else:
+                # 已校验/测试/发布/归档后的修改开启新版本 Draft，禁止复用旧版本证据。
+                self._new_draft_version(body_id, before_life["state"])
+        after_life = self._lifecycle_view(body_id)
+        after_state = res.get("state") or self.session.state()
+        change = self._change_report("update", body_id, before_body, self._current_body(body_id),
+                                     reason=reason, before_state=before_state, after_state=after_state,
+                                     lifecycle_before=before_life["state"], lifecycle_after=after_life["state"])
+        if res.get("ok"):
+            self.session._audit_event("definition_update", change)
+        return {**res, "lifecycle": after_life, "change": change}
 
-    def deleteDefinition(self, body_id: str) -> dict[str, Any]:
+    def deleteDefinition(self, body_id: str, reason: str = "") -> dict[str, Any]:
+        ai_err = self._check_ai_payload({"id": body_id, "reason": reason})
+        if ai_err:
+            return {"ok": False, "issues": [ai_err], "lifecycle": self._lifecycle_view(body_id)}
+        before_body = self._current_body(body_id)
+        before_life = self._lifecycle_view(body_id)
+        before_state = self.session.state()
         res = self.session.delete_body(body_id)
-        return {**res, "lifecycle": self._lifecycle_view(body_id)}
+        deleted = before_body is not None and self._current_body(body_id) is None
+        if deleted and before_life["state"] == "Published":
+            try:
+                self._transition_if(body_id, "Archived", {"reason": reason or "deleted"})
+            except LifecycleError:
+                pass
+        after_life = self._lifecycle_view(body_id)
+        after_state = res.get("state") or self.session.state()
+        change = self._change_report("delete", body_id, before_body, None, reason=reason,
+                                     before_state=before_state, after_state=after_state,
+                                     lifecycle_before=before_life["state"], lifecycle_after=after_life["state"])
+        if deleted:
+            self.session._audit_event("definition_delete", change)
+        return {**res, "deleted": deleted, "lifecycle": after_life, "change": change}
 
     def validateDefinition(self, body_id: str | None = None) -> dict[str, Any]:
         if not body_id:
@@ -142,7 +265,7 @@ class DefinitionAPI:
             ai_err = self._check_ai_payload({"id": body_id})
             if ai_err:
                 return {"ok": False, "issues": [ai_err], "lifecycle": self._lifecycle_view(body_id)}
-            cur = self._store().state(body_id)
+            cur = self._active_state(body_id)
             if cur not in ("Validated", "Generated", "Tested", "Published"):
                 return {"ok": False, "issues": [f"生命周期必须先 Validated 才能 Generated（当前 {cur}）"],
                         "lifecycle": self._lifecycle_view(body_id)}
@@ -164,7 +287,7 @@ class DefinitionAPI:
             ai_err = self._check_ai_payload({"id": body_id})
             if ai_err:
                 return {"ok": False, "issues": [ai_err], "lifecycle": self._lifecycle_view(body_id)}
-            cur = self._store().state(body_id)
+            cur = self._active_state(body_id)
             if cur not in ("Generated", "Tested", "Published"):
                 return {"ok": False, "issues": [f"生命周期必须先 Generated 才能 Tested（当前 {cur}）"],
                         "lifecycle": self._lifecycle_view(body_id)}
@@ -183,7 +306,7 @@ class DefinitionAPI:
             ai_err = self._check_ai_payload({"id": body_id})
             if ai_err:
                 return {"ok": False, "issues": [ai_err], "lifecycle": self._lifecycle_view(body_id)}
-            cur = self._store().state(body_id)
+            cur = self._active_state(body_id)
             if cur not in ("Tested", "Published"):
                 return {"ok": False, "issues": [f"生命周期必须先 Tested 才能 Published（当前 {cur}）"],
                         "lifecycle": self._lifecycle_view(body_id)}
@@ -250,9 +373,10 @@ class DefinitionAPI:
         if method == "createDefinition":
             return self.createDefinition(payload.get("body") or {})
         if method == "updateDefinition":
-            return self.updateDefinition(str(payload.get("id") or ""), payload.get("patch") or {})
+            return self.updateDefinition(str(payload.get("id") or ""), payload.get("patch") or {},
+                                         str(payload.get("reason") or ""))
         if method == "deleteDefinition":
-            return self.deleteDefinition(str(payload.get("id") or ""))
+            return self.deleteDefinition(str(payload.get("id") or ""), str(payload.get("reason") or ""))
         if method == "validateDefinition":
             return self.validateDefinition(payload.get("id"))
         if method == "generateArtifacts":

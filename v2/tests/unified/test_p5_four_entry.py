@@ -83,3 +83,43 @@ def test_definition_api_rejects_skip_ai_forbidden_and_direct_publish(tmp_path):
     lc = api.getLifecycle("g1")["lifecycle"]
     assert lc["state"] == "Archived"
     assert [a["to"] for a in lc["history"]] == ["Draft", "Validated", "Generated", "Tested", "Published", "Archived"]
+
+
+def test_definition_change_reports_diff_impact_risks_and_post_publish_edit_opens_new_draft(tmp_path):
+    from v2.meta.definition_api import DefinitionAPI
+    from v2.tools.program_workbench_app import WorkbenchSession
+    cfg = tmp_path / "cfg"; _cfg(cfg)
+    s = WorkbenchSession(cfg, programs_dir=ROOT / "v2/resources/programs")
+    api = DefinitionAPI(s, source="api", actor="api-user")
+    r = api.updateDefinition("g1", {"params": {"limit": 8}}, reason="tune window")
+    assert r["ok"] is True
+    assert r["lifecycle"]["state"] == "Draft"
+    ch = r["change"]
+    assert ch["action"] == "update" and ch["reason"] == "tune window"
+    assert any(d["field"] == "params" and d["before"]["limit"] == 4 and d["after"]["limit"] == 8 for d in ch["diff"])
+    assert ch["impact"]["plan_hash_before"] != ch["impact"]["plan_hash_after"]
+    assert any("参数" in x for x in ch["risks"])
+    assert any(a["action"] == "definition_update" for a in s.audit("definition_update")["rows"])
+    for step in (api.validateDefinition, api.generateArtifacts, api.testDefinition, api.publishDefinition):
+        assert step("g1")["ok"] is True
+    # 已发布定义修改：新开 Draft 版本，旧版本的校验/测试/发布证据不可复用
+    r2 = api.updateDefinition("g1", {"params": {"limit": 12}}, reason="post publish adjust")
+    assert r2["ok"] is True
+    lc = r2["lifecycle"]
+    assert lc["state"] == "Draft" and lc["version"] == 2 and lc["item_id"] == "g1@v2"
+    assert [a["to"] for a in lc["history"]] == ["Draft"]
+    assert any("已发布版本变更" in x for x in r2["change"]["risks"])
+    stale = api.publishDefinition("g1")
+    assert stale["ok"] is False and any("必须先 Tested" in x for x in stale["issues"])
+    for step in (api.validateDefinition, api.generateArtifacts, api.testDefinition, api.publishDefinition):
+        assert step("g1")["ok"] is True
+    assert api.getLifecycle("g1")["lifecycle"]["version"] == 2
+    # 删除：diff/影响/风险/理由入审计，发布版本转 Archived
+    d = api.deleteDefinition("g1", "retired by owner")
+    assert d["deleted"] is True and d["change"]["action"] == "delete" and d["change"]["reason"] == "retired by owner"
+    assert d["ok"] is False and d.get("issues")
+    assert any(x["field"] == "id" and x["after"] is None for x in d["change"]["diff"])
+    assert "affected_subscriptions" in d["change"]["impact"]
+    assert any("删除定义" in x for x in d["change"]["risks"])
+    assert d["lifecycle"]["state"] == "Archived"
+    assert any(a["action"] == "definition_delete" for a in s.audit("definition_delete")["rows"])

@@ -77,6 +77,9 @@ class LifecycleStore:
         item = self._data["items"].get(item_id)
         return [] if item is None else list(item["audit"])
 
+    def keys(self) -> list[str]:
+        return list(self._data["items"].keys())
+
     # ------------------------------------------------------------ 写入
     def draft(self, item_id: str, payload: dict[str, Any], *, actor: str, source: str = "api") -> dict[str, Any]:
         if not isinstance(item_id, str) or not item_id.strip():
@@ -88,6 +91,19 @@ class LifecycleStore:
                   "audit": []}
         self._data["items"][item_id] = record
         self._append_audit(item_id, None, "Draft", actor, source, {"payload_digest": record["payload_digest"]})
+        self._save()
+        return self.get(item_id)  # type: ignore[return-value]
+
+    def amend_draft(self, item_id: str, payload: dict[str, Any], *, actor: str, source: str = "api") -> dict[str, Any]:
+        """Draft 定义内容更新时同步 payload_digest；不产生状态转换审计。"""
+        record = self._data["items"].get(item_id)
+        if record is None:
+            raise LifecycleError("GOV-LIFE-01", f"定义不存在: {item_id}")
+        self._check_source(source)
+        if record["state"] != "Draft":
+            raise LifecycleError("GOV-LIFE-01", f"只有 Draft 可修订内容，当前 {record['state']}")
+        record["payload_digest"] = _digest(payload)
+        record["amended_by"] = {"actor": actor, "source": source}
         self._save()
         return self.get(item_id)  # type: ignore[return-value]
 
