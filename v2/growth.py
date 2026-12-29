@@ -7,7 +7,7 @@ from typing import Any
 from .meta.meta_body import MetaBody
 from .meta.assemble import assemble
 from .meta.config_loader import declared_streams, load_config
-from . import pipeline
+from .core.hash import digest as _digest
 
 DOMAINS = ("DATA", "CLEAN", "FEAT", "SIG", "PORT", "RISK", "ORD", "EXEC", "POS", "PERF", "CLK")
 WINDOWS = (2, 3, 5, 8, 10, 12, 14, 20, 21, 26)
@@ -257,13 +257,13 @@ def bootstrap_round() -> dict[str, Any]:
     artifact_digests = []
     for _ in range(20):
         fresh = load_config(root / "config")
-        hashes.append(pipeline.config_digest(fresh))
+        hashes.append(_digest({"project": fresh.get("project"), "streams": fresh.get("streams"), "events": fresh.get("events"), "bodies": fresh.get("bodies")}))
         fresh_meta = MetaBody(resolver=None, declared_streams=declared_streams(fresh))
         combined = []
         for b in fresh["bodies"]:
             out = fresh_meta.render_artifact(b, assemble(b, None))
             combined.append([b["id"], out["hash"], out["code_hash"]])
-        artifact_digests.append(pipeline.digest(combined))
+        artifact_digests.append(_digest(combined))
     same_digest = len(set(hashes)) == 1 and len(set(artifact_digests)) == 1
     if not (len(set(hashes)) == 1 and len(set(artifact_digests)) == 1):
         hash_mismatch.append("bootstrap_B3_independent_regeneration")

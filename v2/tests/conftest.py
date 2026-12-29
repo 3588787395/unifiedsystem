@@ -1,4 +1,4 @@
-﻿"""pytest 公共夹具：把 v2 当包引入（仓库根在 sys.path 上）。"""
+"""pytest 公共夹具：把 v2 当包引入（仓库根在 sys.path 上）。"""
 from __future__ import annotations
 
 import copy
@@ -12,7 +12,6 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT.parent) not in sys.path:
     sys.path.insert(0, str(ROOT.parent))
 
-from v2 import pipeline  # noqa: E402
 from v2.core.hash import digest  # noqa: E402
 from v2.meta.config_loader import declared_streams, load_config  # noqa: E402
 from v2.runtime.spawn import spawn  # noqa: E402
