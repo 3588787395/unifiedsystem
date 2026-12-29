@@ -12,7 +12,9 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import queue
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -45,6 +47,47 @@ class WorkbenchSession:
         self.runtime_view: dict[str, Any] = {}
         self.last_issue: list[str] = []
         self.last_token: str | None = None
+        self.change_seq = 0
+        self.changed_at_ms = 0.0
+        self._subs: list[queue.Queue] = []
+        self._sub_lock = threading.Lock()
+        self._completion_cache: dict[str, Any] | None = None
+        self._completion_key: tuple[int, str] | None = None
+
+    def subscribe(self) -> queue.Queue:
+        q: queue.Queue = queue.Queue(maxsize=16)
+        with self._sub_lock:
+            self._subs.append(q)
+        return q
+
+    def unsubscribe(self, q: queue.Queue) -> None:
+        with self._sub_lock:
+            if q in self._subs:
+                self._subs.remove(q)
+
+    def completion(self) -> dict[str, Any]:
+        report = self.candidate.validate()
+        key = (self.change_seq, str(report.get("plan_hash") or ""))
+        if self._completion_cache is not None and self._completion_key == key:
+            return self._completion_cache
+        from ..meta.completion import six_checks
+        data = six_checks(self.candidate.dir, programs_dir=self.programs_dir)
+        self._completion_cache = data
+        self._completion_key = key
+        return data
+
+    def _publish_change(self) -> dict[str, Any]:
+        with self._sub_lock:
+            self.change_seq += 1
+            self.changed_at_ms = time.time() * 1000.0
+            st = self.state()
+            msg = {"type": "state", "seq": self.change_seq, "event_ts_ms": self.changed_at_ms, "state": st}
+            for q in list(self._subs):
+                try:
+                    q.put_nowait(msg)
+                except Exception:
+                    pass
+            return st
 
     # ------------------------------------------------------------ 配置/计划/运行视图
     def _safe_cfg(self) -> dict[str, Any]:
@@ -103,6 +146,8 @@ class WorkbenchSession:
             "plan": self._plan_view(report),
             "runtime": self.runtime_view,
             "last_token": self.last_token,
+            "change_seq": self.change_seq,
+            "changed_at_ms": self.changed_at_ms,
         }
 
     def _design_artifacts(self) -> dict[str, list[str]]:
@@ -157,7 +202,7 @@ class WorkbenchSession:
         else:
             data = {"name": name, "text": str(payload.get("text") or "便签"), "pos": payload.get("pos") or {"x": 100, "y": 100}}
         target.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
-        st = self.state()
+        st = self._publish_change()
         return {"ok": True, "issues": [], "artifact": {"kind": kind, "name": name}, "state": st}
 
     # ------------------------------------------------------------ 卡片右键操作
@@ -216,7 +261,7 @@ class WorkbenchSession:
             body["ui"] = ui
             self._write_body_tree(root)
             self._log_refactor(op, body_id, folded=ui["folded"], replay_compatible=True)
-            return {"ok": True, "issues": [], "detail": {"folded": ui["folded"]}, "state": self.state()}
+            return {"ok": True, "issues": [], "detail": {"folded": ui["folded"]}, "state": self._publish_change()}
         if op in ("disable", "enable", "toggle_disabled"):
             ui = dict(body.get("ui") or {})
             dis = bool(ui.get("disabled"))
@@ -224,7 +269,7 @@ class WorkbenchSession:
             body["ui"] = ui
             self._write_body_tree(root)
             self._log_refactor(op, body_id, disabled=ui["disabled"])
-            return {"ok": True, "issues": [], "detail": {"disabled": ui["disabled"]}, "state": self.state()}
+            return {"ok": True, "issues": [], "detail": {"disabled": ui["disabled"]}, "state": self._publish_change()}
         if op == "copy":
             idx = 1
             existing_ids = set()
@@ -255,7 +300,7 @@ class WorkbenchSession:
                             "y": float((body.get("pos") or {}).get("y", 80)) + 40}
             self._write_body_tree(clone)
             self._log_refactor("copy", body_id, copy_id=new_id, replay_compatible=True)
-            return {"ok": True, "issues": [], "detail": {"copy_id": new_id}, "state": self.state()}
+            return {"ok": True, "issues": [], "detail": {"copy_id": new_id}, "state": self._publish_change()}
         if op == "promote":
             idx = 1
             existing_ids = {b.get("id") for b in bodies if isinstance(b, dict)}
@@ -285,7 +330,7 @@ class WorkbenchSession:
                 self._write_body_tree(root)
             self._log_refactor("promote", body_id, parent=new_id, semantic_diff="内聚为纯组织复合体（forward_map 等价）",
                                replay_compatible=True)
-            return {"ok": True, "issues": [], "detail": {"promoted_id": new_id}, "state": self.state()}
+            return {"ok": True, "issues": [], "detail": {"promoted_id": new_id}, "state": self._publish_change()}
         if op == "demote":
             kids = [k for k in (body.get("children") or []) if isinstance(k, dict)]
             if not kids:
@@ -302,7 +347,7 @@ class WorkbenchSession:
                 self._write_body_tree(root)
             self._log_refactor("demote", body_id, children=[k.get("id") for k in kids],
                                semantic_diff="解耦子体回顶层统一体，保留原契约", replay_compatible=True)
-            return {"ok": True, "issues": [], "detail": {"children": [k.get("id") for k in kids]}, "state": self.state()}
+            return {"ok": True, "issues": [], "detail": {"children": [k.get("id") for k in kids]}, "state": self._publish_change()}
         if op == "insert_child":
             kids = list(body.get("children") or [])
             n = len(kids) + 1
@@ -319,7 +364,7 @@ class WorkbenchSession:
             body["ui"] = ui
             self._write_body_tree(root)
             self._log_refactor("insert_child", body_id, child_id=cid)
-            return {"ok": True, "issues": [], "detail": {"child_id": cid}, "state": self.state()}
+            return {"ok": True, "issues": [], "detail": {"child_id": cid}, "state": self._publish_change()}
         return {"ok": False, "issues": [f"未知卡片操作: {op}"], "state": self.state()}
 
     # ------------------------------------------------------------ 编辑/动作
@@ -336,7 +381,7 @@ class WorkbenchSession:
             self.candidate.write_body(_clean(body))
         except Exception as exc:
             return {"ok": False, "issues": [f"{type(exc).__name__}: {exc}"], "state": self.state()}
-        st = self.state()
+        st = self._publish_change()
         return {"ok": st["validation"]["ok"], "issues": st["validation"]["issues"], "state": st}
 
     def update_body(self, body_id: str, patch: dict[str, Any]) -> dict[str, Any]:
@@ -366,7 +411,7 @@ class WorkbenchSession:
             self.candidate.write_body(body)
         except Exception as exc:
             return {"ok": False, "issues": [f"{type(exc).__name__}: {exc}"], "state": self.state()}
-        st = self.state()
+        st = self._publish_change()
         return {"ok": st["validation"]["ok"], "issues": st["validation"]["issues"], "state": st}
 
     def create_body(self, payload: dict[str, Any]) -> dict[str, Any]:
@@ -395,7 +440,7 @@ class WorkbenchSession:
         import shutil
         if target.is_dir():
             shutil.rmtree(target)
-        st = self.state()
+        st = self._publish_change()
         return {"ok": st["validation"]["ok"], "issues": st["validation"]["issues"], "state": st}
 
     def run(self, payload: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -450,7 +495,7 @@ class WorkbenchSession:
             }
         except Exception as exc:
             return {"ok": False, "issues": [f"{type(exc).__name__}: {exc}"], "state": self.state()}
-        return {"ok": True, "issues": [], "state": self.state()}
+        return {"ok": True, "issues": [], "state": self._publish_change()}
 
     def publish(self) -> dict[str, Any]:
         try:
@@ -463,7 +508,7 @@ class WorkbenchSession:
         self.candidate = self.txn.begin()
         self.runtime = None
         self.runtime_view = {}
-        st = self.state()
+        st = self._publish_change()
         return {"ok": True, "issues": [], "state": st}
 
     def rollback(self, token: str | None = None) -> dict[str, Any]:
@@ -478,7 +523,7 @@ class WorkbenchSession:
         self.runtime = None
         self.runtime_view = {}
         self.last_token = None
-        return {"ok": bool(res.get("ok")), "issues": [], "state": self.state()}
+        return {"ok": bool(res.get("ok")), "issues": [], "state": self._publish_change()}
 
 
 def make_handler(session: WorkbenchSession):
@@ -506,6 +551,32 @@ def make_handler(session: WorkbenchSession):
                 self._send(200, HTML_PATH.read_bytes(), "text/html; charset=utf-8")
             elif self.path == "/api/state":
                 self._json(session.state())
+            elif self.path == "/api/completion":
+                self._json(session.completion())
+            elif self.path == "/api/events":
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+                self.send_header("Cache-Control", "no-cache")
+                self.send_header("Connection", "keep-alive")
+                self.end_headers()
+                q = session.subscribe()
+                try:
+                    initial = {"type": "state", "seq": session.change_seq,
+                               "event_ts_ms": session.changed_at_ms or time.time() * 1000.0, "state": session.state()}
+                    self.wfile.write(("data: " + json.dumps(initial, ensure_ascii=False) + "\n\n").encode("utf-8"))
+                    self.wfile.flush()
+                    while True:
+                        try:
+                            msg = q.get(timeout=15)
+                            payload = "data: " + json.dumps(msg, ensure_ascii=False) + "\n\n"
+                        except queue.Empty:
+                            payload = ": keepalive\n\n"
+                        self.wfile.write(payload.encode("utf-8"))
+                        self.wfile.flush()
+                except Exception:
+                    pass
+                finally:
+                    session.unsubscribe(q)
             else:
                 self._json({"error": "not found"}, 404)
         def do_POST(self):

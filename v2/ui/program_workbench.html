@@ -7,6 +7,7 @@
 .child-chip{padding:1px 4px;color:#a5b4fc}
 .fold-summary{margin-top:6px;padding:3px 6px;background:#1e293b;border-radius:6px;font-size:11px;color:#fbbf24}
 #op-result{white-space:pre-wrap;font-size:11px;background:#0f172a;border:1px solid #334155;border-radius:6px;padding:6px;margin-top:8px;max-height:180px;overflow:auto;color:#cbd5e1}
+#completion-panel{white-space:pre-wrap;font-size:10px;background:#0f172a;border:1px solid #334155;border-radius:6px;padding:6px;margin-top:8px;color:#cbd5e1}
 .test-dot.green{color:#22c55e}.test-dot.red{color:#ef4444}.test-dot.yellow{color:#eab308}
 .test-dot{font-size:10px}.mod{padding:0 3px;border-radius:3px;background:#1e293b;font-size:9px}.mod.dim{opacity:.35;text-decoration:line-through}
 *{box-sizing:border-box}html,body{margin:0;height:100%;font-family:system-ui,"Microsoft YaHei",sans-serif;background:#0f172a;color:#dbeafe;overflow:hidden}
@@ -58,7 +59,8 @@ header h1{font-size:15px;margin:0 12px 0 0;color:#93c5fd}button{background:#1e3a
    <div style="margin-top:10px;display:flex;gap:6px"><button id="btn-apply">应用修改</button><button id="btn-delete">删除</button></div>
    <div id="problems"></div>
   </div>
-  <div id="op-result" class="meta">操作结果：—</div></aside>
+  <div id="op-result" class="meta">操作结果：—</div>
+  <pre id="completion-panel" class="meta">完成六件事：—</pre></aside>
 </div><div id="ctxmenu"><div id="ctx-blank"><div class="ctxitem" id="ctx-new">新建统一体</div><div class="ctxitem" id="ctx-event">新建事件</div><div class="ctxitem" id="ctx-stream">新建流</div><div class="ctxitem" id="ctx-function">新建函数</div><div class="ctxitem" id="ctx-group">新建分组</div><div class="ctxitem" id="ctx-layer">新建层</div><div class="ctxitem" id="ctx-note">新建便签</div></div>
 <div id="ctx-card" style="display:none"><div class="ctxitem" id="ctx-card-fold">折叠/展开</div><div class="ctxitem" id="ctx-card-promote">提升为复合统一体</div><div class="ctxitem" id="ctx-card-demote">降合</div><div class="ctxitem" id="ctx-card-copy">复制</div><div class="ctxitem" id="ctx-card-disable">禁用/启用</div><div class="ctxitem" id="ctx-card-snapshot">查看快照</div><div class="ctxitem" id="ctx-card-problems">查看问题</div><div class="ctxitem" id="ctx-card-child">插入子体</div><div class="ctxitem" id="ctx-card-del">删除</div></div></div>
 <script>
@@ -162,5 +164,8 @@ $('ctx-card-del').onclick=async()=>{if(selected){const r=await api('/api/delete'
 $('palette').addEventListener('dragstart',e=>{e.dataTransfer.setData('text/resource',e.target.dataset.res||'operator.window_guard')});
 wrap.addEventListener('dragover',e=>e.preventDefault());
 wrap.addEventListener('drop',async e=>{e.preventDefault(); const res=e.dataTransfer.getData('text/resource')||'operator.window_guard'; const p=canvasPoint(e.clientX,e.clientY); const r=await api('/api/body',{new:true,pos:p}); render(r.state);});
-refresh(); setInterval(()=>{ if(!document.hidden) refresh().catch(()=>{}); }, 5000);
+async function refreshCompletion(){ try{ const c=await api('/api/completion'); $('completion-panel').textContent='完成六件事 '+(c.ok?'全绿':'未完成')+'\n'+(c.checks||[]).map(x=>`${x.id} ${x.ok?'✅':'❌'} ${x.name} · ${x.detail||''}`).join('\n'); return c; }catch(e){ return null; } }
+const es=new EventSource('/api/events');
+es.onmessage=e=>{ const m=JSON.parse(e.data); const t=Date.now(); if(!m.state) return; const r0=performance.now(); render(m.state); const renderMs=performance.now()-r0; window.__renderPerf={seq:m.seq,event_ts_ms:m.event_ts_ms,render_ts:t,latency_ms:Math.max(0,t-m.event_ts_ms),render_ms:renderMs}; refreshCompletion(); };
+refresh().then(()=>refreshCompletion()).catch(()=>{});
 </script></body></html>

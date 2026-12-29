@@ -597,14 +597,16 @@ requirements:
   quote: 三层是同一个 ui 字段的三个阶段，不是三个新东西。
   architecture_capability: 配置可视化、功能可视化、实例可视化是同一 ui 字段的三个阶段
   behavior_scenarios:
-  - ui 字段在配置/卡片/运行时三阶段同源
+  - 同一 body.ui 派生三阶段同源投影；真实浏览器测量 API 配置变更到界面渲染完成 latency_ms<100
   negative_scenarios:
-  - 有 state 必有 state 区；空数据标红
-  expected_observable: ui 字段在配置/卡片/运行时三阶段同源
+  - 缺 ui 或未知可视化模板在 ProgramMeta.validate 报 CFG-UI-01/VIS-TPL-01 拒绝生成
+  expected_observable: ui 必填；同一 ui 字段投影 config/canvas/runtime 三阶段且 UI 消费画布阶段；配置变更事件经
+    SSE 在 100ms 内驱动 DOM 渲染更新
   test_ids:
-  - v2/tests/unified/test_p2_compiler.py::test_compile_is_deterministic_and_plan_immutable
-  status: not-implemented
-  gap_note: 已具 ui 必填校验与同一 ui 字段三阶段同源投影及画布消费；100ms 强制同步与事件时间戳一致性证据未完成。
+  - v2/tests/unified/test_p5_visual_layers.py::test_three_stages_share_same_ui_source_and_program_meta_enforces_ui_required
+  - v2/tests/unified/test_p5_visual_layers.py::test_workbench_exposes_same_ui_visual_three_stages_in_http_state
+  - v2/tests/unified/test_p6_sync_and_completion.py::test_real_browser_sse_sync_under_100ms_and_completion_panel
+  status: implemented
 - requirement_id: RQ-DOC-TXT-20261211-C3C7A3
   doc: docs/deepseek_txt_20261211_c3c7a3.txt
   line_start: 415
@@ -612,14 +614,14 @@ requirements:
   quote: AI 不中断。完成看六件事，不看 AI 声明。AI 开发过程所见即所得，
   architecture_capability: 开发即改配置即画布变，所见即所得，完成看六件事而非声明
   behavior_scenarios:
-  - 配置发布后生成/测试/快照恢复/删除检验有真实证据
+  - C1产物文件/C2哈希一致/C3测试通过/C4端到端输出/C5快照恢复/C6删任一体其余仍运行全绿展示
   negative_scenarios:
-  - 不得以声明或静态截图代证据
-  expected_observable: 配置发布后生成/测试/快照恢复/删除检验有真实证据
+  - 少于2顶层体时C6红；缺ui时生成失败；配置错误画布立即显示失败而非等生成
+  expected_observable: 开发即改配置即画布变（SSE<100ms）；完成看六件事真实门禁 C1-C6 并在界面显示，单顶层体 C6 如实红
   test_ids:
-  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
-  status: not-implemented
-  gap_note: 测试统一体与事务部分落地；强制同步工作台实时可视化与六件事全流程证据未完成
+  - v2/tests/unified/test_p6_sync_and_completion.py::test_completion_six_checks_all_green_and_single_body_c6_red
+  - v2/tests/unified/test_p6_sync_and_completion.py::test_real_browser_sse_sync_under_100ms_and_completion_panel
+  status: implemented
 - requirement_id: RQ-DOC-TXT-20261211-DCCFEF
   doc: docs/deepseek_txt_20261211_dccfef.txt
   line_start: 17
