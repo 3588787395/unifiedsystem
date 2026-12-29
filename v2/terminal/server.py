@@ -467,6 +467,8 @@ class TerminalServer:
         self._http: http.server.ThreadingHTTPServer | None = None
         self._thread: threading.Thread | None = None
         self._ws_thread: threading.Thread | None = None
+        self._ws_server: Any = None
+        self._ws_stop: asyncio.Event | None = None
         self.last_activity = 0.0
         self._activity_lock = threading.Lock()
 
@@ -527,13 +529,23 @@ class TerminalServer:
                 self._wake_driver()
 
         async def main() -> None:
-            async with websockets.serve(handler, self.host, self.ws_port):
-                await asyncio.Future()
+            async with websockets.serve(handler, self.host, self.ws_port) as server:
+                self._ws_server = server
+                self._ws_stop = asyncio.Event()
+                await self._ws_stop.wait()
 
         try:
             loop.run_until_complete(main())
         except Exception:
+            pass
+        finally:
+            self._ws_server = None
+            self._ws_stop = None
             self.sink.loop = None
+            try:
+                loop.close()
+            except Exception:
+                pass
 
     def all_primitives(self) -> list[dict[str, Any]]:
         """首屏同步：返回按帧增量维护的当前图元集合（只搬运，不计算）。"""
@@ -546,3 +558,12 @@ class TerminalServer:
         self.sink.offline = True
         if self._http is not None:
             self._http.shutdown()
+            self._http.server_close()
+        loop = self.sink.loop
+        if loop is not None and self._ws_stop is not None:
+            try:
+                loop.call_soon_threadsafe(self._ws_stop.set)
+            except Exception:
+                pass
+        if self._ws_thread is not None and self._ws_thread.is_alive():
+            self._ws_thread.join(timeout=2.0)

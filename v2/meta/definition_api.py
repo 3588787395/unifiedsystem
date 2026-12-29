@@ -26,7 +26,8 @@ class DefinitionAPI:
 
     METHODS = ("createDefinition", "updateDefinition", "deleteDefinition", "validateDefinition",
                "testDefinition", "generateArtifacts", "publishDefinition", "archiveDefinition",
-               "getLifecycle", "runPipeline")
+               "getLifecycle", "runPipeline", "readDefinition", "searchDefinitions",
+               "diffDefinitions", "proposeDefinition")
 
     def __init__(self, session: Any, *, source: str = "api", actor: str = "user",
                  lifecycle_path: str | Path | None = None) -> None:
@@ -108,6 +109,22 @@ class DefinitionAPI:
         store.transition(key, target, evidence, actor=self.actor, source=self.source)
         return store.get(key) or {}
 
+    def _current_version(self, body_id: str) -> int:
+        key = self._active_key(body_id)
+        return self._version_no(key, body_id) if key else 1
+
+    def _check_expected(self, body_id: str, expected_version: Any) -> str | None:
+        if expected_version is None:
+            return None
+        cur = self._current_version(body_id)
+        try:
+            exp = int(expected_version)
+        except Exception:
+            return f"GOV-VERSION-01: expectedVersion 非法: {expected_version!r}"
+        if exp != cur:
+            return f"GOV-VERSION-01: 乐观锁版本冲突 expectedVersion={exp} 当前版本={cur}"
+        return None
+
     def _lifecycle_view(self, body_id: str) -> dict[str, Any]:
         store = self._store()
         key = self._active_key(body_id)
@@ -187,7 +204,11 @@ class DefinitionAPI:
             self._store().draft(bid, body, actor=self.actor, source=self.source)
         return {**res, "lifecycle": self._lifecycle_view(bid)}
 
-    def updateDefinition(self, body_id: str, patch: dict[str, Any], reason: str = "") -> dict[str, Any]:
+    def updateDefinition(self, body_id: str, patch: dict[str, Any], reason: str = "",
+                         expected_version: Any = None) -> dict[str, Any]:
+        v_err = self._check_expected(body_id, expected_version)
+        if v_err:
+            return {"ok": False, "issues": [v_err], "lifecycle": self._lifecycle_view(body_id)}
         ai_err = self._check_ai_payload({"patch": patch, "reason": reason})
         if ai_err:
             return {"ok": False, "issues": [ai_err], "lifecycle": self._lifecycle_view(body_id)}
@@ -216,28 +237,96 @@ class DefinitionAPI:
             self.session._audit_event("definition_update", change)
         return {**res, "lifecycle": after_life, "change": change}
 
-    def deleteDefinition(self, body_id: str, reason: str = "") -> dict[str, Any]:
+    def deleteDefinition(self, body_id: str, reason: str = "", expected_version: Any = None) -> dict[str, Any]:
+        v_err = self._check_expected(body_id, expected_version)
+        if v_err:
+            return {"ok": False, "issues": [v_err], "lifecycle": self._lifecycle_view(body_id), "deleted": False}
         ai_err = self._check_ai_payload({"id": body_id, "reason": reason})
         if ai_err:
-            return {"ok": False, "issues": [ai_err], "lifecycle": self._lifecycle_view(body_id)}
+            return {"ok": False, "issues": [ai_err], "lifecycle": self._lifecycle_view(body_id), "deleted": False}
         before_body = self._current_body(body_id)
         before_life = self._lifecycle_view(body_id)
+        if before_body is None:
+            return {"ok": False, "issues": [f"统一体不存在: {body_id}"], "lifecycle": before_life, "deleted": False}
+        # 软删除：必须已有完整生命周期证据并先 Archived，定义快照保留在归档库，再从活动配置移除。
+        if before_life["state"] not in ("Published", "Archived"):
+            return {"ok": False, "deleted": False,
+                    "issues": [f"删除前必须先归档：当前生命周期 {before_life['state']}（只允许 Published→Archived 后软删除）"],
+                    "lifecycle": before_life}
         before_state = self.session.state()
-        res = self.session.delete_body(body_id)
-        deleted = before_body is not None and self._current_body(body_id) is None
-        if deleted and before_life["state"] == "Published":
+        if before_life["state"] == "Published":
             try:
                 self._transition_if(body_id, "Archived", {"reason": reason or "deleted"})
-            except LifecycleError:
-                pass
+            except LifecycleError as exc:
+                return {"ok": False, "deleted": False, "issues": [str(exc)], "lifecycle": self._lifecycle_view(body_id)}
+        archive_dir = Path(self.lifecycle_path).parent / f".{Path(self.lifecycle_path).stem}.archive"
+        archive_dir.mkdir(parents=True, exist_ok=True)
+        archive_path = archive_dir / f"{body_id}.v{before_life['version'] or 1}.json"
+        archive_path.write_text(json.dumps({"body": before_body, "lifecycle": before_life,
+                                            "reason": reason or "deleted"}, ensure_ascii=False, indent=2), encoding="utf-8")
+        res = self.session.delete_body(body_id)
+        deleted = self._current_body(body_id) is None
         after_life = self._lifecycle_view(body_id)
         after_state = res.get("state") or self.session.state()
         change = self._change_report("delete", body_id, before_body, None, reason=reason,
                                      before_state=before_state, after_state=after_state,
                                      lifecycle_before=before_life["state"], lifecycle_after=after_life["state"])
+        change["archive_path"] = str(archive_path)
         if deleted:
             self.session._audit_event("definition_delete", change)
         return {**res, "deleted": deleted, "lifecycle": after_life, "change": change}
+
+    def readDefinition(self, body_id: str) -> dict[str, Any]:
+        body = self._current_body(body_id)
+        if body is None:
+            return {"ok": False, "issues": [f"统一体不存在: {body_id}"], "lifecycle": self._lifecycle_view(body_id)}
+        return {"ok": True, "body": body, "lifecycle": self._lifecycle_view(body_id)}
+
+    def searchDefinitions(self, query: str = "") -> dict[str, Any]:
+        q = str(query or "").strip().lower()
+        cfg = self.session._safe_cfg()
+        results: list[dict[str, Any]] = []
+        for b in cfg.get("bodies") or []:
+            if not isinstance(b, dict):
+                continue
+            blob = json.dumps(b, ensure_ascii=False).lower()
+            if not q or q in blob:
+                results.append({"type": "body", "id": b.get("id"),
+                                "title": (b.get("ui") or {}).get("title") or b.get("id"),
+                                "lifecycle": self._lifecycle_view(str(b.get("id")))["state"]})
+        for st in cfg.get("streams") or []:
+            if isinstance(st, dict) and (not q or q in json.dumps(st, ensure_ascii=False).lower()):
+                results.append({"type": "stream", "id": st.get("name")})
+        return {"ok": True, "query": query, "results": results}
+
+    def diffDefinitions(self, body_id: str, patch: dict[str, Any] | None = None) -> dict[str, Any]:
+        before = self._current_body(body_id)
+        if before is None:
+            return {"ok": False, "issues": [f"统一体不存在: {body_id}"], "diff": []}
+        patch = patch or {}
+        if not isinstance(patch, dict) or set(patch) - ALLOWED_PATCH_KEYS:
+            extra = sorted(set(patch) - ALLOWED_PATCH_KEYS) if isinstance(patch, dict) else []
+            return {"ok": False, "issues": [f"patch 字段不在白名单: {extra}"], "diff": []}
+        after = copy.deepcopy(before); after.update(copy.deepcopy(patch))
+        diff = []
+        for k in sorted(set(before) | set(after)):
+            if before.get(k) != after.get(k):
+                diff.append({"field": k, "before": copy.deepcopy(before.get(k)), "after": copy.deepcopy(after.get(k))})
+        return {"ok": True, "body_id": body_id, "diff": diff, "before_digest": _digest(before), "after_digest": _digest(after)}
+
+    def proposeDefinition(self, body_id: str, patch: dict[str, Any], reason: str = "") -> dict[str, Any]:
+        """AI 提议只读：输出白名单校验后的 diff 与摘要，不直接写配置/产物。"""
+        ai_err = self._check_ai_payload({"id": body_id, "patch": patch, "reason": reason})
+        if ai_err:
+            return {"ok": False, "proposed": False, "issues": [ai_err]}
+        d = self.diffDefinitions(body_id, patch)
+        if not d.get("ok"):
+            return {"ok": False, "proposed": False, "issues": d.get("issues") or []}
+        prop = {"proposal_id": _digest({"body_id": body_id, "patch": patch, "reason": reason})[:16],
+                "body_id": body_id, "patch": patch, "reason": reason, "diff": d["diff"],
+                "before_digest": d["before_digest"], "after_digest": d["after_digest"], "applied": False}
+        self.session._audit_event("definition_propose", {k: prop[k] for k in ("proposal_id", "body_id", "reason")})
+        return {"ok": True, "proposed": True, "proposal": prop}
 
     def validateDefinition(self, body_id: str | None = None) -> dict[str, Any]:
         if not body_id:
@@ -374,9 +463,11 @@ class DefinitionAPI:
             return self.createDefinition(payload.get("body") or {})
         if method == "updateDefinition":
             return self.updateDefinition(str(payload.get("id") or ""), payload.get("patch") or {},
-                                         str(payload.get("reason") or ""))
+                                         str(payload.get("reason") or ""),
+                                         payload.get("expectedVersion", payload.get("expected_version")))
         if method == "deleteDefinition":
-            return self.deleteDefinition(str(payload.get("id") or ""), str(payload.get("reason") or ""))
+            return self.deleteDefinition(str(payload.get("id") or ""), str(payload.get("reason") or ""),
+                                         payload.get("expectedVersion", payload.get("expected_version")))
         if method == "validateDefinition":
             return self.validateDefinition(payload.get("id"))
         if method == "generateArtifacts":
@@ -392,4 +483,14 @@ class DefinitionAPI:
         if method == "runPipeline":
             return self.runPipeline(str(payload.get("body_id") or payload.get("id") or ""), payload.get("patch") or {},
                                     publish=bool(payload.get("publish", True)))
+        if method == "readDefinition":
+            return self.readDefinition(str(payload.get("id") or payload.get("body_id") or ""))
+        if method == "searchDefinitions":
+            return self.searchDefinitions(str(payload.get("query") or payload.get("q") or ""))
+        if method == "diffDefinitions":
+            return self.diffDefinitions(str(payload.get("id") or payload.get("body_id") or ""),
+                                        payload.get("patch") or {})
+        if method == "proposeDefinition":
+            return self.proposeDefinition(str(payload.get("id") or payload.get("body_id") or ""),
+                                          payload.get("patch") or {}, str(payload.get("reason") or ""))
         return {"ok": False, "issues": [f"未实现方法: {method}"]}

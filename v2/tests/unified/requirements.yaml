@@ -927,3 +927,28 @@ requirements:
   - v2/tests/unified/test_p5_self_lock.py::test_tampered_baseline_and_forbidden_meta_are_rejected
   - v2/tests/unified/test_p5_self_lock.py::test_l1_type_lock_and_l4_runtime_assertion_detect_tamper
   status: implemented
+- requirement_id: RQ-DOC-TXT-20261123-8C4C78-API
+  doc: docs/deepseek_txt_20261123_8c4c78.txt
+  line_start: 153
+  line_end: 168
+  quote: "所有入口最终调用同一组 API：\n    createDefinition(def)\n    updateDefinition(id, patch,\
+    \ expectedVersion)\n    deleteDefinition(id, expectedVersion)   # 软删除，先归档\n  \
+    \  validateDefinition(id)\n    testDefinition(id, suites)\n    generateArtifacts(id,\
+    \ targets)\n    publishDefinition(id, releaseMeta)\n\n  API 强制：\n    - 乐观锁（expectedVersion）\n\
+    \    - 定义 schema 校验\n    - 语义 linter\n    - 生成一致性检查\n    - 测试门禁\n    - 审计记录"
+  architecture_capability: Definition API 唯一入口强制乐观锁 expectedVersion、定义/生成/测试门禁与审计；delete
+    为软删除先归档，定义变更/归档版本隔离且可追溯；AI 只能只读搜索/读取/diff/提议
+  behavior_scenarios:
+  - updateDefinition/deleteDefinition 传 expectedVersion 且与当前版本一致才允许修改；过期版本返回 GOV-VERSION-01
+    且配置不变
+  - deleteDefinition 仅允许已归档版本软删除：先写 Archived 生命周期审计，再把定义快照保留到归档库并从活动配置移除
+  - readDefinition/searchDefinitions/diffDefinitions/proposeDefinition 提供只读接口；AI propose
+    输出 diff/摘要并写审计但不改配置
+  negative_scenarios:
+  - 过期 expectedVersion 修改/删除被拒绝且不产生部分写入
+  - 未发布/未归档生命周期直接删除被拒绝，定义保留
+  - AI 提议或修改触及 core/engine/artifact/exec 白名单字段被拒绝
+  expected_observable: DefinitionAPI 返回结构化 ok/issues/lifecycle/change/archive_path/proposal，审计时间线与归档文件可核验，活动配置仅在成功事务后变化
+  test_ids:
+  - v2/tests/unified/test_p5_four_entry.py::test_definition_api_optimistic_lock_soft_delete_and_ai_read_diff_propose
+  status: implemented

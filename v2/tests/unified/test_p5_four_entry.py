@@ -180,3 +180,52 @@ def test_cli_terminal_and_legacy_worker_all_route_through_definition_api(tmp_pat
     assert cp2.returncode == 0, cp2.stdout[-400:] + cp2.stderr[-400:]
     out3 = json.loads(cp2.stdout.strip().splitlines()[-1])
     assert out3["ok"] is True and out3["lifecycle"]["state"] == "Published"
+
+
+def test_definition_api_optimistic_lock_soft_delete_and_ai_read_diff_propose(tmp_path):
+    from pathlib import Path
+    from v2.meta.definition_api import DefinitionAPI
+    from v2.tools.program_workbench_app import WorkbenchSession
+    cfg = tmp_path / "cfg"; _cfg(cfg)
+    s = WorkbenchSession(cfg, programs_dir=ROOT / "v2/resources/programs")
+    api = DefinitionAPI(s, source="api", actor="api-user")
+    # 乐观锁：expectedVersion 命中才允许修改，过期版本拒绝且不改配置
+    ok = api.updateDefinition("g1", {"params": {"limit": 9}}, reason="bump", expected_version=1)
+    assert ok["ok"] is True and ok["lifecycle"]["version"] == 1
+    stale = api.updateDefinition("g1", {"params": {"limit": 99}}, reason="stale", expected_version=2)
+    assert stale["ok"] is False and any("GOV-VERSION-01" in x for x in stale["issues"])
+    assert s._safe_cfg()["bodies"][0]["params"]["limit"] == 9
+    # read/search/diff 只读不写配置
+    rd = api.call("readDefinition", {"id": "g1"})
+    assert rd["ok"] is True and rd["body"]["params"]["limit"] == 9
+    sr = api.call("searchDefinitions", {"query": "g1"})
+    assert sr["ok"] is True and any(x["id"] == "g1" for x in sr["results"])
+    df = api.call("diffDefinitions", {"id": "g1", "patch": {"params": {"limit": 10}}})
+    assert df["ok"] is True and any(d["field"] == "params" for d in df["diff"])
+    assert s._safe_cfg()["bodies"][0]["params"]["limit"] == 9
+    # AI 提议只读、输出 diff+摘要并写审计；AI 禁止字段被白名单拒绝
+    ai = DefinitionAPI(s, source="ai", actor="ai-user")
+    prop = ai.call("proposeDefinition", {"id": "g1", "patch": {"params": {"limit": 11}}, "reason": "tune"})
+    assert prop["ok"] is True and prop["proposed"] is True and prop["proposal"]["applied"] is False
+    assert prop["proposal"]["diff"] and s._safe_cfg()["bodies"][0]["params"]["limit"] == 9
+    assert any(a["action"] == "definition_propose" for a in s.audit("definition_propose")["rows"])
+    bad_prop = ai.call("proposeDefinition", {"id": "g1", "patch": {"core": "x"}})
+    assert bad_prop["ok"] is False and any("白名单" in x for x in bad_prop["issues"])
+    # 发布 v1 后 expectedVersion=1 修改新开 v2 Draft；未归档状态禁止删除
+    for step in (api.validateDefinition, api.generateArtifacts, api.testDefinition, api.publishDefinition):
+        assert step("g1")["ok"] is True
+    r2 = api.updateDefinition("g1", {"params": {"limit": 12}}, reason="v2", expected_version=1)
+    assert r2["ok"] is True and r2["lifecycle"]["version"] == 2
+    stale2 = api.updateDefinition("g1", {"params": {"limit": 13}}, reason="stale-v2", expected_version=1)
+    assert stale2["ok"] is False and any("GOV-VERSION-01" in x for x in stale2["issues"])
+    early_del = api.deleteDefinition("g1", "too early", expected_version=2)
+    assert early_del["ok"] is False and early_del["deleted"] is False
+    assert s._safe_cfg()["bodies"][0]["params"]["limit"] == 12
+    # 发布 v2 后软删除：先 Archived，再归档快照落盘并从活动配置移除
+    for step in (api.validateDefinition, api.generateArtifacts, api.testDefinition, api.publishDefinition):
+        assert step("g1")["ok"] is True
+    d = api.deleteDefinition("g1", "retire v2", expected_version=2)
+    assert d["deleted"] is True and d["lifecycle"]["state"] == "Archived"
+    ap = Path(d["change"]["archive_path"])
+    assert ap.is_file() and json.loads(ap.read_text(encoding="utf-8"))["body"]["params"]["limit"] == 12
+    assert not any(b.get("id") == "g1" for b in s._safe_cfg().get("bodies") or [])
