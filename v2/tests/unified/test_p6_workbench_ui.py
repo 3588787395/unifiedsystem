@@ -51,6 +51,11 @@ def test_real_chromium_workbench_run_edit_publish_rollback_and_canvas(tmp_path):
             assert "window" in page.locator(".state-summary").inner_text()
             # 强制视觉语法：schema 颜色、背压端口形状、事件标记、引擎/定时器/输出面板都来自真实数据
             assert page.locator(".state-summary").evaluate("e=>getComputedStyle(e.closest('.card')).borderColor") != ""
+            # 共性层 15 元素可见 + 个性插槽（同源 ui 三阶段投影）
+            assert page.locator(".role-tag").count() == 1 and page.locator(".timer-badge").count() == 1
+            assert page.locator(".test-dot").count() == 1 and page.locator(".snapshot-ver").count() == 1
+            assert page.locator(".module-strip .mod").count() == 11
+            assert page.locator(".fold-btn").count() == 1 and page.locator(".personal").inner_text().strip()
             assert page.locator(".port.block").count() >= 1
             assert page.locator(".port.block").first.evaluate("e=>getComputedStyle(e).borderStyle") == "solid"
             in_txt = page.locator(".ports").inner_text()

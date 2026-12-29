@@ -15,12 +15,14 @@ requirements:
   - v2/tests/unified/test_p1_interpreter.py::test_guard_reject_preserves_state
   - v2/tests/unified/test_p1_effects.py::test_unknown_expression_operator_rejected
   status: implemented
-  expected_observable: 解释器 execute(program, state, events) 返回 (state, events) 并按守卫/状态/emit 产生可观察结果
+  expected_observable: 解释器 execute(program, state, events) 返回 (state, events) 并按守卫/状态/emit
+    产生可观察结果
 - requirement_id: RQ-STATE-D2-001
   doc: docs/deepseek_txt_20261212_379502.txt
   line_start: 102
   line_end: 104
-  quote: 规则 D2 合法转移：运行时，state 只能沿 T 中的转移变化。 收到事件 e 时，若 (s, e, s') ∉ T → 拒绝转移，state 不变， 产出 StateRejectEvent。
+  quote: 规则 D2 合法转移：运行时，state 只能沿 T 中的转移变化。 收到事件 e 时，若 (s, e, s') ∉ T → 拒绝转移，state
+    不变， 产出 StateRejectEvent。
   architecture_capability: 声明式状态机非法转移拒绝且 state 不变
   behavior_scenarios:
   - 合法边 idle--place-->open 发生并继续执行 handler 后续语句
@@ -92,7 +94,8 @@ requirements:
   doc: docs/deepseek_txt_20261212_379502.txt
   line_start: 174
   line_end: 186
-  quote: 规则 S1 字节级：快照按 body_id 存取字节，不解析内容。解析 → 拒绝。 ... 规则 S6 回放一致：同快照 + 同事件重放 → 字节一致。不一致 → 回放测试失败。
+  quote: 规则 S1 字节级：快照按 body_id 存取字节，不解析内容。解析 → 拒绝。 ... 规则 S6 回放一致：同快照 + 同事件重放 → 字节一致。不一致
+    → 回放测试失败。
   architecture_capability: 六槽状态确定性字节编码与严格解码（引擎外）
   behavior_scenarios:
   - 同一 SixSlotState 两次 encode 字节一致；decode 后 state_hash 一致
@@ -106,7 +109,8 @@ requirements:
   doc: docs/deepseek_txt_20261209_549a15.txt
   line_start: 414
   line_end: 415
-  quote: key() / kind() / version() / paramSchema() / provides() / requires() / selfTest() / describe()
+  quote: key() / kind() / version() / paramSchema() / provides() / requires() / selfTest()
+    / describe()
   architecture_capability: 资源协议 8 方法的数据化 Program 资源加载与校验
   behavior_scenarios:
   - 加载 operator.window_guard.yaml 得到 8 方法协议视图，声明式程序按 paramSchema 校验后编译
@@ -116,7 +120,8 @@ requirements:
   - v2/tests/unified/test_p1_program_resource.py::test_library_exposes_resource_protocol_eight_fields_and_compiles
   - v2/tests/unified/test_p1_program_resource.py::test_resource_compile_rejects_output_not_provided
   status: implemented
-  expected_observable: 加载 operator.window_guard.yaml 得到 8 方法协议视图，声明式程序按 paramSchema 校验后编译
+  expected_observable: 加载 operator.window_guard.yaml 得到 8 方法协议视图，声明式程序按 paramSchema
+    校验后编译
 - requirement_id: RQ-NESTING-RULES-001
   doc: docs/deepseek_txt_20261212_379502.txt
   line_start: 64
@@ -143,7 +148,8 @@ requirements:
   - 同时含折叠/展开子体的父体产出 2 个运行单元，折叠子体 state_slot 为 C.<id>，展开子体独立注册
   - 纯组织容器提供完整 forward_map 且 filter/backpressure 等契约等价时消除并把子体提升为顶层订阅
   negative_scenarios:
-  - 纯组织容器缺 forward_map、父子 filter/backpressure 不一致、父订阅未被映射覆盖、带 state/timer/produce 均编译拒绝
+  - 纯组织容器缺 forward_map、父子 filter/backpressure 不一致、父订阅未被映射覆盖、带 state/timer/produce
+    均编译拒绝
   - 折叠子体再次含 children 编译拒绝
   test_ids:
   - v2/tests/unified/test_p2_compiler.py::test_folded_child_is_in_parent_c_slot_while_expanded_child_is_unit
@@ -160,7 +166,8 @@ requirements:
   line_start: 149
   line_end: 169
   quote: 规则 T2 先续订再发布...规则 T7 堆不快照
-  architecture_capability: 唯一定时器堆：触发先续订再发布、不等待、不返回 next_trigger、不快照；支持按 (body_id,kind) cancel/update 原子更新
+  architecture_capability: 唯一定时器堆：触发先续订再发布、不等待、不返回 next_trigger、不快照；支持按 (body_id,kind)
+    cancel/update 原子更新
   behavior_scenarios:
   - 触发后堆中已有 next=now+interval，step 不等待；next>end_time 不再续订
   - 定时器堆安装到 ProgramBody 订阅后由 Engine.tick 发布 TimerEvent 并最终投递
@@ -178,7 +185,8 @@ requirements:
   doc: docs/deepseek_txt_20261212_379502.txt
   line_start: 282
   line_end: 288
-  quote: 规则 V4 迁移可回放：migration 脚本必须可回放、可测试。 ... 规则 V6 版本兼容：运行时，旧版本快照遇到新版本 schema → 先迁移。 无 migration → 拒绝恢复。
+  quote: 规则 V4 迁移可回放：migration 脚本必须可回放、可测试。 ... 规则 V6 版本兼容：运行时，旧版本快照遇到新版本 schema →
+    先迁移。 无 migration → 拒绝恢复。
   architecture_capability: 快照版本迁移逐步执行、可回放、缺步骤/环/降级拒绝
   behavior_scenarios:
   - 1.0→2.0→3.0 按序执行，两次恢复字节一致；当前版本直接解码跳过迁移
@@ -194,7 +202,8 @@ requirements:
   doc: docs/deepseek_txt_20261212_379502.txt
   line_start: 174
   line_end: 186
-  quote: 规则 S1 字节级：快照按 body_id 存取字节，不解析内容。解析 → 拒绝。 ... 规则 S6 回放一致：同快照 + 同事件重放 → 字节一致。不一致 → 回放测试失败。
+  quote: 规则 S1 字节级：快照按 body_id 存取字节，不解析内容。解析 → 拒绝。 ... 规则 S6 回放一致：同快照 + 同事件重放 → 字节一致。不一致
+    → 回放测试失败。
   architecture_capability: ExecutionPlan + ProgramLibrary 经 ProgramBody 适配真实 Engine，配置目录→加载→编译→安装→事件投递→快照恢复闭环
   behavior_scenarios:
   - 配置目录声明式 program 安装后真实事件流更新六槽状态并产出 out 事件；快照字节往返恢复
@@ -214,9 +223,11 @@ requirements:
   doc: docs/deepseek_txt_20261212_379502.txt
   line_start: 120
   line_end: 144
-  quote: 规则 E1 载荷语义不可变：流契约声明 payload ∈ {snapshot, delta, command}。运行时不可切换。切换 → 运行时报错。 ... 规则 E4 幂等：事件带幂等键。重复投递 → 幂等键已存在 →
-    丢弃， 不重复执行 fn。 ... 规则 E5 顺序：同一流内事件按 seq 顺序投递。乱序 → 流实现拒绝。 ... 规则 E8 反馈环：双向订阅必须有延迟统一体。运行时检测到无延迟的 双向环 → 拒绝启动。
-  architecture_capability: 事件总线基线 E1–E8：payload 不可切换、delta baseline/resync、幂等丢弃、同流 seq 严格递增、有界背压 pending、扇出共享不可变；编译器静态拒绝无延迟双向环
+  quote: 规则 E1 载荷语义不可变：流契约声明 payload ∈ {snapshot, delta, command}。运行时不可切换。切换 → 运行时报错。
+    ... 规则 E4 幂等：事件带幂等键。重复投递 → 幂等键已存在 → 丢弃， 不重复执行 fn。 ... 规则 E5 顺序：同一流内事件按 seq 顺序投递。乱序
+    → 流实现拒绝。 ... 规则 E8 反馈环：双向订阅必须有延迟统一体。运行时检测到无延迟的 双向环 → 拒绝启动。
+  architecture_capability: 事件总线基线 E1–E8：payload 不可切换、delta baseline/resync、幂等丢弃、同流
+    seq 严格递增、有界背压 pending、扇出共享不可变；编译器静态拒绝无延迟双向环
   behavior_scenarios:
   - 幂等键重复返回 duplicate 且不重复入队/执行；乱序 seq 抛错且队列不变
   - delta base_generation 匹配按代推进，不匹配返回 resync；block pending 有界并在后续批次按序投递
@@ -238,8 +249,10 @@ requirements:
   doc: docs/deepseek_txt_20261212_379502.txt
   line_start: 183
   line_end: 186
-  quote: 规则 S5 树形：复合统一体的快照包含所有子体的快照，按 body_id 独立。 子体快照缺失 → 拒绝。 ... 规则 S6 回放一致：同快照 + 同事件重放 → 字节一致。不一致 → 回放测试失败。
-  architecture_capability: 树形快照清单/父子指针/缺失子体拒绝/持久化落盘与跨引擎恢复；restore_all 字节级委托不 json 解码；图版本切换 apply_plan 原子事务；dispatch 事件驱动级联至静默
+  quote: 规则 S5 树形：复合统一体的快照包含所有子体的快照，按 body_id 独立。 子体快照缺失 → 拒绝。 ... 规则 S6 回放一致：同快照
+    + 同事件重放 → 字节一致。不一致 → 回放测试失败。
+  architecture_capability: 树形快照清单/父子指针/缺失子体拒绝/持久化落盘与跨引擎恢复；restore_all 字节级委托不 json
+    解码；图版本切换 apply_plan 原子事务；dispatch 事件驱动级联至静默
   behavior_scenarios:
   - 父子运行单元快照 tree 清单 parent/children 正确，落盘后新引擎恢复字节一致
   - dispatch 将源事件级联投递至消费者直到总线静默
@@ -258,8 +271,10 @@ requirements:
   doc: docs/deepseek_txt_20261209_549a15.txt
   line_start: 414
   line_end: 415
-  quote: key() / kind() / version() / paramSchema() / provides() / requires() / selfTest() / describe()
-  architecture_capability: Resolver/ResourceLoader 8 方法代理与 key@version 版本锁定；声明式 program 资源无 Python 生成加载为 ProgramBody
+  quote: key() / kind() / version() / paramSchema() / provides() / requires() / selfTest()
+    / describe()
+  architecture_capability: Resolver/ResourceLoader 8 方法代理与 key@version 版本锁定；声明式 program
+    资源无 Python 生成加载为 ProgramBody
   behavior_scenarios:
   - 8 方法可调用且 program 资源 protocol 视图顺序/字段正确；key@1.0.0 描述解析成功
   - compile_program_body 直接由资源编译并由解释器执行事件
@@ -276,7 +291,8 @@ requirements:
   line_start: 396
   line_end: 396
   quote: 旧配置在新协议下仍合法（或迁移）。
-  architecture_capability: 配置事务：候选目录隔离→load/compile/ProgramLibrary 校验→原子换目录发布→可回滚；拒绝旧 behavior.kind 残留写入
+  architecture_capability: 配置事务：候选目录隔离→load/compile/ProgramLibrary 校验→原子换目录发布→可回滚；拒绝旧
+    behavior.kind 残留写入
   behavior_scenarios:
   - 候选改 limit=5 发布前活动配置仍为 10，发布后新引擎 plan_hash 一致，回滚恢复 10
   - 声明式入口 spawn_program 从配置目录构建真实引擎并执行事件
@@ -292,11 +308,14 @@ requirements:
   doc: docs/deepseek_txt_20261211_52247c.txt
   line_start: 59
   line_end: 67
-  quote: 'TestBody（测试统一体）： FP1 身份: test.<被测统一体id>.<测试类型> FP2 契约: fn = test_fn FP3 状态: {cases, results, history, coverage}
-    FP4 订阅: [被测统一体产出流, 系统事件流, state快照流] FP5 产出: [TestResultEvent, ProblemEvent, ReportEvent]'
-  architecture_capability: TestBody 同引擎同构运行：L1-L5 能力（黑盒/镜像/注入/白盒/时间旅行）与 12 类测试名/结果种类；真实事件结果可订阅、失败产出 ProblemEvent、可快照、删除不影响被测
+  quote: 'TestBody（测试统一体）： FP1 身份: test.<被测统一体id>.<测试类型> FP2 契约: fn = test_fn FP3
+    状态: {cases, results, history, coverage} FP4 订阅: [被测统一体产出流, 系统事件流, state快照流] FP5
+    产出: [TestResultEvent, ProblemEvent, ReportEvent]'
+  architecture_capability: TestBody 同引擎同构运行：L1-L5 能力（黑盒/镜像/注入/白盒/时间旅行）与 12 类测试名/结果种类；真实事件结果可订阅、失败产出
+    ProblemEvent、可快照、删除不影响被测
   behavior_scenarios:
-  - 注入样例经目标输出由 TestBody 判定通过并产出 TestResultEvent/ReportEvent，白盒与快照/回放检查通过，删除检验负向产出 ProblemEvent
+  - 注入样例经目标输出由 TestBody 判定通过并产出 TestResultEvent/ReportEvent，白盒与快照/回放检查通过，删除检验负向产出
+    ProblemEvent
   - 元测试统一体订阅被测 TestBody 的 TestResultEvent 产出并判定通过
   negative_scenarios:
   - target_absent 在目标存在时失败并产出 TEST-FAIL-01 ProblemEvent；未知测试类构造拒绝
@@ -306,7 +325,8 @@ requirements:
   - v2/tests/unified/test_p5_test_body.py::test_snapshot_restore_test_body_state_and_meta_test_observes_test_results
   - v2/tests/unified/test_p5_test_body.py::test_all_twelve_test_classes_have_declared_result_kinds
   status: implemented
-  expected_observable: 注入样例经目标输出由 TestBody 判定通过并产出 TestResultEvent/ReportEvent，白盒与快照/回放检查通过，删除检验负向产出 ProblemEvent
+  expected_observable: 注入样例经目标输出由 TestBody 判定通过并产出 TestResultEvent/ReportEvent，白盒与快照/回放检查通过，删除检验负向产出
+    ProblemEvent
 - requirement_id: RQ-DOC-TEXT-20261107-12DA4C
   doc: docs/deepseek_text_20261107_12da4c.txt
   line_start: 167
@@ -374,12 +394,13 @@ requirements:
   quote: 强制原则：可视化是每一步的强制交付物。功能实现了但看不见统一体内部行为、
   architecture_capability: 工作台强制可视化：真实运行结果显示六槽 state/计数/状态条/输出事件；数据类型(schema)颜色、背压约束端口形状/线型、事件标记、引擎循环/定时器堆/输出面板全部由真实配置与引擎数据派生
   behavior_scenarios:
-  - 'Chromium 运行样本后引擎面板显示 guard: L=... 与 guard→sample 输出，定时器面板显示 fired；端口按 backpressure=block 渲染 solid 形状'
+  - 'Chromium 运行样本后引擎面板显示 guard: L=... 与 guard→sample 输出，定时器面板显示 fired；端口按 backpressure=block
+    渲染 solid 形状'
   - 检查器把背压改为 alert 后端口立即变 dotted；改回 block 恢复 solid
   negative_scenarios:
   - 不允许静态截图或假动画：DOM 状态/端口形状/输出必须在真实校验、编辑、运行后随 API 数据变化
-  expected_observable: 'Chromium E2E 断言 .port.block computed borderStyle=solid、.port.alert=dotted、事件标记属于 ●/▲/◆、#eng-loop 含
-    guard: L=、#eng-out 含 guard→sample、#eng-timer 含 fired='
+  expected_observable: 'Chromium E2E 断言 .port.block computed borderStyle=solid、.port.alert=dotted、事件标记属于
+    ●/▲/◆、#eng-loop 含 guard: L=、#eng-out 含 guard→sample、#eng-timer 含 fired='
   test_ids:
   - v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
   status: implemented
@@ -403,13 +424,15 @@ requirements:
   line_start: 138
   line_end: 150
   quote: 编号  模块          开关关闭时的效果 ... M11   control       不接受启用/禁用/热更新 Control 事件
-  architecture_capability: M1–M11 模块开关零成本关闭：M1–M5 配置/计划/快照节点不生成，M6 migration 关闭拒绝声明并剥离迁移，M7 observe 关闭不计指标/不落观测轨迹，M8 view
-    关闭不进渲染视图，M9 ui 关闭不进 UI 编译且禁止声明 ui，M10 persist 关闭不占快照树节点，M11 control 关闭忽略 ControlEvent
+  architecture_capability: M1–M11 模块开关零成本关闭：M1–M5 配置/计划/快照节点不生成，M6 migration 关闭拒绝声明并剥离迁移，M7
+    observe 关闭不计指标/不落观测轨迹，M8 view 关闭不进渲染视图，M9 ui 关闭不进 UI 编译且禁止声明 ui，M10 persist 关闭不占快照树节点，M11
+    control 关闭忽略 ControlEvent
   behavior_scenarios:
   - 默认 11 模块全开；M1/M2/M3/M4/M5 关闭时订阅/产出/定时/子体/快照条目为零
   - M6 migration=false 拒绝声明 migration；M7 observe=false 真实投递仍执行但无 counters/op_trace/deliveries
   - M8 view=false 不进工作台 runtime states/views；M9 ui=false 不进 canvas_bodies 且 manifest.ui=None
-  - M10 persist=false engine.snapshot()/restore() 不含该体；M11 control=false 收到 ControlEvent 状态不变、无产出；control=true 则状态+1并产出 ack
+  - M10 persist=false engine.snapshot()/restore() 不含该体；M11 control=false 收到 ControlEvent
+    状态不变、无产出；control=true 则状态+1并产出 ack
   negative_scenarios:
   - 关闭模块仍声明订阅/产出/定时/子体/ui/migration 均报 CMP-MOD-01
   - M9 ui 关闭但声明 ui 报 CMP-MOD-01
@@ -558,11 +581,13 @@ requirements:
   - ui 共性元素自动继承并可由模板插槽扩展
   negative_scenarios:
   - 不得删除模板元素
-  expected_observable: ui 共性元素自动继承并可由模板插槽扩展
+  expected_observable: 共性层固定 15 元素、个性层按 Resource 模板插槽纯函数填充；缺模板 VIS-TPL-01 拒绝；三阶段同源投影
   test_ids:
-  - v2/tests/unified/test_p2_compiler.py::test_compile_is_deterministic_and_plan_immutable
-  status: not-implemented
-  gap_note: 新的 Program 资源/UI 模板继承与插槽渲染未实现
+  - v2/tests/unified/test_p5_visual_layers.py::test_common_layer_is_fixed_pure_function_with_15_elements_and_personal_slots
+  - v2/tests/unified/test_p5_visual_layers.py::test_missing_or_unknown_visual_template_is_rejected
+  - v2/tests/unified/test_p5_visual_layers.py::test_three_stages_share_same_ui_source_and_program_meta_enforces_ui_required
+  - v2/tests/unified/test_p5_visual_layers.py::test_workbench_exposes_same_ui_visual_three_stages_in_http_state
+  status: implemented
 - requirement_id: RQ-DOC-TXT-20261211-5000DE
   doc: docs/deepseek_txt_20261211_5000de.txt
   line_start: 13
@@ -577,7 +602,7 @@ requirements:
   test_ids:
   - v2/tests/unified/test_p2_compiler.py::test_compile_is_deterministic_and_plan_immutable
   status: not-implemented
-  gap_note: P6 ui 三阶段同源渲染未实现
+  gap_note: 已具 ui 必填校验与同一 ui 字段三阶段同源投影及画布消费；100ms 强制同步与事件时间戳一致性证据未完成。
 - requirement_id: RQ-DOC-TXT-20261211-C3C7A3
   doc: docs/deepseek_txt_20261211_c3c7a3.txt
   line_start: 415
@@ -622,7 +647,8 @@ requirements:
   test_ids:
   - v2/tests/unified/test_arch_gate.py::test_core_boundary_artifact_hash_and_delete_check_really_reject
   status: not-implemented
-  gap_note: 最小自锁基线模块/核心哈希基线/arch_gate self-lock 五层自动检查已实现并通过（RQ-LOCK-BASELINE-AUTO-001）；高风险核心变更的 L5 人类审批和 ≥2 人签署尚未完成，不代签
+  gap_note: 最小自锁基线模块/核心哈希基线/arch_gate self-lock 五层自动检查已实现并通过（RQ-LOCK-BASELINE-AUTO-001）；高风险核心变更的
+    L5 人类审批和 ≥2 人签署尚未完成，不代签
 - requirement_id: RQ-DOC-TXT-20261212-200115
   doc: docs/deepseek_txt_20261212_200115.txt
   line_start: 21
@@ -719,15 +745,16 @@ requirements:
   line_start: 134
   line_end: 134
   quote: 3. 功能模块开关（每个模块独立开关，零成本关闭）
-  architecture_capability: 11 模块开关默认全开；关闭的 subscribe/produce/timer/children/migration/snapshot 零成本：配置不得有对应内容、计划不生成订阅/定时/产出条目、快照不生成槽位
+  architecture_capability: 11 模块开关默认全开；关闭的 subscribe/produce/timer/children/migration/snapshot
+    零成本：配置不得有对应内容、计划不生成订阅/定时/产出条目、快照不生成槽位
   behavior_scenarios:
   - 默认模块全部为真并生成订阅；关闭 subscribe/produce/timer/children 且无对应声明时计划无订阅/定时/产出条目
   - 关闭 snapshot 后 engine.snapshot()/restore() 均不为该体生成或读取快照槽
   negative_scenarios:
   - 关闭模块仍声明 subscribe/produce/timer/children/state.migration 编译报 CMP-MOD-01
   - 未知模块开关或非布尔开关报 CMP-MOD-01
-  expected_observable: ExecutionPlan.definition.modules 11 键布尔字典、plan.subscriptions/timers/effective_produce 为空、SnapshotStore.ids()
-    不含关闭 snapshot 的体
+  expected_observable: ExecutionPlan.definition.modules 11 键布尔字典、plan.subscriptions/timers/effective_produce
+    为空、SnapshotStore.ids() 不含关闭 snapshot 的体
   test_ids:
   - v2/tests/unified/test_p3_modules.py::test_default_modules_all_on_and_disabled_omit_plan_entries
   - v2/tests/unified/test_p3_modules.py::test_disabled_module_with_declared_content_rejected
@@ -738,7 +765,8 @@ requirements:
   line_start: 458
   line_end: 458
   quote: V10  复用机制（include/extends/mixin/macro/template/fragment）可用。
-  architecture_capability: G1 配置复用展开：include/extends/mixin/macro/template/fragment 以纯数据合并/占位替换实现，引用不越根且环引用拒绝
+  architecture_capability: G1 配置复用展开：include/extends/mixin/macro/template/fragment
+    以纯数据合并/占位替换实现，引用不越根且环引用拒绝
   behavior_scenarios:
   - extends 继承父 BodySpec 并合并 fragment/include 片段，当前配置覆盖差异
   - template 用 params 替换 ${title}，macro 声明 defaults 并按调用参数替换嵌套占位
@@ -758,15 +786,19 @@ requirements:
   line_start: 64
   line_end: 64
   quote: │ G6 │ 通用管线                  │ 校验→测试→生成→发布；四入口同源        │
-  architecture_capability: L1 纯配置元统一体 G1–G6 管线：配置复用加载→ProgramLibrary 资源协议→compile_plan 组合→确定性 JSON 产物→结构化校验问题→真实引擎测试；发布必须经独立配置候选事务
+  architecture_capability: L1 纯配置元统一体 G1–G6 管线：配置复用加载→ProgramLibrary 资源协议→compile_plan
+    组合→确定性 JSON 产物→结构化校验问题→真实引擎测试；发布必须经独立配置候选事务
   behavior_scenarios:
-  - 合法配置 validate 返回 ExecutionPlan/plan_hash；generate 两次输出相同 artifact_hash 与字节，仅生成 .plan.json 不含 .py
+  - 合法配置 validate 返回 ExecutionPlan/plan_hash；generate 两次输出相同 artifact_hash 与字节，仅生成
+    .plan.json 不含 .py
   - test 在隔离真实 Engine 安装计划，快照往返字节一致且 remove_body 后全部移除干净
   - pipeline 依 validate→generate→test 顺序返回各阶段结果
   negative_scenarios:
-  - 缺失 Program 资源/参数违反 paramSchema 时 validate 返回 ok=False 与结构化 code/where/layer，generate 拒绝产出
+  - 缺失 Program 资源/参数违反 paramSchema 时 validate 返回 ok=False 与结构化 code/where/layer，generate
+    拒绝产出
   - 配置候选发布后可用独立事务 token 回滚到发布前字节
-  expected_observable: ProgramMeta.validate/generate/test/pipeline 结构化 dict、确定性 canonical JSON 产物文件、ConfigTransaction 候选隔离发布与回滚
+  expected_observable: ProgramMeta.validate/generate/test/pipeline 结构化 dict、确定性 canonical
+    JSON 产物文件、ConfigTransaction 候选隔离发布与回滚
   test_ids:
   - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
   - v2/tests/unified/test_p3_program_meta.py::test_validate_reports_structured_problems_for_missing_resource_and_bad_params
@@ -777,7 +809,8 @@ requirements:
   line_start: 16
   line_end: 16
   quote: 人工操作界面是系统的第一入口。
-  architecture_capability: 可交互自由设计工作台最小真实闭环：无限画布平移缩放/卡片拖拽/右键新建删除/检查器编辑→隔离候选校验→真实引擎运行样本→原子发布/回滚；可视化按 schema 生成颜色、端口约束生成形状、流生成事件形状，并显示真实引擎循环/定时器/输出
+  architecture_capability: 可交互自由设计工作台最小真实闭环：无限画布平移缩放/卡片拖拽/右键新建删除/检查器编辑→隔离候选校验→真实引擎运行样本→原子发布/回滚；可视化按
+    schema 生成颜色、端口约束生成形状、流生成事件形状，并显示真实引擎循环/定时器/输出
   behavior_scenarios:
   - Chromium 打开工作台看到真实配置卡片；点击运行样本后显示真实六槽状态与输出事件
   - 检查器修改 limit 经候选校验更新 plan_hash；滚轮缩放改变画布 transform；右键画布新建第二个统一体
@@ -785,7 +818,8 @@ requirements:
   negative_scenarios:
   - limit=0 等非法配置在校验阶段被拒绝并显示失败，不进入发布
   - 未选中时删除按钮无目标不改变配置
-  expected_observable: HTTP /api/state|update|run|publish|rollback 返回真实配置/计划/运行时数据；Chromium DOM 卡片/状态条/引擎面板/动画连线随操作变化
+  expected_observable: HTTP /api/state|update|run|publish|rollback 返回真实配置/计划/运行时数据；Chromium
+    DOM 卡片/状态条/引擎面板/动画连线随操作变化
   test_ids:
   - v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
   status: implemented
@@ -797,14 +831,16 @@ requirements:
   architecture_capability: 资源线只由声明式 Program/schema/流契约资源组成：删除业务 Python 生成器（codegen_templates/behavior_catalog/operators/meta.codegen），ResourceLoader
     只按声明式 Program 资源解析并拒绝旧 fn/behavior.kind；元统一体门面不含 seal/ui/codegen 越界依赖
   behavior_scenarios:
-  - ResourceLoader.keys 含声明式 operator.window_guard，protocol_view 提供 8 字段协议；operator_layer_check 接受声明式 fn 引用
+  - ResourceLoader.keys 含声明式 operator.window_guard，protocol_view 提供 8 字段协议；operator_layer_check
+    接受声明式 fn 引用
   - arch_gate core-boundary/artifact-hash/delete-check 全部 0 failures
   negative_scenarios:
-  - 旧 behavior.kind 配置被 validate_behavior/operator_layer_check 报 CFG-BEHAVIOR-REMOVED 拒绝
+  - 旧 behavior.kind 配置被 validate_behavior/operator_layer_check 报 CFG-BEHAVIOR-REMOVED
+    拒绝
   - 旧 sdk.factor.ma20 等非声明式 fn 在 ResourceLoader.lookup 报 KeyError 拒绝
   - 旧业务生成器文件若重新出现则删除检验失败
-  expected_observable: 待删文件不存在；workbench 返回结构化 CFG-BEHAVIOR-REMOVED 错误；ResourceLoader 协议字段完整且拒绝未知 fn；meta_body.py 无越界 import
-    且行数 <60
+  expected_observable: 待删文件不存在；workbench 返回结构化 CFG-BEHAVIOR-REMOVED 错误；ResourceLoader
+    协议字段完整且拒绝未知 fn；meta_body.py 无越界 import 且行数 <60
   test_ids:
   - v2/tests/unified/test_p4_resource_declarative_boundary.py::test_legacy_business_generators_deleted_and_gates_pass
   - v2/tests/unified/test_p4_resource_declarative_boundary.py::test_workbench_rejects_behavior_kind_and_checks_declarative_resources
@@ -819,12 +855,13 @@ requirements:
   architecture_capability: 工作台右键空白完整菜单：新建统一体/事件/流/函数/分组/层/便签七类均由隔离候选目录真实文件创建，并在设计元素面板可见
   behavior_scenarios:
   - Chromium 右键画布依次点击 ctx-new/ctx-event/ctx-stream/ctx-function/ctx-group/ctx-layer/ctx-note
-  - 新统一体生成可校验卡片；事件/函数/分组/层/便签落盘 candidate 目录并在 /api/state design 与侧栏显示；新流进入 streams 并在画布契约列表出现
+  - 新统一体生成可校验卡片；事件/函数/分组/层/便签落盘 candidate 目录并在 /api/state design 与侧栏显示；新流进入 streams
+    并在画布契约列表出现
   negative_scenarios:
   - 未知新建类型或非法名称（含路径穿越 .. / \\）被拒绝且不写文件
   - 右键菜单项不得只隐藏不创建真实文件
-  expected_observable: '/api/create 返回 artifact 与更新后的 state；candidate 对应 events/streams/functions/groups/layers/notes 文件存在；Chromium
-    侧栏 #structures 文本包含 events/functions/groups/layers/notes'
+  expected_observable: '/api/create 返回 artifact 与更新后的 state；candidate 对应 events/streams/functions/groups/layers/notes
+    文件存在；Chromium 侧栏 #structures 文本包含 events/functions/groups/layers/notes'
   test_ids:
   - v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
   status: implemented
@@ -833,8 +870,9 @@ requirements:
   line_start: 462
   line_end: 466
   quote: 元自锁本身也需要保护。这会无限递归。解法：最小自锁基线。 ... 规模 ≤200 行
-  architecture_capability: 最小自锁基线（158 行，≤200）：L1 冻结类型锁（6 骨架/8 协议/11 模块/8 信封/4 定时/8 资源方法）、L2 核心哈希基线+meta import 白名单+B 禁止清单扫描、L3
-    行为证据目录检查、L4 运行时信封/定时断言；L5 人工审批如实标 pending 不代签
+  architecture_capability: 最小自锁基线（158 行，≤200）：L1 冻结类型锁（6 骨架/8 协议/11 模块/8 信封/4 定时/8
+    资源方法）、L2 核心哈希基线+meta import 白名单+B 禁止清单扫描、L3 行为证据目录检查、L4 运行时信封/定时断言；L5 人工审批如实标
+    pending 不代签
   behavior_scenarios:
   - 真实仓库 run_self_lock 返回 failures=[]、approval_pending=true、uncovered 含 L5 人工审批未完成
   - arch_gate self-lock 输出 GateReport 且通过；基线覆盖 15 个核心文件哈希

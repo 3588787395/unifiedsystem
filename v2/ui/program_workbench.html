@@ -71,11 +71,18 @@ function render(st){
   const sub=body.subscribe?.[0]||{}, prod=body.produce?.[0]||{}; const sc=streamContract(sub.stream).schema||'none';
   d.style.setProperty('--schema-color',schemaColor(sc));
   const rt=(S.runtime.states||{})[body.id]||{}; const cnt=rt.L?.count??0, limit=body.params?.limit??1;
+  const V=body.visual?.stages?.canvas?.common||{}, P=body.visual?.stages?.canvas?.personal||{slots:[]};
+  const modsHtml=Object.entries(V.C11?.modules||{}).map(([k,v])=>`<span class="mod ${v===false?'dim':''}">${k}</span>`).join('');
+  const slotsHtml=(P.slots||[]).map(sl=>`<div><span>${sl.label}</span> <b>${sl.value==null?'—':(typeof sl.value==='object'?JSON.stringify(sl.value):String(sl.value))}</b></div>`).join('');
   d.innerHTML=`<h3>${body.ui?.title||body.id}</h3><div class="meta">${body.id} · ${body.fn}</div>
+   <div class="meta common-row"><span class="role-tag">${V.C2?.role||'—'}</span> <span class="timer-badge">⏱ ${(V.C5?.timers||[]).length||'—'}</span> <span class="test-dot ${V.C6?.status||'green'}">●</span> <span class="desc-icon">${V.C7?.icon||'⚙'}</span> <span class="problem-badge">⚠${V.C10?.count??0}</span> <span class="snapshot-ver">v${V.C14?.snapshot_version||'—'}</span></div>
    <div class="meta">数据类型 <span class="tag" style="border-color:${schemaColor(sc)};color:${schemaColor(sc)}">${sc}</span> 事件形状 ${eventShape(sub.stream)}</div>
    <div class="ports"><span class="port ${portClass(sub.backpressure)}">IN ${sub.stream||'—'} ${eventShape(sub.stream)}</span><span class="port ${portClass(prod.payload==='delta'?'drop':'block')}">OUT ${prod.stream||'—'}</span></div>
    <div class="statebar"><i style="width:${Math.min(100,Math.max(0,Math.abs(cnt)/Math.max(1,Math.abs(limit))*100))}%"></i></div>
-   <div class="state-summary">state: ${JSON.stringify(rt.L||{})}</div>`;
+   <div class="state-summary">state: ${JSON.stringify(rt.L||{})}</div>
+   <div class="personal">${slotsHtml}</div>
+   <div class="module-strip">${modsHtml}</div>
+   <div class="meta card-bottom"><span class="contract-icon">FP2</span> <span class="fn-label">fn:${V.C9?.fn||body.fn}</span> <button class="fold-btn" type="button">${V.C12?.foldable?'▾ 折叠':'—'}</button></div>`;
   canvas.appendChild(d);
  }
  drawLinks(); renderInspector(); renderEngine(); renderProblems(); renderStructures();

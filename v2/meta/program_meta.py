@@ -81,6 +81,9 @@ class ProgramMeta:
                 problems.append(_problem(exc.code, exc.where, str(exc), "G3"))
             except Exception as exc:
                 problems.append(_problem("GOV-META-01", "compile", f"{type(exc).__name__}: {exc}", "G3"))
+        if plan is not None and cfg is not None:
+            from .visual import check_visual_contracts
+            problems.extend(check_visual_contracts(cfg))
         if plan is not None and library is not None:
             try:
                 bodies = build_program_bodies(plan, library)

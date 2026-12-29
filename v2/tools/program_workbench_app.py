@@ -78,10 +78,22 @@ class WorkbenchSession:
         report = self.candidate.validate()
         cfg = report.get("cfg") if report.get("ok") else self._safe_cfg()
         self.last_issue = list(report.get("issues") or [])
+        canvas_bodies = [b for b in _clean(cfg.get("bodies") or []) if not (isinstance(b, dict) and isinstance(b.get("modules"), dict) and (b["modules"].get("ui") is False or b["modules"].get("view") is False))]
+        try:
+            from ..meta.visual import VisualTemplateError, build_stages, load_visual_templates
+            templates = load_visual_templates()
+            for b in canvas_bodies:
+                try:
+                    b["visual"] = build_stages(b, templates, self.runtime_view, self.last_issue, bool(report.get("ok")))
+                except VisualTemplateError as exc:
+                    b["visual"] = {"error": str(exc)}
+        except Exception as exc:
+            for b in canvas_bodies:
+                b["visual"] = {"error": f"{type(exc).__name__}: {exc}"}
         return {
             "config_dir": str(self.config_dir),
             "bodies": _clean(cfg.get("bodies") or []),
-            "canvas_bodies": [b for b in _clean(cfg.get("bodies") or []) if not (isinstance(b, dict) and isinstance(b.get("modules"), dict) and (b["modules"].get("ui") is False or b["modules"].get("view") is False))],
+            "canvas_bodies": canvas_bodies,
             "runtime_view_bodies": [b.get("id") for b in (cfg.get("bodies") or []) if isinstance(b, dict) and not (isinstance(b.get("modules"), dict) and b.get("modules", {}).get("view") is False)],
             "streams": _clean(cfg.get("streams") or []),
             "events": _clean(cfg.get("events") or []),
