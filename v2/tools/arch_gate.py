@@ -56,6 +56,13 @@ DELETED_REQUIRED_ABSENT = [
     "v2/resources/behavior_catalog.json",
     "v2/resources/operators.py",
     "v2/pipeline.py",
+    "v2/tools/lock.py",
+    "v2/tools/static_audit.py",
+    "v2/tools/claims_audit.py",
+    "v2/tools/human_review_packet.py",
+    "v2/tools/test_first_gate.py",
+    "v2/tools/test_layers_report.py",
+    "v2/tools/verify_staged.py",
 ]
 
 
