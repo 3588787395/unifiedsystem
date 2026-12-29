@@ -1,8 +1,8 @@
 {
   "schema": "v2.stable-review.reproduce-expected.v1",
   "status": "captured",
-  "captured_from_commit": "stable-candidate-r60",
-  "command": "git clone <repo> /tmp/r60_clone && cd /tmp/r60_clone && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r60home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 python3 v2/hooks/install.py && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r60home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 bash v2/evidence/stable-review/reproduce.sh",
+  "captured_from_commit": "stable-candidate-r61",
+  "command": "git clone <repo> /tmp/r61_clone && cd /tmp/r61_clone && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r61home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 python3 v2/hooks/install.py && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r61home PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 bash v2/evidence/stable-review/reproduce.sh",
   "prerequisites": [
     "clean clone with .git",
     "python3 v2/hooks/install.py (clone does not inherit .git/hooks)",
@@ -39,7 +39,7 @@
     "v10_limit_ms": 25.0,
     "v10_all_under_limit": true,
     "pytest_rc": 0,
-    "pytest_passed": 993,
+    "pytest_passed": 994,
     "independence_decisions_checked": 49,
     "claims_total": 404,
     "claims_pass": 400,
@@ -51,35 +51,11 @@
     "v10_first_attempt_spike_recovery_recorded": true
   },
   "notes": [
-    "R60 承接 VERDICT-103-r59-program-audit 与 mentor-r59-audit-20261229 可工程闭环项：N1/M59-03 G5 探针三层路径+递归 JS 扫描+隔离重跑+防漂移 pytest；N2/M59-08 活动 prose 旧路径修正（金句 #381 引文行保留+活动注记）；M59-04 checklist/tasks 真实 LOCK_MISMATCH 106；M59-05 pointer 口径冲突修正；M59-09 lock.py 锁红 approval_coverage 对照+回归测试；N3 V10 探针预热/最多 5 批采样/首跑尖峰恢复；audit README 登记 VERDICT-103 与导师 R59 审核原件（原件不改）。",
-    "R60 clean-clone 实测（提交 c530c354）：全量 pytest 993 passed / 0 failed / 0 errors（407.82s），unittest 11 OK，layers L1=12/L2=3/L3=30/L4=62/L5=3，independence 49/0，external WAITING_EXTERNAL_INPUT，V10 首批尖峰 33.17ms 于第 2 批恢复（所选批 max 15.63ms / 中位 15.15ms，30/30 <25ms），锁带基线 LOCK_MISMATCH 106 项（历史锁未重封，P0 人类审批项，不伪造 LOCK_OK）。",
-    "稳定版仍 FAIL：人类终审、外部 G1/G2、R60 托管 CI/v2-seal、冻结核心其它改动人类书面审批开放；AI 审批不代签人类。"
+    "R61 承接 VERDICT-104-r60-final 可工程闭环项：P2-NOTE-1 `v2/spec.md:268` 历史快照末尾跨层当前口径注记（不改历史事实/引文，保持行号与 404 条金句校验）；P2-NOTE-2 `lock.py` 无基线优先 `reason_class=baseline_missing`（fail-closed exit 1）并保留并列磁盘差量口径，checklist/tasks 措辞统一并补回归/CLI 测试；P2-LIM-2 本机 Chromium 完整走查证据 `v2/evidence/h-wb-r61-20261229/`（H 25/25、WB 14/14、VIZ 4/4、console/page error 0、exit 0；lead 侧最新证据，不冒充 reviewer 独立回放）；audit README 登记 VERDICT-104 原件/MANIFEST/rerun 入仓（原件不改字节）。",
+    "待 clean-clone r61 复跑后按真实输出重录归一化基线与哈希；预期 994 passed、unittest 11、layers L1=12/L2=3/L3=30/L4=62/L5=3、independence 49/0、external WAITING_EXTERNAL_INPUT、V10 至少一批 30 轮 <25ms（最多 5 批并记录首跑尖峰恢复）；锁带基线如实记录 LOCK_MISMATCH（lock_rc=1，106 项，历史锁未重封，属 P0 人类审批项，不伪造 LOCK_OK）；不重封 seal.lock.json、不代签人类审批。",
+    "稳定版仍 FAIL：人类终审、外部 G1/G2、R57–R61 托管 CI/v2-seal、8 项 pending 决策、冻结核心其它改动人类书面审批开放；AI 审批不代签人类。"
   ],
-  "candidate_commit": "c530c354e17b7ef6a1046a198d953668fccd4f9a",
-  "commit_equivalence_note": "R60 clean-clone 实测提交 c530c354e17b7ef6a1046a198d953668fccd4f9a（源码修复提交）；后续基线/归档证据同步提交的代码/配置/锁/测试完全一致，差异仅证据同步（归一化基线/expected/终审包文本/MANIFEST/pointer/README/KNOWN/tasks/claims 哈希/test-first-manifest/ci 结果/R60 notes）与 r60 只读归档；最终 stable-candidate-r60 tag 与 HEAD 以 git rev-parse 实测为准。",
-  "baseline_status": "captured_clean_clone_r60",
-  "clean_clone_actual": {
-    "pytest_passed": 993,
-    "pytest_seconds": 407.82,
-    "unittest_ran": 11,
-    "unittest_seconds": 4.688,
-    "v10_attempts_used": 2,
-    "v10_first_attempt_all_under_limit": false,
-    "v10_first_attempt_max_ms": 33.1729,
-    "v10_first_attempt_spike_recovered": true,
-    "v10_transient_spikes_recovered": true,
-    "v10_chosen_max_ms": 15.6328,
-    "v10_median_of_attempt_medians_ms": 15.1501,
-    "lock_rc": 1,
-    "lock_diff_files": 106,
-    "layers": {
-      "L1": 12,
-      "L2": 3,
-      "L3": 30,
-      "L4": 62,
-      "L5": 3
-    },
-    "independence_decisions_checked": 49,
-    "external_ref_status": "WAITING_EXTERNAL_INPUT"
-  }
+  "candidate_commit": "pending_r61_source_commit",
+  "commit_equivalence_note": "R61 clean-clone 实测提交为源码修复提交；后续基线/归档证据同步提交的代码/配置/锁/测试完全一致，差异仅证据同步（归一化基线/expected/终审包文本/MANIFEST/pointer/README/KNOWN/tasks/claims 哈希/test-first-manifest/ci 结果/R61 notes）与 r61 只读归档；最终 stable-candidate-r61 tag 与 HEAD 以 git rev-parse 实测为准。",
+  "baseline_status": "pending_r61_clean_clone_reproduce"
 }

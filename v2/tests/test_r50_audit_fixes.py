@@ -51,12 +51,24 @@ def test_p1_5_lock_status_json_report_and_reason_classes(monkeypatch, tmp_path):
     sys.path.insert(0, str(V2 / "tools"))
     import lock
 
-    # 磁盘已改而锁未重封
+    # 磁盘已改而锁未重封（须有可信基线对照）
+    monkeypatch.setattr(lock, "baseline_lock", lambda: ({}, "test 基线"))
     monkeypatch.setattr(lock, "verify", lambda: (1, ["core/core/protocol.py"]))
     monkeypatch.setattr(lock, "diff_against_lock", lambda *a, **k: {"core": ["core/protocol.py"]})
     rep = lock.status_report()
     assert rep["exit_code"] == 1 and rep["reason_class"] == "disk_changed_lock_not_resealed"
     assert rep["reason_zh"] == "磁盘已改而锁未重封" and "v2/core/protocol.py" in rep["diff_files"]
+    assert rep["reason_detail"]["baseline_status"] == "present"
+    # 无基线时 fail-closed 优先归 baseline_missing，同时并列磁盘差量（不得误称锁通过）
+    monkeypatch.setattr(lock, "baseline_lock", lambda: (None, "缺少可信基线，无法校验锁差量（fail-closed）"))
+    rep_missing = lock.status_report()
+    assert rep_missing["exit_code"] == 1 and rep_missing["status"] == "LOCK_MISMATCH"
+    assert rep_missing["reason_class"] == "baseline_missing"
+    assert "无法比对" in rep_missing["reason_zh"] and "磁盘已改而锁未重封" in rep_missing["reason_zh"]
+    assert rep_missing["reason_detail"]["disk_change_reason_class"] == "disk_changed_lock_not_resealed"
+    assert "v2/core/protocol.py" in rep_missing["diff_files"]
+    assert rep_missing["approval_coverage"][0]["file"] == "core/protocol.py"
+    monkeypatch.setattr(lock, "baseline_lock", lambda: ({}, "test 基线"))
     # 锁已重封但改动无审批单
     monkeypatch.setattr(lock, "verify", lambda: (1, ["tracked/config/bodies/x/body.yaml: 锁的变化未经批准"]))
     monkeypatch.setattr(lock, "diff_against_lock", lambda *a, **k: {})
@@ -79,6 +91,25 @@ def test_p1_5_lock_status_json_report_and_reason_classes(monkeypatch, tmp_path):
     data = json.loads(proc.stdout)
     assert {"exit_code", "diff_files", "reason_class", "reason_zh", "recommended_action", "status"}.issubset(data)
     assert proc.returncode == data["exit_code"]
+
+
+def test_p1_5_lock_cli_no_baseline_reports_baseline_missing_not_disk_ok():
+    """R61 P2-NOTE-2：无 V2_BASELINE_LOCK 时 CLI 仍 fail-closed exit=1，reason_class=baseline_missing；
+    若磁盘同时存在差量，并列保留 disk_change_reason_class=disk_changed_lock_not_resealed，不得误称锁通过。"""
+    import os
+    env = dict(os.environ)
+    env.pop("V2_BASELINE_LOCK", None)
+    proc = subprocess.run([PY, str(V2 / "tools" / "lock.py"), "status", "--json"],
+                          capture_output=True, text=True, env=env)
+    data = json.loads(proc.stdout)
+    assert proc.returncode == 1 and data["exit_code"] == 1 and data["status"] == "LOCK_MISMATCH"
+    assert data["reason_class"] == "baseline_missing" and "无法比对" in data["reason_zh"]
+    detail = data["reason_detail"]
+    assert detail["baseline_status"] == "missing"
+    if data["diff_files"]:
+        assert detail["disk_change_reason_class"] == "disk_changed_lock_not_resealed"
+        assert "磁盘已改而锁未重封" in data["reason_zh"]
+        assert detail["disk_diff_files"] == data["diff_files"]
 
 
 def test_p1_6_progress_archive_four_files(tmp_path):

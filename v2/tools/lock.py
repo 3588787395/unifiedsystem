@@ -642,6 +642,37 @@ def status_report() -> dict[str, Any]:
             "unreadable_files": unreadable,
             "approval_coverage": approval_coverage(rows),
         }
+    baseline, baseline_note = baseline_lock()
+    if code == 1 and baseline is None:
+        rows = disk_rows or _baseline_delta_rows()
+        diffs = rows
+        disk_diff_files = [("v2/" + r["file"]) if r["group"] != "__nolock__" else "v2/locks/seal.lock.json" for r in disk_rows]
+        diff_files = [("v2/" + r["file"]) if r["group"] != "__nolock__" else "v2/locks/seal.lock.json" for r in rows]
+        reason_class = "baseline_missing"
+        reason_zh = "缺少可信基线，无法比对锁差量（fail-closed）"
+        if disk_rows:
+            reason_zh += f"；同时磁盘有 {len(disk_rows)} 项与 seal.lock 的差量（磁盘已改而锁未重封）"
+        action = "设置 V2_BASELINE_LOCK 指向被审对象之外的可信基线后重跑；同时按 diff_files 复验并走 seal（冻结/追踪组须附双签审批单）或还原磁盘改动"
+        return {
+            "exit_code": 1,
+            "status": "LOCK_MISMATCH",
+            "diff_files": diff_files,
+            "diffs": diffs,
+            "groups": sorted({str(r.get("group")) for r in diffs if r.get("group")}),
+            "reason_class": reason_class,
+            "reason_zh": reason_zh,
+            "recommended_action": action,
+            "problems": problems,
+            "unreadable_files": [],
+            "reason_detail": {
+                "baseline_status": "missing",
+                "baseline_note": baseline_note,
+                "disk_change_reason_class": "disk_changed_lock_not_resealed" if disk_rows else None,
+                "disk_diff_files": disk_diff_files,
+                "baseline_diff_files": diff_files,
+            },
+            "approval_coverage": approval_coverage(diffs),
+        }
     if disk_rows:
         diff_files = [("v2/" + r["file"]) if r["group"] != "__nolock__" else "v2/locks/seal.lock.json" for r in disk_rows]
         reason_class, reason_zh = "disk_changed_lock_not_resealed", "磁盘已改而锁未重封"
@@ -678,6 +709,11 @@ def status_report() -> dict[str, Any]:
         "recommended_action": action,
         "problems": problems,
         "unreadable_files": [],
+        "reason_detail": {
+            "baseline_status": "present" if baseline is not None else "missing",
+            "baseline_note": baseline_note,
+            "disk_change_reason_class": "disk_changed_lock_not_resealed" if reason_class == "disk_changed_lock_not_resealed" else None,
+        },
         "approval_coverage": approval_coverage(diffs) if diffs else [],
     }
 

@@ -108,7 +108,7 @@
   - [x] 验收 C6
 
 **阶段 1 退出**：C1–C6 全过；主路径 ≤2000 行；引擎相对冻结锁零改动（判据见 `v2/spec.md` §10）。阶段 1 程序门禁在 R50/R51 候选上由 `pytest -q v2/tests/test_stage1_vertical.py v2/tests/test_pipeline_e2e.py v2/tests/test_st2_six_names.py` 实测 30 passed 复核；独立审核/稳定治理门禁仍按下方口径保持开放，不因测试全绿冒充稳定版通过。
-> **历史复验快照（2026-12-21 R52 实测；仅历史记录，不代表当前 R60 锁事实）**：当时候选基线为 `stable-candidate-r52`（R52 VERDICT-78 修复：claims #1–#200、清单入仓、audit README 与动态 VERDICT 审计同步；上一候选 `stable-candidate-r51`=`1ff82cb`，历史 `stable-candidate-r50`=`4462c1d`），当时 `seal.lock.json` 与磁盘七组一致，带基线 `V2_BASELINE_LOCK=v2/evidence/r24/base-lock-before-r24.json python v2/tools/lock.py status` 为历史一致（exit 0），不带基线 fail-closed `baseline_missing` exit 1。**当前（2026-12-29 R60）带基线/不带基线均为 LOCK_MISMATCH exit 1 / 106 项差异（磁盘已改而锁未重封，待人类审批与重封，不得把历史一致当当前通过）**；`HEAD 4b394f1` / VERDICT-42 的复验是 2026-12-20 历史快照，2026-12-18 的 8 MISMATCH 仅作历史时点。阶段/稳定版仍不得宣称完成：固定 reviewer、外部 G1/G2、人类终审未闭环。
+> **历史复验快照（2026-12-21 R52 实测；仅历史记录，不代表当前 R61 锁事实）**：当时候选基线为 `stable-candidate-r52`（R52 VERDICT-78 修复：claims #1–#200、清单入仓、audit README 与动态 VERDICT 审计同步；上一候选 `stable-candidate-r51`=`1ff82cb`，历史 `stable-candidate-r50`=`4462c1d`），当时 `seal.lock.json` 与磁盘七组一致，带基线 `V2_BASELINE_LOCK=v2/evidence/r24/base-lock-before-r24.json python v2/tools/lock.py status` 为历史一致（exit 0），不带基线 fail-closed `baseline_missing` exit 1。**当前（2026-12-29 R61）带基线= LOCK_MISMATCH exit 1 / 106 项差异 / reason_class=disk_changed_lock_not_resealed；不带基线= LOCK_MISMATCH exit 1 / reason_class=baseline_missing（缺可信基线无法比对，同时列出磁盘差量 106 项并保留 disk_change_reason_class=disk_changed_lock_not_resealed）（磁盘已改而锁未重封，待人类审批与重封，不得把历史一致当当前通过）**；`HEAD 4b394f1` / VERDICT-42 的复验是 2026-12-20 历史快照，2026-12-18 的 8 MISMATCH 仅作历史时点。阶段/稳定版仍不得宣称完成：固定 reviewer、外部 G1/G2、人类终审未闭环。
 
 ## 阶段 2 · 协议全空间（语义完备试验系统，硬门禁）
 
@@ -127,7 +127,7 @@
 - [~] T2-7 UI/无 UI 同源验证（快照互通）
 - [x] T2-8 行为等价比对（手写 vs 生成字节一致）—— R8 生成物哈希/语义复核完成
 
-**阶段 2 退出**：15 语义+10 场景全过；6 统一体全部由元统一体生成；删除检验通过；引擎零改动（**相对冻结锁**，带基线 `V2_BASELINE_LOCK=v2/evidence/r24/base-lock-before-r24.json python v2/tools/lock.py status` 于 2026-12-21 历史时点为锁一致，不代表当前；**当前 R60 为 LOCK_MISMATCH exit 1 / 106 项，磁盘已改锁未重封，待人类审批与重封**）；元统一体 diff=0（同上判据）。硬门禁仍不得宣称通过：固定 reviewer/人类终审、外部 G1/G2、P1-E `signal_pool` 子体独立化待裁决。
+**阶段 2 退出**：15 语义+10 场景全过；6 统一体全部由元统一体生成；删除检验通过；引擎零改动（**相对冻结锁**，带基线 `V2_BASELINE_LOCK=v2/evidence/r24/base-lock-before-r24.json python v2/tools/lock.py status` 于 2026-12-21 历史时点为锁一致，不代表当前；**当前 R61 为 LOCK_MISMATCH exit 1 / 106 项，磁盘已改锁未重封，待人类审批与重封**）；元统一体 diff=0（同上判据）。硬门禁仍不得宣称通过：固定 reviewer/人类终审、外部 G1/G2、P1-E `signal_pool` 子体独立化待裁决。
 
 ## 阶段 3 · 业务铺开（收编与横向扩展，硬门禁）
 
@@ -175,7 +175,7 @@
 
 | 阶段 | 验证内容 | 通过标准 | 门禁 |
 |---|---|---|---|
-| 阶段 0 | 引擎/种子/协议/schema 单测 | 全绿 | 时点通过；当前 R60 带基线锁校验为 LOCK_MISMATCH exit 1 / 106 项（磁盘已改锁未重封，待人类审批与重封）；2026-12-21 的锁一致记录与历史 VERDICT-42 为旧时点 |
+| 阶段 0 | 引擎/种子/协议/schema 单测 | 全绿 | 时点通过；当前 R61 带基线锁校验为 LOCK_MISMATCH exit 1 / 106 项（磁盘已改锁未重封，待人类审批与重封）；2026-12-21 的锁一致记录与历史 VERDICT-42 为旧时点 |
 | 阶段 1 | C1–C6 六条标准 | 6/6 | 硬门禁（时点通过；当前用锁校验未过，须复验） |
 | 阶段 2 | 15 语义 + 10 场景 + 删除检验 | 全过 | 硬门禁（内部测试/探针部分满足；外部/人类终审未闭，不得宣称验收通过） |
 | 阶段 3 | 收编完成 + CI R1-R7 + 回归 | 全过 | 硬门禁 |
@@ -183,7 +183,7 @@
 
 > 本清单只覆盖阶段 0–4（任务书顺序，C1）。v12 阶段的 ST5（H1–H25 + 流替换 + 审计）与 ST6（性能基线 + 自举回归）未列入本清单，属 v12 定义、不由任务书阶段顺序承接。
 > 
-> 当前基准（2026-12-29 R60）：带基线 `V2_BASELINE_LOCK=v2/evidence/r24/base-lock-before-r24.json python v2/tools/lock.py status` = **LOCK_MISMATCH exit 1 / diff_files=106 项**（新增 60 / 修改 40 / 删除 6；磁盘已改而锁未重封，待人类审批与重封，不得记为锁通过）；S9/T2-8 内部证据通过；阶段 2/稳定版因锁未重封、外部 G1/G2、固定 reviewer 与人类终审未闭，不能宣称验收通过。不带基线的 `lock.py status` 按设计 fail-closed exit 1（缺可信基线）；2026-12-21 的锁一致记录仅为历史快照。
+> 当前基准（2026-12-29 R61）：带基线 `V2_BASELINE_LOCK=v2/evidence/r24/base-lock-before-r24.json python v2/tools/lock.py status` = **LOCK_MISMATCH exit 1 / diff_files=106 项**（新增 60 / 修改 40 / 删除 6；磁盘已改而锁未重封，待人类审批与重封，不得记为锁通过）；S9/T2-8 内部证据通过；阶段 2/稳定版因锁未重封、外部 G1/G2、固定 reviewer 与人类终审未闭，不能宣称验收通过。不带基线的 `lock.py status` 按设计 fail-closed exit 1 / `reason_class=baseline_missing`（缺可信基线无法比对；若磁盘已改则同时列出 diff_files 并保留 `disk_change_reason_class=disk_changed_lock_not_resealed`）；2026-12-21 的锁一致记录仅为历史快照。
 
 
 - R53：修复 VERDICT-82；R53 #201–#256 清单入仓、claims #1–#256（252 PASS/4 OPEN）、`stable-candidate-r53` 候选同步；稳定版仍 FAIL。
@@ -198,3 +198,4 @@
 - R58：承接 VERDICT-101-r57-final 残留可闭环项：audit README 登记 VERDICT-101 原件/MANIFEST；P2-1 修复 `v2/engine/envelope.py::freeze` 并发快照复制+锁并新增回归测试，WB12 改轮询，隔离连续两次走查 H 25/25、WB 14/14、VIZ 4/4、exit 0、console/page error 0（证据 `v2/evidence/h-wb-r119-20261229/` 与 `r58-rerun/`）；P2-2 前端物理拆分评估范围过大如实保留并落盘可执行方案 `v2/docs/6-前端物理拆分方案.md`（`physical_split=false`）；P2-3 第二次 clean-clone 复跑与 expected 基线比对刷新；候选 `stable-candidate-r58` 同步；冻结核心其它改动/人类审批/外部向量/托管 CI 仍不越权不代签，稳定版仍 FAIL。
 - R59：承接 VERDICT-102-r58-final 复核结论收尾：audit README 登记 VERDICT-102 原件/MANIFEST（原件未改）；清理 reviewer 遗留服务进程持有的 FUSE 运行期残留 `v2/runtime/.fuse38482907617735`（非证据）；按 `v2/docs/6-前端物理拆分方案.md` 完成 P2-2 V7–V11 前端三层物理拆分（9 文件迁入 `terminal/static/renderer`、`design_workbench`、`living_manual`，`physical_split=true`，`server.py` 保留 `/`、`/index.html` 兼容映射，活动引用/归属表/测试/test-first 清单同步，历史原件与 `seal.lock.json`/审批不改）；刷新 claims/test-first/test-layers/reproduce 证据哈希链；全量 pytest 991 passed、0 failed/0 error，正式门禁全绿；候选 `stable-candidate-r59` 同步；稳定版仍 FAIL（人类终审/外部 G1G2/R59 托管 CI/冻结核心人类书面审批开放）。
 - R60：承接 VERDICT-103-r59-program-audit 与 mentor-r59-audit-20261229 中可工程闭环项：①N1/M59-03 修复 G5 纯配置探针旧扁平路径与 glob 非递归（改读 `design_workbench/index.html`、`design_workbench/workbench.js`、`renderer/terminal.js` 等三层新路径并递归扫描静态 JS），隔离副本重跑刷新 `probe-result-g5.json` 并新增防漂移 pytest；②N2/M59-08 活动文档 prose 旧扁平静态文件名改为三层路径（历史原文/历史 sealed 快照保留）；③M59-04 checklist/tasks 旧 LOCK_OK 基线口径改为当前真实 `LOCK_MISMATCH exit 1 / diff_files=106 项`（磁盘已改锁未重封，不伪通过；R60 因修改 tracked 工具 doc_drift_audit.py/v10_latency_probe.py 由 104 增至 106）；④M59-05 修正 `CANDIDATE-POINTER.json` 三处口径冲突（`hosted_archive=null` 与 p0c 文案一致、`invalidated_by` 不排除 tag 的合法仅归档子提交 HEAD）；⑤M59-09 修复 `lock.py verify()` 锁红提前 return 短路审批覆盖对照，`status --json` 输出逐差量文件 `approval_coverage` 并补回归测试；⑥N3 V10 探针新增冷启动预热、每批预热 10 轮、最多 5 批采样并如实记录首跑尖峰/恢复与各批中位数；⑦audit README 登记 VERDICT-103 与 mentor-r59-audit 原件（审核原件不改字节）；刷新 claims/test_first/test-layers/reproduce 基线与哈希链/MANIFEST/pointer；候选 `stable-candidate-r60` 同步；全量 pytest 993 passed、0 failed/0 error，正式门禁全绿；clean-clone 基线与 r60 归档按实测；冻结核心/人类审批/外部向量/托管 CI 不越权不代签，稳定版仍 FAIL。
+- R61：承接 VERDICT-104-r60-final 可工程闭环项：①P2-NOTE-1 `v2/spec.md:268` 2026-12-21 历史快照末尾补“当前口径见 §10 与三层归属表”跨层注记（不改写历史事实/引文，保持行号与 404 条金句校验通过）；②P2-NOTE-2 `v2/tools/lock.py status_report()` 无基线优先 `reason_class=baseline_missing`（缺可信基线无法比对，fail-closed exit=1），若磁盘同时有差量则报告继续列出 diff_files 并在 `reason_detail` 保留 `disk_change_reason_class=disk_changed_lock_not_resealed`，`checklist.md`/`tasks.md` 表述统一并补回归/CLI 测试；③P2-LIM-2 补本机 Chromium 完整走查 H25/WB14/VIZ4 证据 `v2/evidence/h-wb-r61-20261229/`（H 25/25、WB 14/14、VIZ 4/4、console/page error 0、exit 0，标明 lead 侧最新证据、不冒充 reviewer 独立回放）；④audit README 登记 VERDICT-104 原件/MANIFEST/rerun 入仓（原件不改字节）；刷新 claims/test_first/test-layers/reproduce 基线与哈希链/MANIFEST/pointer；全量 pytest **994 passed**、0 failed/0 error，正式门禁全绿；候选 `stable-candidate-r61` 同步；clean-clone 基线与 r61 归档按实测；冻结核心/人类审批/外部向量/托管 CI 不越权不代签，稳定版仍 FAIL。

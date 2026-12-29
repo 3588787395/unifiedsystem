@@ -1,0 +1,21 @@
+R60 clean-clone 独立核验（隔离克隆 /tmp/ep104-clone，tag stable-candidate-r60 = 1a4ac234b7fa08aeb9aa1af42e6adfc3b5a604b5）
+==========================================================
+克隆方式：git clone --branch stable-candidate-r60（本地路径）；HEAD = 1a4ac23 R60: 重录 clean-clone 复跑基线并同步哈希链。
+前置：v2/hooks/install.py（克隆不继承 .git/hooks；未装时 test_hook_is_installed_and_chainable 失败，装后 1 passed，属环境前置非缺陷）。
+
+锁（带基线 V2_BASELINE_LOCK=v2/evidence/r24/base-lock-before-r24.json）：
+  status = LOCK_MISMATCH，exit_code=1，reason_class=disk_changed_lock_not_resealed，diff_files=106，unreadable=[]，approval_coverage=106 行。
+unittest：Ran 11 tests OK，rc=0。
+layers：{"ok": true, "layers": {"L1": 12, "L2": 3, "L3": 30, "L4": 62, "L5": 3}, "unclassified": []}，rc=0。
+independence：{"ok": true, "decisions_checked": 49, "issues": []}，rc=0。
+external：{"status": "WAITING_EXTERNAL_INPUT", "ok": false, "checks_total": null, "passed": null, "failed": null}，rc=0。
+V10 探针：limit_ms=25.0，median=16.4543，p95=17.959，max=18.3035，all_under_limit=true，rounds=30，attempts_used=1，
+  first_attempt_all_under_limit=true，first_attempt_max_ms=18.3035，first_attempt_spike_recovered=false，transient_spikes_recovered=false，rc=0。
+  （本地/克隆首批均未触发尖峰；尖峰-恢复字段与多批采样逻辑在位；clean-clone 基线 c530c354 记录首批 33.17ms 第 2 批恢复，属负载环境差异。）
+
+全量 pytest（克隆，未先装 hooks）：1 failed, 992 passed, 425.64s，rc=1。
+  唯一失败：test_governance.py::test_hook_is_installed_and_chainable —— pre-commit 未安装（克隆环境前置缺失）。
+  运行 v2/hooks/install.py（rc=0）后定向复跑该用例：1 passed，0.03s。
+  结论：克隆干净树等价结果为 993 passed / 0 failed（与工作树全量 993 passed 一致）。
+
+工作树全量 pytest（主仓，干净树，无在途 VERDICT-104）：993 passed in 989.71s，0 failed/0 error/0 skipped/0 xfail，rc=0。

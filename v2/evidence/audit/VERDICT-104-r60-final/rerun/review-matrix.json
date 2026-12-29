@@ -1,0 +1,92 @@
+{
+  "schema": "v2.review-matrix.v1",
+  "verdict_program": "PASS",
+  "verdict_release": "FAIL",
+  "candidate": {
+    "repo": "/home/user/Doubao/chats/38461119290187010/unifiedsystem",
+    "source_fix_commit": "c530c354e17b7ef6a1046a198d953668fccd4f9a",
+    "candidate_tag": "stable-candidate-r60",
+    "candidate_tag_commit": "1a4ac234b7fa08aeb9aa1af42e6adfc3b5a604b5",
+    "archive_only_head": "0d33bad940a1e957e65343e1c985e149b05693bb",
+    "parent_chain": "67abc44 -> c530c35 -> 1a4ac23 -> 0d33bad",
+    "r59_tag": "stable-candidate-r59",
+    "r59_tag_commit": "6d4e01aba4a5057c94cc553765540d0015c85e62"
+  },
+  "rows": [
+    {
+      "item": "提交链 / tag 指向 / HEAD 差量核验",
+      "verdict": "PASS",
+      "evidence": "父链 67abc44(R59 HEAD) -> c530c35(源码修复) -> 1a4ac23(tag 候选) -> 0d33bad(仅归档子提交)；git rev-parse stable-candidate-r60^{commit}=1a4ac234b7fa08aeb9aa1af42e6adfc3b5a604b5；stable-candidate-r59 仍指向 6d4e01aba…62 未移动。c530c35→1a4ac23 仅证据/pointer/基线/MANIFEST/哈希链；1a4ac23→0d33bad 仅 r60 归档四件套；1a4ac23 相对 c530c35 未改动代码/配置/锁/测试。"
+    },
+    {
+      "item": "冻结核心边界（engine/meta/seeds/core/seal）",
+      "verdict": "PASS",
+      "evidence": "git diff --stat 67abc44 HEAD -- v2/engine v2/meta v2/seeds v2/core v2/seal 为空（零改动）。非冻结改动限于：checklist.md/tasks.md/spec.md/5-归属表/ownership.json、tests（lock_rework/pure_config_workbench/r16/r51/unittest_bridge/test-first-manifest）、tools（doc_drift_audit/lock.py/v10_latency_probe）、evidence（G5 探针与结果件、stable-review、r60 归档、103/mentor-r59 台账证据）。"
+    },
+    {
+      "item": "N1 / M59-03 G5 探针新路径、现行可复跑、防漂移回归",
+      "verdict": "PASS",
+      "evidence": "probe_pure_config_g5.py 已改读 design_workbench/index.html、design_workbench/workbench.js；JS 收集改 rglob(\"*.js\") 递归覆盖 renderer/design_workbench/living_manual。独立隔离复跑探针 rc=0、pure_config_ready=true、blockers=[]、coverage=15/15、legacy=[]；g2_ui entry_html=v2/terminal/static/design_workbench/index.html、entry_workbench_js=design_workbench/workbench.js、button=true、overlay=true、ui_api_route_parity=true，js_files_scanned=5（design-view.js/design-workbench.js/workbench.js/living-system.js/terminal.js）；core_files_unchanged_during_probe=true。committed probe-result-g5.json 与独立复跑件 json.tool 归一化后一致（非旧快照改时间）。防漂移回归 test_pure_config_workbench.py::test_g5_probe_g2_uses_three_layer_static_paths_and_result_matches_current_tree 断言旧扁平名不在源码、三层入口/按钮/覆盖层/JS 集合/结果件一致，已在全量 pytest 通过。未用放宽/跳过掩盖。"
+    },
+    {
+      "item": "N2 / M59-08 活动 prose 旧扁平静态路径清理",
+      "verdict": "PASS",
+      "evidence": "活动文档已改三层新路径：spec.md:46/82-83、tasks.md:44、5-归属表.md:15、handwritten_ownership.json change_process。spec.md:222 金句 #381 历史引文 static/terminal.js 按要求原文保留，:224 紧随显式 R60/M59-08 注记说明当前实际路径在 renderer/design_workbench/living_manual。spec.md:268 为 2026-12-21 历史快照（旧 LOCK_OK/旧 workbench.js），按历史 sealed 决策/旧快照口径保留不改。全仓检索旧扁平名：剩余命中仅在历史 sealed 决策单 DECISION-*/seal.lock.json（不可改历史原件）、test_pure_config_workbench.py 负向断言（旧名不得出现于源码）、spec.md 历史引文/快照。无活动 prose 残留旧可定位路径。"
+    },
+    {
+      "item": "M59-04 checklist/tasks 锁口径如实 LOCK_MISMATCH 106 + doc_drift 防回退",
+      "verdict": "PASS",
+      "evidence": "checklist.md:7/8/80、tasks.md:111/130/178/186/200 均改为当前实测 LOCK_MISMATCH / exit_code=1 / reason_class=disk_changed_lock_not_resealed / diff_files=106 项（新增 60/修改 40/删除 6），并明确磁盘已改锁未重封、待人类审批与重封、不计为通过；2026-12-21 LOCK_OK 显式标注历史快照。独立 lock status --json 实测：带基线 diff=106、unreadable=[]；不带基线亦 exit=1 fail-closed。test_r51_audit_fixes.py 用例把分类器期望文本更新为 LOCK_MISMATCH 106，构成防回退旧 LOCK_OK 口径的治理回归，全量通过。"
+    },
+    {
+      "item": "M59-05 CANDIDATE-POINTER 三处口径一致",
+      "verdict": "PASS",
+      "evidence": "hosted_archive=null；p0c_fix_note 已改为“hosted CI/v2-seal 未跑、hosted_archive null、不做 hosted-head equality 声明”，与 hosted_archive_note 一致；invalidated_by[0] 已显式排除“designated archive-only descendant commits whose diff touches only progress-archives/<round>/”，并登记 r59 HEAD 67abc44 与 r60 同规则，不把合法归档子提交误判为失效。pointer 三哈希与磁盘实测一致：seal_lock_sha256=a7aeaaf9…48（=磁盘 seal.lock.json）、manifest_sha256=e7aac32e…1c28bf（=MANIFEST.json）、reproduce_expected_sha256=1a446049…9c6a1a（=reproduce-expected.json）。未移动 tag、未误写 resolved_commit（SEAL-MANIFEST.resolved_commit=1a4ac23 与 tag 一致）。"
+    },
+    {
+      "item": "M59-09 lock.py verify() 锁红输出 approval_coverage 且 exit 语义不变",
+      "verdict": "PASS",
+      "evidence": "verify() 锁红时先收集 approval_coverage 再 return 1，不再短路；status_report() 两处输出 approval_coverage。独立实测带基线 106 行覆盖对照：0 覆盖，reason 分布 62 no_approved_decision + 44 approved_decision_hash_stale；字段含 approved_decision_ids/covered/file/group/hash_matched_decision_ids/reason/status/valid_approved_decision_ids。exit_code 仍=1 fail-closed，未漏成 0；无锁红路径语义不变。回归 test_lock_rework.py::test_m59_09_verify_and_status_emit_approval_coverage_when_lock_red 断言覆盖命中/未命中、reason、exit=1，全量通过。"
+    },
+    {
+      "item": "N3 V10 探针多次采样/预热/首跑尖峰恢复与基线口径",
+      "verdict": "PASS",
+      "evidence": "LIMIT_MS=25.0 未放宽；新增 _prewarm 1 次不计时预热、每批 warmup=10、MAX_ATTEMPTS=5、失败批 50ms 退避；输出 first_attempt_all_under_limit/first_attempt_max_ms/first_attempt_spike_recovered/transient_spikes_recovered/attempt_medians_ms/attempt_max_ms/median_of_attempt_medians_ms 等尖峰-恢复字段；全失败才 rc=1。主仓独立实测 median16.444/p9517.5483/max17.621/all_under=true/attempts_used=1/first_attempt_all_under=true/transient_spikes_recovered=false，rc=0；克隆实测 max18.3035/attempts1/all_under=true。clean-clone 基线 c530c354 记录首批尖峰 33.17ms 第 2 批恢复（chosen max15.6328），尖峰-恢复如实记录、未掩盖。阈值未放宽、未伪造全过。"
+    },
+    {
+      "item": "VERDICT-103 / mentor-r59 台账登记与原件未篡改",
+      "verdict": "PASS",
+      "evidence": "audit README 已登记 VERDICT-103 与 mentor-r59-audit-20261229。VERDICT-103 37 tracked（36 文件+MANIFEST）、mentor-r59 40 tracked；git diff HEAD 对两目录为空。103 MANIFEST 逐文件 bytes+sha256 复核 0 bad/0 miss。本轮未登记 README（按只读边界，VERDICT-104 由 lead 后续登记）。"
+    },
+    {
+      "item": "r60 复现基线 / 归档四件套 / 哈希链",
+      "verdict": "PASS",
+      "evidence": "reproduce-expected invariants 与实测一致：lock_rc=1、unittest_ran=11、layers 12/3/30/62/3、independence 49/0、external WAITING_EXTERNAL_INPUT、v10 rc0/rounds30/limit25/all_under、pytest_passed=993、claims 404/400/4、attempts 1–5/warmup10/prewarm1/恢复字段在位。reproduce-baseline-normalized.txt 7124B、sha256=9c6d9361…feeb5 与 expected 一致。r60 归档四件套：tar.gz 6,346,367B/sha256=79cb6afc…50e001，3068 条目（source 3398、跳过二进制/超大 330）；SEAL-MANIFEST 1012B/sha256=734f8845…6b078，resolved_commit=1a4ac23，seal_lock before/after 均 a7aeaaf9…48、seal_lock_unchanged=true、mutated_approvals_or_seal=false；ARCHIVE.sha256 两哈希与磁盘一致；RESTORE.md 一致。tar 内三层新路径齐备。stable-review MANIFEST 13 条目 0 bad/0 miss。lock_rc=1 如实记录未掩盖。"
+    },
+    {
+      "item": "独立门禁与无并发全量 pytest",
+      "verdict": "PASS",
+      "evidence": "主仓干净树（在途 VERDICT-104 已隔离）串行全量 pytest v2/tests -q：993 passed in 989.71s，0 failed/0 error/0 skipped/0 xfail，rc=0。fast 门禁：ci_r1_r7 R1–R7 全 true；claims 404 total/400 PASS/4 OPEN(#40/#42/#44/#69)/0 FAIL；test-first 279 checked/0 violations；layers 12/3/30/62/3/unclassified=[]；independence 49 decisions/0 issues；loc 8 组 OK；verify-trading-life all_ok、equity100609.664728、fills29、modules818/functions7050/mapped7050/orphans0/redundant0/dup0/life_process[42,42]；external WAITING_EXTERNAL_INPUT；unittest 11 OK。doc_drift 在途触发 2 条（README 未收录 104、104 缺 MANIFEST，属本审核在途材料），隔离后干净树 issues=0。克隆复跑见 clean-clone-gates.txt。"
+    },
+    {
+      "item": "API / HTTP 三层静态资源与路由",
+      "verdict": "PASS",
+      "evidence": "独立起 TerminalServer 探针：9 个新三层资源（design_workbench index.html/workbench.js/design-workbench.js/design-view.js/workbench.css/design-view.css、renderer/terminal.js、living_manual/living-system.js/living-system.css）全部 200 且非空；6 个旧扁平路径（/workbench.js、/terminal.js、/living-system.js、/design-workbench.js、/design-view.js、/static/workbench.js）全部 404；/ 与 /index.html 200 返回 design_workbench 入口（24777B）。API：/api/canvas/primitives、/api/living-system/overview、/api/living-system/functions、/api/workbench/state、/api/workbench/designer、/api/workbench/audit 全部 200。未做 Chromium 独立回放（P2-LIM-2）。"
+    },
+    {
+      "item": "历史裁决完整性（VERDICT-97/98/99/100/101/102/103）",
+      "verdict": "PASS",
+      "evidence": "逐文件 bytes+sha256 复核 MANIFEST：97(17)/98(4)/99(19)/100(27)/101(38)/102(33)/103(36) 全部 0 bad/0 miss；git diff HEAD 对 audit 历史目录为空，未篡改。"
+    },
+    {
+      "item": "测试弱化 / 阈值放宽 / 断言删除核查",
+      "verdict": "PASS",
+      "evidence": "测试目录 diff 无新增 skip/xfail/@pytest.mark.skip；改动测试净 +177/-111。r16 V10 用例断言增强（warmup=10/prewarm=1/max_attempts=5/attempts 1–5/恢复语义/各批中位），attempts 区间由 1–2 放宽到 1–5 系匹配 MAX_ATTEMPTS=5 合法调整，仍要求存在通过批、max<25、恢复字段在位；r51 用例期望文本随锁口径更新（防回退旧 LOCK_OK）；unittest_bridge 增补 warmup/prewarm/attempts 断言；lock_rework/pure_config_workbench 新增强断言回归。无断言计数净减、无删除测试迎合实现。"
+    },
+    {
+      "item": "稳定版放行 / 人类审批放行",
+      "verdict": "FAIL",
+      "evidence": "P0 阻断项未闭环：阶段 2 锁未重封、人类双签未完成（LOCK_MISMATCH 106 项，seal.lock 仍 a7aeaaf9…48，R57 起未重封）；外部黄金向量 G1/G2（claims #40/#42/#44/#69）WAITING_EXTERNAL_INPUT。AI 内部审批不构成人类终审/稳定版放行；本轮未代签、未执行 seal/重封、未伪造审批。开放项详见 recommendations.json。"
+    }
+  ]
+}

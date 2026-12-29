@@ -81,3 +81,12 @@
 - **台账**：`v2/evidence/audit/README.md` 登记 VERDICT-103 与 `mentor-r59-audit-20261229/`（含导师 M59-01…M59-12 与架构 ARCH59-01…06），审核原件字节未改；R60 未重封 `seal.lock.json`、未代签人类审批、未伪造外部向量/托管 CI。
 - **仍未关闭（仅人类/外部/冻结核心）**：P0-1 阶段2锁 LOCK_MISMATCH 106 项（磁盘已改锁未重封）；P0-2 人类终审双签空白；P1-1 外部 G1/G2 `WAITING_EXTERNAL_INPUT`；P1-2 R60 托管 CI/v2-seal 未跑；P1-3 R60 修复后待固定 reviewer 复核；P1-4 ARCH-02/ARCH-05 冻结核心结构耦合待人类书面审批；P2-LIM clean-clone 全量 pytest/独立 Chromium 回放限制如实保留。
 - **验证边界**：全量 pytest **993 passed**、0 failed/0 error，正式门禁全绿（ci R1–R7、loc、doc_drift、report_consistency、independence 49/0、static_audit、claims 404=400 PASS/0 FAIL/4 OPEN、test_first 279/0）；稳定版仍 FAIL，测试全绿不等于人类终审或阶段 4 通过。
+
+## R61 VERDICT-104 可闭环修复与仍未关闭项（2026-12-29）
+
+- **已修复（P2-NOTE-1）**：`v2/spec.md:268` 2026-12-21 历史快照末尾补“当前口径见 §10 与三层归属表；当前锁事实与证据以 checklist/tasks/CANDIDATE-POINTER 为准”跨层注记，不改写历史事实/历史引文、不改变行数；404 条金句逐字与行号校验通过。
+- **已修复（P2-NOTE-2）**：`v2/tools/lock.py status_report()` 在无 `V2_BASELINE_LOCK` 时优先 `reason_class=baseline_missing`（`reason_zh` 明确“缺少可信基线，无法比对锁差量（fail-closed）”，exit=1）；若磁盘同时存在差量，继续列出 `diff_files` 并在 `reason_detail.disk_change_reason_class` 保留 `disk_changed_lock_not_resealed`（不矛盾、不得误称锁通过）；`checklist.md`/`tasks.md` 口径同步；`test_r50_audit_fixes.py` 补无基线优先级与真实 CLI 回归测试。
+- **已补证据（P2-LIM-2，lead 侧）**：本机 Chromium 146.0.7680.31 独立重跑完整走查 `v2/evidence/h-wb-r61-20261229/`：**H 25/25、WB 14/14、VIZ 4/4、console/page error 0、exit 0**（`walkthrough.py`、`H-WB-walkthrough.json`、`checklist.json`、截图、`run.log`/`server.log`、`rerun/`、`NOTES.md`）。明确为 **lead 侧最新证据，不冒充固定 reviewer 独立回放**；审批仅走查测试替身 `human:r61-walkthrough`，非正式人类审批，未 seal。
+- **台账**：`v2/evidence/audit/README.md` 登记 `VERDICT-104-r60-final/`（结论原件、`MANIFEST.json` 31/31 逐文件 bytes+sha256 校验、`rerun/` 独立复跑证据），原件不改字节；r61 归档/基线/哈希链以磁盘实测为准。
+- **仍未关闭（仅人类/外部/冻结核心）**：P0-1 阶段2锁 `LOCK_MISMATCH` 106 项（磁盘已改锁未重封）；P0-2 人类终审双签空白；P1-1 外部 G1/G2 `WAITING_EXTERNAL_INPUT`；P1-2 R57–R61 托管 CI/v2-seal 未跑；P1-3 R61 修复后待固定 reviewer 复核；P1-4 ARCH-02/ARCH-05 冻结核心结构耦合待人类书面审批；P1-2 8 项 pending 决策 approvers=[]；reviewer 自身的 Chromium 独立回放未被 lead 侧证据替代。
+- **验证边界**：全量 pytest **994 passed**、0 failed/0 error；正式门禁全绿（ci R1–R7、loc 8 组、doc_drift、report_consistency、independence 49/0、static_audit、claims 404=400 PASS/0 FAIL/4 OPEN、test_first 279/0、trading all_ok）；稳定版仍 FAIL，测试全绿不等于人类终审或阶段 4 通过。

@@ -1,0 +1,113 @@
+{
+ "new_static": {
+  "/design_workbench/index.html": {
+   "status": 200,
+   "bytes": 24777,
+   "ctype": "text/html"
+  },
+  "/design_workbench/workbench.js": {
+   "status": 200,
+   "bytes": 66740,
+   "ctype": "text/javascript"
+  },
+  "/design_workbench/design-workbench.js": {
+   "status": 200,
+   "bytes": 99528,
+   "ctype": "text/javascript"
+  },
+  "/design_workbench/design-view.js": {
+   "status": 200,
+   "bytes": 50467,
+   "ctype": "text/javascript"
+  },
+  "/design_workbench/workbench.css": {
+   "status": 200,
+   "bytes": 24033,
+   "ctype": "text/css"
+  },
+  "/design_workbench/design-view.css": {
+   "status": 200,
+   "bytes": 9513,
+   "ctype": "text/css"
+  },
+  "/renderer/terminal.js": {
+   "status": 200,
+   "bytes": 39922,
+   "ctype": "text/javascript"
+  },
+  "/living_manual/living-system.js": {
+   "status": 200,
+   "bytes": 61813,
+   "ctype": "text/javascript"
+  },
+  "/living_manual/living-system.css": {
+   "status": 200,
+   "bytes": 15052,
+   "ctype": "text/css"
+  }
+ },
+ "old_flat": {
+  "/workbench.js": {
+   "status": 404
+  },
+  "/terminal.js": {
+   "status": 404
+  },
+  "/living-system.js": {
+   "status": 404
+  },
+  "/design-workbench.js": {
+   "status": 404
+  },
+  "/design-view.js": {
+   "status": 404
+  },
+  "/static/workbench.js": {
+   "status": 404
+  }
+ },
+ "root": {
+  "get /": {
+   "status": 200,
+   "bytes": 24777,
+   "ctype": "text/html"
+  },
+  "get /index.html": {
+   "status": 200,
+   "bytes": 24777,
+   "ctype": "text/html"
+  }
+ },
+ "api": {
+  "/api/canvas/primitives": {
+   "status": 200,
+   "bytes": 42,
+   "ctype": "application/json; charset=utf-8"
+  },
+  "/api/living-system/overview": {
+   "status": 200,
+   "bytes": 245817,
+   "ctype": "application/json; charset=utf-8"
+  },
+  "/api/living-system/functions": {
+   "status": 200,
+   "bytes": 63577,
+   "ctype": "application/json; charset=utf-8"
+  },
+  "/api/workbench/state": {
+   "status": 200,
+   "bytes": 69065,
+   "ctype": "application/json; charset=utf-8"
+  },
+  "/api/workbench/designer": {
+   "status": 200,
+   "bytes": 8581,
+   "ctype": "application/json; charset=utf-8"
+  },
+  "/api/workbench/audit": {
+   "status": 200,
+   "bytes": 93,
+   "ctype": "application/json; charset=utf-8"
+  }
+ }
+}

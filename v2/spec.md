@@ -265,7 +265,7 @@ ui:        无穷画布（世界坐标、视口、层级 背景→连线→卡�
 5. 每次重封后必须重跑“故意违规”测试，确认结界仍有效（`docs/deepseek_txt_20261212_538578.txt` L303）。
 6. 用语：不得只写“锁红”了事，也不得把用锁校验失败直接写成“阶段 0 失败 / 实现违规 / 锁坏了”。须写清三件事：用锁校验 exit 几、差异文件有哪些、差异是“磁盘已改而锁未重封”还是“锁已重封但改动无审批单”。前者是待封存/待复验状态，后者才是治理拦截。
 
-**当前事实（2026-12-21 复核；2026-12-18 的 8 MISMATCH/3 pending 仅作历史）**：带基线 `V2_BASELINE_LOCK=v2/evidence/r24/base-lock-before-r24.json python v2/tools/lock.py status` → LOCK_OK exit 0；`PENDING-APPROVALS.json` items=[]；HEAD 4b394f1 七组封存哈希与锁一致；工作树 `terminal/static/workbench.js` 经 DECISION-V（AI 内部审批，非人类）seal，低风险 workbench/spawn 经 DECISION-W 登记。不带基线时按设计 fail-closed exit 1。阶段 2/稳定版仍受外部 G1/G2、固定 reviewer、人类终审阻断。
+**当前事实（2026-12-21 复核；2026-12-18 的 8 MISMATCH/3 pending 仅作历史）**：带基线 `V2_BASELINE_LOCK=v2/evidence/r24/base-lock-before-r24.json python v2/tools/lock.py status` → LOCK_OK exit 0；`PENDING-APPROVALS.json` items=[]；HEAD 4b394f1 七组封存哈希与锁一致；工作树 `terminal/static/workbench.js` 经 DECISION-V（AI 内部审批，非人类）seal，低风险 workbench/spawn 经 DECISION-W 登记。不带基线时按设计 fail-closed exit 1。阶段 2/稳定版仍受外部 G1/G2、固定 reviewer、人类终审阻断。（当前口径见 `v2/spec.md` §10 与三层归属表；当前锁事实与证据以 `v2/checklist.md`/`v2/tasks.md`/`v2/evidence/stable-review/CANDIDATE-POINTER.json` 为准）
 > 注：上一段为 2026-12-21 历史快照原文，不代表当前锁/路径状态；当前活动静态布局见本节与三层归属表，当前锁事实见 `v2/checklist.md` / `v2/tasks.md` / `CANDIDATE-POINTER.json`（R60：带基线 LOCK_MISMATCH exit 1 / 106 项，磁盘已改锁未重封）。
 ## ADDED Requirements
 
