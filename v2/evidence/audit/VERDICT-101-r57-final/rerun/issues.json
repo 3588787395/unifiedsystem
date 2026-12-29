@@ -1,0 +1,118 @@
+{
+  "schema": "v2.verdict.issues.v1",
+  "verdict": "VERDICT-101-r57-final",
+  "repo": "/home/user/Doubao/chats/38461119290187010/unifiedsystem",
+  "reviewed_head": "53a79900c7bb6e7127c3a709d83895bdf4d657e8",
+  "candidate_tag": "stable-candidate-r57",
+  "resolved_commit": "c0892a2a22a6780c6998d2c533174d84bf47f809",
+  "issues": [
+    {
+      "id": "P0-1",
+      "title": "阶段2锁与人类书面双签未闭环（LOCK_MISMATCH，未签）",
+      "source": "v2/locks/seal.lock.json；lock.py status --json；reproduce-expected.json invariants.lock_rc=1；R100-01",
+      "impact": "锁带基线校验退出码 1，reason=disk_changed_lock_not_resealed，98 个跟踪文件与基线失配；无人类终审/双异作者签署，阶段2锁未启用。稳定版不得放行。",
+      "owner": "人类审批 + 治理 lead（审核员不代签、不重封）",
+      "proposal": "在冻结核心结构改动获人类书面审批后，按流程重新封存 seal.lock，并由两名互异非作者人类审批人签署；AI/测试替身审批不计为人类放行。",
+      "acceptance": "lock.py status 带基线退出码 0、diff_files=0；seal.lock 含人类审批人记录；README/pointer 如实更新；独立复审复核通过。",
+      "reentry": "python3 v2/tools/lock.py status；V2_BASELINE_LOCK=v2/evidence/r24/base-lock-before-r24.json python3 v2/tools/lock.py status --json",
+      "priority": "P0",
+      "status": "外部阻塞"
+    },
+    {
+      "id": "P0-2",
+      "title": "外部黄金向量 T2-8/G1/G2 仍 WAITING_EXTERNAL_INPUT",
+      "source": "v2/evidence/p2-e/external-ref/external-verification.json（status=WAITING_EXTERNAL_INPUT, ok=false, golden_placeholder_generated=false, inputs_id=t28+scenario-b.v1）；claims #40/#42/#44/#69 OPEN",
+      "impact": "外部参照向量未提供，T2-8 行为等价与 G1/G2 外部核验无法闭环；相关 claims 保持 OPEN，不得计为通过。",
+      "owner": "外部提供方 + 治理 lead",
+      "proposal": "按 EXTERNAL-REFERENCE-CONTRACT 提供真实外部黄金向量与输入集，写入后由 verifier 复跑；占位向量不得冒充外部结果。",
+      "acceptance": "verify_external_vectors --no-write 返回 ok=true、checks_total>0；对应 claims 由 OPEN 转 PASS。",
+      "reentry": "python3 v2/evidence/p2-e/external-ref/verify_external_vectors.py --no-write；claims_audit.py --json",
+      "priority": "P0",
+      "status": "外部阻塞"
+    },
+    {
+      "id": "P1-1",
+      "title": "托管 CI/v2-seal 绿证停留旧 sha 7dd77b26（2026-12-19）",
+      "source": "v2/evidence/r24/hosted/CI-run.json、v2-seal-run.json、CI-jobs.json、v2-seal-jobs.json；R100-03；pointer hosted_archive_note",
+      "impact": "候选 r57 未在托管 CI/v2-seal 真实跑过，旧绿证不能证明当前候选通过托管门禁；历史 r33–r56 托管原始件亦待补。",
+      "owner": "CI 运维 + 治理 lead",
+      "proposal": "推送候选 tag 触发托管 CI 与 v2-seal 工作流，落盘本次 run/job 原始日志与 commit sha；不得沿用旧 sha 绿证。",
+      "acceptance": "托管证据记录的 commit sha 等于 stable-candidate-r57^{commit}；工作流全绿；独立复核可溯源到原始 job 日志。",
+      "reentry": "检查 v2/evidence/r24/hosted/ 与新轮次 hosted 目录的 run/jobs JSON 及原始日志 sha",
+      "priority": "P1",
+      "status": "外部阻塞"
+    },
+    {
+      "id": "P1-2",
+      "title": "D-s9 背压活链决策 pending，审批人空",
+      "source": "v2/locks/decisions/DECISION-D-s9-backpressure.json（status=pending, approvers=[]）；R100-04；P1-4",
+      "impact": "背压 block/drop/alert 策略的活链触发与恢复尚未经决策审批确认；虽探针三策略 ok，决策记录仍开放。",
+      "owner": "人类/双 AI 审批流程（按规范区分内部与人类）",
+      "proposal": "在背压探针证据齐备后，按决策流程补齐 D-s9 审批记录；若为内部 AI 审批须注明非人类放行。",
+      "acceptance": "DECISION-D-s9 status=approved、approvers 非空且身份明确；independence_check 0 issue。",
+      "reentry": "python3 v2/tools/independence_check.py；cat v2/locks/decisions/DECISION-D-s9-backpressure.json",
+      "priority": "P1",
+      "status": "外部阻塞"
+    },
+    {
+      "id": "P1-3",
+      "title": "ARCH-02 阵法校验器 formation.py 仍读 operators 注册表/目录（非纯函数）",
+      "source": "v2/seal/formation.py；归属表 §4 引擎/资源线边界；VERDICT-100 ARCH-02；R100-08",
+      "impact": "校验器与资源注册表存在耦合，属冻结核心结构改动；未获人类书面审批前不得重构。",
+      "owner": "架构工程师 + 人类审批",
+      "proposal": "形成解耦方案（校验器只依赖显式契约/注入表），经人类书面审批后再改冻结核心；本轮不擅自改动。",
+      "acceptance": "formation.py 不再直接读取 operators 注册表/目录；相关边界测试通过；冻结核心 diff 经独立复核确认。",
+      "reentry": "git diff bdb4cee..HEAD -- v2/seal/formation.py；loc.py；边界静态测试",
+      "priority": "P1",
+      "status": "未修复（冻结核心，待人类书面审批）"
+    },
+    {
+      "id": "P1-4",
+      "title": "ARCH-05 引擎路径读状态机 schema/观测账本；backpressure 覆写主路径",
+      "source": "v2/engine/、v2/runtime/backpressure.py；VERDICT-100 ARCH-05；R100-10",
+      "impact": "引擎与核心状态机/观测账本存在结构耦合；属冻结核心，须人类书面审批后方可重构。",
+      "owner": "架构工程师 + 人类审批",
+      "proposal": "梳理引擎对状态机 schema 与观测账本的读取边界、backpressure 对主路径的覆写点，提出分层方案并报批后实施。",
+      "acceptance": "引擎主路径与状态机/观测账本边界清晰；背压策略以独立策略层接入；边界测试通过；独立复核确认冻结核心未越界。",
+      "reentry": "git diff bdb4cee..HEAD -- v2/engine v2/runtime/backpressure.py；engine/life_gate 边界测试",
+      "priority": "P1",
+      "status": "未修复（冻结核心，待人类书面审批）"
+    },
+    {
+      "id": "P2-1",
+      "title": "Chromium 全量走查在独立环境未 100% 复现：WB12 观测叠加时序抖动；一次间歇 envelope 冻结崩溃",
+      "source": "v2/evidence/audit/VERDICT-101-r57-final/rerun/hwb-replay2-walkthrough.json（H25/25、WB13/14、VIZ4/4、console/page 0，WB_12_observation 未过）；hwb-replay.err（attempt1 RuntimeError: dictionary changed size during iteration，envelope.freeze）；h-wb-r119-20261229  lead 证据 WB14/14",
+      "impact": "lead 记录的 WB14/14 未能在第二次独立全量回放中逐字复现；WB12 经聚焦探针确认功能正常（默认 none、开启 block、layout observe=true、controls=0），倾向 300ms 持久化捕获时序抖动；envelope 字典并发迭代崩溃仅出现一次、未按需复现，属潜在线程安全隐患待观察。",
+      "owner": "前端/运行时 lead + 审核复测",
+      "proposal": "放宽/轮询 WB12 持久化断言等待窗口；对 envelope.freeze 的并发迭代做线程安全复核（复制后冻结或加锁），在并发运行期复测不再出现 dictionary changed size。",
+      "acceptance": "独立全量回放 H25/25、WB14/14、VIZ4/4、console/page 0；连续多次运行无 envelope 崩溃；观测叠加状态在持久化窗口内稳定读到。",
+      "reentry": "隔离副本重跑 v2/evidence/h-wb-r119-20261229/walkthrough.py；聚焦探针 /tmp 观测叠加检查；grep envelope.freeze 并发路径",
+      "priority": "P2",
+      "status": "部分修复（待复测）"
+    },
+    {
+      "id": "P2-2",
+      "title": "前端 V7–V11 物理模块拆分未实施（静态边界已钉住）",
+      "source": "v2/docs/5-手写模块归属表.md §3 物理拆分状态如实登记；v2/terminal/static/ 9 个文件（design-workbench.js 1644 行等）；R100-11",
+      "impact": "9 个静态文件仍共享 terminal 锁组，未按视图/工作台/说明书物理拆分为独立模块；当前仅由静态边界测试约束文件归属与 API 白名单。",
+      "owner": "前端 lead + 架构",
+      "proposal": "在静态边界基础上，按 renderer / design_workbench / living_manual 三层逐步物理拆分 JS/CSS，同步归属表与锁组。",
+      "acceptance": "三层文件物理分离；分层静态测试与 API 白名单测试保持通过；归属表/JSON 与磁盘一一对应。",
+      "reentry": "test_governance.py::test_frontend_static_files_owned_by_terminal_and_match_layer_table、test_frontend_backend_access_only_through_allowed_api_paths",
+      "priority": "P2",
+      "status": "部分修复"
+    },
+    {
+      "id": "P2-3",
+      "title": "未执行第二次 clean-clone 独立复跑（核验限制）",
+      "source": "v2/evidence/stable-review/reproduce-expected.json（clean-clone 命令与不变量）；本轮在工作树内独立复跑各门禁，未另建临时 clone 复跑 reproduce.sh",
+      "impact": "clean-clone  fresh 环境下的复现性未由审核员二次实证；本轮以工作树独立复跑 + 基线不变量交叉核对替代，存在环境差异风险。",
+      "owner": "审核员（下一轮）+ 治理 lead",
+      "proposal": "在隔离临时目录 git clone 当前 tag、装 hooks、按 reproduce.sh 全量复跑，比对归一化基线与不变量。",
+      "acceptance": "clean clone 复跑 lock_rc=1、unittest 11/0、layers 12/3/30/62/3、independence 49/0、external WAITING、v10 全过、pytest 全绿；归一化基线与记录一致。",
+      "reentry": "git clone <repo> /tmp/r57-clone && cd 并按 v2/evidence/stable-review/reproduce.sh 执行",
+      "priority": "P2",
+      "status": "核验限制（本轮未执行）"
+    }
+  ]
+}

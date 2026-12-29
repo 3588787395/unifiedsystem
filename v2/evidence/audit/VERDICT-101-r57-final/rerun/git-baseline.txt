@@ -1,0 +1,14 @@
+== HEAD ==
+53a79900c7bb6e7127c3a709d83895bdf4d657e8
+== tag stable-candidate-r57 ==
+c0892a2a22a6780c6998d2c533174d84bf47f809
+== chain ==
+53a7990 R57: 重录 progress-archives/r57 四件套（仅归档子提交，不移动 tag）
+c0892a2 R57: 刷新 test-layers 报告至最终测试集合
+1e24738 R57: 重录 clean-clone 复跑基线并同步哈希链
+264b3d2 R57 audit fixes: close VERDICT-100 actionable items (R100-05/06/07/09/11/12)
+== tag..HEAD files ==
+v2/evidence/progress-archives/r57/ARCHIVE.sha256
+v2/evidence/progress-archives/r57/RESTORE.md
+v2/evidence/progress-archives/r57/SEAL-MANIFEST.json
+v2/evidence/progress-archives/r57/unifiedsystem-r57-progress.tar.gz

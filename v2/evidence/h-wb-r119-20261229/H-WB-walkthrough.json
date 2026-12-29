@@ -113,7 +113,7 @@
             "kind": "flush_delay",
             "interval": 1,
             "end_time": "inf",
-            "next_trigger": 1798493779.045872,
+            "next_trigger": 1798509111.3069737,
             "next_trigger_source": "timer_heap",
             "runtime_scheduled": true,
             "readonly": true
@@ -123,7 +123,7 @@
             "kind": "gen_delta",
             "interval": 1,
             "end_time": "inf",
-            "next_trigger": 1798493779.045872,
+            "next_trigger": 1798509111.3069737,
             "next_trigger_source": "timer_heap",
             "runtime_scheduled": true,
             "readonly": true
@@ -141,11 +141,11 @@
             "op": "promote",
             "reason": "H8 提升记录"
           },
-          "hash": "3b87104dc5de7555edc26a0339ff7c8c917bf68b5e896e5bb0ea8b185c0809c4",
+          "hash": "7a9fbbbc90d3f2c7c9a19acde50c0d953eba8f8668e833fec83d12e60582e9c7",
           "kind": "refactor",
-          "prev_hash": "8a8b57224a027a44988def8ec576bbfaf8ee69ada75bad5666a09318eed942ce",
+          "prev_hash": "fa2673b1f55fff9d0194ef4669fa0dbc9716b80c1b63af0d3a9e226023b7d777",
           "seq": 34,
-          "ts": 1798493784.8406296
+          "ts": 1798509116.7951875
         }
       ]
     },
@@ -257,9 +257,9 @@
         "tests": "{\n  \"ok\": true,\n  \"inputs\": 30,\n  \"behavior\": \"rol",
         "diff": "{\n  \"ok\": true,\n  \"inputs\": 30,\n  \"behavior\": \"rol",
         "artifacts": "{\"head\":\"# GENERATED - DO NOT EDIT\",\"hash\":\"992de1",
-        "timers": "唯一定计时器堆 TimerHeap: 注册 7 项 · 已触发 300 · 续订 300 · 最早 ",
+        "timers": "唯一定计时器堆 TimerHeap: 注册 7 项 · 已触发 251 · 续订 251 · 最早 ",
         "snapshot": "面板:snapshot | {\n  \"ok\": true,\n  \"layers\": [],\n  \"l",
-        "audit": "面板:snapshot | {\n  \"ok\": true,\n  \"layers\": [],\n  \"l",
+        "audit": "[\n  {\n    \"data\": {\n      \"actor\": \"workbench\",\n  ",
         "collab": "面板:collab | {\n  \"ok\": true,\n  \"records\": [\n    {\n "
       }
     },
@@ -404,7 +404,7 @@
             "kind": "tick",
             "interval": 3,
             "end_time": "inf",
-            "next_trigger": 1798493942.5007935,
+            "next_trigger": 1798509283.168418,
             "next_trigger_source": "static_fallback",
             "runtime_scheduled": false,
             "readonly": true
@@ -417,7 +417,7 @@
             "kind": "tick",
             "interval": 7,
             "end_time": "inf",
-            "next_trigger": 1798493965.2386007,
+            "next_trigger": 1798509305.4476378,
             "next_trigger_source": "timer_heap",
             "runtime_scheduled": true,
             "readonly": true
@@ -512,7 +512,9 @@
       "observed": {
         "default": false,
         "opened": "block",
-        "controls": 0
+        "controls": 0,
+        "persisted_layout_observe": true,
+        "poll_attempts": 2
       }
     },
     "WB_13_dsl_expr_batch": {
@@ -657,7 +659,7 @@
   ],
   "video": {
     "file": "H-WB-walkthrough.webm",
-    "bytes": 49026295
+    "bytes": 94398023
   },
   "summary": {
     "H_passed": 25,

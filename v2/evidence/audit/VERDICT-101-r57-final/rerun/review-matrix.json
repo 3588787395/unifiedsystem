@@ -1,0 +1,130 @@
+{
+  "schema": "v2.verdict.review-matrix.v1",
+  "verdict": "VERDICT-101-r57-final",
+  "reviewer": "reviewer（固定独立审核工程师，唯一；非组织者/主代理代审）",
+  "repo": "/home/user/Doubao/chats/38461119290187010/unifiedsystem",
+  "reviewed_head": "53a79900c7bb6e7127c3a709d83895bdf4d657e8",
+  "candidate_tag": "stable-candidate-r57",
+  "resolved_commit": "c0892a2a22a6780c6998d2c533174d84bf47f809",
+  "parent_chain": ["bdb4cee", "264b3d2", "1e24738", "c0892a2", "53a7990"],
+  "review_time": "2026-12-29",
+  "status_legend": ["已修复", "部分修复", "未修复", "外部阻塞", "不适用"],
+  "measured": {
+    "pytest_full": {
+      "passed": 987, "failed": 3, "errors": 0, "skipped": 0, "xfail": 0, "seconds": 1045.75,
+      "note": "3 个 FAILED 全部由审核员在途未注册的 VERDICT-101-r57-final 目录触发 doc_drift 台账检查（README 未收录 + 缺 MANIFEST）；将该目录移出仓库后，3 条定向复跑 3 passed。提交树 HEAD 真实失败 0、错误 0（等价 990 passed / 0 failed，与 reproduce-expected.pytest_passed=990 对齐）。"
+    },
+    "pytest_targeted_r100": {"passed": 102, "failed": 0, "seconds": 145.67, "files": ["test_governance", "test_r57_audit_fixes", "test_r16_strict_gaps", "test_t28_bytes", "test_stage2_delete", "test_pure_config_workbench", "test_constraint_static_r18"]},
+    "ci_r1_r7": {"R1": true, "R2": true, "R3": true, "R4": true, "R5": true, "R6": true, "R7": true},
+    "claims": {"total": 404, "pass": 400, "open": 4, "fail": 0, "open_ids": [40, 42, 44, 69]},
+    "test_first": {"checked": 279, "violations": 0},
+    "test_layers": {"L1": 12, "L2": 3, "L3": 30, "L4": 62, "L5": 3, "unclassified": []},
+    "independence": {"decisions_checked": 49, "issues": 0},
+    "loc": {"engine": 463, "meta": 599, "seed": 200, "formation": 235, "body_form": 132, "stub": 27, "core_aux": 656, "terminal": 455, "all_ok": true},
+    "verify_trading_life": {"all_ok": true, "equity": 100609.664728, "fills": 29, "modules": 817, "functions": 7035, "mapped": 7035, "orphans": 0, "duplicate_definitions": 0, "life_process": [42, 42]},
+    "backpressure_delete": {"bp_ok": true, "policies": {"block": true, "drop": true, "alert": true}, "deletion_ok": true, "accounting_identity_exact": true},
+    "g5_probe": {"pure_config_ready": true, "blockers": [], "coverage": "15/15", "legacy_fallback": [], "legacy_fallback_count": 0, "service_factory_fallback_removed": true, "loader_factory_fallback_removed_for_services": true, "six_1_artifact_exists": true, "six_2_regen_identical": true, "six_3_test_ok": true, "six_4_real_data": true, "six_5_snapshot_restore": true, "six_6_delete_others_run": true},
+    "lock": {"no_baseline_rc": 1, "no_baseline_reason": "LOCK_MISMATCH", "baseline_rc": 1, "baseline_reason": "disk_changed_lock_not_resealed", "diff_files": 98, "unreadable": 0},
+    "api_trading_life": {"bodies": 12, "streams": 18, "events": 16, "edges": 35, "edges_subscribe": 22, "edges_produce": 13},
+    "api_default": {"bodies": 17, "streams": 24, "events": 19, "edges": 51, "edges_subscribe": 33, "edges_produce": 18},
+    "overview": {"complete": true, "orphans": 0, "duplicate_definitions": 0, "life_process_total": 42, "life_process_resolved": 42},
+    "unittest": {"ran": 11, "rc": 0},
+    "v10_probe": {"rounds": 30, "attempts_used": 1, "median_ms": 15.1291, "p95_ms": 18.7197, "max_ms": 20.5303, "all_under_limit": true, "limit_ms": 25.0, "rc": 0},
+    "external_ref": {"status": "WAITING_EXTERNAL_INPUT", "ok": false, "rc": 0},
+    "archive_r57": {"resolved_commit": "c0892a2a22a6780c6998d2c533174d84bf47f809", "archive_bytes": 5883199, "archive_sha256": "0756c09d9e98a91e1bb913ade7c99207f4e4f4dc7b112938280bd1437f3b8bd8", "seal_manifest_sha256": "abbb110a8f31e02ce2744ae84c0a535d7e6f15561d8f6c2f86f69a89ab7d1311", "seal_lock_sha256": "a7aeaaf93d61d0d411753c5c8b2afb41ea06b1861ecd574389a0270831574e48", "seal_lock_unchanged": true, "content_diff_vs_tag_tree": 0, "note": "tar 内文本文件与 tag 树 0 内容差异；327 个二进制/超大证据按规则未打包；tag(c0892a2)..HEAD(53a7990) 差量仅 r57 归档四件套。"},
+    "hash_chain": {"seal_lock_match_pointer": true, "stable_manifest_sha256": "27ed67ceea6eb501f1fc240a41a1034b083d87dac1c0995c89b4172004a7bfb8", "reproduce_expected_sha256": "964502d78ef9bf1326484abf2b423e758e938290bfd22f2a9dbaa5c17d42392c", "normalized_baseline_sha256": "8c009efcd3bddb3ffabf4928e778a04d1d79f84a334f055e7116c8d5770dbed7"}
+  },
+  "rows": [
+    {
+      "id": "R100-01", "maps_to": "P0-1 / M-01", "status": "外部阻塞",
+      "title": "阶段2锁与人类书面双签",
+      "finding": "锁带基线仍 LOCK_MISMATCH（rc=1，98 文件失配，unreadable=0）；seal.lock 无人类签署；审核员未代签、未重封。",
+      "evidence": "rerun/lock-baseline.json、rerun/lock-nobaseline.log",
+      "conclusion": "未闭环，属 P0 人类审批项，不计为通过。"
+    },
+    {
+      "id": "R100-02", "maps_to": "P0-2", "status": "外部阻塞",
+      "title": "外部黄金向量 T2-8/G1/G2",
+      "finding": "external-verification 仍 WAITING_EXTERNAL_INPUT、ok=false、golden_placeholder_generated=false；claims #40/#42/#44/#69 OPEN。",
+      "evidence": "rerun/external-ref.log、rerun/claims.json",
+      "conclusion": "外部输入未到位，不计为通过。"
+    },
+    {
+      "id": "R100-03", "maps_to": "P1-3", "status": "外部阻塞",
+      "title": "托管 CI/v2-seal 绿证旧 sha",
+      "finding": "r57 未在托管 CI/v2-seal 真实运行；旧绿证 sha 7dd77b26ad0b2747c62ae807cecda0cde4839278 仍见于 r24 hosted 证据。",
+      "evidence": "v2/evidence/r24/hosted/CI-run.json、v2-seal-run.json、CI-jobs.json、v2-seal-jobs.json",
+      "conclusion": "托管门禁未闭环，不计为通过。"
+    },
+    {
+      "id": "R100-04", "maps_to": "P1-4", "status": "外部阻塞",
+      "title": "D-s9 背压决策审批",
+      "finding": "DECISION-D-s9-backpressure.json status=pending、approvers=[]；背压探针三策略虽 ok，决策记录仍开放。",
+      "evidence": "v2/locks/decisions/DECISION-D-s9-backpressure.json",
+      "conclusion": "审批未闭环，不计为通过。"
+    },
+    {
+      "id": "R100-05", "maps_to": "M-09", "status": "部分修复",
+      "title": "Chromium H/WB/VIZ 真实回放证据",
+      "finding": "lead 证据 h-wb-r119-20261229 记录 H25/25、WB14/14、VIZ4/4、console/page error 0。审核员独立回放：attempt1 在服务启动期遇一次 envelope.freeze 字典并发迭代崩溃（间歇，未复现）；attempt2 完整跑通 H25/25、VIZ4/4、console/page 0，WB 13/14，唯一未过项 WB_12_observation；聚焦探针确认 WB12 功能正常（默认 none、开启 block、layout observe=true、controls=0），倾向 300ms 持久化捕获时序抖动。H/VIZ/错误项独立复现，WB 全量未逐字复现。",
+      "evidence": "rerun/hwb-replay2-walkthrough.json、rerun/hwb-replay2-checklist.json、rerun/observe-probe.json、rerun/hwb-replay.err、rerun/hwb-replay2.err",
+      "conclusion": "部分修复：核心交互与无错误得到独立佐证；WB12 时序与一次间歇崩溃需复测，详见 issues P2-1。"
+    },
+    {
+      "id": "R100-06", "maps_to": "P2-2 / 归档四件套", "status": "已修复",
+      "title": "clean-clone 复跑基线与 r57 归档四件套一致性",
+      "finding": "reproduce-expected 已刷新到 stable-candidate-r57，层分布 12/3/30/62/3、pytest 990、lock_rc=1 如实记录；独立复跑 layers/independence/claims/unittest/v10/external/全量 pytest 不变量全部对齐。归档 tar.gz、SEAL-MANIFEST、ARCHIVE.sha256、RESTORE.md 逐文件哈希/字节/解析提交一致；tar 内文本与 tag 树 0 内容差异；seal.lock 归档前后未变。pointer 三哈希（seal_lock/manifest/expected）与磁盘实测一致。限制：本轮未另建临时 clone 二次复跑 reproduce.sh（见 issues P2-3）。",
+      "evidence": "rerun/test-layers.json、rerun/independence.log、rerun/claims.json、rerun/v10-probe.log、rerun/external-ref.log、rerun/git-baseline.txt、归档目录",
+      "conclusion": "已修复（基线不变量与哈希链独立核对通过；二次 clean-clone 复跑为核验限制）。"
+    },
+    {
+      "id": "R100-07", "maps_to": "P2-5", "status": "已修复",
+      "title": "连线/流/事件计数双口径对齐",
+      "finding": "API 实测：交易链路 bodies12/streams18/events16/端口级 edges35（sub22+prod13）；默认 bodies17/streams24/events19/edges51（sub33+prod18）。归属表与 handwritten_ownership.json 分列端口级 topology.edges 与体级视图连接线两套口径；治理测试 test_topology_edges_split_into_port_level_and_body_level_view_lines 从配置实算并回表核对，不再笼统写“连线=22”。",
+      "evidence": "rerun/api-tl-designer.json、rerun/api-default-designer.json、rerun/api-tl-state.json、v2/docs/5-手写模块归属表.md §5、test_governance.py",
+      "conclusion": "已修复：两套口径文档化并由测试钉住。"
+    },
+    {
+      "id": "R100-08", "maps_to": "ARCH-02", "status": "未修复",
+      "title": "formation.py 与资源注册表耦合",
+      "finding": "冻结核心结构耦合项，自 bdb4cee 以来未被擅改；解耦属冻结核心改动，须人类书面审批。",
+      "evidence": "git diff bdb4cee..HEAD -- v2/seal/formation.py（空）",
+      "conclusion": "未修复（冻结核心，待人类书面审批）。"
+    },
+    {
+      "id": "R100-09", "maps_to": "ARCH-03", "status": "已修复",
+      "title": "operators 旧兼容 factory 条目收口与 G5 legacy=0",
+      "finding": "operators.py 已删除 sdk.workbench.designer/registry、sdk.test.runner 三个旧兼容 factory 条目与对应 RESOURCE_SCHEMAS；现存 RESOURCE_SCHEMAS=14（历史业务算子基线元数据）。G5 独立探针 pure_config_ready=true、blockers=[]、coverage 15/15、legacy_fallback=0、三服务体旧 factory 回落已移除、loader 对服务体不再回落手写 factory。loader.py 对行为名（非窗口参数字典）按通用生成资源描述处理，不伪造参数/端口。",
+      "evidence": "rerun/g5-result-independent.json、rerun/g5-probe.stdout、v2/resources/operators.py、v2/resources/loader.py",
+      "conclusion": "已修复：服务体实现只来自生成产物与 workbench_ops，无旧 factory 兜底。"
+    },
+    {
+      "id": "R100-10", "maps_to": "ARCH-05", "status": "未修复",
+      "title": "引擎/核心状态机与观测账本结构耦合",
+      "finding": "冻结核心结构耦合项，自 bdb4cee 以来未被擅改；分层重构须人类书面审批。",
+      "evidence": "git diff bdb4cee..HEAD -- v2/engine v2/runtime/backpressure.py（除运行期支撑外无冻结核心改动）",
+      "conclusion": "未修复（冻结核心，待人类书面审批）。"
+    },
+    {
+      "id": "R100-11", "maps_to": "ARCH-11", "status": "部分修复",
+      "title": "前端边界分层与模块化",
+      "finding": "9 个静态文件按 renderer / design_workbench / living_manual 三层归属并写入归属表/JSON；两条治理测试静态钉住：全部静态文件在 terminal 锁组扫描集合内、后端仅经允许 API 前缀访问、除 terminal.js 外不持 WebSocket。物理模块拆分尚未实施，归属表 §3 已如实登记“不得谎称已完成物理拆分”。",
+      "evidence": "test_governance.py::test_frontend_static_files_owned_by_terminal_and_match_layer_table、test_frontend_backend_access_only_through_allowed_api_paths、v2/docs/5-手写模块归属表.md §3",
+      "conclusion": "部分修复：静态边界已钉住，物理拆分待后续。"
+    },
+    {
+      "id": "R100-12", "maps_to": "P1-1", "status": "已修复",
+      "title": "audit README 登记 VERDICT-100 台账",
+      "finding": "README 已新增 VERDICT-100 条目（目录/文件/结论）；台账完整性测试在隔离 VERDICT-101 目录后通过（3 passed）。本轮审核员未登记 README（VERDICT-101 由 lead 后续按流程登记）。",
+      "evidence": "v2/evidence/audit/README.md 第 221–223 行；rerun/pytest-targeted.log 隔离复跑记录",
+      "conclusion": "已修复。"
+    }
+  ],
+  "cross_checks": [
+    {"id": "FREEZE-CORE", "status": "通过", "finding": "v2/engine/**、v2/meta/**、v2/seeds/**、v2/core/** 自 bdb4cee 以来零变动；formation.py、body_form.py 亦无越界改动。", "evidence": "git diff --name-only bdb4cee..HEAD | grep -E '^v2/(engine|meta|seeds|core)/' = NONE"},
+    {"id": "HISTORICAL-VERDICTS", "status": "通过", "finding": "VERDICT-97(17)、98(4)、99(19)、100(27) MANIFEST 自洽，逐文件 bytes/sha256 与磁盘一致，0 缺失/0 篡改；99 三件基准哈希与历史记录匹配。", "evidence": "各 VERDICT 目录 MANIFEST.json；复核脚本比对"},
+    {"id": "READ-ONLY", "status": "通过", "finding": "未修改生产实现/测试/配置/历史裁决原件/锁/审批；未执行 seal、commit/reset/checkout；未代签。复跑改写的跟踪证据（ui-e2e-r18 截图/json、generated-tests、V10-latency.json）已按 HEAD 还原并核对基线；运行期临时残留已清理。", "evidence": "git status 最终仅余既有未跟踪项 + 本轮 VERDICT-101 目录"},
+    {"id": "TEST-WEAKENING", "status": "通过", "finding": "本轮测试 diff 无新增 skip/xfail/timeout；新增断言 30 条、删除 7 条；删除断言均由等价或更强检查替代（RESOURCE_SCHEMAS 17→14、t28 对照 13→12、删除检验改走生成产物加载）。", "evidence": "git diff bdb4cee..53a7990 -- v2/tests/"},
+    {"id": "TAG-HEAD-DELTA", "status": "通过", "finding": "tag c0892a2..HEAD 53a7990 仅差 r57 归档四件套（ARCHIVE.sha256/RESTORE.md/SEAL-MANIFEST.json/tar.gz），未移动 tag。", "evidence": "rerun/git-baseline.txt"}
+  ]
+}

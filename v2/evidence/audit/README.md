@@ -46,14 +46,14 @@
 
 ## 当前状态（2026-12-29 R57 修复封存后；机器输出为准，不是声明）
 
-- **当前候选**：`stable-candidate-r57`（以 `CANDIDATE-POINTER.json` 与 `stable-candidate-r57` tag 指向提交为准；最终归档位于 tag 后仅归档子提交且与 tag 树除归档目录外 0 mismatch）。**最新独立裁决：VERDICT-100 程序/内部证据 PASS（附条件）、稳定版放行 FAIL**；本轮 R57 承接其可工程闭环项 R100-05/06/07/09/11/12：补齐 README VERDICT-100 台账、clean-clone 复跑基线按现行口径刷新（层分布 L1=12/L2=3/L3=30/L4=62/L5=3、pytest 990）、连线两套口径（端口级 API topology.edges 35 vs 视图连接线 22）、Chromium H/WB/VIZ 真实回放证据（H 25/25、WB 14/14、VIZ 4/4、exit 0、console/page error 0）、operators 三服务旧兼容 factory 条目删除（G5 legacy=0 保持）、前端静态边界检查与如实物理拆分声明。**稳定版放行仍 FAIL**：人类终审空白、R100-01/02/03/04 外部/锁/阶段2/背压审批开放、R100-08/10 冻结核心结构改动需人类书面审批。
+- **当前候选**：`stable-candidate-r58`（以 `CANDIDATE-POINTER.json` 与 `stable-candidate-r58` tag 指向提交为准；最终归档位于 tag 后仅归档子提交且与 tag 树除归档目录外 0 mismatch）。**最新独立复核：VERDICT-101 程序/内部证据 PASS（附条件）、稳定版放行 FAIL**；本轮 R58 承接 VERDICT-101 残留可工程闭环项：登记 VERDICT-101 原件/MANIFEST 台账、P2-1 `envelope.freeze` 原子快照并发修复与 WB12 走查轮询等待（隔离连续两次 H 25/25、WB 14/14、VIZ 4/4、exit 0、console/page error 0，证据在 `v2/evidence/h-wb-r119-20261229/` 及 `r58-rerun/`）、P2-2 前端 V7–V11 物理拆分评估后如实保留（`physical_split=false`，可执行方案 `v2/docs/6-前端物理拆分方案.md`）、P2-3 第二次 clean-clone 复跑基线重录（实测 991 passed）。**稳定版放行仍 FAIL**：人类终审空白、阶段 2 锁 `LOCK_MISMATCH` 未重封、外部 G1/G2 `WAITING_EXTERNAL_INPUT`、托管 CI/v2-seal 未跑、R100-08/10 与任何冻结核心结构改动待人类书面审批。
 - **用锁校验（只读）**：带基线 `V2_BASELINE_LOCK=v2/evidence/r24/base-lock-before-r24.json python v2/tools/lock.py status --json` → **exit_code=0 / reason_class=ok / diff_files=[]**；不带基线 fail-closed `baseline_missing` exit 1。当前 `seal.lock.json` sha256 以 `v2/locks/seal.lock.json` 磁盘为准（历史 2026-12-18 的 exit 1 / 8 MISMATCH 仅作历史记录）。
 - **造锁/重封**：任何 `lock.py seal` 必须由有效审批单覆盖改动文件；AI 内部审批标注非人类，不构成人类签署。
 - **治理审批**：R52 记录低风险治理单后以 `independence_check.py` 实测为准；不伪造人类审批。
 - **阶段 1 凭证**：`v2/evidence/stage1/REPORT.md` 为阶段 1 时点快照；VERDICT-10 历史结论保留；R52 不宣称阶段门稳定治理通过。
 - **金句清单与主张台账**：R51 #89–#144、R52 #145–#200、R53 #201–#256、R54 #257–#312、R55 #313–#368、R56 #369–#404（修订版 36 条/11 源）增补原件已入仓 `v2/evidence/audit/claims/lists/`（含 MANIFEST 哈希）；`CLAIMS-MAP.json` 扩展为 **#1–#404 共 404 条（400 PASS / 0 FAIL / 4 OPEN）**，OPEN 仅人类/外部项 #40/#42/#44/#69。
 - **修复记录**：`v2/evidence/audit/R51-FIX-REPORT.md` 与 `v2/evidence/audit/R52-FIX-REPORT.md`（R52 内部修复与 clean-clone 实测；稳定版仍 FAIL）。
-- **测试**：当前 clean-clone 归一化基线 **990 passed**（以 `reproduce-expected.json` 为准）；测试全绿不等于稳定版通过。
+- **测试**：当前 clean-clone 归一化基线 **991 passed**（以 `reproduce-expected.json` 为准）；测试全绿不等于稳定版通过。
 
 口径详见 `v2/spec.md` §10「锁门禁：造锁与用锁（两件事，不得混说）」与 `v2/evidence/audit/SPEC-LOCK-REWRITE-20261218.md`。
 不得只写「锁红」了事；须写清：用锁校验 exit 几、差异文件有哪些、差异属「磁盘已改而锁未重封」还是「锁已重封但改动无审批单」。
@@ -222,3 +222,9 @@
 
 - 目录：`VERDICT-100-r118-post-fix/`，文件：`统一体系统v2-R118修复提交独立复审结论.md` 与 `MANIFEST.json`。
 - 裁决：程序/内部证据复核 **PASS（附条件）**（提交 `bdb4cee`；在途未登记本目录时 983 passed/3 failed 均由本目录触发，移出后等价 986 passed/0 failed/0 error；CI R1–R7、claims 404=400+4、test_first 279/0、layers L1=12/L2=3/L3=30/L4=62/L5=3、independence 49/0、loc 8 组、G5 legacy=0 均通过）；**稳定版放行 FAIL（未签）**（锁仍 `LOCK_MISMATCH`、人类终审双签空白、外部黄金向量与托管 CI/v2-seal 未闭环）。残留 R100-01…R100-12（外部/人类 4、冻结核心审批 2、内部 P2/口径/证据 6）；本目录为审核原件入仓，后续修复轮在各自证据目录记录，不改写本原件。
+
+## VERDICT-101（R57 最终候选独立复核·固定 reviewer）
+
+- 目录：`VERDICT-101-r57-final/`，文件：`统一体系统v2-R57最终候选独立复核结论.md`、`MANIFEST.json` 及 `rerun/` 独立复跑原始证据。
+- 裁决：① 程序/内部证据复核 **PASS（附条件）**（候选 tag `stable-candidate-r57` → `c0892a2`；HEAD `53a7990` 为仅归档子提交；R100-06/07/09/12 闭环，R100-05/11 部分修复；独立复跑 990 passed/0 failed/0 error（未登记本目录时 3 failed 均由本目录触发，隔离后 3 passed）；CI R1–R7、claims 404=400+4、test_first 279/0、layers L1=12/L2=3/L3=30/L4=62/L5=3、independence 49/0、loc 8 组、G5 legacy=0、r57 归档 0 mismatch）；② **稳定版放行 FAIL（未签）**（阶段2锁 `LOCK_MISMATCH`、人类终审双签空白、外部 G1/G2 向量 `WAITING_EXTERNAL_INPUT`、托管 CI/v2-seal 未跑 r57、D-s9 决策 pending、冻结核心结构改动待人类书面审批）。
+- P2 残留：P2-1 WB12 观测叠加持久化窗口偏紧 + `envelope.freeze` 一次并发崩溃观察；P2-2 前端 V7–V11 物理模块拆分未实施；P2-3 第二次 clean-clone 复跑。本目录为审核原件入仓，不改写本原件；R58 修复轮在各自证据目录记录。

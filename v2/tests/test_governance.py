@@ -474,6 +474,13 @@ def test_frontend_static_files_owned_by_terminal_and_match_layer_table():
     doc = (REPO_ROOT / "v2/docs/5-手写模块归属表.md").read_text(encoding="utf-8")
     for token in ("常数渲染层", "设计工作台前端层", "生命说明书前端层", "物理拆分"):
         assert token in doc, token
+    # R58 P2-2：物理拆分经评估保留原状，必须如实标记 false 并给出可执行方案/复验入口
+    assert fe["physical_split"] is False
+    plan = REPO_ROOT / fe["physical_split_plan"]
+    assert plan.is_file(), fe["physical_split_plan"]
+    plan_text = plan.read_text(encoding="utf-8")
+    for token in ("renderer", "design_workbench", "living_manual", "git mv", "复验", "test_governance.py"):
+        assert token in plan_text, token
 
 
 def test_frontend_backend_access_only_through_allowed_api_paths():

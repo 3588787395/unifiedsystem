@@ -526,12 +526,27 @@ def main():
                 "编译产物含扁平 body 表/订阅表/定时注册/流契约/快照 slot/执行计划", {k: len(plan[k]) for k in keys11})
 
             # WB12 observe overlay default off read-only
+            # VERDICT-101 P2-1：持久化经防抖写入，改为轮询等待 DOM+layout 同时反映开启（最长 15s），不依赖固定 300ms。
             lay12 = http("GET", "/api/workbench/layout")[1]; display0 = page.evaluate("getComputedStyle(document.getElementById('observe-overlay')).display")
-            page.check("#observe-toggle"); page.wait_for_timeout(300); display1 = page.evaluate("getComputedStyle(document.getElementById('observe-overlay')).display")
-            lay12b = http("GET", "/api/workbench/layout")[1]; buttons_in_obs = page.locator("#observe-overlay button, #observe-overlay input").count()
-            page.uncheck("#observe-toggle"); page.wait_for_timeout(200)
+            page.check("#observe-toggle")
+            display1, lay12b, wb12_attempts = "none", {}, 0
+            for _ in range(150):
+                wb12_attempts += 1
+                display1 = page.evaluate("getComputedStyle(document.getElementById('observe-overlay')).display")
+                lay12b = http("GET", "/api/workbench/layout")[1]
+                if display1 == "block" and lay12b.get("observe_overlay") is True:
+                    break
+                page.wait_for_timeout(100)
+            buttons_in_obs = page.locator("#observe-overlay button, #observe-overlay input").count()
+            page.uncheck("#observe-toggle")
+            for _ in range(100):
+                if page.evaluate("getComputedStyle(document.getElementById('observe-overlay')).display") == "none" and http("GET", "/api/workbench/layout")[1].get("observe_overlay") is False:
+                    break
+                page.wait_for_timeout(100)
             rec("WB", "WB_12_observation", lay12.get("observe_overlay") is False and display0 == "none" and display1 == "block" and lay12b.get("observe_overlay") is True and buttons_in_obs == 0,
-                "观测叠加默认关闭、开启后只读（无按钮/输入），状态持久化到 layout", {"default": lay12.get("observe_overlay"), "opened": display1, "controls": buttons_in_obs})
+                "观测叠加默认关闭、开启后只读（无按钮/输入），状态持久化到 layout",
+                {"default": lay12.get("observe_overlay"), "opened": display1, "controls": buttons_in_obs,
+                 "persisted_layout_observe": lay12b.get("observe_overlay"), "poll_attempts": wb12_attempts})
 
             # WB13 DSL/YAML bidirectional + expression + batch edit + palette
             page.fill("#dsl-text", dsl_yaml); r13 = ui_api("#dsl-import", "/api/workbench/dsl")

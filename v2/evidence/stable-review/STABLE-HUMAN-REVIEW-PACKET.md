@@ -2,7 +2,7 @@
 
 > **状态：DRAFT / 未签署**。本包由 AI 主代理整理，仅作为稳定版人类终审的预置材料；**不含任何人类签名、预填结论或 AI 代签**。稳定版是否放行只能由 ≥2 名互异、非作者人类书面决定。
 
-- 当前候选：tag `stable-candidate-r57`（R57：承接 VERDICT-100 可闭环项——audit README 登记 VERDICT-100、R100-06 clean-clone 复跑基线刷新（层分布 L1=12/L2=3/L3=30/L4=62/L5=3、全量 990 passed，clean clone 归一化实测，锁带基线如实记录为待人类审批重封的 `LOCK_MISMATCH`）、R100-07 连线双口径（端口级 topology.edges=35 vs 视图连接线=22；默认 51/33）、R100-09 删除 operators 三服务同名旧兼容 factory 条目（G5 legacy=0 保持、schemas=14 历史业务基线）、R100-11 前端 9 静态文件分层/边界静态检查并如实登记物理拆分未实施、R100-05 Chromium 真实回放证据 `v2/evidence/h-wb-r119-20261229/`（H 25/25、WB 14/14、VIZ 4/4、exit 0、console/page error 0，审批为走查测试替身非正式人类审批）；`CLAIMS-MAP.json` #1–#404 共 404 条=400 PASS/0 FAIL/4 OPEN，OPEN 仅 #40/#42/#44/#69；test_first 见门禁实测、independence 49/0；r57 归档 resolved_commit==tag 且 0 mismatch，文件数/哈希以 SEAL-MANIFEST 与 HEAD 实测为准；R100-08/10 冻结核心结构改动仍待人类书面审批；人类终审/外部 G1/G2/托管 CI 仍开放，STAGE-4 未达门禁，稳定版未通过）
+- 当前候选：tag `stable-candidate-r58`（R58：承接 VERDICT-101-r57-final 残留可闭环项——audit README 登记 VERDICT-101 原件/MANIFEST；P2-1 `v2/engine/envelope.py::freeze` 改为原子浅拷贝快照+RLock 并发安全并新增回归测试，WB12 改轮询等待，隔离连续两次 Chromium 走查 H 25/25、WB 14/14、VIZ 4/4、exit 0、console/page error 0（证据 `v2/evidence/h-wb-r119-20261229/`，含 `r58-rerun/run1|run2`）；P2-2 前端 V7–V11 物理拆分评估后如实保留 `physical_split=false` 并给出可执行方案 `v2/docs/6-前端物理拆分方案.md`；P2-3 第二次 clean-clone 复跑基线重录，全量 **991 passed**、layers L1=12/L2=3/L3=30/L4=62/L5=3、independence 49/0、claims 404=400 PASS/0 FAIL/4 OPEN；锁带基线如实记录为 `LOCK_MISMATCH`（`lock_rc=1`，待人类审批重封，不伪造 LOCK_OK）；r58 归档 resolved_commit==tag 且 0 mismatch；人类终审/外部 G1/G2/托管 CI 仍开放，STAGE-4 未达门禁，稳定版未通过）
 - 最近独立裁决（AI 审核，非人类）：R56 修复前 VERDICT-93（`v2/evidence/audit/VERDICT-93-r56/`）FAIL/REJECTED（清单质量疑点已按不凑数原则修订为 36 条/11 源并经质量复核通过）；修复后第一次复核 VERDICT-94 FAIL（仅文档口径 P1-1/P1-2，已修复），第二次补充确认 VERDICT-95 程序/内部证据 PASS（稳定版放行 FAIL）；R55 修复后 VERDICT-91/92 为历史内部 PASS。**稳定版放行 FAIL**（人类终审、外部 G1/G2、R50–R56 托管 CI/v2-seal 仍开放；AI 审核不替代人类终审）。
 - 使用前请按 `REPRODUCE.md` / `reproduce.sh` 自行复跑（预期输出哈希见 `reproduce-expected.json`，环境依赖见 `ENVIRONMENT.md`）；治理前置见 `RISK-REGISTER.md`（单一风险/未关闭项来源）、`EXTERNAL-INPUT-SOP.md`、`RELEASE-AND-ROLLBACK.md`、`EVIDENCE-ARCHIVE.md`；签署请使用 `HUMAN-SIGN-OFF-TEMPLATE.md`（空白）。
 
@@ -100,3 +100,4 @@
 
 
 - **测试副作用提示（VERDICT-80）**：全量 pytest 会改写 tracked `v2/evidence/ui-e2e-r18/ui-e2e-evidence.json`；主工作树每次全量后须恢复该文件，候选状态以 clean 工作树和归档 0 mismatch 为准。
+- **R58 VERDICT-101 残留可闭环修复（候选 tag `stable-candidate-r58`）**：登记 VERDICT-101 原件/MANIFEST；`envelope.freeze` 原子快照+锁修复并加回归测试；WB12 走查轮询等待；隔离连续两次 H25/WB14/VIZ4 全绿 exit 0；前端物理拆分评估后保留并落盘可执行方案；第二次 clean-clone 基线重录；冻结核心其它改动/人类审批/外部 G1/G2/R58 托管 CI 仍开放，稳定版维持 FAIL。

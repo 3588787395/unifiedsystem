@@ -1,0 +1,35 @@
+{
+  "pure_config_ready": true,
+  "blockers": [],
+  "coverage": "15/15",
+  "legacy": [],
+  "g5": {
+    "validate_ok": true,
+    "validate_rules_empty": true,
+    "synthetic_test_ok": true,
+    "synthetic_outputs": 17,
+    "put_ok": true,
+    "staged_isolated_before_publish": true,
+    "publish_ok": true,
+    "generated_py_exists": true,
+    "hot_sync_ok": true,
+    "engine_has_probe": true,
+    "probe_output_stream": "factor.rsi14",
+    "canvas_card_visible": true,
+    "state_nonempty": true,
+    "six_1_artifact_exists": true,
+    "six_2_regen_identical": true,
+    "six_3_test_ok": true,
+    "six_4_real_data": true,
+    "six_5_snapshot_restore": true,
+    "six_6_delete_others_run": true,
+    "delete_flow": {
+      "delete_ok": true,
+      "publish_ok": true,
+      "hot_changed": [],
+      "factor_calc_before": 20,
+      "factor_calc_after": 25
+    },
+    "source_files_unchanged_during_probe": true
+  }
+}

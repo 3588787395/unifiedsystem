@@ -65,6 +65,48 @@ def test_envelope_rejects_invalid_payload_meta_and_timestamp():
 
 
 # ---------------------------------------------------------------- bus / engine
+def test_r58_envelope_freeze_safe_under_concurrent_dict_mutation():
+    """VERDICT-101 P2-1：并发线程改写同一字典时，freeze 先快照复制，不再抛 dictionary changed size。"""
+    import threading
+    import time
+
+    from v2.engine.envelope import FrozenDict, freeze
+
+    shared = {str(i): {"v": i, "arr": [i, {"x": i}]} for i in range(800)}
+    stop = threading.Event()
+    errors: list[BaseException] = []
+
+    def writer():
+        n = 800
+        while not stop.is_set():
+            shared[str(n)] = {"v": n, "arr": [n, {"x": n}]}
+            n += 1
+            if n % 3 == 0:
+                shared.pop(str(n - 2), None)
+            if len(shared) > 1200:
+                for k in list(shared)[:200]:
+                    shared.pop(k, None)
+
+    def reader():
+        for _ in range(80):
+            try:
+                frozen = freeze(shared)
+                assert isinstance(frozen, FrozenDict)
+            except BaseException as exc:  # noqa: BLE001 - 测试记录并发异常
+                errors.append(exc)
+                return
+
+    tw = threading.Thread(target=writer)
+    tr = threading.Thread(target=reader)
+    tw.start()
+    tr.start()
+    tr.join(timeout=20)
+    stop.set()
+    tw.join(timeout=5)
+    assert not tr.is_alive() and not tw.is_alive()
+    assert errors == [], errors
+
+
 def test_bus_rejects_invalid_stream_contracts_and_events():
     bus = Bus()
     for bad_cap in (0, -1, True, 1.5, "1"):

@@ -1,9 +1,9 @@
 {
   "schema": "engine-baseline.v1",
-  "sha256": "e9a01b0af803eb966972b78d8e86dac00e1d8b2edc554263c98e66b9b7dda926",
-  "engine_lines": 463,
-  "note": "引擎代码常数基线；任何变更需显式审批并更新基线",
-  "core_scope_lines": 935,
+  "sha256": "e2faa12e723f3aacec11b9c979f1840c1467e52cc2549e80fbab2e3472f8f5ef",
+  "engine_lines": 473,
+  "note": "引擎代码常数基线；任何变更需显式审批并更新基线。R58：用户本轮明确指令修复 VERDICT-101 P2-1（envelope.freeze 原子浅拷贝快照+RLock，避免并发字典迭代崩溃），仅同步更新基线哈希/行数（engine_lines 473、core_scope_lines 945）；未重封 seal.lock、未代签人类审批。",
+  "core_scope_lines": 953,
   "core_scope_files": [
     "v2/core/observer.py",
     "v2/core/engine_ops.py",

@@ -7,6 +7,7 @@ from __future__ import annotations
 import copy
 import itertools
 import math
+import threading
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -37,13 +38,30 @@ class FrozenList(list):
         return self
 
 
+_FREEZE_LOCK = threading.RLock()
+
+
+def _snapshot_dict(value: dict[Any, Any]) -> dict[Any, Any]:
+    """原子浅拷贝快照：C 层 dict.copy 在 GIL 下一次性完成，避免直接迭代被并发改写。"""
+    with _FREEZE_LOCK:
+        return dict.copy(value)
+
+
+def _snapshot_list(value: list[Any]) -> list[Any]:
+    with _FREEZE_LOCK:
+        return list.copy(value)
+
+
 def freeze(value: Any) -> Any:
     if isinstance(value, FrozenDict) or isinstance(value, FrozenList):
         return value
     if isinstance(value, dict):
-        return FrozenDict({str(k): freeze(v) for k, v in value.items()})
+        # 先复制再递归冻结：并发线程改写原字典时不会触发 dictionary changed size during iteration。
+        snapshot = _snapshot_dict(value)
+        return FrozenDict({str(k): freeze(v) for k, v in snapshot.items()})
     if isinstance(value, list):
-        return FrozenList(freeze(v) for v in value)
+        snapshot = _snapshot_list(value)
+        return FrozenList(freeze(v) for v in snapshot)
     if isinstance(value, tuple):
         return tuple(freeze(v) for v in value)
     return copy.deepcopy(value)

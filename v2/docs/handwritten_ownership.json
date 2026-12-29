@@ -202,21 +202,39 @@
     "layers": {
       "renderer": {
         "description": "常数渲染层：只应用图元/Canvas 2D/发 UserInputEvent，不读配置、不访问业务 state（V7/V8/V9/V11）",
-        "files": ["terminal/static/terminal.js"]
+        "files": [
+          "terminal/static/terminal.js"
+        ]
       },
       "design_workbench": {
         "description": "设计工作台前端层：仅经 HTTP API（/api/workbench/*、/api/canvas/*）交互，不建立第二数据通道",
-        "files": ["terminal/static/design-workbench.js", "terminal/static/design-view.js", "terminal/static/workbench.js", "terminal/static/design-view.css", "terminal/static/workbench.css", "terminal/static/index.html"]
+        "files": [
+          "terminal/static/design-workbench.js",
+          "terminal/static/design-view.js",
+          "terminal/static/workbench.js",
+          "terminal/static/design-view.css",
+          "terminal/static/workbench.css",
+          "terminal/static/index.html"
+        ]
       },
       "living_manual": {
         "description": "生命说明书前端层：只读 /api/living-system/* 设计期只读源码视图",
-        "files": ["terminal/static/living-system.js", "terminal/static/living-system.css"]
+        "files": [
+          "terminal/static/living-system.js",
+          "terminal/static/living-system.css"
+        ]
       }
     },
-    "allowed_api_prefixes": ["/api/workbench/", "/api/canvas/", "/api/living-system", "/api/debug/"],
+    "allowed_api_prefixes": [
+      "/api/workbench/",
+      "/api/canvas/",
+      "/api/living-system",
+      "/api/debug/"
+    ],
     "same_origin_ws": "terminal/static/terminal.js 唯一持有同-origin WebSocket /ws（渲染帧通道）；无外部域、无第二运行期数据通道。",
-    "boundary_note": "V7–V11 物理拆分未实施：9 个静态文件仍在 terminal/static/ 共享 terminal 锁组；上表只是文件归属分层，由 test_governance.py 静态边界检查钉住；未做物理拆分，不得谎称已拆。",
-    "lock_and_budget": "全部 9 个静态文件随 terminal 锁组（七组结界之一）上锁；行数按 loc/报告观测，不新增手写业务核心。"
+    "boundary_note": "V7–V11 物理拆分经 R58 评估范围过大（9 个静态文件被 26 个 Python 测试/工具/历史证据脚本以旧路径引用），本轮不移动文件、如实保留 physical_split=false；现有三层归属由 test_governance.py 静态边界检查钉住；可执行拆分方案与复验入口见 v2/docs/6-前端物理拆分方案.md。",
+    "lock_and_budget": "全部 9 个静态文件随 terminal 锁组（七组结界之一）上锁；行数按 loc/报告观测，不新增手写业务核心。",
+    "physical_split_plan": "v2/docs/6-前端物理拆分方案.md"
   },
   "stream_edge_counts": {
     "default": {

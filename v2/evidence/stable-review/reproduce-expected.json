@@ -1,7 +1,7 @@
 {
   "schema": "v2.stable-review.reproduce-expected.v1",
   "status": "captured",
-  "captured_from_commit": "stable-candidate-r57",
+  "captured_from_commit": "stable-candidate-r58",
   "command": "git clone <repo> /tmp/r57_clone2 && cd /tmp/r57_clone2 && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r57home2 PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 python3 v2/hooks/install.py && env -i PATH=/opt/python3.12/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/r57home2 PYTHONUSERBASE=/home/user/.local LANG=C.UTF-8 bash v2/evidence/stable-review/reproduce.sh",
   "prerequisites": [
     "clean clone with .git",
@@ -38,18 +38,18 @@
     "v10_limit_ms": 25.0,
     "v10_all_under_limit": true,
     "pytest_rc": 0,
-    "pytest_passed": 990,
+    "pytest_passed": 991,
     "independence_decisions_checked": 49,
     "claims_total": 404,
     "claims_pass": 400,
     "claims_open": 4
   },
   "notes": [
-    "R57 承接 VERDICT-100 可闭环项 R100-05/06/07/09/11/12：README 登记、连线双口径、operators 三服务旧兼容 factory 条目删除、前端静态边界检查、Chromium 回放证据；不改写 VERDICT-100 原件、不代签人类审批。",
-    "clean-clone 复跑基线按实际输出重录：层分布 L1=12/L2=3/L3=30/L4=62/L5=3、全量 990 passed；锁带基线为如实记录的 LOCK_MISMATCH（lock_rc=1，历史改动未重封，属 P0 人类审批项，不伪造 LOCK_OK）。",
-    "稳定版仍 FAIL：人类终审、外部 G1/G2、R57 托管 CI/v2-seal、R100-08/10 冻结核心改动人类书面审批开放；AI 审批不代签人类。"
+    "R58 承接 VERDICT-101 残留可闭环项：登记 VERDICT-101、envelope.freeze 并发快照修复+回归测试、WB12 走查轮询、两次隔离走查全绿、前端物理拆分评估如实保留并落盘方案；不改写审核原件、不代签人类审批。",
+    "第二次 clean-clone 复跑基线将在最终源码提交后按真实输出重录；锁带基线为如实记录的 LOCK_MISMATCH（lock_rc=1，历史改动未重封，属 P0 人类审批项，不伪造 LOCK_OK）。",
+    "稳定版仍 FAIL：人类终审、外部 G1/G2、R58 托管 CI/v2-seal、冻结核心其它改动人类书面审批开放；AI 审批不代签人类。"
   ],
   "candidate_commit": "264b3d227c76475f39f324f90e607e068edd2275",
   "commit_equivalence_note": "R57 clean-clone 实测提交与后续基线/归档证据同步提交的代码/配置/锁/测试完全一致，差异仅证据同步（归一化基线/expected/终审包文本/MANIFEST/pointer/README/KNOWN/tasks/claims 哈希/test-first-manifest）与 r57 只读归档；最终 stable-candidate-r57 tag 与 HEAD 以 git rev-parse 实测为准。",
-  "baseline_status": "captured_r57_clean_clone_reproduce"
+  "baseline_status": "pending_r58_clean_clone_baseline_refresh"
 }
