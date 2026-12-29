@@ -61,7 +61,11 @@ class WorkbenchSession(InterfaceOpsMixin):
         self.last_render_frame: dict[str, Any] = {"ops": [], "frame_no": 0, "revision": None}
         self._frame_subs: list[queue.Queue] = []
         self._frame_lock = threading.Lock()
+        self._protocol_rt: Any = None
+        self._protocol_sync_err: str | None = None
         self._ensure_ui()
+        self._init_protocol_rt()
+        self._sync_protocol_config()
         self._sync_render_config()
 
     def subscribe_frames(self) -> queue.Queue:
@@ -86,6 +90,83 @@ class WorkbenchSession(InterfaceOpsMixin):
                     q.put_nowait(msg)
                 except Exception:
                     pass
+
+    def _init_protocol_rt(self) -> None:
+        try:
+            from ..meta.protocol_bodies import spawn_protocol_engine
+            self._protocol_rt = spawn_protocol_engine(clock=lambda: time.time())
+        except Exception as exc:
+            self._protocol_rt = None
+            self._protocol_sync_err = f"{type(exc).__name__}: {exc}"
+
+    def _protocol_model(self, cfg: dict[str, Any] | None = None) -> dict[str, Any]:
+        cfg = cfg if isinstance(cfg, dict) else self._safe_cfg()
+        bodies = []
+        for b in cfg.get("bodies") or []:
+            if not isinstance(b, dict):
+                continue
+            bodies.append({
+                "id": b.get("id"), "role": b.get("role") or b.get("category") or "统一体",
+                "version": b.get("version") or "1.0.0", "fn": b.get("fn"),
+                "ui": b.get("ui") or {}, "pos": b.get("pos") or {"x": 80, "y": 80},
+                "params": b.get("params") or {}, "modules": b.get("modules") or {},
+                "subscribe": b.get("subscribe") or [], "produce": b.get("produce") or [],
+            })
+        streams = [str(x.get("name")) for x in (cfg.get("streams") or []) if isinstance(x, dict) and x.get("name")]
+        # links: producer produce stream -> consumer subscribe stream
+        links = []
+        for src in bodies:
+            for prod in src.get("produce") or []:
+                stream = prod.get("stream") if isinstance(prod, dict) else None
+                if not stream:
+                    continue
+                for dst in bodies:
+                    if dst.get("id") == src.get("id"):
+                        continue
+                    for sub in dst.get("subscribe") or []:
+                        if isinstance(sub, dict) and sub.get("stream") == stream:
+                            links.append({"src": src.get("id"), "dst": dst.get("id"), "stream": stream})
+        return {"bodies": bodies, "streams": streams, "links": links}
+
+    def _sync_protocol_config(self, cfg: dict[str, Any] | None = None) -> None:
+        """把工作台配置/操作作为 UserInputEvent 投递到真实 8 协议统一体引擎。"""
+        if self._protocol_rt is None:
+            return
+        try:
+            eng = self._protocol_rt["engine"]
+            model = self._protocol_model(cfg)
+            seq = self.change_seq + 1
+            eng.publish("design.user_input", {
+                "id": f"ui-sync-{seq}", "seq": seq, "category": "Event", "kind": "UserInputEvent",
+                "subject": "workbench", "meta": {"stream": "design.user_input"},
+                "payload": {"op": "sync", "model": model, "revision": self.change_seq},
+            })
+            self._protocol_rt["dispatch"](tick=False)
+            self._protocol_sync_err = None
+        except Exception as exc:
+            self._protocol_sync_err = f"{type(exc).__name__}: {exc}"
+
+    def protocols(self) -> dict[str, Any]:
+        if self._protocol_rt is None:
+            return {"ok": False, "error": self._protocol_sync_err or "协议引擎未启动", "bodies": {}}
+        eng = self._protocol_rt["engine"]
+        states = {bid: copy.deepcopy(getattr(eng.bodies[bid], "state", {})) for bid in eng.bodies}
+        return {
+            "ok": self._protocol_sync_err is None,
+            "error": self._protocol_sync_err,
+            "engine": eng.stats(),
+            "bodies": states,
+            "counters": copy.deepcopy(eng.counters),
+            "designer_revision": states.get("designer", {}).get("revision", 0),
+            "validator_checks": states.get("validator", {}).get("checks", 0),
+            "validator_problems": states.get("validator", {}).get("problems", []),
+            "compiler_compiles": states.get("compiler", {}).get("compiles", 0),
+            "renderer_snapshots": states.get("renderer", {}).get("snapshots", 0),
+            "dashboard_frames": states.get("dashboard", {}).get("frames", 0),
+            "log_total": states.get("log", {}).get("total", 0),
+            "dynamic_graph_frames": states.get("dynamic_graph", {}).get("frames", 0),
+            "test_requests": states.get("test_runner", {}).get("requests", 0),
+        }
 
     def _sync_render_config(self) -> None:
         try:
@@ -165,6 +246,7 @@ class WorkbenchSession(InterfaceOpsMixin):
                 except Exception:
                     pass
         self._sync_render_config()
+        self._sync_protocol_config()
         return st
 
     # ------------------------------------------------------------ 配置/计划/运行视图
@@ -731,6 +813,8 @@ def make_handler(session: WorkbenchSession):
                 self._json(session.boundary())
             elif self.path == "/api/bootstrap":
                 self._json(session.bootstrap())
+            elif self.path == "/api/protocols":
+                self._json(session.protocols())
             elif self.path.startswith("/api/generate"):
                 self._json(session.generate_workbench())
             elif self.path.startswith("/api/review"):

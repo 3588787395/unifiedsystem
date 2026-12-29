@@ -52,6 +52,12 @@ def _designer(ev: dict[str, Any], state: dict[str, Any]) -> tuple[dict[str, Any]
         return state, []
     if kind != "UserInputEvent":
         return state, []
+    if op == "sync":
+        model = copy.deepcopy(payload.get("model") or {})
+        state["model"] = model
+        state["revision"] = int(state.get("revision", 0)) + 1
+        return state, [_emit("design.model_changed", "ModelChangedEvent",
+                             {"model": model, "revision": state["revision"], "op": "sync"})]
     state["undo"].append(copy.deepcopy(state["model"]))
     state["undo"] = state["undo"][-50:]
     state["redo"] = []
@@ -189,11 +195,14 @@ def _dynamic_graph(ev: dict[str, Any], state: dict[str, Any]) -> tuple[dict[str,
     if kind not in ("ModelChangedEvent", "ExecutionPlanEvent", "RuntimeEvent", "ProblemEvent"):
         return state, []
     state = copy.deepcopy(state); frames = int(state.get("frames", 0)) + 1
-    model = payload.get("model") or {}
-    layout = {}
-    for b in model.get("bodies") or []:
-        p = b.get("pos") or {}
-        layout[str(b.get("id"))] = {"x": int(p.get("x", 0)), "y": int(p.get("y", 0))}
+    if "model" in payload or kind == "ModelChangedEvent":
+        model = payload.get("model") or {}
+        layout = {}
+        for b in model.get("bodies") or []:
+            p = b.get("pos") or {}
+            layout[str(b.get("id"))] = {"x": int(p.get("x", 0)), "y": int(p.get("y", 0))}
+    else:
+        layout = dict(state.get("layout") or {})
     particles = [{"id": f"p{frames}-{bid}", "x": pos["x"] + (frames % 10), "y": pos["y"], "rev": frames}
                  for bid, pos in sorted(layout.items())]
     state["frames"] = frames; state["layout"] = layout; state["particles"] = particles
