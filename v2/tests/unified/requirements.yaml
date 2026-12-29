@@ -760,3 +760,20 @@ requirements:
   - v2/tests/unified/test_p3_program_meta.py::test_validate_reports_structured_problems_for_missing_resource_and_bad_params
   - v2/tests/unified/test_p3_program_meta.py::test_generate_hash_changes_with_config_and_publish_candidate_is_isolated
   status: implemented
+- requirement_id: RQ-UI-REAL-WORKBENCH-001
+  doc: docs/deepseek_txt_20261123_2962bd.txt
+  line_start: 16
+  line_end: 16
+  quote: 人工操作界面是系统的第一入口。
+  architecture_capability: 可交互自由设计工作台最小真实闭环：无限画布平移缩放/卡片拖拽/右键新建删除/检查器编辑→隔离候选校验→真实引擎运行样本→原子发布/回滚；可视化按 schema 生成颜色、端口约束生成形状、流生成事件形状，并显示真实引擎循环/定时器/输出
+  behavior_scenarios:
+  - Chromium 打开工作台看到真实配置卡片；点击运行样本后显示真实六槽状态与输出事件
+  - 检查器修改 limit 经候选校验更新 plan_hash；滚轮缩放改变画布 transform；右键画布新建第二个统一体
+  - 发布得到 token 后回滚恢复发布前配置
+  negative_scenarios:
+  - limit=0 等非法配置在校验阶段被拒绝并显示失败，不进入发布
+  - 未选中时删除按钮无目标不改变配置
+  expected_observable: HTTP /api/state|update|run|publish|rollback 返回真实配置/计划/运行时数据；Chromium DOM 卡片/状态条/引擎面板/动画连线随操作变化
+  test_ids:
+  - v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
+  status: implemented

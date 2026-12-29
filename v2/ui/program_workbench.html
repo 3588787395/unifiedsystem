@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>统一体 Program 自由设计工作台</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:system-ui,"Microsoft YaHei",sans-serif;background:#0f172a;color:#dbeafe;overflow:hidden}
+header{height:48px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#111827;border-bottom:1px solid #334155}
+header h1{font-size:15px;margin:0 12px 0 0;color:#93c5fd}button{background:#1e3a8a;color:#e0f2fe;border:1px solid #3b82f6;border-radius:6px;padding:6px 10px;cursor:pointer}button:hover{background:#2563eb}button:disabled{opacity:.4;cursor:not-allowed}
+#status{margin-left:auto;font-size:12px;color:#94a3b8;max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#main{display:flex;height:calc(100% - 48px)}
+#palette{width:190px;background:#0b1220;border-right:1px solid #334155;padding:10px;overflow:auto;font-size:12px}
+.res{padding:8px;border:1px dashed #38bdf8;border-radius:6px;margin-bottom:8px;cursor:grab;background:#082f49}
+#center{flex:1;display:flex;flex-direction:column;min-width:0}
+#canvas-wrap{position:relative;flex:1;overflow:hidden;background-image:radial-gradient(#1e293b 1px,transparent 1px);background-size:24px 24px}
+#canvas{position:absolute;left:0;top:0;width:1px;height:1px;transform-origin:0 0}
+#links{position:absolute;left:0;top:0;width:4000px;height:3000px;pointer-events:none;overflow:visible}
+.card{position:absolute;width:230px;background:#0f172a;border:2px solid var(--schema-color,#60a5fa);border-radius:10px;padding:8px;box-shadow:0 4px 16px #0008;cursor:move;user-select:none}
+.card.selected{outline:3px solid #fde047}.card h3{margin:0 0 4px;font-size:13px;color:#f1f5f9}.meta{font-size:10px;color:#94a3b8}
+.ports{display:flex;justify-content:space-between;margin-top:6px;font-size:10px}.port{padding:2px 5px;border-radius:4px;background:#1e293b;border:1px solid #64748b}.port.block{border-style:solid;border-radius:4px}.port.drop{border-style:dashed;border-radius:0;transform:skew(-12deg)}.port.alert{border-style:dotted;border-radius:12px}
+.statebar{height:8px;background:#1e293b;border-radius:4px;margin-top:6px;overflow:hidden}.statebar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#38bdf8)}
+.state-summary{font-size:10px;color:#7dd3fc;margin-top:4px;white-space:pre-wrap;max-height:44px;overflow:hidden}
+.link-path{fill:none;stroke-width:2.5;opacity:.85}.particle{font-size:14px;animation:flow 2.2s linear infinite}
+@keyframes flow{from{offset-distance:0%}to{offset-distance:100%}}
+#engine-panel{height:132px;background:#0b1220;border-top:1px solid #334155;padding:8px;display:flex;gap:12px;font-size:11px;overflow:hidden}
+#engine-panel section{flex:1;min-width:0;background:#111827;border:1px solid #1e293b;border-radius:6px;padding:6px;overflow:auto}
+#inspector{width:260px;background:#0b1220;border-left:1px solid #334155;padding:10px;font-size:12px;overflow:auto}
+#inspector label{display:block;margin-top:8px;color:#94a3b8}#inspector input,#inspector select{width:100%;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:4px;padding:5px}
+#problems{margin-top:8px;color:#fca5a5;font-size:11px;white-space:pre-wrap}
+#ctxmenu{position:fixed;background:#111827;border:1px solid #3b82f6;border-radius:6px;padding:4px;display:none;z-index:99;font-size:12px}.ctxitem{padding:6px 12px;cursor:pointer}#ctxmenu .ctxitem:hover{background:#1e3a8a}
+.tag{display:inline-block;padding:1px 5px;border-radius:3px;margin:1px;font-size:10px;border:1px solid}
+</style></head><body>
+<header><h1>统一体 Program 自由设计工作台</h1>
+<button id="btn-validate">校验</button><button id="btn-run">运行样本</button>
+<input id="sample-value" type="number" value="3" style="width:60px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:4px;padding:5px">
+<button id="btn-publish">发布</button><button id="btn-rollback">回滚</button>
+<button id="btn-new">新建统一体</button><span id="status">加载中…</span></header>
+<div id="main">
+ <aside id="palette"><b>资源（拖入画布）</b><div class="res" draggable="true" data-res="operator.window_guard"><div>operator.window_guard</div><div class="meta">OperatorResource v1.0.0</div></div>
+ <div class="meta">画布：滚轮缩放，空白拖拽平移，右键新建；卡片可拖拽/右键删除。</div></aside>
+ <div id="center"><div id="canvas-wrap"><div id="canvas"><svg id="links"></svg></div></div>
+  <div id="engine-panel"><section id="eng-loop">引擎未运行</section><section id="eng-timer">定时器堆：—</section><section id="eng-out">输出：—</section></div></div>
+ <aside id="inspector"><b>检查器</b><div id="no-sel" class="meta">点击卡片选择统一体</div>
+  <div id="form" style="display:none">
+   <label>id</label><input id="inp-id" disabled>
+   <label>UI 标题</label><input id="inp-title">
+   <label>fn 资源</label><input id="inp-fn" disabled>
+   <label>参数 limit</label><input id="inp-limit" type="number">
+   <label>订阅流</label><input id="inp-sub">
+   <label>背压策略</label><select id="inp-bp"><option>block</option><option>drop</option><option>alert</option></select>
+   <label>产出流</label><input id="inp-prod">
+   <div style="margin-top:10px;display:flex;gap:6px"><button id="btn-apply">应用修改</button><button id="btn-delete">删除</button></div>
+   <div id="problems"></div>
+  </div></aside>
+</div><div id="ctxmenu"><div class="ctxitem" id="ctx-new">新建统一体</div><div class="ctxitem" id="ctx-del">删除选中</div></div>
+<script>
+const $=id=>document.getElementById(id); let S={bodies:[],streams:[],plan:{units:[],subscriptions:[]},validation:{},runtime:{}};
+let selected=null, panX=0, panY=0, zoom=1;
+function schemaColor(schema){let h=0;for(const c of String(schema||'none'))h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 75% 62%)`}
+function portClass(bp){return bp==='drop'?'drop':bp==='alert'?'alert':'block'}
+function eventShape(stream){const s=String(stream||'');let h=0;for(const c of s)h=(h*17+c.charCodeAt(0))%3;return ['●','▲','◆'][h]}
+function streamContract(name){return (S.streams||[]).find(s=>s.name===name)||{}}
+async function api(path,data){const r=await fetch(path,{method:data===undefined?'GET':'POST',headers:{'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});return r.json()}
+function setStatus(msg){$('status').textContent=msg}
+async function refresh(){const st=await api('/api/state');render(st)}
+function render(st){
+ S=st; const b=S.bodies||[]; if(selected&&!b.some(x=>x.id===selected)) selected=null;
+ const canvas=$('canvas'); [...canvas.querySelectorAll('.card')].forEach(e=>e.remove());
+ let idx=0; for(const body of b){
+  const d=document.createElement('div'); d.className='card'+(selected===body.id?' selected':''); d.dataset.id=body.id;
+  const pos=body.pos||{x:80+idx*270,y:80+idx*90}; idx++;
+  d.style.left=(pos.x||80)+'px'; d.style.top=(pos.y||80)+'px';
+  const sub=body.subscribe?.[0]||{}, prod=body.produce?.[0]||{}; const sc=streamContract(sub.stream).schema||'none';
+  d.style.setProperty('--schema-color',schemaColor(sc));
+  const rt=(S.runtime.states||{})[body.id]||{}; const cnt=rt.L?.count??0, limit=body.params?.limit??1;
+  d.innerHTML=`<h3>${body.ui?.title||body.id}</h3><div class="meta">${body.id} · ${body.fn}</div>
+   <div class="meta">数据类型 <span class="tag" style="border-color:${schemaColor(sc)};color:${schemaColor(sc)}">${sc}</span> 事件形状 ${eventShape(sub.stream)}</div>
+   <div class="ports"><span class="port ${portClass(sub.backpressure)}">IN ${sub.stream||'—'} ${eventShape(sub.stream)}</span><span class="port ${portClass(prod.payload==='delta'?'drop':'block')}">OUT ${prod.stream||'—'}</span></div>
+   <div class="statebar"><i style="width:${Math.min(100,Math.max(0,Math.abs(cnt)/Math.max(1,Math.abs(limit))*100))}%"></i></div>
+   <div class="state-summary">state: ${JSON.stringify(rt.L||{})}</div>`;
+  canvas.appendChild(d);
+ }
+ drawLinks(); renderInspector(); renderEngine(); renderProblems();
+ setStatus(`校验:${S.validation?.ok?'通过':'失败'} · plan:${(S.validation?.plan_hash||'').slice(0,10)||'—'} · token:${S.last_token||'—'}`);
+}
+function bodyById(id){return (S.bodies||[]).find(b=>b.id===id)}
+function drawLinks(){const svg=$('links'); svg.innerHTML=''; const byId={}; for(const u of (S.plan.units||[])) byId[u.id]=u;
+ for(const sub of (S.plan.subscriptions||[])){
+  const dst=bodyById(sub.body_id); if(!dst) continue; const srcBody=(S.bodies||[]).find(b=>(b.produce||[]).some(p=>p.stream===sub.stream)&&b.id!==sub.body_id);
+  const dpos=dst.pos||{x:100,y:100}; const x2=(dpos.x||100), y2=(dpos.y||100)+55;
+  const x1=srcBody?((srcBody.pos?.x||100)+230):(x2-160), y1=srcBody?((srcBody.pos?.y||100)+55):y2;
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path'); path.setAttribute('d',`M${x1},${y1} C${(x1+x2)/2},${y1} ${(x1+x2)/2},${y2} ${x2},${y2}`);
+  const c=streamContract(sub.stream); path.setAttribute('stroke',schemaColor(c.schema||'none')); path.setAttribute('class','link-path'); if(sub.filter) path.setAttribute('stroke-dasharray','6 4'); svg.appendChild(path);
+  const label=document.createElementNS('http://www.w3.org/2000/svg','text'); label.setAttribute('x',(x1+x2)/2); label.setAttribute('y',(y1+y2)/2-6); label.setAttribute('fill','#93c5fd'); label.setAttribute('font-size','11'); label.textContent=`${eventShape(sub.stream)} ${sub.stream} [${sub.backpressure}]`; svg.appendChild(label);
+ }
+}
+function renderInspector(){const b=selected?bodyById(selected):null; $('no-sel').style.display=b?'none':'block'; $('form').style.display=b?'block':'none'; if(!b)return;
+ $('inp-id').value=b.id; $('inp-title').value=b.ui?.title||b.id; $('inp-fn').value=b.fn; $('inp-limit').value=b.params?.limit??'';
+ $('inp-sub').value=b.subscribe?.[0]?.stream||''; $('inp-bp').value=b.subscribe?.[0]?.backpressure||'block'; $('inp-prod').value=b.produce?.[0]?.stream||'';
+}
+function renderEngine(){const r=S.runtime||{}; const states=r.states||{};
+ $('eng-loop').innerHTML=`<b>引擎循环</b><br>loop=${r.loop_count??0} · graph_version=${r.graph_version??0} · deliveries=${r.deliveries??0}<br>${Object.entries(states).map(([k,v])=>`${k}: L=${JSON.stringify(v.L||{})}`).join('<br>')||'未运行'}`;
+ $('eng-timer').innerHTML=`<b>定时器堆</b><br>${(r.timer_entries||[]).length?JSON.stringify(r.timer_entries):'空'} · fired=${(r.timer||{}).fired??0}`;
+ $('eng-out').innerHTML=`<b>输出事件</b><br>${(r.outputs||[]).map(e=>`${e.subject}→${e.kind}: ${JSON.stringify(e.payload)}`).join('<br>')||'无'}`;
+}
+function renderProblems(){const p=(S.validation?.issues||[]); $('problems').textContent=p.length?p.join('\n'):'';}
+function select(id){selected=id; render(S);}
+function canvasPoint(clientX,clientY){const rect=$('canvas-wrap').getBoundingClientRect();return {x:Math.round((clientX-rect.left-panX)/zoom),y:Math.round((clientY-rect.top-panY)/zoom)}}
+document.addEventListener('click',e=>{ $('ctxmenu').style.display='none'; const card=e.target.closest('.card'); if(card) select(card.dataset.id); });
+$('btn-validate').onclick=()=>api('/api/state').then(st=>{render(st); setStatus(st.validation.ok?'校验通过':'校验失败');});
+$('btn-run').onclick=async()=>{const r=await api('/api/run',{value:Number($('sample-value').value||0)}); if(!r.ok) alert(r.issues.join('\n')); render(r.state); };
+$('btn-publish').onclick=async()=>{const r=await api('/api/publish',{}); if(!r.ok) alert((r.issues||[]).join('\n')); render(r.state); };
+$('btn-rollback').onclick=async()=>{const r=await api('/api/rollback',{}); if(!r.ok) alert((r.issues||[]).join('\n')); render(r.state); };
+$('btn-new').onclick=async()=>{const r=await api('/api/body',{new:true,pos:{x:80+ (S.bodies||[]).length*260,y:70}}); render(r.state); selected=(r.state.bodies||[]).slice(-1)[0]?.id; if(selected)render(r.state);};
+$('btn-apply').onclick=async()=>{ if(!selected)return; const patch={name:$('inp-title').value,params:{limit:Number($('inp-limit').value)},subscribe_stream:$('inp-sub').value,backpressure:$('inp-bp').value,produce_stream:$('inp-prod').value}; const r=await api('/api/update',{id:selected,patch}); render(r.state); if(!r.ok) $('problems').textContent=(r.issues||[]).join('\n'); };
+$('btn-delete').onclick=async()=>{ if(!selected)return; const r=await api('/api/delete',{id:selected}); selected=null; render(r.state); };
+// 无限画布平移/缩放
+const wrap=$('canvas-wrap'); let dragging=false, sx=0, sy=0, px0=0, py0=0;
+wrap.addEventListener('pointerdown',e=>{ if(e.target.closest('.card'))return; dragging=true; sx=e.clientX; sy=e.clientY; px0=panX; py0=panY; });
+window.addEventListener('pointermove',e=>{ if(dragging){panX=px0+e.clientX-sx; panY=py0+e.clientY-sy; applyTransform();} });
+window.addEventListener('pointerup',()=>dragging=false);
+function applyTransform(){$('canvas').style.transform=`translate(${panX}px,${panY}px) scale(${zoom})`;}
+wrap.addEventListener('wheel',e=>{e.preventDefault(); const factor=e.deltaY<0?1.1:0.9; zoom=Math.max(.3,Math.min(2.5,zoom*factor)); applyTransform();},{passive:false});
+// 卡片拖拽 + 右键菜单
+let dragCard=null, cardOffset=null, cardPos=null;
+wrap.addEventListener('pointerdown',e=>{const c=e.target.closest('.card'); if(!c)return; dragCard=c; const p=canvasPoint(e.clientX,e.clientY); const b=bodyById(c.dataset.id); cardPos={... (b.pos||{x:parseInt(c.style.left)||80,y:parseInt(c.style.top)||80})}; cardOffset={x:p.x-cardPos.x,y:p.y-cardPos.y};});
+window.addEventListener('pointermove',e=>{if(!dragCard)return; const p=canvasPoint(e.clientX,e.clientY); const x=p.x-cardOffset.x,y=p.y-cardOffset.y; dragCard.style.left=x+'px'; dragCard.style.top=y+'px'; dragCard.dataset.dragx=x; dragCard.dataset.dragy=y;});
+window.addEventListener('pointerup',async()=>{if(!dragCard)return; const c=dragCard; dragCard=null; if(c.dataset.dragx){await api('/api/update',{id:c.dataset.id,patch:{pos:{x:Number(c.dataset.dragx),y:Number(c.dataset.dragy)}}}); refresh();} });
+wrap.addEventListener('contextmenu',e=>{e.preventDefault(); const c=e.target.closest('.card'); if(c) select(c.dataset.id); const m=$('ctxmenu'); m.style.display='block'; m.style.left=e.clientX+'px'; m.style.top=e.clientY+'px'; m.dataset.x=canvasPoint(e.clientX,e.clientY).x; m.dataset.y=canvasPoint(e.clientX,e.clientY).y;});
+$('ctx-new').onclick=async()=>{const m=$('ctxmenu'); const r=await api('/api/body',{new:true,pos:{x:Number(m.dataset.x)||100,y:Number(m.dataset.y)||100}}); render(r.state);};
+$('ctx-del').onclick=async()=>{if(selected){const r=await api('/api/delete',{id:selected}); selected=null; render(r.state);}};
+// 拖入资源新建
+$('palette').addEventListener('dragstart',e=>{e.dataTransfer.setData('text/resource',e.target.dataset.res||'operator.window_guard')});
+wrap.addEventListener('dragover',e=>e.preventDefault());
+wrap.addEventListener('drop',async e=>{e.preventDefault(); const res=e.dataTransfer.getData('text/resource')||'operator.window_guard'; const p=canvasPoint(e.clientX,e.clientY); const r=await api('/api/body',{new:true,pos:p}); render(r.state);});
+refresh(); setInterval(()=>{ if(!document.hidden) refresh().catch(()=>{}); }, 5000);
+</script></body></html>
