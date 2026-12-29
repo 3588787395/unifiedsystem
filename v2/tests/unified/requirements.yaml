@@ -741,3 +741,22 @@ requirements:
   - v2/tests/unified/test_p3_config_reuse.py::test_missing_reference_cycle_and_missing_param_rejected
   - v2/tests/unified/test_p3_config_reuse.py::test_path_traversal_and_unknown_macro_param_rejected
   status: implemented
+- requirement_id: RQ-PROGRAM-META-G6-001
+  doc: docs/deepseek_txt_20261209_23e3de.txt
+  line_start: 64
+  line_end: 64
+  quote: │ G6 │ 通用管线                  │ 校验→测试→生成→发布；四入口同源        │
+  architecture_capability: L1 纯配置元统一体 G1–G6 管线：配置复用加载→ProgramLibrary 资源协议→compile_plan 组合→确定性 JSON 产物→结构化校验问题→真实引擎测试；发布必须经独立配置候选事务
+  behavior_scenarios:
+  - 合法配置 validate 返回 ExecutionPlan/plan_hash；generate 两次输出相同 artifact_hash 与字节，仅生成 .plan.json 不含 .py
+  - test 在隔离真实 Engine 安装计划，快照往返字节一致且 remove_body 后全部移除干净
+  - pipeline 依 validate→generate→test 顺序返回各阶段结果
+  negative_scenarios:
+  - 缺失 Program 资源/参数违反 paramSchema 时 validate 返回 ok=False 与结构化 code/where/layer，generate 拒绝产出
+  - 配置候选发布后可用独立事务 token 回滚到发布前字节
+  expected_observable: ProgramMeta.validate/generate/test/pipeline 结构化 dict、确定性 canonical JSON 产物文件、ConfigTransaction 候选隔离发布与回滚
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  - v2/tests/unified/test_p3_program_meta.py::test_validate_reports_structured_problems_for_missing_resource_and_bad_params
+  - v2/tests/unified/test_p3_program_meta.py::test_generate_hash_changes_with_config_and_publish_candidate_is_isolated
+  status: implemented
