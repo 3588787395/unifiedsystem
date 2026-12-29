@@ -4,9 +4,9 @@
   "resolve_commit": "git rev-parse stable-candidate-r58^{commit}",
   "scope": "R58 audit fixes: 承接 VERDICT-101-r57-final 残留可闭环项——audit README 登记 VERDICT-101 原件/MANIFEST；P2-1 envelope.freeze 原子快照并发修复与回归测试、WB12 走查轮询等待并连续两次隔离走查全绿；P2-2 前端 V7–V11 物理拆分评估后如实保留 physical_split=false 并落盘可执行方案；P2-3 第二次 clean-clone 复跑基线；冻结核心其它改动/人类审批/外部向量/托管 CI 不越权不代签；稳定版仍 FAIL。",
   "seal_lock_sha256": "a7aeaaf93d61d0d411753c5c8b2afb41ea06b1861ecd574389a0270831574e48",
-  "manifest_sha256": "0a52fac769b41907fb006634ed9fc90b0dd4f69f9bb240bf1cd5e053e54e2e4e",
+  "manifest_sha256": "f64b41e112fdb1fe9efbf3c409913d3b940f4ae3477c4ad2c6069a8fdc946a3b",
   "manifest_file": "v2/evidence/stable-review/MANIFEST.json",
-  "reproduce_expected_sha256": "5a0a181bfd9ea3d30e665defe46671f0b5689e17c3a2006cbaa4fdc1d59d7cb5",
+  "reproduce_expected_sha256": "d2246e28a1b17e5f866b62a41a56bc5e77d1d64c6f9e4f6fea1aeae784434ceb",
   "hosted_archive": null,
   "invalidated_by": [
     "any commit not reachable from candidate tag",
