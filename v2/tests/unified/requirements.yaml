@@ -708,14 +708,17 @@ requirements:
   quote: 定位：可视化不是三个新东西；画布是元统一体的 ui，渲染是元统一体的 fn，
   architecture_capability: 画布是元统一体 ui，渲染是元统一体 fn 的一部分，生成统一体同属 fn
   behavior_scenarios:
-  - 配置变更事件驱动渲染帧与生成事件同一路径
+  - 配置变更产出 RenderFrameEvent+BodyGenerationEvent；新增统一体只 add 新图元；移动坐标产出 move；运行时只 update
+    计数；真实浏览器 /terminal 消费增量帧绘制
   negative_scenarios:
-  - 引擎不得认识渲染帧业务含义
-  expected_observable: 配置变更事件驱动渲染帧与生成事件同一路径
+  - 同输入纯函数结果一致；已有图元不重复 add；新增 body 不改变 render_terminal.html 代码哈希
+  expected_observable: 画布=META_UI 元统一体 ui（无穷世界坐标）；渲染在 ProgramMeta.meta_fn 解释配置生成增量渲染帧
+    add/update/remove/move；渲染帧经真实 Engine 总线投递到固定显示终端外部消费者；终端代码哈希常数不变
   test_ids:
-  - v2/tests/unified/test_p2_program_engine.py::test_engine_source_has_no_business_dispatch_or_state_parse
-  status: not-implemented
-  gap_note: 旧 MetaBody 仍承担并越界依赖 ui/seal；新 L1 元统一体纯配置化渲染未迁移
+  - v2/tests/unified/test_p5_meta_visual_ownership.py::test_meta_ui_is_infinite_canvas_and_meta_fn_builds_incremental_frames_pure
+  - v2/tests/unified/test_p5_meta_visual_ownership.py::test_render_events_delivered_via_real_engine_to_terminal_consumer
+  - v2/tests/unified/test_p5_meta_visual_ownership.py::test_fixed_terminal_consumes_incremental_frames_and_code_is_constant
+  status: implemented
 - requirement_id: RQ-DOC-TXT-20261212-E364B5
   doc: docs/deepseek_txt_20261212_e364b5.txt
   line_start: 4

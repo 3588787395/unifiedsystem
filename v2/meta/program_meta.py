@@ -11,6 +11,7 @@
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import os
@@ -99,6 +100,17 @@ class ProgramMeta:
                 "plan_hash": plan.plan_hash if plan is not None else None,
                 "plan": plan if (not problems) else None,
                 "config": cfg, "contracts": contracts, "library": library}
+
+    # ============================================================ v24 元统一体 ui/fn 归属
+    @staticmethod
+    def meta_ui_template() -> dict[str, Any]:
+        from .render_frame import META_UI
+        return copy.deepcopy(META_UI)
+
+    @staticmethod
+    def meta_fn(state: dict[str, Any] | None, events: list[dict[str, Any]]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+        from .render_frame import meta_fn
+        return meta_fn(state, events)
 
     # ============================================================ G4 通用渲染
     def generate(self) -> dict[str, Any]:

@@ -27,6 +27,7 @@ from v2.runtime.program_spawn import spawn_program
 
 DEFAULT_PROGRAMS = Path(__file__).resolve().parent.parent / "resources" / "programs"
 HTML_PATH = Path(__file__).resolve().parent.parent / "ui" / "program_workbench.html"
+TERMINAL_PATH = Path(__file__).resolve().parent.parent / "ui" / "render_terminal.html"
 
 
 def _clean(node: Any) -> Any:
@@ -55,6 +56,59 @@ class WorkbenchSession:
         self._completion_key: tuple[int, str] | None = None
         self._boundary_cache: dict[str, Any] | None = None
         self._boundary_key: tuple[int, str] | None = None
+        self._render_rt: Any = None
+        self.last_render_frame: dict[str, Any] = {"ops": [], "frame_no": 0, "revision": None}
+        self._frame_subs: list[queue.Queue] = []
+        self._frame_lock = threading.Lock()
+        self._sync_render_config()
+
+    def subscribe_frames(self) -> queue.Queue:
+        q: queue.Queue = queue.Queue(maxsize=32)
+        with self._frame_lock:
+            self._frame_subs.append(q)
+        return q
+
+    def unsubscribe_frames(self, q: queue.Queue) -> None:
+        with self._frame_lock:
+            if q in self._frame_subs:
+                self._frame_subs.remove(q)
+
+    def _deliver_frame(self, frame: dict[str, Any]) -> None:
+        if not frame:
+            return
+        self.last_render_frame = frame
+        msg = {"frame": frame}
+        with self._frame_lock:
+            for q in list(self._frame_subs):
+                try:
+                    q.put_nowait(msg)
+                except Exception:
+                    pass
+
+    def _sync_render_config(self) -> None:
+        try:
+            from ..meta.meta_runtime import MetaRuntime
+            if self._render_rt is None:
+                self._render_rt = MetaRuntime()
+            cfg = _clean(self._safe_cfg())
+            res = self._render_rt.apply({"kind": "ConfigChanged",
+                                         "payload": {"config": cfg, "change_id": self.change_seq}})
+            if res.get("frame"):
+                self._deliver_frame(res["frame"])
+        except Exception:
+            pass
+
+    def _sync_render_runtime(self) -> None:
+        try:
+            if self._render_rt is None:
+                return
+            res = self._render_rt.apply({"kind": "RuntimeEvent",
+                                         "payload": {"runtime": self.runtime_view, "problems": self.last_issue,
+                                                     "change_id": self.change_seq}})
+            if res.get("frame"):
+                self._deliver_frame(res["frame"])
+        except Exception:
+            pass
 
     def subscribe(self) -> queue.Queue:
         q: queue.Queue = queue.Queue(maxsize=16)
@@ -100,7 +154,8 @@ class WorkbenchSession:
                     q.put_nowait(msg)
                 except Exception:
                     pass
-            return st
+        self._sync_render_config()
+        return st
 
     # ------------------------------------------------------------ 配置/计划/运行视图
     def _safe_cfg(self) -> dict[str, Any]:
@@ -510,6 +565,7 @@ class WorkbenchSession:
             }
         except Exception as exc:
             return {"ok": False, "issues": [f"{type(exc).__name__}: {exc}"], "state": self.state()}
+        self._sync_render_runtime()
         return {"ok": True, "issues": [], "state": self._publish_change()}
 
     def publish(self) -> dict[str, Any]:
@@ -564,6 +620,31 @@ def make_handler(session: WorkbenchSession):
         def do_GET(self):
             if self.path in ("/", "/index.html"):
                 self._send(200, HTML_PATH.read_bytes(), "text/html; charset=utf-8")
+            elif self.path in ("/terminal", "/render_terminal.html"):
+                self._send(200, TERMINAL_PATH.read_bytes(), "text/html; charset=utf-8")
+            elif self.path == "/api/render-events":
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+                self.send_header("Cache-Control", "no-cache")
+                self.send_header("Connection", "keep-alive")
+                self.end_headers()
+                q = session.subscribe_frames()
+                try:
+                    init = {"frame": session.last_render_frame or {"ops": [], "frame_no": 0}}
+                    self.wfile.write(("data: " + json.dumps(init, ensure_ascii=False) + "\n\n").encode("utf-8"))
+                    self.wfile.flush()
+                    while True:
+                        try:
+                            msg = q.get(timeout=15)
+                            payload = "data: " + json.dumps(msg, ensure_ascii=False) + "\n\n"
+                        except queue.Empty:
+                            payload = ": keepalive\n\n"
+                        self.wfile.write(payload.encode("utf-8"))
+                        self.wfile.flush()
+                except Exception:
+                    pass
+                finally:
+                    session.unsubscribe_frames(q)
             elif self.path == "/api/state":
                 self._json(session.state())
             elif self.path == "/api/completion":
