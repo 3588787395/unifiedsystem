@@ -11,15 +11,17 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
+from .meta.lifecycle import LifecycleError, LifecycleStore as _ApiLifecycleStore
+
 _APPEND_LOCK = threading.RLock()
 
 STATES = ("Draft", "Validated", "Generated", "Tested", "Published", "Archived")
 ALLOWED = {
     "Draft": {"Validated"},
-    "Validated": {"Generated", "Draft"},
-    "Generated": {"Tested", "Draft", "Archived"},
-    "Tested": {"Published", "Draft", "Archived"},
-    "Published": {"Archived", "Draft"},
+    "Validated": {"Generated"},
+    "Generated": {"Tested"},
+    "Tested": {"Published"},
+    "Published": {"Archived"},
     "Archived": set(),
 }
 RISK_LEVELS = ("low", "medium", "high")
@@ -136,36 +138,65 @@ class AuditChain:
 
 
 class LifecycleStore:
-    """A1/A2/A5：状态机只经 API 转换并写审计；变更记录含 diff/理由/测试/风险；回滚有记录。"""
+    """P5 兼容门面：六态状态机只委托 `v2.meta.lifecycle.LifecycleStore`（Definition API 同一事实源）。
+
+    不再维护第二套 ALLOWED/状态机；只读方法保留给旧调用者，所有状态转换必须满足
+    Draft→Validated→Generated→Tested→Published→Archived 逐级证据门禁且不可回退。
+    """
 
     def __init__(self, audit_dir: Path | str) -> None:
         self.dir = Path(audit_dir)
-        self.state_path = self.dir / "lifecycle.json"
+        self.dir.mkdir(parents=True, exist_ok=True)
+        self.state_path = self.dir / "lifecycle-governance.json"
+        self._api = _ApiLifecycleStore(self.state_path)
         self.chain = AuditChain(self.dir)
 
-    def _states(self) -> dict[str, str]:
-        if not self.state_path.exists():
-            return {}
-        return json.loads(self.state_path.read_text(encoding="utf-8"))
+    @staticmethod
+    def _latest_key(keys: list[str], body_id: str) -> str | None:
+        matched = [k for k in keys if k == body_id or k.startswith(f"{body_id}@v")]
+        if not matched:
+            return None
+        def ver(k: str) -> int:
+            if k == body_id:
+                return 1
+            try:
+                return int(k.split("@v", 1)[1])
+            except Exception:
+                return 0
+        return max(matched, key=ver)
 
-    def _save(self, states: dict[str, str]) -> None:
-        self.dir.mkdir(parents=True, exist_ok=True)
-        self.state_path.write_text(json.dumps(states, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    def _states(self) -> dict[str, str]:
+        out: dict[str, str] = {}
+        for k in self._api.keys():
+            bid = k.split("@v", 1)[0]
+            st = self._api.state(k)
+            if st:
+                out[bid] = st
+        return out
 
     def state_of(self, body_id: str) -> str:
-        return self._states().get(body_id, "Draft")
+        key = self._latest_key(self._api.keys(), body_id)
+        return (self._api.state(key) if key else None) or "Draft"
 
     def transition(self, body_id: str, to_state: str, actor: str = "system", reason: str = "", **extra: Any) -> dict[str, Any]:
         if to_state not in STATES:
             raise ValueError(f"未知生命周期状态: {to_state}")
+        key = self._latest_key(self._api.keys(), body_id)
         cur = self.state_of(body_id)
-        if to_state not in ALLOWED.get(cur, set()):
-            raise ValueError(f"非法生命周期转换: {cur} -> {to_state}")
-        states = self._states(); states[body_id] = to_state; self._save(states)
-        event = self.chain.append("lifecycle", {"body_id": body_id, "from": cur, "to": to_state, "actor": actor, "reason": reason, **extra})
+        if key is None:
+            self._api.draft(body_id, {"id": body_id}, actor=actor, source="api")
+            key = body_id
+        evidence = {"reason": reason, **extra}
+        try:
+            self._api.transition(key, to_state, evidence, actor=actor, source="api")
+        except LifecycleError as exc:
+            raise ValueError(str(exc)) from exc
+        event = self.chain.append("lifecycle", {"body_id": body_id, "from": cur, "to": to_state,
+                                                "actor": actor, "reason": reason, **extra, "item_id": key})
         return {"ok": True, "body_id": body_id, "from": cur, "to": to_state, "event": event}
 
-    def record_change(self, body_id: str, *, before: Any, after: Any, reason: str, test_result: Any = None, risk: str = "low", actor: str = "ai", **extra: Any) -> dict[str, Any]:
+    def record_change(self, body_id: str, *, before: Any, after: Any, reason: str, test_result: Any = None,
+                      risk: str = "low", actor: str = "ai", **extra: Any) -> dict[str, Any]:
         if risk not in RISK_LEVELS:
             raise ValueError(f"risk 必须是 {RISK_LEVELS}")
         import difflib
@@ -180,11 +211,25 @@ class LifecycleStore:
         event = self.chain.append("change", rec)
         return {"ok": True, "event": event, "diff_bytes": len(diff.encode("utf-8"))}
 
-    def record_rollback(self, body_id: str, *, from_version: str, to_version: str, reason: str = "rollback", test_result: Any = None) -> dict[str, Any]:
+    def record_rollback(self, body_id: str, *, from_version: str, to_version: str,
+                        reason: str = "rollback", test_result: Any = None) -> dict[str, Any]:
+        # P5：回滚不是回退旧状态，而是开启新版本 Draft 重走生命周期。
+        keys = self._api.keys()
+        key = self._latest_key(keys, body_id)
+        version = 1
+        if key and "@v" in key:
+            try:
+                version = int(key.split("@v", 1)[1]) + 1
+            except Exception:
+                version = 1
+        elif key is not None:
+            version = 2
+        new_key = body_id if key is None else f"{body_id}@v{version}"
+        self._api.draft(new_key, {"id": body_id, "rollback_from": from_version, "rollback_to": to_version},
+                        actor="definition-api", source="api")
         event = self.chain.append("rollback", {"body_id": body_id, "from": from_version, "to": to_version,
-                                               "reason": reason, "test_result": test_result})
-        states = self._states(); states[body_id] = "Draft"; self._save(states)
-        return {"ok": True, "event": event, "state": "Draft"}
+                                               "reason": reason, "test_result": test_result, "new_item_id": new_key})
+        return {"ok": True, "event": event, "state": "Draft", "item_id": new_key}
 
     def audit_timeline(self, body_id: str | None = None) -> list[dict[str, Any]]:
         rows = self.chain.entries()
