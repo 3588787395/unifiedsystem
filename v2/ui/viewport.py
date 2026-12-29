@@ -98,8 +98,8 @@ def verify_no_build_required(root: str | Path) -> dict[str, Any]:
     """三不需要静态边界：无打包/编译必需、首页只引用本地纯 JS/CSS、无外部构建产物依赖。"""
     root = Path(root)
     static = root / "v2" / "terminal" / "static"
-    index = (static / "index.html").read_text(encoding="utf-8")
-    js = (static / "workbench.js").read_text(encoding="utf-8")
+    index = (static / "design_workbench" / "index.html").read_text(encoding="utf-8")
+    js = (static / "design_workbench" / "workbench.js").read_text(encoding="utf-8")
     forbidden = ("webpack", "vite.config", "rollup.config", "babel.config", "tsconfig.json")
     build_files = [f for f in forbidden if (root / f).exists() or (static / f).exists()]
     external_scripts = []

@@ -109,7 +109,7 @@ def test_terminal_gate_toggle_data_path():
     sink = ExportSink()
     sink.on_frame(frame)
     assert [op for op in sink.frames[0]["ops"] if op["primitive"]["id"].startswith("gate.")]
-    html = (STATIC / "index.html").read_text(encoding="utf-8")
-    js = (STATIC / "terminal.js").read_text(encoding="utf-8")
+    html = (STATIC / "design_workbench" / "index.html").read_text(encoding="utf-8")
+    js = (STATIC / "renderer" / "terminal.js").read_text(encoding="utf-8")
     assert 'id="btn-gate"' in html
     assert "btn-gate" in js and "startsWith('gate.')" in js

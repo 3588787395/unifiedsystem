@@ -21,7 +21,7 @@
   {
    "维度": "模块/文件",
    "欲界（运行现象域）": "`v2/engine/bus.py`、`v2/runtime/backpressure.py`、`v2/runtime/control.py`、`v2/runtime/spawn.py`、`v2/core/observer.py`",
-   "色界（形相定义域）": "`v2/meta/assemble.py`、`v2/meta/meta_body.py`、`v2/seal/body_form.py`、`v2/terminal/static/design-workbench.js`、`v2/artifacts/`",
+   "色界（形相定义域）": "`v2/meta/assemble.py`、`v2/meta/meta_body.py`、`v2/seal/body_form.py`、`v2/terminal/static/design_workbench/design-workbench.js`、`v2/artifacts/`",
    "无色界（法度约束域）": "`v2/engine/engine.py`、`v2/core/protocol.py`、`v2/core/invariants.py`、`v2/seal/formation.py`、`v2/seal/properties.py`、`v2/evolution.py::AuditChain`"
   },
   {
@@ -271,7 +271,7 @@
    "五蕴主属": "色（显现）/ 识（总持呈现）",
    "四大主属": "风（形相传播）",
    "兼属/说明": "V1–V4 可视化约束；画布=元统一体 ui",
-   "系统落点与判据": "`v2/seal/body_form.py`；`v2/terminal/static/design-workbench.js`；V11 无第二通道"
+   "系统落点与判据": "`v2/seal/body_form.py`；`v2/terminal/static/design_workbench/design-workbench.js`；V11 无第二通道"
   }
  ],
  "confluence": [
@@ -2300,7 +2300,7 @@
   {
    "编号": "O3",
    "优先级": "P1",
-   "问题现状（证据路径/数字）": "单体复杂度：`v2/workbench.py` 2759 行；`v2/terminal/static/design-workbench.js` 1644 行（`wc -l` 实测）",
+   "问题现状（证据路径/数字）": "单体复杂度：`v2/workbench.py` 2759 行；`v2/terminal/static/design_workbench/design-workbench.js` 1644 行（`wc -l` 实测）",
    "五行/阴阳诊断": "土木过重、边界含糊；隐性第三核心候选",
    "目标指标（SMART）": "划分“配置编排 / 校验 / 历史事务 / 界面展示”职责边界；逻辑尽量下沉到统一体/配置/资源线；形成职责-文件映射表；大文件行数不继续净增",
    "验证方式": "现有测试不回归（891 基线）；职责映射入文档；probe 118/118、按钮 82/82、协议 60/60 不回归",

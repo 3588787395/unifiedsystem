@@ -85,8 +85,8 @@ def test_ai_proposal_has_rationale_impact_risk_and_audited_reject(tmp_path):
 
 
 def test_review_and_ai_controls_are_wired_backend_and_frontend():
-    html = (ROOT / "terminal/static/index.html").read_text(encoding="utf-8")
-    js = (ROOT / "terminal/static/workbench.js").read_text(encoding="utf-8")
+    html = (ROOT / "terminal/static/design_workbench/index.html").read_text(encoding="utf-8")
+    js = (ROOT / "terminal/static/design_workbench/workbench.js").read_text(encoding="utf-8")
     srv = (ROOT / "terminal/server.py").read_text(encoding="utf-8")
     ops = (ROOT / "resources/workbench_ops.py").read_text(encoding="utf-8")
     for marker in ('id="review-action"', 'id="wb-review-action"', 'id="wb-review-state"', 'id="ai-detail"', 'id="ai-meta"'):

@@ -25,5 +25,5 @@ def test_r109_h11_compile_targets_returns_real_readonly_preview_and_hash_match_f
 
 
 def test_r109_h11_ui_selected_target_exposes_preview_hash_and_readonly_contract():
-    js = (ROOT / "terminal" / "static" / "workbench.js").read_text(encoding="utf-8")
+    js = (ROOT / "terminal" / "static" / "design_workbench" / "workbench.js").read_text(encoding="utf-8")
     assert "preview_hash_match" in js and "sel.preview?.hash_match" in js and "readonly: true" in js

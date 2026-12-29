@@ -18,8 +18,12 @@ ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "terminal/static"
 
 
+_LAYERS = {'terminal.js': 'renderer', 'design-workbench.js': 'design_workbench', 'design-view.js': 'design_workbench', 'workbench.js': 'design_workbench', 'design-view.css': 'design_workbench', 'workbench.css': 'design_workbench', 'index.html': 'design_workbench', 'living-system.js': 'living_manual', 'living-system.css': 'living_manual'}
+
+
 def _read(name: str) -> str:
-    return (STATIC / name).read_text(encoding="utf-8")
+    layer = _LAYERS.get(name)
+    return (STATIC / layer / name if layer else STATIC / name).read_text(encoding="utf-8")
 
 
 def test_r94_layout_selector_undo_redo_exposed_and_persisted():

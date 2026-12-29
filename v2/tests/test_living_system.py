@@ -161,8 +161,8 @@ def test_http_living_system_routes_and_static_assets(monkeypatch, tmp_path):
 
 
 def test_frontend_contains_real_interactive_panels():
-    js = (ROOT / "v2/terminal/static/living-system.js").read_text(encoding="utf-8")
-    html = (ROOT / "v2/terminal/static/index.html").read_text(encoding="utf-8")
+    js = (ROOT / "v2/terminal/static/living_manual/living-system.js").read_text(encoding="utf-8")
+    html = (ROOT / "v2/terminal/static/design_workbench/index.html").read_text(encoding="utf-8")
     for token in ("const API = '/api/living-system'", "'/overview'", "'/functions?'", "'/function?id='",
                   "life-panel-handbook", "life-panel-cycle", "life-panel-arch", "life-panel-funcs",
                   "life-panel-constraints", "life-panel-improve", "startCycle", "showDetail", "life-cycle-toggle"):
@@ -220,12 +220,12 @@ def test_r116_query_by_files_and_frontend_tokens(monkeypatch, tmp_path):
     files = ",".join(phase["_files"][:3])
     res = life.query_functions(files=files, page=1, page_size=5)
     assert res["total"] >= 1 and all(f["file"] in set(files.split(",")) for f in res["functions"])
-    js = (ROOT / "v2/terminal/static/living-system.js").read_text(encoding="utf-8")
+    js = (ROOT / "v2/terminal/static/living_manual/living-system.js").read_text(encoding="utf-8")
     for token in ("life-arch-principle", "data-arch-tab", "data-arch-files", "life-wuxing-svg",
                   "life-process-toggle", "life-step", "life-files-clear", "data-open-arch",
                   "renderArchPrinciple", "renderProcess", "updateProcessFrame"):
         assert token in js, token
-    css = (ROOT / "v2/terminal/static/living-system.css").read_text(encoding="utf-8")
+    css = (ROOT / "v2/terminal/static/living_manual/living-system.css").read_text(encoding="utf-8")
     for token in (".life-subtab", ".life-step", ".life-wx-grid", ".life-mini-btn"):
         assert token in css, token
 

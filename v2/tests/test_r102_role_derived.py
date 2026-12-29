@@ -36,7 +36,7 @@ def test_r102_v25_v13_role_not_required_in_config_validate_and_state_expose_deri
 
 
 def test_r102_v25_v13_canvas_uses_derived_role_not_configured_role():
-    js = (ROOT / "terminal" / "static" / "design-workbench.js").read_text(encoding="utf-8")
+    js = (ROOT / "terminal" / "static" / "design_workbench" / "design-workbench.js").read_text(encoding="utf-8")
     assert "(pr && pr.role) || b.role || '统一体'" in js
     assert 'data-role="${esc(roleText)}"' in js and 'data-derived-role="${esc((pr && pr.role) || \'\')}"' in js
     assert '<div class="dw-sub">${esc(roleText)} ·' in js

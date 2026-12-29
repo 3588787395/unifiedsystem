@@ -57,8 +57,8 @@ def test_r112_compile_targets_returns_artifacts_name_size_hash_generator_version
 
 
 def test_r112_ui_and_server_expose_all_seven_targets_and_artifacts():
-    html = (ROOT / "terminal/static/index.html").read_text(encoding="utf-8")
-    js = (ROOT / "terminal/static/workbench.js").read_text(encoding="utf-8")
+    html = (ROOT / "terminal/static/design_workbench/index.html").read_text(encoding="utf-8")
+    js = (ROOT / "terminal/static/design_workbench/workbench.js").read_text(encoding="utf-8")
     srv = (ROOT / "terminal/server.py").read_text(encoding="utf-8")
     for t in TARGETS:
         assert f'value="{t}"' in html

@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_r105_v25_v14_canvas_binds_valence_to_actual_port_count():
-    js = (ROOT / "terminal" / "static" / "design-workbench.js").read_text(encoding="utf-8")
+    js = (ROOT / "terminal" / "static" / "design_workbench" / "design-workbench.js").read_text(encoding="utf-8")
     assert "const portCount = inp.length + outp.length" in js
     assert "Number(pr.valence) === portCount" in js
     assert 'data-valence="${pr ? esc(String(pr.valence)) : \'\'}"' in js

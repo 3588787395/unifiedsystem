@@ -82,7 +82,7 @@ def test_dsl_expr_artifact_views(tmp_path):
     assert (art / "view.two.generated.py").exists()
 
 def test_blank_template_has_explicit_ui_slot():
-    js = (ROOT / "terminal/static/workbench.js").read_text(encoding="utf-8")
+    js = (ROOT / "terminal/static/design_workbench/workbench.js").read_text(encoding="utf-8")
     marker = "side.querySelector('#wb-new-blank').onclick"
     assert marker in js
     block = js.split(marker, 1)[1].split("fillForm(", 1)[1].split("); print(", 1)[0]

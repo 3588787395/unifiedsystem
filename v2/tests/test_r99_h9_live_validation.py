@@ -14,10 +14,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def _static_assets():
     return (
-        (ROOT / "terminal" / "static" / "index.html").read_text(encoding="utf-8"),
-        (ROOT / "terminal" / "static" / "workbench.js").read_text(encoding="utf-8"),
-        (ROOT / "terminal" / "static" / "design-workbench.js").read_text(encoding="utf-8"),
-        (ROOT / "terminal" / "static" / "workbench.css").read_text(encoding="utf-8"),
+        (ROOT / "terminal" / "static" / "design_workbench" / "index.html").read_text(encoding="utf-8"),
+        (ROOT / "terminal" / "static" / "design_workbench" / "workbench.js").read_text(encoding="utf-8"),
+        (ROOT / "terminal" / "static" / "design_workbench" / "design-workbench.js").read_text(encoding="utf-8"),
+        (ROOT / "terminal" / "static" / "design_workbench" / "workbench.css").read_text(encoding="utf-8"),
     )
 
 

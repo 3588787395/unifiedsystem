@@ -736,15 +736,15 @@ def test_r114_r5_child_protocol_violation_fails_parent_generation(cfg_factory):
 
 
 def test_r114_debug_panels_ui_details_and_endpoint_source_wired():
-    html = Path("v2/terminal/static/index.html").read_text(encoding="utf-8")
+    html = Path("v2/terminal/static/design_workbench/index.html").read_text(encoding="utf-8")
     for pid in ("EventTracer", "EngineLoop", "TimerHeap", "BodyInspector", "SixSlotViewer", "PortInspector", "FunctionTracer", "SnapshotViewer"):
         assert f'data-debug-panel="{pid}"' in html and f"<summary>{pid} " in html
         assert f'id="entot-panel-{pid}"' in html
-    js = Path("v2/terminal/static/workbench.js").read_text(encoding="utf-8")
+    js = Path("v2/terminal/static/design_workbench/workbench.js").read_text(encoding="utf-8")
     assert "/api/debug/panels" in js and "entot-panel-" in js and "entot-details" in js
     server = Path("v2/terminal/server.py").read_text(encoding="utf-8")
     assert 'path == "/api/debug/panels"' in server and "build_debug_panels" in server
-    css = Path("v2/terminal/static/workbench.css").read_text(encoding="utf-8")
+    css = Path("v2/terminal/static/design_workbench/workbench.css").read_text(encoding="utf-8")
     assert "#entot-panel details, #entot-panel summary, #entot-panel pre { pointer-events: auto !important; }" in css
     assert "body.wb-open.entot-visible #entot-panel { right: 690px; font-size: 10.5px; max-height: min(46vh, 430px); overflow: auto; }" in css
     # 面板字段完整性

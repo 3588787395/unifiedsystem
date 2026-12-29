@@ -191,8 +191,8 @@ def test_delete_definition_is_reversible_transaction(tmp_path):
 
 
 def test_r96_ui_control_contract_uses_real_runtime_api_and_visible_badge():
-    js = (ROOT / "terminal" / "static" / "design-workbench.js").read_text(encoding="utf-8")
-    css = (ROOT / "terminal" / "static" / "workbench.css").read_text(encoding="utf-8")
+    js = (ROOT / "terminal" / "static" / "design_workbench" / "design-workbench.js").read_text(encoding="utf-8")
+    css = (ROOT / "terminal" / "static" / "design_workbench" / "workbench.css").read_text(encoding="utf-8")
     assert "/api/workbench/control" in js
     assert "rememberRuntimeControl" in js and "dw-ctrl-badge" in js
     assert "积压 " in js and "已恢复 回放" in js
@@ -274,7 +274,7 @@ def test_r98_stale_layout_resources_write_cannot_overwrite_runtime_control_disab
 
 
 def test_r98_canvas_control_refreshes_resources_after_await_and_ignores_stale_layout_responses():
-    js = (ROOT / "terminal" / "static" / "design-workbench.js").read_text(encoding="utf-8")
+    js = (ROOT / "terminal" / "static" / "design_workbench" / "design-workbench.js").read_text(encoding="utf-8")
     assert "const disArr = layout.resources.disabled" not in js, "禁止跨 await 复用旧数组引用"
     assert "const curRes = layout.resources || (layout.resources = {});" in js
     assert "recordHistory(beforeSnap);" in js

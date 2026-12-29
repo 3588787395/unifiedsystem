@@ -333,6 +333,9 @@ class _StaticHandler(http.server.SimpleHTTPRequestHandler):
             else:
                 self._json(wb.state())
             return
+        if path in ("/", "/index.html"):
+            suffix = self.path[len(path):]
+            self.path = "/design_workbench/index.html" + suffix
         super().do_GET()
 
     def do_POST(self) -> None:  # noqa: N802

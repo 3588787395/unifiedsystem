@@ -8,13 +8,13 @@ ROOT = Path(__file__).resolve().parents[2]
 PAT = re.compile(r"(验收|必须|不得|禁止|不允许|不能|要求|应满足|通过条件|完成标准|V\d+\s|R\d+\s)")
 HINTS = {
     "timer": ["v2/engine/timer.py"], "定时": ["v2/engine/timer.py"],
-    "ui": ["v2/terminal/static/design-workbench.js", "v2/ui/runtime_visual.py"],
-    "界面": ["v2/terminal/static/design-workbench.js", "v2/ui/runtime_visual.py"],
-    "画布": ["v2/terminal/static/design-workbench.js", "v2/ui/canvas_design.py"],
+    "ui": ["v2/terminal/static/design_workbench/design-workbench.js", "v2/ui/runtime_visual.py"],
+    "界面": ["v2/terminal/static/design_workbench/design-workbench.js", "v2/ui/runtime_visual.py"],
+    "画布": ["v2/terminal/static/design_workbench/design-workbench.js", "v2/ui/canvas_design.py"],
     "协议": ["v2/meta/meta_body.py", "v2/meta/meta_protocol.py"],
     "生成": ["v2/pipeline.py", "v2/workbench.py"], "产物": ["v2/pipeline.py", "v2/meta/meta_body.py"],
     "测试": ["v2/runtime/viz_test_runner.py", "v2/meta/meta_body.py"],
-    "模板": ["v2/seal/viz_template_check.py"], "可视化": ["v2/ui/runtime_visual.py", "v2/terminal/static/design-workbench.js"],
+    "模板": ["v2/seal/viz_template_check.py"], "可视化": ["v2/ui/runtime_visual.py", "v2/terminal/static/design_workbench/design-workbench.js"],
     "引擎": ["v2/engine/engine.py"], "事件": ["v2/engine/bus.py"], "锁": ["v2/tools/lock.py"],
 }
 
@@ -60,7 +60,7 @@ def main():
                 srcs = []
                 for k, v in HINTS.items():
                     if k in t: srcs += v
-                srcs = sorted(set(srcs)) or ["v2/engine/engine.py", "v2/meta/meta_body.py", "v2/terminal/static/design-workbench.js"]
+                srcs = sorted(set(srcs)) or ["v2/engine/engine.py", "v2/meta/meta_body.py", "v2/terminal/static/design_workbench/design-workbench.js"]
                 r = {"doc": name, "line": i, "quote": t[:300], "status": "OPEN_REVIEW", "code": ", ".join(srcs), "evidence": "R112 尚未逐条源码+运行复核", "gap": "R112-GAP-3 待逐条复核并修复"}
                 by_doc[name]["open_review"] += 1
             rows.append(r)

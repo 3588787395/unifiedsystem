@@ -93,9 +93,9 @@ def test_r100_v25_real_workbench_state_and_validate_return_properties(tmp_path):
 
 
 def test_r100_v25_canvas_renders_derived_properties_badge_and_stability_color():
-    dw = (ROOT / "terminal" / "static" / "design-workbench.js").read_text(encoding="utf-8")
-    wb = (ROOT / "terminal" / "static" / "workbench.js").read_text(encoding="utf-8")
-    css = (ROOT / "terminal" / "static" / "workbench.css").read_text(encoding="utf-8")
+    dw = (ROOT / "terminal" / "static" / "design_workbench" / "design-workbench.js").read_text(encoding="utf-8")
+    wb = (ROOT / "terminal" / "static" / "design_workbench" / "workbench.js").read_text(encoding="utf-8")
+    css = (ROOT / "terminal" / "static" / "design_workbench" / "workbench.css").read_text(encoding="utf-8")
     assert "dw-props-badge" in dw and "props-stable" in dw and "props-unstable" in dw
     assert "data-valence" in dw and "data-stability" in dw and "data-reactivity" in dw
     assert "properties: b.properties" in dw and "properties: (r && r.properties)" in wb
@@ -159,8 +159,8 @@ def test_r100_v20_real_state_chemistry_and_canvas_edge_bond_visualization(tmp_pa
     assert chem == derive_bonds(load_config(cfg))
     assert sum(chem["counts"].values()) == len(chem["bonds"])
     assert set(chem["types"]) == {"共价键", "离子键", "金属键", "氢键", "配位键"}
-    dw = (ROOT / "terminal" / "static" / "design-workbench.js").read_text(encoding="utf-8")
-    css = (ROOT / "terminal" / "static" / "workbench.css").read_text(encoding="utf-8")
+    dw = (ROOT / "terminal" / "static" / "design_workbench" / "design-workbench.js").read_text(encoding="utf-8")
+    css = (ROOT / "terminal" / "static" / "design_workbench" / "workbench.css").read_text(encoding="utf-8")
     assert "wbState.chemistry" in dw and "data-bond" in dw and "'covalent'" in dw and "bond-coordinate" in css
     for cls in ("bond-covalent", "bond-ionic", "bond-metallic", "bond-hydrogen", "bond-coordinate"):
         assert ".dw-edge-line." + cls in css
@@ -188,5 +188,5 @@ def test_r100_v25_reactivity_drives_real_particle_speed():
     assert parts["r.high"]["particle_speed"] == round(0.10 + min(4, 20) * 0.012 + min(derive_properties(high)["reactivity"]["score"], 30) * 0.004, 6)
     labels = [p for p in prims if p.get("flow") == 4 and p.get("reactivity") is not None]
     assert labels and {x["reactivity"] for x in labels} == {derive_properties(low)["reactivity"]["score"], derive_properties(high)["reactivity"]["score"]}
-    js = (ROOT / "terminal" / "static" / "terminal.js").read_text(encoding="utf-8")
+    js = (ROOT / "terminal" / "static" / "renderer" / "terminal.js").read_text(encoding="utf-8")
     assert "源反应性" in js and "p.particle_speed !== undefined" in js

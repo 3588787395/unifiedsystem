@@ -41,9 +41,9 @@ def test_ai_propose_has_patch_preview_canvas_highlight_and_test_result(tmp_path)
 
 
 def test_ai_preview_ui_highlight_and_test_display_wired():
-    html = (ROOT / "terminal/static/index.html").read_text(encoding="utf-8")
-    js = (ROOT / "terminal/static/workbench.js").read_text(encoding="utf-8")
-    dv = (ROOT / "terminal/static/design-view.js").read_text(encoding="utf-8")
+    html = (ROOT / "terminal/static/design_workbench/index.html").read_text(encoding="utf-8")
+    js = (ROOT / "terminal/static/design_workbench/workbench.js").read_text(encoding="utf-8")
+    dv = (ROOT / "terminal/static/design_workbench/design-view.js").read_text(encoding="utf-8")
     assert 'id="ai-canvas-highlight"' in html
     for marker in ("ai-canvas-highlight", "patch_preview", "test_result", "canvas_highlight", "highlightNode"):
         assert marker in js, marker

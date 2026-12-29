@@ -45,8 +45,8 @@ def test_r104_validate_dir_surfaces_chemistry_violation_and_fails_ok(tmp_path):
 
 
 def test_r104_live_validation_chemistry_updates_canvas_bond_edges_immediately():
-    js = (ROOT / "terminal" / "static" / "design-workbench.js").read_text(encoding="utf-8")
-    wbjs = (ROOT / "terminal" / "static" / "workbench.js").read_text(encoding="utf-8")
+    js = (ROOT / "terminal" / "static" / "design_workbench" / "design-workbench.js").read_text(encoding="utf-8")
+    wbjs = (ROOT / "terminal" / "static" / "design_workbench" / "workbench.js").read_text(encoding="utf-8")
     assert "chemistry: (r && r.chemistry) || null" in wbjs
     assert "liveChemistry = d.chemistry" in js and "liveChemistry || (wbState && wbState.chemistry)" in js
     assert "get liveChemistry()" in js

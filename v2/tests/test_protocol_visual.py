@@ -108,10 +108,10 @@ def test_card_ports_are_individual_and_breakpoint_badge_present():
 
 
 def test_terminal_interactive_design_view_present():
-    html = (STATIC / "index.html").read_text(encoding="utf-8")
-    js = (STATIC / "terminal.js").read_text(encoding="utf-8")
-    dv = (STATIC / "design-view.js").read_text(encoding="utf-8")
-    css = (STATIC / "design-view.css").read_text(encoding="utf-8")
+    html = (STATIC / "design_workbench" / "index.html").read_text(encoding="utf-8")
+    js = (STATIC / "renderer" / "terminal.js").read_text(encoding="utf-8")
+    dv = (STATIC / "design_workbench" / "design-view.js").read_text(encoding="utf-8")
+    css = (STATIC / "design_workbench" / "design-view.css").read_text(encoding="utf-8")
     assert "design-view.js" in html and "design-view.css" in html
     assert 'id="btn-protocol"' in html and 'id="design-view"' in html
     assert "ProtocolDesignView.mount" in js

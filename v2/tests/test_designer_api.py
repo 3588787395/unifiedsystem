@@ -26,8 +26,8 @@ def test_designer_state_and_publication_gate(tmp_path):
 
 
 def test_static_ui_has_designer_slots_and_actions():
-    html = (ROOT/"terminal/static/index.html").read_text(encoding="utf-8")
-    js = (ROOT/"terminal/static/workbench.js").read_text(encoding="utf-8")
+    html = (ROOT/"terminal/static/design_workbench/index.html").read_text(encoding="utf-8")
+    js = (ROOT/"terminal/static/design_workbench/workbench.js").read_text(encoding="utf-8")
     for token in ("f-state-fields", "f-subscribe", "f-produce", "f-timer", "f-children", "wb-publish", "wb-rollback", "wb-audit"):
         assert token in html + js, token
     assert "/api/workbench/publish" in js and "/api/workbench/rollback" in js and "/api/workbench/audit" in js

@@ -24,5 +24,5 @@ def test_r107_artifact_preview_readonly_hash_compare_and_tamper_detection(tmp_pa
 
 
 def test_r107_artifact_ui_surfaces_hash_match_and_readonly():
-    js = (ROOT / "terminal" / "static" / "workbench.js").read_text(encoding="utf-8")
+    js = (ROOT / "terminal" / "static" / "design_workbench" / "workbench.js").read_text(encoding="utf-8")
     assert "computed_hash: data.computed_hash" in js and "hash_match: data.hash_match" in js and "readonly: data.readonly" in js

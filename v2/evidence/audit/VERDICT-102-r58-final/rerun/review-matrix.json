@@ -1,0 +1,337 @@
+{
+  "schema": "v2.verdict.review-matrix.v1",
+  "verdict_id": "VERDICT-102-r58-final",
+  "role": "fixed-independent-reviewer",
+  "reviewed_candidate": "stable-candidate-r58",
+  "commits": {
+    "HEAD": "fe01d834fa502466ac77eb69e50dae7ae1428be1",
+    "tag_r58": "4f4456c8b8dc39e4ccf10584fb0d6b448452a8fe",
+    "tag_r57": "c0892a2a22a6780c6998d2c533174d84bf47f809",
+    "parent_chain": [
+      "53a7990",
+      "a09b9b1",
+      "d0ecf7c",
+      "f4afc0e",
+      "2cfad1a",
+      "4f4456c",
+      "fe01d83"
+    ]
+  },
+  "verdicts": {
+    "program_internal_evidence": "PASS_CONDITIONAL",
+    "stable_release_human_approval": "FAIL"
+  },
+  "independent_measurements": {
+    "pytest_full": {
+      "passed": 988,
+      "failed": 3,
+      "errors": 0,
+      "skipped": 0,
+      "xfail": 0,
+      "duration_s": 1111.82,
+      "clean_tree_passed": 991,
+      "clean_tree_failed": 0,
+      "failed_attribution": "3 failed 全部由在途未登记 VERDICT-102 目录触发 doc_drift/台账/MANIFEST 检查；移出隔离后定向 5 passed"
+    },
+    "ci_r1_r7": {
+      "all_true": true,
+      "R1": true,
+      "R2": true,
+      "R3": true,
+      "R4": true,
+      "R5": true,
+      "R6": true,
+      "R7": true
+    },
+    "claims": {
+      "total": 404,
+      "pass": 400,
+      "open": 4,
+      "fail": 0,
+      "open_ids": [
+        40,
+        42,
+        44,
+        69
+      ]
+    },
+    "test_first_gate": {
+      "checked": 279,
+      "violations": 0
+    },
+    "layers": {
+      "L1": 12,
+      "L2": 3,
+      "L3": 30,
+      "L4": 62,
+      "L5": 3,
+      "unclassified": []
+    },
+    "loc": {
+      "engine": 473,
+      "meta": 599,
+      "seed": 200,
+      "formation": 235,
+      "body_form": 132,
+      "stub": 27,
+      "core_aux": 656,
+      "terminal": 455,
+      "all_ok": true
+    },
+    "independence": {
+      "decisions_checked": 49,
+      "issues": 0
+    },
+    "verify_trading_life": {
+      "all_ok": true,
+      "equity": 100609.664728,
+      "fills": 29,
+      "modules": 817,
+      "functions": 7040,
+      "mapped": 7040,
+      "orphans": 0,
+      "duplicate_definitions": 0,
+      "life_process": [
+        42,
+        42
+      ]
+    },
+    "g5": {
+      "pure_config_ready": true,
+      "blockers": [],
+      "coverage": "15/15",
+      "legacy_fallback_count": 0,
+      "service_factory_fallback_removed": true,
+      "loader_factory_fallback_removed_for_services": true
+    },
+    "v10": {
+      "rounds": 30,
+      "attempts_used": 1,
+      "median_ms": 15.1329,
+      "p95_ms": 18.7036,
+      "max_ms": 19.0493,
+      "limit_ms": 25.0,
+      "all_under_limit": true
+    },
+    "external_ref": {
+      "status": "WAITING_EXTERNAL_INPUT",
+      "ok": false,
+      "rc": 0
+    },
+    "lock": {
+      "nobaseline_rc": 1,
+      "nobaseline_reason": "LOCK_MISMATCH",
+      "baseline_rc": 1,
+      "baseline_reason_class": "disk_changed_lock_not_resealed",
+      "diff_files": 98,
+      "unreadable": 0
+    },
+    "unittest": {
+      "ran": 11,
+      "ok": true,
+      "rc": 0
+    },
+    "api": {
+      "trading_life": {
+        "bodies": 12,
+        "streams": 18,
+        "events": 16,
+        "edges": 35
+      },
+      "default": {
+        "bodies": 17,
+        "streams": 24,
+        "events": 19,
+        "edges": 51
+      },
+      "overview": {
+        "complete": true,
+        "orphans": 0,
+        "duplicate_definitions": 0,
+        "modules": 817,
+        "functions": 7040,
+        "mapped": 7040,
+        "life_process": [
+          42,
+          42
+        ]
+      }
+    },
+    "independent_replay1": {
+      "H": [
+        25,
+        25
+      ],
+      "WB": [
+        14,
+        14
+      ],
+      "VIZ": [
+        4,
+        4
+      ],
+      "console_errors": 0,
+      "page_errors": 0,
+      "ok": true,
+      "WB12": {
+        "persisted_layout_observe": true,
+        "poll_attempts": 3
+      },
+      "WB14_engine_unchanged": true
+    },
+    "recorded_r58_rerun": {
+      "run1": {
+        "H": [
+          25,
+          25
+        ],
+        "WB": [
+          14,
+          14
+        ],
+        "VIZ": [
+          4,
+          4
+        ],
+        "exit_code": 0,
+        "console_errors": 0,
+        "page_errors": 0
+      },
+      "run2": {
+        "H": [
+          25,
+          25
+        ],
+        "WB": [
+          14,
+          14
+        ],
+        "VIZ": [
+          4,
+          4
+        ],
+        "exit_code": 0,
+        "console_errors": 0,
+        "page_errors": 0
+      }
+    }
+  },
+  "items": [
+    {
+      "id": "P0-1",
+      "title": "阶段2锁与人类书面双签未闭环",
+      "status": "外部阻塞/未修复",
+      "program_blocking": false,
+      "evidence": "lock nobaseline rc=1 LOCK_MISMATCH；基线 rc=1 disk_changed_lock_not_resealed，diff_files=98，unreadable=0；seal.lock.json sha a7aeaaf9…48 与 R57 基线一致未重封；v2/locks/ 自 53a7990 零 diff；无人类签署；pointer signed=false。"
+    },
+    {
+      "id": "P0-2",
+      "title": "外部黄金向量 T2-8/G1/G2 未提供",
+      "status": "外部阻塞/未修复",
+      "program_blocking": false,
+      "evidence": "external-ref WAITING_EXTERNAL_INPUT/ok=false/rc=0；claims #40/#42/#44/#69 OPEN；golden placeholder 未替换。"
+    },
+    {
+      "id": "P1-1",
+      "title": "托管 CI / v2-seal 未跑 r57/r58，旧绿证 sha 陈旧",
+      "status": "外部阻塞/未修复",
+      "program_blocking": false,
+      "evidence": "v2/evidence/r24/hosted/ CI-run/v2-seal-run head_sha 7dd77b26…278，created 2026-12-19；无 r57/r58 托管记录；pointer hosted_archive=null。"
+    },
+    {
+      "id": "P1-2",
+      "title": "DECISION-D-s9-backpressure 待审批",
+      "status": "外部阻塞/未修复",
+      "program_blocking": false,
+      "evidence": "DECISION-D-s9-backpressure.json status=pending，approvers=[]；同批 pending 决策 A/B/C/E/F/G/H 均未签。"
+    },
+    {
+      "id": "P1-3",
+      "title": "ARCH-02 formation.py 读取 operators 注册表/目录（非纯函数）冻结核心耦合",
+      "status": "未修复/待人类书面审批",
+      "program_blocking": false,
+      "evidence": "v2/seal/formation.py 自 53a7990 未改动；属冻结核心结构耦合，R57 已列待人类书面审批，R58 未重构、未越界。"
+    },
+    {
+      "id": "P1-4",
+      "title": "ARCH-05 引擎路径读状态机 schema/观测账本、backpressure 覆写主路径（冻结核心耦合）",
+      "status": "未修复/待人类书面审批",
+      "program_blocking": false,
+      "evidence": "v2/engine/、v2/core/state_machine.py、v2/core/observer.py 自 53a7990 除 envelope.py 外未改动；待人类书面审批后方可重构。"
+    },
+    {
+      "id": "P2-1",
+      "title": "envelope.freeze 并发线程安全 + WB12 持久化时序窗口",
+      "status": "已修复/闭环",
+      "program_blocking": false,
+      "evidence": "旧实现复现 5/5 RuntimeError: dictionary changed size during iteration；新实现 freeze 前 RLock 内 dict/list 浅拷贝快照再递归冻结；新增并发回归测试 test_r58_envelope_freeze_safe_under_concurrent_dict_mutation；独立多线程/压力复测无崩溃；WB12 改 100ms×150 轮询等待 DOM+layout 同时反映开启；两次记录走查与独立回放均 H25/25 WB14/14 VIZ4/4。"
+    },
+    {
+      "id": "P2-2",
+      "title": "前端 V7–V11 物理模块拆分未实施",
+      "status": "部分修复/如实保留 P2",
+      "program_blocking": false,
+      "evidence": "handwritten_ownership.json frontend.physical_split=false（未假拆分）；落盘可执行方案 v2/docs/6-前端物理拆分方案.md（分层/git mv/复验入口/回滚）；governance 静态边界与 API 白名单测试通过；物理拆分待单独变更窗口。"
+    },
+    {
+      "id": "P2-3",
+      "title": "第二次 clean-clone 独立复跑与 r58 归档四件套",
+      "status": "已修复/闭环（含独立复跑限制）",
+      "program_blocking": false,
+      "evidence": "第二次 clean-clone 记录：a09b9b1 克隆，lock_rc=1(98)、unittest 11 OK、layers 12/3/30/62/3、independence 49/0、external WAITING、V10 all under limit、991 passed；normalized 基线 sha455f7d25…/6383B 与 reproduce-expected 一致；r58 归档 tar 6037303B/sha4b42d306…/2950 文件，seal before/after 一致未变，tar 对 tag 树文本 0 mismatch/0 missing；未在本轮独立再 clone 复跑（核验限制）。"
+    }
+  ],
+  "frozen_core_scope": {
+    "since": "53a7990",
+    "changed": [
+      "v2/engine/envelope.py"
+    ],
+    "unchanged_groups": [
+      "v2/meta",
+      "v2/seeds",
+      "v2/core",
+      "v2/seal"
+    ],
+    "note": "冻结核心自 R57 起仅 envelope.py 一处线程安全修复；其余 engine 子文件未越界改动。"
+  },
+  "history_verdict_integrity": {
+    "VERDICT-97": {
+      "files": 17,
+      "bad": 0,
+      "missing": 0
+    },
+    "VERDICT-98": {
+      "files": 4,
+      "bad": 0,
+      "missing": 0
+    },
+    "VERDICT-99": {
+      "files": 19,
+      "bad": 0,
+      "missing": 0
+    },
+    "VERDICT-100": {
+      "files": 27,
+      "bad": 0,
+      "missing": 0
+    },
+    "VERDICT-101": {
+      "files": 38,
+      "bad": 0,
+      "missing": 0,
+      "conclusion_sha": "9d677f63aa5328daa8c4aab15780333d0308de7b097571471320c21040e7a18b"
+    }
+  },
+  "test_weakening_check": {
+    "xfail_added": 0,
+    "skip_added": 0,
+    "test_first_entries_dropped": 0,
+    "test_first_entries_added": 0,
+    "new_assertions": "governance physical_split=false/plan 存在；envelope 并发无异常"
+  },
+  "limitations": [
+    "未在本轮独立再执行第二次 clean-clone reproduce.sh 全量复跑；核验依据为已落盘 normalized 基线、reproduce-expected.json 与归档四件套一致性比对。",
+    "独立 Chromium 回放仅执行 1 轮（replay1）；第二轮依据仓库已记录 r58-rerun/run2 证据。",
+    "全量 pytest 会改写受跟踪证据（ui-e2e 截图/json、V10-latency.json、generated-tests）；收尾已按 HEAD 还原并核对受跟踪文件零改动。"
+  ]
+}

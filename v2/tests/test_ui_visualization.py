@@ -208,8 +208,8 @@ def test_header_layout_keeps_tools_and_panel_close_accessible_and_debug_exposes_
     """工具按钮不能被模式栏遮挡；详情关闭按钮必须避开右上 AI 面板；画布调试暴露红卡数。"""
     from pathlib import Path
     static = Path(__file__).resolve().parents[1] / "terminal" / "static"
-    html = (static / "index.html").read_text(encoding="utf-8")
-    js = (static / "terminal.js").read_text(encoding="utf-8")
+    html = (static / "design_workbench" / "index.html").read_text(encoding="utf-8")
+    js = (static / "renderer" / "terminal.js").read_text(encoding="utf-8")
     assert "flex-wrap: nowrap !important" in html
     assert "left: 196px; right: auto; top: 48px" in html
     assert "position: fixed; right: 12px; top: 118px; width: 420px" in html
@@ -319,7 +319,7 @@ def test_data_type_event_kind_and_port_constraints_have_distinct_visual_grammar(
     assert "输入端口 market.bars" in text and "Bar" in text and "BarEvent" in text and "sem=snapshot" in text and "背压=block" in text
     assert "输出端口 factor.ma20" in text and "Factor" in text and "FactorEvent" in text
     # 7) 终端绘制/调试支持
-    js = (Path(__file__).resolve().parents[1] / "terminal" / "static" / "terminal.js").read_text(encoding="utf-8")
+    js = (Path(__file__).resolve().parents[1] / "terminal" / "static" / "renderer" / "terminal.js").read_text(encoding="utf-8")
     for token in ("drawMarker", "event_kinds", "port_families", "port_bps", "sem_lines", "diamond", "timer_ring", "diverge", "converge", "schema_colors"):
         assert token in js, f"terminal.js 缺 {token}"
 
@@ -354,7 +354,7 @@ def test_protocol_visual_carries_same_visual_grammar_as_main_canvas():
         assert e["event_kind"] and e["sem"] and e["line_dash"] == design.SEM_DASH.get(e["sem"])
     # 至少存在非实线流语义（command/delta）
     assert any(e["line_dash"] for e in vis["edges"])
-    dv = (Path(__file__).resolve().parents[1] / "terminal" / "static" / "design-view.js").read_text(encoding="utf-8")
+    dv = (Path(__file__).resolve().parents[1] / "terminal" / "static" / "design_workbench" / "design-view.js").read_text(encoding="utf-8")
     for token in ("socketEl", "svgMarker", "strokeDasharray", "port_family", "event_kind", "diverge", "converge", "timer_ring"):
         assert token in dv, f"design-view.js 缺 {token}"
 
@@ -424,6 +424,6 @@ def test_engine_loop_and_timer_heap_visuals_show_live_real_runtime_facts():
     timer_text = " | ".join(f"{l['k']} {l['v']}" for l in timer_detail["lines"])
     assert "TimerHeap" in timer_text and "tick_source" in timer_text and "pull_bars" in timer_text and "interval=1.0s" in timer_text
     # 5) 终端绘制支持
-    js = (Path(__file__).resolve().parents[1] / "terminal" / "static" / "terminal.js").read_text(encoding="utf-8")
+    js = (Path(__file__).resolve().parents[1] / "terminal" / "static" / "renderer" / "terminal.js").read_text(encoding="utf-8")
     for token in ("定时器环", "箭头", "animate === 'pulse'", "timer_rings", "timer_running_rings", "engine_arrows", "timer_rows", "details"):
         assert token in js, f"terminal.js 缺 {token}"

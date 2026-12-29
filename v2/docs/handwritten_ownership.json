@@ -195,33 +195,33 @@
     "boundary_note": "主配置 17 体 = 12 业务体 + 2 常驻内核 + 3 工作台/测试服务生成体；trading-life 12 体 = 8 业务体 + 2 常驻内核 + 2 工作台服务生成体（无 workbench 集成的 test.runner 时也可运行）。"
   },
   "frontend": {
-    "terminal_constant_renderer": "terminal/static/terminal.js（常数渲染层：只应用图元/画布 2D/发 UserInputEvent，不读配置不访问业务 state）",
-    "design_workbench_layer": "terminal/static/design-workbench.js、design-view.js、workbench.js、design-view.css、workbench.css、index.html（设计工作台前端层，经 HTTP API 交互，不建立第二数据通道）",
-    "living_manual_layer": "terminal/static/living-system.js、living-system.css（生命说明书前端层，只读 overview 接口）",
-    "physical_split": false,
+    "terminal_constant_renderer": "terminal/static/renderer/terminal.js（常数渲染层：只应用图元/画布 2D/发 UserInputEvent，不读配置不访问业务 state）",
+    "design_workbench_layer": "terminal/static/design_workbench/{index.html,design-workbench.js,design-view.js,workbench.js,design-view.css,workbench.css}（设计工作台前端层，经 HTTP API 交互，不建立第二数据通道）",
+    "living_manual_layer": "terminal/static/living_manual/{living-system.js,living-system.css}（生命说明书前端层，只读 overview 接口）",
+    "physical_split": true,
     "layers": {
       "renderer": {
         "description": "常数渲染层：只应用图元/Canvas 2D/发 UserInputEvent，不读配置、不访问业务 state（V7/V8/V9/V11）",
         "files": [
-          "terminal/static/terminal.js"
+          "terminal/static/renderer/terminal.js"
         ]
       },
       "design_workbench": {
         "description": "设计工作台前端层：仅经 HTTP API（/api/workbench/*、/api/canvas/*）交互，不建立第二数据通道",
         "files": [
-          "terminal/static/design-workbench.js",
-          "terminal/static/design-view.js",
-          "terminal/static/workbench.js",
-          "terminal/static/design-view.css",
-          "terminal/static/workbench.css",
-          "terminal/static/index.html"
+          "terminal/static/design_workbench/design-workbench.js",
+          "terminal/static/design_workbench/design-view.js",
+          "terminal/static/design_workbench/workbench.js",
+          "terminal/static/design_workbench/design-view.css",
+          "terminal/static/design_workbench/workbench.css",
+          "terminal/static/design_workbench/index.html"
         ]
       },
       "living_manual": {
         "description": "生命说明书前端层：只读 /api/living-system/* 设计期只读源码视图",
         "files": [
-          "terminal/static/living-system.js",
-          "terminal/static/living-system.css"
+          "terminal/static/living_manual/living-system.js",
+          "terminal/static/living_manual/living-system.css"
         ]
       }
     },
@@ -231,8 +231,8 @@
       "/api/living-system",
       "/api/debug/"
     ],
-    "same_origin_ws": "terminal/static/terminal.js 唯一持有同-origin WebSocket /ws（渲染帧通道）；无外部域、无第二运行期数据通道。",
-    "boundary_note": "V7–V11 物理拆分经 R58 评估范围过大（9 个静态文件被 26 个 Python 测试/工具/历史证据脚本以旧路径引用），本轮不移动文件、如实保留 physical_split=false；现有三层归属由 test_governance.py 静态边界检查钉住；可执行拆分方案与复验入口见 v2/docs/6-前端物理拆分方案.md。",
+    "same_origin_ws": "terminal/static/renderer/terminal.js 唯一持有同-origin WebSocket /ws（渲染帧通道）；无外部域、无第二运行期数据通道。",
+    "boundary_note": "R59 已按 v2/docs/6-前端物理拆分方案.md 完成 V7–V11 三层物理拆分：9 个静态文件分别位于 terminal/static/renderer（1）、design_workbench（6）、living_manual（2），仍全部随 terminal 锁组；server.py 将 / 与 /index.html 映射到 /design_workbench/index.html（index 资源引用为根绝对路径），历史证据/锁决策/只读历史材料不改，seal.lock.json 未重封。边界由 test_governance.py 静态检查钉住，复验入口见方案 §3。",
     "lock_and_budget": "全部 9 个静态文件随 terminal 锁组（七组结界之一）上锁；行数按 loc/报告观测，不新增手写业务核心。",
     "physical_split_plan": "v2/docs/6-前端物理拆分方案.md"
   },

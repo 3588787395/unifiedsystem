@@ -318,7 +318,7 @@ def test_all_seal_rule_codes_registered_in_single_registry():
 
 def test_frontend_status_label_distinguishes_edges_from_stream_contracts():
     """P2-5：设计视图状态栏不得把连线数（edges）标成“流”，18 条流契约另有明确计数。"""
-    js = (REPO_ROOT / "v2/terminal/static/design-workbench.js").read_text(encoding="utf-8")
+    js = (REPO_ROOT / "v2/terminal/static/design_workbench/design-workbench.js").read_text(encoding="utf-8")
     assert "连线 ${edges.length}" in js
     assert "流 ${edges.length}" not in js
     assert "流契约" in js
@@ -463,19 +463,19 @@ def test_frontend_static_files_owned_by_terminal_and_match_layer_table():
     missing = [f for f in static_files if f not in scanned_terminal]
     assert missing == [], missing
     by_layer = {name: set(layer["files"]) for name, layer in fe["layers"].items()}
-    assert by_layer["renderer"] == {"terminal/static/terminal.js"}
-    assert by_layer["living_manual"] == {"terminal/static/living-system.js", "terminal/static/living-system.css"}
+    assert by_layer["renderer"] == {"terminal/static/renderer/terminal.js"}
+    assert by_layer["living_manual"] == {"terminal/static/living_manual/living-system.js", "terminal/static/living_manual/living-system.css"}
     expected_workbench = {
-        "terminal/static/design-workbench.js", "terminal/static/design-view.js",
-        "terminal/static/workbench.js", "terminal/static/design-view.css",
-        "terminal/static/workbench.css", "terminal/static/index.html",
+        "terminal/static/design_workbench/design-workbench.js", "terminal/static/design_workbench/design-view.js",
+        "terminal/static/design_workbench/workbench.js", "terminal/static/design_workbench/design-view.css",
+        "terminal/static/design_workbench/workbench.css", "terminal/static/design_workbench/index.html",
     }
     assert by_layer["design_workbench"] == expected_workbench
     doc = (REPO_ROOT / "v2/docs/5-手写模块归属表.md").read_text(encoding="utf-8")
     for token in ("常数渲染层", "设计工作台前端层", "生命说明书前端层", "物理拆分"):
         assert token in doc, token
-    # R58 P2-2：物理拆分经评估保留原状，必须如实标记 false 并给出可执行方案/复验入口
-    assert fe["physical_split"] is False
+    # R59 P2-2：三层物理拆分已按方案实施，必须标记 true 且保留方案/复验入口
+    assert fe["physical_split"] is True
     plan = REPO_ROOT / fe["physical_split_plan"]
     assert plan.is_file(), fe["physical_split_plan"]
     plan_text = plan.read_text(encoding="utf-8")

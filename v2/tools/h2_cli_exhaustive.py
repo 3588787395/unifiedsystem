@@ -14,8 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CLI = ROOT / "v2/cli.py"
-INDEX = ROOT / "v2/terminal/static/index.html"
-WORKBENCH_JS = ROOT / "v2/terminal/static/workbench.js"
+INDEX = ROOT / "v2/terminal/static/design_workbench/index.html"
+WORKBENCH_JS = ROOT / "v2/terminal/static/design_workbench/workbench.js"
 OUT = ROOT / "v2/evidence/r31/h2-cli-exhaustive.json"
 
 EXPECTED_COMMANDS = (

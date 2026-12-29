@@ -1,0 +1,334 @@
+{
+  "g1_cli": {
+    "commands": {
+      "config-list": true,
+      "config-put": true,
+      "config-delete": true,
+      "config-test": true,
+      "config-apply": true
+    },
+    "config_list_ok": true,
+    "pure_config_ready": true
+  },
+  "g2_ui": {
+    "button": true,
+    "overlay": true,
+    "ui_calls": [
+      "/api/workbench/ai",
+      "/api/workbench/artifact",
+      "/api/workbench/audit",
+      "/api/workbench/autofix",
+      "/api/workbench/body",
+      "/api/workbench/collab",
+      "/api/workbench/commands",
+      "/api/workbench/compile",
+      "/api/workbench/control",
+      "/api/workbench/definitions",
+      "/api/workbench/designer",
+      "/api/workbench/dsl",
+      "/api/workbench/edge",
+      "/api/workbench/expr",
+      "/api/workbench/layout",
+      "/api/workbench/publish",
+      "/api/workbench/refactor",
+      "/api/workbench/review",
+      "/api/workbench/rollback",
+      "/api/workbench/search",
+      "/api/workbench/state",
+      "/api/workbench/targets",
+      "/api/workbench/test",
+      "/api/workbench/validate",
+      "/api/workbench/views"
+    ],
+    "server_routes": [
+      "/api/workbench/ai",
+      "/api/workbench/apply",
+      "/api/workbench/artifact",
+      "/api/workbench/audit",
+      "/api/workbench/autofix",
+      "/api/workbench/body",
+      "/api/workbench/collab",
+      "/api/workbench/commands",
+      "/api/workbench/compile",
+      "/api/workbench/config",
+      "/api/workbench/control",
+      "/api/workbench/definitions",
+      "/api/workbench/delete",
+      "/api/workbench/designer",
+      "/api/workbench/dsl",
+      "/api/workbench/edge",
+      "/api/workbench/expr",
+      "/api/workbench/layout",
+      "/api/workbench/publish",
+      "/api/workbench/redo",
+      "/api/workbench/refactor",
+      "/api/workbench/review",
+      "/api/workbench/rollback",
+      "/api/workbench/search",
+      "/api/workbench/state",
+      "/api/workbench/targets",
+      "/api/workbench/test",
+      "/api/workbench/undo",
+      "/api/workbench/validate",
+      "/api/workbench/views"
+    ],
+    "browser_e2e_covered_in_repo_tests": [
+      "test_pure_config_workbench.py",
+      "test_workbench_engine_test_body.py"
+    ],
+    "frontend_tests_present": true,
+    "ui_api_route_parity": true
+  },
+  "g3_generated": {
+    "py_artifacts": 17,
+    "compile_ok": 17,
+    "header_hash_ok": 17,
+    "has_build_and_fn": 17,
+    "standalone_has_fn": 15,
+    "txt_descriptor_count": 17,
+    "per_body_source": {
+      "dashboard_view": {
+        "source": "generated_standalone"
+      },
+      "delay_feedback": {
+        "source": "generated_standalone"
+      },
+      "delta.gen": {
+        "source": "generated_standalone"
+      },
+      "exec.order": {
+        "source": "generated_standalone"
+      },
+      "factor.perf": {
+        "source": "generated_standalone"
+      },
+      "factor_calc": {
+        "source": "generated_standalone"
+      },
+      "materializer": {
+        "source": "generated_standalone"
+      },
+      "materializer.record": {
+        "source": "generated_standalone"
+      },
+      "meta.self": {
+        "source": "generated_standalone"
+      },
+      "signal_pool": {
+        "source": "generated_standalone"
+      },
+      "sink.factor": {
+        "source": "generated_standalone"
+      },
+      "src.signal": {
+        "source": "generated_standalone"
+      },
+      "term.display": {
+        "source": "generated_standalone"
+      },
+      "test.runner": {
+        "source": "generated_standalone"
+      },
+      "tick_source": {
+        "source": "generated_standalone"
+      },
+      "workbench.designer": {
+        "source": "generated_standalone"
+      },
+      "workbench.registry": {
+        "source": "generated_standalone"
+      }
+    }
+  },
+  "g4_runtime": {
+    "business_total": 15,
+    "standalone_count": 15,
+    "standalone": [
+      "dashboard_view",
+      "delay_feedback",
+      "delta.gen",
+      "exec.order",
+      "factor.perf",
+      "factor_calc",
+      "materializer",
+      "materializer.record",
+      "signal_pool",
+      "sink.factor",
+      "src.signal",
+      "test.runner",
+      "tick_source",
+      "workbench.designer",
+      "workbench.registry"
+    ],
+    "legacy_fallback_count": 0,
+    "legacy_fallback": [],
+    "generation_coverage": "15/15",
+    "all_business_depend_on_handwritten": false,
+    "runtime_actual": {
+      "dashboard_view": {
+        "fn_ref": "sdk.dashboard.view",
+        "callable": true,
+        "impl_module": "v2gen_dashboard_view_generated",
+        "impl_qualname": "build.<locals>.fn",
+        "loaded_from_generated_module": true,
+        "engine_body_present": true
+      },
+      "delay_feedback": {
+        "fn_ref": "sdk.delay.feedback",
+        "callable": true,
+        "impl_module": "v2gen_delay_feedback_generated",
+        "impl_qualname": "build.<locals>.fn",
+        "loaded_from_generated_module": true,
+        "engine_body_present": true
+      },
+      "delta.gen": {
+        "fn_ref": "sdk.delta.gen",
+        "callable": true,
+        "impl_module": "v2gen_delta_gen_generated",
+        "impl_qualname": "build.<locals>.fn",
+        "loaded_from_generated_module": true,
+        "engine_body_present": true
+      },
+      "exec.order": {
+        "fn_ref": "sdk.exec.order",
+        "callable": true,
+        "impl_module": "v2gen_exec_order_generated",
+        "impl_qualname": "build.<locals>.fn",
+        "loaded_from_generated_module": true,
+        "engine_body_present": true
+      },
+      "factor.perf": {
+        "fn_ref": "sdk.factor.perf",
+        "callable": true,
+        "impl_module": "v2gen_factor_perf_generated",
+        "impl_qualname": "build.<locals>.fn",
+        "loaded_from_generated_module": true,
+        "engine_body_present": true
+      },
+      "factor_calc": {
+        "fn_ref": "sdk.factor.ma20",
+        "callable": true,
+        "impl_module": "v2gen_factor_calc_generated",
+        "impl_qualname": "build.<locals>.fn",
+        "loaded_from_generated_module": true,
+        "engine_body_present": true
+      },
+      "materializer": {
+        "fn_ref": "sdk.materializer.store",
+        "callable": true,
+        "impl_module": "v2gen_materializer_generated",
+        "impl_qualname": "build.<locals>.fn",
+        "loaded_from_generated_module": true,
+        "engine_body_present": true
+      },
+      "materializer.record": {
+        "fn_ref": "sdk.recorder.snapshots",
+        "callable": true,
+        "impl_module": "v2gen_materializer_record_generated",
+        "impl_qualname": "build.<locals>.fn",
+        "loaded_from_generated_module": true,
+        "engine_body_present": true
+      },
+      "signal_pool": {
+        "fn_ref": "sdk.pool.signal",
+        "callable": true,
+        "impl_module": "v2gen_signal_pool_generated",
+        "impl_qualname": "build.<locals>.fn",
+        "loaded_from_generated_module": true,
+        "engine_body_present": true
+      },
+      "sink.factor": {
+        "fn_ref": "sdk.sink.factor_file",
+        "callable": true,
+        "impl_module": "v2gen_sink_factor_generated",
+        "impl_qualname": "build.<locals>.fn",
+        "loaded_from_generated_module": true,
+        "engine_body_present": true
+      },
+      "src.signal": {
+        "fn_ref": "sdk.factor.signal",
+        "callable": true,
+        "impl_module": "v2gen_src_signal_generated",
+        "impl_qualname": "build.<locals>.fn",
+        "loaded_from_generated_module": true,
+        "engine_body_present": true
+      },
+      "test.runner": {
+        "fn_ref": "sdk.test.runner",
+        "callable": true,
+        "impl_module": "v2gen_test_runner_generated",
+        "impl_qualname": "build.<locals>.fn",
+        "loaded_from_generated_module": true,
+        "engine_body_present": true
+      },
+      "tick_source": {
+        "fn_ref": "sdk.source.tick_bars",
+        "callable": true,
+        "impl_module": "v2gen_tick_source_generated",
+        "impl_qualname": "build.<locals>.fn",
+        "loaded_from_generated_module": true,
+        "engine_body_present": true
+      },
+      "workbench.designer": {
+        "fn_ref": "sdk.workbench.designer",
+        "callable": true,
+        "impl_module": "v2gen_workbench_designer_generated",
+        "impl_qualname": "build.<locals>.fn",
+        "loaded_from_generated_module": true,
+        "engine_body_present": true
+      },
+      "workbench.registry": {
+        "fn_ref": "sdk.workbench.registry",
+        "callable": true,
+        "impl_module": "v2gen_workbench_registry_generated",
+        "impl_qualname": "build.<locals>.fn",
+        "loaded_from_generated_module": true,
+        "engine_body_present": true
+      }
+    },
+    "generated_hash_tamper_rejected": true,
+    "operators_schemas_count": 14,
+    "service_factory_fallback_removed": true,
+    "loader_factory_fallback_removed_for_services": true,
+    "operators_lines": 1009
+  },
+  "g5_pure_config_e2e": {
+    "validate_ok": true,
+    "validate_rules_empty": true,
+    "synthetic_test_ok": true,
+    "synthetic_outputs": 17,
+    "put_ok": true,
+    "staged_isolated_before_publish": true,
+    "publish_ok": true,
+    "generated_py_exists": true,
+    "hot_sync_ok": true,
+    "engine_has_probe": true,
+    "probe_output_stream": "factor.rsi14",
+    "canvas_card_visible": true,
+    "state_nonempty": true,
+    "six_1_artifact_exists": true,
+    "six_2_regen_identical": true,
+    "six_3_test_ok": true,
+    "six_4_real_data": true,
+    "six_5_snapshot_restore": true,
+    "six_6_delete_others_run": true,
+    "delete_flow": {
+      "delete_ok": true,
+      "publish_ok": true,
+      "hot_changed": [],
+      "factor_calc_before": 20,
+      "factor_calc_after": 25
+    },
+    "source_files_unchanged_during_probe": true
+  },
+  "g6_regen_and_next_tx": {
+    "regenerate_byte_identical": true,
+    "next_tx_hot_sync_changed": true
+  },
+  "core_diff": {
+    "sealed_git_status": "",
+    "core_files_unchanged_during_probe": true
+  },
+  "blockers": [],
+  "pure_config_ready": true
+}

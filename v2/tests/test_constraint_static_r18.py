@@ -49,7 +49,7 @@ def test_v11_terminal_reads_only_frames_and_has_no_second_channel():
     srv = (ROOT / "v2/terminal/server.py").read_text(encoding="utf-8")
     for banned in ("from v2.engine", "import v2.engine", "from v2.core", "import v2.core", "from v2.meta", "import v2.meta"):
         assert banned not in srv, banned
-    js = (ROOT / "v2/terminal/static/terminal.js").read_text(encoding="utf-8")
+    js = (ROOT / "v2/terminal/static/renderer/terminal.js").read_text(encoding="utf-8")
     assert "RenderFrame" in js and "WebSocket" in js
     # 终端对帧只登记/搬运：on_frame 只 append + 广播；无引擎计算调用
     on_frame = srv.split("def on_frame", 1)[1].split("async def _broadcast", 1)[0]

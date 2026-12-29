@@ -19,8 +19,8 @@ def test_r108_h11_generation_targets_real_dual_compile_and_same_definition():
 
 
 def test_r108_h11_ui_target_selector_and_server_route_contract():
-    js = (ROOT / "terminal" / "static" / "workbench.js").read_text(encoding="utf-8")
-    html = (ROOT / "terminal" / "static" / "index.html").read_text(encoding="utf-8")
+    js = (ROOT / "terminal" / "static" / "design_workbench" / "workbench.js").read_text(encoding="utf-8")
+    html = (ROOT / "terminal" / "static" / "design_workbench" / "index.html").read_text(encoding="utf-8")
     srv = (ROOT / "terminal" / "server.py").read_text(encoding="utf-8")
     assert "/api/workbench/targets" in srv and "wb.compile_targets()" in srv
     assert 'id="gen-target"' in html and "value=\"headless-script\"" in html and "value=\"ui-package\"" in html

@@ -165,7 +165,7 @@ def test_controlplane_without_rebuild_callback_never_claims_applied():
 
 
 def test_r97_static_contracts_ui_hot_update_and_real_control_plane():
-    js = (ROOT / "terminal" / "static" / "design-workbench.js").read_text(encoding="utf-8")
+    js = (ROOT / "terminal" / "static" / "design_workbench" / "design-workbench.js").read_text(encoding="utf-8")
     ctrl = (ROOT / "runtime" / "control.py").read_text(encoding="utf-8")
     wb = (ROOT / "workbench.py").read_text(encoding="utf-8")
     assert "def _rebuild_hot_fn(body, merged_params)" in wb
