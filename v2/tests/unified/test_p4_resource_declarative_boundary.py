@@ -9,7 +9,9 @@ ROOT = Path(__file__).resolve().parents[3]
 
 def test_legacy_business_generators_deleted_and_gates_pass():
     for rel in ("v2/resources/codegen_templates.py", "v2/resources/behavior_catalog.json",
-                "v2/resources/operators.py", "v2/meta/codegen.py", "v2/pipeline.py", "v2/growth.py"):
+                "v2/resources/operators.py", "v2/meta/codegen.py", "v2/pipeline.py", "v2/growth.py",
+                "v2/runtime/spawn.py", "v2/runtime/life_gate.py",
+                "v2/runtime/definition_tests.py"):
         assert not (ROOT / rel).exists(), f"旧业务生成路径仍存在: {rel}"
     wb_src = (ROOT / "v2/workbench.py").read_text(encoding="utf-8")
     assert len(wb_src.splitlines()) < 200, "v2/workbench.py 必须是薄事务适配器"
