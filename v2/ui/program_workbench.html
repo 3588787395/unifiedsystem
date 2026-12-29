@@ -8,6 +8,14 @@
 .fold-summary{margin-top:6px;padding:3px 6px;background:#1e293b;border-radius:6px;font-size:11px;color:#fbbf24}
 #op-result{white-space:pre-wrap;font-size:11px;background:#0f172a;border:1px solid #334155;border-radius:6px;padding:6px;margin-top:8px;max-height:180px;overflow:auto;color:#cbd5e1}
 #completion-panel{white-space:pre-wrap;font-size:10px;background:#0f172a;border:1px solid #334155;border-radius:6px;padding:6px;margin-top:8px;color:#cbd5e1}
+#boundary-panel{margin-top:8px;font-size:10px}
+.boundary-layer{border:2px solid #475569;border-radius:10px;padding:6px;margin-top:5px}
+.boundary-canvas{border-color:#38bdf8;background:#0b1220}
+.boundary-protocol{border-color:#a78bfa;background:#15102a}
+.boundary-color{border-color:#34d399;background:#0c1f1a}
+.boundary-life{border-color:#fbbf24;background:#221b0a}
+.boundary-layer.ok>.bl-head{color:#22c55e}.boundary-layer.bad>.bl-head{color:#ef4444}
+.card .properties{margin-top:5px;font-size:10px;color:#93c5fd;background:#0f172a;border-radius:4px;padding:3px 5px}
 .test-dot.green{color:#22c55e}.test-dot.red{color:#ef4444}.test-dot.yellow{color:#eab308}
 .test-dot{font-size:10px}.mod{padding:0 3px;border-radius:3px;background:#1e293b;font-size:9px}.mod.dim{opacity:.35;text-decoration:line-through}
 *{box-sizing:border-box}html,body{margin:0;height:100%;font-family:system-ui,"Microsoft YaHei",sans-serif;background:#0f172a;color:#dbeafe;overflow:hidden}
@@ -60,7 +68,8 @@ header h1{font-size:15px;margin:0 12px 0 0;color:#93c5fd}button{background:#1e3a
    <div id="problems"></div>
   </div>
   <div id="op-result" class="meta">操作结果：—</div>
-  <pre id="completion-panel" class="meta">完成六件事：—</pre></aside>
+  <pre id="completion-panel" class="meta">完成六件事：—</pre>
+  <div id="boundary-panel" class="meta">结界：—</div></aside>
 </div><div id="ctxmenu"><div id="ctx-blank"><div class="ctxitem" id="ctx-new">新建统一体</div><div class="ctxitem" id="ctx-event">新建事件</div><div class="ctxitem" id="ctx-stream">新建流</div><div class="ctxitem" id="ctx-function">新建函数</div><div class="ctxitem" id="ctx-group">新建分组</div><div class="ctxitem" id="ctx-layer">新建层</div><div class="ctxitem" id="ctx-note">新建便签</div></div>
 <div id="ctx-card" style="display:none"><div class="ctxitem" id="ctx-card-fold">折叠/展开</div><div class="ctxitem" id="ctx-card-promote">提升为复合统一体</div><div class="ctxitem" id="ctx-card-demote">降合</div><div class="ctxitem" id="ctx-card-copy">复制</div><div class="ctxitem" id="ctx-card-disable">禁用/启用</div><div class="ctxitem" id="ctx-card-snapshot">查看快照</div><div class="ctxitem" id="ctx-card-problems">查看问题</div><div class="ctxitem" id="ctx-card-child">插入子体</div><div class="ctxitem" id="ctx-card-del">删除</div></div></div>
 <script>
@@ -84,7 +93,7 @@ function render(st){
   const sub=body.subscribe?.[0]||{}, prod=body.produce?.[0]||{}; const sc=streamContract(sub.stream).schema||'none';
   d.style.setProperty('--schema-color',schemaColor(sc));
   const rt=(S.runtime.states||{})[body.id]||{}; const cnt=rt.L?.count??0, limit=body.params?.limit??1;
-  const V=body.visual?.stages?.canvas?.common||{}, P=body.visual?.stages?.canvas?.personal||{slots:[]};
+  const V=body.visual?.stages?.canvas?.common||{}, P=body.visual?.stages?.canvas?.personal||{slots:[]}, pr=body.visual?.properties||{};
   const modsHtml=Object.entries(V.C11?.modules||{}).map(([k,v])=>`<span class="mod ${v===false?'dim':''}">${k}</span>`).join('');
   const slotsHtml=(P.slots||[]).map(sl=>`<div><span>${sl.label}</span> <b>${sl.value==null?'—':(typeof sl.value==='object'?JSON.stringify(sl.value):String(sl.value))}</b></div>`).join('');
   d.innerHTML=`<h3>${body.ui?.title||body.id}</h3><div class="meta">${body.id} · ${body.fn}</div>
@@ -97,7 +106,8 @@ function render(st){
    <div class="module-strip">${modsHtml}</div>
    <div class="fold-summary" ${folded?'':'style="display:none"'}>含 ${kids.length} 子体摘要：${kids.map(k=>k.ui?.title||k.id).join(', ')||'无'}</div>
    <div class="child-area" ${folded?'style="display:none"':''}>${kids.length?kids.map(k=>`<div class="child-chip">↳ ${k.ui?.title||k.id}</div>`).join(''):'<span class="meta">无子体</span>'}</div>
-   <div class="meta card-bottom"><span class="contract-icon">FP2</span> <span class="fn-label">fn:${V.C9?.fn||body.fn}</span> ${disabled?'<span class="tag">已禁用</span>':''} <button class="fold-btn" type="button">${folded?'▸ 展开':(V.C12?.foldable?'▾ 折叠':'—')}</button></div>`;
+   <div class="meta card-bottom"><span class="contract-icon">FP2</span> <span class="fn-label">fn:${V.C9?.fn||body.fn}</span> ${disabled?'<span class="tag">已禁用</span>':''} <button class="fold-btn" type="button">${folded?'▸ 展开':(V.C12?.foldable?'▾ 折叠':'—')}</button></div>
+   <div class="properties">化合价 ${pr.valence??'—'} · 方向 ${pr.direction??'—'} · 记忆 ${pr.memory?'有':'无'} · 主动 ${pr.initiative?'有':'无'} · 复杂 ${pr.complexity??'—'} · 稳定 ${pr.stability?'稳定':'不稳'} · 角色 ${pr.role??'—'}</div>`;
   canvas.appendChild(d);
  }
  drawLinks(); renderInspector(); renderEngine(); renderProblems(); renderStructures();
@@ -164,8 +174,9 @@ $('ctx-card-del').onclick=async()=>{if(selected){const r=await api('/api/delete'
 $('palette').addEventListener('dragstart',e=>{e.dataTransfer.setData('text/resource',e.target.dataset.res||'operator.window_guard')});
 wrap.addEventListener('dragover',e=>e.preventDefault());
 wrap.addEventListener('drop',async e=>{e.preventDefault(); const res=e.dataTransfer.getData('text/resource')||'operator.window_guard'; const p=canvasPoint(e.clientX,e.clientY); const r=await api('/api/body',{new:true,pos:p}); render(r.state);});
+async function refreshBoundary(){ try{ const d=await api('/api/boundary'); const L=Object.fromEntries((d.layers||[]).map(x=>[x.id,x])); const tag=(k,name)=>{const x=L[k]||{};return `<div class="bl-head">${name} ${x.ok?'✅通过':(x.skipped?'⏭跳过':'❌失败')}</div>`+(x.problems&&x.problems.length?`<div class="meta">${x.problems.map(p=>`${p.rule}: ${p.detail}`).join('<br>')}</div>`:'');}; $('boundary-panel').innerHTML=`<div id="boundary-canvas" class="boundary-layer boundary-canvas">无穷画布（元统一体 ui）${d.passed?' · 全部通过':' · 未通过'}<div class="boundary-layer boundary-protocol ${L.protocol?.ok?'ok':'bad'}">${tag('protocol','协议汽泡（第一层·最大）')}<div class="boundary-layer boundary-color ${L.colorbody?.ok?'ok':'bad'}">${tag('colorbody','色身（第二层·中）')}<div class="boundary-layer boundary-life ${L.life?.ok?'ok':'bad'}">${tag('life','生活环境（第三层·内）')}</div></div></div></div>`; return d; }catch(e){ return null; } }
 async function refreshCompletion(){ try{ const c=await api('/api/completion'); $('completion-panel').textContent='完成六件事 '+(c.ok?'全绿':'未完成')+'\n'+(c.checks||[]).map(x=>`${x.id} ${x.ok?'✅':'❌'} ${x.name} · ${x.detail||''}`).join('\n'); return c; }catch(e){ return null; } }
 const es=new EventSource('/api/events');
-es.onmessage=e=>{ const m=JSON.parse(e.data); const t=Date.now(); if(!m.state) return; const r0=performance.now(); render(m.state); const renderMs=performance.now()-r0; window.__renderPerf={seq:m.seq,event_ts_ms:m.event_ts_ms,render_ts:t,latency_ms:Math.max(0,t-m.event_ts_ms),render_ms:renderMs}; refreshCompletion(); };
-refresh().then(()=>refreshCompletion()).catch(()=>{});
+es.onmessage=e=>{ const m=JSON.parse(e.data); const t=Date.now(); if(!m.state) return; const r0=performance.now(); render(m.state); const renderMs=performance.now()-r0; window.__renderPerf={seq:m.seq,event_ts_ms:m.event_ts_ms,render_ts:t,latency_ms:Math.max(0,t-m.event_ts_ms),render_ms:renderMs}; refreshCompletion(); refreshBoundary(); };
+refresh().then(()=>{refreshCompletion();refreshBoundary();}).catch(()=>{});
 </script></body></html>

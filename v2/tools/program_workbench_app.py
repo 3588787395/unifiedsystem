@@ -53,6 +53,8 @@ class WorkbenchSession:
         self._sub_lock = threading.Lock()
         self._completion_cache: dict[str, Any] | None = None
         self._completion_key: tuple[int, str] | None = None
+        self._boundary_cache: dict[str, Any] | None = None
+        self._boundary_key: tuple[int, str] | None = None
 
     def subscribe(self) -> queue.Queue:
         q: queue.Queue = queue.Queue(maxsize=16)
@@ -74,6 +76,17 @@ class WorkbenchSession:
         data = six_checks(self.candidate.dir, programs_dir=self.programs_dir)
         self._completion_cache = data
         self._completion_key = key
+        return data
+
+    def boundary(self) -> dict[str, Any]:
+        report = self.candidate.validate()
+        key = (self.change_seq, str(report.get("plan_hash") or ""))
+        if self._boundary_cache is not None and self._boundary_key == key:
+            return self._boundary_cache
+        from ..meta.boundary import boundary_gate
+        data = boundary_gate(self.candidate.dir, programs_dir=self.programs_dir)
+        self._boundary_cache = data
+        self._boundary_key = key
         return data
 
     def _publish_change(self) -> dict[str, Any]:
@@ -125,9 +138,11 @@ class WorkbenchSession:
         try:
             from ..meta.visual import VisualTemplateError, build_stages, load_visual_templates
             templates = load_visual_templates()
+            from ..meta.boundary import derive_properties
             for b in canvas_bodies:
                 try:
                     b["visual"] = build_stages(b, templates, self.runtime_view, self.last_issue, bool(report.get("ok")))
+                    b["visual"]["properties"] = derive_properties(b)
                 except VisualTemplateError as exc:
                     b["visual"] = {"error": str(exc)}
         except Exception as exc:
@@ -553,6 +568,8 @@ def make_handler(session: WorkbenchSession):
                 self._json(session.state())
             elif self.path == "/api/completion":
                 self._json(session.completion())
+            elif self.path == "/api/boundary":
+                self._json(session.boundary())
             elif self.path == "/api/events":
                 self.send_response(200)
                 self.send_header("Content-Type", "text/event-stream; charset=utf-8")

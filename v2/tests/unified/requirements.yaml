@@ -676,14 +676,15 @@ requirements:
   quote: 同时深化：电子排布不是"个数限制"（K:2/L:8/M:18/N:32），
   architecture_capability: 结界层次协议在外最大，电子排布决定性质涌现（K2/L8/M18/N32）
   behavior_scenarios:
-  - 层次模型与性质由配置推演
+  - 协议→色身→生活串行检查；生活层 T1-T7 运行测试；性质由字段纯函数推导；浏览器嵌套盒显示并卡片展示性质
   negative_scenarios:
-  - 层次颠倒不得通过
-  expected_observable: 层次模型与性质由配置推演
+  - 协议失败后续层跳过；单顶层体 T5 删除检验失败；ui 为空/缺模板拒绝；惰性 F00/F16 报 R13
+  expected_observable: 无穷画布>协议汽泡>色身>生活环境三层嵌套可视化且串行门禁不可绕过；8 字段配置纯函数涌现化合价/方向/记忆/主动/复杂/稳定/角色；性质展示于卡片
   test_ids:
-  - v2/tests/unified/test_p2_compiler.py::test_depth_and_layer_capacity_rejected
-  status: not-implemented
-  gap_note: 层容量有编译检查；完整结界/性质涌现模型与 UI 三层可视化未实现
+  - v2/tests/unified/test_p5_boundary_layers.py::test_properties_emerge_from_fields_without_role_label
+  - v2/tests/unified/test_p5_boundary_layers.py::test_boundary_gate_serial_protocol_colorbody_life_all_pass_and_cannot_skip
+  - v2/tests/unified/test_p5_boundary_layers.py::test_boundary_ui_shows_canvas_protocol_colorbody_life_nesting_and_properties
+  status: implemented
 - requirement_id: RQ-DOC-TXT-20261212-538578
   doc: docs/deepseek_txt_20261212_538578.txt
   line_start: 4
@@ -691,14 +692,15 @@ requirements:
   quote: 定位：用"结界"组织生成流程；协议是阵法，UI 是色身，测试是生活环境；
   architecture_capability: 结界生成流程：阵法协议校验→色身 UI 可见→生活环境测试通过
   behavior_scenarios:
-  - 配置须协议全过、UI 可见、测试通过才可发布
+  - 协议→色身→生活串行检查；生活层 T1-T7 运行测试；性质由字段纯函数推导；浏览器嵌套盒显示并卡片展示性质
   negative_scenarios:
-  - 任一不过不得存在/发布
-  expected_observable: 配置须协议全过、UI 可见、测试通过才可发布
+  - 协议失败后续层跳过；单顶层体 T5 删除检验失败；ui 为空/缺模板拒绝；惰性 F00/F16 报 R13
+  expected_observable: 无穷画布>协议汽泡>色身>生活环境三层嵌套可视化且串行门禁不可绕过；8 字段配置纯函数涌现化合价/方向/记忆/主动/复杂/稳定/角色；性质展示于卡片
   test_ids:
-  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
-  status: not-implemented
-  gap_note: 完整结界三层生成门禁/可视化未贯通
+  - v2/tests/unified/test_p5_boundary_layers.py::test_properties_emerge_from_fields_without_role_label
+  - v2/tests/unified/test_p5_boundary_layers.py::test_boundary_gate_serial_protocol_colorbody_life_all_pass_and_cannot_skip
+  - v2/tests/unified/test_p5_boundary_layers.py::test_boundary_ui_shows_canvas_protocol_colorbody_life_nesting_and_properties
+  status: implemented
 - requirement_id: RQ-DOC-TXT-20261212-B6A88E
   doc: docs/deepseek_txt_20261212_b6a88e.txt
   line_start: 4
