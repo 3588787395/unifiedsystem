@@ -1,13 +1,20 @@
 {
-  "schema": "v2.progress-archive.seal-manifest.v1",
+  "schema": "v2.progress-archive.v1",
   "round": "r59",
   "source_ref": "stable-candidate-r59",
-  "resolved_commit": "PENDING_AFTER_TAG",
+  "resolved_commit": "6d4e01aba4a5057c94cc553765540d0015c85e62",
+  "created_at": "2026-12-29T12:28:13+08:00",
   "archive": "unifiedsystem-r59-progress.tar.gz",
-  "archive_bytes": 144,
-  "archive_sha256": "40d5512c968873e33b5cf90793bfadda9c41aa219a760e7bd8cb51ef3a7b2d76",
-  "files": 1,
+  "archive_bytes": 6182546,
+  "archive_sha256": "15515a90796dad35954e462ba3b51bfaae7530c1ac8cbf4db3ce6a7edde17175",
+  "files": 2991,
+  "source_files_total": 3321,
+  "skipped_binary_or_large": 330,
+  "files_manifest_sha256": "f25772dab006cfce345d59e19baf584b1934ca54875ef0c0449d7c680a5adc29",
+  "seal_lock_path": "v2/locks/seal.lock.json",
+  "seal_lock_sha256_before": "a7aeaaf93d61d0d411753c5c8b2afb41ea06b1861ecd574389a0270831574e48",
+  "seal_lock_sha256_after": "a7aeaaf93d61d0d411753c5c8b2afb41ea06b1861ecd574389a0270831574e48",
   "seal_lock_unchanged": true,
   "mutated_approvals_or_seal": false,
-  "status": "placeholder_before_tag"
+  "scope_note": "只读进度归档：不写入/不替代 seal.lock，不构成审批或稳定版放行；二进制/超大证据仅登记不打包。"
 }
