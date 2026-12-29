@@ -721,3 +721,23 @@ requirements:
   - v2/tests/unified/test_p3_modules.py::test_disabled_module_with_declared_content_rejected
   - v2/tests/unified/test_p3_modules.py::test_snapshot_module_off_has_zero_snapshot_slots_and_restore_skips
   status: implemented
+- requirement_id: RQ-CONFIG-REUSE-001
+  doc: docs/deepseek_txt_20261209_23e3de.txt
+  line_start: 458
+  line_end: 458
+  quote: V10  复用机制（include/extends/mixin/macro/template/fragment）可用。
+  architecture_capability: G1 配置复用展开：include/extends/mixin/macro/template/fragment 以纯数据合并/占位替换实现，引用不越根且环引用拒绝
+  behavior_scenarios:
+  - extends 继承父 BodySpec 并合并 fragment/include 片段，当前配置覆盖差异
+  - template 用 params 替换 ${title}，macro 声明 defaults 并按调用参数替换嵌套占位
+  - 嵌套 children 同样应用复用展开
+  negative_scenarios:
+  - extends 目标不存在/引用成环/缺少占位参数拒绝 GOV-CFG-01
+  - 引用越出配置根/宏传入未声明参数拒绝
+  expected_observable: load_config 返回的归一配置树含合并后的参数、UI、订阅与子体；非法复用抛 ConfigReuseError
+  test_ids:
+  - v2/tests/unified/test_p3_config_reuse.py::test_extends_mixin_include_and_fragment_merge_with_override
+  - v2/tests/unified/test_p3_config_reuse.py::test_template_macro_substitution_and_nested_children
+  - v2/tests/unified/test_p3_config_reuse.py::test_missing_reference_cycle_and_missing_param_rejected
+  - v2/tests/unified/test_p3_config_reuse.py::test_path_traversal_and_unknown_macro_param_rejected
+  status: implemented

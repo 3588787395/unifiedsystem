@@ -33,6 +33,9 @@ def load_config(root: Path) -> dict[str, Any]:
     bodies: list[dict[str, Any]] = []
     for path in sorted((root / "bodies").glob("*/body.yaml")):
         bodies.append(_load_body_node(path.parent, root))
+    from .config_reuse import expand_bodies
+    bodies = expand_bodies(root, bodies)
+    bodies = [_normalise_tree(body, root) for body in bodies]
     # S6：默认关闭手写逃生口；只有 advanced:true + 有效审批记录才放行
     from ..seal.escape_gate import enforce_bodies
     enforce_bodies(root, bodies)
@@ -77,7 +80,15 @@ def _load_body_node(body_dir: Path, root: Path) -> dict[str, Any]:
             child_nodes.append(_load_body_node(child_body_file.parent, root))
         if child_nodes:
             body["children"] = child_nodes
-    return _normalise(body, path)
+    return body
+
+
+def _normalise_tree(body: dict[str, Any], path: Path) -> dict[str, Any]:
+    node_path = (path / body["source"]) if body.get("source") else path
+    out = _normalise(body, node_path)
+    if isinstance(out.get("children"), list):
+        out["children"] = [_normalise_tree(child, path) for child in out["children"]]
+    return out
 
 
 def _normalise(body: dict[str, Any], path: Path) -> dict[str, Any]:
@@ -88,8 +99,6 @@ def _normalise(body: dict[str, Any], path: Path) -> dict[str, Any]:
     body.setdefault("id", path.parent.name)
     body.setdefault("version", "1.0.0")
     body["_declared_fields"] = sorted(declared & (set(REQUIRED_FIELDS) | set(OPTIONAL_FIELDS)))
-    if isinstance(body.get("children"), list):
-        body["children"] = [_normalise(child, path) for child in body["children"]]
     return body
 
 
