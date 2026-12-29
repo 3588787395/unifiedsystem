@@ -32,38 +32,12 @@ from . import pipeline
 from .meta.assemble import assemble
 from .meta.config_loader import declared_streams, load_config
 from .meta.meta_body import MetaBody
-from .resources import operators
 from .seal.properties import derive_bonds, derive_properties, all_properties
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_CONFIG_DIR = ROOT / "config"
 DEFAULT_ARTIFACT_DIR = ROOT / "artifacts"
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
-BEHAVIOR_KINDS = ("rolling_indicator", "tick_source", "factor_sink", "delta_source", "recorder", "exec_order", "factor_perf", "signal_source", "delay_feedback", "materializer", "dashboard_view", "signal_pool", "test_runner", "workbench_designer", "workbench_registry", "trading_signal", "risk_gate", "order_book", "position_account", "performance_metrics", "event_delay")
-# 各 behavior 生成模板实际消费的 params 键白名单：未知键写入不会生效，必须拒绝（防空壳/静默失效配置）
-BEHAVIOR_ALLOWED_PARAMS: dict[str, frozenset[str]] = {
-    "rolling_indicator": frozenset({"window"}),
-    "tick_source": frozenset({"base", "drift", "wave", "symbol"}),
-    "factor_sink": frozenset({"path"}),
-    "delta_source": frozenset({"symbol"}),
-    "recorder": frozenset({"kind"}),
-    "exec_order": frozenset(),
-    "factor_perf": frozenset(),
-    "signal_source": frozenset({"angle", "gain", "arm_at"}),
-    "delay_feedback": frozenset({"delay", "capacity"}),
-    "materializer": frozenset({"snapshot_every", "include_meta"}),
-    "dashboard_view": frozenset({"ma_window", "capacity"}),
-    "signal_pool": frozenset({"capacity", "stay"}),
-    "test_runner": frozenset(),
-    "workbench_designer": frozenset(),
-    "workbench_registry": frozenset(),
-    "trading_signal": frozenset(),
-    "risk_gate": frozenset({"max_position", "max_exposure_ratio", "max_drawdown_stop", "min_size_scale"}),
-    "order_book": frozenset({"liquidity_cap", "slippage_bps", "fee_rate", "cancel_after"}),
-    "position_account": frozenset({"initial_cash"}),
-    "performance_metrics": frozenset(),
-    "event_delay": frozenset({"delay", "capacity"}),
-}
 INDICATORS = ("rsi", "sma", "ema")
 MODULES_DEFAULT = {k: True for k in ("subscribe", "produce", "timer", "snapshot", "observe", "view", "ui", "persist", "control")}
 UI_DEFAULT = {
@@ -167,229 +141,10 @@ def _check_number_param(errors: list[str], params: dict[str, Any], key: str) -> 
 
 
 def validate_behavior(body: dict[str, Any]) -> list[str]:
-    b = body.get("behavior")
-    if b is None:
+    """P4：旧 behavior.kind → Python handler 路径已删除；残留即 CFG 错误。"""
+    if body.get("behavior") is None:
         return []
-    if not isinstance(b, dict):
-        return ["behavior 必须是映射"]
-    errors: list[str] = []
-    if "params" in body and not isinstance(body.get("params"), dict):
-        errors.append(f"params 必须是映射（当前 {type(body.get('params')).__name__}）")
-    kind = b.get("kind")
-    if kind not in BEHAVIOR_KINDS:
-        return [f"behavior.kind 不支持: {kind!r}（支持 {BEHAVIOR_KINDS}）"]
-    if isinstance(body.get("params"), dict):
-        # WB5 自由定义表达式字段 expression 为界面登记的定义元数据（不参与生成模板消费），全 kind 允许
-        allowed = BEHAVIOR_ALLOWED_PARAMS[kind] | {"expression"}
-        unknown = sorted(str(k) for k in body["params"] if k not in allowed)
-        if unknown:
-            errors.append(f"params 含 behavior={kind} 生成模板未使用的字段 {unknown}（写入不生效；允许 {sorted(allowed)}）")
-    if not str(body.get("fn") or "").strip():
-        errors.append("behavior 纯配置体必须有 fn 引用")
-    state = body.get("state")
-    if not isinstance(state, dict) or not state.get("schema"):
-        errors.append(f"behavior.kind={kind} 必须声明 state.schema")
-    sub = _stream_names(body.get("subscribe"))
-    prod = _stream_names(body.get("produce"))
-    timers = body.get("timer") if isinstance(body.get("timer"), list) else []
-    # 每类 behavior 的最低能力契约：结构合法但永远无法产出的配置必须拒绝（防空壳）
-    timer_kinds = ("tick_source", "delta_source", "signal_source", "delay_feedback", "signal_pool", "event_delay")
-    if kind in timer_kinds:
-        if not timers:
-            errors.append(f"behavior.kind={kind} 必须有 timer（无 timer 永不触发）")
-        if not _subscribes_timer(body) and not (kind == "signal_pool" and str(body.get("id") or "").startswith("tpl.")):
-            errors.append(f"behavior.kind={kind} 必须订阅 engine.to_bus 的 TimerEvent")
-    inflow_kinds = ("rolling_indicator", "recorder", "factor_sink", "materializer", "dashboard_view", "exec_order", "factor_perf", "test_runner", "signal_pool", "workbench_designer", "workbench_registry", "trading_signal", "risk_gate", "order_book", "position_account", "performance_metrics", "event_delay")
-    if kind in inflow_kinds and not sub:
-        errors.append(f"behavior.kind={kind} 必须有 subscribe 输入")
-    outflow_kinds = ("rolling_indicator", "tick_source", "delta_source", "signal_source", "delay_feedback", "signal_pool", "materializer", "dashboard_view", "exec_order", "factor_perf", "test_runner", "workbench_designer", "workbench_registry", "trading_signal", "risk_gate", "order_book", "position_account", "performance_metrics", "event_delay")
-    if kind in outflow_kinds and not prod:
-        errors.append(f"behavior.kind={kind} 必须有 produce 输出")
-    if kind in ("recorder", "factor_sink") and prod:
-        errors.append(f"behavior.kind={kind} 不产出事件，produce 必须为空（当前 {prod}）")
-
-    if kind == "rolling_indicator":
-        if str(b.get("indicator", "")).lower() not in INDICATORS:
-            errors.append(f"behavior.indicator 必须是 {INDICATORS} 之一")
-        try:
-            win = int(b.get("window", 0))
-            if win < 2:
-                errors.append("behavior.window 必须 >= 2")
-        except Exception:
-            win = 0
-            errors.append("behavior.window 必须是整数")
-        for key in ("trigger_kind", "input_field", "output_stream", "output_kind", "output_field"):
-            if not str(b.get(key) or "").strip():
-                errors.append(f"behavior.{key} 不能为空")
-        if prod and str(b.get("output_stream") or "") != prod[0]:
-            errors.append(f"behavior.output_stream={b.get('output_stream')!r} 必须等于 produce[0].stream={prod[0]!r}")
-        params = body.get("params") if isinstance(body.get("params"), dict) else {}
-        if "window" in params:
-            pw = params["window"]
-            if isinstance(pw, bool) or not isinstance(pw, int) or pw < 2:
-                errors.append(f"params.window 必须是 >=2 的整数（当前 {pw!r}）")
-        trigger = str(b.get("trigger_kind") or "")
-        for item in body.get("subscribe") or []:
-            if isinstance(item, dict) and isinstance(item.get("filter"), dict) and item["filter"].get("kind"):
-                if trigger and item["filter"]["kind"] != trigger:
-                    errors.append(f"behavior.trigger_kind={trigger!r} 与订阅 filter.kind={item['filter']['kind']!r} 冲突（永不触发）")
-    elif kind == "signal_source":
-        params = body.get("params") if isinstance(body.get("params"), dict) else {}
-        _check_int_param(errors, params, "arm_at", 0)
-        _check_number_param(errors, params, "angle")
-        _check_number_param(errors, params, "gain")
-    elif kind == "delay_feedback":
-        params = body.get("params") if isinstance(body.get("params"), dict) else {}
-        _check_int_param(errors, params, "delay", 1)
-        _check_int_param(errors, params, "capacity", 1)
-    elif kind == "materializer":
-        params = body.get("params") if isinstance(body.get("params"), dict) else {}
-        _check_int_param(errors, params, "snapshot_every", 1)
-        if "include_meta" in params and not isinstance(params["include_meta"], bool):
-            errors.append(f"params.include_meta 必须是布尔值（当前 {params['include_meta']!r}）")
-    elif kind == "tick_source":
-        params = body.get("params") if isinstance(body.get("params"), dict) else {}
-        for key in ("base", "drift", "wave"):
-            _check_number_param(errors, params, key)
-        if "symbol" in params and (not isinstance(params["symbol"], str) or not params["symbol"].strip()):
-            errors.append(f"params.symbol 必须是非空字符串（当前 {params['symbol']!r}）")
-    elif kind == "delta_source":
-        params = body.get("params") if isinstance(body.get("params"), dict) else {}
-        if "symbol" in params and (not isinstance(params["symbol"], str) or not params["symbol"].strip()):
-            errors.append(f"params.symbol 必须是非空字符串（当前 {params['symbol']!r}）")
-    elif kind == "factor_sink":
-        params = body.get("params") if isinstance(body.get("params"), dict) else {}
-        sink_path = params.get("path")
-        if not isinstance(sink_path, str) or not sink_path.strip():
-            errors.append(f"params.path 必须是非空字符串（当前 {sink_path!r}）")
-        else:
-            try:
-                from pathlib import Path as _P
-                if _P(sink_path).exists() and _P(sink_path).is_dir():
-                    errors.append(f"params.path 不能指向目录：{sink_path!r}")
-            except OSError:
-                errors.append(f"params.path 不是合法路径：{sink_path!r}")
-    elif kind == "recorder":
-        params = body.get("params") if isinstance(body.get("params"), dict) else {}
-        wanted = params.get("kind", "EntitySnapshot")
-        if not isinstance(wanted, str) or not wanted.strip():
-            errors.append(f"params.kind 必须是非空字符串（当前 {wanted!r}）")
-        else:
-            for item in body.get("subscribe") or []:
-                if isinstance(item, dict) and isinstance(item.get("filter"), dict) and item["filter"].get("kind"):
-                    if item["filter"]["kind"] != wanted:
-                        errors.append(f"recorder params.kind={wanted!r} 与订阅 filter.kind={item['filter']['kind']!r} 冲突（永不记录）")
-    elif kind == "dashboard_view":
-        params = body.get("params") if isinstance(body.get("params"), dict) else {}
-        _check_int_param(errors, params, "ma_window", 1)
-        _check_int_param(errors, params, "capacity", 1)
-        for key, typ in (("pads_order", (list, tuple)), ("pad_map", dict), ("pad_sources", dict)):
-            if key in b and (not isinstance(b[key], typ) or not b[key]):
-                errors.append(f"behavior.{key} 必须是非空 {('列表' if key == 'pads_order' else '映射')}（当前 {type(b[key]).__name__}）")
-        if "pads_order" in b and isinstance(b["pads_order"], (list, tuple)):
-            if any(not isinstance(x, str) or not x.strip() for x in b["pads_order"]):
-                errors.append("behavior.pads_order 每项必须是非空字符串")
-            if len(set(b["pads_order"])) != len(b["pads_order"]):
-                errors.append("behavior.pads_order 不允许重复视图格")
-        pad_map = b.get("pad_map")
-        if not isinstance(pad_map, dict) or not pad_map:
-            errors.append("behavior.kind=dashboard_view 必须显式声明非空 behavior.pad_map（不得内置业务默认映射）")
-            pad_map = {}
-        pads_order = b.get("pads_order") or list(dict.fromkeys(str(v) for v in pad_map.values() if isinstance(v, str) and v.strip()))
-        derived_sources = {}
-        for item in (body.get("subscribe") or []):
-            if isinstance(item, dict) and isinstance(item.get("filter"), dict) and item["filter"].get("kind"):
-                pn = pad_map.get(item["filter"]["kind"])
-                if isinstance(pn, str) and pn:
-                    derived_sources.setdefault(pn, str(item.get("stream") or pn))
-        pad_sources = (b.get("pad_sources") if isinstance(b.get("pad_sources"), dict) else {}) if "pad_sources" in b else derived_sources
-        for item in (body.get("subscribe") or []):
-            if not isinstance(item, dict) or not isinstance(item.get("filter"), dict) or not item["filter"].get("kind"):
-                errors.append("behavior.kind=dashboard_view 的 subscribe 每项必须声明 filter.kind（否则事件无法映射到视图格，永不渲染）")
-                continue
-            ev_kind = item["filter"]["kind"]
-            pad = pad_map.get(ev_kind) if isinstance(pad_map, dict) else None
-            if not isinstance(pad, str) or not pad:
-                errors.append(f"behavior.kind=dashboard_view 订阅事件 kind={ev_kind} 未在 pad_map 映射到视图格（该流事件永不渲染）")
-            elif pad not in pads_order:
-                errors.append(f"behavior.kind=dashboard_view pad_map[{ev_kind}]={pad} 不在 pads_order 中（该流事件永不渲染）")
-            elif not isinstance(pad_sources, dict) or not isinstance(pad_sources.get(pad), str) or not pad_sources.get(pad):
-                errors.append(f"behavior.kind=dashboard_view pad_sources 缺少视图格 {pad} 的来源映射（该流事件永不渲染）")
-    elif kind in ("exec_order", "factor_perf", "test_runner"):
-        expect_kind = {"exec_order": "SignalEvent", "factor_perf": "OrderEvent", "test_runner": "TestRequest"}[kind]
-        subscribed_kinds = [item.get("filter", {}).get("kind") for item in body.get("subscribe") or []
-                            if isinstance(item, dict) and isinstance(item.get("filter"), dict)]
-        if expect_kind not in subscribed_kinds:
-            errors.append(f"behavior.kind={kind} 必须订阅 filter.kind={expect_kind} 的事件（当前订阅过滤 {subscribed_kinds}）")
-    elif kind in ("workbench_designer", "workbench_registry"):
-        in_kind = str(b.get("input_kind") or "").strip()
-        sub_kinds = [item.get("filter", {}).get("kind") for item in body.get("subscribe") or []
-                     if isinstance(item, dict) and isinstance(item.get("filter"), dict)]
-        if not in_kind or in_kind not in sub_kinds:
-            errors.append(f"behavior.kind={kind} 的 input_kind={in_kind!r} 必须出现在订阅 filter.kind={sub_kinds} 中（否则事件永不触发）")
-        if not str(b.get("output_kind") or "").strip():
-            errors.append(f"behavior.kind={kind} 必须声明非空 output_kind")
-    elif kind in ("trading_signal", "risk_gate", "order_book", "position_account", "performance_metrics", "event_delay"):
-        params = body.get("params") if isinstance(body.get("params"), dict) else {}
-        sub_kinds = [item.get("filter", {}).get("kind") for item in body.get("subscribe") or []
-                     if isinstance(item, dict) and isinstance(item.get("filter"), dict)]
-        required_keys = {
-            "trading_signal": ("input_kind", "factor_kind", "factor_field", "output_kind"),
-            "risk_gate": ("input_kind", "feedback_kind", "output_kind"),
-            "order_book": ("input_kind", "bar_kind", "output_kind"),
-            "position_account": ("input_kind", "bar_kind", "output_kind"),
-            "performance_metrics": ("input_kind", "output_kind"),
-            "event_delay": ("input_kind", "timer_kind", "output_kind"),
-        }[kind]
-        for key in required_keys:
-            if not str(b.get(key) or "").strip():
-                errors.append(f"behavior.kind={kind} 必须声明非空 behavior.{key}")
-            elif key.endswith("_kind") and key != "output_kind" and str(b.get(key)) not in sub_kinds:
-                errors.append(f"behavior.kind={kind} 的 behavior.{key}={b.get(key)!r} 必须出现在订阅 filter.kind={sub_kinds} 中（否则永不触发）")
-        if kind == "risk_gate":
-            _check_int_param(errors, params, "max_position", 1)
-            for key in ("max_exposure_ratio", "max_drawdown_stop", "min_size_scale"):
-                _check_number_param(errors, params, key)
-            if _is_number(params.get("max_exposure_ratio")) and not (0.0 <= float(params["max_exposure_ratio"]) <= 1.0):
-                errors.append("params.max_exposure_ratio 必须在 [0, 1]")
-            if _is_number(params.get("max_drawdown_stop")) and not (0.0 <= float(params["max_drawdown_stop"]) <= 1.0):
-                errors.append("params.max_drawdown_stop 必须在 [0, 1]")
-            if _is_number(params.get("min_size_scale")) and not (0.0 <= float(params["min_size_scale"]) <= 1.0):
-                errors.append("params.min_size_scale 必须在 [0, 1]")
-        elif kind == "order_book":
-            _check_int_param(errors, params, "liquidity_cap", 1)
-            _check_int_param(errors, params, "cancel_after", 1)
-            for key in ("slippage_bps", "fee_rate"):
-                _check_number_param(errors, params, key)
-            if _is_number(params.get("slippage_bps")) and float(params["slippage_bps"]) < 0:
-                errors.append("params.slippage_bps 不能为负")
-            if _is_number(params.get("fee_rate")) and float(params["fee_rate"]) < 0:
-                errors.append("params.fee_rate 不能为负")
-        elif kind == "position_account":
-            _check_number_param(errors, params, "initial_cash")
-            if _is_number(params.get("initial_cash")) and float(params["initial_cash"]) <= 0:
-                errors.append("params.initial_cash 必须 > 0")
-        elif kind == "event_delay":
-            _check_int_param(errors, params, "delay", 1)
-            _check_int_param(errors, params, "capacity", 1)
-    elif kind == "signal_pool":
-        params = body.get("params") if isinstance(body.get("params"), dict) else {}
-        _check_int_param(errors, params, "capacity", 1)
-        _check_int_param(errors, params, "stay", 1)
-        # growth.py 生成的 100 个算子模板 id 以 tpl. 开头，只做可编译/合成执行验证，
-        # 不是业务配置（无 children 与 PoolCommand 拓扑）；真实配置仍必须满足完整 signal_pool 契约。
-        is_synthetic_template = str(body.get("id") or "").startswith("tpl.")
-        if not is_synthetic_template:
-            if not body.get("children"):
-                errors.append("behavior.kind=signal_pool 必须声明内聚 children")
-            contract = extract_pool_contract(body)
-            if not contract.get("pool_stream"):
-                errors.append("signal_pool 无法从 produce(payload=command 且未被订阅) 推导 pool_stream")
-            if not contract.get("drain_stream"):
-                errors.append("signal_pool 无法从 produce(payload=snapshot) 推导 drain_stream")
-            if not contract.get("delay_key") or not contract.get("drain_key"):
-                errors.append("signal_pool 无法从 children 推导延迟子体/观测子体 state key（延迟子体须 produce=pool_stream，观测子体须 subscribe=pool_stream 且不产出）")
-    return errors
+    return [f"CFG-BEHAVIOR-REMOVED: {body.get('id', '<unknown>')}: 旧 behavior.kind 业务生成路径已删除，请改写为声明式 Program 资源（fn + params + 订阅/产出）"]
 
 
 def default_ui(body: dict[str, Any]) -> dict[str, Any]:
@@ -545,43 +300,32 @@ def stream_contract_problems(config: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def operator_layer_check(config: dict[str, Any], operators_path: Path | None = None) -> dict[str, Any]:
-    """唯一算子层入口（cli 仅薄适配）：解析/入口/注册/行为参数校验。"""
-    operators_path = Path(operators_path) if operators_path is not None else Path(__file__).resolve().parent / "resources" / "operators.py"
+    """声明式资源线检查：只认 resources/programs/*.yaml 与两个内建入口，不读取旧 operators.py。"""
     try:
-        source = operators_path.read_text(encoding="utf-8")
-        tree = ast.parse(source, filename=str(operators_path))
-    except (OSError, SyntaxError, UnicodeError) as exc:
-        return {"ok": False, "errors": [f"算子模块无法读取或解析: {exc}"], "checked": 0}
-    top_level_functions = {node.name for node in tree.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))}
-    if "factory" not in top_level_functions:
-        return {"ok": False, "errors": ["算子模块缺少 factory 入口"], "checked": 0}
+        from .resources.program_loader import ProgramLibrary
+        programs = ProgramLibrary(Path(__file__).resolve().parent / "resources" / "programs")
+        known = set(programs.keys()) | {"meta.generator", "terminal.display"}
+    except Exception as exc:
+        return {"ok": False, "errors": [f"声明式资源库不可用: {exc}"], "checked": 0}
     errors: list[str] = []
     checked = 0
     stack = list(config.get("bodies", []))
     while stack:
         node = stack.pop()
         if isinstance(node, list):
-            stack.extend(node)
-            continue
+            stack.extend(node); continue
         if not isinstance(node, dict):
             continue
         stack.extend(node.get("children") or [])
         ref = node.get("fn")
-        if not isinstance(ref, str) or not ref or ref == "fn" or ref in ("meta.generator", "terminal.display"):
+        if not isinstance(ref, str) or not ref:
             continue
         checked += 1
         if node.get("behavior") is not None:
             errors.extend(f"{node.get('id', '<unknown>')}: {e}" for e in validate_behavior(node))
             continue
-        if ref not in operators.RESOURCE_SCHEMAS:
-            errors.append(f"{node.get('id', '<unknown>')}: {ref}: KeyError: 未注册")
-            continue
-        try:
-            implementation = operators.factory(ref, dict(node.get("params") or {}))
-            if not callable(implementation):
-                errors.append(f"{node.get('id', '<unknown>')}: {ref} 未返回可调用实现")
-        except Exception as exc:
-            errors.append(f"{node.get('id', '<unknown>')}: {ref}: {type(exc).__name__}: {exc}")
+        if ref not in known:
+            errors.append(f"{node.get('id', '<unknown>')}: {ref}: KeyError: 未在声明式资源线登记")
     return {"ok": not errors, "errors": errors, "checked": checked}
 
 
@@ -1047,7 +791,7 @@ class Workbench:
         return {"ok": True, "slots": ["id", "fn", "state", "subscribe", "produce", "timer", "children", "ui"],
                 "topology": topology, "streams": [s.get("name") for s in config.get("streams") or []],
                 "next_triggers": next_trigger, "layout": self.layout_state(), "collab": self.collab("list"),
-                "behavior_kinds": list(BEHAVIOR_KINDS), "templates": self.templates(),
+                 "templates": self.templates(),
                 "state_schema_wizard": {"types": ["float", "int", "string", "bool", "list", "dict"],
                                         "default_fields": ["window", "last", "count"],
                                         "version_rule": "破坏性变更须升主版本并带 migration"},
@@ -2103,7 +1847,7 @@ class Workbench:
                 "config_dir": str(self.config_dir), "artifacts_dir": str(self.artifacts_dir),
                 "project": config.get("project"), "streams": config.get("streams"), "events": config.get("events"),
                 "bodies": bodies, "all_properties": all_properties(config), "artifacts": arts, "chemistry": derive_bonds(config), "generated_refs": sorted(set(generated_refs)),
-                "legacy_resources": sorted(operators.RESOURCE_SCHEMAS), "behavior_kinds": list(BEHAVIOR_KINDS),
+                "legacy_resources": [],
                 "indicators": list(INDICATORS), "templates": self.templates()}
 
     def templates(self) -> dict[str, Any]:
@@ -2460,307 +2204,15 @@ class Workbench:
 
     # ---- 纯配置行为自测（按 behavior 类型喂合成事件并校验输出流契约）----
     def test_body(self, raw_body: dict[str, Any], streams: Any = None) -> dict[str, Any]:
-        """测试入口强制先过第一/二层静态结界，不提供绕过参数。"""
-        sink_dir: str | None = None
-        tmp_val: Path | None = None
-        try:
-            body = normalize_body(raw_body)
-            tmp_val = Path(tempfile.mkdtemp(prefix="wb-testval-"))
-            work_cfg = tmp_val / "config"
-            shutil.copytree(self.config_dir, work_cfg)
-            prev_streams = self._candidate_dir(body["id"]) / "config" / "streams"
-            if prev_streams.is_dir():
-                for p in sorted(prev_streams.glob("*.yaml")):
-                    dst = work_cfg / "streams" / p.name
-                    if not dst.exists():
-                        shutil.copy2(p, dst)
-            write_yaml(work_cfg / "bodies" / body["id"] / "body.yaml", body)
-            ensure_definition_tests_file(work_cfg, body)
-            raw_streams = streams if streams is not None else []
-            if isinstance(raw_streams, dict):
-                raw_streams = [raw_streams]
-            for item in raw_streams:
-                stream = normalize_stream(item)
-                write_yaml(work_cfg / "streams" / f"{stream['name']}.yaml", stream)
-            checked = self._validate_dir(work_cfg)
-            if not checked["ok"]:
-                return {"ok": False, "stage": "validate", "rules": checked["rules"],
-                        "problems": checked["problems"], "operator_layer": checked["operator_layer"]}
-            if body.get("behavior") is None:
-                return {"ok": False, "detail": "仅 behavior 纯配置体支持合成测试"}
-            b = body["behavior"]
-            kind = b.get("kind")
-            cfg = {"bodies": [body], "streams": []}
-            meta = MetaBody(resolver=None, declared_streams=declared_streams(cfg))
-            definition = assemble(body, None)
-            rendered = meta.render_artifact(body, definition)
-            ns: dict[str, Any] = {}
-            exec(compile(rendered["code"], f"<{body['id']}.generated.py>", "exec"), ns)
-            params = dict(body.get("params") or {})
-            if kind == "factor_sink":
-                sink_dir = tempfile.mkdtemp(prefix="wb-test-")
-                params["path"] = str(Path(sink_dir) / "sink.jsonl")
-            fn = ns["build"](params)
-            outputs: list[dict[str, Any]] = []
-            definition_obj = definition
-            # 同一引擎、同一批事件：候选统一体与测试统一体(test.runner 骨架)都注册在真实 Engine 上，
-            # 合成事件经总线投递，输出从流缓冲观测；最终 TestRequest 由测试统一体产出 TestResultEvent。
-            from .engine.bus import Bus
-            from .engine.engine import Engine
-            from .engine.snapshot import SnapshotStore
-            from .engine.timer import TimerHeap
-            from .tests.test_bodies import BodyTestSkeleton
-
-            bus = Bus()
-            stream_names: list[str] = ["engine.to_bus", "test.results"]
-            for item in body.get("subscribe") or []:
-                if isinstance(item, dict) and isinstance(item.get("stream"), str):
-                    stream_names.append(item["stream"])
-            for item in body.get("produce") or []:
-                if isinstance(item, dict) and isinstance(item.get("stream"), str):
-                    stream_names.append(item["stream"])
-            for stream_name in dict.fromkeys(stream_names):
-                bus.declare({"name": stream_name, "schema": "json", "payloadSemantics": "snapshot",
-                             "backpressure": "drop" if stream_name == "test.results" else "block", "capacity": 4096})
-            engine = Engine(bus=bus, timer=TimerHeap(), snapshots=SnapshotStore(), clock=lambda: 0.0)
-            class _Inst:
-                pass
-            inst = _Inst()
-            inst.id = body["id"]
-            inst.version = str(body.get("version") or "1.0.0")
-            inst.definition = definition_obj
-            inst.fn = fn
-            inst.state = {}
-            engine.add_body(inst)
-            sub_streams: list[str] = []
-            sub_kind_stream: dict[str, str] = {}
-            for item in body.get("subscribe") or []:
-                if not isinstance(item, dict) or not isinstance(item.get("stream"), str):
-                    continue
-                name = item["stream"]
-                if name not in sub_streams:
-                    sub_streams.append(name)
-                    bus.subscribe(inst.id, name)
-                flt = item.get("filter") if isinstance(item.get("filter"), dict) else {}
-                if flt.get("kind") is not None:
-                    sub_kind_stream.setdefault(str(flt["kind"]), name)
-            runner = BodyTestSkeleton()
-            engine.add_body(runner)
-            bus.subscribe(runner.id, "engine.to_bus")
-            prod_streams = _stream_names(body.get("produce"))
-            feed_log: list[dict[str, Any]] = []
-
-            def feed(ev: dict[str, Any]) -> None:
-                feed_log.append(ev)
-                ev_kind = str(ev.get("kind") or "Event")
-                target = sub_kind_stream.get(ev_kind)
-                if target is None:
-                    if ev_kind == "TimerEvent" and "engine.to_bus" in sub_streams:
-                        target = "engine.to_bus"
-                    else:
-                        target = sub_streams[0] if sub_streams else "engine.to_bus"
-                if target not in bus.streams:
-                    target = "engine.to_bus"
-                category = "Timer" if ev_kind == "TimerEvent" else ("Command" if ev_kind in ("TestRequest", "PoolCommand") else "Event")
-                engine.publish(target, engine._envelope(category, ev_kind, "workbench.test",
-                                                         dict(ev.get("payload") or {}), 0.0))
-                engine.deliver()
-                for name in prod_streams:
-                    if name not in bus.streams:
-                        continue
-                    for row_env in bus.streams[name].drain():
-                        if row_env.get("subject") != inst.id:
-                            continue
-                        outputs.append({"seq": len(feed_log), "stream": name, "kind": row_env.get("kind"),
-                                        "payload": row_env.get("payload")})
-
-            prod_streams = _stream_names(body.get("produce"))
-            allowed = set(prod_streams)
-            expected_count: int | None = None
-            expected_kind: str | None = None
-            zero_output = False
-            extra_checks: list[str] = []
-
-            if kind == "rolling_indicator":
-                win = int(params.get("window", b.get("window", 20)))
-                n_inputs = max(30, win + 2)
-                trig_kind = str(b.get("trigger_kind") or "BarEvent")
-                in_field = str(b.get("input_field") or "price")
-                price = 100.0
-                for i in range(1, n_inputs + 1):
-                    price += 1.0 if i % 3 else -0.5
-                    feed({"kind": trig_kind, "payload": {"symbol": "TEST", "seq": i, in_field: round(price, 4)}})
-                expected_count = max(0, n_inputs - max(2, win) + 1)
-                expected_kind = str(b.get("output_kind") or "FactorEvent")
-            elif kind in ("tick_source", "delta_source"):
-                for i in range(1, 4):
-                    feed({"kind": "TimerEvent", "payload": {"body_id": body["id"], "kind": "pulse", "ts": i, "interval": 1, "end_time": float("inf")}})
-                # 别人的 TimerEvent 只登记 skipped，不应产出
-                feed({"kind": "TimerEvent", "payload": {"body_id": "other.body", "kind": "pulse", "ts": 4, "interval": 1, "end_time": float("inf")}})
-                expected_count = 3
-                expected_kind = "BarEvent" if kind == "tick_source" else "EntityDelta"
-            elif kind == "signal_source":
-                total = 5
-                arm = max(0, int(params.get("arm_at", 2)))
-                for i in range(total):
-                    feed({"kind": "TimerEvent", "payload": {"body_id": body["id"], "kind": "emit_signal", "ts": i, "interval": 1, "end_time": float("inf")}})
-                expected_count = max(0, total - arm)
-                expected_kind = "SignalEvent"
-            elif kind == "delay_feedback":
-                lag = max(1, int(params.get("delay", 2)))
-                for i in range(2):
-                    feed({"kind": "PerformanceEvent", "payload": {"perf_id": i, "perf": 1.0, "perf_ratio": 0.1}})
-                for i in range(lag + 2):
-                    feed({"kind": "TimerEvent", "payload": {"body_id": body["id"], "kind": "flush_delay", "ts": i, "interval": 1, "end_time": float("inf")}})
-                expected_count = 2
-                expected_kind = "FeedbackEvent"
-            elif kind == "factor_sink":
-                for i in range(3):
-                    feed({"kind": "FactorEvent", "payload": {"symbol": "TEST", "seq": i, "value": 1.0}})
-                zero_output = True
-                expected_count = 0
-                written = int((inst.state or {}).get("written", 0))
-                lines = len(Path(params["path"]).read_text(encoding="utf-8").splitlines()) if Path(params["path"]).exists() else 0
-                if written != 3 or lines != 3:
-                    extra_checks.append(f"factor_sink written={written} lines={lines}, expected 3")
-            elif kind == "recorder":
-                wanted = str(params.get("kind", "EntitySnapshot"))
-                for i in range(3):
-                    feed({"kind": wanted, "payload": {"seq": i}})
-                zero_output = True
-                expected_count = 0
-                written = int((inst.state or {}).get("written", 0))
-                if written != 3:
-                    extra_checks.append(f"recorder written={written}, expected 3")
-            elif kind == "materializer":
-                every = max(1, int(params.get("snapshot_every", 1)))
-                for i in range(1, 4):
-                    feed({"kind": "EntityDelta", "payload": {"seq": i, "entity": "A", "op": "upsert", "delta": {"balance": i, "qty": 1, "tag": f"t{i}"}}})
-                expected_count = sum(1 for i in range(1, 4) if i % every == 0)
-                expected_kind = "EntitySnapshot"
-            elif kind == "dashboard_view":
-                pad_map = set((b.get("pad_map") if isinstance(b.get("pad_map"), dict) else {}).keys())
-                for item in body.get("subscribe") or []:
-                    if not isinstance(item, dict):
-                        continue
-                    fk = ((item.get("filter") or {}) if isinstance(item.get("filter"), dict) else {}).get("kind")
-                    if fk in pad_map:
-                        feed({"kind": fk, "stream": item.get("stream"), "payload": {"symbol": "TEST"}})
-                expected_count = len(feed_log)
-                expected_kind = "RenderFrame"
-            elif kind == "signal_pool":
-                feed({"kind": "PoolCommand", "payload": {"op": "insert_item", "key": "TEST", "score": 1, "settle": True}})
-                feed({"kind": "TimerEvent", "payload": {"body_id": body["id"], "kind": "expire_scan", "ts": 1, "interval": 1, "end_time": float("inf")}})
-                feed({"kind": "TimerEvent", "payload": {"body_id": body["id"], "kind": "expire_scan", "ts": 2, "interval": 1, "end_time": float("inf")}})
-                expected_count = None
-                expected_kind = "PoolEvent"
-            elif kind == "exec_order":
-                for i in range(3):
-                    feed({"kind": "SignalEvent", "payload": {"signal_id": f"s{i}", "value": 0.2}})
-                expected_count = 3
-                expected_kind = "OrderEvent"
-            elif kind == "factor_perf":
-                for i in range(3):
-                    feed({"kind": "OrderEvent", "payload": {"order_id": f"o{i}", "qty": 1.0}})
-                expected_count = 3
-                expected_kind = "PerformanceEvent"
-            elif kind == "test_runner":
-                for i in range(2):
-                    feed({"kind": "TestRequest", "payload": {"test_id": f"t{i}", "checks": [{"name": "ok", "ok": True}]}})
-                expected_count = 2
-                expected_kind = "TestResultEvent"
-            elif kind in ("workbench_designer", "workbench_registry"):
-                # 定义 API 宿主（Workbench）仅在真实主引擎绑定；隔离自测体无宿主时按协议空转，不伪造渲染结果
-                fk = str(b.get("input_kind") or "").strip()
-                feed({"kind": fk, "payload": {"action": "render", "query": "snapshot", "payload": {}}})
-                zero_output = True
-                expected_count = 0
-                expected_kind = str(b.get("output_kind") or "RenderFrame")
-            else:
-                raise ValueError(f"behavior.kind 不支持自测: {kind!r}")
-
-            actual_count = len(outputs)
-            streams_ok = all(row["stream"] in allowed for row in outputs)
-            if kind == "signal_pool":
-                stream_contract_ok = streams_ok
-            else:
-                stream_contract_ok = all(row["stream"] == prod_streams[0] for row in outputs) if prod_streams else (actual_count == 0)
-            kind_ok = all(row["kind"] == expected_kind for row in outputs) if expected_kind else True
-            if zero_output:
-                count_ok = actual_count == 0
-                min_ok = True
-            elif kind == "signal_pool":
-                count_ok = actual_count >= 1
-                min_ok = count_ok
-            else:
-                count_ok = actual_count == expected_count
-                min_ok = actual_count > 0
-            ok = bool(streams_ok and stream_contract_ok and kind_ok and count_ok and min_ok and not extra_checks)
-            diff: list[str] = []
-            if not streams_ok:
-                bad_streams = sorted({str(row["stream"]) for row in outputs if row["stream"] not in allowed})
-                diff.append(f"输出流未在 produce 声明: {bad_streams}")
-            if not stream_contract_ok:
-                diff.append(f"输出流与 produce[0].stream={prod_streams[0] if prod_streams else None!r} 不一致")
-            if not kind_ok:
-                bad_kinds = sorted({str(row["kind"]) for row in outputs if row["kind"] != expected_kind})
-                diff.append(f"输出事件 kind 不符: {bad_kinds} != {expected_kind!r}")
-            if not count_ok:
-                diff.append(f"outputs_count: expected {expected_count} != actual {actual_count}")
-            diff.extend(extra_checks)
-            if not ok and not diff:
-                diff.append("自测输出为空")
-            checks = [
-                {"name": "output_streams_declared", "ok": bool(streams_ok)},
-                {"name": "output_stream_matches_produce", "ok": bool(stream_contract_ok)},
-                {"name": "output_kind", "ok": bool(kind_ok)},
-                {"name": "output_count", "ok": bool(count_ok and min_ok)},
-                {"name": "state_side_effects", "ok": not bool(extra_checks)},
-            ]
-            engine.publish("engine.to_bus", engine._envelope("Command", "TestRequest", "workbench",
-                                                             {"test_id": body["id"], "checks": checks}, 0.0))
-            engine.deliver()
-            runner_envs = [e for e in bus.streams["test.results"].drain() if e.get("subject") == runner.id]
-            test_result_event = runner_envs[-1].get("payload") if runner_envs else None
-            runner_ok = bool(test_result_event and test_result_event.get("all_ok") is True)
-            if not runner_ok:
-                ok = False
-                diff.append("测试统一体(test.runner)未产出 all_ok=true 的 TestResultEvent")
-            layers = [
-                {"layer": "L1 编译", "ok": True, "detail": f"generated {len(rendered['code'])} bytes"},
-                {"layer": "L2 行为", "ok": True, "detail": f"same engine delivered {len(feed_log)} synthetic events ({kind})"},
-                {"layer": "L3 输出", "ok": ok, "detail": f"expected {expected_count if expected_count is not None else '>0'} outputs, actual {actual_count}; test.runner all_ok={runner_ok}"},
-            ]
-            res = {"ok": ok, "inputs": len(feed_log), "behavior": kind,
-                   "expected_outputs": expected_count, "outputs_count": actual_count,
-                   "layers": layers, "last": outputs[-1] if outputs else None, "code_bytes": len(rendered["code"]),
-                   "same_engine": True, "runner_id": runner.id, "runner": {"id": runner.id, "state": dict(runner.state)},
-                   "test_result_event": test_result_event, "engine_counters": dict(engine.counters),
-                   "engine_stats": engine.stats(), "checks": checks}
-            if kind == "rolling_indicator":
-                res["window"] = int(b.get("window", params.get("window", 20)))
-            if not ok:
-                res["detail"] = {
-                    "input": {"kind": kind, "count": len(feed_log)},
-                    "expected": {"outputs_count": expected_count, "min_outputs": 0 if zero_output else 1,
-                                 "stream": prod_streams[0] if prod_streams else None, "event_kind": expected_kind},
-                    "actual": {"outputs_count": actual_count,
-                               "streams": sorted({str(r["stream"]) for r in outputs}),
-                               "kinds": sorted({str(r["kind"]) for r in outputs})},
-                    "diff": diff,
-                }
-            return res
-        except Exception as exc:
-            return {"ok": False, "detail": {"input": {"kind": "behavior"},
-                                            "expected": {"executable": True},
-                                            "actual": {"error": f"{type(exc).__name__}: {exc}"},
-                                            "diff": [f"exception: {type(exc).__name__}: {exc}"]},
-                    "layers": [{"layer": "L1 编译", "ok": False, "detail": f"{type(exc).__name__}: {exc}"}]}
-        finally:
-            if sink_dir:
-                shutil.rmtree(sink_dir, ignore_errors=True)
-            if tmp_val:
-                shutil.rmtree(tmp_val, ignore_errors=True)
+        """兼容入口：旧 behavior.kind 路径删除；声明式测试统一走 ProgramMeta.test/pipeline。"""
+        body = normalize_body(raw_body)
+        if body.get("behavior") is not None:
+            return {"ok": False, "stage": "validate", "problems": [
+                {"rule": "CFG-BEHAVIOR-REMOVED", "where": str(body.get("id") or ""),
+                 "detail": "旧 behavior.kind 业务生成/exec 路径已删除；请使用声明式 Program 资源与 ProgramMeta.pipeline"}]}
+        return {"ok": False, "stage": "validate", "problems": [
+            {"rule": "CFG-LEGACY-TEST", "where": str(body.get("id") or ""),
+             "detail": "请通过 ProgramMeta.validate/generate/test/pipeline 走新声明式管线"}]}
 
 
 def _definition_view(value: Any) -> Any:

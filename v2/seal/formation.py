@@ -64,22 +64,10 @@ def _default_known_fns() -> set[str]:
     if _DEFAULT_KNOWN is not None:
         return _DEFAULT_KNOWN
     known = {"meta.generator", "terminal.display"}
-    try:
-        from ..resources.operators import AUX_SCHEMAS, RESOURCE_SCHEMAS
-        known |= set(RESOURCE_SCHEMAS) | set(AUX_SCHEMAS)
-    except Exception:
-        pass
-    art = Path(__file__).resolve().parent.parent / "artifacts"
-    if art.is_dir():
-        for p in sorted(art.glob("*.generated.py")):
-            try:
-                for line in p.read_text(encoding="utf-8").splitlines():
-                    if line.startswith("FN_REF = "):
-                        import json as _json
-                        known.add(str(_json.loads(line[9:])))
-                        break
-            except Exception:
-                continue
+    programs = Path(__file__).resolve().parent.parent / "resources" / "programs"
+    if programs.is_dir():
+        from ..resources.program_loader import ProgramLibrary
+        known |= set(ProgramLibrary(programs).keys())
     _DEFAULT_KNOWN = known
     return known
 

@@ -109,14 +109,14 @@ requirements:
   quote: key() / kind() / version() / paramSchema() / provides() / requires() / selfTest() / describe()
   architecture_capability: 资源协议 8 方法的数据化 Program 资源加载与校验
   behavior_scenarios:
-  - 加载 window_guard.yaml 得到 8 方法协议视图，声明式程序按 paramSchema 校验后编译
+  - 加载 operator.window_guard.yaml 得到 8 方法协议视图，声明式程序按 paramSchema 校验后编译
   negative_scenarios:
   - 资源缺字段/重复 key 加载拒绝；body 声明未 provides 的输出流编译拒绝
   test_ids:
   - v2/tests/unified/test_p1_program_resource.py::test_library_exposes_resource_protocol_eight_fields_and_compiles
   - v2/tests/unified/test_p1_program_resource.py::test_resource_compile_rejects_output_not_provided
   status: implemented
-  expected_observable: 加载 window_guard.yaml 得到 8 方法协议视图，声明式程序按 paramSchema 校验后编译
+  expected_observable: 加载 operator.window_guard.yaml 得到 8 方法协议视图，声明式程序按 paramSchema 校验后编译
 - requirement_id: RQ-NESTING-RULES-001
   doc: docs/deepseek_txt_20261212_379502.txt
   line_start: 64
@@ -776,4 +776,26 @@ requirements:
   expected_observable: HTTP /api/state|update|run|publish|rollback 返回真实配置/计划/运行时数据；Chromium DOM 卡片/状态条/引擎面板/动画连线随操作变化
   test_ids:
   - v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
+  status: implemented
+- requirement_id: RQ-RES-DECLARATIVE-ONLY-001
+  doc: docs/deepseek_txt_20261209_23e3de.txt
+  line_start: 250
+  line_end: 250
+  quote: 用户不能在配置里写算子代码；只能引用算子库中的 key。
+  architecture_capability: 资源线只由声明式 Program/schema/流契约资源组成：删除业务 Python 生成器（codegen_templates/behavior_catalog/operators/meta.codegen），ResourceLoader
+    只按声明式 Program 资源解析并拒绝旧 fn/behavior.kind；元统一体门面不含 seal/ui/codegen 越界依赖
+  behavior_scenarios:
+  - ResourceLoader.keys 含声明式 operator.window_guard，protocol_view 提供 8 字段协议；operator_layer_check 接受声明式 fn 引用
+  - arch_gate core-boundary/artifact-hash/delete-check 全部 0 failures
+  negative_scenarios:
+  - 旧 behavior.kind 配置被 validate_behavior/operator_layer_check 报 CFG-BEHAVIOR-REMOVED 拒绝
+  - 旧 sdk.factor.ma20 等非声明式 fn 在 ResourceLoader.lookup 报 KeyError 拒绝
+  - 旧业务生成器文件若重新出现则删除检验失败
+  expected_observable: 待删文件不存在；workbench 返回结构化 CFG-BEHAVIOR-REMOVED 错误；ResourceLoader 协议字段完整且拒绝未知 fn；meta_body.py 无越界 import
+    且行数 <60
+  test_ids:
+  - v2/tests/unified/test_p4_resource_declarative_boundary.py::test_legacy_business_generators_deleted_and_gates_pass
+  - v2/tests/unified/test_p4_resource_declarative_boundary.py::test_workbench_rejects_behavior_kind_and_checks_declarative_resources
+  - v2/tests/unified/test_p4_resource_declarative_boundary.py::test_resource_loader_only_serves_declarative_programs_and_rejects_legacy_refs
+  - v2/tests/unified/test_p4_resource_declarative_boundary.py::test_meta_body_facade_has_no_forbidden_imports
   status: implemented
