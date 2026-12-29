@@ -4,9 +4,9 @@
   "resolve_commit": "git rev-parse stable-candidate-r59^{commit}",
   "scope": "R59 audit fixes: 承接 VERDICT-102-r58-final 复核结论收尾——audit README 登记 VERDICT-102 原件/MANIFEST 且 doc_drift/台账 0 issues；清理 reviewer 遗留进程持有 FUSE 运行期残留；按方案完成 P2-2 前端 V7–V11 三层物理拆分（同步活动引用/归属表/锁组/测试/test-first 清单）；刷新 claims/test_first/test-layers/reproduce 证据哈希链；全量 pytest 991 passed、0 failed/0 error 与正式门禁全绿；clean-clone 复跑基线重录；冻结核心/人类审批/外部向量/托管 CI 不越权不代签；稳定版仍 FAIL。",
   "seal_lock_sha256": "a7aeaaf93d61d0d411753c5c8b2afb41ea06b1861ecd574389a0270831574e48",
-  "manifest_sha256": "c335cdf851aeef06515e535fc767e476fc4b49d3329fe9271aee8b0028039fa7",
+  "manifest_sha256": "93e534922d60cf93e44b02cf9d2b0e96c99721521ef122c09a7484398e0da869",
   "manifest_file": "v2/evidence/stable-review/MANIFEST.json",
-  "reproduce_expected_sha256": "b7bc7a485a2372245cebb60c442dce4b2a11cc373f6dc4d607436bc7d90e231c",
+  "reproduce_expected_sha256": "87d595af7cae87575ca2ecc7fa7bbb97445e3051c3edbc6f96fb346a9af7e0c7",
   "hosted_archive": null,
   "invalidated_by": [
     "any commit not reachable from candidate tag",

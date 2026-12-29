@@ -17,15 +17,21 @@
   - formation/seal/formation.py
   - body_form/seal/body_form.py
   - terminal/terminal/server.py
-  - terminal/terminal/static/design-view.css
-  - terminal/terminal/static/design-view.js
-  - terminal/terminal/static/design-workbench.js (新增)
-  - terminal/terminal/static/index.html
-  - terminal/terminal/static/living-system.css (新增)
-  - terminal/terminal/static/living-system.js (新增)
-  - terminal/terminal/static/terminal.js
-  - terminal/terminal/static/workbench.css
-  - terminal/terminal/static/workbench.js
+  - terminal/terminal/static/design_workbench/design-view.css (新增)
+  - terminal/terminal/static/design_workbench/design-view.js (新增)
+  - terminal/terminal/static/design_workbench/design-workbench.js (新增)
+  - terminal/terminal/static/design_workbench/index.html (新增)
+  - terminal/terminal/static/design_workbench/workbench.css (新增)
+  - terminal/terminal/static/design_workbench/workbench.js (新增)
+  - terminal/terminal/static/living_manual/living-system.css (新增)
+  - terminal/terminal/static/living_manual/living-system.js (新增)
+  - terminal/terminal/static/renderer/terminal.js (新增)
+  - terminal/terminal/static/design-view.css (删除)
+  - terminal/terminal/static/design-view.js (删除)
+  - terminal/terminal/static/index.html (删除)
+  - terminal/terminal/static/terminal.js (删除)
+  - terminal/terminal/static/workbench.css (删除)
+  - terminal/terminal/static/workbench.js (删除)
   - tracked/cli.py
   - tracked/config/bodies/dashboard_view/tests/tests.json (新增)
   - tracked/config/bodies/delay_feedback/tests/tests.json (新增)

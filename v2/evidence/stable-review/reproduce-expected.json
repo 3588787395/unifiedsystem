@@ -15,8 +15,8 @@
     "V10 median_ms/p95_ms/max_ms -> <measured>"
   ],
   "expected_normalized_file": "v2/evidence/stable-review/reproduce-baseline-normalized.txt",
-  "expected_normalized_sha256": "455f7d256d503652180189fbf5b604208808dcbf51e84205d05c0d58c63637da",
-  "expected_normalized_bytes": 6383,
+  "expected_normalized_sha256": "cc704ae716ff512fd66919c88a5c3a817291f0d18e0331ade50fa38f11faf316",
+  "expected_normalized_bytes": 6885,
   "expected_invariants": {
     "lock_rc": 1,
     "unittest_rc": 0,
@@ -46,10 +46,10 @@
   },
   "notes": [
     "R59 承接 VERDICT-102-r58-final 复核结论收尾：登记 VERDICT-102 原件/MANIFEST；清理 FUSE 运行期残留；按方案完成 P2-2 前端三层物理拆分并同步活动引用/归属表/测试/test-first 清单；刷新 claims/test_first/test-layers 证据与 clean-clone 复跑基线；不改写历史审核原件、不代签人类审批。",
-    "clean-clone 复跑基线按真实输出重录：层分布 L1=12/L2=3/L3=30/L4=62/L5=3、全量 991 passed、unittest 11 OK、independence 49/0、external WAITING_EXTERNAL_INPUT、V10 30 rounds under 25ms；锁带基线为如实记录的 LOCK_MISMATCH（lock_rc=1，历史锁未重封，属 P0 人类审批项，不伪造 LOCK_OK）。",
+    "clean-clone 复跑基线按真实输出重录：层分布 L1=12/L2=3/L3=30/L4=62/L5=3、全量 991 passed（pytest 396.46s, rc=0）、unittest 11 OK、independence 49/0、external WAITING_EXTERNAL_INPUT、V10 30 rounds under 25ms；锁带基线为如实记录的 LOCK_MISMATCH（lock_rc=1，104 项差异含本次 9 新增/6 删除静态路径，历史锁未重封，属 P0 人类审批项，不伪造 LOCK_OK）。",
     "稳定版仍 FAIL：人类终审、外部 G1/G2、R59 托管 CI/v2-seal、冻结核心其它改动人类书面审批开放；AI 审批不代签人类。"
   ],
-  "candidate_commit": "a09b9b132b053ef6c845600f4eb8ee87678c1439",
-  "commit_equivalence_note": "R58 第二次 clean-clone 实测提交 a09b9b1 与后续基线/归档证据同步提交的代码/配置/锁/测试完全一致，差异仅证据同步（归一化基线/expected/终审包文本/MANIFEST/pointer/README/KNOWN/tasks/claims 哈希/test-first-manifest/ci 结果）与 r58 只读归档；最终 stable-candidate-r58 tag 与 HEAD 以 git rev-parse 实测为准。",
-  "baseline_status": "captured_r58_clean_clone_reproduce"
+  "candidate_commit": "fd8c86d00bf69d036fb1f3414fa9d2686f30fcb0",
+  "commit_equivalence_note": "R59 clean-clone 实测提交 fd8c86d 与后续基线/归档证据同步提交的代码/配置/锁/测试完全一致，差异仅证据同步（归一化基线/expected/终审包文本/MANIFEST/pointer/README/KNOWN/tasks/claims 哈希/test-first-manifest/ci 结果/R59 notes）与 r59 只读归档；最终 stable-candidate-r59 tag 与 HEAD 以 git rev-parse 实测为准。",
+  "baseline_status": "captured_r59_clean_clone_reproduce"
 }
