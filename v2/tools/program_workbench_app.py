@@ -1184,6 +1184,22 @@ class WorkbenchSession(InterfaceOpsMixin):
         self._sync_render_config()
         return res
 
+    def review_decision_workbench(self, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        payload = payload or {}
+        action = str(payload.get("action") or "")
+        if action not in ("approve", "reject", "request_changes", "assign"):
+            return {"ok": False, "issues": [f"未知审查动作: {action}"], "state": self.state()}
+        data = self._collab_load()
+        rows = data.get("review_decisions") if isinstance(data.get("review_decisions"), list) else []
+        row = {"id": f"rv{len(rows) + 1}", "action": action, "actor": "用户",
+               "assignee": str(payload.get("assignee") or "").strip(),
+               "note": str(payload.get("note") or "").strip(), "ts": time.time()}
+        rows.append(row); data["review_decisions"] = rows
+        self._collab_save(data)
+        self._audit_event(f"review.{action}", {"id": row["id"], "assignee": row["assignee"], "note": row["note"]})
+        self._sync_render_config()
+        return {"ok": True, "decision": row, "state": self.state()}
+
     def ai_suggest_workbench(self) -> dict[str, Any]:
         res = self.ai_suggest()
         return res
@@ -1396,6 +1412,8 @@ def make_handler(session: WorkbenchSession):
                 out = session.definition_call(data)
             elif self.path == "/api/collab":
                 out = session.collab_workbench(data)
+            elif self.path == "/api/review-decision":
+                out = session.review_decision_workbench(data)
             elif self.path == "/api/ai/apply":
                 out = session.ai_apply_workbench(str(data.get("id") or ""))
             elif self.path == "/api/ai/reject":

@@ -51,6 +51,11 @@ def test_workflow_backend_generate_review_test_audit_collab_ai_search_undo_layou
     assert any(x["id"] == "ai-limit-g1" for x in sug)
     ap = s.ai_apply("ai-limit-g1"); assert ap["ok"] and any(b.get("id") == "g1" and b.get("params", {}).get("limit") == 8 for b in ap["state"]["bodies"])
     assert s.ai_reject("ai-limit-g1")["ok"] and "ai-limit-g1" in s.ai_suggest()["rejected"]
+    rv = s.review_decision_workbench({"action": "approve", "note": "审查通过"})
+    assert rv["ok"] and s._collab_load()["review_decisions"][-1]["note"] == "审查通过"
+    bad = s.review_decision_workbench({"action": "unknown"})
+    assert bad["ok"] is False and "未知审查动作" in bad["issues"][0]
+    assert any(r["action"] == "review.approve" for r in s.audit()["rows"])
     # 审计时间线含真实动作并可筛选
     au = s.audit(); acts = {r["action"] for r in au["rows"]}
     assert {"generate", "review", "test", "collab.comment", "ai.apply", "ai.reject"} <= acts
@@ -103,6 +108,14 @@ def test_real_browser_workflow_panels_search_ai_collab_and_layout(tmp_path):
             page.wait_for_function("document.querySelector('#wf-content').textContent.includes('modified g1')")
             rtxt = page.locator("#wf-content").inner_text()
             assert "modified g1" in rtxt and "生成 diff" in rtxt
+            assert page.locator(".review-grid .review-col").count() == 3
+            assert "风险" in page.locator(".review-grid").inner_text()
+            page.fill("#review-note", "三栏审查通过")
+            page.fill("#review-assignee", "reviewer")
+            page.click("[data-review-act='approve']")
+            page.wait_for_function("document.querySelector('#wf-content').textContent.includes('approve')")
+            assert any(d.get("action") == "approve" and d.get("note") == "三栏审查通过"
+                       for d in session._collab_load().get("review_decisions", []))
             # 测试分层
             page.click("#btn-test")
             page.wait_for_function("document.querySelector('#wf-content').textContent.includes('单元快照往返')")
@@ -135,6 +148,10 @@ def test_real_browser_workflow_panels_search_ai_collab_and_layout(tmp_path):
             # AI：缺 ui/参数异常生成建议 → 点击拒绝
             session.update_body("g1", {"params": {"limit": 0}})
             page.wait_for_timeout(300)
+            page.wait_for_function("document.querySelector('#ai-side-list').textContent.includes('ai-limit-g1')")
+            assert "理由/风险" in page.locator("#ai-side-list").inner_text()
+            page.wait_for_selector("#ai-float.open")
+            assert "ai-limit-g1" in page.locator("#ai-float").inner_text()
             page.click('#wf-tabs button[data-wf="ai"]')
             page.wait_for_selector("[data-ai-reject='ai-limit-g1']", timeout=6000)
             page.click("[data-ai-reject='ai-limit-g1']")
@@ -197,6 +214,15 @@ def test_real_browser_workflow_panels_search_ai_collab_and_layout(tmp_path):
             page.select_option("#mode", "review")
             page.wait_for_function("localStorage.getItem('wb-layout') && localStorage.getItem('wb-layout').includes('review')")
             assert session.layout()["layout"].get("mode") == "review"
+            page.click("#btn-toggle-left")
+            page.wait_for_function("document.getElementById('leftbar').style.display === 'none'")
+            assert session.layout()["layout"].get("left_collapsed") is True
+            page.click("#btn-toggle-left")
+            page.wait_for_function("document.getElementById('leftbar').style.display !== 'none'")
+            page.click("#btn-toggle-right")
+            page.wait_for_function("document.getElementById('rightbar').style.display === 'none'")
+            page.click("#btn-toggle-right")
+            page.wait_for_function("document.getElementById('rightbar').style.display !== 'none'")
             assert not errors, errors
             browser.close()
     finally:

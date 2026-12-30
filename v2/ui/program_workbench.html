@@ -85,6 +85,17 @@ pre.json{white-space:pre-wrap;word-break:break-word;margin:0;font-size:10px;colo
 #search-overlay .modal{width:min(540px,86vw)}#search-input{width:100%;padding:7px 9px;font-size:13px}
 #search-results{margin-top:6px;max-height:48vh;overflow:auto}.sr{padding:5px 7px;border-radius:5px;cursor:pointer}.sr:hover{background:#1e3a5f}.sr .t{color:#93c5fd}
 #help-modal{font-size:12px;line-height:1.65}
+.ai-side{border-top:1px solid var(--line);padding:6px;font-size:10.5px}
+.ai-side .side-title{display:flex;justify-content:space-between;align-items:center;padding:4px 2px;border:0;background:transparent}
+.ai-side.collapsed #ai-side-list{display:none}
+.ai-item{border:1px solid #334155;border-radius:6px;padding:5px;margin-bottom:4px;background:#0a1325}
+.ai-item .t{font-weight:600;color:#e2e8f0}.ai-item .r{color:#fde68a}.ai-item .p{font-size:10px;color:#94a3b8;word-break:break-all}
+#ai-float{position:absolute;left:10px;top:52px;width:265px;z-index:3;display:none;background:rgba(7,11,22,.96);border:1px solid #a16207;border-radius:8px;padding:6px;font-size:10.5px}
+#ai-float.open{display:block}
+.review-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:6px}
+.review-col{border:1px solid var(--line);border-radius:6px;padding:5px;background:#08101f;min-width:0}
+.review-col b{color:#93c5fd}
+.issue-row{cursor:pointer}.issue-row:hover{background:#1e293b}
 @media (max-width:1100px){#main{grid-template-columns:140px 1fr 330px}}
 </style>
 </head>
@@ -109,6 +120,8 @@ pre.json{white-space:pre-wrap;word-break:break-word;margin:0;font-size:10px;colo
     <button id="btn-undo" title="撤销 Ctrl+Z">↶ 撤销</button>
     <button id="btn-redo" title="重做 Ctrl+Shift+Z">↷ 重做</button>
     <button id="btn-fit" title="适配视图">⤢ 适配</button>
+    <button id="btn-toggle-left" title="折叠/展开左栏">◧ 左栏</button>
+    <button id="btn-toggle-right" title="折叠/展开右栏">◨ 右栏</button>
     <select id="mode" title="中央视图模式（不丢上下文）">
       <option value="design">设计(Draft)</option><option value="validated">校验(Validated)</option><option value="generated">生成(Generated)</option><option value="tested">测试(Tested)</option><option value="review">审查(InReview)</option><option value="published">发布(Published)</option><option value="archived">归档(Archived)</option>
     </select>
@@ -118,6 +131,7 @@ pre.json{white-space:pre-wrap;word-break:break-word;margin:0;font-size:10px;colo
     <div id="leftbar">
       <div class="side-title">对象导航 · 不同对象不同图形</div>
       <div id="body-list"></div>
+      <div id="ai-side" class="ai-side"><div class="side-title"><span>AI 辅助 · 常驻建议</span><button id="btn-ai-collapse" title="折叠 AI 建议">▾</button></div><div id="ai-side-list"></div></div>
       <div id="boundary-panel"></div>
       <div id="protocol-panel"></div>
       <div id="bootstrap-panel"></div>
@@ -125,6 +139,7 @@ pre.json{white-space:pre-wrap;word-break:break-word;margin:0;font-size:10px;colo
     <div id="center">
       <canvas id="viewport"></canvas>
       <div id="mode-panel" class="mode-panel"></div>
+      <div id="ai-float"></div>
       <div id="hud">
         <span class="hud-chip" id="hud-zoom">缩放 100%</span>
         <span class="hud-chip" id="hud-layers">图层: 背景→结界→连线→卡片→浮层</span>
@@ -202,7 +217,7 @@ pre.json{white-space:pre-wrap;word-break:break-word;margin:0;font-size:10px;colo
 (function(){
 "use strict";
 const canvas=document.getElementById('viewport'), ctx=canvas.getContext('2d');
-const S={prims:new Map(), ui:{}, frameNo:0, scale:1, tx:0, ty:0, selected:null, lastInspKey:'', activeWf:'issues', devTab:'E', wfSig:{}, drag:null, pan:null, mouse:{x:0,y:0,wx:0,wy:0}, fitted:false, lastClick:{id:null,t:0}, bottomH:172};
+const S={prims:new Map(), ui:{}, frameNo:0, scale:1, tx:0, ty:0, selected:null, lastInspKey:'', activeWf:'issues', devTab:'E', wfSig:{}, drag:null, pan:null, mouse:{x:0,y:0,wx:0,wy:0}, fitted:false, lastClick:{id:null,t:0}, bottomH:172, leftCollapsed:false, rightCollapsed:false};
 const LAYER_ORDER={background:0,boundary:1,links:2,cards:3,overlay:4};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -372,7 +387,7 @@ function applyFrame(frame){
     S.ui=frame.ui;S.selected=frame.ui.selected||null;
     S.lastChangeSeq=Number((frame.ui.status||{}).change_seq||0);
     if(frame.ui.workflow){const df=frame.ui.workflow.definition;window.__defResult=(df&&df.ok!==null&&df.ok!==undefined)?df:null;}
-    renderSidePanels();renderBodyList();renderInspector();renderDev();renderStatus();renderLegend();renderWf(false);renderModePanel();
+    renderSidePanels();renderBodyList();renderInspector();renderDev();renderStatus();renderLegend();renderWf(false);renderModePanel();renderAiSide();
   }
   draw();
   const renderMs=performance.now()-t0;
@@ -450,6 +465,13 @@ function openPublish(){
   document.getElementById('publish-modal').classList.add('open');
 }
 function closePublish(){document.getElementById('publish-modal').classList.remove('open');}
+function renderAiSide(){
+  const el=document.getElementById('ai-side-list'),fl=document.getElementById('ai-float');if(!el||!fl)return;
+  const r=((S.ui||{}).workflow||{}).ai||{};const sug=r.suggestions||[];
+  const item=(s,attrs)=>`<div class="ai-item"><div class="t">${esc(s.title||s.id)}</div><div class="small">id=${esc(s.id)} · 统一体=${esc(s.body_id||'—')}</div><div class="r">理由/风险: ${esc(s.reason||'—')}</div><div class="p">影响范围(patch): ${esc(JSON.stringify(s.patch||{}))}</div><div class="row"><button ${attrs}-locate="${esc(s.body_id||'')}">定位</button><button ${attrs}-apply="${esc(s.id)}">采纳</button><button ${attrs}-reject="${esc(s.id)}" class="danger">拒绝</button></div></div>`;
+  el.innerHTML=(sug.length?sug.map(s=>item(s,'data-side-ai')).join(''):'<div class="small">暂无建议；AI 只经受限 Definition API 写回定义，需人工采纳。</div>')+`<div class="small">只改定义 · 理由/影响/风险均来自帧载荷 · 已拒绝：${esc((r.rejected||[]).join(', ')||'无')}</div>`;
+  if(sug.length){const s=sug[0];fl.classList.add('open');fl.innerHTML=`<div class="t"><b>AI 建议卡片</b> <span class="small">${esc(s.id)}</span></div><div>${esc(s.title||'')}</div><div class="r">理由/风险：${esc(s.reason||'—')}</div><div class="small">影响：${esc(JSON.stringify(s.patch||{}))}</div><div class="row"><button data-float-ai-apply="${esc(s.id)}">采纳</button><button data-float-ai-reject="${esc(s.id)}" class="danger">拒绝</button><button data-float-ai-locate="${esc(s.body_id||'')}">定位</button></div>`;}else{fl.classList.remove('open');fl.innerHTML='';}
+}
 function renderSidePanels(){
   const bd=S.ui.boundary||{}, p=S.ui.protocols||{}, bs=S.ui.bootstrap||{}, comp=S.ui.completion||{};
   const be=document.getElementById('boundary-panel');
@@ -682,31 +704,54 @@ function renderWf(force){
   if(!force&&S.wfSig&&S.wfSig[tab]===sig)return;
   S.wfSig=S.wfSig||{};S.wfSig[tab]=sig;
   const el=document.getElementById('wf-content');
-  const preserve={};if(tab==='collab'){['c-body','c-text','t-title','t-body'].forEach(id=>{const e=document.getElementById(id);if(e)preserve[id]=e.value;});}if(tab==='audit'){['audit-filter','audit-q','audit-actor'].forEach(id=>{const e=document.getElementById(id);if(e)preserve[id]=e.value;});}
+  const preserve={};if(tab==='collab'){['c-body','c-text','t-title','t-body'].forEach(id=>{const e=document.getElementById(id);if(e)preserve[id]=e.value;});}if(tab==='audit'){['audit-filter','audit-q','audit-actor'].forEach(id=>{const e=document.getElementById(id);if(e)preserve[id]=e.value;});}if(tab==='defdiff'){['review-note','review-assignee'].forEach(id=>{const e=document.getElementById(id);if(e)preserve[id]=e.value;});}
   if(tab==='issues'){
     const v=(wf.issues||{}).validation||{};const comp=(wf.issues||{}).completion||{};const bd=(wf.issues||{}).boundary||{};
     const checks=comp.checks||[];
+    const issueBody=x=>{const ss=String(x);return ((S.ui.bodies||[]).find(b=>b.id&&ss.includes(b.id))||{}).id||'';};
     const compHtml=checks.length?checks.map(c=>`<span class="badge ${c.ok?'ok':'bad'}">${esc(c.id)} ${c.ok?'✅':'❌'}</span><span class="small">${esc(c.name||c.detail||'')}</span>`).join(' · ')+(comp.all_green?' <span class="badge ok">全绿</span>':''):`<span class="small">${esc(comp.note||'生活环境测试待运行')}</span>`;
     el.innerHTML=`<div id="completion-panel" class="sec"><b>完成六件事 / 生活环境</b> ${comp.all_green?'<span class="badge ok">全绿</span>':''}<div>${compHtml}</div></div>
       <div class="sec"><b>协议汽泡 / 色身 / 生活环境 门禁</b> <span class="badge ${v.ok?'ok':'bad'}">协议${v.ok?'通过':'失败'}</span> <span class="badge ${bd.life_ok===true?'ok':(bd.life_ok===false?'bad':'warn')}">生活${bd.life_ok===true?'通过':(bd.life_ok===false?'失败':'待运行')}</span>
-      <div class="small">被拦配置: ${esc((bd.blocked||[]).join(', ')||'无')}</div>
-      <div>${(v.issues||[]).map(x=>`<div class="wf-row"><span class="k badbox">问题</span><span>${esc(x)}</span></div>`).join('')||'<div class="small okbox">无校验问题</div>'}</div>
-      <div>${(v.warnings||[]).map(x=>`<div class="wf-row"><span class="k">警告</span><span>${esc(x)}</span></div>`).join('')}</div>
+      <div class="small">被拦配置: ${esc((bd.blocked||[]).join(', ')||'无')} · 点击问题行定位对应统一体</div>
+      <div>${(v.issues||[]).map(x=>`<div class="wf-row issue-row" data-issue-body="${esc(issueBody(x))}" data-issue-text="${esc(x)}" title="点击定位对应统一体"><span class="k badbox">问题</span><span>${esc(x)}</span></div>`).join('')||'<div class="small okbox">无校验问题</div>'}</div>
+      <div>${(v.warnings||[]).map(x=>`<div class="wf-row issue-row" data-issue-body="${esc(issueBody(x))}" data-issue-text="${esc(x)}" title="点击定位对应统一体"><span class="k">警告</span><span>${esc(x)}</span></div>`).join('')}</div>
       <div class="sec"><b>完成看六件事（C1–C6）</b><div class="small">产物存在 / 哈希一致 / 测试通过 / 端到端数据 / 快照恢复 / 删除仍能跑；任一件未发生画布对应元素标红。</div><button id="btn-completion">刷新完成六件事</button></div>`;
+    el.querySelectorAll('.issue-row').forEach(row=>row.onclick=()=>{const bid=row.dataset.issueBody;if(bid){apiPost('/api/select',{id:bid});toast('已定位问题统一体: '+bid);}else toast('该问题未关联具体统一体: '+(row.dataset.issueText||''));});
     const bc=document.getElementById('btn-completion');if(bc)bc.onclick=async()=>{const r=await apiGet('/api/completion');toast(r&&r.ok?'完成六件事已刷新':'刷新失败');};
   }else if(tab==='test'){
-    const r=wf.tests||{};
-    const rows=(r.layers||[]).map(x=>`<div class="wf-row"><span class="k">${esc(x.layer||'测试')} ${x.ok?'✅':'❌'}</span><span>${esc(x.name||'')} · ${esc(typeof x.detail==='string'?x.detail:JSON.stringify(x.detail))}</span></div>`).join('');
-    el.innerHTML=`<div class="sec"><b>测试分层</b> <span class="badge ${r.ok?'ok':'bad'}">${r.ok?'通过':(r.ok===false?'失败':'待运行')}</span><div>${rows||`<span class="small">${esc(r.note||'点击工具栏“测试”运行分层测试')}</span>`}</div>${(r.problems||[]).map(p=>`<div class="badbox">${esc(fmtIssue(p))}</div>`).join('')}<div><button id="btn-run-test">运行测试分层</button></div></div>`;
+    const r=wf.tests||{};const allLayers=r.layers||[];const fails=allLayers.filter(x=>!x.ok);const shown=testFilter==='fail'?fails:allLayers;
+    const rows=shown.map(x=>`<div class="wf-row"><span class="k ${x.ok?'':'badbox'}">${esc(x.layer||'测试')} ${x.ok?'✅':'❌'}</span><span>${esc(x.name||'')} · <span class="small">${esc(typeof x.detail==='string'?x.detail:JSON.stringify(x.detail))}</span></span></div>`).join('');
+    el.innerHTML=`<div class="sec"><b>测试分层</b> <span class="badge ${r.ok?'ok':'bad'}">${r.ok?'通过':(r.ok===false?'失败':'待运行')}</span> <span class="small">全部 ${allLayers.length} · 失败 ${fails.length}</span>
+      <div class="row"><label>筛选</label><select id="test-filter"><option value="all" ${testFilter==='all'?'selected':''}>全部 (${allLayers.length})</option><option value="fail" ${testFilter==='fail'?'selected':''}>仅失败 (${fails.length})</option></select></div>
+      <div>${rows||`<span class="small">${esc(r.note||'点击工具栏“测试”运行分层测试')}</span>`}</div>${(r.problems||[]).map(p=>`<div class="badbox">${esc(fmtIssue(p))}</div>`).join('')}<div><button id="btn-run-test">运行测试分层</button></div></div>`;
+    const tf=document.getElementById('test-filter');if(tf)tf.onchange=()=>{testFilter=tf.value;setTimeout(()=>renderWf(true),0);};
     const bt=document.getElementById('btn-run-test');if(bt)bt.onclick=async()=>{const r=await apiGet('/api/test-layers');toast(r.ok?'测试完成':'测试失败');};
   }else if(tab==='defdiff'){
     const r=wf.definition_diff||{};
     const diffs=(r.definition_diff||[]).map(d=>`<div class="wf-row"><span class="k">${esc(d.change)} ${esc(d.id)}</span><span class="small">${(d.diff||[]).slice(0,12).map(esc).join('<br>')}</span></div>`).join('');
     const gen=(r.generate_diff||[]).map(g=>`<div class="wf-row"><span class="k">生成 diff</span><span>${esc(g.from)} → ${esc(g.to)} changed=${esc(g.changed)}</span></div>`).join('');
-    el.innerHTML=`<div class="sec"><b>审查 · 定义 diff / 生成 diff / 风险</b> <span class="badge ${r.ok?'ok':'bad'}">${r.ok?'通过':(r.ok===false?'失败':'待运行')}</span>
-      <div class="small">同屏显示定义 diff、生成 diff、风险标记、测试结果；未运行显示“—”。</div>${diffs||`<span class="small">${esc(r.note||'点击“审查”生成定义 diff')}</span>`}${gen}
-      ${(r.risks||[]).map(x=>`<div class="wf-row"><span class="k">RISK</span><span>${esc(x)}</span></div>`).join('')}<div><button id="btn-run-review">运行审查</button></div></div>`;
+    const risks=(r.risks||[]).map(x=>`<div class="wf-row"><span class="k">RISK</span><span>${esc(x)}</span></div>`).join('');
+    const tests=wf.tests||{};const trows=(tests.layers||[]).map(x=>`<div class="wf-row"><span class="k">${esc(x.layer||'测试')} ${x.ok?'✅':'❌'}</span><span class="small">${esc(x.name||'')} · ${esc(typeof x.detail==='string'?x.detail:JSON.stringify(x.detail))}</span></div>`).join('');
+    const decisions=((wf.collab||{}).review_decisions||[]).map(d=>`<div class="wf-row"><span class="k">${esc(d.id)} ${esc(d.action)}</span><span class="small">${esc(d.actor||'')} → ${esc(d.assignee||'—')} · ${esc(d.note||'')} · ${esc(new Date((d.ts||0)*1000).toLocaleString())}</span></div>`).join('');
+    el.innerHTML=`<div class="sec"><b>审查 · 三栏同屏（定义 diff | 生成 diff | 风险）</b> <span class="badge ${r.ok?'ok':'bad'}">${r.ok?'通过':(r.ok===false?'失败':'待运行')}</span>
+      <div class="review-grid">
+        <div class="review-col"><b>定义 diff</b>${diffs||`<div class="small">${esc(r.note||'点击“审查”生成定义 diff')}</div>`}</div>
+        <div class="review-col"><b>生成 diff</b>${gen||'<div class="small">—（生成哈希未变化或未生成）</div>'}</div>
+        <div class="review-col"><b>风险标记</b>${risks||'<div class="small">—（无风险标记或未审查）</div>'}</div>
+      </div>
+      <div class="review-col"><b>测试结果</b> <span class="badge ${tests.ok?'ok':'warn'}">${tests.ok?'通过':(tests.ok===false?'失败':'待运行')}</span>${trows||'<div class="small">—（测试未运行）</div>'}</div>
+      <div class="sec"><b>审查操作</b> <span class="small">人只审 diff 与结果；决定经审计与协作记录持久化</span>
+        <div class="row"><label>意见</label><input id="review-note" placeholder="审查意见/修改要求" value="${esc(preserve['review-note']||'')}"><label>指派给</label><input id="review-assignee" placeholder="负责人" value="${esc(preserve['review-assignee']||'')}"></div>
+        <div class="row"><button data-review-act="approve">批准</button><button data-review-act="reject" class="danger">拒绝</button><button data-review-act="request_changes">要求修改</button><button data-review-act="assign">指派</button><button id="btn-run-review">运行审查</button></div>
+        ${decisions||'<div class="small">暂无审查决定</div>'}
+      </div></div>`;
     const bt=document.getElementById('btn-run-review');if(bt)bt.onclick=async()=>{const r=await apiGet('/api/review');toast(r.ok?'审查完成':'审查失败');};
+    el.querySelectorAll('[data-review-act]').forEach(b=>b.onclick=async()=>{
+      const action=b.dataset.reviewAct;const assignee=(document.getElementById('review-assignee')||{}).value||'';const note=(document.getElementById('review-note')||{}).value||'';
+      if(action==='assign'&&!assignee.trim()){toast('指派审查前请填写负责人');return;}
+      const r2=await apiPost('/api/review-decision',{action,assignee,note});
+      if(r2.ok){toast('审查决定已记录: '+action);renderWf(true);}else toast('审查决定失败: '+((r2.issues||[])[0]||''));
+    });
   }else if(tab==='generate'){
     const r=wf.generate||{};
     if(!r||r.ok==null||r.ok===null||r.ok===undefined){el.innerHTML='<div class="sec"><b>生成产物</b><div class="small">尚未生成；点击工具栏“生成”产出真实产物、哈希与预览。</div></div>';}
@@ -867,6 +912,7 @@ window.addEventListener('click',()=>{document.getElementById('ctx-menu').style.d
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch();}
   else if(e.key==='Escape'){document.getElementById('search-overlay').classList.remove('open');document.getElementById('help-modal').classList.remove('open');closePublish();document.getElementById('ctx-menu').style.display='none';}
+  else if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();const b=document.getElementById('btn-apply');if(b)b.click();}
   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();apiPost(e.shiftKey?'/api/redo':'/api/undo',{});}
 });
 const COMMANDS=[
@@ -893,7 +939,7 @@ const COMMANDS=[
   {id:'mode-archived',label:'切换归档(Archived)视图',hint:'中央视图',run:()=>setMode('archived',true)},
   {id:'help',label:'打开帮助',hint:'操作与设计约束',run:()=>document.getElementById('btn-help').click()}
 ];
-let searchState={results:[]};
+let searchState={results:[]};let testFilter='all';
 function renderSearchResults(){
   const inp=document.getElementById('search-input');const q=(inp.value||'').trim().toLowerCase();const out=document.getElementById('search-results');
   const cmds=COMMANDS.filter(c=>!q||c.label.toLowerCase().includes(q)||c.id.includes(q));
@@ -955,12 +1001,21 @@ function bindTop(){
     else if(act==='def-tab'){setMode('design',true);S.activeWf='def';renderWf(true);}
     else if(act==='lifecycle'){const bid=(document.getElementById('def-body')||{}).value||S.selected||((S.ui.bodies||[])[0]||{}).id||'';const r=await apiPost('/api/definition',{method:'getLifecycle',id:bid,source:'ui',actor:'ui-user'});toast(r.ok?'生命周期已读取':'读取失败: '+((r.issues||[])[0]||''));}
   };
+  const aiAct=async(act,id)=>{if(act==='apply'){const r=await apiPost('/api/ai/apply',{id});toast(r.ok?'AI 建议已采纳并写回定义':'采纳失败: '+((r.issues||[])[0]||''));}else if(act==='reject'){const r=await apiPost('/api/ai/reject',{id});toast(r.ok?'已拒绝 AI 建议 '+id:'拒绝失败');}else if(act==='locate'){if(id)apiPost('/api/select',{id});}};
+  const sideList=document.getElementById('ai-side-list');if(sideList)sideList.onclick=e=>{const b=e.target.closest('[data-side-ai-apply],[data-side-ai-reject],[data-side-ai-locate]');if(!b)return;if(b.hasAttribute('data-side-ai-apply'))aiAct('apply',b.getAttribute('data-side-ai-apply'));else if(b.hasAttribute('data-side-ai-reject'))aiAct('reject',b.getAttribute('data-side-ai-reject'));else aiAct('locate',b.getAttribute('data-side-ai-locate'));};
+  const aiFl=document.getElementById('ai-float');if(aiFl)aiFl.onclick=e=>{const b=e.target.closest('[data-float-ai-apply],[data-float-ai-reject],[data-float-ai-locate]');if(!b)return;if(b.hasAttribute('data-float-ai-apply'))aiAct('apply',b.getAttribute('data-float-ai-apply'));else if(b.hasAttribute('data-float-ai-reject'))aiAct('reject',b.getAttribute('data-float-ai-reject'));else aiAct('locate',b.getAttribute('data-float-ai-locate'));};
+  const aic=document.getElementById('btn-ai-collapse');if(aic)aic.onclick=()=>{const panel=document.getElementById('ai-side');const c=panel.classList.toggle('collapsed');aic.textContent=c?'▸':'▾';const layout=Object.assign({},(S.ui.layout||{}),{ai_collapsed:c});try{localStorage.setItem('wb-layout',JSON.stringify(layout));}catch(err){}apiPost('/api/layout',layout);};
   const saved=(()=>{try{return JSON.parse(localStorage.getItem('wb-layout')||'{}');}catch(e){return {};}})();
   const applyBottomH=h=>{S.bottomH=Math.max(100,Math.min(window.innerHeight-160,Math.round(h)));document.getElementById('app').style.gridTemplateRows=`46px 1fr ${S.bottomH}px 24px`;};
   if(saved.bottom_height)applyBottomH(saved.bottom_height);
+  const applyPanels=()=>{const main=document.getElementById('main');const cols=[];if(!S.leftCollapsed)cols.push('186px');cols.push('1fr');if(!S.rightCollapsed)cols.push('390px');main.style.gridTemplateColumns=cols.join(' ');document.getElementById('leftbar').style.display=S.leftCollapsed?'none':'flex';document.getElementById('rightbar').style.display=S.rightCollapsed?'none':'flex';};
+  const persistLayout=()=>{const layout=Object.assign({},(S.ui.layout||{}),{mode:document.body.dataset.mode,bottom_height:S.bottomH,left_collapsed:S.leftCollapsed,right_collapsed:S.rightCollapsed});try{localStorage.setItem('wb-layout',JSON.stringify(layout));}catch(err){}apiPost('/api/layout',layout);};
+  S.leftCollapsed=!!saved.left_collapsed;S.rightCollapsed=!!saved.right_collapsed;applyPanels();
+  const tl=document.getElementById('btn-toggle-left');if(tl)tl.onclick=()=>{S.leftCollapsed=!S.leftCollapsed;applyPanels();persistLayout();toast(S.leftCollapsed?'左栏已折叠':'左栏已展开');};
+  const tr=document.getElementById('btn-toggle-right');if(tr)tr.onclick=()=>{S.rightCollapsed=!S.rightCollapsed;applyPanels();persistLayout();toast(S.rightCollapsed?'右栏已折叠':'右栏已展开');};
   const rh=document.getElementById('bottom-resize');
   if(rh){
-    rh.addEventListener('mousedown',e=>{e.preventDefault();const startY=e.clientY,startH=S.bottomH;const mv=ev=>applyBottomH(startH+(startY-ev.clientY));const up=()=>{document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up);const layout=Object.assign({},(S.ui.layout||{}),{mode:document.body.dataset.mode,bottom_height:S.bottomH});try{localStorage.setItem('wb-layout',JSON.stringify(layout));}catch(err){}apiPost('/api/layout',layout);};document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up);});
+    rh.addEventListener('mousedown',e=>{e.preventDefault();const startY=e.clientY,startH=S.bottomH;const mv=ev=>applyBottomH(startH+(startY-ev.clientY));const up=()=>{document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up);const layout=Object.assign({},(S.ui.layout||{}),{mode:document.body.dataset.mode,bottom_height:S.bottomH,left_collapsed:S.leftCollapsed,right_collapsed:S.rightCollapsed});try{localStorage.setItem('wb-layout',JSON.stringify(layout));}catch(err){}apiPost('/api/layout',layout);};document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up);});
     rh.addEventListener('dblclick',()=>{applyBottomH(S.bottomH>260?172:Math.round(window.innerHeight*0.52));});
   }
   if(saved.mode&&MODE_INFO[saved.mode])setMode(saved.mode,false);
