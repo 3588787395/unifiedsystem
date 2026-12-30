@@ -37,11 +37,13 @@ def test_every_retired_v2_file_is_classified_with_existing_replacement():
     assert sum(ledger["disposition_counts"].values()) == EXPECTED_TOTAL
     assert set(ledger["disposition_counts"]) <= set(ALLOWED_DISPOSITIONS)
     assert build_ledger(ROOT) == ledger
-    # 诚实边界：17 项旧池角色/实体物化器语义尚未替代，如实列为 OPEN，不得用概念近似冒充已替代
+    # 原 17 项旧池角色/实体物化器缺口已由 entity-life、signal-pool-life 声明式切片真实承接，open-gap 清零
     gaps = [e for e in ledger["entries"] if e["disposition"] == "open-gap"]
-    assert len(gaps) == 17 and len(ledger["open_gaps"]) == 17
-    assert all(e["equivalence"] == "open-gap" and e["gap_note"] and not e["replaced_by"] for e in gaps)
-    assert all(e["disposition"] == "open-gap" for e in gaps if "signal_pool" in e["path"] or "materializer" in e["path"] or "pool." in e["path"] or "pool_" in e["path"] or "delta.gen" in e["path"])
+    assert gaps == [] and ledger["open_gaps"] == []
+    covered = [e for e in ledger["entries"] if e["family"] in ("old-body-config", "old-stream-contract", "old-event-contract") and ("signal_pool" in e["path"] or "materializer" in e["path"] or "pool." in e["path"] or "pool_" in e["path"] or "delta.gen" in e["path"])]
+    assert len(covered) == 17 and all(e["replaced_by"] and e["requirements"] and e["test_ids"] for e in covered)
+    assert all(any(p.startswith(("v2/configs/entity-life/", "v2/configs/signal-pool-life/")) for p in e["replaced_by"]) for e in covered)
+    assert {"RQ-ENTITY-LIFE-DECLARATIVE-001", "RQ-SIGNAL-POOL-DECLARATIVE-001"} <= {r for e in covered for r in e["requirements"]}
 
 
 def test_retired_v2_ledger_validator_rejects_unknown_missing_or_revived_rows():

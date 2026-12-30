@@ -2264,7 +2264,7 @@ requirements:
   line_start: 214
   line_end: 230
   quote: 引擎代码行数是常数，不随统一体形态、业务需求、动态机制数量增长。... 新增共享信息 = 新增事件 kind + 流 + 订阅，不改引擎。
-  architecture_capability: 被清退旧 v2 401 个文件逐项分类台账（v2/migration/retired_v2_classification.yaml + v2/tools/retired_v2_ledger.py）并校验：每个旧文件映射到现存的新架构替代物（YAML Program/配置/常数内核能力）与现行需求/行为测试；（其中旧池角色 signal_pool/pool.* 与实体物化器 delta.gen/materializer/materializer.record 共 17 项如实登记为 open-gap 未替代）；旧能力缺口以新架构真实行为重新承接：活生命系统十环自动映射、约束总表 99 条 12 组核对 + 元统一体画布/增量渲染帧、体表单六元素派生、哈希链审计持久化/并发追加/篡改检出、K5 复合过多软告警不阻断
+  architecture_capability: 被清退旧 v2 401 个文件逐项分类台账（v2/migration/retired_v2_classification.yaml + v2/tools/retired_v2_ledger.py）并校验：每个旧文件映射到现存的新架构替代物（YAML Program/配置/常数内核能力）与现行需求/行为测试；（旧池角色 signal_pool/pool.* 与实体物化器 delta.gen/materializer/materializer.record 共 17 项已由 entity-life、signal-pool-life 声明式切片真实替代，open-gap=0）；旧能力缺口以新架构真实行为重新承接：活生命系统十环自动映射、约束总表 99 条 12 组核对 + 元统一体画布/增量渲染帧、体表单六元素派生、哈希链审计持久化/并发追加/篡改检出、K5 复合过多软告警不阻断
   behavior_scenarios:
   - 由 git 被清退清单逐项核对 401 个旧文件全部登记，台账可由清单确定性重建，所有 replaced_by/requirements/test_ids 均真实存在且旧路径未复活
   - 台账校验器对缺条目/替代物不存在/旧路径复活/测试函数不存在/非法 disposition 五类错误全部拒绝
@@ -2287,7 +2287,7 @@ requirements:
   - v2/tests/unified/test_retired_v2_replacement.py::test_audit_chain_persists_and_concurrent_appends_keep_hash_chain
   - v2/tests/unified/test_retired_v2_replacement.py::test_k5_soft_warning_only_warns_and_never_fails_validation
   status: implemented
-  expected_observable: 台账 401/401 全覆盖且校验 0 问题、可确定性重建（其中 17 项旧池角色/实体物化器语义如实列为 OPEN 未替代）；七项新架构行为测试全部真实通过（十环映射无孤儿、约束总表 99/12 一致、六元素派生、并发审计链 124 条校验通过且篡改失败、K5 软告警不阻断）
+  expected_observable: 台账 401/401 全覆盖且校验 0 问题、可确定性重建（原 17 项旧池角色/实体物化器缺口已由 entity-life / signal-pool-life 真实声明式承接，open-gap=0）；七项新架构行为测试全部真实通过（十环映射无孤儿、约束总表 99/12 一致、六元素派生、并发审计链 124 条校验通过且篡改失败、K5 软告警不阻断）
   assertion_evidence:
   - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_every_retired_v2_file_is_classified_with_existing_replacement
     assertion: validate_ledger(ROOT, ledger) == []
@@ -2299,6 +2299,10 @@ requirements:
     assertion: sum(ledger['disposition_counts'].values()) == EXPECTED_TOTAL
   - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_every_retired_v2_file_is_classified_with_existing_replacement
     assertion: build_ledger(ROOT) == ledger
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_every_retired_v2_file_is_classified_with_existing_replacement
+    assertion: gaps == [] and ledger['open_gaps'] == []
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_every_retired_v2_file_is_classified_with_existing_replacement
+    assertion: len(covered) == 17 and all((e['replaced_by'] and e['requirements'] and e['test_ids'] for e in covered))
   - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_retired_v2_ledger_validator_rejects_unknown_missing_or_revived_rows
     assertion: any(('台账 total=400 entries=400' in p for p in validate_ledger(ROOT, t1)))
   - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_retired_v2_ledger_validator_rejects_unknown_missing_or_revived_rows

@@ -34,6 +34,35 @@ TRADING_TESTS = [
 ]
 TRADING_FILES = ["v2/configs/trading-life/project.yaml"]
 
+ENTITY_REQ = "RQ-ENTITY-LIFE-DECLARATIVE-001"
+ENTITY_TESTS = [
+    "v2/tests/unified/test_entity_life_declarative.py::test_entity_life_delta_to_snapshot_recorder_pipeline_runs_cycle",
+    "v2/tests/unified/test_entity_life_declarative.py::test_entity_life_completion_boundary_and_delta_baseline_contract",
+    "v2/tests/unified/test_entity_life_declarative.py::test_entity_life_snapshot_restore_preserves_materializer_and_recorder",
+]
+ENTITY_FILES = ["v2/configs/entity-life/project.yaml"]
+
+SP_REQ = "RQ-SIGNAL-POOL-DECLARATIVE-001"
+SP_TESTS = [
+    "v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_lifecycle_candidate_enter_stay_expire_leave",
+    "v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_capacity_and_stay_parameters_are_enforced",
+    "v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_commands_defer_to_timer_boundary_and_evict_via_lifecycle",
+    "v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_completion_and_boundary_are_green",
+]
+SP_FILES = ["v2/configs/signal-pool-life/project.yaml"]
+
+
+def _el_cfg(bid: str) -> list[str]:
+    return [f"v2/configs/entity-life/bodies/{bid}/body.yaml"]
+
+
+def _el_prog(name: str) -> list[str]:
+    return [f"v2/resources/programs/{name}.yaml"]
+
+
+def _sp_cfg(bid: str) -> list[str]:
+    return [f"v2/configs/signal-pool-life/bodies/{bid}/body.yaml"]
+
 
 def _tl_cfg(bid: str) -> list[str]:
     return [f"v2/configs/trading-life/bodies/{bid}/body.yaml"]
@@ -49,20 +78,20 @@ BODY_MAP: dict[str, tuple[list[str], list[str], list[str], str]] = {
     "src.signal": (TRADING_FILES + _tl_cfg("alpha_signal") + _tl_prog("trade_alpha_signal"), [TRADING_REQ], TRADING_TESTS, "旧信号源统一体 → trading-life alpha_signal 声明式 Program"),
     "factor_calc": (TRADING_FILES + _tl_cfg("factor_ma") + _tl_prog("trade_factor_ma"), [TRADING_REQ], TRADING_TESTS, "旧因子计算统一体 → trading-life factor_ma 声明式 Program"),
     "factor.perf": (TRADING_FILES + _tl_cfg("performance_monitor") + _tl_prog("trade_performance_monitor"), [TRADING_REQ], TRADING_TESTS, "旧绩效因子统一体 → trading-life performance_monitor"),
-    "signal_pool": ([], [], [], "旧池角色统一体（capacity/stay 候选→入池→停留→到期→离开 + 内聚延迟命令队列）在新架构尚未实现，不得以 risk_gate 概念近似冒充等价；列为 OPEN 待声明式池实现"),
+    "signal_pool": (SP_FILES + _sp_cfg("signal_pool") + _sp_cfg("market_feed") + ["v2/configs/signal-pool-life/streams/market.bars.yaml", "v2/configs/signal-pool-life/streams/pool.signals.yaml", "v2/configs/signal-pool-life/streams/pool.signals.drain.yaml", "v2/configs/signal-pool-life/streams/pool.signals.commands.yaml", "v2/configs/signal-pool-life/events/pool_command.yaml", "v2/configs/signal-pool-life/events/timer.yaml"] + _tl_prog("trade_signal_pool"), [SP_REQ], SP_TESTS, "旧池角色统一体（capacity/stay 候选→入池→停留→到期→离开 + 内聚延迟命令队列）→ signal-pool-life 纯声明式 Program trade_signal_pool（含通用 if 控制流）"),
     "exec.order": (TRADING_FILES + _tl_cfg("order_book") + _tl_prog("trade_order_book"), [TRADING_REQ], TRADING_TESTS, "旧下单执行统一体 → trading-life order_book 声明式撮合"),
-    "materializer": ([], [], [], "旧物化器（entity.deltas→entity.snapshots 实体表物化、逐 delta 快照）未在新架构实现；引擎总线仅有流级 delta baseline/resync，不得以 position_account 概念近似冒充等价；列为 OPEN"),
-    "materializer.record": ([], [], [], "旧物化记录汇（订阅 entity.snapshots 留存字节串供 S8 回放比对）未在新架构以声明式统一体实现；列为 OPEN"),
+    "materializer": (ENTITY_FILES + _el_cfg("materializer") + ["v2/configs/entity-life/streams/entity.deltas.yaml", "v2/configs/entity-life/streams/entity.snapshots.yaml"] + _el_prog("entity_materializer"), [ENTITY_REQ, "RQ-EVENT-BUS-E1-E8-001"], ENTITY_TESTS, "旧物化器（entity.deltas→entity.snapshots 实体表物化、逐 delta 快照）→ entity-life 声明式 materializer 配置体 + entity.materializer Program（delta baseline 契约传播）"),
+    "materializer.record": (ENTITY_FILES + _el_cfg("snapshot_recorder") + ["v2/configs/entity-life/streams/entity.snapshots.yaml"] + _el_prog("entity_snapshot_recorder"), [ENTITY_REQ, "RQ-SNAPSHOT-TREE-PERSIST-001"], [ENTITY_TESTS[0], ENTITY_TESTS[2]], "旧物化记录汇（订阅 entity.snapshots 留存供回放比对）→ entity-life 声明式 snapshot_recorder 配置体 + entity.snapshot_recorder Program（随引擎快照恢复逐字段保持）"),
     "sink.factor": (TRADING_FILES + _tl_cfg("performance_monitor") + _tl_cfg("feedback_delay"), [TRADING_REQ], TRADING_TESTS, "旧因子汇 → performance_monitor 产出 feedback.performance 回灌"),
-    "delta.gen": ([], [], [], "旧实体增量源统一体（定时产出 entity.deltas：upsert/touch/remove 载荷）未在新架构以声明式 Program 实现；列为 OPEN"),
+    "delta.gen": (ENTITY_FILES + _el_cfg("delta_source") + ["v2/configs/entity-life/streams/entity.deltas.yaml", "v2/configs/entity-life/events/timer.yaml"] + _el_prog("entity_delta_source"), [ENTITY_REQ, "RQ-TIMER-T1-T7-001"], ENTITY_TESTS[:2], "旧实体增量源统一体（定时产出 entity.deltas：delta 语义 EntityDelta 含 base_generation）→ entity-life 声明式 delta_source 配置体 + entity.delta_source Program"),
     "dashboard_view": (["v2/ui/program_workbench.html", "v2/meta/visual.py", "v2/meta/render_frame.py"], ["RQ-UI-REAL-WORKBENCH-001"], ["v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas"], "旧看板视图统一体 → 工作台真实画布与视觉三层"),
     "term.display": (["v2/ui/program_workbench.html", "v2/ui/render_terminal.html", "v2/meta/render_frame.py", "v2/meta/meta_runtime.py"], ["RQ-UI-REAL-WORKBENCH-001", "RQ-DOC-TXT-20261212-B6A88E"], ["v2/tests/unified/test_p5_meta_visual_ownership.py::test_render_events_delivered_via_real_engine_to_terminal_consumer", "v2/tests/unified/test_p5_meta_visual_ownership.py::test_fixed_terminal_consumes_incremental_frames_and_code_is_constant"], "旧终端显示统一体 → 元统一体增量渲染帧 + 固定显示终端消费者"),
     "meta.self": (["v2/meta/meta_body.py", "v2/meta/program_meta.py", "v2/meta/seed.py", "v2/resources/meta/seed_core.yaml"], ["RQ-PROGRAM-META-G6-001", "RQ-DOC-TXT-20261209-3723B4"], ["v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test", "v2/tests/unified/test_p5_meta_bootstrap.py::test_seed_core_under_800_lines_generates_l1_and_l1_prime"], "旧 meta.self 统一体 → 常数元统一体 + 种子核心 YAML 自举"),
     "test.runner": (["v2/runtime/test_body.py", "v2/runtime/test_registry.py"], ["RQ-TESTBODY-L1-L5-001"], ["v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion"], "旧测试执行统一体 → 同构 TestBody + 12 类测试注册表"),
     "workbench.designer": (["v2/tools/program_workbench_app.py", "v2/meta/definition_api.py", "v2/meta/interface_ops.py", "v2/meta/render_frame.py", "v2/ui/program_workbench.html"], ["RQ-UI-REAL-WORKBENCH-001", "RQ-DOC-TXT-20261123-8C4C78-API"], ["v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas", "v2/tests/unified/test_p6_human_interface.py::test_workflow_backend_generate_review_test_audit_collab_ai_search_undo_layout"], "旧设计器统一体 → 可交互工作台 + Definition API + 增量渲染"),
     "workbench.registry": (["v2/meta/definition_api.py", "v2/meta/config_reuse.py"], ["RQ-UI-CONTEXT-CREATE-001", "RQ-DOC-TXT-20261123-8C4C78-API"], ["v2/tests/unified/test_p5_four_entry.py::test_definition_api_optimistic_lock_soft_delete_and_ai_read_diff_propose"], "旧工作台注册表统一体 → Definition API 定义/版本/软删除管理"),
-    "pool.command.feed": ([], [], [], "旧展开版池命令馈送统一体未实现；列为 OPEN（随池角色声明式实现一并补齐）"),
-    "pool.drain": ([], [], [], "旧展开版池排空统一体未实现；列为 OPEN（随池角色声明式实现一并补齐）"),
+    "pool.command.feed": (SP_FILES + _sp_cfg("signal_pool") + ["v2/configs/signal-pool-life/streams/pool.signals.commands.yaml", "v2/configs/signal-pool-life/events/pool_command.yaml"] + _tl_prog("trade_signal_pool"), [SP_REQ], [SP_TESTS[2], SP_TESTS[3]], "旧展开版池命令馈送内聚子体（父体收命令即入队、下一 expire_scan 边界放行）→ trade_signal_pool Program 内置 pending 命令队列（不提前改池，定时边界生效；evict 走生命周期）"),
+    "pool.drain": (SP_FILES + _sp_cfg("signal_pool") + ["v2/configs/signal-pool-life/streams/pool.signals.drain.yaml", "v2/configs/signal-pool-life/streams/pool.signals.yaml"] + _tl_prog("trade_signal_pool"), [SP_REQ], [SP_TESTS[0], SP_TESTS[3]], "旧展开版池排空/观测子体（每次池变化后的全池快照输出 pool.signals.drain）→ trade_signal_pool Program 内置 drain 快照 emit 与 pool.signals.drain 流契约"),
     "alpha_signal": (TRADING_FILES + _tl_cfg("alpha_signal") + _tl_prog("trade_alpha_signal"), [TRADING_REQ], TRADING_TESTS, "旧交易实例 alpha_signal → 新 trading-life 声明式 alpha_signal"),
     "factor_ma": (TRADING_FILES + _tl_cfg("factor_ma") + _tl_prog("trade_factor_ma"), [TRADING_REQ], TRADING_TESTS, "旧交易实例 factor_ma → 新 trading-life 声明式 factor_ma"),
     "feedback_delay": (TRADING_FILES + _tl_cfg("feedback_delay") + _tl_prog("trade_feedback_delay"), [TRADING_REQ], TRADING_TESTS, "旧交易实例 feedback_delay → 新 trading-life 声明式 feedback_delay"),
@@ -73,7 +102,7 @@ BODY_MAP: dict[str, tuple[list[str], list[str], list[str], str]] = {
     "risk_gate": (TRADING_FILES + _tl_cfg("risk_gate") + _tl_prog("trade_risk_gate"), [TRADING_REQ], TRADING_TESTS, "旧交易实例 risk_gate → 新 trading-life 声明式 risk_gate"),
 }
 
-TRADING_STAGE_BODIES = frozenset({"tick_source", "delay_feedback", "src.signal", "factor_calc", "factor.perf", "sink.factor", "exec.order"})
+TRADING_STAGE_BODIES = frozenset({"tick_source", "delay_feedback", "src.signal", "factor_calc", "factor.perf", "sink.factor", "exec.order", "signal_pool", "pool.command.feed", "pool.drain", "delta.gen", "materializer", "materializer.record"})
 
 STREAM_MAP: dict[str, tuple[list[str], list[str], list[str], str]] = {
     "market.bars": (["v2/configs/trading-life/streams/market.bars.yaml"], [TRADING_REQ], TRADING_TESTS[:2], "行情流契约 → trading-life market.bars"),
@@ -91,8 +120,8 @@ STREAM_MAP: dict[str, tuple[list[str], list[str], list[str], str]] = {
     "trade.performance": (["v2/configs/trading-life/streams/trade.performance.yaml"], [TRADING_REQ], TRADING_TESTS[:2], "绩效流 → trading-life trade.performance"),
     "engine.to_bus": (["v2/configs/trading-life/streams/engine.to_bus.yaml"], [TRADING_REQ, "RQ-EVENT-BUS-E1-E8-001"], TRADING_TESTS[:1], "引擎总线流 → trading-life engine.to_bus"),
     "engine.runtime": (["v2/meta/visual.py", "v2/tools/program_workbench_app.py"], ["RQ-UI-REAL-WORKBENCH-001"], ["v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas"], "旧运行时流 → 工作台 state/runtime_view 真实引擎视图"),
-    "entity.snapshots": (["v2/engine/snapshot.py", "v2/core/snapshot_codec.py"], ["RQ-SNAPSHOT-TREE-PERSIST-001"], ["v2/tests/unified/test_p2_snapshot_tree.py::test_parent_child_snapshot_tree_manifest_and_restore_on_new_engine"], "实体快照流 → 引擎字节级树形快照"),
-    "entity.deltas": (["v2/engine/bus.py", "v2/engine/snapshot.py"], ["RQ-EVENT-BUS-E1-E8-001"], ["v2/tests/unified/test_p2_bus_e1_e8.py::test_e2_delta_baseline_mismatch_resync_and_generation_advances"], "实体增量流 → 总线 delta/resync 语义"),
+    "entity.snapshots": (["v2/configs/entity-life/streams/entity.snapshots.yaml"] + _el_prog("entity_snapshot_recorder"), [ENTITY_REQ, "RQ-SNAPSHOT-TREE-PERSIST-001"], [ENTITY_TESTS[0], ENTITY_TESTS[2]], "实体快照流契约 → entity-life entity.snapshots 流 + snapshot_recorder Program/引擎树形快照"),
+    "entity.deltas": (["v2/configs/entity-life/streams/entity.deltas.yaml"] + _el_prog("entity_delta_source"), [ENTITY_REQ, "RQ-EVENT-BUS-E1-E8-001"], ENTITY_TESTS[:2], "实体增量流契约（deltaBaseline/pendingCapacity）→ entity-life entity.deltas 流 + delta_source Program；引擎总线传播 delta 基线并支持 resync"),
     "meta.bodies.generated": (["v2/meta/program_meta.py"], ["RQ-PROGRAM-META-G6-001"], ["v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test"], "旧生成统一体流 → ProgramMeta 确定性 JSON 产物"),
     "meta.config.changes": (["v2/meta/config_transaction.py"], ["RQ-CONFIG-TRANSACTION-001"], ["v2/tests/unified/test_p4_config_transaction.py::test_candidate_isolation_validation_atomic_publish_and_rollback"], "配置变更流 → 配置事务候选/原子发布"),
     "meta.problems": (["v2/meta/declarative_checks.py", "v2/meta/boundary.py"], ["RQ-RES-DECLARATIVE-ONLY-001", "RQ-DOC-TXT-20261212-538578"], ["v2/tests/unified/test_p4_resource_declarative_boundary.py::test_workbench_rejects_behavior_kind_and_checks_declarative_resources"], "问题流 → 声明式校验问题与三层结界"),
@@ -102,9 +131,9 @@ STREAM_MAP: dict[str, tuple[list[str], list[str], list[str], str]] = {
     "designer.render.frames": (["v2/meta/render_frame.py", "v2/ui/program_workbench.html"], ["RQ-UI-REAL-WORKBENCH-001"], ["v2/tests/unified/test_p5_meta_visual_ownership.py::test_meta_ui_is_infinite_canvas_and_meta_fn_builds_incremental_frames_pure"], "设计器渲染帧 → 增量渲染帧/工作台画布"),
     "registry.commands": (["v2/meta/definition_api.py"], ["RQ-DOC-TXT-20261123-8C4C78-API"], ["v2/tests/unified/test_p5_four_entry.py::test_definition_api_optimistic_lock_soft_delete_and_ai_read_diff_propose"], "注册表命令 → Definition API"),
     "registry.results": (["v2/meta/definition_api.py"], ["RQ-DOC-TXT-20261123-8C4C78-API"], ["v2/tests/unified/test_p5_four_entry.py::test_definition_api_optimistic_lock_soft_delete_and_ai_read_diff_propose"], "注册表结果 → Definition API 返回"),
-    "pool.signals": ([], [], [], "旧信号池流契约未在新架构实现；列为 OPEN"),
-    "pool.signals.commands": ([], [], [], "旧信号池命令流契约未在新架构实现；列为 OPEN"),
-    "pool.signals.drain": ([], [], [], "旧信号池排空流契约未在新架构实现；列为 OPEN"),
+    "pool.signals": (["v2/configs/signal-pool-life/streams/pool.signals.yaml"] + _tl_prog("trade_signal_pool"), [SP_REQ], SP_TESTS, "旧信号池事件流契约 → signal-pool-life pool.signals 流 + trade.signal_pool Program 五阶段事件"),
+    "pool.signals.commands": (["v2/configs/signal-pool-life/streams/pool.signals.commands.yaml", "v2/configs/signal-pool-life/events/pool_command.yaml"] + _tl_prog("trade_signal_pool"), [SP_REQ], [SP_TESTS[2], SP_TESTS[3]], "旧信号池命令流契约 → signal-pool-life pool.signals.commands 流 + PoolCommand 事件 + Program 延迟队列"),
+    "pool.signals.drain": (["v2/configs/signal-pool-life/streams/pool.signals.drain.yaml"] + _tl_prog("trade_signal_pool"), [SP_REQ], [SP_TESTS[0], SP_TESTS[3]], "旧信号池排空流契约 → signal-pool-life pool.signals.drain 流 + Program drain 快照 emit"),
     "test.requests": (["v2/runtime/test_body.py"], ["RQ-TESTBODY-L1-L5-001"], ["v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion"], "测试请求流 → TestBody 请求事件"),
     "test.results": (["v2/runtime/test_registry.py", "v2/runtime/test_body.py"], ["RQ-TESTBODY-L1-L5-001"], ["v2/tests/unified/test_p5_test_body.py::test_all_twelve_test_classes_have_declared_result_kinds"], "测试结果流 → TestBody 结果事件"),
 }
@@ -119,10 +148,10 @@ EVENT_MAP: dict[str, tuple[list[str], list[str], list[str], str]] = {
     "factor_event": (["v2/configs/trading-life/streams/factor.ma.yaml", "v2/resources/programs/trade_factor_ma.yaml"], [TRADING_REQ], TRADING_TESTS[:2], "因子事件 → factor.ma"),
     "feedback_event": (["v2/configs/trading-life/streams/feedback.performance.yaml", "v2/resources/programs/trade_feedback_delay.yaml"], [TRADING_REQ], TRADING_TESTS[:2], "反馈事件 → feedback.performance"),
     "performance_event": (["v2/configs/trading-life/streams/trade.performance.yaml", "v2/resources/programs/trade_performance_monitor.yaml"], [TRADING_REQ], TRADING_TESTS[:2], "绩效事件 → trade.performance"),
-    "pool_event": ([], [], [], "旧信号池事件契约未在新架构实现；列为 OPEN"),
-    "pool_command": ([], [], [], "旧信号池命令事件契约未在新架构实现；列为 OPEN"),
-    "entity_snapshot": (["v2/engine/snapshot.py", "v2/core/snapshot_codec.py"], ["RQ-SNAPSHOT-TREE-PERSIST-001"], ["v2/tests/unified/test_p2_snapshot_tree.py::test_parent_child_snapshot_tree_manifest_and_restore_on_new_engine"], "实体快照事件 → 引擎字节快照"),
-    "entity_delta": (["v2/engine/bus.py"], ["RQ-EVENT-BUS-E1-E8-001"], ["v2/tests/unified/test_p2_bus_e1_e8.py::test_e2_delta_baseline_mismatch_resync_and_generation_advances"], "实体增量事件 → 总线 delta 语义"),
+    "pool_event": (["v2/configs/signal-pool-life/streams/pool.signals.yaml", "v2/configs/signal-pool-life/events/timer.yaml"] + _tl_prog("trade_signal_pool"), [SP_REQ], [SP_TESTS[0], SP_TESTS[3]], "旧信号池事件契约 → signal-pool-life pool.signals 事件流（候选/入池/停留/到期/离开/evict）"),
+    "pool_command": (["v2/configs/signal-pool-life/events/pool_command.yaml", "v2/configs/signal-pool-life/streams/pool.signals.commands.yaml"] + _tl_prog("trade_signal_pool"), [SP_REQ], [SP_TESTS[2], SP_TESTS[3]], "旧信号池命令事件契约 PoolCommand → signal-pool-life pool_command 事件 + Program 定时边界生效/evict 生命周期"),
+    "entity_snapshot": (["v2/configs/entity-life/streams/entity.snapshots.yaml"] + _el_prog("entity_snapshot_recorder") + ["v2/engine/snapshot.py"], [ENTITY_REQ, "RQ-SNAPSHOT-TREE-PERSIST-001"], [ENTITY_TESTS[0], ENTITY_TESTS[2]], "实体快照事件 → entity-life entity.snapshots 流 + snapshot_recorder Program + 引擎树形快照"),
+    "entity_delta": (["v2/configs/entity-life/streams/entity.deltas.yaml"] + _el_prog("entity_delta_source") + ["v2/core/program_runtime.py"], [ENTITY_REQ, "RQ-EVENT-BUS-E1-E8-001"], ENTITY_TESTS[:2], "实体增量事件 EntityDelta（delta 语义）→ entity-life entity.deltas 流 + delta_source Program + 内核契约传播"),
     "config_change": (["v2/meta/config_transaction.py"], ["RQ-CONFIG-TRANSACTION-001"], ["v2/tests/unified/test_p4_config_transaction.py::test_candidate_isolation_validation_atomic_publish_and_rollback"], "配置变更事件 → 配置事务"),
     "designer_command": (["v2/meta/definition_api.py", "v2/meta/interface_ops.py"], ["RQ-DOC-TXT-20261123-2962BD"], ["v2/tests/unified/test_p6_human_interface.py::test_workflow_backend_generate_review_test_audit_collab_ai_search_undo_layout"], "设计器命令事件 → 工作台操作接口"),
     "designer_render_frame": (["v2/meta/render_frame.py"], ["RQ-DOC-TXT-20261212-B6A88E"], ["v2/tests/unified/test_p5_meta_visual_ownership.py::test_meta_ui_is_infinite_canvas_and_meta_fn_builds_incremental_frames_pure"], "设计器渲染帧事件 → 增量渲染帧"),
@@ -200,6 +229,8 @@ OLD_TOOLS: dict[str, tuple[str, list[str], list[str], list[str], str]] = {
 }
 
 OLD_TEST_GROUPS: list[tuple[re.Pattern[str], list[str], list[str], list[str], str]] = [
+    (re.compile(r"^test_materializer$"), ["v2/tests/unified/test_entity_life_declarative.py"], [ENTITY_REQ], ENTITY_TESTS, "旧物化器测试 → entity-life 声明式 delta→snapshot→recorder 行为测试"),
+    (re.compile(r"^test_signal_pool$"), ["v2/tests/unified/test_signal_pool_declarative.py"], [SP_REQ], SP_TESTS, "旧信号池测试 → signal-pool-life 声明式池生命周期行为测试"),
     (re.compile(r"^test_trading_life_system$"), ["v2/tests/unified/test_trading_life_declarative.py"], [TRADING_REQ], TRADING_TESTS, "旧交易生命系统测试 → 声明式交易生命管线行为测试"),
     (re.compile(r"^test_(materializer|signal_pool|stage1_vertical|stage2_delay_feedback)$"), ["v2/tests/unified/test_trading_life_declarative.py"], [TRADING_REQ], TRADING_TESTS, "旧交易管线环节测试 → 声明式交易生命管线行为测试"),
     (re.compile(r"^test_(backpressure_s9|state_machine|t28_bytes|determinism_strong_assertions|engine|stream_name_safety|stream_topology|env_rules|stress_stability)$"), ["v2/tests/unified/test_p2_bus_e1_e8.py", "v2/tests/unified/test_p2_snapshot_tree.py"], ["RQ-EVENT-BUS-E1-E8-001"], ["v2/tests/unified/test_p2_bus_e1_e8.py::test_e7_block_retains_bounded_pending_and_drains_without_loss", "v2/tests/unified/test_p2_snapshot_tree.py::test_restore_all_is_byte_bound_not_json_decoded"], "旧引擎/总线/背压/状态机/确定性测试 → 新总线 E1–E8、状态机与快照测试"),
@@ -247,6 +278,10 @@ def _entry(path: str) -> dict[str, Any]:
     m = re.match(r"^(?:config|config-unfolded|systems/trading-life/config)/bodies/([^/]+)/tests/tests\.json$", rel)
     if m:
         bid = m.group(1)
+        if bid in ("delta.gen", "materializer", "materializer.record"):
+            return {"path": path, "family": "old-body-tests", "old_capability": f"旧统一体 {bid} 的 tests.json 场景", "disposition": "test-migrated", "equivalence": "test-capability", "replaced_by": ["v2/tests/unified/test_entity_life_declarative.py", "v2/resources/programs/entity_delta_source.yaml", "v2/resources/programs/entity_materializer.yaml", "v2/resources/programs/entity_snapshot_recorder.yaml"], "requirements": [ENTITY_REQ], "test_ids": ENTITY_TESTS, "note": f"旧 {bid} tests.json 场景 → entity-life 声明式 Program selfTest 字段 + 行为测试"}
+        if bid in ("signal_pool", "pool.command.feed", "pool.drain"):
+            return {"path": path, "family": "old-body-tests", "old_capability": f"旧统一体 {bid} 的 tests.json 场景", "disposition": "test-migrated", "equivalence": "test-capability", "replaced_by": ["v2/tests/unified/test_signal_pool_declarative.py", "v2/resources/programs/trade_signal_pool.yaml"], "requirements": [SP_REQ], "test_ids": SP_TESTS, "note": f"旧 {bid} tests.json 场景 → trade.signal_pool Program selfTest 字段 + signal-pool-life 行为测试"}
         return {"path": path, "family": "old-body-tests", "old_capability": f"旧统一体 {bid} 的 tests.json 场景", "disposition": "test-migrated", "equivalence": "test-capability", "replaced_by": ["v2/runtime/test_body.py", "v2/runtime/test_registry.py"], "requirements": ["RQ-TESTBODY-L1-L5-001"], "test_ids": ["v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion"], "note": "旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试"}
     m = re.match(r"^(?:config|config-unfolded|systems/trading-life/config)/streams/([^/]+)\.yaml$", rel)
     if m:
@@ -302,7 +337,7 @@ def build_ledger(root: Path = ROOT) -> dict[str, Any]:
         "total": len(entries),
         "disposition_counts": dict(sorted(counts.items())),
         "open_gaps": sorted(e["path"] for e in entries if e["disposition"] == "open-gap"),
-        "boundary": "本台账逐项登记替代物/行为测试指针或如实登记 OPEN 缺口；非逐函数等价（等价等级见 equivalence 字段：direct-config/kernel-capability/declarative-stage/test-capability/process/banned/open-gap）；open-gap 项（池角色、实体物化器）尚未替代，不得宣称全部完成；L5 人类审批仍 pending，未代签。",
+        "boundary": "本台账逐项登记替代物/行为测试指针；旧池角色 signal_pool/pool.* 与实体物化器 delta.gen/materializer/materializer.record 已由 entity-life、signal-pool-life 纯声明式切片承接，open-gap 清零；非逐函数等价（等价等级见 equivalence 字段：direct-config/kernel-capability/declarative-stage/test-capability/process/banned/open-gap）；测试通过不等于设计达标，L5 人类审批仍 pending，未代签。",
         "entries": entries,
     }
 

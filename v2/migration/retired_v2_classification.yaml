@@ -6,31 +6,14 @@ retired_commit: d95783e8af1efcbfe048ed2a0766fcc969def153
 total: 401
 disposition_counts:
   banned-mechanism: 63
-  open-gap: 17
   process-retired: 23
-  replaced-config: 132
+  replaced-config: 149
   replaced-kernel: 28
   test-migrated: 138
-open_gaps:
-- v2/config-unfolded/bodies/pool.command.feed/body.yaml
-- v2/config-unfolded/bodies/pool.drain/body.yaml
-- v2/config-unfolded/bodies/signal_pool/body.yaml
-- v2/config-unfolded/events/pool_command.yaml
-- v2/config-unfolded/events/pool_event.yaml
-- v2/config-unfolded/streams/pool.signals.commands.yaml
-- v2/config-unfolded/streams/pool.signals.drain.yaml
-- v2/config-unfolded/streams/pool.signals.yaml
-- v2/config/bodies/delta.gen/body.yaml
-- v2/config/bodies/materializer.record/body.yaml
-- v2/config/bodies/materializer/body.yaml
-- v2/config/bodies/signal_pool/body.yaml
-- v2/config/events/pool_command.yaml
-- v2/config/events/pool_event.yaml
-- v2/config/streams/pool.signals.commands.yaml
-- v2/config/streams/pool.signals.drain.yaml
-- v2/config/streams/pool.signals.yaml
-boundary: 本台账逐项登记替代物/行为测试指针或如实登记 OPEN 缺口；非逐函数等价（等价等级见 equivalence 字段：direct-config/kernel-capability/declarative-stage/test-capability/process/banned/open-gap）；open-gap
-  项（池角色、实体物化器）尚未替代，不得宣称全部完成；L5 人类审批仍 pending，未代签。
+open_gaps: []
+boundary: 本台账逐项登记替代物/行为测试指针；旧池角色 signal_pool/pool.* 与实体物化器 delta.gen/materializer/materializer.record
+  已由 entity-life、signal-pool-life 纯声明式切片承接，open-gap 清零；非逐函数等价（等价等级见 equivalence 字段：direct-config/kernel-capability/declarative-stage/test-capability/process/banned/open-gap）；测试通过不等于设计达标，L5
+  人类审批仍 pending，未代签。
 entries:
 - path: v2/artifacts/dashboard_view.generated.py
   family: old-generated-artifact
@@ -489,50 +472,79 @@ entries:
 - path: v2/config-unfolded/bodies/pool.command.feed/body.yaml
   family: old-body-config
   old_capability: 旧统一体 pool.command.feed
-  disposition: open-gap
-  equivalence: open-gap
-  replaced_by: []
-  requirements: []
-  test_ids: []
-  note: 旧展开版池命令馈送统一体未实现；列为 OPEN（随池角色声明式实现一并补齐）
-  gap_note: 旧展开版池命令馈送统一体未实现；列为 OPEN（随池角色声明式实现一并补齐）
+  disposition: replaced-config
+  equivalence: declarative-stage
+  replaced_by:
+  - v2/configs/signal-pool-life/project.yaml
+  - v2/configs/signal-pool-life/bodies/signal_pool/body.yaml
+  - v2/configs/signal-pool-life/streams/pool.signals.commands.yaml
+  - v2/configs/signal-pool-life/events/pool_command.yaml
+  - v2/resources/programs/trade_signal_pool.yaml
+  requirements:
+  - RQ-SIGNAL-POOL-DECLARATIVE-001
+  test_ids:
+  - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_commands_defer_to_timer_boundary_and_evict_via_lifecycle
+  - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_completion_and_boundary_are_green
+  note: 旧展开版池命令馈送内聚子体（父体收命令即入队、下一 expire_scan 边界放行）→ trade_signal_pool Program 内置
+    pending 命令队列（不提前改池，定时边界生效；evict 走生命周期）
 - path: v2/config-unfolded/bodies/pool.drain/body.yaml
   family: old-body-config
   old_capability: 旧统一体 pool.drain
-  disposition: open-gap
-  equivalence: open-gap
-  replaced_by: []
-  requirements: []
-  test_ids: []
-  note: 旧展开版池排空统一体未实现；列为 OPEN（随池角色声明式实现一并补齐）
-  gap_note: 旧展开版池排空统一体未实现；列为 OPEN（随池角色声明式实现一并补齐）
+  disposition: replaced-config
+  equivalence: declarative-stage
+  replaced_by:
+  - v2/configs/signal-pool-life/project.yaml
+  - v2/configs/signal-pool-life/bodies/signal_pool/body.yaml
+  - v2/configs/signal-pool-life/streams/pool.signals.drain.yaml
+  - v2/configs/signal-pool-life/streams/pool.signals.yaml
+  - v2/resources/programs/trade_signal_pool.yaml
+  requirements:
+  - RQ-SIGNAL-POOL-DECLARATIVE-001
+  test_ids:
+  - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_lifecycle_candidate_enter_stay_expire_leave
+  - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_completion_and_boundary_are_green
+  note: 旧展开版池排空/观测子体（每次池变化后的全池快照输出 pool.signals.drain）→ trade_signal_pool Program
+    内置 drain 快照 emit 与 pool.signals.drain 流契约
 - path: v2/config-unfolded/bodies/signal_pool/body.yaml
   family: old-body-config
   old_capability: 旧统一体 signal_pool
-  disposition: open-gap
-  equivalence: open-gap
-  replaced_by: &id002 []
-  requirements: &id003 []
-  test_ids: &id004 []
-  note: 旧池角色统一体（capacity/stay 候选→入池→停留→到期→离开 + 内聚延迟命令队列）在新架构尚未实现，不得以 risk_gate 概念近似冒充等价；列为
-    OPEN 待声明式池实现
-  gap_note: 旧池角色统一体（capacity/stay 候选→入池→停留→到期→离开 + 内聚延迟命令队列）在新架构尚未实现，不得以 risk_gate
-    概念近似冒充等价；列为 OPEN 待声明式池实现
+  disposition: replaced-config
+  equivalence: declarative-stage
+  replaced_by: &id004
+  - v2/configs/signal-pool-life/project.yaml
+  - v2/configs/signal-pool-life/bodies/signal_pool/body.yaml
+  - v2/configs/signal-pool-life/bodies/market_feed/body.yaml
+  - v2/configs/signal-pool-life/streams/market.bars.yaml
+  - v2/configs/signal-pool-life/streams/pool.signals.yaml
+  - v2/configs/signal-pool-life/streams/pool.signals.drain.yaml
+  - v2/configs/signal-pool-life/streams/pool.signals.commands.yaml
+  - v2/configs/signal-pool-life/events/pool_command.yaml
+  - v2/configs/signal-pool-life/events/timer.yaml
+  - v2/resources/programs/trade_signal_pool.yaml
+  requirements: &id005
+  - RQ-SIGNAL-POOL-DECLARATIVE-001
+  test_ids: &id001
+  - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_lifecycle_candidate_enter_stay_expire_leave
+  - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_capacity_and_stay_parameters_are_enforced
+  - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_commands_defer_to_timer_boundary_and_evict_via_lifecycle
+  - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_completion_and_boundary_are_green
+  note: 旧池角色统一体（capacity/stay 候选→入池→停留→到期→离开 + 内聚延迟命令队列）→ signal-pool-life 纯声明式 Program
+    trade_signal_pool（含通用 if 控制流）
 - path: v2/config-unfolded/bodies/tick_source/body.yaml
   family: old-body-config
   old_capability: 旧统一体 tick_source
   disposition: replaced-config
   equivalence: declarative-stage
-  replaced_by: &id005
+  replaced_by: &id006
   - v2/configs/trading-life/project.yaml
   - v2/configs/trading-life/bodies/market_feed/body.yaml
   - v2/resources/programs/trade_market_feed.yaml
   - v2/configs/trading-life/events/timer.yaml
   - v2/engine/timer.py
-  requirements: &id006
+  requirements: &id007
   - RQ-TRADING-LIFE-DECLARATIVE-001
   - RQ-TIMER-T1-T7-001
-  test_ids: &id007
+  test_ids: &id008
   - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
   - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
   note: 旧定时源统一体 → trading-life market_feed 配置 + 引擎唯一定时器堆
@@ -541,12 +553,12 @@ entries:
   old_capability: 旧事件契约 bar_event
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: &id008
+  replaced_by: &id009
   - v2/configs/trading-life/events/timer.yaml
   - v2/resources/programs/trade_market_feed.yaml
-  requirements: &id009
+  requirements: &id010
   - RQ-TRADING-LIFE-DECLARATIVE-001
-  test_ids: &id010
+  test_ids: &id011
   - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
   - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
   note: 行情事件 → trading-life 周期 tick/行情流
@@ -555,11 +567,11 @@ entries:
   old_capability: 旧事件契约 bodies_generated
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: &id011
+  replaced_by: &id012
   - v2/meta/program_meta.py
-  requirements: &id012
+  requirements: &id013
   - RQ-PROGRAM-META-G6-001
-  test_ids: &id013
+  test_ids: &id014
   - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
   note: 生成事件 → ProgramMeta 产物
 - path: v2/config-unfolded/events/config_change.yaml
@@ -567,11 +579,11 @@ entries:
   old_capability: 旧事件契约 config_change
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: &id014
+  replaced_by: &id015
   - v2/meta/config_transaction.py
-  requirements: &id015
+  requirements: &id016
   - RQ-CONFIG-TRANSACTION-001
-  test_ids: &id016
+  test_ids: &id017
   - v2/tests/unified/test_p4_config_transaction.py::test_candidate_isolation_validation_atomic_publish_and_rollback
   note: 配置变更事件 → 配置事务
 - path: v2/config-unfolded/events/entity_delta.yaml
@@ -579,37 +591,45 @@ entries:
   old_capability: 旧事件契约 entity_delta
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: &id017
-  - v2/engine/bus.py
-  requirements: &id018
+  replaced_by: &id018
+  - v2/configs/entity-life/streams/entity.deltas.yaml
+  - v2/resources/programs/entity_delta_source.yaml
+  - v2/core/program_runtime.py
+  requirements: &id019
+  - RQ-ENTITY-LIFE-DECLARATIVE-001
   - RQ-EVENT-BUS-E1-E8-001
-  test_ids: &id019
-  - v2/tests/unified/test_p2_bus_e1_e8.py::test_e2_delta_baseline_mismatch_resync_and_generation_advances
-  note: 实体增量事件 → 总线 delta 语义
+  test_ids: &id020
+  - v2/tests/unified/test_entity_life_declarative.py::test_entity_life_delta_to_snapshot_recorder_pipeline_runs_cycle
+  - v2/tests/unified/test_entity_life_declarative.py::test_entity_life_completion_boundary_and_delta_baseline_contract
+  note: 实体增量事件 EntityDelta（delta 语义）→ entity-life entity.deltas 流 + delta_source Program
+    + 内核契约传播
 - path: v2/config-unfolded/events/entity_snapshot.yaml
   family: old-event-contract
   old_capability: 旧事件契约 entity_snapshot
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: &id020
+  replaced_by: &id021
+  - v2/configs/entity-life/streams/entity.snapshots.yaml
+  - v2/resources/programs/entity_snapshot_recorder.yaml
   - v2/engine/snapshot.py
-  - v2/core/snapshot_codec.py
-  requirements: &id021
+  requirements: &id022
+  - RQ-ENTITY-LIFE-DECLARATIVE-001
   - RQ-SNAPSHOT-TREE-PERSIST-001
-  test_ids: &id022
-  - v2/tests/unified/test_p2_snapshot_tree.py::test_parent_child_snapshot_tree_manifest_and_restore_on_new_engine
-  note: 实体快照事件 → 引擎字节快照
+  test_ids: &id023
+  - v2/tests/unified/test_entity_life_declarative.py::test_entity_life_delta_to_snapshot_recorder_pipeline_runs_cycle
+  - v2/tests/unified/test_entity_life_declarative.py::test_entity_life_snapshot_restore_preserves_materializer_and_recorder
+  note: 实体快照事件 → entity-life entity.snapshots 流 + snapshot_recorder Program + 引擎树形快照
 - path: v2/config-unfolded/events/factor_event.yaml
   family: old-event-contract
   old_capability: 旧事件契约 factor_event
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: &id023
+  replaced_by: &id024
   - v2/configs/trading-life/streams/factor.ma.yaml
   - v2/resources/programs/trade_factor_ma.yaml
-  requirements: &id024
+  requirements: &id025
   - RQ-TRADING-LIFE-DECLARATIVE-001
-  test_ids: &id025
+  test_ids: &id026
   - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
   - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
   note: 因子事件 → factor.ma
@@ -618,12 +638,12 @@ entries:
   old_capability: 旧事件契约 feedback_event
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: &id026
+  replaced_by: &id027
   - v2/configs/trading-life/streams/feedback.performance.yaml
   - v2/resources/programs/trade_feedback_delay.yaml
-  requirements: &id027
+  requirements: &id028
   - RQ-TRADING-LIFE-DECLARATIVE-001
-  test_ids: &id028
+  test_ids: &id029
   - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
   - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
   note: 反馈事件 → feedback.performance
@@ -632,12 +652,12 @@ entries:
   old_capability: 旧事件契约 order_event
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: &id029
+  replaced_by: &id030
   - v2/configs/trading-life/streams/trade.orders.yaml
   - v2/resources/programs/trade_order_book.yaml
-  requirements: &id030
+  requirements: &id031
   - RQ-TRADING-LIFE-DECLARATIVE-001
-  test_ids: &id031
+  test_ids: &id032
   - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
   - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
   note: 委托事件 → trade.orders
@@ -646,45 +666,56 @@ entries:
   old_capability: 旧事件契约 performance_event
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: &id032
+  replaced_by: &id033
   - v2/configs/trading-life/streams/trade.performance.yaml
   - v2/resources/programs/trade_performance_monitor.yaml
-  requirements: &id033
+  requirements: &id034
   - RQ-TRADING-LIFE-DECLARATIVE-001
-  test_ids: &id034
+  test_ids: &id035
   - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
   - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
   note: 绩效事件 → trade.performance
 - path: v2/config-unfolded/events/pool_command.yaml
   family: old-event-contract
   old_capability: 旧事件契约 pool_command
-  disposition: open-gap
-  equivalence: open-gap
-  replaced_by: &id035 []
-  requirements: &id036 []
-  test_ids: &id037 []
-  note: 旧信号池命令事件契约未在新架构实现；列为 OPEN
-  gap_note: 旧信号池命令事件契约未在新架构实现；列为 OPEN
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id036
+  - v2/configs/signal-pool-life/events/pool_command.yaml
+  - v2/configs/signal-pool-life/streams/pool.signals.commands.yaml
+  - v2/resources/programs/trade_signal_pool.yaml
+  requirements: &id037
+  - RQ-SIGNAL-POOL-DECLARATIVE-001
+  test_ids: &id038
+  - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_commands_defer_to_timer_boundary_and_evict_via_lifecycle
+  - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_completion_and_boundary_are_green
+  note: 旧信号池命令事件契约 PoolCommand → signal-pool-life pool_command 事件 + Program 定时边界生效/evict
+    生命周期
 - path: v2/config-unfolded/events/pool_event.yaml
   family: old-event-contract
   old_capability: 旧事件契约 pool_event
-  disposition: open-gap
-  equivalence: open-gap
-  replaced_by: &id038 []
-  requirements: &id039 []
-  test_ids: &id040 []
-  note: 旧信号池事件契约未在新架构实现；列为 OPEN
-  gap_note: 旧信号池事件契约未在新架构实现；列为 OPEN
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id039
+  - v2/configs/signal-pool-life/streams/pool.signals.yaml
+  - v2/configs/signal-pool-life/events/timer.yaml
+  - v2/resources/programs/trade_signal_pool.yaml
+  requirements: &id040
+  - RQ-SIGNAL-POOL-DECLARATIVE-001
+  test_ids: &id041
+  - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_lifecycle_candidate_enter_stay_expire_leave
+  - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_completion_and_boundary_are_green
+  note: 旧信号池事件契约 → signal-pool-life pool.signals 事件流（候选/入池/停留/到期/离开/evict）
 - path: v2/config-unfolded/events/render_frame.yaml
   family: old-event-contract
   old_capability: 旧事件契约 render_frame
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: &id041
+  replaced_by: &id042
   - v2/meta/render_frame.py
-  requirements: &id042
+  requirements: &id043
   - RQ-DOC-TXT-20261212-B6A88E
-  test_ids: &id043
+  test_ids: &id044
   - v2/tests/unified/test_p5_meta_visual_ownership.py::test_meta_ui_is_infinite_canvas_and_meta_fn_builds_incremental_frames_pure
   note: 渲染帧事件 → 增量渲染帧
 - path: v2/config-unfolded/events/runtime_sample.yaml
@@ -692,12 +723,12 @@ entries:
   old_capability: 旧事件契约 runtime_sample
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: &id044
+  replaced_by: &id045
   - v2/tools/program_workbench_app.py
   - v2/runtime/program_spawn.py
-  requirements: &id045
+  requirements: &id046
   - RQ-UI-REAL-WORKBENCH-001
-  test_ids: &id046
+  test_ids: &id047
   - v2/tests/unified/test_p3_program_spawn.py::test_spawn_program_from_config_dir_real_engine
   note: 运行样本事件 → 工作台运行样本/程序装配入口
 - path: v2/config-unfolded/events/signal_event.yaml
@@ -705,12 +736,12 @@ entries:
   old_capability: 旧事件契约 signal_event
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: &id047
+  replaced_by: &id048
   - v2/configs/trading-life/streams/trade.signals.yaml
   - v2/resources/programs/trade_alpha_signal.yaml
-  requirements: &id048
+  requirements: &id049
   - RQ-TRADING-LIFE-DECLARATIVE-001
-  test_ids: &id049
+  test_ids: &id050
   - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
   - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
   note: 信号事件 → trade.signals
@@ -719,12 +750,12 @@ entries:
   old_capability: 旧事件契约 timer_event
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: &id050
+  replaced_by: &id051
   - v2/configs/trading-life/events/timer.yaml
   - v2/engine/timer.py
-  requirements: &id051
+  requirements: &id052
   - RQ-TIMER-T1-T7-001
-  test_ids: &id052
+  test_ids: &id053
   - v2/tests/unified/test_p2_timer.py::test_cancel_only_target_body_and_kind
   note: 定时事件 → 配置 timer 事件 + 引擎唯一定时器堆
 - path: v2/config-unfolded/project.yaml
@@ -745,12 +776,12 @@ entries:
   old_capability: 旧流契约 dashboard.frames
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: &id053
+  replaced_by: &id054
   - v2/ui/program_workbench.html
   - v2/meta/visual.py
-  requirements: &id054
+  requirements: &id055
   - RQ-UI-REAL-WORKBENCH-001
-  test_ids: &id055
+  test_ids: &id056
   - v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
   note: 看板帧流 → 工作台真实画布渲染
 - path: v2/config-unfolded/streams/engine.runtime.yaml
@@ -758,12 +789,12 @@ entries:
   old_capability: 旧流契约 engine.runtime
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: &id056
+  replaced_by: &id057
   - v2/meta/visual.py
   - v2/tools/program_workbench_app.py
-  requirements: &id057
+  requirements: &id058
   - RQ-UI-REAL-WORKBENCH-001
-  test_ids: &id058
+  test_ids: &id059
   - v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
   note: 旧运行时流 → 工作台 state/runtime_view 真实引擎视图
 - path: v2/config-unfolded/streams/engine.to_bus.yaml
@@ -771,12 +802,12 @@ entries:
   old_capability: 旧流契约 engine.to_bus
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: &id059
+  replaced_by: &id060
   - v2/configs/trading-life/streams/engine.to_bus.yaml
-  requirements: &id060
+  requirements: &id061
   - RQ-TRADING-LIFE-DECLARATIVE-001
   - RQ-EVENT-BUS-E1-E8-001
-  test_ids: &id061
+  test_ids: &id062
   - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
   note: 引擎总线流 → trading-life engine.to_bus
 - path: v2/config-unfolded/streams/entity.deltas.yaml
@@ -784,37 +815,42 @@ entries:
   old_capability: 旧流契约 entity.deltas
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: &id062
-  - v2/engine/bus.py
-  - v2/engine/snapshot.py
-  requirements: &id063
+  replaced_by: &id063
+  - v2/configs/entity-life/streams/entity.deltas.yaml
+  - v2/resources/programs/entity_delta_source.yaml
+  requirements: &id064
+  - RQ-ENTITY-LIFE-DECLARATIVE-001
   - RQ-EVENT-BUS-E1-E8-001
-  test_ids: &id064
-  - v2/tests/unified/test_p2_bus_e1_e8.py::test_e2_delta_baseline_mismatch_resync_and_generation_advances
-  note: 实体增量流 → 总线 delta/resync 语义
+  test_ids: &id065
+  - v2/tests/unified/test_entity_life_declarative.py::test_entity_life_delta_to_snapshot_recorder_pipeline_runs_cycle
+  - v2/tests/unified/test_entity_life_declarative.py::test_entity_life_completion_boundary_and_delta_baseline_contract
+  note: 实体增量流契约（deltaBaseline/pendingCapacity）→ entity-life entity.deltas 流 + delta_source
+    Program；引擎总线传播 delta 基线并支持 resync
 - path: v2/config-unfolded/streams/entity.snapshots.yaml
   family: old-stream-contract
   old_capability: 旧流契约 entity.snapshots
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: &id065
-  - v2/engine/snapshot.py
-  - v2/core/snapshot_codec.py
-  requirements: &id066
+  replaced_by: &id066
+  - v2/configs/entity-life/streams/entity.snapshots.yaml
+  - v2/resources/programs/entity_snapshot_recorder.yaml
+  requirements: &id067
+  - RQ-ENTITY-LIFE-DECLARATIVE-001
   - RQ-SNAPSHOT-TREE-PERSIST-001
-  test_ids: &id067
-  - v2/tests/unified/test_p2_snapshot_tree.py::test_parent_child_snapshot_tree_manifest_and_restore_on_new_engine
-  note: 实体快照流 → 引擎字节级树形快照
+  test_ids: &id068
+  - v2/tests/unified/test_entity_life_declarative.py::test_entity_life_delta_to_snapshot_recorder_pipeline_runs_cycle
+  - v2/tests/unified/test_entity_life_declarative.py::test_entity_life_snapshot_restore_preserves_materializer_and_recorder
+  note: 实体快照流契约 → entity-life entity.snapshots 流 + snapshot_recorder Program/引擎树形快照
 - path: v2/config-unfolded/streams/exec.order.yaml
   family: old-stream-contract
   old_capability: 旧流契约 exec.order
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: &id068
+  replaced_by: &id069
   - v2/configs/trading-life/streams/trade.orders.yaml
-  requirements: &id069
+  requirements: &id070
   - RQ-TRADING-LIFE-DECLARATIVE-001
-  test_ids: &id070
+  test_ids: &id071
   - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
   - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
   note: 旧委托流 → trading-life trade.orders
@@ -823,11 +859,11 @@ entries:
   old_capability: 旧流契约 factor.ma20
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: &id071
+  replaced_by: &id072
   - v2/configs/trading-life/streams/factor.ma.yaml
-  requirements: &id072
+  requirements: &id073
   - RQ-TRADING-LIFE-DECLARATIVE-001
-  test_ids: &id073
+  test_ids: &id074
   - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
   - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
   note: 旧 20 日均线因子流 → trading-life factor.ma
@@ -836,11 +872,11 @@ entries:
   old_capability: 旧流契约 factor.perf
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: &id074
+  replaced_by: &id075
   - v2/configs/trading-life/streams/trade.performance.yaml
-  requirements: &id075
+  requirements: &id076
   - RQ-TRADING-LIFE-DECLARATIVE-001
-  test_ids: &id076
+  test_ids: &id077
   - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
   - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
   note: 旧绩效流 → trading-life trade.performance
@@ -849,11 +885,11 @@ entries:
   old_capability: 旧流契约 factor.signal
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: &id077
+  replaced_by: &id078
   - v2/configs/trading-life/streams/trade.signals.yaml
-  requirements: &id078
+  requirements: &id079
   - RQ-TRADING-LIFE-DECLARATIVE-001
-  test_ids: &id079
+  test_ids: &id080
   - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
   - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
   note: 旧信号流 → trading-life trade.signals
@@ -862,11 +898,11 @@ entries:
   old_capability: 旧流契约 feedback.signal
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: &id080
+  replaced_by: &id081
   - v2/configs/trading-life/streams/feedback.performance.yaml
-  requirements: &id081
+  requirements: &id082
   - RQ-TRADING-LIFE-DECLARATIVE-001
-  test_ids: &id082
+  test_ids: &id083
   - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
   - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
   note: 旧反馈流 → trading-life feedback.performance
@@ -875,11 +911,11 @@ entries:
   old_capability: 旧流契约 market.bars
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: &id083
+  replaced_by: &id084
   - v2/configs/trading-life/streams/market.bars.yaml
-  requirements: &id084
+  requirements: &id085
   - RQ-TRADING-LIFE-DECLARATIVE-001
-  test_ids: &id085
+  test_ids: &id086
   - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
   - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
   note: 行情流契约 → trading-life market.bars
@@ -888,11 +924,11 @@ entries:
   old_capability: 旧流契约 meta.bodies.generated
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: &id086
+  replaced_by: &id087
   - v2/meta/program_meta.py
-  requirements: &id087
+  requirements: &id088
   - RQ-PROGRAM-META-G6-001
-  test_ids: &id088
+  test_ids: &id089
   - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
   note: 旧生成统一体流 → ProgramMeta 确定性 JSON 产物
 - path: v2/config-unfolded/streams/meta.config.changes.yaml
@@ -900,11 +936,11 @@ entries:
   old_capability: 旧流契约 meta.config.changes
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: &id089
+  replaced_by: &id090
   - v2/meta/config_transaction.py
-  requirements: &id090
+  requirements: &id091
   - RQ-CONFIG-TRANSACTION-001
-  test_ids: &id091
+  test_ids: &id092
   - v2/tests/unified/test_p4_config_transaction.py::test_candidate_isolation_validation_atomic_publish_and_rollback
   note: 配置变更流 → 配置事务候选/原子发布
 - path: v2/config-unfolded/streams/meta.problems.yaml
@@ -912,13 +948,13 @@ entries:
   old_capability: 旧流契约 meta.problems
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: &id092
+  replaced_by: &id093
   - v2/meta/declarative_checks.py
   - v2/meta/boundary.py
-  requirements: &id093
+  requirements: &id094
   - RQ-RES-DECLARATIVE-ONLY-001
   - RQ-DOC-TXT-20261212-538578
-  test_ids: &id094
+  test_ids: &id095
   - v2/tests/unified/test_p4_resource_declarative_boundary.py::test_workbench_rejects_behavior_kind_and_checks_declarative_resources
   note: 问题流 → 声明式校验问题与三层结界
 - path: v2/config-unfolded/streams/meta.render.frames.yaml
@@ -926,43 +962,55 @@ entries:
   old_capability: 旧流契约 meta.render.frames
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: &id095
+  replaced_by: &id096
   - v2/meta/render_frame.py
-  requirements: &id096
+  requirements: &id097
   - RQ-DOC-TXT-20261212-B6A88E
-  test_ids: &id097
+  test_ids: &id098
   - v2/tests/unified/test_p5_meta_visual_ownership.py::test_meta_ui_is_infinite_canvas_and_meta_fn_builds_incremental_frames_pure
   note: 渲染帧流 → 元统一体增量渲染帧
 - path: v2/config-unfolded/streams/pool.signals.commands.yaml
   family: old-stream-contract
   old_capability: 旧流契约 pool.signals.commands
-  disposition: open-gap
-  equivalence: open-gap
-  replaced_by: &id098 []
-  requirements: &id099 []
-  test_ids: &id100 []
-  note: 旧信号池命令流契约未在新架构实现；列为 OPEN
-  gap_note: 旧信号池命令流契约未在新架构实现；列为 OPEN
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id099
+  - v2/configs/signal-pool-life/streams/pool.signals.commands.yaml
+  - v2/configs/signal-pool-life/events/pool_command.yaml
+  - v2/resources/programs/trade_signal_pool.yaml
+  requirements: &id100
+  - RQ-SIGNAL-POOL-DECLARATIVE-001
+  test_ids: &id101
+  - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_commands_defer_to_timer_boundary_and_evict_via_lifecycle
+  - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_completion_and_boundary_are_green
+  note: 旧信号池命令流契约 → signal-pool-life pool.signals.commands 流 + PoolCommand 事件 + Program
+    延迟队列
 - path: v2/config-unfolded/streams/pool.signals.drain.yaml
   family: old-stream-contract
   old_capability: 旧流契约 pool.signals.drain
-  disposition: open-gap
-  equivalence: open-gap
-  replaced_by: &id101 []
-  requirements: &id102 []
-  test_ids: &id103 []
-  note: 旧信号池排空流契约未在新架构实现；列为 OPEN
-  gap_note: 旧信号池排空流契约未在新架构实现；列为 OPEN
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id102
+  - v2/configs/signal-pool-life/streams/pool.signals.drain.yaml
+  - v2/resources/programs/trade_signal_pool.yaml
+  requirements: &id103
+  - RQ-SIGNAL-POOL-DECLARATIVE-001
+  test_ids: &id104
+  - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_lifecycle_candidate_enter_stay_expire_leave
+  - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_completion_and_boundary_are_green
+  note: 旧信号池排空流契约 → signal-pool-life pool.signals.drain 流 + Program drain 快照 emit
 - path: v2/config-unfolded/streams/pool.signals.yaml
   family: old-stream-contract
   old_capability: 旧流契约 pool.signals
-  disposition: open-gap
-  equivalence: open-gap
-  replaced_by: &id104 []
-  requirements: &id105 []
-  test_ids: &id106 []
-  note: 旧信号池流契约未在新架构实现；列为 OPEN
-  gap_note: 旧信号池流契约未在新架构实现；列为 OPEN
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id105
+  - v2/configs/signal-pool-life/streams/pool.signals.yaml
+  - v2/resources/programs/trade_signal_pool.yaml
+  requirements: &id106
+  - RQ-SIGNAL-POOL-DECLARATIVE-001
+  test_ids: *id001
+  note: 旧信号池事件流契约 → signal-pool-life pool.signals 流 + trade.signal_pool Program 五阶段事件
 - path: v2/config/bodies/dashboard_view/body.yaml
   family: old-body-config
   old_capability: 旧统一体 dashboard_view
@@ -1001,7 +1049,7 @@ entries:
   - v2/resources/programs/trade_feedback_delay.yaml
   requirements:
   - RQ-TRADING-LIFE-DECLARATIVE-001
-  test_ids: &id001
+  test_ids: &id002
   - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
   - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
   - v2/tests/unified/test_trading_life_declarative.py::test_trading_life_risk_gate_halts_on_drawdown_feedback
@@ -1022,28 +1070,39 @@ entries:
 - path: v2/config/bodies/delta.gen/body.yaml
   family: old-body-config
   old_capability: 旧统一体 delta.gen
-  disposition: open-gap
-  equivalence: open-gap
-  replaced_by: []
-  requirements: []
-  test_ids: []
-  note: 旧实体增量源统一体（定时产出 entity.deltas：upsert/touch/remove 载荷）未在新架构以声明式 Program 实现；列为
-    OPEN
-  gap_note: 旧实体增量源统一体（定时产出 entity.deltas：upsert/touch/remove 载荷）未在新架构以声明式 Program
-    实现；列为 OPEN
+  disposition: replaced-config
+  equivalence: declarative-stage
+  replaced_by:
+  - v2/configs/entity-life/project.yaml
+  - v2/configs/entity-life/bodies/delta_source/body.yaml
+  - v2/configs/entity-life/streams/entity.deltas.yaml
+  - v2/configs/entity-life/events/timer.yaml
+  - v2/resources/programs/entity_delta_source.yaml
+  requirements:
+  - RQ-ENTITY-LIFE-DECLARATIVE-001
+  - RQ-TIMER-T1-T7-001
+  test_ids:
+  - v2/tests/unified/test_entity_life_declarative.py::test_entity_life_delta_to_snapshot_recorder_pipeline_runs_cycle
+  - v2/tests/unified/test_entity_life_declarative.py::test_entity_life_completion_boundary_and_delta_baseline_contract
+  note: 旧实体增量源统一体（定时产出 entity.deltas：delta 语义 EntityDelta 含 base_generation）→ entity-life
+    声明式 delta_source 配置体 + entity.delta_source Program
 - path: v2/config/bodies/delta.gen/tests/tests.json
   family: old-body-tests
   old_capability: 旧统一体 delta.gen 的 tests.json 场景
   disposition: test-migrated
   equivalence: test-capability
   replaced_by:
-  - v2/runtime/test_body.py
-  - v2/runtime/test_registry.py
+  - v2/tests/unified/test_entity_life_declarative.py
+  - v2/resources/programs/entity_delta_source.yaml
+  - v2/resources/programs/entity_materializer.yaml
+  - v2/resources/programs/entity_snapshot_recorder.yaml
   requirements:
-  - RQ-TESTBODY-L1-L5-001
-  test_ids:
-  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
-  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+  - RQ-ENTITY-LIFE-DECLARATIVE-001
+  test_ids: &id003
+  - v2/tests/unified/test_entity_life_declarative.py::test_entity_life_delta_to_snapshot_recorder_pipeline_runs_cycle
+  - v2/tests/unified/test_entity_life_declarative.py::test_entity_life_completion_boundary_and_delta_baseline_contract
+  - v2/tests/unified/test_entity_life_declarative.py::test_entity_life_snapshot_restore_preserves_materializer_and_recorder
+  note: 旧 delta.gen tests.json 场景 → entity-life 声明式 Program selfTest 字段 + 行为测试
 - path: v2/config/bodies/exec.order/body.yaml
   family: old-body-config
   old_capability: 旧统一体 exec.order
@@ -1055,7 +1114,7 @@ entries:
   - v2/resources/programs/trade_order_book.yaml
   requirements:
   - RQ-TRADING-LIFE-DECLARATIVE-001
-  test_ids: *id001
+  test_ids: *id002
   note: 旧下单执行统一体 → trading-life order_book 声明式撮合
 - path: v2/config/bodies/exec.order/tests/tests.json
   family: old-body-tests
@@ -1081,7 +1140,7 @@ entries:
   - v2/resources/programs/trade_performance_monitor.yaml
   requirements:
   - RQ-TRADING-LIFE-DECLARATIVE-001
-  test_ids: *id001
+  test_ids: *id002
   note: 旧绩效因子统一体 → trading-life performance_monitor
 - path: v2/config/bodies/factor.perf/tests/tests.json
   family: old-body-tests
@@ -1107,7 +1166,7 @@ entries:
   - v2/resources/programs/trade_factor_ma.yaml
   requirements:
   - RQ-TRADING-LIFE-DECLARATIVE-001
-  test_ids: *id001
+  test_ids: *id002
   note: 旧因子计算统一体 → trading-life factor_ma 声明式 Program
 - path: v2/config/bodies/factor_calc/tests/tests.json
   family: old-body-tests
@@ -1125,51 +1184,67 @@ entries:
 - path: v2/config/bodies/materializer.record/body.yaml
   family: old-body-config
   old_capability: 旧统一体 materializer.record
-  disposition: open-gap
-  equivalence: open-gap
-  replaced_by: []
-  requirements: []
-  test_ids: []
-  note: 旧物化记录汇（订阅 entity.snapshots 留存字节串供 S8 回放比对）未在新架构以声明式统一体实现；列为 OPEN
-  gap_note: 旧物化记录汇（订阅 entity.snapshots 留存字节串供 S8 回放比对）未在新架构以声明式统一体实现；列为 OPEN
+  disposition: replaced-config
+  equivalence: declarative-stage
+  replaced_by:
+  - v2/configs/entity-life/project.yaml
+  - v2/configs/entity-life/bodies/snapshot_recorder/body.yaml
+  - v2/configs/entity-life/streams/entity.snapshots.yaml
+  - v2/resources/programs/entity_snapshot_recorder.yaml
+  requirements:
+  - RQ-ENTITY-LIFE-DECLARATIVE-001
+  - RQ-SNAPSHOT-TREE-PERSIST-001
+  test_ids:
+  - v2/tests/unified/test_entity_life_declarative.py::test_entity_life_delta_to_snapshot_recorder_pipeline_runs_cycle
+  - v2/tests/unified/test_entity_life_declarative.py::test_entity_life_snapshot_restore_preserves_materializer_and_recorder
+  note: 旧物化记录汇（订阅 entity.snapshots 留存供回放比对）→ entity-life 声明式 snapshot_recorder 配置体
+    + entity.snapshot_recorder Program（随引擎快照恢复逐字段保持）
 - path: v2/config/bodies/materializer.record/tests/tests.json
   family: old-body-tests
   old_capability: 旧统一体 materializer.record 的 tests.json 场景
   disposition: test-migrated
   equivalence: test-capability
   replaced_by:
-  - v2/runtime/test_body.py
-  - v2/runtime/test_registry.py
+  - v2/tests/unified/test_entity_life_declarative.py
+  - v2/resources/programs/entity_delta_source.yaml
+  - v2/resources/programs/entity_materializer.yaml
+  - v2/resources/programs/entity_snapshot_recorder.yaml
   requirements:
-  - RQ-TESTBODY-L1-L5-001
-  test_ids:
-  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
-  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+  - RQ-ENTITY-LIFE-DECLARATIVE-001
+  test_ids: *id003
+  note: 旧 materializer.record tests.json 场景 → entity-life 声明式 Program selfTest 字段
+    + 行为测试
 - path: v2/config/bodies/materializer/body.yaml
   family: old-body-config
   old_capability: 旧统一体 materializer
-  disposition: open-gap
-  equivalence: open-gap
-  replaced_by: []
-  requirements: []
-  test_ids: []
-  note: 旧物化器（entity.deltas→entity.snapshots 实体表物化、逐 delta 快照）未在新架构实现；引擎总线仅有流级 delta
-    baseline/resync，不得以 position_account 概念近似冒充等价；列为 OPEN
-  gap_note: 旧物化器（entity.deltas→entity.snapshots 实体表物化、逐 delta 快照）未在新架构实现；引擎总线仅有流级
-    delta baseline/resync，不得以 position_account 概念近似冒充等价；列为 OPEN
+  disposition: replaced-config
+  equivalence: declarative-stage
+  replaced_by:
+  - v2/configs/entity-life/project.yaml
+  - v2/configs/entity-life/bodies/materializer/body.yaml
+  - v2/configs/entity-life/streams/entity.deltas.yaml
+  - v2/configs/entity-life/streams/entity.snapshots.yaml
+  - v2/resources/programs/entity_materializer.yaml
+  requirements:
+  - RQ-ENTITY-LIFE-DECLARATIVE-001
+  - RQ-EVENT-BUS-E1-E8-001
+  test_ids: *id003
+  note: 旧物化器（entity.deltas→entity.snapshots 实体表物化、逐 delta 快照）→ entity-life 声明式 materializer
+    配置体 + entity.materializer Program（delta baseline 契约传播）
 - path: v2/config/bodies/materializer/tests/tests.json
   family: old-body-tests
   old_capability: 旧统一体 materializer 的 tests.json 场景
   disposition: test-migrated
   equivalence: test-capability
   replaced_by:
-  - v2/runtime/test_body.py
-  - v2/runtime/test_registry.py
+  - v2/tests/unified/test_entity_life_declarative.py
+  - v2/resources/programs/entity_delta_source.yaml
+  - v2/resources/programs/entity_materializer.yaml
+  - v2/resources/programs/entity_snapshot_recorder.yaml
   requirements:
-  - RQ-TESTBODY-L1-L5-001
-  test_ids:
-  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
-  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+  - RQ-ENTITY-LIFE-DECLARATIVE-001
+  test_ids: *id003
+  note: 旧 materializer tests.json 场景 → entity-life 声明式 Program selfTest 字段 + 行为测试
 - path: v2/config/bodies/meta.self/body.yaml
   family: old-body-config
   old_capability: 旧统一体 meta.self
@@ -1203,28 +1278,26 @@ entries:
 - path: v2/config/bodies/signal_pool/body.yaml
   family: old-body-config
   old_capability: 旧统一体 signal_pool
-  disposition: open-gap
-  equivalence: open-gap
-  replaced_by: *id002
-  requirements: *id003
-  test_ids: *id004
-  note: 旧池角色统一体（capacity/stay 候选→入池→停留→到期→离开 + 内聚延迟命令队列）在新架构尚未实现，不得以 risk_gate 概念近似冒充等价；列为
-    OPEN 待声明式池实现
-  gap_note: 旧池角色统一体（capacity/stay 候选→入池→停留→到期→离开 + 内聚延迟命令队列）在新架构尚未实现，不得以 risk_gate
-    概念近似冒充等价；列为 OPEN 待声明式池实现
+  disposition: replaced-config
+  equivalence: declarative-stage
+  replaced_by: *id004
+  requirements: *id005
+  test_ids: *id001
+  note: 旧池角色统一体（capacity/stay 候选→入池→停留→到期→离开 + 内聚延迟命令队列）→ signal-pool-life 纯声明式 Program
+    trade_signal_pool（含通用 if 控制流）
 - path: v2/config/bodies/signal_pool/tests/tests.json
   family: old-body-tests
   old_capability: 旧统一体 signal_pool 的 tests.json 场景
   disposition: test-migrated
   equivalence: test-capability
   replaced_by:
-  - v2/runtime/test_body.py
-  - v2/runtime/test_registry.py
+  - v2/tests/unified/test_signal_pool_declarative.py
+  - v2/resources/programs/trade_signal_pool.yaml
   requirements:
-  - RQ-TESTBODY-L1-L5-001
-  test_ids:
-  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
-  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+  - RQ-SIGNAL-POOL-DECLARATIVE-001
+  test_ids: *id001
+  note: 旧 signal_pool tests.json 场景 → trade.signal_pool Program selfTest 字段 + signal-pool-life
+    行为测试
 - path: v2/config/bodies/sink.factor/body.yaml
   family: old-body-config
   old_capability: 旧统一体 sink.factor
@@ -1236,7 +1309,7 @@ entries:
   - v2/configs/trading-life/bodies/feedback_delay/body.yaml
   requirements:
   - RQ-TRADING-LIFE-DECLARATIVE-001
-  test_ids: *id001
+  test_ids: *id002
   note: 旧因子汇 → performance_monitor 产出 feedback.performance 回灌
 - path: v2/config/bodies/sink.factor/tests/tests.json
   family: old-body-tests
@@ -1262,7 +1335,7 @@ entries:
   - v2/resources/programs/trade_alpha_signal.yaml
   requirements:
   - RQ-TRADING-LIFE-DECLARATIVE-001
-  test_ids: *id001
+  test_ids: *id002
   note: 旧信号源统一体 → trading-life alpha_signal 声明式 Program
 - path: v2/config/bodies/src.signal/tests/tests.json
   family: old-body-tests
@@ -1338,9 +1411,9 @@ entries:
   old_capability: 旧统一体 tick_source
   disposition: replaced-config
   equivalence: declarative-stage
-  replaced_by: *id005
-  requirements: *id006
-  test_ids: *id007
+  replaced_by: *id006
+  requirements: *id007
+  test_ids: *id008
   note: 旧定时源统一体 → trading-life market_feed 配置 + 引擎唯一定时器堆
 - path: v2/config/bodies/tick_source/tests/tests.json
   family: old-body-tests
@@ -1418,27 +1491,27 @@ entries:
   old_capability: 旧事件契约 bar_event
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id008
-  requirements: *id009
-  test_ids: *id010
+  replaced_by: *id009
+  requirements: *id010
+  test_ids: *id011
   note: 行情事件 → trading-life 周期 tick/行情流
 - path: v2/config/events/bodies_generated.yaml
   family: old-event-contract
   old_capability: 旧事件契约 bodies_generated
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id011
-  requirements: *id012
-  test_ids: *id013
+  replaced_by: *id012
+  requirements: *id013
+  test_ids: *id014
   note: 生成事件 → ProgramMeta 产物
 - path: v2/config/events/config_change.yaml
   family: old-event-contract
   old_capability: 旧事件契约 config_change
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id014
-  requirements: *id015
-  test_ids: *id016
+  replaced_by: *id015
+  requirements: *id016
+  test_ids: *id017
   note: 配置变更事件 → 配置事务
 - path: v2/config/events/designer_command.yaml
   family: old-event-contract
@@ -1470,75 +1543,75 @@ entries:
   old_capability: 旧事件契约 entity_delta
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id017
-  requirements: *id018
-  test_ids: *id019
-  note: 实体增量事件 → 总线 delta 语义
+  replaced_by: *id018
+  requirements: *id019
+  test_ids: *id020
+  note: 实体增量事件 EntityDelta（delta 语义）→ entity-life entity.deltas 流 + delta_source Program
+    + 内核契约传播
 - path: v2/config/events/entity_snapshot.yaml
   family: old-event-contract
   old_capability: 旧事件契约 entity_snapshot
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id020
-  requirements: *id021
-  test_ids: *id022
-  note: 实体快照事件 → 引擎字节快照
+  replaced_by: *id021
+  requirements: *id022
+  test_ids: *id023
+  note: 实体快照事件 → entity-life entity.snapshots 流 + snapshot_recorder Program + 引擎树形快照
 - path: v2/config/events/factor_event.yaml
   family: old-event-contract
   old_capability: 旧事件契约 factor_event
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id023
-  requirements: *id024
-  test_ids: *id025
+  replaced_by: *id024
+  requirements: *id025
+  test_ids: *id026
   note: 因子事件 → factor.ma
 - path: v2/config/events/feedback_event.yaml
   family: old-event-contract
   old_capability: 旧事件契约 feedback_event
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id026
-  requirements: *id027
-  test_ids: *id028
+  replaced_by: *id027
+  requirements: *id028
+  test_ids: *id029
   note: 反馈事件 → feedback.performance
 - path: v2/config/events/order_event.yaml
   family: old-event-contract
   old_capability: 旧事件契约 order_event
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id029
-  requirements: *id030
-  test_ids: *id031
+  replaced_by: *id030
+  requirements: *id031
+  test_ids: *id032
   note: 委托事件 → trade.orders
 - path: v2/config/events/performance_event.yaml
   family: old-event-contract
   old_capability: 旧事件契约 performance_event
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id032
-  requirements: *id033
-  test_ids: *id034
+  replaced_by: *id033
+  requirements: *id034
+  test_ids: *id035
   note: 绩效事件 → trade.performance
 - path: v2/config/events/pool_command.yaml
   family: old-event-contract
   old_capability: 旧事件契约 pool_command
-  disposition: open-gap
-  equivalence: open-gap
-  replaced_by: *id035
-  requirements: *id036
-  test_ids: *id037
-  note: 旧信号池命令事件契约未在新架构实现；列为 OPEN
-  gap_note: 旧信号池命令事件契约未在新架构实现；列为 OPEN
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id036
+  requirements: *id037
+  test_ids: *id038
+  note: 旧信号池命令事件契约 PoolCommand → signal-pool-life pool_command 事件 + Program 定时边界生效/evict
+    生命周期
 - path: v2/config/events/pool_event.yaml
   family: old-event-contract
   old_capability: 旧事件契约 pool_event
-  disposition: open-gap
-  equivalence: open-gap
-  replaced_by: *id038
-  requirements: *id039
-  test_ids: *id040
-  note: 旧信号池事件契约未在新架构实现；列为 OPEN
-  gap_note: 旧信号池事件契约未在新架构实现；列为 OPEN
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id039
+  requirements: *id040
+  test_ids: *id041
+  note: 旧信号池事件契约 → signal-pool-life pool.signals 事件流（候选/入池/停留/到期/离开/evict）
 - path: v2/config/events/registry_command.yaml
   family: old-event-contract
   old_capability: 旧事件契约 registry_command
@@ -1568,45 +1641,45 @@ entries:
   old_capability: 旧事件契约 render_frame
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id041
-  requirements: *id042
-  test_ids: *id043
+  replaced_by: *id042
+  requirements: *id043
+  test_ids: *id044
   note: 渲染帧事件 → 增量渲染帧
 - path: v2/config/events/runtime_sample.yaml
   family: old-event-contract
   old_capability: 旧事件契约 runtime_sample
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id044
-  requirements: *id045
-  test_ids: *id046
+  replaced_by: *id045
+  requirements: *id046
+  test_ids: *id047
   note: 运行样本事件 → 工作台运行样本/程序装配入口
 - path: v2/config/events/signal_event.yaml
   family: old-event-contract
   old_capability: 旧事件契约 signal_event
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id047
-  requirements: *id048
-  test_ids: *id049
+  replaced_by: *id048
+  requirements: *id049
+  test_ids: *id050
   note: 信号事件 → trade.signals
 - path: v2/config/events/timer_event.yaml
   family: old-event-contract
   old_capability: 旧事件契约 timer_event
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id050
-  requirements: *id051
-  test_ids: *id052
+  replaced_by: *id051
+  requirements: *id052
+  test_ids: *id053
   note: 定时事件 → 配置 timer 事件 + 引擎唯一定时器堆
 - path: v2/config/streams/dashboard.frames.yaml
   family: old-stream-contract
   old_capability: 旧流契约 dashboard.frames
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id053
-  requirements: *id054
-  test_ids: *id055
+  replaced_by: *id054
+  requirements: *id055
+  test_ids: *id056
   note: 看板帧流 → 工作台真实画布渲染
 - path: v2/config/streams/designer.commands.yaml
   family: old-stream-contract
@@ -1641,157 +1714,156 @@ entries:
   old_capability: 旧流契约 engine.runtime
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id056
-  requirements: *id057
-  test_ids: *id058
+  replaced_by: *id057
+  requirements: *id058
+  test_ids: *id059
   note: 旧运行时流 → 工作台 state/runtime_view 真实引擎视图
 - path: v2/config/streams/engine.to_bus.yaml
   family: old-stream-contract
   old_capability: 旧流契约 engine.to_bus
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id059
-  requirements: *id060
-  test_ids: *id061
+  replaced_by: *id060
+  requirements: *id061
+  test_ids: *id062
   note: 引擎总线流 → trading-life engine.to_bus
 - path: v2/config/streams/entity.deltas.yaml
   family: old-stream-contract
   old_capability: 旧流契约 entity.deltas
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id062
-  requirements: *id063
-  test_ids: *id064
-  note: 实体增量流 → 总线 delta/resync 语义
+  replaced_by: *id063
+  requirements: *id064
+  test_ids: *id065
+  note: 实体增量流契约（deltaBaseline/pendingCapacity）→ entity-life entity.deltas 流 + delta_source
+    Program；引擎总线传播 delta 基线并支持 resync
 - path: v2/config/streams/entity.snapshots.yaml
   family: old-stream-contract
   old_capability: 旧流契约 entity.snapshots
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id065
-  requirements: *id066
-  test_ids: *id067
-  note: 实体快照流 → 引擎字节级树形快照
+  replaced_by: *id066
+  requirements: *id067
+  test_ids: *id068
+  note: 实体快照流契约 → entity-life entity.snapshots 流 + snapshot_recorder Program/引擎树形快照
 - path: v2/config/streams/exec.order.yaml
   family: old-stream-contract
   old_capability: 旧流契约 exec.order
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id068
-  requirements: *id069
-  test_ids: *id070
+  replaced_by: *id069
+  requirements: *id070
+  test_ids: *id071
   note: 旧委托流 → trading-life trade.orders
 - path: v2/config/streams/factor.ma20.yaml
   family: old-stream-contract
   old_capability: 旧流契约 factor.ma20
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id071
-  requirements: *id072
-  test_ids: *id073
+  replaced_by: *id072
+  requirements: *id073
+  test_ids: *id074
   note: 旧 20 日均线因子流 → trading-life factor.ma
 - path: v2/config/streams/factor.perf.yaml
   family: old-stream-contract
   old_capability: 旧流契约 factor.perf
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id074
-  requirements: *id075
-  test_ids: *id076
+  replaced_by: *id075
+  requirements: *id076
+  test_ids: *id077
   note: 旧绩效流 → trading-life trade.performance
 - path: v2/config/streams/factor.signal.yaml
   family: old-stream-contract
   old_capability: 旧流契约 factor.signal
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id077
-  requirements: *id078
-  test_ids: *id079
+  replaced_by: *id078
+  requirements: *id079
+  test_ids: *id080
   note: 旧信号流 → trading-life trade.signals
 - path: v2/config/streams/feedback.signal.yaml
   family: old-stream-contract
   old_capability: 旧流契约 feedback.signal
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id080
-  requirements: *id081
-  test_ids: *id082
+  replaced_by: *id081
+  requirements: *id082
+  test_ids: *id083
   note: 旧反馈流 → trading-life feedback.performance
 - path: v2/config/streams/market.bars.yaml
   family: old-stream-contract
   old_capability: 旧流契约 market.bars
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id083
-  requirements: *id084
-  test_ids: *id085
+  replaced_by: *id084
+  requirements: *id085
+  test_ids: *id086
   note: 行情流契约 → trading-life market.bars
 - path: v2/config/streams/meta.bodies.generated.yaml
   family: old-stream-contract
   old_capability: 旧流契约 meta.bodies.generated
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id086
-  requirements: *id087
-  test_ids: *id088
+  replaced_by: *id087
+  requirements: *id088
+  test_ids: *id089
   note: 旧生成统一体流 → ProgramMeta 确定性 JSON 产物
 - path: v2/config/streams/meta.config.changes.yaml
   family: old-stream-contract
   old_capability: 旧流契约 meta.config.changes
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id089
-  requirements: *id090
-  test_ids: *id091
+  replaced_by: *id090
+  requirements: *id091
+  test_ids: *id092
   note: 配置变更流 → 配置事务候选/原子发布
 - path: v2/config/streams/meta.problems.yaml
   family: old-stream-contract
   old_capability: 旧流契约 meta.problems
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id092
-  requirements: *id093
-  test_ids: *id094
+  replaced_by: *id093
+  requirements: *id094
+  test_ids: *id095
   note: 问题流 → 声明式校验问题与三层结界
 - path: v2/config/streams/meta.render.frames.yaml
   family: old-stream-contract
   old_capability: 旧流契约 meta.render.frames
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id095
-  requirements: *id096
-  test_ids: *id097
+  replaced_by: *id096
+  requirements: *id097
+  test_ids: *id098
   note: 渲染帧流 → 元统一体增量渲染帧
 - path: v2/config/streams/pool.signals.commands.yaml
   family: old-stream-contract
   old_capability: 旧流契约 pool.signals.commands
-  disposition: open-gap
-  equivalence: open-gap
-  replaced_by: *id098
-  requirements: *id099
-  test_ids: *id100
-  note: 旧信号池命令流契约未在新架构实现；列为 OPEN
-  gap_note: 旧信号池命令流契约未在新架构实现；列为 OPEN
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id099
+  requirements: *id100
+  test_ids: *id101
+  note: 旧信号池命令流契约 → signal-pool-life pool.signals.commands 流 + PoolCommand 事件 + Program
+    延迟队列
 - path: v2/config/streams/pool.signals.drain.yaml
   family: old-stream-contract
   old_capability: 旧流契约 pool.signals.drain
-  disposition: open-gap
-  equivalence: open-gap
-  replaced_by: *id101
-  requirements: *id102
-  test_ids: *id103
-  note: 旧信号池排空流契约未在新架构实现；列为 OPEN
-  gap_note: 旧信号池排空流契约未在新架构实现；列为 OPEN
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id102
+  requirements: *id103
+  test_ids: *id104
+  note: 旧信号池排空流契约 → signal-pool-life pool.signals.drain 流 + Program drain 快照 emit
 - path: v2/config/streams/pool.signals.yaml
   family: old-stream-contract
   old_capability: 旧流契约 pool.signals
-  disposition: open-gap
-  equivalence: open-gap
-  replaced_by: *id104
-  requirements: *id105
-  test_ids: *id106
-  note: 旧信号池流契约未在新架构实现；列为 OPEN
-  gap_note: 旧信号池流契约未在新架构实现；列为 OPEN
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id105
+  requirements: *id106
+  test_ids: *id001
+  note: 旧信号池事件流契约 → signal-pool-life pool.signals 流 + trade.signal_pool Program 五阶段事件
 - path: v2/config/streams/registry.commands.yaml
   family: old-stream-contract
   old_capability: 旧流契约 registry.commands
@@ -2444,7 +2516,7 @@ entries:
   - v2/resources/programs/trade_alpha_signal.yaml
   requirements:
   - RQ-TRADING-LIFE-DECLARATIVE-001
-  test_ids: *id001
+  test_ids: *id002
   note: 旧交易实例 alpha_signal → 新 trading-life 声明式 alpha_signal
 - path: v2/systems/trading-life/config/bodies/alpha_signal/tests/tests.json
   family: old-body-tests
@@ -2470,7 +2542,7 @@ entries:
   - v2/resources/programs/trade_factor_ma.yaml
   requirements:
   - RQ-TRADING-LIFE-DECLARATIVE-001
-  test_ids: *id001
+  test_ids: *id002
   note: 旧交易实例 factor_ma → 新 trading-life 声明式 factor_ma
 - path: v2/systems/trading-life/config/bodies/factor_ma/tests/tests.json
   family: old-body-tests
@@ -2496,7 +2568,7 @@ entries:
   - v2/resources/programs/trade_feedback_delay.yaml
   requirements:
   - RQ-TRADING-LIFE-DECLARATIVE-001
-  test_ids: *id001
+  test_ids: *id002
   note: 旧交易实例 feedback_delay → 新 trading-life 声明式 feedback_delay
 - path: v2/systems/trading-life/config/bodies/feedback_delay/tests/tests.json
   family: old-body-tests
@@ -2522,7 +2594,7 @@ entries:
   - v2/resources/programs/trade_market_feed.yaml
   requirements:
   - RQ-TRADING-LIFE-DECLARATIVE-001
-  test_ids: *id001
+  test_ids: *id002
   note: 旧交易实例 market_feed → 新 trading-life 声明式 market_feed
 - path: v2/systems/trading-life/config/bodies/market_feed/tests/tests.json
   family: old-body-tests
@@ -2570,7 +2642,7 @@ entries:
   - v2/resources/programs/trade_order_book.yaml
   requirements:
   - RQ-TRADING-LIFE-DECLARATIVE-001
-  test_ids: *id001
+  test_ids: *id002
   note: 旧交易实例 order_book → 新 trading-life 声明式 order_book
 - path: v2/systems/trading-life/config/bodies/order_book/tests/tests.json
   family: old-body-tests
@@ -2596,7 +2668,7 @@ entries:
   - v2/resources/programs/trade_performance_monitor.yaml
   requirements:
   - RQ-TRADING-LIFE-DECLARATIVE-001
-  test_ids: *id001
+  test_ids: *id002
   note: 旧交易实例 performance_monitor → 新 trading-life 声明式 performance_monitor
 - path: v2/systems/trading-life/config/bodies/performance_monitor/tests/tests.json
   family: old-body-tests
@@ -2622,7 +2694,7 @@ entries:
   - v2/resources/programs/trade_position_account.yaml
   requirements:
   - RQ-TRADING-LIFE-DECLARATIVE-001
-  test_ids: *id001
+  test_ids: *id002
   note: 旧交易实例 position_account → 新 trading-life 声明式 position_account
 - path: v2/systems/trading-life/config/bodies/position_account/tests/tests.json
   family: old-body-tests
@@ -2648,7 +2720,7 @@ entries:
   - v2/resources/programs/trade_risk_gate.yaml
   requirements:
   - RQ-TRADING-LIFE-DECLARATIVE-001
-  test_ids: *id001
+  test_ids: *id002
   note: 旧交易实例 risk_gate → 新 trading-life 声明式 risk_gate
 - path: v2/systems/trading-life/config/bodies/risk_gate/tests/tests.json
   family: old-body-tests
@@ -2748,18 +2820,18 @@ entries:
   old_capability: 旧事件契约 bar_event
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id008
-  requirements: *id009
-  test_ids: *id010
+  replaced_by: *id009
+  requirements: *id010
+  test_ids: *id011
   note: 行情事件 → trading-life 周期 tick/行情流
 - path: v2/systems/trading-life/config/events/config_change.yaml
   family: old-event-contract
   old_capability: 旧事件契约 config_change
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id014
-  requirements: *id015
-  test_ids: *id016
+  replaced_by: *id015
+  requirements: *id016
+  test_ids: *id017
   note: 配置变更事件 → 配置事务
 - path: v2/systems/trading-life/config/events/designer_command.yaml
   family: old-event-contract
@@ -2784,18 +2856,18 @@ entries:
   old_capability: 旧事件契约 factor_event
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id023
-  requirements: *id024
-  test_ids: *id025
+  replaced_by: *id024
+  requirements: *id025
+  test_ids: *id026
   note: 因子事件 → factor.ma
 - path: v2/systems/trading-life/config/events/feedback_event.yaml
   family: old-event-contract
   old_capability: 旧事件契约 feedback_event
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id026
-  requirements: *id027
-  test_ids: *id028
+  replaced_by: *id027
+  requirements: *id028
+  test_ids: *id029
   note: 反馈事件 → feedback.performance
 - path: v2/systems/trading-life/config/events/fill_event.yaml
   family: old-event-contract
@@ -2816,18 +2888,18 @@ entries:
   old_capability: 旧事件契约 order_event
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id029
-  requirements: *id030
-  test_ids: *id031
+  replaced_by: *id030
+  requirements: *id031
+  test_ids: *id032
   note: 委托事件 → trade.orders
 - path: v2/systems/trading-life/config/events/performance_event.yaml
   family: old-event-contract
   old_capability: 旧事件契约 performance_event
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id032
-  requirements: *id033
-  test_ids: *id034
+  replaced_by: *id033
+  requirements: *id034
+  test_ids: *id035
   note: 绩效事件 → trade.performance
 - path: v2/systems/trading-life/config/events/registry_command.yaml
   family: old-event-contract
@@ -2852,36 +2924,36 @@ entries:
   old_capability: 旧事件契约 render_frame
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id041
-  requirements: *id042
-  test_ids: *id043
+  replaced_by: *id042
+  requirements: *id043
+  test_ids: *id044
   note: 渲染帧事件 → 增量渲染帧
 - path: v2/systems/trading-life/config/events/runtime_sample.yaml
   family: old-event-contract
   old_capability: 旧事件契约 runtime_sample
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id044
-  requirements: *id045
-  test_ids: *id046
+  replaced_by: *id045
+  requirements: *id046
+  test_ids: *id047
   note: 运行样本事件 → 工作台运行样本/程序装配入口
 - path: v2/systems/trading-life/config/events/signal_event.yaml
   family: old-event-contract
   old_capability: 旧事件契约 signal_event
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id047
-  requirements: *id048
-  test_ids: *id049
+  replaced_by: *id048
+  requirements: *id049
+  test_ids: *id050
   note: 信号事件 → trade.signals
 - path: v2/systems/trading-life/config/events/timer_event.yaml
   family: old-event-contract
   old_capability: 旧事件契约 timer_event
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id050
-  requirements: *id051
-  test_ids: *id052
+  replaced_by: *id051
+  requirements: *id052
+  test_ids: *id053
   note: 定时事件 → 配置 timer 事件 + 引擎唯一定时器堆
 - path: v2/systems/trading-life/config/project.yaml
   family: old-project-config
@@ -2918,18 +2990,18 @@ entries:
   old_capability: 旧流契约 engine.runtime
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id056
-  requirements: *id057
-  test_ids: *id058
+  replaced_by: *id057
+  requirements: *id058
+  test_ids: *id059
   note: 旧运行时流 → 工作台 state/runtime_view 真实引擎视图
 - path: v2/systems/trading-life/config/streams/engine.to_bus.yaml
   family: old-stream-contract
   old_capability: 旧流契约 engine.to_bus
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id059
-  requirements: *id060
-  test_ids: *id061
+  replaced_by: *id060
+  requirements: *id061
+  test_ids: *id062
   note: 引擎总线流 → trading-life engine.to_bus
 - path: v2/systems/trading-life/config/streams/exec.fills.yaml
   family: old-stream-contract
@@ -2975,45 +3047,45 @@ entries:
   old_capability: 旧流契约 market.bars
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id083
-  requirements: *id084
-  test_ids: *id085
+  replaced_by: *id084
+  requirements: *id085
+  test_ids: *id086
   note: 行情流契约 → trading-life market.bars
 - path: v2/systems/trading-life/config/streams/meta.bodies.generated.yaml
   family: old-stream-contract
   old_capability: 旧流契约 meta.bodies.generated
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id086
-  requirements: *id087
-  test_ids: *id088
+  replaced_by: *id087
+  requirements: *id088
+  test_ids: *id089
   note: 旧生成统一体流 → ProgramMeta 确定性 JSON 产物
 - path: v2/systems/trading-life/config/streams/meta.config.changes.yaml
   family: old-stream-contract
   old_capability: 旧流契约 meta.config.changes
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id089
-  requirements: *id090
-  test_ids: *id091
+  replaced_by: *id090
+  requirements: *id091
+  test_ids: *id092
   note: 配置变更流 → 配置事务候选/原子发布
 - path: v2/systems/trading-life/config/streams/meta.problems.yaml
   family: old-stream-contract
   old_capability: 旧流契约 meta.problems
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id092
-  requirements: *id093
-  test_ids: *id094
+  replaced_by: *id093
+  requirements: *id094
+  test_ids: *id095
   note: 问题流 → 声明式校验问题与三层结界
 - path: v2/systems/trading-life/config/streams/meta.render.frames.yaml
   family: old-stream-contract
   old_capability: 旧流契约 meta.render.frames
   disposition: replaced-config
   equivalence: direct-config
-  replaced_by: *id095
-  requirements: *id096
-  test_ids: *id097
+  replaced_by: *id096
+  requirements: *id097
+  test_ids: *id098
   note: 渲染帧流 → 元统一体增量渲染帧
 - path: v2/systems/trading-life/config/streams/registry.commands.yaml
   family: old-stream-contract
@@ -3440,12 +3512,12 @@ entries:
   old_capability: 旧测试 test_materializer.py
   disposition: test-migrated
   equivalence: test-capability
-  replaced_by: &id179
-  - v2/tests/unified/test_trading_life_declarative.py
-  requirements: &id180
-  - RQ-TRADING-LIFE-DECLARATIVE-001
-  test_ids: *id001
-  note: 旧交易管线环节测试 → 声明式交易生命管线行为测试
+  replaced_by:
+  - v2/tests/unified/test_entity_life_declarative.py
+  requirements:
+  - RQ-ENTITY-LIFE-DECLARATIVE-001
+  test_ids: *id003
+  note: 旧物化器测试 → entity-life 声明式 delta→snapshot→recorder 行为测试
 - path: v2/tests/test_meta_generation.py
   family: old-test
   old_capability: 旧测试 test_meta_generation.py
@@ -3947,10 +4019,12 @@ entries:
   old_capability: 旧测试 test_signal_pool.py
   disposition: test-migrated
   equivalence: test-capability
-  replaced_by: *id179
-  requirements: *id180
+  replaced_by:
+  - v2/tests/unified/test_signal_pool_declarative.py
+  requirements:
+  - RQ-SIGNAL-POOL-DECLARATIVE-001
   test_ids: *id001
-  note: 旧交易管线环节测试 → 声明式交易生命管线行为测试
+  note: 旧信号池测试 → signal-pool-life 声明式池生命周期行为测试
 - path: v2/tests/test_st2_six_names.py
   family: old-test
   old_capability: 旧测试 test_st2_six_names.py
@@ -3965,9 +4039,11 @@ entries:
   old_capability: 旧测试 test_stage1_vertical.py
   disposition: test-migrated
   equivalence: test-capability
-  replaced_by: *id179
-  requirements: *id180
-  test_ids: *id001
+  replaced_by: &id179
+  - v2/tests/unified/test_trading_life_declarative.py
+  requirements: &id180
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids: *id002
   note: 旧交易管线环节测试 → 声明式交易生命管线行为测试
 - path: v2/tests/test_stage2_delay_feedback.py
   family: old-test
@@ -3976,7 +4052,7 @@ entries:
   equivalence: test-capability
   replaced_by: *id179
   requirements: *id180
-  test_ids: *id001
+  test_ids: *id002
   note: 旧交易管线环节测试 → 声明式交易生命管线行为测试
 - path: v2/tests/test_stage2_delete.py
   family: old-test
@@ -4077,7 +4153,7 @@ entries:
   - v2/tests/unified/test_trading_life_declarative.py
   requirements:
   - RQ-TRADING-LIFE-DECLARATIVE-001
-  test_ids: *id001
+  test_ids: *id002
   note: 旧交易生命系统测试 → 声明式交易生命管线行为测试
 - path: v2/tests/test_ui_e2e_browser.py
   family: old-test
@@ -4565,7 +4641,7 @@ entries:
   - v2/tests/unified/test_trading_life_declarative.py
   requirements:
   - RQ-TRADING-LIFE-DECLARATIVE-001
-  test_ids: *id001
+  test_ids: *id002
   note: 旧交易系统校验脚本 → 声明式交易生命管线行为测试
 - path: v2/ui/viewport.py
   family: old-python-module
