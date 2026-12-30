@@ -2197,6 +2197,10 @@ requirements:
     assertion: page.locator('#proto-content .proto-chip').count() == 8
   - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
     assertion: page.locator('#proto-content .boundary-layer').count() >= 4
+  - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
+    assertion: '''"checks"'' in page.locator(''#proto-unit-detail'').inner_text()'
+  - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
+    assertion: page.locator('#inp-id').input_value() == 'guard'
 - requirement_id: RQ-RES-DECLARATIVE-ONLY-001
   doc: docs/deepseek_txt_20261209_23e3de.txt
   line_start: 249

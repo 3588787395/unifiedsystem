@@ -52,6 +52,7 @@ header h1{font-size:15px;margin:0 12px 0 0;color:#93c5fd}button{background:#1e3a
 #proto-box{width:min(1220px,94vw);max-height:92vh;overflow:auto;background:#020617;border:2px solid #38bdf8;border-radius:12px;padding:14px 18px;color:#e2e8f0;font-size:12px;box-shadow:0 12px 48px rgba(0,0,0,.65)}
 #proto-box .pm-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}#proto-box h2{font-size:17px;margin:0;color:#7dd3fc}
 .proto-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.proto-chip{padding:6px 8px;border-radius:6px;background:#0f172a;border:1px solid #334155}.proto-chip b{color:#93c5fd}
+.proto-chip.sel{border-color:#38bdf8;background:#172554}.bd-body{cursor:pointer;margin:2px 4px 2px 0;padding:3px 7px;border-radius:5px;background:#0f172a;border:1px solid #34d399;color:#d1fae5}.bd-body:hover{border-color:#fbbf24;color:#fde68a}#proto-unit-detail{white-space:pre-wrap;background:#0f172a;border:1px solid #334155;border-radius:6px;padding:6px 8px;margin:4px 0;max-height:76px;overflow:auto;color:#bae6fd;font:11px/1.4 monospace}
 #proto-boundary .boundary-layer{cursor:default;padding:8px}#proto-boundary .boundary-layer .boundary-layer{margin-top:6px}
 .bd-props{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.bd-prop{padding:2px 6px;border-radius:4px;background:#0f172a;border:1px solid #334155;color:#94a3b8}
 .pm-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}.pm-panel{background:#0f172a;border:1px solid #334155;border-radius:8px;padding:8px;line-height:1.55;white-space:pre-wrap}
@@ -112,7 +113,7 @@ header h1{font-size:15px;margin:0 12px 0 0;color:#93c5fd}button{background:#1e3a
   <pre id="protocol-panel" class="meta">协议统一体：—</pre></aside>
 </div><div id="ctxmenu"><div id="ctx-blank"><div class="ctxitem" id="ctx-new">新建统一体</div><div class="ctxitem" id="ctx-event">新建事件</div><div class="ctxitem" id="ctx-stream">新建流</div><div class="ctxitem" id="ctx-function">新建函数</div><div class="ctxitem" id="ctx-group">新建分组</div><div class="ctxitem" id="ctx-layer">新建层</div><div class="ctxitem" id="ctx-note">新建便签</div></div>
 <div id="ctx-card" style="display:none"><div class="ctxitem" id="ctx-card-fold">折叠/展开</div><div class="ctxitem" id="ctx-card-promote">提升为复合统一体</div><div class="ctxitem" id="ctx-card-demote">降合</div><div class="ctxitem" id="ctx-card-copy">复制</div><div class="ctxitem" id="ctx-card-disable">禁用/启用</div><div class="ctxitem" id="ctx-card-snapshot">查看快照</div><div class="ctxitem" id="ctx-card-problems">查看问题</div><div class="ctxitem" id="ctx-card-child">插入子体</div><div class="ctxitem" id="ctx-card-del">删除</div></div></div>
-<div id="proto-modal"><div id="proto-box"><div class="pm-head"><h2>协议统一体 · 三层结界（真实引擎 API 实时数据）</h2><button id="proto-close">关闭</button></div><div id="proto-content"></div></div></div>
+<div id="proto-modal"><div id="proto-box"><div class="pm-head"><h2>协议统一体 · 三层结界（真实引擎 API 实时数据）</h2><span><button id="proto-refresh">刷新真实数据</button> <button id="proto-close">关闭</button></span></div><div id="proto-content"></div></div></div>
 <div id="search-overlay"><input id="search-input" placeholder="全局搜索统一体/流/资源/审计… (Esc 关闭)"><div id="search-results"></div></div>
 <script>
 const $=id=>document.getElementById(id); let S={bodies:[],streams:[],plan:{units:[],subscriptions:[]},validation:{},runtime:{}};
@@ -250,16 +251,19 @@ async function runBoundaryPanel(){
  window.__protoObs={boundary:bd,protocols:pr,bootstrap:bs,completion:cp};
  const L=Object.fromEntries((bd.layers||[]).map(x=>[x.id,x]));
  const tag=(k,name)=>{const x=L[k]||{};return `<div class="bl-head">${name} ${x.ok?'✅通过':(x.skipped?'⏭跳过':'❌失败')}</div>`+(x.problems&&x.problems.length?`<div class="meta">${x.problems.map(p=>`${p.rule}: ${p.detail}`).join('<br>')}</div>`:'')};
- const pn=['designer','validator','compiler','renderer','dashboard','log','dynamic_graph','test_runner'];
+ const pn=Object.keys(pr.bodies||{});
  const counters=pr.counters||{};
- const props=Object.entries(bd.properties||{}).map(([k,v])=>`<span class="bd-prop"><b>${k}</b> 价${v.valence} ${v.direction} 记${v.memory?'有':'无'} 主${v.initiative?'有':'无'} 稳${v.stability?'稳':'不稳'} ${v.role}</span>`).join('');
- $('proto-content').innerHTML=`<b>协议统一体（同一引擎 ${Object.keys(pr.bodies||{}).length} 体）${pr.ok?' ✅ 全部在跑':' ❌ '+(pr.error||'')}</b>
- <div class="proto-grid">${pn.map(n=>`<div class="proto-chip"><b>${n}</b> · in=${counters[n]?.in??0} out=${counters[n]?.out??0}</div>`).join('')}</div>
+ const propEntries=Object.entries(bd.properties||{});
+ const props=propEntries.map(([k,v])=>`<span class="bd-prop"><b>${k}</b> 价${v.valence} ${v.direction} 记${v.memory?'有':'无'} 主${v.initiative?'有':'无'} 稳${v.stability?'稳':'不稳'} ${v.role}</span>`).join('');
+ const liveBodies=propEntries.map(([k])=>`<button class="bd-body" data-body="${k}" title="点击回到画布选中 ${k}">● ${k}</button>`).join('');
+ $('proto-content').innerHTML=`<b>协议统一体（同一引擎 ${pn.length} 体）${pr.ok?' ✅ 全部在跑':' ❌ '+(pr.error||'')}</b>
+ <div class="proto-grid">${pn.map(n=>`<button class="proto-chip" data-unit="${n}"><b>${n}</b> · in=${counters[n]?.in??0} out=${counters[n]?.out??0}</button>`).join('')}</div>
+ <div id="proto-unit-detail">点击任一协议统一体查看它在真实协议引擎里的实时 state（不是静态标签）</div>
  <div id="proto-boundary">
   <div class="boundary-layer boundary-canvas"><div class="bl-head">无穷画布（元统一体 ui）${bd.passed?' · 全部通过':' · 未通过'}</div>
-   <div class="boundary-layer boundary-protocol ${L.protocol?.ok?'ok':'bad'}">${tag('protocol','协议汽泡（第一层 · 最大）')}<div class="meta">容量 K=${L.protocol?.capacity?.K??'—'} L=${L.protocol?.capacity?.L??'—'} M=${L.protocol?.capacity?.M??'—'} N=${L.protocol?.capacity?.N??'—'}</div>
-    <div class="boundary-layer boundary-color ${L.colorbody?.ok?'ok':'bad'}">${tag('colorbody','色身（第二层 · 中）')}<div class="meta">8 个统一体性质:</div><div class="bd-props">${props}</div>
-     <div class="boundary-layer boundary-life ${L.life?.ok?'ok':'bad'}">${tag('life','生活环境（第三层 · 内）')}<div class="meta">生命周期检验: ${Object.entries(L.life?.tests||{}).map(([k,v])=>`${k}=${v?'✅':'❌'}`).join(' · ')}</div></div>
+   <div class="boundary-layer boundary-protocol ${L.protocol?.ok?'ok':'bad'}">${tag('protocol','协议汽泡（第一层 · 最大）')}<div class="meta">容量 K=${L.protocol?.capacity?.K??'—'} L=${L.protocol?.capacity?.L??'—'} M=${L.protocol?.capacity?.M??'—'} N=${L.protocol?.capacity?.N??'—'} · 真实协议引擎 ${pn.length} 体</div>
+    <div class="boundary-layer boundary-color ${L.colorbody?.ok?'ok':'bad'}">${tag('colorbody','色身（第二层 · 中）')}<div class="meta">8 统一体性质由字段配置涌现:</div><div class="bd-props">${props}</div>
+     <div class="boundary-layer boundary-life ${L.life?.ok?'ok':'bad'}">${tag('life','生活环境（第三层 · 内）')}<div class="meta">生命周期检验: ${Object.entries(L.life?.tests||{}).map(([k,v])=>`${k}=${v?'✅':'❌'}`).join(' · ')}</div><div class="meta">生活在结界内的统一体（点击回到画布选中）:</div><div>${liveBodies}</div></div>
     </div>
    </div>
   </div>
@@ -268,10 +272,19 @@ async function runBoundaryPanel(){
 seed ${bs.seed_lines} 行 · ${['B1','B2','B3','B4'].map(k=>`${k} ${bs[k]?.ok?'✅':'❌'}`).join(' ')} · ${['C1','C2','C3','C4'].map(k=>`${k} ${bs.layers?.[k]?'✅':'❌'}`).join(' ')}</div>
  <div class="pm-panel"><b>完成六件事 ${cp.ok?'✅全绿':'❌未完成'}</b>
 ${(cp.checks||[]).map(x=>`${x.id} ${x.ok?'✅':'❌'} ${x.name} · ${x.detail||''}`).join('\n')}</div></div>`;
+ $('proto-content').querySelectorAll('.proto-chip').forEach(el=>el.onclick=()=>{
+  $('proto-content').querySelectorAll('.proto-chip').forEach(x=>x.classList.toggle('sel',x===el));
+  const u=el.dataset.unit;
+  $('proto-unit-detail').textContent=`协议统一体 ${u} · 实时 state（/api/protocols）：\n`+JSON.stringify(pr.bodies?.[u]??{},null,2);
+ });
+ $('proto-content').querySelectorAll('.bd-body').forEach(el=>el.onclick=()=>{
+  const bid=el.dataset.body; selected=null; $('proto-modal').style.display='none'; select(bid);
+ });
  $('proto-modal').style.display='flex';
  return {ok:!!(bd.passed&&pr.ok&&bs.ok&&cp.ok), boundary:bd, protocols:pr, bootstrap:bs, completion:cp};
 }
 $('btn-proto').onclick=()=>runBoundaryPanel();
+$('proto-refresh').onclick=()=>runBoundaryPanel();
 $('proto-close').onclick=()=>{$('proto-modal').style.display='none';};
 async function runSearch(){ const q=$('search-input').value; const r=await api('/api/search?q='+encodeURIComponent(q)); lastSearch=r.results||[]; $('search-results').innerHTML=lastSearch.map((x,i)=>`<div class="sr" data-i="${i}">[${x.type}] ${x.label}</div>`).join('')||'<div class="meta">无匹配</div>'; $('search-results').querySelectorAll('.sr').forEach(el=>el.onclick=()=>{ const x=lastSearch[Number(el.dataset.i)]; $('search-overlay').style.display='none'; if(x.type==='body'){selected=x.id; render(S);} else if(x.type==='audit'){ loadTab('audit'); } }); }
 $('btn-search').onclick=()=>{ $('search-overlay').style.display='block'; $('search-input').focus(); runSearch(); };

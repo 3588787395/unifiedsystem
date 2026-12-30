@@ -72,7 +72,13 @@ def test_real_chromium_workbench_run_edit_publish_rollback_and_canvas(tmp_path):
             assert "协议统一体" in modal_txt and "协议汽泡" in modal_txt and "色身" in modal_txt and "生活环境" in modal_txt
             assert page.locator("#proto-content .proto-chip").count() == 8
             assert page.locator("#proto-content .boundary-layer").count() >= 4
-            page.click("#proto-close")
+            # 协议统一体可交互：点击后展示该统一体在协议引擎里的真实 state
+            page.click('.proto-chip[data-unit="validator"]')
+            assert '"checks"' in page.locator("#proto-unit-detail").inner_text()
+            # 生活环境内统一体可交互：点击后回到画布并真实选中该统一体
+            page.click('.bd-body[data-body="guard"]')
+            page.wait_for_function("getComputedStyle(document.querySelector('#proto-modal')).display==='none'")
+            assert page.locator("#inp-id").input_value() == "guard"
             # 背压约束不同 → 端口标记形状/线型立即改变（非静态）
             page.click(".card")
             page.select_option("#inp-bp", "alert")
