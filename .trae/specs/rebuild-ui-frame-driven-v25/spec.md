@@ -53,6 +53,12 @@
   - State 向导快照与负向：新增 `snapshot_save` 把真实运行态写入候选 `state_snapshots/<body>.json` 并写审计；`migration_replay` 支持 `use_snapshot`/`snapshot_id`，校验快照存在、id 匹配和内容类型；字段名/类型、状态机状态数、迁移 from/to、重复迁移、未知动作、无迁移回放、快照 id 不匹配均有负向断言；浏览器覆盖保存运行快照→留空输入回放持久化快照。
   - 画布/帮助/图例证据：浏览器断言小地图点击与拖拽定位、帮助弹窗打开/关闭、图例打开/文本、Shift+点击逐个多选、批量禁用/批量改参/批量删除真实写回候选配置。
 
+- R18 针对 VERDICT-119 P2/PARTIAL 收敛：
+  - E06 模板覆盖加载重算校验：`_load_templates` 对 `_approval` 中批准的 slots 取模板当前实际 slot 规范化后重新计算 `slots_hash`，与 `_approval.slots_hash` 和 `_approval.slots` 双向比对；未获批准的继承槽位必须与全局只读模板逐项一致；哈希被篡改、slot 内容被篡改、基底槽位被篡改均拒绝加载，恢复原样后重新生效。
+  - F04 快照绑定引擎元数据：`snapshot_save` 在候选快照文件中附带真实 `engine_snapshot`（body_id/version/hash/size/parent/children，来自运行时 `eng.snapshot()` 行）；`migration_replay` 返回快照元数据中的 `engine_snapshot`，仍不把候选快照声称为可恢复引擎持久化库。
+  - C16 容器聚焦/调暗/折叠与图例逐条：点击含子体的容器卡片进入 `containerFocus`，画布对该容器及子体外的卡片调暗；点击空白清除聚焦；新增可见 `−/+` 速度按钮与键盘 +/- 一致；图例面板按服务端 `ui.legend` 的 profiles/schemas/events/ports/sem 逐条渲染，浏览器断言 DOM 行数与服务端图例条数一致。
+  - R1 手动刷新旁路收敛：工作台按钮不再 GET `/api/completion`、`/api/generate`、`/api/review`、`/api/test-layers`，统一 POST `/api/action` 仅返回 `{ok,action,issues}` 动作摘要，面板显示数据仍只来自 RenderFrame；后端保留旧 GET 供既有测试/外部兼容，但页面不再请求。
+
 ## 非目标
 
 - 不修改 30 份 `docs/*.txt` 原始设计文档。

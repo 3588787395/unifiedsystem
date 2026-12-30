@@ -158,6 +158,21 @@ def test_workflow_backend_generate_review_test_audit_collab_ai_search_undo_layou
     assert bad_ext["ok"] is False and "只读" in bad_ext["issues"][0]
     bad_del = s.update_body("g1", {"ui": {"template_removed": ["risk_tag"]}})
     assert bad_del["ok"] is False and "禁止删除" in bad_del["issues"][0]
+    # 覆盖模板 slots_hash 或槽位内容被篡改时加载器拒绝采纳，恢复后重新生效
+    tpl_path = s.candidate.dir / "visual_templates/operator.yaml"
+    orig_tpl = tpl_path.read_text(encoding="utf-8")
+    tampered = yaml.safe_load(orig_tpl)
+    tampered["_approval"]["slots_hash"] = "0" * 64
+    tpl_path.write_text(yaml.safe_dump(tampered, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    assert not any(sl.get("id") == "risk_tag" for sl in (s._load_templates().get("operator", {}).get("slots") or []))
+    tampered = yaml.safe_load(orig_tpl)
+    for sl in tampered["slots"]:
+        if sl.get("id") == "risk_tag":
+            sl["label"] = "被篡改标签"
+    tpl_path.write_text(yaml.safe_dump(tampered, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    assert not any(sl.get("id") == "risk_tag" for sl in (s._load_templates().get("operator", {}).get("slots") or []))
+    tpl_path.write_text(orig_tpl, encoding="utf-8")
+    assert any(sl.get("id") == "risk_tag" for sl in (s._load_templates().get("operator", {}).get("slots") or []))
     # F04 EntityStore 字段向导 / 状态机 / 迁移回放
     r = s.state_wizard({"action": "field_add", "body_id": "g1", "name": "risk", "type": "int", "default": "0"})
     assert r["ok"] and next(b for b in s._safe_cfg()["bodies"] if b["id"] == "g1")["state"]["fields"]["risk"] == "int"
@@ -180,6 +195,7 @@ def test_workflow_backend_generate_review_test_audit_collab_ai_search_undo_layou
     assert s.run({"value": 4, "stream": "in", "tick": False})["ok"]
     snap_res = s.state_wizard({"action": "snapshot_save", "body_id": "g1"})
     assert snap_res["ok"] and snap_res["snapshot"]["id"] and (s.candidate.dir / "state_snapshots/g1.json").is_file()
+    assert isinstance(snap_res["snapshot"].get("engine_snapshot"), dict) and snap_res["snapshot"]["engine_snapshot"].get("body_id") == "g1"
     rep_snap = s.state_wizard({"action": "migration_replay", "body_id": "g1", "use_snapshot": True})
     assert rep_snap["ok"] and rep_snap["snapshot"]["id"] == snap_res["snapshot"]["id"]
     assert rep_snap["final_version"] == "1.0.1" and rep_snap["final_state"]["L"]["factor"] == 2
@@ -498,9 +514,16 @@ def test_real_browser_workflow_panels_search_ai_collab_and_layout(tmp_path):
             page.click("#legend-toggle")
             page.wait_for_selector("#legend-panel.open")
             assert "图例" in page.locator("#legend-panel").inner_text()
+            leg = page.evaluate("window.__wb.state().ui.legend||{}")
+            exp_rows = sum(len(leg.get(k) or []) for k in ("profiles", "schemas", "events", "ports", "sem"))
+            assert exp_rows > 0 and page.locator("#legend-panel .wf-row").count() == exp_rows
             page.click("#legend-toggle")
             page.evaluate("const s=document.getElementById('speed');s.value='2.5';s.dispatchEvent(new Event('input'))")
             assert abs(page.evaluate("window.__wb.state().speed") - 2.5) < 1e-6
+            page.click("#speed-inc"); assert abs(page.evaluate("window.__wb.state().speed") - 2.6) < 1e-6
+            page.click("#speed-dec"); assert abs(page.evaluate("window.__wb.state().speed") - 2.5) < 1e-6
+            page.keyboard.press("+"); assert abs(page.evaluate("window.__wb.state().speed") - 2.6) < 1e-6
+            page.keyboard.press("-"); assert abs(page.evaluate("window.__wb.state().speed") - 2.5) < 1e-6
             page.keyboard.press("Space")
             page.wait_for_timeout(80)
             assert page.evaluate("window.__wb.state().paused") is True
@@ -554,6 +577,13 @@ def test_real_browser_workflow_panels_search_ai_collab_and_layout(tmp_path):
             # 容器内子体展开为画布节点（右键/检查器插入子体后展开）
             session.body_op("insert_child", "g1", {})
             page.wait_for_function("window.__wb.state().prims.some(p=>p.id&&p.id.includes('g1.child.1'))", timeout=6000)
+            # 点击容器聚焦调暗非子体卡片，点击空白折叠聚焦
+            cpt = page.evaluate("""()=>{const st=window.__wb.state();const p=st.prims.find(x=>x.id==='card:g1');const b=document.getElementById('viewport').getBoundingClientRect();const [sx,sy]=window.__wb.w2s(p.x+18,p.y+18);return [b.left+sx,b.top+sy];}""")
+            page.mouse.click(cpt[0], cpt[1])
+            page.wait_for_function("window.__wb.state().containerFocus==='g1'")
+            bbox = page.locator("#viewport").bounding_box()
+            page.mouse.click(bbox["x"] + 12, bbox["y"] + 12)
+            page.wait_for_function("window.__wb.state().containerFocus===null")
             # 批量删除：最后清理 g1/g2，验证真实写回
             centers = page.evaluate("""()=>{const st=window.__wb.state();const b=document.getElementById('viewport').getBoundingClientRect();return ['g1','g2'].map(id=>{const p=st.prims.find(x=>x.id==='card:'+id);if(!p)return null;const [sx,sy]=window.__wb.w2s(p.x+p.w/2,p.y+p.h/2);return [b.left+sx,b.top+sy];}).filter(Boolean);}""")
             page.keyboard.down("Shift")

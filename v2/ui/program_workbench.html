@@ -142,7 +142,7 @@ pre.json{white-space:pre-wrap;word-break:break-word;margin:0;font-size:10px;colo
     <select id="mode" title="中央视图模式（不丢上下文）">
       <option value="design">设计(Draft)</option><option value="validated">校验(Validated)</option><option value="generated">生成(Generated)</option><option value="tested">测试(Tested)</option><option value="review">审查(InReview)</option><option value="published">发布(Published)</option><option value="archived">归档(Archived)</option>
     </select>
-    <input id="speed" type="range" min="0.1" max="4" step="0.1" value="1" title="动画速度 0.1x–4x（+/- 调节）" style="width:76px"><span class="small" id="speed-val">1.0x</span>
+    <button id="speed-dec" title="减速 0.1x">−</button><input id="speed" type="range" min="0.1" max="4" step="0.1" value="1" title="动画速度 0.1x–4x（+/- 调节）" style="width:76px"><button id="speed-inc" title="加速 0.1x">+</button><span class="small" id="speed-val">1.0x</span>
     <button id="btn-help" title="操作与设计约束说明">帮助</button>
   </div>
   <div id="main">
@@ -253,7 +253,7 @@ pre.json{white-space:pre-wrap;word-break:break-word;margin:0;font-size:10px;colo
 (function(){
 "use strict";
 const canvas=document.getElementById('viewport'), ctx=canvas.getContext('2d');
-const S={prims:new Map(), ui:{}, frameNo:0, scale:1, tx:0, ty:0, selected:null, lastInspKey:'', activeWf:'issues', devTab:'E', wfSig:{}, drag:null, pan:null, mouse:{x:0,y:0,wx:0,wy:0}, fitted:false, lastClick:{id:null,t:0}, bottomH:172, leftCollapsed:false, rightCollapsed:false, multi:new Set(), box:null, space:false, spaceMoved:false, paused:false, speed:1, animT:0, lastAnim:performance.now(), highlight:null, ftFilter:'ALL', minimapDrag:false, swResult:null, swResultFor:null};
+const S={prims:new Map(), ui:{}, frameNo:0, scale:1, tx:0, ty:0, selected:null, lastInspKey:'', activeWf:'issues', devTab:'E', wfSig:{}, drag:null, pan:null, mouse:{x:0,y:0,wx:0,wy:0}, fitted:false, lastClick:{id:null,t:0}, bottomH:172, leftCollapsed:false, rightCollapsed:false, multi:new Set(), box:null, space:false, spaceMoved:false, paused:false, speed:1, animT:0, lastAnim:performance.now(), highlight:null, ftFilter:'ALL', minimapDrag:false, swResult:null, swResultFor:null, containerFocus:null};
 const LAYER_ORDER={background:0,boundary:1,links:2,cards:3,overlay:4};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -289,6 +289,7 @@ function drawPrim(p,now){
   const op=p.opacity==null?1:Number(p.opacity);ctx.globalAlpha=clamp(op,0,1);
   const hl=S.highlight&&now<S.highlight.until?S.highlight.ids:null;
   if(hl){const bid=p.body_id||p.dst_body||p.src_body;if(bid&&!hl.has(bid))ctx.globalAlpha=clamp(op,0,1)*0.18;else if(hl.has(bid)){ctx.shadowColor='#fde047';ctx.shadowBlur=16;}}
+  if(S.containerFocus&&p.body_id&&p.layer==='cards'){const _bid=String(p.body_id);if(_bid!==S.containerFocus&&!_bid.startsWith(S.containerFocus+'.'))ctx.globalAlpha=clamp(op,0,1)*0.16;}
   if(p._hover){ctx.shadowColor='#38bdf8';ctx.shadowBlur=10;}
   ctx.setLineDash(dashArr(p.dash));
   if(p.type==='rect'){
@@ -901,7 +902,7 @@ function renderWf(force){
       <div class="sec"><b>异常六规则（真实运行/测试/配置派生）</b><div class="small">有输入无输出3s / 定时空转 / 流断开 / state未初始化 / 测试失败 / 定时延迟；无真实数据不标异常，画布卡片红框/黄框+⚠同步显示。</div>${anHtml||'<div class="small">当前无异常</div>'}</div>
       <div class="sec"><b>完成看六件事（C1–C6）</b><div class="small">产物存在 / 哈希一致 / 测试通过 / 端到端数据 / 快照恢复 / 删除仍能跑；任一件未发生画布对应元素标红。</div><button id="btn-completion">刷新完成六件事</button></div>`;
     el.querySelectorAll('.issue-row').forEach(row=>row.onclick=()=>{const bid=row.dataset.issueBody;if(bid){apiPost('/api/select',{id:bid});toast('已定位问题统一体: '+bid);}else toast('该问题未关联具体统一体: '+(row.dataset.issueText||''));});
-    const bc=document.getElementById('btn-completion');if(bc)bc.onclick=async()=>{const r=await apiGet('/api/completion');toast(r&&r.ok?'完成六件事已刷新':'刷新失败');};
+    const bc=document.getElementById('btn-completion');if(bc)bc.onclick=async()=>{const r=await apiPost('/api/action',{action:'completion'});toast(r&&r.ok?'完成六件事已刷新':'刷新失败');};
   }else if(tab==='test'){
     const r=wf.tests||{};const allLayers=r.layers||[];const fails=allLayers.filter(x=>!x.ok);const shown=testFilter==='fail'?fails:allLayers;
     const rows=shown.map(x=>`<div class="wf-row"><span class="k ${x.ok?'':'badbox'}">${esc(x.layer||'测试')} ${x.ok?'✅':'❌'}</span><span>${esc(x.name||'')} · <span class="small">${esc(typeof x.detail==='string'?x.detail:JSON.stringify(x.detail))}</span></span></div>`).join('');
@@ -909,7 +910,7 @@ function renderWf(force){
       <div class="row"><label>筛选</label><select id="test-filter"><option value="all" ${testFilter==='all'?'selected':''}>全部 (${allLayers.length})</option><option value="fail" ${testFilter==='fail'?'selected':''}>仅失败 (${fails.length})</option></select></div>
       <div>${rows||`<span class="small">${esc(r.note||'点击工具栏“测试”运行分层测试')}</span>`}</div>${(r.problems||[]).map(p=>`<div class="badbox">${esc(fmtIssue(p))}</div>`).join('')}<div><button id="btn-run-test">运行测试分层</button></div></div>`;
     const tf=document.getElementById('test-filter');if(tf)tf.onchange=()=>{testFilter=tf.value;setTimeout(()=>renderWf(true),0);};
-    const bt=document.getElementById('btn-run-test');if(bt)bt.onclick=async()=>{const r=await apiGet('/api/test-layers');toast(r.ok?'测试完成':'测试失败');};
+    const bt=document.getElementById('btn-run-test');if(bt)bt.onclick=async()=>{const r=await apiPost('/api/action',{action:'test_layers'});toast(r.ok?'测试完成':'测试失败');};
   }else if(tab==='defdiff'){
     const r=wf.definition_diff||{};
     const diffs=(r.definition_diff||[]).map(d=>`<div class="wf-row"><span class="k">${esc(d.change)} ${esc(d.id)}</span><span class="small">${(d.diff||[]).slice(0,12).map(esc).join('<br>')}</span></div>`).join('');
@@ -929,7 +930,7 @@ function renderWf(force){
         <div class="row"><button data-review-act="approve">批准</button><button data-review-act="reject" class="danger">拒绝</button><button data-review-act="request_changes">要求修改</button><button data-review-act="assign">指派</button><button id="btn-run-review">运行审查</button></div>
         ${decisions||'<div class="small">暂无审查决定</div>'}
       </div></div>`;
-    const bt=document.getElementById('btn-run-review');if(bt)bt.onclick=async()=>{const r=await apiGet('/api/review');toast(r.ok?'审查完成':'审查失败');};
+    const bt=document.getElementById('btn-run-review');if(bt)bt.onclick=async()=>{const r=await apiPost('/api/action',{action:'review'});toast(r.ok?'审查完成':'审查失败');};
     el.querySelectorAll('[data-review-act]').forEach(b=>b.onclick=async()=>{
       const action=b.dataset.reviewAct;const assignee=(document.getElementById('review-assignee')||{}).value||'';const note=(document.getElementById('review-note')||{}).value||'';
       if(action==='assign'&&!assignee.trim()){toast('指派审查前请填写负责人');return;}
@@ -1057,6 +1058,7 @@ function updateBatchBar(){
   const hs=document.getElementById('hud-sel');if(hs)hs.textContent=n>1?('多选 '+n+' 个'):(S.selected?('选中 '+S.selected):'未选中');
 }
 function toggleMulti(bid){if(!bid)return;if(S.multi.has(bid))S.multi.delete(bid);else S.multi.add(bid);updateBatchBar();}
+function hasChildren(id){const bs=(S.ui&&S.ui.bodies)||[];if(bs.some(b=>String(b.id||'')!==id&&String(b.id||'').startsWith(id+'.'))||bs.some(b=>String(b.id||'')===id&&Array.isArray(b.children)&&b.children.length>0))return true;return Array.from(S.prims.values()).some(p=>{const b=String(p.body_id||'');return b!==id&&b.startsWith(id+'.');});}
 function updateHover(e,sx,sy){
   const tip=document.getElementById('hover-tip');if(!tip)return;const [wx,wy]=s2w(sx,sy);const hit=hitPrim(wx,wy);
   if(!hit){tip.style.display='none';return;}
@@ -1094,7 +1096,7 @@ canvas.addEventListener('mousedown',e=>{
   }else if(hit&&hit.body_id){
     apiPost('/api/select',{id:hit.body_id});
   }else{
-    S.multi.clear();updateBatchBar();S.pan={sx,sy,tx:S.tx,ty:S.ty};canvas.style.cursor='grabbing';
+    S.multi.clear();S.containerFocus=null;updateBatchBar();draw();S.pan={sx,sy,tx:S.tx,ty:S.ty};canvas.style.cursor='grabbing';
   }
 });
 window.addEventListener('mousemove',e=>{
@@ -1120,7 +1122,7 @@ window.addEventListener('mouseup',async e=>{
     S.multi=picked;updateBatchBar();toast('框选 '+picked.size+' 个统一体');return;
   }
   if(S.drag){
-    const d=S.drag;S.drag=null;if(!d.moved){apiPost('/api/select',{id:d.id});return;}
+    const d=S.drag;S.drag=null;if(!d.moved){const isC=hasChildren(d.id);S.containerFocus=(isC&&S.containerFocus!==d.id)?d.id:null;apiPost('/api/select',{id:d.id});draw();return;}
     const dx=(e.clientX-(canvas.getBoundingClientRect().left+d.sx))/S.scale;
     const dy=(e.clientY-(canvas.getBoundingClientRect().top+d.sy))/S.scale;
     const info=(S.ui.bodies||[]).find(x=>x.id===d.id);
@@ -1133,6 +1135,8 @@ window.addEventListener('mouseup',async e=>{
 function setSpeed(v){S.speed=clamp(Number(v)||1,0.1,4.0);const sl=document.getElementById('speed');const sv=document.getElementById('speed-val');if(sl)sl.value=String(S.speed);if(sv)sv.textContent=S.speed.toFixed(1)+'x';draw();}
 function togglePause(){S.paused=!S.paused;S.lastAnim=performance.now();if(!S.paused){draw();}else{draw();}toast(S.paused?'已暂停动画，保留当前帧':'继续动画');}
 document.getElementById('speed').addEventListener('input',e=>setSpeed(e.target.value));
+const sdec=document.getElementById('speed-dec');if(sdec)sdec.addEventListener('click',()=>setSpeed(S.speed-0.1));
+const sinc=document.getElementById('speed-inc');if(sinc)sinc.addEventListener('click',()=>setSpeed(S.speed+0.1));
 const minimapEl=document.getElementById('minimap');
 if(minimapEl){minimapEl.addEventListener('mousedown',e=>{S.minimapDrag=true;minimapJump(e);});minimapEl.addEventListener('mousemove',e=>{if(S.minimapDrag)minimapJump(e);});}
 window.addEventListener('mouseup',()=>{S.minimapDrag=false;});
@@ -1159,7 +1163,7 @@ document.addEventListener('keydown',e=>{
   if(!typing&&e.key==='-'){e.preventDefault();setSpeed(S.speed-0.1);toast('速度 '+S.speed.toFixed(1)+'x');return;}
   if(!typing&&e.key.toLowerCase()==='h'){document.getElementById('help-modal').classList.add('open');return;}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch();}
-  else if(e.key==='Escape'){document.getElementById('search-overlay').classList.remove('open');document.getElementById('help-modal').classList.remove('open');closePublish();document.getElementById('ctx-menu').style.display='none';S.multi.clear();S.box=null;const bs=document.getElementById('box-sel');if(bs)bs.style.display='none';updateBatchBar();}
+  else if(e.key==='Escape'){document.getElementById('search-overlay').classList.remove('open');document.getElementById('help-modal').classList.remove('open');closePublish();document.getElementById('ctx-menu').style.display='none';S.multi.clear();S.box=null;S.containerFocus=null;draw();const bs=document.getElementById('box-sel');if(bs)bs.style.display='none';updateBatchBar();}
   else if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();const b=document.getElementById('btn-apply');if(b)b.click();}
   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();apiPost(e.shiftKey?'/api/redo':'/api/undo',{});}
 });
@@ -1228,9 +1232,9 @@ function bindTop(){
   document.getElementById('btn-run').onclick=()=>run();
   document.getElementById('btn-tick').onclick=()=>run({tick:true,ticks:1});
   const openWf=async(name,fetchIt)=>{S.activeWf=name;await refreshWf(false);};
-  document.getElementById('btn-generate').onclick=async()=>{const r=await apiGet('/api/generate');await openWf('generate',false);toast(r.ok?'生成完成':'生成失败');};
-  document.getElementById('btn-review').onclick=async()=>{const r=await apiGet('/api/review');await openWf('defdiff',false);toast(r.ok?'审查完成':'审查失败');};
-  document.getElementById('btn-test').onclick=async()=>{const r=await apiGet('/api/test-layers');await openWf('test',false);toast(r.ok?'测试通过':'测试失败');};
+  document.getElementById('btn-generate').onclick=async()=>{const r=await apiPost('/api/action',{action:'generate'});await openWf('generate',false);toast(r.ok?'生成完成':'生成失败');};
+  document.getElementById('btn-review').onclick=async()=>{const r=await apiPost('/api/action',{action:'review'});await openWf('defdiff',false);toast(r.ok?'审查完成':'审查失败');};
+  document.getElementById('btn-test').onclick=async()=>{const r=await apiPost('/api/action',{action:'test_layers'});await openWf('test',false);toast(r.ok?'测试通过':'测试失败');};
   document.getElementById('btn-publish').onclick=openPublish;
   document.getElementById('btn-pub-cancel').onclick=closePublish;
   document.getElementById('btn-pub-confirm').onclick=async()=>{const note=(document.getElementById('publish-note')||{}).value||'';const r=await apiPost('/api/publish',{note});toast(r.ok?'发布成功 token='+((r.state||{}).last_token||''):'发布失败: '+((r.issues||[])[0]||''));if(r.ok)closePublish();};
@@ -1308,7 +1312,7 @@ function bindTop(){
 document.getElementById('body-list').addEventListener('click',e=>{const item=e.target.closest('.body-item');if(item){apiPost('/api/select',{id:item.dataset.id});}});
 document.querySelector('#search-input').addEventListener('keydown',e=>{if(e.key==='Enter'){const first=document.querySelector('#search-results .sr');if(first)first.click();}});
 window.addEventListener('resize',resize);
-window.__wb={state:()=>({scale:S.scale,tx:S.tx,ty:S.ty,selected:S.selected,paused:S.paused,speed:S.speed,multi:Array.from(S.multi),highlight:S.highlight?Array.from(S.highlight.ids):[],prims:Array.from(S.prims.values()),ui:S.ui}),w2s};
+window.__wb={state:()=>({scale:S.scale,tx:S.tx,ty:S.ty,selected:S.selected,paused:S.paused,speed:S.speed,multi:Array.from(S.multi),highlight:S.highlight?Array.from(S.highlight.ids):[],containerFocus:S.containerFocus,prims:Array.from(S.prims.values()),ui:S.ui}),w2s};
 bindTop();resize();renderWf(true);
 })();
 </script>

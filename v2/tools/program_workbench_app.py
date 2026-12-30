@@ -790,10 +790,14 @@ class WorkbenchSession(InterfaceOpsMixin):
     # ------------------------------------------------------------ 配置/计划/运行视图
     def _load_templates(self) -> dict[str, Any]:
         from ..meta.visual import load_visual_templates
+        import hashlib as _hashlib
         templates = load_visual_templates()
         override = self.candidate.dir / "visual_templates"
         if override.is_dir():
             try:
+                def _norm_slot(x: Any) -> dict[str, str]:
+                    sid = str(x.get("id"))
+                    return {"id": sid, "label": str(x.get("label") if x.get("label") is not None else sid)}
                 for tname, tpl in load_visual_templates(override).items():
                     if not isinstance(tpl, dict):
                         continue
@@ -801,9 +805,31 @@ class WorkbenchSession(InterfaceOpsMixin):
                     votes = ap.get("votes") if isinstance(ap.get("votes"), list) else []
                     aslots = ap.get("slots") if isinstance(ap.get("slots"), list) else []
                     tslots = tpl.get("slots") if isinstance(tpl.get("slots"), list) else []
-                    ids = {str(x.get("id")) for x in tslots if isinstance(x, dict)}
-                    if len({str(v) for v in votes}) >= 2 and aslots and all(isinstance(x, dict) and str(x.get("id")) in ids for x in aslots):
-                        templates[tname] = tpl
+                    if len({str(v) for v in votes}) < 2 or not aslots or not all(isinstance(x, dict) and str(x.get("id") or "").strip() for x in aslots):
+                        continue
+                    actual: list[dict[str, str]] = []
+                    for aps in aslots:
+                        match = next((x for x in tslots if isinstance(x, dict) and str(x.get("id")) == str(aps.get("id"))), None)
+                        if not isinstance(match, dict):
+                            actual = []
+                            break
+                        actual.append(_norm_slot(match))
+                    if not actual:
+                        continue
+                    try:
+                        digest = _hashlib.sha256(json.dumps(actual, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()
+                    except Exception:
+                        continue
+                    if str(ap.get("slots_hash") or "") != digest or [_norm_slot(x) for x in aslots] != actual:
+                        continue
+                    # 未获批准的继承槽位必须与全局只读模板完全一致（防篡改基底）
+                    base_tpl = templates.get(tname) if isinstance(templates.get(tname), dict) else {}
+                    base_by = {str(x.get("id")): x for x in (base_tpl.get("slots") or []) if isinstance(x, dict)}
+                    out_by = {str(x.get("id")): x for x in tslots if isinstance(x, dict)}
+                    approved_ids = {str(x.get("id")) for x in aslots}
+                    if any(out_by.get(sid) != bs for sid, bs in base_by.items() if sid not in approved_ids):
+                        continue
+                    templates[tname] = tpl
             except Exception:
                 pass
         return templates
@@ -1690,8 +1716,11 @@ class WorkbenchSession(InterfaceOpsMixin):
             if not isinstance(sample, dict) or not sample:
                 return {"ok": False, "issues": ["无运行态状态可保存（请先运行样本或提供 sample）"], "state": self.state()}
             snap_id = f"{bid}-{int(time.time() * 1000)}"
+            rows = (self.runtime_view or {}).get("snapshot_rows") if isinstance(self.runtime_view, dict) else []
+            eng_snap = next((r for r in (rows or []) if isinstance(r, dict) and r.get("body_id") == bid), None)
             snap = {"id": snap_id, "body_id": bid, "version": str(body.get("version") or "1.0.0"),
-                    "state": copy.deepcopy(sample), "ts": time.time()}
+                    "state": copy.deepcopy(sample), "ts": time.time(),
+                    "engine_snapshot": copy.deepcopy(eng_snap) if isinstance(eng_snap, dict) else None}
             snap_dir = self.candidate.dir / "state_snapshots"
             snap_dir.mkdir(parents=True, exist_ok=True)
             (snap_dir / f"{bid}.json").write_text(json.dumps(snap, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -1715,7 +1744,8 @@ class WorkbenchSession(InterfaceOpsMixin):
                 if not isinstance(snap.get("state"), dict):
                     return {"ok": False, "issues": ["状态快照内容非法"], "state": self.state()}
                 sample = copy.deepcopy(snap["state"])
-                snapshot_meta = {"id": snap.get("id"), "version": snap.get("version"), "ts": snap.get("ts"), "body_id": snap.get("body_id")}
+                snapshot_meta = {"id": snap.get("id"), "version": snap.get("version"), "ts": snap.get("ts"),
+                                 "body_id": snap.get("body_id"), "engine_snapshot": snap.get("engine_snapshot")}
             cur = str(payload.get("from_version") or (snapshot_meta.get("version") if snapshot_meta else "") or "")
             mig = st_def.get("migration") if isinstance(st_def.get("migration"), list) else []
             if not mig:
@@ -1963,6 +1993,21 @@ def make_handler(session: WorkbenchSession):
                 out = session.review_decision_workbench(data)
             elif self.path == "/api/contract":
                 out = session.update_contract(data)
+            elif self.path == "/api/action":
+                act = str(data.get("action") or "")
+                if act == "completion":
+                    with session._state_lock:
+                        res = session.completion()
+                        session._sync_render_config()
+                elif act == "generate":
+                    res = session.generate_workbench()
+                elif act == "review":
+                    res = session.review_workbench()
+                elif act == "test_layers":
+                    res = session.test_workbench()
+                else:
+                    res = {"ok": False, "issues": [f"未知动作: {act}"]}
+                out = {"ok": bool(res.get("ok", True)), "action": act, "issues": list(res.get("issues") or [])}
             elif self.path == "/api/template-ui":
                 out = session.template_ui_change(data)
             elif self.path == "/api/entity-wizard":
