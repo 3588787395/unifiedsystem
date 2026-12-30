@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import copy
+from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Any, Callable, Iterable
 
@@ -31,6 +32,15 @@ from .six_slot import (
 )
 
 PROBLEM_STREAM = "engine.problems"
+
+# 可选的运行时剖面采集：仅在调用方设置 ContextVar 时累加，不改变执行语义/结果。
+EXEC_METRICS: ContextVar[dict[str, int] | None] = ContextVar("v2_exec_metrics", default=None)
+
+
+def _metric(key: str) -> None:
+    m = EXEC_METRICS.get()
+    if m is not None:
+        m[key] = m.get(key, 0) + 1
 
 # 文档定位（稳定；错误事件用于测试/界面定位）
 DOC_FN = "docs/deepseek_txt_20261212_379502.txt"
@@ -316,6 +326,7 @@ def _exec_statements(
     outputs: list[dict[str, Any]],
 ) -> None:
     for stmt in stmts:
+        _metric("statements")
         op = stmt["op"]
         if op == "guard":
             if not bool(_eval(stmt["expr"], state, event, program.params, env)):
@@ -406,6 +417,7 @@ def _exec_statements(
             item_name = stmt.get("item", "item")
             index_name = stmt.get("index", "index")
             for i, item in enumerate(items):
+                _metric("loop_iterations")
                 sub_env = dict(env)
                 sub_env[item_name] = item
                 sub_env[index_name] = i
@@ -490,6 +502,7 @@ def execute(
     """统一签名执行入口：execute(program, state, events) -> (state, out_events)。"""
     if not isinstance(program, CompiledProgram):
         raise TypeError("execute 只接受 compile_program 返回的 CompiledProgram")
+    _metric("execute_calls")
     cur = _new_state(program, state)
     actor = BodyStateToken(program.body_id)
     if events is None:

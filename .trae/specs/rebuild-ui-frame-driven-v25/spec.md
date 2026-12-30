@@ -47,6 +47,12 @@
   - State 向导：检查器标签页（身份/函数参数/State/模板/端口/模块/定时/折叠/高级），EntityStore 字段向导（字段名/类型/默认值）、状态机（名称/状态集/初始态）、声明式迁移（from/to/rename/drop/set）与真实迁移回放（输出 applied/final_version/final_state，检测环路/重复迁移/非法 JSON）。
   - 画布交互：缩放 5%–400%；小地图点击/拖拽定位视口；Shift+点击多选与 Shift+拖拽框选；批量断点/禁用启用/删除/改参；空格拖拽平移、轻按空格暂停/继续动画并保留当前帧；0.1x–4x 调速（滑杆与 +/-）；悬停 tooltip 显示对象/层/链路/协议/函数族操作提示；插入子体并展开后子体作为画布卡片节点出现。
 
+- R17 针对 VERDICT-118 的 P1/P2 收敛：
+  - FunctionTracer 运行态度量：`v2/core/interpreter.py` 增加可选 `EXEC_METRICS` ContextVar，在真实 handler/语句/for_each 循环执行时累加 `execute_calls/statements/loop_iterations`（不设置时零行为变化）；工作台 `run()` 会话内包装 `body.fn` 采集 `profile_elapsed_ms/out_count`，按 body 调用顺序绑定到真实 `op_trace` 的 `runtime_metrics`；`timeout_degraded` 仅在真实耗时超过配置 `timeout_ms` 时为真，缺省不伪造降级；调用行不再回退声明迭代值，UI 明确区分 `声明迭代` 与 `运行迭代/语句/execute_calls/profile_source`，四层加速与十项清单标注 `declaration` 来源，不宣称独立 profiling。
+  - 模板审批绑定：批准后的候选模板写入 `_approval`（审批 id、≥2 名不同投票人、批准扩展 slots、`slots_hash`）；`_load_templates` 仅加载具有 ≥2 名不同投票人且批准 slots 均存在于模板的覆盖文件；`upsert_body/update_body` 后端拒绝删除/覆盖继承模板元素的 `template_removed`/`removed_template_slots`/`delete_template_elements`/`template_remove` 键以及复用继承 slot id 的 `ui.extensions`，不再只依赖 UI 只读。
+  - State 向导快照与负向：新增 `snapshot_save` 把真实运行态写入候选 `state_snapshots/<body>.json` 并写审计；`migration_replay` 支持 `use_snapshot`/`snapshot_id`，校验快照存在、id 匹配和内容类型；字段名/类型、状态机状态数、迁移 from/to、重复迁移、未知动作、无迁移回放、快照 id 不匹配均有负向断言；浏览器覆盖保存运行快照→留空输入回放持久化快照。
+  - 画布/帮助/图例证据：浏览器断言小地图点击与拖拽定位、帮助弹窗打开/关闭、图例打开/文本、Shift+点击逐个多选、批量禁用/批量改参/批量删除真实写回候选配置。
+
 ## 非目标
 
 - 不修改 30 份 `docs/*.txt` 原始设计文档。

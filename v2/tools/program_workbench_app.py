@@ -83,6 +83,49 @@ def _flatten_bodies(nodes: list[Any]) -> list[dict[str, Any]]:
     return out
 
 
+def _timeout_ms(definition: Any) -> float | None:
+    if not isinstance(definition, dict):
+        return None
+    ui = definition.get("ui") if isinstance(definition.get("ui"), dict) else {}
+    vals: list[float] = []
+    for key in ("timeout_ms", "timeout"):
+        v = ui.get(key)
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            vals.append(float(v))
+    for f in (ui.get("functions") or []) if isinstance(ui.get("functions"), list) else []:
+        if isinstance(f, dict):
+            v = f.get("timeout_ms") or f.get("timeout")
+            if isinstance(v, (int, float)) and not isinstance(v, bool):
+                vals.append(float(v))
+    return min(vals) if vals else None
+
+
+def _instrument_bodies(engine: Any) -> dict[str, list[dict[str, Any]]]:
+    """运行态 FunctionTracer 剖面：只在工作台 run 会话内包装 body.fn，记录真实解释器语句/循环/耗时，不改语义。"""
+    from v2.core.interpreter import EXEC_METRICS
+    profiles: dict[str, list[dict[str, Any]]] = {}
+    for body_id, body in getattr(engine, "bodies", {}).items():
+        orig = getattr(body, "fn", None)
+        if not callable(orig):
+            continue
+        def make_wrapper(fn: Any, bid: str):
+            def wrapped(state: Any, events: Any) -> Any:
+                metrics = {"execute_calls": 0, "statements": 0, "loop_iterations": 0}
+                tok = EXEC_METRICS.set(metrics)
+                t0 = time.perf_counter()
+                try:
+                    res = fn(state, events)
+                finally:
+                    EXEC_METRICS.reset(tok)
+                elapsed = round((time.perf_counter() - t0) * 1000.0, 4)
+                outs = res[1] if isinstance(res, tuple) and len(res) == 2 and isinstance(res[1], list) else []
+                profiles.setdefault(bid, []).append({**metrics, "profile_elapsed_ms": elapsed, "out_count": len(outs)})
+                return res
+            return wrapped
+        setattr(body, "fn", make_wrapper(orig, str(body_id)))
+    return profiles
+
+
 def _function_debug(sel_body: dict[str, Any] | None, selected: str, runtime: dict[str, Any]) -> dict[str, Any]:
     """FunctionTracer A/B/C/D：函数族声明、真实调用行、增量/交叉验证/V槽/迭代/降级与加速四层十项。"""
     body = sel_body if isinstance(sel_body, dict) else {}
@@ -114,12 +157,14 @@ def _function_debug(sel_body: dict[str, Any] | None, selected: str, runtime: dic
         checklist = [{"name": it["name"], "ok": it["ok"], "detail": it["detail"]} for it in items]
         func_rows.append({"name": f["name"], "family": fam, "family_label": FAMILY_LABELS.get(fam, fam),
                           "color": FAMILY_COLORS.get(fam, "#94a3b8"),
-                          "incremental_hit": bool(raw.get("incremental") or fam == "B"),
+                          "incremental_hit": raw.get("incremental") if isinstance(raw.get("incremental"), bool) else None,
                           "cross_validated": raw.get("cross_validated", raw.get("cross_validation") == "passed" if raw.get("cross_validation") else None),
                           "v_slot_source": str(raw.get("view_source") or ("本统一体 V 槽" if fam == "C" else "—")),
-                          "iterations": raw.get("iterations", "—"),
-                          "timeout_degraded": bool(raw.get("degraded")),
-                          "layers": layers, "checklist": checklist})
+                          "declared_iterations": raw.get("iterations", "—"),
+                          "declared_degraded": bool(raw.get("degraded")),
+                          "layers": layers, "layers_source": "declaration（未独立 profiling）",
+                          "checklist": [{"name": it["name"], "ok": it["ok"], "detail": it["detail"],
+                                         "source": "declaration"} for it in checklist]})
     trace = runtime.get("op_trace") if isinstance(runtime.get("op_trace"), list) else []
     rows = []
     for rec in trace:
@@ -128,6 +173,7 @@ def _function_debug(sel_body: dict[str, Any] | None, selected: str, runtime: dic
         if selected and str(rec.get("body") or "") != selected:
             continue
         primary = func_rows[0] if func_rows else None
+        rm = rec.get("runtime_metrics") if isinstance(rec.get("runtime_metrics"), dict) else {}
         rows.append({
             "function": primary["name"] if primary else str(body.get("fn") or "—"),
             "family": primary["family"] if primary else "?",
@@ -141,12 +187,17 @@ def _function_debug(sel_body: dict[str, Any] | None, selected: str, runtime: dic
             "incremental_hit": bool(primary and primary.get("incremental_hit")),
             "cross_validated": primary.get("cross_validated") if primary else "—",
             "v_slot_source": primary.get("v_slot_source") if primary else "—",
-            "iterations": rec.get("iterations", primary.get("iterations") if primary else "—"),
-            "timeout_degraded": bool(rec.get("timeout") or rec.get("degraded") or (primary and primary.get("timeout_degraded"))),
+            "runtime_metrics": rm,
+            "profile_source": rm.get("profile_source") or "none",
+            "iterations": rm.get("loop_iterations") if rm else "—",
+            "iterations_source": "runtime:interpreter_contextvar" if rm else "none",
+            "statements": rm.get("statements") if rm else "—",
+            "execute_calls": rm.get("execute_calls") if rm else "—",
+            "timeout_degraded": bool(rm.get("degraded")) if rm else False,
         })
     return {"fn": str(body.get("fn") or "—"), "families": func_rows, "rows": rows[-30:],
             "family_legend": [{"family": k, "label": FAMILY_LABELS[k], "color": FAMILY_COLORS[k]} for k in ("A", "B", "C", "D")],
-            "call_count": len(rows), "note": "FunctionTracer：函数族声明来自 ui.functions；调用行/状态前后/耗时来自真实 op_trace"}
+            "call_count": len(rows), "note": "FunctionTracer：函数族声明来自 ui.functions；调用行/状态前后/耗时/迭代/降级来自真实 op_trace + 运行态解释器剖面"}
 
 
 class WorkbenchSession(InterfaceOpsMixin):
@@ -743,10 +794,39 @@ class WorkbenchSession(InterfaceOpsMixin):
         override = self.candidate.dir / "visual_templates"
         if override.is_dir():
             try:
-                templates.update(load_visual_templates(override))
+                for tname, tpl in load_visual_templates(override).items():
+                    if not isinstance(tpl, dict):
+                        continue
+                    ap = tpl.get("_approval") if isinstance(tpl.get("_approval"), dict) else {}
+                    votes = ap.get("votes") if isinstance(ap.get("votes"), list) else []
+                    aslots = ap.get("slots") if isinstance(ap.get("slots"), list) else []
+                    tslots = tpl.get("slots") if isinstance(tpl.get("slots"), list) else []
+                    ids = {str(x.get("id")) for x in tslots if isinstance(x, dict)}
+                    if len({str(v) for v in votes}) >= 2 and aslots and all(isinstance(x, dict) and str(x.get("id")) in ids for x in aslots):
+                        templates[tname] = tpl
             except Exception:
                 pass
         return templates
+
+    def _template_policy_issues(self, body: dict[str, Any]) -> list[str]:
+        issues: list[str] = []
+        ui = body.get("ui") if isinstance(body.get("ui"), dict) else {}
+        for key in ("template_removed", "removed_template_slots", "delete_template_elements", "template_remove"):
+            if ui.get(key):
+                issues.append(f"模板继承元素只读，禁止删除/覆盖: ui.{key}")
+        ext = ui.get("extensions")
+        if ext is not None and not isinstance(ext, list):
+            issues.append("ui.extensions 必须是扩展对象数组")
+        elif isinstance(ext, list):
+            tpl_name = str(body.get("visual_template") or ui.get("template") or "operator")
+            tpl = self._load_templates().get(tpl_name) if isinstance(self._load_templates().get(tpl_name), dict) else {}
+            inherited = {str(x.get("id")) for x in (tpl.get("slots") or []) if isinstance(x, dict)}
+            for item in ext:
+                if not isinstance(item, dict) or not str(item.get("id") or "").strip():
+                    issues.append("ui.extensions 每项必须是含 id 的对象")
+                elif str(item.get("id")) in inherited:
+                    issues.append(f"模板继承元素只读，不能修改或删除: {item.get('id')}（只能新增扩展 id）")
+        return issues
 
     def _safe_cfg(self) -> dict[str, Any]:
         try:
@@ -1130,6 +1210,9 @@ class WorkbenchSession(InterfaceOpsMixin):
         self._push_undo()
         if not isinstance(body, dict) or not str(body.get("id") or ""):
             return {"ok": False, "issues": ["body.id 必填"]}
+        pissues = self._template_policy_issues(body)
+        if pissues:
+            return {"ok": False, "issues": pissues, "state": self.state()}
         try:
             self.candidate.write_body(_clean(body))
         except Exception as exc:
@@ -1213,6 +1296,9 @@ class WorkbenchSession(InterfaceOpsMixin):
             body["produce"][0]["stream"] = patch["produce_stream"]
         if "pos" in patch:
             body["pos"] = patch["pos"]
+        pissues = self._template_policy_issues(body)
+        if pissues:
+            return {"ok": False, "issues": pissues, "state": self.state()}
         try:
             self.candidate.write_body(body)
         except Exception as exc:
@@ -1262,6 +1348,7 @@ class WorkbenchSession(InterfaceOpsMixin):
             rt = spawn_program(clock=lambda: now[0],
                                config_dir=self.candidate.dir, programs_dir=self.programs_dir)
             eng = rt["engine"]
+            profiles = _instrument_bodies(eng)
             value = payload.get("value", 3)
             target = str(payload.get("stream") or "in")
             if target in eng.bus.streams:
@@ -1281,6 +1368,19 @@ class WorkbenchSession(InterfaceOpsMixin):
                 rounds += 1
                 if len(eng.event_trace) == before:
                     break
+            # 将运行态剖面绑定到真实 op_trace（按 body 调用顺序配对；仅记录解释器真实执行量/耗时，不伪造）
+            for rec in getattr(eng, "op_trace", []):
+                bid = str(rec.get("body") or "")
+                q = profiles.get(bid) or []
+                prof = q.pop(0) if q else None
+                if not prof:
+                    continue
+                tm = _timeout_ms(getattr(eng.bodies.get(bid), "definition", {}))
+                rm = dict(prof)
+                rm["profile_source"] = "runtime:interpreter_contextvar+perf_counter"
+                rm["timeout_ms"] = tm
+                rm["degraded"] = bool(tm is not None and rm.get("profile_elapsed_ms", 0.0) > tm)
+                rec["runtime_metrics"] = rm
             out_events: list[dict[str, Any]] = []
             for rec in eng.event_trace:
                 for delivery in (rec.get("deliveries") or []):
@@ -1473,12 +1573,18 @@ class WorkbenchSession(InterfaceOpsMixin):
                 else:
                     merged.append(dict(sl)); by_id[sl["id"]] = sl
             tpl["slots"] = merged
+            import hashlib as _hashlib
+            slots_hash = _hashlib.sha256(json.dumps(clean_slots, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()
+            hit["status"] = "approved"
+            hit["approved_at"] = time.time()
+            hit["slots_hash"] = slots_hash
+            tpl["_approval"] = {"id": hit.get("id"), "votes": votes, "slots": copy.deepcopy(clean_slots),
+                                "slots_hash": slots_hash, "approved_at": hit["approved_at"]}
             out_dir = self.candidate.dir / "visual_templates"
             out_dir.mkdir(parents=True, exist_ok=True)
             (out_dir / f"{name}.yaml").write_text(yaml.safe_dump(tpl, allow_unicode=True, sort_keys=False), encoding="utf-8")
-            hit["status"] = "approved"
-            hit["approved_at"] = time.time()
-            self._audit_event("template.ui.approved", {"name": name, "votes": votes, "slots": clean_slots})
+            self._audit_event("template.ui.approved", {"name": name, "votes": votes, "slots": clean_slots,
+                                                       "approval_id": hit.get("id"), "slots_hash": slots_hash})
             collab["template_approvals"] = rows
             self._collab_save(collab)
             st = self._publish_config_change()
@@ -1578,9 +1684,39 @@ class WorkbenchSession(InterfaceOpsMixin):
                 return {"ok": False, "issues": [f"{type(exc).__name__}: {exc}"], "state": self.state()}
             st = self._publish_config_change()
             return {"ok": bool(st["validation"]["ok"]), "issues": st["validation"]["issues"], "state": st}
+        if action == "snapshot_save":
+            states = (self.runtime_view or {}).get("states") if isinstance(self.runtime_view, dict) else {}
+            sample = payload.get("sample") if isinstance(payload.get("sample"), dict) and payload.get("sample") else (states.get(bid) if isinstance(states, dict) else None)
+            if not isinstance(sample, dict) or not sample:
+                return {"ok": False, "issues": ["无运行态状态可保存（请先运行样本或提供 sample）"], "state": self.state()}
+            snap_id = f"{bid}-{int(time.time() * 1000)}"
+            snap = {"id": snap_id, "body_id": bid, "version": str(body.get("version") or "1.0.0"),
+                    "state": copy.deepcopy(sample), "ts": time.time()}
+            snap_dir = self.candidate.dir / "state_snapshots"
+            snap_dir.mkdir(parents=True, exist_ok=True)
+            (snap_dir / f"{bid}.json").write_text(json.dumps(snap, ensure_ascii=False, indent=2), encoding="utf-8")
+            self._audit_event("state.snapshot", {"body": bid, "snapshot_id": snap_id, "version": snap["version"]})
+            return {"ok": True, "issues": [], "snapshot": snap, "state": self.state()}
         if action == "migration_replay":
             sample = payload.get("sample") if isinstance(payload.get("sample"), dict) else {}
-            cur = str(payload.get("from_version") or "")
+            snapshot_meta = None
+            snap_path = self.candidate.dir / "state_snapshots" / f"{bid}.json"
+            use_snap = bool(payload.get("use_snapshot") or payload.get("snapshot_id") or not sample)
+            if use_snap:
+                if not snap_path.is_file():
+                    return {"ok": False, "issues": ["无持久化状态快照（请先保存状态快照）"], "state": self.state()}
+                try:
+                    snap = json.loads(snap_path.read_text(encoding="utf-8"))
+                except Exception as exc:
+                    return {"ok": False, "issues": [f"状态快照读取失败: {type(exc).__name__}: {exc}"], "state": self.state()}
+                want = str(payload.get("snapshot_id") or "").strip()
+                if want and str(snap.get("id")) != want:
+                    return {"ok": False, "issues": [f"快照 id 不匹配: {want}"], "state": self.state()}
+                if not isinstance(snap.get("state"), dict):
+                    return {"ok": False, "issues": ["状态快照内容非法"], "state": self.state()}
+                sample = copy.deepcopy(snap["state"])
+                snapshot_meta = {"id": snap.get("id"), "version": snap.get("version"), "ts": snap.get("ts"), "body_id": snap.get("body_id")}
+            cur = str(payload.get("from_version") or (snapshot_meta.get("version") if snapshot_meta else "") or "")
             mig = st_def.get("migration") if isinstance(st_def.get("migration"), list) else []
             if not mig:
                 return {"ok": False, "issues": ["未声明迁移步骤"], "state": self.state()}
@@ -1606,7 +1742,8 @@ class WorkbenchSession(InterfaceOpsMixin):
                     path_set(work, str(path), copy.deepcopy(val))
                 applied.append({"from": step.get("from"), "to": step.get("to")})
                 cur = str(step.get("to") or "")
-            return {"ok": True, "issues": [], "applied": applied, "from_version": str(payload.get("from_version") or (mig[0].get("from") if mig else "")),
+            return {"ok": True, "issues": [], "applied": applied, "snapshot": snapshot_meta,
+                    "from_version": str(payload.get("from_version") or (snapshot_meta.get("version") if snapshot_meta else "") or (mig[0].get("from") if mig else "")),
                     "final_version": cur, "final_state": work, "body_id": bid, "state": self.state()}
         return {"ok": False, "issues": [f"未知 state wizard 动作: {action}"], "state": self.state()}
 

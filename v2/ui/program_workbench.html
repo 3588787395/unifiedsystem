@@ -696,8 +696,8 @@ function renderInspector(force){
     <div class="sec" style="margin-top:4px"><b>EntityStore 字段向导</b><div class="row"><input id="sw-field-name" placeholder="字段名" style="width:76px"><select id="sw-field-type">${['int','float','str','bool','list','dict'].map(t=>`<option>${t}</option>`).join('')}</select><input id="sw-field-default" placeholder="默认值(可空)" style="width:74px"><button id="btn-sw-field">＋字段</button></div>
       <div class="row"><input id="sw-machine-name" placeholder="状态机名" style="width:76px"><input id="sw-machine-states" placeholder="idle,running,done" style="flex:1"><input id="sw-machine-init" placeholder="初始态(可空)" style="width:72px"><button id="btn-sw-machine">＋状态机</button></div>
       <div class="row"><input id="sw-mig-from" placeholder="from 1.0.0" style="width:72px"><input id="sw-mig-to" placeholder="to 1.0.1" style="width:72px"><input id="sw-mig-set" placeholder='set JSON 如 {"L.count":0}' style="flex:1"><button id="btn-sw-mig">＋迁移</button></div>
-      <div class="row"><input id="sw-replay-from" placeholder="回放起始版本(可空)" style="width:100px"><button id="btn-sw-replay">迁移回放</button></div>
-      <textarea id="sw-replay-state" class="mono" rows="2" placeholder='回放输入 state JSON 如 {"L":{"count":1}}'>{"L":{"count":1}}</textarea>
+      <div class="row"><input id="sw-replay-from" placeholder="回放起始版本(可空)" style="width:100px"><button id="btn-sw-replay">迁移回放</button><button id="btn-sw-snap" title="把当前运行态保存为持久化快照，供迁移回放使用">保存运行快照</button></div>
+      <textarea id="sw-replay-state" class="mono" rows="2" placeholder='回放输入 state JSON（留空则用持久化运行快照）'>{"L":{"count":1}}</textarea>
       <pre id="sw-result" class="json small">${esc(S.swResultFor===ins.id&&S.swResult?S.swResult:'迁移回放结果：—')}</pre>
     </div>
   </details></div>
@@ -804,10 +804,15 @@ function bindInspector(){
     const r=await apiPost('/api/entity-wizard',{action:'migration_add',body_id:(S.ui.inspector||{}).id,from:(document.getElementById('sw-mig-from')||{}).value||'',to:(document.getElementById('sw-mig-to')||{}).value||'',set:sets});
     toast(r.ok?'迁移步骤已写入 state.migration':'迁移失败: '+((r.issues||[])[0]||''));
   });
+  const swSnap=document.getElementById('btn-sw-snap');if(swSnap)swSnap.addEventListener('click',async()=>{
+    const r=await apiPost('/api/entity-wizard',{action:'snapshot_save',body_id:(S.ui.inspector||{}).id});
+    toast(r.ok?('运行快照已保存: '+((r.snapshot||{}).id||'')):'保存快照失败: '+((r.issues||[])[0]||''));
+  });
   const swReplay=document.getElementById('btn-sw-replay');if(swReplay)swReplay.addEventListener('click',async()=>{
-    const raw=(document.getElementById('sw-replay-state')||{}).value||'{}';let sample={};try{sample=raw.trim()?JSON.parse(raw):{};}catch(err){toast('回放输入 JSON 非法: '+err.message);return;}
-    const r=await apiPost('/api/entity-wizard',{action:'migration_replay',body_id:(S.ui.inspector||{}).id,from_version:(document.getElementById('sw-replay-from')||{}).value||'',sample});
-    S.swResultFor=(S.ui.inspector||{}).id;S.swResult=JSON.stringify(r.ok?{ok:true,applied:r.applied,final_version:r.final_version,final_state:r.final_state}:{ok:false,issues:r.issues||[]},null,2);const out=document.getElementById('sw-result');if(out)out.textContent=S.swResult;
+    const raw=((document.getElementById('sw-replay-state')||{}).value||'').trim();let body={action:'migration_replay',body_id:(S.ui.inspector||{}).id,from_version:(document.getElementById('sw-replay-from')||{}).value||''};
+    if(raw){try{body.sample=JSON.parse(raw);}catch(err){toast('回放输入 JSON 非法: '+err.message);return;}}else{body.use_snapshot=true;}
+    const r=await apiPost('/api/entity-wizard',body);
+    S.swResultFor=(S.ui.inspector||{}).id;S.swResult=JSON.stringify(r.ok?{ok:true,applied:r.applied,snapshot:r.snapshot||null,final_version:r.final_version,final_state:r.final_state}:{ok:false,issues:r.issues||[]},null,2);const out=document.getElementById('sw-result');if(out)out.textContent=S.swResult;
     toast(r.ok?'迁移回放完成':'迁移回放失败: '+((r.issues||[])[0]||''));
   });
   const tplBtn=document.getElementById('btn-tpl-propose');if(tplBtn)tplBtn.addEventListener('click',async()=>{
@@ -849,11 +854,12 @@ function renderDev(){
       const cks=ck.map((it,i)=>`<div class="wf-row"><span class="k">${i+1}. ${esc(it.name)}</span><span class="${it.ok===true?'okbox':(it.ok===false?'badbox':'small')}">${it.ok===true?'PASS':(it.ok===false?'FAIL':'—')}</span><span class="small">${esc(it.detail||'')}</span></div>`).join('');
       return `<div class="sec" style="margin-bottom:5px"><div><span class="badge" style="border:1px solid ${esc(f.color)};color:${esc(f.color)}">${esc(f.family)} ${esc(f.name)}</span> <span class="small">${esc(f.family_label||'')}</span></div>
         <div class="ft-layers">${lay}</div>
-        <div class="small">增量命中=${f.incremental_hit?'✓':'—'} · 交叉验证=${f.cross_validated===null||f.cross_validated===undefined?'—':(f.cross_validated?'PASS':'FAIL')} · V槽来源=${esc(f.v_slot_source||'—')} · 迭代=${esc(f.iterations)} · 超时降级=${f.timeout_degraded?'是':'否'}</div>
+        <div class="small">增量命中=${f.incremental_hit?'✓':'—'} · 交叉验证=${f.cross_validated===null||f.cross_validated===undefined?'—':(f.cross_validated?'PASS':'FAIL')} · V槽来源=${esc(f.v_slot_source||'—')} · 声明迭代=${esc(f.declared_iterations==null?'—':f.declared_iterations)} · 加速层来源=${esc(f.layers_source||'declaration')}</div>
         ${cks||'<div class="small">无十项判定数据</div>'}</div>`;
     }).join('');
     const trace=rows.map(r=>`<div class="ft-row"><span class="badge" style="border:1px solid ${esc(r.color||'#94a3b8')};color:${esc(r.color||'#94a3b8')}">${esc(r.family||'?')} ${esc(r.function||'')}</span> <span class="small">callee=${esc(r.callee||'—')} kind=${esc(r.kind||'—')} stream=${esc(r.stream||'—')} elapsed=${esc(r.elapsed_ms)}ms</span>
-      <div class="small">增量=${r.incremental_hit?'✓':'—'} · 交叉=${esc(String(r.cross_validated))} · V槽=${esc(r.v_slot_source||'—')} · 迭代=${esc(r.iterations)} · 超时降级=${r.timeout_degraded?'是':'否'} · 输出=${esc((r.outputs||[]).join(',')||'—')}</div>
+      <div class="small">增量声明=${r.incremental_hit?'✓':'—'} · 交叉验证声明=${esc(String(r.cross_validated))} · V槽=${esc(r.v_slot_source||'—')} · 运行迭代=${esc(r.iterations)}（${esc(r.iterations_source||'none')}） · 语句=${esc(r.statements)} · execute_calls=${esc(r.execute_calls)} · 超时降级=${r.timeout_degraded?'是':'否'} · 输出=${esc((r.outputs||[]).join(',')||'—')}</div>
+      <div class="small">profile=${esc(r.profile_source||'none')} · ${esc(JSON.stringify(r.runtime_metrics||{}))}</div>
       <pre class="json">${esc(JSON.stringify({state_before:r.state_before,state_after:r.state_after,state_diff:r.state_diff},null,2))}</pre></div>`).join('');
     c.innerHTML=`<b>F 函数调用 · FunctionTracer</b> <span class="small">fn=${esc(d.fn||'—')} · 声明函数 ${fams.length} · 真实调用 ${tr.call_count||0} 行</span>
       <div class="row" style="gap:3px;flex-wrap:wrap;margin:4px 0"><button data-ftfam="ALL" style="background:${flt==='ALL'?'#164e63':'#0a1222'}">全部</button>${leg}</div>

@@ -128,9 +128,15 @@ def test_workflow_backend_generate_review_test_audit_collab_ai_search_undo_layou
     assert len(tr["families"][0]["checklist"]) == 10
     assert tr["families"][0]["incremental_hit"] is True and tr["families"][0]["cross_validated"] is True
     assert tr["families"][1]["v_slot_source"] == "本统一体 V 槽"
-    assert tr["families"][2]["iterations"] == 7
+    assert tr["families"][2]["declared_iterations"] == 7
+    assert all(f["layers_source"].startswith("declaration") for f in tr["families"])
     assert tr["rows"] and tr["rows"][-1]["function"] == "rolling_var" and tr["rows"][-1]["family"] == "B"
-    assert "state_before" in tr["rows"][-1] and "state_after" in tr["rows"][-1] and "elapsed_ms" in tr["rows"][-1]
+    rlast = tr["rows"][-1]
+    assert "state_before" in rlast and "state_after" in rlast and "elapsed_ms" in rlast
+    assert rlast["iterations_source"] == "runtime:interpreter_contextvar"
+    assert rlast["profile_source"] == "runtime:interpreter_contextvar+perf_counter"
+    assert rlast["runtime_metrics"]["statements"] > 0 and rlast["runtime_metrics"]["execute_calls"] >= 1
+    assert isinstance(rlast["iterations"], int) and rlast["timeout_degraded"] is False
     # E06 模板继承只读 + 模板 ui 改动 >=2 名不同审批人
     t0 = s._ui_model()["inspector"]["template_info"]
     assert t0["inherited_readonly"] is True and t0["required_approvals"] == 2
@@ -146,6 +152,12 @@ def test_workflow_backend_generate_review_test_audit_collab_ai_search_undo_layou
     t1 = s._ui_model()["inspector"]["template_info"]
     assert any(sl.get("id") == "risk_tag" for sl in t1["inherited"])
     assert any(r["action"] == "template.ui.approved" for r in s.audit()["rows"])
+    tpl_raw = yaml.safe_load((s.candidate.dir / "visual_templates/operator.yaml").read_text(encoding="utf-8"))
+    assert tpl_raw["_approval"]["votes"] == ["alice", "bob"] and len(tpl_raw["_approval"]["slots_hash"]) == 64
+    bad_ext = s.update_body("g1", {"ui": {"extensions": [{"id": "risk_tag", "label": "覆盖继承"}]}})
+    assert bad_ext["ok"] is False and "只读" in bad_ext["issues"][0]
+    bad_del = s.update_body("g1", {"ui": {"template_removed": ["risk_tag"]}})
+    assert bad_del["ok"] is False and "禁止删除" in bad_del["issues"][0]
     # F04 EntityStore 字段向导 / 状态机 / 迁移回放
     r = s.state_wizard({"action": "field_add", "body_id": "g1", "name": "risk", "type": "int", "default": "0"})
     assert r["ok"] and next(b for b in s._safe_cfg()["bodies"] if b["id"] == "g1")["state"]["fields"]["risk"] == "int"
@@ -158,6 +170,21 @@ def test_workflow_backend_generate_review_test_audit_collab_ai_search_undo_layou
                           "sample": {"L": {"count": 1, "legacy": True}}})
     assert rep["ok"] and rep["final_version"] == "1.0.1"
     assert rep["final_state"] == {"L": {"hits": 1, "factor": 2}}
+    assert s.state_wizard({"action": "field_add", "body_id": "g1", "name": "bad-name", "type": "int"})["ok"] is False
+    assert s.state_wizard({"action": "field_add", "body_id": "g1", "name": "x", "type": "datetime"})["ok"] is False
+    assert s.state_wizard({"action": "machine_add", "body_id": "g1", "name": "m", "states": "only"})["ok"] is False
+    assert s.state_wizard({"action": "migration_add", "body_id": "g1", "from": "2.0.0", "to": "2.0.0"})["ok"] is False
+    assert s.state_wizard({"action": "migration_add", "body_id": "g1", "from": "1.0.0", "to": "1.0.1"})["ok"] is False
+    assert s.state_wizard({"action": "unknown", "body_id": "g1"})["ok"] is False
+    assert s.state_wizard({"action": "migration_replay", "body_id": "g2"})["ok"] is False
+    assert s.run({"value": 4, "stream": "in", "tick": False})["ok"]
+    snap_res = s.state_wizard({"action": "snapshot_save", "body_id": "g1"})
+    assert snap_res["ok"] and snap_res["snapshot"]["id"] and (s.candidate.dir / "state_snapshots/g1.json").is_file()
+    rep_snap = s.state_wizard({"action": "migration_replay", "body_id": "g1", "use_snapshot": True})
+    assert rep_snap["ok"] and rep_snap["snapshot"]["id"] == snap_res["snapshot"]["id"]
+    assert rep_snap["final_version"] == "1.0.1" and rep_snap["final_state"]["L"]["factor"] == 2
+    bad_snap = s.state_wizard({"action": "migration_replay", "body_id": "g1", "snapshot_id": "not-exist"})
+    assert bad_snap["ok"] is False and "不匹配" in bad_snap["issues"][0]
     assert len(rep["applied"]) == 1
 
 
@@ -398,7 +425,8 @@ def test_real_browser_workflow_panels_search_ai_collab_and_layout(tmp_path):
             page.wait_for_function("window.__wb.state().ui.debug.F.tracer.rows.length>0")
             page.click("#dev-tabs button[data-dev='F']")
             page.wait_for_function("document.querySelector('#dev-content').textContent.includes('elapsed=')")
-            assert "增量=✓" in page.locator("#dev-content").inner_text()
+            ftxt2 = page.locator("#dev-content").inner_text()
+            assert "增量声明=✓" in ftxt2 and "运行迭代=" in ftxt2 and "runtime:interpreter_contextvar" in ftxt2 and "profile=runtime:interpreter_contextvar+perf_counter" in ftxt2
             # 模板继承只读 + 真实两人审批
             page.locator("#tpl-actor").evaluate("e=>{e.closest('details').open=true;}")
             page.fill("#tpl-actor", "alice")
@@ -430,6 +458,12 @@ def test_real_browser_workflow_panels_search_ai_collab_and_layout(tmp_path):
             page.click("#btn-sw-replay")
             page.wait_for_function("document.querySelector('#sw-result').textContent.includes('1.0.1')")
             assert '"factor": 2' in page.locator("#sw-result").inner_text()
+            page.click("#btn-sw-snap")
+            page.wait_for_function("document.querySelector('#toast').textContent.includes('运行快照已保存')")
+            page.fill("#sw-replay-state", "")
+            page.click("#btn-sw-replay")
+            page.wait_for_function("document.querySelector('#sw-result').textContent.includes('snapshot') && document.querySelector('#sw-result').textContent.includes('factor')")
+            assert '"factor": 2' in page.locator("#sw-result").inner_text()
             # 画布：缩放 5%-400%、小地图、速度/暂停、悬停提示、函数标签高亮、框选多选批量
             page.select_option("#mode", "design")
             page.wait_for_function("!document.querySelector('#mode-panel').classList.contains('open')")
@@ -450,7 +484,21 @@ def test_real_browser_workflow_panels_search_ai_collab_and_layout(tmp_path):
             mbox = page.locator("#minimap").bounding_box()
             page.mouse.click(mbox["x"] + mbox["width"] * 0.3, mbox["y"] + mbox["height"] * 0.3)
             page.wait_for_timeout(100)
-            assert page.evaluate("window.__wb.state().tx") != tx0
+            tx_click = page.evaluate("window.__wb.state().tx")
+            assert tx_click != tx0
+            page.mouse.move(mbox["x"] + mbox["width"] * 0.2, mbox["y"] + mbox["height"] * 0.2)
+            page.mouse.down(); page.mouse.move(mbox["x"] + mbox["width"] * 0.8, mbox["y"] + mbox["height"] * 0.8, steps=4); page.mouse.up()
+            page.wait_for_timeout(100)
+            assert page.evaluate("window.__wb.state().tx") != tx_click
+            # 帮助与图例可真实打开/关闭
+            page.click("#btn-help")
+            page.wait_for_selector("#help-modal.open")
+            page.click("#btn-help-close")
+            page.wait_for_function("!document.querySelector('#help-modal').classList.contains('open')")
+            page.click("#legend-toggle")
+            page.wait_for_selector("#legend-panel.open")
+            assert "图例" in page.locator("#legend-panel").inner_text()
+            page.click("#legend-toggle")
             page.evaluate("const s=document.getElementById('speed');s.value='2.5';s.dispatchEvent(new Event('input'))")
             assert abs(page.evaluate("window.__wb.state().speed") - 2.5) < 1e-6
             page.keyboard.press("Space")
@@ -484,9 +532,40 @@ def test_real_browser_workflow_panels_search_ai_collab_and_layout(tmp_path):
             assert len(bps) >= 2
             page.click("#batch-clear")
             page.wait_for_function("window.__wb.state().multi.length===0")
+            # Shift+点击逐个多选 → 批量禁用/改参
+            centers = page.evaluate("""()=>{const st=window.__wb.state();const b=document.getElementById('viewport').getBoundingClientRect();return ['g1','g2'].map(id=>{const p=st.prims.find(x=>x.id==='card:'+id);const [sx,sy]=window.__wb.w2s(p.x+p.w/2,p.y+p.h/2);return [b.left+sx,b.top+sy];});}""")
+            page.keyboard.down("Shift")
+            page.mouse.click(centers[0][0], centers[0][1]); page.mouse.click(centers[1][0], centers[1][1])
+            page.keyboard.up("Shift")
+            page.wait_for_function("window.__wb.state().multi.length>=2")
+            page.click("#batch-dis")
+            for _ in range(25):
+                if all((b.get("ui") or {}).get("disabled") is True for b in session._safe_cfg()["bodies"] if b.get("id") in ("g1", "g2")):
+                    break
+                page.wait_for_timeout(200)
+            assert all((b.get("ui") or {}).get("disabled") is True for b in session._safe_cfg()["bodies"] if b.get("id") in ("g1", "g2"))
+            page.fill("#batch-pkey", "limit"); page.fill("#batch-pval", "8"); page.click("#batch-apply")
+            for _ in range(25):
+                if all((b.get("params") or {}).get("limit") == 8 for b in session._safe_cfg()["bodies"] if b.get("id") in ("g1", "g2")):
+                    break
+                page.wait_for_timeout(200)
+            assert all((b.get("params") or {}).get("limit") == 8 for b in session._safe_cfg()["bodies"] if b.get("id") in ("g1", "g2"))
+            page.click("#batch-clear"); page.wait_for_function("window.__wb.state().multi.length===0")
             # 容器内子体展开为画布节点（右键/检查器插入子体后展开）
             session.body_op("insert_child", "g1", {})
             page.wait_for_function("window.__wb.state().prims.some(p=>p.id&&p.id.includes('g1.child.1'))", timeout=6000)
+            # 批量删除：最后清理 g1/g2，验证真实写回
+            centers = page.evaluate("""()=>{const st=window.__wb.state();const b=document.getElementById('viewport').getBoundingClientRect();return ['g1','g2'].map(id=>{const p=st.prims.find(x=>x.id==='card:'+id);if(!p)return null;const [sx,sy]=window.__wb.w2s(p.x+p.w/2,p.y+p.h/2);return [b.left+sx,b.top+sy];}).filter(Boolean);}""")
+            page.keyboard.down("Shift")
+            for c in centers: page.mouse.click(c[0], c[1])
+            page.keyboard.up("Shift")
+            page.wait_for_function("window.__wb.state().multi.length>=2")
+            page.click("#batch-del")
+            for _ in range(30):
+                if all(b.get("id") not in ("g1", "g2") for b in session._safe_cfg()["bodies"]):
+                    break
+                page.wait_for_timeout(200)
+            assert all(b.get("id") not in ("g1", "g2") for b in session._safe_cfg()["bodies"])
             assert not errors, errors
             browser.close()
     finally:
