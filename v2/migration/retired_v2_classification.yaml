@@ -494,17 +494,17 @@ entries:
   equivalence: declarative-stage
   replaced_by:
   - v2/configs/signal-pool-life/project.yaml
-  - v2/configs/signal-pool-life/bodies/signal_pool/body.yaml
+  - v2/configs/signal-pool-life/bodies/pool_drain/body.yaml
   - v2/configs/signal-pool-life/streams/pool.signals.drain.yaml
   - v2/configs/signal-pool-life/streams/pool.signals.yaml
-  - v2/resources/programs/trade_signal_pool.yaml
+  - v2/resources/programs/trade_pool_drain.yaml
   requirements:
   - RQ-SIGNAL-POOL-DECLARATIVE-001
   test_ids:
-  - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_lifecycle_candidate_enter_stay_expire_leave
-  - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_completion_and_boundary_are_green
-  note: 旧展开版池排空/观测子体（每次池变化后的全池快照输出 pool.signals.drain）→ trade_signal_pool Program
-    内置 drain 快照 emit 与 pool.signals.drain 流契约
+  - v2/tests/unified/test_signal_pool_declarative.py::test_pool_drain_body_really_consumes_pool_events_and_emits_expanded_snapshots
+  note: 旧展开版池排空/观测子体（每次池变化后的全池快照输出 pool.signals.drain）→ 独立声明式统一体 pool_drain + trade.pool_drain
+    Program 真实订阅 pool.signals(PoolEvent) 并产出 pool.signals.drain(PoolSnapshot)；signal_pool
+    不再直接产出 drain 流
 - path: v2/config-unfolded/bodies/signal_pool/body.yaml
   family: old-body-config
   old_capability: 旧统一体 signal_pool
@@ -528,6 +528,7 @@ entries:
   - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_capacity_and_stay_parameters_are_enforced
   - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_commands_defer_to_timer_boundary_and_evict_via_lifecycle
   - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_completion_and_boundary_are_green
+  - v2/tests/unified/test_signal_pool_declarative.py::test_pool_drain_body_really_consumes_pool_events_and_emits_expanded_snapshots
   note: 旧池角色统一体（capacity/stay 候选→入池→停留→到期→离开 + 内聚延迟命令队列）→ signal-pool-life 纯声明式 Program
     trade_signal_pool（含通用 if 控制流）
 - path: v2/config-unfolded/bodies/tick_source/body.yaml
@@ -698,13 +699,15 @@ entries:
   equivalence: direct-config
   replaced_by: &id039
   - v2/configs/signal-pool-life/streams/pool.signals.yaml
+  - v2/configs/signal-pool-life/bodies/pool_drain/body.yaml
   - v2/configs/signal-pool-life/events/timer.yaml
   - v2/resources/programs/trade_signal_pool.yaml
+  - v2/resources/programs/trade_pool_drain.yaml
   requirements: &id040
   - RQ-SIGNAL-POOL-DECLARATIVE-001
   test_ids: &id041
   - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_lifecycle_candidate_enter_stay_expire_leave
-  - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_completion_and_boundary_are_green
+  - v2/tests/unified/test_signal_pool_declarative.py::test_pool_drain_body_really_consumes_pool_events_and_emits_expanded_snapshots
   note: 旧信号池事件契约 → signal-pool-life pool.signals 事件流（候选/入池/停留/到期/离开/evict）
 - path: v2/config-unfolded/events/render_frame.yaml
   family: old-event-contract
@@ -992,13 +995,14 @@ entries:
   equivalence: direct-config
   replaced_by: &id102
   - v2/configs/signal-pool-life/streams/pool.signals.drain.yaml
-  - v2/resources/programs/trade_signal_pool.yaml
+  - v2/configs/signal-pool-life/bodies/pool_drain/body.yaml
+  - v2/resources/programs/trade_pool_drain.yaml
   requirements: &id103
   - RQ-SIGNAL-POOL-DECLARATIVE-001
   test_ids: &id104
-  - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_lifecycle_candidate_enter_stay_expire_leave
-  - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_completion_and_boundary_are_green
-  note: 旧信号池排空流契约 → signal-pool-life pool.signals.drain 流 + Program drain 快照 emit
+  - v2/tests/unified/test_signal_pool_declarative.py::test_pool_drain_body_really_consumes_pool_events_and_emits_expanded_snapshots
+  note: 旧信号池排空流契约 → signal-pool-life pool.signals.drain 流 + 独立 pool_drain 统一体/Program
+    drain 快照 emit
 - path: v2/config-unfolded/streams/pool.signals.yaml
   family: old-stream-contract
   old_capability: 旧流契约 pool.signals
@@ -1854,7 +1858,8 @@ entries:
   replaced_by: *id102
   requirements: *id103
   test_ids: *id104
-  note: 旧信号池排空流契约 → signal-pool-life pool.signals.drain 流 + Program drain 快照 emit
+  note: 旧信号池排空流契约 → signal-pool-life pool.signals.drain 流 + 独立 pool_drain 统一体/Program
+    drain 快照 emit
 - path: v2/config/streams/pool.signals.yaml
   family: old-stream-contract
   old_capability: 旧流契约 pool.signals

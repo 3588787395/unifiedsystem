@@ -117,3 +117,18 @@ def test_signal_pool_completion_and_boundary_are_green():
     bd = boundary_gate(CFG, programs_dir=PROGRAMS)
     assert bd["passed"] is True
     assert [l["id"] for l in bd["layers"]] == ["protocol", "colorbody", "life"]
+
+
+def test_pool_drain_body_really_consumes_pool_events_and_emits_expanded_snapshots():
+    rt = _rt(); eng = rt["engine"]
+    assert "pool_drain" in eng.bodies
+    _bar(eng, "AAA", 1.0)
+    _own_tick(eng)
+    _own_tick(eng)
+    st = eng.bodies["pool_drain"].state.raw_slot("L")
+    assert st["snapshots"] >= 3 and st["last_tick"] == 2
+    outs = [o for rec in eng.event_trace for d in (rec.get("deliveries") or []) for o in (d.get("outputs") or [])]
+    drains = [o for o in outs if o.get("stream") == "pool.signals.drain"]
+    assert len(drains) == st["snapshots"]
+    assert all(o.get("payload", {}).get("op") == "snapshot" for o in drains)
+    assert eng.bodies["signal_pool"].resource.provides == ("pool.signals",)

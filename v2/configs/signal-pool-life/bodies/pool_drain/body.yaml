@@ -1,0 +1,19 @@
+id: pool_drain
+version: 1.0.0
+fn: trade.pool_drain
+params:
+  capacity: 4
+subscribe:
+- stream: pool.signals
+  filter:
+    kind: PoolEvent
+  backpressure: block
+produce:
+- stream: pool.signals.drain
+  payload: snapshot
+timer: []
+ui:
+  title: 池展开态观测汇
+pos:
+  x: 380
+  y: 80

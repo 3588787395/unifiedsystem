@@ -3,7 +3,6 @@ kind: OperatorResource
 version: 1.0.0
 provides:
 - pool.signals
-- pool.signals.drain
 requires:
 - market.bars
 - engine.to_bus
@@ -11,7 +10,8 @@ requires:
 selfTest:
 - name: pool_lifecycle_capacity_stay_commands
   description: 声明式池角色：候选→入池→停留→到期→离开，容量/停留参数生效，命令在定时边界生效
-describe: 信号池角色（纯声明式）：替代旧 signal_pool Python 统一体；capacity/stay 生命周期与延迟 PoolCommand
+describe: 信号池角色（纯声明式）：替代旧 signal_pool Python 统一体；capacity/stay 生命周期与延迟 PoolCommand；展开态观测快照由独立
+  pool.drain 统一体消费 PoolEvent 产出
 program:
   version: 1
   paramSchema:
@@ -125,37 +125,6 @@ program:
                   default: 0.0
                 - 100
               - 0
-    - op: emit
-      stream: pool.signals.drain
-      kind: PoolSnapshot
-      payload:
-        dict:
-          tick:
-            state: L.tick
-          active:
-            op: sub
-            args:
-            - op: len
-              args:
-              - state: L.items
-            - state: L.head
-          waiting:
-            op: sub
-            args:
-            - op: len
-              args:
-              - state: L.candidates
-            - state: L.cand_cursor
-          enter:
-            state: L.enter_count
-          stay:
-            state: L.stay_count
-          expire:
-            state: L.expire_count
-          leave:
-            state: L.leave_count
-          commands:
-            state: L.settles
   - when:
       stream: pool.signals.commands
       kind: PoolCommand
@@ -570,37 +539,6 @@ program:
       - op: inc
         path: L.settles
         expr: 1
-      - op: emit
-        stream: pool.signals.drain
-        kind: PoolSnapshot
-        payload:
-          dict:
-            tick:
-              state: L.tick
-            active:
-              op: sub
-              args:
-              - op: len
-                args:
-                - state: L.items
-              - state: L.head
-            waiting:
-              op: sub
-              args:
-              - op: len
-                args:
-                - state: L.candidates
-              - state: L.cand_cursor
-            enter:
-              state: L.enter_count
-            stay:
-              state: L.stay_count
-            expire:
-              state: L.expire_count
-            leave:
-              state: L.leave_count
-            commands:
-              state: L.settles
       else:
       - op: inc
         path: L.skipped

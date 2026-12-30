@@ -19,8 +19,6 @@ subscribe:
 produce:
 - stream: pool.signals
   payload: snapshot
-- stream: pool.signals.drain
-  payload: snapshot
 timer:
 - kind: expire_scan
   interval: 1

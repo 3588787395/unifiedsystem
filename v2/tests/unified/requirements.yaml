@@ -5,7 +5,8 @@ requirements:
   doc: docs/deepseek_txt_20261212_379502.txt
   line_start: 37
   line_end: 38
-  quote: fn          必填   fn(state, events) -> (state, events) ... state       可空   有则 { schema, version, migration? }
+  quote: fn          必填   fn(state, events) -> (state, events) ... state       可空   有则
+    { schema, version, migration? }
   architecture_capability: 统一体 fn 唯一签名与声明式解释器执行入口
   behavior_scenarios:
   - 解释器 execute(program, state, events) 返回 (state, events) 并按守卫/状态/emit 产生可观察结果
@@ -15,7 +16,8 @@ requirements:
   - v2/tests/unified/test_p1_interpreter.py::test_guard_reject_preserves_state
   - v2/tests/unified/test_p1_effects.py::test_unknown_expression_operator_rejected
   status: implemented
-  expected_observable: 解释器 execute(program, state, events) 返回 (state, events) 并按守卫/状态/emit 产生可观察结果
+  expected_observable: 解释器 execute(program, state, events) 返回 (state, events) 并按守卫/状态/emit
+    产生可观察结果
   assertion_evidence:
   - test_id: v2/tests/unified/test_p1_interpreter.py::test_guard_reject_preserves_state
     assertion: state.raw_slot('L')['count'] == 12
@@ -33,7 +35,8 @@ requirements:
   doc: docs/deepseek_txt_20261212_379502.txt
   line_start: 102
   line_end: 104
-  quote: 规则 D2 合法转移：运行时，state 只能沿 T 中的转移变化。 收到事件 e 时，若 (s, e, s') ∉ T → 拒绝转移，state 不变， 产出 StateRejectEvent。
+  quote: 规则 D2 合法转移：运行时，state 只能沿 T 中的转移变化。 收到事件 e 时，若 (s, e, s') ∉ T → 拒绝转移，state
+    不变， 产出 StateRejectEvent。
   architecture_capability: 声明式状态机非法转移拒绝且 state 不变
   behavior_scenarios:
   - 合法边 idle--place-->open 发生并继续执行 handler 后续语句
@@ -102,7 +105,8 @@ requirements:
   - test_id: v2/tests/unified/test_p1_interpreter.py::test_folded_call_child_uses_c_slot_and_persists_child_state
     assertion: state.raw_slot('C')['child.counter']['L']['count'] == 7
   - test_id: v2/tests/unified/test_p1_interpreter.py::test_folded_call_child_uses_c_slot_and_persists_child_state
-    assertion: 'out == [{''stream'': ''child.out'', ''kind'': ''counted'', ''payload'': {''count'': 7}, ''subject'': ''child.counter''}]'
+    assertion: 'out == [{''stream'': ''child.out'', ''kind'': ''counted'', ''payload'':
+      {''count'': 7}, ''subject'': ''child.counter''}]'
   - test_id: v2/tests/unified/test_p1_interpreter.py::test_folded_call_child_uses_c_slot_and_persists_child_state
     assertion: state2.raw_slot('C')['child.counter']['L']['count'] == 12
   - test_id: v2/tests/unified/test_p1_effects.py::test_for_each_bound_rejects_oversized_list
@@ -157,7 +161,8 @@ requirements:
   - test_id: v2/tests/unified/test_p1_interpreter.py::test_folded_call_child_uses_c_slot_and_persists_child_state
     assertion: state.raw_slot('C')['child.counter']['L']['count'] == 7
   - test_id: v2/tests/unified/test_p1_interpreter.py::test_folded_call_child_uses_c_slot_and_persists_child_state
-    assertion: 'out == [{''stream'': ''child.out'', ''kind'': ''counted'', ''payload'': {''count'': 7}, ''subject'': ''child.counter''}]'
+    assertion: 'out == [{''stream'': ''child.out'', ''kind'': ''counted'', ''payload'':
+      {''count'': 7}, ''subject'': ''child.counter''}]'
   - test_id: v2/tests/unified/test_p1_interpreter.py::test_folded_call_child_uses_c_slot_and_persists_child_state
     assertion: state2.raw_slot('C')['child.counter']['L']['count'] == 12
   - test_id: v2/tests/unified/test_p1_effects.py::test_unfolded_child_call_rejected
@@ -168,7 +173,8 @@ requirements:
   doc: docs/deepseek_txt_20261212_379502.txt
   line_start: 174
   line_end: 186
-  quote: 规则 S1 字节级：快照按 body_id 存取字节，不解析内容。解析 → 拒绝。 ... 规则 S6 回放一致：同快照 + 同事件重放 → 字节一致。不一致 → 回放测试失败。
+  quote: 规则 S1 字节级：快照按 body_id 存取字节，不解析内容。解析 → 拒绝。 ... 规则 S6 回放一致：同快照 + 同事件重放 → 字节一致。不一致
+    → 回放测试失败。
   architecture_capability: 六槽状态确定性字节编码与严格解码（引擎外）
   behavior_scenarios:
   - 同一 SixSlotState 两次 encode 字节一致；decode 后 state_hash 一致
@@ -191,7 +197,8 @@ requirements:
   doc: docs/deepseek_txt_20261209_549a15.txt
   line_start: 414
   line_end: 415
-  quote: key() / kind() / version() / paramSchema() / provides() / requires() / selfTest() / describe()
+  quote: key() / kind() / version() / paramSchema() / provides() / requires() / selfTest()
+    / describe()
   architecture_capability: 资源协议 8 方法的数据化 Program 资源加载与校验
   behavior_scenarios:
   - 加载 operator.window_guard.yaml 得到 8 方法协议视图，声明式程序按 paramSchema 校验后编译
@@ -202,7 +209,8 @@ requirements:
   - v2/tests/unified/test_p1_program_resource.py::test_resource_compile_rejects_output_not_provided
   - v2/tests/unified/test_p1_effects.py::test_params_schema_type_required_and_range
   status: implemented
-  expected_observable: 加载 operator.window_guard.yaml 得到 8 方法协议视图，声明式程序按 paramSchema 校验后编译
+  expected_observable: 加载 operator.window_guard.yaml 得到 8 方法协议视图，声明式程序按 paramSchema
+    校验后编译
   assertion_evidence:
   - test_id: v2/tests/unified/test_p1_program_resource.py::test_library_exposes_resource_protocol_eight_fields_and_compiles
     assertion: '''operator.window_guard'' in lib.keys()'
@@ -279,7 +287,8 @@ requirements:
   - 同时含折叠/展开子体的父体产出 2 个运行单元，折叠子体 state_slot 为 C.<id>，展开子体独立注册
   - 纯组织容器提供完整 forward_map 且 filter/backpressure 等契约等价时消除并把子体提升为顶层订阅
   negative_scenarios:
-  - 纯组织容器缺 forward_map、父子 filter/backpressure 不一致、父订阅未被映射覆盖、带 state/timer/produce 均编译拒绝
+  - 纯组织容器缺 forward_map、父子 filter/backpressure 不一致、父订阅未被映射覆盖、带 state/timer/produce
+    均编译拒绝
   - 折叠子体再次含 children 编译拒绝
   test_ids:
   - v2/tests/unified/test_p2_compiler.py::test_folded_child_is_in_parent_c_slot_while_expanded_child_is_unit
@@ -348,7 +357,8 @@ requirements:
   line_start: 149
   line_end: 169
   quote: 规则 T2 先续订再发布...规则 T7 堆不快照
-  architecture_capability: 唯一定时器堆：触发先续订再发布、不等待、不返回 next_trigger、不快照；支持按 (body_id,kind) cancel/update 原子更新
+  architecture_capability: 唯一定时器堆：触发先续订再发布、不等待、不返回 next_trigger、不快照；支持按 (body_id,kind)
+    cancel/update 原子更新
   behavior_scenarios:
   - 触发后堆中已有 next=now+interval，step 不等待；next>end_time 不再续订
   - 定时器堆安装到 ProgramBody 订阅后由 Engine.tick 发布 TimerEvent 并最终投递
@@ -410,7 +420,8 @@ requirements:
   doc: docs/deepseek_txt_20261212_379502.txt
   line_start: 282
   line_end: 288
-  quote: 规则 V4 迁移可回放：migration 脚本必须可回放、可测试。 ... 规则 V6 版本兼容：运行时，旧版本快照遇到新版本 schema → 先迁移。 无 migration → 拒绝恢复。
+  quote: 规则 V4 迁移可回放：migration 脚本必须可回放、可测试。 ... 规则 V6 版本兼容：运行时，旧版本快照遇到新版本 schema →
+    先迁移。 无 migration → 拒绝恢复。
   architecture_capability: 快照版本迁移逐步执行、可回放、缺步骤/环/降级拒绝
   behavior_scenarios:
   - 1.0→2.0→3.0 按序执行，两次恢复字节一致；当前版本直接解码跳过迁移
@@ -450,7 +461,8 @@ requirements:
   doc: docs/deepseek_txt_20261212_379502.txt
   line_start: 174
   line_end: 186
-  quote: 规则 S1 字节级：快照按 body_id 存取字节，不解析内容。解析 → 拒绝。 ... 规则 S6 回放一致：同快照 + 同事件重放 → 字节一致。不一致 → 回放测试失败。
+  quote: 规则 S1 字节级：快照按 body_id 存取字节，不解析内容。解析 → 拒绝。 ... 规则 S6 回放一致：同快照 + 同事件重放 → 字节一致。不一致
+    → 回放测试失败。
   architecture_capability: ExecutionPlan + ProgramLibrary 经 ProgramBody 适配真实 Engine，配置目录→加载→编译→安装→事件投递→快照恢复闭环
   behavior_scenarios:
   - 配置目录声明式 program 安装后真实事件流更新六槽状态并产出 out 事件；快照字节往返恢复
@@ -489,7 +501,8 @@ requirements:
   - test_id: v2/tests/unified/test_p2_program_engine.py::test_snapshot_and_restore_roundtrip_uses_bytes_and_preserves_version
     assertion: restored['guard']['L']['window'] == [4]
   - test_id: v2/tests/unified/test_p2_program_engine.py::test_snapshot_and_restore_roundtrip_uses_bytes_and_preserves_version
-    assertion: 'eng.bodies[''guard''].state[''L''] == {''count'': 4, ''window'': [4], ''_machines'': {}} or eng.bodies[''guard''].state[''L''][''count''] == 4'
+    assertion: 'eng.bodies[''guard''].state[''L''] == {''count'': 4, ''window'': [4],
+      ''_machines'': {}} or eng.bodies[''guard''].state[''L''][''count''] == 4'
   - test_id: v2/tests/unified/test_p2_program_engine.py::test_install_is_all_or_nothing_on_bad_stream_contract_or_duplicate
     assertion: eng.bodies == {} and (not eng.bus.declared('in'))
   - test_id: v2/tests/unified/test_p2_program_engine.py::test_install_is_all_or_nothing_on_bad_stream_contract_or_duplicate
@@ -514,8 +527,11 @@ requirements:
   doc: docs/deepseek_txt_20261212_379502.txt
   line_start: 120
   line_end: 144
-  quote: 规则 E1 载荷语义不可变：流契约声明 payload ∈ {snapshot, delta, command}。运行时不可切换。切换 → 运行时报错。 ... 规则 E4 幂等：事件带幂等键。重复投递 → 幂等键已存在 → 丢弃， 不重复执行 fn。 ... 规则 E5 顺序：同一流内事件按 seq 顺序投递。乱序 → 流实现拒绝。 ... 规则 E8 反馈环：双向订阅必须有延迟统一体。运行时检测到无延迟的 双向环 → 拒绝启动。
-  architecture_capability: 事件总线基线 E1–E8：payload 不可切换、delta baseline/resync、幂等丢弃、同流 seq 严格递增、有界背压 pending、扇出共享不可变；编译器静态拒绝无延迟双向环
+  quote: 规则 E1 载荷语义不可变：流契约声明 payload ∈ {snapshot, delta, command}。运行时不可切换。切换 → 运行时报错。
+    ... 规则 E4 幂等：事件带幂等键。重复投递 → 幂等键已存在 → 丢弃， 不重复执行 fn。 ... 规则 E5 顺序：同一流内事件按 seq 顺序投递。乱序
+    → 流实现拒绝。 ... 规则 E8 反馈环：双向订阅必须有延迟统一体。运行时检测到无延迟的 双向环 → 拒绝启动。
+  architecture_capability: 事件总线基线 E1–E8：payload 不可切换、delta baseline/resync、幂等丢弃、同流
+    seq 严格递增、有界背压 pending、扇出共享不可变；编译器静态拒绝无延迟双向环
   behavior_scenarios:
   - 幂等键重复返回 duplicate 且不重复入队/执行；乱序 seq 抛错且队列不变
   - delta base_generation 匹配按代推进，不匹配返回 resync；block pending 有界并在后续批次按序投递
@@ -556,13 +572,17 @@ requirements:
   - test_id: v2/tests/unified/test_p2_bus_e1_e8.py::test_e1_payload_semantics_cannot_switch_and_delta_requires_baseline
     assertion: pytest.raises(ValueError, match='deltaBaseline')
   - test_id: v2/tests/unified/test_p2_bus_e1_e8.py::test_e2_delta_baseline_mismatch_resync_and_generation_advances
-    assertion: 'b.publish(''d'', {''seq'': 1, ''payload'': {''base_generation'': 0, ''changes'': {''x'': 1}}}) == ''ok'''
+    assertion: 'b.publish(''d'', {''seq'': 1, ''payload'': {''base_generation'': 0,
+      ''changes'': {''x'': 1}}}) == ''ok'''
   - test_id: v2/tests/unified/test_p2_bus_e1_e8.py::test_e2_delta_baseline_mismatch_resync_and_generation_advances
-    assertion: 'b.publish(''d'', {''seq'': 2, ''payload'': {''base_generation'': 1, ''changes'': {''x'': 2}}}) == ''ok'''
+    assertion: 'b.publish(''d'', {''seq'': 2, ''payload'': {''base_generation'': 1,
+      ''changes'': {''x'': 2}}}) == ''ok'''
   - test_id: v2/tests/unified/test_p2_bus_e1_e8.py::test_e2_delta_baseline_mismatch_resync_and_generation_advances
-    assertion: 'b.publish(''d'', {''seq'': 3, ''payload'': {''base_generation'': 0, ''changes'': {''x'': 9}}}) == ''resync'''
+    assertion: 'b.publish(''d'', {''seq'': 3, ''payload'': {''base_generation'': 0,
+      ''changes'': {''x'': 9}}}) == ''resync'''
   - test_id: v2/tests/unified/test_p2_bus_e1_e8.py::test_e2_delta_baseline_mismatch_resync_and_generation_advances
-    assertion: 'b.publish(''d'', {''seq'': 4, ''payload'': {''changes'': {''x'': 9}}}) == ''resync'''
+    assertion: 'b.publish(''d'', {''seq'': 4, ''payload'': {''changes'': {''x'': 9}}})
+      == ''resync'''
   - test_id: v2/tests/unified/test_p2_bus_e1_e8.py::test_e7_block_retains_bounded_pending_and_drains_without_loss
     assertion: 'b.publish(''s'', {''seq'': 1, ''payload'': {''i'': 1}}) == ''ok'''
   - test_id: v2/tests/unified/test_p2_bus_e1_e8.py::test_e7_block_retains_bounded_pending_and_drains_without_loss
@@ -584,7 +604,8 @@ requirements:
   - test_id: v2/tests/unified/test_p2_bus_e1_e8.py::test_subscription_entry_stores_filter_backpressure_contract_and_engine_filters_delivery
     assertion: entry['backpressure'] == 'block'
   - test_id: v2/tests/unified/test_p2_bus_e1_e8.py::test_subscription_entry_stores_filter_backpressure_contract_and_engine_filters_delivery
-    assertion: entry['contract']['schema'] == 'X' and entry['contract']['payloadSemantics'] == 'snapshot'
+    assertion: entry['contract']['schema'] == 'X' and entry['contract']['payloadSemantics']
+      == 'snapshot'
   - test_id: v2/tests/unified/test_p2_bus_e1_e8.py::test_subscription_entry_stores_filter_backpressure_contract_and_engine_filters_delivery
     assertion: '''bad'' not in b.subscribers(''s'')'
   - test_id: v2/tests/unified/test_p2_compiler.py::test_bidirectional_subscription_cycle_without_delay_rejected
@@ -597,8 +618,10 @@ requirements:
   doc: docs/deepseek_txt_20261212_379502.txt
   line_start: 183
   line_end: 186
-  quote: 规则 S5 树形：复合统一体的快照包含所有子体的快照，按 body_id 独立。 子体快照缺失 → 拒绝。 ... 规则 S6 回放一致：同快照 + 同事件重放 → 字节一致。不一致 → 回放测试失败。
-  architecture_capability: 树形快照清单/父子指针/缺失子体拒绝/持久化落盘与跨引擎恢复；restore_all 字节级委托不 json 解码；图版本切换 apply_plan 原子事务；dispatch 事件驱动级联至静默
+  quote: 规则 S5 树形：复合统一体的快照包含所有子体的快照，按 body_id 独立。 子体快照缺失 → 拒绝。 ... 规则 S6 回放一致：同快照
+    + 同事件重放 → 字节一致。不一致 → 回放测试失败。
+  architecture_capability: 树形快照清单/父子指针/缺失子体拒绝/持久化落盘与跨引擎恢复；restore_all 字节级委托不 json
+    解码；图版本切换 apply_plan 原子事务；dispatch 事件驱动级联至静默
   behavior_scenarios:
   - 父子运行单元快照 tree 清单 parent/children 正确，落盘后新引擎恢复字节一致
   - dispatch 将源事件级联投递至消费者直到总线静默
@@ -616,7 +639,8 @@ requirements:
   expected_observable: 父子运行单元快照 tree 清单 parent/children 正确，落盘后新引擎恢复字节一致
   assertion_evidence:
   - test_id: v2/tests/unified/test_p2_snapshot_tree.py::test_parent_child_snapshot_tree_manifest_and_restore_on_new_engine
-    assertion: '[h[''parent''] for h in plan.hierarchy if h[''id''] == ''child.exp''] == [''root'']'
+    assertion: '[h[''parent''] for h in plan.hierarchy if h[''id''] == ''child.exp'']
+      == [''root'']'
   - test_id: v2/tests/unified/test_p2_snapshot_tree.py::test_parent_child_snapshot_tree_manifest_and_restore_on_new_engine
     assertion: tree[0]['body_id'] == 'root' and tree[0]['children'] == ['child.exp']
   - test_id: v2/tests/unified/test_p2_snapshot_tree.py::test_parent_child_snapshot_tree_manifest_and_restore_on_new_engine
@@ -655,8 +679,10 @@ requirements:
   doc: docs/deepseek_txt_20261209_549a15.txt
   line_start: 414
   line_end: 415
-  quote: key() / kind() / version() / paramSchema() / provides() / requires() / selfTest() / describe()
-  architecture_capability: Resolver/ResourceLoader 8 方法代理与 key@version 版本锁定；声明式 program 资源无 Python 生成加载为 ProgramBody
+  quote: key() / kind() / version() / paramSchema() / provides() / requires() / selfTest()
+    / describe()
+  architecture_capability: Resolver/ResourceLoader 8 方法代理与 key@version 版本锁定；声明式 program
+    资源无 Python 生成加载为 ProgramBody
   behavior_scenarios:
   - 8 方法可调用且 program 资源 protocol 视图顺序/字段正确；key@1.0.0 描述解析成功
   - compile_program_body 直接由资源编译并由解释器执行事件
@@ -696,7 +722,8 @@ requirements:
   line_start: 395
   line_end: 396
   quote: 旧配置在新协议下仍合法（或迁移）。 ... 规则 P6  协议变更后，所有已有统一体必须重新验证：
-  architecture_capability: 配置事务：候选目录隔离→load/compile/ProgramLibrary 校验→原子换目录发布→可回滚；拒绝旧 behavior.kind 残留写入
+  architecture_capability: 配置事务：候选目录隔离→load/compile/ProgramLibrary 校验→原子换目录发布→可回滚；拒绝旧
+    behavior.kind 残留写入
   behavior_scenarios:
   - 候选改 limit=5 发布前活动配置仍为 10，发布后新引擎 plan_hash 一致，回滚恢复 10
   - 声明式入口 spawn_program 从配置目录构建真实引擎并执行事件
@@ -722,7 +749,8 @@ requirements:
   - test_id: v2/tests/unified/test_p4_config_transaction.py::test_invalid_candidate_rejected_without_touching_active_config
     assertion: pub['ok'] is False and pub['issues']
   - test_id: v2/tests/unified/test_p4_config_transaction.py::test_invalid_candidate_rejected_without_touching_active_config
-    assertion: (root / 'bodies' / 'guard' / 'body.yaml').read_text(encoding='utf-8') == before
+    assertion: (root / 'bodies' / 'guard' / 'body.yaml').read_text(encoding='utf-8')
+      == before
   - test_id: v2/tests/unified/test_p4_config_transaction.py::test_invalid_candidate_rejected_without_touching_active_config
     assertion: pytest.raises(ConfigTransactionError, match='旧业务生成路径')
   - test_id: v2/tests/unified/test_p3_program_spawn.py::test_spawn_program_from_config_dir_real_engine
@@ -730,15 +758,20 @@ requirements:
   - test_id: v2/tests/unified/test_p3_program_spawn.py::test_spawn_program_from_config_dir_real_engine
     assertion: rounds >= 1 and eng.bodies['guard'].state['L']['count'] == 4
   - test_id: v2/tests/unified/test_p3_program_spawn.py::test_spawn_program_from_config_dir_real_engine
-    assertion: 'len(seen) == 1 and seen[0][''payload''] == {''count'': 4, ''total'': 4}'
+    assertion: 'len(seen) == 1 and seen[0][''payload''] == {''count'': 4, ''total'':
+      4}'
 - requirement_id: RQ-TESTBODY-L1-L5-001
   doc: docs/deepseek_txt_20261211_52247c.txt
   line_start: 59
   line_end: 67
-  quote: 'TestBody（测试统一体）： FP1 身份: test.<被测统一体id>.<测试类型> FP2 契约: fn = test_fn FP3 状态: {cases, results, history, coverage} FP4 订阅: [被测统一体产出流, 系统事件流, state快照流] FP5 产出: [TestResultEvent, ProblemEvent, ReportEvent]'
-  architecture_capability: TestBody 同引擎同构运行：L1-L5 能力（黑盒/镜像/注入/白盒/时间旅行）与 12 类测试名/结果种类；真实事件结果可订阅、失败产出 ProblemEvent、可快照、删除不影响被测
+  quote: 'TestBody（测试统一体）： FP1 身份: test.<被测统一体id>.<测试类型> FP2 契约: fn = test_fn FP3
+    状态: {cases, results, history, coverage} FP4 订阅: [被测统一体产出流, 系统事件流, state快照流] FP5
+    产出: [TestResultEvent, ProblemEvent, ReportEvent]'
+  architecture_capability: TestBody 同引擎同构运行：L1-L5 能力（黑盒/镜像/注入/白盒/时间旅行）与 12 类测试名/结果种类；真实事件结果可订阅、失败产出
+    ProblemEvent、可快照、删除不影响被测
   behavior_scenarios:
-  - 注入样例经目标输出由 TestBody 判定通过并产出 TestResultEvent/ReportEvent，白盒与快照/回放检查通过，删除检验负向产出 ProblemEvent
+  - 注入样例经目标输出由 TestBody 判定通过并产出 TestResultEvent/ReportEvent，白盒与快照/回放检查通过，删除检验负向产出
+    ProblemEvent
   - 元测试统一体订阅被测 TestBody 的 TestResultEvent 产出并判定通过
   negative_scenarios:
   - target_absent 在目标存在时失败并产出 TEST-FAIL-01 ProblemEvent；未知测试类构造拒绝
@@ -750,16 +783,20 @@ requirements:
   - v2/tests/unified/test_p5_test_body.py::test_missing_six_test_classes_execute_real_behavior_cases
   - v2/tests/unified/test_p5_test_body.py::test_delete_top_level_producer_and_expanded_child_keep_remaining_running
   status: implemented
-  expected_observable: 注入样例经目标输出由 TestBody 判定通过并产出 TestResultEvent/ReportEvent，白盒与快照/回放检查通过，删除检验负向产出 ProblemEvent
+  expected_observable: 注入样例经目标输出由 TestBody 判定通过并产出 TestResultEvent/ReportEvent，白盒与快照/回放检查通过，删除检验负向产出
+    ProblemEvent
   assertion_evidence:
   - test_id: v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
-    assertion: results['c1']['passed'] is True and results['c1']['result_kind'] == 'IntegrationResult'
+    assertion: results['c1']['passed'] is True and results['c1']['result_kind'] ==
+      'IntegrationResult'
   - test_id: v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
     assertion: results['c2']['passed'] is True and results['c2']['layer'] == 'L4'
   - test_id: v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
-    assertion: results['c3']['passed'] is True and results['c3']['result_kind'] == 'ReplayResult'
+    assertion: results['c3']['passed'] is True and results['c3']['result_kind'] ==
+      'ReplayResult'
   - test_id: v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
-    assertion: results['c4']['passed'] is False and results['c4']['result_kind'] == 'DeletionResult'
+    assertion: results['c4']['passed'] is False and results['c4']['result_kind'] ==
+      'DeletionResult'
   - test_id: v2/tests/unified/test_p5_test_body.py::test_test_body_removal_does_not_affect_target_execution
     assertion: tb.state['results'][0]['passed'] is True
   - test_id: v2/tests/unified/test_p5_test_body.py::test_test_body_removal_does_not_affect_target_execution
@@ -769,9 +806,11 @@ requirements:
   - test_id: v2/tests/unified/test_p5_test_body.py::test_snapshot_restore_test_body_state_and_meta_test_observes_test_results
     assertion: tb.state['results'][0]['passed'] is True
   - test_id: v2/tests/unified/test_p5_test_body.py::test_snapshot_restore_test_body_state_and_meta_test_observes_test_results
-    assertion: meta_tb.state['results'] and meta_tb.state['results'][0]['passed'] is True
+    assertion: meta_tb.state['results'] and meta_tb.state['results'][0]['passed']
+      is True
   - test_id: v2/tests/unified/test_p5_test_body.py::test_snapshot_restore_test_body_state_and_meta_test_observes_test_results
-    assertion: set(tb.preview_restore_bytes(raw)) == {'cases', 'results', 'history', 'coverage'}
+    assertion: set(tb.preview_restore_bytes(raw)) == {'cases', 'results', 'history',
+      'coverage'}
   - test_id: v2/tests/unified/test_p5_test_body.py::test_snapshot_restore_test_body_state_and_meta_test_observes_test_results
     assertion: tb.restore_bytes(raw)['results'][0]['passed'] is True
   - test_id: v2/tests/unified/test_p5_test_body.py::test_all_twelve_test_classes_have_declared_result_kinds
@@ -795,7 +834,8 @@ requirements:
   - test_id: v2/tests/unified/test_p5_test_body.py::test_delete_top_level_producer_and_expanded_child_keep_remaining_running
     assertion: eng.bodies['parent.root'].state['L']['count'] == 4
   - test_id: v2/tests/unified/test_p5_test_body.py::test_missing_six_test_classes_execute_real_behavior_cases
-    assertion: result['actual']['received_events'] >= 1 and result['actual']['min_events'] == 1
+    assertion: result['actual']['received_events'] >= 1 and result['actual']['min_events']
+      == 1
 - requirement_id: RQ-DOC-TEXT-20261107-12DA4C
   doc: docs/deepseek_text_20261107_12da4c.txt
   line_start: 167
@@ -822,13 +862,15 @@ requirements:
   - test_id: v2/tests/unified/test_p2_program_engine.py::test_install_and_run_real_event_loop_updates_state_and_publishes_out
     assertion: bodies['guard'].state['L']['count'] == 3
   - test_id: v2/tests/unified/test_p2_program_engine.py::test_engine_source_has_no_business_dispatch_or_state_parse
-    assertion: eng.publish('engine.to_bus', eng._envelope('Timer', 'TimerEvent', 'x', {}, 0.0)) == 'ok'
+    assertion: eng.publish('engine.to_bus', eng._envelope('Timer', 'TimerEvent', 'x',
+      {}, 0.0)) == 'ok'
   - test_id: v2/tests/unified/test_p2_program_engine.py::test_engine_source_has_no_business_dispatch_or_state_parse
     assertion: eng.deliver() == 0 and eng.loop_count == 0
   - test_id: v2/tests/unified/test_p2_program_engine.py::test_engine_source_has_no_business_dispatch_or_state_parse
     assertion: forbidden not in src
   - test_id: v2/tests/unified/test_p2_program_engine.py::test_engine_source_has_no_business_dispatch_or_state_parse
-    assertion: '''apply_transition'' not in core_src and ''check_transition'' not in core_src'
+    assertion: '''apply_transition'' not in core_src and ''check_transition'' not
+      in core_src'
   - test_id: v2/tests/unified/test_p2_program_engine.py::test_engine_rejects_legacy_three_arg_fn_and_does_not_enforce_state_machine
     assertion: called == []
   - test_id: v2/tests/unified/test_p2_program_engine.py::test_engine_rejects_legacy_three_arg_fn_and_does_not_enforce_state_machine
@@ -873,7 +915,8 @@ requirements:
   doc: docs/deepseek_text_20261107_afe26b.txt
   line_start: 139
   line_end: 140
-  quote: 'f_b     : S_b × ℰ* → S_b × ℰ*              转移函数 ... Tm_b    = { (kindᵢ, Δᵢ, tᵢᵉⁿᵈ) }ᵢ           定时注册集合'
+  quote: 'f_b     : S_b × ℰ* → S_b × ℰ*              转移函数 ... Tm_b    = { (kindᵢ,
+    Δᵢ, tᵢᵉⁿᵈ) }ᵢ           定时注册集合'
   architecture_capability: 统一体是状态空间与事件序列上的确定转移函数 f_b
   behavior_scenarios:
   - execute(program,state,event) 对确定性输入返回新 state 与产出事件
@@ -919,13 +962,15 @@ requirements:
   status: implemented
   assertion_evidence:
   - test_id: v2/tests/unified/test_p2_program_engine.py::test_engine_source_has_no_business_dispatch_or_state_parse
-    assertion: eng.publish('engine.to_bus', eng._envelope('Timer', 'TimerEvent', 'x', {}, 0.0)) == 'ok'
+    assertion: eng.publish('engine.to_bus', eng._envelope('Timer', 'TimerEvent', 'x',
+      {}, 0.0)) == 'ok'
   - test_id: v2/tests/unified/test_p2_program_engine.py::test_engine_source_has_no_business_dispatch_or_state_parse
     assertion: eng.deliver() == 0 and eng.loop_count == 0
   - test_id: v2/tests/unified/test_p2_program_engine.py::test_engine_source_has_no_business_dispatch_or_state_parse
     assertion: forbidden not in src
   - test_id: v2/tests/unified/test_p2_program_engine.py::test_engine_source_has_no_business_dispatch_or_state_parse
-    assertion: '''apply_transition'' not in core_src and ''check_transition'' not in core_src'
+    assertion: '''apply_transition'' not in core_src and ''check_transition'' not
+      in core_src'
   - test_id: v2/tests/unified/test_p2_program_engine.py::test_engine_rejects_legacy_three_arg_fn_and_does_not_enforce_state_machine
     assertion: called == []
   - test_id: v2/tests/unified/test_p2_program_engine.py::test_engine_rejects_legacy_three_arg_fn_and_does_not_enforce_state_machine
@@ -947,11 +992,13 @@ requirements:
   quote: 强制原则：可视化是每一步的强制交付物。功能实现了但看不见统一体内部行为、 ... 看不见端口连接、看不见函数在算段内的调用，视为该步未完成。
   architecture_capability: 工作台强制可视化：真实运行结果显示六槽 state/计数/状态条/输出事件；数据类型(schema)颜色、背压约束端口形状/线型、事件标记、引擎循环/定时器堆/输出面板全部由真实配置与引擎数据派生
   behavior_scenarios:
-  - 'Chromium 运行样本后引擎面板显示 guard: L=... 与 guard→sample 输出，定时器面板显示 fired；端口按 backpressure=block 渲染 solid 形状'
+  - 'Chromium 运行样本后引擎面板显示 guard: L=... 与 guard→sample 输出，定时器面板显示 fired；端口按 backpressure=block
+    渲染 solid 形状'
   - 检查器把背压改为 alert 后端口立即变 dotted；改回 block 恢复 solid
   negative_scenarios:
   - 不允许静态截图或假动画：DOM 状态/端口形状/输出必须在真实校验、编辑、运行后随 API 数据变化
-  expected_observable: 'Chromium E2E 断言 .port.block computed borderStyle=solid、.port.alert=dotted、事件标记属于 ●/▲/◆、#eng-loop 含 guard: L=、#eng-out 含 guard→sample、#eng-timer 含 fired='
+  expected_observable: 'Chromium E2E 断言 .port.block computed borderStyle=solid、.port.alert=dotted、事件标记属于
+    ●/▲/◆、#eng-loop 含 guard: L=、#eng-out 含 guard→sample、#eng-timer 含 fired='
   test_ids:
   - v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
   status: implemented
@@ -1019,12 +1066,15 @@ requirements:
   line_start: 138
   line_end: 150
   quote: 编号  模块          开关关闭时的效果 ... M11   control       不接受启用/禁用/热更新 Control 事件
-  architecture_capability: M1–M11 模块开关零成本关闭：M1–M5 配置/计划/快照节点不生成，M6 migration 关闭拒绝声明并剥离迁移，M7 observe 关闭不计指标/不落观测轨迹，M8 view 关闭不进渲染视图，M9 ui 关闭不进 UI 编译且禁止声明 ui，M10 persist 关闭不占快照树节点，M11 control 关闭忽略 ControlEvent
+  architecture_capability: M1–M11 模块开关零成本关闭：M1–M5 配置/计划/快照节点不生成，M6 migration 关闭拒绝声明并剥离迁移，M7
+    observe 关闭不计指标/不落观测轨迹，M8 view 关闭不进渲染视图，M9 ui 关闭不进 UI 编译且禁止声明 ui，M10 persist 关闭不占快照树节点，M11
+    control 关闭忽略 ControlEvent
   behavior_scenarios:
   - 默认 11 模块全开；M1/M2/M3/M4/M5 关闭时订阅/产出/定时/子体/快照条目为零
   - M6 migration=false 拒绝声明 migration；M7 observe=false 真实投递仍执行但无 counters/op_trace/deliveries
   - M8 view=false 不进工作台 runtime states/views；M9 ui=false 不进 canvas_bodies 且 manifest.ui=None
-  - M10 persist=false engine.snapshot()/restore() 不含该体；M11 control=false 收到 ControlEvent 状态不变、无产出；control=true 则状态+1并产出 ack
+  - M10 persist=false engine.snapshot()/restore() 不含该体；M11 control=false 收到 ControlEvent
+    状态不变、无产出；control=true 则状态+1并产出 ack
   negative_scenarios:
   - 关闭模块仍声明订阅/产出/定时/子体/ui/migration 均报 CMP-MOD-01
   - M9 ui 关闭但声明 ui 报 CMP-MOD-01
@@ -1087,7 +1137,8 @@ requirements:
   - test_id: v2/tests/unified/test_p3_modules.py::test_m8_m9_ui_and_view_off_not_compiled_into_workbench_views
     assertion: manifest['views'] == ['shown']
   - test_id: v2/tests/unified/test_p3_modules.py::test_m10_m11_persist_off_skips_snapshots_and_control_off_ignores_control_event
-    assertion: peng.snapshot() == [] and peng.snapshots.ids() == [] and (peng.restore() == {})
+    assertion: peng.snapshot() == [] and peng.snapshots.ids() == [] and (peng.restore()
+      == {})
   - test_id: v2/tests/unified/test_p3_modules.py::test_m10_m11_persist_off_skips_snapshots_and_control_off_ignores_control_event
     assertion: eng.bodies['ctl'].state['L']['n'] == expect_n
   - test_id: v2/tests/unified/test_p3_modules.py::test_m10_m11_persist_off_skips_snapshots_and_control_off_ignores_control_event
@@ -1097,11 +1148,14 @@ requirements:
   line_start: 16
   line_end: 17
   quote: 人工操作界面是系统的第一入口。 ... 所有能在 API 里做的事，都能在界面里点出来。
-  architecture_capability: 人工操作界面为第一入口：创建/修改/参数/模块开关/定时/DSL/校验/测试分层/生成/审查/发布/回滚/审计/协作/AI 建议采纳拒绝/命令搜索/撤销重做/布局保存均有真实界面路径
+  architecture_capability: 人工操作界面为第一入口：创建/修改/参数/模块开关/定时/DSL/校验/测试分层/生成/审查/发布/回滚/审计/协作/AI
+    建议采纳拒绝/命令搜索/撤销重做/布局保存均有真实界面路径
   behavior_scenarios:
-  - 工作台界面生成产物哈希/预览/diff；审查定义差异与风险；测试分层；审计时间线筛选；协作评论/任务/锁/变更集；AI 建议采纳/拒绝；Ctrl+K 全局搜索；撤销重做；布局 localStorage+服务端保存
+  - 工作台界面生成产物哈希/预览/diff；审查定义差异与风险；测试分层；审计时间线筛选；协作评论/任务/锁/变更集；AI 建议采纳/拒绝；Ctrl+K 全局搜索；撤销重做；布局
+    localStorage+服务端保存
   - 检查器模块开关 11 项、定时 JSON、DSL/JSON 双向编辑写回隔离候选；发布/回滚走配置事务与原测试
-  - 工作台启动与每次配置变更把画布模型经 UserInputEvent 投递进同一引擎的 8 协议统一体，designer→validator→renderer→dashboard→log→dynamic_graph 级联更新并在界面协议面板显示真实计数
+  - 工作台启动与每次配置变更把画布模型经 UserInputEvent 投递进同一引擎的 8 协议统一体，designer→validator→renderer→dashboard→log→dynamic_graph
+    级联更新并在界面协议面板显示真实计数
   - 检查器表单编辑携带 base_seq/base_body 与服务端变更三方合并：不同字段保留双方修改，同字段冲突保留服务端并在界面报告冲突字段
   negative_scenarios:
   - DSL 非法 YAML 拒绝且不触碰活动配置；无可撤销/可重做操作返回失败；候选非法不得发布
@@ -1125,7 +1179,8 @@ requirements:
   - test_id: v2/tests/unified/test_p4_config_transaction.py::test_candidate_isolation_validation_atomic_publish_and_rollback
     assertion: load_config(root)['bodies'][0]['params']['limit'] == 5
   - test_id: v2/tests/unified/test_p6_human_interface.py::test_workflow_backend_generate_review_test_audit_collab_ai_search_undo_layout
-    assertion: g1['ok'] and g1['artifact_hash'] and g1['files'] and (g1['summary']['units'] == 2)
+    assertion: g1['ok'] and g1['artifact_hash'] and g1['files'] and (g1['summary']['units']
+      == 2)
   - test_id: v2/tests/unified/test_p6_human_interface.py::test_workflow_backend_generate_review_test_audit_collab_ai_search_undo_layout
     assertion: '''"generator":"meta.program"'' in g1[''files''][0][''preview'']'
   - test_id: v2/tests/unified/test_p6_human_interface.py::test_workflow_backend_generate_review_test_audit_collab_ai_search_undo_layout
@@ -1151,13 +1206,15 @@ requirements:
   - test_id: v2/tests/unified/test_p6_protocol_runtime_integration.py::test_workbench_operations_cascade_through_eight_protocol_bodies_in_same_engine
     assertion: p0['ok'] is True
   - test_id: v2/tests/unified/test_p6_protocol_runtime_integration.py::test_workbench_operations_cascade_through_eight_protocol_bodies_in_same_engine
-    assertion: set(p0['bodies']) == {'designer', 'validator', 'compiler', 'renderer', 'dashboard', 'log', 'dynamic_graph', 'test_runner'}
+    assertion: set(p0['bodies']) == {'designer', 'validator', 'compiler', 'renderer',
+      'dashboard', 'log', 'dynamic_graph', 'test_runner'}
   - test_id: v2/tests/unified/test_p6_protocol_runtime_integration.py::test_workbench_operations_cascade_through_eight_protocol_bodies_in_same_engine
     assertion: p0['designer_revision'] >= 1 and p0['validator_checks'] >= 1
   - test_id: v2/tests/unified/test_p6_protocol_runtime_integration.py::test_workbench_operations_cascade_through_eight_protocol_bodies_in_same_engine
     assertion: len(p0['bodies']['designer']['model']['bodies']) == 2
   - test_id: v2/tests/unified/test_p6_protocol_runtime_integration.py::test_real_browser_shows_live_protocol_unified_body_panel_synced_with_edits
-    assertion: '''✅'' in txt0 and ''designer rev='' in txt0 and (''scroll'' not in txt0)'
+    assertion: '''✅'' in txt0 and ''designer rev='' in txt0 and (''scroll'' not in
+      txt0)'
   - test_id: v2/tests/unified/test_p6_protocol_runtime_integration.py::test_real_browser_shows_live_protocol_unified_body_panel_synced_with_edits
     assertion: '''validator checks='' in page.locator(''#protocol-panel'').inner_text()'
   - test_id: v2/tests/unified/test_p6_protocol_runtime_integration.py::test_real_browser_shows_live_protocol_unified_body_panel_synced_with_edits
@@ -1169,17 +1226,22 @@ requirements:
   - test_id: v2/tests/unified/test_p6_human_interface.py::test_workbench_three_way_merge_keeps_local_nonconflict_and_reports_conflicts
     assertion: body['ui']['title'] == '本地标题' and body['params']['limit'] == 9
   - test_id: v2/tests/unified/test_p6_human_interface.py::test_workbench_three_way_merge_keeps_local_nonconflict_and_reports_conflicts
-    assertion: any((c['field'] == 'params.limit' and c['resolution'] == 'kept_server' and (c['local'] == 99) for c in r['conflicts']))
+    assertion: any((c['field'] == 'params.limit' and c['resolution'] == 'kept_server'
+      and (c['local'] == 99) for c in r['conflicts']))
 - requirement_id: RQ-DOC-TXT-20261123-361760
   doc: docs/deepseek_txt_20261123_361760.txt
   line_start: 294
   line_end: 295
-  quote: 1. 系统只有引擎和统一体。设计器、看板、日志、动态图、编译器、校验器全部是统一体。 ... 2. 所有统一体使用同一签名 fn(state, [events]) -> (state, [events])。
-  architecture_capability: 系统只有引擎和统一体；设计器/校验器/编译器/渲染器/看板/日志/动态图/测试器全部是 8 协议统一体，装配在同一 Engine/总线上共享事件
+  quote: 1. 系统只有引擎和统一体。设计器、看板、日志、动态图、编译器、校验器全部是统一体。 ... 2. 所有统一体使用同一签名 fn(state, [events])
+    -> (state, [events])。
+  architecture_capability: 系统只有引擎和统一体；设计器/校验器/编译器/渲染器/看板/日志/动态图/测试器全部是 8 协议统一体，装配在同一
+    Engine/总线上共享事件
   behavior_scenarios:
-  - designer 处理 UserInputEvent 产出 ModelChangedEvent；validator/compiler/renderer/dashboard/log/dynamic_graph 订阅同总线并产出各自事件；定时自动保存走同一 TimerHeap
+  - designer 处理 UserInputEvent 产出 ModelChangedEvent；validator/compiler/renderer/dashboard/log/dynamic_graph
+    订阅同总线并产出各自事件；定时自动保存走同一 TimerHeap
   - 删除 test_runner 后 designer/validator/renderer 仍正常处理后续事件
-  - 工作台启动与每次配置变更把画布模型经 UserInputEvent 投递进同一引擎的 8 协议统一体，designer→validator→renderer→dashboard→log→dynamic_graph 级联更新并在界面协议面板显示真实计数
+  - 工作台启动与每次配置变更把画布模型经 UserInputEvent 投递进同一引擎的 8 协议统一体，designer→validator→renderer→dashboard→log→dynamic_graph
+    级联更新并在界面协议面板显示真实计数
   - 工作台每次配置变更在同一引擎上依次驱动设计/校验/编译/渲染/看板/日志/动态图/测试 8 个协议体，8 体均产生真实事件输入输出并可观察计数
   negative_scenarios:
   - 模型缺 ui 时 validator 报 VAL-UI-01；删除 test_runner 后测试结果不再产出但不影响设计器/校验器执行
@@ -1192,7 +1254,8 @@ requirements:
   status: implemented
   assertion_evidence:
   - test_id: v2/tests/unified/test_p5_protocol_bodies.py::test_eight_protocol_bodies_share_one_engine_and_cascade_through_bus
-    assertion: set(PROTOCOL_NAMES) <= set(engine.bodies) and len(engine.bodies) == 8
+    assertion: set(PROTOCOL_NAMES) <= set(engine.bodies) and len(engine.bodies) ==
+      8
   - test_id: v2/tests/unified/test_p5_protocol_bodies.py::test_eight_protocol_bodies_share_one_engine_and_cascade_through_bus
     assertion: engine.bodies['designer'].state['revision'] == 1
   - test_id: v2/tests/unified/test_p5_protocol_bodies.py::test_eight_protocol_bodies_share_one_engine_and_cascade_through_bus
@@ -1204,7 +1267,8 @@ requirements:
   - test_id: v2/tests/unified/test_p5_protocol_bodies.py::test_timer_autosave_uses_single_timer_heap_and_delete_test_body_does_not_affect_target
     assertion: engine.timer.stats()['fired'] >= 1
   - test_id: v2/tests/unified/test_p5_protocol_bodies.py::test_timer_autosave_uses_single_timer_heap_and_delete_test_body_does_not_affect_target
-    assertion: engine.bodies['test_runner'].state['passed'] >= 4 and engine.bodies['test_runner'].state['failed'] == 0
+    assertion: engine.bodies['test_runner'].state['passed'] >= 4 and engine.bodies['test_runner'].state['failed']
+      == 0
   - test_id: v2/tests/unified/test_p5_protocol_bodies.py::test_timer_autosave_uses_single_timer_heap_and_delete_test_body_does_not_affect_target
     assertion: env['remove']('test_runner') is True
   - test_id: v2/tests/unified/test_p5_test_body.py::test_test_body_removal_does_not_affect_target_execution
@@ -1216,7 +1280,8 @@ requirements:
   - test_id: v2/tests/unified/test_p6_protocol_runtime_integration.py::test_workbench_operations_cascade_through_eight_protocol_bodies_in_same_engine
     assertion: p0['ok'] is True
   - test_id: v2/tests/unified/test_p6_protocol_runtime_integration.py::test_workbench_operations_cascade_through_eight_protocol_bodies_in_same_engine
-    assertion: set(p0['bodies']) == {'designer', 'validator', 'compiler', 'renderer', 'dashboard', 'log', 'dynamic_graph', 'test_runner'}
+    assertion: set(p0['bodies']) == {'designer', 'validator', 'compiler', 'renderer',
+      'dashboard', 'log', 'dynamic_graph', 'test_runner'}
   - test_id: v2/tests/unified/test_p6_protocol_runtime_integration.py::test_workbench_operations_cascade_through_eight_protocol_bodies_in_same_engine
     assertion: p0['designer_revision'] >= 1 and p0['validator_checks'] >= 1
   - test_id: v2/tests/unified/test_p6_protocol_runtime_integration.py::test_workbench_operations_cascade_through_eight_protocol_bodies_in_same_engine
@@ -1343,9 +1408,11 @@ requirements:
   - test_id: v2/tests/unified/test_p5_meta_bootstrap.py::test_b3_l1_vs_l1_prime_behavior_equal_on_20_configs
     assertion: len({r['l1'] for r in matrix['rows']}) >= 10
   - test_id: v2/tests/unified/test_p5_meta_bootstrap.py::test_b3_l1_vs_l1_prime_behavior_equal_on_20_configs
-    assertion: 'generate_artifact(l1, {''bodies'': []})[''hash''] == generate_artifact(l1, {''bodies'': []})[''hash'']'
+    assertion: 'generate_artifact(l1, {''bodies'': []})[''hash''] == generate_artifact(l1,
+      {''bodies'': []})[''hash'']'
   - test_id: v2/tests/unified/test_p5_meta_bootstrap.py::test_b4_schema_self_describes_l1_validates_reconfig_and_reports_layers
-    assertion: schema['source'] == 'L1' and schema['module_keys'] and (len(schema['module_keys']) == 11)
+    assertion: schema['source'] == 'L1' and schema['module_keys'] and (len(schema['module_keys'])
+      == 11)
   - test_id: v2/tests/unified/test_p5_meta_bootstrap.py::test_b4_schema_self_describes_l1_validates_reconfig_and_reports_layers
     assertion: validate_with_schema(schema, l1) == []
   - test_id: v2/tests/unified/test_p5_meta_bootstrap.py::test_b4_schema_self_describes_l1_validates_reconfig_and_reports_layers
@@ -1353,9 +1420,11 @@ requirements:
   - test_id: v2/tests/unified/test_p5_meta_bootstrap.py::test_b4_schema_self_describes_l1_validates_reconfig_and_reports_layers
     assertion: any(('modules' in e for e in validate_with_schema(schema, bad2)))
   - test_id: v2/tests/unified/test_p5_meta_bootstrap.py::test_seed_core_under_800_lines_generates_l1_and_l1_prime
-    assertion: l1p['derived_from'] == 'L1' and l1p['state'] == l1['state'] and (l1p['fn'] == l1['fn'])
+    assertion: l1p['derived_from'] == 'L1' and l1p['state'] == l1['state'] and (l1p['fn']
+      == l1['fn'])
   - test_id: v2/tests/unified/test_p5_meta_bootstrap.py::test_b3_l1_vs_l1_prime_behavior_equal_on_20_configs
-    assertion: base_art['execution']['ok'] is True and base_art['execution']['units'] == ['v0']
+    assertion: base_art['execution']['ok'] is True and base_art['execution']['units']
+      == ['v0']
   - test_id: v2/tests/unified/test_p5_meta_bootstrap.py::test_b3_l1_vs_l1_prime_behavior_equal_on_20_configs
     assertion: mut_art['execution']['ok'] is True and mut_art['hash'] != base_art['hash']
   - test_id: v2/tests/unified/test_p5_meta_bootstrap.py::test_seed_core_under_800_lines_generates_l1_and_l1_prime
@@ -1452,7 +1521,8 @@ requirements:
   - test_id: v2/tests/unified/test_p4_config_transaction.py::test_invalid_candidate_rejected_without_touching_active_config
     assertion: pub['ok'] is False and pub['issues']
   - test_id: v2/tests/unified/test_p4_config_transaction.py::test_invalid_candidate_rejected_without_touching_active_config
-    assertion: (root / 'bodies' / 'guard' / 'body.yaml').read_text(encoding='utf-8') == before
+    assertion: (root / 'bodies' / 'guard' / 'body.yaml').read_text(encoding='utf-8')
+      == before
   - test_id: v2/tests/unified/test_p4_config_transaction.py::test_invalid_candidate_rejected_without_touching_active_config
     assertion: pytest.raises(ConfigTransactionError, match='旧业务生成路径')
 - requirement_id: RQ-DOC-TXT-20261211-4126F2
@@ -1492,7 +1562,8 @@ requirements:
   - test_id: v2/tests/unified/test_p5_visual_layers.py::test_three_stages_share_same_ui_source_and_program_meta_enforces_ui_required
     assertion: view['ui_source'] == 'G'
   - test_id: v2/tests/unified/test_p5_visual_layers.py::test_three_stages_share_same_ui_source_and_program_meta_enforces_ui_required
-    assertion: all((set(v['elements']) == {f'C{i}' for i in range(1, 16)} for v in view['stages'].values()))
+    assertion: all((set(v['elements']) == {f'C{i}' for i in range(1, 16)} for v in
+      view['stages'].values()))
   - test_id: v2/tests/unified/test_p5_visual_layers.py::test_workbench_exposes_same_ui_visual_three_stages_in_http_state
     assertion: set(card['visual']['stages']) == {'config', 'canvas', 'runtime'}
   - test_id: v2/tests/unified/test_p5_visual_layers.py::test_workbench_exposes_same_ui_visual_three_stages_in_http_state
@@ -1509,7 +1580,8 @@ requirements:
   - 同一 body.ui 派生三阶段同源投影；真实浏览器测量 API 配置变更到界面渲染完成 latency_ms<100
   negative_scenarios:
   - 缺 ui 或未知可视化模板在 ProgramMeta.validate 报 CFG-UI-01/VIS-TPL-01 拒绝生成
-  expected_observable: ui 必填；同一 ui 字段投影 config/canvas/runtime 三阶段且 UI 消费画布阶段；配置变更事件经 SSE 在 100ms 内驱动 DOM 渲染更新
+  expected_observable: ui 必填；同一 ui 字段投影 config/canvas/runtime 三阶段且 UI 消费画布阶段；配置变更事件经
+    SSE 在 100ms 内驱动 DOM 渲染更新
   test_ids:
   - v2/tests/unified/test_p5_visual_layers.py::test_three_stages_share_same_ui_source_and_program_meta_enforces_ui_required
   - v2/tests/unified/test_p5_visual_layers.py::test_workbench_exposes_same_ui_visual_three_stages_in_http_state
@@ -1523,7 +1595,8 @@ requirements:
   - test_id: v2/tests/unified/test_p5_visual_layers.py::test_three_stages_share_same_ui_source_and_program_meta_enforces_ui_required
     assertion: view['ui_source'] == 'G'
   - test_id: v2/tests/unified/test_p5_visual_layers.py::test_three_stages_share_same_ui_source_and_program_meta_enforces_ui_required
-    assertion: all((set(v['elements']) == {f'C{i}' for i in range(1, 16)} for v in view['stages'].values()))
+    assertion: all((set(v['elements']) == {f'C{i}' for i in range(1, 16)} for v in
+      view['stages'].values()))
   - test_id: v2/tests/unified/test_p5_visual_layers.py::test_workbench_exposes_same_ui_visual_three_stages_in_http_state
     assertion: set(card['visual']['stages']) == {'config', 'canvas', 'runtime'}
   - test_id: v2/tests/unified/test_p5_visual_layers.py::test_workbench_exposes_same_ui_visual_three_stages_in_http_state
@@ -1531,7 +1604,8 @@ requirements:
   - test_id: v2/tests/unified/test_p5_visual_layers.py::test_workbench_exposes_same_ui_visual_three_stages_in_http_state
     assertion: any((sl['id'] == 'window' for sl in card['visual']['stages']['canvas']['personal']['slots']))
   - test_id: v2/tests/unified/test_p6_sync_and_completion.py::test_real_browser_sse_sync_under_100ms_and_completion_panel
-    assertion: '''全绿'' in panel and all((c in panel for c in (''C1 ✅'', ''C2 ✅'', ''C3 ✅'', ''C4 ✅'', ''C5 ✅'', ''C6 ✅'')))'
+    assertion: '''全绿'' in panel and all((c in panel for c in (''C1 ✅'', ''C2 ✅'',
+      ''C3 ✅'', ''C4 ✅'', ''C5 ✅'', ''C6 ✅'')))'
   - test_id: v2/tests/unified/test_p6_sync_and_completion.py::test_real_browser_sse_sync_under_100ms_and_completion_panel
     assertion: perf['latency_ms'] < 100
   - test_id: v2/tests/unified/test_p6_sync_and_completion.py::test_real_browser_sse_sync_under_100ms_and_completion_panel
@@ -1559,11 +1633,13 @@ requirements:
   - test_id: v2/tests/unified/test_p6_sync_and_completion.py::test_completion_six_checks_all_green_and_single_body_c6_red
     assertion: rep2['ok'] is False and by2['C6']['ok'] is False
   - test_id: v2/tests/unified/test_p6_sync_and_completion.py::test_completion_six_checks_all_green_and_single_body_c6_red
-    assertion: by2['C1']['ok'] and by2['C2']['ok'] and by2['C3']['ok'] and by2['C4']['ok'] and by2['C5']['ok']
+    assertion: by2['C1']['ok'] and by2['C2']['ok'] and by2['C3']['ok'] and by2['C4']['ok']
+      and by2['C5']['ok']
   - test_id: v2/tests/unified/test_p6_sync_and_completion.py::test_completion_six_checks_all_green_and_single_body_c6_red
     assertion: by[cid]['ok'] is True
   - test_id: v2/tests/unified/test_p6_sync_and_completion.py::test_real_browser_sse_sync_under_100ms_and_completion_panel
-    assertion: '''全绿'' in panel and all((c in panel for c in (''C1 ✅'', ''C2 ✅'', ''C3 ✅'', ''C4 ✅'', ''C5 ✅'', ''C6 ✅'')))'
+    assertion: '''全绿'' in panel and all((c in panel for c in (''C1 ✅'', ''C2 ✅'',
+      ''C3 ✅'', ''C4 ✅'', ''C5 ✅'', ''C6 ✅'')))'
   - test_id: v2/tests/unified/test_p6_sync_and_completion.py::test_real_browser_sse_sync_under_100ms_and_completion_panel
     assertion: perf['latency_ms'] < 100
   - test_id: v2/tests/unified/test_p6_sync_and_completion.py::test_real_browser_sse_sync_under_100ms_and_completion_panel
@@ -1591,7 +1667,8 @@ requirements:
   - test_id: v2/tests/unified/test_p3_program_spawn.py::test_spawn_program_from_config_dir_real_engine
     assertion: rounds >= 1 and eng.bodies['guard'].state['L']['count'] == 4
   - test_id: v2/tests/unified/test_p3_program_spawn.py::test_spawn_program_from_config_dir_real_engine
-    assertion: 'len(seen) == 1 and seen[0][''payload''] == {''count'': 4, ''total'': 4}'
+    assertion: 'len(seen) == 1 and seen[0][''payload''] == {''count'': 4, ''total'':
+      4}'
   - test_id: v2/tests/unified/test_p2_program_engine.py::test_install_is_all_or_nothing_on_bad_stream_contract_or_duplicate
     assertion: eng.bodies == {} and (not eng.bus.declared('in'))
   - test_id: v2/tests/unified/test_p2_program_engine.py::test_install_is_all_or_nothing_on_bad_stream_contract_or_duplicate
@@ -1613,7 +1690,8 @@ requirements:
   - v2/tests/unified/test_arch_gate.py::test_core_boundary_artifact_hash_and_delete_check_really_reject
   - v2/tests/unified/test_p5_review_packet.py::test_review_packet_is_unsigned_and_binds_current_commit_and_real_gates
   status: not-implemented
-  gap_note: 最小自锁基线模块/核心哈希基线/arch_gate self-lock 五层自动检查已实现并通过（RQ-LOCK-BASELINE-AUTO-001）；高风险核心变更的 L5 人类审批和 ≥2 人签署尚未完成，不代签
+  gap_note: 最小自锁基线模块/核心哈希基线/arch_gate self-lock 五层自动检查已实现并通过（RQ-LOCK-BASELINE-AUTO-001）；高风险核心变更的
+    L5 人类审批和 ≥2 人签署尚未完成，不代签
   assertion_evidence:
   - test_id: v2/tests/unified/test_arch_gate.py::test_core_boundary_artifact_hash_and_delete_check_really_reject
     assertion: any(('engine.py 仍含禁止职责' in f for f in boundary['failures']))
@@ -1630,7 +1708,8 @@ requirements:
   - test_id: v2/tests/unified/test_p5_review_packet.py::test_review_packet_is_unsigned_and_binds_current_commit_and_real_gates
     assertion: m['human_approval']['status'] == 'pending'
   - test_id: v2/tests/unified/test_p5_review_packet.py::test_review_packet_is_unsigned_and_binds_current_commit_and_real_gates
-    assertion: m['human_approval']['approvals'] == [] and m['human_approval']['signed_by'] == []
+    assertion: m['human_approval']['approvals'] == [] and m['human_approval']['signed_by']
+      == []
 - requirement_id: RQ-DOC-TXT-20261212-200115
   doc: docs/deepseek_txt_20261212_200115.txt
   line_start: 21
@@ -1698,15 +1777,18 @@ requirements:
   - test_id: v2/tests/unified/test_p5_boundary_layers.py::test_boundary_gate_serial_protocol_colorbody_life_all_pass_and_cannot_skip
     assertion: rep['passed'] is True
   - test_id: v2/tests/unified/test_p5_boundary_layers.py::test_boundary_gate_serial_protocol_colorbody_life_all_pass_and_cannot_skip
-    assertion: '[x[''id''] for x in rep[''layers'']] == [''protocol'', ''colorbody'', ''life'']'
+    assertion: '[x[''id''] for x in rep[''layers'']] == [''protocol'', ''colorbody'',
+      ''life'']'
   - test_id: v2/tests/unified/test_p5_boundary_layers.py::test_boundary_gate_serial_protocol_colorbody_life_all_pass_and_cannot_skip
     assertion: all((layers[k]['ok'] for k in layers))
   - test_id: v2/tests/unified/test_p5_boundary_layers.py::test_boundary_gate_serial_protocol_colorbody_life_all_pass_and_cannot_skip
     assertion: all(layers['life']['tests'].values())
   - test_id: v2/tests/unified/test_p5_boundary_layers.py::test_boundary_ui_shows_canvas_protocol_colorbody_life_nesting_and_properties
-    assertion: page.locator('#boundary-canvas .boundary-protocol .boundary-color .boundary-life').count() == 1
+    assertion: page.locator('#boundary-canvas .boundary-protocol .boundary-color .boundary-life').count()
+      == 1
   - test_id: v2/tests/unified/test_p5_boundary_layers.py::test_boundary_ui_shows_canvas_protocol_colorbody_life_nesting_and_properties
-    assertion: '''无穷画布'' in txt and ''协议汽泡'' in txt and (''色身'' in txt) and (''生活环境'' in txt)'
+    assertion: '''无穷画布'' in txt and ''协议汽泡'' in txt and (''色身'' in txt) and (''生活环境''
+      in txt)'
   - test_id: v2/tests/unified/test_p5_boundary_layers.py::test_boundary_ui_shows_canvas_protocol_colorbody_life_nesting_and_properties
     assertion: '''全部通过'' in txt or ''通过'' in txt'
   - test_id: v2/tests/unified/test_p5_boundary_layers.py::test_boundary_ui_shows_canvas_protocol_colorbody_life_nesting_and_properties
@@ -1739,15 +1821,18 @@ requirements:
   - test_id: v2/tests/unified/test_p5_boundary_layers.py::test_boundary_gate_serial_protocol_colorbody_life_all_pass_and_cannot_skip
     assertion: rep['passed'] is True
   - test_id: v2/tests/unified/test_p5_boundary_layers.py::test_boundary_gate_serial_protocol_colorbody_life_all_pass_and_cannot_skip
-    assertion: '[x[''id''] for x in rep[''layers'']] == [''protocol'', ''colorbody'', ''life'']'
+    assertion: '[x[''id''] for x in rep[''layers'']] == [''protocol'', ''colorbody'',
+      ''life'']'
   - test_id: v2/tests/unified/test_p5_boundary_layers.py::test_boundary_gate_serial_protocol_colorbody_life_all_pass_and_cannot_skip
     assertion: all((layers[k]['ok'] for k in layers))
   - test_id: v2/tests/unified/test_p5_boundary_layers.py::test_boundary_gate_serial_protocol_colorbody_life_all_pass_and_cannot_skip
     assertion: all(layers['life']['tests'].values())
   - test_id: v2/tests/unified/test_p5_boundary_layers.py::test_boundary_ui_shows_canvas_protocol_colorbody_life_nesting_and_properties
-    assertion: page.locator('#boundary-canvas .boundary-protocol .boundary-color .boundary-life').count() == 1
+    assertion: page.locator('#boundary-canvas .boundary-protocol .boundary-color .boundary-life').count()
+      == 1
   - test_id: v2/tests/unified/test_p5_boundary_layers.py::test_boundary_ui_shows_canvas_protocol_colorbody_life_nesting_and_properties
-    assertion: '''无穷画布'' in txt and ''协议汽泡'' in txt and (''色身'' in txt) and (''生活环境'' in txt)'
+    assertion: '''无穷画布'' in txt and ''协议汽泡'' in txt and (''色身'' in txt) and (''生活环境''
+      in txt)'
   - test_id: v2/tests/unified/test_p5_boundary_layers.py::test_boundary_ui_shows_canvas_protocol_colorbody_life_nesting_and_properties
     assertion: '''全部通过'' in txt or ''通过'' in txt'
   - test_id: v2/tests/unified/test_p5_boundary_layers.py::test_boundary_ui_shows_canvas_protocol_colorbody_life_nesting_and_properties
@@ -1759,10 +1844,12 @@ requirements:
   quote: 定位：可视化不是三个新东西；画布是元统一体的 ui，渲染是元统一体的 fn， ... 显示终端是引擎的输出端消费者（和行情源是引擎输入端生产者对称）；
   architecture_capability: 画布是元统一体 ui，渲染是元统一体 fn 的一部分，生成统一体同属 fn
   behavior_scenarios:
-  - 配置变更产出 RenderFrameEvent+BodyGenerationEvent；新增统一体只 add 新图元；移动坐标产出 move；运行时只 update 计数；真实浏览器 /terminal 消费增量帧绘制
+  - 配置变更产出 RenderFrameEvent+BodyGenerationEvent；新增统一体只 add 新图元；移动坐标产出 move；运行时只 update
+    计数；真实浏览器 /terminal 消费增量帧绘制
   negative_scenarios:
   - 同输入纯函数结果一致；已有图元不重复 add；新增 body 不改变 render_terminal.html 代码哈希
-  expected_observable: 画布=META_UI 元统一体 ui（无穷世界坐标）；渲染在 ProgramMeta.meta_fn 解释配置生成增量渲染帧 add/update/remove/move；渲染帧经真实 Engine 总线投递到固定显示终端外部消费者；终端代码哈希常数不变
+  expected_observable: 画布=META_UI 元统一体 ui（无穷世界坐标）；渲染在 ProgramMeta.meta_fn 解释配置生成增量渲染帧
+    add/update/remove/move；渲染帧经真实 Engine 总线投递到固定显示终端外部消费者；终端代码哈希常数不变
   test_ids:
   - v2/tests/unified/test_p5_meta_visual_ownership.py::test_meta_ui_is_infinite_canvas_and_meta_fn_builds_incremental_frames_pure
   - v2/tests/unified/test_p5_meta_visual_ownership.py::test_render_events_delivered_via_real_engine_to_terminal_consumer
@@ -1774,7 +1861,8 @@ requirements:
   - test_id: v2/tests/unified/test_p5_meta_visual_ownership.py::test_meta_ui_is_infinite_canvas_and_meta_fn_builds_incremental_frames_pure
     assertion: set(ui['canvas']['layers']) == {'background', 'links', 'cards', 'overlay'}
   - test_id: v2/tests/unified/test_p5_meta_visual_ownership.py::test_meta_ui_is_infinite_canvas_and_meta_fn_builds_incremental_frames_pure
-    assertion: set(ui['primitives']) >= {'rect', 'roundrect', 'circle', 'line', 'bezier', 'text', 'progress', 'color'}
+    assertion: set(ui['primitives']) >= {'rect', 'roundrect', 'circle', 'line', 'bezier',
+      'text', 'progress', 'color'}
   - test_id: v2/tests/unified/test_p5_meta_visual_ownership.py::test_meta_ui_is_infinite_canvas_and_meta_fn_builds_incremental_frames_pure
     assertion: ui == META_UI
   - test_id: v2/tests/unified/test_p5_meta_visual_ownership.py::test_render_events_delivered_via_real_engine_to_terminal_consumer
@@ -1850,14 +1938,16 @@ requirements:
   line_start: 134
   line_end: 136
   quote: 3. 功能模块开关（每个模块独立开关，零成本关闭） ... 3.1 模块清单
-  architecture_capability: 11 模块开关默认全开；关闭的 subscribe/produce/timer/children/migration/snapshot 零成本：配置不得有对应内容、计划不生成订阅/定时/产出条目、快照不生成槽位
+  architecture_capability: 11 模块开关默认全开；关闭的 subscribe/produce/timer/children/migration/snapshot
+    零成本：配置不得有对应内容、计划不生成订阅/定时/产出条目、快照不生成槽位
   behavior_scenarios:
   - 默认模块全部为真并生成订阅；关闭 subscribe/produce/timer/children 且无对应声明时计划无订阅/定时/产出条目
   - 关闭 snapshot 后 engine.snapshot()/restore() 均不为该体生成或读取快照槽
   negative_scenarios:
   - 关闭模块仍声明 subscribe/produce/timer/children/state.migration 编译报 CMP-MOD-01
   - 未知模块开关或非布尔开关报 CMP-MOD-01
-  expected_observable: ExecutionPlan.definition.modules 11 键布尔字典、plan.subscriptions/timers/effective_produce 为空、SnapshotStore.ids() 不含关闭 snapshot 的体
+  expected_observable: ExecutionPlan.definition.modules 11 键布尔字典、plan.subscriptions/timers/effective_produce
+    为空、SnapshotStore.ids() 不含关闭 snapshot 的体
   test_ids:
   - v2/tests/unified/test_p3_modules.py::test_default_modules_all_on_and_disabled_omit_plan_entries
   - v2/tests/unified/test_p3_modules.py::test_disabled_module_with_declared_content_rejected
@@ -1891,7 +1981,8 @@ requirements:
   line_start: 458
   line_end: 459
   quote: V10  复用机制（include/extends/mixin/macro/template/fragment）可用。 ... V11  版本与快照三件套（配置/资源/运行）齐全；可完整重建。
-  architecture_capability: G1 配置复用展开：include/extends/mixin/macro/template/fragment 以纯数据合并/占位替换实现，引用不越根且环引用拒绝
+  architecture_capability: G1 配置复用展开：include/extends/mixin/macro/template/fragment
+    以纯数据合并/占位替换实现，引用不越根且环引用拒绝
   behavior_scenarios:
   - extends 继承父 BodySpec 并合并 fragment/include 片段，当前配置覆盖差异
   - template 用 params 替换 ${title}，macro 声明 defaults 并按调用参数替换嵌套占位
@@ -1937,20 +2028,30 @@ requirements:
   doc: docs/deepseek_txt_20261209_23e3de.txt
   line_start: 63
   line_end: 64
-  quote: │ G6 │ 通用管线                  │ 校验→测试→生成→发布；四入口同源        │ ... │ G5 │ 通用校验器                │ schema 校验 + 模块依赖 + 规则库（规则外置）│
-  architecture_capability: L1 纯配置元统一体 G1–G6 管线：配置复用加载→ProgramLibrary 资源协议→compile_plan 组合→确定性 JSON 产物→结构化校验问题→真实引擎测试；发布必须经独立配置候选事务
+  quote: │ G6 │ 通用管线                  │ 校验→测试→生成→发布；四入口同源        │ ... │ G5 │ 通用校验器                │
+    schema 校验 + 模块依赖 + 规则库（规则外置）│
+  architecture_capability: L1 纯配置元统一体 G1–G6 管线：配置复用加载→ProgramLibrary 资源协议→compile_plan
+    组合→确定性 JSON 产物→结构化校验问题→真实引擎测试；发布必须经独立配置候选事务
   behavior_scenarios:
-  - 合法配置 validate 返回 ExecutionPlan/plan_hash；generate 两次输出相同 artifact_hash 与字节，仅生成 .plan.json 不含 .py
+  - 合法配置 validate 返回 ExecutionPlan/plan_hash；generate 两次输出相同 artifact_hash 与字节，仅生成
+    .plan.json 不含 .py
   - test 在隔离真实 Engine 安装计划，快照往返字节一致且 remove_body 后全部移除干净
   - pipeline 依 validate→generate→test 顺序返回各阶段结果
-  - 四入口独立进程（含真实浏览器 UI）执行同一 update→validate→generate→test→publish 管线，plan_hash/artifact_hash/config_digest 完全一致，生命周期六态审计按入口来源记录
-  - 定义修改/删除返回 diff、理由、影响分析与风险标记并写入审计；Draft 内容变更同步 payload_digest，已发布/已校验后的修改新开 Draft 版本，禁止复用旧版本测试证据
-  - CLI 子命令 v2/cli.py definition、HTTP 入口 v2/terminal/server.py /api/definition 与旧 four_entry_worker 均薄委托到同一 Definition API/事务/生命周期，不再走旧业务 Python 生成链
+  - 四入口独立进程（含真实浏览器 UI）执行同一 update→validate→generate→test→publish 管线，plan_hash/artifact_hash/config_digest
+    完全一致，生命周期六态审计按入口来源记录
+  - 定义修改/删除返回 diff、理由、影响分析与风险标记并写入审计；Draft 内容变更同步 payload_digest，已发布/已校验后的修改新开 Draft
+    版本，禁止复用旧版本测试证据
+  - CLI 子命令 v2/cli.py definition、HTTP 入口 v2/terminal/server.py /api/definition 与旧
+    four_entry_worker 均薄委托到同一 Definition API/事务/生命周期，不再走旧业务 Python 生成链
   negative_scenarios:
-  - 缺失 Program 资源/参数违反 paramSchema 时 validate 返回 ok=False 与结构化 code/where/layer，generate 拒绝产出
+  - 缺失 Program 资源/参数违反 paramSchema 时 validate 返回 ok=False 与结构化 code/where/layer，generate
+    拒绝产出
   - 配置候选发布后可用独立事务 token 回滚到发布前字节
-  - 生命周期跳级（未 Validated 直接 Generated、未 Tested 直接 Published）拒绝；AI 入口触及 core/engine/artifact/exec 白名单字段返回结构化拒绝
-  expected_observable: ProgramMeta.validate/generate/test/pipeline 结构化 dict、确定性 canonical JSON 产物；ConfigTransaction 候选隔离发布/回滚；UI/CLI/AI/API 四入口独立进程经同一 Definition API/生命周期产出同 plan/artifact/config 哈希
+  - 生命周期跳级（未 Validated 直接 Generated、未 Tested 直接 Published）拒绝；AI 入口触及 core/engine/artifact/exec
+    白名单字段返回结构化拒绝
+  expected_observable: ProgramMeta.validate/generate/test/pipeline 结构化 dict、确定性 canonical
+    JSON 产物；ConfigTransaction 候选隔离发布/回滚；UI/CLI/AI/API 四入口独立进程经同一 Definition API/生命周期产出同
+    plan/artifact/config 哈希
   test_ids:
   - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
   - v2/tests/unified/test_p3_program_meta.py::test_validate_reports_structured_problems_for_missing_resource_and_bad_params
@@ -1979,7 +2080,8 @@ requirements:
   - test_id: v2/tests/unified/test_p3_program_meta.py::test_validate_reports_structured_problems_for_missing_resource_and_bad_params
     assertion: report2['ok'] is False
   - test_id: v2/tests/unified/test_p3_program_meta.py::test_validate_reports_structured_problems_for_missing_resource_and_bad_params
-    assertion: any((p['code'].startswith('PRG-') or p['code'].startswith('RES-') for p in report2['problems']))
+    assertion: any((p['code'].startswith('PRG-') or p['code'].startswith('RES-') for
+      p in report2['problems']))
   - test_id: v2/tests/unified/test_p3_program_meta.py::test_generate_hash_changes_with_config_and_publish_candidate_is_isolated
     assertion: h1 != h2
   - test_id: v2/tests/unified/test_p3_program_meta.py::test_generate_hash_changes_with_config_and_publish_candidate_is_isolated
@@ -1987,9 +2089,11 @@ requirements:
   - test_id: v2/tests/unified/test_p3_program_meta.py::test_generate_hash_changes_with_config_and_publish_candidate_is_isolated
     assertion: published['ok'] is True
   - test_id: v2/tests/unified/test_p3_program_meta.py::test_generate_hash_changes_with_config_and_publish_candidate_is_isolated
-    assertion: yaml.safe_load((cfg / 'bodies' / 'guard' / 'body.yaml').read_text(encoding='utf-8'))['params']['limit'] == 9
+    assertion: yaml.safe_load((cfg / 'bodies' / 'guard' / 'body.yaml').read_text(encoding='utf-8'))['params']['limit']
+      == 9
   - test_id: v2/tests/unified/test_p5_four_entry.py::test_four_entries_independent_processes_same_hashes_and_lifecycle_source
-    assertion: bad_cp.returncode != 0 and bad_out['ok'] is False and any(('AI 白名单' in x for x in bad_out.get('issues') or []))
+    assertion: bad_cp.returncode != 0 and bad_out['ok'] is False and any(('AI 白名单'
+      in x for x in bad_out.get('issues') or []))
   - test_id: v2/tests/unified/test_p5_four_entry.py::test_four_entries_independent_processes_same_hashes_and_lifecycle_source
     assertion: len({out['pid'] for out in results.values()}) == 4
   - test_id: v2/tests/unified/test_p5_four_entry.py::test_four_entries_independent_processes_same_hashes_and_lifecycle_source
@@ -2011,7 +2115,8 @@ requirements:
   - test_id: v2/tests/unified/test_p5_four_entry.py::test_definition_change_reports_diff_impact_risks_and_post_publish_edit_opens_new_draft
     assertion: ch['action'] == 'update' and ch['reason'] == 'tune window'
   - test_id: v2/tests/unified/test_p5_four_entry.py::test_definition_change_reports_diff_impact_risks_and_post_publish_edit_opens_new_draft
-    assertion: any((d['field'] == 'params' and d['before']['limit'] == 4 and (d['after']['limit'] == 8) for d in ch['diff']))
+    assertion: any((d['field'] == 'params' and d['before']['limit'] == 4 and (d['after']['limit']
+      == 8) for d in ch['diff']))
   - test_id: v2/tests/unified/test_p5_four_entry.py::test_cli_terminal_and_legacy_worker_all_route_through_definition_api
     assertion: cp.returncode == 0
   - test_id: v2/tests/unified/test_p5_four_entry.py::test_cli_terminal_and_legacy_worker_all_route_through_definition_api
@@ -2029,13 +2134,15 @@ requirements:
   - test_id: v2/tests/unified/test_p5_four_entry.py::test_audit_timeline_persists_across_sessions_and_replays
     assertion: rep['rows'] and rep['rows'][-1]['detail'].get('reason') == 'audit persist'
   - test_id: v2/tests/unified/test_p5_test_body.py::test_delete_top_level_producer_and_expanded_child_keep_remaining_running
-    assertion: '''child.expanded'' not in eng.bodies and ''child.expanded'' not in eng.bus.subscribers(''in'')'
+    assertion: '''child.expanded'' not in eng.bodies and ''child.expanded'' not in
+      eng.bus.subscribers(''in'')'
 - requirement_id: RQ-UI-REAL-WORKBENCH-001
   doc: docs/deepseek_txt_20261123_2962bd.txt
   line_start: 16
   line_end: 17
   quote: 人工操作界面是系统的第一入口。 ... 所有能在 API 里做的事，都能在界面里点出来。
-  architecture_capability: 可交互自由设计工作台最小真实闭环：无限画布平移缩放/卡片拖拽/右键新建删除/检查器编辑→隔离候选校验→真实引擎运行样本→原子发布/回滚；可视化按 schema 生成颜色、端口约束生成形状、流生成事件形状，并显示真实引擎循环/定时器/输出
+  architecture_capability: 可交互自由设计工作台最小真实闭环：无限画布平移缩放/卡片拖拽/右键新建删除/检查器编辑→隔离候选校验→真实引擎运行样本→原子发布/回滚；可视化按
+    schema 生成颜色、端口约束生成形状、流生成事件形状，并显示真实引擎循环/定时器/输出
   behavior_scenarios:
   - Chromium 打开工作台看到真实配置卡片；点击运行样本后显示真实六槽状态与输出事件
   - 检查器修改 limit 经候选校验更新 plan_hash；滚轮缩放改变画布 transform；右键画布新建第二个统一体
@@ -2043,7 +2150,8 @@ requirements:
   negative_scenarios:
   - limit=0 等非法配置在校验阶段被拒绝并显示失败，不进入发布
   - 未选中时删除按钮无目标不改变配置
-  expected_observable: HTTP /api/state|update|run|publish|rollback 返回真实配置/计划/运行时数据；Chromium DOM 卡片/状态条/引擎面板/动画连线随操作变化
+  expected_observable: HTTP /api/state|update|run|publish|rollback 返回真实配置/计划/运行时数据；Chromium
+    DOM 卡片/状态条/引擎面板/动画连线随操作变化
   test_ids:
   - v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
   status: implemented
@@ -2061,15 +2169,19 @@ requirements:
   line_start: 249
   line_end: 250
   quote: 用户不能在配置里写算子代码；只能引用算子库中的 key。 ... R1  配置只引用资源，不内联实现。
-  architecture_capability: 资源线只由声明式 Program/schema/流契约资源组成：删除业务 Python 生成器（codegen_templates/behavior_catalog/operators/meta.codegen），ResourceLoader 只按声明式 Program 资源解析并拒绝旧 fn/behavior.kind；元统一体门面不含 seal/ui/codegen 越界依赖
+  architecture_capability: 资源线只由声明式 Program/schema/流契约资源组成：删除业务 Python 生成器（codegen_templates/behavior_catalog/operators/meta.codegen），ResourceLoader
+    只按声明式 Program 资源解析并拒绝旧 fn/behavior.kind；元统一体门面不含 seal/ui/codegen 越界依赖
   behavior_scenarios:
-  - ResourceLoader.keys 含声明式 operator.window_guard，protocol_view 提供 8 字段协议；operator_layer_check 接受声明式 fn 引用
+  - ResourceLoader.keys 含声明式 operator.window_guard，protocol_view 提供 8 字段协议；operator_layer_check
+    接受声明式 fn 引用
   - arch_gate core-boundary/artifact-hash/delete-check 全部 0 failures
   negative_scenarios:
-  - 旧 behavior.kind 配置被 validate_behavior/operator_layer_check 报 CFG-BEHAVIOR-REMOVED 拒绝
+  - 旧 behavior.kind 配置被 validate_behavior/operator_layer_check 报 CFG-BEHAVIOR-REMOVED
+    拒绝
   - 旧 sdk.factor.ma20 等非声明式 fn 在 ResourceLoader.lookup 报 KeyError 拒绝
   - 旧业务生成器文件若重新出现则删除检验失败
-  expected_observable: 待删文件不存在；workbench 返回结构化 CFG-BEHAVIOR-REMOVED 错误；ResourceLoader 协议字段完整且拒绝未知 fn；meta_body.py 无越界 import 且行数 <60
+  expected_observable: 待删文件不存在；workbench 返回结构化 CFG-BEHAVIOR-REMOVED 错误；ResourceLoader
+    协议字段完整且拒绝未知 fn；meta_body.py 无越界 import 且行数 <60
   test_ids:
   - v2/tests/unified/test_p4_resource_declarative_boundary.py::test_legacy_business_generators_deleted_and_gates_pass
   - v2/tests/unified/test_p4_resource_declarative_boundary.py::test_workbench_rejects_behavior_kind_and_checks_declarative_resources
@@ -2080,13 +2192,15 @@ requirements:
   - test_id: v2/tests/unified/test_p4_resource_declarative_boundary.py::test_legacy_business_generators_deleted_and_gates_pass
     assertion: len(wb_src.splitlines()) < 200
   - test_id: v2/tests/unified/test_p4_resource_declarative_boundary.py::test_legacy_business_generators_deleted_and_gates_pass
-    assertion: '''import pipeline'' not in wb_src and ''class WorkbenchSession('' not in wb_src'
+    assertion: '''import pipeline'' not in wb_src and ''class WorkbenchSession(''
+      not in wb_src'
   - test_id: v2/tests/unified/test_p4_resource_declarative_boundary.py::test_legacy_business_generators_deleted_and_gates_pass
     assertion: '''ConfigTransaction'' in wb_src and ''WorkbenchSession'' in wb_src'
   - test_id: v2/tests/unified/test_p4_resource_declarative_boundary.py::test_legacy_business_generators_deleted_and_gates_pass
     assertion: not (ROOT / rel).exists()
   - test_id: v2/tests/unified/test_p4_resource_declarative_boundary.py::test_legacy_business_generators_deleted_and_gates_pass
-    assertion: '''sdk.trade.account'' not in lib.keys() and ''sdk.workbench.canvas'' not in lib.keys()'
+    assertion: '''sdk.trade.account'' not in lib.keys() and ''sdk.workbench.canvas''
+      not in lib.keys()'
   - test_id: v2/tests/unified/test_p4_resource_declarative_boundary.py::test_workbench_rejects_behavior_kind_and_checks_declarative_resources
     assertion: errs and errs[0].startswith('CFG-BEHAVIOR-REMOVED')
   - test_id: v2/tests/unified/test_p4_resource_declarative_boundary.py::test_workbench_rejects_behavior_kind_and_checks_declarative_resources
@@ -2119,11 +2233,13 @@ requirements:
   architecture_capability: 工作台右键空白完整菜单：新建统一体/事件/流/函数/分组/层/便签七类均由隔离候选目录真实文件创建，并在设计元素面板可见
   behavior_scenarios:
   - Chromium 右键画布依次点击 ctx-new/ctx-event/ctx-stream/ctx-function/ctx-group/ctx-layer/ctx-note
-  - 新统一体生成可校验卡片；事件/函数/分组/层/便签落盘 candidate 目录并在 /api/state design 与侧栏显示；新流进入 streams 并在画布契约列表出现
+  - 新统一体生成可校验卡片；事件/函数/分组/层/便签落盘 candidate 目录并在 /api/state design 与侧栏显示；新流进入 streams
+    并在画布契约列表出现
   negative_scenarios:
   - 未知新建类型或非法名称（含路径穿越 .. / \\）被拒绝且不写文件
   - 右键菜单项不得只隐藏不创建真实文件
-  expected_observable: '/api/create 返回 artifact 与更新后的 state；candidate 对应 events/streams/functions/groups/layers/notes 文件存在；Chromium 侧栏 #structures 文本包含 events/functions/groups/layers/notes'
+  expected_observable: '/api/create 返回 artifact 与更新后的 state；candidate 对应 events/streams/functions/groups/layers/notes
+    文件存在；Chromium 侧栏 #structures 文本包含 events/functions/groups/layers/notes'
   test_ids:
   - v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
   status: implemented
@@ -2141,7 +2257,9 @@ requirements:
   line_start: 462
   line_end: 466
   quote: 元自锁本身也需要保护。这会无限递归。解法：最小自锁基线。 ... 规模 ≤200 行
-  architecture_capability: 最小自锁基线（158 行，≤200）：L1 冻结类型锁（6 骨架/8 协议/11 模块/8 信封/4 定时/8 资源方法）、L2 核心哈希基线+meta import 白名单+B 禁止清单扫描、L3 行为证据目录检查、L4 运行时信封/定时断言；L5 人工审批如实标 pending 不代签
+  architecture_capability: 最小自锁基线（158 行，≤200）：L1 冻结类型锁（6 骨架/8 协议/11 模块/8 信封/4 定时/8
+    资源方法）、L2 核心哈希基线+meta import 白名单+B 禁止清单扫描、L3 行为证据目录检查、L4 运行时信封/定时断言；L5 人工审批如实标
+    pending 不代签
   behavior_scenarios:
   - 真实仓库 run_self_lock 返回 failures=[]、approval_pending=true、uncovered 含 L5 人工审批未完成
   - arch_gate self-lock 输出 GateReport 且通过；基线覆盖 15 个核心文件哈希
@@ -2164,7 +2282,8 @@ requirements:
   - test_id: v2/tests/unified/test_p5_self_lock.py::test_real_repo_self_lock_passes_auto_layers_and_reports_human_approval_pending
     assertion: '''L5 人工审批未完成（不代签）'' in report[''uncovered_clauses'']'
   - test_id: v2/tests/unified/test_p5_self_lock.py::test_real_repo_self_lock_passes_auto_layers_and_reports_human_approval_pending
-    assertion: len((ROOT / 'v2/seal/self_lock.py').read_text(encoding='utf-8').splitlines()) <= 200
+    assertion: len((ROOT / 'v2/seal/self_lock.py').read_text(encoding='utf-8').splitlines())
+      <= 200
   - test_id: v2/tests/unified/test_p5_self_lock.py::test_tampered_baseline_and_forbidden_meta_are_rejected
     assertion: sl.check_baseline(tmp_path) == []
   - test_id: v2/tests/unified/test_p5_self_lock.py::test_tampered_baseline_and_forbidden_meta_are_rejected
@@ -2183,12 +2302,19 @@ requirements:
   doc: docs/deepseek_txt_20261123_8c4c78.txt
   line_start: 153
   line_end: 168
-  quote: "所有入口最终调用同一组 API：\n    createDefinition(def)\n    updateDefinition(id, patch, expectedVersion)\n    deleteDefinition(id, expectedVersion)   # 软删除，先归档\n    validateDefinition(id)\n    testDefinition(id, suites)\n    generateArtifacts(id, targets)\n    publishDefinition(id, releaseMeta)\n\n  API 强制：\n    - 乐观锁（expectedVersion）\n    - 定义 schema 校验\n    - 语义 linter\n    - 生成一致性检查\n    - 测试门禁\n    - 审计记录"
-  architecture_capability: Definition API 唯一入口强制乐观锁 expectedVersion、定义/生成/测试门禁与审计；delete 为软删除先归档，定义变更/归档版本隔离且可追溯；AI 只能只读搜索/读取/diff/提议
+  quote: "所有入口最终调用同一组 API：\n    createDefinition(def)\n    updateDefinition(id, patch,\
+    \ expectedVersion)\n    deleteDefinition(id, expectedVersion)   # 软删除，先归档\n  \
+    \  validateDefinition(id)\n    testDefinition(id, suites)\n    generateArtifacts(id,\
+    \ targets)\n    publishDefinition(id, releaseMeta)\n\n  API 强制：\n    - 乐观锁（expectedVersion）\n\
+    \    - 定义 schema 校验\n    - 语义 linter\n    - 生成一致性检查\n    - 测试门禁\n    - 审计记录"
+  architecture_capability: Definition API 唯一入口强制乐观锁 expectedVersion、定义/生成/测试门禁与审计；delete
+    为软删除先归档，定义变更/归档版本隔离且可追溯；AI 只能只读搜索/读取/diff/提议
   behavior_scenarios:
-  - updateDefinition/deleteDefinition 传 expectedVersion 且与当前版本一致才允许修改；过期版本返回 GOV-VERSION-01 且配置不变
+  - updateDefinition/deleteDefinition 传 expectedVersion 且与当前版本一致才允许修改；过期版本返回 GOV-VERSION-01
+    且配置不变
   - deleteDefinition 仅允许已归档版本软删除：先写 Archived 生命周期审计，再把定义快照保留到归档库并从活动配置移除
-  - readDefinition/searchDefinitions/diffDefinitions/proposeDefinition 提供只读接口；AI propose 输出 diff/摘要并写审计但不改配置
+  - readDefinition/searchDefinitions/diffDefinitions/proposeDefinition 提供只读接口；AI propose
+    输出 diff/摘要并写审计但不改配置
   negative_scenarios:
   - 过期 expectedVersion 修改/删除被拒绝且不产生部分写入
   - 未发布/未归档生命周期直接删除被拒绝，定义保留
@@ -2264,9 +2390,14 @@ requirements:
   line_start: 214
   line_end: 230
   quote: 引擎代码行数是常数，不随统一体形态、业务需求、动态机制数量增长。... 新增共享信息 = 新增事件 kind + 流 + 订阅，不改引擎。
-  architecture_capability: 被清退旧 v2 401 个文件逐项分类台账（v2/migration/retired_v2_classification.yaml + v2/tools/retired_v2_ledger.py）并校验：每个旧文件映射到现存的新架构替代物（YAML Program/配置/常数内核能力）与现行需求/行为测试；（旧池角色 signal_pool/pool.* 与实体物化器 delta.gen/materializer/materializer.record 共 17 项已由 entity-life、signal-pool-life 声明式切片真实替代，open-gap=0）；旧能力缺口以新架构真实行为重新承接：活生命系统十环自动映射、约束总表 99 条 12 组核对 + 元统一体画布/增量渲染帧、体表单六元素派生、哈希链审计持久化/并发追加/篡改检出、K5 复合过多软告警不阻断
+  architecture_capability: 被清退旧 v2 401 个文件逐项分类台账（v2/migration/retired_v2_classification.yaml
+    + v2/tools/retired_v2_ledger.py）并校验：每个旧文件映射到现存的新架构替代物（YAML Program/配置/常数内核能力）与现行需求/行为测试；（旧池角色
+    signal_pool/pool.* 与实体物化器 delta.gen/materializer/materializer.record 共 17 项已由
+    entity-life、signal-pool-life 声明式切片真实替代，open-gap=0）；旧能力缺口以新架构真实行为重新承接：活生命系统十环自动映射、约束总表
+    99 条 12 组核对 + 元统一体画布/增量渲染帧、体表单六元素派生、哈希链审计持久化/并发追加/篡改检出、K5 复合过多软告警不阻断
   behavior_scenarios:
-  - 由 git 被清退清单逐项核对 401 个旧文件全部登记，台账可由清单确定性重建，所有 replaced_by/requirements/test_ids 均真实存在且旧路径未复活
+  - 由 git 被清退清单逐项核对 401 个旧文件全部登记，台账可由清单确定性重建，所有 replaced_by/requirements/test_ids
+    均真实存在且旧路径未复活
   - 台账校验器对缺条目/替代物不存在/旧路径复活/测试函数不存在/非法 disposition 五类错误全部拒绝
   - living_system.scan_root 对临时源树自动把每个可调用映射到十环 LS-01..LS-10，无孤儿、完备性全真、嵌套函数与方法符号类型正确
   - 约束总表声明=实表=99 条、12 组且组标题之和一致、ID 唯一；meta 画布无限世界坐标/四层/8 图元；同配置再次渲染增量 ops 为空
@@ -2287,7 +2418,9 @@ requirements:
   - v2/tests/unified/test_retired_v2_replacement.py::test_audit_chain_persists_and_concurrent_appends_keep_hash_chain
   - v2/tests/unified/test_retired_v2_replacement.py::test_k5_soft_warning_only_warns_and_never_fails_validation
   status: implemented
-  expected_observable: 台账 401/401 全覆盖且校验 0 问题、可确定性重建（原 17 项旧池角色/实体物化器缺口已由 entity-life / signal-pool-life 真实声明式承接，open-gap=0）；七项新架构行为测试全部真实通过（十环映射无孤儿、约束总表 99/12 一致、六元素派生、并发审计链 124 条校验通过且篡改失败、K5 软告警不阻断）
+  expected_observable: 台账 401/401 全覆盖且校验 0 问题、可确定性重建（原 17 项旧池角色/实体物化器缺口已由 entity-life
+    / signal-pool-life 真实声明式承接，open-gap=0）；七项新架构行为测试全部真实通过（十环映射无孤儿、约束总表 99/12 一致、六元素派生、并发审计链
+    124 条校验通过且篡改失败、K5 软告警不阻断）
   assertion_evidence:
   - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_every_retired_v2_file_is_classified_with_existing_replacement
     assertion: validate_ledger(ROOT, ledger) == []
@@ -2302,11 +2435,14 @@ requirements:
   - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_every_retired_v2_file_is_classified_with_existing_replacement
     assertion: gaps == [] and ledger['open_gaps'] == []
   - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_every_retired_v2_file_is_classified_with_existing_replacement
-    assertion: len(covered) == 17 and all((e['replaced_by'] and e['requirements'] and e['test_ids'] for e in covered))
+    assertion: len(covered) == 17 and all((e['replaced_by'] and e['requirements']
+      and e['test_ids'] for e in covered))
   - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_retired_v2_ledger_validator_rejects_unknown_missing_or_revived_rows
-    assertion: any(('台账 total=400 entries=400' in p for p in validate_ledger(ROOT, t1)))
+    assertion: any(('台账 total=400 entries=400' in p for p in validate_ledger(ROOT,
+      t1)))
   - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_retired_v2_ledger_validator_rejects_unknown_missing_or_revived_rows
-    assertion: any(('替代物不存在 v2/no_such_replacement.yaml' in p for p in validate_ledger(ROOT, t2)))
+    assertion: any(('替代物不存在 v2/no_such_replacement.yaml' in p for p in validate_ledger(ROOT,
+      t2)))
   - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_retired_v2_ledger_validator_rejects_unknown_missing_or_revived_rows
     assertion: any(('已复活' in p for p in validate_ledger(ROOT, t3)))
   - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_retired_v2_ledger_validator_rejects_unknown_missing_or_revived_rows
@@ -2314,7 +2450,8 @@ requirements:
   - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_retired_v2_ledger_validator_rejects_unknown_missing_or_revived_rows
     assertion: any(('非法 disposition' in p for p in validate_ledger(ROOT, t5)))
   - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_living_system_scan_auto_maps_callables_to_ten_rings_without_orphans
-    assertion: stats['functions'] == 4 and stats['orphans'] == 0 and (stats['mapped'] == stats['functions'])
+    assertion: stats['functions'] == 4 and stats['orphans'] == 0 and (stats['mapped']
+      == stats['functions'])
   - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_living_system_scan_auto_maps_callables_to_ten_rings_without_orphans
     assertion: st['completeness']['complete'] is True
   - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_living_system_scan_auto_maps_callables_to_ten_rings_without_orphans
@@ -2332,13 +2469,15 @@ requirements:
   - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_constraint_table_99_rows_12_groups_and_canvas_render_frame_incremental
     assertion: len(ids) == 99 and len(set(ids)) == 99
   - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_constraint_table_99_rows_12_groups_and_canvas_render_frame_incremental
-    assertion: len(groups) == 12 and all((decl == rows and rows > 0 for _, decl, rows in groups))
+    assertion: len(groups) == 12 and all((decl == rows and rows > 0 for _, decl, rows
+      in groups))
   - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_constraint_table_99_rows_12_groups_and_canvas_render_frame_incremental
     assertion: ui['canvas']['size'] == 'infinite' and ui['canvas']['coords'] == 'world'
   - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_constraint_table_99_rows_12_groups_and_canvas_render_frame_incremental
     assertion: set(ui['canvas']['layers']) == {'background', 'links', 'cards', 'overlay'}
   - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_constraint_table_99_rows_12_groups_and_canvas_render_frame_incremental
-    assertion: out0[0]['payload']['incremental'] is True and len(out0[0]['payload']['ops']) > 0
+    assertion: out0[0]['payload']['incremental'] is True and len(out0[0]['payload']['ops'])
+      > 0
   - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_constraint_table_99_rows_12_groups_and_canvas_render_frame_incremental
     assertion: out1[0]['payload']['ops'] == []
   - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_body_form_derives_in_out_fn_state_timer_children_from_declarative_fields
@@ -2358,7 +2497,8 @@ requirements:
   - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_body_form_derives_in_out_fn_state_timer_children_from_declarative_fields
     assertion: '''fn'' in derive({''id'': ''probe_only''})[''missing'']'
   - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_audit_chain_persists_and_concurrent_appends_keep_hash_chain
-    assertion: '[r[''data''][''role''] for r in rows] == [''owner'', ''reviewer'', ''editor'', ''auditor'']'
+    assertion: '[r[''data''][''role''] for r in rows] == [''owner'', ''reviewer'',
+      ''editor'', ''auditor'']'
   - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_audit_chain_persists_and_concurrent_appends_keep_hash_chain
     assertion: v['ok'] and v['count'] == 4
   - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_audit_chain_persists_and_concurrent_appends_keep_hash_chain
@@ -2368,7 +2508,8 @@ requirements:
   - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_audit_chain_persists_and_concurrent_appends_keep_hash_chain
     assertion: '[r[''seq''] for r in rows2] == list(range(1, 125))'
   - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_audit_chain_persists_and_concurrent_appends_keep_hash_chain
-    assertion: len({r['data'].get('thread_i') for r in rows2 if 'thread_i' in r['data']}) == 120
+    assertion: len({r['data'].get('thread_i') for r in rows2 if 'thread_i' in r['data']})
+      == 120
   - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_audit_chain_persists_and_concurrent_appends_keep_hash_chain
     assertion: r['prev_hash'] == prev
   - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_audit_chain_persists_and_concurrent_appends_keep_hash_chain
@@ -2451,7 +2592,8 @@ requirements:
   line_end: 271
   quote: 股票状态天然是一个状态机：候选 → 入池 → 停留 → 到期/淘汰 → 离开。阶段、字段、转换条件、转换副作用属于池角色统一体的
   architecture_capability: 声明式信号池角色替代旧 signal_pool/pool.*：配置+纯 YAML Program + 内核通用
-    if 控制流实现候选→入池→停留→到期→离开、capacity/stay 参数、PoolCommand 定时边界生效与 evict 生命周期
+    if 控制流实现候选→入池→停留→到期→离开、capacity/stay 参数、PoolCommand 定时边界生效与 evict 生命周期；独立声明式 pool_drain
+    统一体真实订阅 PoolEvent 产出展开态快照
   behavior_scenarios:
   - 行情到达只登记候选不立即入池；自有 TimerEvent 按拍推进 enter→stay→expire→leave，阶段事件顺序与计数正确
   - capacity=2/stay=2 参数生效：同时最多 2 条入池，剩余候选等待，到期后下一条入池
@@ -2461,12 +2603,13 @@ requirements:
   - 命令到达当拍不产生池事件、不入池、candidate_count 不变
   - capacity 超限候选不得入池，evict 不得直接删除条目而必须经 expire/leave
   expected_observable: signal-pool-life 配置运行后 pool.signals 产出候选/入池/停留/到期/离开 PoolEvent，pool.signals.drain
-    产出 PoolSnapshot，状态计数满足容量/停留参数；命令延迟到定时边界
+    产出 PoolSnapshot，状态计数满足容量/停留参数；命令延迟到定时边界；pool_drain 真实消费 pool.signals 并产出 pool.signals.drain
   test_ids:
   - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_lifecycle_candidate_enter_stay_expire_leave
   - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_capacity_and_stay_parameters_are_enforced
   - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_commands_defer_to_timer_boundary_and_evict_via_lifecycle
   - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_completion_and_boundary_are_green
+  - v2/tests/unified/test_signal_pool_declarative.py::test_pool_drain_body_really_consumes_pool_events_and_emits_expanded_snapshots
   status: implemented
   assertion_evidence:
   - test_id: v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_lifecycle_candidate_enter_stay_expire_leave
@@ -2524,3 +2667,13 @@ requirements:
   - test_id: v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_completion_and_boundary_are_green
     assertion: '[l[''id''] for l in bd[''layers'']] == [''protocol'', ''colorbody'',
       ''life'']'
+  - test_id: v2/tests/unified/test_signal_pool_declarative.py::test_pool_drain_body_really_consumes_pool_events_and_emits_expanded_snapshots
+    assertion: '''pool_drain'' in eng.bodies'
+  - test_id: v2/tests/unified/test_signal_pool_declarative.py::test_pool_drain_body_really_consumes_pool_events_and_emits_expanded_snapshots
+    assertion: st['snapshots'] >= 3 and st['last_tick'] == 2
+  - test_id: v2/tests/unified/test_signal_pool_declarative.py::test_pool_drain_body_really_consumes_pool_events_and_emits_expanded_snapshots
+    assertion: len(drains) == st['snapshots']
+  - test_id: v2/tests/unified/test_signal_pool_declarative.py::test_pool_drain_body_really_consumes_pool_events_and_emits_expanded_snapshots
+    assertion: all((o.get('payload', {}).get('op') == 'snapshot' for o in drains))
+  - test_id: v2/tests/unified/test_signal_pool_declarative.py::test_pool_drain_body_really_consumes_pool_events_and_emits_expanded_snapshots
+    assertion: eng.bodies['signal_pool'].resource.provides == ('pool.signals',)

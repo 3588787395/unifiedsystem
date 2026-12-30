@@ -1,0 +1,85 @@
+key: trade.pool_drain
+kind: OperatorResource
+version: 1.0.0
+provides:
+- pool.signals.drain
+requires:
+- pool.signals
+selfTest:
+- name: drain_snapshots_pool_events
+  description: 订阅 PoolEvent 累计各阶段计数与在池条目并产出展开态 PoolSnapshot
+describe: 池展开态观测汇（纯声明式）：替代旧 pool.drain Python 统一体，消费 pool.signals 的 PoolEvent，维护在池条目与阶段计数并产出
+  pool.signals.drain 快照
+program:
+  version: 1
+  paramSchema:
+    capacity:
+      type: int
+      default: 4
+      min: 1
+  stateSchema:
+    L:
+      snapshots:
+        type: int
+        default: 0
+      items:
+        type: list
+        default: []
+      stage_ct:
+        type: int
+        default: 0
+      last_tick:
+        type: int
+        default: 0
+  handlers:
+  - when:
+      stream: pool.signals
+      kind: PoolEvent
+    do:
+    - op: inc
+      path: L.snapshots
+      expr: 1
+    - op: inc
+      path: L.stage_ct
+      expr: 1
+    - op: set
+      path: L.last_tick
+      expr:
+        event: payload.tick
+        default: 0
+    - op: if
+      cond:
+        op: eq
+        args:
+        - event: payload.op
+          default: ''
+        - enter
+      then:
+      - op: append
+        path: L.items
+        expr:
+          dict:
+            key:
+              event: payload.key
+              default: ''
+            stage:
+              event: payload.stage
+              default: ''
+        max: 256
+    - op: emit
+      stream: pool.signals.drain
+      kind: PoolSnapshot
+      payload:
+        dict:
+          op: snapshot
+          tick:
+            state: L.last_tick
+          size:
+            op: len
+            args:
+            - state: L.items
+          capacity:
+            param: capacity
+          snapshots:
+            state: L.snapshots
+  timers: []
