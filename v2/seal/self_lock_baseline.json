@@ -22,8 +22,8 @@
     "v2/meta/completion.py": "1508bd6139bf25de00535267c73a61c9101b1b9ada6363a63f475329fea322d7",
     "v2/meta/config_loader.py": "cd840cbf725c5c07c8f0bc44dd38d1d98314b67e5543c71b21759261c42ad5b6",
     "v2/meta/config_reuse.py": "eb1decb931f52f3d93e789e58c01e7954eac53feb5bfd2919cbdffe944d38e98",
-    "v2/meta/config_transaction.py": "cc2ae5b6e2f4aa501cf7d431250dfc09fae4058caa5a0be22fd7a0e4a58ec4fb",
-    "v2/meta/declarative_checks.py": "d5af2e1cd6ea895e9f02b932c579923decfc2d4a6bf8c693d65633a0afe9e0b8",
+    "v2/meta/config_transaction.py": "53f72025031217b8c248687a3e42d56b331c6670335d7a4993004267f9167053",
+    "v2/meta/declarative_checks.py": "64350cdd2de2f676ce516cf6dc3b910e2cd334c9ee900fb40f0f486c87517d62",
     "v2/meta/definition_api.py": "7c6c768c8e0e619702dc44b45b4917018e85aff34e3e6767c77f18d9dc2426a0",
     "v2/meta/interface_ops.py": "85d452c2bf20ced58ebd59a2ad0d7e62559192eeaa0819fb7e4c816fa2285294",
     "v2/meta/lifecycle.py": "209afec6b52696ca3073eef8c2e29e4abc08293e7fa0d065d4be1fb059671c3f",
@@ -54,8 +54,8 @@
   "approval_required": true,
   "approvals": [],
   "pending_amendment": {
-    "summary": "Recovery integration: declarative trading-life replacement; program resource parse cache keyed by stat signature; workbench SSE <100ms restored",
-    "at": "2026-12-30T05:15:00Z",
+    "summary": "Recovery integration: declarative trading-life replacement; program resource parse cache; K5 soft composite warnings channel; retired-v2 401 classification ledger",
+    "at": "2026-12-30T06:05:00Z",
     "status": "pending_human_approval",
     "approvals": [],
     "note": "基线哈希随修复真实重算；人类审批仍 pending，未代签。",
@@ -76,7 +76,9 @@
       "v2/resources/programs/trade_performance_monitor.yaml",
       "v2/resources/programs/trade_position_account.yaml",
       "v2/resources/programs/trade_risk_gate.yaml",
-      "v2/resources/program_loader.py"
+      "v2/resources/program_loader.py",
+      "v2/meta/declarative_checks.py",
+      "v2/meta/config_transaction.py"
     ]
   }
 }

@@ -5,6 +5,27 @@ from pathlib import Path
 from typing import Any
 
 
+def composite_warnings(config: dict[str, Any]) -> list[str]:
+    """K5 能量最低软约束：复合过多只产生软告警、不改变校验 ok。统计 children 总数与嵌套深度。"""
+    bodies = {str(b.get("id")): b for b in (config.get("bodies") or []) if isinstance(b, dict)}
+    edges: dict[str, list[str]] = {bid: [str(c) for c in (b.get("children") or [])] for bid, b in bodies.items()}
+
+    def depth(bid: str, seen: frozenset[str]) -> int:
+        if bid in seen:
+            return 0
+        kids = edges.get(bid, [])
+        return 0 if not kids else 1 + max(depth(k, seen | {bid}) for k in kids)
+
+    total_children = sum(len(v) for v in edges.values())
+    max_depth = max((depth(bid, frozenset()) for bid in bodies), default=0)
+    warnings: list[str] = []
+    if total_children > 8:
+        warnings.append(f"复合过多: children 总数 {total_children} > 8（K5 软告警，不阻断）")
+    if max_depth > 2:
+        warnings.append(f"复合过多: 嵌套深度 {max_depth} > 2（K5 软告警，不阻断）")
+    return warnings
+
+
 def validate_behavior(body: dict[str, Any]) -> list[str]:
     """旧业务生成路径 → Python handler 已被删除；残留即 CFG 错误。"""
     if body.get("behavior") is None:

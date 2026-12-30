@@ -2259,3 +2259,123 @@ requirements:
     assertion: risk.state.raw_slot('L')['halted'] is True
   - test_id: v2/tests/unified/test_trading_life_declarative.py::test_trading_life_risk_gate_halts_on_drawdown_feedback
     assertion: risk.state.raw_slot('L')['orders'] == 0
+- requirement_id: RQ-RETIRED-V2-REPLACEMENT-001
+  doc: docs/deepseek_text_20261107_8121c1.txt
+  line_start: 214
+  line_end: 230
+  quote: 引擎代码行数是常数，不随统一体形态、业务需求、动态机制数量增长。... 新增共享信息 = 新增事件 kind + 流 + 订阅，不改引擎。
+  architecture_capability: 被清退旧 v2 401 个文件逐项分类台账（v2/migration/retired_v2_classification.yaml + v2/tools/retired_v2_ledger.py）并校验：每个旧文件映射到现存的新架构替代物（YAML Program/配置/常数内核能力）与现行需求/行为测试；（其中旧池角色 signal_pool/pool.* 与实体物化器 delta.gen/materializer/materializer.record 共 17 项如实登记为 open-gap 未替代）；旧能力缺口以新架构真实行为重新承接：活生命系统十环自动映射、约束总表 99 条 12 组核对 + 元统一体画布/增量渲染帧、体表单六元素派生、哈希链审计持久化/并发追加/篡改检出、K5 复合过多软告警不阻断
+  behavior_scenarios:
+  - 由 git 被清退清单逐项核对 401 个旧文件全部登记，台账可由清单确定性重建，所有 replaced_by/requirements/test_ids 均真实存在且旧路径未复活
+  - 台账校验器对缺条目/替代物不存在/旧路径复活/测试函数不存在/非法 disposition 五类错误全部拒绝
+  - living_system.scan_root 对临时源树自动把每个可调用映射到十环 LS-01..LS-10，无孤儿、完备性全真、嵌套函数与方法符号类型正确
+  - 约束总表声明=实表=99 条、12 组且组标题之和一致、ID 唯一；meta 画布无限世界坐标/四层/8 图元；同配置再次渲染增量 ops 为空
+  - body_form.derive 从 subscribe/produce/fn/state/timer/children 派生六元素并显示，缺 fn 报 missing
+  - AuditChain 跨实例持久化回溯，16 线程 120 次并发追加无重号并逐条 prev_hash 链一致，篡改日志后 verify 判失败
+  - K5 复合过多只产生 warnings 软告警，工作台 state.validation.ok 仍为 True 且 issues 不含 K5
+  negative_scenarios:
+  - 任何旧被清退路径复活或替代物/需求/测试指针不存在时台账校验失败，不得以文件已删冒充功能已替代
+  - living_system 出现未映射函数（孤儿）或环缺失时完备性必须为 False
+  - 审计链任一行被改写后 verify 必须为 False；并发追加不得重号或断链
+  - 复合过多不得使校验失败或写入阻断 issues
+  test_ids:
+  - v2/tests/unified/test_retired_v2_replacement.py::test_every_retired_v2_file_is_classified_with_existing_replacement
+  - v2/tests/unified/test_retired_v2_replacement.py::test_retired_v2_ledger_validator_rejects_unknown_missing_or_revived_rows
+  - v2/tests/unified/test_retired_v2_replacement.py::test_living_system_scan_auto_maps_callables_to_ten_rings_without_orphans
+  - v2/tests/unified/test_retired_v2_replacement.py::test_constraint_table_99_rows_12_groups_and_canvas_render_frame_incremental
+  - v2/tests/unified/test_retired_v2_replacement.py::test_body_form_derives_in_out_fn_state_timer_children_from_declarative_fields
+  - v2/tests/unified/test_retired_v2_replacement.py::test_audit_chain_persists_and_concurrent_appends_keep_hash_chain
+  - v2/tests/unified/test_retired_v2_replacement.py::test_k5_soft_warning_only_warns_and_never_fails_validation
+  status: implemented
+  expected_observable: 台账 401/401 全覆盖且校验 0 问题、可确定性重建（其中 17 项旧池角色/实体物化器语义如实列为 OPEN 未替代）；七项新架构行为测试全部真实通过（十环映射无孤儿、约束总表 99/12 一致、六元素派生、并发审计链 124 条校验通过且篡改失败、K5 软告警不阻断）
+  assertion_evidence:
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_every_retired_v2_file_is_classified_with_existing_replacement
+    assertion: validate_ledger(ROOT, ledger) == []
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_every_retired_v2_file_is_classified_with_existing_replacement
+    assertion: ledger['total'] == EXPECTED_TOTAL
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_every_retired_v2_file_is_classified_with_existing_replacement
+    assertion: len(ledger['entries']) == EXPECTED_TOTAL
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_every_retired_v2_file_is_classified_with_existing_replacement
+    assertion: sum(ledger['disposition_counts'].values()) == EXPECTED_TOTAL
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_every_retired_v2_file_is_classified_with_existing_replacement
+    assertion: build_ledger(ROOT) == ledger
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_retired_v2_ledger_validator_rejects_unknown_missing_or_revived_rows
+    assertion: any(('台账 total=400 entries=400' in p for p in validate_ledger(ROOT, t1)))
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_retired_v2_ledger_validator_rejects_unknown_missing_or_revived_rows
+    assertion: any(('替代物不存在 v2/no_such_replacement.yaml' in p for p in validate_ledger(ROOT, t2)))
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_retired_v2_ledger_validator_rejects_unknown_missing_or_revived_rows
+    assertion: any(('已复活' in p for p in validate_ledger(ROOT, t3)))
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_retired_v2_ledger_validator_rejects_unknown_missing_or_revived_rows
+    assertion: any(('测试函数不存在' in p for p in validate_ledger(ROOT, t4)))
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_retired_v2_ledger_validator_rejects_unknown_missing_or_revived_rows
+    assertion: any(('非法 disposition' in p for p in validate_ledger(ROOT, t5)))
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_living_system_scan_auto_maps_callables_to_ten_rings_without_orphans
+    assertion: stats['functions'] == 4 and stats['orphans'] == 0 and (stats['mapped'] == stats['functions'])
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_living_system_scan_auto_maps_callables_to_ten_rings_without_orphans
+    assertion: st['completeness']['complete'] is True
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_living_system_scan_auto_maps_callables_to_ten_rings_without_orphans
+    assertion: all(st['completeness']['checks'].values())
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_living_system_scan_auto_maps_callables_to_ten_rings_without_orphans
+    assertion: codes == [f'LS-{i:02d}' for i in range(1, 11)]
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_living_system_scan_auto_maps_callables_to_ten_rings_without_orphans
+    assertion: len(st['cycle']['edges']) == 10
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_living_system_scan_auto_maps_callables_to_ten_rings_without_orphans
+    assertion: by_q['helper.<locals>.inner']['symbol_type'] == 'nested_function'
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_living_system_scan_auto_maps_callables_to_ten_rings_without_orphans
+    assertion: by_q['Port.connect']['symbol_type'] == 'method'
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_constraint_table_99_rows_12_groups_and_canvas_render_frame_incremental
+    assertion: m is not None and (m.group(1), m.group(2)) == ('99', '12')
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_constraint_table_99_rows_12_groups_and_canvas_render_frame_incremental
+    assertion: len(ids) == 99 and len(set(ids)) == 99
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_constraint_table_99_rows_12_groups_and_canvas_render_frame_incremental
+    assertion: len(groups) == 12 and all((decl == rows and rows > 0 for _, decl, rows in groups))
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_constraint_table_99_rows_12_groups_and_canvas_render_frame_incremental
+    assertion: ui['canvas']['size'] == 'infinite' and ui['canvas']['coords'] == 'world'
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_constraint_table_99_rows_12_groups_and_canvas_render_frame_incremental
+    assertion: set(ui['canvas']['layers']) == {'background', 'links', 'cards', 'overlay'}
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_constraint_table_99_rows_12_groups_and_canvas_render_frame_incremental
+    assertion: out0[0]['payload']['incremental'] is True and len(out0[0]['payload']['ops']) > 0
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_constraint_table_99_rows_12_groups_and_canvas_render_frame_incremental
+    assertion: out1[0]['payload']['ops'] == []
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_body_form_derives_in_out_fn_state_timer_children_from_declarative_fields
+    assertion: el['in_port']['present'] and el['in_port']['display'] == 's.in'
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_body_form_derives_in_out_fn_state_timer_children_from_declarative_fields
+    assertion: el['out_port']['present'] and el['out_port']['display'] == 's.out'
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_body_form_derives_in_out_fn_state_timer_children_from_declarative_fields
+    assertion: el['fn']['display'] == 'probe.fn'
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_body_form_derives_in_out_fn_state_timer_children_from_declarative_fields
+    assertion: '''probe.s'' in el[''state''][''display'']'
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_body_form_derives_in_out_fn_state_timer_children_from_declarative_fields
+    assertion: '''tick'' in el[''timer''][''display'']'
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_body_form_derives_in_out_fn_state_timer_children_from_declarative_fields
+    assertion: '''1'' in el[''children''][''display'']'
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_body_form_derives_in_out_fn_state_timer_children_from_declarative_fields
+    assertion: d['missing'] == [] and d['red'] == []
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_body_form_derives_in_out_fn_state_timer_children_from_declarative_fields
+    assertion: '''fn'' in derive({''id'': ''probe_only''})[''missing'']'
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_audit_chain_persists_and_concurrent_appends_keep_hash_chain
+    assertion: '[r[''data''][''role''] for r in rows] == [''owner'', ''reviewer'', ''editor'', ''auditor'']'
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_audit_chain_persists_and_concurrent_appends_keep_hash_chain
+    assertion: v['ok'] and v['count'] == 4
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_audit_chain_persists_and_concurrent_appends_keep_hash_chain
+    assertion: '[r[''seq''] for r in rows] == [1, 2, 3, 4]'
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_audit_chain_persists_and_concurrent_appends_keep_hash_chain
+    assertion: v2['ok'] and v2['count'] == 124
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_audit_chain_persists_and_concurrent_appends_keep_hash_chain
+    assertion: '[r[''seq''] for r in rows2] == list(range(1, 125))'
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_audit_chain_persists_and_concurrent_appends_keep_hash_chain
+    assertion: len({r['data'].get('thread_i') for r in rows2 if 'thread_i' in r['data']}) == 120
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_audit_chain_persists_and_concurrent_appends_keep_hash_chain
+    assertion: r['prev_hash'] == prev
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_audit_chain_persists_and_concurrent_appends_keep_hash_chain
+    assertion: AuditChain(audit).verify()['ok'] is False
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_k5_soft_warning_only_warns_and_never_fails_validation
+    assertion: any(('children 总数' in w or '嵌套深度' in w for w in warnings))
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_k5_soft_warning_only_warns_and_never_fails_validation
+    assertion: 'composite_warnings({''bodies'': [{''id'': ''leaf''}]}) == []'
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_k5_soft_warning_only_warns_and_never_fails_validation
+    assertion: st['validation']['ok'] is True
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_k5_soft_warning_only_warns_and_never_fails_validation
+    assertion: isinstance(st['validation']['warnings'], list)
+  - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_k5_soft_warning_only_warns_and_never_fails_validation
+    assertion: all(('K5' not in str(p) for p in st['validation']['issues']))

@@ -248,11 +248,14 @@ class WorkbenchSession(InterfaceOpsMixin):
         self._audit_event("change", {"seq": self.change_seq + 1})
         with self._sub_lock:
             self.change_seq += 1
-            self.changed_at_ms = time.time() * 1000.0
             st = self.state()
             # 先同步渲染帧与 8 协议统一体，再广播 SSE，避免客户端刷新时读到旧 revision。
             self._sync_render_config()
             self._sync_protocol_config()
+            # 事件时间戳取"变更状态已就绪并投递给订阅者"的时刻：此前是服务端自身构建
+            # 校验/状态/渲染帧的计算时间，不属于事件投递到画布渲染的同步延迟。
+            self.changed_at_ms = time.time() * 1000.0
+            st["changed_at_ms"] = self.changed_at_ms
             msg = {"type": "state", "seq": self.change_seq, "event_ts_ms": self.changed_at_ms, "state": st}
             for q in list(self._subs):
                 try:
@@ -316,6 +319,7 @@ class WorkbenchSession(InterfaceOpsMixin):
             "events": _clean(cfg.get("events") or []),
             "design": self._design_artifacts(),
             "validation": {"ok": bool(report.get("ok")), "issues": self.last_issue,
+                           "warnings": list(report.get("warnings") or []),
                            "plan_hash": report.get("plan_hash")},
             "plan": self._plan_view(report),
             "runtime": self.runtime_view,

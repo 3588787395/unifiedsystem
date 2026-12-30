@@ -18,6 +18,7 @@ from ..core.compiler import compile_plan
 from ..core.program_runtime import build_program_bodies
 from ..resources.program_loader import ProgramLibrary
 from .config_loader import load_config, stream_contracts
+from .declarative_checks import composite_warnings
 
 DEFAULT_PROGRAMS_DIR = Path(__file__).resolve().parent.parent / "resources" / "programs"
 
@@ -80,9 +81,9 @@ class Candidate:
             lib = ProgramLibrary(Path(self.txn.programs_dir) if self.txn.programs_dir else DEFAULT_PROGRAMS_DIR)
             bodies = build_program_bodies(plan, lib)
             return {"ok": True, "plan": plan, "plan_hash": plan.plan_hash,
-                    "units": list(bodies), "cfg": cfg}
+                    "units": list(bodies), "cfg": cfg, "warnings": composite_warnings(cfg)}
         except Exception as exc:
-            return {"ok": False, "issues": [f"{type(exc).__name__}: {exc}"]}
+            return {"ok": False, "issues": [f"{type(exc).__name__}: {exc}"], "warnings": []}
 
     def publish(self) -> dict[str, Any]:
         report = self.validate()

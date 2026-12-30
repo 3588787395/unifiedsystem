@@ -1,0 +1,4582 @@
+schema: retired-v2-classification.v1
+source: git diff --name-status fa4bf61425b04932d4059211a4271e52d1429350..d95783e8af1efcbfe048ed2a0766fcc969def153
+  -- v2 (status D)
+base_commit: fa4bf61425b04932d4059211a4271e52d1429350
+retired_commit: d95783e8af1efcbfe048ed2a0766fcc969def153
+total: 401
+disposition_counts:
+  banned-mechanism: 63
+  open-gap: 17
+  process-retired: 23
+  replaced-config: 132
+  replaced-kernel: 28
+  test-migrated: 138
+open_gaps:
+- v2/config-unfolded/bodies/pool.command.feed/body.yaml
+- v2/config-unfolded/bodies/pool.drain/body.yaml
+- v2/config-unfolded/bodies/signal_pool/body.yaml
+- v2/config-unfolded/events/pool_command.yaml
+- v2/config-unfolded/events/pool_event.yaml
+- v2/config-unfolded/streams/pool.signals.commands.yaml
+- v2/config-unfolded/streams/pool.signals.drain.yaml
+- v2/config-unfolded/streams/pool.signals.yaml
+- v2/config/bodies/delta.gen/body.yaml
+- v2/config/bodies/materializer.record/body.yaml
+- v2/config/bodies/materializer/body.yaml
+- v2/config/bodies/signal_pool/body.yaml
+- v2/config/events/pool_command.yaml
+- v2/config/events/pool_event.yaml
+- v2/config/streams/pool.signals.commands.yaml
+- v2/config/streams/pool.signals.drain.yaml
+- v2/config/streams/pool.signals.yaml
+boundary: 本台账逐项登记替代物/行为测试指针或如实登记 OPEN 缺口；非逐函数等价（等价等级见 equivalence 字段：direct-config/kernel-capability/declarative-stage/test-capability/process/banned/open-gap）；open-gap
+  项（池角色、实体物化器）尚未替代，不得宣称全部完成；L5 人类审批仍 pending，未代签。
+entries:
+- path: v2/artifacts/dashboard_view.generated.py
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/dashboard_view.generated.txt
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/delay_feedback.generated.py
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/delay_feedback.generated.txt
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/delta.gen.generated.py
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/delta.gen.generated.txt
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/exec.order.generated.py
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/exec.order.generated.txt
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/factor.perf.generated.py
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/factor.perf.generated.txt
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/factor_calc.generated.py
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/factor_calc.generated.txt
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/materializer.generated.py
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/materializer.generated.txt
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/materializer.record.generated.py
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/materializer.record.generated.txt
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/meta.self.generated.py
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/meta.self.generated.txt
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/signal_pool.generated.py
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/signal_pool.generated.txt
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/sink.factor.generated.py
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/sink.factor.generated.txt
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/src.signal.generated.py
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/src.signal.generated.txt
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/term.display.generated.py
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/term.display.generated.txt
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/test.runner.generated.py
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/test.runner.generated.txt
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/tick_source.generated.py
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/tick_source.generated.txt
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/workbench.designer.generated.py
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/workbench.designer.generated.txt
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/workbench.registry.generated.py
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/artifacts/workbench.registry.generated.txt
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/config-unfolded/README.md
+  family: old-unfolded-config
+  old_capability: 旧展开目录说明
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by:
+  - v2/meta/config_reuse.py
+  requirements:
+  - RQ-CONFIG-REUSE-001
+  test_ids:
+  - v2/tests/unified/test_p3_config_reuse.py::test_template_macro_substitution_and_nested_children
+  note: 旧手工展开目录由 config_reuse 宏/模板展开替代
+- path: v2/config-unfolded/bodies/pool.command.feed/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 pool.command.feed
+  disposition: open-gap
+  equivalence: open-gap
+  replaced_by: []
+  requirements: []
+  test_ids: []
+  note: 旧展开版池命令馈送统一体未实现；列为 OPEN（随池角色声明式实现一并补齐）
+  gap_note: 旧展开版池命令馈送统一体未实现；列为 OPEN（随池角色声明式实现一并补齐）
+- path: v2/config-unfolded/bodies/pool.drain/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 pool.drain
+  disposition: open-gap
+  equivalence: open-gap
+  replaced_by: []
+  requirements: []
+  test_ids: []
+  note: 旧展开版池排空统一体未实现；列为 OPEN（随池角色声明式实现一并补齐）
+  gap_note: 旧展开版池排空统一体未实现；列为 OPEN（随池角色声明式实现一并补齐）
+- path: v2/config-unfolded/bodies/signal_pool/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 signal_pool
+  disposition: open-gap
+  equivalence: open-gap
+  replaced_by: &id002 []
+  requirements: &id003 []
+  test_ids: &id004 []
+  note: 旧池角色统一体（capacity/stay 候选→入池→停留→到期→离开 + 内聚延迟命令队列）在新架构尚未实现，不得以 risk_gate 概念近似冒充等价；列为
+    OPEN 待声明式池实现
+  gap_note: 旧池角色统一体（capacity/stay 候选→入池→停留→到期→离开 + 内聚延迟命令队列）在新架构尚未实现，不得以 risk_gate
+    概念近似冒充等价；列为 OPEN 待声明式池实现
+- path: v2/config-unfolded/bodies/tick_source/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 tick_source
+  disposition: replaced-config
+  equivalence: declarative-stage
+  replaced_by: &id005
+  - v2/configs/trading-life/project.yaml
+  - v2/configs/trading-life/bodies/market_feed/body.yaml
+  - v2/resources/programs/trade_market_feed.yaml
+  - v2/configs/trading-life/events/timer.yaml
+  - v2/engine/timer.py
+  requirements: &id006
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  - RQ-TIMER-T1-T7-001
+  test_ids: &id007
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
+  note: 旧定时源统一体 → trading-life market_feed 配置 + 引擎唯一定时器堆
+- path: v2/config-unfolded/events/bar_event.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 bar_event
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id008
+  - v2/configs/trading-life/events/timer.yaml
+  - v2/resources/programs/trade_market_feed.yaml
+  requirements: &id009
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids: &id010
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
+  note: 行情事件 → trading-life 周期 tick/行情流
+- path: v2/config-unfolded/events/bodies_generated.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 bodies_generated
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id011
+  - v2/meta/program_meta.py
+  requirements: &id012
+  - RQ-PROGRAM-META-G6-001
+  test_ids: &id013
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 生成事件 → ProgramMeta 产物
+- path: v2/config-unfolded/events/config_change.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 config_change
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id014
+  - v2/meta/config_transaction.py
+  requirements: &id015
+  - RQ-CONFIG-TRANSACTION-001
+  test_ids: &id016
+  - v2/tests/unified/test_p4_config_transaction.py::test_candidate_isolation_validation_atomic_publish_and_rollback
+  note: 配置变更事件 → 配置事务
+- path: v2/config-unfolded/events/entity_delta.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 entity_delta
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id017
+  - v2/engine/bus.py
+  requirements: &id018
+  - RQ-EVENT-BUS-E1-E8-001
+  test_ids: &id019
+  - v2/tests/unified/test_p2_bus_e1_e8.py::test_e2_delta_baseline_mismatch_resync_and_generation_advances
+  note: 实体增量事件 → 总线 delta 语义
+- path: v2/config-unfolded/events/entity_snapshot.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 entity_snapshot
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id020
+  - v2/engine/snapshot.py
+  - v2/core/snapshot_codec.py
+  requirements: &id021
+  - RQ-SNAPSHOT-TREE-PERSIST-001
+  test_ids: &id022
+  - v2/tests/unified/test_p2_snapshot_tree.py::test_parent_child_snapshot_tree_manifest_and_restore_on_new_engine
+  note: 实体快照事件 → 引擎字节快照
+- path: v2/config-unfolded/events/factor_event.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 factor_event
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id023
+  - v2/configs/trading-life/streams/factor.ma.yaml
+  - v2/resources/programs/trade_factor_ma.yaml
+  requirements: &id024
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids: &id025
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
+  note: 因子事件 → factor.ma
+- path: v2/config-unfolded/events/feedback_event.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 feedback_event
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id026
+  - v2/configs/trading-life/streams/feedback.performance.yaml
+  - v2/resources/programs/trade_feedback_delay.yaml
+  requirements: &id027
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids: &id028
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
+  note: 反馈事件 → feedback.performance
+- path: v2/config-unfolded/events/order_event.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 order_event
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id029
+  - v2/configs/trading-life/streams/trade.orders.yaml
+  - v2/resources/programs/trade_order_book.yaml
+  requirements: &id030
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids: &id031
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
+  note: 委托事件 → trade.orders
+- path: v2/config-unfolded/events/performance_event.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 performance_event
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id032
+  - v2/configs/trading-life/streams/trade.performance.yaml
+  - v2/resources/programs/trade_performance_monitor.yaml
+  requirements: &id033
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids: &id034
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
+  note: 绩效事件 → trade.performance
+- path: v2/config-unfolded/events/pool_command.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 pool_command
+  disposition: open-gap
+  equivalence: open-gap
+  replaced_by: &id035 []
+  requirements: &id036 []
+  test_ids: &id037 []
+  note: 旧信号池命令事件契约未在新架构实现；列为 OPEN
+  gap_note: 旧信号池命令事件契约未在新架构实现；列为 OPEN
+- path: v2/config-unfolded/events/pool_event.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 pool_event
+  disposition: open-gap
+  equivalence: open-gap
+  replaced_by: &id038 []
+  requirements: &id039 []
+  test_ids: &id040 []
+  note: 旧信号池事件契约未在新架构实现；列为 OPEN
+  gap_note: 旧信号池事件契约未在新架构实现；列为 OPEN
+- path: v2/config-unfolded/events/render_frame.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 render_frame
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id041
+  - v2/meta/render_frame.py
+  requirements: &id042
+  - RQ-DOC-TXT-20261212-B6A88E
+  test_ids: &id043
+  - v2/tests/unified/test_p5_meta_visual_ownership.py::test_meta_ui_is_infinite_canvas_and_meta_fn_builds_incremental_frames_pure
+  note: 渲染帧事件 → 增量渲染帧
+- path: v2/config-unfolded/events/runtime_sample.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 runtime_sample
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id044
+  - v2/tools/program_workbench_app.py
+  - v2/runtime/program_spawn.py
+  requirements: &id045
+  - RQ-UI-REAL-WORKBENCH-001
+  test_ids: &id046
+  - v2/tests/unified/test_p3_program_spawn.py::test_spawn_program_from_config_dir_real_engine
+  note: 运行样本事件 → 工作台运行样本/程序装配入口
+- path: v2/config-unfolded/events/signal_event.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 signal_event
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id047
+  - v2/configs/trading-life/streams/trade.signals.yaml
+  - v2/resources/programs/trade_alpha_signal.yaml
+  requirements: &id048
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids: &id049
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
+  note: 信号事件 → trade.signals
+- path: v2/config-unfolded/events/timer_event.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 timer_event
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id050
+  - v2/configs/trading-life/events/timer.yaml
+  - v2/engine/timer.py
+  requirements: &id051
+  - RQ-TIMER-T1-T7-001
+  test_ids: &id052
+  - v2/tests/unified/test_p2_timer.py::test_cancel_only_target_body_and_kind
+  note: 定时事件 → 配置 timer 事件 + 引擎唯一定时器堆
+- path: v2/config-unfolded/project.yaml
+  family: old-unfolded-config
+  old_capability: 旧展开工程配置
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by:
+  - v2/config/project.yaml
+  - v2/meta/config_reuse.py
+  requirements:
+  - RQ-CONFIG-REUSE-001
+  test_ids:
+  - v2/tests/unified/test_p3_config_reuse.py::test_extends_mixin_include_and_fragment_merge_with_override
+  note: 旧手工展开工程 → config_reuse 纯数据合并/展开能力
+- path: v2/config-unfolded/streams/dashboard.frames.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 dashboard.frames
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id053
+  - v2/ui/program_workbench.html
+  - v2/meta/visual.py
+  requirements: &id054
+  - RQ-UI-REAL-WORKBENCH-001
+  test_ids: &id055
+  - v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
+  note: 看板帧流 → 工作台真实画布渲染
+- path: v2/config-unfolded/streams/engine.runtime.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 engine.runtime
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id056
+  - v2/meta/visual.py
+  - v2/tools/program_workbench_app.py
+  requirements: &id057
+  - RQ-UI-REAL-WORKBENCH-001
+  test_ids: &id058
+  - v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
+  note: 旧运行时流 → 工作台 state/runtime_view 真实引擎视图
+- path: v2/config-unfolded/streams/engine.to_bus.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 engine.to_bus
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id059
+  - v2/configs/trading-life/streams/engine.to_bus.yaml
+  requirements: &id060
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  - RQ-EVENT-BUS-E1-E8-001
+  test_ids: &id061
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+  note: 引擎总线流 → trading-life engine.to_bus
+- path: v2/config-unfolded/streams/entity.deltas.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 entity.deltas
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id062
+  - v2/engine/bus.py
+  - v2/engine/snapshot.py
+  requirements: &id063
+  - RQ-EVENT-BUS-E1-E8-001
+  test_ids: &id064
+  - v2/tests/unified/test_p2_bus_e1_e8.py::test_e2_delta_baseline_mismatch_resync_and_generation_advances
+  note: 实体增量流 → 总线 delta/resync 语义
+- path: v2/config-unfolded/streams/entity.snapshots.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 entity.snapshots
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id065
+  - v2/engine/snapshot.py
+  - v2/core/snapshot_codec.py
+  requirements: &id066
+  - RQ-SNAPSHOT-TREE-PERSIST-001
+  test_ids: &id067
+  - v2/tests/unified/test_p2_snapshot_tree.py::test_parent_child_snapshot_tree_manifest_and_restore_on_new_engine
+  note: 实体快照流 → 引擎字节级树形快照
+- path: v2/config-unfolded/streams/exec.order.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 exec.order
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id068
+  - v2/configs/trading-life/streams/trade.orders.yaml
+  requirements: &id069
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids: &id070
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
+  note: 旧委托流 → trading-life trade.orders
+- path: v2/config-unfolded/streams/factor.ma20.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 factor.ma20
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id071
+  - v2/configs/trading-life/streams/factor.ma.yaml
+  requirements: &id072
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids: &id073
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
+  note: 旧 20 日均线因子流 → trading-life factor.ma
+- path: v2/config-unfolded/streams/factor.perf.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 factor.perf
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id074
+  - v2/configs/trading-life/streams/trade.performance.yaml
+  requirements: &id075
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids: &id076
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
+  note: 旧绩效流 → trading-life trade.performance
+- path: v2/config-unfolded/streams/factor.signal.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 factor.signal
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id077
+  - v2/configs/trading-life/streams/trade.signals.yaml
+  requirements: &id078
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids: &id079
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
+  note: 旧信号流 → trading-life trade.signals
+- path: v2/config-unfolded/streams/feedback.signal.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 feedback.signal
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id080
+  - v2/configs/trading-life/streams/feedback.performance.yaml
+  requirements: &id081
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids: &id082
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
+  note: 旧反馈流 → trading-life feedback.performance
+- path: v2/config-unfolded/streams/market.bars.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 market.bars
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id083
+  - v2/configs/trading-life/streams/market.bars.yaml
+  requirements: &id084
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids: &id085
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
+  note: 行情流契约 → trading-life market.bars
+- path: v2/config-unfolded/streams/meta.bodies.generated.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 meta.bodies.generated
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id086
+  - v2/meta/program_meta.py
+  requirements: &id087
+  - RQ-PROGRAM-META-G6-001
+  test_ids: &id088
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧生成统一体流 → ProgramMeta 确定性 JSON 产物
+- path: v2/config-unfolded/streams/meta.config.changes.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 meta.config.changes
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id089
+  - v2/meta/config_transaction.py
+  requirements: &id090
+  - RQ-CONFIG-TRANSACTION-001
+  test_ids: &id091
+  - v2/tests/unified/test_p4_config_transaction.py::test_candidate_isolation_validation_atomic_publish_and_rollback
+  note: 配置变更流 → 配置事务候选/原子发布
+- path: v2/config-unfolded/streams/meta.problems.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 meta.problems
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id092
+  - v2/meta/declarative_checks.py
+  - v2/meta/boundary.py
+  requirements: &id093
+  - RQ-RES-DECLARATIVE-ONLY-001
+  - RQ-DOC-TXT-20261212-538578
+  test_ids: &id094
+  - v2/tests/unified/test_p4_resource_declarative_boundary.py::test_workbench_rejects_behavior_kind_and_checks_declarative_resources
+  note: 问题流 → 声明式校验问题与三层结界
+- path: v2/config-unfolded/streams/meta.render.frames.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 meta.render.frames
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id095
+  - v2/meta/render_frame.py
+  requirements: &id096
+  - RQ-DOC-TXT-20261212-B6A88E
+  test_ids: &id097
+  - v2/tests/unified/test_p5_meta_visual_ownership.py::test_meta_ui_is_infinite_canvas_and_meta_fn_builds_incremental_frames_pure
+  note: 渲染帧流 → 元统一体增量渲染帧
+- path: v2/config-unfolded/streams/pool.signals.commands.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 pool.signals.commands
+  disposition: open-gap
+  equivalence: open-gap
+  replaced_by: &id098 []
+  requirements: &id099 []
+  test_ids: &id100 []
+  note: 旧信号池命令流契约未在新架构实现；列为 OPEN
+  gap_note: 旧信号池命令流契约未在新架构实现；列为 OPEN
+- path: v2/config-unfolded/streams/pool.signals.drain.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 pool.signals.drain
+  disposition: open-gap
+  equivalence: open-gap
+  replaced_by: &id101 []
+  requirements: &id102 []
+  test_ids: &id103 []
+  note: 旧信号池排空流契约未在新架构实现；列为 OPEN
+  gap_note: 旧信号池排空流契约未在新架构实现；列为 OPEN
+- path: v2/config-unfolded/streams/pool.signals.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 pool.signals
+  disposition: open-gap
+  equivalence: open-gap
+  replaced_by: &id104 []
+  requirements: &id105 []
+  test_ids: &id106 []
+  note: 旧信号池流契约未在新架构实现；列为 OPEN
+  gap_note: 旧信号池流契约未在新架构实现；列为 OPEN
+- path: v2/config/bodies/dashboard_view/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 dashboard_view
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by:
+  - v2/ui/program_workbench.html
+  - v2/meta/visual.py
+  - v2/meta/render_frame.py
+  requirements:
+  - RQ-UI-REAL-WORKBENCH-001
+  test_ids:
+  - v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
+  note: 旧看板视图统一体 → 工作台真实画布与视觉三层
+- path: v2/config/bodies/dashboard_view/tests/tests.json
+  family: old-body-tests
+  old_capability: 旧统一体 dashboard_view 的 tests.json 场景
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by:
+  - v2/runtime/test_body.py
+  - v2/runtime/test_registry.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+- path: v2/config/bodies/delay_feedback/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 delay_feedback
+  disposition: replaced-config
+  equivalence: declarative-stage
+  replaced_by:
+  - v2/configs/trading-life/project.yaml
+  - v2/configs/trading-life/bodies/feedback_delay/body.yaml
+  - v2/resources/programs/trade_feedback_delay.yaml
+  requirements:
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids: &id001
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
+  - v2/tests/unified/test_trading_life_declarative.py::test_trading_life_risk_gate_halts_on_drawdown_feedback
+  note: 旧延迟反馈统一体 → trading-life feedback_delay 声明式 Program
+- path: v2/config/bodies/delay_feedback/tests/tests.json
+  family: old-body-tests
+  old_capability: 旧统一体 delay_feedback 的 tests.json 场景
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by:
+  - v2/runtime/test_body.py
+  - v2/runtime/test_registry.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+- path: v2/config/bodies/delta.gen/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 delta.gen
+  disposition: open-gap
+  equivalence: open-gap
+  replaced_by: []
+  requirements: []
+  test_ids: []
+  note: 旧实体增量源统一体（定时产出 entity.deltas：upsert/touch/remove 载荷）未在新架构以声明式 Program 实现；列为
+    OPEN
+  gap_note: 旧实体增量源统一体（定时产出 entity.deltas：upsert/touch/remove 载荷）未在新架构以声明式 Program
+    实现；列为 OPEN
+- path: v2/config/bodies/delta.gen/tests/tests.json
+  family: old-body-tests
+  old_capability: 旧统一体 delta.gen 的 tests.json 场景
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by:
+  - v2/runtime/test_body.py
+  - v2/runtime/test_registry.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+- path: v2/config/bodies/exec.order/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 exec.order
+  disposition: replaced-config
+  equivalence: declarative-stage
+  replaced_by:
+  - v2/configs/trading-life/project.yaml
+  - v2/configs/trading-life/bodies/order_book/body.yaml
+  - v2/resources/programs/trade_order_book.yaml
+  requirements:
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids: *id001
+  note: 旧下单执行统一体 → trading-life order_book 声明式撮合
+- path: v2/config/bodies/exec.order/tests/tests.json
+  family: old-body-tests
+  old_capability: 旧统一体 exec.order 的 tests.json 场景
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by:
+  - v2/runtime/test_body.py
+  - v2/runtime/test_registry.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+- path: v2/config/bodies/factor.perf/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 factor.perf
+  disposition: replaced-config
+  equivalence: declarative-stage
+  replaced_by:
+  - v2/configs/trading-life/project.yaml
+  - v2/configs/trading-life/bodies/performance_monitor/body.yaml
+  - v2/resources/programs/trade_performance_monitor.yaml
+  requirements:
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids: *id001
+  note: 旧绩效因子统一体 → trading-life performance_monitor
+- path: v2/config/bodies/factor.perf/tests/tests.json
+  family: old-body-tests
+  old_capability: 旧统一体 factor.perf 的 tests.json 场景
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by:
+  - v2/runtime/test_body.py
+  - v2/runtime/test_registry.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+- path: v2/config/bodies/factor_calc/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 factor_calc
+  disposition: replaced-config
+  equivalence: declarative-stage
+  replaced_by:
+  - v2/configs/trading-life/project.yaml
+  - v2/configs/trading-life/bodies/factor_ma/body.yaml
+  - v2/resources/programs/trade_factor_ma.yaml
+  requirements:
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids: *id001
+  note: 旧因子计算统一体 → trading-life factor_ma 声明式 Program
+- path: v2/config/bodies/factor_calc/tests/tests.json
+  family: old-body-tests
+  old_capability: 旧统一体 factor_calc 的 tests.json 场景
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by:
+  - v2/runtime/test_body.py
+  - v2/runtime/test_registry.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+- path: v2/config/bodies/materializer.record/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 materializer.record
+  disposition: open-gap
+  equivalence: open-gap
+  replaced_by: []
+  requirements: []
+  test_ids: []
+  note: 旧物化记录汇（订阅 entity.snapshots 留存字节串供 S8 回放比对）未在新架构以声明式统一体实现；列为 OPEN
+  gap_note: 旧物化记录汇（订阅 entity.snapshots 留存字节串供 S8 回放比对）未在新架构以声明式统一体实现；列为 OPEN
+- path: v2/config/bodies/materializer.record/tests/tests.json
+  family: old-body-tests
+  old_capability: 旧统一体 materializer.record 的 tests.json 场景
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by:
+  - v2/runtime/test_body.py
+  - v2/runtime/test_registry.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+- path: v2/config/bodies/materializer/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 materializer
+  disposition: open-gap
+  equivalence: open-gap
+  replaced_by: []
+  requirements: []
+  test_ids: []
+  note: 旧物化器（entity.deltas→entity.snapshots 实体表物化、逐 delta 快照）未在新架构实现；引擎总线仅有流级 delta
+    baseline/resync，不得以 position_account 概念近似冒充等价；列为 OPEN
+  gap_note: 旧物化器（entity.deltas→entity.snapshots 实体表物化、逐 delta 快照）未在新架构实现；引擎总线仅有流级
+    delta baseline/resync，不得以 position_account 概念近似冒充等价；列为 OPEN
+- path: v2/config/bodies/materializer/tests/tests.json
+  family: old-body-tests
+  old_capability: 旧统一体 materializer 的 tests.json 场景
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by:
+  - v2/runtime/test_body.py
+  - v2/runtime/test_registry.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+- path: v2/config/bodies/meta.self/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 meta.self
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id107
+  - v2/meta/meta_body.py
+  - v2/meta/program_meta.py
+  - v2/meta/seed.py
+  - v2/resources/meta/seed_core.yaml
+  requirements: &id108
+  - RQ-PROGRAM-META-G6-001
+  - RQ-DOC-TXT-20261209-3723B4
+  test_ids: &id109
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  - v2/tests/unified/test_p5_meta_bootstrap.py::test_seed_core_under_800_lines_generates_l1_and_l1_prime
+  note: 旧 meta.self 统一体 → 常数元统一体 + 种子核心 YAML 自举
+- path: v2/config/bodies/meta.self/tests/tests.json
+  family: old-body-tests
+  old_capability: 旧统一体 meta.self 的 tests.json 场景
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by:
+  - v2/runtime/test_body.py
+  - v2/runtime/test_registry.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+- path: v2/config/bodies/signal_pool/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 signal_pool
+  disposition: open-gap
+  equivalence: open-gap
+  replaced_by: *id002
+  requirements: *id003
+  test_ids: *id004
+  note: 旧池角色统一体（capacity/stay 候选→入池→停留→到期→离开 + 内聚延迟命令队列）在新架构尚未实现，不得以 risk_gate 概念近似冒充等价；列为
+    OPEN 待声明式池实现
+  gap_note: 旧池角色统一体（capacity/stay 候选→入池→停留→到期→离开 + 内聚延迟命令队列）在新架构尚未实现，不得以 risk_gate
+    概念近似冒充等价；列为 OPEN 待声明式池实现
+- path: v2/config/bodies/signal_pool/tests/tests.json
+  family: old-body-tests
+  old_capability: 旧统一体 signal_pool 的 tests.json 场景
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by:
+  - v2/runtime/test_body.py
+  - v2/runtime/test_registry.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+- path: v2/config/bodies/sink.factor/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 sink.factor
+  disposition: replaced-config
+  equivalence: declarative-stage
+  replaced_by:
+  - v2/configs/trading-life/project.yaml
+  - v2/configs/trading-life/bodies/performance_monitor/body.yaml
+  - v2/configs/trading-life/bodies/feedback_delay/body.yaml
+  requirements:
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids: *id001
+  note: 旧因子汇 → performance_monitor 产出 feedback.performance 回灌
+- path: v2/config/bodies/sink.factor/tests/tests.json
+  family: old-body-tests
+  old_capability: 旧统一体 sink.factor 的 tests.json 场景
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by:
+  - v2/runtime/test_body.py
+  - v2/runtime/test_registry.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+- path: v2/config/bodies/src.signal/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 src.signal
+  disposition: replaced-config
+  equivalence: declarative-stage
+  replaced_by:
+  - v2/configs/trading-life/project.yaml
+  - v2/configs/trading-life/bodies/alpha_signal/body.yaml
+  - v2/resources/programs/trade_alpha_signal.yaml
+  requirements:
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids: *id001
+  note: 旧信号源统一体 → trading-life alpha_signal 声明式 Program
+- path: v2/config/bodies/src.signal/tests/tests.json
+  family: old-body-tests
+  old_capability: 旧统一体 src.signal 的 tests.json 场景
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by:
+  - v2/runtime/test_body.py
+  - v2/runtime/test_registry.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+- path: v2/config/bodies/term.display/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 term.display
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id110
+  - v2/ui/program_workbench.html
+  - v2/ui/render_terminal.html
+  - v2/meta/render_frame.py
+  - v2/meta/meta_runtime.py
+  requirements: &id111
+  - RQ-UI-REAL-WORKBENCH-001
+  - RQ-DOC-TXT-20261212-B6A88E
+  test_ids: &id112
+  - v2/tests/unified/test_p5_meta_visual_ownership.py::test_render_events_delivered_via_real_engine_to_terminal_consumer
+  - v2/tests/unified/test_p5_meta_visual_ownership.py::test_fixed_terminal_consumes_incremental_frames_and_code_is_constant
+  note: 旧终端显示统一体 → 元统一体增量渲染帧 + 固定显示终端消费者
+- path: v2/config/bodies/term.display/tests/tests.json
+  family: old-body-tests
+  old_capability: 旧统一体 term.display 的 tests.json 场景
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by:
+  - v2/runtime/test_body.py
+  - v2/runtime/test_registry.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+- path: v2/config/bodies/test.runner/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 test.runner
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by:
+  - v2/runtime/test_body.py
+  - v2/runtime/test_registry.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 旧测试执行统一体 → 同构 TestBody + 12 类测试注册表
+- path: v2/config/bodies/test.runner/tests/tests.json
+  family: old-body-tests
+  old_capability: 旧统一体 test.runner 的 tests.json 场景
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by:
+  - v2/runtime/test_body.py
+  - v2/runtime/test_registry.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+- path: v2/config/bodies/tick_source/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 tick_source
+  disposition: replaced-config
+  equivalence: declarative-stage
+  replaced_by: *id005
+  requirements: *id006
+  test_ids: *id007
+  note: 旧定时源统一体 → trading-life market_feed 配置 + 引擎唯一定时器堆
+- path: v2/config/bodies/tick_source/tests/tests.json
+  family: old-body-tests
+  old_capability: 旧统一体 tick_source 的 tests.json 场景
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by:
+  - v2/runtime/test_body.py
+  - v2/runtime/test_registry.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+- path: v2/config/bodies/workbench.designer/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 workbench.designer
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id113
+  - v2/tools/program_workbench_app.py
+  - v2/meta/definition_api.py
+  - v2/meta/interface_ops.py
+  - v2/meta/render_frame.py
+  - v2/ui/program_workbench.html
+  requirements: &id114
+  - RQ-UI-REAL-WORKBENCH-001
+  - RQ-DOC-TXT-20261123-8C4C78-API
+  test_ids: &id115
+  - v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
+  - v2/tests/unified/test_p6_human_interface.py::test_workflow_backend_generate_review_test_audit_collab_ai_search_undo_layout
+  note: 旧设计器统一体 → 可交互工作台 + Definition API + 增量渲染
+- path: v2/config/bodies/workbench.designer/tests/tests.json
+  family: old-body-tests
+  old_capability: 旧统一体 workbench.designer 的 tests.json 场景
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by:
+  - v2/runtime/test_body.py
+  - v2/runtime/test_registry.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+- path: v2/config/bodies/workbench.registry/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 workbench.registry
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id116
+  - v2/meta/definition_api.py
+  - v2/meta/config_reuse.py
+  requirements: &id117
+  - RQ-UI-CONTEXT-CREATE-001
+  - RQ-DOC-TXT-20261123-8C4C78-API
+  test_ids: &id118
+  - v2/tests/unified/test_p5_four_entry.py::test_definition_api_optimistic_lock_soft_delete_and_ai_read_diff_propose
+  note: 旧工作台注册表统一体 → Definition API 定义/版本/软删除管理
+- path: v2/config/bodies/workbench.registry/tests/tests.json
+  family: old-body-tests
+  old_capability: 旧统一体 workbench.registry 的 tests.json 场景
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by:
+  - v2/runtime/test_body.py
+  - v2/runtime/test_registry.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+- path: v2/config/events/bar_event.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 bar_event
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id008
+  requirements: *id009
+  test_ids: *id010
+  note: 行情事件 → trading-life 周期 tick/行情流
+- path: v2/config/events/bodies_generated.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 bodies_generated
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id011
+  requirements: *id012
+  test_ids: *id013
+  note: 生成事件 → ProgramMeta 产物
+- path: v2/config/events/config_change.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 config_change
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id014
+  requirements: *id015
+  test_ids: *id016
+  note: 配置变更事件 → 配置事务
+- path: v2/config/events/designer_command.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 designer_command
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id119
+  - v2/meta/definition_api.py
+  - v2/meta/interface_ops.py
+  requirements: &id120
+  - RQ-DOC-TXT-20261123-2962BD
+  test_ids: &id121
+  - v2/tests/unified/test_p6_human_interface.py::test_workflow_backend_generate_review_test_audit_collab_ai_search_undo_layout
+  note: 设计器命令事件 → 工作台操作接口
+- path: v2/config/events/designer_render_frame.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 designer_render_frame
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id122
+  - v2/meta/render_frame.py
+  requirements: &id123
+  - RQ-DOC-TXT-20261212-B6A88E
+  test_ids: &id124
+  - v2/tests/unified/test_p5_meta_visual_ownership.py::test_meta_ui_is_infinite_canvas_and_meta_fn_builds_incremental_frames_pure
+  note: 设计器渲染帧事件 → 增量渲染帧
+- path: v2/config/events/entity_delta.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 entity_delta
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id017
+  requirements: *id018
+  test_ids: *id019
+  note: 实体增量事件 → 总线 delta 语义
+- path: v2/config/events/entity_snapshot.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 entity_snapshot
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id020
+  requirements: *id021
+  test_ids: *id022
+  note: 实体快照事件 → 引擎字节快照
+- path: v2/config/events/factor_event.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 factor_event
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id023
+  requirements: *id024
+  test_ids: *id025
+  note: 因子事件 → factor.ma
+- path: v2/config/events/feedback_event.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 feedback_event
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id026
+  requirements: *id027
+  test_ids: *id028
+  note: 反馈事件 → feedback.performance
+- path: v2/config/events/order_event.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 order_event
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id029
+  requirements: *id030
+  test_ids: *id031
+  note: 委托事件 → trade.orders
+- path: v2/config/events/performance_event.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 performance_event
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id032
+  requirements: *id033
+  test_ids: *id034
+  note: 绩效事件 → trade.performance
+- path: v2/config/events/pool_command.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 pool_command
+  disposition: open-gap
+  equivalence: open-gap
+  replaced_by: *id035
+  requirements: *id036
+  test_ids: *id037
+  note: 旧信号池命令事件契约未在新架构实现；列为 OPEN
+  gap_note: 旧信号池命令事件契约未在新架构实现；列为 OPEN
+- path: v2/config/events/pool_event.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 pool_event
+  disposition: open-gap
+  equivalence: open-gap
+  replaced_by: *id038
+  requirements: *id039
+  test_ids: *id040
+  note: 旧信号池事件契约未在新架构实现；列为 OPEN
+  gap_note: 旧信号池事件契约未在新架构实现；列为 OPEN
+- path: v2/config/events/registry_command.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 registry_command
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id125
+  - v2/meta/definition_api.py
+  requirements: &id126
+  - RQ-DOC-TXT-20261123-8C4C78-API
+  test_ids: &id127
+  - v2/tests/unified/test_p5_four_entry.py::test_definition_api_optimistic_lock_soft_delete_and_ai_read_diff_propose
+  note: 注册表命令事件 → Definition API
+- path: v2/config/events/registry_result.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 registry_result
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id128
+  - v2/meta/definition_api.py
+  requirements: &id129
+  - RQ-DOC-TXT-20261123-8C4C78-API
+  test_ids: &id130
+  - v2/tests/unified/test_p5_four_entry.py::test_definition_api_optimistic_lock_soft_delete_and_ai_read_diff_propose
+  note: 注册表结果事件 → Definition API
+- path: v2/config/events/render_frame.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 render_frame
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id041
+  requirements: *id042
+  test_ids: *id043
+  note: 渲染帧事件 → 增量渲染帧
+- path: v2/config/events/runtime_sample.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 runtime_sample
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id044
+  requirements: *id045
+  test_ids: *id046
+  note: 运行样本事件 → 工作台运行样本/程序装配入口
+- path: v2/config/events/signal_event.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 signal_event
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id047
+  requirements: *id048
+  test_ids: *id049
+  note: 信号事件 → trade.signals
+- path: v2/config/events/timer_event.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 timer_event
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id050
+  requirements: *id051
+  test_ids: *id052
+  note: 定时事件 → 配置 timer 事件 + 引擎唯一定时器堆
+- path: v2/config/streams/dashboard.frames.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 dashboard.frames
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id053
+  requirements: *id054
+  test_ids: *id055
+  note: 看板帧流 → 工作台真实画布渲染
+- path: v2/config/streams/designer.commands.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 designer.commands
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id131
+  - v2/meta/definition_api.py
+  - v2/meta/interface_ops.py
+  - v2/tools/program_workbench_app.py
+  requirements: &id132
+  - RQ-DOC-TXT-20261123-2962BD
+  - RQ-UI-REAL-WORKBENCH-001
+  test_ids: &id133
+  - v2/tests/unified/test_p6_human_interface.py::test_workflow_backend_generate_review_test_audit_collab_ai_search_undo_layout
+  note: 设计器命令流 → 工作台检查器/定义 API 操作
+- path: v2/config/streams/designer.render.frames.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 designer.render.frames
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id134
+  - v2/meta/render_frame.py
+  - v2/ui/program_workbench.html
+  requirements: &id135
+  - RQ-UI-REAL-WORKBENCH-001
+  test_ids: &id136
+  - v2/tests/unified/test_p5_meta_visual_ownership.py::test_meta_ui_is_infinite_canvas_and_meta_fn_builds_incremental_frames_pure
+  note: 设计器渲染帧 → 增量渲染帧/工作台画布
+- path: v2/config/streams/engine.runtime.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 engine.runtime
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id056
+  requirements: *id057
+  test_ids: *id058
+  note: 旧运行时流 → 工作台 state/runtime_view 真实引擎视图
+- path: v2/config/streams/engine.to_bus.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 engine.to_bus
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id059
+  requirements: *id060
+  test_ids: *id061
+  note: 引擎总线流 → trading-life engine.to_bus
+- path: v2/config/streams/entity.deltas.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 entity.deltas
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id062
+  requirements: *id063
+  test_ids: *id064
+  note: 实体增量流 → 总线 delta/resync 语义
+- path: v2/config/streams/entity.snapshots.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 entity.snapshots
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id065
+  requirements: *id066
+  test_ids: *id067
+  note: 实体快照流 → 引擎字节级树形快照
+- path: v2/config/streams/exec.order.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 exec.order
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id068
+  requirements: *id069
+  test_ids: *id070
+  note: 旧委托流 → trading-life trade.orders
+- path: v2/config/streams/factor.ma20.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 factor.ma20
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id071
+  requirements: *id072
+  test_ids: *id073
+  note: 旧 20 日均线因子流 → trading-life factor.ma
+- path: v2/config/streams/factor.perf.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 factor.perf
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id074
+  requirements: *id075
+  test_ids: *id076
+  note: 旧绩效流 → trading-life trade.performance
+- path: v2/config/streams/factor.signal.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 factor.signal
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id077
+  requirements: *id078
+  test_ids: *id079
+  note: 旧信号流 → trading-life trade.signals
+- path: v2/config/streams/feedback.signal.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 feedback.signal
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id080
+  requirements: *id081
+  test_ids: *id082
+  note: 旧反馈流 → trading-life feedback.performance
+- path: v2/config/streams/market.bars.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 market.bars
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id083
+  requirements: *id084
+  test_ids: *id085
+  note: 行情流契约 → trading-life market.bars
+- path: v2/config/streams/meta.bodies.generated.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 meta.bodies.generated
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id086
+  requirements: *id087
+  test_ids: *id088
+  note: 旧生成统一体流 → ProgramMeta 确定性 JSON 产物
+- path: v2/config/streams/meta.config.changes.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 meta.config.changes
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id089
+  requirements: *id090
+  test_ids: *id091
+  note: 配置变更流 → 配置事务候选/原子发布
+- path: v2/config/streams/meta.problems.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 meta.problems
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id092
+  requirements: *id093
+  test_ids: *id094
+  note: 问题流 → 声明式校验问题与三层结界
+- path: v2/config/streams/meta.render.frames.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 meta.render.frames
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id095
+  requirements: *id096
+  test_ids: *id097
+  note: 渲染帧流 → 元统一体增量渲染帧
+- path: v2/config/streams/pool.signals.commands.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 pool.signals.commands
+  disposition: open-gap
+  equivalence: open-gap
+  replaced_by: *id098
+  requirements: *id099
+  test_ids: *id100
+  note: 旧信号池命令流契约未在新架构实现；列为 OPEN
+  gap_note: 旧信号池命令流契约未在新架构实现；列为 OPEN
+- path: v2/config/streams/pool.signals.drain.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 pool.signals.drain
+  disposition: open-gap
+  equivalence: open-gap
+  replaced_by: *id101
+  requirements: *id102
+  test_ids: *id103
+  note: 旧信号池排空流契约未在新架构实现；列为 OPEN
+  gap_note: 旧信号池排空流契约未在新架构实现；列为 OPEN
+- path: v2/config/streams/pool.signals.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 pool.signals
+  disposition: open-gap
+  equivalence: open-gap
+  replaced_by: *id104
+  requirements: *id105
+  test_ids: *id106
+  note: 旧信号池流契约未在新架构实现；列为 OPEN
+  gap_note: 旧信号池流契约未在新架构实现；列为 OPEN
+- path: v2/config/streams/registry.commands.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 registry.commands
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id137
+  - v2/meta/definition_api.py
+  requirements: &id138
+  - RQ-DOC-TXT-20261123-8C4C78-API
+  test_ids: &id139
+  - v2/tests/unified/test_p5_four_entry.py::test_definition_api_optimistic_lock_soft_delete_and_ai_read_diff_propose
+  note: 注册表命令 → Definition API
+- path: v2/config/streams/registry.results.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 registry.results
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: &id140
+  - v2/meta/definition_api.py
+  requirements: &id141
+  - RQ-DOC-TXT-20261123-8C4C78-API
+  test_ids: &id142
+  - v2/tests/unified/test_p5_four_entry.py::test_definition_api_optimistic_lock_soft_delete_and_ai_read_diff_propose
+  note: 注册表结果 → Definition API 返回
+- path: v2/config/streams/test.requests.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 test.requests
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by:
+  - v2/runtime/test_body.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 测试请求流 → TestBody 请求事件
+- path: v2/config/streams/test.results.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 test.results
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by:
+  - v2/runtime/test_registry.py
+  - v2/runtime/test_body.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_all_twelve_test_classes_have_declared_result_kinds
+  note: 测试结果流 → TestBody 结果事件
+- path: v2/growth.py
+  family: old-python-module
+  old_capability: 旧实现模块 growth.py
+  disposition: replaced-kernel
+  equivalence: kernel-capability
+  replaced_by:
+  - v2/evolution.py
+  requirements:
+  - RQ-DOC-TXT-20261123-8C4C78
+  test_ids:
+  - v2/tests/unified/test_p4_lifecycle.py::test_six_state_sequence_persists_and_audits_each_transition
+  note: 旧成长/演化模块 → v2/evolution.py 生命周期与审计时间线
+- path: v2/meta/canvas.py
+  family: old-python-module
+  old_capability: 旧实现模块 canvas.py
+  disposition: replaced-kernel
+  equivalence: kernel-capability
+  replaced_by:
+  - v2/ui/program_workbench.html
+  - v2/ui/canvas_design.py
+  requirements:
+  - RQ-UI-REAL-WORKBENCH-001
+  test_ids:
+  - v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
+  note: 旧画布 Python 模块 → 真实浏览器画布与画布设计模块
+- path: v2/meta/codegen.py
+  family: old-python-module
+  old_capability: 旧实现模块 codegen.py
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/core/compiler.py
+  requirements:
+  - RQ-RES-DECLARATIVE-ONLY-001
+  test_ids:
+  - v2/tests/unified/test_p4_resource_declarative_boundary.py::test_legacy_business_generators_deleted_and_gates_pass
+  note: 旧 Python 代码生成器属禁止项 → ProgramMeta 确定性 JSON 产物与声明式编译
+- path: v2/pipeline.py
+  family: old-python-module
+  old_capability: 旧实现模块 pipeline.py
+  disposition: replaced-kernel
+  equivalence: kernel-capability
+  replaced_by:
+  - v2/tools/unified_entry.py
+  - v2/tools/four_entry_worker.py
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p5_four_entry.py::test_four_entries_independent_processes_same_hashes_and_lifecycle_source
+  note: 旧生成流水线 → 四入口统一入口与定义 API 管线
+- path: v2/resources/behavior_catalog.json
+  family: old-python-module
+  old_capability: 旧实现模块 behavior_catalog.json
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/core/program_schema.py
+  - v2/core/interpreter.py
+  requirements:
+  - RQ-RES-DECLARATIVE-ONLY-001
+  test_ids:
+  - v2/tests/unified/test_p1_effects.py::test_unknown_expression_operator_rejected
+  note: 旧 behavior.kind 行为目录属禁止项 → program_schema 固定原语与解释器
+- path: v2/resources/codegen_templates.py
+  family: old-python-module
+  old_capability: 旧实现模块 codegen_templates.py
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/core/compiler.py
+  requirements:
+  - RQ-RES-DECLARATIVE-ONLY-001
+  test_ids:
+  - v2/tests/unified/test_p4_resource_declarative_boundary.py::test_legacy_business_generators_deleted_and_gates_pass
+  note: 旧业务代码模板属禁止项 → 声明式编译与确定性产物
+- path: v2/resources/operators.py
+  family: old-python-module
+  old_capability: 旧实现模块 operators.py
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/core/interpreter.py
+  - v2/resources/programs/trade_factor_ma.yaml
+  - v2/resources/programs/window_guard.yaml
+  requirements:
+  - RQ-RES-DECLARATIVE-ONLY-001
+  test_ids:
+  - v2/tests/unified/test_p1_interpreter.py::test_window_max_keeps_latest_three_and_emit_reads_state
+  - v2/tests/unified/test_p4_resource_declarative_boundary.py::test_resource_loader_only_serves_declarative_programs_and_rejects_legacy_refs
+  note: 旧业务算子 Python 表属禁止项 → 声明式解释器 + Program YAML 资源
+- path: v2/resources/workbench_ops.py
+  family: old-python-module
+  old_capability: 旧实现模块 workbench_ops.py
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/interface_ops.py
+  - v2/tools/program_workbench_app.py
+  requirements:
+  - RQ-UI-REAL-WORKBENCH-001
+  test_ids:
+  - v2/tests/unified/test_p6_human_interface.py::test_workflow_backend_generate_review_test_audit_collab_ai_search_undo_layout
+  note: 旧工作台业务操作 Python → 工作台接口操作与 HTTP 应用
+- path: v2/runtime/control.py
+  family: old-python-module
+  old_capability: 旧实现模块 control.py
+  disposition: replaced-kernel
+  equivalence: kernel-capability
+  replaced_by:
+  - v2/meta/lifecycle.py
+  requirements:
+  - RQ-DOC-TXT-20261123-8C4C78
+  test_ids:
+  - v2/tests/unified/test_p4_lifecycle.py::test_six_state_sequence_persists_and_audits_each_transition
+  note: 旧控制模块 → 生命周期六态控制与审计
+- path: v2/runtime/definition_tests.py
+  family: old-python-module
+  old_capability: 旧实现模块 definition_tests.py
+  disposition: replaced-kernel
+  equivalence: kernel-capability
+  replaced_by:
+  - v2/meta/definition_api.py
+  requirements:
+  - RQ-DOC-TXT-20261123-8C4C78-API
+  test_ids:
+  - v2/tests/unified/test_p5_four_entry.py::test_definition_api_rejects_skip_ai_forbidden_and_direct_publish
+  note: 旧定义测试 → Definition API 定义/测试门禁
+- path: v2/runtime/governance.py
+  family: old-python-module
+  old_capability: 旧实现模块 governance.py
+  disposition: replaced-kernel
+  equivalence: kernel-capability
+  replaced_by:
+  - v2/meta/lifecycle.py
+  - v2/evolution.py
+  requirements:
+  - RQ-DOC-TXT-20261123-8C4C78
+  test_ids:
+  - v2/tests/unified/test_p4_lifecycle.py::test_skip_and_backward_transitions_rejected_without_state_change
+  note: 旧治理模块 → 生命周期状态机与演化审计
+- path: v2/runtime/life_gate.py
+  family: old-python-module
+  old_capability: 旧实现模块 life_gate.py
+  disposition: replaced-kernel
+  equivalence: kernel-capability
+  replaced_by:
+  - v2/meta/lifecycle.py
+  requirements:
+  - RQ-DOC-TXT-20261123-8C4C78
+  test_ids:
+  - v2/tests/unified/test_p4_lifecycle.py::test_missing_or_false_evidence_rejected_atomic
+  note: 旧生命门 → 六态证据门禁
+- path: v2/runtime/refactor_gates.py
+  family: old-python-module
+  old_capability: 旧实现模块 refactor_gates.py
+  disposition: process-retired
+  equivalence: process
+  replaced_by:
+  - v2/tools/arch_gate.py
+  requirements:
+  - RQ-RES-DECLARATIVE-ONLY-001
+  test_ids:
+  - v2/tests/unified/test_arch_gate.py::test_core_boundary_artifact_hash_and_delete_check_really_reject
+  note: 旧重构门禁脚本 → arch_gate 核心边界/删除检查门禁
+- path: v2/runtime/resilience.py
+  family: old-python-module
+  old_capability: 旧实现模块 resilience.py
+  disposition: replaced-kernel
+  equivalence: kernel-capability
+  replaced_by:
+  - v2/meta/boundary.py
+  - v2/meta/completion.py
+  requirements:
+  - RQ-DOC-TXT-20261212-538578
+  test_ids:
+  - v2/tests/unified/test_p5_boundary_layers.py::test_boundary_gate_serial_protocol_colorbody_life_all_pass_and_cannot_skip
+  note: 旧弹性模块 → 三层结界与完成六件事体检
+- path: v2/runtime/spawn.py
+  family: old-python-module
+  old_capability: 旧实现模块 spawn.py
+  disposition: replaced-kernel
+  equivalence: kernel-capability
+  replaced_by:
+  - v2/runtime/program_spawn.py
+  requirements:
+  - RQ-PROGRAM-ENGINE-INTEGRATION-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_spawn.py::test_spawn_program_from_config_dir_real_engine
+  note: 旧运行时装配 → program_spawn 配置目录真实引擎装配
+- path: v2/runtime/trading_data.py
+  family: old-python-module
+  old_capability: 旧实现模块 trading_data.py
+  disposition: replaced-config
+  equivalence: kernel-capability
+  replaced_by:
+  - v2/configs/trading-life/project.yaml
+  - v2/resources/programs/trade_market_feed.yaml
+  requirements:
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids:
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+  note: 旧交易数据模块 → trading-life 声明式配置与行情 Program
+- path: v2/runtime/viz_test_runner.py
+  family: old-python-module
+  old_capability: 旧实现模块 viz_test_runner.py
+  disposition: replaced-kernel
+  equivalence: kernel-capability
+  replaced_by:
+  - v2/meta/visual.py
+  requirements:
+  - RQ-DOC-TXT-20261211-4126F2
+  test_ids:
+  - v2/tests/unified/test_p5_visual_layers.py::test_common_layer_is_fixed_pure_function_with_15_elements_and_personal_slots
+  note: 旧可视化测试运行器 → 可视化两层纯函数与模板校验
+- path: v2/seal/port_linter.py
+  family: old-python-module
+  old_capability: 旧实现模块 port_linter.py
+  disposition: replaced-kernel
+  equivalence: kernel-capability
+  replaced_by:
+  - v2/seal/formation.py
+  - v2/core/program_schema.py
+  requirements:
+  - RQ-PORT-DECLARED-001
+  test_ids:
+  - v2/tests/unified/test_p1_effects.py::test_undelared_output_port_rejected_at_compile_time
+  note: 旧端口 linter → 阵法校验与编译期端口静态检查
+- path: v2/seal/port_registry.py
+  family: old-python-module
+  old_capability: 旧实现模块 port_registry.py
+  disposition: replaced-kernel
+  equivalence: kernel-capability
+  replaced_by:
+  - v2/seal/formation.py
+  - v2/core/compiler.py
+  requirements:
+  - RQ-PORT-DECLARED-001
+  test_ids:
+  - v2/tests/unified/test_p2_compiler.py::test_pure_container_without_forward_map_rejected_not_silently_retained
+  note: 旧端口注册表 → 阵法端口/键合校验
+- path: v2/seal/v14_linter.py
+  family: old-python-module
+  old_capability: 旧实现模块 v14_linter.py
+  disposition: replaced-kernel
+  equivalence: kernel-capability
+  replaced_by:
+  - v2/seal/self_lock.py
+  requirements:
+  - RQ-LOCK-BASELINE-AUTO-001
+  test_ids:
+  - v2/tests/unified/test_p5_self_lock.py::test_real_repo_self_lock_passes_auto_layers_and_reports_human_approval_pending
+  note: 旧 v14 linter → 最小自锁五层门禁
+- path: v2/seeds/__init__.py
+  family: old-python-module
+  old_capability: 旧实现模块 __init__.py
+  disposition: replaced-config
+  equivalence: kernel-capability
+  replaced_by:
+  - v2/resources/meta/seed_core.yaml
+  - v2/meta/seed.py
+  requirements:
+  - RQ-DOC-TXT-20261209-3723B4
+  test_ids:
+  - v2/tests/unified/test_p5_meta_bootstrap.py::test_seed_core_under_800_lines_generates_l1_and_l1_prime
+  note: 旧种子包入口 → YAML 种子核心加载入口
+- path: v2/seeds/seed_core.py
+  family: old-python-module
+  old_capability: 旧实现模块 seed_core.py
+  disposition: replaced-config
+  equivalence: kernel-capability
+  replaced_by:
+  - v2/resources/meta/seed_core.yaml
+  - v2/meta/seed.py
+  requirements:
+  - RQ-DOC-TXT-20261209-3723B4
+  test_ids:
+  - v2/tests/unified/test_p5_meta_bootstrap.py::test_seed_core_under_800_lines_generates_l1_and_l1_prime
+  note: 旧 Python 种子核心 → YAML 声明式种子核心 + 自举加载
+- path: v2/systems/trading-life/artifacts/alpha_signal.generated.py
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/systems/trading-life/artifacts/alpha_signal.generated.txt
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/systems/trading-life/artifacts/factor_ma.generated.py
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/systems/trading-life/artifacts/factor_ma.generated.txt
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/systems/trading-life/artifacts/feedback_delay.generated.py
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/systems/trading-life/artifacts/feedback_delay.generated.txt
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/systems/trading-life/artifacts/market_feed.generated.py
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/systems/trading-life/artifacts/market_feed.generated.txt
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/systems/trading-life/artifacts/meta.self.generated.py
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/systems/trading-life/artifacts/meta.self.generated.txt
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/systems/trading-life/artifacts/order_book.generated.py
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/systems/trading-life/artifacts/order_book.generated.txt
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/systems/trading-life/artifacts/performance_monitor.generated.py
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/systems/trading-life/artifacts/performance_monitor.generated.txt
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/systems/trading-life/artifacts/position_account.generated.py
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/systems/trading-life/artifacts/position_account.generated.txt
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/systems/trading-life/artifacts/risk_gate.generated.py
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/systems/trading-life/artifacts/risk_gate.generated.txt
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/systems/trading-life/artifacts/term.display.generated.py
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/systems/trading-life/artifacts/term.display.generated.txt
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/systems/trading-life/artifacts/workbench.designer.generated.py
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/systems/trading-life/artifacts/workbench.designer.generated.txt
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/systems/trading-life/artifacts/workbench.registry.generated.py
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/systems/trading-life/artifacts/workbench.registry.generated.txt
+  family: old-generated-artifact
+  old_capability: 旧 Python 生成产物
+  disposition: banned-mechanism
+  equivalence: banned
+  replaced_by:
+  - v2/meta/program_meta.py
+  - v2/artifacts/bf9aba3511ef9bbb.plan.json
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
+  note: 旧 .generated.py/.txt 业务代码产物属禁止项 → ProgramMeta 确定性 JSON 产物与 artifact-hash 门禁
+- path: v2/systems/trading-life/config/bodies/alpha_signal/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 alpha_signal
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by:
+  - v2/configs/trading-life/project.yaml
+  - v2/configs/trading-life/bodies/alpha_signal/body.yaml
+  - v2/resources/programs/trade_alpha_signal.yaml
+  requirements:
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids: *id001
+  note: 旧交易实例 alpha_signal → 新 trading-life 声明式 alpha_signal
+- path: v2/systems/trading-life/config/bodies/alpha_signal/tests/tests.json
+  family: old-body-tests
+  old_capability: 旧统一体 alpha_signal 的 tests.json 场景
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by:
+  - v2/runtime/test_body.py
+  - v2/runtime/test_registry.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+- path: v2/systems/trading-life/config/bodies/factor_ma/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 factor_ma
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by:
+  - v2/configs/trading-life/project.yaml
+  - v2/configs/trading-life/bodies/factor_ma/body.yaml
+  - v2/resources/programs/trade_factor_ma.yaml
+  requirements:
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids: *id001
+  note: 旧交易实例 factor_ma → 新 trading-life 声明式 factor_ma
+- path: v2/systems/trading-life/config/bodies/factor_ma/tests/tests.json
+  family: old-body-tests
+  old_capability: 旧统一体 factor_ma 的 tests.json 场景
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by:
+  - v2/runtime/test_body.py
+  - v2/runtime/test_registry.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+- path: v2/systems/trading-life/config/bodies/feedback_delay/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 feedback_delay
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by:
+  - v2/configs/trading-life/project.yaml
+  - v2/configs/trading-life/bodies/feedback_delay/body.yaml
+  - v2/resources/programs/trade_feedback_delay.yaml
+  requirements:
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids: *id001
+  note: 旧交易实例 feedback_delay → 新 trading-life 声明式 feedback_delay
+- path: v2/systems/trading-life/config/bodies/feedback_delay/tests/tests.json
+  family: old-body-tests
+  old_capability: 旧统一体 feedback_delay 的 tests.json 场景
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by:
+  - v2/runtime/test_body.py
+  - v2/runtime/test_registry.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+- path: v2/systems/trading-life/config/bodies/market_feed/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 market_feed
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by:
+  - v2/configs/trading-life/project.yaml
+  - v2/configs/trading-life/bodies/market_feed/body.yaml
+  - v2/resources/programs/trade_market_feed.yaml
+  requirements:
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids: *id001
+  note: 旧交易实例 market_feed → 新 trading-life 声明式 market_feed
+- path: v2/systems/trading-life/config/bodies/market_feed/tests/tests.json
+  family: old-body-tests
+  old_capability: 旧统一体 market_feed 的 tests.json 场景
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by:
+  - v2/runtime/test_body.py
+  - v2/runtime/test_registry.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+- path: v2/systems/trading-life/config/bodies/meta.self/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 meta.self
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id107
+  requirements: *id108
+  test_ids: *id109
+  note: 旧 meta.self 统一体 → 常数元统一体 + 种子核心 YAML 自举
+- path: v2/systems/trading-life/config/bodies/meta.self/tests/tests.json
+  family: old-body-tests
+  old_capability: 旧统一体 meta.self 的 tests.json 场景
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by:
+  - v2/runtime/test_body.py
+  - v2/runtime/test_registry.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+- path: v2/systems/trading-life/config/bodies/order_book/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 order_book
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by:
+  - v2/configs/trading-life/project.yaml
+  - v2/configs/trading-life/bodies/order_book/body.yaml
+  - v2/resources/programs/trade_order_book.yaml
+  requirements:
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids: *id001
+  note: 旧交易实例 order_book → 新 trading-life 声明式 order_book
+- path: v2/systems/trading-life/config/bodies/order_book/tests/tests.json
+  family: old-body-tests
+  old_capability: 旧统一体 order_book 的 tests.json 场景
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by:
+  - v2/runtime/test_body.py
+  - v2/runtime/test_registry.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+- path: v2/systems/trading-life/config/bodies/performance_monitor/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 performance_monitor
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by:
+  - v2/configs/trading-life/project.yaml
+  - v2/configs/trading-life/bodies/performance_monitor/body.yaml
+  - v2/resources/programs/trade_performance_monitor.yaml
+  requirements:
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids: *id001
+  note: 旧交易实例 performance_monitor → 新 trading-life 声明式 performance_monitor
+- path: v2/systems/trading-life/config/bodies/performance_monitor/tests/tests.json
+  family: old-body-tests
+  old_capability: 旧统一体 performance_monitor 的 tests.json 场景
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by:
+  - v2/runtime/test_body.py
+  - v2/runtime/test_registry.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+- path: v2/systems/trading-life/config/bodies/position_account/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 position_account
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by:
+  - v2/configs/trading-life/project.yaml
+  - v2/configs/trading-life/bodies/position_account/body.yaml
+  - v2/resources/programs/trade_position_account.yaml
+  requirements:
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids: *id001
+  note: 旧交易实例 position_account → 新 trading-life 声明式 position_account
+- path: v2/systems/trading-life/config/bodies/position_account/tests/tests.json
+  family: old-body-tests
+  old_capability: 旧统一体 position_account 的 tests.json 场景
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by:
+  - v2/runtime/test_body.py
+  - v2/runtime/test_registry.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+- path: v2/systems/trading-life/config/bodies/risk_gate/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 risk_gate
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by:
+  - v2/configs/trading-life/project.yaml
+  - v2/configs/trading-life/bodies/risk_gate/body.yaml
+  - v2/resources/programs/trade_risk_gate.yaml
+  requirements:
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids: *id001
+  note: 旧交易实例 risk_gate → 新 trading-life 声明式 risk_gate
+- path: v2/systems/trading-life/config/bodies/risk_gate/tests/tests.json
+  family: old-body-tests
+  old_capability: 旧统一体 risk_gate 的 tests.json 场景
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by:
+  - v2/runtime/test_body.py
+  - v2/runtime/test_registry.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+- path: v2/systems/trading-life/config/bodies/term.display/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 term.display
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id110
+  requirements: *id111
+  test_ids: *id112
+  note: 旧终端显示统一体 → 元统一体增量渲染帧 + 固定显示终端消费者
+- path: v2/systems/trading-life/config/bodies/term.display/tests/tests.json
+  family: old-body-tests
+  old_capability: 旧统一体 term.display 的 tests.json 场景
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by:
+  - v2/runtime/test_body.py
+  - v2/runtime/test_registry.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+- path: v2/systems/trading-life/config/bodies/workbench.designer/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 workbench.designer
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id113
+  requirements: *id114
+  test_ids: *id115
+  note: 旧设计器统一体 → 可交互工作台 + Definition API + 增量渲染
+- path: v2/systems/trading-life/config/bodies/workbench.designer/tests/tests.json
+  family: old-body-tests
+  old_capability: 旧统一体 workbench.designer 的 tests.json 场景
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by:
+  - v2/runtime/test_body.py
+  - v2/runtime/test_registry.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+- path: v2/systems/trading-life/config/bodies/workbench.registry/body.yaml
+  family: old-body-config
+  old_capability: 旧统一体 workbench.registry
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id116
+  requirements: *id117
+  test_ids: *id118
+  note: 旧工作台注册表统一体 → Definition API 定义/版本/软删除管理
+- path: v2/systems/trading-life/config/bodies/workbench.registry/tests/tests.json
+  family: old-body-tests
+  old_capability: 旧统一体 workbench.registry 的 tests.json 场景
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by:
+  - v2/runtime/test_body.py
+  - v2/runtime/test_registry.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 旧 body 级 tests.json → Program 资源 selfTest 字段 + 同构 TestBody L1–L5 行为测试
+- path: v2/systems/trading-life/config/events/account_event.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 account_event
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by:
+  - v2/configs/trading-life/streams/trade.account.yaml
+  - v2/resources/programs/trade_position_account.yaml
+  requirements:
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids:
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
+  note: 账户事件 → trade.account
+- path: v2/systems/trading-life/config/events/bar_event.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 bar_event
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id008
+  requirements: *id009
+  test_ids: *id010
+  note: 行情事件 → trading-life 周期 tick/行情流
+- path: v2/systems/trading-life/config/events/config_change.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 config_change
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id014
+  requirements: *id015
+  test_ids: *id016
+  note: 配置变更事件 → 配置事务
+- path: v2/systems/trading-life/config/events/designer_command.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 designer_command
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id119
+  requirements: *id120
+  test_ids: *id121
+  note: 设计器命令事件 → 工作台操作接口
+- path: v2/systems/trading-life/config/events/designer_render_frame.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 designer_render_frame
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id122
+  requirements: *id123
+  test_ids: *id124
+  note: 设计器渲染帧事件 → 增量渲染帧
+- path: v2/systems/trading-life/config/events/factor_event.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 factor_event
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id023
+  requirements: *id024
+  test_ids: *id025
+  note: 因子事件 → factor.ma
+- path: v2/systems/trading-life/config/events/feedback_event.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 feedback_event
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id026
+  requirements: *id027
+  test_ids: *id028
+  note: 反馈事件 → feedback.performance
+- path: v2/systems/trading-life/config/events/fill_event.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 fill_event
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by:
+  - v2/configs/trading-life/streams/exec.fills.yaml
+  - v2/resources/programs/trade_order_book.yaml
+  requirements:
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids:
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
+  note: 成交事件 → exec.fills
+- path: v2/systems/trading-life/config/events/order_event.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 order_event
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id029
+  requirements: *id030
+  test_ids: *id031
+  note: 委托事件 → trade.orders
+- path: v2/systems/trading-life/config/events/performance_event.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 performance_event
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id032
+  requirements: *id033
+  test_ids: *id034
+  note: 绩效事件 → trade.performance
+- path: v2/systems/trading-life/config/events/registry_command.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 registry_command
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id125
+  requirements: *id126
+  test_ids: *id127
+  note: 注册表命令事件 → Definition API
+- path: v2/systems/trading-life/config/events/registry_result.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 registry_result
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id128
+  requirements: *id129
+  test_ids: *id130
+  note: 注册表结果事件 → Definition API
+- path: v2/systems/trading-life/config/events/render_frame.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 render_frame
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id041
+  requirements: *id042
+  test_ids: *id043
+  note: 渲染帧事件 → 增量渲染帧
+- path: v2/systems/trading-life/config/events/runtime_sample.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 runtime_sample
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id044
+  requirements: *id045
+  test_ids: *id046
+  note: 运行样本事件 → 工作台运行样本/程序装配入口
+- path: v2/systems/trading-life/config/events/signal_event.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 signal_event
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id047
+  requirements: *id048
+  test_ids: *id049
+  note: 信号事件 → trade.signals
+- path: v2/systems/trading-life/config/events/timer_event.yaml
+  family: old-event-contract
+  old_capability: 旧事件契约 timer_event
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id050
+  requirements: *id051
+  test_ids: *id052
+  note: 定时事件 → 配置 timer 事件 + 引擎唯一定时器堆
+- path: v2/systems/trading-life/config/project.yaml
+  family: old-project-config
+  old_capability: 旧 trading-life 工程配置
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by:
+  - v2/configs/trading-life/project.yaml
+  requirements:
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids:
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+  note: 旧 trading-life 工程 → 新 v2/configs/trading-life/project.yaml
+- path: v2/systems/trading-life/config/streams/designer.commands.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 designer.commands
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id131
+  requirements: *id132
+  test_ids: *id133
+  note: 设计器命令流 → 工作台检查器/定义 API 操作
+- path: v2/systems/trading-life/config/streams/designer.render.frames.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 designer.render.frames
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id134
+  requirements: *id135
+  test_ids: *id136
+  note: 设计器渲染帧 → 增量渲染帧/工作台画布
+- path: v2/systems/trading-life/config/streams/engine.runtime.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 engine.runtime
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id056
+  requirements: *id057
+  test_ids: *id058
+  note: 旧运行时流 → 工作台 state/runtime_view 真实引擎视图
+- path: v2/systems/trading-life/config/streams/engine.to_bus.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 engine.to_bus
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id059
+  requirements: *id060
+  test_ids: *id061
+  note: 引擎总线流 → trading-life engine.to_bus
+- path: v2/systems/trading-life/config/streams/exec.fills.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 exec.fills
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by:
+  - v2/configs/trading-life/streams/exec.fills.yaml
+  requirements:
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids:
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
+  note: 成交流 → trading-life exec.fills
+- path: v2/systems/trading-life/config/streams/factor.ma.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 factor.ma
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by:
+  - v2/configs/trading-life/streams/factor.ma.yaml
+  requirements:
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids:
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
+  note: 因子流 → trading-life factor.ma
+- path: v2/systems/trading-life/config/streams/feedback.performance.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 feedback.performance
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by:
+  - v2/configs/trading-life/streams/feedback.performance.yaml
+  requirements:
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids:
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
+  note: 反馈流契约 → trading-life feedback.performance
+- path: v2/systems/trading-life/config/streams/market.bars.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 market.bars
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id083
+  requirements: *id084
+  test_ids: *id085
+  note: 行情流契约 → trading-life market.bars
+- path: v2/systems/trading-life/config/streams/meta.bodies.generated.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 meta.bodies.generated
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id086
+  requirements: *id087
+  test_ids: *id088
+  note: 旧生成统一体流 → ProgramMeta 确定性 JSON 产物
+- path: v2/systems/trading-life/config/streams/meta.config.changes.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 meta.config.changes
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id089
+  requirements: *id090
+  test_ids: *id091
+  note: 配置变更流 → 配置事务候选/原子发布
+- path: v2/systems/trading-life/config/streams/meta.problems.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 meta.problems
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id092
+  requirements: *id093
+  test_ids: *id094
+  note: 问题流 → 声明式校验问题与三层结界
+- path: v2/systems/trading-life/config/streams/meta.render.frames.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 meta.render.frames
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id095
+  requirements: *id096
+  test_ids: *id097
+  note: 渲染帧流 → 元统一体增量渲染帧
+- path: v2/systems/trading-life/config/streams/registry.commands.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 registry.commands
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id137
+  requirements: *id138
+  test_ids: *id139
+  note: 注册表命令 → Definition API
+- path: v2/systems/trading-life/config/streams/registry.results.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 registry.results
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by: *id140
+  requirements: *id141
+  test_ids: *id142
+  note: 注册表结果 → Definition API 返回
+- path: v2/systems/trading-life/config/streams/trade.account.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 trade.account
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by:
+  - v2/configs/trading-life/streams/trade.account.yaml
+  requirements:
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids:
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
+  note: 账户流 → trading-life trade.account
+- path: v2/systems/trading-life/config/streams/trade.orders.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 trade.orders
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by:
+  - v2/configs/trading-life/streams/trade.orders.yaml
+  requirements:
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids:
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
+  note: 交易委托流 → trading-life trade.orders
+- path: v2/systems/trading-life/config/streams/trade.performance.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 trade.performance
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by:
+  - v2/configs/trading-life/streams/trade.performance.yaml
+  requirements:
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids:
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
+  note: 绩效流 → trading-life trade.performance
+- path: v2/systems/trading-life/config/streams/trade.signals.yaml
+  family: old-stream-contract
+  old_capability: 旧流契约 trade.signals
+  disposition: replaced-config
+  equivalence: direct-config
+  replaced_by:
+  - v2/configs/trading-life/streams/trade.signals.yaml
+  requirements:
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids:
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
+  note: 交易信号流 → trading-life trade.signals
+- path: v2/tests/stub.py
+  family: old-test
+  old_capability: 旧测试 stub.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: &id143
+  - v2/migration/retired_v2_classification.yaml
+  - v2/tests/unified/requirements.yaml
+  requirements: &id144
+  - RQ-RETIRED-V2-REPLACEMENT-001
+  test_ids: &id145
+  - v2/tests/unified/test_retired_v2_replacement.py::test_every_retired_v2_file_is_classified_with_existing_replacement
+  note: 旧测试桩/旧 test-first 清单 → 唯一需求清单与分类台账
+- path: v2/tests/test-first-manifest.json
+  family: old-test
+  old_capability: 旧测试 test-first-manifest.json
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id143
+  requirements: *id144
+  test_ids: *id145
+  note: 旧测试桩/旧 test-first 清单 → 唯一需求清单与分类台账
+- path: v2/tests/test_anomaly_rules.py
+  family: old-test
+  old_capability: 旧测试 test_anomaly_rules.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: &id158
+  - v2/tests/unified/test_arch_gate.py
+  - v2/tests/unified/test_p5_boundary_layers.py
+  requirements: &id159
+  - RQ-RES-DECLARATIVE-ONLY-001
+  test_ids: &id160
+  - v2/tests/unified/test_arch_gate.py::test_requirements_gate_rejects_missing_docs_and_fake_quote
+  - v2/tests/unified/test_p5_boundary_layers.py::test_boundary_gate_serial_protocol_colorbody_life_all_pass_and_cannot_skip
+  note: 旧稳定性/弹性/静态门禁测试 → arch_gate 门禁与结界负向测试
+- path: v2/tests/test_audit_concurrency_persistence.py
+  family: old-test
+  old_capability: 旧测试 test_audit_concurrency_persistence.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: &id146
+  - v2/tests/unified/test_retired_v2_replacement.py
+  requirements: &id147
+  - RQ-RETIRED-V2-REPLACEMENT-001
+  test_ids: &id148
+  - v2/tests/unified/test_retired_v2_replacement.py::test_living_system_scan_auto_maps_callables_to_ten_rings_without_orphans
+  - v2/tests/unified/test_retired_v2_replacement.py::test_constraint_table_99_rows_12_groups_and_canvas_render_frame_incremental
+  - v2/tests/unified/test_retired_v2_replacement.py::test_body_form_derives_in_out_fn_state_timer_children_from_declarative_fields
+  - v2/tests/unified/test_retired_v2_replacement.py::test_audit_chain_persists_and_concurrent_appends_keep_hash_chain
+  - v2/tests/unified/test_retired_v2_replacement.py::test_k5_soft_warning_only_warns_and_never_fails_validation
+  note: 旧缺口能力测试 → 新替代行为测试（活生命系统十环映射、约束总表核对、体表单派生等）
+- path: v2/tests/test_backpressure_s9.py
+  family: old-test
+  old_capability: 旧测试 test_backpressure_s9.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: &id155
+  - v2/tests/unified/test_p2_bus_e1_e8.py
+  - v2/tests/unified/test_p2_snapshot_tree.py
+  requirements: &id156
+  - RQ-EVENT-BUS-E1-E8-001
+  test_ids: &id157
+  - v2/tests/unified/test_p2_bus_e1_e8.py::test_e7_block_retains_bounded_pending_and_drains_without_loss
+  - v2/tests/unified/test_p2_snapshot_tree.py::test_restore_all_is_byte_bound_not_json_decoded
+  note: 旧引擎/总线/背压/状态机/确定性测试 → 新总线 E1–E8、状态机与快照测试
+- path: v2/tests/test_behavior_param_closure.py
+  family: old-test
+  old_capability: 旧测试 test_behavior_param_closure.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: &id173
+  - v2/tests/unified/test_p1_interpreter.py
+  - v2/tests/unified/test_p5_boundary_layers.py
+  requirements: &id174
+  - RQ-RES-PROTOCOL-8-METHODS-001
+  test_ids: &id175
+  - v2/tests/unified/test_p1_effects.py::test_params_schema_type_required_and_range
+  - v2/tests/unified/test_p5_boundary_layers.py::test_properties_emerge_from_fields_without_role_label
+  note: 旧资源协议/参数闭包/属性涌现测试 → 解释器与结界属性测试
+- path: v2/tests/test_bodies.py
+  family: old-test
+  old_capability: 旧测试 test_bodies.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: &id149
+  - v2/tests/unified/test_p2_compiler.py
+  - v2/tests/unified/test_p3_modules.py
+  requirements: &id150
+  - RQ-NESTING-RULES-001
+  test_ids: &id151
+  - v2/tests/unified/test_p2_compiler.py::test_pure_container_eliminated_with_explicit_full_contract_map
+  - v2/tests/unified/test_p3_modules.py::test_default_modules_all_on_and_disabled_omit_plan_entries
+  note: 旧编译消除/模块开关/阵法/端口守卫测试 → 新编译器与模块零成本测试
+- path: v2/tests/test_body_form.py
+  family: old-test
+  old_capability: 旧测试 test_body_form.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id146
+  requirements: *id147
+  test_ids: *id148
+  note: 旧缺口能力测试 → 新替代行为测试（活生命系统十环映射、约束总表核对、体表单派生等）
+- path: v2/tests/test_boundary_visual_sync.py
+  family: old-test
+  old_capability: 旧测试 test_boundary_visual_sync.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: &id152
+  - v2/tests/unified/test_p6_workbench_ui.py
+  - v2/tests/unified/test_p6_human_interface.py
+  - v2/tests/unified/test_p5_visual_layers.py
+  requirements: &id153
+  - RQ-UI-REAL-WORKBENCH-001
+  test_ids: &id154
+  - v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
+  - v2/tests/unified/test_p6_human_interface.py::test_real_browser_workflow_panels_search_ai_collab_and_layout
+  - v2/tests/unified/test_p5_visual_layers.py::test_workbench_exposes_same_ui_visual_three_stages_in_http_state
+  note: 旧 UI/设计器/画布/可视化/E2E 测试 → 真实浏览器工作台与视觉三层测试
+- path: v2/tests/test_compile_elimination.py
+  family: old-test
+  old_capability: 旧测试 test_compile_elimination.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id149
+  requirements: *id150
+  test_ids: *id151
+  note: 旧编译消除/模块开关/阵法/端口守卫测试 → 新编译器与模块零成本测试
+- path: v2/tests/test_constraint_static_r18.py
+  family: old-test
+  old_capability: 旧测试 test_constraint_static_r18.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id146
+  requirements: *id147
+  test_ids: *id148
+  note: 旧缺口能力测试 → 新替代行为测试（活生命系统十环映射、约束总表核对、体表单派生等）
+- path: v2/tests/test_constraint_table_count.py
+  family: old-test
+  old_capability: 旧测试 test_constraint_table_count.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id146
+  requirements: *id147
+  test_ids: *id148
+  note: 旧缺口能力测试 → 新替代行为测试（活生命系统十环映射、约束总表核对、体表单派生等）
+- path: v2/tests/test_dashboard_view.py
+  family: old-test
+  old_capability: 旧测试 test_dashboard_view.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id152
+  requirements: *id153
+  test_ids: *id154
+  note: 旧 UI/设计器/画布/可视化/E2E 测试 → 真实浏览器工作台与视觉三层测试
+- path: v2/tests/test_designer_api.py
+  family: old-test
+  old_capability: 旧测试 test_designer_api.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id152
+  requirements: *id153
+  test_ids: *id154
+  note: 旧 UI/设计器/画布/可视化/E2E 测试 → 真实浏览器工作台与视觉三层测试
+- path: v2/tests/test_determinism_strong_assertions.py
+  family: old-test
+  old_capability: 旧测试 test_determinism_strong_assertions.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id155
+  requirements: *id156
+  test_ids: *id157
+  note: 旧引擎/总线/背压/状态机/确定性测试 → 新总线 E1–E8、状态机与快照测试
+- path: v2/tests/test_engine.py
+  family: old-test
+  old_capability: 旧测试 test_engine.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id155
+  requirements: *id156
+  test_ids: *id157
+  note: 旧引擎/总线/背压/状态机/确定性测试 → 新总线 E1–E8、状态机与快照测试
+- path: v2/tests/test_env_rules.py
+  family: old-test
+  old_capability: 旧测试 test_env_rules.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id155
+  requirements: *id156
+  test_ids: *id157
+  note: 旧引擎/总线/背压/状态机/确定性测试 → 新总线 E1–E8、状态机与快照测试
+- path: v2/tests/test_evolution_lifecycle.py
+  family: old-test
+  old_capability: 旧测试 test_evolution_lifecycle.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: &id161
+  - v2/tests/unified/test_p4_lifecycle.py
+  - v2/tests/unified/test_p5_four_entry.py
+  - v2/tests/unified/test_p2_compiler.py
+  requirements: &id162
+  - RQ-DOC-TXT-20261123-8C4C78
+  test_ids: &id163
+  - v2/tests/unified/test_p4_lifecycle.py::test_six_state_sequence_persists_and_audits_each_transition
+  - v2/tests/unified/test_p5_four_entry.py::test_audit_timeline_persists_across_sessions_and_replays
+  note: 旧治理/演化/生命周期测试 → 六态生命周期、审计与四入口测试
+- path: v2/tests/test_external_ref_bundle.py
+  family: old-test
+  old_capability: 旧测试 test_external_ref_bundle.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: &id164
+  - v2/tests/unified/test_p5_four_entry.py
+  - v2/tests/unified/test_p5_review_packet.py
+  - v2/tests/unified/test_p4_lifecycle.py
+  requirements: &id165
+  - RQ-PROGRAM-META-G6-001
+  test_ids: &id166
+  - v2/tests/unified/test_p5_four_entry.py::test_four_entries_independent_processes_same_hashes_and_lifecycle_source
+  - v2/tests/unified/test_p5_review_packet.py::test_review_packet_is_unsigned_and_binds_current_commit_and_real_gates
+  note: 旧阶段/入口/独立流程测试 → 四入口、审核包与生命周期测试
+- path: v2/tests/test_formation_block.py
+  family: old-test
+  old_capability: 旧测试 test_formation_block.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id149
+  requirements: *id150
+  test_ids: *id151
+  note: 旧编译消除/模块开关/阵法/端口守卫测试 → 新编译器与模块零成本测试
+- path: v2/tests/test_gate_operator_layer.py
+  family: old-test
+  old_capability: 旧测试 test_gate_operator_layer.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id158
+  requirements: *id159
+  test_ids: *id160
+  note: 旧稳定性/弹性/静态门禁测试 → arch_gate 门禁与结界负向测试
+- path: v2/tests/test_gate_switch_viz.py
+  family: old-test
+  old_capability: 旧测试 test_gate_switch_viz.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id152
+  requirements: *id153
+  test_ids: *id154
+  note: 旧 UI/设计器/画布/可视化/E2E 测试 → 真实浏览器工作台与视觉三层测试
+- path: v2/tests/test_governance.py
+  family: old-test
+  old_capability: 旧测试 test_governance.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id161
+  requirements: *id162
+  test_ids: *id163
+  note: 旧治理/演化/生命周期测试 → 六态生命周期、审计与四入口测试
+- path: v2/tests/test_h2_cli_exhaustive.py
+  family: old-test
+  old_capability: 旧测试 test_h2_cli_exhaustive.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id164
+  requirements: *id165
+  test_ids: *id166
+  note: 旧阶段/入口/独立流程测试 → 四入口、审核包与生命周期测试
+- path: v2/tests/test_h_wb_backend_depth.py
+  family: old-test
+  old_capability: 旧测试 test_h_wb_backend_depth.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id152
+  requirements: *id153
+  test_ids: *id154
+  note: 旧 UI/设计器/画布/可视化/E2E 测试 → 真实浏览器工作台与视觉三层测试
+- path: v2/tests/test_independence_policy.py
+  family: old-test
+  old_capability: 旧测试 test_independence_policy.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id164
+  requirements: *id165
+  test_ids: *id166
+  note: 旧阶段/入口/独立流程测试 → 四入口、审核包与生命周期测试
+- path: v2/tests/test_k5_soft_warning.py
+  family: old-test
+  old_capability: 旧测试 test_k5_soft_warning.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id146
+  requirements: *id147
+  test_ids: *id148
+  note: 旧缺口能力测试 → 新替代行为测试（活生命系统十环映射、约束总表核对、体表单派生等）
+- path: v2/tests/test_layers_report.py
+  family: old-test
+  old_capability: 旧测试 test_layers_report.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id164
+  requirements: *id165
+  test_ids: *id166
+  note: 旧阶段/入口/独立流程测试 → 四入口、审核包与生命周期测试
+- path: v2/tests/test_life_gate.py
+  family: old-test
+  old_capability: 旧测试 test_life_gate.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id161
+  requirements: *id162
+  test_ids: *id163
+  note: 旧治理/演化/生命周期测试 → 六态生命周期、审计与四入口测试
+- path: v2/tests/test_living_system.py
+  family: old-test
+  old_capability: 旧测试 test_living_system.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id146
+  requirements: *id147
+  test_ids: *id148
+  note: 旧缺口能力测试 → 新替代行为测试（活生命系统十环映射、约束总表核对、体表单派生等）
+- path: v2/tests/test_lock_outside_files.py
+  family: old-test
+  old_capability: 旧测试 test_lock_outside_files.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: &id167
+  - v2/tests/unified/test_p5_self_lock.py
+  requirements: &id168
+  - RQ-LOCK-BASELINE-AUTO-001
+  test_ids: &id169
+  - v2/tests/unified/test_p5_self_lock.py::test_tampered_baseline_and_forbidden_meta_are_rejected
+  note: 旧锁/自加固测试 → 自锁五层负向测试
+- path: v2/tests/test_lock_rework.py
+  family: old-test
+  old_capability: 旧测试 test_lock_rework.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id167
+  requirements: *id168
+  test_ids: *id169
+  note: 旧锁/自加固测试 → 自锁五层负向测试
+- path: v2/tests/test_lock_trust_root.py
+  family: old-test
+  old_capability: 旧测试 test_lock_trust_root.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id167
+  requirements: *id168
+  test_ids: *id169
+  note: 旧锁/自加固测试 → 自锁五层负向测试
+- path: v2/tests/test_materializer.py
+  family: old-test
+  old_capability: 旧测试 test_materializer.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: &id179
+  - v2/tests/unified/test_trading_life_declarative.py
+  requirements: &id180
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids: *id001
+  note: 旧交易管线环节测试 → 声明式交易生命管线行为测试
+- path: v2/tests/test_meta_generation.py
+  family: old-test
+  old_capability: 旧测试 test_meta_generation.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: &id170
+  - v2/tests/unified/test_p3_program_meta.py
+  requirements: &id171
+  - RQ-PROGRAM-META-G6-001
+  test_ids: &id172
+  - v2/tests/unified/test_p3_program_meta.py::test_generate_hash_changes_with_config_and_publish_candidate_is_isolated
+  - v2/tests/unified/test_p3_program_meta.py::test_verify_artifact_detects_on_disk_tamper_and_stale
+  note: 旧生成/产物哈希/目标测试 → ProgramMeta G1–G6 与产物防篡改测试
+- path: v2/tests/test_module_switch.py
+  family: old-test
+  old_capability: 旧测试 test_module_switch.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id149
+  requirements: *id150
+  test_ids: *id151
+  note: 旧编译消除/模块开关/阵法/端口守卫测试 → 新编译器与模块零成本测试
+- path: v2/tests/test_p2e_numeric_golden.py
+  family: old-test
+  old_capability: 旧测试 test_p2e_numeric_golden.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id164
+  requirements: *id165
+  test_ids: *id166
+  note: 旧阶段/入口/独立流程测试 → 四入口、审核包与生命周期测试
+- path: v2/tests/test_pipeline_e2e.py
+  family: old-test
+  old_capability: 旧测试 test_pipeline_e2e.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id170
+  requirements: *id171
+  test_ids: *id172
+  note: 旧生成/产物哈希/目标测试 → ProgramMeta G1–G6 与产物防篡改测试
+- path: v2/tests/test_port_linter.py
+  family: old-test
+  old_capability: 旧测试 test_port_linter.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id149
+  requirements: *id150
+  test_ids: *id151
+  note: 旧编译消除/模块开关/阵法/端口守卫测试 → 新编译器与模块零成本测试
+- path: v2/tests/test_progress_board_r19.py
+  family: old-test
+  old_capability: 旧测试 test_progress_board_r19.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id164
+  requirements: *id165
+  test_ids: *id166
+  note: 旧阶段/入口/独立流程测试 → 四入口、审核包与生命周期测试
+- path: v2/tests/test_protocol_visual.py
+  family: old-test
+  old_capability: 旧测试 test_protocol_visual.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id152
+  requirements: *id153
+  test_ids: *id154
+  note: 旧 UI/设计器/画布/可视化/E2E 测试 → 真实浏览器工作台与视觉三层测试
+- path: v2/tests/test_pure_config_workbench.py
+  family: old-test
+  old_capability: 旧测试 test_pure_config_workbench.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id152
+  requirements: *id153
+  test_ids: *id154
+  note: 旧 UI/设计器/画布/可视化/E2E 测试 → 真实浏览器工作台与视觉三层测试
+- path: v2/tests/test_r100_protocol_properties.py
+  family: old-test
+  old_capability: 旧测试 test_r100_protocol_properties.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id173
+  requirements: *id174
+  test_ids: *id175
+  note: 旧资源协议/参数闭包/属性涌现测试 → 解释器与结界属性测试
+- path: v2/tests/test_r101_property_provider.py
+  family: old-test
+  old_capability: 旧测试 test_r101_property_provider.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id173
+  requirements: *id174
+  test_ids: *id175
+  note: 旧资源协议/参数闭包/属性涌现测试 → 解释器与结界属性测试
+- path: v2/tests/test_r102_role_derived.py
+  family: old-test
+  old_capability: 旧测试 test_r102_role_derived.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id149
+  requirements: *id150
+  test_ids: *id151
+  note: 旧编译消除/模块开关/阵法/端口守卫测试 → 新编译器与模块零成本测试
+- path: v2/tests/test_r102_stability_gate.py
+  family: old-test
+  old_capability: 旧测试 test_r102_stability_gate.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id158
+  requirements: *id159
+  test_ids: *id160
+  note: 旧稳定性/弹性/静态门禁测试 → arch_gate 门禁与结界负向测试
+- path: v2/tests/test_r103_bond_gate.py
+  family: old-test
+  old_capability: 旧测试 test_r103_bond_gate.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id149
+  requirements: *id150
+  test_ids: *id151
+  note: 旧编译消除/模块开关/阵法/端口守卫测试 → 新编译器与模块零成本测试
+- path: v2/tests/test_r104_validate_chemistry.py
+  family: old-test
+  old_capability: 旧测试 test_r104_validate_chemistry.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id173
+  requirements: *id174
+  test_ids: *id175
+  note: 旧资源协议/参数闭包/属性涌现测试 → 解释器与结界属性测试
+- path: v2/tests/test_r105_valence_ports.py
+  family: old-test
+  old_capability: 旧测试 test_r105_valence_ports.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id173
+  requirements: *id174
+  test_ids: *id175
+  note: 旧资源协议/参数闭包/属性涌现测试 → 解释器与结界属性测试
+- path: v2/tests/test_r106_nested_state_properties.py
+  family: old-test
+  old_capability: 旧测试 test_r106_nested_state_properties.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id173
+  requirements: *id174
+  test_ids: *id175
+  note: 旧资源协议/参数闭包/属性涌现测试 → 解释器与结界属性测试
+- path: v2/tests/test_r107_artifact_hash.py
+  family: old-test
+  old_capability: 旧测试 test_r107_artifact_hash.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id170
+  requirements: *id171
+  test_ids: *id172
+  note: 旧生成/产物哈希/目标测试 → ProgramMeta G1–G6 与产物防篡改测试
+- path: v2/tests/test_r108_generation_targets.py
+  family: old-test
+  old_capability: 旧测试 test_r108_generation_targets.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id170
+  requirements: *id171
+  test_ids: *id172
+  note: 旧生成/产物哈希/目标测试 → ProgramMeta G1–G6 与产物防篡改测试
+- path: v2/tests/test_r109_target_preview_hash.py
+  family: old-test
+  old_capability: 旧测试 test_r109_target_preview_hash.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id170
+  requirements: *id171
+  test_ids: *id172
+  note: 旧生成/产物哈希/目标测试 → ProgramMeta G1–G6 与产物防篡改测试
+- path: v2/tests/test_r110_target_hash_compare.py
+  family: old-test
+  old_capability: 旧测试 test_r110_target_hash_compare.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id170
+  requirements: *id171
+  test_ids: *id172
+  note: 旧生成/产物哈希/目标测试 → ProgramMeta G1–G6 与产物防篡改测试
+- path: v2/tests/test_r111_host_scheduler.py
+  family: old-test
+  old_capability: 旧测试 test_r111_host_scheduler.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id158
+  requirements: *id159
+  test_ids: *id160
+  note: 旧稳定性/弹性/静态门禁测试 → arch_gate 门禁与结界负向测试
+- path: v2/tests/test_r112_generation_all_targets.py
+  family: old-test
+  old_capability: 旧测试 test_r112_generation_all_targets.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id170
+  requirements: *id171
+  test_ids: *id172
+  note: 旧生成/产物哈希/目标测试 → ProgramMeta G1–G6 与产物防篡改测试
+- path: v2/tests/test_r113_life_resilience.py
+  family: old-test
+  old_capability: 旧测试 test_r113_life_resilience.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id158
+  requirements: *id159
+  test_ids: *id160
+  note: 旧稳定性/弹性/静态门禁测试 → arch_gate 门禁与结界负向测试
+- path: v2/tests/test_r114_features_and_governance.py
+  family: old-test
+  old_capability: 旧测试 test_r114_features_and_governance.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id161
+  requirements: *id162
+  test_ids: *id163
+  note: 旧治理/演化/生命周期测试 → 六态生命周期、审计与四入口测试
+- path: v2/tests/test_r114_six_slot_contract.py
+  family: old-test
+  old_capability: 旧测试 test_r114_six_slot_contract.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id161
+  requirements: *id162
+  test_ids: *id163
+  note: 旧治理/演化/生命周期测试 → 六态生命周期、审计与四入口测试
+- path: v2/tests/test_r16_strict_gaps.py
+  family: old-test
+  old_capability: 旧测试 test_r16_strict_gaps.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id158
+  requirements: *id159
+  test_ids: *id160
+  note: 旧稳定性/弹性/静态门禁测试 → arch_gate 门禁与结界负向测试
+- path: v2/tests/test_r20_governance_gates.py
+  family: old-test
+  old_capability: 旧测试 test_r20_governance_gates.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id161
+  requirements: *id162
+  test_ids: *id163
+  note: 旧治理/演化/生命周期测试 → 六态生命周期、审计与四入口测试
+- path: v2/tests/test_r21_remaining_static.py
+  family: old-test
+  old_capability: 旧测试 test_r21_remaining_static.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id158
+  requirements: *id159
+  test_ids: *id160
+  note: 旧稳定性/弹性/静态门禁测试 → arch_gate 门禁与结界负向测试
+- path: v2/tests/test_r22_role_bodies.py
+  family: old-test
+  old_capability: 旧测试 test_r22_role_bodies.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id170
+  requirements: *id171
+  test_ids: *id172
+  note: 旧生成/产物哈希/目标测试 → ProgramMeta G1–G6 与产物防篡改测试
+- path: v2/tests/test_r23_t1_test_body.py
+  family: old-test
+  old_capability: 旧测试 test_r23_t1_test_body.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: &id181
+  - v2/tests/unified/test_p5_test_body.py
+  requirements: &id182
+  - RQ-TESTBODY-L1-L5-001
+  test_ids: &id183
+  - v2/tests/unified/test_p5_test_body.py::test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion
+  note: 旧 T1 测试体/unittest 桥测试 → 同构 TestBody L1–L5 行为测试
+- path: v2/tests/test_r24_static_gates.py
+  family: old-test
+  old_capability: 旧测试 test_r24_static_gates.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id158
+  requirements: *id159
+  test_ids: *id160
+  note: 旧稳定性/弹性/静态门禁测试 → arch_gate 门禁与结界负向测试
+- path: v2/tests/test_r33_delivery_packets.py
+  family: old-test
+  old_capability: 旧测试 test_r33_delivery_packets.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id158
+  requirements: *id159
+  test_ids: *id160
+  note: 旧稳定性/弹性/静态门禁测试 → arch_gate 门禁与结界负向测试
+- path: v2/tests/test_r34_self_hardening.py
+  family: old-test
+  old_capability: 旧测试 test_r34_self_hardening.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id167
+  requirements: *id168
+  test_ids: *id169
+  note: 旧锁/自加固测试 → 自锁五层负向测试
+- path: v2/tests/test_r49_strict_audit_fixes.py
+  family: old-test
+  old_capability: 旧测试 test_r49_strict_audit_fixes.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: &id176
+  - v2/tests/unified/test_arch_gate.py
+  requirements: &id177
+  - RQ-LOCK-BASELINE-AUTO-001
+  test_ids: &id178
+  - v2/tests/unified/test_arch_gate.py::test_requirements_gate_rejects_missing_docs_and_fake_quote
+  note: 旧 R 轮次审核回归用例（绑定旧机制）→ 统一需求套件 + arch_gate 门禁承接
+- path: v2/tests/test_r50_audit_fixes.py
+  family: old-test
+  old_capability: 旧测试 test_r50_audit_fixes.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id176
+  requirements: *id177
+  test_ids: *id178
+  note: 旧 R 轮次审核回归用例（绑定旧机制）→ 统一需求套件 + arch_gate 门禁承接
+- path: v2/tests/test_r51_audit_fixes.py
+  family: old-test
+  old_capability: 旧测试 test_r51_audit_fixes.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id176
+  requirements: *id177
+  test_ids: *id178
+  note: 旧 R 轮次审核回归用例（绑定旧机制）→ 统一需求套件 + arch_gate 门禁承接
+- path: v2/tests/test_r52_audit_fixes.py
+  family: old-test
+  old_capability: 旧测试 test_r52_audit_fixes.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id176
+  requirements: *id177
+  test_ids: *id178
+  note: 旧 R 轮次审核回归用例（绑定旧机制）→ 统一需求套件 + arch_gate 门禁承接
+- path: v2/tests/test_r53_audit_fixes.py
+  family: old-test
+  old_capability: 旧测试 test_r53_audit_fixes.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id176
+  requirements: *id177
+  test_ids: *id178
+  note: 旧 R 轮次审核回归用例（绑定旧机制）→ 统一需求套件 + arch_gate 门禁承接
+- path: v2/tests/test_r54_audit_fixes.py
+  family: old-test
+  old_capability: 旧测试 test_r54_audit_fixes.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id176
+  requirements: *id177
+  test_ids: *id178
+  note: 旧 R 轮次审核回归用例（绑定旧机制）→ 统一需求套件 + arch_gate 门禁承接
+- path: v2/tests/test_r55_audit_fixes.py
+  family: old-test
+  old_capability: 旧测试 test_r55_audit_fixes.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id176
+  requirements: *id177
+  test_ids: *id178
+  note: 旧 R 轮次审核回归用例（绑定旧机制）→ 统一需求套件 + arch_gate 门禁承接
+- path: v2/tests/test_r56_audit_fixes.py
+  family: old-test
+  old_capability: 旧测试 test_r56_audit_fixes.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id176
+  requirements: *id177
+  test_ids: *id178
+  note: 旧 R 轮次审核回归用例（绑定旧机制）→ 统一需求套件 + arch_gate 门禁承接
+- path: v2/tests/test_r57_audit_fixes.py
+  family: old-test
+  old_capability: 旧测试 test_r57_audit_fixes.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id176
+  requirements: *id177
+  test_ids: *id178
+  note: 旧 R 轮次审核回归用例（绑定旧机制）→ 统一需求套件 + arch_gate 门禁承接
+- path: v2/tests/test_r58_audit_fixes.py
+  family: old-test
+  old_capability: 旧测试 test_r58_audit_fixes.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id176
+  requirements: *id177
+  test_ids: *id178
+  note: 旧 R 轮次审核回归用例（绑定旧机制）→ 统一需求套件 + arch_gate 门禁承接
+- path: v2/tests/test_r59_audit_fixes.py
+  family: old-test
+  old_capability: 旧测试 test_r59_audit_fixes.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id176
+  requirements: *id177
+  test_ids: *id178
+  note: 旧 R 轮次审核回归用例（绑定旧机制）→ 统一需求套件 + arch_gate 门禁承接
+- path: v2/tests/test_r60_audit_fixes.py
+  family: old-test
+  old_capability: 旧测试 test_r60_audit_fixes.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id176
+  requirements: *id177
+  test_ids: *id178
+  note: 旧 R 轮次审核回归用例（绑定旧机制）→ 统一需求套件 + arch_gate 门禁承接
+- path: v2/tests/test_r61_effect_review.py
+  family: old-test
+  old_capability: 旧测试 test_r61_effect_review.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id176
+  requirements: *id177
+  test_ids: *id178
+  note: 旧 R 轮次审核回归用例（绑定旧机制）→ 统一需求套件 + arch_gate 门禁承接
+- path: v2/tests/test_r94_design_ui_gaps.py
+  family: old-test
+  old_capability: 旧测试 test_r94_design_ui_gaps.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id152
+  requirements: *id153
+  test_ids: *id154
+  note: 旧 UI/设计器/画布/可视化/E2E 测试 → 真实浏览器工作台与视觉三层测试
+- path: v2/tests/test_r95_design_canvas_gaps.py
+  family: old-test
+  old_capability: 旧测试 test_r95_design_canvas_gaps.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id152
+  requirements: *id153
+  test_ids: *id154
+  note: 旧 UI/设计器/画布/可视化/E2E 测试 → 真实浏览器工作台与视觉三层测试
+- path: v2/tests/test_r96_control_and_history.py
+  family: old-test
+  old_capability: 旧测试 test_r96_control_and_history.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id152
+  requirements: *id153
+  test_ids: *id154
+  note: 旧 UI/设计器/画布/可视化/E2E 测试 → 真实浏览器工作台与视觉三层测试
+- path: v2/tests/test_r97_hot_update_and_timer.py
+  family: old-test
+  old_capability: 旧测试 test_r97_hot_update_and_timer.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id152
+  requirements: *id153
+  test_ids: *id154
+  note: 旧 UI/设计器/画布/可视化/E2E 测试 → 真实浏览器工作台与视觉三层测试
+- path: v2/tests/test_r98_meta_control_event.py
+  family: old-test
+  old_capability: 旧测试 test_r98_meta_control_event.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id152
+  requirements: *id153
+  test_ids: *id154
+  note: 旧 UI/设计器/画布/可视化/E2E 测试 → 真实浏览器工作台与视觉三层测试
+- path: v2/tests/test_r99_h9_live_validation.py
+  family: old-test
+  old_capability: 旧测试 test_r99_h9_live_validation.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id152
+  requirements: *id153
+  test_ids: *id154
+  note: 旧 UI/设计器/画布/可视化/E2E 测试 → 真实浏览器工作台与视觉三层测试
+- path: v2/tests/test_r9_ui_backend.py
+  family: old-test
+  old_capability: 旧测试 test_r9_ui_backend.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id152
+  requirements: *id153
+  test_ids: *id154
+  note: 旧 UI/设计器/画布/可视化/E2E 测试 → 真实浏览器工作台与视觉三层测试
+- path: v2/tests/test_resource_protocol.py
+  family: old-test
+  old_capability: 旧测试 test_resource_protocol.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id173
+  requirements: *id174
+  test_ids: *id175
+  note: 旧资源协议/参数闭包/属性涌现测试 → 解释器与结界属性测试
+- path: v2/tests/test_signal_pool.py
+  family: old-test
+  old_capability: 旧测试 test_signal_pool.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id179
+  requirements: *id180
+  test_ids: *id001
+  note: 旧交易管线环节测试 → 声明式交易生命管线行为测试
+- path: v2/tests/test_st2_six_names.py
+  family: old-test
+  old_capability: 旧测试 test_st2_six_names.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id170
+  requirements: *id171
+  test_ids: *id172
+  note: 旧生成/产物哈希/目标测试 → ProgramMeta G1–G6 与产物防篡改测试
+- path: v2/tests/test_stage1_vertical.py
+  family: old-test
+  old_capability: 旧测试 test_stage1_vertical.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id179
+  requirements: *id180
+  test_ids: *id001
+  note: 旧交易管线环节测试 → 声明式交易生命管线行为测试
+- path: v2/tests/test_stage2_delay_feedback.py
+  family: old-test
+  old_capability: 旧测试 test_stage2_delay_feedback.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id179
+  requirements: *id180
+  test_ids: *id001
+  note: 旧交易管线环节测试 → 声明式交易生命管线行为测试
+- path: v2/tests/test_stage2_delete.py
+  family: old-test
+  old_capability: 旧测试 test_stage2_delete.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id161
+  requirements: *id162
+  test_ids: *id163
+  note: 旧治理/演化/生命周期测试 → 六态生命周期、审计与四入口测试
+- path: v2/tests/test_stage2_fullspace.py
+  family: old-test
+  old_capability: 旧测试 test_stage2_fullspace.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id161
+  requirements: *id162
+  test_ids: *id163
+  note: 旧治理/演化/生命周期测试 → 六态生命周期、审计与四入口测试
+- path: v2/tests/test_stage3_live_and_stage4_independent.py
+  family: old-test
+  old_capability: 旧测试 test_stage3_live_and_stage4_independent.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id164
+  requirements: *id165
+  test_ids: *id166
+  note: 旧阶段/入口/独立流程测试 → 四入口、审核包与生命周期测试
+- path: v2/tests/test_stage3_stage4_growth.py
+  family: old-test
+  old_capability: 旧测试 test_stage3_stage4_growth.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id164
+  requirements: *id165
+  test_ids: *id166
+  note: 旧阶段/入口/独立流程测试 → 四入口、审核包与生命周期测试
+- path: v2/tests/test_state_machine.py
+  family: old-test
+  old_capability: 旧测试 test_state_machine.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id155
+  requirements: *id156
+  test_ids: *id157
+  note: 旧引擎/总线/背压/状态机/确定性测试 → 新总线 E1–E8、状态机与快照测试
+- path: v2/tests/test_stream_name_safety.py
+  family: old-test
+  old_capability: 旧测试 test_stream_name_safety.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id155
+  requirements: *id156
+  test_ids: *id157
+  note: 旧引擎/总线/背压/状态机/确定性测试 → 新总线 E1–E8、状态机与快照测试
+- path: v2/tests/test_stream_topology.py
+  family: old-test
+  old_capability: 旧测试 test_stream_topology.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id155
+  requirements: *id156
+  test_ids: *id157
+  note: 旧引擎/总线/背压/状态机/确定性测试 → 新总线 E1–E8、状态机与快照测试
+- path: v2/tests/test_stress_stability.py
+  family: old-test
+  old_capability: 旧测试 test_stress_stability.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id155
+  requirements: *id156
+  test_ids: *id157
+  note: 旧引擎/总线/背压/状态机/确定性测试 → 新总线 E1–E8、状态机与快照测试
+- path: v2/tests/test_t28_bytes.py
+  family: old-test
+  old_capability: 旧测试 test_t28_bytes.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id155
+  requirements: *id156
+  test_ids: *id157
+  note: 旧引擎/总线/背压/状态机/确定性测试 → 新总线 E1–E8、状态机与快照测试
+- path: v2/tests/test_terminal_contract.py
+  family: old-test
+  old_capability: 旧测试 test_terminal_contract.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id152
+  requirements: *id153
+  test_ids: *id154
+  note: 旧 UI/设计器/画布/可视化/E2E 测试 → 真实浏览器工作台与视觉三层测试
+- path: v2/tests/test_trading_life_system.py
+  family: old-test
+  old_capability: 旧测试 test_trading_life_system.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by:
+  - v2/tests/unified/test_trading_life_declarative.py
+  requirements:
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids: *id001
+  note: 旧交易生命系统测试 → 声明式交易生命管线行为测试
+- path: v2/tests/test_ui_e2e_browser.py
+  family: old-test
+  old_capability: 旧测试 test_ui_e2e_browser.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id152
+  requirements: *id153
+  test_ids: *id154
+  note: 旧 UI/设计器/画布/可视化/E2E 测试 → 真实浏览器工作台与视觉三层测试
+- path: v2/tests/test_ui_interaction_completeness.py
+  family: old-test
+  old_capability: 旧测试 test_ui_interaction_completeness.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id152
+  requirements: *id153
+  test_ids: *id154
+  note: 旧 UI/设计器/画布/可视化/E2E 测试 → 真实浏览器工作台与视觉三层测试
+- path: v2/tests/test_ui_visualization.py
+  family: old-test
+  old_capability: 旧测试 test_ui_visualization.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id152
+  requirements: *id153
+  test_ids: *id154
+  note: 旧 UI/设计器/画布/可视化/E2E 测试 → 真实浏览器工作台与视觉三层测试
+- path: v2/tests/test_unittest_protocol_bridge.py
+  family: old-test
+  old_capability: 旧测试 test_unittest_protocol_bridge.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id181
+  requirements: *id182
+  test_ids: *id183
+  note: 旧 T1 测试体/unittest 桥测试 → 同构 TestBody L1–L5 行为测试
+- path: v2/tests/test_viz_template_check.py
+  family: old-test
+  old_capability: 旧测试 test_viz_template_check.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id152
+  requirements: *id153
+  test_ids: *id154
+  note: 旧 UI/设计器/画布/可视化/E2E 测试 → 真实浏览器工作台与视觉三层测试
+- path: v2/tests/test_workbench_engine_test_body.py
+  family: old-test
+  old_capability: 旧测试 test_workbench_engine_test_body.py
+  disposition: test-migrated
+  equivalence: test-capability
+  replaced_by: *id181
+  requirements: *id182
+  test_ids: *id183
+  note: 旧 T1 测试体/unittest 桥测试 → 同构 TestBody L1–L5 行为测试
+- path: v2/tools/archive.py
+  family: old-tool
+  old_capability: 旧工具 archive.py
+  disposition: process-retired
+  equivalence: process
+  replaced_by:
+  - v2/tools/review_packet.py
+  requirements:
+  - RQ-LOCK-BASELINE-AUTO-001
+  test_ids:
+  - v2/tests/unified/test_p5_review_packet.py::test_review_packet_is_unsigned_and_binds_current_commit_and_real_gates
+  note: 旧归档脚本 → review_packet 未签审核包
+- path: v2/tools/bootstrap_probe.py
+  family: old-tool
+  old_capability: 旧工具 bootstrap_probe.py
+  disposition: replaced-kernel
+  equivalence: process
+  replaced_by:
+  - v2/meta/seed.py
+  requirements:
+  - RQ-DOC-TXT-20261209-3723B4
+  test_ids:
+  - v2/tests/unified/test_p5_meta_bootstrap.py::test_b3_l1_vs_l1_prime_behavior_equal_on_20_configs
+  note: 旧自举探针 → seed.bootstrap_report 与 L1/L1′ 行为等价测试
+- path: v2/tools/ci_r1_r7.py
+  family: old-tool
+  old_capability: 旧工具 ci_r1_r7.py
+  disposition: process-retired
+  equivalence: process
+  replaced_by:
+  - v2/tools/arch_gate.py
+  requirements:
+  - RQ-LOCK-BASELINE-AUTO-001
+  test_ids:
+  - v2/tests/unified/test_arch_gate.py::test_requirements_gate_rejects_missing_docs_and_fake_quote
+  note: 旧 CI 门禁脚本 → arch_gate 门禁阶段
+- path: v2/tools/claims_audit.py
+  family: old-tool
+  old_capability: 旧工具 claims_audit.py
+  disposition: process-retired
+  equivalence: process
+  replaced_by:
+  - v2/tools/arch_gate.py
+  requirements:
+  - RQ-LOCK-BASELINE-AUTO-001
+  test_ids:
+  - v2/tests/unified/test_arch_gate.py::test_test_evidence_uses_real_pytest_and_rejects_static_only
+  note: 旧声明审计 → arch_gate requirements/test-evidence
+- path: v2/tools/doc_drift_audit.py
+  family: old-tool
+  old_capability: 旧工具 doc_drift_audit.py
+  disposition: process-retired
+  equivalence: process
+  replaced_by:
+  - v2/tools/arch_gate.py
+  requirements:
+  - RQ-LOCK-BASELINE-AUTO-001
+  test_ids:
+  - v2/tests/unified/test_arch_gate.py::test_requirements_gate_rejects_missing_docs_and_fake_quote
+  note: 旧文档漂移审计 → arch_gate requirements 文档覆盖检查
+- path: v2/tools/docs_clause_matrix.py
+  family: old-tool
+  old_capability: 旧工具 docs_clause_matrix.py
+  disposition: process-retired
+  equivalence: process
+  replaced_by:
+  - v2/tools/arch_gate.py
+  - v2/tests/unified/requirements.yaml
+  requirements:
+  - RQ-LOCK-BASELINE-AUTO-001
+  test_ids:
+  - v2/tests/unified/test_arch_gate.py::test_requirements_gate_rejects_missing_docs_and_fake_quote
+  note: 旧条款矩阵 → 唯一需求清单 requirements.yaml + requirements 门禁
+- path: v2/tools/effect_review.py
+  family: old-tool
+  old_capability: 旧工具 effect_review.py
+  disposition: process-retired
+  equivalence: process
+  replaced_by:
+  - v2/tools/review_packet.py
+  - v2/meta/boundary.py
+  requirements:
+  - RQ-DOC-TXT-20261212-538578
+  test_ids:
+  - v2/tests/unified/test_p5_boundary_layers.py::test_boundary_gate_serial_protocol_colorbody_life_all_pass_and_cannot_skip
+  note: 旧效果审查 → 三层结界 + 审核包
+- path: v2/tools/evidence.py
+  family: old-tool
+  old_capability: 旧工具 evidence.py
+  disposition: process-retired
+  equivalence: process
+  replaced_by:
+  - v2/tools/review_packet.py
+  requirements:
+  - RQ-LOCK-BASELINE-AUTO-001
+  test_ids:
+  - v2/tests/unified/test_p5_review_packet.py::test_review_packet_is_unsigned_and_binds_current_commit_and_real_gates
+  note: 旧证据脚本 → review_packet 与 evidence-manifest
+- path: v2/tools/h2_cli_exhaustive.py
+  family: old-tool
+  old_capability: 旧工具 h2_cli_exhaustive.py
+  disposition: process-retired
+  equivalence: process
+  replaced_by:
+  - v2/tools/unified_entry.py
+  requirements:
+  - RQ-PROGRAM-META-G6-001
+  test_ids:
+  - v2/tests/unified/test_p5_four_entry.py::test_cli_terminal_and_legacy_worker_all_route_through_definition_api
+  note: 旧 CLI 穷举 → unified_entry 四入口统一入口
+- path: v2/tools/human_review_packet.py
+  family: old-tool
+  old_capability: 旧工具 human_review_packet.py
+  disposition: process-retired
+  equivalence: process
+  replaced_by:
+  - v2/tools/review_packet.py
+  requirements:
+  - RQ-LOCK-BASELINE-AUTO-001
+  test_ids:
+  - v2/tests/unified/test_p5_review_packet.py::test_review_packet_is_unsigned_and_binds_current_commit_and_real_gates
+  note: 旧人工审核包 → 未签 review_packet（不代签）
+- path: v2/tools/independence_check.py
+  family: old-tool
+  old_capability: 旧工具 independence_check.py
+  disposition: process-retired
+  equivalence: process
+  replaced_by:
+  - v2/tools/arch_gate.py
+  requirements:
+  - RQ-LOCK-BASELINE-AUTO-001
+  test_ids:
+  - v2/tests/unified/test_arch_gate.py::test_core_boundary_artifact_hash_and_delete_check_really_reject
+  note: 旧独立性检查 → arch_gate 核心边界门禁
+- path: v2/tools/independent_oracle.py
+  family: old-tool
+  old_capability: 旧工具 independent_oracle.py
+  disposition: replaced-kernel
+  equivalence: process
+  replaced_by:
+  - v2/meta/declarative_checks.py
+  requirements:
+  - RQ-RES-DECLARATIVE-ONLY-001
+  test_ids:
+  - v2/tests/unified/test_p4_resource_declarative_boundary.py::test_workbench_rejects_behavior_kind_and_checks_declarative_resources
+  note: 旧独立预言机 → 声明式检查
+- path: v2/tools/loc.py
+  family: old-tool
+  old_capability: 旧工具 loc.py
+  disposition: process-retired
+  equivalence: process
+  replaced_by:
+  - v2/tools/arch_gate.py
+  requirements:
+  - RQ-RES-DECLARATIVE-ONLY-001
+  test_ids:
+  - v2/tests/unified/test_arch_gate.py::test_core_boundary_artifact_hash_and_delete_check_really_reject
+  note: 旧行数统计 → arch_gate core-boundary 行数预算
+- path: v2/tools/lock.py
+  family: old-tool
+  old_capability: 旧工具 lock.py
+  disposition: replaced-kernel
+  equivalence: process
+  replaced_by:
+  - v2/seal/self_lock.py
+  requirements:
+  - RQ-LOCK-BASELINE-AUTO-001
+  test_ids:
+  - v2/tests/unified/test_p5_self_lock.py::test_tampered_baseline_and_forbidden_meta_are_rejected
+  note: 旧锁工具 → 最小自锁五层
+- path: v2/tools/lock_fixed_staging.py
+  family: old-tool
+  old_capability: 旧工具 lock_fixed_staging.py
+  disposition: replaced-kernel
+  equivalence: process
+  replaced_by:
+  - v2/seal/self_lock.py
+  requirements:
+  - RQ-LOCK-BASELINE-AUTO-001
+  test_ids:
+  - v2/tests/unified/test_p5_self_lock.py::test_real_repo_self_lock_passes_auto_layers_and_reports_human_approval_pending
+  note: 旧锁暂存脚本 → 自锁基线 pending_amendment
+- path: v2/tools/lock_trust_root.py
+  family: old-tool
+  old_capability: 旧工具 lock_trust_root.py
+  disposition: replaced-kernel
+  equivalence: process
+  replaced_by:
+  - v2/seal/self_lock.py
+  requirements:
+  - RQ-LOCK-BASELINE-AUTO-001
+  test_ids:
+  - v2/tests/unified/test_p5_self_lock.py::test_l1_type_lock_and_l4_runtime_assertion_detect_tamper
+  note: 旧锁信任根 → self_lock 手写信任根
+- path: v2/tools/p2e_numeric_golden.py
+  family: old-tool
+  old_capability: 旧工具 p2e_numeric_golden.py
+  disposition: replaced-kernel
+  equivalence: process
+  replaced_by:
+  - v2/core/interpreter.py
+  requirements:
+  - RQ-SIXSLOT-PRIMITIVES-001
+  test_ids:
+  - v2/tests/unified/test_p1_interpreter.py::test_window_max_keeps_latest_three_and_emit_reads_state
+  note: 旧数值黄金用例 → 声明式解释器行为测试
+- path: v2/tools/progress_archive.py
+  family: old-tool
+  old_capability: 旧工具 progress_archive.py
+  disposition: process-retired
+  equivalence: process
+  replaced_by:
+  - v2/tools/review_packet.py
+  requirements:
+  - RQ-LOCK-BASELINE-AUTO-001
+  test_ids:
+  - v2/tests/unified/test_p5_review_packet.py::test_review_packet_is_unsigned_and_binds_current_commit_and_real_gates
+  note: 旧进度归档 → 审核包/证据清单
+- path: v2/tools/progress_board.py
+  family: old-tool
+  old_capability: 旧工具 progress_board.py
+  disposition: process-retired
+  equivalence: process
+  replaced_by:
+  - v2/tools/review_packet.py
+  requirements:
+  - RQ-LOCK-BASELINE-AUTO-001
+  test_ids:
+  - v2/tests/unified/test_p5_review_packet.py::test_review_packet_is_unsigned_and_binds_current_commit_and_real_gates
+  note: 旧进度板 → 审核包绑定提交与门禁
+- path: v2/tools/report_consistency.py
+  family: old-tool
+  old_capability: 旧工具 report_consistency.py
+  disposition: process-retired
+  equivalence: process
+  replaced_by:
+  - v2/tools/arch_gate.py
+  requirements:
+  - RQ-LOCK-BASELINE-AUTO-001
+  test_ids:
+  - v2/tests/unified/test_arch_gate.py::test_requirements_gate_rejects_missing_docs_and_fake_quote
+  note: 旧报告一致性脚本 → arch_gate 证据哈希绑定
+- path: v2/tools/rollback_to_seed.py
+  family: old-tool
+  old_capability: 旧工具 rollback_to_seed.py
+  disposition: replaced-kernel
+  equivalence: process
+  replaced_by:
+  - v2/meta/config_transaction.py
+  requirements:
+  - RQ-CONFIG-TRANSACTION-001
+  test_ids:
+  - v2/tests/unified/test_p4_config_transaction.py::test_candidate_isolation_validation_atomic_publish_and_rollback
+  note: 旧回滚种子 → 配置事务原子发布/回滚
+- path: v2/tools/six_evidence.py
+  family: old-tool
+  old_capability: 旧工具 six_evidence.py
+  disposition: replaced-kernel
+  equivalence: process
+  replaced_by:
+  - v2/meta/completion.py
+  requirements:
+  - RQ-DOC-TXT-20261211-C3C7A3
+  test_ids:
+  - v2/tests/unified/test_p6_sync_and_completion.py::test_completion_six_checks_all_green_and_single_body_c6_red
+  note: 旧六证据脚本 → 完成看六件事真实体检
+- path: v2/tools/stage34_evidence.py
+  family: old-tool
+  old_capability: 旧工具 stage34_evidence.py
+  disposition: replaced-kernel
+  equivalence: process
+  replaced_by:
+  - v2/meta/completion.py
+  requirements:
+  - RQ-DOC-TXT-20261211-C3C7A3
+  test_ids:
+  - v2/tests/unified/test_p6_sync_and_completion.py::test_completion_six_checks_all_green_and_single_body_c6_red
+  note: 旧阶段验收证据 → 完成六件事与三层结界
+- path: v2/tools/stage3_live_deploy.py
+  family: old-tool
+  old_capability: 旧工具 stage3_live_deploy.py
+  disposition: replaced-kernel
+  equivalence: process
+  replaced_by:
+  - v2/meta/config_transaction.py
+  requirements:
+  - RQ-CONFIG-TRANSACTION-001
+  test_ids:
+  - v2/tests/unified/test_p4_config_transaction.py::test_invalid_candidate_rejected_without_touching_active_config
+  note: 旧发布脚本 → 隔离候选原子发布
+- path: v2/tools/stage4_independent.py
+  family: old-tool
+  old_capability: 旧工具 stage4_independent.py
+  disposition: process-retired
+  equivalence: process
+  replaced_by:
+  - v2/tools/review_packet.py
+  requirements:
+  - RQ-LOCK-BASELINE-AUTO-001
+  test_ids:
+  - v2/tests/unified/test_p5_review_packet.py::test_review_packet_is_unsigned_and_binds_current_commit_and_real_gates
+  note: 旧独立阶段脚本 → 未签审核包 + 独立审核工程师 VERDICT
+- path: v2/tools/static_audit.py
+  family: old-tool
+  old_capability: 旧工具 static_audit.py
+  disposition: process-retired
+  equivalence: process
+  replaced_by:
+  - v2/tools/arch_gate.py
+  requirements:
+  - RQ-RES-DECLARATIVE-ONLY-001
+  test_ids:
+  - v2/tests/unified/test_arch_gate.py::test_core_boundary_artifact_hash_and_delete_check_really_reject
+  note: 旧静态审计 → arch_gate core-boundary/delete-check
+- path: v2/tools/stream_topology.py
+  family: old-tool
+  old_capability: 旧工具 stream_topology.py
+  disposition: replaced-kernel
+  equivalence: process
+  replaced_by:
+  - v2/core/compiler.py
+  requirements:
+  - RQ-NESTING-RULES-001
+  test_ids:
+  - v2/tests/unified/test_p2_compiler.py::test_bidirectional_subscription_cycle_without_delay_rejected
+  note: 旧拓扑脚本 → 编译器拓扑/环检查
+- path: v2/tools/t28_behavior_compare.py
+  family: old-tool
+  old_capability: 旧工具 t28_behavior_compare.py
+  disposition: replaced-kernel
+  equivalence: process
+  replaced_by:
+  - v2/meta/seed.py
+  requirements:
+  - RQ-DOC-TXT-20261209-3723B4
+  test_ids:
+  - v2/tests/unified/test_p5_meta_bootstrap.py::test_b3_l1_vs_l1_prime_behavior_equal_on_20_configs
+  note: 旧 L1 行为对比 → 自举等价测试
+- path: v2/tools/t28_compare.py
+  family: old-tool
+  old_capability: 旧工具 t28_compare.py
+  disposition: replaced-kernel
+  equivalence: process
+  replaced_by:
+  - v2/meta/seed.py
+  requirements:
+  - RQ-DOC-TXT-20261209-3723B4
+  test_ids:
+  - v2/tests/unified/test_p5_meta_bootstrap.py::test_b4_schema_self_describes_l1_validates_reconfig_and_reports_layers
+  note: 旧 L1 对比 → 自举模式自描述测试
+- path: v2/tools/test_first_gate.py
+  family: old-tool
+  old_capability: 旧工具 test_first_gate.py
+  disposition: process-retired
+  equivalence: process
+  replaced_by:
+  - v2/tools/arch_gate.py
+  requirements:
+  - RQ-LOCK-BASELINE-AUTO-001
+  test_ids:
+  - v2/tests/unified/test_arch_gate.py::test_test_evidence_uses_real_pytest_and_rejects_static_only
+  note: 旧测试先行门禁 → arch_gate test-evidence/behavior
+- path: v2/tools/test_layers_report.py
+  family: old-tool
+  old_capability: 旧工具 test_layers_report.py
+  disposition: process-retired
+  equivalence: process
+  replaced_by:
+  - v2/runtime/test_registry.py
+  - v2/runtime/test_body.py
+  requirements:
+  - RQ-TESTBODY-L1-L5-001
+  test_ids:
+  - v2/tests/unified/test_p5_test_body.py::test_all_twelve_test_classes_have_declared_result_kinds
+  note: 旧测试分层报告 → TestBody 分层与 12 类注册表
+- path: v2/tools/ui_e2e_browser.py
+  family: old-tool
+  old_capability: 旧工具 ui_e2e_browser.py
+  disposition: process-retired
+  equivalence: process
+  replaced_by:
+  - v2/tools/program_workbench_app.py
+  requirements:
+  - RQ-UI-REAL-WORKBENCH-001
+  test_ids:
+  - v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
+  note: 旧浏览器 E2E 脚本 → 真实 Chromium 工作台测试
+- path: v2/tools/v10_latency_probe.py
+  family: old-tool
+  old_capability: 旧工具 v10_latency_probe.py
+  disposition: process-retired
+  equivalence: process
+  replaced_by:
+  - v2/tools/program_workbench_app.py
+  requirements:
+  - RQ-DOC-TXT-20261211-C3C7A3
+  test_ids:
+  - v2/tests/unified/test_p6_sync_and_completion.py::test_real_browser_sse_sync_under_100ms_and_completion_panel
+  note: 旧延迟探针 → 真实浏览器 SSE <100ms 同步测试
+- path: v2/tools/verify_living_system.py
+  family: old-tool
+  old_capability: 旧工具 verify_living_system.py
+  disposition: process-retired
+  equivalence: process
+  replaced_by:
+  - v2/living_system/manual.py
+  requirements:
+  - RQ-RETIRED-V2-REPLACEMENT-001
+  test_ids:
+  - v2/tests/unified/test_retired_v2_replacement.py::test_living_system_scan_auto_maps_callables_to_ten_rings_without_orphans
+  note: 旧活生命系统校验脚本 → living_system.scan_root 十环完备映射
+- path: v2/tools/verify_staged.py
+  family: old-tool
+  old_capability: 旧工具 verify_staged.py
+  disposition: replaced-kernel
+  equivalence: process
+  replaced_by:
+  - v2/meta/config_transaction.py
+  requirements:
+  - RQ-CONFIG-TRANSACTION-001
+  test_ids:
+  - v2/tests/unified/test_p4_config_transaction.py::test_candidate_isolation_validation_atomic_publish_and_rollback
+  note: 旧暂存验证 → 配置事务隔离候选校验
+- path: v2/tools/verify_trading_life.py
+  family: old-tool
+  old_capability: 旧工具 verify_trading_life.py
+  disposition: process-retired
+  equivalence: process
+  replaced_by:
+  - v2/tests/unified/test_trading_life_declarative.py
+  requirements:
+  - RQ-TRADING-LIFE-DECLARATIVE-001
+  test_ids: *id001
+  note: 旧交易系统校验脚本 → 声明式交易生命管线行为测试
+- path: v2/ui/viewport.py
+  family: old-python-module
+  old_capability: 旧实现模块 viewport.py
+  disposition: replaced-kernel
+  equivalence: kernel-capability
+  replaced_by:
+  - v2/ui/program_workbench.html
+  - v2/ui/canvas_design.py
+  requirements:
+  - RQ-UI-REAL-WORKBENCH-001
+  test_ids:
+  - v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
+  note: 旧视口模块 → 工作台无限画布视口
