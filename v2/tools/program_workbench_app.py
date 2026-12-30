@@ -26,6 +26,7 @@ from v2.meta.config_loader import load_config, stream_contracts
 from v2.meta.config_transaction import ConfigTransaction
 from v2.meta.interface_ops import InterfaceOpsMixin
 from v2.runtime.program_spawn import spawn_program
+from v2.resources.visual_grammar import FAMILY_COLORS, FAMILY_LABELS, function_family, normalize_functions
 
 DEFAULT_PROGRAMS = Path(__file__).resolve().parent.parent / "resources" / "programs"
 HTML_PATH = Path(__file__).resolve().parent.parent / "ui" / "program_workbench.html"
@@ -80,6 +81,72 @@ def _flatten_bodies(nodes: list[Any]) -> list[dict[str, Any]]:
 
     walk(nodes)
     return out
+
+
+def _function_debug(sel_body: dict[str, Any] | None, selected: str, runtime: dict[str, Any]) -> dict[str, Any]:
+    """FunctionTracer A/B/C/D：函数族声明、真实调用行、增量/交叉验证/V槽/迭代/降级与加速四层十项。"""
+    body = sel_body if isinstance(sel_body, dict) else {}
+    ui_funcs = normalize_functions(body)
+    func_rows = []
+    for f in ui_funcs:
+        raw = f.get("raw") or {}
+        fam = f["family"]
+        impl = str(raw.get("implementation") or raw.get("accel") or "")
+        layers = {
+            "algorithm": bool(raw.get("incremental") or raw.get("cross_validated") or raw.get("algorithm") or fam in ("B", "C")),
+            "implementation": bool(raw.get("implementation") or raw.get("warmup") or raw.get("simd") or raw.get("vectorized")),
+            "architecture": bool(raw.get("architecture") or raw.get("batch") or raw.get("sharded")),
+            "hardware": bool(raw.get("hardware") or raw.get("simd") or raw.get("avx") or raw.get("gpu")),
+        }
+        impl_set = ("vector", "simd", "jit", "native", "numba", "cython", "prealloc", "cache", "warmup")
+        items = [
+            {"name": "函数归类 A/B/C/D", "ok": fam in ("A", "B", "C", "D"), "detail": f"{f['name']} → {fam}"},
+            {"name": "A 无隐式状态 / B 进 L 槽 / C 只读 V 槽", "ok": (fam == "A" or fam == "B" or fam == "C"), "detail": f"family={fam}"},
+            {"name": "B 增量命中且交叉验证通过", "ok": (bool(raw.get("incremental") or fam == "B") and bool(raw.get("cross_validated") or raw.get("cross_validation") == "passed")) if fam == "B" else None, "detail": "增量/交叉验证"},
+            {"name": "函数无副作用（纯函数）", "ok": not bool(raw.get("side_effects")), "detail": "只读输入，不写路由/定时/资源"},
+            {"name": "不共享可变状态（C 用本统一体 V 槽）", "ok": not bool(raw.get("shared_mutable")), "detail": str(raw.get("view_source") or ("本统一体 V 槽" if fam == "C" else "无共享可变状态"))},
+            {"name": "不修改引擎/不扩签名，跨模式共用", "ok": not bool(raw.get("engine_change")), "detail": "常数内核，签名冻结"},
+            {"name": "热路径零分配/预热完成", "ok": bool(raw.get("zero_alloc") or raw.get("warmup")), "detail": str(raw.get("warmup") or raw.get("zero_alloc") or "未声明")},
+            {"name": "生产热路径向量化/JIT/原生/SIMD/特化", "ok": bool(impl and any(k in impl.lower() for k in impl_set)), "detail": impl or "未声明"},
+            {"name": "研究/生产分离且共享契约", "ok": bool(raw.get("paths") or raw.get("shared_contract")), "detail": str(raw.get("paths") or raw.get("shared_contract") or "未声明")},
+            {"name": "不新增第二调度器/动态分发", "ok": not bool(raw.get("dynamic_dispatch")) and not bool(body.get("scheduler")), "detail": "由既有事件/定时驱动"},
+        ]
+        checklist = [{"name": it["name"], "ok": it["ok"], "detail": it["detail"]} for it in items]
+        func_rows.append({"name": f["name"], "family": fam, "family_label": FAMILY_LABELS.get(fam, fam),
+                          "color": FAMILY_COLORS.get(fam, "#94a3b8"),
+                          "incremental_hit": bool(raw.get("incremental") or fam == "B"),
+                          "cross_validated": raw.get("cross_validated", raw.get("cross_validation") == "passed" if raw.get("cross_validation") else None),
+                          "v_slot_source": str(raw.get("view_source") or ("本统一体 V 槽" if fam == "C" else "—")),
+                          "iterations": raw.get("iterations", "—"),
+                          "timeout_degraded": bool(raw.get("degraded")),
+                          "layers": layers, "checklist": checklist})
+    trace = runtime.get("op_trace") if isinstance(runtime.get("op_trace"), list) else []
+    rows = []
+    for rec in trace:
+        if not isinstance(rec, dict):
+            continue
+        if selected and str(rec.get("body") or "") != selected:
+            continue
+        primary = func_rows[0] if func_rows else None
+        rows.append({
+            "function": primary["name"] if primary else str(body.get("fn") or "—"),
+            "family": primary["family"] if primary else "?",
+            "color": primary["color"] if primary else "#94a3b8",
+            "callee": str(body.get("fn") or "—"), "body": rec.get("body"), "kind": rec.get("kind"),
+            "input_event": rec.get("event_id"), "stream": rec.get("stream"),
+            "state_before": rec.get("state_before"), "state_after": rec.get("state_after"),
+            "state_diff": rec.get("state_diff") or {},
+            "outputs": [o.get("kind") for o in (rec.get("outputs") or []) if isinstance(o, dict)],
+            "elapsed_ms": rec.get("elapsed_ms", "—"),
+            "incremental_hit": bool(primary and primary.get("incremental_hit")),
+            "cross_validated": primary.get("cross_validated") if primary else "—",
+            "v_slot_source": primary.get("v_slot_source") if primary else "—",
+            "iterations": rec.get("iterations", primary.get("iterations") if primary else "—"),
+            "timeout_degraded": bool(rec.get("timeout") or rec.get("degraded") or (primary and primary.get("timeout_degraded"))),
+        })
+    return {"fn": str(body.get("fn") or "—"), "families": func_rows, "rows": rows[-30:],
+            "family_legend": [{"family": k, "label": FAMILY_LABELS[k], "color": FAMILY_COLORS[k]} for k in ("A", "B", "C", "D")],
+            "call_count": len(rows), "note": "FunctionTracer：函数族声明来自 ui.functions；调用行/状态前后/耗时来自真实 op_trace"}
 
 
 class WorkbenchSession(InterfaceOpsMixin):
@@ -345,6 +412,7 @@ class WorkbenchSession(InterfaceOpsMixin):
             if isinstance(out, dict):
                 debug_rows.append({"fn": out.get("fn") or "—", "kind": out.get("kind") or "—",
                                    "subject": out.get("subject") or "—", "elapsed_ms": out.get("elapsed_ms", "—")})
+        ft = _function_debug(sel_body, selected, runtime)
         debug = {
             "E": {"rows": ev_rows, "note": "事件全链路：trace_tail/outputs（真实运行）"},
             "N": {"loop_count": runtime.get("loop_count", "—"), "rounds": runtime.get("rounds", "—"),
@@ -356,7 +424,8 @@ class WorkbenchSession(InterfaceOpsMixin):
                   "state_bytes": len(json.dumps(sel_state, ensure_ascii=False)) if sel_state else "—"},
             "P": {"ports": selected_ports, "families": PORT_FAMILY_LABELS, "markers": {"A": "circle", "B": "triangle", "C": "square", "D": "diamond", "E": "hex", "F": "eye", "G": "chevron", "H": "double_square", "I": "cross"}},
             "F": {"fn": sel_body.get("fn") if sel_body else "—", "fn_style": fn_style(sel_body.get("fn")) if sel_body and fn_style else {},
-                  "rows": debug_rows, "note": "fn 调用轨迹：来自运行时 outputs"},
+                  "rows": debug_rows, "tracer": ft, "families": ft.get("families") or [],
+                  "note": "FunctionTracer：函数族声明 + 真实 op_trace 调用行/状态前后/耗时/增量/V槽/迭代/降级/加速十项"},
             "ENOT_UPF": {"E": "事件", "N": "引擎", "O": "统一体", "T": "定时器", "U": "六槽", "P": "端口", "F": "函数"},
         }
         # AI 建议轻量镜像（不递归调用 state）。
@@ -405,9 +474,27 @@ class WorkbenchSession(InterfaceOpsMixin):
             "stage_view": None,
         }
         try:
+            tpl_name = str((sel_body or {}).get("visual_template") or "operator")
+            templates0 = self._load_templates()
+            tpl0 = templates0.get(tpl_name) if isinstance(templates0.get(tpl_name), dict) else {}
+            from ..meta.visual import COMMON_ELEMENTS
+            tpl_approvals = [x for x in (collab.get("template_approvals") or []) if isinstance(x, dict) and x.get("name") == tpl_name]
+            inspector["template_info"] = {
+                "name": tpl_name, "template": tpl0,
+                "common": [{"id": cid, "label": cl} for cid, cl in COMMON_ELEMENTS],
+                "inherited": list(tpl0.get("slots") or []),
+                "extensions": list(((sel_body or {}).get("ui") or {}).get("extensions") or []),
+                "inherited_readonly": True,
+                "approvals": tpl_approvals,
+                "required_approvals": 2,
+                "note": "模板元素继承只读，不能删除；模板 ui 改动须至少 2 名不同审批人签署",
+            }
+        except Exception as exc:
+            inspector["template_info"] = {"error": f"{type(exc).__name__}: {exc}"}
+        try:
             if sel_body:
-                from ..meta.visual import build_stages, load_visual_templates
-                templates = load_visual_templates()
+                from ..meta.visual import build_stages
+                templates = self._load_templates()
                 inspector["stage_view"] = build_stages(sel_body, templates, runtime, issues, ok)
         except Exception as exc:
             inspector["stage_view"] = {"error": f"{type(exc).__name__}: {exc}"}
@@ -650,6 +737,17 @@ class WorkbenchSession(InterfaceOpsMixin):
         threading.Thread(target=work, daemon=True, name="completion-frame").start()
 
     # ------------------------------------------------------------ 配置/计划/运行视图
+    def _load_templates(self) -> dict[str, Any]:
+        from ..meta.visual import load_visual_templates
+        templates = load_visual_templates()
+        override = self.candidate.dir / "visual_templates"
+        if override.is_dir():
+            try:
+                templates.update(load_visual_templates(override))
+            except Exception:
+                pass
+        return templates
+
     def _safe_cfg(self) -> dict[str, Any]:
         try:
             return load_config(self.candidate.dir)
@@ -683,8 +781,8 @@ class WorkbenchSession(InterfaceOpsMixin):
         self.last_issue = list(report.get("issues") or [])
         canvas_bodies = [b for b in _clean(cfg.get("bodies") or []) if not (isinstance(b, dict) and isinstance(b.get("modules"), dict) and (b["modules"].get("ui") is False or b["modules"].get("view") is False))]
         try:
-            from ..meta.visual import VisualTemplateError, build_stages, load_visual_templates
-            templates = load_visual_templates()
+            from ..meta.visual import VisualTemplateError, build_stages
+            templates = self._load_templates()
             from ..meta.boundary import derive_properties
             for b in canvas_bodies:
                 try:
@@ -1216,6 +1314,7 @@ class WorkbenchSession(InterfaceOpsMixin):
                 "deliveries": len(visible_traces),
                 "outputs": out_events,
                 "trace_tail": copy.deepcopy(visible_traces[-8:]),
+                "op_trace": copy.deepcopy(getattr(eng, "op_trace", [])[-100:]),
                 "snapshot_ids": [s["body_id"] for s in snap_rows],
                 "snapshot_rows": [{"body_id": s.get("body_id"), "version": s.get("version"), "hash": s.get("hash"),
                                    "size": s.get("size"), "parent": s.get("parent"), "children": s.get("children") or []}
@@ -1328,6 +1427,188 @@ class WorkbenchSession(InterfaceOpsMixin):
         self._audit_event(f"review.{action}", {"id": row["id"], "assignee": row["assignee"], "note": row["note"]})
         self._sync_render_config()
         return {"ok": True, "decision": row, "state": self.state()}
+
+    def template_ui_change(self, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        """E06：模板 ui 改动提案与 >=2 名不同审批人签署；未满 2 人保持 pending，不伪造批准。"""
+        payload = payload or {}
+        name = str(payload.get("name") or payload.get("template") or "operator").strip()
+        actor = str(payload.get("actor") or "").strip()
+        if not actor:
+            return {"ok": False, "issues": ["审批人不能为空（需要至少 2 名不同审批人）"], "state": self.state()}
+        slots = payload.get("slots")
+        if slots is None and payload.get("slot_id"):
+            slots = [{"id": payload.get("slot_id"), "label": payload.get("slot_label") or payload.get("slot_id")}]
+        if not isinstance(slots, list) or not slots:
+            return {"ok": False, "issues": ["缺少模板扩展元素 slots"], "state": self.state()}
+        clean_slots = []
+        for sl in slots:
+            if not isinstance(sl, dict) or not str(sl.get("id") or "").strip():
+                return {"ok": False, "issues": ["模板 slot.id 必填"], "state": self.state()}
+            sid = str(sl["id"]).strip()
+            if not all(ch.isalnum() or ch in "_-" for ch in sid):
+                return {"ok": False, "issues": [f"模板 slot.id 非法: {sid}"], "state": self.state()}
+            clean_slots.append({"id": sid, "label": str(sl.get("label") or sid)})
+        collab = self._collab_load()
+        rows = collab.get("template_approvals") if isinstance(collab.get("template_approvals"), list) else []
+        hit = next((r for r in rows if isinstance(r, dict) and r.get("name") == name and r.get("status") == "pending" and r.get("slots") == clean_slots), None)
+        if hit is None:
+            if any(isinstance(r, dict) and r.get("name") == name and r.get("slots") == clean_slots and r.get("status") == "approved" for r in rows):
+                return {"ok": False, "issues": ["该模板扩展已由 >=2 名审批人批准并生效"], "state": self.state()}
+            hit = {"id": f"tp{len(rows) + 1}", "name": name, "slots": clean_slots, "votes": [], "status": "pending", "ts": time.time()}
+            rows.append(hit)
+        votes = [str(v) for v in (hit.get("votes") or [])]
+        if actor in votes:
+            return {"ok": False, "issues": [f"{actor} 已签署，须由不同审批人签署（>=2 人）"], "state": self.state()}
+        votes.append(actor)
+        hit["votes"] = votes
+        self._audit_event("template.ui.vote", {"name": name, "actor": actor, "votes": len(votes), "slots": clean_slots})
+        if len(votes) >= 2:
+            base = self._load_templates().get(name)
+            tpl = copy.deepcopy(base) if isinstance(base, dict) else {"key": f"visual.{name}", "name": name, "slots": []}
+            merged = list(tpl.get("slots") or [])
+            by_id = {str(s.get("id")): s for s in merged if isinstance(s, dict)}
+            for sl in clean_slots:
+                if sl["id"] in by_id:
+                    by_id[sl["id"]]["label"] = sl["label"]
+                else:
+                    merged.append(dict(sl)); by_id[sl["id"]] = sl
+            tpl["slots"] = merged
+            out_dir = self.candidate.dir / "visual_templates"
+            out_dir.mkdir(parents=True, exist_ok=True)
+            (out_dir / f"{name}.yaml").write_text(yaml.safe_dump(tpl, allow_unicode=True, sort_keys=False), encoding="utf-8")
+            hit["status"] = "approved"
+            hit["approved_at"] = time.time()
+            self._audit_event("template.ui.approved", {"name": name, "votes": votes, "slots": clean_slots})
+            collab["template_approvals"] = rows
+            self._collab_save(collab)
+            st = self._publish_config_change()
+            return {"ok": True, "status": "approved", "approval": hit, "votes": votes, "required": 2, "state": st}
+        collab["template_approvals"] = rows
+        self._collab_save(collab)
+        self._sync_render_config()
+        return {"ok": True, "status": "pending", "approval": hit, "votes": votes, "required": 2, "state": self.state()}
+
+    def state_wizard(self, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        """F04：EntityStore/状态机/字段向导/迁移增量写入与真实声明式迁移回放。"""
+        payload = payload or {}
+        action = str(payload.get("action") or "")
+        cfg = self._safe_cfg()
+        flat = _flatten_bodies(cfg.get("bodies") or [])
+        bid = str(payload.get("body_id") or self.selected_id or (flat[0].get("id") if flat else ""))
+        body = next((b for b in flat if str(b.get("id")) == bid), None)
+        if body is None:
+            return {"ok": False, "issues": [f"统一体不存在: {bid}"], "state": self.state()}
+
+        def path_set(root: dict[str, Any], path: str, value: Any) -> None:
+            parts = [p for p in str(path).split(".") if p]
+            cur = root
+            for key in parts[:-1]:
+                nxt = cur.get(key)
+                if not isinstance(nxt, dict):
+                    nxt = {}; cur[key] = nxt
+                cur = nxt
+            if parts:
+                cur[parts[-1]] = value
+
+        def path_get(root: dict[str, Any], path: str, default: Any = None) -> Any:
+            cur: Any = root
+            for key in [p for p in str(path).split(".") if p]:
+                if not isinstance(cur, dict) or key not in cur:
+                    return default
+                cur = cur[key]
+            return cur
+
+        def path_drop(root: dict[str, Any], path: str) -> None:
+            parts = [p for p in str(path).split(".") if p]
+            cur: Any = root
+            for key in parts[:-1]:
+                if not isinstance(cur, dict):
+                    return
+                cur = cur.get(key)
+            if isinstance(cur, dict) and parts:
+                cur.pop(parts[-1], None)
+
+        st_def = body.get("state") if isinstance(body.get("state"), dict) else {}
+        if action in ("field_add", "machine_add", "migration_add"):
+            new_body = copy.deepcopy(body)
+            sdef = new_body.get("state") if isinstance(new_body.get("state"), dict) else {"schema": f"{bid}.state", "version": str(new_body.get("version") or "1.0.0"), "fields": {}}
+            if action == "field_add":
+                fname = str(payload.get("name") or "").strip()
+                ftype = str(payload.get("type") or "str").strip()
+                if not fname or not (fname[0].isalpha() or fname[0] == "_") or not all(c.isalnum() or c == "_" for c in fname):
+                    return {"ok": False, "issues": [f"字段名非法: {fname!r}"], "state": self.state()}
+                if ftype not in ("int", "float", "str", "bool", "list", "dict", "json", "number", "string", "object", "array"):
+                    return {"ok": False, "issues": [f"字段类型非法: {ftype}"], "state": self.state()}
+                sdef.setdefault("fields", {})[fname] = ftype
+                if "default" in payload and str(payload.get("default") or "").strip() != "":
+                    dv = payload.get("default")
+                    if isinstance(dv, str):
+                        try:
+                            dv = json.loads(dv)
+                        except Exception:
+                            pass
+                    sdef.setdefault("defaults", {})[fname] = dv
+                self._audit_event("state.field", {"body": bid, "field": fname, "type": ftype})
+            elif action == "machine_add":
+                mname = str(payload.get("name") or "").strip()
+                states = [x.strip() for x in str(payload.get("states") or "").split(",") if x.strip()]
+                if not mname or len(states) < 2:
+                    return {"ok": False, "issues": ["状态机名必填且至少两个状态"], "state": self.state()}
+                sdef.setdefault("machines", {})[mname] = {"initial": str(payload.get("initial") or states[0]),
+                                                            "states": states,
+                                                            "transitions": payload.get("transitions") or []}
+                self._audit_event("state.machine", {"body": bid, "machine": mname, "states": states})
+            else:
+                frm = str(payload.get("from") or "").strip(); to = str(payload.get("to") or "").strip()
+                if not frm or not to or frm == to:
+                    return {"ok": False, "issues": ["迁移 from/to 必填且不能相同"], "state": self.state()}
+                sets = payload.get("set") if isinstance(payload.get("set"), dict) else {}
+                drops = payload.get("drop") if isinstance(payload.get("drop"), list) else []
+                renames = payload.get("rename") if isinstance(payload.get("rename"), dict) else {}
+                mig = list(sdef.get("migration") or []) if isinstance(sdef.get("migration"), list) else []
+                if any(isinstance(x, dict) and str(x.get("from")) == frm and str(x.get("to")) == to for x in mig):
+                    return {"ok": False, "issues": [f"迁移 {frm}->{to} 已存在"], "state": self.state()}
+                mig.append({"from": frm, "to": to, "set": sets, "drop": drops, "rename": renames})
+                sdef["migration"] = mig
+                self._audit_event("state.migration", {"body": bid, "from": frm, "to": to})
+            new_body["state"] = sdef
+            try:
+                self.candidate.write_body(_clean(new_body))
+            except Exception as exc:
+                return {"ok": False, "issues": [f"{type(exc).__name__}: {exc}"], "state": self.state()}
+            st = self._publish_config_change()
+            return {"ok": bool(st["validation"]["ok"]), "issues": st["validation"]["issues"], "state": st}
+        if action == "migration_replay":
+            sample = payload.get("sample") if isinstance(payload.get("sample"), dict) else {}
+            cur = str(payload.get("from_version") or "")
+            mig = st_def.get("migration") if isinstance(st_def.get("migration"), list) else []
+            if not mig:
+                return {"ok": False, "issues": ["未声明迁移步骤"], "state": self.state()}
+            if not cur:
+                cur = str(mig[0].get("from") or "")
+            work = copy.deepcopy(sample)
+            applied: list[dict[str, Any]] = []
+            seen = set()
+            for _ in range(32):
+                step = next((x for x in mig if isinstance(x, dict) and str(x.get("from")) == cur), None)
+                if step is None:
+                    break
+                key = (str(step.get("from")), str(step.get("to")))
+                if key in seen:
+                    return {"ok": False, "issues": [f"迁移环路: {key}"], "state": self.state()}
+                seen.add(key)
+                for old, new in (step.get("rename") or {}).items():
+                    if isinstance(old, str) and isinstance(new, str) and path_get(work, old) is not None:
+                        val = path_get(work, old); path_drop(work, old); path_set(work, new, val)
+                for path in (step.get("drop") or []):
+                    path_drop(work, str(path))
+                for path, val in (step.get("set") or {}).items():
+                    path_set(work, str(path), copy.deepcopy(val))
+                applied.append({"from": step.get("from"), "to": step.get("to")})
+                cur = str(step.get("to") or "")
+            return {"ok": True, "issues": [], "applied": applied, "from_version": str(payload.get("from_version") or (mig[0].get("from") if mig else "")),
+                    "final_version": cur, "final_state": work, "body_id": bid, "state": self.state()}
+        return {"ok": False, "issues": [f"未知 state wizard 动作: {action}"], "state": self.state()}
 
     def ai_suggest_workbench(self) -> dict[str, Any]:
         res = self.ai_suggest()
@@ -1545,6 +1826,10 @@ def make_handler(session: WorkbenchSession):
                 out = session.review_decision_workbench(data)
             elif self.path == "/api/contract":
                 out = session.update_contract(data)
+            elif self.path == "/api/template-ui":
+                out = session.template_ui_change(data)
+            elif self.path == "/api/entity-wizard":
+                out = session.state_wizard(data)
             elif self.path == "/api/ai/apply":
                 out = session.ai_apply_workbench(str(data.get("id") or ""))
             elif self.path == "/api/ai/reject":

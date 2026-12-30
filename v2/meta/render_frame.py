@@ -21,7 +21,7 @@ from ..resources.visual_grammar import (
     PORT_FAMILY_LABELS, PORT_MARKERS, SEM_DASH, SEM_LABELS, BP_STYLE, FN_KEYWORDS,
     _as_list, _nonempty, _all_bodies, normalize_schema, schema_color, event_shape,
     port_family, sem_dash, fn_style, _derive_props, visual_profile,
-    _card_height, _overlap, _layout_top, _shape_points, link_particles, structure_primitives,
+    _card_height, _overlap, _layout_top, _shape_points, link_particles, structure_primitives, function_tags_primitives,
 )
 from ..core.compiler import MODULE_KEYS
 def _schema_list(cfg: dict[str, Any]) -> list[str]:
@@ -348,7 +348,7 @@ def _build_card(prims: dict[str, dict[str, Any]], bid: str, lay: dict[str, Any],
     py += 16.0
     _add(prims, f"{base}:fn", type="text", layer="cards", x=x + 12, y=py, text=f"fn: {b.get('fn') or '—'}", color=fs["accent"], size=10.5, weight="600")
     _add(prims, f"{base}:contract", type="text", layer="cards", x=x + w - 10, y=py + 1, text=f"◇ {fs['label']}"[:14], color=fs["accent"], size=8.5, align="right")
-    py += 22.0
+    py += 22.0 + (16.0 if function_tags_primitives(prims, base, b, x, py + 20, w - 24) else 0.0)
     timers = [t for t in _as_list(b.get("timer")) if isinstance(t, dict)]
     if timers:
         t0 = timers[0]

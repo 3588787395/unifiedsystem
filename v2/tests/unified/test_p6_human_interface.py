@@ -111,6 +111,54 @@ def test_workflow_backend_generate_review_test_audit_collab_ai_search_undo_layou
     an2 = s._ui_model()["anomalies"]
     assert any(a["code"] == "state_uninitialized" for a in an2.get("g2", []))
     assert any(a["code"] == "stream_disconnect" for a in an2.get("g2", []))
+    # FunctionTracer / 函数族 A-D / 加速十项（来自声明的 ui.functions 与真实 op_trace）
+    funcs = [
+        {"name": "rolling_var", "family": "B", "incremental": True, "cross_validated": True,
+         "implementation": "warmup+vectorized", "warmup": True, "zero_alloc": True, "paths": "research:factor.py;prod:factor.py", "iterations": 3},
+        {"name": "cross_rank", "family": "C", "view_source": "本统一体 V 槽", "incremental": False, "cross_validated": True, "implementation": "prealloc"},
+        {"name": "risk_parity", "family": "D", "implementation": "native", "iterations": 7},
+    ]
+    assert s.update_body("g1", {"params": {"limit": 9}, "modules": {"observe": True}, "ui": {"functions": funcs}})["ok"]
+    assert s.select("g1")["ok"]
+    assert s.run({"value": 3, "stream": "in", "tick": False})["ok"]
+    dbg = s._ui_model()["debug"]["F"]
+    tr = dbg["tracer"]
+    assert {f["family"] for f in tr["families"]} == {"B", "C", "D"}
+    assert len(tr["families"][0]["layers"]) == 4
+    assert len(tr["families"][0]["checklist"]) == 10
+    assert tr["families"][0]["incremental_hit"] is True and tr["families"][0]["cross_validated"] is True
+    assert tr["families"][1]["v_slot_source"] == "本统一体 V 槽"
+    assert tr["families"][2]["iterations"] == 7
+    assert tr["rows"] and tr["rows"][-1]["function"] == "rolling_var" and tr["rows"][-1]["family"] == "B"
+    assert "state_before" in tr["rows"][-1] and "state_after" in tr["rows"][-1] and "elapsed_ms" in tr["rows"][-1]
+    # E06 模板继承只读 + 模板 ui 改动 >=2 名不同审批人
+    t0 = s._ui_model()["inspector"]["template_info"]
+    assert t0["inherited_readonly"] is True and t0["required_approvals"] == 2
+    assert s.template_ui_change({"name": "operator", "actor": "alice", "slot_id": "risk_tag", "slot_label": "风险标签"})["status"] == "pending"
+    assert not (s.candidate.dir / "visual_templates/operator.yaml").exists()
+    badsame = s.template_ui_change({"name": "operator", "actor": "alice", "slot_id": "risk_tag", "slot_label": "风险标签"})
+    assert badsame["ok"] is False and "不同审批人" in badsame["issues"][0]
+    badempty = s.template_ui_change({"name": "operator", "actor": "", "slot_id": "risk_tag", "slot_label": "风险标签"})
+    assert badempty["ok"] is False
+    ok2 = s.template_ui_change({"name": "operator", "actor": "bob", "slot_id": "risk_tag", "slot_label": "风险标签"})
+    assert ok2["status"] == "approved" and ok2["votes"] == ["alice", "bob"]
+    assert (s.candidate.dir / "visual_templates/operator.yaml").is_file()
+    t1 = s._ui_model()["inspector"]["template_info"]
+    assert any(sl.get("id") == "risk_tag" for sl in t1["inherited"])
+    assert any(r["action"] == "template.ui.approved" for r in s.audit()["rows"])
+    # F04 EntityStore 字段向导 / 状态机 / 迁移回放
+    r = s.state_wizard({"action": "field_add", "body_id": "g1", "name": "risk", "type": "int", "default": "0"})
+    assert r["ok"] and next(b for b in s._safe_cfg()["bodies"] if b["id"] == "g1")["state"]["fields"]["risk"] == "int"
+    r = s.state_wizard({"action": "machine_add", "body_id": "g1", "name": "run_state", "states": "idle,running,done", "initial": "idle"})
+    assert r["ok"] and next(b for b in s._safe_cfg()["bodies"] if b["id"] == "g1")["state"]["machines"]["run_state"]["states"] == ["idle", "running", "done"]
+    r = s.state_wizard({"action": "migration_add", "body_id": "g1", "from": "1.0.0", "to": "1.0.1",
+                        "set": {"L.factor": 2}, "drop": ["L.legacy"], "rename": {"L.count": "L.hits"}})
+    assert r["ok"] and any(x.get("to") == "1.0.1" for x in next(b for b in s._safe_cfg()["bodies"] if b["id"] == "g1")["state"]["migration"])
+    rep = s.state_wizard({"action": "migration_replay", "body_id": "g1", "from_version": "1.0.0",
+                          "sample": {"L": {"count": 1, "legacy": True}}})
+    assert rep["ok"] and rep["final_version"] == "1.0.1"
+    assert rep["final_state"] == {"L": {"hits": 1, "factor": 2}}
+    assert len(rep["applied"]) == 1
 
 
 def test_real_browser_workflow_panels_search_ai_collab_and_layout(tmp_path):
@@ -329,6 +377,116 @@ def test_real_browser_workflow_panels_search_ai_collab_and_layout(tmp_path):
             page.wait_for_function("document.getElementById('rightbar').style.display === 'none'")
             page.click("#btn-toggle-right")
             page.wait_for_function("document.getElementById('rightbar').style.display !== 'none'")
+            # ---- 新批次：FunctionTracer / 模板继承审批 / State 向导 / 画布交互 ----
+            funcs = [{"name": "rolling_var", "family": "B", "incremental": True, "cross_validated": True,
+                      "implementation": "warmup+vectorized", "warmup": True, "zero_alloc": True,
+                      "paths": "research:factor.py;prod:factor.py"},
+                     {"name": "cross_rank", "family": "C", "view_source": "本统一体 V 槽", "cross_validated": True},
+                     {"name": "risk_parity", "family": "D", "implementation": "native", "iterations": 7}]
+            session.update_body("g1", {"params": {"limit": 9}, "modules": {"observe": True}, "ui": {"functions": funcs}})
+            session.select("g1")
+            page.wait_for_function("window.__wb.state().ui && window.__wb.state().selected==='g1'")
+            page.wait_for_function("window.__wb.state().prims.some(p=>p.id==='card:g1:fntag:0')")
+            ftag = page.evaluate("window.__wb.state().prims.find(p=>p.id==='card:g1:fntag:0')")
+            assert ftag and ftag.get("tag", "").startswith("fnfamily:") and ftag.get("body_id") == "g1"
+            page.click("#dev-tabs button[data-dev='F']")
+            page.wait_for_function("document.querySelector('#dev-content').textContent.includes('FunctionTracer')")
+            ftxt = page.locator("#dev-content").inner_text()
+            assert "B 窗口增量" in ftxt and "C 横截面" in ftxt and "D 约束优化" in ftxt and "PASS" in ftxt
+            r = session.run({"value": 3, "stream": "in", "tick": False})
+            assert r.get("ok") is True
+            page.wait_for_function("window.__wb.state().ui.debug.F.tracer.rows.length>0")
+            page.click("#dev-tabs button[data-dev='F']")
+            page.wait_for_function("document.querySelector('#dev-content').textContent.includes('elapsed=')")
+            assert "增量=✓" in page.locator("#dev-content").inner_text()
+            # 模板继承只读 + 真实两人审批
+            page.locator("#tpl-actor").evaluate("e=>{e.closest('details').open=true;}")
+            page.fill("#tpl-actor", "alice")
+            page.fill("#tpl-slot-id", "risk_tag")
+            page.fill("#tpl-slot-label", "风险标签")
+            page.click("#btn-tpl-propose")
+            page.wait_for_function("document.querySelector('#inspector').textContent.includes('1/2')")
+            page.locator("#tpl-actor").evaluate("e=>{e.closest('details').open=true;}")
+            page.fill("#tpl-actor", "bob")
+            page.fill("#tpl-slot-id", "risk_tag")
+            page.fill("#tpl-slot-label", "风险标签")
+            page.click("#btn-tpl-propose")
+            page.wait_for_function("document.querySelector('#inspector').textContent.includes('approved')")
+            assert any(sl.get("id") == "risk_tag" for sl in session._ui_model()["inspector"]["template_info"]["inherited"])
+            # State 向导：字段/状态机/迁移/回放
+            page.fill("#sw-field-name", "risk")
+            page.select_option("#sw-field-type", "int")
+            page.click("#btn-sw-field")
+            page.wait_for_function("Object.keys(window.__wb.state().ui.inspector.state_schema.fields||{}).includes('risk')")
+            page.fill("#sw-machine-name", "run_state")
+            page.fill("#sw-machine-states", "idle,running,done")
+            page.click("#btn-sw-machine")
+            page.wait_for_function("window.__wb.state().ui.inspector.state_schema.machines && window.__wb.state().ui.inspector.state_schema.machines.run_state")
+            page.fill("#sw-mig-from", "1.0.0"); page.fill("#sw-mig-to", "1.0.1")
+            page.fill("#sw-mig-set", '{"L.factor":2}')
+            page.click("#btn-sw-mig")
+            page.wait_for_function("Array.isArray(window.__wb.state().ui.inspector.state_schema.migration) && window.__wb.state().ui.inspector.state_schema.migration.length>0")
+            page.fill("#sw-replay-state", '{"L":{"count":1}}')
+            page.click("#btn-sw-replay")
+            page.wait_for_function("document.querySelector('#sw-result').textContent.includes('1.0.1')")
+            assert '"factor": 2' in page.locator("#sw-result").inner_text()
+            # 画布：缩放 5%-400%、小地图、速度/暂停、悬停提示、函数标签高亮、框选多选批量
+            page.select_option("#mode", "design")
+            page.wait_for_function("!document.querySelector('#mode-panel').classList.contains('open')")
+            vbox = page.locator("#viewport").bounding_box()
+            page.mouse.move(vbox["x"] + vbox["width"]/2, vbox["y"] + vbox["height"]/2)
+            for _ in range(36):
+                page.mouse.wheel(0, 4000)
+            page.wait_for_timeout(120)
+            assert page.evaluate("window.__wb.state().scale") <= 0.050001
+            for _ in range(72):
+                page.mouse.wheel(0, -4000)
+            page.wait_for_timeout(120)
+            assert page.evaluate("window.__wb.state().scale") >= 3.999
+            page.click("#btn-fit")
+            page.wait_for_timeout(150)
+            assert page.locator("#minimap").is_visible()
+            tx0 = page.evaluate("window.__wb.state().tx")
+            mbox = page.locator("#minimap").bounding_box()
+            page.mouse.click(mbox["x"] + mbox["width"] * 0.3, mbox["y"] + mbox["height"] * 0.3)
+            page.wait_for_timeout(100)
+            assert page.evaluate("window.__wb.state().tx") != tx0
+            page.evaluate("const s=document.getElementById('speed');s.value='2.5';s.dispatchEvent(new Event('input'))")
+            assert abs(page.evaluate("window.__wb.state().speed") - 2.5) < 1e-6
+            page.keyboard.press("Space")
+            page.wait_for_timeout(80)
+            assert page.evaluate("window.__wb.state().paused") is True
+            page.keyboard.press("Space")
+            page.wait_for_timeout(80)
+            assert page.evaluate("window.__wb.state().paused") is False
+            # 鼠标悬停显示 tooltip
+            gbox = page.locator("#viewport").bounding_box()
+            gsel = page.evaluate("window.__wb.state().ui.inspector.body.id")
+            card_pt = page.evaluate("""(bid)=>{const st=window.__wb.state();const p=st.prims.find(x=>x.id==='card:'+bid);const b=document.getElementById('viewport').getBoundingClientRect();const [sx,sy]=window.__wb.w2s(p.x+p.w/2,p.y+p.h/2);return [b.left+sx,b.top+sy];}""", gsel)
+            page.mouse.move(card_pt[0], card_pt[1])
+            page.wait_for_selector("#hover-tip", state="visible")
+            assert "body=" in page.locator("#hover-tip").inner_text()
+            # 点击函数族标签高亮上下游 3 秒
+            tag_pt = page.evaluate("""()=>{const st=window.__wb.state();const p=st.prims.find(x=>x.id==='card:g1:fntag:0');const b=document.getElementById('viewport').getBoundingClientRect();const [sx,sy]=window.__wb.w2s(p.x+8,p.y+7);return [b.left+sx,b.top+sy];}""")
+            page.mouse.click(tag_pt[0], tag_pt[1])
+            page.wait_for_function("window.__wb.state().highlight.includes('g1')")
+            assert "g1" in page.evaluate("window.__wb.state().highlight")
+            # 框选两个统一体并批量切换断点
+            pts = page.evaluate("""()=>{const st=window.__wb.state();const cs=st.prims.filter(p=>(p.id==='card:g1'||p.id==='card:g2')&&p.layer==='cards'&&p.w!=null);const b=document.getElementById('viewport').getBoundingClientRect();const xs=[],ys=[];cs.forEach(p=>{const [sx,sy]=window.__wb.w2s(p.x,p.y);xs.push(sx);ys.push(sy);const [sx2,sy2]=window.__wb.w2s(p.x+p.w,p.y+p.h);xs.push(sx2);ys.push(sy2);});return [b.left+Math.min(...xs)-8,b.top+Math.min(...ys)-8,b.left+Math.max(...xs)+8,b.top+Math.max(...ys)+8];}""")
+            page.mouse.move(pts[0], pts[1])
+            page.keyboard.down("Shift"); page.mouse.down(); page.mouse.move(pts[2], pts[3], steps=5); page.mouse.up(); page.keyboard.up("Shift")
+            page.wait_for_selector("#batch-bar.open")
+            mc = page.locator("#batch-count").inner_text()
+            assert int(mc) >= 2
+            page.click("#batch-bp")
+            page.wait_for_timeout(450)
+            bps = [b for b in session._safe_cfg()["bodies"] if (b.get("ui") or {}).get("breakpoint") is True]
+            assert len(bps) >= 2
+            page.click("#batch-clear")
+            page.wait_for_function("window.__wb.state().multi.length===0")
+            # 容器内子体展开为画布节点（右键/检查器插入子体后展开）
+            session.body_op("insert_child", "g1", {})
+            page.wait_for_function("window.__wb.state().prims.some(p=>p.id&&p.id.includes('g1.child.1'))", timeout=6000)
             assert not errors, errors
             browser.close()
     finally:

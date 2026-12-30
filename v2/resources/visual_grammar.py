@@ -271,7 +271,7 @@ def visual_profile(body: dict[str, Any]) -> dict[str, Any]:
 
 def _card_height(body: dict[str, Any], unfolded_children: int = 0) -> float:
     rows = max(1, max(len(_as_list(body.get("subscribe"))), len(_as_list(body.get("produce")))))
-    h = 46 + 18 + rows * 24 + 30 + 14 + 66 + 18 + 22 + 20 + 22 + 26
+    h = 46 + 18 + rows * 24 + 30 + 14 + 66 + 18 + 22 + 20 + 22 + 26 + functions_extra_height(body)
     if unfolded_children:
         h += 34 + 54 * unfolded_children
     return float(h)
@@ -471,3 +471,68 @@ def structure_primitives(ui: dict[str, Any], layout_info: dict[str, Any]) -> dic
         out[pid + ":t"] = {"id": pid + ":t", "type": "text", "layer": "overlay", "x": x + 8, "y": y + 7,
                            "text": f"{label}: {name}"[:20], "color": stroke, "size": 9.5, "weight": "600"}
     return out
+# ------------------------------------------------------------------ 函数族 A/B/C/D 与 FunctionTracer 辅助
+FAMILY_COLORS = {"A": "#38bdf8", "B": "#22c55e", "C": "#c084fc", "D": "#f59e0b", "?": "#94a3b8"}
+FAMILY_LABELS = {"A": "A 逐元素", "B": "B 窗口增量", "C": "C 横截面", "D": "D 约束优化", "?": "未归类"}
+FAMILY_KEYWORDS = {
+    "A": ("zscore", "z_score", "ma(", "ma_", "winsor", "tanh", "drawdown", "clip", "log", "rank_pct"),
+    "B": ("rolling", "ema", "vwap", "ewm", "welford", "delta", "cumsum", "window"),
+    "C": ("cross_", "industry_neutral", "size_neutral", "neutralize", "cross_section", "group_rank", "peer"),
+    "D": ("qp", "min_variance", "risk_parity", "cov_shrink", "constraint", "optimizer", "projection", "solver"),
+}
+
+
+def function_family(name: Any, explicit: Any = None) -> str:
+    if isinstance(explicit, str) and explicit.strip().upper() in ("A", "B", "C", "D"):
+        return explicit.strip().upper()
+    low = str(name or "").strip().lower()
+    for fam in ("D", "C", "B", "A"):
+        if any(k in low for k in FAMILY_KEYWORDS[fam]):
+            return fam
+    return "?"
+
+
+def normalize_functions(body: Any) -> list[dict[str, Any]]:
+    if not isinstance(body, dict):
+        return []
+    ui = body.get("ui") if isinstance(body.get("ui"), dict) else {}
+    raw = ui.get("functions") if isinstance(ui.get("functions"), list) else []
+    out: list[dict[str, Any]] = []
+    for item in raw:
+        if isinstance(item, str) and item.strip():
+            name = item.strip(); row = {}
+        elif isinstance(item, dict):
+            name = str(item.get("name") or item.get("fn") or "").strip(); row = item
+        else:
+            continue
+        if not name:
+            continue
+        fam = function_family(name, row.get("family"))
+        out.append({"name": name, "family": fam, "color": FAMILY_COLORS[fam],
+                    "label": f"{fam} {name}", "raw": row})
+    return out
+
+
+def functions_extra_height(body: Any) -> float:
+    return 16.0 if normalize_functions(body) else 0.0
+
+
+def function_tags_primitives(prims: dict[str, dict[str, Any]], base: str, body: Any,
+                             x: float, y: float, w: float) -> bool:
+    """在算段下方画函数族标签（颜色按 A/B/C/D，来自声明的 ui.functions，不伪造调用）。"""
+    funcs = normalize_functions(body)
+    if not funcs:
+        return False
+    cx = x + 12.0
+    for i, f in enumerate(funcs[:6]):
+        label = f["label"]
+        tw = max(34.0, min(88.0, len(label) * 5.8 + 10.0))
+        if cx + tw > x + w - 8:
+            break
+        prims[f"{base}:fntag:{i}"] = {"id": f"{base}:fntag:{i}", "type": "roundrect", "layer": "cards",
+                                      "x": cx, "y": y, "w": tw, "h": 14, "radius": 4, "fill": "#0b1220",
+                                      "stroke": f["color"], "width": 1.2, "content": label, "tag": f"fnfamily:{f['family']}", "body_id": body.get("id")}
+        prims[f"{base}:fntag:{i}:t"] = {"id": f"{base}:fntag:{i}:t", "type": "text", "layer": "cards",
+                                        "x": cx + 4, "y": y + 2, "text": label[:16], "color": f["color"], "size": 8.5}
+        cx += tw + 4.0
+    return True
