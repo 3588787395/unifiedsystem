@@ -70,7 +70,7 @@ def test_real_browser_shows_live_protocol_unified_body_panel_synced_with_edits(t
             errors = []
             page.on("pageerror", lambda exc: errors.append(str(exc)))
             page.goto(url)
-            page.wait_for_selector(".card")
+            page.wait_for_function("window.__renderPerf && window.__renderPerf.seq>=1")
             page.wait_for_function("document.querySelector('#protocol-panel').textContent.includes('8 体')")
             txt0 = page.locator("#protocol-panel").inner_text()
             assert "✅" in txt0 and "designer rev=" in txt0 and "scroll" not in txt0

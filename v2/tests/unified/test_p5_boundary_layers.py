@@ -87,7 +87,7 @@ def test_boundary_ui_shows_canvas_protocol_colorbody_life_nesting_and_properties
             browser = p.chromium.launch(headless=True, executable_path=chromium_path(), args=["--no-sandbox"])
             page = browser.new_page(); errors = []
             page.on("pageerror", lambda exc: errors.append(str(exc)))
-            page.goto(url); page.wait_for_selector(".card")
+            page.goto(url); page.wait_for_function("window.__renderPerf && window.__renderPerf.seq>=1")
             page.wait_for_function("document.querySelector('#boundary-panel').textContent.includes('协议汽泡')")
             # 嵌套顺序：无穷画布 > 协议汽泡 > 色身 > 生活环境
             assert page.locator("#boundary-canvas .boundary-protocol .boundary-color .boundary-life").count() == 1
@@ -96,9 +96,9 @@ def test_boundary_ui_shows_canvas_protocol_colorbody_life_nesting_and_properties
             assert "全部通过" in txt or "通过" in txt
             page.wait_for_function("document.querySelector('#bootstrap-panel').textContent.includes('B1 ✅')")
             assert "闭环通过" in page.locator("#bootstrap-panel").inner_text()
-            # 性质涌现展示在卡片上（化合价/方向/记忆/主动/稳定/角色）
-            card = page.locator('.card[data-id="g1"]')
-            assert "化合价" in card.inner_text() and "稳定" in card.inner_text()
+            # 性质涌现展示在渲染帧卡片图元上（化合价/方向/记忆/主动/稳定/角色）
+            props = page.evaluate("window.__wb.state().prims.find(p=>p.id==='card:g1:props')")
+            assert props and "化合价" in props["text"] and "稳定" in props["text"], props
             assert not errors, errors
             browser.close()
     finally:

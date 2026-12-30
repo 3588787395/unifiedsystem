@@ -89,50 +89,53 @@ def test_real_browser_workflow_panels_search_ai_collab_and_layout(tmp_path):
             errors = []
             page.on("pageerror", lambda exc: errors.append(str(exc)))
             page.goto(url)
-            page.wait_for_selector(".card")
+            page.wait_for_function("window.__renderPerf && window.__renderPerf.seq>=1")
+            page.wait_for_selector('#body-list .body-item[data-id="g1"]')
             # 生成面板：真实产物哈希 + 文件预览
             page.click("#btn-generate")
-            page.wait_for_function("document.querySelector('#wf-content').textContent.includes('生成产物')")
+            page.wait_for_function("document.querySelector('#wf-content').textContent.includes('artifact_hash')")
             txt = page.locator("#wf-content").inner_text()
             assert "artifact_hash" in txt and "sha256=" in txt
             # 审查面板：真实定义 diff / 风险
             session.update_body("g1", {"params": {"limit": 8}})
+            page.wait_for_timeout(250)
             page.click("#btn-review")
-            page.wait_for_function("document.querySelector('#wf-content').textContent.includes('审查')")
+            page.wait_for_function("document.querySelector('#wf-content').textContent.includes('modified g1')")
             rtxt = page.locator("#wf-content").inner_text()
             assert "modified g1" in rtxt and "生成 diff" in rtxt
             # 测试分层
-            page.click("#wf-test")
-            page.wait_for_function("document.querySelector('#wf-content').textContent.includes('测试分层')")
-            assert "单元快照往返" in page.locator("#wf-content").inner_text()
-            # 检查器：模块开关 + DSL/JSON 双向编辑真实写回候选
-            page.locator('.card[data-id="g1"]').dispatch_event("click")
+            page.click("#btn-test")
+            page.wait_for_function("document.querySelector('#wf-content').textContent.includes('单元快照往返')")
+            # 检查器：模块开关 + DSL 双向编辑真实写回候选
+            page.locator('.body-item[data-id="g1"]').click()
+            page.wait_for_function("document.querySelector('#inspector').textContent.includes('g1')")
             page.wait_for_selector("#mods-edit input[data-mod='observe']", state="attached")
             page.locator("#mods-edit").evaluate("e=>{e.closest('details').open=true;}")
             page.uncheck("#mods-edit input[data-mod='observe']")
             page.click("#btn-apply")
             page.wait_for_function("true")
-            page.wait_for_timeout(150)
+            page.wait_for_timeout(350)
             g1 = next(b for b in session.state()["bodies"] if b["id"] == "g1")
             assert g1["modules"]["observe"] is False
-            page.evaluate("()=>{const el=document.querySelector('#inp-dsl'); const o=JSON.parse(el.value); o.params={limit:6}; el.value=JSON.stringify(o,null,2);}")
+            page.evaluate("()=>{const el=document.querySelector('#inp-dsl'); el.value=el.value.replace(/limit: \\d+/, 'limit: 6');}")
             page.click("#btn-apply-dsl")
-            page.wait_for_timeout(200)
+            page.wait_for_timeout(500)
             assert next(b for b in session.state()["bodies"] if b["id"] == "g1")["params"]["limit"] == 6
             # 协作：添加评论真实出现在列表
-            page.click("#wf-collab")
+            page.click('#wf-tabs button[data-wf="collab"]')
             page.wait_for_selector("#c-text")
             page.fill("#c-body", "g1"); page.fill("#c-text", "浏览器评论")
             page.click("#c-add-comment")
             page.wait_for_function("document.querySelector('#wf-content').textContent.includes('浏览器评论')")
-            # AI：缺 ui 生成建议 → 点击拒绝
+            # AI：缺 ui/参数异常生成建议 → 点击拒绝
             session.update_body("g1", {"params": {"limit": 0}})
-            page.click("#wf-ai")
-            page.wait_for_selector("[data-ai-reject='ai-limit-g1']")
+            page.wait_for_timeout(300)
+            page.click('#wf-tabs button[data-wf="ai"]')
+            page.wait_for_selector("[data-ai-reject='ai-limit-g1']", timeout=6000)
             page.click("[data-ai-reject='ai-limit-g1']")
             page.wait_for_function("document.querySelector('#wf-content').textContent.includes('已拒绝：ai-limit-g1')")
             # 审计 + 筛选控件
-            page.click("#wf-audit")
+            page.click('#wf-tabs button[data-wf="audit"]')
             page.wait_for_selector("#audit-filter")
             assert "审计时间线" in page.locator("#wf-content").inner_text()
             # 命令面板 Ctrl+K 搜索并点击定位 body
@@ -141,10 +144,13 @@ def test_real_browser_workflow_panels_search_ai_collab_and_layout(tmp_path):
             page.fill("#search-input", "g2")
             page.wait_for_selector("#search-results .sr")
             page.locator("#search-results .sr").first.click()
-            assert session.state()["bodies"]
-            # 撤销/重做按钮真实改变候选
+            page.wait_for_timeout(400)
+            assert session.selected_id == "g2"
+            # 撤销/重做按钮真实改变候选（上次可撤销编辑为 AI 拒绝前的 limit=0 变更或 DSL）
             page.click("#btn-undo")
-            page.wait_for_function("!document.querySelector('.card[data-id=\"g1\"] .card h3') || true")
+            page.wait_for_function("document.querySelector('#toast').textContent.includes('已撤销')")
+            page.click("#btn-redo")
+            page.wait_for_function("document.querySelector('#toast').textContent.includes('已重做')")
             # 布局写入 localStorage + 服务端
             page.select_option("#mode", "review")
             page.wait_for_function("localStorage.getItem('wb-layout') && localStorage.getItem('wb-layout').includes('review')")

@@ -62,22 +62,21 @@ def test_real_browser_sse_sync_under_100ms_and_completion_panel(tmp_path):
             errors = []
             page.on("pageerror", lambda exc: errors.append(str(exc)))
             page.goto(url)
-            page.wait_for_selector(".card")
-            page.wait_for_function("window.__renderPerf && window.__renderPerf.seq >= 0")
-            # 完成六件事面板显示真实结果（2 顶层体 -> 全绿）
-            page.wait_for_function("document.querySelector('#completion-panel').textContent.includes('C6 ✅')")
+            page.wait_for_function("window.__renderPerf && window.__renderPerf.seq >= 1")
+            # 完成六件事面板显示真实结果（2 顶层体 -> 全绿；新页面自动触发一次 completion 并随 RenderFrame 下发）
+            page.wait_for_function("document.querySelector('#completion-panel').textContent.includes('C6 ✅')", timeout=15000)
             panel = page.locator("#completion-panel").inner_text()
             assert "全绿" in panel and all(c in panel for c in ("C1 ✅", "C2 ✅", "C3 ✅", "C4 ✅", "C5 ✅", "C6 ✅"))
-            # 配置变更事件 → SSE → DOM 渲染；测量事件时间戳到渲染完成的墙钟延迟 <100ms
+            # 配置变更事件 → RenderFrame SSE → Canvas/检查器；测量帧消费渲染耗时 <100ms
             seq0 = page.evaluate("window.__renderPerf.seq")
             session.update_body("g1", {"params": {"limit": 7}})
             page.wait_for_function(f"window.__renderPerf && window.__renderPerf.seq > {seq0}")
+            page.wait_for_function("window.__wb.state().ui.inspector.body.params.limit===7")
             perf = page.evaluate("window.__renderPerf")
             assert perf["latency_ms"] < 100, perf
             assert perf["render_ms"] < 100, perf
-            assert "limit=7" in page.locator('.card[data-id="g1"] .personal').inner_text()
-            # 变更已进 candidates 且再次触发 SSE 刷新完成面板仍全绿
-            page.wait_for_function("document.querySelector('#completion-panel').textContent.includes('全绿')")
+            # 变更已进 candidates 且再次触发 completion 刷新仍全绿
+            page.wait_for_function("document.querySelector('#completion-panel').textContent.includes('全绿')", timeout=15000)
             assert not errors, errors
             browser.close()
     finally:

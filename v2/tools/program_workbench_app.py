@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import math
 import queue
 import threading
 import time
@@ -29,6 +30,35 @@ from v2.runtime.program_spawn import spawn_program
 DEFAULT_PROGRAMS = Path(__file__).resolve().parent.parent / "resources" / "programs"
 HTML_PATH = Path(__file__).resolve().parent.parent / "ui" / "program_workbench.html"
 TERMINAL_PATH = Path(__file__).resolve().parent.parent / "ui" / "render_terminal.html"
+MODULE_KEYS = ("subscribe", "produce", "timer", "children", "snapshot", "persist", "observe",
+               "control", "migration", "ui", "view")
+MODULE_DEPS = {"view": ["produce", "ui"], "control": ["produce"], "timer": ["produce"],
+               "persist": ["snapshot"], "migration": ["snapshot"], "observe": ["subscribe"]}
+MODULE_IMPACT = {"ui": "关闭后该统一体不进入画布", "view": "关闭后不生成视图入口",
+                 "produce": "关闭后不能产出事件流", "subscribe": "关闭后不能接收事件",
+                 "timer": "关闭后无主动定时触发", "children": "关闭后不显示子体嵌套",
+                 "snapshot": "关闭后无法快照/恢复", "persist": "关闭后不持久化状态",
+                 "observe": "关闭后不计入运行时观测", "control": "关闭后无外部控制入口",
+                 "migration": "关闭后不参与折叠/提升等迁移"}
+
+
+def _json_safe(node: Any) -> Any:
+    """JSON 标准不允许 Infinity/NaN：SSE/HTTP 响应前转为字符串，避免浏览器 JSON.parse 失败。"""
+    if isinstance(node, float):
+        if math.isnan(node):
+            return "nan"
+        if math.isinf(node):
+            return "inf" if node > 0 else "-inf"
+        return node
+    if isinstance(node, dict):
+        return {str(k): _json_safe(v) for k, v in node.items()}
+    if isinstance(node, (list, tuple)):
+        return [_json_safe(x) for x in node]
+    return node
+
+
+def _json_dumps(node: Any) -> str:
+    return json.dumps(_json_safe(node), ensure_ascii=False, allow_nan=False)
 
 
 def _clean(node: Any) -> Any:
@@ -37,6 +67,19 @@ def _clean(node: Any) -> Any:
     if isinstance(node, dict):
         return {k: _clean(v) for k, v in node.items() if not str(k).startswith("_") and k != "source"}
     return node
+
+
+def _flatten_bodies(nodes: list[Any]) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+
+    def walk(items: list[Any]) -> None:
+        for b in items or []:
+            if isinstance(b, dict):
+                out.append(b)
+                walk(b.get("children") or [])
+
+    walk(nodes)
+    return out
 
 
 class WorkbenchSession(InterfaceOpsMixin):
@@ -53,12 +96,18 @@ class WorkbenchSession(InterfaceOpsMixin):
         self.changed_at_ms = 0.0
         self._subs: list[queue.Queue] = []
         self._sub_lock = threading.Lock()
+        self._state_lock = threading.RLock()
         self._completion_cache: dict[str, Any] | None = None
         self._completion_key: tuple[int, str] | None = None
+        self._last_generate_manifest: dict[str, Any] | None = None
         self._boundary_cache: dict[str, Any] | None = None
         self._boundary_key: tuple[int, str] | None = None
         self._render_rt: Any = None
         self.last_render_frame: dict[str, Any] = {"ops": [], "frame_no": 0, "revision": None}
+        self.selected_id: str | None = None
+        self._last_review: dict[str, Any] | None = None
+        self._last_test: dict[str, Any] | None = None
+        self._last_audit_limit: int = 40
         self._frame_subs: list[queue.Queue] = []
         self._frame_lock = threading.Lock()
         self._protocol_rt: Any = None
@@ -179,30 +228,260 @@ class WorkbenchSession(InterfaceOpsMixin):
             "test_requests": states.get("test_runner", {}).get("requests", 0),
         }
 
+    def _ui_model(self) -> dict[str, Any]:
+        """显示终端视图载荷：随 RenderFrame 同一 SSE 帧下发；浏览器不做业务/视觉推导。"""
+        report = self.candidate.validate()
+        ok = bool(report.get("ok"))
+        issues = [str(x) for x in (report.get("issues") or [])]
+        warnings = [str(x) for x in (report.get("warnings") or [])]
+        cfg = _clean(report.get("cfg") if ok else self._safe_cfg())
+        bodies = [b for b in (cfg.get("bodies") or []) if isinstance(b, dict)]
+        flat = _flatten_bodies(bodies)
+        ids = [str(b.get("id")) for b in flat if b.get("id")]
+        selected = str(self.selected_id or "")
+        if selected not in ids and not selected.startswith("protocol:"):
+            selected = ids[0] if ids else ""
+        sel_body = next((b for b in flat if str(b.get("id")) == selected), None)
+        try:
+            from ..meta.render_frame import (visual_profile, fn_style, PORT_FAMILY_LABELS, EVENT_SHAPE_LABELS,
+                                             PROFILES, SCHEMA_COLORS, EVENT_SHAPES, PORT_MARKERS, SEM_LABELS)
+            prof = visual_profile(sel_body) if sel_body else None
+        except Exception:
+            visual_profile = fn_style = None
+            PORT_FAMILY_LABELS = EVENT_SHAPE_LABELS = {}
+            PROFILES, SCHEMA_COLORS, EVENT_SHAPES, PORT_MARKERS, SEM_LABELS = {}, {}, {}, {}, {}
+            prof = None
+        streams = []
+        for s in cfg.get("streams") or []:
+            if isinstance(s, dict):
+                streams.append({"name": s.get("name"), "schema": s.get("schema") or "unknown",
+                                "payloadSemantics": s.get("payloadSemantics") or "snapshot",
+                                "backpressure": s.get("backpressure") or "block",
+                                "capacity": s.get("capacity"), "version": s.get("version")})
+        events = []
+        for e in cfg.get("events") or []:
+            if isinstance(e, dict):
+                events.append({"kind": e.get("kind") or e.get("name"), "category": e.get("category"),
+                               "streams": e.get("streams") or []})
+            elif isinstance(e, str):
+                events.append({"kind": e, "category": "Event", "streams": []})
+        modules = {k: True for k in MODULE_KEYS}
+        if sel_body and isinstance(sel_body.get("modules"), dict):
+            modules.update({k: bool(v) for k, v in sel_body["modules"].items()})
+        dep_warnings = []
+        impact = []
+        for m, deps in MODULE_DEPS.items():
+            if modules.get(m, True):
+                for d in deps:
+                    if not modules.get(d, True):
+                        dep_warnings.append(f"模块 {m} 依赖 {d}，但 {d} 已关闭")
+        for m, enabled in modules.items():
+            if not enabled:
+                impact.append(f"{m}: {MODULE_IMPACT.get(m, '关闭')}")
+        try:
+            protocols = self.protocols()
+        except Exception as exc:
+            protocols = {"ok": False, "error": f"{type(exc).__name__}: {exc}", "bodies": {}}
+        audit = self.audit(limit=self._last_audit_limit)
+        try:
+            collab = self._collab_load()
+        except Exception:
+            collab = {"comments": [], "tasks": [], "changesets": [], "lock": None}
+        runtime = self.runtime_view if isinstance(self.runtime_view, dict) else {}
+        status = {
+            "validation_ok": ok, "plan_hash": report.get("plan_hash"),
+            "artifact_hash": (self._last_generate or {}).get("artifact_hash") if isinstance(self._last_generate, dict) else None,
+            "publish_token": self.last_token, "change_seq": self.change_seq,
+            "runtime_ok": bool(runtime), "selected": selected,
+        }
+        completion = self._completion_cache if isinstance(self._completion_cache, dict) else {
+            "ok": None, "all_green": None, "checks": [], "note": "生活环境测试待运行"}
+        blocked_ids = [b.get("id") for b in flat if b.get("id") and any(str(b.get("id")) in i for i in issues)]
+        if issues and not blocked_ids:
+            blocked_ids = [b.get("id") for b in flat if b.get("id")]
+        boundary_status = {
+            "protocol_ok": ok, "issues": issues,
+            "blocked": blocked_ids,
+            "life_ok": completion.get("all_green") if isinstance(completion, dict) else None,
+        }
+        # 调试可视化 E/N/O/T/U/P/F：全部来自真实运行数据，未运行明确显示“—”。
+        outputs = runtime.get("outputs") if isinstance(runtime.get("outputs"), list) else []
+        trace_tail = runtime.get("trace_tail") if isinstance(runtime.get("trace_tail"), list) else []
+        counters = runtime.get("counters") if isinstance(runtime.get("counters"), dict) else {}
+        states = runtime.get("states") if isinstance(runtime.get("states"), dict) else {}
+        sel_state = states.get(selected) if isinstance(states.get(selected), dict) else {}
+        sel_counter = counters.get(selected) if isinstance(counters.get(selected), dict) else {}
+        ev_rows = []
+        for rec in trace_tail[-8:]:
+            if isinstance(rec, dict):
+                ev_rows.append({"kind": rec.get("kind"), "subject": rec.get("subject"),
+                                "status": "投递" if rec.get("deliveries") else "排队",
+                                "deliveries": len(rec.get("deliveries") or [])})
+        for out in outputs[:10]:
+            if isinstance(out, dict):
+                ev_rows.append({"kind": out.get("kind"), "subject": out.get("subject"), "status": "产出", "deliveries": 0})
+        timer_stats = runtime.get("timer") if isinstance(runtime.get("timer"), dict) else {}
+        timer_entries = runtime.get("timer_entries") if isinstance(runtime.get("timer_entries"), list) else []
+        selected_ports = []
+        if sel_body:
+            for direction, key in (("subscribe", "subscribe"), ("produce", "produce")):
+                for p in sel_body.get(key) or []:
+                    if isinstance(p, dict):
+                        sc = next((s for s in streams if s.get("name") == p.get("stream")), {}) or {}
+                        selected_ports.append({"direction": direction, "stream": p.get("stream"),
+                                               "backpressure": p.get("backpressure") or sc.get("backpressure") or "block",
+                                               "schema": sc.get("schema") or p.get("schema") or "unknown",
+                                               "semantics": sc.get("payloadSemantics") or "snapshot"})
+        debug_rows = []
+        for out in outputs[:12]:
+            if isinstance(out, dict):
+                debug_rows.append({"fn": out.get("fn") or "—", "kind": out.get("kind") or "—",
+                                   "subject": out.get("subject") or "—", "elapsed_ms": out.get("elapsed_ms", "—")})
+        debug = {
+            "E": {"rows": ev_rows, "note": "事件全链路：trace_tail/outputs（真实运行）"},
+            "N": {"loop_count": runtime.get("loop_count", "—"), "rounds": runtime.get("rounds", "—"),
+                  "deliveries": runtime.get("deliveries", "—"), "graph_version": runtime.get("graph_version", "—"),
+                  "plan_hash": runtime.get("plan_hash", "—"), "timer": timer_stats},
+            "O": {"fn": sel_body.get("fn") if sel_body else "—", "state": sel_state, "counters": sel_counter},
+            "T": {"stats": timer_stats, "entries": timer_entries},
+            "U": {"slots": sel_state.get("six") if isinstance(sel_state.get("six"), dict) else {k: sel_state.get(k, "—") for k in ("L", "E", "C", "B", "S", "V")},
+                  "state_bytes": len(json.dumps(sel_state, ensure_ascii=False)) if sel_state else "—"},
+            "P": {"ports": selected_ports, "families": PORT_FAMILY_LABELS, "markers": {"A": "circle", "B": "triangle", "C": "square", "D": "diamond", "E": "hex", "F": "eye", "G": "chevron", "H": "double_square", "I": "cross"}},
+            "F": {"fn": sel_body.get("fn") if sel_body else "—", "fn_style": fn_style(sel_body.get("fn")) if sel_body and fn_style else {},
+                  "rows": debug_rows, "note": "fn 调用轨迹：来自运行时 outputs"},
+            "ENOT_UPF": {"E": "事件", "N": "引擎", "O": "统一体", "T": "定时器", "U": "六槽", "P": "端口", "F": "函数"},
+        }
+        # AI 建议轻量镜像（不递归调用 state）。
+        ai_sugs = []
+        for b in flat:
+            bid = b.get("id")
+            if not b.get("ui"):
+                ai_sugs.append({"id": f"ai-ui-{bid}", "title": f"为 {bid} 补充 UI 描述", "reason": "ui 必填", "body_id": bid})
+            limit = (b.get("params") or {}).get("limit") if isinstance(b.get("params"), dict) else None
+            if isinstance(limit, (int, float)) and limit <= 0:
+                ai_sugs.append({"id": f"ai-limit-{bid}", "title": f"将 {bid} 的 limit 调整为 8", "reason": "窗口参数必须为正", "body_id": bid})
+            mods = b.get("modules") if isinstance(b.get("modules"), dict) else {}
+            if mods.get("view") is True and mods.get("produce") is False:
+                ai_sugs.append({"id": f"ai-mod-{bid}", "title": f"为 {bid} 打开 produce 模块", "reason": "view 依赖 produce", "body_id": bid})
+        if not ok:
+            ai_sugs.append({"id": "ai-validate", "title": "按校验问题生成候选修正", "reason": "当前候选校验未通过", "body_id": None})
+        ai_sugs = [s for s in ai_sugs if s["id"] not in getattr(self, "_rejected_ai", set())]
+        body_index = []
+        for b in bodies:
+            bid = str(b.get("id"))
+            prof_i = visual_profile(b) if visual_profile else {}
+            body_index.append({"id": bid, "title": (b.get("ui") or {}).get("title") or bid,
+                               "role": prof_i.get("role"), "class": prof_i.get("class"),
+                               "shape": prof_i.get("shape"), "color": prof_i.get("border"),
+                               "label": prof_i.get("label"), "glyph": prof_i.get("glyph") or "●", "fn": str(b.get("fn") or "—"),
+                               "pos": b.get("pos") if isinstance(b.get("pos"), dict) else None,
+                               "blocked": bid in boundary_status["blocked"]})
+        legend = {
+            "profiles": [{"class": k, "label": v["label"], "shape": v["shape"], "glyph": v["glyph"],
+                          "border": v["border"], "accent": v["accent"]} for k, v in PROFILES.items()],
+            "schemas": [{"name": k, "color": v, "schema": k} for k, v in SCHEMA_COLORS.items()],
+            "events": [{"kind": k, "shape": v} for k, v in EVENT_SHAPES.items()],
+            "ports": [{"family": k, "label": PORT_FAMILY_LABELS.get(k, k), "marker": PORT_MARKERS.get(k, "circle")} for k in ("A", "B", "C", "D", "E", "F", "G", "H", "I")],
+            "sem": [{"name": k, "dash": v} for k, v in SEM_LABELS.items()],
+        }
+        inspector = {
+            "kind": "protocol" if selected.startswith("protocol:") else ("body" if sel_body else "none"),
+            "id": selected or None, "body": _clean(sel_body) if sel_body else None,
+            "modules": modules, "module_keys": list(MODULE_KEYS), "module_deps": MODULE_DEPS,
+            "module_impact": MODULE_IMPACT, "dependency_warnings": dep_warnings, "disable_impact": impact,
+            "streams": streams, "events": events, "visual": prof,
+            "state_schema": (sel_body.get("state") if isinstance(sel_body, dict) and isinstance(sel_body.get("state"), dict)
+                             else {"schema": "", "version": (sel_body or {}).get("version", "1.0.0")}),
+            "dsl": yaml.safe_dump(sel_body, allow_unicode=True, sort_keys=False) if sel_body else "",
+            "protocol": (protocols.get("bodies") or {}).get(selected.split(":", 1)[1]) if selected.startswith("protocol:") else None,
+            "stage_view": None,
+        }
+        try:
+            if sel_body:
+                from ..meta.visual import build_stages, load_visual_templates
+                templates = load_visual_templates()
+                inspector["stage_view"] = build_stages(sel_body, templates, runtime, issues, ok)
+        except Exception as exc:
+            inspector["stage_view"] = {"error": f"{type(exc).__name__}: {exc}"}
+        try:
+            layout_path = Path(self.candidate.dir) / "layout.json"
+            layout_data = json.loads(layout_path.read_text(encoding="utf-8")) if layout_path.is_file() else {}
+        except Exception:
+            layout_data = {}
+        workflow = {
+            "issues": {"validation": {"ok": ok, "issues": issues, "warnings": warnings, "plan_hash": report.get("plan_hash")},
+                       "completion": completion, "boundary": boundary_status},
+            "tests": self._last_test or {"ok": None, "layers": [], "note": "尚未运行测试分层"},
+            "definition_diff": self._last_review or {"ok": None, "definition_diff": [], "generate_diff": [], "risks": [], "note": "尚未运行审查"},
+            "generate": self._last_generate or {"ok": None, "note": "尚未生成"},
+            "timers": {"runtime": timer_stats, "entries": timer_entries,
+                       "plan": (self._plan_view(report).get("timers") if ok else [])},
+            "snapshots": {"runtime_ids": runtime.get("snapshot_ids") or [],
+                          "versions": [{"id": b.get("id"), "version": (b.get("state") or {}).get("version") if isinstance(b.get("state"), dict) else b.get("version")} for b in flat]},
+            "audit": audit,
+            "collab": collab,
+            "ai": {"suggestions": ai_sugs, "rejected": sorted(getattr(self, "_rejected_ai", set()))},
+            "search": {"note": "Ctrl+K 调用 /api/search"},
+        }
+        return {
+            "frame_title": "统一体可视化工作台 · RenderFrame 终端",
+            "selected": selected or None,
+            "inspector": inspector,
+            "bodies": body_index,
+            "streams": streams,
+            "events": events,
+            "validation": {"ok": ok, "issues": issues, "warnings": warnings, "plan_hash": report.get("plan_hash")},
+            "completion": completion,
+            "boundary": boundary_status,
+            "protocols": protocols,
+            "bootstrap": self.bootstrap(),
+            "engine": {
+                "loop_count": runtime.get("loop_count", "—"), "rounds": runtime.get("rounds", "—"),
+                "deliveries": runtime.get("deliveries", "—"), "graph_version": runtime.get("graph_version", "—"),
+                "timer": timer_stats, "outputs": outputs[:8], "plan_hash": runtime.get("plan_hash", "—"),
+                "trace_tail": trace_tail[-6:], "snapshot_ids": runtime.get("snapshot_ids") or [],
+            },
+            "debug": debug,
+            "workflow": workflow,
+            "legend": legend,
+            "status": status,
+            "layout": layout_data,
+            "modules": {"keys": list(MODULE_KEYS), "deps": MODULE_DEPS, "impact": MODULE_IMPACT},
+        }
+
+    def select(self, body_id: str | None) -> dict[str, Any]:
+        self.selected_id = str(body_id or "") or None
+        self._sync_render_config()
+        return {"ok": True, "selected": self.selected_id, "frame": self.last_render_frame}
+
     def _sync_render_config(self) -> None:
         try:
             from ..meta.meta_runtime import MetaRuntime
             if self._render_rt is None:
                 self._render_rt = MetaRuntime()
             cfg = _clean(self._safe_cfg())
+            ui = self._ui_model()
             res = self._render_rt.apply({"kind": "ConfigChanged",
-                                         "payload": {"config": cfg, "change_id": self.change_seq}})
+                                         "payload": {"config": cfg, "change_id": self.change_seq,
+                                                     "ui": ui, "runtime": self.runtime_view,
+                                                     "problems": ui.get("validation", {}).get("issues") or self.last_issue}})
             if res.get("frame"):
                 self._deliver_frame(res["frame"])
-        except Exception:
-            pass
+        except Exception as exc:
+            self.last_render_frame = {**self.last_render_frame, "ui_error": f"{type(exc).__name__}: {exc}"}
 
     def _sync_render_runtime(self) -> None:
         try:
             if self._render_rt is None:
                 return
+            ui = self._ui_model()
             res = self._render_rt.apply({"kind": "RuntimeEvent",
                                          "payload": {"runtime": self.runtime_view, "problems": self.last_issue,
-                                                     "change_id": self.change_seq}})
+                                                     "change_id": self.change_seq, "ui": ui}})
             if res.get("frame"):
                 self._deliver_frame(res["frame"])
-        except Exception:
-            pass
+        except Exception as exc:
+            self.last_render_frame = {**self.last_render_frame, "ui_error": f"{type(exc).__name__}: {exc}"}
 
     def subscribe(self) -> queue.Queue:
         q: queue.Queue = queue.Queue(maxsize=16)
@@ -216,15 +495,16 @@ class WorkbenchSession(InterfaceOpsMixin):
                 self._subs.remove(q)
 
     def completion(self) -> dict[str, Any]:
-        report = self.candidate.validate()
-        key = (self.change_seq, str(report.get("plan_hash") or ""))
-        if self._completion_cache is not None and self._completion_key == key:
-            return self._completion_cache
-        from ..meta.completion import six_checks
-        data = six_checks(self.candidate.dir, programs_dir=self.programs_dir)
-        self._completion_cache = data
-        self._completion_key = key
-        return data
+        with self._state_lock:
+            report = self.candidate.validate()
+            key = (self.change_seq, str(report.get("plan_hash") or ""))
+            if self._completion_cache is not None and self._completion_key == key:
+                return self._completion_cache
+            from ..meta.completion import six_checks
+            data = six_checks(self.candidate.dir, programs_dir=self.programs_dir)
+            self._completion_cache = data
+            self._completion_key = key
+            return data
 
     def bootstrap(self) -> dict[str, Any]:
         if getattr(self, "_bootstrap_cache", None) is None:
@@ -243,7 +523,24 @@ class WorkbenchSession(InterfaceOpsMixin):
         self._boundary_key = key
         return data
 
+    def _invalidate_results(self) -> None:
+        """配置真实变化后，旧生成/审查/测试/完成度结果失效，避免继续展示旧绿灯。"""
+        self._last_generate = None
+        self._last_review = None
+        self._last_test = None
+        self._completion_cache = None
+        self._boundary_cache = None
+
+    def _publish_config_change(self) -> dict[str, Any]:
+        with self._state_lock:
+            self._invalidate_results()
+            return self._publish_change_locked()
+
     def _publish_change(self) -> dict[str, Any]:
+        with self._state_lock:
+            return self._publish_change_locked()
+
+    def _publish_change_locked(self) -> dict[str, Any]:
         self._ensure_ui()
         self._audit_event("change", {"seq": self.change_seq + 1})
         with self._sub_lock:
@@ -252,9 +549,9 @@ class WorkbenchSession(InterfaceOpsMixin):
             # 全链路延迟窗口（不缩窄 <100ms 口径）。
             self.changed_at_ms = time.time() * 1000.0
             st = self.state()
-            # 先同步渲染帧与 8 协议统一体，再广播 SSE，避免客户端刷新时读到旧 revision。
-            self._sync_render_config()
+            # 先驱动 8 协议统一体级联，再生成包含最新协议状态的渲染帧，最后广播 SSE。
             self._sync_protocol_config()
+            self._sync_render_config()
             st["changed_at_ms"] = self.changed_at_ms
             msg = {"type": "state", "seq": self.change_seq, "event_ts_ms": self.changed_at_ms, "state": st}
             for q in list(self._subs):
@@ -381,7 +678,7 @@ class WorkbenchSession(InterfaceOpsMixin):
         else:
             data = {"name": name, "text": str(payload.get("text") or "便签"), "pos": payload.get("pos") or {"x": 100, "y": 100}}
         target.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
-        st = self._publish_change()
+        st = self._publish_config_change()
         return {"ok": True, "issues": [], "artifact": {"kind": kind, "name": name}, "state": st}
 
     # ------------------------------------------------------------ 卡片右键操作
@@ -441,7 +738,7 @@ class WorkbenchSession(InterfaceOpsMixin):
             body["ui"] = ui
             self._write_body_tree(root)
             self._log_refactor(op, body_id, folded=ui["folded"], replay_compatible=True)
-            return {"ok": True, "issues": [], "detail": {"folded": ui["folded"]}, "state": self._publish_change()}
+            return {"ok": True, "issues": [], "detail": {"folded": ui["folded"]}, "state": self._publish_config_change()}
         if op in ("disable", "enable", "toggle_disabled"):
             ui = dict(body.get("ui") or {})
             dis = bool(ui.get("disabled"))
@@ -449,7 +746,7 @@ class WorkbenchSession(InterfaceOpsMixin):
             body["ui"] = ui
             self._write_body_tree(root)
             self._log_refactor(op, body_id, disabled=ui["disabled"])
-            return {"ok": True, "issues": [], "detail": {"disabled": ui["disabled"]}, "state": self._publish_change()}
+            return {"ok": True, "issues": [], "detail": {"disabled": ui["disabled"]}, "state": self._publish_config_change()}
         if op == "copy":
             idx = 1
             existing_ids = set()
@@ -480,7 +777,7 @@ class WorkbenchSession(InterfaceOpsMixin):
                             "y": float((body.get("pos") or {}).get("y", 80)) + 40}
             self._write_body_tree(clone)
             self._log_refactor("copy", body_id, copy_id=new_id, replay_compatible=True)
-            return {"ok": True, "issues": [], "detail": {"copy_id": new_id}, "state": self._publish_change()}
+            return {"ok": True, "issues": [], "detail": {"copy_id": new_id}, "state": self._publish_config_change()}
         if op == "promote":
             idx = 1
             existing_ids = {b.get("id") for b in bodies if isinstance(b, dict)}
@@ -510,7 +807,7 @@ class WorkbenchSession(InterfaceOpsMixin):
                 self._write_body_tree(root)
             self._log_refactor("promote", body_id, parent=new_id, semantic_diff="内聚为纯组织复合体（forward_map 等价）",
                                replay_compatible=True)
-            return {"ok": True, "issues": [], "detail": {"promoted_id": new_id}, "state": self._publish_change()}
+            return {"ok": True, "issues": [], "detail": {"promoted_id": new_id}, "state": self._publish_config_change()}
         if op == "demote":
             kids = [k for k in (body.get("children") or []) if isinstance(k, dict)]
             if not kids:
@@ -527,7 +824,7 @@ class WorkbenchSession(InterfaceOpsMixin):
                 self._write_body_tree(root)
             self._log_refactor("demote", body_id, children=[k.get("id") for k in kids],
                                semantic_diff="解耦子体回顶层统一体，保留原契约", replay_compatible=True)
-            return {"ok": True, "issues": [], "detail": {"children": [k.get("id") for k in kids]}, "state": self._publish_change()}
+            return {"ok": True, "issues": [], "detail": {"children": [k.get("id") for k in kids]}, "state": self._publish_config_change()}
         if op == "insert_child":
             kids = list(body.get("children") or [])
             n = len(kids) + 1
@@ -544,7 +841,7 @@ class WorkbenchSession(InterfaceOpsMixin):
             body["ui"] = ui
             self._write_body_tree(root)
             self._log_refactor("insert_child", body_id, child_id=cid)
-            return {"ok": True, "issues": [], "detail": {"child_id": cid}, "state": self._publish_change()}
+            return {"ok": True, "issues": [], "detail": {"child_id": cid}, "state": self._publish_config_change()}
         return {"ok": False, "issues": [f"未知卡片操作: {op}"], "state": self.state()}
 
     # ------------------------------------------------------------ 编辑/动作
@@ -562,7 +859,7 @@ class WorkbenchSession(InterfaceOpsMixin):
             self.candidate.write_body(_clean(body))
         except Exception as exc:
             return {"ok": False, "issues": [f"{type(exc).__name__}: {exc}"], "state": self.state()}
-        st = self._publish_change()
+        st = self._publish_config_change()
         return {"ok": st["validation"]["ok"], "issues": st["validation"]["issues"], "state": st}
 
     @staticmethod
@@ -620,6 +917,10 @@ class WorkbenchSession(InterfaceOpsMixin):
             body.setdefault("ui", {}).update(patch["ui"])
         if isinstance(patch.get("modules"), dict):
             body.setdefault("modules", {}).update(patch["modules"])
+        if isinstance(patch.get("subscribe"), list):
+            body["subscribe"] = copy.deepcopy(patch["subscribe"])
+        if isinstance(patch.get("produce"), list):
+            body["produce"] = copy.deepcopy(patch["produce"])
         if "timer" in patch and isinstance(patch["timer"], list):
             body["timer"] = patch["timer"]
         if "state" in patch and isinstance(patch["state"], dict):
@@ -641,7 +942,7 @@ class WorkbenchSession(InterfaceOpsMixin):
             self.candidate.write_body(body)
         except Exception as exc:
             return {"ok": False, "issues": [f"{type(exc).__name__}: {exc}"], "state": self.state()}
-        st = self._publish_change()
+        st = self._publish_config_change()
         out = {"ok": st["validation"]["ok"], "issues": st["validation"]["issues"], "state": st}
         if merged:
             out["merged"] = True
@@ -676,7 +977,7 @@ class WorkbenchSession(InterfaceOpsMixin):
         import shutil
         if target.is_dir():
             shutil.rmtree(target)
-        st = self._publish_change()
+        st = self._publish_config_change()
         return {"ok": st["validation"]["ok"], "issues": st["validation"]["issues"], "state": st}
 
     def run(self, payload: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -742,9 +1043,14 @@ class WorkbenchSession(InterfaceOpsMixin):
         except Exception as exc:
             return {"ok": False, "issues": [f"{type(exc).__name__}: {exc}"], "state": self.state()}
         self._sync_render_runtime()
-        return {"ok": True, "issues": [], "state": self._publish_change()}
+        # 运行样本只推进运行时视图（RuntimeEvent 帧），不是配置变更：不改 change_seq、不重建检查器输入、不使生成/测试结果失效。
+        return {"ok": True, "issues": [], "state": self.state()}
 
     def publish(self) -> dict[str, Any]:
+        with self._state_lock:
+            return self._publish_locked()
+
+    def _publish_locked(self) -> dict[str, Any]:
         try:
             res = self.candidate.publish()
         except Exception as exc:
@@ -755,10 +1061,14 @@ class WorkbenchSession(InterfaceOpsMixin):
         self.candidate = self.txn.begin()
         self.runtime = None
         self.runtime_view = {}
-        st = self._publish_change()
+        st = self._publish_config_change()
         return {"ok": True, "issues": [], "state": st}
 
     def rollback(self, token: str | None = None) -> dict[str, Any]:
+        with self._state_lock:
+            return self._rollback_locked(token)
+
+    def _rollback_locked(self, token: str | None = None) -> dict[str, Any]:
         token = token or self.last_token
         if not token:
             return {"ok": False, "issues": ["无可回滚 token"], "state": self.state()}
@@ -770,7 +1080,7 @@ class WorkbenchSession(InterfaceOpsMixin):
         self.runtime = None
         self.runtime_view = {}
         self.last_token = None
-        return {"ok": bool(res.get("ok")), "issues": [], "state": self._publish_change()}
+        return {"ok": bool(res.get("ok")), "issues": [], "state": self._publish_config_change()}
 
 
 
@@ -791,28 +1101,47 @@ class WorkbenchSession(InterfaceOpsMixin):
         return self.upsert_body(data)
 
     def generate_workbench(self) -> dict[str, Any]:
-        return self.generate_preview()
+        res = self.generate_preview()
+        if res.get("ok"):
+            self._last_generate = {k: v for k, v in res.items() if k != "state"}
+        self._sync_render_config()
+        return res
 
     def review_workbench(self) -> dict[str, Any]:
-        return self.review()
+        res = self.review()
+        self._last_review = {k: v for k, v in res.items() if k != "state"}
+        self._sync_render_config()
+        return res
 
     def test_workbench(self) -> dict[str, Any]:
-        return self.test_layers()
+        res = self.test_layers()
+        self._last_test = {k: v for k, v in res.items() if k != "state"}
+        self._sync_render_config()
+        return res
 
     def audit_workbench(self, action: str | None = None) -> dict[str, Any]:
-        return self.audit(action)
+        res = self.audit(action, limit=self._last_audit_limit)
+        self._sync_render_config()
+        return res
 
     def collab_workbench(self, payload: dict[str, Any] | None = None) -> dict[str, Any]:
-        return self.collab(payload)
+        res = self.collab(payload)
+        self._sync_render_config()
+        return res
 
     def ai_suggest_workbench(self) -> dict[str, Any]:
-        return self.ai_suggest()
+        res = self.ai_suggest()
+        return res
 
     def ai_apply_workbench(self, sid: str) -> dict[str, Any]:
-        return self.ai_apply(sid)
+        res = self.ai_apply(sid)
+        self._sync_render_config()
+        return res
 
     def ai_reject_workbench(self, sid: str) -> dict[str, Any]:
-        return self.ai_reject(sid)
+        res = self.ai_reject(sid)
+        self._sync_render_config()
+        return res
 
     def search_workbench(self, q: str) -> dict[str, Any]:
         return self.search(q)
@@ -842,7 +1171,7 @@ def make_handler(session: WorkbenchSession):
                 # 浏览器关闭/服务关闭时迟到连接：客户端已断开，不向日志打异常栈
                 pass
         def _json(self, data: Any, code: int = 200) -> None:
-            self._send(code, json.dumps(data, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+            self._send(code, _json_dumps(data).encode("utf-8"), "application/json; charset=utf-8")
         def _read(self) -> dict[str, Any]:
             n = int(self.headers.get("Content-Length") or 0)
             raw = self.rfile.read(n) if n else b"{}"
@@ -865,12 +1194,12 @@ def make_handler(session: WorkbenchSession):
                 q = session.subscribe_frames()
                 try:
                     init = {"frame": session.last_render_frame or {"ops": [], "frame_no": 0}}
-                    self.wfile.write(("data: " + json.dumps(init, ensure_ascii=False) + "\n\n").encode("utf-8"))
+                    self.wfile.write(("data: " + _json_dumps(init) + "\n\n").encode("utf-8"))
                     self.wfile.flush()
                     while True:
                         try:
                             msg = q.get(timeout=15)
-                            payload = "data: " + json.dumps(msg, ensure_ascii=False) + "\n\n"
+                            payload = "data: " + _json_dumps(msg) + "\n\n"
                         except queue.Empty:
                             payload = ": keepalive\n\n"
                         self.wfile.write(payload.encode("utf-8"))
@@ -882,7 +1211,14 @@ def make_handler(session: WorkbenchSession):
             elif self.path == "/api/state":
                 self._json(session.state())
             elif self.path == "/api/completion":
-                self._json(session.completion())
+                try:
+                    with session._state_lock:
+                        data = session.completion()
+                        session._sync_render_config()
+                except Exception as exc:
+                    data = {"ok": False, "all_green": False, "checks": [],
+                            "error": f"{type(exc).__name__}: {exc}"}
+                self._json(data)
             elif self.path == "/api/boundary":
                 self._json(session.boundary())
             elif self.path == "/api/bootstrap":
@@ -919,12 +1255,12 @@ def make_handler(session: WorkbenchSession):
                 try:
                     initial = {"type": "state", "seq": session.change_seq,
                                "event_ts_ms": session.changed_at_ms or time.time() * 1000.0, "state": session.state()}
-                    self.wfile.write(("data: " + json.dumps(initial, ensure_ascii=False) + "\n\n").encode("utf-8"))
+                    self.wfile.write(("data: " + _json_dumps(initial) + "\n\n").encode("utf-8"))
                     self.wfile.flush()
                     while True:
                         try:
                             msg = q.get(timeout=15)
-                            payload = "data: " + json.dumps(msg, ensure_ascii=False) + "\n\n"
+                            payload = "data: " + _json_dumps(msg) + "\n\n"
                         except queue.Empty:
                             payload = ": keepalive\n\n"
                         self.wfile.write(payload.encode("utf-8"))
@@ -944,6 +1280,8 @@ def make_handler(session: WorkbenchSession):
                     out = session.update_body(str(data["id"]), data.get("patch") or {})
                 else:
                     out = session.create_body(data) if data.get("new") else session.upsert_body(data)
+            elif self.path == "/api/select":
+                out = session.select(str(data.get("id") or ""))
             elif self.path == "/api/create":
                 out = session.create_artifact(str(data.get("kind") or "body"), data)
             elif self.path == "/api/body-op":
@@ -960,6 +1298,7 @@ def make_handler(session: WorkbenchSession):
                 out = session.run(data)
             elif self.path == "/api/publish":
                 out = session.publish()
+                session._sync_render_config()
             elif self.path == "/api/definition":
                 out = session.definition_call(data)
             elif self.path == "/api/collab":
@@ -976,6 +1315,7 @@ def make_handler(session: WorkbenchSession):
                 out = session.layout_workbench(data)
             elif self.path == "/api/rollback":
                 out = session.rollback(data.get("token"))
+                session._sync_render_config()
             else:
                 out = {"ok": False, "issues": ["not found"]}
             self._json(out)

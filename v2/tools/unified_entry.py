@@ -77,8 +77,8 @@ def run(entry: str, cfg: Path, payload: dict, programs_dir: Path = PROGRAMS) -> 
                 browser = pw.chromium.launch(headless=True, executable_path="/usr/local/bin/chromium", args=["--no-sandbox"])
                 page = browser.new_page()
                 page.goto(url)
-                page.wait_for_selector("#wf-def")
-                page.click("#wf-def")
+                page.wait_for_function("window.__renderPerf && window.__renderPerf.seq>=1")
+                page.click('#wf-tabs button[data-wf="def"]')
                 page.wait_for_selector("#def-limit")
                 page.fill("#def-body", body_id)
                 patches = patch.get("params") or {}

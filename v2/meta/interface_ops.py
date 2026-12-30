@@ -86,7 +86,7 @@ class InterfaceOpsMixin:
         self._redo.append(self._snapshot_tree())
         self._restore_tree(self._undo.pop())
         self._audit_event("undo", {})
-        return {"ok": True, "issues": [], "state": self._publish_change()}
+        return {"ok": True, "issues": [], "state": self._publish_config_change()}
 
     def redo(self) -> dict[str, Any]:
         self._ensure_ui()
@@ -95,7 +95,7 @@ class InterfaceOpsMixin:
         self._undo.append(self._snapshot_tree())
         self._restore_tree(self._redo.pop())
         self._audit_event("redo", {})
-        return {"ok": True, "issues": [], "state": self._publish_change()}
+        return {"ok": True, "issues": [], "state": self._publish_config_change()}
 
     # ---------------- 审计时间线 ----------------
     def _audit_event(self, action: str, detail: dict[str, Any] | None = None) -> None:
@@ -130,10 +130,11 @@ class InterfaceOpsMixin:
             return {"ok": False, "issues": g.get("problems") or ["生成失败"], "state": self.state()}
         manifest = g.get("manifest") or {}
         prev = self._last_generate
+        prev_manifest = getattr(self, "_last_generate_manifest", None) or (prev or {}).get("manifest")
         diff: list[str] = []
-        if prev:
+        if prev_manifest:
             diff = list(difflib.unified_diff(
-                json.dumps(prev.get("manifest") or {}, ensure_ascii=False, indent=2, sort_keys=True).splitlines(),
+                json.dumps(prev_manifest, ensure_ascii=False, indent=2, sort_keys=True).splitlines(),
                 json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True).splitlines(),
                 fromfile="previous", tofile="current", lineterm=""))[:200]
         row = {"ok": True, "artifact_hash": g["artifact_hash"], "plan_hash": g.get("plan_hash"),
@@ -143,10 +144,11 @@ class InterfaceOpsMixin:
                "summary": {"units": len(manifest.get("units") or []), "streams": len(manifest.get("streams") or []),
                            "views": len(manifest.get("views") or [])}}
         self._last_generate = row
+        self._last_generate_manifest = manifest
         self._generate_history.append({"artifact_hash": row["artifact_hash"], "plan_hash": row["plan_hash"], "ts": time.time()})
         self._generate_history = self._generate_history[-50:]
         self._audit_event("generate", {"artifact_hash": row["artifact_hash"], "plan_hash": row["plan_hash"]})
-        return {**row, "state": self._publish_change()}
+        return {**row, "state": self.state()}
 
     # ---------------- 审查面板：定义 diff / 生成 diff / 风险 ----------------
     def review(self) -> dict[str, Any]:
@@ -264,7 +266,7 @@ class InterfaceOpsMixin:
             return {"ok": False, "issues": [f"未知协作操作: {action}"], "state": self.state()}
         self._collab_save(data)
         self._audit_event(f"collab.{action}", {"body_id": payload.get("body_id")})
-        return {"ok": True, **data, "state": self._publish_change()}
+        return {"ok": True, **data, "state": self.state()}
 
     # ---------------- AI 辅助面板：建议/采纳/拒绝（只改定义） ----------------
     def ai_suggest(self) -> dict[str, Any]:

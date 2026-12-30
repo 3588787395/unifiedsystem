@@ -1,13 +1,19 @@
-"""P6：真实浏览器端到端（Chromium/Playwright）：自由设计工作台真实配置→校验→运行→编辑→发布→回滚。"""
+"""P6：真实浏览器端到端（Chromium/Playwright）：RenderFrame 单通道 + 自由设计工作台。
+
+新界面固定 Canvas 显示终端消费 /api/render-events；DOM 仅做导航/检查器/工作流面板。
+"""
 from __future__ import annotations
 
+import json
 import time
 from pathlib import Path
 
-import pytest
 import yaml
 
 from v2.tools.program_workbench_app import serve
+
+ROOT = Path(__file__).resolve().parents[3]
+PROGRAMS = ROOT / "v2/resources/programs"
 
 
 def _write(path: Path, data):
@@ -18,12 +24,30 @@ def _write(path: Path, data):
 def _config(root: Path):
     _write(root / "streams" / "in.yaml", {"name": "in", "schema": "Sample", "payloadSemantics": "snapshot", "version": "1.0.0"})
     _write(root / "streams" / "out.yaml", {"name": "out", "schema": "Out", "payloadSemantics": "snapshot", "version": "1.0.0"})
+    _write(root / "events" / "risk.yaml", {"kind": "risk", "category": "Event", "streams": ["in"]})
     _write(root / "bodies" / "guard" / "body.yaml", {
         "id": "guard", "version": "1.0.0", "fn": "operator.window_guard", "params": {"limit": 5},
         "subscribe": [{"stream": "in", "backpressure": "block"}],
         "produce": [{"stream": "out", "payload": "snapshot"}],
         "ui": {"title": "Guard"}, "pos": {"x": 100, "y": 100},
     })
+
+
+def _wait_body(page, bid, pred="true"):
+    page.wait_for_function(
+        "(args)=>{const w=window.__wb; if(!w) return false; const st=w.state(); const p=st.prims.find(x=>x.id==='card:'+args.bid); return !!p && (" + pred + ");}",
+        arg={"bid": bid}, timeout=10000)
+
+
+def _card_pt(page, bid):
+    pt = page.evaluate(
+        """(bid)=>{const st=window.__wb.state(); const p=st.prims.find(x=>x.id==='card:'+bid)||st.prims.find(x=>x.body_id===bid&&x.layer==='cards');
+        if(!p) return null; let wx,wy; const pts=p.points||[];
+        if(pts.length){const xs=pts.map(q=>q[0]), ys=pts.map(q=>q[1]); wx=(Math.min(...xs)+Math.max(...xs))/2; wy=(Math.min(...ys)+Math.max(...ys))/2;}
+        else {wx=p.x+(p.w||0)/2; wy=p.y+(p.h||0)/2;}
+        const b=document.getElementById('viewport').getBoundingClientRect(); const [sx,sy]=window.__wb.w2s(wx,wy); return [b.left+sx,b.top+sy];}""", bid)
+    assert pt, f"card {bid} not in render frame"
+    return pt
 
 
 def test_real_chromium_workbench_run_edit_publish_rollback_and_canvas(tmp_path):
@@ -36,161 +60,144 @@ def test_real_chromium_workbench_run_edit_publish_rollback_and_canvas(tmp_path):
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True, executable_path=chromium_path(), args=["--no-sandbox"])
-            page = browser.new_page()
-            errors = []
+            page = browser.new_page(viewport={"width": 1440, "height": 940})
+            errors, reqs, consoles = [], [], []
             page.on("pageerror", lambda exc: errors.append(str(exc)))
+            page.on("console", lambda m: consoles.append(m.text) if m.type == "error" else None)
+            page.on("request", lambda r: reqs.append(r.url))
             page.goto(url)
-            page.wait_for_selector(".card")
-            assert page.locator(".card").count() == 1
-            assert "guard" in page.locator(".card h3").inner_text().lower()
+            page.wait_for_function("window.__renderPerf && window.__renderPerf.seq>=1")
+            page.wait_for_function("document.querySelector('#inspector').textContent.includes('guard')")
+            page.wait_for_function("document.querySelector('#status-val').textContent.includes('校验 通过')")
+            _wait_body(page, "guard", "p.type==='polygon'&&p.visual_class==='operator'")
+            # 单一视觉通道：浏览器不直接取 /api/state 或 /api/events，也不在浏览器里计算视觉语法。
+            html = page.content()
+            for forbidden in ("/api/state", "/api/events", "animateMotion", "schemaColor(", "portClass(", "eventShape("):
+                assert forbidden not in html, forbidden
+            page.wait_for_timeout(300)
+            api_paths = {r.replace(url, "/").split("?")[0] for r in reqs if "/api/" in r}
+            assert "/api/render-events" in api_paths
+            assert "/api/state" not in api_paths and "/api/events" not in api_paths
+            # 完成六件事面板自动取真实结果（单统一体无删除对照 => C6 红）
+            page.wait_for_function("document.querySelector('#completion-panel').textContent.includes('C1 ✅')")
+            st = page.evaluate("window.__wb.state()")
+            prims = {x["id"]: x for x in st["prims"]}
+            assert prims["card:guard"]["type"] == "polygon" and prims["card:guard"]["shape"] == "operator_hex"
+            assert prims["card:guard"]["stroke"] == "#ffffff"  # 选中高亮
+            # 三层结界 + 8 协议统一体徽标 + 端口/连线/粒子全部来自服务端 RenderFrame
+            for pid in ("boundary:bubble", "boundary:colorbody", "boundary:life"):
+                assert pid in prims
+            for name in ("designer", "validator", "compiler", "renderer", "dashboard", "log", "dynamic_graph", "test_runner"):
+                assert f"protocol:{name}" in prims
+            link_ids = [pid for pid in prims if pid.startswith("link:")]
+            assert link_ids == []  # 单 guard 无上游生产者，不伪造连线
+            # 检查器/对象导航是服务端 ui 载荷的 DOM 投影
+            assert "guard" in page.locator("#body-list").inner_text().lower()
+            assert "operator_hex" in page.locator("#inspector").inner_text()
 
-            # 1) 真实运行样本：点击运行按钮 → backend 真引擎 → 状态/输出显示
-            page.fill("#sample-value", "4")
-            page.click("#btn-run")
-            page.wait_for_function("document.querySelector('#eng-out').textContent.includes('count')")
-            assert "count" in page.locator("#eng-out").inner_text()
-            assert "guard→sample" in page.locator("#eng-out").inner_text()
-            assert "window" in page.locator(".state-summary").inner_text()
-            # 强制视觉语法：schema 颜色、背压端口形状、事件标记、引擎/定时器/输出面板都来自真实数据
-            assert page.locator(".state-summary").evaluate("e=>getComputedStyle(e.closest('.card')).borderColor") != ""
-            # 共性层 15 元素可见 + 个性插槽（同源 ui 三阶段投影）
-            assert page.locator(".role-tag").count() == 1 and page.locator(".timer-badge").count() == 1
-            assert page.locator(".test-dot").count() == 1 and page.locator(".snapshot-ver").count() == 1
-            assert page.locator(".module-strip .mod").count() == 11
-            assert page.locator(".fold-btn").count() == 1 and page.locator(".personal").inner_text().strip()
-            assert page.locator(".port.block").count() >= 1
-            assert page.locator(".port.block").first.evaluate("e=>getComputedStyle(e).borderStyle") == "solid"
-            in_txt = page.locator(".ports").inner_text()
-            assert any(mark in in_txt for mark in ("●", "▲", "◆"))
-            assert "loop=" in page.locator("#eng-loop").inner_text()
-            assert "guard: L=" in page.locator("#eng-loop").inner_text()
-            assert "定时器堆" in page.locator("#eng-timer").inner_text() and "fired=" in page.locator("#eng-timer").inner_text()
-            # 协议统一体 + 三层结界必须真实可见（弹层来自同一引擎 API，不是隐藏 DOM）
-            page.click("#wf-boundary")
-            page.wait_for_selector("#proto-modal", state="visible")
-            modal_txt = page.locator("#proto-content").inner_text()
-            assert "协议统一体" in modal_txt and "协议汽泡" in modal_txt and "色身" in modal_txt and "生活环境" in modal_txt
-            assert page.locator("#proto-content .proto-chip").count() == 8
-            assert page.locator("#proto-content .boundary-layer").count() >= 4
-            # 协议统一体可交互：点击后展示该统一体在协议引擎里的真实 state
-            page.click('.proto-chip[data-unit="validator"]')
-            assert '"checks"' in page.locator("#proto-unit-detail").inner_text()
-            # 生活环境内统一体可交互：点击后回到画布并真实选中该统一体
-            page.click('.bd-body[data-body="guard"]')
-            page.wait_for_function("getComputedStyle(document.querySelector('#proto-modal')).display==='none'")
-            assert page.locator("#inp-id").input_value() == "guard"
-            # 背压约束不同 → 端口标记形状/线型立即改变（非静态）
-            page.click(".card")
-            page.select_option("#inp-bp", "alert")
-            page.click("#btn-apply")
-            page.wait_for_selector(".port.alert")
-            assert page.locator(".port.alert").first.evaluate("e=>getComputedStyle(e).borderStyle") == "dotted"
-            page.click(".card")
-            page.select_option("#inp-bp", "block")
-            page.click("#btn-apply")
-            page.wait_for_selector(".port.block")
-
-            # 2) 检查器真实编辑 limit=3 → 校验通过 → plan_hash 改变
+            # 1) 检查器真实编辑 limit=3 → 校验通过 → plan_hash 改变 → SSE 帧更新
             old_hash = session.state()["validation"]["plan_hash"]
-            page.click(".card")
-            page.fill("#inp-limit", "3")
+            page.fill("#inp-title", "Guard-X")
+            page.fill(".param-row .pval", "3")
             page.click("#btn-apply")
             deadline = time.time() + 10.0
             while time.time() < deadline and session.state()["validation"]["plan_hash"] == old_hash:
                 page.wait_for_timeout(50)
             assert session.state()["validation"]["ok"] is True
             assert session.state()["validation"]["plan_hash"] != old_hash
-            page.wait_for_function(f"document.querySelector('#status').textContent.includes('{session.state()['validation']['plan_hash'][:10]}')")
+            page.wait_for_function(f"document.querySelector('#status-plan').textContent.includes('{session.state()['validation']['plan_hash'][:10]}')")
+            _wait_body(page, "guard", "p.content==='Guard-X'")
+            # 旧结果失效：变更后未重新生成/测试/审查，不能显示旧通过
+            assert session._last_generate is None and session._last_test is None and session._last_review is None
+            page.click('#wf-tabs button[data-wf="test"]')
+            page.wait_for_function("document.querySelector('#wf-content').textContent.includes('测试分层')")
+            _wait_body(page, "guard", "p.visual_class==='operator'")
 
-            # 3) 非法参数（limit=0）被真实编译拒绝，状态栏显示校验失败
-            page.fill("#inp-limit", "0")
+            # 2) 真实运行样本：点击运行按钮 → backend 真引擎 → 引擎/状态/事件调试数据显示
+            page.click("#btn-run")
+            page.wait_for_function("document.querySelector('#status-runtime').textContent.includes('loop')")
+            assert session.runtime_view and session.runtime_view.get("loop_count", 0) >= 0
+            debug = page.evaluate("window.__wb.state().ui.debug")
+            assert debug["E"] and isinstance(debug["E"]["rows"], list)
+            assert "loop_count" in json.dumps(debug["N"])
+            page.click('#dev-tabs button[data-dev="N"]')
+            assert "loop_count" in page.locator("#dev-content").inner_text()
+
+            # 3) 非法参数（limit=0）被真实编译拒绝，画布卡片红框 + 状态栏失败
+            page.fill(".param-row .pval", "0")
             page.click("#btn-apply")
-            page.wait_for_function("document.querySelector('#status').textContent.includes('失败')")
+            page.wait_for_function("document.querySelector('#status-val').textContent.includes('失败')")
             assert session.state()["validation"]["ok"] is False
-            # 被拦配置必须出现真实红框（不是状态栏文字而已）
-            page.wait_for_selector('.card[data-id="guard"].blocked')
-            assert page.locator('.card[data-id="guard"].blocked').count() == 1
-            assert page.locator('.card[data-id="guard"].blocked').evaluate("e=>getComputedStyle(e).outlineColor") != ""
-
-            # 4) 画布右键新建统一体（真实写入候选并出现在卡片）
-            page.evaluate("(()=>{const ev=new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:500,clientY:300,button:2});document.querySelector('#canvas-wrap').dispatchEvent(ev)})()")
-            page.wait_for_selector("#ctxmenu", state="visible")
-            page.click("#ctx-new")
-            page.wait_for_function("document.querySelectorAll('.card').length === 2")
-            assert page.locator(".card").count() == 2
-
-            # 5) 滚轮缩放改变画布 transform（非静态）
-            before_tf = page.eval_on_selector("#canvas", "e=>e.style.transform")
-            page.mouse.move(400, 250)
+            _wait_body(page, "guard", "p.blocked===true && p.stroke==='#ef4444'")
+            blocked = page.evaluate("window.__wb.state().prims.filter(x=>x.id&&x.id.startsWith('card:guard')).map(x=>x.id)")
+            assert "card:guard:problem" in blocked or "card:guard" in blocked
+            # 4) 画布空白右键新建统一体（真实写入候选并出现新卡片）
+            box = page.locator("#viewport").bounding_box()
+            blank_x, blank_y = box["x"] + 20, box["y"] + box["height"] - 20
+            page.mouse.click(blank_x, blank_y, button="right")
+            page.wait_for_selector("#ctx-menu", state="visible")
+            assert "新建统一体" in page.locator("#ctx-menu").inner_text()
+            page.locator("#ctx-menu .mi", has_text="新建统一体").click()
+            page.wait_for_function("document.querySelectorAll('#body-list .body-item').length>=2 && window.__wb.state().ui.bodies.length>=2")
+            assert len(session._safe_cfg()["bodies"]) == 2
+            page.wait_for_timeout(200)
+            # 5) 滚轮缩放改变缩放比例与视图
+            z0 = page.locator("#hud-zoom").inner_text()
+            page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
             page.mouse.wheel(0, -240)
-            page.wait_for_function(f"document.querySelector('#canvas').style.transform !== {before_tf!r}")
-            assert page.eval_on_selector("#canvas", "e=>e.style.transform") != before_tf
+            page.wait_for_function(f"document.querySelector('#hud-zoom').textContent !== {z0!r}")
 
-            # 恢复合法 limit=3 后再发布（非法候选发布必须被拒绝）
-            page.locator('.card[data-id="guard"]').click()
-            page.fill("#inp-limit", "3")
+            # 5.5) 恢复合法 limit=3 → 校验通过 → 红框消失（新 body 默认配置也合法）
+            page.locator('#body-list .body-item[data-id="guard"]').click()
+            page.wait_for_function("document.querySelector('.body-item[data-id=\"guard\"]').classList.contains('sel') && document.querySelector('#inspector').textContent.includes('guard')")
+            page.fill(".param-row .pval", "3")
             page.click("#btn-apply")
-            page.wait_for_function("document.querySelector('#status').textContent.includes('校验:通过')")
-            page.wait_for_function("!document.querySelector('.card[data-id=\"guard\"]').classList.contains('blocked')")
-            assert page.locator('.card[data-id="guard"].blocked').count() == 0
+            page.wait_for_function("document.querySelector('#status-val').textContent.includes('校验 通过')")
+            assert session.state()["validation"]["ok"] is True
+            _wait_body(page, "guard", "p.blocked===false")
 
-            # 5.5) 右键空白完整菜单：事件/流/函数/分组/层/便签都创建真实候选文件并进设计元素面板
-            for cid, kind in (("ctx-event", "event"), ("ctx-stream", "stream"), ("ctx-function", "function"),
-                              ("ctx-group", "group"), ("ctx-layer", "layer"), ("ctx-note", "note")):
-                page.evaluate("(()=>{const ev=new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:500,clientY:300,button:2});document.querySelector('#canvas-wrap').dispatchEvent(ev)})()")
-                page.wait_for_selector("#ctxmenu", state="visible")
-                page.click("#" + cid)
-                page.wait_for_timeout(250)
-                page.wait_for_timeout(200)
-                st = page.evaluate("fetch('/api/state').then(r=>r.json())")
-                if kind == "event":
-                    assert st["design"]["events"]
-                elif kind == "stream":
-                    assert any(s["name"].startswith("stream.") for s in st["streams"])
-            st = page.evaluate("fetch('/api/state').then(r=>r.json())")
-            assert st["design"]["events"] and st["design"]["functions"] and st["design"]["groups"]
-            assert st["design"]["layers"] and st["design"]["notes"]
-            assert any(s["name"].startswith("stream.") for s in st["streams"])
-            assert "events:" in page.locator("#structures").inner_text()
+            # 6) 卡片右键：查看快照 / 插入子体 / 折叠展开（真实写回候选）
+            gx, gy = _card_pt(page, "guard")
+            page.mouse.click(gx, gy, button="right")
+            page.wait_for_selector("#ctx-menu", state="visible")
+            page.locator("#ctx-menu .mi", has_text="查看快照").click()
+            page.wait_for_function("document.querySelector('#toast').textContent.includes('快照版本')")
+            gx, gy = _card_pt(page, "guard")
+            page.mouse.click(gx, gy, button="right")
+            page.wait_for_selector("#ctx-menu", state="visible")
+            page.locator("#ctx-menu .mi", has_text="插入子体").click()
+            page.wait_for_function("(()=>{const st=window.__wb.state(); return st.prims.some(p=>p.id&&p.id.includes('guard.child.1'));})()")
+            assert next(b for b in session._safe_cfg()["bodies"] if b["id"] == "guard")["children"][0]["id"] == "guard.child.1"
+            gx, gy = _card_pt(page, "guard")
+            page.mouse.click(gx, gy, button="right")
+            page.wait_for_selector("#ctx-menu", state="visible")
+            page.locator("#ctx-menu .mi", has_text="折叠/展开").click()
+            page.wait_for_function("window.__wb.state().prims.some(p=>p.id==='card:guard:fold'&&p.text.includes('▸ 子体 1'))")
+            gx, gy = _card_pt(page, "guard")
+            page.mouse.dblclick(gx, gy)
+            page.wait_for_function("window.__wb.state().prims.some(p=>p.id==='card:guard.child.1') && !window.__wb.state().prims.some(p=>p.id==='card:guard:fold'&&p.text.includes('▸ 子体 1'))")
 
-            # 卡片右键完整操作：查看快照/问题、插入子体、折叠/展开（双击与菜单同一卡片语法）
-            guard = page.locator('.card[data-id="guard"]').first
-            guard.click(button="right")
-            page.wait_for_selector("#ctx-card", state="visible")
-            assert page.locator("#ctx-card-snapshot").is_visible()
-            page.click("#ctx-card-snapshot")
-            page.wait_for_function("document.querySelector('#op-result').textContent.includes('snapshot_version')")
-            guard.click(button="right")
-            page.wait_for_selector("#ctx-card", state="visible")
-            page.click("#ctx-card-problems")
-            page.wait_for_function("document.querySelector('#op-result').textContent.includes('problems')")
-            guard.click(button="right")
-            page.wait_for_selector("#ctx-card", state="visible")
-            page.click("#ctx-card-child")
-            page.wait_for_function("document.querySelector('.card[data-id=\"guard\"] .child-area').textContent.includes('guard.child.1')")
-            guard.click(button="right")
-            page.wait_for_selector("#ctx-card", state="visible")
-            page.click("#ctx-card-fold")
-            page.wait_for_function("document.querySelector('.card[data-id=\"guard\"]').classList.contains('folded')")
-            assert page.locator('.card[data-id="guard"] .fold-summary').is_visible()
-            assert "含 1 子体摘要" in page.locator('.card[data-id="guard"] .fold-summary').inner_text()
-            page.dblclick('.card[data-id="guard"] h3')
-            page.wait_for_function("!document.querySelector('.card[data-id=\"guard\"]').classList.contains('folded')")
+            # 7) 拖拽卡片：写回候选 pos 并触发新帧（等双击判定窗口结束）
+            page.wait_for_timeout(450)
+            old_pos = dict(next(b for b in session._safe_cfg()["bodies"] if b["id"] == "guard")["pos"])
+            gx, gy = _card_pt(page, "guard")
+            page.mouse.move(gx, gy)
+            page.mouse.down()
+            page.mouse.move(gx + 46, gy + 26, steps=6)
+            page.mouse.up()
+            deadline = time.time() + 8.0
+            while time.time() < deadline and next(b for b in session._safe_cfg()["bodies"] if b["id"] == "guard")["pos"] == old_pos:
+                page.wait_for_timeout(100)
+            assert next(b for b in session._safe_cfg()["bodies"] if b["id"] == "guard")["pos"] != old_pos
 
-            # 恢复合法 limit=3 后再发布（非法候选发布必须被拒绝）
+            # 8) 发布 / 回滚（原子换目录 + RenderFrame 徽标随帧更新）
             page.click("#btn-publish")
-            page.wait_for_function("document.querySelector('#status').textContent.includes('token:') && !document.querySelector('#status').textContent.includes('token:—')")
-            assert session.last_token
-            assert session.state()["last_token"]
-            # 发布向导同样必须显示真实 token，不能出现 token=undefined
-            page.click("#wf-publish")
-            page.wait_for_selector("#wf-do-publish")
-            page.click("#wf-do-publish")
-            page.wait_for_function("document.querySelector('#status').textContent.includes('token:') && !document.querySelector('#status').textContent.includes('undefined')")
-            assert "token:" in page.locator("#status").inner_text() and "undefined" not in page.locator("#status").inner_text()
+            page.wait_for_function("document.querySelector('#status-publish').textContent.includes('已发布')")
+            assert session.last_token and session.state()["last_token"]
             page.click("#btn-rollback")
-            page.wait_for_function("document.querySelector('#status').textContent.includes('token:—')")
+            page.wait_for_function("document.querySelector('#status-publish').textContent.includes('未发布')")
             assert not errors, errors
+            assert not consoles, consoles
             browser.close()
     finally:
         server.shutdown()

@@ -53,16 +53,19 @@ def test_meta_ui_is_infinite_canvas_and_meta_fn_builds_incremental_frames_pure()
     add_ids = {o["id"] for o in ops if o["op"] == "add"}
     assert "card:b" in add_ids and "card:a" not in add_ids
     assert not any(o["op"] == "remove" for o in ops)
-    # move 操作
-    cfg3 = {"streams": cfg1["streams"], "bodies": [{**cfg1["bodies"][0], "pos": {"x": 140, "y": 100}}]}
+    # 移动 a：保留 b 与 a2；卡片内部图元产生 move/update，a2 不重发 add
+    cfg3 = {"streams": cfg1["streams"], "bodies": [{**cfg1["bodies"][0], "pos": {"x": 140, "y": 100}}, cfg1["bodies"][1]]}
     _, out2 = ProgramMeta.meta_fn(st1, [{"kind": "ConfigChanged", "payload": {"config": cfg3, "change_id": "c3"}}])
     ops2 = out2[0]["payload"]["ops"]
-    assert any(o["op"] == "move" and o["id"] == "card:a" for o in ops2)
+    assert any(o["op"] == "update" and o["id"] == "card:a" and o["primitive"]["x"] > 100 for o in ops2) or \
+           any(o["op"] == "move" and o["id"].startswith("card:a") for o in ops2)
+    assert any(o["op"] == "move" for o in ops2)
+    assert not any(o["op"] == "add" and o["id"].startswith("card:a2") for o in ops2)
     # 运行时事件只更新计数图元，不重建配置
     st2, out_rt = ProgramMeta.meta_fn(st1, [{"kind": "RuntimeEvent", "payload": {
         "runtime": {"counters": {"a": {"in": 2, "out": 1}}, "states": {"a": {"L": {"count": 1}}}}}}])
     rt_ops = out_rt[0]["payload"]["ops"]
-    assert any(o["op"] == "update" and o["id"] == "card:a:count_in" and o["primitive"]["text"] == "in:2" for o in rt_ops)
+    assert any(o["op"] == "update" and o["id"] == "card:a:count_in" and o["primitive"]["text"].replace(" ", "") == "in:2" for o in rt_ops)
     assert all(o["op"] == "update" for o in rt_ops)
 
 

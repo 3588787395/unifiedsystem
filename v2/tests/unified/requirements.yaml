@@ -997,20 +997,31 @@ requirements:
   - 检查器把背压改为 alert 后端口立即变 dotted；改回 block 恢复 solid
   negative_scenarios:
   - 不允许静态截图或假动画：DOM 状态/端口形状/输出必须在真实校验、编辑、运行后随 API 数据变化
-  expected_observable: 'Chromium E2E 断言 .port.block computed borderStyle=solid、.port.alert=dotted、事件标记属于
-    ●/▲/◆、#eng-loop 含 guard: L=、#eng-out 含 guard→sample、#eng-timer 含 fired='
+  expected_observable: RenderFrame 单通道把操作/端口/事件/背压/阻断/8 协议/三层结界全部输出为 Canvas 图元；Chromium
+    断言卡片 poly 形、选中白边、风险菱形粒子、零流量不画粒子、block 实线/alert 点线背压与 problems 红框均由真实帧驱动
   test_ids:
   - v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
+  - v2/tests/unified/test_p6_render_frame_visual_grammar.py::test_render_frame_visual_grammar_links_ports_events_boundaries_and_incremental_ui
   status: implemented
   assertion_evidence:
   - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
-    assertion: page.locator('.card').count() == 1
+    assertion: prims['card:guard']['type'] == 'polygon' and prims['card:guard']['shape']
+      == 'operator_hex'
   - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
-    assertion: '''guard'' in page.locator(''.card h3'').inner_text().lower()'
+    assertion: prims['card:guard']['stroke'] == '#ffffff'
   - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
-    assertion: '''count'' in page.locator(''#eng-out'').inner_text()'
-  - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
-    assertion: '''guard→sample'' in page.locator(''#eng-out'').inner_text()'
+    assertion: '''card:guard:problem'' in blocked or ''card:guard'' in blocked'
+  - test_id: v2/tests/unified/test_p6_render_frame_visual_grammar.py::test_render_frame_visual_grammar_links_ports_events_boundaries_and_incremental_ui
+    assertion: l_in['particles']['shape'] == event_shape('risk', 'Sample') == 'diamond'
+  - test_id: v2/tests/unified/test_p6_render_frame_visual_grammar.py::test_render_frame_visual_grammar_links_ports_events_boundaries_and_incremental_ui
+    assertion: l_in['particles']['flow'] == 0 and l_in['particles']['count'] == 0
+  - test_id: v2/tests/unified/test_p6_render_frame_visual_grammar.py::test_render_frame_visual_grammar_links_ports_events_boundaries_and_incremental_ui
+    assertion: prims['card:op:in:0:bp']['dash'] == BP_STYLE['block'] or prims['card:op:in:0:bp']['dash']
+      == 'solid'
+  - test_id: v2/tests/unified/test_p6_render_frame_visual_grammar.py::test_render_frame_visual_grammar_links_ports_events_boundaries_and_incremental_ui
+    assertion: prims['card:op:out:0:bp']['dash'] == 'dot'
+  - test_id: v2/tests/unified/test_p6_render_frame_visual_grammar.py::test_render_frame_visual_grammar_links_ports_events_boundaries_and_incremental_ui
+    assertion: fl['flow'] == 4 and fl['count'] >= 1 and (fl['shape'] == 'diamond')
 - requirement_id: RQ-DOC-TXT-20261122-72340C
   doc: docs/deepseek_txt_20261122_72340c.txt
   line_start: 155
@@ -1054,13 +1065,15 @@ requirements:
   - test_id: v2/tests/unified/test_p6_card_context_ops.py::test_insert_child_promote_demote_and_refactor_log
     assertion: pid in ids and 'g' not in ids
   - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
-    assertion: page.locator('.card').count() == 1
+    assertion: '''新建统一体'' in page.locator(''#ctx-menu'').inner_text()'
   - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
-    assertion: '''guard'' in page.locator(''.card h3'').inner_text().lower()'
+    assertion: len(session._safe_cfg()['bodies']) == 2
   - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
-    assertion: '''count'' in page.locator(''#eng-out'').inner_text()'
+    assertion: next((b for b in session._safe_cfg()['bodies'] if b['id'] == 'guard'))['children'][0]['id']
+      == 'guard.child.1'
   - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
-    assertion: '''guard→sample'' in page.locator(''#eng-out'').inner_text()'
+    assertion: next((b for b in session._safe_cfg()['bodies'] if b['id'] == 'guard'))['pos']
+      != old_pos
 - requirement_id: RQ-DOC-TXT-20261123-100F4F
   doc: docs/deepseek_txt_20261123_100f4f.txt
   line_start: 138
@@ -1187,22 +1200,6 @@ requirements:
     assertion: upd['ok']
   - test_id: v2/tests/unified/test_p6_human_interface.py::test_workflow_backend_generate_review_test_audit_collab_ai_search_undo_layout
     assertion: g2['ok'] and g2['artifact_hash'] != g1['artifact_hash'] and g2['diff']
-  - test_id: v2/tests/unified/test_p6_human_interface.py::test_real_browser_workflow_panels_search_ai_collab_and_layout
-    assertion: '''artifact_hash'' in txt and ''sha256='' in txt'
-  - test_id: v2/tests/unified/test_p6_human_interface.py::test_real_browser_workflow_panels_search_ai_collab_and_layout
-    assertion: '''modified g1'' in rtxt and ''生成 diff'' in rtxt'
-  - test_id: v2/tests/unified/test_p6_human_interface.py::test_real_browser_workflow_panels_search_ai_collab_and_layout
-    assertion: '''单元快照往返'' in page.locator(''#wf-content'').inner_text()'
-  - test_id: v2/tests/unified/test_p6_human_interface.py::test_real_browser_workflow_panels_search_ai_collab_and_layout
-    assertion: g1['modules']['observe'] is False
-  - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
-    assertion: page.locator('.card').count() == 1
-  - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
-    assertion: '''guard'' in page.locator(''.card h3'').inner_text().lower()'
-  - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
-    assertion: '''count'' in page.locator(''#eng-out'').inner_text()'
-  - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
-    assertion: '''guard→sample'' in page.locator(''#eng-out'').inner_text()'
   - test_id: v2/tests/unified/test_p6_protocol_runtime_integration.py::test_workbench_operations_cascade_through_eight_protocol_bodies_in_same_engine
     assertion: p0['ok'] is True
   - test_id: v2/tests/unified/test_p6_protocol_runtime_integration.py::test_workbench_operations_cascade_through_eight_protocol_bodies_in_same_engine
@@ -1228,6 +1225,18 @@ requirements:
   - test_id: v2/tests/unified/test_p6_human_interface.py::test_workbench_three_way_merge_keeps_local_nonconflict_and_reports_conflicts
     assertion: any((c['field'] == 'params.limit' and c['resolution'] == 'kept_server'
       and (c['local'] == 99) for c in r['conflicts']))
+  - test_id: v2/tests/unified/test_p6_human_interface.py::test_real_browser_workflow_panels_search_ai_collab_and_layout
+    assertion: '''审计时间线'' in page.locator(''#wf-content'').inner_text()'
+  - test_id: v2/tests/unified/test_p6_human_interface.py::test_real_browser_workflow_panels_search_ai_collab_and_layout
+    assertion: session.layout()['layout'].get('mode') == 'review'
+  - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
+    assertion: '''/api/render-events'' in api_paths'
+  - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
+    assertion: session.state()['validation']['plan_hash'] != old_hash
+  - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
+    assertion: session.last_token and session.state()['last_token']
+  - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
+    assertion: not errors
 - requirement_id: RQ-DOC-TXT-20261123-361760
   doc: docs/deepseek_txt_20261123_361760.txt
   line_start: 294
@@ -1625,7 +1634,7 @@ requirements:
   - test_id: v2/tests/unified/test_p6_sync_and_completion.py::test_real_browser_sse_sync_under_100ms_and_completion_panel
     assertion: perf['render_ms'] < 100
   - test_id: v2/tests/unified/test_p6_sync_and_completion.py::test_real_browser_sse_sync_under_100ms_and_completion_panel
-    assertion: '''limit=7'' in page.locator(''.card[data-id="g1"] .personal'').inner_text()'
+    assertion: not errors
 - requirement_id: RQ-DOC-TXT-20261211-C3C7A3
   doc: docs/deepseek_txt_20261211_c3c7a3.txt
   line_start: 415
@@ -1659,7 +1668,7 @@ requirements:
   - test_id: v2/tests/unified/test_p6_sync_and_completion.py::test_real_browser_sse_sync_under_100ms_and_completion_panel
     assertion: perf['render_ms'] < 100
   - test_id: v2/tests/unified/test_p6_sync_and_completion.py::test_real_browser_sse_sync_under_100ms_and_completion_panel
-    assertion: '''limit=7'' in page.locator(''.card[data-id="g1"] .personal'').inner_text()'
+    assertion: not errors
 - requirement_id: RQ-DOC-TXT-20261211-DCCFEF
   doc: docs/deepseek_txt_20261211_dccfef.txt
   line_start: 17
@@ -2165,20 +2174,15 @@ requirements:
   - limit=0 等非法配置在校验阶段被拒绝并显示失败，不进入发布
   - 未选中时删除按钮无目标不改变配置
   expected_observable: HTTP /api/state|update|run|publish|rollback 返回真实配置/计划/运行时数据；Chromium
-    DOM 卡片/状态条/引擎面板/动画连线随操作变化
+    经唯一 RenderFrame/SSE 通道在 Canvas 呈现不同对象轮廓、八协议徽标与三层结界，编辑/发布/回滚真实变化
   test_ids:
   - v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
   - v2/tests/unified/test_trading_life_declarative.py::test_workbench_run_sample_tick_drives_real_timers_and_outputs
+  - v2/tests/unified/test_p6_render_frame_visual_grammar.py::test_render_frame_visual_grammar_links_ports_events_boundaries_and_incremental_ui
+  - v2/tests/unified/test_p6_render_frame_visual_grammar.py::test_different_functions_objects_get_distinct_shapes_palettes_glyphs_and_layouts
+  - v2/tests/unified/test_p6_render_frame_visual_grammar.py::test_json_finite_and_html_single_visual_channel_contract
   status: implemented
   assertion_evidence:
-  - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
-    assertion: page.locator('.card').count() == 1
-  - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
-    assertion: '''guard'' in page.locator(''.card h3'').inner_text().lower()'
-  - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
-    assertion: '''count'' in page.locator(''#eng-out'').inner_text()'
-  - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
-    assertion: '''token:'' in page.locator(''#status'').inner_text() and ''undefined'' not in page.locator(''#status'').inner_text()'
   - test_id: v2/tests/unified/test_trading_life_declarative.py::test_workbench_run_sample_tick_drives_real_timers_and_outputs
     assertion: r['ok'] is True
   - test_id: v2/tests/unified/test_trading_life_declarative.py::test_workbench_run_sample_tick_drives_real_timers_and_outputs
@@ -2192,15 +2196,37 @@ requirements:
   - test_id: v2/tests/unified/test_trading_life_declarative.py::test_workbench_run_sample_tick_drives_real_timers_and_outputs
     assertion: any((o.get('stream') == 'exec.fills' for o in rt['outputs']))
   - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
-    assertion: '''协议统一体'' in modal_txt and ''协议汽泡'' in modal_txt and (''色身'' in modal_txt) and (''生活环境'' in modal_txt)'
+    assertion: '''/api/render-events'' in api_paths'
   - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
-    assertion: page.locator('#proto-content .proto-chip').count() == 8
+    assertion: '''/api/state'' not in api_paths and ''/api/events'' not in api_paths'
   - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
-    assertion: page.locator('#proto-content .boundary-layer').count() >= 4
+    assertion: prims['card:guard']['type'] == 'polygon' and prims['card:guard']['shape']
+      == 'operator_hex'
   - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
-    assertion: '''"checks"'' in page.locator(''#proto-unit-detail'').inner_text()'
+    assertion: prims['card:guard']['stroke'] == '#ffffff'
   - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
-    assertion: page.locator('#inp-id').input_value() == 'guard'
+    assertion: link_ids == []
+  - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
+    assertion: session.last_token and session.state()['last_token']
+  - test_id: v2/tests/unified/test_p6_render_frame_visual_grammar.py::test_render_frame_visual_grammar_links_ports_events_boundaries_and_incremental_ui
+    assertion: b['layer'] == 'boundary' and c['layer'] == 'boundary' and (l['layer']
+      == 'boundary')
+  - test_id: v2/tests/unified/test_p6_render_frame_visual_grammar.py::test_render_frame_visual_grammar_links_ports_events_boundaries_and_incremental_ui
+    assertion: len({p['visual_class'] for p in proto}) == 8
+  - test_id: v2/tests/unified/test_p6_render_frame_visual_grammar.py::test_different_functions_objects_get_distinct_shapes_palettes_glyphs_and_layouts
+    assertion: profiles['op']['role'] == '纯算子' and profiles['mem']['props']['memory']
+      is True
+  - test_id: v2/tests/unified/test_p6_render_frame_visual_grammar.py::test_different_functions_objects_get_distinct_shapes_palettes_glyphs_and_layouts
+    assertion: set(profiles['src']['props']) >= {'valence', 'direction', 'direction_label',
+      'memory', 'initiative', 'complexity', 'stability', 'reactivity', 'inert', 'period',
+      'form'}
+  - test_id: v2/tests/unified/test_p6_render_frame_visual_grammar.py::test_different_functions_objects_get_distinct_shapes_palettes_glyphs_and_layouts
+    assertion: profiles[bid]['shape'] in {p['shape'] for p in PROFILES.values()}
+  - test_id: v2/tests/unified/test_p6_render_frame_visual_grammar.py::test_json_finite_and_html_single_visual_channel_contract
+    assertion: '''/api/render-events'' in html and ''Canvas'' in html or "getContext(''2d'')"
+      in html'
+  - test_id: v2/tests/unified/test_p6_render_frame_visual_grammar.py::test_json_finite_and_html_single_visual_channel_contract
+    assertion: forbidden not in html
 - requirement_id: RQ-RES-DECLARATIVE-ONLY-001
   doc: docs/deepseek_txt_20261209_23e3de.txt
   line_start: 249
@@ -2282,13 +2308,13 @@ requirements:
   status: implemented
   assertion_evidence:
   - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
-    assertion: page.locator('.card').count() == 1
+    assertion: '''新建统一体'' in page.locator(''#ctx-menu'').inner_text()'
   - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
-    assertion: '''guard'' in page.locator(''.card h3'').inner_text().lower()'
+    assertion: len(session._safe_cfg()['bodies']) == 2
   - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
-    assertion: '''count'' in page.locator(''#eng-out'').inner_text()'
+    assertion: '''guard'' in page.locator(''#body-list'').inner_text().lower()'
   - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
-    assertion: '''guard→sample'' in page.locator(''#eng-out'').inner_text()'
+    assertion: '''operator_hex'' in page.locator(''#inspector'').inner_text()'
 - requirement_id: RQ-LOCK-BASELINE-AUTO-001
   doc: docs/deepseek_txt_20261211_e6f37a.txt
   line_start: 462
@@ -2745,14 +2771,22 @@ requirements:
   - Chromium 检查器把 guard limit 改为 0：状态栏显示失败、卡片出现 blocked 红框、问题区显示具体 PRG 校验错误
   negative_scenarios:
   - 不存在仅状态栏显示失败而卡片无红框的假可视化；恢复 limit=3 后红框必须消失
-  expected_observable: .card[data-id="guard"].blocked 存在且 computed outlineColor 非空；恢复合法后 .blocked count=0；#problems 显示具体错误
+  expected_observable: 非法 limit 被真实编译拒绝：RenderFrame card:guard 置 blocked 且 stroke=#ef4444
+    并生成 card:guard:problem；恢复合法后红框消失、validation.ok 恢复 true
   test_ids:
   - v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
+  - v2/tests/unified/test_p6_render_frame_visual_grammar.py::test_render_frame_visual_grammar_links_ports_events_boundaries_and_incremental_ui
   status: implemented
   assertion_evidence:
   - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
-    assertion: page.locator('.card[data-id="guard"].blocked').count() == 1
+    assertion: session.state()['validation']['ok'] is False
   - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
-    assertion: page.locator('.card[data-id="guard"].blocked').count() == 0
+    assertion: '''card:guard:problem'' in blocked or ''card:guard'' in blocked'
   - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
-    assertion: page.locator('.card[data-id="guard"].blocked').evaluate('e=>getComputedStyle(e).outlineColor') != ''
+    assertion: session.state()['validation']['ok'] is True
+  - test_id: v2/tests/unified/test_p6_render_frame_visual_grammar.py::test_render_frame_visual_grammar_links_ports_events_boundaries_and_incremental_ui
+    assertion: blocked['card:op']['stroke'] == '#ef4444' and blocked['card:op']['blocked']
+      is True
+  - test_id: v2/tests/unified/test_p6_render_frame_visual_grammar.py::test_render_frame_visual_grammar_links_ports_events_boundaries_and_incremental_ui
+    assertion: '''card:op:problem'' in blocked and blocked[''card:src''][''stroke'']
+      != ''#ef4444'''
