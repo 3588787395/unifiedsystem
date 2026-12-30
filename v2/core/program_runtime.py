@@ -1,8 +1,8 @@
 """声明式 Program 统一体适配层：ExecutionPlan + ProgramLibrary → 引擎可运行统一体。
 
 边界：
-- 本模块不实现业务语义；ProgramBody 只把引擎的 `(body, event, engine) -> (state, out)`
-  旧适配签名委托给固定解释器 `execute(program, state, events)`；
+- 本模块不实现业务语义；ProgramBody 只把统一签名 `fn(state, events) -> (state, out)`
+  委托给固定解释器 `execute(program, state, events)`；
 - 状态固定六槽、快照字节级、版本取统一体配置 version；
 - 折叠子体编译为父体 C 槽内子程序，由解释器 `call_child` 调用，不注册到引擎；
 - 不依赖资源线具体算子实现（只依赖 ProgramLibrary 的按 key 查资源协议）。
@@ -53,23 +53,23 @@ class ProgramBody:
         })
         return state
 
-    # ---- 引擎统一体旧适配签名（只做委托，不含业务判断） ----
-    def fn(self, body: Any, event: dict[str, Any], engine: Any) -> tuple[SixSlotState, list[dict[str, Any]]]:
+    # ---- 统一签名 fn(state, events) -> (state, out)；无 engine/body 入参 ----
+    def fn(self, state: SixSlotState, events: list[dict[str, Any]]) -> tuple[SixSlotState, list[dict[str, Any]]]:
         modules = self.definition.get("modules") if isinstance(self.definition, dict) else None
-        if isinstance(modules, dict) and modules.get("control") is False and isinstance(event, dict) and event.get("kind") == "ControlEvent":
-            return self.state, []
-        ev = event
-        meta = event.get("meta") if isinstance(event, dict) else None
-        if isinstance(meta, dict) and "stream" not in meta and isinstance(event.get("stream"), str):
-            ev = {**event, "meta": {**meta, "stream": event["stream"]}}
-        if isinstance(meta, dict) and "stream" not in meta and not isinstance(event.get("stream"), str):
-            # 引擎 deliver 会预先写入 meta.stream；缺失时保留原事件，由解释器仅按 kind 匹配。
+        outgoing: list[dict[str, Any]] = []
+        cur = state
+        for event in events:
+            if isinstance(modules, dict) and modules.get("control") is False and isinstance(event, dict) and event.get("kind") == "ControlEvent":
+                continue
             ev = event
-        state, out = execute(self.compiled, self.state, [ev], children={
-            cid: child.compiled for cid, child in self.children.items()
-        })
-        self.state = state
-        return state, out
+            meta = event.get("meta") if isinstance(event, dict) else None
+            if isinstance(meta, dict) and "stream" not in meta and isinstance(event.get("stream"), str):
+                ev = {**event, "meta": {**meta, "stream": event["stream"]}}
+            cur, out = execute(self.compiled, cur, [ev], children={
+                cid: child.compiled for cid, child in self.children.items()
+            })
+            outgoing.extend(out)
+        return cur, outgoing
 
     # ---- 字节级快照 ----
     def snapshot_bytes(self) -> bytes:
@@ -194,14 +194,8 @@ def install_plan(engine: Any, plan: ExecutionPlan, library: ProgramLibrary, *,
         engine.snapshots.set_hierarchy(plan.hierarchy)
     for row in plan.subscriptions:
         stream = row["stream"]
-        backpressure = row.get("backpressure")
-        if hasattr(engine.bus, "subscribe") and backpressure is not None:
-            try:
-                engine.bus.subscribe(row["body_id"], stream, backpressure=backpressure)
-            except TypeError:
-                engine.bus.subscribe(row["body_id"], stream)
-        else:
-            engine.bus.subscribe(row["body_id"], stream)
+        engine.bus.subscribe(row["body_id"], stream, backpressure=row.get("backpressure"),
+                             filter=row.get("filter"))
     now = float(engine.clock())
     for t in plan.timers:
         if t["body_id"] not in bodies:
@@ -282,14 +276,8 @@ def apply_plan(engine: Any, plan: ExecutionPlan, library: ProgramLibrary, *,
             engine.snapshots.set_hierarchy(plan.hierarchy)
         for row in plan.subscriptions:
             stream = row["stream"]
-            backpressure = row.get("backpressure")
-            if backpressure is not None:
-                try:
-                    engine.bus.subscribe(row["body_id"], stream, backpressure=backpressure)
-                except TypeError:
-                    engine.bus.subscribe(row["body_id"], stream)
-            else:
-                engine.bus.subscribe(row["body_id"], stream)
+            engine.bus.subscribe(row["body_id"], stream, backpressure=row.get("backpressure"),
+                                 filter=row.get("filter"))
         for t in plan.timers:
             end_time = float("inf") if t["end_time"] == "inf" else float(t["end_time"])
             if not engine.timer.register(t["body_id"], t["kind"], float(t["interval"]), end_time, now):
@@ -317,7 +305,8 @@ def apply_plan(engine: Any, plan: ExecutionPlan, library: ProgramLibrary, *,
                 engine.add_body(body)
         for row in (getattr(old_plan, "subscriptions", ()) or ()):
             try:
-                engine.bus.subscribe(row["body_id"], row["stream"])
+                engine.bus.subscribe(row["body_id"], row["stream"], backpressure=row.get("backpressure"),
+                                     filter=row.get("filter"))
             except Exception:
                 pass
         for t in (getattr(old_plan, "timers", ()) or ()):

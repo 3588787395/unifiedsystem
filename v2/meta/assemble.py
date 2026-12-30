@@ -166,7 +166,11 @@ class BodyInstance:
     # 统一体显式生命周期（TXT-43）：自持状态；快照只以 bytes 进出
     def init(self) -> "BodyInstance": return self
     def step(self, event: dict[str, Any] | None = None, engine: Any = None) -> tuple[Any, list[Any]]:
-        return (self.state, []) if self.fn is None else self.fn(self, event or {}, engine)
+        if self.fn is None:
+            return self.state, []
+        state, out = self.fn(self.state, [event or {}])
+        self.state = state
+        return state, out
     def snapshot_bytes(self) -> bytes:
         import json as _json
         return _json.dumps(self.state, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")

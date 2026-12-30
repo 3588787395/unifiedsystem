@@ -271,86 +271,8 @@ def last_runner_info() -> dict[str, Any]:
 
 
 def _execute_template_self_tests(templates: Any, categories: list[str], body_checks: list[dict[str, Any]] | None = None) -> dict[str, Any]:
-    """执行独立 runner 并返回本次运行自包含结果（events/body_results 带 run_digest，不依赖模块全局）。"""
-    runner_info: dict[str, Any] = {}
-    cats = sorted(set(str(c) for c in categories))
-    _raw_obj = {"templates": templates, "categories": cats}
-    if body_checks is not None:
-        _raw_obj["body_checks"] = body_checks
-    try:
-        raw = json.dumps(_raw_obj, ensure_ascii=False, sort_keys=True)
-    except TypeError as exc:
-        raise ValueError(f"可视化模板不是纯 JSON 配置，拒绝独立 runner: {exc}") from exc
-    config_digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()
-    runner_path = Path(__file__).resolve().parents[1] / "runtime" / "viz_test_runner.py"
-    runner_sha = hashlib.sha256(runner_path.read_bytes()).hexdigest()
-    if runner_sha != _EXPECTED_RUNNER_SHA:
-        raise RuntimeError("模板独立 runner 文件哈希与冻结期望不一致")
-    repo_root = Path(__file__).resolve().parents[2]
-    artifact_path = repo_root / "v2" / "artifacts" / "test.runner.generated.py"
-    artifact_sha = hashlib.sha256(artifact_path.read_bytes()).hexdigest()
-    if artifact_sha != _EXPECTED_TEST_RUNNER_ARTIFACT_SHA:
-        raise RuntimeError("主 test.runner 生成产物哈希与冻结期望不一致")
-    env = os.environ.copy()
-    env["PYTHONUTF8"] = "1"
-    env["PYTHONIOENCODING"] = "utf-8"
-    env["PYTHONPATH"] = str(repo_root) + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
-    nonce = os.urandom(16).hex()
-    request_digest = hashlib.sha256(f"{nonce}:{config_digest}:{artifact_sha}".encode("utf-8")).hexdigest()
-    _req_obj = {"templates": templates, "categories": cats, "config_digest": config_digest, "nonce": nonce, "artifact_sha": artifact_sha}
-    if body_checks is not None:
-        _req_obj["body_checks"] = body_checks
-    req = json.dumps(_req_obj, ensure_ascii=False)
-    # -I 隔离用户 site/PYTHONPATH，bootstrap 强制把真实 repo root 放到 sys.path 首位，防止 cwd 伪造 v2 包影子
-    _boot = "import sys,runpy; sys.path.insert(0,sys.argv[1]); runpy.run_module('v2.runtime.viz_test_runner', run_name='__main__')"
-    _cmd = [sys.executable, "-I", "-X", "utf8", "-c", _boot, str(repo_root)]
-    if hasattr(os, "posix_spawn"):
-        with tempfile.TemporaryDirectory(prefix="viz-runner-") as td:
-            ip = Path(td) / "in.json"; op = Path(td) / "out.json"; ep = Path(td) / "err.txt"
-            ip.write_text(req, encoding="utf-8")
-            with ip.open("r") as fi, op.open("w") as fo, ep.open("w") as fe:
-                actions = [(os.POSIX_SPAWN_DUP2, fi.fileno(), 0), (os.POSIX_SPAWN_DUP2, fo.fileno(), 1), (os.POSIX_SPAWN_DUP2, fe.fileno(), 2)]
-                pid = os.posix_spawn(sys.executable, _cmd, env, file_actions=actions)
-            deadline = time.time() + 60.0; status = None
-            while time.time() < deadline:
-                wpid, st = os.waitpid(pid, os.WNOHANG)
-                if wpid == pid:
-                    status = st; break
-                time.sleep(0.01)
-            if status is None:
-                try: os.kill(pid, 9); os.waitpid(pid, 0)
-                except Exception: pass
-                raise RuntimeError("模板独立 runner 超时")
-            rc = os.waitstatus_to_exitcode(status)
-            stdout = op.read_text(encoding="utf-8", errors="replace"); stderr = ep.read_text(encoding="utf-8", errors="replace")
-    else:
-        proc = subprocess.Popen(_cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace",
-                                cwd=str(repo_root), env=env)
-        try:
-            stdout, stderr = proc.communicate(req, timeout=60)
-        except subprocess.TimeoutExpired:
-            proc.kill(); proc.communicate(); raise RuntimeError("模板独立 runner 超时")
-        rc = proc.returncode
-    if rc != 0:
-        raise RuntimeError(f"模板独立 runner 失败 rc={rc}: {(stderr or '').strip()[:300]}")
-    try:
-        out = json.loads(stdout)
-    except Exception as exc:
-        raise RuntimeError(f"模板独立 runner 输出非 JSON: {exc}") from exc
-    checked = validate_runner_output(out, cats=cats, config_digest=config_digest, nonce=nonce,
-                                     request_digest=request_digest, runner_sha=runner_sha, artifact_sha=artifact_sha,
-                                     body_checks=body_checks)
-    runner_info = dict(checked["runner_body"])
-    events = checked["events"]
-    _brs = [dict(r, run_digest=request_digest, config_digest=config_digest) for r in checked["body_results"]]
-    _bevs = checked["body_events"]
-    from ..runtime.test_registry import discard_test_results, register_test_event
-    discard_test_results(lambda e: str((e.get("payload") or {}).get("test_id", "")).startswith(("viz_template::", "viz_body::")))
-    for ev in list(events) + list(_bevs):
-        register_test_event(ev)
-    return {"events": events, "body_results": _brs, "body_events": _bevs, "runner_info": runner_info,
-            "config_digest": config_digest, "request_digest": request_digest}
+    """旧模板独立 runner 已移除；统一走 Workbench 管线和执行计划，不再加载旧生成物。"""
+    raise RuntimeError("旧模板独立 runner 已移除，请走统一 Workbench 管线")
 
 
 def run_template_self_tests(templates: Any, categories: list[str], body_checks: list[dict[str, Any]] | None = None) -> dict[str, Any]:

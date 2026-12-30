@@ -1,8 +1,0 @@
-name: test.requests
-schema: TestRequest
-payloadSemantics: command
-partitionKey: test
-backpressure: block
-capacity: 256
-topologyRole: external_entry
-topologyReason: "外部测试入口声明：外部将 TestRequest 发布到 engine.to_bus，由 test.runner 消费；本流保留入口契约，不新增引擎事件通道"

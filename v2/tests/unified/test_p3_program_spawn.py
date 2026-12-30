@@ -27,9 +27,9 @@ def test_spawn_program_from_config_dir_real_engine(tmp_path):
     assert rt["plan"].plan_hash and list(rt["bodies"]) == ["guard"]
     seen = []
     class Sink:
-        id = "sink"; version = "1.0.0"; state = {}; handles_own_transitions = True
-        def fn(self, body, event, engine):
-            seen.append(event); return self.state, []
+        id = "sink"; version = "1.0.0"; state = {}
+        def fn(self, state, events):
+            seen.extend(events); return state, []
     eng.add_body(Sink()); eng.bus.subscribe("sink", "out")
     eng.publish("in", eng._envelope("Event", "sample", "tester", {"value": 4}, 0.0))
     rounds = run_until_idle(rt, tick=False)

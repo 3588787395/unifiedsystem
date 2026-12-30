@@ -63,7 +63,6 @@ def finalize_batch(engine: Any, batch_ids: set[Any]) -> None:
             rec["queue_depth"] = 0
 
 
-RENDER_STREAM = "meta.render.frames"
 
 
 class DefaultObserver:
@@ -78,16 +77,3 @@ class DefaultObserver:
 
     def batch(self, engine: Any, batch_ids: set[Any]) -> None:
         finalize_batch(engine, batch_ids)
-
-    def transition(self, engine: Any, body_id: str, body: Any, event: dict[str, Any],
-                   prev_state: Any, state: Any, out: Any) -> tuple[Any, Any]:
-        if getattr(body, "handles_own_transitions", False):
-            return state, out
-        from .engine_ops import apply_transition
-        return apply_transition(engine, body_id, body, event, prev_state, state, out)
-
-
-def frame_view(engine: Any) -> list[dict[str, Any]]:
-    frames: list[dict[str, Any]] = []
-    engine.bus.walk(lambda name, event: frames.append(event["payload"]) if name == RENDER_STREAM else None)
-    return frames

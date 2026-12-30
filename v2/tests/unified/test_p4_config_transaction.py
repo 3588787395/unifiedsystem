@@ -66,7 +66,7 @@ def test_invalid_candidate_rejected_without_touching_active_config(tmp_path):
     assert (root / "bodies" / "guard" / "body.yaml").read_text(encoding="utf-8") == before
     # 旧 behavior.kind 残留拒绝写入候选
     cand2 = txn.begin()
-    with pytest.raises(ConfigTransactionError, match="behavior.kind"):
+    with pytest.raises(ConfigTransactionError, match="旧业务生成路径"):
         cand2.write_body({"id": "legacy", "fn": "x", "behavior": {"kind": "factor_calc"}})
     with pytest.raises(ConfigTransactionError):
         txn.rollback("no-such-token")

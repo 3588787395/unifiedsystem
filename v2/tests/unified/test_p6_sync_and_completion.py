@@ -49,15 +49,15 @@ def test_completion_six_checks_all_green_and_single_body_c6_red(tmp_path):
 
 
 def test_real_browser_sse_sync_under_100ms_and_completion_panel(tmp_path):
-    import pytest
-    playwright = pytest.importorskip("playwright.sync_api")
+    from playwright.sync_api import sync_playwright
+    from v2.tests.unified.browser_env import chromium_path
     cfg = tmp_path / "cfg"
     _two_body_cfg(cfg)
     server, session, _thread = serve(cfg, port=0)
     url = f"http://127.0.0.1:{server.server_address[1]}/"
     try:
-        with playwright.sync_playwright() as p:
-            browser = p.chromium.launch(headless=True, executable_path="/usr/local/bin/chromium", args=["--no-sandbox"])
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True, executable_path=chromium_path(), args=["--no-sandbox"])
             page = browser.new_page()
             errors = []
             page.on("pageerror", lambda exc: errors.append(str(exc)))

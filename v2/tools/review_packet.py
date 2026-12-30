@@ -126,7 +126,7 @@ code{{color:#93c5fd}}h1,h2{{margin:8px 0}}</style></head><body>
         summary.append(f"- {name}: {'PASS' if not (r.get('failures') or []) else 'FAIL'} {json.dumps(r.get('failures') or [], ensure_ascii=False)}")
     (out / "SUMMARY.md").write_text("\n".join(summary) + "\n", encoding="utf-8")
     files = {}
-    for name in ("REVIEW-PACKET.html", "SUMMARY.md", "manifest.json"):
+    for name in ("REVIEW-PACKET.html", "SUMMARY.md"):
         p = out / name
         files[name] = {"sha256": hashlib.sha256(p.read_bytes()).hexdigest(), "bytes": p.stat().st_size}
     manifest["files"] = files

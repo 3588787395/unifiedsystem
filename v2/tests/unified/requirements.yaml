@@ -251,6 +251,7 @@ requirements:
   - v2/tests/unified/test_p2_bus_e1_e8.py::test_e2_delta_baseline_mismatch_resync_and_generation_advances
   - v2/tests/unified/test_p2_bus_e1_e8.py::test_e7_block_retains_bounded_pending_and_drains_without_loss
   - v2/tests/unified/test_p2_bus_e1_e8.py::test_e6_fanout_shares_same_frozen_event_reference
+  - v2/tests/unified/test_p2_bus_e1_e8.py::test_subscription_entry_stores_filter_backpressure_contract_and_engine_filters_delivery
   - v2/tests/unified/test_p2_compiler.py::test_bidirectional_subscription_cycle_without_delay_rejected
   status: implemented
   expected_observable: 幂等键重复返回 duplicate 且不重复入队/执行；乱序 seq 抛错且队列不变
@@ -273,6 +274,7 @@ requirements:
   - v2/tests/unified/test_p2_snapshot_tree.py::test_missing_child_snapshot_and_tampered_manifest_rejected
   - v2/tests/unified/test_p2_snapshot_tree.py::test_restore_all_is_byte_bound_not_json_decoded
   - v2/tests/unified/test_p2_snapshot_tree.py::test_dispatch_cascades_real_events_until_quiescent
+  - v2/tests/unified/test_p2_snapshot_tree.py::test_cross_process_snapshot_restore_and_two_round_replay_deterministic
   - v2/tests/unified/test_p2_program_engine.py::test_apply_plan_switches_atomically_and_rolls_back_on_failure
   status: implemented
   expected_observable: 父子运行单元快照 tree 清单 parent/children 正确，落盘后新引擎恢复字节一致
@@ -333,6 +335,7 @@ requirements:
   - v2/tests/unified/test_p5_test_body.py::test_test_body_removal_does_not_affect_target_execution
   - v2/tests/unified/test_p5_test_body.py::test_snapshot_restore_test_body_state_and_meta_test_observes_test_results
   - v2/tests/unified/test_p5_test_body.py::test_all_twelve_test_classes_have_declared_result_kinds
+  - v2/tests/unified/test_p5_test_body.py::test_missing_six_test_classes_execute_real_behavior_cases
   status: implemented
   expected_observable: 注入样例经目标输出由 TestBody 判定通过并产出 TestResultEvent/ReportEvent，白盒与快照/回放检查通过，删除检验负向产出
     ProblemEvent
@@ -350,6 +353,7 @@ requirements:
   test_ids:
   - v2/tests/unified/test_p2_program_engine.py::test_install_and_run_real_event_loop_updates_state_and_publishes_out
   - v2/tests/unified/test_p2_program_engine.py::test_engine_source_has_no_business_dispatch_or_state_parse
+  - v2/tests/unified/test_p2_program_engine.py::test_engine_rejects_legacy_three_arg_fn_and_does_not_enforce_state_machine
   status: implemented
 - requirement_id: RQ-DOC-TEXT-20261107-8121C1
   doc: docs/deepseek_text_20261107_8121c1.txt
@@ -394,6 +398,7 @@ requirements:
   expected_observable: ProgramBody.handles_own_transitions 使引擎跳过旧态解释，只做投递/定时/背压/快照/图版本
   test_ids:
   - v2/tests/unified/test_p2_program_engine.py::test_engine_source_has_no_business_dispatch_or_state_parse
+  - v2/tests/unified/test_p2_program_engine.py::test_engine_rejects_legacy_three_arg_fn_and_does_not_enforce_state_machine
   - v2/tests/unified/test_p2_program_engine.py::test_install_is_all_or_nothing_on_bad_stream_contract_or_duplicate
   status: implemented
 - requirement_id: RQ-DOC-TEXT-20261111-31E20D

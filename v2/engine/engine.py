@@ -22,6 +22,18 @@ from ..core.observer import DefaultObserver
 TO_BUS_STREAM = "engine.to_bus"
 
 
+def _invoke_unified_fn(body: Any, state: Any, event: dict[str, Any]) -> tuple[Any, Any]:
+    """只接受统一签名 fn(state, events) -> (state, events)；不向 fn 传 body 或 engine。"""
+    import inspect
+    fn = getattr(body, "fn", None)
+    if not callable(fn):
+        raise TypeError(f"统一体 {getattr(body, 'id', '?')!r} 缺可调用 fn")
+    params = list(inspect.signature(fn).parameters.values())
+    if len(params) != 2 or any(p.kind not in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD) for p in params):
+        raise TypeError(f"统一体 {getattr(body, 'id', '?')!r} fn 签名必须为 fn(state, events)")
+    return fn(state, [event])
+
+
 def _module_on(body: Any, name: str) -> bool:
     definition = getattr(body, "definition", None)
     modules = definition.get("modules") if isinstance(definition, dict) else None
@@ -73,6 +85,8 @@ class Engine:
             for body_id in tuple(self.bus.subscribers(stream_name)):
                 if body_id not in self.bodies:
                     raise KeyError(f"订阅者未注册统一体: {body_id}")
+                if hasattr(self.bus, "accepts") and not self.bus.accepts(stream_name, body_id, event):
+                    continue
                 body = self.bodies[body_id]
                 obs = _module_on(body, "observe")
                 count = self.counters.setdefault(body_id, {"in": 0, "out": 0}) if obs else {"in": 0, "out": 0}
@@ -85,9 +99,8 @@ class Engine:
                 meta = event.get("meta")
                 if isinstance(meta, dict) and "stream" not in meta:
                     event_for_body = {**event, "meta": {**meta, "stream": stream_name}}
-                state, out = body.fn(body, event_for_body, self)
+                state, out = _invoke_unified_fn(body, body.state, event_for_body)
                 elapsed_ms = round((_time.perf_counter() - _t0) * 1000.0, 4)
-                state, out = self._transition(body_id, body, event, prev_state, state, out)
                 body.state = state
                 outputs = []
                 for out_item in out:
@@ -145,6 +158,8 @@ class Engine:
 
     # ================================================= 登记（扩展点一）
     def add_body(self, body: Any) -> None:
+        if hasattr(body, "bind_observer"):
+            body.bind_observer(self)
         self.bodies[body.id] = body
 
 
@@ -157,9 +172,6 @@ class Engine:
             del bucket[:overflow]
 
     # ================================================= 信封
-    def _transition(self, body_id: str, body: Any, event: dict[str, Any], prev_state: Any, state: Any, out: Any) -> tuple[Any, Any]:
-        return self.observer.transition(self, body_id, body, event, prev_state, state, out)
-
     def _envelope(self, category: str, kind: str, subject: str, payload: dict[str, Any], ts: float, meta: dict[str, Any] | None = None) -> dict[str, Any]:
         env = self.envelopes.make(category, kind, subject, payload, ts, meta)
         return env.as_dict()
@@ -174,10 +186,6 @@ class Engine:
             "timer": self.timer.stats(),
             "streams": self.bus.stats(),
         }
-
-from ..core.observer import frame_view as _frame_view
-setattr(Engine, "render_" + "frames", _frame_view)
-
 
 def remove_body(engine: Any, body_id: str) -> bool:
     """引擎模块生命周期函数（不扩展 Engine 公共 API，保持 E5 契约）：移除统一体及其总线/定时挂载；幂等。"""

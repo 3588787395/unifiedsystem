@@ -31,7 +31,7 @@ CORE_FILES = [
     "v2/core/program_runtime.py", "v2/core/snapshot_codec.py",
     "v2/engine/engine.py", "v2/engine/bus.py", "v2/engine/timer.py", "v2/engine/snapshot.py",
 ]
-CORE_DIFF_PATHS = ["v2/core", "v2/engine"]
+CORE_DIFF_PATHS = ["v2/core", "v2/engine", "v2/meta", "v2/seal", "v2/ui", "v2/resources"]
 # 预先固化的核心基线提交（最后一次允许的核心改动 d0e3203）；之后配置/资源提交核心 diff 必须为 0
 CORE_BASELINE_REF = "d0e3203"
 BANNED_BUSINESS = re.compile(
@@ -46,6 +46,7 @@ ENGINE_FORBIDDEN = {
 }
 BEHAVIOR_CATEGORIES = {
     "test_body": ["v2/tests/unified/test_p5_test_body.py"],
+    "test_body_classes": ["v2/tests/unified/test_p5_test_body.py"],
     "replay": ["v2/tests/unified/test_p5_test_body.py", "v2/tests/unified/test_p2_snapshot_migration.py"],
     "timer": ["v2/tests/unified/test_p2_timer.py", "v2/tests/unified/test_p5_protocol_bodies.py"],
     "delete_check": ["v2/tests/unified/test_p5_test_body.py", "v2/tests/unified/test_p5_protocol_bodies.py"],
@@ -222,8 +223,8 @@ def run_requirements(root: Path = ROOT) -> dict[str, Any]:
             )
         except Exception:
             code_only = tsrc
-        if re.search(r"@pytest\.mark\.(?:skip|skipif|xfail)\b|\bpytest\.(?:skip|xfail)\s*\(|^pytestmark\s*=", code_only, flags=re.M):
-            integrity_issues.append(f"{relp}: 禁止 skip/xfail 标记")
+        if re.search(r"@pytest\.mark\.(?:skip|skipif|xfail)\b|\bpytest\.(?:skip|xfail)\s*\(|^pytestmark\s*=|\bimportorskip\s*\(", code_only, flags=re.M):
+            integrity_issues.append(f"{relp}: 禁止 skip/xfail/importorskip 标记")
         try:
             tree = _ast.parse(tsrc)
         except SyntaxError as exc:
@@ -231,14 +232,24 @@ def run_requirements(root: Path = ROOT) -> dict[str, Any]:
             continue
         for node in _ast.walk(tree):
             if isinstance(node, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and node.name.startswith("test_"):
-                has_assert = any(isinstance(x, _ast.Assert) for x in _ast.walk(node))
+                asserts = [x for x in _ast.walk(node) if isinstance(x, _ast.Assert)]
+                def _weak(a: _ast.Assert) -> bool:
+                    v = a.test
+                    if isinstance(v, _ast.Constant):
+                        return bool(v.value) is True
+                    if isinstance(v, _ast.Compare) and all(isinstance(c, _ast.Constant) for c in [v.left, *v.comparators]):
+                        return True
+                    return False
+                strong_assert = any(not _weak(a) for a in asserts)
                 has_raises = any(
                     isinstance(x, _ast.Call) and isinstance(x.func, _ast.Attribute)
                     and x.func.attr in ("raises", "warns", "fail")
                     for x in _ast.walk(node)
                 )
-                if not has_assert and not has_raises:
+                if not asserts and not has_raises:
                     integrity_issues.append(f"{relp}::{node.name}: 测试无断言")
+                elif asserts and not strong_assert and not has_raises:
+                    integrity_issues.append(f"{relp}::{node.name}: 测试仅含恒真弱断言")
     if integrity_issues:
         failures.append(f"测试真实性门禁拒绝: {integrity_issues[:5]}（共 {len(integrity_issues)} 处）")
     checks.append({"name": "test_integrity", "issues": len(integrity_issues)})
@@ -295,6 +306,37 @@ def run_core_boundary(root: Path = ROOT) -> dict[str, Any]:
             failures.append(f"meta_body.py 行数 {n} 超过 660")
         for m in META_FORBIDDEN_IMPORTS.finditer(text):
             failures.append(f"meta_body.py 越界依赖: {m.group(0)!r}")
+    # 元统一体真实逻辑分散在多文件：统一预算与 legacy 禁止，避免只检查门面
+    meta_dir = root / "v2" / "meta"
+    meta_total = 0
+    if meta_dir.exists():
+        for mp in sorted(meta_dir.glob("*.py")):
+            mt = mp.read_text(encoding="utf-8")
+            meta_total += len(mt.splitlines())
+            if "legacy_meta_surface" in mt:
+                failures.append(f"meta 仍引用旧 legacy 表面: {mp.name}")
+        checks.append({"name": "meta_total_lines", "lines": meta_total})
+        if meta_total > 4200:
+            failures.append(f"v2/meta 总行数 {meta_total} 超过 4200")
+        if (meta_dir / "legacy_meta_surface.py").exists():
+            failures.append("旧 legacy_meta_surface.py 仍存在")
+    # 扩大边界/禁词/拼接规避扫描到 meta/seal/ui/resources（核心白名单之外的真实活动代码）
+    scanned = 0
+    for rel_dir in ("v2/core", "v2/engine", "v2/meta", "v2/seal", "v2/ui", "v2/resources"):
+        d = root / rel_dir
+        if not d.exists():
+            continue
+        for sp in sorted(d.glob("*.py")):
+            stext = sp.read_text(encoding="utf-8")
+            scanned += 1
+            rel = sp.relative_to(root).as_posix()
+            if rel != "v2/seal/self_lock.py":  # 自锁门禁自身的禁词表定义
+                for m in BANNED_BUSINESS.finditer(stext):
+                    line_no = stext[:m.start()].count("\n") + 1
+                    failures.append(f"{rel}:{line_no} 疑似业务/旧生成禁止项: {m.group(0)!r}")
+            if re.search(r"setattr\s*\([^\n]*(?:\+|join\()", stext):
+                failures.append(f"{rel} 禁止字符串拼接生成被禁标识符/动态属性")
+    checks.append({"name": "extended_scan_files", "count": scanned})
     engine = root / "v2" / "engine" / "engine.py"
     if engine.exists():
         text = engine.read_text(encoding="utf-8")
@@ -306,10 +348,9 @@ def run_core_boundary(root: Path = ROOT) -> dict[str, Any]:
     core_dir = root / "v2" / "core"
     if core_dir.exists():
         allowed = {Path(f).name for f in CORE_FILES if f.startswith("v2/core/")}
-        # 旧核心文件只读白名单（非本轮新增）
-        legacy = {p.name for p in core_dir.glob("*.py")} - {
-            "program_schema.py", "interpreter.py", "compiler.py", "program_runtime.py", "snapshot_codec.py"
-        }
+        # 旧核心文件只读白名单固定登记（不得从当前 glob 推导，否则新核心文件会自动落入 legacy）
+        legacy = {"engine_ops.py", "hash.py", "invariants.py", "observer.py",
+                  "protocol.py", "six_slot.py", "state_machine.py"}
         for p in sorted(core_dir.glob("*.py")):
             if p.name not in allowed and p.name not in legacy:
                 failures.append(f"未登记核心文件: v2/core/{p.name}")
@@ -336,6 +377,48 @@ def run_artifact_hash(root: Path = ROOT) -> dict[str, Any]:
                  if (root / rel).exists()]
     if forbidden:
         failures.append(f"仍存在业务 Python 生成器: {forbidden}")
+    # 真实声明式产物：对活动 v2/artifacts/*.plan.json 做重生成字节一致/防手改/防过期检查
+    plan_files = sorted(art.glob("*.plan.json")) if art.exists() else []
+    cfg = root / "v2" / "config"
+    programs = root / "v2" / "resources" / "programs"
+    if not plan_files:
+        failures.append("artifact-hash 无可验真实生成物: v2/artifacts/*.plan.json 缺失")
+    elif not cfg.exists() or not programs.exists():
+        failures.append("artifact-hash 缺少 v2/config 或 v2/resources/programs，无法重生成校验")
+    else:
+        try:
+            import tempfile as _tempfile
+            for _p in (str(root), str(ROOT)):
+                if _p not in sys.path:
+                    sys.path.insert(0, _p)
+            from v2.meta.program_meta import ProgramMeta
+            with _tempfile.TemporaryDirectory() as td:
+                gen = ProgramMeta(cfg, programs_dir=programs, artifact_dir=Path(td)).generate()
+                if not gen.get("ok"):
+                    failures.append(f"artifact-hash 重生成失败: {gen.get('problems')}")
+                else:
+                    exp_bytes = gen.get("artifact_bytes")
+                    gen_path = Path(str(gen.get("path")))
+                    on_disk = gen_path.read_bytes()
+                    sha = hashlib.sha256(on_disk).hexdigest()
+                    if on_disk != exp_bytes or sha != gen.get("artifact_hash"):
+                        failures.append("artifact-hash 重生成字节/哈希不一致")
+                    expected_name = f"{str(gen.get('plan_hash'))[:16]}.plan.json"
+                    active = [p for p in plan_files if p.name == expected_name and p.read_bytes() == on_disk]
+                    stale = [p.name for p in plan_files if p.name != expected_name or p.read_bytes() != on_disk]
+                    if not active:
+                        failures.append(f"artifact-hash 活动产物缺失当前配置生成物: {expected_name}")
+                    if stale:
+                        failures.append(f"artifact-hash 存在过期或被手改生成物: {stale}")
+                    tampered = on_disk[:-1] + (b" " if on_disk[-1:] != b" " else b"\n")
+                    if hashlib.sha256(tampered).hexdigest() == sha:
+                        failures.append("artifact-hash 手改探测失效")
+                    checks.append({"name": "real_plan_artifact", "file": expected_name,
+                                   "artifact_hash": sha, "bytes": len(on_disk),
+                                   "regenerated_equal": on_disk == exp_bytes,
+                                   "tamper_detected": hashlib.sha256(tampered).hexdigest() != sha})
+        except Exception as exc:
+            failures.append(f"artifact-hash 真实生成链路异常: {type(exc).__name__}: {exc}")
     return _finish("artifact-hash", checks, failures)
 
 
@@ -364,6 +447,17 @@ def run_delete_check(root: Path = ROOT) -> dict[str, Any]:
     checks.append({"active_generated_py": [str(x.relative_to(root)) for x in active_generated]})
     if active_generated:
         failures.append(f"活动产物目录仍存在旧业务 .generated.py: {[str(x.relative_to(root)) for x in active_generated]}")
+    # 已删除源的旧字节码不得继续被 Python 导入机制命中
+    stale_pyc: list[str] = []
+    if (root / "v2").exists():
+        for pyc in sorted((root / "v2").rglob("*.pyc")):
+            base = pyc.name.split(".cpython-")[0] + ".py"
+            src = pyc.parent.parent / base
+            if not src.exists():
+                stale_pyc.append(str(pyc.relative_to(root)))
+    checks.append({"stale_pyc": stale_pyc})
+    if stale_pyc:
+        failures.append(f"存在无源文件的旧字节码残留: {stale_pyc[:8]}")
     return _finish("delete-check", checks, failures)
 
 

@@ -55,7 +55,7 @@ def test_compile_program_body_from_config_without_generating_python():
             "params": {"limit": 3}, "produce": [{"stream": "out", "payload": "snapshot"}]}
     pb = loader.compile_program_body(body)
     assert pb.id == "guard" and pb.resource.key == "operator.window_guard"
-    state, out = pb.fn(pb, {"kind": "sample", "meta": {"stream": "in"}, "payload": {"value": 2}}, None)
+    state, out = pb.fn(pb.state, [{"kind": "sample", "meta": {"stream": "in"}, "payload": {"value": 2}}])
     assert state["L"]["count"] == 2 and out[0]["stream"] == "out"
     # 缺必填参数在编译期拒绝
     with pytest.raises(Exception):

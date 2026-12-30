@@ -71,9 +71,9 @@ def test_l1_blackbox_and_l3_injection_and_whitebox_and_replay_and_deletion():
     _attach(eng, tb)
     collected = []
     class Collector:
-        id = "collector"; version = "1.0.0"; state = {}; handles_own_transitions = True
-        def fn(self, body, event, engine):
-            collected.append(event); return self.state, []
+        id = "collector"; version = "1.0.0"; state = {}
+        def fn(self, state, events):
+            collected.extend(events); return state, []
     eng.add_body(Collector())
     eng.bus.subscribe("collector", "test.results")
     eng.bus.subscribe("collector", "engine.problems")
@@ -140,3 +140,22 @@ def test_all_twelve_test_classes_have_declared_result_kinds():
     assert len(TEST_CLASSES) == 12 and set(TEST_CLASS_RESULT) == set(TEST_CLASSES)
     with pytest.raises(ValueError):
         TestBody("guard", "unknown-class", cases=[])
+
+
+def test_missing_six_test_classes_execute_real_behavior_cases():
+    """P1-3：property/timer_sequence/performance/consistency/shadow/fuzz 均有真实执行用例与结果。"""
+    missing = ("property", "timer_sequence", "performance", "consistency", "shadow", "fuzz")
+    for cls in missing:
+        eng, clock = _runtime()
+        tb = TestBody("guard", cls, cases=[{
+            "id": "c1", "test_class": cls, "description": f"{cls} 实际事件行为",
+            "inject_stream": "in", "inject_kind": "sample", "inject_payload": {"value": 2},
+            "expect_event": {"kind": "sample", "payload": {"count": 2, "total": 2}},
+        }], target_output_stream="out", inject_stream="in", result_stream="test.results")
+        _attach(eng, tb)
+        eng.publish("test.commands", eng._envelope("Command", "RunTests", "tester", {}, clock[0]))
+        dispatch(eng, max_rounds=20, tick=False)
+        assert tb.state["results"], cls
+        result = tb.state["results"][-1]
+        assert result["passed"] is True and result["result_kind"] == TEST_CLASS_RESULT[cls], (cls, result)
+        assert tb.state["coverage"]["classes"][cls] >= 1

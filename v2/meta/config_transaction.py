@@ -43,7 +43,7 @@ class Candidate:
             raise ConfigTransactionError("body 必须有非空 id")
         # 拒绝把旧行为 kind 残留静默写入
         if isinstance(body.get("behavior"), dict) and body["behavior"].get("kind"):
-            raise ConfigTransactionError("配置含旧 behavior.kind：请迁移为声明式 Program 资源（P4）")
+            raise ConfigTransactionError("配置含旧业务生成路径：请迁移为声明式 Program 资源（P4）")
         path = self.dir / "bodies" / body["id"] / "body.yaml"
         path.parent.mkdir(parents=True, exist_ok=True)
         raw = copy.deepcopy(body)

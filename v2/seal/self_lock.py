@@ -16,14 +16,22 @@ from ..core.hash import sha256_bytes
 
 ROOT = Path(__file__).resolve().parents[2]
 BASELINE_PATH = Path(__file__).resolve().with_name("self_lock_baseline.json")
-HASHED_FILES = (
+_BASE_HASHED = (
     "v2/core/protocol.py", "v2/core/invariants.py", "v2/core/six_slot.py",
     "v2/core/program_schema.py", "v2/core/interpreter.py", "v2/core/compiler.py",
     "v2/core/program_runtime.py", "v2/core/engine_ops.py", "v2/core/observer.py",
     "v2/engine/engine.py", "v2/engine/bus.py", "v2/engine/timer.py", "v2/engine/snapshot.py",
     "v2/meta/program_meta.py", "v2/meta/meta_body.py",
 )
-META_ALLOWED_IMPORTS = ("..core", "..engine", "..resources", ".config_loader", ".config_reuse", ".config_transaction", ".legacy_meta_surface")
+# 扩展哈希范围到 meta/seal/ui/resources 全量真实活动文件（不含自锁自身，避免自指）
+_EXTRA_HASHED = tuple(
+    p.relative_to(ROOT).as_posix()
+    for d in ("v2/meta", "v2/seal", "v2/ui", "v2/resources")
+    for p in sorted((ROOT / d).glob("*.py"))
+    if p.name != "self_lock.py"
+)
+HASHED_FILES = tuple(dict.fromkeys((*_BASE_HASHED, *_EXTRA_HASHED)))
+META_ALLOWED_IMPORTS = ("..core", "..engine", "..resources", ".config_loader", ".config_reuse", ".config_transaction", ".program_meta")
 FORBIDDEN = (
     ("business_kind", re.compile(r"BEHAVIOR_KINDS|rolling_indicator|trading_signal|exec\s*\(|eval\s*\(")),
     ("ninth_protocol", re.compile(r"FP9|REQUIRED_FIELDS\s*=.*[^0-9a-zA-Z_]FP9")),
@@ -105,7 +113,7 @@ def scan_forbidden(text: str, where: str = "<text>") -> list[str]:
 
 def check_forbidden(root: Path = ROOT) -> list[str]:
     failures: list[str] = []
-    for rel in ("v2/meta/program_meta.py", "v2/meta/meta_body.py", "v2/meta/legacy_meta_surface.py"):
+    for rel in ("v2/meta/program_meta.py", "v2/meta/meta_body.py"):
         path = root / rel
         if path.exists():
             failures.extend(scan_forbidden(path.read_text(encoding="utf-8"), rel))

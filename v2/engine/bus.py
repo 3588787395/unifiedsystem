@@ -114,14 +114,63 @@ class Bus:
         return name in self.streams
 
     # ---- 订阅 ----
-    def subscribe(self, body_id: str, stream_name: str) -> None:
+    def subscribe(self, body_id: str, stream_name: str, backpressure: str | None = None,
+                  filter: dict[str, Any] | None = None, contract: dict[str, Any] | None = None) -> None:
+        """登记订阅条目：保存 filter、订阅级背压与流契约快照；违约拒绝。"""
         if not isinstance(body_id, str) or not body_id:
             raise ValueError(f"订阅 body_id 必须是非空字符串: {body_id!r}")
         if not isinstance(stream_name, str) or stream_name not in self.streams:
             raise KeyError(f"订阅未声明流: {stream_name}")
+        stream = self.streams[stream_name]
+        if filter is not None and not isinstance(filter, dict):
+            raise ValueError("订阅 filter 必须是对象或 null")
+        policy = backpressure if backpressure is not None else getattr(stream, "backpressure", "block")
+        if policy not in ("block", "drop", "alert"):
+            raise ValueError(f"非法订阅背压策略: {policy!r}")
+        stream_policy = getattr(stream, "backpressure", "block")
+        if backpressure is not None and stream_policy and backpressure != stream_policy:
+            raise ValueError(f"订阅背压与流契约冲突: {body_id} 声明 {backpressure!r}，流 {stream_name} 契约为 {stream_policy!r}")
+        entry_contract = {
+            "schema": getattr(stream, "schema", None),
+            "payloadSemantics": getattr(stream, "payload", "snapshot"),
+            "backpressure": stream_policy,
+            "capacity": getattr(stream, "capacity", None),
+        }
+        if contract:
+            entry_contract.update(dict(contract))
+        self.subscription_entries[(stream_name, body_id)] = {
+            "body_id": body_id, "stream": stream_name, "filter": (dict(filter) if filter else None),
+            "backpressure": policy, "contract": entry_contract,
+        }
         self.subscriptions.setdefault(stream_name, [])
         if body_id not in self.subscriptions[stream_name]:
             self.subscriptions[stream_name].append(body_id)
+
+    def subscription_entry(self, stream_name: str, body_id: str) -> dict[str, Any] | None:
+        return self.subscription_entries.get((stream_name, body_id))
+
+    def accepts(self, stream_name: str, body_id: str, event: dict[str, Any]) -> bool:
+        """运行时按订阅条目过滤：未声明 filter 则接收，字段不匹配则不投递。"""
+        entry = self.subscription_entries.get((stream_name, body_id))
+        if not entry:
+            return True
+        flt = entry.get("filter")
+        if not flt:
+            return True
+        for key, expected in flt.items():
+            cur: Any = event
+            if isinstance(event, dict) and key in event:
+                cur = event[key]
+            else:
+                for part in str(key).split("."):
+                    if isinstance(cur, dict) and part in cur:
+                        cur = cur[part]
+                    else:
+                        cur = None
+                        break
+            if cur != expected:
+                return False
+        return True
 
     def subscribers(self, stream_name: str) -> list[str]:
         return self.subscriptions.get(stream_name, [])
@@ -131,10 +180,11 @@ class Bus:
         if not isinstance(body_id, str) or not body_id:
             raise ValueError(f"取消订阅 body_id 必须是非空字符串: {body_id!r}")
         removed = 0
-        for subs in self.subscriptions.values():
+        for stream_name, subs in self.subscriptions.items():
             while body_id in subs:
                 subs.remove(body_id)
                 removed += 1
+            self.subscription_entries.pop((stream_name, body_id), None)
         return removed
 
     # ---- 投递 ----

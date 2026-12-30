@@ -24,5 +24,8 @@ def test_review_packet_is_unsigned_and_binds_current_commit_and_real_gates(tmp_p
     assert m["candidate_commit"] in sm and "pending" in sm
     manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["files"]["REVIEW-PACKET.html"]["sha256"]
+    assert "manifest.json" not in manifest["files"]
+    import hashlib
+    assert manifest["files"]["REVIEW-PACKET.html"]["sha256"] == hashlib.sha256((out / "REVIEW-PACKET.html").read_bytes()).hexdigest()
     assert manifest["requirements"]["count"] >= 52
     assert any("RQ-DOC-TXT-20261211-E6F37A" in str(x) for x in manifest["uncovered_clauses"])

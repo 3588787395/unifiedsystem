@@ -96,17 +96,9 @@ class BackpressureBus(Bus):
         self.streams[name] = stream
         return stream
 
-    def subscribe(self, body_id: str, stream_name: str, backpressure: str | None = None) -> None:
-        if not isinstance(body_id, str) or not body_id:
-            raise ValueError(f"订阅 body_id 必须是非空字符串: {body_id!r}")
-        if not isinstance(stream_name, str) or stream_name not in self.streams:
-            raise KeyError(f"订阅未声明流: {stream_name}")
-        contract = self.streams[stream_name].backpressure
-        if backpressure is not None and backpressure != contract:
-            raise ValueError(f"订阅背压与流契约冲突: {body_id} 声明 {backpressure!r}，流 {stream_name} 契约为 {contract!r}")
-        self.subscriptions.setdefault(stream_name, [])
-        if body_id not in self.subscriptions[stream_name]:
-            self.subscriptions[stream_name].append(body_id)
+    def subscribe(self, body_id: str, stream_name: str, backpressure: str | None = None,
+                  filter: dict[str, Any] | None = None, contract: dict[str, Any] | None = None) -> None:
+        super().subscribe(body_id, stream_name, backpressure=backpressure, filter=filter, contract=contract)
 
     def stats(self) -> dict[str, Any]:
         return {
@@ -385,15 +377,17 @@ class BackpressureEngine(Engine):
             for body_id in tuple(self.bus.subscribers(stream_name)):
                 if body_id not in self.bodies:
                     raise KeyError(f"订阅者未注册统一体: {body_id}")
+                if hasattr(self.bus, "accepts") and not self.bus.accepts(stream_name, body_id, event):
+                    continue
                 body = self.bodies[body_id]
                 count = self.counters.setdefault(body_id, {"in": 0, "out": 0})
                 count["in"] += 1
                 import copy as _copy, time as _time
                 prev_state = _copy.deepcopy(body.state)
                 _t0 = _time.perf_counter()
-                state, out = body.fn(body, event, self)
+                from ..engine.engine import _invoke_unified_fn
+                state, out = _invoke_unified_fn(body, body.state, event)
                 elapsed_ms = round((_time.perf_counter() - _t0) * 1000.0, 4)
-                state, out = self.observer.transition(self, body_id, body, event, prev_state, state, out)
                 body.state = state
                 observed_outputs = []
                 for out_item in out:

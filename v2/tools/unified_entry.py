@@ -10,10 +10,29 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from v2.meta.definition_api import DefinitionAPI
+from v2.meta.definition_api import ALLOWED_PATCH_KEYS, AI_FORBIDDEN_KEYS, DefinitionAPI
 from v2.tools.program_workbench_app import WorkbenchSession, serve
 
 PROGRAMS = ROOT / "v2/resources/programs"
+AI_TOP_KEYS = {"body_id", "id", "patch", "reason", "publish"}
+
+
+def ai_payload_violation(payload: dict) -> str | None:
+    """AI 入口白名单：仅允许 BodySpec 事务载荷，拒绝旁路字段/深层禁用键。"""
+    extra = sorted(set(payload) - AI_TOP_KEYS)
+    if extra:
+        return f"AI 白名单拒绝：顶层字段不在白名单 {extra}"
+    patch = payload.get("patch") or {}
+    if not isinstance(patch, dict):
+        return "AI 白名单拒绝：patch 必须是对象"
+    extra_patch = sorted(set(patch) - ALLOWED_PATCH_KEYS)
+    if extra_patch:
+        return f"AI 白名单拒绝：patch 字段不在白名单 {extra_patch}"
+    text = json.dumps(payload, ensure_ascii=False, sort_keys=True)
+    for bad in AI_FORBIDDEN_KEYS:
+        if f'"{bad}"' in text:
+            return f"AI 白名单拒绝：禁止触及 {bad}"
+    return None
 
 
 def _result(entry: str, res: dict) -> dict:
@@ -27,8 +46,14 @@ def run(entry: str, cfg: Path, payload: dict, programs_dir: Path = PROGRAMS) -> 
     body_id = str(payload.get("body_id") or "")
     patch = payload.get("patch") or {}
     if entry in ("cli", "ai"):
+        if entry == "ai":
+            err = ai_payload_violation(payload)
+            if err:
+                return _result(entry, {"ok": False, "source": "agent", "issues": [err]})
         session = WorkbenchSession(cfg, programs_dir=programs_dir)
         api = DefinitionAPI(session, source=("agent" if entry == "ai" else "cli"), actor=entry)
+        if entry == "ai":
+            session._audit_event("ai_request", {"body_id": body_id, "payload_keys": sorted(payload)})
         return _result(entry, api.runPipeline(body_id, patch))
     if entry == "api":
         server, _session, _thread = serve(cfg, programs_dir=programs_dir, port=0)

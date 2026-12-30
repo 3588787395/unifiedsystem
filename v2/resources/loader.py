@@ -1,7 +1,7 @@
 """资源线加载器（resource.protocol 声明式实现）。
 
 只按声明式 Program 资源（resources/programs/*.yaml）与两个常驻运行时内建入口解析；
-不加载业务 Python，不回落 legacy operators/codegen_templates。
+不加载业务 Python，不回落旧业务算子或旧生成模板。
 """
 from __future__ import annotations
 

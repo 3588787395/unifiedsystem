@@ -84,8 +84,8 @@ def test_render_events_delivered_via_real_engine_to_terminal_consumer():
 
 
 def test_fixed_terminal_consumes_incremental_frames_and_code_is_constant(tmp_path):
-    import pytest
-    playwright = pytest.importorskip("playwright.sync_api")
+    from playwright.sync_api import sync_playwright
+    from v2.tests.unified.browser_env import chromium_path
     cfg = tmp_path / "cfg"; _cfg(cfg)
     _write(cfg / "bodies/a/body.yaml", {
         "id": "a", "version": "1.0.0", "fn": "operator.window_guard", "params": {"limit": 5},
@@ -95,8 +95,8 @@ def test_fixed_terminal_consumes_incremental_frames_and_code_is_constant(tmp_pat
     server, session, _thread = serve(cfg, port=0)
     base = f"http://127.0.0.1:{server.server_address[1]}"
     try:
-        with playwright.sync_playwright() as p:
-            browser = p.chromium.launch(headless=True, executable_path="/usr/local/bin/chromium", args=["--no-sandbox"])
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True, executable_path=chromium_path(), args=["--no-sandbox"])
             page = browser.new_page(); errors = []
             page.on("pageerror", lambda exc: errors.append(str(exc)))
             page.goto(base + "/terminal")

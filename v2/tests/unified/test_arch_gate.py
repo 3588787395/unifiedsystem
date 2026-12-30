@@ -24,7 +24,7 @@ def test_requirements_gate_rejects_missing_docs_and_fake_quote(tmp_path):
     (root / "docs" / "b.txt").write_text("未登记文档\n", encoding="utf-8")
     (root / "v2" / "seal" / "rule_codes.json").write_text(json.dumps({"schema": "x", "layers": ["LOAD"], "codes": []}), encoding="utf-8")
     tfile = root / "v2" / "tests" / "unified" / "t.py"
-    tfile.write_text("def test_x():\n    assert True\n", encoding="utf-8")
+    tfile.write_text("def test_x():\n    assert len('x') == 1\n", encoding="utf-8")
     req = {"schema": "unified-architecture-requirements/1", "requirements": [{
         "requirement_id": "R1", "doc": "docs/a.txt", "line_start": 1, "line_end": 1,
         "quote": "规则 A 第一条", "architecture_capability": "cap",
@@ -99,6 +99,10 @@ def test_core_boundary_artifact_hash_and_delete_check_really_reject(tmp_path):
     run_delete = arch_gate.run_delete_check(root)
     assert any("codegen_templates.py" in f for f in run_delete["failures"])
     assert any("旧业务 .generated.py" in f for f in run_delete["failures"])
+    (root / "v2" / "resources" / "__pycache__").mkdir(parents=True, exist_ok=True)
+    (root / "v2" / "resources" / "__pycache__" / "dead_module.cpython-312.pyc").write_bytes(b"x")
+    run_delete2 = arch_gate.run_delete_check(root)
+    assert any("旧字节码残留" in f and "dead_module" in f for f in run_delete2["failures"])
 
 
 def test_zero_core_diff_rejects_committed_and_worktree_core_changes(tmp_path):
@@ -118,6 +122,13 @@ def test_zero_core_diff_rejects_committed_and_worktree_core_changes(tmp_path):
     subprocess.run(["git", "-C", str(root), "commit", "-q", "-m", "core change"], check=True)
     r2 = arch_gate.run_zero_core_diff(root, base_ref=base)
     assert any("已提交核心改动" in f for f in r2["failures"])
+
+
+def test_real_artifact_hash_checks_plan_and_tamper():
+    report = arch_gate.run_artifact_hash(arch_gate.ROOT)
+    assert report["failures"] == []
+    real = next(c for c in report["checks"] if c.get("name") == "real_plan_artifact")
+    assert real["regenerated_equal"] is True and real["tamper_detected"] is True
 
 
 def test_test_evidence_uses_real_pytest_and_rejects_static_only():

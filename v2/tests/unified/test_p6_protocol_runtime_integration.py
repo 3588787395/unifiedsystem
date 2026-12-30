@@ -58,14 +58,14 @@ def test_workbench_operations_cascade_through_eight_protocol_bodies_in_same_engi
 
 
 def test_real_browser_shows_live_protocol_unified_body_panel_synced_with_edits(tmp_path):
-    import pytest
-    playwright = pytest.importorskip("playwright.sync_api")
+    from playwright.sync_api import sync_playwright
+    from v2.tests.unified.browser_env import chromium_path
     cfg = tmp_path / "cfg"; _cfg(cfg)
     server, session, _thread = serve(cfg, port=0, programs_dir=PROGRAMS)
     url = f"http://127.0.0.1:{server.server_address[1]}/"
     try:
-        with playwright.sync_playwright() as p:
-            browser = p.chromium.launch(headless=True, executable_path="/usr/local/bin/chromium", args=["--no-sandbox"])
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True, executable_path=chromium_path(), args=["--no-sandbox"])
             page = browser.new_page()
             errors = []
             page.on("pageerror", lambda exc: errors.append(str(exc)))

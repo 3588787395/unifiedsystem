@@ -6,10 +6,10 @@ from typing import Any
 
 
 def validate_behavior(body: dict[str, Any]) -> list[str]:
-    """旧 behavior.kind → Python handler 路径已删除；残留即 CFG 错误。"""
+    """旧业务生成路径 → Python handler 已被删除；残留即 CFG 错误。"""
     if body.get("behavior") is None:
         return []
-    return [f"CFG-BEHAVIOR-REMOVED: {body.get('id', '<unknown>')}: 旧 behavior.kind 业务生成路径已删除，请改写为声明式 Program 资源（fn + params + 订阅/产出）"]
+    return [f"CFG-BEHAVIOR-REMOVED: {body.get('id', '<unknown>')}: 旧业务生成路径已删除，请改写为声明式 Program 资源（fn + params + 订阅/产出）"]
 
 
 def operator_layer_check(config: dict[str, Any], operators_path: Path | None = None) -> dict[str, Any]:

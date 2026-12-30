@@ -82,3 +82,35 @@ def test_e6_fanout_shares_same_frozen_event_reference():
     with pytest.raises(TypeError):
         frozen["payload"]["nested"]["x"] = 2
     assert isinstance(freeze(ev), dict)
+
+
+def test_subscription_entry_stores_filter_backpressure_contract_and_engine_filters_delivery():
+    b = _bus()
+    b.subscribe("a", "s", backpressure="block", filter={"kind": "Keep"})
+    entry = b.subscription_entry("s", "a")
+    assert entry["filter"] == {"kind": "Keep"}
+    assert entry["backpressure"] == "block"
+    assert entry["contract"]["schema"] == "X" and entry["contract"]["payloadSemantics"] == "snapshot"
+    with pytest.raises(ValueError, match="订阅背压与流契约冲突"):
+        b.subscribe("bad", "s", backpressure="drop")
+    assert "bad" not in b.subscribers("s")
+    # 同引擎实测：filter 不匹配的事件不投递给该订阅者
+    from v2.engine.engine import Engine
+    from v2.engine.snapshot import SnapshotStore
+    from v2.engine.timer import TimerHeap
+    eb = Bus()
+    eb.declare({"name": "in", "schema": "X", "payloadSemantics": "snapshot", "backpressure": "block"})
+    eng = Engine(eb, TimerHeap(), SnapshotStore(), lambda: 0.0)
+    seen = []
+    class Probe:
+        id = "probe"; version = "1.0.0"; state = {}
+        def fn(self, state, events):
+            seen.extend(e["kind"] for e in events)
+            return state, []
+    eng.add_body(Probe())
+    eng.bus.subscribe("probe", "in", filter={"kind": "Keep"})
+    eng.publish("in", eng._envelope("Event", "Drop", "t", {}, 0.0))
+    eng.publish("in", eng._envelope("Event", "Keep", "t", {}, 0.0))
+    assert eng.deliver() == 1
+    assert seen == ["Keep"]
+    assert eng.bus.subscription_entry("in", "probe")["filter"] == {"kind": "Keep"}

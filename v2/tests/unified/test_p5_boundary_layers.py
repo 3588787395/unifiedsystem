@@ -77,14 +77,14 @@ def test_boundary_gate_serial_protocol_colorbody_life_all_pass_and_cannot_skip(t
 
 
 def test_boundary_ui_shows_canvas_protocol_colorbody_life_nesting_and_properties(tmp_path):
-    import pytest
-    playwright = pytest.importorskip("playwright.sync_api")
+    from playwright.sync_api import sync_playwright
+    from v2.tests.unified.browser_env import chromium_path
     cfg = tmp_path / "cfg"; _valid_cfg(cfg)
     server, session, _thread = serve(cfg, port=0)
     url = f"http://127.0.0.1:{server.server_address[1]}/"
     try:
-        with playwright.sync_playwright() as p:
-            browser = p.chromium.launch(headless=True, executable_path="/usr/local/bin/chromium", args=["--no-sandbox"])
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True, executable_path=chromium_path(), args=["--no-sandbox"])
             page = browser.new_page(); errors = []
             page.on("pageerror", lambda exc: errors.append(str(exc)))
             page.goto(url); page.wait_for_selector(".card")

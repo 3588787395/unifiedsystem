@@ -267,9 +267,9 @@ def spawn_protocol_engine(clock=None, config_path: Path = PROTOCOL_YAML) -> dict
     body_functions: dict[str, Any] = {}
     for name in PROTOCOL_NAMES:
         def _make(n=name):
-            def _fn(body, event, eng):
-                next_state, out = HANDLERS[n](event, body.state)
-                body.state = next_state
+            def _fn(state: dict[str, Any], events: list[dict[str, Any]]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+                ev = events[-1] if events else {}
+                next_state, out = HANDLERS[n](ev, state)
                 return next_state, out
             return _fn
         body_functions[name] = _make()
@@ -282,7 +282,7 @@ def spawn_protocol_engine(clock=None, config_path: Path = PROTOCOL_YAML) -> dict
         engine.add_body(inst)
         instances[inst.id] = inst
         for item in (definition.get("subscribe") or {}).get("streams") or []:
-            engine.bus.subscribe(inst.id, item["stream"], item.get("backpressure"))
+            engine.bus.subscribe(inst.id, item["stream"], item.get("backpressure"), filter=item.get("filter"))
         for spec in (definition.get("timer") or {}).get("specs") or []:
             end = float("inf") if spec.get("end_time") == "inf" else float(spec["end_time"])
             engine.timer.register(inst.id, spec["kind"], float(spec["interval"]), end, engine.clock())

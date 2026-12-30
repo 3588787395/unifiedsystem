@@ -64,6 +64,7 @@ def test_meta_body_facade_has_no_forbidden_imports():
     for bad in ("from ..seal", "from ..ui", "meta.codegen"):
         assert bad not in src
     from v2.meta.meta_body import MetaBody
-    from v2.meta.legacy_meta_surface import LegacyMetaSurface
-    assert issubclass(MetaBody, LegacyMetaSurface)
+    from v2.meta.program_meta import ProgramMeta
+    assert issubclass(MetaBody, ProgramMeta)
+    assert not (ROOT / "v2/meta/legacy_meta_surface.py").exists()
     assert len(src.splitlines()) < 60

@@ -1,0 +1,17 @@
+id: guard
+role: 算子
+version: 1.0.0
+fn: operator.window_guard
+params:
+  limit: 5
+subscribe:
+  - stream: in
+    backpressure: block
+produce:
+  - stream: out
+    payload: snapshot
+ui:
+  title: Guard
+pos:
+  x: 100
+  y: 100

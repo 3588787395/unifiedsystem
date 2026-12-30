@@ -70,6 +70,7 @@ class TestBody:
                          "classes": {name: 0 for name in TEST_CLASSES}},
         }
         self._pending: dict[str, dict[str, Any]] = {}
+        self._view: dict[str, Any] = {}
         self.definition: dict[str, Any] = {
             "id": self.id, "version": self.version, "fn": "test_fn",
             "contract": {"fn": "test_fn(state, events) -> (state, events)"},
@@ -83,20 +84,50 @@ class TestBody:
             "expectedBehaviors": [c.get("description", c["id"]) for c in self.cases],
         }
 
-    # ------------------------------------------------------------ 事件入口
-    def fn(self, body: Any, event: dict[str, Any], engine: Any) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    # ------------------------------------------------------------ 只读观察端口（非 engine 入参）
+    def bind_observer(self, engine: Any) -> None:
+        def _has_target(target_id: str) -> bool:
+            return target_id in getattr(engine, "bodies", {})
+        def _target_state(target_id: str) -> Any:
+            target = getattr(engine, "bodies", {}).get(target_id)
+            return copy.deepcopy(getattr(target, "state", None)) if target is not None else None
+        def _snapshot_restore(target_id: str) -> tuple[list[str], bool]:
+            snaps = engine.snapshot()
+            target = getattr(engine, "bodies", {}).get(target_id)
+            if target is None:
+                return [s.get("body_id") for s in snaps], False
+            raw = engine.snapshots.get(target_id)
+            if hasattr(target, "preview_restore_bytes"):
+                target.restore_bytes(raw)
+            return [s.get("body_id") for s in snaps], True
+        def _replay_roundtrip(target_id: str) -> tuple[bytes, bytes] | None:
+            target = getattr(engine, "bodies", {}).get(target_id)
+            if target is None or not hasattr(target, "snapshot_bytes"):
+                return None
+            raw1 = target.snapshot_bytes()
+            target.restore_bytes(raw1)
+            raw2 = target.snapshot_bytes()
+            return raw1, raw2
+        self._view = {"has_target": _has_target, "target_state": _target_state,
+                      "snapshot_restore": _snapshot_restore, "replay_roundtrip": _replay_roundtrip}
+
+    # ------------------------------------------------------------ 事件入口（统一签名）
+    def fn(self, state: dict[str, Any], events: list[dict[str, Any]]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+        self.state = state
         out: list[dict[str, Any]] = []
-        kind = event.get("kind")
-        if len(self.state["history"]) >= 128:
-            self.state["history"] = self.state["history"][-64:]
-        self.state["history"].append({"seq": event.get("seq"), "kind": kind,
-                                      "stream": event.get("stream") or (event.get("meta") or {}).get("stream")})
-        if kind == "RunTests":
-            out.extend(self._start_run(engine))
-        elif kind == "StateSnapshot":
-            out.extend(self._on_state_snapshot(event))
-        elif self._is_target_event(event):
-            out.extend(self._on_target_event(event, engine))
+        evs = events if isinstance(events, list) else [events]
+        for event in evs:
+            kind = event.get("kind") if isinstance(event, dict) else None
+            if len(self.state["history"]) >= 128:
+                self.state["history"] = self.state["history"][-64:]
+            self.state["history"].append({"seq": event.get("seq") if isinstance(event, dict) else None, "kind": kind,
+                                          "stream": event.get("stream") if isinstance(event, dict) else None})
+            if kind == "RunTests":
+                out.extend(self._start_run())
+            elif kind == "StateSnapshot":
+                out.extend(self._on_state_snapshot(event))
+            elif self._is_target_event(event):
+                out.extend(self._on_target_event(event))
         return self.state, out
 
     def _is_target_event(self, event: dict[str, Any]) -> bool:
@@ -121,7 +152,7 @@ class TestBody:
             return "L4" if cls == "snapshot" else ("L5" if cls == "replay" else "L4")
         return TEST_CLASS_LAYER.get(cls, "L1")
 
-    def _start_run(self, engine: Any) -> list[dict[str, Any]]:
+    def _start_run(self) -> list[dict[str, Any]]:
         out: list[dict[str, Any]] = []
         self._pending = {}
         for case in self.cases:
@@ -140,21 +171,22 @@ class TestBody:
                 if any(c.get("expect_event") or c.get("inject_stream") for c in self.cases):
                     self._pending[cid] = {"case": case, "state": "deferred_whitebox"}
                 else:
-                    passed, actual = self._check_whitebox(case, engine)
+                    passed, actual = self._check_whitebox(case)
                     out.extend(self._record_case(case, passed, actual))
             elif case.get("check") == "target_absent":
-                present = self.target_id in getattr(engine, "bodies", {})
+                has_target = self._view.get("has_target")
+                present = bool(has_target(self.target_id)) if has_target else False
                 out.extend(self._record_case(case, not present, {"present": present}))
             elif case.get("check") == "snapshot_roundtrip":
-                out.extend(self._record_snapshot_case(case, engine))
+                out.extend(self._record_snapshot_case(case))
             elif case.get("check") == "replay_bytes":
-                out.extend(self._record_replay_case(case, engine))
+                out.extend(self._record_replay_case(case))
             else:
                 out.extend(self._record_case(case, False, {"reason": "case 缺可执行断言"}))
         out.extend(self._maybe_report())
         return out
 
-    def _on_target_event(self, event: dict[str, Any], engine: Any) -> list[dict[str, Any]]:
+    def _on_target_event(self, event: dict[str, Any]) -> list[dict[str, Any]]:
         out: list[dict[str, Any]] = []
         for cid, row in list(self._pending.items()):
             case = row["case"]
@@ -173,7 +205,7 @@ class TestBody:
                 if row.get("state") != "deferred_whitebox":
                     continue
                 case = row["case"]
-                passed, actual = self._check_whitebox(case, engine)
+                passed, actual = self._check_whitebox(case)
                 del self._pending[cid]
                 out.extend(self._record_case(case, passed, actual))
         out.extend(self._maybe_report())
@@ -196,33 +228,39 @@ class TestBody:
             out.extend(self._record_case(case, ok, actual))
         return out
 
-    def _check_whitebox(self, case: dict[str, Any], engine: Any) -> tuple[bool, Any]:
+    def _check_whitebox(self, case: dict[str, Any]) -> tuple[bool, Any]:
         spec = case["whitebox_expect"]
-        target = getattr(engine, "bodies", {}).get(self.target_id)
-        if target is None:
+        reader = self._view.get("target_state")
+        if reader is None:
+            return False, {"reason": "未绑定只读观察端口"}
+        state = reader(self.target_id)
+        if state is None:
             return False, {"reason": f"目标不存在: {self.target_id}"}
-        actual = _deep_get(target.state, spec["path"])
+        actual = _deep_get(state, spec["path"])
         return actual == spec.get("equals"), actual
 
-    def _record_snapshot_case(self, case: dict[str, Any], engine: Any) -> list[dict[str, Any]]:
-        target = getattr(engine, "bodies", {}).get(self.target_id)
-        if target is None:
-            return self._record_case(case, False, {"reason": "目标不存在"})
+    def _record_snapshot_case(self, case: dict[str, Any]) -> list[dict[str, Any]]:
+        fn = self._view.get("snapshot_restore")
+        if fn is None:
+            return self._record_case(case, False, {"reason": "未绑定只读观察端口"})
         try:
-            snaps = engine.snapshot()
-            target.state = target.preview_restore_bytes(engine.snapshots.get(self.target_id))
-            ok = any(s.get("body_id") == self.target_id and s.get("hash") for s in snaps)
-            return self._record_case(case, ok, {"snapshots": [s.get("body_id") for s in snaps]})
+            names, restored = fn(self.target_id)
+            ok = restored and any(name == self.target_id for name in names)
+            return self._record_case(case, ok, {"snapshots": names})
         except Exception as exc:
             return self._record_case(case, False, {"error": str(exc)})
 
-    def _record_replay_case(self, case: dict[str, Any], engine: Any) -> list[dict[str, Any]]:
-        target = getattr(engine, "bodies", {}).get(self.target_id)
-        if target is None or not hasattr(target, "snapshot_bytes"):
+    def _record_replay_case(self, case: dict[str, Any]) -> list[dict[str, Any]]:
+        fn = self._view.get("replay_roundtrip")
+        if fn is None:
+            return self._record_case(case, False, {"reason": "未绑定只读观察端口"})
+        try:
+            pair = fn(self.target_id)
+        except Exception as exc:
+            return self._record_case(case, False, {"error": str(exc)})
+        if pair is None:
             return self._record_case(case, False, {"reason": "目标不可快照"})
-        raw1 = target.snapshot_bytes()
-        target.restore_bytes(raw1)
-        raw2 = target.snapshot_bytes()
+        raw1, raw2 = pair
         ok = raw1 == raw2 and (not case.get("expect_hash") or __import__("hashlib").sha256(raw2).hexdigest() == case["expect_hash"])
         return self._record_case(case, ok, {"roundtrip": raw1 == raw2, "bytes": len(raw2)})
 

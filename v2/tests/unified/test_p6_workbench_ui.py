@@ -26,14 +26,15 @@ def _config(root: Path):
 
 
 def test_real_chromium_workbench_run_edit_publish_rollback_and_canvas(tmp_path):
-    playwright = pytest.importorskip("playwright.sync_api")
+    from playwright.sync_api import sync_playwright
+    from v2.tests.unified.browser_env import chromium_path
     cfg = tmp_path / "cfg"
     _config(cfg)
     server, session, _thread = serve(cfg, port=0)
     url = f"http://127.0.0.1:{server.server_address[1]}/"
     try:
-        with playwright.sync_playwright() as p:
-            browser = p.chromium.launch(headless=True, executable_path="/usr/local/bin/chromium", args=["--no-sandbox"])
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True, executable_path=chromium_path(), args=["--no-sandbox"])
             page = browser.new_page()
             errors = []
             page.on("pageerror", lambda exc: errors.append(str(exc)))

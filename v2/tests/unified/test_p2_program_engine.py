@@ -162,8 +162,14 @@ def test_engine_source_has_no_business_dispatch_or_state_parse():
     """引擎只做五件事：源码不得出现按 kind 业务分派、state schema 解析、渲染或观测业务实现。"""
     from pathlib import Path
     src = Path("v2/engine/engine.py").read_text(encoding="utf-8")
-    for forbidden in ("if kind", "event.get('kind')", "apply_transition", "state.schema", "record_op", "record_publish", "RENDER_STREAM"):
+    for forbidden in ("if kind", "event.get('kind')", "apply_transition", "check_transition", "state.schema",
+                      "record_op", "record_publish", "RENDER_STREAM", "observer.transition", "body.fn(body",
+                      "setattr(Engine", "render_" + "frames"):
         assert forbidden not in src, forbidden
+    for rel in ("v2/core/observer.py", "v2/core/engine_ops.py"):
+        core_src = Path(rel).read_text(encoding="utf-8")
+        assert "apply_transition" not in core_src and "check_transition" not in core_src
+        assert "state.schema" not in core_src and "def transition" not in core_src
     # 真实事件循环不依赖业务角色
     from v2.engine.bus import Bus
     from v2.engine.snapshot import SnapshotStore
@@ -174,3 +180,43 @@ def test_engine_source_has_no_business_dispatch_or_state_parse():
     eng = Engine(bus, TimerHeap(), SnapshotStore(), lambda: 0.0)
     assert eng.publish("engine.to_bus", eng._envelope("Timer", "TimerEvent", "x", {}, 0.0)) == "ok"
     assert eng.deliver() == 0 and eng.loop_count == 0
+
+
+def test_engine_rejects_legacy_three_arg_fn_and_does_not_enforce_state_machine():
+    """P0 边界：fn 必须 (state, events)；引擎不解析/判定 state schema。"""
+    from v2.engine.bus import Bus
+    from v2.engine.snapshot import SnapshotStore
+    from v2.engine.timer import TimerHeap
+    from v2.engine.engine import Engine
+
+    bus = Bus()
+    bus.declare({"name": "in", "schema": "X", "payloadSemantics": "snapshot"})
+    eng = Engine(bus, TimerHeap(), SnapshotStore(), lambda: 0.0)
+    called = []
+
+    class Legacy:
+        id = "legacy"; version = "1.0.0"; state = {}
+        def fn(self, body, event, engine):
+            called.append(engine); return self.state, []
+
+    eng.add_body(Legacy()); eng.bus.subscribe("legacy", "in")
+    eng.publish("in", eng._envelope("Event", "tick", "t", {}, 0.0))
+    with pytest.raises(TypeError, match=r"fn 签名必须为 fn\(state, events\)"):
+        eng.deliver()
+    assert called == []
+
+    eng2 = Engine(Bus(), TimerHeap(), SnapshotStore(), lambda: 0.0)
+    eng2.bus.declare({"name": "in", "schema": "X", "payloadSemantics": "snapshot"})
+
+    class RawState:
+        id = "raw"; version = "1.0.0"; state = {"n": 0}
+        definition = {"state": {"schema": {"states": ["a", "b"],
+                                            "transitions": [{"from": "a", "event": "tick", "to": "b"}]}}}
+        def fn(self, state, events):
+            state["n"] = 99  # 任意变更：必须由统一体自己负责，引擎不调用状态机拒绝
+            return state, []
+
+    eng2.add_body(RawState()); eng2.bus.subscribe("raw", "in")
+    eng2.publish("in", eng2._envelope("Event", "tick", "t", {}, 0.0))
+    assert eng2.deliver() == 1
+    assert eng2.bodies["raw"].state["n"] == 99

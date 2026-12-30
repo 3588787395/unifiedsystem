@@ -54,6 +54,14 @@ def test_four_entries_independent_processes_same_hashes_and_lifecycle_source(tmp
         assert all(a["source"] == src_map[entry] for a in lc["history"]), lc
         assert out["source"] == src_map[entry]
         assert [s["method"] for s in out["steps"]] == ["updateDefinition", "validateDefinition", "generateArtifacts", "testDefinition", "publishDefinition"]
+    # AI 入口真实白名单：越界字段被拒绝且不泄漏写事务
+    bad_wd = tmp_path / "ai_bad"; bad_cfg = bad_wd / "cfg"; _cfg(bad_cfg)
+    bad_pf = bad_wd / "payload.json"; bad_pf.parent.mkdir(parents=True, exist_ok=True)
+    bad_pf.write_text(json.dumps({"body_id": "g1", "patch": {"artifact": "x"}}), encoding="utf-8")
+    bad_cp = subprocess.run([sys.executable, str(WORKER), "--entry", "ai", "--config-dir", str(bad_cfg),
+                             "--payload-file", str(bad_pf)], cwd=str(ROOT), capture_output=True, text=True, timeout=120)
+    bad_out = json.loads(bad_cp.stdout.strip().splitlines()[-1])
+    assert bad_cp.returncode != 0 and bad_out["ok"] is False and any("AI 白名单" in x for x in (bad_out.get("issues") or []))
     # 独立进程 pid 互不相同
     assert len({out["pid"] for out in results.values()}) == 4
 
