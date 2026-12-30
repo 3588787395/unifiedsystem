@@ -44,8 +44,11 @@ header h1{font-size:15px;margin:0 12px 0 0;color:#93c5fd}button{background:#1e3a
 .ports{display:flex;justify-content:space-between;margin-top:6px;font-size:10px}.port{padding:2px 5px;border-radius:4px;background:#1e293b;border:1px solid #64748b}.port.block{border-style:solid;border-radius:4px}.port.drop{border-style:dashed;border-radius:0;transform:skew(-12deg)}.port.alert{border-style:dotted;border-radius:12px}
 .statebar{height:8px;background:#1e293b;border-radius:4px;margin-top:6px;overflow:hidden}.statebar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#38bdf8)}
 .state-summary{font-size:10px;color:#7dd3fc;margin-top:4px;white-space:pre-wrap;max-height:44px;overflow:hidden}
-.link-path{fill:none;stroke-width:2.5;opacity:.85}.particle{font-size:14px;animation:flow 2.2s linear infinite}
-@keyframes flow{from{offset-distance:0%}to{offset-distance:100%}}
+.link-path{fill:none;stroke-width:2.5;opacity:.9}.link-path.invalid{stroke:#ef4444!important;stroke-dasharray:8 5}.flow-particle{filter:drop-shadow(0 0 4px #38bdf8)}
+.loop-viz{display:flex;align-items:center;gap:8px;margin-bottom:5px}.loop-pulse{width:12px;height:12px;border-radius:50%;background:#475569;display:inline-block}.loop-pulse.live{background:#22c55e;box-shadow:0 0 0 4px #22c55e33;animation:pulse 1.2s ease-in-out infinite}.loop-pulse.idle{background:#f59e0b}
+@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.35)}100%{transform:scale(1)}}
+.timer-row{margin:3px 0;padding:3px 4px;background:#0f172a;border:1px solid #334155;border-radius:4px}.timer-row b{color:#fbbf24}.timer-bar{height:4px;background:#1e293b;border-radius:2px;margin-top:2px;overflow:hidden}.timer-bar i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#ef4444)}
+.legend{font-size:10px;color:#94a3b8;margin-top:8px;line-height:1.6}.legend .sw{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:middle;margin-right:3px}
 #engine-panel{height:132px;background:#0b1220;border-top:1px solid #334155;padding:8px;display:flex;gap:12px;font-size:11px;overflow:hidden}
 #engine-panel section{flex:1;min-width:0;background:#111827;border:1px solid #1e293b;border-radius:6px;padding:6px;overflow:auto}
 #inspector{width:260px;background:#0b1220;border-left:1px solid #334155;padding:10px;font-size:12px;overflow:auto}
@@ -65,7 +68,14 @@ header h1{font-size:15px;margin:0 12px 0 0;color:#93c5fd}button{background:#1e3a
 <div id="main">
  <aside id="palette"><b>资源（拖入画布）</b><div class="res" draggable="true" data-res="operator.window_guard"><div>operator.window_guard</div><div class="meta">OperatorResource v1.0.0</div></div>
  <div id="structures" class="meta" style="margin-top:8px;white-space:pre-wrap"></div>
- <div class="meta">画布：滚轮缩放，空白拖拽平移，右键新建；卡片可拖拽/右键删除。</div></aside>
+ <div class="meta">画布：滚轮缩放，空白拖拽平移，右键新建；卡片可拖拽/右键删除。</div>
+ <div class="legend"><b>强制视觉语法（真实数据映射）</b><br>
+  <span class="sw" style="background:#f59e0b"></span>schema 类型 → 卡片/连线颜色<br>
+  <span class="sw" style="border:1px solid #60a5fa;background:transparent"></span>block 实线方角端口<br>
+  <span class="sw" style="border:1px dashed #60a5fa;background:transparent"></span>drop 虚线斜切端口 / <span class="sw" style="border:1px dotted #60a5fa;background:transparent"></span>alert 点线圆角<br>
+  ● ▲ ◆ 事件 kind → 流向粒子形状<br>
+  红虚线 = 非法键合 / 红框 = 阻断配置
+ </div></aside>
  <div id="center"><div id="canvas-wrap"><div id="canvas"><svg id="links"></svg></div></div>
   <div id="workflow-panel">
    <div class="wf-tabs"><button id="wf-test" data-tab="test" class="active">测试</button><button id="wf-generate">生成产物</button><button id="wf-review">审查</button><button id="wf-audit" data-tab="audit">审计</button><button id="wf-collab" data-tab="collab">协作</button><button id="wf-ai" data-tab="ai">AI 建议</button><button id="wf-publish" data-tab="publish">发布/回滚</button><button id="wf-def" data-tab="definition">定义 API</button></div>
@@ -113,7 +123,7 @@ function render(st){
   const d=document.createElement('div'); d.className='card'+(selected===body.id?' selected':'')+(folded?' folded':'')+(disabled?' disabled':''); d.dataset.id=body.id;
   const pos=body.pos||{x:80+idx*270,y:80+idx*90}; idx++;
   d.style.left=(pos.x||80)+'px'; d.style.top=(pos.y||80)+'px';
-  const sub=body.subscribe?.[0]||{}, prod=body.produce?.[0]||{}; const sc=streamContract(sub.stream).schema||'none';
+  const sub=body.subscribe?.[0]||{}, prod=body.produce?.[0]||{}; const streamName=sub.stream||prod.stream||''; const sc=streamContract(streamName).schema||'none';
   d.style.setProperty('--schema-color',schemaColor(sc));
   const rt=(S.runtime.states||{})[body.id]||{}; const cnt=rt.L?.count??0, limit=body.params?.limit??1;
   const V=body.visual?.stages?.canvas?.common||{}, P=body.visual?.stages?.canvas?.personal||{slots:[]}, pr=body.visual?.properties||{};
@@ -121,8 +131,8 @@ function render(st){
   const slotsHtml=(P.slots||[]).map(sl=>`<div><span>${sl.label}</span> <b>${sl.value==null?'—':(typeof sl.value==='object'?JSON.stringify(sl.value):String(sl.value))}</b></div>`).join('');
   d.innerHTML=`<h3>${body.ui?.title||body.id}</h3><div class="meta">${body.id} · ${body.fn}</div>
    <div class="meta common-row"><span class="role-tag">${V.C2?.role||'—'}</span> <span class="timer-badge">⏱ ${(V.C5?.timers||[]).length||'—'}</span> <span class="test-dot ${V.C6?.status||'green'}">●</span> <span class="desc-icon">${V.C7?.icon||'⚙'}</span> <span class="problem-badge">⚠${V.C10?.count??0}</span> <span class="snapshot-ver">v${V.C14?.snapshot_version||'—'}</span></div>
-   <div class="meta">数据类型 <span class="tag" style="border-color:${schemaColor(sc)};color:${schemaColor(sc)}">${sc}</span> 事件形状 ${eventShape(sub.stream)}</div>
-   <div class="ports"><span class="port ${portClass(sub.backpressure)}">IN ${sub.stream||'—'} ${eventShape(sub.stream)}</span><span class="port ${portClass(prod.payload==='delta'?'drop':'block')}">OUT ${prod.stream||'—'}</span></div>
+   <div class="meta">数据类型 <span class="tag" style="border-color:${schemaColor(sc)};color:${schemaColor(sc)}">${sc}</span> 事件形状 ${eventShape(streamName)}</div>
+   <div class="ports">${sub.stream?`<span class="port ${portClass(sub.backpressure)}" title="backpressure=${sub.backpressure||'block'} sem=${streamContract(sub.stream).payloadSemantics||'—'}">IN ${sub.stream} ${eventShape(sub.stream)} ${sub.backpressure||'block'}</span>`:'<span class="meta">无订阅端口</span>'}${prod.stream?`<span class="port ${portClass(prod.payload==='delta'?'drop':'block')}" title="payload=${prod.payload||'snapshot'}">OUT ${prod.stream} ${eventShape(prod.stream)} ${prod.payload||'—'}</span>`:'<span class="meta">无产出端口</span>'}</div>
    <div class="statebar"><i style="width:${Math.min(100,Math.max(0,Math.abs(cnt)/Math.max(1,Math.abs(limit))*100))}%"></i></div>
    <div class="state-summary">state: ${JSON.stringify(rt.L||{})}</div>
    <div class="personal">${slotsHtml}</div>
@@ -137,17 +147,21 @@ function render(st){
  setStatus(`校验:${S.validation?.ok?'通过':'失败'} · plan:${(S.validation?.plan_hash||'').slice(0,10)||'—'} · token:${S.last_token||'—'}`);
 }
 function bodyById(id){return (S.bodies||[]).find(b=>b.id===id)}
-function drawLinks(){const svg=$('links'); svg.innerHTML=''; const byId={}; for(const u of (S.plan.units||[])) byId[u.id]=u;
+function drawLinks(){const svg=$('links'); svg.innerHTML=''; let li=0;
  for(const sub of (S.plan.subscriptions||[])){
   const dst=bodyById(sub.body_id); if(!dst) continue; const srcBody=(S.bodies||[]).find(b=>(b.produce||[]).some(p=>p.stream===sub.stream)&&b.id!==sub.body_id);
   const dpos=dst.pos||{x:100,y:100}; const x2=(dpos.x||100), y2=(dpos.y||100)+55;
   const x1=srcBody?((srcBody.pos?.x||100)+230):(x2-160), y1=srcBody?((srcBody.pos?.y||100)+55):y2;
-  const path=document.createElementNS('http://www.w3.org/2000/svg','path'); path.setAttribute('d',`M${x1},${y1} C${(x1+x2)/2},${y1} ${(x1+x2)/2},${y2} ${x2},${y2}`);
-  const c=streamContract(sub.stream); path.setAttribute('stroke',schemaColor(c.schema||'none')); path.setAttribute('class','link-path'); if(sub.filter) path.setAttribute('stroke-dasharray','6 4'); svg.appendChild(path);
-  const label=document.createElementNS('http://www.w3.org/2000/svg','text'); label.setAttribute('x',(x1+x2)/2); label.setAttribute('y',(y1+y2)/2-6); label.setAttribute('fill','#93c5fd'); label.setAttribute('font-size','11'); label.textContent=`${eventShape(sub.stream)} ${sub.stream} [${sub.backpressure}]`; svg.appendChild(label);
+  const pid='linkpath-'+(li++); const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  path.setAttribute('id',pid); path.setAttribute('d',`M${x1},${y1} C${(x1+x2)/2},${y1} ${(x1+x2)/2},${y2} ${x2},${y2}`);
+  const c=streamContract(sub.stream); path.setAttribute('stroke',schemaColor(c.schema||'none')); path.setAttribute('class','link-path'+(srcBody?'':' invalid'));
+  if(sub.filter) path.setAttribute('stroke-dasharray','6 4'); svg.appendChild(path);
+  const shape=eventShape(sub.stream); const pts=shape==='●'?'0,-7 7,0 0,7 -7,0':shape==='▲'?'0,-8 8,7 -8,7':'0,-7 7,0 0,7 -7,0';
+  const particle=document.createElementNS('http://www.w3.org/2000/svg','polygon'); particle.setAttribute('points',pts); particle.setAttribute('fill',srcBody?schemaColor(c.schema||'none'):'#ef4444'); particle.setAttribute('class','flow-particle');
+  const am=document.createElementNS('http://www.w3.org/2000/svg','animateMotion'); am.setAttribute('dur','1.8s'); am.setAttribute('repeatCount','indefinite'); const mp=document.createElementNS('http://www.w3.org/2000/svg','mpath'); mp.setAttribute('href','#'+pid); am.appendChild(mp); particle.appendChild(am); svg.appendChild(particle);
+  const label=document.createElementNS('http://www.w3.org/2000/svg','text'); label.setAttribute('x',(x1+x2)/2-40); label.setAttribute('y',(y1+y2)/2-10); label.setAttribute('fill',srcBody?'#93c5fd':'#fca5a5'); label.setAttribute('font-size','11'); label.textContent=`${shape} ${sub.stream} [${sub.backpressure||'block'}]${srcBody?'':' 非法键合'}`; svg.appendChild(label);
  }
-}
-function renderInspector(){const b=selected?bodyById(selected):null; $('no-sel').style.display=b?'none':'block'; $('form').style.display=b?'block':'none'; if(!b)return;
+}function renderInspector(){const b=selected?bodyById(selected):null; $('no-sel').style.display=b?'none':'block'; $('form').style.display=b?'block':'none'; if(!b)return;
  const MODS=['subscribe','produce','timer','children','snapshot','persist','observe','control','migration','ui','view']; const curMods=b.modules||{};
  if($('mods-edit')) $('mods-edit').innerHTML=MODS.map(k=>`<label style="display:inline-flex;gap:2px;width:auto"><input type="checkbox" data-mod="${k}" ${curMods[k]===false?'':'checked'}>${k}</label>`).join('');
  if($('inp-timer')) $('inp-timer').value=JSON.stringify(b.timer||[]);
@@ -155,18 +169,17 @@ function renderInspector(){const b=selected?bodyById(selected):null; $('no-sel')
  $('inp-id').value=b.id; $('inp-title').value=b.ui?.title||b.id; $('inp-fn').value=b.fn; $('inp-limit').value=b.params?.limit??'';
  $('inp-sub').value=b.subscribe?.[0]?.stream||''; $('inp-bp').value=b.subscribe?.[0]?.backpressure||'block'; $('inp-prod').value=b.produce?.[0]?.stream||'';
 }
-function renderEngine(){const r=S.runtime||{}; const states=r.states||{};
- $('eng-loop').innerHTML=`<b>引擎循环</b><br>loop=${r.loop_count??0} · graph_version=${r.graph_version??0} · deliveries=${r.deliveries??0}<br>${Object.entries(states).map(([k,v])=>`${k}: L=${JSON.stringify(v.L||{})}`).join('<br>')||'未运行'}`;
- $('eng-timer').innerHTML=`<b>定时器堆</b><br>${(r.timer_entries||[]).length?JSON.stringify(r.timer_entries):'空'} · fired=${(r.timer||{}).fired??0}`;
- $('eng-out').innerHTML=`<b>输出事件</b><br>${(r.outputs||[]).map(e=>`${e.subject}→${e.kind}: ${JSON.stringify(e.payload)}`).join('<br>')||'无'}`;
-}
-function renderProblems(){const p=(S.validation?.issues||[]); $('problems').textContent=p.length?p.join('\n'):'';}
+function renderEngine(){const r=S.runtime||{}; const states=r.states||{}; const live=(r.deliveries||0)>0;
+ $('eng-loop').innerHTML=`<b>引擎循环</b><div class="loop-viz"><span class="loop-pulse ${live?'live':(r.loop_count?'idle':'')}"></span><span>loop=${r.loop_count??0} · graph_version=${r.graph_version??0} · deliveries=${r.deliveries??0}</span></div>${Object.entries(states).map(([k,v])=>`<div>${k}: L=${JSON.stringify(v.L||{})}</div>`).join('')||'<span class="meta">未运行</span>'}`;
+ const entries=r.timer_entries||[]; $('eng-timer').innerHTML=`<b>定时器堆</b> · size=${(r.timer||{}).size??entries.length} fired=${(r.timer||{}).fired??0} renewals=${(r.timer||{}).renewals??0}<div class="meta">唯一堆 · 先续订再发布 · 不快照</div>${entries.length?entries.map(e=>{const next=e[0],body=e[2],kind=e[3],iv=e[4],et=e[5]; return `<div class="timer-row"><b>${body}.${kind}</b> next=${next} · interval=${iv} · end=${et}${et==='Infinity'||et===null?'':' · 倒计时'}<div class="timer-bar"><i style="width:${Math.min(100,Math.max(8,(iv/Math.max(iv,next||iv))*100))}%"></i></div></div>`}).join(''):'<span class="meta">空</span>'}`;
+ $('eng-out').innerHTML=`<b>输出事件（真实引擎）</b><br>${(r.outputs||[]).map(e=>`${e.subject}→${e.kind}${e.stream?' @'+e.stream:''}: ${JSON.stringify(e.payload)}`).join('<br>')||'<span class="meta">无</span>'}`;
+}function renderProblems(){const p=(S.validation?.issues||[]); $('problems').textContent=p.length?p.join('\n'):'';}
 function renderStructures(){const d=S.design||{}; $('structures').textContent='设计元素：\n'+['events','functions','groups','layers','notes'].map(k=>`${k}: ${(d[k]||[]).join(', ')||'—'}`).join('\n')}
 function select(id){ if(id!==selected||!editBase){ const b=bodyById(id); editBase=b?JSON.parse(JSON.stringify(b)):null; editBaseSeq=S.change_seq||0; } selected=id; render(S);}
 function canvasPoint(clientX,clientY){const rect=$('canvas-wrap').getBoundingClientRect();return {x:Math.round((clientX-rect.left-panX)/zoom),y:Math.round((clientY-rect.top-panY)/zoom)}}
 document.addEventListener('click',e=>{ $('ctxmenu').style.display='none'; const card=e.target.closest('.card'); if(card && selected!==card.dataset.id) select(card.dataset.id); });
 $('btn-validate').onclick=()=>api('/api/state').then(st=>{render(st); setStatus(st.validation.ok?'校验通过':'校验失败');});
-$('btn-run').onclick=async()=>{const r=await api('/api/run',{value:Number($('sample-value').value||0)}); if(!r.ok) alert(r.issues.join('\n')); render(r.state); };
+$('btn-run').onclick=async()=>{const r=await api('/api/run',{value:Number($('sample-value').value||0)}); if(!r.ok) alert(r.issues.join('\n')); render(r.state); refreshCompletion(); refreshBoundary(); refreshProtocols(); refreshBootstrap(); };
 $('btn-publish').onclick=async()=>{const r=await api('/api/publish',{}); if(!r.ok) alert((r.issues||[]).join('\n')); render(r.state); };
 $('btn-rollback').onclick=async()=>{const r=await api('/api/rollback',{}); if(!r.ok) alert((r.issues||[]).join('\n')); render(r.state); };
 $('btn-new').onclick=async()=>{const r=await api('/api/body',{new:true,pos:{x:80+ (S.bodies||[]).length*260,y:70}}); render(r.state); selected=(r.state.bodies||[]).slice(-1)[0]?.id; if(selected)render(r.state);};

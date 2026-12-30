@@ -1,0 +1,12 @@
+id: sink
+version: 1.0.0
+fn: operator.sample_sink
+subscribe:
+  - stream: out
+    backpressure: drop
+produce: []
+ui:
+  title: SampleSink
+pos:
+  x: 770
+  y: 130

@@ -1,0 +1,16 @@
+id: source
+version: 1.0.0
+fn: operator.sample_source
+subscribe: []
+produce:
+  - stream: in
+    payload: snapshot
+timer:
+  - kind: tick
+    interval: 1
+    end_time: "inf"
+ui:
+  title: SampleSource
+pos:
+  x: 90
+  y: 90

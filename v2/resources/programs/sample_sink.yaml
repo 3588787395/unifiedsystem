@@ -1,0 +1,34 @@
+key: operator.sample_sink
+kind: OperatorResource
+version: 1.0.0
+provides: []
+requires: [out]
+selfTest:
+  - name: records_output_count
+    description: 收到 Out 流事件后累加 seen 状态
+describe: 中性示例汇：消费 Out 流并记录状态（纯声明式，无业务分支）
+program:
+  version: 1
+  paramSchema: {}
+  stateSchema:
+    L:
+      seen:
+        type: int
+        default: 0
+      last_total:
+        type: int
+        default: 0
+  handlers:
+    - when:
+        stream: out
+        kind: sample
+      do:
+        - op: inc
+          path: L.seen
+          expr: 1
+        - op: set
+          path: L.last_total
+          expr:
+            event: payload.total
+            default: 0
+  timers: []

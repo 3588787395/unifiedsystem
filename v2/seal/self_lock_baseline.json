@@ -54,15 +54,18 @@
   "approval_required": true,
   "approvals": [],
   "pending_amendment": {
-    "summary": "VERDICT-109 observations: meta_def interpreter-bound event projection + real pytest observed behavior digest binding",
-    "at": "2026-12-30T04:20:00Z",
+    "summary": "VERDICT-109 observations + visible forced visualization and 3-body active demo pipeline (pending human approval)",
+    "at": "2026-12-30T04:45:00Z",
     "status": "pending_human_approval",
     "approvals": [],
     "note": "基线哈希随修复真实重算；人类审批仍 pending，未代签。",
     "core_paths": [
       "v2/meta/seed.py",
       "v2/resources/meta/seed_core.yaml",
-      "v2/seal/self_lock_baseline.json"
+      "v2/seal/self_lock_baseline.json",
+      "v2/ui/program_workbench.html",
+      "v2/resources/programs/sample_source.yaml",
+      "v2/resources/programs/sample_sink.yaml"
     ]
   }
 }

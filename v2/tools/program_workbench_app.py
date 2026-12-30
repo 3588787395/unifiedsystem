@@ -719,7 +719,11 @@ class WorkbenchSession(InterfaceOpsMixin):
                 "states": states,
                 "counters": copy.deepcopy(visible_counters),
                 "timer": eng.timer.stats(),
-                "timer_entries": list(eng.timer._heap) if hasattr(eng.timer, "_heap") else [],
+                "timer_entries": [
+                    [("inf" if isinstance(v, float) and v == float("inf") else
+                      ("-inf" if isinstance(v, float) and v == float("-inf") else v)) for v in row]
+                    for row in (eng.timer._heap if hasattr(eng.timer, "_heap") else [])
+                ],
                 "deliveries": len(visible_traces),
                 "outputs": out_events,
                 "trace_tail": copy.deepcopy(visible_traces[-8:]),
