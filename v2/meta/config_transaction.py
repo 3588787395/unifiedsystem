@@ -9,6 +9,7 @@ import copy
 import shutil
 import tempfile
 import uuid
+import weakref
 from pathlib import Path
 from typing import Any
 
@@ -32,6 +33,14 @@ class Candidate:
         self.txn = txn
         self.dir = directory
         self._closed = False
+        # 候选对象被回收时自动清理未发布的临时父目录（发布成功后该目录已被移走/清理，rmtree 忽略缺失）
+        self._finalizer = weakref.finalize(self, shutil.rmtree, directory.parent, True)
+
+    def __enter__(self) -> "Candidate":
+        return self
+
+    def __exit__(self, exc_type, exc, tb) -> None:
+        self.abort()
 
     def _require_open(self) -> None:
         if self._closed:
