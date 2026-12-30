@@ -64,3 +64,19 @@ def test_trading_life_risk_gate_halts_on_drawdown_feedback():
     eng.publish("trade.signals", sig)
     dispatch(eng, tick=False, max_rounds=16)
     assert risk.state.raw_slot("L")["orders"] == 0
+
+
+def test_workbench_run_sample_tick_drives_real_timers_and_outputs(tmp_path):
+    import shutil
+    from v2.tools.program_workbench_app import WorkbenchSession
+    cfg = tmp_path / "trading-life"
+    shutil.copytree(CFG, cfg)
+    sess = WorkbenchSession(cfg, programs_dir=PROGRAMS)
+    r = sess.run({"value": 3, "tick": True})
+    assert r["ok"] is True
+    rt = r["state"]["runtime"]
+    assert rt["timer"]["fired"] == 6 and rt["timer"]["renewals"] == 6
+    assert len(rt["outputs"]) == 24
+    assert rt["states"]["market_feed"]["L"]["n"] == 3
+    assert rt["states"]["factor_ma"]["L"]["count"] == 3
+    assert any(o.get("stream") == "exec.fills" for o in rt["outputs"])

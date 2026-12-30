@@ -2168,6 +2168,7 @@ requirements:
     DOM 卡片/状态条/引擎面板/动画连线随操作变化
   test_ids:
   - v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
+  - v2/tests/unified/test_trading_life_declarative.py::test_workbench_run_sample_tick_drives_real_timers_and_outputs
   status: implemented
   assertion_evidence:
   - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
@@ -2177,7 +2178,19 @@ requirements:
   - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
     assertion: '''count'' in page.locator(''#eng-out'').inner_text()'
   - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
-    assertion: '''guard→sample'' in page.locator(''#eng-out'').inner_text()'
+    assertion: '''token:'' in page.locator(''#status'').inner_text() and ''undefined'' not in page.locator(''#status'').inner_text()'
+  - test_id: v2/tests/unified/test_trading_life_declarative.py::test_workbench_run_sample_tick_drives_real_timers_and_outputs
+    assertion: r['ok'] is True
+  - test_id: v2/tests/unified/test_trading_life_declarative.py::test_workbench_run_sample_tick_drives_real_timers_and_outputs
+    assertion: rt['timer']['fired'] == 6 and rt['timer']['renewals'] == 6
+  - test_id: v2/tests/unified/test_trading_life_declarative.py::test_workbench_run_sample_tick_drives_real_timers_and_outputs
+    assertion: len(rt['outputs']) == 24
+  - test_id: v2/tests/unified/test_trading_life_declarative.py::test_workbench_run_sample_tick_drives_real_timers_and_outputs
+    assertion: rt['states']['market_feed']['L']['n'] == 3
+  - test_id: v2/tests/unified/test_trading_life_declarative.py::test_workbench_run_sample_tick_drives_real_timers_and_outputs
+    assertion: rt['states']['factor_ma']['L']['count'] == 3
+  - test_id: v2/tests/unified/test_trading_life_declarative.py::test_workbench_run_sample_tick_drives_real_timers_and_outputs
+    assertion: any((o.get('stream') == 'exec.fills' for o in rt['outputs']))
 - requirement_id: RQ-RES-DECLARATIVE-ONLY-001
   doc: docs/deepseek_txt_20261209_23e3de.txt
   line_start: 249
@@ -2712,3 +2725,24 @@ requirements:
   - test_id: v2/tests/unified/test_signal_pool_declarative.py::test_pool_drain_body_really_consumes_pool_events_and_emits_expanded_snapshots
     assertion: drains2[-1]['payload']['size'] == 0 and drains2[-1]['payload']['keys']
       == []
+- requirement_id: RQ-DOC-TEXT-20261107-12DA4C-VISUAL-368
+  doc: docs/deepseek_text_20261107_12da4c.txt
+  line_start: 367
+  line_end: 368
+  quote: '[校验结果: 通过 / 错误列表] ... 校验失败时，卡片边框变红，底部日志显示具体错误。'
+  architecture_capability: 工作台校验失败真实红框阻断：非法配置写入候选后校验失败，对应卡片加 .blocked 红框，问题日志显示具体错误；恢复合法后红框解除
+  behavior_scenarios:
+  - Chromium 检查器把 guard limit 改为 0：状态栏显示失败、卡片出现 blocked 红框、问题区显示具体 PRG 校验错误
+  negative_scenarios:
+  - 不存在仅状态栏显示失败而卡片无红框的假可视化；恢复 limit=3 后红框必须消失
+  expected_observable: .card[data-id="guard"].blocked 存在且 computed outlineColor 非空；恢复合法后 .blocked count=0；#problems 显示具体错误
+  test_ids:
+  - v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
+  status: implemented
+  assertion_evidence:
+  - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
+    assertion: page.locator('.card[data-id="guard"].blocked').count() == 1
+  - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
+    assertion: page.locator('.card[data-id="guard"].blocked').count() == 0
+  - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
+    assertion: page.locator('.card[data-id="guard"].blocked').evaluate('e=>getComputedStyle(e).outlineColor') != ''

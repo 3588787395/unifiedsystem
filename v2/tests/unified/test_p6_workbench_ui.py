@@ -93,6 +93,10 @@ def test_real_chromium_workbench_run_edit_publish_rollback_and_canvas(tmp_path):
             page.click("#btn-apply")
             page.wait_for_function("document.querySelector('#status').textContent.includes('失败')")
             assert session.state()["validation"]["ok"] is False
+            # 被拦配置必须出现真实红框（不是状态栏文字而已）
+            page.wait_for_selector('.card[data-id="guard"].blocked')
+            assert page.locator('.card[data-id="guard"].blocked').count() == 1
+            assert page.locator('.card[data-id="guard"].blocked').evaluate("e=>getComputedStyle(e).outlineColor") != ""
 
             # 4) 画布右键新建统一体（真实写入候选并出现在卡片）
             page.evaluate("(()=>{const ev=new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:500,clientY:300,button:2});document.querySelector('#canvas-wrap').dispatchEvent(ev)})()")
@@ -113,6 +117,8 @@ def test_real_chromium_workbench_run_edit_publish_rollback_and_canvas(tmp_path):
             page.fill("#inp-limit", "3")
             page.click("#btn-apply")
             page.wait_for_function("document.querySelector('#status').textContent.includes('校验:通过')")
+            page.wait_for_function("!document.querySelector('.card[data-id=\"guard\"]').classList.contains('blocked')")
+            assert page.locator('.card[data-id="guard"].blocked').count() == 0
 
             # 5.5) 右键空白完整菜单：事件/流/函数/分组/层/便签都创建真实候选文件并进设计元素面板
             for cid, kind in (("ctx-event", "event"), ("ctx-stream", "stream"), ("ctx-function", "function"),
@@ -162,6 +168,12 @@ def test_real_chromium_workbench_run_edit_publish_rollback_and_canvas(tmp_path):
             page.wait_for_function("document.querySelector('#status').textContent.includes('token:') && !document.querySelector('#status').textContent.includes('token:—')")
             assert session.last_token
             assert session.state()["last_token"]
+            # 发布向导同样必须显示真实 token，不能出现 token=undefined
+            page.click("#wf-publish")
+            page.wait_for_selector("#wf-do-publish")
+            page.click("#wf-do-publish")
+            page.wait_for_function("document.querySelector('#status').textContent.includes('token:') && !document.querySelector('#status').textContent.includes('undefined')")
+            assert "token:" in page.locator("#status").inner_text() and "undefined" not in page.locator("#status").inner_text()
             page.click("#btn-rollback")
             page.wait_for_function("document.querySelector('#status').textContent.includes('token:—')")
             assert not errors, errors

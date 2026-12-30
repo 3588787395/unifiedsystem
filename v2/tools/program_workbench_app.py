@@ -682,7 +682,8 @@ class WorkbenchSession(InterfaceOpsMixin):
     def run(self, payload: dict[str, Any] | None = None) -> dict[str, Any]:
         payload = payload or {}
         try:
-            rt = spawn_program(clock=lambda: float(payload.get("clock", 0.0)),
+            now = [float(payload.get("clock", 0.0))]
+            rt = spawn_program(clock=lambda: now[0],
                                config_dir=self.candidate.dir, programs_dir=self.programs_dir)
             eng = rt["engine"]
             value = payload.get("value", 3)
@@ -693,6 +694,11 @@ class WorkbenchSession(InterfaceOpsMixin):
                 eng.publish(target, env)
             from v2.engine.engine import dispatch
             rounds = 0
+            # tick=true/ticks=N：推进注入时钟并驱动定时器，使 timer 驱动配置在“运行样本”中真实产出事件
+            ticks = int(payload.get("ticks") or (3 if payload.get("tick") else 0))
+            for _ in range(max(0, ticks)):
+                now[0] += 1.0
+                dispatch(eng, tick=True, max_rounds=64)
             for _ in range(16):
                 before = len(eng.event_trace)
                 dispatch(eng, tick=False, max_rounds=4)
