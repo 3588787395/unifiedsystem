@@ -2,7 +2,7 @@
 
 v14.0 §2.3 依赖白名单：元统一体只允许依赖 `resource.protocol`
 （按引用 lookup 的接口），**不允许** import 具体算子库。
-具体实现由结界外的 `runtime/spawn.py` 注入 ResourceLoader 提供。
+具体实现由结界外的 `runtime/program_spawn.py` 注入 ResourceLoader 提供。
 资源协议 8 方法（v11.0 §6.1 / 设计真源 549a15:414-415）：
     key / kind / version / paramSchema / provides / requires / selfTest / describe
 """

@@ -13,7 +13,9 @@ def test_legacy_business_generators_deleted_and_gates_pass():
                 "v2/runtime/spawn.py", "v2/runtime/life_gate.py",
                 "v2/runtime/definition_tests.py", "v2/runtime/control.py",
                 "v2/runtime/governance.py", "v2/runtime/refactor_gates.py",
-                "v2/runtime/resilience.py", "v2/runtime/trading_data.py"):
+                "v2/runtime/resilience.py", "v2/runtime/trading_data.py",
+                "v2/seal/port_linter.py", "v2/seal/port_registry.py", "v2/seal/v14_linter.py",
+                "v2/resources/workbench_ops.py", "v2/seeds/seed_core.py", "v2/ui/viewport.py"):
         assert not (ROOT / rel).exists(), f"旧业务生成路径仍存在: {rel}"
     wb_src = (ROOT / "v2/workbench.py").read_text(encoding="utf-8")
     assert len(wb_src.splitlines()) < 200, "v2/workbench.py 必须是薄事务适配器"
