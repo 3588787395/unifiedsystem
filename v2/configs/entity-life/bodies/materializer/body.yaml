@@ -1,0 +1,18 @@
+id: materializer
+version: 1.0.0
+fn: entity.materializer
+params:
+  max_entries: 64
+subscribe:
+- stream: entity.deltas
+  filter: {kind: EntityDelta}
+  backpressure: block
+produce:
+- stream: entity.snapshots
+  payload: snapshot
+timer: []
+ui:
+  title: 实体物化器
+pos:
+  x: 360
+  y: 80

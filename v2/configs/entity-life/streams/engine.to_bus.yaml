@@ -1,0 +1,5 @@
+name: engine.to_bus
+schema: Event
+payloadSemantics: command
+version: 1.0.0
+backpressure: block

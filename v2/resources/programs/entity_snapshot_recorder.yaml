@@ -1,0 +1,44 @@
+key: entity.snapshot_recorder
+kind: OperatorResource
+version: 1.0.0
+provides: []
+requires:
+- entity.snapshots
+selfTest:
+- name: records_snapshot_frames
+  description: 记录消费到的 EntitySnapshot 帧、写入计数与最后序号
+describe: 物化记录汇（纯声明式）：替代旧 materializer.record Python 统一体
+program:
+  version: 1
+  paramSchema: {}
+  stateSchema:
+    L:
+      frames:
+        type: list
+        default: []
+      written:
+        type: int
+        default: 0
+      last_seq:
+        type: int
+        default: 0
+  handlers:
+  - when:
+      stream: entity.snapshots
+      kind: EntitySnapshot
+    do:
+    - op: append
+      path: L.frames
+      expr:
+        event: payload
+        default:
+          dict: {}
+      max: 64
+    - op: inc
+      path: L.written
+      expr: 1
+    - op: set
+      path: L.last_seq
+      expr:
+        event: payload.seq
+        default: 0

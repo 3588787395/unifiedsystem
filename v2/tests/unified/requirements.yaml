@@ -2379,3 +2379,65 @@ requirements:
     assertion: isinstance(st['validation']['warnings'], list)
   - test_id: v2/tests/unified/test_retired_v2_replacement.py::test_k5_soft_warning_only_warns_and_never_fails_validation
     assertion: all(('K5' not in str(p) for p in st['validation']['issues']))
+- requirement_id: RQ-ENTITY-LIFE-DECLARATIVE-001
+  doc: docs/deepseek_text_20261107_12da4c.txt
+  line_start: 334
+  line_end: 335
+  quote: 物化统一体：直角卡片，输入连线点线（delta），输出实线（snapshot）， 卡片内显示"全量 state：N 条"。
+  architecture_capability: 声明式实体生命管线替代旧 delta.gen/materializer/materializer.record：定时产出
+    delta 语义 EntityDelta、物化为 EntitySnapshot、记录汇消费，并按真实引擎快照恢复
+  behavior_scenarios:
+  - entity-life 配置经引擎定时器运行 3 拍真实产出 3 个 EntityDelta、3 个 EntitySnapshot，记录汇 written=3/last_seq=3，物化器
+    applied=3 且负载 balance 依次 4/11/18
+  - six_checks 与三层 boundary_gate 全绿；配置流契约 deltaBaseline 传播到总线，缺 base_generation 的
+    delta 发布返回 resync 且物化器状态不变
+  - 运行 2 拍后引擎快照恢复，物化器与记录汇状态逐字段等于恢复前
+  negative_scenarios:
+  - 缺少 base_generation 的 delta 事件被总线拒绝(resync)且不改变物化器 applied
+  - 未声明 deltaBaseline 的 delta 流在装配时被拒绝
+  expected_observable: entity-life 配置 spawn 后每拍产生确定性整数 EntityDelta→EntitySnapshot→记录帧；六件事与三层结界通过；缺失基线的
+    delta 不进入物化器
+  test_ids:
+  - v2/tests/unified/test_entity_life_declarative.py::test_entity_life_delta_to_snapshot_recorder_pipeline_runs_cycle
+  - v2/tests/unified/test_entity_life_declarative.py::test_entity_life_completion_boundary_and_delta_baseline_contract
+  - v2/tests/unified/test_entity_life_declarative.py::test_entity_life_snapshot_restore_preserves_materializer_and_recorder
+  status: implemented
+  assertion_evidence:
+  - test_id: v2/tests/unified/test_entity_life_declarative.py::test_entity_life_delta_to_snapshot_recorder_pipeline_runs_cycle
+    assertion: rep['ok'] is True
+  - test_id: v2/tests/unified/test_entity_life_declarative.py::test_entity_life_delta_to_snapshot_recorder_pipeline_runs_cycle
+    assertion: streams.count('entity.deltas') == 3 and streams.count('entity.snapshots')
+      == 3
+  - test_id: v2/tests/unified/test_entity_life_declarative.py::test_entity_life_delta_to_snapshot_recorder_pipeline_runs_cycle
+    assertion: mat['seq'] == 3 and mat['applied'] == 3 and (mat['emitted'] == 3)
+  - test_id: v2/tests/unified/test_entity_life_declarative.py::test_entity_life_delta_to_snapshot_recorder_pipeline_runs_cycle
+    assertion: '[e[''seq''] for e in mat[''entities'']] == [1, 2, 3]'
+  - test_id: v2/tests/unified/test_entity_life_declarative.py::test_entity_life_delta_to_snapshot_recorder_pipeline_runs_cycle
+    assertion: '[e[''delta''][''balance''] for e in mat[''entities'']] == [4, 11,
+      18]'
+  - test_id: v2/tests/unified/test_entity_life_declarative.py::test_entity_life_delta_to_snapshot_recorder_pipeline_runs_cycle
+    assertion: rec['written'] == 3 and rec['last_seq'] == 3 and (len(rec['frames'])
+      == 3)
+  - test_id: v2/tests/unified/test_entity_life_declarative.py::test_entity_life_completion_boundary_and_delta_baseline_contract
+    assertion: comp['ok'] is True
+  - test_id: v2/tests/unified/test_entity_life_declarative.py::test_entity_life_completion_boundary_and_delta_baseline_contract
+    assertion: all((c['ok'] for c in comp['checks']))
+  - test_id: v2/tests/unified/test_entity_life_declarative.py::test_entity_life_completion_boundary_and_delta_baseline_contract
+    assertion: bd['passed'] is True
+  - test_id: v2/tests/unified/test_entity_life_declarative.py::test_entity_life_completion_boundary_and_delta_baseline_contract
+    assertion: 'rt[''contracts''][''entity.deltas''][''deltaBaseline''] == {''kind'':
+      ''EntitySnapshot'', ''ref'': ''entity.store''}'
+  - test_id: v2/tests/unified/test_entity_life_declarative.py::test_entity_life_completion_boundary_and_delta_baseline_contract
+    assertion: eng.publish('entity.deltas', bad) == 'resync'
+  - test_id: v2/tests/unified/test_entity_life_declarative.py::test_entity_life_completion_boundary_and_delta_baseline_contract
+    assertion: eng.bus.stats()['entity.deltas']['resync_requests'] == 1
+  - test_id: v2/tests/unified/test_entity_life_declarative.py::test_entity_life_completion_boundary_and_delta_baseline_contract
+    assertion: eng.bodies['materializer'].state.raw_slot('L')['applied'] == 0
+  - test_id: v2/tests/unified/test_entity_life_declarative.py::test_entity_life_snapshot_restore_preserves_materializer_and_recorder
+    assertion: eng.restore()
+  - test_id: v2/tests/unified/test_entity_life_declarative.py::test_entity_life_snapshot_restore_preserves_materializer_and_recorder
+    assertion: eng.bodies['materializer'].state.raw_slot('L') == before_mat
+  - test_id: v2/tests/unified/test_entity_life_declarative.py::test_entity_life_snapshot_restore_preserves_materializer_and_recorder
+    assertion: eng.bodies['snapshot_recorder'].state.raw_slot('L') == before_rec
+  - test_id: v2/tests/unified/test_entity_life_declarative.py::test_entity_life_snapshot_restore_preserves_materializer_and_recorder
+    assertion: snap and len(before_rec['frames']) == 2

@@ -1,0 +1,88 @@
+key: entity.delta_source
+kind: OperatorResource
+version: 1.0.0
+provides:
+- entity.deltas
+requires:
+- engine.to_bus
+selfTest:
+- name: emits_deterministic_entity_deltas
+  description: 定时器每拍产生确定性整数 EntityDelta（实体/操作/负载按序号固定）
+describe: 实体增量源（纯声明式）：替代旧 delta.gen Python 统一体，定时产出 entity.deltas
+program:
+  version: 1
+  paramSchema: {}
+  stateSchema:
+    L:
+      cursor:
+        type: int
+        default: 0
+      emitted:
+        type: int
+        default: 0
+  handlers: []
+  timers:
+  - kind: gen_delta
+    do:
+    - op: inc
+      path: L.cursor
+      expr: 1
+    - op: inc
+      path: L.emitted
+      expr: 1
+    - op: emit
+      stream: entity.deltas
+      kind: EntityDelta
+      payload:
+        dict:
+          seq:
+            state: L.cursor
+          entity:
+            op: get
+            args:
+            - list: [A, B, C]
+            - op: mod
+              args:
+              - state: L.cursor
+              - 3
+          op:
+            op: get
+            args:
+            - list: [upsert, touch, remove]
+            - op: mod
+              args:
+              - state: L.cursor
+              - 3
+          base_generation:
+            op: sub
+            args: [{state: L.cursor}, 1]
+          changes:
+            dict:
+              balance:
+                op: sub
+                args:
+                - op: mul
+                  args: [7, {state: L.cursor}]
+                - 3
+          delta:
+            dict:
+              balance:
+                op: sub
+                args:
+                - op: mul
+                  args: [7, {state: L.cursor}]
+                - 3
+              qty:
+                op: add
+                args:
+                - op: mul
+                  args: [2, {state: L.cursor}]
+                - 1
+              tag:
+                op: concat
+                args:
+                - "t"
+                - op: to_str
+                  args:
+                  - op: mod
+                    args: [{state: L.cursor}, 7]

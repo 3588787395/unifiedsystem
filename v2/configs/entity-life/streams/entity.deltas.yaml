@@ -1,0 +1,8 @@
+name: entity.deltas
+schema: EntityDelta
+payloadSemantics: delta
+version: 1.0.0
+backpressure: block
+deltaBaseline:
+  kind: EntitySnapshot
+  ref: entity.store

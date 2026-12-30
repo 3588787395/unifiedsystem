@@ -1,0 +1,15 @@
+id: snapshot_recorder
+version: 1.0.0
+fn: entity.snapshot_recorder
+params: {}
+subscribe:
+- stream: entity.snapshots
+  filter: {kind: EntitySnapshot}
+  backpressure: block
+produce: []
+timer: []
+ui:
+  title: 物化记录汇
+pos:
+  x: 660
+  y: 80

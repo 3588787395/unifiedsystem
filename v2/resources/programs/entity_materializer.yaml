@@ -1,0 +1,78 @@
+key: entity.materializer
+kind: OperatorResource
+version: 1.0.0
+provides:
+- entity.snapshots
+requires:
+- entity.deltas
+selfTest:
+- name: materializes_delta_sequence_to_snapshot
+  description: 每个 EntityDelta 被应用并产出包含累计增量序列的 EntitySnapshot
+describe: 实体物化器（纯声明式）：替代旧 materializer Python 统一体，delta→snapshot 桥接
+program:
+  version: 1
+  paramSchema:
+    max_entries:
+      type: int
+      default: 64
+      min: 1
+  stateSchema:
+    L:
+      seq:
+        type: int
+        default: 0
+      applied:
+        type: int
+        default: 0
+      emitted:
+        type: int
+        default: 0
+      skipped:
+        type: int
+        default: 0
+      entities:
+        type: list
+        default: []
+  handlers:
+  - when:
+      stream: entity.deltas
+      kind: EntityDelta
+    do:
+    - op: guard
+      expr:
+        op: gt
+        args:
+        - event: payload.seq
+          default: 0
+        - state: L.seq
+    - op: append
+      path: L.entities
+      expr:
+        event: payload
+        default:
+          dict: {}
+      max: 64
+    - op: set
+      path: L.seq
+      expr:
+        event: payload.seq
+        default: 0
+    - op: inc
+      path: L.applied
+      expr: 1
+    - op: inc
+      path: L.emitted
+      expr: 1
+    - op: emit
+      stream: entity.snapshots
+      kind: EntitySnapshot
+      payload:
+        dict:
+          seq:
+            state: L.seq
+          entities:
+            state: L.entities
+          applied:
+            state: L.applied
+          emitted:
+            state: L.emitted

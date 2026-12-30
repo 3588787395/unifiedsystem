@@ -58,6 +58,15 @@ def six_checks(config_dir: str | Path, *, programs_dir: str | Path | None = None
                         break
                 outputs = [o for rec in eng.event_trace for d in (rec.get("deliveries") or [])
                            for o in (d.get("outputs") or [])]
+                if not outputs:
+                    # 定时驱动配置：发布样本不足以触发计时源时，推进真实时钟让引擎唯一定时器投递
+                    now = [float(eng.clock())]
+                    eng.clock = lambda: now[0]
+                    for _step in range(8):
+                        now[0] += 1.0
+                        dispatch(eng, tick=True, max_rounds=64)
+                    outputs = [o for rec in eng.event_trace for d in (rec.get("deliveries") or [])
+                               for o in (d.get("outputs") or [])]
                 c4_ok = bool(outputs)
                 c4_detail = f"stream={target} outputs={len(outputs)}"
         except Exception as exc:

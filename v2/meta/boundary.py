@@ -250,6 +250,12 @@ def _life_tests(config_dir: Path, programs_dir: Any, cfg: dict[str, Any]) -> dic
                 dispatch(engine, tick=False, max_rounds=64)
                 if len(engine.event_trace) == before:
                     break
+            # 定时驱动配置：推进同一个真实引擎的时钟让 TimerEvent 进入总线，后续轮次保持确定性
+            now = [float(engine.clock())]
+            engine.clock = lambda: now[0]
+            for _step in range(8):
+                now[0] += 1.0
+                dispatch(engine, tick=True, max_rounds=64)
         feed(eng1, target, [1, 2]) if target else None
         snap = eng1.snapshot()
         outputs1 = [o for rec in eng1.event_trace for d in (rec.get("deliveries") or []) for o in (d.get("outputs") or [])]

@@ -1,0 +1,20 @@
+id: delta_source
+version: 1.0.0
+fn: entity.delta_source
+params: {}
+subscribe:
+- stream: engine.to_bus
+  backpressure: block
+produce:
+- stream: entity.deltas
+  payload: delta
+  deltaBaseline: {kind: EntitySnapshot, ref: entity.store}
+timer:
+- kind: gen_delta
+  interval: 1
+  end_time: inf
+ui:
+  title: 实体增量源
+pos:
+  x: 60
+  y: 80

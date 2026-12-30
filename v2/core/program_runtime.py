@@ -148,6 +148,10 @@ def stream_contract_for_bus(name: str, contract: dict[str, Any] | None) -> dict[
         out["backpressure"] = contract["backpressure"]
     if "capacity" in contract:
         out["capacity"] = contract["capacity"]
+    if "deltaBaseline" in contract:
+        out["deltaBaseline"] = contract["deltaBaseline"]
+    if "pendingCapacity" in contract:
+        out["pendingCapacity"] = contract["pendingCapacity"]
     return out
 
 

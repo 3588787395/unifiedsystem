@@ -7,7 +7,7 @@
     "v2/core/program_schema.py": "0ed0440404138dbd6a9b56a8574cfb71553fca8b43cb6a904c2bd533794ecc07",
     "v2/core/interpreter.py": "c4b7e9229cba35e3b71851eb56b5f7335beeae154cace4b0d8c56a23d5e6a1f2",
     "v2/core/compiler.py": "efb38b8b7de22010bfba3d8eb6cf890d11c32f2af37d1d0d646e68657c2c06ea",
-    "v2/core/program_runtime.py": "82210524876923455dfba6276c8fd84a5d4cac6724024e40c7856d72a450da69",
+    "v2/core/program_runtime.py": "22d3e963bb29f39c211e7e1208b716911876447cc98644ec232dffb8eaf69fc2",
     "v2/core/engine_ops.py": "7b1775c434cc8e537b47ab23a2067ed642d0a38690a527780da4bdbdf99fcde3",
     "v2/core/observer.py": "bf4ff7df6600e4d5b3f773a95d3874aae2d18a491e767fb1f36198548ad35dba",
     "v2/engine/engine.py": "360c35d6171b25ee0bdc3edb47940fc7ea369569f24a714573fa191ce980ea48",
@@ -18,8 +18,8 @@
     "v2/meta/meta_body.py": "f71e5c9fb113d8514259d69f03857bbcb184d6c8e8008efe8f554c1e72b3ff8e",
     "v2/meta/__init__.py": "cfef1bb331e1983a753c1dc48de893741962d353f69281f4a7776b051a904e05",
     "v2/meta/assemble.py": "6ee4c6509ce24be7bca45cd609be1ce2122cc08d7710de1a23a3eaf90516dd31",
-    "v2/meta/boundary.py": "299a1f3e7514943979b7a20d7d85cf4c8f13ac61aa0d9c219e93f70254be2aa2",
-    "v2/meta/completion.py": "1508bd6139bf25de00535267c73a61c9101b1b9ada6363a63f475329fea322d7",
+    "v2/meta/boundary.py": "babbd92480f24288c75909b4ddbaca9c48c59a05307e12717b44c523d101ac11",
+    "v2/meta/completion.py": "85421f7cb0cb288e044c8d806bfec201a19e6877daa32608b3137ea610b5099e",
     "v2/meta/config_loader.py": "cd840cbf725c5c07c8f0bc44dd38d1d98314b67e5543c71b21759261c42ad5b6",
     "v2/meta/config_reuse.py": "eb1decb931f52f3d93e789e58c01e7954eac53feb5bfd2919cbdffe944d38e98",
     "v2/meta/config_transaction.py": "53f72025031217b8c248687a3e42d56b331c6670335d7a4993004267f9167053",
@@ -78,7 +78,11 @@
       "v2/resources/programs/trade_risk_gate.yaml",
       "v2/resources/program_loader.py",
       "v2/meta/declarative_checks.py",
-      "v2/meta/config_transaction.py"
+      "v2/meta/config_transaction.py",
+      "v2/core/program_runtime.py",
+      "v2/resources/programs/entity_delta_source.yaml",
+      "v2/resources/programs/entity_materializer.yaml",
+      "v2/resources/programs/entity_snapshot_recorder.yaml"
     ]
   }
 }
