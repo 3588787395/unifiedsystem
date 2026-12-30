@@ -37,13 +37,13 @@ def test_fold_disable_snapshot_problems_copy():
 
 def test_insert_child_promote_demote_and_refactor_log():
     s = _session()
-    ins = s.body_op("insert_child", "g")
+    ins = s.body_op("insert_child", "g", {"reason": "拆分窗口子体"})
     cid = ins["detail"]["child_id"]
     card = s.state()["canvas_bodies"][0]
     assert card["children"][0]["id"] == cid
     assert cid in (s.state()["plan"]["units"][0]["folded_children"] or [])
     # 提升为纯组织复合体：源顶层被父体替代，forward_map 指向子体，语义等价校验通过
-    pr = s.body_op("promote", "g")
+    pr = s.body_op("promote", "g", {"reason": "内聚为纯组织复合体"})
     assert pr["ok"] is True, pr.get("issues")
     pid = pr["detail"]["promoted_id"]
     ids = [b["id"] for b in s.state()["bodies"]]
@@ -52,10 +52,13 @@ def test_insert_child_promote_demote_and_refactor_log():
     assert any(e.get("id") == pid and e.get("equivalent") is True and "g" in (e.get("children_promoted") or []) for e in elim)
     assert s.state()["validation"]["ok"] is True, s.state()["validation"]["issues"]
     # 降合：子体回到顶层，父体移除
-    dm = s.body_op("demote", pid)
+    dm = s.body_op("demote", pid, {"reason": "解耦回顶层统一体"})
     assert dm["ok"] is True, dm.get("issues")
     ids2 = [b["id"] for b in s.state()["bodies"]]
     assert "g" in ids2 and pid not in ids2
     log = s.state()["design"]["refactor_log"]
     ops = [r["op"] for r in log]
     assert "insert_child" in ops and "promote" in ops and "demote" in ops
+    assert next(r for r in log if r["op"] == "insert_child")["reason"] == "拆分窗口子体"
+    assert next(r for r in log if r["op"] == "promote")["reason"] == "内聚为纯组织复合体"
+    assert next(r for r in log if r["op"] == "demote")["reason"] == "解耦回顶层统一体"

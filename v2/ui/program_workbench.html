@@ -184,7 +184,7 @@ pre.json{white-space:pre-wrap;word-break:break-word;margin:0;font-size:10px;colo
 (function(){
 "use strict";
 const canvas=document.getElementById('viewport'), ctx=canvas.getContext('2d');
-const S={prims:new Map(), ui:{}, frameNo:0, scale:1, tx:0, ty:0, selected:null, lastInspKey:'', activeWf:'issues', devTab:'E', wfData:{}, drag:null, pan:null, mouse:{x:0,y:0,wx:0,wy:0}, fitted:false, lastClick:{id:null,t:0}};
+const S={prims:new Map(), ui:{}, frameNo:0, scale:1, tx:0, ty:0, selected:null, lastInspKey:'', activeWf:'issues', devTab:'E', wfSig:{}, drag:null, pan:null, mouse:{x:0,y:0,wx:0,wy:0}, fitted:false, lastClick:{id:null,t:0}};
 const LAYER_ORDER={background:0,boundary:1,links:2,cards:3,overlay:4};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -300,10 +300,14 @@ function draw(){
 function fitView(){
   let b=null;
   for(const p of S.prims.values()){
-    if(p.id==='boundary:bubble'||String(p.id||'').startsWith('protocol:')&&!(p.type==='text')){
-      if(!b)b={x1:p.x,y1:p.y,x2:p.x+(p.w||0),y2:p.y+(p.h||0)};
-      else if(p.id==='boundary:bubble'){b.x1=Math.min(b.x1,p.x);b.y1=Math.min(b.y1,p.y);b.x2=Math.max(b.x2,p.x+p.w);b.y2=Math.max(b.y2,p.y+p.h);}
-      else{b.x1=Math.min(b.x1,p.x);b.y1=Math.min(b.y1,p.y);b.x2=Math.max(b.x2,p.x+(p.w||0));b.y2=Math.max(b.y2,p.y+(p.h||0));}
+    const proto=String(p.id||'').startsWith('protocol:')&&p.type!=='text';
+    if(p.id==='boundary:bubble'||proto||p.blocked===true){
+      const px=p.x==null?(p.points?Math.min(...p.points.map(q=>q[0])):0):p.x;
+      const py=p.y==null?(p.points?Math.min(...p.points.map(q=>q[1])):0):p.y;
+      const pw=p.w==null?(p.points?Math.max(...p.points.map(q=>q[0]))-px:0):p.w;
+      const ph=p.h==null?(p.points?Math.max(...p.points.map(q=>q[1]))-py:0):p.h;
+      if(!b)b={x1:px,y1:py,x2:px+pw,y2:py+ph};
+      else{b.x1=Math.min(b.x1,px);b.y1=Math.min(b.y1,py);b.x2=Math.max(b.x2,px+pw);b.y2=Math.max(b.y2,py+ph);}
     }
   }
   if(!b){for(const p of S.prims.values()){if(p.body_id&&p.layer==='cards'&&p.w){if(!b)b={x1:p.x,y1:p.y,x2:p.x+p.w,y2:p.y+p.h};else{b.x1=Math.min(b.x1,p.x);b.y1=Math.min(b.y1,p.y);b.x2=Math.max(b.x2,p.x+p.w);b.y2=Math.max(b.y2,p.y+p.h);}}}}
@@ -348,13 +352,8 @@ function applyFrame(frame){
   const first=!S.fitted;
   if(frame.ui&&typeof frame.ui==='object'){
     S.ui=frame.ui;S.selected=frame.ui.selected||null;
-    const newSeq=Number((frame.ui.status||{}).change_seq||0);
-    if(S.lastChangeSeq!==undefined&&S.lastChangeSeq!==newSeq){
-      delete S.wfData.generate;delete S.wfData.test;delete S.wfData.defdiff;
-      if(['generate','test','defdiff'].includes(S.activeWf))setTimeout(()=>renderWf(true),0);
-      scheduleCompletion();
-    }
-    S.lastChangeSeq=newSeq;
+    S.lastChangeSeq=Number((frame.ui.status||{}).change_seq||0);
+    if(frame.ui.workflow){const df=frame.ui.workflow.definition;window.__defResult=(df&&df.ok!==null&&df.ok!==undefined)?df:null;}
     renderSidePanels();renderBodyList();renderInspector();renderDev();renderStatus();renderLegend();renderWf(false);
   }
   draw();
@@ -465,7 +464,7 @@ function renderInspector(force){
   const timerHtml=timers.map(t=>`<div class="timer-row"><input class="t-kind" value="${esc(t.kind||'tick')}" placeholder="kind"><input class="t-int" value="${esc(t.interval==null?'':t.interval)}" placeholder="interval"><input class="t-end" value="${esc(t.end_time==null?'inf':t.end_time)}" placeholder="end_time"><button class="p-del danger">×</button></div>`).join('');
   const kidHtml=kids.map(k=>`<div class="child-row"><span style="flex:1">↳ ${esc(k.id||'')} <span class="small">${esc(k.fn||'')}</span></span><button data-childop="promote" data-id="${esc(k.id||'')}">提升/展开</button></div>`).join('');
   const stv=ins.stage_view||{};const common=(stv.stages&&stv.stages.config&&stv.stages.config.common)||{};
-  const cChecks=['C1','C2','C3','C4','C5','C6','C7','C8','C9','C10'].map(c=>{const v=common[c];return `<span class="badge ${v?'ok':''}" title="${esc(JSON.stringify(v||{}))}">${c}${v?' ✓':' —'}</span>`;}).join('');
+  const cChecks=Array.from({length:15},(_,i)=>'C'+(i+1)).map(c=>{const v=common[c];return `<span class="badge ${v?'ok':''}" title="${esc(JSON.stringify(v||{}))}">${c}${v?' ✓':' —'}</span>`;}).join('');
   const state=ins.state_schema||{};
   el.innerHTML=`
   <div class="ins-head"><span class="swatch" style="background:${esc(vis.border||'#64748b')}"></span><h3>${esc(b.id||'')}</h3>
@@ -574,6 +573,18 @@ function renderDev(){
     c.innerHTML='<b>E 事件追踪</b> '+(d.note?`<span class="small">${esc(d.note)}</span>`:'')+'<pre class="json">'+esc(JSON.stringify(d.rows||[],null,2))+'</pre>';
   }else if(S.devTab==='N'){
     c.innerHTML=`<b>N 引擎循环</b><div class="wf-row"><span class="k">loop_count</span><span>${esc(d.loop_count)}</span></div><div class="wf-row"><span class="k">rounds</span><span>${esc(d.rounds)}</span></div><div class="wf-row"><span class="k">deliveries</span><span>${esc(d.deliveries)}</span></div><div class="wf-row"><span class="k">graph_version</span><span>${esc(d.graph_version)}</span></div><div class="wf-row"><span class="k">plan_hash</span><span>${esc(d.plan_hash)}</span></div><pre class="json">${esc(JSON.stringify(d.timer||{},null,2))}</pre>`;
+  }else if(S.devTab==='O'){
+    const st=typeof d.state==='object'&&d.state?JSON.stringify(d.state):String(d.state||'—');
+    c.innerHTML=`<b>O 统一体检查</b><div class="wf-row"><span class="k">fn</span><span>${esc(d.fn||'—')}</span></div><div class="wf-row"><span class="k">counters</span><span>${esc(JSON.stringify(d.counters||{}))}</span></div><div class="small">运行态 state（真实/无则 —）</div><pre class="json">${esc(st)}</pre>`;
+  }else if(S.devTab==='T'){
+    c.innerHTML=`<b>T 定时器堆</b><div class="wf-row"><span class="k">stats</span><span>${esc(JSON.stringify(d.stats||{}))}</span></div>${(d.entries||[]).map(en=>`<div class="wf-row"><span class="k">${esc(en.body||en.id||'定时器')}</span><span>${esc(JSON.stringify(en))}</span></div>`).join('')||'<div class="small">—</div>'}`;
+  }else if(S.devTab==='U'){
+    const sl=d.slots||{};
+    c.innerHTML=`<b>U 六槽</b>${['L','E','C','B','S','V'].map(k=>`<div class="wf-row"><span class="k">${k}</span><span>${esc(typeof sl[k]==='object'?JSON.stringify(sl[k]):(sl[k]==null?'—':sl[k]))}</span></div>`).join('')}<div class="wf-row"><span class="k">state_bytes</span><span>${esc(d.state_bytes==null?'—':d.state_bytes)}</span></div>`;
+  }else if(S.devTab==='P'){
+    c.innerHTML=`<b>P 端口</b>${(d.ports||[]).map(po=>`<div class="wf-row"><span class="k">${esc(po.dir||'')} ${esc(po.stream||'')}</span><span>族${esc(po.family||'—')} 标记=${esc(po.marker||'—')} schema=${esc(po.schema||'—')}</span></div>`).join('')||'<div class="small">无端口（—）</div>'}<div class="small">端口族 A–I：${esc(JSON.stringify(d.families||{}))}；标记：${esc(JSON.stringify(d.markers||{}))}</div>`;
+  }else if(S.devTab==='F'){
+    c.innerHTML=`<b>F 函数调用</b><div class="wf-row"><span class="k">fn</span><span>${esc(d.fn||'—')}</span></div><div class="wf-row"><span class="k">style</span><span>${esc(JSON.stringify(d.fn_style||{}))}</span></div><pre class="json">${esc(JSON.stringify(d.rows||[],null,2))}</pre>`;
   }else{
     c.innerHTML=`<b>${esc(S.devTab)}</b><pre class="json">${esc(JSON.stringify(d,null,2))}</pre>`;
   }
@@ -581,26 +592,19 @@ function renderDev(){
 
 // ---------------- 底部工作流面板 ----------------
 async function refreshWf(fetchNow){
-  const tab=S.activeWf;
-  if(fetchNow){
-    if(tab==='test'){const r=await apiGet('/api/test-layers');S.wfData.test=r;S.ui.workflow=Jmerge(S.ui.workflow,{tests:r});}
-    if(tab==='defdiff'){const r=await apiGet('/api/review');S.wfData.defdiff=r;S.ui.workflow=Jmerge(S.ui.workflow,{definition_diff:r});}
-    if(tab==='generate'){const r=await apiGet('/api/generate');if(r&&r.ok!==undefined)S.wfData.generate=r;S.ui.workflow=Jmerge(S.ui.workflow,{generate:r});}
-    if(tab==='audit'){const f=(document.getElementById('audit-filter')||{}).value||'';const r=await apiGet('/api/audit'+(f?'?action='+encodeURIComponent(f):''));S.wfData.audit=r;S.ui.workflow=Jmerge(S.ui.workflow,{audit:r});}
-    if(tab==='collab'){const r=await apiGet('/api/collab');S.wfData.collab=r;S.ui.workflow=Jmerge(S.ui.workflow,{collab:r});}
-    if(tab==='ai'){const r=await apiGet('/api/ai/suggest');S.wfData.ai=r;S.ui.workflow=Jmerge(S.ui.workflow,{ai:r});}
-  }
   renderWf(true);
 }
-function Jmerge(a,b){return Object.assign({},a||{},b||{});}
 function fmtIssue(x){return typeof x==='string'?x:(x&&(x.detail||x.message||x.msg))||JSON.stringify(x);}
 function renderWf(force){
   const tb=document.getElementById('wf-tabs');
   tb.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.wf===S.activeWf));
-  const liveTabs=['issues','timers','snapshots'];
-  if(!force&&!liveTabs.includes(S.activeWf))return;
-  const wf=(S.ui&&S.ui.workflow)||{};const el=document.getElementById('wf-content');
-  const tab=S.activeWf;
+  const wf=(S.ui&&S.ui.workflow)||{};
+  const tab=S.activeWf;const wmap={issues:'issues',test:'tests',defdiff:'definition_diff',generate:'generate',timers:'timers',snapshots:'snapshots',audit:'audit',collab:'collab',ai:'ai',def:'definition'};
+  const sig=JSON.stringify(wf[wmap[tab]||tab]||{});
+  if(!force&&S.wfSig&&S.wfSig[tab]===sig)return;
+  S.wfSig=S.wfSig||{};S.wfSig[tab]=sig;
+  const el=document.getElementById('wf-content');
+  const preserve={};if(tab==='collab'){['c-body','c-text','t-title','t-body'].forEach(id=>{const e=document.getElementById(id);if(e)preserve[id]=e.value;});}
   if(tab==='issues'){
     const v=(wf.issues||{}).validation||{};const comp=(wf.issues||{}).completion||{};const bd=(wf.issues||{}).boundary||{};
     const checks=comp.checks||[];
@@ -611,22 +615,22 @@ function renderWf(force){
       <div>${(v.issues||[]).map(x=>`<div class="wf-row"><span class="k badbox">问题</span><span>${esc(x)}</span></div>`).join('')||'<div class="small okbox">无校验问题</div>'}</div>
       <div>${(v.warnings||[]).map(x=>`<div class="wf-row"><span class="k">警告</span><span>${esc(x)}</span></div>`).join('')}</div>
       <div class="sec"><b>完成看六件事（C1–C6）</b><div class="small">产物存在 / 哈希一致 / 测试通过 / 端到端数据 / 快照恢复 / 删除仍能跑；任一件未发生画布对应元素标红。</div><button id="btn-completion">刷新完成六件事</button></div>`;
-    const bc=document.getElementById('btn-completion');if(bc)bc.onclick=async()=>{const r=await apiGet('/api/completion');S.ui.workflow=Jmerge(S.ui.workflow,{issues:Jmerge((S.ui.workflow||{}).issues||{},{completion:r})});renderWf(true);toast('完成六件事已刷新');};
+    const bc=document.getElementById('btn-completion');if(bc)bc.onclick=async()=>{const r=await apiGet('/api/completion');toast(r&&r.ok?'完成六件事已刷新':'刷新失败');};
   }else if(tab==='test'){
-    const r=S.wfData.test||wf.tests||{};
+    const r=wf.tests||{};
     const rows=(r.layers||[]).map(x=>`<div class="wf-row"><span class="k">${esc(x.layer||'测试')} ${x.ok?'✅':'❌'}</span><span>${esc(x.name||'')} · ${esc(typeof x.detail==='string'?x.detail:JSON.stringify(x.detail))}</span></div>`).join('');
     el.innerHTML=`<div class="sec"><b>测试分层</b> <span class="badge ${r.ok?'ok':'bad'}">${r.ok?'通过':(r.ok===false?'失败':'待运行')}</span><div>${rows||`<span class="small">${esc(r.note||'点击工具栏“测试”运行分层测试')}</span>`}</div>${(r.problems||[]).map(p=>`<div class="badbox">${esc(fmtIssue(p))}</div>`).join('')}<div><button id="btn-run-test">运行测试分层</button></div></div>`;
-    const bt=document.getElementById('btn-run-test');if(bt)bt.onclick=()=>refreshWf(true);
+    const bt=document.getElementById('btn-run-test');if(bt)bt.onclick=async()=>{const r=await apiGet('/api/test-layers');toast(r.ok?'测试完成':'测试失败');};
   }else if(tab==='defdiff'){
-    const r=S.wfData.defdiff||wf.definition_diff||{};
+    const r=wf.definition_diff||{};
     const diffs=(r.definition_diff||[]).map(d=>`<div class="wf-row"><span class="k">${esc(d.change)} ${esc(d.id)}</span><span class="small">${(d.diff||[]).slice(0,12).map(esc).join('<br>')}</span></div>`).join('');
     const gen=(r.generate_diff||[]).map(g=>`<div class="wf-row"><span class="k">生成 diff</span><span>${esc(g.from)} → ${esc(g.to)} changed=${esc(g.changed)}</span></div>`).join('');
     el.innerHTML=`<div class="sec"><b>审查 · 定义 diff / 生成 diff / 风险</b> <span class="badge ${r.ok?'ok':'bad'}">${r.ok?'通过':(r.ok===false?'失败':'待运行')}</span>
       <div class="small">同屏显示定义 diff、生成 diff、风险标记、测试结果；未运行显示“—”。</div>${diffs||`<span class="small">${esc(r.note||'点击“审查”生成定义 diff')}</span>`}${gen}
       ${(r.risks||[]).map(x=>`<div class="wf-row"><span class="k">RISK</span><span>${esc(x)}</span></div>`).join('')}<div><button id="btn-run-review">运行审查</button></div></div>`;
-    const bt=document.getElementById('btn-run-review');if(bt)bt.onclick=()=>refreshWf(true);
+    const bt=document.getElementById('btn-run-review');if(bt)bt.onclick=async()=>{const r=await apiGet('/api/review');toast(r.ok?'审查完成':'审查失败');};
   }else if(tab==='generate'){
-    const r=S.wfData.generate||wf.generate||{};
+    const r=wf.generate||{};
     if(!r||r.ok==null||r.ok===null||r.ok===undefined){el.innerHTML='<div class="sec"><b>生成产物</b><div class="small">尚未生成；点击工具栏“生成”产出真实产物、哈希与预览。</div></div>';}
     else if(r.ok===false){el.innerHTML=`<div class="sec"><b>生成产物</b><div class="badbox">${esc((r.issues||[]).map(fmtIssue).join('；'))}</div></div>`;}
     else{
@@ -649,16 +653,16 @@ function renderWf(force){
       ${(s.versions||[]).map(v=>`<div class="wf-row"><span class="k">${esc(v.id)}</span><span>state version: ${esc(v.version)}</span></div>`).join('')}
       <div class="small">每次快照显示 body_id / 版本 / 字节大小；未运行显示“—”。</div></div>`;
   }else if(tab==='audit'){
-    const r=S.wfData.audit||wf.audit||{};
+    const r=wf.audit||{};
     const acts=r.actions||[];const cur=(document.getElementById('audit-filter')||{}).value||'';
-    const rows=(r.rows||[]).slice().reverse().map(row=>`<div class="wf-row"><span class="k">#${esc(row.seq)} ${esc(row.action)}</span><span>${esc(new Date((row.ts||0)*1000).toLocaleString())} · ${esc(JSON.stringify(row.detail||{}))}</span></div>`).join('');
+    const rows=(r.rows||[]).filter(row=>!cur||row.action===cur).slice().reverse().map(row=>`<div class="wf-row"><span class="k">#${esc(row.seq)} ${esc(row.action)}</span><span>${esc(new Date((row.ts||0)*1000).toLocaleString())} · ${esc(JSON.stringify(row.detail||{}))}</span></div>`).join('');
     el.innerHTML=`<div class="sec"><b>审计时间线</b> <span class="small">total=${esc(r.total||0)}</span>
       <div class="row"><label>筛选</label><select id="audit-filter"><option value="">全部动作</option>${acts.map(a=>`<option value="${esc(a)}" ${a===cur?'selected':''}>${esc(a)}</option>`).join('')}</select><button id="btn-audit-refresh">刷新</button></div>
       ${rows||'<div class="small">暂无审计记录</div>'}</div>`;
-    const f=document.getElementById('audit-filter');if(f)f.onchange=()=>refreshWf(true);
-    const b=document.getElementById('btn-audit-refresh');if(b)b.onclick=()=>refreshWf(true);
+    const f=document.getElementById('audit-filter');if(f)f.onchange=()=>renderWf(true);
+    const b=document.getElementById('btn-audit-refresh');if(b)b.onclick=()=>renderWf(true);
   }else if(tab==='collab'){
-    const c=S.wfData.collab||wf.collab||{};
+    const c=wf.collab||{};
     const comments=(c.comments||[]).map(x=>`<div class="wf-row"><span class="k">${esc(x.author||'用户')} @${esc(x.body_id||'')}</span><span>${esc(x.text||'')}</span></div>`).join('');
     const tasks=(c.tasks||[]).map(x=>`<div class="wf-row"><span class="k">${esc(x.id)} ${esc(x.status||'open')}</span><span>${esc(x.title||'')} · ${esc(x.body_id||'')} <button data-task-done="${esc(x.id)}">完成</button></span></div>`).join('');
     const cset=(c.changesets||[]).map(x=>`<span class="badge">${esc(x.id)} ${esc(x.name)}</span>`).join('');
@@ -669,25 +673,26 @@ function renderWf(force){
         <div class="row"><input id="c-body" placeholder="body_id" value="${esc(S.selected||'')}"><input id="c-text" placeholder="评论内容" style="flex:2"><button id="c-add-comment">添加评论</button></div></div>
       <div class="sec"><b>任务</b>${tasks||'<div class="small">暂无任务</div>'}
         <div class="row"><input id="t-title" placeholder="任务标题"><input id="t-body" placeholder="body_id" value="${esc(S.selected||'')}"><button id="t-add">添加任务</button></div></div></div>`;
+    Object.keys(preserve).forEach(id=>{const e=document.getElementById(id);if(e&&preserve[id])e.value=preserve[id];});
     const bind=(id,fn)=>{const e=document.getElementById(id);if(e)e.onclick=fn;};
-    bind('c-add-comment',async()=>{const body_id=(document.getElementById('c-body')||{}).value||'';const text=(document.getElementById('c-text')||{}).value||'';const r=await apiPost('/api/collab',{action:'comment',body_id,author:'用户',text});if(r.ok){toast('评论已写入');delete S.wfData.collab;refreshWf(true);}else toast((r.issues||[]).join('；'));});
-    bind('t-add',async()=>{const title=(document.getElementById('t-title')||{}).value||'';const body_id=(document.getElementById('t-body')||{}).value||'';const r=await apiPost('/api/collab',{action:'task',title,body_id});if(r.ok){toast('任务已创建');delete S.wfData.collab;refreshWf(true);}else toast((r.issues||[]).join('；'));});
-    bind('btn-lock',async()=>{await apiPost('/api/collab',{action:'lock',holder:'用户'});delete S.wfData.collab;refreshWf(true);});
-    bind('btn-unlock',async()=>{await apiPost('/api/collab',{action:'unlock'});delete S.wfData.collab;refreshWf(true);});
-    bind('btn-changeset',async()=>{await apiPost('/api/collab',{action:'changeset',name:'cs-'+Date.now()});delete S.wfData.collab;refreshWf(true);});
-    el.querySelectorAll('[data-task-done]').forEach(b=>b.onclick=async()=>{await apiPost('/api/collab',{action:'task_status',id:b.dataset.taskDone,status:'done'});delete S.wfData.collab;refreshWf(true);});
+    bind('c-add-comment',async()=>{const body_id=(document.getElementById('c-body')||{}).value||'';const text=(document.getElementById('c-text')||{}).value||'';const r=await apiPost('/api/collab',{action:'comment',body_id,author:'用户',text});if(r.ok){toast('评论已写入');renderWf(true);}else toast((r.issues||[]).join('；'));});
+    bind('t-add',async()=>{const title=(document.getElementById('t-title')||{}).value||'';const body_id=(document.getElementById('t-body')||{}).value||'';const r=await apiPost('/api/collab',{action:'task',title,body_id});if(r.ok){toast('任务已创建');renderWf(true);}else toast((r.issues||[]).join('；'));});
+    bind('btn-lock',async()=>{await apiPost('/api/collab',{action:'lock',holder:'用户'});renderWf(true);});
+    bind('btn-unlock',async()=>{await apiPost('/api/collab',{action:'unlock'});renderWf(true);});
+    bind('btn-changeset',async()=>{await apiPost('/api/collab',{action:'changeset',name:'cs-'+Date.now()});renderWf(true);});
+    el.querySelectorAll('[data-task-done]').forEach(b=>b.onclick=async()=>{await apiPost('/api/collab',{action:'task_status',id:b.dataset.taskDone,status:'done'});renderWf(true);});
   }else if(tab==='ai'){
-    const r=S.wfData.ai||wf.ai||{};const sug=r.suggestions||[];
+    const r=wf.ai||{};const sug=r.suggestions||[];
     el.innerHTML=`<div class="sec"><b>AI 辅助面板</b> <span class="small">只改定义，建议卡片可一键采纳/拒绝；当前拒绝: ${esc((r.rejected||[]).join(', ')||'无')}</span>
       ${sug.map(s=>`<div class="wf-row"><span class="k">${esc(s.id)}</span><span>${esc(s.title||'')} <span class="small">${esc(s.reason||'')}</span> <button data-ai-apply="${esc(s.id)}">采纳</button><button data-ai-reject="${esc(s.id)}" class="danger">拒绝</button></span></div>`).join('')||'<div class="small">暂无建议</div>'}
       <div class="small">已拒绝：${esc((r.rejected||[]).join(', '))}</div><div><button id="btn-ai-refresh">刷新建议</button></div></div>`;
-    const rf=document.getElementById('btn-ai-refresh');if(rf)rf.onclick=()=>{delete S.wfData.ai;refreshWf(true);};
-    el.querySelectorAll('[data-ai-apply]').forEach(b=>b.onclick=async()=>{const r2=await apiPost('/api/ai/apply',{id:b.dataset.aiApply});toast(r2.ok?'建议已采纳写回定义':'采纳失败');delete S.wfData.ai;refreshWf(true);});
-    el.querySelectorAll('[data-ai-reject]').forEach(b=>b.onclick=async()=>{const id=b.dataset.aiReject;const r2=await apiPost('/api/ai/reject',{id});if(r2.ok){S.wfData.ai={suggestions:sug.filter(s=>s.id!==id),rejected:r2.rejected||[]};renderWf(true);toast('已拒绝：'+id);}else toast('拒绝失败');});
+    const rf=document.getElementById('btn-ai-refresh');if(rf)rf.onclick=()=>renderWf(true);
+    el.querySelectorAll('[data-ai-apply]').forEach(b=>b.onclick=async()=>{const r2=await apiPost('/api/ai/apply',{id:b.dataset.aiApply});toast(r2.ok?'建议已采纳写回定义':'采纳失败');renderWf(true);});
+    el.querySelectorAll('[data-ai-reject]').forEach(b=>b.onclick=async()=>{const id=b.dataset.aiReject;const r2=await apiPost('/api/ai/reject',{id});if(r2.ok){renderWf(true);toast('已拒绝：'+id);}else toast('拒绝失败');});
   }else if(tab==='def'){
     const body=(S.ui.inspector&&S.ui.inspector.body)||{};
     const limit=((body.params||{}).limit!=null?body.params.limit:4);
-    const prev=window.__defResult||null;
+    const prev=window.__defResult||((wf.definition&&wf.definition.ok!==null&&wf.definition.ok!==undefined)?wf.definition:null);
     const steps=prev&&prev.steps?prev.steps.map(s=>`<div class="wf-row"><span class="k">${esc(s.method)} ${s.ok?'✅':'❌'}</span><span class="small">${esc(JSON.stringify({plan_hash:s.plan_hash,artifact_hash:s.artifact_hash,token:s.token}))}</span></div>`).join(''):'';
     const life=prev&&prev.lifecycle?prev.lifecycle:{};
     el.innerHTML=`<div class="sec"><b>定义流水线 · 四入口同一 Definition API</b>
@@ -700,7 +705,7 @@ function renderWf(force){
       const v=(document.getElementById('def-limit')||{}).value;
       const patch=(v!==''&&!isNaN(Number(v)))?{params:{limit:Number(v)}}:{};
       const r=await apiPost('/api/definition',{method:'runPipeline',body_id:bid,patch,source:'ui',actor:'ui-user',publish:true});
-      window.__defResult=r;toast(r.ok?'定义流水线完成':'流水线失败: '+((r.issues||[])[0]||''));renderWf(true);
+      toast(r.ok?'定义流水线完成':'流水线失败: '+((r.issues||[])[0]||''));renderWf(true);
     };
   }
 }
@@ -755,7 +760,7 @@ canvas.addEventListener('contextmenu',e=>{
   let items=[];
   if(hit&&hit.body_id&&hit.layer==='cards'){
     const id=hit.body_id;
-    items=[['折叠/展开',()=>apiPost('/api/body-op',{op:'toggle_fold',id})],['查看问题',async()=>{const r=await apiPost('/api/body-op',{op:'view_problems',id});toast(JSON.stringify((r.detail||{}).problems||r.issues||'—'));}],['查看快照',async()=>{const r=await apiPost('/api/body-op',{op:'view_snapshot',id});toast('快照版本 '+((r.detail||{}).snapshot_version||'—'));}],['插入子体',()=>apiPost('/api/body-op',{op:'insert_child',id})],['提升',()=>apiPost('/api/body-op',{op:'promote',id})],['降合',()=>apiPost('/api/body-op',{op:'demote',id})],['复制',()=>apiPost('/api/body-op',{op:'copy',id})],['删除',()=>apiPost('/api/delete',{id})]];
+    items=[['折叠/展开',()=>apiPost('/api/body-op',{op:'toggle_fold',id})],['启用/禁用',()=>apiPost('/api/body-op',{op:'toggle_disabled',id})],['切换断点',()=>apiPost('/api/body-op',{op:'toggle_breakpoint',id})],['查看问题',async()=>{const r=await apiPost('/api/body-op',{op:'view_problems',id});toast(JSON.stringify((r.detail||{}).problems||r.issues||'—'));}],['查看快照',async()=>{const r=await apiPost('/api/body-op',{op:'view_snapshot',id});toast('快照版本 '+((r.detail||{}).snapshot_version||'—'));}],['插入子体',()=>apiPost('/api/body-op',{op:'insert_child',id})],['提升',()=>apiPost('/api/body-op',{op:'promote',id})],['降合',()=>apiPost('/api/body-op',{op:'demote',id})],['复制',()=>apiPost('/api/body-op',{op:'copy',id})],['删除',()=>apiPost('/api/delete',{id})]];
   }else{
     items=[['新建统一体',()=>apiPost('/api/body',{new:true,pos:{x:wx,y:wy}})],['新建事件',()=>apiPost('/api/create',{kind:'event',pos:{x:wx,y:wy}})],['新建流',()=>apiPost('/api/create',{kind:'stream',pos:{x:wx,y:wy}})],['新建函数',()=>apiPost('/api/create',{kind:'function',pos:{x:wx,y:wy}})],['新建分组',()=>apiPost('/api/create',{kind:'group',pos:{x:wx,y:wy}})],['新建层',()=>apiPost('/api/create',{kind:'layer',pos:{x:wx,y:wy}})],['新建便签',()=>apiPost('/api/create',{kind:'note',pos:{x:wx,y:wy}})]];
   }
@@ -784,10 +789,10 @@ function bindTop(){
   const run=async(extra)=>{const target=(S.ui.streams&&S.ui.streams[0]&&S.ui.streams[0].name)||'in';const res=await apiPost('/api/run',Object.assign({value:3,stream:target,tick:true,ticks:2},extra||{}));toast(res.ok?'运行样本完成':'运行失败: '+((res.issues||[])[0]||''));};
   document.getElementById('btn-run').onclick=()=>run();
   document.getElementById('btn-tick').onclick=()=>run({tick:true,ticks:1});
-  const openWf=async(name,fetchIt)=>{S.activeWf=name;await refreshWf(!!fetchIt);};
-  document.getElementById('btn-generate').onclick=async()=>{const r=await apiGet('/api/generate');S.wfData.generate=r;S.ui.workflow=Jmerge(S.ui.workflow,{generate:r});await openWf('generate',false);toast(r.ok?'生成完成':'生成失败');};
-  document.getElementById('btn-review').onclick=async()=>{const r=await apiGet('/api/review');S.wfData.defdiff=r;S.ui.workflow=Jmerge(S.ui.workflow,{definition_diff:r});await openWf('defdiff',false);toast(r.ok?'审查完成':'审查失败');};
-  document.getElementById('btn-test').onclick=async()=>{const r=await apiGet('/api/test-layers');S.wfData.test=r;S.ui.workflow=Jmerge(S.ui.workflow,{tests:r});await openWf('test',false);toast(r.ok?'测试通过':'测试失败');};
+  const openWf=async(name,fetchIt)=>{S.activeWf=name;await refreshWf(false);};
+  document.getElementById('btn-generate').onclick=async()=>{const r=await apiGet('/api/generate');await openWf('generate',false);toast(r.ok?'生成完成':'生成失败');};
+  document.getElementById('btn-review').onclick=async()=>{const r=await apiGet('/api/review');await openWf('defdiff',false);toast(r.ok?'审查完成':'审查失败');};
+  document.getElementById('btn-test').onclick=async()=>{const r=await apiGet('/api/test-layers');await openWf('test',false);toast(r.ok?'测试通过':'测试失败');};
   document.getElementById('btn-publish').onclick=async()=>{const r=await apiPost('/api/publish',{});toast(r.ok?'发布成功 token='+((r.state||{}).last_token||''):'发布失败: '+((r.issues||[])[0]||''));};
   document.getElementById('btn-rollback').onclick=async()=>{const r=await apiPost('/api/rollback',{});toast(r.ok?'已回滚':'回滚失败: '+((r.issues||[])[0]||''));};
   document.getElementById('btn-undo').onclick=async()=>{const r=await apiPost('/api/undo',{});toast(r.ok?'已撤销':'无可撤销');};
@@ -798,15 +803,13 @@ function bindTop(){
   document.getElementById('btn-help-close').onclick=()=>document.getElementById('help-modal').classList.remove('open');
   const mode=document.getElementById('mode');
   mode.onchange=async()=>{const m=mode.value;document.body.dataset.mode=m;const layout=Object.assign({},(S.ui.layout||{}),{mode:m});try{localStorage.setItem('wb-layout',JSON.stringify(layout));}catch(e){}await apiPost('/api/layout',layout);toast('已切换 '+m+' 模式并保存布局');};
-  document.querySelectorAll('#wf-tabs button').forEach(b=>b.addEventListener('click',async()=>{const tab=b.dataset.wf;S.activeWf=tab;await refreshWf(['test','defdiff','generate','audit','collab','ai'].includes(tab));}));
+  document.querySelectorAll('#wf-tabs button').forEach(b=>b.addEventListener('click',async()=>{S.activeWf=b.dataset.wf;await refreshWf(false);}));
 }
 document.getElementById('body-list').addEventListener('click',e=>{const item=e.target.closest('.body-item');if(item){apiPost('/api/select',{id:item.dataset.id});}});
 document.querySelector('#search-input').addEventListener('keydown',e=>{if(e.key==='Enter'){const first=document.querySelector('#search-results .sr');if(first)first.click();}});
 window.addEventListener('resize',resize);
 window.__wb={state:()=>({scale:S.scale,tx:S.tx,ty:S.ty,selected:S.selected,prims:Array.from(S.prims.values()),ui:S.ui}),w2s};
-let completionTimer=null;
-function scheduleCompletion(){clearTimeout(completionTimer);completionTimer=setTimeout(async()=>{try{await apiGet('/api/completion');}catch(e){}},80);}
-bindTop();resize();renderWf(true);scheduleCompletion();
+bindTop();resize();renderWf(true);
 })();
 </script>
 </body>

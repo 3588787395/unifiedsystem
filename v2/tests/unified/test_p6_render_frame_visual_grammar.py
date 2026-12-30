@@ -75,12 +75,36 @@ def test_render_frame_visual_grammar_links_ports_events_boundaries_and_increment
     assert all(f"card:op:six:{s}" in prims for s in ("L", "E", "C", "B", "S", "V"))
     assert all(f"card:op:stage:{i}" in prims for i in range(5))
     assert "性质" not in prims["card:op:props"]["text"] and "主动" in prims["card:op:props"]["text"]
+    # 1b) v23 色身 C1–C15 固定可视元素：配置存在或显示“—”，不隐藏位置
+    for bid in ("src", "op", "sink", "mem", "comp", "timer", "view"):
+        els = prims[f"card:{bid}"]["elements"]
+        assert {f"C{i}" for i in range(1, 16)} <= set(els) and "breakpoint" in els, (bid, els)
+        assert all(pid in prims for pid in els.values()), (bid, els)
+    assert prims["card:op:breakpoint"]["brk"] is False and prims["card:op:breakpoint"]["content"] == "—"
+    cfgbrk = _cfg(); cfgbrk["bodies"][1] = {**cfgbrk["bodies"][1], "ui": {"title": "OP", "breakpoint": True}}
+    pbrk = build_primitives(cfgbrk, {}, [], {})
+    assert pbrk["card:op:breakpoint"]["brk"] is True and pbrk["card:op:breakpoint"]["fill"] == "#ef4444"
+    assert prims["card:view:desc"]["text"].endswith("—") and prims["card:view:desc"]["content"] == "—"
+    cfgd = _cfg(); cfgd["bodies"][1] = {**cfgd["bodies"][1], "ui": {"title": "OP", "description": "窗口守卫"}}
+    pdesc = build_primitives(cfgd, {}, [], {})
+    assert pdesc["card:op:desc"]["text"] == "⚙" and pdesc["card:op:desc"]["content"] == "窗口守卫"
+    assert prims["card:view:problem"]["text"] == "! 0"
+    assert prims["card:view:timer_ring"]["type"] == "ring" and prims["card:view:timer_ring"]["value"] == 0.0
+    offcfg = _cfg(); offcfg["bodies"][1] = {**offcfg["bodies"][1], "modules": {"subscribe": False}}
+    offp = build_primitives(offcfg, {}, [], {})
+    assert "灰=关" in offp["card:op:modules"]["text"] and offp["card:op:mod:subscribe"]["color"] == "#334155"
     # 2) 三层结界：协议汽泡 > 色身 > 生活环境 + 8 协议统一体徽标
     b, c, l = prims["boundary:bubble"], prims["boundary:colorbody"], prims["boundary:life"]
     assert b["layer"] == "boundary" and c["layer"] == "boundary" and l["layer"] == "boundary"
     assert (b["x"] < c["x"] and b["y"] < c["y"] and c["x"] < l["x"] and c["y"] < l["y"])
     assert b["x"] + b["w"] > l["x"] + l["w"] and b["y"] + b["h"] > l["y"] + l["h"]
     assert l["dash"] == "dash"  # 生活环境虚线结界
+    op, life, color = prims["card:op"], prims["boundary:life"], prims["boundary:colorbody"]
+    assert op["y"] >= color["y"] and op["y"] + op["h"] <= color["y"] + color["h"]  # 待测试：在色身内但暂不进入生活环境
+    assert not (life["y"] <= op["y"] and op["y"] + op["h"] <= life["y"] + life["h"])
+    lived = build_primitives(cfg, {}, [], {"boundary": {"life_ok": True}})
+    lo, ll = lived["card:op"], lived["boundary:life"]
+    assert ll["y"] <= lo["y"] and lo["y"] + lo["h"] <= ll["y"] + ll["h"] and ll["x"] <= lo["x"] and lo["x"] + lo["w"] <= ll["x"] + ll["w"]
     proto = [prims[f"protocol:{n}"] for n in ("designer", "validator", "compiler", "renderer", "dashboard", "log", "dynamic_graph", "test_runner")]
     assert len({p["visual_class"] for p in proto}) == 8
     assert len({p["stroke"] for p in proto}) == 8
@@ -109,6 +133,23 @@ def test_render_frame_visual_grammar_links_ports_events_boundaries_and_increment
     blocked = build_primitives(cfg, {}, ["op: limit must be >= 1"], {"selected": "op"})
     assert blocked["card:op"]["stroke"] == "#ef4444" and blocked["card:op"]["blocked"] is True
     assert "card:op:problem" in blocked and blocked["card:src"]["stroke"] != "#ef4444"
+    assert blocked["card:op"]["x"] + blocked["card:op"]["w"] < blocked["boundary:bubble"]["x"]
+    # 4b) 外部行情源也按真实 outputs 计数画粒子；结构/事件/流/函数/分组/层/便签反映到帧
+    extcfg = {"streams": [{"name": "in", "schema": "Sample", "payloadSemantics": "snapshot", "version": "1.0.0"}],
+              "bodies": [{"id": "only", "fn": "operator.window_guard", "subscribe": [{"stream": "in"}], "ui": {"title": "ONLY"}}],
+              "external_producers": {"in": "行情"}}
+    extp = build_primitives(extcfg, {"outputs": [{"stream": "in"}, {"stream": "in"}]}, [], {})
+    assert extp["source:in->only:0"]["particles"]["flow"] == 2 and extp["source:in->only:0"]["particles"]["count"] >= 1
+    design_ui = {"design": {"items": [{"kind": "event", "name": "ev.x", "pos": {"x": 10, "y": 10}},
+        {"kind": "stream", "name": "st.x", "pos": {"x": 10, "y": 50}},
+        {"kind": "function", "name": "fn.x", "pos": {"x": 10, "y": 90}},
+        {"kind": "group", "name": "grp.x", "pos": {"x": 10, "y": 150}, "members": ["only"]},
+        {"kind": "layer", "name": "lay.x", "pos": {"x": 10, "y": 260}},
+        {"kind": "note", "name": "note.x", "pos": {"x": 10, "y": 300}, "text": "说明"}]}}
+    dp = build_primitives(cfg, {}, [], design_ui)
+    for pid in ("design:event:ev.x", "design:stream:st.x", "design:function:fn.x",
+                "design:group:grp.x", "design:layer:lay.x", "design:note:note.x"):
+        assert pid in dp and dp[pid].get("design_art") is True, pid
     # 5) UIChanged：改选中只更新受影响图元，不重建配置/不新增卡片
     st, out = ProgramMeta.meta_fn(None, [{"kind": "ConfigChanged", "payload": {"config": cfg, "change_id": "c1", "ui": {"selected": "op"}}}])
     st2, out2 = ProgramMeta.meta_fn(st, [{"kind": "UIChanged", "payload": {"ui": {"selected": "src"}}}])

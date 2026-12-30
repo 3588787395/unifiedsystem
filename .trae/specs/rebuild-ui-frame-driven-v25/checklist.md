@@ -1,7 +1,7 @@
 # 验收清单
 
 - [x] 主页面源码不含 `/api/state`、`/api/events`、`schemaColor`、`portClass`、`eventShape`、`animateMotion`。
-- [x] 主页面只通过 `/api/render-events` 接收显示数据；定义/操作请求走 `/api/update`、`/api/create`、`/api/run` 等意图/定义 API。
+- [x] 主页面只通过 `/api/render-events` 接收显示数据；定义/操作请求走 `/api/update`、`/api/create`、`/api/run` 等意图/定义 API；工作流/完成六件事/定义流水线面板不直接拉取 `/api/completion`、`/api/generate`、`/api/review`、`/api/test-layers`、`/api/audit`、`/api/collab`、`/api/ai/suggest` 等面板数据。
 - [x] `visual_profile` 对不同 role/fn 返回不同 `silhouette` 与 `palette`，且不含字符串 hash。
 - [x] 画布中至少出现两类不同轮廓卡片；源/汇/算子/池/复合/定时/视图/协议函数各有可识别轮廓与徽标。
 - [x] schema 颜色、event kind 粒子形状、端口族 marker、sem 线型、背压端口边框来自固定映射并可图例查看。

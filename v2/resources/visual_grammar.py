@@ -271,7 +271,7 @@ def visual_profile(body: dict[str, Any]) -> dict[str, Any]:
 
 def _card_height(body: dict[str, Any], unfolded_children: int = 0) -> float:
     rows = max(1, max(len(_as_list(body.get("subscribe"))), len(_as_list(body.get("produce")))))
-    h = 46 + 18 + rows * 24 + 30 + 14 + 66 + 18 + 22 + 20 + 22 + 10
+    h = 46 + 18 + rows * 24 + 30 + 14 + 66 + 18 + 22 + 20 + 22 + 26
     if unfolded_children:
         h += 34 + 54 * unfolded_children
     return float(h)
@@ -334,7 +334,7 @@ def _layout_top(cfg: dict[str, Any], problems: list[str]) -> dict[str, Any]:
     bubble = {"x": minx - 190.0, "y": miny - 145.0, "w": (maxx - minx) + 380.0, "h": (maxy - miny) + 290.0}
     for i, (bid, v) in enumerate(layout.items()):
         if v["blocked"]:
-            v["x"] = bubble["x"] - 300.0
+            v["x"] = bubble["x"] - 304.0 - 48.0
             v["y"] = bubble["y"] + 30.0 + i * (v["h"] + 60.0)
     for bid, v in list(layout.items()):
         b = v["body"]
@@ -392,3 +392,82 @@ def _shape_points(shape: str, x: float, y: float, w: float, h: float) -> list[li
     return []
 
 
+
+
+def link_particles(flow: int, reactivity: int, shape: str, color: str, kind: str) -> dict[str, Any]:
+    """真实流量与反应性决定粒子数量/速度；无流量不画粒子。"""
+    f = int(flow or 0)
+    r = max(1, int(reactivity or 1))
+    return {"shape": shape, "flow": f, "count": (0 if f <= 0 else min(5, 1 + f // 2)),
+            "speed": round(0.16 + min(0.5, 0.05 * r), 3), "color": color, "kind": kind}
+
+
+STRUCT_STYLE = {
+    "group": ("#3b82f6", "#0f1f3d", "▣ 分组"),
+    "layer": ("#2dd4bf", "#0b2a2a", "▤ 层"),
+    "note": ("#eab308", "#3a2d08", "▦ 便签"),
+    "function": ("#c084fc", "#2b1748", "λ 函数"),
+    "event": ("#22d3ee", "#0b2a3b", "◇ 事件"),
+    "stream": ("#60a5fa", "#111f47", "→ 流"),
+}
+
+
+def structure_primitives(ui: dict[str, Any], layout_info: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """右键新建的事件/流/函数/分组/层/便签 → 渲染帧图元（反映设计结构，不进入业务配置）。"""
+    design = ui.get("design") if isinstance(ui.get("design"), dict) else {}
+    items = _as_list(design.get("items"))
+    bub = layout_info.get("bubble") or {"x": 0.0, "y": 0.0, "w": 400.0, "h": 300.0}
+    out: dict[str, dict[str, Any]] = {}
+    for i, it in enumerate(items):
+        if not isinstance(it, dict):
+            continue
+        kind, name = str(it.get("kind") or ""), str(it.get("name") or "")
+        if not kind or not name:
+            continue
+        pos = it.get("pos") if isinstance(it.get("pos"), dict) else {}
+        x = float(pos.get("x", bub["x"] + bub["w"] + 30 + (i % 2) * 190))
+        y = float(pos.get("y", bub["y"] + 40 + (i // 2) * 74))
+        stroke, fill, label = STRUCT_STYLE.get(kind, ("#94a3b8", "#1e293b", kind))
+        pid = f"design:{kind}:{name}"
+        if kind == "layer":
+            out[pid] = {"id": pid, "type": "line", "layer": "background", "x1": x - 60, "y1": y + 16, "x2": x + 300, "y2": y + 16,
+                        "color": stroke, "width": 2, "dash": "dash", "content": name, "tag": pid, "design_kind": kind,
+                        "design_name": name, "x": x - 60, "y": y + 8, "w": 360, "h": 16, "design_art": True}
+            out[pid + ":t"] = {"id": pid + ":t", "type": "text", "layer": "background", "x": x - 54, "y": y - 4,
+                               "text": f"{label}: {name}", "color": stroke, "size": 10, "weight": "600"}
+            continue
+        if kind == "note":
+            out[pid] = {"id": pid, "type": "roundrect", "layer": "overlay", "x": x, "y": y, "w": 150, "h": 58, "radius": 6,
+                        "fill": fill, "stroke": stroke, "width": 1.4, "content": name, "tag": pid, "design_kind": kind,
+                        "design_name": name, "design_art": True}
+            out[pid + ":t"] = {"id": pid + ":t", "type": "text", "layer": "overlay", "x": x + 8, "y": y + 7,
+                               "text": f"{label}: {name}"[:24], "color": stroke, "size": 10, "weight": "600"}
+            out[pid + ":b"] = {"id": pid + ":b", "type": "text", "layer": "overlay", "x": x + 8, "y": y + 24,
+                               "text": str(it.get("text") or "—")[:26], "color": "#e2e8f0", "size": 9.5}
+            continue
+        if kind == "group":
+            w, h = 210.0, 86.0
+            out[pid] = {"id": pid, "type": "roundrect", "layer": "overlay", "x": x, "y": y, "w": w, "h": h, "radius": 12,
+                        "fill": fill, "stroke": stroke, "width": 1.4, "dash": "dash", "content": name, "tag": pid,
+                        "design_kind": kind, "design_name": name, "design_art": True}
+            out[pid + ":t"] = {"id": pid + ":t", "type": "text", "layer": "overlay", "x": x + 10, "y": y + 8,
+                               "text": f"{label}: {name} · 成员 {len(_as_list(it.get('members')))}", "color": stroke, "size": 10, "weight": "600"}
+            continue
+        if kind == "function":
+            w, h = 156.0, 52.0
+            pts = _shape_points("operator_hex", x, y, w, h) or [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]
+            out[pid] = {"id": pid, "type": "polygon", "layer": "overlay", "points": pts, "fill": fill, "stroke": stroke,
+                        "width": 1.4, "content": name, "tag": pid, "design_kind": kind, "design_name": name,
+                        "design_art": True, "x": x, "y": y, "w": w, "h": h}
+            out[pid + ":t"] = {"id": pid + ":t", "type": "text", "layer": "overlay", "x": x + 14, "y": y + 9,
+                               "text": f"{label}: {name}"[:22], "color": stroke, "size": 10, "weight": "600"}
+            out[pid + ":b"] = {"id": pid + ":b", "type": "text", "layer": "overlay", "x": x + 14, "y": y + 26,
+                               "text": str(it.get("summary") or "声明式函数草稿")[:24], "color": "#cbd5e1", "size": 9}
+            continue
+        w, h = 132.0, 30.0
+        out[pid] = {"id": pid, "type": "roundrect", "layer": "overlay", "x": x, "y": y, "w": w, "h": h, "radius": 8,
+                    "fill": fill, "stroke": stroke, "width": 1.4, "content": name, "tag": pid, "design_kind": kind,
+                    "design_name": name, "design_art": True}
+        out[pid + ":t"] = {"id": pid + ":t", "type": "text", "layer": "overlay", "x": x + 8, "y": y + 7,
+                           "text": f"{label}: {name}"[:20], "color": stroke, "size": 9.5, "weight": "600"}
+    return out

@@ -107,7 +107,9 @@ class WorkbenchSession(InterfaceOpsMixin):
         self.selected_id: str | None = None
         self._last_review: dict[str, Any] | None = None
         self._last_test: dict[str, Any] | None = None
+        self._last_definition: dict[str, Any] | None = None
         self._last_audit_limit: int = 40
+        self._completion_request: int = 0
         self._frame_subs: list[queue.Queue] = []
         self._frame_lock = threading.Lock()
         self._protocol_rt: Any = None
@@ -116,6 +118,7 @@ class WorkbenchSession(InterfaceOpsMixin):
         self._init_protocol_rt()
         self._sync_protocol_config()
         self._sync_render_config()
+        self._schedule_completion_frame()
 
     def subscribe_frames(self) -> queue.Queue:
         q: queue.Queue = queue.Queue(maxsize=32)
@@ -244,12 +247,14 @@ class WorkbenchSession(InterfaceOpsMixin):
         sel_body = next((b for b in flat if str(b.get("id")) == selected), None)
         try:
             from ..meta.render_frame import (visual_profile, fn_style, PORT_FAMILY_LABELS, EVENT_SHAPE_LABELS,
-                                             PROFILES, SCHEMA_COLORS, EVENT_SHAPES, PORT_MARKERS, SEM_LABELS)
+                                             PROFILES, SCHEMA_COLORS, EVENT_SHAPES, PORT_MARKERS, SEM_LABELS,
+                                             port_family, sem_dash)
             prof = visual_profile(sel_body) if sel_body else None
         except Exception:
             visual_profile = fn_style = None
             PORT_FAMILY_LABELS = EVENT_SHAPE_LABELS = {}
             PROFILES, SCHEMA_COLORS, EVENT_SHAPES, PORT_MARKERS, SEM_LABELS = {}, {}, {}, {}, {}
+            port_family = sem_dash = None
             prof = None
         streams = []
         for s in cfg.get("streams") or []:
@@ -328,10 +333,13 @@ class WorkbenchSession(InterfaceOpsMixin):
                 for p in sel_body.get(key) or []:
                     if isinstance(p, dict):
                         sc = next((s for s in streams if s.get("name") == p.get("stream")), {}) or {}
-                        selected_ports.append({"direction": direction, "stream": p.get("stream"),
+                        fam = port_family(direction, sc, sel_body) if port_family else "A"
+                        selected_ports.append({"direction": direction, "dir": direction, "stream": p.get("stream"),
+                                               "family": fam, "marker": PORT_MARKERS.get(fam, "circle"),
                                                "backpressure": p.get("backpressure") or sc.get("backpressure") or "block",
                                                "schema": sc.get("schema") or p.get("schema") or "unknown",
-                                               "semantics": sc.get("payloadSemantics") or "snapshot"})
+                                               "semantics": sc.get("payloadSemantics") or "snapshot",
+                                               "dash": sem_dash(sc.get("payloadSemantics") or "snapshot") if sem_dash else "solid"})
         debug_rows = []
         for out in outputs[:12]:
             if isinstance(out, dict):
@@ -421,6 +429,7 @@ class WorkbenchSession(InterfaceOpsMixin):
             "audit": audit,
             "collab": collab,
             "ai": {"suggestions": ai_sugs, "rejected": sorted(getattr(self, "_rejected_ai", set()))},
+            "definition": self._last_definition or {"ok": None, "steps": [], "note": "尚未运行定义流水线"},
             "search": {"note": "Ctrl+K 调用 /api/search"},
         }
         return {
@@ -446,6 +455,7 @@ class WorkbenchSession(InterfaceOpsMixin):
             "legend": legend,
             "status": status,
             "layout": layout_data,
+            "design": self._design_artifacts(),
             "modules": {"keys": list(MODULE_KEYS), "deps": MODULE_DEPS, "impact": MODULE_IMPACT},
         }
 
@@ -528,6 +538,7 @@ class WorkbenchSession(InterfaceOpsMixin):
         self._last_generate = None
         self._last_review = None
         self._last_test = None
+        self._last_definition = None
         self._completion_cache = None
         self._boundary_cache = None
 
@@ -559,7 +570,27 @@ class WorkbenchSession(InterfaceOpsMixin):
                     q.put_nowait(msg)
                 except Exception:
                     pass
+        self._schedule_completion_frame()
         return st
+
+    def _schedule_completion_frame(self) -> None:
+        """后台计算完成六件事并只经 RenderFrame SSE 下发，不在前端开第二数据通道。"""
+        self._completion_request = getattr(self, "_completion_request", 0) + 1
+        gen = self._completion_request
+
+        def work() -> None:
+            time.sleep(0.05)
+            try:
+                with self._state_lock:
+                    if gen != self._completion_request:
+                        return
+                    self.completion()
+                    if gen != self._completion_request:
+                        return
+                    self._sync_render_config()
+            except Exception:
+                pass
+        threading.Thread(target=work, daemon=True, name="completion-frame").start()
 
     # ------------------------------------------------------------ 配置/计划/运行视图
     def _safe_cfg(self) -> dict[str, Any]:
@@ -627,12 +658,25 @@ class WorkbenchSession(InterfaceOpsMixin):
 
     def _design_artifacts(self) -> dict[str, list[str]]:
         root = self.candidate.dir
-        out: dict[str, list[str]] = {}
-        for kind, sub in (("functions", "functions"), ("groups", "groups"), ("layers", "layers"), ("notes", "notes")):
-            d = root / sub
-            out[kind] = sorted(p.stem for p in d.glob("*.yaml")) if d.is_dir() else []
-        events = root / "events"
-        out["events"] = sorted(p.stem for p in events.glob("*.yaml")) if events.is_dir() else []
+        out: dict[str, Any] = {}
+        singular = {"events": "event", "streams": "stream", "functions": "function", "groups": "group", "layers": "layer", "notes": "note"}
+        out["items"] = []
+        for kind in ("events", "streams", "functions", "groups", "layers", "notes"):
+            d = root / kind
+            names = sorted(p.stem for p in d.glob("*.yaml")) if d.is_dir() else []
+            out[kind] = names
+            for p in (sorted(d.glob("*.yaml")) if d.is_dir() else []):
+                try:
+                    data = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+                except Exception:
+                    data = {}
+                if not isinstance(data, dict):
+                    data = {}
+                item = {"kind": singular[kind], "name": str(data.get("name") or data.get("kind") or p.stem)}
+                for k in ("pos", "text", "members", "summary", "order", "visible"):
+                    if k in data:
+                        item[k] = data[k]
+                out["items"].append(item)
         log = root / "design-log.jsonl"
         rows: list[dict[str, Any]] = []
         if log.is_file():
@@ -663,20 +707,21 @@ class WorkbenchSession(InterfaceOpsMixin):
             return {"ok": False, "issues": ["名称非法"], "state": self.state()}
         target = self.candidate.dir / sub / f"{name}.yaml"
         target.parent.mkdir(parents=True, exist_ok=True)
+        pos = payload.get("pos") or {"x": 100, "y": 100}
         if kind == "event":
-            data = {"kind": name, "category": "Event", "streams": [], "payload": {"type": "object"}}
+            data = {"kind": name, "category": "Event", "streams": [], "payload": {"type": "object"}, "pos": pos}
         elif kind == "stream":
             data = {"name": name, "schema": "Sample", "payloadSemantics": "snapshot",
-                    "version": "1.0.0", "backpressure": "block", "capacity": 1024}
+                    "version": "1.0.0", "backpressure": "block", "capacity": 1024, "pos": pos}
         elif kind == "function":
             data = {"name": name, "kind": "OperatorResource", "version": "1.0.0",
-                    "params": {}, "program": "声明式 Program 资源草稿（无业务 Python）"}
+                    "params": {}, "summary": "声明式 Program 资源草稿（无业务 Python）", "pos": pos}
         elif kind == "group":
-            data = {"name": name, "members": [], "pos": payload.get("pos") or {"x": 100, "y": 100}}
+            data = {"name": name, "members": [], "pos": pos}
         elif kind == "layer":
-            data = {"name": name, "order": n, "visible": True}
+            data = {"name": name, "order": n, "visible": True, "pos": pos}
         else:
-            data = {"name": name, "text": str(payload.get("text") or "便签"), "pos": payload.get("pos") or {"x": 100, "y": 100}}
+            data = {"name": name, "text": str(payload.get("text") or "便签"), "pos": pos}
         target.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
         st = self._publish_config_change()
         return {"ok": True, "issues": [], "artifact": {"kind": kind, "name": name}, "state": st}
@@ -708,6 +753,7 @@ class WorkbenchSession(InterfaceOpsMixin):
     def body_op(self, op: str, body_id: str | None = None, payload: dict[str, Any] | None = None) -> dict[str, Any]:
         self._push_undo()
         payload = payload or {}
+        reason = str(payload.get("reason") or "").strip()
         cfg = self._safe_cfg()
         bodies = cfg.get("bodies") or []
         if op == "view_problems":
@@ -737,7 +783,7 @@ class WorkbenchSession(InterfaceOpsMixin):
             ui["folded"] = (not folded) if op == "toggle_fold" else (op == "fold")
             body["ui"] = ui
             self._write_body_tree(root)
-            self._log_refactor(op, body_id, folded=ui["folded"], replay_compatible=True)
+            self._log_refactor(op, body_id, folded=ui["folded"], replay_compatible=True, reason=reason)
             return {"ok": True, "issues": [], "detail": {"folded": ui["folded"]}, "state": self._publish_config_change()}
         if op in ("disable", "enable", "toggle_disabled"):
             ui = dict(body.get("ui") or {})
@@ -745,8 +791,15 @@ class WorkbenchSession(InterfaceOpsMixin):
             ui["disabled"] = (not dis) if op == "toggle_disabled" else (op == "disable")
             body["ui"] = ui
             self._write_body_tree(root)
-            self._log_refactor(op, body_id, disabled=ui["disabled"])
+            self._log_refactor(op, body_id, disabled=ui["disabled"], reason=reason)
             return {"ok": True, "issues": [], "detail": {"disabled": ui["disabled"]}, "state": self._publish_config_change()}
+        if op in ("breakpoint", "toggle_breakpoint"):
+            ui = dict(body.get("ui") or {})
+            ui["breakpoint"] = (not bool(ui.get("breakpoint"))) if op == "toggle_breakpoint" else bool(payload.get("on", True))
+            body["ui"] = ui
+            self._write_body_tree(root)
+            self._log_refactor(op, body_id, breakpoint=ui["breakpoint"], reason=reason)
+            return {"ok": True, "issues": [], "detail": {"breakpoint": ui["breakpoint"]}, "state": self._publish_config_change()}
         if op == "copy":
             idx = 1
             existing_ids = set()
@@ -776,7 +829,7 @@ class WorkbenchSession(InterfaceOpsMixin):
             clone["pos"] = {"x": float((body.get("pos") or {}).get("x", 80)) + 40,
                             "y": float((body.get("pos") or {}).get("y", 80)) + 40}
             self._write_body_tree(clone)
-            self._log_refactor("copy", body_id, copy_id=new_id, replay_compatible=True)
+            self._log_refactor("copy", body_id, copy_id=new_id, replay_compatible=True, reason=reason)
             return {"ok": True, "issues": [], "detail": {"copy_id": new_id}, "state": self._publish_config_change()}
         if op == "promote":
             idx = 1
@@ -806,7 +859,7 @@ class WorkbenchSession(InterfaceOpsMixin):
                 parent["children"] = [wrapper if s is body else s for s in siblings]
                 self._write_body_tree(root)
             self._log_refactor("promote", body_id, parent=new_id, semantic_diff="内聚为纯组织复合体（forward_map 等价）",
-                               replay_compatible=True)
+                               replay_compatible=True, reason=reason)
             return {"ok": True, "issues": [], "detail": {"promoted_id": new_id}, "state": self._publish_config_change()}
         if op == "demote":
             kids = [k for k in (body.get("children") or []) if isinstance(k, dict)]
@@ -823,7 +876,7 @@ class WorkbenchSession(InterfaceOpsMixin):
                 parent["children"] = [c for c in (parent.get("children") or []) if c is not body]
                 self._write_body_tree(root)
             self._log_refactor("demote", body_id, children=[k.get("id") for k in kids],
-                               semantic_diff="解耦子体回顶层统一体，保留原契约", replay_compatible=True)
+                               semantic_diff="解耦子体回顶层统一体，保留原契约", replay_compatible=True, reason=reason)
             return {"ok": True, "issues": [], "detail": {"children": [k.get("id") for k in kids]}, "state": self._publish_config_change()}
         if op == "insert_child":
             kids = list(body.get("children") or [])
@@ -840,7 +893,7 @@ class WorkbenchSession(InterfaceOpsMixin):
             ui["folded"] = False
             body["ui"] = ui
             self._write_body_tree(root)
-            self._log_refactor("insert_child", body_id, child_id=cid)
+            self._log_refactor("insert_child", body_id, child_id=cid, reason=reason)
             return {"ok": True, "issues": [], "detail": {"child_id": cid}, "state": self._publish_config_change()}
         return {"ok": False, "issues": [f"未知卡片操作: {op}"], "state": self.state()}
 
@@ -1089,7 +1142,10 @@ class WorkbenchSession(InterfaceOpsMixin):
         from ..meta.definition_api import DefinitionAPI
         api = DefinitionAPI(self, source=str(payload.get("source") or "api"), actor=str(payload.get("actor") or "user"))
         method = str(payload.get("method") or "getLifecycle")
-        return api.call(method, payload)
+        res = api.call(method, payload)
+        self._last_definition = {k: v for k, v in res.items() if k != "state"} if isinstance(res, dict) else None
+        self._sync_render_config()
+        return res
 
     def replace_definition(self, body_id: str, text: str) -> dict[str, Any]:
         try:
@@ -1102,8 +1158,7 @@ class WorkbenchSession(InterfaceOpsMixin):
 
     def generate_workbench(self) -> dict[str, Any]:
         res = self.generate_preview()
-        if res.get("ok"):
-            self._last_generate = {k: v for k, v in res.items() if k != "state"}
+        self._last_generate = {k: v for k, v in res.items() if k != "state"}
         self._sync_render_config()
         return res
 
@@ -1147,13 +1202,21 @@ class WorkbenchSession(InterfaceOpsMixin):
         return self.search(q)
 
     def layout_workbench(self, payload: dict[str, Any] | None = None) -> dict[str, Any]:
-        return self.layout(payload)
+        res = self.layout(payload)
+        self._sync_render_config()
+        return res
 
     def undo_workbench(self) -> dict[str, Any]:
-        return self.undo()
+        res = self.undo()
+        if res.get("ok"):
+            self._sync_render_config()
+        return res
 
     def redo_workbench(self) -> dict[str, Any]:
-        return self.redo()
+        res = self.redo()
+        if res.get("ok"):
+            self._sync_render_config()
+        return res
 
 
 def make_handler(session: WorkbenchSession):
@@ -1193,7 +1256,12 @@ def make_handler(session: WorkbenchSession):
                 self.end_headers()
                 q = session.subscribe_frames()
                 try:
-                    init = {"frame": session.last_render_frame or {"ops": [], "frame_no": 0}}
+                    base = dict(session.last_render_frame or {"ops": [], "frame_no": 0})
+                    rt = getattr(session, "_render_rt", None)
+                    prims = (getattr(rt, "state", {}) or {}).get("render_state") if rt is not None else None
+                    if isinstance(prims, dict) and prims:
+                        base["ops"] = [{"op": "add", "id": pid, "primitive": prim} for pid, prim in prims.items()]
+                    init = {"frame": base}
                     self.wfile.write(("data: " + _json_dumps(init) + "\n\n").encode("utf-8"))
                     self.wfile.flush()
                     while True:

@@ -25,8 +25,9 @@ from ..resources.visual_grammar import (
     PORT_FAMILY_LABELS, PORT_MARKERS, SEM_DASH, SEM_LABELS, BP_STYLE, FN_KEYWORDS,
     _as_list, _nonempty, _all_bodies, normalize_schema, schema_color, event_shape,
     port_family, sem_dash, fn_style, _derive_props, visual_profile,
-    _card_height, _overlap, _layout_top, _shape_points,
+    _card_height, _overlap, _layout_top, _shape_points, link_particles, structure_primitives,
 )
+from ..core.compiler import MODULE_KEYS
 def _schema_list(cfg: dict[str, Any]) -> list[str]:
     return [str(s.get("schema") or "") for s in _as_list(cfg.get("streams")) if isinstance(s, dict)]
 
@@ -187,14 +188,23 @@ def _build_card(prims: dict[str, dict[str, Any]], bid: str, lay: dict[str, Any],
     _add(prims, f"{base}:title", type="text", layer="cards", x=x + 34, y=y + 11,
          text=title[:26], color="#f8fafc", size=13, weight="700", body_id=bid)
     fs = prof["fn_style"]
-    _add(prims, f"{base}:role_bg", type="roundrect", layer="cards", x=x + w - 112, y=y + 9, w=54, h=20, radius=8, fill=prof["border"], opacity=0.25)
-    _add(prims, f"{base}:role", type="text", layer="cards", x=x + w - 108, y=y + 12, text=prof["label"][:5], color=prof["accent"], size=10, weight="600")
+    wf = ui.get("workflow") if isinstance(ui.get("workflow"), dict) else {}
+    tres = wf.get("tests") if isinstance(wf.get("tests"), dict) else {}
+    tok = tres.get("ok")
+    tcol = "#ef4444" if blocked or tok is False else ("#22c55e" if tok is True else "#eab308")
+    bui = b.get("ui") if isinstance(b.get("ui"), dict) else {}
+    desc = str(bui.get("description") or bui.get("desc") or "")
+    _add(prims, f"{base}:role_bg", type="roundrect", layer="cards", x=x + w - 138, y=y + 9, w=54, h=20, radius=8, fill=prof["border"], opacity=0.25)
+    _add(prims, f"{base}:role", type="text", layer="cards", x=x + w - 134, y=y + 12, text=prof["label"][:5], color=prof["accent"], size=10, weight="600")
+    brk = bool(bui.get("breakpoint"))
+    _add(prims, f"{base}:breakpoint", type="polygon", layer="cards", points=[[x + 12, y + 7], [x + 18, y + 13], [x + 12, y + 19], [x + 6, y + 13]], fill="#ef4444" if brk else "#0f172a", stroke="#fca5a5" if brk else "#475569", width=1.0, content="断点" if brk else "—", body_id=bid, brk=brk)
     _add(prims, f"{base}:test", type="circle", layer="cards", x=x + w - 26, y=y + 19, r=5,
-         color="#ef4444" if blocked else "#22c55e", content="red" if blocked else "green")
-    if ui.get("description") or ui.get("desc"):
-        _add(prims, f"{base}:desc", type="text", layer="cards", x=x + w - 48, y=y + 10, text="⚙", color="#cbd5e1", size=13)
-    if blocked:
-        _add(prims, f"{base}:problem", type="text", layer="cards", x=x + w - 88, y=y + 28, text="! 问题", color="#fecaca", size=10, weight="700")
+         color=tcol, content="red" if tcol == "#ef4444" else ("green" if tcol == "#22c55e" else "yellow"))
+    _add(prims, f"{base}:desc", type="text", layer="cards", x=x + w - 78, y=y + 10, text="⚙" if desc else "⚙ —",
+         color="#cbd5e1" if desc else "#475569", size=12 if desc else 9, content=desc or "—")
+    _add(prims, f"{base}:problem", type="text", layer="cards", x=x + w - 88, y=y + 28, text="! 问题" if blocked else "! 0",
+         color="#fecaca" if blocked else "#64748b", size=10, weight="700")
+    _add(prims, f"{base}:warning", type="text", layer="cards", x=x + w - 22, y=y + 28, text="⚠", color="#f87171" if blocked else "#475569", size=10)
     _add(prims, f"{base}:ver", type="text", layer="cards", x=x + 34, y=y + 28,
          text=f"v{(b.get('state') or {}).get('version') if isinstance(b.get('state'), dict) and b.get('state', {}).get('version') else b.get('version', '1.0.0')} · {fs['label']}",
          color=prof["accent"], size=9.5)
@@ -277,6 +287,8 @@ def _build_card(prims: dict[str, dict[str, Any]], bid: str, lay: dict[str, Any],
     _add(prims, f"{base}:state_lbl", type="text", layer="cards", x=x + 14, y=py + 5,
          text=f"state · {prof['state_layout']}", color=prof["accent"], size=9, weight="600")
     params = b.get("params") if isinstance(b.get("params"), dict) else {}
+    outs = [o for o in _as_list(runtime.get("outputs")) if isinstance(o, dict) and str(o.get("subject") or "") == bid]
+    last_txt = _count_text(outs[-1].get("payload"))[:24] if outs else "—"
     limit = params.get("limit", 1)
     try:
         limit_f = max(1.0, float(limit))
@@ -306,7 +318,7 @@ def _build_card(prims: dict[str, dict[str, Any]], bid: str, lay: dict[str, Any],
         state_line2 = f"slots: {_state_summary(rt_state)}"
     else:
         state_line1 = f"params: {', '.join(f'{k}={v}' for k, v in list(params.items())[:2]) or '—'}"
-        state_line2 = f"最近: {_state_summary(rt_state)} · 耗时: {rt_state.get('elapsed_ms', '—')}"
+        state_line2 = f"最近: {last_txt} · 耗时: {rt_state.get('elapsed_ms', '—')}"
     _add(prims, f"{base}:state1", type="text", layer="cards", x=x + 14, y=py + 19, text=state_line1[:42], color="#e2e8f0", size=10)
     _add(prims, f"{base}:state2", type="text", layer="cards", x=x + 14, y=py + 34, text=state_line2[:46], color="#94a3b8", size=9.5)
     l_raw = rt_state.get("L") if isinstance(rt_state, dict) else None
@@ -324,8 +336,19 @@ def _build_card(prims: dict[str, dict[str, Any]], bid: str, lay: dict[str, Any],
              f"记忆{'✓' if props.get('memory') else '—'} 主动{'✓' if props.get('initiative') else '—'} "
              f"稳定{'✓' if props.get('stability') else '—'} 层{props.get('period', 'K')}")
     _add(prims, f"{base}:props", type="text", layer="cards", x=x + 12, y=py, text=ptext[:52], color="#a5b4fc", size=9)
-    py += 18.0
+    py += 16.0
+    mods = b.get("modules") if isinstance(b.get("modules"), dict) else {}
+    on_n = sum(1 for k in MODULE_KEYS if bool(mods.get(k, True)))
+    for mi, mk in enumerate(MODULE_KEYS):
+        on = bool(mods.get(mk, True))
+        _add(prims, f"{base}:mod:{mk}", type="rect", layer="cards", x=x + 12 + mi * 9, y=py, w=7, h=9,
+             color=prof["accent"] if on else "#334155", opacity=1.0 if on else 0.55)
+    _add(prims, f"{base}:modules", type="text", layer="cards", x=x + 118, y=py - 1,
+         text=f"模块 {on_n}/{len(MODULE_KEYS)}" + ("" if on_n == len(MODULE_KEYS) else " 灰=关"),
+         color=prof["accent"] if on_n == len(MODULE_KEYS) else "#94a3b8", size=8.5)
+    py += 16.0
     _add(prims, f"{base}:fn", type="text", layer="cards", x=x + 12, y=py, text=f"fn: {b.get('fn') or '—'}", color=fs["accent"], size=10.5, weight="600")
+    _add(prims, f"{base}:contract", type="text", layer="cards", x=x + w - 10, y=py + 1, text=f"◇ {fs['label']}"[:14], color=fs["accent"], size=8.5, align="right")
     py += 22.0
     timers = [t for t in _as_list(b.get("timer")) if isinstance(t, dict)]
     if timers:
@@ -335,6 +358,8 @@ def _build_card(prims: dict[str, dict[str, Any]], bid: str, lay: dict[str, Any],
              value=0.0 if not runtime.get("timer_entries") else 0.66, color="#eab308", bg="#334155", content=str(t0.get("interval", "")))
     else:
         _add(prims, f"{base}:timer", type="text", layer="cards", x=x + 12, y=py, text="定时: —", color="#64748b", size=10)
+        _add(prims, f"{base}:timer_ring", type="ring", layer="cards", x=x + w - 25, y=py - 2, r=7, width=1.4,
+             value=0.0, color="#64748b", bg="#1e293b", content="—")
     py += 20.0
     kids = [k for k in _as_list(b.get("children")) if isinstance(k, dict)]
     if kids:
@@ -356,6 +381,13 @@ def _build_card(prims: dict[str, dict[str, Any]], bid: str, lay: dict[str, Any],
     if lay.get("parent"):
         _add(prims, f"{base}:parentline", type="line", layer="links", x1=lay["x"] - 6, y1=lay["y"] + 23,
              x2=lay["x"] + 4, y2=lay["y"] + 23, color=prof["border"], width=1.2, opacity=0.7)
+    in_id = f"{base}:in:0" if subs else f"{base}:in_none"
+    out_id = f"{base}:out:0" if prods else f"{base}:out_none"
+    prims[base]["elements"] = {"C1": base, "C2": f"{base}:role", "C3": in_id, "C4": out_id,
+        "C5": f"{base}:timer_ring", "C6": f"{base}:test", "C7": f"{base}:desc", "C8": f"{base}:state_bg",
+        "C9": f"{base}:contract", "C10": f"{base}:problem", "C11": f"{base}:modules",
+        "C12": f"{base}:fold" if kids else f"{base}:children", "C13": in_id,
+        "C14": f"{base}:ver", "C15": f"{base}:warning", "breakpoint": f"{base}:breakpoint"}
     lay["in_ports"] = in_ports
     lay["out_ports"] = out_ports
 
@@ -373,12 +405,14 @@ def _build_boundary(prims: dict[str, dict[str, Any]], layout_info: dict[str, Any
          fill="rgba(15,76,70,0.38)", stroke="#2dd4bf", width=2.0, dash="solid", content="色身")
     _add(prims, "boundary:colorbody_label", type="text", layer="boundary", x=x + 76, y=y + 56,
          text="② 色身 · 有色身才存在（配置派生）", color="#5eead4", size=11.5, weight="700")
-    _add(prims, "boundary:life", type="roundrect", layer="boundary", x=x + 118, y=y + 92, w=w - 236, h=h - 168, radius=14,
-         fill="rgba(34,197,94,0.10)", stroke="#22c55e", width=1.6, dash="dash", content="生活环境")
+    bnd = ui.get("boundary") if isinstance(ui.get("boundary"), dict) else {}
+    life_ok = bnd.get("life_ok") is True
+    _add(prims, "boundary:life", type="roundrect", layer="boundary", x=x + 118, y=y + 92, w=w - 236, h=(h - 168) if life_ok else 38, radius=14,
+         fill="rgba(34,197,94,0.10)", stroke="#22c55e" if life_ok else "#64748b", width=1.6, dash="dash", content="生活环境")
     _add(prims, "boundary:life_label", type="text", layer="boundary", x=x + 134, y=y + 102,
-         text="③ 生活环境 · 通过测试才能生活", color="#86efac", size=11, weight="700")
+         text="③ 生活环境 · 通过测试才能生活" if life_ok else "③ 生活环境 · 待运行测试（卡片暂不进入）", color="#86efac" if life_ok else "#94a3b8", size=11, weight="700")
     _add(prims, "boundary:color_note", type="text", layer="boundary", x=x + 76, y=y + h - 32,
-         text="色身元素: " + ("C1–C10 派生" if layout_info["cards"] else "—"), color="#99f6e4", size=9.5)
+         text="色身元素: " + ("C1–C15 派生" if layout_info["cards"] else "—"), color="#99f6e4", size=9.5)
     proto = ui.get("protocols") if isinstance(ui.get("protocols"), dict) else {}
     pbodies = proto.get("bodies") if isinstance(proto.get("bodies"), dict) else {}
     names = ["designer", "validator", "compiler", "renderer", "dashboard", "log", "dynamic_graph", "test_runner"]
@@ -455,8 +489,7 @@ def _build_links(prims: dict[str, dict[str, Any]], layout_info: dict[str, Any], 
                      cx1=x1 + dx, cy1=y1, cx2=x2 - dx, cy2=y2, color=color, width=1.6 + min(4.0, flow / 4.0),
                      dash=dash, opacity=0.92, content=f"{stream} [{sem}]", body_id=dst_bid,
                      src_body=src_bid, dst_body=dst_bid, stream=stream, schema=schema,
-                     particles={"shape": shape, "flow": flow, "count": (0 if flow <= 0 else min(5, 1 + flow // 2)),
-                                "speed": round(0.16 + min(0.5, 0.05 * reactivity), 3), "color": color, "kind": kind},
+                     particles=link_particles(flow, reactivity, shape, color, kind),
                      label=f"{stream} · {kind} · {sem} · {shape}")
                 _add(prims, f"{lid}:lbl", type="text", layer="links", x=(x1 + x2) / 2 - 30, y=(y1 + y2) / 2 - 18,
                      text=f"{stream} · {kind} · {shape} · {sem}", color=color, size=8.5, opacity=0.9)
@@ -472,11 +505,17 @@ def _build_links(prims: dict[str, dict[str, Any]], layout_info: dict[str, Any], 
                     continue
                 x2, y2 = inport["x"], inport["y"]
                 x1 = minx_all - 230.0
-                color = schema_color(inport.get("schema") or name, schemas)
+                sc = streams.get(name) or {}
+                schema = inport.get("schema") or sc.get("schema") or name
+                color = schema_color(schema, schemas)
+                kinds = event_kinds.get(name) or []
+                kind = kinds[0] if kinds else name
+                shape = event_shape(kind, schema)
+                flow = sum(1 for o in outputs if isinstance(o, dict) and str(o.get("stream") or "") == name)
                 _add(prims, f"source:{name}->{dst_bid}:{j}", type="bezier", layer="links", x1=x1, y1=y2,
                      x2=x2, y2=y2, cx1=x1 + 80, cy1=y2, cx2=x2 - 80, cy2=y2, color=color,
-                     width=2.0, dash=sem_dash((streams.get(name) or {}).get("payloadSemantics")), opacity=0.9,
-                     content=f"行情源 {name}", particles={"shape": "circle", "flow": 0, "count": 0, "speed": 0.2, "color": color})
+                     width=1.6 + min(4.0, flow / 4.0), dash=sem_dash(sc.get("payloadSemantics")), opacity=0.9,
+                     content=f"行情源 {name}", particles=link_particles(flow, 1, shape, color, kind))
                 _add(prims, f"source:{name}:badge", type="polygon", layer="overlay",
                      points=[[x1 - 56, y2 - 17], [x1 + 8, y2 - 17], [x1 + 22, y2], [x1 + 8, y2 + 17], [x1 - 56, y2 + 17]],
                      fill="#0c2f20", stroke="#22c55e", width=1.4)
@@ -503,6 +542,7 @@ def build_primitives(cfg: dict[str, Any], runtime: dict[str, Any] | None = None,
     for bid, lay in layout_info["cards"].items():
         _build_card(prims, bid, lay, cfg, runtime, selected, schemas, streams, mini=not lay.get("top", False))
     _build_links(prims, layout_info, cfg, runtime, schemas, streams)
+    prims.update(structure_primitives(ui, layout_info))
     # 完整图例由同一 ui.legend 载荷在 DOM 侧栏渲染；画布不重复绘制会遮挡/被裁切的长图例。
     return prims
 

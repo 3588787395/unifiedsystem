@@ -78,6 +78,9 @@ def test_real_chromium_workbench_run_edit_publish_rollback_and_canvas(tmp_path):
             api_paths = {r.replace(url, "/").split("?")[0] for r in reqs if "/api/" in r}
             assert "/api/render-events" in api_paths
             assert "/api/state" not in api_paths and "/api/events" not in api_paths
+            panel_api = {"/api/completion", "/api/test-layers", "/api/review", "/api/generate",
+                         "/api/audit", "/api/collab", "/api/ai/suggest", "/api/definition"}
+            assert not (api_paths & panel_api), api_paths & panel_api
             # 完成六件事面板自动取真实结果（单统一体无删除对照 => C6 红）
             page.wait_for_function("document.querySelector('#completion-panel').textContent.includes('C1 ✅')")
             st = page.evaluate("window.__wb.state()")
@@ -109,8 +112,12 @@ def test_real_chromium_workbench_run_edit_publish_rollback_and_canvas(tmp_path):
             _wait_body(page, "guard", "p.content==='Guard-X'")
             # 旧结果失效：变更后未重新生成/测试/审查，不能显示旧通过
             assert session._last_generate is None and session._last_test is None and session._last_review is None
+            n_req = len(reqs)
             page.click('#wf-tabs button[data-wf="test"]')
             page.wait_for_function("document.querySelector('#wf-content').textContent.includes('测试分层')")
+            page.wait_for_timeout(150)
+            tab_paths = {r.replace(url, "/").split("?")[0] for r in reqs[n_req:] if "/api/" in r}
+            assert not (tab_paths & panel_api), tab_paths & panel_api
             _wait_body(page, "guard", "p.visual_class==='operator'")
 
             # 2) 真实运行样本：点击运行按钮 → backend 真引擎 → 引擎/状态/事件调试数据显示
@@ -122,6 +129,12 @@ def test_real_chromium_workbench_run_edit_publish_rollback_and_canvas(tmp_path):
             assert "loop_count" in json.dumps(debug["N"])
             page.click('#dev-tabs button[data-dev="N"]')
             assert "loop_count" in page.locator("#dev-content").inner_text()
+            for tab, needles in (("O", ("统一体检查", "window_guard")), ("T", ("定时器堆", "stats")),
+                                 ("U", ("六槽", "state_bytes")), ("P", ("端口", "族A", "标记=circle", "schema=Sample")),
+                                 ("F", ("函数调用", "window_guard"))):
+                page.click(f'#dev-tabs button[data-dev="{tab}"]')
+                txt = page.locator("#dev-content").inner_text()
+                assert all(n in txt for n in needles), (tab, txt[:200])
 
             # 3) 非法参数（limit=0）被真实编译拒绝，画布卡片红框 + 状态栏失败
             page.fill(".param-row .pval", "0")
@@ -141,6 +154,40 @@ def test_real_chromium_workbench_run_edit_publish_rollback_and_canvas(tmp_path):
             page.wait_for_function("document.querySelectorAll('#body-list .body-item').length>=2 && window.__wb.state().ui.bodies.length>=2")
             assert len(session._safe_cfg()["bodies"]) == 2
             page.wait_for_timeout(200)
+            # 4b) 画布空白右键新建事件/流/函数/分组/层/便签：写入候选文件并真实反映到渲染帧
+            plural = {"event": "events", "stream": "streams", "function": "functions",
+                      "group": "groups", "layer": "layers", "note": "notes"}
+            for label, kind in (("新建事件", "event"), ("新建流", "stream"), ("新建函数", "function"),
+                                ("新建分组", "group"), ("新建层", "layer"), ("新建便签", "note")):
+                before = {(it["kind"], it["name"]) for it in session._design_artifacts()["items"]}
+                pt = page.evaluate("""()=>{
+                  const b=document.getElementById('viewport').getBoundingClientRect();
+                  const cards=window.__wb.state().prims.filter(p=>p.layer==='cards'&&p.body_id);
+                  const hit=(wx,wy)=>cards.some(p=>{const pts=p.points||[];
+                    if(pts.length){const xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]);return wx>=Math.min(...xs)-4&&wx<=Math.max(...xs)+4&&wy>=Math.min(...ys)-4&&wy<=Math.max(...ys)+4;}
+                    return p.w!=null&&wx>=p.x-4&&wx<=p.x+p.w+4&&wy>=p.y-4&&wy<=p.y+p.h+4;});
+                  const w=window.__wb.state();
+                  for(let sy=24;sy<b.height-20;sy+=34)for(let sx=20;sx<b.width-20;sx+=46){
+                    const wx=(sx-w.tx)/w.scale, wy=(sy-w.ty)/w.scale;
+                    if(!hit(wx,wy))return [b.left+sx,b.top+sy];
+                  }return null;}""")
+                assert pt, "no blank canvas point"
+                page.mouse.click(pt[0], pt[1], button="right")
+                page.wait_for_selector("#ctx-menu", state="visible")
+                assert label in page.locator("#ctx-menu").inner_text()
+                page.locator("#ctx-menu .mi", has_text=label).click()
+                deadline = time.time() + 10.0
+                new_item = None
+                while time.time() < deadline:
+                    items = session._design_artifacts()["items"]
+                    new_item = next((it for it in items if it["kind"] == kind and (it["kind"], it["name"]) not in before), None)
+                    if new_item:
+                        break
+                    page.wait_for_timeout(50)
+                assert new_item, f"{kind} artifact not created"
+                pid = f"design:{kind}:{new_item['name']}"
+                page.wait_for_function("(pid)=>window.__wb.state().prims.some(p=>p.id===pid)", arg=pid, timeout=10000)
+                assert (session.candidate.dir / plural[kind] / f"{new_item['name']}.yaml").is_file()
             # 5) 滚轮缩放改变缩放比例与视图
             z0 = page.locator("#hud-zoom").inner_text()
             page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
