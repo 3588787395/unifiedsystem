@@ -582,7 +582,8 @@ def run_test_evidence(root: Path = ROOT, run: bool = True) -> dict[str, Any]:
             checks.append({"pytest_files": files, "returncode": proc.returncode,
                            "tail": (proc.stdout + proc.stderr).splitlines()[-3:]})
             if proc.returncode != 0:
-                failures.append(f"需求行为测试失败: {files}")
+                tail_lines = (proc.stdout + proc.stderr).splitlines()[-8:]
+                failures.append(f"需求行为测试失败: {tail_lines}")
         else:
             checks.append({"pytest_files": files, "run": False})
     return _finish("test-evidence", checks, failures)
