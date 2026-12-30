@@ -10,6 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+import threading
 
 import yaml
 
@@ -54,8 +55,28 @@ class ProgramResource:
         }
 
 
+# 资源解析缓存：按（解析后路径、inode、mtime_ns、size）签名命中；文件内容一变签名即变，自动重读。
+# 仅缓存成功解析并校验的不可变 ProgramResource，坏资源每次都会重新解析并抛出同样的错误。
+_RESOURCE_CACHE: dict[tuple[str, int, int, int], ProgramResource] = {}
+_RESOURCE_CACHE_LOCK = threading.Lock()
+
+
+def _resource_signature(p: Path) -> tuple[str, int, int, int] | None:
+    try:
+        st = p.stat()
+    except OSError:
+        return None
+    return (str(p.resolve()), st.st_ino, st.st_mtime_ns, st.st_size)
+
+
 def load_program_resource(path: str | Path) -> ProgramResource:
     p = Path(path)
+    sig = _resource_signature(p)
+    if sig is not None:
+        with _RESOURCE_CACHE_LOCK:
+            cached = _RESOURCE_CACHE.get(sig)
+        if cached is not None:
+            return cached
     try:
         raw = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
     except Exception as exc:
@@ -94,9 +115,13 @@ def load_program_resource(path: str | Path) -> ProgramResource:
         raise ProgramResourceError("program 必须是对象")
     # 资源加载期做结构校验；不绑定具体调用参数/折叠子体（由 body 编译期绑定）
     validate_program(program, declared_outputs=provides, folded_children=None)
-    return ProgramResource(key=key, kind=kind, version=version, provides=tuple(provides),
-                           requires=tuple(requires), self_test=tuple(self_test),
-                           describe=describe, program=program, source=p.name)
+    res = ProgramResource(key=key, kind=kind, version=version, provides=tuple(provides),
+                          requires=tuple(requires), self_test=tuple(self_test),
+                          describe=describe, program=program, source=p.name)
+    if sig is not None:
+        with _RESOURCE_CACHE_LOCK:
+            _RESOURCE_CACHE[sig] = res
+    return res
 
 
 def compile_program_resource(resource: ProgramResource, *, params: dict[str, Any] | None,

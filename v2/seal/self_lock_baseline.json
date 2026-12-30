@@ -49,13 +49,13 @@
     "v2/ui/runtime_visual.py": "339d0cba8fe5416a616bae5e11aeaa27e2093048bcdcb5bd21e55e9f25e5f7d7",
     "v2/resources/__init__.py": "25e9cab444fc60b08107f03a73d79aed8bdeaefd57a2970d8614218b7151b8dc",
     "v2/resources/loader.py": "5ff735274ebef9decf0506c762be9520442bfcfcd3c93091eddc07061cd5432e",
-    "v2/resources/program_loader.py": "fcc261a450b8c4e330e7c8df726f482e370c2f5cead4f3af451a83443837f45a"
+    "v2/resources/program_loader.py": "ae6da7439c65a83e092c9ae7c2cfc5bf93ee0130d5239fc3791edd0d3563f86e"
   },
   "approval_required": true,
   "approvals": [],
   "pending_amendment": {
-    "summary": "Recovery integration: restore root functionality, declarative trading-life replacement, completion C4 long-chain dispatch",
-    "at": "2026-12-30T04:45:00Z",
+    "summary": "Recovery integration: declarative trading-life replacement; program resource parse cache keyed by stat signature; workbench SSE <100ms restored",
+    "at": "2026-12-30T05:15:00Z",
     "status": "pending_human_approval",
     "approvals": [],
     "note": "基线哈希随修复真实重算；人类审批仍 pending，未代签。",
@@ -67,7 +67,16 @@
       "v2/resources/programs/sample_source.yaml",
       "v2/resources/programs/sample_sink.yaml",
       "v2/meta/completion.py",
-      "v2/meta/boundary.py"
+      "v2/meta/boundary.py",
+      "v2/resources/programs/trade_alpha_signal.yaml",
+      "v2/resources/programs/trade_factor_ma.yaml",
+      "v2/resources/programs/trade_feedback_delay.yaml",
+      "v2/resources/programs/trade_market_feed.yaml",
+      "v2/resources/programs/trade_order_book.yaml",
+      "v2/resources/programs/trade_performance_monitor.yaml",
+      "v2/resources/programs/trade_position_account.yaml",
+      "v2/resources/programs/trade_risk_gate.yaml",
+      "v2/resources/program_loader.py"
     ]
   }
 }
