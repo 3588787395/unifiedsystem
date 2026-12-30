@@ -92,6 +92,25 @@ def test_workflow_backend_generate_review_test_audit_collab_ai_search_undo_layou
     dsl = yaml.safe_dump(b1, allow_unicode=True)
     assert s.replace_definition("g1", dsl)["ok"]
     assert s.replace_definition("g1", "not: [valid")["ok"] is False
+    # 异常六规则：真实 counters/states/tests/timer 数据驱动
+    import time
+    assert s.update_body("g2", {"timer": [{"kind": "tick", "interval": 1, "end_time": "inf"}]})["ok"]
+    s.runtime_view = dict(s.runtime_view); s.runtime_view["counters"] = {"g1": {"in": 2, "out": 0}, "g2": {"in": 0, "out": 0}}
+    s.runtime_view["states"] = {"g2": {"timeout": True}}
+    s.runtime_view["outputs"] = []
+    s._last_test = {"ok": False, "layers": [{"name": "g1", "ok": False, "detail": "g1 failed"}]}
+    s._anomaly_since = {"g1": time.time() - 4}
+    an = s._ui_model()["anomalies"]
+    g1codes = {a["code"] for a in an.get("g1", [])}; g2codes = {a["code"] for a in an.get("g2", [])}
+    assert {"no_output_3s", "test_failed"} <= g1codes
+    assert {"timer_idle", "timer_overdue"} <= g2codes
+    # state 未初始化 + 流断开
+    assert s.update_body("g2", {"state": {"schema": "g2.state", "version": "1.0.0", "fields": {"x": "int"}},
+                               "subscribe": [{"stream": "out", "backpressure": "block"}]})["ok"]
+    s.runtime_view["states"] = {}; s.runtime_view["counters"] = {"g1": {"in": 0, "out": 3}, "g2": {"in": 0, "out": 0}}
+    an2 = s._ui_model()["anomalies"]
+    assert any(a["code"] == "state_uninitialized" for a in an2.get("g2", []))
+    assert any(a["code"] == "stream_disconnect" for a in an2.get("g2", []))
 
 
 def test_real_browser_workflow_panels_search_ai_collab_and_layout(tmp_path):
@@ -193,6 +212,21 @@ def test_real_browser_workflow_panels_search_ai_collab_and_layout(tmp_path):
             page.wait_for_function("document.querySelector('#wf-content').textContent.includes('tree_digest=')")
             stxt = page.locator("#wf-content").inner_text()
             assert "size=" in stxt and "hash=" in stxt and "g1" in stxt and "当前一致" in stxt
+            # 异常六规则：问题面板显示异常 + 画布对应卡片叠加红框/⚠ 图元
+            import time as _t
+            session.runtime_view = dict(session.runtime_view)
+            session.runtime_view["counters"] = {"g1": {"in": 2, "out": 0}, "g2": {"in": 0, "out": 0}}
+            session.runtime_view["states"] = {"g1": {}}
+            session._anomaly_since = {"g1": _t.time() - 4}
+            session._last_test = {"ok": False, "layers": [{"name": "g1", "ok": False, "detail": "g1 failed"}]}
+            session._sync_render_config()
+            page.wait_for_timeout(400)
+            page.click('#wf-tabs button[data-wf="issues"]')
+            page.wait_for_function("document.querySelector('#wf-content').textContent.includes('有输入无输出持续3s')")
+            ptxt = page.locator("#wf-content").inner_text()
+            assert "异常红" in ptxt and "测试失败" in ptxt
+            prim_ids = page.evaluate("window.__wb.state().prims.map(p=>p.id)")
+            assert "card:g1:anomaly" in prim_ids and "card:g1:anomaly_text" in prim_ids
             # 协作：@提及高亮 + 锁定持有人 + 任务完成/重开
             page.click('#wf-tabs button[data-wf="collab"]')
             page.wait_for_selector("#lock-holder")

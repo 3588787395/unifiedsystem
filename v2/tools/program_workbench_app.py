@@ -416,8 +416,62 @@ class WorkbenchSession(InterfaceOpsMixin):
             layout_data = json.loads(layout_path.read_text(encoding="utf-8")) if layout_path.is_file() else {}
         except Exception:
             layout_data = {}
+        anoms: dict[str, list[dict[str, Any]]] = {}
+        def _an(bid: str, code: str, level: str, text: str) -> None:
+            anoms.setdefault(str(bid), []).append({"code": code, "level": level, "text": text})
+        since = getattr(self, "_anomaly_since", None)
+        if not isinstance(since, dict):
+            since = {}; self._anomaly_since = since
+        now = time.time(); test_failed_bids: set[str] = set()
+        if isinstance(self._last_test, dict) and self._last_test.get("ok") is False:
+            for lay in self._last_test.get("layers") or []:
+                if isinstance(lay, dict) and not lay.get("ok"):
+                    nm = str(lay.get("name") or ""); det = str(lay.get("detail") or "")
+                    for b in flat:
+                        bid0 = str(b.get("id") or "")
+                        if bid0 and (bid0 == nm or bid0 in det):
+                            test_failed_bids.add(bid0)
+        producers_stream: dict[str, bool] = {}
+        for b in flat:
+            bid = str(b.get("id") or ""); ctr = counters.get(bid) if isinstance(counters.get(bid), dict) else {}
+            cin = int(ctr.get("in", 0) or 0); cout = int(ctr.get("out", 0) or 0)
+            rt = states.get(bid) if isinstance(states.get(bid), dict) else {}
+            if cin > 0 and cout == 0:
+                st0 = since.get(bid)
+                if st0 is None:
+                    since[bid] = now; st0 = now
+                if now - float(st0) >= 3.0:
+                    _an(bid, "no_output_3s", "red", "有输入无输出持续3s")
+            else:
+                since.pop(bid, None)
+            timers = b.get("timer") if isinstance(b.get("timer"), list) else []
+            if timers and bid in states and cin == 0:
+                _an(bid, "timer_idle", "yellow", "定时空转")
+            st_def = b.get("state") if isinstance(b.get("state"), dict) else {}
+            if any(k not in ("schema", "version") for k in st_def) and (bid not in states or not states.get(bid)):
+                _an(bid, "state_uninitialized", "red", "state未初始化")
+            if bid in test_failed_bids:
+                _an(bid, "test_failed", "red", "测试失败")
+            if rt.get("timeout") is True or rt.get("expired") is True or rt.get("timer_overdue") is True:
+                _an(bid, "timer_overdue", "yellow", "定时延迟")
+            if cout > 0:
+                for p0 in b.get("produce") or []:
+                    if isinstance(p0, dict) and p0.get("stream"):
+                        producers_stream[str(p0["stream"])] = True
+        for b in flat:
+            bid = str(b.get("id") or ""); ctr = counters.get(bid) if isinstance(counters.get(bid), dict) else {}
+            cin = int(ctr.get("in", 0) or 0)
+            for sub in b.get("subscribe") or []:
+                if isinstance(sub, dict) and producers_stream.get(str(sub.get("stream"))) and cin == 0:
+                    _an(bid, "stream_disconnect", "red", "流断开：上游有输出下游无输入")
+        live_ids = {str(b.get("id") or "") for b in flat}
+        for k in list(since):
+            if k not in live_ids:
+                since.pop(k, None)
+        anomalies = {k: v for k, v in anoms.items() if v}
         workflow = {
             "issues": {"validation": {"ok": ok, "issues": issues, "warnings": warnings, "plan_hash": report.get("plan_hash")},
+                       "anomalies": anomalies,
                        "completion": completion, "boundary": boundary_status},
             "tests": self._last_test or {"ok": None, "layers": [], "note": "尚未运行测试分层"},
             "definition_diff": self._last_review or {"ok": None, "definition_diff": [], "generate_diff": [], "risks": [], "note": "尚未运行审查"},
@@ -442,6 +496,7 @@ class WorkbenchSession(InterfaceOpsMixin):
             "streams": streams,
             "events": events,
             "validation": {"ok": ok, "issues": issues, "warnings": warnings, "plan_hash": report.get("plan_hash")},
+            "anomalies": anomalies,
             "completion": completion,
             "boundary": boundary_status,
             "protocols": protocols,

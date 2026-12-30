@@ -767,14 +767,16 @@ function renderWf(force){
   const preserve={};if(tab==='collab'){['c-body','c-text','t-title','t-body','lock-holder','cs-name'].forEach(id=>{const e=document.getElementById(id);if(e)preserve[id]=e.value;});}if(tab==='audit'){['audit-filter','audit-q','audit-actor'].forEach(id=>{const e=document.getElementById(id);if(e)preserve[id]=e.value;});}if(tab==='defdiff'){['review-note','review-assignee'].forEach(id=>{const e=document.getElementById(id);if(e)preserve[id]=e.value;});}
   if(tab==='issues'){
     const v=(wf.issues||{}).validation||{};const comp=(wf.issues||{}).completion||{};const bd=(wf.issues||{}).boundary||{};
-    const checks=comp.checks||[];
+    const checks=comp.checks||[];const anMap=(wf.issues||{}).anomalies||{};
     const issueBody=x=>{const ss=String(x);return ((S.ui.bodies||[]).find(b=>b.id&&ss.includes(b.id))||{}).id||'';};
+    const anHtml=Object.keys(anMap).flatMap(bid=>(anMap[bid]||[]).map(a=>`<div class="wf-row issue-row" data-issue-body="${esc(bid)}" title="点击定位异常统一体"><span class="k ${a.level==='red'?'badbox':'warn'}">异常${a.level==='red'?'红':'黄'} ${esc(a.code||'')}</span><span>${esc(bid)} · ${esc(a.text||'')}</span></div>`)).join('');
     const compHtml=checks.length?checks.map(c=>`<span class="badge ${c.ok?'ok':'bad'}">${esc(c.id)} ${c.ok?'✅':'❌'}</span><span class="small">${esc(c.name||c.detail||'')}</span>`).join(' · ')+(comp.all_green?' <span class="badge ok">全绿</span>':''):`<span class="small">${esc(comp.note||'生活环境测试待运行')}</span>`;
     el.innerHTML=`<div id="completion-panel" class="sec"><b>完成六件事 / 生活环境</b> ${comp.all_green?'<span class="badge ok">全绿</span>':''}<div>${compHtml}</div></div>
       <div class="sec"><b>协议汽泡 / 色身 / 生活环境 门禁</b> <span class="badge ${v.ok?'ok':'bad'}">协议${v.ok?'通过':'失败'}</span> <span class="badge ${bd.life_ok===true?'ok':(bd.life_ok===false?'bad':'warn')}">生活${bd.life_ok===true?'通过':(bd.life_ok===false?'失败':'待运行')}</span>
       <div class="small">被拦配置: ${esc((bd.blocked||[]).join(', ')||'无')} · 点击问题行定位对应统一体</div>
       <div>${(v.issues||[]).map(x=>`<div class="wf-row issue-row" data-issue-body="${esc(issueBody(x))}" data-issue-text="${esc(x)}" title="点击定位对应统一体"><span class="k badbox">问题</span><span>${esc(x)}</span></div>`).join('')||'<div class="small okbox">无校验问题</div>'}</div>
       <div>${(v.warnings||[]).map(x=>`<div class="wf-row issue-row" data-issue-body="${esc(issueBody(x))}" data-issue-text="${esc(x)}" title="点击定位对应统一体"><span class="k">警告</span><span>${esc(x)}</span></div>`).join('')}</div>
+      <div class="sec"><b>异常六规则（真实运行/测试/配置派生）</b><div class="small">有输入无输出3s / 定时空转 / 流断开 / state未初始化 / 测试失败 / 定时延迟；无真实数据不标异常，画布卡片红框/黄框+⚠同步显示。</div>${anHtml||'<div class="small">当前无异常</div>'}</div>
       <div class="sec"><b>完成看六件事（C1–C6）</b><div class="small">产物存在 / 哈希一致 / 测试通过 / 端到端数据 / 快照恢复 / 删除仍能跑；任一件未发生画布对应元素标红。</div><button id="btn-completion">刷新完成六件事</button></div>`;
     el.querySelectorAll('.issue-row').forEach(row=>row.onclick=()=>{const bid=row.dataset.issueBody;if(bid){apiPost('/api/select',{id:bid});toast('已定位问题统一体: '+bid);}else toast('该问题未关联具体统一体: '+(row.dataset.issueText||''));});
     const bc=document.getElementById('btn-completion');if(bc)bc.onclick=async()=>{const r=await apiGet('/api/completion');toast(r&&r.ok?'完成六件事已刷新':'刷新失败');};

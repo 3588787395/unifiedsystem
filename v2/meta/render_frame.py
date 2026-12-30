@@ -1,15 +1,12 @@
 """v24.0：画布=元统一体 ui；渲染=元统一体 fn 第 2 步；渲染帧由引擎投递给显示终端。
-
 纯函数：配置 + 运行态 + 校验问题 + 界面视图 → 图元列表；
 旧图元 + 新图元 → 增量帧操作 (add/update/remove/move)。
 不调用 AI、不生成代码、不读外部状态。视觉分类全部来自配置与性质推导，
 不使用字符串 hash；不同功能/对象得到不同轮廓、色板、边框、徽标与内部布局。
 """
 from __future__ import annotations
-
 import copy
 from typing import Any
-
 META_UI = {
     "canvas": {"size": "infinite", "coords": "world", "layers": ["background", "links", "cards", "overlay"]},
     "card": {"inherits": "template.ui", "elements": [f"C{i}" for i in range(1, 16)]},
@@ -18,7 +15,6 @@ META_UI = {
                    "polygon", "ring", "arc"],
     "boundary": {"outer": "canvas", "layers": ["protocol_bubble", "colorbody", "life_environment"]},
 }
-
 # 视觉语法常量/轮廓/纯函数由资源线提供，元统一体 fn 只编排图元生成（核心行数预算门禁）。
 from ..resources.visual_grammar import (
     PROFILES, SCHEMA_COLORS, FALLBACK_SCHEMA_COLORS, EVENT_SHAPES, EVENT_SHAPE_LABELS,
@@ -30,16 +26,12 @@ from ..resources.visual_grammar import (
 from ..core.compiler import MODULE_KEYS
 def _schema_list(cfg: dict[str, Any]) -> list[str]:
     return [str(s.get("schema") or "") for s in _as_list(cfg.get("streams")) if isinstance(s, dict)]
-
-
 def _stream_map(cfg: dict[str, Any]) -> dict[str, dict[str, Any]]:
     out: dict[str, dict[str, Any]] = {}
     for s in _as_list(cfg.get("streams")):
         if isinstance(s, dict) and s.get("name"):
             out[str(s["name"])] = s
     return out
-
-
 def _add(prims: dict[str, dict[str, Any]], pid: str, **kw: Any) -> None:
     prims[pid] = {"id": pid, **kw}
 
@@ -143,21 +135,23 @@ def _build_card(prims: dict[str, dict[str, Any]], bid: str, lay: dict[str, Any],
     blocked = bool(lay.get("blocked"))
     is_sel = str(selected or "") == bid
     base = f"card:{bid}"
-    stroke = "#ef4444" if blocked else ("#ffffff" if is_sel else prof["border"])
+    anoms = (runtime.get("_anomalies") or {}).get(bid) or [] if isinstance(runtime.get("_anomalies"), dict) else []
+    ared = any(isinstance(a, dict) and a.get("level") == "red" for a in anoms); ayel = any(isinstance(a, dict) and a.get("level") == "yellow" for a in anoms)
+    stroke = "#ef4444" if (blocked or ared) else ("#eab308" if ayel else ("#ffffff" if is_sel else prof["border"]))
     opacity = 0.6 if ui.get("disabled") else 1.0
     shape = prof["shape"]
     points = _shape_points(shape, x, y, w, h)
     # 外轮廓：不同对象不同轮廓。
     if points:
         _add(prims, base, type="polygon", layer="cards", points=points, fill=prof["fill"], stroke=stroke,
-             width=3.0 if is_sel or blocked else (2.6 if cls == "composite" and not prof["container_pure"] else 1.6),
+             width=3.0 if is_sel or blocked or ared or ayel else (2.6 if cls == "composite" and not prof["container_pure"] else 1.6),
              dash="dash" if prof["container_pure"] else "solid", opacity=opacity,
              body_id=bid, tag=base, visual_class=cls, shape=shape, selected=is_sel, blocked=blocked,
              content=title, x=x, y=y, w=w, h=h)
     else:
         shape_dash = "dash" if prof["container_pure"] else "solid"
         _add(prims, base, type="roundrect", layer="cards", x=x, y=y, w=w, h=h, radius=16 if cls in ("pool", "stateful", "composite", "generic") else 12,
-             fill=prof["fill"], stroke=stroke, width=3.0 if is_sel or blocked else (3.0 if cls == "composite" else 1.6),
+             fill=prof["fill"], stroke=stroke, width=3.0 if is_sel or blocked or ared or ayel else (3.0 if cls == "composite" else 1.6),
              dash=shape_dash, opacity=opacity, body_id=bid, tag=base, visual_class=cls, shape=shape,
              selected=is_sel, blocked=blocked, content=title)
         if cls == "composite":
@@ -191,7 +185,7 @@ def _build_card(prims: dict[str, dict[str, Any]], bid: str, lay: dict[str, Any],
     wf = ui.get("workflow") if isinstance(ui.get("workflow"), dict) else {}
     tres = wf.get("tests") if isinstance(wf.get("tests"), dict) else {}
     tok = tres.get("ok")
-    tcol = "#ef4444" if blocked or tok is False else ("#22c55e" if tok is True else "#eab308")
+    tcol = "#ef4444" if blocked or ared or tok is False else ("#22c55e" if tok is True else "#eab308")
     bui = b.get("ui") if isinstance(b.get("ui"), dict) else {}
     desc = str(bui.get("description") or bui.get("desc") or "")
     _add(prims, f"{base}:role_bg", type="roundrect", layer="cards", x=x + w - 138, y=y + 9, w=54, h=20, radius=8, fill=prof["border"], opacity=0.25)
@@ -204,7 +198,12 @@ def _build_card(prims: dict[str, dict[str, Any]], bid: str, lay: dict[str, Any],
          color="#cbd5e1" if desc else "#475569", size=12 if desc else 9, content=desc or "—")
     _add(prims, f"{base}:problem", type="text", layer="cards", x=x + w - 88, y=y + 28, text="! 问题" if blocked else "! 0",
          color="#fecaca" if blocked else "#64748b", size=10, weight="700")
-    _add(prims, f"{base}:warning", type="text", layer="cards", x=x + w - 22, y=y + 28, text="⚠", color="#f87171" if blocked else "#475569", size=10)
+    wtxt = ("⚠" + "；".join(str(a.get("text") or "") for a in anoms))[:16] if anoms else "⚠"
+    wcol = "#ef4444" if (blocked or ared) else ("#eab308" if ayel else "#475569")
+    _add(prims, f"{base}:warning", type="text", layer="cards", x=x + w - 88, y=y + 28 if not anoms else y + 36, text=wtxt, color=wcol, size=9 if anoms else 10, width=2.2 if anoms else 1.0)
+    if anoms:
+        _add(prims, f"{base}:anomaly", type="roundrect", layer="overlay", x=x + 8, y=y + h - 24, w=w - 16, h=20, radius=5, fill="#7f1d1d" if ared else "#713f12", stroke="#ef4444" if ared else "#eab308", width=1.2)
+        _add(prims, f"{base}:anomaly_text", type="text", layer="overlay", x=x + 14, y=y + h - 19, text=("⚠ " + "；".join(str(a.get("text") or "") for a in anoms))[:44], color="#fee2e2" if ared else "#fef3c7", size=9.5)
     _add(prims, f"{base}:ver", type="text", layer="cards", x=x + 34, y=y + 28,
          text=f"v{(b.get('state') or {}).get('version') if isinstance(b.get('state'), dict) and b.get('state', {}).get('version') else b.get('version', '1.0.0')} · {fs['label']}",
          color=prof["accent"], size=9.5)
@@ -482,6 +481,9 @@ def _build_links(prims: dict[str, dict[str, Any]], layout_info: dict[str, Any], 
                 if not flow:
                     dctr = counters.get(dst_bid) if isinstance(counters.get(dst_bid), dict) else {}
                     flow = int(dctr.get("in", 0) or 0)
+                dan = (runtime.get("_anomalies") or {}).get(dst_bid) if isinstance(runtime.get("_anomalies"), dict) else None
+                if isinstance(dan, list) and any(isinstance(a, dict) and a.get("code") == "stream_disconnect" for a in dan):
+                    color = "#ef4444"; flow = max(flow, 1)
                 react = (visual_profile(src_lay["body"]).get("props") or {}).get("reactivity")
                 reactivity = int(react.get("score", 1) or 1) if isinstance(react, dict) else 1
                 lid = f"link:{stream}:{src_bid}:{i}->{dst_bid}:{j}"
@@ -529,6 +531,7 @@ def build_primitives(cfg: dict[str, Any], runtime: dict[str, Any] | None = None,
     problems = [str(p) for p in (problems or [])]
     ui = ui if isinstance(ui, dict) else {}
     cfg = cfg if isinstance(cfg, dict) else {}
+    runtime = {**runtime, "_anomalies": ui.get("anomalies") if isinstance(ui.get("anomalies"), dict) else {}}
     prims: dict[str, dict[str, Any]] = {}
     schemas = _schema_list(cfg)
     streams = _stream_map(cfg)
