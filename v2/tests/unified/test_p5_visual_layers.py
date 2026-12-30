@@ -84,3 +84,39 @@ def test_workbench_exposes_same_ui_visual_three_stages_in_http_state():
     assert set(card["visual"]["stages"]) == {"config", "canvas", "runtime"}
     assert card["visual"]["stages"]["canvas"]["common"]["C1"]["title"] == "G"
     assert any(sl["id"] == "window" for sl in card["visual"]["stages"]["canvas"]["personal"]["slots"])
+
+
+def test_visual_template_cache_invalidates_same_size_same_mtime_content_change(tmp_path):
+    import os
+    d = tmp_path / "tpl"; d.mkdir()
+    f = d / "t.yaml"
+    f.write_text("slots: [{id: a, label: AAA}]\n", encoding="utf-8")
+    a = vis.load_visual_templates(d)
+    assert a["t"]["slots"][0]["label"] == "AAA"
+    st = f.stat()
+    f.write_text("slots: [{id: a, label: BBB}]\n", encoding="utf-8")
+    assert f.stat().st_size == st.st_size
+    os.utime(f, ns=(st.st_atime_ns, st.st_mtime_ns))
+    b = vis.load_visual_templates(d)
+    assert b["t"]["slots"][0]["label"] == "BBB"
+
+
+def test_visual_template_cache_is_bounded_and_returns_copies(tmp_path):
+    old_max, old_cache = vis._TEMPLATE_CACHE_MAX, dict(vis._TEMPLATE_CACHE)
+    try:
+        with vis._TEMPLATE_LOCK:
+            vis._TEMPLATE_CACHE.clear()
+        vis._TEMPLATE_CACHE_MAX = 2
+        for i in range(5):
+            d = tmp_path / f"d{i}"; d.mkdir()
+            (d / "t.yaml").write_text(f"slots: [{{id: x, label: L{i}}}]\n", encoding="utf-8")
+            r = vis.load_visual_templates(d)
+            assert r["t"]["slots"][0]["label"] == f"L{i}"
+            r["t"]["slots"][0]["label"] = "MUTATED"
+            assert vis.load_visual_templates(d)["t"]["slots"][0]["label"] == f"L{i}"
+        with vis._TEMPLATE_LOCK:
+            assert len(vis._TEMPLATE_CACHE) <= 2
+    finally:
+        vis._TEMPLATE_CACHE_MAX = old_max
+        with vis._TEMPLATE_LOCK:
+            vis._TEMPLATE_CACHE.clear(); vis._TEMPLATE_CACHE.update(old_cache)

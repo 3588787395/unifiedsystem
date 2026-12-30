@@ -7,6 +7,7 @@ f_personal：类别模板 Resource 提供的个性插槽，缺模板即拒绝（
 from __future__ import annotations
 
 import copy
+import hashlib
 import threading
 from pathlib import Path
 from typing import Any
@@ -35,35 +36,43 @@ class VisualTemplateError(ValueError):
 
 
 _TEMPLATE_CACHE: dict[tuple[Any, ...], dict[str, dict[str, Any]]] = {}
+_TEMPLATE_CACHE_MAX = 16
 _TEMPLATE_LOCK = threading.RLock()
 
 
-def _template_signature(directory: Path) -> tuple[Any, ...]:
-    files = []
+def _read_template_dir(directory: Path) -> tuple[tuple[Any, ...], list[tuple[Path, bytes]]]:
+    files: list[Any] = []
+    blobs: list[tuple[Path, bytes]] = []
     for path in sorted(directory.glob("*.yaml")):
         try:
             st = path.stat()
+            data = path.read_bytes()
         except OSError:
             continue
-        files.append((path.name, st.st_ino, st.st_mtime_ns, st.st_size))
-    return (str(directory.resolve()), tuple(files))
+        files.append((path.name, st.st_ino, st.st_mtime_ns, st.st_size, hashlib.sha256(data).hexdigest()))
+        blobs.append((path, data))
+    return (str(directory.resolve()), tuple(files)), blobs
 
 
 def load_visual_templates(directory: Path = TEMPLATE_DIR) -> dict[str, dict[str, Any]]:
-    """按目录文件签名缓存模板解析结果；文件改写签名变化即重读，调用方拿副本防误改。"""
+    """按目录文件签名 + 内容 sha256 缓存模板解析；同尺寸同 mtime 改写也重读；缓存有界(16)；返回副本防误改。"""
     d = Path(directory)
-    sig = _template_signature(d)
+    sig, blobs = _read_template_dir(d)
     with _TEMPLATE_LOCK:
         cached = _TEMPLATE_CACHE.get(sig)
     if cached is not None:
         return copy.deepcopy(cached)
     out: dict[str, dict[str, Any]] = {}
-    for path in sorted(d.glob("*.yaml")):
-        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-        if isinstance(data, dict) and data.get("slots"):
-            out[path.stem] = data
+    for path, data in blobs:
+        try:
+            parsed = yaml.safe_load(data.decode("utf-8")) or {}
+        except Exception as exc:
+            raise ValueError(f"可视化模板 YAML 无法解析: {path.name}: {exc}") from exc
+        if isinstance(parsed, dict) and parsed.get("slots"):
+            out[path.stem] = parsed
     with _TEMPLATE_LOCK:
-        _TEMPLATE_CACHE.clear()
+        if len(_TEMPLATE_CACHE) >= _TEMPLATE_CACHE_MAX and sig not in _TEMPLATE_CACHE:
+            _TEMPLATE_CACHE.pop(next(iter(_TEMPLATE_CACHE)))
         _TEMPLATE_CACHE[sig] = out
     return copy.deepcopy(out)
 

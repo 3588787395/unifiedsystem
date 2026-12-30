@@ -1541,6 +1541,8 @@ requirements:
   - v2/tests/unified/test_p5_visual_layers.py::test_missing_or_unknown_visual_template_is_rejected
   - v2/tests/unified/test_p5_visual_layers.py::test_three_stages_share_same_ui_source_and_program_meta_enforces_ui_required
   - v2/tests/unified/test_p5_visual_layers.py::test_workbench_exposes_same_ui_visual_three_stages_in_http_state
+  - v2/tests/unified/test_p5_visual_layers.py::test_visual_template_cache_invalidates_same_size_same_mtime_content_change
+  - v2/tests/unified/test_p5_visual_layers.py::test_visual_template_cache_is_bounded_and_returns_copies
   status: implemented
   assertion_evidence:
   - test_id: v2/tests/unified/test_p5_visual_layers.py::test_common_layer_is_fixed_pure_function_with_15_elements_and_personal_slots
@@ -1570,6 +1572,18 @@ requirements:
     assertion: card['visual']['stages']['canvas']['common']['C1']['title'] == 'G'
   - test_id: v2/tests/unified/test_p5_visual_layers.py::test_workbench_exposes_same_ui_visual_three_stages_in_http_state
     assertion: any((sl['id'] == 'window' for sl in card['visual']['stages']['canvas']['personal']['slots']))
+  - test_id: v2/tests/unified/test_p5_visual_layers.py::test_visual_template_cache_invalidates_same_size_same_mtime_content_change
+    assertion: a['t']['slots'][0]['label'] == 'AAA'
+  - test_id: v2/tests/unified/test_p5_visual_layers.py::test_visual_template_cache_invalidates_same_size_same_mtime_content_change
+    assertion: f.stat().st_size == st.st_size
+  - test_id: v2/tests/unified/test_p5_visual_layers.py::test_visual_template_cache_invalidates_same_size_same_mtime_content_change
+    assertion: b['t']['slots'][0]['label'] == 'BBB'
+  - test_id: v2/tests/unified/test_p5_visual_layers.py::test_visual_template_cache_is_bounded_and_returns_copies
+    assertion: r['t']['slots'][0]['label'] == f'L{i}'
+  - test_id: v2/tests/unified/test_p5_visual_layers.py::test_visual_template_cache_is_bounded_and_returns_copies
+    assertion: vis.load_visual_templates(d)['t']['slots'][0]['label'] == f'L{i}'
+  - test_id: v2/tests/unified/test_p5_visual_layers.py::test_visual_template_cache_is_bounded_and_returns_copies
+    assertion: len(vis._TEMPLATE_CACHE) <= 2
 - requirement_id: RQ-DOC-TXT-20261211-5000DE
   doc: docs/deepseek_txt_20261211_5000de.txt
   line_start: 13
@@ -2557,8 +2571,9 @@ requirements:
   - test_id: v2/tests/unified/test_entity_life_declarative.py::test_entity_life_delta_to_snapshot_recorder_pipeline_runs_cycle
     assertion: mat['seq'] == 3 and mat['applied'] == 3 and (mat['emitted'] == 3)
   - test_id: v2/tests/unified/test_entity_life_declarative.py::test_entity_life_delta_to_snapshot_recorder_pipeline_runs_cycle
-    assertion: 'mat[''entities''] == [{''key'': ''B'', ''balance'': 0, ''qty'': 0, ''last_tag'':
-      ''t1''}, {''key'': ''A'', ''balance'': 18, ''qty'': 7, ''last_tag'': ''t3''}]'
+    assertion: 'mat[''entities''] == [{''key'': ''B'', ''balance'': 0, ''qty'': 0,
+      ''last_tag'': ''t1''}, {''key'': ''A'', ''balance'': 18, ''qty'': 7, ''last_tag'':
+      ''t3''}]'
   - test_id: v2/tests/unified/test_entity_life_declarative.py::test_entity_life_delta_to_snapshot_recorder_pipeline_runs_cycle
     assertion: snaps[-1]['payload']['count'] == 2 and snaps[-1]['payload']['total_balance']
       == 18 and (snaps[-1]['payload']['total_qty'] == 7) and (snaps[-1]['payload']['handover']
@@ -2606,7 +2621,8 @@ requirements:
   - 命令到达当拍不产生池事件、不入池、candidate_count 不变
   - capacity 超限候选不得入池，evict 不得直接删除条目而必须经 expire/leave
   expected_observable: signal-pool-life 配置运行后 pool.signals 产出候选/入池/停留/到期/离开 PoolEvent，pool.signals.drain
-    产出 PoolSnapshot，状态计数满足容量/停留参数；命令延迟到定时边界；pool_drain 真实消费 pool.signals 维护在池条目（enter 追加/stay 更新阶段/leave 回收）并产出含 keys/items 的展开态快照；他人 TimerEvent 只记 skipped
+    产出 PoolSnapshot，状态计数满足容量/停留参数；命令延迟到定时边界；pool_drain 真实消费 pool.signals 维护在池条目（enter
+    追加/stay 更新阶段/leave 回收）并产出含 keys/items 的展开态快照；他人 TimerEvent 只记 skipped
   test_ids:
   - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_lifecycle_candidate_enter_stay_expire_leave
   - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_capacity_and_stay_parameters_are_enforced
