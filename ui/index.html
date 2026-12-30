@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>统一体量化交易系统 · 工作台</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header id="topbar">
+    <div class="brand">统一体量化交易系统 · 工作台</div>
+    <!-- 单一界面 · 模式状态机：run/design/debug/replay/simulate/present，只切换行为与可见性 -->
+    <nav class="modes" id="mode-bar" aria-label="界面模式">
+      <button type="button" data-mode="run" class="on" title="运行：同一套视图，实盘/合成时间源">运行</button>
+      <button type="button" data-mode="design" title="设计：暂停引擎并编排统一体/流/定时器">设计</button>
+      <button type="button" data-mode="debug" title="调试：暂停引擎，展开 E/N/O/T 面板">调试</button>
+      <button type="button" data-mode="replay" title="回放：拖动时间轴重放已记录事件与帧">回放</button>
+      <button type="button" data-mode="simulate" title="仿真：历史行情驱动，可倍速快进">仿真</button>
+      <button type="button" data-mode="present" title="展示：隐藏文字，只留动画">展示</button>
+    </nav>
+    <div class="stat"><span class="k">迭代</span><b id="stat-iteration">0</b></div>
+    <div class="stat"><span class="k">图版本</span><b id="stat-version">v1</b></div>
+    <div class="stat"><span class="k">时间源</span><b class="timesource" id="stat-timesource">实盘(墙钟)</b></div>
+    <div class="stat"><span class="k">定时器</span><b id="stat-timers">0</b></div>
+    <div class="stat"><span class="k">粒度</span><b id="stat-grain">—</b></div>
+    <div class="stat"><span class="k">now</span><b id="stat-now">0.000</b></div>
+    <div class="stat"><span class="k">背压</span><b id="stat-backpressure">0</b></div>
+    <!-- S22：四监控芯片（telemetry.monitor：队列水位/定时器堆/递归深度/快照树） -->
+    <div class="stat"><span class="k">队列</span><b id="stat-queue">0</b></div>
+    <div class="stat"><span class="k">堆</span><b id="stat-heap">0</b></div>
+    <div class="stat"><span class="k">递归</span><b id="stat-recur">1</b></div>
+    <div class="stat"><span class="k">快照</span><b id="stat-snaptree">0</b></div>
+    <!-- S23：进程数芯片（telemetry.processes：单进程 1 / 双进程分区 2） -->
+    <div class="stat"><span class="k">进程</span><b id="stat-processes">1</b></div>
+    <div class="spacer"></div>
+    <div class="controls">
+      <!-- M3：图配置展开/折叠切换（调用既有 POST /api/graph/expand） -->
+      <button id="btn-grain" class="mini" type="button" title="切换图配置粒度">粒度 —</button>
+      <button id="btn-legend" type="button" title="图例：流语义、线型与域色">图例</button>
+      <button id="btn-help" type="button" title="交互帮助（? 键）">帮助</button>
+      <!-- M5：视觉/状态分界开关，关闭动效后所有动画与粒子冻结，数据仍实时刷新 -->
+      <button id="btn-motion" type="button" class="on" title="切换视觉动效（不改变回测状态）">动效 开</button>
+      <!-- ⓪ 0.3（任务 17 缺口 13）：生产环境关闭调试视图开关——开发者视图默认开、可关；?debug=0/1 链接级设定并记忆 -->
+      <button id="btn-debugviews" type="button" class="on" title="切换调试视图（开发者侧栏；生产可关）">调试视图 开</button>
+      <button id="btn-pause" type="button">暂停</button>
+      <button id="btn-step" type="button">单步</button>
+      <label class="speed"><span>速度</span>
+        <input id="speed" type="range" min="20" max="600" step="10" value="150">
+        <b id="speed-label">150ms</b>
+      </label>
+    </div>
+  </header>
+
+  <!-- M6：运行/调试/展示操作台。动画是主体，文字仅作标注；数据全部来自只读遥测与快照 -->
+  <section id="ops-deck">
+    <div class="ops-grid">
+      <div class="ops-cell">
+        <div class="ops-head"><span>引擎节拍</span><b id="ops-beat">帧 —</b></div>
+        <canvas id="engine-canvas" class="ops-canvas" height="104"></canvas>
+      </div>
+      <div class="ops-cell">
+        <div class="ops-head"><span>事件链路</span><b id="ops-flow">—</b></div>
+        <canvas id="flow-canvas" class="ops-canvas" height="104"></canvas>
+      </div>
+      <div class="ops-cell">
+        <div class="ops-head"><span>定时器堆</span><b id="ops-timer">—</b></div>
+        <canvas id="timer-canvas" class="ops-canvas" height="104"></canvas>
+      </div>
+      <div class="ops-cell">
+        <div class="ops-head"><span>全局统计</span><b id="ops-global">—</b></div>
+        <canvas id="global-canvas" class="ops-canvas" height="104"></canvas>
+      </div>
+      <!-- S22：监控曲线（queue_level/timer_heap/recursion_depth 三曲线，第 6 动画单元） -->
+      <div class="ops-cell">
+        <div class="ops-head"><span>监控曲线</span><b id="ops-monitor">—</b></div>
+        <canvas id="monitor-canvas" class="ops-canvas" height="104"></canvas>
+      </div>
+      <div class="ops-cell ops-side">
+        <div class="ops-head"><span>行情与回测</span><b id="ops-source">—</b></div>
+        <canvas id="equity-canvas" class="ops-canvas ops-equity" height="54"></canvas>
+        <div id="run-summary" class="ops-summary">等待数据…</div>
+        <div id="jobs" class="ops-jobs"></div>
+      </div>
+    </div>
+    <div class="ops-bar">
+      <label class="ops-field"><span>图</span>
+        <select id="dsl-select">
+          <option value="real">real · 通达信日线</option>
+          <option value="csv">csv · 行情文件</option>
+          <option value="business">business · 业务合成基线</option>
+          <option value="demo">demo · 演示图</option>
+        </select>
+      </label>
+      <label class="ops-field"><span>快</span><input id="opt-fast" type="number" min="1" max="120" value="5"></label>
+      <label class="ops-field"><span>慢</span><input id="opt-slow" type="number" min="2" max="250" value="20"></label>
+      <label class="ops-field"><span>起</span><input id="opt-start" type="text" value="2026-01-05"></label>
+      <label class="ops-field"><span>止</span><input id="opt-end" type="text" value="2026-10-30"></label>
+      <label class="ops-field sim-only"><span>快进</span>
+        <select id="opt-mult">
+          <option value="1">×1</option>
+          <option value="2">×2</option>
+          <option value="4">×4</option>
+          <option value="8">×8</option>
+        </select>
+      </label>
+      <button id="btn-apply-dsl" type="button" title="按所选图与参数重建引擎">切换图</button>
+      <button id="btn-import" type="button" title="导入通达信目录或 CSV/Parquet 行情">导入行情</button>
+      <button id="btn-backtest" type="button" title="用真实行情跑完整回测">运行回测</button>
+      <button id="btn-tests" type="button" title="后台运行 unittest 套件">运行测试</button>
+      <!-- S22：按 body_id 把当前 StateStore 快照落盘（POST /api/persist），记录见 SnapshotViewer -->
+      <button id="btn-persist" type="button" title="把当前状态快照按 body_id 落盘（记录入 SnapshotViewer）">落盘快照</button>
+      <!-- S23：双进程分区（POST /api/xproc）与故障注入（POST /api/fault）；运行中互斥：双进程时不可落盘/注入 -->
+      <button id="btn-xproc" type="button" title="启动/停止双进程分区（proc_a/proc_b 锁步推进，跨进程流 market.bar.clean / pool.command）">双进程</button>
+      <button id="btn-fault" type="button" title="对统一体注入故障（连续 3 次失败自动隔离，见「失败隔离」面板）">注入故障</button>
+      <!-- S24：风控审计链（POST /api/inject_order 注入超限单，走真实引擎路径产出 规则命中→拦截→告警 审计链；徽章见「绩效」列头，明细见风控审计抽屉） -->
+      <button id="btn-inject-risk" type="button" title="注入超限目标权重订单：风控闸门产出 规则命中→拦截→告警 审计链（拦截徽章见「绩效」列头，点击展开审计明细）">注入超限单</button>
+      <button id="btn-deck" type="button" title="收起/展开动画面板（折叠后侧栏仍有微型动效）">收起动画</button>
+    </div>
+
+    <!-- 回放模式：同一套卡片/面板/画布，只把数据源换成已记录时间线，禁止另写渲染 -->
+    <div id="replay-bar" class="ops-replay hidden">
+      <span class="rp-k" id="replay-scope">回放时间轴（按日下采样 · 覆盖全程）</span>
+      <input id="replay-range" type="range" min="0" max="0" step="1" value="0" aria-label="回放时间轴">
+      <b id="replay-label">—</b>
+      <button id="btn-replay-grain" type="button" title="在按日全览与该日日内细帧之间切换">日内细帧</button>
+      <button id="btn-replay-play" type="button" title="按序播放已记录帧">播放</button>
+      <button id="btn-replay-live" type="button" title="回到最新帧并继续轮询">回到最新</button>
+      <span id="replay-digest" class="ops-result"></span>
+    </div>
+
+    <div id="import-panel" class="ops-drawer hidden">
+      <div class="ops-drawer-head"><span>导入行情数据</span><button type="button" data-drawer="import-panel">关闭</button></div>
+      <div class="ops-form">
+        <label><span>通达信 vipdoc 目录</span><input id="imp-tdx" type="text" placeholder="H:\GTJA\RichEZ\newVer\vipdoc"></label>
+        <label><span>或 CSV / Parquet 文件</span><input id="imp-csv" type="text" placeholder="D:\data\bars.csv（列：id/date/open/high/low/close/volume）"></label>
+        <label><span>开始日</span><input id="imp-start" type="text" value="2026-01-05"></label>
+        <label><span>结束日</span><input id="imp-end" type="text" value="2026-10-30"></label>
+        <label><span>标的（逗号分隔）</span><input id="imp-symbols" type="text" value="600000.SH,600036.SH,601318.SH,600519.SH,000001.SZ,000858.SZ"></label>
+      </div>
+      <div class="ops-drawer-foot">
+        <button id="btn-do-import" type="button">导入并切换</button>
+        <button id="btn-probe" type="button">探测本地数据</button>
+        <span id="import-result" class="ops-result"></span>
+      </div>
+    </div>
+
+    <!-- S23：故障注入面板：POST /api/fault 提交（注入/清除），健康态见侧栏「失败隔离」面板 -->
+    <div id="fault-panel" class="ops-drawer hidden">
+      <div class="ops-drawer-head"><span>故障注入 · 连续 3 次失败自动隔离</span><button type="button" data-drawer="fault-panel">关闭</button></div>
+      <div class="ops-form">
+        <label><span>统一体</span><select id="fault-body"></select></label>
+        <label><span>类型</span>
+          <select id="fault-type">
+            <option value="raise">异常抛出（立即失败）</option>
+            <option value="sleep">持续超时（超出 deadline）</option>
+          </select>
+        </label>
+        <label><span>消息</span><input id="fault-message" type="text" value="模拟故障"></label>
+        <label><span>sleep 秒</span><input id="fault-seconds" type="number" min="0.01" max="2" step="0.01" value="0.05"></label>
+        <label><span>deadline 毫秒</span><input id="fault-deadline" type="number" min="1" max="1000" step="1" value="30"></label>
+      </div>
+      <div class="ops-drawer-foot">
+        <button id="btn-fault-inject" type="button">注入故障</button>
+        <button id="btn-fault-clear" type="button">清除全部</button>
+        <span id="fault-result" class="ops-result"></span>
+      </div>
+    </div>
+
+    <!-- S24：风控审计抽屉：审计链明细（订单/规则/时间三维筛选；行点击定位卡片与 EventTracer 事件） -->
+    <div id="audit-panel" class="ops-drawer hidden">
+      <div class="ops-drawer-head"><span>风控审计链 · 拦截可回放定位</span><button type="button" data-drawer="audit-panel">关闭</button></div>
+      <div class="ops-form audit-filters">
+        <label><span>订单/实体</span><input id="audit-f-entity" type="text" placeholder="如 600000.SH"></label>
+        <label><span>规则</span><input id="audit-f-rule" type="text" placeholder="max_weight / exposure_limit"></label>
+        <label><span>时间</span><input id="audit-f-time" type="text" placeholder="如 13:"></label>
+      </div>
+      <div id="audit-records" class="audit-records"><div class="empty">暂无审计记录（点「注入超限单」触发）</div></div>
+      <div class="ops-drawer-foot">
+        <span id="audit-summary" class="ops-result"></span>
+      </div>
+    </div>
+  </section>
+
+  <main id="stage">
+    <section id="canvas-wrap">
+      <svg id="links" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div id="columns"></div>
+    </section>
+
+    <aside id="sidebar">
+      <details class="panel" open>
+        <summary><span class="panel-title">EventTracer</span><canvas class="mini-spark" data-mini="events" width="60" height="12"></canvas><span class="tag" id="tag-events">0</span></summary>
+        <div class="panel-body" id="panel-events"><div class="empty">等待事件…</div></div>
+      </details>
+      <details class="panel" open>
+        <summary><span class="panel-title">EngineLoop</span><canvas class="mini-spark" data-mini="frames" width="60" height="12"></canvas><span class="tag" id="tag-frames">0</span></summary>
+        <div class="panel-body" id="panel-frames"><div class="empty">等待迭代…</div></div>
+      </details>
+      <details class="panel" open>
+        <summary><span class="panel-title">TimerHeap</span><canvas class="mini-spark" data-mini="timers" width="60" height="12"></canvas><span class="tag" id="tag-timers">0</span></summary>
+        <div class="panel-body" id="panel-timers"><div class="empty">等待定时器…</div></div>
+      </details>
+      <details class="panel" open>
+        <summary><span class="panel-title">SubscriptionTable</span><canvas class="mini-spark" data-mini="subs" width="60" height="12"></canvas><span class="tag" id="tag-subs">0</span></summary>
+        <div class="panel-body" id="panel-subs"><div class="empty">等待订阅表…</div></div>
+      </details>
+      <!-- 任务 17 缺口 2：PortInspector——逐体/逐边端口检查（/api/graph ports 视图 bodies/edges/families/issues） -->
+      <details class="panel" open>
+        <summary><span class="panel-title">PortInspector</span><span class="tag" id="tag-ports">—</span></summary>
+        <div class="panel-body" id="panel-ports"><div class="empty">等待端口视图…</div></div>
+      </details>
+      <!-- 任务 17 缺口 8b：函数族注册表——formulas 四族全集静态浏览（/api/graph formulas 视图；S22/VU-22 F 半） -->
+      <details class="panel" open>
+        <summary><span class="panel-title">FormulaRegistry</span><span class="tag" id="tag-formulas">—</span></summary>
+        <div class="panel-body" id="panel-formulas"><div class="empty">等待函数族视图…</div></div>
+      </details>
+      <details class="panel" open>
+        <summary><span class="panel-title">BodyInspector</span><canvas class="mini-spark" data-mini="attention" width="60" height="12"></canvas><span class="tag" id="tag-body">—</span></summary>
+        <div class="panel-body" id="panel-inspector"><div class="empty">点击画布卡片或在下方选择运行中的统一体</div></div>
+      </details>
+      <!-- 任务 17 缺口 1：SixSlotViewer——六槽 L/E/C/B/S/V 实时状态（U 类；声明 config/slots.py；点击卡片联动；S2/VU-02） -->
+      <details class="panel" open>
+        <summary><span class="panel-title">SixSlotViewer</span><span class="tag" id="tag-slots">—</span></summary>
+        <div class="panel-body" id="panel-sixslots"><div class="empty">点击画布卡片或在下方选择运行中的统一体</div></div>
+      </details>
+      <!-- 任务 17 缺口 3（F 类/② VU-14/15/16/③ F1-F3）：FunctionTracer——fn 调用窗口内 formulas.* 调用全字段
+           （run.py sys.setprofile 采样器，缺口 13 debug-views 开关门控；按族别/函数名筛选） -->
+      <details class="panel" open>
+        <summary><span class="panel-title">FunctionTracer</span><span class="tag" id="tag-fntrace">—</span></summary>
+        <div class="panel-body" id="panel-fntrace">
+          <div class="ft-hint" id="fntrace-hint">等待图数据…</div>
+          <div class="ft-filters" id="fntrace-filters">
+            <div class="chips" id="fntrace-family-chips"></div>
+            <input id="fntrace-query" type="text" placeholder="筛选函数名/模块" autocomplete="off" />
+          </div>
+          <div class="ft-list" id="fntrace-list"></div>
+          <div class="ft-count" id="fntrace-count"></div>
+        </div>
+      </details>
+      <details class="panel" open>
+        <summary><span class="panel-title">SnapshotViewer</span><canvas class="mini-spark" data-mini="snap" width="60" height="12"></canvas><span class="tag" id="tag-snap">0B</span></summary>
+        <div class="panel-body" id="panel-snapshots"><div class="empty">等待快照…</div></div>
+      </details>
+      <!-- S23：失败隔离面板，数据来自 /api/telemetry 的 health 摘要，不新增数据通道；默认折叠收起 -->
+      <details class="panel" id="panel-health-details">
+        <summary><span class="panel-title">失败隔离</span><canvas class="mini-spark" data-mini="health" width="60" height="12"></canvas><span class="tag" id="tag-health">0</span></summary>
+        <div class="panel-body" id="panel-health"><div class="empty">全部统一体健康</div></div>
+      </details>
+      <!-- M3：重构记录面板，默认折叠收起 -->
+      <details class="panel" id="panel-refactor-details">
+        <summary><span class="panel-title">Refactor</span><canvas class="mini-spark" data-mini="refactor" width="60" height="12"></canvas><span class="tag" id="tag-refactor">0</span></summary>
+        <div class="panel-body" id="panel-refactor"><div class="empty">暂无重构记录</div></div>
+      </details>
+      <!-- M4：Linter 面板，数据来自 GET /api/linter（规则文案在 app.js 内做兜底） -->
+      <details class="panel" id="panel-linter-details">
+        <summary><span class="panel-title">Linter</span><canvas class="mini-spark" data-mini="linter" width="60" height="12"></canvas><span class="tag" id="tag-linter">M4</span></summary>
+        <div class="panel-body" id="panel-linter">
+          <div class="empty">等待 linter 结果…</div>
+        </div>
+      </details>
+    </aside>
+  </main>
+
+  <footer id="logbar">
+    <span class="log-k">最新事件</span>
+    <span id="log-latest">—</span>
+    <span class="spacer"></span>
+    <!-- M5：当前聚焦的流/统一体（来自 EventTracer/TimerHeap/卡片点击） -->
+    <span id="log-focus" class="log-focus"></span>
+    <!-- M3：最近一次图配置切换记录（由 POST /api/graph/expand 返回的 record 派生） -->
+    <span id="log-extra" class="log-extra"></span>
+    <span id="log-error"></span>
+  </footer>
+
+  <!-- v2.0 任务 6：#designer 单页全屏工作台层（吸收原设计抽屉的 dz-* 表单/编排树/DSL 文本框，全部按原 id 迁入）；
+       设计模式经 mode-bar 进入、退出走模式切换；监控面隐藏由 body.ds-on 的 CSS 后代选择器完成 -->
+  <section id="designer" class="hidden" aria-label="自由设计工作台">
+    <header class="ds-top">
+      <!-- 任务 7（P1-7）：顶栏模式条＝「工作阶段」七段（doc D :58 逐字——设计 校验 测试 生成
+           审查 发布 观测；顺序不得偏；GET /api/status modes 同源）。compile 段撤除——编译产物
+           主按钮保留不动（data-ds-act 属性仍为 compile；偏差已申报）；审查段视觉激活态（工具归任务 11） -->
+      <div class="ds-phase" aria-label="设计器阶段">
+        <button type="button" data-ds-phase="design" class="on">设计</button>
+        <button type="button" data-ds-phase="validate">校验</button>
+        <button type="button" data-ds-phase="test">测试</button>
+        <button type="button" data-ds-phase="generate">生成</button>
+        <button type="button" data-ds-phase="review">审查</button>
+        <button type="button" data-ds-phase="publish">发布</button>
+        <button type="button" data-ds-phase="observe">观测</button>
+      </div>
+      <div class="ds-graph"><b id="ds-graph-name">—</b><span id="ds-graph-version">—</span></div>
+      <div class="ds-actions" aria-label="主操作">
+        <button type="button" data-ds-act="load" title="载入当前运行图 DSL 并补画布元数据">载入当前图</button>
+        <button type="button" data-ds-act="validate" title="免挂载校验（类型/编译/lint/环检测）">校验</button>
+        <button type="button" data-ds-act="compile" title="打开底部·编译产物页签（counts 行＋六表折叠展开；POST /api/designer/compile 只读不挂载）">编译产物</button>
+        <!-- 任务 12：apply/publish/rollback/yaml 四钮启用（与命令面板同源；发布/回滚/YAML 各自对话框承接操作） -->
+        <button type="button" data-ds-act="apply" title="应用：confirm「将挂载运行当前设计」后 POST /api/designer/apply 以 custom 名挂载运行（与命令面板「应用设计（挂载运行）」同源）">应用</button>
+        <button type="button" data-ds-act="publish" title="打开发布/回滚对话框：填 note/operator 发布当前草稿（POST /api/designer/publish 入版本库；成功后草稿重构队列入账清空）">发布</button>
+        <button type="button" data-ds-act="rollback" title="打开发布/回滚对话框：版本列表按版本回滚（confirm 后 POST /api/designer/rollback 取该版本 DSL 载入草稿，不自动挂载运行）">回滚</button>
+        <button type="button" data-ds-act="yaml" title="打开 YAML 双向对话框：导出当前草稿为 YAML / 从 YAML 导入覆盖草稿（POST /api/designer/yaml 双向；导入可撤销）">YAML</button>
+        <!-- v6.0 H11 生成入口：对话框承接双目标（与命令面板「生成产物」同源） -->
+        <button type="button" data-ds-act="generate" title="打开生成产物对话框：选择目标（编译计划包 / 无 UI 单文件脚本）后 POST /api/designer/generate 生成确定性产物（同一定义同哈希；显示 // hash: 行值与字节数、只读预览、可下载；「比对」核验文本，不一致标红）">生成产物</button>
+        <button type="button" data-ds-act="undo" title="撤销：通用快照栈回退（Ctrl/Cmd+Z；栈上限 100）">撤销</button>
+        <button type="button" data-ds-act="redo" title="重做：被撤销状态恢复（Ctrl/Cmd+Y 或 Ctrl/Cmd+Shift+Z）">重做</button>
+        <button type="button" data-ds-act="palette" title="命令面板（Ctrl/Cmd+K 或点击开关；搜索命令名/分组不分大小写，↑↓ 移动高亮，Enter/点击执行，Esc 关闭）">命令面板</button>
+      </div>
+    </header>
+    <div class="ds-main">
+      <!-- 任务 12（P1-12 AI 面板，doc D §3.14:213-223 / H17:306）：左栏常驻可折叠
+           （aside.ds-ai；折叠仅收窄，面板常驻不卸载）。诚实口径：本系统无 LLM——
+           无自由文本自然语言输入框（不伪造理解，任务报告披露）；面板为确定性
+           结构化工具面：白名单 11 工具（GET /api/ai/tools；doc C §7.1:267-278）
+           ＋修改报告四项（§7.2:293）＋建议卡片（采纳=人经 PATCH /api/definitions/{id}
+           （operator=ai_gateway 审计留痕）→审查视图联动；拒绝=弃案零写）。 -->
+      <aside class="ds-ai" id="ds-ai" aria-label="AI 协作面板">
+        <div class="ds-ai-head">
+          <b class="ds-ai-title">AI 面板</b>
+          <span id="ds-ai-count" class="ds-ai-count">—</span>
+          <button type="button" id="ds-ai-fold" class="ds-ai-fold" title="折叠/展开（H22 折叠口径；面板常驻不卸载，仅收窄为竖轨）">折叠</button>
+        </div>
+        <div id="ds-ai-body" class="ds-ai-body">
+          <div class="ds-ai-note">确定性工具面（无 LLM）：白名单 11 工具，只读/提案；采纳由人操作。</div>
+          <div id="ds-ai-tools" class="ds-ai-tools"></div>
+          <label class="ds-ai-lab" for="ds-ai-tool">工具</label>
+          <select id="ds-ai-tool" class="ds-ai-tool"></select>
+          <label class="ds-ai-lab" for="ds-ai-payload">参数（JSON 对象）</label>
+          <textarea id="ds-ai-payload" class="ds-ai-payload" spellcheck="false" aria-label="工具参数 JSON"></textarea>
+          <div class="ds-ai-runrow">
+            <button type="button" id="ds-ai-run" class="ds-ai-run" title="POST /api/ai/tools/{name}（白名单外名字后端 404——五禁①无第 12 工具）">运行工具</button>
+            <span id="ds-ai-msg" class="ds-ai-msg"></span>
+          </div>
+          <div id="ds-ai-report" class="ds-ai-report"></div>
+        </div>
+      </aside>
+      <aside class="ds-lib">
+        <div class="ds-pane-title">资源库</div>
+        <!-- v2.0 任务 9：资源库搜索（过滤类型/标签/描述/角色；空串恢复全部） -->
+        <input id="ds-lib-search" type="search" placeholder="搜索类型 / 标签 / 描述 / 角色…" autocomplete="off" aria-label="资源库搜索">
+        <!-- v2.0 任务 9：目录加载失败横幅（不阻塞画布；重试=重新拉取 /api/designer/catalog） -->
+        <div id="ds-lib-err" class="ds-lib-err hidden" role="alert">
+          <span>资源目录加载失败</span>
+          <button type="button" id="ds-lib-retry">重试</button>
+        </div>
+        <!-- v2.0 任务 9：资源库十区固定顺序——设计树 / 最近收藏 / 我的统一体 / 事件字典 / 流契约 / 函数 / 定时 kind / 模板库 / 分组层泳道 / 定义库（任务 8 P1-8：定义记录表单入口，H2） -->
+        <div id="ds-lib-body" class="ds-lib-body">
+          <section class="ds-lib-sec open" data-lib-sec="tree">
+            <button type="button" class="ds-lib-head">设计树<span class="ds-lib-caret">▾</span></button>
+            <div class="ds-lib-fold"><div id="design-tree" class="dz-tree"></div></div>
+          </section>
+          <section class="ds-lib-sec open" data-lib-sec="recent">
+            <button type="button" class="ds-lib-head">最近 / 收藏<span class="ds-lib-n" data-lib-count="recent">0</span><span class="ds-lib-caret">▾</span></button>
+            <div class="ds-lib-fold" id="ds-lib-recent"></div>
+          </section>
+          <section class="ds-lib-sec open" data-lib-sec="types">
+            <button type="button" class="ds-lib-head">我的统一体<span class="ds-lib-n" data-lib-count="types">—</span><span class="ds-lib-caret">▾</span></button>
+            <div class="ds-lib-fold" id="ds-lib-types"></div>
+          </section>
+          <section class="ds-lib-sec" data-lib-sec="events">
+            <button type="button" class="ds-lib-head">事件字典<span class="ds-lib-n" data-lib-count="events">—</span><span class="ds-lib-caret">▾</span></button>
+            <div class="ds-lib-fold" id="ds-lib-events"></div>
+          </section>
+          <section class="ds-lib-sec" data-lib-sec="streams">
+            <button type="button" class="ds-lib-head">流契约<span class="ds-lib-n" data-lib-count="streams">—</span><span class="ds-lib-caret">▾</span></button>
+            <div class="ds-lib-fold" id="ds-lib-streams"></div>
+          </section>
+          <section class="ds-lib-sec" data-lib-sec="formulas">
+            <button type="button" class="ds-lib-head">函数<span class="ds-lib-n" data-lib-count="formulas">—</span><span class="ds-lib-caret">▾</span></button>
+            <div class="ds-lib-fold" id="ds-lib-formulas"></div>
+          </section>
+          <section class="ds-lib-sec" data-lib-sec="timers">
+            <button type="button" class="ds-lib-head">定时 kind<span class="ds-lib-n" data-lib-count="timers">—</span><span class="ds-lib-caret">▾</span></button>
+            <div class="ds-lib-fold" id="ds-lib-timers"></div>
+          </section>
+          <section class="ds-lib-sec" data-lib-sec="templates">
+            <button type="button" class="ds-lib-head">模板库<span class="ds-lib-n" data-lib-count="templates">—</span><span class="ds-lib-caret">▾</span></button>
+            <div class="ds-lib-fold">
+              <div id="ds-lib-tpl-list"></div>
+              <button type="button" id="ds-lib-blank" class="ds-lib-blank" title="清空为最小空白设计（未命名设计；streams/bodies 为空数组）">新建空白设计</button>
+            </div>
+          </section>
+          <section class="ds-lib-sec" data-lib-sec="groups">
+            <button type="button" class="ds-lib-head">分组 / 层 / 泳道<span class="ds-lib-n" data-lib-count="groups">—</span><span class="ds-lib-caret">▾</span></button>
+            <div class="ds-lib-fold">
+              <div id="ds-lib-groups"></div>
+              <div class="ds-lib-grp-new">
+                <select id="ds-lib-grp-kind" aria-label="新分组类型">
+                  <option value="group">分组</option>
+                  <option value="lane">层</option>
+                </select>
+                <button type="button" id="ds-lib-grp-new" title="在 design.groups 追加一条空分组/层（卡片可拖入）">新建分组</button>
+              </div>
+            </div>
+          </section>
+          <!-- 任务 8（P1-8）：定义库——定义记录列表＋新建入口；点击记录＝检查器切
+               定义记录模式（身份/函数/模块三页绑定记录，提交走 PATCH /api/definitions/{id}） -->
+          <section class="ds-lib-sec" data-lib-sec="defs">
+            <button type="button" class="ds-lib-head">定义库<span class="ds-lib-n" data-lib-count="defs">—</span><span class="ds-lib-caret">▾</span></button>
+            <div class="ds-lib-fold">
+              <div id="ds-lib-defs"></div>
+              <button type="button" id="ds-lib-def-new" class="ds-lib-def-new" title="新建定义（最小骨架入定义库 Draft；随后检查器打开为定义记录模式）">新建定义</button>
+            </div>
+          </section>
+        </div>
+      </aside>
+      <div class="ds-canvas">
+        <svg class="ds-links" xmlns="http://www.w3.org/2000/svg"></svg>
+        <!-- v2.0 任务 8：反馈环横幅——validate 检出非延迟环（N>0）显示；按钮取首个环首边插 delay 统一体并重接环内订阅 -->
+        <div id="ds-fix-cycle" class="ds-fix-cycle hidden" role="alert"><b id="ds-cycle-n">检测到反馈环（0）</b><button type="button" id="ds-fix-cycle-btn" title="取首个非延迟环首边，插入 delay 统一体（订阅原流 → 产出 .delay 草稿流）并重接环内订阅">一键插入延迟统一体</button></div>
+        <!-- 任务 12（P1-12 H17:306 画布浮层）：AI 建议卡片浮层——提案工具回执后
+             出现（理由/影响范围/风险标记），一键采纳/拒绝/查看详情（审查联动）。 -->
+        <div id="ds-ai-suggest" class="ds-ai-suggest hidden" role="region" aria-label="AI 建议卡片"></div>
+        <div class="ds-nodes"></div>
+        <div class="ds-empty">空白无限画布：左键空白框选 · 滚轮缩放 · 空格/中键平移 · 拖标题条移卡 · 双击折叠/编辑 · 右键新建。</div>
+        <!-- v2.0 任务 7：画布左上角网格/吸附开关组（状态存 design.view.grid / snap） -->
+        <div class="ds-tools">
+          <button id="ds-grid-t" type="button" class="on" title="网格开关（design.view.grid）">网格</button>
+          <button id="ds-snap-t" type="button" class="on" title="8px 吸附开关（design.view.snap）">吸附</button>
+        </div>
+        <!-- v2.0 任务 7：右下角小地图（160×110：体点位 + 当前视口矩形；点击/拖拽移动视口） -->
+        <div id="ds-minimap" class="ds-minimap" aria-label="小地图"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 110" aria-hidden="true"></svg></div>
+        <!-- v2.0 任务 7：画布空白右键菜单；任务 9 接线——统一体＝类型弹层、事件/流＝设计登记、函数＝只读提示 -->
+        <nav id="ds-menu" class="ds-menu hidden" aria-label="画布右键菜单">
+          <button type="button" data-ds-new="body">新建统一体</button>
+          <button type="button" data-ds-new="event">新建事件</button>
+          <button type="button" data-ds-new="stream">新建流</button>
+          <button type="button" data-ds-new="fn">新建函数</button>
+          <button type="button" data-ds-new="group">新建分组</button>
+          <button type="button" data-ds-new="lane">新建层</button>
+          <button type="button" data-ds-new="note">新建便签</button>
+        </nav>
+        <!-- v2.0 任务 8：连线右键小菜单（删除连线 = 目标体 subscribe 移除该流引用；无订阅草稿连带清契约） -->
+        <nav id="ds-edge-menu" class="ds-menu ds-edge-menu hidden" aria-label="连线菜单">
+          <button type="button" data-ds-edge-del="1">删除连线</button>
+        </nav>
+        <!-- v2.0 任务 9：空白右键「新建统一体」类型选择弹层（搜索＋类型列表；落点=右键世界坐标 DS.menuAt） -->
+        <nav id="ds-lib-menu" class="ds-lib-menu hidden" aria-label="统一体类型选择">
+          <input id="ds-lib-menu-search" type="search" placeholder="搜索类型…" autocomplete="off">
+          <div id="ds-lib-menu-list" class="ds-lib-menu-list"></div>
+        </nav>
+      </div>
+      <aside class="ds-inspector">
+        <div class="ds-pane-title">检查器</div>
+        <!-- v2.0 任务 10a ＋ 任务 8（P1-8）：检查器七页签条（identity/state/io/modules/
+             fn/timer/fold，doc D :63-70 顺序——modules＝M1-M11 模块开关；无选中=项目级，
+             单选=七页签详情，多选/连线=占位提示，定义记录模式=身份/函数/模块三页绑定记录；
+             内容 #ds-insp-body 由 ops.js 事件驱动渲染） -->
+        <div class="ds-insp-tabs" role="tablist" aria-label="检查器页签">
+          <button type="button" data-ds-insp="identity" class="on">身份/角色</button>
+          <button type="button" data-ds-insp="state">State Schema</button>
+          <button type="button" data-ds-insp="io">订阅/产出</button>
+          <button type="button" data-ds-insp="modules">模块开关</button>
+          <button type="button" data-ds-insp="fn">函数/参数/表达式</button>
+          <button type="button" data-ds-insp="timer">定时注册</button>
+          <button type="button" data-ds-insp="fold">折叠/版本/快照</button>
+        </div>
+        <div id="ds-insp-body" class="ds-insp-body" role="tabpanel"></div>
+        <div class="dz-bar">
+          <input id="dz-id" type="text" placeholder="新统一体 id">
+          <input id="dz-label" type="text" placeholder="名称（可选）">
+          <select id="dz-in" aria-label="输入流"></select>
+          <button id="btn-dz-body" type="button">加统一体</button>
+        </div>
+        <div class="dz-bar">
+          <select id="dz-src" aria-label="源统一体"></select>
+          <select id="dz-stream" aria-label="源产出流"></select>
+          <select id="dz-dst" aria-label="目标统一体"></select>
+          <button id="btn-dz-link" type="button">加连线</button>
+        </div>
+      </aside>
+    </div>
+    <nav class="ds-bottom" aria-label="工作台底部面板">
+      <div class="ds-tabs">
+        <button type="button" data-ds-tab="issues" class="on">问题</button>
+        <!-- 任务 11（P1-11 H19:308）：审查链五页签——测试/定义diff/生成产物（H12:301 审查同屏）与
+             审计/协作（§3.10 审查视图数据面；标签逐字 H19:308「问题/测试/定义diff/生成产物/定时器堆/
+             快照差异/审计/协作齐全」） -->
+        <button type="button" data-ds-tab="tests">测试</button>
+        <!-- 任务 14（P14/H34/D-53）：五流程对话框转底部常驻内嵌面板（页签化；doc D:238
+             「一屏可见（标签切换）」认可机制）——测试面板/审查/设计生成/发布/发布向导五页签
+             （data-ds-tab 与既有页签同机制；容器迁 nav.ds-bottom 内常驻 hidden 切换不销毁，
+             形制同 #ds-dsl-pane 先例）；零弹窗零跳转（doc D §4.1-4.7；.ds-dialog 记账域 7→2） -->
+        <button type="button" data-ds-tab="testpanel">测试面板</button>
+        <button type="button" data-ds-tab="defdiff">定义diff</button>
+        <button type="button" data-ds-tab="review">审查</button>
+        <button type="button" data-ds-tab="artifacts">生成产物</button>
+        <button type="button" data-ds-tab="gen">设计生成</button>
+        <button type="button" data-ds-tab="expression">表达式控制台</button>
+        <button type="button" data-ds-tab="events">事件字典</button>
+        <button type="button" data-ds-tab="contracts">流契约</button>
+        <button type="button" data-ds-tab="timers">定时器堆</button>
+        <button type="button" data-ds-tab="snapshots">快照差异</button>
+        <button type="button" data-ds-tab="audit">审计</button>
+        <button type="button" data-ds-tab="collab">协作</button>
+        <button type="button" data-ds-tab="refactor">重构日志</button>
+        <button type="button" data-ds-tab="publish">发布</button>
+        <button type="button" data-ds-tab="pubwiz">发布向导</button>
+        <button type="button" data-ds-tab="compile">编译产物</button>
+        <button type="button" data-ds-tab="dsl">DSL 文本</button>
+        <button type="button" data-ds-tab="observe">观测</button>
+      </div>
+      <!-- v2.0 任务 11a → 5.5：DSL 文本页签常驻容器（#design-json 自检查器迁入；仅 dsl 页签展开时可见，
+           收起时隐藏不销毁——未应用文本不丢失；文本＝编辑输入面，dsSyncFromText 收文本、
+           渲染态拉取（GET /api/designer/render）回填，模型权威在后端 designer 体） -->
+      <div id="ds-dsl-pane" class="hidden">
+        <textarea id="design-json" spellcheck="false"></textarea>
+        <div class="ops-drawer-foot">
+          <button id="btn-design-apply" type="button">编译并应用</button>
+          <button id="btn-design-load" type="button" title="GET /api/design 仅回填文本框（confirm 确认；不自动应用、不触碰画布/运行系统）">载入运行系统</button>
+          <span id="design-result" class="ops-result"></span>
+        </div>
+      </div>
+      <!-- 二十页签内容容器（问题/测试面板/测试/审查/定义diff/生成产物/设计生成/表达式/事件字典/流契约/
+            定时器堆/快照差异/审计/协作/重构日志/发布/发布向导/编译产物/观测均由 ops.js 渲染；
+            DSL 文本走 #ds-dsl-pane；任务 14 五流程（发布/发布向导/设计生成/测试面板/审查）走
+            上方 .ds-pane 常驻面板——hidden 切换不销毁） -->
+      <!-- 任务 14（P14/H34/D-53）style：内嵌面板形制（.ds-pane——底部常驻容器，
+           同 #ds-dsl-pane 先例：hidden 切换不销毁、无浮动无模态遮罩；本块内联
+           （style.css 不动）；.ds-dialog-head/-row/-msg 为全局独立类直接复用，
+           textarea/宽度规则随 .ds-pane 域内补齐（原 .ds-dialog 级联版不入此域）） -->
+      <style>
+        /* 任务 14（P14/H34/D-53）：五流程对话框→nav.ds-bottom 内嵌面板（.ds-pane）。
+           形制对齐 #ds-dsl-pane 先例（style.css:6677-6692）：hidden 切换不销毁＝状态
+           保留；.ds-pane 高度对齐 #ds-bottom-body 展开高（240px 内滚）。
+           页签行补 flex-wrap：二十页签在窄窗下换行全可见（doc D:238「一屏可见
+           （标签切换）」）——15 页签单行不受影响（仅溢出时换行）；不换行时
+           二十按钮 min-content 会撑宽 grid 底区把检查器挤出视口（任务 9 无头
+           click 超时实证 1412>1280），wrap 为任务 14 新增页签的必要适配。 */
+        .ds-tabs { flex-wrap: wrap; }
+        .ds-pane { display: flex; height: 240px; flex-direction: column; gap: 8px; padding: 10px 12px; overflow: auto; }
+        .ds-pane.hidden { display: none; }
+        .ds-pane textarea { flex: 1; min-height: 120px; resize: vertical; padding: 6px 8px; border: 1px solid #223044; border-radius: 4px; background: #0d1622; color: #cfe0f2; font-family: Consolas, monospace; font-size: 12px; line-height: 1.45; }
+        .ds-pane textarea:focus { outline: none; border-color: #2e6f8e; }
+      </style>
+      <!-- 任务 14 迁移块（v2.0 任务 12/任务 10/任务 11/v3-7 任务 5 → 内嵌面板）：以下五容器
+           原为 #designer 层浮动 .ds-dialog 对话框，任务 14（D-53 极简性收敛）整体迁入
+           nav.ds-bottom 常驻区（.ds-pane 内嵌面板；id 原样保留——绑定/测试选择器零断）；
+           doc D:238「一屏可见（标签切换）」认可机制；.ds-dialog 记账域 7→2（余 #ds-yaml-dialog
+           与 #ds-mig-dialog——doc D:250-253 YAML 可选高级视图明文允许＋迁移向导步骤流保留） -->
+      <!-- 任务 12 → 5.5：发布/回滚面板（任务 14 迁内嵌面板；发布=POST
+           /api/designer/publish {dsl, note, operator} → manifest，后端发布收口
+           （designer_publish_finalize：已入账草稿重构队列清账＋saved_rev 对齐，dirty 归
+           False）＋刷新列表；版本列表=GET /api/designer/designs 渲染 version/created/digest
+           前 8 位/note/operator；回滚=confirm「将回滚到版本 vX 并把该版本 DSL 载入为草稿（不自动
+           挂载运行）」后 POST /api/designer/rollback {version} 取响应 dsl → dsAdoptDesign → 自动
+           dsValidate） -->
+      <div id="ds-pub-dialog" class="ds-pane hidden" role="region" aria-label="发布与回滚">
+        <div class="ds-dialog-head"><b>发布 / 回滚</b>
+          <button type="button" data-ds-pub-close="1">关闭</button></div>
+        <div class="ds-dialog-row">
+          <input id="ds-pub-note" type="text" placeholder="发布说明（note，可空）" autocomplete="off">
+          <input id="ds-pub-operator" type="text" placeholder="操作人（operator，可空）" autocomplete="off">
+          <button type="button" data-ds-pub-act="publish">发布当前草稿</button>
+        </div>
+        <div class="ds-dialog-row">
+          <button type="button" data-ds-pub-act="refresh">刷新列表</button>
+          <span id="ds-pub-msg" class="ds-dialog-msg"></span>
+        </div>
+        <div id="ds-pub-list" class="ds-pub-list"></div>
+      </div>
+      <!-- v3-7 任务 5（P5/H13）发布向导（六步；任务 14 迁内嵌面板；记录模式横幅「发布向导」入口，
+           绑 DS_INSP.record 真实定义记录）。
+           六步序＝版本号→迁移检查→门禁→回滚点→发布说明→确认发布（doc D:192-193）：
+           步③门禁＝POST /api/definitions/{id}/gate-check 四门逐项（校验/测试/生成一致
+           性/删除检验；任一 block 红色阻断不可下一步，doc D:194 逐项定位）；步④回
+           滚点＝releases/ 版本清单（POST /{id}/rollback 回滚＋自动重新生成）；步⑥
+           确认发布＝POST /{id}/publish {releaseMeta:{note}} → 成功页三件：版本标签/
+           回滚点 releases/<version>.json/审计入口（切底部审计页签）；
+           状态机 DS_PUBWIZ（ops.js）线性 ±1 不可跳步；Esc 收起同发布面板链序 -->
+      <div id="ds-pub-wizard" class="ds-pane ds-pubwiz hidden" role="region" aria-label="发布向导（六步）">
+        <div class="ds-dialog-head"><b>发布向导（六步）</b>
+          <button type="button" data-ds-pubwiz-close="1">关闭</button></div>
+        <ol id="ds-pubwiz-steps" class="ds-pubwiz-steps">
+          <li class="ds-pubwiz-step" data-ds-pubwiz-step="0">① 版本号</li>
+          <li class="ds-pubwiz-step" data-ds-pubwiz-step="1">② 迁移检查</li>
+          <li class="ds-pubwiz-step" data-ds-pubwiz-step="2">③ 门禁</li>
+          <li class="ds-pubwiz-step" data-ds-pubwiz-step="3">④ 回滚点</li>
+          <li class="ds-pubwiz-step" data-ds-pubwiz-step="4">⑤ 发布说明</li>
+          <li class="ds-pubwiz-step" data-ds-pubwiz-step="5">⑥ 确认发布</li>
+        </ol>
+        <div id="ds-pubwiz-body" class="ds-pubwiz-body"></div>
+        <div id="ds-pubwiz-msg" class="ds-dialog-msg"></div>
+        <div class="ds-pubwiz-foot">
+          <button type="button" data-ds-pubwiz-act="prev">上一步</button>
+          <button type="button" data-ds-pubwiz-act="next">下一步</button>
+        </div>
+      </div>
+      <!-- v6.0 H11 生成面板：确定性产物内嵌面板（任务 14 迁；目标二选一
+           execution-plan / headless-script；生成=POST /api/designer/generate {dsl, target}，成功
+           消息行显示 // hash: 行值（前 16 位）＋字节数——哈希只取响应、前端禁自算（任务 15
+           P2-16 MF-22）；比对=POST /api/designer/verify-artifact，不一致消息行标红；
+           下载=Blob 落 <name>-<target>.<json|py>；Esc 收起链序同发布面板 -->
+      <div id="ds-gen-dialog" class="ds-pane hidden" role="region" aria-label="生成产物">
+        <div class="ds-dialog-head"><b>生成产物（确定性 · 同一定义同哈希）</b>
+          <button type="button" data-ds-gen-close="1">关闭</button></div>
+        <div class="ds-dialog-row">
+          <select id="ds-gen-target" aria-label="生成目标">
+            <option value="headless-script" selected>无 UI 单文件运行脚本（headless-script）</option>
+            <option value="execution-plan">编译计划包（execution-plan）</option>
+          </select>
+          <button type="button" data-ds-gen-act="run">生成</button>
+          <button type="button" data-ds-gen-act="verify" disabled>比对</button>
+          <button type="button" data-ds-gen-act="save" disabled>下载</button>
+          <span id="ds-gen-msg" class="ds-dialog-msg"></span>
+        </div>
+        <pre id="ds-gen-pre" class="ds-gen-pre" readonly>尚未生成：选择目标后点「生成」</pre>
+      </div>
+      <!-- 任务 10（P1-10 测试面板 H10：doc D :299「测试分层显示；一键跑；失败详情含
+           输入/期望/实际/diff」；任务 14 迁内嵌面板）：八层表（GET /api/test/panel layers——契约/快照/属性/
+           模块/集成/回放/生成一致性/删除检验；删除检验为任务 20 并集，注明不执行）＋
+           定义选择（GET /api/definitions records）＋一键跑（POST /api/definitions/{id}/test，
+           sys.lifecycle 两段式：tester 跑→registry 写回 results.json）＋失败详情四项
+           （suites[].failures[]：input/expected/actual/diff）；测试相位按钮开面板；
+           Esc 独立分支收起（先于四对话框链，链序不破） -->
+      <div id="ds-test-dialog" class="ds-pane hidden" role="region" aria-label="测试面板">
+        <div class="ds-dialog-head"><b>测试面板（八层）</b>
+          <button type="button" data-ds-test-close="1">关闭</button></div>
+        <div id="ds-test-layers" class="ds-test-layers"></div>
+        <div class="ds-dialog-row">
+          <select id="ds-test-defs" aria-label="选择定义"></select>
+          <button type="button" data-ds-test-run="1">一键跑</button>
+          <span id="ds-test-msg" class="ds-dialog-msg"></span>
+        </div>
+        <div id="ds-test-results" class="ds-test-results"></div>
+      </div>
+      <!-- 任务 11（P1-11 审查 H12:301 / §3.10:179-187；任务 14 迁内嵌面板）：审查视图。
+           三栏数据面（GET /api/definitions/{id}/diff——定义 diff 字段级可评论 / 生成 diff 产物哈希只读 /
+           风险标记四类高亮：state 迁移/流契约变更/定时变更/模块开关变更）＋测试结果同屏
+           （record.testResults）＋操作行四决策（doc D §3.10:185 批准/拒绝/要求修改/指派；
+           POST /api/definitions/{id}/review——sys.lifecycle→registry 唯一写者落记录留痕）；
+           协作页签（collab）与审计页签（audit）取同源数据；Esc 独立分支收起（先于测试面板分支） -->
+      <div id="ds-review-dialog" class="ds-pane hidden" role="region" aria-label="审查视图">
+        <div class="ds-dialog-head"><b>审查视图</b>
+          <button type="button" data-ds-review-close="1">关闭</button></div>
+        <div class="ds-dialog-row">
+          <select id="ds-review-defs" aria-label="选择定义"></select>
+          <span id="ds-review-head" class="ds-dialog-msg"></span>
+        </div>
+        <div class="ds-review-cols">
+          <div id="ds-review-defdiff" class="ds-review-col" aria-label="定义 diff"></div>
+          <div id="ds-review-artifacts" class="ds-review-col" aria-label="生成 diff"></div>
+          <div id="ds-review-risks" class="ds-review-col" aria-label="风险标记"></div>
+        </div>
+        <div id="ds-review-tests" class="ds-review-tests"></div>
+        <div class="ds-dialog-row ds-review-actions">
+          <button type="button" data-ds-review-act="approve">批准</button>
+          <button type="button" data-ds-review-act="reject">拒绝</button>
+          <button type="button" data-ds-review-act="request_changes">要求修改</button>
+          <button type="button" data-ds-review-act="assign">指派</button>
+          <button type="button" data-ds-review-task>转任务</button><!-- 任务 3 H33：审查批注→协作任务（/api/collab/tasks） -->
+          <input id="ds-review-assignee" type="text" placeholder="指派给…" aria-label="指派对象">
+          <input id="ds-review-comment" type="text" placeholder="批注（可空）" aria-label="审查批注">
+          <span id="ds-review-msg" class="ds-dialog-msg"></span>
+        </div>
+        <div id="ds-review-history" class="ds-review-history"></div>
+      </div>
+      <div id="ds-bottom-body"></div>
+    </nav>
+    <footer class="ds-status">
+      <span id="ds-status-zoom">100%</span>
+      <span id="ds-status-pos">x — · y —</span>
+      <span id="ds-status-sel">未选中</span>
+      <span id="ds-status-check">未校验</span>
+      <span id="ds-status-count">节点 0 · 边 0</span>
+      <!-- 任务 12：状态栏新增两段——dirty（每次 dsPushUndo 置位「● 未保存」；保存/应用/发布成功清零「已保存」）
+           与 depth（DSL 复合体最大嵌套深度：顶层体=1、子体=父+1、空=0；dsRefreshAll 更新） -->
+      <span id="ds-status-dirty">已保存</span>
+      <span id="ds-status-depth">深度 0</span>
+      <!-- 任务 12（P12/H30/D-12，doc D:74）：状态栏前三指示——引擎不变/定时器唯一/无第二通道
+           （GET /api/status engine_integrity/timer_heap_count/telemetry_single_channel 三字段；
+           序遵 D:74 居任务 7 四项之前；A:297 引擎行数常数·基线活算、A:306 唯一定时器机制、
+           A:300 无第二通道·遥测自检；dsStatusRefresh 渲染，占位「—」待首拉） -->
+      <span id="ds-status-engine">引擎 —</span>
+      <span id="ds-status-timer">定时器 —</span>
+      <span id="ds-status-channel">通道 —</span>
+      <!-- 任务 7（P1-7）：状态栏绑定四项（doc D H20:309——校验/测试/生成哈希/发布状态；
+           GET /api/status 各读唯一真实源，dsStatusRefresh 刷新 text 字段；占位「—」待首拉） -->
+      <span id="ds-status-validation">校验 —</span>
+      <span id="ds-status-tests">测试 —</span>
+      <span id="ds-status-genhash">生成 —</span>
+      <span id="ds-status-publish">发布 —</span>
+    </footer>
+    <!-- 任务 12：YAML 双向对话框（#designer 层内、初始收起 hidden；导出=POST /api/designer/yaml
+         {direction:"to_yaml", dsl} 回填文本域；导入=confirm「将用 YAML 解析出的 DSL 覆盖当前草稿」后
+         POST {direction:"from_yaml", yaml} 取响应 dsl → dsAdoptDesign（可撤销）→ 自动 dsValidate；
+         Esc 关闭链序先于命令面板与清选链） -->
+    <div id="ds-yaml-dialog" class="ds-dialog hidden" role="dialog" aria-label="YAML 双向转换">
+      <div class="ds-dialog-head"><b>YAML 双向转换</b>
+        <button type="button" data-ds-yaml-close="1">关闭</button></div>
+      <textarea id="ds-yaml-text" spellcheck="false" placeholder="导出后此处为当前草稿 YAML；粘贴 YAML 后点「从 YAML 导入」"></textarea>
+      <div class="ds-dialog-foot">
+        <button type="button" data-ds-yaml-act="to">导出 YAML</button>
+        <button type="button" data-ds-yaml-act="from">从 YAML 导入</button>
+        <span id="ds-yaml-msg" class="ds-dialog-msg"></span>
+      </div>
+    </div>
+    <!-- 任务 14（P14/H34/D-53）：发布/回滚、发布向导、生成、测试面板、审查视图五容器已迁
+         nav.ds-bottom 内嵌面板区（.ds-pane 常驻、页签切换；本区原浮动 .ds-dialog 形制移除——
+         零弹窗零跳转，doc D §4.1-4.7；.ds-dialog 记账域余 #ds-yaml-dialog＋#ds-mig-dialog） -->
+    <!-- v3-7 任务 5（P5/H13）发布向导样式：红色阻断 ds-pubwiz-blocked（doc D:194
+         门禁未过红色阻断＋逐项定位）／通过 ds-pubwiz-pass／六步条 on 态；
+         本块内联（style.css 不动——向导自包含） -->
+    <style>
+      #ds-pub-wizard .ds-pubwiz-blocked { color: #b91c1c; background: #fee2e2; border-left: 3px solid #b91c1c; padding: 4px 8px; margin: 4px 0; }
+      #ds-pub-wizard .ds-pubwiz-pass { color: #166534; background: #dcfce7; padding: 4px 8px; margin: 4px 0; }
+      #ds-pub-wizard .ds-pubwiz-steps { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 6px 0; }
+      #ds-pub-wizard .ds-pubwiz-step { padding: 2px 8px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 12px; color: #6b7280; }
+      #ds-pub-wizard .ds-pubwiz-step.on { background: #1f2937; color: #fff; border-color: #1f2937; }
+      #ds-pub-wizard .ds-pubwiz-body { max-height: 260px; overflow: auto; }
+      #ds-pub-wizard .ds-pubwiz-row { padding: 3px 0; }
+      #ds-pub-wizard .ds-pubwiz-foot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+    </style>
+    <!-- v3-7 任务 5（P5/H13）发布向导（六步）：容器已迁 nav.ds-bottom 内嵌面板区（任务 14；
+         上方样式块为向导专属内联样式（id 选择器全局，位置无关，留此——style.css 零改动）） -->
+    <!-- v6.0 H11 生成面板：容器已迁 nav.ds-bottom 内嵌面板区（任务 14） -->
+    <!-- 任务 9（P1-9 迁移向导）：三栏迁移向导对话框（#designer 层内、初始收起
+         hidden；记录模式横幅「迁移向导」入口，绑 DS_INSP.record 真实定义记录：
+         载入 version/state.schema/state.sample）。三栏＝旧 schema（现行
+         state.schema 只读）→ 迁移脚本（steps JSON 数组，词汇表
+         add_field/remove_field/rename_field/set_default，每操作幂等安全）→ 新
+         schema（目标 state.schema，实时校验非法即标红 doc D :133）；回放测试＝
+         POST /api/designer/migration-trial {steps, snapshot} 快照重放实测两次应
+         用比对验幂等（A19，纯试算不落盘）；应用迁移＝迁移脚本走
+         POST /api/definitions/{id}/migrations（sys.lifecycle 管线，A19 审计）＋
+         PATCH 记录新 version/state.schema（乐观锁）；Esc 关闭链序同生成对话框 -->
+    <div id="ds-mig-dialog" class="ds-dialog ds-dialog-wide hidden" role="dialog" aria-label="迁移向导">
+      <div class="ds-dialog-head"><b>迁移向导 <span id="ds-mig-id" class="ds-mig-id">—</span></b>
+        <button type="button" data-ds-mig-close="1">关闭</button></div>
+      <div class="ds-mig-ver">
+        <label>版本</label>
+        <span id="ds-mig-from" class="ds-mig-ro">—</span>
+        <span class="ds-mig-arrow" aria-hidden="true">→</span>
+        <input id="ds-mig-to" type="text" placeholder="2.0.0（语义化 X.Y.Z）" autocomplete="off" spellcheck="false" aria-label="目标版本">
+        <span class="ds-mig-err" data-ds-mig-err="to"></span>
+      </div>
+      <div class="ds-mig-cols">
+        <div class="ds-mig-col">
+          <label for="ds-mig-old">旧 schema（现行 state.schema · 只读）</label>
+          <textarea id="ds-mig-old" readonly spellcheck="false"></textarea>
+        </div>
+        <div class="ds-mig-col">
+          <label for="ds-mig-steps">迁移脚本（steps JSON 数组）</label>
+          <textarea id="ds-mig-steps" spellcheck="false" data-ds-mig-json="steps" aria-label="迁移脚本"></textarea>
+          <span class="ds-mig-err" data-ds-mig-err="steps"></span>
+        </div>
+        <div class="ds-mig-col">
+          <label for="ds-mig-new">新 schema（目标 state.schema · 可编辑）</label>
+          <textarea id="ds-mig-new" spellcheck="false" data-ds-mig-json="schema" aria-label="新 schema"></textarea>
+          <span class="ds-mig-err" data-ds-mig-err="schema"></span>
+        </div>
+      </div>
+      <div class="ds-mig-snaprow">
+        <label for="ds-mig-snap">快照样本（回放用状态快照 · 可编辑 JSON · 默认取 state.sample，缺省 {}）</label>
+        <textarea id="ds-mig-snap" class="ds-mig-snap" spellcheck="false" data-ds-mig-json="snap" aria-label="快照样本"></textarea>
+        <span class="ds-mig-err" data-ds-mig-err="snap"></span>
+      </div>
+      <div class="ds-dialog-row">
+        <button type="button" data-ds-mig-act="replay">回放测试</button>
+        <button type="button" data-ds-mig-act="apply">应用迁移</button>
+        <span id="ds-mig-msg" class="ds-dialog-msg"></span>
+      </div>
+      <pre id="ds-mig-result" class="ds-mig-result">尚未回放：编写迁移脚本后点「回放测试」（快照重放验证迁移幂等）</pre>
+    </div>
+    <!-- 任务 10（P1-10 测试面板 H10）：容器已迁 nav.ds-bottom 内嵌面板区（任务 14） -->
+    <!-- 任务 11（P1-11 审查 H12:301 / §3.10:179-187）：审查视图容器已迁 nav.ds-bottom
+         内嵌面板区（任务 14）；相位「审查」开（dsReviewOpen→审查页签） -->
+    <!-- 任务 10d：命令面板（#designer 层内、初始收起 hidden；Ctrl/Cmd+K/顶栏按钮开关；
+         搜索过滤命令名/分组（不分大小写），↑↓ 移动高亮，Enter/点击执行后自动关闭，
+         Esc 优先关面板不清选择） -->
+    <div id="ds-palette" class="ds-palette hidden" role="dialog" aria-label="命令面板">
+      <input id="ds-palette-q" type="text" placeholder="搜索命令 / 分组…" autocomplete="off" spellcheck="false" aria-label="搜索命令">
+      <div id="ds-palette-list" class="ds-palette-list" role="listbox"></div>
+    </div>
+  </section>
+
+  <!-- M5：图例与帮助浮层，数据来自 /api/graph，不新增数据通道 -->
+  <section id="legend" class="overlay hidden" aria-label="图例"></section>
+  <section id="help" class="overlay hidden" aria-label="交互帮助">
+    <div class="overlay-head"><span>交互帮助</span><button type="button" data-close="help">关闭</button></div>
+    <div class="overlay-body">
+      <div class="hint-row"><b>空格</b><span>暂停 / 继续（暂停时所有动画冻结，单步仍可用）</span></div>
+      <div class="hint-row"><b>Ctrl / Alt + 滚轮</b><span>在画布上调速，不改变布局</span></div>
+      <div class="hint-row"><b>点击卡片</b><span>选中统一体，高亮上下游连线，并在 BodyInspector 显示详情</span></div>
+      <div class="hint-row"><b>悬停卡片</b><span>查看订阅/产出、业务 stats 与定时器摘要 tooltip</span></div>
+      <div class="hint-row"><b>点击事件</b><span>展开信封并追踪该事件的完整链路（顶部事件链路动画）</span></div>
+      <div class="hint-row"><b>点击定时项</b><span>定位到卡片定时器环并高亮</span></div>
+      <div class="hint-row"><b>动效 开/关</b><span>视觉/状态分界：只冻结动画与粒子，遥测与回测状态照常推进</span></div>
+      <div class="hint-row"><b>调试视图 开/关</b><span>顶栏按钮隐藏/显示开发者侧栏（⓪ 0.3 生产可关）；URL 带 ?debug=0 或 ?debug=1 一次性设定并记忆，生产部署可链接级默认关</span></div>
+      <div class="hint-row"><b>原始边界开关</b><span>消除记录区「原始视图/消除视图」芯片（VU-19/V5-7）：原始视图在画布重现被消除容器的原始虚线框与原始进出边</span></div>
+      <div class="hint-row"><b>引擎抽象框</b><span>主画布顶部「⚡ 引擎 Engine.iterate」框（S4）：箭头指向顶层激活卡片（iterate 只调顶层 fn，未激活占位不画），随迭代推进闪烁；卡片顶部显示唯一签名 (S_b×ℰ)→(S_b×ℰ)</span></div>
+      <div class="hint-row"><b>点击快照行</b><span>按 body_id 查看 state 字节（文本或十六进制）</span></div>
+      <div class="hint-row"><b>点击复合卡片</b><span>折叠态父体在卡内展开子体；图配置粒度按钮切换全局折叠/展开</span></div>
+      <div class="hint-row"><b>端口标记</b><span>卡片顶/底边小标记=输入/输出端口（色=schema）：环形=TimerIn、收敛=PoolWrite、发散=PoolRead；红色虚线=端口匹配失败，悬停连线看 E-PORT 错误码</span></div>
+      <div class="hint-row"><b>卡片四区</b><span>VU-01 四区完整：顶部（名/角色/唯一签名）＋中部六槽摘要 L/E/C/B/S/V（与 SixSlotViewer 同源）＋下部五段流程 收/路/调/算/发（当前段随迭代高亮）＋边缘端口（顶入/底出）；悬停各区看注解，图例「卡片四区」有分区说明（任务 17 缺口 4 合并收口）</span></div>
+      <div class="hint-row"><b>操作台按钮</b><span>切换图/导入行情/运行回测/运行测试/落盘快照/设计/演示，全部点击完成</span></div>
+      <div class="hint-row"><b>落盘快照</b><span>按 body_id 落盘当前 StateStore（队列/堆/递归/快照四芯片实时反映 monitor 遥测）</span></div>
+      <div class="hint-row"><b>双进程</b><span>POST /api/xproc 启停双进程分区：proc_a/proc_b 两进程锁步推进，跨进程连线断点标 ══╳══；运行中不可落盘/注入故障</span></div>
+      <div class="hint-row"><b>注入故障</b><span>POST /api/fault 对所选统一体注入异常或超时故障，连续 3 次失败自动隔离（红色脉冲卡），清除后重新挂载恢复</span></div>
+    </div>
+  </section>
+
+  <!-- M5：卡片悬停 tooltip -->
+  <div id="tooltip" class="tooltip hidden"></div>
+
+  <script src="/ops.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
