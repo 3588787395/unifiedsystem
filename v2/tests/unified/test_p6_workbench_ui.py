@@ -1,6 +1,7 @@
 """P6：真实浏览器端到端（Chromium/Playwright）：自由设计工作台真实配置→校验→运行→编辑→发布→回滚。"""
 from __future__ import annotations
 
+import time
 from pathlib import Path
 
 import pytest
@@ -80,9 +81,12 @@ def test_real_chromium_workbench_run_edit_publish_rollback_and_canvas(tmp_path):
             page.click(".card")
             page.fill("#inp-limit", "3")
             page.click("#btn-apply")
-            page.wait_for_function(f"document.querySelector('#status').textContent.includes('{session.state()['validation']['plan_hash'][:10]}')")
+            deadline = time.time() + 10.0
+            while time.time() < deadline and session.state()["validation"]["plan_hash"] == old_hash:
+                page.wait_for_timeout(50)
             assert session.state()["validation"]["ok"] is True
             assert session.state()["validation"]["plan_hash"] != old_hash
+            page.wait_for_function(f"document.querySelector('#status').textContent.includes('{session.state()['validation']['plan_hash'][:10]}')")
 
             # 3) 非法参数（limit=0）被真实编译拒绝，状态栏显示校验失败
             page.fill("#inp-limit", "0")

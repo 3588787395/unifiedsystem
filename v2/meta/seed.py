@@ -54,14 +54,40 @@ def generate_l1(seed: dict[str, Any] | None = None) -> dict[str, Any]:
 
 
 def generate_l1_prime(l1: dict[str, Any]) -> dict[str, Any]:
-    """B2：L1 使用自身 generator.selfTemplate 生成新版本 L1'（行为字段保持不变）。"""
-    nxt = copy.deepcopy(l1)
-    bump = int((l1.get("generator") or {}).get("selfTemplate", {}).get("revision_bump", 1))
-    rev = int((nxt.get("generator") or {}).get("revision", 1)) + bump
+    """B2：由 L1 自身 generator.selfTemplate.shell 经自身 bodyTemplate 装配生成 L1'。
+
+    不再复制 l1 后只改版本号：L1' 的 state/fn/subscribe/produce/timer/ui/contract
+    全部来自 L1 配置中的自模板壳，再经 L1 的 render_generated_body 归一模块开关，
+    版本元数据由 selfTemplate.revision_bump 声明式计算。
+    """
+    generator = l1.get("generator") if isinstance(l1.get("generator"), dict) else {}
+    self_tpl = generator.get("selfTemplate") if isinstance(generator.get("selfTemplate"), dict) else {}
+    shell = self_tpl.get("shell")
+    if not isinstance(shell, dict) or not shell:
+        raise ValueError("L1 缺 generator.selfTemplate.shell，不能自生成 L1'")
+    body = copy.deepcopy(shell)
+    body["id"] = l1.get("id")
+    body["role"] = l1.get("role")
+    body["version"] = l1.get("version")
+    body["modules"] = copy.deepcopy(l1.get("modules") or {})
+    body["generator"] = copy.deepcopy(generator)
+    nxt = render_generated_body(l1, body)
+    bump = int(self_tpl.get("revision_bump", 1))
+    rev = int(generator.get("revision", 1)) + bump
     nxt["generator"]["revision"] = rev
     major, _, rest = str(l1.get("generator_version", "1.0.0")).partition(".")
-    nxt["generator_version"] = f"{major}.{rest or '0'}.{rev}"
+    fmt = str(self_tpl.get("version_format") or "major.minor.patch")
+    if fmt == "major.minor.patch":
+        nxt["generator_version"] = f"{major}.{rest or '0'}.{rev}"
+    else:
+        nxt["generator_version"] = f"{rev}.0.0"
     nxt["derived_from"] = "L1"
+    nxt["seed_version"] = l1.get("seed_version", "L0")
+    nxt["skeleton"] = copy.deepcopy(l1.get("skeleton") or [])
+    # 自生成结果必须经 L1 自描述 schema 校验；不通过即拒绝，不产出半成品 L1'
+    errs = validate_with_schema(derive_config_schema(l1), {k: v for k, v in nxt.items() if k != "derived_from"})
+    if errs:
+        raise ValueError("L1' 自描述校验失败: " + "; ".join(errs))
     return nxt
 
 
@@ -85,13 +111,62 @@ def render_generated_body(meta_def: dict[str, Any], body: dict[str, Any]) -> dic
     return out
 
 
+def _execute_generated_config(meta_def: dict[str, Any], cfg: dict[str, Any],
+                              bodies: list[dict[str, Any]]) -> dict[str, Any]:
+    """把 L1/L1' 生成的统一体定义真实送进 compile_plan → install_plan → Engine 执行。
+
+    返回 plan_hash 与每个运行体在投递一个样本后的真实快照字节哈希；若配置本身
+    不满足编译/运行约束，则如实返回 errors，由产物哈希携带，绝不伪造执行摘要。
+    """
+    from ..core.compiler import compile_plan
+    from ..core.program_runtime import install_plan
+    from ..engine.bus import Bus
+    from ..engine.engine import Engine, dispatch
+    from ..engine.snapshot import SnapshotStore
+    from ..engine.timer import TimerHeap
+    from ..resources.program_loader import ProgramLibrary
+    programs = Path(__file__).resolve().parent.parent / "resources" / "programs"
+    streams = {}
+    for row in cfg.get("streams") or []:
+        if isinstance(row, dict) and row.get("name"):
+            streams[str(row["name"])] = {k: copy.deepcopy(v) for k, v in row.items() if k != "name"}
+    try:
+        plan = compile_plan(bodies, streams=streams)
+        library = ProgramLibrary(programs)
+        clock = [0.0]
+        eng = Engine(Bus(), TimerHeap(), SnapshotStore(), lambda: clock[0])
+        installed = install_plan(eng, plan, library, streams=streams)
+        if "in" in streams:
+            eng.publish("in", eng._envelope("Event", "sample", "bootstrap", {"value": 1}, clock[0]))
+            dispatch(eng, max_rounds=32, tick=False)
+        runtime = {bid: hashlib.sha256(body.snapshot_bytes()).hexdigest()
+                   for bid, body in sorted(installed.items())}
+        return {"ok": True, "plan_hash": plan.plan_hash,
+                "units": sorted(installed), "runtime_state_hash": runtime, "errors": []}
+    except Exception as exc:
+        return {"ok": False, "plan_hash": None, "units": [], "runtime_state_hash": {},
+                "errors": [f"{type(exc).__name__}: {exc}"]}
+
+
 def generate_artifact(meta_def: dict[str, Any], cfg: dict[str, Any]) -> dict[str, Any]:
-    """L1/L1' 对同一配置产出：事件（渲染帧/生成事件）+ 定义 + 产物哈希。"""
+    """L1/L1' 对同一配置产出：元定义行为投影 + 渲染事件 + 定义 + 真实执行摘要 + 哈希。"""
     state, events = meta_fn(None, [{"kind": "ConfigChanged", "payload": {"config": cfg, "change_id": "b3"}}])
     bodies = [render_generated_body(meta_def, b) for b in cfg.get("bodies") or [] if isinstance(b, dict)]
-    artifact = {"events": events, "definitions": bodies, "index": state.get("index")}
+    execution = _execute_generated_config(meta_def, cfg, bodies)
+    meta_view = {
+        "id": meta_def.get("id"), "role": meta_def.get("role"),
+        "state": copy.deepcopy(meta_def.get("state")), "fn": meta_def.get("fn"),
+        "subscribe": copy.deepcopy(meta_def.get("subscribe")),
+        "produce": copy.deepcopy(meta_def.get("produce")),
+        "timer": copy.deepcopy(meta_def.get("timer")),
+        "ui": copy.deepcopy(meta_def.get("ui")),
+        "modules": copy.deepcopy(meta_def.get("modules")),
+        "behavior_signature": behavior_signature(meta_def),
+    }
+    artifact = {"meta_definition": meta_view, "events": events, "definitions": bodies,
+                "index": state.get("index"), "execution": execution}
     digest = hashlib.sha256(json.dumps(artifact, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
-    return {"artifact": artifact, "hash": digest}
+    return {"artifact": artifact, "hash": digest, "execution": execution}
 
 
 def derive_config_schema(meta_def: dict[str, Any]) -> dict[str, Any]:

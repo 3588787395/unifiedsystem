@@ -39,6 +39,11 @@ BANNED_BUSINESS = re.compile(
     r"codegen_templates|operators\.factory|RESOURCE_SCHEMAS|AUX_SCHEMAS|exec\(compile\()")
 META_FORBIDDEN_IMPORTS = re.compile(
     r"(from\s+\.+seal|import\s+.*\bseal\b|from\s+\.+ui|import\s+.*\bui\b|meta\.codegen|codegen)")
+# meta 允许的 seal 规则层依赖白名单：仅装配期模块开关归一与手写逃生口审批规则，逐项固定登记
+META_SEAL_ALLOWED = {
+    ("v2/meta/assemble.py", "..seal.formation"),
+    ("v2/meta/config_loader.py", "..seal.escape_gate"),
+}
 ENGINE_FORBIDDEN = {
     "state_schema_parse": re.compile(r"apply_transition|check_transition|state_transition|state\.schema|get\(['\"]state['\"]\)"),
     "observer": re.compile(r"record_op|finalize_batch|record_publish"),
@@ -50,6 +55,7 @@ BEHAVIOR_CATEGORIES = {
     "replay": ["v2/tests/unified/test_p5_test_body.py", "v2/tests/unified/test_p2_snapshot_migration.py"],
     "timer": ["v2/tests/unified/test_p2_timer.py", "v2/tests/unified/test_p5_protocol_bodies.py"],
     "delete_check": ["v2/tests/unified/test_p5_test_body.py", "v2/tests/unified/test_p5_protocol_bodies.py"],
+    "deletion_types": ["v2/tests/unified/test_p5_test_body.py"],
     "four_entry": ["v2/tests/unified/test_p5_four_entry.py"],
     "ui_e2e": ["v2/tests/unified/test_p6_workbench_ui.py", "v2/tests/unified/test_p6_human_interface.py",
                "v2/tests/unified/test_p6_sync_and_completion.py", "v2/tests/unified/test_p6_protocol_runtime_integration.py"],
@@ -58,6 +64,8 @@ DELETED_REQUIRED_ABSENT = [
     "v2/resources/codegen_templates.py",
     "v2/resources/behavior_catalog.json",
     "v2/resources/operators.py",
+    "v2/config-unfolded",
+    "v2/systems/trading-life",
     "v2/pipeline.py",
     "v2/growth.py",
     "v2/runtime/spawn.py",
@@ -349,9 +357,18 @@ def run_core_boundary(root: Path = ROOT) -> dict[str, Any]:
     if meta_dir.exists():
         for mp in sorted(meta_dir.glob("*.py")):
             mt = mp.read_text(encoding="utf-8")
+            rel_mp = mp.relative_to(root).as_posix()
             meta_total += len(mt.splitlines())
             if "legacy_meta_surface" in mt:
                 failures.append(f"meta 仍引用旧 legacy 表面: {mp.name}")
+            # N5：forbidden-import 检查覆盖全部 meta 实现文件；seal 仅允许固定规则层白名单
+            for m in re.finditer(r"^\s*(?:from|import)\s+([^\s]+)", mt, flags=re.M):
+                mod = m.group(1)
+                if re.search(r"(?:^|\.)seal(?:$|\.)", mod):
+                    if (rel_mp, mod) not in META_SEAL_ALLOWED:
+                        failures.append(f"{rel_mp} 越界 seal 依赖（不在规则层白名单）: {mod}")
+                if re.search(r"(?:^|\.)ui(?:$|\.)", mod) or "codegen" in mod:
+                    failures.append(f"{rel_mp} 越界 ui/codegen 依赖: {mod}")
         checks.append({"name": "meta_total_lines", "lines": meta_total})
         if meta_total > 4200:
             failures.append(f"v2/meta 总行数 {meta_total} 超过 4200")
@@ -359,7 +376,8 @@ def run_core_boundary(root: Path = ROOT) -> dict[str, Any]:
             failures.append("旧 legacy_meta_surface.py 仍存在")
     # 扩大边界/禁词/拼接规避扫描到 meta/seal/ui/resources（核心白名单之外的真实活动代码）
     scanned = 0
-    for rel_dir in ("v2/core", "v2/engine", "v2/meta", "v2/seal", "v2/ui", "v2/resources"):
+    for rel_dir in ("v2/core", "v2/engine", "v2/meta", "v2/seal", "v2/ui", "v2/resources",
+                    "v2/systems", "v2/config-unfolded"):
         d = root / rel_dir
         if not d.exists():
             continue
@@ -447,13 +465,22 @@ def run_artifact_hash(root: Path = ROOT) -> dict[str, Any]:
                         failures.append(f"artifact-hash 活动产物缺失当前配置生成物: {expected_name}")
                     if stale:
                         failures.append(f"artifact-hash 存在过期或被手改生成物: {stale}")
+                    verifier = ProgramMeta(cfg, programs_dir=programs)
+                    loaded_ok = verifier.verify_artifact(root / "v2" / "artifacts" / expected_name)
+                    if not loaded_ok.get("ok"):
+                        failures.append(f"artifact-hash 落盘产物重新加载校验失败: {loaded_ok.get('errors')}")
                     tampered = on_disk[:-1] + (b" " if on_disk[-1:] != b" " else b"\n")
-                    if hashlib.sha256(tampered).hexdigest() == sha:
-                        failures.append("artifact-hash 手改探测失效")
+                    tampered_path = Path(td) / ("tampered-" + expected_name)
+                    tampered_path.write_bytes(tampered)
+                    tamper_result = verifier.verify_artifact(tampered_path)
+                    if tamper_result.get("ok"):
+                        failures.append("artifact-hash 实际改写落盘产物后重新加载未被拒绝")
                     checks.append({"name": "real_plan_artifact", "file": expected_name,
                                    "artifact_hash": sha, "bytes": len(on_disk),
                                    "regenerated_equal": on_disk == exp_bytes,
-                                   "tamper_detected": hashlib.sha256(tampered).hexdigest() != sha})
+                                   "reload_verify_ok": bool(loaded_ok.get("ok")),
+                                   "tamper_disk_rejected": not bool(tamper_result.get("ok")),
+                                   "tamper_errors": tamper_result.get("errors")})
         except Exception as exc:
             failures.append(f"artifact-hash 真实生成链路异常: {type(exc).__name__}: {exc}")
     return _finish("artifact-hash", checks, failures)

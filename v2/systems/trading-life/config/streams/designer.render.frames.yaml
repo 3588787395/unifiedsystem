@@ -1,8 +1,0 @@
-name: designer.render.frames
-schema: RenderFrame
-payloadSemantics: snapshot
-partitionKey: designer
-backpressure: drop
-capacity: 4096
-topologyRole: bypass_observer
-topologyReason: "设计器渲染帧由 Workbench 经总线观测窗口读回（不设统一体消费者），属旁路观察者输出"

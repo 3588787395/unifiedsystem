@@ -748,6 +748,7 @@ requirements:
   - v2/tests/unified/test_p5_test_body.py::test_snapshot_restore_test_body_state_and_meta_test_observes_test_results
   - v2/tests/unified/test_p5_test_body.py::test_all_twelve_test_classes_have_declared_result_kinds
   - v2/tests/unified/test_p5_test_body.py::test_missing_six_test_classes_execute_real_behavior_cases
+  - v2/tests/unified/test_p5_test_body.py::test_delete_top_level_producer_and_expanded_child_keep_remaining_running
   status: implemented
   expected_observable: 注入样例经目标输出由 TestBody 判定通过并产出 TestResultEvent/ReportEvent，白盒与快照/回放检查通过，删除检验负向产出 ProblemEvent
   assertion_evidence:
@@ -783,6 +784,16 @@ requirements:
     assertion: result['passed'] is True and result['result_kind'] == TEST_CLASS_RESULT[cls]
   - test_id: v2/tests/unified/test_p5_test_body.py::test_missing_six_test_classes_execute_real_behavior_cases
     assertion: tb.state['coverage']['classes'][cls] >= 1
+  - test_id: v2/tests/unified/test_p5_test_body.py::test_missing_six_test_classes_execute_real_behavior_cases
+    assertion: "result['actual']['assertion_kind'] == assertion_kinds[cls]"
+  - test_id: v2/tests/unified/test_p5_test_body.py::test_missing_six_test_classes_execute_real_behavior_cases
+    assertion: "result['passed'] is False and result['result_kind'] == TEST_CLASS_RESULT[cls]"
+  - test_id: v2/tests/unified/test_p5_test_body.py::test_delete_top_level_producer_and_expanded_child_keep_remaining_running
+    assertion: "eng.bodies['top.b'].state['L']['count'] == 2"
+  - test_id: v2/tests/unified/test_p5_test_body.py::test_delete_top_level_producer_and_expanded_child_keep_remaining_running
+    assertion: "sink.state['n'] == 2"
+  - test_id: v2/tests/unified/test_p5_test_body.py::test_delete_top_level_producer_and_expanded_child_keep_remaining_running
+    assertion: "eng.bodies['parent.root'].state['L']['count'] == 4"
 - requirement_id: RQ-DOC-TEXT-20261107-12DA4C
   doc: docs/deepseek_text_20261107_12da4c.txt
   line_start: 167
@@ -1339,6 +1350,12 @@ requirements:
     assertion: any(('ui' in e for e in validate_with_schema(schema, bad)))
   - test_id: v2/tests/unified/test_p5_meta_bootstrap.py::test_b4_schema_self_describes_l1_validates_reconfig_and_reports_layers
     assertion: any(('modules' in e for e in validate_with_schema(schema, bad2)))
+  - test_id: v2/tests/unified/test_p5_meta_bootstrap.py::test_seed_core_under_800_lines_generates_l1_and_l1_prime
+    assertion: "l1p['derived_from'] == 'L1' and l1p['state'] == l1['state'] and (l1p['fn'] == l1['fn'])"
+  - test_id: v2/tests/unified/test_p5_meta_bootstrap.py::test_b3_l1_vs_l1_prime_behavior_equal_on_20_configs
+    assertion: "base_art['execution']['ok'] is True and base_art['execution']['units'] == ['v0']"
+  - test_id: v2/tests/unified/test_p5_meta_bootstrap.py::test_b3_l1_vs_l1_prime_behavior_equal_on_20_configs
+    assertion: "mut_art['execution']['ok'] is True and mut_art['hash'] != base_art['hash']"
 - requirement_id: RQ-DOC-TXT-20261209-59EF69
   doc: docs/deepseek_txt_20261209_59ef69.txt
   line_start: 32
@@ -1926,6 +1943,9 @@ requirements:
   - v2/tests/unified/test_p5_four_entry.py::test_definition_api_rejects_skip_ai_forbidden_and_direct_publish
   - v2/tests/unified/test_p5_four_entry.py::test_definition_change_reports_diff_impact_risks_and_post_publish_edit_opens_new_draft
   - v2/tests/unified/test_p5_four_entry.py::test_cli_terminal_and_legacy_worker_all_route_through_definition_api
+  - v2/tests/unified/test_p3_program_meta.py::test_verify_artifact_detects_on_disk_tamper_and_stale
+  - v2/tests/unified/test_p5_four_entry.py::test_audit_timeline_persists_across_sessions_and_replays
+  - v2/tests/unified/test_p5_test_body.py::test_delete_top_level_producer_and_expanded_child_keep_remaining_running
   status: implemented
   assertion_evidence:
   - test_id: v2/tests/unified/test_p3_program_meta.py::test_g1_to_g6_pipeline_renders_deterministic_json_and_real_engine_test
@@ -1984,6 +2004,16 @@ requirements:
     assertion: out1['lifecycle']['state'] == 'Published'
   - test_id: v2/tests/unified/test_p5_four_entry.py::test_cli_terminal_and_legacy_worker_all_route_through_definition_api
     assertion: all((a['source'] == 'cli' for a in out1['lifecycle']['history']))
+  - test_id: v2/tests/unified/test_p3_program_meta.py::test_verify_artifact_detects_on_disk_tamper_and_stale
+    assertion: "tampered['ok'] is False and tampered['errors']"
+  - test_id: v2/tests/unified/test_p3_program_meta.py::test_verify_artifact_detects_on_disk_tamper_and_stale
+    assertion: "stale['ok'] is False and any(('不一致' in e for e in stale['errors']))"
+  - test_id: v2/tests/unified/test_p5_four_entry.py::test_audit_timeline_persists_across_sessions_and_replays
+    assertion: "rep['replayed_from'] == str(audit_file)"
+  - test_id: v2/tests/unified/test_p5_four_entry.py::test_audit_timeline_persists_across_sessions_and_replays
+    assertion: "rep['rows'] and rep['rows'][-1]['detail'].get('reason') == 'audit persist'"
+  - test_id: v2/tests/unified/test_p5_test_body.py::test_delete_top_level_producer_and_expanded_child_keep_remaining_running
+    assertion: "'child.expanded' not in eng.bodies and 'child.expanded' not in eng.bus.subscribers('in')"
 - requirement_id: RQ-UI-REAL-WORKBENCH-001
   doc: docs/deepseek_txt_20261123_2962bd.txt
   line_start: 16
@@ -2039,6 +2069,8 @@ requirements:
     assertion: '''ConfigTransaction'' in wb_src and ''WorkbenchSession'' in wb_src'
   - test_id: v2/tests/unified/test_p4_resource_declarative_boundary.py::test_legacy_business_generators_deleted_and_gates_pass
     assertion: not (ROOT / rel).exists()
+  - test_id: v2/tests/unified/test_p4_resource_declarative_boundary.py::test_legacy_business_generators_deleted_and_gates_pass
+    assertion: "'sdk.trade.account' not in lib.keys() and 'sdk.workbench.canvas' not in lib.keys()"
   - test_id: v2/tests/unified/test_p4_resource_declarative_boundary.py::test_workbench_rejects_behavior_kind_and_checks_declarative_resources
     assertion: errs and errs[0].startswith('CFG-BEHAVIOR-REMOVED')
   - test_id: v2/tests/unified/test_p4_resource_declarative_boundary.py::test_workbench_rejects_behavior_kind_and_checks_declarative_resources

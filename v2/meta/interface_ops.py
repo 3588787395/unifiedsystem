@@ -19,11 +19,36 @@ def _body_summary(body: dict[str, Any]) -> dict[str, Any]:
 
 class InterfaceOpsMixin:
     # ---------------- 撤销重做（按候选目录整树快照） ----------------
+    def _audit_file(self) -> Path:
+        return Path(self.config_dir).parent / ".workbench" / "audit-timeline.jsonl"
+
+    def _load_persisted_audit(self) -> list[dict[str, Any]]:
+        path = self._audit_file()
+        if not path.exists():
+            return []
+        rows: list[dict[str, Any]] = []
+        try:
+            for line in path.read_text(encoding="utf-8").splitlines():
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    row = json.loads(line)
+                except Exception:
+                    continue
+                if isinstance(row, dict):
+                    rows.append(row)
+        except Exception:
+            return []
+        return rows
+
     def _ensure_ui(self) -> None:
         if not hasattr(self, "_undo"):
             self._undo: list[dict[str, bytes]] = []
             self._redo: list[dict[str, bytes]] = []
-            self._audit: list[dict[str, Any]] = []
+            persisted = self._load_persisted_audit()
+            self._audit: list[dict[str, Any]] = persisted[-500:]
+            self._audit_seq = max([int(r.get("seq") or 0) for r in persisted] or [0])
             self._rejected_ai: set[str] = set()
             self._last_generate: dict[str, Any] | None = None
             self._generate_history: list[dict[str, Any]] = []
@@ -75,15 +100,25 @@ class InterfaceOpsMixin:
     # ---------------- 审计时间线 ----------------
     def _audit_event(self, action: str, detail: dict[str, Any] | None = None) -> None:
         self._ensure_ui()
-        self._audit.append({"seq": len(self._audit) + 1, "ts": time.time(),
-                            "action": action, "detail": copy.deepcopy(detail or {})})
+        seq = max(self._audit_seq, max([int(r.get("seq") or 0) for r in self._audit] or [0])) + 1
+        row = {"seq": seq, "ts": time.time(), "action": action, "detail": copy.deepcopy(detail or {})}
+        self._audit.append(row)
         self._audit = self._audit[-500:]
+        self._audit_seq = seq
+        path = self._audit_file()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
 
     def audit(self, action: str | None = None, limit: int = 100) -> dict[str, Any]:
+        """只读回放审计时间线：从持久 JSONL 重载，跨进程/跨会话可追溯。"""
         self._ensure_ui()
-        rows = [r for r in self._audit if not action or r.get("action") == action]
-        return {"ok": True, "total": len(self._audit), "rows": rows[-limit:],
-                "actions": sorted({r["action"] for r in self._audit})}
+        persisted = self._load_persisted_audit()
+        rows_all = persisted if persisted else list(self._audit)
+        rows = [r for r in rows_all if not action or r.get("action") == action]
+        return {"ok": True, "total": len(rows_all), "rows": rows[-limit:],
+                "actions": sorted({r["action"] for r in rows_all}),
+                "replayed_from": str(self._audit_file()) if persisted else None}
 
     # ---------------- 生成面板：产物预览 + 哈希 + diff ----------------
     def generate_preview(self) -> dict[str, Any]:

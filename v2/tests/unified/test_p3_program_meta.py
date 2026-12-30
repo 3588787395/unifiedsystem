@@ -84,3 +84,25 @@ def test_generate_hash_changes_with_config_and_publish_candidate_is_isolated(tmp
     published2 = cand2.publish()
     assert txn2.rollback(published2["token"])["ok"] is True
     assert yaml.safe_load((cfg / "bodies" / "guard" / "body.yaml").read_text(encoding="utf-8"))["params"]["limit"] == 9
+
+
+def test_verify_artifact_detects_on_disk_tamper_and_stale(tmp_path):
+    """P1-4 补强：真实改写落盘 .plan.json 后重新加载拒绝；正常落盘重新加载通过。"""
+    cfg = tmp_path / "cfg"
+    _cfg(cfg, limit=5)
+    meta = ProgramMeta(cfg, programs_dir=PROGRAMS, artifact_dir=tmp_path / "artifacts")
+    gen = meta.generate()
+    assert gen["ok"] is True
+    path = Path(gen["path"])
+    verifier = ProgramMeta(cfg, programs_dir=PROGRAMS)
+    assert verifier.verify_artifact(path)["ok"] is True
+    raw = path.read_bytes()
+    path.write_bytes(raw[:-1] + (b" " if raw[-1:] != b" " else b"\n"))
+    tampered = verifier.verify_artifact(path)
+    assert tampered["ok"] is False and tampered["errors"]
+    assert any("不一致" in e or "改写" in e or "解析" in e for e in tampered["errors"])
+    path.write_bytes(raw)
+    assert verifier.verify_artifact(path)["ok"] is True
+    _cfg(cfg, limit=8)  # 配置变更后旧产物过期，重新加载必须拒绝
+    stale = verifier.verify_artifact(path)
+    assert stale["ok"] is False and any("不一致" in e for e in stale["errors"])

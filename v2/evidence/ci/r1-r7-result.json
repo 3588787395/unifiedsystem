@@ -268,30 +268,41 @@
       "body_form_bad": {}
     },
     "R6": {
-      "ok": true,
-      "changed_engine_files": [],
+      "ok": false,
+      "changed_engine_files": [
+        "v2/core/engine_ops.py",
+        "v2/engine/bus.py",
+        "v2/engine/engine.py",
+        "v2/engine/snapshot.py",
+        "v2/engine/timer.py",
+        "engine-baseline.json"
+      ],
       "baseline": "冻结 engine sha256/行数基线 + AST core import 闭包 + git diff HEAD + untracked",
-      "git_check": "checked"
+      "git_check": "checked",
+      "retired_reason": "R6 ok=false 且所引用 engine-baseline 为旧生成链；整个 R1-R7 证据已退役。"
     },
     "R7": {
       "ok": true,
-      "meta_lines": 599,
+      "meta_lines": 613,
       "meta_budget": 660,
       "meta_over": false,
-      "engine_lines": 473,
+      "engine_lines": 748,
       "budget_constant": "engine 行数为常数；meta ≤660",
       "business_names_in_meta": [],
       "extra_template_does_not_change_meta_lines": true
     }
   },
-  "ok": true,
+  "ok": false,
   "summary": {
     "R1": true,
     "R2": true,
     "R3": true,
     "R4": true,
     "R5": true,
-    "R6": true,
+    "R6": false,
     "R7": true
-  }
+  },
+  "_status": "RETIRED_INVALID",
+  "_retired_reason": "旧 BodySpec/behavior/pipeline 生成链 R1-R7 证据已随 P4/P7 清退失效，不得作为当前架构/需求通过证据；当前有效证据为 v2/tests/unified/requirements.yaml 与 arch_gate / 独立审核包。",
+  "_do_not_use_as_current_evidence": true
 }

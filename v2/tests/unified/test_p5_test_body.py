@@ -143,19 +143,164 @@ def test_all_twelve_test_classes_have_declared_result_kinds():
 
 
 def test_missing_six_test_classes_execute_real_behavior_cases():
-    """P1-3：property/timer_sequence/performance/consistency/shadow/fuzz 均有真实执行用例与结果。"""
-    missing = ("property", "timer_sequence", "performance", "consistency", "shadow", "fuzz")
-    for cls in missing:
+    """P1-3：六类测试走各自语义断言（不变量/定时序列/性能阈值/一致性/镜像/模糊），并验证负向失败。"""
+    cases_by_cls = {
+        "property": {
+            "id": "c1", "test_class": "property", "inject_stream": "in", "inject_kind": "sample",
+            "inject_values": [1, 2, 3],
+            "property": {"min_samples": 3, "monotonic": "count", "all_satisfy": {"field": "count", "op": "gte", "value": 1},
+                         "final": {"count": 6, "total": 6}},
+        },
+        "timer_sequence": {
+            "id": "c1", "test_class": "timer_sequence", "watch_stream": "engine.to_bus",
+            "expect_sequence": [
+                {"kind": "TimerEvent", "payload": {"body_id": "guard", "kind": "autosave", "ts": 1.0}},
+                {"kind": "TimerEvent", "payload": {"body_id": "guard", "kind": "autosave", "ts": 2.0}},
+            ],
+        },
+        "performance": {
+            "id": "c1", "test_class": "performance", "inject_stream": "in", "inject_kind": "sample",
+            "inject_payload": {"value": 2}, "performance": {"max_elapsed_ms": 2000.0, "min_events": 1},
+        },
+        "consistency": {
+            "id": "c1", "test_class": "consistency", "inject_stream": "in", "inject_kind": "sample",
+            "inject_payload": {"value": 2}, "consistency": {"payload_path": "count", "state_path": "L.count"},
+        },
+        "shadow": {
+            "id": "c1", "test_class": "shadow", "inject_stream": "in", "inject_kind": "sample",
+            "inject_payload": {"value": 2}, "shadow_expect": {"count": 2, "total": 2},
+        },
+        "fuzz": {
+            "id": "c1", "test_class": "fuzz", "inject_stream": "in", "inject_kind": "sample",
+            "fuzz": {"inputs": [1, 0, -1, 2], "expected_emitted": 4, "forbid_kinds": ["ProblemEvent"]},
+        },
+    }
+    assertion_kinds = {
+        "property": "property_invariants", "timer_sequence": "timer_sequence_order",
+        "performance": "performance_threshold", "consistency": "event_state_consistency",
+        "shadow": "shadow_full_equality", "fuzz": "fuzz_corpus",
+    }
+
+    def _run(cls, case):
         eng, clock = _runtime()
-        tb = TestBody("guard", cls, cases=[{
-            "id": "c1", "test_class": cls, "description": f"{cls} 实际事件行为",
-            "inject_stream": "in", "inject_kind": "sample", "inject_payload": {"value": 2},
-            "expect_event": {"kind": "sample", "payload": {"count": 2, "total": 2}},
-        }], target_output_stream="out", inject_stream="in", result_stream="test.results")
+        tb = TestBody("guard", cls, cases=[case], target_output_stream="out", inject_stream="in",
+                      result_stream="test.results")
         _attach(eng, tb)
+        if cls == "timer_sequence":
+            eng.bus.subscribe(tb.id, "engine.to_bus")
+            assert eng.timer.register("guard", "autosave", 1.0, 10.0, 0.0) is True
         eng.publish("test.commands", eng._envelope("Command", "RunTests", "tester", {}, clock[0]))
-        dispatch(eng, max_rounds=20, tick=False)
+        dispatch(eng, max_rounds=30, tick=False)
+        if cls == "timer_sequence":
+            for ts in (1.0, 2.0):
+                clock[0] = ts
+                assert eng.tick() == 1
+                dispatch(eng, max_rounds=20, tick=False)
+        return eng, tb
+
+    for cls, case in cases_by_cls.items():
+        _eng, tb = _run(cls, case)
         assert tb.state["results"], cls
         result = tb.state["results"][-1]
         assert result["passed"] is True and result["result_kind"] == TEST_CLASS_RESULT[cls], (cls, result)
+        assert result["actual"]["assertion_kind"] == assertion_kinds[cls], (cls, result)
         assert tb.state["coverage"]["classes"][cls] >= 1
+
+    # 负向：每类语义断言被破坏时必须如实失败（非统一 expect_event 路径）
+    negative = {
+        "property": {**cases_by_cls["property"], "property": {**cases_by_cls["property"]["property"], "final": {"count": 99}}},
+        "timer_sequence": {**cases_by_cls["timer_sequence"], "expect_sequence": [
+            {"kind": "TimerEvent", "payload": {"body_id": "guard", "kind": "autosave", "ts": 1.0}},
+            {"kind": "TimerEvent", "payload": {"body_id": "guard", "kind": "autosave", "ts": 9.9}},
+        ]},
+        "performance": {**cases_by_cls["performance"], "performance": {"max_elapsed_ms": 0.000001, "min_events": 1}},
+        "consistency": {**cases_by_cls["consistency"], "consistency": {"payload_path": "count", "state_path": "L.missing"}},
+        "shadow": {**cases_by_cls["shadow"], "shadow_expect": {"count": 99, "total": 2}},
+        "fuzz": {**cases_by_cls["fuzz"], "fuzz": {**cases_by_cls["fuzz"]["fuzz"], "expected_emitted": 99}},
+    }
+    for cls, case in negative.items():
+        _eng, tb = _run(cls, case)
+        assert tb.state["results"], cls
+        result = tb.state["results"][-1]
+        assert result["passed"] is False and result["result_kind"] == TEST_CLASS_RESULT[cls], (cls, result)
+        assert result["actual"]["assertion_kind"] == assertion_kinds[cls]
+
+
+def test_delete_top_level_producer_and_expanded_child_keep_remaining_running():
+    """N3/R8-R9：删除顶层统一体、产出者、展开态子体后，其余体事件链路仍可推进且无悬空挂载。"""
+    from v2.engine.engine import remove_body
+
+    def _body(bid, subscribe):
+        return {"id": bid, "fn": "operator.window_guard", "version": "1.0.0", "params": {"limit": 10},
+                "subscribe": [{"stream": subscribe, "backpressure": "block"}],
+                "produce": [{"stream": "out", "payload": "snapshot"}], "ui": {"title": bid}}
+
+    def _mk_plan(streams, bodies):
+        st = {k: {"schema": "Sample", "payloadSemantics": "snapshot"} for k in streams}
+        plan = compile_plan(bodies, streams=st)
+        clock = [0.0]
+        eng = Engine(Bus(), TimerHeap(), SnapshotStore(), lambda: clock[0])
+        inst = install_plan(eng, plan, ProgramLibrary(PROGRAM_DIR), streams=st)
+        return eng, inst, clock
+
+    # 1) 删除顶层统一体：另一顶层体仍可消费并快照，被删体的订阅无悬空。
+    eng, _inst, clock = _mk_plan(["in", "out"],
+                                 [_body("top.a", "in"), _body("top.b", "in")])
+    assert remove_body(eng, "top.a") is True
+    assert "top.a" not in eng.bus.subscribers("in") and "top.a" not in eng.bodies
+    assert [s["body_id"] for s in eng.snapshot()] == ["top.b"]
+    assert eng.timer.size() == 0
+    eng.publish("in", eng._envelope("Event", "sample", "tester", {"value": 2}, clock[0]))
+    dispatch(eng, max_rounds=20, tick=False)
+    assert eng.bodies["top.b"].state["L"]["count"] == 2
+    assert [s["body_id"] for s in eng.snapshot()] == ["top.b"]
+
+    # 2) 删除产出者：下游 sink 仍可由流上事件推进，producer 的订阅/快照/定时被清理。
+    class Pipe:
+        version = "1.0.0"
+        handles_own_transitions = True
+
+        def __init__(self, bid, out_stream):
+            self.id = bid
+            self.out_stream = out_stream
+            self.state = {"n": 0}
+
+        def fn(self, state, events):
+            st = {"n": int((state or {}).get("n", 0))}
+            out = []
+            for _ev in events:
+                st["n"] += 1
+                out.append({"stream": self.out_stream, "kind": "relay", "payload": {"n": st["n"]}})
+            return st, out
+
+    eng = Engine(Bus(), TimerHeap(), SnapshotStore(), lambda: 0.0)
+    for name in ("in", "mid", "out"):
+        eng.bus.declare({"name": name, "schema": "Sample", "payloadSemantics": "snapshot"})
+    producer = Pipe("producer", "mid"); sink = Pipe("sink", "out")
+    eng.add_body(producer); eng.add_body(sink)
+    eng.bus.subscribe("producer", "in"); eng.bus.subscribe("sink", "mid")
+    eng.publish("in", eng._envelope("Event", "sample", "tester", {"value": 1}, 0.0))
+    dispatch(eng, max_rounds=20, tick=False)
+    assert sink.state["n"] == 1
+    assert remove_body(eng, "producer") is True
+    assert eng.bus.subscribers("in") == [] and "producer" not in eng.bodies
+    assert [s["body_id"] for s in eng.snapshot()] == ["sink"]
+    assert eng.timer.size() == 0
+    eng.publish("mid", eng._envelope("Event", "sample", "external", {"value": 2}, 0.0))
+    dispatch(eng, max_rounds=20, tick=False)
+    assert sink.state["n"] == 2
+    assert [s["body_id"] for s in eng.snapshot()] == ["sink"]
+
+    # 3) 删除展开态子体：父体与其余单元仍运行；子体订阅/快照/定时无残留。
+    parent = _body("parent.root", "in")
+    parent["children"] = [_body("child.expanded", "in")]
+    eng, inst, clock = _mk_plan(["in", "out"], [parent])
+    assert sorted(inst) == ["child.expanded", "parent.root"]
+    assert remove_body(eng, "child.expanded") is True
+    assert "child.expanded" not in eng.bodies and "child.expanded" not in eng.bus.subscribers("in")
+    assert [s["body_id"] for s in eng.snapshot()] == ["parent.root"]
+    assert eng.timer.size() == 0
+    eng.publish("in", eng._envelope("Event", "sample", "tester", {"value": 4}, clock[0]))
+    dispatch(eng, max_rounds=20, tick=False)
+    assert eng.bodies["parent.root"].state["L"]["count"] == 4
+    assert [s["body_id"] for s in eng.snapshot()] == ["parent.root"]

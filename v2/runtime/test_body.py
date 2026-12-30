@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import copy
 import json
+import time
 from typing import Any
 
 TEST_CLASSES = ("contract", "snapshot", "property", "integration", "replay", "timer_sequence",
@@ -130,9 +131,14 @@ class TestBody:
                 out.extend(self._on_target_event(event))
         return self.state, out
 
+    def _event_stream(self, event: dict[str, Any]) -> str | None:
+        return event.get("stream") or (event.get("meta") or {}).get("stream")
+
     def _is_target_event(self, event: dict[str, Any]) -> bool:
-        stream = event.get("stream") or (event.get("meta") or {}).get("stream")
-        return stream == self.target_output_stream
+        stream = self._event_stream(event)
+        if stream == self.target_output_stream:
+            return True
+        return any(row.get("watch_stream") == stream for row in self._pending.values())
 
     # ------------------------------------------------------------ 运行
     def _layer_for(self, case: dict[str, Any]) -> str:
@@ -152,9 +158,14 @@ class TestBody:
             return "L4" if cls == "snapshot" else ("L5" if cls == "replay" else "L4")
         return TEST_CLASS_LAYER.get(cls, "L1")
 
+    def _emit_inject(self, case: dict[str, Any], payload: dict[str, Any]) -> dict[str, Any]:
+        return {"stream": str(case["inject_stream"]), "kind": str(case.get("inject_kind") or "TestCase"),
+                "payload": copy.deepcopy(payload)}
+
     def _start_run(self) -> list[dict[str, Any]]:
         out: list[dict[str, Any]] = []
         self._pending = {}
+        started = time.perf_counter()
         for case in self.cases:
             cid = case["id"]
             layer = self._layer_for(case)
@@ -162,13 +173,45 @@ class TestBody:
             cls = str(case.get("test_class") or self.test_class)
             if cls in TEST_CLASS_RESULT:
                 self.state["coverage"]["classes"][cls] = self.state["coverage"]["classes"].get(cls, 0) + 1
+            # ---- 类别专属执行：property/fuzz 多输入语料、timer_sequence 事件序列 ----
+            if "inject_values" in case or "fuzz" in case:
+                raw_values = case.get("inject_values")
+                if raw_values is None:
+                    raw_values = (case.get("fuzz") or {}).get("inputs") or []
+                for item in raw_values:
+                    payload = copy.deepcopy(item) if isinstance(item, dict) else {"value": item}
+                    out.append(self._emit_inject(case, payload))
+                self._pending[cid] = {"case": case, "state": "waiting_multi", "received": [],
+                                      "watch_stream": str(case.get("watch_stream") or self.target_output_stream),
+                                      "started": started, "expected_count": max(1, len(raw_values))}
+                continue
+            if cls == "timer_sequence" or "expect_sequence" in case:
+                self._pending[cid] = {"case": case, "state": "waiting_sequence", "received": [],
+                                      "watch_stream": str(case.get("watch_stream") or
+                                                          ("engine.to_bus" if cls == "timer_sequence" else self.target_output_stream)),
+                                      "started": started}
+                continue
             if "inject_stream" in case:
-                out.append({"stream": str(case["inject_stream"]), "kind": str(case.get("inject_kind") or "TestCase"),
-                            "payload": copy.deepcopy(case.get("inject_payload") or {})})
+                out.append(self._emit_inject(case, case.get("inject_payload") or {}))
+            watch = str(case.get("watch_stream") or self.target_output_stream)
             if "expect_event" in case:
-                self._pending[cid] = {"case": case, "state": "waiting"}
+                self._pending[cid] = {"case": case, "state": "waiting", "watch_stream": watch, "started": started}
+            elif "property" in case:
+                self._pending[cid] = {"case": case, "state": "waiting_multi", "received": [],
+                                      "watch_stream": watch, "started": started,
+                                      "expected_count": int(case.get("sample_count") or 1)}
+            elif "performance" in case:
+                self._pending[cid] = {"case": case, "state": "waiting_performance", "watch_stream": watch,
+                                      "started": started}
+            elif "consistency" in case:
+                self._pending[cid] = {"case": case, "state": "waiting_consistency", "watch_stream": watch,
+                                      "started": started}
+            elif "shadow_expect" in case:
+                self._pending[cid] = {"case": case, "state": "waiting_shadow", "watch_stream": watch,
+                                      "started": started}
             elif "whitebox_expect" in case:
-                if any(c.get("expect_event") or c.get("inject_stream") for c in self.cases):
+                if any(c.get("expect_event") or c.get("inject_stream") or c.get("expect_sequence")
+                       or c.get("property") or c.get("fuzz") for c in self.cases):
                     self._pending[cid] = {"case": case, "state": "deferred_whitebox"}
                 else:
                     passed, actual = self._check_whitebox(case)
@@ -186,21 +229,120 @@ class TestBody:
         out.extend(self._maybe_report())
         return out
 
+    @staticmethod
+    def _matches(expected: dict[str, Any], event: dict[str, Any]) -> bool:
+        if expected.get("kind") is not None and event.get("kind") != expected.get("kind"):
+            return False
+        payload = event.get("payload") if isinstance(event.get("payload"), dict) else {}
+        return all(payload.get(k) == v for k, v in (expected.get("payload") or {}).items())
+
+    def _eval_property(self, case: dict[str, Any], received: list[dict[str, Any]]) -> tuple[bool, Any]:
+        spec = case.get("property") if isinstance(case.get("property"), dict) else {}
+        payloads = [e.get("payload") if isinstance(e.get("payload"), dict) else {} for e in received]
+        ok = len(payloads) >= int(spec.get("min_samples") or len(payloads) or 1)
+        mono = spec.get("monotonic")
+        if mono:
+            values = [p.get(mono) for p in payloads]
+            ok = ok and all(isinstance(v, (int, float)) for v in values) and all(
+                values[i] <= values[i + 1] for i in range(len(values) - 1))
+        all_sat = spec.get("all_satisfy")
+        if isinstance(all_sat, dict):
+            field = all_sat.get("field")
+            op = all_sat.get("op")
+            bound = all_sat.get("value")
+            for p in payloads:
+                v = p.get(field)
+                if op == "lte": ok = ok and isinstance(v, (int, float)) and v <= bound
+                elif op == "gte": ok = ok and isinstance(v, (int, float)) and v >= bound
+                elif op == "eq": ok = ok and v == bound
+        final = spec.get("final")
+        if isinstance(final, dict):
+            ok = ok and bool(payloads) and all(payloads[-1].get(k) == v for k, v in final.items())
+        return bool(ok), {"assertion_kind": "property_invariants", "emitted": len(payloads),
+                          "payloads": payloads}
+
+    def _eval_fuzz(self, case: dict[str, Any], received: list[dict[str, Any]]) -> tuple[bool, Any]:
+        spec = case.get("fuzz") if isinstance(case.get("fuzz"), dict) else {}
+        expected = int(spec.get("expected_emitted") or len(spec.get("inputs") or []))
+        forbidden = set(spec.get("forbid_kinds") or ["ProblemEvent"])
+        kinds = [e.get("kind") for e in received]
+        ok = len(received) == expected and not any(k in forbidden for k in kinds)
+        return bool(ok), {"assertion_kind": "fuzz_corpus", "emitted": len(received),
+                          "kinds": kinds, "expected_emitted": expected}
+
     def _on_target_event(self, event: dict[str, Any]) -> list[dict[str, Any]]:
         out: list[dict[str, Any]] = []
+        stream = self._event_stream(event)
         for cid, row in list(self._pending.items()):
             case = row["case"]
-            if "expect_event" not in case:
-                continue
-            expected = case.get("expect_event") or {}
-            if expected.get("kind") is not None and event.get("kind") != expected.get("kind"):
-                continue
-            payload = event.get("payload") if isinstance(event.get("payload"), dict) else {}
-            ok = all(payload.get(k) == v for k, v in (expected.get("payload") or {}).items())
-            del self._pending[cid]
-            out.extend(self._record_case(case, ok, {"kind": event.get("kind"), "payload": copy.deepcopy(payload)}))
+            state = row.get("state")
+            if state == "waiting":
+                expected = case.get("expect_event") or {}
+                if not self._matches(expected, event):
+                    continue
+                payload = event.get("payload") if isinstance(event.get("payload"), dict) else {}
+                del self._pending[cid]
+                out.extend(self._record_case(case, True, {"kind": event.get("kind"), "payload": copy.deepcopy(payload)}))
+            elif state == "waiting_sequence":
+                if stream != row.get("watch_stream"):
+                    continue
+                row["received"].append({"kind": event.get("kind"),
+                                        "payload": copy.deepcopy(event.get("payload") if isinstance(event.get("payload"), dict) else {})})
+                seq = case.get("expect_sequence") or []
+                if len(row["received"]) >= len(seq):
+                    ok = len(seq) > 0 and all(self._matches(exp, got) for exp, got in zip(seq, row["received"]))
+                    actual = {"assertion_kind": "timer_sequence_order", "sequence": copy.deepcopy(row["received"])}
+                    del self._pending[cid]
+                    out.extend(self._record_case(case, ok, actual))
+            elif state == "waiting_multi":
+                if stream != row.get("watch_stream"):
+                    continue
+                row["received"].append(event)
+                if len(row["received"]) >= int(row.get("expected_count") or 1):
+                    if "fuzz" in case:
+                        ok, actual = self._eval_fuzz(case, row["received"])
+                    else:
+                        ok, actual = self._eval_property(case, row["received"])
+                    del self._pending[cid]
+                    out.extend(self._record_case(case, ok, actual))
+            elif state == "waiting_performance":
+                if stream != row.get("watch_stream"):
+                    continue
+                spec = case.get("performance") if isinstance(case.get("performance"), dict) else {}
+                elapsed_ms = round((time.perf_counter() - float(row.get("started") or 0.0)) * 1000.0, 3)
+                max_ms = float(spec.get("max_elapsed_ms", 1000.0))
+                min_events = int(spec.get("min_events", 1))
+                ok = elapsed_ms <= max_ms and min_events <= 1
+                actual = {"assertion_kind": "performance_threshold", "elapsed_ms": elapsed_ms,
+                          "max_elapsed_ms": max_ms}
+                del self._pending[cid]
+                out.extend(self._record_case(case, ok, actual))
+            elif state == "waiting_consistency":
+                if stream != row.get("watch_stream"):
+                    continue
+                spec = case.get("consistency") if isinstance(case.get("consistency"), dict) else {}
+                payload = event.get("payload") if isinstance(event.get("payload"), dict) else {}
+                pval = _deep_get(payload, spec.get("payload_path", "count"))
+                reader = self._view.get("target_state")
+                target_state = reader(self.target_id) if reader is not None else None
+                sval = _deep_get(target_state, spec.get("state_path", "L.count"))
+                ok = target_state is not None and pval is not None and pval == sval
+                actual = {"assertion_kind": "event_state_consistency", "payload_value": pval,
+                          "state_value": sval}
+                del self._pending[cid]
+                out.extend(self._record_case(case, ok, actual))
+            elif state == "waiting_shadow":
+                if stream != row.get("watch_stream"):
+                    continue
+                expected = case.get("shadow_expect") or {}
+                payload = event.get("payload") if isinstance(event.get("payload"), dict) else {}
+                ok = bool(expected) and payload == expected
+                actual = {"assertion_kind": "shadow_full_equality", "payload": copy.deepcopy(payload)}
+                del self._pending[cid]
+                out.extend(self._record_case(case, ok, actual))
         # 注入/观察类事件完成后再评估延后的白盒断言，保证检查的是稳定后的 state
-        if not any("expect_event" in r["case"] for r in self._pending.values()):
+        if not any(r.get("state") in ("waiting", "waiting_multi", "waiting_sequence", "waiting_performance",
+                                      "waiting_consistency", "waiting_shadow") for r in self._pending.values()):
             for cid, row in list(self._pending.items()):
                 if row.get("state") != "deferred_whitebox":
                     continue
@@ -268,10 +410,13 @@ class TestBody:
         cid = case["id"]
         cls = str(case.get("test_class") or self.test_class)
         layer = self._layer_for(case)
+        expected = (case.get("expect_event") or case.get("property") or case.get("fuzz")
+                    or case.get("expect_sequence") or case.get("performance") or case.get("consistency")
+                    or case.get("shadow_expect") or case.get("whitebox_expect") or case.get("check"))
         result = {
             "case_id": cid, "passed": bool(passed), "test_class": cls, "layer": layer,
             "result_kind": TEST_CLASS_RESULT.get(cls, "TestResult"),
-            "expected": copy.deepcopy(case.get("expect_event") or case.get("whitebox_expect") or case.get("check")),
+            "expected": copy.deepcopy(expected),
             "actual": copy.deepcopy(actual),
         }
         self.state["results"] = [r for r in self.state["results"] if r.get("case_id") != cid] + [result]

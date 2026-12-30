@@ -1,7 +1,0 @@
-# 活交易链流契约 · exec.fills
-name: exec.fills
-schema: Fill
-payloadSemantics: snapshot
-partitionKey: symbol
-backpressure: block
-capacity: 1024

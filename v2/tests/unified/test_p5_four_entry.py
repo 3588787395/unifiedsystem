@@ -237,3 +237,26 @@ def test_definition_api_optimistic_lock_soft_delete_and_ai_read_diff_propose(tmp
     ap = Path(d["change"]["archive_path"])
     assert ap.is_file() and json.loads(ap.read_text(encoding="utf-8"))["body"]["params"]["limit"] == 12
     assert not any(b.get("id") == "g1" for b in s._safe_cfg().get("bodies") or [])
+
+
+def test_audit_timeline_persists_across_sessions_and_replays(tmp_path):
+    """N4：AI/人工操作审计落盘 JSONL，新会话只读回放且 seq 连续。"""
+    from v2.meta.definition_api import DefinitionAPI
+    from v2.tools.program_workbench_app import WorkbenchSession
+    cfg = tmp_path / "cfg"; _cfg(cfg)
+    s1 = WorkbenchSession(cfg, programs_dir=ROOT / "v2/resources/programs")
+    api1 = DefinitionAPI(s1, source="api", actor="api-user")
+    r = api1.updateDefinition("g1", {"params": {"limit": 6}}, reason="audit persist")
+    assert r["ok"] is True
+    ai = DefinitionAPI(s1, source="ai", actor="ai-user")
+    assert ai.updateDefinition("g1", {"core": "x"})["ok"] is False
+    audit_file = cfg.parent / ".workbench" / "audit-timeline.jsonl"
+    assert audit_file.is_file() and audit_file.read_text(encoding="utf-8").strip()
+    # 新会话（模拟进程重启）从落盘文件回放，不依赖旧内存
+    s2 = WorkbenchSession(cfg, programs_dir=ROOT / "v2/resources/programs")
+    rep = s2.audit("definition_update")
+    assert rep["replayed_from"] == str(audit_file)
+    assert rep["rows"] and rep["rows"][-1]["detail"].get("reason") == "audit persist"
+    all_rows = s2._load_persisted_audit()
+    assert len(all_rows) >= 2 and [x["seq"] for x in all_rows] == sorted(x["seq"] for x in all_rows)
+    assert s2.audit()["actions"] and "definition_update" in s2.audit()["actions"]

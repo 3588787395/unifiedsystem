@@ -128,7 +128,8 @@ def test_real_artifact_hash_checks_plan_and_tamper():
     report = arch_gate.run_artifact_hash(arch_gate.ROOT)
     assert report["failures"] == []
     real = next(c for c in report["checks"] if c.get("name") == "real_plan_artifact")
-    assert real["regenerated_equal"] is True and real["tamper_detected"] is True
+    assert real["regenerated_equal"] is True and real["reload_verify_ok"] is True
+    assert real["tamper_disk_rejected"] is True and real["tamper_errors"]
 
 
 def test_test_evidence_uses_real_pytest_and_rejects_static_only():

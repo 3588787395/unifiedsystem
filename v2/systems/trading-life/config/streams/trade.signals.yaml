@@ -1,7 +1,0 @@
-# 活交易链流契约 · trade.signals
-name: trade.signals
-schema: Signal
-payloadSemantics: snapshot
-partitionKey: symbol
-backpressure: block
-capacity: 1024

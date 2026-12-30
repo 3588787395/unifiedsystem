@@ -163,6 +163,31 @@ class ProgramMeta:
                 "artifact_hash": artifact_hash, "manifest": manifest,
                 "artifact_bytes": data, "path": path}
 
+    def verify_artifact(self, path: str | Path) -> dict[str, Any]:
+        """重新加载落盘产物并与当前配置真实重生成结果比对；手改/非 canonical/过期均拒绝。"""
+        p = Path(path)
+        errors: list[str] = []
+        if not p.is_file():
+            return {"ok": False, "errors": [f"产物不存在: {p}"]}
+        raw = p.read_bytes()
+        sha = hashlib.sha256(raw).hexdigest()
+        try:
+            parsed = json.loads(raw.decode("utf-8"))
+            if canonical(parsed) != raw:
+                errors.append("产物字节非 canonical 或被改写")
+        except Exception as exc:
+            errors.append(f"产物无法解析: {type(exc).__name__}: {exc}")
+        gen = self.generate()
+        if not gen.get("ok"):
+            errors.append(f"当前配置重生成失败: {gen.get('problems')}")
+        else:
+            if raw != gen.get("artifact_bytes"):
+                errors.append("落盘产物字节与当前配置重生成结果不一致（疑似手改/过期）")
+            if sha != gen.get("artifact_hash"):
+                errors.append("落盘产物哈希与当前配置生成哈希不一致")
+        return {"ok": not errors, "errors": errors, "artifact_hash": sha,
+                "expected_hash": gen.get("artifact_hash"), "bytes": len(raw)}
+
     # ============================================================ G6 测试/发布
     def test(self) -> dict[str, Any]:
         """在隔离 Engine 中真实安装计划、验证快照往返与全量移除；不伪造测试通过。"""

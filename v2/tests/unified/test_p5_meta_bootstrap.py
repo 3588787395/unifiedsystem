@@ -1,4 +1,6 @@
 """v8.0 B1–B4：种子核心 → L1 → L1' → S → 重配置 L1 自举闭环。"""
+import copy
+
 from v2.meta.seed import (behavior_matrix, behavior_signature, bootstrap_report, derive_config_schema,
                           generate_artifact, generate_l1, generate_l1_prime, load_seed,
                           reconfigure_with_schema, seed_line_count, validate_with_schema)
@@ -16,6 +18,8 @@ def test_seed_core_under_800_lines_generates_l1_and_l1_prime():
     l1p = generate_l1_prime(l1)
     assert l1p["generator_version"] != l1["generator_version"]
     assert l1p["id"] == l1["id"] and len(l1p["modules"]) == 11
+    assert l1p["derived_from"] == "L1" and l1p["state"] == l1["state"] and l1p["fn"] == l1["fn"]
+    assert l1p["generator"]["revision"] > l1["generator"]["revision"]
     assert behavior_signature(l1) == behavior_signature(l1p)
 
 
@@ -26,6 +30,18 @@ def test_b3_l1_vs_l1_prime_behavior_equal_on_20_configs():
     assert len({r["l1"] for r in matrix["rows"]}) >= 10  # 不同配置确实不同产物
     # 确定性
     assert generate_artifact(l1, {"bodies": []})["hash"] == generate_artifact(l1, {"bodies": []})["hash"]
+    # B3 非恒真：产物哈希携带真实引擎执行摘要，并且依赖 L1 行为模板而非仅版本无关空壳
+    cfg = {"streams": [{"name": "in", "schema": "Sample", "payloadSemantics": "snapshot"},
+                       {"name": "out", "schema": "Out", "payloadSemantics": "snapshot"}],
+           "bodies": [{"id": "v0", "fn": "operator.window_guard", "version": "1.0.0", "params": {"limit": 3},
+                       "subscribe": [{"stream": "in", "backpressure": "block"}],
+                       "produce": [{"stream": "out", "payload": "snapshot"}], "ui": {"title": "V0"}}]}
+    base_art = generate_artifact(l1, cfg)
+    assert base_art["execution"]["ok"] is True and base_art["execution"]["units"] == ["v0"]
+    assert base_art["execution"]["runtime_state_hash"]["v0"]
+    mutated = copy.deepcopy(l1); mutated["generator"]["bodyTemplate"]["version"] = "9.9.9"
+    mut_art = generate_artifact(mutated, cfg)
+    assert mut_art["execution"]["ok"] is True and mut_art["hash"] != base_art["hash"]
 
 
 def test_b4_schema_self_describes_l1_validates_reconfig_and_reports_layers():

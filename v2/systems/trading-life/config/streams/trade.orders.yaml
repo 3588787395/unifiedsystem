@@ -1,7 +1,0 @@
-# 活交易链流契约 · trade.orders
-name: trade.orders
-schema: Order
-payloadSemantics: snapshot
-partitionKey: symbol
-backpressure: block
-capacity: 1024

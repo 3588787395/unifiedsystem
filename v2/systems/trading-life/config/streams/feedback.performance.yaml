@@ -1,7 +1,0 @@
-# 活交易链流契约 · feedback.performance
-name: feedback.performance
-schema: Feedback
-payloadSemantics: snapshot
-partitionKey: symbol
-backpressure: block
-capacity: 512
