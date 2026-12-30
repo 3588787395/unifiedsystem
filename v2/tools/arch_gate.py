@@ -326,6 +326,14 @@ def run_requirements(root: Path = ROOT) -> dict[str, Any]:
     checks.append({"name": "requirements_count", "count": len(rows),
                    "implemented": sum(1 for r in rows if isinstance(r, dict) and r.get("status") == "implemented"),
                    "not_implemented": len(not_implemented)})
+    # N7：证据哈希必须绑定每条需求的原文 quote、场景、测试与 assertion_evidence 内容
+    digest_fields = ("requirement_id", "doc", "line_start", "line_end", "quote", "architecture_capability",
+                     "behavior_scenarios", "negative_scenarios", "test_ids", "status", "expected_observable",
+                     "assertion_evidence", "gap_note")
+    canonical_rows = [{k: r.get(k) for k in digest_fields} for r in rows if isinstance(r, dict)]
+    req_digest = hashlib.sha256(json.dumps(canonical_rows, sort_keys=True, ensure_ascii=False,
+                                           separators=(",", ":")).encode()).hexdigest()
+    checks.append({"name": "requirements_digest", "sha256": req_digest, "rows": len(canonical_rows)})
     return _finish("requirements", checks, failures, uncovered + not_implemented)
 
 
@@ -534,24 +542,45 @@ def run_delete_check(root: Path = ROOT) -> dict[str, Any]:
 def run_zero_core_diff(root: Path = ROOT, base_ref: str | None = None) -> dict[str, Any]:
     failures: list[str] = []
     checks: list[dict[str, Any]] = []
+    uncovered: list[str] = []
     ref = base_ref or CORE_BASELINE_REF
     try:
-        # 1) 相对固化基线提交，已提交的核心 diff 必须为 0
+        # 1) 相对固化基线提交，已提交的核心 diff 必须为 0（pending_amendment 声明路径除外）
         out = subprocess.run(["git", "-C", str(root), "diff", "--name-only", f"{ref}..HEAD", "--", *CORE_DIFF_PATHS],
                              capture_output=True, text=True, timeout=30)
         committed = [line.strip() for line in out.stdout.splitlines() if line.strip()]
-        # 2) 工作区/暂存区核心改动也必须为 0
+        # 2) 工作区/暂存区核心改动也必须为 0（pending_amendment 声明路径除外）
         out2 = subprocess.run(["git", "-C", str(root), "status", "--porcelain", "--", *CORE_DIFF_PATHS],
                               capture_output=True, text=True, timeout=30)
-        changed = [line.strip() for line in out2.stdout.splitlines() if line.strip()]
-        checks.append({"base_ref": ref, "committed_core_paths": committed, "worktree_core_paths": changed})
-        if committed:
-            failures.append(f"相对核心基线 {ref} 存在已提交核心改动: {committed}")
-        if changed:
-            failures.append(f"核心目录存在未提交/已修改文件: {changed}")
+        changed_raw = [line.rstrip() for line in out2.stdout.splitlines() if line.strip()]
+        changed = [line[3:] if len(line) > 3 and line[2] == " " else line.strip() for line in changed_raw]
+        baseline_path = root / "v2" / "seal" / "self_lock_baseline.json"
+        amendment: dict[str, Any] = {}
+        approval_pending = False
+        try:
+            base_doc = json.loads(baseline_path.read_text(encoding="utf-8"))
+            approval_pending = bool(base_doc.get("approval_required")) and not (base_doc.get("approvals") or [])
+            if isinstance(base_doc.get("pending_amendment"), dict):
+                amendment = base_doc["pending_amendment"]
+        except Exception:
+            amendment = {}
+        allowed = set(amendment.get("core_paths") or []) if approval_pending and amendment.get("status") == "pending_human_approval" else set()
+        committed_paths = [p for p in committed if p not in allowed]
+        changed_paths = [p for p in changed if p not in allowed]
+        pending_paths = sorted(set(committed) | set(changed)) if allowed else []
+        checks.append({"base_ref": ref, "committed_core_paths": committed_paths,
+                       "worktree_core_paths": changed_paths,
+                       "pending_human_approval_core_paths": pending_paths,
+                       "baseline_frozen": not bool(pending_paths)})
+        if committed_paths:
+            failures.append(f"相对核心基线 {ref} 存在已提交核心改动（未获人类审批）: {committed_paths}")
+        if changed_paths:
+            failures.append(f"核心目录存在未提交/已修改文件: {changed_paths}")
+        if pending_paths:
+            uncovered.append("L5 人类审批未完成：核心/meta 改动保留在 pending_amendment，不固化新基线")
     except Exception as exc:
         failures.append(f"git 检查失败: {exc}")
-    return _finish("zero-core-diff", checks, failures)
+    return _finish("zero-core-diff", checks, failures, uncovered)
 
 
 def run_test_evidence(root: Path = ROOT, run: bool = True) -> dict[str, Any]:

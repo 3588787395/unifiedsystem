@@ -201,8 +201,8 @@ class TestBody:
                                       "watch_stream": watch, "started": started,
                                       "expected_count": int(case.get("sample_count") or 1)}
             elif "performance" in case:
-                self._pending[cid] = {"case": case, "state": "waiting_performance", "watch_stream": watch,
-                                      "started": started}
+                self._pending[cid] = {"case": case, "state": "waiting_performance", "received": [],
+                                      "watch_stream": watch, "started": started}
             elif "consistency" in case:
                 self._pending[cid] = {"case": case, "state": "waiting_consistency", "watch_stream": watch,
                                       "started": started}
@@ -308,13 +308,16 @@ class TestBody:
             elif state == "waiting_performance":
                 if stream != row.get("watch_stream"):
                     continue
+                row["received"].append(event)
+                received_events = len(row["received"])
                 spec = case.get("performance") if isinstance(case.get("performance"), dict) else {}
                 elapsed_ms = round((time.perf_counter() - float(row.get("started") or 0.0)) * 1000.0, 3)
                 max_ms = float(spec.get("max_elapsed_ms", 1000.0))
                 min_events = int(spec.get("min_events", 1))
-                ok = elapsed_ms <= max_ms and min_events <= 1
+                ok = elapsed_ms <= max_ms and received_events >= min_events and received_events > 0
                 actual = {"assertion_kind": "performance_threshold", "elapsed_ms": elapsed_ms,
-                          "max_elapsed_ms": max_ms}
+                          "max_elapsed_ms": max_ms, "received_events": received_events,
+                          "min_events": min_events}
                 del self._pending[cid]
                 out.extend(self._record_case(case, ok, actual))
             elif state == "waiting_consistency":

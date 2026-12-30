@@ -204,6 +204,8 @@ def test_missing_six_test_classes_execute_real_behavior_cases():
         result = tb.state["results"][-1]
         assert result["passed"] is True and result["result_kind"] == TEST_CLASS_RESULT[cls], (cls, result)
         assert result["actual"]["assertion_kind"] == assertion_kinds[cls], (cls, result)
+        if cls == "performance":
+            assert result["actual"]["received_events"] >= 1 and result["actual"]["min_events"] == 1
         assert tb.state["coverage"]["classes"][cls] >= 1
 
     # 负向：每类语义断言被破坏时必须如实失败（非统一 expect_event 路径）
@@ -213,7 +215,7 @@ def test_missing_six_test_classes_execute_real_behavior_cases():
             {"kind": "TimerEvent", "payload": {"body_id": "guard", "kind": "autosave", "ts": 1.0}},
             {"kind": "TimerEvent", "payload": {"body_id": "guard", "kind": "autosave", "ts": 9.9}},
         ]},
-        "performance": {**cases_by_cls["performance"], "performance": {"max_elapsed_ms": 0.000001, "min_events": 1}},
+        "performance": {**cases_by_cls["performance"], "performance": {"max_elapsed_ms": 2000.0, "min_events": 2}},
         "consistency": {**cases_by_cls["consistency"], "consistency": {"payload_path": "count", "state_path": "L.missing"}},
         "shadow": {**cases_by_cls["shadow"], "shadow_expect": {"count": 99, "total": 2}},
         "fuzz": {**cases_by_cls["fuzz"], "fuzz": {**cases_by_cls["fuzz"]["fuzz"], "expected_emitted": 99}},

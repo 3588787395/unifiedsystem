@@ -35,11 +35,15 @@ def test_requirements_gate_rejects_missing_docs_and_fake_quote(tmp_path):
     report = arch_gate.run_requirements(root)
     assert report["uncovered_clauses"] == ["b.txt"]
     assert any("未全覆盖" in f for f in report["failures"])
+    digest1 = next(c["sha256"] for c in report["checks"] if c.get("name") == "requirements_digest")
     # quote 非原文 → 拒绝
     req["requirements"][0]["quote"] = "不存在的话"
     (root / "v2" / "tests" / "unified" / "requirements.yaml").write_text(yaml.safe_dump(req, allow_unicode=True), encoding="utf-8")
     report2 = arch_gate.run_requirements(root)
     assert any("quote 非原文" in f for f in report2["failures"])
+    # N7：修改需求行 quote/证据必须改变行摘要与整体 evidence_hash
+    digest2 = next(c["sha256"] for c in report2["checks"] if c.get("name") == "requirements_digest")
+    assert digest2 != digest1 and report2["evidence_hash"] != report["evidence_hash"]
     # 缺测试函数 → 拒绝
     req["requirements"][0]["quote"] = "规则 A 第一条"
     req["requirements"][0]["test_ids"] = ["v2/tests/unified/t.py::test_missing"]

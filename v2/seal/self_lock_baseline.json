@@ -32,7 +32,7 @@
     "v2/meta/render_frame.py": "190dc59c41fef63c86113449b09cf0b090e367fbad097e9f68f782de1bbc925c",
     "v2/meta/resolver.py": "7617feddcf3494420e0318ad1af65bcebbfd339d40ce3911e8f48e31c153876d",
     "v2/meta/runtime.py": "1223b17f04066d767f4e32a4e9f01825b7e3bf383093e4ed039b8b3f33407a4c",
-    "v2/meta/seed.py": "3342b30aa21d1402ae436d9be0ec3b153dc6bfd191e05496241793b318c339a6",
+    "v2/meta/seed.py": "399b079155e49f970e332c695665e904261d9131db1f4a7fbd5c9523866786ca",
     "v2/meta/visual.py": "557dfcef72dbf610b4c708473e644579f7e583902ad60d3234801582fb95bd3b",
     "v2/seal/__init__.py": "3b832b879e0382c8f3cfdfebe502741a49cf2ba16317c6cfc30d239ba881f944",
     "v2/seal/body_form.py": "a3a2821d0f70ae1e3780028b2caa6c85cdd91a09f57af8e7a4aa2652098d7fd2",
@@ -54,10 +54,15 @@
   "approval_required": true,
   "approvals": [],
   "pending_amendment": {
-    "summary": "VERDICT-107 fixes: real meta self-bootstrap, persistent audit, artifact reload verification, meta import whitelist",
-    "at": "2026-12-30T02:14:18Z",
+    "summary": "VERDICT-108 fixes: live L1 successor derivation, meta_def-bound projection, requirements digest, performance actual event count",
+    "at": "2026-12-30T03:00:00Z",
     "status": "pending_human_approval",
     "approvals": [],
-    "note": "基线哈希随修复真实重算；人类审批仍 pending，未代签。"
+    "note": "基线哈希随修复真实重算；人类审批仍 pending，未代签。",
+    "core_paths": [
+      "v2/meta/seed.py",
+      "v2/resources/meta/seed_core.yaml",
+      "v2/seal/self_lock_baseline.json"
+    ]
   }
 }

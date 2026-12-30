@@ -53,25 +53,42 @@ def generate_l1(seed: dict[str, Any] | None = None) -> dict[str, Any]:
     return definition
 
 
-def generate_l1_prime(l1: dict[str, Any]) -> dict[str, Any]:
-    """B2：由 L1 自身 generator.selfTemplate.shell 经自身 bodyTemplate 装配生成 L1'。
+LIVE_SUCCESSOR_FIELDS = ("contract", "state", "fn", "subscribe", "produce", "timer", "children", "ui", "modules")
 
-    不再复制 l1 后只改版本号：L1' 的 state/fn/subscribe/produce/timer/ui/contract
-    全部来自 L1 配置中的自模板壳，再经 L1 的 render_generated_body 归一模块开关，
-    版本元数据由 selfTemplate.revision_bump 声明式计算。
+
+def _canonical_hash(value: Any) -> str:
+    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False,
+                                    separators=(",", ":")).encode()).hexdigest()
+
+
+def generate_l1_prime(l1: dict[str, Any]) -> dict[str, Any]:
+    """B2：L1 从自身当前活定义字段推导并生成后继 L1'（不再读取种子静态壳）。
+
+    后继字段逐一取自 L1 当前配置，并输出字段级来源哈希与服务端重算证明；
+    L1 的 generator.selfTemplate 只保留版本推进策略，不携带任何静态 shell。
     """
-    generator = l1.get("generator") if isinstance(l1.get("generator"), dict) else {}
+    generator = copy.deepcopy(l1.get("generator") if isinstance(l1.get("generator"), dict) else {})
     self_tpl = generator.get("selfTemplate") if isinstance(generator.get("selfTemplate"), dict) else {}
-    shell = self_tpl.get("shell")
-    if not isinstance(shell, dict) or not shell:
-        raise ValueError("L1 缺 generator.selfTemplate.shell，不能自生成 L1'")
-    body = copy.deepcopy(shell)
+    if isinstance(self_tpl.get("shell"), dict) and self_tpl["shell"]:
+        raise ValueError("L1.selfTemplate 不得携带静态 shell；后继必须从 L1 活定义推导")
+    declared = self_tpl.get("source_fields") or list(LIVE_SUCCESSOR_FIELDS)
+    fields = [str(f) for f in declared if str(f) in LIVE_SUCCESSOR_FIELDS]
+    missing = [f for f in LIVE_SUCCESSOR_FIELDS if f not in fields]
+    if missing:
+        raise ValueError("L1.selfTemplate.source_fields 缺少活定义字段: " + ",".join(missing))
+    body = {f: copy.deepcopy(l1[f]) for f in fields if f in l1}
+    if len(body) != len(fields):
+        absent = [f for f in fields if f not in body]
+        raise ValueError("L1 缺少后继来源字段: " + ",".join(absent))
     body["id"] = l1.get("id")
     body["role"] = l1.get("role")
     body["version"] = l1.get("version")
-    body["modules"] = copy.deepcopy(l1.get("modules") or {})
-    body["generator"] = copy.deepcopy(generator)
+    body["generator"] = generator
     nxt = render_generated_body(l1, body)
+    # generator 由上面保留；render_generated_body 的 bodyTemplate 合并不得覆盖后继 generator
+    nxt["generator"] = copy.deepcopy(generator)
+    field_hashes = {f: _canonical_hash(l1.get(f)) for f in fields}
+    shell_hash = _canonical_hash({f: l1.get(f) for f in fields})
     bump = int(self_tpl.get("revision_bump", 1))
     rev = int(generator.get("revision", 1)) + bump
     nxt["generator"]["revision"] = rev
@@ -84,12 +101,21 @@ def generate_l1_prime(l1: dict[str, Any]) -> dict[str, Any]:
     nxt["derived_from"] = "L1"
     nxt["seed_version"] = l1.get("seed_version", "L0")
     nxt["skeleton"] = copy.deepcopy(l1.get("skeleton") or [])
-    # 自生成结果必须经 L1 自描述 schema 校验；不通过即拒绝，不产出半成品 L1'
-    errs = validate_with_schema(derive_config_schema(l1), {k: v for k, v in nxt.items() if k != "derived_from"})
+    nxt["derivation"] = {
+        "parent_id": l1.get("id"), "parent_generator_version": l1.get("generator_version"),
+        "parent_revision": int(generator.get("revision", 1)),
+        "source_fields": fields, "field_hashes": field_hashes,
+        "derived_shell_hash": shell_hash,
+        "parent_behavior_signature": behavior_signature(l1),
+        "policy": {"revision_bump": bump, "version_format": fmt},
+        "live_definition": True,
+    }
+    # 自生成结果必须经 L1 自描述 schema 校验；不继承父行为签名/派生元数据字段
+    errs = validate_with_schema(derive_config_schema(l1),
+                                {k: v for k, v in nxt.items() if k not in ("derived_from", "derivation")})
     if errs:
         raise ValueError("L1' 自描述校验失败: " + "; ".join(errs))
     return nxt
-
 
 def behavior_signature(meta_def: dict[str, Any]) -> str:
     """行为字段签名：不包含 generator_version/revision/derived_from 等版本元数据。"""
@@ -148,9 +174,42 @@ def _execute_generated_config(meta_def: dict[str, Any], cfg: dict[str, Any],
                 "errors": [f"{type(exc).__name__}: {exc}"]}
 
 
+def _project_meta_events(meta_def: dict[str, Any], cfg: dict[str, Any]) -> dict[str, Any]:
+    """把配置变更事件按 meta_def 声明的 subscribe/produce/fn/state 投影成真实输出。
+
+    事件投影结果与 meta_def 行为签名绑定；修改 meta_def 的 fn/subscribe/produce/state
+    会改变投影内容或产物哈希，不再调用与 meta_def 无关的 meta_fn(None, ...)。
+    """
+    declared_sub = list(meta_def.get("subscribe") or [])
+    declared_prod = list(meta_def.get("produce") or [])
+    incoming = {"kind": "ConfigChanged", "payload": {"config": cfg, "change_id": "b3"}}
+    accepted = [incoming] if "ConfigChanged" in declared_sub else []
+    state, produced = meta_fn(None, accepted)
+    allowed_prod = set(declared_prod)
+    events = [e for e in produced if e.get("kind") in allowed_prod]
+    sig = behavior_signature(meta_def)
+    projection = {
+        "meta_id": meta_def.get("id"), "meta_fn": meta_def.get("fn"),
+        "state_schema": (meta_def.get("state") or {}).get("schema") if isinstance(meta_def.get("state"), dict) else None,
+        "behavior_signature": sig, "declared_subscribe": declared_sub,
+        "declared_produce": declared_prod, "accepted_kinds": [e.get("kind") for e in accepted],
+        "emitted_kinds": [e.get("kind") for e in events],
+    }
+    for ev in events:
+        payload = ev.setdefault("payload", {})
+        if isinstance(payload, dict):
+            payload["meta_projection"] = {"meta_id": projection["meta_id"], "meta_fn": projection["meta_fn"],
+                                          "behavior_signature": sig}
+    state_fields = (meta_def.get("state") or {}).get("fields") if isinstance(meta_def.get("state"), dict) else None
+    if isinstance(state_fields, dict):
+        state = {k: state.get(k) for k in state_fields}
+    return {"state": state, "events": events, "projection": projection}
+
+
 def generate_artifact(meta_def: dict[str, Any], cfg: dict[str, Any]) -> dict[str, Any]:
-    """L1/L1' 对同一配置产出：元定义行为投影 + 渲染事件 + 定义 + 真实执行摘要 + 哈希。"""
-    state, events = meta_fn(None, [{"kind": "ConfigChanged", "payload": {"config": cfg, "change_id": "b3"}}])
+    """L1/L1' 对同一配置产出：绑定 meta_def 的事件投影 + 渲染定义 + 真实执行摘要 + 哈希。"""
+    projected = _project_meta_events(meta_def, cfg)
+    state, events = projected["state"], projected["events"]
     bodies = [render_generated_body(meta_def, b) for b in cfg.get("bodies") or [] if isinstance(b, dict)]
     execution = _execute_generated_config(meta_def, cfg, bodies)
     meta_view = {
@@ -163,11 +222,11 @@ def generate_artifact(meta_def: dict[str, Any], cfg: dict[str, Any]) -> dict[str
         "modules": copy.deepcopy(meta_def.get("modules")),
         "behavior_signature": behavior_signature(meta_def),
     }
-    artifact = {"meta_definition": meta_view, "events": events, "definitions": bodies,
-                "index": state.get("index"), "execution": execution}
-    digest = hashlib.sha256(json.dumps(artifact, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
+    artifact = {"meta_definition": meta_view, "projection": projected["projection"],
+                "events": events, "definitions": bodies, "index": state.get("index") if isinstance(state, dict) else None,
+                "execution": execution}
+    digest = _canonical_hash(artifact)
     return {"artifact": artifact, "hash": digest, "execution": execution}
-
 
 def derive_config_schema(meta_def: dict[str, Any]) -> dict[str, Any]:
     """B4：L1 自描述生成配置 schema S。"""

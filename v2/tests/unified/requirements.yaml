@@ -794,6 +794,8 @@ requirements:
     assertion: sink.state['n'] == 2
   - test_id: v2/tests/unified/test_p5_test_body.py::test_delete_top_level_producer_and_expanded_child_keep_remaining_running
     assertion: eng.bodies['parent.root'].state['L']['count'] == 4
+  - test_id: v2/tests/unified/test_p5_test_body.py::test_missing_six_test_classes_execute_real_behavior_cases
+    assertion: result['actual']['received_events'] >= 1 and result['actual']['min_events'] == 1
 - requirement_id: RQ-DOC-TEXT-20261107-12DA4C
   doc: docs/deepseek_text_20261107_12da4c.txt
   line_start: 167
@@ -1356,6 +1358,20 @@ requirements:
     assertion: base_art['execution']['ok'] is True and base_art['execution']['units'] == ['v0']
   - test_id: v2/tests/unified/test_p5_meta_bootstrap.py::test_b3_l1_vs_l1_prime_behavior_equal_on_20_configs
     assertion: mut_art['execution']['ok'] is True and mut_art['hash'] != base_art['hash']
+  - test_id: v2/tests/unified/test_p5_meta_bootstrap.py::test_seed_core_under_800_lines_generates_l1_and_l1_prime
+    assertion: deriv['live_definition'] is True and deriv['parent_id'] == l1['id']
+  - test_id: v2/tests/unified/test_p5_meta_bootstrap.py::test_seed_core_under_800_lines_generates_l1_and_l1_prime
+    assertion: 'deriv[''field_hashes''] == {f: _canonical_hash(l1[f]) for f in deriv[''source_fields'']}'
+  - test_id: v2/tests/unified/test_p5_meta_bootstrap.py::test_seed_core_under_800_lines_generates_l1_and_l1_prime
+    assertion: mutp['state'] == mut['state'] and 'ProbeEvent' in mutp['produce']
+  - test_id: v2/tests/unified/test_p5_meta_bootstrap.py::test_seed_core_under_800_lines_generates_l1_and_l1_prime
+    assertion: mutp['derivation']['field_hashes']['state'] != deriv['field_hashes']['state']
+  - test_id: v2/tests/unified/test_p5_meta_bootstrap.py::test_b3_l1_vs_l1_prime_behavior_equal_on_20_configs
+    assertion: proj['behavior_signature'] == behavior_signature(l1)
+  - test_id: v2/tests/unified/test_p5_meta_bootstrap.py::test_b3_l1_vs_l1_prime_behavior_equal_on_20_configs
+    assertion: fn_art['artifact']['projection']['meta_fn'] == 'meta.fn.alt'
+  - test_id: v2/tests/unified/test_p5_meta_bootstrap.py::test_b3_l1_vs_l1_prime_behavior_equal_on_20_configs
+    assertion: prod_art['artifact']['projection']['emitted_kinds'] == ['RenderFrameEvent']
 - requirement_id: RQ-DOC-TXT-20261209-59EF69
   doc: docs/deepseek_txt_20261209_59ef69.txt
   line_start: 32

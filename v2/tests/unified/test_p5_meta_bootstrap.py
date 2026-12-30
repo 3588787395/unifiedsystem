@@ -21,6 +21,30 @@ def test_seed_core_under_800_lines_generates_l1_and_l1_prime():
     assert l1p["derived_from"] == "L1" and l1p["state"] == l1["state"] and l1p["fn"] == l1["fn"]
     assert l1p["generator"]["revision"] > l1["generator"]["revision"]
     assert behavior_signature(l1) == behavior_signature(l1p)
+    # N8：后继必须由 L1 当前活定义字段推导，种子 selfTemplate 不得携带静态 shell 副本
+    self_tpl = l1["generator"]["selfTemplate"]
+    assert "shell" not in self_tpl and self_tpl["source_fields"]
+    deriv = l1p["derivation"]
+    assert deriv["live_definition"] is True and deriv["parent_id"] == l1["id"]
+    assert set(deriv["source_fields"]) >= {"contract", "state", "fn", "subscribe", "produce", "timer", "children", "ui", "modules"}
+    from v2.meta.seed import _canonical_hash
+    assert deriv["field_hashes"] == {f: _canonical_hash(l1[f]) for f in deriv["source_fields"]}
+    assert deriv["derived_shell_hash"] == _canonical_hash({f: l1[f] for f in deriv["source_fields"]})
+    # 修改 L1 当前活字段必须改变 L1' 对应字段与字段来源哈希（证明非静态模板复制）
+    mut = copy.deepcopy(l1)
+    mut["state"]["fields"]["live_probe"] = "string"
+    mut["produce"] = list(mut["produce"]) + ["ProbeEvent"]
+    mutp = generate_l1_prime(mut)
+    assert mutp["state"] == mut["state"] and "ProbeEvent" in mutp["produce"]
+    assert mutp["derivation"]["field_hashes"]["state"] != deriv["field_hashes"]["state"]
+    assert mutp["derivation"]["derived_shell_hash"] != deriv["derived_shell_hash"]
+    # 旧静态 shell 若被塞回 L1 必须拒绝，不能绕过活定义推导
+    bad = copy.deepcopy(l1); bad["generator"]["selfTemplate"]["shell"] = {"fn": "meta.fn"}
+    try:
+        generate_l1_prime(bad)
+        raise AssertionError("静态 shell 应被拒绝")
+    except ValueError as exc:
+        assert "静态 shell" in str(exc)
 
 
 def test_b3_l1_vs_l1_prime_behavior_equal_on_20_configs():
@@ -42,6 +66,22 @@ def test_b3_l1_vs_l1_prime_behavior_equal_on_20_configs():
     mutated = copy.deepcopy(l1); mutated["generator"]["bodyTemplate"]["version"] = "9.9.9"
     mut_art = generate_artifact(mutated, cfg)
     assert mut_art["execution"]["ok"] is True and mut_art["hash"] != base_art["hash"]
+    # N8：事件投影绑定 meta_def，修改 fn/subscribe/produce 必须改变投影与产物哈希
+    proj = base_art["artifact"]["projection"]
+    assert proj["meta_id"] == l1["id"] and proj["meta_fn"] == l1["fn"]
+    assert proj["behavior_signature"] == behavior_signature(l1)
+    assert proj["accepted_kinds"] == ["ConfigChanged"]
+    assert proj["emitted_kinds"] == ["RenderFrameEvent", "BodyGenerationEvent"]
+    assert all(e["payload"]["meta_projection"]["behavior_signature"] == behavior_signature(l1)
+               for e in base_art["artifact"]["events"])
+    mut_fn = copy.deepcopy(l1); mut_fn["fn"] = "meta.fn.alt"
+    fn_art = generate_artifact(mut_fn, cfg)
+    assert fn_art["artifact"]["projection"]["meta_fn"] == "meta.fn.alt"
+    assert fn_art["hash"] != base_art["hash"]
+    mut_prod = copy.deepcopy(l1); mut_prod["produce"] = ["RenderFrameEvent"]
+    prod_art = generate_artifact(mut_prod, cfg)
+    assert prod_art["artifact"]["projection"]["emitted_kinds"] == ["RenderFrameEvent"]
+    assert prod_art["hash"] != base_art["hash"]
 
 
 def test_b4_schema_self_describes_l1_validates_reconfig_and_reports_layers():

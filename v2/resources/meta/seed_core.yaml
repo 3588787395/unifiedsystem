@@ -55,25 +55,7 @@ templates:
       selfTemplate:
         revision_bump: 1
         version_format: "major.minor.patch"
-        shell:
-          contract: {signature: "fn(state, events) -> (state, events)"}
-          state:
-            schema: MetaState
-            fields:
-              config_library: map
-              index: list
-              history: list
-              render_state: map
-          fn: meta.fn
-          subscribe: [ConfigChanged, RuntimeEvent]
-          produce: [RenderFrameEvent, BodyGenerationEvent]
-          timer: [autosave, autovalidate]
-          children: []
-          ui:
-            canvas: {size: infinite, coords: world, layers: [background, links, cards, overlay]}
-            card: {inherits: template.ui}
-            link: {style: bezier, particle: true}
-            primitives: [rect, roundrect, circle, line, bezier, text, progress, color]
+        source_fields: [contract, state, fn, subscribe, produce, timer, children, ui, modules]
   config_schema:
     required: [id, role, version, state, fn, subscribe, produce, timer, children, ui, modules]
     optional: [contract, generator, fn_policy, seed_version]
