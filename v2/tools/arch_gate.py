@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -180,6 +181,8 @@ def run_requirements(root: Path = ROOT) -> dict[str, Any]:
             if not isinstance(ev, list) or not ev:
                 failures.append(f"{prefix} implemented 缺断言行为映射 assertion_evidence")
             else:
+                if len(ev) < 2:
+                    failures.append(f"{prefix} assertion_evidence 至少需要 2 条可观察断言映射")
                 for item in ev:
                     if not isinstance(item, dict) or not item.get("test_id") or not item.get("assertion"):
                         failures.append(f"{prefix} assertion_evidence 条目不完整")
@@ -215,6 +218,9 @@ def run_requirements(root: Path = ROOT) -> dict[str, Any]:
             missing = [p for p in parts if _normalise(p) not in snippet]
             if missing:
                 failures.append(f"{prefix} quote 非原文或超出范围: {missing[0][:60]!r}")
+            clause_lines = [ln for ln in lines[ls - 1:le] if any(ch.isalnum() or '\u4e00' <= ch <= '\u9fff' for ch in ln)]
+            if len(clause_lines) < 2:
+                failures.append(f"{prefix} quote 仍为单行单句登记，需覆盖至少两条原始条款文本行")
         tids = row.get("test_ids") or []
         if not isinstance(tids, list) or not tids:
             failures.append(f"{prefix} test_ids 必须为非空数组")
@@ -569,8 +575,10 @@ def run_test_evidence(root: Path = ROOT, run: bool = True) -> dict[str, Any]:
         failures.append("无可运行的需求行为测试")
     else:
         if run:
+            env = os.environ.copy()
+            env["V2_GATE_TEST_EVIDENCE_CHILD"] = "1"
             proc = subprocess.run([sys.executable, "-m", "pytest", "-q", *files],
-                                  cwd=str(root), capture_output=True, text=True, timeout=300)
+                                  cwd=str(root), capture_output=True, text=True, timeout=300, env=env)
             checks.append({"pytest_files": files, "returncode": proc.returncode,
                            "tail": (proc.stdout + proc.stderr).splitlines()[-3:]})
             if proc.returncode != 0:

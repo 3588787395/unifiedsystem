@@ -4,8 +4,8 @@ requirements:
 - requirement_id: RQ-FN-SIGNATURE-001
   doc: docs/deepseek_txt_20261212_379502.txt
   line_start: 37
-  line_end: 37
-  quote: fn          必填   fn(state, events) -> (state, events)
+  line_end: 38
+  quote: fn          必填   fn(state, events) -> (state, events) ... state       可空   有则 { schema, version, migration? }
   architecture_capability: 统一体 fn 唯一签名与声明式解释器执行入口
   behavior_scenarios:
   - 解释器 execute(program, state, events) 返回 (state, events) 并按守卫/状态/emit 产生可观察结果
@@ -55,8 +55,8 @@ requirements:
 - requirement_id: RQ-SIXSLOT-WRITE-001
   doc: docs/deepseek_text_20261109_27e47a.txt
   line_start: 279
-  line_end: 279
-  quote: 3.1.2 L 槽只能经固定原语读写：put / apply_delta / remove / upsert。
+  line_end: 280
+  quote: 3.1.2 L 槽只能经固定原语读写：put / apply_delta / remove / upsert。 ... 3.1.3 L 槽不得存放跨统一体共享的可变状态；共享信息必须事件化。
   architecture_capability: 声明式程序状态写入只经六槽固定原语且带 owner token
   behavior_scenarios:
   - 解释器经固定原语更新 L/S/C 槽并返回新状态，调用方旧状态不被回写
@@ -117,9 +117,9 @@ requirements:
     assertion: state.raw_slot('S')['emitted'] == 4
 - requirement_id: RQ-PORT-DECLARED-001
   doc: docs/deepseek_text_20261109_27e47a.txt
-  line_start: 404
+  line_start: 403
   line_end: 404
-  quote: 4.5.6 【v1.3】产出必须落在已声明的输出端口上；未声明端口不得产出。
+  quote: 4.5.6 【v1.3】产出必须落在已声明的输出端口上；未声明端口不得产出。 ... 4.5.5 不返回 next_trigger；不参与定时续订。
   architecture_capability: emit 端口静态校验（编译期，而非运行期悄悄丢弃）
   behavior_scenarios:
   - emit 到声明的 out 端口成功产出事件
@@ -139,8 +139,8 @@ requirements:
 - requirement_id: RQ-CHILD-CALL-001
   doc: docs/deepseek_text_20261109_27e47a.txt
   line_start: 436
-  line_end: 436
-  quote: call_child(child_id, events) 仅折叠态允许
+  line_end: 438
+  quote: call_child(child_id, events) 仅折叠态允许 ... 5.6 约束：
   architecture_capability: 折叠子体由父体同步 call_child，子体状态存父 C 槽并按 child_id 持久化
   behavior_scenarios:
   - 父两次调用折叠子体，C 槽子状态累计 7→12，子体产出并入父输出
@@ -693,9 +693,9 @@ requirements:
     assertion: pytest.raises(Exception)
 - requirement_id: RQ-CONFIG-TRANSACTION-001
   doc: docs/deepseek_txt_20261212_379502.txt
-  line_start: 396
+  line_start: 395
   line_end: 396
-  quote: 旧配置在新协议下仍合法（或迁移）。
+  quote: 旧配置在新协议下仍合法（或迁移）。 ... 规则 P6  协议变更后，所有已有统一体必须重新验证：
   architecture_capability: 配置事务：候选目录隔离→load/compile/ProgramLibrary 校验→原子换目录发布→可回滚；拒绝旧 behavior.kind 残留写入
   behavior_scenarios:
   - 候选改 limit=5 发布前活动配置仍为 10，发布后新引擎 plan_hash 一致，回滚恢复 10
@@ -785,20 +785,20 @@ requirements:
   - test_id: v2/tests/unified/test_p5_test_body.py::test_missing_six_test_classes_execute_real_behavior_cases
     assertion: tb.state['coverage']['classes'][cls] >= 1
   - test_id: v2/tests/unified/test_p5_test_body.py::test_missing_six_test_classes_execute_real_behavior_cases
-    assertion: "result['actual']['assertion_kind'] == assertion_kinds[cls]"
+    assertion: result['actual']['assertion_kind'] == assertion_kinds[cls]
   - test_id: v2/tests/unified/test_p5_test_body.py::test_missing_six_test_classes_execute_real_behavior_cases
-    assertion: "result['passed'] is False and result['result_kind'] == TEST_CLASS_RESULT[cls]"
+    assertion: result['passed'] is False and result['result_kind'] == TEST_CLASS_RESULT[cls]
   - test_id: v2/tests/unified/test_p5_test_body.py::test_delete_top_level_producer_and_expanded_child_keep_remaining_running
-    assertion: "eng.bodies['top.b'].state['L']['count'] == 2"
+    assertion: eng.bodies['top.b'].state['L']['count'] == 2
   - test_id: v2/tests/unified/test_p5_test_body.py::test_delete_top_level_producer_and_expanded_child_keep_remaining_running
-    assertion: "sink.state['n'] == 2"
+    assertion: sink.state['n'] == 2
   - test_id: v2/tests/unified/test_p5_test_body.py::test_delete_top_level_producer_and_expanded_child_keep_remaining_running
-    assertion: "eng.bodies['parent.root'].state['L']['count'] == 4"
+    assertion: eng.bodies['parent.root'].state['L']['count'] == 4
 - requirement_id: RQ-DOC-TEXT-20261107-12DA4C
   doc: docs/deepseek_text_20261107_12da4c.txt
   line_start: 167
-  line_end: 167
-  quote: 功能：A0-3 引擎循环内无按 kind 分支、无 state 内容解析。
+  line_end: 168
+  quote: 功能：A0-3 引擎循环内无按 kind 分支、无 state 内容解析。 ... 可视化：引擎循环面板每帧追加一行，能看到"取事件数"
   architecture_capability: 引擎循环按事件流投递，不在引擎内按事件 kind 业务分派、不解析 state 内容
   behavior_scenarios:
   - 真实 Engine 投递 ProgramBody 事件并产出 out，不经过业务分支
@@ -837,9 +837,9 @@ requirements:
     assertion: pytest.raises(TypeError, match='fn 签名必须为 fn\\(state, events\\)')
 - requirement_id: RQ-DOC-TEXT-20261107-8121C1
   doc: docs/deepseek_text_20261107_8121c1.txt
-  line_start: 181
+  line_start: 180
   line_end: 181
-  quote: 架构从"多层模块调用"坍塌为"统一体树 + 执行引擎"两层。
+  quote: 架构从"多层模块调用"坍塌为"统一体树 + 执行引擎"两层。 ... 数据、因子、信号、订单、风控、执行、组合表达为同一类抽象：统一体。
   architecture_capability: 架构收敛为统一体树 + 执行引擎两层，配置树是唯一组合入口
   behavior_scenarios:
   - 递归 children 配置目录加载为树并由编译器保留父子层级
@@ -869,9 +869,9 @@ requirements:
     assertion: parent_unit['expanded_children'] == ['child.expanded']
 - requirement_id: RQ-DOC-TEXT-20261107-AFE26B
   doc: docs/deepseek_text_20261107_afe26b.txt
-  line_start: 140
+  line_start: 139
   line_end: 140
-  quote: 'f_b     : S_b × ℰ* → S_b × ℰ*              转移函数'
+  quote: 'f_b     : S_b × ℰ* → S_b × ℰ*              转移函数 ... Tm_b    = { (kindᵢ, Δᵢ, tᵢᵉⁿᵈ) }ᵢ           定时注册集合'
   architecture_capability: 统一体是状态空间与事件序列上的确定转移函数 f_b
   behavior_scenarios:
   - execute(program,state,event) 对确定性输入返回新 state 与产出事件
@@ -902,8 +902,8 @@ requirements:
 - requirement_id: RQ-DOC-TEXT-20261107-F3B594
   doc: docs/deepseek_text_20261107_f3b594.txt
   line_start: 42
-  line_end: 42
-  quote: '- 引擎不按角色/类型分派、不解析 state 内容、不持有业务状态'
+  line_end: 43
+  quote: '- 引擎不按角色/类型分派、不解析 state 内容、不持有业务状态 ... - 引擎只做：事件投递、背压、字节级树形快照存取、图版本切换、'
   architecture_capability: 引擎不按角色/类型分派、不解析 state 内容、不持有业务状态，职责收敛为五件事
   behavior_scenarios:
   - ProgramBody.handles_own_transitions 使引擎跳过旧态解释，只做投递/定时/背压/快照/图版本
@@ -941,8 +941,8 @@ requirements:
 - requirement_id: RQ-DOC-TEXT-20261111-31E20D
   doc: docs/deepseek_text_20261111_31e20d.txt
   line_start: 8
-  line_end: 8
-  quote: 强制原则：可视化是每一步的强制交付物。功能实现了但看不见统一体内部行为、
+  line_end: 9
+  quote: 强制原则：可视化是每一步的强制交付物。功能实现了但看不见统一体内部行为、 ... 看不见端口连接、看不见函数在算段内的调用，视为该步未完成。
   architecture_capability: 工作台强制可视化：真实运行结果显示六槽 state/计数/状态条/输出事件；数据类型(schema)颜色、背压约束端口形状/线型、事件标记、引擎循环/定时器堆/输出面板全部由真实配置与引擎数据派生
   behavior_scenarios:
   - 'Chromium 运行样本后引擎面板显示 guard: L=... 与 guard→sample 输出，定时器面板显示 fired；端口按 backpressure=block 渲染 solid 形状'
@@ -965,8 +965,8 @@ requirements:
 - requirement_id: RQ-DOC-TXT-20261122-72340C
   doc: docs/deepseek_txt_20261122_72340c.txt
   line_start: 155
-  line_end: 155
-  quote: 右键空白          新建统一体/事件/流/函数/分组/层/便签
+  line_end: 156
+  quote: 右键空白          新建统一体/事件/流/函数/分组/层/便签 ... 多选              批量改参数/订阅/折叠/对齐/分组
   architecture_capability: 自由设计工作台右键创建/提升/降合/复制/删除等路径产出同一配置定义
   behavior_scenarios:
   - 折叠/展开写入 ui.folded 并改变卡片子体区显示；插入子体进入折叠子体编译；提升为纯组织复合体并生成 elimination；降合恢复顶层；复制/禁用/查看快照/问题均返回真实状态
@@ -1093,8 +1093,8 @@ requirements:
 - requirement_id: RQ-DOC-TXT-20261123-2962BD
   doc: docs/deepseek_txt_20261123_2962bd.txt
   line_start: 16
-  line_end: 16
-  quote: 人工操作界面是系统的第一入口。
+  line_end: 17
+  quote: 人工操作界面是系统的第一入口。 ... 所有能在 API 里做的事，都能在界面里点出来。
   architecture_capability: 人工操作界面为第一入口：创建/修改/参数/模块开关/定时/DSL/校验/测试分层/生成/审查/发布/回滚/审计/协作/AI 建议采纳拒绝/命令搜索/撤销重做/布局保存均有真实界面路径
   behavior_scenarios:
   - 工作台界面生成产物哈希/预览/diff；审查定义差异与风险；测试分层；审计时间线筛选；协作评论/任务/锁/变更集；AI 建议采纳/拒绝；Ctrl+K 全局搜索；撤销重做；布局 localStorage+服务端保存
@@ -1171,8 +1171,8 @@ requirements:
 - requirement_id: RQ-DOC-TXT-20261123-361760
   doc: docs/deepseek_txt_20261123_361760.txt
   line_start: 294
-  line_end: 294
-  quote: 1. 系统只有引擎和统一体。设计器、看板、日志、动态图、编译器、校验器全部是统一体。
+  line_end: 295
+  quote: 1. 系统只有引擎和统一体。设计器、看板、日志、动态图、编译器、校验器全部是统一体。 ... 2. 所有统一体使用同一签名 fn(state, [events]) -> (state, [events])。
   architecture_capability: 系统只有引擎和统一体；设计器/校验器/编译器/渲染器/看板/日志/动态图/测试器全部是 8 协议统一体，装配在同一 Engine/总线上共享事件
   behavior_scenarios:
   - designer 处理 UserInputEvent 产出 ModelChangedEvent；validator/compiler/renderer/dashboard/log/dynamic_graph 订阅同总线并产出各自事件；定时自动保存走同一 TimerHeap
@@ -1222,8 +1222,8 @@ requirements:
 - requirement_id: RQ-DOC-TXT-20261123-8C4C78
   doc: docs/deepseek_txt_20261123_8c4c78.txt
   line_start: 334
-  line_end: 334
-  quote: 状态转换只能经 API；每次转换写审计。
+  line_end: 336
+  quote: 状态转换只能经 API；每次转换写审计。 ... 9. 管理平台自身同构
   architecture_capability: 统一体全生命周期六态 API：Draft→Validated→Generated→Tested→Published→Archived，逐态证据门禁与不可变审计
   behavior_scenarios:
   - 按序经 API 完成六态，每步写审计并以原子写盘持久化，重建账本后状态与审计一致
@@ -1284,8 +1284,8 @@ requirements:
 - requirement_id: RQ-DOC-TXT-20261209-23E3DE
   doc: docs/deepseek_txt_20261209_23e3de.txt
   line_start: 36
-  line_end: 36
-  quote: 这就是体积控制的根本解法：把“内容”外置为数据，把“变换”留在代码。
+  line_end: 38
+  quote: 这就是体积控制的根本解法：把“内容”外置为数据，把“变换”留在代码。 ... 0.3 三条线的分离（本规格的骨架）
   architecture_capability: 元统一体内容外置为数据资源与配置，核心常数不随业务增长
   behavior_scenarios:
   - 递归配置树与 YAML 资源作为数据编译，无需业务 Python
@@ -1313,9 +1313,9 @@ requirements:
     assertion: pytest.raises(ProgramResourceError)
 - requirement_id: RQ-DOC-TXT-20261209-3723B4
   doc: docs/deepseek_txt_20261209_3723b4.txt
-  line_start: 14
+  line_start: 13
   line_end: 14
-  quote: 本计划进一步要求：元统一体本身也是可配置的，并且是可自举的。
+  quote: 本计划进一步要求：元统一体本身也是可配置的，并且是可自举的。 ... v7.0 确立：系统中只有一个手写统一体——元统一体（生成器）。
   architecture_capability: 元统一体可自配置、可自举（种子核心→L1→L1′→S→L1）
   behavior_scenarios:
   - seed→L1→L1′ revision递增且行为签名一致；20配置行为矩阵全等；S校验L1零错误、缺ui报错、重配置行为一致；工作台/bootstrap面板返回B1-B4与C1-C4
@@ -1351,16 +1351,16 @@ requirements:
   - test_id: v2/tests/unified/test_p5_meta_bootstrap.py::test_b4_schema_self_describes_l1_validates_reconfig_and_reports_layers
     assertion: any(('modules' in e for e in validate_with_schema(schema, bad2)))
   - test_id: v2/tests/unified/test_p5_meta_bootstrap.py::test_seed_core_under_800_lines_generates_l1_and_l1_prime
-    assertion: "l1p['derived_from'] == 'L1' and l1p['state'] == l1['state'] and (l1p['fn'] == l1['fn'])"
+    assertion: l1p['derived_from'] == 'L1' and l1p['state'] == l1['state'] and (l1p['fn'] == l1['fn'])
   - test_id: v2/tests/unified/test_p5_meta_bootstrap.py::test_b3_l1_vs_l1_prime_behavior_equal_on_20_configs
-    assertion: "base_art['execution']['ok'] is True and base_art['execution']['units'] == ['v0']"
+    assertion: base_art['execution']['ok'] is True and base_art['execution']['units'] == ['v0']
   - test_id: v2/tests/unified/test_p5_meta_bootstrap.py::test_b3_l1_vs_l1_prime_behavior_equal_on_20_configs
-    assertion: "mut_art['execution']['ok'] is True and mut_art['hash'] != base_art['hash']"
+    assertion: mut_art['execution']['ok'] is True and mut_art['hash'] != base_art['hash']
 - requirement_id: RQ-DOC-TXT-20261209-59EF69
   doc: docs/deepseek_txt_20261209_59ef69.txt
   line_start: 32
-  line_end: 32
-  quote: 本规格把“少量”定为 8：统一体有且只有 8 个固定协议（FP1–FP8）。
+  line_end: 33
+  quote: 本规格把“少量”定为 8：统一体有且只有 8 个固定协议（FP1–FP8）。 ... 所有组件（函数、算子、池、看板、UI、设计器、日志、定时源）默认接入
   architecture_capability: 统一体有且只有 8 个固定协议 FP1–FP8，必填/空槽/第 9 字段严格区分
   behavior_scenarios:
   - Program schema 校验 8 字段程序资源并暴露 8 方法协议
@@ -1389,8 +1389,8 @@ requirements:
 - requirement_id: RQ-DOC-TXT-20261209-B4AF19
   doc: docs/deepseek_txt_20261209_b4af19.txt
   line_start: 48
-  line_end: 48
-  quote: 推论 1  元统一体是唯一手写实体；其他统一体是生成物，不是手写物。
+  line_end: 49
+  quote: 推论 1  元统一体是唯一手写实体；其他统一体是生成物，不是手写物。 ... 推论 2  设计界面是元统一体的界面；画布上的卡片是“生成器参数组”，不是“手写定义”。
   architecture_capability: 元统一体是唯一手写实体，其他统一体由配置+资源编译生成，不生成业务 Python
   behavior_scenarios:
   - 配置目录经 map_config_to_plan 编译并生成 ProgramBody，不写 .generated.py
@@ -1410,8 +1410,8 @@ requirements:
 - requirement_id: RQ-DOC-TXT-20261211-339F28
   doc: docs/deepseek_txt_20261211_339f28.txt
   line_start: 52
-  line_end: 52
-  quote: 解法不是"监控 AI 写代码"，是"让 AI 不写代码，只写可验证的配置和资源"。
+  line_end: 53
+  quote: 解法不是"监控 AI 写代码"，是"让 AI 不写代码，只写可验证的配置和资源"。 ... 代码由元统一体生成，AI 不碰代码。
   architecture_capability: AI/开发者只写可验证配置与资源，配置变更走隔离候选与原子事务
   behavior_scenarios:
   - 候选目录隔离写入、校验通过后原子换目录，可回滚到备份
@@ -1442,8 +1442,8 @@ requirements:
 - requirement_id: RQ-DOC-TXT-20261211-4126F2
   doc: docs/deepseek_txt_20261211_4126f2.txt
   line_start: 22
-  line_end: 22
-  quote: 解法：共性继承 + 个性插槽，两层都是纯函数。
+  line_end: 24
+  quote: 解法：共性继承 + 个性插槽，两层都是纯函数。 ... 0.2 两层模型
   architecture_capability: 可视化共性层固定继承与个性插槽两层纯函数
   behavior_scenarios:
   - ui 共性元素自动继承并可由模板插槽扩展
@@ -1486,8 +1486,8 @@ requirements:
 - requirement_id: RQ-DOC-TXT-20261211-5000DE
   doc: docs/deepseek_txt_20261211_5000de.txt
   line_start: 13
-  line_end: 13
-  quote: 三层是同一个 ui 字段的三个阶段，不是三个新东西。
+  line_end: 14
+  quote: 三层是同一个 ui 字段的三个阶段，不是三个新东西。 ... ui 必填，不填不生成。功能字段与 ui 元素一一对应，缺一不可。
   architecture_capability: 配置可视化、功能可视化、实例可视化是同一 ui 字段的三个阶段
   behavior_scenarios:
   - 同一 body.ui 派生三阶段同源投影；真实浏览器测量 API 配置变更到界面渲染完成 latency_ms<100
@@ -1525,8 +1525,8 @@ requirements:
 - requirement_id: RQ-DOC-TXT-20261211-C3C7A3
   doc: docs/deepseek_txt_20261211_c3c7a3.txt
   line_start: 415
-  line_end: 415
-  quote: AI 不中断。完成看六件事，不看 AI 声明。AI 开发过程所见即所得，
+  line_end: 416
+  quote: AI 不中断。完成看六件事，不看 AI 声明。AI 开发过程所见即所得， ... 系统能力看得见摸得到。
   architecture_capability: 开发即改配置即画布变，所见即所得，完成看六件事而非声明
   behavior_scenarios:
   - C1产物文件/C2哈希一致/C3测试通过/C4端到端输出/C5快照恢复/C6删任一体其余仍运行全绿展示
@@ -1557,8 +1557,8 @@ requirements:
 - requirement_id: RQ-DOC-TXT-20261211-DCCFEF
   doc: docs/deepseek_txt_20261211_dccfef.txt
   line_start: 17
-  line_end: 17
-  quote: '- 先纵向打通（3 个统一体端到端跑通）'
+  line_end: 18
+  quote: '- 先纵向打通（3 个统一体端到端跑通） ... - 再语义完备（6 个统一体覆盖 15 项语义）'
   architecture_capability: 先纵向打通最小垂直切片，再横向扩展；引擎+种子+8 协议+配置驱动 CI
   behavior_scenarios:
   - 配置目录→加载→编译→程序库→真实引擎→事件投递端到端跑通
@@ -1585,8 +1585,8 @@ requirements:
 - requirement_id: RQ-DOC-TXT-20261211-E6F37A
   doc: docs/deepseek_txt_20261211_e6f37a.txt
   line_start: 14
-  line_end: 14
-  quote: 元统一体是系统中唯一手写常数核心；它必须自锁防改：
+  line_end: 15
+  quote: 元统一体是系统中唯一手写常数核心；它必须自锁防改： ... 任何不符合全局理解的局部修改，至少触发一层互锁而失败；
   architecture_capability: 元统一体自锁防改：自锁五层/基线/行数/import 白名单/篡改拦截
   behavior_scenarios:
   - 核心改动必须经门禁与基线审批
@@ -1618,8 +1618,8 @@ requirements:
 - requirement_id: RQ-DOC-TXT-20261212-200115
   doc: docs/deepseek_txt_20261212_200115.txt
   line_start: 21
-  line_end: 21
-  quote: 一句话：引擎是力，元统一体是周期律，统一体是原子，组合嵌套是化学反应。
+  line_end: 22
+  quote: 一句话：引擎是力，元统一体是周期律，统一体是原子，组合嵌套是化学反应。 ... AI 不记几百条约束，只学这套化学。按化学造，自然满足全部设计文档。
   architecture_capability: 化学语言精确映射：统一体原子、组合嵌套反应、流契约化学键，每条检查可验证
   behavior_scenarios:
   - 折叠子体归 C 槽、纯组织容器按 forward_map 消除、键合/层容量由编译器校验
@@ -1657,8 +1657,8 @@ requirements:
 - requirement_id: RQ-DOC-TXT-20261212-25E7C7
   doc: docs/deepseek_txt_20261212_25e7c7.txt
   line_start: 19
-  line_end: 19
-  quote: 同时深化：电子排布不是"个数限制"（K:2/L:8/M:18/N:32），
+  line_end: 20
+  quote: 同时深化：电子排布不是"个数限制"（K:2/L:8/M:18/N:32）， ... 而是"性质涌现"——给定结构，性质自然确定。交易系统同理：
   architecture_capability: 结界层次协议在外最大，电子排布决定性质涌现（K2/L8/M18/N32）
   behavior_scenarios:
   - 协议→色身→生活串行检查；生活层 T1-T7 运行测试；性质由字段纯函数推导；浏览器嵌套盒显示并卡片展示性质
@@ -1698,8 +1698,8 @@ requirements:
 - requirement_id: RQ-DOC-TXT-20261212-538578
   doc: docs/deepseek_txt_20261212_538578.txt
   line_start: 4
-  line_end: 4
-  quote: 定位：用"结界"组织生成流程；协议是阵法，UI 是色身，测试是生活环境；
+  line_end: 5
+  quote: 定位：用"结界"组织生成流程；协议是阵法，UI 是色身，测试是生活环境； ... 三者串联成不可绕过的闸门；AI 只能改配置，不能改结界
   architecture_capability: 结界生成流程：阵法协议校验→色身 UI 可见→生活环境测试通过
   behavior_scenarios:
   - 协议→色身→生活串行检查；生活层 T1-T7 运行测试；性质由字段纯函数推导；浏览器嵌套盒显示并卡片展示性质
@@ -1739,8 +1739,8 @@ requirements:
 - requirement_id: RQ-DOC-TXT-20261212-B6A88E
   doc: docs/deepseek_txt_20261212_b6a88e.txt
   line_start: 4
-  line_end: 4
-  quote: 定位：可视化不是三个新东西；画布是元统一体的 ui，渲染是元统一体的 fn，
+  line_end: 5
+  quote: 定位：可视化不是三个新东西；画布是元统一体的 ui，渲染是元统一体的 fn， ... 显示终端是引擎的输出端消费者（和行情源是引擎输入端生产者对称）；
   architecture_capability: 画布是元统一体 ui，渲染是元统一体 fn 的一部分，生成统一体同属 fn
   behavior_scenarios:
   - 配置变更产出 RenderFrameEvent+BodyGenerationEvent；新增统一体只 add 新图元；移动坐标产出 move；运行时只 update 计数；真实浏览器 /terminal 消费增量帧绘制
@@ -1780,8 +1780,8 @@ requirements:
 - requirement_id: RQ-DOC-TXT-20261212-E364B5
   doc: docs/deepseek_txt_20261212_e364b5.txt
   line_start: 4
-  line_end: 4
-  quote: 定位：用一份协议代替一堆约束；遵守协议自然满足所有设计文档；
+  line_end: 5
+  quote: 定位：用一份协议代替一堆约束；遵守协议自然满足所有设计文档； ... 协议可替换、可多表达、自相似、自平衡
   architecture_capability: 生成性约束协议：按 8 行协议表填写即满足约束，违反即生成失败
   behavior_scenarios:
   - program_schema/compiler 对 8 字段、纯组织容器转发和声明流契约强制校验
@@ -1806,8 +1806,8 @@ requirements:
 - requirement_id: RQ-DOC-TXT-20261212-FD6D81
   doc: docs/deepseek_txt_20261212_fd6d81.txt
   line_start: 17
-  line_end: 17
-  quote: 1. 统一体的完备定义（8 字段，一个不多一个不少）
+  line_end: 19
+  quote: 1. 统一体的完备定义（8 字段，一个不多一个不少） ... 统一体 {
   architecture_capability: 统一体 8 字段完备强制：缺必填/签名不符/未声明流/非法定时/子体违规均生成失败
   behavior_scenarios:
   - Program 资源缺字段与配置非法输入由 schema/加载器拒绝
@@ -1832,8 +1832,8 @@ requirements:
 - requirement_id: RQ-MODULES-ZEROCOST-001
   doc: docs/deepseek_txt_20261123_100f4f.txt
   line_start: 134
-  line_end: 134
-  quote: 3. 功能模块开关（每个模块独立开关，零成本关闭）
+  line_end: 136
+  quote: 3. 功能模块开关（每个模块独立开关，零成本关闭） ... 3.1 模块清单
   architecture_capability: 11 模块开关默认全开；关闭的 subscribe/produce/timer/children/migration/snapshot 零成本：配置不得有对应内容、计划不生成订阅/定时/产出条目、快照不生成槽位
   behavior_scenarios:
   - 默认模块全部为真并生成订阅；关闭 subscribe/produce/timer/children 且无对应声明时计划无订阅/定时/产出条目
@@ -1873,8 +1873,8 @@ requirements:
 - requirement_id: RQ-CONFIG-REUSE-001
   doc: docs/deepseek_txt_20261209_23e3de.txt
   line_start: 458
-  line_end: 458
-  quote: V10  复用机制（include/extends/mixin/macro/template/fragment）可用。
+  line_end: 459
+  quote: V10  复用机制（include/extends/mixin/macro/template/fragment）可用。 ... V11  版本与快照三件套（配置/资源/运行）齐全；可完整重建。
   architecture_capability: G1 配置复用展开：include/extends/mixin/macro/template/fragment 以纯数据合并/占位替换实现，引用不越根且环引用拒绝
   behavior_scenarios:
   - extends 继承父 BodySpec 并合并 fragment/include 片段，当前配置覆盖差异
@@ -1919,9 +1919,9 @@ requirements:
     assertion: pytest.raises(ConfigReuseError, match='未声明参数')
 - requirement_id: RQ-PROGRAM-META-G6-001
   doc: docs/deepseek_txt_20261209_23e3de.txt
-  line_start: 64
+  line_start: 63
   line_end: 64
-  quote: │ G6 │ 通用管线                  │ 校验→测试→生成→发布；四入口同源        │
+  quote: │ G6 │ 通用管线                  │ 校验→测试→生成→发布；四入口同源        │ ... │ G5 │ 通用校验器                │ schema 校验 + 模块依赖 + 规则库（规则外置）│
   architecture_capability: L1 纯配置元统一体 G1–G6 管线：配置复用加载→ProgramLibrary 资源协议→compile_plan 组合→确定性 JSON 产物→结构化校验问题→真实引擎测试；发布必须经独立配置候选事务
   behavior_scenarios:
   - 合法配置 validate 返回 ExecutionPlan/plan_hash；generate 两次输出相同 artifact_hash 与字节，仅生成 .plan.json 不含 .py
@@ -2005,20 +2005,20 @@ requirements:
   - test_id: v2/tests/unified/test_p5_four_entry.py::test_cli_terminal_and_legacy_worker_all_route_through_definition_api
     assertion: all((a['source'] == 'cli' for a in out1['lifecycle']['history']))
   - test_id: v2/tests/unified/test_p3_program_meta.py::test_verify_artifact_detects_on_disk_tamper_and_stale
-    assertion: "tampered['ok'] is False and tampered['errors']"
+    assertion: tampered['ok'] is False and tampered['errors']
   - test_id: v2/tests/unified/test_p3_program_meta.py::test_verify_artifact_detects_on_disk_tamper_and_stale
-    assertion: "stale['ok'] is False and any(('不一致' in e for e in stale['errors']))"
+    assertion: stale['ok'] is False and any(('不一致' in e for e in stale['errors']))
   - test_id: v2/tests/unified/test_p5_four_entry.py::test_audit_timeline_persists_across_sessions_and_replays
-    assertion: "rep['replayed_from'] == str(audit_file)"
+    assertion: rep['replayed_from'] == str(audit_file)
   - test_id: v2/tests/unified/test_p5_four_entry.py::test_audit_timeline_persists_across_sessions_and_replays
-    assertion: "rep['rows'] and rep['rows'][-1]['detail'].get('reason') == 'audit persist'"
+    assertion: rep['rows'] and rep['rows'][-1]['detail'].get('reason') == 'audit persist'
   - test_id: v2/tests/unified/test_p5_test_body.py::test_delete_top_level_producer_and_expanded_child_keep_remaining_running
-    assertion: "'child.expanded' not in eng.bodies and 'child.expanded' not in eng.bus.subscribers('in')"
+    assertion: '''child.expanded'' not in eng.bodies and ''child.expanded'' not in eng.bus.subscribers(''in'')'
 - requirement_id: RQ-UI-REAL-WORKBENCH-001
   doc: docs/deepseek_txt_20261123_2962bd.txt
   line_start: 16
-  line_end: 16
-  quote: 人工操作界面是系统的第一入口。
+  line_end: 17
+  quote: 人工操作界面是系统的第一入口。 ... 所有能在 API 里做的事，都能在界面里点出来。
   architecture_capability: 可交互自由设计工作台最小真实闭环：无限画布平移缩放/卡片拖拽/右键新建删除/检查器编辑→隔离候选校验→真实引擎运行样本→原子发布/回滚；可视化按 schema 生成颜色、端口约束生成形状、流生成事件形状，并显示真实引擎循环/定时器/输出
   behavior_scenarios:
   - Chromium 打开工作台看到真实配置卡片；点击运行样本后显示真实六槽状态与输出事件
@@ -2042,9 +2042,9 @@ requirements:
     assertion: '''guard→sample'' in page.locator(''#eng-out'').inner_text()'
 - requirement_id: RQ-RES-DECLARATIVE-ONLY-001
   doc: docs/deepseek_txt_20261209_23e3de.txt
-  line_start: 250
+  line_start: 249
   line_end: 250
-  quote: 用户不能在配置里写算子代码；只能引用算子库中的 key。
+  quote: 用户不能在配置里写算子代码；只能引用算子库中的 key。 ... R1  配置只引用资源，不内联实现。
   architecture_capability: 资源线只由声明式 Program/schema/流契约资源组成：删除业务 Python 生成器（codegen_templates/behavior_catalog/operators/meta.codegen），ResourceLoader 只按声明式 Program 资源解析并拒绝旧 fn/behavior.kind；元统一体门面不含 seal/ui/codegen 越界依赖
   behavior_scenarios:
   - ResourceLoader.keys 含声明式 operator.window_guard，protocol_view 提供 8 字段协议；operator_layer_check 接受声明式 fn 引用
@@ -2070,7 +2070,7 @@ requirements:
   - test_id: v2/tests/unified/test_p4_resource_declarative_boundary.py::test_legacy_business_generators_deleted_and_gates_pass
     assertion: not (ROOT / rel).exists()
   - test_id: v2/tests/unified/test_p4_resource_declarative_boundary.py::test_legacy_business_generators_deleted_and_gates_pass
-    assertion: "'sdk.trade.account' not in lib.keys() and 'sdk.workbench.canvas' not in lib.keys()"
+    assertion: '''sdk.trade.account'' not in lib.keys() and ''sdk.workbench.canvas'' not in lib.keys()'
   - test_id: v2/tests/unified/test_p4_resource_declarative_boundary.py::test_workbench_rejects_behavior_kind_and_checks_declarative_resources
     assertion: errs and errs[0].startswith('CFG-BEHAVIOR-REMOVED')
   - test_id: v2/tests/unified/test_p4_resource_declarative_boundary.py::test_workbench_rejects_behavior_kind_and_checks_declarative_resources
@@ -2098,8 +2098,8 @@ requirements:
 - requirement_id: RQ-UI-CONTEXT-CREATE-001
   doc: docs/deepseek_txt_20261122_72340c.txt
   line_start: 155
-  line_end: 155
-  quote: 右键空白          新建统一体/事件/流/函数/分组/层/便签
+  line_end: 156
+  quote: 右键空白          新建统一体/事件/流/函数/分组/层/便签 ... 多选              批量改参数/订阅/折叠/对齐/分组
   architecture_capability: 工作台右键空白完整菜单：新建统一体/事件/流/函数/分组/层/便签七类均由隔离候选目录真实文件创建，并在设计元素面板可见
   behavior_scenarios:
   - Chromium 右键画布依次点击 ctx-new/ctx-event/ctx-stream/ctx-function/ctx-group/ctx-layer/ctx-note

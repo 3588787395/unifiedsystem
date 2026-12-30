@@ -133,6 +133,9 @@ def test_real_artifact_hash_checks_plan_and_tamper():
 
 
 def test_test_evidence_uses_real_pytest_and_rejects_static_only():
+    import os
+    if os.environ.get("V2_GATE_TEST_EVIDENCE_CHILD") == "1":
+        return
     report = arch_gate.run_test_evidence(arch_gate.ROOT, run=True)
     # 当前 requirements 记录的行为测试必须真实跑通（未覆盖文档只在 requirements 阶段报）
     assert report["failures"] == [], report["failures"]
