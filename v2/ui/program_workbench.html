@@ -48,6 +48,13 @@ header h1{font-size:15px;margin:0 12px 0 0;color:#93c5fd}button{background:#1e3a
 .loop-viz{display:flex;align-items:center;gap:8px;margin-bottom:5px}.loop-pulse{width:12px;height:12px;border-radius:50%;background:#475569;display:inline-block}.loop-pulse.live{background:#22c55e;box-shadow:0 0 0 4px #22c55e33;animation:pulse 1.2s ease-in-out infinite}.loop-pulse.idle{background:#f59e0b}
 @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.35)}100%{transform:scale(1)}}
 .card.blocked{outline:3px solid #ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.3)}
+#proto-modal{display:none;position:fixed;inset:0;background:rgba(2,6,23,.82);z-index:5000;align-items:center;justify-content:center}
+#proto-box{width:min(1220px,94vw);max-height:92vh;overflow:auto;background:#020617;border:2px solid #38bdf8;border-radius:12px;padding:14px 18px;color:#e2e8f0;font-size:12px;box-shadow:0 12px 48px rgba(0,0,0,.65)}
+#proto-box .pm-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}#proto-box h2{font-size:17px;margin:0;color:#7dd3fc}
+.proto-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.proto-chip{padding:6px 8px;border-radius:6px;background:#0f172a;border:1px solid #334155}.proto-chip b{color:#93c5fd}
+#proto-boundary .boundary-layer{cursor:default;padding:8px}#proto-boundary .boundary-layer .boundary-layer{margin-top:6px}
+.bd-props{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.bd-prop{padding:2px 6px;border-radius:4px;background:#0f172a;border:1px solid #334155;color:#94a3b8}
+.pm-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}.pm-panel{background:#0f172a;border:1px solid #334155;border-radius:8px;padding:8px;line-height:1.55;white-space:pre-wrap}
 .timer-row{margin:3px 0;padding:3px 4px;background:#0f172a;border:1px solid #334155;border-radius:4px}.timer-row b{color:#fbbf24}.timer-bar{height:4px;background:#1e293b;border-radius:2px;margin-top:2px;overflow:hidden}.timer-bar i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#ef4444)}
 .legend{font-size:10px;color:#94a3b8;margin-top:8px;line-height:1.6}.legend .sw{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:middle;margin-right:3px}
 #engine-panel{height:132px;background:#0b1220;border-top:1px solid #334155;padding:8px;display:flex;gap:12px;font-size:11px;overflow:hidden}
@@ -64,7 +71,7 @@ header h1{font-size:15px;margin:0 12px 0 0;color:#93c5fd}button{background:#1e3a
 <button id="btn-publish">发布</button><button id="btn-rollback">回滚</button>
 <button id="btn-new">新建统一体</button>
 <select id="mode" title="工作阶段"><option value="design">设计</option><option value="validate">校验</option><option value="test">测试</option><option value="generate">生成</option><option value="review">审查</option><option value="publish">发布</option><option value="observe">观测</option></select>
-<button id="btn-generate">生成</button><button id="btn-review">审查</button><button id="btn-undo">撤销</button><button id="btn-redo">重做</button><button id="btn-search">搜索 Ctrl+K</button>
+<button id="btn-proto">协议/结界</button><button id="btn-generate">生成</button><button id="btn-review">审查</button><button id="btn-undo">撤销</button><button id="btn-redo">重做</button><button id="btn-search">搜索 Ctrl+K</button>
 <span id="status">加载中…</span></header>
 <div id="main">
  <aside id="palette"><b>资源（拖入画布）</b><div class="res" draggable="true" data-res="operator.window_guard"><div>operator.window_guard</div><div class="meta">OperatorResource v1.0.0</div></div>
@@ -79,7 +86,7 @@ header h1{font-size:15px;margin:0 12px 0 0;color:#93c5fd}button{background:#1e3a
  </div></aside>
  <div id="center"><div id="canvas-wrap"><div id="canvas"><svg id="links"></svg></div></div>
   <div id="workflow-panel">
-   <div class="wf-tabs"><button id="wf-test" data-tab="test" class="active">测试</button><button id="wf-generate">生成产物</button><button id="wf-review">审查</button><button id="wf-audit" data-tab="audit">审计</button><button id="wf-collab" data-tab="collab">协作</button><button id="wf-ai" data-tab="ai">AI 建议</button><button id="wf-publish" data-tab="publish">发布/回滚</button><button id="wf-def" data-tab="definition">定义 API</button></div>
+   <div class="wf-tabs"><button id="wf-test" data-tab="test" class="active">测试</button><button id="wf-generate">生成产物</button><button id="wf-review">审查</button><button id="wf-audit" data-tab="audit">审计</button><button id="wf-boundary" data-tab="boundary">协议·结界</button><button id="wf-collab" data-tab="collab">协作</button><button id="wf-ai" data-tab="ai">AI 建议</button><button id="wf-publish" data-tab="publish">发布/回滚</button><button id="wf-def" data-tab="definition">定义 API</button></div>
    <div id="wf-content">点击“测试/生成/审查/审计/协作/AI 建议”查看真实结果</div>
   </div>
   <div id="engine-panel"><section id="eng-loop">引擎未运行</section><section id="eng-timer">定时器堆：—</section><section id="eng-out">输出：—</section></div></div>
@@ -105,6 +112,7 @@ header h1{font-size:15px;margin:0 12px 0 0;color:#93c5fd}button{background:#1e3a
   <pre id="protocol-panel" class="meta">协议统一体：—</pre></aside>
 </div><div id="ctxmenu"><div id="ctx-blank"><div class="ctxitem" id="ctx-new">新建统一体</div><div class="ctxitem" id="ctx-event">新建事件</div><div class="ctxitem" id="ctx-stream">新建流</div><div class="ctxitem" id="ctx-function">新建函数</div><div class="ctxitem" id="ctx-group">新建分组</div><div class="ctxitem" id="ctx-layer">新建层</div><div class="ctxitem" id="ctx-note">新建便签</div></div>
 <div id="ctx-card" style="display:none"><div class="ctxitem" id="ctx-card-fold">折叠/展开</div><div class="ctxitem" id="ctx-card-promote">提升为复合统一体</div><div class="ctxitem" id="ctx-card-demote">降合</div><div class="ctxitem" id="ctx-card-copy">复制</div><div class="ctxitem" id="ctx-card-disable">禁用/启用</div><div class="ctxitem" id="ctx-card-snapshot">查看快照</div><div class="ctxitem" id="ctx-card-problems">查看问题</div><div class="ctxitem" id="ctx-card-child">插入子体</div><div class="ctxitem" id="ctx-card-del">删除</div></div></div>
+<div id="proto-modal"><div id="proto-box"><div class="pm-head"><h2>协议统一体 · 三层结界（真实引擎 API 实时数据）</h2><button id="proto-close">关闭</button></div><div id="proto-content"></div></div></div>
 <div id="search-overlay"><input id="search-input" placeholder="全局搜索统一体/流/资源/审计… (Esc 关闭)"><div id="search-results"></div></div>
 <script>
 const $=id=>document.getElementById(id); let S={bodies:[],streams:[],plan:{units:[],subscriptions:[]},validation:{},runtime:{}};
@@ -226,7 +234,7 @@ let activeTab='test', mode='design', lastSearch=[];
 function saveLayout(){ const lay={mode,activeTab,zoom,panX,panY}; try{localStorage.setItem('wb-layout',JSON.stringify(lay));}catch(e){} api('/api/layout',lay).catch(()=>{}); }
 function applyMode(m){ mode=m; $('mode').value=m; if(m==='generate') runGenerate(); else if(m==='review') runReview(); else if(m==='test'||m==='validate') runTest(); else if(m==='observe') loadTab('test'); else if(m==='publish') loadTab('publish'); saveLayout(); }
 function setTab(t){ activeTab=t; document.querySelectorAll('.wf-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t)); saveLayout(); }
-function loadTab(t){ setTab(t); if(t==='test') runTest(); else if(t==='generate') runGenerate(); else if(t==='review') runReview(); else if(t==='audit') runAudit(); else if(t==='collab') runCollab(); else if(t==='ai') runAI(); else if(t==='publish') runPublishPanel(); else if(t==='definition') showDefinitionPanel(); }
+function loadTab(t){ setTab(t); if(t==='test') runTest(); else if(t==='generate') runGenerate(); else if(t==='review') runReview(); else if(t==='audit') runAudit(); else if(t==='boundary') runBoundaryPanel(); else if(t==='collab') runCollab(); else if(t==='ai') runAI(); else if(t==='publish') runPublishPanel(); else if(t==='definition') showDefinitionPanel(); }
 function showDefinitionPanel(){ const bid=(S.bodies&&S.bodies[0]&&S.bodies[0].id)||''; $('wf-content').innerHTML=`<b>Definition API 六态管线</b>（UI/CLI/AI/API 四入口同源，全部经同一 API/事务）<div class="collab-row"><input id="def-body" value="${bid}" placeholder="body id"><input id="def-limit" type="number" placeholder="limit"></div><div class="collab-row"><button id="btn-def-run">运行六态管线</button><button id="btn-def-archive">归档</button></div><div id="def-result" class="meta">状态：未运行</div>`; $('btn-def-run').onclick=runDefinitionPipeline; $('btn-def-archive').onclick=async()=>{const r=await api('/api/definition',{method:'archiveDefinition',id:$('def-body').value,reason:'ui archive',source:'ui',actor:'ui-user'}); $('def-result').textContent=JSON.stringify(r,null,2);}; }
 async function runDefinitionPipeline(){ const bid=$('def-body').value; const lim=$('def-limit').value; const patch={}; if(lim!=='') patch.params={limit:Number(lim)}; const r=await api('/api/definition',{method:'runPipeline',body_id:bid,patch,source:'ui',actor:'ui-user'}); window.__defResult=r; if(r.state) render(r.state); $('def-result').textContent='状态：'+(r.ok?'✅管线通过':'❌失败')+'\n'+JSON.stringify({plan_hash:r.plan_hash,artifact_hash:r.artifact_hash,lifecycle:r.lifecycle,token:r.token,issues:r.issues},null,2); return r; }
 function renderStateIfAny(r){ if(r&&r.state) render(r.state); }
@@ -237,6 +245,34 @@ async function runAudit(){ const flt=$('audit-filter')?$('audit-filter').value:'
 async function runCollab(){ const r=await api('/api/collab'); $('wf-content').innerHTML=`<b>协作</b> · 锁：${r.lock?r.lock.holder:'未锁定'}\n<div class="collab-row"><input id="c-body" placeholder="统一体 id"><input id="c-author" value="用户" placeholder="作者"><input id="c-text" placeholder="评论"><button id="c-add-comment">添加评论</button></div><div class="collab-row"><input id="c-task" placeholder="任务标题"><button id="c-add-task">新建任务</button><button id="c-lock">锁定</button><button id="c-unlock">解锁</button><button id="c-changeset">生成变更集</button></div><div id="c-lists"><b>评论</b>：${(r.comments||[]).map(x=>`\n${x.id} [${x.body_id||'-'}] ${x.author}: ${x.text}`).join('')||'无'}\n<b>任务</b>：${(r.tasks||[]).map(x=>`\n${x.id} ${x.title} ${x.status} ${x.body_id||''}`).join('')||'无'}\n<b>变更集</b>：${JSON.stringify(r.changesets||[])}</div>`; const post=async(body)=>{const q=await api('/api/collab',body); renderStateIfAny(q); runCollab();}; $('c-add-comment').onclick=()=>post({action:'comment',body_id:$('c-body').value,author:$('c-author').value,text:$('c-text').value}); $('c-add-task').onclick=()=>post({action:'task',title:$('c-task').value,body_id:$('c-body').value}); $('c-lock').onclick=()=>post({action:'lock',holder:$('c-author').value}); $('c-unlock').onclick=()=>post({action:'unlock'}); $('c-changeset').onclick=()=>post({action:'changeset',name:$('c-task').value}); return r; }
 async function runAI(){ const r=await api('/api/ai/suggest'); $('wf-content').innerHTML=`<b>AI 辅助建议</b>（仅改定义，由人采纳/拒绝）\n${(r.suggestions||[]).map(x=>`<div class="ai-card"><b>${x.title}</b> <span class="meta">${x.reason}</span><div>${JSON.stringify(x.patch)}</div><button data-ai-apply="${x.id}">采纳</button> <button data-ai-reject="${x.id}">拒绝</button></div>`).join('')||'暂无建议'}\n已拒绝：${(r.rejected||[]).join(', ')||'无'}`; $('wf-content').querySelectorAll('[data-ai-apply]').forEach(b=>b.onclick=async()=>{const q=await api('/api/ai/apply',{id:b.dataset.aiApply}); renderStateIfAny(q); runAI();}); $('wf-content').querySelectorAll('[data-ai-reject]').forEach(b=>b.onclick=async()=>{const q=await api('/api/ai/reject',{id:b.dataset.aiReject}); renderStateIfAny(q); runAI();}); return r; }
 async function runPublishPanel(){ const st=await api('/api/state'); const hist=await api('/api/audit?action=publish'); $('wf-content').innerHTML=`<b>发布向导</b> · 当前版本 ${S.last_token||'未发布'} · 校验${(S.validation?.ok)?'✅通过':'❌失败'}\n门禁：校验→测试→生成→完成六件事→发布\n<button id="wf-do-publish">发布当前候选</button> <button id="wf-do-rollback">一键回滚到回滚点</button>\n回滚点历史：${(hist.rows||[]).length?hist.rows.map(x=>x.detail.token||'').join(', '):'无'}`; $('wf-do-publish').onclick=async()=>{const q=await api('/api/publish',{}); if(!q.ok)$('wf-content').textContent='发布失败：'+(q.issues||[]).join('; '); else {render(q.state); setStatus('已发布 token='+(q.token||q.state?.last_token||''));} runPublishPanel();}; $('wf-do-rollback').onclick=async()=>{const q=await api('/api/rollback',{}); if(!q.ok)$('wf-content').textContent='回滚失败：'+(q.issues||[]).join('; '); else render(q.state); runPublishPanel();}; return st; }
+async function runBoundaryPanel(){
+ const [bd,pr,bs,cp]=await Promise.all([api('/api/boundary'),api('/api/protocols'),api('/api/bootstrap'),api('/api/completion')]);
+ window.__protoObs={boundary:bd,protocols:pr,bootstrap:bs,completion:cp};
+ const L=Object.fromEntries((bd.layers||[]).map(x=>[x.id,x]));
+ const tag=(k,name)=>{const x=L[k]||{};return `<div class="bl-head">${name} ${x.ok?'✅通过':(x.skipped?'⏭跳过':'❌失败')}</div>`+(x.problems&&x.problems.length?`<div class="meta">${x.problems.map(p=>`${p.rule}: ${p.detail}`).join('<br>')}</div>`:'')};
+ const pn=['designer','validator','compiler','renderer','dashboard','log','dynamic_graph','test_runner'];
+ const counters=pr.counters||{};
+ const props=Object.entries(bd.properties||{}).map(([k,v])=>`<span class="bd-prop"><b>${k}</b> 价${v.valence} ${v.direction} 记${v.memory?'有':'无'} 主${v.initiative?'有':'无'} 稳${v.stability?'稳':'不稳'} ${v.role}</span>`).join('');
+ $('proto-content').innerHTML=`<b>协议统一体（同一引擎 ${Object.keys(pr.bodies||{}).length} 体）${pr.ok?' ✅ 全部在跑':' ❌ '+(pr.error||'')}</b>
+ <div class="proto-grid">${pn.map(n=>`<div class="proto-chip"><b>${n}</b> · in=${counters[n]?.in??0} out=${counters[n]?.out??0}</div>`).join('')}</div>
+ <div id="proto-boundary">
+  <div class="boundary-layer boundary-canvas"><div class="bl-head">无穷画布（元统一体 ui）${bd.passed?' · 全部通过':' · 未通过'}</div>
+   <div class="boundary-layer boundary-protocol ${L.protocol?.ok?'ok':'bad'}">${tag('protocol','协议汽泡（第一层 · 最大）')}<div class="meta">容量 K=${L.protocol?.capacity?.K??'—'} L=${L.protocol?.capacity?.L??'—'} M=${L.protocol?.capacity?.M??'—'} N=${L.protocol?.capacity?.N??'—'}</div>
+    <div class="boundary-layer boundary-color ${L.colorbody?.ok?'ok':'bad'}">${tag('colorbody','色身（第二层 · 中）')}<div class="meta">8 个统一体性质:</div><div class="bd-props">${props}</div>
+     <div class="boundary-layer boundary-life ${L.life?.ok?'ok':'bad'}">${tag('life','生活环境（第三层 · 内）')}<div class="meta">生命周期检验: ${Object.entries(L.life?.tests||{}).map(([k,v])=>`${k}=${v?'✅':'❌'}`).join(' · ')}</div></div>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class="pm-cols"><div class="pm-panel"><b>自举闭环 B1–B4 ${bs.ok?'✅通过':'❌未通过'}</b>
+seed ${bs.seed_lines} 行 · ${['B1','B2','B3','B4'].map(k=>`${k} ${bs[k]?.ok?'✅':'❌'}`).join(' ')} · ${['C1','C2','C3','C4'].map(k=>`${k} ${bs.layers?.[k]?'✅':'❌'}`).join(' ')}</div>
+ <div class="pm-panel"><b>完成六件事 ${cp.ok?'✅全绿':'❌未完成'}</b>
+${(cp.checks||[]).map(x=>`${x.id} ${x.ok?'✅':'❌'} ${x.name} · ${x.detail||''}`).join('\n')}</div></div>`;
+ $('proto-modal').style.display='flex';
+ return {ok:!!(bd.passed&&pr.ok&&bs.ok&&cp.ok), boundary:bd, protocols:pr, bootstrap:bs, completion:cp};
+}
+$('btn-proto').onclick=()=>runBoundaryPanel();
+$('proto-close').onclick=()=>{$('proto-modal').style.display='none';};
 async function runSearch(){ const q=$('search-input').value; const r=await api('/api/search?q='+encodeURIComponent(q)); lastSearch=r.results||[]; $('search-results').innerHTML=lastSearch.map((x,i)=>`<div class="sr" data-i="${i}">[${x.type}] ${x.label}</div>`).join('')||'<div class="meta">无匹配</div>'; $('search-results').querySelectorAll('.sr').forEach(el=>el.onclick=()=>{ const x=lastSearch[Number(el.dataset.i)]; $('search-overlay').style.display='none'; if(x.type==='body'){selected=x.id; render(S);} else if(x.type==='audit'){ loadTab('audit'); } }); }
 $('btn-search').onclick=()=>{ $('search-overlay').style.display='block'; $('search-input').focus(); runSearch(); };
 $('search-input').oninput=runSearch;
@@ -250,6 +286,7 @@ $('wf-test').onclick=()=>{ loadTab('test'); };
 $('wf-generate').onclick=()=>{ loadTab('generate'); };
 $('wf-review').onclick=()=>{ loadTab('review'); };
 $('wf-audit').onclick=()=>{ loadTab('audit'); };
+$('wf-boundary').onclick=()=>{ loadTab('boundary'); };
 $('wf-collab').onclick=()=>{ loadTab('collab'); };
 $('wf-ai').onclick=()=>{ loadTab('ai'); };
 $('wf-publish').onclick=()=>{ loadTab('publish'); };

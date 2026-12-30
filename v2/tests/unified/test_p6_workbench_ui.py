@@ -65,6 +65,14 @@ def test_real_chromium_workbench_run_edit_publish_rollback_and_canvas(tmp_path):
             assert "loop=" in page.locator("#eng-loop").inner_text()
             assert "guard: L=" in page.locator("#eng-loop").inner_text()
             assert "定时器堆" in page.locator("#eng-timer").inner_text() and "fired=" in page.locator("#eng-timer").inner_text()
+            # 协议统一体 + 三层结界必须真实可见（弹层来自同一引擎 API，不是隐藏 DOM）
+            page.click("#wf-boundary")
+            page.wait_for_selector("#proto-modal", state="visible")
+            modal_txt = page.locator("#proto-content").inner_text()
+            assert "协议统一体" in modal_txt and "协议汽泡" in modal_txt and "色身" in modal_txt and "生活环境" in modal_txt
+            assert page.locator("#proto-content .proto-chip").count() == 8
+            assert page.locator("#proto-content .boundary-layer").count() >= 4
+            page.click("#proto-close")
             # 背压约束不同 → 端口标记形状/线型立即改变（非静态）
             page.click(".card")
             page.select_option("#inp-bp", "alert")

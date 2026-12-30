@@ -2191,6 +2191,12 @@ requirements:
     assertion: rt['states']['factor_ma']['L']['count'] == 3
   - test_id: v2/tests/unified/test_trading_life_declarative.py::test_workbench_run_sample_tick_drives_real_timers_and_outputs
     assertion: any((o.get('stream') == 'exec.fills' for o in rt['outputs']))
+  - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
+    assertion: '''协议统一体'' in modal_txt and ''协议汽泡'' in modal_txt and (''色身'' in modal_txt) and (''生活环境'' in modal_txt)'
+  - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
+    assertion: page.locator('#proto-content .proto-chip').count() == 8
+  - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
+    assertion: page.locator('#proto-content .boundary-layer').count() >= 4
 - requirement_id: RQ-RES-DECLARATIVE-ONLY-001
   doc: docs/deepseek_txt_20261209_23e3de.txt
   line_start: 249
