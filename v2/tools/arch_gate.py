@@ -32,6 +32,8 @@ CORE_FILES = [
     "v2/engine/engine.py", "v2/engine/bus.py", "v2/engine/timer.py", "v2/engine/snapshot.py",
 ]
 CORE_DIFF_PATHS = ["v2/core", "v2/engine"]
+# 预先固化的核心基线提交（最后一次允许的核心改动 d0e3203）；之后配置/资源提交核心 diff 必须为 0
+CORE_BASELINE_REF = "d0e3203"
 BANNED_BUSINESS = re.compile(
     r"(behavior\.kind|BEHAVIOR_KINDS|BEHAVIOR_ALLOWED_PARAMS|trading|"
     r"codegen_templates|operators\.factory|RESOURCE_SCHEMAS|AUX_SCHEMAS|exec\(compile\()")
@@ -137,10 +139,16 @@ def run_requirements(root: Path = ROOT) -> dict[str, Any]:
         if row.get("status") not in ("implemented", "not-implemented", "architecture-supported"):
             failures.append(f"{prefix} 非法 status={row.get('status')!r}")
         if row.get("status") == "implemented":
-            if not row.get("behavior_scenarios") or not row.get("negative_scenarios"):
-                failures.append(f"{prefix} implemented 缺行为/负向场景")
+            pos = row.get("behavior_scenarios")
+            neg = row.get("negative_scenarios")
+            if not isinstance(pos, list) or not pos or not all(isinstance(x, str) and x.strip() for x in pos):
+                failures.append(f"{prefix} implemented 缺有效行为场景")
+            if not isinstance(neg, list) or not neg or not all(isinstance(x, str) and x.strip() for x in neg):
+                failures.append(f"{prefix} implemented 缺有效负向场景")
         elif row.get("status") == "not-implemented":
             not_implemented.append(rid)
+            if not isinstance(row.get("gap_note"), str) or not row.get("gap_note", "").strip():
+                failures.append(f"{prefix} not-implemented 缺 gap_note")
         doc_rel = str(row.get("doc") or "")
         doc_file = root / doc_rel
         if not doc_file.exists() or doc_file.parent != root / "docs":
@@ -169,6 +177,8 @@ def run_requirements(root: Path = ROOT) -> dict[str, Any]:
                 if not isinstance(tid, str) or "::" not in tid:
                     failures.append(f"{prefix} 非法 test_id: {tid!r}"); continue
                 rel, fn = tid.split("::", 1)
+                if not rel.startswith("v2/tests/unified/"):
+                    failures.append(f"{prefix} 行为测试必须位于 v2/tests/unified/: {tid}")
                 tp = root / rel
                 if not tp.exists():
                     failures.append(f"{prefix} 测试文件不存在: {rel}"); continue
@@ -357,14 +367,22 @@ def run_delete_check(root: Path = ROOT) -> dict[str, Any]:
     return _finish("delete-check", checks, failures)
 
 
-def run_zero_core_diff(root: Path = ROOT, base_ref: str = "HEAD") -> dict[str, Any]:
+def run_zero_core_diff(root: Path = ROOT, base_ref: str | None = None) -> dict[str, Any]:
     failures: list[str] = []
     checks: list[dict[str, Any]] = []
+    ref = base_ref or CORE_BASELINE_REF
     try:
-        out = subprocess.run(["git", "-C", str(root), "status", "--porcelain", "--", *CORE_DIFF_PATHS],
+        # 1) 相对固化基线提交，已提交的核心 diff 必须为 0
+        out = subprocess.run(["git", "-C", str(root), "diff", "--name-only", f"{ref}..HEAD", "--", *CORE_DIFF_PATHS],
                              capture_output=True, text=True, timeout=30)
-        changed = [line.strip() for line in out.stdout.splitlines() if line.strip()]
-        checks.append({"base_ref": base_ref, "changed_core_paths": changed})
+        committed = [line.strip() for line in out.stdout.splitlines() if line.strip()]
+        # 2) 工作区/暂存区核心改动也必须为 0
+        out2 = subprocess.run(["git", "-C", str(root), "status", "--porcelain", "--", *CORE_DIFF_PATHS],
+                              capture_output=True, text=True, timeout=30)
+        changed = [line.strip() for line in out2.stdout.splitlines() if line.strip()]
+        checks.append({"base_ref": ref, "committed_core_paths": committed, "worktree_core_paths": changed})
+        if committed:
+            failures.append(f"相对核心基线 {ref} 存在已提交核心改动: {committed}")
         if changed:
             failures.append(f"核心目录存在未提交/已修改文件: {changed}")
     except Exception as exc:

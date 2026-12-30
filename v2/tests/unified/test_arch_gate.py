@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import subprocess
 import json
 from pathlib import Path
 
@@ -58,6 +59,18 @@ def test_requirements_gate_rejects_missing_docs_and_fake_quote(tmp_path):
     report5 = arch_gate.run_requirements(root)
     assert any("禁止 skip/xfail" in f for f in report5["failures"])
     assert any("测试无断言" in f for f in report5["failures"])
+    # 空场景 / 未实现缺 gap_note / 测试不在 unified → 拒绝
+    bad.unlink()
+    req["requirements"][0]["behavior_scenarios"] = [""]
+    req["requirements"][0]["test_ids"] = ["v2/tests/unified/t.py::test_x"]
+    (root / "v2" / "tests" / "unified" / "requirements.yaml").write_text(yaml.safe_dump(req, allow_unicode=True), encoding="utf-8")
+    report6 = arch_gate.run_requirements(root)
+    assert any("缺有效行为场景" in f for f in report6["failures"])
+    req["requirements"][0]["behavior_scenarios"] = ["ok"]
+    req["requirements"][0]["status"] = "not-implemented"
+    (root / "v2" / "tests" / "unified" / "requirements.yaml").write_text(yaml.safe_dump(req, allow_unicode=True), encoding="utf-8")
+    report7 = arch_gate.run_requirements(root)
+    assert any("gap_note" in f for f in report7["failures"])
 
 
 def test_core_boundary_artifact_hash_and_delete_check_really_reject(tmp_path):
@@ -86,6 +99,25 @@ def test_core_boundary_artifact_hash_and_delete_check_really_reject(tmp_path):
     run_delete = arch_gate.run_delete_check(root)
     assert any("codegen_templates.py" in f for f in run_delete["failures"])
     assert any("旧业务 .generated.py" in f for f in run_delete["failures"])
+
+
+def test_zero_core_diff_rejects_committed_and_worktree_core_changes(tmp_path):
+    root = tmp_path / "repo"
+    (root / "v2" / "core").mkdir(parents=True)
+    (root / "v2" / "engine").mkdir(parents=True)
+    (root / "v2" / "core" / "a.py").write_text("x = 1\n", encoding="utf-8")
+    for args in (["init", "-q"], ["config", "user.email", "t@example.com"], ["config", "user.name", "t"],
+                 ["add", "v2/core/a.py"], ["commit", "-q", "-m", "base"]):
+        subprocess.run(["git", "-C", str(root), *args], check=True)
+    base = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+    assert arch_gate.run_zero_core_diff(root, base_ref=base)["failures"] == []
+    (root / "v2" / "core" / "a.py").write_text("x = 2\n", encoding="utf-8")
+    r1 = arch_gate.run_zero_core_diff(root, base_ref=base)
+    assert any("未提交" in f for f in r1["failures"])
+    subprocess.run(["git", "-C", str(root), "add", "v2/core/a.py"], check=True)
+    subprocess.run(["git", "-C", str(root), "commit", "-q", "-m", "core change"], check=True)
+    r2 = arch_gate.run_zero_core_diff(root, base_ref=base)
+    assert any("已提交核心改动" in f for f in r2["failures"])
 
 
 def test_test_evidence_uses_real_pytest_and_rejects_static_only():
