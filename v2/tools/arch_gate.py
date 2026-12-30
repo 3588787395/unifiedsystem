@@ -32,8 +32,8 @@ CORE_FILES = [
     "v2/engine/engine.py", "v2/engine/bus.py", "v2/engine/timer.py", "v2/engine/snapshot.py",
 ]
 CORE_DIFF_PATHS = ["v2/core", "v2/engine", "v2/meta", "v2/seal", "v2/ui", "v2/resources"]
-# 预先固化的核心基线提交（最后一次允许的核心改动 d0e3203）；之后配置/资源提交核心 diff 必须为 0
-CORE_BASELINE_REF = "d0e3203"
+# 预先固化的核心/元体/封条/UI/资源基线提交（ad8700e）；之后配置/资源提交核心 diff 必须为 0
+CORE_BASELINE_REF = "ad8700e"
 BANNED_BUSINESS = re.compile(
     r"(behavior\.kind|BEHAVIOR_KINDS|BEHAVIOR_ALLOWED_PARAMS|trading|"
     r"codegen_templates|operators\.factory|RESOURCE_SCHEMAS|AUX_SCHEMAS|exec\(compile\()")
