@@ -105,6 +105,23 @@ def _normalise(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def _assertion_expressions(source: str, fn_name: str) -> list[str]:
+    import ast as _ast
+    try:
+        tree = _ast.parse(source)
+    except SyntaxError:
+        return []
+    out: list[str] = []
+    for node in _ast.walk(tree):
+        if isinstance(node, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and node.name == fn_name:
+            for x in _ast.walk(node):
+                if isinstance(x, _ast.Assert):
+                    out.append(_ast.unparse(x.test))
+                elif isinstance(x, _ast.Call) and isinstance(x.func, _ast.Attribute) and x.func.attr in ("raises", "warns", "fail"):
+                    out.append(_ast.unparse(x))
+    return out
+
+
 def run_requirements(root: Path = ROOT) -> dict[str, Any]:
     req_path = root / "v2" / "tests" / "unified" / "requirements.yaml"
     failures: list[str] = []
@@ -150,6 +167,26 @@ def run_requirements(root: Path = ROOT) -> dict[str, Any]:
             not_implemented.append(rid)
             if not isinstance(row.get("gap_note"), str) or not row.get("gap_note", "").strip():
                 failures.append(f"{prefix} not-implemented 缺 gap_note")
+        if row.get("status") == "implemented":
+            ev = row.get("assertion_evidence")
+            if not isinstance(ev, list) or not ev:
+                failures.append(f"{prefix} implemented 缺断言行为映射 assertion_evidence")
+            else:
+                for item in ev:
+                    if not isinstance(item, dict) or not item.get("test_id") or not item.get("assertion"):
+                        failures.append(f"{prefix} assertion_evidence 条目不完整")
+                        continue
+                    tid = str(item["test_id"])
+                    if tid not in (tids := (row.get("test_ids") or [])):
+                        failures.append(f"{prefix} assertion_evidence 引用了未登记 test_id: {tid}")
+                        continue
+                    rel, fn = tid.split("::", 1) if "::" in tid else ("", "")
+                    tp = root / rel
+                    if not tp.exists():
+                        continue
+                    exprs = _assertion_expressions(tp.read_text(encoding="utf-8"), fn)
+                    if str(item["assertion"]) not in exprs:
+                        failures.append(f"{prefix} 断言映射不在测试源码中: {tid}::{str(item['assertion'])[:60]!r}")
         doc_rel = str(row.get("doc") or "")
         doc_file = root / doc_rel
         if not doc_file.exists() or doc_file.parent != root / "docs":
