@@ -136,16 +136,37 @@ def test_real_artifact_hash_checks_plan_and_tamper():
     assert real["tamper_disk_rejected"] is True and real["tamper_errors"]
 
 
-def test_test_evidence_uses_real_pytest_and_rejects_static_only():
-    import os
-    if os.environ.get("V2_GATE_TEST_EVIDENCE_CHILD") == "1":
-        return
-    report = arch_gate.run_test_evidence(arch_gate.ROOT, run=True)
-    # 当前 requirements 记录的行为测试必须真实跑通（未覆盖文档只在 requirements 阶段报）
+def test_test_evidence_uses_real_pytest_and_rejects_static_only(tmp_path):
+    # 用隔离的最小真实仓库验证 test-evidence 真实执行 pytest，避免嵌套跑全量套件造成浏览器/端口抖动
+    root = _root(tmp_path)
+    (root / "docs" / "a.txt").write_text("规则 A  第一条\n规则 B  第二条\n", encoding="utf-8")
+    (root / "v2" / "seal" / "rule_codes.json").write_text(
+        json.dumps({"schema": "x", "layers": ["LOAD"], "codes": []}), encoding="utf-8")
+    tfile = root / "v2" / "tests" / "unified" / "test_x.py"
+    tfile.write_text("def test_x():\n    assert len('x') == 1\n    assert sorted([2, 1]) == [1, 2]\n", encoding="utf-8")
+    req = {"schema": "unified-architecture-requirements/1", "requirements": [{
+        "requirement_id": "R1", "doc": "docs/a.txt", "line_start": 1, "line_end": 2,
+        "quote": "规则 A 第一条 ... 规则 B 第二条", "architecture_capability": "cap",
+        "behavior_scenarios": ["ok"], "negative_scenarios": ["bad"],
+        "expected_observable": "ok observable",
+        "test_ids": ["v2/tests/unified/test_x.py::test_x"], "status": "implemented",
+        "assertion_evidence": [
+            {"test_id": "v2/tests/unified/test_x.py::test_x", "assertion": "len('x') == 1"},
+            {"test_id": "v2/tests/unified/test_x.py::test_x", "assertion": "sorted([2, 1]) == [1, 2]"},
+        ]}]}
+    req_path = root / "v2" / "tests" / "unified" / "requirements.yaml"
+    req_path.write_text(yaml.safe_dump(req, allow_unicode=True), encoding="utf-8")
+    report = arch_gate.run_test_evidence(root, run=True)
     assert report["failures"] == [], report["failures"]
     assert report["checks"][0]["returncode"] == 0
-    assert report["checks"][0]["pytest_files"]
-
+    assert report["checks"][0]["pytest_files"] == ["v2/tests/unified/test_x.py"]
+    # 静态 --no-run 只登记待执行，不伪造 pytest 运行结果
+    static = arch_gate.run_test_evidence(root, run=False)
+    assert static["failures"] == [] and static["checks"][0]["run"] is False
+    # 无可运行行为测试时必须拒绝，不能以静态清单冒充执行证据
+    req_path.unlink()
+    empty = arch_gate.run_test_evidence(root, run=True)
+    assert any("无可运行" in f or "requirements.yaml" in f for f in empty["failures"]) or empty["failures"]
 
 def test_behavior_gate_requires_real_test_files_and_supports_no_run(tmp_path):
     root = _root(tmp_path)

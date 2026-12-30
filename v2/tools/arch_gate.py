@@ -590,7 +590,8 @@ def run_test_evidence(root: Path = ROOT, run: bool = True) -> dict[str, Any]:
     if req["failures"] and all("未全覆盖" not in f for f in req["failures"]):
         # 追溯静态错误直接阻断
         failures.extend(req["failures"])
-    data = _load_yaml(REQUIREMENTS) if REQUIREMENTS.exists() else {}
+    req_path = root / "v2" / "tests" / "unified" / "requirements.yaml"
+    data = _load_yaml(req_path) if req_path.exists() else {}
     files: list[str] = []
     for row in data.get("requirements") or []:
         if row.get("status") != "implemented":
