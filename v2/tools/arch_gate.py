@@ -19,6 +19,8 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
@@ -583,6 +585,31 @@ def run_zero_core_diff(root: Path = ROOT, base_ref: str | None = None) -> dict[s
     return _finish("zero-core-diff", checks, failures, uncovered)
 
 
+def _junit_outcomes(xml_path: Path, root: Path) -> dict[str, str]:
+    """解析真实 pytest JUnit XML，映射为 相对测试文件::函数名 -> passed/failed/skipped。"""
+    out: dict[str, str] = {}
+    if not xml_path.exists():
+        return out
+    tree = ET.parse(xml_path)
+    for tc in tree.getroot().iter("testcase"):
+        cls = str(tc.attrib.get("classname") or "")
+        name = str(tc.attrib.get("name") or "")
+        if not cls or not name:
+            continue
+        rel = cls.replace(".", "/") + ".py"
+        if not (root / rel).exists():
+            parent = rel.rsplit("/", 1)[0] + ".py"
+            if (root / parent).exists():
+                rel = parent
+        status = "passed"
+        if tc.find("failure") is not None or tc.find("error") is not None:
+            status = "failed"
+        elif tc.find("skipped") is not None:
+            status = "skipped"
+        out[f"{rel}::{name}"] = status
+    return out
+
+
 def run_test_evidence(root: Path = ROOT, run: bool = True) -> dict[str, Any]:
     failures: list[str] = []
     checks: list[dict[str, Any]] = []
@@ -593,13 +620,21 @@ def run_test_evidence(root: Path = ROOT, run: bool = True) -> dict[str, Any]:
     req_path = root / "v2" / "tests" / "unified" / "requirements.yaml"
     data = _load_yaml(req_path) if req_path.exists() else {}
     files: list[str] = []
+    required: list[tuple[str, str, str]] = []
     for row in data.get("requirements") or []:
         if row.get("status") != "implemented":
             continue
+        rid = str(row.get("requirement_id") or "")
+        evidences = list(row.get("assertion_evidence") or [])
         for tid in row.get("test_ids") or []:
             rel = tid.split("::", 1)[0]
             if rel not in files:
                 files.append(rel)
+            if not any(t == tid for _, t, _ in required):
+                required.append((rid, str(tid), ""))
+        for ev in evidences:
+            if isinstance(ev, dict) and ev.get("test_id"):
+                required.append((rid, str(ev["test_id"]), str(ev.get("assertion") or "")))
     files = [f for f in files if (root / f).exists()]
     if not files:
         failures.append("无可运行的需求行为测试")
@@ -607,17 +642,44 @@ def run_test_evidence(root: Path = ROOT, run: bool = True) -> dict[str, Any]:
         if run:
             env = os.environ.copy()
             env["V2_GATE_TEST_EVIDENCE_CHILD"] = "1"
-            proc = subprocess.run([sys.executable, "-m", "pytest", "-q", *files],
-                                  cwd=str(root), capture_output=True, text=True, timeout=300, env=env)
-            checks.append({"pytest_files": files, "returncode": proc.returncode,
-                           "tail": (proc.stdout + proc.stderr).splitlines()[-3:]})
-            if proc.returncode != 0:
-                tail_lines = (proc.stdout + proc.stderr).splitlines()[-8:]
-                failures.append(f"需求行为测试失败: {tail_lines}")
+            with tempfile.TemporaryDirectory(prefix="v2-test-evidence-") as td:
+                junit = Path(td) / "junit.xml"
+                proc = subprocess.run([sys.executable, "-m", "pytest", "-q", f"--junitxml={junit}", *files],
+                                      cwd=str(root), capture_output=True, text=True, timeout=300, env=env)
+                checks.append({"pytest_files": files, "returncode": proc.returncode,
+                               "tail": (proc.stdout + proc.stderr).splitlines()[-3:]})
+                if proc.returncode != 0:
+                    tail_lines = (proc.stdout + proc.stderr).splitlines()[-8:]
+                    failures.append(f"需求行为测试失败: {tail_lines}")
+                outcomes = _junit_outcomes(junit, root)
+            # N7/N9：要求证据必须命中真实 pytest 观察结果，形成行为绑定摘要（非纯文本自填）
+            observed = []
+            missing = []
+            for rid, tid, assertion in required:
+                st = outcomes.get(tid)
+                if st != "passed":
+                    missing.append({"requirement_id": rid, "test_id": tid, "outcome": st or "not-executed"})
+                observed.append({"requirement_id": rid, "test_id": tid, "assertion": assertion,
+                                 "outcome": st or "not-executed"})
+            observed_digest = hashlib.sha256(json.dumps(observed, sort_keys=True, ensure_ascii=False,
+                                                        separators=(",", ":")).encode()).hexdigest()
+            req_digest = next((c.get("sha256") for c in (req.get("checks") or [])
+                               if c.get("name") == "requirements_digest"), None)
+            binding_digest = hashlib.sha256(json.dumps(
+                {"requirements_digest": req_digest, "observed_behavior_digest": observed_digest,
+                 "passed_tests": sorted(k for k, v in outcomes.items() if v == "passed")},
+                sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
+            checks.append({"name": "behavior_binding", "executed_tests": len(outcomes),
+                           "required_checks": len(observed), "missing_or_failed": missing[:10],
+                           "observed_behavior_digest": observed_digest,
+                           "requirements_digest": req_digest,
+                           "requirements_behavior_binding_digest": binding_digest})
+            if missing:
+                failures.append(f"需求断言证据未命中真实 pytest 通过结果: {missing[:8]}（共 {len(missing)} 条）")
         else:
-            checks.append({"pytest_files": files, "run": False})
+            checks.append({"pytest_files": files, "run": False,
+                           "behavior_binding": "static-no-run: not claimed"})
     return _finish("test-evidence", checks, failures)
-
 
 def run_behavior(root: Path = ROOT, run: bool = True) -> dict[str, Any]:
     """P7：走真实行为测试（TestBody/回放/定时/删除/四入口/UI E2E），不接受静态证据。"""

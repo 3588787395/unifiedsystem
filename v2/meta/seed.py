@@ -13,8 +13,6 @@ from typing import Any
 
 import yaml
 
-from .render_frame import meta_fn
-
 SEED_PATH = Path(__file__).resolve().parent.parent / "resources" / "meta" / "seed_core.yaml"
 MODULE_KEYS = ("subscribe", "produce", "timer", "children", "snapshot", "persist",
                "observe", "control", "migration", "ui", "view")
@@ -175,36 +173,81 @@ def _execute_generated_config(meta_def: dict[str, Any], cfg: dict[str, Any],
 
 
 def _project_meta_events(meta_def: dict[str, Any], cfg: dict[str, Any]) -> dict[str, Any]:
-    """把配置变更事件按 meta_def 声明的 subscribe/produce/fn/state 投影成真实输出。
+    """按 meta_def 活字段构造声明式投影程序并经唯一解释器真实执行。
 
-    事件投影结果与 meta_def 行为签名绑定；修改 meta_def 的 fn/subscribe/produce/state
-    会改变投影内容或产物哈希，不再调用与 meta_def 无关的 meta_fn(None, ...)。
+    程序 handler/state/params/outputs 全部由 meta_def 的 subscribe/produce/fn/state/ui
+    推导；执行走 compile_program → execute，不再调用与 meta_def 无关的静态 meta_fn。
     """
+    from ..core.interpreter import compile_program, execute
     declared_sub = list(meta_def.get("subscribe") or [])
     declared_prod = list(meta_def.get("produce") or [])
-    incoming = {"kind": "ConfigChanged", "payload": {"config": cfg, "change_id": "b3"}}
-    accepted = [incoming] if "ConfigChanged" in declared_sub else []
-    state, produced = meta_fn(None, accepted)
-    allowed_prod = set(declared_prod)
-    events = [e for e in produced if e.get("kind") in allowed_prod]
     sig = behavior_signature(meta_def)
+    state_fields = (meta_def.get("state") or {}).get("fields") if isinstance(meta_def.get("state"), dict) else {}
+    state_fields_hash = _canonical_hash(state_fields if isinstance(state_fields, dict) else {})
+    state_schema = (meta_def.get("state") or {}).get("schema") if isinstance(meta_def.get("state"), dict) else None
+    params = {"meta_id": str(meta_def.get("id") or ""), "meta_fn": str(meta_def.get("fn") or ""),
+              "behavior_signature": sig, "state_schema": str(state_schema or ""),
+              "state_fields_hash": state_fields_hash}
+    unique_prod = list(dict.fromkeys(str(k) for k in declared_prod))
+    streams = [f"meta.projection.{kind}" for kind in unique_prod]
+    accepts_config = "ConfigChanged" in declared_sub
+    statements: list[dict[str, Any]] = [
+        {"op": "guard", "expr": {"op": "contains", "args": [{"event": "payload"}, {"lit": "config"}]}},
+        {"op": "inc", "path": "L.frame_no", "expr": 1},
+        {"op": "set", "path": "L.index_count", "expr": {"op": "len", "args": [
+            {"op": "get", "args": [{"event": "payload.config"}, {"lit": "bodies"}, {"list": []}]}]}},
+        {"op": "inc", "path": "L.accepted", "expr": 1},
+    ]
+    for kind in unique_prod:
+        statements.append({"op": "emit", "stream": f"meta.projection.{kind}", "kind": kind,
+                           "payload": {"dict": {
+                               "frame_no": {"state": "L.frame_no"},
+                               "revision": {"event": "payload.change_id", "default": "runtime"},
+                               "index_count": {"state": "L.index_count"},
+                               "meta_id": {"param": "meta_id"},
+                               "meta_fn": {"param": "meta_fn"},
+                               "behavior_signature": {"param": "behavior_signature"},
+                               "state_schema": {"param": "state_schema"},
+                               "state_fields_hash": {"param": "state_fields_hash"},
+                           }}})
+    program = {
+        "version": 1,
+        "paramSchema": {k: {"type": "string", "required": True} for k in params},
+        "stateSchema": {"L": {"frame_no": {"type": "int", "default": 0},
+                              "index_count": {"type": "int", "default": 0},
+                              "accepted": {"type": "int", "default": 0}}},
+        "handlers": [{"when": {"kind": "ConfigChanged"}, "do": statements}] if accepts_config else [],
+        "timers": [],
+    }
+    compiled = compile_program(program, params=params, body_id=str(meta_def.get("id") or "meta"),
+                               declared_outputs=streams)
+    incoming = {"kind": "ConfigChanged", "payload": {"config": cfg, "change_id": "b3"}}
+    accepted = [incoming] if accepts_config else []
+    final_state, outputs = execute(compiled, None, accepted)
+    events = []
+    for ev in outputs:
+        if ev.get("kind") not in unique_prod:
+            continue
+        payload = ev.setdefault("payload", {})
+        payload["meta_projection"] = {"meta_id": params["meta_id"], "meta_fn": params["meta_fn"],
+                                      "behavior_signature": sig,
+                                      "program_hash": _canonical_hash(program),
+                                      "params_hash": _canonical_hash(params)}
+        events.append(ev)
     projection = {
         "meta_id": meta_def.get("id"), "meta_fn": meta_def.get("fn"),
-        "state_schema": (meta_def.get("state") or {}).get("schema") if isinstance(meta_def.get("state"), dict) else None,
-        "behavior_signature": sig, "declared_subscribe": declared_sub,
-        "declared_produce": declared_prod, "accepted_kinds": [e.get("kind") for e in accepted],
+        "state_schema": state_schema, "behavior_signature": sig,
+        "state_fields_hash": state_fields_hash, "program_hash": _canonical_hash(program),
+        "params_hash": _canonical_hash(params),
+        "execution_engine": "v2.core.interpreter.execute",
+        "declared_subscribe": declared_sub, "declared_produce": declared_prod,
+        "accepted_kinds": [e.get("kind") for e in accepted],
         "emitted_kinds": [e.get("kind") for e in events],
+        "state_after": dict(final_state.raw_slot("L")),
     }
-    for ev in events:
-        payload = ev.setdefault("payload", {})
-        if isinstance(payload, dict):
-            payload["meta_projection"] = {"meta_id": projection["meta_id"], "meta_fn": projection["meta_fn"],
-                                          "behavior_signature": sig}
-    state_fields = (meta_def.get("state") or {}).get("fields") if isinstance(meta_def.get("state"), dict) else None
-    if isinstance(state_fields, dict):
-        state = {k: state.get(k) for k in state_fields}
-    return {"state": state, "events": events, "projection": projection}
-
+    bodies = cfg.get("bodies") if isinstance(cfg.get("bodies"), list) else []
+    index = [str(b.get("id")) for b in bodies if isinstance(b, dict)]
+    return {"state": {"index": index}, "events": events, "projection": projection}
 
 def generate_artifact(meta_def: dict[str, Any], cfg: dict[str, Any]) -> dict[str, Any]:
     """L1/L1' 对同一配置产出：绑定 meta_def 的事件投影 + 渲染定义 + 真实执行摘要 + 哈希。"""

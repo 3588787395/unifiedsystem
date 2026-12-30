@@ -160,9 +160,13 @@ def test_test_evidence_uses_real_pytest_and_rejects_static_only(tmp_path):
     assert report["failures"] == [], report["failures"]
     assert report["checks"][0]["returncode"] == 0
     assert report["checks"][0]["pytest_files"] == ["v2/tests/unified/test_x.py"]
+    binding = next(c for c in report["checks"] if c.get("name") == "behavior_binding")
+    assert binding["missing_or_failed"] == [] and binding["observed_behavior_digest"]
+    assert binding["requirements_digest"] and binding["requirements_behavior_binding_digest"]
     # 静态 --no-run 只登记待执行，不伪造 pytest 运行结果
     static = arch_gate.run_test_evidence(root, run=False)
     assert static["failures"] == [] and static["checks"][0]["run"] is False
+    assert static["checks"][-1]["behavior_binding"].startswith("static-no-run")
     # 无可运行行为测试时必须拒绝，不能以静态清单冒充执行证据
     req_path.unlink()
     empty = arch_gate.run_test_evidence(root, run=True)

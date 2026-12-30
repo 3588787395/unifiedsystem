@@ -45,6 +45,11 @@ def test_seed_core_under_800_lines_generates_l1_and_l1_prime():
         raise AssertionError("静态 shell 应被拒绝")
     except ValueError as exc:
         assert "静态 shell" in str(exc)
+    # 自举链可继续从 L1' 活定义生成 L1''，版本与来源逐段递增
+    l1pp = generate_l1_prime(l1p)
+    assert l1pp["derivation"]["parent_generator_version"] == l1p["generator_version"]
+    assert l1pp["generator"]["revision"] > l1p["generator"]["revision"]
+    assert l1pp["derivation"]["field_hashes"] == {f: _canonical_hash(l1p[f]) for f in l1pp["derivation"]["source_fields"]}
 
 
 def test_b3_l1_vs_l1_prime_behavior_equal_on_20_configs():
@@ -68,6 +73,8 @@ def test_b3_l1_vs_l1_prime_behavior_equal_on_20_configs():
     assert mut_art["execution"]["ok"] is True and mut_art["hash"] != base_art["hash"]
     # N8：事件投影绑定 meta_def，修改 fn/subscribe/produce 必须改变投影与产物哈希
     proj = base_art["artifact"]["projection"]
+    assert proj["execution_engine"] == "v2.core.interpreter.execute" and proj["program_hash"]
+    assert proj["state_after"] == {"frame_no": 1, "index_count": 1, "accepted": 1}
     assert proj["meta_id"] == l1["id"] and proj["meta_fn"] == l1["fn"]
     assert proj["behavior_signature"] == behavior_signature(l1)
     assert proj["accepted_kinds"] == ["ConfigChanged"]
@@ -82,6 +89,12 @@ def test_b3_l1_vs_l1_prime_behavior_equal_on_20_configs():
     prod_art = generate_artifact(mut_prod, cfg)
     assert prod_art["artifact"]["projection"]["emitted_kinds"] == ["RenderFrameEvent"]
     assert prod_art["hash"] != base_art["hash"]
+    # L1 当前 state 字段改动必须同时影响 L1 与 L1' 的真实投影程序参数/产物哈希
+    mut_state = copy.deepcopy(l1); mut_state["state"]["fields"]["live_probe"] = "string"
+    mut_state_p = generate_l1_prime(mut_state)
+    assert generate_artifact(mut_state, cfg)["hash"] == generate_artifact(mut_state_p, cfg)["hash"]
+    assert generate_artifact(mut_state, cfg)["hash"] != base_art["hash"]
+    assert generate_artifact(mut_state, cfg)["artifact"]["projection"]["params_hash"] != proj["params_hash"]
 
 
 def test_b4_schema_self_describes_l1_validates_reconfig_and_reports_layers():
