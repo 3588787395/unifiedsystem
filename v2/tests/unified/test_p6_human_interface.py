@@ -63,6 +63,14 @@ def test_workflow_backend_generate_review_test_audit_collab_ai_search_undo_layou
     # 全局搜索
     sr = s.search("g1"); assert any(x["type"] == "body" and x["id"] == "g1" for x in sr["results"])
     assert any(x["type"] == "stream" for x in s.search("in")["results"])
+    # 事件/流契约编辑：写入候选配置并进入审计
+    uc = s.update_contract({"kind": "stream", "name": "in", "patch": {"version": "2.0.0", "capacity": 2048}})
+    assert uc["ok"] and any(x.get("name") == "in" and x.get("version") == "2.0.0" and x.get("capacity") == 2048 for x in s._safe_cfg().get("streams", []))
+    ue = s.update_contract({"kind": "event", "name": "", "patch": {"name": "risk", "category": "Event", "streams": "in", "payload": {"type": "object"}}})
+    assert ue["ok"] and (s.candidate.dir / "events/risk.yaml").is_file()
+    badc = s.update_contract({"kind": "stream", "name": "in", "patch": {"capacity": 0}})
+    assert badc["ok"] is False and "capacity" in badc["issues"][0]
+    assert any(r["action"] == "contract.update" for r in s.audit()["rows"])
     # 撤销/重做真实恢复候选目录
     s.update_body("g2", {"params": {"limit": 12}})
     s.undo(); assert next(b for b in s.state()["bodies"] if b["id"] == "g2")["params"]["limit"] == 4
@@ -122,6 +130,13 @@ def test_real_browser_workflow_panels_search_ai_collab_and_layout(tmp_path):
             # 检查器：模块开关 + DSL 双向编辑真实写回候选
             page.locator('.body-item[data-id="g1"]').click()
             page.wait_for_function("document.querySelector('#inspector').textContent.includes('g1')")
+            # 参数类型/即时校验：number 填非法值被前端拒绝，不改写候选
+            page.locator("#params-edit .param-row .ptype").first.select_option("number")
+            page.locator("#params-edit .param-row .pval").first.fill("abc")
+            page.click("#btn-apply")
+            page.wait_for_function("document.querySelector('#toast').textContent.includes('参数校验失败')")
+            assert next(b for b in session.state()["bodies"] if b["id"] == "g1")["params"]["limit"] == 8
+            page.locator("#params-edit .param-row .pval").first.fill("8")
             page.wait_for_selector("#mods-edit input[data-mod='observe']", state="attached")
             page.locator("#mods-edit").evaluate("e=>{e.closest('details').open=true;}")
             page.uncheck("#mods-edit input[data-mod='observe']")
@@ -139,6 +154,25 @@ def test_real_browser_workflow_panels_search_ai_collab_and_layout(tmp_path):
             page.click("#btn-apply-dsl")
             page.wait_for_timeout(500)
             assert next(b for b in session.state()["bodies"] if b["id"] == "g1")["params"]["limit"] == 6
+            # 资源库：搜索过滤 + 流契约编辑 + 新建事件字典真实写回
+            page.fill("#res-search", "g1")
+            assert page.locator("#body-list .body-item").count() == 1
+            page.fill("#res-search", "")
+            page.wait_for_selector('#res-list [data-contract-kind="stream"][data-contract-name="in"]')
+            page.click('#res-list [data-contract-kind="stream"][data-contract-name="in"]')
+            page.wait_for_selector("#contract-modal.open")
+            page.fill("#ctr-version", "1.5.0")
+            page.click("#btn-contract-save")
+            page.wait_for_function("!document.querySelector('#contract-modal').classList.contains('open')")
+            assert any(x.get("name") == "in" and x.get("version") == "1.5.0" for x in session._safe_cfg().get("streams", []))
+            page.click("#btn-new-event")
+            page.wait_for_selector("#contract-modal.open")
+            page.fill("#ctr-name", "risk")
+            page.fill("#ctr-category", "Event")
+            page.fill("#ctr-streams", "in")
+            page.click("#btn-contract-save")
+            page.wait_for_function("!document.querySelector('#contract-modal').classList.contains('open')")
+            assert (session.candidate.dir / "events/risk.yaml").is_file()
             # 协作：添加评论真实出现在列表
             page.click('#wf-tabs button[data-wf="collab"]')
             page.wait_for_selector("#c-text")

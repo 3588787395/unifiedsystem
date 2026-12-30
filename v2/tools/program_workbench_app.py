@@ -267,7 +267,7 @@ class WorkbenchSession(InterfaceOpsMixin):
         for e in cfg.get("events") or []:
             if isinstance(e, dict):
                 events.append({"kind": e.get("kind") or e.get("name"), "category": e.get("category"),
-                               "streams": e.get("streams") or []})
+                               "streams": e.get("streams") or [], "payload": e.get("payload") if isinstance(e.get("payload"), dict) else {}})
             elif isinstance(e, str):
                 events.append({"kind": e, "category": "Event", "streams": []})
         modules = {k: True for k in MODULE_KEYS}
@@ -727,6 +727,73 @@ class WorkbenchSession(InterfaceOpsMixin):
         return {"ok": True, "issues": [], "artifact": {"kind": kind, "name": name}, "state": st}
 
     # ------------------------------------------------------------ 卡片右键操作
+    def update_contract(self, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        payload = payload or {}
+        kind = str(payload.get("kind") or "").strip(); patch = payload.get("patch") if isinstance(payload.get("patch"), dict) else {}
+        orig = str(payload.get("name") or "").strip(); name = str(patch.get("name") or orig).strip()
+        if kind not in ("stream", "event"):
+            return {"ok": False, "issues": [f"不支持的契约类型: {kind}"], "state": self.state()}
+        if not name or any(x in name for x in ("/", "\\", "..")):
+            return {"ok": False, "issues": ["名称非法"], "state": self.state()}
+        sub = "streams" if kind == "stream" else "events"
+        old_path = self.candidate.dir / sub / f"{orig}.yaml" if orig else None
+        target = self.candidate.dir / sub / f"{name}.yaml"
+        try:
+            old_data = yaml.safe_load(old_path.read_text(encoding="utf-8")) if old_path and old_path.is_file() else {}
+        except Exception:
+            old_data = {}
+        data = old_data if isinstance(old_data, dict) else {}
+        if kind == "stream":
+            data = {**{"name": name, "schema": "Sample", "payloadSemantics": "snapshot", "version": "1.0.0",
+                       "backpressure": "block", "capacity": 1024}, **data, "name": name}
+            for key in ("schema", "payloadSemantics", "version", "backpressure"):
+                if key in patch and patch[key] is not None:
+                    data[key] = str(patch[key])
+            if "payloadSemantics" in data and data["payloadSemantics"] not in ("snapshot", "delta", "command", "bypass"):
+                return {"ok": False, "issues": [f"payloadSemantics 非法: {data['payloadSemantics']}"], "state": self.state()}
+            if "backpressure" in data and data["backpressure"] not in ("block", "alert", "drop"):
+                return {"ok": False, "issues": [f"backpressure 非法: {data['backpressure']}"], "state": self.state()}
+            if "capacity" in patch:
+                try:
+                    cap = int(patch["capacity"])
+                except Exception:
+                    return {"ok": False, "issues": ["capacity 必须为整数"], "state": self.state()}
+                if cap <= 0:
+                    return {"ok": False, "issues": ["capacity 必须为正整数"], "state": self.state()}
+                data["capacity"] = cap
+        else:
+            data = {**{"kind": name, "category": "Event", "streams": [], "payload": {"type": "object"}}, **data, "kind": name}
+            if "category" in patch:
+                data["category"] = str(patch["category"] or "Event")
+            if "streams" in patch:
+                raw = patch["streams"]
+                if isinstance(raw, str):
+                    raw = [x.strip() for x in raw.replace("，", ",").split(",") if x.strip()]
+                if not isinstance(raw, list) or not all(isinstance(x, str) for x in raw):
+                    return {"ok": False, "issues": ["streams 必须为字符串列表"], "state": self.state()}
+                data["streams"] = raw
+            if "payload" in patch:
+                raw = patch["payload"]
+                if isinstance(raw, str):
+                    try:
+                        raw = json.loads(raw) if raw.strip() else {"type": "object"}
+                    except Exception as exc:
+                        return {"ok": False, "issues": [f"payload JSON 非法: {exc}"], "state": self.state()}
+                if not isinstance(raw, dict):
+                    return {"ok": False, "issues": ["payload 必须为 JSON 对象"], "state": self.state()}
+                data["payload"] = raw
+        self._push_undo()
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        if old_path and old_path != target and old_path.is_file():
+            try:
+                old_path.unlink()
+            except Exception:
+                pass
+        self._audit_event("contract.update", {"kind": kind, "name": name})
+        st = self._publish_config_change()
+        return {"ok": True, "issues": [], "contract": {"kind": kind, "name": name}, "state": st}
+
     def _log_refactor(self, op: str, body_id: str, **extra: Any) -> None:
         row = {"op": op, "body_id": body_id, **extra}
         log = self.candidate.dir / "design-log.jsonl"
@@ -1414,6 +1481,8 @@ def make_handler(session: WorkbenchSession):
                 out = session.collab_workbench(data)
             elif self.path == "/api/review-decision":
                 out = session.review_decision_workbench(data)
+            elif self.path == "/api/contract":
+                out = session.update_contract(data)
             elif self.path == "/api/ai/apply":
                 out = session.ai_apply_workbench(str(data.get("id") or ""))
             elif self.path == "/api/ai/reject":

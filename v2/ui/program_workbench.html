@@ -22,6 +22,12 @@ input,select,textarea{padding:4px 6px;min-width:0}input[type=checkbox]{padding:0
 #leftbar{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;overflow:auto}
 .side-title{padding:8px 10px;font-weight:700;color:#93c5fd;border-bottom:1px solid var(--line);background:#0a1222}
 #body-list{overflow:visible;padding:6px;flex:none}
+#resource-lib{border-top:1px solid var(--line);padding:6px;font-size:10.5px}
+#resource-lib .side-title{border:0;background:transparent;padding:4px 0}
+.res-item{display:flex;gap:4px;align-items:center;border:1px solid #24344f;border-radius:5px;padding:4px 5px;margin-bottom:3px;background:#0a1325;cursor:pointer}
+.res-item:hover{border-color:#38bdf8}.res-item .rn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.res-group{margin:4px 0 2px;color:#93c5fd;font-weight:700;font-size:10px}
+.param-row .ptype{max-width:68px}.param-row .p-err{color:#fca5a5;font-size:10px}
 .body-item{display:flex;align-items:center;gap:6px;padding:5px 6px;border:1px solid transparent;border-radius:6px;margin-bottom:4px;cursor:pointer;background:#0a1325}
 .body-item:hover{border-color:#2d466e}.body-item.sel{border-color:#67e8f9;background:#10233d}
 .body-glyph{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:5px;font-weight:700;flex:none}
@@ -131,6 +137,9 @@ pre.json{white-space:pre-wrap;word-break:break-word;margin:0;font-size:10px;colo
     <div id="leftbar">
       <div class="side-title">对象导航 · 不同对象不同图形</div>
       <div id="body-list"></div>
+      <div id="resource-lib"><div class="side-title">资源库 · 统一体 / 事件 / 流 / 设计资源</div>
+        <div class="row" style="display:flex;gap:4px;margin-bottom:4px"><input id="res-search" placeholder="搜索资源..." style="flex:1"><button id="btn-new-event" title="新建事件字典">＋事</button><button id="btn-new-stream" title="新建流契约">＋流</button></div>
+        <div id="res-list"></div></div>
       <div id="ai-side" class="ai-side"><div class="side-title"><span>AI 辅助 · 常驻建议</span><button id="btn-ai-collapse" title="折叠 AI 建议">▾</button></div><div id="ai-side-list"></div></div>
       <div id="boundary-panel"></div>
       <div id="protocol-panel"></div>
@@ -187,6 +196,13 @@ pre.json{white-space:pre-wrap;word-break:break-word;margin:0;font-size:10px;colo
     <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><b>命令面板 / 全局搜索</b><span class="small">可定位统一体 / 流 / 事件 / 问题 / 产物</span></div>
     <input id="search-input" placeholder="输入关键词，例如 g1 / in / generate ..." autocomplete="off">
     <div id="search-results"></div>
+  </div>
+</div>
+<div id="contract-modal" class="overlay">
+  <div class="modal" style="width:520px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><b id="contract-title">事件/流契约编辑</b><button id="btn-contract-cancel">取消</button></div>
+    <div id="contract-body"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:6px"><button id="btn-contract-save" class="primary">保存契约</button></div>
   </div>
 </div>
 <div id="publish-modal" class="overlay">
@@ -387,7 +403,7 @@ function applyFrame(frame){
     S.ui=frame.ui;S.selected=frame.ui.selected||null;
     S.lastChangeSeq=Number((frame.ui.status||{}).change_seq||0);
     if(frame.ui.workflow){const df=frame.ui.workflow.definition;window.__defResult=(df&&df.ok!==null&&df.ok!==undefined)?df:null;}
-    renderSidePanels();renderBodyList();renderInspector();renderDev();renderStatus();renderLegend();renderWf(false);renderModePanel();renderAiSide();
+    renderSidePanels();renderBodyList();renderResourceLib();renderInspector();renderDev();renderStatus();renderLegend();renderWf(false);renderModePanel();renderAiSide();
   }
   draw();
   const renderMs=performance.now()-t0;
@@ -508,13 +524,49 @@ function renderSidePanels(){
   }
 }
 function renderBodyList(){
-  const el=document.getElementById('body-list');const list=(S.ui&&S.ui.bodies)||[];
-  if(!list.length){el.innerHTML='<div class="small" style="padding:8px">暂无统一体</div>';return;}
+  const el=document.getElementById('body-list');const q=((document.getElementById('res-search')||{}).value||'').trim().toLowerCase();
+  let list=(S.ui&&S.ui.bodies)||[];
+  if(q)list=list.filter(b=>JSON.stringify(b).toLowerCase().includes(q));
+  if(!list.length){el.innerHTML='<div class="small" style="padding:8px">暂无匹配统一体</div>';return;}
   el.innerHTML=list.map(b=>`<div class="body-item ${b.id===S.selected?'sel':''} ${b.blocked?'blocked':''}" data-id="${esc(b.id)}" title="${esc(b.label||'')} · ${esc(b.shape||'')}">
     <span class="body-glyph" style="background:${esc(b.color||'#334155')}22;border:1px solid ${esc(b.color||'#64748b')};color:${esc(b.color||'#cbd5e1')}">${esc(b.glyph||'●')}</span>
     <span class="body-name">${esc(b.title||b.id)}<div class="body-sub">${esc(b.label||'')} · ${esc(b.fn||'')}</div></span>
     <span class="small">${b.blocked?'⛔':''}</span></div>`).join('');
 }
+function renderResourceLib(){
+  const el=document.getElementById('res-list');if(!el)return;const ui=S.ui||{};const q=((document.getElementById('res-search')||{}).value||'').trim().toLowerCase();
+  const streams=(ui.streams||[]).filter(x=>!q||JSON.stringify(x).toLowerCase().includes(q));
+  const events=(ui.events||[]).filter(x=>!q||JSON.stringify(x).toLowerCase().includes(q));
+  const items=((ui.design||{}).items||[]).filter(x=>!q||JSON.stringify(x).toLowerCase().includes(q));
+  const row=(kind,name,sub)=>`<div class="res-item" data-contract-kind="${esc(kind)}" data-contract-name="${esc(name)}" title="点击编辑${kind==='stream'?'流契约':'事件字典'}"><span class="badge">${kind==='stream'?'流':'事件'}</span><span class="rn">${esc(name)}</span><span class="small">${esc(sub||'')}</span></div>`;
+  el.innerHTML=`<div class="res-group">流契约 (${streams.length})</div>${streams.map(x=>row('stream',x.name,`${x.schema||''}/${x.payloadSemantics||''}`)).join('')||'<div class="small">—</div>'}
+    <div class="res-group">事件字典 (${events.length})</div>${events.map(x=>row('event',x.kind,`${x.category||''}→${(x.streams||[]).join(',')}`)).join('')||'<div class="small">—</div>'}
+    <div class="res-group">设计资源 (${items.length})</div>${items.slice(0,20).map(x=>`<div class="res-item" title="画布设计图元（只读）"><span class="badge">${esc(x.kind||'')}</span><span class="rn">${esc(x.name||'')}</span></div>`).join('')||'<div class="small">—</div>'}`;
+}
+let contractCtx={kind:'stream',origName:''};
+function openContract(kind,name){
+  contractCtx={kind,origName:name||''};const ui=S.ui||{};const t=document.getElementById('contract-title');
+  if(kind==='stream'){
+    const c=(ui.streams||[]).find(x=>x.name===name)||{};t.textContent='流契约编辑 · '+(name||'新建流');
+    document.getElementById('contract-body').innerHTML=`
+      <div class="sec"><div class="row"><label>name</label><input id="ctr-name" value="${esc(name||'')}" placeholder="stream 名称"></div>
+      <div class="row"><label>schema</label><input id="ctr-schema" value="${esc(c.schema||'Sample')}" placeholder="数据类型 schema"></div>
+      <div class="row"><label>payloadSemantics</label><select id="ctr-sem">${['snapshot','delta','command','bypass'].map(v=>`<option value="${v}" ${v===(c.payloadSemantics||'snapshot')?'selected':''}>${v}</option>`).join('')}</select></div>
+      <div class="row"><label>version</label><input id="ctr-version" value="${esc(c.version||'1.0.0')}"></div>
+      <div class="row"><label>backpressure</label><select id="ctr-bp">${['block','alert','drop'].map(v=>`<option value="${v}" ${v===(c.backpressure||'block')?'selected':''}>${v}</option>`).join('')}</select></div>
+      <div class="row"><label>capacity</label><input id="ctr-capacity" type="number" min="1" value="${esc(c.capacity||1024)}"></div></div>`;
+  }else{
+    const e=(ui.events||[]).find(x=>x.kind===name)||{};t.textContent='事件字典编辑 · '+(name||'新建事件');
+    document.getElementById('contract-body').innerHTML=`
+      <div class="sec"><div class="row"><label>kind</label><input id="ctr-name" value="${esc(name||'')}" placeholder="事件 kind"></div>
+      <div class="row"><label>category</label><input id="ctr-category" value="${esc(e.category||'Event')}" placeholder="Event / Command / Tick"></div>
+      <div class="row"><label>streams</label><input id="ctr-streams" value="${esc((e.streams||[]).join(','))}" placeholder="逗号分隔，如 in,out"></div>
+      <div class="small">payload schema（JSON 对象）</div><textarea id="ctr-payload" class="mono" rows="4">${esc(JSON.stringify(e.payload||{type:'object'},null,2))}</textarea></div>`;
+  }
+  document.getElementById('contract-modal').classList.add('open');
+}
+function closeContract(){document.getElementById('contract-modal').classList.remove('open');}
+
 function renderLegend(){
   const leg=(S.ui&&S.ui.legend)||{};
   const el=document.getElementById('legend-panel');
@@ -551,7 +603,8 @@ function renderInspector(force){
   const impactHtml=keys.filter(k=>!mods[k]).map(k=>`关闭 ${k} 影响：${(ins.module_impact||{})[k]||'—'}`).join('；');
   const subsHtml=subs.map((p,i)=>`<div class="port-row" data-dir="subscribe"><span class="small">入</span><select class="p-stream">${opt(p.stream,p.stream)}</select><select class="p-bp">${bpOpt(p.backpressure||'block')}</select><button class="p-del danger">×</button></div>`).join('');
   const prodsHtml=prods.map((p,i)=>`<div class="port-row" data-dir="produce"><span class="small">出</span><select class="p-stream">${opt(p.stream,p.stream)}</select><select class="p-payload"><option value="snapshot" ${(!p.payload||p.payload==='snapshot')?'selected':''}>snapshot</option><option value="delta" ${p.payload==='delta'?'selected':''}>delta</option><option value="command" ${p.payload==='command'?'selected':''}>command</option><option value="bypass" ${p.payload==='bypass'?'selected':''}>bypass</option></select><button class="p-del danger">×</button></div>`).join('');
-  const paramsHtml=Object.keys(params).map(k=>`<div class="param-row"><input class="pkey" value="${esc(k)}" placeholder="参数名"><input class="pval" value="${esc(typeof params[k]==='object'?JSON.stringify(params[k]):String(params[k]))}" placeholder="值"><button class="p-del danger">×</button></div>`).join('');
+  const ptype=v=>typeof v==='number'?'number':(typeof v==='boolean'?'boolean':(typeof v==='object'?'json':'text'));
+  const paramsHtml=Object.keys(params).map(k=>`<div class="param-row" style="display:flex;gap:3px;align-items:center;margin-bottom:3px"><input class="pkey" value="${esc(k)}" placeholder="参数名"><select class="ptype">${['auto','number','text','boolean','json'].map(t=>`<option value="${t}" ${t===ptype(params[k])?'selected':''}>${t}</option>`).join('')}</select><input class="pval" value="${esc(typeof params[k]==='object'?JSON.stringify(params[k]):String(params[k]))}" placeholder="值"><span class="p-err"></span><button class="p-del danger">×</button></div>`).join('');
   const timerHtml=timers.map(t=>`<div class="timer-row"><input class="t-kind" value="${esc(t.kind||'tick')}" placeholder="kind"><input class="t-int" value="${esc(t.interval==null?'':t.interval)}" placeholder="interval"><input class="t-end" value="${esc(t.end_time==null?'inf':t.end_time)}" placeholder="end_time"><button class="p-del danger">×</button></div>`).join('');
   const kidHtml=kids.map(k=>`<div class="child-row"><span style="flex:1">↳ ${esc(k.id||'')} <span class="small">${esc(k.fn||'')}</span></span><button data-childop="promote" data-id="${esc(k.id||'')}">提升/展开</button></div>`).join('');
   const stv=ins.stage_view||{};const common=(stv.stages&&stv.stages.config&&stv.stages.config.common)||{};
@@ -612,7 +665,7 @@ function renderInspector(force){
   bindInspector();
 }
 function collectParams(){
-  const out={};document.querySelectorAll('#params-edit .param-row').forEach(row=>{const k=row.querySelector('.pkey').value.trim();const raw=row.querySelector('.pval').value.trim();if(!k)return;let v=raw;if(raw==='true')v=true;else if(raw==='false')v=false;else if(raw!==''&&!isNaN(Number(raw)))v=Number(raw);else if((raw.startsWith('{')&&raw.endsWith('}'))||(raw.startsWith('[')&&raw.endsWith(']'))){try{v=JSON.parse(raw);}catch(e){v=raw;}}out[k]=v;});return out;
+  const out={};let err='';document.querySelectorAll('#params-edit .param-row').forEach(row=>{const k=row.querySelector('.pkey').value.trim();const raw=row.querySelector('.pval').value.trim();const type=(row.querySelector('.ptype')||{}).value||'auto';const pe=row.querySelector('.p-err');if(!k){if(pe)pe.textContent='';return;}let v=raw;if(type==='number'){const n=Number(raw);if(raw===''||isNaN(n)){err=`参数 ${k} 必须是数字`;if(pe)pe.textContent='数字?';}else v=n;}else if(type==='boolean'){if(raw!=='true'&&raw!=='false'){err=`参数 ${k} 必须是 true/false`;if(pe)pe.textContent='布尔?';}else v=(raw==='true');}else if(type==='json'){try{v=JSON.parse(raw);if(pe)pe.textContent='';}catch(e){err=`参数 ${k} JSON 非法`;if(pe)pe.textContent='JSON!';}}else if(type==='text'){v=raw;if(pe)pe.textContent='';}else{if(raw==='true')v=true;else if(raw==='false')v=false;else if(raw!==''&&!isNaN(Number(raw)))v=Number(raw);else if((raw.startsWith('{')&&raw.endsWith('}'))||(raw.startsWith('[')&&raw.endsWith(']'))){try{v=JSON.parse(raw);}catch(e){v=raw;}}if(pe)pe.textContent='';}out[k]=v;});if(err)throw new Error(err);return out;
 }
 function collectPorts(sel){const rows=[];document.querySelectorAll(sel+' .port-row').forEach(row=>{const stream=row.querySelector('.p-stream').value;const o={stream};const bp=row.querySelector('.p-bp');const pl=row.querySelector('.p-payload');if(bp)o.backpressure=bp.value;if(pl)o.payload=pl.value;rows.push(o);});return rows;}
 function collectTimers(){const rows=[];document.querySelectorAll('#timers-edit .timer-row').forEach(row=>{const kind=row.querySelector('.t-kind').value.trim()||'tick';const iv=row.querySelector('.t-int').value.trim();const en=row.querySelector('.t-end').value.trim()||'inf';let interval=Number(iv);if(isNaN(interval))interval=iv;let end_time=(en==='inf'||!isNaN(Number(en)))?(en==='inf'?'inf':Number(en)):en;rows.push({kind,interval,end_time});});return rows;}
@@ -629,7 +682,7 @@ function bindInspector(){
     if(wrap)wrap.style.display=changedOff?'block':'none';if(cbx&&!changedOff)cbx.checked=false;
   }));
   el.querySelectorAll('.p-del').forEach(btn=>btn.addEventListener('click',()=>{const row=btn.closest('.param-row,.port-row,.timer-row');if(row)row.remove();}));
-  const pa=document.getElementById('btn-add-param');if(pa)pa.addEventListener('click',()=>{const d=document.getElementById('params-edit');if(d.querySelector('.small'))d.innerHTML='';d.insertAdjacentHTML('beforeend','<div class="param-row"><input class="pkey" placeholder="参数名"><input class="pval" placeholder="值"><button class="p-del danger">×</button></div>');d.querySelectorAll('.p-del').forEach(b=>b.onclick=()=>b.closest('.param-row').remove());});
+  const pa=document.getElementById('btn-add-param');if(pa)pa.addEventListener('click',()=>{const d=document.getElementById('params-edit');if(d.querySelector('.small'))d.innerHTML='';d.insertAdjacentHTML('beforeend','<div class="param-row" style="display:flex;gap:3px;align-items:center;margin-bottom:3px"><input class="pkey" placeholder="参数名"><select class="ptype"><option value="auto">auto</option><option value="number">number</option><option value="text">text</option><option value="boolean">boolean</option><option value="json">json</option></select><input class="pval" placeholder="值"><span class="p-err"></span><button class="p-del danger">×</button></div>');d.querySelectorAll('.p-del').forEach(b=>b.onclick=()=>b.closest('.param-row').remove());});
   const addPort=(sel,dir)=>{const d=document.getElementById(sel);if(d.querySelector('.small'))d.innerHTML='';const streams=(S.ui.inspector||{}).streams||[];const st=streams.length?streams[0].name:'in';const selHtml=streams.map(s=>`<option value="${esc(s.name)}">${esc(s.name)} · ${esc(s.schema)}</option>`).join('')||`<option value="in">in</option>`;const extra=dir==='subscribe'?`<select class="p-bp"><option>block</option><option>alert</option><option>drop</option></select>`:`<select class="p-payload"><option>snapshot</option><option>delta</option><option>command</option><option>bypass</option></select>`;d.insertAdjacentHTML('beforeend',`<div class="port-row" data-dir="${dir}"><span class="small">${dir==='subscribe'?'入':'出'}</span><select class="p-stream">${selHtml}</select>${extra}<button class="p-del danger">×</button></div>`);d.querySelectorAll('.p-del').forEach(b=>b.onclick=()=>b.closest('.port-row').remove());};
   const as=document.getElementById('btn-add-sub');if(as)as.addEventListener('click',()=>addPort('subs-edit','subscribe'));
   const ap=document.getElementById('btn-add-prod');if(ap)ap.addEventListener('click',()=>addPort('prods-edit','produce'));
@@ -641,7 +694,7 @@ function bindInspector(){
   }));
   el.querySelectorAll('[data-childop]').forEach(btn=>btn.addEventListener('click',async()=>{const res=await apiPost('/api/body-op',{op:btn.dataset.childop,id:btn.dataset.id,payload:{reason:(document.getElementById('refactor-reason')||{}).value||''}});toast(res.ok?'完成':((res.issues||[]).join('；')));}));
   const apply=document.getElementById('btn-apply');if(apply)apply.addEventListener('click',async()=>{
-    const ins=S.ui.inspector||{};const b=ins.body||{};const patch={name:(document.getElementById('inp-title')||{}).value||'',params:collectParams(),modules:{}};
+    const ins=S.ui.inspector||{};const b=ins.body||{};let parsedParams;try{parsedParams=collectParams();}catch(err){toast('参数校验失败: '+err.message);return;}const patch={name:(document.getElementById('inp-title')||{}).value||'',params:parsedParams,modules:{}};
     document.querySelectorAll('#mods-edit .mod-check').forEach(c=>{patch.modules[c.dataset.mod]=c.checked;});
     const origMods=b.modules||{};const newlyOff=Object.keys(patch.modules).some(k=>origMods[k]!==false&&patch.modules[k]===false);
     const confirmBox=document.getElementById('mod-confirm');if(newlyOff&&!(confirmBox&&confirmBox.checked)){toast('关闭模块前请先勾选确认影响与依赖提示');return;}
@@ -931,6 +984,8 @@ const COMMANDS=[
   {id:'tab-audit',label:'打开审计时间线',hint:'按动作/关键词/操作者筛选',run:()=>{S.activeWf='audit';renderWf(true);}},
   {id:'tab-def',label:'打开定义流水线',hint:'Definition API 全入口',run:()=>{S.activeWf='def';renderWf(true);}},
   {id:'tab-ai',label:'打开 AI 建议面板',hint:'采纳/拒绝 AI 定义建议',run:()=>{S.activeWf='ai';renderWf(true);}},
+  {id:'new-stream',label:'新建流契约',hint:'事件/流契约编辑器',run:()=>openContract('stream','')},
+  {id:'new-event',label:'新建事件字典',hint:'事件/流契约编辑器',run:()=>openContract('event','')},
   {id:'mode-validated',label:'切换校验(Validated)视图',hint:'中央视图',run:()=>setMode('validated',true)},
   {id:'mode-generated',label:'切换生成(Generated)视图',hint:'中央视图',run:()=>setMode('generated',true)},
   {id:'mode-tested',label:'切换测试(Tested)视图',hint:'中央视图',run:()=>setMode('tested',true)},
@@ -1005,6 +1060,19 @@ function bindTop(){
   const sideList=document.getElementById('ai-side-list');if(sideList)sideList.onclick=e=>{const b=e.target.closest('[data-side-ai-apply],[data-side-ai-reject],[data-side-ai-locate]');if(!b)return;if(b.hasAttribute('data-side-ai-apply'))aiAct('apply',b.getAttribute('data-side-ai-apply'));else if(b.hasAttribute('data-side-ai-reject'))aiAct('reject',b.getAttribute('data-side-ai-reject'));else aiAct('locate',b.getAttribute('data-side-ai-locate'));};
   const aiFl=document.getElementById('ai-float');if(aiFl)aiFl.onclick=e=>{const b=e.target.closest('[data-float-ai-apply],[data-float-ai-reject],[data-float-ai-locate]');if(!b)return;if(b.hasAttribute('data-float-ai-apply'))aiAct('apply',b.getAttribute('data-float-ai-apply'));else if(b.hasAttribute('data-float-ai-reject'))aiAct('reject',b.getAttribute('data-float-ai-reject'));else aiAct('locate',b.getAttribute('data-float-ai-locate'));};
   const aic=document.getElementById('btn-ai-collapse');if(aic)aic.onclick=()=>{const panel=document.getElementById('ai-side');const c=panel.classList.toggle('collapsed');aic.textContent=c?'▸':'▾';const layout=Object.assign({},(S.ui.layout||{}),{ai_collapsed:c});try{localStorage.setItem('wb-layout',JSON.stringify(layout));}catch(err){}apiPost('/api/layout',layout);};
+  const resSearch=document.getElementById('res-search');if(resSearch)resSearch.oninput=()=>{renderBodyList();renderResourceLib();};
+  const resList=document.getElementById('res-list');if(resList)resList.onclick=e=>{const it=e.target.closest('[data-contract-kind]');if(it)openContract(it.dataset.contractKind,it.dataset.contractName||'');};
+  const ne=document.getElementById('btn-new-event');if(ne)ne.onclick=()=>openContract('event','');
+  const ns=document.getElementById('btn-new-stream');if(ns)ns.onclick=()=>openContract('stream','');
+  const cc=document.getElementById('btn-contract-cancel');if(cc)cc.onclick=closeContract;
+  const cs=document.getElementById('btn-contract-save');if(cs)cs.onclick=async()=>{
+    const name=(document.getElementById('ctr-name')||{}).value||'';if(!name.trim()){toast('请填写名称');return;}
+    let patch={name:name.trim()};
+    if(contractCtx.kind==='stream'){patch.schema=(document.getElementById('ctr-schema')||{}).value||'Sample';patch.payloadSemantics=(document.getElementById('ctr-sem')||{}).value;patch.version=(document.getElementById('ctr-version')||{}).value||'1.0.0';patch.backpressure=(document.getElementById('ctr-bp')||{}).value;patch.capacity=(document.getElementById('ctr-capacity')||{}).value;}
+    else{const raw=(document.getElementById('ctr-payload')||{}).value||'{}';try{patch.payload=raw.trim()?JSON.parse(raw):{type:'object'};}catch(err){toast('payload JSON 非法: '+err.message);return;}patch.category=(document.getElementById('ctr-category')||{}).value||'Event';patch.streams=(document.getElementById('ctr-streams')||{}).value||'';}
+    const r=await apiPost('/api/contract',{kind:contractCtx.kind,name:contractCtx.origName,patch});
+    if(r.ok){toast('契约已保存: '+name);closeContract();}else toast('保存失败: '+((r.issues||[])[0]||''));
+  };
   const saved=(()=>{try{return JSON.parse(localStorage.getItem('wb-layout')||'{}');}catch(e){return {};}})();
   const applyBottomH=h=>{S.bottomH=Math.max(100,Math.min(window.innerHeight-160,Math.round(h)));document.getElementById('app').style.gridTemplateRows=`46px 1fr ${S.bottomH}px 24px`;};
   if(saved.bottom_height)applyBottomH(saved.bottom_height);
