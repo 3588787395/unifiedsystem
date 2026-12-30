@@ -1,0 +1,6 @@
+kind: PoolCommand
+category: Command
+schema: PoolCommand
+version: 1.0.0
+producer: engine
+streams: [pool.signals.commands]

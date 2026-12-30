@@ -1,0 +1,5 @@
+name: market.bars
+schema: BarEvent
+payloadSemantics: snapshot
+version: 1.0.0
+backpressure: block

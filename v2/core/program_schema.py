@@ -359,7 +359,7 @@ def _validate_state_path(path: Any, state_schema: dict[str, dict[str, dict[str, 
 
 # ---------------------------------------------------------------- 语句
 WRITE_OPS = frozenset({"set", "inc", "append", "remove", "transition", "emit", "call_child", "stat_inc", "stat_gauge", "for_each"})
-STATEMENT_OPS = WRITE_OPS | {"guard"}
+STATEMENT_OPS = WRITE_OPS | {"guard", "if"}
 
 
 def _validate_statements(stmts: Any, state_schema, param_names: set[str], vars_in_scope: set[str],
@@ -378,6 +378,15 @@ def _validate_statements(stmts: Any, state_schema, param_names: set[str], vars_i
             if set(stmt) != {"op", "expr"}:
                 _fail("PRG-005", ws, "guard 语句只接受 expr")
             _validate_expr(stmt["expr"], state_schema, param_names, vars_in_scope, f"{ws}.expr")
+        elif op == "if":
+            if set(stmt) - {"op", "cond", "then", "else"} or "cond" not in stmt or "then" not in stmt:
+                _fail("PRG-005", ws, "if 语句需要 cond、then，可选 else")
+            _validate_expr(stmt["cond"], state_schema, param_names, vars_in_scope, f"{ws}.cond")
+            _validate_statements(stmt["then"], state_schema, param_names, vars_in_scope, machines,
+                                 declared_outputs, folded_children, f"{ws}.then")
+            if "else" in stmt:
+                _validate_statements(stmt["else"], state_schema, param_names, vars_in_scope, machines,
+                                     declared_outputs, folded_children, f"{ws}.else")
         elif op in ("set", "inc"):
             if set(stmt) - {"op", "path", "expr"} or "path" not in stmt:
                 _fail("PRG-005", ws, f"{op} 语句需要 path 与 expr")

@@ -321,6 +321,12 @@ def _exec_statements(
             if not bool(_eval(stmt["expr"], state, event, program.params, env)):
                 raise GuardRejected()
             continue
+        if op == "if":
+            if bool(_eval(stmt["cond"], state, event, program.params, env)):
+                _exec_statements(stmt["then"], state, event, program, actor, children, env, outputs)
+            elif "else" in stmt:
+                _exec_statements(stmt["else"], state, event, program, actor, children, env, outputs)
+            continue
         if op == "set":
             path = stmt["path"]
             slot, field = path.split(".")

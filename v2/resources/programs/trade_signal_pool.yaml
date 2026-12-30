@@ -1,0 +1,607 @@
+key: trade.signal_pool
+kind: OperatorResource
+version: 1.0.0
+provides:
+- pool.signals
+- pool.signals.drain
+requires:
+- market.bars
+- engine.to_bus
+- pool.signals.commands
+selfTest:
+- name: pool_lifecycle_capacity_stay_commands
+  description: 声明式池角色：候选→入池→停留→到期→离开，容量/停留参数生效，命令在定时边界生效
+describe: 信号池角色（纯声明式）：替代旧 signal_pool Python 统一体；capacity/stay 生命周期与延迟 PoolCommand
+program:
+  version: 1
+  paramSchema:
+    capacity:
+      type: int
+      default: 4
+      min: 1
+    stay:
+      type: int
+      default: 3
+      min: 1
+    owner:
+      type: string
+      default: signal_pool
+  stateSchema:
+    L:
+      tick:
+        type: int
+        default: 0
+      candidates:
+        type: list
+        default: []
+      cand_cursor:
+        type: int
+        default: 0
+      items:
+        type: list
+        default: []
+      head:
+        type: int
+        default: 0
+      stay_upto:
+        type: int
+        default: 0
+      pending:
+        type: list
+        default: []
+      candidate_count:
+        type: int
+        default: 0
+      enter_count:
+        type: int
+        default: 0
+      stay_count:
+        type: int
+        default: 0
+      expire_count:
+        type: int
+        default: 0
+      leave_count:
+        type: int
+        default: 0
+      settles:
+        type: int
+        default: 0
+      evict_key:
+        type: string
+        default: ''
+      raise_flag:
+        type: int
+        default: 0
+      skipped:
+        type: int
+        default: 0
+  handlers:
+  - when:
+      stream: market.bars
+    do:
+    - op: append
+      path: L.candidates
+      expr:
+        dict:
+          key:
+            event: payload.symbol
+            default: '?'
+          score:
+            op: to_int
+            args:
+            - op: round
+              args:
+              - op: mul
+                args:
+                - event: payload.price
+                  default: 0.0
+                - 100
+              - 0
+      max: 128
+    - op: inc
+      path: L.candidate_count
+      expr: 1
+    - op: emit
+      stream: pool.signals
+      kind: PoolEvent
+      payload:
+        dict:
+          op: candidate
+          stage: 候选
+          tick:
+            state: L.tick
+          key:
+            event: payload.symbol
+            default: '?'
+          score:
+            op: to_int
+            args:
+            - op: round
+              args:
+              - op: mul
+                args:
+                - event: payload.price
+                  default: 0.0
+                - 100
+              - 0
+    - op: emit
+      stream: pool.signals.drain
+      kind: PoolSnapshot
+      payload:
+        dict:
+          tick:
+            state: L.tick
+          active:
+            op: sub
+            args:
+            - op: len
+              args:
+              - state: L.items
+            - state: L.head
+          waiting:
+            op: sub
+            args:
+            - op: len
+              args:
+              - state: L.candidates
+            - state: L.cand_cursor
+          enter:
+            state: L.enter_count
+          stay:
+            state: L.stay_count
+          expire:
+            state: L.expire_count
+          leave:
+            state: L.leave_count
+          commands:
+            state: L.settles
+  - when:
+      stream: pool.signals.commands
+      kind: PoolCommand
+    do:
+    - op: append
+      path: L.pending
+      expr:
+        event: payload
+      max: 64
+  - when:
+      stream: engine.to_bus
+      kind: TimerEvent
+    do:
+    - op: if
+      cond:
+        op: eq
+        args:
+        - event: payload.body_id
+          default: ''
+        - param: owner
+      then:
+      - op: inc
+        path: L.tick
+        expr: 1
+      - op: for_each
+        list:
+          state: L.candidates
+        item: cand
+        index: idx
+        max_iterations: 128
+        do:
+        - op: if
+          cond:
+            op: and
+            args:
+            - op: eq
+              args:
+              - var: idx
+              - state: L.cand_cursor
+            - op: lt
+              args:
+              - op: sub
+                args:
+                - op: len
+                  args:
+                  - state: L.items
+                - state: L.head
+              - param: capacity
+          then:
+          - op: append
+            path: L.items
+            expr:
+              dict:
+                key:
+                  op: get
+                  args:
+                  - var: cand
+                  - key
+                  - ''
+                score:
+                  op: get
+                  args:
+                  - var: cand
+                  - score
+                  - 0
+                born:
+                  state: L.tick
+            max: 256
+          - op: inc
+            path: L.cand_cursor
+            expr: 1
+          - op: inc
+            path: L.enter_count
+            expr: 1
+          - op: emit
+            stream: pool.signals
+            kind: PoolEvent
+            payload:
+              dict:
+                op: enter
+                stage: 入池
+                tick:
+                  state: L.tick
+                key:
+                  op: get
+                  args:
+                  - var: cand
+                  - key
+                  - ''
+                score:
+                  op: get
+                  args:
+                  - var: cand
+                  - score
+                  - 0
+      - op: for_each
+        list:
+          state: L.items
+        item: it
+        index: idx
+        max_iterations: 256
+        do:
+        - op: if
+          cond:
+            op: and
+            args:
+            - op: eq
+              args:
+              - var: idx
+              - state: L.stay_upto
+            - op: and
+              args:
+              - op: ge
+                args:
+                - var: idx
+                - state: L.head
+              - op: and
+                args:
+                - op: lt
+                  args:
+                  - var: idx
+                  - op: len
+                    args:
+                    - state: L.items
+                - op: ge
+                  args:
+                  - op: sub
+                    args:
+                    - state: L.tick
+                    - op: get
+                      args:
+                      - var: it
+                      - born
+                      - 0
+                  - 1
+          then:
+          - op: inc
+            path: L.stay_upto
+            expr: 1
+          - op: inc
+            path: L.stay_count
+            expr: 1
+          - op: emit
+            stream: pool.signals
+            kind: PoolEvent
+            payload:
+              dict:
+                op: stay
+                stage: 停留
+                tick:
+                  state: L.tick
+                key:
+                  op: get
+                  args:
+                  - var: it
+                  - key
+                  - ''
+                born:
+                  op: get
+                  args:
+                  - var: it
+                  - born
+                  - 0
+      - op: for_each
+        list:
+          state: L.pending
+        item: cmd
+        index: ci
+        max_iterations: 64
+        do:
+        - op: if
+          cond:
+            op: or
+            args:
+            - op: eq
+              args:
+              - op: get
+                args:
+                - var: cmd
+                - op
+                - ''
+              - insert_item
+            - op: eq
+              args:
+              - op: get
+                args:
+                - var: cmd
+                - op
+                - ''
+              - reenter_item
+          then:
+          - op: append
+            path: L.candidates
+            expr:
+              dict:
+                key:
+                  op: get
+                  args:
+                  - var: cmd
+                  - key
+                  - ''
+                score:
+                  op: get
+                  args:
+                  - var: cmd
+                  - score
+                  - 0
+            max: 128
+          - op: inc
+            path: L.candidate_count
+            expr: 1
+          - op: emit
+            stream: pool.signals
+            kind: PoolEvent
+            payload:
+              dict:
+                op: candidate
+                stage: 候选
+                tick:
+                  state: L.tick
+                key:
+                  op: get
+                  args:
+                  - var: cmd
+                  - key
+                  - ''
+                score:
+                  op: get
+                  args:
+                  - var: cmd
+                  - score
+                  - 0
+          else:
+          - op: if
+            cond:
+              op: eq
+              args:
+              - op: get
+                args:
+                - var: cmd
+                - op
+                - ''
+              - evict_item
+            then:
+            - op: set
+              path: L.evict_key
+              expr:
+                op: get
+                args:
+                - var: cmd
+                - key
+                - ''
+            - op: emit
+              stream: pool.signals
+              kind: PoolEvent
+              payload:
+                dict:
+                  op: evict_request
+                  stage: 停留
+                  tick:
+                    state: L.tick
+                  key:
+                    op: get
+                    args:
+                    - var: cmd
+                    - key
+                    - ''
+            else:
+            - op: if
+              cond:
+                op: eq
+                args:
+                - op: get
+                  args:
+                  - var: cmd
+                  - op
+                  - ''
+                - raise_pool
+              then:
+              - op: set
+                path: L.raise_flag
+                expr: 1
+              - op: emit
+                stream: pool.signals
+                kind: PoolEvent
+                payload:
+                  dict:
+                    op: raise
+                    stage: 到期
+                    tick:
+                      state: L.tick
+                    raised:
+                      op: sub
+                      args:
+                      - op: len
+                        args:
+                        - state: L.items
+                      - state: L.head
+      - op: for_each
+        list:
+          state: L.items
+        item: it
+        index: idx
+        max_iterations: 256
+        do:
+        - op: if
+          cond:
+            op: and
+            args:
+            - op: eq
+              args:
+              - var: idx
+              - state: L.head
+            - op: and
+              args:
+              - op: lt
+                args:
+                - var: idx
+                - op: len
+                  args:
+                  - state: L.items
+              - op: or
+                args:
+                - op: ge
+                  args:
+                  - op: sub
+                    args:
+                    - state: L.tick
+                    - op: get
+                      args:
+                      - var: it
+                      - born
+                      - 0
+                  - param: stay
+                - op: or
+                  args:
+                  - op: eq
+                    args:
+                    - op: get
+                      args:
+                      - var: it
+                      - key
+                      - ''
+                    - state: L.evict_key
+                  - op: gt
+                    args:
+                    - state: L.raise_flag
+                    - 0
+          then:
+          - op: inc
+            path: L.head
+            expr: 1
+          - op: inc
+            path: L.expire_count
+            expr: 1
+          - op: emit
+            stream: pool.signals
+            kind: PoolEvent
+            payload:
+              dict:
+                op: expire
+                stage: 到期
+                tick:
+                  state: L.tick
+                key:
+                  op: get
+                  args:
+                  - var: it
+                  - key
+                  - ''
+                born:
+                  op: get
+                  args:
+                  - var: it
+                  - born
+                  - 0
+          - op: inc
+            path: L.leave_count
+            expr: 1
+          - op: emit
+            stream: pool.signals
+            kind: PoolEvent
+            payload:
+              dict:
+                op: leave
+                stage: 离开
+                tick:
+                  state: L.tick
+                key:
+                  op: get
+                  args:
+                  - var: it
+                  - key
+                  - ''
+                born:
+                  op: get
+                  args:
+                  - var: it
+                  - born
+                  - 0
+                reason: expired
+      - op: set
+        path: L.pending
+        expr:
+          list: []
+      - op: set
+        path: L.evict_key
+        expr: ''
+      - op: set
+        path: L.raise_flag
+        expr: 0
+      - op: inc
+        path: L.settles
+        expr: 1
+      - op: emit
+        stream: pool.signals.drain
+        kind: PoolSnapshot
+        payload:
+          dict:
+            tick:
+              state: L.tick
+            active:
+              op: sub
+              args:
+              - op: len
+                args:
+                - state: L.items
+              - state: L.head
+            waiting:
+              op: sub
+              args:
+              - op: len
+                args:
+                - state: L.candidates
+              - state: L.cand_cursor
+            enter:
+              state: L.enter_count
+            stay:
+              state: L.stay_count
+            expire:
+              state: L.expire_count
+            leave:
+              state: L.leave_count
+            commands:
+              state: L.settles
+      else:
+      - op: inc
+        path: L.skipped
+        expr: 1

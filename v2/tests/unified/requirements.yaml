@@ -2441,3 +2441,82 @@ requirements:
     assertion: eng.bodies['snapshot_recorder'].state.raw_slot('L') == before_rec
   - test_id: v2/tests/unified/test_entity_life_declarative.py::test_entity_life_snapshot_restore_preserves_materializer_and_recorder
     assertion: snap and len(before_rec['frames']) == 2
+- requirement_id: RQ-SIGNAL-POOL-DECLARATIVE-001
+  doc: docs/deepseek_text_20261107_8121c1.txt
+  line_start: 270
+  line_end: 271
+  quote: 股票状态天然是一个状态机：候选 → 入池 → 停留 → 到期/淘汰 → 离开。阶段、字段、转换条件、转换副作用属于池角色统一体的
+  architecture_capability: 声明式信号池角色替代旧 signal_pool/pool.*：配置+纯 YAML Program + 内核通用
+    if 控制流实现候选→入池→停留→到期→离开、capacity/stay 参数、PoolCommand 定时边界生效与 evict 生命周期
+  behavior_scenarios:
+  - 行情到达只登记候选不立即入池；自有 TimerEvent 按拍推进 enter→stay→expire→leave，阶段事件顺序与计数正确
+  - capacity=2/stay=2 参数生效：同时最多 2 条入池，剩余候选等待，到期后下一条入池
+  - PoolCommand insert/evict 在收到时不改池，仅在下一个定时边界生效；evict 走完到期与离开生命周期
+  - six_checks 与三层 boundary_gate 全绿
+  negative_scenarios:
+  - 命令到达当拍不产生池事件、不入池、candidate_count 不变
+  - capacity 超限候选不得入池，evict 不得直接删除条目而必须经 expire/leave
+  expected_observable: signal-pool-life 配置运行后 pool.signals 产出候选/入池/停留/到期/离开 PoolEvent，pool.signals.drain
+    产出 PoolSnapshot，状态计数满足容量/停留参数；命令延迟到定时边界
+  test_ids:
+  - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_lifecycle_candidate_enter_stay_expire_leave
+  - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_capacity_and_stay_parameters_are_enforced
+  - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_commands_defer_to_timer_boundary_and_evict_via_lifecycle
+  - v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_completion_and_boundary_are_green
+  status: implemented
+  assertion_evidence:
+  - test_id: v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_lifecycle_candidate_enter_stay_expire_leave
+    assertion: st['candidates'][0]['key'] == 'AAA' and st['candidates'][0]['score']
+      == 250
+  - test_id: v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_lifecycle_candidate_enter_stay_expire_leave
+    assertion: st['enter_count'] == 0
+  - test_id: v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_lifecycle_candidate_enter_stay_expire_leave
+    assertion: ('candidate', '候选') in stages
+  - test_id: v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_lifecycle_candidate_enter_stay_expire_leave
+    assertion: order[:4] == ['enter', 'stay', 'expire', 'leave']
+  - test_id: v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_lifecycle_candidate_enter_stay_expire_leave
+    assertion: st['candidate_count'] == 1 and st['enter_count'] == 1 and (st['stay_count']
+      == 1)
+  - test_id: v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_lifecycle_candidate_enter_stay_expire_leave
+    assertion: st['expire_count'] == 1 and st['leave_count'] == 1
+  - test_id: v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_lifecycle_candidate_enter_stay_expire_leave
+    assertion: st['head'] == 1 and st['head'] == st['stay_upto']
+  - test_id: v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_capacity_and_stay_parameters_are_enforced
+    assertion: st['enter_count'] == 2
+  - test_id: v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_capacity_and_stay_parameters_are_enforced
+    assertion: len(st['items']) - st['head'] > 0 and len(st['items']) - st['head']
+      <= 2
+  - test_id: v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_capacity_and_stay_parameters_are_enforced
+    assertion: len(st['candidates']) - st['cand_cursor'] == 1
+  - test_id: v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_capacity_and_stay_parameters_are_enforced
+    assertion: st['head'] <= 2 and st['stay_count'] == 2 and (st['expire_count'] ==
+      2)
+  - test_id: v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_capacity_and_stay_parameters_are_enforced
+    assertion: st['enter_count'] == 3 and len(st['items']) - st['head'] == 1
+  - test_id: v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_commands_defer_to_timer_boundary_and_evict_via_lifecycle
+    assertion: len(st['pending']) == 1 and st['candidate_count'] == 0 and (len(st['candidates'])
+      == 0)
+  - test_id: v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_commands_defer_to_timer_boundary_and_evict_via_lifecycle
+    assertion: _pool_events(eng) == []
+  - test_id: v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_commands_defer_to_timer_boundary_and_evict_via_lifecycle
+    assertion: st['pending'] == [] and st['candidates'][0]['key'] == 'ZZZ' and (st['enter_count']
+      == 0)
+  - test_id: v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_commands_defer_to_timer_boundary_and_evict_via_lifecycle
+    assertion: any((e['payload'].get('op') == 'candidate' and e['payload'].get('key')
+      == 'ZZZ' for e in _pool_events(eng)))
+  - test_id: v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_commands_defer_to_timer_boundary_and_evict_via_lifecycle
+    assertion: st['enter_count'] == 1
+  - test_id: v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_commands_defer_to_timer_boundary_and_evict_via_lifecycle
+    assertion: st['leave_count'] == 0
+  - test_id: v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_commands_defer_to_timer_boundary_and_evict_via_lifecycle
+    assertion: st['evict_key'] == '' and st['leave_count'] == 1 and (st['head'] ==
+      1)
+  - test_id: v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_commands_defer_to_timer_boundary_and_evict_via_lifecycle
+    assertion: any((e['payload'].get('op') == 'evict_request' for e in _pool_events(eng)))
+  - test_id: v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_completion_and_boundary_are_green
+    assertion: comp['ok'] is True and all((c['ok'] for c in comp['checks']))
+  - test_id: v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_completion_and_boundary_are_green
+    assertion: bd['passed'] is True
+  - test_id: v2/tests/unified/test_signal_pool_declarative.py::test_signal_pool_completion_and_boundary_are_green
+    assertion: '[l[''id''] for l in bd[''layers'']] == [''protocol'', ''colorbody'',
+      ''life'']'

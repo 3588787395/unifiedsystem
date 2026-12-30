@@ -4,8 +4,8 @@
     "v2/core/protocol.py": "9b6f53fe7b46cb21b45d786c900a16d98a4a08fd3448320b6867b075d063c985",
     "v2/core/invariants.py": "49651ee0703c516801bd15594bd657c3b172789dbc044a25b5796d08feac8607",
     "v2/core/six_slot.py": "ac202191705286be8c3d4c3cba45483a8cb8f545817483fba10136f0473a8238",
-    "v2/core/program_schema.py": "0ed0440404138dbd6a9b56a8574cfb71553fca8b43cb6a904c2bd533794ecc07",
-    "v2/core/interpreter.py": "c4b7e9229cba35e3b71851eb56b5f7335beeae154cace4b0d8c56a23d5e6a1f2",
+    "v2/core/program_schema.py": "9c44c394735dfd25f94adf256af52175985981587aafa56ab4592dc9a89314ae",
+    "v2/core/interpreter.py": "447338db00d58919d2eb97b0b5c30b14aae25d2cc0abdb625630449001ca62c7",
     "v2/core/compiler.py": "efb38b8b7de22010bfba3d8eb6cf890d11c32f2af37d1d0d646e68657c2c06ea",
     "v2/core/program_runtime.py": "22d3e963bb29f39c211e7e1208b716911876447cc98644ec232dffb8eaf69fc2",
     "v2/core/engine_ops.py": "7b1775c434cc8e537b47ab23a2067ed642d0a38690a527780da4bdbdf99fcde3",
@@ -82,7 +82,10 @@
       "v2/core/program_runtime.py",
       "v2/resources/programs/entity_delta_source.yaml",
       "v2/resources/programs/entity_materializer.yaml",
-      "v2/resources/programs/entity_snapshot_recorder.yaml"
+      "v2/resources/programs/entity_snapshot_recorder.yaml",
+      "v2/core/program_schema.py",
+      "v2/core/interpreter.py",
+      "v2/resources/programs/trade_signal_pool.yaml"
     ]
   }
 }

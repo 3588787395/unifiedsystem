@@ -1,0 +1,32 @@
+id: signal_pool
+version: 1.0.0
+fn: trade.signal_pool
+params:
+  capacity: 4
+  stay: 3
+  owner: signal_pool
+subscribe:
+- stream: market.bars
+  backpressure: block
+- stream: engine.to_bus
+  filter:
+    kind: TimerEvent
+  backpressure: block
+- stream: pool.signals.commands
+  filter:
+    kind: PoolCommand
+  backpressure: block
+produce:
+- stream: pool.signals
+  payload: snapshot
+- stream: pool.signals.drain
+  payload: snapshot
+timer:
+- kind: expire_scan
+  interval: 1
+  end_time: inf
+ui:
+  title: 信号池
+pos:
+  x: 60
+  y: 80
