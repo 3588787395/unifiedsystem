@@ -78,6 +78,11 @@ def test_workflow_backend_generate_review_test_audit_collab_ai_search_undo_layou
     # 布局保存
     assert s.layout({"mode": "review", "activeTab": "audit", "zoom": 1.2})["ok"]
     assert s.layout()["layout"]["mode"] == "review"
+    # 运行样本后快照元数据来自真实 engine.snapshot()
+    assert s.run({})["ok"] is True
+    snap = s._ui_model()["workflow"]["snapshots"]
+    assert snap["rows"] and all({"body_id", "version", "hash", "size"} <= set(r) for r in snap["rows"])
+    assert snap["tree_digest"] and any(r["body_id"] == "g1" and r["size"] > 0 for r in snap["rows"])
     # 模块开关 / 定时编辑 / DSL 双向编辑（H3/H4/H2）
     mods = {k: True for k in ("subscribe", "produce", "timer", "children", "snapshot", "persist", "observe", "control", "migration", "ui", "view")}
     mods["observe"] = False
@@ -173,12 +178,45 @@ def test_real_browser_workflow_panels_search_ai_collab_and_layout(tmp_path):
             page.click("#btn-contract-save")
             page.wait_for_function("!document.querySelector('#contract-modal').classList.contains('open')")
             assert (session.candidate.dir / "events/risk.yaml").is_file()
+            # 资源库拖入画布创建：真实 drop 事件按坐标创建新流契约
+            n_streams = len(session._safe_cfg().get("streams", []))
+            page.locator('[data-drag-kind="stream"]').drag_to(page.locator("#viewport"))
+            page.wait_for_timeout(700)
+            assert len(session._safe_cfg().get("streams", [])) == n_streams + 1
+            new_stream = next(x for x in session._safe_cfg()["streams"] if x.get("name") not in ("in", "out"))
+            assert isinstance(new_stream.get("pos", {}), dict) and new_stream["pos"].get("x") is not None
+            # 快照面板：运行样本后显示真实 body_id/版本/大小/哈希/树摘要
+            page.click("#btn-run")
+            page.wait_for_function("document.querySelector('#status-runtime').textContent.includes('运行')")
+            page.wait_for_timeout(400)
+            page.click('#wf-tabs button[data-wf="snapshots"]')
+            page.wait_for_function("document.querySelector('#wf-content').textContent.includes('tree_digest=')")
+            stxt = page.locator("#wf-content").inner_text()
+            assert "size=" in stxt and "hash=" in stxt and "g1" in stxt and "当前一致" in stxt
+            # 协作：@提及高亮 + 锁定持有人 + 任务完成/重开
+            page.click('#wf-tabs button[data-wf="collab"]')
+            page.wait_for_selector("#lock-holder")
+            page.fill("#lock-holder", "alice")
+            page.click("#btn-lock")
+            page.wait_for_function("document.querySelector('#wf-content').textContent.includes('alice')")
+            assert session.collab()["lock"]["holder"] == "alice"
+            page.click("#btn-unlock")
+            page.wait_for_timeout(200)
+            page.fill("#t-title", "检查任务")
+            page.click("#t-add")
+            page.wait_for_selector("[data-task-done]")
+            page.locator("[data-task-done]").first.click()
+            page.wait_for_selector("[data-task-reopen]")
+            page.locator("[data-task-reopen]").first.click()
+            page.wait_for_selector("[data-task-done]")
+            assert any(t.get("title") == "检查任务" and t.get("status") == "open" for t in session.collab()["tasks"])
             # 协作：添加评论真实出现在列表
             page.click('#wf-tabs button[data-wf="collab"]')
             page.wait_for_selector("#c-text")
-            page.fill("#c-body", "g1"); page.fill("#c-text", "浏览器评论")
+            page.fill("#c-body", "g1"); page.fill("#c-text", "@alice 浏览器评论")
             page.click("#c-add-comment")
             page.wait_for_function("document.querySelector('#wf-content').textContent.includes('浏览器评论')")
+            assert "@alice" in page.locator("#wf-content").inner_text()
             # AI：缺 ui/参数异常生成建议 → 点击拒绝
             session.update_body("g1", {"params": {"limit": 0}})
             page.wait_for_timeout(300)

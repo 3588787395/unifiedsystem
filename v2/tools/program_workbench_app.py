@@ -425,6 +425,8 @@ class WorkbenchSession(InterfaceOpsMixin):
             "timers": {"runtime": timer_stats, "entries": timer_entries,
                        "plan": (self._plan_view(report).get("timers") if ok else [])},
             "snapshots": {"runtime_ids": runtime.get("snapshot_ids") or [],
+                          "rows": runtime.get("snapshot_rows") or [],
+                          "tree_digest": runtime.get("snapshot_tree_digest"),
                           "versions": [{"id": b.get("id"), "version": (b.get("state") or {}).get("version") if isinstance(b.get("state"), dict) else b.get("version")} for b in flat]},
             "audit": audit,
             "collab": collab,
@@ -1143,6 +1145,7 @@ class WorkbenchSession(InterfaceOpsMixin):
             states = {bid: snap_state(body.state) for bid, body in eng.bodies.items() if _visible(body)}
             visible_counters = {bid: c for bid, c in eng.counters.items() if bid in states}
             visible_traces = [rec for rec in eng.event_trace if any(d.get("consumer") in states for d in (rec.get("deliveries") or [])) or rec.get("subject") in states]
+            snap_rows = eng.snapshot()
             self.runtime = rt
             self.runtime_view = {
                 "loop_count": eng.loop_count, "graph_version": eng.graph_version,
@@ -1158,7 +1161,11 @@ class WorkbenchSession(InterfaceOpsMixin):
                 "deliveries": len(visible_traces),
                 "outputs": out_events,
                 "trace_tail": copy.deepcopy(visible_traces[-8:]),
-                "snapshot_ids": [s["body_id"] for s in eng.snapshot()],
+                "snapshot_ids": [s["body_id"] for s in snap_rows],
+                "snapshot_rows": [{"body_id": s.get("body_id"), "version": s.get("version"), "hash": s.get("hash"),
+                                   "size": s.get("size"), "parent": s.get("parent"), "children": s.get("children") or []}
+                                  for s in snap_rows],
+                "snapshot_tree_digest": (eng.snapshots.tree_digest() if hasattr(eng.snapshots, "tree_digest") else None),
             }
         except Exception as exc:
             return {"ok": False, "issues": [f"{type(exc).__name__}: {exc}"], "state": self.state()}

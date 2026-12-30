@@ -28,6 +28,10 @@ input,select,textarea{padding:4px 6px;min-width:0}input[type=checkbox]{padding:0
 .res-item:hover{border-color:#38bdf8}.res-item .rn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .res-group{margin:4px 0 2px;color:#93c5fd;font-weight:700;font-size:10px}
 .param-row .ptype{max-width:68px}.param-row .p-err{color:#fca5a5;font-size:10px}
+.drag-chip{display:inline-block;border:1px dashed #38bdf8;border-radius:4px;padding:2px 4px;margin:2px 1px;cursor:grab;background:#081a2b;font-size:10px}
+.drag-chip:active{cursor:grabbing}
+#drop-indicator{position:absolute;inset:8px;border:2px dashed #22d3ee;border-radius:10px;background:rgba(34,211,238,.06);color:#67e8f9;display:none;align-items:flex-start;justify-content:center;padding-top:12px;font-weight:700;pointer-events:none;z-index:4}
+#drop-indicator.open{display:flex}
 .body-item{display:flex;align-items:center;gap:6px;padding:5px 6px;border:1px solid transparent;border-radius:6px;margin-bottom:4px;cursor:pointer;background:#0a1325}
 .body-item:hover{border-color:#2d466e}.body-item.sel{border-color:#67e8f9;background:#10233d}
 .body-glyph{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:5px;font-weight:700;flex:none}
@@ -139,7 +143,9 @@ pre.json{white-space:pre-wrap;word-break:break-word;margin:0;font-size:10px;colo
       <div id="body-list"></div>
       <div id="resource-lib"><div class="side-title">资源库 · 统一体 / 事件 / 流 / 设计资源</div>
         <div class="row" style="display:flex;gap:4px;margin-bottom:4px"><input id="res-search" placeholder="搜索资源..." style="flex:1"><button id="btn-new-event" title="新建事件字典">＋事</button><button id="btn-new-stream" title="新建流契约">＋流</button></div>
-        <div id="res-list"></div></div>
+        <div id="res-list"></div>
+        <div class="res-group">拖入画布创建（七类）</div>
+        <div id="drag-kinds"><span class="drag-chip" draggable="true" data-drag-kind="body">统一体</span><span class="drag-chip" draggable="true" data-drag-kind="event">事件</span><span class="drag-chip" draggable="true" data-drag-kind="stream">流</span><span class="drag-chip" draggable="true" data-drag-kind="function">函数</span><span class="drag-chip" draggable="true" data-drag-kind="group">分组</span><span class="drag-chip" draggable="true" data-drag-kind="layer">层</span><span class="drag-chip" draggable="true" data-drag-kind="note">便签</span></div></div>
       <div id="ai-side" class="ai-side"><div class="side-title"><span>AI 辅助 · 常驻建议</span><button id="btn-ai-collapse" title="折叠 AI 建议">▾</button></div><div id="ai-side-list"></div></div>
       <div id="boundary-panel"></div>
       <div id="protocol-panel"></div>
@@ -149,6 +155,7 @@ pre.json{white-space:pre-wrap;word-break:break-word;margin:0;font-size:10px;colo
       <canvas id="viewport"></canvas>
       <div id="mode-panel" class="mode-panel"></div>
       <div id="ai-float"></div>
+      <div id="drop-indicator">松手按坐标创建资源</div>
       <div id="hud">
         <span class="hud-chip" id="hud-zoom">缩放 100%</span>
         <span class="hud-chip" id="hud-layers">图层: 背景→结界→连线→卡片→浮层</span>
@@ -757,7 +764,7 @@ function renderWf(force){
   if(!force&&S.wfSig&&S.wfSig[tab]===sig)return;
   S.wfSig=S.wfSig||{};S.wfSig[tab]=sig;
   const el=document.getElementById('wf-content');
-  const preserve={};if(tab==='collab'){['c-body','c-text','t-title','t-body'].forEach(id=>{const e=document.getElementById(id);if(e)preserve[id]=e.value;});}if(tab==='audit'){['audit-filter','audit-q','audit-actor'].forEach(id=>{const e=document.getElementById(id);if(e)preserve[id]=e.value;});}if(tab==='defdiff'){['review-note','review-assignee'].forEach(id=>{const e=document.getElementById(id);if(e)preserve[id]=e.value;});}
+  const preserve={};if(tab==='collab'){['c-body','c-text','t-title','t-body','lock-holder','cs-name'].forEach(id=>{const e=document.getElementById(id);if(e)preserve[id]=e.value;});}if(tab==='audit'){['audit-filter','audit-q','audit-actor'].forEach(id=>{const e=document.getElementById(id);if(e)preserve[id]=e.value;});}if(tab==='defdiff'){['review-note','review-assignee'].forEach(id=>{const e=document.getElementById(id);if(e)preserve[id]=e.value;});}
   if(tab==='issues'){
     const v=(wf.issues||{}).validation||{};const comp=(wf.issues||{}).completion||{};const bd=(wf.issues||{}).boundary||{};
     const checks=comp.checks||[];
@@ -824,10 +831,13 @@ function renderWf(force){
       <div class="wf-row"><span class="k">plan timers</span><span>${esc(JSON.stringify(t.plan||[]))}</span></div>
       <div class="small">最早触发、续订动作、触发到发布时序来自真实 TimerHeap；未运行显示“—”。</div></div>`;
   }else if(tab==='snapshots'){
-    const s=wf.snapshots||{};
-    el.innerHTML=`<div class="sec"><b>快照差异</b><div class="wf-row"><span class="k">运行时快照</span><span>${esc(JSON.stringify(s.runtime_ids||[]))}</span></div>
-      ${(s.versions||[]).map(v=>`<div class="wf-row"><span class="k">${esc(v.id)}</span><span>state version: ${esc(v.version)}</span></div>`).join('')}
-      <div class="small">每次快照显示 body_id / 版本 / 字节大小；未运行显示“—”。</div></div>`;
+    const s=wf.snapshots||{};const rows=s.rows||[];const cur=Object.fromEntries((s.versions||[]).map(v=>[v.id,v.version]));
+    const trs=rows.map(r=>{const cv=cur[r.body_id];const ok=String(cv)===String(r.version);return `<div class="wf-row"><span class="k">${esc(r.body_id)} v${esc(r.version)} ${cv===undefined?'':(ok?'<span class="badge ok">当前一致</span>':'<span class="badge bad">当前 '+esc(cv)+'</span>')}</span><span>size=${esc(r.size)} bytes · hash=${esc(String(r.hash||'').slice(0,16))}... · parent=${esc(r.parent||'—')} · children=${esc((r.children||[]).join(',')||'—')}</span></div>`;}).join('');
+    el.innerHTML=`<div class="sec"><b>快照差异</b> <span class="small">tree_digest=${esc(s.tree_digest||'—')}</span>
+      <div class="row"><button id="btn-snap-run">运行样本并生成快照</button></div>
+      ${trs||'<div class="small">尚未运行样本或无快照（不伪造数据）</div>'}
+      <div class="small">每次快照显示 body_id / 版本 / 字节大小 / 哈希 / 父子层级；未运行显示“—”。</div></div>`;
+    const bs=document.getElementById('btn-snap-run');if(bs)bs.onclick=()=>document.getElementById('btn-run').click();
   }else if(tab==='audit'){
     const r=wf.audit||{};
     const acts=r.actions||[];const cur=preserve['audit-filter']||'';const q=(preserve['audit-q']||'').trim().toLowerCase();const actor=(preserve['audit-actor']||'').trim().toLowerCase();
@@ -842,24 +852,26 @@ function renderWf(force){
     const b=document.getElementById('btn-audit-refresh');if(b)b.onclick=()=>renderWf(true);
   }else if(tab==='collab'){
     const c=wf.collab||{};
-    const comments=(c.comments||[]).map(x=>`<div class="wf-row"><span class="k">${esc(x.author||'用户')} @${esc(x.body_id||'')}</span><span>${esc(x.text||'')}</span></div>`).join('');
-    const tasks=(c.tasks||[]).map(x=>`<div class="wf-row"><span class="k">${esc(x.id)} ${esc(x.status||'open')}</span><span>${esc(x.title||'')} · ${esc(x.body_id||'')} <button data-task-done="${esc(x.id)}">完成</button></span></div>`).join('');
-    const cset=(c.changesets||[]).map(x=>`<span class="badge">${esc(x.id)} ${esc(x.name)}</span>`).join('');
+    const mentions=t=>esc(t||'').replace(/@([A-Za-z0-9_\u4e00-\u9fa5-]+)/g,'<span class="badge">@$1</span>');
+    const comments=(c.comments||[]).map(x=>`<div class="wf-row"><span class="k">${esc(x.author||'用户')} @${esc(x.body_id||'')}</span><span>${mentions(x.text||'')}</span></div>`).join('');
+    const tasks=(c.tasks||[]).map(x=>`<div class="wf-row"><span class="k ${x.status==='done'?'ok':'warn'}">${esc(x.id)} ${esc(x.status||'open')}</span><span>${esc(x.title||'')} · ${esc(x.body_id||'')} ${x.status==='done'?`<button data-task-reopen="${esc(x.id)}">重开</button>`:`<button data-task-done="${esc(x.id)}">完成</button>`}</span></div>`).join('');
+    const cset=(c.changesets||[]).map(x=>`<span class="badge" title="${esc(new Date((x.ts||0)*1000).toLocaleString())}">${esc(x.id)} ${esc(x.name)} · seq#${esc(x.seq)}</span>`).join('');
     el.innerHTML=`<div class="sec"><b>协作 · 评论 / 任务 / 变更集 / 锁定</b>
-      <div class="wf-row"><span class="k">锁定</span><span>${c.lock?`${esc(c.lock.holder)} @ ${esc(new Date((c.lock.ts||0)*1000).toLocaleString())}`:'未锁定'} <button id="btn-lock">锁定</button><button id="btn-unlock">解锁</button><button id="btn-changeset">建变更集</button></span></div>
-      <div>${cset||'<span class="small">暂无变更集</span>'}</div>
-      <div class="sec"><b>评论</b>${comments||'<div class="small">暂无评论</div>'}
-        <div class="row"><input id="c-body" placeholder="body_id" value="${esc(S.selected||'')}"><input id="c-text" placeholder="评论内容" style="flex:2"><button id="c-add-comment">添加评论</button></div></div>
+      <div class="wf-row"><span class="k">锁定</span><span>${c.lock?`<b>${esc(c.lock.holder)}</b> @ ${esc(new Date((c.lock.ts||0)*1000).toLocaleString())}`:'未锁定'} <input id="lock-holder" style="width:80px" placeholder="持有人" value="${esc(preserve['lock-holder']||'用户')}"><button id="btn-lock">锁定</button><button id="btn-unlock">解锁</button></span></div>
+      <div class="wf-row"><span class="k">变更集</span><span><input id="cs-name" style="width:130px" placeholder="变更集名称"><button id="btn-changeset">建变更集</button> ${cset||'<span class="small">暂无变更集</span>'}</span></div>
+      <div class="sec"><b>评论</b> <span class="small">支持 @提及</span>${comments||'<div class="small">暂无评论</div>'}
+        <div class="row"><input id="c-body" placeholder="body_id" value="${esc(S.selected||'')}"><input id="c-text" placeholder="评论内容（@负责人）" style="flex:2"><button id="c-add-comment">添加评论</button></div></div>
       <div class="sec"><b>任务</b>${tasks||'<div class="small">暂无任务</div>'}
         <div class="row"><input id="t-title" placeholder="任务标题"><input id="t-body" placeholder="body_id" value="${esc(S.selected||'')}"><button id="t-add">添加任务</button></div></div></div>`;
-    Object.keys(preserve).forEach(id=>{const e=document.getElementById(id);if(e&&preserve[id])e.value=preserve[id];});
+    Object.keys(preserve).forEach(id=>{const e=document.getElementById(id);if(e&&preserve[id]!==undefined)e.value=preserve[id];});
     const bind=(id,fn)=>{const e=document.getElementById(id);if(e)e.onclick=fn;};
     bind('c-add-comment',async()=>{const body_id=(document.getElementById('c-body')||{}).value||'';const text=(document.getElementById('c-text')||{}).value||'';const r=await apiPost('/api/collab',{action:'comment',body_id,author:'用户',text});if(r.ok){toast('评论已写入');renderWf(true);}else toast((r.issues||[]).join('；'));});
     bind('t-add',async()=>{const title=(document.getElementById('t-title')||{}).value||'';const body_id=(document.getElementById('t-body')||{}).value||'';const r=await apiPost('/api/collab',{action:'task',title,body_id});if(r.ok){toast('任务已创建');renderWf(true);}else toast((r.issues||[]).join('；'));});
-    bind('btn-lock',async()=>{await apiPost('/api/collab',{action:'lock',holder:'用户'});renderWf(true);});
+    bind('btn-lock',async()=>{const holder=(document.getElementById('lock-holder')||{}).value||'用户';const r=await apiPost('/api/collab',{action:'lock',holder});toast(r.ok?'已锁定: '+holder:'锁定失败');renderWf(true);});
     bind('btn-unlock',async()=>{await apiPost('/api/collab',{action:'unlock'});renderWf(true);});
-    bind('btn-changeset',async()=>{await apiPost('/api/collab',{action:'changeset',name:'cs-'+Date.now()});renderWf(true);});
+    bind('btn-changeset',async()=>{const name=(document.getElementById('cs-name')||{}).value||('cs-'+Date.now());const r=await apiPost('/api/collab',{action:'changeset',name});toast(r.ok?'变更集已创建: '+name:'变更集失败');renderWf(true);});
     el.querySelectorAll('[data-task-done]').forEach(b=>b.onclick=async()=>{await apiPost('/api/collab',{action:'task_status',id:b.dataset.taskDone,status:'done'});renderWf(true);});
+    el.querySelectorAll('[data-task-reopen]').forEach(b=>b.onclick=async()=>{await apiPost('/api/collab',{action:'task_status',id:b.dataset.taskReopen,status:'open'});renderWf(true);});
   }else if(tab==='ai'){
     const r=wf.ai||{};const sug=r.suggestions||[];
     el.innerHTML=`<div class="sec"><b>AI 辅助面板</b> <span class="small">只改定义，建议卡片可一键采纳/拒绝；当前拒绝: ${esc((r.rejected||[]).join(', ')||'无')}</span>
@@ -986,6 +998,10 @@ const COMMANDS=[
   {id:'tab-ai',label:'打开 AI 建议面板',hint:'采纳/拒绝 AI 定义建议',run:()=>{S.activeWf='ai';renderWf(true);}},
   {id:'new-stream',label:'新建流契约',hint:'事件/流契约编辑器',run:()=>openContract('stream','')},
   {id:'new-event',label:'新建事件字典',hint:'事件/流契约编辑器',run:()=>openContract('event','')},
+  {id:'new-function',label:'新建函数资源',hint:'声明式 Program 资源草稿',run:()=>apiPost('/api/create',{kind:'function',pos:{x:200,y:200}})},
+  {id:'new-group',label:'新建分组',hint:'画布设计分组',run:()=>apiPost('/api/create',{kind:'group',pos:{x:220,y:200}})},
+  {id:'new-layer',label:'新建层',hint:'画布设计层',run:()=>apiPost('/api/create',{kind:'layer',pos:{x:240,y:200}})},
+  {id:'new-note',label:'新建便签',hint:'画布便签',run:()=>apiPost('/api/create',{kind:'note',pos:{x:260,y:200}})},
   {id:'mode-validated',label:'切换校验(Validated)视图',hint:'中央视图',run:()=>setMode('validated',true)},
   {id:'mode-generated',label:'切换生成(Generated)视图',hint:'中央视图',run:()=>setMode('generated',true)},
   {id:'mode-tested',label:'切换测试(Tested)视图',hint:'中央视图',run:()=>setMode('tested',true)},
@@ -1060,6 +1076,14 @@ function bindTop(){
   const sideList=document.getElementById('ai-side-list');if(sideList)sideList.onclick=e=>{const b=e.target.closest('[data-side-ai-apply],[data-side-ai-reject],[data-side-ai-locate]');if(!b)return;if(b.hasAttribute('data-side-ai-apply'))aiAct('apply',b.getAttribute('data-side-ai-apply'));else if(b.hasAttribute('data-side-ai-reject'))aiAct('reject',b.getAttribute('data-side-ai-reject'));else aiAct('locate',b.getAttribute('data-side-ai-locate'));};
   const aiFl=document.getElementById('ai-float');if(aiFl)aiFl.onclick=e=>{const b=e.target.closest('[data-float-ai-apply],[data-float-ai-reject],[data-float-ai-locate]');if(!b)return;if(b.hasAttribute('data-float-ai-apply'))aiAct('apply',b.getAttribute('data-float-ai-apply'));else if(b.hasAttribute('data-float-ai-reject'))aiAct('reject',b.getAttribute('data-float-ai-reject'));else aiAct('locate',b.getAttribute('data-float-ai-locate'));};
   const aic=document.getElementById('btn-ai-collapse');if(aic)aic.onclick=()=>{const panel=document.getElementById('ai-side');const c=panel.classList.toggle('collapsed');aic.textContent=c?'▸':'▾';const layout=Object.assign({},(S.ui.layout||{}),{ai_collapsed:c});try{localStorage.setItem('wb-layout',JSON.stringify(layout));}catch(err){}apiPost('/api/layout',layout);};
+  document.querySelectorAll('[data-drag-kind]').forEach(el=>el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',el.dataset.dragKind);e.dataTransfer.effectAllowed='copy';}));
+  const cv=document.getElementById('viewport'),di=document.getElementById('drop-indicator');
+  const dragKinds=['body','event','stream','function','group','layer','note'];
+  if(cv){cv.addEventListener('dragover',e=>{if(di)di.classList.add('open');e.preventDefault();e.dataTransfer.dropEffect='copy';});
+    cv.addEventListener('dragleave',e=>{if(di&&!cv.contains(e.relatedTarget))di.classList.remove('open');});
+    document.addEventListener('dragend',()=>{if(di)di.classList.remove('open');});
+    cv.addEventListener('drop',async e=>{e.preventDefault();if(di)di.classList.remove('open');const kind=(e.dataTransfer.getData('text/plain')||'').trim();if(!dragKinds.includes(kind))return;const rect=cv.getBoundingClientRect();const pos={x:Math.round((e.clientX-rect.left-S.tx)/S.scale),y:Math.round((e.clientY-rect.top-S.ty)/S.scale)};const r=kind==='body'?await apiPost('/api/body',{new:true,pos}):await apiPost('/api/create',{kind,pos});if(r&&r.ok!==false){toast('已拖入创建 '+kind+' @('+pos.x+','+pos.y+')');}else toast('创建失败: '+((r&&r.issues||[])[0]||''));});
+  }
   const resSearch=document.getElementById('res-search');if(resSearch)resSearch.oninput=()=>{renderBodyList();renderResourceLib();};
   const resList=document.getElementById('res-list');if(resList)resList.onclick=e=>{const it=e.target.closest('[data-contract-kind]');if(it)openContract(it.dataset.contractKind,it.dataset.contractName||'');};
   const ne=document.getElementById('btn-new-event');if(ne)ne.onclick=()=>openContract('event','');
