@@ -69,6 +69,17 @@ def test_retired_v2_ledger_validator_rejects_unknown_missing_or_revived_rows():
     t5["entries"][0]["disposition"] = "unknown-disposition"
     assert any("非法 disposition" in p for p in validate_ledger(ROOT, t5))
 
+    import v2.tools.retired_v2_ledger as ledger_mod
+    t6 = copy.deepcopy(ledger)
+    row6 = next(e for e in t6["entries"] if e["replaced_by"])
+    target6 = row6["replaced_by"][0]
+    orig = ledger_mod._git_tracked_paths
+    ledger_mod._git_tracked_paths = lambda root: {x for x in orig(root) if x != target6}
+    try:
+        assert any("替代物未被 git 跟踪" in p for p in validate_ledger(ROOT, t6))
+    finally:
+        ledger_mod._git_tracked_paths = orig
+
 
 def test_living_system_scan_auto_maps_callables_to_ten_rings_without_orphans(tmp_path):
     _write(tmp_path / "pkg" / "core.py", "def validate(x):\n    return x\n"

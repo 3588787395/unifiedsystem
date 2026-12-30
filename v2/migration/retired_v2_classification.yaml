@@ -503,8 +503,8 @@ entries:
   test_ids:
   - v2/tests/unified/test_signal_pool_declarative.py::test_pool_drain_body_really_consumes_pool_events_and_emits_expanded_snapshots
   note: 旧展开版池排空/观测子体（每次池变化后的全池快照输出 pool.signals.drain）→ 独立声明式统一体 pool_drain + trade.pool_drain
-    Program 真实订阅 pool.signals(PoolEvent) 并产出 pool.signals.drain(PoolSnapshot)；signal_pool
-    不再直接产出 drain 流
+    Program 真实订阅 pool.signals(PoolEvent)，在池条目 enter 追加/stay 更新阶段/leave 回收并产出含 keys/items
+    的 pool.signals.drain(PoolSnapshot)；signal_pool 不再直接产出 drain 流
 - path: v2/config-unfolded/bodies/signal_pool/body.yaml
   family: old-body-config
   old_capability: 旧统一体 signal_pool
@@ -1233,8 +1233,9 @@ entries:
   - RQ-ENTITY-LIFE-DECLARATIVE-001
   - RQ-EVENT-BUS-E1-E8-001
   test_ids: *id003
-  note: 旧物化器（entity.deltas→entity.snapshots 实体表物化、逐 delta 快照）→ entity-life 声明式 materializer
-    配置体 + entity.materializer Program（delta baseline 契约传播）
+  note: 旧物化器（entity.deltas→entity.snapshots 实体表物化）→ entity-life 声明式 materializer 配置体
+    + entity.materializer Program（按实体键 upsert/touch/remove 的 EntityStore、派生总量、delta
+    baseline 契约传播）
 - path: v2/config/bodies/materializer/tests/tests.json
   family: old-body-tests
   old_capability: 旧统一体 materializer 的 tests.json 场景

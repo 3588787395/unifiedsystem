@@ -7,7 +7,7 @@ requires:
 - pool.signals
 selfTest:
 - name: drain_snapshots_pool_events
-  description: 订阅 PoolEvent 累计各阶段计数与在池条目并产出展开态 PoolSnapshot
+  description: 订阅 PoolEvent 维护当前在池条目（入池追加/停留更新阶段/离开回收）并产出展开态 PoolSnapshot
 describe: 池展开态观测汇（纯声明式）：替代旧 pool.drain Python 统一体，消费 pool.signals 的 PoolEvent，维护在池条目与阶段计数并产出
   pool.signals.drain 快照
 program:
@@ -23,6 +23,15 @@ program:
         type: int
         default: 0
       items:
+        type: list
+        default: []
+      keys:
+        type: list
+        default: []
+      next_items:
+        type: list
+        default: []
+      next_keys:
         type: list
         default: []
       stage_ct:
@@ -66,6 +75,134 @@ program:
               event: payload.stage
               default: ''
         max: 256
+      - op: append
+        path: L.keys
+        expr:
+          event: payload.key
+          default: ''
+        max: 256
+    - op: if
+      cond:
+        op: eq
+        args:
+        - event: payload.op
+          default: ''
+        - stay
+      then:
+      - op: set
+        path: L.next_items
+        expr:
+          list: []
+      - op: for_each
+        list:
+          state: L.items
+        item: it
+        index: idx
+        max_iterations: 256
+        do:
+        - op: if
+          cond:
+            op: eq
+            args:
+            - op: get
+              args:
+              - &id001
+                var: it
+              - key
+              - ''
+            - event: payload.key
+              default: ''
+          then:
+          - op: append
+            path: L.next_items
+            expr:
+              dict:
+                key:
+                  op: get
+                  args:
+                  - *id001
+                  - key
+                  - ''
+                stage:
+                  event: payload.stage
+                  default: ''
+            max: 256
+          else:
+          - op: append
+            path: L.next_items
+            expr: *id001
+            max: 256
+      - op: set
+        path: L.items
+        expr:
+          state: L.next_items
+    - op: if
+      cond:
+        op: eq
+        args:
+        - event: payload.op
+          default: ''
+        - leave
+      then:
+      - op: set
+        path: L.next_items
+        expr:
+          list: []
+      - op: set
+        path: L.next_keys
+        expr:
+          list: []
+      - op: for_each
+        list:
+          state: L.items
+        item: it
+        index: idx
+        max_iterations: 256
+        do:
+        - op: if
+          cond:
+            op: ne
+            args:
+            - op: get
+              args:
+              - *id001
+              - key
+              - ''
+            - event: payload.key
+              default: ''
+          then:
+          - op: append
+            path: L.next_items
+            expr: *id001
+            max: 256
+      - op: for_each
+        list:
+          state: L.keys
+        item: ki
+        index: idx
+        max_iterations: 256
+        do:
+        - op: if
+          cond:
+            op: ne
+            args:
+            - var: ki
+            - event: payload.key
+              default: ''
+          then:
+          - op: append
+            path: L.next_keys
+            expr:
+              var: ki
+            max: 256
+      - op: set
+        path: L.items
+        expr:
+          state: L.next_items
+      - op: set
+        path: L.keys
+        expr:
+          state: L.next_keys
     - op: emit
       stream: pool.signals.drain
       kind: PoolSnapshot
@@ -82,4 +219,8 @@ program:
             param: capacity
           snapshots:
             state: L.snapshots
+          keys:
+            state: L.keys
+          items:
+            state: L.items
   timers: []

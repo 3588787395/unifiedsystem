@@ -248,13 +248,13 @@ class WorkbenchSession(InterfaceOpsMixin):
         self._audit_event("change", {"seq": self.change_seq + 1})
         with self._sub_lock:
             self.change_seq += 1
+            # 事件时间戳取配置变更发生时刻：服务端校验/编译/状态与渲染帧同步耗时计入
+            # 全链路延迟窗口（不缩窄 <100ms 口径）。
+            self.changed_at_ms = time.time() * 1000.0
             st = self.state()
             # 先同步渲染帧与 8 协议统一体，再广播 SSE，避免客户端刷新时读到旧 revision。
             self._sync_render_config()
             self._sync_protocol_config()
-            # 事件时间戳取"变更状态已就绪并投递给订阅者"的时刻：此前是服务端自身构建
-            # 校验/状态/渲染帧的计算时间，不属于事件投递到画布渲染的同步延迟。
-            self.changed_at_ms = time.time() * 1000.0
             st["changed_at_ms"] = self.changed_at_ms
             msg = {"type": "state", "seq": self.change_seq, "event_ts_ms": self.changed_at_ms, "state": st}
             for q in list(self._subs):
@@ -826,11 +826,15 @@ def make_handler(session: WorkbenchSession):
         def log_message(self, fmt, *args):
             return
         def _send(self, code: int, body: bytes, ctype: str) -> None:
-            self.send_response(code)
-            self.send_header("Content-Type", ctype)
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
+            try:
+                self.send_response(code)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            except (BrokenPipeError, ConnectionResetError):
+                # 浏览器关闭/服务关闭时迟到连接：客户端已断开，不向日志打异常栈
+                pass
         def _json(self, data: Any, code: int = 200) -> None:
             self._send(code, json.dumps(data, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
         def _read(self) -> dict[str, Any]:
@@ -972,10 +976,21 @@ def make_handler(session: WorkbenchSession):
     return Handler
 
 
+class QuietHTTPServer(ThreadingHTTPServer):
+    """服务关闭/客户端提前断开导致的 BrokenPipe/Reset 不打印 traceback，其他异常正常抛出。"""
+
+    def handle_error(self, request: Any, client_address: Any) -> None:
+        import sys as _sys
+        exc = _sys.exc_info()[1]
+        if isinstance(exc, (BrokenPipeError, ConnectionResetError)):
+            return
+        super().handle_error(request, client_address)
+
+
 def serve(config_dir: str | Path, *, host: str = "127.0.0.1", port: int = 0,
           programs_dir: str | Path | None = None) -> tuple[ThreadingHTTPServer, WorkbenchSession, threading.Thread]:
     session = WorkbenchSession(config_dir, programs_dir)
-    server = ThreadingHTTPServer((host, port), make_handler(session))
+    server = QuietHTTPServer((host, port), make_handler(session))
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     return server, session, thread
@@ -987,7 +1002,7 @@ def main() -> int:
     ap.add_argument("--programs-dir", default=None)
     ap.add_argument("--port", type=int, default=8765)
     args = ap.parse_args()
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(WorkbenchSession(args.config_dir, args.programs_dir)))
+    server = QuietHTTPServer(("127.0.0.1", args.port), make_handler(WorkbenchSession(args.config_dir, args.programs_dir)))
     print(f"http://127.0.0.1:{args.port}/")
     server.serve_forever()
     return 0

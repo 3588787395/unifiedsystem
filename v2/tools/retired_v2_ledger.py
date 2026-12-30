@@ -81,7 +81,7 @@ BODY_MAP: dict[str, tuple[list[str], list[str], list[str], str]] = {
     "factor.perf": (TRADING_FILES + _tl_cfg("performance_monitor") + _tl_prog("trade_performance_monitor"), [TRADING_REQ], TRADING_TESTS, "旧绩效因子统一体 → trading-life performance_monitor"),
     "signal_pool": (SP_FILES + _sp_cfg("signal_pool") + _sp_cfg("market_feed") + ["v2/configs/signal-pool-life/streams/market.bars.yaml", "v2/configs/signal-pool-life/streams/pool.signals.yaml", "v2/configs/signal-pool-life/streams/pool.signals.drain.yaml", "v2/configs/signal-pool-life/streams/pool.signals.commands.yaml", "v2/configs/signal-pool-life/events/pool_command.yaml", "v2/configs/signal-pool-life/events/timer.yaml"] + _tl_prog("trade_signal_pool"), [SP_REQ], SP_TESTS, "旧池角色统一体（capacity/stay 候选→入池→停留→到期→离开 + 内聚延迟命令队列）→ signal-pool-life 纯声明式 Program trade_signal_pool（含通用 if 控制流）"),
     "exec.order": (TRADING_FILES + _tl_cfg("order_book") + _tl_prog("trade_order_book"), [TRADING_REQ], TRADING_TESTS, "旧下单执行统一体 → trading-life order_book 声明式撮合"),
-    "materializer": (ENTITY_FILES + _el_cfg("materializer") + ["v2/configs/entity-life/streams/entity.deltas.yaml", "v2/configs/entity-life/streams/entity.snapshots.yaml"] + _el_prog("entity_materializer"), [ENTITY_REQ, "RQ-EVENT-BUS-E1-E8-001"], ENTITY_TESTS, "旧物化器（entity.deltas→entity.snapshots 实体表物化、逐 delta 快照）→ entity-life 声明式 materializer 配置体 + entity.materializer Program（delta baseline 契约传播）"),
+    "materializer": (ENTITY_FILES + _el_cfg("materializer") + ["v2/configs/entity-life/streams/entity.deltas.yaml", "v2/configs/entity-life/streams/entity.snapshots.yaml"] + _el_prog("entity_materializer"), [ENTITY_REQ, "RQ-EVENT-BUS-E1-E8-001"], ENTITY_TESTS, "旧物化器（entity.deltas→entity.snapshots 实体表物化）→ entity-life 声明式 materializer 配置体 + entity.materializer Program（按实体键 upsert/touch/remove 的 EntityStore、派生总量、delta baseline 契约传播）"),
     "materializer.record": (ENTITY_FILES + _el_cfg("snapshot_recorder") + ["v2/configs/entity-life/streams/entity.snapshots.yaml"] + _el_prog("entity_snapshot_recorder"), [ENTITY_REQ, "RQ-SNAPSHOT-TREE-PERSIST-001"], [ENTITY_TESTS[0], ENTITY_TESTS[2]], "旧物化记录汇（订阅 entity.snapshots 留存供回放比对）→ entity-life 声明式 snapshot_recorder 配置体 + entity.snapshot_recorder Program（随引擎快照恢复逐字段保持）"),
     "sink.factor": (TRADING_FILES + _tl_cfg("performance_monitor") + _tl_cfg("feedback_delay"), [TRADING_REQ], TRADING_TESTS, "旧因子汇 → performance_monitor 产出 feedback.performance 回灌"),
     "delta.gen": (ENTITY_FILES + _el_cfg("delta_source") + ["v2/configs/entity-life/streams/entity.deltas.yaml", "v2/configs/entity-life/events/timer.yaml"] + _el_prog("entity_delta_source"), [ENTITY_REQ, "RQ-TIMER-T1-T7-001"], ENTITY_TESTS[:2], "旧实体增量源统一体（定时产出 entity.deltas：delta 语义 EntityDelta 含 base_generation）→ entity-life 声明式 delta_source 配置体 + entity.delta_source Program"),
@@ -92,7 +92,7 @@ BODY_MAP: dict[str, tuple[list[str], list[str], list[str], str]] = {
     "workbench.designer": (["v2/tools/program_workbench_app.py", "v2/meta/definition_api.py", "v2/meta/interface_ops.py", "v2/meta/render_frame.py", "v2/ui/program_workbench.html"], ["RQ-UI-REAL-WORKBENCH-001", "RQ-DOC-TXT-20261123-8C4C78-API"], ["v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas", "v2/tests/unified/test_p6_human_interface.py::test_workflow_backend_generate_review_test_audit_collab_ai_search_undo_layout"], "旧设计器统一体 → 可交互工作台 + Definition API + 增量渲染"),
     "workbench.registry": (["v2/meta/definition_api.py", "v2/meta/config_reuse.py"], ["RQ-UI-CONTEXT-CREATE-001", "RQ-DOC-TXT-20261123-8C4C78-API"], ["v2/tests/unified/test_p5_four_entry.py::test_definition_api_optimistic_lock_soft_delete_and_ai_read_diff_propose"], "旧工作台注册表统一体 → Definition API 定义/版本/软删除管理"),
     "pool.command.feed": (SP_FILES + _sp_cfg("signal_pool") + ["v2/configs/signal-pool-life/streams/pool.signals.commands.yaml", "v2/configs/signal-pool-life/events/pool_command.yaml"] + _tl_prog("trade_signal_pool"), [SP_REQ], [SP_TESTS[2], SP_TESTS[3]], "旧展开版池命令馈送内聚子体（父体收命令即入队、下一 expire_scan 边界放行）→ trade_signal_pool Program 内置 pending 命令队列（不提前改池，定时边界生效；evict 走生命周期）"),
-    "pool.drain": (SP_FILES + _sp_cfg("pool_drain") + ["v2/configs/signal-pool-life/streams/pool.signals.drain.yaml", "v2/configs/signal-pool-life/streams/pool.signals.yaml"] + _tl_prog("trade_pool_drain"), [SP_REQ], [SP_TESTS[4]], "旧展开版池排空/观测子体（每次池变化后的全池快照输出 pool.signals.drain）→ 独立声明式统一体 pool_drain + trade.pool_drain Program 真实订阅 pool.signals(PoolEvent) 并产出 pool.signals.drain(PoolSnapshot)；signal_pool 不再直接产出 drain 流"),
+    "pool.drain": (SP_FILES + _sp_cfg("pool_drain") + ["v2/configs/signal-pool-life/streams/pool.signals.drain.yaml", "v2/configs/signal-pool-life/streams/pool.signals.yaml"] + _tl_prog("trade_pool_drain"), [SP_REQ], [SP_TESTS[4]], "旧展开版池排空/观测子体（每次池变化后的全池快照输出 pool.signals.drain）→ 独立声明式统一体 pool_drain + trade.pool_drain Program 真实订阅 pool.signals(PoolEvent)，在池条目 enter 追加/stay 更新阶段/leave 回收并产出含 keys/items 的 pool.signals.drain(PoolSnapshot)；signal_pool 不再直接产出 drain 流"),
     "alpha_signal": (TRADING_FILES + _tl_cfg("alpha_signal") + _tl_prog("trade_alpha_signal"), [TRADING_REQ], TRADING_TESTS, "旧交易实例 alpha_signal → 新 trading-life 声明式 alpha_signal"),
     "factor_ma": (TRADING_FILES + _tl_cfg("factor_ma") + _tl_prog("trade_factor_ma"), [TRADING_REQ], TRADING_TESTS, "旧交易实例 factor_ma → 新 trading-life 声明式 factor_ma"),
     "feedback_delay": (TRADING_FILES + _tl_cfg("feedback_delay") + _tl_prog("trade_feedback_delay"), [TRADING_REQ], TRADING_TESTS, "旧交易实例 feedback_delay → 新 trading-life 声明式 feedback_delay"),
@@ -374,6 +374,13 @@ def _check_test_ids(root: Path, rows: list[dict[str, Any]], req_ids: set[str]) -
     return problems
 
 
+def _git_tracked_paths(root: Path) -> set[str]:
+    """替代物必须已提交进 git（干净检出时仍在），磁盘存在但未跟踪的文件不算真实替代物。"""
+    res = subprocess.run(["git", "-C", str(root), "ls-files", "-z"],
+                         capture_output=True, timeout=60, check=True)
+    return {p for p in res.stdout.decode("utf-8").split("\0") if p}
+
+
 def validate_ledger(root: Path = ROOT, ledger: dict[str, Any] | None = None) -> list[str]:
     data = ledger if ledger is not None else _ledger_data(root)
     problems: list[str] = []
@@ -394,6 +401,7 @@ def validate_ledger(root: Path = ROOT, ledger: dict[str, Any] | None = None) -> 
         problems.append(f"台账 path 集合与被清退清单不一致: 缺 {sorted(set(actual) - set(got))[:3]} 多 {sorted(set(got) - set(actual))[:3]}")
     req_rows = yaml.safe_load((root / "v2/tests/unified/requirements.yaml").read_text(encoding="utf-8"))["requirements"]
     req_ids = {r["requirement_id"] for r in req_rows}
+    tracked = _git_tracked_paths(root)
     for e in entries:
         p = e.get("path") if isinstance(e, dict) else None
         if not p:
@@ -420,6 +428,8 @@ def validate_ledger(root: Path = ROOT, ledger: dict[str, Any] | None = None) -> 
                     target = str(ref).split("::", 1)[0]
                     if not (root / target).exists():
                         problems.append(f"{p}: 替代物不存在 {target}")
+                    elif target not in tracked:
+                        problems.append(f"{p}: 替代物未被 git 跟踪 {target}")
             problems.extend(_check_test_ids(root, [e], req_ids))
         if not e.get("note"):
             problems.append(f"{p}: 缺 note")

@@ -7,8 +7,9 @@ requires:
 - entity.deltas
 selfTest:
 - name: materializes_delta_sequence_to_snapshot
-  description: 每个 EntityDelta 被应用并产出包含累计增量序列的 EntitySnapshot
-describe: 实体物化器（纯声明式）：替代旧 materializer Python 统一体，delta→snapshot 桥接
+  description: 按实体键 upsert/touch/remove 维护 EntityStore 并物化全量快照（含派生总量）
+describe: 实体物化器（纯声明式）：替代旧 materializer Python 统一体，按键 upsert/touch/remove 的 delta→全量
+  snapshot 桥接
 program:
   version: 1
   paramSchema:
@@ -21,6 +22,9 @@ program:
       seq:
         type: int
         default: 0
+      last_seq:
+        type: int
+        default: -1
       applied:
         type: int
         default: 0
@@ -30,7 +34,31 @@ program:
       skipped:
         type: int
         default: 0
+      found:
+        type: int
+        default: 0
       entities:
+        type: list
+        default: []
+      next_entities:
+        type: list
+        default: []
+      balances:
+        type: list
+        default: []
+      next_balances:
+        type: list
+        default: []
+      qtys:
+        type: list
+        default: []
+      next_qtys:
+        type: list
+        default: []
+      products:
+        type: list
+        default: []
+      next_products:
         type: list
         default: []
   handlers:
@@ -45,13 +73,366 @@ program:
         - event: payload.seq
           default: 0
         - state: L.seq
-    - op: append
+    - op: set
+      path: L.last_seq
+      expr:
+        event: payload.seq
+        default: 0
+    - op: set
+      path: L.found
+      expr: 0
+    - op: set
+      path: L.next_entities
+      expr:
+        list: []
+    - op: set
+      path: L.next_balances
+      expr:
+        list: []
+    - op: set
+      path: L.next_qtys
+      expr:
+        list: []
+    - op: set
+      path: L.next_products
+      expr:
+        list: []
+    - op: for_each
+      list:
+        state: L.entities
+      item: it
+      index: idx
+      max_iterations: 64
+      do:
+      - op: if
+        cond:
+          op: eq
+          args:
+          - op: get
+            args:
+            - var: it
+            - key
+            - ''
+          - event: payload.entity
+            default: ''
+        then:
+        - op: set
+          path: L.found
+          expr: 1
+        - op: if
+          cond:
+            op: ne
+            args:
+            - event: payload.op
+              default: ''
+            - remove
+          then:
+          - op: if
+            cond:
+              op: eq
+              args:
+              - event: payload.op
+                default: ''
+              - touch
+            then:
+            - op: append
+              path: L.next_entities
+              expr:
+                dict:
+                  key:
+                    op: get
+                    args:
+                    - var: it
+                    - key
+                    - ''
+                  balance:
+                    op: get
+                    args:
+                    - var: it
+                    - balance
+                    - 0
+                  qty:
+                    op: get
+                    args:
+                    - var: it
+                    - qty
+                    - 0
+                  last_tag:
+                    event: payload.delta.tag
+                    default:
+                      op: get
+                      args:
+                      - var: it
+                      - last_tag
+                      - ''
+              max: 64
+            - op: append
+              path: L.next_balances
+              expr:
+                op: get
+                args:
+                - var: it
+                - balance
+                - 0
+              max: 64
+            - op: append
+              path: L.next_qtys
+              expr:
+                op: get
+                args:
+                - var: it
+                - qty
+                - 0
+              max: 64
+            - op: append
+              path: L.next_products
+              expr:
+                op: mul
+                args:
+                - op: get
+                  args:
+                  - var: it
+                  - balance
+                  - 0
+                - op: get
+                  args:
+                  - var: it
+                  - qty
+                  - 0
+              max: 64
+            else:
+            - op: append
+              path: L.next_entities
+              expr:
+                dict:
+                  key:
+                    op: get
+                    args:
+                    - var: it
+                    - key
+                    - ''
+                  balance:
+                    op: add
+                    args:
+                    - op: get
+                      args:
+                      - var: it
+                      - balance
+                      - 0
+                    - event: payload.delta.balance
+                      default: 0
+                  qty:
+                    op: add
+                    args:
+                    - op: get
+                      args:
+                      - var: it
+                      - qty
+                      - 0
+                    - event: payload.delta.qty
+                      default: 0
+                  last_tag:
+                    event: payload.delta.tag
+                    default:
+                      op: get
+                      args:
+                      - var: it
+                      - last_tag
+                      - ''
+              max: 64
+            - op: append
+              path: L.next_balances
+              expr:
+                op: add
+                args:
+                - op: get
+                  args:
+                  - var: it
+                  - balance
+                  - 0
+                - event: payload.delta.balance
+                  default: 0
+              max: 64
+            - op: append
+              path: L.next_qtys
+              expr:
+                op: add
+                args:
+                - op: get
+                  args:
+                  - var: it
+                  - qty
+                  - 0
+                - event: payload.delta.qty
+                  default: 0
+              max: 64
+            - op: append
+              path: L.next_products
+              expr:
+                op: mul
+                args:
+                - op: add
+                  args:
+                  - op: get
+                    args:
+                    - var: it
+                    - balance
+                    - 0
+                  - event: payload.delta.balance
+                    default: 0
+                - op: add
+                  args:
+                  - op: get
+                    args:
+                    - var: it
+                    - qty
+                    - 0
+                  - event: payload.delta.qty
+                    default: 0
+              max: 64
+        else:
+        - op: append
+          path: L.next_entities
+          expr:
+            var: it
+          max: 64
+        - op: append
+          path: L.next_balances
+          expr:
+            op: get
+            args:
+            - var: it
+            - balance
+            - 0
+          max: 64
+        - op: append
+          path: L.next_qtys
+          expr:
+            op: get
+            args:
+            - var: it
+            - qty
+            - 0
+          max: 64
+        - op: append
+          path: L.next_products
+          expr:
+            op: mul
+            args:
+            - op: get
+              args:
+              - var: it
+              - balance
+              - 0
+            - op: get
+              args:
+              - var: it
+              - qty
+              - 0
+          max: 64
+    - op: if
+      cond:
+        op: and
+        args:
+        - op: eq
+          args:
+          - state: L.found
+          - 0
+        - op: ne
+          args:
+          - event: payload.op
+            default: ''
+          - remove
+      then:
+      - op: if
+        cond:
+          op: eq
+          args:
+          - event: payload.op
+            default: ''
+          - touch
+        then:
+        - op: append
+          path: L.next_entities
+          expr:
+            dict:
+              key:
+                event: payload.entity
+                default: ''
+              balance: 0
+              qty: 0
+              last_tag:
+                event: payload.delta.tag
+                default: ''
+          max: 64
+        - op: append
+          path: L.next_balances
+          expr: 0
+          max: 64
+        - op: append
+          path: L.next_qtys
+          expr: 0
+          max: 64
+        - op: append
+          path: L.next_products
+          expr: 0
+          max: 64
+        else:
+        - op: append
+          path: L.next_entities
+          expr:
+            dict:
+              key:
+                event: payload.entity
+                default: ''
+              balance:
+                event: payload.delta.balance
+                default: 0
+              qty:
+                event: payload.delta.qty
+                default: 0
+              last_tag:
+                event: payload.delta.tag
+                default: ''
+          max: 64
+        - op: append
+          path: L.next_balances
+          expr:
+            event: payload.delta.balance
+            default: 0
+          max: 64
+        - op: append
+          path: L.next_qtys
+          expr:
+            event: payload.delta.qty
+            default: 0
+          max: 64
+        - op: append
+          path: L.next_products
+          expr:
+            op: mul
+            args:
+            - event: payload.delta.balance
+              default: 0
+            - event: payload.delta.qty
+              default: 0
+          max: 64
+    - op: set
       path: L.entities
       expr:
-        event: payload
-        default:
-          dict: {}
-      max: 64
+        state: L.next_entities
+    - op: set
+      path: L.balances
+      expr:
+        state: L.next_balances
+    - op: set
+      path: L.qtys
+      expr:
+        state: L.next_qtys
+    - op: set
+      path: L.products
+      expr:
+        state: L.next_products
     - op: set
       path: L.seq
       expr:
@@ -68,11 +449,44 @@ program:
       kind: EntitySnapshot
       payload:
         dict:
+          schema: entity.snapshot
+          version: 1.0.0
           seq:
             state: L.seq
+          count:
+            op: len
+            args:
+            - state: L.entities
+          total_balance:
+            op: sum
+            args:
+            - state: L.balances
+          total_qty:
+            op: sum
+            args:
+            - state: L.qtys
+          mean_balance:
+            op: to_int
+            args:
+            - op: div
+              args:
+              - op: sum
+                args:
+                - state: L.balances
+              - op: max
+                args:
+                - op: len
+                  args:
+                  - state: L.entities
+                - 1
+          handover:
+            op: sum
+            args:
+            - state: L.products
           entities:
             state: L.entities
           applied:
             state: L.applied
           emitted:
             state: L.emitted
+  timers: []

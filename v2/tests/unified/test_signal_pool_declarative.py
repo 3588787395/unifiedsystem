@@ -63,6 +63,12 @@ def test_signal_pool_lifecycle_candidate_enter_stay_expire_leave():
     assert st["candidate_count"] == 1 and st["enter_count"] == 1 and st["stay_count"] == 1
     assert st["expire_count"] == 1 and st["leave_count"] == 1
     assert st["head"] == 1 and st["head"] == st["stay_upto"]
+    # 他人 TimerEvent 只登记 skipped，不推进池生命周期
+    env = eng._envelope("Timer", "TimerEvent", "test", {"body_id": "other", "kind": "expire_scan"}, 3.0)
+    assert eng.publish("engine.to_bus", env) == "ok"
+    dispatch(eng, tick=False, max_rounds=64)
+    st_after = eng.bodies["signal_pool"].state.raw_slot("L")
+    assert st_after["skipped"] == 1 and st_after["tick"] == 4 and st_after["leave_count"] == 1
 
 
 def test_signal_pool_capacity_and_stay_parameters_are_enforced(tmp_path):
@@ -131,4 +137,18 @@ def test_pool_drain_body_really_consumes_pool_events_and_emits_expanded_snapshot
     drains = [o for o in outs if o.get("stream") == "pool.signals.drain"]
     assert len(drains) == st["snapshots"]
     assert all(o.get("payload", {}).get("op") == "snapshot" for o in drains)
+    assert all(o.get("kind") == "PoolSnapshot" for o in drains)
+    last_drain = drains[-1]["payload"]
+    assert last_drain["size"] == 1 and last_drain["capacity"] == 4 and last_drain["snapshots"] == st["snapshots"] and last_drain["tick"] == 2
     assert eng.bodies["signal_pool"].resource.provides == ("pool.signals",)
+    # 展开态汇真实维护在池条目：停留更新阶段，离开回收条目与键
+    assert st["keys"] == ["AAA"] and st["items"] == [{"key": "AAA", "stage": "停留"}]
+    assert drains[-1]["payload"]["size"] == 1 and drains[-1]["payload"]["keys"] == ["AAA"]
+    _own_tick(eng); _own_tick(eng)
+    st2 = eng.bodies["pool_drain"].state.raw_slot("L")
+    outs2 = [o for rec in eng.event_trace for d in (rec.get("deliveries") or []) for o in (d.get("outputs") or [])]
+    drains2 = [o for o in outs2 if o.get("stream") == "pool.signals.drain"]
+    assert st2["items"] == [] and st2["keys"] == []
+    assert drains2[-1]["payload"]["size"] == 0 and drains2[-1]["payload"]["keys"] == []
+    last_drain2 = drains2[-1]["payload"]
+    assert last_drain2["capacity"] == 4 and last_drain2["snapshots"] == st2["snapshots"] and last_drain2["tick"] == 4 and drains2[-1]["kind"] == "PoolSnapshot"

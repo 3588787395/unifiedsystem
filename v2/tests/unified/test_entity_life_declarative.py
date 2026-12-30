@@ -32,8 +32,9 @@ def test_entity_life_delta_to_snapshot_recorder_pipeline_runs_cycle():
     assert streams.count("entity.deltas") == 3 and streams.count("entity.snapshots") == 3
     mat = eng.bodies["materializer"].state.raw_slot("L")
     assert mat["seq"] == 3 and mat["applied"] == 3 and mat["emitted"] == 3
-    assert [e["seq"] for e in mat["entities"]] == [1, 2, 3]
-    assert [e["delta"]["balance"] for e in mat["entities"]] == [4, 11, 18]
+    assert mat["entities"] == [{"key": "B", "balance": 0, "qty": 0, "last_tag": "t1"}, {"key": "A", "balance": 18, "qty": 7, "last_tag": "t3"}]
+    snaps = [o for o in outputs if o.get("stream") == "entity.snapshots"]
+    assert snaps[-1]["payload"]["count"] == 2 and snaps[-1]["payload"]["total_balance"] == 18 and snaps[-1]["payload"]["total_qty"] == 7 and snaps[-1]["payload"]["handover"] == 126
     rec = eng.bodies["snapshot_recorder"].state.raw_slot("L")
     assert rec["written"] == 3 and rec["last_seq"] == 3 and len(rec["frames"]) == 3
 
