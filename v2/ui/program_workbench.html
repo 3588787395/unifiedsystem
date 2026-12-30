@@ -61,7 +61,14 @@ input,select,textarea{padding:4px 6px;min-width:0}input[type=checkbox]{padding:0
 #dev-tabs button{padding:3px 6px;font-size:11px}#dev-tabs button.active{background:#164e63;border-color:#22d3ee}
 #dev-content{overflow:auto;padding:6px;font-size:10.5px;min-height:0;flex:1}
 pre.json{white-space:pre-wrap;word-break:break-word;margin:0;font-size:10px;color:#cbd5e1}
-#bottom{background:var(--panel);border-top:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#bottom{background:var(--panel);border-top:1px solid var(--line);display:flex;flex-direction:column;min-height:0;position:relative}
+#bottom-resize{height:5px;cursor:ns-resize;background:transparent;flex:none;margin-top:-3px;z-index:2}
+#bottom-resize:hover{background:#1e3a5f}
+.mode-panel{position:absolute;inset:0;z-index:5;background:rgba(5,9,20,.95);padding:14px;overflow:auto;display:none}
+.mode-panel.open{display:block}
+.mode-panel h2{margin:0 0 8px;font-size:15px;color:#7dd3fc}
+.mode-card{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px;background:#0a1325}
+.mode-card .row{display:flex;gap:6px;align-items:center;margin:4px 0}
 #wf-tabs{display:flex;gap:3px;padding:4px 8px;border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
 #wf-tabs button{padding:4px 8px;font-size:11px}#wf-tabs button.active{background:#164e63;border-color:#22d3ee}
 #wf-content{overflow:auto;padding:6px 10px;font-size:11px;min-height:0;flex:1}
@@ -103,7 +110,7 @@ pre.json{white-space:pre-wrap;word-break:break-word;margin:0;font-size:10px;colo
     <button id="btn-redo" title="重做 Ctrl+Shift+Z">↷ 重做</button>
     <button id="btn-fit" title="适配视图">⤢ 适配</button>
     <select id="mode" title="中央视图模式（不丢上下文）">
-      <option value="design">设计模式</option><option value="review">审查模式</option><option value="run">运行模式</option><option value="audit">审计模式</option><option value="collab">协作模式</option>
+      <option value="design">设计(Draft)</option><option value="validated">校验(Validated)</option><option value="generated">生成(Generated)</option><option value="tested">测试(Tested)</option><option value="review">审查(InReview)</option><option value="published">发布(Published)</option><option value="archived">归档(Archived)</option>
     </select>
     <button id="btn-help" title="操作与设计约束说明">帮助</button>
   </div>
@@ -117,6 +124,7 @@ pre.json{white-space:pre-wrap;word-break:break-word;margin:0;font-size:10px;colo
     </div>
     <div id="center">
       <canvas id="viewport"></canvas>
+      <div id="mode-panel" class="mode-panel"></div>
       <div id="hud">
         <span class="hud-chip" id="hud-zoom">缩放 100%</span>
         <span class="hud-chip" id="hud-layers">图层: 背景→结界→连线→卡片→浮层</span>
@@ -137,6 +145,7 @@ pre.json{white-space:pre-wrap;word-break:break-word;margin:0;font-size:10px;colo
     </div>
   </div>
   <div id="bottom">
+    <div id="bottom-resize" title="拖拽调整底部高度，双击最大化/还原"></div>
     <div id="wf-tabs">
       <button data-wf="issues" class="active">问题/完成</button>
       <button data-wf="test">测试分层</button>
@@ -165,6 +174,15 @@ pre.json{white-space:pre-wrap;word-break:break-word;margin:0;font-size:10px;colo
     <div id="search-results"></div>
   </div>
 </div>
+<div id="publish-modal" class="overlay">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center"><b>发布向导</b><button id="btn-pub-cancel">取消</button></div>
+    <div class="small" style="margin:6px 0">步骤：检查门禁 → 确认回滚点 → 填写发布说明 → 确认发布。门禁未过时禁止发布。</div>
+    <div id="publish-gates"></div>
+    <div class="row"><label>发布说明</label><input id="publish-note" placeholder="本次发布说明（写入审计）" style="flex:1"></div>
+    <div class="row" style="justify-content:flex-end"><button id="btn-pub-confirm" class="primary">确认发布</button></div>
+  </div>
+</div>
 <div id="help-modal" class="overlay">
   <div class="modal">
     <div style="display:flex;justify-content:space-between;align-items:center"><b>操作与设计约束</b><button id="btn-help-close">关闭</button></div>
@@ -184,7 +202,7 @@ pre.json{white-space:pre-wrap;word-break:break-word;margin:0;font-size:10px;colo
 (function(){
 "use strict";
 const canvas=document.getElementById('viewport'), ctx=canvas.getContext('2d');
-const S={prims:new Map(), ui:{}, frameNo:0, scale:1, tx:0, ty:0, selected:null, lastInspKey:'', activeWf:'issues', devTab:'E', wfSig:{}, drag:null, pan:null, mouse:{x:0,y:0,wx:0,wy:0}, fitted:false, lastClick:{id:null,t:0}};
+const S={prims:new Map(), ui:{}, frameNo:0, scale:1, tx:0, ty:0, selected:null, lastInspKey:'', activeWf:'issues', devTab:'E', wfSig:{}, drag:null, pan:null, mouse:{x:0,y:0,wx:0,wy:0}, fitted:false, lastClick:{id:null,t:0}, bottomH:172};
 const LAYER_ORDER={background:0,boundary:1,links:2,cards:3,overlay:4};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -354,7 +372,7 @@ function applyFrame(frame){
     S.ui=frame.ui;S.selected=frame.ui.selected||null;
     S.lastChangeSeq=Number((frame.ui.status||{}).change_seq||0);
     if(frame.ui.workflow){const df=frame.ui.workflow.definition;window.__defResult=(df&&df.ok!==null&&df.ok!==undefined)?df:null;}
-    renderSidePanels();renderBodyList();renderInspector();renderDev();renderStatus();renderLegend();renderWf(false);
+    renderSidePanels();renderBodyList();renderInspector();renderDev();renderStatus();renderLegend();renderWf(false);renderModePanel();
   }
   draw();
   const renderMs=performance.now()-t0;
@@ -375,12 +393,63 @@ function renderStatus(){
   const ep=document.getElementById('status-plan');const ph=v.plan_hash||'—';ep.textContent='plan '+String(ph).slice(0,10);ep.title=String(ph);ep.className='status-pill '+(v.ok?'ok':'dim');
   const epub=document.getElementById('status-publish');epub.textContent=st.publish_token?'已发布 ':'未发布';epub.className='status-pill '+(st.publish_token?'ok':'dim');
   const ert=document.getElementById('status-runtime');ert.textContent=(ui.engine&&ui.engine.loop_count!=='—')?('loop '+ui.engine.loop_count+' · out '+(ui.engine.deliveries||0)):'未运行';ert.className='status-pill '+((ui.engine&&ui.engine.loop_count!=='—')?'ok':'dim');
-  document.getElementById('sb-mode').textContent='mode: '+(ui.layout&&ui.layout.mode?ui.layout.mode:document.getElementById('mode').value);
+  document.getElementById('sb-mode').textContent='mode: '+document.body.dataset.mode+' · 高度 '+S.bottomH+'px';
   const sel=S.selected||'';document.getElementById('hud-sel').textContent=sel?('选中 '+sel):'未选中';
   const p=document.getElementById('status-plan');p.title='plan_hash '+String(ph);
   const art=st.artifact_hash;
   document.getElementById('sb-meta').textContent='RenderFrame 单一显示通道 · 图元 '+S.prims.size+' · change_seq '+(st.change_seq||0);
 }
+const MODE_INFO={
+  design:['设计(Draft)','自由编辑画布：拖拽/连线/新建/检查器修改，所有面板来自 RenderFrame 单通道。'],
+  validated:['校验(Validated)','查看协议验证、问题列表与三层结界门禁；不通过时画布阻断可见。'],
+  generated:['生成(Generated)','查看生成产物摘要与哈希；生成产物来自统一体定义流水线。'],
+  tested:['测试(Tested)','查看分层测试与生活环境六件事真实结果；未运行明确显示待运行。'],
+  review:['审查(InReview)','查看定义差异、审查结果与待处理问题；不能跳过独立审查。'],
+  published:['发布(Published)','查看发布状态、回滚点与发布门禁记录；发布必须经发布向导。'],
+  archived:['归档(Archived)','查看归档入口与生命周期；归档通过 Definition API archiveDefinition 执行。']
+};
+function renderModePanel(){
+  const m=document.body.dataset.mode||'design';const mp=document.getElementById('mode-panel');if(!mp)return;
+  if(m==='design'){mp.classList.remove('open');mp.innerHTML='';return;}
+  mp.classList.add('open');
+  const ui=S.ui||{}, wf=ui.workflow||{}, v=(wf.issues||{}).validation||ui.validation||{}, comp=(wf.issues||{}).completion||ui.completion||{};
+  const info=MODE_INFO[m]||[m,''];
+  let body='';
+  if(m==='validated'){
+    const issues=v.issues||[];
+    body=`<div class="mode-card"><b>校验结果</b> <span class="badge ${v.ok?'ok':'bad'}">${v.ok?'通过':'失败'}</span> <span class="small">plan ${esc(v.plan_hash||'—')}</span><div>${issues.map(x=>`<div class="wf-row"><span class="k badbox">问题</span><span>${esc(fmtIssue(x))}</span></div>`).join('')||'<div class="small okbox">无校验问题</div>'}</div><div class="row"><button data-mode-act="issues">打开问题面板</button></div></div>`;
+  }else if(m==='generated'){
+    const g=wf.generate||{};
+    body=`<div class="mode-card"><b>生成产物</b> <span class="badge ${g.ok?'ok':'dim'}">${g.ok?'已生成':'尚未生成'}</span><div class="wf-row"><span class="k">artifact_hash</span><span>${esc(g.artifact_hash||(ui.status||{}).artifact_hash||'—')}</span></div><div class="wf-row"><span class="k">files</span><span>${esc((g.files||[]).length)}</span></div><div class="row"><button id="mode-gen" data-mode-act="generate">运行生成</button><button data-mode-act="generate-tab">打开生成面板</button></div></div>`;
+  }else if(m==='tested'){
+    const layers=(wf.tests||{}).layers||wf.tests||{};const checks=comp.checks||[];
+    body=`<div class="mode-card"><b>测试结果</b> <span class="badge ${comp.all_green?'ok':'warn'}">六件事：${comp.all_green?'全绿':(comp.note||'待运行')}</span><div>${checks.map(c=>`<span class="badge ${c.ok?'ok':'bad'}">${esc(c.id)} ${c.ok?'✅':'❌'}</span><span class="small">${esc(c.name||c.detail||'')}</span>`).join(' · ')||'<span class="small">无完成检查数据</span>'}</div><pre class="json">${esc(JSON.stringify(layers,null,2))}</pre><div class="row"><button data-mode-act="test">运行分层测试</button><button data-mode-act="test-tab">打开测试面板</button></div></div>`;
+  }else if(m==='review'){
+    const d=wf.definition_diff||{};const issues=v.issues||[];
+    body=`<div class="mode-card"><b>审查视图</b> <span class="badge ${(d.diff||d.changes||d.ok)?'ok':'dim'}">定义差异</span><pre class="json">${esc(JSON.stringify(d,null,2))}</pre><div>${issues.length?issues.slice(0,6).map(x=>`<div class="wf-row"><span class="k badbox">待处理</span><span>${esc(fmtIssue(x))}</span></div>`).join(''):'<div class="small okbox">无待处理校验问题</div>'}</div><div class="row"><button data-mode-act="review">运行审查</button><button data-mode-act="defdiff-tab">打开定义 diff</button></div></div>`;
+  }else if(m==='published'){
+    const st=ui.status||{};
+    body=`<div class="mode-card"><b>发布状态</b> <span class="badge ${st.publish_token?'ok':'dim'}">${st.publish_token?'已发布':'未发布'}</span><div class="wf-row"><span class="k">publish_token</span><span>${esc(st.publish_token||'—')}</span></div><div class="wf-row"><span class="k">plan_hash</span><span>${esc(st.plan_hash||'—')}</span></div><div class="wf-row"><span class="k">artifact_hash</span><span>${esc(st.artifact_hash||'—')}</span></div><div class="row"><button data-mode-act="publish">打开发布向导</button><button data-mode-act="rollback">回滚</button></div></div>`;
+  }else{
+    body=`<div class="mode-card"><b>归档 / 生命周期</b><div class="small">归档与生命周期版本通过 Definition API 执行，并由服务端生命周期存储记录；未归档时不会伪造归档记录。</div><div class="row"><button data-mode-act="lifecycle">查看生命周期</button><button data-mode-act="def-tab">打开定义流水线</button></div><pre class="json">${esc(JSON.stringify((wf.definition&&wf.definition.lifecycle)||{},null,2))}</pre></div>`;
+  }
+  mp.innerHTML=`<h2>${esc(info[0])} · 中央视图</h2><div class="small" style="margin-bottom:8px">${esc(info[1])}</div>${body}<div class="row"><button data-mode-act="design">返回设计画布</button></div>`;
+}
+function setMode(m,persist){
+  document.body.dataset.mode=m;const sel=document.getElementById('mode');if(sel)sel.value=m;
+  renderModePanel();const ui=S.ui||{};
+  if(persist){const layout=Object.assign({},(ui.layout||{}),{mode:m,bottom_height:S.bottomH});try{localStorage.setItem('wb-layout',JSON.stringify(layout));}catch(e){}apiPost('/api/layout',layout);}
+}
+function openPublish(){
+  const ui=S.ui||{},wf=ui.workflow||{},v=(wf.issues||{}).validation||ui.validation||{},comp=(wf.issues||{}).completion||ui.completion||{},bd=(wf.issues||{}).boundary||ui.boundary||{};
+  const checks=comp.checks||[];const token=(ui.status||{}).publish_token||'—';
+  const gates=[['协议校验',v.ok===true, v.ok===true?'通过':((v.issues||[]).slice(0,3).join('；')||'失败')],['生活环境六件事',comp.all_green===true,comp.note||(comp.all_green?'全绿':'待运行')],['三层结界',bd.protocol_ok===true&&(bd.life_ok!==false),`协议 ${bd.protocol_ok===true?'通过':'失败'} / 生活 ${bd.life_ok===true?'通过':(bd.life_ok===false?'失败':'待运行')}`]];
+  const allOk=gates.every(g=>g[1]);const el=document.getElementById('publish-gates');
+  el.innerHTML=gates.map(g=>`<div class="wf-row"><span class="k ${g[1]?'ok':'bad'}">${g[1]?'✅':'❌'} ${esc(g[0])}</span><span class="small">${esc(g[2])}</span></div>`).join('')+`<div class="wf-row"><span class="k">回滚点</span><span>${esc(token)}</span></div><div class="wf-row"><span class="k">六件事明细</span><span class="small">${esc(checks.map(c=>c.id+(c.ok?'✅':'❌')).join(' ')||'—')}</span></div>`+(allOk?'':'<div class="warnbox">存在未通过门禁：发布前请先修复校验/运行生活环境测试；当前确认按钮仍由服务端最终门禁裁决。</div>');
+  const note=document.getElementById('publish-note');note.value='';
+  document.getElementById('publish-modal').classList.add('open');
+}
+function closePublish(){document.getElementById('publish-modal').classList.remove('open');}
 function renderSidePanels(){
   const bd=S.ui.boundary||{}, p=S.ui.protocols||{}, bs=S.ui.bootstrap||{}, comp=S.ui.completion||{};
   const be=document.getElementById('boundary-panel');
@@ -485,6 +554,8 @@ function renderInspector(force){
     <div class="row"><label>schema</label><input id="inp-state-schema" value="${esc(state.schema||'')}" placeholder="例如 trade.window"></div>
     <div class="row"><label>version</label><input id="inp-state-version" value="${esc(state.version||b.version||'1.0.0')}"></div>
     <div class="row"><label>六槽</label><span class="small">${cChecks}</span></div>
+    <div class="small">state 定义（字段/六槽/状态机 JSON，非法 JSON 会被前端拒绝）：</div>
+    <textarea id="inp-state-json" class="mono" rows="4" style="width:100%">${esc(JSON.stringify(state,null,2))}</textarea>
     <div class="small">state 区由配置派生：有 state 必须显示 state 区（R8/C4）；无字段显示“—”。</div>
   </details></div>
   <div class="sec"><details><summary>④ 订阅 / 产出端口（连线/表单一致）</summary>
@@ -497,6 +568,7 @@ function renderInspector(force){
   <div class="sec"><details><summary>⑤ 11 模块开关（依赖/关闭影响提示）</summary>
     <div id="mods-edit" class="mod-grid">${modHtml}</div>
     <div id="mod-warn" class="warnbox">${esc([depHtml,impactHtml].filter(Boolean).join('；')||'所有模块开启，无依赖冲突')}</div>
+    <label id="mod-confirm-wrap" class="warnbox" style="display:none;margin-top:3px"><input type="checkbox" id="mod-confirm"> 我已确认关闭模块的影响与依赖提示</label>
   </details></div>
   <div class="sec"><details><summary>⑥ 定时器（表单 + 只读 next_trigger 展示）</summary>
     <div id="timers-edit">${timerHtml||'<div class="small">无定时器（—）</div>'}</div>
@@ -530,6 +602,9 @@ function bindInspector(){
     const parts=[];keys.forEach(k=>{if(state[k]&&deps[k])deps[k].forEach(d=>{if(!state[d])parts.push(`依赖警告：模块 ${k} 依赖 ${d}（已关闭）`);});});
     keys.forEach(k=>{if(!state[k])parts.push(`关闭 ${k} 影响：${impacts[k]||'—'}`);});
     warn.textContent=parts.join('；')||'所有模块开启，无依赖冲突';
+    const orig=((S.ui.inspector||{}).body||{}).modules||{};const changedOff=keys.some(k=>orig[k]!==false&&!state[k]);
+    const wrap=document.getElementById('mod-confirm-wrap'),cbx=document.getElementById('mod-confirm');
+    if(wrap)wrap.style.display=changedOff?'block':'none';if(cbx&&!changedOff)cbx.checked=false;
   }));
   el.querySelectorAll('.p-del').forEach(btn=>btn.addEventListener('click',()=>{const row=btn.closest('.param-row,.port-row,.timer-row');if(row)row.remove();}));
   const pa=document.getElementById('btn-add-param');if(pa)pa.addEventListener('click',()=>{const d=document.getElementById('params-edit');if(d.querySelector('.small'))d.innerHTML='';d.insertAdjacentHTML('beforeend','<div class="param-row"><input class="pkey" placeholder="参数名"><input class="pval" placeholder="值"><button class="p-del danger">×</button></div>');d.querySelectorAll('.p-del').forEach(b=>b.onclick=()=>b.closest('.param-row').remove());});
@@ -546,9 +621,12 @@ function bindInspector(){
   const apply=document.getElementById('btn-apply');if(apply)apply.addEventListener('click',async()=>{
     const ins=S.ui.inspector||{};const b=ins.body||{};const patch={name:(document.getElementById('inp-title')||{}).value||'',params:collectParams(),modules:{}};
     document.querySelectorAll('#mods-edit .mod-check').forEach(c=>{patch.modules[c.dataset.mod]=c.checked;});
+    const origMods=b.modules||{};const newlyOff=Object.keys(patch.modules).some(k=>origMods[k]!==false&&patch.modules[k]===false);
+    const confirmBox=document.getElementById('mod-confirm');if(newlyOff&&!(confirmBox&&confirmBox.checked)){toast('关闭模块前请先勾选确认影响与依赖提示');return;}
     patch.ui={title:(document.getElementById('inp-title')||{}).value||'',description:(document.getElementById('inp-desc')||{}).value||''};
     const sch=(document.getElementById('inp-state-schema')||{}).value||'';const ver=(document.getElementById('inp-state-version')||{}).value||'1.0.0';
-    if(sch)patch.state={schema:sch,version:ver};else if(b.state&&typeof b.state==='object')patch.state={...b.state,version:ver};
+    let stateObj={};const stTxt=(document.getElementById('inp-state-json')||{}).value||'';if(stTxt.trim()){try{stateObj=JSON.parse(stTxt);}catch(err){toast('state JSON 非法: '+err.message);return;}}
+    const origState=(b.state&&typeof b.state==='object')?b.state:null;const hasOrigState=!!(origState&&Object.keys(origState).some(k=>k!=='version'&&k!=='schema'));const hasNewState=Object.keys(stateObj).some(k=>k!=='version'&&k!=='schema');if(hasOrigState||sch||hasNewState)patch.state=Object.assign({},stateObj,{schema:sch||stateObj.schema||'',version:ver||stateObj.version||'1.0.0'});
     patch.subscribe=collectPorts('#subs-edit');patch.produce=collectPorts('#prods-edit');
     patch.timer=collectTimers();
     const res=await apiPost('/api/update',{id:ins.id,patch});
@@ -604,7 +682,7 @@ function renderWf(force){
   if(!force&&S.wfSig&&S.wfSig[tab]===sig)return;
   S.wfSig=S.wfSig||{};S.wfSig[tab]=sig;
   const el=document.getElementById('wf-content');
-  const preserve={};if(tab==='collab'){['c-body','c-text','t-title','t-body'].forEach(id=>{const e=document.getElementById(id);if(e)preserve[id]=e.value;});}
+  const preserve={};if(tab==='collab'){['c-body','c-text','t-title','t-body'].forEach(id=>{const e=document.getElementById(id);if(e)preserve[id]=e.value;});}if(tab==='audit'){['audit-filter','audit-q','audit-actor'].forEach(id=>{const e=document.getElementById(id);if(e)preserve[id]=e.value;});}
   if(tab==='issues'){
     const v=(wf.issues||{}).validation||{};const comp=(wf.issues||{}).completion||{};const bd=(wf.issues||{}).boundary||{};
     const checks=comp.checks||[];
@@ -654,12 +732,15 @@ function renderWf(force){
       <div class="small">每次快照显示 body_id / 版本 / 字节大小；未运行显示“—”。</div></div>`;
   }else if(tab==='audit'){
     const r=wf.audit||{};
-    const acts=r.actions||[];const cur=(document.getElementById('audit-filter')||{}).value||'';
-    const rows=(r.rows||[]).filter(row=>!cur||row.action===cur).slice().reverse().map(row=>`<div class="wf-row"><span class="k">#${esc(row.seq)} ${esc(row.action)}</span><span>${esc(new Date((row.ts||0)*1000).toLocaleString())} · ${esc(JSON.stringify(row.detail||{}))}</span></div>`).join('');
-    el.innerHTML=`<div class="sec"><b>审计时间线</b> <span class="small">total=${esc(r.total||0)}</span>
-      <div class="row"><label>筛选</label><select id="audit-filter"><option value="">全部动作</option>${acts.map(a=>`<option value="${esc(a)}" ${a===cur?'selected':''}>${esc(a)}</option>`).join('')}</select><button id="btn-audit-refresh">刷新</button></div>
-      ${rows||'<div class="small">暂无审计记录</div>'}</div>`;
-    const f=document.getElementById('audit-filter');if(f)f.onchange=()=>renderWf(true);
+    const acts=r.actions||[];const cur=preserve['audit-filter']||'';const q=(preserve['audit-q']||'').trim().toLowerCase();const actor=(preserve['audit-actor']||'').trim().toLowerCase();
+    const allRows=r.rows||[];
+    const filtered=allRows.filter(row=>{const d=row.detail||{};const txt=JSON.stringify(row).toLowerCase();const act=String(d.actor||d.source||d.user||d.by||'').toLowerCase();return (!cur||row.action===cur)&&(!q||txt.includes(q))&&(!actor||act.includes(actor));});
+    const rows=filtered.slice().reverse().map(row=>`<div class="wf-row"><span class="k">#${esc(row.seq)} ${esc(row.action)}</span><span>${esc(new Date((row.ts||0)*1000).toLocaleString())} · ${esc(JSON.stringify(row.detail||{}))}</span></div>`).join('');
+    el.innerHTML=`<div class="sec"><b>审计时间线</b> <span class="small">total=${esc(r.total||0)} · 匹配 ${esc(filtered.length)}</span>
+      <div class="row"><label>动作</label><select id="audit-filter"><option value="">全部动作</option>${acts.map(a=>`<option value="${esc(a)}" ${a===cur?'selected':''}>${esc(a)}</option>`).join('')}</select><label>关键词</label><input id="audit-q" placeholder="搜索详情/产物/统一体" value="${esc(preserve['audit-q']||'')}"><label>操作者/来源</label><input id="audit-actor" placeholder="user/ui/ai" value="${esc(preserve['audit-actor']||'')}"><button id="btn-audit-refresh">刷新</button></div>
+      ${rows||'<div class="small">暂无匹配审计记录</div>'}</div>`;
+    const f=document.getElementById('audit-filter');if(f)f.onchange=()=>setTimeout(()=>renderWf(true),0);
+    ['audit-q','audit-actor'].forEach(id=>{const e=document.getElementById(id);if(e)e.onchange=()=>setTimeout(()=>renderWf(true),0);});
     const b=document.getElementById('btn-audit-refresh');if(b)b.onclick=()=>renderWf(true);
   }else if(tab==='collab'){
     const c=wf.collab||{};
@@ -699,13 +780,27 @@ function renderWf(force){
       <div class="small">updateDefinition → validateDefinition → generateArtifacts → testDefinition → publishDefinition；来源 ui，不跳级，每步写生命周期。</div>
       <div class="row"><label>body_id</label><input id="def-body" value="${esc(S.selected||body.id||'')}"><label>limit</label><input id="def-limit" value="${esc(limit)}"><button id="btn-def-run" class="primary">运行流水线</button></div>
       <pre id="def-result" class="json">${esc(prev?JSON.stringify({ok:prev.ok,plan_hash:prev.plan_hash,artifact_hash:prev.artifact_hash,config_digest:prev.config_digest,lifecycle:life.state,steps:(prev.steps||[]).map(s=>s.method)},null,2):'尚未运行')}</pre>
-      ${steps}</div>`;
+      ${steps}</div>
+      <div class="sec"><b>Definition API 全入口（14 方法统一 API）</b>
+        <div class="small">createDefinition / updateDefinition / deleteDefinition / readDefinition / searchDefinitions / diffDefinitions / proposeDefinition / validateDefinition / generateArtifacts / testDefinition / publishDefinition / archiveDefinition / getLifecycle / runPipeline 全部经 POST /api/definition；结果只经 RenderFrame 帧显示。</div>
+        <div class="row"><label>方法</label><select id="def-method">${['createDefinition','updateDefinition','deleteDefinition','readDefinition','searchDefinitions','diffDefinitions','proposeDefinition','validateDefinition','generateArtifacts','testDefinition','publishDefinition','archiveDefinition','getLifecycle','runPipeline'].map(m=>`<option value="${m}">${m}</option>`).join('')}</select><button id="btn-def-call">调用 Definition API</button></div>
+        <div class="row"><label>参数 JSON</label><textarea id="def-payload" class="mono" rows="3" style="flex:1" placeholder='{"id":"现有统一体","patch":{},"reason":""}'></textarea></div>
+      </div>`;
     const run=document.getElementById('btn-def-run');if(run)run.onclick=async()=>{
       const bid=(document.getElementById('def-body')||{}).value||S.selected||'';
       const v=(document.getElementById('def-limit')||{}).value;
       const patch=(v!==''&&!isNaN(Number(v)))?{params:{limit:Number(v)}}:{};
       const r=await apiPost('/api/definition',{method:'runPipeline',body_id:bid,patch,source:'ui',actor:'ui-user',publish:true});
       toast(r.ok?'定义流水线完成':'流水线失败: '+((r.issues||[])[0]||''));renderWf(true);
+    };
+    const callBtn=document.getElementById('btn-def-call');if(callBtn)callBtn.onclick=async()=>{
+      const method=(document.getElementById('def-method')||{}).value||'readDefinition';
+      const raw=(document.getElementById('def-payload')||{}).value||'{}';let payload={};try{payload=raw.trim()?JSON.parse(raw):{};}catch(err){toast('参数 JSON 非法: '+err.message);return;}
+      if(!payload||typeof payload!=='object'||Array.isArray(payload)){toast('参数必须是 JSON 对象');return;}
+      const req=Object.assign({method,source:'ui',actor:'ui-user'},payload);
+      const bid=(document.getElementById('def-body')||{}).value||S.selected||'';
+      if(bid&&method!=='createDefinition'&&method!=='searchDefinitions'&&req.id==null&&req.body_id==null){req.id=bid;}
+      const r=await apiPost('/api/definition',req);toast(r.ok?('Definition API '+method+' 完成'):('Definition API '+method+' 失败: '+((r.issues||[])[0]||'')));renderWf(true);
     };
   }
 }
@@ -771,17 +866,57 @@ canvas.addEventListener('contextmenu',e=>{
 window.addEventListener('click',()=>{document.getElementById('ctx-menu').style.display='none';});
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch();}
-  else if(e.key==='Escape'){document.getElementById('search-overlay').classList.remove('open');document.getElementById('help-modal').classList.remove('open');document.getElementById('ctx-menu').style.display='none';}
+  else if(e.key==='Escape'){document.getElementById('search-overlay').classList.remove('open');document.getElementById('help-modal').classList.remove('open');closePublish();document.getElementById('ctx-menu').style.display='none';}
   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();apiPost(e.shiftKey?'/api/redo':'/api/undo',{});}
 });
-function openSearch(){document.getElementById('search-overlay').classList.add('open');const inp=document.getElementById('search-input');inp.value='';inp.focus();document.getElementById('search-results').innerHTML='';}
+const COMMANDS=[
+  {id:'new',label:'新建统一体',hint:'在画布创建统一体',run:()=>apiPost('/api/body',{new:true,pos:{x:200,y:200}})},
+  {id:'run',label:'运行样本',hint:'送入样本并推进引擎',run:()=>document.getElementById('btn-run').click()},
+  {id:'tick',label:'Tick 单步',hint:'推进一次调度',run:()=>document.getElementById('btn-tick').click()},
+  {id:'validate',label:'查看校验/问题面板',hint:'打开问题与完成面板',run:()=>{S.activeWf='issues';renderWf(true);}},
+  {id:'test',label:'运行分层测试',hint:'触发 test-layers',run:()=>document.getElementById('btn-test').click()},
+  {id:'generate',label:'生成产物',hint:'触发 generate',run:()=>document.getElementById('btn-generate').click()},
+  {id:'review',label:'运行审查',hint:'触发 review',run:()=>document.getElementById('btn-review').click()},
+  {id:'publish',label:'打开发布向导',hint:'检查门禁/回滚点/发布说明',run:openPublish},
+  {id:'rollback',label:'回滚到发布点',hint:'rollback',run:()=>document.getElementById('btn-rollback').click()},
+  {id:'undo',label:'撤销',hint:'Ctrl+Z',run:()=>document.getElementById('btn-undo').click()},
+  {id:'redo',label:'重做',hint:'Ctrl+Shift+Z',run:()=>document.getElementById('btn-redo').click()},
+  {id:'fit',label:'适配视图',hint:'Fit View',run:()=>document.getElementById('btn-fit').click()},
+  {id:'tab-audit',label:'打开审计时间线',hint:'按动作/关键词/操作者筛选',run:()=>{S.activeWf='audit';renderWf(true);}},
+  {id:'tab-def',label:'打开定义流水线',hint:'Definition API 全入口',run:()=>{S.activeWf='def';renderWf(true);}},
+  {id:'tab-ai',label:'打开 AI 建议面板',hint:'采纳/拒绝 AI 定义建议',run:()=>{S.activeWf='ai';renderWf(true);}},
+  {id:'mode-validated',label:'切换校验(Validated)视图',hint:'中央视图',run:()=>setMode('validated',true)},
+  {id:'mode-generated',label:'切换生成(Generated)视图',hint:'中央视图',run:()=>setMode('generated',true)},
+  {id:'mode-tested',label:'切换测试(Tested)视图',hint:'中央视图',run:()=>setMode('tested',true)},
+  {id:'mode-review',label:'切换审查(InReview)视图',hint:'中央视图',run:()=>setMode('review',true)},
+  {id:'mode-published',label:'切换发布(Published)视图',hint:'中央视图',run:()=>setMode('published',true)},
+  {id:'mode-archived',label:'切换归档(Archived)视图',hint:'中央视图',run:()=>setMode('archived',true)},
+  {id:'help',label:'打开帮助',hint:'操作与设计约束',run:()=>document.getElementById('btn-help').click()}
+];
+let searchState={results:[]};
+function renderSearchResults(){
+  const inp=document.getElementById('search-input');const q=(inp.value||'').trim().toLowerCase();const out=document.getElementById('search-results');
+  const cmds=COMMANDS.filter(c=>!q||c.label.toLowerCase().includes(q)||c.id.includes(q));
+  let html='';
+  if(cmds.length)html+=`<div class="small" style="padding:4px 6px">命令（${cmds.length}）</div>`+cmds.map((c,i)=>`<div class="sr cmd" data-cmd="${i}"><span class="badge">命令</span><span class="t">${esc(c.label)}</span><span class="small">${esc(c.hint||'')}</span></div>`).join('');
+  if(q){html+=`<div class="small" style="padding:4px 6px">全局搜索</div>`;html+=(searchState.results||[]).map((x,i)=>`<div class="sr" data-i="${i}"><span class="badge">${esc(x.type)}</span><span class="t">${esc(x.label||x.id)}</span></div>`).join('')||'<div class="small" style="padding:4px 6px">搜索中/无结果</div>';}
+  out.innerHTML=html||'<div class="small">无结果</div>';
+  out.querySelectorAll('.cmd').forEach(el=>el.onclick=()=>{const c=cmds[Number(el.dataset.cmd)];if(!c)return;document.getElementById('search-overlay').classList.remove('open');c.run();});
+  out.querySelectorAll('.sr:not(.cmd)').forEach(el=>el.onclick=()=>{const x=(searchState.results||[])[Number(el.dataset.i)];if(x)locateResult(x);});
+}
+function locateResult(x){
+  document.getElementById('search-overlay').classList.remove('open');
+  if(x.type==='body'){apiPost('/api/select',{id:x.id});}
+  else if(x.type==='audit'){S.activeWf='audit';renderWf(true);}
+  else if(x.type==='issue'){S.activeWf='issues';renderWf(true);}
+  else if(x.type==='product'){S.activeWf='generate';renderWf(true);}
+  else toast(x.label||x.id);
+}
+function openSearch(){document.getElementById('search-overlay').classList.add('open');const inp=document.getElementById('search-input');inp.value='';searchState={results:[]};renderSearchResults();inp.focus();}
 let searchTimer=null;
 document.getElementById('search-input').addEventListener('input',e=>{
-  clearTimeout(searchTimer);const q=e.target.value.trim();if(!q){document.getElementById('search-results').innerHTML='';return;}
-  searchTimer=setTimeout(async()=>{const r=await apiGet('/api/search?q='+encodeURIComponent(q));const out=document.getElementById('search-results');
-    out.innerHTML=(r.results||[]).map((x,i)=>`<div class="sr" data-i="${i}"><span class="badge">${esc(x.type)}</span><span class="t">${esc(x.label||x.id)}</span></div>`).join('')||'<div class="small">无结果</div>';
-    out.querySelectorAll('.sr').forEach(el=>el.onclick=()=>{const x=(r.results||[])[Number(el.dataset.i)];if(!x)return;document.getElementById('search-overlay').classList.remove('open');if(x.type==='body'){apiPost('/api/select',{id:x.id});}else if(x.type==='audit'){S.activeWf='audit';refreshWf(true);}else toast(x.label||x.id);});
-  },120);
+  clearTimeout(searchTimer);const q=e.target.value.trim();searchState.results=[];renderSearchResults();if(!q)return;
+  searchTimer=setTimeout(async()=>{const r=await apiGet('/api/search?q='+encodeURIComponent(q));searchState.results=r.results||[];renderSearchResults();},120);
 });
 
 // ---------------- 工具栏与面板切换 ----------------
@@ -793,7 +928,9 @@ function bindTop(){
   document.getElementById('btn-generate').onclick=async()=>{const r=await apiGet('/api/generate');await openWf('generate',false);toast(r.ok?'生成完成':'生成失败');};
   document.getElementById('btn-review').onclick=async()=>{const r=await apiGet('/api/review');await openWf('defdiff',false);toast(r.ok?'审查完成':'审查失败');};
   document.getElementById('btn-test').onclick=async()=>{const r=await apiGet('/api/test-layers');await openWf('test',false);toast(r.ok?'测试通过':'测试失败');};
-  document.getElementById('btn-publish').onclick=async()=>{const r=await apiPost('/api/publish',{});toast(r.ok?'发布成功 token='+((r.state||{}).last_token||''):'发布失败: '+((r.issues||[])[0]||''));};
+  document.getElementById('btn-publish').onclick=openPublish;
+  document.getElementById('btn-pub-cancel').onclick=closePublish;
+  document.getElementById('btn-pub-confirm').onclick=async()=>{const note=(document.getElementById('publish-note')||{}).value||'';const r=await apiPost('/api/publish',{note});toast(r.ok?'发布成功 token='+((r.state||{}).last_token||''):'发布失败: '+((r.issues||[])[0]||''));if(r.ok)closePublish();};
   document.getElementById('btn-rollback').onclick=async()=>{const r=await apiPost('/api/rollback',{});toast(r.ok?'已回滚':'回滚失败: '+((r.issues||[])[0]||''));};
   document.getElementById('btn-undo').onclick=async()=>{const r=await apiPost('/api/undo',{});toast(r.ok?'已撤销':'无可撤销');};
   document.getElementById('btn-redo').onclick=async()=>{const r=await apiPost('/api/redo',{});toast(r.ok?'已重做':'无可重做');};
@@ -802,7 +939,31 @@ function bindTop(){
   document.getElementById('btn-help').onclick=()=>document.getElementById('help-modal').classList.add('open');
   document.getElementById('btn-help-close').onclick=()=>document.getElementById('help-modal').classList.remove('open');
   const mode=document.getElementById('mode');
-  mode.onchange=async()=>{const m=mode.value;document.body.dataset.mode=m;const layout=Object.assign({},(S.ui.layout||{}),{mode:m});try{localStorage.setItem('wb-layout',JSON.stringify(layout));}catch(e){}await apiPost('/api/layout',layout);toast('已切换 '+m+' 模式并保存布局');};
+  mode.onchange=async()=>{const m=mode.value;setMode(m,true);toast('已切换 '+m+' 模式并保存布局');};
+  const mp=document.getElementById('mode-panel');if(mp)mp.onclick=async e=>{
+    const btn=e.target.closest('[data-mode-act]');if(!btn)return;const act=btn.dataset.modeAct;
+    if(act==='design')setMode('design',true);
+    else if(act==='issues'){setMode('design',true);S.activeWf='issues';renderWf(true);}
+    else if(act==='generate'){setMode('design',true);document.getElementById('btn-generate').click();}
+    else if(act==='generate-tab'){setMode('design',true);S.activeWf='generate';renderWf(true);}
+    else if(act==='test'){setMode('design',true);document.getElementById('btn-test').click();}
+    else if(act==='test-tab'){setMode('design',true);S.activeWf='test';renderWf(true);}
+    else if(act==='review'){setMode('design',true);document.getElementById('btn-review').click();}
+    else if(act==='defdiff-tab'){setMode('design',true);S.activeWf='defdiff';renderWf(true);}
+    else if(act==='publish')openPublish();
+    else if(act==='rollback'){setMode('design',true);document.getElementById('btn-rollback').click();}
+    else if(act==='def-tab'){setMode('design',true);S.activeWf='def';renderWf(true);}
+    else if(act==='lifecycle'){const bid=(document.getElementById('def-body')||{}).value||S.selected||((S.ui.bodies||[])[0]||{}).id||'';const r=await apiPost('/api/definition',{method:'getLifecycle',id:bid,source:'ui',actor:'ui-user'});toast(r.ok?'生命周期已读取':'读取失败: '+((r.issues||[])[0]||''));}
+  };
+  const saved=(()=>{try{return JSON.parse(localStorage.getItem('wb-layout')||'{}');}catch(e){return {};}})();
+  const applyBottomH=h=>{S.bottomH=Math.max(100,Math.min(window.innerHeight-160,Math.round(h)));document.getElementById('app').style.gridTemplateRows=`46px 1fr ${S.bottomH}px 24px`;};
+  if(saved.bottom_height)applyBottomH(saved.bottom_height);
+  const rh=document.getElementById('bottom-resize');
+  if(rh){
+    rh.addEventListener('mousedown',e=>{e.preventDefault();const startY=e.clientY,startH=S.bottomH;const mv=ev=>applyBottomH(startH+(startY-ev.clientY));const up=()=>{document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up);const layout=Object.assign({},(S.ui.layout||{}),{mode:document.body.dataset.mode,bottom_height:S.bottomH});try{localStorage.setItem('wb-layout',JSON.stringify(layout));}catch(err){}apiPost('/api/layout',layout);};document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up);});
+    rh.addEventListener('dblclick',()=>{applyBottomH(S.bottomH>260?172:Math.round(window.innerHeight*0.52));});
+  }
+  if(saved.mode&&MODE_INFO[saved.mode])setMode(saved.mode,false);
   document.querySelectorAll('#wf-tabs button').forEach(b=>b.addEventListener('click',async()=>{S.activeWf=b.dataset.wf;await refreshWf(false);}));
 }
 document.getElementById('body-list').addEventListener('click',e=>{const item=e.target.closest('.body-item');if(item){apiPost('/api/select',{id:item.dataset.id});}});

@@ -1181,6 +1181,7 @@ requirements:
   - v2/tests/unified/test_p6_protocol_runtime_integration.py::test_workbench_operations_cascade_through_eight_protocol_bodies_in_same_engine
   - v2/tests/unified/test_p6_protocol_runtime_integration.py::test_real_browser_shows_live_protocol_unified_body_panel_synced_with_edits
   - v2/tests/unified/test_p6_human_interface.py::test_workbench_three_way_merge_keeps_local_nonconflict_and_reports_conflicts
+  - v2/tests/unified/test_p6_human_interface.py::test_workbench_search_includes_events_issues_and_products
   status: implemented
   assertion_evidence:
   - test_id: v2/tests/unified/test_p4_config_transaction.py::test_candidate_isolation_validation_atomic_publish_and_rollback
@@ -1237,6 +1238,12 @@ requirements:
     assertion: session.last_token and session.state()['last_token']
   - test_id: v2/tests/unified/test_p6_workbench_ui.py::test_real_chromium_workbench_run_edit_publish_rollback_and_canvas
     assertion: not errors
+  - test_id: v2/tests/unified/test_p6_human_interface.py::test_workbench_search_includes_events_issues_and_products
+    assertion: 'any((x.get(''type'') == ''product'' and x.get(''id'') == ''manifest.json'' for x in r3[''results'']))'
+  - test_id: v2/tests/unified/test_p6_human_interface.py::test_real_browser_workflow_panels_search_ai_collab_and_layout
+    assertion: 'page.locator(''#def-method option'').count() == 14' 
+  - test_id: v2/tests/unified/test_p6_human_interface.py::test_real_browser_workflow_panels_search_ai_collab_and_layout
+    assertion: 'session.layout()[''layout''].get(''bottom_height'', 0) > 172' 
 - requirement_id: RQ-DOC-TXT-20261123-361760
   doc: docs/deepseek_txt_20261123_361760.txt
   line_start: 294

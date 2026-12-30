@@ -30,6 +30,8 @@
 - R9 与既有能力兼容：保留 `META_UI` 画布/四层/8 图元声明（可新增 polygon/ring/arc 扩展而不删旧项）；`meta_fn` 在无 ui 载荷两次同配置 ConfigChanged 时第二次 ops 为空；`/terminal` 固定显示终端与 `render_terminal.html` 保持兼容；工作流后端 API 与既有 session 方法不破坏。
 - R10 自动验证：更新并新增 Playwright/单元测试，断言无 `/api/state` 与 `/api/events` 请求、无浏览器 hash 视觉计算、不同 role/fn 的轮廓类型与颜色不同、三层结界实际嵌套、端口/事件/线型/粒子契约、检查器写回、工作流面板真实数据、旧测试按新架构更新且不通过删除断言伪装通过。
 
+- R11 工作台连续完善：中央视图支持 Draft/Validated/Generated/Tested/InReview/Published/Archived 七态切换（非设计态显示中央视图面板，不丢左右栏与上下文）；Ctrl+K 命令面板列出真实命令并保留全局搜索，搜索覆盖统一体/流/事件/校验问题/生成产物/设计资源/审计；审计时间线支持动作+关键词+操作者/来源组合过滤；发布按钮进入发布向导（门禁逐项、回滚点、发布说明写入审计）；检查器 state 定义 JSON 可编辑且非法 JSON 拒绝、关闭模块需勾选影响确认；底部工作流面板可拖拽改高并写入布局；定义流水线提供 14 个 Definition API 方法统一入口。全部显示数据仍来自 RenderFrame 帧，动作接口只作触发与 toast。
+
 ## 非目标
 
 - 不修改 30 份 `docs/*.txt` 原始设计文档。

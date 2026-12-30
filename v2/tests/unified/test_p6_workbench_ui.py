@@ -237,10 +237,17 @@ def test_real_chromium_workbench_run_edit_publish_rollback_and_canvas(tmp_path):
                 page.wait_for_timeout(100)
             assert next(b for b in session._safe_cfg()["bodies"] if b["id"] == "guard")["pos"] != old_pos
 
-            # 8) 发布 / 回滚（原子换目录 + RenderFrame 徽标随帧更新）
+            # 8) 发布向导（门禁/回滚点/发布说明）→ 发布 → 回滚（原子换目录 + RenderFrame 徽标随帧更新）
             page.click("#btn-publish")
+            page.wait_for_selector("#publish-modal.open")
+            gates_txt = page.locator("#publish-gates").inner_text()
+            assert "协议校验" in gates_txt and "回滚点" in gates_txt and "三层结界" in gates_txt
+            page.fill("#publish-note", "浏览器发布向导验证")
+            page.click("#btn-pub-confirm")
             page.wait_for_function("document.querySelector('#status-publish').textContent.includes('已发布')")
             assert session.last_token and session.state()["last_token"]
+            assert any(r.get("action") == "publish_note" and "浏览器发布向导验证" in json.dumps(r.get("detail", {}), ensure_ascii=False)
+                       for r in session.audit().get("rows", []))
             page.click("#btn-rollback")
             page.wait_for_function("document.querySelector('#status-publish').textContent.includes('未发布')")
             assert not errors, errors

@@ -112,6 +112,11 @@ def test_real_browser_workflow_panels_search_ai_collab_and_layout(tmp_path):
             page.wait_for_selector("#mods-edit input[data-mod='observe']", state="attached")
             page.locator("#mods-edit").evaluate("e=>{e.closest('details').open=true;}")
             page.uncheck("#mods-edit input[data-mod='observe']")
+            page.wait_for_selector("#mod-confirm", state="visible")
+            page.click("#btn-apply")
+            page.wait_for_timeout(200)
+            assert next(b for b in session.state()["bodies"] if b["id"] == "g1").get("modules", {}).get("observe") is not False
+            page.check("#mod-confirm")
             page.click("#btn-apply")
             page.wait_for_function("true")
             page.wait_for_timeout(350)
@@ -138,6 +143,27 @@ def test_real_browser_workflow_panels_search_ai_collab_and_layout(tmp_path):
             page.click('#wf-tabs button[data-wf="audit"]')
             page.wait_for_selector("#audit-filter")
             assert "审计时间线" in page.locator("#wf-content").inner_text()
+            # 审计多条件筛选：关键词/操作者输入控件真实过滤
+            page.fill("#audit-q", "g1")
+            page.locator("#audit-q").dispatch_event("change")
+            page.wait_for_function("document.querySelector('#wf-content').textContent.includes('匹配')")
+            assert "匹配" in page.locator("#wf-content").inner_text()
+            # 中央七态视图：切换到 Validated 显示中央面板，返回设计画布
+            page.select_option("#mode", "validated")
+            page.wait_for_selector("#mode-panel.open")
+            assert "中央视图" in page.locator("#mode-panel").inner_text() and "校验结果" in page.locator("#mode-panel").inner_text()
+            page.click("#mode-panel [data-mode-act='design']")
+            page.wait_for_function("!document.querySelector('#mode-panel').classList.contains('open')")
+            # 命令面板空查询显示命令；命令可执行并打开发布向导（取消）
+            page.keyboard.press("Control+k")
+            page.wait_for_selector("#search-overlay", state="visible")
+            assert "新建统一体" in page.locator("#search-results").inner_text()
+            page.fill("#search-input", "发布向导")
+            page.wait_for_selector("#search-results .sr.cmd")
+            page.locator("#search-results .sr.cmd").first.click()
+            page.wait_for_selector("#publish-modal.open")
+            page.click("#btn-pub-cancel")
+            page.wait_for_function("!document.querySelector('#publish-modal').classList.contains('open')")
             # 命令面板 Ctrl+K 搜索并点击定位 body
             page.keyboard.press("Control+k")
             page.wait_for_selector("#search-overlay", state="visible")
@@ -146,6 +172,22 @@ def test_real_browser_workflow_panels_search_ai_collab_and_layout(tmp_path):
             page.locator("#search-results .sr").first.click()
             page.wait_for_timeout(400)
             assert session.selected_id == "g2"
+            # Definition API 全入口控制台：14 方法可见，readDefinition 调用真实返回
+            page.click('#wf-tabs button[data-wf="def"]')
+            page.wait_for_selector("#def-method")
+            assert page.locator("#def-method option").count() == 14
+            page.select_option("#def-method", "readDefinition")
+            page.fill("#def-payload", '{"id":"g1"}')
+            page.click("#btn-def-call")
+            page.wait_for_function("document.querySelector('#toast').textContent.includes('readDefinition') || document.querySelector('#toast').textContent.includes('Definition API')")
+            # 底部面板拖拽改高写入布局
+            h0 = page.evaluate("window.__wb.state().ui && document.getElementById('app').style.gridTemplateRows")
+            box = page.locator("#bottom-resize").bounding_box()
+            page.mouse.move(box["x"] + box["width"]/2, box["y"] + box["height"]/2)
+            page.mouse.down(); page.mouse.move(box["x"] + box["width"]/2, box["y"] - 40, steps=4); page.mouse.up()
+            page.wait_for_timeout(250)
+            assert page.evaluate("document.getElementById('app').style.gridTemplateRows") != h0
+            assert session.layout()["layout"].get("bottom_height", 0) > 172
             # 撤销/重做按钮真实改变候选（上次可撤销编辑为 AI 拒绝前的 limit=0 变更或 DSL）
             page.click("#btn-undo")
             page.wait_for_function("document.querySelector('#toast').textContent.includes('已撤销')")
@@ -159,6 +201,20 @@ def test_real_browser_workflow_panels_search_ai_collab_and_layout(tmp_path):
             browser.close()
     finally:
         server.shutdown(); server.server_close()
+
+
+def test_workbench_search_includes_events_issues_and_products(tmp_path):
+    _cfg(tmp_path)
+    _write(tmp_path / "events/risk.yaml", {"kind": "risk", "category": "Event", "streams": ["in"]})
+    s = WorkbenchSession(tmp_path, programs_dir=PROGRAMS)
+    r = s.search_workbench("risk")
+    assert r["ok"] and any(x.get("type") == "event" and x.get("id") == "risk" for x in r["results"])
+    s.update_body("g1", {"params": {"limit": 0}})
+    r2 = s.search_workbench("limit")
+    assert any(x.get("type") == "issue" for x in r2["results"])
+    s._last_generate = {"ok": True, "artifact_hash": "abc123", "files": [{"name": "manifest.json", "bytes": 42}]}
+    r3 = s.search_workbench("manifest")
+    assert any(x.get("type") == "product" and x.get("id") == "manifest.json" for x in r3["results"])
 
 
 def test_workbench_three_way_merge_keeps_local_nonconflict_and_reports_conflicts(tmp_path):

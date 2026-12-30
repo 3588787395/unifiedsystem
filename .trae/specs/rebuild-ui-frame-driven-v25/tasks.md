@@ -9,3 +9,4 @@
 - [x] T7 调试面板 E/N/O/T/U/P/F 从真实运行数据生成帧 `ui` 内容；无数据明确显示“—”。
 - [x] T8 更新 `v2/tests/unified/test_p5_meta_visual_ownership.py`、`test_p6_workbench_ui.py`、`test_p6_sync_and_completion.py`、`test_p6_human_interface.py` 等界面测试并新增视觉分类/结界/单通道断言。
 - [x] T9 运行定向测试与全量相关测试，修复回归；记录仍未覆盖的设计条款（例如完整 10000 统一体视口性能、旧 401 文件恢复、复杂函数 DSL 全编辑）不做虚假完成声明。
+- [x] T10 连续完善工作台：七态中央视图、命令面板（命令+全局搜索覆盖事件/问题/产物）、审计组合筛选、发布向导与发布说明审计、state JSON 编辑与模块关闭确认、底部面板拖拽改高持久化、Definition API 14 方法控制台，并补充真实浏览器/单元测试。

@@ -1199,7 +1199,29 @@ class WorkbenchSession(InterfaceOpsMixin):
         return res
 
     def search_workbench(self, q: str) -> dict[str, Any]:
-        return self.search(q)
+        res = self.search(q)
+        needle = str(q or "").strip().lower()
+        if not needle:
+            return res
+        st = self.state(); rows = list(res.get("results") or []); seen = {(str(r.get("type")), str(r.get("id"))) for r in rows}
+        cfg_events = self._safe_cfg().get("events") or []
+        for e in cfg_events:
+            if isinstance(e, dict) and needle in json.dumps(e, ensure_ascii=False).lower():
+                key = ("event", str(e.get("kind")))
+                if key not in seen:
+                    rows.append({"type": "event", "id": e.get("kind"), "label": f"事件 {e.get('kind')} · {e.get('category') or ''}", "action": "info"}); seen.add(key)
+        for i, issue in enumerate((st.get("validation") or {}).get("issues") or []):
+            if needle in str(issue).lower():
+                key = ("issue", str(i))
+                if key not in seen:
+                    rows.append({"type": "issue", "id": str(i), "label": f"问题 #{i}: {str(issue)[:120]}", "action": "issues"}); seen.add(key)
+        gen = self._last_generate if isinstance(self._last_generate, dict) else {}
+        for f in gen.get("files") or []:
+            if isinstance(f, dict) and needle in json.dumps(f, ensure_ascii=False).lower():
+                key = ("product", str(f.get("name")))
+                if key not in seen:
+                    rows.append({"type": "product", "id": f.get("name"), "label": f"产物 {f.get('name')} · {f.get('bytes')} bytes", "action": "generate"}); seen.add(key)
+        return {"ok": True, "results": rows[:60]}
 
     def layout_workbench(self, payload: dict[str, Any] | None = None) -> dict[str, Any]:
         res = self.layout(payload)
@@ -1366,6 +1388,9 @@ def make_handler(session: WorkbenchSession):
                 out = session.run(data)
             elif self.path == "/api/publish":
                 out = session.publish()
+                note = str(data.get("note") or "").strip()
+                if out.get("ok") and note:
+                    session._audit_event("publish_note", {"note": note[:500], "token": (out.get("state") or {}).get("last_token")})
                 session._sync_render_config()
             elif self.path == "/api/definition":
                 out = session.definition_call(data)
