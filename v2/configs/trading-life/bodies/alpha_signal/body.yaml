@@ -1,0 +1,10 @@
+id: alpha_signal
+version: 1.0.0
+fn: trade.alpha_signal
+subscribe:
+  - {stream: factor.ma, backpressure: block}
+produce:
+  - {stream: trade.signals, payload: snapshot}
+timer: []
+ui: {title: Alpha信号}
+pos: {x: 580, y: 80}

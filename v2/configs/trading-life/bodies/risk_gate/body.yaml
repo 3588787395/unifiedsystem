@@ -1,0 +1,12 @@
+id: risk_gate
+version: 1.0.0
+fn: trade.risk_gate
+params: {max_position: 100, max_exposure_ratio: 0.8, max_drawdown_stop: 0.05, min_size_scale: 0.25}
+subscribe:
+  - {stream: trade.signals, backpressure: block}
+  - {stream: feedback.performance, backpressure: block}
+produce:
+  - {stream: trade.orders, payload: snapshot}
+timer: []
+ui: {title: 风控下单}
+pos: {x: 840, y: 40}

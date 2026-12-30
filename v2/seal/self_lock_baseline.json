@@ -18,8 +18,8 @@
     "v2/meta/meta_body.py": "f71e5c9fb113d8514259d69f03857bbcb184d6c8e8008efe8f554c1e72b3ff8e",
     "v2/meta/__init__.py": "cfef1bb331e1983a753c1dc48de893741962d353f69281f4a7776b051a904e05",
     "v2/meta/assemble.py": "6ee4c6509ce24be7bca45cd609be1ce2122cc08d7710de1a23a3eaf90516dd31",
-    "v2/meta/boundary.py": "fcf75e9e36e068af58b3e194d6b85cb67e6ee76e019694e1bd81ced3b872b0ad",
-    "v2/meta/completion.py": "59d7841ee45d23d438067bd833d36a8dce6677d644f7c446941c0aabeef5a8ee",
+    "v2/meta/boundary.py": "299a1f3e7514943979b7a20d7d85cf4c8f13ac61aa0d9c219e93f70254be2aa2",
+    "v2/meta/completion.py": "1508bd6139bf25de00535267c73a61c9101b1b9ada6363a63f475329fea322d7",
     "v2/meta/config_loader.py": "cd840cbf725c5c07c8f0bc44dd38d1d98314b67e5543c71b21759261c42ad5b6",
     "v2/meta/config_reuse.py": "eb1decb931f52f3d93e789e58c01e7954eac53feb5bfd2919cbdffe944d38e98",
     "v2/meta/config_transaction.py": "cc2ae5b6e2f4aa501cf7d431250dfc09fae4058caa5a0be22fd7a0e4a58ec4fb",
@@ -54,7 +54,7 @@
   "approval_required": true,
   "approvals": [],
   "pending_amendment": {
-    "summary": "VERDICT-109 observations + visible forced visualization and 3-body active demo pipeline (pending human approval)",
+    "summary": "Recovery integration: restore root functionality, declarative trading-life replacement, completion C4 long-chain dispatch",
     "at": "2026-12-30T04:45:00Z",
     "status": "pending_human_approval",
     "approvals": [],
@@ -65,7 +65,9 @@
       "v2/seal/self_lock_baseline.json",
       "v2/ui/program_workbench.html",
       "v2/resources/programs/sample_source.yaml",
-      "v2/resources/programs/sample_sink.yaml"
+      "v2/resources/programs/sample_sink.yaml",
+      "v2/meta/completion.py",
+      "v2/meta/boundary.py"
     ]
   }
 }

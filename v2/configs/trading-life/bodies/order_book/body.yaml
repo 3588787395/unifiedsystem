@@ -1,0 +1,11 @@
+id: order_book
+version: 1.0.0
+fn: trade.order_book
+params: {liquidity_cap: 50, slippage_bps: 5.0, fee_rate: 0.0003}
+subscribe:
+  - {stream: trade.orders, backpressure: block}
+produce:
+  - {stream: exec.fills, payload: snapshot}
+timer: []
+ui: {title: 订单簿撮合}
+pos: {x: 840, y: 240}

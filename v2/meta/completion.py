@@ -53,7 +53,7 @@ def six_checks(config_dir: str | Path, *, programs_dir: str | Path | None = None
                 eng.publish(target, env)
                 for _ in range(16):
                     before = len(eng.event_trace)
-                    dispatch(eng, tick=False, max_rounds=4)
+                    dispatch(eng, tick=False, max_rounds=64)
                     if len(eng.event_trace) == before:
                         break
                 outputs = [o for rec in eng.event_trace for d in (rec.get("deliveries") or [])

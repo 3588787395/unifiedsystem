@@ -1,0 +1,5 @@
+name: trade.account
+schema: AccountEvent
+payloadSemantics: snapshot
+version: 1.0.0
+backpressure: block

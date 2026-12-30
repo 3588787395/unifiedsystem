@@ -1,0 +1,97 @@
+key: trade.performance_monitor
+kind: OperatorResource
+version: 1.0.0
+provides: [trade.performance]
+requires: [trade.account]
+selfTest:
+  - name: computes_drawdown_and_total_return
+    description: 账户事件计算回撤、总收益与绩效事件
+describe: 交易系统绩效监控（纯声明式）：净值、回撤、总收益
+program:
+  version: 1
+  paramSchema:
+    initial_cash:
+      type: float
+      default: 100000.0
+  stateSchema:
+    L:
+      peak:
+        type: float
+        default: 100000.0
+      equity:
+        type: float
+        default: 100000.0
+      drawdown:
+        type: float
+        default: 0.0
+      total_return:
+        type: float
+        default: 0.0
+      updates:
+        type: int
+        default: 0
+  handlers:
+    - when:
+        stream: trade.account
+      do:
+        - op: inc
+          path: L.updates
+          expr: 1
+        - op: set
+          path: L.equity
+          expr:
+            event: payload.equity
+            default: 100000.0
+        - op: set
+          path: L.peak
+          expr:
+            op: max
+            args:
+              - 100000.0
+              - {state: L.peak}
+              - event: payload.equity
+                default: 100000.0
+        - op: set
+          path: L.drawdown
+          expr:
+            op: round
+            args:
+              - op: div
+                args:
+                  - op: max
+                    args:
+                      - 0.0
+                      - op: sub
+                        args: [{state: L.peak}, {state: L.equity}]
+                  - op: max
+                    args: [1.0, {state: L.peak}]
+              - 6
+        - op: set
+          path: L.total_return
+          expr:
+            op: round
+            args:
+              - op: div
+                args:
+                  - op: sub
+                    args: [{state: L.equity}, {param: initial_cash}]
+                  - param: initial_cash
+              - 6
+        - op: emit
+          stream: trade.performance
+          kind: performance
+          payload:
+            dict:
+              equity: {state: L.equity}
+              drawdown: {state: L.drawdown}
+              total_return: {state: L.total_return}
+              position:
+                event: payload.position
+                default: 0.0
+              cash:
+                event: payload.cash
+                default: 100000.0
+              fills:
+                event: payload.fills
+                default: 0
+              updates: {state: L.updates}

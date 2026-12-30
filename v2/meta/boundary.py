@@ -247,7 +247,7 @@ def _life_tests(config_dir: Path, programs_dir: Any, cfg: dict[str, Any]) -> dic
                 engine.publish(stream, engine._envelope("Event", "sample", "life", {"value": v}, engine.clock()))
             for _ in range(8):
                 before = len(engine.event_trace)
-                dispatch(engine, tick=False, max_rounds=4)
+                dispatch(engine, tick=False, max_rounds=64)
                 if len(engine.event_trace) == before:
                     break
         feed(eng1, target, [1, 2]) if target else None

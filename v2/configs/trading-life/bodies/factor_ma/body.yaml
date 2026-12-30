@@ -1,0 +1,11 @@
+id: factor_ma
+version: 1.0.0
+fn: trade.factor_ma
+params: {window: 5}
+subscribe:
+  - {stream: market.bars, backpressure: block}
+produce:
+  - {stream: factor.ma, payload: snapshot}
+timer: []
+ui: {title: 滚动均线}
+pos: {x: 320, y: 80}

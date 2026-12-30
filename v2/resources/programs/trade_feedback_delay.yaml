@@ -1,0 +1,87 @@
+key: trade.feedback_delay
+kind: OperatorResource
+version: 1.0.0
+provides:
+- feedback.performance
+requires:
+- engine.to_bus
+- trade.performance
+selfTest:
+- name: delays_feedback_until_timer_tick
+  description: 绩效事件先存单条延迟槽，定时 tick 再发布 FeedbackEvent
+describe: 交易系统反馈延迟（纯声明式）：状态延迟槽 + 定时器到期发布
+program:
+  version: 1
+  paramSchema: {}
+  stateSchema:
+    L:
+      pending_equity:
+        type: float
+        default: 100000.0
+      pending_drawdown:
+        type: float
+        default: 0.0
+      pending_position:
+        type: float
+        default: 0.0
+      has_pending:
+        type: bool
+        default: false
+      settled:
+        type: int
+        default: 0
+  handlers:
+  - when:
+      stream: trade.performance
+    do:
+    - op: set
+      path: L.pending_equity
+      expr:
+        event: payload.equity
+        default: 100000.0
+    - op: set
+      path: L.pending_drawdown
+      expr:
+        event: payload.drawdown
+        default: 0.0
+    - op: set
+      path: L.pending_position
+      expr:
+        event: payload.position
+        default: 0.0
+    - op: set
+      path: L.has_pending
+      expr:
+        lit: true
+  timers:
+  - kind: settle
+    do:
+    - op: guard
+      expr:
+        state: L.has_pending
+    - op: set
+      path: L.has_pending
+      expr:
+        lit: false
+    - op: inc
+      path: L.settled
+      expr: 1
+    - op: emit
+      stream: feedback.performance
+      kind: feedback
+      payload:
+        dict:
+          equity:
+            state: L.pending_equity
+          drawdown:
+            state: L.pending_drawdown
+          position:
+            state: L.pending_position
+          win_rate:
+            lit: 0.5
+          trades:
+            event: payload.fills
+            default: 0
+          fills:
+            event: payload.fills
+            default: 0

@@ -1,0 +1,11 @@
+id: position_account
+version: 1.0.0
+fn: trade.position_account
+params: {initial_cash: 100000.0}
+subscribe:
+  - {stream: exec.fills, backpressure: block}
+produce:
+  - {stream: trade.account, payload: snapshot}
+timer: []
+ui: {title: 持仓账户}
+pos: {x: 580, y: 240}

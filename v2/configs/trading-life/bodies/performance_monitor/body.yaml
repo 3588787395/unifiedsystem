@@ -1,0 +1,11 @@
+id: performance_monitor
+version: 1.0.0
+fn: trade.performance_monitor
+params: {initial_cash: 100000.0}
+subscribe:
+  - {stream: trade.account, backpressure: block}
+produce:
+  - {stream: trade.performance, payload: snapshot}
+timer: []
+ui: {title: 绩效监控}
+pos: {x: 320, y: 240}

@@ -1,0 +1,79 @@
+key: trade.position_account
+kind: OperatorResource
+version: 1.0.0
+provides: [trade.account]
+requires: [exec.fills]
+selfTest:
+  - name: tracks_cash_position_and_equity
+    description: 成交后更新现金、持仓与权益
+describe: 交易系统持仓账户（纯声明式）：现金、持仓、权益账本
+program:
+  version: 1
+  paramSchema:
+    initial_cash:
+      type: float
+      default: 100000.0
+  stateSchema:
+    L:
+      cash:
+        type: float
+        default: 100000.0
+      position:
+        type: float
+        default: 0.0
+      last_price:
+        type: float
+        default: 100.0
+      fills:
+        type: int
+        default: 0
+  handlers:
+    - when:
+        stream: exec.fills
+      do:
+        - op: inc
+          path: L.fills
+          expr: 1
+        - op: set
+          path: L.last_price
+          expr:
+            event: payload.price
+            default: 100.0
+        - op: set
+          path: L.cash
+          expr:
+            op: sub
+            args:
+              - state: L.cash
+              - op: mul
+                args:
+                  - event: payload.qty
+                    default: 0.0
+                  - event: payload.price
+                    default: 100.0
+        - op: set
+          path: L.position
+          expr:
+            op: add
+            args:
+              - state: L.position
+              - event: payload.qty
+                default: 0.0
+        - op: emit
+          stream: trade.account
+          kind: account
+          payload:
+            dict:
+              symbol:
+                event: payload.symbol
+                default: SH000001
+              cash: {state: L.cash}
+              position: {state: L.position}
+              price: {state: L.last_price}
+              equity:
+                op: add
+                args:
+                  - state: L.cash
+                  - op: mul
+                    args: [{state: L.position}, {state: L.last_price}]
+              fills: {state: L.fills}

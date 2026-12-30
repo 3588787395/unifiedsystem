@@ -1,0 +1,79 @@
+key: trade.market_feed
+kind: OperatorResource
+version: 1.0.0
+provides:
+- market.bars
+requires:
+- engine.to_bus
+selfTest:
+- name: emits_deterministic_bar
+  description: 定时 bar 产生确定性行情 BarEvent
+describe: 交易系统行情源（纯声明式）：定时器按周期生成确定性 BarEvent
+program:
+  version: 1
+  paramSchema:
+    base:
+      type: float
+      default: 100.0
+    drift:
+      type: float
+      default: 0.35
+    wave:
+      type: float
+      default: 1.2
+    symbol:
+      type: string
+      default: SH000001
+  stateSchema:
+    L:
+      n:
+        type: int
+        default: 0
+      price:
+        type: float
+        default: 100.0
+  handlers: []
+  timers:
+  - kind: bar
+    do:
+    - op: inc
+      path: L.n
+      expr: 1
+    - op: set
+      path: L.price
+      expr:
+        op: round
+        args:
+        - op: add
+          args:
+          - op: add
+            args:
+            - param: base
+            - op: mul
+              args:
+              - param: drift
+              - state: L.n
+          - op: mul
+            args:
+            - param: wave
+            - op: sub
+              args:
+              - op: mod
+                args:
+                - state: L.n
+                - 5
+              - 2
+        - 4
+    - op: emit
+      stream: market.bars
+      kind: bar
+      payload:
+        dict:
+          symbol:
+            param: symbol
+          price:
+            state: L.price
+          volume:
+            lit: 100
+          bar_index:
+            state: L.n

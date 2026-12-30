@@ -1,0 +1,20 @@
+id: feedback_delay
+version: 1.0.0
+fn: trade.feedback_delay
+subscribe:
+- stream: trade.performance
+  backpressure: block
+- stream: engine.to_bus
+  backpressure: block
+produce:
+- stream: feedback.performance
+  payload: snapshot
+timer:
+- kind: settle
+  interval: 1
+  end_time: inf
+ui:
+  title: 反馈延迟
+pos:
+  x: 60
+  y: 240

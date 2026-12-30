@@ -1,0 +1,6 @@
+kind: TimerEvent
+category: Timer
+schema: Envelope
+version: 1.0.0
+producer: engine
+streams: [engine.to_bus]

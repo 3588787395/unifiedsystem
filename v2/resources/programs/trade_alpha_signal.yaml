@@ -1,0 +1,42 @@
+key: trade.alpha_signal
+kind: OperatorResource
+version: 1.0.0
+provides: [trade.signals]
+requires: [factor.ma]
+selfTest:
+  - name: alternates_signal_direction
+    description: 因子事件产生方向交替的 SignalEvent
+describe: 交易系统信号生成（纯声明式）：按因子事件输出交替方向信号
+program:
+  version: 1
+  paramSchema: {}
+  stateSchema:
+    L:
+      side:
+        type: int
+        default: -1
+  handlers:
+    - when:
+        stream: factor.ma
+      do:
+        - op: set
+          path: L.side
+          expr:
+            op: mul
+            args: [-1, {state: L.side}]
+        - op: emit
+          stream: trade.signals
+          kind: signal
+          payload:
+            dict:
+              symbol:
+                event: payload.symbol
+                default: SH000001
+              side: {state: L.side}
+              target: {state: L.side}
+              price:
+                event: payload.price
+                default: 100.0
+              ma:
+                event: payload.ma
+                default: 0.0

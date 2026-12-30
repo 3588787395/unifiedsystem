@@ -1,0 +1,161 @@
+key: trade.risk_gate
+kind: OperatorResource
+version: 1.0.0
+provides:
+- trade.orders
+requires:
+- trade.signals
+- feedback.performance
+selfTest:
+- name: sizes_and_guards_orders
+  description: 风控按净值/回撤/敞口计算目标仓位并输出 OrderEvent
+describe: 交易系统风控与下单（纯声明式）：回撤熔断、仓位缩放、敞口上限
+program:
+  version: 1
+  paramSchema:
+    max_position:
+      type: int
+      default: 100
+      min: 1
+    max_exposure_ratio:
+      type: float
+      default: 0.8
+    max_drawdown_stop:
+      type: float
+      default: 0.05
+    min_size_scale:
+      type: float
+      default: 0.25
+  stateSchema:
+    L:
+      equity:
+        type: float
+        default: 100000.0
+      position:
+        type: float
+        default: 0.0
+      drawdown:
+        type: float
+        default: 0.0
+      halted:
+        type: bool
+        default: false
+      size_scale:
+        type: float
+        default: 1.0
+      orders:
+        type: int
+        default: 0
+      approved:
+        type: int
+        default: 0
+  handlers:
+  - when:
+      stream: feedback.performance
+    do:
+    - op: set
+      path: L.equity
+      expr:
+        event: payload.equity
+        default: 100000.0
+    - op: set
+      path: L.position
+      expr:
+        event: payload.position
+        default: 0.0
+    - op: set
+      path: L.drawdown
+      expr:
+        event: payload.drawdown
+        default: 0.0
+    - op: set
+      path: L.halted
+      expr:
+        op: ge
+        args:
+        - event: payload.drawdown
+          default: 0.0
+        - param: max_drawdown_stop
+    - op: set
+      path: L.size_scale
+      expr:
+        op: min
+        args:
+        - 1.0
+        - op: max
+          args:
+          - param: min_size_scale
+          - op: add
+            args:
+            - 0.5
+            - op: mul
+              args:
+              - 0.5
+              - event: payload.win_rate
+                default: 0.5
+  - when:
+      stream: trade.signals
+    do:
+    - op: guard
+      expr:
+        op: and
+        args:
+        - op: and
+          args:
+          - op: not
+            args:
+            - state: L.halted
+          - op: gt
+            args:
+            - event: payload.price
+              default: 0.0
+            - 0.0
+        - op: ne
+          args:
+          - event: payload.side
+            default: 0
+          - 0
+    - op: inc
+      path: L.orders
+      expr: 1
+    - op: inc
+      path: L.approved
+      expr: 1
+    - op: emit
+      stream: trade.orders
+      kind: order
+      payload:
+        dict:
+          symbol:
+            event: payload.symbol
+            default: SH000001
+          side:
+            event: payload.side
+            default: 1
+          qty:
+            op: round
+            args:
+            - op: mul
+              args:
+              - event: payload.side
+                default: 1
+              - op: min
+                args:
+                - op: mul
+                  args:
+                  - param: max_position
+                  - state: L.size_scale
+                - op: div
+                  args:
+                  - op: mul
+                    args:
+                    - state: L.equity
+                    - param: max_exposure_ratio
+                  - event: payload.price
+                    default: 1.0
+            - 4
+          price:
+            event: payload.price
+            default: 100.0
+          reason:
+            lit: approved

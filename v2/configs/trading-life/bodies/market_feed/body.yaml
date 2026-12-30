@@ -1,0 +1,23 @@
+id: market_feed
+version: 1.0.0
+fn: trade.market_feed
+params:
+  base: 100.0
+  drift: 0.35
+  wave: 1.2
+  symbol: SH000001
+subscribe:
+- stream: engine.to_bus
+  backpressure: block
+produce:
+- stream: market.bars
+  payload: snapshot
+timer:
+- kind: bar
+  interval: 1
+  end_time: inf
+ui:
+  title: 行情源
+pos:
+  x: 60
+  y: 80

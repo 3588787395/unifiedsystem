@@ -2206,3 +2206,56 @@ requirements:
     assertion: s._safe_cfg()['bodies'][0]['params']['limit'] == 9
   - test_id: v2/tests/unified/test_p5_four_entry.py::test_definition_api_optimistic_lock_soft_delete_and_ai_read_diff_propose
     assertion: rd['ok'] is True and rd['body']['params']['limit'] == 9
+- requirement_id: RQ-TRADING-LIFE-DECLARATIVE-001
+  doc: docs/deepseek_text_20261107_8121c1.txt
+  line_start: 322
+  line_end: 323
+  quote: 8 层示例：数据接入 → 清洗对齐 → 因子计算 → 信号合成 → 组合构建 → 风控 → 执行 → 监控
+  architecture_capability: 声明式交易生命管线替代旧 trading-life：数据接入→因子→信号→风控→订单簿成交→持仓账户→绩效监控→延迟反馈，全部由
+    YAML Program/配置驱动，无业务 Python
+  behavior_scenarios:
+  - spawn_program 加载 trading-life 配置后按定时器 tick 推进，真实产出 market.bars/factor.ma/trade.signals/trade.orders/exec.fills/trade.account/trade.performance
+    事件
+  - 六件事 six_checks 全绿、三层 boundary_gate 全绿，工作台 WorkbenchSession 能加载 8 个顶层统一体并 validate
+    通过
+  - 风控收到回撤反馈后 halted=true，后续信号被守卫拦截不产生订单
+  negative_scenarios:
+  - 回撤熔断后订单计数保持 0，不得绕过风控继续下单
+  - 配置/程序未声明端口、非法键合或缺少定时器事件生产者时校验/结界失败
+  expected_observable: 交易管线在声明式运行时真实成交两轮：风险订单/批准=2，持仓回到 0，现金>100000，定时器堆=2，六件事与三层结界均通过；熔断后订单=0
+  test_ids:
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+  - v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
+  - v2/tests/unified/test_trading_life_declarative.py::test_trading_life_risk_gate_halts_on_drawdown_feedback
+  status: implemented
+  assertion_evidence:
+  - test_id: v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+    assertion: rep['ok'] is True
+  - test_id: v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+    assertion: '{''market.bars'', ''factor.ma'', ''trade.signals'', ''trade.orders'',
+      ''exec.fills'', ''trade.account'', ''trade.performance''} <= streams'
+  - test_id: v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+    assertion: risk['orders'] == 2 and risk['approved'] == 2
+  - test_id: v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+    assertion: acct['fills'] == 2 and acct['position'] == 0.0
+  - test_id: v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+    assertion: acct['cash'] > 100000.0
+  - test_id: v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_pipeline_compiles_and_runs_cycle
+    assertion: eng.timer.size() == 2
+  - test_id: v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
+    assertion: comp['ok'] is True
+  - test_id: v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
+    assertion: all((c['ok'] for c in comp['checks']))
+  - test_id: v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
+    assertion: bd['passed'] is True
+  - test_id: v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
+    assertion: '[layer[''id''] for layer in bd[''layers'']] == [''protocol'', ''colorbody'',
+      ''life'']'
+  - test_id: v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
+    assertion: st['validation']['ok'] is True
+  - test_id: v2/tests/unified/test_trading_life_declarative.py::test_declarative_trading_life_completion_boundary_and_workbench_ready
+    assertion: len(st['bodies']) == 8
+  - test_id: v2/tests/unified/test_trading_life_declarative.py::test_trading_life_risk_gate_halts_on_drawdown_feedback
+    assertion: risk.state.raw_slot('L')['halted'] is True
+  - test_id: v2/tests/unified/test_trading_life_declarative.py::test_trading_life_risk_gate_halts_on_drawdown_feedback
+    assertion: risk.state.raw_slot('L')['orders'] == 0

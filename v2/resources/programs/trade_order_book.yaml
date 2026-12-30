@@ -1,0 +1,99 @@
+key: trade.order_book
+kind: OperatorResource
+version: 1.0.0
+provides: [exec.fills]
+requires: [trade.orders]
+selfTest:
+  - name: fills_with_slippage_and_liquidity_cap
+    description: 订单按流动性上限部分成交并计滑点费用
+describe: 交易系统订单簿（纯声明式）：流动性上限、滑点与费用
+program:
+  version: 1
+  paramSchema:
+    liquidity_cap:
+      type: int
+      default: 50
+      min: 1
+    slippage_bps:
+      type: float
+      default: 5.0
+    fee_rate:
+      type: float
+      default: 0.0003
+  stateSchema:
+    L:
+      fills:
+        type: int
+        default: 0
+      last_qty:
+        type: float
+        default: 0.0
+      last_price:
+        type: float
+        default: 0.0
+  handlers:
+    - when:
+        stream: trade.orders
+      do:
+        - op: inc
+          path: L.fills
+          expr: 1
+        - op: set
+          path: L.last_qty
+          expr:
+            op: mul
+            args:
+              - event: payload.side
+                default: 1
+              - op: min
+                args:
+                  - param: liquidity_cap
+                  - op: mul
+                    args:
+                      - event: payload.qty
+                        default: 0.0
+                      - event: payload.side
+                        default: 1
+        - op: set
+          path: L.last_price
+          expr:
+            op: round
+            args:
+              - op: mul
+                args:
+                  - event: payload.price
+                    default: 100.0
+                  - op: add
+                    args:
+                      - 1.0
+                      - op: mul
+                        args:
+                          - event: payload.side
+                            default: 1
+                          - op: div
+                            args:
+                              - param: slippage_bps
+                              - 10000.0
+              - 4
+        - op: emit
+          stream: exec.fills
+          kind: fill
+          payload:
+            dict:
+              symbol:
+                event: payload.symbol
+                default: SH000001
+              side:
+                event: payload.side
+                default: 1
+              qty: {state: L.last_qty}
+              price: {state: L.last_price}
+              fee:
+                op: round
+                args:
+                  - op: mul
+                    args:
+                      - op: mul
+                        args: [{state: L.last_qty}, {state: L.last_price}]
+                      - param: fee_rate
+                  - 4

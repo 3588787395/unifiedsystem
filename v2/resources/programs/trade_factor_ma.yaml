@@ -1,0 +1,65 @@
+key: trade.factor_ma
+kind: OperatorResource
+version: 1.0.0
+provides: [factor.ma]
+requires: [market.bars]
+selfTest:
+  - name: rolling_mean_window
+    description: 订阅行情滚动计算均线并输出 FactorEvent
+describe: 交易系统滚动均线因子（纯声明式）：滑窗平均值
+program:
+  version: 1
+  paramSchema:
+    window:
+      type: int
+      default: 5
+      min: 1
+  stateSchema:
+    L:
+      window:
+        type: list
+        default: []
+      count:
+        type: int
+        default: 0
+      ma:
+        type: float
+        default: 0.0
+  handlers:
+    - when:
+        stream: market.bars
+      do:
+        - op: append
+          path: L.window
+          expr:
+            event: payload.price
+            default: 100.0
+          max: 32
+        - op: inc
+          path: L.count
+          expr: 1
+        - op: set
+          path: L.ma
+          expr:
+            op: round
+            args:
+              - op: div
+                args:
+                  - op: sum
+                    args: [{state: L.window}]
+                  - op: len
+                    args: [{state: L.window}]
+              - 4
+        - op: emit
+          stream: factor.ma
+          kind: factor
+          payload:
+            dict:
+              symbol:
+                event: payload.symbol
+                default: SH000001
+              ma: {state: L.ma}
+              price:
+                event: payload.price
+                default: 100.0
+              count: {state: L.count}
